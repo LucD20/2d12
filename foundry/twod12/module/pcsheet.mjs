@@ -301,7 +301,6 @@ export async function pcModel(sheet, ctx) {
     chips.push({ label, cls: harm ? "harm" : "good", effectId: e.id, tipAttrs: tipAttrs(fxTipHtml({ name: e.name, dur: dur || "until removed", text: plainEnrichers(hoverOf(e.getFlag?.(F, "hover"), e.getFlag?.(F, "description") ?? e.description)), controls: "Click: open the effect" })) });
   }
   for (const w of wounds) for (const n of w.named) chips.push({ label: `${n.name} (Wound)`, cls: "harm", effectId: n.id, tipAttrs: tipAttrs(fxTipHtml({ name: n.name, dur: `${w.check} Wound`, controls: "Click: open the effect" })) });
-  if (s.armorUntrained) chips.push({ label: "Untrained armor", cls: "harm", tab: "items", tipAttrs: tipAttrs(fxTipHtml({ name: "Untrained armor", text: "All your Rolls are Doomed, and Actions against your AD and WD are Favored." })) });
 
   // ---- Actions
   const atk = cbt && combat?.started;
@@ -459,9 +458,8 @@ export async function pcModel(sheet, ctx) {
   });
   const armorRows = (ctx.armorRows ?? []).map(r => {
     const ar = a.items.get(r.id), bonus = Number(ar.system.bonus) || 0, ad = (Number(s.armorBase) || TWOD12.defenseBase) + bonus;
-    return { ...r, value: ad - TWOD12.defenseBase, ad, ward: `+${Number(ar.system.ward) || 0}`, trained: true, trainText: "" };
+    return { ...r, value: ad - TWOD12.defenseBase, ad, ward: `+${Number(ar.system.ward) || 0}` };
   });
-  const untrained = "";
 
   // ---- Build tab
   const levels = cls?.system?.levels ?? [], lv = Math.max(1, Number(s.level) || 1);
@@ -492,7 +490,7 @@ export async function pcModel(sheet, ctx) {
   const folkNode = sp ? { name: sp.name, at: folkAttrs.join(", "), st: [["Vigor", sg(hl.bonusVigor ?? ssys.vigor ?? 0), "v"], ["Resolve", sg(hl.bonusResolve ?? ssys.resolve ?? 0), "r"],
     ["Speed", String(ssys.speed ?? "")], ["Reach", String(ssys.reach ?? "")], ["Size", SIZE_NAMES[ssys.size ?? s.size ?? 3] ?? ""], ["Steady", String(Number(ssys.steadiness) || 0)]] } : null;
   const clsNode = cls ? { name: cls.name, at: chosen.map(k => `${L[k]} +1`).join(", "), st: [["Vigor", String(hl.classVigor ?? 0), "v"], ["Resolve", String(hl.classResolve ?? 0), "r"],
-    ["Arms", vals ? sg(s.weaponMod) : (L[s.weaponAttribute] ?? "—")], ["Power", vals ? sg(s.powerMod) : (L[s.powerAttribute] ?? "—")], ["Rally", String(csys.rallyMod ?? 0)], ["Armor", TWOD12.armorTrainings[s.armorTraining] ?? "—"]] } : null;
+    ["Arms", vals ? sg(s.weaponMod) : (L[s.weaponAttribute] ?? "—")], ["Power", vals ? sg(s.powerMod) : (L[s.powerAttribute] ?? "—")], ["Rally", String(csys.rallyMod ?? 0)]] } : null;
   const emptySlots = (ctx.talentSlots ?? []).filter(x => !x.talent);
   const fold = sheet._bfold ?? new Map();
   // v0.0.942 (Lucas, n919: "drag doesnt move it around"): the order a drag saves (featureOrder) is the rows' order in their own list
@@ -581,7 +579,7 @@ export async function pcModel(sheet, ctx) {
     // v0.0.455 (Lucas, group 4): the Inventory tab (was Items) and the NPC's Loot tab, one look (inventory.mjs); the open details are the sheet's
     skillsHtml: npc ? "" : await skillsTab(sheet, a),
     inventoryHtml: npc ? "" : inventoryHtml(a, { weapons, open: sheet._invOpen ?? new Set() }), lootHtml: npc ? lootHtml(a, { open: sheet._invOpen ?? new Set() }) : "",
-    head, strip, hands, chips, health, rally, defs, attrs, move, mods, wounds, sections, basic, favRows, tabs, untrained, guardSym: statSym("guard"),   /* v0.0.460 (Lucas, checklist v0.0.459: "Icons should be in the PCs sheet as well") */   // v0.0.454: D3
+    head, strip, hands, chips, health, rally, defs, attrs, move, mods, wounds, sections, basic, favRows, tabs, guardSym: statSym("guard"),   /* v0.0.460 (Lucas, checklist v0.0.459: "Icons should be in the PCs sheet as well") */   // v0.0.454: D3
     effects: { conditions, effects }, weapons: weaponRows, armor: armorRows, build, mastery, upkeep, down, spells: spellsTab,
     // v0.0.333 (PACK RWI): the Damage block under Defenses (Immune / Resist / Weak, every source; hidden with none, but a GM sees + Add)
     dmgHtml: (() => { try { return damageBlockHtml(damageBlockModel(creatureDamageLines(a), { gm: !!game.user?.isGM }), { line: true, syms: { Immunity: statSym("immune"), Resistance: statSym("resist"), Weakness: statSym("weak") } }); } catch (e) { console.warn("twod12 | Damage block", e); return ""; } })(),

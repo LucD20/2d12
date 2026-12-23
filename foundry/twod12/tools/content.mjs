@@ -507,7 +507,7 @@ add("classes", "class", "Paladin", "icons/svg/angel.svg", {
   // Pack R (v0.0.243; book, Chapter 4 and the class stat block): high 20 / low 10; v0.0.527 (Lucas, 2026-11-26: "Health +½"): high 30 / low 15; v0.0.408: the Stage steps 0 until the book writes them; Rally 6 (+ 1 / 2 / 3 / 4 by Stage).
   choiceA: ["body", "appeal"], choiceB: ["mind", "instinct"], healthHigh: 30, healthLow: 15, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 6, speedMod: 0,
   // core rework batch 3 (H1, book, Chapter 5): every class chooses its Modifier order (+2 / +1 either way).
-  modHigh: 2, modLow: 1, modOrder: "either", armorTraining: "heavy", defensePoints: 3, features: [],
+  modHigh: 2, modLow: 1, modOrder: "either", defensePoints: 3, features: [],
   // batch 5 (Lucas, 2026-11-25): the Arts and the Escalation abilities (Passives and Reckoning) left the class; level 3 keeps only its Skill Talent.
   repertoire: [], escPassives: [], escActives: [],
   levels: [
@@ -522,14 +522,14 @@ add("classes", "class", "Paladin", "icons/svg/angel.svg", {
 // v0.0.411 (pack F3; book, the Archer by Level, 2026-11-16): the redesigned Archer of Stage 0, the Paladin's shape: level 1 Shifting Aim and Darting
 // Blade, a Hallmark Action (Quick Shots or Strafe), a Hallmark Reaction (Slip Away or Snap Shot), an Art (Footwork, Trick Shots, Spotter), the
 // Escalation 2 ability, a Skill Talent; level 2 Thrill of the Kill, an Encounter Pick (Volley, Hit and Run, Covering Fire), the Escalation 4 ability,
-// a Talent; level 3 a second Art, the Escalation 6 ability, a Skill Talent. Light Armor Training (was Medium); no quarry.
+// a Talent; level 3 a second Art, the Escalation 6 ability, a Skill Talent. no quarry.
 
 add("classes", "class", "Archer", "icons/svg/target.svg", {
   description: "<p>An Archer fights from a distance and never stands still: many small hits, a knife for the foe who gets close, and gone again.</p>", category: "Class", flavor: "You were made for the shot no one else would take.",
   // Pack R (v0.0.243): high 16 / low 8; v0.0.527 (Lucas, 2026-11-26: "Health +½"): high 24 / low 12; v0.0.408: the Stage steps 0 until the book writes them; Rally 5 (+ 1 / 2 / 3 / 4 by Stage).
   choiceA: ["body", "instinct"], choiceB: ["mind", "appeal"], healthHigh: 24, healthLow: 12, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 5,
-  // core rework batch 3 (H1, book, Chapter 5): every class chooses its Modifier order (+2 / +1 either way). v0.0.411: Light Armor Training.
-  modHigh: 2, modLow: 1, modOrder: "either", armorTraining: "light", defensePoints: 1, speedMod: 1, features: [],
+  // core rework batch 3 (H1, book, Chapter 5): every class chooses its Modifier order (+2 / +1 either way).
+  modHigh: 2, modLow: 1, modOrder: "either", defensePoints: 1, speedMod: 1, features: [],
   // batch 5 (Lucas, 2026-11-25): the Arts and the Escalation Passives left the class; level 3 keeps only its Skill Talent.
   repertoire: [], escPassives: [], escActives: [],
   levels: [
@@ -549,7 +549,7 @@ add("classes", "class", "Archer", "icons/svg/target.svg", {
 add("classes", "class", "Scoundrel", "icons/svg/daze.svg", {
   description: "<p>You don't fight fair, and you don't fight quiet. A frontline rogue with a quick blade and a quicker mouth: you stand in the foe's face, mock it until it swings wild, and cut it wherever it isn't looking. (A playtest trial: only level 1 is written.)</p>", category: "Class", flavor: "Every edge your friends give you becomes another wound.",
   choiceA: ["appeal", "instinct"], choiceB: ["body", "mind"], healthHigh: 28, healthLow: 14, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 6,
-  modHigh: 2, modLow: 1, modOrder: "either", armorTraining: "medium", defensePoints: 2, speedMod: 0, features: [],
+  modHigh: 2, modLow: 1, modOrder: "either", defensePoints: 2, speedMod: 0, features: [],
   repertoire: [], escPassives: [], escActives: [],
   levels: [
     { sections: [sec("sco1attr", "Attribute increases", "attr", { pairs: [["appeal", "instinct"], ["body", "mind"]] }), sec("sco1core", "Features", "items", { mode: "granted", items: U(["Dirty Fighting", "Gang Up", "Low Blow", "Needling Word"]) }),
@@ -568,7 +568,7 @@ add("classes", "class", "Scoundrel", "icons/svg/daze.svg", {
 add("classes", "class", "Sorcerer: Fire Bloodline", "icons/svg/fire.svg", {
   description: "<p>You didn't learn magic: you were born with it. A dragon's fire runs in your veins; every flame you cast leaves its heat in you, and you choose when to let it all out. Your own fire can't burn you. (A playtest trial: only level 1 is written.)</p>", category: "Class", flavor: "The heat in your blood is yours to spend.",
   choiceA: ["appeal", "mind"], choiceB: ["body", "instinct"], healthHigh: 24, healthLow: 12, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 5,
-  modHigh: 2, modLow: 1, modOrder: "power", armorTraining: "light", defensePoints: 1, speedMod: 0, features: [],
+  modHigh: 2, modLow: 1, modOrder: "power", defensePoints: 1, speedMod: 0, features: [],
   repertoire: [], escPassives: [], escActives: [],
   levels: [
     { sections: [sec("sor1attr", "Attribute increases", "attr", { pairs: [["appeal", "mind"], ["body", "instinct"]] }), sec("sor1core", "Features", "items", { mode: "granted", items: U(["Fireblood", "Stoke", "Unburnt"]) }),

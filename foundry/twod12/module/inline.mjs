@@ -1393,14 +1393,16 @@ export const tierEffectChips = text => { const s = String(text ?? ""), mi = s.se
  * Returns the names it gave: { effects, chips }.
  */
 export async function giveSaveTier(cfg, tier, actor) {
+  // v0.0.949 (Lucas, n883: "It didnt show her picture (to identify the hex) and extend didnt work"): what a Save gives keeps its cause, as an attack's does
+  const cause = { actionName: cfg.source ?? "", tier, ap: cfg.ap ?? null, traits: [...(cfg.actionTraits ?? [])] };
   const text = cfg.tiers[`t${tier}`], uuids = [...new Set([...parseParts(text).uuids, ...(cfg.fx?.[`t${tier}`] ?? [])])], effects = [], given = [];
   if (uuids.length) {
-    await applyEffects(uuids, [actor.uuid], originInfo(cfg.actorUuid ?? ""));
+    await applyEffects(uuids, [actor.uuid], { ...originInfo(cfg.actorUuid ?? ""), cause });
     for (const u of uuids) effects.push((await fromUuid(u))?.name ?? "?");
   }
   const chips = saveTierChips(text), user = chips.length && cfg.actorUuid ? await Promise.resolve(fromUuid(cfg.actorUuid)).catch(() => null) : null;
   for (const chip of chips) {
-    try { await applyConditionChip(chip, { targets: [{ uuid: actor.uuid, name: actor.name }], actor: user }); given.push(chip.match(/\{([^}]*)\}/)?.[1] || chip.match(/^@\w+\[([^|\]]*)/)[1]); } catch (e) { console.warn("twod12 | a Tier's condition or Effect", e); }
+    try { await applyConditionChip(chip, { targets: [{ uuid: actor.uuid, name: actor.name }], actor: user, cause }); given.push(chip.match(/\{([^}]*)\}/)?.[1] || chip.match(/^@\w+\[([^|\]]*)/)[1]); } catch (e) { console.warn("twod12 | a Tier's condition or Effect", e); }
   }
   return { effects, chips: given };
 }
@@ -1556,7 +1558,7 @@ export function saveActionCfg(actor, item, version, src) {
     if (x && !/^no effect\.?$/i.test(x)) parts.push(`"${x.replace(/"/g, "'")}"`);
     return parts.join(", ") || "0";
   };
-  return { attr: it.vs && it.vs !== "roll" ? it.vs : "body", dc: saveDcOf(src, actor.system?.attributes), adj: 0, boon: 0, bane: 0, traits: [], tiers: { t1: tier(1), t2: tier(2), t3: tier(3) }, saveAction: true, source: item.name, actorUuid: actor.uuid, diceRule: version.diceRule ?? "", actionTraits: [...(it.traits ?? [])],   /* v0.0.428: Word of Radiance's d8s (saveDamage) */
+  return { attr: it.vs && it.vs !== "roll" ? it.vs : "body", dc: saveDcOf(src, actor.system?.attributes), adj: 0, boon: 0, bane: 0, traits: [], tiers: { t1: tier(1), t2: tier(2), t3: tier(3) }, saveAction: true, source: item.name, ap: version.ap ?? null, actorUuid: actor.uuid, diceRule: version.diceRule ?? "", actionTraits: [...(it.traits ?? [])],   /* v0.0.428: Word of Radiance's d8s (saveDamage) */
     // v0.0.334 (Lucas, Rebuke): the Version's Effects by Tier (applied when the damage is applied and lands) and its "After the damage" chain
     fx: Object.fromEntries([1, 2, 3].map(n => [`t${n}`, [...(version.fx?.all ?? []), ...(version.fx?.[`t${n}`] ?? [])].filter(x => x?.uuid && (x.mode ?? "auto") === "auto").map(x => x.uuid)])), after: String(version.after ?? "").trim() };
 }
@@ -1736,7 +1738,7 @@ export async function saveDamage(msg) {
   // creature (its only one took its own d8 roll above) is not shown
   { const used = [...new Set(gOf)].sort((x, y) => x - y), map = new Map(used.map((g, n) => [g, n])); if (used.length < groups.length) { const kept = used.map(g => groups[g]); groups.length = 0; groups.push(...kept); for (let j = 0; j < gOf.length; j++) gOf[j] = map.get(gOf[j]); } }
   const { postCcDamage } = await import("./ccdamage.mjs");
-  await postCcDamage({ actor, title: cfg.source || m?.name || "Save", groups, targets: ready.map(({ r }, i) => ({ uuid: r.uuid, name: r.name, tier: r.result.tier, g: gOf[i] })), nl: !!cfg.nonlethal, originUuid: cfg.actorUuid ?? "", traits: cfg.actionTraits ?? [], srcId: msg.id, into: msg, after: cfg.after ?? "", save: true, rolls: dmgRolls, actLog: cfg.logId ?? "" });   // v0.0.881: credited to its Action in the Encounter Report
+  await postCcDamage({ actor, title: cfg.source || m?.name || "Save", groups, targets: ready.map(({ r }, i) => ({ uuid: r.uuid, name: r.name, tier: r.result.tier, g: gOf[i] })), nl: !!cfg.nonlethal, originUuid: cfg.actorUuid ?? "", traits: cfg.actionTraits ?? [], srcId: msg.id, into: msg, after: cfg.after ?? "", ap: cfg.ap ?? null, save: true, rolls: dmgRolls, actLog: cfg.logId ?? "" });   // v0.0.881: credited to its Action in the Encounter Report
   // v0.0.715 (B1): re-read the live message and saveCard flag after postCcDamage so concurrent Save rolls are never overwritten back to "Roll"
   const liveMsg = globalThis.game?.messages?.get?.(msg.id) ?? msg;
   const stNow = foundry.utils.deepClone(liveMsg.getFlag("twod12", "saveCard")) ?? st;

@@ -97,7 +97,7 @@ export function defenseOf(item, src = null, rolledAttr = "") {
 
 const sign = n => `${n >= 0 ? "+" : "\u2212"} ${Math.abs(n)}`;
 
-/** DC for an action against a target actor: { dc, vs, defense, note, untrained }. */
+/** DC for an action against a target actor: { dc, vs, defense, note }. */
 export function computeDC(item, targetActor, rolledAttr = "", src = null) {
   const base = TWOD12.baseDC, def = defenseOf(item, src, rolledAttr);
   if (!def) return { dc: base, vs: "", defense: "", note: "" };
@@ -120,8 +120,7 @@ export function computeDC(item, targetActor, rolledAttr = "", src = null) {
   const bonus = defenseBonus(targetActor, def.type === "vs" ? def.key : def.type, tags);
   dc += bonus.total;
   for (const p of bonus.parts) bits.push(`${sign(p.bonus)} ${p.name}`);
-  const untrained = def.type !== "vs" && !!t.armorUntrained;
   // v0.0.648 (the roll dialog, option D, step 4): the parts as a list too, the Effects' apart (the dialog's Defense group draws them; they add up to dc)
   const parts = bits.slice(0, bits.length - bonus.parts.length), effects = bonus.parts.map(p => ({ name: p.name, v: Number(p.bonus) || 0 }));
-  return { dc, vs: def.type === "vs" ? def.key : "", defense: def.type, untrained, parts, effects, note: `${label} (${targetActor.name}): ${bits.length > 1 ? `${bits.join(" ")} = ` : ""}${dc}${untrained ? " \u00b7 untrained armor: Favored" : ""}` };
+  return { dc, vs: def.type === "vs" ? def.key : "", defense: def.type, parts, effects, note: `${label} (${targetActor.name}): ${bits.length > 1 ? `${bits.join(" ")} = ` : ""}${dc}` };
 }

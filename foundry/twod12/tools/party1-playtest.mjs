@@ -630,7 +630,7 @@ export function registerParty1Classes({ add, sec, U }) {
     flavor: "Master the fundamentals and every blow tells.",
     choiceA: ["body", "instinct"], choiceB: ["body", "instinct"],
     healthHigh: 28, healthLow: 14, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 6,
-    modHigh: 2, modLow: 1, modOrder: "weapon", armorTraining: "heavy", defensePoints: 2, speedMod: 0, features: [],
+    modHigh: 2, modLow: 1, modOrder: "weapon", defensePoints: 2, speedMod: 0, features: [],
     repertoire: [], escPassives: [], escActives: [],
     levels: [
       {
@@ -652,7 +652,7 @@ export function registerParty1Classes({ add, sec, U }) {
     flavor: "One crooked look is enough to unravel them.",
     choiceA: ["mind", "appeal"], choiceB: ["body", "instinct"],
     healthHigh: 24, healthLow: 12, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 5,
-    modHigh: 2, modLow: 1, modOrder: "power", armorTraining: "light", defensePoints: 1, speedMod: 0, features: [],
+    modHigh: 2, modLow: 1, modOrder: "power", defensePoints: 1, speedMod: 0, features: [],
     repertoire: [], escPassives: [], escActives: [],
     levels: [
       {
@@ -673,7 +673,7 @@ export function registerParty1Classes({ add, sec, U }) {
     flavor: "You open inner Gates to pull earth, fire, air, or water straight into the fight.",
     choiceA: ["body", "instinct"], choiceB: ["mind", "appeal"],
     healthHigh: 30, healthLow: 15, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 7,
-    modHigh: 2, modLow: 1, modOrder: "either", armorTraining: "medium", defensePoints: 2, speedMod: 0, features: [],
+    modHigh: 2, modLow: 1, modOrder: "either", defensePoints: 2, speedMod: 0, features: [],
     repertoire: [], escPassives: [], escActives: [],
     levels: [
       {

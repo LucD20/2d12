@@ -1365,8 +1365,6 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 /* v0.0.215: a choice (Lesser Blessing's blessing) made in the class window, under the card. */
 .classwin .cw-choice { margin: 8px 0 4px; padding: 6px 8px; border: 1px dashed var(--cw-navy); border-radius: 6px; background: #fff; color: #1f2430; }
 .classwin .cw-choice-h { font-weight: 700; margin-bottom: 4px; }
-/* v0.0.215 (Lucas, playtest 2): the Armor Training on the Loadout's Armor slot. */
-.twod12.sheet .lo-slot .lo-train { margin-left: auto; font-size: 10px; font-weight: 600; opacity: .8; white-space: nowrap; padding-left: 6px; }
 /* v0.0.215 (Lucas, playtest 2): remove a target from the roll dialog (the x on its tile). */
 .twod12.usedlg .ttile { position: relative; }
 .twod12.usedlg .ttile .ttx { position: absolute; top: -5px; right: -5px; width: 15px; height: 15px; border-radius: 50%; background: #8f2a20; color: #fff; font-size: 9px; line-height: 15px; text-align: center; display: none; cursor: pointer; }
@@ -3921,7 +3919,6 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 .twod12-actor .twod12.sheet.pcs.ps2 .inv-dlinks { display: flex; justify-content: flex-end; gap: 16px; padding-top: 3px; margin-top: 3px; border-top: 1px solid var(--s-hair); font-size: 12.5px; }
 .twod12-actor .twod12.sheet.pcs.ps2 .inv-dlinks a { color: var(--s-mute); }
 .twod12-actor .twod12.sheet.pcs.ps2 .inv-empty { padding: 6px 2px; border-bottom: 1px solid var(--s-hair); font-size: 13px; font-style: italic; color: var(--s-mute); }
-.twod12-actor .twod12.sheet.pcs.ps2 .inv-warnl { padding: 4px 2px; border-bottom: 1px solid var(--s-hair); font-size: 12.5px; color: var(--s-bad); }
 .twod12-actor .twod12.sheet.pcs.ps2 .inv-menu { position: absolute; z-index: 30; box-sizing: border-box; width: max-content; min-width: 230px; max-width: 330px; border: 1px solid var(--s-rule); background: var(--s-pg); color: var(--s-ink); box-shadow: 0 4px 16px rgba(0, 0, 0, .45); font: 400 13px/1.3 "Source Sans 3", sans-serif; text-align: left; }
 .twod12-actor .twod12.sheet.pcs.ps2 .inv-menu .hm-h { padding: 5px 9px 4px; color: var(--s-mute); } .twod12-actor .twod12.sheet.pcs.ps2 .inv-menu .hm-h b { color: var(--s-ink); font-weight: 700; font-size: 14px; }
 .twod12-actor .twod12.sheet.pcs.ps2 .inv-menu .hm-w { display: block; padding-top: 2px; font-size: 12.5px; color: var(--s-bad); }

@@ -49,7 +49,7 @@ actor.itemTypes.gear = [gearItem("rope", "Rope", 1, 2, 1, "<p>50 feet of hemp.</
 actor.itemTypes.armor = [{ id: "cm", name: "Chain Mail", img: "a", type: "armor", system: { category: "medium", bonus: 0, ward: 0, properties: "", worn: true } }, { id: "lt", name: "Leather", img: "a", type: "armor", system: { category: "light", bonus: 1, ward: 1, properties: "Quiet", worn: false } }];
 const realFlag = actor.getFlag; actor.getFlag = (s, k) => (k === "itemOrder" ? ["gem", "lt", "tor"] : realFlag(s, k));
 const mi = await sheet._sheetModel();
-console.log("armor:", mi.armorRows.map(x => `${x.name} ${x.boxes.map(b => `${b.l} ${b.v}`).join(" ")} [${x.sub}] ${x.where} -> [${x.seg.map(b => b.on ? `*${b.l}*` : b.l).join("/")}]${x.untrained ? " UNTRAINED" : ""}`).join(" | "), "| slot:", mi.loadout.armor.name ?? mi.loadout.armor.text);
+console.log("armor:", mi.armorRows.map(x => `${x.name} ${x.boxes.map(b => `${b.l} ${b.v}`).join(" ")} [${x.sub}] ${x.where} -> [${x.seg.map(b => b.on ? `*${b.l}*` : b.l).join("/")}]`).join(" | "), "| slot:", mi.loadout.armor.name ?? mi.loadout.armor.text);
 console.log("gear:", mi.gear.map(g => `${g.name} x${g.qty} weight ${g.weight} cost ${g.cost} (${g.eachTip})${g.tip ? ` "${g.tip}"` : ""}`).join(" | "), "| total weight", mi.gearWeight);
 actor.getFlag = realFlag;
 // v0.0.134: the Effects tab: statuses are condition chips, other effects rows (what it does, duration, source), passives from Features.

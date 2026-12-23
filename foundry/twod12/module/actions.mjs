@@ -322,8 +322,6 @@ export const tileNumber = name => (/(\d+)\s*$/.exec(String(name ?? "")) ?? [])[1
 export const adjLabelOf = data => (data?.adjLabel && Number(data.mod) === Number(data.adjDefault) ? data.adjLabel : "");
 
 export async function askRoll(actor, { title, attrKey, traits = new Set(), from = null, versions = null, defaults = {}, preview = null, dcNote = "", targetActors = [], targetTiles = [], extraMods = [], withDamage = false, withReload = false, notices = [], bonusChips = [], tiers = null, heading = "", vs = null, retarget = null, noRollMode = false, noFail = false }) {
-  // Armor beyond the creature's training: all its Rolls are Doomed (unless something else already made them Doomed, which keeps its label).
-  if (actor?.system?.armorUntrained && !defaults.doomed) defaults = { ...defaults, doomed: true, doomedLabel: "Untrained armor (Doomed)", doomedWhy: "Your armor is beyond your Armor Training: all your Rolls are Doomed" };
   // the core rework A5: Exhausted is N Banes on all Rolls, a modifier of its own (effects.mjs derivedMods "syn:exh"), no longer a penalty in the Modifier
   const notes = attrKey ? notesFor(actor, attrKey) : [];
   // Notices for one creature (a trigger on that target) go in its tile when several are targeted; the others stay in the Use row.
@@ -970,7 +968,6 @@ export async function useAction(actor, item, opts = {}) {
       const a = tk.actor;
       if (!a || tk.id === selfToken?.id && !areaSet?.self) continue;
       const row = { token: tk, uuid: tk.document?.uuid ?? tk.uuid, name: tk.name, actor: a, actorUuid: a.uuid, dcInfo: computeDC(item, a, preAttr, src), favored: false, doomed: false, note: [] };
-      if (row.dcInfo.untrained) { row.favored = true; row.note.push({ text: "Untrained armor", cls: "boon" }); }   // its armor is beyond its training: Actions against its Armor or Ward are Favored
       const cov0 = areaOutcome?.cover?.[tk.id] ?? (selfToken && String(it.targets ?? "").trim() ? coverBetween(selfToken, tk) : null);   // an area: cover from its Point of Origin
       if (cov0?.noLoE && !noLoENeeded) { skipped.push(`${tk.name}: no Line of Effect`); continue; }
       const covLow = [...ignoredBy(actor, "coverLower", useTraits), ...coverLoweredOn(a, actor, useTraits)], covHi = ignoredBy(a, "coverHigher", new Set());   // v0.0.863 (E3): and the target's own
@@ -1064,7 +1061,6 @@ export async function useAction(actor, item, opts = {}) {
   }
   if (youGain(seen, mine) === "boon") extraMods.push({ id: "syn:obscured-you", name: "Obscured", full: true, boons: 1, banes: 0, bb: "field", match: true, predicate: `Your target perceives you as Obscured: ${mineWhy || "status"}` });
   const unseenYou = youGain(seen, mine) === "favored";   // v0.0.410 (book, Senses): only when it perceives you worse than you perceive it, never against a creature Hidden to you
-  const untrainedTarget = !multi && rollsAtOthers && !!dcInfo.untrained;   // the target wears armor beyond its training: Favored
   // v0.0.875 (Lucas, 2026-12-19: "Build with the warning"): a Power or [Spell] Action (no weapon) with a Distance in squares: a target beyond its
   // longest is a warning (the dialog's and a notification), never a block
   if (!wUse && selfToken && targetToken && targetToken !== selfToken && !multi && rollsAtOthers && !isAreaAction && (it.traits.has("power") || it.traits.has("spell"))) {
@@ -1201,7 +1197,7 @@ export async function useAction(actor, item, opts = {}) {
     const { effectiveSurge: preEffSurge } = await import("./hooks.mjs");
     const preSurge = preEffSurge(actor, item, versions[0], { basicKey: basicKey ?? "" }).cost;
     const inp = await rollDialogInput({ actor, item, versions, src, useTraits, dlgTraits, previewWeapon, multi, perT, aimed, targetToken, rollsAtOthers, isSelf, areaSet, areaOutcome, extraMods, steps, bonusSeen, usesReload,
-      saveAct, setupPending: setupLater && hasSetupMove, notices: [...extraNotices], warns: dlgWarns, opts, dcInfo, seen, seenWhy, mine, unseenYou, untrainedTarget, outOfRange, talentMods: talentModsFor(actor, item), partsFor, surgeCost: preSurge });
+      saveAct, setupPending: setupLater && hasSetupMove, notices: [...extraNotices], warns: dlgWarns, opts, dcInfo, seen, seenWhy, mine, unseenYou, outOfRange, talentMods: talentModsFor(actor, item), partsFor, surgeCost: preSurge });
     // v0.0.444 (group 2; Lucas: "it shows buttons for each weapon to use"): two held weapons fit: a column for each (its Distance, its Tiers, its
     // hand's Banes) and a Roll button for each; the dialog is the main hand's, the other's Roll runs the Action again with that weapon at once
     // v0.0.520 (the cleanup audit, B2-046; book, Chapter 1: an Action with more than one Attribute trait: you choose which to roll): a Roll button for each
@@ -1300,8 +1296,8 @@ export async function useAction(actor, item, opts = {}) {
       dc: opts.noTargetDc ?? dcInfo.dc,
       reaction: it.reaction,
       nlKnown: true, nlSave: saveAct, nonlethal: it.traits.has("nonlethal"),   // v0.0.458: a Save Action has the switch too
-      favored: unseenYou || untrainedTarget,
-      favoredLabel: unseenYou ? `${mine === "hidden" ? "Hidden" : "Unsensed"} (Favored)` : (untrainedTarget ? "Target's untrained armor (Favored)" : undefined),
+      favored: unseenYou,
+      favoredLabel: unseenYou ? `${mine === "hidden" ? "Hidden" : "Unsensed"} (Favored)` : undefined,
       empowerWhy: stepSources.join(", "),
       doomed: seen === "hidden" || seen === "unsensed" || !!doomStatus(actor),
       doomedWhy: doomStatus(actor)
@@ -2794,9 +2790,9 @@ async function retargetCc(msg, toks) {
     const info = computeDC(item, t.actor, roll.attrKey, roll.against && rollAgainstFor(actor, item, [t.actor]).includes(roll.against) ? { ...src, against: roll.against } : src), own = [];   // v0.0.939: the other Defense, where its rule holds
     for (const m of modifierList(actor, traits, [t.actor])) { const id = String(m.id), owner = id.startsWith("syn:") ? (id.split("|")[1] ?? null) : (id.includes("|") ? id.split("|")[0] : null); if (m.match && owner === t.actor?.uuid) own.push(m); }
     if (traits.has("melee") && selfToken) { const fm = flankingMod(selfToken, t); if (fm) own.push(fm); }
-    const sources = [...(roll.general ?? []), ...own.map(m => ({ name: m.name, boons: m.boons ?? 0, banes: m.banes ?? 0, bb: m.bb ?? "" })), ...stateSources(info.untrained ? ["Untrained armor"] : [], [])];   // v0.0.533: named for the written sum
+    const sources = [...(roll.general ?? []), ...own.map(m => ({ name: m.name, boons: m.boons ?? 0, banes: m.banes ?? 0, bb: m.bb ?? "" }))];   // v0.0.533: named for the written sum
     const n = bbCount(sources);   // v0.0.301 (PACK BB): the limit of 2 per name; the ones added by hand have no name
-    return { name: t.name, uuid: t.document.uuid, dc: info.dc, dcLabel: label(info), boons: n.boons + (roll.manualBoons || 0), banes: n.banes + (roll.manualBanes || 0), sources, favored: !!info.untrained, doomed: false };
+    return { name: t.name, uuid: t.document.uuid, dc: info.dc, dcLabel: label(info), boons: n.boons + (roll.manualBoons || 0), banes: n.banes + (roll.manualBanes || 0), sources, favored: false, doomed: false };
   });
   const need = CC.missingDice(roll, specs), more = [];
   if (need.d12) { const faces = []; for (let i = 0; i < 15; i++) { const r = await new Roll("1d12").evaluate(); more.push(r); faces.push(r.total); if (r.total !== 12) break; } roll.dice.d.push({ faces, total: CC.dieValue(faces), first: faces[0] }); }

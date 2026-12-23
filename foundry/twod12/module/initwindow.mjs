@@ -59,7 +59,6 @@ export function fxFor(actor, attr) {
     for (const s of res.sources) { if (s.boons) out.chips.push(`${s.name}: ${s.boons} Boon${s.boons === 1 ? "" : "s"}`); if (s.banes) out.chips.push(`${s.name}: ${s.banes} Bane${s.banes === 1 ? "" : "s"}`); }
   } catch (e) { console.warn("twod12 | initiative effects", e); }
   if (unconsciousDoom(actor, attr, "Check")) { out.doom = true; out.doomBy.push(doomStatus(actor) || "Unconscious"); }
-  if (actor.system?.armorUntrained) { out.doom = true; out.doomBy.push("Untrained armor"); }
   for (const n of out.favBy) out.chips.push(`${n}: Favored`);
   for (const n of out.doomBy) out.chips.push(`${n}: Doomed`);
   out.exh = Math.max(0, Number(actor.system?.exhausted) || 0);

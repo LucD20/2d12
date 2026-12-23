@@ -142,26 +142,22 @@ const seg = (opts, act, extra = "") => `<span class="is-seg">${opts.map(o => `<b
 
 function glanceHtml(m) {
   const s = m.sys, cls = m.name || "class";
-  const armor = TWOD12.armorTrainings?.[s.armorTraining] ?? s.armorTraining ?? "";
   if (!m.edit) return `<h2 class="is-h">The ${esc(cls)} at a glance</h2>` + ruledHtml([
     { k: "Attributes", html: esc(attrText(s)) },
     { k: "Health", html: `high ${Number(s.healthHigh) || 0}, low ${Number(s.healthLow) || 0}` },
     { k: "Rally", html: String(Number(s.rallyMod) || 0) },
     { k: "Speed Modifier", html: signed(s.speedMod) },
     { k: "Modifiers", html: esc(modText(s)) },
-    { k: "Armor Training", html: esc(armor) },
     ...(m.hook ? [{ k: "Escalation hook", html: esc(m.hook) }] : [])
   ], { wide: true });
   const pairs = attrPairs(s), pairSeg = i => seg(ATTRS.map(k => ({ k, l: A(k), on: [pairs[i]?.a, pairs[i]?.b].includes(k) })), "setPair", `data-pair="${i}"`);
   const order = [{ k: "either", l: "the player's choice" }, { k: "weapon", l: "Arms" }, { k: "power", l: "Power" }].map(o => ({ ...o, on: (s.modOrder || "either") === o.k }));
-  const arm = Object.entries(TWOD12.armorTrainings ?? {}).map(([k, l]) => ({ k, l, on: s.armorTraining === k }));
   return `<h2 class="is-h">The ${esc(cls)} at a glance</h2>` + ruledHtml([
     { k: "Attributes", html: `<span class="is-e">${pairs.map((p, i) => `<span class="is-fld">${i ? "second" : "first"} ${pairSeg(i)}</span>`).join("")}</span>` },
     { k: "Health", html: `<span class="is-e"><label class="is-fld">high ${numHtml("system.healthHigh", s.healthHigh, "High")}</label><label class="is-fld">low ${numHtml("system.healthLow", s.healthLow, "Low")}</label></span>` },
     { k: "Rally", html: stepHtml("system.rallyMod", s.rallyMod, { min: -5, max: 20, label: "Rally" }) },
     { k: "Speed Modifier", html: stepHtml("system.speedMod", s.speedMod, { min: -5, max: 5, label: "Speed Modifier" }) },
     { k: "Modifiers", html: `<span class="is-e">${stepHtml("system.modHigh", s.modHigh, { min: 0, max: 4, label: "the high Modifier" })}${stepHtml("system.modLow", s.modLow, { min: 0, max: 4, label: "the low Modifier" })}<span class="is-fld">the high one is ${seg(order, "setField", `data-field="system.modOrder"`)}</span></span>` },
-    { k: "Armor Training", html: seg(arm, "setField", `data-field="system.armorTraining"`) },
     ...(m.hook ? [{ k: "Escalation hook", html: esc(m.hook) }] : [])
   ], { wide: true });
 }

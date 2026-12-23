@@ -21,7 +21,7 @@ console.log("going down from 3 to 2:", strip(P.levelChangeText(fake, 3, 2)));
 console.log("--- the Inventory");
 const w = (id, name, sys) => ({ id, name, type: "weapon", getFlag: () => undefined, system: { traits: new Set(sys.traits), wielded: !!sys.wielded, hands: sys.hands ?? 1, hand: sys.hand ?? "", worn: sys.worn ?? true, dropped: false, range: sys.range ?? "1", subtype: "Pi", damage: { t1: "0", t2: "2+1d4!", t3: "4+1d4!" } } });
 const bow = w("b", "Hunting Bow", { traits: ["ranged", "projectile", "twohanded", "strung"], wielded: true, hands: 2, range: "8/16/24" }), dag = w("d", "Dagger", { traits: ["melee", "light", "thrown"] });
-const a = { system: { coins: 34, armorTraining: "light" }, getFlag: () => ({}), itemTypes: { weapon: [dag, bow], armor: [], gear: [{ id: "g", name: "Rope", type: "gear", system: { quantity: 1, weight: 2, cost: 1, description: "Fifteen meters." } }], action: [] } };
+const a = { system: { coins: 34 }, getFlag: () => ({}), itemTypes: { weapon: [dag, bow], armor: [], gear: [{ id: "g", name: "Rope", type: "gear", system: { quantity: 1, weight: 2, cost: 1, description: "Fifteen meters." } }], action: [] } };
 const inv = INV.inventoryHtml(a, { open: new Set(["g"]) });
 console.log(strip(inv).slice(0, 400));
 console.log("the Where words:", [dag, bow].map(x => INV.whereWord([dag, bow], x)).join(", "), "| the links:", inv.includes('data-action="generateWeapon"') && inv.includes('data-action="browseItems"') && inv.includes('data-action="newGear"'), "| the open detail:", inv.includes('class="inv-r open" data-item-id="g"'));

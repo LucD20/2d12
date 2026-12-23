@@ -220,11 +220,11 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
   for (const { rule: r, effect: e, index: i, inactive, why } of rulesOfType(actor, "rolls", { withInactive: withDropped, event: fBy })) {   // v0.0.772 (P2, C6): the roll's facts, for a drawback switch limited to it
     const bb = r.boonsAndBanes;
     if (r.whoseRolls !== "theirs" || !bb || !(bb.boons || bb.banes || bb.favored || bb.doomed)) continue;
-    const drop = naWhy => { if (withDropped) dropped.push({ r, e, i, naWhy }); };
+    const drop = (naWhy, used = false) => { if (withDropped) dropped.push({ r, e, i, naWhy, used }); };
     if (inactive) { drop(why); continue; }
     if (ignoredConds.size && [...condNamesOf(e)].some(c => ignoredConds.has(c))) { drop(`one of your rules ignores ${shortName(e.name)} for this Action`); continue; }
     const once = r.oncePer === "round" ? onceKey(e, "m", i) : "";
-    if (once && onceBlocked(actor, once)) { drop("used once this round already"); continue; }
+    if (once && onceBlocked(actor, once)) { drop("used once this round already", true); continue; }
     const match = rollPartHolds(r, e, fBy);
     const base = lineOf(r, e, i, {
       match, predicate: predText(r) + onceText(r) + bbText(r, e),
@@ -244,7 +244,7 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
       if (withDropped || (r.when ?? []).some(t => JSON.stringify(t).includes(":aim"))) out.push({ ...base, match: false, naWhy });   // 4.6 row 8
     }
   }
-  for (const { r, e, i, naWhy } of dropped) out.push(lineOf(r, e, i, { match: false, naWhy, dropped: true, predicate: "", text: ruleText(r, e), where: "on you", lasts: lastsOf(e) }));
+  for (const { r, e, i, naWhy, used } of dropped) out.push(lineOf(r, e, i, { match: false, naWhy, ...(used ? { used } : {}), dropped: true, predicate: "", text: ruleText(r, e), where: "on you", lasts: lastsOf(e) }));
   // Effects on the target that change rolls made against it (Prone, Vulnerable, etc.)
   for (const t of targetActors) {
     const fAg = againstFacts(t, actor, traits);

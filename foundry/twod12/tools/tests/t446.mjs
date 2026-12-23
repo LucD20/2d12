@@ -52,7 +52,7 @@ console.log("--- the Scoundrel's data (v0.0.678)");
   console.log("  Get Under Its Skin: the Strained line drawn in the block of", gu.versions.filter(v => (v.ownState ?? []).includes("strained")).map(v => `${v.ap} AP`).join(", "), "| 3 AP Tiers:", [gu.versions[1].x1, gu.versions[1].x2, gu.versions[1].x3].map(x => x.match(/value:(\d)\|(\w+)/)?.slice(1).join(" ")).join(" / "));
   console.log("  Cheap Distraction: Bloodied before:", cd.stateLines.bloodiedBefore, "| 3 AP Vulnerable on every Tier:", [1, 2, 3].every(n => /vulnerable\|value:1\|rounds:1/.test(cd.versions[1][`x${n}`])));
   const sc = C.docs.find(d => d.type === "class" && d.name === "Scoundrel").system;
-  console.log("  the class:", sc.healthHigh, sc.healthLow, sc.rallyMod, sc.armorTraining, "| level 1:", sc.levels[0].sections.map(x => x.id).join(","));
+  console.log("  the class:", sc.healthHigh, sc.healthLow, sc.rallyMod, "| level 1:", sc.levels[0].sections.map(x => x.id).join(","));
   const tb = C.pcs.find(p => p.name === "Tobin (level 1)");
   console.log("  Tobin: Mastery", JSON.stringify(tb.flags.twod12.mastery), "| items:", tb.items.filter(i => ["feature", "action"].includes(i.type) && !i.flags?.twod12?.basic).map(i => i.name).join(", "));
 }

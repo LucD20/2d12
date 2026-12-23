@@ -13,7 +13,7 @@ av.system.moveSpeed = real - 1; console.log("and Speed 1 lower from an Effect:",
 const tobin = K.actor("Tobin (level 1)"), strip = n => { const r = AC.rollStripSources(tobin, tobin.itemTypes.action.find(i => i.name === n)); return r.chips.map(c => `${c.label}${c.applies ? "" : " (struck)"}`).join(", ") || "nothing"; };
 for (const n of ["Heckle", "Needling Word", "Basic Attack", "Hide"]) console.log(`Tobin, ${n}:`, strip(n));
 const V = await K.mod("cardview");
-console.log("used this round stays struck:", V.notThisWhy("used once this round already"));
+console.log("used this round stays struck:", V.notThisWhy("", "", { used: true }));
 console.log("the token's picture:", T.tokenIconOf("systems/twod12/icons/conditions/token/prone.svg").src, "| the wheel:", src("module/tokenhalo.mjs").includes("loadLine(condPic(line), token)"));
 console.log("no chat line for the half:", !/turned away<|takes <b>half/.test(src("module/damage.mjs")), "| still counted:", src("module/damage.mjs").includes("cuts.push"));
 console.log("shared rows gone:", !src("module/classsheet.mjs").includes("every class shares</b>"), "| New character without Armor Training:", !/armorTraining/.test(src("module/createwin.mjs")));

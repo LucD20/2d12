@@ -118,7 +118,7 @@ console.log("the end: Kai Surge", kai.system.surge);
 
 console.log("--- the class, its cards, Kaela");
 const cls = doc("class", "Sorcerer: Fire Bloodline").system;
-console.log("class: Health", cls.healthHigh, "/", cls.healthLow, "| Rally", cls.rallyMod, "| Speed", cls.speedMod, "| armor", cls.armorTraining, "| level 1:", cls.levels[0].sections.map(s => `${s.title}${s.pick > 1 ? ` (${s.pick})` : ""}`).join(", "));
+console.log("class: Health", cls.healthHigh, "/", cls.healthLow, "| Rally", cls.rallyMod, "| Speed", cls.speedMod, "| level 1:", cls.levels[0].sections.map(s => `${s.title}${s.pick > 1 ? ` (${s.pick})` : ""}`).join(", "));
 const FXR = await import(ROOTURL + "module/fxrules.mjs");
 const brief = r => Object.fromEntries(["ruleType", "moment", "when", "does", "effectValue", "oncePer", "stat", "amount", "subtype", "countsAs"].filter(k => r[k] !== undefined).map(k => [k, r[k]]));
 console.log("Fireblood's rules:", JSON.stringify(fbFeature.system.rules.map(brief)), "| no hooks left:", fbFeature.system.hooks === undefined && ubFeature.system.hooks === undefined);

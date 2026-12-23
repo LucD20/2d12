@@ -381,8 +381,7 @@ export const TWOD12 = {
   wardBase: 12, defensePointGains: { 4: 1, 12: 2 }, healthPerDefensePoint: [4, 5, 6, 8],
   // The default colors of an Aura on the map by who it affects (each Aura can set its own outline and squares colors).
   auraColors: { allies: "#4a90d9", enemies: "#d94a4a", all: "#9b59b6" },
-  armors: { unarmored: { label: "Unarmored", value: 0, rank: 0 }, light: { label: "Light", value: 1, rank: 1 }, medium: { label: "Medium", value: 2, rank: 2 }, heavy: { label: "Heavy", value: 3, rank: 3 } },
-  armorTrainings: { light: "Light", medium: "Medium", heavy: "Heavy" },
+  armors: { unarmored: { label: "Unarmored", value: 0 }, light: { label: "Light", value: 1 }, medium: { label: "Medium", value: 2 }, heavy: { label: "Heavy", value: 3 } },
   // v0.0.772 (P2; book, Armor Categories and Drawbacks): a drawback is a built-in named rule set its category gives the wearer (passives.mjs
   // categorySources, PCs only); its key is the name a `limits` rule's ignoresDrawbacks switches off. A category's `drawbackRules` adds rules to one of
   // its drawbacks (Heavy's Draining also taxes the first spell of each turn), switched off with it; its `rules` are unnamed (Heavy's Slash 2).

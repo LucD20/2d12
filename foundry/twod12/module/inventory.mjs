@@ -109,11 +109,10 @@ export function inventoryHtml(a, { weapons = null, open = new Set() } = {}) {
   const s = a.system ?? {}, ws = (weapons ?? a.itemTypes?.weapon ?? []).filter(w => weaponWhere(w) !== "none" && !isFists(w));
   const all = weapons ?? a.itemTypes?.weapon ?? [], armor = a.itemTypes?.armor ?? [], gear = a.itemTypes?.gear ?? [];
   const weight = fmtN(gear.reduce((n, x) => n + (Number(x.system?.weight) || 0) * (Number(x.system?.quantity) || 0), 0));
-  const untrained = false;
   const top = `<div class="inv-top"><span class="inv-coins"><label>Coins <input type="number" min="0" name="system.coins" value="${Number(s.coins) || 0}" aria-label="Coins"></label> <i>·</i> Weight <b>${weight}</b></span><span class="ps2-links">${LINK.gen}${LINK.browse}${LINK.add}</span></div>`;
   return `<div class="inv">${top}
     <div class="ps2-sec inv-sec">${band("Weapons", ["Damage", "Mastery", "Where"], "w")}<div class="olist" data-order-flag="itemOrder">${ws.map(w => weaponRow(a, all, w, open.has(w.id))).join("") || '<div class="inv-empty">No weapons.</div>'}</div></div>
-    <div class="ps2-sec inv-sec">${band("Armor", ["Defense", "", "Where"], "a")}<div class="olist" data-order-flag="itemOrder">${armor.map(ar => armorRow(a, ar, open.has(ar.id))).join("") || '<div class="inv-empty">No armor.</div>'}</div>${untrained ? '<div class="inv-warnl">Untrained: all your Rolls Doomed; Actions against your AD and WD Favored.</div>' : ""}</div>
+    <div class="ps2-sec inv-sec">${band("Armor", ["Defense", "", "Where"], "a")}<div class="olist" data-order-flag="itemOrder">${armor.map(ar => armorRow(a, ar, open.has(ar.id))).join("") || '<div class="inv-empty">No armor.</div>'}</div></div>
     <div class="ps2-sec inv-sec">${band("Gear", ["Qty", "Weight"], "g")}<div class="olist" data-order-flag="itemOrder">${gear.map(g => gearRow(g, open.has(g.id))).join("") || '<div class="inv-empty">No gear.</div>'}</div></div>
   </div>`;
 }

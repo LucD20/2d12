@@ -466,13 +466,11 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         seg: whereButtons("weapon", where),
         unloaded: t.has("reload") && !!w.system.unloaded, warn: where === "1h" && t.has("twohanded") };
     });
-    const training = TWOD12.armors[s.armorTraining]?.rank ?? 3;
     const armorRow = ar => {
       const cat = TWOD12.armors[ar.system.category] ?? { label: "", value: 0 }, bonus = Number(ar.system.bonus) || 0, where = armorWhere(ar);
       return { id: ar.id, name: ar.name, where, dropped: where === "dropped", sub: cat.label,
         boxes: [{ l: "Armor", v: TWOD12.defenseBase + (cat.value ?? 0) + bonus }, { l: "Ward", v: `+${Number(ar.system.ward) || 0}` }],
-        seg: whereButtons("armor", where),
-        untrained: isPc && where === "worn" && (cat.rank ?? 0) > training };
+        seg: whereButtons("armor", where) };
     };
     const armorRows = [...(a.itemTypes.armor ?? [])].sort(byOrder).map(armorRow);
     const wornArmor = armorRows.find(r => r.where === "worn");
@@ -530,7 +528,6 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       weaponSummary: weaponRows.map(r => `${r.name} ${(WEAPON_WHERE[r.where] ?? "").toLowerCase()}`).join(" \u00b7 "),
       gear,
       gearWeight,
-      armorTrainingLabel: TWOD12.armorTrainings[s.armorTraining] ?? "",
       noArmorNote: !isPc && !(a.itemTypes.armor ?? []).some(x => x.system.worn),
       conditions,
       fx: { conditions, effects: fxEffects, passives: fxPassives },
@@ -563,8 +560,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
                 tip: `Armor Defense (AD): 11 + Defense points in it (${s.defensePts?.ad ?? 0}) + items + bonuses. ${armorType.label} armor${wornName ? `: ${wornName}` : ""}. Against Weapon Actions and Fists (from the armor you wear, Items tab)` }),
             npc ? tile("WD", wardNow, wardRef, { tip: "WD: its rating + bonuses" })
               : tile("WD", wardNow, wardRef, { tip: `Ward Defense (WD), against Power Actions: 12 + Defense points in it (${s.defensePts?.wd ?? 0}) + Ward value (charms, holy symbols, features; a worn Warded armor adds its own) + bonuses` })
-          ], warn: s.armorUntrained ? "Untrained armor" : "",
-          warnTip: `Your armor is beyond your Armor Training (${TWOD12.armorTrainings[s.armorTraining] ?? ""}): all your Rolls are Doomed, and Actions against your Armor Defense or Ward Defense are Favored.` },
+          ] },
           { key: "attrs", title: "Attributes", cols: 2, tiles: Object.entries(TWOD12.attributes).map(([k, label]) => ({ label, roll: k, value: sgnTxt(s.attributes?.[k] ?? 0),
             input: "", tip: `Roll a ${label} Check. Save DC ${s.saveDC?.[k] ?? "\u2014"} (@${k}.dc)` })) },
           { key: "mods", title: "Modifiers", cols: npc ? 2 : 3, tiles: [

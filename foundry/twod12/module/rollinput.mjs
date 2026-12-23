@@ -88,7 +88,7 @@ export function modChips(mods, creatures = [], multi = false) {
 
 /**
  * c: { actor, item, versions, src, useTraits, dlgTraits, previewWeapon, multi, perT, targetToken, rollsAtOthers, isSelf, areaSet, areaOutcome, extraMods, steps,
- *   bonusSeen (Map), usesReload, notices, opts, dcInfo, seen, seenWhy, mine, unseenYou, untrainedTarget, outOfRange, partsFor(version) → { tiers, crit, effects } }
+ *   bonusSeen (Map), usesReload, notices, opts, dcInfo, seen, seenWhy, mine, unseenYou, outOfRange, partsFor(version) → { tiers, crit, effects } }
  */
 export async function rollDialogInput(c) {
   const { actor, item, src } = c, it = item.system;
@@ -129,14 +129,13 @@ export async function rollDialogInput(c) {
   // Boons and Banes: your effects, the effects on the targets, and what the map gives (Flanking, Cover, range, Engaged, Obscured...)
   // the core rework A4: a Save Action shows the user's Boons and Banes too: its Banes left after cancelling give every target 1 Boon on its Save
   chips.push(...modChips([...modifierList(actor, c.dlgTraits, targetActors, null, { withDropped: true }), ...c.extraMods], creatures, !!c.multi));   // v0.0.649: and what it drops, with why
-  // Favored and Doomed the roll already knows: your own (armor beyond your training, Unconscious) and the target's (Hidden, Hidden to it, untrained armor)
-  const doom = doomStatus(actor) || (actor?.system?.armorUntrained ? "Untrained armor" : "");
+  // Favored and Doomed the roll already knows: your own (Unconscious) and the target's (Hidden, Hidden to it)
+  const doom = doomStatus(actor);
   if (doom) chips.push({ id: "syn:doom", scope: "shared", row: "banes", kind: "doom", n: 1, label: doom, start: "on", tip: "" });
   if (!c.multi && single && c.rollsAtOthers && !c.saveAct) {
     const hidden = c.seen === "hidden" || c.seen === "unsensed";
     if (hidden) chips.push({ id: "syn:tdoom", scope: single, row: "banes", kind: "doom", n: 1, label: c.seen === "hidden" ? "Hidden" : "Unsensed", start: "on", tip: c.seen === "hidden" ? `By ${c.seenWhy} only` : "" });
     if (c.unseenYou) chips.push({ id: "syn:tfav", scope: single, row: "boons", kind: "fav", n: 1, label: c.mine === "hidden" ? "Hidden to it" : "Unsensed to it", start: "on", tip: "" });
-    if (c.untrainedTarget) chips.push({ id: "syn:tfav2", scope: single, row: "boons", kind: "fav", n: 1, label: "Untrained armor", start: "on", tip: "The target's armor" });
   }
   if (c.multi && !c.saveAct) for (const p of c.perT) (p.note ?? []).forEach((nt, k) => chips.push({ id: `syn:pnote|${p.actorUuid}|${k}`, scope: p.actorUuid, row: nt.cls === "boon" ? "boons" : "banes", kind: nt.cls === "boon" ? "fav" : "doom", n: 1, label: nt.text, start: "on",
     tip: "" }));
