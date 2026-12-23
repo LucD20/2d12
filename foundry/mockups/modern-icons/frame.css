@@ -1,0 +1,14 @@
+/* The mockup's own frame around the sheet, and the icon sets' sizes and colors. Not the system's. */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; padding: 24px; background: #6f6a62; }
+.mk-win > .application { border: 1px solid #000; box-sizing: border-box; }
+.mk-win > .application > .window-content { display: block; overflow: hidden auto; scrollbar-width: thin; }
+.mk-win .ps-main::after { content: ""; display: block; height: 20px; }
+/* Today: 16 px, as the Font Awesome icons are. The sets: 20 px. The accent of Two-tone is the sheet's bronze. */
+.mk-ti { display: inline-flex; }
+.mk-ti svg { width: 20px; height: 20px; }
+.mk-today .mk-ti svg { width: 16px; height: 16px; }
+.twod12 { --acc: var(--ui-gold); }
+/* Two-tone, selected: the ink goes to the text's color and the bronze part stays bronze (today the whole icon turns bronze) */
+.twod12-type .twod12-actor.twod12-actor .twod12.sheet.pcs.ps2 .ps-tabs .tabbtn.active i.mk-ti { color: var(--ui-gold); }
+.twod12-type body.mk-b .twod12-actor.twod12-actor .twod12.sheet.pcs.ps2 .ps-tabs .tabbtn.active i.mk-ti { color: var(--ui-ink); }

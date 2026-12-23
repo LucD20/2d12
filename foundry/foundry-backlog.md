@@ -80,6 +80,10 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.916: look 1)** **Two weapons, a bonus of one:** a Boon or Bane of one weapon sits under its column.
 - [ ] **The rest of the two-weapon window reads the main weapon only:** the damage group (a damage bonus of one weapon), a Cover rule that depends on the weapon, the sum box under the ledger, and with several targets each creature's own Boons and Banes. The roll itself reads the weapon rolled.
 
+## MODERN'S SHEET ICONS (Lucas, 2026-12-23: "I am not a fan of the current modern sheet icons, specially the tab cons, they arent very clear"; mockup only, `pack-modern-icons`)
+
+- [ ] **Lucas picks from `foundry/mockups/modern-icons/`:** four sets of 12 tabs and 10 stat symbols (A Solid, B Two-tone, C Heavy line, D Badge; numbered A1 to D22, to mix), and apart, the tabs' names under the icons (a layout change, both looks). Nothing is applied.
+
 ## THE SHEET'S TABS (Lucas, 2026-12-22; v0.0.914, `pack-sheet-tabs`; not tried in Foundry)
 
 - [x] **(v0.0.914: variation A of `foundry/mockups/sheet-tabs/`, PC and NPC)** Ten tabs were cut at 540 px; the selected one didn't stand out.
