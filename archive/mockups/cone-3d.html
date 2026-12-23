@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Cone in 3D</title>
-<meta name="claude:search" content="A turnable 3D model of a tabletop game's cone area, built from cubes on a square grid. Pick straight or corner, aim it level, slanted or straight up and down, change size and height, and see whether a flyer is hit and how many ground squares are covered. Also a cone template viewer or area of effect tester.">
+<meta name="claude:search" content="A turnable 3D model of a tabletop game's cone area, built from cubes on a square grid. Compare a simple rule with two others, pick straight or corner, aim, change size and height, and see whether a flyer is hit and how many ground squares are covered. Also a cone template viewer or area of effect tester.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&display=swap">
 <style>
@@ -43,7 +43,7 @@ input{width:100%;accent-color:var(--you);height:30px}output{text-align:right;fon
 <p class="soft">Drag to turn, scroll or pinch to zoom. You are blue, the flyer is yellow. One cube is one square; the dark ones are on the ground.</p>
 <div id="out" aria-live="polite"><div><span id="ol">Flyer</span><b id="hit"></b><span class="soft" id="hits"></span></div><div><span>Ground covered</span><b id="gr"></b><span class="soft" id="grs"></span></div></div>
 <h2>Try</h2><div class="g" id="preset"></div>
-<h2>Compare</h2><div class="g" id="cmp"></div>
+<h2>Rule</h2><div class="g" id="cmp"></div>
 <h2>Direction</h2><div class="g" id="dir"></div>
 <h2>Aim (A only)</h2><div class="g" id="aim"></div>
 <h2>Cone</h2><div class="g" id="n"></div>
@@ -56,7 +56,7 @@ input{width:100%;accent-color:var(--you);height:30px}output{text-align:right;fon
 <label for="fh">Height<input id="fh" type="range" min="0" max="8"><output></output></label>
 <h2>Show</h2><div class="g three" id="look"></div>
 <h2 id="bh">Ground squares covered, by your height</h2><div id="bars"></div>
-<p class="soft">Press a row to go to that height. Walls and cover are left out. A Large creature is 2 squares tall: level and down start at its lowest square, up at its highest.</p>
+<p class="soft">Simple: the shape on the map, and up to 5 squares (Cone 5) higher or lower than you. Press a row to go to that height. Walls and cover are left out. A Large creature is 2 squares tall: level and down start at its lowest square, up at its highest.</p>
 </aside></main>
 <script id="geo">
 /* The rule. x = right, y = ahead, z = up, counted from the square of you the Cone starts from. */
@@ -70,32 +70,36 @@ function inA(x,y,z,n,dir,aim){
   return dir==="corner"?x>0&&y>0&&z*v>0:y>0&&z*v>0&&Math.max(y,Z)>X;
 }
 const inB=(x,y,z,n,dir)=>D(x,y,z)<=n&&(dir==="corner"?x>0&&y>0:y>Math.abs(x));
+/* Simple: the level shape on the map, and up to n squares higher or lower. */
+const inF=(x,y,z,n,dir)=>Math.abs(z)<=n&&inA(x,y,0,n,dir,"level");
 /* The square of you it starts from. Your space: x 0 to size-1, y 0 to size-1, from h up. */
 function start(s,rule){
-  const flat=rule==="B"||s.aim==="level",vert=rule==="A"&&(s.aim==="up"||s.aim==="down"),t=s.size-1;
+  const flat=rule!=="A"||s.aim==="level",vert=rule==="A"&&(s.aim==="up"||s.aim==="down"),t=s.size-1;
   return{x:s.dir==="corner"&&!vert?t:Math.min(s.from,t),y:t,z:s.h+(!flat&&AIM[s.aim]>0?t:0)};
 }
 function cells(s,rule){
   const a=start(s,rule),n=s.n,r=[];
-  for(let x=-n;x<=n;x++)for(let y=-n;y<=n;y++)for(let z=-n;z<=n;z++)
-    if(a.z+z>=0&&(rule==="A"?inA(x,y,z,n,s.dir,s.aim):inB(x,y,z,n,s.dir)))r.push([a.x+x,a.y+y,a.z+z]);
+  const T=rule==="F"?s.size-1:0; /* counted from any height of your space */
+  for(let x=-n;x<=n;x++)for(let y=-n;y<=n;y++)for(let z=-n;z<=n+T;z++)
+    if(a.z+z>=0&&(rule==="A"?inA(x,y,z,n,s.dir,s.aim):rule==="B"?inB(x,y,z,n,s.dir):inF(x,y,z>T?z-T:Math.min(z,0),n,s.dir)))r.push([a.x+x,a.y+y,a.z+z]);
   return r;
 }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>{
 const $=i=>document.getElementById(i);
-const S={dir:"front",aim:"sd",n:5,size:1,from:0,h:3,fa:3,fs:0,fh:1,look:"solid",cmp:false,az:.72,el:.42,zoom:1};
+const S={dir:"front",aim:"level",n:5,size:1,from:0,h:0,fa:2,fs:0,fh:3,look:"solid",cmp:"f",az:.72,el:.42,zoom:1};
+const RU=()=>({f:["F"],fa:["F","A"],a:["A"],ab:["A","B"]})[S.cmp],NM={F:"Simple",B:"B: like an Emanation"};
 const G={
  dir:[["front","Straight"],["corner","Corner"]],
  aim:[["level","Level"],["su","Slanted up"],["sd","Slanted down"],["up","Straight up"],["down","Straight down"]],
  n:[[3,"Cone 3"],[5,"Cone 5"]],size:[[1,"Medium"],[2,"Large (2 × 2)"]],from:[[0,"From its left square"],[1,"From its right square"]],
- look:[["solid","Solid"],["glass","See-through"],["ground","Ground only"]],cmp:[[false,"A alone"],[true,"A and B"]]};
-const P=[["Flyer close and high",{dir:"front",aim:"level",h:0,fa:2,fs:0,fh:3}],["Same, slanted up",{dir:"front",aim:"su",h:0,fa:2,fs:0,fh:3}],["Breathing down, slanted",{dir:"front",aim:"sd",h:3,fa:3,fs:0,fh:1}],["Breathing straight down",{dir:"front",aim:"down",h:4,fa:0,fs:1,fh:1}],["Corner on the ground",{dir:"corner",aim:"level",h:0,fa:2,fs:2,fh:1}],["Large, breathing down",{dir:"corner",aim:"sd",size:2,h:3,fa:2,fs:2,fh:1}]];
+ look:[["solid","Solid"],["glass","See-through"],["ground","Ground only"]],cmp:[["f","Simple"],["fa","Simple and A"],["a","A alone"],["ab","A and B"]]};
+const P=[["Simple, on the ground",{cmp:"f",dir:"front",aim:"level",h:0,fa:2,fs:0,fh:3}],["Simple, flying 4 up",{cmp:"f",dir:"front",aim:"level",h:4,fa:3,fs:0,fh:0}],["Flyer close and high",{dir:"front",aim:"level",h:0,fa:2,fs:0,fh:3}],["Same, slanted up",{dir:"front",aim:"su",h:0,fa:2,fs:0,fh:3}],["Breathing down, slanted",{dir:"front",aim:"sd",h:3,fa:3,fs:0,fh:1}],["Breathing straight down",{dir:"front",aim:"down",h:4,fa:0,fs:1,fh:1}],["Corner on the ground",{dir:"corner",aim:"level",h:0,fa:2,fs:2,fh:1}],["Large, breathing down",{dir:"corner",aim:"sd",size:2,h:3,fa:2,fs:2,fh:1}]];
 const V=[["3D",.72,.42],["Top",0,Math.PI/2],["Side",Math.PI/2,0],["Behind",0,0]];
 for(const k in G)$(k).innerHTML=G[k].map(([v,t],i)=>`<button id="${k}-${i}" type="button">${t}</button>`).join(""),G[k].forEach(([v],i)=>$(k+"-"+i).onclick=()=>{S[k]=v;draw()});
 $("preset").innerHTML=P.map(([t],i)=>`<button id="p-${i}" type="button">${t}</button>`).join("");
-P.forEach(([,o],i)=>$("p-"+i).onclick=()=>{Object.assign(S,{size:1,from:0},o);draw()});
+P.forEach(([,o],i)=>$("p-"+i).onclick=()=>{Object.assign(S,{size:1,from:0},o);if(o.cmp)S.cmp=o.cmp;else if(!RU().includes("A"))S.cmp="fa";draw()});
 $("cam").innerHTML=V.map(([t],i)=>`<button id="v-${i}" type="button">${t}</button>`).join("")+'<button id="zi" type="button" aria-label="Zoom in">+</button><button id="zo" type="button" aria-label="Zoom out">−</button>';
 V.forEach(([,a,e],i)=>$("v-"+i).onclick=()=>{S.az=a;S.el=e;S.zoom=1;draw()});
 const zoom=f=>{S.zoom=Math.max(.5,Math.min(4,S.zoom*f));draw()};
@@ -143,35 +147,36 @@ function build(rule,hit){
   return grp;
 }
 /* Ahead counts from your front square, right from the square it starts from. */
-const flyer=()=>[start(S,"A").x+S.fs,S.size-1+S.fa,S.fh];
+const flyer=()=>[start(S,RU()[0]).x+S.fs,S.size-1+S.fa,S.fh];
 const isIn=rule=>{const f=flyer()+"";return cells(S,rule).some(c=>c+""===f)};
 const ground=(s,rule)=>cells(s,rule).filter(c=>!c[2]).length;
 let grps=[];
 function render(){
   if(!gl)return;const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;
   gl.setSize(w,h,false);gl.setScissorTest(true);
-  const two=S.cmp,side=two&&w>h*1.05,vw=side?w/2:w,vh=two&&!side?h/2:h;
+  const two=RU().length>1,side=two&&w>h*1.05,vw=side?w/2:w,vh=two&&!side?h/2:h;
   $("tb").style.left=side?w/2+"px":"0";$("tb").style.top=two&&!side?h/2+8+"px":"12px";
-  const r=6.9/S.zoom,a=vw/vh,k=a>1?1:1/a,c=new T.Vector3(1,2.6,-1.4),e=Math.min(S.el,1.5706);
+  const tall=Math.max(S.h+S.size,S.fh+1,...RU().flatMap(q=>cells(S,q).map(c=>c[2]+1))),r=Math.max(6.9,4.6+tall*.55)/S.zoom,a=vw/vh,k=a>1?1:1/a,c=new T.Vector3(1,Math.max(2.6,tall/2-.4),-1.4),e=Math.min(S.el,1.5706);
   cam.left=-r*k*a;cam.right=r*k*a;cam.top=r*k;cam.bottom=-r*k;cam.updateProjectionMatrix();
   cam.position.set(c.x+60*Math.cos(e)*Math.sin(S.az),c.y+60*Math.sin(e),c.z+60*Math.cos(e)*Math.cos(S.az));cam.up.set(e>1.57?-Math.sin(S.az):0,e>1.57?0:1,e>1.57?-Math.cos(S.az):0);cam.lookAt(c);
   grps.forEach((g,i)=>{grps.forEach((o,j)=>o.visible=i===j);const x=side?i*vw:0,y=two&&!side?(1-i)*vh:0;gl.setViewport(x,y,vw,vh);gl.setScissor(x,y,vw,vh);gl.render(scene,cam)});
 }
 function draw(){
-  const vert=S.aim==="up"||S.aim==="down",ia=isIn("A"),ib=isIn("B"),f=flyer(),s=S.size,own=f[0]>=0&&f[0]<s&&f[1]>=0&&f[1]<s&&f[2]>=S.h&&f[2]<S.h+s;
+  const[p,q]=RU(),nm=r=>r==="A"?"A: "+G.aim.find(x=>x[0]===S.aim)[1].toLowerCase():NM[r],vert=RU().includes("A")&&(S.aim==="up"||S.aim==="down"),ia=isIn(p),ib=q&&isIn(q),f=flyer(),s=S.size,own=f[0]>=0&&f[0]<s&&f[1]>=0&&f[1]<s&&f[2]>=S.h&&f[2]<S.h+s;
   for(const k in G)G[k].forEach(([v],i)=>$(k+"-"+i).setAttribute("aria-pressed",S[k]===v));
-  G.dir.forEach((_,i)=>$("dir-"+i).disabled=vert&&!S.cmp);
+  G.dir.forEach((_,i)=>$("dir-"+i).disabled=vert&&!q);
+  G.aim.forEach((_,i)=>$("aim-"+i).disabled=!RU().includes("A"));
   $("from").hidden=s===1||(S.dir==="corner"&&!vert);$("from").style.display=$("from").hidden?"none":"";
   R.forEach(k=>{$(k).value=S[k];$(k).nextElementSibling.textContent=S[k]});
   const w=b=>own?"In your space":b?"Hit":"Missed";
-  $("hit").textContent=w(ia);$("hits").textContent=S.cmp?"B: "+w(ib).toLowerCase():`${S.fa} ahead, ${S.fs} right, ${S.fh} up`;
-  const flat={...S,aim:"level",h:0,size:1},norm=ground(flat,"A"),g=ground(S,"A");
-  $("gr").textContent=g;$("grs").textContent=S.cmp?"B: "+ground(S,"B"):`${norm} when you stand on it, aimed level`;
-  const rows=[];let top=1;for(let h=0;h<=8;h++){const t={...S,h},a=ground(t,"A"),b=S.cmp?ground(t,"B"):0;top=Math.max(top,a,b);rows.push([h,a,b])}
+  $("hit").textContent=w(ia);$("hits").textContent=q?(q==="A"?"A: ":"B: ")+w(ib).toLowerCase():`${S.fa} ahead, ${S.fs} right, ${S.fh} up`;
+  const flat={...S,aim:"level",h:0,size:1},norm=ground(flat,"A"),g=ground(S,p);
+  $("gr").textContent=g;$("grs").textContent=q?q+": "+ground(S,q):`${norm} when you stand on it, aimed level`;
+  const rows=[];let top=1;for(let h=0;h<=8;h++){const t={...S,h},a=ground(t,p),b=q?ground(t,q):0;top=Math.max(top,a,b);rows.push([h,a,b])}
   const bar=(v,c,l)=>`<span class="bar ${c}"><i style="width:${v/top*82}%"></i><em style="left:${v/top*82}%">${l}${v}</em></span>`;
-  $("bars").innerHTML=rows.map(([h,a,b])=>`<button class="row" type="button" data-h="${h}" aria-pressed="${h===S.h}"><span>${h?h+" up":"Ground"}</span><span>${bar(a,"","")}${S.cmp?bar(b,"b","B: "):""}</span></button>`).join("");
-  $("ta").textContent=S.cmp?"A: "+G.aim.find(x=>x[0]===S.aim)[1].toLowerCase():"A";$("tb").hidden=!S.cmp;$("tb").textContent="B: like an Emanation";
-  if(gl){grps.forEach(g=>{scene.remove(g);g.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})});grps=(S.cmp?["A","B"]:["A"]).map(r=>build(r,r==="A"?ia:ib));grps.forEach(g=>scene.add(g));render()}
+  $("bars").innerHTML=rows.map(([h,a,b])=>`<button class="row" type="button" data-h="${h}" aria-pressed="${h===S.h}"><span>${h?h+" up":"Ground"}</span><span>${bar(a,"","")}${q?bar(b,"b",q+": "):""}</span></button>`).join("");
+  $("ta").textContent=nm(p);$("tb").hidden=!q;$("tb").textContent=q?nm(q):"";
+  if(gl){grps.forEach(g=>{scene.remove(g);g.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})});grps=RU().map((r,i)=>build(r,i?ib:ia));grps.forEach(g=>scene.add(g));render()}
 }
 $("bars").onclick=e=>{const b=e.target.closest("[data-h]");if(b){S.h=+b.dataset.h;draw();$("bars").querySelector(`[data-h="${S.h}"]`).focus({preventScroll:true})}};
 try{
