@@ -27,9 +27,9 @@ stats, a section per group plus Clear, Close and Copy report: [["Pass",1],["Fail
 the groups' row: Show a group true
 one group: no row: true
 one run at a time: true
-a run done stays, and offers the next: false
-a watched test: only Fail, never asked: false
-the report's open tests are the runs': false
+a run done stays, and offers the next: true
+a watched test: only Fail, never asked: true
+the report's open tests are the runs': true
 refused: ["\"Now\": a group is \"Run 1: name\", \"Watch: who\" or \"With players\"","Now: no Setup of its own","Now: 13 tests (at most 12): test one by code, or watch it in play"]
 a group's click shows its first open test: true
 2d12 test results · system v0.0.425 · D · 2 tests: 1 pass, 1 fail, 0 skipped, 0 open

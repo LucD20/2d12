@@ -50,7 +50,7 @@ export function enterCostOf(m, sq) {
   return 0;
 }
 
-/** v0.0.949 (Lucas, n831: "the foundry ruler still showed 2sq"): is this step the kind an Evade's free square covers (Cuir Bouilli: the ground's terrain, not Darkness)? */
+/** v0.0.950 (Lucas, n831: "the foundry ruler still showed 2sq"): is this step the kind an Evade's free square covers (Cuir Bouilli: the ground's terrain, not Darkness)? */
 export const freeSquare = (m, sq) => !!m.firstFree && !sq.dark && squareHard(m, sq).terrain;
 
 /** The Charge's line: Difficult Terrain of any kind stops it (book, Charge); the same rule, asked as yes or no. */

@@ -32,6 +32,11 @@ Cut Through (true): moved, Evade 1, flag true | then: moved, Evade 0
 a Crawl's flag (dt): moved, Evade 1, flag "dt" | then: moved, Evade 0
 Cuir Bouilli (dt1): its first square free, the next at its cost: moved, Evade 1, flag "dt0" | then: REFUSED (Evade has 1 square left. Choose a shorter path, or use End movement.)
 Cuir Bouilli after its free square (dt0), 1 square into the ford: undefined | AP 3, free 0, Evade 1, Speed left 0, diagonals 0
+--- Foundry's ruler shows the free square too (v0.0.950), and the drag still pays once
+no flag: 1 square in: 1 squares, cost 2 | measured again: 1 squares, cost 2 / 2 squares in: 2 squares, cost 4 | measured again: 2 squares, cost 4
+Cuir Bouilli (dt1): 1 square in: 1 squares, cost 1 | measured again: 1 squares, cost 1 / 2 squares in: 2 squares, cost 3 | measured again: 2 squares, cost 3
+its free square used (dt0): 1 square in: 1 squares, cost 2 | measured again: 1 squares, cost 2 / 2 squares in: 2 squares, cost 4 | measured again: 2 squares, cost 4
+the drag of 1 square in: undefined | AP 3, free 0, Evade 2, Speed left 0, diagonals 0
 --- wired
 ends of a movement written by hand in move.mjs: 0 | in combat.mjs: 0
 the terrain flag's values are compared in movestate.mjs only: true | true

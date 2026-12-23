@@ -35,5 +35,5 @@ Speed 5, Fleet (+1, always) and Hindered: now 3 base 6
 --- the sheet
 header band: false | AP pips: true | Escalation pips in the header: false | NPC Health Pool: false | Initiative, Senses, Recovery: false
 panel order: Defenses, Attributes, Modifiers, Movement | toggle: false per user: true | donut and bars bound: true
-kept: wounds and tables false | conditions true | NPC Builder fields (v0.0.163) false | untrained warning true | editable tiles true
+kept: wounds and tables false | conditions true | NPC Builder fields (v0.0.163) false | editable tiles true
 AP redraw hook registered: true | no padding around the sheet: true

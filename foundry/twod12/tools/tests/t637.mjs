@@ -12,7 +12,6 @@ const code = C.flatItems(md("tested-by-code.md")), asked = new Set(C.flatItems(m
 // Open bugs these tests found (foundry/foundry-backlog.md, "FOUND BY THE HEADLESS TESTS"): id -> its FAIL lines' start. Take a line out with its fix.
 const KNOWN = {
   "n936-classes": ["Weaponmaster: with every choice pressed", "Sorcerer: with every choice pressed"],
-  "n937-woven": ["cast on the orc", "cast on the wolf", "the orc's Borrowed Pace, there until then"],
   "n936-gate-spells": ["switched in the same turn"],
   "n938-zero-ap": ["and none of them gives her a movement"],
   "n936-weaponmaster": ["the next Basic Attack's window", "the orc again: the window"],

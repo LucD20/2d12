@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t638.mjs)
-// v0.0.949 (Lucas's checklist on v0.0.943, n883: "It didnt show her picture (to identify the hex) and extend didnt work"): what a Save spell gives
+// v0.0.950 (Lucas's checklist on v0.0.943, n883: "It didnt show her picture (to identify the hex) and extend didnt work"): what a Save spell gives
 // keeps its cause (the Action, the Tier, its AP and traits), so the Witch's seal and Hold the Hex know it; "Your roll" on every character's
 // cards lists only what applies; a rule used this round is told by data; Armor Training is gone.
 import fs from "node:fs";

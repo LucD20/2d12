@@ -33,7 +33,7 @@ export const cleanLabel = (name, targetName = "") => {
 };
 
 /** "Word of Radiance is not a Strike" (bonus.mjs bonusesNotNow) → "Not this Action: not a Strike". */
-export const notThisWhy = (why, name = "", { used = false } = {}) => {   // used (v0.0.949): the source's own word that it was used this round
+export const notThisWhy = (why, name = "", { used = false } = {}) => {   // used (v0.0.950): the source's own word that it was used this round
   if (used) return "Not now: already used this round";
   const w = String(why ?? "").trim();
   if (!w) return "Not this Action";
@@ -77,7 +77,7 @@ export function rollStripChips({ mods = [], doom = "", exhausted = 0, steps = {}
     out.push({ kind: "pass", label: b.effect, applies: false, why: notThisWhy(b.why, name, b), used: !!b.used });
   }
   // v0.0.948 (Lucas: "Why for tobin is always showing: Noisy (faded), Dirty Fighting"): a rule made for other Actions isn't on this one's card; what
-  // could apply to it and was used this round stays struck (v0.0.949: by the source's `used`, not the reason's words)
+  // could apply to it and was used this round stays struck (v0.0.950: by the source's `used`, not the reason's words)
   return out.filter(c => c.applies || c.used);
 }
 

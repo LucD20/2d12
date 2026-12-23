@@ -62,11 +62,11 @@ console.log("the groups' row:", gsec.title, gsec.html.includes('data-row="__grp"
 console.log("one group: no row:", C.listModel(p, res, "0.0.425").sections[0].title === "G1");
 // v0.0.949: the bar shows and counts one run; a watched test has no Pass and is never next, counted or open in the report
 const p4 = C.parseChecklist("## Run 1: A\nSetup: **Kaela**, two **Goblin Sneaks**.\n### a-1 · v0.0.949 · A1\nDo: x\nExpect: y\n### a-2 · v0.0.949 · A2\nDo: x\nExpect: y\n## Run 2: B\nSetup: s\n### b-1 · v0.0.949 · B1\nDo: x\nExpect: y\n## Watch: Kaela\n### w-1 · v0.0.949 · W1\nDo: x\nExpect: y\n## With players\n### p-1 · v0.0.949 · P1\nDo: x\nExpect: y\n");
-const ok1 = { r: "pass", rev: 1, ver: "0.0.948" }, bar = (c, r = {}) => C.stripHtml({ list: p4, res: r, cursor: c });
+const ok1 = { r: "pass", rev: 1, ver: "0.0.949" }, bar = (c, r = {}) => C.stripHtml({ list: p4, res: r, cursor: c });
 console.log("one run at a time:", bar("a-2").includes("Run 1 · 2 of 2") && bar("a-2").includes("2 open") && !bar("a-2").includes("The run:") && bar("a-1").includes("<b>The run:</b> <b>Kaela</b>") && bar("a-1").includes('data-tc="stagerun"'));
 console.log("a run done stays, and offers the next:", C.nextOpen(p4, { "a-1": ok1, "a-2": ok1 }, "a-2") === null && bar("a-2", { "a-1": ok1, "a-2": ok1 }).includes('Run 1 is done.') && bar("a-2", { "a-1": ok1, "a-2": ok1 }).includes('data-tc="nextrun">Run 2<') && C.stepItem(p4, "a-2", 1) === "a-1");
 console.log("a watched test: only Fail, never asked:", bar("w-1").includes("Watch: Kaela") && !bar("w-1").includes('data-tc="pass"') && bar("w-1").includes('data-tc="fail"') && C.counts(p4, {}).total === 3 && C.nextOpen(p4, {}, "w-1") === null && C.currentItem(p4, { "a-1": ok1, "a-2": ok1 }, "")?.id === "b-1");
-console.log("the report's open tests are the runs':", /OPEN: a-1, a-2, b-1$/.test(C.reportText(p4, {}, {})) && C.reportText(p4, { "w-1": { r: "fail", rev: 1, ver: "0.0.948", note: "odd" } }, {}).includes("FAIL w-1"));
+console.log("the report's open tests are the runs':", /OPEN: a-1, a-2, b-1$/.test(C.reportText(p4, {}, {})) && C.reportText(p4, { "w-1": { r: "fail", rev: 1, ver: "0.0.949", note: "odd" } }, {}).includes("FAIL w-1"));
 console.log("refused:", JSON.stringify(C.groupProblems(C.parseChecklist("## Now\n" + Array.from({ length: 13 }, (_, i) => `### x-${i} · v0.0.949 · X\nDo: a\nExpect: b\n`).join("")))));
 const CM = src("module/checklist.mjs");
 console.log("a group's click shows its first open test:", CM.includes('id === "__grp"') && CM.includes("g.items.find(x => stateOf(x, results()) === \"open\") ?? g.items[0]"));

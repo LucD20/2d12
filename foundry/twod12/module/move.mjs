@@ -318,7 +318,7 @@ function hardStep(doc, to, step, cost, from = null, shown = null) {
     // Bloodied enemy's), a step that breaks a "Difficult Terrain" Movement limit (v0.0.345, Frightened), a Zone's or an Aura's Difficult
     // Terrain (v0.0.327), a Difficult Terrain region (v0.0.599: where Foundry's own cost priced it, its price is kept, no stacking)
     const f0 = from ? squareOf(from) : null, was = f0 ? shift(f0) : null, sq = squaresFor(m, cells, { from: was, at, limits: moveLimitsOf(doc) });
-    // v0.0.949 (Lucas, n831): Foundry's ruler shows Cuir Bouilli's first square free. Only what is shown (`shown`: this measurement's memory, new
+    // v0.0.950 (Lucas, n831): Foundry's ruler shows Cuir Bouilli's first square free. Only what is shown (`shown`: this measurement's memory, new
     // when a path starts at the token): ownLeg prices it in full, and planMove takes the free square off once
     if (shown && m.firstFree) {
       const home = cellAt({ x: (doc.x ?? 0) + 2, y: (doc.y ?? 0) + 2 }), key = JSON.stringify([was, at]);

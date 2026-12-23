@@ -2,14 +2,30 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.949**. Tests: `node tools/tests/run.mjs` (622 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.950**. Tests: `node tools/tests/run.mjs` (623 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+
+## LUCAS'S SECOND REPORT ON v0.0.943, AND THE HARDCODING CHECK (2026-12-23; v0.0.950, `pack-magic-fixes`; not tried in Foundry)
+
+- [x] **(v0.0.950)** **n883: "It didnt show her picture (to identify the hex) and extend didnt work":** the effects of every Save that deals no damage were applied without their cause (Action, Tier, AP, traits). `giveSaveTier` passes it now. t638.
+- [x] **(v0.0.950)** **n831: "the foundry ruler still showed 2sq":** Foundry's ruler shows Cuir Bouilli's first square free (`move.mjs hardStep`, `shown`; `moverules.mjs freeSquare`). The payment is unchanged. t558.
+- [x] **(v0.0.950)** "Your roll" reads the source's `used`, not the words of its reason (`cardview.mjs rollStripChips`). Ragde and the other seven level 1 PCs show nothing struck before a use. t638.
+- [x] **(v0.0.950)** The base for a stat's color (`baseOnly`, `isGearSource`) is written in `EFFECTS-PROTOCOL.md`, Stacking.
+- [ ] **Echo doesn't lengthen what a Tier or a Save gives (found by reading, 2026-12-23):** only effects applied on use and Zones get its round (`actions.mjs`, `extraRounds`). Crooked Step's curse and Frays of Sleep's effects don't.
+
+### PROPOSAL: a spell's stretches as data (Lucas asked for it, 2026-12-23; nothing built, waits for his approval)
+
+- **Now:** an Overcast is one text line. The code reads "Carry", "+1 Surge:", "on a Tier 3" and the first button out of the sentence, so rewording a card can break it.
+- **Step 1, the field:** an Action gets `overcast: { school: [carry, echo, safe], stretches: [{ surge, text, tiers, gives }] }`. `tiers` are the Tiers it adds to; `gives` is the Effect or button it adds there. The sheet edits it, and the card, the roll window and the compendium draw from it. The line and the four functions that read it go (`magic.mjs`).
+- **Step 2, rules on a stretch:** a stretch may hold `rules[]`, counted for that cast only (the same rule types as an Effect's). That covers "Also ignores Medium Cover" by itself. It needs one extension: the chosen stretches as a source of rules during the use.
+- **Still by hand after both:** a stretch that adds a target (Fire Bolt) or places a second object (the Stone Slab).
+- **Claude's pick:** step 1 now with Echo's fix; step 2 when the next spells are written.
 
 ## LUCAS'S NOTES ON v0.0.943 (2026-12-23; v0.0.948, `pack-magic-fixes`; not tried in Foundry)
 
 - [x] **(v0.0.948)** A card's text selects and only the title drags; "Your roll" without what can't apply, with the weapon in hand read (Dirty Fighting was always struck); no color from worn or wielded items, Effects and Conditions keep theirs; the painted pictures on the token; no "turned away" line; the Class sheet's shared rows and the New character window's Armor Training gone; its buttons keep their width. t636, n948-*.
-- [ ] **Armor Training does nothing since v0.0.721** and is still on the Class sheet, the class window (level up), the PC's Build tab and in the data: remove it there too, if Lucas wants.
+- [x] **(v0.0.950)** Armor Training removed everywhere (Lucas: "remove Armor Training everywhere else too"): the class field, the Class sheet, the level-up window, the Build tab, the untrained-armor checks. t638.
 
 ## THE TEST CHECKLIST, EASIER TO RUN (Lucas, 2026-12-23: "lets make the checklist better"; v0.0.947 and v0.0.949, `pack-checklist-pairs`; not tried in Foundry)
 
@@ -21,7 +37,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 Each is red on purpose in t637's `KNOWN`; the fix takes its line out.
 
 - [ ] **A class with fixed Modifiers can't be created by its choices (n936-classes):** Create stays at "Not yet: Modifiers: which is Arms" with no button for it, for the Weaponmaster and the Sorcerer (the Witch by reading). Quick build works. `createwin.mjs crMissing` asks for `st.lead` whatever `modOrder` says.
-- [ ] **Borrowed Pace leaves its target at once (n937-woven):** when the target's Save gives it, Tirza's own (Pace) ends it as a second [Woven] spell. `inline.mjs giveSaveTier` passes no `cause.actionName`, which `rulequery.mjs enforceExclusivity` needs to see one use.
+- [x] **(v0.0.950)** **Borrowed Pace left its target at once (n937-woven):** a Save's effects now keep their cause (`inline.mjs giveSaveTier`), so `enforceExclusivity` sees one use.
 - [ ] **Two Gates at once (n936-gate-spells):** Channel Elements used twice in one turn leaves both Gates active; the same exception in `enforceExclusivity` reads two uses as one.
 - [ ] **A free Evade on a turn that starts with 0 AP (n938-zero-ap):** Circling Shot gives its Setup's Evade 1, then is refused. `actions.mjs useAction` runs the Setup before the `zeroApTurn` check.
 - [ ] **A spent Follow-Through still shows in the next roll window (n936-weaponmaster):** the roll doesn't count it. The window doesn't skip an Effect marked `inProgress`, as `speedmods.mjs` does.
@@ -464,7 +480,7 @@ In work order. All 8 built in v0.0.726 (Lucas: "Apply all 8 in order"); not trie
 - [x] **(v0.0.781: the audit of v0.0.771-780, four Fable auditors; Lucas: "Fix all as v0.0.781"; t534)** The same card again renews it (a tie no longer covers; Guard given again); a Speed bonus before halving, a penalty with the reductions; auto-started moves, a dragged Advance, Evade's label and Crawl's warning use their Action's Speed; Reactions' and "after they use" rules' `action:name` reads the Rules name; token numbers kept in roll chips; a faint instance gets no disc; @Boon carries its card's slug; Noisy no longer reaches Sneak.
 - [x] **(v0.0.793: the 17 armors as `rules[]` (`tools/content.mjs armorDoc`), the generic shells, the four armor Reactions and the armor's Actions link out, the pregens' armor (Lucas's decision 7); P3 facts `X:engaged`, `user:flanks`, a roll's `user:ally` / `enemy` through map gates (`mapfacts.mjs`); P4 `limits` spaceBlocksEnemies and firstSquareOnly, the stat `sizeRank` (`rulequery.mjs sizeRankAgainst`); P5 a gained weapon property (`fists.mjs gainedProps`); t548)** **P3 to P5 and the 17 armors** (`foundry/armor-pass-plan.md`).
 - [x] **The armor pass, what is left** (`foundry/armor-pass-plan.md` 2.3, step 3): **(v0.0.850: Drop Prone and Grab's `fx` built, Gold; v0.0.854: the willing rule's two chips, "Willing target" (Favored) on a roll and "I want to fail" (Doomed) on a Check or a Save)**. Foot Combat keeps "made by an enemy": the willing chip is offered only for the roller's side, where the harness never counts.
-- [ ] Armor Training's dead field (`armorTraining`, `foundry/armor-pass-plan.md` 1.2 item 6) still shows "armor heavy" in some test lines.
+- [x] **(v0.0.950)** Armor Training's dead field (`armorTraining`) is gone, from the classes too.
 - [ ] **An NPC's items change nothing** (Lucas, 2026-12-15, decided: "No, no wearing armor or items and it doesnt change a thing. Only special weapons and armors that have activations, like shields, but their numbers dont affect the NPC sheet"): `passives.mjs` must read no NPC item's own rules or numbers (armor, weapon, gear); an NPC's item can still give it an Action (a shield's activation), whose own text applies. Not built.
 - [ ] **The Item name** (book 2026-12-15, Lucas: "items add up to +2 but stay outside the cap of 4"): an item's bonus (a shield, a ring, an armor's passive) counts as named `item` in `fxrules.mjs bonusTotal` (+2 a value) and outside the 4 (`defense.mjs`, `speedmods.mjs`, Steadiness). Not built.
 - [x] **(v0.0.793: every movement reads its Speed when it starts and keeps the squares left in its flags (`move.mjs moveDistance`, `freeMove` / `moveLeft`); a token's move re-prepares the creatures whose stats read Engaged, `mapfacts.mjs refreshEngaged`, so the next Advance reads the Speed as it stands)** **A Speed read when the movement starts** (book, Chapter 3, 2026-12-15): Buff Coat's "while you aren't Engaged" holds for the whole movement as it stood at its start. Check `move.mjs` reads the Speed once per movement when the armors are built.

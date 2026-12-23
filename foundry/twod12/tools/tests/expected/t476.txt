@@ -3,7 +3,7 @@ knives: Kukri Slash | Dirk Pierce / Slash | swords: Slash / Pierce / Slash / Pie
 knife techniques: Hacking Draw gold | Gap Thrust gold ignoresGuard: all
 ignoresGuard preview: true -> false
 class Defense points (v0.0.800): Paladin:3, Scoundrel:2, Archer:1, Sorcerer: Fire Bloodline:1
-unarmored Paladin: 14 untrained: false
+unarmored Paladin: 14
 armors: Gambeson(light, rules:1, acts:undefined, drawbacks:none) | Buff Coat(light, rules:1, acts:undefined, drawbacks:none) | Brigandine(medium, rules:1, acts:undefined, drawbacks:draining/noisy) | Gothic Harness(heavy, rules:2, acts:undefined, drawbacks:bulky/draining/noisy/stiff)
 pregen: Aveline (level 1) | weapon: Longsword | armor: Field Harness | reaction: none
 pregen: Durgan (level 1) | weapon: Arming Sword | armor: Almain Rivet | reaction: none

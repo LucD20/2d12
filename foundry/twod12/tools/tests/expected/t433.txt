@@ -1,6 +1,6 @@
 classes: Archer, Kineticist, Paladin, Scoundrel, Sorcerer: Fire Bloodline, Weaponmaster, Witch
 --- Archer
-glance: Attributes Body or Instinct +1, Mind or Appeal +1 Health high 24, low 12 Rally 5 Speed Modifier +1 Modifiers +2 and +1 chosen Armor Training Light
+glance: Attributes Body or Instinct +1, Mind or Appeal +1 Health high 24, low 12 Rally 5 Speed Modifier +1 Modifiers +2 and +1 chosen
 by Stage:
   Modifiers: +2 and +1 | +1 to Arms or Power | — | +1 to Arms and Power
   Health, high: 24 | not written | not written | not written
@@ -11,7 +11,7 @@ rail: S0 written: 1 2° 3° / S1 not written: 4° 5° 6° 7° / S2 not written: 
 level 1: Features every one Passive Shifting Aim CARD AP Darting Blade round Passive Steady Draw AP Harrying Shot atwill Hallmark Action choose one AP Quick Shots round AP Strafe round Hallmark Reaction choose one AP Slip Away turn AP Snap Shot roun
 open card under its row: true | read mode has no form field: true | no hover text: true | no hex: true
 --- Kineticist
-glance: Attributes Body +1, Mind or Appeal +1 Health high 30, low 15 Rally 7 Speed Modifier 0 Modifiers +2 and +1 chosen Armor Training Medium
+glance: Attributes Body +1, Mind or Appeal +1 Health high 30, low 15 Rally 7 Speed Modifier 0 Modifiers +2 and +1 chosen
 by Stage:
   Modifiers: +2 and +1 | +1 to Arms or Power | — | +1 to Arms and Power
   Health, high: 30 | not written | not written | not written
@@ -22,7 +22,7 @@ rail: S0 written: 1 2° 3° / S1 not written: 4° 5° 6° 7° / S2 not written: 
 level 1: Features every one AP Channel Elements atwill CARD Passive Gate Spells Gates Dual Gate opens 2, Single Gate opens 1 &middot; choose 2 or 1 spells Earth AP Elemental Blast (Earth) atwill AP Living Stone encounter Passive Fault Line AP Stonebind Grit round Fire AP Elemental Blast (Fire) atwill Passive Heat Haze Passive Heat Shimme
 open card under its row: true | read mode has no form field: true | no hover text: true | no hex: true
 --- Paladin
-glance: Attributes Body or Appeal +1, Mind or Instinct +1 Health high 30, low 15 Rally 6 Speed Modifier 0 Modifiers +2 and +1 chosen Armor Training Heavy
+glance: Attributes Body or Appeal +1, Mind or Instinct +1 Health high 30, low 15 Rally 6 Speed Modifier 0 Modifiers +2 and +1 chosen
 by Stage:
   Modifiers: +2 and +1 | +1 to Arms or Power | — | +1 to Arms and Power
   Health, high: 30 | not written | not written | not written
@@ -33,7 +33,7 @@ rail: S0 written: 1 2° 3° / S1 not written: 4° 5° 6° 7° / S2 not written: 
 level 1: Features every one AP Judge atwill CARD AP Smite encounter Passive Sworn Blade AP Drawing Light atwill Hallmark Action choose one AP Binding Light round AP Lay On Hands round Hallmark Reaction choose one AP Shield of Faith turn AP Rebuke tur
 open card under its row: true | read mode has no form field: true | no hover text: true | no hex: true
 --- Scoundrel
-glance: Attributes Appeal or Instinct +1, Body or Mind +1 Health high 28, low 14 Rally 6 Speed Modifier 0 Modifiers +2 and +1 chosen Armor Training Medium
+glance: Attributes Appeal or Instinct +1, Body or Mind +1 Health high 28, low 14 Rally 6 Speed Modifier 0 Modifiers +2 and +1 chosen
 by Stage:
   Modifiers: +2 and +1 | +1 to Arms or Power | — | +1 to Arms and Power
   Health, high: 28 | not written | not written | not written
@@ -44,7 +44,7 @@ rail: S0 written: 1 2° 3° / S1 not written: 4° 5° 6° 7° / S2 not written: 
 level 1: Features every one Passive Dirty Fighting CARD Passive Gang Up Passive Low Blow AP Needling Word atwill Hallmark Action choose one AP Get Under Its Skin round AP Cheap Distraction round Hallmark Reaction choose one AP Take the Opening round AP Heckle roun
 open card under its row: true | read mode has no form field: true | no hover text: true | no hex: true
 --- Sorcerer: Fire Bloodline
-glance: Attributes Appeal or Mind +1, Body or Instinct +1 Health high 24, low 12 Rally 5 Speed Modifier 0 Modifiers +2 Power, +1 Arms Armor Training Light
+glance: Attributes Appeal or Mind +1, Body or Instinct +1 Health high 24, low 12 Rally 5 Speed Modifier 0 Modifiers +2 Power, +1 Arms
 by Stage:
   Modifiers: +2 Power, +1 Arms | +1 to Arms or Power | — | +1 to Arms and Power
   Health, high: 24 | not written | not written | not written
@@ -55,7 +55,7 @@ rail: S0 written: 1 2° 3° / S1 not written: 4° 5° 6° 7° / S2 not written: 
 level 1: Features every one Passive Fireblood CARD AP Stoke turn Passive Unburnt Hallmark Action choose one AP Heartfire round AP Blood Bloom round Spells choose two, in the Magic ste
 open card under its row: true | read mode has no form field: true | no hover text: true | no hex: true
 --- Weaponmaster
-glance: Attributes Body +1, Instinct +1 Health high 28, low 14 Rally 6 Speed Modifier 0 Modifiers +2 Arms, +1 Power Armor Training Heavy
+glance: Attributes Body +1, Instinct +1 Health high 28, low 14 Rally 6 Speed Modifier 0 Modifiers +2 Arms, +1 Power
 by Stage:
   Modifiers: +2 Arms, +1 Power | +1 to Arms or Power | — | +1 to Arms and Power
   Health, high: 28 | not written | not written | not written
@@ -66,7 +66,7 @@ rail: S0 written: 1 2° 3° / S1 not written: 4° 5° 6° 7° / S2 not written: 
 level 1: Features every one Passive Follow-Through CARD Passive Weaponmaster's Basic Attack Weapon Training choose one Passive Master of One Passive Jack of Trades Fundamentals choose two Passive Through the Press Passive Brutish Grip Passive Press the Advantage Passive Second Win
 open card under its row: true | read mode has no form field: true | no hover text: true | no hex: true
 --- Witch
-glance: Attributes Mind +1, Body or Instinct +1 Health high 24, low 12 Rally 5 Speed Modifier 0 Modifiers +2 Power, +1 Arms Armor Training Light
+glance: Attributes Mind +1, Body or Instinct +1 Health high 24, low 12 Rally 5 Speed Modifier 0 Modifiers +2 Power, +1 Arms
 by Stage:
   Modifiers: +2 Power, +1 Arms | +1 to Arms or Power | — | +1 to Arms and Power
   Health, high: 24 | not written | not written | not written
@@ -84,7 +84,7 @@ open card under its row: true | read mode has no form field: true | no hover tex
   level 8: Talent (one)
   level 15: Skill Talent (one); Skill point (one); Art (one, from a skill's list or the folk's list)
 --- Edit (the Paladin)
-pairs as buttons: 8 | steppers: true true true true | the high one is: true | Armor Training: true | Health steps: true | Add a group (v0.0.660, the Levels window retired): true | Done: true
+pairs as buttons: 8 | steppers: true true true true | the high one is: true | Health steps: true | Add a group (v0.0.660, the Levels window retired): true | Done: true
 no Edit when it can't be edited: true
 modText: +2 and +1 chosen | +2 Arms, +1 Power | +2 Power, +1 Arms
 pairClick: {"a":"appeal","b":"mind"} {"a":"body","b":"appeal"} {"a":"body","b":"mind"}

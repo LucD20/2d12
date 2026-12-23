@@ -8,7 +8,6 @@ Charge disrupted: measured from the end square: true
 class window keeps its scroll: true
 an Action-only Talent shows its Action: true | granted Actions in full (the Feature card): true
 a choice picked in the class window: true
-Armor Training on the Loadout: false
 new tokens: bars always, no rotation: true | core rotation off once: true
 Rally line (v0.0.454: sysLine, the heart): true
 shortcuts Shift+L and Shift+H: true

@@ -19,14 +19,8 @@ Ward:  WD (Goblin): 11 + 0 (Ward value) + 2 Shield of Faith + 2 Aura of Protecti
 Vs. Body: Body DC (Goblin): 11 + 2 (Body) + 2 Shield of Faith + 2 Aura of Protection − 2 Cracked = 15
 +1 Armor and +1 Defense: 2 (the book: 2)
 a Feature's tag still counts (+1 against a Profane roller): 1 0
---- Armor Training
-heavy with light training: untrained (Actions against it Favored, its Rolls Doomed) | Vs. Body is not affected: true
-medium with medium training: trained | Vs. Body is not affected: true
-light with light training: trained | Vs. Body is not affected: true
-unarmored with light training: trained | Vs. Body is not affected: true
-heavy with heavy training: trained | Vs. Body is not affected: true
 --- the Defense setting of an effect
 applied: [{"kind":"all","bonus":2},{"kind":"ward","bonus":-1}]
 +2 bonus to every Defense. | -1 penalty to Ward Defense.
 rebuilt from an applied effect: [["defense","armor",1]]
---- data and sheets: true true false true | compendium Paladin heavy Archer light
+--- data and sheets: true false

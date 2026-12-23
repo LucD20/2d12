@@ -33,7 +33,7 @@
   Needling Word (Boon): self true | valued true | when ["action:trait:weapon","target:is:aim"] | timesValue true
   Get Under Its Skin: the Strained line drawn in the block of 2 AP | 3 AP Tiers: 2 fading / 3 fading / 3 fading
   Cheap Distraction: Bloodied before: On a Tier 2, it is @Condition[dazed|value:1|rounds:1]{Dazed 1} too. | 3 AP Vulnerable on every Tier: true
-  the class: 28 14 6 medium | level 1: sco1attr,sco1core,sco1hall,sco1react,sco1skill
+  the class: 28 14 6 | level 1: sco1attr,sco1core,sco1hall,sco1react,sco1skill
   Tobin: Mastery {"dirk":{"name":"Dirk","value":10}} | items: Quick Study, Dirty Fighting, Gang Up, Low Blow, Needling Word, Get Under Its Skin, Heckle, Gap Thrust
   chat: a Bloodied/Strained line shows on a Bloodied target: true | on a target neither: false
   v0.0.885: "On Tier 3, Pushed 1" on a Bloodied target's Tier 2: false | its Tier 3: true | not rolled yet: true | an Effect line naming a Tier: true

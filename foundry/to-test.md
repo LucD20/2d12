@@ -220,19 +220,6 @@ Expect: The Distance and [V/R] on that line are easy to read.
 Do: Move the sheet's title bar over a bright part of the map.
 Expect: The window's title and the sheet's Level line are easy to read, and the title bar is still see-through. Nothing moved.
 
-### n937-dock-place · v0.0.937 · The turn strip above the chat's input, on every tab
-Setup: Start a fight with **Ragde (level 1)** against an **Ash Templar**, on his turn, with the sidebar on the Chat tab. If the strip is ever in the wrong place: `await game.twod12.dockInfo()` in the console (F12), and send its line with a screenshot.
-Do: Look at the turn strip ("Ragde's Turn").
-Expect: It sits right above the chat's input, as wide as it.
-Do: Switch the sidebar to the Actors tab, then collapse the sidebar, then open it on Chat again.
-Expect: Each time it stays right above the input, wherever Foundry draws the input (in the sidebar, or floating beside the sidebar's tabs), never in mid-air above the HUD.
-Do: Post a new chat card.
-Expect: The card shows above the strip, not under it.
-Do: Pop the chat out (its popout button).
-Expect: The strip floats at the right above the HUD.
-Do: Close the popout.
-Expect: It comes back above the input.
-
 ### n946-spells · v0.0.946 · Spells on their own tab, on the sheet and the HUD
 Setup: Open **Kaela (level 1)**'s sheet and select her token. Do every step in Modern, and look once in Classic.
 Do: Look at the Actions and Spells tabs of the sheet and of the HUD.
@@ -265,12 +252,6 @@ Expect: An orc with a Tier 1 takes the damage and gets Lingering without another
 Do: Give **Durgan (level 1)** Prone, Dazed and Vulnerable from the token's right-click palette.
 Expect: The wheel round the token shows the same painted pictures as the palette, readable at normal zoom.
 
-### n866-hud · v0.0.942 · The hit slash, the Mode card and the HUD's hover
-Setup: Reload Foundry (F5).
-Do: As the very first click on an Action, have **Ragde (level 1)** use Elemental Blast from the Token HUD on an **Ash Acolyte**.
-Expect: The Mode card opens beside the click, not at the top right, on that first click too.
-Rev: 1
-
 ### n946-gates · v0.0.946 · A Gate's Actions show with their Gate
 Setup: Import a new **Ragde (level 1)**. In each step look at his sheet's Actions tab and at his Token HUD's Actions and Reactions.
 Do: Look with no Gate active.
@@ -284,60 +265,24 @@ Expect: All four are gone again.
 Do: With the Earth Gate active, let an **Orc Warrior** hit him with a Strike.
 Expect: The Strike still offers Living Stone.
 
-### n876-crooked-step · v0.0.943 · Crooked Step's curse asks a price on the first Move
-Setup: Each step is a fight of its own, with **Tirza (level 1)** and an **Ash Acolyte** (Speed 5). Tier 3 is Crooked Step landed on its turn, or "Crooked Step (Stumble)" put on it.
-Do: At Tier 3, have it use Advance by dragging and move all its squares.
-Expect: This Advance is 1 square shorter, and the icon stays.
-Do: Drag a second Advance.
-Expect: The outline and the ruler have its full Speed. The icon goes when this Advance starts (or when the turn ends).
-Do: In another fight, at Tier 3, make one single drag of 9 squares as its first move.
-Expect: It costs 2 AP (4 squares, then 5), not 3.
-Do: In a third fight, at Tier 1, use Advance on its turn from its HUD and pick "Pay 1 AP".
-Expect: The bottom bar asked for the price on this Advance.
-Do: Use Advance again.
-Expect: Nothing is asked.
-Rev: 2
+## Run 3: The hex and the free square
+Setup: A scene with a Difficult Terrain region at least 2 squares deep. On it: **Tirza (level 1)**, **Sylwen (level 1)** and an **Ash Acolyte**. Start the combat.
 
-## Run 3: The ruler and Difficult Terrain
-Setup: A scene with a Difficult Terrain region (the ford, or planks). On it: **Aveline (level 1)**, **Sylwen (level 1)**, **Ragde (level 1)**, an **Ogre Chieftain** and a **Wolf**. Start the combat when a test asks for one.
+### n883-lay-a-hex · v0.0.950 · Lay a Hex makes the next spell a hex for Hold the Hex
+Do: With **Tirza (level 1)**, use Lay a Hex, then Crooked Step on the **Ash Acolyte** until its Save is a Tier 1 or 2.
+Expect: The Acolyte's token shows a violet seal with Tirza's picture.
+Do: Next turn, use Hold the Hex on it and press Extend.
+Expect: Crooked Step's curse lasts 1 round more.
+Do: On another Acolyte, use Crooked Step without Lay a Hex, then try Hold the Hex.
+Expect: No seal. Hold the Hex says it has no condition or effect from your [Witch] Actions.
+Rev: 1
 
-### n833-one-cost · v0.0.833 · The ruler, the area and the counter agree
-Setup: A combat on a map with a Difficult Terrain region (the ford). In each step the ruler's number, the edge of the area and the squares the bar takes must be the same.
-Do: On the turn of **Aveline (level 1)**, show her Advance's area, then drag her 4 squares through 2 squares of the ford and read the ruler before dropping.
-Expect: All three agree: the ford costs 1 more a square.
-Do: Use her Evade and drag her through the square of **Sylwen (level 1)**.
-Expect: Sylwen's square costs the Evade nothing.
-Do: Try to drag the Evade into the ford.
-Expect: It can't enter.
-Do: Drag the **Ogre Chieftain** (a Large token) 3 squares through the ford on its turn.
-Expect: All three agree: the ford costs it 1 more a square, once. No error in the console.
-
-### n841-ruler-counts · v0.0.841 · The ruler still counts Difficult Terrain (its cost is on the movement actions only)
-Setup: Reload (F5), on the turn of **Aveline (level 1)**.
-Do: Drag her 3 squares so that the second is the square of **Sylwen (level 1)**, and read the ruler before dropping.
-Expect: The ruler reads 4 (Sylwen's square counts 1 more).
-Do: Drop her.
-Expect: The bar takes 4 squares.
-Do: Type `game.twod12.rulerInfo()` in the console (F12) and read the notification.
-Expect: It ends in "the ruler counts it" and names each action with "assigned" or "defined": note which word in the report. No error in the console.
-
-### n832-drag-queue · v0.0.832 · Several pieces of one movement are each paid once
-Setup: A combat, on the turn of **Aveline (level 1)**.
-Do: Hold Ctrl and click 3 waypoints, then drop her at the end of a path about 5 squares long.
-Expect: The movement bar takes the path's length, each square once.
-Do: Drag her 2 squares, drop, and drag 2 more at once, as fast as you can.
-Expect: The two drags cost 4 squares in all.
-Do: Use her Evade and drag her 1 square twice, quickly, then a third time.
-Expect: The Evade ends after its squares: the third is refused or starts an Advance, never free. No error in the console.
-
-### n885-ruler-dt · v0.0.885 · Difficult Terrain costs 1 more, once, on the ruler
-Setup: Have **Ragde (level 1)** cast Fault Line (2 AP) on an empty Line next to the map's planks (Difficult Terrain regions).
-Do: Drag the **Wolf** diagonally through two squares of the Line (the second diagonal inside it).
-Expect: The second diagonal into the Line costs 3 (not 4).
-Do: Drag it across a square where a plank region and the Line overlap.
-Expect: That square costs 2 (not 4).
-Do: Drop it and compare the ruler with the bar.
-Expect: The ruler's total matches the squares the move uses.
+### n950-free-square · v0.0.950 · The ruler shows Cuir Bouilli's free square
+Setup: Give **Sylwen (level 1)** the Cuir Bouilli, worn in place of her Buff Coat, next to the Difficult Terrain.
+Do: On her turn, use her Evade's 2 AP Version and hold the drag 1 square into the Difficult Terrain, then 2.
+Expect: The ruler shows a cost of 1, then 3.
+Do: Drop her 1 square in, then hold the next drag 1 square deeper.
+Expect: The Evade's bar went down by 1. The ruler adds 2 for the next square.
 
 ## Watch: Aveline and Durgan
 
@@ -501,14 +446,6 @@ Expect: "Its next [Move] Action costs 1 extra square to start (EoT)."
 Do: Have an **Ash Acolyte** go Down (Kindling) and hover its burning square.
 Expect: The tooltip says "Hazardous Terrain [HT: Entering]".
 Rev: 1
-
-### n883-lay-a-hex · v0.0.883 · Lay a Hex makes the next spell a hex for Hold the Hex
-Do: When **Tirza (level 1)** faces an **Ash Acolyte**, use Lay a Hex, then Crooked Step on the Acolyte (it fails its Save).
-Expect: Crooked Step's card shows [Witch] and the line "Lay a Hex: it has the [Witch] trait." The Lay a Hex Effect is gone once the spell is rolled.
-Do: Next turn, use Hold the Hex on it and press Extend.
-Expect: Crooked Step's curse lasts 1 round more.
-Do: Another turn, use Crooked Step on it without Lay a Hex, then try Hold the Hex.
-Expect: Hold the Hex says the Acolyte has no condition or effect from your [Witch] Actions.
 
 ### n939-sustained · v0.0.939 · Holding a [Sustained] spell
 Setup: On **Tirza (level 1)**, add the trait Sustained to Mind Needle, and to its Tiers a condition that lasts 1 round. If a player owns Tirza, have them connected.
