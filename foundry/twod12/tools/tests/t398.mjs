@@ -30,7 +30,7 @@ const pane = V.fxTabHtml({ host: "feature", name: "Steady Draw", rules: [old], s
 console.log("editor: State row gone:", !/data-f="state"/.test(pane) && !pane.includes(">State<"), "| Card line row:", /data-fr-in="cardLine"/.test(pane), "| it offers before the roll:", pane.includes("Strained before the roll"));
 ok(!/data-f="state"/.test(pane) && pane.includes("Strained before the roll"), "editor");
 
-console.log("query: Basic Action lines are the rules whose `when` holds for the Basic Action:", /r\.what === "actionLine" && ruleHolds\(r, f, e/.test(src("module/hooks.mjs")));
+console.log("query: Basic Action lines are the rules whose `when` holds for the Basic Action:", /r\.what === "actionLine" && ruleHolds\(asked\(r\), f, e/.test(src("module/hooks.mjs")));
 const readers = ["module/actions.mjs", "module/cardmodel.mjs"].map(f => `${f}: ${/rule\??\.state\b|\br\.state\b/.test(src(f)) ? "reads .state" : "lineState"}`);
 console.log("readers:", readers.join(" | "));
 const cards = ["archer", "paladin"].flatMap(c => JSON.parse(fs.readFileSync(ROOT + `../../book/cards/stage0/${c}.json`, "utf8")).cards).flatMap(c => c.foundry?.rules ?? []).filter(r => r.what === "actionLine");

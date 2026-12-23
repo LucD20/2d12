@@ -121,6 +121,9 @@ for (const X of ["self", "target", "user", "origin"]) {
   // conditions (an applied Effect whose source is a Condition: rulequery.mjs creatureView)
   const anyC = yes => (X === "target" ? `against a target with ${yes ? "a" : "no"} condition` : `while ${who(X)} ${X === "self" ? "have" : "has"} ${yes ? "a" : "no"} condition`);
   fam(X, "condition", { values: "condition", numeric: true, marks: "E", words: W(v => (v === "any" ? anyC(true) : `while ${theirs(X)} ${slugLabel("condition", v)}`), v => (v === "any" ? anyC(false) : `while ${isnt(X)} ${slugLabel("condition", v)}`)) });
+  // v0.0.939 (Lucas, 2026-12-23, "Build the extensions"; book, Chapter 2, Negative Effects; Feed on Misery): an ongoing negative effect: a Condition but
+  // Empowered and Quickened, or an Effect marked negative (rulequery.mjs isNegative)
+  fam(X, "negative-effect", { marks: "E", words: X === "target" ? W(() => "against a target with a negative effect", () => "against a target with no negative effect") : W(() => `while ${who(X)} ${X === "self" ? "have" : "has"} a negative effect`, () => `while ${who(X)} ${X === "self" ? "have" : "has"} no negative effect`) });
   // v0.0.863 (E1; Vicious Swing: "if the target has Guard"): the Guard the creature has now (book, Chapter 4, Guard)
   fam(X, "guard", { type: "number", marks: "E", words: W((op, n) => guardW(X, op, n, true), (op, n) => guardW(X, op, n, false)) });
   // v0.0.793 (the armor pass, P3; Lucas 2026-12-14, "Yes": new facts, Engaged; book, Chapter 5, Engaged; Buff Coat): adjacent to an enemy, both
@@ -228,13 +231,13 @@ export const SLOTS = [
 ];
 const SLOT_OF = { action: "action", source: "roll", roll: "roll", weapon: "weapon", target: "against", user: "against", damage: "damage", self: "self", origin: "origin", cause: "cause", applied: "cause" };
 const MENU = {
-  "self:bloodied": "are Bloodied", "self:strained": "are Strained", "self:condition": "have a Condition…", "self:effect": "have an Effect…", "self:escalation": "their Escalation is…", "self:guard": "have Guard…",
+  "self:bloodied": "are Bloodied", "self:strained": "are Strained", "self:condition": "have a Condition…", "self:effect": "have an Effect…", "self:negative-effect": "have a negative effect", "self:escalation": "their Escalation is…", "self:guard": "have Guard…",
   "self:sees": "see its origin", "self:outpaced": "are slower than the creature it is aimed at", "self:moved-since-strike": "have moved since their last Strike this turn", "self:left-square": "have left their square this turn", "self:own-turn": "it is their own turn", "self:armor": "wear armor of a category…", "self:material": "wear a material…", "self:solid-ground": "are on solid ground", "self:engaged": "are Engaged", "self:threatens": "threaten the target",
-  "target:bloodied": "a Bloodied target", "target:strained": "a Strained target", "target:condition": "a target with a Condition…", "target:effect": "a target with an Effect…", "target:is": "the target is…", "target:material": "a target in a material…",
+  "target:bloodied": "a Bloodied target", "target:strained": "a Strained target", "target:condition": "a target with a Condition…", "target:effect": "a target with an Effect…", "target:negative-effect": "a target with a negative effect", "target:is": "the target is…", "target:material": "a target in a material…",
   "target:mark": "a target they marked…", "target:tag": "a target with a Tag…", "target:distance": "a target within N squares", "target:guard": "a target with Guard…", "target:engaged": "an Engaged target", "target:ally": "an ally", "target:enemy": "an enemy", "target:becomes": "the damage makes it…",
-  "user:bloodied": "made by a Bloodied creature", "user:strained": "made by a Strained creature", "user:condition": "made by a creature with a Condition…", "user:effect": "made by a creature with an Effect…", "user:is": "made by…", "user:material": "made by a creature in a material…",
+  "user:bloodied": "made by a Bloodied creature", "user:strained": "made by a Strained creature", "user:condition": "made by a creature with a Condition…", "user:effect": "made by a creature with an Effect…", "user:negative-effect": "made by a creature with a negative effect", "user:is": "made by…", "user:material": "made by a creature in a material…",
   "user:mark": "made by a creature they marked…", "user:tag": "made by a creature with a Tag…", "user:distance": "made by a creature within N squares", "user:guard": "made by a creature with Guard…", "user:ally": "made by an ally", "user:enemy": "made by an enemy", "user:hears": "made by a creature that can hear them", "user:flanks": "made by a creature flanking them", "user:engaged": "made by an Engaged creature",
-  "origin:bloodied": "is Bloodied", "origin:strained": "is Strained", "origin:condition": "has a Condition…", "origin:effect": "has an Effect…", "origin:engaged": "is Engaged", "origin:guard": "has Guard…", "origin:material": "wears a material…",
+  "origin:bloodied": "is Bloodied", "origin:strained": "is Strained", "origin:condition": "has a Condition…", "origin:effect": "has an Effect…", "origin:negative-effect": "has a negative effect", "origin:engaged": "is Engaged", "origin:guard": "has Guard…", "origin:material": "wears a material…",
   "action:targets": "an Action whose targets include…", "action:trait": "has a trait…", "action:path": "is of a Path…", "action:school": "is of a School…", "action:name": "is a named Action…", "action:ap": "its printed AP is…", "action:paid": "the AP it cost is…",
   "action:frequency": "has a Frequency…", "action:reaction": "is a Reaction", "action:with-release": "a release went into it", "action:moved-user": "it moved its user", "action:tier": "the Tier it got is…",
   "source:trait": "against an Action with a trait…", "source:path": "against a spell of a Path…", "source:school": "against a spell of a School…", "source:tier": "from a Tier…", "roll:save": "is a Save", "roll:check": "is a Check", "roll:attribute": "is made with an Attribute…", "roll:skill": "is a Check with a skill…", "roll:critical": "is a Critical",
@@ -462,6 +465,7 @@ function testFact(s, facts) {
     case "X:strained": return yes(v.strained);
     case "X:condition": return yes(!!v.condition?.(val));
     case "X:effect": return yes(!!v.effect?.(val));
+    case "X:negative-effect": return yes(v.negativeEffect);   // v0.0.939
     case "X:moved-since-strike": return yes(v.movedSinceStrike);
     case "X:left-square": return yes(v.leftSquare);
     case "X:own-turn": return yes(v.ownTurn);

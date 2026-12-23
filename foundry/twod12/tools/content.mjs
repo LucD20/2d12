@@ -83,7 +83,7 @@ add("effects", "effect", "Hide (Tier 3)", "icons/svg/mystery-man.svg", fxSys(
   [
     { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: [{ or: ["action:name:seek", "action:name:point-out"] }, "target:is:origin"] }
   ],
-  { ends: { duration: { until: "rounds", rounds: 1 } }, hoverText: "1 Bane on your Seek and Point Out against the creature that hid (1 round)." }
+  { negative: true, ends: { duration: { until: "rounds", rounds: 1 } }, hoverText: "1 Bane on your Seek and Point Out against the creature that hid (1 round)." }
 ), "Hiding");
 // v0.0.683 (the Scoundrel's Foundry pass, version 3; Lucas approved): Feint's Tier 2 / 3 Boon as an Effect item, Needling Word's shape (was built in
 // code, effects.mjs applyFeintEffect): self-applied, valued (1 Boon on a Tier 2, value 2 on a Tier 3), "vs. the target" from the Action's target.
@@ -99,7 +99,7 @@ add("effects", "effect", "Feint (Boon)", "icons/svg/daze.svg", fxSys(
 add("effects", "effect", "Feinted (Critical)", "icons/svg/daze.svg", fxSys(
   "<p>Until the end of its turn, you can't use a Reaction for which the creature that feinted you is the triggering creature.</p>",
   [{ ruleType: "limits", cantReactToOrigin: true }],
-  { ends: { duration: { until: "endOfTurn" } }, hoverText: "No Reactions against the creature that feinted it, until the end of that creature's turn." }
+  { negative: true, ends: { duration: { until: "endOfTurn" } }, hoverText: "No Reactions against the creature that feinted it, until the end of that creature's turn." }
 ), "Basic Action Effects");
 // OT (book 2026-10-30): Rimebrand is a turn buff with no roll.
 add("effects", "effect", "Rimebrand", "icons/svg/frozen.svg", fxSys(
@@ -208,7 +208,7 @@ add("effects", "effect", "Afterglow", "icons/svg/light.svg", fxSys(
     { ruleType: "senses", light: { bright: 2, dim: 2, color: "#ffd27a", alpha: 0.2, animation: { type: "sunburst", speed: 2, intensity: 3 } } },
     { ruleType: "grants", effect: { uuid: uuidOf("conditions", "Vulnerable"), name: "Vulnerable" }, effectValue: { how: "raiseTo", amount: 1 } }
   ],
-  { ends: { duration: { until: "rounds", rounds: 1 } } }
+  { negative: true, ends: { duration: { until: "rounds", rounds: 1 } } }
 ), "Paladin");
 // v0.0.678 (the Scoundrel's Foundry pass, version 2; book/cards/stage0/scoundrel.json): Needling Word's Tier 2 / 3 Boon on your next [Weapon] Action
 // against the target this turn. Self-applied, valued (the Strained line's chip gives it value 2; the higher value is kept), "vs. the target" (E10: the
@@ -226,7 +226,7 @@ add("effects", "effect", "Needling Word (Boon)", "icons/svg/sound.svg", fxSys(
 add("effects", "effect", "Heckle (Doomed)", "icons/svg/sound.svg", fxSys(
   "<p>The Action you were about to use is Doomed against the creature the heckler chose.</p>",
   [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { doomed: true }, when: ["target:is:aim"] }],
-  { ends: { duration: { until: "endOfTurn" }, theyRoll: { when: ["action:targets:aim"] } }, hoverText: "Your held Action's roll is Doomed against that target (it ends once that roll is made, or at the end of the turn)." }
+  { negative: true, ends: { duration: { until: "endOfTurn" }, theyRoll: { when: ["action:targets:aim"] } }, hoverText: "Your held Action's roll is Doomed against that target (it ends once that roll is made, or at the end of the turn)." }
 ), "Scoundrel");
 add("effects", "effect", "Lay On Hands (Holy Strike)", "icons/svg/regen.svg", fxSys(
   "<p>Your next [Strike] Action deals an extra [R] 0/2d8/2d8 Ho (Tier 2 and 3).</p>",
@@ -357,18 +357,18 @@ add("effects", "effect", "Ashfall", "icons/svg/fog.svg", {
 add("effects", "effect", "Ash Catches", "icons/svg/fire.svg", fxSys(
   "<p>Lingering [V] 1d4 Fi (Bo/In): the ash of Anoint in Ash caught fire. At the end of each of your turns, you take 1d4 Fire Vigor damage; Shake Off ends it.</p>",
   [{ ruleType: "atMoment", moment: "turnEnd", when: ["user:is:self"], does: "damage", dice: "1d4", pool: "B", subtype: "Fi" }],
-  { ends: { save: { attribute: "betterOfBodyInstinct", dc: 13, rolled: "withShakeOff", onTier2: "halvedAndEnds" } }, ifAppliedAgain: { stacking: "onePerSubtype" } }
+  { negative: true, ends: { save: { attribute: "betterOfBodyInstinct", dc: 13, rolled: "withShakeOff", onTier2: "halvedAndEnds" } }, ifAppliedAgain: { stacking: "onePerSubtype" } }
 ), "Bestiary");
 add("effects", "effect", "Anointed in Ash", "icons/svg/fire.svg", fxSys(
   "<p>Weakness (Fire) 3 (EoT). The first time you take Fire damage while you have this Weakness, the ash catches: you also gain Lingering [V] 1d4 Fi (Bo/In).</p>",
   [{ ruleType: "stats", stat: "weakness", subtype: "Fi", amount: 3 },
    { ruleType: "atMoment", moment: "damage", when: ["target:is:self", "damage:subtype:fire"], does: "givesEffect", effect: { uuid: uuidOf("effects", "Ash Catches"), name: "Ash Catches" } }],
-  { ends: { duration: { until: "endOfTurn" } } }
+  { negative: true, ends: { duration: { until: "endOfTurn" } } }
 ), "Bestiary");
 add("effects", "effect", "Anointed in Ash (Tier 2)", "icons/svg/fire.svg", fxSys(
   "<p>Weakness (Fire) 2 (EoT).</p>",
   [{ ruleType: "stats", stat: "weakness", subtype: "Fi", amount: 2 }],
-  { ends: { duration: { until: "endOfTurn" } } }
+  { negative: true, ends: { duration: { until: "endOfTurn" } } }
 ), "Bestiary");
 // the Bestiary's rebuild (2026-11-25): Crack the Ground's broken floor (the Ogre Chieftain's Encounter Action)
 add("effects", "effect", "Crack the Ground", "icons/svg/ice-aura.svg", { description: "<p>The cracked floor (Crack the Ground): Difficult Terrain for every creature until the encounter ends.</p>", where: "onMap", zone: { area: "fromAction", shape: "emanation", size: 2, inside: [{ row: "difficultTerrain", affects: "everyone", alsoOrigin: true }] }, ends: { duration: { until: "endOfEncounter" } } }, "Bestiary");
@@ -492,7 +492,7 @@ sp("Elf", { body: -1, mind: 1, appeal: 1, instinct: 1 }, false, 1, 4, 6, 0, fals
 const U = names => names.map(n => uuidOf(/^(Dirty Fighting|Gang Up|Low Blow|Swing and a Miss|Fireblood|Unburnt|Sworn Blade|Steady Draw|Kindled Wrath|Armor of Faith|Roving Judgment|Weight of Judgment|Tireless Vigil|Hallowed Stance|Shifting Aim|Thrill of the Kill|Lean and Loose|Blade and Bow|Clear Lines|Opening Shot|One More Arrow|Fleet)$/.test(n) ? "features" : "actions", n));
 const sec = (id, title, kind, o = {}) => ({ id, title, kind, mode: o.mode ?? "choice", pick: o.pick ?? 1, items: o.items ?? [], pairs: (o.pairs ?? []).map(([a, b]) => ({ a, b })), freq: o.freq ?? "any", category: o.category ?? "", quick: o.quick ?? [],
   // a "groups" section (classlevels.mjs): the ways to open its groups, the groups, what its chosen items are called, a line under the groups
-  modes: (o.modes ?? []).map(m => ({ id: m.id, name: m.name, groups: m.groups ?? 1, pick: m.pick ?? 0, text: m.text ?? "", grants: m.grants ?? [] })), groups: (o.groups ?? []).map(g => ({ id: g.id, name: g.name, grants: g.grants ?? [], items: g.items ?? [] })), pickTitle: o.pickTitle ?? "", note: o.note ?? "" });   // v0.0.664: quick, the chapter's Quick build
+  modes: (o.modes ?? []).map(m => ({ id: m.id, name: m.name, groups: m.groups ?? 1, pick: m.pick ?? 0, text: m.text ?? "", grants: m.grants ?? [] })), groups: (o.groups ?? []).map(g => ({ id: g.id, name: g.name, grants: g.grants ?? [], ...(g.byMode ? { byMode: g.byMode } : {}), items: g.items ?? [] })), pickTitle: o.pickTitle ?? "", note: o.note ?? "" });   // v0.0.664: quick, the chapter's Quick build
 // OT (book 2026-10-30): the Repertoire and Escalation lists with their options.
 // Pack R-classes (book 2026-11-04): the Paladin rebuilt for pack R: a Hallmark Reaction (Shield of Faith or Bulwark of Faith), an Encounter Pick, one Escalation Passive per
 // level (1, 2, 3) and an Apex (an Encounter Action that needs Escalation 3) at level 1, a Talent every level; Font of Mercy is an Escalation 1 Passive, Divine Surge too,

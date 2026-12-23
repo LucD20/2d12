@@ -392,6 +392,10 @@ async function barModel(actor, token = null) {
       }
     }
   } catch (e) { /* no loadout */ }
+  // v0.0.939 (book, Chapter 10, Held Magic): the [Sustained] spells it holds, on its own turn
+  try {
+    if (cb?.c) { const { sustainRows } = await import("./sustain.mjs"); for (const r of sustainRows(actor, game.combat, cb.c, cb.ap)) extras.push({ lead: r.name, tag: "Sustained", text: `${r.left} round${r.left === 1 ? "" : "s"} left`, btns: [{ label: `Hold \u00b7 ${r.ap} AP`, hud: "sustain", data: { name: r.name, what: "hold" }, off: !!r.off, why: r.off }, { label: "End it", q: true, hud: "sustain", data: { name: r.name, what: "end" } }] }); }
+  } catch (e) { console.warn("twod12 | Sustained in the HUD", e); }
   // v0.0.512 (playtest 7): a Charge that reached a creature: its Basic Attack (1A) from the Charge's card, in the Situational tab
   let chargeSit = null, hiding = null;
   // v0.0.517 (Lucas: the Hiding entry, layout A, "default to all others"): to whom this creature hides, set or fixed by hand
@@ -1075,6 +1079,7 @@ async function onClick(ev) {
     else await H.setHideByHand(actor, String(b.dataset.ids ?? "").split(",").filter(Boolean), b.dataset.state);
     return renderHud();
   }
+  if (kind === "sustain") { const { sustainClick } = await import("./sustain.mjs"); await sustainClick(actor, b.dataset.name ?? "", b.dataset.what ?? ""); return renderHud(); }   // v0.0.939
   if (kind === "chargecancel") { try { const C = await import("./combat.mjs"), cb = C.combatantOf(actor); await cb?.unsetFlag?.(F, "chargeUse"); } catch (e) { /* gone */ } return renderHud(); }   // v0.0.514: the Charge's Basic Attack given up
   if (kind === "chargeuse") { const msg = game.messages.get(b.dataset.msg); if (msg) { const { chargeUseFromCard } = await import("./freeuse.mjs"); await chargeUseFromCard(actor, msg); } return renderHud(); }   // v0.0.512
   if (kind === "grant") { const { useGrantOf } = await import("./freeuse.mjs"); return useGrantOf(actor, b.dataset.effect, Number(b.dataset.index) || 0, b.dataset.target || ""); }

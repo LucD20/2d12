@@ -64,8 +64,8 @@
      "v": "v0.0.904",
      "title": "The Kineticist's Gates, in creation and by drop",
      "do": "Create a character (New character), pick Human and **Kineticist**, and in Level 1 try Single Gate with Earth, then Dual Gate with both; finish it. Then drop the Kineticist class on another new character with a folk.",
-     "expect": "Single Gate asks for 1 Gate and 1 spell; Dual Gate for both Gates and 2 spells. A missing choice is named at the bottom and Create waits for it. The drop opens the same choices in one window (Folk, Class, Level 1); Cancel adds nothing, Save choices adds the class and every card once. Single Gate gives the Feature Single Gate (1 more starting Surge); its Overcast rank and second use aren't automated yet.",
-     "rev": 1
+     "expect": "Single Gate asks for 1 Gate and 1 spell; Dual Gate for both Gates and 2 spells. A missing choice is named at the bottom and Create waits for it. The drop opens the same choices in one window (Folk, Class, Level 1); Cancel adds nothing, Save choices adds the class and every card once. Single Gate with Earth gives the Feature Single Gate (Earth).",
+     "rev": 2
     },
     {
      "id": "n907-icons",
@@ -510,9 +510,9 @@
      "id": "n863-feed-on-misery",
      "v": "v0.0.863",
      "title": "Feed on Misery adds 1d4! once a round",
-     "do": "Press Stage, or drop **Mind Needle** on **Tirza (level 1)**. With her, hit a Riled **Goblin Sneak** with Mind Needle, then hit it again the same round; then hit a goblin with no condition.",
-     "expect": "The first hit's damage adds Feed on Misery's 1d4! [R] Psychic; the second hit that round doesn't; the goblin with no condition gets none.",
-     "rev": 1
+     "do": "Press Stage, or drop **Mind Needle** on **Tirza (level 1)**. With her, hit a Riled **Goblin Sneak** with Mind Needle, then hit it again the same round; then hit a goblin whose only condition is Empowered, and one under Crooked Step's curse.",
+     "expect": "The first hit's damage adds Feed on Misery's 1d4! [R] Psychic; the second hit that round doesn't; the Empowered goblin gets none; the cursed one gets it (a new round).",
+     "rev": 2
     },
     {
      "id": "n864-frays-less-damage",
@@ -619,12 +619,52 @@
      "rev": 1
     },
     {
+     "id": "n939-instinct",
+     "v": "v0.0.939",
+     "title": "The Weaponmaster rolls against the Instinct DC",
+     "do": "Import a new **Thaugrim (level 1)**. Target an **Orc Warrior** that isn't Bloodied and open Basic Attack; close it, make the orc Bloodied and open it again. Press \"Roll · vs. Instinct DC\". Then change the card's target to a **Goblin Sneak** that isn't Bloodied.",
+     "expect": "The first window has one Roll. The second has Roll and \"Roll · vs. Instinct DC\"; the second button rolls at once, and the card's title and DC are the Instinct DC. On the goblin, the Tier is checked against its Armor Defense.",
+     "rev": 1
+    },
+    {
+     "id": "n939-mastery",
+     "v": "v0.0.939",
+     "title": "Choosing the weapons you start with",
+     "do": "Drop **Jack of Trades** (Features) on **Aveline (level 1)**, open her Mastery tab and follow its link. Then drop **Dirty Fighting** on her and do the same.",
+     "expect": "Jack of Trades asks twice, any weapon or shield, never the same one; both have 5 Mastery. Dirty Fighting lists only Light Melee weapons and the Buckler. Fists are in neither list.",
+     "rev": 1
+    },
+    {
+     "id": "n939-steady-draw",
+     "v": "v0.0.939",
+     "title": "Steady Draw only with a bow",
+     "do": "With a new **Sylwen (level 1)**, use Basic Attack on a Strained **Orc Warrior** with the Recurve Bow, then with a Dirk.",
+     "expect": "With the bow, the window names Steady Draw and the damage window offers 2dE on a Tier 2 or 3. With the Dirk, neither shows.",
+     "rev": 1
+    },
+    {
+     "id": "n939-sustained",
+     "v": "v0.0.939",
+     "title": "Holding a [Sustained] spell",
+     "do": "On **Tirza (level 1)**, add the trait Sustained to Mind Needle, and to its Tiers a condition that lasts 1 round. In combat, cast it on an **Orc Warrior**. On her next turn, open the HUD's Situational tab and press \"Hold · 1 AP\". On the turn after, end the turn without paying, and choose in the bar that asks.",
+     "expect": "The tab lists the spell with Hold and End it (Hold is off on the turn she cast it). Paying takes 1 AP and the condition stays. Ending the turn unpaid regains her AP, then asks: Hold it takes 1 AP and keeps the condition, Let it end removes it. If a player owns Tirza, the question shows on that player's screen.",
+     "rev": 1
+    },
+    {
+     "id": "n939-single-gate",
+     "v": "v0.0.939",
+     "title": "Single Gate's Overcast rank and second use",
+     "do": "Create a **Kineticist** with Single Gate and Fire. In combat with the Fire Gate active, use Heat Haze's 1 AP Version twice. Then, as the GM, set Fire to rank 2 and open Heat Shimmer's roll window at Escalation 4.",
+     "expect": "Heat Haze can be used a second time in the encounter, not a third. The window lets you buy one stretch more with Fire than rank 2 alone gives.",
+     "rev": 1
+    },
+    {
      "id": "n936-weaponmaster",
      "v": "v0.0.936",
      "title": "Follow-Through and the Weaponmaster's lines",
-     "do": "Import a new **Thaugrim (level 1)**. In combat, Trip an **Orc Warrior**; on a Tier 2 or 3, press \"1 Boon\" on the card's Follow-Through line, then use Basic Attack on the orc. Do it again, but hit a **Goblin Sneak** instead. Then use Basic Attack on a Bloodied orc.",
-     "expect": "The button puts Follow-Through (Boon) on Thaugrim. The attack on the orc has 1 Boon, and 1d4! more on a Tier 2 or 3; then the Effect is gone. On the goblin there is no Boon and the Effect ends too. Against the Bloodied orc the card has \"You may roll against the target's Instinct DC instead of its Armor Defense\".",
-     "rev": 1
+     "do": "Import a new **Thaugrim (level 1)**. In combat, Trip an **Orc Warrior**; on a Tier 2 or 3, press \"1 Boon\" on the card's Follow-Through line, then use Basic Attack on the orc. Do it again, but hit a **Goblin Sneak** instead.",
+     "expect": "The button puts Follow-Through (Boon) on Thaugrim. The attack on the orc has 1 Boon, and 1d4! more on a Tier 2 or 3; then the Effect is gone. On the goblin there is no Boon and the Effect ends too. The Bloodied orc is test n939-instinct.",
+     "rev": 2
     },
     {
      "id": "n936-fundamentals",

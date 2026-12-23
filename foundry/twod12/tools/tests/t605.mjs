@@ -71,5 +71,5 @@ console.log("Ragde's cards:", ragde.items.filter(i => i.flags?.twod12?.classSect
 const g = CL.groupState(sec, rc.flags.twod12.classPicks[1]);
 console.log("read back:", g.mode.name, "|", g.open.map(o => o.name).join(", "), "|", g.chosen.map(nm).join(", "), "| missing:", g.missing.join("; ") || "nothing", "| the pregen holds what the plan gives:", plan(rc.flags.twod12.classPicks[1]).replace(/ \(\w+\)/g, "").split(", ").every(n => ragde.items.some(i => i.name === n)));
 console.log("his Skill Talent in its slot:", ragde.items.filter(i => i.type === "talent").map(i => `${i.name} (${i.flags.twod12.slot})`).join(", "));
-// the rule Single Gate's other benefits would need is not in the data: nothing was added to the rules engine
-console.log("Single Gate gives no card of its own:", (sec.modes.find(m => m.id === "single").grants ?? []).length === 0);
+// v0.0.939: each Gate has its own Single Gate Feature, given in that mode only
+console.log("in Single Gate only:", sec.groups.map(g => `${g.name}: ${(g.byMode?.single ?? []).map(nm).join(", ")}`).join(" | "));

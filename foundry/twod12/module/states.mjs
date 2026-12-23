@@ -84,7 +84,7 @@ export async function onStateChange(actor, words) {
       try { const { endHeldBy } = await import("./conditions.mjs"); await endHeldBy(actor, w.toLowerCase()); } catch (e) { console.warn("twod12 | origin state end", e); }
     }
   }
-  if (words.includes("Down")) { try { await (await import("./areafx.mjs")).endZonesOfOrigin(actor); } catch (e) { console.warn("twod12 | Zones", e); } }   // v0.0.327: a Zone's "Origin goes Down"
+  for (const w of words.filter(x => ["Down", "Bloodied", "Strained"].includes(x))) { try { await (await import("./areafx.mjs")).endZonesOfOrigin(actor, w.toLowerCase()); } catch (e) { console.warn("twod12 | Zones", e); } }   // v0.0.327: a Zone's "Origin goes Down"
   const combat = game.combat;
   if (!combat?.started) return;
   // v0.0.314 (pack AU; book, Elite Escalation): an Elite's phases, +1 Escalation when it becomes Bloodied and when it becomes Strained (once each)

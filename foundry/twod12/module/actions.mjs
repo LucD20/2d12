@@ -7,7 +7,8 @@ import { setQuarry, markWords, markedWord, clearMarkNudge } from "./mark.mjs";
 import { ignoredBy, coverLoweredOn, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet } from "./automation.mjs";
 import { splitModes, splitView, SPLIT_LABEL, artModes, modeView, noAreaView, changedView, distanceNums, viaView } from "./split.mjs";
 import { ruledDice, isProfaneFor, isJudgedBy } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
-import { actionLineRules, lineState, spendDeCount, effectiveAp, rollChoicesFor, rollSourceFor, useOptionFor, apLessOf, actionChangesFor } from "./hooks.mjs";   // Pack 3: canonical rules queries
+import { rollAgainstW } from "./fxrules.mjs";   // v0.0.939
+import { actionLineRules, lineState, spendDeCount, effectiveAp, rollChoicesFor, rollAgainstFor, againstKey, rollSourceFor, useOptionFor, apLessOf, actionChangesFor } from "./hooks.mjs";   // Pack 3: canonical rules queries
 import { sysLine } from "./sysmsg.mjs";
 import { canPayEscalation, raiseEscalation, hasSurge } from "./escalation.mjs";
 import { weaponUse, weaponRanges } from "./weaponrange.mjs";
@@ -674,7 +675,8 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.873 (E12, Brutish Grip): a rule lets it roll the Signature Modifier instead (the dialog's Roll buttons; a choice key "signature:body")
   let rollChoices = [];
   try { rollChoices = rollChoicesFor(actor, item); } catch (e) { console.warn("twod12 | roll choices", e); }
-  const src = rollSourceFor(actor, item, opts.attrKey ?? "");   // v0.0.874: and an always rule (Combat Hallmark: its rolls and DCs)   // v0.0.520 (B2-046): the Attribute chosen with the roll dialog's other Roll button
+  const aimedNow = [...(game.user?.targets ?? [])].map(t => t.actor).filter(Boolean);   // v0.0.939: a choice of another Defense asks the creatures aimed at
+  const src = rollSourceFor(actor, item, opts.attrKey ?? "", aimedNow);   // v0.0.874: and an always rule (Combat Hallmark: its rolls and DCs)   // v0.0.520 (B2-046): the Attribute chosen with the roll dialog's other Roll button
   const preAttr = src.attrKey;
   // A granted use (from an Effect such as Double Shot) is free and does not count. v0.0.182: it is used without asking (the roll dialog says so
   // at the top); a normal use with one waiting: Shift-click the use button (opts.noGrant).
@@ -1130,7 +1132,7 @@ export async function useAction(actor, item, opts = {}) {
   const stepSources = [...steps.empowered.map(x => `${x.name}: Empowered ${x.n}`), ...steps.enfeebled.map(x => `${x.name}: Enfeebled ${x.n}`)];
   // What will add to this roll's damage or trigger when it lands, shown in the dialog so the player knows: effects with bonus damage ("Divine Surge: +1d8 Holy") and abilities that trigger ("Profane Judgment").
   // core rework batch 3: class lines on Basic Attack (Sworn Blade, Steady Draw)
-  const basicLineHooks = actionLineRules(actor, item);   // v0.0.763: any Action's card lines
+  const basicLineHooks = actionLineRules(actor, item, previewWeapon ?? null);   // v0.0.763: any Action's card lines
   // v0.0.678 (E8, Low Blow): a basicLine rule's againOf: that Feature's once-a-round damage again on this Basic Action, on another target that was
   // Bloodied or Strained before the roll (its state now: the damage isn't dealt yet)
   const againNames = new Set(basicLineHooks.map(h => String(h.rule.secondUseOf ?? "").toLowerCase()).filter(Boolean));
@@ -1210,6 +1212,9 @@ export async function useAction(actor, item, opts = {}) {
         ...(rollChoices.includes("signature") ? listedDefenses(it).map(k => ({ key: signatureChoiceKey(k), label: `Signature${k ? ` vs. ${TWOD12.attributes[k] ?? k}` : ""}`, mod: Number(s.signatureMod) || 0 })) : [])];
       if (list.length > 1) inp.attrs = { current: cur, list: [...list.filter(x => x.key === cur), ...list.filter(x => x.key !== cur)] };
     }
+    // v0.0.939 (book, Chapter 19): "Roll · vs. Instinct DC" beside the Action's own Roll (one for each weapon that fits), while its rule holds for every target
+    const others = saveAct ? [] : rollAgainstFor(actor, item, aimed.map(t => t.actor));
+    if (others.length) inp.against = { current: src.against ? againstKey(src.against) : "", list: others.map(d => ({ key: againstKey(d), label: rollAgainstW(d) })) };
     // v0.0.916 (Lucas: "Build C and 1"): each column's own Boons and Banes: what counts with some of the weapons and not with all of them sits under
     // its weapon and leaves the ledger (rolldlg.mjs dualHtml, splitMods); with several targets, a creature's own stay in its block
     const splitColumns = cols => {
@@ -1426,7 +1431,8 @@ export async function useAction(actor, item, opts = {}) {
     if (!attrKey && src.kind !== "attribute" && !["class", "role", "typed"].includes(actor.system?.modSource)) ui.notifications.warn(`No ${src.chip}: add a Class to this character.`);
   }
 
-  if (title && it.vs) title += ` vs. ${it.vs === "roll" ? (TWOD12.attributes[src.vsKey || attrKey] ?? "") : it.vs === "armor" ? "AD" : it.vs === "ward" ? "WD" : TWOD12.attributes[it.vs]}`;
+  if (title && src.against) title += ` vs. ${rollAgainstW(src.against)}`;   // v0.0.939
+  else if (title && it.vs) title += ` vs. ${it.vs === "roll" ? (TWOD12.attributes[src.vsKey || attrKey] ?? "") : it.vs === "armor" ? "AD" : it.vs === "ward" ? "WD" : TWOD12.attributes[it.vs]}`;
   // v0.0.283: Lethal switched to Nonlethal (or back) in the dialog: a Bane on the roll, and the damage follows the choice
   const nlSwitched = data.switchNl === "on", dealsNl = it.traits.has("nonlethal") !== nlSwitched;
   if (nlSwitched && !saveAct) { extraMods.push({ id: "syn:nlswitch", name: dealsNl ? "Nonlethal instead" : "Lethal instead", boons: 0, banes: 1, match: true, predicate: "Book, Chapter 4: changing Lethal and Nonlethal costs a Bane" }); data.fx = [...(data.fx ?? []), "syn:nlswitch"]; }
@@ -1644,7 +1650,7 @@ export async function useAction(actor, item, opts = {}) {
     const dice = mres ? multiRoll.dice : { d: [{ faces: chk.d1 }, { faces: chk.d2 }, ...(chk.dropped ? [{ faces: chk.dropped }] : [])].map(x => ({ faces: x.faces, total: CC.dieValue(x.faces), first: x.faces[0] })), boonFaces: chk.boonFaces, baneFaces: chk.baneFaces };
     ccRoll = { dice: { d: dice.d.map(x => ({ faces: x.faces, total: x.total ?? CC.dieValue(x.faces), first: x.first ?? x.faces[0] })), boonFaces: dice.boonFaces ?? [], baneFaces: dice.baneFaces ?? [] },
       mod, adj: Number(data.mod) || 0, adjLabel: adjLabelOf(data), manualBoons: manB, manualBanes: manN, favored: data.favored === "on" || data.reloadshot === "on", doomed: data.doomed === "on",
-      general: resolveModifiers(actor, (data.fx ?? []).filter(id => CC_GENERAL(String(id))), extraMods).sources, attrKey, srcKind: src.kind, forced: forcedTier || 0, chip: src.chip, ...(src.vsKey ? { vsKey: src.vsKey } : {}) };
+      general: resolveModifiers(actor, (data.fx ?? []).filter(id => CC_GENERAL(String(id))), extraMods).sources, attrKey, srcKind: src.kind, forced: forcedTier || 0, chip: src.chip, ...(src.vsKey ? { vsKey: src.vsKey } : {}), ...(src.against ? { against: src.against } : {}) };
   }
   // v0.0.294 (chat cards addendum, brief section 13): an Action that makes no roll gets the new card too: no category line, no Effects box,
   // the Trigger under the meta lines, the granted Action's row, the numbered steps of its chain, the Flavor at the foot
@@ -2322,9 +2328,9 @@ export function mergeBasicStateLines(base, hooks = []) {
  * spend-dE class line when the roll got one of its Spend tiers: { key, name, n, cost, used (this encounter), noAp }, or null. Never off (Lucas,
  * 2026-12-14: "never prevent a toggle, just a warning"): used and noAp are its warnings. Its AP are paid when Roll damage rolls it (rollDamage).
  */
-export function steadyOffer(actor, tiers = [], item = null) {
+export function steadyOffer(actor, tiers = [], item = null, weapon = null) {
   try {
-    const h = actionLineRules(actor, item).find(x => spendDeCount(x.rule) > 0);
+    const h = actionLineRules(actor, item, weapon).find(x => spendDeCount(x.rule) > 0);
     if (!h || !steadyPays(tiers, h.rule.spendTiers)) return null;
     const key = h.item?.name ?? "deMore", n = spendDeCount(h.rule), cost = Number(h.rule.spendAp) || 1;
     const used = !!game.combat?.started && (actor.getFlag?.("twod12", "onceUsed") ?? {})[key] === game.combat.id;
@@ -2389,7 +2395,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
   // 2026-12-14); used this encounter already: rolled all the same (the window warned). A damage rolled again keeps them (f.steadyDE), not paid twice
   let steadyN = Number(f.steadyDE) || 0, steadyName = "";
   if (win?.steady && !reuse && !steadyN && item) {
-    const h = actionLineRules(actor, item).find(x => spendDeCount(x.rule) > 0), key = h?.item?.name ?? "deMore";
+    const h = actionLineRules(actor, item, f.weaponId ? actor.items.get(f.weaponId) ?? null : null).find(x => spendDeCount(x.rule) > 0), key = h?.item?.name ?? "deMore";
     const n = h ? spendDeCount(h.rule) : 0, cost = Number(h?.rule?.spendAp) || 1;
     if (h && n) {
       const C = await import("./combat.mjs"), cb = game.combat?.started ? C.combatantOf(actor) : null;
@@ -2413,7 +2419,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
   const empOn = hadEmp || (win?.emp && !reuse ? !!win.emp.on : (stepOf(f.empowered) > 0 && empoweredNow(actor)));   // v0.0.407: Empowered's 1d6!, once a turn (explode.mjs); v0.0.764: the window's tick (by hand, or left out)
   const empKind = win?.emp?.kind && !reuse ? { pool: win.emp.kind.pool === "M" ? "M" : "B", sub: win.emp.kind.sub ?? "" } : null;   // v0.0.764: its damage, picked in the window
   // core rework batch 3: class lines on Basic Attack (Sworn Blade: Strained Slide 1; Steady Draw: pre-roll Strained +1[D] on Tier 3)
-  const basicLines = actionLineRules(actor, viaView(item, f.via));   // v0.0.763: any Action's card lines; v0.0.877: from the Charge's card (action:via)
+  const basicLines = actionLineRules(actor, viaView(item, f.via), weapon);   // v0.0.763: any Action's card lines; v0.0.877: from the Charge's card (action:via)
   // v0.0.862 (Elemental Blast's Gates): an Art's Mode runs a Bloodied / Strained line only when it is the first Mode that writes it (the card
   // model draws it in that block: cardmodel.mjs ownedBy); a card without Modes keeps every line (Get Under Its Skin's 3 AP Version)
   const firstOwner = k => (item.system.versions ?? []).find(o => (o.ownState ?? []).includes(k));
@@ -2599,7 +2605,7 @@ export async function damageInput(message, actor = null) {
   const item = actor?.items?.get(f.itemId), version = item?.system?.versions?.find(v => v.ap === f.ap && (!f.mode || v.mode === f.mode));
   if (!version) return null;
   const weapon = f.weaponId ? actor.items.get(f.weaponId) : null, wSub = f.weaponSub || weapon?.system?.subtype || "";
-  const lines = actionLineRules(actor, viaView(item, f.via)), preStrained = new Set(f.preStrained ?? []), attrVal = Number(f.attrVal) || 0;
+  const lines = actionLineRules(actor, viaView(item, f.via), weapon), preStrained = new Set(f.preStrained ?? []), attrVal = Number(f.attrVal) || 0;
   const docOf = u => { try { return u ? fromUuidSync(u) : null; } catch (e) { return null; } };
   const imgOf = u => { const d = docOf(u); return d?.texture?.src ?? d?.actor?.img ?? d?.img ?? ""; };
   const attrFrom = actor.type === "npc" && item.getFlag?.("twod12", "basic") !== "basicWeaponAttack" ? Infinity : f.attrMode === "all" ? 1 : f.attrMode === "t2" ? 2 : f.attrMode === "none" ? Infinity : (f.isWeapon ? 2 : Infinity);
@@ -2665,7 +2671,7 @@ export async function damageInput(message, actor = null) {
     extras.push({ id: "crit", kind: "crit", name: "Critical", src: "", pool: dice[0]?.sub ? dice[0].pool : "", sub: dice[0]?.sub ?? "", t: dice.map(d => d.formula).join(" + "), cost: "", text: plain, on: true, kinds: open ? kinds : [] });
   }
   // Steady Draw (a spend-dE line): its dE on the Tiers it pays on
-  const sd = steadyOffer(actor, rows.map(r => r.tier), item);
+  const sd = steadyOffer(actor, rows.map(r => r.tier), item, weapon);
   if (sd) {
     const per = {}, die = `${sd.n}d${escalationDie(actor.system?.escalation)}`;
     for (const r of rows) per[r.uuid] = steadyPays([r.tier], sd.spendTiers) ? die : "";
@@ -2778,7 +2784,7 @@ async function retargetCc(msg, toks) {
   const VS2 = { body: "Bo", mind: "Mi", appeal: "Ap", instinct: "In" };
   const label = info => (info?.defense === "armor" ? "AD" : info?.defense === "ward" ? "WD" : info?.defense === "vs" && VS2[info.vs] ? VS2[info.vs] : "DC");
   const specs = toks.map(t => {
-    const info = computeDC(item, t.actor, roll.attrKey, src), own = [];
+    const info = computeDC(item, t.actor, roll.attrKey, roll.against && rollAgainstFor(actor, item, [t.actor]).includes(roll.against) ? { ...src, against: roll.against } : src), own = [];   // v0.0.939: the other Defense, where its rule holds
     for (const m of modifierList(actor, traits, [t.actor])) { const id = String(m.id), owner = id.startsWith("syn:") ? (id.split("|")[1] ?? null) : (id.includes("|") ? id.split("|")[0] : null); if (m.match && owner === t.actor?.uuid) own.push(m); }
     if (traits.has("melee") && selfToken) { const fm = flankingMod(selfToken, t); if (fm) own.push(fm); }
     const sources = [...(roll.general ?? []), ...own.map(m => ({ name: m.name, boons: m.boons ?? 0, banes: m.banes ?? 0, bb: m.bb ?? "" })), ...stateSources(info.untrained ? ["Untrained armor"] : [], [])];   // v0.0.533: named for the written sum

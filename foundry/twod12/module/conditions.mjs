@@ -131,7 +131,7 @@ export async function endHeldBy(origin, state = "down") {
   for (const a of actors) {
     const ids = endingNow(fxList(a).filter(e => {
       if (e.origin !== origin.uuid) return false;
-      return (effectEnds(e).originBecomes ?? []).includes(st);
+      return (effectEnds(e).originBecomes ?? []).includes(st) || (e.getFlag?.(F, "cause")?.traits ?? []).includes("sustained");   // v0.0.939 (book, Chapter 10): a held [Sustained] spell ends in each of the three
     }).map(e => e.id));
     if (!ids.length) continue;
     const names = ids.map(id => a.effects.get(id)?.name).filter(Boolean).join(", ");

@@ -66,7 +66,7 @@ const chipRow = (f, list, opts, addLabel = "+ add") => {
 export { PART_NEW };
 const lastKey = f => String(f).split(".").pop().replace(/^\d+$/, "");
 const DEF = () => [["every", "every Defense"], ["armor", "Armor (AD)"], ["ward", "Ward (WD)"], ["body", "Vs. Body"], ["mind", "Vs. Mind"], ["appeal", "Vs. Appeal"], ["instinct", "Vs. Instinct"], ["steadiness", "Steadiness (being moved)"]];
-const STATS = [["material", "Material"], ["coverGiven", "Cover Given"], ["sizeRank", "Size Rank"], ["surgeStart", "Starting Surge"], ["defense", "Defense"], ["speed", "Speed"], ["guard", "Guard"], ["rally", "Rally Points"], ["resistance", "Resistance"], ["weakness", "Weakness"], ["immunity", "Immunity"], ["frequencyUses", "Frequency Uses"], ["attributes", "Attributes"]];
+const STATS = [["material", "Material"], ["coverGiven", "Cover Given"], ["sizeRank", "Size Rank"], ["surgeStart", "Starting Surge"], ["overcastRank", "Overcast Rank"], ["defense", "Defense"], ["speed", "Speed"], ["guard", "Guard"], ["rally", "Rally Points"], ["resistance", "Resistance"], ["weakness", "Weakness"], ["immunity", "Immunity"], ["frequencyUses", "Frequency Uses"], ["attributes", "Attributes"]];
 const COUNTS = [["bonus", "A bonus"], ["increase", "An increase"], ["setTo", "Set to"]];
 const MOMENT_LABELS = { turnStart: "Start of each of their turns", turnEnd: "End of each of their turns", encounterStart: "Start of each encounter", damage: "When they deal damage", stateChange: "When a creature becomes Bloodied or Strained, or goes Down", actionUse: "After they use an Action", actionRoll: "When an Action's roll gets its Tier", effectGain: "When a creature gains an Effect" };   // v0.0.771 (stage 7b): the one list
 const DOES_LABELS = { damage: "Damage", givesEffect: "Gives an Effect", postsMessage: "Message", raisesEscalation: "+1 Escalation", copiesApplied: "Gains the same" };
@@ -107,6 +107,7 @@ export const FIELDS = {
     subtype: r => sel("subtype", r.subtype ?? "", SUBS().map(([k, v]) => [k, k ? v : "Choose a type"]), "Damage type"),
     attributes: r => chipRow("attributes", r.attributes ?? [], Object.entries(TWOD12.attributes ?? {}), "+ Attribute"),
     material: r => seg("material", r.material ?? "cloth", Object.entries(TWOD12.armorMaterials ?? {}), "w"),   // v0.0.851 (M3)
+    fromRank: r => `<span class="fr-m">once its rank is</span> ${step("fromRank", r.fromRank ?? 2, 1, 10)} <span class="fr-m">or higher</span>`,   // v0.0.939
     coverLevel: r => seg("coverLevel", r.coverLevel ?? "medium", Object.entries(R.COVER_GIVEN), "w"),   // v0.0.869 (E15)
     frequency: r => seg("frequency", r.frequency, [["round", "Own Round Actions twice"], ["encounter", "Own Encounter Actions again"]], "w"),
     amount: r => (r.stat === "rally" || r.stat === "guard" ? text("amount", r.amount, "2 + @origin.pow", "wide") : amount("amount", r.amount, r.stat === "speed" ? -20 : -4, r.stat === "speed" ? 20 : ["resistance", "weakness"].includes(r.stat) ? 20 : 4)) + help("Formulas: <code>@origin.pow</code>, <code>@value</code>"),
@@ -154,11 +155,12 @@ export const FIELDS = {
     toll: (r, m) => `+${step("ap", r.ap ?? 1, 1, 4)} <span class="fr-m">AP, or</span> ${step("orSquares", r.orSquares ?? 1, 0, 10)} <span class="fr-m">sq., then</span> ${dropped(m, "orEffect", r.orEffect, "Drop the Effect it gains")}`,   // v0.0.876 (E9)
     traitChange: r => `<span class="fr-m">gains</span> ${text("gains", (r.gains ?? []).join(", "), "melee", "wide")} <span class="fr-m">loses</span> ${text("loses", (r.loses ?? []).join(", "), "ranged", "wide")}`,   // v0.0.875 (E7)
     options: r => seg("options", (r.options ?? []).join(","), [["unfailing,apLess", "Unfailing or 1 AP less"], ["unfailing", "Unfailing"], ["apLess", "1 AP less"]], "w"),   // v0.0.874 (E13): once a day
+    against: r => `<span class="fr-m">may roll against</span> ${sel("defense", r.defense ?? "instinct", R.ROLL_AGAINST.map(k => [k, R.rollAgainstW(k)]), "Defense")} <span class="fr-m">instead</span>`,   // v0.0.939
     modifier: r => `<span class="fr-m">may roll</span> ${sel("modifier", r.modifier ?? "signature", [["signature", "Signature Modifier"]], "Modifier")} <span class="fr-m">instead</span>`,   // v0.0.873 (E12)
     amount: r => `${amount("amount", r.amount ?? 1, -4, 4)} <span class="fr-m">Surge</span>`,   // v0.0.772 (P2, X3)
     oncePer: r => seg("oncePer", r.oncePer, [["turn", "First each turn"], ["encounter", "First each encounter"]], "w"),
     weaponProperty: r => `${sel("weapons", r.weapons ?? "fists", [["fists", "Fists"], ["all", "All its weapons"]], "Weapon")} ${seg("gainsOrLoses", r.gainsOrLoses ?? "loses", [["loses", "Loses"], ["gains", "Gains"]])} ${sel("property", r.property ?? "", ALL_WPROPS(), "Property")}`,
-    startingMastery: r => `${sel("masteryProperty", r.masteryProperty, Object.entries(TWOD12.weaponTraits ?? {}), "Property")} <span class="fr-m">at</span> ${step("masteryValue", r.masteryValue ?? 3, 0, 15)} <span class="fr-m">Mastery</span>`,
+    startingMastery: r => `${step("masteryCount", r.masteryCount ?? 1, 1, 5)} ${sel("masteryProperty", r.masteryProperty, [["any", "Any weapon or shield"], ...Object.entries(TWOD12.weaponTraits ?? {})], "Property")}${r.masteryProperty === "any" ? "" : ` <span class="fr-m">and</span> ${sel("masteryAlso", r.masteryAlso ?? "", [["", "(nothing more)"], ...Object.entries(TWOD12.weaponTraits ?? {})], "Second property")}`} <span class="fr-m">at</span> ${step("masteryValue", r.masteryValue ?? 3, 0, 15)} <span class="fr-m">Mastery</span>`,
     cardLine: r => sel("cardLine", r.cardLine ?? "bloodied", Object.entries(R.TARGET_STATES), "Card line"),
     line: r => text("line", r.line ?? "", "Shown on the Action's card", "wide"),
     secondUseOf: r => text("secondUseOf", r.secondUseOf ?? "", "A Feature's name", "wide"),
@@ -246,6 +248,7 @@ const END_FIELDS = {
   originBecomes: e => grid([["Ends when", originStates(e)]]),
   theyUseAction: e => `${has("ends.theyUseAction.lastsThroughIt", !!e.theyUseAction?.lastsThroughIt, "It lasts through that Action (ends when they start another, or their turn ends)")} ${btn("addmenu", "+ Only when…", ' data-ws="ends.theyUseAction"')}`,
   theyRoll: () => btn("addmenu", "+ Only when…", ' data-ws="ends.theyRoll"'),
+  originSustains: e => grid([["Cost", `${step("ends.originSustains.ap", e.originSustains.ap, 1, 4)} <span class="fr-m">AP on its origin's turn, for 1 more round</span>`]]),   // v0.0.939
   someoneEndsIt: e => { const so = e.someoneEndsIt; return grid([["Who", seg("ends.someoneEndsIt.who", so.who, [["origin", "The origin"], ["originOrCreatureInReach", "Anyone within Reach of it"]], "w")], ["Cost", `${step("ends.someoneEndsIt.ap", so.ap, 0, 3)} <span class="fr-m">AP, an Interact</span>`]]); }
 };
 function endsListHtml(eIn, m) {
@@ -440,7 +443,7 @@ export function fxTabHtml(m) {
   const autoSec = `<details class="fr-auto"><summary><span class="fr-dia ${dia}" aria-hidden="true"></span>${a.note ? "Partly automated" : "Automated"}</summary>
     ${grid([["Rank", sel("@automation", a.rank ?? "", a.ranks ?? [["", "(not set)"]], "Automation rank")], ["Done by hand", `<textarea class="fr-ta" data-fr-in="@automationNote" placeholder="What Foundry leaves to the players" aria-label="Done by hand">${esc(a.note ?? "")}</textarea>`]])}</details>`;
   const d = m.adv ?? {};
-  const advSec = `<details class="fr-adv"><summary>Advanced</summary>${grid([["Kind", tog("@isCondition", d.isCondition, "A condition")], ["", tog("@hasValue", d.hasValue, "It has a value")],
+  const advSec = `<details class="fr-adv"><summary>Advanced</summary>${grid([["Kind", tog("@isCondition", d.isCondition, "A condition")], d.isCondition ? null : ["", tog("@negative", d.negative, "A negative effect")], ["", tog("@hasValue", d.hasValue, "It has a value")],
     d.hasValue ? ["At most", `${step("@maxValue", d.maxValue ?? 0, 0, 20)} ${d.maxValue ? "" : ' <span class="fr-m">no cap</span>'}`] : null,   // v0.0.616: its value's cap
     ["Placed on", seg("@appliedToUser", String(!!d.appliedToUser), [["false", "the target"], ["true", "the creature that used the Action"]], "w")]])}</details>`;
   // v0.0.324 (Lucas): no "Origin: the creature that used the Action" switch: with an Action behind it, the origin is always its user; without one, it asks
@@ -449,7 +452,7 @@ export function fxTabHtml(m) {
 
 /* ------------------------------------------------------------------ the events */
 /** What the item's own fields a control may change ("@field"). */
-const ITEM_FIELDS = { where: "s", hover: "s", hoverText: "s", automation: "s", automationNote: "s", isCondition: "b", hasValue: "b", maxValue: "n", appliedToUser: "b", userIsOrigin: "b", keepsAfterEncounter: "b" };
+const ITEM_FIELDS = { where: "s", hover: "s", hoverText: "s", automation: "s", automationNote: "s", isCondition: "b", negative: "b", hasValue: "b", maxValue: "n", appliedToUser: "b", userIsOrigin: "b", keepsAfterEncounter: "b" };
 /**
  * The update of one save: the rules (sparse), Ends, ifAppliedAgain, Zone, and the hover text built from them. Pure. v0.0.750 (final-spec 2.9):
  * Ends, ifAppliedAgain and the Zone are written whole (ForcedReplacement: replaceWhole), so a key taken out is gone.

@@ -826,6 +826,7 @@ export const checkAttr = (d, attrs = null, pref = "") => {
 
 /** The Defense of an Action as text: "Body", or "Body or Instinct" when it is the attribute that was rolled. */
 export function vsText(d, { src = null, fists = false, rolls = null } = {}) {
+  if (src?.against) return src.against === "armor" ? "AD" : src.against === "ward" ? "WD" : TWOD12.attributes[src.against] ?? "";   // v0.0.939: the other Defense its user chose
   if (d?.traits?.has?.("save") && d?.vs && d.vs !== "roll") return `${TWOD12.attributes[d.vs] ?? d.vs} Save`;   // a Save Action: "Instinct Save"
   if (d?.vs === "action") return "Action DC";   // the core rework B11: Break Free's Check
   if (d?.vs === "assess") return "Assess DC";   // v0.0.655: the creature's Assess DC (13, 16 rare)

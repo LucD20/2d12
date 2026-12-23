@@ -81,8 +81,8 @@ export function overcastOfAction(actionOrSys) {
 }
 
 /** Pure: checks whether an actor's ranks meet a spell's required ranks and computes available Overcast stretch slots. */
-export function spellEligibility(actorRanks, spellRanks, { innate = false, pathOnly = false } = {}) {
-  const ar = actorMagicRanks(actorRanks);
+export function spellEligibility(actorRanks, spellRanks, { innate = false, pathOnly = false, stretchRanks = null } = {}) {   // stretchRanks (v0.0.939): the ranks as they count for the stretches (rulequery.mjs overcastRanks)
+  const ar = actorMagicRanks(actorRanks), over = stretchRanks ?? ar;
   const sr = typeof spellRanks === "string" ? parseSpellRanksFull(spellRanks) : (spellRanks ?? { paths: [], schools: [] });
   const missing = [];
   // v0.0.937 (book, Overcast): each stretch needs a rank of its own above the spell's; when it writes several Paths or Schools, any of them will do
@@ -91,13 +91,13 @@ export function spellEligibility(actorRanks, spellRanks, { innate = false, pathO
   for (const p of sr.paths ?? []) {
     const have = ar.paths[p.key] ?? 0;
     if (have < p.rank) missing.push(`${p.label} ${p.rank} (have ${have})`);
-    pathSlots += Math.max(0, have - p.rank);
+    pathSlots += Math.max(0, (Number(over.paths?.[p.key]) || 0) - p.rank);
   }
   if (!pathOnly) {
     for (const s of sr.schools ?? []) {
       const have = ar.schools[s.key] ?? 0;
       if (have < s.rank) missing.push(`${s.label} ${s.rank} (have ${have})`);
-      schoolSlots += Math.max(0, have - s.rank);
+      schoolSlots += Math.max(0, (Number(over.schools?.[s.key]) || 0) - s.rank);
     }
   }
 

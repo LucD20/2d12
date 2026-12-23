@@ -56,8 +56,8 @@ Expect: The Weaponmaster gives Body +1 and Instinct +1, and asks for Weapon Trai
 
 ### n904-gates · v0.0.904 · The Kineticist's Gates, in creation and by drop
 Do: Create a character (New character), pick Human and **Kineticist**, and in Level 1 try Single Gate with Earth, then Dual Gate with both; finish it. Then drop the Kineticist class on another new character with a folk.
-Expect: Single Gate asks for 1 Gate and 1 spell; Dual Gate for both Gates and 2 spells. A missing choice is named at the bottom and Create waits for it. The drop opens the same choices in one window (Folk, Class, Level 1); Cancel adds nothing, Save choices adds the class and every card once. Single Gate gives the Feature Single Gate (1 more starting Surge); its Overcast rank and second use aren't automated yet.
-Rev: 1
+Expect: Single Gate asks for 1 Gate and 1 spell; Dual Gate for both Gates and 2 spells. A missing choice is named at the bottom and Create waits for it. The drop opens the same choices in one window (Folk, Class, Level 1); Cancel adds nothing, Save choices adds the class and every card once. Single Gate with Earth gives the Feature Single Gate (Earth).
+Rev: 2
 
 ### n907-icons · v0.0.907 · The painted icons
 Do: Import **Kaela (level 1)**, **Tirza (level 1)**, **Tobin (level 1)** and **Aveline (level 1)**; look at their Build tabs. Then make Aveline Prone, Slowed 1 and Vulnerable 1, and look at her Effects tab, the effects dock and her token.
@@ -290,8 +290,9 @@ Do: Press Stage, or drop **Mind Needle** on **Tirza (level 1)**. With her Strain
 Expect: The goblin gains Mind Needle (Exposed) until the end of the turn. Ragde's roll shows Low Cover (one level lower, naming Mind Needle (Exposed)); Tirza's own roll still sees Medium Cover.
 
 ### n863-feed-on-misery · v0.0.863 · Feed on Misery adds 1d4! once a round
-Do: Press Stage, or drop **Mind Needle** on **Tirza (level 1)**. With her, hit a Riled **Goblin Sneak** with Mind Needle, then hit it again the same round; then hit a goblin with no condition.
-Expect: The first hit's damage adds Feed on Misery's 1d4! [R] Psychic; the second hit that round doesn't; the goblin with no condition gets none.
+Do: Press Stage, or drop **Mind Needle** on **Tirza (level 1)**. With her, hit a Riled **Goblin Sneak** with Mind Needle, then hit it again the same round; then hit a goblin whose only condition is Empowered, and one under Crooked Step's curse.
+Expect: The first hit's damage adds Feed on Misery's 1d4! [R] Psychic; the second hit that round doesn't; the Empowered goblin gets none; the cursed one gets it (a new round).
+Rev: 2
 
 ### n864-frays-less-damage · v0.0.881 · Frays of Sleep weakens every Strike, and Exhausted works on an NPC
 Do: With **Tirza (level 1)**, cast Frays of Sleep on an **Orc Warrior** until it gets Tier 1 on its Mind Save; hover its Exhausted; then have the orc attack Thaugrim twice (two Strikes in its turn), and once more on its next turn.
@@ -345,9 +346,35 @@ Expect: After the second cast lands, the orc's Borrowed Pace is gone and the wol
 Do: Import a new **Ragde (level 1)**. In combat with an **Orc Warrior** and no Gate active, try Fault Line and Heat Shimmer. Activate the Earth Gate with Channel Elements and use Fault Line, then try Heat Shimmer; switch to the Fire Gate and use Heat Shimmer.
 Expect: With no Gate both are refused: "Gate Spells: they can't use Earth spells" (or Fire spells). With the Earth Gate, Fault Line works and Heat Shimmer is refused. After the switch, Heat Shimmer works and Fault Line's Difficult Terrain stays on the map.
 
+### n939-instinct · v0.0.939 · The Weaponmaster rolls against the Instinct DC
+Do: Import a new **Thaugrim (level 1)**. Target an **Orc Warrior** that isn't Bloodied and open Basic Attack; close it, make the orc Bloodied and open it again. Press "Roll · vs. Instinct DC". Then change the card's target to a **Goblin Sneak** that isn't Bloodied.
+Expect: The first window has one Roll. The second has Roll and "Roll · vs. Instinct DC"; the second button rolls at once, and the card's title and DC are the Instinct DC. On the goblin, the Tier is checked against its Armor Defense.
+Rev: 1
+
+### n939-mastery · v0.0.939 · Choosing the weapons you start with
+Do: Drop **Jack of Trades** (Features) on **Aveline (level 1)**, open her Mastery tab and follow its link. Then drop **Dirty Fighting** on her and do the same.
+Expect: Jack of Trades asks twice, any weapon or shield, never the same one; both have 5 Mastery. Dirty Fighting lists only Light Melee weapons and the Buckler. Fists are in neither list.
+Rev: 1
+
+### n939-steady-draw · v0.0.939 · Steady Draw only with a bow
+Do: With a new **Sylwen (level 1)**, use Basic Attack on a Strained **Orc Warrior** with the Recurve Bow, then with a Dirk.
+Expect: With the bow, the window names Steady Draw and the damage window offers 2dE on a Tier 2 or 3. With the Dirk, neither shows.
+Rev: 1
+
+### n939-sustained · v0.0.939 · Holding a [Sustained] spell
+Do: On **Tirza (level 1)**, add the trait Sustained to Mind Needle, and to its Tiers a condition that lasts 1 round. In combat, cast it on an **Orc Warrior**. On her next turn, open the HUD's Situational tab and press "Hold · 1 AP". On the turn after, end the turn without paying, and choose in the bar that asks.
+Expect: The tab lists the spell with Hold and End it (Hold is off on the turn she cast it). Paying takes 1 AP and the condition stays. Ending the turn unpaid regains her AP, then asks: Hold it takes 1 AP and keeps the condition, Let it end removes it. If a player owns Tirza, the question shows on that player's screen.
+Rev: 1
+
+### n939-single-gate · v0.0.939 · Single Gate's Overcast rank and second use
+Do: Create a **Kineticist** with Single Gate and Fire. In combat with the Fire Gate active, use Heat Haze's 1 AP Version twice. Then, as the GM, set Fire to rank 2 and open Heat Shimmer's roll window at Escalation 4.
+Expect: Heat Haze can be used a second time in the encounter, not a third. The window lets you buy one stretch more with Fire than rank 2 alone gives.
+Rev: 1
+
 ### n936-weaponmaster · v0.0.936 · Follow-Through and the Weaponmaster's lines
-Do: Import a new **Thaugrim (level 1)**. In combat, Trip an **Orc Warrior**; on a Tier 2 or 3, press "1 Boon" on the card's Follow-Through line, then use Basic Attack on the orc. Do it again, but hit a **Goblin Sneak** instead. Then use Basic Attack on a Bloodied orc.
-Expect: The button puts Follow-Through (Boon) on Thaugrim. The attack on the orc has 1 Boon, and 1d4! more on a Tier 2 or 3; then the Effect is gone. On the goblin there is no Boon and the Effect ends too. Against the Bloodied orc the card has "You may roll against the target's Instinct DC instead of its Armor Defense".
+Do: Import a new **Thaugrim (level 1)**. In combat, Trip an **Orc Warrior**; on a Tier 2 or 3, press "1 Boon" on the card's Follow-Through line, then use Basic Attack on the orc. Do it again, but hit a **Goblin Sneak** instead.
+Expect: The button puts Follow-Through (Boon) on Thaugrim. The attack on the orc has 1 Boon, and 1d4! more on a Tier 2 or 3; then the Effect is gone. On the goblin there is no Boon and the Effect ends too. The Bloodied orc is test n939-instinct.
+Rev: 2
 
 ### n936-fundamentals · v0.0.936 · Press the Advantage and Second Wind
 Do: Drop **Press the Advantage** and **Second Wind** (Features compendium) on **Thaugrim (level 1)**. Hit an **Orc Warrior** with Basic Attack until a Tier 2 and a Tier 3, pressing the Push of that Tier; then use Steel Yourself for 1 AP and press 3 Guard.

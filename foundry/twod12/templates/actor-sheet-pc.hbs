@@ -264,7 +264,7 @@
       <div class="tab" data-tab="mastery">
         <div class="ps-stack">
           <div class="ps-ih"><span class="ps-h2">Weapon Mastery</span></div>
-          {{#each startMastery}}<div class="ps-note"><i class="fa-solid fa-bullseye"></i> <b>{{from}}:</b> {{#if chosen}}{{chosen}} ({{value}} Mastery from the start){{else}}<a data-action="chooseStartMastery" data-item="{{itemId}}">choose your {{traitName}} weapon</a> to start with {{value}} Mastery with it{{/if}}</div>{{/each}}
+          {{#each startMastery}}<div class="ps-note"><i class="fa-solid fa-bullseye"></i> <b>{{from}}:</b> {{#if chosen}}{{chosen}} ({{value}} Mastery from the start){{else}}<a data-action="chooseStartMastery" data-item="{{itemId}}">choose your {{what}}</a> to start with {{value}} Mastery with {{#if (eq count 1)}}it{{else}}each{{/if}}{{/if}}</div>{{/each}}
           {{#each pc.mastery}}
           <div class="ps-block"><div class="ps-bh"><b>{{name}}</b>{{#if note}}<span class="ps-bsub">{{note}}</span>{{/if}}{{#if @root.isGMUser}}<span class="ps-gmstep"><a data-action="masteryStep" data-key="{{key}}" data-d="-1" aria-label="1 less"><i class="fa-solid fa-minus"></i></a><a data-action="masteryStep" data-key="{{key}}" data-d="1" aria-label="1 more"><i class="fa-solid fa-plus"></i></a></span>{{/if}}</div>
             {{#each rows}}
