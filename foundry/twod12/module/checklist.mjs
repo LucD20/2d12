@@ -1,6 +1,6 @@
 // v0.0.425 (Lucas, 2026-11-18: "I think I will go with 3"; foundry-backlog "The version checklists"): THE TEST CHECKLIST inside Foundry.
 // The running list of what to try in Foundry (`foundry/to-test.md`, built into `checklist.json` by tools/build-checklist.mjs; t268 keeps them equal)
-// ships with the system. For the GM only, behind a world setting: a small bar shows one test at a time (Do / Expect, Pass / Fail / Skip, the
+// ships with the system. For the GM only, behind a world setting: a small bar shows one test at a time (its steps, each Do with its Expect, Pass / Fail / Skip, the
 // previous and next ones), its List is a pick window with every test by group, and "Copy report" puts a short text in the clipboard to paste to
 // Claude. The answers are saved in the world (they survive updates); a test whose text changes gets a new `rev` and opens again. A Fail asks what
 // happened and keeps the console's errors seen since the test was shown, and the version: the diagnostic Claude can't get without Foundry.
@@ -11,22 +11,54 @@ import { capabilitiesFor, autoPlan, countStaged, cleanupStaged, runAutoTest, sta
 const F = "twod12";
 const ITEM = /^###\s+(\S+)\s+·\s+(v[\d.]+)\s+·\s+(.+?)\s*$/;
 
-/** Pure: the running list's markdown -> { groups: [{ name, items: [{ id, v, title, do, expect, rev }] }] }. "## Group", then per test
- *  "### id · v0.0.421 · Title", "Do: ...", "Expect: ..." (a field goes on over the next lines), "Rev: 2" when its text was rewritten. */
+/** Pure: the running list's markdown -> { groups: [{ name, items: [{ id, v, title, setup, steps: [{ do, expect }], do, expect, rev }] }] }. "## Group",
+ *  then per test "### id · v0.0.421 · Title", "Setup: ..." (optional: what to have ready), then its steps, each a "Do: ..." followed by its own
+ *  "Expect: ..." (a field goes on over the next lines), "Rev: 2" when its text was rewritten.
+ *  v0.0.946 (Lucas, 2026-12-23: "Do asks 3 things and Expect answers it in one paragraph, instead of in order like 'Do X, expect Y; Do Z, expect B'"):
+ *  the steps. `do` (the setup and every Do) and `expect` (every Expect) stay as one text each, for Stage and the recipes. */
 export function parseChecklist(md) {
-  const groups = []; let g = null, it = null, field = null;
+  const groups = []; let g = null, it = null, put = null;
   const text = String(md ?? "").replace(/<!--[\s\S]*?-->/g, "");
+  const join = (a, b) => `${a} ${b}`.trim();
   for (const raw of text.split("\n")) {
     const line = raw.trim();
-    if (/^##\s+/.test(line) && !/^###/.test(line)) { g = { name: line.replace(/^##\s+/, ""), items: [] }; groups.push(g); it = null; field = null; continue; }
+    if (/^##\s+/.test(line) && !/^###/.test(line)) { g = { name: line.replace(/^##\s+/, ""), items: [] }; groups.push(g); it = null; put = null; continue; }
     const m = line.match(ITEM);
-    if (m && g) { it = { id: m[1], v: m[2], title: m[3], do: "", expect: "", rev: 1 }; g.items.push(it); field = null; continue; }
+    if (m && g) { it = { id: m[1], v: m[2], title: m[3], setup: "", steps: [], do: "", expect: "", rev: 1 }; g.items.push(it); put = null; continue; }
     if (!it) continue;
-    const f = line.match(/^(Do|Expect|Rev):\s*(.*)$/);
-    if (f) { field = f[1].toLowerCase(); if (field === "rev") { it.rev = Math.max(1, Math.trunc(Number(f[2])) || 1); field = null; } else it[field] = f[2]; continue; }
-    if (line && field) it[field] = `${it[field]} ${line}`.trim();
+    const f = line.match(/^(Setup|Do|Expect|Rev):\s*(.*)$/), test = it;
+    if (f?.[1] === "Rev") { it.rev = Math.max(1, Math.trunc(Number(f[2])) || 1); put = null; continue; }
+    if (f?.[1] === "Setup") put = t => { test.setup = join(test.setup, t); };
+    else if (f) {
+      const k = f[1].toLowerCase();
+      if (k === "do" || !it.steps.length || it.steps.at(-1).expect) it.steps.push({ do: "", expect: "" });   // an Expect with no Do of its own stands alone: build-checklist refuses it
+      const st = it.steps.at(-1);
+      put = t => { st[k] = join(st[k], t); };
+    }
+    if (line && put) put(f ? f[2] : line);
   }
-  return { groups: groups.filter(x => x.items.length) };
+  const all = groups.filter(x => x.items.length);
+  for (const x of all.flatMap(y => y.items)) {
+    x.do = [x.setup, ...x.steps.map(s => s.do)].filter(Boolean).join(" ");
+    x.expect = x.steps.map(s => s.expect).filter(Boolean).join(" ");
+    if (!x.setup) delete x.setup;
+  }
+  return { groups: all };
+}
+/** Pure: what is wrong with a test's text (tools/build-checklist.mjs refuses the list): each Do has its own Expect, and a step stays one look. */
+export const STEP_MAX = { doWords: 45, expectWords: 60, steps: 8 };
+export function stepProblems(it) {
+  const out = [], words = s => String(s ?? "").split(/\s+/).filter(Boolean).length;
+  const steps = it?.steps ?? [];
+  if (!steps.length) out.push("no Do");
+  if (steps.length > STEP_MAX.steps) out.push(`${steps.length} steps: make two tests (at most ${STEP_MAX.steps})`);
+  steps.forEach((s, i) => {
+    if (!s.do) out.push(`step ${i + 1}: an Expect without its Do`);
+    if (!s.expect) out.push(`step ${i + 1}: a Do without its Expect (what needs no result goes in Setup)`);
+    if (words(s.do) > STEP_MAX.doWords) out.push(`step ${i + 1}: a Do of ${words(s.do)} words (at most ${STEP_MAX.doWords}): split it`);
+    if (words(s.expect) > STEP_MAX.expectWords) out.push(`step ${i + 1}: an Expect of ${words(s.expect)} words (at most ${STEP_MAX.expectWords}): split it`);
+  });
+  return out;
 }
 
 /** Pure: every test in order, with its group's name. */
@@ -91,6 +123,20 @@ export function testText(s, links = null) {
   });
 }
 
+/** Pure: a test's Setup and its steps, each Do with its own Expect right under it. A list built before the steps (only do / expect) reads as one step. */
+export const stepsOf = it => (it?.steps?.length ? it.steps : [{ do: it?.do ?? "", expect: it?.expect ?? "" }]);
+export function stepsHtml(it, links = null) {
+  const steps = stepsOf(it);
+  return (it?.setup ? `<p class="tc-sel tc-setup"><b>Setup:</b> ${testText(it.setup, links)}</p>` : "")
+    + `<ol class="tc-steps${steps.length > 1 ? "" : " one"}">${steps.map(s => `<li><div class="tc-sel"><b>Do:</b> ${testText(s.do, links)}</div><div class="tc-sel tc-ex"><b>Expect:</b> ${testText(s.expect)}</div></li>`).join("")}</ol>`;
+}
+/** Pure: the text Copy Do puts in the clipboard: a one-step test's Do as written, else the Setup and the numbered Dos. */
+export function doText(it) {
+  const steps = stepsOf(it);
+  if (steps.length === 1 && !it?.setup) return steps[0].do;
+  return [it.setup ? `Setup: ${it.setup}` : "", ...steps.map((s, i) => `${i + 1}. ${s.do}`)].filter(Boolean).join("\n");
+}
+
 const WORD = { pass: "Passed", fail: "Failed", skip: "Skipped" };
 /** v0.0.636 (Lucas, the checklist on v0.0.635: a long note pasted, "there is no scroll and I cant click on anything there anymore"): the bar shows a
  *  note's start only (the whole note stays in the report and the List). Pure. */
@@ -118,7 +164,7 @@ export function stripHtml(m) {
   const autoRow = autoBtns ? `<div class="tc-autorow">${autoBtns}</div>` : "";
   const busyLine = busy ? `<p class="tc-busy">${esc(busy)}</p>` : "";
   return `${head}<div class="tc-body"><div class="tc-grp">${esc(it.group)} · ${esc(it.v)}</div><div class="tc-name">${testText(it.title)}</div>`
-    + `<p class="tc-sel"><b>Do:</b> ${testText(it.do, m.links)}</p><p class="tc-sel"><b>Expect:</b> ${testText(it.expect)}</p>`   // v0.0.748: selectable (Lucas couldn't copy probe-p's snippet)
+    + stepsHtml(it, m.links)   // v0.0.748: selectable (Lucas couldn't copy probe-p's snippet); v0.0.946: each Do with its Expect
     + (st !== "open" ? `<p class="tc-was ${st}">${WORD[st]}${r?.note ? `: ${esc(shortNote(r.note))}` : ""}${r?.errors?.length ? ` (${r.errors.length} console error${r.errors.length > 1 ? "s" : ""} kept)` : ""}</p>` : "")
     + busyLine + done + autoRow
     + `<div class="tc-row">${btn("pass", "Pass")}${btn("fail", "Fail")}${btn("skip", "Skip")}<span class="tc-nav">`
@@ -137,7 +183,7 @@ export function listModel(list, res, version, cursor = "", opts = {}) {
     const badge = cap.canAuto ? ' <span class="tc-badge auto">Auto</span>' : (cap.canStage ? ' <span class="tc-badge stage">Stage</span>' : "");
     const actBtn = (cap.canAuto ? `<button type="button" data-row="${esc(it.id)}" data-k="run"${dis}><span>Run</span></button>` : "")
       + (cap.canStage ? `<button type="button" data-row="${esc(it.id)}" data-k="stage"${dis}><span>Stage</span></button><button type="button" data-row="${esc(it.id)}" data-k="stageact"${dis}><span>Use</span></button>` : "");
-    return `<div class="cw-attr tc-lrow ${st}"><span class="tc-lt"><b>${testText(it.title)}</b> <small>${esc(it.v)}</small>${badge}<span class="tc-ld"><b>Do:</b> ${testText(it.do, links)} <b>Expect:</b> ${testText(it.expect)}</span>`
+    return `<div class="cw-attr tc-lrow ${st}"><span class="tc-lt"><b>${testText(it.title)}</b> <small>${esc(it.v)}</small>${badge}<div class="tc-ld">${stepsHtml(it, links)}</div>`
       + `${r?.note && st !== "open" ? `<span class="tc-ln">${esc(WORD[st])}: ${esc(shortNote(r.note, 400))}</span>` : ""}</span>`
       + `<div class="cw-seg">${b("pass", "Pass")}${b("fail", "Fail")}${b("skip", "Skip")}${actBtn}<button type="button" data-row="${esc(it.id)}" data-k="show"><span>Show</span></button></div></div>`;
   };
@@ -413,8 +459,8 @@ async function onStrip(k) {
   if (k === "run") return runOne(it.id);
   if (k === "stage") return stageOne(it.id);
   if (k === "stageact") return stageOne(it.id, { act: true });
-  // v0.0.748 (Lucas on v0.0.747, probe-p: he couldn't copy its snippet from the bar): the test's Do text to the clipboard, as written
-  if (k === "copydo") { try { await (game.clipboard?.copyPlainText?.(it.do) ?? navigator.clipboard.writeText(it.do)); ui.notifications.info("The test's Do text is copied."); } catch (e) { ui.notifications.warn("The clipboard refused: select the text instead."); } return; }
+  // v0.0.748 (Lucas on v0.0.747, probe-p: he couldn't copy its snippet from the bar): the test's Do text to the clipboard
+  if (k === "copydo") { try { await (game.clipboard?.copyPlainText?.(doText(it)) ?? navigator.clipboard.writeText(doText(it))); ui.notifications.info("The test's Do text is copied."); } catch (e) { ui.notifications.warn("The clipboard refused: select the text instead."); } return; }
   if (k === "prev" || k === "next") return setStrip({ cursor: stepItem(LIST, it.id, k === "prev" ? -1 : 1) }).then(drawStrip);
   if (!["pass", "fail", "skip"].includes(k)) return;
   if (stateOf(it, res) === k) { await answer(it.id, null); return drawStrip(); }   // the answer clicked again: open again

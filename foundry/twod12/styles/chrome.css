@@ -1437,6 +1437,13 @@
 .twod12-tests .tc-body { max-height: calc(100vh - 90px); overflow-y: auto; overscroll-behavior: contain; }
 .twod12-tests .tc-was { overflow-wrap: anywhere; }
 .twod12-tests .tc-sel, .twod12-tests .tc-name, .twod12-tests .tc-ld { user-select: text; -webkit-user-select: text; cursor: text; }   /* v0.0.748: the test's text can be selected and copied */
+/* v0.0.946 (Lucas: "'Do' and the 'Expect' arent 'synced'"): a numbered step is one Do with its own Expect under it, on a rule */
+.twod12-tests .tc-steps, .application.pickwin .tc-steps { list-style: decimal outside; margin: 0; padding: 0 0 0 22px; }
+.twod12-tests .tc-steps.one, .application.pickwin .tc-steps.one { list-style: none; padding-left: 0; }
+.application.pickwin .tc-setup { margin: 3px 0 4px; }
+.twod12-tests .tc-steps li, .application.pickwin .tc-steps li { margin: 0 0 7px; padding: 0; }
+.twod12-tests .tc-steps li::marker, .application.pickwin .tc-steps li::marker { font-weight: 700; color: var(--ui-gold); }
+.twod12-tests .tc-ex, .application.pickwin .tc-ex { margin-top: 2px; padding-left: 8px; border-left: 2px solid var(--ui-border); }
 /* v0.0.781: auto-checklist controls in the bar and List window */
 .twod12-tests .tc-autorow { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--ui-border); }
 .twod12-tests .tc-btn.tc-auto { border-color: var(--ui-gold); color: var(--ui-gold); }

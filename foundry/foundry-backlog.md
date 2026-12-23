@@ -2,9 +2,14 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.945**. Tests: `node tools/tests/run.mjs` (619 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.946**. Tests: `node tools/tests/run.mjs` (619 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+
+## THE TEST CHECKLIST, EASIER TO RUN (Lucas, 2026-12-23: "lets make the checklist better"; v0.0.946, `pack-checklist-pairs`; not tried in Foundry)
+
+- [x] **(v0.0.946)** **"'Do' and the 'Expect' arent 'synced'":** every test is steps, each Do with its own Expect; the format is at the head of `to-test.md`, the tool refuses the old one.
+- [ ] **"100+ is quite a bit at once and I feel there is a better way":** proposed, nothing built, waits on Lucas: `foundry/checklist-plan.md` (the research: `book/research/manual-testing.md`).
 
 ## LUCAS'S NOTES ON SPELLS (2026-12-23; v0.0.945, `pack-magic-fixes`; not tried in Foundry)
 

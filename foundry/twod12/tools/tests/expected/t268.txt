@@ -4,8 +4,14 @@ the first group is Now; every other group is Playtest: <name>: true
 every test has an id, a version, Do and Expect: true
 the release ships it (the zip takes the system folder but tools/tests): true
 --- the parser
-{"groups":[{"name":"G1","items":[{"id":"a-1","v":"v0.0.425","title":"First","do":"one two","expect":"three","rev":1},{"id":"b-2","v":"v0.0.424","title":"Second","do":"x","expect":"y","rev":3}]}]}
+{"groups":[{"name":"G1","items":[{"id":"a-1","v":"v0.0.425","title":"First","steps":[{"do":"one two","expect":"three"}],"do":"one two","expect":"three","rev":1},{"id":"b-2","v":"v0.0.424","title":"Second","steps":[{"do":"x","expect":"y"}],"do":"x","expect":"y","rev":3}]}]}
 a field goes on over lines; Rev read; a comment and an empty group dropped: true
+the steps: {"id":"s-1","v":"v0.0.946","title":"Steps","setup":"**Aveline (level 1)** next to an orc.","steps":[{"do":"one","expect":"a"},{"do":"two more","expect":"b"}],"do":"**Aveline (level 1)** next to an orc. one two more","expect":"a b","rev":2}
+the old one Do / one Expect is one step; a list built before the steps reads the same: true
+refused: [["step 1: a Do without its Expect (what needs no result goes in Setup)"],["step 1: an Expect without its Do"],["no Do"],["step 1: a Do of 46 words (at most 45): split it"],["9 steps: make two tests (at most 8)"]]
+each Expect right after its own Do, numbered; one step isn't: true
+Copy Do: "Setup: **Aveline (level 1)** next to an orc.\n1. one\n2. two more" "one two"
+every test of the list is in steps: true
 --- the answers
 a-1 passed; b-2's answer was for Rev 2, the test is Rev 3: open: pass open
 counts: {"pass":1,"fail":0,"skip":0,"open":1,"total":2} | next open after a-1: b-2 | none open: null

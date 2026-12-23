@@ -29,6 +29,18 @@ const p = C.parseChecklist(md);
 console.log(JSON.stringify(p));
 console.log("a field goes on over lines; Rev read; a comment and an empty group dropped:", p.groups.length === 1 && p.groups[0].items[0].do === "one two" && p.groups[0].items[1].rev === 3);
 
+// v0.0.946 (Lucas, 2026-12-23: "'Do' and the 'Expect' arent 'synced'"): steps, each Do with its own Expect; the Setup apart
+const md3 = "## G\n### s-1 · v0.0.946 · Steps\nSetup: **Aveline (level 1)** next\n  to an orc.\nDo: one\nExpect: a\nDo: two\n  more\nExpect: b\nRev: 2\n";
+const s1 = C.parseChecklist(md3).groups[0].items[0];
+console.log("the steps:", JSON.stringify(s1));
+console.log("the old one Do / one Expect is one step; a list built before the steps reads the same:", C.stepsOf(p.groups[0].items[0]).length === 1 && C.stepsOf({ do: "x", expect: "y" })[0].expect === "y");
+const bad = t => C.stepProblems(C.parseChecklist(`## G\n### b-1 · v0.0.946 · B\n${t}\n`).groups[0].items[0]);
+console.log("refused:", JSON.stringify([bad("Do: a\nDo: b\nExpect: c"), bad("Expect: c"), bad("Setup: a"), bad(`Do: ${"w ".repeat(46)}\nExpect: c`), bad("Do: a\nExpect: b\n".repeat(9))]));
+const sh = C.stepsHtml(s1), one = C.stepsHtml(p.groups[0].items[0]);
+console.log("each Expect right after its own Do, numbered; one step isn't:", /<ol class="tc-steps"><li>.*?one.*?Expect:<\/b> a.*?<\/li><li>.*?two more.*?Expect:<\/b> b.*?<\/li><\/ol>/.test(sh) && sh.startsWith('<p class="tc-sel tc-setup"><b>Setup:</b>') && one.includes('class="tc-steps one"'));
+console.log("Copy Do:", JSON.stringify(C.doText(s1)), JSON.stringify(C.doText(p.groups[0].items[0])));
+console.log("every test of the list is in steps:", all.every(x => x.steps?.length && !C.stepProblems(x).length));
+
 console.log("--- the answers");
 const res = { "a-1": { r: "pass", rev: 1 }, "b-2": { r: "fail", rev: 2, note: "old" } };
 console.log("a-1 passed; b-2's answer was for Rev 2, the test is Rev 3: open:", C.stateOf(p.groups[0].items[0], res), C.stateOf(p.groups[0].items[1], res));
