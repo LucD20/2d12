@@ -1,0 +1,37 @@
+// Puts index.html together: the system's CSS and fonts, the page's sources and every cue (as mp3, base64) go inline.
+// Run: node build.mjs   (needs ffmpeg; the OGG files in sounds/ come from python3 src/gen.py)
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+const HERE = path.dirname(fileURLToPath(import.meta.url)), SYS = path.join(HERE, "../../twod12");
+const rd = f => fs.readFileSync(f, "utf8");
+const b64 = f => fs.readFileSync(f).toString("base64");
+const MIME = { svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", webp: "image/webp", woff2: "font/woff2" };
+const uri = f => `data:${MIME[path.extname(f).slice(1)]};base64,${b64(f)}`;
+const inlineUrls = (css, base) => css.replace(/url\("(\.\.\/[^"]+)"\)/g, (m, rel) => { const f = path.join(base, rel); return fs.existsSync(f) ? `url("${uri(f)}")` : m; });
+
+const tokens = inlineUrls(rd(`${SYS}/styles/tokens.css`), `${SYS}/styles`);
+const ov = rd(`${SYS}/styles/overlays.css`).split("\n");
+const from = ov.findIndex(l => l.startsWith(".twod12-rollanim-layer {")), to = ov.findIndex(l => l.includes("UNCONSCIOUS VIEW VEIL")) - 1;
+const overlays = ov.slice(from, to).join("\n");
+const fonts = [["Source Sans 3", "source-sans-3"], ["Source Serif 4", "source-serif-4"]].map(([n, f]) => `@font-face { font-family: "${n}"; src: url("${uri(`${SYS}/fonts/${f}.woff2`)}") format("woff2"); font-weight: 200 900; font-style: normal; }`).join("\n");
+
+// The page plays mp3 (every browser decodes it; Safari may refuse OGG in decodeAudioData). The files for Foundry are the OGGs.
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tally-riffs-"));
+const AUDIO = {};
+for (const set of ["a", "b", "c", "d"]) for (const f of fs.readdirSync(`${HERE}/sounds/${set}`).filter(f => f.endsWith(".ogg")).sort()) {
+  const cue = f.replace(".ogg", ""), mp3 = path.join(tmp, `${set}-${cue}.mp3`), mono = cue.startsWith("step") || cue === "bane";
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-i", `${HERE}/sounds/${set}/${f}`, "-c:a", "libmp3lame", "-b:a", mono ? "80k" : "160k", "-map_metadata", "-1", mp3]);
+  AUDIO[`${set}/${cue}`] = b64(mp3);
+}
+fs.rmSync(tmp, { recursive: true });
+
+const js = ["today.js", "tally.js", "page.js"].map(f => rd(`${HERE}/src/${f}`)).join("\n");
+const html = rd(`${HERE}/src/page.html`)
+  .replace("/*{{REAL}}*/", () => [fonts, tokens, overlays].join("\n"))
+  .replace("/*{{PAGE}}*/", () => rd(`${HERE}/src/page.css`))
+  .replace("/*{{JS}}*/", () => `const AUDIO = ${JSON.stringify(AUDIO)};\nconst MAP = "${uri(`${HERE}/src/map-stone.jpg`)}";\n${js}`);
+fs.writeFileSync(`${HERE}/index.html`, html);
+console.log("index.html", (html.length / 1048576).toFixed(2), "MB,", Object.keys(AUDIO).length, "cues");
