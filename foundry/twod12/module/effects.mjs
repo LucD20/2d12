@@ -19,29 +19,18 @@ let appliedSeq = 0;
 
 export const durationText = d => (d?.until === "endOfTurn" ? "EoT" : d?.until === "fading" ? "Fading" : (d?.until === "rounds" ? `${d.rounds} round${d.rounds === 1 ? "" : "s"}` : ""));
 
-/**
- * v0.0.601 (book, Chapter 2, Fading, a trial): a condition with a value applied again. Pure. now: the new one { type, value, rounds }; olds: the
- * same condition on the creature [{ type, value, remaining, keeps }] (keeps: the same source, sameSourceKeeps). When the new one or one it has is
- * Fading, the higher value stays with its own duration (a tie: the new one, its duration fresh): { skip: true } leaves the creature's one, else the
- * new one replaces it as it is. Otherwise (v0.0.779, the new Stacking) each keeps its own: skip when one it has covers the new one (covers).
- * Returns { skip, value, rounds }.
- */
-export function stackValued(now, olds = []) {
-  const same = (olds ?? []).filter(o => o.keeps !== false);
-  let value = Math.max(1, Math.trunc(Number(now?.value)) || 1), rounds = Math.max(1, Number(now?.rounds) || 1);
-  if (now?.type === "fading" || same.some(o => o.type === "fading")) {
-    const best = Math.max(0, ...same.map(o => Number(o.value) || 0));
-    return best > value ? { skip: true, value: best, rounds: 0 } : { skip: false, value, rounds: now?.type === "fading" ? value : rounds };
-  }
-  // v0.0.779 (the new Stacking): otherwise each keeps its own duration: an instance that covers the new one leaves nothing to make (createEffect)
-  // v0.0.781: a tie (the same value, ending no sooner either way) is no cover: the new one replaces it, its duration fresh (re-Hexing renews it)
-  const n = { value, until: now?.type, rounds };
-  return { skip: same.some(o => { const i = { value: o.value, until: o.type, rounds: o.remaining }; return covers(i, n) && !covers(n, i); }), value, rounds };
-}
 /** v0.0.779 (the new Stacking, C10): how long an instance lasts, to compare two: the end of a turn, its rounds, else (an encounter, a Save, none) the longest. */
 const endRank = x => (x?.until === "endOfTurn" ? 0.5 : x?.until === "rounds" || x?.until === "fading" ? Math.max(1, Number(x.rounds) || 1) : Infinity);
-/** Pure (v0.0.779, C10): does instance a cover b ({ value, until, rounds })? Its value is at least b's and it ends no sooner: b would never apply. */
-export const covers = (a, b) => (Number(a?.value) || 1) >= (Number(b?.value) || 1) && endRank(a) >= endRank(b);
+/**
+ * Pure (v0.0.779, C10): does instance a cover b ({ value, until, rounds })? Its value is at least b's and it ends no sooner: b would never apply.
+ * v0.0.938 (book, Chapter 2, Fading: "each keeps its own countdown and only the higher value applies at any moment"): a Fading one lasts as many
+ * rounds as its value and loses 1 a round, so it covers a steady one only if it is still as high in that one's last round.
+ */
+export function covers(a, b) {
+  const val = x => Number(x?.value) || 1, fades = x => x?.until === "fading", rank = x => (fades(x) ? val(x) : endRank(x));
+  if (rank(a) < rank(b)) return false;
+  return (fades(a) && !fades(b) ? val(a) - (Math.ceil(rank(b)) - 1) : val(a)) >= val(b);
+}
 
 /** Pure (v0.0.621): the name of what gave an Effect, from a card's title ("Smite: Critical" -> "Smite"; "Burning Ground [HT: Turn]" -> "Burning Ground"). */
 export const srcNameOf = n => String(n ?? "").replace(/:\s*Critical$/i, "").replace(/\s*\[HT:[^\]]*\]\s*$/, "").trim();
@@ -497,12 +486,8 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   let value = s.hasValue ? Math.max(1, Math.trunc(Number(over?.value)) || 1) : undefined;
   if (value !== undefined) value = capValue(value, s.maxValue);   // v0.0.616: its cap
   let old = olds.map(e => e.id);
-  if (s.hasValue && (d.until === "fading" || olds.some(e => keeps(e) && e.getFlag(F, "duration")?.until === "fading"))) {
-    // Fading (a trial): the higher value stays with its own duration, as before
-    const st = stackValued({ type: d.until, value, rounds: d.rounds }, olds.map(e => ({ type: e.getFlag(F, "duration")?.until ?? "", value: e.getFlag(F, "value"), remaining: e.getFlag(F, "remaining"), keeps: keeps(e) })));
-    if (st.skip) return;
-    value = capValue(st.value, s.maxValue); if (d.until === "rounds" || d.until === "fading") d.rounds = st.rounds;
-  } else if (newBleed) {
+  if (d.until === "fading") d.rounds = value;   // it lasts as many rounds as its value
+  if (newBleed) {
     if (olds.length) {
       const avg = b => diceAvg(String(b?.dmg ?? "").replace(/!/g, ""));
       const now = Math.max(...olds.map(e => avg(bleedOf(e)) ?? -1)), next = avg(newBleed);

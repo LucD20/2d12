@@ -129,11 +129,15 @@ export async function bloodOnUse(actor, item, ap = 0, combat = globalThis.game?.
     return null;
   }
   const r = bloodUse(n, { stoked: st.stoked ?? "", turnKey: tk, matches: answers(actor, sr, item) });
-  if (r.release) {   // the stacks go into this Action: the Effect ends, the release is spent
-    try { const { deleteEffects } = await import("./util.mjs"); await deleteEffects(actor, [fx.id, st.fx?.id].filter(Boolean)); } catch (e) { console.warn("twod12 | blood release", e); }
+  if (r.release) {   // the stacks go into this Action: the release is spent now, the stacks once it resolves (v0.0.938: bloodSpend)
+    try { const { deleteEffects } = await import("./util.mjs"); await deleteEffects(actor, [st.fx?.id].filter(Boolean)); } catch (e) { console.warn("twod12 | blood release", e); }
   }
   if (!r.release && !r.heat) return null;
-  return { release: r.release, heat: r.heat, escalation: Number(actor.system?.escalation) || 1, name, source: r.release ? (st.name || "") : "" };
+  return { release: r.release, heat: r.heat, escalation: Number(actor.system?.escalation) || 1, name, source: r.release ? (st.name || "") : "", ...(r.release ? { spend: fx.id } : {}) };
+}
+/** v0.0.938 (book, Stoke: "Once that Action resolves, you lose all your stacks"): the stacks released end, when useAction is done with the Action. */
+export async function bloodSpend(actor, blood) {
+  if (blood?.spend && actor?.effects?.get?.(blood.spend)) { const { deleteEffects } = await import("./util.mjs"); await deleteEffects(actor, [blood.spend]); }
 }
 export function registerBloodHooks() {
   // v0.0.616: a release readied with no stack to release (Stoke used at 0) gives no Stoked Effect: it is taken off at once

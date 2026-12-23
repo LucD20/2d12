@@ -147,7 +147,8 @@ export async function afterDamage(actor, before) {
   if (actor.getFlag(F, "downChoice") === "fighting" && !has(actor, "unconscious")) {
     const bodyDelta = (s.bodyDamage ?? 0) - (before.body ?? 0);
     const mindDelta = (s.mindDamage ?? 0) - (before.mind ?? 0);
-    const useBody = bodyDelta > mindDelta || (bodyDelta === mindDelta && kind === "dying");
+    // v0.0.938 (book, Dying: "one Check, for the higher damage; on a tie, you choose which")
+    const useBody = bodyDelta !== mindDelta ? bodyDelta > mindDelta : (await ask(actor, "The hit dealt as much Vigor as Resolve damage: which Check do you make?", [["body", "Body Check (Vigor)"], ["mind", "Mind Check (Resolve)"]])) === "body";
     const tier = await downCheck(actor, useBody ? "body" : "mind", `${useBody ? "Body" : "Mind"} Check (${kind === "dying" ? "Dying" : "Shattered"}, damage)`);
     if (tier <= 2) await rollTable(actor, kind);
     await chooseFight(actor, kind);
@@ -214,7 +215,7 @@ export function registerDownHooks() {
   });
   Hooks.on("preUpdateActor", (actor, changes, options) => {
     const s = actor.system ?? {};
-    options.twod12Down = { down: !!s.atZero, total: s.totalDamage ?? 0, lethal: s.lethal ?? 0, body: s.bodyDamage ?? 0 };
+    options.twod12Down = { down: !!s.atZero, total: s.totalDamage ?? 0, lethal: s.lethal ?? 0, body: s.bodyDamage ?? 0, mind: s.mindDamage ?? 0 };   // v0.0.938: mind too (without it all the Resolve damage taken so far counted as the hit's)
   });
   Hooks.on("updateActor", async (actor, changes, options) => {
     if (!options.twod12Down) return;

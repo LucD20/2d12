@@ -2,6 +2,7 @@ import { triggerNotices } from "./triggers.mjs";
 import { actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1, C8 + C9): the name rules know an Action by
 import { techniqueLock, TECHNIQUE_AT, masteryAfterRoll, masteryAfterCast, techniqueState } from "./mastery.mjs";
 import { stretchCount } from "./magic.mjs";
+import { climbDoom } from "./move.mjs";
 import { setQuarry, markWords, markedWord, clearMarkNudge } from "./mark.mjs";
 import { ignoredBy, coverLoweredOn, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet } from "./automation.mjs";
 import { splitModes, splitView, SPLIT_LABEL, artModes, modeView, noAreaView, changedView, distanceNums, viaView } from "./split.mjs";
@@ -31,7 +32,7 @@ import { computeDC } from "./defense.mjs";
 import { markUsed, activeGrants, atWillUses, demoralizedTarget, markDemoralized } from "./usage.mjs";   // (markAtWill: imported where used)
 import { tierProbs, topStep, bbCount, saveTurned } from "./calc.mjs";
 import { ENGAGED_RANGED_DOOMED, ENGAGED_RANGED_BANES, THROWN_LESS, escalationDie, atWillRepeat, surgeSpend } from "./roundrules.mjs";
-import { bloodOnUse, bloodPreview, bloodStacks, releaseDice, heatDice, bloodTiers, tierSubtype } from "./blood.mjs";   // v0.0.604 (the Sorcerer: Fire Bloodline): Fireblood stacks, Stoke, Heartfire's heat dice   // v0.0.407: the Doomed shot while Engaged; v0.0.510: escalationDie (Steady Draw's dE)
+import { bloodOnUse, bloodSpend, bloodPreview, bloodStacks, releaseDice, heatDice, bloodTiers, tierSubtype } from "./blood.mjs";   // v0.0.604 (the Sorcerer: Fire Bloodline): Fireblood stacks, Stoke, Heartfire's heat dice   // v0.0.407: the Doomed shot while Engaged; v0.0.510: escalationDie (Steady Draw's dE)
 /**
  * Pure (v0.0.703): the `atMoment` rules of the target that raise the Escalation at this roll, not yet used this combat. v0.0.771 (stage 7b): the
  * moment actionRoll, each rule's `when` over the roll's facts (Swing and a Miss: an enemy's [Strike] gets a Tier 1 against it). roll: { user (the
@@ -935,6 +936,8 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.535 (the action economy, Lucas 2026-11-27; book, Chapter 7, Strike): a repeated At-will [Strike] is Doomed (5 Banes, so Boons still meet it:
   // Chapter 1, Five Boons or Banes); another At-will Action keeps 1 Bane a use (roundrules.mjs atWillRepeat)
   const rep = atWillRepeat(atWill, it.traits.has("strike"));
+  // v0.0.938 (book, Chapter 3, Climbing): while you climb your Actions are Doomed, but the Climb Action; not for a creature native to it (the Climb Feature)
+  if (basicKey !== "climb" && climbDoom(actor)) extraMods.push({ id: "syn:climbing", name: "Climbing (Doomed)", boons: 0, banes: 0, doomed: true, match: true, predicate: "Your Actions are Doomed while you climb, except the Climb Action" });
   if (rep.doomed) extraMods.push({ id: "syn:atwill", name: `${atWill + 1}x At-will Strike (Doomed)`, boons: 0, banes: 0, doomed: true, match: true, predicate: "An At-will [Strike] Action used again in the same turn is Doomed (At-will [Strike] Actions share one count)" });
   else if (rep.banes > 0) extraMods.push({ id: "syn:atwill", name: `${atWill + 1}x At-will use`, boons: 0, banes: rep.banes, match: true, predicate: "Each use of an At-will Action after the first in a turn adds 1 bane" });
   // Helper: Roll Dialog notices for Cover-changing effects on attacker (coverLower, buff) and target (coverHigher, debuff) — active when Cover changes, muted/explained when it can't (e.g., no Cover to raise/lower).
@@ -1349,10 +1352,11 @@ export async function useAction(actor, item, opts = {}) {
   if (item.system?.bloodRelease && game.combat?.started && !(bloodStacks(actor) > 0)) {
     return ui.notifications.warn(`${actor.name} has no stacks to release.`);
   }
-  if (game.combat?.started && !it.reaction && !opts.asReaction && !opts.free) {
+  const gasp0 = it.traits.has("lastgasp") && !(Number(version?.ap) > 0);   // v0.0.938 (book, A Turn With 0 AP): a 0R Last Gasp is the exception
+  if (game.combat?.started && !gasp0 && !opts.free) {
     try {
       const C = await import("./combat.mjs"), cb = C.combatantOf(actor);
-      if (cb && game.combat.combatant?.id === cb.id && cb.getFlag?.("twod12", "startedAtZeroAp") && C.getAP(cb) <= 0) {
+      if (C.zeroApTurn(cb, game.combat)) {
         return ui.notifications.warn(`${actor.name} started this turn with 0 AP and can't take an Action.`);
       }
     } catch (e) { /* headless */ }
@@ -2174,6 +2178,7 @@ export async function useAction(actor, item, opts = {}) {
   opts.onUsed?.({ targets });
   // v0.0.788 (Heat Shimmer): the actionUse moment's damage, once the Action's card is out (automation.mjs applyAfterActionDamage)
   try { await (await import("./automation.mjs")).applyAfterActionDamage(actor, item, apCost, { released: Number(blood?.release) > 0, traits: useTraits, moved: movedUser }); } catch (e) { console.warn("twod12 | damage after an Action", e); }
+  if (blood?.spend) { try { await bloodSpend(actor, blood); } catch (e) { console.warn("twod12 | blood release", e); } }   // v0.0.938 (book, Stoke): the stacks go once the Action resolves
   // v0.0.272 (pack RX): the moments an Action brings: "a Strike is made against an ally", "an enemy stands up"
   try {
     const M = await import("./moment.mjs");

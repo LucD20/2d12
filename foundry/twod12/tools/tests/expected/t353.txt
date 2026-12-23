@@ -33,6 +33,6 @@ Drifting hook: drift
 Escalation hooks pal/arc: state:Kindled Wrath | damaged:Thrill of the Kill
 Judge messages enc/markDown: 1  (v0.0.633: the markDown one is a Reaction to the moment markedDown)
 === 4. STACKING & DURATION CLOCKS ===
-stackValued normal (v0.0.779: each keeps its own; the new 2 for 1 round is not covered by a 1 for 3): {"skip":false,"value":2,"rounds":1}
-stackValued fading higher/lower: {"skip":true,"value":3,"rounds":0} {"skip":false,"value":3,"rounds":3}
+covers (v0.0.779: each keeps its own; a 1 for 3 rounds doesn't cover a 2 for 1 round): false
+covers, Fading 3 over 2, 2 over 3: true false
 fading durationStep: tick | rem: 1 | tickUpdate: {"flags.twod12.remaining":1,"flags.twod12.lastTick":2,"flags.twod12.value":1,"name":"Vulnerable 1"}

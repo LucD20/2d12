@@ -297,6 +297,30 @@ Expect: The first hit's damage adds Feed on Misery's 1d4! [R] Psychic; the secon
 Do: With **Tirza (level 1)**, cast Frays of Sleep on an **Orc Warrior** until it gets Tier 1 on its Mind Save; hover its Exhausted; then have the orc attack Thaugrim twice (two Strikes in its turn), and once more on its next turn.
 Expect: The orc gains Frays of Sleep (2 rounds) and Exhausted 1 (2 rounds); Exhausted's hover says what it does, the orc's Speed is 1 lower and its rolls show 1 Bane. Every Strike's damage card, the second and third too, lists "Frays of Sleep (2 rounds): N less damage", never below 0. Exhausted leaves after its 2 rounds. On a Tier 2 Frays lasts 1 round.
 
+### n938-climbing · v0.0.938 · Climbing makes Actions Doomed
+Do: In a combat, choose Climb as the movement of **Sylwen (level 1)**'s token (Token HUD), and open Basic Attack's roll window on an **Orc Warrior**, then the Climb Action's. Drop the **Climb** Feature on her and open Basic Attack's again. Set her movement back to Walk.
+Expect: Basic Attack shows "Climbing (Doomed)", on; the Climb Action doesn't. With the Climb Feature, or walking, Basic Attack has no such chip.
+
+### n938-shield-item · v0.0.938 · Raise Shield is an Item bonus
+Do: Have **Durgan (level 1)** use Raise Shield, then hover or open his Armor Defense on the sheet and open the Raised Shield Effect.
+Expect: Armor Defense is higher by his shield's value; the Effect reads "+1 bonus to Armor Defense (Item)".
+
+### n938-fading-twice · v0.0.938 · A Fading condition that comes twice
+Do: In a combat, on the turn of **Kaela (level 1)**, put Vulnerable 2 (Fading) on an **Orc Warrior**, then Vulnerable 1 for 3 rounds. End turns for three rounds.
+Expect: The orc has both. Vulnerable 2 counts: rolls against it have 2 Boons, never 3. After a round both are at 1 and it gives 1 Boon; the Fading one ends first and the other stays until its third round ends.
+
+### n938-dying-both-pools · v0.0.938 · Dying, and a hit on both pools
+Do: Make **Thaugrim (level 1)** Dying and keep fighting. Deal him 4 Vigor and 2 Resolve damage in one hit, then 2 and 4, then 3 and 3.
+Expect: One Check each time: Body, then Mind, then a window asks which one. If he had Resolve damage before the first hit, it doesn't count.
+
+### n938-zero-ap · v0.0.938 · A turn that starts with 0 AP
+Do: In a combat, set the AP of a **Grave Wisp** to 0 and start its turn. On that turn, make it Down with damage. Then start the turn of **Sylwen (level 1)** with 0 AP and give her a chance to react.
+Expect: Dying Flare still goes off. Sylwen can use no Action; her Reactions are refused with "its turn started with 0 AP".
+
+### n938-stoke-resolves · v0.0.938 · Stoke's stacks go when the spell resolves
+Do: In a combat, with **Kaela (level 1)** at 2 Fireblood stacks, use Stoke, then Fire Bolt on an **Orc Warrior**, and watch her token's Effects while the roll plays.
+Expect: Stoked goes when Fire Bolt is used; Fireblood 2 goes when its card is out. The damage has 2d8! more and Kaela gains no stack.
+
 ### n937-overcast-cap · v0.0.937 · The Overcast's limit, and Carry twice
 Do: Give **Kaela (level 1)** Fire 2 and Evocation 3 (Choices, as the GM) and 5 Surge. In combat with an **Orc Warrior**, open Fire Bolt's roll window and its Overcast at Escalation 1, 2 and 3. At Escalation 3 choose Carry, then the row "Carry again", and roll.
 Expect: At Escalation 1 every stretch is off ("At most 0 Surge on stretches now"); at 2 one can be bought; at 3 two. With Carry twice the Distance shows +4 squares, the roll spends 2 Surge and the card reads "Carry ×2 (+4 sq)". Outside a fight there is no limit but her Surge.

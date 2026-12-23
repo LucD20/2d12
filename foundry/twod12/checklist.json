@@ -523,6 +523,54 @@
      "rev": 1
     },
     {
+     "id": "n938-climbing",
+     "v": "v0.0.938",
+     "title": "Climbing makes Actions Doomed",
+     "do": "In a combat, choose Climb as the movement of **Sylwen (level 1)**'s token (Token HUD), and open Basic Attack's roll window on an **Orc Warrior**, then the Climb Action's. Drop the **Climb** Feature on her and open Basic Attack's again. Set her movement back to Walk.",
+     "expect": "Basic Attack shows \"Climbing (Doomed)\", on; the Climb Action doesn't. With the Climb Feature, or walking, Basic Attack has no such chip.",
+     "rev": 1
+    },
+    {
+     "id": "n938-shield-item",
+     "v": "v0.0.938",
+     "title": "Raise Shield is an Item bonus",
+     "do": "Have **Durgan (level 1)** use Raise Shield, then hover or open his Armor Defense on the sheet and open the Raised Shield Effect.",
+     "expect": "Armor Defense is higher by his shield's value; the Effect reads \"+1 bonus to Armor Defense (Item)\".",
+     "rev": 1
+    },
+    {
+     "id": "n938-fading-twice",
+     "v": "v0.0.938",
+     "title": "A Fading condition that comes twice",
+     "do": "In a combat, on the turn of **Kaela (level 1)**, put Vulnerable 2 (Fading) on an **Orc Warrior**, then Vulnerable 1 for 3 rounds. End turns for three rounds.",
+     "expect": "The orc has both. Vulnerable 2 counts: rolls against it have 2 Boons, never 3. After a round both are at 1 and it gives 1 Boon; the Fading one ends first and the other stays until its third round ends.",
+     "rev": 1
+    },
+    {
+     "id": "n938-dying-both-pools",
+     "v": "v0.0.938",
+     "title": "Dying, and a hit on both pools",
+     "do": "Make **Thaugrim (level 1)** Dying and keep fighting. Deal him 4 Vigor and 2 Resolve damage in one hit, then 2 and 4, then 3 and 3.",
+     "expect": "One Check each time: Body, then Mind, then a window asks which one. If he had Resolve damage before the first hit, it doesn't count.",
+     "rev": 1
+    },
+    {
+     "id": "n938-zero-ap",
+     "v": "v0.0.938",
+     "title": "A turn that starts with 0 AP",
+     "do": "In a combat, set the AP of a **Grave Wisp** to 0 and start its turn. On that turn, make it Down with damage. Then start the turn of **Sylwen (level 1)** with 0 AP and give her a chance to react.",
+     "expect": "Dying Flare still goes off. Sylwen can use no Action; her Reactions are refused with \"its turn started with 0 AP\".",
+     "rev": 1
+    },
+    {
+     "id": "n938-stoke-resolves",
+     "v": "v0.0.938",
+     "title": "Stoke's stacks go when the spell resolves",
+     "do": "In a combat, with **Kaela (level 1)** at 2 Fireblood stacks, use Stoke, then Fire Bolt on an **Orc Warrior**, and watch her token's Effects while the roll plays.",
+     "expect": "Stoked goes when Fire Bolt is used; Fireblood 2 goes when its card is out. The damage has 2d8! more and Kaela gains no stack.",
+     "rev": 1
+    },
+    {
      "id": "n937-overcast-cap",
      "v": "v0.0.937",
      "title": "The Overcast's limit, and Carry twice",

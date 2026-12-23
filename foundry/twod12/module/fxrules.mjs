@@ -1813,7 +1813,8 @@ export const moveLimitBreaks = (dir, before, after) => (dir === "awayFromOrigin"
 /**
  * v0.0.778 (the new Stacking; book, Chapter 2: "Different effects add up", "Named bonuses add up to 2", "At most 4 on one value"): the total of a
  * value's bonuses and penalties, { name, n } each ("" = unnamed), after the same effect was skipped (rulequery.mjs sameOnce). Unnamed ones all add;
- * bonuses of one name add up to +2 at most, its penalties to -2 at most (each side apart); the whole is at most `cap` (4) either way. Returns
+ * bonuses of one name add up to +2 at most, its penalties to -2 at most (each side apart); the whole is at most `cap` (4) either way, but the ones
+ * named Item, which add outside it (v0.0.938; book, "Item bonuses [...] don't count in the 4"). Returns
  * { total, cut: [{ name, n }] }: what a limit took ("limit of 2 (Support)", "at most 4"), so a breakdown's parts still add up to the total.
  */
 export function bonusTotal(list = [], cap = 4) {
@@ -1825,11 +1826,13 @@ export function bonusTotal(list = [], cap = 4) {
     raw += n;
     if (b.name) { const k = `${b.name}|${n > 0 ? "+" : "-"}`; sums.set(k, (sums.get(k) ?? 0) + n); }
   }
-  let total = raw;
+  let total = raw, items = 0;
   for (const [k, n] of sums) {
     const [name] = k.split("|"), over = n > 2 ? n - 2 : n < -2 ? n + 2 : 0;
     if (over) { total -= over; cut.push({ name: `limit of 2 (${BB_NAMES[name] ?? name})`, n: -over }); }
+    if (name === "item") items += n - over;
   }
-  if (Math.abs(total) > cap) { const c = total > 0 ? cap - total : -cap - total; total += c; cut.push({ name: `at most ${cap}`, n: c }); }
+  const rest = total - items;
+  if (Math.abs(rest) > cap) { const c = rest > 0 ? cap - rest : -cap - rest; total += c; cut.push({ name: `at most ${cap}`, n: c }); }
   return { total, cut };
 }

@@ -301,6 +301,8 @@ export async function blockedWhy(actor, item, { downOk = false } = {}) {
     const C = await import("./combat.mjs"), c = game.combat?.started ? C.combatantOf(actor, game.combat) : null;
     if (c) {
       const min = Math.min(...(item.system.versions ?? []).map(v => Number(v.ap) || 0));
+      // v0.0.938 (book, Chapter 2, A Turn With 0 AP): no Action in that turn, not even a 0R Reaction, but a Last Gasp that costs 0R
+      if (C.zeroApTurn(c, game.combat) && !(isLastGasp(item) && !(min > 0))) return "its turn started with 0 AP";
       if (Number.isFinite(min) && min > 0 && C.getAP(c) + C.getRAP(c) < min) return `no AP left (it costs ${min}R)`;
     }
   } catch (e) { /* no combat module (tests) */ }

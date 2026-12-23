@@ -1,0 +1,20 @@
+ok   the book's example: +2, +2 (Support), +1 make 4, the shield's +1 (Item) makes 5
+ok   three Item bonuses: 2; penalties past 4 don't eat the Item bonus
+ok   Raise Shield gives +1 Armor Defense (Item)
+ok   climbing Dooms, walking and the Climb Feature don't
+ok   Sylwen climbing: Doomed
+ok   with the Climb Feature: not
+ok   useAction asks it of every Action but Climb
+ok   Fading 3 covers Fading 2, and 2 for 2 rounds, not 2 for 3 rounds
+ok   1 for 3 rounds doesn't cover Fading 2, 2 for 2 rounds does
+ok   Vulnerable 2 (Fading), then 1 for 3 rounds: both stay
+ok   1 for 1 round more: covered, nothing made
+ok   Fading 3 replaces both (it is at least as high in every round)
+ok   the pools before the hit are both kept, and a tie asks
+ok   the combatant's own turn, started with 0 AP
+ok   a 0R Reaction is refused, a 0R Last Gasp isn't, a 1R Last Gasp is
+ok   another turn: the 0R Reaction is fine
+ok   Reload has the trait, and a caster rolls Power +3 with it, not Arms +1
+ok   Fire Bolt takes 2 stacks: Stoked is gone, the stacks are still there while it resolves
+ok   once it has resolved: none
+VERDICT auto-pass (19 ok, 0 failed, 0 for Lucas's eyes)

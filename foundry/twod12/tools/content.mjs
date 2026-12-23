@@ -238,8 +238,8 @@ add("effects", "effect", "Lay On Hands (Holy Strike)", "icons/svg/regen.svg", fx
 // v0.0.724 (Shields pass audit, EFFECTS-PROTOCOL): canonical Effect item for Raise Shield (replaces inline hardcoded ActiveEffect).
 add("effects", "effect", "Raised Shield", "icons/svg/shield.svg", fxSys(
   "<p>Armor Defense increases by this effect's value (your shield's Shield X) for 1 round. Ends early if you stop wielding the shield.</p>",
-  [{ ruleType: "stats", stat: "defense", defense: "armor", amount: 1, countsAs: "bonus", timesValue: true }],
-  { ends: { duration: { until: "rounds", rounds: 1 } }, hoverText: "Armor Defense +value for 1 round (ends early if you stop wielding the shield).", hasValue: true, appliedToUser: true }
+  [{ ruleType: "stats", stat: "defense", defense: "armor", amount: 1, countsAs: "bonus", named: "item", timesValue: true }],   // v0.0.938 (book: +1 AD (Item))
+  { ends: { duration: { until: "rounds", rounds: 1 } }, hoverText: "Armor Defense +value (Item) for 1 round (ends early if you stop wielding the shield).", hasValue: true, appliedToUser: true }
 ), "General");
 // v0.0.724 (Shields pass audit, EFFECTS-PROTOCOL): canonical Effect item for Buckler's Boss Punch (1 Boon on T1/T2, 2 Boons on T3).
 add("effects", "effect", "Boss Punch (Boon)", "icons/svg/shield.svg", fxSys(
