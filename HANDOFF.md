@@ -6,7 +6,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 ## Now (2026-12-23)
 
-- **Foundry v0.0.940** (`pack-foundry-sync`, not merged; `main` has 935): Party 1 automated (`foundry/party1-auto-plan.md`; 862-879); 887-902 Ash Cult, armor, checklist; 904 Build; 908 Magic step; 924 icons; 926, 932, 934 looks; 933 area height; 935 guitar; 936-938 follow the book; 939 extensions. Open: `foundry/foundry-backlog.md`, THE CLASS PAGES' SYNC. Old worlds: 904, 922, 936, 937, 939.
+- **Foundry v0.0.940** (on `main`): Party 1 automated (`foundry/party1-auto-plan.md`; 862-879); 887-902 Ash Cult, armor, checklist; 904 Build; 908 Magic step; 924 icons; 926, 932, 934 looks; 933 area height; 935 guitar; 936-938 follow the book; 939 extensions. Open: `foundry/foundry-backlog.md`, THE CLASS PAGES' SYNC. Old worlds: 904, 922, 936, 937, 939.
 - **The token trim** (2026-12-09, `token-trim-plan.md`): CLAUDE.md a short core plus `.claude/rules/*.md`; the doc-budget test keeps sizes.
 - **Next:** icons for the Basic Actions, Weapon Techniques and NPCs; Fights 1 and 3 of the kit; the Settings window; checklist "Now" (sittings A-C, `foundry/checklist-triage.md`); n850-n857; the movement checks (n829-n842; n896's ruler), n843, n848, then step 10's rest (`foundry/move-audit.md`); core theme.
 - **The book:** Chapters 1 to 9 (Core Rules), 10 Magic (a trial), 11 Folk, 12 Paladin, 13 Archer, the Sorcerer, Scoundrel, Party 1's Weaponmaster, Kineticist, Witch, Talents, 14 Bestiary, 15 Gear. Only Stage 0 (levels 1 to 3) is written. Twelve HTML documents. The build: 0 unresolved refs.
