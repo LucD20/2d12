@@ -1,0 +1,20 @@
+/* Classic's paint for the Combat tab (MOCKUP): colors, backgrounds, border colors, radii, shadows only (t618's rule). The Order tab's own
+   Classic paint (look-classic.css section 26) already reaches the rows, the seals, the buttons and the badges. */
+html.look-classic .twod12-hud .twod12-ct .tc-btn.on { background: var(--cl-lit), var(--cl-btn); border-color: transparent; color: var(--cl-btn-ink); }
+html.look-classic .twod12-ct :is(.ct-enc, .ct-prep, .ct-part) { border-bottom-color: var(--cl-brz); }
+html.look-classic .twod12-ct .ct-foot { border-top-color: var(--cl-brz); }
+html.look-classic .twod12-ct .ct-part { color: var(--cl-lab); }
+html.look-classic .twod12-hud .twod12-ct > .it-big, html.look-classic .twod12-hud .twod12-ct.dB .ct-body > .it-big { background: var(--clr-nameplate); border-left-color: var(--cl-brz-hi); border-bottom-color: var(--cl-edge); border-right-color: var(--cl-brz); box-shadow: var(--clr-side-sh); }
+html.look-classic .twod12-hud .twod12-ct .it-big :is(.tp-name, .tp-band) { color: var(--cl-name); }
+html.look-classic .twod12-hud .twod12-ct .it-big :is(.ct-res, .ct-fx, .ct-apw, .ct-det) { color: var(--cl-name-2); }
+html.look-classic .twod12-hud .twod12-ct .it-big .ct-res b { color: var(--cl-name); }
+html.look-classic .twod12-hud .twod12-ct .it-big .tp-move { color: var(--cl-name-2); }
+html.look-classic .twod12-hud .twod12-ct .it-row.sel { background: color-mix(in srgb, var(--cl-brz) 22%, transparent); }
+html.look-classic .twod12-hud .twod12-ct :is(.ct-ap input, input.ct-type) { background: var(--cl-plate); border-color: var(--cl-e-lo) var(--cl-e-hi) var(--cl-e-hi) var(--cl-e-lo); border-radius: 1px; color: var(--cl-plate-ink); }
+html.look-classic .twod12-hud .twod12-ct .ct-rap { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; box-shadow: var(--cl-raised); }
+html.look-classic .twod12-ct .ct-menu { background: var(--cl-plate); border-color: var(--cl-brz); box-shadow: 0 0 0 1px var(--cl-edge), 3px 4px 0 var(--cl-drop); }
+html.look-classic .twod12-ct .ct-menu a { color: var(--cl-plate-ink); }
+html.look-classic .twod12-ct .ct-frz { border-radius: 1px; }
+/* the popped-out window: the bronze frame and the leather title, as look-classic.css section 26 gives the system's other windows */
+html.look-classic .application.twod12.mk-app { border-radius: 0; border-color: transparent; border-style: solid; border-image: var(--art-rim-hud) 7 / 4px / 3px stretch; box-shadow: var(--clr-win-sh); }
+html.look-classic .application.twod12.mk-app > .window-header { background: var(--clr-leather); color: var(--cl-ink); border-bottom-color: var(--cl-edge); box-shadow: var(--clr-head-sh); }

@@ -1,0 +1,155 @@
+/* The Combat tab as the Order tab (MOCKUP). --ui-* tokens only. The Order tab's own rules (hud.css section 3b) reach these elements through
+   .twod12-hud .h3-init; what is here is the tracker's layout: it reads the width of its own box (.twod12-ctw), never the page's, so the docked
+   tab and the popped-out window share one markup. Classic's paint: combat-tab-classic.css. */
+.twod12-ctw { container: ct / inline-size; display: block; width: 100%; height: 100%; min-height: 0; }
+.twod12-hud .twod12-ct { height: 100%; padding: 6px 8px; font-size: 12.5px; background: var(--ui-bg); }
+.twod12-hud .twod12-ct i.fa-solid { font-size: 11px; }
+.twod12-hud .twod12-ct .tc-btn { height: 22px; padding: 0 6px; font: 600 11.5px/20px var(--ui-font-body); }
+.twod12-hud .twod12-ct .tc-btn.on { border-color: var(--ui-rule-gold); color: var(--ui-gold); }
+.twod12-hud .twod12-ct .tc-btn.pri.on { color: var(--ui-btn-primary-ink); }
+
+/* ---- the header part: the encounter line (GM), the Round line (the Order tab's), Momentum before the fight ---- */
+.twod12-ct .ct-head { flex: none; }
+.twod12-ct .ct-enc { display: flex; align-items: center; gap: 3px; padding-bottom: 4px; margin-bottom: 4px; border-bottom: 1px solid var(--ui-hairline); }
+.twod12-ct .ct-encn { padding: 0 3px; font: 600 12px/22px var(--ui-font-body); color: var(--ui-mute); white-space: nowrap; }
+.twod12-ct .ct-encn b { color: var(--ui-ink); }
+.twod12-ct .ct-encb { margin-left: auto; display: inline-flex; gap: 3px; }
+.twod12-hud .twod12-ct .it-head { height: auto; min-height: 27px; padding-bottom: 4px; margin-bottom: 0; }
+.twod12-hud .twod12-ct .it-round { font-size: 12px; }
+.twod12-hud .twod12-ct .it-round b { font-size: 16px; }
+.twod12-ct .ct-turn { font: 600 11.5px/18px var(--ui-font-body); color: var(--ui-mute); }
+.twod12-ct .ct-prep { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--ui-hairline); }
+.twod12-ct .ct-mow { font: 600 12px/22px var(--ui-font-body); color: var(--ui-ink); }
+.twod12-ct .ct-mo { display: inline-flex; gap: 2px; }
+.twod12-hud .twod12-ct .ct-mo .tc-btn { width: 22px; padding: 0; justify-content: center; }
+.twod12-hud .twod12-ct .ct-mo .tc-btn.on { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); border-color: var(--ui-rule-gold); }
+.twod12-ct .ct-mot { margin-left: auto; font: 400 11.5px/22px var(--ui-font-body); color: var(--ui-mute); white-space: nowrap; }
+
+/* ---- the list ---- */
+.twod12-ct .ct-body { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ui-border) transparent; }
+.twod12-hud .twod12-ct .it-row { position: relative; flex-wrap: wrap; gap: 0 5px; min-height: 29px; padding: 3px 3px 3px 5px; border-left-width: 3px; }
+.twod12-hud .twod12-ct .it-row .it-por { width: 22px; height: 22px; }
+.twod12-hud .twod12-ct .it-row .it-name { font: 600 12.5px/22px var(--ui-font-body); }
+.twod12-hud .twod12-ct .tp-seal { min-width: 21px; height: 17px; font: 700 11.5px/17px var(--ui-font-body); }
+.twod12-hud .twod12-ct .tp-seal.none { line-height: 15px; }
+.twod12-hud .twod12-ct .it-row.sel { background: var(--ui-hover); }
+.twod12-ct .ct-bdg { flex: none; display: inline-flex; align-items: center; gap: 2px; }
+.twod12-ct .ct-bdg:empty { display: none; }
+.twod12-ct .ct-frz { padding: 0 3px; border: 1px dashed var(--ui-ap-ink); border-radius: var(--ui-radius-sm); font: 700 10px/13px var(--ui-font-body); color: var(--ui-ap-ink); }
+.twod12-hud .twod12-ct .frozen .tp-marks .hm-ap i { border-style: dashed; border-color: var(--ui-ap-ink); }
+.twod12-ct .ct-fx { flex: none; display: inline-flex; align-items: center; gap: 1px; color: var(--ui-mute); }
+.twod12-ct .ct-fxi { width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+.twod12-ct .ct-fxn { font: 700 10.5px/14px var(--ui-font-body); }
+.twod12-ct .ct-res { font: 400 11.5px/16px var(--ui-font-body); color: var(--ui-mute); white-space: nowrap; }
+.twod12-ct .ct-res b { font-weight: 700; color: var(--ui-vig-ink); }
+/* a creature's side as a word and its resource: B's second line; A and C show the resource in the row only from 400 px */
+.twod12-ct .ct-sub { display: none; flex: none; align-items: center; gap: 8px; font: 600 11.5px/16px var(--ui-font-body); color: var(--ui-mute); }
+.twod12-ct .d1 .ct-sidew { color: var(--ui-ok-ink); }
+.twod12-ct .dm1 .ct-sidew { color: var(--ui-vig-ink); }
+.twod12-ct .defeated .ct-sidew { color: var(--ui-mute); }
+/* a typed or rolled initiative (the GM; an owner for their own) */
+.twod12-hud .twod12-ct button.ct-roll { display: inline-flex; align-items: center; justify-content: center; margin: 0; cursor: pointer; color: var(--ui-gold); box-shadow: none; }
+.twod12-hud .twod12-ct input.ct-type { width: 30px; height: 19px; padding: 0; border: 1px solid var(--ui-rule-gold); background: var(--ui-panel); color: var(--ui-ink); font: 700 11.5px/17px var(--ui-font-body); text-align: center; -moz-appearance: textfield; appearance: textfield; }
+.twod12-ct input::-webkit-outer-spin-button, .twod12-ct input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+/* a folded squad */
+.twod12-ct .ct-x { color: var(--ui-mute); font-weight: 600; }
+.twod12-hud .twod12-ct .ct-unfold { flex: none; width: 22px; height: 20px; min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: var(--ui-mute); cursor: pointer; box-shadow: none; }
+
+/* ---- the selected creature's tools: one more line in its row (no box) ---- */
+.twod12-ct .ct-tools { flex: 0 0 100%; grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; padding: 4px 0 2px; }
+.twod12-ct .ct-tl { display: inline-flex; gap: 3px; }
+.twod12-ct .ct-ap { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; }
+.twod12-ct .ct-apw { margin-right: 2px; font: 700 11px/22px var(--ui-font-body); color: var(--ui-mute); }
+.twod12-hud .twod12-ct .ct-ap .tc-btn { width: 20px; padding: 0; justify-content: center; }
+.twod12-hud .twod12-ct .ct-ap input { width: 28px; height: 22px; margin: 0; padding: 0; border: 1px solid var(--ui-btn-secondary-border); border-radius: var(--ui-radius-sm); background: var(--ui-panel); color: var(--ui-ink); font: 700 12.5px/20px var(--ui-font-body); text-align: center; -moz-appearance: textfield; appearance: textfield; }
+.twod12-hud .twod12-ct .ct-rap { width: 22px; height: 22px; min-height: 0; margin: 0 0 0 3px; padding: 0; border: 1px solid var(--ui-btn-secondary-border); border-radius: var(--ui-radius-sm); background: var(--ui-btn-secondary-bg); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: none; }
+.twod12-ct .ct-det { flex: 0 0 100%; display: flex; gap: 10px; font: 400 11.5px/16px var(--ui-font-body); color: var(--ui-mute); }
+.twod12-ct .ct-fxw { min-width: 0; }
+/* the right-click menu (Foundry's own; drawn to show where it opens) */
+.twod12-ct .ctx { z-index: 4; }
+.twod12-ct .ct-menu { position: absolute; left: 34px; top: 100%; z-index: 6; min-width: 170px; padding: 3px 0; border: 1px solid var(--ui-border); background: var(--ui-panel); box-shadow: 0 4px 12px color-mix(in srgb, var(--ui-bg) 70%, transparent); }
+.twod12-ct .ct-menu a { display: block; padding: 3px 10px; font: 400 12.5px/18px var(--ui-font-body); color: var(--ui-ink); cursor: pointer; }
+.twod12-ct .ct-menu a:hover { background: var(--ui-hover); }
+
+/* ---- the footer part (GM): the Encounter Score and the Builder ---- */
+.twod12-ct .ct-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 5px; margin-top: 2px; border-top: 1px solid var(--ui-hairline); }
+.twod12-ct .ct-body > :last-child:not(.ct-sec), .twod12-ct .ct-sec:last-child > :last-child { border-bottom-color: transparent; }   /* the footer's rule is the one line there */
+.twod12-ct .ct-score { font: 400 12px/22px var(--ui-font-body); color: var(--ui-ink); white-space: nowrap; }
+.twod12-ct .ct-score b, .twod12-ct .es-band { font-weight: 700; }
+.twod12-ct .es-band.is-good { color: var(--ui-ok-ink); }
+.twod12-ct .es-band.is-gold { color: var(--ui-gold); }
+.twod12-ct .es-band.is-warn { color: var(--ui-warn-ink); }
+.twod12-ct .es-band.is-bad { color: var(--ui-bane); }
+/* no encounter */
+.twod12-ct .ct-none { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 28px 0 12px; }
+.twod12-hud .twod12-ct .ct-none .tc-btn { height: 26px; padding: 0 12px; }
+
+/* ---- the acting creature as a block (A and C under 640 px): portrait at the left, name, Acting and the marks; then Move, Swap and Next ---- */
+.twod12-hud .twod12-ct > .it-big { flex: none; width: auto; display: grid; grid-template-columns: 46px auto minmax(0, 1fr) auto; grid-template-areas: "por name name name" "por side bigx marks" "move move move btns"; gap: 2px 12px; align-items: center; text-align: left; margin: 0; padding: 7px 4px 6px 7px; border-right: 0; border-left: 3px solid var(--ui-rule-gold); border-bottom: 1px solid var(--ui-hairline); background: color-mix(in srgb, var(--ui-rule-gold) 9%, transparent); }
+.twod12-hud .twod12-ct .it-big .tp-por { grid-area: por; width: 44px; height: 44px; }
+.twod12-hud .twod12-ct .it-big .tp-por .tp-seal { right: -9px; bottom: -3px; }
+.twod12-hud .twod12-ct .it-big .tp-name { grid-area: name; font: 700 15px/20px var(--ui-font-body); }
+.twod12-hud .twod12-ct .it-big .tp-band { grid-area: side; font: 700 11.5px/16px var(--ui-font-body); }
+.twod12-hud .twod12-ct .it-big .tp-marks { grid-area: marks; justify-self: end; }
+.twod12-ct .it-big .ct-bigx { grid-area: bigx; justify-self: start; display: inline-flex; align-items: center; gap: 8px; }
+.twod12-hud .twod12-ct .it-big .tp-move { grid-area: move; margin-top: 5px; font: 600 12.5px/24px var(--ui-font-body); }
+.twod12-hud .twod12-ct .it-big .tp-move b { font-size: 13.5px; }
+.twod12-hud .twod12-ct .it-big .tp-act-btns { grid-area: btns; width: auto; margin-top: 5px; gap: 4px; }
+.twod12-hud .twod12-ct .it-big :is(.tp-swap, .tp-next) { height: 24px; font: 600 12.5px/22px var(--ui-font-body); }
+.twod12-hud .twod12-ct .it-big .tp-swap { width: auto; padding: 0 8px; }
+.twod12-hud .twod12-ct .it-big .tp-next { flex: none; padding: 0 12px; }
+.twod12-hud .twod12-ct .it-big.sel .ct-tools { padding-top: 6px; }
+
+/* ---- B: one list in the real order; every row has two lines (the portrait with its seal, the name and the marks; the side, the resource
+   and the effects); the acting row is the same row with a third line (Move, Swap, Next) ---- */
+.twod12-hud .twod12-ct.dB .it-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; grid-template-areas: "por name bdg marks" "por sub sub fx"; gap: 0 7px; padding: 5px 4px 5px 6px; }
+.twod12-hud .twod12-ct.dB .it-row > .tp-seal { grid-area: por; align-self: end; justify-self: end; z-index: 2; margin: 0 0 -3px 0; }
+.twod12-hud .twod12-ct.dB .it-row .it-por { grid-area: por; width: 30px; height: 30px; justify-self: start; }
+.twod12-hud .twod12-ct.dB .it-row .it-name { grid-area: name; line-height: 18px; }
+.twod12-ct.dB .it-row .ct-bdg { grid-area: bdg; }
+.twod12-hud .twod12-ct.dB .it-row .tp-marks, .twod12-ct.dB .it-row .ct-unfold { grid-area: marks; justify-self: end; }
+.twod12-ct.dB .it-row .ct-sub { grid-area: sub; display: flex; }
+.twod12-ct.dB .it-row .ct-fx { grid-area: fx; justify-self: end; }
+.twod12-hud .twod12-ct.dB .ct-body > .it-big { grid-template-columns: 40px auto minmax(0, 1fr) auto; gap: 0 7px; padding: 6px 4px 7px 6px; }
+.twod12-hud .twod12-ct.dB .it-big .tp-por { width: 30px; height: 30px; }
+.twod12-hud .twod12-ct.dB .it-big .tp-por .tp-seal { right: -10px; }
+.twod12-hud .twod12-ct.dB .it-big .tp-name { font-size: 13.5px; line-height: 18px; }
+.twod12-hud .twod12-ct.dB .ct-body > .it-big { display: grid; grid-template-areas: "por name name marks" "por side bigx bigx" "move move move btns"; align-items: center; text-align: left; width: auto; margin: 0; border-right: 0; border-left: 3px solid var(--ui-rule-gold); border-bottom: 1px solid var(--ui-hairline); background: color-mix(in srgb, var(--ui-rule-gold) 9%, transparent); }
+
+/* ---- C: the round in parts ---- */
+.twod12-ct .ct-part { padding: 8px 2px 2px 3px; border-bottom: 1px solid var(--ui-hairline); font: 700 12px/18px var(--ui-font-body); color: var(--ui-ink); }
+.twod12-ct .ct-part span { margin-left: 3px; font-weight: 600; color: var(--ui-mute); }
+.twod12-ct .ct-sec:first-child .ct-part { padding-top: 5px; }
+.twod12-ct .ct-sec.out .ct-part, .twod12-ct .ct-sec.acted .ct-part { color: var(--ui-mute); }
+
+/* ---- by the box's own width ---- */
+@container ct (max-width: 399px) {
+  .twod12-ct .ct-turn, .twod12-ct .ct-tools .ct-w, .twod12-ct .ct-mot, .twod12-ct .it-big .ct-bigx .ct-res { display: none; }
+}
+@container ct (min-width: 400px) {
+  .twod12-hud .twod12-ct { padding: 8px 12px; }
+  .twod12-ct:is(.dA, .dC) .it-row .ct-sub { display: inline-flex; }
+  .twod12-ct:is(.dA, .dC) .it-row .ct-sidew, .twod12-ct:is(.dA, .dC) .it-row .ct-resw { display: none; }
+  .twod12-hud .twod12-ct .it-row .tp-marks { margin-left: 6px; }
+}
+/* C in a wide window: the acting creature at the left, as the HUD's block; still to act and acted side by side */
+@container ct (min-width: 640px) {
+  .twod12-ct.dC .it-row .ct-sub { display: none; }
+  .twod12-hud .twod12-ct.dC { display: grid; grid-template-columns: 190px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "head head" "big body" "foot foot"; }
+  .twod12-ct.dC > .ct-head { grid-area: head; }
+  .twod12-ct.dC > .ct-foot { grid-area: foot; }
+  .twod12-ct.dC > .ct-body { grid-area: body; display: grid; grid-template-columns: 1.2fr 1fr; gap: 0 14px; align-content: start; }
+  .twod12-ct.dC .ct-sec:first-child { grid-column: 1; grid-row: 1 / span 2; }
+  .twod12-ct.dC .ct-sec.acted { grid-column: 2; grid-row: 1; }
+  .twod12-ct.dC .ct-sec.out { grid-column: 2; grid-row: 2; }
+  .twod12-ct.dC .ct-sec .ct-part { padding-top: 5px; }
+  .twod12-ct.dC .ct-sec.out .ct-part { padding-top: 10px; }
+  .twod12-ct.dC .ct-sec > :last-child { border-bottom-color: transparent; }
+  .twod12-hud .twod12-ct.dC > .it-big { grid-area: big; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; margin: 0 12px 0 0; padding: 12px 10px 8px; border-left: 0; border-bottom: 0; border-right: 1px solid var(--ui-hairline); background: none; }
+  .twod12-hud .twod12-ct.dC > .it-big .tp-por { width: 64px; height: 64px; }
+  .twod12-hud .twod12-ct.dC > .it-big .tp-name { font-size: 16px; line-height: 22px; margin-top: 3px; }
+  .twod12-hud .twod12-ct.dC > .it-big .tp-act-btns { width: 100%; margin-top: 6px; }
+  .twod12-hud .twod12-ct.dC > .it-big .tp-next { flex: 1 1 0; }
+  .twod12-ct.dC > .it-big .ct-tools { justify-content: center; }
+  .twod12-ct.dC > .it-big .ct-ap { margin-left: 0; }
+}

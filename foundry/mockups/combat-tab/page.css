@@ -1,0 +1,57 @@
+/* The mockup's page and Foundry's frames (the sidebar, the window, today's tracker). Drawn from memory: Foundry is not in the repository. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #2b2f2a; font-family: "Source Sans 3", sans-serif; padding: 16px; }
+body.theme-light { background: #8d9485; }
+.mk-board { display: flex; align-items: flex-start; gap: 22px; width: max-content; }
+.mk-board.b-compare { flex-direction: column; gap: 26px; }
+.mk-row { display: flex; align-items: flex-start; gap: 16px; }
+.mk-h { margin: 0 0 -14px; font: 700 17px/22px "Source Sans 3", sans-serif; color: #f3f0e6; }
+.mk-col { display: flex; flex-direction: column; gap: 18px; }
+.mk-cell { margin: 0; }
+.mk-cell figcaption { max-width: 340px; margin: 0 0 6px; font: 400 13px/17px "Source Sans 3", sans-serif; color: #e9e6dc; }
+.mk-cell figcaption b { display: block; font-weight: 700; font-size: 14px; }
+.mk-cell figcaption span { display: block; color: #c9c6ba; }
+body.theme-light .mk-cell figcaption { color: #14160f; } body.theme-light .mk-cell figcaption span { color: #23261c; }
+.mk-cell:has(.mk-app[style*="720"], .mk-app[style*="900"], .mk-app[style*="420"]) figcaption { max-width: 420px; }
+/* the sidebar: the tab's content (300 px) and the column of tab icons at its right; the Combat icon is the one a right-click pops out */
+.mk-side { display: flex; width: 338px; border: 1px solid #000; background: var(--ui-bg); box-shadow: 0 0 10px rgba(0,0,0,.5); }
+.mk-side-c { flex: none; width: 300px; height: 100%; min-height: 0; }
+.mk-rail { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0; border-left: 1px solid #000; background: #17161a; }
+.mk-rail span { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 4px; color: #b9b6aa; font-size: 13px; }
+.mk-rail span.on { background: rgba(255,255,255,.14); color: #fff; outline: 1px solid #c9a45a; }
+/* the window (ApplicationV2's frame) */
+.application.mk-app { position: relative; display: flex; flex-direction: column; border: 1px solid #000; border-radius: 6px; background: var(--ui-bg); color: var(--ui-ink); overflow: hidden; box-shadow: 0 0 10px rgba(0,0,0,.5); min-width: 0; }
+.application.mk-app > .window-header { display: flex; align-items: center; gap: 8px; flex: 0 0 32px; padding: 0 10px; background: rgba(0,0,0,.5); color: #f0f0e0; font-size: 13px; border-bottom: 1px solid #000; }
+.application.mk-app > .window-header .window-title { flex: 1; margin: 0; font: 400 14px/1 "Source Sans 3", sans-serif; border: 0; color: inherit; }
+.application.mk-app > .window-header .mk-x { opacity: .85; font-size: 13px; }
+.application.mk-app > .window-content { flex: 1; min-height: 0; padding: 0; overflow: hidden; display: block; }
+/* the HUD's Order tab, for reference: the right pane's size (298 px by the HUD's height) */
+.mk-hud { display: block; width: 318px; height: 168px; padding: 8px 10px; border: 1px solid var(--ui-border); border-top: 2px solid var(--ui-rule-gold); background: var(--ui-bg); }
+.mk-hud .mk-hud-tabs { height: 24px; margin-bottom: 4px; border-bottom: 1px solid var(--ui-hairline); font: 700 13px/22px var(--ui-font-display); color: var(--ui-gold); font-variant: small-caps; letter-spacing: .02em; }
+.mk-hud .mk-hud-tabs span { font: 600 11px/1 var(--ui-font-body); color: var(--ui-mute); }
+.mk-hud .h3-init { height: 124px; }
+/* today's tab: Foundry's default tracker and the fields combat.mjs adds to it */
+.mk-today { height: 100%; display: flex; flex-direction: column; background: #1b1a1f; color: #e7e3d6; font: 400 13px/1.3 "Source Sans 3", sans-serif; }
+.mk-today i.fa-solid { font-size: 12px; }
+.mk-today header { padding: 6px 8px; border-bottom: 1px solid #000; }
+.mk-today .td-enc { display: flex; align-items: center; justify-content: space-between; height: 24px; color: #cfcab8; }
+.mk-today .td-r { display: flex; align-items: center; justify-content: space-between; height: 30px; } .mk-today .td-r strong { font-size: 17px; }
+.mk-today header button { display: block; width: 100%; height: 28px; margin: 4px 0; border: 1px solid #5d5a52; border-radius: 4px; background: rgba(255,255,255,.06); color: #e7e3d6; font: 400 13px "Source Sans 3", sans-serif; }
+.mk-today .td-score { font-size: 13px; padding: 2px 0; } .mk-today .td-score span { color: #e0705c; font-weight: 700; }
+.mk-today ol { flex: 1; min-height: 0; overflow: hidden; margin: 0; padding: 0; list-style: none; }
+.mk-today .td-c { display: flex; align-items: center; gap: 6px; height: 50px; padding: 0 6px 0 4px; border-left: 5px solid var(--tcc); border-bottom: 1px solid rgba(255,255,255,.08); }
+.mk-today .td-c.act { background: rgba(255,255,255,.1); outline: 1px solid #c9593f; outline-offset: -1px; }
+.mk-today .td-c.hid { opacity: .5; } .mk-today .td-c.dead strong { color: #c9593f; text-decoration: line-through; }
+.mk-today .td-c img { flex: none; width: 40px; height: 40px; object-fit: cover; border-radius: 4px; }
+.mk-today .td-n { flex: 1; min-width: 0; } .mk-today .td-n strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; }
+.mk-today .td-ctl { display: flex; gap: 3px; color: #8f8b7e; } .mk-today .td-ctl i { font-size: 11px; } .mk-today .td-ctl .ct-fxi { width: 13px; height: 13px; background: #cfcab8; -webkit-mask: var(--m) center/contain no-repeat; mask: var(--m) center/contain no-repeat; }
+.mk-today .td-ap { flex: none; display: inline-flex; align-items: center; gap: 3px; font-size: 11px; }
+.mk-today .td-ap input { width: 34px; height: 20px; padding: 0 2px; text-align: center; border: 1px solid #5d5a52; background: rgba(0,0,0,.3); color: #e7e3d6; border-radius: 3px; font: 400 12px "Source Sans 3", sans-serif; }
+.mk-today .td-ap button { width: 22px; height: 20px; padding: 0; border: 1px solid #5d5a52; border-radius: 3px; background: rgba(255,255,255,.06); color: #e7e3d6; }
+.mk-today .td-rap { width: 8px; height: 8px; border: 1.5px solid #43b3a8; background: #43b3a8; transform: rotate(45deg); border-radius: 2px; margin: 0 2px; }
+.mk-today .td-i { flex: none; width: 24px; text-align: center; font-size: 15px; }
+.mk-today .td-foot { flex: none; display: flex; align-items: center; justify-content: space-around; height: 38px; border-top: 1px solid #000; color: #cfcab8; } .mk-today .td-foot span { font-size: 14px; color: #e7e3d6; }
+.mk-legend { width: 318px; font: 400 13px/18px "Source Sans 3", sans-serif; color: #e9e6dc; }
+.mk-legend p { margin: 0 0 4px; } .mk-legend ul { margin: 0; padding-left: 18px; } .mk-legend li { margin-bottom: 3px; }
+body.theme-light .mk-legend { color: #14160f; }
