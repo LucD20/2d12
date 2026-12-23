@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classic effects: the hit, the tally, the callout</title>
+<style>
+/*{{REAL}}*/
+</style>
+<style>
+/*{{CLASSIC}}*/
+</style>
+<style>
+/*{{PAGE}}*/
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Classic effects</h1>
+  <p class="lead">Three effects on the map have only the Modern look. Each is drawn here as it plays today, beside the Classic look: the same boxes in the same place for the same time, painted, and moving in held pictures.</p>
+  <div class="bar">
+    <button type="button" id="play-all" class="primary">Play all</button>
+    <span class="grp" id="speed"><span class="lab">Speed</span><button type="button" data-v="1" class="on">1x</button><button type="button" data-v="0.25">1/4x</button></span>
+    <span class="grp" id="theme"><span class="lab">Theme</span><button type="button" data-v="dark" class="on">Dark</button><button type="button" data-v="light">Light</button></span>
+    <span class="grp" id="size"><span class="lab">Token</span><button type="button" data-v="60">60 px</button><button type="button" data-v="100" class="on">100 px</button><button type="button" data-v="140">140 px</button></span>
+  </div>
+</header>
+<main id="main">
+  <section id="s-hit">
+    <h2>1. The hit on a token</h2>
+    <p>The cut, the ring, the jolt and the number. Pick a case; all four play it. The hit is drawn on the map, so it has no dark or light.</p>
+    <div class="cases" id="hit-cases"></div>
+    <div class="row four" id="hit-row"></div>
+    <p class="note" id="hit-note"></p>
+  </section>
+  <section id="s-tally">
+    <h2>2. The roll tally</h2>
+    <p>The dice lift off the table and pile into the bar; the total takes its Tier color. The bar follows Foundry's Interface theme.</p>
+    <div class="cases" id="tally-cases"></div>
+    <div class="row two" id="tally-row"></div>
+    <p class="note">Check: about 3.2 s with two dice and three modifiers, in both looks (the script's waits are shared). Damage: about 2.1 s.</p>
+  </section>
+  <section id="s-trig">
+    <h2>3. The trigger callout</h2>
+    <p>The card above the HUD when something triggers, with its ring on the tokens and the line between them. It follows the Interface theme too.</p>
+    <div class="cases" id="trig-cases"></div>
+    <div class="row two" id="trig-row"></div>
+    <p class="note">A card stays 2300 ms and leaves over its last 240 ms; the ring 940 ms; the line 1200 ms. The same in both looks.</p>
+  </section>
+</main>
+<div id="sheet"></div>
+<script>
+/*{{JS}}*/
+</script>
+</body>
+</html>

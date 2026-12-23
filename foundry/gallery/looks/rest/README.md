@@ -13,7 +13,7 @@ Modern beside Classic for what `gallery/looks/` (sheets, HUD) doesn't show: the 
 | `windows-*.jpg` | Roll, damage, check and pick windows |
 | `sheets-*.jpg` | Item sheets (Action, weapon, Class) and 2d12 Settings |
 | `map-*.jpg` | Tools drawer, token HUD and status palette, Effects tray, time bar, light, floating bars, zone tooltip |
-| `creation-*.jpg`, `initiative-*.jpg`, `logs-*.jpg` | Character creation and choices; Initiative and Start of the Encounter; Encounter Log, checklist, Damage Report |
+| `creation-*.jpg`, `initiative-*.jpg`, `logs-*.jpg` | Character creation and choices; Initiative and Start of the Encounter; Encounter Log, Damage Report |
 | `tools-*.jpg`, `builders-*.jpg`, `card-*.jpg` | Area height, World Clock and the other tools; Action and Encounter Builder; the card window |
 | `chat-*.jpg`, `reactions-*.jpg` | The special chat cards; the Reactions report, closed and open |
 

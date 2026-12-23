@@ -500,7 +500,7 @@ html.look-classic.twod12-type .application.twod12.iwin :is(.iw-sqbadge, .iw-mpil
 html.look-classic.twod12-type .application.twod12.iwin .iw-sqbadge { color: var(--cl-lab); }
 html.look-classic.twod12-type .application.twod12.iwin .iw-step:not(.on) span { color: var(--ui-ink); }
 html.look-classic.twod12-type .application.twod12.iwin .iw-chk { background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; box-shadow: var(--clr-down); color: var(--ui-ink); }
-html.look-classic.twod12-type .application.twod12.iwin .iw-pop { border-color: var(--cl-brz); border-radius: 0; box-shadow: 0 0 0 1px var(--cl-edge), var(--clr-win-sh); }
+html.look-classic.twod12-type .twod12.iwin-pop-portal .iw-pop { border-color: var(--cl-brz); border-radius: 0; box-shadow: 0 0 0 1px var(--cl-edge), var(--clr-win-sh); }
 
 /* ---------------------------------------------------------------- 29. The Encounter Log and the Damage Report (system.css and theme.css, .enclog, .dmgreport) */
 /* the bar that chooses the encounter is the name band; the tabs a strap */
@@ -664,7 +664,7 @@ html.look-classic.twod12-type .twod12.chat.ticker details.tk { border-color: var
 html.look-classic.twod12-type .twod12.chat.ticker .tl { border-top-color: var(--clr-page-edge); }
 html.look-classic.twod12-type .twod12.chat.follow .fl-line { border-color: var(--cl-brz); border-radius: 0; box-shadow: inset 1px 1px 0 var(--cl-i-hi), inset -1px -1px 0 var(--cl-i-lo); }
 
-/* ---------------------------------------------------------------- 34. The Reactions report under a card (reactions.css, .rxr; replaces .twod12-rx-chain) */
+/* ---------------------------------------------------------------- 34. The Reactions report under a card (stack.css, .rxr; replaces .twod12-rx-chain) */
 html.look-classic.twod12-type .twod12.chat.rxr { border-color: var(--cl-brz); border-left-color: var(--cl-rx-hi); border-radius: 0; box-shadow: inset 1px 1px 0 var(--cl-i-hi), inset -1px -1px 0 var(--cl-i-lo); }
 html.look-classic.twod12-type .twod12.chat.rxr > summary:hover { background: var(--clr-row-on); }
 html.look-classic.twod12-type .twod12.chat.rxr .rxr-ico { color: var(--cl-rx-hi); }

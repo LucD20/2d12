@@ -2001,7 +2001,7 @@
 }
 .twod12-type .application.twod12-eb .eb-band.is-good { background: var(--ui-t2-bg); }
 .twod12-type .application.twod12-eb .eb-band.is-gold { background: var(--ui-t3-bg); }
-.twod12-type .application.twod12-eb .eb-band.is-warn { background: var(--ui-t1-bg); }
+.twod12-type .application.twod12-eb .eb-band.is-warn { background: color-mix(in srgb, var(--ui-t1-bg) 90%, black); }
 .twod12-type .application.twod12-eb .eb-band.is-bad { background: var(--ui-btn-danger-bg); }
 .twod12-type .application.twod12-eb .eb-party { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ui-mute); }
 .twod12-type .application.twod12-eb .eb-step {

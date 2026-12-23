@@ -453,6 +453,7 @@ export async function ccDamageClick(kind, button, msg) {
           if (toCreate.length) await actor.createEmbeddedDocuments("ActiveEffect", toCreate);
         }
       }
+      if (actor) { try { await (await import("./moment.mjs")).undoReports(msg, actor.uuid); } catch (e) { console.warn("twod12 | the Reactions report", e); } }
       if (kind === "ccUndo") { r.applied = null; await save(msg, s); }
       else if (await applyRow(s, i, f, { rerun: true, msgId: msg.id })) await save(msg, s);
     }

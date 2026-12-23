@@ -23,7 +23,7 @@ import { moveActionOf } from "./moveseq.mjs";   // v0.0.274: once per Move Actio
 import * as O from "./rxoverlay.mjs";   // v0.0.275 (pack RX-2): the map overlay
 import { syncStackPanel, dropStackMoment, registerStackPanel, runningRowOf, liveKeyed } from "./stackpanel.mjs";
 import { kindRank as KR, stackOrder as SO } from "./stackorder.mjs";   // v0.0.638: the trigger stack in the turn order   // UI Overhaul Phase 2: Option A LIFO Stack Panel
-import { reportHtml, reportRows, putReport, reportState, backButton } from "./rxreport.mjs";   // v0.0.930: a resolved moment's report, under the card that set it off
+import { reportHtml, reportRows, putReport, reportState, hostedOf, backButton } from "./rxreport.mjs";   // v0.0.930: a resolved moment's report, under the card that set it off
 import { moveKind, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move; a recorded movement taken back
 import { moveBefore } from "./movestate.mjs";
 import { hideStateOf } from "./hide.mjs";   // v0.0.848: the hide map with its "*"
@@ -661,7 +661,7 @@ async function cancelMoment(L, deleted = false) {
   L.timer = null;
   for (const r of st.rows) if (r.state === "use") r.was = "use";   // v0.0.930: the report still names what was on the stack
   skipAll(st.rows);
-  st.done = true; st.cancelled = true; st.resolving = false; st.closed = "Cancelled by the GM.";
+  st.done = true; st.cancelled = true; st.resolving = false; st.resolvedAt = Date.now(); st.closed = "Cancelled by the GM.";
   live.delete(st.id);
   try { O.dropOverlay(st.id); } catch (e) { /* no canvas */ }
   try { dropStackMoment(st.id); } catch (e) { /* no DOM */ }
@@ -849,6 +849,15 @@ async function settle(st, msg) {
   if (finished.size > 20) finished.delete(finished.keys().next().value);
   return F2;
 }
+/** v0.0.932: the damage of a card was undone or changed for this creature (ccdamage.mjs): the reports about it say so (applied again, it gets its own). */
+export async function undoReports(msg, actorUuid) {
+  for (const st0 of hostedOf(msg)) {
+    if (st0.base?.undone || st0.base?.target?.actorUuid !== actorUuid || !["strike", "damage", "down", "landed"].includes(st0.base.kind)) continue;
+    const st = finished.get(st0.id)?.st ?? foundry.utils.deepClone(st0);
+    st.base.undone = true;
+    await putReport(msg.id, st);
+  }
+}
 /** v0.0.930: pure: is this new Action card the one a held moment was waiting for (Heckle, Shield Wall: they answer before the Action's roll)? */
 export function answersCard(st, action, now = Date.now()) {
   const b = st?.base ?? {};
@@ -866,7 +875,9 @@ export function registerLateResults() {
     if (ac?.actorUuid) for (const L of live.values()) for (const r of L.st.rows) if (r.waitLand && !r.landed && r.actorUuid === ac.actorUuid && missedOn(ac, r.targetUuid)) noteKid(L.st.id, r.i, { op: "landed" });
     if (!finished.size || !msg?.getFlag?.(F, "action")) return;
     // v0.0.930: the Action a moment held is out: its report moves under that card
-    for (const F2 of finished.values()) if (!F2.hostId && answersCard(F2.st, ac)) {
+    // v0.0.932: not when nobody used one; and a card posted again (a [Chain] card moved to the bottom) carries its reports: they are found there
+    for (const id of Object.keys(msg.getFlag(F, "rxr") ?? {})) { const F2 = finished.get(id); if (F2?.hostId) F2.hostId = msg.id; }
+    for (const F2 of finished.values()) if (F2.msg && !F2.hostId && answersCard(F2.st, ac)) {
       F2.st.base.msgId = msg.id;
       setTimeout(async () => { const own = F2.msg; if (!await putReport(msg.id, F2.st)) return; F2.hostId = msg.id; F2.msg = null; try { await own?.delete(); } catch (e) { /* gone */ } }, 300);
     }
@@ -1311,12 +1322,13 @@ export const poolsOf = a => [...(a.B.l + a.B.n > 0 ? ["B"] : []), ...(a.M.l + a.
  */
 export async function damageMoment(actor, a, from, reaches, { shared = false } = {}) {
   if (!reaches) return {};
+  const reduce0 = Number(actor.system?.reduceNext) || 0;   // v0.0.932: a reduction that was waiting already is not a Reaction's
   const user = await sourceOf(from), subject = party(actor), before = protectionOf(actor);
   if (!subject) return {};
   const plain = user ? `<b>${nameOf(user)}</b>'s ${from?.strike ? "Strike" : "damage"} would damage <b>${nameOf(subject)}</b>` : `<b>${nameOf(subject)}</b> would take damage`;
   const base = { kind: from?.strike ? "strike" : "damage", label: from?.strike ? "Strike" : "Damage", face: faceOf(user ?? subject), target: faceOf(subject), held: bTotal(a), ...cardOf(from) };
   const res = await openMoment({ moment: "damage", point: "interrupt", noBecomes: true, user, targets: [subject], source: damageSource(from, shared), damage: { pools: poolsOf(a) }, hold: true, plain, lead: plain, base });
-  return { ...(await heldOf(res)), id: res.id ?? "", gained: res.id ? Math.max(0, protectionOf(actor) - before) : 0, never: !!res.never };
+  return { ...(await heldOf(res)), id: res.id ?? "", gained: res.id ? Math.max(0, protectionOf(actor) - before) : 0, gainedReduce: res.id ? Math.max(0, (Number(actor.system?.reduceNext) || 0) - reduce0) : 0, never: !!res.never };
 }
 /** What the used Interrupts do to the damage they hold (each Reaction's heldDamage; the first of each kind). */
 async function heldOf(res) {
@@ -1506,6 +1518,8 @@ export async function useMoment(actor, item, { freq = "", heldTargets = [] } = {
   const targets = [];
   for (const t of heldTargets) { let d = null; try { d = await fromUuid(t.uuid || t.actorUuid); } catch (e) { d = null; } const p = party(actorOf(d)); if (p && p.actor.uuid !== actor.uuid) targets.push(p); }
   const plain = `<b>${nameOf(user)}</b> would use <b>${esc(item?.name ?? "an Action")}</b>${targets.length ? ` against <b>${targets.map(nameOf).join(", ")}</b>` : ""}`;
+  // v0.0.932: an earlier use of this Action that never got its card keeps its own line: this use's card is not its
+  for (const F2 of finished.values()) if (F2.st.base?.itemId && F2.st.base.itemId === item?.id && F2.st.base.face?.actorUuid === actor.uuid) F2.st.base.itemId = "";
   const t0 = heldTargets[0], base = { kind: "use", label: item?.name ?? "Action", itemId: item?.id ?? "", face: faceOf(user), target: t0 ? { name: heldTargets.length > 1 ? heldTargets.map(t => cleanName(t.name)).join(", ") : cleanName(t0.name) } : null };
   const s = item?.system ?? {};
   const action = { traits: [...(s.traits ?? [])], name: (item ? actionSlugOf(item) : "") || (item?.name ?? ""), frequency: freq || s.frequency || "", reaction: !!s.reaction, ap: Math.min(...(s.versions ?? [{ ap: 0 }]).map(v => Number(v.ap) || 0)) };
@@ -1619,7 +1633,7 @@ export function moveMoment(doc, origin, dest, { stand = false, before = null, wa
     const idxs = [...byIdx.keys()].sort((a, b) => b - a);
     const idx = idxs[0] ?? 0;
     const at = sqs[idx] ?? fromAt, steps = Math.max(0, sqs.length - 1 - idx), total = Math.max(1, sqs.length - 1);
-    const back = origin ? { tokenUuid: doc.uuid, x: at.x, y: at.y, start: { x: fromAt.x, y: fromAt.y }, steps, total, combatantId: before?.combatantId ?? "", flags: before?.flags ?? null, movementId: before?.movementId ?? "", histLen: Number(before?.histLen) || 0, squares: idx ? steps : tokenDistance(fromAt, toAt), squaresAt: idxs.slice(0, 8).map(i => ({ idx: i, x: sqs[i].x, y: sqs[i].y, by: (byIdx.get(i) ?? []).join(", ") })) } : null;
+    const back = origin ? { name: cleanName(doc.name ?? doc.actor?.name ?? ""), tokenUuid: doc.uuid, x: at.x, y: at.y, start: { x: fromAt.x, y: fromAt.y }, steps, total, combatantId: before?.combatantId ?? "", flags: before?.flags ?? null, movementId: before?.movementId ?? "", histLen: Number(before?.histLen) || 0, squares: idx ? steps : tokenDistance(fromAt, toAt), squaresAt: idxs.slice(0, 8).map(i => ({ idx: i, x: sqs[i].x, y: sqs[i].y, by: (byIdx.get(i) ?? []).join(", ") })) } : null;
     // v0.0.275: the base slab ("Moves N sq.", Move back on it) and the path for the map overlay (the squares, the ghost where it started)
     const gs = globalThis.canvas?.grid?.size ?? 100, face = faceOf({ actor, token: tok }) ?? {};
     const base = { kind: "move", face: { ...face, uuid: doc.uuid }, squares: tokenDistance(fromAt, toAt), path: pathSquares(waypoints?.length ? waypoints : [fromAt, toAt], gs, doc.width || 1, doc.height || 1), start: { x: fromAt.x, y: fromAt.y, w: doc.width || 1, h: doc.height || 1 } };

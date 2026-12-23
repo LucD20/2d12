@@ -398,7 +398,7 @@ Hooks.on("renderChatMessageHTML", collapsibleCards);
 // (the right-click menu still deletes it)
 // v0.0.617 (Lucas, checklist v0.0.616 judge-down-line, image 1): a trigger card once used or skipped is one such line too (the frame put the name,
 // "To:" and the time inside its one-line flex row, which squeezed its text into a tall empty-looking card)
-Hooks.on("renderChatMessageHTML", (msg, html) => { try { const el = html?.[0] ?? html, c = el?.querySelector?.(".message-content"); if (c && c.children.length === 1 && (c.firstElementChild.classList.contains("sysline") || c.firstElementChild.classList.contains("turnend") || c.firstElementChild.classList.contains("cc-trigger-settled")) && !c.textContent.replace(c.firstElementChild.textContent, "").trim()) el.classList.add("twod12-bare"); } catch (e) { /* cosmetic */ } });
+Hooks.on("renderChatMessageHTML", (msg, html) => { try { const el = html?.[0] ?? html, c = el?.querySelector?.(".message-content"); if (c && c.children.length === 1 && (c.firstElementChild.classList.contains("sysline") || c.firstElementChild.classList.contains("turnend") || c.firstElementChild.classList.contains("rxr-line") || c.firstElementChild.classList.contains("cc-trigger-settled")) && !c.textContent.replace(c.firstElementChild.textContent, "").trim()) el.classList.add("twod12-bare"); } catch (e) { /* cosmetic */ } });
 // v0.0.283 (pack chat-cards): the new cards are drawn for each viewer from their model (chatcards.mjs); Designer mode's marks on the older cards
 function ccRender(msg, html) {
   const el = html instanceof HTMLElement ? html : html?.[0];

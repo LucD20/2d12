@@ -190,8 +190,8 @@
 .twod12-type .twod12.chat.rxr > summary:hover { background: var(--ui-hover); }
 .twod12-type .twod12.chat.rxr > summary:focus-visible { outline: 2px solid var(--ui-rule-gold); outline-offset: -2px; }
 .twod12-type .twod12.chat.rxr .rxr-ico { flex: none; align-self: center; font-size: 10.5px; color: var(--ui-btn-rx-border); }
-.twod12-type .twod12.chat.rxr .rxr-n { flex: none; font-weight: 700; }
-.twod12-type .twod12.chat.rxr .rxr-trg { min-width: 0; }
+.twod12-type .twod12.chat.rxr .rxr-n { flex: none; margin-right: auto; font-weight: 700; }
+.twod12-type .twod12.chat.rxr .rxr-trg { min-width: 0; max-width: calc(100% - 20px); }
 .twod12-type .twod12.chat.rxr .rxr-end { margin-left: auto; text-align: right; color: var(--ui-ink); }
 .twod12-type .twod12.chat.rxr .rxr-end b { font-variant-numeric: tabular-nums; }
 .twod12-type .twod12.chat.rxr .rxr-chev { flex: none; align-self: center; font-size: 8px; color: var(--ui-mute); transition: transform .15s; }
