@@ -10,9 +10,9 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 Lucas: "cone isnt there" (the Area height window). The four shapes are his (`research/cones.md`). The window needed two answers the book doesn't have:
 
 - [x] **The slid corner: refused (Lucas, 2026-12-23: "Don't allow the slid corner").** A corner Cone starts at the square that touches your corner, never at the one beside you. The window already does this.
-- [ ] **To decide, from the research he asked for (`research/cones.md`, sections 6 to 10):** the sentence "exactly one square of a Cone is next to you"; height as a quarter of an Emanation (B), where the window now has A.
+- [ ] **To decide, from the research he asked for (`research/cones.md`, sections 6 to 10):** the sentence "exactly one square of a Cone is next to you"; height. Lucas leans to A, as the window has it ("A seems best, because B seems to not follow the cone 'fiction', but we need to make sure of it"). Open with A: whether a Cone can be aimed up and down; without it, a flyer 3 squares up covers 3 squares of ground with a Cone 5.
 - [ ] **Height (Claude's assumption):** a square in a Cone must be farther away than it is up or down, and height counts in the distance, so from the side a Cone has the shape it has from above. It is aimed level, never up or down.
-- [ ] **A larger creature (Claude's assumption):** its Cone starts at one square of its space: the corner, or in front the square on that side nearest to where it aims. The Line's rule, and Pathfinder's.
+- [x] **A larger creature: one square (Lucas, 2026-12-23: "Keep it one square").** Its Cone starts at one square, like everyone's: in front, any square of that side; on a corner, the corner square. A bigger breath is a bigger value. Refused: a start as wide as the creature.
 
 ## THE MAGIC CHAPTER: ITS SOURCE IS READY (Claude, 2026-12-22; nothing in the book changed)
 
