@@ -11,7 +11,7 @@ import { statSym } from "./statsyms.mjs";   // v0.0.454 (playtest 6, D3): the NP
 import { TWOD12, costsR, SIZE_NAMES, effectiveFrequency, distanceText, distanceNote, areaText, vsText, isTalentAction, autoChip, stageOf, tagChoices } from "./config.mjs";
 import { combatantOf, getAP, getRAP, rapMaxOf, slowedOf, apSlowedTaken, quickenedOf, baseAP } from "./combat.mjs";
 import { defenseBonus } from "./defense.mjs";
-import { atWillUses, strikesUsed, grantHidden } from "./usage.mjs";
+import { atWillUses, strikesUsed, listHidden } from "./usage.mjs";
 import { isEscPassive, passiveThreshold } from "./escblock.mjs";
 import { escHooksOf } from "./states.mjs";
 import { handSlots, oneHandedTwoHander, weaponWhere, weaponMove } from "./loadout.mjs";
@@ -352,11 +352,12 @@ export async function pcModel(sheet, ctx) {
     const on = (hb ?? []).filter(h => !h.off);
     return { ...b, weaponId: on.length === 1 ? on[0].id : "", hands: null };
   }
-  const actions = a.itemTypes.action.filter(i => !grantHidden(a, i));   // v0.0.726: unequipped items' Actions are not listed
+  const actions = a.itemTypes.action.filter(i => !listHidden(a, i));   // v0.0.726: unequipped items' Actions are not listed
   const secRows = Object.fromEntries(SECTION_ORDER.map(k => [k, []]));
   for (const i of actions) {
     if (i.getFlag(F, "inlineOf")) continue;   // in the Granted section
     if (i.getFlag(F, "basic") && !["opportunityAttack", "basicWeaponAttack"].includes(i.getFlag(F, "basic"))) continue;
+    if (!npc && isSpellAction(i) && !i.system?.reaction) continue;   // v0.0.946 (Lucas): a PC's spells are on the Spells tab only; a Reaction stays with the Reactions
     const row = rowOf(i);
     secRows[row.section]?.push(row);
   }
@@ -555,6 +556,9 @@ export async function pcModel(sheet, ctx) {
     activeFilter.startsWith("p:") ? r._parsed.paths.some(p => `p:${p.key}` === activeFilter) : r._parsed.schools.some(sc => `s:${sc.key}` === activeFilter)
   );
   const powerTile = mods.find(m => /power/i.test(m.tile ?? "")) ?? null;
+  // v0.0.946: the only list of the spells now, so in the Actions tab's sections (each Frequency its band) and in its order
+  const spellSections = SECTION_ORDER.map(k => ({ key: k, wash: wash(k), ...SEC_META[k], rows: filteredSpells.filter(r => r.section === k).sort((x, y) => idx(x.id) - idx(y.id) || x.name.localeCompare(y.name)) })).filter(x => x.rows.length);
+  for (const x of spellSections) if (["reaction", "apex"].includes(x.key)) for (const r of x.rows) r.showFq = true;
   const spellsTab = npc ? null : {
     surge: Math.max(0, Math.trunc(Number(s.surge)) || 0),
     powerMod: powerTile?.value ?? sg(s.power ?? 0),
@@ -562,8 +566,8 @@ export async function pcModel(sheet, ctx) {
     paths: PATH_KEYS.map(k => ({ key: k, label: TWOD12.paths[k], rank: magicRanks.paths[k], open: magicRanks.paths[k] > 0 })),
     schools: SCHOOL_KEYS.map(k => ({ key: k, label: TWOD12.schools[k], rank: magicRanks.schools[k], open: magicRanks.schools[k] > 0 })),
     filters: fKeys.length ? [{ key: "all", label: "All", on: activeFilter === "all" }, ...fKeys.map(f => ({ ...f, on: activeFilter === f.key }))] : [],
-    rows: filteredSpells,
-    total: allSpellRows.length
+    sections: spellSections,
+    all: allSpellRows,
   };
 
   const tabs = (npc ? [["actions", "Actions"], ["effects", "Effects", conditions.length + effects.length], ["builder", "Builder"], ["loot", "Loot"], ["notes", "GM notes"]]

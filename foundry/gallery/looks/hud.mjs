@@ -60,7 +60,7 @@ const model = {
   bars: [{ name: "Vigor", cls: "v", left: 17, max: 26, nl: 0 }, { name: "Resolve", cls: "r", left: 12, max: 18, nl: 0 }],
   surge: { value: 2, log: [] }, meta: { speed: 5, reach: 1, sizeNum: 3, sizeShort: "M", sizeName: "Medium", steadiness: 2 },
   conds: S === "entries" ? [{ id: "c1", name: "Prone", pol: "debuff" }] : [{ id: "c2", name: "Shield of Faith", pol: "buff" }],
-  defs, tabs: HV.HUD_TABS_PC.map(([k, label]) => ({ k, label })), tab: q.get("tab") ?? "act", cols,
+  defs, tabs: HV.HUD_TABS_PC.filter(([k]) => k !== "spell" || q.get("tab") === "spell").map(([k, label]) => ({ k, label })), tab: q.get("tab") ?? "act", cols,
   right: { ...right, tiles: [{ hand: "main", name: "Longsword", grip: "Main", group: "swords" }, { hand: "off", name: "Free (Fists)", grip: "Off", free: true }] }
 };
 

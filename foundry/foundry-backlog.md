@@ -2,14 +2,21 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.946**. Tests: `node tools/tests/run.mjs` (619 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.947**. Tests: `node tools/tests/run.mjs` (620 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
-## THE TEST CHECKLIST, EASIER TO RUN (Lucas, 2026-12-23: "lets make the checklist better"; v0.0.946, `pack-checklist-pairs`; not tried in Foundry)
+## THE TEST CHECKLIST, EASIER TO RUN (Lucas, 2026-12-23: "lets make the checklist better"; v0.0.947, `pack-checklist-pairs`; not tried in Foundry)
 
-- [x] **(v0.0.946)** **"'Do' and the 'Expect' arent 'synced'":** every test is steps, each Do with its own Expect; the format is at the head of `to-test.md`, the tool refuses the old one.
+- [x] **(v0.0.947)** **"'Do' and the 'Expect' arent 'synced'":** every test is steps, each Do with its own Expect; the format is at the head of `to-test.md`, the tool refuses the old one.
 - [ ] **"100+ is quite a bit at once and I feel there is a better way":** proposed, nothing built, waits on Lucas: `foundry/checklist-plan.md` (the research: `book/research/manual-testing.md`).
+
+## LUCAS'S NOTES ON THE GATES, THE SPELLS TAB AND THE LIGHT THEME (2026-12-23; v0.0.946, `pack-magic-fixes`; not tried in Foundry)
+
+- [x] **(v0.0.946)** A Gate's Actions hidden from the sheet's and the HUD's lists until the Gate is active: `usage.mjs stanceHidden` reads the Action's own `limits` rule (`blocksActions` on its own name with `{ not: "self:effect:..." }`), so a later stance needs only that rule. Living Stone got the rule. The inactive Gate's spells stay on the Spells tab, refused on use. t635, n946-gates.
+- [x] **(v0.0.946)** A PC's spells on the Spells tab only (by Frequency), and a Spells tab on the HUD; Reaction spells stay with the Reactions, an NPC's spells with its Attacks. n946-spells.
+- [x] **(v0.0.946)** The Class sheet: the rules' text at full width, plain sub-headings, gold stars, no purple table heading. The Kineticist's text says one spell for each Gate, as the book does (it said three). n946-class.
+- [x] **(v0.0.946)** The light theme, five causes: a type's default ignored since v0.0.942; that default shared with other systems (inferred); a sheet's saved theme not followed until reopened; color rules that read the page's scheme and not the window's; text and bars with no scheme of their own. Check: `gallery/looks/nested.mjs`. n846-light.
 
 ## LUCAS'S NOTES ON SPELLS (2026-12-23; v0.0.945, `pack-magic-fixes`; not tried in Foundry)
 

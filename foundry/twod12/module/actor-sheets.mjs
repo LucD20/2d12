@@ -40,7 +40,7 @@ import { forceSheetTheme } from "./theme.mjs";
 import { movedOnto } from "./outline.mjs";
 import { parseDmgMods, SUBS } from "./chatcards.mjs";
 import { enableDragging, dropEffect } from "./drag.mjs";
-import { isFaded, grantMatches, activeGrants, grantHidden } from "./usage.mjs";
+import { isFaded, grantMatches, activeGrants, listHidden } from "./usage.mjs";
 import { chooseRecovery } from "./rest.mjs";
 import { addBasicActions, missingBasic } from "./basic.mjs";
 import { openEffectSheet } from "./fxopen.mjs";
@@ -334,7 +334,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       };
     };
     // Weapon Techniques: not shown before their Mastery, nor while their weapon is not in hand (v0.0.213, Lucas: a Technique is used only with its own weapon).
-    const actions = a.itemTypes.action.filter(i => !grantHidden(a, i));   // v0.0.726: and armor Actions while the armor is not worn
+    const actions = a.itemTypes.action.filter(i => !listHidden(a, i));   // v0.0.726: and armor Actions while the armor is not worn
     const all = await Promise.all(actions.filter(i => !i.getFlag("twod12", "basic")).map(rowOf));
     const pass = r => {
       const it = a.items.get(r.id)?.system;

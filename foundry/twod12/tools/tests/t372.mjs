@@ -9,7 +9,7 @@ import fs from "node:fs";
 import { evalFormula } from "../../module/fxrules.mjs";
 import { zoneTipLines } from "../../module/zonetip.mjs";
 import { highlightText } from "../../module/config.mjs";
-import { syncDefaultAppTheme } from "../../module/theme.mjs";
+import { forceSheetTheme } from "../../module/theme.mjs";
 
 const f1 = evalFormula("1d8!", {}, { dice: true });
 const f2 = evalFormula("2d6! + @origin.pow", { origin: { pow: 2 } }, { dice: true });
@@ -31,12 +31,12 @@ const mkEl = (...cls) => {
 };
 globalThis.game = { settings: { get: () => ({ colorScheme: { applications: "", interface: "dark" } }) } };
 const elDef = mkEl("twod12-actor", "themed", "theme-light");
-const flipped = syncDefaultAppTheme(elDef, null, "dark");
+const flipped = forceSheetTheme(elDef, null, "dark");
 const elPerApp = mkEl("twod12-actor", "themed", "theme-light");
-const keptPerApp = syncDefaultAppTheme(elPerApp, { options: { theme: "light" } }, "dark");
+const keptPerApp = forceSheetTheme(elPerApp, { options: { theme: "light" } }, "dark");
 globalThis.game = { settings: { get: () => ({ colorScheme: { applications: "light", interface: "dark" } }) } };
 const elExp = mkEl("twod12-actor", "themed", "theme-light");
-const keptExp = syncDefaultAppTheme(elExp, null, "dark");
+const keptExp = forceSheetTheme(elExp, null, "dark");
 console.log("4. sheet dark fallback:", flipped, elDef.classes(), "| per-app kept:", keptPerApp, elPerApp.classes(), "| explicit kept:", keptExp, elExp.classes());
 
 const hl = highlightText("[V] 1dE Fi");

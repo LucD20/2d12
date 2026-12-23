@@ -14,7 +14,7 @@ const ITEM = /^###\s+(\S+)\s+·\s+(v[\d.]+)\s+·\s+(.+?)\s*$/;
 /** Pure: the running list's markdown -> { groups: [{ name, items: [{ id, v, title, setup, steps: [{ do, expect }], do, expect, rev }] }] }. "## Group",
  *  then per test "### id · v0.0.421 · Title", "Setup: ..." (optional: what to have ready), then its steps, each a "Do: ..." followed by its own
  *  "Expect: ..." (a field goes on over the next lines), "Rev: 2" when its text was rewritten.
- *  v0.0.946 (Lucas, 2026-12-23: "Do asks 3 things and Expect answers it in one paragraph, instead of in order like 'Do X, expect Y; Do Z, expect B'"):
+ *  v0.0.947 (Lucas, 2026-12-23: "Do asks 3 things and Expect answers it in one paragraph, instead of in order like 'Do X, expect Y; Do Z, expect B'"):
  *  the steps. `do` (the setup and every Do) and `expect` (every Expect) stay as one text each, for Stage and the recipes. */
 export function parseChecklist(md) {
   const groups = []; let g = null, it = null, put = null;
@@ -164,7 +164,7 @@ export function stripHtml(m) {
   const autoRow = autoBtns ? `<div class="tc-autorow">${autoBtns}</div>` : "";
   const busyLine = busy ? `<p class="tc-busy">${esc(busy)}</p>` : "";
   return `${head}<div class="tc-body"><div class="tc-grp">${esc(it.group)} · ${esc(it.v)}</div><div class="tc-name">${testText(it.title)}</div>`
-    + stepsHtml(it, m.links)   // v0.0.748: selectable (Lucas couldn't copy probe-p's snippet); v0.0.946: each Do with its Expect
+    + stepsHtml(it, m.links)   // v0.0.748: selectable (Lucas couldn't copy probe-p's snippet); v0.0.947: each Do with its Expect
     + (st !== "open" ? `<p class="tc-was ${st}">${WORD[st]}${r?.note ? `: ${esc(shortNote(r.note))}` : ""}${r?.errors?.length ? ` (${r.errors.length} console error${r.errors.length > 1 ? "s" : ""} kept)` : ""}</p>` : "")
     + busyLine + done + autoRow
     + `<div class="tc-row">${btn("pass", "Pass")}${btn("fail", "Fail")}${btn("skip", "Skip")}<span class="tc-nav">`

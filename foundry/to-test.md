@@ -11,7 +11,7 @@ differ):
   **4. Party 1 vs Ash Cult** (grouped by creature inside), **5. Classic Party vs Orc / Goblin / Wisp / Ogre**, **6. Multi-Client & Dice So Nice**,
   and **To automate** last when auto-only tests are present. In Foundry, the List's "Show a group" row jumps to a group's first open test;
   **Stage** spawns fresh temporary actors/items/effects for the current test, and bold compendium names in `Setup:` and `Do:` render as clickable/draggable links.
-- `### id · vX · Title`, then (since v0.0.946; Lucas, 2026-12-23: "in order like 'Do X, expect Y; Do Z, expect B'"):
+- `### id · vX · Title`, then (since v0.0.947; Lucas, 2026-12-23: "in order like 'Do X, expect Y; Do Z, expect B'"):
   - `Setup:` (optional, one): who and what to have ready, a theme or a look to repeat the steps in, the console line to paste if it fails.
   - `Do:` and right under it its own `Expect:`; then the next `Do:` and its `Expect:`. One `Do:` is one thing to try, and its `Expect:` says only
     what that Do shows. A Do with nothing to look at belongs in Setup or in the next Do. Foundry numbers the steps.
@@ -27,13 +27,15 @@ differ):
 
 ## 1. New World & Creation
 
-### n905-spells-tab-overcast · v0.0.942 · PC Spells tab, Action tags, and Roll Dialog Overcast
+### n905-spells-tab-overcast · v0.0.946 · PC Spells tab, Action tags, and Roll Dialog Overcast
 Setup: Have **Kaela (level 1)** (Fire 1, Evocation 1) and **Ragde (level 1)** (Earth 1, Fire 1, no School), outside a fight.
 Do: Open Kaela's sheet, then Ragde's, and look at the tabs.
 Expect: The Spells tab comes right after Actions, with no number on it.
 Do: Open the Spells tab.
 Expect: It is read-only (no -/+ on the ranks). Its top line reads "Surge 1", "Power +2", "Power DC 13", with a space before each number and "DC" once. The ranks they have are bright, the others dim.
-Do: Look at the spells on the Actions tab, then right-click a spell card, on the sheet and in the Token HUD.
+Do: Look for the spells on the Actions tab.
+Expect: They are not there, only on the Spells tab.
+Do: Look at the Spells tab's rows, then right-click a spell card, on the sheet and in the Token HUD.
 Expect: The rows and the cards show the Path and School ranks. In the Token HUD only the right-click card does.
 Do: Raise Kaela's Fire and Evocation to 2 and her Surge to 2, then open the roll dialog of a spell, and of a spell with no roll (Burning Ground).
 Expect: Overcast is a section that folds and unfolds, in both.
@@ -41,7 +43,7 @@ Do: Unfold Overcast and switch Carry on.
 Expect: The Distance goes up by 2 squares at once and the Roll button shows the Surge cost.
 Do: Cast it.
 Expect: The Surge is spent and the chat card has the Overcast line.
-Rev: 1
+Rev: 2
 
 ### n922-class-rules · v0.0.922 · Class rules on the Class sheet
 Do: Open the **Kineticist** class item in View mode.
@@ -242,13 +244,19 @@ Do: In Light, open **Sylwen (level 1)** and an **Ogre Chieftain** in the Modern 
 Expect: The color of the sheet's header runs down to the line under it, with no strip of page between them.
 Rev: 1
 
-### n846-light · v0.0.942 · Light mode, and a sheet set to its own theme
-Setup: Foundry on Dark (Configure Settings, Core). If a step fails, run `game.twod12.themeInfo()` and paste its `sheetThemes` line.
-Do: Open **Aveline (level 1)**, whose own theme was never set, and an **Orc Warrior**.
-Expect: Aveline opens dark, like the Orc Warrior, also when Configure Sheet has Light as the default theme for every character.
-Do: On **Durgan (level 1)**'s sheet open Configure Sheet, set his own theme to Light, save, and close and open the sheet.
-Expect: Durgan's sheet opens light.
-Rev: 4
+### n846-light · v0.0.946 · Light and dark, every way to choose them
+Setup: Foundry on Dark (Configure Settings, Core: Applications and Interface). In every step all the text must read well: no light text on a light sheet, no dark chips on it. If a step is wrong, run `game.twod12.themeInfo()` and paste all it prints.
+Do: Open **Aveline (level 1)**, **Durgan (level 1)** and an **Orc Warrior**.
+Expect: All open dark.
+Do: In Durgan's Configure Sheet, set his own theme to Light and save.
+Expect: His open sheet turns light at once.
+Do: In Aveline's, set the default theme for every character to Light and save.
+Expect: Aveline's turns light too; the orc stays dark.
+Do: Set that default back to blank.
+Expect: Aveline's is dark again, Durgan's still light.
+Do: With the sheets, the Token HUD and a chat card in view, switch both Foundry schemes to Light, then to Dark.
+Expect: Everything follows without reopening, except Durgan's.
+Rev: 5
 
 ## 3. Terrain, Ruler & Walls
 
@@ -632,6 +640,40 @@ Expect: It reads Fire 2.
 Setup: A combat.
 Do: Cast Borrowed Pace with **Tirza (level 1)** on an **Orc Warrior** until Tier 1 or 2, then in a later turn on a **Wolf** until it lands.
 Expect: The orc's Borrowed Pace is gone and the wolf has it. Tirza's own Borrowed Pace (Pace), when the spell gives it, stays with the newest cast only.
+
+### n946-gates · v0.0.946 · A Gate's Actions show with their Gate
+Setup: Import a new **Ragde (level 1)**. In each step look at his sheet's Actions tab and at his Token HUD's Actions and Reactions.
+Do: Look with no Gate active.
+Expect: Channel Elements is there. Elemental Blast (Earth) and (Fire), Living Stone and Heat Haze are not, though the Build tab lists them.
+Do: Use Channel Elements for the Earth Gate.
+Expect: The sheet and the HUD change by themselves: they show Elemental Blast (Earth) and Living Stone.
+Do: Switch to the Fire Gate.
+Expect: They show Elemental Blast (Fire) and Heat Haze instead.
+Do: Delete the Gate's Effect.
+Expect: All four are gone again.
+Do: With the Earth Gate active, let an **Orc Warrior** hit him with a Strike.
+Expect: The Strike still offers Living Stone.
+
+### n946-spells · v0.0.946 · Spells on their own tab, on the sheet and the HUD
+Setup: Open **Kaela (level 1)**'s sheet and select her token. Do every step in Modern, and look once in Classic.
+Do: Look at the Actions and Spells tabs of the sheet and of the HUD.
+Expect: Her spells are only on the Spells tabs, under their Frequency. The HUD's five tabs fit on one line.
+Do: Use the sheet's Path and School filter.
+Expect: It still works.
+Do: On the HUD's Spells tab, drag a spell onto another.
+Expect: The order changes.
+Do: Right-click the tab's name.
+Expect: The first order is back.
+Do: Cast a spell until it is used up, then right-click one.
+Expect: A spell used up is dim, with its reason. The right-click opens the spell's card.
+Do: Select **Durgan (level 1)**, then an **Ash Priest**.
+Expect: Durgan's HUD has no Spells tab. The Ash Priest's spells are with its Attacks.
+
+### n946-class · v0.0.946 · The Class sheet's rules
+Do: Open the **Kineticist** class item (the class of **Ragde (level 1)**) in View mode, in Modern and in Classic, dark and light, and look at Class rules.
+Expect: Complexity shows four gold stars and a faint fifth. The text is as wide as the tables. Gates and Channeling are plain headings with no grey bar. Dual Gate and Single Gate are two bullets.
+Do: Look at the By Stage table.
+Expect: Its heading has no purple band.
 
 ### n936-gate-spells · v0.0.936 · Only the active Gate's spells
 Setup: Import a new **Ragde (level 1)**, in combat with an **Orc Warrior**, with no Gate active.

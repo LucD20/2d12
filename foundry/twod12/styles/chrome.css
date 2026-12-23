@@ -845,6 +845,7 @@
   background: color-mix(in srgb, var(--ui-band) 92%, transparent) !important;
   box-shadow: 0 0 0 1px var(--ui-rule-inner), 0 2px 8px color-mix(in srgb, var(--ui-bg) 65%, transparent) !important;
 }
+#token-hud :is(.twod12-hpbar1, .twod12-hphud) { color: var(--ui-ink); border-color: var(--ui-border); }   /* v0.0.946: not the page's ink */
 #token-hud .twod12-hphud {
   display: flex;
   gap: 4px;
@@ -1437,7 +1438,7 @@
 .twod12-tests .tc-body { max-height: calc(100vh - 90px); overflow-y: auto; overscroll-behavior: contain; }
 .twod12-tests .tc-was { overflow-wrap: anywhere; }
 .twod12-tests .tc-sel, .twod12-tests .tc-name, .twod12-tests .tc-ld { user-select: text; -webkit-user-select: text; cursor: text; }   /* v0.0.748: the test's text can be selected and copied */
-/* v0.0.946 (Lucas: "'Do' and the 'Expect' arent 'synced'"): a numbered step is one Do with its own Expect under it, on a rule */
+/* v0.0.947 (Lucas: "'Do' and the 'Expect' arent 'synced'"): a numbered step is one Do with its own Expect under it, on a rule */
 .twod12-tests .tc-steps, .application.pickwin .tc-steps { list-style: decimal outside; margin: 0; padding: 0 0 0 22px; }
 .twod12-tests .tc-steps.one, .application.pickwin .tc-steps.one { list-style: none; padding-left: 0; }
 .application.pickwin .tc-setup { margin: 3px 0 4px; }

@@ -1,14 +1,14 @@
-# How the Test checklist is run (proposal, 2026-12-23, at v0.0.946)
+# How the Test checklist is run (proposal, 2026-12-23, at v0.0.947)
 
 **A proposal: nothing here is built. Lucas picks.** He asked for a better way than 100+ tests at once. The research: `book/research/manual-testing.md`. The older sort of 97 tests, `checklist-triage.md`, was applied in v0.0.806.
 
 ## Why the list is long again
 
-- **It fills faster than it empties.** From 2026-12-16 to 12-23, `to-test.md` got about 226 new tests and lost about 228: some 28 a day coming in (counted from the commits; a renamed test counts as new).
+- **It fills faster than it empties.** From 2026-12-16 to v0.0.945 on 12-23, `to-test.md` got about 226 new tests and lost about 228: some 28 a day coming in (counted from the commits; a renamed test counts as new).
 - **A clean-up doesn't hold.** The triage of 12-16 and his reports took the list from over 100 to 54 by 12-18. On 12-19 it was at 116.
 - **He answers about 9 tests a report** (the median of the 18 reports in the backlogs that give both counts; the most was 35).
 - **The tests do find faults:** in those reports 79 of 235 answers were a Fail, one in three. So the answer isn't fewer checks, it is fewer checks that need him.
-- **None of the 115 runs by itself in Foundry today;** 48 have a headless test (`twod12/tools/tests/checklist`), written after v0.0.892, and the list doesn't use them.
+- **None of the 118 runs by itself in Foundry today;** 48 have a headless test (`twod12/tools/tests/checklist`), written after v0.0.892, and the list doesn't use them.
 
 ## The proposal: runs
 
@@ -20,17 +20,17 @@
 
 **What it costs him:** a fault in a watched card can show up in a playtest instead of before it, and he takes the automated tests' word for the logic. Claude has to write the 28 automated tests that are missing.
 
-## Today's 115 tests, sorted this way (Claude's reading; not tried)
+## Today's 118 tests, sorted this way (Claude's reading; not tried)
 
 | Where | Tests |
 |---|---|
-| Runs | 27 |
+| Runs | 30 |
 | Watched while playing | 35 |
 | Automated | 46 (18 have a headless test, 28 need one) |
 | With players | 7 |
 
-- **Run 1, windows and looks, no fight (12):** `n905-spells-tab-overcast`, `n919-build-lines`, `n907-icons`, `n911-color-dark`, `n911-color-light`, `n846-light`, `n945-compendium-theme`, `n926-look-classic`, `n927-classic-rest`, `n930-classic-last`, `n929-audit-faults`, `n928-faint-labels`.
-- **Run 2, the HUD in one fight (8):** `n941-order-tab`, `n941-order-rows`, `n941-order-tabs`, `n941-order-classic`, `n937-dock-place`, `n866-hud`, `n945-overcast-tier`, `n876-crooked-step`.
+- **Run 1, windows and looks, no fight (13):** `n905-spells-tab-overcast`, `n919-build-lines`, `n907-icons`, `n911-color-dark`, `n911-color-light`, `n846-light`, `n945-compendium-theme`, `n926-look-classic`, `n927-classic-rest`, `n930-classic-last`, `n929-audit-faults`, `n928-faint-labels`, `n946-class`.
+- **Run 2, the HUD in one fight (10):** `n941-order-tab`, `n941-order-rows`, `n941-order-tabs`, `n941-order-classic`, `n937-dock-place`, `n866-hud`, `n945-overcast-tier`, `n876-crooked-step`, `n946-gates`, `n946-spells`.
 - **Run 3, the map: areas and the ruler (7):** `n933-ah-eyes`, `n933-ah-hit`, `n931-area-height`, `n885-ruler-dt`, `n841-ruler-counts`, `n833-one-cost`, `n832-drag-queue`.
 - **Watched:** `n935-guitar`, `n934-column`, `n934-classic-hit`, `n934-classic-tally`, `n932-rx-audit`, `n930-rx-report`, `n930-rx-held`, `n924-damage-icons`, `n931-area-air`, `n898-hex`, `n877-battering-charge`, `n883-lay-a-hex`, `n938-stoke-resolves`, `n939-sustained`, `n936-fundamentals`, `n864-squares`, `n869-heat-haze-cover`, `merge-ot-zone`, `heat-shimmer-damage`, `ash-acolyte`, `n890-priest`, `n899-not-one-step`, `n902-howl`, `n892-templar`, `n945-lingering`, `n880-warn-mark`, `n916-typed-card`, `n918-sent-button`, `n920-buttons-everywhere`, `last-gasp`, `fx5-zone-light`, `stack-two-auras`, `batch-b-motion-perf`, `ash-priest`, `ash-templar`.
 - **Automated, a headless test exists** (some leave a look to him: read its EYES lines first)**:** `n831-cuir-terrain`, `armor-cuir-bouilli`, `log-map`, `n873-brutish-grip`, `n867-hold-the-hex`, `n879-borrowed-pace`, `n863-mind-needle-exposed`, `n863-feed-on-misery`, `n864-frays-less-damage`, `n885-ragde-notes`, `n872-heat-haze-frequency`, `n871-heat-haze-toggle`, `you-too-zone`, `n887-anoint`, `loh-line-distance`, `n880-guard-ignored`, `rx7b-shriek`, `n880-hide-combat`.
@@ -39,5 +39,5 @@
 
 ## The other two ways
 
-- **Runs only:** all 115 stay his, cut into about 12 runs by setup. Nothing is left to automated tests or to chance; at 9 answers a report it is about 13 reports, and the list keeps growing.
+- **Runs only:** all 118 stay his, cut into about 12 runs by setup. Nothing is left to automated tests or to chance; at 9 answers a report it is about 13 reports, and the list keeps growing.
 - **Play only:** no list. Each version gives him one fight and five things to watch. It costs him the least; looks, rare cards and settings would go unchecked.

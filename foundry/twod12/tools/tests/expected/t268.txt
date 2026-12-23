@@ -6,7 +6,7 @@ the release ships it (the zip takes the system folder but tools/tests): true
 --- the parser
 {"groups":[{"name":"G1","items":[{"id":"a-1","v":"v0.0.425","title":"First","steps":[{"do":"one two","expect":"three"}],"do":"one two","expect":"three","rev":1},{"id":"b-2","v":"v0.0.424","title":"Second","steps":[{"do":"x","expect":"y"}],"do":"x","expect":"y","rev":3}]}]}
 a field goes on over lines; Rev read; a comment and an empty group dropped: true
-the steps: {"id":"s-1","v":"v0.0.946","title":"Steps","setup":"**Aveline (level 1)** next to an orc.","steps":[{"do":"one","expect":"a"},{"do":"two more","expect":"b"}],"do":"**Aveline (level 1)** next to an orc. one two more","expect":"a b","rev":2}
+the steps: {"id":"s-1","v":"v0.0.947","title":"Steps","setup":"**Aveline (level 1)** next to an orc.","steps":[{"do":"one","expect":"a"},{"do":"two more","expect":"b"}],"do":"**Aveline (level 1)** next to an orc. one two more","expect":"a b","rev":2}
 the old one Do / one Expect is one step; a list built before the steps reads the same: true
 refused: [["step 1: a Do without its Expect (what needs no result goes in Setup)"],["step 1: an Expect without its Do"],["no Do"],["step 1: a Do of 46 words (at most 45): split it"],["9 steps: make two tests (at most 8)"]]
 each Expect right after its own Do, numbered; one step isn't: true

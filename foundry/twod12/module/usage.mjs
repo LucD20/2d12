@@ -3,7 +3,7 @@
 // and the Strikes of its turn (three Strikes is the limit). The sheets show used actions faded.
 import { techniqueLock, techniqueState, TECHNIQUE_AT } from "./mastery.mjs";
 import { effectiveFrequency } from "./config.mjs";
-import { rulesOfType, ruleHolds, hasTerms, useFacts } from "./rulequery.mjs";
+import { rulesOfType, ruleHolds, hasTerms, useFacts, itemRules } from "./rulequery.mjs";
 import { actionSlugOf } from "./facts.mjs";
 const F = "twod12";
 
@@ -92,6 +92,20 @@ export function grantHidden(actor, item) {
   const ts = techniqueState(actor, item);
   return ts === "unwielded" || ts === "locked";
 }
+/**
+ * v0.0.946 (Lucas: "The gate actions should be hidden from the Action tabs until they are usable (so only when you are in the Gate's 'stance')"): an
+ * Action its own `limits` rule blocks while its user lacks an Effect ({ not: "self:effect:..." } on "action:name:<itself>"): Elemental Blast, Heat Haze
+ * and Living Stone without their Gate. Read from the rule, so any Action of a stance is hidden the same way. Its card stays on the Build tab.
+ */
+const needsEffect = t => typeof t?.not === "string" && t.not.startsWith("self:effect:");
+export function stanceHidden(actor, item) {
+  if (item?.type !== "action" || !item.system?.rules?.length) return false;
+  const own = r => r.ruleType === "limits" && r.blocksActions && (r.when ?? []).some(needsEffect) && (r.when ?? []).includes(`action:name:${actionSlugOf(item)}`);
+  if (!itemRules(item.system).some(own)) return false;
+  return rulesOfType(actor, "limits").some(({ rule }) => own(rule));   // rulesOfType has tested the self terms: still here, the Effect is missing
+}
+/** What the Actions, Reactions and Spells lists of the sheet and the HUD leave out. */
+export const listHidden = (actor, item) => grantHidden(actor, item) || stanceHidden(actor, item);
 export function isFaded(actor, item) {
   const lock = techniqueLock(actor, item);   // a Weapon Technique before 3 Mastery with its weapon (mastery.mjs)
   if (lock.locked) return { faded: true, why: `Locked: ${TECHNIQUE_AT} ${lock.group} Mastery unlocks it (now ${lock.value})` };

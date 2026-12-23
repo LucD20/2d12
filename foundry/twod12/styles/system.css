@@ -3440,7 +3440,7 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 .twod12-actor .twod12.sheet.pcs.ps2 .ps2-gauge.r .ps2-track i.n { background: repeating-linear-gradient(-50deg, #74dbe2 0 3px, #203c66 3px 6px); }
 .twod12-actor .twod12.sheet.pcs.ps2 .ps2-rw { gap: 2px 10px; align-items: center; } .twod12-actor .twod12.sheet.pcs.ps2 .ps2-rwk { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px 4px; }
 .twod12-actor .twod12.sheet.pcs.ps2 .ps2-rw .ps-dl { height: auto; padding: 0 5px; font-size: 12.5px; line-height: 1.5; background: transparent; border: 1px solid var(--s-hair); border-radius: 2px; color: var(--sc-d, var(--s-ink)); }
-.theme-light .twod12-actor .twod12.sheet.pcs.ps2 .ps2-rw .ps-dl, .twod12-actor.theme-light .twod12.sheet.pcs.ps2 .ps2-rw .ps-dl { color: var(--sc-l, var(--s-ink)); }
+.twod12-actor.theme-light .twod12.sheet.pcs.ps2 .ps2-rw .ps-dl { color: var(--sc-l, var(--s-ink)); }
 .twod12-actor .twod12.sheet.pcs.ps2 .ps2-rw .ps-dl i { margin-right: 3px; }
 .twod12-actor .twod12.sheet.pcs.ps2 .ps2-rw .ps-dladd { margin-left: auto; height: auto; padding: 0 8px; font-size: 12px; line-height: 1.5; background: transparent; border: 1px solid var(--s-hair); border-radius: 2px; color: var(--s-mute); }
 .twod12-actor .twod12.sheet.pcs.ps2 .ps2-rpips { display: inline-flex; gap: 3px; vertical-align: 1px; } .twod12-actor .twod12.sheet.pcs.ps2 .ps2-rpips i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--s-good); box-sizing: border-box; cursor: pointer; } .twod12-actor .twod12.sheet.pcs.ps2 .ps2-rpips i.on { background: var(--s-good); }

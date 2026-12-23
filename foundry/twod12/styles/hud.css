@@ -2197,6 +2197,7 @@
 
 /* Action card popped out of the HUD (migrated from system.css) */
 .twod12-hudcard {
+  color: var(--ui-ink);
   position: fixed;
   z-index: 1000;
   width: 360px;

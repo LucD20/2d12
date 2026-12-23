@@ -224,9 +224,12 @@ function levelHtml(m) {
     + `<p class="is-grp"><b>From the rules every class shares</b></p><dl class="is-slots">${shared.map(r => `<div><dt>${esc(r.k)}</dt><dd>${esc(r.v)}</dd></div>`).join("")}</dl></div>`;
 }
 
+/** Pure (v0.0.946, Lucas: "complexity should have golden stars"): a run of stars drawn in the sheet's gold, the empty ones faint. */
+export const starsHtml = html => String(html ?? "").replace(/[\u2605\u2606]+/g, run => { const n = (run.match(/\u2605/g) ?? []).length, of = run.length;
+  return `<span class="is-stars" role="img" aria-label="${n} of ${of}">${"\u2605".repeat(n)}${of > n ? `<i>${"\u2605".repeat(of - n)}</i>` : ""}</span>`; });
 /** Pure: the sheet's HTML (in Edit mode the template adds the Description's editor under it). */
 export function classHtml(m) {
-  const rules = !m.edit && m.desc ? `<h2 class="is-h">Class rules</h2><div class="is-prose">${m.desc}</div>` : "";
+  const rules = !m.edit && m.desc ? `<h2 class="is-h">Class rules</h2><div class="is-prose wide">${starsHtml(m.desc)}</div>` : "";
   return `${plateHtml({ name: m.name, kind: "Class", lead: m.flavor, edit: m.edit, canEdit: m.canEdit })}<div class="is-pg">${glanceHtml(m)}${stageHtml(m)}${rules}`
     + `<h2 class="is-h">By level</h2><div class="is-cols lv">${railHtml(m)}${levelHtml(m)}</div></div>`;
 }
