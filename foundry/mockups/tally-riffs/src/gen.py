@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Tally riffs: guitar cues for the 2d12 roll tally. Round 2: h (Heroes), e (Enemies). Round 1: a, b, c, d.
+"""Tally riffs: guitar cues for the 2d12 roll tally. Round 3: h1 (Heroes: Grit), h2 (Heroes: Heavy), e (Enemies, longer endings). Round 2: h (Heroes). Round 1: a, b, c, d.
 
-Run:  python3 src/gen.py [--work DIR] [--sets heabcd]
-Out:  sounds/<set>/<cue>.ogg  (step1..step6, bane, explode, tier1, tier2, tier3, crit, damage; h and e also crit2)
+Run:  python3 src/gen.py [--work DIR] [--sets h1,h2,e]
+Out:  sounds/<set>/<cue>.ogg  (step1..step6, bane, explode, tier1, tier2, tier3, crit, damage; all but a to d also crit2)
 
 How the guitar is made:
   1. fluidsynth renders single clean-guitar notes (FluidR3_GM, programs 27 and 28), dry, once;
@@ -294,9 +294,9 @@ class Rig:
         b = self.take(events, total, 1, 4.0, dict(tone, drive=tone["drive"] - 1.0))
         return np.stack([a + self.spread * b, b + self.spread * a], axis=1)
 
-    def one(self, events, total, tone=None, take=0, pan=None):
+    def one(self, events, total, tone=None, take=0, pan=None, cents=0.0):
         """One take: mono, or placed with pan (-1 left, 1 right)."""
-        y = self.take(events, total, take, 0.0, tone or self.tone)
+        y = self.take(events, total, take, cents, tone or self.tone)
         if pan is None:
             return y
         ang = (pan + 1) * np.pi / 4
@@ -358,8 +358,9 @@ def fall(semis, seconds):
 
 # ---------------------------------------------------------------- the four sets
 
-def steps(rig, notes, mute, dur, tau, tone=None):
-    return {f"step{i + 1}": rig.one([ev(0, dur, note, mute=mute, vel=108, tau=tau)], dur + 0.06, tone)
+def steps(rig, notes, mute, dur, tau, tone=None, tune=()):
+    """tune: cents added per step, where a short muted note measures off its pitch."""
+    return {f"step{i + 1}": rig.one([ev(0, dur, note, mute=mute, vel=108, tau=tau)], dur + 0.06, tone, cents=tune[i] if tune else 0.0)
             for i, note in enumerate(notes)}
 
 
@@ -565,35 +566,142 @@ def set_e(bank):
 
     c = steps(r, N("C3 Db3 Eb3 F#3 G3 Bb3"), True, 0.14, 0.06, dict(thin, tight=260.0, bite=2.6, presence=3.5))
     c["bane"] = r.one([ev(0, 0.3, n("F#3"), vel=100, bend=fall(6, 0.26), tau=0.1)], 0.34, dull)
-    c["explode"] = mix(r, 0.6, r.wide([ev(0, 0.58, n("C4"), bend=glide(-1, 0.16, vib(0.45, 5.0, 0.02, 0.25)), pinch=0.5, tau=0.6)], 0.6, thin))
+    c["explode"] = mix(r, 0.75, r.wide([ev(0, 0.73, n("C4"), bend=glide(-1, 0.16, vib(0.45, 5.0, 0.02, 0.25)), pinch=0.5, tau=0.6)], 0.75, thin))
     c["tier1"] = mix(r, 0.55, r.wide([ev(0, 0.5, N("C3 F#3"), vel=104, bend=fall(3, 0.45), tau=0.19)], 0.55, dull))
-    c["tier2"] = mix(r, 0.85, r.wide([ev(0, 0.83, C5, bend=slow, tau=0.55)], 0.85), [(r.drums([(0, "t", 104)], 0.85), -11)])
+    c["tier2"] = mix(r, 1.1, r.wide([ev(0, 1.08, C5, bend=slow, tau=0.55)], 1.1), [(r.drums([(0, "t", 104)], 1.1), -11)])
     # Tier 3: the chord, then the lead answers with G C and hangs on Db.
-    T = 1.35
+    T = 2.0
     c["tier3"] = mix(r, T, r.wide([ev(0, T - 0.02, big, vel=124, strum=5, bend=slow, tau=1.2)], T),
                      [(line(T, "G4 C5", "Db5", T - 0.02 - 4 * s, 0.3, 0, start=2), -6),
-                      (r.drums([(0, "t", 122), (0, "k", 116)], T), -8), (r.bass([(0, n("C1"), 1.2)], T), -7)])
+                      (r.drums([(0, "t", 122), (0, "k", 116)], T), -8), (r.bass([(0, n("C1"), 1.85)], T), -7)])
     # Critical 1: C, a muted C, the tritone, Db, back to C; the lead climbs G C Db Eb F and holds F# with an A over it.
-    T = 8 * s + 1.0
-    ring = ev(8 * s, 0.98, big, vel=124, strum=5, bend=slow, tau=1.0)
+    T = 8 * s + 1.55
+    ring = ev(8 * s, 1.53, big, vel=124, strum=5, bend=slow, tau=1.0)
     riff = [ev(0, 3 * s, C5, vel=122, tau=0.5), ev(3 * s, s, n("C2"), mute=True), ev(4 * s, 2 * s, n("F#2"), tau=0.5),
             ev(6 * s, 2 * s, Db5, vel=120, tau=0.5), ring]
-    leads = line(T, "G4 C5 Db5 Eb5 F5 F5", "F#5", 0.98, 0.35, 0, start=2) + 0.8 * r.one([ev(8 * s, 0.98, n("A5"), bend=glide(-1, 0.4, wail), tau=1.4)], T, wire, 1, -0.35)
+    leads = line(T, "G4 C5 Db5 Eb5 F5 F5", "F#5", 1.53, 0.35, 0, start=2) + 0.8 * r.one([ev(8 * s, 1.53, n("A5"), bend=glide(-1, 0.4, wail), tau=1.4)], T, wire, 1, -0.35)
     kit = [(0, "t", 120), (0, "k", 112), (6 * s, "t", 104), (8 * s, "t", 124), (8 * s, "k", 118)]
-    low = [(0, n("C1"), 3.6 * s), (4 * s, n("F#1"), 1.9 * s), (6 * s, n("Db1"), 1.9 * s), (8 * s, n("C1"), 0.9)]
+    low = [(0, n("C1"), 3.6 * s), (4 * s, n("F#1"), 1.9 * s), (6 * s, n("Db1"), 1.9 * s), (8 * s, n("C1"), 1.45)]
     c["crit"] = mix(r, T, r.wide(riff, T), [(leads, -6), (r.drums(kit, T), -9), (r.bass(low, T), -7)])
     # Critical 2: C, Ab, the tritone chord, C; two leads in thirds come down the harmonic minor and stop a tritone apart (Db under G).
     riff = [ev(0, 4 * s, C5, vel=122, tau=0.6), ev(4 * s, 2 * s, Ab5, vel=120, tau=0.5), ev(6 * s, s, Gb5, vel=120, tau=0.4),
             ev(7 * s, s, n("C2"), mute=True), ring]
-    leads = line(T, "Eb5 D5 C5 B4 C5 C5 D5 D5", "G5", 0.98, 0.35, 0) + 0.8 * line(T, "C5 B4 Ab4 G4 Ab4 Ab4 B4 B4", "Db5", 0.98, -0.35, 1)
+    leads = line(T, "Eb5 D5 C5 B4 C5 C5 D5 D5", "G5", 1.53, 0.35, 0) + 0.8 * line(T, "C5 B4 Ab4 G4 Ab4 Ab4 B4 B4", "Db5", 1.53, -0.35, 1)
     kit = [(0, "t", 120), (0, "k", 112), (4 * s, "t", 100), (6 * s, "t", 108), (8 * s, "t", 124), (8 * s, "k", 118)]
-    low = [(0, n("C1"), 3.6 * s), (4 * s, n("Ab1"), 1.9 * s), (6 * s, n("F#1"), 1.9 * s), (8 * s, n("C1"), 0.9)]
+    low = [(0, n("C1"), 3.6 * s), (4 * s, n("Ab1"), 1.9 * s), (6 * s, n("F#1"), 1.9 * s), (8 * s, n("C1"), 1.45)]
     c["crit2"] = mix(r, T, r.wide(riff, T), [(leads, -6), (r.drums(kit, T), -9), (r.bass(low, T), -7)])
-    c["damage"] = mix(r, 0.5, r.wide([ev(0, 0.16, N("C2 G2"), vel=124, tau=0.3), ev(0.18, 0.3, n("C2"), mute=True, tau=0.1)], 0.5), [(r.drums([(0, "t", 112)], 0.5), -9)])
+    c["damage"] = mix(r, 0.6, r.wide([ev(0, 0.16, N("C2 G2"), vel=124, tau=0.3), ev(0.18, 0.4, n("C2"), mute=True, tau=0.1)], 0.6), [(r.drums([(0, "t", 112)], 0.6), -9)])
+    c["_ring"] = dict(explode=0.25, tier2=0.3, tier3=4 * s + 0.35, crit=8 * s + 0.35, crit2=8 * s + 0.35, damage=0.2)
     return c
 
 
-SETS = {"h": set_h, "e": set_e, "a": set_a, "b": set_b, "c": set_c, "d": set_d}
+def set_h1(bank):
+    """Heroes: Grit. D natural minor on the low D string, 160 BPM. Power chords only, no major third anywhere.
+    The motif is A D E F, played an octave under round 2's lead (A3 to A4), by two guitars in unison; it comes home to D."""
+    tone = dict(drive=31.0, tight=105.0, bite=1.6, cab=5000.0, dip=-4.0, presence=3.0, thump=7.0)
+    lead = dict(drive=30.0, tight=130.0, bite=1.0, cab=4200.0, dip=-1.5, presence=2.5, thump=1.5)
+    dull = dict(tone, drive=26.0, tight=170.0, bite=2.2, cab=4200.0, presence=2.5, thump=0.0)
+    r = Rig(bank, 101, tone, lead, room_db=-22.0)
+    s = 60.0 / 160 / 4
+    D5, F5, C5, Bb5 = N("D2 A2 D3"), N("F2 C3 F3"), N("C3 G3"), N("Bb2 F3")
+    big = N("D2 A2 D3 A3")
+    sing = vib(0.2, 5.2, 0.2, 0.4)
+    chug = lambda k: ev(k * s, s, n("D2"), mute=True)
+
+    def line(total, notes, last, hold, under=None):
+        """Sixteenth notes by two guitars in unison, then the held last note (slid in from a tone below).
+        under: the second guitar's last note, when it holds another one."""
+        out = 0
+        for take, pan, end in ((0, 0.3, last), (1, -0.3, under or last)):
+            evs = [ev(i * s, s, n(w), tau=0.3) for i, w in enumerate(notes.split())]
+            evs.append(ev(len(evs) * s, hold, n(end), bend=glide(-2, 0.07, sing), tau=1.6))
+            out = out + (1.0 if take == 0 else 0.85) * r.one(evs, total, lead, take, pan)
+        return out
+
+    c = steps(r, N("D2 F2 G2 A2 C3 D3"), True, 0.13, 0.055, dict(tone, tight=330.0, bite=4.2, thump=0.0, presence=4.5), (0, -4, -10, 0, 0, -8))
+    c["bane"] = r.one([ev(0, 0.26, n("D3"), vel=100, bend=fall(5, 0.22), tau=0.09)], 0.3, dull)
+    c["explode"] = mix(r, 0.7, r.wide([ev(0, 0.68, N("D3 A3"), vel=122, bend=glide(-2, 0.08), tau=0.4)], 0.7), [(r.drums([(0, "k", 108)], 0.7), -10)])
+    c["tier1"] = mix(r, 0.5, r.wide([ev(0, 0.46, N("D3 A3"), vel=104, bend=fall(3, 0.42), tau=0.17)], 0.5, dull))
+    # Tier 2: the chord, and the motif's first two notes (A, D).
+    c["tier2"] = mix(r, 1.1, r.wide([ev(0, 1.08, D5, tau=0.6)], 1.1),
+                     [(line(1.1, "A3", "D4", 1.08 - s), -5), (r.drums([(0, "k", 112)], 1.1), -9), (r.bass([(0, n("D1"), 1.0)], 1.1), -4)])
+    # Tier 3: A D E F over the chord and two chugs, then home: the low D chord, the lead on D with A under it.
+    T = 4 * s + 1.6
+    c["tier3"] = mix(r, T, r.wide([ev(0, 2 * s, D5, vel=124), chug(2), chug(3), ev(4 * s, 1.58, big, vel=124, strum=4, tau=1.3)], T),
+                     [(line(T, "A3 D4 E4 F4", "D4", 1.58, "A3"), -3),
+                      (r.drums([(0, "k", 122), (0, "c", 100), (4 * s, "k", 124), (4 * s, "c", 108)], T), -8),
+                      (r.bass([(0, n("D1"), 3.8 * s), (4 * s, n("D1"), 1.5)], T), -3)])
+    # Critical 1: D, Bb, C, D. The lead: A D E F, G F, E C, then D (A under it).
+    # Critical 2: D, F, C, D. The lead comes down first (F E D A), C F, E G, and ends on A (D under it).
+    T = 8 * s + 1.5
+    ring = ev(8 * s, 1.48, big, vel=124, strum=4, bend=vib(0.1, 5.0, 0.4, 0.5), tau=1.2)
+    kit = [(0, "k", 120), (0, "c", 96), (2 * s, "k", 104), (3 * s, "k", 104), (4 * s, "s", 116), (6 * s, "s", 110), (7 * s, "k", 108), (8 * s, "k", 124), (8 * s, "c", 112)]
+    riff = [ev(0, 2 * s, D5, vel=122), chug(2), chug(3), ev(4 * s, 2 * s, Bb5, vel=122), ev(6 * s, 2 * s, C5, vel=122), ring]
+    low = [(0, n("D1"), 3.8 * s), (4 * s, n("Bb1"), 1.9 * s), (6 * s, n("C2"), 1.9 * s), (8 * s, n("D1"), 1.4)]
+    c["crit"] = mix(r, T, r.wide(riff, T), [(line(T, "A3 D4 E4 F4 G4 F4 E4 C4", "D4", 1.48, "A3"), -3), (r.drums(kit, T), -8), (r.bass(low, T), -3)])
+    riff = [ev(0, 2 * s, D5, vel=122), chug(2), chug(3), ev(4 * s, 2 * s, F5, vel=122), ev(6 * s, 2 * s, C5, vel=122), ring]
+    low = [(0, n("D1"), 3.8 * s), (4 * s, n("F1"), 1.9 * s), (6 * s, n("C2"), 1.9 * s), (8 * s, n("D1"), 1.4)]
+    c["crit2"] = mix(r, T, r.wide(riff, T), [(line(T, "F4 E4 D4 A3 C4 F4 E4 G4", "A4", 1.48, "D4"), -3), (r.drums(kit, T), -8), (r.bass(low, T), -3)])
+    c["damage"] = mix(r, 0.6, r.wide([ev(0, 0.15, D5, vel=122, tau=0.3), ev(0.17, 0.4, N("D2 A2"), mute=True, tau=0.09)], 0.6),
+                      [(r.drums([(0, "k", 116)], 0.6), -8), (r.bass([(0, n("D1"), 0.4)], 0.6), -6)])
+    c["_ring"] = dict(explode=0.2, tier2=0.3, tier3=4 * s + 0.3, crit=8 * s + 0.3, crit2=8 * s + 0.3, damage=0.2)
+    return c
+
+
+def set_h2(bank):
+    """Heroes: Heavy. D natural minor, 165 BPM. The tune is in the riff, on the low strings (D2 to D3): power chords
+    and single low notes. A lead only answers on the last chord of Tier 3 and the Criticals (A3 up to D4, or F4 down to D4)."""
+    tone = dict(drive=31.0, tight=95.0, bite=1.5, cab=4800.0, presence=3.0, thump=8.0, dip=-5.0)
+    lead = dict(drive=30.0, tight=130.0, bite=1.0, cab=4200.0, dip=-1.5, presence=2.5, thump=1.5)
+    dull = dict(tone, drive=26.0, tight=170.0, bite=2.2, cab=4200.0, presence=2.5, thump=0.0)
+    r = Rig(bank, 113, tone, lead, room_db=-23.0)
+    s = 60.0 / 165 / 4
+    D5, F5, G5, C5 = N("D2 A2 D3"), N("F2 C3 F3"), N("G2 D3 G3"), N("C3 G3")
+    big = N("D2 A2 D3 A3")
+    sing = vib(0.2, 5.2, 0.2, 0.4)
+    chug = lambda k: ev(k * s, s, n("D2"), mute=True)
+    low1 = lambda k, w, d=1: ev(k * s, d * s, n(w), vel=122, tau=0.4)
+
+    def answer(total, at, first, last, hold):
+        """The lead, on the last chord only: one short note, then the held one, two guitars in unison."""
+        out = 0
+        for take, pan in ((0, 0.3), (1, -0.3)):
+            evs = [ev(at, 2 * s, n(first), tau=0.4), ev(at + 2 * s, hold - 2 * s, n(last), bend=glide(-2, 0.08, sing), tau=1.6)]
+            out = out + (1.0 if take == 0 else 0.85) * r.one(evs, total, lead, take, pan)
+        return out
+
+    c = steps(r, N("D2 F2 G2 A2 C3 D3"), True, 0.13, 0.06, dict(tone, tight=300.0, bite=4.0, thump=0.0, presence=4.5), (0, -4, -10, 0, 0, -8))
+    c["bane"] = r.one([ev(0, 0.26, n("A2"), vel=100, bend=fall(5, 0.22), tau=0.09)], 0.3, dull)
+    c["explode"] = mix(r, 0.7, r.wide([ev(0, 0.68, N("D2 A2 D3"), vel=122, bend=glide(-3, 0.09), tau=0.4)], 0.7), [(r.drums([(0, "k", 110)], 0.7), -9)])
+    c["tier1"] = mix(r, 0.5, r.wide([ev(0, 0.46, N("D3 A3"), vel=104, bend=fall(3, 0.42), tau=0.17)], 0.5, dull))
+    # Tier 2: the chord, a chug, the chord again.
+    T = 3 * s + 0.8
+    c["tier2"] = mix(r, T, r.wide([ev(0, 2 * s, D5, vel=120), chug(2), ev(3 * s, 0.78, D5, tau=0.6)], T),
+                     [(r.drums([(0, "k", 114), (3 * s, "k", 108)], T), -8), (r.bass([(0, n("D1"), 2.8 * s), (3 * s, n("D1"), 0.7)], T), -5)])
+    # Tier 3: D, F, G, then the low D chord; the lead answers A, D.
+    T = 4 * s + 1.6
+    c["tier3"] = mix(r, T, r.wide([ev(0, 2 * s, D5, vel=124), ev(2 * s, s, F5, vel=120), ev(3 * s, s, G5, vel=120), ev(4 * s, 1.58, big, vel=126, strum=4, tau=1.3)], T),
+                     [(answer(T, 5 * s, "A3", "D4", 1.58 - s), -6),
+                      (r.drums([(0, "k", 122), (0, "c", 96), (2 * s, "s", 108), (3 * s, "s", 112), (4 * s, "k", 126), (4 * s, "c", 108)], T), -8),
+                      (r.bass([(0, n("D1"), 1.9 * s), (2 * s, n("F1"), 0.9 * s), (3 * s, n("G1"), 0.9 * s), (4 * s, n("D1"), 1.5)], T), -2)])
+    # Critical 1: D, chug, F, G, F, C, D in power chords; the lead answers A, D.
+    # Critical 2: D, then single notes A C, the D chord an octave up, C A, and the low D chord; the lead answers F, D.
+    T = 8 * s + 1.5
+    ring = ev(8 * s, 1.48, big, vel=126, strum=4, bend=vib(0.1, 5.0, 0.4, 0.5), tau=1.2)
+    kit = [(0, "k", 122), (0, "c", 96), (2 * s, "k", 106), (4 * s, "s", 118), (6 * s, "k", 110), (7 * s, "s", 114), (8 * s, "k", 126), (8 * s, "c", 112)]
+    riff = [ev(0, 2 * s, D5, vel=124), chug(2), ev(3 * s, s, F5, vel=120), ev(4 * s, 2 * s, G5, vel=122), ev(6 * s, s, F5, vel=120), ev(7 * s, s, C5, vel=120), ring]
+    low = [(0, n("D1"), 2.8 * s), (3 * s, n("F1"), 0.9 * s), (4 * s, n("G1"), 1.9 * s), (6 * s, n("F1"), 0.9 * s), (7 * s, n("C2"), 0.9 * s), (8 * s, n("D1"), 1.4)]
+    c["crit"] = mix(r, T, r.wide(riff, T), [(answer(T, 9 * s, "A3", "D4", 1.48 - s), -6), (r.drums(kit, T), -8), (r.bass(low, T), -2)])
+    riff = [ev(0, 2 * s, D5, vel=124), low1(2, "A2"), low1(3, "C3"), ev(4 * s, 2 * s, N("D3 A3 D4"), vel=122), low1(6, "C3"), low1(7, "A2"), ring]
+    low = [(0, n("D1"), 1.9 * s), (2 * s, n("A1"), 0.9 * s), (3 * s, n("C2"), 0.9 * s), (4 * s, n("D2"), 1.9 * s), (6 * s, n("C2"), 0.9 * s), (7 * s, n("A1"), 0.9 * s), (8 * s, n("D1"), 1.4)]
+    c["crit2"] = mix(r, T, r.wide(riff, T), [(answer(T, 9 * s, "F4", "D4", 1.48 - s), -6), (r.drums(kit, T), -8), (r.bass(low, T), -2)])
+    c["damage"] = mix(r, 0.6, r.wide([ev(0, 0.15, D5, vel=124, tau=0.3), ev(0.17, 0.4, N("D2 A2"), mute=True, tau=0.09)], 0.6),
+                      [(r.drums([(0, "k", 118)], 0.6), -8), (r.bass([(0, n("D1"), 0.4)], 0.6), -4)])
+    c["_ring"] = dict(explode=0.2, tier2=3 * s + 0.25, tier3=4 * s + 0.3, crit=8 * s + 0.3, crit2=8 * s + 0.3, damage=0.2)
+    return c
+
+
+SETS = {"h1": set_h1, "h2": set_h2, "h": set_h, "e": set_e, "a": set_a, "b": set_b, "c": set_c, "d": set_d}
 
 
 # ---------------------------------------------------------------- level, fade, file
@@ -608,10 +716,22 @@ def soft_ceiling(x, ceil):
     return y
 
 
-def finish(x, kind):
+RING_DOWN = 22.0     # dB the last chord has fallen, by itself, when the closing fade starts
+RING_FADE = 0.16
+
+
+def finish(x, kind, ring=None):
+    """ring: the second from which the last chord is left to die (a set gives it per cue in "_ring")."""
     x = hp(x, 45)
     x[:12] *= np.linspace(0, 1, 12) if x.ndim == 1 else np.linspace(0, 1, 12)[:, None]
-    x = fade_tail(x.copy(), 0.05 if kind in ("step", "bane") else 0.12)
+    if ring is None:
+        x = fade_tail(x.copy(), 0.05 if kind in ("step", "bane") else 0.12)
+    else:
+        # An exponential decay (a straight line in dB) from `ring` to the fade; the lead and its vibrato die with the chord.
+        a, b = int(ring * SR), len(x) - int(RING_FADE * SR)
+        down = np.ones(len(x))
+        down[a:] = 10.0 ** (-RING_DOWN / 20.0 * (np.arange(len(x) - a) / (b - a)))
+        x = fade_tail(x * (down if x.ndim == 1 else down[:, None]), RING_FADE)
     for _ in range(3):
         x = x * gain(TARGET[kind] - loudness(x))
         x = soft_ceiling(x, CEIL[kind])
@@ -623,11 +743,12 @@ def render_set(args):
     global GUITAR_ONLY
     GUITAR_ONLY = bool(dry)
     cues = SETS[key](banks(work))
+    ring = cues.pop("_ring", {})
     out = os.path.join(dry or OUT, key)
     os.makedirs(out, exist_ok=True)
     for name in [k for k in CUES + ["crit2"] if k in cues]:
         kind = "step" if name.startswith("step") else name.replace("crit2", "crit")
-        x = finish(cues[name], kind)
+        x = finish(cues[name], kind, ring.get(name))
         wav = os.path.join(work, f"{key}-{name}.wav")
         sf.write(wav, x, SR, subtype="PCM_24")
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav, "-c:a", "libvorbis", "-q:a", "4" if x.ndim == 2 else "3",
@@ -638,11 +759,11 @@ def render_set(args):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--work", default=os.path.join(tempfile.gettempdir(), "tally-riffs-work"))
-    ap.add_argument("--sets", default="heabcd")
+    ap.add_argument("--sets", default="h1,h2,e,h,a,b,c,d", help="set names, with commas")
     ap.add_argument("--dry", help="write the guitar alone (no drums, bass, room) to this folder, for measure.py --dir")
     a = ap.parse_args()
     os.makedirs(a.work, exist_ok=True)
     banks(a.work)
     with Pool(4) as pool:
-        for done in pool.imap_unordered(render_set, [(k, a.work, a.dry) for k in a.sets]):
+        for done in pool.imap_unordered(render_set, [(k, a.work, a.dry) for k in a.sets.split(",")]):
             print("set", done, "done")

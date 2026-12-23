@@ -8,7 +8,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), shots = process.argv[
 const { chromium } = createRequire(import.meta.url)("playwright");
 const browser = await chromium.launch();
 const errors = [], out = [];
-const GUITAR = ["h", "e", "a", "b", "c", "d"], ROLLS = ["t1", "t2", "t3", "crit", "boom", "bane", "dmg"];
+const ROLLS = ["t1", "t2", "t3", "crit", "boom", "bane", "dmg"];
 const open = async (w = 1200, h = 900) => {
   const page = await browser.newPage({ viewport: { width: w, height: h } });
   page.on("console", m => { if (m.type() === "error" || m.type() === "warning") errors.push(`${m.type()}: ${m.text()}`); });
@@ -40,7 +40,7 @@ async function singles(sets) {
   const page = await open();
   for (const set of sets) {
     const cues = await page.$$eval(`.cue-set[data-set="${set}"] button`, bs => bs.map(b => b.dataset.v));
-    for (const cue of cues) await press(page, `.cue-set[data-set="${set}"] button[data-v="${cue}"]`, `${set}/${cue}`, cue === "steps" ? 850 : 350);
+    for (const cue of cues) await press(page, `.cue-set[data-set="${set}"] button[data-v="${cue}"]`, `${set}/${cue}`, cue === "steps" ? 850 : 400);
   }
   await page.close();
 }
@@ -62,7 +62,7 @@ async function rolls(sets, modes) {
     for (const set of sets) {
       await page.click(`#set button[data-v="${set}"], #set-old button[data-v="${set}"]`);
       for (const roll of ROLLS) {
-        const n = await press(page, `#rolls button[data-v="${roll}"]`, `roll ${set}/${roll}/${mode}`, roll === "dmg" ? 1200 : roll === "boom" ? 2700 : 2150);
+        const n = await press(page, `#rolls button[data-v="${roll}"]`, `roll ${set}/${roll}/${mode}`, roll === "dmg" ? 1200 : roll === "boom" ? 2400 : 1850);
         const want = set === "today" ? { t1: 5, t2: 5, t3: 5, crit: 6, boom: 6, bane: 6, dmg: 5 }[roll] : { t1: 6, t2: 6, t3: 6, crit: 6, boom: 7, bane: 7, dmg: 5 }[roll];
         if (n !== want) silent.push(`roll ${set}/${roll}/${mode}: ${n} sounds, ${want} expected`);
       }
@@ -86,7 +86,7 @@ async function sync() {
   const lat = await page.evaluate(() => ({ base: SOUND.ctx.baseLatency * 1000, rate: SOUND.ctx.sampleRate, state: SOUND.ctx.state }));
   out[2] = `cue to picture: ${cues} cues, worst gap ${worst.toFixed(1)} ms (asked: under 20); each source starts at currentTime; context ${lat.state}, ${lat.rate} Hz, base latency ${lat.base.toFixed(1)} ms`;
   const peaks = [], crits = [];
-  for (const set of ["h", "e"]) for (const roll of ["t3", "crit", "crit"]) {
+  for (const set of ["h1", "h2", "e"]) for (const roll of ["t3", "crit", "crit"]) {
     await page.click(`#set button[data-v="${set}"]`);
     const from = await page.evaluate(() => SOUND.log.length);
     await page.click(`#rolls button[data-v="${roll}"]`);
@@ -100,26 +100,41 @@ async function sync() {
     }, from);
     peaks.push(`${set} ${r.last} ${r.db}`); if (roll === "crit") crits.push(`${set}:${r.last}`);
   }
-  // the bar of a Critical is still up when its riff ends
-  await page.click('#rolls button[data-v="crit"]'); await page.waitForTimeout(1470 + 1500);     // the result comes 1470 ms after the click
-  const up = await page.evaluate(() => !!document.querySelector("#vp .ra-shell") && !document.querySelector("#vp .ra-anchor.fade-out"));
-  out[3] = `whole roll summed at volume 100, sample peak (dBFS): ${peaks.join(", ")}\nrepeated Critical presses played: ${crits.join(", ")}; a Critical's bar still up 1.5 s after the result: ${up}`;
+  // the bar stays until the result has rung down 20 dB: up 100 ms before that moment, gone 500 ms after it
+  const holds = [];
+  for (const [set, roll, cue] of [["e", "t3", "tier3"], ["h1", "t3", "tier3"], ["h2", "crit", null]]) {
+    await page.click(`#set button[data-v="${set}"]`);
+    const from = await page.evaluate(() => SOUND.log.length);
+    await page.click(`#rolls button[data-v="${roll}"]`);
+    await page.waitForTimeout(1600);     // the result comes about 1470 ms after the click
+    const r = await page.evaluate(from => { const e = SOUND.log.slice(from).pop(); return { cue: e.cue, at: e.at, rung: SOUND.rung[`${e.set}/${e.cue}`] * 1000 }; }, from);
+    const isUp = () => page.evaluate(() => !!document.querySelector("#vp .ra-shell") && !document.querySelector("#vp .ra-anchor.fade-out"));
+    await page.waitForTimeout(Math.max(0, r.at + r.rung - 100 - await page.evaluate(() => performance.now())));
+    const before = await isUp();
+    await page.waitForTimeout(600);
+    holds.push(`${set}/${r.cue} rung out at ${(r.rung / 1000).toFixed(2)} s: bar up until then ${before}, gone after ${!(await isUp())}`);
+  }
+  out[3] = `whole roll summed at volume 100, sample peak (dBFS): ${peaks.join(", ")}\nrepeated Critical presses played: ${crits.join(", ")}\nthe bar's hold: ${holds.join("; ")}`;
   await page.close();
 }
 // 5. the fight, and "Play all sets"
 async function fight() {
   const page = await open();
+  const note0 = await page.textContent("#fight-note");
+  await page.click('#set button[data-v="h2"]'); await page.click('#set button[data-v="e"]');     // Heavy chosen, then Enemies selected: the fight keeps Heavy
+  const note = await page.textContent("#fight-note"), cuts0 = await page.evaluate(() => SOUND.cuts);
   const t0 = Date.now(); await page.click("#fight");
   const seen = []; let took = 0;
-  while (Date.now() - t0 < 40000) { const t = await page.textContent("#now"); if (t && seen[seen.length - 1] !== t) seen.push(t); if (!t && seen.length) { took = (Date.now() - t0) / 1000; break; } await page.waitForTimeout(50); }
+  while (Date.now() - t0 < 45000) { const t = await page.textContent("#now"); if (t && seen[seen.length - 1] !== t) seen.push(t); if (!t && seen.length) { took = (Date.now() - t0) / 1000; break; } await page.waitForTimeout(50); }
   const sets = await page.evaluate(() => SOUND.log.filter(e => /tier|crit|damage/.test(e.cue)).map(e => `${e.set}/${e.cue}`).join(" "));
-  out[4] = `the fight: ${took.toFixed(1)} s; labels: ${seen.join(" | ")}\n  results played: ${sets}`;
+  const cuts = await page.evaluate(() => SOUND.cuts) - cuts0;
+  out[4] = `the fight's note at load: "${note0}"; after choosing Heavy, then Enemies: "${note}"\n  the fight: ${took.toFixed(1)} s; sound cut ${cuts} time(s) (1 = only the stop at its start); labels: ${seen.join(" | ")}\n  results played: ${sets}`;
   await page.close();
 }
 async function allSets() {
   const page = await open();
   await page.click('#rolls button[data-v="dmg"]'); await page.click("#all");
-  const seen = new Set(), until = Date.now() + 19000;
+  const seen = new Set(), until = Date.now() + 26000;
   while (Date.now() < until) { const t = await page.textContent("#now"); if (t) seen.add(t); await page.waitForTimeout(100); }
   out[5] = `all sets in a row showed: ${[...seen].join(" | ")}`;
   await page.close();
@@ -139,8 +154,9 @@ async function pictures() {
   out[6] = `phone: page width ${wide} px in a 390 px window (${wide <= 390 ? "no sideways scroll" : "SCROLLS SIDEWAYS"})`;
   if (shots) await phone.screenshot({ path: path.join(shots, "phone.png"), fullPage: true });
 }
-await Promise.all([buffers(), singles(["h", "e", "a"]), singles(["b", "c", "d", "today"]), rolls(["h"], ["guitar", "ticks"]), rolls(["e"], ["guitar", "ticks"]),
-  rolls(["a", "b"], ["guitar"]), rolls(["c", "d"], ["guitar"]), rolls(["today"], ["guitar"]), fight(), allSets()]);
+await Promise.all([buffers(), singles(["h1", "h2", "e"]), singles(["h", "a", "b"]), singles(["c", "d", "today"]),
+  rolls(["h1"], ["guitar", "ticks"]), rolls(["h2"], ["guitar", "ticks"]), rolls(["e"], ["guitar", "ticks"]),
+  rolls(["h", "a"], ["guitar"]), rolls(["b", "c"], ["guitar"]), rolls(["d", "today"], ["guitar"]), fight(), allSets()]);
 await sync();          // alone: its timing should not share the machine
 await pictures();
 out[1] = `buttons pressed: ${played}; wrong or silent: ${silent.length ? silent.join("; ") : "none"}`;

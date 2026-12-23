@@ -1,7 +1,9 @@
 /* The page: sets, sound and buttons. AUDIO (the mp3 of every cue, base64) and MAP come from build.mjs. */
 const SETS = {
-  h: { name: "Heroes", about: "For the players' rolls. Low D chugs and power chords under a lead. Its four notes, A D E F#, start on Tier 2, are whole on Tier 3 and carry the Critical." },
+  h1: { name: "Heroes: Grit", about: "For the players' rolls. D minor, low and stern: power chords and chugs, and a lead an octave lower than before. Its four notes, A D E F, come home to D." },
+  h2: { name: "Heroes: Heavy", about: "For the players' rolls. The heaviest: the tune is in the riff itself, on the low strings. A low lead only answers on the last chord of Tier 3 and the Critical." },
   e: { name: "Enemies", about: "For the NPCs' rolls. Tuned down to C, slow, one low drum. On Tier 3 and the Critical a thin lead answers with G C Db and ends on the tritone." },
+  h: { old: true, name: "Round 2: Heroes", about: "Round 2's version: a high lead, A D E F#, ending on D major." },
   a: { old: true, name: "A: Drop D chug", about: "Low D, high gain. Palm-muted chugs on the numbers, a D power chord on the result." },
   b: { old: true, name: "B: Hero lead", about: "E minor. Picked lead notes on the numbers; the result adds two lead guitars in harmony over the chord." },
   c: { old: true, name: "C: Dark ops", about: "Tuned down to C, slow and dark. Single notes, the flat second and the tritone, one low drum." },
@@ -10,18 +12,21 @@ const SETS = {
 };
 const GUITAR_CUES = [["steps", "Steps 1 to 6"], ["bane", "Bane"], ["explode", "Exploding 12"], ["tier1", "Tier 1"], ["tier2", "Tier 2"], ["tier3", "Tier 3"], ["crit", "Critical"], ["damage", "Damage total"]];
 const TODAY_CUES = [["detach", "Die"], ["merge", "Sum"], ["boon", "Boon"], ["bane", "Bane"], ["explode", "Exploding 12"], ["crit", "Critical"], ["dmgTick", "Damage die"], ["dmgTotal", "Damage total"]];
-const TWO_CRITS = ["h", "e"], critTurn = {};
+const TWO_CRITS = ["h1", "h2", "e", "h"], critTurn = {};
 /** Heroes and Enemies have two Criticals; they take turns. */
 const critOf = set => (TWO_CRITS.includes(set) && (critTurn[set] = !critTurn[set]) === false ? "crit2" : "crit");
-const FIGHT = [["h", "t2", "A hero attacks"], ["h", "dmg", "The hero's damage"], ["e", "t3", "An enemy attacks"], ["e", "dmg", "The enemy's damage"],
-  ["h", "t1", "A hero attacks"], ["e", "crit", "An enemy attacks"], ["h", "crit", "A hero attacks"]];
-const STATE = { set: "h", mode: "guitar", roll: "t3", vol: 0.5, token: 0 };
+/* "hero" is the Heroes version chosen last (STATE.hero). */
+const FIGHT = [["hero", "t2", "A hero attacks"], ["hero", "dmg", "The hero's damage"], ["e", "t3", "An enemy attacks"], ["e", "dmg", "The enemy's damage"],
+  ["hero", "t1", "A hero attacks"], ["e", "crit", "An enemy attacks"], ["hero", "crit", "A hero attacks"]];
+const HEROES = ["h1", "h2"], RESULT = { t1: "tier1", t2: "tier2", t3: "tier3", boom: "tier3", bane: "tier1" };
+const STATE = { set: "h1", hero: "h1", mode: "guitar", roll: "t3", vol: 0.5, token: 0 };
 const $ = s => document.querySelector(s);
 
 /* ---- sound: one AudioContext, made on the first click; a new play fades the one before it ---- */
 const SOUND = (() => {
   let ctx = null, master = null, bus = null, busEnds = 0;
-  const buffers = {}, log = [];
+  const buffers = {}, rung = {}, log = [];
+  let cuts = 0;
   const bytes = b64 => { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; };
   /** An mp3 starts with a stretch of silence the encoder adds (its length depends on the browser's decoder): cut to the attack. */
   function trimmed(buf) {
@@ -33,10 +38,18 @@ const SOUND = (() => {
     ch.forEach((d, i) => { const o = out.getChannelData(i); o.set(d.subarray(first)); for (let k = 0; k < 4; k++) o[k] *= k / 4; });
     return out;
   }
+  /** The second after which a sound stays 20 dB under its loudest 20 ms: it has mostly rung out. */
+  function rungOut(buf) {
+    const d = buf.getChannelData(0), w = Math.round(buf.sampleRate * 0.02), lv = [];
+    for (let i = 0; i + w <= d.length; i += w) { let e = 0; for (let k = i; k < i + w; k++) e += d[k] * d[k]; lv.push(e); }
+    const top = Math.max(...lv); let last = lv.length - 1;
+    while (last > 0 && lv[last] < top / 100) last--;
+    return (last + 1) * 0.02;
+  }
   // Decoding needs no click: an offline context does it while the page loads.
   const ready = (async () => {
     const dec = new OfflineAudioContext(2, 1, 44100);
-    await Promise.all(Object.entries(AUDIO).map(async ([key, b64]) => { buffers[key] = trimmed(await dec.decodeAudioData(bytes(b64))); }));
+    await Promise.all(Object.entries(AUDIO).map(async ([key, b64]) => { buffers[key] = trimmed(await dec.decodeAudioData(bytes(b64))); rung[key] = rungOut(buffers[key]); }));
   })();
   function context() {
     if (!ctx) {
@@ -50,7 +63,7 @@ const SOUND = (() => {
   function fresh() {
     const c = context();
     if (bus) { const old = bus; old.gain.setTargetAtTime(0, c.currentTime, 0.008); setTimeout(() => old.disconnect(), 120); }
-    bus = c.createGain(); bus.connect(master); busEnds = 0;
+    bus = c.createGain(); bus.connect(master); busEnds = 0; cuts++;
     return bus;
   }
   function buffer(set, cue, delay = 0) {
@@ -65,7 +78,7 @@ const SOUND = (() => {
     busEnds = Math.max(busEnds, performance.now() + 600);
     log.push({ set: "today", cue, at: performance.now(), ctxTime: c.currentTime });
   }
-  return { ready, buffers, log, fresh, buffer, today, volume: v => { if (master) master.gain.setTargetAtTime(v, ctx.currentTime, 0.01); }, left: () => Math.max(0, busEnds - performance.now()), get ctx() { return ctx; }, get master() { return master; } };
+  return { ready, buffers, rung, log, get cuts() { return cuts; }, fresh, buffer, today, volume: v => { if (master) master.gain.setTargetAtTime(v, ctx.currentTime, 0.01); }, left: () => Math.max(0, busEnds - performance.now()), get ctx() { return ctx; }, get master() { return master; } };
 })();
 
 /** What a tally cue sounds like in a set. Guitar sets: every number is the next step up (1 to 6); the result is the Tier's cue. */
@@ -84,21 +97,23 @@ function cuePlayer(set, crit = "crit") {
 }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function roll(set, key) {
+async function roll(set, key, keep = false) {
   await SOUND.ready;
-  SOUND.fresh();
-  // A Critical's bar stays until its riff has ended (in Foundry it leaves after 1250 ms).
+  if (!keep) SOUND.fresh();     // keep: the sound before is left to ring under this roll
+  // The bar stays until the result has mostly rung out, 20 dB down (in Foundry it leaves after 1250 ms).
   const crit = key === "crit" && set !== "today" ? critOf(set) : "crit";
-  const hold = key === "crit" && set !== "today" ? Math.max(1250, SOUND.buffers[`${set}/${crit}`].duration * 1000 - 150) : 1250;
+  const result = `${set}/${key === "crit" ? crit : RESULT[key]}`;
+  const hold = Math.max(1250, (SOUND.rung[result] || 0) * 1000);
   await TALLY.play($("#vp"), key, cuePlayer(set, crit), hold);
 }
 async function playFight() {
   stop(); const mine = STATE.token;
-  for (const [set, key, who] of FIGHT) {
+  for (const [side, key, who] of FIGHT) {
+    const set = side === "hero" ? STATE.hero : side;
     $("#now").textContent = `${who} (${SETS[set].name})`;
-    await roll(set, key); if (STATE.token !== mine) return;
-    await sleep(Math.max(0, SOUND.left() - 200)); if (STATE.token !== mine) return;
+    await roll(set, key, true); if (STATE.token !== mine) return;     // no tail is cut: the next roll begins under it
   }
+  await sleep(SOUND.left()); if (STATE.token !== mine) return;
   $("#now").textContent = "";
 }
 function stop() { STATE.token++; SOUND.fresh(); TALLY.cancel($("#vp")); $("#now").textContent = ""; }
@@ -122,7 +137,11 @@ async function single(set, cue) {
 /* ---- the page ---- */
 const mark = (sel, v) => document.querySelectorAll(`${sel} button`).forEach(b => b.classList.toggle("on", b.dataset.v === v));
 function button(text, v, fn) { const b = document.createElement("button"); b.type = "button"; b.textContent = text; if (v != null) b.dataset.v = v; b.addEventListener("click", fn); return b; }
-function showSet() { mark("#set", STATE.set); mark("#set-old", STATE.set); $("#about").textContent = SETS[STATE.set].about; showMode(); }
+function showSet() {
+  if (HEROES.includes(STATE.set)) STATE.hero = STATE.set;
+  $("#fight-note").textContent = `${SETS[STATE.hero].name} against Enemies: seven rolls in turn, about 21 s.`;
+  mark("#set", STATE.set); mark("#set-old", STATE.set); $("#about").textContent = SETS[STATE.set].about; showMode();
+}
 function showMode() {
   mark("#mode", STATE.mode);
   $("#mode-hint").textContent = STATE.set === "today" ? "Today's sounds have no guitar; this choice changes nothing here."
@@ -148,7 +167,7 @@ function build() {
     const line = document.createElement("div"); line.className = "line";
     const cues = k === "today" ? TODAY_CUES : TWO_CRITS.includes(k) ? GUITAR_CUES.flatMap(c => (c[0] === "crit" ? [["crit", "Critical 1"], ["crit2", "Critical 2"]] : [c])) : GUITAR_CUES;
     for (const [cue, label] of cues) line.appendChild(button(label, cue, () => single(k, cue)));
-    if (k === "a") { const old = document.createElement("h3"); old.className = "old"; old.textContent = "Round 1, to compare"; $("#cues").appendChild(old); }
+    if (k === "h") { const old = document.createElement("h3"); old.className = "old"; old.textContent = "Earlier rounds, to compare"; $("#cues").appendChild(old); }
     box.append(h, p, line); $("#cues").appendChild(box);
   }
   showSet(); mark("#rolls", STATE.roll);

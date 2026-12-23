@@ -17,12 +17,12 @@
     <h1>Tally riffs</h1>
     <span class="grp" id="theme"><button type="button" data-v="dark" class="on">Dark</button><button type="button" data-v="light">Light</button></span>
   </div>
-  <p class="lead">Guitar for the roll tally: one set for the players' rolls, one for the enemies'. Pick a set, then a roll, or play a fight. Every sound was built from recorded guitar notes through an amp model; none has been heard by Claude.</p>
+  <p class="lead">Guitar for the roll tally: two versions of the players' set to choose from, and the enemies' set. Pick a set, then a roll, or play a fight. Every sound was built from recorded guitar notes through an amp model; none has been heard by Claude.</p>
 </header>
 <main>
   <section class="panel">
     <div class="line"><span class="lab">Set</span><span class="grp wrap" id="set"></span></div>
-    <div class="line small"><span class="lab">Round 1</span><span class="grp wrap" id="set-old"></span></div>
+    <div class="line small"><span class="lab">Earlier</span><span class="grp wrap" id="set-old"></span></div>
     <p class="about" id="about"></p>
     <div class="line">
       <span class="lab">Numbers</span>
@@ -34,7 +34,7 @@
   <section>
     <div class="stage"><div class="vp theme-dark" id="vp"><div class="now" id="now"></div></div></div>
     <div class="line rolls" id="rolls"></div>
-    <div class="line"><button type="button" class="primary" id="fight">Play a fight</button><span class="lab wide">Seven rolls, heroes and enemies in turn (about 20 s).</span></div>
+    <div class="line"><button type="button" class="primary" id="fight">Play a fight</button><span class="lab wide" id="fight-note"></span></div>
     <div class="line"><button type="button" id="all">Play all sets</button><span class="lab wide">The roll above, in every set.</span><button type="button" id="stop">Stop</button></div>
   </section>
   <section>

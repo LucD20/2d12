@@ -1,16 +1,44 @@
 # Tally riffs
 
-Guitar sounds for the roll tally, to audition. Round 2: a set for the players' rolls (Heroes) and one for the NPCs' rolls (Enemies), 14 cues each. Round 1's four sets (A to D, 13 cues each) stay for comparison. A page plays them on the tally beside today's sounds. A mockup: nothing in the system uses these files yet.
+Guitar sounds for the roll tally, to audition. Round 3: two versions of the players' set (Heroes: Grit, Heroes: Heavy) and the NPCs' set (Enemies), 14 cues each. Round 2's Heroes and round 1's four sets (A to D) stay for comparison. A page plays them on the tally beside today's sounds.
 
 **Not heard by Claude.** Everything below was checked by measuring and by looking at spectrograms. Whether a set sounds good is for Lucas's ears.
 
-Open `index.html` (double click; no network). Pick a set and press a roll, or press "Play a fight": seven rolls, heroes and enemies in turn.
+Open `index.html` (double click; no network). Pick a set and press a roll, or press "Play a fight": seven rolls, the chosen Heroes version against Enemies.
+
+## Round 3: Heroes in two versions, and endings that ring down
+
+Lucas on round 2: "Now the heroes it feels too happy, too 'whimsy', need to bring a bit of the lower tones back", and "enemies tier 3 is also ending abruptly".
+
+Both new versions are in D natural minor on the low D string, with power chords only: no major third anywhere. Full drums, and every result ends on the D chord. The steps are palm-muted D2 F2 G2 A2 C3 D3, an octave under round 2's. `explode` is a chord slid up into place, without the squeal.
+
+**Heroes: Grit** (`sounds/h1`, 160 BPM): the motif is **A D E F**, in a lead an octave lower than round 2's (A3 to A4), played by two guitars in unison.
+
+| Cue | What it plays |
+|---|---|
+| `tier2` | D5 chord; the lead plays A3 and holds D4. |
+| `tier3` | D5 and two chugs under A3 D4 E4 F4, then the low D chord with the lead on D4 and A3 under it. |
+| `crit` | Chords D, Bb, C, D. The lead: A D E F, G F, E C, then D4 (A3 under it). |
+| `crit2` | Chords D, F, C, D. The lead comes down first (F E D A), then C F, E G, and ends on A4 (D4 under it). |
+| `bane`, `tier1`, `explode`, `damage` | D3 sliding down a fourth; D3 A3 sliding down a minor third; D3 A3 slid up a tone, with a kick; D5 stab, a chug, kick and bass. |
+
+**Heroes: Heavy** (`sounds/h2`, 165 BPM): the tune is in the riff, between D2 and D3. A lead only answers on the last chord.
+
+| Cue | What it plays |
+|---|---|
+| `tier2` | D5, a chug, D5 again. No lead. |
+| `tier3` | D5, F5, G5, then the low D chord; the lead answers A3, D4. |
+| `crit` | D5, a chug, F5, G5, F5, C5, the low D chord; the lead answers A3, D4. |
+| `crit2` | D5, the single notes A2 C3, the D chord an octave up, C3 A2, the low D chord; the lead answers F4, D4. |
+| `bane`, `tier1`, `explode`, `damage` | A2 sliding down a fourth; D3 A3 sliding down; the D5 chord slid up a minor third, with a kick; D5 stab, a chug, kick and bass. |
+
+**Endings.** In Enemies, Grit and Heavy, `explode`, `tier2`, `tier3`, both Criticals and `damage` now ring down by themselves: from a moment after the last stroke the level falls in a straight line in dB, and only then a 160 ms fade closes the file. Enemies' notes are as in round 2; only these six files changed, they are longer.
 
 ## Round 2: Heroes and Enemies
 
 Lucas on round 1: "I like A and B, for the melodic parts. Dark ops is good for enemies, with some B sprinkled as well."
 
-**Heroes** (`sounds/h`): A's weight under B's melody. D on the low D string, 160 BPM, kick, snare and crash. The motif is four notes, **A D E F#** (fifth, root, second, major third).
+**Heroes of round 2** (`sounds/h`, kept to compare): A's weight under B's melody. D on the low D string, 160 BPM, kick, snare and crash. The motif is four notes, **A D E F#** (fifth, root, second, major third).
 
 | Cue | What it plays |
 |---|---|
@@ -63,7 +91,7 @@ The earlier attempt built the tone from oscillators. This one starts from record
 ## Rebuild
 
 ```
-python3 src/gen.py                 # sounds/<set>/*.ogg   (fluidsynth, ffmpeg, numpy, scipy, soundfile; about 15 s; --sets he for round 2 only)
+python3 src/gen.py                 # sounds/<set>/*.ogg   (fluidsynth, ffmpeg, numpy, scipy, soundfile; about 20 s; --sets h1,h2,e for round 3 only)
 node build.mjs                     # index.html           (ffmpeg)
 python3 src/measure.py             # the numbers below
 node check.mjs                     # the browser check; writes screenshot.png (needs playwright; about 75 s)
@@ -75,7 +103,32 @@ The page embeds each cue as mp3, made from the OGG by `build.mjs`, because Safar
 
 Measured on the OGG files (`src/measure.py`). Loudness: the loudest 400 ms, K-weighted (BS.1770 filters), in LUFS. "Guitar alone" columns come from a render without drums, bass and room (`gen.py --dry`).
 
-**Round 2**
+**Round 3** (Enemies: the six longer files re-measured, the rest as in round 2)
+
+| | Heroes: Grit | Heroes: Heavy | Enemies |
+|---|---|---|---|
+| Size of the set (KB) | 177 | 175 | 176 |
+| Length: explode / tier2 / tier3 / crit / crit2 / damage (s) | 0.70 / 1.10 / 1.98 / 2.25 / 2.25 / 0.60 | 0.70 / 1.07 / 1.96 / 2.23 / 2.23 / 0.60 | 0.75 / 1.10 / 2.00 / 2.55 / 2.55 / 0.60 |
+| Last chord of a Critical struck at (s) | 0.75 | 0.73 | 1.00 |
+| Ring-down, same cues: the 100 ms before the fade against the loudest 100 ms (dB) | -31 / -30 / -32 / -30 / -31 / -27 | -31 / -26 / -28 / -30 / -29 / -26 | -27 / -34 / -33 / -34 / -32 / -30 |
+| 20 dB down for good at, same cues (s) | 0.33 / 0.61 / 1.29 / 1.58 / 1.58 / 0.32 | 0.34 / 0.69 / 1.36 / 1.68 / 1.61 / 0.32 | 0.41 / 0.58 / 1.29 / 1.86 / 1.78 / 0.31 |
+| Loudness: step / tier2 / tier3 / crit / crit2 | -26.4 / -17.1 / -14.1 / -13.6 / -13.7 | -26.2 / -17.1 / -14.1 / -13.6 / -13.6 | -26.2 / -17.2 / -14.2 / -13.7 / -13.6 |
+| Highest true peak of a file (dBTP) | -4.9 | -5.3 | -4.6 |
+| Four steps 90 ms apart, then tier3 / crit / crit2 (dBTP) | -5.8 / -6.0 / -4.9 | -6.1 / -6.3 / -5.3 | -5.2 / -5.1 / -4.8 |
+| Slowest attack: time to half the peak (ms) | 2.0 | 2.3 | 2.2 |
+| Steps: spectral centroid, step1 to step6 (Hz) | 785, 1095, 939, 1322, 1307, 1188 | 791, 1076, 903, 1280, 1347, 1196 | 1050, 799, 938, 1014, 1561, 1681 |
+| 80 to 250 Hz, loudest 400 ms, against round 2's Heroes: tier2 / tier3 / crit / crit2 (dB) | +3.3 / +3.3 / +2.4 / +2.3 | +5.5 / +3.8 / +3.2 / +4.3 | |
+| Guitar alone, spectral centroid: tier2 / tier3 / crit / crit2, last chord (Hz) | 1454 / 1515 / 1355 / 1680 | 608 / 1621 / 1809 / 1712 | 688 / 1327 / 1114 / 965 |
+| Guitar alone, energy above 6 kHz in those (dB of the total, highest) | -36 | -39 | -43 |
+| Guitar alone, farthest from the intended note (cents) | 5.0 | 10.4 (`tier2`) | 10.3 (`crit`) |
+| Left against right, correlation | 0.51 to 0.79 | 0.61 to 0.79 | 0.42 to 0.84 |
+| Largest loss when summed to mono (dB) | 1.2 | 0.9 | 1.5 |
+
+Before this round the same ring-down measure read -7 to -10 dB on Enemies' six cues and -5 to -13 dB on round 2's Heroes: the files stopped while still loud. The old "last 5 ms" measure could not see it.
+
+The tuning is read from the partials at 1, 2 and 4 times the root (the octave-8 partial of a low string runs sharp). Heavy's `tier2` is the same D5 chord as round 2's (10.2 cents there). Enemies' `crit` is read while its vibrato runs. Three step notes that read 10 to 12 cents sharp were tuned down by 4 to 10 cents.
+
+**Round 2** (Heroes of round 2, and Enemies before the longer endings)
 
 | | Heroes | Enemies |
 |---|---|---|
@@ -119,15 +172,16 @@ With the crash, energy above 6 kHz in `tier3` and `crit` is -15 to -21 dB of the
 
 Browser (`check.mjs`, Chromium):
 
-- 80 of 80 buffers decode; the attack is within 2.3 ms of the buffer's start after the mp3 trim.
-- All 121 button presses (single cues and rolls) produced sound, and every roll played the number of sounds expected.
+- 108 of 108 buffers decode; the attack is within 2.3 ms of the buffer's start after the mp3 trim.
+- All 160 button presses (single cues and rolls) produced sound, and every roll played the number of sounds expected.
 - A cue is at most 2 ms from the change on screen (31 cues).
-- A whole Tier 3 or Critical roll of Heroes or Enemies at volume 100 peaks between -6.5 and -5.3 dBFS.
-- Repeated Critical presses alternate `crit` and `crit2`; a Critical's bar is still up 1.5 s after the result.
-- The fight takes 20.5 s and plays h/tier2, h/damage, e/tier3, e/damage, h/tier1, e/crit, h/crit.
+- A whole Tier 3 or Critical roll of Grit, Heavy or Enemies at volume 100 peaks between -6.6 and -5.1 dBFS.
+- Repeated Critical presses alternate `crit` and `crit2`.
+- The tally's bar stays until the result is 20 dB down (checked on e/tier3, h1/tier3 and a Critical of h2), then leaves.
+- The fight takes 20.6 s. It uses the Heroes version chosen last (Grit at load; Heavy after choosing Heavy, also with Enemies selected). No sound is cut between its rolls.
 - No console errors; no sideways scroll at 390 px.
 
-In Foundry a tally leaves 1250 ms after the result. The page holds a Critical's bar until its riff ends; the system does not do that yet.
+In Foundry a tally leaves 1250 ms after the result. The page holds the bar until the result has rung down 20 dB (1.3 s for a Tier 3, 1.6 to 1.9 s for a Critical); the system does not do that yet.
 
 ## License of the sounds
 
