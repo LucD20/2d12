@@ -116,7 +116,7 @@
      "id": "n934-classic-hit",
      "v": "v0.0.934",
      "title": "The hit and the numbers in Classic",
-     "do": "With Look on Classic, have **Aveline (level 1)** hit an **Orc Warrior** with Smite and Apply the damage; do it again with a Critical. Then have damage go to **Aveline's** Resolve. Set Look to Modern and repeat one hit and one Critical.",
+     "do": "With Look on Classic, have **Aveline (level 1)** hit an **Orc Warrior** with Smite and Apply the damage; do it again with a Critical. Then have damage go to the Resolve of **Aveline (level 1)**. Set Look to Modern and repeat one hit and one Critical.",
      "expect": "Classic: a painted cut in a few held pictures, the token jolts, the number has a heart (a brain for Resolve) and breaks up at the end. A Critical is gold and larger in both looks. The token returns to its exact place.",
      "rev": 1
     },

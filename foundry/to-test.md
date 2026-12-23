@@ -80,7 +80,7 @@ Do: On **Aveline (level 1)**, use Shield of Faith on herself. Then select an **O
 Expect: Shield of Faith and its Guard stand one above the other, never on top of each other. On the orc, each new line pushes the older ones up, and the damage comes before the waiting names. The removed ones go down in the same way.
 
 ### n934-classic-hit · v0.0.934 · The hit and the numbers in Classic
-Do: With Look on Classic, have **Aveline (level 1)** hit an **Orc Warrior** with Smite and Apply the damage; do it again with a Critical. Then have damage go to **Aveline's** Resolve. Set Look to Modern and repeat one hit and one Critical.
+Do: With Look on Classic, have **Aveline (level 1)** hit an **Orc Warrior** with Smite and Apply the damage; do it again with a Critical. Then have damage go to the Resolve of **Aveline (level 1)**. Set Look to Modern and repeat one hit and one Critical.
 Expect: Classic: a painted cut in a few held pictures, the token jolts, the number has a heart (a brain for Resolve) and breaks up at the end. A Critical is gold and larger in both looks. The token returns to its exact place.
 
 ### n934-classic-tally · v0.0.934 · The tally and the callouts in Classic
