@@ -56,7 +56,7 @@ input{width:100%;accent-color:var(--you);height:30px}output{text-align:right;fon
 <label for="fh">Height<input id="fh" type="range" min="0" max="8"><output></output></label>
 <h2>Show</h2><div class="g three" id="look"></div>
 <h2 id="bh">Ground squares covered, by your height</h2><div id="bars"></div>
-<p class="soft">Widening: the shape on the map, and each square reaches as high and as low as it is far from you. Cut: the same, but never farther than 5 (Cone 5) with height counted in the distance. Simple: every square reaches 5 up and down (Cone 5). Press a row to go to that height. Walls and cover are left out. A Large creature is 2 squares tall: level and down start at its lowest square, up at its highest.</p>
+<p class="soft">Starts 1 tall: within 5 (Cone 5) with height counted, and higher or lower than you by fewer squares than the distance on the map. Starts 3 tall: the same, with as many squares allowed. Simple: every square reaches 5 up and down (Cone 5). Press a row to go to that height. Walls and cover are left out. A Large creature is 2 squares tall: level and down start at its lowest square, up at its highest.</p>
 </aside></main>
 <script id="geo">
 /* The rule. x = right, y = ahead, z = up, counted from the square of you the Cone starts from. */
@@ -76,6 +76,8 @@ const inF=(x,y,z,n,dir)=>Math.abs(z)<=n&&inA(x,y,0,n,dir,"level");
 const inW=(x,y,z,n,dir)=>Math.abs(z)<=D(x,y,0)&&inF(x,y,z,n,dir);
 /* Cut: widening, and never farther than n with height counted in the distance. */
 const inC=(x,y,z,n,dir)=>inW(x,y,z,n,dir)&&D(x,y,z)<=n;
+/* One: as cut, but higher or lower by fewer squares than it is far, so it starts 1 tall. */
+const inO=(x,y,z,n,dir)=>Math.abs(z)<D(x,y,0)&&inC(x,y,z,n,dir);
 /* The square of you it starts from. Your space: x 0 to size-1, y 0 to size-1, from h up. */
 function start(s,rule){
   const flat=rule!=="A"||s.aim==="level",vert=rule==="A"&&(s.aim==="up"||s.aim==="down"),t=s.size-1;
@@ -83,27 +85,27 @@ function start(s,rule){
 }
 function cells(s,rule){
   const a=start(s,rule),n=s.n,r=[];
-  const T="FWC".includes(rule)?s.size-1:0; /* counted from any height of your space */
+  const T="FWCO".includes(rule)?s.size-1:0; /* counted from any height of your space */
   for(let x=-n;x<=n;x++)for(let y=-n;y<=n;y++)for(let z=-n;z<=n+T;z++)
-    if(a.z+z>=0&&(rule==="A"?inA(x,y,z,n,s.dir,s.aim):rule==="B"?inB(x,y,z,n,s.dir):({W:inW,C:inC,F:inF})[rule](x,y,z>T?z-T:Math.min(z,0),n,s.dir)))r.push([a.x+x,a.y+y,a.z+z]);
+    if(a.z+z>=0&&(rule==="A"?inA(x,y,z,n,s.dir,s.aim):rule==="B"?inB(x,y,z,n,s.dir):({W:inW,C:inC,F:inF,O:inO})[rule](x,y,z>T?z-T:Math.min(z,0),n,s.dir)))r.push([a.x+x,a.y+y,a.z+z]);
   return r;
 }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>{
 const $=i=>document.getElementById(i);
-const S={dir:"front",aim:"level",n:5,size:1,from:0,h:0,fa:3,fs:0,fh:3,look:"solid",cmp:"c",az:.72,el:.42,zoom:1};
-const RU=()=>({c:["C"],cw:["C","W"],w:["W"],wa:["W","A"],f:["F"],a:["A"]})[S.cmp],NM={C:"Widening, cut",W:"Widening, uncut",F:"Simple"},SH={C:"Cut",W:"Uncut",F:"Simple",A:"A",B:"B"};
+const S={dir:"front",aim:"level",n:5,size:1,from:0,h:0,fa:4,fs:0,fh:3,look:"solid",cmp:"o",az:.72,el:.42,zoom:1};
+const RU=()=>({o:["O"],oc:["O","C"],c:["C"],oa:["O","A"],f:["F"],a:["A"]})[S.cmp],NM={O:"Starts 1 tall",C:"Starts 3 tall",F:"Simple"},SH={O:"1 tall",C:"3 tall",F:"Simple",A:"A",B:"B"};
 const G={
  dir:[["front","Straight"],["corner","Corner"]],
  aim:[["level","Level"],["su","Slanted up"],["sd","Slanted down"],["up","Straight up"],["down","Straight down"]],
  n:[[3,"Cone 3"],[5,"Cone 5"]],size:[[1,"Medium"],[2,"Large (2 × 2)"]],from:[[0,"From its left square"],[1,"From its right square"]],
- look:[["solid","Solid"],["glass","See-through"],["ground","Ground only"]],cmp:[["c","Widening, cut"],["cw","Cut and uncut"],["w","Widening, uncut"],["wa","Uncut and A"],["f","Simple"],["a","A alone"]]};
-const P=[["Cut, on the ground",{cmp:"c",dir:"front",aim:"level",h:0,fa:3,fs:0,fh:3}],["Cut, flying 3 up",{cmp:"c",dir:"front",aim:"level",h:3,fa:3,fs:0,fh:0}],["Flyer close and high",{dir:"front",aim:"level",h:0,fa:2,fs:0,fh:3}],["Same, slanted up",{dir:"front",aim:"su",h:0,fa:2,fs:0,fh:3}],["Breathing down, slanted",{dir:"front",aim:"sd",h:3,fa:3,fs:0,fh:1}],["Breathing straight down",{dir:"front",aim:"down",h:4,fa:0,fs:1,fh:1}],["Corner on the ground",{dir:"corner",aim:"level",h:0,fa:2,fs:2,fh:1}],["Large, breathing down",{dir:"corner",aim:"sd",size:2,h:3,fa:2,fs:2,fh:1}]];
+ look:[["solid","Solid"],["glass","See-through"],["ground","Ground only"]],cmp:[["o","Starts 1 tall"],["oc","1 tall and 3 tall"],["c","Starts 3 tall"],["oa","1 tall and A"],["f","Simple"],["a","A alone"]]};
+const P=[["On the ground",{cmp:"o",dir:"front",aim:"level",h:0,fa:4,fs:0,fh:3}],["Flying 2 up",{cmp:"o",dir:"front",aim:"level",h:2,fa:3,fs:0,fh:0}],["Flyer close and high",{dir:"front",aim:"level",h:0,fa:2,fs:0,fh:3}],["Same, slanted up",{dir:"front",aim:"su",h:0,fa:2,fs:0,fh:3}],["Breathing down, slanted",{dir:"front",aim:"sd",h:3,fa:3,fs:0,fh:1}],["Breathing straight down",{dir:"front",aim:"down",h:4,fa:0,fs:1,fh:1}],["Corner on the ground",{dir:"corner",aim:"level",h:0,fa:2,fs:2,fh:1}],["Large, breathing down",{dir:"corner",aim:"sd",size:2,h:3,fa:2,fs:2,fh:1}]];
 const V=[["3D",.72,.42],["Top",0,Math.PI/2],["Side",Math.PI/2,0],["Behind",0,0]];
 for(const k in G)$(k).innerHTML=G[k].map(([v,t],i)=>`<button id="${k}-${i}" type="button">${t}</button>`).join(""),G[k].forEach(([v],i)=>$(k+"-"+i).onclick=()=>{S[k]=v;draw()});
 $("preset").innerHTML=P.map(([t],i)=>`<button id="p-${i}" type="button">${t}</button>`).join("");
-P.forEach(([,o],i)=>$("p-"+i).onclick=()=>{Object.assign(S,{size:1,from:0},o);if(o.cmp)S.cmp=o.cmp;else if(!RU().includes("A"))S.cmp="wa";draw()});
+P.forEach(([,o],i)=>$("p-"+i).onclick=()=>{Object.assign(S,{size:1,from:0},o);if(o.cmp)S.cmp=o.cmp;else if(!RU().includes("A"))S.cmp="oa";draw()});
 $("cam").innerHTML=V.map(([t],i)=>`<button id="v-${i}" type="button">${t}</button>`).join("")+'<button id="zi" type="button" aria-label="Zoom in">+</button><button id="zo" type="button" aria-label="Zoom out">−</button>';
 V.forEach(([,a,e],i)=>$("v-"+i).onclick=()=>{S.az=a;S.el=e;S.zoom=1;draw()});
 const zoom=f=>{S.zoom=Math.max(.5,Math.min(4,S.zoom*f));draw()};
