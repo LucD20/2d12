@@ -40,15 +40,23 @@
      "v": "v0.0.922",
      "title": "The Build tab as an outline",
      "do": "Import a new **Ragde (level 1)** and **Aveline (level 1)** and open their Build tabs: open and fold headings, click a row, drag a row above another, right-click one; then give Aveline level 2 with Change level.",
-     "expect": "Ragde reads Folk (Push Through), Class (Channel Elements), Gates: Earth (Elemental Blast (Earth), Living Stone, Fault Line, Stonebind Grit), Fire (Elemental Blast (Fire), Heat Haze, Heat Shimmer). Each row shows a picture, the name and the Frequency; a click opens its card under it. Folk and Class numbers sit in one row each. Folds stay after the sheet redraws. At level 2, Aveline's Level 1 starts folded; the level-up window has the same rows, and its Talent filter works.",
-     "rev": 1
+     "expect": "Ragde reads Folk (Push Through), Class (Channel Elements, Gate Spells), Gates: Earth (Elemental Blast (Earth), Living Stone, Fault Line, Stonebind Grit), Fire (Elemental Blast (Fire), Heat Haze, Heat Shimmer). Each row shows a picture, the name and the Frequency; a click opens its card under it. Folk and Class numbers sit in one row each. Folds stay after the sheet redraws. At level 2, Aveline's Level 1 starts folded; the level-up window has nothing to choose (no class gives anything above level 1 for now).",
+     "rev": 2
     },
     {
      "id": "n919-build-lines",
      "v": "v0.0.919",
      "title": "Lines and smaller pictures on the Build tab",
-     "do": "Open the Build tab of **Tobin (level 1)** and **Ragde (level 1)**, in dark and light. On Ragde, hover the rows, open Fault Line's card, and drag Stonebind Grit above it. Press Choices, then open the class window by giving **Aveline (level 1)** level 2 with Change level, and type in its Talent search.",
-     "expect": "One thin line between two rows and under the numbers of Folk and Class, never two together and none against a heading. The pictures are smaller and in line with the name, the arrow and the Frequency. The lines stay right with a card open and after the drag. The windows have the same rows; the search hides the other Talents, with no line above the first one left.",
+     "do": "Open the Build tab of **Tobin (level 1)** and **Ragde (level 1)**, in dark and light. On Ragde, hover the rows, open Fault Line's card, and drag Stonebind Grit above it. Press Choices.",
+     "expect": "One thin line between two rows and under the numbers of Folk and Class, never two together and none against a heading. The pictures are smaller and in line with the name, the arrow and the Frequency. The lines stay right with a card open and after the drag. The window has the same rows.",
+     "rev": 1
+    },
+    {
+     "id": "n936-classes",
+     "v": "v0.0.936",
+     "title": "The Weaponmaster in creation; level 1 only",
+     "do": "Create a character (New character) with **Weaponmaster**, pressing nothing but the choices; then one with **Sorcerer: Fire Bloodline**. Open the **Paladin** and **Archer** class items. Give **Aveline (level 1)** level 2.",
+     "expect": "The Weaponmaster gives Body +1 and Instinct +1, and asks for Weapon Training (Master of One or Jack of Trades), 2 of 4 Fundamentals and a Skill Talent; its Modifiers are fixed at Arms +2, Power +1. The Sorcerer's are fixed at Power +2, Arms +1. No class shows anything at level 2 or higher, and Aveline gains no card at level 2.",
      "rev": 1
     },
     {
@@ -436,18 +444,10 @@
     },
     {
      "id": "n877-battering-charge",
-     "v": "v0.0.877",
-     "title": "Battering Charge: 2 squares, through Difficult Terrain, its Tier lines",
+     "v": "v0.0.936",
+     "title": "Through the Press: 2 squares, through Difficult Terrain, its Tier lines",
      "do": "When **Thaugrim (level 1)** Charges an enemy 2 squares away, then one behind an ally (his space on the line), then uses the Basic Attack from the Charge card on a Bloodied enemy; once, Basic Attack from the HUD.",
      "expect": "The picker accepts 2 squares and the line through the ally (1 extra square). The Charge's Basic Attack card shows \"On Tier 2 or 3, the target is Pushed 1\" and, on the Bloodied target, \"On Tier 3, the target is Prone\", with buttons; the HUD's Basic Attack shows neither. His Charge moves no farther than his Speed (no +2).",
-     "rev": 1
-    },
-    {
-     "id": "n874-combat-hallmark",
-     "v": "v0.0.874",
-     "title": "Combat Hallmark: chosen on a Rest, Signature, once a day Unfailing or 1 AP less",
-     "do": "Drop the Talent **Vicious Swing** (Features compendium) on **Thaugrim (level 1)**, click Rest and choose Vicious Swing in the Combat Hallmark window. In combat, use Vicious Swing; in the window that opens, pick \"It costs 1 AP less\". Use it again later, then Rest and use it again.",
-     "expect": "The Rest window lists only his Combat Talents. Vicious Swing rolls his Signature Modifier. The first use costs 1 AP (the dialog shows Use · 1 AP); the second asks nothing; after the Rest it asks again. \"It gains Unfailing\" instead: a Tier 1 keeps its Frequency.",
      "rev": 1
     },
     {
@@ -468,10 +468,10 @@
     },
     {
      "id": "n867-hold-the-hex",
-     "v": "v0.0.867",
-     "title": "Hold the Hex extends a Witch condition by 1 round",
-     "do": "When **Tirza (level 1)** has Riled the **Ash Acolyte** with Hexing Stare, use Hold the Hex on it and click its Extend button; later, move Tirza behind a wall (no Line of Effect to it).",
-     "expect": "Riled shows one more round left and the card reads \"Ash Acolyte ✓ Riled 2 +1 round\". When she loses Line of Effect, a line says the extension ends and Riled is back to its own time (or ends, if only the extra round was left).",
+     "v": "v0.0.936",
+     "title": "Hold the Hex extends everything one Witch Action gave",
+     "do": "When **Tirza (level 1)** has Riled the **Ash Acolyte** with Hexing Stare, use Lay a Hex, then Frays of Sleep on it (a Tier 1: Exhausted 1 and less damage). Use Hold the Hex on it, press Extend and pick Frays of Sleep; later, move Tirza behind a wall (no Line of Effect to it).",
+     "expect": "The window asks \"Which Action?\" and lists Hexing Stare and Frays of Sleep with what each gave. Both of Frays of Sleep's effects show one more round, Riled doesn't, and the card names both. When she loses Line of Effect, a line for each says the extension ends.",
      "rev": 1
     },
     {
@@ -523,11 +523,35 @@
      "rev": 1
     },
     {
+     "id": "n936-gate-spells",
+     "v": "v0.0.936",
+     "title": "Only the active Gate's spells",
+     "do": "Import a new **Ragde (level 1)**. In combat with an **Orc Warrior** and no Gate active, try Fault Line and Heat Shimmer. Activate the Earth Gate with Channel Elements and use Fault Line, then try Heat Shimmer; switch to the Fire Gate and use Heat Shimmer.",
+     "expect": "With no Gate both are refused: \"Gate Spells: they can't use Earth spells\" (or Fire spells). With the Earth Gate, Fault Line works and Heat Shimmer is refused. After the switch, Heat Shimmer works and Fault Line's Difficult Terrain stays on the map.",
+     "rev": 1
+    },
+    {
+     "id": "n936-weaponmaster",
+     "v": "v0.0.936",
+     "title": "Follow-Through and the Weaponmaster's lines",
+     "do": "Import a new **Thaugrim (level 1)**. In combat, Trip an **Orc Warrior**; on a Tier 2 or 3, press \"1 Boon\" on the card's Follow-Through line, then use Basic Attack on the orc. Do it again, but hit a **Goblin Sneak** instead. Then use Basic Attack on a Bloodied orc.",
+     "expect": "The button puts Follow-Through (Boon) on Thaugrim. The attack on the orc has 1 Boon, and 1d4! more on a Tier 2 or 3; then the Effect is gone. On the goblin there is no Boon and the Effect ends too. Against the Bloodied orc the card has \"You may roll against the target's Instinct DC instead of its Armor Defense\".",
+     "rev": 1
+    },
+    {
+     "id": "n936-fundamentals",
+     "v": "v0.0.936",
+     "title": "Press the Advantage and Second Wind",
+     "do": "Drop **Press the Advantage** and **Second Wind** (Features compendium) on **Thaugrim (level 1)**. Hit an **Orc Warrior** with Basic Attack until a Tier 2 and a Tier 3, pressing the Push of that Tier; then use Steel Yourself for 1 AP and press 3 Guard.",
+     "expect": "The Basic Attack's card offers Push 1 and Push 2; after the Push, Thaugrim is offered to follow in a straight line, no farther than the orc went. Steel Yourself's card has the line Second Wind with 3 Guard and 4 Guard; the first gives him 3 Guard.",
+     "rev": 1
+    },
+    {
      "id": "n885-ragde-notes",
      "v": "v0.0.885",
      "title": "Channel Elements at the start, the Gate lock, the Stone Slab, the burning square",
-     "do": "Start a combat with **Ragde (level 1)** in it: in the Start of the Encounter card, press Channel Elements and pick the Earth Gate. Then try Heat Haze and Heat Shimmer; use Fault Line 3 AP on an **Ash Acolyte** and let its Save settle; open Channel Elements' card; switch to the Fire Gate and Critical a creature; Tier 2 an Earth Blast on an **Ash Templar** that it Bloodies.",
-     "expect": "The row is ticked done and the next row starts, with no extra click; long row text wraps and \"More\" sits under it. Heat Haze is refused (\"can't use Heat Haze... Fire Gate\"); Heat Shimmer works. The Stone Slab button stays on the settled card. Channel Elements' Special sits under its own line, apart from the Fire Gate. The Critical's button reads \"[HT: Turn]: [V] 2 Fi\". The Tier 2 card doesn't show \"On Tier 3, Pushed 1\".",
+     "do": "Start a combat with **Ragde (level 1)** in it: in the Start of the Encounter card, press Channel Elements and pick the Earth Gate. Then try Heat Haze; use Fault Line 3 AP on an **Ash Acolyte** and let its Save settle; open Channel Elements' card; switch to the Fire Gate and Critical a creature; Tier 2 an Earth Blast on an **Ash Templar** that it Bloodies.",
+     "expect": "The row is ticked done and the next row starts, with no extra click; long row text wraps and \"More\" sits under it. Heat Haze is refused (\"can't use Heat Haze... Fire Gate\"). The Stone Slab button stays on the settled card. Channel Elements' Special sits under its own line, apart from the Fire Gate. The Critical's button reads \"[HT: Turn]: [V] 2 Fi\". The Tier 2 card doesn't show \"On Tier 3, Pushed 1\".",
      "rev": 1
     },
     {

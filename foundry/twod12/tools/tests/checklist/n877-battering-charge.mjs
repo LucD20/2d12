@@ -1,7 +1,7 @@
-// foundry/to-test.md, n877-battering-charge (v0.0.877): "Battering Charge: 2 squares, through Difficult Terrain, its Tier lines". (Do / Expect: see foundry/to-test.md.)
+// foundry/to-test.md, n877-battering-charge (v0.0.936, Rev 1): "Through the Press: 2 squares, through Difficult Terrain, its Tier lines". (Do / Expect: see foundry/to-test.md.)
 import { rag, check, needsEyes, done } from "./_rag.mjs";
 const K = await rag();
-const th = K.actor("Thaugrim (level 1)"), bc = K.own(th, "Battering Charge (Fighter)", "feature").system.rules;
+const th = K.actor("Thaugrim (level 1)"), bc = K.own(th, "Through the Press", "feature").system.rules;
 check("his Charge's line may be 2 squares and cross Difficult Terrain", bc.some(r => r.what === "chargeLine" && r.minSquares === 2 && r.throughDifficult && r.when.includes("action:name:charge")));
 const via = r => r.when.includes("action:name:basic-attack") && r.when.includes("action:via:charge");
 check('the Charge\'s Basic Attack gains "On Tier 2 or 3, the target is Pushed 1" with a button', bc.some(r => via(r) && r.line === "On Tier 2 or 3, the target is @Move[pushed|distance:1]{Pushed 1}."));

@@ -3540,7 +3540,7 @@
   "body": [
    {
     "label": "Attack",
-    "text": "Power vs. Instinct"
+    "text": "Power vs. Instinct DC"
    },
    {
     "label": "Tier 1",
@@ -5097,7 +5097,7 @@
   "body": [
    {
     "label": "Attack",
-    "text": "Power vs. Appeal"
+    "text": "Power vs. Appeal DC"
    },
    {
     "label": "Tier 1",
@@ -7632,7 +7632,7 @@
    },
    {
     "label": "Attack",
-    "text": "Arms vs. Instinct"
+    "text": "Arms vs. Instinct DC"
    },
    {
     "label": "Tier 2",

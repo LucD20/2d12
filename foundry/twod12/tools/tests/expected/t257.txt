@@ -1,8 +1,8 @@
 --- the class and the cards
 Level 1: Features: Shifting Aim, Darting Blade, Steady Draw, Harrying Shot | Hallmark Action: Quick Shots, Strafe | Hallmark Reaction: Slip Away, Snap Shot | Skill Talent
-Level 2: Escalation Hook: Thrill of the Kill | Encounter Pick: Volley, Covering Fire | Talent
-Level 3: Skill Talent
-Level 4: Stage Talent
+Level 2: 
+Level 3: 
+Level 4: 
 Light armor, Weapon +2 / Power +1, Speed +1: light 2 1 either 1
 Quick Shots' Tiers: +Mod / 2[W]+Mod / 3[W]+Mod | traits: archer,arms,projectile,ranged,strike,weapon | Critical: You make a [Projectile, Ranged] @Use[Basic Attack|ap:0|label:Basic Attack].
 Snap Shot and Slip Away: Snap Shot interrupt entering | Slip Away trigger turnEnd | Volley: burst 3 @Condition[prone|crit:yes]

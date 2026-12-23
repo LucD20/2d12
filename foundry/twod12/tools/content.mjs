@@ -502,7 +502,6 @@ const sec = (id, title, kind, o = {}) => ({ id, title, kind, mode: o.mode ?? "ch
 // Skill Talent; level 2: the Escalation hook (Kindled Wrath), an Encounter Pick, the Escalation 4 ability, a Talent; level 3: a second Art, the
 // Escalation 6 ability, a Skill Talent; level 4 (not written yet): a Stage Talent. The Talent slots stay empty (Talents set aside). The rung of an
 // Escalation ability is its section's title ("Escalation 2 Ability": escblock.mjs passiveThreshold). Modifiers fixed: Weapon +1, Power +2.
-const PAL_ENC = ["Bulwark of Faith", "Consecrated Ground", "Word of Radiance"];
 add("classes", "class", "Paladin", "icons/svg/angel.svg", {
   description: "<p>You stand in front so the others can stand back. A holy warrior who judges a foe before their god, shields the allies near them, and, when the fight has built long enough, brings all of it down in one blow.</p>", category: "Class", flavor: "Your god's strength flows through your weapon and your hands.",
   // Pack R (v0.0.243; book, Chapter 4 and the class stat block): high 20 / low 10; v0.0.527 (Lucas, 2026-11-26: "Health +½"): high 30 / low 15; v0.0.408: the Stage steps 0 until the book writes them; Rally 6 (+ 1 / 2 / 3 / 4 by Stage).
@@ -510,22 +509,21 @@ add("classes", "class", "Paladin", "icons/svg/angel.svg", {
   // core rework batch 3 (H1, book, Chapter 5): every class chooses its Modifier order (+2 / +1 either way).
   modHigh: 2, modLow: 1, modOrder: "either", armorTraining: "heavy", defensePoints: 3, features: [],
   // batch 5 (Lucas, 2026-11-25): the Arts and the Escalation abilities (Passives and Reckoning) left the class; level 3 keeps only its Skill Talent.
-  repertoire: U(PAL_ENC), escPassives: [], escActives: [],
+  repertoire: [], escPassives: [], escActives: [],
   levels: [
     { sections: [sec("pal1attr", "Attribute increases", "attr", { pairs: [["body", "appeal"], ["mind", "instinct"]] }), sec("pal1core", "Features", "items", { mode: "granted", items: U(["Judge", "Smite", "Sworn Blade", "Drawing Light"]) }),
       sec("pal1hall", "Hallmark Action", "items", { items: U(["Binding Light", "Lay On Hands"]), quick: U(["Binding Light"]) }), sec("pal1react", "Hallmark Reaction", "items", { items: U(["Shield of Faith", "Rebuke"]), quick: U(["Shield of Faith"]) }),
       sec("pal1skill", "Skill Talent", "talent")] },
-    { sections: [sec("pal2hook", "Escalation Hook", "items", { mode: "granted", items: U(["Kindled Wrath"]) }), sec("pal2enc", "Encounter Pick", "items", { items: U(PAL_ENC), quick: U(["Bulwark of Faith"]) }),
-      sec("pal2tal", "Talent", "talent")] },
-    { sections: [sec("pal3skill", "Skill Talent", "talent")] },
-    { sections: [sec("pal4tal", "Stage Talent", "talent")] }   // level 4 (the Apex, Stage 1) is not written yet
+    // v0.0.936 (Lucas, 2026-12-23: "technically removed till we iron level 1 out"): the levels above 1 give nothing; their cards stay in the compendium
+    // (what each gave: book/rules-src/set-aside/class-levels-above-1.md)
+    { sections: [] }, { sections: [] }, { sections: [] }
   ]
 });
 // v0.0.411 (pack F3; book, the Archer by Level, 2026-11-16): the redesigned Archer of Stage 0, the Paladin's shape: level 1 Shifting Aim and Darting
 // Blade, a Hallmark Action (Quick Shots or Strafe), a Hallmark Reaction (Slip Away or Snap Shot), an Art (Footwork, Trick Shots, Spotter), the
 // Escalation 2 ability, a Skill Talent; level 2 Thrill of the Kill, an Encounter Pick (Volley, Hit and Run, Covering Fire), the Escalation 4 ability,
 // a Talent; level 3 a second Art, the Escalation 6 ability, a Skill Talent. Light Armor Training (was Medium); no quarry.
-const ARC_ENC = ["Volley", "Covering Fire"];   // v0.0.535 (Lucas, 2026-11-27): Hit and Run removed ("too complex and none of the pregens use it")
+
 add("classes", "class", "Archer", "icons/svg/target.svg", {
   description: "<p>An Archer fights from a distance and never stands still: many small hits, a knife for the foe who gets close, and gone again.</p>", category: "Class", flavor: "You were made for the shot no one else would take.",
   // Pack R (v0.0.243): high 16 / low 8; v0.0.527 (Lucas, 2026-11-26: "Health +½"): high 24 / low 12; v0.0.408: the Stage steps 0 until the book writes them; Rally 5 (+ 1 / 2 / 3 / 4 by Stage).
@@ -533,15 +531,14 @@ add("classes", "class", "Archer", "icons/svg/target.svg", {
   // core rework batch 3 (H1, book, Chapter 5): every class chooses its Modifier order (+2 / +1 either way). v0.0.411: Light Armor Training.
   modHigh: 2, modLow: 1, modOrder: "either", armorTraining: "light", defensePoints: 1, speedMod: 1, features: [],
   // batch 5 (Lucas, 2026-11-25): the Arts and the Escalation Passives left the class; level 3 keeps only its Skill Talent.
-  repertoire: U(ARC_ENC), escPassives: [], escActives: [],
+  repertoire: [], escPassives: [], escActives: [],
   levels: [
     { sections: [sec("arc1attr", "Attribute increases", "attr", { pairs: [["body", "instinct"], ["mind", "appeal"]] }), sec("arc1core", "Features", "items", { mode: "granted", items: U(["Shifting Aim", "Darting Blade", "Steady Draw", "Harrying Shot"]) }),
       sec("arc1hall", "Hallmark Action", "items", { items: U(["Quick Shots", "Strafe"]), quick: U(["Quick Shots"]) }), sec("arc1react", "Hallmark Reaction", "items", { items: U(["Slip Away", "Snap Shot"]), quick: U(["Snap Shot"]) }),
       sec("arc1skill", "Skill Talent", "talent")] },
-    { sections: [sec("arc2hook", "Escalation Hook", "items", { mode: "granted", items: U(["Thrill of the Kill"]) }), sec("arc2enc", "Encounter Pick", "items", { items: U(ARC_ENC), quick: U(["Volley"]) }),
-      sec("arc2tal", "Talent", "talent")] },
-    { sections: [sec("arc3skill", "Skill Talent", "talent")] },
-    { sections: [sec("arc4tal", "Stage Talent", "talent")] }   // level 4 (the Apex, Stage 1) is not written yet
+    // v0.0.936 (Lucas, 2026-12-23: "technically removed till we iron level 1 out"): the levels above 1 give nothing; their cards stay in the compendium
+    // (what each gave: book/rules-src/set-aside/class-levels-above-1.md)
+    { sections: [] }, { sections: [] }, { sections: [] }
   ]
 });
 
@@ -550,7 +547,7 @@ add("classes", "class", "Archer", "icons/svg/target.svg", {
 // a Miss (the Escalation hook, Bronze) and a Talent (its Encounter Pick is not written yet). Starting Mastery 5 with a Light weapon: Dirty Fighting's
 // modact mastery rule (the Archer's Shifting Aim precedent), so pc() takes start: "Dirty Fighting".
 add("classes", "class", "Scoundrel", "icons/svg/daze.svg", {
-  description: "<p>You don't fight fair, and you don't fight quiet. A frontline rogue with a quick blade and a quicker mouth: you stand in the foe's face, mock it until it swings wild, and cut it wherever it isn't looking. (A playtest trial: only level 1 is written, with level 2's Escalation hook.)</p>", category: "Class", flavor: "Every edge your friends give you becomes another wound.",
+  description: "<p>You don't fight fair, and you don't fight quiet. A frontline rogue with a quick blade and a quicker mouth: you stand in the foe's face, mock it until it swings wild, and cut it wherever it isn't looking. (A playtest trial: only level 1 is written.)</p>", category: "Class", flavor: "Every edge your friends give you becomes another wound.",
   choiceA: ["appeal", "instinct"], choiceB: ["body", "mind"], healthHigh: 28, healthLow: 14, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 6,
   modHigh: 2, modLow: 1, modOrder: "either", armorTraining: "medium", defensePoints: 2, speedMod: 0, features: [],
   repertoire: [], escPassives: [], escActives: [],
@@ -558,8 +555,9 @@ add("classes", "class", "Scoundrel", "icons/svg/daze.svg", {
     { sections: [sec("sco1attr", "Attribute increases", "attr", { pairs: [["appeal", "instinct"], ["body", "mind"]] }), sec("sco1core", "Features", "items", { mode: "granted", items: U(["Dirty Fighting", "Gang Up", "Low Blow", "Needling Word"]) }),
       sec("sco1hall", "Hallmark Action", "items", { items: U(["Get Under Its Skin", "Cheap Distraction"]), quick: U(["Get Under Its Skin"]) }), sec("sco1react", "Hallmark Reaction", "items", { items: U(["Take the Opening", "Heckle"]), quick: U(["Heckle"]) }),
       sec("sco1skill", "Skill Talent", "talent")] },
-    { sections: [sec("sco2hook", "Escalation Hook", "items", { mode: "granted", items: U(["Swing and a Miss"]) }), sec("sco2tal", "Talent", "talent")] },
-    { sections: [] }, { sections: [] }   // levels 3 and 4 are not written yet
+    // v0.0.936 (Lucas, 2026-12-23: "technically removed till we iron level 1 out"): the levels above 1 give nothing; their cards stay in the compendium
+    // (what each gave: book/rules-src/set-aside/class-levels-above-1.md)
+    { sections: [] }, { sections: [] }, { sections: [] }
   ]
 });
 
@@ -570,7 +568,7 @@ add("classes", "class", "Scoundrel", "icons/svg/daze.svg", {
 add("classes", "class", "Sorcerer: Fire Bloodline", "icons/svg/fire.svg", {
   description: "<p>You didn't learn magic: you were born with it. A dragon's fire runs in your veins; every flame you cast leaves its heat in you, and you choose when to let it all out. Your own fire can't burn you. (A playtest trial: only level 1 is written.)</p>", category: "Class", flavor: "The heat in your blood is yours to spend.",
   choiceA: ["appeal", "mind"], choiceB: ["body", "instinct"], healthHigh: 24, healthLow: 12, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 5,
-  modHigh: 2, modLow: 1, modOrder: "either", armorTraining: "light", defensePoints: 1, speedMod: 0, features: [],
+  modHigh: 2, modLow: 1, modOrder: "power", armorTraining: "light", defensePoints: 1, speedMod: 0, features: [],
   repertoire: [], escPassives: [], escActives: [],
   levels: [
     { sections: [sec("sor1attr", "Attribute increases", "attr", { pairs: [["appeal", "mind"], ["body", "instinct"]] }), sec("sor1core", "Features", "items", { mode: "granted", items: U(["Fireblood", "Stoke", "Unburnt"]) }),

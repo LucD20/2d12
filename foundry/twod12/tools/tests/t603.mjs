@@ -10,8 +10,9 @@ const Flat = globalThis.Roll; let turns = 0, low = 1;
 globalThis.Roll = class extends Flat { async evaluate() { A.face = low + (++turns % 2); return super.evaluate(); } };
 
 console.log("--- a Save's Tier gives its Effects and its text's");
-const run = async (caster, action, target, dc) => {
+const run = async (caster, action, target, dc, gate = "") => {
   const c = K.actor(caster), t = K.actor(target);
+  if (gate) await K.give(c, gate, { origin: c });   // v0.0.936: a Gate's spells ask for that Gate active (Gate Spells)
   await A.fight(c, t); A.turnOf(c); A.target(t);
   const n = K.messages.length;
   await AX.useAction(c, K.own(c, action, "action"), {}); await A.settle();
@@ -22,10 +23,10 @@ const run = async (caster, action, target, dc) => {
 };
 const a1 = await run("Ash Acolyte", "Anoint in Ash", "Thaugrim (level 1)", 60);
 check("Anoint in Ash, a Tier 1: Anointed in Ash", a1.tier === 1 && a1.fx.join() === "Anointed in Ash", a1);
-const s1 = await run("Ragde (level 1)", "Stonebind Grit", "Ash Templar", 60);
+const s1 = await run("Ragde (level 1)", "Stonebind Grit", "Ash Templar", 60, "Living Stone (Earth Gate)");
 check("Stonebind Grit, a Tier 1: Hindered and its Steadiness −2, 2 rounds each", s1.tier === 1 && s1.fx.length === 2 && s1.fx[0] === "Hindered" && /^Stonebind Grit \(2 rounds\)/.test(s1.fx[1]) && s1.rounds.every(r => r === 2), s1);
 low = 9;
-const s3 = await run("Ragde (level 1)", "Stonebind Grit", "Ash Templar", 1);
+const s3 = await run("Ragde (level 1)", "Stonebind Grit", "Ash Templar", 1, "Living Stone (Earth Gate)");
 low = 1;
 check("a Tier 3: nothing", s3.tier === 3 && s3.fx.length === 0, s3);
 check("a Tier's Effects written after a movement wait for it", I.saveTierChips("@Condition[prone]{Prone} and @Effect[X]{Y}. @Move[slid 1] then @Effect[Z]{W}").join() === "@Condition[prone],@Effect[X]");

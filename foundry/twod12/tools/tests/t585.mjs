@@ -51,9 +51,14 @@ check("a player's click: the GM writes it", /registerSocketHandler\("extendEffec
 check("checked after moves, walls and turns", /Hooks\.on\("moveToken"/.test(ex) && /"createWall", "updateWall", "deleteWall"/.test(ex) && /Hooks\.on\("updateCombat"/.test(ex));
 check("no card name in the module", !/Hold the Hex/.test(ex.replace(/^\/\/.*$/gm, "")));
 
+const E = (name, actionName) => ({ name, flags: { twod12: { cause: { actionName } } } });
+const g = EX.byAction([E("Hindered", "Stonebind Grit"), E("Riled 1", "Hexing Stare"), E("Steadiness", "Stonebind Grit"), E("X", ""), E("Y", "")]);
+check("v0.0.936: grouped by the Action that gave them; one with no Action alone", JSON.stringify(g.map(x => [x.name, x.list.map(e => e.name)])) === JSON.stringify([["Stonebind Grit", ["Hindered", "Steadiness"]], ["Hexing Stare", ["Riled 1"]], ["X", ["X"]], ["Y", ["Y"]]]), g);
+check("the whole group is extended", /for \(const fx of group\.list\)/.test(ex));
+
 console.log("--- 3. Hold the Hex");
 const hh = JSON.parse(fs.readFileSync(new URL("packs/_source/actions/hold-the-hex.action.json", ROOTURL), "utf8"));
-check("its Effect is the button", /^@Extend\[witch\|rounds:1\|loe:yes\]\{Extend\} that condition or effect by 1 round\. If you lose Line of Effect/.test(hh.system.versions[0].effects), hh.system.versions[0].effects);
+check("its Effect is the button", /^@Extend\[witch\|rounds:1\|loe:yes\]\{Extend\} everything that \[Witch\] Action applied to the target by 1 round \(once per application\)\. If you lose Line of Effect/.test(hh.system.versions[0].effects), hh.system.versions[0].effects);
 check("gold", hh.system.automation === "gold");
 
 console.log(fails ? `${fails} failed` : "all ok");

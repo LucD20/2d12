@@ -3,13 +3,10 @@ Actions: 110 | lines missing from a face: none
 e.g. Smite: Smite dice | Attack | # 2 AP | Tier 1 | Tier 2 | Tier 3 | # 3 AP | Afterglow
 e.g. Lantern of Faith (Modes): # Kindle | Effect | # Reveal | Effect | # Glare | Save | Tier 1 or 2
 --- 2. the same lines as the book's card (book/cards/structure.json)
-the same lines: 107 of 110 | not in the book: none
+the same lines: 108 of 110 | not in the book: none
 Channel Elements:
     Foundry # Earth Gate | Effect | # Fire Gate | Effect | Special
     book    Effect | Special
-Heat Haze:
-    Foundry Save | # 0 AP | Effect | # 1 AP | Tier 1 | Tier 2 | Tier 3 | Effect
-    book    Requirement | Save | # 0 AP | Effect | # 1 AP | Tier 1 | Tier 2 | Tier 3 | Effect
 Living Stone:
     Foundry Interrupt | Effect
     book    Passive | Special

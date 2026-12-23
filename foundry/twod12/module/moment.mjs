@@ -295,7 +295,7 @@ export async function blockedWhy(actor, item, { downOk = false } = {}) {
   if (f?.faded) return f.why || "spent";
   if (isDown(actor) && !downOk && !isLastGasp(item)) return "Down";
   { const why = reactionsOffWhy(actor); if (why) return why; }   // v0.0.314 (book, Ch. 8, Staggered (Reactions)); v0.0.749: "Staggered: they can't use a Reaction"
-  { const why = useBlockedWhy(actor, { traits: item.system?.traits ?? new Set(), name: actionSlugOf(item), freq: item.system?.frequency ?? "" });   // E1: Staggered (Round) blocks a Round Reaction
+  { const why = useBlockedWhy(actor, { traits: item.system?.traits ?? new Set(), name: actionSlugOf(item), freq: item.system?.frequency ?? "", ranks: item.system?.ranks ?? "" });   // E1: Staggered (Round) blocks a Round Reaction
     if (why) return why; }
   try {
     const C = await import("./combat.mjs"), c = game.combat?.started ? C.combatantOf(actor, game.combat) : null;

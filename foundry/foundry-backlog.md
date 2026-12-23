@@ -2,22 +2,29 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.920**. Tests: `node tools/tests/run.mjs` (600 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.936**. Tests: `node tools/tests/run.mjs` (611 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
 ## THE CLASS PAGES' SYNC (the book merged into main 2026-12-23 from `pack-kineticist-doc`; Foundry follows in its own pack)
 
-- [ ] **The audit's card wording (2026-12-23):** `tools/party1-playtest.mjs` still has the old text of Through the Press, Brutish Grip, Living Stone, Feed on Misery, Weapon Infusion and "Fighter Feature". Dirty Fighting, Cheap Distraction (Dazed without a duration), Take Aim and Ricochet come from the book's JSON: they ship with the next version. "Power vs. Instinct DC" needs `vsKey` (`tools/cardgen.mjs`) to accept "<Attribute> DC" first (Harrying Shot, Needling Word, Sweep the Legs).
+- [x] **(v0.0.936)** **The audit's card wording (2026-12-23):** `tools/party1-playtest.mjs` still has the old text of Through the Press, Brutish Grip, Living Stone, Feed on Misery, Weapon Infusion and "Fighter Feature". Dirty Fighting, Cheap Distraction (Dazed without a duration), Take Aim and Ricochet come from the book's JSON: they ship with the next version. "Power vs. Instinct DC" needs `vsKey` (`tools/cardgen.mjs`) to accept "<Attribute> DC" first (Harrying Shot, Needling Word, Sweep the Legs).
 - [ ] **The audit's rules (2026-12-23), book first:** climbing makes Actions Doomed (the Climb Action and the Climb Feature aside); Raised Shield's bonus is named Item (outside the 4); Dying and Shattered: one Check for the higher damage; a Fading condition that comes twice keeps both countdowns (t351 skips the lower); the Sorcerer's Modifiers fixed at Power +2, Arms +1; Mind Needle loses Innate; Through the Press lowers Charge's Speed to 2; Stoke's stacks go when the spell resolves; at 0 AP, only a 0R Last Gasp.
-- [ ] **Not released yet:** this branch's v0.0.922 was never published (`pack-light-sheet` released another v0.0.922). It ships with the first version made after `main` and `pack-light-sheet` are joined, under a number above every release. Publishing from `main` alone would take the new look away.
-- [ ] **The Fighter is the Weaponmaster:** the class, Weapon Training, Follow-Through, the Basic Attack's Bloodied line, Combat Hallmark at level 2, Through the Press (was Battering Charge (Fighter)).
-- [ ] **The Kineticist:** only the active Gate's spells can be cast. Heat Haze prints its Requirement in the book, not in Foundry; Living Stone is written differently (t260 lists both).
+- [x] **(v0.0.936: shipped with it)** **Not released yet:** this branch's v0.0.922 was never published (`pack-light-sheet` released another v0.0.922). It ships with the first version made after `main` and `pack-light-sheet` are joined, under a number above every release. Publishing from `main` alone would take the new look away.
+- [x] **(v0.0.936)** **The Fighter is the Weaponmaster:** the class, Weapon Training, Follow-Through, the Basic Attack's Bloodied line, Combat Hallmark at level 2, Through the Press (was Battering Charge (Fighter)).
+- [x] **(v0.0.936: Gate Spells, a `limits` rule on `action:path`; Living Stone stays one Action with its passive line)** **The Kineticist:** only the active Gate's spells can be cast. Heat Haze prints its Requirement in the book, not in Foundry; Living Stone is written differently (t260 lists both).
 - [ ] **Chapter 10 (2026-12-23), what Foundry lacks:** Mastery for a Path or a School and the ranks it gives; the Overcast cap (Escalation minus 1); Surge outside an encounter equal to Momentum; an NPC caster's Surge; [Woven] and [Sustained]; [Spell] bringing [Magical]; Single Gate's bonus rank only from rank 2. **Audit first what exists** (EFFECTS-PROTOCOL).
 - [ ] **Spells known = one for each rank, Paths and Schools together** (magic-design 159): the classes' spell picks (Sorcerer 2, Witch 3, Kineticist 2 or 1) and Party 1's casters.
 - [ ] **The Path Glamour is Veil:** `glamour` in `module/config.mjs`, `module/util.mjs`, `styles/tokens.css` and `styles/primitives.css`.
-- [ ] **Levels above 1** (Lucas, 2026-12-23: "technically removed till we iron level 1 out"): the classes stop giving what comes above level 1 (Swing and a Miss, Combat Hallmark...). Keep the cards to bring back; follow the book's pages.
-- [ ] **The rest of the class audit (commit 9089af3):** compare the cards of `book/cards/stage0/` with Foundry's.
+- [x] **(v0.0.936; the old levels are in `tools/tests/class-levels-fixture.json` and the book's `set-aside/`)** **Levels above 1** (Lucas, 2026-12-23: "technically removed till we iron level 1 out"): the classes stop giving what comes above level 1 (Swing and a Miss, Combat Hallmark...). Keep the cards to bring back; follow the book's pages.
+- [x] **(v0.0.936: compared card by card)** **The rest of the class audit (commit 9089af3):** compare the cards of `book/cards/stage0/` with Foundry's.
+
+- [ ] **Extensions to propose to Lucas (the Effects gate; by hand until then):**
+  - `rollChoice` with another Defense ("roll against the Instinct DC"): the Weaponmaster's Basic Attack.
+  - `startingMastery` with any weapon, and a count: Master of One, Jack of Trades; and "Light Melee weapon or shield" (the Scoundrel).
+  - `target:negative-effect` (every condition but Empowered and Quickened, and the Effects marked negative): Feed on Misery.
+  - The weapon's traits read by `actionLine`: the Archer's Steady Draw is for a [Projectile, Ranged] Basic Attack only.
+- [ ] **Painted icons** for Follow-Through, Weaponmaster's Basic Attack, Master of One, Jack of Trades, Press the Advantage, Second Wind and Gate Spells (they use Foundry's icons; Lucas sees a sheet first).
 
 ## THE DAMAGE ICONS (Lucas, 2026-12-22: "I am not a big fan of the damage subtypes icons in foundry"; v0.0.924, `pack-light-sheet`; not tried in Foundry)
 

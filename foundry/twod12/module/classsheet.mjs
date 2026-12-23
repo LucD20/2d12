@@ -44,7 +44,6 @@ export function stageRows(sys = {}) {
     { k: "Health, high", cells: hp(hh, "stepHigh"), field: "High" },
     { k: "Health, low", cells: hp(hl, "stepLow"), field: "Low" },
     { k: "Rally Points", cells: [1, 2, 3, 4].map(n => String(r + n)) },
-    { k: "Class upgrades", cells: ["—", "choose 2 at level 4", "choose 2 at level 8", "choose 2 at level 12"] },
     { k: "Stage increases", cells: ["—", "+1 to two Attributes", "—", "+1 to two Attributes"] }
   ];
 }
@@ -58,8 +57,6 @@ export function sharedRows(sys = {}, level = 1) {
   if (level === 1) rows.push({ k: "Skills", v: "3 skill points and two Knowledge subjects" });
   else if (level % 2) rows.push({ k: "Skill point", v: "one" });
   if ([3, 7, 11, 15].includes(level)) rows.push({ k: "Art", v: "one, from a skill's list or the folk's list" });
-  if (level === 4) rows.push({ k: "Apex", v: "the class's Escalation ability" });
-  if ([4, 8, 12].includes(level)) rows.push({ k: "Class upgrades", v: "choose two from the class's list" });
   return rows;
 }
 
@@ -177,7 +174,7 @@ function stageHtml(m) {
       const k = r.field === "High" ? "High" : "Low", base = r.field === "High" ? "healthHigh" : "healthLow";
       return `<tr><th>${esc(r.k)}</th><td>${numHtml(`system.${base}`, s[base], `Health, ${k.toLowerCase()}, Stage 0`)}</td>${[1, 2, 3].map(n => `<td><span class="is-mu">+</span> <input class="is-in" type="number" step="1" min="0" name="system.step${k}${n}" value="${Number(s[`step${k}${n}`]) || ""}" placeholder="?" aria-label="Health, ${k.toLowerCase()}, Stage ${n} step"></td>`).join("")}</tr>`;
     }
-    return `<tr><th>${esc(r.k)}</th>${r.cells.map((c, i) => `<td class="${c === "not written" ? "nw" : ""}">${i === 0 && r.k !== "Class upgrades" && r.k !== "Stage increases" ? `<b>${esc(c)}</b>` : esc(c)}</td>`).join("")}</tr>`;
+    return `<tr><th>${esc(r.k)}</th>${r.cells.map((c, i) => `<td class="${c === "not written" ? "nw" : ""}">${i === 0 && r.k !== "Stage increases" ? `<b>${esc(c)}</b>` : esc(c)}</td>`).join("")}</tr>`;
   }).join("");
   return `<h2 class="is-h">By Stage</h2><table class="is-st"><thead>${head}</thead><tbody>${body}</tbody></table>`;
 }

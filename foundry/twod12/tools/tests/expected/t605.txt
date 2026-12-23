@@ -19,12 +19,12 @@ Single Gate, Earth gives: Elemental Blast (Earth) (earth), Living Stone (earth),
 the level's model: groups 0 / 2 done false | Chosen
 every card it names: Elemental Blast (Earth), Living Stone, Fault Line, Stonebind Grit, Elemental Blast (Fire), Heat Haze, Heat Shimmer
 --- creation, Level 1 | missing: Gates: Dual Gate or Single Gate
-Kineticist Level 1 Class Kineticist Channel Elements At-will Gates Dual Gate Single Gate Dual Gate: two Gates. Single Gate: one Gate, and with it 1 more starting Surge, 1 rank higher in that Path for Overcast, and 2 uses an encounter of its Encounter ability.
+Kineticist Level 1 Class Kineticist Channel Elements At-will Gate Spells Gates Dual Gate Single Gate Dual Gate: two Gates. Single Gate: one Gate, and with it 1 more starting Surge, 1 rank higher in that Path for Overcast, and 2 uses an encounter of its Encounter ability.
 Single Gate, Earth | missing: Spells 0 / 2
-Kineticist Level 1 Class Kineticist Channel Elements At-will Gates Spells 0 / 2 Dual Gate Single Gate Dual Gate: two Gates. Single Gate: one Gate, and with it 1 more starting Surge, 1 rank higher in that Path for Overcast, and 2 uses an encounter of its Encounter ability. Earth Fire 1 / 1 · Air and Water are not written yet Choose 2 spells from your Gate. Only 2 are written for Earth. Earth Elemental Blast (Earth) At-will Living Stone Encounter Fault Line Round Stonebind Grit Round
+Kineticist Level 1 Class Kineticist Channel Elements At-will Gate Spells Gates Spells 0 / 2 Dual Gate Single Gate Dual Gate: two Gates. Single Gate: one Gate, and with it 1 more starting Surge, 1 rank higher in that Path for Overcast, and 2 uses an encounter of its Encounter ability. Earth Fire 1 / 1 · Air and Water are not written yet Choose 2 spells from your Gate. Only 2 are written for Earth. Earth Elemental Blast (Earth) At-will Living Stone Encounter Fault Line Round Stonebind Grit Round
 a row clicked twice, a mark once | missing: nothing | the step line: 3 Level 1 Earth
 Quick build on the Kineticist: {"kin1gates/mode":["dual"],"kin1gates/groups":["earth","fire"],"kin1gates":["Fault Line","Stonebind Grit","Heat Shimmer"]} | missing at Level 1: nothing | the first class's Quick build still completes: true
-Create gives: Channel Elements, Elemental Blast (Earth) (earth), Living Stone (earth), Elemental Blast (Fire) (fire), Heat Haze (fire), Fault Line (earth), Stonebind Grit (earth), Heat Shimmer (fire), Hidden Ways
+Create gives: Channel Elements, Gate Spells, Elemental Blast (Earth) (earth), Living Stone (earth), Elemental Blast (Fire) (fire), Heat Haze (fire), Fault Line (earth), Stonebind Grit (earth), Heat Shimmer (fire), Hidden Ways
 the rows: no cost box, no Passive: true | the diamond before the picture: true | labels of 3 words at most: true
 Ragde's record: {"kin1gates":["Fault Line","Stonebind Grit","Heat Shimmer"],"kin1gates/mode":["dual"],"kin1gates/groups":["earth","fire"]}
 Ragde's cards: Elemental Blast (Earth) (earth), Living Stone (earth), Elemental Blast (Fire) (fire), Heat Haze (fire), Fault Line (earth), Stonebind Grit (earth), Heat Shimmer (fire)

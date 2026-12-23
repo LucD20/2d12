@@ -1,9 +1,9 @@
 --- the packs
 removed names: 26 | none left in the packs: true | all kept as deprecated: true
 --- the classes
-Paladin: no Escalation lists: true | sections: 1: Attribute increases, Features, Hallmark Action, Hallmark Reaction, Skill Talent | 2: Escalation Hook, Encounter Pick, Talent | 3: Skill Talent | 4: Stage Talent
+Paladin: no Escalation lists: true | sections: 1: Attribute increases, Features, Hallmark Action, Hallmark Reaction, Skill Talent | 2:  | 3:  | 4: 
   no removed section id: true
-Archer: no Escalation lists: true | sections: 1: Attribute increases, Features, Hallmark Action, Hallmark Reaction, Skill Talent | 2: Escalation Hook, Encounter Pick, Talent | 3: Skill Talent | 4: Stage Talent
+Archer: no Escalation lists: true | sections: 1: Attribute increases, Features, Hallmark Action, Hallmark Reaction, Skill Talent | 2:  | 3:  | 4: 
   no removed section id: true
 --- the pregens (the sheets)
 Aveline (level 1): level 1 | nothing removed: true | picks: 1: pal1hall,pal1react | Push Through, Judge, Smite, Sworn Blade, Drawing Light, Binding Light, Shield of Faith, Thwart Cut
@@ -13,6 +13,6 @@ Kaela (level 1): level 1 | nothing removed: true | picks: 1: sor1hall,sor1spells
 Tobin (level 1): level 1 | nothing removed: true | picks: 1: sco1hall,sco1react | Quick Study, Dirty Fighting, Gang Up, Low Blow, Needling Word, Get Under Its Skin, Heckle, Gap Thrust
 Tobin (level 1, Cheap Distraction): level 1 | nothing removed: true | picks: 1: sco1hall,sco1react | Quick Study, Dirty Fighting, Gang Up, Low Blow, Needling Word, Cheap Distraction, Take the Opening, Gap Thrust
 Durnik Hearthguard (level 1): level 1 | nothing removed: true | picks: 1: pal1hall,pal1react | Rooted Line, Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Shield of Faith, Shield Wall
-Thaugrim (level 1): level 1 | nothing removed: true | picks: 1: fig1fund | Stone Blood, Combat Hallmark, Fundamentals, Battering Charge (Fighter), Brutish Grip, Raven's Beak
+Thaugrim (level 1): level 1 | nothing removed: true | picks: 1: wm1train,wm1fund | Stone Blood, Follow-Through, Weaponmaster's Basic Attack, Master of One, Through the Press, Brutish Grip, Raven's Beak
 Tirza (level 1): level 1 | nothing removed: true | picks: 1: wit1spells | Quick Study, Hexing Stare, Lay a Hex, Hold the Hex, Feed on Misery, Mind Needle, Crooked Step, Borrowed Pace, Frays of Sleep
-Ragde (level 1): level 1 | nothing removed: true | picks: 1: kin1gates,kin1gates/mode,kin1gates/groups | Push Through, Channel Elements, Elemental Blast (Earth), Living Stone, Elemental Blast (Fire), Heat Haze, Fault Line, Stonebind Grit, Heat Shimmer
+Ragde (level 1): level 1 | nothing removed: true | picks: 1: kin1gates,kin1gates/mode,kin1gates/groups | Push Through, Channel Elements, Gate Spells, Elemental Blast (Earth), Living Stone, Elemental Blast (Fire), Heat Haze, Fault Line, Stonebind Grit, Heat Shimmer

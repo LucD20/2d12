@@ -1,12 +1,17 @@
 // Playtest Party 1 (2026-12-15; book/playtest-drafts/party-1.md):
-// Draft classes (Fighter, Witch, Kineticist), their features/spells/talents in Structure v2,
+// Draft classes (Weaponmaster, Witch, Kineticist), their features/spells/talents in Structure v2,
 // and the 4 converted Level-1 PCs (Durnik Hearthguard, Thaugrim, Tirza, Ragde) — armor since v0.0.893 (Lucas, 2026-12-21: "assign the best for each").
+import { readFileSync } from "node:fs";
 import { uuidOf } from "./ids.mjs";
+import { slugOf } from "../module/facts.mjs";
+/** The Actions Follow-Through follows (their slugs): four Basic Actions and every Weapon Technique of the book's gear cards. */
+const TECHNIQUES = JSON.parse(readFileSync(new URL("../../../book/cards/stage0/gear.json", import.meta.url), "utf8")).cards.filter(c => c.category === "Weapon Technique").map(c => c.name);
+const FOLLOW_THROUGH = ["Feint", "Grab", "Shove", "Trip", ...TECHNIQUES].map(slugOf);
 export const PARTY1_CARDS = [
-  /* ------------------------------------------------------------------ Fighter (Thaugrim) */
+  /* ------------------------------------------------------------------ Weaponmaster (Thaugrim) */
   {
     name: "Combat Hallmark",
-    category: "Fighter Feature",
+    category: "Weaponmaster Feature",
     level: 1,
     structure: 2,
     flavor: "You drill one move until your hands find it without thought.",
@@ -14,36 +19,77 @@ export const PARTY1_CARDS = [
       { label: "Passive", text: "When you finish a Rest, choose one of your Combat Talents as your **Combat Hallmark**. You use your **Signature Modifier** for its rolls and DCs." },
       { label: "Daily", text: "When you use your Combat Hallmark, before rolling, choose one: the Action gains the [Unfailing] trait; or if it costs more than 1 AP, reduce its cost by 1 AP (a Reaction is reduced to 0R)." }
     ],
-    foundry: { img: "icons/svg/sword.svg", folder: "Fighter (Playtest)", automation: "gold", choosesOnRest: "combat",
+    foundry: { img: "icons/svg/sword.svg", folder: "Weaponmaster (Playtest)", automation: "gold", choosesOnRest: "combat",
       automationNote: "v0.0.874: a Rest asks which Combat Talent is the Hallmark (a pick window); its Actions roll the Signature Modifier, and their DCs use it. Once a day, before its roll, a pick window offers Unfailing or 1 AP less (renewed by a Rest).",
       rules: [
         { ruleType: "changesAction", what: "rollChoice", modifier: "signature", always: true, when: ["action:chosen:host"] },
         { ruleType: "changesAction", what: "useOption", options: ["unfailing", "apLess"], oncePer: "rest", when: ["action:chosen:host"] }
       ] }
   },
+  // v0.0.936 (the class pages' sync; book, Chapter 19): Weapon Training's two choices and the class's line on the Basic Attack are text on the class's
+  // page in the book, with no card there; a Feature each here (the Archer's Steady Draw's way)
   {
-    name: "Fundamentals",
-    category: "Fighter Feature",
+    name: "Master of One",
+    category: "Weaponmaster Feature",
     level: 1,
     structure: 2,
-    flavor: "Every soldier learns the basics; you never stopped sharpening them.",
+    flavor: "One weapon, ten thousand mornings.",
     body: [
-      { label: "Passive", text: "Choose **2** Basic Action upgrades: Battering Charge, Brutish Grip, Press the Advantage, or Second Wind." }
+      { label: "Passive", text: "Start with **Mastery 10** in one weapon or shield of your choice (Unarmed doesn't count)." }
     ],
-    foundry: { img: "icons/svg/combat.svg", folder: "Fighter (Playtest)", automation: "gold", automationNote: "the class window's pick of 2 upgrades (its Fundamentals Upgrades section); each upgrade has its own rating." }
+    foundry: { img: "icons/svg/sword.svg", folder: "Weaponmaster (Playtest)", bookless: true, automation: "bronze", automationNote: "By hand: set the Mastery of the weapon you choose on the sheet's Mastery list (Thaugrim has it already)." }
   },
   {
-    name: "Battering Charge (Fighter)",
-    category: "Fighter Feature",
+    name: "Jack of Trades",
+    category: "Weaponmaster Feature",
+    level: 1,
+    structure: 2,
+    flavor: "Whatever the fight asks for, you brought it.",
+    body: [
+      { label: "Passive", text: "Start with **Mastery 5** in two weapons or shields of your choice (Unarmed doesn't count)." }
+    ],
+    foundry: { img: "icons/svg/combat.svg", folder: "Weaponmaster (Playtest)", bookless: true, automation: "bronze", automationNote: "By hand: set the Mastery of the two weapons you choose on the sheet's Mastery list." }
+  },
+  {
+    name: "Follow-Through",
+    category: "Weaponmaster Feature",
+    level: 1,
+    structure: 2,
+    cost: "Passive",
+    flavor: "You step into the opening your maneuver just made and drive the blade home.",
+    body: [
+      { label: "Passive", text: "Once per turn, after you get a Tier 2 or 3 on **Feint**, **Grab**, **Shove**, **Trip**, or a **Weapon Technique**, your next [Weapon, Strike] Action this turn against that same target gains **1 Boon** and deals **+1d4!** damage on Tier 2 or 3 (same pool and subtype as the weapon; on a multi-target Action, only to that target). If your next [Weapon, Strike] Action doesn't target that creature, Follow-Through is lost." }
+    ],
+    // its line on each of those Actions: the button puts the Follow-Through Effect on the user, aimed at the target
+    foundry: { img: "icons/svg/sword.svg", folder: "Weaponmaster (Playtest)", rules: [
+      { ruleType: "changesAction", what: "actionLine", line: "Follow-Through: on Tier 2 or 3, @Effect[{{fx:Follow-Through (Boon)}}|who:targets|on:2,3]{1 Boon} and 1d4! more damage on your next [Weapon, Strike] Action this turn against this target (once per turn).", when: [{ or: FOLLOW_THROUGH.map(n => `action:name:${n}`) }] }
+    ], automation: "silver", automationNote: "a line with a button on Feint, Grab, Shove, Trip and every Weapon Technique (Tier 2 or 3): the Follow-Through Effect on you against that target, 1 Boon and 1d4! more on a Tier 2 or 3 of your next [Weapon, Strike] Action this turn, which ends it whoever it targets. By hand: once per turn." }
+  },
+  {
+    name: "Weaponmaster's Basic Attack",
+    category: "Weaponmaster Feature",
+    level: 1,
+    structure: 2,
+    flavor: "A wounded foe watches the blade and forgets its feet.",
+    body: [
+      { label: "Passive", text: "Your Basic Attack gains, above its Attack line: **Bloodied:** You may roll against the target's **Instinct DC** instead of its Armor Defense." }
+    ],
+    foundry: { img: "icons/svg/sword.svg", folder: "Weaponmaster (Playtest)", bookless: true, rules: [
+      { ruleType: "changesAction", what: "actionLine", cardLine: "bloodiedBefore", line: "You may roll against the target's Instinct DC instead of its Armor Defense.", when: ["action:name:basic-attack"] }
+    ], automation: "bronze", automationNote: "the Bloodied line on your Basic Attack. By hand: compare the roll with the target's Instinct DC and set the Tier." }
+  },
+  {
+    name: "Through the Press",
+    category: "Weaponmaster Feature",
     level: 1,
     structure: 2,
     flavor: "You lower your shoulder and plow straight through the press.",
     body: [
-      { label: "Passive", text: "Your Charge requires only **2 squares** (instead of 3) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter a healthy enemy's space or end in another creature's space). On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on Tier 3 if it is Bloodied)." }
+      { label: "Passive", text: "Your Charge requires only **2 squares** and **Speed 2** (instead of 3 for both) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter the space of an enemy that isn't Bloodied, or end in another creature's space). On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on Tier 3 if it is Bloodied)." }
     ],
     // v0.0.877 (E11; Lucas, 2026-12-19: "Build it"; Difficult Terrain at its usual cost, the 2 squares moved): chargeLine on the Charge; the Basic
     // Attack used from the Charge's card (action:via) gets its Tier line and its Bloodied line
-    foundry: { img: "icons/svg/charge.svg", folder: "Fighter (Playtest)", rules: [
+    foundry: { img: "icons/svg/charge.svg", folder: "Weaponmaster (Playtest)", rules: [
       { ruleType: "changesAction", what: "chargeLine", minSquares: 2, throughDifficult: true, when: ["action:name:charge"] },
       { ruleType: "changesAction", what: "actionLine", line: "On Tier 2 or 3, the target is @Move[pushed|distance:1]{Pushed 1}.", when: ["action:name:basic-attack", "action:via:charge"] },
       { ruleType: "changesAction", what: "actionLine", cardLine: "bloodied", line: "On Tier 3, the target is @Condition[prone]{Prone}.", when: ["action:name:basic-attack", "action:via:charge"] }
@@ -51,20 +97,48 @@ export const PARTY1_CARDS = [
   },
   {
     name: "Brutish Grip",
-    category: "Fighter Feature",
+    category: "Weaponmaster Feature",
     level: 1,
     structure: 2,
     flavor: "You don't need a free hand when the haft of your weapon hits just as hard.",
     body: [
-      { label: "Passive", text: "You can use Shove and Trip without a free hand (using your Melee weapon's Reach if greater), and you may roll your **Signature Modifier** instead of Body or Instinct, against the Defense of your choice among those the Action lists." }
+      { label: "Passive", text: "You can use Shove and Trip without a free hand (using your Melee weapon's melee Range if greater), and you may roll your **Signature Modifier** instead of Body or Instinct, against the Defense of your choice among those the Action lists." }
     ],
-    foundry: { img: "icons/svg/sword.svg", folder: "Fighter (Playtest)", automation: "gold",
-      automationNote: "v0.0.873: your weapons gain the Shove and Trip properties (no free hand); the roll dialog adds Roll buttons \"Signature vs. Body\" (and \"vs. Instinct\" for Trip). Reach: Shove and Trip's range isn't checked by Foundry.",
+    foundry: { img: "icons/svg/sword.svg", folder: "Weaponmaster (Playtest)", automation: "gold",
+      automationNote: "v0.0.873: your weapons gain the Shove and Trip properties (no free hand); the roll dialog adds Roll buttons \"Signature vs. Body\" (and \"vs. Instinct\" for Trip). Shove and Trip's Range isn't checked by Foundry.",
       rules: [
         { ruleType: "changesAction", what: "weaponProperty", weapons: "all", gainsOrLoses: "gains", property: "shove" },
         { ruleType: "changesAction", what: "weaponProperty", weapons: "all", gainsOrLoses: "gains", property: "trip" },
         { ruleType: "changesAction", what: "rollChoice", modifier: "signature", when: [{ or: ["action:name:shove", "action:name:trip"] }] }
       ] }
+  },
+  {
+    name: "Press the Advantage",
+    category: "Weaponmaster Feature",
+    level: 1,
+    structure: 2,
+    cost: "Passive",
+    flavor: "Every step it gives up, you take.",
+    body: [
+      { label: "Passive", text: "Your [[Basic Attack]] gains, after its Tiers: **Tier 2:** you can Push the target 1. **Tier 3:** you can Push it 2. When you Push a creature this way, you can Advance up to the number of squares it was Pushed (after Steadiness), in a straight line toward the last square of the Push." }
+    ],
+    foundry: { img: "icons/svg/wingfoot.svg", folder: "Weaponmaster (Playtest)", rules: [
+      { ruleType: "changesAction", what: "actionLine", line: "On Tier 2, you can @Move[pushed|distance:1|follow:yes]{Push the target 1}. On Tier 3, you can @Move[pushed|distance:2|follow:yes]{Push it 2}. Then you can Advance as many squares as it was Pushed, in a straight line toward the last square of the Push.", when: ["action:name:basic-attack"] }
+    ], automation: "silver", automationNote: "the Push 1 and Push 2 buttons on your Basic Attack, and the follow button after the Push, as Shove has. By hand: press the one of your Tier." }
+  },
+  {
+    name: "Second Wind",
+    category: "Weaponmaster Feature",
+    level: 1,
+    structure: 2,
+    cost: "Passive",
+    flavor: "You've been hit before. You know how to breathe through it.",
+    body: [
+      { label: "Passive", text: "When you use [[Steel Yourself]], you also gain 3 Guard (4 Guard on its 2 AP Version)." }
+    ],
+    foundry: { img: "icons/svg/regen.svg", folder: "Weaponmaster (Playtest)", rules: [
+      { ruleType: "changesAction", what: "actionLine", line: "Second Wind: you also gain @Guard[3|self:yes]{3 Guard}, or @Guard[4|self:yes]{4 Guard} on the 2 AP Version.", when: ["action:name:steel-yourself"] }
+    ], automation: "silver", automationNote: "two Guard buttons on Steel Yourself's card. By hand: press the one of the Version you used." }
   },
   {
     name: "Opportunity Attack",
@@ -82,7 +156,7 @@ export const PARTY1_CARDS = [
       { label: "Interrupt", text: "An enemy within your Reach would leave a square during a [Move] Action, or would use the Stand Action." },
       { label: "Effect", text: "Make a Basic Attack against the target." }
     ],
-    foundry: { img: "icons/svg/sword.svg", folder: "Fighter (Playtest)", trigger: { moment: "movement", when: ["user:enemy"], also: [{ moment: "actionUse", when: ["user:enemy", "action:name:stand"] }] }, reactsTo: "user", version: { sub: [["Make a Basic Attack", "Make a @Use[Basic Attack|ap:0|label:Basic Attack]"]] }, automation: "gold", automationNote: "v0.0.868 (E14): offered by itself in the Reactions message when an enemy within your weapon's Reach (its Distance, Weapon) would leave a square with its own Move Action, or would use Stand; Use: the Basic Attack against it (its button on the card, no AP)." }
+    foundry: { img: "icons/svg/sword.svg", folder: "Weaponmaster (Playtest)", trigger: { moment: "movement", when: ["user:enemy"], also: [{ moment: "actionUse", when: ["user:enemy", "action:name:stand"] }] }, reactsTo: "user", version: { sub: [["Make a Basic Attack", "Make a @Use[Basic Attack|ap:0|label:Basic Attack]"]] }, automation: "gold", automationNote: "v0.0.868 (E14): offered by itself in the Reactions message when an enemy within your weapon's Reach (its Distance, Weapon) would leave a square with its own Move Action, or would use Stand; Use: the Basic Attack against it (its button on the card, no AP)." }
   },
   {
     name: "Vicious Swing",
@@ -103,7 +177,7 @@ export const PARTY1_CARDS = [
       { label: "Tier 3", text: "[V] 1[W] + 3[D] + [Mod]." },
       { label: "Special", text: "This Action deals **2 extra damage** if the target has Guard." }
     ],
-    foundry: { img: "icons/svg/axe.svg", folder: "Fighter (Playtest)", automation: "gold", automationNote: "the Attack and each Tier's damage; against a target with Guard, 2 extra damage of the Action's pool and subtype (v0.0.863: target:guard).",
+    foundry: { img: "icons/svg/axe.svg", folder: "Weaponmaster (Playtest)", automation: "gold", automationNote: "the Attack and each Tier's damage; against a target with Guard, 2 extra damage of the Action's pool and subtype (v0.0.863: target:guard).",
       rules: [{ ruleType: "rolls", whoseRolls: "theirs", when: ["action:name:vicious-swing", { atLeast: ["target:guard", 1] }], extraDamage: [{ dice: "2", asAction: true }] }] }
   },
 
@@ -158,11 +232,11 @@ export const PARTY1_CARDS = [
     distance: "6 sq.",
     target: "One enemy suffering from a condition or ongoing effect from one of your [Witch] Actions",
     body: [
-      { label: "Effect", text: "Extend that condition or effect by **1 round**. If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal)." }
+      { label: "Effect", text: "Extend everything that [Witch] Action applied to the target by **1 round** (once per application). If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal)." }
     ],
     // v0.0.867 (E8): the button extends a condition or effect one of the Witch's [Witch] Actions gave the target (extend.mjs); the extension ends when she loses Line of Effect
-    foundry: { img: "icons/svg/daze.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "the button extends by 1 round a condition or effect that one of your [Witch] Actions gave the target and that lasts a number of rounds; if you lose Line of Effect to it, the extra round comes off again (v0.0.867: @Extend).",
-      version: { sub: [["Extend that condition or effect by 1 round", "@Extend[witch|rounds:1|loe:yes]{Extend} that condition or effect by 1 round"]] } }
+    foundry: { img: "icons/svg/daze.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "the button extends by 1 round every condition and effect that one of your [Witch] Actions gave the target and that lasts a number of rounds (it asks which Action when there are several); if you lose Line of Effect to it, the extra round comes off again (v0.0.867: @Extend).",
+      version: { sub: [["Extend everything that", "@Extend[witch|rounds:1|loe:yes]{Extend} everything that"]] } }
   },
   {
     name: "Feed on Misery",
@@ -172,9 +246,9 @@ export const PARTY1_CARDS = [
     flavor: "Every bruise and tremor makes the next curse bite deeper.",
     traits: ["witch"],
     body: [
-      { label: "Passive", text: "Once per round, when your [Spell] targets a creature that already has a condition and deals damage on the Tier rolled, it deals **1d4!** more damage (same pool and subtype as the spell)." }
+      { label: "Passive", text: "Once a round, when your [Spell] Action deals damage to a creature that already has an ongoing [[Negative Effects|negative effect]], it deals **1d4!** more damage to one such target (same pool and subtype as the spell)." }
     ],
-    foundry: { img: "icons/svg/blood.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "once a round, your [Spell] against a target with a condition adds 1d4! of the spell's pool and subtype on a Tier that deals damage (v0.0.863: target:condition:any).",
+    foundry: { img: "icons/svg/blood.svg", folder: "Witch (Playtest)", automation: "silver", automationNote: "once a round, your [Spell] against a target with a condition adds 1d4! of the spell's pool and subtype on a Tier that deals damage. By hand: leave it out when its only condition is Empowered or Quickened; add it when its negative effect isn't a condition (Crooked Step's curse).",
       rules: [{ ruleType: "rolls", whoseRolls: "theirs", oncePer: "round", when: ["action:trait:spell", "target:condition:any"], extraDamage: [{ dice: "1d4!", asAction: true }] }] }
   },
   {
@@ -186,7 +260,7 @@ export const PARTY1_CARDS = [
     flavor: "A splinter of psychic pressure threads straight past shields and low cover.",
     frequency: "At-will",
     cost: "1 AP",
-    traits: ["power", "ranged", "strike", "focus", "magical", "spell", "innate"],
+    traits: ["power", "ranged", "strike", "focus", "magical", "spell"],
     distance: "8 sq.",
     target: "One creature",
     body: [
@@ -312,6 +386,22 @@ export const PARTY1_CARDS = [
     ],
     foundry: { img: "icons/svg/sun.svg", folder: "Kineticist (Playtest)", rules: [{ ruleType: "grants", action: { name: "Channel Elements" }, moment: "encounterStart", actionAs: "known", apCost: 0 }], automation: "gold", automationNote: "the Mode's pick (Earth Gate or Fire Gate), the Gate's Effect on you until the end of the encounter, one at a time (the other ends); the 0 AP use at the start of an encounter (a row of the start stack, its question in the Situational tab). By hand: the Single Gate choice (one open Gate)." }
   },
+  // v0.0.936 (book, Chapter 20, Gates and Channeling: "While a Gate is active, you can [...] cast spells of that Gate's Path"): the class's text as a
+  // Feature, so its rules block the spells of a Gate that isn't active
+  {
+    name: "Gate Spells",
+    category: "Kineticist Feature",
+    level: 1,
+    structure: 2,
+    flavor: "Behind each door, an element leans its weight and waits.",
+    body: [
+      { label: "Passive", text: "Each open Gate gives you rank 1 in its elemental Path and lets you cast spells of that Path without meeting their School requirements. You can cast the spells of a Gate's Path only while that Gate is active; spells you already cast keep running if you switch Gates." }
+    ],
+    foundry: { img: "icons/svg/door-open.svg", folder: "Kineticist (Playtest)", bookless: true, rules: [
+      { ruleType: "limits", blocksActions: true, when: ["action:trait:spell", "action:path:earth", { not: "self:effect:living-stone-earth-gate" }] },
+      { ruleType: "limits", blocksActions: true, when: ["action:trait:spell", "action:path:fire", { not: "self:effect:fire-gate" }] }
+    ], automation: "gold", automationNote: "an Earth spell is blocked unless your Earth Gate is active, a Fire spell unless your Fire Gate is." }
+  },
   {
     name: "Elemental Blast (Earth)",
     category: "Kineticist Feature",
@@ -374,7 +464,7 @@ export const PARTY1_CARDS = [
     target: "You",
     body: [
       { label: "Passive", text: "While your **Earth Gate** is active, you are on solid ground, and you wear no Heavy armor: **+1 Armor Defense** and **+1 Steadiness**." },
-      { label: "Interrupt", text: "A [Strike] would damage you (while Earth Gate is active)." },
+      { label: "Interrupt", text: "A [Strike] Action would damage you (while your Earth Gate is active)." },
       { label: "Effect", text: "Gain **4 Guard**, and your square becomes Difficult Terrain (EoE)." }
     ],
     foundry: { img: "icons/svg/mountain.svg", folder: "Kineticist (Playtest)", trigger: { moment: "damage", when: ["source:trait:strike", "target:is:self", "self:effect:living-stone-earth-gate"] }, reactsTo: "self", version: { after: "@Guard[4|self:yes]", sub: [["your square becomes Difficult Terrain (EoE)", "your square becomes @Template[emanation|distance:0|at:self|one:yes|difficult:yes|expire:eoe|quick:yes]{Difficult Terrain} (EoE)"]] }, automation: "gold", automationNote: "the passive is the Effect Living Stone (Earth Gate), from Channel Elements: its +1 AD and +1 Steadiness turn on and off by themselves with solid ground (flying, swimming, climbing, a Zone that isn't solid ground) and Heavy armor; standing on a creature by hand. The Interrupt is offered by itself in the Reactions message when a [Strike] would damage you while your Earth Gate is active (the damage waits); Use: 4 Guard before it lands; v0.0.864: the button on its Effect makes your square Difficult Terrain until the end of the encounter." }
@@ -390,7 +480,7 @@ export const PARTY1_CARDS = [
     traits: ["kineticist", "power", "area", "save", "magical"],
     area: "2 Emanation",
     target: "All creatures in the Area (allies included)",
-    body: [],
+    body: [{ label: "Requirement", text: "Your Fire Gate is active." }],
     blocks: [
       { heading: "0 AP", body: [{ label: "Effect", text: "Toggle while your **Fire Gate** is active: smoke and shimmering heat rise off you, so you give **Medium Cover** (instead of Low Cover) to creatures behind you. It doesn't spend the Encounter use." }], foundry: { noArea: true, noFrequency: true, fx: { all: ["{{fx:Heat Haze (Smoke)}}"] } } },
       {
@@ -506,15 +596,15 @@ export const PARTY1_CARDS = [
     // [Power, Strike] Action ends. Draft text: "Your next [Power, Strike] Action this turn takes a weapon form—choose one: Reach (...); or Thrown (...)."
     blocks: [
       { heading: "Reach", body: [{ label: "Effect", text: "Your next [Power, Strike] Action this turn has a Distance of 2 sq., loses [Ranged] and gains [Melee]." }], foundry: { fx: { all: ["{{fx:Weapon Infusion (Reach)}}"] } } },
-      { heading: "Thrown", body: [{ label: "Effect", text: "Your next [Power, Strike] Action this turn has a Distance of 4 / 8 / 12 sq. if its own is shorter, and its Tier 3 pushes the target 1 square." }], foundry: { fx: { all: ["{{fx:Weapon Infusion (Thrown)}}"] } } }
+      { heading: "Thrown", body: [{ label: "Effect", text: "Your next [Power, Strike] Action this turn has a Distance of 4 / 8 / 12 sq. if its own is shorter, and on a Tier 3 the target is Pushed 1." }], foundry: { fx: { all: ["{{fx:Weapon Infusion (Thrown)}}"] }, sub: [["@Move[pushed|distance:1]", "Pushed 1"]] /* no button here: the Push is on the next Action's card */ } }
     ],
     foundry: { img: "icons/svg/sword.svg", folder: "Kineticist (Playtest)", automation: "silver", automationNote: "the form's pick (a Version); its Effect on you until your next [Power, Strike] Action this turn ends: Reach sets the Distance to 2 sq. and swaps [Ranged] for [Melee]; Thrown sets 4 / 8 / 12 sq. if shorter and adds a Push 1 button to the card. By hand: press the Push only on Tier 3." }
   }
 ];
 
 export function registerParty1Classes({ add, sec, U }) {
-  add("classes", "class", "Fighter", "icons/svg/sword.svg", {
-    description: "<p>A lean, class-light warrior built around sharpened Basic Actions and a flexible Combat Hallmark. (Playtest draft: level 1 only.)</p>",
+  add("classes", "class", "Weaponmaster", "icons/svg/sword.svg", {
+    description: "<p>A Weaponmaster wins through steel, footwork, and hard-drilled technique. You force openings with practiced maneuvers and punish every slip in a foe's guard. (Only level 1 is written.)</p>",
     category: "Class",
     flavor: "Master the fundamentals and every blow tells.",
     choiceA: ["body", "instinct"], choiceB: ["body", "instinct"],
@@ -524,10 +614,11 @@ export function registerParty1Classes({ add, sec, U }) {
     levels: [
       {
         sections: [
-          sec("fig1attr", "Attribute increases", "attr", { pairs: [["body", "instinct"], ["body", "instinct"]] }),
-          sec("fig1core", "Features", "items", { mode: "granted", items: U(["Combat Hallmark", "Fundamentals"]) }),
-          sec("fig1fund", "Fundamentals Upgrades", "items", { pick: 2, items: U(["Battering Charge (Fighter)", "Brutish Grip"]), quick: U(["Battering Charge (Fighter)", "Brutish Grip"]) }),
-          sec("fig1skill", "Skill Talent", "talent")
+          sec("wm1attr", "Attribute increases", "attr", { pairs: [["body", ""], ["instinct", ""]] }),
+          sec("wm1core", "Features", "items", { mode: "granted", items: U(["Follow-Through", "Weaponmaster's Basic Attack"]) }),
+          sec("wm1train", "Weapon Training", "items", { items: U(["Master of One", "Jack of Trades"]), quick: U(["Master of One"]) }),
+          sec("wm1fund", "Fundamentals", "items", { pick: 2, items: U(["Through the Press", "Brutish Grip", "Press the Advantage", "Second Wind"]), quick: U(["Through the Press", "Brutish Grip"]) }),
+          sec("wm1skill", "Skill Talent", "talent")
         ]
       },
       { sections: [] }, { sections: [] }, { sections: [] }
@@ -567,7 +658,7 @@ export function registerParty1Classes({ add, sec, U }) {
       {
         sections: [
           sec("kin1attr", "Attribute increases", "attr", { pairs: [["body", ""], ["mind", "appeal"]] }),
-          sec("kin1core", "Features", "items", { mode: "granted", items: U(["Channel Elements"]) }),
+          sec("kin1core", "Features", "items", { mode: "granted", items: U(["Channel Elements", "Gate Spells"]) }),
           // The Gates as one section of groups (classlevels.mjs, kind "groups"; book, Kineticist): Dual Gate opens two, Single Gate one; an open
           // Gate gives its Elemental Blast and Gate Feature and offers its spells; three spells are chosen from the open Gates (fewer when fewer are written)
           sec("kin1gates", "Gates", "groups", { pick: 3, pickTitle: "Spells", note: "Air and Water are not written yet",
@@ -597,13 +688,13 @@ export function registerParty1Pcs({ pc }) {
     weapon: "Round Shield", armor: "Milanese Harness"
   });
 
-  // 2. Thaugrim (Dwarf Fighter, Mattock "Matilda" (v0.0.857: was the placeholder Greatpick; Mastery 10 unlocks Raven's Beak), Field Harness (v0.0.893))
+  // 2. Thaugrim (Dwarf Weaponmaster, Mattock "Matilda" (v0.0.857: was the placeholder Greatpick; Mastery 10 unlocks Raven's Beak), Field Harness (v0.0.893))
   pc({
     name: "Thaugrim (level 1)", token: "Thaugrim",
     img: "systems/twod12/art/pcs/thaugrim.webp", folk: "Dwarf", folkFeature: "Stone Blood",
     skills: { athletics: 2, craft: 1 }, knowledge: ["Mining and stonework", "Weaponcraft"],
-    skillTalent: "Strong Back", cls: "Fighter", attrs: ["body", "instinct"], lead: "weapon", health: "vigor",
-    picks: { 1: { fig1fund: ["Battering Charge (Fighter)", "Brutish Grip"] } },
+    skillTalent: "Strong Back", cls: "Weaponmaster", attrs: ["body", "instinct"], lead: "weapon", health: "vigor",
+    picks: { 1: { wm1train: "Master of One", wm1fund: ["Through the Press", "Brutish Grip"] } },
     weapon: "Mattock", weaponMastery: 10, weaponName: 'Mattock "Matilda"', armor: "Field Harness"
   });
 
@@ -631,6 +722,15 @@ export function registerParty1Pcs({ pc }) {
 }
 
 export function registerParty1Effects({ add, fxSys, track = () => {} }) {
+  // v0.0.936 (book, Chapter 19): Follow-Through, on the user, aimed at the creature the maneuver hit; the next [Weapon, Strike] Action ends it, whoever it targets
+  const WS = ["action:trait:weapon", "action:trait:strike"];
+  add("effects", "effect", "Follow-Through (Boon)", "icons/svg/sword.svg", fxSys(
+    "<p>Your next [Weapon, Strike] Action this turn against the target gains 1 Boon and deals 1d4! more damage on Tier 2 or 3. If that Action doesn't target it, this is lost.</p>",
+    [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: [...WS, "target:is:aim"] },
+     { ruleType: "rolls", whoseRolls: "theirs", extraDamage: [{ dice: "1d4!", asAction: true, tiers: [2, 3] }], when: [...WS, "target:is:aim"] }],
+    { ends: { duration: { until: "endOfTurn" }, theyUseAction: { when: WS, lastsThroughIt: true } }, appliedToUser: true }), "Weaponmaster (Playtest)");
+  track();
+
   // v0.0.863 (Lucas, 2026-12-18, "Build E1 to E3"; E3): Mind Needle's Strained line, on the target: its Cover is 1 level lower against the
   // Actions of the creatures it is an enemy of, its origin's excepted (automation.mjs coverLoweredOn)
   add("effects", "effect", "Mind Needle (Exposed)", "icons/svg/lightning.svg", fxSys(

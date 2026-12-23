@@ -887,6 +887,8 @@ function rollsSaid(r, ctx, who) {
   return `${s}.`;
 }
 /** What a block names: "[Move] Actions or Evade", "Round Actions", "a Reaction". */
+/** The terms a block says: a Path or a School already says it is a spell. */
+const saidBlocks = pos => (pos.some(t => /^action:(path|school):/.test(String(t))) ? pos.filter(t => t !== "action:trait:spell") : pos);
 function blockWords(t) {
   return orJoin(listOf(t).map(x => {
     const k = famOf(x), v = valOf(x);
@@ -894,6 +896,7 @@ function blockWords(t) {
     if (k === "action:frequency") return `${slugLabel("frequency", v)} Actions`;
     if (k === "action:name") return `⟦a:${nameW(v)}⟧`;
     if (k === "action:reaction") return "a Reaction";
+    if (k === "action:path" || k === "action:school") return `${slugLabel(k.slice(7), v)} spells`;   // v0.0.936 (Gate Spells): "Earth spells"
     return factWords(x);
   }));
 }
@@ -911,7 +914,7 @@ function limitsSaid(r, ctx, who) {
   const reactions = r.blocksActions && b.pos.length === 1 && b.pos[0] === "action:reaction" && !b.ex.length;
   if (reactions) parts.push("They can't use Reactions");
   else if (r.cantReactToOrigin) parts.push(`They can't use Reactions triggered by ⟦a:${who}⟧`);
-  if (r.blocksActions && !reactions && b.pos.length) parts.push(`They can't use ${b.pos.map(blockWords).join(" and ")}${b.ex.length ? `, except ${andJoin(b.ex.flatMap(t => listOf(t.not)).map(x => `⟦a:${nameW(valOf(x))}⟧`))}` : ""}`);
+  if (r.blocksActions && !reactions && b.pos.length) parts.push(`They can't use ${saidBlocks(b.pos).map(blockWords).join(" and ")}${b.ex.length ? `, except ${andJoin(b.ex.flatMap(t => listOf(t.not)).map(x => `⟦a:${nameW(valOf(x))}⟧`))}` : ""}`);
   if (r.cantWillinglyMove) parts.push("They can't willingly move");
   if (r.movement) parts.push(r.movement.is === "difficultTerrain" ? `Moving ${r.movement.direction === "closerToOrigin" ? "closer to" : "away from"} ⟦a:${who}⟧ is Difficult Terrain for them` : `They can't willingly move ${r.movement.direction === "closerToOrigin" ? "closer to" : "away from"} ⟦a:${who}⟧`);
   if (r.movementMode) parts.push(movementModeW(r.movementMode));
@@ -961,6 +964,9 @@ const LINE_W = { bloodied: "Bloodied", strained: "Strained", bloodiedBefore: "Bl
 const lineName = r => {
   const f = whenGroups(whenOf(r)).filter, t = f.find(x => famOf(x) === "action:name");
   if (t) return nameW(valOf(t));
+  // v0.0.936 (Follow-Through): one of several named Actions, the first four said
+  const some = f.map(x => (Array.isArray(x?.or) && x.or.every(y => famOf(y) === "action:name") ? x.or : null)).find(Boolean);
+  if (some) return `${orJoin(some.slice(0, 4).map(y => nameW(valOf(y))))}${some.length > 4 ? ` (and ${some.length - 4} more)` : ""}`;
   const tr = f.filter(x => famOf(x) === "action:trait").map(x => `[${T().actionTraits?.[valOf(x)] ?? cap(valOf(x))}]`);
   return tr.length ? `${tr.join(" ")} Actions` : "every Action";
 };
@@ -1025,7 +1031,7 @@ export function whyNotWords(rIn, miss, ctx = {}) {
 /** v0.0.749 (stage 4): a block's reason ("Immobilized: they can't use [Move] Actions or Evade"): the Effect's name and what the rule blocks. */
 export function blockWhy(rIn, name, { reaction = false } = {}) {
   const b = blockTerms(normRule(rIn));
-  const what = reaction || (b.pos.length === 1 && b.pos[0] === "action:reaction") ? "a Reaction" : b.pos.length ? b.pos.map(blockWords).join(" and ") : "it";
+  const what = reaction || (b.pos.length === 1 && b.pos[0] === "action:reaction") ? "a Reaction" : b.pos.length ? saidBlocks(b.pos).map(blockWords).join(" and ") : "it";
   return plainText(`${name}: they can't use ${what}`);
 }
 /** The plain text (the hover card, the list labels): the marks stripped. */
