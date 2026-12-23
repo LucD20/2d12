@@ -22,10 +22,10 @@ differ):
 
 ## 1. New World & Creation
 
-### n905-spells-tab-overcast · v0.0.942 · PC Spells tab, Action tags, and Roll Dialog Overcast
+### n905-spells-tab-overcast · v0.0.946 · PC Spells tab, Action tags, and Roll Dialog Overcast
 Do: Open **Kaela (level 1)** (Fire 1, Evocation 1) and **Ragde (level 1)** (Earth 1, Fire 1, no School). Check their Actions tab, Spells tab, and right-click a spell card. Outside a fight, raise Kaela's Fire & Evocation to 2 and Surge to 2, then open a spell Roll Dialog (including a no-roll spell like Burning Ground) and expand Overcast; toggle Carry and cast.
-Expect: Spells tab appears right after Actions, with no number on it, and is read-only (no -/+ rank steppers). Its top line reads "Surge 1", "Power +2", "Power DC 13", a space before each number and "DC" once; the ranks you have are bright, the others dim. Actions rows and Action cards show Path & School ranks (in the Token HUD, only the right-click card does). In the Roll Dialog, Overcast sits as a collapsible ledger section; Carry boosts Distance live (+2 sq), updates the Roll button with Surge cost, deducts Surge on cast, and posts the Overcast line on the chat card.
-Rev: 1
+Expect: Spells tab appears right after Actions, with no number on it, and is read-only (no -/+ rank steppers). Its top line reads "Surge 1", "Power +2", "Power DC 13", a space before each number and "DC" once; the ranks you have are bright, the others dim. The spells are not on the Actions tab; the Spells tab's rows and the Action cards show Path & School ranks (in the Token HUD, only the right-click card does). In the Roll Dialog, Overcast sits as a collapsible ledger section; Carry boosts Distance live (+2 sq), updates the Roll button with Surge cost, deducts Surge on cast, and posts the Overcast line on the chat card.
+Rev: 2
 
 ### n922-class-rules · v0.0.922 · Class rules on the Class sheet
 Do: Open the **Kineticist** class item (View mode, then Edit mode) and import a new **Ragde (level 1)**.
@@ -108,10 +108,10 @@ Do: In Light, open **Sylwen (level 1)** and an **Ogre Chieftain** in the Modern 
 Expect: The color of the sheet's header runs down to the line under it, with no strip of page between them.
 Rev: 1
 
-### n846-light · v0.0.942 · Light mode, and a sheet set to its own theme
-Do: With Foundry on Dark (Configure Settings, Core), open **Aveline (level 1)**, whose own theme was never set, and an **Orc Warrior**. Then on **Durgan (level 1)**'s sheet open Configure Sheet, set his own theme to Light, save, and close and open the sheet.
-Expect: Aveline opens dark, like the Orc Warrior, also when Configure Sheet has Light as the default theme for every character. Durgan's sheet opens light. If one doesn't, run `game.twod12.themeInfo()` and paste its `sheetThemes` line.
-Rev: 4
+### n846-light · v0.0.946 · Light and dark, every way to choose them
+Do: With Foundry on Dark (Configure Settings, Core: Applications and Interface), open **Aveline (level 1)**, **Durgan (level 1)** and an **Orc Warrior**. (1) In Durgan's Configure Sheet, set his own theme to Light and save. (2) In Aveline's, set the default theme for every character to Light and save. (3) Set that default back to blank. (4) With the sheets, the Token HUD and a chat card in view, switch both Foundry schemes to Light, then to Dark.
+Expect: All open dark. (1) Durgan's open sheet turns light at once. (2) Aveline's turns light too; the orc stays dark. (3) Aveline's is dark again, Durgan's still light. (4) Everything follows without reopening, except Durgan's. In each case all the text reads well: no light text on a light sheet, no dark chips on it. If one is wrong, run `game.twod12.themeInfo()` and paste all it prints.
+Rev: 5
 
 ## 3. Terrain, Ruler & Walls
 
@@ -289,6 +289,18 @@ Expect: The tab lists Path: Fire and School: Evocation with the rank each step g
 ### n937-woven · v0.0.937 · One [Woven] spell at a time
 Do: In a combat, cast Borrowed Pace with **Tirza (level 1)** on an **Orc Warrior** until Tier 1 or 2, then in a later turn on a **Wolf**.
 Expect: After the second cast lands, the orc's Borrowed Pace is gone and the wolf has it. Tirza's own Borrowed Pace (Pace), when the spell gives it, stays with the newest cast only.
+
+### n946-gates · v0.0.946 · A Gate's Actions show with their Gate
+Do: Import a new **Ragde (level 1)**. Look at his sheet's Actions tab and his Token HUD's Actions and Reactions. Use Channel Elements for the Earth Gate and look again, then switch to the Fire Gate, then delete the Gate's Effect. With the Earth Gate active, let an **Orc Warrior** hit him with a Strike.
+Expect: With no Gate: Channel Elements is there; Elemental Blast (Earth) and (Fire), Living Stone and Heat Haze are not, though the Build tab lists them. The Earth Gate shows Elemental Blast (Earth) and Living Stone; the Fire Gate shows the other two instead. The sheet and the HUD change by themselves. The orc's Strike still offers Living Stone.
+
+### n946-spells · v0.0.946 · Spells on their own tab, on the sheet and the HUD
+Do: Open **Kaela (level 1)**'s sheet and select her token; look at the Actions and Spells tabs of both. On the HUD's Spells tab, drag a spell onto another, cast one, right-click one, then right-click the tab's name. Do the same look with **Durgan (level 1)** and an **Ash Priest**. Look at it in Modern and in Classic.
+Expect: Kaela's spells are only on the Spells tabs, under their Frequency; the sheet's Path and School filter still works. The HUD's drag changes the order and the right-click on the tab restores it. A spell used up is dim, with its reason. Durgan's HUD has no Spells tab; the Ash Priest's spells are with its Attacks. The HUD's five tabs fit on one line.
+
+### n946-class · v0.0.946 · The Class sheet's rules
+Do: Open the **Kineticist** class item (the class of **Ragde (level 1)**) in View mode, in Modern and in Classic, dark and light.
+Expect: Under Class rules, Complexity shows four gold stars and a faint fifth. The text is as wide as the tables; Gates and Channeling are plain headings with no grey bar; Dual Gate and Single Gate are two bullets. The By Stage table's heading has no purple band.
 
 ### n936-gate-spells · v0.0.936 · Only the active Gate's spells
 Do: Import a new **Ragde (level 1)**. In combat with an **Orc Warrior** and no Gate active, try Fault Line and Heat Shimmer. Activate the Earth Gate with Channel Elements and use Fault Line, then try Heat Shimmer; switch to the Fire Gate and use Heat Shimmer.

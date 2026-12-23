@@ -33,5 +33,5 @@ const it = (setting, body, root) => TH.interfaceTheme(body, null, { setting, roo
 console.log("setting Light:", it("light", el("theme-dark"), el()), "| setting Dark:", it("dark", el("theme-light"), el()), "| Default, body light:", it("", el("theme-light"), el()),
   "| Default, <html> light:", it("", el(), el("theme-light")), "| Default, <html> dark:", it("", el(), el("theme-dark")), "| nothing:", it("", el(), el()));
 const th = src("module/theme.mjs");
-console.log("follows the setting when saved:", th.includes('Hooks.on("clientSettingChanged", key => { if (key === "core.uiConfig")'), "| watches <html> too:", th.includes("obs.observe(globalThis.document.documentElement"),
+console.log("follows the setting when saved:", th.includes('Hooks.on("clientSettingChanged", key => { if (schemeKey(key))'), "| watches <html> too:", th.includes("obs.observe(globalThis.document.documentElement"),
   "| an open actor sheet follows (forceSheetTheme):", th.includes("followScheme(a.element, a") && th.includes("forceSheetTheme(el, app)"), "| themeInfo names <html> and #interface:", th.includes("html: scheme(globalThis.document?.documentElement), interfaceEl:"));

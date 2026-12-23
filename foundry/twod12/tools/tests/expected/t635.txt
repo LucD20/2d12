@@ -1,0 +1,29 @@
+--- the Gates
+ok   no Gate active: all four are hidden
+ok   Channel Elements and her other Actions stay
+ok   the Earth Gate shows its two
+ok   the Fire Gate shows its two
+ok   no other card of the compendium is hidden this way
+--- the spells
+ok   the Actions tab leaves a PC's spells out, a Reaction spell stays with the Reactions
+ok   Kaela: her three spells on the Spells tab, none among her Actions
+ok   Ragde with no Gate: Channel Elements, and neither Blast
+ok   the Ash Priest keeps Word of Ash with its Attacks
+ok   the Spells tab lists them by Frequency
+ok   the HUD: Spells after Actions for a PC, none for an NPC
+ok   the tab only with a spell, and the reasons still read
+--- the Class sheet's stars
+ok   four of five
+ok   no stars, nothing changed
+--- the color scheme
+ok   the sheet's own, its type's, Applications, the Interface, dark
+twod12 | theme: Durgan came drawn light; set to dark. Applications "dark", its own theme "", its type's "", the window's option "", classes [theme-light].
+ok   another system's Light default does not count
+ok   Configure Sheet shows the choice made in 2d12 (none)
+twod12 | theme: Durgan came drawn dark; set to light. Applications "dark", its own theme "", its type's "light", the window's option "", classes [theme-dark].
+ok   its Save keeps Light for every character, and the open sheets follow
+ok   an NPC keeps the Applications scheme
+ok   the sheet's own theme wins over it
+ok   the watcher hears uiConfig and sheetThemes, saved on the client or for the user
+ok   no color rule reads the page's scheme for a window or a bar of the system
+all ok

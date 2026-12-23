@@ -23,7 +23,7 @@ console.log("refused at use:", act.includes('basicKey === "raiseShield" && !(act
 
 console.log("--- 3. unequipped items' Actions");
 const us = src("module/usage.mjs");
-console.log("grantHidden:", us.includes("export function grantHidden"), "| sheet, HUD, NPC list:", src("module/pcsheet.mjs").includes("!grantHidden(a, i)"), src("module/hud.mjs").includes("!grantHidden(actor, i)"), src("module/actor-sheets.mjs").includes("!grantHidden(a, i)"));
+console.log("grantHidden:", us.includes("export function grantHidden"), "| sheet, HUD, NPC list:", src("module/pcsheet.mjs").includes("!listHidden(a, i)"), src("module/hud.mjs").includes("!listHidden(actor, i)"), src("module/actor-sheets.mjs").includes("!listHidden(a, i)"));
 
 console.log("--- 4. no Not enough AP reason");
 const pc = src("module/pcsheet.mjs");

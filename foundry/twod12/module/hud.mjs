@@ -11,7 +11,7 @@ let CAR = null;
 const orderMode = () => (CAR ? CAR.orderMode() : "strip");
 const orderModel = () => CAR?.orderModel() ?? null;
 if (typeof globalThis.Combat !== "undefined") import("./carousel.mjs").then(m => { CAR = m; }).catch(e => console.warn("twod12 | HUD: the Order tab", e));
-import { grantHidden } from "./usage.mjs";   // v0.0.726
+import { listHidden } from "./usage.mjs";   // v0.0.726
 import { actionGroup, groupRows } from "./sheetmodel.mjs";   // v0.0.642 (action-groups A)
 import { cardLink, installNameLinks } from "./sitnames.mjs";   // v0.0.592 (R8)
 import { shownAsk, nextLineHtml } from "./sitframe.mjs";   // v0.0.593 (G9 / P27 B): one question at a time
@@ -100,7 +100,7 @@ async function actionsOf(actor) {
   const { effectiveAp } = await import("./hooks.mjs");   // v0.0.428
   let pc = null;
   try { const { pcModel } = await import("./pcsheet.mjs"); pc = await pcModel(actor.sheet, {}); } catch (e) { console.warn("twod12 | HUD: the sheet's model", e); }
-  const rows = new Map([...(pc?.sections ?? []).flatMap(s => s.rows ?? []), ...(pc?.basic ?? []).flatMap(c => c.rows ?? [])].map(r => [r.id, r]));
+  const rows = new Map([...(pc?.sections ?? []).flatMap(s => s.rows ?? []), ...(pc?.spells?.all ?? []), ...(pc?.basic ?? []).flatMap(c => c.rows ?? [])].map(r => [r.id, r]));
   const now = await apNow(actor), quick = quickKeys(actor), escNow = Number(actor.system?.escalation) || 0;
   // v0.0.881 (Lucas: "The ranges on the HUD didnt update with Reach Spell"): the Distance as its `changesAction` rules change it now
   const { actionChangesFor } = await import("./hooks.mjs"), { changedView } = await import("./split.mjs");
@@ -116,7 +116,7 @@ async function actionsOf(actor) {
       basic: !!i.getFlag(F, "basic"), bkey: i.getFlag(F, "basic") || "", basicAttack: !!it.basicAttack, reaction: !!it.reaction, grp: actionGroup({ basicKey: i.getFlag(F, "basic") || "", category: it.category, traits: it.traits }), escalation: Number(it.escalation) || 0, minAp: Math.min(99, ...vs.map(v => Number(v.ap) || 0)) };
   };
   // v0.0.418 (playtest 5, D6: Seizing Cut showed though Durgan lacked the Mastery): a Technique not unlocked is left out, as on the sheet
-  return { pc, list: actor.itemTypes.action.filter(i => !grantHidden(actor, i)).map(i => one(i)), one };
+  return { pc, list: actor.itemTypes.action.filter(i => !listHidden(actor, i)).map(i => one(i)), one };
 }
 /* v0.0.390 (PACK HUD2): the models of the new HUD (module/hudview.mjs draws them). */
 const nn = v => Math.max(0, Math.trunc(Number(v)) || 0);
@@ -194,7 +194,7 @@ const partyActors = () => (game.actors?.contents ?? []).filter(a => a.type === "
  */
 export function hudSorted(lines, tab, saved = null) {
   const byName = (a, b) => String(a.name).localeCompare(String(b.name));
-  const base = tab === "act" ? [...lines].sort((a, b) => (Number(a.minAp) || 0) - (Number(b.minAp) || 0) || byName(a, b)) : tab === "basic" ? [...lines].sort(byName) : [...lines];
+  const base = tab === "act" || tab === "spell" ? [...lines].sort((a, b) => (Number(a.minAp) || 0) - (Number(b.minAp) || 0) || byName(a, b)) : tab === "basic" ? [...lines].sort(byName) : [...lines];
   if (!Array.isArray(saved) || !saved.length) return base;
   const at = id => { const i = saved.indexOf(id); return i < 0 ? Infinity : i; };
   return base.map((l, k) => ({ l, k })).sort((x, y) => (at(x.l.id) - at(y.l.id)) || (x.k - y.k)).map(x => x.l);
@@ -261,7 +261,9 @@ async function barModel(actor, token = null) {
   }
   const inBasicTab = a => a.basic && a.bkey !== "basicWeaponAttack";
   const saved = setting("hudOrder", {})?.[orderKey(actor)] ?? {};   // v0.0.588: this user's order, if dragged
-  const act = hudSorted(list.filter(a => !inBasicTab(a) && !a.reaction).map(lineOf), "act", saved.act);
+  const inSpells = a => !npc && a.grp === "spell" && !a.reaction;   // v0.0.946 (Lucas: "should we create a spell tab in the Token HUD?"): a PC's; an NPC's stay with its Attacks
+  const act = hudSorted(list.filter(a => !inBasicTab(a) && !a.reaction && !inSpells(a)).map(lineOf), "act", saved.act);
+  const spells = hudSorted(list.filter(inSpells).map(lineOf), "spell", saved.spell);
   const rx = list.filter(a => a.reaction).map(lineOf);
   const basic = hudSorted(list.filter(a => inBasicTab(a) && !a.reaction).map(lineOf), "basic", saved.basic);
   // the rx alert: all waiting Reactions this user answers (selected creature + jump strip for others)
@@ -282,12 +284,12 @@ async function barModel(actor, token = null) {
   const byName = (x, y) => String(x.name).localeCompare(String(y.name));
   const featCols = [["feature", "Features"], ["talent", "Talents"]].map(([type, label]) => ({ key: type, label, fq: UI_HEX.gold, lines: [...(actor.itemTypes?.[type] ?? [])].sort(byName).map(featLine) })).filter(c => c.lines.length);
   // v0.0.621 (Lucas: "Remove the number of actions on the token hud"): the tabs no longer show the count (hudview.mjs); it stays in the model
-  const tabs = (npc ? HUD_TABS_NPC : HUD_TABS_PC).map(([k, label]) => ({ k, label, count: k === "act" ? act.filter(usable).length : k === "rx" ? rx.filter(usable).length : k === "feat" ? featCols.reduce((n, c) => n + c.lines.length, 0) : basic.filter(usable).length }));
+  const tabs = (npc ? HUD_TABS_NPC : HUD_TABS_PC).filter(([k]) => k !== "spell" || spells.length).map(([k, label]) => ({ k, label, count: k === "act" ? act.filter(usable).length : k === "spell" ? spells.filter(usable).length : k === "rx" ? rx.filter(usable).length : k === "feat" ? featCols.reduce((n, c) => n + c.lines.length, 0) : basic.filter(usable).length }));
   if (!tabs.some(t => t.k === st.tab)) st.tab = "act";
   // v0.0.441 (the HUD mockup's decision 2, R4): a waiting Reaction no longer opens the Reactions tab: it shows in the Situational section
   const tab = st.tab;
   if (grants.length && !st.tabChosen) st.tab = "act";
-  const cols = tab === "rx" ? colsOf(rx) : tab === "basic" ? colsOf(basic, { maxCols: 4 }) : tab === "feat" ? featCols : colsOf(act, { grouped: true });
+  const cols = tab === "rx" ? colsOf(rx) : tab === "basic" ? colsOf(basic, { maxCols: 4 }) : tab === "feat" ? featCols : tab === "spell" ? colsOf(spells) : colsOf(act, { grouped: true });
   // the identity column
   const sg = v => (Number(v) > 0 ? `+${Number(v)}` : Number(v) < 0 ? `−${-Number(v)}` : "0");
   const { statBreakdowns } = await import("./statbreak.mjs");
@@ -592,7 +594,7 @@ function ensureRoot() {
   root.addEventListener("dragover", ev => { if (ev.target.closest?.(lineSel) && [...(ev.dataTransfer?.types ?? [])].includes("text/twod12-hud")) ev.preventDefault(); });
   root.addEventListener("drop", ev => {
     const to = ev.target.closest?.(lineSel), id = ev.dataTransfer?.getData("text/twod12-hud");
-    if (!to || !id || id === to.dataset.itemId || !["act", "basic"].includes(st.tab)) return;
+    if (!to || !id || id === to.dataset.itemId || !["act", "spell", "basic"].includes(st.tab)) return;
     ev.preventDefault();
     const actor = current().actor, key = orderKey(actor);
     if (!key) return;
@@ -1135,7 +1137,7 @@ function onContext(ev) {
   if (game.user.isGM && ev.target.closest?.(".h3-p-init .tp-move") && game.combat?.started && game.combat.combatant) { ev.preventDefault(); ev.stopPropagation(); CAR?.setMoveLeft(game.combat.combatant); return; }
   // v0.0.588: right-click on a tab: its Actions back in the default order (this user only)
   const tabEl = ev.target.closest?.('[data-hud="tab"]');
-  if (tabEl && ["act", "basic"].includes(tabEl.dataset.tab)) {
+  if (tabEl && ["act", "spell", "basic"].includes(tabEl.dataset.tab)) {
     ev.preventDefault();
     const actor = current().actor, all = foundry.utils.deepClone(setting("hudOrder", {}) ?? {}), key = orderKey(actor);
     if (all[key]?.[tabEl.dataset.tab]) { delete all[key][tabEl.dataset.tab]; game.settings.set(F, "hudOrder", all); ui.notifications?.info?.(`${tabEl.textContent.trim()}: the default order again.`); }

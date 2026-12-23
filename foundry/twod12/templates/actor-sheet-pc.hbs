@@ -188,13 +188,7 @@
             {{#each filters}}<button type="button" class="{{#if on}}on{{/if}}" data-action="spellFilter" data-filter="{{key}}">{{label}}</button>{{/each}}
           </div>
           {{/if}}
-          {{#if rows.length}}
-          <div class="ps2-list">
-            {{#each rows}}{{> srow}}{{/each}}
-          </div>
-          {{else}}
-          <div class="ps-empty">No spells known.</div>
-          {{/if}}
+          {{#each sections}}{{> sect list="actions"}}{{else}}<div class="ps-empty">No spells known.</div>{{/each}}
         </div>
       </div>
       {{/with}}

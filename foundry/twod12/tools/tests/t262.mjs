@@ -53,7 +53,7 @@ const ally = tok(1), me = tok(1), foe = tok(-1);
 console.log("an enemy pushes you: applies, no question:", MV.asksSteadiness(foe, me), "| an ally:", MV.asksSteadiness(ally, me), "| yourself:", MV.asksSteadiness(me, me), "| no origin:", MV.asksSteadiness(null, me));
 
 console.log("--- D6 the HUD leaves out the Techniques not unlocked");
-console.log(hud.includes('actor.itemTypes.action.filter(i => !grantHidden(actor, i)).map(i => one(i))'));
+console.log(hud.includes('actor.itemTypes.action.filter(i => !listHidden(actor, i)).map(i => one(i))'));
 
 console.log("--- V1.3 the chat");
 const CS = await import(ROOTURL + "module/chatscroll.mjs");
@@ -75,8 +75,6 @@ const AS = await import(ROOTURL + "module/sheetmodel.mjs").catch(e => ({ err: e.
 if (AS.cleanLevel) {
   console.log("E8 an empty Level is left unchanged:", JSON.stringify(["", null, "3", ["", "4"], "x", -2].map(AS.cleanLevel)));
   console.log("E7 a Rally pip clicked (3 left): the 2nd →", AS.rallyAfterClick(1, 3), "| the 3rd (the last lit) →", AS.rallyAfterClick(2, 3), "| the 4th →", AS.rallyAfterClick(3, 3), "| the line:", as.includes("sets the Rally Points to <b>${n}</b> of ${max}."));
-  const cl = new Set(), el = { classList: { contains: k => cl.has(k), add: (...k) => k.forEach(x => cl.add(x)) } };
-  console.log("E5 a window with no scheme takes the Applications one:", AS.ensureWindowTheme(el, "light"), [...cl].join(" "), "| one with its own is left:", AS.ensureWindowTheme(el, "dark"));
 } else console.log("(actor-sheets.mjs:", AS.err, ")");
 console.log("D2 both Modifiers, no Vigor / Resolve words on the bars:", hud.includes('{ key: "power", word: "Power", label: "Pow", value: sg(s.powerMod ?? 0), tip: "Power Modifier" }') && !hv.includes("<span><b>${esc(b.name)}</b>"),
   "| D5 no jump (v0.0.421: the classes switch with the new content, after the data):", hud.includes('shape("is-bar", ...(m.npc ? ["is-npc"] : []), ...(m.folded ? ["is-folded"] : []));') && !hud.includes("minHeight"), "| F2 Bloodied / Strained off the strip:", hud.includes('tag: h.tag?.cls === "hurt" ? null : h.tag'));

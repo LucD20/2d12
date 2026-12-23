@@ -8,7 +8,7 @@ import { placedHtml } from "./marks.mjs";   // v0.0.532: the Marks entry (the ma
 import { esc, wash, condGlyphHtml } from "./util.mjs";
 import { pingLink, cardLink, linkFirst } from "./sitnames.mjs";   // v0.0.592 (the Situational tab, R8): names that ping or open a card
 
-export const HUD_TABS_PC = [["act", "Actions"], ["rx", "Reactions"], ["basic", "Basic"], ["feat", "Features"]];   // v0.0.881: Features
+export const HUD_TABS_PC = [["act", "Actions"], ["spell", "Spells"], ["rx", "Reactions"], ["basic", "Basic"], ["feat", "Features"]];   // v0.0.881: Features
 export const HUD_TABS_NPC = [["act", "Attacks"], ["rx", "Reactions"], ["basic", "Basic"], ["feat", "Features"]];
 export const FREQ_ORDER = ["granted", "atwill", "turn", "round", "encounter", "daily", "none"];
 export const FREQ_LABEL = { granted: "Granted", atwill: "At-will", turn: "Turn", round: "Round", encounter: "Encounter", daily: "Daily", none: "No Frequency" };

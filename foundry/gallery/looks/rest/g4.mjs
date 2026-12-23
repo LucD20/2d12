@@ -43,13 +43,13 @@ try {
 
 // 3. a Class in the book look: the Paladin, level 1, one card open
 try {
-  const c = data.cards.find(x => x.type === "class" && x.name === "Paladin"), s = c.system;
+  const c = data.cards.find(x => x.type === "class" && x.name === (new URLSearchParams(location.search).get("class") ?? "Paladin")), s = c.system;
   const us = [...new Set((s.levels ?? []).flatMap(l => (l.sections ?? []).flatMap(x => [...(x.items ?? []), ...(x.groups ?? []).flatMap(g => [...(g.grants ?? []), ...(g.items ?? [])])])))];
   const docs = new Map(); for (const u of us) docs.set(u, await fromUuid(u));
   const info = (d, u) => { if (!d) return { uuid: u, name: "(missing item)", missing: true }; const sy = d.system ?? {}, act = d.type === "action", f = act ? CFG.effectiveFrequency(sy) : "passive";
     return { uuid: u, name: d.name, cost: act ? (sy.versions ?? []).map(v => `${v.ap}${sy.reaction ? "R" : ""}`).join("/") + (sy.reaction ? "" : " AP") : "Passive", fq: f, fqWord: TWOD12.frequencies?.[f] ?? (act ? f : "Passive") }; };
   const infos = Object.fromEntries([...docs].map(([u, d]) => [u, info(d, u)])), open = us.find(u => docs.get(u)?.name === "Smite") ?? us[0];
-  const m = C.classModel(s, { name: c.name, canEdit: true, level: 1, open, infos, card: docs.get(open) ? await AC.buildSoloCard(docs.get(open)) : "", hookCards: [...docs.values()].filter(Boolean).map(d => ({ rules: d.system?.rules ?? [] })) });
+  const m = C.classModel(s, { name: c.name, desc: s.description ?? "", canEdit: true, level: 1, open, infos, card: docs.get(open) ? await AC.buildSoloCard(docs.get(open)) : "", hookCards: [...docs.values()].filter(Boolean).map(d => ({ rules: d.system?.rules ?? [] })) });
   const html = tpl({ item: c, system: s, bookSheet: C.classHtml(m), bookDesc: false, bookEdit: false });
   surface("class", "Item sheet in the book look, a Class (Paladin): the plate, the glance, the levels' rail, level 1 with a card open", itemWin("Paladin", html, 760, 900));
 } catch (e) { console.error(e); surface("class", "the Class sheet did not draw", `<pre class="mk-err">${esc(e.stack)}</pre>`); }

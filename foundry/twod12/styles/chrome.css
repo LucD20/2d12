@@ -845,6 +845,7 @@
   background: color-mix(in srgb, var(--ui-band) 92%, transparent) !important;
   box-shadow: 0 0 0 1px var(--ui-rule-inner), 0 2px 8px color-mix(in srgb, var(--ui-bg) 65%, transparent) !important;
 }
+#token-hud :is(.twod12-hpbar1, .twod12-hphud) { color: var(--ui-ink); border-color: var(--ui-border); }   /* v0.0.946: not the page's ink */
 #token-hud .twod12-hphud {
   display: flex;
   gap: 4px;
