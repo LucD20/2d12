@@ -129,6 +129,21 @@ Ground squares by your height above the ground, from level with it to 5 up (Cone
 
 **Slanted never covers more ground than the level Cone does; straight down does.** So A with level and slanted aim, and no straight up or down, gives a flying creature a full breath and no bonus for height. What is exactly above or below you is missed, as with B. A slanted Cone starts one square up or down, so it misses everything at your own height.
 
+## 10c. The shape as a maths problem (2026-12-23)
+
+Lucas, marking four cubes that stood above their neighbors: "I am pretty sure this is much more of a math problem than it looks like. Any research or something we can do to try to come up with an absolute way to make it work well?"
+
+**What a good Cone does:** starts at 1 cube; never passes its value, height counted; looks the same from the side as from above; no column taller than the one beside it toward the middle; never covers more ground from the air. Five height rules, each cut at the value or not, were tested for Cone 1 to 10 (`raw/2026-12-23-cone-shape-proof.py`). A second model checked the problem without seeing the first answer.
+
+- **One rule passes everything: the Cone reaches up and down 1 less than its row's distance from you, and never past its value.** Straight, a row is a line of squares across the Cone. On a corner, the rows are diagonal.
+- **Straight: it is the largest shape possible** whose outline is the map's Cone from above and from the side, and that never passes its value. More reach from the air needs aiming, or a shape that stops looking like a Cone.
+- **Corner:** the window's rule (v0.0.953) leaves the edges taller than the middle from Cone 4. Diagonal rows fix it. Up to Cone 6 that is simply 1 less than the square's own distance.
+- **Why the four cubes appeared:** height grew with each square's distance, and the squares at the sides of a row are farther than its middle.
+
+Ground squares of a Cone 5 from level to 4 up: 19, 18, 8, 3, 0 in front; 17, 16, 8, 5, 0 on a corner. The book can print the number in each square (`raw/2026-12-23-cone-heights.png`), so nobody counts at the table.
+
+Web searches found no game with a written rule for this. The 1, 2, 1, 2 count has a name in digital geometry, octagonal distance (Rosenfeld and Pfaltz, 1968) [lead: search summaries].
+
 ## 11. Sources of the second pass
 
 - [read] https://2e.aonprd.com/Rules.aspx?ID=2386 , https://2e.aonprd.com/Rules.aspx?ID=2384 ; https://steelcompendium.io/v2/Browse/rule/combat/area-of-effect/ , https://steelcompendium.io/v2/Browse/rule/combat/cube/ , https://steelcompendium.io/v2/Browse/ancestry/dragon-knight/ , https://steelcompendium.io/v2/Browse/monster/dragon/gloom-dragon/ ; https://lancer-rpg-operation-quiet-glass.vercel.app/mechanics/mech-combat/range-and-patterns/ ; D&D 4e Core, "Close Attack" and "Areas of Effect"; DC20 0.10.5, "Areas of Effect".
