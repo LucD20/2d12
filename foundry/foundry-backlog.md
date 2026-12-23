@@ -12,6 +12,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.956)** **"Right click should remove the condition if the value is at its minimum or if it doesnt have a value":** `effects.mjs lowerEffect`, for every effect in the dock, the sheets and the HUD.
 - [x] **(v0.0.956)** The painted icon in a condition's sheet; each "+N Surge" set in under Overcast, in the book's cards too.
 - [x] **(v0.0.957)** **Hindered X, or Half** (Lucas: "Build Hindered X"): an Effect's value may be left out (`valueOptional`, read through `fxrules.mjs givenValue`), and a rule asks whether it has one (`cause:valued`). Hindered and Hindered 2 are kept side by side (`rulequery.mjs sameKey`). t643.
+- [ ] **Classic's tab pictures follow Modern's new subjects** (Lucas, 2026-12-23): mockup in `foundry/mockups/classic-tabs/` (`compare.png`; sets A, B, C, a raised button P, a 26 px picture). Waiting for his pick; nothing applied.
 - [ ] **Hindered gained in the middle of a move:** the squares left (halved, or X fewer) are counted by hand; Foundry can't change a drag in progress.
 
 ## LUCAS'S SECOND REPORT ON v0.0.943, AND THE HARDCODING CHECK (2026-12-23; v0.0.950, `pack-magic-fixes`; not tried in Foundry)
