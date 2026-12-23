@@ -1,8 +1,19 @@
-calloutFrame start/hold/fade/done: 1.24 1.00 0 true true true
-Smite multi-pool stagger: −11@y=0,t=0 | −15@y=-26,t=5
-Option C slash renderer: slash −11 y=0 | slash −15 y=-26
-Plain style: plain −20 #f0a099
-No PIXI falls back to plain: plain −20 #f0a099
-Renderer error falls back to plain: plain −5 #f0a099
-Core status text silenced when ours is on: true
-Core status text restored when ours is off: true
+--- 1. One number's motion
+start, hold, rise and fade, done: 1.24 1.00 0 true true true
+--- 2. The places in a column
+three at once: 60,30,0 | two heights: 35,0
+the newest rises first: it pushes the older: 56,26 | none comes back: 90,0
+a number goes in first: 1 | an effect waits while the column is full: -1 | a number never waits: 1
+--- 3. An effect that gives Guard, a hit on both pools and nine conditions, all at once (Lucas, 2026-12-24)
+Shield of Faith and its Guard: +4 Guard | + Shield of Faith | apart by at least half a line while one comes in: true | a whole line once in: true
+all shown: 11 | at most at once: 6 | closest two that can be read: apart | left: 0 | hit −7, hit −5
+a loss goes down, a gain up: − Prone under | + Marked over
+a Critical's number knows it: true true
+numbers only: no cut: −4 | hit −14
+no motion: still apart: true
+the canvas goes: left 0
+--- 4. When ours can't be drawn
+no PIXI: plain −20
+an error: plain −5
+Foundry's own status text is off while ours is on: true
+and back when ours is off: true

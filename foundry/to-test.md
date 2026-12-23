@@ -75,6 +75,18 @@ Expect: Each Frequency's heading fades from its color, with its line in that col
 
 ## 2. Light Mode
 
+### n934-column · v0.0.934 · Many texts on one token
+Do: On **Aveline (level 1)**, use Shield of Faith on herself. Then select an **Orc Warrior** and switch on Prone, Slowed, Dazed and Weakened quickly in the Token HUD while another client applies damage to it. Switch them all off again.
+Expect: Shield of Faith and its Guard stand one above the other, never on top of each other. On the orc, each new line pushes the older ones up, and the damage comes before the waiting names. The removed ones go down in the same way.
+
+### n934-classic-hit · v0.0.934 · The hit and the numbers in Classic
+Do: With Look on Classic, have **Aveline (level 1)** hit an **Orc Warrior** with Smite and Apply the damage; do it again with a Critical. Then have damage go to **Aveline's** Resolve. Set Look to Modern and repeat one hit and one Critical.
+Expect: Classic: a painted cut in a few held pictures, the token jolts, the number has a heart (a brain for Resolve) and breaks up at the end. A Critical is gold and larger in both looks. The token returns to its exact place.
+
+### n934-classic-tally · v0.0.934 · The tally and the callouts in Classic
+Do: In 2d12 Settings turn on the roll animation. In Classic, in Dark and then Light, make a Favored attack with **Durgan** on an **Orc Warrior** and roll its damage; let a Reaction trigger. Then look at a Slash damage roll in Modern, Light.
+Expect: Bronze plates that move in steps, no fade; the dropped die has a red line through it; the callout matches. In Modern Light the Slash number is dark grey and easy to read.
+
 ### n932-rx-audit · v0.0.932 · The Reactions report after the audit
 Do: Fight with **Aveline (level 1)**, **Durgan** and an **Ogre Chieftain**. The ogre attacks Aveline: pass on Durgan's Shield Wall. Attack again, use Shield of Faith on the damage, then click Undo on the damage card and Apply it again. Walk an **Orc Warrior** out of Aveline's reach, use Opportunity Attack and open the report's line.
 Expect: The first attack's card has no Reactions line. After Undo, the report under the damage card says "undone"; the second Apply adds its own. The opened movement line shows only its steps, with no name, time or trash bar.
@@ -129,6 +141,22 @@ Expect: In Light the sheet, the HUD, the turn strip and the chat cards are on th
 Rev: 3
 
 ## 3. Terrain, Ruler & Walls
+
+### n933-ah-eyes · v0.0.933 · The Area height window sees what your token sees
+Do: From a player's client, select **Kaela (level 1)** by a wall, with an **Orc Warrior** in the open and a **Goblin Sneak** behind the wall. Open Area height (2d12 Tools). Then walk Kaela past the wall's end, and open a door in it.
+Expect: The orc is on both maps; the squares behind the wall are dark and nothing says a goblin is there. Moving Kaela or opening the door changes the window at once, and the goblin appears when she can see it. If she only hears it, it is a "?" named "Heard".
+
+### n933-ah-hit · v0.0.933 · Who is hit, on the map and from the side
+Do: Set an **Orc Warrior**'s elevation to 3 squares and leave an **Ogre Chieftain** on the ground. With **Kaela (level 1)** selected, drag the area in the top map, press E and Q, drag it in the side view, click the orc in the list, then Center. Try Emanation on the orc and a Line.
+Expect: The list and the marks change while you drag. Clicking the orc moves the side view's cut to its row. An Emanation takes the orc's height; a Line starts at Kaela. Placing Blood Bloom at the same spot and height targets the same creatures. No target or area appears on the map from the window.
+
+### n933-ah-wall · v0.0.933 · Behind a wall
+Do: With **Kaela (level 1)** selected, drag the area behind a wall. Then put it on her side, by the end of a short wall that an **Orc Warrior** stands behind but that Kaela can see around.
+Expect: Behind the wall: red, "No Line of Effect to the Point of Origin.", nobody listed. In the second case the orc is "Blocked".
+
+### n933-ah-gm · v0.0.933 · The GM's window and its Snapshot
+Do: As GM, with no token selected, open Area height near a **Goblin Sneak** hidden from the players and an **Orc Warrior** they see. Press Snapshot.
+Expect: The window says "Seen by the GM: everyone." and shows both. The chat picture shows the orc and not the goblin, and its Hit line doesn't name the goblin.
 
 ### n931-area-height · v0.0.931 · Raising an area while placing it
 Do: In combat, set an **Orc Warrior**'s elevation to 3 squares, with a **Goblin Sneak** on the ground 2 squares from it. With **Kaela (level 1)** use Blood Bloom, aim between them, press E three times, then Q, then the bar's two buttons. Place it.

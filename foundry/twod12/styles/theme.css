@@ -1736,7 +1736,7 @@
 
 /* ==== System-wide Foundry V14 button & icon centering audit (v0.0.488) ==== */
 .twod12-type :is(.twod12, .twod12-pickbar) button > i { margin-right: 0; margin-inline-end: 0; line-height: 1; }
-.twod12-type .twod12-pickbar .lb-opt, .twod12-type .twod12.iwin .iw-seg button, .twod12-type .twod12.iwin .iw-ib, .twod12-type .twod12.iwin .iw-step button, .twod12-type .twod12.iwin .iw-btn2, .twod12-type .twod12.iwin .iw-stackbtn, .twod12-type .twod12.iwin .iw-attrs button, .twod12-type .twod12.iwin .iw-gmall, .twod12-type .twod12.iwin .iw-go, .twod12-type .twod12-height .hc-row button, .twod12-type .twod12-areaheight .ah-seg button, .twod12-type .twod12-areaheight .ah-btn, .twod12-type .application.classwin .cw-btn, .twod12-type .application.classwin .cw-seg button, .twod12-type .twod12.chat .applyrow button, .twod12-type .twod12.chat .dbtns button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; line-height: 1; box-sizing: border-box; }
+.twod12-type .twod12-pickbar .lb-opt, .twod12-type .twod12.iwin .iw-seg button, .twod12-type .twod12.iwin .iw-ib, .twod12-type .twod12.iwin .iw-step button, .twod12-type .twod12.iwin .iw-btn2, .twod12-type .twod12.iwin .iw-stackbtn, .twod12-type .twod12.iwin .iw-attrs button, .twod12-type .twod12.iwin .iw-gmall, .twod12-type .twod12.iwin .iw-go, .twod12-type .twod12-height .hc-row button, .twod12-type .application.classwin .cw-btn, .twod12-type .application.classwin .cw-seg button, .twod12-type .twod12.chat .applyrow button, .twod12-type .twod12.chat .dbtns button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; line-height: 1; box-sizing: border-box; }
 .twod12-type .twod12.iwin .iw-ib, .twod12-type .twod12.iwin .iw-step button { padding: 0; }
 .twod12-type .twod12.dmgreport-win .window-content { background: var(--s-pg); color: var(--s-ink); font-family: "Source Sans 3", sans-serif; padding: 10px 12px; }
 .twod12-type .twod12.dmgreport-win .hint { color: var(--s-mute); font-size: 12px; margin: 0 0 8px; }
@@ -1778,48 +1778,6 @@
 .twod12-type .twod12-height .hc-hint { color: var(--s-mute); }
 .twod12-type .twod12-height.hc-snap { background: var(--s-pg); color: var(--s-ink); border: 1px solid var(--s-rule); border-radius: 0; }
 .twod12-type .twod12-height.hc-snap h4 { color: var(--s-gold); }
-.twod12-type .twod12-areaheight .window-content { background: var(--s-pg); color: var(--s-ink); font-family: "Source Sans 3", sans-serif; padding: 0; }
-.twod12-type .twod12-areaheight .ah-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; background: var(--s-band); border-bottom: 1px solid var(--s-rule); }
-.twod12-type .twod12-areaheight .ah-seg { display: inline-flex; border: 1px solid var(--s-rule); background: var(--s-pg); }
-.twod12-type .twod12-areaheight .ah-seg button { height: 24px; padding: 0 9px; border: 0; border-radius: 0; background: transparent; color: var(--s-mute); font: 600 11.5px/1 "Source Sans 3", sans-serif; cursor: pointer; }
-.twod12-type .twod12-areaheight .ah-seg button + button { border-left: 1px solid var(--s-hair); }
-.twod12-type .twod12-areaheight .ah-seg button.on { background: var(--s-stamp); color: var(--s-stamp-ink); font-weight: 700; }
-.twod12-type .twod12-areaheight .ah-grp { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--s-mute); font-weight: 600; }
-.twod12-type .twod12-areaheight .ah-right { margin-left: auto; }
-.twod12-type .twod12-areaheight .ah-btn { height: 26px; padding: 0 9px; border: 1px solid var(--s-rule); border-radius: 0; background: var(--s-pg-2); color: var(--s-ink); font: 700 11.5px/1 "Source Sans 3", sans-serif; cursor: pointer; }
-.twod12-type .twod12-areaheight .ah-btn:hover { border-color: var(--s-gold); color: var(--s-gold); }
-.twod12-type .twod12-areaheight .ah-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4.5fr) minmax(200px, 3fr); gap: 10px; padding: 10px; align-items: start; }
-.twod12-type .twod12-areaheight .ah-cap { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 11px; color: var(--s-mute); margin-bottom: 4px; }
-.twod12-type .twod12-areaheight .ah-cap b { color: var(--s-ink); }
-.twod12-type .twod12-areaheight .ah-cap a { color: var(--s-gold); cursor: pointer; text-decoration: underline; }
-.twod12-type .twod12-areaheight .ah-gold { color: var(--s-gold); }
-.twod12-type .twod12-areaheight .ah-svgbox { background: #171411; border: 1px solid var(--s-hair); overflow: auto; padding: 4px; }
-.twod12-type .twod12-areaheight .ah-svgbox svg { display: block; max-width: 100%; height: auto; }
-.twod12-type .twod12-areaheight .ah-cell { fill: transparent; stroke: rgba(255,255,255,.08); stroke-width: 1; cursor: crosshair; }
-.twod12-type .twod12-areaheight .ah-cell.in { fill: rgba(210,167,90,.34); stroke: rgba(210,167,90,.55); }
-.twod12-type .twod12-areaheight .ah-cell.sil { fill: rgba(176,90,160,.16); }
-.twod12-type .twod12-areaheight .ah-sil { stroke: #d2a75a; stroke-width: 1.5; stroke-dasharray: 4 3; opacity: .7; }
-.twod12-type .twod12-areaheight .ah-axis { fill: #8f8066; font: 700 9.5px "Source Sans 3", sans-serif; pointer-events: none; }
-.twod12-type .twod12-areaheight .ah-ground { stroke: #d2a75a; stroke-width: 2.5; }
-.twod12-type .twod12-areaheight .ah-orig { fill: #d2a75a; stroke: #1a1713; stroke-width: 2; }
-.twod12-type .twod12-areaheight .ah-sline { stroke: #7cc4f2; stroke-width: 1; stroke-dasharray: 3 3; opacity: .55; }
-.twod12-type .twod12-areaheight .ah-list { display: flex; flex-direction: column; gap: 5px; max-height: 310px; overflow-y: auto; }
-.twod12-type .twod12-areaheight .ah-cre { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 7px; border: 1px solid var(--s-hair); background: var(--s-pg-2); cursor: pointer; }
-.twod12-type .twod12-areaheight .ah-cre.hit { border-left: 3px solid var(--s-gold); background: color-mix(in srgb, var(--s-gold) 10%, var(--s-pg-2)); }
-.twod12-type .twod12-areaheight .ah-cre.miss { opacity: .68; }
-.twod12-type .twod12-areaheight .ah-cmeta { min-width: 0; }
-.twod12-type .twod12-areaheight .ah-cname { display: flex; align-items: center; gap: 5px; font-weight: 700; font-size: 12px; color: var(--s-ink); }
-.twod12-type .twod12-areaheight .ah-cname span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.twod12-type .twod12-areaheight .ah-dot { display: inline-block; width: 8px; height: 8px; flex: none; border: 1px solid var(--s-rule); }
-.twod12-type .twod12-areaheight .ah-csub { font-size: 10.5px; color: var(--s-mute); }
-.twod12-type .twod12-areaheight .ah-cctrl { display: flex; align-items: center; gap: 4px; flex: none; }
-.twod12-type .twod12-areaheight .ah-sm button { width: 18px; height: 18px; font-size: 11px; }
-.twod12-type .twod12-areaheight .ah-tag { padding: 1px 5px; font-size: 10px; font-weight: 800; border: 1px solid var(--s-hair); }
-.twod12-type .twod12-areaheight .ah-tag.hit { background: var(--s-stamp); color: var(--s-stamp-ink); border-color: var(--s-stamp); }
-.twod12-type .twod12-areaheight .ah-tag.ht { color: #7cc4f2; border-color: #7cc4f2; }
-.twod12-type .twod12-areaheight .ah-tag.out { color: var(--s-mute); }
-.twod12-type .twod12-areaheight .ah-foot { padding: 7px 10px; border-top: 1px solid var(--s-hair); background: var(--s-band); font-size: 11.5px; color: var(--s-mute); }
-.twod12-type .twod12-areaheight .ah-foot b { color: var(--s-gold); }
 
 /* Flat matte type-colored Nonlethal hatches on sheet bars (prevent dark-mode auto-inversion) */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-gauge.v .ps2-track i.n { background: repeating-linear-gradient(-50deg, #e8965d 0 3px, #6e261d 3px 6px); }

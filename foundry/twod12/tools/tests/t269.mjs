@@ -45,7 +45,7 @@ console.log("a retarget keeps the hands' Banes, the At-will Bane and the hooks:"
 console.log("the weapon settled before the dialog (a Shot from a bow):", A.includes('const fit = it.traits.has("projectile") ? candidates.filter(w => hasProp(w, "projectile"))'));
 console.log("dead One More Arrow hook retired:", !A.includes("takeMoreW("));
 console.log("perceiveShift excludes origin when shiftExcludeOrigin is set:", src("module/senses.mjs").includes("if (r.exceptOrigin && by)"));
-console.log("Thrill of the Kill: the author noted before the damage, enemies only:", src("module/damage.mjs").indexOf("noteHurtBy(actor, by)") < src("module/damage.mjs").indexOf("if (Object.keys(upd).length) await writeDamage(actor, upd);") && src("module/mark.mjs").includes("!(dw * da < 0)"));
+console.log("Thrill of the Kill: the author noted before the damage, enemies only:", src("module/damage.mjs").indexOf("noteHurtBy(actor, by)") < src("module/damage.mjs").indexOf("if (Object.keys(upd).length) await writeDamage(actor, upd,") && src("module/mark.mjs").includes("!(dw * da < 0)"));
 console.log("Volley's Burst within the weapon's range:", card("Volley").system.areaCfg?.withinRange);
 
 console.log("--- the Paladin");

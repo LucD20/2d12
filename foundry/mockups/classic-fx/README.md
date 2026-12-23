@@ -1,6 +1,6 @@
 # Classic effects: the hit, the tally, the callout (mockup, 2026-12-23)
 
-Lucas asked for the Classic look of three effects that only have the Modern one. Nothing here is in the system.
+Lucas picked option B ("B"); built in v0.0.934 (`module/classicfx.mjs`, `look-classic.css` section 36). The page keeps all three options as drawn.
 
 ## Files
 

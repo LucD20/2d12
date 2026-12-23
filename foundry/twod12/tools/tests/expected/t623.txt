@@ -1,0 +1,34 @@
+--- whose eyes
+a player with none selected and no character: null
+their character's token: Kaela
+the selected one first: Aveline
+the GM, none selected: null
+--- who is there
+Kaela: Kaela, Aveline, Goblin Sneak, Goblin Archer, Harpy, Ogre Chieftain
+behind the wall the senses say: unsensed
+squares: hers true | open floor true | behind the wall false
+no name of what she doesn't see in the window: true | squares covered: 40 all past the wall: true
+walls: 20 pieces, all at x 12
+the wall as an open door: 0 pieces | true | covered: 0
+--- who is hit, by height
+the 3 Burst at 0: 1 Aveline hit, 2 Goblin Sneak hit, 3 Goblin Archer above, 4 Harpy above, 5 Ogre Chieftain hit | 2 enemies, 1 ally hit. 2 above.
+the 3 Burst at 2: 1 Aveline below, 2 Goblin Sneak hit, 3 Goblin Archer hit, 4 Harpy hit, 5 Ogre Chieftain hit | 4 enemies hit. 1 below.
+the 3 Burst at 4: 1 Aveline below, 2 Goblin Sneak below, 3 Goblin Archer below, 4 Harpy hit, 5 Ogre Chieftain below | 1 enemy hit. 4 below.
+the 3 Burst at 6: 1 Aveline below, 2 Goblin Sneak below, 3 Goblin Archer below, 4 Harpy hit, 5 Ogre Chieftain below | 1 enemy hit. 4 below.
+around the Harpy (its height): Harpy 3 1 Goblin Sneak below, 2 Goblin Archer hit, 3 Ogre Chieftain below
+a Line along the row (from Kaela's square): 1 Ogre Chieftain hit | with no user: Select a token: a Line starts at it.
+behind the wall: No Line of Effect to the Point of Origin. nobody
+a wall inside the area: 1 Aveline blocked, 2 Goblin Sneak hit, 3 Goblin Archer above, 4 Harpy above, 5 Ogre Chieftain hit | 2 enemies hit. 2 above, 1 blocked.
+the same answer as placing it: true
+--- only heard, and names not shown
+1 ? hit, 2 ? hit | 1 enemy, 1 unseen hit. | names in it: false | says heard: true
+an Emanation isn't centered on one only heard: null
+--- the GM
+everyone: Kaela, Aveline, Goblin Sneak, Goblin Archer, Harpy, Ogre Chieftain, Lurker, GM Secret | covered: 0
+a Snapshot for the players: Kaela, Aveline, Goblin Sneak, Goblin Archer, Harpy, Ogre Chieftain
+--- the side view
+rows 0 to 10 | cuts row 4 | another creature's: 2 Goblin Archer
+one square size, one width: true | no broken number: true
+the Snapshot is one picture: 1 false
+--- it places nothing
+no target, region or document written: true | hooks taken off on close: true

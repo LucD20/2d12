@@ -84,8 +84,7 @@ globalThis.canvas = {
     ]
   }
 };
-const seeded = AH.seedFromScene();
-console.log("5. Area Height live tokens only:", seeded.creatures.map(c => `${c.name}@z${c.z}`).join(", "));
+console.log("5. Area Height live tokens only:", AH.liveTokens().map(t => `${t.name}@z${t.document.elevation}`).join(", "));
 
 const TB = await import(ROOTURL + "module/toolbox.mjs");
 const gmGroups = TB.toolboxGroups({ isGM: true, active: { loe: true, range: true } });

@@ -2,7 +2,7 @@
 // The markup is copied from rollanim.mjs (playRollAnim, playDamageAnim: they write into the page's body and wait for the dice) and triggerfx.mjs showTriggerCallout.
 import { surface, ready, esc } from "./lib.mjs";
 const { TWOD12 } = await import("../../../twod12/module/config.mjs");
-const I = "systems/twod12/icons/", layer = (inner, h = 190) => `<div style="position:relative;width:520px;height:${h}px;transform:translateZ(0);overflow:hidden">${inner}</div>`;
+const I = "systems/twod12/icons/", layer = (inner, h = 214) => `<div style="position:relative;width:520px;height:${h}px;transform:translateZ(0);overflow:hidden">${inner}</div>`;
 const num = (n, cls = "") => `<span class="ra-num ${cls}">${n}</span>`, slot = (...x) => `<span class="ra-slot">${num(...x)}</span>`;
 const boon = (text, kind) => `<div class="ra-boon ${kind}">${text}</div>`, plus = `<span class="ra-plus">+</span>`;
 const roll = (tier, total, dice, { state = "", tag = "", dc = 15 } = {}) => layer(`<div class="twod12-rollanim-layer" style="position:absolute"><div class="ra-anchor" style="bottom:14px">${tag ? `<div class="ra-state-tag ${state}">${tag}</div>` : ""}<div class="ra-boon-feed">${boon("+1 Flanking", "boon")}${boon("\u22121 Prone", "bane")}${boon("+3 Body", "mod")}</div>

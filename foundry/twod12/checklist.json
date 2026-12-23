@@ -105,6 +105,30 @@
    "name": "2. Light Mode",
    "items": [
     {
+     "id": "n934-column",
+     "v": "v0.0.934",
+     "title": "Many texts on one token",
+     "do": "On **Aveline (level 1)**, use Shield of Faith on herself. Then select an **Orc Warrior** and switch on Prone, Slowed, Dazed and Weakened quickly in the Token HUD while another client applies damage to it. Switch them all off again.",
+     "expect": "Shield of Faith and its Guard stand one above the other, never on top of each other. On the orc, each new line pushes the older ones up, and the damage comes before the waiting names. The removed ones go down in the same way.",
+     "rev": 1
+    },
+    {
+     "id": "n934-classic-hit",
+     "v": "v0.0.934",
+     "title": "The hit and the numbers in Classic",
+     "do": "With Look on Classic, have **Aveline (level 1)** hit an **Orc Warrior** with Smite and Apply the damage; do it again with a Critical. Then have damage go to **Aveline's** Resolve. Set Look to Modern and repeat one hit and one Critical.",
+     "expect": "Classic: a painted cut in a few held pictures, the token jolts, the number has a heart (a brain for Resolve) and breaks up at the end. A Critical is gold and larger in both looks. The token returns to its exact place.",
+     "rev": 1
+    },
+    {
+     "id": "n934-classic-tally",
+     "v": "v0.0.934",
+     "title": "The tally and the callouts in Classic",
+     "do": "In 2d12 Settings turn on the roll animation. In Classic, in Dark and then Light, make a Favored attack with **Durgan** on an **Orc Warrior** and roll its damage; let a Reaction trigger. Then look at a Slash damage roll in Modern, Light.",
+     "expect": "Bronze plates that move in steps, no fade; the dropped die has a red line through it; the callout matches. In Modern Light the Slash number is dark grey and easy to read.",
+     "rev": 1
+    },
+    {
      "id": "n932-rx-audit",
      "v": "v0.0.932",
      "title": "The Reactions report after the audit",
@@ -213,6 +237,38 @@
   {
    "name": "3. Terrain, Ruler & Walls",
    "items": [
+    {
+     "id": "n933-ah-eyes",
+     "v": "v0.0.933",
+     "title": "The Area height window sees what your token sees",
+     "do": "From a player's client, select **Kaela (level 1)** by a wall, with an **Orc Warrior** in the open and a **Goblin Sneak** behind the wall. Open Area height (2d12 Tools). Then walk Kaela past the wall's end, and open a door in it.",
+     "expect": "The orc is on both maps; the squares behind the wall are dark and nothing says a goblin is there. Moving Kaela or opening the door changes the window at once, and the goblin appears when she can see it. If she only hears it, it is a \"?\" named \"Heard\".",
+     "rev": 1
+    },
+    {
+     "id": "n933-ah-hit",
+     "v": "v0.0.933",
+     "title": "Who is hit, on the map and from the side",
+     "do": "Set an **Orc Warrior**'s elevation to 3 squares and leave an **Ogre Chieftain** on the ground. With **Kaela (level 1)** selected, drag the area in the top map, press E and Q, drag it in the side view, click the orc in the list, then Center. Try Emanation on the orc and a Line.",
+     "expect": "The list and the marks change while you drag. Clicking the orc moves the side view's cut to its row. An Emanation takes the orc's height; a Line starts at Kaela. Placing Blood Bloom at the same spot and height targets the same creatures. No target or area appears on the map from the window.",
+     "rev": 1
+    },
+    {
+     "id": "n933-ah-wall",
+     "v": "v0.0.933",
+     "title": "Behind a wall",
+     "do": "With **Kaela (level 1)** selected, drag the area behind a wall. Then put it on her side, by the end of a short wall that an **Orc Warrior** stands behind but that Kaela can see around.",
+     "expect": "Behind the wall: red, \"No Line of Effect to the Point of Origin.\", nobody listed. In the second case the orc is \"Blocked\".",
+     "rev": 1
+    },
+    {
+     "id": "n933-ah-gm",
+     "v": "v0.0.933",
+     "title": "The GM's window and its Snapshot",
+     "do": "As GM, with no token selected, open Area height near a **Goblin Sneak** hidden from the players and an **Orc Warrior** they see. Press Snapshot.",
+     "expect": "The window says \"Seen by the GM: everyone.\" and shows both. The chat picture shows the orc and not the goblin, and its Hit line doesn't name the goblin.",
+     "rev": 1
+    },
     {
      "id": "n931-area-height",
      "v": "v0.0.931",

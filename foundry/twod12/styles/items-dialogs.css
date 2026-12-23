@@ -1201,8 +1201,7 @@
 .twod12-type .twod12.iwin .iw-seg button[aria-pressed="true"],
 .twod12-type .twod12.enclog-app .el-btn.primary,
 .twod12-type .twod12.clockwin button.clock-wide,
-.twod12-type .twod12-height .hc-row button.on,
-.twod12-type .twod12-areaheight .ah-seg button.on {
+.twod12-type .twod12-height .hc-row button.on {
   background: var(--ui-btn-primary-bg) !important;
   border-color: var(--ui-btn-primary-bg) !important;
   color: var(--ui-btn-primary-ink) !important;
@@ -2201,9 +2200,50 @@
 /* a finished section's count: green on the light ground too (it was white on tan) */
 .twod12-type .application:is(.pickwin, .classwin) .cw-pill.cw-pill.done { color: var(--ui-ok-ink); border-color: var(--ui-ok-ink); background: transparent; }
 
-/* v0.0.930 (found while drawing Classic's last windows; both looks). Area height: the number between a stepper's buttons has its own width */
-.twod12-type .application.twod12-areaheight .ah-bar .pw-step { display: inline-flex; align-items: center; }
-.twod12-type .application.twod12-areaheight .ah-bar .pw-step b { min-width: 30px; text-align: center; }
+/* v0.0.933 (Lucas: "Build by column"; mockup area-height-window): the Area height window (areaheight.mjs, areapics.mjs): the map from above, the side
+   view under it at the same square size, and who is hit at the right. The pictures' own colors are drawn in them. */
+.twod12-type .application.twod12-areaheight .window-content { padding: 9px 11px 11px; overflow: auto; background: var(--ui-panel); color: var(--ui-ink); font: 400 13px/18px var(--ui-font-body); }
+.twod12-type .twod12-areaheight .ah-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; min-height: 26px; }
+.twod12-type .twod12-areaheight .ah-seg { display: inline-flex; }
+.twod12-type .twod12-areaheight .ah :is(.ah-seg button, .ah-btn) { flex: none; width: auto; height: 24px; min-height: 0; margin: 0; padding: 0 8px; border: 1px solid var(--ui-btn-secondary-border); border-radius: 0; background: var(--ui-btn-secondary-bg); box-shadow: none; color: var(--ui-ink); font: 600 12px/22px var(--ui-font-body); white-space: nowrap; cursor: pointer; }
+.twod12-type .twod12-areaheight .ah-seg button + button { margin-left: -1px; }
+.twod12-type .twod12-areaheight .ah :is(.ah-seg button, .ah-btn):hover:not(:disabled) { border-color: var(--ui-rule-gold); background: var(--ui-btn-secondary-hover); }
+.twod12-type .twod12-areaheight .ah .ah-seg button.on, .twod12-type .twod12-areaheight .ah .ah-seg button.on:hover:not(:disabled) { border-color: var(--ui-btn-primary-bg); background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); }
+.twod12-type .twod12-areaheight .ah .ah-btn:disabled { border-color: var(--ui-border); background: transparent; color: var(--ui-mute); opacity: 1; cursor: default; }
+.twod12-type .twod12-areaheight .ah button:focus-visible { outline: 1px solid var(--ui-gold); outline-offset: 1px; }
+.twod12-type .twod12-areaheight .ah-grp { display: inline-flex; align-items: center; gap: 5px; color: var(--ui-mute); white-space: nowrap; }
+.twod12-type .twod12-areaheight .ah-grp b { color: var(--ui-ink); text-align: center; }
+.twod12-type .twod12-areaheight .ah-grp b.n { width: 18px; }
+.twod12-type .twod12-areaheight .ah-grp b.h { width: 68px; }
+.twod12-type .twod12-areaheight .ah-grp .who { width: 78px; overflow: hidden; text-overflow: ellipsis; }
+.twod12-type .twod12-areaheight .ah-seen { display: flex; align-items: center; gap: 12px; min-height: 24px; margin: 7px 0 8px; color: var(--ui-mute); }
+.twod12-type .twod12-areaheight .ah-seen span { flex: 1; }
+.twod12-type .twod12-areaheight .ah :is(.ah-seen, .ah-cut) b { color: var(--ui-ink); }
+.twod12-type .twod12-areaheight .ah-cols { display: grid; grid-template-columns: 470px minmax(0, 1fr); gap: 14px; align-items: start; }
+.twod12-type .twod12-areaheight .ah-stack { display: grid; gap: 5px; }
+.twod12-type .twod12-areaheight .ah-pic { line-height: 0; user-select: none; touch-action: none; cursor: crosshair; }
+.twod12-type .twod12-areaheight .ah-pic svg { max-width: none; }
+.twod12-type .twod12-areaheight .ah-pic > svg { display: block; }
+.twod12-type .twod12-areaheight .ah-pic text { font-family: var(--ui-font-body); }
+.twod12-type .twod12-areaheight .ah-pic [data-ah-cre] { cursor: pointer; }
+.twod12-type .twod12-areaheight .ah-ax { fill: var(--ui-mute); }
+.twod12-type .twod12-areaheight .ah-cut { display: flex; align-items: flex-start; gap: 10px; min-height: 40px; margin-bottom: 10px; color: var(--ui-mute); }
+.twod12-type .twod12-areaheight .ah-cut span { flex: 1; }
+.twod12-type .twod12-areaheight .ah-lh { font-weight: 700; }
+.twod12-type .twod12-areaheight .ah-total { min-height: 36px; margin: 1px 0 4px; }
+.twod12-type .twod12-areaheight .ah-total.warn { color: var(--ui-bane); font-weight: 600; }
+.twod12-type .twod12-areaheight .ah-rows { max-height: 396px; overflow-y: auto; }
+.twod12-type .twod12-areaheight .ah button.ah-row { display: flex; align-items: center; gap: 7px; width: 100%; height: 22px; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--ui-ink); font: 400 13px/18px var(--ui-font-body); text-align: left; white-space: nowrap; cursor: pointer; }
+.twod12-type .twod12-areaheight .ah-row:hover .nm { text-decoration: underline; }
+.twod12-type .twod12-areaheight .ah-row > i { flex: none; box-sizing: border-box; min-width: 17px; height: 16px; border: 1px solid var(--ui-mute); font: 700 11px/14px var(--ui-font-body); text-align: center; }
+.twod12-type .twod12-areaheight .ah-row .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.twod12-type .twod12-areaheight .ah-row .at { flex: none; color: var(--ui-mute); font-size: 12px; }
+.twod12-type .twod12-areaheight .ah-row .st { flex: none; display: inline-flex; align-items: center; gap: 5px; width: 74px; margin-left: auto; color: var(--ui-mute); font-weight: 600; }
+.twod12-type .twod12-areaheight .ah-row.hit > i { border-color: var(--ui-gold); }
+.twod12-type .twod12-areaheight .ah-row.hit :is(.st, i) { color: var(--ui-gold); }
+.twod12-type .twod12-areaheight .ah-row.blocked .st { color: var(--ui-bane); }
+.twod12-type .twod12-areaheight .ah-note { margin-top: 6px; color: var(--ui-mute); font-size: 12px; }
+.twod12-type .twod12-areaheight .ah-empty { margin: 0; padding: 40px 0 46px; font-size: 14px; text-align: center; }
 /* World Clock: the title bar keeps its own close button; "Set the date" fits its window */
 .twod12-type .twod12.clockwin .window-header button { background: transparent; border-color: transparent; }
 .twod12-type .twod12.clockwin .clock-set :is(input, select, button) { min-width: 0; max-width: 100%; box-sizing: border-box; }
