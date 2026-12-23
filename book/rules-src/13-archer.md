@@ -2,53 +2,53 @@
 <!-- style: class -->
 # Archer
 
-<p class="intro">You win by never being where the enemy looks. The Archer is a fast, fragile marksman who brings a foe down with many small hits: you shoot, you move, you slip a knife in when something gets close, and you are gone again.</p>
+<p class="complexity">Complexity: <span class="stars">★★☆☆☆</span> (Low)</p>
+
+<p class="intro">An Archer fights from range and stays hard to pin down. You move between shots to hold clear lines of fire and keep a Light blade ready for anything that closes in.</p>
 
 <div class="statblock">
 <div class="sbt">The Archer at a glance</div>
 <div class="sbr"><span class="lbl">Attributes</span><span>Body or Instinct +1, Mind or Appeal +1</span></div>
-<div class="sbr"><span class="lbl">Health</span><span>high 24, low 12 (the Stage steps come with the later levels)</span></div>
+<div class="sbr"><span class="lbl">Health</span><span>high 24, low 12</span></div>
 <div class="sbr"><span class="lbl">Rally</span><span>5</span></div>
 <div class="sbr"><span class="lbl">Speed Modifier</span><span>+1</span></div>
-<div class="sbr"><span class="lbl">Modifiers</span><span>+2 and +1: you choose which is your Arms Modifier and which your Power Modifier</span></div>
-<div class="sbr"><span class="lbl">Defense points</span><span>1: for Armor Defense (from 11), Ward Defense (from 12) or Health</span></div>
-<div class="sbr"><span class="lbl">Starting Armor</span><span>[[The Armors|Buff Coat]]</span></div>
-<div class="sbr"><span class="lbl">Starting Mastery</span><span>5 with one Projectile weapon of your choice (see [[Mastery]])</span></div>
-<div class="sbr"><span class="lbl">Escalation hook</span><span>An enemy you have damaged goes Down (Thrill of the Kill, level 2)</span></div>
+<div class="sbr"><span class="lbl">Modifiers</span><span>+2 and +1</span></div>
+<div class="sbr"><span class="lbl">Defense points</span><span>1</span></div>
 </div>
 
-> [!tbd]
-> **Levels 1 to 3 are written.** Level 4 (the Apex and the numbers of Stage 1) and the Talents are not written yet: every Talent slot is empty for now. The Archer's cards need a bow or a crossbow and, for some, a [[Light (property)|Light]] weapon: the Hunting Bow and the Recurve Bow are written (see [[Weapons]]); the other weapons are placeholders.
+The Archer is a fast, fragile marksman who wins through movement and multiple small hits. You shift position to keep clean shots and avoid getting cornered, wearing foes down from distance while slipping away if they reach melee.
 
 ## The Archer by Level
 
 | Level | You gain | You choose |
 |---|---|---|
-| 1 | Shifting Aim, Darting Blade, Steady Draw, Harrying Shot | a Hallmark Action, a Hallmark Reaction, a Skill Talent |
-| 2 | Thrill of the Kill (your Escalation hook) | an Encounter Pick, a Talent |
-| 3 | | a Skill Talent |
-
-Level 4 brings the Apex, two class upgrades and the numbers of Stage 1 (see [[Stages]]); it is not written yet.
+| 1 | Weapon Training, Shifting Aim, Darting Blade, Basic Attacks | a Hallmark Action, a Hallmark Reaction, a Skill Talent |
+| 2 | Thrill of the Kill | an Encounter Pick, a Talent |
+| 3 | — | a Skill Talent |
 
 ## Level 1
 
-### Level 1: Features
+### Weapon Training
 
-Every Archer has these.
+Start with **Mastery 5** in one Projectile weapon of your choice (see [[Mastery]]).
 
-Many of your Strikes deal more hits the better you roll: "2[W]" is your weapon's damage twice, and "3[W]" three times (see [[Weapon Damage]]). Even on a Tier 1 they deal your Arms Modifier.
+### Archer Features
+
+[[Shifting Aim]] rewards moving between ranged shots, and [[Darting Blade]] gives you a quick Light-weapon strike when a foe closes in.
 
 @@CARD:Shifting Aim@@
 
 @@CARD:Darting Blade@@
 
-**Your Basic attacks.** One card adds a line to the [[Basic Attack]] every character has; the other is your own Power Basic attack.
+### Basic Attacks
 
-@@CARD:Steady Draw@@
+Your [Projectile, Ranged] [[Basic Attack]] gains, above its Attack line: **Strained:** On a Tier 3, this Action deals 1[D] more.
+
+Your [Projectile, Ranged] [[Basic Attack]] also gains: **Special:** Once an encounter, when this Action gets a Tier 2 or 3, you can spend 1 AP to deal [[Escalation die|2dE]] more to the target, as the weapon's damage (its pool and subtype).
 
 @@CARD:Harrying Shot@@
 
-### Level 1: Hallmark Action
+### Hallmark Action
 
 **Choose one.** *Quick build: Quick Shots.*
 
@@ -56,7 +56,7 @@ Many of your Strikes deal more hits the better you roll: "2[W]" is your weapon's
 
 @@CARD:Strafe@@
 
-### Level 1: Hallmark Reaction
+### Hallmark Reaction
 
 **Choose one.** *Quick build: Snap Shot.*
 
@@ -64,15 +64,19 @@ Many of your Strikes deal more hits the better you roll: "2[W]" is your weapon's
 
 @@CARD:Snap Shot@@
 
+### Skill Talent
+
+Choose one Skill Talent (see [[Talents]]).
+
 ## Level 2
 
-### Level 2: Escalation Hook
+### Escalation Hook
 
-You gain Thrill of the Kill, the card that raises your [[Escalation]].
+**Thrill of the Kill** raises your [[Escalation]] when an enemy you have damaged goes Down.
 
 @@CARD:Thrill of the Kill@@
 
-### Level 2: Encounter Pick
+### Encounter Pick
 
 **Choose one.** *Quick build: Volley.*
 
@@ -80,6 +84,12 @@ You gain Thrill of the Kill, the card that raises your [[Escalation]].
 
 @@CARD:Covering Fire@@
 
+### Talent
+
+Choose one Talent (see [[Talents]]).
+
 ## Level 3
 
-Level 3 gives a Skill Talent (see [[Talents]]); your class gives no card at this level.
+### Skill Talent
+
+Choose one Skill Talent (see [[Talents]]).

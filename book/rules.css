@@ -119,6 +119,8 @@ details.acard:focus-within{outline:2px solid var(--acc);outline-offset:2px}
 .classdoc h2{text-align:center;font-variant:small-caps;letter-spacing:.07em;font-size:1.6rem;margin-top:2.4rem}
 .classdoc h3{font-variant:small-caps;letter-spacing:.06em;font-size:1.25rem}
 .classdoc .tagline{text-align:center;font-style:italic;color:var(--mut);margin:.3rem 0 0}
+.classdoc .complexity{text-align:center;font-variant:small-caps;letter-spacing:.06em;color:var(--mut);margin:.25rem 0 0;font-size:.95rem}
+.classdoc .complexity .stars{color:var(--acc);letter-spacing:.08em}
 .classdoc p.intro{margin-top:1.4rem;text-align:justify;hyphens:auto;font-size:1.06rem}
 .classdoc p.intro::first-letter{float:left;font:700 4rem/3.1rem Georgia,serif;color:var(--acc);padding:.35rem .6rem 0 0}
 .classdoc .statblock{margin:1.5rem 0;padding:.7rem 1.3rem .5rem;border:4px double var(--rule2);background:var(--box)}

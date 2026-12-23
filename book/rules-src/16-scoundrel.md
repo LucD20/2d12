@@ -2,50 +2,49 @@
 <!-- style: class -->
 # Scoundrel
 
-<p class="intro">You don't fight fair, and you don't fight quiet. The Scoundrel is a frontline rogue with a quick blade and a quicker mouth: you stand in the foe's face, mock it until it swings wild, and cut it wherever it isn't looking. Every edge your friends give you, a flank, a feint, an opening, becomes another wound.</p>
+<p class="complexity">Complexity: <span class="stars">★★★☆☆</span> (Moderate)</p>
 
-> [!note]
-> **A playtest trial:** only level 1 is written, with level 2's Escalation hook. The Scoundrel's cards need a [[Light (property)|Light]] weapon for [[Dirty Fighting]]: the [[Weapons|Kukri]] and the [[Weapons|Dirk]] are the Basic [[Weapon Groups|Knives]].
+<p class="intro">A Scoundrel fights up close with a Light blade and a sharp tongue. You bait enemies into bad swings and turn every advantage your allies give you into extra damage.</p>
 
 <div class="statblock">
 <div class="sbt">The Scoundrel at a glance</div>
 <div class="sbr"><span class="lbl">Attributes</span><span>Appeal or Instinct +1, Body or Mind +1</span></div>
-<div class="sbr"><span class="lbl">Health</span><span>high 28, low 14 (the Stage steps come with the later levels)</span></div>
+<div class="sbr"><span class="lbl">Health</span><span>high 28, low 14</span></div>
 <div class="sbr"><span class="lbl">Rally</span><span>6</span></div>
 <div class="sbr"><span class="lbl">Speed Modifier</span><span>+0</span></div>
-<div class="sbr"><span class="lbl">Modifiers</span><span>+2 and +1: you choose which is your Arms Modifier and which your Power Modifier</span></div>
-<div class="sbr"><span class="lbl">Defense points</span><span>2: for Armor Defense (from 11), Ward Defense (from 12) or Health</span></div>
-<div class="sbr"><span class="lbl">Starting Armor</span><span>[[The Armors|Almain Rivet]]</span></div>
-<div class="sbr"><span class="lbl">Starting Mastery</span><span>5 with one Light Melee weapon of your choice (see [[Mastery]])</span></div>
-<div class="sbr"><span class="lbl">Escalation hook</span><span>A creature's [Strike] Action gets a Tier 1 against you (Swing and a Miss, level 2)</span></div>
+<div class="sbr"><span class="lbl">Modifiers</span><span>+2 and +1</span></div>
+<div class="sbr"><span class="lbl">Defense points</span><span>2</span></div>
 </div>
+
+The Scoundrel is a frontline skirmisher built around stacking Boons and cashing them in for damage. You work alongside allies to flank and set up openings, trade Boons into heavier Light-weapon strikes, and use taunts or dirty tricks to throw enemies off balance.
 
 ## The Scoundrel by Level
 
 | Level | You gain | You choose |
 |---|---|---|
-| 1 | Dirty Fighting, Gang Up, Low Blow, Needling Word | a Hallmark Action, a Hallmark Reaction, a Skill Talent |
-| 2 | Swing and a Miss (your Escalation hook) | an Encounter Pick, a Talent |
-
-The level 2 Encounter Pick and the levels after it are not written yet.
+| 1 | Weapon Training, Dirty Fighting, Gang Up, Basic Attacks | a Hallmark Action, a Hallmark Reaction, a Skill Talent |
 
 ## Level 1
 
-### Level 1: Features
+### Weapon Training
 
-Every Scoundrel has these.
+Start with **Mastery 5** in one Light Melee weapon or shield of your choice (see [[Mastery]]; Unarmed doesn't count).
+
+### Scoundrel Features
+
+[[Dirty Fighting]] lets you trade Boons on a Light-weapon strike for extra damage, and [[Gang Up]] makes flanking easier alongside allies.
 
 @@CARD:Dirty Fighting@@
 
 @@CARD:Gang Up@@
 
-**Your Basic attacks.** One card adds a line to the [[Basic Attack]] every character has; the other is your own Power Basic attack.
+### Basic Attacks
 
-@@CARD:Low Blow@@
+Your [[Basic Attack]] gains, above its Attack line: **Bloodied/Strained:** You can use Dirty Fighting a second time this round on this Action, if its target isn't the creature you used it on first.
 
 @@CARD:Needling Word@@
 
-### Level 1: Hallmark Action
+### Hallmark Action
 
 **Choose one.** *Quick build: Get Under Its Skin.*
 
@@ -53,7 +52,7 @@ Every Scoundrel has these.
 
 @@CARD:Cheap Distraction@@
 
-### Level 1: Hallmark Reaction
+### Hallmark Reaction
 
 **Choose one.** *Quick build: Heckle.*
 
@@ -61,10 +60,6 @@ Every Scoundrel has these.
 
 @@CARD:Heckle@@
 
-## Level 2
+### Skill Talent
 
-### Level 2: Escalation Hook
-
-You gain Swing and a Miss, the card that raises your [[Escalation]].
-
-@@CARD:Swing and a Miss@@
+Choose one Skill Talent (see [[Talents]]).

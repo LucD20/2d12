@@ -1,7 +1,7 @@
 --- the automation chip
 gold: <i class="fa-solid fa-diamond autodia auto-gold" aria-label="Gold"></i> | silver: <i class="fa-solid fa-diamond autodia auto-silver" aria-label="Silver"></i> | bronze: <i class="fa-solid fa-diamond autodia auto-bronze" aria-label="Bronze"></i> | none: <i class="fa-solid fa-diamond autodia auto-none" aria-label="Not implemented"></i> | (none): -
 on the card head: true | the Features tab: false | the item sheets' select: 4
-compendium ranks: {"gold":142,"silver":29,"bronze":15,"mithril":3,"none":3} | old cards have none: true
+compendium ranks: {"gold":143,"silver":29,"bronze":15,"mithril":3,"none":3} | old cards have none: true
 --- bonus damage named by its source
 the card's bonus row links its source: true | no None type: true | the damage card names it (not Untyped): true | passives carry the item's uuid: true
 --- targeting mode
@@ -19,4 +19,4 @@ Tobin (level 1, Cheap Distraction) (level 1): Dirty Fighting, Gang Up, Low Blow,
 Durnik Hearthguard (level 1) (level 1): Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Shield of Faith, Sworn Before the Gods
 Thaugrim (level 1) (level 1): Combat Hallmark, Fundamentals, Battering Charge (Fighter), Brutish Grip, Strong Back
 Tirza (level 1) (level 1): Hexing Stare, Lay a Hex, Hold the Hex, Feed on Misery, Mind Needle, Crooked Step, Borrowed Pace, Frays of Sleep
-Ragde (level 1) (level 1): Channel Elements, Elemental Blast, Living Stone, Heat Haze, Fault Line, Stonebind Grit, Heat Shimmer, Strong Back
+Ragde (level 1) (level 1): Channel Elements, Elemental Blast (Earth), Living Stone, Elemental Blast (Fire), Heat Haze, Fault Line, Stonebind Grit, Heat Shimmer, Strong Back

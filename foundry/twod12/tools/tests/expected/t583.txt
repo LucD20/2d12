@@ -11,9 +11,9 @@ ok   expire:eoe and timed areas end with the encounter
   Stonebind Grit: emanation|distance:0|at:target|one:yes|difficult:yes|rounds:2|quick:yes | Living Stone: emanation|distance:0|at:self|one:yes|difficult:yes|expire:eoe|quick:yes
 ok   Stonebind Grit: the target's square, Difficult Terrain, 2 rounds
 ok   Living Stone: your square, Difficult Terrain, to the end of the encounter
-  Fire Gate's Critical: emanation|distance:0|at:target|one:yes|ht:turn|htdamage:[V] 2 Fi|rounds:1|quick:yes | its own Bloodied line: emanation|distance:0|at:target|one:yes|ht:turn|htdamage:[V] 2 Fi|rounds:1|quick:yes | the Earth Gate's own: null
-ok   the Fire Gate's burning square on its Critical and on its own Bloodied line
-ok   the Earth Gate keeps the card's line (its Push), with no copy of its own
+  Fire Gate's Critical: emanation|distance:0|at:target|one:yes|ht:turn|htdamage:[V] 2 Fi|rounds:1|quick:yes | its Bloodied line: emanation|distance:0|at:target|one:yes|ht:turn|htdamage:[V] 2 Fi|rounds:1|quick:yes | Earth Gate's Bloodied: On Tier 3, @Move[pushed|distance:1].
+ok   the Fire Gate's burning square on its Critical and Bloodied line
+ok   the Earth Gate keeps its Push on Bloodied
 ok   a Mode's own line is read by the roll and drawn by the card model
 ok   the Version schema stores it
 --- 3. E6: lessDamage

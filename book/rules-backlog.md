@@ -9,10 +9,10 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 
 - [x] **(`magic-rules-draft.md` rewritten; `decided.md`, `magic-design.md` section 7)** Decisions 1 to 143 read against today's chapters, the class pages and the newest branches (`pack-kineticist-doc`, `pack-light-sheet`). Each rule is marked as in the book, to write, or waiting.
 - [x] **(magic-design 144 to 151, Lucas, 2026-12-23)** His answers: a rare spell can have several Paths or Schools; [Sustained] paid during the turn or at the regain; Save spells follow Chapter 1; what counts for Mastery; an outside spell's Check always rolled.
-- [ ] **The Kineticist's page, after `pack-kineticist-doc` is merged:** "You have no Schools, so a spare rank in the Path pays for any stretch, Carry, Echo and Safe included." (149)
+- [ ] **The Kineticist's page (the new pages are in `main`):** "You have no Schools, so a spare rank in the Path pays for any stretch, Carry, Echo and Safe included." (149)
 - [ ] **[Spell] brings [Magical] by default** (Lucas asked; Claude: yes): Chapter 7's sentence, the cards and Chapter 14's three spells stop printing it, Foundry's `effectiveActionTraits` adds it (Unbound Mind reads it).
 - [ ] **His to decide:** how many spells a caster knows (145); the spells outside a fight, their own session (146); names for Glamour and for the outside spells.
-- [ ] **Then the chapter,** after `pack-kineticist-doc` is merged (it adds seven spells to Chapter 10).
+- [ ] **Then the chapter.** Its seven new spells came with the class pages (2026-12-23).
 
 ## KEEPING LOW-RANK SPELLS USEFUL, AND COSTING BENDS (Lucas, 2026-12-22; discussion, nothing in the book)
 
@@ -20,6 +20,11 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [ ] **To test:** the cost steps of 140, once spells above rank 1 are written and played.
 - [ ] **Claude's proposals, not answered by Lucas:** for spells that can be priced, the same AP, Frequency and Surge buy the same worth at every rank; 1 Surge buys about the same on a stretch as in a printed cost; a higher spell never does a lower spell's exact job better for the same price.
 - [x] **(magic-design 143)** Should a higher rank feel like new things you can do or bigger things? Both (Lucas: "so you can have classics like meteor swarm, disintegrate etc").
+
+## KINETICIST CLASS DOC & ELEMENTAL BLAST GATE LOCK (Lucas, 2026-12-22)
+
+- [x] **(v0.0.922, 20-kineticist.md & kineticist.json)** Elemental Blast is locked to your active Gate and split into `Elemental Blast (Earth)` and `Elemental Blast (Fire)` under `## The Gates` (`Requirement: Your [Element] Gate is active.`). Active Gate also governs which Gate's spells you can cast (Foundry spell lock to follow in the class pass). Removed `"Your class's cards have the Kineticist trait"` and `"Starting Armor: not set yet"`. Adopted new class doc template (5-star Complexity, Flavor, At a glance, How it plays, By Level, Level 1 grouped features, Skill Talent subheaders; spells moved to `10-magic.md`).
+- [x] **(2026-12-22, all 7 class docs; Weaponmaster redesign)** Renamed Fighter to **Weaponmaster** (`19-weaponmaster.md`): Level 1 `Weapon Training` (Master of One: Mastery 10 in one weapon, or Jack of Trades: Mastery 5 in two weapons), `Follow-Through` (once/turn after Feint, Grab, Shove, Trip, or a Weapon Technique, next `[Weapon, Strike]` gets 1 Boon and `+1d4!` on Tier 2–3), `Basic Attacks` (`Bloodied`: may roll vs. Instinct DC instead of Armor Defense), and 2 `Fundamentals`; moved `Combat Hallmark` to Level 2. Moved Starting Mastery out of At-a-glance into `### Weapon Training` across Weaponmaster, Archer, and Scoundrel; folded `Sworn Blade`, `Steady Draw`, and `Low Blow` into `### Basic Attacks`; hid `Passive:` on pure passive cards in `build_rules.py`. Foundry pass to follow.
 
 ## RULES-BENDING ACTIONS & SWAPPING INITIATIVE (Lucas, 2026-12-21)
 

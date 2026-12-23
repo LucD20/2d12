@@ -2,29 +2,22 @@
 <!-- style: class -->
 # Witch
 
-<p class="intro">You curse. A look sours a foe's nerve, a muttered word turns its feet against it, and every misery it already carries makes the next hex bite deeper. You stay back, keep your eye on the one you've marked, and give it no room to shake you off.</p>
+<p class="complexity">Complexity: <span class="stars">★★★★☆</span> (High)</p>
 
-> [!note]
-> **A draft class** of the Party 1 playtest (its record: `playtest-drafts/party-1.md`, Tirza). Only level 1 is written, and every number here is provisional until the playtest. The familiar is flavor only for now. Its magic follows [[Chapter 10: Magic|Magic]], itself a trial.
+<p class="intro">A Witch wears enemies down with hexes and curses. You work from behind the front line, keeping one eye on a marked foe so your curses linger while your allies close in.</p>
 
 <div class="statblock">
 <div class="sbt">The Witch at a glance</div>
 <div class="sbr"><span class="lbl">Attributes</span><span>Mind +1, Body or Instinct +1</span></div>
-<div class="sbr"><span class="lbl">Health</span><span>high 24, low 12 (the Stage steps come with the later levels)</span></div>
+<div class="sbr"><span class="lbl">Health</span><span>high 24, low 12</span></div>
 <div class="sbr"><span class="lbl">Rally</span><span>5</span></div>
 <div class="sbr"><span class="lbl">Speed Modifier</span><span>+0</span></div>
 <div class="sbr"><span class="lbl">Modifiers</span><span>Power +2, Arms +1</span></div>
-<div class="sbr"><span class="lbl">Defense points</span><span>1: for Armor Defense (from 11), Ward Defense (from 12) or Health</span></div>
-<div class="sbr"><span class="lbl">Starting Armor</span><span>not set yet</span></div>
+<div class="sbr"><span class="lbl">Defense points</span><span>1</span></div>
 <div class="sbr"><span class="lbl">Magic</span><span>one Path and two Schools at rank 1</span></div>
 </div>
 
-## Witches
-
-- **Magic:** you start with rank 1 in one Path and two Schools.
-- **Your hexes:** your [Witch] Actions are your hexes. [[Hexing Stare]] is always one: it has the Innate trait (see [[Innate]]), so you can use it whatever your ranks. [[Lay a Hex]] makes your next spell one too.
-- **No Hallmark Reaction and no Power Basic attack:** your spells take their place. You have the [[Basic Attack]] with a weapon, as everyone does.
-- Your class's cards have the **Witch** trait. Your other spells don't, unless Lay a Hex gives it to one.
+The Witch is a debuff caster who layers conditions on key enemies and keeps them running. You open with [[Hexing Stare]] or turn a regular spell into a hex with [[Lay a Hex]], then use [[Hold the Hex]] to extend active hexes while you keep Line of Effect. [[Feed on Misery]] adds extra damage to your spells whenever a target already suffers from a condition. Like other full casters, you have no Hallmark Reaction and no Power Basic attack; your spells fill those roles.
 
 ## The Witch by Level
 
@@ -32,13 +25,15 @@
 |---|---|---|
 | 1 | Hexing Stare, Lay a Hex, Hold the Hex, Feed on Misery | four spells, a Skill Talent |
 
-Levels 2 and up are not written yet.
-
 ## Level 1
 
-### Level 1: Features
+### Magic
 
-Every Witch has these.
+You start at rank 1 in one Path and two Schools, and choose **four spells** whose ranks you meet (see [[The First Spells|Spells]]).
+
+### Hexes
+
+Your [Witch] Actions are your hexes. [[Hexing Stare]] is always a hex and has the [[Innate]] trait, so you can cast it regardless of your ranks. Your other spells are not hexes unless [[Lay a Hex]] gives them the [Witch] trait. Once a hex lands, [[Hold the Hex]] extends it while you keep Line of Effect, and [[Feed on Misery]] adds damage to your spells against targets that already have a condition.
 
 @@CARD:Hexing Stare@@
 
@@ -48,14 +43,6 @@ Every Witch has these.
 
 @@CARD:Feed on Misery@@
 
-### Level 1: Spells
+### Skill Talent
 
-**Choose four.** The draft has only these four, written for its playtest PC.
-
-@@CARD:Mind Needle@@
-
-@@CARD:Crooked Step@@
-
-@@CARD:Borrowed Pace@@
-
-@@CARD:Frays of Sleep@@
+Choose one Skill Talent (see [[Talents]]).

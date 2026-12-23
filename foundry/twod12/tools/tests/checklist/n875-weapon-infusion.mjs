@@ -19,7 +19,7 @@ check("Thrown's card line with a Push 1 button", /^Weapon Infusion \(Thrown\): D
 check("Thrown lasts through that Action and ends at his next one (or the turn's end)", reach.system.ends.duration.until === "endOfTurn" && thrown.system.ends?.theyUseAction?.lastsThroughIt === true, thrown.system.ends);
 const AC = await K.mod("actioncard");
 await K.put(r, reach, r);
-const blast = K.text(await AC.buildSoloCard(K.own(r, "Elemental Blast"), { actor: r }));
+const blast = K.text(await AC.buildSoloCard(K.own(r, "Elemental Blast (Fire)"), { actor: r }));
 check("with Reach on, the Blast's card carries the line \"Weapon Infusion (Reach): Distance 2 sq., [Melee] instead of [Ranged].\"", /Weapon Infusion \(Reach\):? Distance 2 sq\., \[Melee\] instead of \[Ranged\]\./.test(blast), blast.slice(0, 500));
 needsEyes("The Blast's own Distance and trait chips reading 2 sq. and [Melee] once a Gate's Mode is picked (the card built here shows the line but no Mode).");
 needsEyes("That the Effect is removed once the Blast is rolled, and Thrown at his next Action (the use path).");

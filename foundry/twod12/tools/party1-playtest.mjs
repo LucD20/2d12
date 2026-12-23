@@ -300,7 +300,7 @@ export const PARTY1_CARDS = [
     target: "You",
     body: [
       { label: "Effect", text: "One of your Gates becomes your active Gate (EoE)." },
-      { label: "Special", text: "At the start of an encounter (or in a stressful situation outside combat), you can use this Action for 0 AP. Only one Gate is active at a time: when one becomes active, any other stops being active." }
+      { label: "Special", text: "At the start of an encounter (or in a stressful situation outside combat), you can use this Action for 0 AP. Only one Gate is active at a time: when one becomes active, any other stops being active. Your active Gate decides which Gate Feature works, which Elemental Blast you can use, and which Gate's spells you can cast." }
     ],
     // v0.0.862 (automating Party 1): the draft's 0 AP / 1 AP blocks as one Action with a Mode for each open Gate (Lantern of Faith's shape); its 0 AP
     // use at the start of an encounter is the start stack's question (Judge's grant)
@@ -313,47 +313,54 @@ export const PARTY1_CARDS = [
     foundry: { img: "icons/svg/sun.svg", folder: "Kineticist (Playtest)", rules: [{ ruleType: "grants", action: { name: "Channel Elements" }, moment: "encounterStart", actionAs: "known", apCost: 0 }], automation: "gold", automationNote: "the Mode's pick (Earth Gate or Fire Gate), the Gate's Effect on you until the end of the encounter, one at a time (the other ends); the 0 AP use at the start of an encounter (a row of the start stack, its question in the Situational tab). By hand: the Single Gate choice (one open Gate)." }
   },
   {
-    name: "Elemental Blast",
+    name: "Elemental Blast (Earth)",
     category: "Kineticist Feature",
     level: 1,
     structure: 2,
-    flavor: "You tear a shard of stone from the floor or whip a lash of flame from your palm.",
+    flavor: "You tear a shard of stone from the floor and hurl it at a foe.",
     frequency: "At-will",
     cost: "1 AP",
     traits: ["kineticist", "power", "strike"],
+    distance: "3 sq.",
     target: "One creature",
-    body: [],
-    blocks: [
-      {
-        heading: "Earth Gate",
-        distance: "3 sq.",
-        body: [
-          { label: "Attack", text: "Power vs. Armor Defense" },
-          { label: "Tier 1", text: "[V] 2 Bl." },
-          { label: "Tier 2", text: "[V] 3 + 1d4! Bl." },
-          { label: "Tier 3", text: "[V] 5 + 1d6! Bl." },
-          { label: "Critical", text: "[V] 1d8! Bl; Pushed 1." },
-          { label: "Bloodied", text: "On Tier 3, Pushed 1." }
-        ]
-      },
-      {
-        heading: "Fire Gate",
-        traits: ["ranged"],
-        // v0.0.864 (E4): the burning square, a button on the Critical and on this Mode's Bloodied line; v0.0.885 (Lucas, Ash Cult playtest): only
-        // "[HT: Turn]: [V] 2 Fi" is the button, the rest of the line is text
-        foundry: { sub: [["one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)", "one square the target occupies becomes @Template[emanation|distance:0|at:target|one:yes|ht:turn|htdamage:[V] 2 Fi|rounds:1|quick:yes]{[HT: Turn]: [V] 2 Fi} (1 round)"]] },
-        distance: "4 / 8 / 12 sq.",
-        body: [
-          { label: "Attack", text: "Power vs. Armor Defense" },
-          { label: "Tier 1", text: "[R] 1d4! Fi." },
-          { label: "Tier 2", text: "[R] 1d8! Fi." },
-          { label: "Tier 3", text: "[R] 1d12! Fi." },
-          { label: "Critical", text: "[R] 1d10! Fi; one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)." },
-          { label: "Bloodied", text: "On Tier 3, one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)." }
-        ]
-      }
+    body: [
+      { label: "Requirement", text: "Your Earth Gate is active." },
+      { label: "Attack", text: "Power vs. Armor Defense" },
+      { label: "Tier 1", text: "[V] 2 Bl." },
+      { label: "Tier 2", text: "[V] 3 + 1d4! Bl." },
+      { label: "Tier 3", text: "[V] 5 + 1d6! Bl." },
+      { label: "Critical", text: "[V] 1d8! Bl; Pushed 1." },
+      { label: "Bloodied", text: "On Tier 3, Pushed 1." }
     ],
-    foundry: { img: "icons/svg/fire.svg", folder: "Kineticist (Playtest)", automation: "gold", automationNote: "the Mode's pick (Earth Gate: 3 squares; Fire Gate: [Ranged], 4 / 8 / 12), the attack and the damage by Tier, the Critical's damage, the Earth Gate's Pushes (Critical, and Tier 3 on a Bloodied target); v0.0.864: the Fire Gate's burning square, a button on its Critical and its Bloodied line ([HT: Turn] 2 Fi, 1 round, on the target's square nearest to you)." }
+    foundry: { img: "icons/svg/mountain.svg", folder: "Kineticist (Playtest)",
+      rules: [{ ruleType: "limits", blocksActions: true, when: ["action:name:elemental-blast-earth", { not: "self:effect:living-stone-earth-gate" }] }],
+      automation: "gold", automationNote: "blocked unless your Earth Gate is active; the attack, damage by Tier, Critical damage, and Pushes (Critical, and Tier 3 on a Bloodied target)." }
+  },
+  {
+    name: "Elemental Blast (Fire)",
+    category: "Kineticist Feature",
+    level: 1,
+    structure: 2,
+    flavor: "You whip a lash of flame from your open hand.",
+    frequency: "At-will",
+    cost: "1 AP",
+    traits: ["kineticist", "power", "strike", "ranged"],
+    distance: "4 / 8 / 12 sq.",
+    target: "One creature",
+    body: [
+      { label: "Requirement", text: "Your Fire Gate is active." },
+      { label: "Attack", text: "Power vs. Armor Defense" },
+      { label: "Tier 1", text: "[R] 1d4! Fi." },
+      { label: "Tier 2", text: "[R] 1d8! Fi." },
+      { label: "Tier 3", text: "[R] 1d12! Fi." },
+      { label: "Critical", text: "[R] 1d10! Fi; one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)." },
+      { label: "Bloodied", text: "On Tier 3, one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)." }
+    ],
+    foundry: { img: "icons/svg/fire.svg", folder: "Kineticist (Playtest)",
+      rules: [{ ruleType: "limits", blocksActions: true, when: ["action:name:elemental-blast-fire", { not: "self:effect:fire-gate" }] }],
+      stateLines: { bloodied: "On Tier 3, one square the target occupies becomes @Template[emanation|distance:0|at:target|one:yes|ht:turn|htdamage:[V] 2 Fi|rounds:1|quick:yes]{[HT: Turn]: [V] 2 Fi} (1 round)." },
+      version: { sub: [["one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)", "one square the target occupies becomes @Template[emanation|distance:0|at:target|one:yes|ht:turn|htdamage:[V] 2 Fi|rounds:1|quick:yes]{[HT: Turn]: [V] 2 Fi} (1 round)"]] },
+      automation: "gold", automationNote: "blocked unless your Fire Gate is active; [Ranged] 4 / 8 / 12, attack and damage by Tier, Critical damage, and the burning square button on Critical and Bloodied Tier 3 ([HT: Turn] 2 Fi, 1 round, on the target's square nearest to you)." }
   },
   {
     name: "Living Stone",
@@ -549,9 +556,9 @@ export function registerParty1Classes({ add, sec, U }) {
   });
 
   add("classes", "class", "Kineticist", "icons/svg/fire.svg", {
-    description: "<p>A high-Health, low-Defense elemental bender who channels Elemental Gates (Earth, Fire, Air, Water) and casts elemental spells ignoring School requirements. (Playtest draft: level 1 only.)</p>",
+    description: "<p><strong>Complexity:</strong> ★★★★☆ (High)</p><p>The Kineticist fights in stances. At the start of an encounter you open one of your Gates with Channel Elements, which turns on its Gate Feature, its Elemental Blast, and the spells of that element. Dual Gate Kineticists switch Gates mid-fight to change posture, while Single Gate Kineticists commit to one element for extra Surge, stronger Overcast, and a second use of their Gate's Encounter ability.</p><h3>Gates</h3><p>A Kineticist opens Gates to the elements. Each Gate gives you rank 1 in its elemental Path (Earth, Fire, Air, or Water) and lets you cast spells of that Path without meeting their School requirements. Choose Dual Gate (open two Gates) or Single Gate (open one Gate; +1 starting Surge, count as 1 rank higher in that Path for Overcast, and 2 uses per encounter of that Gate's Encounter ability). Choose three spells from your open Gates.</p><h3>Channeling</h3><p>Channel Elements activates one of your open Gates until the end of the encounter. While a Gate is active, you can use its Gate Feature, its Elemental Blast, and spells of that Gate's Path.</p>",
     category: "Class",
-    flavor: "You don't ask the elements for favors—you open the gate.",
+    flavor: "You open inner Gates to pull earth, fire, air, or water straight into the fight.",
     choiceA: ["body", "instinct"], choiceB: ["mind", "appeal"],
     healthHigh: 30, healthLow: 15, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 7,
     modHigh: 2, modLow: 1, modOrder: "either", armorTraining: "medium", defensePoints: 2, speedMod: 0, features: [],
@@ -560,13 +567,13 @@ export function registerParty1Classes({ add, sec, U }) {
       {
         sections: [
           sec("kin1attr", "Attribute increases", "attr", { pairs: [["body", ""], ["mind", "appeal"]] }),
-          sec("kin1core", "Features", "items", { mode: "granted", items: U(["Channel Elements", "Elemental Blast"]) }),
+          sec("kin1core", "Features", "items", { mode: "granted", items: U(["Channel Elements"]) }),
           // The Gates as one section of groups (classlevels.mjs, kind "groups"; book, Kineticist): Dual Gate opens two, Single Gate one; an open
-          // Gate gives its Feature and offers its spells; three spells are chosen from the open Gates (fewer when fewer are written)
+          // Gate gives its Elemental Blast and Gate Feature and offers its spells; three spells are chosen from the open Gates (fewer when fewer are written)
           sec("kin1gates", "Gates", "groups", { pick: 3, pickTitle: "Spells", note: "Air and Water are not written yet",
             modes: [{ id: "dual", name: "Dual Gate", groups: 2, text: "two Gates." },
               { id: "single", name: "Single Gate", groups: 1, text: "one Gate, and with it 1 more starting Surge, 1 rank higher in that Path for Overcast, and 2 uses an encounter of its Encounter ability." }],
-            groups: [{ id: "earth", name: "Earth", grants: U(["Living Stone"]), items: U(["Fault Line", "Stonebind Grit"]) }, { id: "fire", name: "Fire", grants: U(["Heat Haze"]), items: U(["Heat Shimmer"]) }],
+            groups: [{ id: "earth", name: "Earth", grants: U(["Elemental Blast (Earth)", "Living Stone"]), items: U(["Fault Line", "Stonebind Grit"]) }, { id: "fire", name: "Fire", grants: U(["Elemental Blast (Fire)", "Heat Haze"]), items: U(["Heat Shimmer"]) }],
             quick: U(["Fault Line", "Stonebind Grit", "Heat Shimmer"]) }),
           sec("kin1skill", "Skill Talent", "talent")
         ]

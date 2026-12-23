@@ -11,7 +11,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "You start an encounter with 1 **Fireblood stack**. Once a turn, when you use a [Fire, Spell] Action that costs 2 AP or more, you gain 1 Fireblood stack after it resolves, unless [[Stoke]] released stacks into it. You hold at most 3. Your stacks end when the encounter ends and when you go Down."
+     "text": "You start an encounter with 1 **Fireblood stack**. Once a turn, when you spend 2 AP or more on a [Fire, Spell] Action, you gain 1 Fireblood stack after it resolves, unless [[Stoke]] released stacks into it. You hold at most 3. Your stacks end when the encounter ends and when you go Down."
     }
    ],
    "foundry": {

@@ -17,7 +17,11 @@ await K.put(r, fx("Earth Gate"), r); const b = r.effects.map(e => e.name);
 check("each gives its Gate and ends the other", a.some(n => n.startsWith("Fire Gate")) && !a.some(n => n.startsWith("Living Stone")) && b.some(n => n.startsWith("Living Stone")) && !b.some(n => n.startsWith("Fire Gate")), { a, b });
 const cls = K.own(r, "Kineticist", "class"), CL = await K.mod("classlevels");
 const sec = (cls.system.levels?.[0]?.sections ?? []).map(s => [s.title, (s.items ?? []).map(u => K.byUuid(u)?.name ?? u)]);
-const want = [["Features", ["Channel Elements", "Elemental Blast"]], ["Earth Gate", ["Living Stone"]], ["Fire Gate", ["Heat Haze"]]];
-check("the class window's level 1 has Features (Channel Elements, Elemental Blast), Earth Gate (Living Stone) and Fire Gate (Heat Haze)", want.every(([t, l]) => sec.some(([st, sl]) => st === t && JSON.stringify(sl) === JSON.stringify(l))), sec);
+const gates = (cls.system.levels?.[0]?.sections ?? []).find(s => s.id === "kin1gates")?.groups ?? [];
+const gNames = Object.fromEntries(gates.map(g => [g.name, (g.grants ?? []).map(u => K.byUuid(u)?.name ?? u)]));
+check("the class window's level 1 has Features (Channel Elements), Earth (Elemental Blast (Earth), Living Stone) and Fire (Elemental Blast (Fire), Heat Haze)",
+  sec.some(([st, sl]) => st === "Features" && JSON.stringify(sl) === '["Channel Elements"]')
+  && JSON.stringify(gNames.Earth) === '["Elemental Blast (Earth)","Living Stone"]'
+  && JSON.stringify(gNames.Fire) === '["Elemental Blast (Fire)","Heat Haze"]', { sec, gNames });
 needsEyes("The class window drawing those sections, and the pick window when used.");
 done();
