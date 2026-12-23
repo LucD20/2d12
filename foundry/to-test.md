@@ -491,7 +491,7 @@ Expect: Searing Cut's damage is Fire. Brand of Dread's Tier 3 also makes Thaugri
 ## 5. Classic Party vs Orc / Goblin / Wisp / Ogre
 
 ### n941-order-tab · v0.0.941 · The Order tab in the HUD
-Do: As the GM, set the client setting **Turn order** to "In the HUD" (Action HUD and Combat Strip). Start a fight with **Aveline**, **Durgan**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**; select Aveline.
+Do: As the GM, set the client setting "Turn order" to "In the HUD" (Action HUD and Combat Strip). Start a fight with **Aveline**, **Durgan**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**; select Aveline.
 Expect: The strip at the top of the screen is gone. The HUD's right pane has a third tab, Order, with the count (6). It shows a Round line with Previous, Reset and End; Aveline large at the left with her seal, name, Acting, her four AP squares, her Move and the Swap icon and Next; the next four as rows (up next first, those who already acted this round last and faded) with seal, portrait, name and squares, a green or red rule at the left; then "+1 more", which unfolds the rest and folds it again. Next ends her turn and the pane follows. Nothing is cut; Next reads whole.
 
 ### n941-order-rows · v0.0.941 · A row acts like a plate
