@@ -41,13 +41,13 @@ console.log("--- 4. gallery.html loads all system.json stylesheets");
 const gal = src("../gallery/gallery.html");
 const styles = styleFiles(ROOT);
 console.log("all system.json styles linked in gallery.html:", styles.every(s => gal.includes(`../twod12/${s}`)));
-console.log("readAllStyles loads all stylesheets:", readAllStyles(ROOT).includes("--ui-btn-primary-bg") && readAllStyles(ROOT).includes(".twod12-rx-chain"));
+console.log("readAllStyles loads all stylesheets:", readAllStyles(ROOT).includes("--ui-btn-primary-bg") && readAllStyles(ROOT).includes(".twod12.chat.rxr"));
 
 console.log("--- 5. All --ui-* token references in modular CSS are defined in tokens.css");
 const definedTokens = new Set([...tok.matchAll(/(--ui-[a-z0-9-]+)\s*:/g)].map(m => m[1]));
 const undefinedTokens = [...new Set(
   styles
-    .filter(s => !["styles/system.css", "styles/theme.css", "styles/tokens.css"].includes(s))
+    .filter(s => !["styles/system.css", "styles/theme.css", "styles/tokens.css", "styles/look-classic-tokens.css"].includes(s))
     .flatMap(s => [...src(s).matchAll(/var\((--ui-[a-z0-9-]+)/g)].map(m => m[1]))
     .filter(t => !definedTokens.has(t))
 )];
@@ -59,7 +59,7 @@ const sysCss = noComments(src("styles/system.css"));
 const thmCss = noComments(src("styles/theme.css"));
 const sheetCss = src("styles/actor-sheets.css");
 const retiredRe = /\.chat\.cc\b|\.chat\.rx2\b|\.chat\.sysline\b|\.chat\.action\.sysmsg\b|\.rolldlg\b|\.rd-tiers\b|\.application\.ckwin\b|\.acard\.d2\b|\.twod12-hud\b|#twod12-carousel\b|#twod12-apfloat\b|\.twod12-dock\b|#twod12-dock\b|\.twod12\.chat\.turnend\b|\.twod12-hphud\b|\.twod12-statuspal\b|\.twod12-toolbox\b|#twod12-effects\b|\.twod12-zonetip\b|\.twod12-timebar\b|#twod12-lightlevel\b|#twod12-lightpop\b|#twod12-targeting\b|#twod12-movebar\b|#twod12-movetag\b|\.twod12-linebar\b/;
-const modularStyles = styles.filter(s => !["styles/system.css", "styles/theme.css", "styles/tokens.css"].includes(s));
+const modularStyles = styles.filter(s => !["styles/system.css", "styles/theme.css", "styles/tokens.css", "styles/look-classic-tokens.css"].includes(s));
 const hexRe = /(?<!&)#[0-9a-fA-F]{3,8}\b/;
 const hbsFiles = fs.readdirSync(ROOT + "templates").filter(f => f.endsWith(".hbs")).map(f => `templates/${f}`);
 const hexFree = modularStyles.every(s => !hexRe.test(noComments(src(s)))) && hbsFiles.every(f => !hexRe.test(src(f)));

@@ -2,6 +2,7 @@
 // Zero hardcoded ability/effect text: every callout pulls its title, icon, polarity, and short summary
 // directly from the Foundry Item or ActiveEffect document (via rulequery.mjs effectWhat / system.description).
 
+import { condPic } from "./util.mjs";
 import { effectWhat, effectPolarity } from "./rulequery.mjs";
 import { motionOn } from "./mapmark.mjs";
 import { playRollCue } from "./rollaudio.mjs";
@@ -225,7 +226,7 @@ export function showTriggerCallout(payload) {
     iconWrap.className = "tf-icon";
     if (payload.img) {
       const img = document.createElement("img");
-      img.src = payload.img;
+      img.src = condPic(payload.img);   // v0.0.934: a Condition's painted picture (its line drawing is pale on the light theme)
       img.alt = "";
       iconWrap.appendChild(img);
     } else {

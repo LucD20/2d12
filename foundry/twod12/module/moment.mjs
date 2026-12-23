@@ -21,8 +21,9 @@ import { esc } from "./util.mjs";
 import { scaleUp, halveSubs } from "./share.mjs";   // v0.0.797-798: halving each subtype once
 import { moveActionOf } from "./moveseq.mjs";   // v0.0.274: once per Move Action
 import * as O from "./rxoverlay.mjs";   // v0.0.275 (pack RX-2): the map overlay
-import { syncStackPanel, dropStackMoment, registerStackPanel, chainSummaryHtml, runningRowOf, liveKeyed } from "./stackpanel.mjs";
+import { syncStackPanel, dropStackMoment, registerStackPanel, runningRowOf, liveKeyed } from "./stackpanel.mjs";
 import { kindRank as KR, stackOrder as SO } from "./stackorder.mjs";   // v0.0.638: the trigger stack in the turn order   // UI Overhaul Phase 2: Option A LIFO Stack Panel
+import { reportHtml, reportRows, putReport, reportState, hostedOf, backButton } from "./rxreport.mjs";   // v0.0.930: a resolved moment's report, under the card that set it off
 import { moveKind, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move; a recorded movement taken back
 import { moveBefore } from "./movestate.mjs";
 import { hideStateOf } from "./hide.mjs";   // v0.0.848: the hide map with its "*"
@@ -126,7 +127,6 @@ export const ICON = {
   up: fa("fa-solid fa-chevron-up"), sword: fa("fa-solid fa-burst"), move: fa("fa-solid fa-person-running"), shield: fa("fa-solid fa-shield-halved"),
   arrow: fa("fa-solid fa-crosshairs"), ban: fa("fa-solid fa-ban"), map: fa("fa-solid fa-map-location-dot"), hand: fa("fa-solid fa-hand"), back: fa("fa-solid fa-rotate-left"), spin: fa("fa-solid fa-spinner", "fa-spin")
 };
-const roleIcon = role => (role === "attack" ? ICON.arrow() : role === "protect" ? ICON.shield() : ICON.hand());
 /** Pure: a face (the token's image in a circle, the initials under it; the name on hover). size: "" (22 px), "s" (16 px), "m" (20 px). */
 export const faceHtml = (f, size = "") => `<span class="rx-av${size ? ` rx-av-${size}` : ""}" style="background:${FACE_BG[String(f?.disp ?? 0)] ?? FACE_BG[0]}" aria-label="${esc(f?.name ?? "")}"><b>${esc(f?.ini ?? initials(f?.name))}</b>${f?.img ? `<img src="${esc(f.img)}" alt="">` : ""}</span>`;
 const kindTag = k => `<span class="rx-tag">${k === "interrupt" ? "Interrupt" : "Trigger"}</span>`;
@@ -202,8 +202,7 @@ export function baseChip(st) {
 }
 /** The base slab's words: "Strike → Krysta", "Moves 4 sq.", "Stands up". */
 const baseWords = b => (b.kind === "move" ? `<b>Moves</b> ${Number(b.squares) || 0} sq.` : b.kind === "stand" ? "<b>Stands up</b>" : `<b>${esc(b.label || "Strike")}</b>${b.target?.name ? ` → ${esc(b.target.name)}` : ""}`);
-const baseIcon = b => (b.kind === "move" || b.kind === "stand" ? ICON.move() : ICON.sword());
-const backBtn = b => (b?.back && !b.back.used ? `<button type="button" class="rx-hb rx-backbtn" data-twod12="rxBack" data-tooltip="${b.back.start && b.back.steps < b.back.total ? `Move ${esc(b.back.name)} back, the squares refunded. Shift+click: back to the start` : `Move ${esc(b.back.name)} back ${b.back.squares} sq., refunded`}" aria-label="Move ${esc(b.back.name)} back">${ICON.back()}</button>` : b?.back?.used ? `<span class="rx-backed" aria-label="${esc(b.back.name)} went back to where its movement started; its movement is refunded">${ICON.back()}</span>` : "");
+const backBtn = b => (b?.back && !b.back.used ? backButton(b.back, "rx-hb rx-backbtn", ICON.back()) : b?.back?.used ? `<span class="rx-backed" aria-label="${esc(b.back.name)} went back to where its movement started; its movement is refunded">${ICON.back()}</span>` : "");
 
 function liveHtml(st) {
   const groups = waitingGroups(st.rows), waiting = groups.flat(), kinds = new Set(waiting.map(r => r.kind)), one = kinds.size === 1;
@@ -243,6 +242,8 @@ export function snapshotLayout(st, W = 258, H = 110) {
   const r = Math.max(7, Math.min(14, gs * k * 0.42));
   return { W, H, r, at, k, center: { x: (minX + maxX) / 2, y: (minY + maxY) / 2 } };
 }
+/** v0.0.930: can this moment be shown on the map (its tokens' places were kept)? */
+export const canPan = st => !!snapshotLayout(st);
 export function snapshotSvg(st) {
   const L = snapshotLayout(st);
   if (!L) return "";
@@ -267,19 +268,8 @@ export function snapshotSvg(st) {
   const lab = labels.map(l => { const w = Math.round(String(l.text).length * 5.6 + 10); return `<g><rect x="${l.x - w / 2}" y="${l.y - 7}" width="${w}" height="14" rx="7" fill="${esc(l.bg)}"/><text x="${l.x}" y="${l.y + 3}" text-anchor="middle" font-size="10" font-weight="700" fill="${l.fg}">${esc(l.text)}</text></g>`; }).join("");
   return `<svg width="${L.W}" height="${L.H}" viewBox="0 0 ${L.W} ${L.H}" aria-hidden="true">${lines.join("")}${parts.join("")}${pinSvg}${lab}</svg>`;
 }
-/** v0.0.279: the target as a small face in the frozen stack (its name on hover; the name was cut off beside a chip); older rows keep the name. */
-const tgtFace = (r, size = "s") => (r.targetImg !== undefined ? faceHtml({ name: r.targetName, img: r.targetImg, ini: initials(r.targetName), disp: r.targetDisp }, size) : `<span class="rx-tg">${esc(r.targetName)}</span>`);
-function doneHtml(st) {
-  const stack = stackOrder(st.rows), b = st.base ?? {}, bc = baseChip(st);
-  const line = `<div class="rx-line" data-twod12="rxFold" aria-label="Unfold"><span class="rx-okc">${ICON.check()}</span>${faceHtml(b.face, "m")}<span class="rx-ic">${baseIcon(b)}</span>${b.target?.name && b.kind !== "move" && b.kind !== "stand" ? faceHtml(b.target, "m") : ""}<span class="rx-dot">·</span>${st.cancelled ? `<span class="rx-tg">${ICON.ban()} cancelled</span>` : stack.length ? stack.map(r => `${faceHtml(faceOfRow(r), "m")}<span class="rx-ic${r.out?.spent ? " gone" : ""}">${roleIcon(r.role)}</span>`).join("") : `<span class="rx-tg">${esc(st.closed ? "closed" : "no Reactions")}</span>`}${bc ? pill(bc.cls, bc.html) : ""}<button type="button" class="rx-ib rx-fold" data-twod12="rxFold" aria-label="Unfold">${ICON.down()}</button></div>`;
-  // v0.0.281 (Lucas: "just Ally T1/2/3/not used vs Target is enough, clicking opens the Action that was used"): one short row per slab
-  const slabs = stack.map((r, k) => { const c = outChip(r), gone = !!r.out?.spent; return `<div class="rx-it rx-res${gone ? " gone" : ""}" data-row="${r.i}" data-actor="${esc(r.actorUuid)}" data-twod12="rxOpen" aria-label="${esc(r.itemName)}: open the Action"><span class="rx-num" style="background:${esc(r.color || "#2f6b3a")}">${k + 1}</span>${faceHtml(faceOfRow(r), "m")}${pill(c?.cls ?? "none", esc(c?.short ?? "\u2026"))}<span class="rx-vs">vs</span>${tgtFace(r, "m")}</div>`; }).join("");
-  const base = `<div class="rx-it rx-base${b.never ? " gone" : ""}">${faceHtml(b.face, "m")}<span class="rx-bw">${b.never ? `<s>${baseWords(b).replace(/<\/?b>/g, "")}</s>` : baseWords(b)}</span>${bc ? pill(bc.cls, bc.html) : ""}${backBtn(b)}</div>`;
-  const note = st.closed ? `<div class="rx-note">${esc(st.closed)}</div>` : "";
-  return `<div class="twod12 chat rx2 rx-done" data-rx="${esc(st.id)}">${line}<div class="rx-full"><div class="rx-hd"><span class="rx-ttl">Reactions</span><span class="rx-okh">${ICON.check(12)} Resolved</span>${snapshotLayout(st) ? `<button type="button" class="rx-hb rx-replay" data-twod12="rxPan" aria-label="Show it on the map">${ICON.map()}</button>` : ""}<button type="button" class="rx-hb rx-fold" data-twod12="rxFold" aria-label="Fold">${ICON.up()}</button></div><div class="rx-stk">${slabs}${base}</div>${note}</div></div>`;
-}
-/** Pure: the message's HTML from its state: the live stack card, or (resolved) the one line that unfolds. */
-export function rxCardHtml(st) { return st.done ? doneHtml(st) : liveHtml(st); }
+/** Pure: the message's HTML from its state: the live stack card, or (resolved, with no card to sit under) the report as a line of its own (rxreport.mjs). */
+export function rxCardHtml(st) { return st.done ? reportHtml(st, { own: true, map: !!snapshotLayout(st) }) : liveHtml(st); }
 
 /* ------------------------------------------------------------------ the creatures and their Reactions */
 const actorOf = d => (d?.documentName === "Actor" ? d : d?.actor ?? null);
@@ -623,7 +613,7 @@ function noteKid(id, row, kid) {
   if (kid.op === "open") r.kidsOpen.push(kid.id);
   else if (kid.rows?.length) r.kids = [...(r.kids ?? []), ...kid.rows];
   if (live.has(id)) { redraw(L); L.kidWake?.(); }
-  else if (finished.has(id) && L.msg?.update) rewrite(L);
+  else if (finished.has(id)) rewrite(L);
 }
 async function redraw(L) {
   try { await L.msg.update({ content: rxCardHtml(L.st), [`flags.${F}.rx`]: L.st }); } catch (e) { console.warn("twod12 | Reactions message", e); }
@@ -669,12 +659,13 @@ async function cancelMoment(L, deleted = false) {
   const st = L.st;
   if (L.timer) clearTimeout(L.timer);
   L.timer = null;
+  for (const r of st.rows) if (r.state === "use") r.was = "use";   // v0.0.930: the report still names what was on the stack
   skipAll(st.rows);
-  st.done = true; st.cancelled = true; st.resolving = false; st.closed = "Cancelled by the GM.";
+  st.done = true; st.cancelled = true; st.resolving = false; st.resolvedAt = Date.now(); st.closed = "Cancelled by the GM.";
   live.delete(st.id);
   try { O.dropOverlay(st.id); } catch (e) { /* no canvas */ }
   try { dropStackMoment(st.id); } catch (e) { /* no DOM */ }
-  if (!deleted) await redraw(L);
+  if (!deleted) { if (reportRows(st).length) await settle(st, L.msg); else await redraw(L); }
   if (st.parent) tellParent(st, "done");
   L.resolve({ id: "", used: [], cancelled: true });
 }
@@ -765,21 +756,10 @@ async function resolveStack(L) {
     L.resolve({ id: st.id, used, never: !!st.base?.never });
     return;
   }
-  // UI Overhaul Phase 2 (Option A): attach resolved chain in-place on triggering Attack/Damage cards (no delete-and-repost churn);
-  // standalone moments (e.g. movement reactions) still finalize their resolved card at the bottom via toBottom.
-  const attached = ["against", "landed"].includes(st.base?.kind) && st.base?.msgId && !st.base?.never
-    ? await attachReactionChain(st.base.msgId, st)
-    : false;
-  if (attached) {
-    try { await L.msg?.delete(); } catch (e) { console.warn("twod12 | Reactions message", e); }
-    L.msg = null;
-  } else {
-    L.msg = await toBottom(L.msg, st);
-  }
+  const F2 = await settle(st, L.msg);
+  L.msg = F2.msg;
   try { (await import("./enclog.mjs")).logReactionMoment(st); } catch (e) { /* no log */ }
   live.delete(st.id);
-  finished.set(st.id, { st, msg: L.msg });
-  if (finished.size > 20) finished.delete(finished.keys().next().value);
   // what a Reaction set on another creature (a Guard, a reduction) comes back through the GM: a moment for it to arrive before the damage lands
   if (used.some(u => u.ok)) await new Promise(r => setTimeout(r, 500));
   L.resolve({ id: st.id, used, never: !!st.base?.never });
@@ -798,7 +778,7 @@ async function waitKids(L, r, skipped) {
 /**
  * v0.0.275: the held damage landed (damage.mjs): its result goes into the resolved message(s): the final damage, what the Reactions'
  * protection took off (given to the slab when one protection was used; with several it can't be told apart, so no chip), the Downs.
- * info: { final, blocked, cut, never }.
+ * info: { final, blocked (Guard and reductions gained while it was held), cuts: [{ uuid, name, v, how }], never }.
  */
 export async function noteLanded(ids, info = {}) {
   for (const id of [ids].flat().filter(Boolean)) {
@@ -807,12 +787,17 @@ export async function noteLanded(ids, info = {}) {
     const st = F2.st, b = st.base ?? (st.base = {});
     if (info.never) b.never = true;
     if (Number.isFinite(info.final)) b.final = info.final;
-    const prot = st.rows.filter(r => r.state === "use" && r.result === "done" && r.role === "protect");
-    const off = (Number(info.blocked) || 0) + (Number(info.cut) || 0);
-    if (prot.length === 1 && off > 0) prot[0].out = { ...(prot[0].out ?? {}), blocked: off };
+    // v0.0.930: what each Reaction took off (a half, a shared damage, its reduction): damage.mjs names each one's creature and Action
+    const rows = st.rows.filter(r => r.state === "use" && r.result === "done");
+    for (const c of info.cuts ?? []) {
+      const r = rows.find(x => x.actorUuid === c.uuid && x.itemName === c.name) ?? rows.find(x => x.actorUuid === c.uuid);
+      if (r && c.v > 0) r.out = { ...(r.out ?? {}), blocked: (Number(r.out?.blocked) || 0) + c.v, ...(c.how ? { how: c.how } : {}) };
+    }
+    const prot = rows.filter(r => r.role === "protect" && !(r.out?.blocked > 0));
+    const off = Number(info.blocked) || 0;
+    if (prot.length === 1 && off > 0) prot[0].out = { ...(prot[0].out ?? {}), blocked: off };   // a Guard it gave: nobody else's in this moment
     for (const r of st.rows) if (r.state === "use" && r.role === "attack" && r.out && !r.out.spent && isDown(actorOf(docSync(r.targetUuid)))) r.out.down = true;
-    if (!F2.msg?.update) continue;   // v0.0.463 (Lucas's console: "Cannot read properties of null (reading 'update')"): its message is gone (deleted, or a Judge question with no card)
-    try { await F2.msg.update({ content: rxCardHtml(st), [`flags.${F}.rx`]: st }); } catch (e) { console.warn("twod12 | Reactions message", e); }
+    await rewrite(F2);
   }
 }
 /**
@@ -848,14 +833,36 @@ async function toBottom(msg, st) {
   } catch (e) { console.warn("twod12 | Reactions message", e); try { await msg.update({ content: rxCardHtml(st), [`flags.${F}.rx`]: st }); } catch (x) { /* */ } return msg; }
   return nmsg ?? msg;
 }
-/** v0.0.347: pure: the line left where the Reactions started: "Reactions: Aveline uses Rebuke → Orc Warrior" (or "none used"). */
-export function usedLine(st) {
-  const used = stackOrder(st.rows ?? []);   // in the order they resolved (top first)
-  return used.length ? `Reactions: ${used.map(r => `<b>${esc(cleanName(r.name))}</b> uses ${esc(r.itemName)}${r.targetName ? ` → ${esc(cleanName(r.targetName))}` : ""}`).join("; ")}.` : "Reactions: none used.";
+/** The report written again where it stands: under its card (hostId), or as its own line. */
+async function rewrite(F2) {
+  if (F2?.hostId) { await putReport(F2.hostId, F2.st); return; }
+  if (!F2?.msg?.update) return;   // v0.0.463: its message is gone
+  try { await F2.msg.update({ content: rxCardHtml(F2.st), [`flags.${F}.rx`]: F2.st }); } catch (e) { console.warn("twod12 | Reactions message", e); }
 }
-/** v0.0.348 (Lucas: "it should look more unique, like the Reactions' title bar"): the line as the Reactions card's dark title bar. */
-export const usedBarHtml = st => `<div class="twod12 chat rx2 rxused"><div class="rx-hd"><i class="fa-solid fa-bolt" aria-hidden="true"></i><span class="rx-ttl">Reactions</span><span class="rxu-txt">${usedLine(st).replace(/^Reactions:\s*/, "").replace(/\.$/, "")}</span></div></div>`;
-async function rewrite(F2) { if (!F2?.msg) return; try { await F2.msg.update({ content: rxCardHtml(F2.st), [`flags.${F}.rx`]: F2.st }); } catch (e) { console.warn("twod12 | Reactions message", e); } }
+/** v0.0.930 (Lucas: "Put it under the attack's card"): the resolved moment's report goes under the card that set it off (base.msgId), and the
+ *  moment's own message goes; with no such card it is that message, at the bottom of the chat. */
+async function settle(st, msg) {
+  const hostId = st.base?.msgId && await putReport(st.base.msgId, st) ? st.base.msgId : "";
+  if (hostId) { try { await msg?.delete(); } catch (e) { console.warn("twod12 | Reactions message", e); } }
+  const F2 = { st, hostId, msg: hostId ? null : await toBottom(msg, st) };
+  finished.set(st.id, F2);
+  if (finished.size > 20) finished.delete(finished.keys().next().value);
+  return F2;
+}
+/** v0.0.932: the damage of a card was undone or changed for this creature (ccdamage.mjs): the reports about it say so (applied again, it gets its own). */
+export async function undoReports(msg, actorUuid) {
+  for (const st0 of hostedOf(msg)) {
+    if (st0.base?.undone || st0.base?.target?.actorUuid !== actorUuid || !["strike", "damage", "down", "landed"].includes(st0.base.kind)) continue;
+    const st = finished.get(st0.id)?.st ?? foundry.utils.deepClone(st0);
+    st.base.undone = true;
+    await putReport(msg.id, st);
+  }
+}
+/** v0.0.930: pure: is this new Action card the one a held moment was waiting for (Heckle, Shield Wall: they answer before the Action's roll)? */
+export function answersCard(st, action, now = Date.now()) {
+  const b = st?.base ?? {};
+  return !!(st?.done && !st.closed && !b.never && !b.msgId && b.itemId && action?.actorUuid && action.actorUuid === b.face?.actorUuid && action.itemId === b.itemId && now - (st.resolvedAt ?? 0) < 5 * 60000);
+}
 export function registerLateResults() {
   // v0.0.282 (Lucas: "deleting the message does nothing, after the countdown it resolves even if deleted"): deleting it cancels the moment
   Hooks.on("deleteChatMessage", msg => {
@@ -867,12 +874,19 @@ export function registerLateResults() {
     const ac = msg?.getFlag?.(F, "action");
     if (ac?.actorUuid) for (const L of live.values()) for (const r of L.st.rows) if (r.waitLand && !r.landed && r.actorUuid === ac.actorUuid && missedOn(ac, r.targetUuid)) noteKid(L.st.id, r.i, { op: "landed" });
     if (!finished.size || !msg?.getFlag?.(F, "action")) return;
+    // v0.0.930: the Action a moment held is out: its report moves under that card
+    // v0.0.932: not when nobody used one; and a card posted again (a [Chain] card moved to the bottom) carries its reports: they are found there
+    for (const id of Object.keys(msg.getFlag(F, "rxr") ?? {})) { const F2 = finished.get(id); if (F2?.hostId) F2.hostId = msg.id; }
+    for (const F2 of finished.values()) if (F2.msg && !F2.hostId && answersCard(F2.st, ac)) {
+      F2.st.base.msgId = msg.id;
+      setTimeout(async () => { const own = F2.msg; if (!await putReport(msg.id, F2.st)) return; F2.hostId = msg.id; F2.msg = null; try { await own?.delete(); } catch (e) { /* gone */ } }, 300);
+    }
     for (const F2 of finished.values()) {
       const hits = lateTier(F2.st, msg);
       if (!hits.length) continue;
       for (const h of hits) { h.r.out = { ...(h.r.out ?? {}), tier: h.tier, crit: h.crit }; if (h.r.result === "failed") h.r.result = "done"; }
       // v0.0.278: under the roll card that gave the result
-      setTimeout(async () => { F2.msg = await toBottom(F2.msg, F2.st); }, 300);
+      setTimeout(async () => { if (F2.hostId) await rewrite(F2); else F2.msg = await toBottom(F2.msg, F2.st); }, 300);
       return;
     }
   });
@@ -1006,6 +1020,7 @@ export function groupTargets(me, toks, range, dist) {
 /** The socket (damage.mjs routes the rx messages here). */
 export async function onSocket(data) {
   if (data.type === "rxAnswer") return hostAnswer(data.id, data.row, data.choice, data.from, { ids: data.ids });
+  if (data.type === "rxReport") { if (game.user.isGM) await putReport(data.msgId, data.st); return; }   // v0.0.930: a report under a card its user can't change
   if (data.type === "rxBackMark") return markBack(data.msgId, data.resume ?? null);
   if (data.type === "rxKid") return noteKid(data.id, data.row, data.kid ?? {});   // v0.0.638: a child moment opened or resolved
   if (data.type === "rxMarkDown") { const m = actorOf(await fromUuid(data.markerUuid)), f = actorOf(await fromUuid(data.fallenUuid)); if (m && f) await markedDownMoment(m, f, { here: true, kind: data.kind ?? "" }); return; }
@@ -1018,14 +1033,12 @@ function send(st, choice, row = -1, extra = {}) {
   if (!game.users.get(st.host)?.active) return ui.notifications.warn("Its host has left: it can't be answered.");
   game.socket.emit(SOCKET, { type: "rxAnswer", userId: st.host, id: st.id, row, choice, from: game.user.id, ...extra });
 }
-const unfolded = new Set();   // v0.0.275: the resolved messages this client unfolded (per viewer, never saved)
 /** A click on the message: Use, Pass (the row's owner), Skip all others and Resolve (the GM), the clock (the GM or one who answers a row):
  *  sent to the client that holds the moment. The Action's name opens its sheet; Move back is done by the clicker; the fold and the snapshot are local. */
 export async function rxClick(msg, b, ev = null) {
-  const st = msg?.getFlag?.(F, "rx");
+  const st = reportState(msg, b);
   if (!st) return;
   const k = b.dataset.twod12, row = Number(b.dataset.row ?? -1);
-  if (k === "rxFold") { const el = b.closest(".rx2"); const open = !unfolded.has(msg.id); if (open) unfolded.add(msg.id); else unfolded.delete(msg.id); el?.classList.toggle("open", open); return; }
   if (k === "rxPan") return panTo(st);
   if (k === "rxOpen") return openRowItem(st.rows[row]);
   if (k === "rxBack") return moveBack(msg, st, !!(ev ?? globalThis.event)?.shiftKey);
@@ -1189,11 +1202,6 @@ export function rxRender(msg, html) {
   if (hostMsg?.classList) hostMsg.classList.toggle("twod12-rx-live-hidden", !st.done);
   el.querySelectorAll(".rx-av img").forEach(img => img.addEventListener("error", () => img.remove(), { once: true }));
   if (st.done) {
-    const card = el.querySelector(".rx2");
-    if (card && unfolded.has(msg.id)) card.classList.add("open");
-    const mini = el.querySelector(".rx-mini");   // a message from v0.0.276 to v0.0.280: its snapshot box (v0.0.281: the map button replaces it)
-    if (mini && !mini.firstElementChild) { try { mini.innerHTML = snapshotSvg(st); } catch (e) { console.warn("twod12 | Reactions snapshot", e); } }
-    if (st.base?.back && !st.base.back.used) { const doc = docSync(st.base.back.tokenUuid); if (!doc?.isOwner) el.querySelectorAll('[data-twod12="rxBack"]').forEach(b => b.remove()); }
     return;
   }
   el.querySelectorAll(".rx-ctl, .rx-chs").forEach(c => {
@@ -1288,6 +1296,8 @@ export async function closeStale() {
 }
 
 /* ------------------------------------------------------------------ the moments themselves */
+/** v0.0.930: the card a damage comes from (its message, the Action's name): from.msgId, from.name. */
+const cardOf = from => ({ ...(from?.msgId ? { msgId: from.msgId } : {}), ...(from?.name ? { action: from.name } : {}) });
 const bTotal = a => a.B.l + a.B.n + a.M.l + a.M.n;
 const nameOf = p => esc(cleanName(p?.token?.name ?? p?.actor?.name ?? ""));
 async function sourceOf(from) {
@@ -1312,12 +1322,13 @@ export const poolsOf = a => [...(a.B.l + a.B.n > 0 ? ["B"] : []), ...(a.M.l + a.
  */
 export async function damageMoment(actor, a, from, reaches, { shared = false } = {}) {
   if (!reaches) return {};
+  const reduce0 = Number(actor.system?.reduceNext) || 0;   // v0.0.932: a reduction that was waiting already is not a Reaction's
   const user = await sourceOf(from), subject = party(actor), before = protectionOf(actor);
   if (!subject) return {};
   const plain = user ? `<b>${nameOf(user)}</b>'s ${from?.strike ? "Strike" : "damage"} would damage <b>${nameOf(subject)}</b>` : `<b>${nameOf(subject)}</b> would take damage`;
-  const base = { kind: from?.strike ? "strike" : "damage", label: from?.strike ? "Strike" : "Damage", face: faceOf(user ?? subject), target: faceOf(subject), held: bTotal(a) };
+  const base = { kind: from?.strike ? "strike" : "damage", label: from?.strike ? "Strike" : "Damage", face: faceOf(user ?? subject), target: faceOf(subject), held: bTotal(a), ...cardOf(from) };
   const res = await openMoment({ moment: "damage", point: "interrupt", noBecomes: true, user, targets: [subject], source: damageSource(from, shared), damage: { pools: poolsOf(a) }, hold: true, plain, lead: plain, base });
-  return { ...(await heldOf(res)), id: res.id ?? "", gained: res.id ? Math.max(0, protectionOf(actor) - before) : 0, never: !!res.never };
+  return { ...(await heldOf(res)), id: res.id ?? "", gained: res.id ? Math.max(0, protectionOf(actor) - before) : 0, gainedReduce: res.id ? Math.max(0, (Number(actor.system?.reduceNext) || 0) - reduce0) : 0, never: !!res.never };
 }
 /** What the used Interrupts do to the damage they hold (each Reaction's heldDamage; the first of each kind). */
 async function heldOf(res) {
@@ -1341,22 +1352,12 @@ export async function becomesMoment(actor, a, from, becomes) {
   if (!subject) return {};
   const words = [...becomes].map(w => (w === "down" ? "go Down" : `become ${w[0].toUpperCase()}${w.slice(1)}`)).join(" and ");
   const plain = `<b>${nameOf(subject)}</b> would ${words}`;
-  const base = { kind: "down", label: from?.strike ? "Strike" : "Damage", face: faceOf(user ?? subject), target: faceOf(subject), held: bTotal(a) };
+  const base = { kind: "down", label: from?.strike ? "Strike" : "Damage", face: faceOf(user ?? subject), target: faceOf(subject), held: bTotal(a), ...cardOf(from) };
   const res = await openMoment({ moment: "damage", point: "interrupt", onlyBecomes: true, user, targets: [{ ...subject, becomes }], source: damageSource(from), damage: { pools: poolsOf(a) }, hold: true, plain, lead: `${plain} (${bTotal(a)} damage)`, base });
   return { id: res.id ?? "", never: !!res.never };
 }
 /** v0.0.347: the id of the latest of the last few messages that matches (the card a Trigger answers), or "". */
 function lastCardId(test) { const list = game.messages?.contents ?? []; for (let k = list.length - 1; k >= Math.max(0, list.length - 8); k--) { try { if (test(list[k])) return list[k].id; } catch (e) { /* next */ } } return ""; }
-/** UI Overhaul Phase 2 (Option A): appends/updates a resolved Reaction chain block in-place on the triggering Chat card (zero repost churn). */
-export async function attachReactionChain(msgId, st) {
-  const m = msgId ? game.messages?.get?.(msgId) : null;
-  const block = chainSummaryHtml(st);
-  if (!m || !block || (!m.isOwner && !game.user?.isGM)) return false;
-  const cur = String(m.content ?? "");
-  const re = new RegExp(`<div class="twod12-rx-chain" data-rx-chain="${String(st.id ?? "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"[\\s\\S]*?<\\/div>`);
-  const next = re.test(cur) ? cur.replace(re, block) : `${cur}${block}`;
-  try { await m.update({ content: next }); return true; } catch (e) { console.warn("twod12 | attachReactionChain", e); return false; }
-}
 /** v0.0.639: pure: an Action card's result on this target is Tier 1 (a failure: no damage to wait for). */
 export function missedOn(action, targetUuid) {
   const row = (action?.results ?? []).find(x => x.uuid === targetUuid) ?? ((action?.results ?? []).length ? null : action);
@@ -1380,12 +1381,12 @@ export function landedMoment(actor, dealt, from, wentDown, extra = {}) {
   (async () => {
     const user = await sourceOf(from), subject = party(actor);
     if (!subject) return;
-    const dmgMsgId = lastCardId(m => !!(m.getFlag?.(F, "ccDmg") || m.getFlag?.(F, "dmgCard")));
+    const dmgMsgId = from?.msgId || lastCardId(m => !!(m.getFlag?.(F, "ccDmg") || m.getFlag?.(F, "dmgCard")));
     const target = { ...subject, becomes };
     const pools = Object.entries(extra.pools ?? {}).filter(([, n]) => Number(n) > 0).map(([k]) => k);
     const events = [...(dealt > 0 ? [{ moment: "damage", damage: { pools } }] : []), ...(becomes.size ? [{ moment: "stateChange", damage: { pools } }] : [])];
     const plain = wentDown ? `<b>${nameOf(subject)}</b> goes Down` : `<b>${nameOf(subject)}</b> takes <b>${dealt}</b> damage${user ? ` from <b>${nameOf(user)}</b>` : ""}`;
-    const base = { kind: "landed", label: wentDown ? "Down" : from?.strike ? "Strike" : "Damage", face: faceOf(user ?? subject), target: faceOf(subject), dealt, msgId: dmgMsgId, ...(wentDown && !user ? { keepDown: true } : {}) };
+    const base = { kind: "landed", label: wentDown ? "Down" : from?.strike ? "Strike" : "Damage", face: faceOf(user ?? subject), target: faceOf(subject), dealt, ...cardOf(from), msgId: dmgMsgId, ...(wentDown && !user ? { keepDown: true } : {}) };
     // v0.0.638 (Lucas, 2026-12-03, idea A: "one stack per event"): a Down's stack has its key (Judge's 0R on a fallen mark joins it: markedDownMoment)
     await openMoment({ events, point: "trigger", user, targets: [target], source: damageSource(from), plain, lead: plain, base, ...(wentDown ? { key: `down:${subject.actor?.uuid ?? ""}` } : {}) });
   })().catch(e => console.warn("twod12 | Reactions", e));
@@ -1414,7 +1415,7 @@ export async function forcedMoveMoment(token, { by = null, label = "Moved", n = 
   const user = by?.actor && by.actor.uuid !== actor.uuid ? { actor: by.actor, token: by, at: by } : null;
   const what = `${label}${n ? ` ${n}` : ""}`;
   const plain = `<b>${nameOf(target)}</b> would be ${esc(what)}${user ? ` by <b>${nameOf(user)}</b>` : ""}`;
-  const base = { kind: "use", label: what, face: faceOf(user ?? target), target: faceOf(target) };
+  const base = { kind: "use", label: what, ...(msg?.id ? { msgId: msg.id } : {}), face: faceOf(user ?? target), target: faceOf(target) };
   const traits = msg?.getFlag?.(F, "action")?.traits ?? [];
   return openMoment({ moment: "forcedMovement", point: "interrupt", hold: true, user, targets: [target], source: { traits: Array.isArray(traits) ? traits : [], direct: true }, plain, lead: plain, base });
 }
@@ -1422,14 +1423,14 @@ export async function forcedMoveMoment(token, { by = null, label = "Moved", n = 
  * v0.0.736 (Unbound Mind): a creature would make a Save against an Action (inline.mjs, the Save card's two rolls, before the modifiers are read): the
  * Interrupts of the moment save. fromUuid: the Action's user; traits: the Action's traits; label: "Mind Save".
  */
-export async function saveMoment(actor, { fromUuid: by = "", traits = [], label = "Save" } = {}) {
+export async function saveMoment(actor, { fromUuid: by = "", traits = [], label = "Save", msgId = "" } = {}) {
   if (!actor || !game.combat?.started) return { used: [] };
   const target = party(actor);
   if (!target) return { used: [] };
   const src = by ? await sourceOf({ uuid: by }) : null;
   const user = src?.actor && src.actor.uuid !== actor.uuid ? src : null;
   const plain = `<b>${nameOf(target)}</b> would make a ${esc(label)}${user ? ` against <b>${nameOf(user)}</b>` : ""}`;
-  const base = { kind: "use", label, face: faceOf(user ?? target), target: faceOf(target) };
+  const base = { kind: "use", label, ...(msgId ? { msgId } : {}), face: faceOf(user ?? target), target: faceOf(target) };
   return openMoment({ moment: "save", point: "interrupt", hold: true, user, targets: [target], source: { traits: Array.isArray(traits) ? traits : [...(traits ?? [])], direct: true }, plain, lead: plain, base });
 }
 /**
@@ -1493,7 +1494,7 @@ export async function markedDownMoment(marker, fallen, { here = false, kind = ""
 }
 /** An Action's roll got its Tiers (useAction, after its card): the Triggers of the moment actionRoll (Slip Aside: a [Strike] gets a Tier 1 or 2
  *  against you). tiers: each target's Tier (by token or actor uuid); traits: the Action's. A Trigger: nothing waits. */
-export function strikeMoment(actor, targets, { traits = [], tiers = {}, name = "", slug = "" } = {}) {   // v0.0.781: slug, the rules' name (actionSlugOf)
+export function strikeMoment(actor, targets, { traits = [], tiers = {}, name = "", slug = "", msgId = "" } = {}) {   // v0.0.781: slug, the rules' name (actionSlugOf)
   (async () => {
     const list = [];
     for (const t of targets ?? []) {
@@ -1504,7 +1505,7 @@ export function strikeMoment(actor, targets, { traits = [], tiers = {}, name = "
     }
     if (!list.length) return;
     const user = party(actor), plain = `<b>${nameOf(user)}</b> rolls ${esc(name || "an Action")} against <b>${list.map(nameOf).join(", ")}</b>`;
-    const tf = faceOf(list[0]), base = { kind: "against", msgId: lastCardId(m => m.getFlag?.(F, "action")?.actorUuid === actor.uuid), label: name || "Strike", face: faceOf(user), target: list.length > 1 ? { ...tf, name: list.map(s => cleanName(s.token?.name ?? s.actor.name)).join(", ") } : tf };
+    const tf = faceOf(list[0]), base = { kind: "against", msgId: msgId || lastCardId(m => m.getFlag?.(F, "action")?.actorUuid === actor.uuid), label: name || "Strike", face: faceOf(user), target: list.length > 1 ? { ...tf, name: list.map(s => cleanName(s.token?.name ?? s.actor.name)).join(", ") } : tf };
     await openMoment({ moment: "actionRoll", point: "trigger", user, targets: list, action: { traits: [...traits], name: slug || name }, plain, lead: plain, base });
   })().catch(e => console.warn("twod12 | Reactions", e));
 }
@@ -1517,7 +1518,9 @@ export async function useMoment(actor, item, { freq = "", heldTargets = [] } = {
   const targets = [];
   for (const t of heldTargets) { let d = null; try { d = await fromUuid(t.uuid || t.actorUuid); } catch (e) { d = null; } const p = party(actorOf(d)); if (p && p.actor.uuid !== actor.uuid) targets.push(p); }
   const plain = `<b>${nameOf(user)}</b> would use <b>${esc(item?.name ?? "an Action")}</b>${targets.length ? ` against <b>${targets.map(nameOf).join(", ")}</b>` : ""}`;
-  const t0 = heldTargets[0], base = { kind: "use", label: item?.name ?? "Action", face: faceOf(user), target: t0 ? { name: heldTargets.length > 1 ? heldTargets.map(t => cleanName(t.name)).join(", ") : cleanName(t0.name) } : null };
+  // v0.0.932: an earlier use of this Action that never got its card keeps its own line: this use's card is not its
+  for (const F2 of finished.values()) if (F2.st.base?.itemId && F2.st.base.itemId === item?.id && F2.st.base.face?.actorUuid === actor.uuid) F2.st.base.itemId = "";
+  const t0 = heldTargets[0], base = { kind: "use", label: item?.name ?? "Action", itemId: item?.id ?? "", face: faceOf(user), target: t0 ? { name: heldTargets.length > 1 ? heldTargets.map(t => cleanName(t.name)).join(", ") : cleanName(t0.name) } : null };
   const s = item?.system ?? {};
   const action = { traits: [...(s.traits ?? [])], name: (item ? actionSlugOf(item) : "") || (item?.name ?? ""), frequency: freq || s.frequency || "", reaction: !!s.reaction, ap: Math.min(...(s.versions ?? [{ ap: 0 }]).map(v => Number(v.ap) || 0)) };
   return openMoment({ moment: "actionUse", point: "interrupt", hold: true, user, targets, action, heldTargets, plain, lead: plain, base });
@@ -1630,7 +1633,7 @@ export function moveMoment(doc, origin, dest, { stand = false, before = null, wa
     const idxs = [...byIdx.keys()].sort((a, b) => b - a);
     const idx = idxs[0] ?? 0;
     const at = sqs[idx] ?? fromAt, steps = Math.max(0, sqs.length - 1 - idx), total = Math.max(1, sqs.length - 1);
-    const back = origin ? { tokenUuid: doc.uuid, x: at.x, y: at.y, start: { x: fromAt.x, y: fromAt.y }, steps, total, combatantId: before?.combatantId ?? "", flags: before?.flags ?? null, movementId: before?.movementId ?? "", histLen: Number(before?.histLen) || 0, squares: idx ? steps : tokenDistance(fromAt, toAt), squaresAt: idxs.slice(0, 8).map(i => ({ idx: i, x: sqs[i].x, y: sqs[i].y, by: (byIdx.get(i) ?? []).join(", ") })) } : null;
+    const back = origin ? { name: cleanName(doc.name ?? doc.actor?.name ?? ""), tokenUuid: doc.uuid, x: at.x, y: at.y, start: { x: fromAt.x, y: fromAt.y }, steps, total, combatantId: before?.combatantId ?? "", flags: before?.flags ?? null, movementId: before?.movementId ?? "", histLen: Number(before?.histLen) || 0, squares: idx ? steps : tokenDistance(fromAt, toAt), squaresAt: idxs.slice(0, 8).map(i => ({ idx: i, x: sqs[i].x, y: sqs[i].y, by: (byIdx.get(i) ?? []).join(", ") })) } : null;
     // v0.0.275: the base slab ("Moves N sq.", Move back on it) and the path for the map overlay (the squares, the ghost where it started)
     const gs = globalThis.canvas?.grid?.size ?? 100, face = faceOf({ actor, token: tok }) ?? {};
     const base = { kind: "move", face: { ...face, uuid: doc.uuid }, squares: tokenDistance(fromAt, toAt), path: pathSquares(waypoints?.length ? waypoints : [fromAt, toAt], gs, doc.width || 1, doc.height || 1), start: { x: fromAt.x, y: fromAt.y, w: doc.width || 1, h: doc.height || 1 } };

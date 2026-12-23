@@ -1,0 +1,106 @@
+// v0.0.935 (Lucas: "Build Heroes Grit. It shouldnt replace old sounds, it should be an option for GMs to pick"): the roll's sounds are the GM's choice.
+// "steel": the cues made in code (rollaudio.mjs), as before. "guitar": recorded guitar (sounds/riffs, made by foundry/mockups/tally-riffs): a note
+// for each number, a chord or a riff for the result; one set for heroes, one for enemies. The player's own "Hit and collision sounds" and
+// Foundry's Interface volume rule both. A file not loaded (yet) or a browser that can't read it: the steel cue plays instead.
+import { playRollCue, sharedAudioContext, interfaceVolume } from "./rollaudio.mjs";
+
+const F = "twod12";
+export const SIDES = ["heroes", "enemies"];
+export const RIFFS = ["step1", "step2", "step3", "step4", "step5", "step6", "bane", "explode", "tier1", "tier2", "tier3", "crit", "crit2", "damage"];
+const buffers = new Map(), rings = new Map(), critTurn = {};
+let loading = null, sounding = null;
+
+export const guitarOn = () => { try { return game.settings.get(F, "rollSounds") === "guitar"; } catch (e) { return false; } };
+
+/** Pure: whose set a creature's roll takes: a PC or a friendly token is a hero; any other NPC is an enemy; a roll with no creature is a hero's. */
+export function sideOf(actor, token = null) {
+  if (!actor || actor.type === "character") return "heroes";
+  const d = token?.disposition ?? actor.token?.disposition ?? actor.prototypeToken?.disposition;
+  return d === (globalThis.CONST?.TOKEN_DISPOSITIONS?.FRIENDLY ?? 1) ? "heroes" : "enemies";
+}
+/** The side of an animation: the creature it names, else its message's speaker. */
+export function sideOfAnim(anim, msg = null) {
+  try {
+    const sp = msg?.speaker, tok = sp?.token ? game.scenes?.get?.(sp.scene)?.tokens?.get?.(sp.token) : null;
+    const named = anim?.actorUuid ? fromUuidSync(anim.actorUuid) : null;
+    return sideOf(named ?? tok?.actor ?? game.actors?.get?.(sp?.actor), !named || tok?.actor?.uuid === named.uuid ? tok : null);
+  } catch (e) { return "heroes"; }
+}
+
+/** Pure: the file for a cue. n: which number of this roll it is (1 for the first). Null: nothing plays. */
+export function riffFor(cue, { n = 1, tier = 0, crit = false, second = false } = {}) {
+  if (cue === "result") return crit ? (second ? "crit2" : "crit") : tier >= 1 && tier <= 3 ? `tier${tier}` : "damage";   // no DC (Initiative, several targets): a short chord
+  if (cue === "dmgTotal") return "damage";
+  if (cue === "bane" || cue === "explode") return cue;
+  return `step${Math.max(1, Math.min(6, n))}`;
+}
+/** Pure: the second after which a sound stays 20 dB under its loudest 20 ms (it has mostly rung out). */
+export function rungOut(data, rate) {
+  const w = Math.max(1, Math.round(rate * 0.02)), lv = [];
+  for (let i = 0; i + w <= data.length; i += w) { let e = 0; for (let k = i; k < i + w; k++) e += data[k] * data[k]; lv.push(e); }
+  const top = lv.reduce((a, b) => Math.max(a, b), 0);
+  let last = lv.length - 1;
+  while (last > 0 && lv[last] < top / 100) last--;
+  return (last + 1) * 0.02;
+}
+
+/** Load both sets once (about 360 KB); called when the table uses them. */
+export function loadRiffs() {
+  if (loading || typeof OfflineAudioContext === "undefined") return loading ?? Promise.resolve();
+  const dec = new OfflineAudioContext(2, 1, 44100), route = p => foundry.utils?.getRoute?.(p) ?? `/${p}`;
+  loading = Promise.all(SIDES.flatMap(side => RIFFS.map(async name => {
+    try {
+      const res = await fetch(route(`systems/twod12/sounds/riffs/${side}/${name}.ogg`));
+      if (!res.ok) throw new Error(`${res.status}`);
+      const b = await dec.decodeAudioData(await res.arrayBuffer());
+      buffers.set(`${side}/${name}`, b);
+      rings.set(`${side}/${name}`, rungOut(b.getChannelData(0), b.sampleRate));
+    } catch (e) { console.warn(`twod12 | the riff ${side}/${name} can't be played; the steel sound plays instead`, e); }
+  })));
+  return loading;
+}
+
+/** Play a file; a result fades the one still ringing. False: it could not be played. */
+function playRiff(side, name, result) {
+  const b = buffers.get(`${side}/${name}`), c = b ? sharedAudioContext() : null;
+  if (!c) return !!b;   // loaded but the player's sounds are off: silence, not the steel cue
+  try {
+    const g = c.createGain(), src = c.createBufferSource();
+    g.gain.value = interfaceVolume();
+    src.buffer = b; src.connect(g); g.connect(c.destination); src.start();
+    if (result) { sounding?.gain.setTargetAtTime(0, c.currentTime, 0.06); sounding = g; }
+    return true;
+  } catch (e) { return false; }
+}
+
+/** The sounds of one roll: cue(name, opts) as playRollCue; result({ tier, crit }) when the total takes its color, giving how many ms it rings. */
+export function rollVoice(anim, msg = null) {
+  if (!guitarOn()) return { cue: playRollCue, result: r => { if (r?.crit) playRollCue("crit"); return 0; } };
+  loadRiffs();
+  const side = sideOfAnim(anim, msg);
+  let n = 0;
+  return {
+    side,
+    cue(cue, opts = {}) {
+      const own = cue === "bane" || cue === "explode" || cue === "dmgTotal";
+      if (!playRiff(side, riffFor(cue, { n: own ? n : ++n }), cue === "dmgTotal")) playRollCue(cue, opts);
+    },
+    result({ tier = 0, crit = false } = {}) {
+      const second = crit && !!critTurn[side];
+      if (crit) critTurn[side] = !second;   // the two riffs take turns
+      const name = riffFor("result", { tier, crit, second });
+      if (!playRiff(side, name, true)) { if (crit) playRollCue("crit"); return 0; }
+      return sharedAudioContext() ? Math.round((rings.get(`${side}/${name}`) ?? 0) * 1000) : 0;
+    }
+  };
+}
+
+export function registerRiffs() {
+  game.settings.register(F, "rollSounds", {
+    name: "Roll sounds",
+    hint: "Guitar: a note for each number and a riff for the result, one set for heroes and one for enemies.",
+    scope: "world", config: true, type: String, choices: { steel: "Steel and leather", guitar: "Guitar" }, default: "steel",
+    onChange: v => { if (v === "guitar") loadRiffs(); }
+  });
+  Hooks.once("ready", () => { if (guitarOn()) loadRiffs(); });
+}

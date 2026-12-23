@@ -15,4 +15,4 @@ console.log("doubles:  ", strip(checkHtml("Weapon Modifier · Body", dbl, [], { 
 const h = checkHtml("x", ex, []); console.log("shield classes:", (h.match(/class="shield[^"]*"/) || [])[0], "| fail shield:", (checkHtml("x", fail, []).match(/class="shield[^"]*"/) || [])[0]);
 console.log("damage line:", prettyDamage("[B] 1[W] Sl").replace(/data-tooltip="[^"]*"/g, ""));
 console.log("Mind Holy:  ", prettyDamage("[M] 1d4 Ho").replace(/data-tooltip="[^"]*"/g, ""));
-console.log("choose:", poolIcon("C").includes("fa-heart") && poolIcon("C").includes("fa-brain"), "| Electricity:", dtypeHtml("El"), "| unknown:", JSON.stringify(dtypeHtml("Zz")));
+console.log("choose:", poolIcon("C").includes("dti-v") && poolIcon("C").includes("dti-r"), "| Electricity:", dtypeHtml("El"), "| unknown:", JSON.stringify(dtypeHtml("Zz")));

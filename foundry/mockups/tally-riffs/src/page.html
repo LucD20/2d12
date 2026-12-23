@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tally riffs: guitar for the roll tally</title>
+<style>
+/*{{REAL}}*/
+</style>
+<style>
+/*{{PAGE}}*/
+</style>
+</head>
+<body>
+<header>
+  <div class="head">
+    <h1>Tally riffs</h1>
+    <span class="grp" id="theme"><button type="button" data-v="dark" class="on">Dark</button><button type="button" data-v="light">Light</button></span>
+  </div>
+  <p class="lead">Guitar for the roll tally: two versions of the players' set to choose from, and the enemies' set. Pick a set, then a roll, or play a fight. Every sound was built from recorded guitar notes through an amp model; none has been heard by Claude.</p>
+</header>
+<main>
+  <section class="panel">
+    <div class="line"><span class="lab">Set</span><span class="grp wrap" id="set"></span></div>
+    <div class="line small"><span class="lab">Earlier</span><span class="grp wrap" id="set-old"></span></div>
+    <p class="about" id="about"></p>
+    <div class="line">
+      <span class="lab">Numbers</span>
+      <span class="grp" id="mode"><button type="button" data-v="guitar" class="on">Guitar steps</button><button type="button" data-v="ticks">Today's ticks</button></span>
+      <label class="vol"><span class="lab">Volume</span><input type="range" id="vol" min="0" max="100" value="50"><output id="vol-out">50</output></label>
+    </div>
+    <p class="hint" id="mode-hint"></p>
+  </section>
+  <section>
+    <div class="stage"><div class="vp theme-dark" id="vp"><div class="now" id="now"></div></div></div>
+    <div class="line rolls" id="rolls"></div>
+    <div class="line"><button type="button" class="primary" id="fight">Play a fight</button><span class="lab wide" id="fight-note"></span></div>
+    <div class="line"><button type="button" id="all">Play all sets</button><span class="lab wide">The roll above, in every set.</span><button type="button" id="stop">Stop</button></div>
+  </section>
+  <section>
+    <h2>Each sound alone</h2>
+    <div id="cues"></div>
+  </section>
+</main>
+<script>
+/*{{JS}}*/
+</script>
+</body>
+</html>

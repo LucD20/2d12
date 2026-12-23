@@ -86,12 +86,12 @@ export function unloadedWeapon(actor, item) {
   return held.length && held.every(isOut) ? held[0] : null;
 }
 
-/** The cost as the table shows it: "1AP", "1/2/3", "0AP", "1R", "2/3R". */
+/** The cost as the table shows it: "1 AP", "1/2/3", "0 AP", "1R", "2/3R". */
 export function costText(item) {
   const aps = [...new Set((item.system.versions ?? []).map(v => Number(v.ap) || 0))].sort((a, b) => a - b);
   if (!aps.length) return "\u2014";
   if (costsR(item.system)) return `${aps.join("/")}R`;
-  return aps.length > 1 ? aps.join("/") : `${aps[0]}AP`;
+  return aps.length > 1 ? aps.join("/") : `${aps[0]} AP`;
 }
 
 export const FREQ_KEYS = ["atwill", "turn", "round", "encounter", "daily", ""];

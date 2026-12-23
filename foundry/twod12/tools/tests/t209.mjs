@@ -45,7 +45,7 @@ console.log("the stack, top first:", [...html.matchAll(/<b>(Shield|Shot)<\/b>/g)
 console.log("Use / Pass only on the waiting row:", (html.match(/data-twod12="rxUse"/g) ?? []).length, (html.match(/data-twod12="rxPass"/g) ?? []).length, "| the timer:", html.match(/rx-left">([^<]*)/)?.[1], "| Skip all others:", html.includes('data-twod12="rxSkip"'));
 st.done = true;
 const done = M.rxCardHtml(st);
-console.log("answered: no buttons, no timer:", !/rxUse|rxSkip|rx-tm/.test(done), "| one line that unfolds:", done.includes('class="rx-line" data-twod12="rxFold"'));
+console.log("answered: no buttons, no timer:", !/rxUse|rxSkip|rx-tm/.test(done), "| one line that unfolds:", done.includes('<details class="twod12 chat rxr rxr-line"'));
 
 console.log("--- who is offered (tokens on the map)");
 globalThis.canvas = { ready: true, grid: { size: 100, isSquare: true }, tokens: { placeables: [] } };
@@ -112,7 +112,7 @@ M.onSocket({ type: "rxRunDone", reqId: runs2[1].reqId, ok: true });
 await new Promise(r => setTimeout(r, 20));
 M.hostAnswer(rx.id, -1, "skipRun", "gm");   // v0.0.639: the last attack waits on its damage too: the GM's Continue
 const res = await wait;
-console.log("resolved:", res.used.map(u => `${u.itemId} ${u.ok ? "used" : "failed"}`).join(", "), "| the message is resolved in place:", msg.content.includes("rx2 rx-done"));
+console.log("resolved:", res.used.map(u => `${u.itemId} ${u.ok ? "used" : "failed"}`).join(", "), "| the message is resolved in place:", msg.content.includes("chat rxr rxr-line"));
 console.log("v0.0.275: not posted again (edited in place):", created.at(-1) === msg);
 // the GM's Skip all others and the Pass
 const wait2 = M.openMoment({ moment: "damage", point: "interrupt", user: P(bandit), targets: [P(ally)], source: { traits: ["strike"], direct: true }, hold: true, plain: "p", lead: "l", text: "t" });
@@ -170,7 +170,7 @@ console.log("the card (set aside) carries no trigger (v0.0.771):", JSON.stringif
 
 console.log("--- wired");
 const dmg = src("module/damage.mjs"), act = src("module/actions.mjs"), tw = src("module/twod12.mjs"), mo = src("module/moment.mjs");
-console.log("the damage waits for the Interrupts:", dmg.includes("const r = await M.damageMoment(actor, a, from, reachesHealth(actor, a), { shared: !!opts.shared });"), "| a Strike's damage card says so:", dmg.includes("from: { uuid: f.originUuid ?? \"\", strike: !!f.strike, traits: f.traits ?? [] }"), "| the Triggers after it lands:", dmg.includes("M?.landedMoment(actor, a.B.l + a.B.n + a.M.l + a.M.n, from, downing, { pools: poolsDealt, state: stateAfter, before: stateBefore });")   /* the Bestiary's rebuild (2026-11-25): the pools and the state ride along (selfDamage) */, "| no second click while held:", dmg.includes("holding.has(msg.id)"));
-console.log("a Strike and a Stand bring their moments:", act.includes("M.strikeMoment(actor, targets, { traits: [...useTraits], tiers, name: item.name, slug: actionSlugOf(item) })") && act.includes("M.moveMoment(selfToken.document, null, null, { stand: true })"), "| a Reaction's step after a @Pause stays a button:", act.includes("applyAfterHtml(version, targets, selfToken, it.trigger?.moment ? 1 : 0)"));
+console.log("the damage waits for the Interrupts:", dmg.includes("const r = await M.damageMoment(actor, a, from, reachesHealth(actor, a), { shared: !!opts.shared });"), "| a Strike's damage card says so:", dmg.includes("from: { uuid: f.originUuid ?? \"\", strike: !!f.strike, traits: f.traits ?? [], msgId: msg?.id ?? \"\" }"), "| the Triggers after it lands:", dmg.includes("M?.landedMoment(actor, a.B.l + a.B.n + a.M.l + a.M.n, from, downing, { pools: poolsDealt, state: stateAfter, before: stateBefore });")   /* the Bestiary's rebuild (2026-11-25): the pools and the state ride along (selfDamage) */, "| no second click while held:", dmg.includes("holding.has(msg.id)"));
+console.log("a Strike and a Stand bring their moments:", act.includes("M.strikeMoment(actor, targets, { traits: [...useTraits], tiers, name: item.name, slug: actionSlugOf(item), msgId: cmsg?.id ?? \"\" })") && act.includes("M.moveMoment(selfToken.document, null, null, { stand: true })"), "| a Reaction's step after a @Pause stays a button:", act.includes("applyAfterHtml(version, targets, selfToken, it.trigger?.moment ? 1 : 0)"));
 console.log("the chat and the socket:", tw.includes("else if (/^rx[A-Z]/.test(b.dataset.twod12)) await rxClick(msg, b, ev);") && tw.includes('Hooks.on("renderChatMessageHTML", rxRender)') && dmg.includes('String(data.type).startsWith("rx")'), "| the settings at init:", tw.includes("registerReactionSettings();"), "| no Foundry window and no pick window in it:", !/DialogV2|pickWith|Dialog\./.test(mo));
 console.log("the timer setting: off by default (v0.0.282), 1 minute when on (v0.0.273):", /reactionTimerOn", \{[^}]*default: false/.test(mo) && /"reactionTimer", \{[^}]*default: 1,/.test(mo));

@@ -381,7 +381,7 @@ export function result(inp, st) {
 }
 
 /* ------------------------------------------------------------------ HTML */
-const poolIcon = p => (p === "M" ? '<i class="fa-solid fa-brain rd-pr" aria-hidden="true"></i><span class="rd-sr">Resolve</span>' : '<i class="fa-solid fa-heart rd-pv" aria-hidden="true"></i><span class="rd-sr">Vigor</span>');
+const poolIcon = p => (p === "M" ? '<i class="dti dti-r rd-pr" aria-hidden="true"></i><span class="rd-sr">Resolve</span>' : '<i class="dti dti-v rd-pv" aria-hidden="true"></i><span class="rd-sr">Vigor</span>');
 const sgn = n => (n >= 0 ? `+ ${n}` : `− ${Math.abs(n)}`);
 /** v0.0.556 (Direction 3): distinct simple SVG modifier symbols (▲ Boon, ▼ Bane, ▲▲ Favored, ▼▼ Doomed, ✦ Empowered). */
 const rdSvg = (cls, path) => `<svg class="rd-pip rd-sym ${cls}" viewBox="0 0 14 14" aria-hidden="true">${path}</svg>`;

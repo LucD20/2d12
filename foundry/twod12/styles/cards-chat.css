@@ -17,6 +17,7 @@
   line-height: 1.4;
   color: var(--ui-ink);
   font-variant-numeric: lining-nums tabular-nums;
+  border: var(--look-card-rim) solid transparent;
 }
 
 /* 1. Card Container & 4px Left Margin Bar */
@@ -46,8 +47,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 0 0 2px;
-  margin: 0;
+  padding: var(--look-card-head-pad);
+  margin: var(--look-card-head-m);
   background: transparent;
   border: 0;
 }

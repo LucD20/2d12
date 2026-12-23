@@ -49,7 +49,7 @@ export const fqClass = info => `fq-${info?.fq || "passive"}`;
  */
 export function rowHtml(info, { index = 0, sel = false, edit = false, list = "features" } = {}) {
   const fq = info.fqWord ? `<span class="is-fq"><i></i>${esc(info.fqWord)}</span>` : `<span class="is-fq"></span>`;
-  const bar = `<a class="is-bar ${fqClass(info)}${sel ? " sel" : ""}${info.missing ? " missing" : ""}" role="button" tabindex="0" aria-pressed="${sel}" data-action="pickRow" data-index="${index}"><span class="is-cost">${esc(info.cost || "")}</span><span class="is-nm">${esc(info.name)}</span>${fq}</a>`;
+  const bar = `<a class="is-bar ${fqClass(info)}${sel ? " sel" : ""}${info.missing ? " missing" : ""}" role="button" tabindex="0" aria-pressed="${sel}" data-action="pickRow" data-index="${index}"><span class="is-cost${/R$/.test(info.cost || "") ? " rx" : info.cost ? "" : " none"}">${esc(info.cost || "")}</span><span class="is-nm">${esc(info.name)}</span>${fq}</a>`;
   if (!edit) return `<li class="is-row" data-uuid="${esc(info.uuid)}" draggable="true">${bar}</li>`;
   return `<li class="is-row edit" data-uuid="${esc(info.uuid)}" data-list="${list}" data-index="${index}" draggable="true"><span class="is-grip" role="img" aria-label="Drag to reorder"></span>${bar}`
     + `<button type="button" class="is-x" data-action="removeLink" data-list="${list}" data-index="${index}" aria-label="Remove ${esc(info.name)}">&times;</button></li>`;

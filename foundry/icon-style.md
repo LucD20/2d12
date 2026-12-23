@@ -28,3 +28,14 @@ Today they are line icons (`icons/conditions/`, `tools/gen-condition-icons.mjs`)
 - The misread test, at 256 and 32 px: no round head on a smooth tube, no wound-like slit, nothing that reads as a body part it isn't (he flagged 43 and 45).
 - A straight horizontal or vertical stroke can't take a `MATS` gradient: draw it as a thin shape.
 - **Approved (Lucas, 2026-12-22: "Add all icons"):** the 115 are in `foundry/twod12/tools/icon-art.mjs` (`ART`, `COND_ART`); that file is the source now, the sheets are history.
+
+## Damage icons (Lucas, 2026-12-22: "Build the set"; v0.0.924)
+
+- The 12 damage types, the heart and the brain, read at 18 px beside a word: no tile, an outline of their own. Source: `foundry/twod12/tools/damage-icon-art.mjs`; `node tools/gen-damage-icons.mjs` writes `icons/damage/`; the book reads the same files (rebuild it after a change).
+- The look is the older strategy games' (Dominions; `book/research/painted-icons.md`): a real thing, uneven, lit from the top left, its shadow side nearly black, strong colors, a tinted outline. He doesn't want it to feel like an app or a children's game.
+- One set for both themes: check every change on the dark and the light ground at 18 px.
+- Turned down: a drum for Thunder, a fist for Force, a dull brain ("a very important feature").
+
+## The small icons have two looks (v0.0.926)
+
+A small icon (a damage type, a stat, a tab, an Attribute, a Weapon Group in the HUD's hands) is drawn for Classic (painted, light from the top left) and, for a damage type, for Modern (Solid: one flat color, dark and light). The art is `twod12/tools/look/` and `twod12/tools/damage-icon-art.mjs`; `node tools/gen-look-icons.mjs` and `node tools/gen-damage-icons.mjs` write them; t618 fails when one is missing. A card's painted tile is the same in both.

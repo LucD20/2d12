@@ -1,17 +1,20 @@
 // v0.0.604: Direction 3 Floating Damage & Effect Callouts (Option C — Subtle Slash + Clean Number).
 //   - Damage: muted Direction 3 ink (#f0a099 Vigor, #b2c8ed Resolve, #f0d48a Crit), crisp single Source Serif 4 number,
 //     brief directional hit slash + 5px recoil jolt + rim flash (impactfx.mjs), and one clean slash/cut sound for all damage.
-//   - Multi-pool hits (e.g. Smite: Vigor + Resolve) stagger cleanly vertically so both numbers stay readable.
+//   - Every text on a token stands in one column, the newest at its start, the older ones pushed on (v0.0.934), so none covers another.
 //   - Healing: warm #8fd1a8 number + organic breathy air swell / damped harp pluck.
 //   - Effects: "+ Exhausted 2" (floats up) / "− Exhausted" (slides down).
 // Retired in v0.0.604: neon Impact/Lilita One spinning JRPG burst fountain (splitDamage, throwParams, throwFrame, spawnJrpg).
 import { playHitSlash, playSlashHit, playHealSwell } from "./impactfx.mjs";
 import { motionOn, Z, addOnTop } from "./mapmark.mjs";
 import { playRollCue } from "./rollaudio.mjs";
+import { condPic } from "./util.mjs";
+import { classicOn, heldFrame, paintedNumber, preloadNumberIcons } from "./classicfx.mjs";   // v0.0.934: Classic's painted number
 
 const F = "twod12";
 export const COLORS = { body: "#f0a099", mind: "#b2c8ed", heal: "#8fd1a8", crit: "#f0d48a", fx: "#efe6d5", guard: "#74bee8" };
-export const timing = { stagger: 90, fxStagger: 320, dur: 980 };
+/** ms between two lines of a column, how long a line stays (a Critical's; an effect's or a Guard's), and how many lines before an effect's name waits. */
+export const timing = { stagger: 90, dur: 980, critDur: 1250, fxDur: 2000, max: 6 };
 
 const setting = (k, d) => { try { const v = game.settings.get(F, k); return v ?? d; } catch (e) { return d; } };
 const enabled = () => !!setting("floatText", true);
@@ -76,74 +79,120 @@ export function calloutFrame(tMs, dur = timing.dur) {
   return { scale, dy, alpha, done: u >= 1 };
 }
 
-/** Pure: vertical offset and start delay for stacked multi-pool hits (e.g. Smite Vigor + Resolve). */
-export function calloutStagger(entries = []) {
-  return (entries ?? []).map((e, idx) => ({
-    ...e,
-    yOffset: idx * -26,
-    delay: idx * (e.kind === "fx" ? timing.fxStagger : timing.stagger)
-  }));
+/** Pure (v0.0.934, Lucas: "When a lot of effects are applied at once, they get on top of each other"): the places of a column's lines, oldest first.
+ *  Each line is { h (its height), out (how far its own motion has taken it), at (where it was) }. The newest stands at the start; each older one is
+ *  pushed at least the two half heights past the one after it, and none ever comes back. So two lines never share a place. */
+export function columnPlaces(lines) {
+  const at = [];
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const l = lines[i], next = lines[i + 1];
+    at[i] = Math.max(l.at ?? 0, l.out ?? 0, next ? at[i + 1] + (l.h + next.h) / 2 : 0);
+  }
+  return at;
+}
+
+/** Pure: the next text to let in, or -1: the numbers first (damage, healing, Guard); an effect's name waits while `max` lines are up. */
+export function nextInLine(queue, up, max = timing.max) {
+  const i = queue.findIndex(t => t.kind !== "fx");
+  return i >= 0 ? i : queue.length && up < max ? 0 : -1;
 }
 
 /* ------------------------------------------------------------------ drawing */
 const FONT = '"Source Serif 4", Georgia, "Palatino Linotype", serif';
 const recent = new Map();
 const fresh = (token, text) => { const key = `${token?.id ?? token?.document?.id ?? ""}|${text}`, now = Date.now(); if (now - (recent.get(key) ?? 0) < 350) return false; recent.set(key, now); if (recent.size > 200) for (const [k, t] of recent) if (now - t > 2000) recent.delete(k); return true; };
+const durOf = t => (t.kind === "fx" || t.kind === "guard" ? timing.fxDur : t.crit ? timing.critDur : timing.dur);
 
+/** Foundry's own scrolling text: only when ours can't be drawn. */
 function spawnPlain(token, t) {
   const anchor = globalThis.CONST?.TEXT_ANCHOR_POINTS?.TOP, bottom = globalThis.CONST?.TEXT_ANCHOR_POINTS?.BOTTOM;
   canvas.interface.createScrollingText(token.center ?? { x: token.x, y: token.y }, t.text, { anchor, direction: t.down ? bottom : anchor, fontSize: 28, fill: t.color, stroke: 0x16110e, strokeThickness: 4, jitter: 0.2 });
 }
 
-/** Option C: Subtle directional hit slash + clean single serif number (micro-punch, brief hold, smooth upward fade). */
-function spawnSlash(token, t, { yOffset = 0 } = {}) {
+/** One line of a column: Modern's clean number, or Classic's painted one (classicfx.mjs). */
+function makeLine(t, token) {
+  const gs = canvas.grid?.size ?? 100, fs = Math.max(18, Math.round(gs * (t.crit ? 0.28 : 0.23)));
+  if (classicOn()) return { ...paintedNumber(t, fs), frame: heldFrame, held: true };
   const PT = globalThis.foundry?.canvas?.containers?.PreciseText ?? globalThis.PreciseText ?? globalThis.PIXI.Text;
-  const gs = canvas.grid?.size ?? 100;
-  const center = token.center ?? { x: token.x + (token.w ?? gs) / 2, y: token.y + (token.h ?? gs) / 2 };
-  const fs = Math.max(18, Math.round(gs * (t.crit ? 0.28 : 0.23)));
+  const view = new PT(String(t.text ?? ""), { fontFamily: FONT, fontSize: fs, fontWeight: "700", fill: t.color, stroke: 0x16110e, strokeThickness: 4, lineJoin: "round" });
+  view.anchor?.set?.(0.5, 0.5);
+  return { view, h: Math.round(fs * 1.25), frame: (ms, dur) => { const f = calloutFrame(ms, dur); return { ...f, out: -f.dy }; }, show(f) { view.scale?.set?.(f.scale); }, destroy() { view.destroy(); } };
+}
+/** The cut, the ring and the jolt on the token, with a damage number (a setting turns them off). */
+function hitMark(token, t) {
+  if (t.kind === "damage") { playHitSlash(token, { color: t.color, crit: !!t.crit, pool: t.pool }); playSlashHit({ crit: !!t.crit }); }
+  else if (t.kind === "heal") playHealSwell();
+}
+export const renderers = { plain: spawnPlain, line: makeLine, hit: hitMark };
 
-  if (t.kind === "damage") {
-    playHitSlash(token, { color: t.color, crit: !!t.crit });
-    playSlashHit({ crit: !!t.crit });
-  } else if (t.kind === "heal") {
-    playHealSwell();
+/* v0.0.934: each token has two columns, one going up (gains, damage) and one going down (losses). Every text on the token goes into one of them,
+ * whatever sent it (an effect, its Guard and the damage each came on their own, all from the same point). */
+const columns = new Map();   // "token id|up" -> { token, down, queue, lines, next }
+let running = null;
+function stopColumns() {
+  if (running) { try { running.ticker.remove(running.step); } catch (e) { /* gone */ } running = null; }
+}
+export function clearColumns() {
+  for (const c of columns.values()) for (const l of c.lines) try { l.view.parent?.removeChild(l.view); l.destroy(); } catch (e) { /* gone with the canvas */ }
+  columns.clear();
+  stopColumns();
+}
+/** One step of every column at `now`; `dt` ms since the last. */
+export function stepColumns(now, dt) {
+  const moving = motionOn();
+  for (const [key, c] of columns) {
+    c.lines = c.lines.filter(l => {
+      if (!l.view.destroyed && now - l.t0 < l.dur) return true;
+      try { l.view.parent?.removeChild(l.view); if (!l.view.destroyed) l.destroy(); } catch (e) { /* gone */ }
+      return false;
+    });
+    if (now >= c.next) {
+      const i = nextInLine(c.queue, c.lines.length);
+      if (i >= 0) {
+        const t = c.queue.splice(i, 1)[0];
+        c.next = now + timing.stagger;
+        if (!c.token.destroyed) {
+          try {
+            const l = renderers.line(t, c.token);
+            c.lines.push({ ...l, t0: now, dur: durOf(t), at: 0, shown: 0 });
+            l.view.eventMode = "none";
+            addOnTop(l.view, Z.FLOAT);   // v0.0.613 (B2)
+          } catch (e) { console.warn("twod12 | floating text", e); try { renderers.plain(c.token, t); } catch (e2) { /* nothing more to try */ } }
+          if (style() === "slash") try { renderers.hit(c.token, t); } catch (e) { console.warn("twod12 | the hit", e); }
+        }
+      }
+    }
+    if (!c.lines.length && !c.queue.length) { columns.delete(key); continue; }
+    if (!c.token.destroyed) {
+      const gs = canvas.grid?.size ?? 100, p = c.token.center ?? { x: c.token.x + (c.token.w ?? gs) / 2, y: c.token.y + (c.token.h ?? gs) / 2 };
+      c.x = p.x; c.y = p.y + (c.token.h ?? gs) * 0.38 * (c.down ? 1 : -1);
+    }
+    const frames = c.lines.map(l => (moving ? l.frame(now - l.t0, l.dur) : { scale: 1, out: 0, alpha: 1, part: 0 }));
+    const places = columnPlaces(c.lines.map((l, i) => ({ h: l.h, out: frames[i].out, at: l.at })));
+    c.lines.forEach((l, i) => {
+      l.at = places[i];
+      l.shown = l.held || !moving ? l.at : l.shown + (l.at - l.shown) * (1 - Math.exp(-dt / 35));
+    });
+    c.lines.forEach((l, i) => {
+      const above = c.lines[i - 1], room = above ? Math.max(0, Math.min(1, (above.shown - l.shown) / ((above.h + l.h) / 2))) : 1;
+      l.show(frames[i]);
+      l.view.alpha = frames[i].alpha * (room > 0.98 ? 1 : room * room);   // it comes in as the one before it makes room
+      l.view.position.set(c.x, c.y + l.shown * (c.down ? 1 : -1));
+    });
   }
-
-  const txt = new PT(String(t.text ?? ""), {
-    fontFamily: FONT,
-    fontSize: fs,
-    fontWeight: "700",
-    fill: t.color,
-    stroke: 0x16110e,
-    strokeThickness: 4,
-    lineJoin: "round"
-  });
-  txt.anchor?.set?.(0.5, 0.5);
-  const baseY = center.y - (token.h ?? gs) * 0.38 + yOffset;
-  txt.position.set(center.x, baseY);
-  txt.eventMode = "none";
-  addOnTop(txt, Z.FLOAT);   // v0.0.613 (B2)
-
-  const dur = t.crit ? 1250 : timing.dur;
-  if (!motionOn()) {
-    setTimeout(() => { try { txt.parent?.removeChild(txt); txt.destroy(); } catch (e) { /* gone */ } }, dur);
-    return;
-  }
-  const start = performance.now(), ticker = canvas.app.ticker;
-  const tick = () => {
-    if (txt.destroyed) { ticker.remove(tick); return; }
-    const f = calloutFrame(performance.now() - start, dur);
-    txt.position.set(center.x, baseY + f.dy);
-    txt.scale?.set?.(f.scale);
-    txt.alpha = f.alpha;
-    if (f.done) { ticker.remove(tick); try { txt.parent?.removeChild(txt); txt.destroy(); } catch (e) { /* gone */ } }
-  };
-  ticker.add(tick);
+  if (!columns.size) stopColumns();
+}
+function startColumns() {
+  const ticker = canvas.app.ticker;
+  if (running?.ticker === ticker) return;
+  stopColumns();
+  let last = performance.now();
+  const step = () => { const now = performance.now(); stepColumns(now, Math.min(100, now - last)); last = now; };
+  running = { ticker, step };
+  ticker.add(step);
 }
 
-export const renderers = { plain: spawnPlain, slash: spawnSlash };
-
-/** Show texts over a creature's tokens. Damage/Heal use Option C (Subtle Slash + Clean Number); effects use clean scrolling text. */
+/** Show texts over a creature's tokens, each token's in its columns. */
 export function floatOver(actor, texts) {
   if (!texts?.length || !enabled() || !globalThis.canvas?.interface) return;
   const tokens = (actor?.getActiveTokens?.(true) ?? []).filter(t => t && !t.destroyed && ((t.visible !== false && !t.document?.hidden) || game.user?.isGM));
@@ -157,24 +206,16 @@ export function floatOver(actor, texts) {
     if (dEntry) playRollCue("dmgTick", { pool: dEntry.pool });
     else if (texts.some(t => t.kind === "heal")) playRollCue("healTick");
   }
-  const useSlash = style() === "slash" && !!globalThis.PIXI && !!canvas.app?.ticker;
-  const plan = calloutStagger(texts);
-  for (const entry of plan) {
-    setTimeout(() => {
-      for (const token of tokens) {
-        if (!token || token.destroyed) continue;
-        if (entry.kind === "fx" && !fresh(token, entry.text)) continue;
-        const doSlash = useSlash && (entry.kind === "damage" || entry.kind === "heal");
-        try {
-          if (doSlash) renderers.slash(token, entry, { yOffset: entry.yOffset });
-          else renderers.plain(token, entry);
-        } catch (e) {
-          console.warn("twod12 | floating text", e);
-          try { renderers.plain(token, entry); } catch (e2) { /* nothing more to try */ }
-        }
-      }
-    }, entry.delay);
+  const ours = !!globalThis.PIXI && !!canvas.app?.ticker;
+  for (const token of tokens) for (const t of texts) {
+    if (t.kind === "fx" && !fresh(token, t.text)) continue;
+    if (!ours) { try { renderers.plain(token, t); } catch (e) { console.warn("twod12 | floating text", e); } continue; }
+    const key = `${token.id ?? token.document?.id}|${t.down ? "down" : "up"}`;
+    let c = columns.get(key);
+    if (!c || c.token !== token) { c = { token, down: !!t.down, queue: [], lines: c?.lines ?? [], next: 0 }; columns.set(key, c); }
+    c.queue.push(t);
   }
+  if (ours && columns.size) startColumns();
 }
 
 /** Foundry shows its own "+(Name)" when an effect is added or removed; with ours on, that one is switched off so they don't show together. */
@@ -196,14 +237,16 @@ export function registerFloatText() {
   game.settings.register(F, "floatText", { name: "Floating numbers over tokens", hint: "Damage, healing and conditions over the token.", scope: "client", config: true, type: Boolean, default: true });
   game.settings.register(F, "floatStyle", {
     name: "Floating numbers: style",
-    hint: "With a slash: a cut mark on a hit and one number. Foundry's: plain text.",
+    hint: "With a slash: a cut mark on a hit and its number. Numbers only: no cut mark.",
     scope: "client",
     config: true,
     type: String,
-    choices: { slash: "With a slash", plain: "Foundry's" },
+    choices: { slash: "With a slash", plain: "Numbers only" },
     default: "slash"
   });
   silenceCoreText();
+  Hooks.on("canvasTearDown", clearColumns);
+  Hooks.on("canvasReady", () => { if (classicOn()) preloadNumberIcons(); });
   const has = (changes, path) => foundry.utils.hasProperty?.(changes, path) ?? false;
   Hooks.on("preUpdateActor", (actor, changes, options) => {
     if (has(changes, "system.damage")) options.twod12Prev = foundry.utils.deepClone(actor.system?.damage ?? {});
@@ -211,7 +254,7 @@ export function registerFloatText() {
   });
   Hooks.on("updateActor", (actor, changes, options) => {
     const out = [];
-    if (options?.twod12Prev && has(changes, "system.damage")) { const d = damageTexts(options.twod12Prev, actor.system?.damage); out.push(...(actor.system?.isMinion ? tickTexts(d) : d)); }
+    if (options?.twod12Prev && has(changes, "system.damage")) { const d = damageTexts(options.twod12Prev, actor.system?.damage).map(t => (options.twod12Crit && t.kind === "damage" ? { ...t, crit: true, color: COLORS.crit } : t)); out.push(...(actor.system?.isMinion ? tickTexts(d) : d)); }
     if (options?.twod12PrevGuard != null && has(changes, "system.guard")) out.push(...guardTexts(options.twod12PrevGuard, actor.system?.guard));
     if (out.length) floatOver(actor, out);
   });
@@ -219,8 +262,8 @@ export function registerFloatText() {
   Hooks.on("updateActiveEffect", (fx, changes, options) => {
     if (!fx.parent?.getActiveTokens || !("name" in (changes ?? {})) || options?.twod12PrevName == null) return;
     const t = renameText(options.twod12PrevName, fx.name);
-    if (t) floatOver(fx.parent, [t]);
+    if (t) floatOver(fx.parent, [{ ...t, img: condPic(fx.img) }]);
   });
-  Hooks.on("createActiveEffect", fx => { if (fx.parent?.getActiveTokens && !fx.disabled && clean(fx.name)) floatOver(fx.parent, [{ text: `+ ${clean(fx.name)}`, color: COLORS.fx, kind: "fx" }]); });
-  Hooks.on("deleteActiveEffect", fx => { if (fx.parent?.getActiveTokens && clean(fx.name)) floatOver(fx.parent, [{ text: `\u2212 ${noNumber(fx.name)}`, color: COLORS.fx, kind: "fx", down: true }]); });
+  Hooks.on("createActiveEffect", fx => { if (fx.parent?.getActiveTokens && !fx.disabled && clean(fx.name)) floatOver(fx.parent, [{ text: `+ ${clean(fx.name)}`, color: COLORS.fx, kind: "fx", img: condPic(fx.img) }]); });
+  Hooks.on("deleteActiveEffect", fx => { if (fx.parent?.getActiveTokens && clean(fx.name)) floatOver(fx.parent, [{ text: `\u2212 ${noNumber(fx.name)}`, color: COLORS.fx, kind: "fx", down: true, img: condPic(fx.img) }]); });
 }

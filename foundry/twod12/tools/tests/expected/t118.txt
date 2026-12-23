@@ -13,7 +13,7 @@
 "" -> no damage
 --- a whole Action
 versions: 2AP noTiers false T1 1 T2 1+"@Condition[hindered|eot]" T3 1+"@Condition[hindered|eot]" crit "@Condition[immobilized|eot]" effects "" | 3AP noTiers true T1 0 T2 0+"" T3 0+"" crit "" effects "@Move[pushed|distance:2]" | traits power,ranged encounter One creature 5 squares
-Understood: 2AP: 3 tiers, Cold damage to Vigor, Hindered (EoT) on Tiers 2 and 3, a Critical | 3AP: no tiers, Effects
+Understood: 2 AP: 3 tiers, Cold damage to Vigor, Hindered (EoT) on Tiers 2 and 3, a Critical | 3 AP: no tiers, Effects
 back to the card's writing: "[V] 1d8 Co" "[V] 2d8 Co; Hindered (EoT)" "[V] 3d8 Co; Hindered (EoT)"
 --- Generate Weapon: what it understood
 rusty greatsword: two-handed, melee, slash, range 1, 0/1d8/2d6

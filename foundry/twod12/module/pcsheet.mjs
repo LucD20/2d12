@@ -15,7 +15,7 @@ import { atWillUses, strikesUsed, grantHidden } from "./usage.mjs";
 import { isEscPassive, passiveThreshold } from "./escblock.mjs";
 import { escHooksOf } from "./states.mjs";
 import { handSlots, oneHandedTwoHander, weaponWhere, weaponMove } from "./loadout.mjs";
-import { masteryRows, masteryValue, groupOf, TECHNIQUE_AT } from "./mastery.mjs";
+import { masteryRows, masteryValue, groupOf, weaponGroupOf, TECHNIQUE_AT } from "./mastery.mjs";
 import { hoverOf, fxTipHtml, tipAttrs, esc, wash, vsKind, condPic } from "./util.mjs";
 import { durationText } from "./sheet-common.mjs";
 import { firstTimeThisEncounter } from "./down.mjs";
@@ -69,7 +69,7 @@ export function handTiles(weapons, inCombat) {
     const w = sl.id ? byId(sl.id) : null, warn = w ? oneHandedTwoHander(w) : false;
     const grip = sl.both ? "2H" : sl.hand === "main" ? "Main" : "Off";
     const name = w ? w.name : "Free (Fists)";
-    return { hand: sl.hand, id: sl.id ?? "", name, grip, wide: !!sl.both, free: !!sl.free, warn,
+    return { hand: sl.hand, id: sl.id ?? "", group: w ? weaponGroupOf(w) : "", name, grip, wide: !!sl.both, free: !!sl.free, warn,
       tip: `${sl.both ? "Both hands" : sl.hand === "main" ? "Main hand" : "Off hand"}: ${name}${warn ? " (a Two-handed weapon in one hand: 3 Banes)" : ""}. Click: Regrip, Release, Draw or Stow${inCombat ? "" : " (free out of combat)"}.` };
   });
 }
@@ -262,14 +262,14 @@ export async function pcModel(sheet, ctx) {
   const fromTip = k => (vals ? `from ${whence}` : `from ${L[k] ?? "—"}`);
   const has = k => vals || !!k;
   const mods = npc ? [
-    { label: "Arms", attr: from(s.weaponAttribute), value: sg(s.weaponMod), dc: `DC ${dcs.weapon}`, tip: `Arms Modifier, ${fromTip(s.weaponAttribute)}. Save DC 11 + it (@weapon.dc)` },
+    { key: "weapon", label: "Arms", attr: from(s.weaponAttribute), value: sg(s.weaponMod), dc: `DC ${dcs.weapon}`, tip: `Arms Modifier, ${fromTip(s.weaponAttribute)}. Save DC 11 + it (@weapon.dc)` },
     // v0.0.671 (Lucas on v0.0.670: "Why doesnt the NPCs have Power on the top, next to Arms?"): every NPC has a typed Power Modifier since v0.0.665, so
     // it is always shown (it was only for an NPC with a [Power] Action)
-    { label: "Power", attr: from(s.powerAttribute), value: sg(s.powerMod), dc: `DC ${dcs.power}`, tip: `Power Modifier, ${fromTip(s.powerAttribute)}. Save DC 11 + it (@power.dc)` }
+    { key: "power", label: "Power", attr: from(s.powerAttribute), value: sg(s.powerMod), dc: `DC ${dcs.power}`, tip: `Power Modifier, ${fromTip(s.powerAttribute)}. Save DC 11 + it (@power.dc)` }
   ] : [
-    { label: "Arms", attr: from(s.weaponAttribute), value: has(s.weaponAttribute) ? sg(s.weaponMod) : "—", dc: `DC ${dcs.weapon}`, tip: `Arms Modifier, ${fromTip(s.weaponAttribute)}. Save DC 11 + it (@weapon.dc)` },
-    { label: "Power", attr: from(s.powerAttribute), value: has(s.powerAttribute) ? sg(s.powerMod) : "—", dc: `DC ${dcs.power}`, tip: `Power Modifier, ${fromTip(s.powerAttribute)}. Save DC 11 + it (@power.dc)` },
-    { label: "Signature", attr: s.signatureFrom === "power" ? "Power" : "Arms", value: has(s.signatureAttribute) ? sg(s.signatureMod) : "—", dc: `DC ${dcs.signature}`, tip: `Signature Modifier: the higher of your Weapon and Power Modifiers (${s.signatureFrom === "power" ? "Power" : "Weapon"}). Save DC 11 + it (@signature.dc)` }
+    { key: "weapon", label: "Arms", attr: from(s.weaponAttribute), value: has(s.weaponAttribute) ? sg(s.weaponMod) : "—", dc: `DC ${dcs.weapon}`, tip: `Arms Modifier, ${fromTip(s.weaponAttribute)}. Save DC 11 + it (@weapon.dc)` },
+    { key: "power", label: "Power", attr: from(s.powerAttribute), value: has(s.powerAttribute) ? sg(s.powerMod) : "—", dc: `DC ${dcs.power}`, tip: `Power Modifier, ${fromTip(s.powerAttribute)}. Save DC 11 + it (@power.dc)` },
+    { key: "signature", label: "Signature", attr: s.signatureFrom === "power" ? "Power" : "Arms", value: has(s.signatureAttribute) ? sg(s.signatureMod) : "—", dc: `DC ${dcs.signature}`, tip: `Signature Modifier: the higher of your Weapon and Power Modifiers (${s.signatureFrom === "power" ? "Power" : "Weapon"}). Save DC 11 + it (@signature.dc)` }
   ];
 
   for (const m of mods) m.tile = m.label;   // v0.0.443 (group 1): an NPC's tiles named as a PC's ("Weapon"), in the PC's grid   // v0.0.441: the tile's label (a PC's three Modifiers have no room for "Mod.")

@@ -1,0 +1,93 @@
+/* The Classic paint of the roll tally and the trigger callout. Paint and the manner of motion only: no size, margin, padding or display.
+   In the build this goes to look-classic.css as it is (the five --clr-fx-* values to look-classic-tokens.css). */
+html.look-classic, html.look-classic .theme-dark { --clr-fx-t1: #f2a394; --clr-fx-t2: #9fd8a4; --clr-fx-t3: #a9c8ff; --clr-fx-rx: #cba8e0; --clr-fx-gold: #e8b53a; --clr-fx-num-sh: 0 1px 0 #000; }
+html.look-classic .theme-light { --clr-fx-t1: #8c1f17; --clr-fx-t2: #1f5a2b; --clr-fx-t3: #1c3a93; --clr-fx-rx: #523466; --clr-fx-gold: #5a3a08; --clr-fx-num-sh: 0 1px 0 #fff; }
+html.look-classic { --clr-fx-half: conic-gradient(#000 25%, transparent 0 50%, #000 0 75%, transparent 0) 0 0 / 4px 4px; --clr-fx-quarter: conic-gradient(#000 25%, transparent 0) 0 0 / 4px 4px;
+  --clr-fx-rim: 0 0 0 1px var(--cl-edge), 0 0 0 3px var(--cl-brz), 0 0 0 4px var(--cl-edge), 3px 5px 0 4px var(--cl-drop); }
+
+/* ---- the tally's bar: a strap in a bronze rim */
+html.look-classic .twod12-rollanim-layer .ra-shell { background: var(--clr-strap-win); border-top-color: var(--cl-e-hi); border-bottom-color: var(--cl-e-lo); box-shadow: var(--clr-fx-rim); backdrop-filter: none; -webkit-backdrop-filter: none; }
+html.look-classic .twod12-rollanim-layer .ra-shell::before, html.look-classic .twod12-rollanim-layer .ra-shell::after { background: var(--cl-rivet) 50% 50% / 7px 7px no-repeat, linear-gradient(90deg, var(--cl-brz-hi), var(--cl-brz) 45%, var(--cl-brz-lo)); border-color: var(--cl-edge); }
+html.look-classic .twod12-rollanim-layer .ra-shell.pop { animation: clPop 180ms step-end; }
+html.look-classic .twod12-rollanim-layer .ra-shell.crit-pop { border-top-color: var(--cl-gold); border-bottom-color: var(--cl-gold); box-shadow: 0 0 0 1px var(--cl-edge), 0 0 0 3px var(--cl-gold), 0 0 0 4px var(--cl-edge), 3px 5px 0 4px var(--cl-drop); }
+html.look-classic .twod12-rollanim-layer .ra-scan { background: linear-gradient(90deg, transparent 0 30%, rgba(255, 236, 190, .3) 30% 70%, transparent 70%); animation-timing-function: steps(5, jump-none); }
+html.look-classic .twod12-rollanim-layer .ra-scan.doomed { background: linear-gradient(90deg, transparent 0 30%, rgba(163, 33, 28, .4) 30% 70%, transparent 70%); }
+html.look-classic .twod12-rollanim-layer .ra-plus { color: var(--cl-quiet); }
+/* a number: a sunk well */
+html.look-classic .twod12-rollanim-layer .ra-num { background: var(--clr-well); color: var(--cl-plate-ink); border-bottom-color: var(--cl-e-hi); box-shadow: var(--clr-down), 0 0 0 1px var(--cl-w-lo); text-shadow: var(--clr-fx-num-sh); animation: clLand 160ms step-end; transition-timing-function: step-end; }
+html.look-classic .twod12-rollanim-layer .ra-num.chain { color: var(--clr-fx-gold); border-bottom-color: var(--cl-gold); }
+html.look-classic .twod12-rollanim-layer .ra-num.flip-11 { animation: clFlip 240ms step-end; }
+html.look-classic .twod12-rollanim-layer .ra-num.locked-keep { background: var(--clr-row-on), var(--clr-well); border-bottom-color: var(--cl-gold); color: var(--cl-plate-ink); animation: clFlip 220ms step-end; }
+html.look-classic .twod12-rollanim-layer .ra-num.locked-keep::before { border-color: var(--clr-bracket); }
+html.look-classic .twod12-rollanim-layer .ra-num.locked-keep.doomed { background: linear-gradient(rgba(163, 33, 28, .22), rgba(163, 33, 28, .22)), var(--clr-well); border-bottom-color: var(--cl-vig); }
+html.look-classic .twod12-rollanim-layer .ra-num.locked-keep.doomed::before { border-color: var(--clr-vig-strap); }
+html.look-classic .twod12-rollanim-layer .ra-num.rejected { color: var(--cl-quiet); border-bottom-color: var(--cl-vig); background: var(--clr-well); animation: clReject 420ms step-end forwards; }
+html.look-classic .twod12-rollanim-layer .ra-num.rejected::after { background: var(--cl-vig); box-shadow: 0 1px 0 var(--cl-edge), 0 -1px 0 var(--cl-edge); animation: clCut 140ms step-end forwards; }
+html.look-classic .twod12-rollanim-layer .ra-num.total { border-bottom-color: var(--cl-e-hi); }
+html.look-classic .twod12-rollanim-layer .ra-num.total.tier-1 { color: var(--clr-fx-t1); border-bottom-color: var(--clr-fx-t1); }
+html.look-classic .twod12-rollanim-layer .ra-num.total.tier-2 { color: var(--clr-fx-t2); border-bottom-color: var(--clr-fx-t2); }
+html.look-classic .twod12-rollanim-layer .ra-num.total.tier-3 { color: var(--clr-fx-t3); border-bottom-color: var(--clr-fx-t3); }
+html.look-classic .twod12-rollanim-layer .ra-num.total.tier-crit { color: var(--clr-fx-gold); border-bottom-color: var(--cl-gold); text-shadow: var(--clr-fx-num-sh); box-shadow: var(--clr-down), 0 0 0 1px var(--cl-edge), 0 0 0 2px var(--cl-gold), 0 0 0 3px var(--cl-edge); }
+html.look-classic .twod12-rollanim-layer .ra-dc { border-left-color: var(--cl-e-lo); color: var(--cl-quiet); transition-timing-function: step-end; }
+html.look-classic .twod12-rollanim-layer .ra-dc b { color: var(--cl-plate-ink); transition-timing-function: step-end; }
+html.look-classic .twod12-rollanim-layer .ra-dc.beaten { opacity: 1; }
+html.look-classic .twod12-rollanim-layer .ra-dc.beaten b { color: var(--clr-on-ink); }
+/* the small plaques: the state, a Boon or Bane, a flat modifier */
+html.look-classic .twod12-rollanim-layer .ra-state-tag, html.look-classic .twod12-rollanim-layer .ra-boon, html.look-classic .twod12-rollanim-layer .ra-mod-toast { background: var(--clr-strap-win); color: var(--cl-strap-ink); border-left-color: var(--cl-brz-hi); box-shadow: var(--clr-up), 0 0 0 1px var(--cl-edge); }
+html.look-classic .twod12-rollanim-layer .ra-state-tag { animation: clLand 170ms step-end; }
+html.look-classic .twod12-rollanim-layer .ra-state-tag.doomed, html.look-classic .twod12-rollanim-layer .ra-state-tag.dmg { border-left-color: var(--cl-vig); }
+html.look-classic .twod12-rollanim-layer .ra-state-tag.doomed { color: var(--clr-vig-strap); }
+html.look-classic .twod12-rollanim-layer .ra-boon { animation: clFeed 900ms step-end forwards; }
+html.look-classic .twod12-rollanim-layer .ra-mod-toast { animation: clFeed 780ms step-end forwards; }
+html.look-classic .twod12-rollanim-layer .ra-boon.boon { border-left-color: var(--cl-res); color: var(--clr-boon-plate); }
+html.look-classic .twod12-rollanim-layer .ra-boon.bane { border-left-color: var(--cl-vig); color: var(--clr-bane-plate); }
+/* over the map: light paint with a dark edge, on both grounds */
+html.look-classic .twod12-rollanim-layer .ra-flying-num { color: var(--cl-btn-ink); text-shadow: 1px 1px 0 var(--cl-edge), -1px -1px 0 var(--cl-edge), 1px -1px 0 var(--cl-edge), -1px 1px 0 var(--cl-edge), 0 3px 0 var(--cl-edge); }
+html.look-classic .twod12-rollanim-layer .ra-glow-ring { border-color: var(--cl-brz-hi); box-shadow: 0 0 0 1px var(--cl-edge), inset 0 0 0 1px var(--cl-edge); animation: clRing 380ms step-end forwards; }
+html.look-classic .twod12-rollanim-layer .ra-glow-ring.explode { border-color: var(--cl-gold); box-shadow: 0 0 0 1px var(--cl-edge), inset 0 0 0 1px var(--cl-edge), 0 0 0 3px var(--cl-brz-lo); }
+html.look-classic .twod12-rollanim-layer .ra-anchor.fade-out { opacity: 1; transform: translateX(-50%); animation: clBreak 240ms step-end forwards; }
+/* the damage tiles */
+html.look-classic .twod12-rollanim-layer .ra-dmg-tile { background: var(--clr-strap-win); border-bottom-color: var(--cl-e-lo); box-shadow: var(--clr-fx-rim); backdrop-filter: none; -webkit-backdrop-filter: none; }
+html.look-classic .twod12-rollanim-layer .ra-dmg-tile.pop { animation: clPop 170ms step-end; }
+html.look-classic .twod12-rollanim-layer .ra-dmg-tile.boom { border-top-color: var(--cl-gold); box-shadow: 0 0 0 1px var(--cl-edge), 0 0 0 3px var(--cl-gold), 0 0 0 4px var(--cl-edge), 3px 5px 0 4px var(--cl-drop); }
+html.look-classic .twod12-rollanim-layer .ra-dmg-head { color: var(--cl-strap-ink-2); }
+html.look-classic .twod12-rollanim-layer .ra-dmg-num { color: var(--cl-strap-ink); text-shadow: var(--clr-fx-num-sh); }
+html.look-classic .twod12-rollanim-layer .ra-dmg-num.slam { animation: clFlip 160ms step-end; }
+
+/* ---- the trigger callout: a strap with a bronze edge, the kind as enamel on its left */
+html.look-classic .twod12-trig-feed .tf-card { background: var(--cl-rivet) right 3px top 3px / 7px 7px no-repeat, var(--cl-rivet) right 3px bottom 5px / 7px 7px no-repeat, var(--clr-strap-win); border-top-color: var(--cl-e-hi); border-bottom-color: var(--cl-e-lo); border-left-color: var(--cl-gold); box-shadow: var(--clr-up), 0 0 0 1px var(--cl-edge), 3px 4px 0 1px var(--cl-drop); backdrop-filter: none; -webkit-backdrop-filter: none; animation: clCardIn var(--ui-dur-mid) step-end; transition: none; }
+html.look-classic .twod12-trig-feed .tf-card.leaving { opacity: 1; transform: none; animation: clBreak 240ms step-end forwards; }
+html.look-classic .twod12-trig-feed .tf-card.boon { border-left-color: var(--cl-ap); }
+html.look-classic .twod12-trig-feed .tf-card.bane { border-left-color: var(--cl-vig); }
+html.look-classic .twod12-trig-feed .tf-card.rx { border-left-color: var(--cl-rx-hi); }
+html.look-classic .twod12-trig-feed .tf-card.gold { border-left-color: var(--cl-gold); }
+html.look-classic .twod12-trig-feed .tf-icon, html.look-classic .twod12-trig-feed .tf-card.boon .tf-icon, html.look-classic .twod12-trig-feed .tf-card.bane .tf-icon, html.look-classic .twod12-trig-feed .tf-card.rx .tf-icon { background: var(--cl-well); border-color: var(--cl-brz-hi) var(--cl-brz-lo) var(--cl-brz-lo) var(--cl-brz-hi); box-shadow: 0 0 0 1px var(--cl-edge); }
+html.look-classic .twod12-trig-feed .tf-kicker { color: var(--cl-quiet); }
+html.look-classic .twod12-trig-feed .tf-title { color: var(--cl-plate-ink); }
+html.look-classic .twod12-trig-feed .tf-card.boon .tf-title { color: var(--clr-boon-plate); }
+html.look-classic .twod12-trig-feed .tf-card.bane .tf-title { color: var(--clr-bane-plate); }
+html.look-classic .twod12-trig-feed .tf-card.rx .tf-title { color: var(--clr-fx-rx); }
+html.look-classic .twod12-trig-feed .tf-card.gold .tf-title { color: var(--clr-fx-gold); }
+html.look-classic .twod12-trig-feed .tf-sub { color: var(--cl-strap-ink-2); }
+html.look-classic .twod12-trig-feed .tf-bar { background: var(--cl-gold); opacity: 1; animation-timing-function: steps(16, end); box-shadow: 0 -1px 0 var(--cl-edge); }
+html.look-classic .twod12-trig-feed .tf-card.boon .tf-bar { background: var(--cl-ap); }
+html.look-classic .twod12-trig-feed .tf-card.bane .tf-bar { background: var(--cl-vig); }
+html.look-classic .twod12-trig-feed .tf-card.rx .tf-bar { background: var(--cl-rx-hi); }
+html.look-classic .twod12-trig-fx .tf-ping, html.look-classic .twod12-trig-fx .tf-ping.boon, html.look-classic .twod12-trig-fx .tf-ping.bane, html.look-classic .twod12-trig-fx .tf-ping.rx { border-color: var(--cl-gold); box-shadow: 0 0 0 1px var(--cl-edge), inset 0 0 0 1px var(--cl-edge); animation: clPing 940ms step-end forwards; }
+html.look-classic .twod12-trig-fx .tf-ping.boon { border-color: var(--cl-ap); }
+html.look-classic .twod12-trig-fx .tf-ping.bane { border-color: #e2402f; }
+html.look-classic .twod12-trig-fx .tf-ping.rx { border-color: var(--cl-rx-hi); }
+html.look-classic .twod12-trig-fx .tf-tether { stroke-linecap: butt; filter: drop-shadow(1px 1px 0 #0b0806) drop-shadow(-1px -1px 0 #0b0806); animation: clTether 1200ms step-end forwards; }
+
+/* ---- held pictures: every keyframe is a picture, nothing glides; an end breaks into chips */
+@keyframes clPop { 0% { filter: brightness(1.3); } 50% { filter: brightness(1.12); } 100% { filter: none; } }
+@keyframes clLand { 0% { transform: translateY(-7px) scale(1.14); } 40% { transform: translateY(2px); } 70%, 100% { transform: none; } }
+@keyframes clFlip { 0% { transform: scale(1.24); } 34% { transform: scale(1.1); } 67%, 100% { transform: scale(1); } }
+@keyframes clCut { 0% { transform: translateY(-50%) rotate(-24deg) scaleX(.35); } 50% { transform: translateY(-50%) rotate(-24deg) scaleX(1); } 100% { transform: translateY(-50%) rotate(-24deg) scaleX(1); } }
+@keyframes clReject { 0% { transform: none; } 34% { transform: translateY(-3px); } 55% { transform: translateY(3px); -webkit-mask: var(--clr-fx-half); mask: var(--clr-fx-half); } 78% { transform: translateY(9px); -webkit-mask: var(--clr-fx-quarter); mask: var(--clr-fx-quarter); } 100% { transform: translateY(9px); opacity: 0; } }
+@keyframes clFeed { 0% { transform: translateX(-16px); } 6% { transform: translateX(-7px); } 12% { transform: none; } 72% { transform: none; -webkit-mask: var(--clr-fx-half); mask: var(--clr-fx-half); } 86% { transform: translateY(-5px); -webkit-mask: var(--clr-fx-quarter); mask: var(--clr-fx-quarter); } 100% { transform: translateY(-10px); opacity: 0; } }
+@keyframes clRing { 0% { transform: translate(-50%, -50%) scale(.6); } 25% { transform: translate(-50%, -50%) scale(.95); } 50% { transform: translate(-50%, -50%) scale(1.25); border-style: dashed; } 75% { transform: translate(-50%, -50%) scale(1.5); border-style: dotted; } 100% { transform: translate(-50%, -50%) scale(1.55); opacity: 0; } }
+@keyframes clBreak { 0% { -webkit-mask: none; mask: none; } 34% { -webkit-mask: var(--clr-fx-half); mask: var(--clr-fx-half); -webkit-mask-clip: no-clip; mask-clip: no-clip; } 67% { -webkit-mask: var(--clr-fx-quarter); mask: var(--clr-fx-quarter); -webkit-mask-clip: no-clip; mask-clip: no-clip; } 100% { opacity: 0; } }
+@keyframes clCardIn { 0% { transform: translateY(9px); } 50% { transform: translateY(4px); } 100% { transform: none; } }
+@keyframes clPing { 0% { transform: translate(-50%, -50%) scale(.85); } 14% { transform: translate(-50%, -50%) scale(1.16); } 44% { transform: translate(-50%, -50%) scale(1.3); } 62% { transform: translate(-50%, -50%) scale(1.44); border-style: dashed; } 80% { transform: translate(-50%, -50%) scale(1.58); border-style: dotted; } 100% { transform: translate(-50%, -50%) scale(1.58); opacity: 0; } }
+@keyframes clTether { 0% { opacity: 0; } 6% { opacity: 1; stroke-dasharray: 7 5; stroke-dashoffset: 36; } 12% { opacity: 1; stroke-dashoffset: 12; } 18% { opacity: 1; stroke-dashoffset: 0; } 72% { opacity: 1; stroke-dasharray: 4 8; } 86% { opacity: 1; stroke-dasharray: 2 10; } 100% { opacity: 0; } }

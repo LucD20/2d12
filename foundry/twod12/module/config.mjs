@@ -109,30 +109,19 @@ export const TWOD12 = {
   // directly (not a Weapon, Power or Signature roll) is an Attribute Action. Weapon, Power and Signature rolls are their traits.
   rollKinds: { __check: "Check", __save: "Save", __attr: "Attribute Action", __twohanded: "Two-handed weapon", __light: "Light weapon", __attack: "Attack" },   // v0.0.320: Attack = an Action that rolls against another creature (the Elite ladder's first attack)   // v0.0.188: Two-handed weapon (Heavy Blows)
   pools: { "": "None", B: "Vigor [V]", M: "Resolve [R]", C: "Choice [C]" },   // v0.0.234 (pack R-core): the labels; the keys stay B / M
-  // Damage types: one icon each (Slash also has Foundry's sword image on cards), bright colors for dark backgrounds,
+  // Damage types: one icon each, bright colors for dark backgrounds,
   // and dark "ink" colors for the parchment cards.
-  subtypeIcons: {
-    Ac: "fa-solid fa-droplet",
-    Bl: "fa-solid fa-hammer",
-    Co: "fa-solid fa-snowflake",
-    El: "fa-solid fa-bolt",
-    Fi: "fa-solid fa-fire",
-    Fo: "fa-solid fa-atom",
-    Ho: "fa-solid fa-sun",
-    Pi: "fa-solid fa-arrow-right",
-    Ps: "fa-solid fa-hurricane",
-    Sl: "fa-solid fa-slash",
-    Th: "fa-solid fa-volume-high",
-    Un: "fa-solid fa-skull"
-  },
+  // v0.0.924 (Lucas's pick, foundry/mockups/damage-icons, round 4): painted pictures (icons/damage/, from tools/damage-icon-art.mjs), drawn by the
+  // .dti classes of styles/primitives.css. They carry their own colors; subtypeInk / subtypeColors color the words beside them.
+  subtypeIcons: { Ac: "dti dti-ac", Bl: "dti dti-bl", Co: "dti dti-co", El: "dti dti-el", Fi: "dti dti-fi", Fo: "dti dti-fo", Ho: "dti dti-ho", Pi: "dti dti-pi", Ps: "dti dti-ps", Sl: "dti dti-sl", Th: "dti dti-th", Un: "dti dti-un" },
   subtypeInk: {
-    Ac: "#3f7a12",
+    Ac: "#376a0f",
     Bl: "#5a4a36",
-    Co: "#136f8f",
-    El: "#7d6a00",
+    Co: "#116684",
+    El: "#6e5d00",
     Fi: "#a63a17",
     Fo: "#6a35b8",
-    Ho: "#8a5a08",
+    Ho: "#805306",
     Pi: "#44513f",
     Ps: "#a3335c",
     Sl: "#4a5058",
@@ -378,7 +367,7 @@ export const TWOD12 = {
   // A Stage 1 PC's damage a turn against a Defense (ruler: book/ruler/defense.mjs, mean of the Paladin's and the Archer's turn), for the Builder's check.
   // v0.0.181: checked against the P1 and A1 main turns (book/ruler/report.md: 24.7 / 23.1 / 21.4 at Defense 12 / 13 / 14), within 2%: kept.
   pcDamageVsDefense: { 11: 27.0, 12: 25.2, 13: 23.3, 14: 21.3, 15: 19.2, 16: 17.3 },
-  cardColors: { weapon: "#d6b53f", default: "#9c9c9c" },
+  cardColors: { weapon: "#7a5c12", default: "#9c9c9c" },
   movementActions: { walk: "Walk", fly: "Fly", swim: "Swim", climb: "Climb", crawl: "Crawl", burrow: "Burrow" },
   vsChoices: { "": "None (DC 13)", armor: "Armor Defense", ward: "Ward Defense", action: "The Action DC of what holds you (Break Free)", assess: "The creature's Assess DC (Assess)", roll: "The attribute rolled (Body or Instinct...)", body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct" },
   // Collision when Pushed: unused squares of the push x damage per square (Body). A wall hurts the pushed creature; a creature hurts both.
@@ -463,11 +452,11 @@ export const autoChip = (rank, note = "") => (rank && TWOD12.automationRanks[ran
 export const cardHead = (name, cat, costHtml, freq = "", auto = "", autoNote = "") => `<div class="ahead"><b>${escAttr(name)}${autoChip(auto, autoNote)}</b><div class="aright"><span class="atop">${freq && TWOD12.frequencies[freq] ? `<span class="afreq">${escAttr(TWOD12.frequencies[freq])}</span>` : ""}${costHtml ? `<span class="aps">${costHtml}</span>` : ""}</span>${cat ? `<span class="acat">${escAttr(cat)}</span>` : ""}</div></div>`;
 /** v0.0.234 (pack R-core): the book writes the pool keys B / M as [V] / [R]: the tag of a stored pool in the text Foundry writes. */
 export const poolTag = pool => ({ B: "V", M: "R" })[pool] ?? pool;
-/** Damage on cards: a filled heart for Vigor, a filled brain for Resolve, and each damage type in its own color with its icon. */
-export const poolIcon = pool => pool === "M" ? '<i class="fa-solid fa-brain dt-mind"></i>'
-  : pool === "C" ? '<span class="dt-choose"><i class="fa-solid fa-heart dt-body"></i><i class="fa-solid fa-brain dt-mind"></i></span>'
-  : '<i class="fa-solid fa-heart dt-body"></i>';
-/** A damage type's icon (on parchment cards, Slash uses Foundry's sword image). */
+/** Damage on cards: a heart for Vigor, a brain for Resolve (.dti, as the damage types), and each damage type in its own color with its icon. */
+export const poolIcon = pool => pool === "M" ? '<i class="dti dti-r dt-mind"></i>'
+  : pool === "C" ? '<span class="dt-choose"><i class="dti dti-v dt-body"></i><i class="dti dti-r dt-mind"></i></span>'
+  : '<i class="dti dti-v dt-body"></i>';
+/** A damage type's icon. */
 // v0.0.443 (Lucas's checklist, e6-blunt: "The Icon from Slash on the NPCs sheet is black, and its different colored than Blunt"): Slash was
 // Foundry's sword picture, which can't take its type's color; every type is now its icon, in its color
 export const dtypeIcon = k => `<i class="${TWOD12.subtypeIcons[k] ?? ""}"></i>`;
@@ -519,12 +508,12 @@ export function effectiveActionTraits(traits) {
 }
 
 /** AP cost as one of the five Action Icons (falls back to text above 5). Colored by the surrounding text color. */
-/** The cost of an Action as one badge: "2AP", "1/2/3AP" when it has several Versions, or "1R" for a Reaction. */
+/** The cost of an Action as one badge: "2 AP", "1/2/3 AP" when it has several Versions, or "1R" for a Reaction. */
 export const apLabel = (aps, reaction = false) => {
   const list = [...new Set([].concat(aps))].sort((a, b) => a - b), txt = list.join("/");
   return reaction
     ? `<span class="rmark">${txt}R</span>`
-    : (list.length === 1 && list[0] === 0 ? `<span class="apmark">0AP</span>` : `<span class="apmark">${txt}AP</span>`);
+    : (list.length === 1 && list[0] === 0 ? `<span class="apmark">0 AP</span>` : `<span class="apmark">${txt} AP</span>`);
 };
 export const apIcon = (n, reaction = false) => apLabel([n], reaction);
 

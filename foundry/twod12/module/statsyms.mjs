@@ -15,4 +15,4 @@ export const STAT_SYM = {
   weak: S("M4.5 4h15v7c0 4.8-3.2 8-7.5 9.5C7.7 19 4.5 15.8 4.5 11zM13 4l-3 5.5 4 2.5-3 4.5 1 4")                               // a shield, cracked
 };
 /** The symbol's SVG ("" for a stat without one). */
-export const statSym = k => (STAT_SYM[k] ? `<svg class="stat-sym" viewBox="0 0 24 24" aria-hidden="true">${STAT_SYM[k]}</svg>` : "");
+export const statSym = k => (STAT_SYM[k] ? `<svg class="stat-sym sym-${k}" viewBox="0 0 24 24" aria-hidden="true">${STAT_SYM[k]}</svg>` : "");

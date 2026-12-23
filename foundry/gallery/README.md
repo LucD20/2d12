@@ -17,3 +17,9 @@ Playwright and its Chromium (this cloud environment has both).
 
 **The rule** (CLAUDE.md): a card change goes into the card model or a face, then the gallery is run; never restyle one surface's markup alone.
 Test t260 checks that every face that shows the whole card has every line of the model, and the model against the book's.
+
+## The two looks (`looks/`, v0.0.926)
+
+`node ../gallery/looks/shoot.mjs` (from `foundry/twod12`, about 15 s) draws the PC sheet, an NPC sheet, the HUD's four states and Smite's chat card in
+Modern and Classic, dark and light, from the live template, modules and CSS (`shots/`). Run it for every layout change and look at each picture
+(`styles/STYLE-MAP.md` section 7). The creatures' data is made up; the tabs' Font Awesome icons are stand-ins.

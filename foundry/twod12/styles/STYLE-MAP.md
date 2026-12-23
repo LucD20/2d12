@@ -20,7 +20,9 @@ Every active UI surface has **one modular CSS owner** loaded after legacy `syste
 | 8 | `styles/actor-sheets.css` | **Sole owner** of PC & NPC Actor Sheets (`.twod12.sheet.pcs.ps2`) | **Zero `!important`** (not even the literal word inside comments — guarded by `t337.mjs`). Zero hexes. |
 | 9 | `styles/hud.css` | **Sole owner** of the 4-Zone Bottom Token HUD & Party Strip (`.twod12-hud`) and docked Macro Hotbar (`.h3-hot`, `.hud-hot`) | 100% `var(--ui-*)`; zero hexes. |
 | 10 | `styles/chrome.css` | **Sole owner** of Top Combat Strip (`#twod12-carousel`), GM AP Float (`#twod12-apfloat`), Turn Dock (`#twod12-dock`, `.twod12.chat.turnend`), Right-Click Token HUD (`#token-hud .twod12-hphud`, `.twod12-statuspal`, `button.control-icon`), 2d12 Tools Drawer (`.twod12-toolbox`), and the Encounter Score line in Foundry's combat tracker (`.twod12-escore`) | 100% `var(--ui-*)`; zero hexes. |
-| 11 | `styles/overlays.css` | **Sole owner** of Active Effects Tray (`#twod12-effects`), Zone Hover Tooltip (`.twod12-zonetip`), World Time Bar (`.twod12-timebar`), Light Indicator/Popover (`#twod12-lightlevel`, `#twod12-lightpop`), and Map Prompt Bars (`.twod12-linebar`, `#twod12-targeting`, `#twod12-movebar`, `#twod12-movetag`) | 100% `var(--ui-*)`; zero hexes. |
+| 11 | `styles/overlays.css` | **Sole owner** of Active Effects Tray (`#twod12-effects`), Zone Hover Tooltip (`.twod12-zonetip`), World Time Bar (`.twod12-timebar`), Light Indicator/Popover (`#twod12-lightlevel`, `#twod12-lightpop`), and Map Prompt Bars (`.twod12-linebar`, `#twod12-targeting`, `#twod12-movebar`, `#twod12-movetag`, the area's side view `.twod12-areaside`) | 100% `var(--ui-*)`; zero hexes. |
+| 12 | `styles/look-classic-tokens.css` | The Classic look's values: its sizes (`--look-*`), pictures (`--art-*`) and paint (`--cl-*`). Section 7 | May hold `#hex`, as `tokens.css` does |
+| 13 | `styles/look-classic.css` | The Classic look's paint over every surface above. Section 7 | **Paint only** (t618); every rule starts with `html.look-classic` |
 
 ---
 
@@ -38,13 +40,13 @@ Every active UI surface has **one modular CSS owner** loaded after legacy `syste
 | **Pick, Confirm, Split, Hands, Class & Folk Windows** | `module/pickwindow.mjs`, `module/classwindow.mjs`, `module/classeditor.mjs`, `module/folkwindow.mjs`, `module/split.mjs`, `module/hands.mjs` | `styles/items-dialogs.css` (`.application.pickwin`, `.classwin`) |
 | **The character creation window** (v0.0.664) | `module/createwin.mjs` | `styles/items-dialogs.css` (section 7, `.application.crwin`) |
 | **Item Sheets (9 Item Types)** | `templates/item-sheet.hbs`, `module/item-sheet.mjs`, `module/actionsheet.mjs`, `module/fxsheet.mjs`; the book-look sheets (v0.0.657: Folk; v0.0.659: Class): `module/itemview.mjs`, `module/folksheet.mjs`, `module/classsheet.mjs` (section 4b, `.is-*`) | `styles/items-dialogs.css` (+ structural grids in `system.css`) |
-| **Utility Windows (Initiative, Encounter Log, Damage Log, Clock, Cover/Height)** | `module/initwindow.mjs`, `module/enclog.mjs`, `module/damagelog.mjs`, `module/clock.mjs`, `module/heightcover.mjs`, `module/areaheight.mjs` | `styles/items-dialogs.css` |
+| **Utility Windows (Initiative, Encounter Log, Damage Log, Clock, Cover/Height)** | `module/initwindow.mjs`, `module/enclog.mjs`, `module/damagelog.mjs`, `module/clock.mjs`, `module/heightcover.mjs`, `module/areaheight.mjs`, `module/areapics.mjs` (v0.0.933) | `styles/items-dialogs.css` |
 | **Chat Cards (Attack, Multi-Target, Save, Non-Roll, Damage)** | `module/chatcards.mjs`, `module/ccdamage.mjs`, `module/inline.mjs`, `module/twod12.mjs` | `styles/cards-chat.css` (`.twod12.chat.cc`) |
 | **System Chat Cards & One-Liners (`sysCard`, `sysLine`)** | `module/sysmsg.mjs`, `module/initcard.mjs`, `module/rest.mjs`, `module/mark.mjs` | `styles/cards-chat.css` (`.sysmsg`, `.sysline`) |
 | **Active Reaction Stack & Resolved Reaction Cards** | `module/stackpanel.mjs`, `module/moment.mjs`, `module/startstack.mjs` | `styles/stack.css` (`#twod12-stack`, `.twod12.chat.rx2`) |
 | **Bottom Token HUD & Party Strip** | `module/hud.mjs`, `module/hudview.mjs`, `module/marks.mjs`, `module/hide.mjs` | `styles/hud.css` (`.twod12-hud`) |
 | **Top Combat Strip, Turn Dock, Status Palette, Tools Drawer & the combat tracker's Encounter Score** | `module/carousel.mjs`, `module/turndock.mjs`, `module/hudhp.mjs`, `module/statuspal.mjs`, `module/toolbox.mjs`, `module/combat.mjs` (`renderCombatTracker`) | `styles/chrome.css` |
-| **HTML Map Overlays (Effects Tray, Zone Tip, Time Bar, Light, Linebars)** | `module/effects.mjs`, `module/zonetip.mjs`, `module/clock.mjs`, `module/lightlabel.mjs`, `module/pickbar.mjs`, `module/setup.mjs`, `module/linearea.mjs`, `module/leanbar.mjs` (v0.0.843) | `styles/overlays.css` |
+| **HTML Map Overlays (Effects Tray, Zone Tip, Time Bar, Light, Linebars)** | `module/effects.mjs`, `module/zonetip.mjs`, `module/clock.mjs`, `module/lightlabel.mjs`, `module/pickbar.mjs`, `module/setup.mjs`, `module/linearea.mjs`, `module/leanbar.mjs` (v0.0.843), `module/areaplace.mjs` (v0.0.931) | `styles/overlays.css` |
 | **PIXI Map Overlays (Reaction Arrows/Pins, Alt Conditions, Zone Placement)** | `module/rxoverlay.mjs`, `module/condline.mjs`, `module/mapmark.mjs`, `module/template.mjs`, `module/healthbar.mjs` | `module/config.mjs` (`UI_HEX`) + `module/mapmark.mjs` |
 
 ---
@@ -110,7 +112,8 @@ Follow these patterns whenever adding new game systems (e.g., **Talents**, **Mag
 The book's rule (`book/rules.css`), the same on every surface: card, chat card, roll dialog, sheet, HUD, tooltip.
 | Part | Example | Color | Weight | Where it comes from |
 |---|---|---|---|---|
-| The pool's tag or icon | `[V]` → heart, `[R]` → brain | the pool's ink (`--ui-vig-ink` / `--ui-res-ink`) | as drawn | `poolIcon` / `poolIc`; `i.dt-body`, `i.dt-mind`, `.cc-pv`, `.cc-pr` |
+| The pool's tag or icon | `[V]` → heart, `[R]` → brain | painted, its own colors (v0.0.924) | 18px at least | `poolIcon` / `poolIc`; `i.dti.dti-v`, `i.dti.dti-r` |
+| The damage type's icon | the flame before "Fire" | painted, its own colors | 18px at least | `TWOD12.subtypeIcons` → `i.dti.dti-fi` (`primitives.css`; files: `icons/damage/`, drawn in `tools/damage-icon-art.mjs`) |
 | The pool's numbers and dice | `1dE`, `1[W] + [Mod]`, `1d8! + 2` | the pool's ink | **the surrounding text's** (no bold of its own) | `config.mjs colorToken` → `.pool-b` / `.pool-m` |
 | The damage code | `Fi`, `Sl` | its damage type's color (`TWOD12.subtypeInk` on light, `subtypeColors` via `--sc-d` on dark) | 600 | `.dcode`, `.dtamt`, `.cc-sub`, `.rd-sub` |
 - A surface never restyles these classes with its own weight. A surface whose page tokens are wrong for it gives the shared classes its inks by setting `--c-body` / `--c-mind` on its root (the roll dialog: `items-dialogs.css`, `.twod12.rolldlg`), never a `.pool-b { … font-weight }` rule of its own.
@@ -120,7 +123,8 @@ The book's rule (`book/rules.css`), the same on every surface: card, chat card, 
 ### G. Washes: a Heading That Fades from a Color (v0.0.911)
 - Add `${wash(key)}` (`module/util.mjs`) to the heading's class: a Frequency, an Attribute, `vigor` / `resolve`, `cond` / `fx` or a Path. It gives `.wh-<key>` (`primitives.css`), which only sets `--wh`; an unknown key gives nothing, so the heading stays plain.
 - The surface's own stylesheet draws the fade, under `[class*="wh-"]`, with the strengths and grounds of `tokens.css` (`--ui-wash-*`). A new hue: its token in both themes, its `.wh-` line, its name in `WASHES` (t610 checks the three).
-- Behind words over another ground, draw it on a `::before` with `z-index: -1` and `isolation: isolate` on the heading, and fade to `transparent`. Gold text on a red wash needs `--ui-wash-band-red` (4.5:1 on light).
+- Behind words over another ground, draw it on a `::before` with `z-index: -1` and `isolation: isolate` on the heading, and fade to `transparent`. The actor sheet's page, heading words and wash are its own tokens (`--ui-sheet-bg`, `--ui-head`, `--ui-wash-sheet`, `--ui-wash-sheet-end`, v0.0.922).
+- A rule for the light sheet only goes in `actor-sheets.css` section 9, inside `@scope (.theme-light) to (.theme-dark)`: there a selector starts at the themed element or below it, so never with `.twod12-type` or `.twod12-actor`.
 
 ### H. The Button in a Text (v0.0.920)
 
@@ -153,3 +157,19 @@ Run all five checks from the repo root before bumping `system.json` and pushing:
 4. **Checklist Sync (`t268`):**
    `node foundry/twod12/tools/build-checklist.mjs --check` → clean.
 5. **The changelog (`t183`):** the version's entry is at the top of `foundry/twod12/docs/reference.md` (the copy `foundry/reference.md` was removed on 2026-12-09).
+
+---
+
+## 7. The Two Looks: Modern and Classic (v0.0.926, v0.0.927)
+
+Lucas, 2026-12-22: "Is there a way for we to make sure both are affect on future changes of layout?", then "Build it this way". The player's setting `look` puts the class `look-classic` on `<html>` (`module/theme.mjs applyLook`); Modern has no class.
+
+- **A layout change is made once**, in the surface's own file and markup. Never write a second markup or a second layout for a look.
+- **`look-classic.css` only paints:** colors, backgrounds, border colors, radii, shadows, and `::before` / `::after` overlays. A size, margin, padding or display there fails t618.
+- **A size Classic needs different** is a `--look-*` token: the surface's file reads it, `tokens.css` holds Modern's value, `look-classic-tokens.css` Classic's.
+- **A picture is asked for by name** (`--art-dmg-fi`, `--art-stat-speed`, `--art-tab-actions`): a new damage type, stat, tab, Attribute or Weapon Group needs its picture in both looks. The art is `tools/look/`; `node tools/gen-look-icons.mjs` writes `icons/modern/` and `icons/classic/` (the painted damage icons stay `icons/damage/`, `gen-damage-icons.mjs`; the book uses them too).
+- **A new kind of element** works in Classic at once but looks plain: paint it in `look-classic.css` in the same version.
+- **Before a release that changes a sheet, the HUD or a chat card:** `node ../gallery/looks/shoot.mjs` (from `foundry/twod12`, about 15 s) draws both looks, dark and light, in `foundry/gallery/looks/shots/`. Look at each picture. It also prints low contrast and HUD boxes of another size.
+- **One AP mark, one cost chip (Lucas, v0.0.927: "The AP chips should all be the same, sheet, chat, strip etc"; t619):** an AP is drawn alike on the sheet, the HUD, both strips, the Turn dock and the end-of-turn card; only its size differs (`--look-pip`, `--look-mark*`). A cost standing alone is the chip of `primitives.css` ("The cost chip"): give a new one the class `apmark` or `rmark`.
+- **What is drawn on the map (v0.0.934):** the hit and the numbers on tokens are PIXI, where CSS can't reach. Classic's pictures are in `module/classicfx.mjs`; place and time are shared (`floattext.mjs`, `impactfx.mjs`). Classic's motion is held pictures (`step-end` keyframes named `cl*`), never a glide or a fade.
+- **The other windows:** `node ../gallery/looks/rest/shoot.mjs` (about a minute; name groups to draw fewer) draws every other window, the special chat cards and the Reactions report in both looks, in `foundry/gallery/looks/rest/shots/`. Run it too before a release that touches them.

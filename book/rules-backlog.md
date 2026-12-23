@@ -41,6 +41,10 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [x] **(v0.0.922, 20-kineticist.md & kineticist.json)** Elemental Blast is locked to your active Gate and split into `Elemental Blast (Earth)` and `Elemental Blast (Fire)` under `## The Gates` (`Requirement: Your [Element] Gate is active.`). Active Gate also governs which Gate's spells you can cast (Foundry spell lock to follow in the class pass). Removed `"Your class's cards have the Kineticist trait"` and `"Starting Armor: not set yet"`. Adopted new class doc template (5-star Complexity, Flavor, At a glance, How it plays, By Level, Level 1 grouped features, Skill Talent subheaders; spells moved to `10-magic.md`).
 - [x] **(2026-12-22, all 7 class docs; Weaponmaster redesign)** Renamed Fighter to **Weaponmaster** (`19-weaponmaster.md`): Level 1 `Weapon Training` (Master of One: Mastery 10 in one weapon, or Jack of Trades: Mastery 5 in two weapons), `Follow-Through` (once/turn after Feint, Grab, Shove, Trip, or a Weapon Technique, next `[Weapon, Strike]` gets 1 Boon and `+1d4!` on Tier 2–3), `Basic Attacks` (`Bloodied`: may roll vs. Instinct DC instead of Armor Defense), and 2 `Fundamentals`; moved `Combat Hallmark` to Level 2. Moved Starting Mastery out of At-a-glance into `### Weapon Training` across Weaponmaster, Archer, and Scoundrel; folded `Sworn Blade`, `Steady Draw`, and `Low Blow` into `### Basic Attacks`; hid `Passive:` on pure passive cards in `build_rules.py`. Foundry pass to follow.
 
+## THE BOOK'S DAMAGE ICONS (Lucas, 2026-12-22: "Use them in the book"; Foundry v0.0.924)
+
+- [x] **(Chapter 1, Damage Subtypes and the notation table)** The 12 damage types, the heart and the brain are the painted icons Foundry uses. No rule changes.
+
 ## RULES-BENDING ACTIONS & SWAPPING INITIATIVE (Lucas, 2026-12-21)
 
 - [x] **(Chapter 2, Rounds and Durations)** Aligned `02-turns.md` line 344 with line 37 (`Swapping Initiative`): round-duration effects count down at the end of the initiative slot they were applied in, while a swapping creature's own EoT effects wait until its paused turn ends (Lucas: "Lets keep line 37 then").

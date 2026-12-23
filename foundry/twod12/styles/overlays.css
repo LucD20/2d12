@@ -362,7 +362,7 @@
   box-shadow: 0 8px 24px color-mix(in srgb, var(--ui-bg) 72%, transparent);
 }
 #twod12-lightpop .lb-range { width: 100%; margin: 8px 0 2px; accent-color: var(--ui-rule-gold); }
-#twod12-lightpop .lb-hint { color: var(--ui-faint); font-size: 10.5px; text-align: center; }
+#twod12-lightpop .lb-hint { color: var(--ui-mute); font-size: 10.5px; text-align: center; }
 #twod12-lightpop button,
 .twod12-lightpop button {
   border-radius: var(--ui-radius-sm);
@@ -977,6 +977,7 @@
   gap: 10px;
 }
 .twod12-rollanim-layer .ra-dmg-tile {
+  --dc: var(--dc-d);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -993,6 +994,7 @@
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
+.theme-light .twod12-rollanim-layer .ra-dmg-tile { --dc: var(--dc-l, var(--ui-ink)); }
 .twod12-rollanim-layer .ra-dmg-tile.pop { animation: raPulse 170ms ease-out; }
 .twod12-rollanim-layer .ra-dmg-tile.boom {
   border-top-color: var(--ui-crit-border);
@@ -1253,7 +1255,58 @@
   .twod12-rollanim-layer *,
   .twod12-trig-feed *,
   .twod12-trig-fx * {
-    animation: none;
-    transition: none;
+    animation: none !important;   /* Classic's held pictures too (look-classic.css, 36) */
+    transition: none !important;
   }
 }
+
+/* ============================================================================
+   v0.0.931: THE SIDE VIEW WHILE AN AREA IS PLACED (areaplace.mjs; the mockup foundry/mockups/area-height-live, A)
+   Over the bar (over the HUD when the bar is in it); it takes no clicks. A color never alone: each result has its mark and its word.
+   ============================================================================ */
+.twod12-areaside {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  width: 264px;
+  padding: 7px 9px;
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-border);
+  border-left: 3px solid var(--ui-rule-gold);
+  font: 400 12px/16px var(--ui-font-body);
+  pointer-events: none;
+}
+.twod12-areaside[hidden] { display: none; }
+.twod12-areaside .sv-head { display: flex; justify-content: space-between; gap: 8px; }
+.twod12-areaside .sv-head span,
+.twod12-areaside .sv-row .at,
+.twod12-areaside .sv-dist { color: var(--ui-mute); font-size: 11px; }
+.twod12-areaside .sv-dist.warn { color: var(--ui-bane); }
+.twod12-areaside .sv-pic { display: block; margin: 0 auto; }
+.twod12-areaside .sv-row { display: flex; align-items: center; gap: 6px; min-height: 16px; }
+.twod12-areaside .sv-row > i { flex: none; box-sizing: border-box; width: 15px; height: 14px; border: 1px solid var(--ui-mute); font: 700 11px/12px var(--ui-font-body); text-align: center; }
+.twod12-areaside .sv-row.hit > i { border-color: var(--ui-gold); color: var(--ui-gold); }
+.twod12-areaside .sv-row .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.twod12-areaside .sv-row .at { flex: none; }
+.twod12-areaside .sv-row .st { flex: none; margin-left: auto; font-weight: 600; color: var(--ui-mute); }
+.twod12-areaside .sv-row .st svg { margin-right: 4px; fill: currentColor; }
+.twod12-areaside .sv-row.hit .st { color: var(--ui-gold); }
+.twod12-areaside .sv-lv { stroke: var(--ui-hairline); fill: none; }
+.twod12-areaside .sv-ax { fill: var(--ui-mute); font: 400 11px var(--ui-font-body); }
+.twod12-areaside .sv-area { fill: var(--ui-gold); fill-opacity: 0.35; stroke: var(--ui-gold); stroke-width: 1; }
+.twod12-areaside .sv-area.bad { fill: var(--ui-bane); stroke: var(--ui-bane); }
+.twod12-areaside .sv-gr { stroke: var(--ui-ink); stroke-width: 2; fill: none; }
+.twod12-areaside .sv-fly { stroke: var(--ui-mute); stroke-dasharray: 2 2; fill: none; }
+.twod12-areaside .sv-prop { fill: var(--ui-mute); fill-opacity: 0.35; }
+.twod12-areaside .sv-box { fill: var(--ui-bg); stroke: var(--ui-mute); stroke-dasharray: 3 2; }
+.twod12-areaside .sv-box.hit { stroke: var(--ui-gold); stroke-width: 2; stroke-dasharray: none; }
+.twod12-areaside .sv-num { fill: var(--ui-ink); font: 700 11px var(--ui-font-body); }
+.twod12-areaside .sv-num.hit { fill: var(--ui-gold); }
+.twod12-areaside .sv-org { fill: var(--ui-ink); stroke: var(--ui-bg); }
+.twod12-areaside .sv-src { fill: none; stroke: var(--ui-ink); stroke-width: 2; }
+.twod12-linebar .lb-ht { align-items: center; }
+.twod12-linebar .lb-ht .lb-lbl,
+.twod12-linebar .lb-ht .lb-who { color: var(--ui-mute); }
+.twod12-linebar .lb-ht .lb-lbl { margin-right: 4px; }
+.twod12-linebar .lb-ht .lb-z { min-width: 62px; text-align: center; font-weight: 600; }

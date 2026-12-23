@@ -44,7 +44,7 @@ export const condGlyphHtml = (img, cls = "") => (isCondGlyph(img)
   ? `<span class="ui-glyph${cls ? ` ${cls}` : ""}" style="${glyphStyle(img)}" aria-hidden="true"></span>`
   : `<img${cls ? ` class="${cls}"` : ""} src="${String(img ?? "").replace(/"/g, "&quot;")}" alt="">`);
 /** v0.0.907: a condition's painted picture (icons/conditions/painted, tools/icon-art.mjs COND_ART), for a sheet's list and the effects dock; any other picture as it is. */
-export const condPic = img => String(img ?? "").replace(/(systems\/twod12\/icons\/conditions\/)(?:token\/|painted\/)?([^/]+\.svg)$/, "$1painted/$2");
+export const condPic = img => String(img ?? "").replace(/(twod12\/icons\/conditions\/)(?:token\/|painted\/)?([^/]+\.svg)$/, "$1painted/$2");
 export const condPicHtml = img => `<img src="${condPic(img).replace(/"/g, "&quot;")}" alt="">`;
 export const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 /** The first Tier a card's Tier label stands for ("Tiers 1–3" 1, "Tier 1 or 2" 1, "Tier 2 or 3" 2, "Tier 3" 3): the card model's (cardmodel.mjs

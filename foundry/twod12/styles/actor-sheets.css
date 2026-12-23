@@ -8,7 +8,7 @@
    ============================================================================ */
 
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 {
-  background: var(--ui-bg);
+  background: var(--ui-sheet-bg);
   color: var(--ui-ink);
   font-family: var(--ui-font-body);
   font-variant-numeric: lining-nums tabular-nums;
@@ -16,6 +16,8 @@
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-gutter: stable;   /* v0.0.921: the scrollbar's place is always kept, so a short tab is as wide as a long one */
+  scrollbar-width: thin;   /* v0.0.922: slim and muted, as the HUD's (it was Foundry's dark red) */
+  scrollbar-color: var(--ui-border) transparent;
 }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-body {
   display: block;
@@ -55,6 +57,10 @@
   border: 1.5px solid var(--ui-rule-gold);
   border-radius: var(--ui-radius-md);
   background: var(--ui-band);
+  width: var(--look-port);
+  height: var(--look-port);
+  padding: var(--look-port-pad);
+  box-sizing: border-box;
 }
 
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-name {
@@ -63,7 +69,7 @@
   font-size: 17px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: var(--ui-gold);
+  color: var(--ui-head);
   background: transparent;
   border: 0;
   padding: 0;
@@ -162,6 +168,10 @@
   gap: 3px;
   color: var(--ui-guard-ink);
 }
+/* v0.0.926: the sizes a look may change (Modern / Classic) are named: --look-* in tokens.css, Classic's in look-classic-tokens.css */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .stat-sym { width: var(--look-sym); height: var(--look-sym); margin: var(--look-sym-m); vertical-align: var(--look-sym-y); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-gauge .ps2-track { height: var(--look-track); margin: var(--look-track-m); padding: var(--look-track-pad); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-rpips { gap: var(--look-rally-gap); vertical-align: var(--look-rally-y); }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-guard .stat-sym {
   vertical-align: 0;
   margin-right: 0;
@@ -200,11 +210,13 @@
   overflow: visible;
 }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-track::before {
-  top: 5.5px;
-  height: 7px;
+  top: calc(50% - var(--look-pool) / 2);
+  height: var(--look-pool);
   background: var(--ui-pip-empty-bg);
   box-shadow: inset 0 0 0 1px var(--ui-border);
   border-radius: var(--ui-radius-sm);
+  left: var(--look-pool-l);
+  right: var(--look-pool-r);
 }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-gauge.v.is-low .ps2-track::before {
   box-shadow: inset 0 0 0 1px var(--ui-strike-border);
@@ -213,7 +225,7 @@
   box-shadow: inset 0 0 0 1px var(--ui-res-ink);
 }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-track i {
-  height: 7px;
+  height: var(--look-pool-fill);
   border-radius: 1px;
 }
 
@@ -241,6 +253,8 @@
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-rpips i {
   border-color: var(--ui-rule-gold);
   background: var(--ui-pip-empty-bg);
+  width: var(--look-rally);
+  height: var(--look-rally);
 }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-rpips i.on {
   background: var(--ui-gold);
@@ -250,13 +264,13 @@
 /* 3. Attribute & Modifier Tiles */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-tiles {
   background: var(--ui-panel);
-  padding: 6px 12px 8px;
+  padding: var(--look-tiles-pad);
 }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-tile {
   background: var(--ui-panel-2);
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-md);
-  padding: 4px 3px;
+  padding: var(--look-tile-pad);
 }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-tile b {
   font-family: var(--ui-font-display);
@@ -291,7 +305,7 @@
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: var(--ui-gold);
+  color: var(--ui-head);
   margin-bottom: 2px;
 }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-hks {
@@ -411,14 +425,14 @@
 
 /* Locked AP Diamonds */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-pips {
-  gap: 7px;
-  padding: 0 2px;
+  gap: var(--look-pip-gap);
+  padding: 0 var(--look-pip-side);
 }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-pips .pip {
-  width: 10px;
-  height: 10px;
+  width: var(--look-pip);
+  height: var(--look-pip);
   border-radius: 0;
-  transform: rotate(45deg);
+  transform: rotate(var(--look-pip-turn));
   background: var(--ui-pip-empty-bg);
   border: 1.5px solid var(--ui-pip-empty-border);
 }
@@ -491,6 +505,7 @@
 
 /* 5. Tabs */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-main {
+  --ui-bg: var(--ui-sheet-bg);   /* v0.0.922: the page has its own color; the HUD and the windows keep --ui-bg */
   background: var(--ui-bg);
   color: var(--ui-ink);
 }
@@ -521,6 +536,8 @@
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-tabs .tabbtn i {
   font-size: 16px;
   line-height: 1;
+  width: var(--look-tab-icon);
+  height: var(--look-tab-icon);
 }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-tabs .tabbtn:hover {
   color: var(--ui-ink);
@@ -580,17 +597,16 @@
   font-variant: small-caps;
   font-size: 13.5px;
   letter-spacing: 0.05em;
-  color: var(--ui-gold);
+  color: var(--ui-head);
   border-bottom: 1px solid var(--ui-rule-gold);
-  padding: 5px 4px 3px;
+  padding: 5px var(--look-band-r) 3px var(--look-band-l);
 }
 /* v0.0.911: a Frequency's heading fades from its color (primitives.css "Washes"); the Effects tab's two as their diamonds */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-band[class*="wh-"],
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-bh[class*="wh-"] {
-  background: linear-gradient(90deg, color-mix(in oklab, var(--wh) var(--wa, var(--ui-wash)), var(--wb, var(--ui-wash-base))), var(--ui-bg) 70%);
+  background: linear-gradient(90deg, color-mix(in oklab, var(--wh) var(--ui-wash-sheet), var(--ui-bg)), var(--ui-bg) var(--ui-wash-sheet-end));
   border-bottom-color: color-mix(in oklab, color-mix(in oklab, var(--wh), var(--ui-ink) var(--ui-wash-lift)) var(--ui-wash-rule), var(--ui-bg));
 }
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-band.wh-encounter { --wa: var(--ui-wash-band-red); --wb: var(--ui-wash-base-band-red); }
 /* v0.0.642 (Lucas's pick, action-groups A): a group's word inside a Frequency section ("Spells", "Weapon"): normal case, the quiet ink, no rule, no fill */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-gw {
   font-family: var(--ui-font-body);
@@ -604,8 +620,8 @@
 /* Diamond icon instead of square next to each Action section title */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-sq,
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-fq i {
-  width: 7px;
-  height: 7px;
+  width: var(--look-gem);
+  height: var(--look-gem);
   border-radius: 1px;
   transform: rotate(45deg);
 }
@@ -873,7 +889,7 @@
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-fights .ft b::after { content: " \00d7"; font-weight: 400; color: var(--ui-faint); }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-fights .ft i { font-style: normal; color: var(--ui-ink); margin: 0 2px 0 4px; }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-fights .ft.nrm { color: var(--ui-ink); font-weight: 700; }
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr h2.nb-h { margin: 16px 0 0; padding: 0 0 2px; display: flex; align-items: baseline; gap: 8px; font: 700 15px/1.25 var(--ui-font-display); font-variant: small-caps; letter-spacing: 0.03em; text-transform: none; color: var(--ui-gold); border: 0; border-bottom: 1px solid var(--ui-rule-gold); background: none; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr h2.nb-h { margin: 16px 0 0; padding: 0 0 2px; display: flex; align-items: baseline; gap: 8px; font: 700 15px/1.25 var(--ui-font-display); font-variant: small-caps; letter-spacing: 0.03em; text-transform: none; color: var(--ui-head); border: 0; border-bottom: 1px solid var(--ui-rule-gold); background: none; }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr h2.nb-h .aside { margin-left: auto; font-family: var(--ui-font-body); font-variant: normal; letter-spacing: 0; align-self: center; margin-bottom: 3px; }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr table.nb-rt { font-size: 13px; width: 100%; margin: 0; border: 0; border-collapse: collapse; background: none; }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr table.nb-rt thead { background: none; border: 0; text-shadow: none; }
@@ -1019,3 +1035,29 @@
 
 /* v0.0.907: a painted icon (a condition's, a card's) fills its tile in its own colors; the older rule paints a picture white */
 .twod12-type .twod12-actor .twod12.sheet.pcs .ps-eic img[src*="/icons/conditions/painted/"], .twod12-type .twod12-actor .twod12.sheet.pcs .ps-eic img[src*="/icons/cards/"] { width: 100%; height: 100%; filter: none; }
+
+/* v0.0.926: a heading's own mark (a look may draw it larger, with room for its setting) */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-band .ps2-sq { width: var(--look-band-gem); height: var(--look-band-gem); margin: var(--look-band-gem-m); }
+
+/* 9. The light sheet's own (v0.0.922, Lucas's pick, foundry/mockups/light-colors, B). Its page, headings and washes are tokens (--ui-sheet-bg,
+   --ui-head, --ui-wash-sheet); these are the few rules dark doesn't share. The scope stops at a dark sheet, so a sheet with its own theme is right.
+   In a scope a selector starts at the themed element, which can be the window itself: so no .twod12-type or .twod12-actor here, and .ps2 three
+   times for the same weight. */
+@scope (.theme-light) to (.theme-dark) {
+  /* a Basic Action is a box in the boxes' tone; a row's hover is the hover tone */
+  .twod12.sheet.pcs.ps2.ps2.ps2 .ps2-bxbtn { background: var(--ui-panel-2); }
+  .twod12.sheet.pcs.ps2.ps2.ps2 .ps2-bxbtn:hover { background: var(--ui-band); }
+  .twod12.sheet.pcs.ps2.ps2.ps2 .ps2-bar:hover { background: var(--ui-hover); }
+  /* a cost that can't be paid: an empty outline, no dashes, no line through */
+  .twod12.sheet.pcs.ps2.ps2.ps2 i.autodia { -webkit-text-stroke-color: var(--ui-mute); }   /* v0.0.929: the silver diamond was cream on cream */
+  .twod12.sheet.pcs.ps2.ps2.ps2 .ps2-st.no { border: 1px solid var(--ui-hairline); text-decoration: none; }
+  /* a used row: the faint ink in the place of 55% opacity (under 4.5:1) */
+  .twod12.sheet.pcs.ps2.ps2.ps2 .ps2-oa.off .ps2-bar > :not(.ps2-sts):not(.autodia),
+  .twod12.sheet.pcs.ps2.ps2.ps2 .ps2-oa.off .ps2-bar .ps2-dv b { opacity: 1; color: var(--ui-faint); }
+  /* a Basic Action that can't be used: no box, a plain edge */
+  .twod12.sheet.pcs.ps2.ps2.ps2 .ps2-bx.off .ps2-bxbtn { background: none; border-left-style: solid; border-left-color: var(--ui-hairline); }
+  /* an empty AP diamond keeps the AP's blue on its edge (the Reaction's and a Slowed one keep theirs) */
+  /* the Upkeep tab's Roll Dying and Roll Shattered: their words were pale pink on pale pink */
+  .twod12.sheet.pcs.ps2.ps2.ps2 .ps-wroll { color: var(--ui-ink); }
+  /* the line under the name: full strength (at 85% it was under 4.5:1) */
+}

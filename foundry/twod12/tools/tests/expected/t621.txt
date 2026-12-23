@@ -1,0 +1,29 @@
+--- 1. the steps
+two protections, each with its own number: [2 Reactions Aveline takes 4 , not 14]
+   (rxr-trig) Ogre Chieftain Overhead Smash on Aveline 14 held | 1 Durgan Shield of Faith 1R before the damage, on Aveline −3 | 2 Kaela Bear the Blow 1R before the damage, on Aveline −7 half | (rxr-fin) Aveline takes 4 , not 14 14 − 3 − 7
+a Guard took the rest: [1 Reaction Aveline takes 5 , not 14]
+   (rxr-trig) Ogre Chieftain Overhead Smash on Aveline 14 held | 1 Durgan Shield of Faith 1R before the damage, on Aveline −7 | (rxr-fin) Aveline takes 5 , not 14 14 − 7 − 2 (Guard or a reduction)
+three after an attack: [3 Reactions 1 hit, Goblin Sneak Down]
+   (rxr-trig) Goblin Sneak Stab on Sylwen | 1 Aveline Rebuke 1R after the attack roll, on Goblin Sneak Used | 2 Kaela Snap Shot 1R after the attack roll, on Goblin Sneak Tier 3 Crit Down | (kid) Goblin Shaman Hex Ward −2 | (gone) 3 Sylwen Take the Opening 1R after the attack roll, on Goblin Sneak Spent no effect | (rxr-fin) The Reaction hit Goblin Sneak is Down
+a movement, its own line: [Orc Warrior moves 4 sq. 1 Reaction no hit Move back]
+   (rxr-trig) Orc Warrior moves 4 sq. | 1 Kaela Opportunity Attack 1R as it left the Square, on Orc Warrior Tier 1 | (rxr-fin) The Reaction missed
+   foot: Move back Show on map
+Move back on the closed line and in the foot: 2 | it went back: none left: true
+never lands: [Ogre Chieftain Overhead Smash 1 Reaction Overhead Smash never lands]
+   (rxr-trig) Ogre Chieftain Overhead Smash | 1 Kaela Snap Shot 1R before the Action, on Ogre Chieftain Tier 3 Down | (rxr-fin) Overhead Smash never lands Ogre Chieftain went Down first
+the GM cancelled: [1 Reaction Reactions cancelled]
+   (rxr-trig) Ogre Chieftain Overhead Smash on Aveline 14 held | (gone) 1 Durgan Shield of Faith 1R before the damage, on Aveline Cancelled | (rxr-fin) Aveline takes 14 , as rolled
+names are written as text: true
+--- 2. where it is kept
+my card: written on it: true true | a second moment beside it, in order: true s0, s1
+another's card: the GM is asked: true rxReport to gm for m2 | not written here: true | no card: false
+a click finds its moment: s0 | else the message's own: own
+--- 3. an Action held before its roll: its card takes the report
+its card: true | another Action's: false | another creature's: false | it never happened: false | it has its card: false | too late: false
+--- 4. wired
+each Apply names its card: true true | the attack names its own: true | drawn with every message: true | the GM writes for others: true
+each cut has its Reaction: true | the old card is gone: true
+--- 5. v0.0.932 (the audit)
+undone: 1 Reaction undone | Undo and a new factor mark it: true
+only that creature's: true false
+its own line shows no chat header in it: true | nobody used one: no report on the Action's card: true | only the reduction a Reaction gave is its own: true | Move back names its creature: true

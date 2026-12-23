@@ -32,18 +32,17 @@ all answered, two on the stack: waits for the GM: true | the drag (a player's re
 first to resolve: cs on Bandit
 v0.0.638: its damage still to come: the stack waits: true | its damage lands (the Bandit's source):
 then: bof on Krysta
-the moment's answer: {"half":false,"halfBy":"","halfUuid":"","vigorHalf":false,"vigorBy":"","vigorUuid":"","split":null,"id":true,"gained":0,"never":false}
+the moment's answer: {"half":false,"halfBy":"","halfUuid":"","vigorHalf":false,"vigorBy":"","vigorUuid":"","split":null,"id":true,"gained":0,"gainedReduce":0,"never":false}
 edited in place, no new message: true true | no overlay for it any more (done): true
-the collapsed line: BA KR · LA NA 9 4 | faces in resolve order: Bandit, Krysta, Lana, Nari | icons (Font Awesome, v0.0.276): fa-check fa-burst fa-crosshairs fa-shield-halved fa-chevron-down | no <svg> in the content: true
-the result chip: struck held, final: <s>9</s> 4
-unfolded: header Reactions Resolved | the map button (v0.0.281, replaces the snapshot): true | its labels (drawn on each client, v0.0.276): 9 → 4
-the frozen stack: 1 LA T2 vs BA | 2 NA −5 vs KR | BA Strike → Krysta 9 4 | no grips: true
+the closed line: Bandit Strike &rarr; Krysta 2 Reactions Krysta takes 4 , not 9 &#9654; | no <svg> in the content: true
+open, step by step: Bandit Strike on Krysta 9 held | 1 Lana Covering Shot 1R before the damage, on Bandit Tier 2 | 2 Nari Bulwark of Faith 1R before the damage, on Krysta Tier 3, &minus;5 | Krysta takes 4 , not 9 9 &minus; 5
+the map button: true | its labels (drawn on each client, v0.0.276): 9 → 4
 --- the edge case: the attacker drops before the rest resolve
 [twod12 Reactions] damage: offered Shield of Faith (Nari), Bulwark of Faith (Nari), Covering Shot (Lana)
 Covering Shot resolves first: cs
 v0.0.638 (default 10): Shield of Faith, aimed at Krysta, still resolves: true sof
 v0.0.278: resolved under the card: a new message at the bottom true | v0.0.347: the live one left a short line: no | one message for the moment: 1
-the damage never lands: true | the chips: never:never lands ; hit:Down ; none:… ; never:never lands | struck through: false
+the damage never lands: true | the steps: dmg:9 held ; :Tier 3 Down ; off:Used | the ending: Strike never lands Bandit went Down first
 damage.mjs: never lands empties the damage: true | the final damage and the protection written back: true
 --- result chips
 blocked: {"cls":"blk","text":"−5","short":"−5"} | tier: T2 hit T1 | Down: Down | spent: 1R spent | failed: not used | nothing read: no chip: null null
@@ -72,7 +71,7 @@ resolved: posted again at the bottom (the live copy deleted): true | again under
 --- v0.0.279 (Lucas tested v0.0.278)
 the snapshot: no labels on the lines, a numbered pin on each reactor: 1. Covering Shot: T2 ; 2. Bulwark of Faith: −5 | the damage stays over the target: true
 closer in: a token's radius 14 (was 11 at most)
-the frozen stack shows the target's face: true
+the report names whom each Reaction was on: true
 Opportunity Attack (would leave a square): the last square left within 1: 4 | two watchers, the later wins: 4 | the last square is never left: 0
 entering (Overwatch's kind): the square before the first one entered where it holds: 2 | none: back to the start 0
 the refund for part of the way (2 of 5 squares back): {"moveLeft":2,"freeMove":0} | all the way: {"moveLeft":5}
@@ -82,8 +81,8 @@ every square where a Reaction could come, the last first: 4,3,2,1,0 | the defaul
 the bar's choices: i4: 1 sq. back (1 refunded) ; i2: 3 sq. back (3 refunded) ; start: Where it started (5 refunded) | the start square is not listed twice: 1
 the bottom bar takes squares as well as tokens (clicked on the map too): true | Move back opens it when there is a choice: true | no Foundry window: true
 --- v0.0.281 (Lucas: "Ally T1/2/3/not used vs Target", drop the chat's grid, the overlay's labels overlapped)
-the resolved rows: 1 LA T2 vs BA | 2 NA −5 vs KR | a click opens the Action: Covering Shot: open the Action ; Bulwark of Faith: open the Action
-a result not read yet: an ellipsis pill: true
+the resolved rows: 1 Lana Covering Shot 1R before the damage, on Bandit Tier 2 | 2 Nari Bulwark of Faith 1R before the damage, on Krysta Tier 3, &minus;5 | a click opens the Action: Covering Shot: open the Action ; Bulwark of Faith: open the Action
+a result not read yet: Used: true
 the overlay: no name on the lines, a pin on the reactor, the name on hover: true | the map button replays the moment where everyone stood: true
 the frozen positions read back: pal,kry,arc,ban | an old object form too: 1
 a Reaction that posted its card counts as used: true
@@ -92,7 +91,7 @@ the timer is off by default: false
 [twod12 Reactions] damage: offered Shield of Faith (Nari), Bulwark of Faith (Nari), Covering Shot (Lana)
 the GM's Cancel in the header: true | a player can't cancel: false
 confirmed, before Resolve: true | the Cancel still there: true
-the GM cancels: nothing resolved: 0 | the damage goes on as if nobody reacted: {"half":false,"halfBy":"","halfUuid":"","vigorHalf":false,"vigorBy":"","vigorUuid":"","split":null,"id":"","gained":0,"never":false} | the message: BA KR · cancelled 9
+the GM cancels: nothing resolved: 0 | the damage goes on as if nobody reacted: {"half":false,"halfBy":"","halfUuid":"","vigorHalf":false,"vigorBy":"","vigorUuid":"","split":null,"id":"","gained":0,"gainedReduce":0,"never":false} | the message: Bandit Strike &rarr; Krysta 2 Reactions Reactions cancelled &#9654;
 a click after it does nothing: 0
 [twod12 Reactions] damage: offered Shield of Faith (Nari), Bulwark of Faith (Nari), Covering Shot (Lana)
-its message deleted: the moment is cancelled, no timer left to resolve it: {"half":false,"halfBy":"","halfUuid":"","vigorHalf":false,"vigorBy":"","vigorUuid":"","split":null,"id":"","gained":0,"never":false} | wired to the delete hook: true
+its message deleted: the moment is cancelled, no timer left to resolve it: {"half":false,"halfBy":"","halfUuid":"","vigorHalf":false,"vigorBy":"","vigorUuid":"","split":null,"id":"","gained":0,"gainedReduce":0,"never":false} | wired to the delete hook: true

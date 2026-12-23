@@ -9,7 +9,7 @@ function sfxEnabled() {
   catch (e) { return true; }
 }
 
-function interfaceVolume() {
+export function interfaceVolume() {
   try {
     const v = Number(globalThis.game?.settings?.get?.("core", "globalInterfaceVolume"));
     return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.5;

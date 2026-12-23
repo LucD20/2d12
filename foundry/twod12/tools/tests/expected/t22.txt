@@ -1,7 +1,7 @@
 start: PC1, NPC1, PC2, NPC2, PC3 | current: PC1
 candidates for PC1: PC2,PC3
 after swap: PC3, NPC1, PC2, NPC2, PC1 | current: PC3 | PC1 AP 4 frozen true | PC3 AP 4
-Swap Initiative1APPC1  PC3PC3 acts now with 4 AP. PC1 keeps 4 AP, frozen until slot 5.
+Swap Initiative1 APPC1  PC3PC3 acts now with 4 AP. PC1 keeps 4 AP, frozen until slot 5.
 frozen action blocked: true
 PC1 new turn: PC1 AP 4 frozen false | PC1 thaws and carries on with 4 AP. No new AP.
 acted/earlier ally: WARN: PC2 has already taken an action this turn.

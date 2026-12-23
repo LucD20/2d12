@@ -109,7 +109,7 @@ export function understood(sys) {
     const parts = [tiers.length ? `${tiers.length} tier${tiers.length === 1 ? "" : "s"}` : "no tiers", ...kinds, ...[...texts].map(([t, ns]) => `${humanize(t)} on ${tierWord(ns)}`)];
     if (v.critical) parts.push("a Critical");
     if (v.effects) parts.push("Effects");
-    bits.push(`${sys.versions.length > 1 ? `${v.ap}AP: ` : ""}${parts.join(", ")}`);
+    bits.push(`${sys.versions.length > 1 ? `${v.ap} AP: ` : ""}${parts.join(", ")}`);
   });
   return bits.join(" | ");
 }

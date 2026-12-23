@@ -1,0 +1,16 @@
+/* Round 2 only; the round-1 page.css is loaded before this. */
+.gl { position: static; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--ui-mute); margin: 0 0 10px; }
+.ground { padding: 10px 12px 12px; }
+.z { display: block; line-height: 1; } .z .di { display: block; }
+.cmp th small { display: block; font-weight: 400; font-size: 10px; color: var(--ui-faint); }
+.cmp td .z { margin: 0 auto 6px; width: max-content; }
+.grid { grid-template-columns: repeat(5, 1fr); gap: 20px 6px; }
+figcaption span { color: var(--ui-mute); font-size: 11px; }
+.small { gap: 8px; height: 26px; }
+.use .di { width: var(--ic); height: var(--ic); vertical-align: -0.28em; }
+.use .di.flat { width: 1em; height: 1em; vertical-align: -0.14em; }
+.use.today .di { vertical-align: -0.14em; }
+.use .ps-dl .di { vertical-align: 0; }
+.words { margin-top: 12px; } .btns { margin-top: 12px; }
+.dbtn .di { vertical-align: 0; }
+@media (max-width: 520px) { .grid { grid-template-columns: repeat(3, 1fr); } }

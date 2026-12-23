@@ -494,9 +494,9 @@
 #twod12-carousel .tp-marks .hm-ap,
 #twod12-carousel .tp-marks .hm-r {
   display: inline-flex;
-  gap: 5px;
+  gap: var(--look-mark-gap);
   align-items: center;
-  padding: 0 2px;
+  padding: 0 var(--look-mark-side);
 }
 #twod12-carousel .tp-marks .hm-sk {
   display: inline-flex;
@@ -504,12 +504,13 @@
   align-items: center;
 }
 #twod12-carousel .tp-marks .hm-ap i {
-  width: 8px;
-  height: 8px;
+  width: var(--look-mark-a);
+  height: var(--look-mark-a);
   border: 1.5px solid var(--ui-pip-empty-border);
   display: inline-block;
   border-radius: 0;
-  transform: rotate(45deg);
+  transform: rotate(var(--look-mark-turn));
+  margin: var(--look-mark-m);
   background: var(--ui-pip-empty-bg);
   box-sizing: border-box;
 }
@@ -522,17 +523,18 @@
   border-color: var(--ui-bane);
   background: var(--ui-ap-struck);
 }
-#twod12-carousel .tp:not(.act) .tp-marks .hm-ap i { width: 7px; height: 7px; }
-#twod12-carousel .tp-marks.dense .hm-ap i { width: 6px; height: 6px; }
+#twod12-carousel .tp:not(.act) .tp-marks .hm-ap i { width: var(--look-mark); height: var(--look-mark); }
+#twod12-carousel .tp-marks.dense .hm-ap i { width: var(--look-mark-d); height: var(--look-mark-d); }
 #twod12-carousel .tp-marks.frozen .hm-ap i { border-style: dashed; border-color: var(--ui-ap-ink); }
 #twod12-carousel .tp.frozen .tp-marks .hm-ap i.on {
   background: color-mix(in srgb, var(--ui-ap) 42%, transparent);
   border: 1.5px dashed var(--ui-ap-ink);
 }
 #twod12-carousel .tp-marks .hm-r i {
-  width: 8px;
-  height: 8px;
-  transform: rotate(45deg);
+  width: var(--look-mark-a);
+  height: var(--look-mark-a);
+  transform: rotate(var(--look-mark-turn));
+  margin: var(--look-mark-m);
   border: 1.5px solid var(--ui-rule-gold);
   display: inline-block;
   background: var(--ui-pip-empty-bg);
@@ -764,7 +766,7 @@
 .twod12.tt .tt-ic { text-align: center; font-size: 11px; color: var(--ui-mute); }
 .twod12.tt .tt-ic.ap { color: var(--ui-ap-ink); }
 .twod12.tt .tt-ic.mv { color: var(--ui-ok-ink); }
-.twod12.tt .tt-ic.rx { color: var(--ui-btn-rx-border); }
+.twod12.tt .tt-ic.rx { color: var(--ui-rx-ink); }
 .twod12.tt .tt-ic.gd,
 .twod12.tt .tt-nm.gd { color: var(--ui-guard-ink); }
 .twod12.tt .tt-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -806,17 +808,17 @@
 }
 
 /* the pips: always the turn's full AP; filled = left, ringed = spent on that line, faded = gone before it (or before the turn) */
-.twod12.tt .tt-pips { display: inline-flex; gap: 5px; align-items: center; flex: none; padding: 0 2px; }
+.twod12.tt .tt-pips { display: inline-flex; gap: var(--look-mark-gap); align-items: center; flex: none; padding: 0 var(--look-mark-side); }
 .twod12.tt .tt-pips i {
-  width: 7px;
-  height: 7px;
+  width: var(--look-mark-t);
+  height: var(--look-mark-t);
   border-radius: 0;
-  transform: rotate(45deg);
+  transform: rotate(var(--look-mark-turn));
   box-sizing: border-box;
   border: 1.5px solid var(--ui-pip-empty-border);
   background: var(--ui-pip-empty-bg);
   box-shadow: none;
-  margin: 0;
+  margin: var(--look-mark-m);
   display: inline-block;
 }
 .twod12.tt .tt-pips i.on { background: var(--ui-ap); border-color: var(--ui-ap-ink); }
@@ -1384,6 +1386,7 @@
 .t12-setwin .sw-grp.on { background: var(--ui-band); border-left-color: var(--ui-gold); color: var(--ui-ink); font-weight: 600; }
 .t12-setwin .sw-grp.none { color: var(--ui-faint); }
 .t12-setwin .sw-grp small { display: block; font-size: 12px; font-weight: 400; color: var(--ui-gold); }
+.t12-setwin .sw-grp.on small { color: var(--ui-ink); }
 .t12-setwin .sw-pane { flex: 1; min-width: 0; padding: 16px 22px 6px; overflow-y: auto; }
 .t12-setwin .sw-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 4px; }
 .t12-setwin .sw-head h2 { margin: 0; border: 0; font: 600 21px/1.2 var(--ui-font-display); color: var(--ui-ink); }

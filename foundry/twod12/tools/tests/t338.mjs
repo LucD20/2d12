@@ -38,7 +38,7 @@ console.log("Non-owner sees deciding and no buttons:", plHtml.includes("deciding
 console.log("Zero hover tooltips:", !/data-tooltip|title=/.test(gmHtml + plHtml));
 console.log("Empty when all done:", SP.stackPanelHtml([{ st: { ...st, done: true }, msgId: "msg1" }], { isGM: true }) === "");
 
-console.log("--- 4. chainSummaryHtml (in-place Chat card reaction summary)");
+console.log("--- 4. reportHtml (v0.0.930: the report under the card)");
 const doneSt = {
   id: "m1",
   done: true,
@@ -47,10 +47,10 @@ const doneSt = {
     { i: 1, name: "Orc", itemName: "Backhand", kind: "trigger", state: "pass", order: 0 }
   ]
 };
-const chain = SP.chainSummaryHtml(doneSt);
-console.log("chain (v0.0.638: numbered) has 1 + Goblin Sneak + Shriek + Tier 2, excludes passed Orc:", chain.includes('rxc-num">1') && chain.includes("Goblin Sneak") && chain.includes("Shriek") && chain.includes("Tier 2") && !chain.includes("Backhand"));
+const chain = (await import(new URL("../../module/rxreport.mjs", import.meta.url))).reportHtml(doneSt);
+console.log("chain (v0.0.638: numbered) has 1 + Goblin Sneak + Shriek + Tier 2, excludes passed Orc:", chain.includes('rxr-num">1') && chain.includes("Goblin Sneak") && chain.includes("Shriek") && chain.includes("Tier 2") && !chain.includes("Backhand"));
 
 console.log("--- 5. moment.mjs wiring & stylesheets");
 const mom = src("module/moment.mjs");
-console.log("moment wires Stack Panel & attachReactionChain & sequential landedMoment:", mom.includes("syncStackPanel(st, msg.id)") && mom.includes("attachReactionChain(st.base.msgId, st)") && mom.includes("twod12-rx-live-hidden") && mom.includes("registerStackPanel("));
+console.log("moment wires Stack Panel & settle & sequential landedMoment:", mom.includes("syncStackPanel(st, msg.id)") && mom.includes("await settle(st, L.msg)") && mom.includes("twod12-rx-live-hidden") && mom.includes("registerStackPanel("));
 console.log("styles/cards-chat.css & styles/stack.css registered:", src("system.json").includes("styles/cards-chat.css") && src("system.json").includes("styles/stack.css"));

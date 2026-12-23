@@ -1,0 +1,4 @@
+/* Round 3 only; round 1's page.css and round 2's are loaded before this. */
+.grid { grid-template-columns: repeat(5, 1fr); }
+table.ms { border-collapse: collapse; margin: 6px 0 12px; font-size: 14px; } table.ms th, table.ms td { border-bottom: 1px solid #56432c; padding: 3px 12px 3px 0; text-align: left; } table.ms th { color: #b8a589; font-weight: 600; }
+@media (max-width: 520px) { .grid { grid-template-columns: repeat(3, 1fr); } }

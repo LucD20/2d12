@@ -31,7 +31,7 @@ console.log("the line fixed (72 px; a Standard 44 px):", css.includes(".ps2-comb
 console.log("Basic Actions: the theme's Frequency color, 4 px:", tpl.includes('style="--lnf:{{#if off}}var(--s-faint){{else}}var(--s-fq-{{fq}}){{/if}}"') && css.includes("border-left: 4px solid color-mix(in srgb, var(--lnf) 88%"), "| the cost without AP:", pcs.includes('.map(v => v.ap)).replace(/\\s*AP$/, "");'), "| the name fitted:", tpl.includes('data-fit="1"'));
 console.log("an NPC's tiles in the PC's grid, named as a PC's:", css.includes(".ps2-tiles.m1, .twod12-actor .twod12.sheet.pcs.ps2 .ps2-tiles.m2 { grid-template-columns: repeat(4, minmax(0, 1fr)) 6px repeat(3, minmax(0, 1fr)); }") && pcs.includes("for (const m of mods) m.tile = m.label;"));
 console.log("--- fixes");
-console.log("Slash an icon in its color:", CFG.dtypeIcon("Sl") === '<i class="fa-solid fa-slash"></i>', "| the dice row's icon bright on dark:", src("module/inline.mjs").includes(";--sc-d:${TWOD12.subtypeColors?.[c.sub]"));
+console.log("Slash an icon in its color:", CFG.dtypeIcon("Sl") === '<i class="dti dti-sl"></i>', "| the dice row's icon bright on dark:", src("module/inline.mjs").includes(";--sc-d:${TWOD12.subtypeColors?.[c.sub]"));
 console.log("the HUD's marks once a combat is prepared (not only started):", /async function combatOf\(actor\) \{[\s\S]{0,400}if \(!game\.combat\) return null;/.test(hud));
 console.log(strip(SM.rungSymbol(0)).length > 0, strip(SM.rungSymbol(2)));
 // v0.0.447 (Lucas): a hook or a rung opens what it does; the fit never resets first; the Check and Save card in the current look

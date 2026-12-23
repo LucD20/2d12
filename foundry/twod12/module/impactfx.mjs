@@ -5,6 +5,7 @@
 //   - Heal Swell: organic warm breathy air swell + damped wooden harp fifth.
 // Respects Foundry's core.globalInterfaceVolume, client setting "combatSfx", and mapmark.mjs motionOn().
 import { motionOn, Z, addOnTop } from "./mapmark.mjs";
+import { classicOn, strikeFrame, strikeTextures, strikeWidth, STRIKE } from "./classicfx.mjs";
 
 const F = "twod12";
 const SOCKET = "system.twod12";
@@ -182,10 +183,29 @@ function spawnDustBurst(x, y, nx, ny, gs = 100) {
 }
 
 /** Brief directional hit slash + 5px recoil jolt + 180ms rim flash on a struck token. */
-export function playHitSlash(token, { color = 0xe0968f, crit = false } = {}) {
+/** v0.0.934 (Lucas: "B"): Classic's hit: 7 held pictures of a painted cut, and the token at a held place in each. */
+function paintedStrike(token, { crit = false, pool = "body" } = {}) {
+  const gs = canvas.grid?.size ?? 100, size = Math.min(token.w ?? gs, token.h ?? gs), texs = strikeTextures(crit ? "crit" : pool, size / gs);
+  const s = new PIXI.Sprite(texs[0]), w = strikeWidth(size, crit), mesh = token.mesh, fx = claimMeshFx(token);
+  s.anchor.set(0.5, 0.5); s.eventMode = "none"; s.width = s.height = w;
+  addOnTop(s, Z.FLOAT);
+  let joltOn = true;
+  fx.stop = () => { joltOn = false; };   // the next hit takes the token over; this one's pictures still play out
+  runTicker(el => {
+    const i = strikeFrame(el, crit);
+    if (i < 0 || s.destroyed || token.destroyed) { if (joltOn) fx.restore(); if (!s.destroyed) { s.parent?.removeChild(s); s.destroy(); } return false; }
+    if (joltOn && mesh && !mesh.destroyed) { const p = joltAt(token.x ?? 0, token.y ?? 0, fx.rel, STRIKE.jolt[i] * (crit ? 1.4 : 1), 0); mesh.position.set(p.x, p.y); }
+    if (s.texture !== texs[i]) { s.texture = texs[i]; s.width = s.height = w; }
+    const c = token.center ?? { x: (token.x ?? 0) + size / 2, y: (token.y ?? 0) + size / 2 };
+    s.position.set(Math.round(c.x), Math.round(c.y));
+    return true;
+  });
+}
+export function playHitSlash(token, { color = 0xe0968f, crit = false, pool = "body" } = {}) {
   if (!token || token.destroyed || !motionOn()) return;
   const host = hostLayer();
   if (!host) return;
+  if (classicOn()) return paintedStrike(token, { crit, pool });
   const rad = Math.min(token.w ?? 100, token.h ?? 100) * 0.44;
   const col = hexNum(color);
   const g = new PIXI.Graphics();

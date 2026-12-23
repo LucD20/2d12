@@ -111,14 +111,12 @@ console.log("then:", run.data.itemId, "on", run.data.targetName);
 M.onSocket({ type: "rxRunDone", reqId: run.reqId, ok: true, tier: 3, half: null });
 const res = await wait;
 console.log("the moment's answer:", JSON.stringify({ ...res, id: !!res.id }));
-console.log("edited in place, no new message:", created.length === nMsgs, msg.content.startsWith('<div class="twod12 chat rx2 rx-done"'), "| no overlay for it any more (done):", rx.done);
+console.log("edited in place, no new message:", created.length === nMsgs, msg.content.startsWith('<details class="twod12 chat rxr rxr-line"'), "| no overlay for it any more (done):", rx.done);
 await M.noteLanded(res.id, { final: 4, blocked: 5 });
-const line = msg.content.match(/<div class="rx-line"[\s\S]*?<\/button><\/div>/)?.[0] ?? "";
-console.log("the collapsed line:", txt(line), "| faces in resolve order:", [...line.matchAll(/class="rx-av[^"]*" style="[^"]*" aria-label="([^"]*)"/g)].map(m => m[1]).join(", "), "| icons (Font Awesome, v0.0.276):", [...line.matchAll(/class="rx-i (fa-\w+ fa-[\w-]+)/g)].map(m => m[1].split(" ")[1]).join(" "), "| no <svg> in the content:", !msg.content.includes("<svg"));
-console.log("the result chip: struck held, final:", line.match(/rx-out dmg">(.*?)<\/span>/)?.[1]);
-const full = msg.content.match(/<div class="rx-full">[\s\S]*$/)?.[0] ?? "";
-console.log("unfolded: header", txt(full.match(/<div class="rx-hd">[\s\S]*?<\/div>/)?.[0]), "| the map button (v0.0.281, replaces the snapshot):", full.includes('class="rx-hb rx-replay" data-twod12="rxPan"'), "| its labels (drawn on each client, v0.0.276):", [...M.snapshotSvg(rx).matchAll(/font-weight="700" fill="[^"]*">([^<]*)<\/text><\/g>/g)].map(m => m[1]).filter(s => s.includes("·") || s.includes("→")).join(" ; "));
-console.log("the frozen stack:", [...full.matchAll(/<div class="rx-it[^"]*"[\s\S]*?<\/div>/g)].map(m => txt(m[0])).join(" | "), "| no grips:", !full.includes("rx-grip"));
+console.log("the closed line:", txt(msg.content.match(/<summary>([\s\S]*?)<\/summary>/)?.[1]), "| no <svg> in the content:", !msg.content.includes("<svg"));
+const full = msg.content;
+console.log("open, step by step:", [...full.matchAll(/<li class="rxr-st[^"]*"[^>]*>([\s\S]*?)<\/li>/g)].map(m => txt(m[1])).join(" | "));
+console.log("the map button:", full.includes('data-twod12="rxPan"'), "| its labels (drawn on each client, v0.0.276):", [...M.snapshotSvg(rx).matchAll(/font-weight="700" fill="[^"]*">([^<]*)<\/text><\/g>/g)].map(m => m[1]).filter(s => s.includes("·") || s.includes("→")).join(" ; "));
 
 console.log("--- the edge case: the attacker drops before the rest resolve");
 const wait2 = M.damageMoment(kry.actor, { B: { l: 9, n: 0 }, M: { l: 0, n: 0 } }, { uuid: "Actor.ban", strike: true }, true);
@@ -144,9 +142,9 @@ const res2 = await wait2;
 const moved = created.find(m => m.flags?.twod12?.rx?.id === rx2.id);
 console.log("v0.0.278: resolved under the card: a new message at the bottom", moved !== msg2 && created.at(-1) === moved, "| v0.0.347: the live one left a short line:", !msg2.deleted && /class="twod12 chat rx2 rxused"/.test(msg2.content) ? msg2.content.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : "no", "| one message for the moment:", created.filter(m => m.flags?.twod12?.rx?.id === rx2.id).length);
 msg2.content = moved.content;
-console.log("the damage never lands:", res2.never, "| the chips:", [...msg2.content.matchAll(/rx-out (\w+)">([^<]*(?:<s>[^<]*<\/s>[^<]*)?)/g)].map(m => `${m[1]}:${txt(m[2])}`).join(" ; "), "| struck through:", (msg2.content.match(/<s>/g) ?? []).length >= 2);
+console.log("the damage never lands:", res2.never, "| the steps:", [...msg2.content.matchAll(/class="rxr-res ([^"]*)">([\s\S]*?)<\/span>/g)].map(m => `${m[1]}:${txt(m[2])}`).join(" ; "), "| the ending:", txt(msg2.content.match(/rxr-fin[\s\S]*?<\/li>/)?.[0].replace(/^[^>]*>/, "")));
 const dm = src("module/damage.mjs");
-console.log("damage.mjs: never lands empties the damage:", dm.includes("if (r.never) { for (const p of [\"B\", \"M\"]) for (const k of [\"l\", \"n\"]) a[p][k] = 0; await M.noteLanded(rxIds, { never: true, final: 0 }); return 0; }"), "| the final damage and the protection written back:", dm.includes("await M.noteLanded(rxIds[0], { final, blocked: Math.min(rxGained, (Number(a.reduced) || 0) + (Number(g.taken) || 0)) });"));
+console.log("damage.mjs: never lands empties the damage:", dm.includes("if (r.never) { for (const p of [\"B\", \"M\"]) for (const k of [\"l\", \"n\"]) a[p][k] = 0; await M.noteLanded(rxIds, { never: true, final: 0 }); return 0; }"), "| the final damage and the protection written back:", dm.includes("await M.noteLanded(rxIds[0], { final, blocked: Math.min(rxGained, (cuts.some(c => !c.how) ? 0 : Number(a.reduced) || 0) + (Number(g.taken) || 0)), cuts });"));
 ban.actor.system.atZero = false;
 
 console.log("--- result chips");
@@ -198,13 +196,13 @@ console.log("a Turn Log line for a deleted combat is skipped:", await T.logEvent
 console.log("--- v0.0.278 (Lucas tested v0.0.277)");
 console.log("the snapshot's positions are a list (a uuid key would be split by Foundry's flags):", Array.isArray(rx.snap.pos), rx.snap.pos.map(p => p.u.split(".").at(-1)).join(","), "| drawn from it:", (M.snapshotSvg(rx).match(/<circle /g) ?? []).length, "circles");
 const mo3 = src("module/moment.mjs"), ov = src("module/rxoverlay.mjs");
-console.log("resolved: posted again at the bottom (the live copy deleted):", mo3.includes("L.msg = await toBottom(L.msg, st);") && mo3.includes("await msg.delete();"), "| again under a late roll card:", mo3.includes("F2.msg = await toBottom(F2.msg, F2.st);"), "| the overlay above the tokens:", ov.includes("addOnTop(layer, Z.ACTIVE);"));   // v0.0.613 (B2): through the shared helper
+console.log("resolved: posted again at the bottom (the live copy deleted):", mo3.includes("msg: hostId ? null : await toBottom(msg, st)") && mo3.includes("await msg.delete();"), "| again under a late roll card:", mo3.includes("F2.msg = await toBottom(F2.msg, F2.st);"), "| the overlay above the tokens:", ov.includes("addOnTop(layer, Z.ACTIVE);"));   // v0.0.613 (B2): through the shared helper
 
 console.log("--- v0.0.279 (Lucas tested v0.0.278)");
 const svg279 = M.snapshotSvg(rx);
 console.log("the snapshot: no labels on the lines, a numbered pin on each reactor:", [...svg279.matchAll(/<title>(\d\.[^<]*)<\/title>/g)].map(m => m[1]).join(" ; "), "| the damage stays over the target:", /9 → 4/.test(svg279));
 console.log("closer in: a token's radius", M.snapshotLayout({ snap: { gs: 70, pos: [{ u: "a", x: 0, y: 0 }, { u: "b", x: 70, y: 70 }] } }).r, "(was 11 at most)");
-console.log("the frozen stack shows the target's face:", /rx-vs">vs<\/span><span class="rx-av rx-av-m"[^>]*aria-label="Krysta"/.test(msg.content));
+console.log("the report names whom each Reaction was on:", /on Krysta/.test(msg.content));
 // Move back to the last possible square: a path of 6 squares along a row, a watcher next to square 3 (range 1), another far
 const P6 = [0, 1, 2, 3, 4, 5].map(x => ({ x: x * 100, y: 0 }));
 const d = (at, sq) => Math.max(Math.abs(at.x - sq.x), Math.abs(at.y - sq.y)) / 100;
@@ -224,9 +222,9 @@ const pb = src("module/pickbar.mjs"), mo5 = src("module/moment.mjs");
 console.log("the bottom bar takes squares as well as tokens (clicked on the map too):", pb.includes("const toks = o.free ? [] : (o.options ?? []).filter(x => (x.token || x.cells?.length) && !x.off);")   /* v0.0.529: not an option shown off */ && pb.includes("const cellsOf = x => x.cells ?? T.tokenCells(x.token);"), "| Move back opens it when there is a choice:", mo5.includes("if (!toStart && b.start && choices.length > 2)") && mo5.includes('const { pickBar } = await import("./pickbar.mjs");'), "| no Foundry window:", !/DialogV2|Dialog\./.test(mo5));
 
 console.log("--- v0.0.281 (Lucas: \"Ally T1/2/3/not used vs Target\", drop the chat's grid, the overlay's labels overlapped)");
-const rows281 = [...msg.content.matchAll(/<div class="rx-it rx-res[^"]*"[^>]*data-twod12="rxOpen" aria-label="([^"]*)">([\s\S]*?)<\/div>/g)];
+const rows281 = [...msg.content.matchAll(/<li class="rxr-st[^"]*" data-twod12="rxOpen"[^>]*aria-label="([^"]*)">([\s\S]*?)<\/li>/g)];
 console.log("the resolved rows:", rows281.map(m => txt(m[2])).join(" | "), "| a click opens the Action:", rows281.map(m => m[1]).join(" ; "));
-console.log("a result not read yet: an ellipsis pill:", M.rxCardHtml({ v: 2, id: "q", done: true, base: { kind: "move" }, rows: [{ i: 0, state: "use", order: 1, role: "attack", itemName: "OA", targetName: "X", targetImg: "", ap: 1, result: "done", out: {} }] }).includes('rx-out none">\u2026'));
+console.log("a result not read yet: Used:", M.rxCardHtml({ v: 2, id: "q", done: true, base: { kind: "move" }, rows: [{ i: 0, state: "use", order: 1, role: "attack", itemName: "OA", targetName: "X", targetImg: "", ap: 1, result: "done", out: {} }] }).includes('rxr-res off">Used'));
 const ov281 = src("module/rxoverlay.mjs"), mo281 = src("module/moment.mjs");
 console.log("the overlay: no name on the lines, a pin on the reactor, the name on hover:", !ov281.includes("const lb = tag(r.itemName, r.color, NAVY, Math.round(fs * 0.85));\n    const shift") && ov281.includes("const lb = tag(r.itemName"), "| the map button replays the moment where everyone stood:", mo281.includes("if (O.replayOverlay(st, { label: baseChip(st)?.short ?? \"\" }))"));
 console.log("the frozen positions read back:", [...O.frozenPos(rx)].map(([u]) => u.split(".").at(-1)).join(","), "| an old object form too:", [...O.frozenPos({ snap: { pos: { a: { x: 1, y: 2 } } } })].length);
@@ -244,7 +242,7 @@ console.log("confirmed, before Resolve:", rx3b.ready, "| the Cancel still there:
 emitted.length = 0;
 await M.hostAnswer(rx3b.id, -1, "cancel", "gm");
 const r3c = await w3;
-console.log("the GM cancels: nothing resolved:", emitted.filter(e => e.type === "rxRun").length, "| the damage goes on as if nobody reacted:", JSON.stringify(r3c), "| the message:", txt(m3.content.match(/<div class="rx-line"[\s\S]*?<\/button><\/div>/)?.[0]));
+console.log("the GM cancels: nothing resolved:", emitted.filter(e => e.type === "rxRun").length, "| the damage goes on as if nobody reacted:", JSON.stringify(r3c), "| the message:", txt(m3.content.match(/<summary>[\s\S]*?<\/summary>/)?.[0]));
 console.log("a click after it does nothing:", (await M.hostAnswer(rx3b.id, -1, "resolve", "gm"), emitted.filter(e => e.type === "rxRun").length));
 const w4 = M.damageMoment(kry.actor, { B: { l: 9, n: 0 }, M: { l: 0, n: 0 } }, { uuid: "Actor.ban", strike: true }, true);
 await tick();

@@ -2,8 +2,7 @@ the block: Ogre Chieftain gains Guard 6 . Orc Warrior is Pushed 1. | none: ""
 Guard and forced movement go through it: true true | the GM writes another user's card: true
 granted first: true | no uses-left card: true
 No Reactions line: No Reactions: Sylwen 's [Overwatch]: no AP
-used line: Reactions: Aveline uses Rebuke → Orc Warrior. | Reactions: none used.
-the triggering card reprinted after a Trigger's chain: true | settings: true
+the report goes under the triggering card (v0.0.930): true | settings: true
 Double Shot's list: Weapon Attack: Ogre Chieftain Weapon Attack: Bandit Thug Cancel | each targets its creature: true | no label: true
 breakdown: 13 6 6 7 7 +2 Weapon Total 15 Applied: Killer's Focus | Applied is a link: true
 the Damage button used: true | the Save condensed once rolled: false
@@ -11,5 +10,4 @@ Rally's lines: true | a Heal button where Damage would be: true
 several marks on one token: true
 Doubles in gold: true | none without: true
 grant order: Thug, Ogre | the bar targets: true
-in-place reaction chain replaces reprint: true | dead reprint hooks removed: true
-the used line as a title bar: Reactions Aveline uses Rebuke → Ogre Chieftain true
+no list written into a card any more: true | dead reprint hooks removed: true

@@ -1533,7 +1533,7 @@ async function saveCardHtml(st) {
     const mid = res ? `<span class="shield small ${res.total >= dc ? "win" : "lose"}"><b class="rtotal">${res.total}</b><small class="vsdc">DC ${dc}</small></span>` : `<button type="button" data-twod12="saveRoll" data-idx="${i}">${esc(attr)}</button>`;
     return `<div class="srow"><span class="sname"><i class="fa-solid fa-crosshairs"></i> ${esc(r.name)}</span>${mid}<span class="sdmg ${res ? `t${res.tier}` : ""}">${res ? dmgCellHtml(res) : ""}</span></div>${extraLineHtml(res)}${res ? diceRowHtml(res.dice, res.tier) : ""}`;
   }).join('<hr class="sep">');
-  return `<div class="twod12 chat action savecard" style="${st.color ? cardVars(st.color) : ""}">${cardHead(`${attr} Save`, "", `<span class="apmark">DC ${dc}</span>`)}${traits}
+  return `<div class="twod12 chat action savecard" style="${st.color ? cardVars(st.color) : ""}">${cardHead(`${attr} Save`, "", `<span class="apmark dmgtag">DC ${dc}</span>`)}${traits}
     <div class="orn">&#10022; &#10022; &#10022;</div><table class="tiers">${rows.join("")}</table><div class="orn">&#10022;</div><div class="stargets"><div class="srow sthead"><span class="sname"><button type="button" class="tgt" data-twod12="retargetSave" aria-label="Retarget"><i class="fa-solid fa-bullseye"></i></button> Name</span><span class="scol">Save</span><span class="scol r">Damage</span></div>${targets || "<i>No targets</i>"}</div></div>`;
 }
 
@@ -1831,7 +1831,7 @@ export { areaIds as saveAreaIds };
 async function saveInterrupts(msg, actor, cfg, fromList) {
   try {
     const by = msg.getFlag?.("twod12", "action")?.actorUuid ?? cfg.actorUuid ?? "";
-    await (await import("./moment.mjs")).saveMoment(actor, { fromUuid: by, traits: [...(fromList ?? [])], label: `${TWOD12.attributes[cfg.attr] ?? ""} Save`.trim() });
+    await (await import("./moment.mjs")).saveMoment(actor, { fromUuid: by, traits: [...(fromList ?? [])], label: `${TWOD12.attributes[cfg.attr] ?? ""} Save`.trim(), msgId: msg?.id ?? "" });
   } catch (e) { console.warn("twod12 | the would-Save moment", e); }
 }
 /** v0.0.556: Roll all pending owned targets on a Save card in one click (no N modal dialogs). */

@@ -75,7 +75,7 @@
   {{!-- the Attributes (a click rolls the Check; the Vs. Defense under it) and the Modifiers with their Save DC --}}
   <div class="ps2-tiles m{{pc.mods.length}}">
     {{#each pc.attrs}}<button type="button" class="ps2-tile" data-action="rollAttr" data-key="{{key}}"><span>{{label}}</span><b>{{value}}</b><small>Vs. {{vs}}</small></button>{{/each}}
-    {{#each pc.mods}}<div class="ps2-tile mod{{#if @first}} gap{{/if}}"><span>{{tile}}</span><b>{{value}}</b><small>{{dc}}</small></div>{{/each}}
+    {{#each pc.mods}}<div class="ps2-tile mod{{#if @first}} gap{{/if}}" data-key="{{key}}"><span>{{tile}}</span><b>{{value}}</b><small>{{dc}}</small></div>{{/each}}
   </div>
   {{#if pc.modConflict}}<div class="ps2-note">{{pc.modConflict}}</div>{{/if}}
 

@@ -1,0 +1,9 @@
+/* Foundry's own reset, which the page does not have */
+*, *::before, *::after { box-sizing: border-box; }
+/* The page around the window, and what Foundry's own CSS gives a window (its border, its scroll). Not the system's. */
+body { margin: 0; padding: 24px; background: #6f6a62; }
+.mk-win > .application { border: 1px solid #000; box-sizing: border-box; }
+.mk-win > .application > .window-content { display: block; overflow: hidden auto; scrollbar-width: thin; }
+.mk-win .ps-main::after { content: ""; display: block; height: 20px; }
+/* Font Awesome Pro is not in the repository: line drawings stand in for the tabs' icons */
+.mk-ti { display: inline-flex; } .mk-ti svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }

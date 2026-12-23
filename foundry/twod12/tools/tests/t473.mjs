@@ -19,7 +19,7 @@ console.log("--- E2 Option A: impactfx audio removed & rollaudio crisp damage ti
 const ifx = src("module/impactfx.mjs"), ra = src("module/rollaudio.mjs"), ran = src("module/rollanim.mjs");
 console.log("impactfx sounds silenced:", ifx.includes("export function playStoneCrash() {}") && ifx.includes("export function playSlashHit() {}") && ifx.includes("export function playHealSwell() {}"));
 console.log("rollaudio dmgTick/dmgExplode/dmgTotal:", ra.includes('cue === "dmgTick"') && ra.includes('cue === "dmgExplode"') && ra.includes('cue === "dmgTotal"'));
-console.log("rollanim uses dmgTick/dmgExplode/dmgTotal:", ran.includes('playRollCue(isBoom ? "dmgExplode" : "dmgTick"') && ran.includes('playRollCue("dmgTotal")'));
+console.log("rollanim uses dmgTick/dmgExplode/dmgTotal:", ran.includes('snd.cue(isBoom ? "dmgExplode" : "dmgTick"') && ran.includes('snd.cue("dmgTotal")'));
 
 console.log("--- E3 Option A: two-column Encounter Builder");
 const eb = src("module/encounterbuilder.mjs"), idCss = src("styles/items-dialogs.css");

@@ -24,4 +24,4 @@ console.log("one target:", ac.includes("rollsAtOthers && targetToken && !isAreaA
 console.log("the book says it:", fs.readFileSync(ROOT + "../../book/rules-src/03-movement.md", "utf8").includes("An Action with an Area doesn't take this Bane"));
 
 console.log("--- (3) the Reactions message with no message left");
-console.log("rewrite returns at once:", src("module/moment.mjs").includes("async function rewrite(F2) { if (!F2?.msg) return;"));
+console.log("rewrite returns at once:", src("module/moment.mjs").includes("if (!F2?.msg?.update) return;"));

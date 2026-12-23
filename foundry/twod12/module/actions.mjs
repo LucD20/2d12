@@ -2179,7 +2179,7 @@ export async function useAction(actor, item, opts = {}) {
       const tiers = {};
       if (mres) for (const r of mres) tiers[r.uuid] = Number(r.chk?.tier) || 0;
       else if (targets[0]?.uuid) tiers[targets[0].uuid] = Number(tier) || 0;
-      M.strikeMoment(actor, targets, { traits: [...useTraits], tiers, name: item.name, slug: actionSlugOf(item) });   // v0.0.781: the trigger reads its Rules name
+      M.strikeMoment(actor, targets, { traits: [...useTraits], tiers, name: item.name, slug: actionSlugOf(item), msgId: cmsg?.id ?? "" });   // v0.0.781: the trigger reads its Rules name
     }
     if (basicKey === "stand" && selfToken?.document) M.moveMoment(selfToken.document, null, null, { stand: true });
   } catch (e) { console.warn("twod12 | Reactions", e); }

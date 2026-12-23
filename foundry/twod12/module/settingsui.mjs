@@ -71,6 +71,17 @@ export const SETTINGS_GROUPS = [
     ]
   },
   {
+    id: "sound",
+    who: "world",
+    label: "Sound",
+    icon: "fa-solid fa-guitar",
+    desc: "",
+    defaultOpen: false,
+    keys: [
+      "rollSounds"
+    ]
+  },
+  {
     id: "world",
     who: "world",
     label: "World tools",
@@ -141,11 +152,12 @@ export const SETTINGS_GROUPS = [
   {
     id: "text",
     who: "client",
-    label: "Cards and text",
+    label: "Look, cards and text",
     icon: "fa-solid fa-font",
     desc: "",
     defaultOpen: false,
     keys: [
+      "look",
       "highlightTraits",
       "tooltipDelay",
       "designerMode"
@@ -165,7 +177,8 @@ export const RELOAD_STATUS = {
   hideEnemyDefenses: "next",
   hideTargetDetails: "next",
   highlightTraits: "next",
-  designerMode: "next"
+  designerMode: "next",
+  rollSounds: "next"
 };
 
 /** Classify any `twod12` setting key into its category, sort order, and reload timing. */

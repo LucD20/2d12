@@ -4,9 +4,9 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 **Keep this file to one screen: at most 55 lines and 4,500 characters.** Replace a line when it stops being true; never add a dated entry on top. What a version did is its changelog entry (`foundry/twod12/docs/reference.md`). This file as it stood until 2026-12-09, word for word: `archive/old-notes/HANDOFF-to-2026-12-09.md` (before that: `HANDOFF-to-2026-11-25.md`).
 
-## Now (2026-12-22)
+## Now (2026-12-23)
 
-- **Foundry v0.0.922** (`main`, unreleased): Party 1 automated (`foundry/party1-auto-plan.md`; 862-879); 865-881 notes; 882 class pages; 887-902 Ash Cult, armor, checklist; 904 Build; 905 Spells; 907 icons; 908 Magic; 909 legal PCs; 911 colors; 914 tabs; 915 fixes; 919 Build lines; 921 width; 922 Kine Blast lock. Old worlds: 793, 852, 862, 904, 922.
+- **Foundry v0.0.935** (`main`): Party 1 automated (`foundry/party1-auto-plan.md`; 862-879); 887-902 Ash Cult, armor, checklist; 904 Build; 908 Magic step; 909 legal PCs; 922 light, Kine lock (unreleased); 924 icons; 926, 932, 934 looks; 933 area height; 935 guitar. **Behind the book:** `foundry/foundry-backlog.md`, THE CLASS PAGES' SYNC (next). Old worlds: 793, 852, 862, 904, 922.
 - **The token trim** (2026-12-09, `token-trim-plan.md`): CLAUDE.md a short core plus `.claude/rules/*.md`; the doc-budget test keeps sizes.
 - **Next:** icons for the Basic Actions, Weapon Techniques and NPCs; Fights 1 and 3 of the kit; the Settings window; checklist "Now" (sittings A-C, `foundry/checklist-triage.md`); n850-n857; the movement checks (n829-n842; n896's ruler), n843, n848, then step 10's rest (`foundry/move-audit.md`); core theme.
 - **The book:** Chapters 1 to 9 (Core Rules), 10 Magic (a trial), 11 Folk, 12 Paladin, 13 Archer, the Sorcerer, Scoundrel, Party 1's Weaponmaster, Kineticist, Witch, Talents, 14 Bestiary, 15 Gear. Only Stage 0 (levels 1 to 3) is written. Twelve HTML documents. The build: 0 unresolved refs.
@@ -22,7 +22,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 ## Known to be broken or behind
 
 - The card gallery's reference shots predate the UI overhaul: all 98 differ (`node tools/gallery/shoot.mjs --update` once the look is settled).
-- The SIM (`book/ruler/sim/`) is frozen on the old Bestiary's tables and the old economy (its README, "Known to be behind"); the deterministic Ruler is live on today's rules.
+- The SIM (`book/ruler/sim/`) is frozen on the old Bestiary's tables and the old economy (its README); the deterministic Ruler is live.
 - Three creature cards leave something by hand: Pass Through, Hurled Goblin, Crushing Grip (`foundry/automation-ratings.md`).
 
 ## Which file is current, by topic

@@ -10,9 +10,9 @@ Lock & Loose (its crossbow, unloaded): Crossbow | Weapon Attack (only the crossb
 loaded again: - -
 --- labels
 Smite                1/2 | On your turn | Round
-Lock & Loose         1AP | On your turn | Round
+Lock & Loose         1 AP | On your turn | Round
 Divine Retribution   2/3R | Reactions | Encounter
-Divine Surge         0AP | 0 AP | Round
+Divine Surge         0 AP | 0 AP | Round
 Miraculous Recovery  2/3 | On your turn | Daily 1/1
 Miraculous Recovery  2/3 | On your turn | Daily 0/1
 --- groups and orders (custom order: Divine Surge, Smite)

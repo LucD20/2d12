@@ -14,7 +14,7 @@ placeDock floats it instead of hiding it: true | dockInfo says whether it is dra
 --- 4. the R? on the combat strip goes when the passed moment's message is deleted
 true
 --- 5. the Triggered line takes the Interface's theme
-the chain under a card: theme-dark themed twod12-rx-chain | the console's report: true
+the chain under a card: chat rxr theme-dark themed twod12 | the console's report: true
 --- 6 and I2. the Reaction window: its title whole, dragged per client
 the title wraps: true | the handle: true
 kept on screen: {"left":8,"top":672} {"left":400,"top":200} | a client setting, a double-click back: true

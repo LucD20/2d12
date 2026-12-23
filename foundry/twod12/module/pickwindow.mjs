@@ -21,8 +21,10 @@ export function segRowHtml(row) {
 }
 
 /** Pure: structured choice rows (icon + title + visible subline + right tag), avoiding .cw-seg's nowrap. */
+/** Pure: the class of a tag that is a cost ("1 AP", "2/3 AP", "Free", "1R"): the cost chip of primitives.css. "" for any other tag. */
+export const costCls = tag => (/^\d+(?:(?:\/|, | or )\d+)*\s?R$/.test(String(tag ?? "")) ? " ap rx" : /^(?:\d+(?:(?:\/|, | or )\d+)*\s?AP|free)$/i.test(String(tag ?? "")) ? " ap" : "");
 export function choiceListHtml(choices, rowKey = "one") {
-  const row = o => `<button type="button" class="pw-opt${o.cls ? ` ${esc(o.cls)}` : ""}${o.on ? " on" : ""}" data-key="pick:${esc(rowKey)}:${esc(o.k)}" data-row="${esc(rowKey)}" data-k="${esc(o.k)}" aria-pressed="${!!o.on}"${o.off ? " disabled" : ""}>${o.icon ? `<span class="pw-oic"><i class="${esc(o.icon.includes(" ") ? o.icon : `fa-solid ${o.icon}`)}" aria-hidden="true"></i></span>` : ""}<span class="pw-obody"><span class="pw-otitle">${esc(o.l)}</span>${o.sub ? `<span class="pw-osub">${highlightText(esc(o.sub))}</span>` : ""}</span>${o.tag ? `<span class="pw-otag">${esc(o.tag)}</span>` : ""}</button>`;
+  const row = o => `<button type="button" class="pw-opt${o.cls ? ` ${esc(o.cls)}` : ""}${o.on ? " on" : ""}" data-key="pick:${esc(rowKey)}:${esc(o.k)}" data-row="${esc(rowKey)}" data-k="${esc(o.k)}" aria-pressed="${!!o.on}"${o.off ? " disabled" : ""}>${o.icon ? `<span class="pw-oic"><i class="${esc(o.icon.includes(" ") ? o.icon : `fa-solid ${o.icon}`)}" aria-hidden="true"></i></span>` : ""}<span class="pw-obody"><span class="pw-otitle">${esc(o.l)}</span>${o.sub ? `<span class="pw-osub">${highlightText(esc(o.sub))}</span>` : ""}</span>${o.tag ? `<span class="pw-otag${costCls(o.tag)}">${esc(o.tag)}</span>` : ""}</button>`;
   return `<div class="pw-choices">${choices.map(row).join("")}</div>`;
 }
 

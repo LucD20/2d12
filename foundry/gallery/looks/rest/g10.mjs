@@ -1,0 +1,30 @@
+// Group 10: the builders. Create Button (builder.mjs builderHtml: written words, a picked kind), Generate Action (genwindow.mjs genHtml, its list
+// and card filled as its _refresh does), the Encounter Builder (encounterbuilder.mjs, the window's own _renderHTML) and the NPC Builder tab
+// (npcbuildertab.mjs nbFormHtml / nbAssessHtml inside the sheet's wrapper).
+import { draw, ready, win, enrichHTML, asItem, item } from "./lib2.mjs";
+const BB = await import("../../../twod12/module/builder.mjs"), GW = await import("../../../twod12/module/genwindow.mjs"), GC = await import("../../../twod12/module/gencard.mjs"), AC = await import("../../../twod12/module/actioncard.mjs");
+const EB = await import("../../../twod12/module/encounterbuilder.mjs"), NB = await import("../../../twod12/module/npcbuildertab.mjs");
+async function builder(s, recent = []) { const read = BB.wordsToButtons(s.words), o = BB.builderOutput(s, read); const html = o.cmd && !o.problem ? await enrichHTML(o.cmd) : ""; return win("Create Button", "twod12 twod12-styled twod12-builder", `<div class="bb-root">${BB.builderHtml(s, read, { ...o, html }, recent)}</div>`, { w: 640 }); }
+await draw("bb-words", "Create Button, written like a card: the text box, the common ones, what was read, the buttons, Recent, the footer", () => builder({ ...BB.newBuilderState(), src: "words", words: "Pushed 2; Vulnerable 2 (EoT); Appeal Save, DC 15; frobnicate" }, ["@Check[body|dc:13]", "@Damage[2d6|pool:resolve|type:Ho]"]));
+await draw("bb-save", "Create Button, a picked kind (Save): the kinds, the segments, steppers, the three Tiers, the help on", () => builder({ ...BB.newBuilderState(), type: "save", attr: "appeal", dcMode: "set", dc: 15, boon: 1, traits: ["fear"], t1: "[R] 1d8 Ho; Pushed 2", t2: "[R] 1d4 Ho", t3: "", help: true }));
+await draw("bb-dmg", "Create Button, Damage with two lines; nothing to send yet (Copy and Send disabled)", () => builder({ ...BB.newBuilderState(), type: "damage", drows: 2, f1: "", p1: "vigor", s1: "Fi", f2: "1d6", p2: "resolve", n2: true }));
+async function gen(text, target, help = false) {
+  const card = GC.parseCard(text), { system, notes } = GC.cardSystem(card, null);
+  let cardHtml = ""; try { cardHtml = text.trim() ? await AC.buildActionCard(asItem({ id: "tmp", name: card.name || "New Action", type: "action", system }), { use: false }) : ""; } catch (e) { cardHtml = `<div class="warnline">No preview: ${e.message}</div>`; }
+  const html = GW.genHtml({ text, target, help }).replace('data-gc-read aria-live="polite">', m => m + GW.readHtml(card, text.trim() ? system : null, notes)).replace("data-gc-card>", m => m + cardHtml);
+  return win("Generate Action: Grave Wisp", "twod12 twod12-styled twod12-builder twod12-gencard", `<div class="gc-root">${html}</div>`, { w: 980, h: 760 });
+}
+await draw("gc", "Generate Action: the card as text, what was read (one line not read), the card it makes, the footer", () => gen(GW.SAMPLE.replace("Tier 3: No effect.", "Tier 3: No effect.\nAfterglow: lingers"), "Create on Grave Wisp"));
+// the Encounter Builder: its own _renderHTML on a made-up world
+const npc = (id, name, cv, isMinion = false) => ({ id, name, type: "npc", system: { cv, isMinion } });
+game.actors = [npc("o", "Orc Warrior", 100), npc("g", "Goblin Sneak", 25, true), npc("c", "Ogre Chieftain", 400), npc("w", "Grave Wisp", 150)]; game.actors.get = id => game.actors.find(a => a.id === id);
+await draw("eb", "Encounter Builder: the score and its band, the meter, the enemies with their steppers, the ranks, the world's NPCs", async () => { const a = new EB.EncounterBuilderWindow(); a.nPcs = 4; a.entries = [{ key: "act:o", name: "Orc Warrior", cv: 100, rank: "standard", minion: false, qty: 2 }, { key: "act:g", name: "Goblin Sneak", cv: 25, rank: "minion", minion: true, qty: 6 }, { key: "act:c", name: "Ogre Chieftain", cv: 400, rank: "elite", minion: false, qty: 1 }]; return win("Encounter builder", "twod12 twod12-styled pickwin twod12-eb", (await a._renderHTML()).outerHTML, { w: 680 }); });
+await draw("eb-0", "Encounter Builder, empty", async () => { const a = new EB.EncounterBuilderWindow(); a.nPcs = 4; a.entries = []; return win("Encounter builder", "twod12 twod12-styled pickwin twod12-eb", (await a._renderHTML()).outerHTML, { w: 680 }); });
+// the NPC Builder tab: the sheet's wrapper is copied from templates/actor-sheet-pc.hbs (the tab's lines); the form and the Assess line are live
+const sys = { role: "standard", level: 2, vigor: 28, resolve: 14, damageRating: 2, armorDef: 14, wardDef: 12, arms: 3, power: 1, speed: 5, cv: 100, cvComputed: 104, cvTyped: 100, cvParts: { health: 0.3, damage: 0.28, ad: 0.14, wd: 0.08, arms: 0.1, power: 0.04, speed: 0.06 }, attributesBase: { body: 3, mind: 0, appeal: 0, instinct: 1 }, size: 3, reachBase: 1, steadiness: 1, ticks: 3, assess: { dc: 13, skills: [{ key: "arcana", dc: 13 }] }, npcRole: "" };
+const acts = ["Backhand", "Weapon Attack"].map(n => item(n)).filter(Boolean);
+await draw("nb", "NPC Builder tab (inside the NPC sheet): the name and CV, the rank, the ratings' cells, the Attributes' band, tags, Knowledge", async () => {
+  const m = NB.nbModel(sys, { name: "Orc Warrior", items: acts.map(i => ({ id: i.id, name: i.name, kind: i.system.reaction ? "reaction" : "action", frequency: "atwill", freqLabel: "At-will", ap: 1, cost: "1 AP" })), cards: [], rw: [], rwTypes: [{ key: "Fi", label: "Fire" }, { key: "Co", label: "Cold" }], tags: { have: [{ key: "orc", label: "Orc" }], add: [{ key: "undead", label: "Undead" }] }, parsed: {} });
+  return win("Orc Warrior", "twod12 twod12-actor", `<form class="twod12 sheet pcs ps2 npc"><div class="tab active" data-tab="builder" style="display:block"><div class="nbr"><div class="nb-pvbar"><button type="button" class="nb-btn" data-action="nbPreview" aria-pressed="false">Preview</button></div><div class="nbr-form">${NB.nbFormHtml(m)}<h2 class="nb-h">Knowledge</h2><dl class="nb-rl ed"><div class="ck"><dt>Common knowledge</dt><dd><div class="editor-content">Orcs raid in warbands and hold a grudge.</div></dd></div>${NB.nbAssessHtml(m)}</dl></div></div></div></form>`, { w: 720 });
+});
+await ready();

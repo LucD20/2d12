@@ -2,12 +2,13 @@ import { registerAuraHooks } from "./aura.mjs";
 import { registerDownHooks } from "./down.mjs";
 import { registerConditionRules } from "./conditions.mjs";   // v0.0.314 (pack AU): Frightened, Dazed, Bleed, Grabbed
 import { registerZoneHooks } from "./zone.mjs";   // v0.0.261 (Consecrated Ground)
-import { rxRender, rxClick, registerReactionSettings, registerMomentHooks, closeStale } from "./moment.mjs";   // v0.0.272 (pack RX): the Reactions message
+import { rxRender, rxClick, canPan, registerReactionSettings, registerMomentHooks, closeStale } from "./moment.mjs";   // v0.0.272 (pack RX): the Reactions message
 import { registerLeanHooks } from "./lean.mjs";
 import { registerLeanBar } from "./leanbar.mjs";   // v0.0.843 (the Lean redesign)
 import { registerMasteryHooks } from "./mastery.mjs";
 import { registerChatScroll } from "./chatscroll.mjs";   // v0.0.343
 import { registerFearLine } from "./fearline.mjs";   // v0.0.345
+import { renderReports } from "./rxreport.mjs";   // v0.0.930: the Reactions report under a card
 import { renderFollow, renderDamageUsed, registerDamageUsed, addHealButton } from "./followup.mjs";
 import { registerChecklist, startChecklist } from "./checklist.mjs";   // v0.0.425
 import { registerZoneTip } from "./zonetip.mjs";   // v0.0.350   // v0.0.347
@@ -32,6 +33,7 @@ import { registerInitiativeSettings, registerInitiativeSocket } from "./initwind
 import { registerArmorHooks } from "./armor.mjs";
 import { registerFloatText } from "./floattext.mjs";
 import { registerRollAnim } from "./rollanim.mjs";
+import { registerRiffs } from "./riffs.mjs";
 import { registerTriggerFx } from "./triggerfx.mjs";
 import { registerImpactFx } from "./impactfx.mjs";
 import { registerAreaVisuals } from "./areavisuals.mjs";
@@ -83,7 +85,7 @@ import { bindInitCard } from "./initcard.mjs";
 import { registerRefresh, refreshFromCompendium, askRefresh } from "./refresh.mjs";
 import { GROUPS } from "./config.mjs";
 import { registerDragCopy } from "./drag.mjs";
-import { registerTheme } from "./theme.mjs";
+import { registerTheme, LOOKS, applyLook, lookChanged } from "./theme.mjs";
 import { frameMessage } from "./chatframe.mjs";
 import * as HUD from "./hud.mjs";
 import { registerSettingsUi } from "./settingsui.mjs";
@@ -149,6 +151,7 @@ Hooks.once("init", () => {
   game.settings.register("twod12", "auraOutlines", { name: "Aura outlines in combat", hint: "Off: an Aura shows only while you hover its token.", scope: "client", config: true, type: Boolean, default: true });
   registerFloatText();
   registerRollAnim();
+  registerRiffs();
   registerTriggerFx();
   registerImpactFx();
   registerAreaVisuals();
@@ -261,6 +264,8 @@ Hooks.once("init", () => {
   // v0.0.293 (Lucas): the roll dialog's average damage and chance of each Tier, under each Tier
   game.settings.register("twod12", "rollDialogStats", { name: "Averages and Tier odds in the roll window", hint: "While enemy Defenses are hidden, players see only the averages.", scope: "world", config: true, type: String, choices: { all: "Everyone", gm: "GM only", none: "Hidden" }, default: "all" });
   game.settings.register("twod12", "hideTargetDetails", { name: "Hide targets' damage details from players", hint: "Hides Weak, Resist, Immune, Guard and damage taken on players' damage cards. Bloodied and Strained stay visible.", scope: "world", config: true, type: Boolean, default: false });
+  game.settings.register("twod12", "look", { name: "Look", hint: "Classic: painted icons, leather and bronze on the sheets, the HUD and the chat cards.", scope: "client", config: true, type: String, choices: LOOKS, default: "modern", onChange: v => lookChanged(v) });   // v0.0.926
+  applyLook();
   game.settings.register("twod12", "highlightTraits", { name: "Color game words in cards", hint: "Attributes, Modifiers, Boons and Banes, traits and damage subtypes.", scope: "client", config: true, type: Boolean, default: true });
   game.settings.register("twod12", "skipDefeatedDefaulted", { scope: "world", config: false, type: Boolean, default: false });
   CONFIG.Actor.dataModels = { character: CharacterData, npc: NpcData };
@@ -395,7 +400,7 @@ Hooks.on("renderChatMessageHTML", collapsibleCards);
 // (the right-click menu still deletes it)
 // v0.0.617 (Lucas, checklist v0.0.616 judge-down-line, image 1): a trigger card once used or skipped is one such line too (the frame put the name,
 // "To:" and the time inside its one-line flex row, which squeezed its text into a tall empty-looking card)
-Hooks.on("renderChatMessageHTML", (msg, html) => { try { const el = html?.[0] ?? html, c = el?.querySelector?.(".message-content"); if (c && c.children.length === 1 && (c.firstElementChild.classList.contains("sysline") || c.firstElementChild.classList.contains("turnend") || c.firstElementChild.classList.contains("cc-trigger-settled")) && !c.textContent.replace(c.firstElementChild.textContent, "").trim()) el.classList.add("twod12-bare"); } catch (e) { /* cosmetic */ } });
+Hooks.on("renderChatMessageHTML", (msg, html) => { try { const el = html?.[0] ?? html, c = el?.querySelector?.(".message-content"); if (c && c.children.length === 1 && (c.firstElementChild.classList.contains("sysline") || c.firstElementChild.classList.contains("turnend") || c.firstElementChild.classList.contains("rxr-line") || c.firstElementChild.classList.contains("cc-trigger-settled")) && !c.textContent.replace(c.firstElementChild.textContent, "").trim()) el.classList.add("twod12-bare"); } catch (e) { /* cosmetic */ } });
 // v0.0.283 (pack chat-cards): the new cards are drawn for each viewer from their model (chatcards.mjs); Designer mode's marks on the older cards
 function ccRender(msg, html) {
   const el = html instanceof HTMLElement ? html : html?.[0];
@@ -430,7 +435,7 @@ Hooks.on("getChatLogEntryContext", (_app, items) => { try { items.push(rollAgain
 Hooks.on("twod12.escalationChanged", async actor => { if (!game.user.isActiveGM) return; try { const { applyReachedEffects } = await import("./automation.mjs"); await applyReachedEffects(actor); } catch (e) { console.warn("twod12 | the rung's effects", e); } });
 Hooks.on("renderChatMessageHTML", (msg, html) => { import("./startstack.mjs").then(m => m.bindStartStack(msg, html)).catch(() => {}); });   // v0.0.345: the start-of-the-encounter stack
 Hooks.on("renderChatMessageHTML", (msg, html) => { import("./automation.mjs").then(m => m.bindTriggerCard(msg, html)).catch(() => {}); });   // v0.0.604: Direction 3 trigger chat cards
-Hooks.on("renderChatMessageHTML", (msg, html) => { try { renderFollow(msg, html); renderDamageUsed(msg, html); addHealButton(msg, html); } catch (e) { console.warn("twod12 | follow-ups", e); } });   // v0.0.347: follow-ups inside their card; the Damage button used
+Hooks.on("renderChatMessageHTML", (msg, html) => { try { renderFollow(msg, html); renderReports(msg, html, canPan); renderDamageUsed(msg, html); addHealButton(msg, html); } catch (e) { console.warn("twod12 | follow-ups", e); } });   // v0.0.347: follow-ups inside their card; the Damage button used
 Hooks.on("renderChatMessageHTML", bindInitCard);   // v0.0.206: the Initiative card's rows open on click
 Hooks.on("renderChatMessageHTML", chatChips);   // v0.0.180: no line between trait groups at the start or end of a wrapped row
 // v0.0.177: a light of size N reaches an N Emanation (the half square Foundry leaves out is added), and Regions snap to whole squares.

@@ -6,11 +6,25 @@
 // Phase 2.5 De-Rigging Pass: universal renderApplicationV2 theme propagation + body-mounted portal theme sync.
 import { ensureWindowTheme } from "./sheetmodel.mjs";
 
-const PORTAL_SEL = "#twod12-stack, .twod12-hud, #twod12-carousel, .twod12-dock, .twod12-toolbox, .twod12-pickbar, .twod12-timebar, #twod12-effects, .twod12-fxtip, .twod12-zonetip, #twod12-lightlevel, #twod12-lightpop, #twod12-apfloat, #twod12-movetag, .twod12-linebar, #twod12-targeting, #twod12-movebar, .twod12-rollanim-layer, .twod12-trig-feed, .twod12-unconscious-veil, .twod12-tests, .twod12-hudcard";
+const PORTAL_SEL = "#twod12-stack, .twod12-hud, #twod12-carousel, .twod12-dock, .twod12-toolbox, .twod12-pickbar, .twod12-timebar, #twod12-effects, .twod12-fxtip, .twod12-zonetip, #twod12-lightlevel, #twod12-lightpop, #twod12-apfloat, #twod12-movetag, .twod12-linebar, .twod12-areaside, #twod12-targeting, #twod12-movebar, .twod12-rollanim-layer, .twod12-trig-feed, .twod12-unconscious-veil, .twod12-tests, .twod12-hudcard";
 const WIN_SEL = ".twod12, .twod12-actor, .twod12-styled, .classwin, .pickwin, .ckwin, .enclog-app, .dmgreport-win, .clockwin, .twod12-height, .twod12-areaheight";
 
 /** Pure: the classes <html> carries (the theme is Foundry's now; the argument is ignored, kept for old callers). */
 export const themeClasses = () => ["twod12-type"];
+
+/** v0.0.926 (Lucas: a "Modern/Classic" version): the player's look, one class on <html>. Modern has none; Classic is look-classic, which styles/look-classic.css
+ *  paints and look-classic-tokens.css sizes. The markup and the layout are the same in both (STYLE-MAP.md section 7). */
+export const LOOKS = { modern: "Modern", classic: "Classic" };
+export const lookNow = () => { try { return game.settings.get("twod12", "look") === "classic" ? "classic" : "modern"; } catch (e) { return "modern"; } };
+export function applyLook(look = lookNow(), root = globalThis.document?.documentElement) { root?.classList?.toggle("look-classic", look === "classic"); }
+/** The setting changed: this page and every window popped out of it, at once. */
+export function lookChanged(look) {
+  applyLook(look);
+  for (const a of globalThis.foundry?.applications?.instances?.values?.() ?? []) {
+    const doc = a?.element?.ownerDocument;
+    if (doc && doc !== globalThis.document) applyLook(look, doc.documentElement);
+  }
+}
 
 /** Put the class on <html> and take off the old theme classes (a world that ran an earlier version). */
 export function applyTheme(_theme, root = globalThis.document?.documentElement) {
@@ -29,6 +43,7 @@ export function registerTheme() {
       try {
         if (el?.ownerDocument && el.ownerDocument !== globalThis.document) {
           applyTheme(null, el.ownerDocument.documentElement);
+          applyLook(lookNow(), el.ownerDocument.documentElement);
         }
         if (el?.matches?.(WIN_SEL)) {
           ensureWindowTheme(el);
@@ -64,9 +79,7 @@ export function interfaceTheme(body = globalThis.document?.body, _prefersLight =
   }
   return "dark";
 }
-// v0.0.597 (playtest 20, 4-triggered.png: a white "Triggered" line in dark mode): the Reaction chain is written after a card, outside it
-// (moment.mjs attachReactionChain), so it carries the Interface's theme itself, as the cards do
-const CHAT_THEMED = ".twod12.chat, .twod12-rx-chain";
+const CHAT_THEMED = ".twod12.chat";
 export function themeChatCards(root, theme = interfaceTheme()) {
   const cards = root?.matches?.(CHAT_THEMED) ? [root] : [...(root?.querySelectorAll?.(CHAT_THEMED) ?? [])];
   for (const el of cards) {

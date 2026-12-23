@@ -80,9 +80,69 @@ Expect: Each Frequency's heading fades from its color, with its line in that col
 
 ## 2. Light Mode
 
+### n935-guitar · v0.0.935 · Guitar on the rolls
+Do: As the GM, in 2d12 Settings, Table, Sound, set Roll sounds to Guitar and save, with a second client open. Turn on the roll animation. Attack an **Orc Warrior** with **Aveline (level 1)** a few times and roll the damage; then have the orc attack her. Turn the roll animation off and attack again. On the second client turn off Hit and collision sounds. Set Roll sounds back to Steel and leather.
+Expect: Both clients hear a guitar note on each number and a riff on the result: Aveline's set, and a darker one for the orc. The tally stays until the riff fades, and it isn't cut off. With the animation off only the result plays, after the 3D dice stop. The second client goes silent. Steel and leather sounds as before.
+
+### n934-column · v0.0.934 · Many texts on one token
+Do: On **Aveline (level 1)**, use Shield of Faith on herself. Then select an **Orc Warrior** and switch on Prone, Slowed, Dazed and Weakened quickly in the Token HUD while another client applies damage to it. Switch them all off again.
+Expect: Shield of Faith and its Guard stand one above the other, never on top of each other. On the orc, each new line pushes the older ones up, and the damage comes before the waiting names. The removed ones go down in the same way.
+
+### n934-classic-hit · v0.0.934 · The hit and the numbers in Classic
+Do: With Look on Classic, have **Aveline (level 1)** hit an **Orc Warrior** with Smite and Apply the damage; do it again with a Critical. Then have damage go to the Resolve of **Aveline (level 1)**. Set Look to Modern and repeat one hit and one Critical.
+Expect: Classic: a painted cut in a few held pictures, the token jolts, the number has a heart (a brain for Resolve) and breaks up at the end. A Critical is gold and larger in both looks. The token returns to its exact place.
+
+### n934-classic-tally · v0.0.934 · The tally and the callouts in Classic
+Do: In 2d12 Settings turn on the roll animation. In Classic, in Dark and then Light, make a Favored attack with **Durgan** on an **Orc Warrior** and roll its damage; let a Reaction trigger. Then look at a Slash damage roll in Modern, Light.
+Expect: Bronze plates that move in steps, no fade; the dropped die has a red line through it; the callout matches. In Modern Light the Slash number is dark grey and easy to read.
+
+### n932-rx-audit · v0.0.932 · The Reactions report after the audit
+Do: Fight with **Aveline (level 1)**, **Durgan** and an **Ogre Chieftain**. The ogre attacks Aveline: pass on Durgan's Shield Wall. Attack again, use Shield of Faith on the damage, then click Undo on the damage card and Apply it again. Walk an **Orc Warrior** out of Aveline's reach, use Opportunity Attack and open the report's line.
+Expect: The first attack's card has no Reactions line. After Undo, the report under the damage card says "undone"; the second Apply adds its own. The opened movement line shows only its steps, with no name, time or trash bar.
+
+### n930-rx-report · v0.0.930 · The Reactions report under the card
+Do: Fight with **Aveline (level 1)**, **Durgan** and an **Ogre Chieftain**. Judge the ogre with Durgan, have the ogre hit Aveline, click Damage and Apply, and use Durgan's Shield of Faith. Open the purple line under the damage card and click the step's name. Then walk an **Orc Warrior** out of Aveline's reach, use Opportunity Attack, and click Move back on the report's line. Do one of these from a player's client.
+Expect: No separate resolved Reactions card. Under the damage card: "1 Reaction" and what Aveline takes. Open: the ogre's attack, Durgan's Shield of Faith with what it took off, the result; the name opens the Action. The movement's report is a line of its own; the orc goes back, the line stays closed and Move back disappears. The player sees the same reports, and Move back only for their own creature.
+
+### n930-rx-held · v0.0.930 · A Reaction before the attack's roll
+Do: In the same fight, have the **Ogre Chieftain** use an attack on **Aveline (level 1)** that Durgan can answer with Shield Wall before its roll. Use it, then let the roll finish.
+Expect: While the roll waits, the report is a line of its own. When the ogre's attack card comes out, the report moves under it and the line goes.
+
+### n930-classic-last · v0.0.930 · Classic on the last windows
+Do: With Look on Classic, in Dark and then Light, open: a new character, Initiative with an **Orc Warrior** and **Aveline (level 1)**, World Clock (open Set the date), Encounter Log, Encounter Builder with a few Orc Warriors, Create Button and Area height.
+Expect: Leather and bronze like the sheets, raised buttons, everything readable. The Encounter Builder's band label changes color with the difficulty (in Modern too). The date fields stay inside the World Clock.
+
+### n929-audit-faults · v0.0.929 · The audit's five faults
+Do: In Light with Look on Classic, open Smite's item sheet, then the sheet of **Aveline (level 1)** (Actions tab). Start a fight with an **Orc Warrior**, use Smite through the roll window, then open the Turn dock and end the turn. Then set Look to Modern and look at Aveline's Actions tab again.
+Expect: Smite's sheet has a leather title bar. Each automation diamond on Aveline's sheet has a dark outline, the silver ones too, in both looks. In the roll window the "2 AP" and "3 AP" buttons sit inside the dark name band, and the "-" beside Boon is joined to its button. In the dock and the end-of-turn card, the AP just spent is an empty socket with a blue rim.
+
+### n928-faint-labels · v0.0.928 · Faint labels in Modern
+Do: With Look on Modern, open the sheet of **Aveline (level 1)** and select Aveline's token in a fight against an **Orc Warrior**. In Light, look at the HUD's Surge badge and Vigor and Resolve bars, hover an Action's line, and move the sheet's title bar over a bright part of the map. Repeat in Dark.
+Expect: Surge, the words on both bars, the Distance and [V/R] on the hovered line, the sheet's Level line and the window's title are easy to read. The title bar is still see-through. Nothing moved.
+
+### n927-classic-rest · v0.0.927 · Classic on every window, one AP mark, the Token HUD's icons
+Do: In 2d12 Settings set Look to Classic. Start a fight with **Aveline (level 1)** and an **Orc Warrior**. Spend 1 AP as Aveline (Smite the Orc through the roll and damage windows), then end the turn. Give Aveline Slowed. Right-click the Orc's token and open its status list. Open Smite's and Longsword's item sheets and the 2d12 Tools drawer. Repeat in Light, then with Look on Modern.
+Expect: Aveline's AP are the same mark on the sheet, the HUD, the party strip, the combat strip, the Turn dock and the end-of-turn card: blue when there, empty when spent, a red bar when Slowed took it (not in the Turn dock). A cost chip ("1 AP") is bronze in chat and windows. The status list shows the painted condition icons, readable in Light. In Classic each window has a bronze edge and a leather title bar, with nothing cut or moved.
+
+### n926-look-classic · v0.0.926 · The Classic look
+Do: In 2d12 Settings (Look, cards and text) set Look to Classic, with **Aveline (level 1)**'s sheet, an **Orc Warrior**'s sheet and the HUD open. In Dark, then in Light: open each tab, start a fight, select Aveline, use Smite on the Orc and apply the damage. Move and resize a sheet. Set Look back to Modern.
+Expect: The look changes at once, no reload. Both sheets have a bronze edge all around (outside the window, not cut), a leather title bar and name plate, painted icons on every tab, stat and Attribute. The HUD has the same buttons in the same places, with nothing cut; a spent AP is an empty socket. The chat card has a bronze rim. Modern is as before, with flat damage icons.
+
+### n924-damage-icons · v0.0.924 · The damage icons
+Do: In Dark, then in Light, open **Aveline (level 1)** and her Smite's card, roll it on a target and apply the damage. Give **Kaela (level 1)** a Resistance (look at the window's 12 types, then at her sheet). Open an **Ogre Chieftain**'s Builder tab.
+Expect: Every damage type, the heart and the brain are drawn icons (flat in Modern, painted in Classic since v0.0.926), sharp and whole, about 18 px, level with the words. No line of a card, button or chip is broken, cut or much taller. The hammer and the horns can be made out on dark. On Smite's result card, the "·" between the Vigor and the Resolve damage is level with the words (v0.0.925).
+
+### n923-damage-colors · v0.0.923 · Damage type colors in light mode
+Do: In Light, open **Kaela (level 1)** and give her the Resistances Acid 1, Cold 1, Electricity 1 and Holy 1. Then open **Aveline (level 1)** and her Smite's card.
+Expect: The four words are easy to read and still look green, blue, yellow-brown and gold-brown. On a dark sheet they are as bright as before.
+
+### n922-light-sheet · v0.0.922 · The light sheet: one cream page
+Do: In Light, open **Tobin (level 1)** in a combat, on his turn: look at the Actions tab with AP left, open Heckle, then spend all his AP and use a Once per round Action. Click every other tab. Open an **Ogre Chieftain** (Actions and Builder). Then set Tobin's own sheet to Dark (Configure Sheet) while the rest is Light.
+Expect: The page is the same cream from top to bottom, with tan only on boxes and open rows. The Frequency bands are deeper and end before the middle of the row, with dark words. At 0 AP the costs are plain outlines (no dashes, no line through) and the AP diamonds have blue edges. The scrollbar is slim and brown. Tobin's dark sheet looks as it did before, with the slim scrollbar.
+
 ### n911-color-light · v0.0.913 · Color on the headings, in light mode
 Do: In Light, open **Sylwen (level 1)** and an **Ogre Chieftain**, damage Sylwen to about half Vigor and Resolve, and select her token. Use **Aveline (level 1)**'s Smite, roll her Body Save, then open the Ogre Chieftain's Builder tab, add a skill to Assess and a Fire Resistance.
-Expect: The fades are pale, and the reds look like clay, not pink. All text is easy to read. On the HUD's bars the numbers are dark over the empty part and light over the color. The Builder's chips (the skill, the Tags, Fire) are pale with dark or colored text.
+Expect: On the HUD, the chat card and the windows the fades are pale, and the reds look like clay, not pink. All text is easy to read. On the HUD's bars the numbers are dark over the empty part and light over the color. The Builder's chips (the skill, the Tags, Fire) are pale with dark or colored text.
 
 ### n846-light · v0.0.880 · Light mode, and a sheet set to its own theme
 Do: Configure Settings, Core: set the interface's and the applications' color schemes to Light, then Save. Open **Durgan (level 1)**'s sheet, select his token, start a combat with an **Orc Warrior** and make Durgan use Raise Shield. Set both back to Dark. Then on Durgan's sheet open Configure Sheet, set its theme to Light, save, and close and open the sheet.
@@ -90,6 +150,38 @@ Expect: In Light the sheet, the HUD, the turn strip and the chat cards are on th
 Rev: 3
 
 ## 3. Terrain, Ruler & Walls
+
+### n933-ah-eyes · v0.0.933 · The Area height window sees what your token sees
+Do: From a player's client, select **Kaela (level 1)** by a wall, with an **Orc Warrior** in the open and a **Goblin Sneak** behind the wall. Open Area height (2d12 Tools). Then walk Kaela past the wall's end, and open a door in it.
+Expect: The orc is on both maps; the squares behind the wall are dark and nothing says a goblin is there. Moving Kaela or opening the door changes the window at once, and the goblin appears when she can see it. If she only hears it, it is a "?" named "Heard".
+
+### n933-ah-hit · v0.0.933 · Who is hit, on the map and from the side
+Do: Set an **Orc Warrior**'s elevation to 3 squares and leave an **Ogre Chieftain** on the ground. With **Kaela (level 1)** selected, drag the area in the top map, press E and Q, drag it in the side view, click the orc in the list, then Center. Try Emanation on the orc and a Line.
+Expect: The list and the marks change while you drag. Clicking the orc moves the side view's cut to its row. An Emanation takes the orc's height; a Line starts at Kaela. Placing Blood Bloom at the same spot and height targets the same creatures. No target or area appears on the map from the window.
+
+### n933-ah-wall · v0.0.933 · Behind a wall
+Do: With **Kaela (level 1)** selected, drag the area behind a wall. Then put it on her side, by the end of a short wall that an **Orc Warrior** stands behind but that Kaela can see around.
+Expect: Behind the wall: red, "No Line of Effect to the Point of Origin.", nobody listed. In the second case the orc is "Blocked".
+
+### n933-ah-gm · v0.0.933 · The GM's window and its Snapshot
+Do: As GM, with no token selected, open Area height near a **Goblin Sneak** hidden from the players and an **Orc Warrior** they see. Press Snapshot.
+Expect: The window says "Seen by the GM: everyone." and shows both. The chat picture shows the orc and not the goblin, and its Hit line doesn't name the goblin.
+
+### n931-area-height · v0.0.931 · Raising an area while placing it
+Do: In combat, set an **Orc Warrior**'s elevation to 3 squares, with a **Goblin Sneak** on the ground 2 squares from it. With **Kaela (level 1)** use Blood Bloom, aim between them, press E three times, then Q, then the bar's two buttons. Place it.
+Expect: The filled squares shrink as it goes up, inside a dashed edge. The side view sits over the bar and changes at once: who is Hit, Above or Below, and the Distance. The attack targets exactly those marked Hit. Q and E do nothing else in Foundry meanwhile.
+
+### n931-area-wall · v0.0.931 · Line of Effect to the Point of Origin
+Do: With **Kaela (level 1)** next to a wall, aim Blood Bloom behind the wall and click; then at a corner on her side. Repeat with her Leaning at the wall's end.
+Expect: Behind the wall: red, "No Line of Effect to the Point of Origin.", and a click places nothing. On her side it places. While Leaning she can also place where her Leaning corner reaches.
+
+### n931-area-unseen · v0.0.931 · No hint of an unseen creature
+Do: From a player's client with **Kaela (level 1)**, place Blood Bloom on squares holding a **Goblin Sneak** the player can't see and an **Orc Warrior** they can.
+Expect: The bar and the side view count only the orc, and the mouse doesn't snap to the goblin. Once placed, both are affected.
+
+### n931-area-air · v0.0.931 · A lasting area in the air, and one around a flyer
+Do: With **Kaela (level 1)** place Burning Ground 1 square up, then again 2 squares up. Then set **Ragde (level 1)**'s elevation to 3 squares and use Heat Haze with a **Goblin Sneak** on the ground beside him.
+Expect: At 1 up the fire covers its 4 squares; at 2 up a notice says nothing stays on the map. Heat Haze's bar opens the side view, with the goblin Below and not a target.
 
 ### n885-ruler-dt · v0.0.885 · Difficult Terrain costs 1 more, once, on the ruler
 Do: Have **Ragde (level 1)** cast Fault Line (2 AP) on an empty Line next to the map's planks (Difficult Terrain regions). Drag the **Wolf** diagonally through two squares of the Line (the second diagonal inside it), then across a square where a plank region and the Line overlap.
