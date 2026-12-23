@@ -29,6 +29,7 @@ import { handleRally } from "./rally.mjs";
 import { gainGuard } from "./guard.mjs";
 import { handleUse } from "./freeuse.mjs";
 import { squaresBetween } from "./distance.mjs";
+import { areaShape, areaWords } from "./linearea.mjs";
 import { evalExpr } from "./refs.mjs";
 import { resolve } from "./formula.mjs";
 import { ignoredBy, adjustCover } from "./automation.mjs";
@@ -329,9 +330,9 @@ function mkEl(kind, cfg, label, icon) {
  * and its ring; a Burst a circle with a crosshair and a center ring (it sits on a corner); a Line is you (faded), two squares and an arrow.
  * v0.0.247: an <i> masked with the SVG file (icons/area-*.svg, system.css): an inline <svg> is stripped from a chat card, an <i> is not.
  */
-export const AREA_ICONS = { emanation: '<i class="areaic emanation"></i>', burst: '<i class="areaic burst"></i>', line: '<i class="areaic line"></i>' };
-/** The chip's words for an area, the book's order: "1 Emanation", "2 Burst", "6 Line". */
-export const areaLabel = (shape, n) => `${n} ${shape === "burst" ? "Burst" : shape === "line" ? "Line" : "Emanation"}`;
+export const AREA_ICONS = { emanation: '<i class="areaic emanation"></i>', burst: '<i class="areaic burst"></i>', line: '<i class="areaic line"></i>', cone: '<i class="areaic cone"></i>' };
+/** The chip's words for an area, as the book writes it: "1 Emanation", "2 Burst", "Line 6", "Cone 5" (v0.0.964: "6 Line" before). */
+export const areaLabel = areaWords;
 
 /**
  * v0.0.246 (Lucas): the Modifier of the creature whose card, sheet or damage this text belongs to, so that a chip's "[Mod]" can show the number
@@ -481,8 +482,8 @@ export function registerInline() {
         if (calc) { const c = document.createElement("i"); c.className = "fa-solid fa-calculator calc"; c.dataset.calc = value ? `Calculated from your stats: ${cfg.distanceExpr} = ${value}` : `Calculated: ${cfg.distanceExpr}`; el.append(" ", c); }
         return el;
       }
-      // v0.0.246 (Lucas): an area chip reads "1 Emanation", "2 Burst", "6 Line", with the shape's footprint as its icon (AREA_ICONS).
-      const shape = ["burst", "line"].includes(cfg.shape) ? cfg.shape : "emanation";
+      // v0.0.246 (Lucas): an area chip reads "1 Emanation", "2 Burst", "Line 6", with the shape's footprint as its icon (AREA_ICONS).
+      const shape = areaShape(cfg.shape);
       return inlineEl(kind, cfg, cfg.label ?? match[3] ?? areaLabel(shape, cfg.distance || 1), AREA_ICONS[shape]);
     }
   });

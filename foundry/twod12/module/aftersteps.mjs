@@ -6,6 +6,8 @@
 //     the Tiers a step runs on, and writes the chip from the choice.
 //   - the order of events (Lucas, 2026-11-11): when it is used, the cost, the target, the roll, the Effects applied, the damage, each step.
 
+import { areaWords } from "./linearea.mjs";
+
 /** Split at a separator outside brackets, braces and quotes. */
 function splitTop(str, sep) {
   const out = []; let cur = "", depth = 0, q = false;
@@ -219,7 +221,7 @@ export function versionEvents(sys, v, { names = {}, moments = {}, frequencies = 
   if (sys.reaction) add("R", "esc", sys.reactionKind === "interrupt" ? "Interrupt" : "Trigger", String(moments[sys.trigger?.moment] ?? "used by hand"), "when");
   else add("T", "rule", "On your turn", sys.frequency && sys.frequency !== "none" && frequencies[sys.frequency] ? `Frequency: ${frequencies[sys.frequency]}` : "", "card");
   add(String(v.ap), "ap", `Pay ${v.ap} AP${sys.reaction ? " (R)" : ""}`, Number(sys.escalation) > 0 ? `needs Escalation ${sys.escalation}` : "", "vers");
-  if (hasArea) add("A", "au", "Place the area", `${v.areaSize || a.size} ${a.shape === "line" ? "Line" : cap(a.shape || "emanation")}${a.shape === "line" ? "" : a.withinRange ? `, the weapon's ${a.withinRange} range` : Number(a.within) > 0 ? `, within ${a.within} sq.` : ", around you"}`, "when");
+  if (hasArea) add("A", "au", "Place the area", `${areaWords(a.shape, v.areaSize || a.size)}${a.shape === "line" || a.shape === "cone" ? "" : a.withinRange ? `, the weapon's ${a.withinRange} range` : Number(a.within) > 0 ? `, within ${a.within} sq.` : ", around you"}`, "when");
   else add("◎", "rule", sys.targets || "A target", sys.marksTarget ? "it becomes your mark" : sys.distance ? `Distance: ${sys.distance}` : "", "card");
   if (!v.noTiers) add("2d", "bb", isSave ? "The target's Save" : "Your roll", isSave ? "a Tier for each target" : "Tier 1, 2 or 3", "tiers");
   for (const x of v.fx?.all ?? []) add("E", "cond", names[x.uuid] || "An Effect", v.noTiers ? "on use" : "on a Tier 2 or 3", "use");

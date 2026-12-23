@@ -26,6 +26,7 @@ export const PACKS = {
 
 // v0.0.683: the ids in tools/ids.mjs (gen-basic.mjs reads them too)
 import { iconOf } from "./icon-art.mjs";
+import { areaWords } from "../module/linearea.mjs";
 import { idOf, uuidOf } from "./ids.mjs";
 export { idOf };
 
@@ -1124,7 +1125,7 @@ for (const d of docs) if (d.type === "feature" && (/escalation/i.test(d.system.c
   const FX = await import("../module/fxrules.mjs");
   const names = Object.fromEntries(docs.map(d => [uuidOf(d.pack, d.name), d.name]));
   // the Area line as the data model writes it (data.mjs: "2 / 3 Emanation", the Versions' own sizes)
-  const areaOfCfg = sy => { const c = sy?.areaCfg; if (!c?.size) return String(sy?.area ?? ""); const sizes = [...new Set([...(sy.versions ?? [])].sort((a, b) => a.ap - b.ap).map(v => v.areaSize || c.size))], sz = sizes.length > 1 ? sizes.join(" / ") : c.size; return c.shape === "line" ? `Line ${sz}` : `${sz} ${c.shape === "burst" ? "Burst" : "Emanation"}`; };
+  const areaOfCfg = sy => { const c = sy?.areaCfg; if (!c?.size) return String(sy?.area ?? ""); const sizes = [...new Set([...(sy.versions ?? [])].sort((a, b) => a.ap - b.ap).map(v => v.areaSize || c.size))], sz = sizes.length > 1 ? sizes.join(" / ") : c.size; return areaWords(c.shape, sz); };
   const withRules = d => {
     if (!["effect", "feature", "talent"].includes(d.type) && !(d.type === "action" && d.system?.rules?.length)) return;   // v0.0.360: an Action that holds rules
     const sys = (d.system ??= {});

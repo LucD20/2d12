@@ -3,6 +3,11 @@
 // the square whose center is nearest to the segment. A tie (the segment passes exactly between two squares) takes the side chosen
 // once for the whole line: LEFT or RIGHT, seen from above looking from the origin toward the target.
 
+/** The shapes an Action's or a Zone's area is placed with; anything else is an Emanation. */
+export const areaShape = s => (["burst", "line", "cone"].includes(s) ? s : "emanation");
+/** v0.0.964: an area as the book writes it: "Line 10" and "Cone 5" (the value after the word), "3 Burst", "2 Emanation". n: a number, or "2 / 3" (a size a Version). */
+export const areaWords = (shape, n) => (shape === "line" ? `Line ${n}` : shape === "cone" ? `Cone ${n}` : `${n} ${shape === "burst" ? "Burst" : "Emanation"}`);
+
 /** The book's distance of a square at (major, minor) steps: major + floor(minor / 2) (the 1-2-1 count). */
 export const lineCost = (dx, dy) => { const a = Math.abs(dx), b = Math.abs(dy); return Math.max(a, b) + Math.floor(Math.min(a, b) / 2); };
 

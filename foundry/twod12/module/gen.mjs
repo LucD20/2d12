@@ -173,10 +173,10 @@ export function convertEffects(text) {
   // written before the dice becomes the chip (the chip is the Guard). "Guard equal to..." and a bare "Guard" stay words.
   // v0.0.250: "(2d6 + [Mod] at Stage 2, 2d8 + [Mod] at Stage 3)" after it gives the chip its Stage dice (v0.0.352: the parenthesis no longer stays: the chip is calculated)
   s = s.replace(/(?:@Book\[Guard\]\{Guard\}|(?<!\{)\bGuard)\s+((?:\d+d\d+|\d+)(?:\s*\+\s*(?:\[Mod\]|\d+d\d+|\d+))*)(?![\w\[])(\s*\(((?:\d+d\d+)(?:\s*\+\s*\[Mod\])?)\s+at\s+Stage\s+2,\s*((?:\d+d\d+)(?:\s*\+\s*\[Mod\])?)\s+at\s+Stage\s+3\))?/g, (m, f, paren, f2, f3) => { const k = x => x.replace(/\s+/g, "").replace(/\[Mod\]/g, "mod").toLowerCase(); return `@Guard[${k(f)}${f2 ? `|s2:${k(f2)}` : ""}${f3 ? `|s3:${k(f3)}` : ""}]{Guard ${f.replace(/\s+/g, " ")}}`; });   // v0.0.352 (Lucas: "remove '(2d6 + [Mod] at Stage 2...)' from Foundry's Smite card"): the chip shows the creature's Stage dice; the parenthesis stays in the book only
-  // "2Emanation 1/round" and "[2Burst EoT]": the area, and how long it stays. v0.0.246: "1 Line" and the book's "Line 6" too (the chip reads "6 Line").
+  // "2Emanation 1/round" and "[2Burst EoT]": the area, and how long it stays. v0.0.246: "1 Line" and the book's "Line 6" too (the chip reads "Line 6"); v0.0.964: "Cone 5".
   s = s.replace(/\[?\b(\d+)\s*(emanation|burst|line)\b(?:\s+(?:(\d+)\s*\/\s*rounds?|(EoT)))?\]?/gi, (m, n, shape, rounds, eot) =>
     `@Template[${shape.toLowerCase()}|distance:${n}${rounds ? `|rounds:${rounds}` : (eot ? "|rounds:eot" : "")}]`);   // v0.0.250 (Lucas): rounds:eot, not expire:eot
-  s = s.replace(/\bLine\s+(\d+)\b(?!\s*(?:\/|rounds?))/g, "@Template[line|distance:$1]");
+  s = s.replace(/\b(Line|Cone)\s+(\d+)\b(?!\s*(?:\/|rounds?))/g, (m, shape, n) => `@Template[${shape.toLowerCase()}|distance:${n}]`);
   s = s.replace(new RegExp(`\\b(\\d+d\\d+(?:[+-]\\d+)?)([BMC])(${SUBCODES}|[BCHMPS])?\\b`, "g"), (m, dice, p, sub) => `@Damage[${dice}[${POOL[p]}${sub ? "," + TWOD12.subtypes[subtypeCode(sub)].toLowerCase() : ""}]]`);
   // v0.0.230 (pack CS): "...in a 2 Emanation ..., for 1 round." -> the template lasts that long (the book writes the duration in the sentence); v0.0.250: "(EoT)" too
   s = s.replace(/(@Template\[emanation\|distance:\d+)(\])([^.]*?\bfor (\d+) rounds?\b)/g, (m, a, b, rest, n) => `${a}|rounds:${n}${b}${rest}`);

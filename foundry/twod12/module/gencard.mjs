@@ -86,7 +86,7 @@ export function parseCard(text) {
         return mark(true, `the Distance${vs ? " and Vs." : ""}`);
       }
       if (key === "vs" || key === "vs.") { card.vs = val; return mark(true, "Vs."); }
-      if (key === "area") { card.area = val; return mark(true, /^(\d+)[\d\s/]*\s+(emanation|burst)|^line\s+\d+/i.test(val) ? "the Area" : "the Area line (as text: set the area on the sheet)"); }
+      if (key === "area") { card.area = val; return mark(true, /^(\d+)[\d\s/]*\s+(emanation|burst)|^(line|cone)\s+\d+/i.test(val) ? "the Area" : "the Area line (as text: set the area on the sheet)"); }
       if (key === "requirements" || key === "requires") { card.requirements = val; return mark(true, "the Requirements"); }
       if (key === "frequency") { card.frequency = FREQ[norm(val)] ?? ""; return mark(!!card.frequency, "the Frequency"); }
       if (key === "cost") { const c = costs(val); if (c) { for (const ap of c.aps) version(ap); if (c.reaction) card.reaction = true; } return mark(!!c, "the cost"); }
@@ -109,10 +109,10 @@ export function parseCard(text) {
   return card;
 }
 
-/** The Area line's settings: "2 Emanation", "3 Burst", "Line 10" (null: none). */
+/** The Area line's settings: "2 Emanation", "3 Burst", "Line 10", "Cone 5" (null: none). */
 export function areaOf(text) {
-  const m = String(text ?? "").match(/^\s*(\d+)(?:\s*\/\s*\d+)*\s+(emanation|burst)/i), l = String(text ?? "").match(/^\s*line\s+(\d+)/i);
-  return m ? { size: Number(m[1]), shape: m[2].toLowerCase() } : l ? { size: Number(l[1]), shape: "line" } : null;
+  const m = String(text ?? "").match(/^\s*(\d+)(?:\s*\/\s*\d+)*\s+(emanation|burst)/i), l = String(text ?? "").match(/^\s*(line|cone)\s+(\d+)/i);
+  return m ? { size: Number(m[1]), shape: m[2].toLowerCase() } : l ? { size: Number(l[2]), shape: l[1].toLowerCase() } : null;
 }
 
 /**

@@ -6,6 +6,8 @@
 // In the HUD's Situational tab the bands are a column (styles/hud.css, v0.0.591: the title shown, the sentence and the status keeping their line
 // while empty, the buttons last); elsewhere (the floating bar) they fall back into the old row. Pure: no Foundry, no DOM (tests t325, t344).
 
+import { areaWords } from "./linearea.mjs";
+
 /** The lead of a question's text: its first <b> at the very start (and a .lb-tag right after it), the rest the text (its leading ": " dropped). */
 export function splitLead(html) {
   const s = String(html ?? "");
@@ -178,23 +180,22 @@ export function forcedLine(mode, dirHtml, N) {
 /* ---------------------------------------------------------------- v0.0.593 (the Situational tab's build, steps 6 to 10; decisions.md G4, G1, G3,
    G9 to G14; Lucas, 2026-12-01: "You too" only on an Emanation around a creature, a Burst keeps the book's rule). Pure. */
 
-/** G4: an area's shape as its title tag: "Line 3", "3 Burst within 15 sq.", "2 Emanation". */
+/** G4: an area's shape as its title tag: "Line 3", "Cone 5", "3 Burst within 15 sq.", "2 Emanation". */
 export function areaTag(shape, n, within = 0) {
   const k = Math.max(1, Number(n) || 1), w = Number(within) || 0;
-  if (shape === "line") return `Line ${k}`;
-  return `${k} ${shape === "burst" ? "Burst" : "Emanation"}${w ? ` within ${w} sq.` : ""}`;
+  return `${areaWords(shape, k)}${w && shape !== "line" && shape !== "cone" ? ` within ${w} sq.` : ""}`;
 }
 
 /**
  * G4 (P20, P12 C): the area's bar, while it is placed (or, around its user, confirmed). No apply window any more: everything is asked here.
- * a = { shape ("line" | "burst" | "emanation"), n, on (it is around a creature, whatever "around" says), within, act (the Action's name, HTML; else the shape is the title), confirm (an Emanation around
+ * a = { shape ("line" | "cone" | "burst" | "emanation"), n, on (it is around a creature, whatever "around" says), within, act (the Action's name, HTML; else the shape is the title), confirm (an Emanation around
  * its user, shown and confirmed: Apply), placed (the mouse is on a spot), far, dist, count (the count's words), cut, tie, side, around (the
  * Emanation is around a creature: the "You too" toggle), self (that creature is the one using the Action: "You too", else "Target too"), you (the
  * toggle's state), over (an Action's own area: 0 level, 1 over heads, -1 under feet; undefined: not offered), air (undefined: not asked; else { is: the
  * Point of Origin is in empty air, said: the user says something solid is there }), pays (false: no roll and no Save to take the Bane), targets (confirm: the names, HTML, "" for none), noLoE (confirm: the names out of Line of Effect, HTML) }.
  * Returns { head, tag, text, warn, note, tie: { show, on, side }, you: { show, on, off, label }, main: { label, off } }.
  * Book, Chapter 3, Emanation: "If its target is a creature, the origin decides whether that creature is affected too" (the toggle); a Burst affects
- * every creature in it and a Line never holds its user: no toggle for them.
+ * every creature in it, and a Line or a Cone never holds its user: no toggle for them.
  */
 export function areaBarModel(a = {}) {
   const line = a.shape === "line", emanation = a.shape === "emanation";

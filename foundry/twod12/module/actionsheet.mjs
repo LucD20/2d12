@@ -7,6 +7,7 @@
 // What is stored doesn't change: the steps read and write the Version's `after` chips (aftersteps.mjs), a Tier's damage is read like the card
 // (genaction.mjs parseCardTier) into the same Instances.
 import { TWOD12, poolIcon } from "./config.mjs";
+import { areaWords } from "./linearea.mjs";
 import * as R from "./fxrules.mjs";
 import * as A from "./aftersteps.mjs";
 import { reactionHtml } from "./fxreaction.mjs";
@@ -96,15 +97,15 @@ function whenSec(m) {
   const req = grid([["Requirement", tog("system.reqFlank", s.reqFlank, "Flanks the target")]]);
   const where = a.withinRange ? "weapon" : Number(a.within) > 0 ? "sq" : "self";
   const ar = grid([
-    ["Shape", seg("system.areaCfg.shape", a.shape ?? "emanation", [["emanation", "Emanation"], ["burst", "Burst"], ["line", "Line"]], "w")],
-    a.shape === "line" ? null : ["Placed", `${seg("@placed", where, [["self", "Around you"], ["sq", "Within N sq."], ["weapon", "The weapon's range"]], "w")}${where === "weapon" ? sel('name="system.areaCfg.withinRange"', a.withinRange, [["normal", "normal"], ["far", "far"], ["maximum", "maximum"]], "Range") : where === "sq" ? step("system.areaCfg.within", a.within ?? 1, 1, 60) : ""}`],
-    a.keep && zone ? ["Who", `<span class="as-auto">set by the Zone <small>${esc(zone)}</small></span>`] : ["Targets", `${seg("system.areaCfg.targets", a.targets ?? "all", [["all", "Everyone"], ["allies", "Allies"], ["enemies", "Enemies"]], "w")}${a.shape === "line" ? "" : tog("system.areaCfg.center", a.center, "and the creature it is around")}`],
+    ["Shape", seg("system.areaCfg.shape", a.shape ?? "emanation", [["emanation", "Emanation"], ["burst", "Burst"], ["line", "Line"], ["cone", "Cone"]], "w")],
+    a.shape === "line" || a.shape === "cone" ? null : ["Placed", `${seg("@placed", where, [["self", "Around you"], ["sq", "Within N sq."], ["weapon", "The weapon's range"]], "w")}${where === "weapon" ? sel('name="system.areaCfg.withinRange"', a.withinRange, [["normal", "normal"], ["far", "far"], ["maximum", "maximum"]], "Range") : where === "sq" ? step("system.areaCfg.within", a.within ?? 1, 1, 60) : ""}`],
+    a.keep && zone ? ["Who", `<span class="as-auto">set by the Zone <small>${esc(zone)}</small></span>`] : ["Targets", `${seg("system.areaCfg.targets", a.targets ?? "all", [["all", "Everyone"], ["allies", "Allies"], ["enemies", "Enemies"]], "w")}${a.shape === "line" || a.shape === "cone" ? "" : tog("system.areaCfg.center", a.center, "and the creature it is around")}`],
     ["Stays", tog("system.areaCfg.keep", a.keep, "It stays on the map (a Zone when its Effect is one)")],
     a.keep && zone ? null : ["Only", areaWhenRow(s)]
   ]);
   const sizes = [...new Set((s.versions ?? []).map(v => v.areaSize || a.size))];
   const autoOn = !s.reaction && !s.reactionUse && !!s.trigger?.moment;   // v0.0.887: a trigger on no Reaction: it goes off by itself (moment.mjs isAutoFeature)
-  return sec("when", "When and where", "", `${req}<div class="fr-endlist">${part("system.reaction", s.reaction, "A Reaction", `${cap(s.reactionKind ?? "trigger")} · ${R.MOMENT_LIST[s.trigger?.moment]?.label ?? "by hand"}`, s.reaction || (!s.reactionUse && !autoOn) ? rx : "")}${s.reaction ? "" : part("system.reactionUse", !!s.reactionUse, "Its cheapest Version as a Reaction", `${R.MOMENT_LIST[s.trigger?.moment]?.label ?? "by hand"}`, s.reactionUse ? rx : "")}${s.reaction || s.reactionUse ? "" : part("@auto", autoOn, "Goes off by itself (a Feature)", `${R.MOMENT_LIST[s.trigger?.moment]?.label ?? ""}`, autoOn ? rx : "")}${part("@area", areaOn, "An Area", `${sizes.join(" / ")} ${a.shape === "line" ? "Line" : cap(a.shape ?? "emanation")}${a.keep ? " · it stays" : ""}`, ar)}</div>`);
+  return sec("when", "When and where", "", `${req}<div class="fr-endlist">${part("system.reaction", s.reaction, "A Reaction", `${cap(s.reactionKind ?? "trigger")} · ${R.MOMENT_LIST[s.trigger?.moment]?.label ?? "by hand"}`, s.reaction || (!s.reactionUse && !autoOn) ? rx : "")}${s.reaction ? "" : part("system.reactionUse", !!s.reactionUse, "Its cheapest Version as a Reaction", `${R.MOMENT_LIST[s.trigger?.moment]?.label ?? "by hand"}`, s.reactionUse ? rx : "")}${s.reaction || s.reactionUse ? "" : part("@auto", autoOn, "Goes off by itself (a Feature)", `${R.MOMENT_LIST[s.trigger?.moment]?.label ?? ""}`, autoOn ? rx : "")}${part("@area", areaOn, "An Area", `${areaWords(a.shape, sizes.join(" / "))}${a.keep ? " · it stays" : ""}`, ar)}</div>`);
 }
 
 /* ------------------------------------------------------------------ a Version */

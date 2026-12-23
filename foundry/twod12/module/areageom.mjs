@@ -44,6 +44,12 @@ export function coneSquares(start, dir, n) {
   return out;
 }
 
+/**
+ * Pure: which of a Cone's rows a square is in, counted from its creature (1: the row beside it): straight, how far forward it is; on a corner the rows are
+ * diagonal (book, Chapter 3, Cone: Height).
+ */
+export const coneRow = (dx, dy, dir) => (dir.x && dir.y ? Math.abs(dx) + Math.abs(dy) - 1 : Math.abs(dir.x ? dx : dy));
+
 /** Pure: the area's own height, its lowest and highest square: its creature's (a Cone's user, an Emanation's target), a Line's, or the squares that rest on a Burst's corner. */
 export function ownHeight(st) {
   const tall = st.shape === "emanation" ? st.originSize : st.shape === "cone" ? st.tall : st.shape === "line" ? st.lineHeight : 1;

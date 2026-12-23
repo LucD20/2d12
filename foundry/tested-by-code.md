@@ -6,6 +6,19 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n964-cone-squares · v0.0.964 · A card's Cone: its squares, heights, walls and burning ground
+Setup: **Kaela (level 1)**, an **Orc Warrior**, two **Goblin Sneaks** and an **Ogre Chieftain**. Blood Bloom's Area is set to Cone 5, Burning Ground's to Cone 3.
+Do: Aim Blood Bloom to her right, then to a corner, then at her own square.
+Expect: 1, 3, 5, 7, 3 squares; then 5, 4, 4, 3, 1; then nothing to place.
+Do: Aim it at a goblin 1 up beside her, one 1 up 2 squares away, and the orc behind a wall.
+Expect: The near goblin is Above, the far one hit, and the orc has no Line of Effect.
+Do: Press R, then place it.
+Expect: Over heads takes both goblins for 1 Bane. "In empty air" is never offered.
+Do: Aim it with Kaela flying 2 up, then from the ogre.
+Expect: Its heights follow her. The ogre's starts at one square.
+Do: Use Burning Ground on the ground, 1 up and 2 up.
+Expect: Its Zone covers the Cone's squares; from 1 up, not the one beside her; from 2 up nothing stays, and a notice says so.
+
 ### n962-save-cover · v0.0.962 · Cover on a Save Action is one creature's own
 Setup: **Kaela (level 1)**, an **Orc Warrior** and a **Goblin Sneak** 5 to 7 squares from her, with a low wall in front of the orc.
 Do: Place Blood Bloom so that both are in it and the wall is between its Point of Origin and the orc.

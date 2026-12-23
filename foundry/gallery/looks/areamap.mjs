@@ -1,5 +1,5 @@
 // The live placement of an area (template.mjs startTemplate) in hud.html, on a map of stand-ins: no picture of the map, only the bar and the side view.
-//   hud.html?s=area (a 3 Burst within 10), s=areaself (a 2 Emanation around its user); window.AREA: { move(col, row), click(col, row), out (the outcome) }
+//   hud.html?s=area (a 3 Burst within 10), s=areaself (a 2 Emanation around its user), s=areacone (a Cone 5, over a creature 3 up); window.AREA: { move(col, row), click(col, row), out (the outcome) }
 const GS = 100;
 export async function start(root, main, S, IMG) {
   // stand-ins for Foundry's drawing: anything can be called on them, nothing is drawn
@@ -28,5 +28,7 @@ export async function start(root, main, S, IMG) {
   A.run = async (cfg, bane) => { A.out = {}; A.done = false; const p = T.startTemplate({ quick: true, targets: "all", ...cfg }, { token: me, outcome: A.out, act: cfg.act, actUuid: "x", ap: 2, bane }); p.then(() => { A.done = true; }, e => { console.error(e.stack); A.done = true; }); for (let i = 0; i < 60 && !document.querySelector(".twod12-hud .twod12-linebar"); i++) await new Promise(r => setTimeout(r, 50)); await new Promise(r => setTimeout(r, 60)); };
   if (S === "area") { await A.run({ shape: "burst", distance: 3, within: 10, act: "Volley" }, true); A.move(8, 5); for (const k of "ee") window.dispatchEvent(new KeyboardEvent("keydown", { key: k }));
     for (let i = 0; i < 60 && !/Bane/.test(document.querySelector(".twod12-hud .lb-text")?.textContent ?? ""); i++) await new Promise(r => setTimeout(r, 50)); }   // until the bar has drawn it
+  else if (S === "areacone") { await A.run({ shape: "cone", distance: 5, act: "Fire Breath" }, true); A.move(9.5, 5.5);
+    for (let i = 0; i < 60 && !document.querySelector(".twod12-areaside svg"); i++) await new Promise(r => setTimeout(r, 50)); }
   else await A.run({ shape: "emanation", distance: 2, at: "self", act: "War Howl" }, true);
 }

@@ -166,8 +166,8 @@ const boldHtml = s => String(s ?? "").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 export function areaOf(c) {
   const a = String(c.area ?? "").trim();
   if (!a) return null;
-  // the Bestiary's rebuild (2026-11-25): the book writes a Line "Line 3" (the shape first): read as "3 Line"
-  const m = a.match(/^(\d+(?:\s*\/\s*\d+)*)\s+(Emanation|Burst|Line)$/i) ?? (() => { const l = a.match(/^(Line)\s+(\d+(?:\s*\/\s*\d+)*)$/i); return l ? [l[0], l[2], l[1]] : null; })();
+  // the Bestiary's rebuild (2026-11-25): the book writes a Line "Line 3" (the shape first): read as "3 Line"; a Cone the same
+  const m = a.match(/^(\d+(?:\s*\/\s*\d+)*)\s+(Emanation|Burst|Line)$/i) ?? (() => { const l = a.match(/^(Line|Cone)\s+(\d+(?:\s*\/\s*\d+)*)$/i); return l ? [l[0], l[2], l[1]] : null; })();
   if (!m) return null;   // "Aura 2": the Distance below
   const sizes = m[1].split("/").map(x => Number(x.trim()));
   const cfg = { size: sizes[0], shape: m[2].toLowerCase(), within: 0, targets: "all", center: false, keep: false, rounds: 0 };

@@ -37,7 +37,7 @@ check("a Line with no Distance is as before", b2.text === "2 enemies" && b2.main
 
 console.log("--- 3. The placing (source)");
 const T = src("module/template.mjs");
-check("template: a Line gets its Distance now", /place\(shape, n, \{ within: Number\(cfg\.within\) \|\| 0,/.test(T) && !/within: shape === "line" \? 0/.test(T));
+check("template: a Line gets its Distance now", /place\(shape, n, \{ within: shape === "cone" \? 0 : Number\(cfg\.within\) \|\| 0,/.test(T) && !/within: shape === "line" \? 0/.test(T));
 check("template: two clicks, Esc goes back, the half rule", /const atPoint = isLine && within > 0/.test(T) && /if \(atPoint && start\) \{ start = null;/.test(T) && /halfWithin\(c\.cells/.test(T));
 check("template: a region rebuilds it from its flag (atPoint)", /if \(flag\.atPoint\)/.test(T) && /atPoint: true/.test(T));
 

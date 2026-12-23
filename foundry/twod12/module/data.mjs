@@ -1,3 +1,4 @@
+import { areaWords } from "./linearea.mjs";
 import { TWOD12, migrateTags, stageOf, stageMod, rallyPointsOf } from "./config.mjs";
 import { classModifiers, classTrack } from "./modifiers.mjs";
 
@@ -478,9 +479,9 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       // v0.0.215: versions with their own size write them all, by AP ("2 / 3 Emanation").
       const sizes = c.size > 0 ? [...new Set([...(this.versions ?? [])].sort((a, b) => a.ap - b.ap).map(v => v.areaSize || c.size))] : [];
       const sz = sizes.length > 1 ? sizes.join(" / ") : c.size;
-      this.area = c.size > 0 ? (c.shape === "line" ? `Line ${sz}` : `${sz} ${c.shape === "burst" ? "Burst" : "Emanation"}`) : "";
+      this.area = c.size > 0 ? areaWords(c.shape, sz) : "";
       // v0.0.894 (Lucas, Fight 2's notes: "Fault Line has no distance in the chat card"): a Line with a Distance (v0.0.878, book Chapter 3) shows it too
-      this.areaDistance = c.size > 0 && (c.shape !== "line" || c.within > 0) ? (c.withinRange ? `Your weapon's ${c.withinRange} range` : (c.within > 0 ? `${c.within} sq.` : "")) : "";
+      this.areaDistance = c.size > 0 && c.shape !== "cone" && (c.shape !== "line" || c.within > 0) ? (c.withinRange ? `Your weapon's ${c.withinRange} range` : (c.within > 0 ? `${c.within} sq.` : "")) : "";
     }
     if (String(this.area ?? "").trim() && this.traits instanceof Set && !this.traits.has("area")) this.traits.add("area");
     if (this.traits instanceof Set && this.traits.has("spell")) this.traits.delete("magical");   // v0.0.945: a spell doesn't print [Magical]; the rules still read it (config.mjs effectiveActionTraits)
@@ -519,7 +520,7 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       // The Area, as the Place Area button uses it: size, shape, how far it can be placed (0 = around you), who it targets, and its options.
       areaCfg: new SchemaField({
         size: int(0, 0),
-        shape: choice({ emanation: "Emanation", burst: "Burst", line: "Line" }, "emanation"),
+        shape: choice({ emanation: "Emanation", burst: "Burst", line: "Line", cone: "Cone" }, "emanation"),
         within: int(0, 0),
         targets: choice({ all: "All", allies: "Allies", enemies: "Enemies" }, "all"),
         center: bool(),

@@ -1,0 +1,23 @@
+--- written the book's way
+5 Burst | 5 Emanation | Line 5 | Cone 5 | 5 Emanation | Cone 3 / 5
+the bar's title, with a Distance only where the area has one: 5 Burst within 10 sq. | Line 5 | Cone 5
+a Zone of its own: Cone 4 | kept as it is written: cone
+--- read
+an Area line: {"size":5,"shape":"cone","within":0} {"size":10,"shape":"line","within":0} null
+a pasted card: {"size":5,"shape":"cone"} | the compendium's cards: {"cfg":{"size":5,"shape":"cone","within":0,"targets":"all","center":false,"keep":false,"rounds":0},"sizes":[5]} [3,5]
+a text's words: A @Template[cone|distance:5] of fire. Lasts 1 round. The Cone is hot.
+--- placed: from you, with no Distance and no "and the creature it is around", whatever was set before it became a Cone
+{"shape":"cone","distance":5,"targets":"enemies","self":false,"keep":true,"rounds":2,"at":"","withinRange":"","ht":"","within":0}
+@Template[cone|distance:5|targets:enemies|self:no|keep:yes|rounds:2|quick:yes|label:Place Area]
+the order of events: Cone 5
+--- the sheets offer it
+actionsheet.mjs true, fxsheet.mjs true, builder.mjs true
+the Action sheet's Area: Cone 5 · it stays | no Placed row: true | no "creature it is around": true
+a Zone's preview, straight: 1, 3, 5, 7, 3
+--- from the side: each row's lowest and highest square ("part": only some of the row's squares reach it)
+straight: 1: 0 to 0 | 2: -1 to 1 | 3: -2 to 2 | 4: -1 to 1 (part -3 to 3) | 5: -1 to 1
+on a corner: 1: 0 to 0 | 2: -1 to 1 | 3: -2 to 2 | 4: -3 to 3 | 5: -1 to 1 (part -3 to 3) | 6: -1 to 1
+over heads: 1: 1 to 1 | 2: 1 to 1 | 3: 1 to 2 | 4: 1 to 1 (part 1 to 3) | 5: 1 to 1
+a Large creature's: 1: 0 to 1 | 2: -1 to 2 | 3: -2 to 3 | 4: -1 to 2 (part -3 to 4) | 5: -1 to 2
+the creatures stand on their rows: Imp 1, Orc 3
+its title and user: Cone on the ground | true | both tones: true

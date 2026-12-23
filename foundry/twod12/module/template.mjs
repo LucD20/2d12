@@ -10,7 +10,7 @@ import { homePos } from "./lean.mjs";
 import { tokenDistance, verticalSquares, withHeight } from "./light.mjs";
 import { coverFromPoint, coverBetween, pointInLoE, wallBlocks } from "./cover.mjs";
 import { parseSpellRanks } from "./config.mjs";
-import { lineFromSpace, lineFromPoint, halfWithin, cutLine, inLineHeight } from "./linearea.mjs";
+import { lineFromSpace, lineFromPoint, halfWithin, cutLine, inLineHeight, areaWords, areaShape } from "./linearea.mjs";
 import { solidTile } from "./corners.mjs";
 import { shapesForCells } from "./regionshape.mjs";
 import * as MK from "./mapmark.mjs";
@@ -134,8 +134,8 @@ export function outlineCells(g, cells, { color = 0xffffff, width = 3, under = 0x
   for (const [w, col, al] of [[width + 3, under, 0.6], [width, color, 1]]) for (const [a, b] of segs) line(g, a, b, col, w, al * alpha);
 }
 
-/** The name of an area: "Line 10" (the value after the word, like Aura, as the book writes it); "Burst 2", "Emanation 1" as before. */
-export const areaName = (shape, n) => (shape === "line" ? `Line ${n}` : `${shape === "burst" ? "Burst" : "Emanation"} ${n}`);   // the old names of the other two kept (region and chat names)
+/** The name of an area: "Line 10", "Cone 5" (the value after the word, like Aura, as the book writes it); "Burst 2", "Emanation 1" as before. */
+export const areaName = (shape, n) => (shape === "line" || shape === "cone" ? areaWords(shape, n) : `${shape === "burst" ? "Burst" : "Emanation"} ${n}`);   // the old names of the other two kept (region and chat names)
 
 /** A square a Line can't enter: a solid Tile (marked solid by the GM) over its center. */
 function solidCell(c) {
@@ -179,7 +179,7 @@ export function lineComputeAt(start, n, pos, side = "left", user = null) {
   };
 }
 
-/** v0.0.953: a Cone from the user's space toward a point (areageom.mjs). Only the Area height window uses it: no card has one yet. */
+/** v0.0.953: a Cone from the user's space toward a point (areageom.mjs), straight or on a corner, the nearer; no squares while the point is in the user's space. */
 export function coneCompute(user, n, pos) {
   if (!user) return null;
   const s = size(), c = cellAt(pos), tl = cTL(c.i, c.j);
@@ -350,26 +350,26 @@ async function place(shape, n, { within = 0, user = null, act = "", you: you0 = 
     MK.addOnTop(marks, MK.Z.ACTIVE);
     const prevInteractive = holdTokenClicks();   // v0.0.617: counted (util.mjs)
     let current = null, side = "left", lastPos = null, you = !!you0;
-    const isLine = shape === "line", isEm = shape === "emanation";
+    const isLine = shape === "line", isEm = shape === "emanation", isCone = shape === "cone", fromUser = isLine || isCone;   // v0.0.964: a Cone starts at its user and turns with the mouse
     // v0.0.878 (E5, book Chapter 3, Line: With a Distance): two clicks: the Point of Origin (a square within the Distance you have Line of Effect to),
     // then the aim from it; at least half of the Line's squares (rounded up) must be within the Distance. Esc goes back to the first click.
     const atPoint = isLine && within > 0 && !!user;
     let start = null, hover = null;
     // v0.0.931 (Lucas: the live placement, side view A): the Point of Origin's height in squares; Q and E, or the bar's buttons. It starts on the
-    // ground; around a creature it is that creature's height, a Line is at its user's: neither changes.
+    // ground; around a creature it is that creature's height, a Line or a Cone is at its user's: neither changes.
     const ground = AP.groundLevel(levelOf(user) ?? null);
     let z = ground;
     const known = (canvas.tokens?.placeables ?? []).filter(t => t.actor && knownTo(t) && !outOfFight(t));
     const lim = AP.heightLimits(ground, known.map(t => AP.creatureOf(t, tokenCells(t))));
-    const locked = () => isLine || !!current?.origin;
+    const locked = () => fromUser || !!current?.origin;
     // v0.0.961 (book, Chapter 3, Over heads and under feet; bane: an Action's own area: does it have a roll or a Save to take the Bane, else undefined):
     // R or the bar's three buttons; its Point of Origin in empty air costs the same Bane, unless the user says something solid is there
     let over = 0, said = false;
-    const spot = !isLine || atPoint;   // a Point of Origin put on the map, not a Line from the user
+    const spot = !fromUser || atPoint;   // a Point of Origin put on the map, not a Line or a Cone from the user
     const stateNow = () => (current?.cells?.length ? heightState(shape, n, current, { z, user, height, over }) : null);
     const airNow = () => { if (bane === undefined || !spot || !current || current.origin) return false; const st = stateNow(); return !!st && AP.inEmptyAir(st, { ground, creatures: refs, solid: solidBy(st) }); };
     const noAir = () => bane === false && !said && airNow();
-    const comp = pos => { const c = atPoint ? (start ? lineComputeAt(start, n, pos, side, user) : null) : compute(shape, n, pos, { user, side }); return c ? { ...c, z } : c; };
+    const comp = pos => { const c = atPoint ? (start ? lineComputeAt(start, n, pos, side, user) : null) : compute(shape, n, pos, { user, side }); return !c || (isCone && !c.cells.length) ? null : { ...c, z: isCone ? AP.zOf(user) : z }; };
     const bar = document.createElement("div");
     bar.className = "twod12-linebar twod12-areabar";
     // v0.0.593 (the Situational tab's build, step 6; decisions.md G4 / P20, P12 C; sitframe.mjs areaBarModel): the title (the Action, its shape at the
@@ -381,14 +381,14 @@ async function place(shape, n, { within = 0, user = null, act = "", you: you0 = 
       const en = aff.filter(t => t.document?.disposition !== 0 && t.document?.disposition !== od).length, al = aff.filter(t => t.document?.disposition === od).length;
       const parts = [en ? `${en} enem${en === 1 ? "y" : "ies"}` : "", al ? `${al} all${al === 1 ? "y" : "ies"}` : "", hits?.blocked?.length ? `${hits.blocked.length} blocked (No LoE)` : "", ...AP.missWords(hits?.above?.length, hits?.below?.length)].filter(Boolean);
       const count = current ? (parts.length ? parts.join(", ") : over ? "No creature" : !isLine && hits?.ground ? AP.groundWords(hits.ground.length) : `${current.cells.length} square${current.cells.length === 1 ? "" : "s"}`) : "";
-      const lock = locked(), zNow = isLine ? AP.zOf(user) : current?.origin ? AP.zOf(current.origin) : z, whose = isLine ? user : current?.origin;
+      const lock = locked(), zNow = fromUser ? AP.zOf(user) : current?.origin ? AP.zOf(current.origin) : z, whose = fromUser ? user : current?.origin;
       const around = isEm && !!current?.origin && !over;   // over heads, under feet: never the creature it is around
       return areaBarModel({ shape, n, within, act, placed: !!current, far, noOrg: !!hits?.noOrg, dist: current ? placementDistance(user, current) : 0, count, cut: !!current?.cut,
         tie: isLine && !!current?.hasTie, side, around, self: !current?.origin || current.origin.id === user?.id, on: !!current?.origin, you, ...(bane ? { over } : {}), ...(bane !== undefined && spot ? { air: { is: !far && !hits?.noOrg && airNow(), said } } : {}), pays: bane, atPoint, started: !!start,
         inside: atPoint && current ? current.cells.filter(inReach).length : 0, total: current?.cells?.length ?? 0,
         ht: { text: AP.heightWord(zNow, ground), down: !lock && z > lim.min, up: !lock && z < lim.max, ...(atPoint && bane !== undefined ? { fixed: true } : {}), who: lock && whose ? `${esc(nameOf(whose))}'s` : "" } });
     };
-    bar.innerHTML = areaBarHtml(model(), isLine ? "fa-arrow-right-long" : "fa-burst");
+    bar.innerHTML = areaBarHtml(model(), isLine ? "fa-arrow-right-long" : isCone ? "fa-angle-left" : "fa-burst");   // a Cone: Foundry's own Cone tool
     const hud = globalThis.__twod12Hud ?? null, slot = hud?.hudAskSlot?.() ?? null, inSide = !!slot?.classList?.contains("hb-ask");
     if (slot) { bar.classList.add("in-hud"); bar.classList.toggle("in-side", inSide); slot.append(bar); hud.hudAsking(true, inSide); } else document.body.append(bar);
     const sideView = AP.sideViewEl(bar);
@@ -426,7 +426,7 @@ async function place(shape, n, { within = 0, user = null, act = "", you: you0 = 
       if (!current?.cells?.length) return none;
       const st = stateNow(), low = AP.cellsAtLevel(st, current.cells, ground);
       // v0.0.593 (G4): around a creature, that creature counts only with "You too" on
-      const cand = tokensIn(current.cells).filter(t => !outOfFight(t) && knownTo(t) && (!isLine || t.id !== user?.id) && (!isEm || (you && !over) || t.id !== current.origin?.id));
+      const cand = tokensIn(current.cells).filter(t => !outOfFight(t) && knownTo(t) && (!fromUser || t.id !== user?.id) && (!isEm || (you && !over) || t.id !== current.origin?.id));
       if (!cand.length) return { ...none, st, ground: low };
       const placed = { ...current, noCover: [user?.id, ...cand.map(t => t.id)].filter(Boolean) };
       const by = { hit: [], above: [], below: [], out: [] };
@@ -438,7 +438,7 @@ async function place(shape, n, { within = 0, user = null, act = "", you: you0 = 
       const st = stateNow();
       if (!st) return sideView.set("");
       const list = bad ? [] : [["hit", hits.affected], ["above", hits.above], ["below", hits.below]].flatMap(([status, l]) => l.map(t => ({ ...AP.creatureOf(t, tokenCells(t)), name: nameOf(t), status })));
-      const aroundZ = current.origin ? AP.zOf(current.origin) : null;
+      const aroundZ = current.origin ? AP.zOf(current.origin) : isCone ? AP.zOf(user) : null;
       if (!AP.sideOpens({ z, ground, locked: locked(), list, aroundZ, over })) return sideView.set("");
       let dist = null;
       if (within && user && !isLine && current.origin?.id !== user.id) {
@@ -504,6 +504,7 @@ async function place(shape, n, { within = 0, user = null, act = "", you: you0 = 
       }
       current = comp(lastPos);
       if (isLine && !current?.cells?.length) { ui.notifications.warn(atPoint ? "Aim the Line at another square." : "Aim the Line at a square outside your space."); return; }
+      if (isCone && !current) { ui.notifications.warn("Aim the Cone at a square outside your space."); return; }
       if (tooFar(current)) { ui.notifications.warn(atPoint ? `Too far: at least half of the Line's squares must be within ${within} squares.` : `Too far: the Point of Origin is ${placementDistance(user, current)} squares away, and the Action says within ${within}.`); draw(); return; }
       if (noOrigin(current)) { ui.notifications.warn("You need Line of Effect to the Point of Origin."); draw(); return; }
       if (noAir()) { ui.notifications.warn("In empty air costs 1 Bane, and an Action with no roll and no Save can't take it."); draw(); return; }
@@ -595,7 +596,7 @@ function cardToken(ctx) {
 
 export async function startTemplate(cfg, ctx = {}) {
   if (!canvas.ready || !canvas.grid?.isSquare) return ui.notifications.warn("Templates need a scene with a square grid.");
-  const shape = ["burst", "line"].includes(cfg.shape) ? cfg.shape : "emanation";
+  const shape = areaShape(cfg.shape);
   // v0.0.864 (Lucas, 2026-12-19, "Build E4 and E6"; E4): distance:0 on a creature (at:self or at:target) is its own squares (Living Stone's "your
   // square", Stonebind Grit's "the square the target occupies"); with one:yes, one of them, the nearest to the user (Elemental Blast's "one square
   // the target occupies")
@@ -640,8 +641,8 @@ export async function startTemplate(cfg, ctx = {}) {
     }
   } else {
     const back = await stepAside();   // the sheets and dialogs get out of the way of the map, and come back after
-    if (shape === "line" && !user) { await back(); return ui.notifications.warn("Select your token first: a Line starts from your square."); }
-    try { placed = await place(shape, n, { within: Number(cfg.within) || 0, user, act: actHtml, you: !!cfg.self, height: Number(cfg.height) || 1, needLoE: !!cardToken(ctx) || Number(cfg.within) > 0, bane: ctx?.bane }); } finally { await back(); }   // v0.0.878 (E5): a Line with a Distance too
+    if ((shape === "line" || shape === "cone") && !user) { await back(); return ui.notifications.warn(`Select your token first: a ${shape === "cone" ? "Cone" : "Line"} starts from your square.`); }
+    try { placed = await place(shape, n, { within: shape === "cone" ? 0 : Number(cfg.within) || 0, user, act: actHtml, you: !!cfg.self, height: Number(cfg.height) || 1, needLoE: !!cardToken(ctx) || Number(cfg.within) > 0, bane: ctx?.bane }); } finally { await back(); }   // v0.0.878 (E5): a Line with a Distance too
   }
   if (!placed) return;
   // v0.0.593 (G4): an Emanation placed around a creature: the bar's toggle decided whether that creature is affected (the Action's setting its default)

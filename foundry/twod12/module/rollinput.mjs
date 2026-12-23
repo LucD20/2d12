@@ -3,6 +3,7 @@
 // The dialog itself is rolldlg.mjs (pure) and rollwindow.mjs (the window).
 import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { apLessOf } from "./hooks.mjs";
+import { areaWords } from "./linearea.mjs";
 import { TWOD12, traitGroupOf, orderTraits, effectiveFrequency, FREQ_COLORS, distanceText, vsText, doomStatus, highlightText, weaponSubtypes } from "./config.mjs";
 import { modifierList, theirSideOfSave, ONE_TARGET_SYN } from "./effects.mjs";
 import { bonusesNotNow, guardIgnoredBy } from "./bonus.mjs";
@@ -232,9 +233,9 @@ export async function rollDialogInput(c) {
     name: item.name, flavor: it.flavor ?? "", reaction: !!it.reaction, freq, freqLabel: freq && !["none", ""].includes(freq) ? fl : "", freqColor: FREQ_COLORS[freq] ?? FREQ_COLORS[""],
     versions, ap: c.opts.rdState?.ap ?? versions.find(v => !v.disabled)?.ap ?? versions[0]?.ap,
     roll: { mod: Number(src.mod) || 0, name: String(src.chip ?? "").replace(/\s*Modifier$/i, "") || "Modifier" },
-    multi: !!c.multi, self: !c.rollsAtOthers, area: c.areaSet ? { off: versions.filter(v => v.noArea).map(v => Number(v.ap)), label: `${c.areaSet.distance} ${c.areaSet.shape === "burst" ? "Burst" : c.areaSet.shape === "line" ? "Line" : "Emanation"}`, placed: !!c.areaOutcome?.ok,
+    multi: !!c.multi, self: !c.rollsAtOthers, area: c.areaSet ? { off: versions.filter(v => v.noArea).map(v => Number(v.ap)), label: areaWords(c.areaSet.shape, c.areaSet.distance), placed: !!c.areaOutcome?.ok,
       // v0.0.397: the size of each Version (the dialog's Version buttons choose it before the area is placed); no square grid: nothing to place
-      labels: Object.fromEntries(versions.map(v => [v.ap, `${v.areaSize || c.areaSet.distance} ${c.areaSet.shape === "burst" ? "Burst" : c.areaSet.shape === "line" ? "Line" : "Emanation"}`])),
+      labels: Object.fromEntries(versions.map(v => [v.ap, areaWords(c.areaSet.shape, v.areaSize || c.areaSet.distance)])),
       noPlace: !(globalThis.canvas?.ready && globalThis.canvas?.grid?.isSquare) } : null,
     nonlethalAction: it.traits.has("nonlethal"), chips, creatures, hideDef, designer, canForce: !!game.user?.isGM, blocked, freqWhy, rollMode: rm.cur, rollModes: rm.list, showAvg: showStats, showOdds: showStats,
     // v0.0.293: a Save Action: the targets roll the Save named on its Vs. line against your DC (11 + your Modifier)

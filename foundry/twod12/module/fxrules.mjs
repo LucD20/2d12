@@ -5,6 +5,7 @@
 // on. This file holds the ten types (their heads, parts and the point each part is read at), the normalizers (numbers clamped, nothing reordered
 // or dropped), the sparse form an item stores, the sentences, Ends, a Zone's and an Aura's rows, and ruleIssues (the check of 2.5).
 import { TWOD12 } from "./config.mjs";
+import { areaWords, lineCost } from "./linearea.mjs";
 import { bbAmount, bbTag, BB_NAMES } from "./calc.mjs";   // v0.0.780: the name after the amount ("1 Bane (Pressure)")
 import { SUBS as SUB_INK } from "./chatcards.mjs";
 import { SENSE_NEEDS } from "./senseneeds.mjs";
@@ -1261,7 +1262,7 @@ export const entered = (before, now) => [...now].filter(k => !before.has(k));
 
 /* ------------------------------------------------------------------ the Zone (an Effect placed on the map) */
 export const zoneDefault = () => ({ area: "fromAction", shape: "emanation", size: 2, inside: [{ row: "givesEffect", affects: "enemies", effect: {} }] });
-const SHAPES = ["emanation", "burst", "line", "trail"];
+const SHAPES = ["emanation", "burst", "line", "cone", "trail"];
 export function normZone(z0) {
   const z = isObj(z0) ? z0 : {};
   const o = { area: z.area === "setHere" ? "setHere" : "fromAction", shape: oneOf(z.shape, SHAPES, "emanation"), size: numOrFormula(z.size ?? 2) || 2, inside: normInside(z.inside) };
@@ -1270,14 +1271,13 @@ export function normZone(z0) {
   return o;
 }
 export const sparseZone = z => normZone(z);
-const SHAPE = { emanation: "Emanation", burst: "Burst", line: "Line", trail: "Trail" };
 /** "2 Emanation", "2 / 3 Emanation" (the card's), "Line 4", "(equal to the origin's Power Modifier) Burst". action: { area } when from the Action. */
 export function zoneAreaText(zIn, action = null) {
   const z = normZone(zIn);
   if (z.area === "fromAction" && action?.area) return action.area;
   if (z.shape === "trail") return "The Trail (the squares its origin left during its movement)";
   const n = typeof z.size === "number" ? String(z.size) : `(equal to ${formulaWords(z.size)})`;
-  return z.shape === "line" ? `Line ${n}` : `${n} ${SHAPE[z.shape]}`;
+  return areaWords(z.shape, n);
 }
 /** The Zone's own sentences (the tip, the hover card on the map): "2 / 3 Emanation. Enemies inside gain Consecrated. Allies inside heal 1d4..." */
 export function zoneSentence(zIn, ctx = {}) {
@@ -1300,6 +1300,7 @@ export function previewCells(shape, size, k = 5) {
     let on = false;
     if (shape === "burst") { const dx = x + 0.5 - k, dy = y + 0.5 - k; on = Math.hypot(dx, dy) <= n + 1e-9; }
     else if (shape === "line") on = y === k && x > k && x <= k + n;
+    else if (shape === "cone") on = x - k > Math.abs(y - k) && lineCost(x - k, y - k) <= n;   // straight ahead (areageom.mjs inCone)
     else if (shape === "trail") on = (y === k && x >= k - 2 && x <= k) || (y === k - 1 && x > k && x <= k + 2);
     else on = Math.max(Math.abs(x - k), Math.abs(y - k)) <= n;
     if (on) cells.add(`${x},${y}`);

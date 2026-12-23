@@ -4,7 +4,7 @@
 // Pure but for the two readers of a token (zOf, creatureOf) and the side view's place on the screen (sideViewEl).
 import { esc } from "./util.mjs";
 import { withHeight } from "./light.mjs";
-import { cubeInArea, evaluateCreature, ownHeight } from "./areageom.mjs";
+import { cellIn2D, coneRow, coneSquares, cubeInArea, evaluateCreature, ownHeight } from "./areageom.mjs";
 import { inLineHeight } from "./linearea.mjs";
 
 export const HEIGHT_MAX = 6;   // squares above the ground (more when a creature you see is higher)
@@ -106,6 +106,11 @@ export const sideOpens = ({ z, ground = 0, locked = false, list = [], aroundZ = 
 /** How far to the side of the Point of Origin a creature is drawn: { d (its nearest edge), right }. */
 function sideOf(c, st) {
   let best = null;
+  if (st.shape === "cone") {   // the nearest of its rows the creature is in (areageom.mjs coneRow)
+    let d = Infinity;
+    for (let a = 0; a < c.size; a++) for (let b = 0; b < c.size; b++) if (cellIn2D(c.x + b, c.y + a, st)) d = Math.min(d, coneRow(c.x + b - st.cx, c.y + a - st.cy, st.dir));
+    return { d: Number.isFinite(d) ? d : 1, right: true };
+  }
   if (st.shape === "line") {
     const k = st.cells.findIndex(q => q.j >= c.x && q.j < c.x + c.size && q.i >= c.y && q.i < c.y + c.size);
     return { d: Math.max(0, k), right: true };
@@ -131,7 +136,7 @@ export function sideBoxes(list, st) {
   const o = st.shape === "emanation" ? st.originSize : 0, out = [];
   const at = (s, size, right) => {
     if (st.shape === "burst") return right ? s.d : -s.d - size;
-    if (st.shape === "line") return s.d;
+    if (st.shape === "line" || st.shape === "cone") return s.d;
     return s.d === 0 ? 0 : right ? o - 1 + s.d : -s.d - size + 1;
   };
   const hits = (x, c) => out.find(b => x < b.x + b.w - 0.1 && b.x < x + c.size - 0.1 && c.z < b.z + b.w && b.z < c.z + c.size);
@@ -139,12 +144,26 @@ export function sideBoxes(list, st) {
     let x = at(s, c.size, s.right), hit = hits(x, c);
     if (hit && !(hit.z === c.z && hit.w === c.size && hit.status === c.status)) {
       const m = at(s, c.size, !s.right);
-      if (st.shape !== "line" && !hits(m, c)) { x = m; hit = null; } else for (const dir = x >= 0 ? 0.25 : -0.25; hit && !(hit.z === c.z && hit.w === c.size && hit.status === c.status);) { x += dir; hit = hits(x, c); }
+      if (st.shape !== "line" && st.shape !== "cone" && !hits(m, c)) { x = m; hit = null; } else for (const dir = x >= 0 ? 0.25 : -0.25; hit && !(hit.z === c.z && hit.w === c.size && hit.status === c.status);) { x += dir; hit = hits(x, c); }
     }
     if (hit) { hit.names.push(c.name); continue; }
     out.push({ x, w: c.size, z: c.z, status: c.status, fly: !!c.fly, names: [c.name] });
   }
   return out.sort((a, b) => a.x - b.x || a.z - b.z).map((b, k) => ({ num: k + 1, ...b }));
+}
+
+/**
+ * Pure (v0.0.964): a Cone from the side, by its rows (1: beside its creature): [{ x (the row), z, part (only some of the row's squares reach that height) }],
+ * over heads and under feet too.
+ */
+export function coneSide(st) {
+  const rows = new Map(), own = ownHeight(st), out = [];
+  for (const c of coneSquares({ x: st.cx, y: st.cy }, st.dir, st.radius)) { const r = coneRow(c.x - st.cx, c.y - st.cy, st.dir); rows.set(r, [...(rows.get(r) ?? []), c]); }
+  for (const [x, cells] of rows) for (let z = own.lo - st.radius; z <= own.hi + st.radius; z++) {
+    const k = cells.filter(c => cubeInArea(c.x, c.y, z, st)).length;
+    if (k) out.push({ x, z, part: k < cells.length });
+  }
+  return out;
 }
 
 const ROWS = 8;
@@ -155,11 +174,11 @@ const MARK = { hit: '<rect x="1" y="1" width="7" height="7"/>', above: '<path d=
  * The colors are the stylesheet's (overlays.css .twod12-areaside).
  */
 export function sideViewHtml({ st, ground = 0, list = [], bad = false, dist = null } = {}) {
-  const n = st.radius, em = st.shape === "emanation", o = em ? st.originSize : 1, boxes = sideBoxes(list, st);
-  const span = st.shape === "burst" ? [-(n + 1), n + 1] : em ? [-(n + 1), o + n + 1] : [-1, Math.max(1, st.cells.length) + 1];
+  const n = st.radius, em = st.shape === "emanation", cone = st.shape === "cone" ? coneSide(st) : null, o = em ? st.originSize : 1, boxes = sideBoxes(list, st);
+  const span = st.shape === "burst" ? [-(n + 1), n + 1] : em ? [-(n + 1), o + n + 1] : cone ? [-st.tall, Math.max(...cone.map(c => c.x)) + 2] : [-1, Math.max(1, st.cells.length) + 1];
   const x0 = Math.min(span[0], ...boxes.map(b => Math.floor(b.x))), x1 = Math.max(span[1], ...boxes.map(b => Math.ceil(b.x + b.w)));
   const lo = Math.min(ground, st.cz - (st.over < 0 ? 1 : 0), ...boxes.map(b => b.z));
-  const top = Math.max(ground + 3, st.cz + (st.shape === "line" ? st.lineHeight + (st.over > 0 ? 1 : 0) : em ? o + n : n), ...boxes.map(b => b.z + b.w));
+  const top = Math.max(ground + 3, st.cz + (st.shape === "line" ? st.lineHeight + (st.over > 0 ? 1 : 0) : em ? o + n : cone ? st.tall : n), ...(cone ?? []).map(c => c.z + 1), ...boxes.map(b => b.z + b.w));
   const U = Math.max(8, Math.min(14, Math.floor(140 / (top - lo)), Math.floor(212 / (x1 - x0))));
   const AX = 20, PT = 8, W = AX + (x1 - x0) * U + 4, H = PT + (top - lo) * U + 7;
   const X = x => +(AX + (x - x0) * U).toFixed(1), Y = z => +(PT + (top - z) * U).toFixed(1), step = Math.max(2, Math.ceil(14 / U));
@@ -170,7 +189,8 @@ export function sideViewHtml({ st, ground = 0, list = [], bad = false, dist = nu
   }
   const cls = `sv-area${bad ? " bad" : ""}`;
   const own = ownHeight(st), one = (x, z, w = 1) => `<rect class="${cls}" x="${X(x)}" y="${Y(z + 1)}" width="${w * U}" height="${U}"/>`;
-  if (st.over && st.shape !== "line") {   // over heads or under feet: the squares it reaches there, seen from the middle row
+  if (cone) { for (const c of cone) if (c.z >= lo) g += c.part ? one(c.x, c.z).replace('class="', 'class="part ') : one(c.x, c.z); }   // fainter: only some of that row's squares reach there
+  else if (st.over && st.shape !== "line") {   // over heads or under feet: the squares it reaches there, seen from the middle row
     for (let z = lo; z < top; z++) for (let x = -n; x < (em ? o : 0) + n; x++) if (cubeInArea(st.cx + x, st.cy, z, st)) g += one(x, z);
   } else if (st.shape === "burst") g += `<svg x="${AX}" y="${PT}" width="${W - 4 - AX}" height="${(top - lo) * U}"><circle class="${cls}" cx="${X(0) - AX}" cy="${Y(st.cz) - PT}" r="${n * U}"/></svg>`;
   else if (em) {
@@ -188,10 +208,11 @@ export function sideViewHtml({ st, ground = 0, list = [], bad = false, dist = nu
   }
   if (st.shape === "burst") g += `<rect class="sv-org" x="${X(0) - 4}" y="${Y(st.cz) - 4}" width="8" height="8" transform="rotate(45 ${X(0)} ${Y(st.cz)})"/>`;
   else if (em) g += `<rect class="sv-src" x="${X(0)}" y="${Y(st.cz + o)}" width="${o * U}" height="${o * U}"/>`;
+  else if (cone) g += `<rect class="sv-src" x="${X(1 - st.tall)}" y="${Y(st.cz + st.tall)}" width="${st.tall * U}" height="${st.tall * U}"/>`;
   const rows = boxes.slice(0, ROWS).map(b => `<div class="sv-row ${b.status}"><i>${b.num}</i><span class="nm">${esc(b.names.join(", "))}</span><span class="at">${heightWord(b.z, ground)}</span>`
     + `<span class="st"><svg width="9" height="9" aria-hidden="true">${MARK[b.status]}</svg>${WORD[b.status]}</span></div>`).join("");
   const more = boxes.length > ROWS ? `<div class="sv-dist">and ${boxes.length - ROWS} more</div>` : "";
-  const head = st.shape === "line" ? `Line ${st.cz === ground ? "on the ground" : heightWord(st.cz, ground)}` : `Origin ${st.cz === ground ? "on the ground" : heightWord(st.cz, ground)}`;
+  const head = st.shape === "line" || cone ? `${cone ? "Cone" : "Line"} ${st.cz === ground ? "on the ground" : heightWord(st.cz, ground)}` : `Origin ${st.cz === ground ? "on the ground" : heightWord(st.cz, ground)}`;
   const how = st.over ? `, ${overName(st.over)}` : "";
   const d = dist && dist.up > 0 ? `<div class="sv-dist${dist.far ? " warn" : ""}">Distance ${dist.total} sq. (${dist.flat} flat, ${dist.up} ${dist.down ? "down" : "up"}; max ${dist.max})</div>` : "";
   return `<div class="sv-head"><b>Side view</b><span>${head}${how}</span></div><svg class="sv-pic" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg>${rows}${more}${d}`;

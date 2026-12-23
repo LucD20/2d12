@@ -346,6 +346,17 @@ Expect: "In empty air" is ticked, and the bar says "1 Bane".
 Do: Click "In empty air" off, then on again, and press Place.
 Expect: The Bane goes and comes back. The roll window lists "In empty air", and the targets gain 1 Boon.
 
+### n964-cone · v0.0.964 · An Action with a Cone
+Setup: **Kaela (level 1)**, with **Sylwen (level 1)** 1 square in front of her and an **Ash Acolyte** 2 squares behind Sylwen. No wall near them. Open the Details tab of Kaela's Blood Bloom.
+Do: Under An Area, set Shape to Cone. In the Version, set the Area's Size to 5.
+Expect: The card reads "Area: Cone 5", with no Distance.
+Do: Use Blood Bloom and move the mouse around Kaela.
+Expect: The Cone turns with the mouse and always starts at one square next to her. Straight, its rows are 1, 3, 5, 7 and 3 squares.
+Do: Aim it at the two and press Place.
+Expect: Both have a gold ring while you aim. The roll window lists both under "Their Saves".
+Do: Set Shape back to Burst and Size to 2.
+Expect: The card reads "2 Burst" and has its Distance again.
+
 ### n963-combat-window · v0.0.963 · The Combat window and before the fight
 Setup: The same scene, as the GM, in the Classic look. End the encounter, then open the Combat tab.
 Do: Press New Encounter, add the three tokens and press Init.

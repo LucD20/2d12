@@ -17,7 +17,7 @@ globalThis.foundry = { abstract: { TypeDataModel: class { static migrateData(s) 
   applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: { enrichHTML: async t => t } } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)), debounce: f => f, getRoute: p => "/" + p } };
 globalThis.canvas = { grid: { size: GS, isSquare: true, getOffset: ({ x, y }) => ({ i: Math.floor(y / GS), j: Math.floor(x / GS) }), getCenterPoint: ({ i, j }) => ({ x: j * GS + GS / 2, y: i * GS + GS / 2 }), getTopLeftPoint: ({ i, j }) => ({ x: j * GS, y: i * GS }) },
   tokens: { placeables: tokens }, walls: { placeables: walls }, tiles: { placeables: tiles }, scene: { grid: { distance: 5 } } };
-const L = await import(ROOTURL + "module/linearea.mjs"), tp = await import(ROOTURL + "module/template.mjs"), rs = await import(ROOTURL + "module/regionshape.mjs");
+const L = await import(ROOTURL + "module/linearea.mjs"), { areaWords } = L, tp = await import(ROOTURL + "module/template.mjs"), rs = await import(ROOTURL + "module/regionshape.mjs");
 const mv = await import(ROOTURL + "module/move.mjs"), cf = await import(ROOTURL + "module/config.mjs");
 const src = f => fs.readFileSync(ROOT + f, "utf8");
 const P = c => `(${c.x},${c.y})`, show = cells => cells.map(P).join(" ") || "nothing";
@@ -86,8 +86,8 @@ const lineAct = { areaCfg: { size: 6, shape: "line", within: 5, targets: "enemie
 console.log("areaConfigOf a Line (v0.0.881: its Distance kept, placed within it; no center):", JSON.stringify(cf.areaConfigOf(lineAct)));
 console.log("its button:", cf.areaButton(lineAct));
 const data = src("module/data.mjs"), tpl = src("module/template.mjs"), sheet = (src("templates/item-sheet.hbs") + src("module/actionsheet.mjs")), inl = src("module/inline.mjs"), act = src("module/actions.mjs");
-console.log("data: the Line shape and its text", data.includes('line: "Line" }, "emanation")') && data.includes("c.shape === \"line\" ? `Line ${sz}`"), "| no Distance line unless it has one (v0.0.894):", data.includes('c.size > 0 && (c.shape !== "line" || c.within > 0)'));
-console.log("sheet option", sheet.includes('["line", "Line"]'), "| chat button label", inl.includes("areaLabel(shape, cfg.distance || 1)") && inl.includes('shape === "line" ? "Line"'), "| area name", tp.areaName("line", 10), tp.areaName("burst", 2), tp.areaName("emanation", 1));
+console.log("data: the Line shape and its text", data.includes('line: "Line", cone: "Cone" }, "emanation")') && data.includes("areaWords(c.shape, sz)") && areaWords("line", 10) === "Line 10", "| no Distance line unless it has one (v0.0.894):", data.includes('c.size > 0 && c.shape !== "cone" && (c.shape !== "line" || c.within > 0)'));
+console.log("sheet option", sheet.includes('["line", "Line"]'), "| chat button label", inl.includes("areaLabel(shape, cfg.distance || 1)") && inl.includes("areaLabel = areaWords"), "| area name", tp.areaName("line", 10), tp.areaName("burst", 2), tp.areaName("emanation", 1));
 console.log("template: the tie toggle (Tab and a button), dashed passed squares, the side kept on the region", tpl.includes('ev.key === "Tab"') && tpl.includes('bar.querySelector(".lb-tie")') /* v0.0.593: sitframe.mjs areaBarModel, the flipping tie button */ && tpl.includes("dashedCells(gfx, current.passed)") && tpl.includes("line: placed.line"));
 console.log("creatures in the Line give no cover to each other", tpl.includes("placed.noCover = [origin?.id, ...tokensIn(placed.cells).map(t => t.id)]") && tpl.includes("...(placed?.noCover ?? [])"), "| 1 square high", tpl.includes("lineHeightOk(origin, t"));
 console.log("no range Banes inside an area (a Line included)", act.includes("if (wUse?.range && selfToken && !isAreaAction)"));

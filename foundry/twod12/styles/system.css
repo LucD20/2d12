@@ -1467,6 +1467,7 @@ a.twod12-inline svg.areaic { display: none; }
 a.twod12-inline { display: inline-flex; align-items: center; gap: 0.3em; vertical-align: baseline; }
 a.twod12-inline i.areaic { display: inline-block; width: 1em; height: 1em; flex: none; background: currentColor; -webkit-mask: url(../icons/area-emanation.svg) center / contain no-repeat; mask: url(../icons/area-emanation.svg) center / contain no-repeat; }
 a.twod12-inline i.areaic.burst { -webkit-mask-image: url(../icons/area-burst.svg); mask-image: url(../icons/area-burst.svg); }
+a.twod12-inline i.areaic.cone { -webkit-mask-image: url(../icons/area-cone.svg); mask-image: url(../icons/area-cone.svg); }
 a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.05em; -webkit-mask-image: url(../icons/area-line.svg); mask-image: url(../icons/area-line.svg); }
 .twod12-pickbar .lb-ic { color: #c9a24a; flex: 0 0 auto; }
 .twod12-pickbar .lb-text { flex: 1 1 auto; min-width: 0; }

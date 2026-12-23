@@ -1296,6 +1296,7 @@
 .twod12-areaside .sv-lv { stroke: var(--ui-hairline); fill: none; }
 .twod12-areaside .sv-ax { fill: var(--ui-mute); font: 400 11px var(--ui-font-body); }
 .twod12-areaside .sv-area { fill: var(--ui-gold); fill-opacity: 0.35; stroke: var(--ui-gold); stroke-width: 1; }
+.twod12-areaside .sv-area.part { fill-opacity: 0.14; stroke-opacity: 0.45; }   /* a Cone: only some of that row's squares reach there */
 .twod12-areaside .sv-area.bad { fill: var(--ui-bane); stroke: var(--ui-bane); }
 .twod12-areaside .sv-gr { stroke: var(--ui-ink); stroke-width: 2; fill: none; }
 .twod12-areaside .sv-fly { stroke: var(--ui-mute); stroke-dasharray: 2 2; fill: none; }

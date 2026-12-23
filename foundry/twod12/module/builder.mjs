@@ -94,7 +94,7 @@ export function buildCommand(d) {
   if (d.type === "use") { const p = [cleanLabel(d.uname) || "Basic Attack"]; if (d.uap !== "" && d.uap != null) p.push(`ap:${Math.max(0, num("uap"))}`); return `@Use[${[...p, ...lab].join("|")}]`; }
   const p = [d.shape, `distance:${num("distance", 1)}`];
   if (d.targets && d.targets !== "all") p.push(`targets:${d.targets}`);
-  if (d.self && d.shape !== "line") p.push("self:yes");   // v0.0.356 (D44): a Line has no creature it is around
+  if (d.self && !["line", "cone"].includes(d.shape)) p.push("self:yes");   // v0.0.356 (D44): a Line has no creature it is around, nor a Cone
   if (d.places) p.push("places:yes");
   if (d.expire === "eot") p.push("expire:eot");
   else if (num("rounds")) p.push(`rounds:${num("rounds")}`);
@@ -143,7 +143,7 @@ export function wordsToButtons(text) {
     if (roll) return { words, ok: true, cmd: `@${roll[2][0].toUpperCase()}${roll[2].slice(1).toLowerCase()}[${[roll[1].toLowerCase(), ...(roll[3] ? [`dc:${roll[3]}`] : [])].join("|")}]` };
     const rally = words.match(/^rally\s+(\d+)$/i);
     if (rally) return { words, ok: true, cmd: `@Rally[${Math.max(1, Number(rally[1]))}]` };
-    const area = words.match(/^(\d+)\s+(emanation|burst)$|^(line)\s+(\d+)$/i);
+    const area = words.match(/^(\d+)\s+(emanation|burst)$|^(line|cone)\s+(\d+)$/i);
     if (area) return { words, ok: true, cmd: `@Template[${(area[2] ?? area[3]).toLowerCase()}|distance:${area[1] ?? area[4]}]` };
     const p = parseCardTier(words);
     if (p.insts.length && !p.text && !p.plain.length) { const d = instsToChip(p.insts); if (d.text && !d.skipped.length) return { words, ok: true, cmd: `@Damage[${d.text}]` }; }
@@ -196,8 +196,8 @@ function fieldsHtml(s) {
     s.more ? ["Away from", seg("mfrom", s.mfrom, [["", "You"], ["target", "The target"], ["area", "The area's center"]], "w")] : null,
     s.more ? ["Who", `${tog("mpick", s.mpick, "The others around the target, one by one")}${s.mpick ? ` ${step("marea", s.marea, 1, 9)} <span class="fr-m">Emanation</span>` : ""}`] : null,
     s.more ? ["Terrain", tog("mterrain", s.mterrain, "Through creatures and Difficult Terrain")] : null]);
-  if (s.type === "template") return grid([["Shape", seg("shape", s.shape, [["emanation", "Emanation"], ["burst", "Burst"], ["line", "Line (from you)"]], "w")], ["Size", step("distance", s.distance, 1, 30)],
-    ["Targets", `${seg("targets", s.targets, [["all", "Everyone"], ["allies", "Allies"], ["enemies", "Enemies"]], "w")}${s.shape === "line" ? "" : tog("self", s.self, "and the creature it is around")}`], ["Rounds", `${step("rounds", s.rounds, 0, 20)}${Number(s.rounds) ? "" : ' <span class="fr-m">removed by hand</span>'}`]]);
+  if (s.type === "template") return grid([["Shape", seg("shape", s.shape, [["emanation", "Emanation"], ["burst", "Burst"], ["line", "Line (from you)"], ["cone", "Cone (from you)"]], "w")], ["Size", step("distance", s.distance, 1, 30)],
+    ["Targets", `${seg("targets", s.targets, [["all", "Everyone"], ["allies", "Allies"], ["enemies", "Enemies"]], "w")}${["line", "cone"].includes(s.shape) ? "" : tog("self", s.self, "and the creature it is around")}`], ["Rounds", `${step("rounds", s.rounds, 0, 20)}${Number(s.rounds) ? "" : ' <span class="fr-m">removed by hand</span>'}`]]);
   if (s.type === "condition") return grid([["Condition", `${text("cname", s.cname, "prone")}`], ["Value", `${step("cvalue", s.cvalue, 0, 9)}`],
     ["Lasts", `${seg("cdur", s.cdur, [["", "As the condition says"], ["eot", "EoT"], ["rounds", "Rounds"]], "w")}${s.cdur === "rounds" ? step("crounds", s.crounds, 1, 20) : ""}`]]);
   if (s.type === "effect") return `${s.fxUuid ? `<div class="fr-dropped"><span class="fr-dk">Effect</span><b>${esc(s.fxName)}</b><button type="button" class="fr-x" data-bb="clrfx" aria-label="Remove">×</button></div>` : `<div class="fr-drop" data-bb-drop>Drop an Effect here</div>`}`;

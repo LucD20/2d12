@@ -51,6 +51,7 @@ export function enemyStrikeMissHooks(targetActor, combatId = "", roll = {}) {
     .filter(x => !(x.rule.oncePer === "encounter" && combatId && used[x.key] === combatId));
 }
 import { weaponDiceFormula, weaponDieOnlyFormula, bookRoll, diceOfRoll, empoweredNow, markEmpoweredUsed, empoweredComponent, chooseEmpowered } from "./explode.mjs";   // v0.0.407: exploding dice, the Empowered die; core rework batch 3: [D]
+import { areaWords } from "./linearea.mjs";
 import { squaresBetween, rangeBand } from "./distance.mjs";
 import { setupFor } from "./setup.mjs";
 import { coverBetween, coverWhy } from "./cover.mjs";
@@ -785,7 +786,7 @@ export async function useAction(actor, item, opts = {}) {
     const keep = versions.find(v => v.ap === Number(opts.rdState?.ap));   // v0.0.292: the roll dialog's Place Area keeps its Version
     if (keep) { versions = [keep]; areaSet.distance = keep.areaSize || areaSet.distance; areaSet.rounds = keep.areaRounds || areaSet.rounds; } else {
     const roundsOf = v => (v.areaRounds || areaSet.rounds ? ` · ${v.areaRounds || areaSet.rounds} round${(v.areaRounds || areaSet.rounds) === 1 ? "" : "s"}` : "");
-    const pickAp = await pickBar({ icon: "fa-vector-square", text: `<b>${esc(item.name)}</b>: which version?`, options: versions.map(v => ({ id: String(v.ap), label: `${v.ap} AP: ${v.areaSize || areaSet.distance} ${areaSet.shape === "burst" ? "Burst" : areaSet.shape === "line" ? "Line" : "Emanation"}${roundsOf(v)}` })) });
+    const pickAp = await pickBar({ icon: "fa-vector-square", text: `<b>${esc(item.name)}</b>: which version?`, options: versions.map(v => ({ id: String(v.ap), label: `${v.ap} AP: ${areaWords(areaSet.shape, v.areaSize || areaSet.distance)}${roundsOf(v)}` })) });
     if (pickAp == null) return;
     versions = versions.filter(v => v.ap === Number(pickAp));
     areaSet.distance = versions[0].areaSize || areaSet.distance;
