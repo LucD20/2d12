@@ -3,11 +3,11 @@ a player, after: steps Folk / Class / Level 1 | class and level see-only | folk'
 the GM, after: steps Folk / Class / Level 1 | class and level see-only | folk's choices buttons | folk feature chosen here | may click: step open fold hpick hside feat
 the GM, a folk with nothing to choose: steps Folk / Class / Level 1 | class and level see-only | folk's choices text | folk feature chosen here | may click: step open fold feat
 a player, level 2: steps Folk / Class / Level 2 | class and level see-only | folk's choices text | folk feature see-only | may click: step open fold
---- Ragde (a player): opens on step 3 | folk Human | class Kineticist | picks: {"kin1gates":["Fault Line","Stonebind Grit","Heat Shimmer"],"kin1gates/mode":["dual"],"kin1gates/groups":["earth","fire"],"kin1skill":["Strong Back"]}
+--- Ragde (a player): opens on step 3 | folk Human | class Kineticist | picks: {"kin1gates":["Fault Line","Heat Shimmer"],"kin1gates/mode":["dual"],"kin1gates/groups":["earth","fire"],"kin1skill":["Strong Back"]}
 step 1: clicks left: close fopen step | Level 1 is confirmed: these choices can't change. Close
 step 2: clicks left: close step | Level 1 is confirmed: these choices can't change. Close
 step 3: clicks left: close fold open step | Level 1 is confirmed: these choices can't change. Close
-Kineticist Level 1 Class Kineticist Channel Elements At-will Gates Earth, Fire Dual Gate Earth Elemental Blast (Earth) At-will Living Stone Encounter Fault Line Round Stonebind Grit Round Fire Elemental Blast (Fire) At-will Heat Haze Encounter Heat Shimmer Round Skill Talent Strong Back Athletics, Survival
+Kineticist Level 1 Class Kineticist Channel Elements At-will Gate Spells Gates Earth, Fire Dual Gate Earth Elemental Blast (Earth) At-will Living Stone Encounter Fault Line Round Fire Elemental Blast (Fire) At-will Heat Haze Encounter Heat Shimmer Round Skill Talent Strong Back Athletics, Survival
 Ragde, level 1: the Build tab says 0 open | the window says 0 (Talent slots: 0)
 the Class step as text: Kineticist Body +1, Mind +1 You open inner Gates to pull earth, fire, air, or water straight into the fight. Vigor 30 Resolve 15 Arms +1 Power +2 Rally 7 Armor Medium Defense points AD +1, AD +1 AD 13, WD 12 Speed Modifier +0 Speed 5 Main hand Right
 a see-only window refuses a choice: true | no Save: true | picks untouched: true
@@ -16,10 +16,10 @@ a see-only window refuses a choice: true | no Save: true | picks untouched: true
 step 1: clicks: close feat hpick hside save step | Kineticist: Attribute increases Cancel Save choices
 step 2: clicks: attr close dp hand hh lead save step | Kineticist: Attribute increases Cancel Save choices
 step 3: clicks: close fold gmode open save step tal | Gates: Dual Gate or Single Gate Cancel Save choices
-after Quick build's choices: missing: nothing | Save choices on: true | the result gives: Channel Elements, Elemental Blast (Earth), Living Stone, Elemental Blast (Fire), Heat Haze, Fault Line, Stonebind Grit, Heat Shimmer, Hidden Ways
+after Quick build's choices: missing: nothing | Save choices on: true | the result gives: Channel Elements, Gate Spells, Elemental Blast (Earth), Living Stone, Elemental Blast (Fire), Heat Haze, Fault Line, Heat Shimmer, Hidden Ways
 --- a folk and no class: opens on step 1 | Class step: No class yet: drop one on the sheet. | missing: nothing
---- Aveline at level 2: Folk / Class / Level 2 | open Talent slots: 1 | a choice not made: true | Level 2 is confirmed: these choices can't change. 2 choices open. Drop a Talent on its slot (Build tab). For a card, go down a level and up again (Change level). Close
-Aveline at level 2: the Build tab says 2 open at level 2 and 0 at level 1 | the window says 2 and 0 | Level 1 is confirmed: these choices can't change. Close
+--- Aveline at level 2: Folk / Class / Level 2 | open Talent slots: 0 | a choice not made: false | Level 2 is confirmed: these choices can't change. Close
+Aveline at level 2: the Build tab says 0 open at level 2 and 0 at level 1 | the window says 0 and 0 | Level 1 is confirmed: these choices can't change. Close
 a level she has not reached opens her own: 2
 picks from the cards: {"d/groups":["n"],"d/mode":["one"],"d":["i2"],"h":["b"]}
 wiring: the Build tab's button: true | a dropped class opens it: true | the folk is saved through its own locks: true | no default dialog: true | no hover text: true

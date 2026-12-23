@@ -76,7 +76,8 @@ export function spellOvercast(inp, st) {
     pickedSchool: st?.overcast?.school ?? [],
     pickedPath: st?.overcast?.path ?? [],
     surgeHave: Math.max(0, Math.trunc(Number(sp.surge)) || 0),
-    baseSurge: Math.max(0, Math.trunc(Number(sp.baseSurge)) || 0)
+    baseSurge: Math.max(0, Math.trunc(Number(sp.baseSurge)) || 0),
+    cap: sp.cap ?? null
   });
 }
 

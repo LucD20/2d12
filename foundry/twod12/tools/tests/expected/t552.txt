@@ -12,7 +12,7 @@ the same, one point in Vigor (4)                             Vigor 36 Resolve 18
 the same, three in Resolve (12)                              Vigor 33 Resolve 29 pool 62 moved 0 | from points 0 / 12
 Elf Archer 24 / 12 high on Resolve, +1 / +4, one in Resolve  Vigor 15 Resolve 30 pool 45 moved 2 | from points 0 / 4
 --- the class window's count: dpGain
-level 1: 3 | level 2: 0 | level 4: 1 | level 8: 0 | level 12: 2 | the classes: Paladin 3, Archer 1, Fighter 2, Kineticist 2, Scoundrel 2, Sorcerer: Fire Bloodline 1, Witch 1
+level 1: 3 | level 2: 0 | level 4: 1 | level 8: 0 | level 12: 2 | the classes: Paladin 3, Archer 1, Kineticist 2, Scoundrel 2, Sorcerer: Fire Bloodline 1, Weaponmaster 2, Witch 1
 --- the creation window (Durgan, Dwarf Paladin)
 nothing placed: AD 14 WD 12 | Vigor 33 Resolve 17 pool 50 | dp []
 point 2 in WD: AD 13 WD 13 | Vigor 33 Resolve 17 pool 50 | dp ["ad","wd","ad"]

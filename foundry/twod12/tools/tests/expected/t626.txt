@@ -1,0 +1,31 @@
+--- 1. The classes
+ok   the Weaponmaster, no Fighter
+ok   nothing above level 1, in any class
+ok   their cards stay in the compendium
+ok   Modifiers: Weaponmaster Arms; Sorcerer and Witch Power; the others choose
+  Attribute increases | Features: Follow-Through, Weaponmaster's Basic Attack | Weapon Training: Master of One, Jack of Trades | Fundamentals: Through the Press, Brutish Grip, Press the Advantage, Second Wind | Skill Talent
+ok   two of four Fundamentals
+--- 2. The Gate lock
+  "Gate Spells: they can't use Earth spells"
+ok   no Gate active: every Gate's spell is refused
+ok   the Earth Gate: its spells, not Fire's
+ok   the Fire Gate: its spells, not Earth's
+ok   an Action that is no spell isn't touched
+ok   both readers of a use give its ranks
+--- 3. The Weaponmaster's lines
+  Feint: Follow-Through
+  Grab: Follow-Through
+  Shove: Follow-Through
+  Trip: Follow-Through
+  Basic Attack: Weaponmaster's Basic Attack, Press the Advantage
+  Steel Yourself: Second Wind
+  Advance: -
+ok   Follow-Through on every Weapon Technique
+ok   its Effect: aimed at the target, on you, 1 Boon and 1d4! on Tier 2 or 3, ended by the next [Weapon, Strike] Action
+ok   Thaugrim is one, Mastery 10 with his Mattock
+--- 4. The cards' words
+ok   vsKey reads an Attribute's DC
+ok   Harrying Shot and Needling Word still roll against the DC
+ok   Mind Needle has no Innate; Hexing Stare keeps it
+ok   Heat Haze writes its Requirement
+all ok

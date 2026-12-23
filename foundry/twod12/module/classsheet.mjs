@@ -4,7 +4,7 @@
 // levels by Stage beside the open level: its groups of cards, each row opening its card, then the rows every class shares, read-only). Edit: the plate,
 // the glance's numbers and the Stage table's Health steps, and (v0.0.660, phase 5) the open level's groups: a name, every one / choose (a count), rows, a drop line, "Add a group"; the reducers below.
 import { TWOD12 } from "./config.mjs";
-import { pairText, isGroups, sectionUuids } from "./classlevels.mjs";
+import { pairText, isGroups, sectionUuids, pickText } from "./classlevels.mjs";
 import { esc } from "./util.mjs";
 import { momentTrigText } from "./fxrules.mjs";
 import { plateHtml, ruledHtml, stepHtml, numHtml, rowHtml, tbdHtml, signed } from "./itemview.mjs";
@@ -44,7 +44,6 @@ export function stageRows(sys = {}) {
     { k: "Health, high", cells: hp(hh, "stepHigh"), field: "High" },
     { k: "Health, low", cells: hp(hl, "stepLow"), field: "Low" },
     { k: "Rally Points", cells: [1, 2, 3, 4].map(n => String(r + n)) },
-    { k: "Class upgrades", cells: ["—", "choose 2 at level 4", "choose 2 at level 8", "choose 2 at level 12"] },
     { k: "Stage increases", cells: ["—", "+1 to two Attributes", "—", "+1 to two Attributes"] }
   ];
 }
@@ -58,8 +57,6 @@ export function sharedRows(sys = {}, level = 1) {
   if (level === 1) rows.push({ k: "Skills", v: "3 skill points and two Knowledge subjects" });
   else if (level % 2) rows.push({ k: "Skill point", v: "one" });
   if ([3, 7, 11, 15].includes(level)) rows.push({ k: "Art", v: "one, from a skill's list or the folk's list" });
-  if (level === 4) rows.push({ k: "Apex", v: "the class's Escalation ability" });
-  if ([4, 8, 12].includes(level)) rows.push({ k: "Class upgrades", v: "choose two from the class's list" });
   return rows;
 }
 
@@ -177,7 +174,7 @@ function stageHtml(m) {
       const k = r.field === "High" ? "High" : "Low", base = r.field === "High" ? "healthHigh" : "healthLow";
       return `<tr><th>${esc(r.k)}</th><td>${numHtml(`system.${base}`, s[base], `Health, ${k.toLowerCase()}, Stage 0`)}</td>${[1, 2, 3].map(n => `<td><span class="is-mu">+</span> <input class="is-in" type="number" step="1" min="0" name="system.step${k}${n}" value="${Number(s[`step${k}${n}`]) || ""}" placeholder="?" aria-label="Health, ${k.toLowerCase()}, Stage ${n} step"></td>`).join("")}</tr>`;
     }
-    return `<tr><th>${esc(r.k)}</th>${r.cells.map((c, i) => `<td class="${c === "not written" ? "nw" : ""}">${i === 0 && r.k !== "Class upgrades" && r.k !== "Stage increases" ? `<b>${esc(c)}</b>` : esc(c)}</td>`).join("")}</tr>`;
+    return `<tr><th>${esc(r.k)}</th>${r.cells.map((c, i) => `<td class="${c === "not written" ? "nw" : ""}">${i === 0 && r.k !== "Stage increases" ? `<b>${esc(c)}</b>` : esc(c)}</td>`).join("")}</tr>`;
   }).join("");
   return `<h2 class="is-h">By Stage</h2><table class="is-st"><thead>${head}</thead><tbody>${body}</tbody></table>`;
 }
@@ -207,7 +204,7 @@ function levelHtml(m) {
   // a section of groups to open: its modes, then each group with what it gives and what it offers (read-only, in Edit too)
   const cardRow = (u, i, list) => { const info = m.infos[u] ?? { uuid: u, name: "(missing item)", missing: true }, open = u === m.open;
     return rowHtml(info, { index: i, sel: open, list }).replace('data-action="pickRow"', `data-action="openCard" data-uuid="${esc(u)}"`) + (open ? `<li class="is-open">${m.card}</li>` : ""); };
-  const opens = openGroupsAt(m.sys, n).map(s => `<p class="is-grp"><b>${esc(s.title)}</b> <span class="is-mu">${esc((s.modes ?? []).map(x => `${x.name} opens ${x.groups}`).join(", "))}${s.pick ? ` &middot; choose ${Number(s.pick)} ${esc((s.pickTitle || "cards").toLowerCase())}` : ""}</span></p>`
+  const opens = openGroupsAt(m.sys, n).map(s => `<p class="is-grp"><b>${esc(s.title)}</b> <span class="is-mu">${esc((s.modes ?? []).map(x => `${x.name} opens ${x.groups}`).join(", "))}${s.pick ? ` &middot; choose ${pickText(s)} ${esc((s.pickTitle || "cards").toLowerCase())}` : ""}</span></p>`
     + (s.groups ?? []).map(g => `<p class="is-grp sub"><b>${esc(g.name)}</b></p><ul class="is-list">${[...(g.grants ?? []), ...(g.items ?? [])].map((u, i) => cardRow(u, i, `level:${n}:${s.id}:${g.id}`)).join("")}</ul>`).join("")
     + (m.edit ? '<p class="is-mu">Groups are written in the content file.</p>' : "")).join("");
   if (m.edit) {

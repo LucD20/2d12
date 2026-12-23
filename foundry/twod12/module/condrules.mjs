@@ -27,7 +27,7 @@ export function useBlockedWhy(actor, use = {}) {
   let f = null;
   for (const { rule: r, effect: fx } of rulesOfType(actor, "limits")) {
     if (!r.blocksActions) continue;
-    if (ruleHolds(r, f ??= useFacts(actor, use.traits ?? new Set(), { basicKey: use.basicKey ?? "", name: use.name ?? "", freq: use.freq ?? "" }), fx, ["roll", "target"])) return blockWhy(r, shortName(fx.name));
+    if (ruleHolds(r, f ??= useFacts(actor, use.traits ?? new Set(), { basicKey: use.basicKey ?? "", name: use.name ?? "", freq: use.freq ?? "", ranks: use.ranks ?? "" }), fx, ["roll", "target"])) return blockWhy(r, shortName(fx.name));
   }
   return "";
 }
@@ -48,12 +48,12 @@ export function reactionsOffVs(actor, targetUuid) {
  * The Scoundrel's Foundry pass (E1): the Effect whose `limit` rule blocks this use, or null. A use is { traits (a Set), basicKey, name, freq }:
  * blocked by one of its traits, its Basic Action or its Frequency (Staggered (Round): a Round Reaction too), unless the rule excepts it.
  */
-export function blockingEffect(actor, { traits = new Set(), basicKey = "", name = "", freq = "" } = {}) {
+export function blockingEffect(actor, { traits = new Set(), basicKey = "", name = "", freq = "", ranks = "" } = {}) {
   // v0.0.747 (the Effect redesign, stage 3): the rule's compiled block (a trait, a Basic Action or a Frequency, less its exceptions) over the use's facts
   let f = null;
   for (const { rule: r, effect: fx } of rulesOfType(actor, "limits")) {
     if (!r.blocksActions) continue;
-    if (ruleHolds(r, f ??= useFacts(actor, traits, { basicKey, name, freq }), fx, ["roll", "target"])) return fx;
+    if (ruleHolds(r, f ??= useFacts(actor, traits, { basicKey, name, freq, ranks }), fx, ["roll", "target"])) return fx;
   }
   return null;
 }

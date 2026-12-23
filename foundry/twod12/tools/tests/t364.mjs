@@ -45,7 +45,7 @@ globalThis.game.combat = fight;
 const spell = (name, ap, traits = FS, extra = {}) => ({ name, system: { traits: new Set(traits), ...(traits === FS ? { ranks: "Fire 1 • Evocation 1" } : {}), ...extra }, getFlag: () => undefined });
 const STOKED = "Compendium.twod12.effects.Item.stoked";   // v0.0.616: the release readied is the Stoked Effect its Version gives (fx.all), as actions.mjs applies it
 const giveVersionFx = async item => { for (const v of item.system.versions ?? []) for (const x of v.fx?.all ?? []) await kaela.createEmbeddedDocuments("ActiveEffect", [{ name: "Stoked", flags: { twod12: { effectUuid: x.uuid, appliedRound: fight.round, appliedTurn: fight.turn } } }]); };
-const use = async (item, ap) => { const blood = await B.bloodOnUse(kaela, item, ap, fight); if (item.system.bloodRelease && B.bloodStacks(kaela) > 0) await giveVersionFx(item); const got = await AU.applyAfterActionMoments(kaela, item, ap, { released: Number(blood?.release) > 0, combat: fight }); return { release: blood?.release ?? 0, heat: blood?.heat ?? 0, gained: got.length > 0, source: blood?.source ?? "" }; };
+const use = async (item, ap) => { const blood = await B.bloodOnUse(kaela, item, ap, fight); if (item.system.bloodRelease && B.bloodStacks(kaela) > 0) await giveVersionFx(item); const got = await AU.applyAfterActionMoments(kaela, item, ap, { released: Number(blood?.release) > 0, combat: fight }); await B.bloodSpend(kaela, blood); return { release: blood?.release ?? 0, heat: blood?.heat ?? 0, gained: got.length > 0, source: blood?.source ?? "" }; };
 const stacks = () => B.bloodStacks(kaela), names = () => kaela.effects.map(e => e.name).join(", ") || "none";
 const turn = (round, t = 0) => { fight.round = round; fight.turn = t; };
 

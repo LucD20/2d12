@@ -1,5 +1,5 @@
 {
- "_about": "A DRAFT CLASS of playtest Party 1 (the record: book/playtest-drafts/party-1.md). THE BOOK reads these (rules-src/19-fighter.md). Each card is foundry/twod12/tools/party1-playtest.mjs's (PARTY1_CARDS) without its foundry block, so the book shows the card Foundry builds (t260 compares them): change both together. Press the Advantage and Second Wind are the book's only (the record's Fundamentals with no Foundry card yet).",
+ "_about": "A DRAFT CLASS of playtest Party 1 (the record: book/playtest-drafts/party-1.md). THE BOOK reads these (rules-src/19-weaponmaster.md). Each card is foundry/twod12/tools/party1-playtest.mjs's (PARTY1_CARDS) without its foundry block, so the book shows the card Foundry builds (t260 compares them): change both together. Since v0.0.936 Foundry has them all (the class is the Weaponmaster).",
  "structure": 2,
  "cards": [
   {

@@ -8,9 +8,15 @@
 // Momentum (v0.0.407; book, Chapter 2, Momentum): the party's number from 0 to 4, a world setting: +1 for each encounter overcome (the GM says so when
 //   the encounter ends), -1 when a PC goes Down, -1 at each Sleep (once a night, whoever sleeps), 0 on a retreat and after a Rest; the GM can set it.
 import { TWOD12 } from "./config.mjs";
-import { escalationStartAt, escalationRaisedTo, momentumAfter, momentumValue, MOMENTUM_MAX, surgeStart, surgeAfterRound, surgeOnRaise } from "./roundrules.mjs";
-/** v0.0.604: does this creature have Surge (every PC: the book, Chapter 10)? */
-export const hasSurge = actor => actor?.type === "character";
+import { escalationStartAt, escalationRaisedTo, momentumAfter, momentumValue, MOMENTUM_MAX, surgeStart, surgeAfterRound, surgeOnRaise, surgeOutside, NPC_SURGE_START } from "./roundrules.mjs";
+const hasSpell = i => { const t = i?.type === "action" ? i.system?.traits : null; return !!(t?.has?.("spell") || (Array.isArray(t) && t.includes("spell"))); };
+/** v0.0.604: does this creature have Surge (the book, Chapter 10)? Every PC; v0.0.937: an NPC with a [Spell] Action. */
+export const hasSurge = actor => actor?.type === "character" || (actor?.type === "npc" && [...(actor.items ?? [])].some(hasSpell));
+/** v0.0.937: is this creature in an encounter (a combatant of one that has started)? */
+export function inEncounter(actor) {
+  const all = [...(globalThis.game?.combats ?? [])], list = all.length ? all : [globalThis.game?.combat].filter(Boolean);
+  return !!actor && list.some(c => c.started && [...(c.combatants ?? [])].some(x => x.actor === actor || (!!x.actor?.uuid && x.actor.uuid === actor.uuid)));
+}
 import { unset, deleteEffects } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
 const F = "twod12";
 export const ESC_MAX = TWOD12.escalation.max, ESC_MIN = TWOD12.escalation.min;
@@ -67,19 +73,28 @@ export const momentumNow = () => { try { return momentumValue(game.settings.get(
 /** Pure: the line a change of Momentum posts ("" when nothing changed). */
 export const momentumLineText = (from, to, why = "") => (from === to ? "" : `<b>Momentum</b> ${from} → <b>${to}</b>${why ? `: ${why}` : ""}. The next encounter starts at Escalation <b>${escalationStartAt(to)}</b>.`);
 /** Set the party's Momentum (the GM; kept within 0 to 4) and say so in the chat (a system line). Returns the new value. */
-export async function setMomentum(n, why = "", { quiet = false } = {}) {
+export async function setMomentum(n, why = "", { quiet = false, gained = Number(n) > momentumNow() } = {}) {
   const from = momentumNow(), to = momentumValue(n);
   if (!game.user?.isGM) return from;
   if (from !== to) { try { await game.settings.set(F, "momentum", to); } catch (e) { return from; } }
   if (!quiet && from !== to) {
     try { const { sysLine } = await import("./sysmsg.mjs"); await ChatMessage.create({ content: sysLine("fa-fire", momentumLineText(from, to, why), "escmsg momline") }); } catch (e) { /* no chat */ }
   }
+  if (from !== to || gained) await surgeFollowsMomentum(to, { gained, why });
   return to;
+}
+/** v0.0.937 (book, Magic Outside an Encounter): every PC outside an encounter: its Surge follows the party's Momentum (roundrules.mjs surgeOutside). */
+export async function surgeFollowsMomentum(momentum, { gained = false, why = "" } = {}) {
+  for (const a of globalThis.game?.actors ?? []) {
+    if (a?.type !== "character" || inEncounter(a)) continue;
+    const from = Number(a.system?.surge) || 0, to = surgeOutside(from, momentum, { gained });
+    if (from !== to) await a.update({ "system.surge": to, [`flags.${F}.surgeLog`]: pushSurgeLog(a.getFlag?.(F, "surgeLog"), { from, to, why: `Momentum ${momentum}${why ? ` (${why})` : ""}` }) });
+  }
 }
 /** Something that changes Momentum happened (roundrules.mjs momentumAfter): { overcome, downs, sleeps, retreat, rest }. Only the active GM writes it. */
 export async function momentumEvent(ev, why = "") {
   if (!game.user?.isActiveGM) return momentumNow();
-  return setMomentum(momentumAfter(momentumNow(), ev), why);
+  return setMomentum(momentumAfter(momentumNow(), ev), why, { gained: Number(ev?.overcome) > 0 });   // v0.0.937: at 4 it would gain, so the spent Surge comes back
 }
 /** A player's client asks the active GM's to apply a Momentum event (a Rest, a Sleep). */
 export function momentumRequest(ev, why = "") { try { game.socket.emit("system.twod12", { type: "momentum", ev, why, userId: game.user.id }); } catch (e) { /* no socket */ } }
@@ -135,13 +150,13 @@ export async function gainForRound(combat) {
   await combat.setFlag?.(F, "escRound", combat.round);
   for (const c of combat.combatants ?? []) {
     const a = c.actor;
-    if (escalationOf(a) === null || a.statuses?.has?.("unconscious") || c.defeated) continue;
+    if (!a || a.statuses?.has?.("unconscious") || c.defeated) continue;
     if (hasSurge(a)) {
       const from = Number(a.system?.surge) || 0, to = surgeAfterRound(from);
       await a.update({ "system.surge": to, [`flags.${F}.surgeLog`]: pushSurgeLog(a.getFlag?.(F, "surgeLog"), { from, to, why: `Round ${combat.round} start`, round: combat.round }) });   // v0.0.604: +1 Surge every round after the first, even at Escalation 6
     }
     const now = escalationOf(a);
-    if (now < ESC_MAX) {
+    if (now !== null && now < ESC_MAX) {
       await a.update({ "system.escalation": now + 1 });
       // v0.0.314 (pack AU; book: "the players always see an Elite change"): an Elite's new level, and what it does, as a system line
       if (a.type === "npc") try {
@@ -171,7 +186,7 @@ export async function raiseEscalation(actor, why = "gm", { combat = globalThis.g
   if (now >= ESC_MAX) return null;   // does nothing and isn't used up
   const to = raised(now, 1);
   const upd = { "system.escalation": to };
-  if (hasSurge(actor)) {
+  if (actor.type === "character") {   // an NPC caster's Surge has no Escalation behind it
     const sFrom = Number(actor.system?.surge) || 0, sTo = surgeOnRaise(sFrom, now, to);
     const sWhy = why === "crit" ? "Critical raise" : why === "hook" ? (label || "Class hook") : (label || "Escalation raise");
     upd["system.surge"] = sTo;   // v0.0.604: a raise gives 1 Surge
@@ -219,9 +234,11 @@ export async function resetAfterCombat(combat) {
     if (Object.keys(g).length) await a.update(g);
     const ids = [...(a.effects ?? [])].filter(e => endsWithEncounter(e) || noDuration(e)).map(e => e.id);
     if (ids.length) await deleteEffects(a, ids);
+    // v0.0.604: Surge is gone at the end; v0.0.937 (book, Magic Outside an Encounter): a PC's is the party's Momentum from then on
+    const rest = a.type === "character" ? momentumNow() : 0;
+    if (hasSurge(a) && ((Number(a.system?.surge) || 0) !== rest || a.getFlag?.(F, "surgeLog"))) await a.update({ "system.surge": rest, ...unset(`flags.${F}.surgeLog`) });
     if (escalationOf(a) === null) continue;
     if (escalationOf(a) !== ESC_MIN) await a.update({ "system.escalation": ESC_MIN });
-    if (hasSurge(a) && ((Number(a.system?.surge) || 0) !== 0 || a.getFlag?.(F, "surgeLog"))) await a.update({ "system.surge": 0, ...unset(`flags.${F}.surgeLog`) });   // v0.0.604: Surge is gone at the end
     if (a.getFlag?.(F, "escUsed")) await a.unsetFlag(F, "escUsed");
   }
 }
@@ -232,12 +249,12 @@ export async function startAtOne(combat, { momentum = momentumNow() } = {}) {
   const lv = startLevel(momentum);
   for (const c of combat?.combatants ?? []) {
     const a = c.actor;
-    if (escalationOf(a) === null) continue;
+    if (!a || (escalationOf(a) === null && !hasSurge(a))) continue;
     const to = a.type === "npc" ? ESC_MIN : lv;   // an Elite has no Momentum
     const upd = {};
-    if (escalationOf(a) !== to) upd["system.escalation"] = to;
+    if (escalationOf(a) !== null && escalationOf(a) !== to) upd["system.escalation"] = to;
     if (hasSurge(a)) {
-      const st = (await import("./hooks.mjs")).startSurgeOf(a, surgeStart(to));   // v0.0.604: Surge = Escalation; v0.0.772 (P2, X2): the `stats` surgeStart rules (Draining), min 0
+      const st = (await import("./hooks.mjs")).startSurgeOf(a, a.type === "npc" ? NPC_SURGE_START : surgeStart(to));   // v0.0.604: Surge = Escalation; v0.0.772 (P2, X2): the `stats` surgeStart rules (Draining), min 0
       upd["system.surge"] = st.surge;
       upd[`flags.${F}.surgeLog`] = pushSurgeLog([], { from: 0, to: st.surge, why: st.why, round: combat?.round ?? 1 });
     }
@@ -296,7 +313,7 @@ export async function escalationAll(delta = 1, actors = null) {
   for (const a of list) {
     if (escalationOf(a) === null) continue;
     if (delta > 0) await raiseEscalation(a, "gm", { label: "The GM's valve" });
-    else { const from = escalationOf(a), to = raised(from, delta); if (to !== from) await a.update({ "system.escalation": Math.max(ESC_MIN, to), ...(hasSurge(a) && to > from ? { "system.surge": surgeOnRaise(a.system?.surge, from, to) } : {}) }); }   // v0.0.604: the valve's raise gives Surge
+    else { const from = escalationOf(a), to = raised(from, delta); if (to !== from) await a.update({ "system.escalation": Math.max(ESC_MIN, to), ...(a.type === "character" && to > from ? { "system.surge": surgeOnRaise(a.system?.surge, from, to) } : {}) }); }   // v0.0.604: the valve's raise gives Surge
   }
 }
 
@@ -312,6 +329,8 @@ export function registerEscalationHooks() {
     } catch (e) { /* no socket */ }
   });
   Hooks.on("combatStart", combat => startAtOne(combat));
+  // v0.0.937: a new character has the party's Momentum as its Surge (outside an encounter)
+  Hooks.on("createActor", a => { if (game.user?.isActiveGM && a?.type === "character" && !a.parent && momentumNow() > 0) a.update({ "system.surge": momentumNow() }); });
   Hooks.on("updateCombat", (combat, changes) => { if ("round" in changes) gainForRound(combat); });
   Hooks.on("deleteCombat", combat => {
     resetAfterCombat(combat); askEncounterEnd(combat).catch(e => console.warn("twod12 | Momentum at the end", e));

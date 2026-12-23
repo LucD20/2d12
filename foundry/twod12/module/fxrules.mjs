@@ -887,6 +887,8 @@ function rollsSaid(r, ctx, who) {
   return `${s}.`;
 }
 /** What a block names: "[Move] Actions or Evade", "Round Actions", "a Reaction". */
+/** The terms a block says: a Path or a School already says it is a spell. */
+const saidBlocks = pos => (pos.some(t => /^action:(path|school):/.test(String(t))) ? pos.filter(t => t !== "action:trait:spell") : pos);
 function blockWords(t) {
   return orJoin(listOf(t).map(x => {
     const k = famOf(x), v = valOf(x);
@@ -894,6 +896,7 @@ function blockWords(t) {
     if (k === "action:frequency") return `${slugLabel("frequency", v)} Actions`;
     if (k === "action:name") return `⟦a:${nameW(v)}⟧`;
     if (k === "action:reaction") return "a Reaction";
+    if (k === "action:path" || k === "action:school") return `${slugLabel(k.slice(7), v)} spells`;   // v0.0.936 (Gate Spells): "Earth spells"
     return factWords(x);
   }));
 }
@@ -911,7 +914,7 @@ function limitsSaid(r, ctx, who) {
   const reactions = r.blocksActions && b.pos.length === 1 && b.pos[0] === "action:reaction" && !b.ex.length;
   if (reactions) parts.push("They can't use Reactions");
   else if (r.cantReactToOrigin) parts.push(`They can't use Reactions triggered by ⟦a:${who}⟧`);
-  if (r.blocksActions && !reactions && b.pos.length) parts.push(`They can't use ${b.pos.map(blockWords).join(" and ")}${b.ex.length ? `, except ${andJoin(b.ex.flatMap(t => listOf(t.not)).map(x => `⟦a:${nameW(valOf(x))}⟧`))}` : ""}`);
+  if (r.blocksActions && !reactions && b.pos.length) parts.push(`They can't use ${saidBlocks(b.pos).map(blockWords).join(" and ")}${b.ex.length ? `, except ${andJoin(b.ex.flatMap(t => listOf(t.not)).map(x => `⟦a:${nameW(valOf(x))}⟧`))}` : ""}`);
   if (r.cantWillinglyMove) parts.push("They can't willingly move");
   if (r.movement) parts.push(r.movement.is === "difficultTerrain" ? `Moving ${r.movement.direction === "closerToOrigin" ? "closer to" : "away from"} ⟦a:${who}⟧ is Difficult Terrain for them` : `They can't willingly move ${r.movement.direction === "closerToOrigin" ? "closer to" : "away from"} ⟦a:${who}⟧`);
   if (r.movementMode) parts.push(movementModeW(r.movementMode));
@@ -961,6 +964,9 @@ const LINE_W = { bloodied: "Bloodied", strained: "Strained", bloodiedBefore: "Bl
 const lineName = r => {
   const f = whenGroups(whenOf(r)).filter, t = f.find(x => famOf(x) === "action:name");
   if (t) return nameW(valOf(t));
+  // v0.0.936 (Follow-Through): one of several named Actions, the first four said
+  const some = f.map(x => (Array.isArray(x?.or) && x.or.every(y => famOf(y) === "action:name") ? x.or : null)).find(Boolean);
+  if (some) return `${orJoin(some.slice(0, 4).map(y => nameW(valOf(y))))}${some.length > 4 ? ` (and ${some.length - 4} more)` : ""}`;
   const tr = f.filter(x => famOf(x) === "action:trait").map(x => `[${T().actionTraits?.[valOf(x)] ?? cap(valOf(x))}]`);
   return tr.length ? `${tr.join(" ")} Actions` : "every Action";
 };
@@ -1025,7 +1031,7 @@ export function whyNotWords(rIn, miss, ctx = {}) {
 /** v0.0.749 (stage 4): a block's reason ("Immobilized: they can't use [Move] Actions or Evade"): the Effect's name and what the rule blocks. */
 export function blockWhy(rIn, name, { reaction = false } = {}) {
   const b = blockTerms(normRule(rIn));
-  const what = reaction || (b.pos.length === 1 && b.pos[0] === "action:reaction") ? "a Reaction" : b.pos.length ? b.pos.map(blockWords).join(" and ") : "it";
+  const what = reaction || (b.pos.length === 1 && b.pos[0] === "action:reaction") ? "a Reaction" : b.pos.length ? saidBlocks(b.pos).map(blockWords).join(" and ") : "it";
   return plainText(`${name}: they can't use ${what}`);
 }
 /** The plain text (the hover card, the list labels): the marks stripped. */
@@ -1807,7 +1813,8 @@ export const moveLimitBreaks = (dir, before, after) => (dir === "awayFromOrigin"
 /**
  * v0.0.778 (the new Stacking; book, Chapter 2: "Different effects add up", "Named bonuses add up to 2", "At most 4 on one value"): the total of a
  * value's bonuses and penalties, { name, n } each ("" = unnamed), after the same effect was skipped (rulequery.mjs sameOnce). Unnamed ones all add;
- * bonuses of one name add up to +2 at most, its penalties to -2 at most (each side apart); the whole is at most `cap` (4) either way. Returns
+ * bonuses of one name add up to +2 at most, its penalties to -2 at most (each side apart); the whole is at most `cap` (4) either way, but the ones
+ * named Item, which add outside it (v0.0.938; book, "Item bonuses [...] don't count in the 4"). Returns
  * { total, cut: [{ name, n }] }: what a limit took ("limit of 2 (Support)", "at most 4"), so a breakdown's parts still add up to the total.
  */
 export function bonusTotal(list = [], cap = 4) {
@@ -1819,11 +1826,13 @@ export function bonusTotal(list = [], cap = 4) {
     raw += n;
     if (b.name) { const k = `${b.name}|${n > 0 ? "+" : "-"}`; sums.set(k, (sums.get(k) ?? 0) + n); }
   }
-  let total = raw;
+  let total = raw, items = 0;
   for (const [k, n] of sums) {
     const [name] = k.split("|"), over = n > 2 ? n - 2 : n < -2 ? n + 2 : 0;
     if (over) { total -= over; cut.push({ name: `limit of 2 (${BB_NAMES[name] ?? name})`, n: -over }); }
+    if (name === "item") items += n - over;
   }
-  if (Math.abs(total) > cap) { const c = total > 0 ? cap - total : -cap - total; total += c; cut.push({ name: `at most ${cap}`, n: c }); }
+  const rest = total - items;
+  if (Math.abs(rest) > cap) { const c = rest > 0 ? cap - rest : -cap - rest; total += c; cut.push({ name: `at most ${cap}`, n: c }); }
   return { total, cut };
 }

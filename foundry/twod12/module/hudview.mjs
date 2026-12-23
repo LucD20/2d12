@@ -312,8 +312,8 @@ export function surgePopHtml({ value = 0, log = [], canEdit = true } = {}) {
         const cls = d > 0 ? "up" : d < 0 ? "dn" : "";
         return `<li><span>${e.rd ? `<span class="rd">${esc(e.rd)}</span>` : ""}${esc(e.why ?? "Changed")}</span><span class="dl ${cls}">${dl}<span class="to">\u2192 ${n0(e.val)}</span></span></li>`;
       }).join("")
-    : `<li class="h3-sp-empty">No Surge changes yet this encounter.</li>`;
-  return `<div class="h3-surgepop" role="dialog" aria-label="Surge editor and history"><div class="h3-sp-hd"><b>Surge</b><small>Encounter resource</small></div>${edit}<div class="h3-sp-lbl">Changes</div><ul class="h3-sp-log">${items}</ul></div>`;
+    : `<li class="h3-sp-empty">No Surge changes yet.</li>`;
+  return `<div class="h3-surgepop" role="dialog" aria-label="Surge editor and history"><div class="h3-sp-hd"><b>Surge</b><small>Spent by spells</small></div>${edit}<div class="h3-sp-lbl">Changes</div><ul class="h3-sp-log">${items}</ul></div>`;
 }
 
 /** Phase 5 Lean Left Identity Column: Portrait+Guard, Name, Surge badge, Vigor/Resolve bars, Framed AD/WD + BO/MI/AP/IN, Spd/Rch/Size/Stdy, Hands + Conditions footer. */

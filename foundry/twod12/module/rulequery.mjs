@@ -394,9 +394,11 @@ export function effectPolarity(effect) {
 /**
  * Enforce `ifAppliedAgain.exclusiveGroup` + `exclusiveGroupMax` per origin before creating a new effect.
  * Deletes oldest matching active effects across `actors` (defaults to combat/scene actors + targetActor) when at/over the max.
+ * use (v0.0.937, [Woven]): { action, slug, round, turn } of what is being put on: the other Effects the same use of that Action gave are one spell, never
+ * ended (Borrowed Pace gives one to its target and one to its caster).
  * Returns the list of deleted `{ actor, id }` entries.
  */
-export async function enforceExclusivity(targetActor, originUuid, againIn, { actors = null, excludeIds = new Set() } = {}) {
+export async function enforceExclusivity(targetActor, originUuid, againIn, { actors = null, excludeIds = new Set(), use = null } = {}) {
   const lc = normIfAppliedAgain(againIn);
   if (!lc.exclusiveGroup || !originUuid) return [];
   const max = lc.exclusiveGroupMax || 1;
@@ -412,6 +414,7 @@ export async function enforceExclusivity(targetActor, originUuid, againIn, { act
       if (e.disabled || excludeIds.has(e.id)) continue;
       if (String(e.origin ?? "") !== String(originUuid)) continue;
       if (effectIfAppliedAgain(e).exclusiveGroup !== lc.exclusiveGroup) continue;
+      if (use?.action && flagOf(e, "cause")?.actionName === use.action && flagOf(e, "slug") !== use.slug && (flagOf(e, "appliedRound") ?? null) === (use.round ?? null) && (flagOf(e, "appliedTurn") ?? null) === (use.turn ?? null)) continue;
       matches.push({ actor: a, effect: e, seq: Number(flagOf(e, "appliedSeq")) || 0 });
     }
   }

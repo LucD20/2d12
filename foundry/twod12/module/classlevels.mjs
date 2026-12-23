@@ -5,7 +5,7 @@
 // section = { id, title, kind: "items" | "attr" | "repertoire" | "talent" | "groups", mode: "granted" | "choice" (items only), pick,
 //             items: [uuid] (items), pairs: [{ a, b }] (attr), freq (repertoire), category (talent: an optional Talent category) }
 // A "groups" section (the Kineticist's Gates; any class can have one) offers groups to open and a way to open them:
-//   modes: [{ id, name, groups: how many groups it opens, text, grants: [uuid] }], groups: [{ id, name, grants: [uuid], items: [uuid] }],
+//   modes: [{ id, name, groups: how many groups it opens, pick: how many items with it (0: the section's), text, grants: [uuid] }], groups: [{ id, name, grants: [uuid], items: [uuid] }],
 //   pick: how many of the open groups' items are chosen, pickTitle: what those items are called ("Spells"), note.
 // An open group gives its grants; its items can be chosen. The picks map keeps the chosen items under the section's id, as any choice does,
 // the mode under "<id>/mode" and the groups under "<id>/groups".
@@ -35,6 +35,10 @@ export const isGroups = s => s?.kind === "groups";
 /** Every card a section names: its items, and for a "groups" section what its modes and groups give and offer. */
 export const sectionUuids = s => [...new Set([...(s?.items ?? []), ...(s?.modes ?? []).flatMap(m => m.grants ?? []), ...(s?.groups ?? []).flatMap(g => [...(g.grants ?? []), ...(g.items ?? [])])])];
 export const modeKey = id => `${id}/mode`, groupsKey = id => `${id}/groups`;
+/** Pure (v0.0.937): how many cards a "groups" section chooses with this mode: the mode's own number (Single Gate: 1 spell), else the section's. */
+export const pickOf = (sec, mode = null) => Math.max(0, Number(mode?.pick) || Number(sec?.pick) || 0);
+/** Pure: that number in words: "2", or by mode when they differ ("2 or 1"). */
+export const pickText = sec => [...new Set((sec?.modes?.length ? sec.modes : [null]).map(m => pickOf(sec, m)))].join(" or ");
 const one = w => String(w ?? "").replace(/s$/i, "");
 
 /**
@@ -50,14 +54,14 @@ export function groupState(sec, picks = {}, owned = new Set()) {
   const open = groups.filter(g => ids.includes(g.id)).slice(0, needGroups || groups.length);
   const avail = [...new Set(open.flatMap(g => g.items ?? []))].filter(u => !owned.has(u));
   const full = !!mode && open.length >= needGroups;
-  const need = full ? Math.min(Math.max(0, Number(sec.pick) || 0), avail.length) : 0;
+  const need = full ? Math.min(Math.max(0, pickOf(sec, mode)), avail.length) : 0;
   const chosen = (picks[sec.id] ?? []).filter(u => avail.includes(u)).slice(0, need);
   const grants = [...(mode?.grants ?? []).map(u => ({ uuid: u, group: "" })), ...open.flatMap(g => (g.grants ?? []).map(u => ({ uuid: u, group: g.id })))];
   const word = sec.pickTitle || "Picks", missing = [];
   if (!mode) missing.push(`${sec.title}: ${modes.map(m => m.name).join(" or ")}`);
   else if (!full) missing.push(`${sec.title} ${open.length} / ${needGroups}`);
   else if (chosen.length < need) missing.push(`${word} ${chosen.length} / ${need}`);
-  const short = full && need < (Number(sec.pick) || 0) ? `Only ${avail.length} ${avail.length === 1 ? "is" : "are"} written for ${open.map(g => g.name).join(" and ")}.` : "";
+  const short = full && need < pickOf(sec, mode) ? `Only ${avail.length} ${avail.length === 1 ? "is" : "are"} written for ${open.map(g => g.name).join(" and ")}.` : "";
   const ask = full ? `Choose ${need} ${(need === 1 ? one(word) : word).toLowerCase()} from your ${open.length === 1 ? one(sec.title) : sec.title}.` : "";
   return { mode, open, needGroups, avail, need, chosen, grants, missing, full, short, ask, word };
 }
@@ -240,7 +244,7 @@ export function playerSees(cls, level, sec, info = () => null) {
   if (sec.kind === "attr") return { text: (sec.pairs ?? []).map(p => pairText(p)).join(" · ") || "No pairs yet.", warn: !(sec.pairs ?? []).length };
   if (isGroups(sec)) {
     const gs = sec.groups ?? [], ms = sec.modes ?? [];
-    return { text: `${ms.map(m => `${m.name}: ${m.groups} of ${gs.map(g => g.name).join(", ")}`).join(" · ") || "No way to open them yet."}; choose ${sec.pick} ${(sec.pickTitle || "picks").toLowerCase()}`, warn: !gs.length || !ms.length };
+    return { text: `${ms.map(m => `${m.name}: ${m.groups} of ${gs.map(g => g.name).join(", ")}`).join(" · ") || "No way to open them yet."}; choose ${pickText(sec)} ${(sec.pickTitle || "picks").toLowerCase()}`, warn: !gs.length || !ms.length };
   }
   if (sec.kind === "talent") return { text: `Choose ${sec.pick} Talent${sec.pick === 1 ? "" : "s"}${sec.category ? ` (${sec.category})` : ""}`, warn: false };
   if (sec.kind === "repertoire") {

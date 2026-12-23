@@ -4,7 +4,9 @@
 import { rag, check, needsEyes, done } from "./_rag.mjs";
 const K = await rag();
 const D = await K.mod("defense"), FM = await K.mod("forcedmove");
-const r = K.actor("Ragde (level 1)"), tem = K.actor("Ash Templar");
+const r = K.actor("Ragde (level 1)");
+await K.learn(r, "Stonebind Grit");   // v0.0.937: not one of its spells or Talents any more
+const tem = K.actor("Ash Templar");
 check("the Ash Templar has Steadiness 1", D.steadinessOf(tem).total === 1, D.steadinessOf(tem));
 const t1 = K.version(r, "Stonebind Grit").x1, uuid = t1.match(/@Effect\[([^|\]]+)\|[^\]]*value:2/)?.[1];
 check("Stonebind Grit's Tier 1 gives its Steadiness Effect at value 2 (Steadiness −2)", !!uuid, t1);

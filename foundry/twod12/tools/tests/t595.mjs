@@ -39,7 +39,7 @@ const lineRules = [
   { ruleType: "changesAction", what: "actionLine", line: "On Tier 2 or 3, the target is @Move[pushed|distance:1]{Pushed 1}.", when: VIA },
   { ruleType: "changesAction", what: "actionLine", cardLine: "bloodied", line: "On Tier 3, the target is @Condition[prone]{Prone}.", when: VIA }
 ];
-const feat = { id: "f1", name: "Battering Charge (Fighter)", type: "feature", system: { rules: [CL, ...lineRules].map(x => FR.normRule(x)) }, flags: {}, getFlag };
+const feat = { id: "f1", name: "Through the Press", type: "feature", system: { rules: [CL, ...lineRules].map(x => FR.normRule(x)) }, flags: {}, getFlag };
 const items = [feat];
 const T = { id: "T", name: "Thaugrim", uuid: "Actor.T", type: "character", effects: [], items, itemTypes: { feature: items }, statuses: new Set(), system: {}, flags: {}, getFlag };
 const onVia = HK.actionLineRules(T, viaBa), onPlain = HK.actionLineRules(T, ba);
@@ -60,7 +60,7 @@ const chg = JSON.stringify(BASIC_ACTIONS.charge);
 check("the Charge card has no has(Battering Charge) (the deprecated card's Speed + 2 and Empowered)", !/has\(Battering Charge\)/.test(chg) && /@Move\[charge\|distance:speed\|min:3/.test(chg) && !/has\(Battering Charge\)/.test(src("../../book/cards/basic-actions.json")));
 
 console.log("--- 4. The card");
-const bc = JSON.parse(src("packs/_source/features/battering-charge-fighter.feature.json"));
+const bc = JSON.parse(src("packs/_source/features/through-the-press.feature.json"));
 check("Battering Charge's rules", JSON.stringify(bc.system.rules.map(({ id, ...y }) => y)) === JSON.stringify([CL, ...lineRules]) && bc.system.automation === "silver", bc.system.rules);
 
 console.log(fails ? `${fails} FAILED` : "all ok");

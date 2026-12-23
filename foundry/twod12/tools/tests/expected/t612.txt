@@ -7,7 +7,7 @@ the label, by what is ignored: true
 --- 2. Fireblood's Try it
 [twod12 Reactions] damage: offered none; left out: Blood for Blood (Orc Warrior: while they're Bloodied)
 it starts on an Action that fits, and applies: true 
-Cinder Stride's Path is read: true 
+Burning Ground's Path is read: true 
 Fire Bolt fails on its cost only: true 
 no line is unknown for any Action: true 
 a creature with no Action that fits: none picked, "Can't tell yet.": true 

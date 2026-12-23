@@ -36,7 +36,7 @@ export function distanceKey(c) {
   const m = t.match(/^(\d+)\s*sq\.?$/i);
   return m ? m[1] : t;
 }
-/** The book's Vs to the item's: AD, WD and a DC -> "" (the traits say which Defense); an Attribute -> its key; "A or B (the one used to roll)" -> roll; "Instinct Save" -> instinct. */
+/** The book's Vs to the item's: AD, WD and a DC -> "" (the traits say which Defense); an Attribute -> its key; "A or B (the one used to roll)" -> roll; "Instinct Save" or "Instinct DC" -> instinct. */
 export function vsKey(vs) {
   const t = String(vs ?? "").trim();
   if (!t || /^(AD|WD)$/i.test(t) || /^DC\s*\d+$/i.test(t)) return "";
@@ -44,7 +44,7 @@ export function vsKey(vs) {
   if (/^Action DC$/i.test(t)) return "action";   // the core rework B11: Break Free's Check
   if (/^Assess DC$/i.test(t)) return "assess";   // v0.0.655: Assess's Check (the creature's Assess DC: 13, 16 rare)
   if (/\(the one used to roll\)/i.test(t) || /\bor\b/i.test(t)) return "roll";
-  const m = t.match(/^(\w+)(?:\s+Save)?$/);
+  const m = t.match(/^(\w+)(?:\s+(?:Save|DC))?$/);   // v0.0.936: "Instinct DC", as the book writes an Attack against an Attribute
   if (m && ATTRS.includes(m[1].toLowerCase())) return m[1].toLowerCase();
   throw new Error(`unknown Vs "${vs}"`);
 }

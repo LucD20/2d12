@@ -298,6 +298,7 @@ export function stageRecipes() {
       summary: "Stages Tirza 14 squares from an Orc Warrior in combat for Mind Needle + Reach Spell check",
       async stage(ctx) {
         const { actor: tir } = await ctx.spawn(TIRZA, { col: -7, row: 0 });
+        await ctx.dropItem(tir, [`${F}.actions`], /^mind needle$/i);   // v0.0.937: not one of her three spells
         await ctx.dropItem(tir, [`${F}.features`], /^reach spell$/i);   // v0.0.909: no pregen has a Combat Talent
         await ctx.spawn(ORC, { col: 7, row: 0 });
         await ctx.startCombat();
@@ -313,6 +314,7 @@ export function stageRecipes() {
         const { actor: tirza } = await ctx.spawn(TIRZA, { col: -2, row: 0 });
         await ctx.spawn(RAGDE, { col: -2, row: 1 });
         await ctx.spawn(GOB, { col: 2, row: 0 });
+        await ctx.dropItem(tirza, [`${F}.actions`], /^mind needle$/i);
         await ctx.setHealth(tirza, { strained: true });
         await ctx.startCombat();
         await ctx.select(TIRZA);
@@ -327,6 +329,7 @@ export function stageRecipes() {
         const { actor: tirza } = await ctx.spawn(TIRZA, { col: -2, row: 0 });
         const { actor: g1 } = await ctx.spawn(GOB, { key: "Goblin Sneak (Riled)", col: 2, row: 0 });
         await ctx.spawn(GOB, { key: "Goblin Sneak #2", col: 2, row: 1 });
+        await ctx.dropItem(tirza, [`${F}.actions`], /^mind needle$/i);   // v0.0.937
         await ctx.startCombat();
         await ctx.applyEffect(g1, "Riled", { origin: tirza, value: 1 });
         await ctx.select(TIRZA);

@@ -42,7 +42,7 @@ globalThis.fromUuidSync = u => (u === kaela.uuid ? kaela : null);
 const fight = { started: true, id: "c1", round: 1, turn: 0, combatant: null, combatants: Object.assign([{ id: "k", actor: kaela }], { get: id => (id === "k" ? { actor: kaela } : null) }) };
 globalThis.game.combat = fight;
 const spell = (name, ap, traits = FS, extra = {}) => ({ name, system: { traits: new Set(traits), ...extra }, getFlag: () => undefined });
-const use = async (item, ap) => { const blood = await B.bloodOnUse(kaela, item, ap, fight); const got = await AU.applyAfterActionMoments(kaela, item, ap, { released: Number(blood?.release) > 0, combat: fight }); return { release: blood?.release ?? 0, heat: blood?.heat ?? 0, gained: got.length > 0, source: blood?.source ?? "" }; };
+const use = async (item, ap) => { const blood = await B.bloodOnUse(kaela, item, ap, fight); const got = await AU.applyAfterActionMoments(kaela, item, ap, { released: Number(blood?.release) > 0, combat: fight }); await B.bloodSpend(kaela, blood); return { release: blood?.release ?? 0, heat: blood?.heat ?? 0, gained: got.length > 0, source: blood?.source ?? "" }; };
 const stacks = () => B.bloodStacks(kaela), names = () => kaela.effects.map(e => e.name).join(", ") || "none";
 const turn = (round, t = 0) => { fight.round = round; fight.turn = t; };
 

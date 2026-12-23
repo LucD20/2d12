@@ -78,6 +78,8 @@ export const rapAtRegain = c => rapMaxOf(c);
 export { payReaction };   // v0.0.297: the one AP rule lives in sheetmodel.mjs (pure), with versionCant
 
 export const getAP = c => Number(c?.getFlag(F, "ap")) || 0;
+/** Pure (v0.0.938; book, Chapter 2, A Turn With 0 AP): is this the combatant's own turn, started with 0 AP (and still at 0)? */
+export const zeroApTurn = (c, combat) => !!c && combat?.combatant?.id === c.id && !!c.getFlag?.(F, "startedAtZeroAp") && getAP(c) <= 0;
 
 export const initRollIds = combat => [...(combat?.combatants ?? [])].filter(c => c.initiative === null || c.initiative === undefined).map(c => c.id);
 /** v0.0.310 (Lucas): the Initiative button. The GM opens the Initiative window (who rolls is chosen there); a player rolls their own creatures still to roll. */

@@ -13,8 +13,9 @@ import { saveDcOf } from "./rollsource.mjs";
 import { cleanLabel, versionButtons } from "./cardview.mjs";
 import { versionCardLines } from "./cardlines.mjs";   // Pack CARD-ONE step 3
 import { scopeOfId } from "./rolldlg.mjs";   // P1b: the scope of a modifier id
-import { mapGate } from "./escalation.mjs";   // v0.0.854: the target's side, for the willing chip
-import { actorMagicRanks, formatSpellRanks, isSpellAction, overcastOfAction, parseSpellRanksFull, spellEligibility } from "./magic.mjs";
+import { mapGate, inEncounter, escalationOf } from "./escalation.mjs";   // v0.0.854: the target's side, for the willing chip
+import { actorMagicRanks, formatSpellRanks, isSpellAction, overcastOfAction, parseSpellRanksFull, spellEligibility, classMagicPlan, lastsInTurns } from "./magic.mjs";
+import { stretchCap } from "./roundrules.mjs";
 /** Pure but for the map's side (v0.0.854): the "Willing target (Favored)" chip of each target that is the roller, its ally, or Unconscious. */
 export function willingChips(actor, creatures, c = {}) {
   const actorOf = u => (c.perT ?? []).find(p => p.actorUuid === u)?.actor ?? (c.targetToken?.actor?.uuid === u ? c.targetToken.actor : null) ?? (c.aimed ?? []).find(tk => tk.actor?.uuid === u)?.actor ?? null;
@@ -211,9 +212,11 @@ export async function rollDialogInput(c) {
       surge: Math.max(0, Math.trunc(Number(actor?.system?.surge)) || 0),
       baseSurge: Math.max(0, Math.trunc(Number(c.surgeCost)) || 0),
       innate,
-      elig: spellEligibility(actorRanks, parsed, { innate }),
+      elig: spellEligibility(actorRanks, parsed, { innate, pathOnly: !!classMagicPlan(actor?.items?.find?.(i => i.type === "class"))?.pathOnly }),
+      cap: stretchCap({ encounter: inEncounter(actor), npc: actor?.type === "npc", escalation: escalationOf(actor) ?? 0, round: globalThis.game?.combat?.round ?? 0 }),   // v0.0.937
       overcast: overcastOfAction(item)
     };
+    if (!inEncounter(actor) && lastsInTurns(it)) blocked.push("Outside an encounter, what a spell does for turns or rounds doesn't work.");   // v0.0.937 (book, Magic Outside an Encounter)
   }
   return {
     name: item.name, flavor: it.flavor ?? "", reaction: !!it.reaction, freq, freqLabel: freq && !["none", ""].includes(freq) ? fl : "", freqColor: FREQ_COLORS[freq] ?? FREQ_COLORS[""],

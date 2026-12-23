@@ -24,7 +24,7 @@ GROUPS = [("roll", "Roll", ["appeal", "arms", "body", "instinct", "mind", "power
           ("requires", "Requires", ["firearm", "handle", "incanted", "melee", "projectile", "ranged", "weapon"]),   # Foundry's keys since v0.0.594 (test t146 compares the two lists)
           ("kind", "Kind", ["area", "chain", "move", "strike"]),   # chain: 2026-12-15 (Lucas: "[Chain] in Kind")
           ("damage", "Damage", ["nonlethal"]),
-          ("keywords", "Keywords", ["archer", "divine", "fear", "focus", "innate", "kineticist", "magical", "paladin", "scoundrel", "sorcerer", "spell", "subtle", "subtleh", "subtlei", "unfailing", "unsighted", "witch", "woven", "lastgasp"])]   # archer, paladin, scoundrel, sorcerer, witch, kineticist: class traits; Path and School live on the bar (2026-12-15)
+          ("keywords", "Keywords", ["archer", "divine", "fear", "focus", "innate", "kineticist", "magical", "paladin", "scoundrel", "sorcerer", "spell", "subtle", "subtleh", "subtlei", "sustained", "unfailing", "unsighted", "witch", "woven", "lastgasp"])]   # archer, paladin, scoundrel, sorcerer, witch, kineticist: class traits; Path and School live on the bar (2026-12-15)
 def group_of(k):
     if k.startswith('ht:'): return 'kind'
     return next((g for g, _, ks in GROUPS if k in ks), 'keywords')

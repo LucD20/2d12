@@ -189,6 +189,6 @@ export function holdTokenClicks(layer = globalThis.canvas?.tokens) {
 
 /** v0.0.911: the hues a heading can fade from (styles/primitives.css "Washes"): a Frequency, an Attribute, a pool, the Effects tab's two lists, a Path. */
 export const WASHES = ["atwill", "turn", "round", "encounter", "daily", "reaction", "body", "mind", "appeal", "instinct", "vigor", "resolve", "cond", "fx",
-  "air", "astral", "death", "earth", "fire", "glamour", "nature", "water"];
+  "air", "astral", "death", "earth", "fire", "nature", "veil", "water"];
 /** Pure: the class of a heading's wash, with its space (" wh-round"); "" for what has no hue. */
 export const wash = key => (WASHES.includes(key) ? ` wh-${key}` : "");

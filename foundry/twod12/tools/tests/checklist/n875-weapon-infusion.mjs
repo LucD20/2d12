@@ -7,7 +7,9 @@
 // ends when Ragde starts his next Action.
 import { rag, check, needsEyes, done } from "./_rag.mjs";
 const K = await rag();
-const r = K.actor("Ragde (level 1)"), wi = K.own(r, "Weapon Infusion", "action");
+const r = K.actor("Ragde (level 1)");
+await K.learn(r, "Weapon Infusion");   // v0.0.937: not one of its spells or Talents any more
+const wi = K.own(r, "Weapon Infusion", "action");
 const reach = K.byUuid(K.version(r, "Weapon Infusion", "Reach").fx.all[0].uuid), thrown = K.byUuid(K.version(r, "Weapon Infusion", "Thrown").fx.all[0].uuid);
 const rr = reach.system.rules, tr = thrown.system.rules;
 check("Reach: the next [Power, Strike] Action gets Distance 2, gains [Melee] and loses [Ranged]", rr.some(x => x.what === "distance" && x.setTo === "2") && rr.some(x => x.what === "traits" && x.gains?.includes("melee") && x.loses?.includes("ranged")) && rr.every(x => ["action:trait:power", "action:trait:strike"].every(t => x.when.includes(t))), rr);

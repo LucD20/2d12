@@ -15,7 +15,7 @@ import { atWillUses, strikesUsed, grantHidden } from "./usage.mjs";
 import { isEscPassive, passiveThreshold } from "./escblock.mjs";
 import { escHooksOf } from "./states.mjs";
 import { handSlots, oneHandedTwoHander, weaponWhere, weaponMove } from "./loadout.mjs";
-import { masteryRows, masteryValue, groupOf, weaponGroupOf, TECHNIQUE_AT } from "./mastery.mjs";
+import { magicKind, masteryRows, masteryValue, groupOf, weaponGroupOf, TECHNIQUE_AT } from "./mastery.mjs";
 import { hoverOf, fxTipHtml, tipAttrs, esc, wash, vsKind, condPic } from "./util.mjs";
 import { durationText } from "./sheet-common.mjs";
 import { firstTimeThisEncounter } from "./down.mjs";
@@ -521,7 +521,7 @@ export async function pcModel(sheet, ctx) {
   const mastery = (masteryRows(a) ?? []).map(m => {
     const owned = a.itemTypes.weapon.filter(w => !isFists(w) && groupOf(w).toLowerCase() === m.name.toLowerCase());
     // v0.0.412 (book, Mastery): the unlocks at 10 (the Technique), 20, 30, 45 and 60
-    const marks = [[TECHNIQUE_AT, "Technique"], [20, ""], [30, ""], [45, ""], [60, ""]].map(([v, t]) => ({ at: Math.round((v / 60) * 1000) / 10, l: `${v}${t ? ` ${t}` : ""}`, t: `${v}: ${t || "to be decided"}` }));
+    const marks = m.steps.map(x => [x.s, magicKind(m.key) ? x.text.replace(/^.*(?=rank )/, "") : x.s === TECHNIQUE_AT ? "Technique" : ""]).map(([v, t]) => ({ at: Math.round((v / 60) * 1000) / 10, l: `${v}${t ? ` ${t}` : ""}`, t: `${v}: ${t || "to be decided"}` }));
     const nextV = [TECHNIQUE_AT, 20, 30, 45, 60].find(v => v > m.value) ?? 60;
     const one = name => ({ name, value: m.value, next: nextV, pct: Math.min(100, Math.round((m.value / 60) * 1000) / 10), marks, muted: false });
     return { key: m.key, name: m.name, rows: owned.length ? owned.map(w => one(w.name)) : [{ ...one(m.name), muted: true }] };

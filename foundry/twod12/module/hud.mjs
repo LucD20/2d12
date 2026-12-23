@@ -4,6 +4,7 @@
 // right-click opens the Action card (a PC's menu also pins the Version to the Quick row). The hotbar becomes a row inside it (a setting), and the
 // pick bar (pickbar.mjs) asks its question in the HUD's middle while a choice waits. Client settings: Show the HUD, Skip roll dialog, Hotbar in the HUD.
 import { emptyHudHtml, hudPanelHtml, HUD_SAVES } from "./hudmodel.mjs";
+import { hasSurge, inEncounter } from "./escalation.mjs";
 import { partyStripHtml, tokenBarHtml, marksHtml, escHtml, condPopHtml, surgePopHtml, condPolarity, HUD_TABS_PC, HUD_TABS_NPC, FREQ_ORDER, FREQ_LABEL, rxLead, poolsOf } from "./hudview.mjs";
 import { grantHidden } from "./usage.mjs";   // v0.0.726
 import { actionGroup, groupRows } from "./sheetmodel.mjs";   // v0.0.642 (action-groups A)
@@ -281,7 +282,8 @@ async function barModel(actor, token = null) {
     ...HUD_SAVES.map(([key, label, short]) => ({ word: label, label: short, value: sg(s.attributes?.[key] ?? 0), tip: `${label}: click a Check, Shift-click a Save`, hud: "attr", data: { key } }))
   ];
   // v0.0.606 (playtest 23): Surge moves to .h3-top (clickable editor + change log); Fireblood / class resources move to Situational; core stats row adds Speed, Reach, Size, Steadiness
-  const surge = !npc && game.combat?.started ? { value: nn(s.surge ?? 0), log: actor.getFlag?.(F, "surgeLog") ?? [] } : null;
+  // v0.0.937: an NPC that casts spells too; a caster's outside an encounter (the party's Momentum)
+  const inEnc = inEncounter(actor), surge = hasSurge(actor) && ((!npc && game.combat?.started) || inEnc || (!npc && [...(actor.itemTypes?.action ?? [])].some(i => i.system?.traits?.has?.("spell")))) ? { value: nn(s.surge ?? 0), log: actor.getFlag?.(F, "surgeLog") ?? [] } : null;
   // v0.0.612 (Lucas): the Situational row for Fireblood is gone; the stacks show as the valued Effect on the token (its pill)
   const SIZE_SHORT = { 1: "T", 2: "S", 3: "M", 4: "L", 5: "H", 6: "G", 7: "C" };
   const SIZE_NAME = { 1: "Tiny", 2: "Small", 3: "Medium", 4: "Large", 5: "Huge", 6: "Gargantuan", 7: "Colossal" };
