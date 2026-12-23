@@ -685,3 +685,5 @@ html.look-classic.twod12-type .twod12.chat .ui-btn.ui-btn-primary { background: 
 html.look-classic.twod12-type .twod12.chat .ui-btn.ui-btn-outline.cc-trig-skip { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--cl-raised); }
 /* the World Clock's own button style must not reach the title bar */
 html.look-classic.twod12-type .application.twod12.twod12.clockwin > .window-header button { background: transparent; border-color: transparent; color: var(--cl-ink); }
+/* v0.0.931: the side view while an area is placed (areaplace.mjs): paint only */
+html.look-classic .twod12-areaside { border-left-color: var(--cl-brz-hi); }

@@ -1,0 +1,40 @@
+--- the squares on the ground, by the Point of Origin's height
+a 2 Burst at 0 to 4: 12 12 4 0 0 | seen from above: 12
+a 3 Burst at 0 to 4: 32 32 24 12 0 | seen from above: 32
+a 2 Emanation on a square at 0 to 3: 21 21 9 0
+--- who is in it
+the 3 Burst at 0: Goblin hit, Mira hit, Harpy above, Archer above, Ogre hit, Far out
+the 3 Burst at 2: Goblin hit, Mira below, Harpy hit, Archer hit, Ogre hit, Far out
+the 3 Burst at 4: Goblin below, Mira below, Harpy hit, Archer below, Ogre below, Far out
+a 2 Emanation around the Harpy (its own height, whatever z says): Goblin below, Mira out, Harpy hit, Archer hit, Ogre below, Far out
+around a creature of 5 squares, one next to its far edge: 5 hit
+a Trail has no height: null hit
+a Line at 0, 3 and 5: hit/above below/hit below/below | its squares stay: 5
+--- the Distance counts height
+a corner 10 squares away, at 0, 1, 2, 4: 10 10 11 12
+--- the ground, the limits and the words
+ground: no level 0 | an upper level (20 ft) 4 | one with no bottom 0 | unknown 0
+limits: {"min":0,"max":6} {"min":-2,"max":12}
+words: ground | 2 sq. up | 1 sq. down | ground
+opens: flat false | raised true | a flyer true | around one true | around one on the ground false
+--- Line of Effect to the Point of Origin
+on this side: true | a corner on the wall: true | behind it: false
+around yourself, a Line: false false
+--- never a hint of an unseen creature
+a player: true false false
+the GM: true true
+the notice and the bar name only known ones: true | not snapped to: true
+--- the side view
+1 Mira x-3.42 z0 below | 2 Goblin x-1.21 z0 hit | 3 Harpy x1.08 z3 hit | 4 Archer x2.42 z2 hit
+the same place, one box: 1 Goblin+Twin x-1.21 z0 hit
+a crowd of 36: 10 boxes, none over another: true | everyone listed: 36
+Side view Origin 2 sq. up # 1 Mira ground Below 2 Goblin, &lt;b&gt;x ground Hit 3 Harpy 3 sq. up Hit 4 Archer 2 sq. up Hit Distance 11 sq. (10 flat, 2 up; max 10)
+escaped: true | no color written in it: true | NaN: false
+emanation: 122 x 99 | NaN: false | Goblin x-2, Archer x2
+line: 122 x 71 | NaN: false | Goblin x2, Harpy x4
+burst, too far: 136 x 85 | NaN: false | 
+--- the bar
+3 Burst within 10 sq. 1 enemy Height Q &minus; 2 sq. up + E Place Cancel | labels: 2
+no Line of Effect: No Line of Effect to the Point of Origin. | warn true | Place off true
+around a creature, its buttons off: 2
+a confirmed area has no height row: true

@@ -126,6 +126,22 @@ Rev: 3
 
 ## 3. Terrain, Ruler & Walls
 
+### n931-area-height · v0.0.931 · Raising an area while placing it
+Do: In combat, set an **Orc Warrior**'s elevation to 3 squares, with a **Goblin Sneak** on the ground 2 squares from it. With **Kaela (level 1)** use Blood Bloom, aim between them, press E three times, then Q, then the bar's two buttons. Place it.
+Expect: The filled squares shrink as it goes up, inside a dashed edge. The side view sits over the bar and changes at once: who is Hit, Above or Below, and the Distance. The attack targets exactly those marked Hit. Q and E do nothing else in Foundry meanwhile.
+
+### n931-area-wall · v0.0.931 · Line of Effect to the Point of Origin
+Do: With **Kaela (level 1)** next to a wall, aim Blood Bloom behind the wall and click; then at a corner on her side. Repeat with her Leaning at the wall's end.
+Expect: Behind the wall: red, "No Line of Effect to the Point of Origin.", and a click places nothing. On her side it places. While Leaning she can also place where her Leaning corner reaches.
+
+### n931-area-unseen · v0.0.931 · No hint of an unseen creature
+Do: From a player's client with **Kaela (level 1)**, place Blood Bloom on squares holding a **Goblin Sneak** the player can't see and an **Orc Warrior** they can.
+Expect: The bar and the side view count only the orc, and the mouse doesn't snap to the goblin. Once placed, both are affected.
+
+### n931-area-air · v0.0.931 · A lasting area in the air, and one around a flyer
+Do: With **Kaela (level 1)** place Burning Ground 1 square up, then again 2 squares up. Then set **Ragde (level 1)**'s elevation to 3 squares and use Heat Haze with a **Goblin Sneak** on the ground beside him.
+Expect: At 1 up the fire covers its 4 squares; at 2 up a notice says nothing stays on the map. Heat Haze's bar opens the side view, with the goblin Below and not a target.
+
 ### n885-ruler-dt · v0.0.885 · Difficult Terrain costs 1 more, once, on the ruler
 Do: Have **Ragde (level 1)** cast Fault Line (2 AP) on an empty Line next to the map's planks (Difficult Terrain regions). Drag the **Wolf** diagonally through two squares of the Line (the second diagonal inside it), then across a square where a plank region and the Line overlap.
 Expect: The second diagonal into the Line costs 3 (not 4); the overlap square costs 2 (not 4). The ruler's total matches the squares the move uses.

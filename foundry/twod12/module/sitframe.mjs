@@ -205,6 +205,7 @@ export function areaBarModel(a = {}) {
     note = a.noLoE ? `No Line of Effect: ${a.noLoE}.` : "";
   } else if (a.atPoint && !a.started) text = `Choose the Point of Origin (within ${Number(a.within) || 0} sq.). Esc goes back.`;   // v0.0.878 (E5, book: Line, With a Distance)
   else if (a.atPoint && a.placed && a.far) { text = `Too far: ${Number(a.inside) || 0} of ${Number(a.total) || 0} squares within ${Number(a.within) || 0} sq. (half needed).`; warn = true; }
+  else if (a.placed && a.noOrg) { text = "No Line of Effect to the Point of Origin."; warn = true; }   // v0.0.931 (book, Chapter 3, Areas)
   else if (a.placed && a.far) { text = `Too far: ${Number(a.dist) || 0} sq. (max ${Number(a.within) || 0}).`; warn = true; }
   else if (a.placed) text = `${a.count ?? ""}${a.cut ? " · cut by a wall" : ""}`;
   const youShow = emanation && (!!a.confirm ? !!a.around : true);
@@ -212,7 +213,8 @@ export function areaBarModel(a = {}) {
     head, tag, text, warn, note,
     tie: { show: line, on: line && !!a.tie, side: a.side === "right" ? "right" : "left" },
     you: { show: youShow, on: youShow && !!a.you && !!a.around, off: youShow && !a.around, label: a.self === false ? "Target too" : "You too" },
-    main: { label: a.confirm ? "Apply" : a.atPoint && !a.started ? "Set origin" : "Place", off: !a.confirm && !(a.atPoint && !a.started) && (!a.placed || !!a.far) }
+    main: { label: a.confirm ? "Apply" : a.atPoint && !a.started ? "Set origin" : "Place", off: !a.confirm && !(a.atPoint && !a.started) && (!a.placed || !!a.far || !!a.noOrg) },
+    ...(a.ht ? { ht: a.ht } : {})   // v0.0.931: the height row { text, down, up (can it go), who (whose height it is, HTML) }
   };
 }
 /** G4: the "You too" toggle: a small box, filled when on (aria-pressed); off (an outline, in its place) while the area is around no creature. */
@@ -224,12 +226,20 @@ export function setYouToo(el, on, label = "You too", off = false) {
   el.innerHTML = `<i class="lb-box" aria-hidden="true"></i>${esc_(label)}`;
 }
 const esc_ = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+/** v0.0.931 (Lucas: the live placement): the Point of Origin's height, with its two buttons (Q and E do the same). */
+export const heightRowHtml = h => `<span class="lb-lbl">Height</span><button type="button" class="lb-dn" aria-label="Lower"${h.down ? "" : " disabled"}>Q &minus;</button><b class="lb-z">${h.text}</b><button type="button" class="lb-up" aria-label="Raise"${h.up ? "" : " disabled"}>+ E</button><span class="lb-who">${h.who ?? ""}</span>`;
+/** Sets an existing height row (nothing moves: the mouse may be on a button). */
+export function setHeightRow(el, h) {
+  if (!el || !h) return;
+  el.querySelector(".lb-dn").disabled = !h.down; el.querySelector(".lb-up").disabled = !h.up;
+  el.querySelector(".lb-z").textContent = h.text; el.querySelector(".lb-who").innerHTML = h.who ?? "";
+}
 /** G4: the area bar's HTML from areaBarModel: the title, the sentence (the count, Too far, or the targets), the note, then the Ties (a Line),
  *  "You too" (an Emanation), the main button (Place, Apply) and Cancel. */
 export function areaBarHtml(m, icon = "fa-burst") {
   const left = (m.tie.show ? tieFlipHtml(m.tie.on, m.tie.side) : "") + (m.you.show ? youTooHtml(m.you.on, m.you.label, m.you.off) : "")
     + `<button type="button" class="lb-main fill"${m.main.off ? " disabled" : ""}>${m.main.label}</button>`;
-  return askHtml({ icon, head: m.head, tag: m.tag, text: m.warn ? `<span class="lb-warn">${m.text}</span>` : m.text, note: m.note, lines: 2,
+  return askHtml({ icon, head: m.head, tag: m.tag, text: m.warn ? `<span class="lb-warn">${m.text}</span>` : m.text, note: m.note, lines: 2, ...(m.ht ? { opts: heightRowHtml(m.ht), optsCls: "lb-ht" } : {}),
     left, give: '<button type="button" class="lb-give">Cancel</button>' });
 }
 /** Sets an existing area bar to a new model (only what changes: the sentence, the note, the toggles, the main button; nothing moves). */
@@ -239,6 +249,7 @@ export function setAreaBar(bar, m) {
   if (tx) tx.innerHTML = m.warn ? `<span class="lb-warn">${m.text}</span>` : m.text;
   const nt = bar.querySelector(".lb-note");
   if (nt) nt.innerHTML = m.note;
+  if (m.ht) setHeightRow(bar.querySelector(".lb-ht"), m.ht);
   if (m.tie.show) setTieFlip(bar.querySelector(".lb-tie"), m.tie.on, m.tie.side);
   if (m.you.show) setYouToo(bar.querySelector(".lb-you"), m.you.on, m.you.label, m.you.off);
   const mb = bar.querySelector(".lb-main");
