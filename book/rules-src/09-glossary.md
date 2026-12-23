@@ -113,7 +113,7 @@
 | [[Rally Points\|**Heal**]] | To remove damage. The creature chooses which damage. |
 | [[Health Pool\|**Health Pool**]] | The sum of your two thresholds, Vigor and Resolve: all damage reduces it, and you are Down when your total damage equals or goes above it. |
 | [[Senses\|**Hearing**]] | A sense every creature has: you perceive creatures that make noise within 10 squares as Hidden, around corners and through walls, unless a thick wall is between you. |
-| [[Held Magic\|**Held magic**]] | The [Woven] and [Sustained] spells you keep going. They end when you become Bloodied or Strained, when you go Down, when you choose, and when the encounter ends. |
+| [[Held Magic\|**Held magic**]] | The [Woven] and [Sustained] spells you keep going. They end when you become Bloodied or Strained, when you go Down and when the encounter ends, or on your turn for 0 AP. |
 | [[Senses\|**Hidden**]] | Your Actions against the creature are Doomed; its Actions against you are Favored when it perceives you better than you perceive it (two creatures Hidden to each other are both Doomed). |
 | [[Hide\|**Hide**]] | A Basic Action (Turn, 1 AP, [Subtle]): Instinct against each creature that can't see you (you become Unsensed to it) or against which you have High Cover (Hidden), from Hide. |
 | [[Hiding\|**Hidden or Unsensed from Hide**]] | What Hide gives against one creature; it ends when that creature gains Sight of you without High Cover, finds you (Seek, Point Out), or after you use an Action that isn't [Subtle]. |

@@ -1,6 +1,6 @@
 # Magic: the design record
 
-> **Status (2026-12-22): CURRENT, the magic record (decisions 1 to 151, the authority for magic, but for what the book changed since: section 7). Its summary is `decided.md`; the source for writing the chapter is `magic-rules-draft.md`; magic outside a fight is designed in `magic-out-of-combat.md`.**
+> **Status (2026-12-22): CURRENT, the magic record (decisions 1 to 156, the authority for magic, but for what the book changed since: section 7). Its summary is `decided.md`; the source for writing the chapter is `magic-rules-draft.md`; magic outside a fight is designed in `magic-out-of-combat.md`.**
 
 **Started 2026-11-18** (the Magic brainstorm; MASTER-PLAN's D4, taken before D3 Skills). **Status: part of it is in the book as a trial (Chapter 10, 2026-12-01).** This file is the record of the magic design, the way `book/cards/paladin-redesign.md` is the Paladin's: Lucas's words, every decision in order, what the rules already fix, and what is open. **Read it before any work on magic, and update it with every decision.** The day-by-day log stays in `rules-backlog.md`; the research is in `book/research/` (`dominions-magic.md`, `dominions-paths.md`, `dominions-rules.md`, `ars-magica.md`, `magic-schools.md`, `caster-class-shape.md`).
 
@@ -185,6 +185,11 @@ And the system's purpose (CLAUDE.md, 2026-11-15): fun, engaging, tactical, **wit
 | 149 | **A Kineticist pays any stretch with a spare Path rank,** Carry, Echo and Safe included, since they have no School ranks (Lucas: "Yeah, we can write this rule under Kineticist"). Claude's assumption: Single Gate's "1 rank higher for Overcast" waits for rank 2, as "No, wait for ranks" (2026-12-21) says. | Decided; to write on the class page |
 | 150 | **What counts as using a Path or a School for Mastery (75):** any casting of its spells in the encounter, a Reaction included; paying a Sustain doesn't, nor does a casting outside an encounter ("Yes"). | Decided |
 | 151 | **The skill Check of a spell outside a fight is always rolled,** never Routine, and a failed one follows Chapter 11's "Trying Again" ("Yes"). It replaces 116's "you can try again if you can pay again". | Decided |
+| 152 | **You can end a spell you hold on your turn, for 0 AP** (Lucas, 2026-12-23: "On your turn, at 0AP"). It fills in 28's "you end it". | Decided; in the book |
+| 153 | **A [Sustained] spell cast as a Reaction:** Lucas: "I dont think any like this will exist, and if it does, we will decide then." Don't write one without asking. | Not needed yet |
+| 154 | **Noticing a casting with an Area or no target:** "Same thing as a normal spell." | Decided; in the book |
+| 155 | **A spare rank in any one Path or School of a rare spell pays a stretch** ("Yes"): 144's assumption is confirmed. | Decided; in the book |
+| 156 | **A spell that prints three distances has [Ranged];** one without it would reach its maximum distance ("It can only reach its maximum distance, as normal. But I think all three distance spells will have ranged"). | Decided; for whoever writes spells |
 **Superseded:** point 7 of "PROGRESSION AND MAGIC" (2026-10-29: "no new casting mechanic"; reopened by "something bold"). Still standing from that entry unless changed: spells are open to anyone through Talents; classes differ by repertoire; theme chains keyed on traits; "spells must not feel bad"; a caster's round 1 at least 90% of a weapon user's.
 
 ---
@@ -692,3 +697,30 @@ Rules decided in other passes, found by reading today's book and the backlogs ag
 **Rows above that a later one replaced without a note in the row:** 6 (91, 61); 7 (85); 10 (65); 14 (105); 20 and 43's free steps (67, 104); 23's rider as a rule (91); 26 (91, 134, 135); 30 (57); 32 (43); 43's area growth (61) and Breadth (135); 46 (108); 67 and 70's count of steps (104: Surge); 71's refill (105); 73's wording (90, 100); 80's "every spell" (89); 94's Wound limit (101); 102 and 105's "every Lingering has a subtype" (Lucas, 2026-11-19: `decided.md`, section 5, item 5); 111's Fork (135); 135's "two ladders" (137 adds Safe). Section 5g is older than most of these: read `magic-rules-draft.md` instead.
 
 **Names to choose (Lucas, 2026-12-23; nothing renamed):** another word for the Path **Glamour**, "so it doesnt clash directly with Dominions" (Claude's pick: Dream; then Mirage, Reverie); the name of the spells outside a fight (Claude's pick: Ritual; then Rite).
+
+## 8. For whoever writes spells: the design notes taken out of the book (Lucas, 2026-12-23)
+
+His words: "there is a lot of notes that are more of designing notes than for players to read. We need to separate both." They were in Chapter 10; they still hold. Numbers are decisions. The other guides are the [guide] lines of `magic-rules-draft.md`.
+
+**The limits of magic.** A spell goes past one only when its card says so; an Overreach line can, once (59).
+- Magic doesn't restore Health. It can give Guard (36, 105).
+- Magic doesn't take a whole turn from a PC, a Standard or an Elite (39).
+- Spells that remove Wounds come with the finished Wounds tables (101, 105). Bringing back the dead will exist, with extreme limits (93).
+
+**Outside an encounter.**
+- Magic opens a way; it never solves it. It never does what a skill does and gives no bonus to a Check. Whoever is best suited makes the Check that follows (114, 118).
+- Not written yet: spells made for outside an encounter, and the small free magic of each Path (119, 146).
+
+**Paths and ranks.**
+- Each Path has a usual damage subtype; a spell can deal another when its card says so. Fire: Fire. Air: Electricity, Thunder. Water: Cold. Earth: Blunt, Slash, Pierce. Astral: Force, Psychic. Death: Unholy. Nature: Poison, Pierce. Glamour: false damage (23, 50, 95).
+- Poison and false damage are decided but not written: they come with their first spells. Glamour may get another name.
+- A spell with more than one Path or School is rare (144).
+- A Talent can open a Path or a School, or give a spell; it never raises a rank (17, 19).
+- The plan for spells known is 1 + the rank of your Path (145).
+
+**Costs and reach.**
+- Most spells cost no Surge; a stronger one costs 1 to 3 (69). Only spells spend Surge at Stage 0; martial classes get uses from class upgrades, from level 4 (68).
+- Encounter and Daily spells will share their uses, the Zenith. Not decided: the uses at each Stage, and whether these spells also cost Surge (139).
+- A spell meant to reach far prints three distances, usually 6 / 12 / 18, and has [Ranged] (138, 156).
+
+**Summons.** One Summon spell for each Path, each Path 1 • Conjuration 1 (44, 62).

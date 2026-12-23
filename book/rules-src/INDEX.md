@@ -13,7 +13,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 8.6 | 131 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 10.9 | 127 |
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 46.5 | 294 |
-| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 11.2 | 188 |
+| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 9.9 | 167 |
 | 11-folk.md | Folk | folk |  | 4.1 | 96 |
 | 12-paladin.md | Paladin | paladin |  | 2.3 | 92 |
 | 13-archer.md | Archer | archer |  | 2.7 | 96 |
@@ -286,24 +286,23 @@ Glossary entries (line: term): 6: [Mod]; 7: [W]; 8: [D]; 9: [V], [R]; 10: [Trait
 
 - 7: ## Spells
 - 15:   ### Paths
-- 33:   ### Schools
-- 46: ## Getting Magic
-- 53:   ### Ranks
-- 63:   ### Innate
-- 67: ## Casting
-- 75:   ### Spells and Range
-- 81: ## Surge
-- 95: ## Overcast
-- 111: ## Overreach
-- 120: ## Held Magic
-- 132: ## Summons
-- 144: ## Magic Outside an Encounter
-- 155: ## The Limits of Magic
-- 165: ## The First Spells
+- 30:   ### Schools
+- 43: ## Getting Magic
+- 50:   ### Ranks
+- 60:   ### Innate
+- 64: ## Casting
+- 72:   ### Spells and Range
+- 78: ## Surge
+- 89: ## Overcast
+- 105: ## Overreach
+- 114: ## Held Magic
+- 126: ## Summons
+- 138: ## Magic Outside an Encounter
+- 144: ## The First Spells
 
-Action cards: Fire Bolt (169, Spell 1, At-will); Burning Ground (171, Spell 1, Round); Cinder Stride (173, Spell 1, Round); Fault Line (175, Spell 1, Round); Stonebind Grit (177, Spell 1, Round); Heat Shimmer (179, Spell 1, Round); Mind Needle (181, Spell 1, At-will); Crooked Step (183, Spell 1, Round); Borrowed Pace (185, Spell 1, Round); Frays of Sleep (187, Spell 1, Round)
+Action cards: Fire Bolt (148, Spell 1, At-will); Burning Ground (150, Spell 1, Round); Cinder Stride (152, Spell 1, Round); Fault Line (154, Spell 1, Round); Stonebind Grit (156, Spell 1, Round); Heat Shimmer (158, Spell 1, Round); Mind Needle (160, Spell 1, At-will); Crooked Step (162, Spell 1, Round); Borrowed Pace (164, Spell 1, Round); Frays of Sleep (166, Spell 1, Round)
 
-Open (to be decided) boxes: 30: "Nature's Poison subtype and Glamour's false damage are decided but not"; 50: "How many spells a caster knows is being set with the classes: the plan"; 92: "Encounter and Daily spells will share their uses under one name, the Z"; 117: "No spell with an Overreach line is written yet."; 141: "No summon is written yet: not the spells, the options or the Minions o"; 152: "Spells made for use outside an encounter, and the small free magic of "; 162: "Spells that remove Wounds come with the finished Wounds tables. Bringi"
+Open (to be decided) boxes: 47: "How many spells a caster knows is being set with the classes. There is"; 111: "No spell with an Overreach line is written yet."; 135: "No summon is written yet: not the spells, the options or the Minions o"
 
 ## 11-folk.md: Folk
 

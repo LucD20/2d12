@@ -169,6 +169,8 @@ Each Path has a usual damage and a usual condition; any spell can use another. [
 
 ## 11. The Limits of Magic
 
+**[guide]** since 2026-12-23: out of the book, in `magic-design.md`, section 8.
+
 1. Magic doesn't restore Health. It can give Guard. [36, 105]
 2. Magic doesn't take a whole turn from a PC or a major enemy. [39]
 3. A battle spell that lasts needs an encounter. [87] The record says "magic that lasts needs a fight", which is no longer true of the spells of section 10.

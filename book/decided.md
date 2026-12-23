@@ -41,7 +41,7 @@
 - **Each Path gives free small magic** that never changes a Check and never matters in a fight [119].
 - **The two words outside:** a Path works only on its own stuff; each School has an edge (Evocation: nothing lasts, loud; Alteration: what can be attempted, never how well; Enchantment: never a number in a fight; Conjuration: what it brings can't fight; Thaumaturgy: never decides for a mind; Abjuration: warns or bars, never harms) [123].
 - **The scene-breaking families** each exist in a form that opens a way (speaking with the dead, truth, finding, charm, domination, travel, shelter, food and light, hiding, opening); a [Subtle] form of truth and thoughts can exist at a higher rank; once and partial gives a lead, repeatable and certain ends a scene; the few that could skip a whole scene are **rare**, handed out by the GM [128].
-- **The Limits of Magic:** magic doesn't restore Health (Guard only; spells that remove Wounds come with the Wounds tables, whose entries are still placeholders); it doesn't take a whole turn from a PC or a major enemy; a battle spell that lasts needs a fight. **Bringing back the dead is to exist,** heavily limited, likely once [36, 39, 87, 93, 101, 105].
+- **The Limits of Magic** (for spell writers, not in the book: `magic-design.md`, section 8)**:** magic doesn't restore Health (Guard only; spells that remove Wounds come with the Wounds tables, whose entries are still placeholders); it doesn't take a whole turn from a PC or a major enemy; a battle spell that lasts needs a fight. **Bringing back the dead is to exist,** heavily limited, likely once [36, 39, 87, 93, 101, 105].
 
 ## 3. Play outside a fight (fixed with magic; the Skills pass inherits it)
 
