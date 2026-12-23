@@ -1,7 +1,7 @@
-// Group 2: both Initiative windows (initview.mjs gmHtml / playerHtml on initmodel.mjs's models) and the Initiative chat card (initcard.mjs).
+// Group 7: both Initiative windows (initview.mjs gmHtml / playerHtml on initmodel.mjs's models) and the Initiative chat card (initcard.mjs).
 // The creatures are made up, in the shape initwindow.mjs creatureOf gives.
 import { draw, ready, win, IMG } from "./lib2.mjs";
-const M = await import("../../twod12/module/initmodel.mjs"), V = await import("../../twod12/module/initview.mjs"), IC = await import("../../twod12/module/initcard.mjs");
+const M = await import("../../../twod12/module/initmodel.mjs"), V = await import("../../../twod12/module/initview.mjs"), IC = await import("../../../twod12/module/initcard.mjs");
 const call = { attr: "instinct" }, fx0 = { boons: 0, banes: 0, fav: false, doom: false, favBy: [], doomBy: [], exh: 0, chips: [], sources: [] };
 const mk = o => ({ img: "", hidden: false, rolled: null, fx: { ...fx0 }, set: {}, pc: false, npc: true, disp: -1, base: o.name, ...o });
 const gob = { body: 1, mind: 0, appeal: 0, instinct: 2 };

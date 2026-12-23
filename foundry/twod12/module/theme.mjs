@@ -79,9 +79,7 @@ export function interfaceTheme(body = globalThis.document?.body, _prefersLight =
   }
   return "dark";
 }
-// v0.0.597 (playtest 20, 4-triggered.png: a white "Triggered" line in dark mode): the Reaction chain is written after a card, outside it
-// (moment.mjs attachReactionChain), so it carries the Interface's theme itself, as the cards do
-const CHAT_THEMED = ".twod12.chat, .twod12-rx-chain";
+const CHAT_THEMED = ".twod12.chat";
 export function themeChatCards(root, theme = interfaceTheme()) {
   const cards = root?.matches?.(CHAT_THEMED) ? [root] : [...(root?.querySelectorAll?.(CHAT_THEMED) ?? [])];
   for (const el of cards) {

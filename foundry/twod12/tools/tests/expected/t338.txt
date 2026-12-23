@@ -9,8 +9,8 @@ GM base slab colors [V]: true
 Non-owner sees deciding and no buttons: true
 Zero hover tooltips: true
 Empty when all done: true
---- 4. chainSummaryHtml (in-place Chat card reaction summary)
+--- 4. reportHtml (v0.0.930: the report under the card)
 chain (v0.0.638: numbered) has 1 + Goblin Sneak + Shriek + Tier 2, excludes passed Orc: true
 --- 5. moment.mjs wiring & stylesheets
-moment wires Stack Panel & attachReactionChain & sequential landedMoment: true
+moment wires Stack Panel & settle & sequential landedMoment: true
 styles/cards-chat.css & styles/stack.css registered: true

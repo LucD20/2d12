@@ -68,8 +68,8 @@ console.log(src("module/carousel.mjs").includes('["createChatMessage", "updateCh
 
 console.log("--- 5. the Triggered line takes the Interface's theme");
 const cls = (...a) => { const set = new Set(a); return { set, add: (...x) => x.forEach(y => set.add(y)), toggle: (x, on) => (on ? set.add(x) : set.delete(x)), contains: x => set.has(x) }; };
-const chain = { classList: cls("twod12-rx-chain"), closest: s => (s === ".chat-message" ? {} : null) };
-const root = { matches: () => false, querySelectorAll: s => (s.includes(".twod12-rx-chain") ? [chain] : []) };
+const chain = { classList: cls("twod12", "chat", "rxr"), closest: s => (s === ".chat-message" ? {} : null) };
+const root = { matches: () => false, querySelectorAll: s => (s.includes(".twod12.chat") ? [chain] : []) };
 TH.themeChatCards(root, "dark");
 console.log("the chain under a card:", [...chain.classList.set].sort().join(" "), "| the console's report:", typeof TH.themeInfo === "function" && src("module/twod12.mjs").includes("themeInfo: () =>"));
 

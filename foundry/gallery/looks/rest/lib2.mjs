@@ -1,9 +1,9 @@
 // What this mockup's pages share beyond the earlier one's helpers (gallery/looks/rest/lib.mjs and cards.mjs, imported, not copied):
 // a compendium document as the live modules read one, and a row of surfaces.
-export * from "../../gallery/looks/rest/lib.mjs";
-import { surface, icons, art, esc } from "../../gallery/looks/rest/lib.mjs";
-import { data, asItem } from "../../gallery/looks/rest/cards.mjs";
-export * from "../../gallery/looks/rest/cards.mjs";
+export * from "./lib.mjs";
+import { surface, icons, art, esc } from "./lib.mjs";
+import { data, asItem } from "./cards.mjs";
+export * from "./cards.mjs";
 // more of Foundry than the earlier pages needed (data.mjs's models, the sheets' base classes, the windows' own base)
 const F = globalThis.foundry, Base = class { constructor(o = {}) { this.options = o; } render() { return this; } close() {} };
 F.abstract.TypeDataModel ??= class {}; F.abstract.DataModel ??= class {};

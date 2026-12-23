@@ -105,6 +105,30 @@
    "name": "2. Light Mode",
    "items": [
     {
+     "id": "n930-rx-report",
+     "v": "v0.0.930",
+     "title": "The Reactions report under the card",
+     "do": "Fight with **Aveline (level 1)**, **Durgan** and an **Ogre Chieftain**. Judge the ogre with Durgan, have the ogre hit Aveline, click Damage and Apply, and use Durgan's Shield of Faith. Open the purple line under the damage card and click the step's name. Then walk an **Orc Warrior** out of Aveline's reach, use Opportunity Attack, and click Move back on the report's line. Do one of these from a player's client.",
+     "expect": "No separate resolved Reactions card. Under the damage card: \"1 Reaction\" and what Aveline takes. Open: the ogre's attack, Durgan's Shield of Faith with what it took off, the result; the name opens the Action. The movement's report is a line of its own; the orc goes back, the line stays closed and Move back disappears. The player sees the same reports, and Move back only for their own creature.",
+     "rev": 1
+    },
+    {
+     "id": "n930-rx-held",
+     "v": "v0.0.930",
+     "title": "A Reaction before the attack's roll",
+     "do": "In the same fight, have the **Ogre Chieftain** use an attack on **Aveline (level 1)** that Durgan can answer with Shield Wall before its roll. Use it, then let the roll finish.",
+     "expect": "While the roll waits, the report is a line of its own. When the ogre's attack card comes out, the report moves under it and the line goes.",
+     "rev": 1
+    },
+    {
+     "id": "n930-classic-last",
+     "v": "v0.0.930",
+     "title": "Classic on the last windows",
+     "do": "With Look on Classic, in Dark and then Light, open: a new character, Initiative with an **Orc Warrior** and **Aveline (level 1)**, World Clock (open Set the date), Encounter Log, Encounter Builder with a few Orc Warriors, Create Button and Area height.",
+     "expect": "Leather and bronze like the sheets, raised buttons, everything readable. The Encounter Builder's band label changes color with the difficulty (in Modern too). The date fields stay inside the World Clock.",
+     "rev": 1
+    },
+    {
      "id": "n929-audit-faults",
      "v": "v0.0.929",
      "title": "The audit's five faults",

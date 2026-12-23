@@ -1,6 +1,6 @@
 // Phase 2 UI Overhaul (Option A): the Reaction stack panel. v0.0.638 (Lucas, 2026-12-03, idea A): an order list, numbered from the first to resolve.
 // Anchored to the canvas right edge (beside Foundry's chat sidebar, above the bottom HUD).
-// Pure rendering helpers (stackPanelHtml, chainSummaryHtml, formatHeldDamage) have no DOM/Foundry dependency for unit tests (t336).
+// Pure rendering helpers (stackPanelHtml, formatHeldDamage) have no DOM/Foundry dependency for unit tests (t336).
 import { esc } from "./util.mjs";
 import * as O from "./rxoverlay.mjs";
 import { themePortals } from "./theme.mjs";
@@ -176,20 +176,6 @@ export function stackPanelHtml(moments = [], { userId = "", isGM = false, now = 
   return `<div class="twod12-ui st-panel" role="region" aria-label="Reactions">${blocks}</div>`;
 }
 
-/**
- * Pure: the record under the card that triggered it once the stack resolves (v0.0.638: numbered from the first resolved; an Interrupt that
- * answered a row indented under it).
- */
-export function chainSummaryHtml(st) {
-  const used = stackOrder(st?.rows ?? []);
-  if (!used.length) return "";
-  const rows = used.map((r, k) => {
-    const res = rowResult(r), tgt = r.targetName && r.targetName !== r.name ? ` &rarr; ${esc(r.targetName)}` : "";
-    const kids = (r.kids ?? []).map(x => `<div class="rxc-row kid"><span class="rxc-lead"><b>${esc(x.itemName)}</b> ${esc(x.name)}</span>${rowResult(x) ? ` <span class="rxc-res">${esc(rowResult(x))}</span>` : ""}</div>`).join("");
-    return `<div class="rxc-row"><span class="rxc-num">${k + 1}</span><span class="rxc-lead"><b>${esc(r.itemName)}</b> ${esc(r.name)}${tgt}</span>${res ? ` <span class="rxc-res">${esc(res)}</span>` : ""}</div>${kids}`;
-  }).join("");
-  return `<div class="twod12-rx-chain" data-rx-chain="${esc(st.id ?? "")}">${rows}</div>`;
-}
 
 /** v0.0.638: the row being resolved whose creature is this one, in any live stack this client shows ({ id, row, host }), or null. */
 export function runningRowOf(actorUuid) {

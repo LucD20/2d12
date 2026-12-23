@@ -1,4 +1,4 @@
-// Group 3: the Encounter Log (enclog.mjs EncounterLog, its Summary and Turn Log tabs) and the Damage Report (damagelog.mjs DamageReport), each
+// Group 8: the Encounter Log (enclog.mjs EncounterLog, its Summary and Turn Log tabs) and the Damage Report (damagelog.mjs DamageReport), each
 // drawn by the window's own _renderHTML on a made-up combat; and the window that ends an encounter (escalation.mjs askEncounterEnd's pick window).
 import { draw, ready, win, SETTINGS } from "./lib2.mjs";
 const mkC = (tid, aid, name, type, disp, pool, dmg = 0) => ({ id: `c_${tid}`, tokenId: tid, actorId: aid, name, token: { id: tid, name, disposition: disp },
@@ -26,7 +26,7 @@ const dmgl = { a: { o: "Actor.av", on: "Aveline", a: 24, r: 1, t: 1 }, b: { o: "
 const combat = { id: "cmb1", started: true, round: 2, turn: 0, turns, combatants: turns, getFlag: (s, k) => (k === "encl" ? Object.fromEntries(log.map((x, i) => [x.id, { ...x, s: i }])) : k === "dmgl" ? dmgl : undefined) };
 turns.find = Array.prototype.find.bind(turns);
 game.combat = combat; game.combats = [combat]; SETTINGS.encArchive = [];
-const EL = await import("../../twod12/module/enclog.mjs"), DL = await import("../../twod12/module/damagelog.mjs"), PW = await import("../../twod12/module/pickwindow.mjs");
+const EL = await import("../../../twod12/module/enclog.mjs"), DL = await import("../../../twod12/module/damagelog.mjs"), PW = await import("../../../twod12/module/pickwindow.mjs");
 const body = async (App, set = {}) => { const a = new App(); Object.assign(a, set); return (await a._renderHTML()).outerHTML; };
 await draw("el-sum", "Encounter Log, Summary: the source and Copy buttons, the tabs, four figures, the Health table with its bars, the Tier bars, the Watchlist", async () => win("Encounter Log", "twod12 enclog-app", await body(EL.EncounterLog), { w: 860 }));
 await draw("el-log", "Encounter Log, Turn Log: the filters, each round's turns, the roll's arithmetic under an Action", async () => win("Encounter Log", "twod12 enclog-app", await body(EL.EncounterLog, { tab: "log" }), { w: 860 }));

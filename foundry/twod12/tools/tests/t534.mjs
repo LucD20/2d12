@@ -40,7 +40,7 @@ console.log(`"Obscured by Goblin (2)" -> "${strip("Obscured by Goblin (2)")}" | 
 check("a token's number stays, a tag goes (chatcards.mjs, the chips)", strip("Obscured by Goblin (2)") === "Obscured by Goblin (2)" && strip("High cover (Doomed)") === "High cover"
   && (src("chatcards.mjs").match(/\(\?!\\d\+\\\)\)/g) ?? []).length === 2 && A.includes("(?!\\d+\\))"));
 check("the moments read the Rules name (useMoment, strikeMoment, the miss hooks)", M.includes("name: (item ? actionSlugOf(item) : \"\") || (item?.name ?? \"\")") && M.includes("name: slug || name")
-  && A.includes("slug: actionSlugOf(item) });") && A.includes("tier: 1, name: actionSlugOf(item) });") && A.includes("name: roll.name ?? \"\""));
+  && A.includes("slug: actionSlugOf(item), msgId: cmsg?.id") && A.includes("tier: 1, name: actionSlugOf(item) });") && A.includes("name: roll.name ?? \"\""));
 check("the auto-started moves carry their Action (Charge, Trail, Evade, the banner, a chain)", (A.match(/stampChip\("Move", parseInline\("Move", /g) ?? []).length === 5 && A.includes("|action:${own}"));
 check("a dragged move is an Advance", (MV.match(/basicSpeed\(c\.actor, "advance"\)/g) ?? []).length === 2);
 check("a faint instance gets no disc", src("tokenhalo.mjs").includes("return { sprite: sp, drop: true }") && src("tokenhalo.mjs").includes("all.filter(i => !i.drop)"));

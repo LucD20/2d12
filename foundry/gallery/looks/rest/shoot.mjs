@@ -1,16 +1,17 @@
-// Shoots the five groups in both looks and both themes, pairs Modern with Classic in shots/<group>-<theme>.jpg, and prints what to check:
+// Shoots the groups in both looks and both themes, pairs Modern with Classic in shots/<group>-<theme>.jpg, and prints what to check:
 // text under 4.5:1 (measured as gallery/looks/shoot.mjs does), and boxes whose size differs between the looks.
 //   cd foundry/twod12 && node ../gallery/looks/rest/shoot.mjs [g1 g3 ...]
 import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module";
 import { serve, HERE, REPO } from "./serve.mjs";
 const { chromium } = createRequire(path.join(REPO, "foundry/twod12/"))("playwright");
-const GROUPS = { g1: ["strip", 1460, "rows"], g2: ["stack", 860, "cols"], g3: ["windows", 640, "cols"], g4: ["sheets", 1140, "cols"], g5: ["map", 990, "cols"] };
+const GROUPS = { g1: ["strip", 1460, "rows"], g2: ["stack", 860, "cols"], g3: ["windows", 640, "cols"], g4: ["sheets", 1140, "cols"], g5: ["map", 990, "cols"],
+  g6: ["creation", 900, "cols"], g7: ["initiative", 1010, "cols"], g8: ["logs", 890, "cols"], g9: ["tools", 990, "cols"], g10: ["builders", 1010, "cols"], g11: ["card", 940, "cols"], g12: ["chat", 980, "cols"], g13: ["reactions", 990, "cols"] };
 const want = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(GROUPS), SHOTS = path.join(HERE, "shots"); fs.mkdirSync(SHOTS, { recursive: true });
 const HIDE = "*, *::before, *::after { color: transparent !important; text-shadow: none !important; -webkit-text-fill-color: transparent !important; } img, svg { visibility: hidden !important; }";
 /** Each text node's color, box and place in the page; and each element's size by its path. */
 const read = () => { const texts = [], boxes = {}, path = e => { const a = []; for (; e && e.id !== "page"; e = e.parentElement) a.unshift(`${e.tagName.toLowerCase()}${e.classList.length ? "." + [...e.classList].filter(c => !/^theme-|^themed$/.test(c)).join(".") : ""}:${[...(e.parentElement?.children ?? [])].indexOf(e)}`); return a.join(">"); };
   const w = document.createTreeWalker(document.getElementById("page"), NodeFilter.SHOW_TEXT);
-  for (let n; (n = w.nextNode());) { const e = n.parentElement, t = n.textContent.trim(); if (!t || e.closest(".mk-cap, .off, :disabled, [disabled], .rd-sr, .autodia")) continue; const cs = getComputedStyle(e); if (cs.visibility === "hidden" || Number(cs.opacity) === 0) continue;
+  for (let n; (n = w.nextNode());) { const e = n.parentElement, t = n.textContent.trim(); if (!t || e.closest("details:not([open]) > :not(summary), svg, .tk-ico, .tl-ico, .orn, .mk-cap, .mk-cap2, .off, :disabled, [disabled], .rd-sr, .autodia")) continue; const cs = getComputedStyle(e); if (cs.visibility === "hidden" || Number(cs.opacity) === 0) continue;
     let op = 1; for (let x = e; x; x = x.parentElement) op *= Number(getComputedStyle(x).opacity); if (op < 0.99) continue;   // a dimmed state (acted, down, passed) is dim on purpose
     const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); if (b.width < 2 || b.height < 2) continue;
     let cut = false; for (let x = e; x && x.id !== "page" && !cut; x = x.parentElement) { if (getComputedStyle(x).overflow === "visible") continue; const o = x.getBoundingClientRect(); cut = b.left < o.left - 1 || b.right > o.right + 1 || b.top < o.top - 1 || b.bottom > o.bottom + 1; } if (cut) continue;   // cut by a scrolling box: not on screen

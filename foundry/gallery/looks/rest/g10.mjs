@@ -1,9 +1,9 @@
-// Group 5: the builders. Create Button (builder.mjs builderHtml: written words, a picked kind), Generate Action (genwindow.mjs genHtml, its list
+// Group 10: the builders. Create Button (builder.mjs builderHtml: written words, a picked kind), Generate Action (genwindow.mjs genHtml, its list
 // and card filled as its _refresh does), the Encounter Builder (encounterbuilder.mjs, the window's own _renderHTML) and the NPC Builder tab
 // (npcbuildertab.mjs nbFormHtml / nbAssessHtml inside the sheet's wrapper).
 import { draw, ready, win, enrichHTML, asItem, item } from "./lib2.mjs";
-const BB = await import("../../twod12/module/builder.mjs"), GW = await import("../../twod12/module/genwindow.mjs"), GC = await import("../../twod12/module/gencard.mjs"), AC = await import("../../twod12/module/actioncard.mjs");
-const EB = await import("../../twod12/module/encounterbuilder.mjs"), NB = await import("../../twod12/module/npcbuildertab.mjs");
+const BB = await import("../../../twod12/module/builder.mjs"), GW = await import("../../../twod12/module/genwindow.mjs"), GC = await import("../../../twod12/module/gencard.mjs"), AC = await import("../../../twod12/module/actioncard.mjs");
+const EB = await import("../../../twod12/module/encounterbuilder.mjs"), NB = await import("../../../twod12/module/npcbuildertab.mjs");
 async function builder(s, recent = []) { const read = BB.wordsToButtons(s.words), o = BB.builderOutput(s, read); const html = o.cmd && !o.problem ? await enrichHTML(o.cmd) : ""; return win("Create Button", "twod12 twod12-styled twod12-builder", `<div class="bb-root">${BB.builderHtml(s, read, { ...o, html }, recent)}</div>`, { w: 640 }); }
 await draw("bb-words", "Create Button, written like a card: the text box, the common ones, what was read, the buttons, Recent, the footer", () => builder({ ...BB.newBuilderState(), src: "words", words: "Pushed 2; Vulnerable 2 (EoT); Appeal Save, DC 15; frobnicate" }, ["@Check[body|dc:13]", "@Damage[2d6|pool:resolve|type:Ho]"]));
 await draw("bb-save", "Create Button, a picked kind (Save): the kinds, the segments, steppers, the three Tiers, the help on", () => builder({ ...BB.newBuilderState(), type: "save", attr: "appeal", dcMode: "set", dc: 15, boon: 1, traits: ["fear"], t1: "[R] 1d8 Ho; Pushed 2", t2: "[R] 1d4 Ho", t3: "", help: true }));

@@ -1999,10 +1999,10 @@
   padding: 2px 8px; border-radius: var(--ui-radius-sm); font-size: 11px; font-weight: 700;
   text-transform: none; letter-spacing: 0; color: var(--ui-btn-ink-light); background: var(--ui-t3-bg);
 }
-.twod12-type .application.twod12-eb .eb-band.is-easy { background: var(--ui-t2-bg); }
-.twod12-type .application.twod12-eb .eb-band.is-normal { background: var(--ui-t3-bg); }
-.twod12-type .application.twod12-eb .eb-band.is-hard { background: var(--ui-t1-bg); }
-.twod12-type .application.twod12-eb .eb-band.is-deadly { background: var(--ui-btn-danger-bg); }
+.twod12-type .application.twod12-eb .eb-band.is-good { background: var(--ui-t2-bg); }
+.twod12-type .application.twod12-eb .eb-band.is-gold { background: var(--ui-t3-bg); }
+.twod12-type .application.twod12-eb .eb-band.is-warn { background: var(--ui-t1-bg); }
+.twod12-type .application.twod12-eb .eb-band.is-bad { background: var(--ui-btn-danger-bg); }
 .twod12-type .application.twod12-eb .eb-party { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ui-mute); }
 .twod12-type .application.twod12-eb .eb-step {
   display: inline-flex; align-items: center; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); background: var(--ui-bg);
@@ -2200,3 +2200,15 @@
 .twod12-type .is-sheet .is-h { padding-left: var(--look-win-band-l); padding-right: var(--look-win-band-r); }
 /* a finished section's count: green on the light ground too (it was white on tan) */
 .twod12-type .application:is(.pickwin, .classwin) .cw-pill.cw-pill.done { color: var(--ui-ok-ink); border-color: var(--ui-ok-ink); background: transparent; }
+
+/* v0.0.930 (found while drawing Classic's last windows; both looks). Area height: the number between a stepper's buttons has its own width */
+.twod12-type .application.twod12-areaheight .ah-bar .pw-step { display: inline-flex; align-items: center; }
+.twod12-type .application.twod12-areaheight .ah-bar .pw-step b { min-width: 30px; text-align: center; }
+/* World Clock: the title bar keeps its own close button; "Set the date" fits its window */
+.twod12-type .twod12.clockwin .window-header button { background: transparent; border-color: transparent; }
+.twod12-type .twod12.clockwin .clock-set :is(input, select, button) { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.twod12-type .twod12.clockwin .clock-setrow label { min-width: 0; }
+/* Initiative: the number of an unused Boons or Banes stepper, and a player's own Check, are text to read */
+.twod12-type .twod12.iwin .iw-step:not(.on) span { color: var(--ui-mute); }
+.twod12-type .twod12.iwin .iw-seg.tg button:not(.on) { color: var(--ui-mute); }
+.twod12-type .twod12.iwin .iw-you .iw-chk { color: var(--ui-ink); }

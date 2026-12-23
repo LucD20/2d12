@@ -217,7 +217,7 @@ const POOLS = [{ id: "B", label: "Vigor first" }, { id: "M", label: "Resolve fir
 
 /* ---- Apply, Undo, Full / Half / Double ---- */
 /** Apply one row with a factor; ask = false: a row with a choice is skipped (Apply all). Returns true when it was applied. */
-async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
+async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "" } = {}) {
   const r = s.rows[i], g = s.groups[r?.g];
   if (!r || !g || (r.applied && !rerun)) return false;
   const actor = actorOf(r.uuid);
@@ -256,7 +256,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
   // the Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks): a Minion's ticks by this row's Tier (a Save card's: its own Save, turned over; Tier 0:
   // damage with no Tier, a zone's, a Lingering's), once for this Action (its card: srcId)
   const tick = { tier: Number(r.tier) || 0, save: !!s.save, action: s.srcId || "" };
-  if (a.B + a.M > 0) await D.applyToActor(actor, buckets, { announce: false, from: { uuid: s.originUuid ?? "", strike: !!s.strike, tier: Number(r.tier) || 0, traits: [...(s.traits ?? [])], direct: !s.indirect }, guardFirst, ignoresGuard: ig, report, comps, factor, nl: !!s.nl, tick });   // pack TALENTS-PT: the components (a split, share.mjs)
+  if (a.B + a.M > 0) await D.applyToActor(actor, buckets, { announce: false, from: { uuid: s.originUuid ?? "", strike: !!s.strike, tier: Number(r.tier) || 0, traits: [...(s.traits ?? [])], direct: !s.indirect, msgId, name: s.name ?? "" }, guardFirst, ignoresGuard: ig, report, comps, factor, nl: !!s.nl, tick });   // pack TALENTS-PT: the components (a split, share.mjs)
   const took = { B: buckets.B.l + buckets.B.n, M: buckets.M.l + buckets.M.n, ...(Number.isFinite(buckets.ticks) ? { ticks: buckets.ticks } : {}) };
   const bd = (Number(undo["system.damage.bodyLethal"]) || 0) + (Number(undo["system.damage.bodyNonlethal"]) || 0) + took.B, md = (Number(undo["system.damage.mindLethal"]) || 0) + (Number(undo["system.damage.mindNonlethal"]) || 0) + took.M;
   let bl = sys.bdt > 0 && bd >= sys.bdt, st = sys.mdt > 0 && md >= sys.mdt;
@@ -397,7 +397,7 @@ async function autoApplyDamageCard(msg) {
   busy.add(msg.id);
   try {
     const s = foundry.utils.deepClone(s0), done = [];
-    for (const k of eligible) if (await applyRow(s, k, 1, { ask: false })) done.push(k);
+    for (const k of eligible) if (await applyRow(s, k, 1, { ask: false, msgId: msg.id })) done.push(k);
     if (!done.length) return;
     await save(msg, s);
     await lockSource(s);
@@ -426,13 +426,13 @@ export async function ccDamageClick(kind, button, msg) {
       s.rows = toks.map(t => { const ig = s.ignoresGuard ? "all" : s.igTraits && user ? guardIgnoredBy(user, s.igTraits, t.actor, { crit: !!s.groups[0]?.crit }) : 0; const p = rowPreview(s.groups[0]?.comps ?? [], t.actor, { originUuid: s.originUuid ?? "", traits: s.traits ?? [], ig }); return { ...(ig ? { ig } : {}), uuid: t.document.uuid, name: t.name, tier: s.groups[0]?.tier ?? 0, crit: !!s.groups[0]?.crit, g: 0, mods: p.mods, choice: p.choice, applied: null }; });
       s.groups.forEach((g, gi) => { g.rows = gi === 0 ? s.rows.map((r, k) => k) : []; });
       await save(msg, s);
-    } else if (kind === "ccApply") { if (await applyRow(s, i, f)) { await save(msg, s); await lockSource(s); busy.delete(msg.id); await runChain(s, [i], msg); await save(msg, s); } }
+    } else if (kind === "ccApply") { if (await applyRow(s, i, f, { msgId: msg.id })) { await save(msg, s); await lockSource(s); busy.delete(msg.id); await runChain(s, [i], msg); await save(msg, s); } }
     else if (kind === "ccApplyAll") {
       const done = [];
       // v0.0.398: the multi-target card's Apply all is a Tier's (data-group): only that group's rows
       const only = button?.dataset?.rows ? button.dataset.rows.split(",").map(Number) : null;   // v0.0.400: an "N×" line's rows
       const gsel = button?.dataset?.group, inGroup = k => (only ? only.includes(k) : true) && (gsel === undefined || gsel === "" || (Number.isInteger(s.rows[k]?.g) ? s.rows[k].g === Number(gsel) : (s.groups?.[Number(gsel)]?.rows ?? []).includes(k)));
-      for (const k of CC.applyAllRows(s.rows).filter(inGroup)) if (await applyRow(s, k, 1, { ask: false })) done.push(k);
+      for (const k of CC.applyAllRows(s.rows).filter(inGroup)) if (await applyRow(s, k, 1, { ask: false, msgId: msg.id })) done.push(k);
       if (!done.length) ui.notifications.info("Each row left needs a choice: apply them one by one.");
       await save(msg, s); if (done.length) await lockSource(s); busy.delete(msg.id); await runChain(s, done, msg); await save(msg, s);
     } else if (kind === "ccUndo" || kind === "ccAdjust") {
@@ -454,7 +454,7 @@ export async function ccDamageClick(kind, button, msg) {
         }
       }
       if (kind === "ccUndo") { r.applied = null; await save(msg, s); }
-      else if (await applyRow(s, i, f, { rerun: true })) await save(msg, s);
+      else if (await applyRow(s, i, f, { rerun: true, msgId: msg.id })) await save(msg, s);
     }
   } finally { busy.delete(msg.id); }
 }

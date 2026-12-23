@@ -75,6 +75,18 @@ Expect: Each Frequency's heading fades from its color, with its line in that col
 
 ## 2. Light Mode
 
+### n930-rx-report · v0.0.930 · The Reactions report under the card
+Do: Fight with **Aveline (level 1)**, **Durgan** and an **Ogre Chieftain**. Judge the ogre with Durgan, have the ogre hit Aveline, click Damage and Apply, and use Durgan's Shield of Faith. Open the purple line under the damage card and click the step's name. Then walk an **Orc Warrior** out of Aveline's reach, use Opportunity Attack, and click Move back on the report's line. Do one of these from a player's client.
+Expect: No separate resolved Reactions card. Under the damage card: "1 Reaction" and what Aveline takes. Open: the ogre's attack, Durgan's Shield of Faith with what it took off, the result; the name opens the Action. The movement's report is a line of its own; the orc goes back, the line stays closed and Move back disappears. The player sees the same reports, and Move back only for their own creature.
+
+### n930-rx-held · v0.0.930 · A Reaction before the attack's roll
+Do: In the same fight, have the **Ogre Chieftain** use an attack on **Aveline (level 1)** that Durgan can answer with Shield Wall before its roll. Use it, then let the roll finish.
+Expect: While the roll waits, the report is a line of its own. When the ogre's attack card comes out, the report moves under it and the line goes.
+
+### n930-classic-last · v0.0.930 · Classic on the last windows
+Do: With Look on Classic, in Dark and then Light, open: a new character, Initiative with an **Orc Warrior** and **Aveline (level 1)**, World Clock (open Set the date), Encounter Log, Encounter Builder with a few Orc Warriors, Create Button and Area height.
+Expect: Leather and bronze like the sheets, raised buttons, everything readable. The Encounter Builder's band label changes color with the difficulty (in Modern too). The date fields stay inside the World Clock.
+
 ### n929-audit-faults · v0.0.929 · The audit's five faults
 Do: In Light with Look on Classic, open Smite's item sheet, then the sheet of **Aveline (level 1)** (Actions tab). Start a fight with an **Orc Warrior**, use Smite through the roll window, then open the Turn dock and end the turn. Then set Look to Modern and look at Aveline's Actions tab again.
 Expect: Smite's sheet has a leather title bar. Each automation diamond on Aveline's sheet has a dark outline, the silver ones too, in both looks. In the roll window the "2 AP" and "3 AP" buttons sit inside the dark name band, and the "-" beside Boon is joined to its button. In the dock and the end-of-turn card, the AP just spent is an empty socket with a blue rim.

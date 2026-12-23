@@ -40,3 +40,4 @@ i.mk-fa svg.ln { fill: none; stroke: currentColor; stroke-width: 2; stroke-linec
 #token-hud .control-icon { width: 36px; height: 36px; border-radius: 6px; border: 1px solid #555; background: rgba(0,0,0,.6); color: #ddd; display: flex; align-items: center; justify-content: center; padding: 0; }
 #token-hud .control-icon.active { border-color: #ff6400; color: #fff; }
 #token-hud .palette.status-effects { position: absolute; left: 44px; top: 0; }
+.mk-cap2 { font: 600 11px/1.3 "Source Sans 3", sans-serif; opacity: .85; margin: 0 0 4px; letter-spacing: .02em; }

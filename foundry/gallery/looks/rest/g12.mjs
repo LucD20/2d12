@@ -1,10 +1,10 @@
-// Group 7: the chat cards still in Modern's look inside Classic: the Reactions card while it is open (moment.mjs rxCardHtml; the resolved one is
+// Group 12: the chat cards still in Modern's look inside Classic: the Reactions card while it is open (moment.mjs rxCardHtml; the resolved one is
 // group 8, redesigned), the start-of-the-encounter stack (startstack.mjs stackHtml), a trigger card and its settled line
 // (automation.mjs triggerCardHtml), a Save card before and after its roll and a damage card (chatcards.mjs), the damage of several creatures
 // (dmgcard.mjs multiDamageHtml), the turn's ticker, a follow-up line and a weapon's card. All made-up states.
 import { draw, ready, IMG, item, doc, data } from "./lib2.mjs";
-const MO = await import("../../twod12/module/moment.mjs"), SS = await import("../../twod12/module/startstack.mjs"), CC = await import("../../twod12/module/chatcards.mjs"), DC = await import("../../twod12/module/dmgcard.mjs");
-const AU = await import("../../twod12/module/automation.mjs"), TK = await import("../../twod12/module/ticker.mjs"), FU = await import("../../twod12/module/followup.mjs"), PV = await import("../../twod12/module/preview.mjs");
+const MO = await import("../../../twod12/module/moment.mjs"), SS = await import("../../../twod12/module/startstack.mjs"), CC = await import("../../../twod12/module/chatcards.mjs"), DC = await import("../../../twod12/module/dmgcard.mjs");
+const AU = await import("../../../twod12/module/automation.mjs"), TK = await import("../../../twod12/module/ticker.mjs"), FU = await import("../../../twod12/module/followup.mjs"), PV = await import("../../../twod12/module/preview.mjs");
 const li = html => `<li class="chat-message message flexcol"><div class="message-content">${html}</div></li>`, chat = (...h) => `<ol id="chat-log" class="mk-chat">${h.map(li).join("")}</ol>`;
 const R = (i, name, itemName, o = {}) => ({ i, actorUuid: `A.${i}`, name, itemName, ap: 1, kind: "trigger", targetName: "Orc Warrior", answerer: "p1", state: "wait", order: 0, result: "", color: MO.PALETTE?.[i] ?? "#f0b54a", ...o });
 const open = { v: 2, id: "x", hold: true, deadline: 42000, now: 0, base: { kind: "strike", label: "Smite", face: { name: "Aveline", img: IMG.aveline, disp: 1 }, target: { name: "Orc Warrior", img: IMG.orc, disp: -1 }, held: 14 },

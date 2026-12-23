@@ -23,9 +23,8 @@ console.log("granted first:", cc.includes('return `<div class="cc-slot">${grant}
 // 4. Reactions
 const M = await import(ROOTURL + "module/moment.mjs");
 console.log("No Reactions line:", txt(M.nobodyLine([{ actor: { name: "Sylwen (Elf Archer, Quick Shots, level 1)" }, item: { name: "Overwatch" }, why: "no AP left (it costs 1R)" }])));
-console.log("used line:", txt(M.usedLine({ rows: [{ state: "use", order: 1, name: "Aveline (Human Paladin)", itemName: "Rebuke", targetName: "Orc Warrior" }, { state: "pass", name: "x" }] })), "|", M.usedLine({ rows: [] }));
 const mo = src("module/moment.mjs");
-console.log("the triggering card reprinted after a Trigger's chain:", mo.includes('["against", "landed"].includes(st.base?.kind) && st.base?.msgId && !st.base?.never'), "| settings:", mo.includes('"rxNobodyLine"') && mo.includes('"rxNobodySeconds"') && mo.includes("default: 5"));
+console.log("the report goes under the triggering card (v0.0.930):", mo.includes("await putReport(st.base.msgId, st) ? st.base.msgId"), "| settings:", mo.includes('"rxNobodyLine"') && mo.includes('"rxNobodySeconds"') && mo.includes("default: 5"));
 
 // 5. Granted uses: one small button per target
 const FR = await import(ROOTURL + "module/freeuse.mjs");
@@ -49,5 +48,4 @@ const mk = src("module/mark.mjs");
 console.log("several marks on one token:", mk.includes("out.set(q.uuid, [...(out.get(q.uuid) ?? []), { src, kind:") && mk.includes("list.forEach((entry, k) =>"));
 console.log("Doubles in gold:", C.stampHtml({ tier: 3, base: 2, doubles: true, total: 20, dc: 13 }).includes('class="cc-stamp t3 dbl"') && C.tierPill(2, false, false, true).includes(" dbl"), "| none without:", !C.stampHtml({ tier: 2, total: 15, dc: 13 }).includes("dbl"));
 console.log("grant order:", FR.grantTargetOrder([{ uuid: "a", name: "Ogre" }, { uuid: "b", name: "Thug" }], ["b"], 1).map(t => t?.name).join(", "), "| the bar targets:", src("module/freeuse.mjs").includes('await useGrantOf(t.actor, b.dataset.effectId, Number(b.dataset.index) || 0, b.dataset.target ?? "")'));
-console.log("in-place reaction chain replaces reprint:", typeof M.attachReactionChain === "function", "| dead reprint hooks removed:", !src("module/moment.mjs").includes("registerReprintHooks"));
-console.log("the used line as a title bar:", txt(M.usedBarHtml({ rows: [{ state: "use", order: 1, name: "Aveline", itemName: "Rebuke", targetName: "Ogre Chieftain" }] })), M.usedBarHtml({ rows: [] }).includes('class="twod12 chat rx2 rxused"'));
+console.log("no list written into a card any more:", M.attachReactionChain === undefined, "| dead reprint hooks removed:", !src("module/moment.mjs").includes("registerReprintHooks"));

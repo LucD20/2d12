@@ -41,7 +41,7 @@ console.log("--- 4. gallery.html loads all system.json stylesheets");
 const gal = src("../gallery/gallery.html");
 const styles = styleFiles(ROOT);
 console.log("all system.json styles linked in gallery.html:", styles.every(s => gal.includes(`../twod12/${s}`)));
-console.log("readAllStyles loads all stylesheets:", readAllStyles(ROOT).includes("--ui-btn-primary-bg") && readAllStyles(ROOT).includes(".twod12-rx-chain"));
+console.log("readAllStyles loads all stylesheets:", readAllStyles(ROOT).includes("--ui-btn-primary-bg") && readAllStyles(ROOT).includes(".twod12.chat.rxr"));
 
 console.log("--- 5. All --ui-* token references in modular CSS are defined in tokens.css");
 const definedTokens = new Set([...tok.matchAll(/(--ui-[a-z0-9-]+)\s*:/g)].map(m => m[1]));

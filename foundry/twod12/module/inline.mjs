@@ -1831,7 +1831,7 @@ export { areaIds as saveAreaIds };
 async function saveInterrupts(msg, actor, cfg, fromList) {
   try {
     const by = msg.getFlag?.("twod12", "action")?.actorUuid ?? cfg.actorUuid ?? "";
-    await (await import("./moment.mjs")).saveMoment(actor, { fromUuid: by, traits: [...(fromList ?? [])], label: `${TWOD12.attributes[cfg.attr] ?? ""} Save`.trim() });
+    await (await import("./moment.mjs")).saveMoment(actor, { fromUuid: by, traits: [...(fromList ?? [])], label: `${TWOD12.attributes[cfg.attr] ?? ""} Save`.trim(), msgId: msg?.id ?? "" });
   } catch (e) { console.warn("twod12 | the would-Save moment", e); }
 }
 /** v0.0.556: Roll all pending owned targets on a Save card in one click (no N modal dialogs). */

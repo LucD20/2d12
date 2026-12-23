@@ -144,3 +144,14 @@ html.look-classic, html.look-classic .theme-dark { --clr-page-edge: #5a431a; --c
 html.look-classic .theme-light { --clr-page-edge: #8a6a30; --clr-row-on: rgba(138,104,38,.2); --clr-dim: rgba(60,40,10,.18); --clr-bracket: #5a431a;
   --clr-well: #fdf9ee; --clr-well-bd: #8a6a30; --clr-down: inset 0 1px 1px rgba(60,40,10,.28); --clr-strap-win: linear-gradient(180deg, rgba(255,255,255,.5), rgba(120,90,30,.08)), #ece0bf;
   --clr-on-ink: #1f5a2b; --clr-knob-off: #a89a7c; --clr-track-on: #c9a44e; }
+/* The last windows (v0.0.930) */
+html.look-classic {
+  --clr-rk-minion: #4d545c;
+  --clr-rk-grunt: #4b5a26;
+  --clr-rk-standard: #75271b;
+  --clr-rk-elite: #523466;
+  --clr-seam: rgba(201,168,106,.28);                       /* a hairline between two things on leather */
+  --clr-step-on: linear-gradient(180deg, rgba(255,236,190,0), rgba(255,236,190,.13));   /* the step, tab or mode chosen, on leather */
+}
+html.look-classic, html.look-classic .theme-dark { --clr-vig-strap: #f4a79a; --clr-res-strap: #a9c4ff; --clr-side-ink: #efe6d5; --clr-side-ink-2: #cdbd9f; --clr-boon-plate: #a9c8ff; --clr-bane-plate: #f2a394; }
+html.look-classic .theme-light { --clr-vig-strap: #8c1f17; --clr-res-strap: #1c3a93; --clr-side-ink: #2a1c10; --clr-side-ink-2: #4a3a26; --clr-boon-plate: #1c3a93; --clr-bane-plate: #8c1f17; }

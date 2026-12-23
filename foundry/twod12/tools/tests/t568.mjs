@@ -24,7 +24,7 @@ const P = await import(ROOTURL + "module/preview.mjs");
 const solo = P.soloChatHtml('<div class="twod12 acard d2 st">card</div>');
 console.log(solo);
 console.log("sent wrapped:", src("module/preview.mjs").includes("soloChatHtml(await (await import(\"./actioncard.mjs\")).buildSoloCard(item, { actor }))"),
-  "| the wrapper is a chat card the theme reaches (theme.mjs CHAT_THEMED):", src("module/theme.mjs").includes('const CHAT_THEMED = ".twod12.chat, .twod12-rx-chain"'),
+  "| the wrapper is a chat card the theme reaches (theme.mjs CHAT_THEMED):", src("module/theme.mjs").includes('const CHAT_THEMED = ".twod12.chat"'),
   "| and the chat frame (chatframe.mjs: .twod12.chat as the content's first element):", src("module/chatframe.mjs").includes('!root.classList.contains("chat")'));
 
 console.log("--- the CSS");

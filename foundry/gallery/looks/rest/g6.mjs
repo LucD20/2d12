@@ -1,7 +1,7 @@
-// Group 1: the character creation window (createwin.mjs crHtml) on the compendium's folks, classes and Skill Talents (gallery/data.json), at its
+// Group 6: the character creation window (createwin.mjs crHtml) on the compendium's folks, classes and Skill Talents (gallery/data.json), at its
 // Folk, Level 1, Skills and Summary steps, and the Choices window of a built character (choiceswin.mjs choicesHtml). The picks are Quick build's.
 import { draw, ready, win, docsOf } from "./lib2.mjs";
-const CW = await import("../../twod12/module/createwin.mjs"), CH = await import("../../twod12/module/choiceswin.mjs");
+const CW = await import("../../../twod12/module/createwin.mjs"), CH = await import("../../../twod12/module/choiceswin.mjs");
 const order = n => ({ Human: 0, Dwarf: 1, Elf: 2, Paladin: 0, Archer: 1 })[n] ?? 9;
 const src = await CW.gatherSrc({ folkDocs: docsOf("folk").sort((a, b) => order(a.name) - order(b.name)), classDocs: docsOf("class").filter(d => d.system.levels?.length).sort((a, b) => order(a.name) - order(b.name)), talentDocs: docsOf("talent").filter(d => d.system.group === "skill") });
 let st = CW.crState(src);

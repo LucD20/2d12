@@ -2,12 +2,13 @@ import { registerAuraHooks } from "./aura.mjs";
 import { registerDownHooks } from "./down.mjs";
 import { registerConditionRules } from "./conditions.mjs";   // v0.0.314 (pack AU): Frightened, Dazed, Bleed, Grabbed
 import { registerZoneHooks } from "./zone.mjs";   // v0.0.261 (Consecrated Ground)
-import { rxRender, rxClick, registerReactionSettings, registerMomentHooks, closeStale } from "./moment.mjs";   // v0.0.272 (pack RX): the Reactions message
+import { rxRender, rxClick, canPan, registerReactionSettings, registerMomentHooks, closeStale } from "./moment.mjs";   // v0.0.272 (pack RX): the Reactions message
 import { registerLeanHooks } from "./lean.mjs";
 import { registerLeanBar } from "./leanbar.mjs";   // v0.0.843 (the Lean redesign)
 import { registerMasteryHooks } from "./mastery.mjs";
 import { registerChatScroll } from "./chatscroll.mjs";   // v0.0.343
 import { registerFearLine } from "./fearline.mjs";   // v0.0.345
+import { renderReports } from "./rxreport.mjs";   // v0.0.930: the Reactions report under a card
 import { renderFollow, renderDamageUsed, registerDamageUsed, addHealButton } from "./followup.mjs";
 import { registerChecklist, startChecklist } from "./checklist.mjs";   // v0.0.425
 import { registerZoneTip } from "./zonetip.mjs";   // v0.0.350   // v0.0.347
@@ -432,7 +433,7 @@ Hooks.on("getChatLogEntryContext", (_app, items) => { try { items.push(rollAgain
 Hooks.on("twod12.escalationChanged", async actor => { if (!game.user.isActiveGM) return; try { const { applyReachedEffects } = await import("./automation.mjs"); await applyReachedEffects(actor); } catch (e) { console.warn("twod12 | the rung's effects", e); } });
 Hooks.on("renderChatMessageHTML", (msg, html) => { import("./startstack.mjs").then(m => m.bindStartStack(msg, html)).catch(() => {}); });   // v0.0.345: the start-of-the-encounter stack
 Hooks.on("renderChatMessageHTML", (msg, html) => { import("./automation.mjs").then(m => m.bindTriggerCard(msg, html)).catch(() => {}); });   // v0.0.604: Direction 3 trigger chat cards
-Hooks.on("renderChatMessageHTML", (msg, html) => { try { renderFollow(msg, html); renderDamageUsed(msg, html); addHealButton(msg, html); } catch (e) { console.warn("twod12 | follow-ups", e); } });   // v0.0.347: follow-ups inside their card; the Damage button used
+Hooks.on("renderChatMessageHTML", (msg, html) => { try { renderFollow(msg, html); renderReports(msg, html, canPan); renderDamageUsed(msg, html); addHealButton(msg, html); } catch (e) { console.warn("twod12 | follow-ups", e); } });   // v0.0.347: follow-ups inside their card; the Damage button used
 Hooks.on("renderChatMessageHTML", bindInitCard);   // v0.0.206: the Initiative card's rows open on click
 Hooks.on("renderChatMessageHTML", chatChips);   // v0.0.180: no line between trait groups at the start or end of a wrapped row
 // v0.0.177: a light of size N reaches an N Emanation (the half square Foundry leaves out is added), and Regions snap to whole squares.

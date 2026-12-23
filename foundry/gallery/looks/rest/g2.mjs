@@ -1,4 +1,4 @@
-// Group 2: the Reaction stack (stackpanel.mjs stackPanelHtml), its record under a chat card (chainSummaryHtml), the system's chat cards and
+// Group 2: the Reaction stack (stackpanel.mjs stackPanelHtml), its report under a chat card (rxreport.mjs reportHtml), the system's chat cards and
 // lines (sysmsg.mjs sysCard / sysLine / swapCardHtml / thawLineHtml) and the end-of-turn card (turndock.mjs endCardHtml). Made-up states.
 import { IMG, surface, ready } from "./lib.mjs";
 import { resultCard } from "./cards.mjs";
@@ -21,10 +21,11 @@ surface("stack-set", "Reaction stack, everyone answered: the order numbered, the
 surface("stack-run", "Reaction stack, resolving: the first resolved, the second running with an Interrupt under it, the third next", panel([{ st: run, msgId: "m3" }, { st: kid, msgId: "k" }]));
 surface("stack-pl", "Reaction stack, another player's view of the open one (no buttons)", panel([{ st: open, msgId: "m1" }], false));
 
-const done = { id: "s9", done: true, rows: [R(0, "Durgan", "Rebuke", { state: "use", result: "done", out: { tier: 3, crit: true }, targetName: "Orc Warrior", kids: [{ itemName: "Iron Hide", name: "Orc Warrior", result: "done", out: { blocked: 3 } }] }), R(1, "Kaela", "Overwatch", { state: "use", result: "done", out: { tier: 1 }, targetName: "Orc Warrior" }), R(2, "Orc Warrior", "Backhand", { state: "use", result: "failed", targetName: "Aveline" })] };
+const RP = await import("../../../twod12/module/rxreport.mjs");
+const done = { id: "s9", done: true, base: { kind: "against", label: "Smite", face: { name: "Orc Warrior" }, target: { name: "Aveline" } }, rows: [R(0, "Durgan", "Rebuke", { state: "use", result: "done", out: { tier: 3, crit: true }, targetName: "Orc Warrior", kids: [{ itemName: "Iron Hide", name: "Orc Warrior", result: "done", out: { blocked: 3 } }] }), R(1, "Kaela", "Overwatch", { state: "use", result: "done", out: { tier: 1 }, targetName: "Orc Warrior" }), R(2, "Orc Warrior", "Backhand", { state: "use", result: "failed", targetName: "Aveline" })] };
 const li = html => `<li class="chat-message message flexcol"><div class="message-content">${html}</div></li>`;
 const smite = await resultCard("Smite");
-surface("chat-chain", "Chat card with the resolved Reactions' record under it", `<ol id="chat-log" class="mk-chat">${li(smite + SP.chainSummaryHtml(done))}</ol>`);
+surface("chat-chain", "Chat card with the resolved Reactions' report under it", `<ol id="chat-log" class="mk-chat">${li(smite + RP.reportHtml(done, { map: true }))}</ol>`);
 
 const L = (k, n, b, a, o = {}) => ({ k, n, b, a, s: ["act", "move", "react"].includes(k) ? Math.max(0, b - a) : 0, ...o });
 const endM = D.dockModel({ who: "Kaela", round: 2, lines: [L("regain", "AP regained", 0, 4, { rd: 1, full: 4, t: 10 }), L("start", "Turn start", 4, 4, { q: 0, full: 4, t: 30 }), L("act", "Mark Quarry", 4, 3, { t: 40 }), L("move", "Advance", 3, 2, { t: 50, sq: 4 }), L("act", "Quick Shot", 2, 1, { t: 60 })],

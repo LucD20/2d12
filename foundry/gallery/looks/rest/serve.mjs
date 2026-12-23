@@ -12,4 +12,4 @@ export function serve(port = 0) {
   }).listen(port);
   return { server, base: `http://127.0.0.1:${server.address().port}/foundry/gallery/looks/rest` };
 }
-if (process.argv[1] === fileURLToPath(import.meta.url)) { const { base } = serve(Number(process.argv[2]) || 0); console.log(`${base}/g1.html?look=classic&theme=dark   (g1 to g5; look=modern|classic; theme=dark|light)`); }
+if (process.argv[1] === fileURLToPath(import.meta.url)) { const { base } = serve(Number(process.argv[2]) || 0); console.log(`${base}/g1.html?look=classic&theme=dark   (g1 to g13; look=modern|classic; theme=dark|light)`); }

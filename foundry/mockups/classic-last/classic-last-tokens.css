@@ -1,7 +1,0 @@
-/* New values for the Classic look's last surfaces (a mockup: to append to styles/look-classic-tokens.css). Only colors and shadows; sizes are in sizes.css. */
-html.look-classic {
-  --clr-seam: rgba(201,168,106,.28);                       /* a hairline between two things on leather */
-  --clr-step-on: linear-gradient(180deg, rgba(255,236,190,0), rgba(255,236,190,.13));   /* the step, tab or mode chosen, on leather */
-}
-html.look-classic, html.look-classic .theme-dark { --clr-vig-strap: #f4a79a; --clr-res-strap: #a9c4ff; --clr-side-ink: #efe6d5; --clr-side-ink-2: #cdbd9f; --clr-boon-plate: #a9c8ff; --clr-bane-plate: #f2a394; }
-html.look-classic .theme-light { --clr-vig-strap: #8c1f17; --clr-res-strap: #1c3a93; --clr-side-ink: #2a1c10; --clr-side-ink-2: #4a3a26; --clr-boon-plate: #1c3a93; --clr-bane-plate: #8c1f17; }

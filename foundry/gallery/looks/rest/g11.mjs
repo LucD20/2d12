@@ -1,7 +1,7 @@
-// Group 6: the Action card (actioncard.mjs buildActionCard / buildFeatureCard / buildSoloCard; preview.mjs buildWeaponCard, soloChatHtml) in each
+// Group 11: the Action card (actioncard.mjs buildActionCard / buildFeatureCard / buildSoloCard; preview.mjs buildWeaponCard, soloChatHtml) in each
 // place the system shows it. The wrappers round the card are the card gallery's (foundry/gallery/gallery.mjs WRAP), copied.
 import { draw, ready, win, item, AC, THEME } from "./lib2.mjs";
-const PV = await import("../../twod12/module/preview.mjs");
+const PV = await import("../../../twod12/module/preview.mjs");
 const smite = item("Smite"), rebuke = item("Rebuke") ?? item("Shield of Faith"), feat = ["Radiant Zeal", "Sworn Blade", "Judge"].map(item).find(i => i?.type === "feature") ?? null, long = item("Binding Light");
 const card = (it, o = { use: false }) => (it.type === "action" ? AC.buildActionCard(it, o) : AC.buildFeatureCard(it));
 const sheet = c => `<div class="application twod12 twod12-actor themed theme-${THEME}" style="width:520px"><div class="window-content" style="padding:0"><div class="twod12 sheet pcs ps2"><div class="ar ps-row open"><div class="ar-card">${c}</div></div></div></div></div>`;

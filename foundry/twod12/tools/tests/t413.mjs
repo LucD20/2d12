@@ -66,8 +66,9 @@ console.log("the GM's Skip passes the row being resolved:", h.includes('data-st-
 
 console.log("--- 5. the record under the triggering card");
 const done = { id: "s1", rows: [R(0, "Grave Wisp", "Dying Flare", { state: "use", result: "done", out: { tier: 2 }, kids: [{ name: "Aveline", itemName: "Shield of Faith", kind: "interrupt", result: "done", out: {} }] }), R(1, "Aveline", "Judge", { state: "use", result: "done", out: {} }), R(2, "Orc", "Backhand", { state: "pass" })] };
-const rec = SP.chainSummaryHtml(done);
-console.log("lines:", [...rec.matchAll(/<div class="rxc-row( kid)?">([\s\S]*?)<\/div>/g)].map(m => (m[1] ? "  " : "") + txt(m[2])).join(" | "));
+const RP = await import(new URL("../../module/rxreport.mjs", import.meta.url));
+const rec = RP.reportHtml({ ...done, done: true, base: { kind: "landed", label: "Down", face: { name: "Orc" }, target: { name: "Grave Wisp" } } });
+console.log("lines:", [...rec.matchAll(/<li class="rxr-st( kid)?"[^>]*>([\s\S]*?)<\/li>/g)].map(m => (m[1] ? "  " : "") + txt(m[2])).join(" | "));
 
 console.log("--- 6. the wiring");
 const mo = src("module/moment.mjs");
