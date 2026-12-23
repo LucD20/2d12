@@ -42,10 +42,12 @@ There are six Schools.
 
 ## Getting Magic
 
-Your class, or a Talent, **opens** Paths and Schools for you, at rank 1 each, and says how many spells you know. You choose spells whose ranks you meet.
+Your class, or a Talent, **opens** Paths and Schools for you, at rank 1 each.
+
+**You know one spell for each rank you have,** in Paths and Schools together: with Fire 2 and Evocation 1, you know three. Each time you gain a rank, choose a spell whose ranks you meet. Spells a class or a feature gives you by name, such as an [[Innate]] spell, don't count toward this number.
 
 > [!tbd]
-> How many spells each class starts with is still changing. There is no way yet to replace a spell you know. The Talents that open a Path or a School are not written yet.
+> There is no way yet to replace a spell you know. The Talents that open a Path or a School are not written yet.
 
 ### Ranks
 
@@ -56,8 +58,6 @@ A rank rises with **[[Mastery]]**. You have a Mastery with each Path and each Sc
 | Mastery | 10 | 20 | 30 | 45 | 60 |
 |---|---|---|---|---|---|
 | **Rank** | 2 | 3 | 4 | 5 | 6 |
-
-Each time a Path or a School of yours rises in rank, you learn one more spell whose ranks you meet.
 
 ### Innate
 

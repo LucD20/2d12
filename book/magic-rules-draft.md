@@ -187,7 +187,7 @@ Each Path has a usual damage and a usual condition; any spell can use another. [
 
 The five questions of 2026-12-22 are answered (decisions 144 to 151). Left:
 
-1. **How many spells each class starts with** (145): set with the class pages. Each new rank in a Path or a School gives one more (157, in the book).
+1. **Spells known: settled** (159, in the book): one for each rank you have, in Paths and Schools together.
 2. **Spells outside an encounter** (146): how many, and his idea for them, in their own session. Section 10 stands until then.
 3. **One name:** the spells outside an encounter. Candidates: the end of `magic-design.md`.
 4. **The Zenith's** open points (section 4), later on his word.

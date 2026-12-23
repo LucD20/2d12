@@ -1,6 +1,6 @@
 # Magic: the design record
 
-> **Status (2026-12-22): CURRENT, the magic record (decisions 1 to 158, the authority for magic, but for what the book changed since: section 7). Its summary is `decided.md`; the source for writing the chapter is `magic-rules-draft.md`; magic outside a fight is designed in `magic-out-of-combat.md`.**
+> **Status (2026-12-22): CURRENT, the magic record (decisions 1 to 159, the authority for magic, but for what the book changed since: section 7). Its summary is `decided.md`; the source for writing the chapter is `magic-rules-draft.md`; magic outside a fight is designed in `magic-out-of-combat.md`.**
 
 **Started 2026-11-18** (the Magic brainstorm; MASTER-PLAN's D4, taken before D3 Skills). **Status: part of it is in the book as a trial (Chapter 10, 2026-12-01).** This file is the record of the magic design, the way `book/cards/paladin-redesign.md` is the Paladin's: Lucas's words, every decision in order, what the rules already fix, and what is open. **Read it before any work on magic, and update it with every decision.** The day-by-day log stays in `rules-backlog.md`; the research is in `book/research/` (`dominions-magic.md`, `dominions-paths.md`, `dominions-rules.md`, `ars-magica.md`, `magic-schools.md`, `caster-class-shape.md`).
 
@@ -192,6 +192,7 @@ And the system's purpose (CLAUDE.md, 2026-11-15): fun, engaging, tactical, **wit
 | 156 | **A spell that prints three distances has [Ranged];** one without it would reach its maximum distance ("It can only reach its maximum distance, as normal. But I think all three distance spells will have ranged"). | Decided; for whoever writes spells |
 | 157 | **Every new rank, in a Path or a School, gives one more spell** (Lucas, 2026-12-23, asked "Should a School's rank also give you a new spell?": "Yes"). It keeps 27's rule for battle spells and 145's numbers (2 at Fire 1, 3 at Fire 2), and with a single point an encounter it makes a School worth raising. The number each class starts with is still his to set. | Decided; in the book |
 | 158 | **The Path Glamour is renamed Veil** (Lucas, 2026-12-23: "Veil"), so it doesn't clash with Dominions. The rows above, the draft cards and the research keep the old name. | Decided; in the book |
+| 159 | **You know one spell for each rank you have, in Paths and Schools together** (Lucas, 2026-12-23: "4 for level one is too many but at the same time, I like the current progression. Should we removing the starting 1 spell?", then "Yes" to this wording). It replaces 145 and 27's two starting spells. Level 1: Sorcerer 2, Witch 3, Kineticist 2 (Dual Gate) or 1 (Single Gate). Spells given by name don't count (Claude's assumption). To watch in play: Single Gate's single spell. | Decided; in the book |
 **Superseded:** point 7 of "PROGRESSION AND MAGIC" (2026-10-29: "no new casting mechanic"; reopened by "something bold"). Still standing from that entry unless changed: spells are open to anyone through Talents; classes differ by repertoire; theme chains keyed on traits; "spells must not feel bad"; a caster's round 1 at least 90% of a weapon user's.
 
 ---
@@ -718,7 +719,6 @@ His words: "there is a lot of notes that are more of designing notes than for pl
 - Poison and false damage are decided but not written: they come with their first spells.
 - A spell with more than one Path or School is rare (144).
 - A Talent can open a Path or a School, or give a spell; it never raises a rank (17, 19).
-- Spells known: the class's starting number, planned at 2, and one more for each new rank in a Path or a School (145, 157).
 
 **Costs and reach.**
 - Most spells cost no Surge; a stronger one costs 1 to 3 (69). Only spells spend Surge at Stage 0; martial classes get uses from class upgrades, from level 4 (68).

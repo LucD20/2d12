@@ -13,7 +13,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 8.6 | 131 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 10.9 | 127 |
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 46.5 | 294 |
-| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 10.0 | 169 |
+| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 10.1 | 169 |
 | 11-folk.md | Folk | folk |  | 4.1 | 96 |
 | 12-paladin.md | Paladin | paladin |  | 2.3 | 92 |
 | 13-archer.md | Archer | archer |  | 2.7 | 96 |
@@ -23,7 +23,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 2.3 | 59 |
 | 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.2 | 149 |
 | 19-weaponmaster.md | Weaponmaster | weaponmaster |  | 2.2 | 70 |
-| 20-kineticist.md | Kineticist | kineticist |  | 3.1 | 67 |
+| 20-kineticist.md | Kineticist | kineticist |  | 3.2 | 67 |
 | 21-witch.md | Witch | witch |  | 2.3 | 49 |
 | 22-talents.md | Playtest Talents | talents |  | 1.0 | 38 |
 
@@ -288,7 +288,7 @@ Glossary entries (line: term): 6: [Mod]; 7: [W]; 8: [D]; 9: [V], [R]; 10: [Trait
 - 15:   ### Paths
 - 30:   ### Schools
 - 43: ## Getting Magic
-- 50:   ### Ranks
+- 52:   ### Ranks
 - 62:   ### Innate
 - 66: ## Casting
 - 74:   ### Spells and Range
@@ -302,7 +302,7 @@ Glossary entries (line: term): 6: [Mod]; 7: [W]; 8: [D]; 9: [V], [R]; 10: [Trait
 
 Action cards: Fire Bolt (150, Spell 1, At-will); Burning Ground (152, Spell 1, Round); Cinder Stride (154, Spell 1, Round); Fault Line (156, Spell 1, Round); Stonebind Grit (158, Spell 1, Round); Heat Shimmer (160, Spell 1, Round); Mind Needle (162, Spell 1, At-will); Crooked Step (164, Spell 1, Round); Borrowed Pace (166, Spell 1, Round); Frays of Sleep (168, Spell 1, Round)
 
-Open (to be decided) boxes: 47: "How many spells each class starts with is still changing. There is no "; 113: "No spell with an Overreach line is written yet."; 137: "No summon is written yet: not the spells, the options or the Minions o"
+Open (to be decided) boxes: 49: "There is no way yet to replace a spell you know. The Talents that open"; 113: "No spell with an Overreach line is written yet."; 137: "No summon is written yet: not the spells, the options or the Minions o"
 
 ## 11-folk.md: Folk
 

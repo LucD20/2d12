@@ -23,13 +23,13 @@ The Witch is a debuff caster who layers conditions on key enemies and keeps them
 
 | Level | You gain | You choose |
 |---|---|---|
-| 1 | Hexing Stare, Lay a Hex, Hold the Hex, Feed on Misery | four spells, a Skill Talent |
+| 1 | Hexing Stare, Lay a Hex, Hold the Hex, Feed on Misery | three spells, a Skill Talent |
 
 ## Level 1
 
 ### Magic
 
-You start at rank 1 in one Path and two Schools, and choose **four spells** whose ranks you meet (see [[The First Spells|Spells]]).
+You start at rank 1 in one Path and two Schools, so you know **three spells** (see [[Getting Magic]]): choose them from [[The First Spells]].
 
 ### Hexes
 

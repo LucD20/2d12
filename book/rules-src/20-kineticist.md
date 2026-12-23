@@ -23,7 +23,7 @@ The Kineticist fights in stances. At the start of an encounter you open one of y
 
 | Level | You gain | You choose |
 |---|---|---|
-| 1 | Channel Elements, your open Gates' Elemental Blast and Gate Feature | Dual or Single Gate, three spells, a Skill Talent |
+| 1 | Channel Elements, your open Gates' Elemental Blast and Gate Feature | Dual or Single Gate, one spell for each Gate, a Skill Talent |
 
 ## Level 1
 
@@ -36,7 +36,7 @@ A Kineticist opens Gates to the elements. Each Gate gives you rank 1 in its elem
 
 You have no Schools, so each stretch, Carry, Echo and Safe included, needs a rank of its own above the spell's in the spell's Path (see [[Overcast]]).
 
-Choose **three spells** from your open Gates (see [[The First Spells|Spells]]). Each Gate's cards are listed under [[The Gates]] at the end of this page:
+You know **two spells** with Dual Gate and **one** with Single Gate (see [[Getting Magic]]): choose them from your open Gates' cards in [[The First Spells]]. Each Gate's cards are listed under [[The Gates]] at the end of this page:
 
 - **[[Earth Gate]]:** close-range Vigor strikes, pushing foes, extra Defense on solid ground, and Difficult Terrain.
 - **[[Fire Gate]]:** ranged Resolve strikes, burning ground, and heat-haze Cover.

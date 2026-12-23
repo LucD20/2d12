@@ -23,13 +23,13 @@ The Fire Sorcerer is a ranged caster built around building and releasing heat. C
 
 | Level | You gain | You choose |
 |---|---|---|
-| 1 | Fireblood, Stoke, Unburnt | a Hallmark Action, four spells, a Skill Talent |
+| 1 | Fireblood, Stoke, Unburnt | a Hallmark Action, two spells, a Skill Talent |
 
 ## Level 1
 
 ### Magic
 
-Your blood gives you **Fire rank 1** and **rank 1 in one School of your choice**. Choose **two spells** whose ranks you meet, plus **two more Fire spells** whose ranks you meet (see [[The First Spells|Spells]]). *Quick build: Fire Bolt and Burning Ground.*
+Your blood gives you **Fire rank 1** and **rank 1 in one School of your choice**. You know **two spells** (see [[Getting Magic]]): choose them from [[The First Spells]]. *Quick build: Evocation, with Fire Bolt and Burning Ground.*
 
 Your bloodline's own spells have the [[Innate]] trait, so you can cast them regardless of your ranks.
 
