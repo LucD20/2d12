@@ -46,6 +46,7 @@ const HIDE = root => `${root} *, ${root} *::before, ${root} *::after { color: tr
 const { server, base } = serve(), browser = await chromium.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
 const jobs = [["pc", "sheet.html?who=aveline", 610, 1500, ".mk-win", ".mk-win .application *"], ["npc", "sheet.html?who=orc", 610, 1500, ".mk-win", ".mk-win .application *"],
   ...STATES.map(s => [`hud-${s}`, `hud.html?s=${s}`, 1504, 330, "body", ".twod12-hud *"]),
+  ...["gm", "prep"].map(s => [`tracker-${s}`, `tracker.html?s=${s}`, 780, 700, "#board", ".twod12-ctw *"]),   // v0.0.962: the Combat tab, docked and popped out
   ...(SMITE >= 0 ? [["chat", `../gallery.html?wrap=chat&face=result&from=${SMITE}&to=${SMITE + 1}`, 520, 500, "#chat-log", "#chat-log *"]] : [])];
 const got = {}, low = [];
 await Promise.all(jobs.flatMap(([name, url, w, h, box, sel]) => THEMES.flatMap(theme => LOOKS.map(async look => {

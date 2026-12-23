@@ -82,6 +82,7 @@ import { registerAssessSocket } from "./assess.mjs";   // v0.0.655 (Assess): the
 import { updateUseButtons, useGrant, registerGrantCardHooks } from "./freeuse.mjs";
 import { registerVersionTabs } from "./preview.mjs";
 import { registerCarousel, renderCarousel } from "./carousel.mjs";
+import { registerTracker } from "./tracker.mjs";   // v0.0.962: the Combat tab in the Order tab's look
 import { bindInitCard } from "./initcard.mjs";
 import { registerRefresh, refreshFromCompendium, askRefresh } from "./refresh.mjs";
 import { GROUPS } from "./config.mjs";
@@ -587,6 +588,7 @@ Hooks.once("ready", async () => {
   registerUnthreatened();   // v0.0.829: the Effects that end when their origin stops threatening (it was inside registerMovement)
   registerBasicHooks();
   registerCarousel();
+  registerTracker();
   registerDragCopy();
   registerGrantCardHooks();
   import("./noroll.mjs").then(m => m.registerNoRollHooks()).catch(e => console.warn("twod12 | non-roll cards", e));   // v0.0.294

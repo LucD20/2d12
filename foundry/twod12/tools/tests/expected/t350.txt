@@ -41,11 +41,8 @@ no stored CV: its rank's (an Elite, 200): 2 | five Minions of a squad, each its 
 a character on the Friendly side counts as a PC with no player; a hostile one with no player doesn't: 1 1
 no PCs: none: null | no enemies: none: null
 the GM's line: Encounter Score <b>61</b> · <span class="es-band is-bad">Deadly</span>
-drawn once after a second render: 1
 after the wisps leave: Encounter Score <b>38</b> · <span class="es-band is-gold">Normal</span>
-no PCs: no line: true
-a player sees no line: true
-drawn again on a combatant token's side change and an NPC's rank change, not on other changes, gathered into one redraw: 1
+no PCs: no line: true | a player sees no line: true
 
 The NPC Builder's CV tooltip (npcbuilder.mjs cvTip):
 Combat Value: what it counts for in an encounter's Encounter Score (Chapter 14; the combat tracker shows it): a Standard 100, an Elite 200, a Grunt 50, a Minion 30. Three Standards against four PCs are the normal fight (38; Easy up to 25, Normal up to 45, Hard up to 55, Deadly above, about 75 at most). Against a party of its Stage: 100; one Stage above it: 80; two Stages above it: 65

@@ -3,9 +3,7 @@ import { logEvent, makeLine, nextLog, stamp } from "./ticker.mjs";
 import { swapCardHtml, thawLineHtml, sysLine } from "./sysmsg.mjs";
 import { turnAP, regainAP } from "./roundrules.mjs";
 import { encounterScore } from "./roundrules.mjs";   // v0.0.600: the Encounter Score (Ch. 14)
-import { momentumNow, setMomentum } from "./escalation.mjs";
 import { sideDisp, lastOrder } from "./initmodel.mjs";   // v0.0.310: the Initiative windows (initwindow.mjs, loaded when used)
-import { groupColor } from "./config.mjs";
 // Combat: attribute-roll Initiative for everyone, "zipper" turn order between the two sides,
 // and an Action Points counter per combatant (shown and editable in the tracker, changes sent to the chat).
 import { esc } from "./roll.mjs";
@@ -16,10 +14,6 @@ import { endUpdate, endMoveState } from "./movestate.mjs";   // v0.0.831: how a 
 import { payReaction } from "./sheetmodel.mjs";
 import { rulesOfType, effectRules, numberOf } from "./rulequery.mjs";
 import { trace } from "./trace.mjs";
-// v0.0.880 (Lucas's console: "Cannot use 'in' operator to search for 'turn' in undefined at CombatTracker._onRender"): our redraws of the
-// tracker are gathered into one, after Foundry's own redraw of the same change, never in the middle of it
-let trackerTimer = null;
-const trackerRender = () => { if (trackerTimer) clearTimeout(trackerTimer); trackerTimer = setTimeout(() => { trackerTimer = null; ui.combat?.render(); }, 80); };
 const F = "twod12";
 const warn = m => ui.notifications.warn(m);
 
@@ -636,19 +630,6 @@ export async function swapWith(combat, a, bId) {
   game.socket.emit("system.twod12", { type: "swapInit", combatId: combat.id, aId: a.id, bId, userId: game.user.id });
 }
 
-export async function requestSwap(combat, a) {
-  // Swapping Initiative: not while Down (at 0 HP: Desperate, Dying, Shattered or Unconscious).
-  if (a?.actor?.system?.atZero) return warn(`${a.name} is Down and can't swap initiative.`);
-  const list = swapCandidates(combat, a);
-  if (!list.length) return warn("No ally is left to swap with this round.");
-  // v0.0.415 (pack CL): the pick window (was a DialogV2)
-  const id = await (await import("./pickwindow.mjs")).pickOne({ title: `${a.name}: swap initiative (1 AP)`, name: "Swap initiative", sub: `${a.name}, 1 AP`, icon: "fa-right-left",
-    text: `Swap places with an ally who has not had a turn this round. ${a.name}'s remaining AP is frozen until its new turn.`, options: list.map(b => ({ k: b.id, l: b.name })) });
-  if (!id) return;
-  if (game.user.isGM) return performSwap(combat, a.id, id);
-  game.socket.emit("system.twod12", { type: "swapInit", combatId: combat.id, aId: a.id, bId: id, userId: game.user.id });
-}
-
 /**
  * v0.0.600 (Ch. 14, the Encounter Score): the score of the fight in this combat (roundrules.mjs encounterScore), or null. An enemy is an NPC
  * combatant whose token isn't Friendly (a Minion of a squad is its own combatant, so each counts), at its stored CV (its rank's when there is
@@ -689,85 +670,6 @@ export function registerCombatHooks() {
   });
   // a creature added once the encounter has started has its AP at once (Chapter 2: every creature starts an encounter with 4 AP)
   Hooks.on("createCombatant", async c => { if (game.user.isActiveGM && c.combat?.started && c.getFlag(F, "ap") === undefined) await setAP(c, baseAP(c.actor), "end of turn", { quiet: true }); });
-  Hooks.on("renderCombatTracker", (app, html) => {
-    const el = html instanceof HTMLElement ? html : html?.[0];
-    const combat = game.combat;
-    // v0.0.725 (Lucas on v0.0.724: "allow it to be opened without needing a combat started"): with no encounter the tracker still offers the Builder
-    if (el && !combat && game.user.isGM && !el.querySelector(".twod12-ebtn")) {
-      const eb = document.createElement("button");
-      eb.type = "button"; eb.className = "twod12-ebtn";
-      eb.innerHTML = '<i class="fa-solid fa-scale-balanced"></i> Builder';
-      eb.addEventListener("click", () => import("./encounterbuilder.mjs").then(m => m.openEncounterBuilder()));
-      (el.querySelector("header") ?? el).append(eb);
-    }
-    if (!el || !combat) return;
-    el.querySelectorAll("[data-combatant-id]").forEach(li => {
-      const c = combat.combatants.get(li.dataset.combatantId);
-      if (!c || li.querySelector(".twod12-ap")) return;
-      const box = document.createElement("label");
-      box.className = "twod12-ap";
-      box.setAttribute("aria-label", "Action Points");
-      const canSwap = combat.started && combat.combatant?.id === c.id && c.isOwner && !c.getFlag(F, "acted") && !thawedNow(combat, c) && !c.actor?.system?.atZero && getAP(c) >= 1;
-      box.innerHTML = `<span>AP</span><input type="number" min="0" value="${getAP(c)}" ${c.isOwner ? "" : "disabled"}>${rapMaxOf(c) > 0 ? `<span class="hsep"></span><a class="twod12-rap${getRAP(c) ? " on" : ""}" aria-label="AP only for [Divine] Reactions: ${getRAP(c) ? "ready (click to spend it by hand)" : "spent (back at the end of its turn; click to give it back)"}"></a>` : ""}${canSwap ? '<button type="button" class="twod12-swap" aria-label="Swap initiative with an ally (1 AP)"><i class="fa-solid fa-right-left"></i></button>' : ""}`;
-      box.querySelector(".twod12-swap")?.addEventListener("click", () => requestSwap(combat, c));
-      box.querySelector(".twod12-rap")?.addEventListener("click", () => { if (c.isOwner) setRAP(c, getRAP(c) ? 0 : rapMaxOf(c)); });
-      if (c.getFlag(F, "frozen")) box.classList.add("frozen");
-      const input = box.querySelector("input");
-      for (const ev of ["click", "dblclick", "pointerdown", "contextmenu"]) box.addEventListener(ev, e => e.stopPropagation());
-      input.addEventListener("change", () => setAP(c, input.value, "edited"));
-      const init = li.querySelector(".token-initiative");
-      if (init) init.before(box); else li.append(box);
-    });
-    if (game.user.isGM && combat.started && !el.querySelector(".twod12-reset")) {
-      const rb = document.createElement("button");
-      rb.type = "button"; rb.className = "twod12-reset";
-      rb.innerHTML = '<i class="fa-solid fa-rotate-left"></i> Reset Turn';
-      rb.addEventListener("click", () => resetTurn(combat));
-      (el.querySelector("header") ?? el).append(rb);
-    }
-    el.querySelectorAll("li.combatant").forEach(li => { const cb = combat.combatants.get(li.dataset.combatantId); if (cb) { li.classList.add("tc-group"); li.style.setProperty("--tcc", groupColor(cb)); } });
-    el.querySelector(".twod12-init")?.remove();
-    el.querySelector(".twod12-momentum")?.remove();
-    if (!combat.started) {
-      const btn = document.createElement("button");
-      btn.type = "button"; btn.className = "twod12-init";
-      btn.innerHTML = '<i class="fa-solid fa-dice-d20"></i> Initiative';
-      btn.addEventListener("click", () => rollPendingInitiative(combat));   // v0.0.273: only the ones still to roll, not left out
-      (el.querySelector("header") ?? el).append(btn);
-      // v0.0.243 (book, Momentum): the GM's switch; v0.0.407: the party's Momentum 0 to 4 (left-click +1, right-click -1): every PC starts at 1 + Momentum.
-      if (game.user.isGM) {
-        const mo = document.createElement("button");
-        const n = momentumNow();
-        mo.type = "button"; mo.className = `twod12-momentum${n ? " on" : ""}`;
-        mo.innerHTML = `<i class="fa-solid fa-fire"></i> Momentum ${n}`;
-        mo.setAttribute("aria-label", `The party's Momentum (0 to 4): every PC starts this encounter at Escalation ${1 + n}. Left-click +1, right-click -1.`);
-        mo.addEventListener("click", async () => { await setMomentum(momentumNow() + 1, "set by the GM"); trackerRender(); });
-        mo.addEventListener("contextmenu", async ev => { ev.preventDefault(); await setMomentum(momentumNow() - 1, "set by the GM"); trackerRender(); });
-        (el.querySelector("header") ?? el).append(mo);
-      }
-    }
-    // v0.0.600 (Ch. 14): the GM's one line, "Encounter Score 61 · Deadly", while the combat has PCs and enemies; Foundry renders the tracker
-    // again when a combatant is added, removed or changed (a token's side, an NPC's rank, level or ratings, which move its CV: the two hooks below)
-    el.querySelector(".twod12-escore")?.remove();
-    el.querySelector(".twod12-ebtn")?.remove();
-    if (game.user.isGM) {
-      const eb = document.createElement("button");
-      eb.type = "button"; eb.className = "twod12-ebtn";
-      eb.innerHTML = '<i class="fa-solid fa-scale-balanced"></i> Builder';
-      eb.addEventListener("click", () => import("./encounterbuilder.mjs").then(m => m.openEncounterBuilder()));
-      (el.querySelector("header") ?? el).append(eb);
-    }
-    const es = game.user.isGM ? encounterScoreOf(combat) : null;
-    if (es) {
-      const line = document.createElement("div");
-      line.className = "twod12-escore";
-      line.innerHTML = `Encounter Score <b>${es.score}</b> · <span class="es-band is-${es.cls}">${es.band}</span>`;
-      (el.querySelector("header") ?? el).append(line);
-    }
-  });
-  const inCombat = id => !!game.combat?.combatants?.some(c => c.tokenId === id || c.actorId === id);
-  Hooks.on("updateToken", (doc, ch) => { if (game.user.isGM && "disposition" in (ch ?? {}) && inCombat(doc.id)) trackerRender(); });
-  Hooks.on("updateActor", (a, ch) => { if (game.user.isGM && ch?.system && ["role", "level", "ratings", "vigor", "resolve", "armorDef", "wardDef", "arms", "power", "speed", "damageRating", "cvTyped"].some(k => k in ch.system) && inCombat(a.id)) trackerRender(); });
 }
 
 

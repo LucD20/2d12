@@ -1,13 +1,12 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t350.mjs)
 // v0.0.600 (foundry-backlog.md, THE ENCOUNTER SCORE; book, Chapter 14, "The Encounter Score"): the score as a pure function (roundrules.mjs
 // encounterScore, scoreBand), the book's table for four PCs, the Minion rule (past one a PC, each further Minion counts 0.15), the bands' edges;
-// then the GM's line in the combat tracker (combat.mjs encounterScoreOf and the renderCombatTracker hook) and the NPC Builder's CV tooltip.
+// then the GM's line in the combat tracker (combat.mjs encounterScoreOf and, since v0.0.962, trackerview.mjs) and the NPC Builder's CV tooltip.
 const ROOTURL = new URL("../../", import.meta.url).href;
 const handlers = {};
 globalThis.Combat = class {}; globalThis.CONFIG = { time: {}, TextEditor: { enrichers: [] }, statusEffects: [] };
 globalThis.Hooks = { on: (n, f) => { (handlers[n] ??= []).push(f); }, once() {}, off() {} };
-globalThis.ui = { notifications: { info() {}, warn() {} }, combat: { render() { renders++; } } };
-let renders = 0;
+globalThis.ui = { notifications: { info() {}, warn() {} }, combat: { render() {} } };
 globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: { enrichHTML: async t => t } } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)), escapeHTML: s => String(s) } };
 globalThis.game = { settings: { get: () => 0 }, time: { worldTime: 0 }, user: { id: "u", isGM: true, isActiveGM: true }, combat: null, items: [], packs: new Map(), actors: [], socket: { on() {}, emit() {} } };
 globalThis.fromUuidSync = () => null;
@@ -67,33 +66,12 @@ const unowned = cmb("u", actor("pcX", "character", {}, false), 1), hostilePc = c
 console.log("a character on the Friendly side counts as a PC with no player; a hostile one with no player doesn't:", C.encounterScoreOf(combatOf([unowned, ...orcs])).n, C.encounterScoreOf(combatOf([unowned, hostilePc, ...orcs])).n);
 console.log("no PCs: none:", C.encounterScoreOf(combatOf([...orcs])), "| no enemies: none:", C.encounterScoreOf(combatOf([...pcs])));
 
-// the hook's line, on a stand-in for the tracker's element
-const mkEl = tag => { const e = { tag, className: "", innerHTML: "", children: [], dataset: {}, style: { setProperty() {} }, classList: { add() {}, toggle() {} }, setAttribute() {}, addEventListener() {},
-  append(...k) { this.children.push(...k); }, remove() { header.children = header.children.filter(x => x !== this); },
-  querySelector(sel) { if (sel === "header") return this === root ? header : null; const cls = sel.replace(/^\./, ""); return (this === root ? header.children : this.children).find(x => x.className.split(" ").includes(cls)) ?? null; },
-  querySelectorAll() { return []; } }; return Object.setPrototypeOf(e, HTMLElement.prototype); };
-globalThis.HTMLElement = class {};
-globalThis.document = { createElement: mkEl };
-const root = mkEl("section"), header = mkEl("header");
-const render = () => { for (const f of handlers.renderCombatTracker) f({}, root); return header.children.find(x => x.className === "twod12-escore"); };
-game.combat = combat;
-console.log("the GM's line:", render()?.innerHTML);
-console.log("drawn once after a second render:", (render(), header.children.filter(x => x.className === "twod12-escore").length));
-game.combat = combatOf([...pcs, ...orcs]);
-console.log("after the wisps leave:", render()?.innerHTML);
-game.combat = combatOf([...orcs]);
-console.log("no PCs: no line:", render() === undefined);
-game.combat = combat; game.user.isGM = false;
-console.log("a player sees no line:", render() === undefined);
-game.user.isGM = true;
-renders = 0;
-for (const f of handlers.updateToken) f({ id: "to1" }, { disposition: 1 });
-for (const f of handlers.updateToken) f({ id: "to1" }, { x: 5 });
-for (const f of handlers.updateToken) f({ id: "elsewhere" }, { disposition: 1 });
-for (const f of handlers.updateActor) f({ id: "orc" }, { system: { role: "elite" } });
-for (const f of handlers.updateActor) f({ id: "orc" }, { system: { vigor: 3 } });
-await new Promise(r => setTimeout(r, 150));   // v0.0.880: the redraws are gathered into one (combat.mjs trackerRender)
-console.log("drawn again on a combatant token's side change and an NPC's rank change, not on other changes, gathered into one redraw:", renders);
+// v0.0.962: the line is the Combat tab's footer (trackerview.mjs; tracker.mjs gives it encounterScoreOf for the GM alone); t647 has the rest of the tab
+const TV = await import(ROOTURL + "module/trackerview.mjs");
+const line = (list, gm = true) => TV.trackerHtml({ gm, enc: { at: 1, of: 1 }, momentum: 0, startsAt: 1, order: { started: true, round: 1, rows: [] }, score: gm ? C.encounterScoreOf(combatOf(list)) : null }).match(/Encounter Score.*?<\/span>/)?.[0];
+console.log("the GM's line:", line([...pcs, ...orcs, ...wisps]));
+console.log("after the wisps leave:", line([...pcs, ...orcs]));
+console.log("no PCs: no line:", line([...orcs]) === undefined, "| a player sees no line:", line([...pcs, ...orcs], false) === undefined);
 
 console.log("\nThe NPC Builder's CV tooltip (npcbuilder.mjs cvTip):");
 const NB = await import(ROOTURL + "module/npcbuilder.mjs"), CF = await import(ROOTURL + "module/config.mjs");

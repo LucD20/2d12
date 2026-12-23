@@ -135,12 +135,12 @@ export const orderMode = () => { try { return game.settings.get(F, "turnOrder") 
 
 /** The state the strip and the Order tab share: the creatures this player sees in turn order, who can swap, the targets, the waiting Reactions,
  *  the squads, the bookend's numbers. */
-function stripState(combat) {
+function stripState(combat, { every = false } = {}) {
   const gm = game.user.isGM, started = combat.started;
   const cur = started ? combat.combatant : null;
   const mine = !!cur?.isOwner;
   let hideDead = false;
-  try { hideDead = game.settings.get("twod12", "carouselHideDead"); } catch (e) { /* not registered */ }
+  if (!every) try { hideDead = game.settings.get("twod12", "carouselHideDead"); } catch (e) { /* not registered */ }
   // v0.0.189: a creature added after the combat started may not be in the turn order yet: it is shown at the end until it is.
   const turns = combat.turns?.length ? [...combat.turns] : [];
   for (const c of combat.combatants) if (!turns.includes(c)) turns.push(c);
@@ -165,15 +165,15 @@ function stripState(combat) {
   const baseSt = { swapWhy, swapping: !!swapping, swapIds: new Set(swapping ? cands.map(x => x.id) : []), canAct: mine || gm, gm, curIdx, targetIds, rxActors };
   const unrolled = list.filter(c => c.initiative === null || c.initiative === undefined).length;
   const hasSnap = started && !!turnSnapshot(combat);
-  return { gm, started, cur, mine, list, baseSt, squadPosAt, unrolled, hasSnap };
+  return { gm, started, cur, mine, list, baseSt, squadPosAt, sKeys, unrolled, hasSnap };
 }
 
 /** v0.0.941: what the HUD's Order tab draws (hudview.mjs orderPaneHtml): the rows in turn order with the strip's marks and badges, the acting one,
- *  the Round and the GM's buttons. null without a combat. */
-export function orderModel() {
+ *  the Round and the GM's buttons. null without a combat. every: the defeated too, whatever the strip's setting says (the Combat tab, tracker.mjs). */
+export function orderModel({ every = false } = {}) {
   const combat = game.combat;
   if (!combat) return null;
-  const s = stripState(combat);
+  const s = stripState(combat, { every });
   const rows = s.list.map((c, idx) => {
     const current = s.started && s.cur?.id === c.id;
     const frozen = !!c.getFlag(F, "frozen");
@@ -183,7 +183,7 @@ export function orderModel() {
     return { id: c.id, name: c.name, img: tokenPic(c.token) || c.img || "icons/svg/mystery-man.svg", init: noInit ? null : Math.round(c.initiative), side: dispOf(c),
       acting: current, frozen, acted: s.started && !current && s.baseSt.curIdx >= 0 && idx < s.baseSt.curIdx && !c.isDefeated && !frozen, hidden: !!c.hidden && s.gm,
       defeated: !!c.isDefeated, swapok: s.baseSt.swapIds.has(c.id), targeted: !!(c.tokenId && s.baseSt.targetIds.has(c.tokenId)), rxw: !!(c.actor?.uuid && s.baseSt.rxActors.has(c.actor.uuid)),
-      squadPos: s.squadPosAt(idx), marks: mk.html, marksKind: `${mk.kind}${mk.dense ? " dense" : ""}`, move: m ? { n: m.n, evade: !!m.evade } : null };
+      squadPos: s.squadPosAt(idx), squad: s.squadPosAt(idx) ? s.sKeys[idx] : "", marks: mk.html, marksKind: `${mk.kind}${mk.dense ? " dense" : ""}`, move: m ? { n: m.n, evade: !!m.evade } : null };
   });
   return { started: s.started, round: combat.round, gm: s.gm, canAct: s.mine || s.gm, swapping: !!swapping, swapWhy: s.baseSt.swapWhy, unrolled: s.unrolled, hasSnap: s.hasSnap, rows };
 }
@@ -191,7 +191,11 @@ export function orderModel() {
 /** v0.0.941: the HUD redraws its Order tab when the strip would redraw. */
 function redrawOrder() { if (orderMode() === "tab") import("./hud.mjs").then(m => m.renderHud?.()).catch(() => null); }
 
-export function renderCarousel() {
+/** v0.0.962: who else draws the order (the Combat tab): called with every draw of the strip, also when the strip itself is off. */
+const orderDraws = new Set();
+export const onOrderDraw = fn => { orderDraws.add(fn); };
+export function renderCarousel() { try { drawStrip(); } finally { for (const fn of orderDraws) fn(); } }
+function drawStrip() {
   const combat = game.combat;
   let el = document.getElementById(ID);
   let show = true;
@@ -253,7 +257,7 @@ export function renderCarousel() {
 
 /** A click on a creature's plate or row (v0.0.941: the Order tab's rows too): while choosing a swap, the badged ally swaps and anything else cancels;
  *  a creature with no initiative rolls it (v0.0.190); Shift targets; else its token is selected and the map pans to it. */
-export async function plateClick(combat, id, { swapok = false, shiftKey = false } = {}) {
+export async function plateClick(combat, id, { swapok = false, shiftKey = false, roll = true } = {}) {
   const c = combat.combatants.get(id), cur = combat.started ? combat.combatant : null;
   // v0.0.199: choosing who to swap with: an ally with the swap badge swaps; anything else cancels.
   if (swapping) {
@@ -262,7 +266,7 @@ export async function plateClick(combat, id, { swapok = false, shiftKey = false 
     renderCarousel(); redrawOrder(); return;
   }
   // v0.0.190 (Lucas): a creature with no initiative yet (a new encounter, or added later) rolls it when its portrait is clicked.
-  if (c && (c.initiative === null || c.initiative === undefined) && (c.isOwner || game.user.isGM)) { combat.rollInitiative([c.id]); return; }
+  if (roll && c && !shiftKey && (c.initiative === null || c.initiative === undefined) && (c.isOwner || game.user.isGM)) { combat.rollInitiative([c.id]); return; }
   const tok = c?.token?.object;
   if (shiftKey && tok) { tok.setTarget(!tok.isTargeted, { releaseOthers: false }); return; }
   if (tok?.isOwner) tok.control({ releaseOthers: true });
@@ -274,7 +278,7 @@ export function plateOpen(combat, id) {
   if (c?.actor && (c.isOwner || game.user.isGM)) c.actor.sheet?.render(true);
 }
 /** The mouse over a plate or row: its token lights up on the map; the GM gets the AP buttons under it. */
-export function plateEnter(div, combat = game.combat) {
+export function plateEnter(div, combat = game.combat, apButtons = true) {
   if (!combat) return;
   const gm = game.user.isGM, c = combat.combatants.get(div.dataset.combatantId);
   const tok = c?.token?.object;
@@ -283,16 +287,16 @@ export function plateEnter(div, combat = game.combat) {
     tok._onHoverIn?.({ currentTarget: tok }, { hoverOutOthers: true });
     stripHovered = tok;
   }
-  if (gm && combat.started && c && !c.isDefeated) showApButtons(div, combat);
+  if (apButtons && gm && combat.started && c && !c.isDefeated) showApButtons(div, combat);
 }
-export function plateLeave(div, combat = game.combat) {
+export function plateLeave(div, combat = game.combat, apButtons = true) {
   const c = combat?.combatants.get(div.dataset.combatantId);
   const tok = c?.token?.object;
   if (tok && (tok._hover || tok === stripHovered)) {
     tok._onHoverOut?.({ currentTarget: tok });
     if (tok === stripHovered) stripHovered = null;
   }
-  if (game.user.isGM) hideApButtons();
+  if (apButtons && game.user.isGM) hideApButtons();
 }
 /** The strip's buttons (data-tc), on the strip or in the Order tab: Swap, the AP +/-, End move, Next, the GM's Previous / Reset / End, Prep's Init / Begin. */
 export async function tcClick(combat, k, id = "") {
@@ -307,6 +311,8 @@ export async function tcClick(combat, k, id = "") {
     if (k === "evadeadv" && cur) return await evadeToAdvance(cur.id);
     if (k === "next") return await endTurnFor(combat);
     if (k === "prev") return await combat.previousTurn();
+    if (k === "prevround") return await combat.previousRound();
+    if (k === "nextround") return await combat.nextRound();
     if (k === "reset") return await resetTurn(combat);
     if (k === "init") return rollPendingInitiative(combat);   // v0.0.273: only the ones still to roll, not left out
     if (k === "begin") return await combat.startCombat();

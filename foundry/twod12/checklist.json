@@ -348,6 +348,41 @@
      "rev": 1
     },
     {
+     "id": "n962-combat-tab",
+     "v": "v0.0.962",
+     "title": "The Combat tab like the Order tab",
+     "setup": "The same fight, as the GM. Open the Combat tab in the sidebar.",
+     "steps": [
+      {
+       "do": "Look at the list, then press Next a few times.",
+       "expect": "One list in turn order. The acting creature's row is open, with Move, Swap and Next, and moves down the list."
+      },
+      {
+       "do": "Click the **Orc Warrior**'s row and press each button, then type 2 in its AP.",
+       "expect": "Hide, Defeated, Ping and Target work. The AP squares show 2."
+      },
+      {
+       "do": "Right-click the row.",
+       "expect": "Foundry's own menu opens for that creature."
+      },
+      {
+       "do": "Open a **Goblin Sneak**'s row, press Fold, then click the squad.",
+       "expect": "The squad becomes one row, then opens again."
+      },
+      {
+       "do": "Double-click **Durgan**'s Initiative number and type 30.",
+       "expect": "He moves to the top."
+      },
+      {
+       "do": "Press the gear.",
+       "expect": "Tracker Settings, Roll All, Roll NPCs and Reset Initiative."
+      }
+     ],
+     "do": "The same fight, as the GM. Open the Combat tab in the sidebar. Look at the list, then press Next a few times. Click the **Orc Warrior**'s row and press each button, then type 2 in its AP. Right-click the row. Open a **Goblin Sneak**'s row, press Fold, then click the squad. Double-click **Durgan**'s Initiative number and type 30. Press the gear.",
+     "expect": "One list in turn order. The acting creature's row is open, with Move, Swap and Next, and moves down the list. Hide, Defeated, Ping and Target work. The AP squares show 2. Foundry's own menu opens for that creature. The squad becomes one row, then opens again. He moves to the top. Tracker Settings, Roll All, Roll NPCs and Reset Initiative.",
+     "rev": 1
+    },
+    {
      "id": "n941-order-rows",
      "v": "v0.0.941",
      "title": "A row acts like a plate",
@@ -719,6 +754,33 @@
      ],
      "do": "**Kaela (level 1)**, with **Sylwen (level 1)** and an **Ash Acolyte** side by side within 6 squares of her. The Acolyte's elevation is 1 square. No wall near them. Use Blood Bloom, aim at the corner between the two and press Over heads. Press R until Level is chosen, then E until the height is 3 squares. Click \"In empty air\" off, then on again, and press Place.",
      "expect": "The bar says \"1 Bane\". The side view shows Sylwen Below and the Acolyte hit. \"In empty air\" is ticked, and the bar says \"1 Bane\". The Bane goes and comes back. The roll window lists \"In empty air\", and the targets gain 1 Boon.",
+     "rev": 1
+    },
+    {
+     "id": "n962-combat-window",
+     "v": "v0.0.962",
+     "title": "The Combat window and before the fight",
+     "setup": "The same scene, as the GM, in the Classic look. End the encounter, then open the Combat tab.",
+     "steps": [
+      {
+       "do": "Press New Encounter, add the three tokens and press Init.",
+       "expect": "Momentum 0 to 4, Init 3 and Begin are at the top. Init opens the Initiative window."
+      },
+      {
+       "do": "Right-click the Combat icon in the sidebar.",
+       "expect": "The same list opens in a window with the bronze frame. Only our list shows, with nothing of Foundry's above or below it."
+      },
+      {
+       "do": "Drag the window's corner to make it larger.",
+       "expect": "It resizes, and the list fills it."
+      },
+      {
+       "do": "Begin, then change the AP in the window.",
+       "expect": "The sidebar's tab changes too."
+      }
+     ],
+     "do": "The same scene, as the GM, in the Classic look. End the encounter, then open the Combat tab. Press New Encounter, add the three tokens and press Init. Right-click the Combat icon in the sidebar. Drag the window's corner to make it larger. Begin, then change the AP in the window.",
+     "expect": "Momentum 0 to 4, Init 3 and Begin are at the top. Init opens the Initiative window. The same list opens in a window with the bronze frame. Only our list shows, with nothing of Foundry's above or below it. It resizes, and the list fills it. The sidebar's tab changes too.",
      "rev": 1
     }
    ],

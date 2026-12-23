@@ -2,6 +2,8 @@
 
 **Lucas (2026-12-23):** "we need to make the encounter window look similar to the encounter window mode in the action hud, for people who prefer it there in general. Mock a few, and remember that the right-click opens it in a standalone window".
 
+**Built in v0.0.962: design B (Lucas: "Build B").** What the build changed: `foundry/foundry-backlog.md`, "The Combat tab".
+
 Mockups only: nothing under `foundry/twod12/` is changed, nothing is built. Made by Fable. Look at `compare.png` first.
 
 ## How to open and rebuild

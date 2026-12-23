@@ -317,14 +317,27 @@ export const ORDER_WORD = "Order";
 const ORDER_SHOWN = 4;   // the rows beside the acting creature before "+N more"
 /** The side's classes and word, as the strip's plates have them (carousel.mjs DISP_LABEL). */
 const sideCls = d => (d < 0 ? (d === -2 ? "dm2" : "dm1") : d === 0 ? "d0" : "d1");
-const sideWord = d => ({ 1: "Ally", 0: "Neutral", "-1": "Foe", "-2": "Secret" })[d] ?? "";
-const orderBadges = r => (r.hidden ? '<span class="tp-hid" aria-label="Hidden"><i class="fa-solid fa-eye-slash"></i></span>' : "")
+export const sideWord = d => ({ 1: "Ally", 0: "Neutral", "-1": "Foe", "-2": "Secret" })[d] ?? "";
+export const orderBadges = r => (r.hidden ? '<span class="tp-hid" aria-label="Hidden"><i class="fa-solid fa-eye-slash"></i></span>' : "")
   + (r.swapok ? '<span class="tp-swapb" aria-label="Can swap"><i class="fa-solid fa-right-left"></i></span>' : "")
   + (r.rxw ? '<span class="tp-rxw" aria-label="Waiting Reaction">R?</span>' : "")
   + (r.targeted ? '<span class="tp-tgt" aria-label="Targeted"><i class="fa-solid fa-crosshairs"></i></span>' : "");
-const orderSeal = r => (r.init === null || r.init === undefined ? '<span class="tp-seal none" aria-label="No initiative yet">&ndash;</span>' : `<span class="tp-seal">${n0(r.init)}</span>`);
-const orderCls = (r, o) => ["it-c", sideCls(r.side), r.acting ? "act" : "", r.acted ? "acted" : "", r.frozen ? "frozen" : "", r.hidden ? "gmhid" : "", r.targeted ? "targeted" : "", r.defeated ? "defeated" : "",
+export const orderSeal = r => (r.init === null || r.init === undefined ? '<span class="tp-seal none" aria-label="No initiative yet">&ndash;</span>' : `<span class="tp-seal">${n0(r.init)}</span>`);
+export const orderCls = r => ["it-c", sideCls(r.side), r.acting ? "act" : "", r.acted ? "acted" : "", r.frozen ? "frozen" : "", r.hidden ? "gmhid" : "", r.targeted ? "targeted" : "", r.defeated ? "defeated" : "",
   r.swapok ? "swapok" : "", r.init === null || r.init === undefined ? "noinit" : "", r.squadPos || ""].filter(Boolean).join(" ");
+/** The acting creature's movement left (a click ends it). v0.0.962: shared with the Combat tab (trackerview.mjs), as the seal and the badges are. */
+export function orderMoveHtml(r, o) {
+  const m = r.move;
+  return m && m.n > 0
+    ? `<div class="tp-move${m.evade ? " evade" : ""}" data-hud="ordertc" data-tc="endmove"><span>${m.evade ? "Evade" : "Move"}</span> <b>${n0(m.n)}</b> sq${m.evade && o.canAct ? ' <a class="tp-adv" data-hud="ordertc" data-tc="evadeadv" aria-label="Use the Evade as an Advance (it can trigger Reactions)"><i class="fa-solid fa-person-running"></i></a>' : ""}</div>`
+    : '<div class="tp-move none">No move</div>';
+}
+/** Swap and Next. In the HUD Swap is an icon alone so that Next keeps its word and its room; words: true writes both (the strip, the Combat tab). */
+export function orderBtnsHtml(o, words = false) {
+  const swap = `<button type="button" class="tp-swap${o.swapping ? " on" : ""}" data-hud="ordertc" data-tc="swap"${o.swapWhy ? " disabled" : ""} aria-label="${esc(o.swapWhy || (o.swapping ? "Click an ally with the swap badge, or here to cancel" : "Swap initiative with an ally who hasn't had a turn this round (1 AP)"))}"><i class="fa-solid ${o.swapping ? "fa-xmark" : "fa-right-left"}"></i>${words ? (o.swapping ? " Cancel" : " Swap") : ""}</button>`;
+  const next = o.canAct ? `<button type="button" class="tp-next" data-hud="ordertc" data-tc="next" aria-label="End this turn">Next <i class="fa-solid fa-forward-step"></i></button>` : "";
+  return `<div class="tp-act-btns">${swap}${next}</div>`;
+}
 /**
  * v0.0.941 (the order as a HUD tab, design C: foundry/mockups/init-tab; Lucas, 2026-12-23: "I like C, and your decisions too"): the Order pane.
  * A slim line under the tab bar (the Round, or Prep, and the GM's buttons as the strip's bookend has them); the acting creature large at the left
@@ -345,19 +358,9 @@ export function orderPaneHtml(o, all = false) {
   // up next first: those after the acting creature, then from the top of the order (who already acted this round, muted: I4 B)
   const at = rows.indexOf(big), rest = [...rows.slice(at + 1), ...rows.slice(0, at)], shown = all ? rest : rest.slice(0, ORDER_SHOWN), more = rest.length - shown.length;
   const marks = r => `<div class="tp-marks ${esc(r.marksKind ?? (r.acting ? "turn" : "react"))}">${r.marks ?? ""}</div>`;
-  const row = r => `<div class="it-row ${orderCls(r, o)}" data-hud="orderpick" data-id="${esc(r.id)}">${orderSeal(r)}<span class="it-por">${picHtml(r.img)}</span><span class="it-name">${esc(r.name)}</span>${orderBadges(r)}${marks(r)}</div>`;
-  let act = "";
-  if (big.acting) {
-    const m = big.move;
-    const move = m && m.n > 0
-      ? `<div class="tp-move${m.evade ? " evade" : ""}" data-hud="ordertc" data-tc="endmove"><span>${m.evade ? "Evade" : "Move"}</span> <b>${n0(m.n)}</b> sq${m.evade && o.canAct ? ' <a class="tp-adv" data-hud="ordertc" data-tc="evadeadv" aria-label="Use the Evade as an Advance (it can trigger Reactions)"><i class="fa-solid fa-person-running"></i></a>' : ""}</div>`
-      : '<div class="tp-move none">No move</div>';
-    // Swap is an icon alone so that Next keeps its word and its room (the strip writes both words)
-    const swap = `<button type="button" class="tp-swap${o.swapping ? " on" : ""}" data-hud="ordertc" data-tc="swap"${o.swapWhy ? " disabled" : ""} aria-label="${esc(o.swapWhy || (o.swapping ? "Click an ally with the swap badge, or here to cancel" : "Swap initiative with an ally who hasn't had a turn this round (1 AP)"))}"><i class="fa-solid ${o.swapping ? "fa-xmark" : "fa-right-left"}"></i></button>`;
-    const next = o.canAct ? `<button type="button" class="tp-next" data-hud="ordertc" data-tc="next" aria-label="End this turn">Next <i class="fa-solid fa-forward-step"></i></button>` : "";
-    act = `${move}<div class="tp-act-btns">${swap}${next}</div>`;
-  }
-  const bigHtml = `<div class="it-big ${orderCls(big, o)}" data-hud="orderpick" data-id="${esc(big.id)}"><div class="it-por tp-por">${picHtml(big.img)}${orderSeal(big)}${orderBadges(big)}</div><div class="it-name tp-name">${esc(big.name)}</div><div class="it-side tp-band">${big.acting ? "Acting" : big.frozen ? "Frozen" : started ? sideWord(big.side) : "First"}</div>${marks(big)}${act}</div>`;
+  const row = r => `<div class="it-row ${orderCls(r)}" data-hud="orderpick" data-id="${esc(r.id)}">${orderSeal(r)}<span class="it-por">${picHtml(r.img)}</span><span class="it-name">${esc(r.name)}</span>${orderBadges(r)}${marks(r)}</div>`;
+  const act = big.acting ? orderMoveHtml(big, o) + orderBtnsHtml(o) : "";
+  const bigHtml = `<div class="it-big ${orderCls(big)}" data-hud="orderpick" data-id="${esc(big.id)}"><div class="it-por tp-por">${picHtml(big.img)}${orderSeal(big)}${orderBadges(big)}</div><div class="it-name tp-name">${esc(big.name)}</div><div class="it-side tp-band">${big.acting ? "Acting" : big.frozen ? "Frozen" : started ? sideWord(big.side) : "First"}</div>${marks(big)}${act}</div>`;
   const moreBtn = more > 0 ? `<button type="button" class="it-more" data-hud="ordermore">+${more} more</button>` : all && rest.length > ORDER_SHOWN ? '<button type="button" class="it-more" data-hud="ordermore">Fewer</button>' : "";
   return `<div class="h3-init${started ? "" : " prep"}${gm ? " gm" : ""}${all ? " all" : ""}">${head}<div class="it-c3">${bigHtml}<div class="it-next"><div class="it-list">${shown.map(row).join("")}</div>${moreBtn}</div></div></div>`;
 }

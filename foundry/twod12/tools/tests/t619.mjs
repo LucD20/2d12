@@ -9,10 +9,10 @@ const { costCls } = await import("../../module/pickwindow.mjs");
 const url = p => new URL(`../../${p}`, import.meta.url), src = p => fs.readFileSync(url(p), "utf8"), bare = s => s.replace(/\/\*[\s\S]*?\*\//g, "");
 let bad = 0; const say = (t, ok) => { if (!ok) bad++; console.log(`${t}: ${ok ? "yes" : "NO"}`); };
 /** The bodies of every rule with a selector that ends with sel, the last first (a later rule wins). */
-const rule = (css, sel) => [...bare(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(x => x[1].split(",").some(s => s.trim().endsWith(sel) && !/frozen|dense|:not/.test(s))).map(x => x[2].replace(/\s+/g, " ").trim()).reverse().join("; ");
+const rule = (css, sel) => [...bare(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(x => x[1].split(/,(?![^(]*\))/).some(s => s.trim().endsWith(sel) && !/frozen|dense|:not/.test(s))).map(x => x[2].replace(/\s+/g, " ").trim()).reverse().join("; ");
 const val = (body, k) => body.match(new RegExp(`(?:^|; ?)${k}: ([^;]+)`))?.[1] ?? "";
 const sheet = src("styles/actor-sheets.css"), hud = src("styles/hud.css"), chrome = src("styles/chrome.css"), paint = src("styles/look-classic.css");
-const places = { sheet: s => rule(sheet, `.ps2-pips .pip${s}`), hud: s => rule(hud, `.twod12-hud .hm-ap i${s === ".slowed" ? ".x" : s}`), strip: s => rule(chrome, `#twod12-carousel .tp-marks .hm-ap i${s === ".slowed" ? ".x" : s}`), dock: s => rule(chrome, `.twod12.tt .tt-pips i${s}`) };
+const places = { sheet: s => rule(sheet, `.ps2-pips .pip${s}`), hud: s => rule(hud, `:is(.twod12-hud, .twod12-ctw) .hm-ap i${s === ".slowed" ? ".x" : s}`), strip: s => rule(chrome, `#twod12-carousel .tp-marks .hm-ap i${s === ".slowed" ? ".x" : s}`), dock: s => rule(chrome, `.twod12.tt .tt-pips i${s}`) };
 
 console.log("--- 1. One AP mark");
 const same = (s, k, of = Object.keys(places)) => { const v = of.map(p => (k === "border-color" ? val(places[p](s), k) || val(places[p](s), "border").split(" ").pop() : val(places[p](s), k))); return v[0] && new Set(v).size === 1; };

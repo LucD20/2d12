@@ -175,17 +175,12 @@ a.twod12-inline.chatbtn i { font-size: 9px; }
 .twod12 .bbchip.bane.on i, .twod12 .fxchip.bane:has(input:checked) i { color: #e06a6a; }
 .twod12 .fxchip input { position: absolute; opacity: 0; pointer-events: none; width: 0; height: 0; }
 .twod12 .fxchip small { opacity: .65; font-size: 11px; }
-.twod12-ap { display: inline-flex; align-items: center; gap: 3px; margin: 0 4px; font-size: 11px; flex: none; }
-.twod12-ap input { width: 34px; height: 20px; text-align: center; padding: 0 2px; }
-.twod12-init { margin: 4px 0; width: 100%; }
 .twod12.chat .apmsg { font-size: 12px; }
 .twod12.chat .irow { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 1px 0; }
 .twod12.chat .irow .dice { margin: 0; }
 .twod12 .gen .genprev { margin: 6px 0; padding: 6px 8px; border: 1px solid rgba(128,128,128,.5); border-radius: 4px; font-size: 12px; background: rgba(128,128,128,.12); }
 .twod12 .gen input[type=text] { width: 100%; }
 .twod12 .calc:not(.twod12-inline) { font-size: 11px; opacity: .8; white-space: nowrap; }
-.twod12-ap .twod12-swap { width: 22px; height: 20px; min-height: 0; padding: 0; line-height: 1; font-size: 10px; }
-.twod12-ap.frozen input { background: rgba(80,130,240,.35); }
 /* v0.0.22: roll dialog preview, vs notes, push tip */
 .twod12 .usepreview { margin-bottom: 8px; }
 .twod12 .usepreview .chat.action { border: 1px solid rgba(128,128,128,.5); border-radius: 4px; padding: 4px 6px; font-size: 12px; }
@@ -195,7 +190,6 @@ a.twod12-inline.chatbtn i { font-size: 9px; }
 
 .twod12 .dcnote, .twod12.chat .vsrow { font-size: 11px; opacity: .85; margin: -2px 0 4px; }
 .twod12-pushtip { position: fixed; z-index: 10000; pointer-events: none; padding: 3px 8px; border-radius: 4px; background: rgba(0,0,0,.85); color: #fff; font-size: 13px; }
-.twod12-reset { margin: 4px 0; width: 100%; }
 /* v0.0.24: sheets in the look of the chat cards */
 .twod12.sheet { --sh-accent: #d6b53f; --sh-head: rgba(214,181,63,.18); --sh-grad: rgba(214,181,63,.2); --sh-line: rgba(128,128,128,.5); }
 .twod12 .tabs { gap: 2px; margin: 8px 0 4px; border-bottom: 1px solid var(--sh-line); }
@@ -249,7 +243,6 @@ a.twod12-inline.chatbtn i { font-size: 9px; }
 /* v0.0.32 */
 
 .twod12 .talentslot { margin: 4px 0; }
-.combat-tracker li.combatant.tc-group, #combat-tracker li.combatant.tc-group { border-left: 5px solid var(--tcc); }
 /* forced tier (testing) */
 .twod12 .usepreview tr[data-t] { cursor: pointer; }
 .twod12 .usepreview tr.forced, .twod12.chat .tiers tr.forced { outline: 2px solid #9b59d0; background: rgba(155,89,208,.2); }
@@ -1440,19 +1433,15 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 .twod12.chat.ticker .tk-pips i.rap { border-radius: 2px; transform: rotate(45deg) scale(.78); margin-left: 3px; background: rgba(47, 179, 166, .25); }
 .twod12.chat.ticker .tk-pips i.rap.on { background: #2fb3a6; }
 .twod12.chat.ticker .tk-pips i.rap.spent { background: transparent; border: 1.5px solid var(--c-bane); }
-.twod12-ap .twod12-rap { display: inline-block; width: 8px; height: 8px; border: 1.5px solid #2fb3a6; border-radius: 2px; transform: rotate(45deg); margin: 0 4px; cursor: pointer; box-sizing: border-box; }
-.twod12-ap .twod12-rap.on { background: #2fb3a6; }
-#combat .twod12-momentum { margin-left: 4px; } #combat .twod12-momentum.on { color: #c2521f; border-color: #c2521f; }
 /* v0.0.407: the combat strip's Momentum, the GM clicks it (left +1, right -1) */
 
 
 /* v0.0.244 (Lucas): the Reaction AP pip is teal everywhere, in your turn too, with a thin divider before it; the pick windows (Species, Initiative) in the class window's look */
  
 
-.twod12.chat.ticker .tk-pips .hsep, .twod12-ap .hsep { display: inline-block; width: 0; height: 10px; border-left: 1px solid rgba(128, 128, 128, .55); margin: 0 3px 0 4px; border-radius: 0; background: none; transform: none; align-self: center; }
+.twod12.chat.ticker .tk-pips .hsep { display: inline-block; width: 0; height: 10px; border-left: 1px solid rgba(128, 128, 128, .55); margin: 0 3px 0 4px; border-radius: 0; background: none; transform: none; align-self: center; }
 .twod12.chat.ticker .tk-pips .hsep { height: 8px; } .twod12.chat.ticker .tk-pips.sm .hsep { height: 6px; margin: 0 2px 0 3px; }
 .twod12.chat.ticker .tk-pips i.rap { margin-left: 0; border: 1.5px solid #43b3a8; background: transparent; } .twod12.chat.ticker .tk-pips i.rap.on { background: #43b3a8; }
-.twod12-ap .twod12-rap { margin: 0 4px 0 0; border-color: #43b3a8; } .twod12-ap .twod12-rap.on { background: #43b3a8; }
 .application.pickwin .cw-body { display: block; overflow-y: auto; }
 .application.pickwin .cw-slots { border-right: 0; }
 .classwin .cw-ttl .cw-icon { width: 44px; height: 44px; border-radius: 8px; border: 1px solid #3a4c6b; background: var(--cw-navy2); display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 22px; }
@@ -1463,9 +1452,8 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
  
 
 /* v0.0.245 (Lucas): the AP / Reaction AP separator is a thin vertical line (a span: no pip rule reaches it); the colored names of the pick windows */
-.twod12.chat.ticker .tk-pips .hsep, .twod12-ap .hsep { display: inline-block; flex: none; width: 1px; height: 10px; border: 0; border-radius: 0; background: rgba(128, 128, 128, .6); margin: 0 4px 0 5px; align-self: center; vertical-align: middle; transform: none; }
+.twod12.chat.ticker .tk-pips .hsep { display: inline-block; flex: none; width: 1px; height: 10px; border: 0; border-radius: 0; background: rgba(128, 128, 128, .6); margin: 0 4px 0 5px; align-self: center; vertical-align: middle; transform: none; }
 .twod12.chat.ticker .tk-pips .hsep { height: 8px; } .twod12.chat.ticker .tk-pips.sm .hsep { height: 6px; margin: 0 3px 0 4px; }
-.twod12-ap .hsep { height: 12px; margin: 0 2px 0 4px; }
 .classwin .cw-ally { color: #2f6b3a; } .classwin .cw-foe { color: #a8322f; } .classwin .cw-neutral { color: #6b6a60; }
 /* v0.0.246 (cards 1, Lucas): the area chips' footprint icons (an Emanation, a Burst on a corner, a Line), the book links (a rule of the book: the Journal import comes later) */
 a.twod12-inline svg.areaic { display: inline-block; width: 1em; height: 1em; vertical-align: -0.15em; }

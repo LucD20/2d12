@@ -5,7 +5,7 @@
      2. Turn Dock (#twod12-dock, .twod12-dock) & End-of-Turn Chat Card (.twod12.chat.turnend)
      3. Right-Click Token HUD (#token-hud .twod12-hphud & .twod12-statuspal)
      4. 2d12 Tools Drawer (.twod12-toolbox)
-     5. The Encounter Score line in Foundry's combat tracker (.twod12-escore, v0.0.600)
+     5. The Combat tab (.twod12-ctw, v0.0.962), section 7
    100% --ui-* semantic tokens, zero hardcoded hexes, Dark & Light via tokens.css.
    ============================================================================ */
 
@@ -1137,26 +1137,6 @@
 .twod12-toolbox .tbx-go { flex: none; color: var(--ui-faint); font-size: 10.5px; }
 
 /* ============================================================================
-   5. THE ENCOUNTER SCORE (.twod12-escore; v0.0.600, Ch. 14): the GM's one line in
-   the combat tracker's header, "Encounter Score 61 · Deadly". Plain text; the band
-   word alone in color (a meaning: the Encounter Log's difficulty colors).
-   ============================================================================ */
-.twod12-escore {
-  flex: 0 0 100%;
-  width: 100%;
-  margin: 2px 0;
-  font-size: 12px;
-  line-height: 1.3;
-  text-align: center;
-}
-.twod12-escore b { font-weight: 700; }
-.twod12-escore .es-band { font-weight: 700; }
-.twod12-escore .es-band.is-good { color: var(--ui-ok-ink); }
-.twod12-escore .es-band.is-gold { color: var(--ui-gold); }
-.twod12-escore .es-band.is-warn { color: var(--ui-warn-ink); }
-.twod12-escore .es-band.is-bad { color: var(--ui-bane); }
-
-/* ============================================================================
    6. SYSTEM SETTINGS ACCORDIONS (.t12-set-*; Option A): collapsible category
    sections, live search + scope/reload filters, and inline World/Client +
    Instant/Reload badges inside Foundry's SettingsConfig 2d12 tab.
@@ -1460,3 +1440,119 @@
 .twod12-tests a.tc-clink:hover, .application.pickwin a.tc-clink:hover { border-color: var(--ui-gold); }
 .twod12-tests a.tc-clink i, .application.pickwin a.tc-clink i { font-size: .85em; opacity: .8; }
 
+/* ============================================================================
+   7. THE COMBAT TAB (.twod12-ctw; v0.0.962): Foundry's combat tracker in the look of the HUD's Order tab, docked in the sidebar and popped out
+   (design B of foundry/mockups/combat-tab; module/tracker.mjs, trackerview.mjs). The Order tab's rules (hud.css section 3b: rows, seals, badges,
+   marks, buttons) reach it through :is(.twod12-hud, .twod12-ctw); what is here is the tab's own layout. It reads the width of its own box, never
+   the page's. Foundry's parts stay in the container, hidden while .twod12-trk is on it. Classic: look-classic.css section 27.
+   ============================================================================ */
+.twod12-trk > :not(.twod12-ctw) { display: none !important; }   /* Foundry sets display on its parts by id */
+.twod12-trk.twod12-trk.twod12-trk { padding: 0; gap: 0; overflow: hidden; }
+.twod12-ctw { container: ct / inline-size; display: block; flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; }
+.twod12-trk:not(.window-content) > .twod12-ctw { min-height: 100%; }
+.twod12-ctw *, .twod12-ctw *::before { box-sizing: border-box; }
+.twod12-ctw .twod12-ct { height: 100%; padding: 6px 8px; font-size: 12.5px; background: var(--ui-bg); user-select: none; }
+.twod12-ctw .twod12-ct i.fa-solid { font-size: 11px; }
+.twod12-ctw .twod12-ct .tc-btn { width: auto; height: 22px; padding: 0 6px; font: 600 11.5px/20px var(--ui-font-body); }
+.twod12-ctw .twod12-ct .tc-btn.on { border-color: var(--ui-rule-gold); color: var(--ui-gold); }
+
+/* the header: the encounter line (GM), the Round line (the Order tab's), Momentum before the fight */
+.twod12-ct .ct-head { flex: none; }
+.twod12-ct .ct-enc { position: relative; display: flex; align-items: center; gap: 3px; padding-bottom: 4px; margin-bottom: 4px; border-bottom: 1px solid var(--ui-hairline); }
+.twod12-ct .ct-encn { padding: 0 3px; font: 600 12px/22px var(--ui-font-body); color: var(--ui-mute); white-space: nowrap; }
+.twod12-ct .ct-encn b { color: var(--ui-ink); }
+.twod12-ct .ct-encb { margin-left: auto; display: inline-flex; gap: 3px; }
+.twod12-ctw .twod12-ct .it-head { height: auto; min-height: 27px; padding-bottom: 4px; margin-bottom: 0; }
+.twod12-ctw .twod12-ct .it-round { font-size: 12px; }
+.twod12-ctw .twod12-ct .it-round b { font-size: 16px; }
+.twod12-ct .ct-turn { font: 600 11.5px/18px var(--ui-font-body); color: var(--ui-mute); }
+.twod12-ct .ct-prep { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--ui-hairline); }
+.twod12-ct .ct-mow { font: 600 12px/22px var(--ui-font-body); color: var(--ui-ink); }
+.twod12-ct .ct-mo { display: inline-flex; gap: 2px; }
+.twod12-ctw .twod12-ct .ct-mo .tc-btn { width: 22px; padding: 0; justify-content: center; }
+.twod12-ctw .twod12-ct .ct-mo .tc-btn.on { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); border-color: var(--ui-rule-gold); }
+.twod12-ct .ct-mot { margin-left: auto; font: 400 11.5px/22px var(--ui-font-body); color: var(--ui-mute); white-space: nowrap; }
+/* the gear's menu */
+.twod12-ct .ct-menu { position: absolute; right: 0; top: 25px; z-index: 6; min-width: 150px; padding: 3px 0; border: 1px solid var(--ui-border); background: var(--ui-panel); box-shadow: 0 4px 12px color-mix(in srgb, var(--ui-bg) 70%, transparent); }
+.twod12-ctw .ct-menu button { display: block; width: 100%; height: auto; min-height: 0; margin: 0; padding: 3px 10px; border: 0; border-radius: 0; background: none; box-shadow: none; font: 400 12.5px/18px var(--ui-font-body); color: var(--ui-ink); text-align: left; cursor: pointer; }
+.twod12-ctw .ct-menu button:hover { background: var(--ui-hover); }
+
+/* the list: the real order; a row has two lines (portrait with its seal, name, badges, marks; side, Vigor and Resolve, Effects); the acting row a third */
+.twod12-ct .ct-body { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ui-border) transparent; }
+.twod12-ctw .twod12-ct .it-row { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; grid-template-areas: "por name bdg marks" "por sub sub fx"; gap: 0 7px; min-height: 0; padding: 5px 4px 5px 6px; border-left-width: 3px; }
+.twod12-ctw .twod12-ct .it-row > .tp-seal { grid-area: por; align-self: end; justify-self: end; z-index: 2; margin: 0 0 -3px; }
+.twod12-ctw .twod12-ct .it-row .it-por { grid-area: por; width: 30px; height: 30px; justify-self: start; }
+.twod12-ctw .twod12-ct .it-row .it-name { grid-area: name; font: 600 12.5px/18px var(--ui-font-body); }
+.twod12-ctw .twod12-ct .it-row :is(.tp-marks, .ct-unfold) { grid-area: marks; justify-self: end; }
+.twod12-ctw .twod12-ct .it-row.sel { background: var(--ui-hover); }
+.twod12-ctw .twod12-ct .tp-seal { min-width: 21px; height: 17px; font: 700 11.5px/17px var(--ui-font-body); }
+.twod12-ctw .twod12-ct .tp-seal.none { line-height: 15px; }
+.twod12-ct .ct-bdg { grid-area: bdg; display: inline-flex; align-items: center; gap: 2px; }
+.twod12-ct .ct-frz { padding: 0 3px; border: 1px dashed var(--ui-ap-ink); border-radius: var(--ui-radius-sm); font: 700 10px/13px var(--ui-font-body); color: var(--ui-ap-ink); }
+.twod12-ctw .twod12-ct .frozen .tp-marks .hm-ap i { border-style: dashed; border-color: var(--ui-ap-ink); }
+.twod12-ct .ct-sub { grid-area: sub; display: flex; align-items: center; gap: 8px; min-width: 0; font: 600 11.5px/16px var(--ui-font-body); color: var(--ui-mute); white-space: nowrap; }
+.twod12-ct .d1 .ct-sidew { color: var(--ui-ok-ink); }
+.twod12-ct .dm1 .ct-sidew { color: var(--ui-vig-ink); }
+.twod12-ct .defeated .ct-sidew { color: var(--ui-mute); }
+.twod12-ct .ct-res { font: 400 11.5px/16px var(--ui-font-body); color: var(--ui-mute); white-space: nowrap; }
+.twod12-ct .ct-res b { font-weight: 700; color: var(--ui-vig-ink); }
+.twod12-ct .ct-res.r b { color: var(--ui-res-ink); }
+.twod12-ct .ct-up { font-weight: 400; }
+.twod12-ct .ct-fx { grid-area: fx; justify-self: end; display: inline-flex; align-items: center; gap: 2px; color: var(--ui-mute); }
+.twod12-ct .ct-fxi { flex: none; width: 14px; height: 14px; border: 0; }
+.twod12-ct i.ct-fxi { background: currentColor; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+.twod12-ct .ct-fxn { font: 700 10.5px/14px var(--ui-font-body); }
+.twod12-ct .ct-x { color: var(--ui-mute); font-weight: 600; }
+.twod12-ctw .twod12-ct .ct-unfold { width: 22px; height: 18px; min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: var(--ui-mute); cursor: pointer; box-shadow: none; }
+/* an initiative to roll or being typed */
+.twod12-ctw .twod12-ct button.ct-roll { display: inline-flex; align-items: center; justify-content: center; width: auto; min-height: 0; margin: 0 0 -3px; cursor: pointer; color: var(--ui-gold); box-shadow: none; }
+.twod12-ctw .twod12-ct input.ct-type { width: 32px; height: 19px; min-height: 0; padding: 0; border: 1px solid var(--ui-rule-gold); background: var(--ui-panel); color: var(--ui-ink); font: 700 11.5px/17px var(--ui-font-body); text-align: center; -moz-appearance: textfield; appearance: textfield; }
+.twod12-ct input::-webkit-outer-spin-button, .twod12-ct input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* the acting creature: the same row, open */
+.twod12-ctw .twod12-ct .it-big { display: grid; grid-template-columns: 40px auto minmax(0, 1fr) auto; grid-template-areas: "por name name marks" "por side bigx bigx" "move move move btns"; gap: 0 7px; align-items: center; width: auto; margin: 0; padding: 6px 4px 7px 6px; border-right: 0; border-left: 3px solid var(--ui-rule-gold); border-bottom: 1px solid var(--ui-hairline); background: color-mix(in srgb, var(--ui-rule-gold) 9%, transparent); text-align: left; }
+.twod12-ctw .twod12-ct .it-big .tp-por { grid-area: por; width: 30px; height: 30px; }
+.twod12-ctw .twod12-ct .it-big .tp-name { grid-area: name; font: 700 13.5px/18px var(--ui-font-body); }
+.twod12-ctw .twod12-ct .it-big .tp-band { grid-area: side; font: 700 11.5px/16px var(--ui-font-body); }
+.twod12-ctw .twod12-ct .it-big .tp-marks { grid-area: marks; justify-self: end; }
+.twod12-ct .ct-bigx { grid-area: bigx; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.twod12-ct .ct-bigx .ct-fx { margin-left: auto; }
+.twod12-ctw .twod12-ct .it-big .tp-move { grid-area: move; margin-top: 5px; font: 600 12.5px/24px var(--ui-font-body); }
+.twod12-ctw .twod12-ct .it-big .tp-move b { font-size: 13.5px; }
+.twod12-ctw .twod12-ct .it-big .tp-act-btns { grid-area: btns; width: auto; margin-top: 5px; gap: 4px; }
+.twod12-ctw .twod12-ct .it-big :is(.tp-swap, .tp-next) { width: auto; height: 24px; padding: 0 10px; font: 600 12.5px/22px var(--ui-font-body); }
+.twod12-ctw .twod12-ct .it-big .tp-next { flex: none; }
+
+/* the opened creature's tools: one more line in its row */
+.twod12-ct .ct-tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; padding: 6px 0 1px; cursor: default; }
+.twod12-ct .ct-tl { display: inline-flex; gap: 3px; }
+.twod12-ct .ct-ap { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; }
+.twod12-ct .ct-apw { margin-right: 2px; font: 700 11px/22px var(--ui-font-body); color: var(--ui-mute); }
+.twod12-ctw .twod12-ct .ct-ap .tc-btn { width: 20px; padding: 0; justify-content: center; }
+.twod12-ctw .twod12-ct .ct-ap input { width: 28px; height: 22px; min-height: 0; margin: 0; padding: 0; border: 1px solid var(--ui-btn-secondary-border); border-radius: var(--ui-radius-sm); background: var(--ui-panel); color: var(--ui-ink); font: 700 12.5px/20px var(--ui-font-body); text-align: center; -moz-appearance: textfield; appearance: textfield; }
+.twod12-ctw .twod12-ct .ct-rap { width: 22px; height: 22px; min-height: 0; margin: 0 0 0 3px; padding: 0; border: 1px solid var(--ui-btn-secondary-border); border-radius: var(--ui-radius-sm); background: var(--ui-btn-secondary-bg); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: none; }
+.twod12-ct .ct-det { flex: 0 0 100%; font: 400 11.5px/16px var(--ui-font-body); color: var(--ui-mute); }
+.twod12-ctw .twod12-ct :is(.acted, .gmhid) { opacity: 0.9; }   /* less faded than in the HUD: these rows hold numbers to read */
+.twod12-ctw .twod12-ct .defeated { opacity: 0.65; }
+.twod12-ctw .twod12-ct .tp-move.none { color: var(--ui-mute); }
+.twod12-ctw .twod12-ct .sel:is(.defeated, .acted, .gmhid) { opacity: 1; filter: none; }
+
+/* the footer (GM): the Encounter Score (Ch. 14, v0.0.600) and the Builder; the band's word alone in color */
+.twod12-ct .ct-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 5px; margin-top: 2px; border-top: 1px solid var(--ui-hairline); }
+.twod12-ctw .twod12-ct.gm .ct-body > :last-child { border-bottom-color: transparent; }   /* the footer's rule is the one line there */
+.twod12-ct .ct-score { font: 400 12px/22px var(--ui-font-body); color: var(--ui-ink); white-space: nowrap; }
+.twod12-ct .ct-score b, .twod12-ct .es-band { font-weight: 700; }
+.twod12-ct .es-band.is-good { color: var(--ui-ok-ink); }
+.twod12-ct .es-band.is-gold { color: var(--ui-gold); }
+.twod12-ct .es-band.is-warn { color: var(--ui-warn-ink); }
+.twod12-ct .es-band.is-bad { color: var(--ui-bane); }
+.twod12-ct .ct-none { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 28px 0 12px; }
+.twod12-ctw .twod12-ct .ct-none .tc-btn { height: 26px; padding: 0 12px; }
+
+/* by the box's own width: words from 400 px */
+@container ct (max-width: 399px) {
+  .twod12-ct :is(.ct-turn, .ct-w, .ct-mot) { display: none; }
+}
+@container ct (min-width: 400px) {
+  .twod12-ctw .twod12-ct { padding: 8px 12px; }
+}

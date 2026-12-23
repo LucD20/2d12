@@ -179,6 +179,21 @@ Expect: It unfolds the rest, then folds it.
 Do: Press Next.
 Expect: Her turn ends and the pane follows.
 
+### n962-combat-tab · v0.0.962 · The Combat tab like the Order tab
+Setup: The same fight, as the GM. Open the Combat tab in the sidebar.
+Do: Look at the list, then press Next a few times.
+Expect: One list in turn order. The acting creature's row is open, with Move, Swap and Next, and moves down the list.
+Do: Click the **Orc Warrior**'s row and press each button, then type 2 in its AP.
+Expect: Hide, Defeated, Ping and Target work. The AP squares show 2.
+Do: Right-click the row.
+Expect: Foundry's own menu opens for that creature.
+Do: Open a **Goblin Sneak**'s row, press Fold, then click the squad.
+Expect: The squad becomes one row, then opens again.
+Do: Double-click **Durgan**'s Initiative number and type 30.
+Expect: He moves to the top.
+Do: Press the gear.
+Expect: Tracker Settings, Roll All, Roll NPCs and Reset Initiative.
+
 ### n941-order-rows · v0.0.941 · A row acts like a plate
 Setup: The same fight (Turn order "In the HUD"), as the GM.
 Do: Click the **Orc Warrior**'s row.
@@ -330,6 +345,17 @@ Do: Press R until Level is chosen, then E until the height is 3 squares.
 Expect: "In empty air" is ticked, and the bar says "1 Bane".
 Do: Click "In empty air" off, then on again, and press Place.
 Expect: The Bane goes and comes back. The roll window lists "In empty air", and the targets gain 1 Boon.
+
+### n962-combat-window · v0.0.962 · The Combat window and before the fight
+Setup: The same scene, as the GM, in the Classic look. End the encounter, then open the Combat tab.
+Do: Press New Encounter, add the three tokens and press Init.
+Expect: Momentum 0 to 4, Init 3 and Begin are at the top. Init opens the Initiative window.
+Do: Right-click the Combat icon in the sidebar.
+Expect: The same list opens in a window with the bronze frame. Only our list shows, with nothing of Foundry's above or below it.
+Do: Drag the window's corner to make it larger.
+Expect: It resizes, and the list fills it.
+Do: Begin, then change the AP in the window.
+Expect: The sidebar's tab changes too.
 
 ## Watch: Aveline and Durgan
 

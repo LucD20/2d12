@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" class="twod12-type">
+<head>
+<meta charset="utf-8">
+<title>The Combat tab in both looks</title>
+<!-- The Combat tab: the live module/tracker.mjs on a stand-in for Foundry (tracker.mjs beside this page). The looks check (shoot.mjs) and test clicks. -->
+<link rel="stylesheet" href="../../twod12/styles/system.css">
+<link rel="stylesheet" href="../../twod12/styles/theme.css">
+<link rel="stylesheet" href="../../twod12/styles/tokens.css">
+<link rel="stylesheet" href="../../twod12/styles/primitives.css">
+<link rel="stylesheet" href="../../twod12/styles/cards-chat.css">
+<link rel="stylesheet" href="../../twod12/styles/stack.css">
+<link rel="stylesheet" href="../../twod12/styles/items-dialogs.css">
+<link rel="stylesheet" href="../../twod12/styles/actor-sheets.css">
+<link rel="stylesheet" href="../../twod12/styles/hud.css">
+<link rel="stylesheet" href="../../twod12/styles/chrome.css">
+<link rel="stylesheet" href="../../twod12/styles/overlays.css">
+<link rel="stylesheet" href="../../twod12/styles/look-classic-tokens.css">
+<link rel="stylesheet" href="../../twod12/styles/look-classic.css">
+<style>
+/* Foundry's own frames, drawn from memory: the sidebar (300 px) and a window */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #2b2f2a; font-family: "Source Sans 3", sans-serif; padding: 12px; width: max-content; }
+body.theme-light { background: #8d9485; }
+#board { display: flex; gap: 14px; align-items: flex-start; }
+.mk-side { width: 300px; height: 660px; display: flex; flex-direction: column; }
+.mk-side > .foundry, .window-content > .foundry { display: flex; padding: 8px; color: #fff; }
+.application.mk-app { position: relative; display: flex; flex-direction: column; border: 1px solid #000; border-radius: 6px; background: var(--ui-bg); color: var(--ui-ink); overflow: hidden; }
+.application.mk-app > .window-header { flex: 0 0 32px; display: flex; align-items: center; padding: 0 10px; background: #000; color: #f0f0e0; font-size: 14px; }
+:where(.mk-app > .window-content) { flex: 1; min-height: 0; padding: 12px; }
+</style>
+</head>
+<body>
+<script type="module" src="tracker.mjs"></script>
+</body>
+</html>
