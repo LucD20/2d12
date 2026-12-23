@@ -180,13 +180,13 @@ def card(s, marks=None, anchor=True):
             + (f'<span class="ameta">{meta}{mk("meta")}</span>' if meta else '') + f'</{head_}>'
             + f'<div class="abody">{body}</div></{tag_}>')
 
-SAMPLE = ('Smite', 'Lay On Hands')   # the cards of "Reading an Action": a rolled Action with every part, and one with Versions (its blocks)
+SAMPLE = ('Basic Attack', 'Shove')   # the cards of "Reading an Action": a rolled Action with every part, and one with Versions (its blocks)
 def sample_card(cards):
     """Chapter 1's "Reading an Action": two cards of the book drawn with numbered markers (the chapter's text explains the numbers; no anchor: the
-    cards' own place is their class document). 1 the name; 2 Escalation, Frequency, cost; 3 the Flavor; 4 the traits; 5 Distance and Area;
+    cards' own place is Chapter 6). 1 the name; 2 Escalation, Frequency, cost; 3 the Flavor; 4 the traits; 5 Distance and Area;
     6 the Target; 7 the roll line; 8 the Tiers; 9 another labeled line; 10 a block's heading."""
     was, CLASSY['on'] = CLASSY['on'], False   # the sample never closes
-    a = card(CARDS.structure(cards[SAMPLE[0]]), dict(name=1, meta=2, flavor=3, traits=4, reach=5, target=6, labels={'Attack': 7, 'Save': 7, 'Tier 1': 8, 'Special': 9}), anchor=False)
+    a = card(CARDS.structure(cards[SAMPLE[0]]), dict(name=1, meta=2, flavor=3, traits=4, reach=5, target=6, labels={'Attack': 7, 'Save': 7, 'Tier 1': 8, 'Critical': 9}), anchor=False)
     b = card(CARDS.structure(cards[SAMPLE[1]]), dict(block=10), anchor=False)
     CLASSY['on'] = was
     return f'<div class="sample">{a}{b}</div>'

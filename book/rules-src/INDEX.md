@@ -4,10 +4,10 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
-| 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 28.7 | 329 |
-| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 44.1 | 427 |
-| 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 61.1 | 617 |
-| 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 15.0 | 248 |
+| 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 28.8 | 329 |
+| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 44.4 | 427 |
+| 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 61.6 | 620 |
+| 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 15.1 | 248 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 9.5 | 125 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 0.9 | 72 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 8.3 | 131 |
@@ -23,7 +23,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 2.1 | 56 |
 | 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.2 | 149 |
 | 19-weaponmaster.md | Weaponmaster | weaponmaster |  | 2.1 | 59 |
-| 20-kineticist.md | Kineticist | kineticist |  | 3.2 | 67 |
+| 20-kineticist.md | Kineticist | kineticist |  | 3.3 | 70 |
 | 21-witch.md | Witch | witch |  | 2.2 | 49 |
 | 22-talents.md | Playtest Talents | talents |  | 0.8 | 38 |
 
@@ -119,54 +119,54 @@ Open (to be decided) boxes: 367: "A trial rule."
 - 66:   ### Evade
 - 74:   ### Movement Modes
 - 82:     #### Climbing
-- 94:     #### Swimming
-- 99:     #### Flying
-- 104:     #### Burrowing
-- 109:     #### Teleporting
-- 114:   ### Solid Ground
-- 118:   ### Moving and Leaving Your Square
-- 134:   ### Corners
-- 142: ## Straight Line
-- 156: ## Forced Movement
-- 172:   ### Forced Movement and Height
-- 186:   ### Pushed
-- 199:   ### Pulled
-- 212:   ### Slid
-- 223:   ### Collision
-- 243: ## Reposition
-- 273:   ### Swapping Places
-- 279: ## Steadiness
-- 285: ## Difficult Terrain
-- 293: ## Hazardous Terrain
-- 316:   ### Deadly Hazards
-- 322: ## Obscuring Terrain
-- 339: ## Reach
-- 349:   ### Weapon Range
-- 357:   ### Weapon Actions and Your Weapon
-- 361: ## Engaged
-- 371:   ### Ranged Combat While Engaged
-- 377: ## Flanking
-- 405: ## Line of Effect
-- 418: ## Cover
-- 438: ## Areas
-- 446:   ### Cover against an area
-- 450:   ### Emanation
-- 460:   ### Aura
-- 464:   ### Burst
-- 470:   ### Line
-- 495:   ### Trail
-- 502:   ### Other areas
-- 509: ## Light
-- 521:   ### Bright
-- 525:   ### Dim
-- 529:   ### Darkness
-- 533: ## Senses
-- 564:   ### Hiding
-- 582:   ### Sight Senses
-- 589:   ### Other Senses
-- 608:   ### Rules Every Sense Follows
+- 96:     #### Swimming
+- 101:     #### Flying
+- 106:     #### Burrowing
+- 111:     #### Teleporting
+- 116:   ### Solid Ground
+- 120:   ### Moving and Leaving Your Square
+- 136:   ### Corners
+- 144: ## Straight Line
+- 158: ## Forced Movement
+- 174:   ### Forced Movement and Height
+- 188:   ### Pushed
+- 201:   ### Pulled
+- 214:   ### Slid
+- 225:   ### Collision
+- 245: ## Reposition
+- 276:   ### Swapping Places
+- 282: ## Steadiness
+- 288: ## Difficult Terrain
+- 296: ## Hazardous Terrain
+- 319:   ### Deadly Hazards
+- 325: ## Obscuring Terrain
+- 342: ## Reach
+- 352:   ### Weapon Range
+- 360:   ### Weapon Actions and Your Weapon
+- 364: ## Engaged
+- 374:   ### Ranged Combat While Engaged
+- 380: ## Flanking
+- 408: ## Line of Effect
+- 421: ## Cover
+- 441: ## Areas
+- 449:   ### Cover against an area
+- 453:   ### Emanation
+- 463:   ### Aura
+- 467:   ### Burst
+- 473:   ### Line
+- 498:   ### Trail
+- 505:   ### Other areas
+- 512: ## Light
+- 524:   ### Bright
+- 528:   ### Dim
+- 532:   ### Darkness
+- 536: ## Senses
+- 567:   ### Hiding
+- 585:   ### Sight Senses
+- 592:   ### Other Senses
+- 611:   ### Rules Every Sense Follows
 
-Open (to be decided) boxes: 96: "Swimming, currents and holding your breath aren't written yet. Until t"; 101: "Flying isn't written yet: going up and down, ending a turn in the air,"; 106: "Burrowing isn't written yet: surfacing, submerging and underground For"; 111: "Teleporting isn't written yet: Line of Effect, Line of Sight and break"; 183: "Falling isn't written yet: what a creature moved over an edge does, an"; 415: "Targeting walls and objects, and hitting a creature behind a wall you "; 506: "Cones are not written yet (and Lines wider than 1 square)."
+Open (to be decided) boxes: 98: "Swimming, currents and holding your breath aren't written yet. Until t"; 103: "Flying isn't written yet: going up and down, ending a turn in the air,"; 108: "Burrowing isn't written yet: surfacing, submerging and underground For"; 113: "Teleporting isn't written yet: Line of Effect, Line of Sight and break"; 185: "Falling isn't written yet: what a creature moved over an edge does, an"; 418: "Targeting walls and objects, and hitting a creature behind a wall you "; 509: "Cones are not written yet (and Lines wider than 1 square)."
 
 ## 04-health.md: Chapter 4: Health
 
@@ -486,13 +486,15 @@ Action cards: Follow-Through (38, Weaponmaster Feature 1); Through the Press (48
 - 22: ## The Kineticist by Level
 - 28: ## Level 1
 - 30:   ### Gates
-- 44:   ### Channeling
-- 50:   ### Skill Talent
-- 54: ## The Gates
-- 56:   ### Earth Gate
-- 62:   ### Fire Gate
+- 47:   ### Channeling
+- 53:   ### Skill Talent
+- 57: ## The Gates
+- 59:   ### Earth Gate
+- 65:   ### Fire Gate
 
-Action cards: Channel Elements (48, Kineticist Feature 1, At-will); Elemental Blast (Earth) (58, Kineticist Feature 1, At-will); Living Stone (60, Kineticist Feature 1); Elemental Blast (Fire) (64, Kineticist Feature 1, At-will); Heat Haze (66, Kineticist Feature 1, Encounter)
+Action cards: Channel Elements (51, Kineticist Feature 1, At-will); Elemental Blast (Earth) (61, Kineticist Feature 1, At-will); Living Stone (63, Kineticist Feature 1); Elemental Blast (Fire) (67, Kineticist Feature 1, At-will); Heat Haze (69, Kineticist Feature 1, Encounter)
+
+Open (to be decided) boxes: 37: "The Air and Water Gates are not written yet: for now, open the Earth G"
 
 ## 21-witch.md: Witch
 

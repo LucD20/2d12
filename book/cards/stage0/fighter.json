@@ -52,7 +52,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "Your Charge requires only **2 squares** (instead of 3) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter the space of an enemy that isn't Bloodied, or end in another creature's space). On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on Tier 3 if it is Bloodied)."
+     "text": "Your Charge requires only **2 squares** and **Speed 2** (instead of 3 for both) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter the space of an enemy that isn't Bloodied, or end in another creature's space). On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on Tier 3 if it is Bloodied)."
     }
    ]
   },

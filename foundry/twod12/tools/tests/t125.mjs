@@ -37,7 +37,7 @@ console.log("Round, used at the end of the order (round 1, turn 2), new round st
 const src = n => fs.readFileSync(ROOT + n, "utf8");
 const combat = src("module/combat.mjs"), basic = src("module/basic.mjs"), content = src("tools/content.mjs"), main = src("module/twod12.mjs"), car = src("module/carousel.mjs");
 console.log("no swap while Down:", combat.includes("is Down and can't swap initiative"), "| AP over the most only when edited:", combat.includes('why === "edited" ? want : Math.min(want, Math.max(apMax(c), from))'), "| tracker shows the most:", car.includes("marksHtml({ ap, max: Math.max(apShownMax(c), 1)") && fs.readFileSync(new URL("../../module/hudview.mjs", import.meta.url), "utf8").includes("Math.max(max + slowed, ap)"));
-console.log("Reload is [Handle, Weapon]:", JSON.stringify(BD.reload.traits) === '["handle","weapon"]', "| Slowed and Quickened conditions:", content.includes('cond("Slowed"') && content.includes('cond("Quickened"') && main.includes('["slowed", ') && main.includes('["quickened", '));
+console.log("Reload is [Handle, Signature, Weapon]:", JSON.stringify(BD.reload.traits) === '["handle","signature","weapon"]', "| Slowed and Quickened conditions:", content.includes('cond("Slowed"') && content.includes('cond("Quickened"') && main.includes('["slowed", ') && main.includes('["quickened", '));
 console.log("Imperiled: Slowed 1:", content.includes("you are Slowed 1 for that turn"), "| Immobilized: 1 AP [Move] (v0.0.224):", content.includes("by spending 1 AP [Move]"));
 // v0.0.409 (pack F2): the redesigned Smite is an Encounter Action; Binding Light is the Paladin's Round weapon Strike
 // v0.0.412: Reaping Sweep left with the Greatsword; Seizing Cut is the Arming Sword's Technique

@@ -13,7 +13,7 @@
 8. **Skills.** Spend your skill points and write your two Knowledge subjects (see [[Skill Points]]).
 
 > [!tbd]
-> Starting gear and prices are not written yet: for now the GM and the player agree on a new character's weapons; each class lists its Starting Armor.
+> Starting gear and prices are not written yet: for now the GM and the player agree on a new character's weapons and armor.
 
 ### The Four Attributes
 
@@ -28,9 +28,9 @@ Each [[The Skills|skill]] names two of them, the two ways of doing it. A card or
 
 ## Classes
 
-Your class gives you Attribute increases, a **high** and a **low Health value** with their Stage steps (used for your Health Pool), a **Rally** value (used for Rally Points), a **Speed Modifier**, an **Arms Modifier** and a **Power Modifier**, **Defense points**, and your starting [[Armor|armor]].
+Your class gives you Attribute increases, a **high** and a **low Health value** with their Stage steps (used for your Health Pool), a **Rally** value (used for Rally Points), a **Speed Modifier**, an **Arms Modifier** and a **Power Modifier**, and **Defense points**.
 
-When you pick your class, you choose its Attribute increases when they say "or", and the order of its Modifiers. These choices can't be changed later.
+When you pick your class, you choose its Attribute increases when they say "or", and the order of its Modifiers when the class doesn't fix it. These choices can't be changed later.
 
 Each class is written in its own document.
 
@@ -41,7 +41,7 @@ Some classes give you one or both of these at level 1:
 - A **Hallmark Action**: a choice of two Actions; you take one, and the other is not yours.
 - A **Hallmark Reaction**: a choice of two Reactions, the same way.
 
-**A caster class** gives no Hallmark Reaction: its Reactions are spells. It also gives no Power Basic attack (see [[Basic Attack]]).
+**A caster class** gives no Hallmark Reaction: its Reactions are spells.
 
 ### Leveling Up
 
@@ -96,7 +96,7 @@ Each of your class's Attribute increases goes to a different Attribute. A folk's
 
 ### Arms, Power and Signature Modifiers
 
-Your class gives you two **Modifier values**: **+2 and +1** at level 1. One is your **Arms Modifier**, which [[Arms]] Actions roll (a blow, a shot, a throw); the other is your **Power Modifier**, which [[Power]] Actions roll. You choose which is which. They don't come from your Attributes, and your Attributes don't change them.
+Your class gives you two **Modifier values**: **+2 and +1** at level 1. One is your **Arms Modifier**, which [[Arms]] Actions roll (a blow, a shot, a throw); the other is your **Power Modifier**, which [[Power]] Actions roll. **You choose which is which, unless your class fixes them:** its Modifiers line then names each value (such as "Arms +2, Power +1"). They don't come from your Attributes, and your Attributes don't change them.
 
 They grow with your [[Stages|Stage]]: at **Stage 1** (level 4) add +1 to the one you choose, at **Stage 3** (level 12) +1 to both. A Modifier is never above +4.
 

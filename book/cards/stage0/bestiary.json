@@ -878,7 +878,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "It climbs at 1 square per square (not Difficult Terrain), can Evade while climbing and fights without penalty on a wall. Its Climb Checks are Favored, and on a Tier 1 it holds its place instead of falling."
+     "text": "It climbs at 1 square per square (not Difficult Terrain), can Evade while climbing, and climbing doesn't make its Actions Doomed. Its Climb Checks are Favored."
     }
    ],
    "foundry": {

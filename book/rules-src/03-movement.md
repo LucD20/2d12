@@ -87,7 +87,9 @@ Ladders, ropes, rough walls, trees and low ledges need no Check: climb them as p
 
 Sheer, slick or overhanging surfaces use the [[Climb]] Action (1 AP, Move, Handle): an Athletics Check against a DC set by the GM, usually 13.
 
-A creature with the **Climb** Feature climbs at **1 square per square** (not Difficult Terrain), can [[Evade]] while climbing and fights without penalty on a wall. Its [[Climb]] Checks are Favored, and on a Tier 1 it holds its place instead of falling.
+**While you are climbing, your Actions are Doomed**, except the [[Climb]] Action. You are climbing while you hold on to a surface (a wall, a rope, a ladder, a tree) instead of standing on something.
+
+A creature with the **Climb** Feature climbs at **1 square per square** (not Difficult Terrain), can [[Evade]] while climbing, and climbing doesn't make its Actions Doomed. Its [[Climb]] Checks are Favored.
 
 A creature Pushed, Pulled or Slid off a surface it is climbing falls (see [[Forced Movement]]).
 
@@ -248,7 +250,8 @@ Reposition moves a creature of your choice along a path, but it isn't Forced Mov
 - It ignores Difficult Terrain.
 - It moves the creature along what it stands on, never up or down (see [[Forced Movement and Height]]).
 - Its value is reduced by the creature's [[Steadiness]].
-- It can't move a creature into Hazardous Terrain or a Deadly Hazard, though it can move the creature to a less advantageous position, for example into a flanked square.
+- It can't move a creature into a [[Hazardous Terrain]] it isn't already in, or into a Deadly Hazard. **A creature already inside an [HT] area can be moved from square to square within it:** the move triggers none of its patterns. A square that a second [HT] area also covers counts as entering that area, so it isn't allowed; nor is a square where the same area does something worse.
+- It can move the creature to a less advantageous position, for example into a flanked square.
 - It can't pass through creatures (a Prone, an Unconscious or a dead creature excepted: see [[Collision]]) or objects: it stops in the last legal square before one, without Collision damage. It can never make a creature end its movement inside another creature or an object.
 
 > [!example]
@@ -476,7 +479,7 @@ A **Line**, written with a value like **Line 10**, is a straight row of squares.
 
 **Aim** it at any square. Draw a segment from the center of the Point of Origin through the center of that square, and take one square per step along the segment's longer direction: at each step, the square whose center is nearest to the segment. The Line goes on past the square you aimed at until the next square would be farther from the Point of Origin than its value (counted like any distance: every second diagonal counts 2; for a Line with a Distance, the Point of Origin itself is the first square, so a Line 4 has 4 squares straight). Only those squares are the Line, never every square the segment touches. A Line 10 from you is 10 squares straight, 8 squares at a slope like 2 to 1 or 5 to 2, and 7 squares on a diagonal.
 
-- **Ties.** Where the segment passes exactly between two squares, choose a side before rolling: left or right, seen from above looking from the Point of Origin toward the square you aimed at. Every tie in that Line takes that side. A Line with no ties has nothing to choose. Both sides give the same number of squares, though not always the same shape.
+- **Ties.** Where the segment passes exactly between two squares, choose a side before rolling: left or right, seen from above looking from the Point of Origin toward the square you aimed at. Every tie in that Line takes that side. A Line with no ties has nothing to choose. The two sides can differ in shape, and sometimes by one square: a Line 8 at a slope of 2 to 1 has 7 squares on one side and 6 on the other.
 - **Larger creatures.** A creature bigger than Medium starting a Line with no Distance starts it from one of the squares of its space on the side it aims toward.
 - **Walls.** A Line stops at the first square it can't enter (a wall or a solid obstacle): the squares behind it are not part of the Line. This matters for a Line that stays on the map, or Hazardous Terrain.
 - **Height.** A Line is 1 square high unless the Action says otherwise: it doesn't reach a creature flying above its squares.

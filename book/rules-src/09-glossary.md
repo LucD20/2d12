@@ -25,7 +25,7 @@
 | [[Attribute DCs\|**Attribute DC**]] | 11 + an Attribute with its Stage increases, named by it: Body DC, Mind DC, Appeal DC, Instinct DC. What an Attribute Action rolls against, and the DC of a Save set by an Attribute. |
 | [[Areas\|**Aura**]] | An area that follows its origin, written like Aura 2. You gain its effect when you enter it. |
 | [[Boons and Banes\|**Bane, Boon**]] | Subtract or add 1 to a roll; they cancel each other. Named ones count up to 2 of each name; after cancelling, at most 4 count. They never make a roll Favored or Doomed. |
-| [[Basic Attack\|**Basic Attack**]] | The Basic Action every PC has: a Strike with the weapon you wield ([V] 1d4! / 1[W] + [Mod] / 1[W] + 1[D] + [Mod]; Critical: [V] 1d10!). Your class adds a line to it and gives you a Power Basic attack (a caster class gives none); an NPC has its own Basic attacks. |
+| [[Basic Attack\|**Basic Attack**]] | The Basic Action every PC has: a Strike with the weapon you wield ([V] 1d4! / 1[W] + [Mod] / 1[W] + 1[D] + [Mod]; Critical: [V] 1d10!). Your class adds a line to it; an NPC has its own Basic attacks. |
 | [[Barehanded\|**Barehanded**]] | A weapon property: it can't be disarmed and uses no hand, but needs a free hand. |
 | [[An NPC's Basic attacks\|**Basic attack**]] | An NPC's own attack: 1 AP, At-will. Every NPC has two by default (a melee and a ranged one, or one against each Defense), sharing one At-will count; its Tier 1 deals nothing unless its card says so. |
 | [[Blinded\|**Blinded**]] | You can't see: heard creatures are Hidden to you; your Rolls are Doomed, except Saves and [Unsighted] Actions. |
@@ -40,7 +40,7 @@
 | [[Checks\|**Check**]] | A roll of one Attribute Modifier against a DC (13 unless stated); a skill Check adds a skill. |
 | [[Class Traits\|**Class trait**]] | A trait with a class's name, on every Action the class gives. It has no rules of its own: other rules and features refer to it. |
 | [[Senses\|**Clear**]] | You perceive the creature well: no penalty either way. |
-| [[Climbing\|**Climb**]] | A Move, Handle Basic Action (1 AP): an Athletics Check against a GM DC (usually 13) for sheer surfaces or pulling yourself up from a ledge. Easy climbs need no Check (2 squares per square in an Advance). |
+| [[Climbing\|**Climb**]] | A Move, Handle Basic Action (1 AP): an Athletics Check against a GM DC (usually 13) for sheer surfaces or pulling yourself up from a ledge. Easy climbs need no Check (2 squares per square in an Advance). While you climb, your other Actions are Doomed. |
 | [[Collision\|**Collision**]] | Where a Forced Movement stops when something blocks the destination the origin chose; the unused squares hurt. Nothing collides with a Prone, an Unconscious or a dead creature: the movement passes through its space. Such a creature, when moved, still collides; a creature the Action just killed is still moved. |
 | [[Building an encounter\|**Combat Value (CV)**]] | What an NPC counts for in an encounter: Minion 30, Grunt 50, Standard 100, Elite 200. The [[The Encounter Score\|Encounter Score]] turns it into a fight's difficulty. |
 | [[Concealable\|**Concealable**]] | A weapon property: Stealth Checks to hide this weapon on your person are Favored. |
@@ -176,7 +176,7 @@
 | [[Puncture\|**Puncture**]] | A weapon property with a value and an armor material (Puncture 3 (Mail)): damage from its Strikes ignores that much Guard of a target that wears that material. |
 | [[Pushed\|**Pushed**]] | Forced Movement away from the origin, up to its value, inside a 45° cone. |
 | [[Quickened\|**Quickened**]] | A condition with a value: you gain that many AP when your turn starts, and can hold that many more; a card that gives it always says how long it lasts. |
-| [[Raise Shield\|**Raise Shield**]] | A Basic Action (Turn, 1 AP, [Weapon]): while wielding a Shield weapon, increase your Armor Defense by its Shield value for 1 round (ends early if you stop wielding it). |
+| [[Raise Shield\|**Raise Shield**]] | A Basic Action (Turn, 1 AP, [Weapon]): while wielding a Shield weapon, gain its Shield value as a bonus to Armor Defense (Item) for 1 round (ends early if you stop wielding it). |
 | [[Rally Points\|**Rally Point**]] | Removes damage equal to a third of your Health Pool (rounded up). Steel Yourself can't be used while Down or Unconscious. |
 | [[Weapon Range\|**Range**]] | How far a weapon reaches, melee weapons included: normal / far (1 Bane) / maximum (2 Banes). |
 | [[Ranged Combat While Engaged\|**Ranged Combat While Engaged**]] | Using a [Ranged] Action while Engaged: the roll is Doomed. Against a creature Engaged with someone else: 1 Bane (Field) (not with an Area). |
@@ -191,7 +191,7 @@
 | [[Reload (property)\|**Reload**]] | A weapon property: a Reload Shot needs a reload afterwards. |
 | [[Reload (property)\|**Reload Shot**]] | A Favored shot with a Reload weapon whose damage adds 1[D]; the weapon must be reloaded after it. |
 | [[Relocate (property)\|**Relocate (property)**]] | A weapon property: you can use the Relocate Basic Action while wielding this weapon without needing a free hand. |
-| [[Reposition\|**Reposition**]] | Moving a creature along a path you choose, up to its value, within your Reach the whole way. Not Forced Movement: it never passes through creatures, never enters hazards, and needs Line of Effect. |
+| [[Reposition\|**Reposition**]] | Moving a creature along a path you choose, up to its value, within your Reach the whole way. Not Forced Movement: it never passes through creatures, never enters a hazard the creature isn't already in, and needs Line of Effect. |
 | [[Requirements\|**Requirements**]] | What you need to use an Action. |
 | [[Resistance, Weakness and Immunity\|**Resistance**]] | Resistance (subtype) N: each Action's damage of that subtype, both pools together, is reduced by N once (minimum 0). |
 | [[Health Pool\|**Resolve, Vigor**]] | The two thresholds of your Health Pool: your class's high and low Health values (you choose which is which), your folk's bonuses, and the Stage steps. |

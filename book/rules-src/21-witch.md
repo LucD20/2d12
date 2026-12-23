@@ -17,7 +17,7 @@
 <div class="sbr"><span class="lbl">Magic</span><span>one Path and two Schools at rank 1</span></div>
 </div>
 
-The Witch is a debuff caster who layers conditions on key enemies and keeps them running. You open with [[Hexing Stare]] or turn a regular spell into a hex with [[Lay a Hex]], then use [[Hold the Hex]] to extend active hexes while you keep Line of Effect. Once a round, [[Feed on Misery]] adds damage to a spell against a target that already suffers from a condition. As a caster class, you have no Hallmark Reaction and no Power Basic attack (see [[Hallmarks]]); your spells fill those roles.
+The Witch is a debuff caster who layers conditions on key enemies and keeps them running. You open with [[Hexing Stare]] or turn a regular spell into a hex with [[Lay a Hex]], then use [[Hold the Hex]] to extend active hexes while you keep Line of Effect. Once a round, [[Feed on Misery]] adds damage to a spell against a target that already suffers from a condition. As a caster class, you have no Hallmark Reaction (see [[Hallmarks]]); your spells fill that role.
 
 ## The Witch by Level
 
@@ -29,7 +29,7 @@ The Witch is a debuff caster who layers conditions on key enemies and keeps them
 
 ### Magic
 
-You start at rank 1 in one Path and two Schools, so you know **three spells** (see [[Getting Magic]]): choose them from [[The First Spells]].
+You start at rank 1 in one Path and two Schools of your choice, so you know **three spells** (see [[Getting Magic]]): choose them from [[The First Spells]].
 
 ### Hexes
 

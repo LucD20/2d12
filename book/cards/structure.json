@@ -4895,8 +4895,7 @@
    "strike",
    "focus",
    "magical",
-   "spell",
-   "innate"
+   "spell"
   ],
   "cost": "1 AP",
   "body": [
@@ -5800,7 +5799,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "Your Armor Defense increases by your shield's Shield value for 1 round. This bonus ends early if you stop wielding the shield."
+    "text": "You gain a bonus to Armor Defense (Item) equal to your shield's Shield value for 1 round. It ends early if you stop wielding the shield."
    }
   ],
   "blocks": [],
@@ -6013,7 +6012,8 @@
   "target": "You, or one ally within Reach, holding a weapon that must be Reloaded",
   "traits": [
    "weapon",
-   "handle"
+   "handle",
+   "signature"
   ],
   "cost": "1 AP",
   "body": [
@@ -6023,7 +6023,7 @@
    },
    {
     "label": "Attack",
-    "text": "Arms vs. DC 13"
+    "text": "Signature vs. DC 13"
    },
    {
     "label": "Tier 1",
@@ -7419,7 +7419,7 @@
    },
    {
     "label": "Effect",
-    "text": "The next [Fire, Spell] Action you use this turn deals [V] 1d8! Fi more for each Fireblood stack you have, to one of its targets of your choice (chosen before any roll or Save), on every Tier that deals damage; an Action with no Tiers deals it to one creature its damage hits when you use it (if it hits no creature when used, the extra dice fizzle). Then you lose all your stacks. If you use no [Fire, Spell] Action by the end of this turn, you lose 1 stack instead."
+    "text": "The next [Fire, Spell] Action you use this turn deals [V] 1d8! Fi more for each Fireblood stack you have, to one of its targets of your choice (chosen before any roll or Save), on every Tier that deals damage; an Action with no Tiers deals it to one creature its damage hits when you use it (if it hits no creature when used, the extra dice fizzle). Once that Action resolves, you lose all your stacks. If you use no [Fire, Spell] Action by the end of this turn, you lose 1 stack instead."
    }
   ],
   "blocks": [],
@@ -7866,7 +7866,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "Your Charge requires only **2 squares** (instead of 3) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter the space of an enemy that isn't Bloodied, or end in another creature's space). On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on Tier 3 if it is Bloodied)."
+    "text": "Your Charge requires only **2 squares** and **Speed 2** (instead of 3 for both) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter the space of an enemy that isn't Bloodied, or end in another creature's space). On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on Tier 3 if it is Bloodied)."
    }
   ],
   "blocks": [],

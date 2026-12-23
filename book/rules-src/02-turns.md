@@ -60,7 +60,7 @@ AP you haven't spent when your turn ends are lost: they don't add to the AP you 
 
 ### A Turn With 0 AP
 
-If you have 0 AP when your turn starts (after any [[Quickened]] AP gained at the start of the turn), the turn still starts and ends as usual (what happens at its start and at its end still happens, and you regain your AP at its end), but you can't take any Action in it, not even a 0 AP Action.
+If you have 0 AP when your turn starts (after any [[Quickened]] AP gained at the start of the turn), the turn still starts and ends as usual (what happens at its start and at its end still happens, and you regain your AP at its end), but you can't take any Action in it, not even a 0 AP Action or a 0R Reaction. A [[Last Gasp]] that costs 0R is the exception.
 
 ### Losing and Gaining Action Points
 
@@ -121,7 +121,7 @@ Each moment has two points: an Interrupt happens at the first, before it; a Trig
 
 ### A Reaction's Target
 
-Every Reaction has a Target line, and its Interrupt or Trigger is written about **the target**. The creature whose Action sets the Reaction off is the **triggering creature**.
+Every Reaction has a Target line, and its Interrupt or Trigger is written about **the target**. The creature whose Action sets the Reaction off is the **triggering creature**. When no creature's Action did (an ally goes Down from its Lingering or from a hazard), there is none, and a Reaction that targets it can't be used.
 
 **To use a Reaction** you need [[Line of Effect]] to its target, as for every Action. You must also **perceive** the target and the triggering creature (see [[Senses]]): Hidden is enough; Unsensed is not. A [[Last Gasp]] Reaction is the exception: its user needn't perceive the creature that took it Down. Another creature the Interrupt or Trigger names needs neither: for "A Goblin ally goes Down" you perceive the creature that put it Down, not the fallen goblin.
 
@@ -284,7 +284,7 @@ For example, Jacob has +1 to every Defense (Support) and +1 AD (Field): his Armo
 **At most 4 on one value.** After the name limits, bonuses and penalties to a Defense, your Speed or your Steadiness change it by at most 4 either way, as at most 4 Boons or Banes count on a roll. An armor's drawbacks are penalties (Bulky is a penalty). Not counted in the 4: **Item** bonuses (below), an effect that **increases** a value, a condition's own value and wearing no armor (its −2 is part of your Armor Defense). Attributes have no such limit.
 
 > [!example]
-> Nick has +1 AD from his shield's Action, +1 from a spell, +2 AD (Support) from two allies' different cards and +1 from a Talent: +5, so his Armor Defense rises by 4.
+> Nick has +2 AD from a spell, +2 AD (Support) from two allies' different cards and +1 from a Talent: +5, so his Armor Defense rises by 4. The +1 AD (Item) of his raised shield isn't counted in the 4: his Armor Defense rises by 5 in all.
 
 **A card can say otherwise.** For example, a card that marks a creature can let several of its users mark the same one. Chris and Krysta both mark the same orc: it is marked by Chris and marked by Krysta, and each mark counts for its own user.
 
@@ -369,7 +369,7 @@ An effect that lasts a number of rounds counts down by 1 at the end of the initi
 
 A condition with a value can last **Fading**: it counts down like an effect that lasts as many rounds as its value (see [[Rounds]]), and **its value goes down by 1 at each count.** At 0, the condition ends. Vulnerable 2 (Fading) gives 2 Boons for a round, then 1 for a round.
 
-If a creature gets a condition it already has, the higher value stays, with its own duration.
+If a creature gets a condition it already has, each keeps its own countdown and only the higher value applies at any moment (see [[Stacking]]).
 
 ### End of Turn
 

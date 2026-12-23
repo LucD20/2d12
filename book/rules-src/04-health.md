@@ -219,7 +219,7 @@ When you become Dying for the first time in an encounter, roll on the Dying Tabl
 
 After this check, you may choose to stop fighting and fall Unconscious.
 
-If you take damage while you keep fighting, make a Body Check if it was Vigor damage, or a Mind Check if it was Resolve damage:
+If you take damage while you keep fighting, make a Body Check if it was Vigor damage, or a Mind Check if it was Resolve damage. If one Action or effect deals you both, make one Check, for the higher damage; on a tie, you choose which:
 
 | Roll | Result |
 |---|---|

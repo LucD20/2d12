@@ -12,12 +12,12 @@
 <div class="sbr"><span class="lbl">Health</span><span>high 24, low 12</span></div>
 <div class="sbr"><span class="lbl">Rally</span><span>5</span></div>
 <div class="sbr"><span class="lbl">Speed Modifier</span><span>+0</span></div>
-<div class="sbr"><span class="lbl">Modifiers</span><span>+2 and +1</span></div>
+<div class="sbr"><span class="lbl">Modifiers</span><span>Power +2, Arms +1</span></div>
 <div class="sbr"><span class="lbl">Defense points</span><span>1</span></div>
 <div class="sbr"><span class="lbl">Magic</span><span>Fire rank 1 and one School of your choice at rank 1</span></div>
 </div>
 
-The Fire Sorcerer is a ranged caster who builds and releases heat. Casting fire spells charges your [[Fireblood]], letting you choose when to unleash extra burn with [[Stoke]] while staying immune to your own flames. As a caster class, you have no Hallmark Reaction and no Power Basic attack (see [[Hallmarks]]); your spells fill those roles.
+The Fire Sorcerer is a ranged caster who builds and releases heat. Casting fire spells charges your [[Fireblood]], letting you choose when to unleash extra burn with [[Stoke]] while staying immune to your own flames. As a caster class, you have no Hallmark Reaction (see [[Hallmarks]]); your spells fill that role.
 
 ## The Fire Bloodline by Level
 

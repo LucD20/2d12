@@ -44,7 +44,7 @@ There are six Schools.
 
 Your class, or a Talent, **opens** Paths and Schools for you, at rank 1 each.
 
-**You know one spell for each rank you have,** in Paths and Schools together: with Fire 2 and Evocation 1, you know three. Each time you gain a rank, choose a spell whose ranks you meet. Spells a class or a feature gives you by name, such as an [[Innate]] spell, don't count toward this number.
+**You know one spell for each rank you have,** in Paths and Schools together: with Fire 2 and Evocation 1, you know three. Each time you gain a rank, choose a spell whose ranks you meet; if there is none, the choice waits until there is one. Spells a class or a feature gives you by name, such as an [[Innate]] spell, don't count toward this number.
 
 > [!tbd]
 > There is no way yet to replace a spell you know. The Talents that open a Path or a School are not written yet.
