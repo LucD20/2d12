@@ -387,8 +387,8 @@
    "name": "4. Party 1 vs Ash Cult",
    "items": [
     {
-     "id": "n936-dock-place",
-     "v": "v0.0.936",
+     "id": "n937-dock-place",
+     "v": "v0.0.937",
      "title": "The turn strip above the chat's input, on every tab",
      "do": "Start a fight with **Ragde (level 1)** against an **Ash Templar**, on his turn. With the sidebar on the Chat tab, look at the turn strip (\"Ragde's Turn\"). Switch the sidebar to the Actors tab, then collapse the sidebar, then open it on Chat again. Then pop the chat out (its popout button) and close the popout.",
      "expect": "On every tab and with the sidebar collapsed, the strip sits right above the chat's input, as wide as it, wherever Foundry draws the input (in the sidebar, or floating beside the sidebar's tabs), never in mid-air above the HUD. A new chat card still shows above the strip, not under it. With the chat popped out, the strip floats at the right above the HUD, and comes back above the input when the popout closes. If it is anywhere else: `await game.twod12.dockInfo()` in the console (F12) and send its line with a screenshot.",

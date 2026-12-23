@@ -203,7 +203,7 @@ const opened = () => { try { return !!game.settings.get(F, "turnDockOpen"); } ca
  * notifications area, when the sidebar is collapsed or on another tab). In the sidebar the log gets room at its bottom so no message hides under it.
  */
 const visible = el => { if (!el?.getBoundingClientRect) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; };
-// v0.0.936 (Lucas's screenshots on v0.0.935: the sidebar on the Actors tab, the strip floating beside the sidebar's tabs above the HUD while
+// v0.0.937 (Lucas's screenshots on v0.0.935: the sidebar on the Actors tab, the strip floating beside the sidebar's tabs above the HUD while
 // the chat's input sat at the bottom right): V14's input is a rich-text editor that Foundry moves between the sidebar, the popout and the
 // notifications area and redraws often, so it is no longer looked up by V13's ids alone. Any visible part of it (the editor, its form, a
 // roll-mode button) leads to the block around it (inputBlock), and the strip sits above that block wherever it is; it floats only when no
@@ -214,7 +214,7 @@ const COLUMNS = "#chat, #chat-notifications, #sidebar, #sidebar-content, #sideba
 const CARDS = ".chat-message, .message, [data-message-id]";
 const domRead = p => ({ column: !p.matches || p.matches(COLUMNS), card: !!p.querySelector?.(CARDS), top: p.getBoundingClientRect?.().top ?? 0 });
 /**
- * Pure (v0.0.936): the chat input's block from one of its parts: the widest ancestor that still sits in the screen's lower part (top at or
+ * Pure (v0.0.937): the chat input's block from one of its parts: the widest ancestor that still sits in the screen's lower part (top at or
  * below a third of H), holds no chat card (the log, the new messages) and is not a column of the interface (the chat's section, the
  * notifications area, the sidebar). read(p) says of an ancestor whether it is a column, whether it holds a card, and its top.
  */
@@ -309,7 +309,7 @@ export function placeDock() {
   // v0.0.371 (Lucas: "while the chat is collapsed, the dock appears at the top"): not on the chat's input while the sidebar is collapsed, nor
   // when the input is measured somewhere absurd (an animation, a hidden floating input). v0.0.597 (playtest 20: Lucas plays with the chat
   // closed and saw the tracker only as the End of Turn line): then it floats at the right, above the HUD, so the turn can be followed
-  // v0.0.936: the collapsed sidebar no longer forces the float (see chatInput)
+  // v0.0.937: the collapsed sidebar no longer forces the float (see chatInput)
   const form = chatInput();
   if (!form || form.getBoundingClientRect().top < window.innerHeight / 3) { floatDock(dock); return; }
   dock.classList.remove("floating");
@@ -323,7 +323,7 @@ export function placeDock() {
   liftNotes(form, form.closest("#sidebar") ? 0 : hgt);
 }
 const placeSoon = perFrame(placeDock);
-// v0.0.936: the areas the input moves between (and the input's block itself) watched for their size: a redraw places the strip again
+// v0.0.937: the areas the input moves between (and the input's block itself) watched for their size: a redraw places the strip again
 const watched = new WeakSet();
 let areaRO = null;
 function watchAreas() {
@@ -440,12 +440,12 @@ export function registerTurnDock({ pendingSteps: ps } = {}) {
   // registered at ready (twod12.mjs): the chat and the Journal tab are already drawn
   if (typeof document !== "undefined") { try { ensureTurnButtons(); const j = document.querySelector("#journal"); if (j) journalExport(j); } catch (e) { /* drawn on their next render */ } drawSoon(); }
   // v0.0.363: the dock follows the chat input (the sidebar opened, closed or on another tab, the window resized)
-  // v0.0.936: a second late try (V14 moves the input after the tab's animation), and the areas it moves between watched for their size
+  // v0.0.937: a second late try (V14 moves the input after the tab's animation), and the areas it moves between watched for their size
   for (const h of ["collapseSidebar", "changeSidebarTab", "renderSidebar", "renderChatLog", "controlToken"]) Hooks.on(h, () => { placeSoon(); setTimeout(placeDock, 450); setTimeout(placeDock, 1200); watchAreas(); });   // v0.0.597: controlToken (the HUD under a floating dock shows or hides)
   if (typeof window !== "undefined") window.addEventListener("resize", placeSoon);
   if (typeof document !== "undefined") watchAreas();
   // v0.0.364: Foundry redraws the chat's buttons on its own (a part of the chat, the input moving to the floating area): watch for them.
-  // v0.0.936: and the input itself, wherever a part of it appears or goes: the strip follows
+  // v0.0.937: and the input itself, wherever a part of it appears or goes: the strip follows
   const isPart = n => n.nodeType === 1 && (n.matches?.(INPUT_PARTS) || n.querySelector?.(INPUT_PARTS));
   if (typeof MutationObserver !== "undefined" && typeof document !== "undefined") new MutationObserver(muts => {
     if (muts.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.matches?.('[data-action="export"]') || n.querySelector?.('[data-action="export"]'))))) turnButtonsSoon();
