@@ -8,7 +8,10 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 ## THE MAGIC CHAPTER: ITS SOURCE IS READY (Claude, 2026-12-22; nothing in the book changed)
 
 - [x] **(`magic-rules-draft.md` rewritten; `decided.md`, `magic-design.md` section 7)** Decisions 1 to 143 read against today's chapters, the class pages and the newest branches (`pack-kineticist-doc`, `pack-light-sheet`). Each rule is marked as in the book, to write, or waiting.
-- [ ] **Five questions for Lucas** (`magic-rules-draft.md`, section 12): Save spells against Chapter 1; what pays for a Kineticist's Carry, Echo and Safe; what counts as using a Path or a School; whether an outside spell's Check is always rolled; the outside spells' name and the classes' pairs.
+- [x] **(magic-design 144 to 151, Lucas, 2026-12-23)** His answers: a rare spell can have several Paths or Schools; [Sustained] paid during the turn or at the regain; Save spells follow Chapter 1; what counts for Mastery; an outside spell's Check always rolled.
+- [ ] **The Kineticist's page, after `pack-kineticist-doc` is merged:** "You have no Schools, so a spare rank in the Path pays for any stretch, Carry, Echo and Safe included." (149)
+- [ ] **[Spell] brings [Magical] by default** (Lucas asked; Claude: yes): Chapter 7's sentence, the cards and Chapter 14's three spells stop printing it, Foundry's `effectiveActionTraits` adds it (Unbound Mind reads it).
+- [ ] **His to decide:** how many spells a caster knows (145); the spells outside a fight, their own session (146); names for Glamour and for the outside spells.
 - [ ] **Then the chapter,** after `pack-kineticist-doc` is merged (it adds seven spells to Chapter 10).
 
 ## KEEPING LOW-RANK SPELLS USEFUL, AND COSTING BENDS (Lucas, 2026-12-22; discussion, nothing in the book)

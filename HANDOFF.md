@@ -16,7 +16,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 - His checklist (`foundry/to-test.md`), Party 1's automation first (`foundry/party1-auto-plan.md`).
 - The shared Encounter and Daily uses (Zenith): his open answers (`book/rules-backlog.md`, "SHARED ENCOUNTER AND DAILY USES").
-- Magic: 5 questions, `magic-rules-draft.md`.
+- Magic: `magic-rules-draft.md`, section 12.
 - Much later: disarming a weapon (`book/bestiary-design.md`). Not yet: Bloodied / Strained cards, NPC Dominant Damage at Down (`book/rules-backlog.md`).
 
 ## Known to be broken or behind
