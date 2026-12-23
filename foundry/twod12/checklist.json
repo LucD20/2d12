@@ -323,6 +323,22 @@
      "rev": 1
     },
     {
+     "id": "n944-hud-thrown",
+     "v": "v0.0.944",
+     "title": "The Weapon line's name beside a Thrown weapon's Range",
+     "do": "Select **Kaela (level 1)** (her Dirk in hand). In the Token HUD's Actions tab, look at the Weapon group's Basic Attack line; hover it. Open her sheet's Actions tab and look at the Basic Attack row's Distance.",
+     "expect": "The HUD line reads \"Basic Attack\" then \"[V] 1 sq. · thrown 4 / 8 / 12\"; its stamps show on the hover and nothing moves. The sheet's row still reads \"Weapon (1 sq., thrown 4 / 8 / 12 sq.)\".",
+     "rev": 1
+    },
+    {
+     "id": "n944-hud-two-weapons",
+     "v": "v0.0.944",
+     "title": "Two weapons in hand: each Range once, the main hand first",
+     "do": "Give **Sylwen (level 1)** her Dirk in the off hand with the Recurve Bow in the main hand (the Gear tab's 1H buttons). Look at the HUD's Basic Attack line. Regrip to swap the hands and look again. Then give **Tobin (level 1)** a second Dirk from the compendium, both in hand.",
+     "expect": "Sylwen's line reads \"6 / 12 / 18 sq.\" first, then \"1 sq. · thrown 4 / 8 / 12\", cut with an ellipsis if the column is narrow, her name whole; after the Regrip the Dirk's part comes first. Tobin's line reads \"1 sq. · thrown 4 / 8 / 12\" once.",
+     "rev": 1
+    },
+    {
      "id": "n866-hud",
      "v": "v0.0.942",
      "title": "The hit slash, the Mode card and the HUD's hover",

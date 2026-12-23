@@ -96,6 +96,8 @@ export function freeHandFor(weapons, id) {
 /** v0.0.208: the hand a weapon is in ("main", "off", "both"), or "" when it is not in hand. */
 export const handOf = (weapons, id) => handSlots(weapons).find(s => s.id === id)?.hand ?? "";
 export const HAND_LABEL = { main: "Main hand", off: "Off hand", both: "Both hands" };
+/** v0.0.944: weapons in the order the hands read them (main hand or both first, the off hand next, the rest as they came). all: every weapon of the creature. Pure. */
+export const mainHandFirst = (all, list) => { const rank = w => ({ main: 0, both: 0, off: 1 }[handOf(all, w?.id)] ?? 2); return (list ?? []).map((w, k) => ({ w, k })).sort((x, y) => rank(x.w) - rank(y.w) || x.k - y.k).map(x => x.w); };
 /** v0.0.211: a Two-handed weapon held in one hand (3 Banes on [Strike, Weapon] Actions): its hand button warns and offers Regrip. */
 export const oneHandedTwoHander = w => !!w?.system?.traits?.has?.("twohanded") && !!w.system.wielded && (Number(w.system.hands) || 1) < 2;
 const warnOf = (weapons, id) => oneHandedTwoHander((weapons ?? []).find(w => w.id === id));

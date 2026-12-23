@@ -89,6 +89,21 @@ export function vsShort(text) {
 
 /** A distance as the sheet shows it: a number reads as squares ("5 sq."); words stay; nothing is "—". */
 export const distanceShort = d => { const t = String(d ?? "").trim(); return !t ? "—" : /^\d+$/.test(t) ? `${t} sq.` : t; };
+/**
+ * v0.0.944 (Lucas, 2026-12-23, the HUD's Weapon line: "Weapon (1 sq., thrown 4 / 8 / 12 sq.)" pushed the Basic Attack's name out of its line):
+ * the HUD line's short form of a Weapon Action's Distance. The group's word already says "Weapon", so the wrapper of v0.0.880 goes, and a
+ * Thrown weapon reads "1 sq. · thrown 4 / 8 / 12" (thrown for a [Ranged] Action: "thrown 4 / 8 / 12"). Any other text is kept. Pure.
+ */
+export const shortWeaponDistance = t => {
+  const s = String(t ?? "").trim(), m = /^Weapon \((.*)\)$/.exec(s), inner = m ? m[1] : s;
+  const both = /^(.*?), thrown (.*?)( sq\.)?$/.exec(inner);
+  if (both) return `${both[1]} · thrown ${both[2]}`;
+  const thrown = /^(.*?) sq\., thrown$/.exec(inner);
+  if (thrown) return `thrown ${thrown[1]}`;
+  return inner;
+};
+/** v0.0.944 (Lucas: each distinct Range once, main hand first): the line's Distance from the texts of every weapon it could use, in hand order; "" with none. Pure. */
+export const hudWeaponDistances = texts => [...new Set((texts ?? []).flatMap(t => shortWeaponDistance(t).split(" · ")).filter(x => x && x !== "—"))].join(" · ");
 
 /**
  * Why a Basic Action can't be used now ("" when it can). key: the Basic Action's key (its basic flag). c: { freeHand, reloadWeapon, prone,

@@ -48,7 +48,7 @@ import { applyTab, durationText, dragData } from "./sheet-common.mjs";
 import { hoverOf, fxTipHtml, tipAttrs, renderSoon, logOnlyChange } from "./util.mjs";
 import { plainText, sentence } from "./fxrules.mjs";   // v0.0.772 (P2): the words of a built-in drawback
 import { effectWhat, itemRules, effectRules } from "./rulequery.mjs";
-import { WEAPON_WHERE, ARMOR_WHERE, weaponWhere, armorWhere, weaponMove, armorMove, handsFor, tierBoxes, handSlots, whereButtons, freeHandFor, useButtons, handOf, HAND_LABEL, handButtonsFor, freeHandButtons, oneHandedTwoHander } from "./loadout.mjs";
+import { mainHandFirst, WEAPON_WHERE, ARMOR_WHERE, weaponWhere, armorWhere, weaponMove, armorMove, handsFor, tierBoxes, handSlots, whereButtons, freeHandFor, useButtons, handOf, HAND_LABEL, handButtonsFor, freeHandButtons, oneHandedTwoHander } from "./loadout.mjs";
 import { ensureHandsFor, releaseOptions, applyRelease, applyRegrip } from "./hands.mjs";
 import { passiveSources, rungOf } from "./passives.mjs";
 import { weaponsFor, weaponCandidates, heldFirst, fistsOf, hasProp } from "./fists.mjs";
@@ -612,7 +612,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const a = this.actor, it = i.system, f = isFaded(a, i), out = unloadedWeapon(a, i);
     // v0.0.289 (PACK SHEET): the Fists' Distance is the Fists' own Range (it said "Weapon")
     const fistsRow = it.weaponUse === "fists" || i.getFlag("twod12", "basic") === "fists";
-    const weapon = a.items.get(i.getFlag("twod12", "weaponId")) ?? (fistsRow ? fistsOf(a) : null) ?? (it.traits?.has?.("weapon") ? (weaponsFor(a, i)[0] ?? null) : null);
+    const weapon = a.items.get(i.getFlag("twod12", "weaponId")) ?? (fistsRow ? fistsOf(a) : null) ?? (it.traits?.has?.("weapon") ? (mainHandFirst(a.itemTypes.weapon, heldFirst(weaponsFor(a, i)))[0] ?? null) : null);   // v0.0.944: the main hand's, as the roll dialog opens
     const aps = (it.versions ?? []).map(v => Number(v.ap) || 0);
     // On the row only Unloaded; what effects change shows on the card when the row is opened (v0.0.132).
     const chips = out ? [{ text: "Unloaded", cls: "down", why: `${out.name} must be reloaded first (Reload, 1 AP)` }] : [];

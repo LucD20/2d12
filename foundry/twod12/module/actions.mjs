@@ -17,7 +17,7 @@ import { rollTraits, saveDcOf, listedDefenses, signatureChoiceKey } from "./roll
 import { perceptionOf, perceive, youGain } from "./senses.mjs";
 import { parseArea, actsOnUser, costsR, TWOD12, poolTag, expandAsText, areaButton, areaConfigOf, autoChip } from "./config.mjs";
 import { weaponsFor, hasProp, heldFirst } from "./fists.mjs";
-import { handOf, HAND_LABEL, handBanes, weaponWhere, weaponMove } from "./loadout.mjs";
+import { handOf, HAND_LABEL, handBanes, weaponWhere, weaponMove, mainHandFirst } from "./loadout.mjs";
 import { isFists } from "./fists.mjs";   // v0.0.412: the hands' Banes
 import { isEngaged, engagedWith, engagedWithOther, areEnemies } from "./engaged.mjs";
 import { flankingMod } from "./flanking.mjs";
@@ -893,7 +893,7 @@ export async function useAction(actor, item, opts = {}) {
     if (held.length === 1) opts.weaponId = held[0].id;
     // v0.0.444 (Lucas, group 2: "instead of click -> choose weapon -> roll, it becomes click -> roll"): no "Which weapon?" window; the dialog
     // opens on the main hand's weapon and shows a Roll button for each held weapon that fits (opts.dual; rolldlg.mjs dualHtml)
-    else if (held.length > 1) { const all = actor.itemTypes?.weapon ?? [], rank = w => ({ main: 0, both: 0, off: 1 }[handOf(all, w.id)] ?? 2); const ord = [...held].sort((a, b) => rank(a) - rank(b)); opts.weaponId = ord[0].id; opts.dual = ord.map(w => w.id); }
+    else if (held.length > 1) { const ord = mainHandFirst(actor.itemTypes?.weapon ?? [], held); opts.weaponId = ord[0].id; opts.dual = ord.map(w => w.id); }   // v0.0.944: loadout.mjs mainHandFirst
   }
   const previewWeapon = linkedW ? actor.items.get(linkedW) : (candidates.find(w => w.id === opts.weaponId) ?? heldFirst(candidates)[0] ?? null);   // v0.0.208: the hand button's weapon
   // A Weapon Action takes Melee or Ranged from its weapon and how it is used (a Thrown weapon thrown is Ranged), and the weapon's Range

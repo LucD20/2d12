@@ -40,7 +40,7 @@ check("an Area's placement range doubles too", v?.system.distance === "8" && v.s
 const reach = J("effects/reach-spell.effect.json");
 check("Reach Spell ends when the spell is rolled (not through it)", !!reach.system.ends.theyUseAction && !reach.system.ends.theyUseAction.lastsThroughIt);
 check("the changed spell's card says so", reach.system.rules.some(r => r.what === "actionLine" && r.line === "Reach Spell: its Distance is doubled."));
-check("the HUD's Distance reads the change", /dist: hudDistance\(changedSys\(i\), /.test(src("module/hud.mjs")) && src("module/hud.mjs").includes("changedView(i, actionChangesFor(actor, i))"));
+check("the HUD's Distance reads the change", /dist: hudActionDistance\(actor, i, changedSys\(i\)\)/.test(src("module/hud.mjs")) && src("module/hud.mjs").includes("changedView(i, actionChangesFor(actor, i))"));
 
 console.log("--- 3. A card's state line by its Tier");
 const L = { strained: "On Tier 3, the target's Cover is reduced." };
