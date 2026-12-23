@@ -268,10 +268,11 @@ export function tokensInEmanation(tokens, n) {
   return tokensIn([...cells.values()]).filter(t => !ids.has(t.id) && t.actor && !t.document?.hidden);
 }
 
-function compute(shape, n, pos, { user = null, side = "left" } = {}) {
+/** The area at a spot (map pixels). known: the creatures it may snap to (the Area height window: those its viewer sees). */
+export function compute(shape, n, pos, { user = null, side = "left", known = knownTo } = {}) {
   if (shape === "line") return lineCompute(user, n, pos, side);
   if (shape === "emanation") {
-    const c = cellAt(pos), tk = tokensAt(c).filter(knownTo)[0] ?? null;   // v0.0.931: an unseen creature isn't snapped to (a hint)
+    const c = cellAt(pos), tk = tokensAt(c).filter(known)[0] ?? null;   // v0.0.931: an unseen creature isn't snapped to (a hint)
     const baseCells = tk ? tokenCells(tk) : [c];
     return { cells: emanationCells(baseCells, n), origin: tk, baseCells, point: tk ? spaceCenter(tk) : cellCenter(c.i, c.j) };
   }

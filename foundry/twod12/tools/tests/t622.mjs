@@ -53,7 +53,7 @@ console.log("--- never a hint of an unseen creature");
 const inv = tok("Unseen", 9, 8, 0, 1, { visible: false }), hid = tok("Hidden by the GM", 9, 9, 0, 1, { hidden: true });
 console.log("a player:", T.knownTo(gob), T.knownTo(inv), T.knownTo(hid)); game.user.isGM = true; console.log("the GM:", T.knownTo(inv), T.knownTo(hid)); game.user.isGM = false;
 const src = fs.readFileSync(ROOT + "module/template.mjs", "utf8");
-console.log("the notice and the bar name only known ones:", src.includes("reach.blocked.filter(knownTo).map(t => t.name)") && src.includes("reach.blocked.filter(knownTo).map(link)"), "| not snapped to:", src.includes("tokensAt(c).filter(knownTo)[0]"));
+console.log("the notice and the bar name only known ones:", src.includes("reach.blocked.filter(knownTo).map(t => t.name)") && src.includes("reach.blocked.filter(knownTo).map(link)"), "| not snapped to:", src.includes("tokensAt(c).filter(known)[0]") && src.includes("known = knownTo }"));
 
 console.log("--- the side view");
 const item = (t, status) => ({ ...A.creatureOf(t, T.tokenCells(t)), name: t.name, status });

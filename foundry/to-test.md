@@ -130,6 +130,22 @@ Rev: 3
 
 ## 3. Terrain, Ruler & Walls
 
+### n933-ah-eyes · v0.0.933 · The Area height window sees what your token sees
+Do: From a player's client, select **Kaela (level 1)** by a wall, with an **Orc Warrior** in the open and a **Goblin Sneak** behind the wall. Open Area height (2d12 Tools). Then walk Kaela past the wall's end, and open a door in it.
+Expect: The orc is on both maps; the squares behind the wall are dark and nothing says a goblin is there. Moving Kaela or opening the door changes the window at once, and the goblin appears when she can see it. If she only hears it, it is a "?" named "Heard".
+
+### n933-ah-hit · v0.0.933 · Who is hit, on the map and from the side
+Do: Set an **Orc Warrior**'s elevation to 3 squares and leave an **Ogre Chieftain** on the ground. With **Kaela (level 1)** selected, drag the area in the top map, press E and Q, drag it in the side view, click the orc in the list, then Center. Try Emanation on the orc and a Line.
+Expect: The list and the marks change while you drag. Clicking the orc moves the side view's cut to its row. An Emanation takes the orc's height; a Line starts at Kaela. Placing Blood Bloom at the same spot and height targets the same creatures. No target or area appears on the map from the window.
+
+### n933-ah-wall · v0.0.933 · Behind a wall
+Do: With **Kaela (level 1)** selected, drag the area behind a wall. Then put it on her side, by the end of a short wall that an **Orc Warrior** stands behind but that Kaela can see around.
+Expect: Behind the wall: red, "No Line of Effect to the Point of Origin.", nobody listed. In the second case the orc is "Blocked".
+
+### n933-ah-gm · v0.0.933 · The GM's window and its Snapshot
+Do: As GM, with no token selected, open Area height near a **Goblin Sneak** hidden from the players and an **Orc Warrior** they see. Press Snapshot.
+Expect: The window says "Seen by the GM: everyone." and shows both. The chat picture shows the orc and not the goblin, and its Hit line doesn't name the goblin.
+
 ### n931-area-height · v0.0.931 · Raising an area while placing it
 Do: In combat, set an **Orc Warrior**'s elevation to 3 squares, with a **Goblin Sneak** on the ground 2 squares from it. With **Kaela (level 1)** use Blood Bloom, aim between them, press E three times, then Q, then the bar's two buttons. Place it.
 Expect: The filled squares shrink as it goes up, inside a dashed edge. The side view sits over the bar and changes at once: who is Hit, Above or Below, and the Distance. The attack targets exactly those marked Hit. Q and E do nothing else in Foundry meanwhile.
