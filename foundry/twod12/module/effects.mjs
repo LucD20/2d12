@@ -8,7 +8,7 @@ import { fxTipHtml, hoverOf, perFrame, deleteEffects, esc, condPicHtml } from ".
 import { TWOD12 } from "./config.mjs";
 import { combatantOf } from "./combat.mjs";
 import { onceKey, onceBlocked, ignoredBy } from "./automation.mjs";
-import { bbCount, bbKey, bbAmount, BB_NAMES } from "./calc.mjs";
+import { bbCount, bbKey, bbAmount, BB_NAMES, saveTurned } from "./calc.mjs";
 import { bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
 import { diceAvg, normRule, normEnds, normIfAppliedAgain, evalFormula, refValues, capValue, givenValue, chosenBlock, endsSentence, sentence, plainText, whyNotWords, whenText } from "./fxrules.mjs";
 import { toSlug, slugOf, termClass } from "./facts.mjs";   // v0.0.426: Lingering keeps the higher average
@@ -280,6 +280,37 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
     }
   }
   return out;
+}
+
+/** The map's modifiers that are about one target, not about you (rollinput.mjs: that creature's box); with several targets their ids name it ("syn:cover|<actor uuid>"). */
+export const ONE_TARGET_SYN = new Set(["cover", "obscured", "obscured-you", "range", "long", "engaged-target", "flanking", "hidden-na", "obscured-na"]);
+const synKind = id => (String(id).startsWith("syn:") ? String(id).slice(4).split("|")[0] : "");
+/**
+ * v0.0.962 (book, Chapter 1, Save Actions): is this modifier of a roll the target's side? Its Cover and its "rolls against them" rules change only its
+ * own Save (saveTurnAround, saveRowMods add them there), and a creature Obscured to you adds nothing. The rest is yours, one target's or everyone's
+ * (a rule of yours that asks about the target, Flanking, range).
+ */
+export function theirSideOfSave(actor, id) {
+  const k = synKind(id);
+  if (k) return k === "cover" || k === "obscured";
+  const [owner, rest] = String(id).includes("|") ? String(id).split("|") : [null, String(id)];
+  if (!owner) return false;
+  const [eid, idx] = rest.split(":"), find = a => allEffects(a).find(e => e.id === eid) ?? a?.effects?.get?.(eid) ?? null;
+  let holder = null; try { holder = fromUuidSync(owner); } catch (e) { /* none */ }
+  return effectRules(find(holder?.actor ?? holder) ?? find(actor))?.[Number(idx)]?.whoseRolls === "againstThem";
+}
+/**
+ * What a Save Action's user gives the Saves (calc.mjs saveTurned), without the target's side: { boons, favored } for every target, and by: the targets
+ * for whom it differs ([{ uuid, boons, favored }], their token's uuid), because one of your own modifiers counts against them alone.
+ * targets: [{ uuid, actorUuid }]; hand: what the roll window adds for all ({ boons, banes, favored, doomed }).
+ */
+export function saveUserSide(actor, ids, extra = [], targets = [], hand = {}) {
+  const mine = (ids ?? []).filter(id => !theirSideOfSave(actor, id));
+  const ownerOf = id => { const s = String(id); return s.includes("|") ? s.split("|")[s.startsWith("syn:") ? 1 : 0] : ONE_TARGET_SYN.has(synKind(s)) ? "one" : null; };
+  const turn = list => { const f = resolveModifiers(actor, list, extra); return saveTurned(f.boons + (hand.boons ?? 0), f.banes + (hand.banes ?? 0), !!f.favored || !!hand.favored, !!f.doomed || !!hand.doomed); };
+  const all = turn(mine.filter(id => ownerOf(id) === null));
+  const by = targets.map(t => ({ uuid: t.uuid, ...turn(mine.filter(id => [null, "one", t.actorUuid].includes(ownerOf(id)))) })).filter(x => x.boons !== all.boons || x.favored !== all.favored);
+  return { ...all, by };
 }
 
 /** The name of the creature an Effect is aimed at (its uuid), for an n/a chip's reason; "the creature it is aimed at" when it can't be read. */

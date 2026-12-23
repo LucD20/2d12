@@ -4,7 +4,7 @@
 import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { apLessOf } from "./hooks.mjs";
 import { TWOD12, traitGroupOf, orderTraits, effectiveFrequency, FREQ_COLORS, distanceText, vsText, doomStatus, highlightText, weaponSubtypes } from "./config.mjs";
-import { modifierList } from "./effects.mjs";
+import { modifierList, theirSideOfSave, ONE_TARGET_SYN } from "./effects.mjs";
 import { bonusesNotNow, guardIgnoredBy } from "./bonus.mjs";
 import { isFaded } from "./usage.mjs";
 import { combatantOf, getAP, getRAP } from "./combat.mjs";
@@ -41,8 +41,10 @@ export function willingChips(actor, creatures, c = {}) {
 
 export { cleanLabel };
 
+/** v0.0.962: on a Save Action, the chips that are the target's side (its Cover, the effects on it): counted on its own Save (saveTargets below), never as your Banes. */
+export const markTheirs = (actor, chips) => { for (const x of chips) if (x.fx && theirSideOfSave(actor, x.fx)) x.theirs = true; return chips; };
 /** The kinds of synthetic modifiers that are about one target (the creature's box), not about you (the shared panel). */
-const TARGET_SYN = new Set(["cover", "obscured", "obscured-you", "range", "long", "engaged-target", "flanking", "hidden-na", "obscured-na"]);
+const TARGET_SYN = ONE_TARGET_SYN;
 // v0.0.297: cleanLabel moved to cardview.mjs (pure: the sheet card's "Your roll" strip uses it too); re-exported here
 const dcWord = info => (info?.defense === "armor" ? "AD" : info?.defense === "ward" ? "WD" : info?.defense === "vs" ? ({ body: "Bo", mind: "Mi", appeal: "Ap", instinct: "In" })[info.vs] ?? "DC" : "DC");
 
@@ -130,6 +132,7 @@ export async function rollDialogInput(c) {
   // Boons and Banes: your effects, the effects on the targets, and what the map gives (Flanking, Cover, range, Engaged, Obscured...)
   // the core rework A4: a Save Action shows the user's Boons and Banes too: its Banes left after cancelling give every target 1 Boon on its Save
   chips.push(...modChips([...modifierList(actor, c.dlgTraits, targetActors, null, { withDropped: true, newAction: c.newAction }), ...c.extraMods], creatures, !!c.multi));   // v0.0.649: and what it drops, with why
+  if (c.saveAct) markTheirs(actor, chips);
   // Favored and Doomed the roll already knows: your own (Unconscious) and the target's (Hidden, Hidden to it)
   const doom = doomStatus(actor);
   if (doom) chips.push({ id: "syn:doom", scope: "shared", row: "banes", kind: "doom", n: 1, label: doom, start: "on", tip: "" });

@@ -6,6 +6,13 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n962-save-cover · v0.0.962 · Cover on a Save Action is one creature's own
+Setup: **Kaela (level 1)**, an **Orc Warrior** and a **Goblin Sneak** 5 to 7 squares from her, with a low wall in front of the orc.
+Do: Place Blood Bloom so that both are in it and the wall is between its Point of Origin and the orc.
+Expect: "Their Saves": the orc has 2 Boons from Medium cover, the goblin none. "Your side" gives nothing.
+Do: Add 1 Bane under "Your side" and press Use.
+Expect: The orc's Save has 3 Boons and the goblin's 1, in the window and on the card.
+
 ### n922-class-rules · v0.0.922 · Class rules on the Class sheet
 Do: Open the **Kineticist** class item in View mode.
 Expect: A **Class rules** section stands between By Stage and By level, with Complexity, how it plays, Gates, and what Channel Elements and Elemental Blast do.

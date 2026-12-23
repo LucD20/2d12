@@ -1800,12 +1800,12 @@ export function saveExtraMods(cfg = {}, row = {}) {
     usedBoon += 1;
     out.push({ id: "syn:save:nl", name: cfg.nonlethal ? "Nonlethal Save" : "Lethal Save", boons: 1, banes: 0, match: true, where: "the user's choice", text: "" });
   }
-  const ub = Number(cfg.userBanes) || 0;
+  const mine = (cfg.userBy ?? []).find(x => x.uuid === row?.uuid), ub = Number(mine ? mine.boons : cfg.userBanes) || 0;   // v0.0.962: the user's own modifiers against this creature alone
+  usedBoon += Number(cfg.userBanes) || 0;
   if (ub > 0) {
-    usedBoon += ub;
     out.push({ id: "syn:save:ub", name: "The user's Banes, turned around", boons: ub, banes: 0, match: true, where: "the user's side", text: "" });
   }
-  if (cfg.userDoomed) out.push({ id: "syn:save:ud", name: "The user's Doomed, turned around", boons: 0, banes: 0, favored: true, match: true, where: "the user's side", text: "" });   // v0.0.536: the user's Doomed makes the Saves Favored
+  if (mine ? mine.favored : cfg.userDoomed) out.push({ id: "syn:save:ud", name: "The user's Doomed, turned around", boons: 0, banes: 0, favored: true, match: true, where: "the user's side", text: "" });   // v0.0.536: the user's Doomed makes the Saves Favored
   const remBoon = Math.max(0, (Number(cfg.boon) || 0) - usedBoon);
   const remBane = Math.max(0, (Number(cfg.bane) || 0) - usedBane);
   if (remBoon) out.push({ id: "syn:save:cfgb", name: cfg.source || "Action bonus", boons: remBoon, banes: 0, match: true });
