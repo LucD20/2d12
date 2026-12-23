@@ -1,0 +1,425 @@
+# Tested by code: checks that need nobody
+
+The checks that a headless test answers before every release (since v0.0.948; the rule: the head of `to-test.md`). Same format as `to-test.md`. The test of each is
+`foundry/twod12/tools/tests/checklist/<id>.mjs`, and `t636` runs them all; it fails when one is red or missing. When a card changes on purpose, change
+the text here and its test together. What only a screen can show about them is in a Watch group of `to-test.md`.
+
+## Tested by code
+
+### n922-class-rules · v0.0.922 · Class rules on the Class sheet
+Do: Open the **Kineticist** class item in View mode.
+Expect: A **Class rules** section stands between By Stage and By level, with Complexity, how it plays, Gates, and what Channel Elements and Elemental Blast do.
+Do: Switch it to Edit mode.
+Expect: The rich-text editor is still at the bottom.
+Do: Import a new **Ragde (level 1)** and look under By level.
+Expect: Features has Channel Elements; Earth Gate has Elemental Blast (Earth) and Living Stone; Fire Gate has Elemental Blast (Fire) and Heat Haze.
+
+### n936-classes · v0.0.936 · The Weaponmaster in creation; level 1 only
+Do: Create a character (New character) with **Weaponmaster**, pressing nothing but the choices.
+Expect: Body +1 and Instinct +1. It asks for Weapon Training (Master of One or Jack of Trades), 2 of 4 Fundamentals and a Skill Talent. Its Modifiers are fixed at Arms +2, Power +1.
+Do: Create one with **Sorcerer: Fire Bloodline**.
+Expect: Its Modifiers are fixed at Power +2, Arms +1.
+Do: Open the **Paladin** and **Archer** class items.
+Expect: Neither shows anything at level 2 or higher.
+Do: Give **Aveline (level 1)** level 2.
+Expect: She gains no card.
+
+### n933-ah-wall · v0.0.933 · Behind a wall
+Do: With **Kaela (level 1)** selected, drag the area behind a wall.
+Expect: Red, "No Line of Effect to the Point of Origin.", and nobody listed.
+Do: Put it on her side, by the end of a short wall that an **Orc Warrior** stands behind but that Kaela can see around.
+Expect: The orc is "Blocked".
+
+### n933-ah-gm · v0.0.933 · The GM's window and its Snapshot
+Do: As GM, with no token selected, open Area height near a **Goblin Sneak** hidden from the players and an **Orc Warrior** they see.
+Expect: The window says "Seen by the GM: everyone." and shows both.
+Do: Press Snapshot.
+Expect: The chat picture shows the orc and not the goblin, and its Hit line doesn't name the goblin.
+
+### n931-area-wall · v0.0.931 · Line of Effect to the Point of Origin
+Setup: **Kaela (level 1)** next to a wall.
+Do: Aim Blood Bloom behind the wall and click.
+Expect: Red, "No Line of Effect to the Point of Origin.", and the click places nothing.
+Do: Aim at a corner on her side and click.
+Expect: It places.
+Do: Repeat with her Leaning at the wall's end.
+Expect: She can also place where her Leaning corner reaches.
+
+### n931-area-unseen · v0.0.931 · No hint of an unseen creature
+Setup: On a player's client, **Kaela (level 1)**, a **Goblin Sneak** the player can't see and an **Orc Warrior** they can.
+Do: Aim Blood Bloom at squares holding both.
+Expect: The bar and the side view count only the orc, and the mouse doesn't snap to the goblin.
+Do: Place it.
+Expect: Both are affected.
+
+### n831-cuir-terrain · v0.0.831 · Cuir Bouilli's Evade pays for Difficult Terrain after its first square
+Setup: Press Stage (it also makes the Difficult Terrain), or give **Sylwen (level 1)** the Cuir Bouilli (worn, in place of her Buff Coat) next to an area of Difficult Terrain at least 2 squares deep. In combat.
+Do: On her turn, use her Evade's 2 AP Version from the HUD (half her Speed: 3 squares) and drag her 2 squares into it, one at a time.
+Expect: The first square of Difficult Terrain costs 1 of the Evade's squares and the second costs 2. The ruler and the Evade's bar agree.
+Do: On her next turn use it again, but move her 1 square along the terrain's edge first, then 1 square into it.
+Expect: 1 square of the Evade is left.
+Do: Drag her 1 square deeper.
+Expect: Refused: "Evade has 1 square left".
+Rev: 2
+
+### armor-cuir-bouilli · v0.0.880 · Cuir Bouilli: an Evade into Difficult Terrain, in combat
+Setup: Press Stage (it also makes the Difficult Terrain), or give **Sylwen (level 1)** the Cuir Bouilli (worn, in place of her Buff Coat). In a combat, on her turn, next to Difficult Terrain. If a step fails, paste `game.combat.combatant.getFlag("twod12","ignoreTerrain")` after clicking Evade.
+Do: Use Evade from the HUD and enter the Difficult Terrain.
+Expect: The Evade's area shows that square at no extra, and she can end there.
+Do: Advance through it.
+Expect: The Advance pays as usual.
+Do: Take the armor off and use Evade again.
+Expect: The Evade can't enter it.
+Rev: 3
+
+### log-map · v0.0.773 · The Encounter Log's JSON carries the fight's map
+Setup: A square-grid scene with a wall through a few squares, a wall drawn exactly on a grid line, a solid Tile and a Difficult Terrain region.
+Do: Start a combat with **Kaela (level 1)** and the **Goblin Sneak**, move each once and end the combat.
+Expect: No console error when the fight ends.
+Do: Open the Encounter Log, pick that fight in its list, open the Export tab, click JSON (beside Analysis Bundle and Classic Short), then Copy.
+Expect: Near the end of the JSON there is a "map" with "grid": text rows the size of the scene plus a border of "#", "#" on the squares the wall passes through and under the Tile, "~" on the Difficult Terrain, "." elsewhere.
+Do: Read its "walls".
+Expect: Every wall is listed. The one on a grid line has no "#" in the grid (that is expected).
+Do: Copy the JSON during a live combat.
+Expect: The same map is there.
+Do: Do it once on a gridless scene.
+Expect: There is no "map" and nothing breaks.
+Rev: 3
+
+### n944-hud-thrown · v0.0.944 · The Weapon line's name beside a Thrown weapon's Range
+Setup: Select **Kaela (level 1)** (her Dirk in hand).
+Do: In the Token HUD's Actions tab, look at the Weapon group's Basic Attack line.
+Expect: It reads "Basic Attack" then "[V] 1 sq. · thrown 4 / 8 / 12".
+Do: Hover it.
+Expect: Its stamps show and nothing moves.
+Do: Open her sheet's Actions tab and look at the Basic Attack row's Distance.
+Expect: It still reads "Weapon (1 sq., thrown 4 / 8 / 12 sq.)".
+
+### n944-hud-two-weapons · v0.0.944 · Two weapons in hand: each Range once, the main hand first
+Do: Give **Sylwen (level 1)** her Dirk in the off hand with the Recurve Bow in the main hand (the Gear tab's 1H buttons), and look at the HUD's Basic Attack line.
+Expect: It reads "6 / 12 / 18 sq." first, then "1 sq. · thrown 4 / 8 / 12", cut with an ellipsis if the column is narrow, the Action's name whole.
+Do: Regrip to swap the hands and look again.
+Expect: The Dirk's part comes first.
+Do: Give **Tobin (level 1)** a second Dirk from the compendium, both in hand, and look at his line.
+Expect: It reads "1 sq. · thrown 4 / 8 / 12" once.
+
+### n873-brutish-grip · v0.0.873 · Brutish Grip: Shove and Trip with both hands full, rolled with Signature
+Setup: Give **Thaugrim (level 1)** Brutish Grip in his class window and a weapon in each hand (or one in both), next to an enemy.
+Do: Use Shove.
+Expect: No Release question. The dialog has "Roll · Body" and "Roll · Signature vs. Body".
+Do: Use Trip.
+Expect: No Release question. The dialog also has "Signature vs. Instinct".
+Do: Roll one of them with Signature.
+Expect: The roll uses his Signature Modifier against the Defense on the button, and adds nothing to the damage.
+
+### n867-hold-the-hex · v0.0.936 · Hold the Hex extends everything one Witch Action gave
+Setup: **Tirza (level 1)** has Riled the **Ash Acolyte** with Hexing Stare, then used Lay a Hex and Frays of Sleep on it (a Tier 1: Exhausted 1 and less damage).
+Do: Use Hold the Hex on it and press Extend.
+Expect: The window asks "Which Action?" and lists Hexing Stare and Frays of Sleep with what each gave.
+Do: Pick Frays of Sleep.
+Expect: Both of its effects show one more round, Riled doesn't, and the card names both.
+Do: Next round, use Hold the Hex on it again and press Extend.
+Expect: Only Hexing Stare's Riled can be extended, if it is still there. With nothing left, a warning says everything was already extended once.
+Do: Later, move Tirza behind a wall (no Line of Effect to it).
+Expect: A line for each extension says it ends.
+Rev: 2
+
+### n879-borrowed-pace · v0.0.942 · Borrowed Pace: the Speed cap, the copied Prone, the +1 Speed
+Setup: A started combat.
+Do: Have **Tirza (level 1)** cast Borrowed Pace on a **Wolf** (Speed 7) until it rolls Tier 1.
+Expect: The Wolf gains only Borrowed Pace (Bound), no Hindered. Tirza has Borrowed Pace (Pace) and 1 more Speed. The Wolf's Speed equals her new Speed.
+Do: Make Tirza Prone (Token HUD).
+Expect: The Wolf becomes Prone.
+Do: Give Tirza Hindered for 1 round.
+Expect: The Wolf is Hindered for 1 round, and its Speed follows hers.
+Do: Make Tirza Bloodied.
+Expect: Both Effects end.
+Do: Cast it on an **Orc Warrior** (Speed 5, no faster than her) until Tier 1.
+Expect: Tirza gets no +1 Speed.
+Do: Watch any Tier 2 or 3 you got on the way.
+Expect: On Tier 2 there is no copy; on Tier 3, nothing.
+Rev: 1
+
+### n863-mind-needle-exposed · v0.0.942 · Mind Needle's Strained line lowers the target's Cover
+Setup: Press Stage, or drop **Mind Needle** on **Tirza (level 1)** and make a **Goblin Sneak** behind Medium Cover Strained.
+Do: Get a Tier 3 on the goblin with Tirza's Mind Needle and press the Strained line's "reduced by 1 level" button.
+Expect: The goblin gains Mind Needle (Exposed) until the end of the turn.
+Do: Roll **Ragde (level 1)**'s Elemental Blast at it.
+Expect: His roll shows Low Cover (one level lower, naming Mind Needle (Exposed)).
+Do: Roll Tirza's Mind Needle at it again.
+Expect: Her own roll still sees Medium Cover.
+Rev: 1
+
+### n863-feed-on-misery · v0.0.942 · Feed on Misery adds 1d4! once a round
+Setup: Press Stage, or drop **Mind Needle** on **Tirza (level 1)**.
+Do: Hit a Riled **Goblin Sneak** with Mind Needle and press Damage.
+Expect: Feed on Misery is a line under Extras, not ticked.
+Do: Tick it.
+Expect: It adds 1d4! [R] Psychic.
+Do: Hit the goblin again the same round and look at Extras.
+Expect: The line warns that it was used this round.
+Do: In a new round, hit a goblin whose only condition is Empowered.
+Expect: The window has no such line.
+Do: Hit one under Crooked Step's curse.
+Expect: The window has the line.
+Rev: 3
+
+### n864-frays-less-damage · v0.0.942 · Frays of Sleep weakens every Strike, and Exhausted works on an NPC
+Setup: With **Tirza (level 1)**, cast Frays of Sleep on an **Orc Warrior** until it gets Tier 1 on its Mind Save.
+Do: Open the orc's sheet and click Speed.
+Expect: The breakdown lists "Exhausted −1" under the Base, and the total is the Speed shown.
+Do: Click Speed on its Token HUD.
+Expect: The same breakdown and total.
+Rev: 1
+
+### n938-climbing · v0.0.938 · Climbing makes Actions Doomed
+Setup: In a combat, choose Climb as the movement of **Sylwen (level 1)**'s token (Token HUD).
+Do: Open Basic Attack's roll window on an **Orc Warrior**, and in it "The roll".
+Expect: It shows "Climbing (Doomed)", on.
+Do: Open the Climb Action's roll window.
+Expect: It has no such chip.
+Do: Drop the **Climb** Feature on her and open Basic Attack's window again.
+Expect: The chip is gone.
+Do: Remove the Feature, set her movement back to Walk and open Basic Attack's window.
+Expect: No such chip.
+
+### n938-shield-item · v0.0.938 · Raise Shield is an Item bonus
+Do: Give **Durgan (level 1)** a **Round Shield** in his off hand, use Raise Shield, then hover or open his Armor Defense on the sheet.
+Expect: It is higher by his shield's value.
+Do: Open the Raised Shield Effect.
+Expect: It reads "+1 bonus to Armor Defense (Item)".
+
+### n938-fading-twice · v0.0.938 · A Fading condition that comes twice
+Setup: A combat, on the turn of **Kaela (level 1)**.
+Do: Put Vulnerable 2 (Fading) on an **Orc Warrior**, then Vulnerable 1 for 3 rounds.
+Expect: The orc has both. Vulnerable 2 counts: rolls against it have 2 Boons, never 3.
+Do: End turns until Kaela's next turn has ended.
+Expect: Both are at 1, and it gives 1 Boon.
+Do: End turns for two more rounds.
+Expect: The Fading one ends first; the other stays until its third round ends.
+
+### n938-dying-both-pools · v0.0.938 · Dying, and a hit on both pools
+Setup: Make **Thaugrim (level 1)** Dying and keep fighting.
+Do: Deal him 4 Vigor and 2 Resolve damage in one hit.
+Expect: One Check only: Body. If he had Resolve damage before this hit, it doesn't count.
+Do: Deal him 2 Vigor and 4 Resolve in one hit.
+Expect: One Check only: Mind.
+Do: Deal him 3 and 3 in one hit.
+Expect: A window asks which one, then one Check.
+
+### n938-zero-ap · v0.0.938 · A turn that starts with 0 AP
+Setup: A combat with a **Grave Wisp** and **Sylwen (level 1)**.
+Do: Set the wisp's AP to 0, start its turn, and on that turn make it Down with damage.
+Expect: Dying Flare still goes off.
+Do: Start Sylwen's turn with 0 AP and try an Action.
+Expect: She can use none.
+Do: Give her a chance to react.
+Expect: Her Reactions are refused with "its turn started with 0 AP".
+
+### n937-overcast-cap · v0.0.937 · The Overcast's limit, and Carry twice
+Setup: Give **Kaela (level 1)** Fire 2 and Evocation 3 (Choices, as the GM) and 5 Surge. In combat with an **Orc Warrior**.
+Do: At Escalation 1, open Fire Bolt's roll window and its Overcast.
+Expect: Every stretch is off ("At most 0 Surge on stretches now").
+Do: The same at Escalation 2.
+Expect: One stretch can be bought.
+Do: The same at Escalation 3: choose Carry, then the row "Carry again".
+Expect: Two can be bought, and the Distance shows +4 squares.
+Do: Roll.
+Expect: It spends 2 Surge and the card reads "Carry ×2 (+4 sq)".
+
+### n937-surge-outside · v0.0.940 · Surge when a fight starts
+Setup: With no combat, set the party's Momentum to 1.
+Do: Start a combat with **Tirza (level 1)** and an **Orc Warrior**, look at her Surge on the HUD, and end it as overcome.
+Expect: In the combat her Surge starts at 2 (1, and 1 from Momentum).
+Rev: 2
+
+### n937-npc-surge · v0.0.937 · An NPC that casts spells has Surge
+Setup: Drop **Fire Bolt** (Actions compendium) on an **Ash Priest**, start a combat with it, **Kaela (level 1)** and an **Orc Warrior**.
+Do: Select the Ash Priest in round 1.
+Expect: Its HUD shows Surge 1.
+Do: Play to round 2 and look again.
+Expect: Surge 2.
+Do: Select the orc.
+Expect: It shows no Surge.
+
+### n937-magic-mastery · v0.0.937 · Mastery with a Path or a School
+Do: Open the Mastery tab of **Kaela (level 1)**.
+Expect: It lists Path: Fire and School: Evocation with the rank each step gives.
+Do: Set Path: Fire to 9. In a combat with an **Orc Warrior**, cast Fire Bolt and use Basic Attack, then end it as overcome (a normal encounter).
+Expect: The window offers the weapon, Path: Fire and School: Evocation.
+Do: Choose Path: Fire.
+Expect: The chat says that Kaela gains 1 Path: Fire Mastery (10): "Fire rank 2! Choose a new spell whose ranks you meet."
+Do: Open her Spells tab.
+Expect: It reads Fire 2.
+
+### n937-woven · v0.0.937 · One [Woven] spell at a time
+Setup: A combat.
+Do: Cast Borrowed Pace with **Tirza (level 1)** on an **Orc Warrior** until Tier 1 or 2, then in a later turn on a **Wolf** until it lands.
+Expect: The orc's Borrowed Pace is gone and the wolf has it. Tirza's own Borrowed Pace (Pace), when the spell gives it, stays with the newest cast only.
+
+### n936-gate-spells · v0.0.936 · Only the active Gate's spells
+Setup: Import a new **Ragde (level 1)**, in combat with an **Orc Warrior**, with no Gate active.
+Do: Try Fault Line and Heat Shimmer.
+Expect: Both are refused: "Gate Spells: they can't use Earth spells" (or Fire spells).
+Do: Activate the Earth Gate with Channel Elements and use Fault Line, then try Heat Shimmer.
+Expect: Fault Line works, Heat Shimmer is refused.
+Do: Switch to the Fire Gate and use Heat Shimmer.
+Expect: It works, and Fault Line's Difficult Terrain stays on the map.
+
+### n939-instinct · v0.0.939 · The Weaponmaster rolls against the Instinct DC
+Setup: Import a new **Thaugrim (level 1)** and target an **Orc Warrior** that isn't Bloodied.
+Do: Open Basic Attack.
+Expect: The window has one Roll.
+Do: Close it, make the orc Bloodied and open it again.
+Expect: It has Roll and "Roll · vs. Instinct DC".
+Do: Press "Roll · vs. Instinct DC".
+Expect: It rolls at once, and the card reads "vs In" with the orc's Instinct DC, not "AD".
+Do: Change the card's target to a **Goblin Sneak** that isn't Bloodied.
+Expect: The Tier is checked against the goblin's Armor Defense.
+Rev: 1
+
+### n939-mastery · v0.0.939 · Choosing the weapons you start with
+Do: Drop **Jack of Trades** (Features) on **Aveline (level 1)**, open her Mastery tab and follow its link.
+Expect: It asks twice, any weapon or shield but Fists, never the same one. Both have 5 Mastery.
+Do: Drop **Dirty Fighting** on her and do the same.
+Expect: It lists only Light Melee weapons and the Buckler, no Fists.
+Rev: 1
+
+### n939-steady-draw · v0.0.939 · Steady Draw only with a bow
+Setup: A new **Sylwen (level 1)** and a Strained **Orc Warrior**.
+Do: Use Basic Attack on it with the Recurve Bow.
+Expect: "The roll" names Steady Draw, and the damage window offers 2dE on a Tier 2 or 3.
+Do: Use it with a Dirk.
+Expect: Neither shows.
+Rev: 1
+
+### n939-single-gate · v0.0.939 · Single Gate's Overcast rank and second use
+Setup: Create a **Kineticist** with Single Gate and Fire. In combat with the Fire Gate active.
+Do: Use Heat Haze's 1 AP Version three times.
+Expect: The second use in the encounter has no warning. The third is marked spent and warns "Used twice this encounter".
+Do: As the GM, set Fire to rank 2 and open Heat Shimmer's roll window at Escalation 4.
+Expect: It lets you buy one stretch more with Fire than rank 2 alone gives.
+Rev: 1
+
+### n936-weaponmaster · v0.0.936 · Follow-Through and the Weaponmaster's lines
+Setup: Import a new **Thaugrim (level 1)**, in combat with an **Orc Warrior** and a **Goblin Sneak**. The Bloodied orc is test n939-instinct.
+Do: Trip the orc; on a Tier 2 or 3, press "1 Boon" on the card's Follow-Through line.
+Expect: Thaugrim gets Follow-Through (Boon).
+Do: Use Basic Attack on the orc.
+Expect: Follow-Through gives 1 Boon (Prone gives its own), and 1d4! more on a Tier 2 or 3. The Effect goes when his next Action starts or his turn ends, and the next window doesn't show it.
+Do: Trip the orc and press "1 Boon" again, but hit the goblin.
+Expect: There is no Boon from it, and the Effect ends in the same way.
+Rev: 2
+
+### n885-ragde-notes · v0.0.942 · Channel Elements at the start, the Gate lock, the Stone Slab, the burning square
+Setup: **Ragde (level 1)**, Earth Gate active, and an **Ash Templar** that is already Bloodied.
+Do: Use Elemental Blast (Earth) on it until a Tier 2.
+Expect: The card doesn't show the Bloodied line.
+Do: Use it until a Tier 3.
+Expect: The card shows Pushed 1.
+Rev: 2
+
+### n872-heat-haze-frequency · v0.0.872 · Heat Haze's toggle keeps the Encounter use
+Setup: A started combat.
+Do: Have **Ragde (level 1)** use Heat Haze's 0 AP from the sheet (the roll dialog).
+Expect: The dialog shows no Area for the 0 AP.
+Do: Use its 1 AP blast.
+Expect: There is no "Used this encounter" warning.
+Do: In another encounter, use the 1 AP first, then the 0 AP.
+Expect: The 0 AP has no warning.
+Do: Open the 1 AP again.
+Expect: Now it has the warning.
+
+### n871-heat-haze-toggle · v0.0.871 · Heat Haze's 0 AP switches the smoke off
+Setup: Heat Haze (Smoke) on **Ragde (level 1)**.
+Do: On his turn, use Heat Haze's 0 AP again from the Token HUD.
+Expect: The smoke Effect is removed, with no AP spent.
+Do: Use it once more.
+Expect: The smoke comes back.
+Do: Use it on another creature's turn.
+Expect: The smoke is removed, with no AP spent and no "not your turn" question.
+
+### you-too-zone · v0.0.789 · Heat Haze's zone follows "You too"
+Setup: **Ragde (level 1)** beside an enemy, with Heat Haze's 1 AP Version ready.
+Do: When Ragde uses it with "You too" on, hover the area.
+Expect: Ragde makes the Save too. The card over the area says "Everyone".
+Do: End his next turn inside the area.
+Expect: He takes 1d4! Fire, like the enemy.
+Do: Later, use it with "You too" off and hover the area.
+Expect: No Save for Ragde. The card says "Everyone but you".
+Do: End his next turn inside it.
+Expect: He takes no Fire; the enemy still does.
+
+### n887-anoint · v0.0.887 · Anoint in Ash
+Do: When an **Ash Acolyte** casts Anoint in Ash on **Thaugrim (level 1)** and he gets a Tier 1 on his Instinct Save.
+Expect: He gains Anointed in Ash (Weakness (Fire) 3, EoT).
+Do: Have the **Ash Templar** hit him with Searing Cut (Fire).
+Expect: The Fire damage is 3 higher, and he also gains Ash Catches (a Lingering 1d4 Fi with Shake Off).
+Do: On another cast, get a Tier 2.
+Expect: It gives Weakness (Fire) 2 only.
+Do: While Anointed, take a Slash hit.
+Expect: It gives no Ash Catches.
+Rev: 2
+
+### n945-hud-card · v0.0.945 · A spell's card from the HUD
+Do: Right-click Blood Bloom in **Kaela (level 1)**'s Token HUD, in Modern and in Classic.
+Expect: Under the Flavor, the card shows the Path and the School with their ranks ("Fire 1 · Evocation 1"). No Magical and no Ranged trait. Each "+N Surge" starts its own line.
+Do: Right-click a spell of **Tirza (level 1)**.
+Expect: Its Path and School show in the same place, and it has no Magical trait.
+
+### n916-weapon-column · v0.0.916 · A Boon of one weapon, under it
+Setup: **Tobin (level 1)** wields only his Dirk, next to an **Orc Warrior**, with **Aveline (level 1)** on its other side.
+Do: Target the Orc, use Basic Attack and look at the two columns.
+Expect: "Flanking" sits under the Dirk in hand, and "Doomed: You are Engaged" under the Dirk thrown. Each "Your roll" counts only what is above and under it, and "The roll" lists only what counts for both.
+Do: Click "Flanking" under the first column, and roll.
+Expect: The click strikes Flanking and lowers that column.
+Do: Give him a Buckler in the other hand and open Basic Attack again.
+Expect: The columns are Dirk and Buckler, "Off hand (Light)" is under the Buckler, and Flanking is back in "The roll".
+Rev: 1
+
+### n915-fireblood-try · v0.0.915 · Fireblood's Try it
+Do: On **Kaela (level 1)**, open the Fireblood Feature, open its second rule and press Try it.
+Expect: It starts with a Fire spell of 2 AP picked and says "Applies."
+Do: Under "They use", pick Burning Ground.
+Expect: It applies too ("has Path Fire").
+Do: Pick Fire Bolt.
+Expect: It fails only on its cost.
+Do: Pick Basic Attack.
+Expect: It doesn't apply. In none of the four does a line say unknown.
+Rev: 1
+
+### n915-save-window · v0.0.915 · A Save Action's roll window, shorter
+Do: As **Kaela (level 1)**, use Blood Bloom on an **Orc Warrior** and open "Your side", "Their Saves" and "The damage".
+Expect: No "Boons don't count; each Bane: 1 Boon on every Save" and no "each rolls ... against ...". The numbers are the same as before.
+Do: Switch Nonlethal on, then open her Basic Attack's window and look at Nonlethal there.
+Expect: No "your choice" on Nonlethal, in either.
+
+### loh-line-distance · v0.0.915 · Lay On Hands' short button
+Setup: Import **Durgan (level 1)** again. In combat, target an ally 5 or more squares away.
+Do: Use Lay On Hands and look at the card's Setup.
+Expect: The button reads "Advance 4" only (his Speed), and the rest is plain text: "squares in a straight line toward the target."
+Do: Press the button.
+Expect: It still opens the straight-line bar, and he moves up to 4.
+Rev: 2
+
+### n880-guard-ignored · v0.0.915 · The ledger names the Guard ignored, after Apply too
+Do: When **Tobin (level 1)** hits an **Orc Warrior** that has Guard 5 with Gap Thrust (the Dirk) and the damage is applied, click the damage number.
+Expect: It shows the dice only.
+Do: Click the "=" beside Undo.
+Expect: The full report: the dice, "Guard (all 5 ignored) 0", then what he takes.
+Do: Hit the same orc with a normal Basic Attack and click its "=".
+Expect: It shows "Guard −5" there.
+Rev: 1
+
+### rx7b-shriek · v0.0.880 · Goblin Shriek needs Line of Effect to the one who downed its ally
+Do: When a goblin ally of the **Goblin Sneak** goes Down, with the Sneak in the open within 6 squares of the attacker.
+Expect: Goblin Shriek is offered (Jeer against the attacker). It doesn't matter whether the Sneak sees the fallen goblin.
+Do: When one goes Down with the Sneak behind a wall from the attacker.
+Expect: It is not offered; the chat names why (no Line of Effect).
+Rev: 2
+
+### n880-hide-combat · v0.0.880 · Hide counts only the combat's creatures
+Do: When the **Goblin Sneak** Hides in a combat while a token that isn't in the combat stands on the scene.
+Expect: The Hide card and the Hidden marks list only creatures in the combat.
+Do: Hide out of combat.
+Expect: Every token counts, as before.

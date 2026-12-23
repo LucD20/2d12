@@ -2,14 +2,25 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.947**. Tests: `node tools/tests/run.mjs` (620 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.948**. Tests: `node tools/tests/run.mjs` (621 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
 ## THE TEST CHECKLIST, EASIER TO RUN (Lucas, 2026-12-23: "lets make the checklist better"; v0.0.947, `pack-checklist-pairs`; not tried in Foundry)
 
 - [x] **(v0.0.947)** **"'Do' and the 'Expect' arent 'synced'":** every test is steps, each Do with its own Expect; the format is at the head of `to-test.md`, the tool refuses the old one.
-- [ ] **"100+ is quite a bit at once and I feel there is a better way":** proposed, nothing built, waits on Lucas: `foundry/checklist-plan.md` (the research: `book/research/manual-testing.md`).
+- [x] **(v0.0.948)** **"100+ is quite a bit at once and I feel there is a better way":** Lucas picked "Short runs" (`foundry/checklist-plan.md`; the research: `book/research/manual-testing.md`): 3 runs of at most 12, a watch list by creature, and 46 checks by code.
+
+## FOUND BY THE HEADLESS TESTS (2026-12-23, v0.0.948; checked in the code, not in Foundry; nothing fixed, waits on Lucas)
+
+Each is red on purpose in t636's `KNOWN`; the fix takes its line out.
+
+- [ ] **A class with fixed Modifiers can't be created by its choices (n936-classes):** Create stays at "Not yet: Modifiers: which is Arms" with no button for it, for the Weaponmaster and the Sorcerer (the Witch by reading). Quick build works. `createwin.mjs crMissing` asks for `st.lead` whatever `modOrder` says.
+- [ ] **Borrowed Pace leaves its target at once (n937-woven):** when the target's Save gives it, Tirza's own (Pace) ends it as a second [Woven] spell. `inline.mjs giveSaveTier` passes no `cause.actionName`, which `rulequery.mjs enforceExclusivity` needs to see one use.
+- [ ] **Two Gates at once (n936-gate-spells):** Channel Elements used twice in one turn leaves both Gates active; the same exception in `enforceExclusivity` reads two uses as one.
+- [ ] **A free Evade on a turn that starts with 0 AP (n938-zero-ap):** Circling Shot gives its Setup's Evade 1, then is refused. `actions.mjs useAction` runs the Setup before the `zeroApTurn` check.
+- [ ] **A spent Follow-Through still shows in the next roll window (n936-weaponmaster):** the roll doesn't count it. The window doesn't skip an Effect marked `inProgress`, as `speedmods.mjs` does.
+- [ ] **Carry twice shows +2 squares in the roll window (n937-overcast-cap):** the roll and the card are right. `rolldlg.mjs` calls `applyCarryDistance` without `ov.carry`.
 
 ## LUCAS'S NOTES ON THE GATES, THE SPELLS TAB AND THE LIGHT THEME (2026-12-23; v0.0.946, `pack-magic-fixes`; not tried in Foundry)
 
