@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Area height window (mockup)</title>
+<meta name="claude:search" content="An interactive mockup of a tabletop game window that shows which creatures an area hits, in three dimensions. A person picks the shape, size and height, drags the origin on a top-down map with walls, and reads a side view and a list. Dark brown and gold, with a light look and two layouts.">
+<style>
+@font-face { font-family: "Source Sans 3"; src: url("../../twod12/fonts/source-sans-3.woff2") format("woff2"); font-weight: 200 900; font-style: normal; }
+@font-face { font-family: "Source Serif 4"; src: url("../../twod12/fonts/source-serif-4.woff2") format("woff2"); font-weight: 200 900; font-style: normal; }
+:root, .theme-dark {
+  --ui-bg: #16110e; --ui-panel: #1f1813; --ui-panel-2: #282019; --ui-band: #32271e; --ui-border: #56432c;
+  --ui-hairline: rgba(168, 133, 64, 0.28); --ui-rule-gold: #a88540;
+  --ui-ink: #efe6d5; --ui-mute: #b8a589; --ui-faint: #98866c; --ui-gold: #d1ad62; --ui-bane: #e0968f;
+  --ui-btn-primary-bg: #7d5b1f; --ui-btn-primary-hover: #6b4e1a; --ui-btn-primary-ink: #f5ecd8;
+  --ui-btn-secondary-bg: #32271e; --ui-btn-secondary-hover: #3f3126; --ui-btn-secondary-border: #665036;
+  --ui-font-display: "Source Serif 4", Georgia, serif;
+  --ui-font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.theme-light {   /* styles/tokens.css, .theme-light */
+  --ui-bg: #e8ddc6; --ui-panel: #f4ebd8; --ui-panel-2: #e7d9ba; --ui-band: #dacaa1; --ui-border: #9c814c;
+  --ui-hairline: rgba(125, 91, 31, 0.28); --ui-rule-gold: #78571e;
+  --ui-ink: #24190f; --ui-mute: #594631; --ui-faint: #715c44; --ui-gold: #735016; --ui-bane: #852b25;
+  --ui-btn-primary-bg: #7d5b1f; --ui-btn-primary-hover: #6b4e1a; --ui-btn-primary-ink: #f7f0e0;
+  --ui-btn-secondary-bg: #e7d9ba; --ui-btn-secondary-hover: #dacaa1; --ui-btn-secondary-border: #8c703c;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 20px 24px 60px; background: #100c0a; color: #efe6d5; font: 400 14px/20px var(--ui-font-body); min-width: 1000px; }
+h1 { font: 600 24px/30px var(--ui-font-display); margin: 0 0 4px; }
+p { margin: 0 0 8px; max-width: 940px; color: #b8a589; }
+kbd { font: 600 12px/16px var(--ui-font-body); color: #efe6d5; border: 1px solid #4a4038; padding: 0 5px; }
+
+/* the page's own controls (outside the window) */
+.ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 8px 0; font-size: 13px; color: #b8a589; max-width: 960px; }
+.ctl .grp { display: inline-flex; align-items: center; gap: 6px; }
+.ctl .seg { display: inline-flex; flex-wrap: wrap; }
+.ctl button { font: 600 13px/18px var(--ui-font-body); height: 26px; padding: 0 9px; color: #efe6d5; background: transparent; border: 1px solid #4a4038; border-radius: 0; cursor: pointer; margin-left: -1px; }
+.ctl .seg button:first-child { margin-left: 0; }
+.ctl button[aria-pressed="true"] { background: #efe6d5; color: #16110e; border-color: #efe6d5; }
+.ctl .say { color: #efe6d5; }
+.ctls { border-bottom: 1px dashed #4a4038; padding-bottom: 6px; margin-bottom: 16px; max-width: 960px; }
+#sent { margin-top: 12px; min-height: 20px; }
+
+/* the window */
+.win { width: 940px; background: var(--ui-panel); color: var(--ui-ink); border: 1px solid var(--ui-border); font: 400 13px/18px var(--ui-font-body); box-shadow: 0 6px 24px rgba(0, 0, 0, .5); }
+.win.lay-b { width: 760px; }
+.win-head { display: flex; align-items: center; height: 32px; padding: 0 4px 0 11px; background: var(--ui-band); border-bottom: 1px solid var(--ui-border); }
+.win-head b { flex: 1; font: 600 14px/20px var(--ui-font-body); }
+.win-head button { width: 24px; height: 24px; padding: 0; border: 0; background: transparent; color: var(--ui-mute); cursor: default; display: grid; place-items: center; }
+.win-body { padding: 9px 11px 11px; }
+.win button.b { height: 24px; padding: 0 8px; font: 600 12px/22px var(--ui-font-body); border-radius: 0; border: 1px solid var(--ui-btn-secondary-border); background: var(--ui-btn-secondary-bg); color: var(--ui-ink); cursor: pointer; white-space: nowrap; }
+.win button.b:hover { border-color: var(--ui-rule-gold); background: var(--ui-btn-secondary-hover); }
+.win button.b[aria-pressed="true"] { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); border-color: var(--ui-btn-primary-bg); }
+.win button.b:disabled, .win button.b:disabled:hover { background: transparent; border-color: var(--ui-border); color: var(--ui-faint); cursor: default; }
+.win .seg { display: inline-flex; }
+.win .seg .b + .b { margin-left: -1px; }
+.bar { display: flex; align-items: center; gap: 4px 16px; height: 24px; }
+.bar .g { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.bar .lbl { color: var(--ui-mute); }
+.bar .val { display: inline-block; text-align: center; font-weight: 700; }
+.bar .val.n { width: 18px; }
+.bar .val.h { width: 62px; }
+.bar .who { color: var(--ui-mute); width: 52px; overflow: hidden; text-overflow: ellipsis; }
+.bar .g[hidden] { display: inline-flex; visibility: hidden; }
+.seen { display: flex; align-items: center; gap: 12px; height: 24px; margin: 7px 0 8px; }
+.seen span { flex: 1; color: var(--ui-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seen span b { color: var(--ui-ink); font-weight: 600; }
+.empty { margin: 0; padding: 40px 0 46px; text-align: center; color: var(--ui-ink); max-width: none; font-size: 14px; }
+
+.cols { display: grid; grid-template-columns: 578px 1fr; gap: 0 12px; align-items: start; }
+.lay-b .cols { grid-template-columns: 1fr; gap: 10px 0; }
+.lay-b .rcol { display: grid; grid-template-columns: 300px 1fr; gap: 0 16px; align-items: start; }
+.mapbox { line-height: 0; user-select: none; touch-action: none; cursor: crosshair; border: 1px solid var(--ui-border); }
+.mapbox svg { display: block; }
+.mapbox svg text { font-family: var(--ui-font-body); }
+
+/* the side view (overlays.css .twod12-areaside) */
+.sv { padding-bottom: 6px; border-bottom: 1px solid var(--ui-hairline); margin-bottom: 7px; }
+.lay-b .sv { border-bottom: 0; margin: 0; padding: 0; }
+.sv-head { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
+.sv-head b { font-weight: 700; }
+.sv-head span { color: var(--ui-mute); font-size: 12px; }
+.sv-box-h { height: 158px; display: grid; place-items: center; }
+.sv-pic { display: block; }
+.sv-lv { stroke: var(--ui-hairline); fill: none; }
+.sv-ax { fill: var(--ui-mute); font: 400 11px var(--ui-font-body); }
+.sv-area { fill: var(--ui-gold); fill-opacity: .35; stroke: var(--ui-gold); stroke-width: 1; }
+.sv-area.bad { fill: var(--ui-bane); stroke: var(--ui-bane); }
+.sv-gr { stroke: var(--ui-ink); stroke-width: 2; fill: none; }
+.sv-fly { stroke: var(--ui-mute); stroke-dasharray: 2 2; fill: none; }
+.sv-prop { fill: var(--ui-mute); fill-opacity: .35; }
+.sv-cr { fill: var(--ui-bg); stroke: var(--ui-mute); stroke-dasharray: 3 2; }
+.sv-cr.hit { stroke: var(--ui-gold); stroke-width: 2; stroke-dasharray: none; }
+.sv-cr.blocked { stroke: var(--ui-bane); }
+.sv-num { fill: var(--ui-ink); font: 700 11px var(--ui-font-body); }
+.sv-num.hit { fill: var(--ui-gold); }
+.sv-org { fill: var(--ui-ink); stroke: var(--ui-bg); }
+.sv-src { fill: none; stroke: var(--ui-ink); stroke-width: 2; }
+
+/* who is hit */
+.who-head { font-weight: 700; }
+.total { min-height: 36px; margin: 1px 0 4px; }
+.total.warn { color: var(--ui-bane); font-weight: 600; }
+.rows { height: 154px; }
+.row { display: flex; align-items: center; gap: 7px; height: 22px; white-space: nowrap; }
+.row > i { flex: none; width: 17px; height: 16px; border: 1px solid var(--ui-mute); font: 700 11px/14px var(--ui-font-body); text-align: center; font-style: normal; }
+.row .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.row .at { flex: none; color: var(--ui-mute); font-size: 12px; }
+.row .st { flex: none; margin-left: auto; width: 70px; display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--ui-mute); }
+.row .st svg { flex: none; }
+.row.hit > i { border-color: var(--ui-gold); color: var(--ui-gold); }
+.row.hit .st { color: var(--ui-gold); }
+.row.blocked .st { color: var(--ui-bane); }
+.note { min-height: 18px; color: var(--ui-mute); font-size: 12px; }
+</style>
+<script>
+"use strict";
+/* ============ geometry, copied from the system (module/light.mjs, linearea.mjs, areageom.mjs, areaplace.mjs) ============ */
+const withHeight = (flat, up) => Math.max(flat, up) + Math.floor(Math.min(flat, up) / 2);
+const cost2d = (di, dj) => Math.max(Math.abs(di), Math.abs(dj)) + Math.floor(Math.min(Math.abs(di), Math.abs(dj)) / 2);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const lineCost = cost2d;
+const isLeft = (dx, dy, p) => dx * p.y - dy * p.x < 0;
+function lineWalk(dx, dy, steps, side = "left") {
+  dx = Math.trunc(dx); dy = Math.trunc(dy);
+  const ax = Math.abs(dx), ay = Math.abs(dy), maj = Math.max(ax, ay), mn = Math.min(ax, ay), out = [];
+  if (!maj) return out;
+  const xMajor = ax >= ay, sMaj = Math.sign(xMajor ? dx : dy) || 1, sMin = Math.sign(xMajor ? dy : dx) || 1;
+  const at = (k, m) => (xMajor ? { x: sMaj * k, y: sMin * m } : { x: sMin * m, y: sMaj * k });
+  for (let k = 1; k <= steps; k++) {
+    const num = k * mn, q = Math.floor(num / maj), rem = num % maj;
+    if (2 * rem !== maj) { out.push({ ...at(k, 2 * rem > maj ? q + 1 : q), tie: false }); continue; }
+    const a = at(k, q), b = at(k, q + 1), aLeft = isLeft(dx, dy, a);
+    const [take] = (side === "right") === aLeft ? [b, a] : [a, b];
+    out.push({ ...take, tie: true });
+  }
+  return out;
+}
+function lineSquares(origin, target, value, side = "left") {
+  const dx = target.x - origin.x, dy = target.y - origin.y, n = Math.max(0, Math.floor(Number(value) || 0));
+  if (!dx && !dy) return [];
+  const out = [];
+  for (const c of lineWalk(dx, dy, 4 * n + 4, side)) {
+    if (lineCost(c.x, c.y) > n) break;
+    out.push({ x: origin.x + c.x, y: origin.y + c.y, tie: c.tie });
+  }
+  return out;
+}
+function cutLine(cells, origin, blocked) {
+  const out = [];
+  let prev = origin;
+  for (const c of cells) { if (blocked(prev, c)) break; out.push(c); prev = c; }
+  return out;
+}
+const inLineHeight = (userElev, elev, tall = 1, height = 1) => elev < userElev + height - 1e-9 && elev + Math.max(1, tall) > userElev + 1e-9;
+function cubeInArea(j, i, k, st) {
+  if (st.shape === "burst") return Math.hypot(j + 0.5 - st.cx, i + 0.5 - st.cy, k + 0.5 - st.cz) <= st.radius + 0.01;
+  if (st.shape === "emanation") {
+    const osz = Math.max(1, Math.trunc(Number(st.originSize) || 1));
+    let best = Infinity;
+    for (let di = 0; di < osz; di++) for (let dj = 0; dj < osz; dj++) for (let dk = 0; dk < osz; dk++) {
+      const d = withHeight(cost2d(i - (st.cy + di), j - (st.cx + dj)), Math.abs(k - (st.cz + dk)));
+      if (d < best) best = d;
+    }
+    return best <= st.radius;
+  }
+  if (!st.set.has(`${j},${i}`)) return false;
+  return inLineHeight(st.cz, k, 1, st.lineHeight);
+}
+function cellIn2D(j, i, st) {
+  if (st.shape === "burst") return Math.hypot(j + 0.5 - st.cx, i + 0.5 - st.cy) <= st.radius + 0.01;
+  if (st.shape === "emanation") {
+    const osz = Math.max(1, Math.trunc(Number(st.originSize) || 1));
+    let best = Infinity;
+    for (let di = 0; di < osz; di++) for (let dj = 0; dj < osz; dj++) best = Math.min(best, cost2d(i - (st.cy + di), j - (st.cx + dj)));
+    return best <= st.radius;
+  }
+  return st.set.has(`${j},${i}`);
+}
+function evaluateCreature(c, st) {
+  const sz = c.size, hitZ = [];
+  let inFlat = false;
+  for (let di = 0; di < sz; di++) for (let dj = 0; dj < sz; dj++) {
+    const j = c.x + dj, i = c.y + di;
+    if (cellIn2D(j, i, st)) inFlat = true;
+    for (let dk = 0; dk < sz; dk++) if (cubeInArea(j, i, c.z + dk, st)) hitZ.push(c.z + dk);
+  }
+  if (hitZ.length) return "hit";
+  if (inFlat) return c.z + sz <= (st.shape === "burst" ? st.cz : st.cz + 0.5) ? "below" : "above";
+  return "out";
+}
+/* areaplace.mjs heightVerdict */
+function heightVerdict(c, st) {
+  if (st.shape === "line") {
+    let over = false;
+    for (let a = 0; a < c.size && !over; a++) for (let b = 0; b < c.size && !over; b++) over = st.set.has(`${c.x + b},${c.y + a}`);
+    if (!over) return "out";
+    return inLineHeight(st.cz, c.z, c.size, st.lineHeight) ? "hit" : c.z > st.cz ? "above" : "below";
+  }
+  return evaluateCreature(c, st);
+}
+const heightWord = z => (z === 0 ? "ground" : z > 0 ? `${z} sq. up` : `${-z} sq. down`);
+/* areaplace.mjs sideOf, sideBoxes */
+function sideOf(c, st) {
+  let best = null;
+  if (st.shape === "line") {
+    const k = st.cells.findIndex(q => q.x >= c.x && q.x < c.x + c.size && q.y >= c.y && q.y < c.y + c.size);
+    return { d: Math.max(0, k), right: true };
+  }
+  const o = st.shape === "burst" ? 1 : st.originSize;
+  for (let a = 0; a < c.size; a++) for (let b = 0; b < c.size; b++) {
+    if (st.shape === "burst") {
+      const dx = c.x + b + 0.5 - st.cx, d = Math.hypot(dx, c.y + a + 0.5 - st.cy) - 0.5;
+      if (!best || d < best.d - 1e-9) best = { d, right: dx >= 0 };
+    } else for (let p = 0; p < o; p++) for (let q = 0; q < o; q++) {
+      const d = cost2d(c.y + a - st.cy - p, c.x + b - st.cx - q);
+      if (!best || d < best.d) best = { d, right: c.x + c.size / 2 >= st.cx + o / 2 };
+    }
+  }
+  return best;
+}
+function sideBoxes(list, st) {
+  const o = st.shape === "emanation" ? st.originSize : 0, out = [];
+  const at = (s, size, right) => {
+    if (st.shape === "burst") return right ? s.d : -s.d - size;
+    if (st.shape === "line") return s.d;
+    return s.d === 0 ? 0 : right ? o - 1 + s.d : -s.d - size + 1;
+  };
+  const hits = (x, c) => out.find(b => x < b.x + b.w - 0.1 && b.x < x + c.size - 0.1 && c.z < b.z + b.w && b.z < c.z + c.size);
+  const same = (b, c) => b.z === c.z && b.w === c.size && b.status === c.status;
+  for (const { c, s } of list.map(c => ({ c, s: sideOf(c, st) })).sort((a, b) => a.s.d - b.s.d || a.c.z - b.c.z)) {
+    let x = at(s, c.size, s.right), hit = hits(x, c);
+    if (hit && !same(hit, c)) {
+      const m = at(s, c.size, !s.right);
+      if (st.shape !== "line" && !hits(m, c)) { x = m; hit = null; } else for (const dir = x >= 0 ? 0.25 : -0.25; hit && !same(hit, c);) { x += dir; hit = hits(x, c); }
+    }
+    if (hit) { hit.names.push(c.name); hit.ids.push(c.id); continue; }
+    out.push({ x, w: c.size, z: c.z, status: c.status, fly: !!c.fly, names: [c.name], ids: [c.id] });
+  }
+  return out.sort((a, b) => a.x - b.x || a.z - b.z).map((b, k) => ({ num: k + 1, ...b }));
+}
+
+/* ============ the scene ============ */
+const COLS = 16, ROWS = 11, ZTOP = 16, HMAX = 6;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const WALLS = [{ x1: 11, y1: 0, x2: 11, y2: 4 }, { x1: 11, y1: 6, x2: 11, y2: 11 }];   // a door's gap between rows 4 and 6
+const LEDGE = { x: 6, y: 1, w: 3, h: 2, z: 2 };
+const OGRE_AT = [{ x: 7, y: 8, say: "in the open" }, { x: 3, y: 2, say: "near the ledge" }, { x: 12, y: 7, say: "behind the wall" }];
+function makeScene() {
+  return [
+    { id: "kaela", name: "Kaela", abbr: "KA", side: "ally", x: 2, y: 6, z: 0, size: 1 },
+    { id: "mira", name: "Mira", abbr: "MI", side: "ally", x: 13, y: 4, z: 0, size: 1 },
+    { id: "gob", name: "Goblin", abbr: "GO", side: "foe", x: 6, y: 6, z: 0, size: 1 },
+    { id: "arch", name: "Goblin Archer", abbr: "GA", side: "foe", x: 7, y: 2, z: 2, size: 1 },
+    { id: "harpy", name: "Harpy", abbr: "HA", side: "foe", x: 8, y: 5, z: 3, size: 1, fly: true },
+    { id: "ogre", name: "Ogre", abbr: "OG", side: "foe", x: 7, y: 8, z: 0, size: 2, loud: true },   // loud: heard by whoever can't see it
+    { id: "skel", name: "Skeleton", abbr: "SK", side: "foe", x: 13, y: 9, z: 0, size: 1 }
+  ];
+}
+const squares = c => { const o = []; for (let a = 0; a < c.size; a++) for (let b = 0; b < c.size; b++) o.push({ x: c.x + b + 0.5, y: c.y + a + 0.5 }); return o; };
+/* real segment intersection; a wall's end lying on the line blocks too (nothing is seen past a corner) */
+function segCross(a, b, c, d) {
+  const o = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+  const d1 = o(a, b, c), d2 = o(a, b, d), d3 = o(c, d, a), d4 = o(c, d, b);
+  return d1 * d2 <= 0 && d3 * d4 < 0 && !(d1 === 0 && d2 === 0);
+}
+const wallBlocks = (a, b) => WALLS.some(w => segCross(a, b, { x: w.x1, y: w.y1 }, { x: w.x2, y: w.y2 }));
+const clearAny = (froms, tos) => froms.some(a => tos.some(b => !wallBlocks(a, b)));
+
+const CASES = {
+  ground: { label: "On the ground", shape: "burst", n: 3, cz: 0, pt: { x: 7, y: 7 } },
+  raised: { label: "Raised 2", shape: "burst", n: 3, cz: 2, pt: { x: 8, y: 5 } },
+  flyer: { label: "A flyer hit", shape: "burst", n: 2, cz: 3, pt: { x: 8, y: 6 } },
+  wall: { label: "A wall between", shape: "burst", n: 4, cz: 0, pt: { x: 10, y: 3 } },
+  behind: { label: "Origin behind wall", shape: "burst", n: 3, cz: 0, pt: { x: 13, y: 8 } },
+  emfly: { label: "Around a flyer", shape: "emanation", n: 3, cz: 0, pt: { x: 8.5, y: 5.5 } },
+  line: { label: "A Line", shape: "line", n: 6, cz: 0, pt: { x: 10.5, y: 5.5 }, side: "right" }
+};
+const VIEWERS = { kaela: "Kaela", mira: "Mira", gm: "GM, everyone", none: "No token" };
+const S = { scene: makeScene(), lay: "A", look: "dark", viewer: "kaela", ogre: 0, shape: "burst", n: 3, cz: 0, pt: { x: 7, y: 7 }, side: "left", caseKey: "ground" };
+
+/* ============ what the viewer sees, the area and whom it reaches ============ */
+function evalState() {
+  const sc = S.scene, gm = S.viewer === "gm";
+  const eye = gm ? null : sc.find(c => c.id === S.viewer);
+  const user = eye ?? sc.find(c => c.id === "kaela");   // the GM's Line starts at the selected token; here, Kaela
+  const eyes = eye ? squares(eye) : [];
+  const seenSq = (j, i) => gm || !wallBlocks(eyes[0], { x: j + 0.5, y: i + 0.5 }) || eyes.slice(1).some(e => !wallBlocks(e, { x: j + 0.5, y: i + 0.5 }));
+  const vis = sc.filter(c => c === eye || squares(c).some(p => seenSq(p.x - 0.5, p.y - 0.5)));
+  const heard = sc.filter(c => !vis.includes(c) && c.loud);
+  const isLine = S.shape === "line", isEm = S.shape === "emanation", m = S.pt;
+  let st, ok = true, around = null, locked = "", froms, cut = false, hasTie = false, origin;
+  if (S.shape === "burst") {
+    const cx = clamp(Math.round(m.x), 0, COLS), cy = clamp(Math.round(m.y), 0, ROWS);
+    st = { shape: "burst", radius: S.n, cx, cy, cz: S.cz }; origin = { x: cx, y: cy }; froms = [origin];
+    ok = gm || eyes.some(e => !wallBlocks(e, origin));
+  } else if (isEm) {
+    const j = clamp(Math.floor(m.x), 0, COLS - 1), i = clamp(Math.floor(m.y), 0, ROWS - 1);
+    around = vis.find(c => j >= c.x && j < c.x + c.size && i >= c.y && i < c.y + c.size) ?? null;
+    if (around) { st = { shape: "emanation", radius: S.n, cx: around.x, cy: around.y, cz: around.z, originSize: around.size }; froms = squares(around); locked = around.name; }
+    else { st = { shape: "emanation", radius: S.n, cx: j, cy: i, cz: S.cz, originSize: 1 }; froms = [{ x: j + 0.5, y: i + 0.5 }]; ok = seenSq(j, i); }
+    origin = { x: st.cx + st.originSize / 2, y: st.cy + st.originSize / 2 };
+  } else {
+    const start = { x: user.x, y: user.y }, aim = { x: clamp(Math.floor(m.x), 0, COLS - 1), y: clamp(Math.floor(m.y), 0, ROWS - 1) };
+    const full = lineSquares(start, aim, S.n, S.side).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS);
+    const cells = cutLine(full, start, (p, c) => wallBlocks({ x: p.x + 0.5, y: p.y + 0.5 }, { x: c.x + 0.5, y: c.y + 0.5 }));
+    cut = cells.length < full.length; hasTie = full.some(c => c.tie);
+    st = { shape: "line", radius: S.n, cx: user.x, cy: user.y, cz: user.z, lineHeight: 1, cells, set: new Set(cells.map(c => `${c.x},${c.y}`)) };
+    origin = { x: user.x + 0.5, y: user.y + 0.5 }; locked = user.name; froms = [origin];
+  }
+  const ground = [], reach = [];
+  for (let i = 0; i < ROWS; i++) for (let j = 0; j < COLS; j++) {
+    if (isLine) { if (st.set.has(`${j},${i}`)) { ground.push({ x: j, y: i }); reach.push({ x: j, y: i }); } continue; }
+    let any = false;
+    for (let k = 0; k < ZTOP && !any; k++) any = cubeInArea(j, i, k, st);
+    if (any) reach.push({ x: j, y: i });
+    if (cubeInArea(j, i, 0, st)) ground.push({ x: j, y: i });
+  }
+  const empty = isLine && !st.cells.length;
+  const list = [];
+  if (ok) for (const c of [...vis, ...heard]) {
+    if ((isLine && c === user) || c === around) continue;
+    const v = heightVerdict(c, st);
+    if (v === "out") continue;
+    const loe = isLine || clearAny(froms, squares(c));   // Line of Effect from the Point of Origin
+    if (!loe && v !== "hit") continue;
+    const unknown = heard.includes(c);
+    list.push({ id: c.id, name: unknown ? "?" : c.name, x: c.x, y: c.y, z: c.z, size: c.size, fly: c.fly, side: unknown ? "unseen" : c.side, status: loe ? v : "blocked" });
+  }
+  const boxes = sideBoxes(list, st), numOf = {};
+  for (const b of boxes) for (const id of b.ids) numOf[id] = b;
+  return { st, ok, around, locked, cut, hasTie, origin, ground, reach, empty, list, boxes, numOf, vis, heard, seenSq, gm, eye, user };
+}
+
+/* ============ the side view (areaplace.mjs sideViewHtml, with Blocked) ============ */
+const WORD = { hit: "Hit", above: "Above", below: "Below", blocked: "Blocked" };
+const MARK = { hit: '<rect x="1" y="1" width="7" height="7" fill="currentColor"/>', above: '<path d="M4.5 1 8.5 8H.5Z" fill="currentColor"/>', below: '<path d="M.5 1h8L4.5 8Z" fill="currentColor"/>',
+  blocked: '<path d="M1.5 1.5l6 6m0-6l-6 6" stroke="currentColor" stroke-width="2" fill="none"/>' };
+const mark = s => `<svg width="9" height="9" aria-hidden="true">${MARK[s]}</svg>`;
+function sideHtml(R) {
+  const st = R.st, n = st.radius, em = st.shape === "emanation", o = em ? st.originSize : 1, boxes = R.boxes, ground = 0, bad = !R.ok;
+  const span = st.shape === "burst" ? [-(n + 1), n + 1] : em ? [-(n + 1), o + n + 1] : [-1, Math.max(1, st.cells.length) + 1];
+  const x0 = Math.min(span[0], ...boxes.map(b => Math.floor(b.x))), x1 = Math.max(span[1], ...boxes.map(b => Math.ceil(b.x + b.w)));
+  const lo = Math.min(ground, st.cz, ...boxes.map(b => b.z));
+  const top = Math.max(ground + 3, st.cz + (st.shape === "line" ? st.lineHeight : em ? o + n : n), ...boxes.map(b => b.z + b.w));
+  const U = Math.max(8, Math.min(14, Math.floor(140 / (top - lo)), Math.floor(264 / (x1 - x0))));
+  const AX = 20, PT = 8, W = AX + (x1 - x0) * U + 4, H = PT + (top - lo) * U + 7;
+  const X = x => +(AX + (x - x0) * U).toFixed(1), Y = z => +(PT + (top - z) * U).toFixed(1), step = Math.max(2, Math.ceil(14 / U));
+  let g = "";
+  for (let z = lo; z <= top; z++) {
+    g += `<path class="sv-lv" d="M${AX} ${Y(z)}H${W - 4}"/>`;
+    if ((z - ground) % step === 0) g += `<text class="sv-ax" x="${AX - 5}" y="${Y(z) + 4}" text-anchor="end">${z - ground}</text>`;
+  }
+  const cls = `sv-area${bad ? " bad" : ""}`;
+  if (st.shape === "burst") g += `<svg x="${AX}" y="${PT}" width="${W - 4 - AX}" height="${(top - lo) * U}"><circle class="${cls}" cx="${X(0) - AX}" cy="${Y(st.cz) - PT}" r="${n * U}"/></svg>`;
+  else if (em) {
+    for (let z = lo; z < top; z++) for (let x = -n; x < o + n; x++) {
+      const d = x < 0 ? -x : x >= o ? x - o + 1 : 0, dz = z < st.cz ? st.cz - z : z >= st.cz + o ? z - st.cz - o + 1 : 0;
+      if (withHeight(d, dz) <= n) g += `<rect class="${cls}" x="${X(x)}" y="${Y(z + 1)}" width="${U}" height="${U}"/>`;
+    }
+  } else if (st.cells.length) g += `<rect class="${cls}" x="${X(0)}" y="${Y(st.cz + st.lineHeight)}" width="${st.cells.length * U}" height="${st.lineHeight * U}"/>`;
+  g += `<path class="sv-gr" d="M${AX} ${Y(ground)}H${W - 4}"/>`;
+  for (const b of boxes) {
+    const x = X(b.x), y = Y(b.z + b.w), s = b.w * U, h = Y(ground) - y - s;
+    if (h > 0) g += b.fly ? `<path class="sv-fly" d="M${x + s / 2} ${y + s}V${Y(ground)}"/>` : `<rect class="sv-prop" x="${x}" y="${y + s}" width="${s}" height="${h}"/>`;
+    g += `<rect class="sv-cr ${b.status}" x="${x + 1}" y="${y + 1}" width="${s - 2}" height="${s - 2}"/><text class="sv-num ${b.status}" x="${x + s / 2}" y="${y + s / 2 + 4}" text-anchor="middle">${b.num}</text>`;
+  }
+  if (st.shape === "burst") g += `<rect class="sv-org" x="${X(0) - 4}" y="${Y(st.cz) - 4}" width="8" height="8" transform="rotate(45 ${X(0)} ${Y(st.cz)})"/>`;
+  else if (em) g += `<rect class="sv-src" x="${X(0)}" y="${Y(st.cz + o)}" width="${o * U}" height="${o * U}"/>`;
+  const at = st.cz === ground ? "on the ground" : heightWord(st.cz);
+  const head = st.shape === "line" ? `Line ${at}` : R.around ? `Around ${esc(R.around.name)}, ${heightWord(st.cz)}` : `Origin ${at}`;
+  return `<div class="sv"><div class="sv-head"><b>Side view</b><span>${head}</span></div><div class="sv-box-h"><svg class="sv-pic" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg></div></div>`;
+}
+
+/* ============ who is hit ============ */
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+function totalText(R) {
+  if (!R.ok) return "No Line of Effect to the Point of Origin.";
+  if (R.empty) return "Aim the Line at another square.";
+  const cnt = (st, side) => R.list.filter(c => c.status === st && (!side || c.side === side)).length;
+  const en = cnt("hit", "foe"), al = cnt("hit", "ally"), un = cnt("hit", "unseen");
+  const hit = [en ? plural(en, "enemy", "enemies") : "", al ? plural(al, "ally", "allies") : "", un ? `${un} unseen` : ""].filter(Boolean);
+  const rest = ["above", "below", "blocked"].map(s => (cnt(s) ? `${cnt(s)} ${s}` : "")).filter(Boolean);
+  return `${hit.length ? `${hit.join(", ")} hit.` : "Nobody hit."}${rest.length ? ` ${rest.join(", ")}.` : ""}${R.cut ? " The Line stops at a wall." : ""}`;
+}
+function listHtml(R) {
+  const rows = R.boxes.map(b => `<div class="row ${b.status}"><i>${b.num}</i><span class="nm">${esc(b.names.map(n => (n === "?" ? "? (heard, not seen)" : n)).join(", "))}</span><span class="at">${heightWord(b.z)}</span>`
+    + `<span class="st">${mark(b.status)}${WORD[b.status]}</span></div>`).join("");
+  const note = R.boxes.some(b => b.status === "blocked") ? "Blocked: a wall stands between it and the Point of Origin." : "";
+  return `<div class="list"><div class="who-head">Who is hit</div><div class="total${R.ok ? "" : " warn"}">${totalText(R)}</div><div class="rows">${rows}</div><div class="note">${note}</div></div>`;
+}
+
+/* ============ the map ============ */
+function outline(cells, CELL, attrs) {
+  const set = new Set(cells.map(c => `${c.x},${c.y}`)), has = (x, y) => set.has(`${x},${y}`);
+  let d = "";
+  for (const c of cells) {
+    const x = c.x * CELL, y = c.y * CELL;
+    if (!has(c.x, c.y - 1)) d += `M${x} ${y}h${CELL}`;
+    if (!has(c.x, c.y + 1)) d += `M${x} ${y + CELL}h${CELL}`;
+    if (!has(c.x - 1, c.y)) d += `M${x} ${y}v${CELL}`;
+    if (!has(c.x + 1, c.y)) d += `M${x + CELL} ${y}v${CELL}`;
+  }
+  return d ? `<path d="${d}" fill="none" ${attrs}/>` : "";
+}
+const RING = { hit: 'stroke="#e6c67c" stroke-width="3"', blocked: 'stroke="#f0a59d" stroke-width="2" stroke-dasharray="5 4"', above: 'stroke="#cdbb9d" stroke-width="2" stroke-dasharray="5 4"', below: 'stroke="#cdbb9d" stroke-width="2" stroke-dasharray="5 4"' };
+const INK = { hit: "#e6c67c", blocked: "#f0a59d", above: "#efe6d5", below: "#efe6d5" };
+function mapSvg(R, CELL) {
+  const W = COLS * CELL, H = ROWS * CELL, l = LEDGE;
+  let g = `<rect width="${W}" height="${H}" fill="#2b2722"/>`;
+  g += `<rect x="${l.x * CELL}" y="${l.y * CELL}" width="${l.w * CELL}" height="${l.h * CELL}" fill="#3d362c"/><path d="M${l.x * CELL} ${(l.y + l.h) * CELL + 3}h${l.w * CELL + 3}v${-l.h * CELL}" fill="none" stroke="#120f0c" stroke-width="6"/>`;
+  if (R.seenSq(l.x, l.y)) g += `<text x="${l.x * CELL + 6}" y="${l.y * CELL + 15}" font-size="12" fill="#cdbb9d">Ledge, ${l.z} sq. up</text>`;
+  let grid = "";
+  for (let j = 1; j < COLS; j++) grid += `M${j * CELL} 0v${H}`;
+  for (let i = 1; i < ROWS; i++) grid += `M0 ${i * CELL}h${W}`;
+  g += `<path d="${grid}" stroke="rgba(239,230,213,.08)" fill="none"/>`;
+  const st = R.st, col = R.ok ? "#a88540" : "#d9534a", edge = R.ok ? "#e6c67c" : "#f0776d";
+  let area = "";
+  for (const c of R.ground) area += `<rect x="${c.x * CELL}" y="${c.y * CELL}" width="${CELL}" height="${CELL}" fill="${col}" fill-opacity="${R.ok ? 0.45 : 0.3}"/>`;
+  if (R.reach.length !== R.ground.length) area += outline(R.reach, CELL, `stroke="${edge}" stroke-width="2" stroke-dasharray="7 5"`);
+  area += outline(R.ground, CELL, `stroke="${edge}" stroke-width="2"`);
+  if (R.ok) g += area;
+  // the veil: every square with no line from the viewer, and nothing of it drawn above
+  let veil = "";
+  for (let i = 0; i < ROWS; i++) for (let j = 0; j < COLS; j++) if (!R.seenSq(j, i)) veil += `M${j * CELL} ${i * CELL}h${CELL}v${CELL}h${-CELL}z`;
+  if (veil) g += `<path d="${veil}" fill="#0b0908"/>`;
+  for (const w of WALLS) for (let y = w.y1; y < w.y2; y++) {   // a wall's stretch is drawn when the viewer sees a square beside it
+    if (!R.seenSq(w.x1 - 1, y) && !R.seenSq(w.x1, y)) continue;
+    g += `<line x1="${w.x1 * CELL}" y1="${y * CELL}" x2="${w.x1 * CELL}" y2="${(y + 1) * CELL}" stroke="#8a7b62" stroke-width="5" stroke-linecap="square"/>`;
+  }
+  if (!R.ok) g += area;
+  if (st.shape !== "line" && !R.around) {
+    const x = R.origin.x * CELL, y = R.origin.y * CELL;
+    g += `<rect x="${x - 5}" y="${y - 5}" width="10" height="10" fill="${R.ok ? "#efe6d5" : "#f0776d"}" stroke="#16110e" transform="rotate(45 ${x} ${y})"/>`;
+  }
+  const badge = c => {
+    const b = R.numOf[c.id];
+    if (!b) return "";
+    const x = c.x * CELL - 15, y = c.y * CELL - 3;
+    return `<g color="${INK[b.status]}"><rect x="${x}" y="${y}" width="29" height="16" fill="#171411" stroke="${INK[b.status]}"/><text x="${x + 8}" y="${y + 12}" text-anchor="middle" font-size="11" font-weight="700" fill="${INK[b.status]}">${b.num}</text><svg x="${x + 16}" y="${y + 3.5}" width="9" height="9">${MARK[b.status]}</svg></g>`;
+  };
+  const ring = c => { const b = R.numOf[c.id]; return b ? `<circle cx="${(c.x + c.size / 2) * CELL}" cy="${(c.y + c.size / 2) * CELL}" r="${c.size * CELL / 2 - 1}" fill="none" ${RING[b.status]}/>` : ""; };
+  for (const c of R.vis) {
+    const cx = (c.x + c.size / 2) * CELL, cy = (c.y + c.size / 2) * CELL, r = c.size * CELL / 2 - 4;
+    g += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c.side === "ally" ? "#2e5c6b" : "#7a2c29"}" stroke="${c === R.eye ? "#efe6d5" : "#120f0c"}" stroke-width="2"/>`;
+    g += `<text x="${cx}" y="${cy + 4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#f6eedc">${c.abbr}</text>`;
+    g += `<text x="${cx}" y="${(c.y + c.size) * CELL + 11}" text-anchor="middle" font-size="12" font-weight="600" fill="#efe6d5" stroke="#16110e" stroke-width="3" paint-order="stroke">${esc(c.name)}</text>`;
+    g += ring(c);
+    if (c.z > 0) g += `<rect x="${(c.x + c.size) * CELL - 20}" y="${c.y * CELL - 3}" width="23" height="16" fill="#171411" stroke="#6b5d45"/><text x="${(c.x + c.size) * CELL - 8.5}" y="${c.y * CELL + 9}" text-anchor="middle" font-size="11" font-weight="700" fill="#ece3cf">+${c.z}</text>`;
+    g += badge(c);
+  }
+  for (const c of R.heard) {
+    const cx = (c.x + c.size / 2) * CELL, cy = (c.y + c.size / 2) * CELL, r = c.size * CELL / 2 - 4;
+    g += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#171411" stroke="#cdbb9d" stroke-width="1.5" stroke-dasharray="3 3"/><text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="18" font-weight="700" fill="#efe6d5">?</text>`;
+    g += `<text x="${cx}" y="${(c.y + c.size) * CELL + 11}" text-anchor="middle" font-size="12" font-weight="600" fill="#cdbb9d" stroke="#0b0908" stroke-width="3" paint-order="stroke">Heard</text>`;
+    g += ring(c) + badge(c);
+  }
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="The map around the viewer">${g}</svg>`;
+}
+
+/* ============ the window ============ */
+function winHtml() {
+  const head = `<div class="win-head"><b>Area height</b><button type="button" aria-label="Close"><svg width="12" height="12" aria-hidden="true"><path d="M2 2l8 8m0-8l-8 8" stroke="currentColor" stroke-width="1.6"/></svg></button></div>`;
+  if (S.viewer === "none") return `${head}<div class="win-body"><p class="empty">Select a token on the map. The window shows what that creature sees.</p></div>`;
+  const R = evalState(), isLine = S.shape === "line", lim = isLine ? [2, 8] : [1, 6];
+  const sh = ["burst", "emanation", "line"].map(k => `<button type="button" class="b" data-act="shape:${k}" aria-pressed="${S.shape === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("");
+  const z = R.st.cz, off = !!R.locked;
+  const bar = `<div class="bar"><span class="seg">${sh}</span>`
+    + `<span class="g"><span class="lbl">Size</span><button type="button" class="b" data-act="n-" aria-label="Smaller"${S.n <= lim[0] ? " disabled" : ""}>&minus;</button><span class="val n">${S.n}</span><button type="button" class="b" data-act="n+" aria-label="Larger"${S.n >= lim[1] ? " disabled" : ""}>+</button></span>`
+    + `<span class="g"><span class="lbl">Height</span><button type="button" class="b" data-act="z-" aria-label="Lower"${off || z <= 0 ? " disabled" : ""}>Q &minus;</button><span class="val h">${heightWord(z)}</span><button type="button" class="b" data-act="z+" aria-label="Raise"${off || z >= HMAX ? " disabled" : ""}>+ E</button><span class="who">${off ? `${esc(R.locked)}'s` : ""}</span></span>`
+    + `<span class="g"${isLine ? "" : " hidden"}><span class="lbl">Ties</span><span class="seg"><button type="button" class="b" data-act="side:left" aria-pressed="${S.side === "left"}"${isLine ? "" : " disabled"}>Left</button><button type="button" class="b" data-act="side:right" aria-pressed="${S.side === "right"}"${isLine ? "" : " disabled"}>Right</button></span></span></div>`;
+  const by = R.gm ? "<b>Seen by the GM:</b> everyone." : `<b>Seen by ${esc(R.eye.name)}.</b> ${R.heard.length ? "A creature only heard is a \"?\"." : "The dark squares are out of sight."}`;
+  const seen = `<div class="seen"><span>${by}${isLine ? ` The Line starts at ${esc(R.user.name)}.` : ""}</span><button type="button" class="b" data-act="snap">Snapshot</button></div>`;
+  const CELL = S.lay === "A" ? 36 : 46;
+  return `${head}<div class="win-body">${bar}${seen}<div class="cols"><div class="mapbox" id="mapbox">${mapSvg(R, CELL)}</div><div class="rcol">${sideHtml(R)}${listHtml(R)}</div></div></div>`;
+}
+
+/* ============ the page ============ */
+let win, sent;
+function render() {
+  win.className = `win lay-${S.lay.toLowerCase()} theme-${S.look}`;
+  win.innerHTML = winHtml();
+  const press = (sel, key, val) => document.querySelectorAll(sel).forEach(b => b.setAttribute("aria-pressed", String(b.dataset[key] === val)));
+  press("#lay button", "lay", S.lay); press("#look button", "look", S.look); press("#viewer button", "viewer", S.viewer); press("#cases button", "case", S.caseKey ?? "");
+  document.getElementById("ogresay").textContent = `The ogre is ${OGRE_AT[S.ogre].say}.`;
+}
+function setOgre(k) { S.ogre = k; const o = S.scene.find(c => c.id === "ogre"); o.x = OGRE_AT[k].x; o.y = OGRE_AT[k].y; }
+function act(a) {
+  const lim = S.shape === "line" ? [2, 8] : [1, 6];
+  if (a.startsWith("shape:")) { S.shape = a.slice(6); S.n = clamp(S.n, ...(S.shape === "line" ? [2, 8] : [1, 6])); }
+  else if (a.startsWith("side:")) S.side = a.slice(5);
+  else if (a === "n-") S.n = Math.max(lim[0], S.n - 1);
+  else if (a === "n+") S.n = Math.min(lim[1], S.n + 1);
+  else if (a === "z-" || a === "z+") {
+    if (S.viewer === "none" || evalState().locked) return;
+    S.cz = clamp(S.cz + (a === "z+" ? 1 : -1), 0, HMAX);
+  } else if (a === "snap") {
+    const R = evalState(), names = R.boxes.filter(b => b.status === "hit").flatMap(b => b.names);
+    const lbl = S.shape === "burst" ? `${S.n} Burst` : S.shape === "emanation" ? `${S.n} Emanation` : `Line ${S.n}`;
+    sent.textContent = `Sent to chat: the map and the side view as a picture, then "${lbl}, ${heightWord(R.st.cz)}. Hit: ${R.ok && names.length ? names.join(", ") : "nobody"}."`;
+    return;
+  }
+  S.caseKey = null;
+  render();
+}
+window.addEventListener("DOMContentLoaded", () => {
+  win = document.getElementById("win"); sent = document.getElementById("sent");
+  document.getElementById("cases").innerHTML = Object.entries(CASES).map(([k, c]) => `<button type="button" data-case="${k}">${c.label}</button>`).join("");
+  document.getElementById("viewer").innerHTML = Object.entries(VIEWERS).map(([k, v]) => `<button type="button" data-viewer="${k}">${v}</button>`).join("");
+  document.getElementById("ctls").addEventListener("click", ev => {
+    const b = ev.target.closest("button");
+    if (!b) return;
+    if (b.dataset.lay) S.lay = b.dataset.lay;
+    else if (b.dataset.look) S.look = b.dataset.look;
+    else if (b.dataset.viewer) S.viewer = b.dataset.viewer;
+    else if (b.id === "ogre") setOgre((S.ogre + 1) % OGRE_AT.length);
+    else if (b.dataset.case) {
+      const c = CASES[b.dataset.case];
+      Object.assign(S, { shape: c.shape, n: c.n, cz: c.cz, pt: { ...c.pt }, side: c.side ?? "left", viewer: "kaela", caseKey: b.dataset.case });
+      setOgre(0);
+    }
+    sent.textContent = "";
+    render();
+  });
+  win.addEventListener("click", ev => { const b = ev.target.closest("button[data-act]"); if (b && !b.disabled) act(b.dataset.act); });
+  let drag = false;
+  const point = ev => {
+    const box = document.getElementById("mapbox");
+    if (!box) return;
+    const r = box.querySelector("svg").getBoundingClientRect();
+    S.pt = { x: (ev.clientX - r.left) / r.width * COLS, y: (ev.clientY - r.top) / r.height * ROWS };
+    S.caseKey = null;
+    render();
+  };
+  win.addEventListener("pointerdown", ev => { if (ev.button === 0 && ev.target.closest("#mapbox")) { drag = true; ev.preventDefault(); point(ev); } });
+  window.addEventListener("pointermove", ev => { if (drag) point(ev); });
+  window.addEventListener("pointerup", () => { drag = false; });
+  window.addEventListener("keydown", ev => {
+    if (ev.ctrlKey || ev.altKey || ev.metaKey) return;
+    const k = ev.key.toLowerCase();
+    if (k === "q") act("z-"); else if (k === "e") act("z+");
+  });
+  render();
+});
+</script>
+</head>
+<body>
+<h1>Area height window</h1>
+<p>A mockup, nothing here is in the system: the window reads the map by itself and lists whom the area hits, as seen by one creature. Click or drag on the map to move the Point of Origin; <kbd>Q</kbd> lowers it and <kbd>E</kbd> raises it.</p>
+
+<div class="ctls" id="ctls">
+  <div class="ctl">
+    <span class="grp">Layout <span class="seg" id="lay"><button type="button" data-lay="A">A, map left</button><button type="button" data-lay="B">B, map on top</button></span></span>
+    <span class="grp">Look <span class="seg" id="look"><button type="button" data-look="dark">Dark</button><button type="button" data-look="light">Light</button></span></span>
+    <span class="grp">Viewer <span class="seg" id="viewer"></span></span>
+  </div>
+  <div class="ctl">
+    <span class="grp">Case <span class="seg" id="cases"></span></span>
+    <span class="grp"><button type="button" id="ogre">Move the ogre</button><span class="say" id="ogresay"></span></span>
+  </div>
+</div>
+
+<div class="win" id="win"></div>
+<p id="sent" role="status"></p>
+</body>
+</html>
