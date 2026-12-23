@@ -13,13 +13,9 @@ let check = "";
 try { check = execFileSync(process.execPath, [ROOT + "tools/build-checklist.mjs", "--check"], { encoding: "utf8" }).trim(); } catch (e) { check = String(e.stdout ?? e.message).trim(); }
 console.log("checklist.json follows foundry/to-test.md:", check.startsWith("checklist.json is up to date"));
 const list = JSON.parse(src("checklist.json")), all = C.flatItems(list);
-// v0.0.897: sitting-order groups ("1. New World & Creation", …) or the older "Now" + "Playtest: <name>" groups, with "To automate" last when present
-const mid = list.groups.at(-1)?.name === "To automate" ? list.groups.slice(0, -1) : list.groups;
-// v0.0.900: a sitting whose tests all passed is gone from the list, so the numbers may skip one, never repeat or go back
-const nums = mid.map(g => Number(g.name.match(/^(\d+)\. \S/)?.[1] ?? NaN));
-const sittingOk = nums.length > 0 && nums.every((n, i) => n > (nums[i - 1] ?? 0));
-const legacyOk = list.groups[0]?.name === "Now" && mid.slice(1).every(g => /^Playtest: \S/.test(g.name));
-console.log("the first group is Now; every other group is Playtest: <name>:", sittingOk || legacyOk);
+// v0.0.949 (Lucas, 2026-12-23: "Short runs"): at most 3 runs of 12 tests, each with its own Setup; then who to watch in play; then what needs players
+const kinds = list.groups.map(g => C.groupKind(g.name));
+console.log("the groups: Run 1 to 3, then Watch, then With players:", !C.groupProblems(list).length && kinds.join(" ") === [...kinds].sort((a, b) => ["run", "watch", "players"].indexOf(a) - ["run", "watch", "players"].indexOf(b)).join(" "));
 console.log("every test has an id, a version, Do and Expect:", /* v0.0.463 to v0.0.474: the list shrinks as Lucas passes tests, and can be empty */ all.every(x => /^[a-z0-9-]+$/.test(x.id) && /^v0\.0\.\d+$/.test(x.v) && x.do && x.expect));
 console.log("the release ships it (the zip takes the system folder but tools/tests):", src("../../.github/workflows/release.yml").includes("--exclude 'tools/tests'") && fs.existsSync(ROOT + "checklist.json"));
 
@@ -60,10 +56,18 @@ console.log("--- the List window and the report");
 const lm = C.listModel(p, res, "0.0.425");
 console.log("stats, a section per group plus Clear, Close and Copy report:", JSON.stringify(lm.stats), lm.sections.length, lm.cancel, lm.confirm, lm.sections.some(x => x.html.includes('data-row="b-2" data-k="show"')));
 // v0.0.760: with two groups or more, a row of them on top; a click shows the group's first open test in the bar
-const p2 = C.parseChecklist("## Now\n### n-1 · v0.0.760 · N\nDo: a\nExpect: b\n## Playtest: Kaela\n### k-1 · v0.0.760 · K\nDo: When Kaela x\nExpect: y\n### k-2 · v0.0.760 · K2\nDo: z\nExpect: w\n");
+const p2 = C.parseChecklist("## Run 1: Now\nSetup: **Kaela** and an **Orc Warrior**.\n### n-1 · v0.0.760 · N\nDo: a\nExpect: b\n## Run 2: Kaela\nSetup: b\n### k-1 · v0.0.760 · K\nDo: When Kaela x\nExpect: y\n### k-2 · v0.0.760 · K2\nDo: z\nExpect: w\n");
 const lm2 = C.listModel(p2, { "k-1": { r: "pass", rev: 1, ver: "0.0.760" } }, "0.0.760", "k-2"), gsec = lm2.sections[0];
-console.log("the groups' row:", gsec.title, gsec.html.includes('data-row="__grp" data-k="1" aria-pressed="true"') && gsec.html.includes(">Kaela (1)<") && gsec.html.includes(">Now (1)<") && !/data-tooltip|title=/.test(gsec.html));
+console.log("the groups' row:", gsec.title, gsec.html.includes('data-row="__grp" data-k="1" aria-pressed="true"') && gsec.html.includes(">Run 2 (1)<") && gsec.html.includes(">Run 1 (1)<") && !/data-tooltip|title=/.test(gsec.html));
 console.log("one group: no row:", C.listModel(p, res, "0.0.425").sections[0].title === "G1");
+// v0.0.949: the bar shows and counts one run; a watched test has no Pass and is never next, counted or open in the report
+const p4 = C.parseChecklist("## Run 1: A\nSetup: **Kaela**, two **Goblin Sneaks**.\n### a-1 · v0.0.949 · A1\nDo: x\nExpect: y\n### a-2 · v0.0.949 · A2\nDo: x\nExpect: y\n## Run 2: B\nSetup: s\n### b-1 · v0.0.949 · B1\nDo: x\nExpect: y\n## Watch: Kaela\n### w-1 · v0.0.949 · W1\nDo: x\nExpect: y\n## With players\n### p-1 · v0.0.949 · P1\nDo: x\nExpect: y\n");
+const ok1 = { r: "pass", rev: 1, ver: "0.0.948" }, bar = (c, r = {}) => C.stripHtml({ list: p4, res: r, cursor: c });
+console.log("one run at a time:", bar("a-2").includes("Run 1 · 2 of 2") && bar("a-2").includes("2 open") && !bar("a-2").includes("The run:") && bar("a-1").includes("<b>The run:</b> <b>Kaela</b>") && bar("a-1").includes('data-tc="stagerun"'));
+console.log("a run done stays, and offers the next:", C.nextOpen(p4, { "a-1": ok1, "a-2": ok1 }, "a-2") === null && bar("a-2", { "a-1": ok1, "a-2": ok1 }).includes('Run 1 is done.') && bar("a-2", { "a-1": ok1, "a-2": ok1 }).includes('data-tc="nextrun">Run 2<') && C.stepItem(p4, "a-2", 1) === "a-1");
+console.log("a watched test: only Fail, never asked:", bar("w-1").includes("Watch: Kaela") && !bar("w-1").includes('data-tc="pass"') && bar("w-1").includes('data-tc="fail"') && C.counts(p4, {}).total === 3 && C.nextOpen(p4, {}, "w-1") === null && C.currentItem(p4, { "a-1": ok1, "a-2": ok1 }, "")?.id === "b-1");
+console.log("the report's open tests are the runs':", /OPEN: a-1, a-2, b-1$/.test(C.reportText(p4, {}, {})) && C.reportText(p4, { "w-1": { r: "fail", rev: 1, ver: "0.0.948", note: "odd" } }, {}).includes("FAIL w-1"));
+console.log("refused:", JSON.stringify(C.groupProblems(C.parseChecklist("## Now\n" + Array.from({ length: 13 }, (_, i) => `### x-${i} · v0.0.949 · X\nDo: a\nExpect: b\n`).join("")))));
 const CM = src("module/checklist.mjs");
 console.log("a group's click shows its first open test:", CM.includes('id === "__grp"') && CM.includes("g.items.find(x => stateOf(x, results()) === \"open\") ?? g.items[0]"));
 const rep = C.reportText(p, { ...res, "b-2": { r: "fail", rev: 3, note: "the Orc wasn't Prone", ver: "0.0.425", errors: [{ t: "[12:00] TypeError: x" }] } }, { version: "0.0.425", date: "D", loose: [{ t: "[12:01] other" }] });

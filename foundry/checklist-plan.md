@@ -1,6 +1,6 @@
-# How the Test checklist is run (proposal, 2026-12-23, at v0.0.947)
+# How the Test checklist is run (2026-12-23; built in v0.0.949)
 
-**A proposal: nothing here is built. Lucas picks.** He asked for a better way than 100+ tests at once. The research: `book/research/manual-testing.md`. The older sort of 97 tests, `checklist-triage.md`, was applied in v0.0.806.
+**Lucas picked "Short runs"; built in v0.0.949.** The rules in force: the head of `to-test.md`. This file is the reason and the first sort; his report of v0.0.943 the same day passed 16 of these, so the list started at 28 tests in the runs, 37 watched, 47 by code and 7 with players. He asked for a better way than 100+ tests at once. The research: `book/research/manual-testing.md`. The older sort of 97 tests, `checklist-triage.md`, was applied in v0.0.806.
 
 ## Why the list is long again
 
@@ -10,7 +10,7 @@
 - **The tests do find faults:** in those reports 79 of 235 answers were a Fail, one in three. So the answer isn't fewer checks, it is fewer checks that need him.
 - **None of the 118 runs by itself in Foundry today;** 48 have a headless test (`twod12/tools/tests/checklist`), written after v0.0.892, and the list doesn't use them.
 
-## The proposal: runs
+## Short runs
 
 1. **A run is one sitting on one setup, about ten tests,** in the order they are met. The bar shows one run ("Run 1, 3 of 8"), never the total. Stage sets the run up once.
 2. **What goes in a run:** a fix of something he reported, a new thing that would stop a playtest, a look only he can judge. At most three runs wait at a time. When they are full, a new test waits outside.
@@ -20,7 +20,7 @@
 
 **What it costs him:** a fault in a watched card can show up in a playtest instead of before it, and he takes the automated tests' word for the logic. Claude has to write the 28 automated tests that are missing.
 
-## Today's 118 tests, sorted this way (Claude's reading; not tried)
+## Today's 118 tests, sorted this way (Claude's reading, before the build)
 
 | Where | Tests |
 |---|---|
@@ -37,7 +37,7 @@
 - **Automated, to write:** `n922-class-rules`, `n936-classes`, `n933-ah-wall`, `n933-ah-gm`, `n931-area-wall`, `n931-area-unseen`, `n944-hud-thrown`, `n944-hud-two-weapons`, `n938-climbing`, `n938-shield-item`, `n938-fading-twice`, `n938-dying-both-pools`, `n938-zero-ap`, `n937-overcast-cap`, `n937-surge-outside`, `n937-npc-surge`, `n937-magic-mastery`, `n937-woven`, `n936-gate-spells`, `n939-instinct`, `n939-mastery`, `n939-steady-draw`, `n939-single-gate`, `n936-weaponmaster`, `n945-hud-card`, `n916-weapon-column`, `n915-fireblood-try`, `n915-save-window`.
 - **With players:** `chain-save-crit`, `n832-undo-shared`, `chain-save`, `chain-order`, `chain-begin`, `chain-gm`, `dsn-effects-wait`.
 
-## The other two ways
+## The two ways he didn't pick
 
 - **Runs only:** all 118 stay his, cut into about 12 runs by setup. Nothing is left to automated tests or to chance; at 9 answers a report it is about 13 reports, and the list keeps growing.
 - **Play only:** no list. Each version gives him one fight and five things to watch. It costs him the least; looks, rare cards and settings would go unchecked.

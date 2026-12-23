@@ -65,7 +65,7 @@ The house rules bind the fix:
 - A rule of the round goes into `roundrules.mjs` first, never a second copy in the ruler. A rule change goes into the book first (`book/rules-src/`) and is logged in `book/rules-backlog.md`.
 - No code that looks for a card's name (t164): use the card's settings.
 - Chat output uses `sysCard` / `sysLine` from `module/sysmsg.mjs`; a prompt uses the pick window or the pick bar, never `DialogV2`.
-- Shipped as a version: bump `version` in `foundry/twod12/system.json`, the changelog entry in `docs/reference.md` (one paragraph, at most 800 characters), the to-test.md entries (each Do with its own Expect under it, the PC or NPC named; a failed test rewritten with Rev + 1), then `node tools/build-checklist.mjs` (t268 checks it). Tick the backlog item in the same commit: `- [x] **(v0.0.NNN: what was built)**`.
+- Shipped as a version: bump `version` in `foundry/twod12/system.json`, the changelog entry in `docs/reference.md` (one paragraph, at most 800 characters), the checks placed as the head of `foundry/to-test.md` says (code first, else a run or Watch; a failed test rewritten with Rev + 1), then `node tools/build-checklist.mjs` (t268, t637). Tick the backlog item in the same commit: `- [x] **(v0.0.NNN: what was built)**`.
 
 ## Phase 6: cleanup
 

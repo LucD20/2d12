@@ -1,6 +1,6 @@
 --- the list
 checklist.json follows foundry/to-test.md: true
-the first group is Now; every other group is Playtest: <name>: true
+the groups: Run 1 to 3, then Watch, then With players: true
 every test has an id, a version, Do and Expect: true
 the release ships it (the zip takes the system folder but tools/tests): true
 --- the parser
@@ -26,6 +26,11 @@ all answered: Copy report offered: true
 stats, a section per group plus Clear, Close and Copy report: [["Pass",1],["Fail",0],["Skipped",0],["Open",1]] 2 Close Copy report true
 the groups' row: Show a group true
 one group: no row: true
+one run at a time: true
+a run done stays, and offers the next: false
+a watched test: only Fail, never asked: false
+the report's open tests are the runs': false
+refused: ["\"Now\": a group is \"Run 1: name\", \"Watch: who\" or \"With players\"","Now: no Setup of its own","Now: 13 tests (at most 12): test one by code, or watch it in play"]
 a group's click shows its first open test: true
 2d12 test results · system v0.0.425 · D · 2 tests: 1 pass, 1 fail, 0 skipped, 0 open
 

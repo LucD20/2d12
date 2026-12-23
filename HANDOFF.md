@@ -6,15 +6,15 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 ## Now (2026-12-23)
 
-- **Foundry v0.0.948** (`pack-magic-fixes`, holds 947): Party 1 (862-879); 887-902 Ash Cult, armor; 904 Build; 908 Magic step; 924 icons; 926-934 looks; 936-938 the book; 937 the dock; 939 extensions; 941 the Order tab; 943 fixes; 944 HUD; 945-946 spells, Gates, theme (untested: n941-n948); 947 checklist. Open: `foundry/foundry-backlog.md`, THE CLASS PAGES' SYNC. Old worlds: 904, 922, 936, 937, 939, 945.
+- **Foundry v0.0.949** (`pack-checklist-pairs`, holds 948): Party 1 (862-879); 887-902 Ash Cult, armor; 904 Build; 908 Magic step; 924 icons; 926-934 looks; 936-938 the book; 937 the dock; 939 extensions; 941 the Order tab; 943 fixes; 944 HUD; 945-946 spells, Gates, theme (untested: n941-n948); 947, 949 checklist. Open: `foundry/foundry-backlog.md`, THE CLASS PAGES' SYNC. Old worlds: 904, 922, 936, 937, 939, 945.
 - **The token trim** (2026-12-09, `token-trim-plan.md`): CLAUDE.md a short core plus `.claude/rules/*.md`; the doc-budget test keeps sizes.
-- **Next:** icons for the Basic Actions, Weapon Techniques and NPCs; Fights 1 and 3 of the kit; the Settings window; `foundry/checklist-plan.md` (waits on Lucas); n850-n857; the movement checks (n829-n842; n896's ruler), n843, n848, then step 10's rest (`foundry/move-audit.md`); core theme.
+- **Next:** icons for the Basic Actions, Weapon Techniques and NPCs; Fights 1 and 3 of the kit; the Settings window; the 6 bugs of `foundry-backlog.md` FOUND BY THE HEADLESS TESTS; n850-n857; the movement checks (n829-n842; n896's ruler), n843, n848, then step 10's rest (`foundry/move-audit.md`); core theme.
 - **The book:** Chapters 1 to 9 (Core Rules), 10 Magic (a trial), 11 Folk, 12 Paladin, 13 Archer, the Sorcerer, Scoundrel, Party 1's Weaponmaster, Kineticist, Witch, Talents, 14 Bestiary, 15 Gear. Only Stage 0 (levels 1 to 3) is written. Twelve HTML documents. The build: 0 unresolved refs.
 - **Every number in the Bestiary is a playtest value.** The normal fight is about 3 rounds; a Rally Point heals a third of the Health Pool; a Minion has 3 ticks. The bands' edges wait on playtests (`book/bestiary-design.md`, "The bands after playtest 16").
 
 ## Waiting on Lucas
 
-- His checklist (`foundry/to-test.md`), Party 1's automation first (`foundry/party1-auto-plan.md`).
+- His checklist's 3 runs (`foundry/to-test.md`).
 - The shared Encounter and Daily uses (Zenith): his open answers (`book/rules-backlog.md`, "SHARED ENCOUNTER AND DAILY USES").
 - Magic: `magic-rules-draft.md`, 12.
 - Much later: disarming a weapon (`book/bestiary-design.md`). Not yet: Bloodied / Strained cards, NPC Dominant Damage at Down (`book/rules-backlog.md`).
