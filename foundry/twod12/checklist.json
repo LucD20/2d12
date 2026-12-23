@@ -168,22 +168,30 @@
      "rev": 1
     },
     {
-     "id": "n941-order-classic",
-     "v": "v0.0.941",
-     "title": "The Order tab in Classic",
-     "setup": "Turn order \"In the HUD\", the Classic look, a fight of **Aveline** with **Orc Warriors**.",
+     "id": "n966-order-list",
+     "v": "v0.0.966",
+     "title": "The Order tab as a list",
+     "setup": "The same fight, Turn order \"In the HUD\", as the GM, the Order tab open. Do every step in Modern, then in Classic.",
      "steps": [
       {
-       "do": "Look at Aveline's HUD, dark and light.",
-       "expect": "The same layout as Modern. The portraits in the Order tab wear the bronze enamel ring and no green or red border (on purpose). The row's left rule is green for allies and red for foes. The seals, Swap and Next are the bronze buttons."
+       "do": "Look at the list on **Aveline**'s turn.",
+       "expect": "Aveline is first, open, with Move, Swap and Next under her name. The others follow in turn order, each with its side as a word, its AP and its Strikes."
       },
       {
-       "do": "Set Turn order back to \"At the top of the screen\".",
-       "expect": "The strip is drawn again at once."
+       "do": "Scroll to the last row, then press AP - on it.",
+       "expect": "The list stays where you scrolled."
+      },
+      {
+       "do": "Press Next.",
+       "expect": "The next creature is first and open, the list is back at the top, and Aveline is last and faded."
+      },
+      {
+       "do": "End the encounter and make a new one with the same creatures.",
+       "expect": "The list shows the order with no row open, and Init, Begin and End above it."
       }
      ],
-     "do": "Turn order \"In the HUD\", the Classic look, a fight of **Aveline** with **Orc Warriors**. Look at Aveline's HUD, dark and light. Set Turn order back to \"At the top of the screen\".",
-     "expect": "The same layout as Modern. The portraits in the Order tab wear the bronze enamel ring and no green or red border (on purpose). The row's left rule is green for allies and red for foes. The seals, Swap and Next are the bronze buttons. The strip is drawn again at once.",
+     "do": "The same fight, Turn order \"In the HUD\", as the GM, the Order tab open. Do every step in Modern, then in Classic. Look at the list on **Aveline**'s turn. Scroll to the last row, then press AP - on it. Press Next. End the encounter and make a new one with the same creatures.",
+     "expect": "Aveline is first, open, with Move, Swap and Next under her name. The others follow in turn order, each with its side as a word, its AP and its Strikes. The list stays where you scrolled. The next creature is first and open, the list is back at the top, and Aveline is last and faded. The list shows the order with no row open, and Init, Begin and End above it.",
      "rev": 1
     },
     {

@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.965**. Tests: `node tools/tests/run.mjs` (635 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.966**. Tests: `node tools/tests/run.mjs` (635 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -78,6 +78,7 @@ A new one goes in t637's `KNOWN`, red on purpose, until its fix takes its line o
 
 ## THE ORDER AS A HUD TAB (Lucas, 2026-12-23: "an alternative initiative view [...] in the situational bar space, as a new tab"; `pack-init-tab`)
 
+- [x] **(v0.0.966)** **The Order tab is design A, the list** (Lucas, 2026-12-23: "build A, I think i will change to it"); it replaces design C (v0.0.941 to v0.0.965). `hudview.mjs orderPaneHtml`, `hud.mjs orderPlace`, `hud.css` 3b; t630. The Combat tab keeps its own look. Untested in Foundry: n966-order-list.
 - [x] **(v0.0.941: built, design C) The turn order as a third tab of the HUD's right pane ("Order"), the top strip gone for the players who choose it (a client setting `turnOrder`: strip | tab).** Three designs drawn (`foundry/mockups/init-tab/README.md`; both looks, dark and light). **Lucas, 2026-12-23: design C (acting plus up next) with the picks I2 to I8.** Built: `hudview.mjs orderPaneHtml` / `sideView`, `hud.mjs` (the tab, the hover, the party strip's pane), `carousel.mjs` (`stripState`, `orderModel`, the shared handlers), the setting, `hud.css` 3b, `look-classic.css` 26 (t630). Untested in Foundry (n941-*).
 
 ## THE CLASS PAGES' SYNC (the book merged into main 2026-12-23 from `pack-kineticist-doc`; Foundry follows in its own pack)

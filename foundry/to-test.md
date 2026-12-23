@@ -108,12 +108,16 @@ Expect: The party cards show with the Order pane at their right.
 Do: Turn "Show the Action HUD" off.
 Expect: The strip at the top comes back.
 
-### n941-order-classic · v0.0.941 · The Order tab in Classic
-Setup: Turn order "In the HUD", the Classic look, a fight of **Aveline** with **Orc Warriors**.
-Do: Look at Aveline's HUD, dark and light.
-Expect: The same layout as Modern. The portraits in the Order tab wear the bronze enamel ring and no green or red border (on purpose). The row's left rule is green for allies and red for foes. The seals, Swap and Next are the bronze buttons.
-Do: Set Turn order back to "At the top of the screen".
-Expect: The strip is drawn again at once.
+### n966-order-list · v0.0.966 · The Order tab as a list
+Setup: The same fight, Turn order "In the HUD", as the GM, the Order tab open. Do every step in Modern, then in Classic.
+Do: Look at the list on **Aveline**'s turn.
+Expect: Aveline is first, open, with Move, Swap and Next under her name. The others follow in turn order, each with its side as a word, its AP and its Strikes.
+Do: Scroll to the last row, then press AP - on it.
+Expect: The list stays where you scrolled.
+Do: Press Next.
+Expect: The next creature is first and open, the list is back at the top, and Aveline is last and faded.
+Do: End the encounter and make a new one with the same creatures.
+Expect: The list shows the order with no row open, and Init, Begin and End above it.
 
 ### n928-faint-labels · v0.0.928 · Faint labels in Modern
 Setup: Look on Modern, the sheet of **Aveline (level 1)** open and her token selected in a fight against an **Orc Warrior**. Do every step in Light, then again in Dark.

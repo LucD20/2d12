@@ -35,7 +35,7 @@ const waitingRxActors = () => {
   }
   return out;
 };
-/** The AP marks of a creature's plate or row (v0.0.941: the HUD's Order tab draws the same, its rows without the Strikes). { html, kind, dense }. */
+/** The AP marks of a creature's plate or row (v0.0.941: the HUD's Order tab draws the same). { html, kind, dense }. */
 function marksOf(combat, c, current, strikes = combat.started) {
   const ap = getAP(c), rap = combat.started ? getRAP(c) : 0;
   const frozen = !!c.getFlag(F, "frozen");
@@ -169,7 +169,7 @@ function stripState(combat, { every = false } = {}) {
 }
 
 /** v0.0.941: what the HUD's Order tab draws (hudview.mjs orderPaneHtml): the rows in turn order with the strip's marks and badges, the acting one,
- *  the Round and the GM's buttons. null without a combat. every: the defeated too, whatever the strip's setting says (the Combat tab, tracker.mjs). */
+ *  the Round and the GM's buttons. null without a combat. every: the defeated too, whatever the strip's setting says, and the Strikes on the acting one alone (the Combat tab, tracker.mjs). */
 export function orderModel({ every = false } = {}) {
   const combat = game.combat;
   if (!combat) return null;
@@ -178,7 +178,7 @@ export function orderModel({ every = false } = {}) {
     const current = s.started && s.cur?.id === c.id;
     const frozen = !!c.getFlag(F, "frozen");
     const noInit = c.initiative === null || c.initiative === undefined;
-    const mk = marksOf(combat, c, current, current);
+    const mk = marksOf(combat, c, current, every ? current : s.started);
     const m = current ? stripMove(c) : null;
     return { id: c.id, name: c.name, img: tokenPic(c.token) || c.img || "icons/svg/mystery-man.svg", init: noInit ? null : Math.round(c.initiative), side: dispOf(c),
       acting: current, frozen, acted: s.started && !current && s.baseSt.curIdx >= 0 && idx < s.baseSt.curIdx && !c.isDefeated && !frozen, hidden: !!c.hidden && s.gm,
@@ -377,13 +377,13 @@ function showApButtons(div, combat) {
   f.style.display = "flex";
   document.addEventListener("pointermove", watchFloat, true);
   const fw = f.offsetWidth || 100;
-  const at = floatPlace(r, fw, f.offsetHeight || 24, window.innerWidth, window.innerHeight, div.classList.contains("it-c") ? (div.classList.contains("it-big") ? "left" : "right") : "under");
+  const at = floatPlace(r, fw, f.offsetHeight || 24, window.innerWidth, window.innerHeight, div.classList.contains("it-c") ? "right" : "under");
   f.style.left = `${at.x}px`;
   f.style.top = `${at.y}px`;
 }
 /** Where the AP buttons go: under a plate; beside a row of the Order tab (v0.0.941: under it they covered the next row, or left the screen). Pure. */
 export function floatPlace(r, w, h, W, H, side = "under") {
-  const x = side === "right" ? r.right + 2 : side === "left" ? r.left - w - 2 : r.left + r.width / 2 - w / 2;
+  const x = side === "right" ? r.right + 2 : r.left + r.width / 2 - w / 2;
   const y = side === "under" ? r.bottom + 6 : Math.max(8, Math.min(H - h - 8, r.top + r.height / 2 - h / 2));
   return { x: Math.max(8, Math.min(W - w - 8, x)), y };
 }

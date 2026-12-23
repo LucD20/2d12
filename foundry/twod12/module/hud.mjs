@@ -723,7 +723,13 @@ function paintSurge(main) {
 }
 let drawing = false, again = false;
 /** v0.0.406: the HUD's middle drawn only when its HTML changed (the same HTML again: no flash of the portrait and the lines). */
-function setMain(main, html) { if (main.__twod12Html === html && main.childElementCount) return false; parkHotbar(); main.innerHTML = html; main.__twod12Html = html; placeHotbar(); return true; }
+function setMain(main, html) { if (main.__twod12Html === html && main.childElementCount) return false; parkHotbar(); const at = orderPlace(main); main.innerHTML = html; main.__twod12Html = html; placeHotbar(); orderPlace(main, at); return true; }
+/** v0.0.966: the Order tab's list keeps its place through a redraw, until another creature stands first (a new turn starts at the top). */
+export function orderPlace(main, at) {
+  const l = main.querySelector?.(".h3-p-init .it-list");
+  if (at && l && l.dataset.first === at.first) l.scrollTop = at.top;
+  return l ? { first: l.dataset.first, top: l.scrollTop } : null;
+}
 export function renderHud() {
   if (typeof document === "undefined") return;
   clearTimeout(timer);
@@ -773,7 +779,7 @@ async function drawHud() {
     const waitingNow = [...new Set([...waiting, ...main.querySelectorAll(".hb-ask > .twod12-linebar")])];
     shape("is-strip");
     // v0.0.941 (the Order tab, I8 A): with no token selected the Order pane sits at the right of the party cards
-    if (setMain(main, partyStripHtml({ cards, momentum, side: order ? rightHtml({ order, orderAll: !!st.orderAll, view: "init", strip: true }) : "" }))) bindOrder(main);
+    if (setMain(main, partyStripHtml({ cards, momentum, side: order ? rightHtml({ order, view: "init", strip: true }) : "" }))) bindOrder(main);
     for (const w of waitingNow) { mid?.append(w); w.classList.add("in-hud", "in-side"); }
     hudAsking();
     st.cards = new Map(pairs.map(([a, t], k) => [cards[k].key, { actor: a, token: t }]));
@@ -1063,7 +1069,6 @@ async function onClick(ev) {
   // v0.0.941: the Order tab: a creature's row (a double click opens its sheet), a button of the strip's, "+N more"
   if (kind === "orderpick") return CAR?.orderClick("row", b.dataset.id, { swapok: b.classList.contains("swapok"), shiftKey: ev.shiftKey, dbl: ev.detail >= 2 });
   if (kind === "ordertc") return CAR?.orderClick("tc", b.dataset.tc);
-  if (kind === "ordermore") { st.orderAll = !st.orderAll; return renderHudNow(); }
   if (kind === "nexttarget") { st.targetIdx = (st.targetIdx || 0) + 1; return renderHudNow(); }
   if (kind === "cleartarget") { st.targetIdx = 0; try { game.user?.updateTokenTargets?.([]); } catch (e) { /* no targets */ } return renderHudNow(); }
   if (kind === "tab") { st.tab = b.dataset.tab; st.tabChosen = true; return renderHudNow(); }
