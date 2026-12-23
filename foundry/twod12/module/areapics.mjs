@@ -18,6 +18,8 @@ const fix = n => +Number(n).toFixed(1);
 /** A Line and a Cone start at a creature and are aimed. */
 export const aimed = shape => shape === "line" || shape === "cone";
 export const shapeName = shape => ({ burst: "Burst", emanation: "Emanation", line: "Line", cone: "Cone" })[shape];
+/** v0.0.958 (book, Chapter 3): an area over creatures' heads (1) or under their feet (-1). */
+export const overName = v => (v > 0 ? "over heads" : v < 0 ? "under feet" : "level");
 /** Is a cube of the frame in the area (a Line's squares ride in st.set). */
 export const cube = (x, y, k, st) => cubeInArea(x, y, k, st, st.set ?? null);
 
@@ -118,12 +120,13 @@ export function sideSvg(R) {
     for (let k = lo; k < hi; k++) for (let x = 0; x < COLS; x++) {
       if (cube(x, row, k, st)) cut.push({ x, y: hi - 1 - k });
       let any = false;
-      if (st.shape === "line") any = k === st.cz && st.cells.some(c => c.j === x);
+      if (st.shape === "line") any = st.cells.some(c => c.j === x && cube(x, c.i, k, st));
       else for (let y = st.cy - st.radius; y < st.cy + o + st.radius && !any; y++) any = cube(x, y, k, st);
       if (any) wide.push({ x, y: hi - 1 - k });
     }
     inner += squares(cut, `fill="${T.col}" fill-opacity="${T.op}"`) + outline(wide, `stroke="${T.edge}" stroke-width="1.5" stroke-dasharray="7 5"`);
-    if (st.shape === "burst") {   // the sphere's own curve in this row
+    if (st.shape === "burst" && st.over) { inner += outline(cut, `stroke="${T.edge}" stroke-width="2"`); over += diamond(st.cx * CELL, Y(st.cz), R.ok); }
+    else if (st.shape === "burst") {   // the sphere's own curve in this row
       const dy = row + 0.5 - st.cy, r2 = st.radius * st.radius - dy * dy;
       if (r2 > 0) inner += `<circle cx="${st.cx * CELL}" cy="${Y(st.cz)}" r="${fix(Math.sqrt(r2) * CELL)}" fill="none" stroke="${T.edge}" stroke-width="1.5"/>`;
       over += diamond(st.cx * CELL, Y(st.cz), R.ok);
@@ -176,6 +179,7 @@ export function areaHeightHtml(u, R, msg = "") {
   const bar = `<div class="ah-bar">${seg([["burst", "Burst"], ["emanation", "Emanation"], ["line", "Line"], ["cone", "Cone"]], "shape", u.shape)}`
     + `<span class="ah-grp">Size ${b("n-", "&minus;", { off: u.n <= min, label: "Smaller" })}<b class="n">${u.n}</b>${b("n+", "+", { off: u.n >= max, label: "Larger" })}</span>`
     + `<span class="ah-grp">Height ${b("z-", "Q &minus;", { off: !!R.locked || z <= R.min, label: "Lower" })}<b class="h">${heightWord(z)}</b>${b("z+", "+ E", { off: !!R.locked || z >= R.max, label: "Raise" })}<span class="who">${R.locked ? `${esc(R.locked)}'s` : ""}</span></span>`
+    + `<span class="ah-grp">Place ${seg([["0", "Level"], ["1", "Over heads"], ["-1", "Under feet"]], "over", String(u.over ?? 0))}${u.over ? "1 Bane" : ""}</span>`
     + (isLine ? `<span class="ah-grp">Ties ${seg([["left", "Left"], ["right", "Right"]], "side", u.side)}</span>` : "") + "</div>";
   const heard = R.creatures.some(c => c.heard), hidden = R.veil.length > 0;
   const by = `${R.eye ? `<b>Seen by ${esc(R.eye)}.</b>` : "<b>Seen by the GM:</b> everyone."}${heard ? " A creature only heard is a \"?\"." : hidden ? " The dark squares are out of sight." : ""}${!R.eye && R.st && aimed(u.shape) ? ` Drag from a creature to start the ${shapeName(u.shape)} at it.` : ""} Right-drag moves the map.`;

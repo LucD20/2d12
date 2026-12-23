@@ -1,5 +1,7 @@
 # Cones on a square grid
 
+**Written (2026-12-23):** the rules are in the book, Chapter 3 (`rules-src/03-movement.md`, Cone; Over heads and under feet). This file is how they were found.
+
 **Date:** 2026-11-18. **Asked by Lucas** (with a picture of four cones in Foundry, saved as `raw/2026-11-18-cones-lucas.png`): "We haven't done Cones yet. Cone is simple, see image for how cones should be. [...] No need to write it fully with all the caveats right now, but for reference, these are the only valid placements: in front of you or on a corner. You can't place them in an intersection and straight forward to 'occupy more squares'. Make a quick research about cone areas."
 
 **What was read.** Quick, as asked. **[checked, through a summarizing reader]** Pathfinder 2e's Area rules (Roll20's copy of Player Core). **[lead]** search summaries of forum threads on D&D 5e's and Pathfinder's cones (EN World, D&D Beyond, Paizo), RPGBot's guide to 5e's areas, a MapTool pull request. **Computed by Claude:** a rule that reproduces Lucas's four shapes square for square.

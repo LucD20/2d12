@@ -16,13 +16,15 @@ export function lineCellSet(st) {
 
 /**
  * v0.0.953: a Cone N (Lucas's picture of 2026-11-18, book/research/cones.md): the squares within N of the square it starts at (the book's distance), in
- * one quarter around it: in front (farther forward than to the side) or on a corner (forward and to the side both). dir: { x, y }, each -1, 0 or 1. A
- * square must also be farther away than it is up or down, so from the side a Cone in front has its shape from above. (dx, dy, dz): from the start.
+ * one quarter around it: in front (farther forward than to the side) or on a corner (forward and to the side both). dir: { x, y }, each -1, 0 or 1.
+ * v0.0.958 (book, Chapter 3, Cone): it reaches up and down 1 less than the distance to the middle of the square's row, and never past N; a corner Cone's
+ * rows are diagonal. (dx, dy, dz): from the start.
  */
 export function inCone(dx, dy, dz, n, dir) {
   const f = dx * dir.x, s = dy * dir.y, ax = Math.abs(dx), ay = Math.abs(dy);
   const quarter = dir.x && dir.y ? f > 0 && s > 0 : dir.x ? f > ay : dir.y ? s > ax : false;
-  return quarter && Math.max(ax, ay) > Math.abs(dz) && withHeight(cost2d(dy, dx), Math.abs(dz)) <= n;
+  const steps = ax + ay, row = dir.x && dir.y ? cost2d(Math.ceil(steps / 2), Math.floor(steps / 2)) : Math.max(ax, ay);
+  return quarter && row > Math.abs(dz) && withHeight(cost2d(dy, dx), Math.abs(dz)) <= n;
 }
 /**
  * Pure: where a creature's Cone starts and its direction, the nearest of the eight, toward a point (in squares). space: its squares ({ x, y }). A larger
@@ -42,8 +44,20 @@ export function coneSquares(start, dir, n) {
   return out;
 }
 
-/** Pure: whether grid cube (j, i, k) falls inside the 3D area. */
+/** Pure: the area's own height, its lowest and highest square: its creature's (a Cone's user, an Emanation's target), a Line's, or the squares that rest on a Burst's corner. */
+export function ownHeight(st) {
+  const tall = st.shape === "emanation" ? st.originSize : st.shape === "cone" ? st.tall : st.shape === "line" ? st.lineHeight : 1;
+  return { lo: st.cz, hi: st.cz + Math.max(1, Math.trunc(Number(tall) || 1)) - 1 };
+}
+/**
+ * Pure: whether grid cube (j, i, k) falls inside the 3D area. v0.0.958 (book, Chapter 3, Over heads and under feet): st.over 1 is over creatures' heads, -1
+ * under their feet: not its own height, only what it reaches above (below) it, and at least 1 square there.
+ */
 export function cubeInArea(j, i, k, st, lineSet = null) {
+  if (st.over) {
+    const { lo, hi } = ownHeight(st), away = st.over > 0 ? k - hi : lo - k;
+    return away > 0 && ((away === 1 && cellIn2D(j, i, st, lineSet)) || cubeInArea(j, i, k, { ...st, over: 0 }, lineSet));
+  }
   if (st.shape === "burst") {
     return Math.hypot(j + 0.5 - st.cx, i + 0.5 - st.cy, k + 0.5 - st.cz) <= st.radius + 0.01;
   }
@@ -60,7 +74,10 @@ export function cubeInArea(j, i, k, st, lineSet = null) {
     }
     return best <= st.radius;
   }
-  if (st.shape === "cone") return inCone(j - st.cx, i - st.cy, k - st.cz, st.radius, st.dir);
+  if (st.shape === "cone") {   // up from its user's highest square, down from its lowest
+    const { lo, hi } = ownHeight(st);
+    return inCone(j - st.cx, i - st.cy, k > hi ? k - hi : Math.min(0, k - lo), st.radius, st.dir);
+  }
   const ls = lineSet ?? lineCellSet(st);
   if (!ls.has(`${j},${i}`)) return false;
   return inLineHeight(st.cz, k, 1, Math.max(1, Number(st.lineHeight) || 1));
@@ -105,7 +122,7 @@ export function evaluateCreature(c, st, lineSet = null) {
   }
   if (inFlat) {
     const cTop = c.z + sz;
-    const blastRef = st.shape === "burst" ? st.cz : st.cz + 0.5;
+    const own = ownHeight(st), blastRef = st.over > 0 ? own.hi + 1 : st.over < 0 ? own.lo - 1 : st.shape === "burst" ? st.cz : st.cz + 0.5;
     return { hit: false, missedByHeight: true, reason: cTop <= blastRef ? "Below blast" : "Above blast" };
   }
   return { hit: false, missedByHeight: false, reason: "Out of area" };

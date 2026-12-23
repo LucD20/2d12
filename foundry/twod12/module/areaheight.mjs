@@ -10,7 +10,7 @@ import { coverBetween, pointInLoE, wallBlocks } from "./cover.mjs";
 import { perceive } from "./senses.mjs";
 import { nameShown } from "./sitnames.mjs";
 import { levelOf } from "./levels.mjs";
-import { areaHeightHtml, mapSvg, sideSvg, sizes, aimed, shapeName, COLS, ROWS, CELL, AXIS, STRIP, ZROWS, ZCAP } from "./areapics.mjs";
+import { areaHeightHtml, mapSvg, sideSvg, sizes, aimed, shapeName, overName, COLS, ROWS, CELL, AXIS, STRIP, ZROWS, ZCAP } from "./areapics.mjs";
 
 export { areaHeightHtml };
 
@@ -108,7 +108,7 @@ export function startOf(S, viewer, u) {
 }
 /**
  * What the window shows, for the pictures (areapics.mjs R), in the frame's own squares. S: readScene's; viewer: the token that uses the area (Line of
- * Effect to the Point of Origin; a Line or a Cone starts at it); u: { shape, n, side, from (startOf), z (squares), at ({ x, y } in grid squares), frame, cut (a grid row or null) }.
+ * Effect to the Point of Origin; a Line or a Cone starts at it); u: { shape, n, side, over, from (startOf), z (squares), at ({ x, y } in grid squares), frame, cut (a grid row or null) }.
  */
 export function evalArea(S, viewer, u) {
   const s = canvas.grid.size, fx = u.frame.x, fy = u.frame.y, ground = AP.groundLevel(levelOf(viewer) ?? null);
@@ -116,6 +116,7 @@ export function evalArea(S, viewer, u) {
   const placed = fromIt && !user ? null : compute(u.shape, u.n, { x: u.at.x * s, y: u.at.y * s }, { user, side: u.side, known: t => seen.includes(t) });
   if (placed) placed.z = u.z;
   const abs = placed?.cells?.length ? heightState(u.shape, u.n, placed, { z: u.z, user, height: 1 }) : null;
+  if (abs) abs.over = u.over ?? 0;   // v0.0.958: over creatures' heads (1), under their feet (-1)
   const ok = !abs || !viewer || !S.eyes || !originBlocked(viewer, placed);
   // who is in it
   const status = new Map();
@@ -142,13 +143,13 @@ export function evalArea(S, viewer, u) {
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (!S.sees(x + fx, y + fy)) veil.push({ x, y });
   const mid = st ? (st.shape === "burst" ? st.cy - 1 : st.shape === "cone" ? st.cy + st.dir.y * Math.ceil(st.radius / 2) : st.cy) : 0, row = u.cut === null || u.cut === undefined ? mid : u.cut - fy;
   const lim = AP.heightLimits(ground, S.creatures.map(c => AP.creatureOf(c.t, tokenCells(c.t))));
-  const top = st ? (st.shape === "line" ? st.cz + 1 : st.cz + (st.originSize ?? 0) + st.radius) : 0;
+  const top = st ? (st.shape === "line" ? st.cz + 1 : st.cz + (st.originSize ?? st.tall ?? 0) + st.radius) + (st.over > 0 ? 1 : 0) : 0;
   return {
     st, ok, around: placed?.origin?.id ?? null, locked: fromIt ? creatures.find(c => c.eye)?.name ?? "" : creatures.find(c => c.id === placed?.origin?.id)?.name ?? "",
     origin: st ? (st.shape === "burst" ? { x: st.cx, y: st.cy } : { x: st.cx + (st.originSize ?? 1) / 2, y: st.cy + (st.originSize ?? 1) / 2 }) : null,
     ground: abs ? local(AP.cellsAtLevel(abs, placed.cells, ground)) : [], reach: abs ? local(placed.cells) : [], cut: !!placed?.cut, creatures, veil,
     walls: wallsIn(S, fx, fy), row, mid, cutName: creatures.find(c => c.id === u.cutId)?.name ?? "",
-    lo: Math.min(0, st?.cz ?? 0, ...creatures.map(c => c.z)), hi: Math.min(ZCAP, Math.max(ZROWS, top, ...creatures.map(c => c.z + c.size))),
+    lo: Math.min(0, (st?.cz ?? 0) - (st?.over < 0 && st.cz > 0 ? 1 : 0), ...creatures.map(c => c.z)), hi: Math.min(ZCAP, Math.max(ZROWS, top, ...creatures.map(c => c.z + c.size))),
     z: st ? st.cz : u.z - ground, min: lim.min - ground, max: lim.max - ground, eye: S.eyes && viewer ? creatures.find(c => c.id === viewer.id)?.name ?? viewer.name : "",
     say: fromIt ? (user ? `Aim the ${shapeName(u.shape)} at another square.` : `Select a token: a ${shapeName(u.shape)} starts at it.`) : ""
   };
@@ -189,7 +190,7 @@ export class AreaHeightWindow extends ApplicationV2 {
     return new AreaHeightWindow().render({ force: true });
   }
 
-  u = { shape: "burst", n: 3, side: "left", z: 0, at: null, frame: null, cut: null, cutId: null, moved: false, from: null };
+  u = { shape: "burst", n: 3, side: "left", over: 0, z: 0, at: null, frame: null, cut: null, cutId: null, moved: false, from: null };
 
   /** Reads the map again. */
   read() {
@@ -318,6 +319,7 @@ export class AreaHeightWindow extends ApplicationV2 {
     if (a === "snap") return this.snapshot(btn);
     if (k === "shape") { u.shape = v; u.cut = u.cutId = null; fit(); this.aimAway(); }
     else if (k === "side") u.side = v;
+    else if (k === "over") u.over = Number(v) || 0;
     else if (a === "n-" || a === "n+") { u.n += a === "n+" ? 1 : -1; fit(); }
     else if (a === "z-" || a === "z+") { const to = this.R.z + (a === "z+" ? 1 : -1); if (this.R.locked || to < this.R.min || to > this.R.max) return; u.z += to - this.R.z; }
     else if (a === "center") Object.assign(u, { cut: null, cutId: null, moved: false, frame: frameFor(this.S, startOf(this.S, this.viewer, u)) });
@@ -338,7 +340,7 @@ export class AreaHeightWindow extends ApplicationV2 {
       const doc = new DOMParser().parseFromString(snapSvg(R), "image/svg+xml").documentElement;
       const src = await storeSnapshot(await svgToPng(doc, SNAP_CSS), "area-height");
       const hits = R.creatures.filter(c => c.status === "hit").sort((a, b) => a.num - b.num).map(c => c.name);
-      const what = aimed(u.shape) ? `${shapeName(u.shape)} ${u.n}` : `${u.n} ${shapeName(u.shape)}`;
+      const what = (aimed(u.shape) ? `${shapeName(u.shape)} ${u.n}` : `${u.n} ${shapeName(u.shape)}`) + (u.over ? ` ${overName(u.over)}` : "");
       await ChatMessage.create({ speaker: ChatMessage.getSpeaker(),
         content: `<div class="twod12 chat twod12-height hc-snap"><h4>Area height: ${what}, ${AP.heightWord(R.z)}</h4>${src ? `<div class="hc-view"><img class="hc-snapimg" src="${esc(src)}" alt="The map from above and the side view"></div>` : ""}<p class="hc-result cover"><b>Hit:</b> ${hits.length ? esc(hits.join(", ")) : "nobody"}</p></div>` });
     } catch (e) { console.error("twod12 | Area height Snapshot", e); ui.notifications.warn("The Snapshot could not be made (see the console)."); }

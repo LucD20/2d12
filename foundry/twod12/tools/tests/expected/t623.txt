@@ -25,6 +25,7 @@ Lucas's four (book/research/cones.md): Cone 5 in front 1, 3, 5, 7, 3 = 19 | on a
 eight directions: 19,17,19,17,19,17,19,17 | no square in two of the four in front, or of the four on a corner: true
 the Ogre's (12,9 to 13,10) starts at its side's nearest square, or its corner: 12,10 12,9 12,9 13,10
 Kaela's Cone 6, the Archer at 2, the Harpy at 3: 1 Goblin Sneak hit, 2 Goblin Archer above, 3 Harpy hit, 4 Ogre Chieftain hit | Kaela | the side view cuts row 5 | no broken number: true
+v0.0.958, a Cone 6 from Kaela: level: 1 Goblin Sneak hit, 2 Goblin Archer above, 3 Harpy hit, 4 Ogre Chieftain hit, squares on the ground 26 of 26 | over heads: 1 Goblin Sneak below, 2 Goblin Archer above, 3 Harpy hit, 4 Ogre Chieftain hit, squares on the ground 0 of 26 | under feet: 1 Goblin Sneak above, 2 Goblin Archer above, 3 Harpy above, 4 Ogre Chieftain above, squares on the ground 0 of 26 | the button: true
 from the side as from above: true
 behind the wall: No Line of Effect to the Point of Origin. nobody
 a wall inside the area: 1 Aveline blocked, 2 Goblin Sneak hit, 3 Goblin Archer above, 4 Harpy above, 5 Ogre Chieftain hit | 2 enemies hit. 2 above, 1 blocked.

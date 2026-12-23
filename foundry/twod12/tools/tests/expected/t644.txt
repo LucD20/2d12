@@ -1,0 +1,22 @@
+--- the figures' numbers
+Cone 2: .111. / ..0.. | corner: 1. / 01
+Cone 3: ..111.. / ..111.. / ...0... | corner: 1.. / 11. / 011
+Cone 4: ...111... / ..12221.. / ...111... / ....0.... | corner: 1... / 211. / 121. / 0121
+Cone 5: ....111.... / ..1133311.. / ...22222... / ....111.... / .....0..... | corner: 1.... / 311.. / 2331. / 1231. / 01231
+Cone 6: .....111..... / ...1133311... / ...3333333... / ....22222.... / .....111..... / ......0...... | corner: 1..... / 311... / 3331.. / 23331. / 12331. / 012331
+as far down as up: true | no gap: true | the same turned: true
+a Large creature's, from its top and its bottom: next to it 0,1 | 3 ahead -2,-1,0,1,2,3
+--- over heads, under feet
+Cone 5: own height 2 | the same squares true | what it reaches there, at least 1: true | at most 3 up, 3 down
+Cone 5 corner: own height 2 | the same squares true | what it reaches there, at least 1: true | at most 3 up, 3 down
+Cone 5, Large: own height 2-3 | the same squares true | what it reaches there, at least 1: true | at most 3 up, 3 down
+1 Burst: own height 2 | the same squares true | what it reaches there, at least 1: true | at most 1 up, 1 down
+3 Burst: own height 2 | the same squares true | what it reaches there, at least 1: true | at most 2 up, 3 down
+1 Emanation: own height 2 | the same squares true | what it reaches there, at least 1: true | at most 1 up, 1 down
+2 Emanation, Huge: own height 2-4 | the same squares true | what it reaches there, at least 1: true | at most 2 up, 2 down
+Line 4: own height 2 | the same squares true | what it reaches there, at least 1: true | at most 1 up, 1 down
+on the ground, over heads: Dave below | the Ogre hit | level: Dave hit | a flyer at 6 above
+flying 3 up: over below hit below | under above above hit
+a Line at 2, over heads: below,hit,above | under feet: below,hit,above
+its squares on the ground: 4 0 | a level Line, at any height: 4
+the words: level, over heads, under feet

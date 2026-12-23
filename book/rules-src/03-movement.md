@@ -442,7 +442,7 @@ A line that only touches the end of a wall isn't blocked.
 
 Some Actions have an **Area**, written on its own line, for example **Area: 1 Emanation**. These Actions have the [[Area]] trait. An [Area] Action can also have a **Distance**, on the next line: how far from the creature using the Action its area can be placed, for example **Distance: 10 sq.** You need Line of Effect to the Point of Origin to place the area. With no Distance, an Emanation is around the creature that uses the Action.
 
-Every area except a [[Trail]] spreads from a **Point of Origin**: for an Emanation, its target (a creature's space or a square); for a Line, your square, or the square you choose when it has a Distance (see [[Line]]); for a [[Burst]], its corner; for other areas, the point the Action says they start from (for example, the tip of a cone). Unless an area specifies a height (such as a Line, which is 1 square high), an Emanation, Burst, or Aura extends in all directions in 3D like a circle/sphere around its Point of Origin. The Point of Origin is a place, not the creature that uses the Action, which is still called the origin.
+Every area except a [[Trail]] spreads from a **Point of Origin**: for an Emanation, its target (a creature's space or a square); for a Line, your square, or the square you choose when it has a Distance (see [[Line]]); for a [[Burst]], its corner; for a [[Cone]], your square; for other areas, the point the Action says they start from. Unless an area has its own rule for height (a Line, a Cone), an Emanation, Burst, or Aura extends in all directions in 3D like a circle/sphere around its Point of Origin. The Point of Origin is a place, not the creature that uses the Action, which is still called the origin.
 
 **A dead creature isn't a target of an area,** and an area's effects don't affect it.
 
@@ -502,12 +502,45 @@ A **Trail** is the squares a creature leaves during one movement: the square it 
 > [!example]
 > Krysta Advances 4 squares east with Cinder Stride. Her Trail is the square she started in and the three squares she passed through: four squares, one area of Hazardous Terrain. A goblin that walks along all four of them is affected once.
 
+### Cone
+
+A **Cone**, written with a value like **Cone 5**, starts next to you and widens as it goes. Its Point of Origin is the center of your square, and it is placed in one of two ways:
+
+- **Straight.** It starts at a square directly in front of you (north, south, east or west). It covers the squares that are farther forward than to the side.
+- **On a corner.** It starts at the square that touches your corner. It covers the squares that are both forward and to the side, on that corner's side.
+
+It covers only squares within its value from you, counted like any distance. Exactly one of its squares is next to you.
+
+- **Height.** The number in each square of the figures is how many squares up and down the Cone reaches there: 0 is your own height only. It is 1 less than the distance from you to the middle of that square's row, and it stops where the distance, with the height counted, would pass the Cone's value. The rows of a Cone on a corner are diagonal.
+- **Larger creatures.** Your Cone also starts at one square: straight, choose any square along that side of your space; on a corner, the one that touches that corner. Count from the square of your space next to it. The Cone covers every square of your own height, and reaches up from your highest square and down from your lowest.
+- **Targets and cover.** A Cone affects every creature with at least one square of its space in it, unless the Action says otherwise, and the Action is [[Several Targets|rolled once for all of them]]. [[Line of Effect]] and [[Cover]] are checked as for any area (see [[Cover against an area]]).
+
+@@DIAGRAM:cone-straight@@
+
+@@DIAGRAM:cone-corner@@
+
+> [!example]
+> Peter uses a Cone 3 straight ahead. Two goblins stand on a ledge 1 square higher than him. The first is next to him, in a square with a 0: it isn't affected. The second is 2 squares away, in a square with a 1: it is affected.
+
+### Over heads and under feet
+
+When you place an Emanation, a Burst, a Line or a Cone, you can place it **over creatures' heads** or **under their feet**. You have **1 Bane** on the Action. An Action with no roll and no Save can't do this.
+
+- **On the map, the area covers the same squares.** It doesn't affect its own height. Over their heads, it affects only what is higher, as far up as it reaches in each square; under their feet, only what is lower, as far down as it reaches. In a square where it would reach only its own height (a 0 in a Cone's figure, any square of a Line), it reaches 1 square.
+- **Its own height** is the height of the creature it starts from or is around: every square of it, for a creature 2 or more squares tall. For an area that starts at a square, it is that square's height; for a Burst, it is the height of the squares that rest on its corner.
+- **Placed at a Distance,** an area's Point of Origin is on the ground or another surface, or level with the bottom of the space of a creature in the area. It can't be put in empty air to miss the creatures below it.
+
+> [!example]
+> Victor uses a Cone 5 with Dave 2 squares ahead of him and an Ogre, a Large creature, behind Dave. He places it over their heads and takes 1 Bane. Dave is at Victor's height, so he isn't affected. The Ogre is 2 squares tall: its upper squares are in the Cone, so it is.
+
+@@DIAGRAM:cone-heads@@
+
 ### Other areas
 
-Other areas (cones) also affect every creature in them unless the Action says otherwise. [[Line of Effect]] and [[Cover]] are checked from the Point of Origin to each creature, and the Action is [[Several Targets|rolled once for all its targets]].
+Any other area also affects every creature in it unless the Action says otherwise. [[Line of Effect]] and [[Cover]] are checked from the Point of Origin to each creature, and the Action is [[Several Targets|rolled once for all its targets]].
 
 > [!tbd]
-> Cones are not written yet (and Lines wider than 1 square).
+> Lines wider than 1 square are not written yet.
 
 ## Light
 

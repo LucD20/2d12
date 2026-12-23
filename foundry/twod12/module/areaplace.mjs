@@ -29,19 +29,20 @@ export function creatureOf(t, cells) {
 
 /**
  * The area for the geometry. a = { shape, n, z (the Point of Origin's height; around a creature, its own), corner ({ i, j }: a Burst's, the square whose
- * top-left corner it is), base (an Emanation's squares), cells (a Line's), height (a Line's), dir (a Cone's; base: the square it starts at) }.
+ * top-left corner it is), base (an Emanation's squares), cells (a Line's), height (a Line's), dir and tall (a Cone's: its direction, its user's height in
+ * squares; base: the square it starts at) }.
  */
-export function areaState({ shape, n, z = 0, corner = null, base = [], cells = [], height = 1, dir = null } = {}) {
+export function areaState({ shape, n, z = 0, corner = null, base = [], cells = [], height = 1, dir = null, tall = 1 } = {}) {
   if (shape === "burst") return { shape, radius: n, cx: corner.j, cy: corner.i, cz: z };
   if (shape === "line") return { shape, radius: n, cx: cells[0]?.j ?? 0, cy: cells[0]?.i ?? 0, cz: z, lineHeight: Math.max(1, Number(height) || 1), cells };
-  if (shape === "cone") return { shape, radius: n, cx: base[0].j, cy: base[0].i, cz: z, dir };
+  if (shape === "cone") return { shape, radius: n, cx: base[0].j, cy: base[0].i, cz: z, dir, tall };
   const js = base.map(c => c.j), is = base.map(c => c.i), x = Math.min(...js), y = Math.min(...is);
   return { shape: "emanation", radius: n, cx: x, cy: y, cz: z, originSize: Math.max(Math.max(...js) - x, Math.max(...is) - y) + 1 };
 }
 const lineSet = st => (st.shape === "line" ? new Set(st.cells.map(c => `${c.j},${c.i}`)) : null);
 
-/** The squares it covers at one height, of its squares seen from above. A Line stays level: its own squares. */
-export const cellsAtLevel = (st, cells, level = 0) => (!st || st.shape === "line" ? cells : cells.filter(c => cubeInArea(c.j, c.i, level, st)));
+/** The squares it covers at one height, of its squares seen from above. A Line stays level: its own squares (over heads or under feet: at that height). */
+export const cellsAtLevel = (st, cells, level = 0) => (!st || (st.shape === "line" && !st.over) ? cells : cells.filter(c => cubeInArea(c.j, c.i, level, st, lineSet(st))));
 
 /** Is this creature (creatureOf) in it: "hit", "above" or "below" (over or under it), "out" (not in its squares). */
 export function heightVerdict(c, st) {
@@ -50,6 +51,7 @@ export function heightVerdict(c, st) {
     let over = false;
     for (let a = 0; a < c.size && !over; a++) for (let b = 0; b < c.size && !over; b++) over = set.has(`${c.x + b},${c.y + a}`);
     if (!over) return "out";
+    if (st.over) { const at = st.over > 0 ? st.cz + st.lineHeight : st.cz - 1; return inLineHeight(at, c.z, c.size, 1) ? "hit" : c.z > at ? "above" : "below"; }
     return inLineHeight(st.cz, c.z, c.size, st.lineHeight) ? "hit" : c.z > st.cz ? "above" : "below";
   }
   const e = evaluateCreature(c, st);

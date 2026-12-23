@@ -61,6 +61,7 @@ console.log("eight directions:", eight.map(c => c.length).join(), "| no square i
 const from = (x, y) => { const p = T.compute("cone", 3, { x: x * GS, y: y * GS }, { user: ogre }); return `${p.baseCells[0].j},${p.baseCells[0].i}`; };
 console.log("the Ogre's (12,9 to 13,10) starts at its side's nearest square, or its corner:", from(9, 10.6), from(9, 9.4), from(9, 6), from(17, 14));
 R = A.evalArea(S, kaela, u({ shape: "cone", n: 6, at: { x: 12, y: 8.5 } })); console.log("Kaela's Cone 6, the Archer at 2, the Harpy at 3:", who(R), "|", R.locked, "| the side view cuts row", R.row, "| no broken number:", !/NaN|undefined/.test(P.areaHeightHtml(u({ shape: "cone" }), R)));
+console.log("v0.0.958, a Cone 6 from Kaela:", [0, 1, -1].map(over => `${P.overName(over)}: ${who(R = A.evalArea(S, kaela, u({ shape: "cone", n: 6, over, at: { x: 12, y: 8.5 } })))}, squares on the ground ${R.ground.length} of ${R.reach.length}`).join(" | "), "| the button:", /data-ah-act="over:1"[^>]*aria-pressed="true"/.test(P.areaHeightHtml(u({ shape: "cone", over: 1 }), A.evalArea(S, kaela, u({ shape: "cone", n: 6, over: 1, at: { x: 12, y: 8.5 } })))));
 const st = { shape: "cone", radius: 5, cx: 0, cy: 0, cz: 0, dir: { x: 1, y: 0 } }; let turned = true; for (let a = -5; a <= 5; a++) for (let b = -5; b <= 5; b++) turned &&= P.cube(a, b, 0, st) === P.cube(a, 0, b, st);
 console.log("from the side as from above:", turned);
 

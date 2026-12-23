@@ -179,7 +179,7 @@ export function lineComputeAt(start, n, pos, side = "left", user = null) {
   };
 }
 
-/** v0.0.953: a Cone from the user's space toward a point (areageom.mjs). Only the Area height window uses it: no card has one until the book writes Cones. */
+/** v0.0.953: a Cone from the user's space toward a point (areageom.mjs). Only the Area height window uses it: no card has one yet. */
 export function coneCompute(user, n, pos) {
   if (!user) return null;
   const s = size(), c = cellAt(pos), tl = cTL(c.i, c.j);
@@ -205,7 +205,7 @@ export function lineCellsFromFlag(flag, user) {
 export function heightState(shape, n, placed, { z = 0, user = null, height = 1 } = {}) {
   if (!placed?.point) return null;
   if (shape === "line") return AP.areaState({ shape, n, z: AP.zOf(user), cells: placed.cells, height });
-  if (shape === "cone") return AP.areaState({ shape, n, z: AP.zOf(user), base: placed.baseCells, dir: placed.cone.dir });
+  if (shape === "cone") return AP.areaState({ shape, n, z: AP.zOf(user), base: placed.baseCells, dir: placed.cone.dir, tall: AP.creatureOf(user, tokenCells(user)).size });
   if (placed.origin) return AP.areaState({ shape: "emanation", n, z: AP.zOf(placed.origin), base: placed.baseCells ?? tokenCells(placed.origin) });
   return shape === "burst" ? AP.areaState({ shape, n, z, corner: cellAt({ x: placed.point.x + 1, y: placed.point.y + 1 }) }) : AP.areaState({ shape, n, z, base: placed.baseCells });
 }

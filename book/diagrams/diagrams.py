@@ -239,6 +239,42 @@ def burst_diagrams():
         out.append(g.figure()); facts[N] = len(sh)
     return out, facts
 
+# ------------------------------------------------------------------ Cone (Lucas 2026-12-23; research/cones.md): its squares, and how many squares up and down it reaches in each
+def cone_reach(n, corner=False):
+    """{(side, forward): reach}: the squares of a Cone n counted from yours (0, 0). The reach is 1 less than the row's distance from you, while the distance with height stays within n."""
+    far = lambda a, b: max(a, b) + min(a, b) // 2
+    row = lambda x, y: far((x + y + 1) // 2, (x + y) // 2) if corner else y
+    sq = [(x, y) for x in range(0 if corner else -n, n + 1) for y in range(1, n + 1) if (x > 0 if corner else y > abs(x)) and far(abs(x), y) <= n]
+    return {(x, y): max(z for z in range(row(x, y)) if far(far(abs(x), y), z) <= n) for x, y in sq}
+def cone_diagrams(corner=False):
+    figs, facts = [], {}
+    for n in (2, 3, 4, 5, 6):
+        r = cone_reach(n, corner); w = max(abs(x) for x, _ in r); h = max(y for _, y in r)
+        cols, ox = (w + 1, 0) if corner else (2 * w + 1, w)
+        g = Svg(h + 1, cols, 26, f'Cone {n}, {"on a corner" if corner else "straight"}: {len(r)} squares')
+        cells = [(h - y, ox + x) for x, y in r]; g.cells(cells, 'greach'); g.outline(cells, 'gout')
+        for (x, y), z in r.items(): g.text(h - y, ox + x, z)
+        g.token(h, ox, 'Y', 'ally'); figs.append(g.figure()); facts[n] = r
+    return figs, facts
+def cone_heads_diagram():
+    """A Cone 5 straight, from the side: level, over their heads, under their feet. The creatures it affects are found from the squares."""
+    r = {y: z for (x, y), z in cone_reach(5).items() if x == 0}; figs, facts = [], {}
+    def panel(name, cap, up, ground, inside, who):
+        rows = up + ground + 1; g = Svg(rows, 7, 30, cap)   # the last row of the picture is the ground's lowest square
+        cells = [(up - z, y) for y in r for z in range(-ground, up + 1) if inside(r[y], z)]
+        g.cells(cells, 'greach'); g.outline(cells, 'gout'); hit = []
+        for lab, x, z, size, kind in who:
+            if size == 1: g.token(up - z, x, lab, kind)
+            else: g.token_big(up - z - size + 1, x, size, lab, kind)
+            if any((up - z - i, x + j) in cells for i in range(size) for j in range(size)): hit.append(lab)
+        g.token(up, 0, 'Y', 'ally'); figs.append(g.figure()); facts[name] = hit
+    over, under = (lambda n, z: 1 <= z <= max(1, n)), (lambda n, z: 1 <= -z <= max(1, n))
+    panel('level', 'Level: D and the Ogre (O) are affected', 3, 0, lambda n, z: abs(z) <= n, [('D', 2, 0, 1, 'ally'), ('O', 3, 0, 2, 'enemy')])
+    panel('over', 'Over their heads: only the Ogre is affected', 3, 0, over, [('D', 2, 0, 1, 'ally'), ('O', 3, 0, 2, 'enemy')])
+    panel('under', 'You fly 3 squares up, under their feet: only the Ogre is affected', 0, 3, under, [('D', 2, 0, 1, 'ally'), ('O', 3, -3, 2, 'enemy')])
+    assert facts == dict(level=['D', 'O'], over=['O'], under=['O']), facts
+    return figs, facts
+
 # ------------------------------------------------------------------ Charge line and Difficult Terrain
 def ordered_cells(p, q, rows, cols):
     """The cells a straight line passes through, in the order it enters them."""
@@ -628,6 +664,10 @@ def book_diagram(name):
         fig, _ = light_diagram(); return wrap([fig], 'Bright squares: strong color. Dim squares: pale. The torch is the dot in the middle.')
     if name == 'burst':
         figs, _ = burst_diagrams(); return wrap(figs, 'The dot is the corner the Burst is centered on.')
+    if name in ('cone-straight', 'cone-corner'):
+        figs, _ = cone_diagrams(name == 'cone-corner'); return wrap(figs[:3]) + wrap(figs[3:], 'Y is you. The number in each square is how many squares up and down the Cone reaches there.')
+    if name == 'cone-heads':
+        figs, _ = cone_heads_diagram(); return wrap(figs, 'A Cone 5 straight ahead, seen from the side. The bottom row of squares rests on the ground.')
     if name == 'straight-large':
         fig, _ = straight_large_diagram(); return wrap([fig.figure()])
     if name == 'on-the-line':
