@@ -64,7 +64,7 @@ const d = CF.distanceText({ distance: "Weapon", traits: new Set(["weapon", "mele
 console.log(`  "${d}" | no weapon: "${CF.distanceText({ distance: "Weapon", traits: new Set(["weapon", "melee"]) }, null)}"`);
 check("a PC's Weapon Action with its weapon: Weapon (1 sq.)", d === "Weapon (1 sq.)", d);
 check("with no weapon: Weapon", CF.distanceText({ distance: "Weapon", traits: new Set(["weapon", "melee"]) }, null) === "Weapon");
-check("the HUD reads the weapon the sheet reads", /hudWeaponsFor\(actor, i\)\[0\]/.test(src("module/hud.mjs")));
+check("the HUD reads the weapons the sheet reads (v0.0.944: every one that fits, main hand first)", /heldFirst\(hudWeaponsFor\(actor, item\)\)/.test(src("module/hud.mjs")));
 
 console.log("--- 7. Hammer Then Beak: two granted uses on the Situational tab");
 const g1 = FR.normRule({ ruleType: "grants", action: { name: "Basic Attack" }, actionAs: "uses", useCount: 1, damageSubtype: "Bl", withCauseWeapon: true, askOnHud: true });

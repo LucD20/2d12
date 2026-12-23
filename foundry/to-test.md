@@ -189,6 +189,14 @@ Do: In a combat, have **Tirza (level 1)** use Lay a Hex, then Crooked Step on an
 Expect: Lay a Hex costs 1 AP. Tirza's own token shows no seal. While Crooked Step's curse lasts, the Acolyte's token shows a violet seal with Tirza's picture, like Judge's mark; it goes when the curse ends. Tier 3 reads "Its next [Move] Action costs 1 extra square to start (EoT)." The tooltip over the burning square says "Hazardous Terrain [HT: Entering]".
 Rev: 1
 
+### n944-hud-thrown · v0.0.944 · The Weapon line's name beside a Thrown weapon's Range
+Do: Select **Kaela (level 1)** (her Dirk in hand). In the Token HUD's Actions tab, look at the Weapon group's Basic Attack line; hover it. Open her sheet's Actions tab and look at the Basic Attack row's Distance.
+Expect: The HUD line reads "Basic Attack" then "[V] 1 sq. · thrown 4 / 8 / 12"; its stamps show on the hover and nothing moves. The sheet's row still reads "Weapon (1 sq., thrown 4 / 8 / 12 sq.)".
+
+### n944-hud-two-weapons · v0.0.944 · Two weapons in hand: each Range once, the main hand first
+Do: Give **Sylwen (level 1)** her Dirk in the off hand with the Recurve Bow in the main hand (the Gear tab's 1H buttons). Look at the HUD's Basic Attack line. Regrip to swap the hands and look again. Then give **Tobin (level 1)** a second Dirk from the compendium, both in hand.
+Expect: Sylwen's line reads "6 / 12 / 18 sq." first, then "1 sq. · thrown 4 / 8 / 12", cut with an ellipsis if the column is narrow, her name whole; after the Regrip the Dirk's part comes first. Tobin's line reads "1 sq. · thrown 4 / 8 / 12" once.
+
 ### n866-hud · v0.0.942 · The hit slash, the Mode card and the HUD's hover
 Do: Reload Foundry (F5). As the very first click on an Action, have **Ragde (level 1)** use Elemental Blast from the Token HUD on an **Ash Acolyte**.
 Expect: The Mode card opens beside the click, not at the top right, on that first click too.

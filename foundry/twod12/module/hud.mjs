@@ -18,7 +18,9 @@ import { shownAsk, nextLineHtml } from "./sitframe.mjs";   // v0.0.593 (G9 / P27
 import { UI_HEX, costsR, TWOD12 as TWOD12_CFG } from "./config.mjs";
 const TWOD12_SUBS = TWOD12_CFG?.subtypes ?? {};   // v0.0.880: a granted use's damage subtype by its name
 import { effectPolarity as rulePolarity, hasCore, effectEnds, effectRules, offersOf } from "./rulequery.mjs";
-import { weaponsFor as hudWeaponsFor } from "./fists.mjs";   // v0.0.880: a Weapon Action's Distance on its line reads the weapon the sheet reads
+import { weaponCandidates as hudWeaponsFor, heldFirst } from "./fists.mjs";   // v0.0.880: a Weapon Action's Distance on its line reads the weapon the sheet reads; v0.0.944: every weapon that fits
+import { mainHandFirst } from "./loadout.mjs";
+import { hudWeaponDistances, shortWeaponDistance } from "./sheetmodel.mjs";
 
 const F = "twod12";
 const st = { open: "", actorUuid: "", pop: null, card: null, cardId: "", tab: "act", rx: null, rxs: new Map(), chimed: new Set(), view: "main", rview: "main", sitWas: false, sitKey: "", targetIdx: 0 };   // v0.0.446: the right column's tab
@@ -68,7 +70,20 @@ function rollLine(actor, item) {
 export function hudDistance(it, weapon = null) {
   if (!RL) return "";
   const d = RL.distanceShort(RL.distanceText(it, weapon));
-  return d === "—" ? "" : d;
+  return d === "—" ? "" : shortWeaponDistance(d);
+}
+/**
+ * v0.0.944 (Lucas, 2026-12-23: "Apply options 1 and b"): a Weapon Action's line reads every held weapon it could use, main hand first, and shows
+ * each distinct Range once ("1 sq. · 10 / 20 / 40 sq." for a sword and a bow; two Dirks: "1 sq. · thrown 4 / 8 / 12"); the line read the first
+ * weapon in item order before, which could be the off hand's. A linked weapon (a Weapon Technique's) is read alone.
+ */
+export function hudActionDistance(actor, item, it) {
+  if (!RL) return "";
+  const linked = actor.items?.get?.(item.getFlag?.(F, "weaponId"));
+  if (linked || !it.traits?.has?.("weapon")) return hudDistance(it, linked ?? null);
+  const ws = mainHandFirst(actor.itemTypes?.weapon ?? [], heldFirst(hudWeaponsFor(actor, item)));
+  if (!ws.length) return hudDistance(it, null);
+  return hudWeaponDistances(ws.map(w => RL.distanceShort(RL.distanceText(it, w))));
 }
 const quickKeys = actor => new Set(actor?.getFlag?.(F, "hudQuick") ?? []);
 async function apNow(actor) {
@@ -97,7 +112,7 @@ async function actionsOf(actor) {
     const why = lock ? `Needs Escalation ${it.escalation}` : row?.offWhy ?? "";
     const list = vs.map((v, k) => ({ ap: v.ap, label: costsR(it) ? `${v.ap}R` : `${v.ap} AP`, off: lock || !!row?.off || !!btns[k]?.off, lock, used: /used|spent/i.test(why), why: why || btns[k]?.why || "", fav: quick.has(`${i.id}:${v.ap}`) }))
       .filter(v => !onlyAps || onlyAps.includes(Number(v.ap)));
-    return { id: i.id, name: i.name, freq: freq || "none", fq: FREQ_COLORS[freq] ?? FREQ_COLORS.none, roll: rollLine(actor, i), pools: poolsOf(changedSys(i)?.versions ?? vs), dist: hudDistance(changedSys(i), actor.items?.get?.(i.getFlag?.(F, "weaponId")) ?? (it.traits?.has?.("weapon") ? (hudWeaponsFor(actor, i)[0] ?? null) : null)), dim: lock || (list.length > 0 && list.every(v => v.off)),   /* playtest 7 (Quick Shots at 1 AP wasn't faded): faded when no Version can be paid, as when it is spent */ versions: list, pc: actor.type !== "npc",
+    return { id: i.id, name: i.name, freq: freq || "none", fq: FREQ_COLORS[freq] ?? FREQ_COLORS.none, roll: rollLine(actor, i), pools: poolsOf(changedSys(i)?.versions ?? vs), dist: hudActionDistance(actor, i, changedSys(i)), dim: lock || (list.length > 0 && list.every(v => v.off)),   /* playtest 7 (Quick Shots at 1 AP wasn't faded): faded when no Version can be paid, as when it is spent */ versions: list, pc: actor.type !== "npc",
       basic: !!i.getFlag(F, "basic"), bkey: i.getFlag(F, "basic") || "", basicAttack: !!it.basicAttack, reaction: !!it.reaction, grp: actionGroup({ basicKey: i.getFlag(F, "basic") || "", category: it.category, traits: it.traits }), escalation: Number(it.escalation) || 0, minAp: Math.min(99, ...vs.map(v => Number(v.ap) || 0)) };
   };
   // v0.0.418 (playtest 5, D6: Seizing Cut showed though Durgan lacked the Mastery): a Technique not unlocked is left out, as on the sheet
