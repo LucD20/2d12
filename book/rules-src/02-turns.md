@@ -257,6 +257,14 @@ Every line of a card says when it happens (see [[Reading an Action]]). Two cases
 
 Inside a Tier's line, the damage is written first and applied first; what follows the semicolon happens after the damage is applied ("[V] 1[W] + [Mod]; Prone").
 
+### Negative Effects
+
+An effect on a creature is **negative** when what it does is bad for that creature: it deals damage to it, lowers its numbers or its rolls, limits what it can do or how it moves, or helps others against it.
+
+**Read what the effect says, not what it is doing right now.** [[Hindered]] is negative on a creature that doesn't want to move, and a [[Lingering]] is negative on a creature immune to its damage.
+
+Every condition is negative except [[Empowered]] and [[Quickened]]. An effect with a good part and a bad part is negative. A negative effect is **ongoing** until it ends.
+
 ### Buffs
 
 A **Buff** is an effect that modifies another Action, such as the 2 Boons that Feint's Tier 3 gives your next [Strike] Action against its target. A Buff that harms the Action it modifies is a Debuff.

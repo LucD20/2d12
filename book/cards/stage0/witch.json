@@ -93,7 +93,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "Once a round, when your [Spell] Action deals damage to a creature that already has a condition or ongoing negative effect, it deals **1d4!** more damage to one such target (same pool and subtype as the spell)."
+     "text": "Once a round, when your [Spell] Action deals damage to a creature that already has an ongoing [[Negative Effects|negative effect]], it deals **1d4!** more damage to one such target (same pool and subtype as the spell)."
     }
    ]
   },

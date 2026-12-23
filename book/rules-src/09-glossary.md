@@ -155,6 +155,7 @@
 | [[An NPC's armor\|**Natural Armor**]] | A free NPC Feature, written with a material (Natural Armor (Scale)): a creature that wears no armor counts as wearing that material. |
 | [[Your Next Action\|**Next Action**]] | An effect on your next Action with no duration must be used before the end of your turn, or it is wasted. |
 | [[Armor Categories and Drawbacks\|**Noisy**]] | A Medium and Heavy armor drawback: your Stealth Checks and Hide take 1 Bane. |
+| [[Negative Effects\|**Negative effect**]] | An effect that is bad for the creature it is on, even while it changes nothing for it. Every condition is one, except Empowered and Quickened. |
 | [[Non-threatening\|**Non-threatening**]] | A weapon property: the weapon doesn't threaten, so you can't flank with it, unless a feature says otherwise. Fists have it. |
 | [[Senses\|**Obscured**]] | Your Actions against the creature take 1 Bane (Field); its Actions against you gain 1 Boon (Field) when it perceives you better than you perceive it. |
 | [[Obscuring Terrain\|**Obscuring Terrain [OT]**]] | Terrain that blurs or blocks Sight (smoke, mist, foliage, heat shimmer). Written [OT: Obscured] or [OT: Hidden, In]; affects In, Out and Through by default. Gives no Cover and doesn't block Line of Effect. |

@@ -1020,6 +1020,10 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <li><strong>More damage.</strong> An effect that makes an Action deal more damage adds it on every Tier unless it names the Tiers it needs, a Tier whose own line deals no damage included: the damage is dealt whatever the Tier.</li>
 </ul>
 <p>Inside a Tier's line, the damage is written first and applied first; what follows the semicolon happens after the damage is applied ("<span class="pool-b">[V] 1[W] + [Mod]</span>; Prone").</p>
+<h3 id="negative-effects">Negative Effects</h3>
+<p>An effect on a creature is <strong>negative</strong> when what it does is bad for that creature: it deals damage to it, lowers its numbers or its rolls, limits what it can do or how it moves, or helps others against it.</p>
+<p><strong>Read what the effect says, not what it is doing right now.</strong> <a class="xref" href="#hindered">Hindered</a> is negative on a creature that doesn't want to move, and a <a class="xref" href="#lingering">Lingering</a> is negative on a creature immune to its damage.</p>
+<p>Every condition is negative except <a class="xref" href="#empowered"><span class="kw-pos">Empowered</span></a> and <a class="xref" href="#quickened">Quickened</a>. An effect with a good part and a bad part is negative. A negative effect is <strong>ongoing</strong> until it ends.</p>
 <h3 id="buffs">Buffs</h3>
 <p>A <strong>Buff</strong> is an effect that modifies another Action, such as the <span class="kw-boon">2 Boons</span> that Feint's Tier 3 gives your next [<span class="trhl" style="--tc:var(--g-kind)">Strike</span>] Action against its target. A Buff that harms the Action it modifies is a Debuff.</p>
 <ul>
@@ -2918,6 +2922,10 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <tr>
 <td><a class="xref" href="gear.html#armor-categories-and-drawbacks"><strong>Noisy</strong></a></td>
 <td>A Medium and Heavy armor drawback: your Stealth Checks and Hide take <span class="kw-bane">1 Bane</span>.</td>
+</tr>
+<tr>
+<td><a class="xref" href="#negative-effects"><strong>Negative effect</strong></a></td>
+<td>An effect that is bad for the creature it is on, even while it changes nothing for it. Every condition is one, except <span class="kw-pos">Empowered</span> and Quickened.</td>
 </tr>
 <tr>
 <td><a class="xref" href="gear.html#non-threatening"><strong>Non-threatening</strong></a></td>
