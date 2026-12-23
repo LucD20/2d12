@@ -308,7 +308,7 @@ export function headHtml(m, { cardBtn = true } = {}) {
     ? `<button type="button" class="cc-name${ncls}" data-twod12="ccCard">${esc(m.name)}${m.auto ?? ""}</button>`
     : `<b class="cc-name${ncls}">${esc(m.name)}${m.auto ?? ""}</b>`;
   const title = `${title0}${warnMark(m.warns)}`;
-  const ovHtml = m.overcast?.labels?.length ? `<div class="cc-tline cc-ov"><b>Overcast</b>${m.overcast.cost ? ` (+${m.overcast.cost} Surge)` : ""}: ${esc(m.overcast.labels.join(" \u00b7 "))}</div>` : "";
+  const ovHtml = m.overcast?.labels?.length ? `<div class="cc-tline cc-ov"><b>Overcast</b>${m.overcast.cost ? ` (+${m.overcast.cost} Surge)` : ""}: ${m.overcast.html ?? esc(m.overcast.labels.join(" \u00b7 "))}</div>` : "";
   if (m.traitsHtml) {
     return `<div class="cc-head${wash(fqKey)}">${title}${chip ? `<span class="cc-cost f-${esc(fqKey || "none")}">${fqDot}${esc(chip)}</span>` : ""}</div><div class="cc-traits"><span class="cc-trlist">${m.traitsHtml}</span></div>${ovHtml}`;
   }

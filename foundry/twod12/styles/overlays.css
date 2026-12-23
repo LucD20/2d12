@@ -994,7 +994,8 @@
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
-.theme-light .twod12-rollanim-layer .ra-dmg-tile { --dc: var(--dc-l, var(--ui-ink)); }
+.twod12-rollanim-layer, .twod12-trig-feed { color: var(--ui-ink); }   /* v0.0.946: not the page's ink */
+.twod12-rollanim-layer.theme-light .ra-dmg-tile { --dc: var(--dc-l, var(--ui-ink)); }
 .twod12-rollanim-layer .ra-dmg-tile.pop { animation: raPulse 170ms ease-out; }
 .twod12-rollanim-layer .ra-dmg-tile.boom {
   border-top-color: var(--ui-crit-border);

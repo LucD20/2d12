@@ -23,8 +23,8 @@ const kaela = { paths: { fire: 1 }, schools: { evocation: 1 } };
 const kaelaUp = { paths: { fire: 2 }, schools: { evocation: 2 } };
 console.log("elig met:", M.spellEligibility(kaela, p1).ok, "| unmet:", M.spellEligibility(kaela, p2).ok, M.spellEligibility(kaela, p2).missing.join(","), "| innate:", M.spellEligibility(kaela, p2, { innate: true }).ok);
 
-const ovParsed = M.parseOvercast("Carry, Echo, Safe. +1 Surge: Target also takes 1d6 Fire. +2 Surge: Burst increases by 1.");
-console.log("parseOvercast:", "school=" + ovParsed.school.join(","), "| path=" + ovParsed.path.map(x => `${x.surge}:${x.id}`).join(","));
+const ovParsed = M.overcastOfAction({ overcast: { school: ["safe", "carry", "echo"], stretches: [{ surge: 1, text: "Target also takes 1d6 Fire." }, { surge: 2, text: "Burst increases by 1." }] } });
+console.log("overcastOfAction:", "school=" + ovParsed.school.join(","), "| path=" + ovParsed.path.map(x => `${x.surge}:${x.id}`).join(","));
 
 const ovLocked = M.overcastState(ovParsed, M.spellEligibility(kaela, p1), { surgeHave: 2 });
 console.log("overcast locked at rank 1:", ovLocked.rows.map(r => `${r.id}:${!r.disabled}:${r.why}`).join(" | "));

@@ -29,11 +29,12 @@ export function creatureOf(t, cells) {
 
 /**
  * The area for the geometry. a = { shape, n, z (the Point of Origin's height; around a creature, its own), corner ({ i, j }: a Burst's, the square whose
- * top-left corner it is), base (an Emanation's squares), cells (a Line's), height (a Line's) }.
+ * top-left corner it is), base (an Emanation's squares), cells (a Line's), height (a Line's), dir (a Cone's; base: the square it starts at) }.
  */
-export function areaState({ shape, n, z = 0, corner = null, base = [], cells = [], height = 1 } = {}) {
+export function areaState({ shape, n, z = 0, corner = null, base = [], cells = [], height = 1, dir = null } = {}) {
   if (shape === "burst") return { shape, radius: n, cx: corner.j, cy: corner.i, cz: z };
   if (shape === "line") return { shape, radius: n, cx: cells[0]?.j ?? 0, cy: cells[0]?.i ?? 0, cz: z, lineHeight: Math.max(1, Number(height) || 1), cells };
+  if (shape === "cone") return { shape, radius: n, cx: base[0].j, cy: base[0].i, cz: z, dir };
   const js = base.map(c => c.j), is = base.map(c => c.i), x = Math.min(...js), y = Math.min(...is);
   return { shape: "emanation", radius: n, cx: x, cy: y, cz: z, originSize: Math.max(Math.max(...js) - x, Math.max(...is) - y) + 1 };
 }

@@ -835,6 +835,9 @@
 .twod12-hud .hb-ln.used { opacity: 0.45; }
 .twod12-hud .hb-ln.used > b { text-decoration: line-through; color: var(--ui-mute); }
 .twod12-hud .hb-ln.ready { background: var(--ui-rx-bg); border-left-color: var(--ui-btn-rx-border); }
+/* v0.0.944 (Lucas, 2026-12-23: the Weapon line's "Weapon (1 sq., thrown 4 / 8 / 12 sq.)" left no room for the Basic Attack's name): the name
+   comes first: it keeps its width (up to 65% of the line; past that fitNames shrinks it, then wraps it, as before), and a Distance wider than
+   what is left is the part that is cut. Nothing moves on a hover (v0.0.894). */
 .twod12-hud .hb-ln > b {
   font-size: 12px;
   font-weight: 600;
@@ -842,8 +845,9 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  min-width: 0;
-  flex: 1;
+  min-width: 48px;
+  max-width: 65%;
+  flex: 1 0 auto;
 }
 .twod12-hud .hb-ln > b.wrap {
   white-space: normal;
@@ -890,7 +894,10 @@
   font-weight: 600;
   color: var(--ui-mute);
   white-space: nowrap;
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .twod12-hud .hb-gr .hb-ln > .h3-dist { display: none; }
 /* v0.0.885 (Lucas, Ash Cult playtest): the pools an Action damages, before its Distance, in the pools' colors */
@@ -1583,7 +1590,7 @@
   min-height: 22px;
   min-width: 0;
 }
-.twod12-hud .hb-gr .hb-ln > b { font-size: 12px; flex: 0 1 auto; min-width: 0; }
+.twod12-hud .hb-gr .hb-ln > b { font-size: 12px; flex: 0 1 auto; min-width: 0; max-width: none; }
 /* v0.0.593 (G11 / P17 B): the cost a muted word after the name; the stamp reads "Use" */
 .twod12-hud .hb-gr .hb-ln > .free { flex: 1; min-width: 0; font: 400 10.5px/15px var(--ui-font-body); color: var(--ui-mute); white-space: nowrap; }
 /* v0.0.591 (R3 / P14 A): the use's stamp a 22 px target, 12 px semibold */
@@ -2190,6 +2197,7 @@
 
 /* Action card popped out of the HUD (migrated from system.css) */
 .twod12-hudcard {
+  color: var(--ui-ink);
   position: fixed;
   z-index: 1000;
   width: 360px;

@@ -11,14 +11,16 @@ let CAR = null;
 const orderMode = () => (CAR ? CAR.orderMode() : "strip");
 const orderModel = () => CAR?.orderModel() ?? null;
 if (typeof globalThis.Combat !== "undefined") import("./carousel.mjs").then(m => { CAR = m; }).catch(e => console.warn("twod12 | HUD: the Order tab", e));
-import { grantHidden } from "./usage.mjs";   // v0.0.726
+import { listHidden } from "./usage.mjs";   // v0.0.726
 import { actionGroup, groupRows } from "./sheetmodel.mjs";   // v0.0.642 (action-groups A)
 import { cardLink, installNameLinks } from "./sitnames.mjs";   // v0.0.592 (R8)
 import { shownAsk, nextLineHtml } from "./sitframe.mjs";   // v0.0.593 (G9 / P27 B): one question at a time
 import { UI_HEX, costsR, TWOD12 as TWOD12_CFG } from "./config.mjs";
 const TWOD12_SUBS = TWOD12_CFG?.subtypes ?? {};   // v0.0.880: a granted use's damage subtype by its name
 import { effectPolarity as rulePolarity, hasCore, effectEnds, effectRules, offersOf } from "./rulequery.mjs";
-import { weaponsFor as hudWeaponsFor } from "./fists.mjs";   // v0.0.880: a Weapon Action's Distance on its line reads the weapon the sheet reads
+import { weaponCandidates as hudWeaponsFor, heldFirst } from "./fists.mjs";   // v0.0.880: a Weapon Action's Distance on its line reads the weapon the sheet reads; v0.0.944: every weapon that fits
+import { mainHandFirst } from "./loadout.mjs";
+import { hudWeaponDistances, shortWeaponDistance } from "./sheetmodel.mjs";
 
 const F = "twod12";
 const st = { open: "", actorUuid: "", pop: null, card: null, cardId: "", tab: "act", rx: null, rxs: new Map(), chimed: new Set(), view: "main", rview: "main", sitWas: false, sitKey: "", targetIdx: 0 };   // v0.0.446: the right column's tab
@@ -68,7 +70,20 @@ function rollLine(actor, item) {
 export function hudDistance(it, weapon = null) {
   if (!RL) return "";
   const d = RL.distanceShort(RL.distanceText(it, weapon));
-  return d === "—" ? "" : d;
+  return d === "—" ? "" : shortWeaponDistance(d);
+}
+/**
+ * v0.0.944 (Lucas, 2026-12-23: "Apply options 1 and b"): a Weapon Action's line reads every held weapon it could use, main hand first, and shows
+ * each distinct Range once ("1 sq. · 10 / 20 / 40 sq." for a sword and a bow; two Dirks: "1 sq. · thrown 4 / 8 / 12"); the line read the first
+ * weapon in item order before, which could be the off hand's. A linked weapon (a Weapon Technique's) is read alone.
+ */
+export function hudActionDistance(actor, item, it) {
+  if (!RL) return "";
+  const linked = actor.items?.get?.(item.getFlag?.(F, "weaponId"));
+  if (linked || !it.traits?.has?.("weapon")) return hudDistance(it, linked ?? null);
+  const ws = mainHandFirst(actor.itemTypes?.weapon ?? [], heldFirst(hudWeaponsFor(actor, item)));
+  if (!ws.length) return hudDistance(it, null);
+  return hudWeaponDistances(ws.map(w => RL.distanceShort(RL.distanceText(it, w))));
 }
 const quickKeys = actor => new Set(actor?.getFlag?.(F, "hudQuick") ?? []);
 async function apNow(actor) {
@@ -85,11 +100,11 @@ async function actionsOf(actor) {
   const { effectiveAp } = await import("./hooks.mjs");   // v0.0.428
   let pc = null;
   try { const { pcModel } = await import("./pcsheet.mjs"); pc = await pcModel(actor.sheet, {}); } catch (e) { console.warn("twod12 | HUD: the sheet's model", e); }
-  const rows = new Map([...(pc?.sections ?? []).flatMap(s => s.rows ?? []), ...(pc?.basic ?? []).flatMap(c => c.rows ?? [])].map(r => [r.id, r]));
+  const rows = new Map([...(pc?.sections ?? []).flatMap(s => s.rows ?? []), ...(pc?.spells?.all ?? []), ...(pc?.basic ?? []).flatMap(c => c.rows ?? [])].map(r => [r.id, r]));
   const now = await apNow(actor), quick = quickKeys(actor), escNow = Number(actor.system?.escalation) || 0;
   // v0.0.881 (Lucas: "The ranges on the HUD didnt update with Reach Spell"): the Distance as its `changesAction` rules change it now
   const { actionChangesFor } = await import("./hooks.mjs"), { changedView } = await import("./split.mjs");
-  const changedSys = i => { try { return changedView(i, actionChangesFor(actor, i))?.system ?? i.system; } catch (e) { return i.system; } };
+  const changedSys = i => { try { return changedView(i, actionChangesFor(actor, i, { newAction: true }))?.system ?? i.system; } catch (e) { return i.system; } };
   const one = (i, onlyAps = null) => {
     const it = i.system, freq = effectiveFrequency(it), row = rows.get(i.id), vs = it.versions ?? [];
     const lock = Number(it.escalation) > 0 && escNow < Number(it.escalation);
@@ -97,11 +112,11 @@ async function actionsOf(actor) {
     const why = lock ? `Needs Escalation ${it.escalation}` : row?.offWhy ?? "";
     const list = vs.map((v, k) => ({ ap: v.ap, label: costsR(it) ? `${v.ap}R` : `${v.ap} AP`, off: lock || !!row?.off || !!btns[k]?.off, lock, used: /used|spent/i.test(why), why: why || btns[k]?.why || "", fav: quick.has(`${i.id}:${v.ap}`) }))
       .filter(v => !onlyAps || onlyAps.includes(Number(v.ap)));
-    return { id: i.id, name: i.name, freq: freq || "none", fq: FREQ_COLORS[freq] ?? FREQ_COLORS.none, roll: rollLine(actor, i), pools: poolsOf(changedSys(i)?.versions ?? vs), dist: hudDistance(changedSys(i), actor.items?.get?.(i.getFlag?.(F, "weaponId")) ?? (it.traits?.has?.("weapon") ? (hudWeaponsFor(actor, i)[0] ?? null) : null)), dim: lock || (list.length > 0 && list.every(v => v.off)),   /* playtest 7 (Quick Shots at 1 AP wasn't faded): faded when no Version can be paid, as when it is spent */ versions: list, pc: actor.type !== "npc",
+    return { id: i.id, name: i.name, freq: freq || "none", fq: FREQ_COLORS[freq] ?? FREQ_COLORS.none, roll: rollLine(actor, i), pools: poolsOf(changedSys(i)?.versions ?? vs), dist: hudActionDistance(actor, i, changedSys(i)), dim: lock || (list.length > 0 && list.every(v => v.off)),   /* playtest 7 (Quick Shots at 1 AP wasn't faded): faded when no Version can be paid, as when it is spent */ versions: list, pc: actor.type !== "npc",
       basic: !!i.getFlag(F, "basic"), bkey: i.getFlag(F, "basic") || "", basicAttack: !!it.basicAttack, reaction: !!it.reaction, grp: actionGroup({ basicKey: i.getFlag(F, "basic") || "", category: it.category, traits: it.traits }), escalation: Number(it.escalation) || 0, minAp: Math.min(99, ...vs.map(v => Number(v.ap) || 0)) };
   };
   // v0.0.418 (playtest 5, D6: Seizing Cut showed though Durgan lacked the Mastery): a Technique not unlocked is left out, as on the sheet
-  return { pc, list: actor.itemTypes.action.filter(i => !grantHidden(actor, i)).map(i => one(i)), one };
+  return { pc, list: actor.itemTypes.action.filter(i => !listHidden(actor, i)).map(i => one(i)), one };
 }
 /* v0.0.390 (PACK HUD2): the models of the new HUD (module/hudview.mjs draws them). */
 const nn = v => Math.max(0, Math.trunc(Number(v)) || 0);
@@ -179,7 +194,7 @@ const partyActors = () => (game.actors?.contents ?? []).filter(a => a.type === "
  */
 export function hudSorted(lines, tab, saved = null) {
   const byName = (a, b) => String(a.name).localeCompare(String(b.name));
-  const base = tab === "act" ? [...lines].sort((a, b) => (Number(a.minAp) || 0) - (Number(b.minAp) || 0) || byName(a, b)) : tab === "basic" ? [...lines].sort(byName) : [...lines];
+  const base = tab === "act" || tab === "spell" ? [...lines].sort((a, b) => (Number(a.minAp) || 0) - (Number(b.minAp) || 0) || byName(a, b)) : tab === "basic" ? [...lines].sort(byName) : [...lines];
   if (!Array.isArray(saved) || !saved.length) return base;
   const at = id => { const i = saved.indexOf(id); return i < 0 ? Infinity : i; };
   return base.map((l, k) => ({ l, k })).sort((x, y) => (at(x.l.id) - at(y.l.id)) || (x.k - y.k)).map(x => x.l);
@@ -246,7 +261,9 @@ async function barModel(actor, token = null) {
   }
   const inBasicTab = a => a.basic && a.bkey !== "basicWeaponAttack";
   const saved = setting("hudOrder", {})?.[orderKey(actor)] ?? {};   // v0.0.588: this user's order, if dragged
-  const act = hudSorted(list.filter(a => !inBasicTab(a) && !a.reaction).map(lineOf), "act", saved.act);
+  const inSpells = a => !npc && a.grp === "spell" && !a.reaction;   // v0.0.946 (Lucas: "should we create a spell tab in the Token HUD?"): a PC's; an NPC's stay with its Attacks
+  const act = hudSorted(list.filter(a => !inBasicTab(a) && !a.reaction && !inSpells(a)).map(lineOf), "act", saved.act);
+  const spells = hudSorted(list.filter(inSpells).map(lineOf), "spell", saved.spell);
   const rx = list.filter(a => a.reaction).map(lineOf);
   const basic = hudSorted(list.filter(a => inBasicTab(a) && !a.reaction).map(lineOf), "basic", saved.basic);
   // the rx alert: all waiting Reactions this user answers (selected creature + jump strip for others)
@@ -267,12 +284,12 @@ async function barModel(actor, token = null) {
   const byName = (x, y) => String(x.name).localeCompare(String(y.name));
   const featCols = [["feature", "Features"], ["talent", "Talents"]].map(([type, label]) => ({ key: type, label, fq: UI_HEX.gold, lines: [...(actor.itemTypes?.[type] ?? [])].sort(byName).map(featLine) })).filter(c => c.lines.length);
   // v0.0.621 (Lucas: "Remove the number of actions on the token hud"): the tabs no longer show the count (hudview.mjs); it stays in the model
-  const tabs = (npc ? HUD_TABS_NPC : HUD_TABS_PC).map(([k, label]) => ({ k, label, count: k === "act" ? act.filter(usable).length : k === "rx" ? rx.filter(usable).length : k === "feat" ? featCols.reduce((n, c) => n + c.lines.length, 0) : basic.filter(usable).length }));
+  const tabs = (npc ? HUD_TABS_NPC : HUD_TABS_PC).filter(([k]) => k !== "spell" || spells.length).map(([k, label]) => ({ k, label, count: k === "act" ? act.filter(usable).length : k === "spell" ? spells.filter(usable).length : k === "rx" ? rx.filter(usable).length : k === "feat" ? featCols.reduce((n, c) => n + c.lines.length, 0) : basic.filter(usable).length }));
   if (!tabs.some(t => t.k === st.tab)) st.tab = "act";
   // v0.0.441 (the HUD mockup's decision 2, R4): a waiting Reaction no longer opens the Reactions tab: it shows in the Situational section
   const tab = st.tab;
   if (grants.length && !st.tabChosen) st.tab = "act";
-  const cols = tab === "rx" ? colsOf(rx) : tab === "basic" ? colsOf(basic, { maxCols: 4 }) : tab === "feat" ? featCols : colsOf(act, { grouped: true });
+  const cols = tab === "rx" ? colsOf(rx) : tab === "basic" ? colsOf(basic, { maxCols: 4 }) : tab === "feat" ? featCols : tab === "spell" ? colsOf(spells) : colsOf(act, { grouped: true });
   // the identity column
   const sg = v => (Number(v) > 0 ? `+${Number(v)}` : Number(v) < 0 ? `−${-Number(v)}` : "0");
   const { statBreakdowns } = await import("./statbreak.mjs");
@@ -577,7 +594,7 @@ function ensureRoot() {
   root.addEventListener("dragover", ev => { if (ev.target.closest?.(lineSel) && [...(ev.dataTransfer?.types ?? [])].includes("text/twod12-hud")) ev.preventDefault(); });
   root.addEventListener("drop", ev => {
     const to = ev.target.closest?.(lineSel), id = ev.dataTransfer?.getData("text/twod12-hud");
-    if (!to || !id || id === to.dataset.itemId || !["act", "basic"].includes(st.tab)) return;
+    if (!to || !id || id === to.dataset.itemId || !["act", "spell", "basic"].includes(st.tab)) return;
     ev.preventDefault();
     const actor = current().actor, key = orderKey(actor);
     if (!key) return;
@@ -856,7 +873,7 @@ async function showCardNow(actor, item, at) {
   const { buildActionCard, buildFeatureCard } = await import("./actioncard.mjs");
   const div = document.createElement("div");
   div.className = "twod12-hudcard";
-  div.innerHTML = `<button type="button" class="hc-x" aria-label="Close the card">&times;</button>${item.type === "action" ? await buildActionCard(item, { actor }) : await buildFeatureCard(item, { actor })}`;   // v0.0.881: a Feature's or Talent's card
+  div.innerHTML = `<button type="button" class="hc-x" aria-label="Close the card">&times;</button>${item.type === "action" ? await buildActionCard(item, { actor, ranks: true }) : await buildFeatureCard(item, { actor })}`;   // v0.0.881: a Feature's or Talent's card
   document.body.append(div);
   const r = at.getBoundingClientRect();
   div.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - div.offsetWidth - 8))}px`;
@@ -1080,7 +1097,7 @@ async function onClick(ev) {
   }
   // v0.0.613 (playtest 24, I3): the Lingering entry's GM controls: end one, add another (the condition's own palette path, which asks the values)
   if (kind === "lingend") { if (game.user.isGM) { try { await actor.effects.get(b.dataset.effect)?.delete(); } catch (e) { console.warn("twod12 | ending a Lingering", e); } } return renderHud(); }
-  if (kind === "lingadd") { if (game.user.isGM) { try { await actor.toggleStatusEffect("bleed", { active: true, twod12Add: true }); } catch (e) { console.warn("twod12 | adding a Lingering", e); } } return renderHud(); }
+  if (kind === "lingadd") { if (game.user.isGM) { try { await actor.toggleStatusEffect("lingering", { active: true, twod12Add: true }); } catch (e) { console.warn("twod12 | adding a Lingering", e); } } return renderHud(); }
   if (kind === "markrm") { const MKS = await import("./marks.mjs"); await MKS.removeMark(actor, b.dataset.mk ?? ""); return renderHud(); }   // v0.0.532
   if (kind === "pointrm") { const H = await import("./hide.mjs"); await H.removePointedOut(actor, [b.dataset.obs]); return renderHud(); }   // v0.0.530 (ox-pointout)
   if (kind === "hideflip" || kind === "hiderm" || kind === "hideadd") {   // v0.0.517: the Hiding entry's buttons
@@ -1120,7 +1137,7 @@ function onContext(ev) {
   if (game.user.isGM && ev.target.closest?.(".h3-p-init .tp-move") && game.combat?.started && game.combat.combatant) { ev.preventDefault(); ev.stopPropagation(); CAR?.setMoveLeft(game.combat.combatant); return; }
   // v0.0.588: right-click on a tab: its Actions back in the default order (this user only)
   const tabEl = ev.target.closest?.('[data-hud="tab"]');
-  if (tabEl && ["act", "basic"].includes(tabEl.dataset.tab)) {
+  if (tabEl && ["act", "spell", "basic"].includes(tabEl.dataset.tab)) {
     ev.preventDefault();
     const actor = current().actor, all = foundry.utils.deepClone(setting("hudOrder", {}) ?? {}), key = orderKey(actor);
     if (all[key]?.[tabEl.dataset.tab]) { delete all[key][tabEl.dataset.tab]; game.settings.set(F, "hudOrder", all); ui.notifications?.info?.(`${tabEl.textContent.trim()}: the default order again.`); }

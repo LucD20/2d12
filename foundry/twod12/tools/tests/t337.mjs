@@ -25,7 +25,7 @@ const thm = src("module/theme.mjs");
 console.log(
   "renderApplicationV2 hook & themePortals:",
   thm.includes('Hooks.on("renderApplicationV2"') &&
-  thm.includes("ensureWindowTheme(el)") &&
+  thm.includes("followScheme(el, app)") &&
   thm.includes("export function themePortals") &&
   thm.includes("#twod12-stack")
 );

@@ -15,18 +15,18 @@ const armorItem = (category, ward = 0) => ({ id: "ar", name: `${category} armor`
 const pc = (powerMod, ward = 0, armor = null, folk = { system: { ward: 2 } }) => ({ powerMod, ward, weaponMod: 2, signatureMod: 2, attributes: {}, parent: { type: "character", itemTypes: { armor: armor ? [armor] : [], folk: [folk] } } });
 console.log("--- characters (v0.0.800): AD = 11 + Defense points in it, WD = 12 + Defense points in it + Ward value (the Power Modifier no longer adds; a folk's old ward is ignored)");
 for (const [label, m, pts] of [["Power Modifier +2, no points", pc(2), null], ["Power Modifier +3, no points", pc(3), null], ["3 points in AD", pc(1), { ad: 3, wd: 0 }], ["2 AD, 1 WD, a charm (Ward value 1)", pc(2, 1), { ad: 2, wd: 1 }], ["1 WD, worn Warded medium (ward 1)", pc(2, 0, armorItem("medium", 1)), { ad: 0, wd: 1 }]]) {
-  deriveDefenses(m, "heavy", pts); console.log(label.padEnd(40), `AD ${m.armorDC} [${m.armorParts.join(" ")}]  WD ${m.wardDC} [${m.wardParts.join(" ")}]`);
+  deriveDefenses(m, pts); console.log(label.padEnd(40), `AD ${m.armorDC} [${m.armorParts.join(" ")}]  WD ${m.wardDC} [${m.wardParts.join(" ")}]`);
 }
 console.log("--- NPCs: typed Defenses, armor items ignored, never below 11");
 for (const [label, sys, items] of [["Standard default", { armorDef: 13, wardDef: 13 }, []], ["knight 14 / 12", { armorDef: 14, wardDef: 12 }, []], ["typed 9 (floor 11)", { armorDef: 9, wardDef: 0 }, []], ["wearing heavy armor (loot)", { armorDef: 12, wardDef: 13 }, [armorItem("heavy", 2)]]]) {
-  const m = { ...sys, armor: "medium", attributes: {}, parent: { type: "npc", itemTypes: { armor: items } } }; deriveDefenses(m, "heavy");
-  console.log(label.padEnd(30), `AD ${m.armorDC}  WD ${m.wardDC}  armor item used: ${!!m.armorItemId}  untrained: ${m.armorUntrained}`);
+  const m = { ...sys, armor: "medium", attributes: {}, parent: { type: "npc", itemTypes: { armor: items } } }; deriveDefenses(m);
+  console.log(label.padEnd(30), `AD ${m.armorDC}  WD ${m.wardDC}  armor item used: ${!!m.armorItemId}`);
 }
 console.log("--- the DC text in the roll (computeDC uses the actor's Defense and its parts)");
 const power = { name: "Judgment", system: { traits: S(["power"]), vs: "", versions: [] }, getFlag: () => undefined };
 const weapon = { name: "Strike", system: { traits: S(["strike", "weapon"]), vs: "", versions: [] }, getFlag: () => undefined };
-const p = pc(2); deriveDefenses(p, "heavy", { ad: 3, wd: 0 });
-const n = { armorDef: 14, wardDef: 12, armor: "medium", attributes: {}, parent: { type: "npc", itemTypes: { armor: [] } } }; deriveDefenses(n, "heavy");
+const p = pc(2); deriveDefenses(p, { ad: 3, wd: 0 });
+const n = { armorDef: 14, wardDef: 12, armor: "medium", attributes: {}, parent: { type: "npc", itemTypes: { armor: [] } } }; deriveDefenses(n);
 for (const [who, sys] of [["Paladin", p], ["Knight NPC", n]]) {
   const t = { name: who, system: sys, itemTypes: { feature: [] }, effects: [] };
   console.log(D.computeDC(power, t, "", { kind: "power" }).note, "|", D.computeDC(weapon, t, "", { kind: "weapon" }).note);

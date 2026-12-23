@@ -4,7 +4,6 @@
 // windows its Applications setting (or a sheet's own theme). The system's own "Theme" setting is gone. <html> keeps .twod12-type (the
 // settled type and shapes, both themes).
 // Phase 2.5 De-Rigging Pass: universal renderApplicationV2 theme propagation + body-mounted portal theme sync.
-import { ensureWindowTheme } from "./sheetmodel.mjs";
 
 const PORTAL_SEL = "#twod12-stack, .twod12-hud, #twod12-carousel, .twod12-dock, .twod12-toolbox, .twod12-pickbar, .twod12-timebar, #twod12-effects, .twod12-fxtip, .twod12-zonetip, #twod12-lightlevel, #twod12-lightpop, #twod12-apfloat, #twod12-movetag, .twod12-linebar, .twod12-areaside, #twod12-targeting, #twod12-movebar, .twod12-rollanim-layer, .twod12-trig-feed, .twod12-unconscious-veil, .twod12-tests, .twod12-hudcard";
 const WIN_SEL = ".twod12, .twod12-actor, .twod12-styled, .classwin, .pickwin, .ckwin, .enclog-app, .dmgreport-win, .clockwin, .twod12-height, .twod12-areaheight";
@@ -46,8 +45,7 @@ export function registerTheme() {
           applyLook(lookNow(), el.ownerDocument.documentElement);
         }
         if (el?.matches?.(WIN_SEL)) {
-          ensureWindowTheme(el);
-          syncDefaultAppTheme(el, app);
+          followScheme(el, app);
         }
       } catch (e) { /* keep Foundry's own classes */ }
     });
@@ -106,7 +104,7 @@ export function themeInfo() {
     const title = el.querySelector?.(".window-title")?.textContent?.trim() || el.id || "?";
     return `${title}: ${scheme(el)} [${[...el.classList].join(" ")}] nearest above: ${el.parentElement?.closest?.(".theme-dark, .theme-light")?.className ?? "none"} | window ${bg(el)} | content ${inner ? bg(inner) : "none"}`;
   });
-  const info = { sheetThemes: sheetThemes() ?? "none", applicationsSetting: cs.applications || "default (the browser's)", interfaceSetting: cs.interface || "default (the browser's)", browserPrefers: globalThis.matchMedia?.("(prefers-color-scheme: dark)")?.matches ? "dark" : "light", body: scheme(globalThis.document?.body), html: scheme(globalThis.document?.documentElement), interfaceEl: scheme(globalThis.document?.getElementById?.("interface")), interfaceUsed: interfaceTheme(), sheets };
+  const info = { chosenIn2d12: typeThemes(), sheetThemes: sheetThemes() ?? "none", applicationsSetting: cs.applications || "default (the browser's)", interfaceSetting: cs.interface || "default (the browser's)", browserPrefers: globalThis.matchMedia?.("(prefers-color-scheme: dark)")?.matches ? "dark" : "light", body: scheme(globalThis.document?.body), html: scheme(globalThis.document?.documentElement), interfaceEl: scheme(globalThis.document?.getElementById?.("interface")), interfaceUsed: interfaceTheme(), sheets };
   console.log("twod12 | themes:", JSON.stringify(info, null, 1));
   return info;
 }
@@ -138,44 +136,79 @@ export function ownSheetTheme(app) {
   } catch (e) { /* no such reader: the older places */ }
   try { return ok(app?.options?.theme) || ok(app?.document?.getFlag?.("core", "theme")) || ok(app?.document?.getFlag?.("core", "sheetTheme")); } catch (e) { return ""; }
 }
-export function sheetSchemeOf({ docTheme = "", applications = "", iface = "dark" } = {}) {
-  if (docTheme === "light" || docTheme === "dark") return docTheme;
-  if (applications === "light" || applications === "dark") return applications;
+/**
+ * v0.0.946 (Lucas: "Light theme PCs sheets is broken again. Lets solve this once and for all"): the theme chosen in a 2d12 world for a whole type
+ * ("Actor.character"). Foundry's own record of it (sheetThemes.defaults) belongs to the user, not to the world: another system's "character" set to
+ * Light turned every new 2d12 character light (v0.0.676, v0.0.942), and ignoring it (v0.0.942) made a Light chosen here do nothing. So the choice is
+ * kept here when Configure Sheet is saved in this world (watchSheetConfig), and only that one counts.
+ */
+export const typeKey = doc => (doc?.documentName ? `${doc.documentName}.${doc.type ?? "base"}` : "");
+const typeThemes = () => { try { return game.settings.get("twod12", "typeThemes") ?? {}; } catch (e) { return {}; } };
+export const typeTheme = app => { const v = typeThemes()[typeKey(app?.document)]; return v === "light" || v === "dark" ? v : ""; };
+
+/** Pure: the one order for every window of the system: the sheet's own theme, its type's (chosen in 2d12), Foundry's Applications scheme, the Interface's. */
+export function sheetSchemeOf({ docTheme = "", typeTheme = "", applications = "", iface = "dark" } = {}) {
+  for (const v of [docTheme, typeTheme, applications]) if (v === "light" || v === "dark") return v;
   return iface === "light" ? "light" : "dark";
 }
-export function forceSheetTheme(el, app = null) {
+const appScheme = () => { try { return game.settings.get("core", "uiConfig")?.colorScheme?.applications ?? ""; } catch (e) { return ""; } };
+export function forceSheetTheme(el, app = null, iface = interfaceTheme()) {
   if (!el?.classList) return "";
-  let applications = ""; try { applications = game.settings.get("core", "uiConfig")?.colorScheme?.applications ?? ""; } catch (e) { applications = ""; }
-  const docTheme = ownSheetTheme(app);
-  const target = sheetSchemeOf({ docTheme, applications, iface: interfaceTheme() });
-  const had = el.classList.contains("theme-light") ? "light" : el.classList.contains("theme-dark") ? "dark" : "";
-  if (had !== target) {
+  const applications = appScheme(), docTheme = ownSheetTheme(app), byType = typeTheme(app);
+  const target = sheetSchemeOf({ docTheme, typeTheme: byType, applications, iface });
+  const light = el.classList.contains("theme-light"), dark = el.classList.contains("theme-dark"), had = light ? "light" : dark ? "dark" : "";
+  if (had !== target || (light && dark) || !el.classList.contains("themed")) {
     const key = `${app?.document?.uuid ?? app?.id ?? "?"}|${had}`;
-    if (had && !told.has(key)) { told.add(key); console.log(`twod12 | theme: ${app?.document?.name ?? app?.title ?? "a sheet"} came drawn ${had}; set to ${target}. Applications "${applications}", its own theme "${docTheme}", the window's option "${app?.options?.theme ?? app?.options?.window?.theme ?? ""}", classes [${[...el.classList].join(" ")}].`); }
+    if (app?.document && had && had !== target && !told.has(key)) { told.add(key); console.log(`twod12 | theme: ${app.document.name ?? app.title ?? "a sheet"} came drawn ${had}; set to ${target}. Applications "${applications}", its own theme "${docTheme}", its type's "${byType}", the window's option "${app?.options?.theme ?? app?.options?.window?.theme ?? ""}", classes [${[...el.classList].join(" ")}].`); }
     el.classList.remove("theme-light", "theme-dark");
     el.classList.add("themed", `theme-${target}`);
   }
+  guard(el, app);
   return target;
 }
+/** Foundry may change a window's classes after we drew it (a saved setting, its live preview): the scheme is put back, once for each change. */
+const guarded = new WeakSet();
+function guard(el, app) {
+  if (typeof MutationObserver === "undefined" || typeof Node === "undefined" || !(el instanceof Node) || guarded.has(el)) return;
+  guarded.add(el);
+  new MutationObserver(() => { try { forceSheetTheme(el, app); } catch (e) { /* Foundry's own classes stay */ } }).observe(el, { attributes: true, attributeFilter: ["class"] });
+}
+/** v0.0.945, v0.0.946: every window of the system takes its scheme here, a document's sheet or not (sheetSchemeOf's order). */
+export const followScheme = (el, app, iface = interfaceTheme()) => forceSheetTheme(el, app, iface);
+
+/**
+ * v0.0.946: Foundry's Configure Sheet window on a document of this world. It shows the type's theme chosen here (not another system's), and its Save
+ * keeps it here; the open sheets follow. Its field names are Foundry's (defaultTheme, theme).
+ */
+export function watchSheetConfig(app, el, after = () => {}) {
+  if (!app?.document || !["Actor", "Item"].includes(app.document.documentName) || !el?.querySelector) return false;
+  const sel = el.querySelector('[name="defaultTheme"]'); if (!sel) return false;
+  const k = typeKey(app.document), mine = typeTheme(app);
+  if (!sel.dataset.twod12) {
+    sel.dataset.twod12 = "1"; sel.value = mine;
+    const form = sel.closest("form") ?? el;
+    form.addEventListener("submit", () => {
+      const v = sel.value === "light" || sel.value === "dark" ? sel.value : "", now = { ...typeThemes() };
+      if (v) now[k] = v; else delete now[k];
+      Promise.resolve(game.settings.set("twod12", "typeThemes", now)).then(after).catch(e => console.warn("twod12 | theme", e));
+    }, { capture: true });
+  }
+  return true;
+}
+/** Pure: an element the system puts on the page itself (a bar, a panel, a float), not a window: it follows the Interface. */
+export const ownPortal = el => !!el?.classList && !el.classList.contains("application") && (/^twod12-/.test(el.id ?? "") || [...el.classList].some(c => /^twod12(-|$)/.test(c)));
 /** Phase 2.5: sync Foundry's Interface theme onto body-mounted HUD/Stack/Carousel/Toolbox portals. */
 export function themePortals(root = globalThis.document, theme = interfaceTheme()) {
   const nodes = root?.matches?.(PORTAL_SEL) ? [root] : [...(root?.querySelectorAll?.(PORTAL_SEL) ?? [])];
+  if (root?.body) nodes.push(...[...root.body.children].filter(ownPortal));
   for (const el of nodes) {
     el.classList.add("themed");
     el.classList.toggle("theme-dark", theme === "dark");
     el.classList.toggle("theme-light", theme === "light");
   }
 }
-/** v0.0.606 (playtest 23): when Foundry's Applications scheme is Default ("") and the window has no per-app override, follow Interface theme. */
-export function syncDefaultAppTheme(el, app = null, theme = interfaceTheme()) {
-  let appScheme = "";
-  try { appScheme = game.settings.get("core", "uiConfig")?.colorScheme?.applications ?? ""; } catch (e) { appScheme = ""; }
-  if (appScheme === "light" || appScheme === "dark") return false;
-  const perApp = ownSheetTheme(app);
-  if (perApp === "light" || perApp === "dark") return false;
-  return ensureWindowTheme(el, "", { fallback: theme, force: true });
-}
 /** The Interface setting changed (Foundry swaps <body>'s class): the cards, portals, and default-themed windows already drawn follow. */
+const schemeKey = key => /^core\.(uiConfig|sheetThemes)$/.test(String(key ?? ""));
 export function watchInterfaceTheme() {
   const body = globalThis.document?.body;
   if (!body || typeof MutationObserver === "undefined") return;
@@ -189,14 +222,22 @@ export function watchInterfaceTheme() {
     themePortals(globalThis.document, t);
     for (const a of globalThis.foundry?.applications?.instances?.values?.() ?? []) {
       if (!a?.element?.matches?.(WIN_SEL)) continue;
-      // an actor sheet follows the Applications setting and its own theme (forceSheetTheme), the other windows the Interface's when on Default
-      if (a.element.matches(".twod12-actor")) forceSheetTheme(a.element, a); else syncDefaultAppTheme(a.element, a, t);
+      followScheme(a.element, a, t);
     }
   };
   const obs = new MutationObserver(() => follow());
   obs.observe(body, { attributes: true, attributeFilter: ["class"] });
   if (globalThis.document.documentElement) obs.observe(globalThis.document.documentElement, { attributes: true, attributeFilter: ["class"] });
   // Foundry's color scheme setting (a client setting): followed when it is saved, whatever class Foundry changes
-  try { Hooks.on("clientSettingChanged", key => { if (key === "core.uiConfig") setTimeout(() => follow(true), 50); }); } catch (e) { /* no hooks */ }
+  // v0.0.946: and a sheet's own theme (sheetThemes); kept by Foundry on the client or as the user's Setting document, so both hooks
+  const again = () => { for (const ms of [50, 400]) setTimeout(() => follow(true), ms); };
+  try {
+    Hooks.on("clientSettingChanged", key => { if (schemeKey(key)) again(); });
+    for (const h of ["createSetting", "updateSetting"]) Hooks.on(h, d => { if (schemeKey(d?.key)) again(); });
+    Hooks.on("renderDocumentSheetConfig", (app, el) => watchSheetConfig(app, el instanceof HTMLElement ? el : el?.[0], again));
+  } catch (e) { /* no hooks */ }
+  // v0.0.946: a bar or panel added to the page after the first draw (the strip, the Turn dock, the choice bars) takes the scheme as it is added;
+  // before, most of them had none and took the page's
+  new MutationObserver(list => { for (const m of list) for (const n of m.addedNodes) if (ownPortal(n)) themePortals(globalThis.document); }).observe(body, { childList: true });
   follow(true);
 }

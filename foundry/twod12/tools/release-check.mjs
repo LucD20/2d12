@@ -79,7 +79,7 @@ export function checkBranchAndRelease(repoRoot = REPO_ROOT, { version = "", chec
 
 /** Collect known condition keys from twod12.mjs CONFIG.statusEffects. */
 function loadKnownConditions(sysRoot = SYS_ROOT) {
-  const out = new Set(["lingering", "bleed"]);
+  const out = new Set(["lingering"]);
   const p = path.join(sysRoot, "module/twod12.mjs");
   if (!fs.existsSync(p)) return out;
   const txt = fs.readFileSync(p, "utf8");
@@ -243,7 +243,7 @@ export function auditOrphanFonts(sysRoot = SYS_ROOT) {
 /** Main CLI runner. */
 /**
  * v0.0.616 (Lucas, checklist v0.0.615: "I saw dirty trick mentioned, it is deprecated"; it was in a test's Do line): every bold name in the
- * Do lines of foundry/to-test.md is a compendium document (a PC by its first name: "Aveline" for "Aveline (Human Paladin, ...)") or one of the
+ * Setup and Do lines of foundry/to-test.md is a compendium document (a PC by its first name: "Aveline" for "Aveline (Human Paladin, ...)") or one of the
  * words of the system's windows below. Reads the built packs (packs/_source): without them it can't check (a warning).
  */
 const CHECKLIST_WORDS = new Set(["Conditions", "Guard", "When it works", "Ends", "Stacking & Exclusivity", "Details", "Effects", "Test checklist"]);
@@ -251,7 +251,7 @@ export function checklistNames(md, names) {
   const known = new Set([...names].flatMap(n => [n, String(n).replace(/\s*\(.*$/, "").trim()]));
   const unknown = new Map();   // a plural ("Orc Warriors") names its document
   for (const line of String(md ?? "").split("\n")) {
-    if (!line.startsWith("Do:")) continue;
+    if (!/^(Do|Setup):/.test(line)) continue;
     for (const m of line.matchAll(/\*\*([^*]+)\*\*/g)) if (!known.has(m[1]) && !known.has(m[1].replace(/s$/, "")) && !CHECKLIST_WORDS.has(m[1])) unknown.set(m[1], (unknown.get(m[1]) ?? 0) + 1);
   }
   return [...unknown.keys()];

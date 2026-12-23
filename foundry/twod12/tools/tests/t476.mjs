@@ -30,8 +30,8 @@ console.log("ignoresGuard preview:", pNorm.mods.some(m => m.kind === "guard" && 
 const classes = ["Paladin", "Scoundrel", "Archer", "Sorcerer: Fire Bloodline"].map(n => `${n}:${byName("class", n)?.system?.defensePoints}`);
 console.log("class Defense points (v0.0.800):", classes.join(", "));
 const unarmoredPal = { parent: { type: "character", itemTypes: { armor: [] } }, powerMod: 2, ward: 0 };
-deriveDefenses(unarmoredPal, "heavy", { ad: 3, wd: 0 });
-console.log("unarmored Paladin:", unarmoredPal.armorDC, "untrained:", unarmoredPal.armorUntrained);
+deriveDefenses(unarmoredPal, { ad: 3, wd: 0 });
+console.log("unarmored Paladin:", unarmoredPal.armorDC);
 
 const armors = ["Gambeson", "Buff Coat", "Brigandine", "Gothic Harness"].map(n => {
   const a = byName("armor", n);

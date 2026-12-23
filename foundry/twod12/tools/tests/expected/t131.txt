@@ -1,5 +1,5 @@
 Projectile is a weapon property: Projectile | Shot and Save are Action traits: Projectile Save | Crossbow: projectile, ranged, reload, twohanded
-Archer: Health high 24 / low 12 (Stage 1 +0 / +0; Stage 2 +0 / +0; Stage 3 +0 / +0), Rally 5 + Stage, Speed +1, light armor | features: 
+Archer: Health high 24 / low 12 (Stage 1 +0 / +0; Stage 2 +0 / +0; Stage 3 +0 / +0), Rally 5 + Stage, Speed +1 | features: 
 cards: all 18 | features: true | Talents: true | Field Training gone: true
 old cards' folder: true | current cards in it: none
   Double Shot: round | projectile,strike | -

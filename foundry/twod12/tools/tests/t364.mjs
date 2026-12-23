@@ -118,7 +118,7 @@ console.log("the end: Kai Surge", kai.system.surge);
 
 console.log("--- the class, its cards, Kaela");
 const cls = doc("class", "Sorcerer: Fire Bloodline").system;
-console.log("class: Health", cls.healthHigh, "/", cls.healthLow, "| Rally", cls.rallyMod, "| Speed", cls.speedMod, "| armor", cls.armorTraining, "| level 1:", cls.levels[0].sections.map(s => `${s.title}${s.pick > 1 ? ` (${s.pick})` : ""}`).join(", "));
+console.log("class: Health", cls.healthHigh, "/", cls.healthLow, "| Rally", cls.rallyMod, "| Speed", cls.speedMod, "| level 1:", cls.levels[0].sections.map(s => `${s.title}${s.pick > 1 ? ` (${s.pick})` : ""}`).join(", "));
 const FXR = await import(ROOTURL + "module/fxrules.mjs");
 const brief = r => Object.fromEntries(["ruleType", "moment", "when", "does", "effectValue", "oncePer", "stat", "amount", "subtype", "countsAs"].filter(k => r[k] !== undefined).map(k => [k, r[k]]));
 console.log("Fireblood's rules:", JSON.stringify(fbFeature.system.rules.map(brief)), "| no hooks left:", fbFeature.system.hooks === undefined && ubFeature.system.hooks === undefined);
@@ -127,7 +127,7 @@ console.log("Unburnt's rule:", JSON.stringify(ubFeature.system.rules.map(brief))
 console.log("the Fireblood Effect: valued", fbEffect.system.hasValue, "| rules", fbEffect.system.rules.length, "| folder", fbEffect.folder ?? fbEffect._folder ?? "", "| hover:", fbEffect.system.autoHover);
 const act = n => doc("action", n).system;
 console.log("Stoke: bloodRelease", act("Stoke").bloodRelease, act("Stoke").frequency, act("Stoke").versions[0].ap, "AP", [...act("Stoke").traits].join(","));
-console.log("Heartfire:", act("Heartfire").ranks, "| dice rule", act("Heartfire").versions[0].diceRule, "| Overcast after:", JSON.stringify(act("Heartfire").linesAfter), "| lines:", act("Heartfire").lines.map(l => l.label).join(","));
+console.log("Heartfire:", act("Heartfire").ranks, "| dice rule", act("Heartfire").versions[0].diceRule, "| Overcast after:", JSON.stringify(act("Heartfire").overcast), "| lines:", act("Heartfire").lines.map(l => l.label).join(","));
 console.log("Blood Bloom:", act("Blood Bloom").ranks, [...act("Blood Bloom").traits].join(","), "| Fire Bolt:", act("Fire Bolt").ranks, act("Fire Bolt").frequency, "| Burning Ground:", JSON.stringify(act("Burning Ground").areaCfg));
 const bg = doc("effect", "Burning Ground").system;
 console.log("Burning Ground's Zone: ht", JSON.stringify(bg.zone.inside), "| ends:", bg.ends.duration?.rounds, "rounds, places again", !!bg.ends.originPlacesAgain);

@@ -52,3 +52,71 @@ There are eight cones around a creature: four in front (one for each side of its
 - Pathfinder 2e, Areas (Roll20's compendium copy of Player Core) [checked, summarized]: https://roll20.net/compendium/pf2/Rules:Area
 - [lead] Paizo forums: https://paizo.com/threads/rzs435tr , https://paizo.com/threads/rzs2p5kv , https://paizo.com/threads/rzs2r4uc
 - [lead] D&D 5e: https://rpgbot.net/new-guide-to-dnd-5es-area-of-effect-rules/ , https://www.dndbeyond.com/forums/dungeons-dragons-discussion/rules-game-mechanics/43382-cone-spells-area-of-effect , https://www.enworld.org/threads/5e-cone-radius-question.474631
+
+---
+
+# Second pass, 2026-12-23: placement, larger creatures, height, and squares instead of cones
+
+**Asked by Lucas**, with two pictures: his own in Foundry (`raw/2026-12-23-cones-lucas-placements.png`) and Pathfinder 2e's cone templates (not saved here: they are Paizo's). "It needs to cover: straight placement, corner placement, placement above, if you can place on a corner and 'aim it down', large creatures etc." He dislikes Pathfinder's cone "being placed in the middle, making the start square 2squares". "4e and draw steel simply do squares as cones". Then: **"Don't allow the slid corner, start the research"** (decided).
+
+**What was read.** [read] D&D 4e Core and DC20 0.10.5 (Lucas's copies), Pathfinder 2e's Cone and Area rules (Archives of Nethys), Draw Steel's area rules (Steel Compendium), Lancer's patterns (a fan-hosted copy). [checked] Nine EN World and D&D Beyond pages, the first page only of the long 4e threads. [lead] Every Paizo thread: the site refuses automated reading, so those are search summaries. **Computed by Claude:** every count of squares below.
+
+## 6. Placement
+
+| Cone 3 | Squares | Of them next to you |
+|---|---|---|
+| In front | 7 | 1 |
+| On a corner | 6 | 1 |
+| Corner, slid one square so it starts beside you (refused) | 6 | 2 |
+| In the middle, starting 2 wide (refused) | 10 | 2 |
+
+- **One sentence refuses both:** exactly one square of a Cone is next to you. Checked for creatures 1, 2 and 3 squares wide, Cone 3 and Cone 5: in front from any square of a side, and on a corner from the corner square, always give 1; a corner Cone started anywhere else along the side gives 2 or 3.
+- **Pathfinder 2e's text leaves the slid corner open** [read]: a diagonal cone's first square "must touch a corner of your space", and the square beside you does touch one. One of its 15-foot diagonal pictures is placed that way.
+- **Its 30 and 60-foot orthogonal cones start 2 wide** (the picture), though its text speaks of one "first square". Lancer says it outright [read]: "The cone begins at one space wide."
+- A D&D Beyond thread argues over the squares of even width [checked]: a 5e cone 2 wide has to lean left or right, and posters disagree on who picks. Lucas's shapes are always odd in front, so this never comes up.
+
+## 7. Larger creatures
+
+- **Pathfinder 2e** [read]: "If you're Large or larger, the first square can run along the edge of any square of your space", and the cone can't overlap your space. **4e** [read]: a blast is adjacent to its origin square, one square of your space that you choose. **Lancer, DC20, Draw Steel**: nothing found on it.
+- In 4e the wording was misread before release [checked]: one player reported a 2 x 2 dragon's blast 5 run as 5 squares in every direction around it, another corrected them. A larger creature's Cone needs its own figure.
+- None of them makes the cone wider for a larger creature. A bigger breath is a bigger value.
+
+## 8. Up and down
+
+**No rulebook read answers it.** Pathfinder's two pages say nothing on height; DC20 says only that a cone "gets taller and wider as it gets longer"; Draw Steel's cube and Lancer's cone say nothing. Tables fill the gap differently: for a 3.5 cone straight down, one thread [checked] gives a circle 75 feet wide, one 85 feet wide, and "a few 5ft squares". On angles: "that's when the trouble starts".
+
+Three ways for 2d12, by the squares on the ground a Cone 5 covers (in front / on a corner):
+
+| Your height above them | A: as wide up and down as sideways, aimed level | B: a quarter of an Emanation | C: aimed straight down |
+|---|---|---|---|
+| Level | 19 / 17 | 19 / 17 | none |
+| 1 up | 18 / 16 | 19 / 17 | 1 |
+| 2 up | 8 / 7 | 12 / 11 | 9 |
+| 3 up | 3 / 2 | 12 / 11 | 25 |
+| 4 up | none | 7 / 6 | 37 |
+| 5 up | none | 1 / 1 | 9 |
+
+- **A** (Foundry v0.0.953's window) nearly fails a flyer: 3 squares from 3 up.
+- **B** has no aiming up or down: choose one of the eight directions seen from above, and height counts in the distance, as for an Emanation. A flyer never covers more than on the ground. It misses only what is straight above or below you.
+- **C** covers up to 37 squares, twice the Cone's own 19, for being in the air. Aiming at a slant as well makes 26 directions where B has 8.
+
+## 9. Squares instead of cones
+
+- **4e** [read]: blast N is an N x N square adjacent to you. **Draw Steel** [read]: an "X cube"; the Dragon Knight's breath is a "3 cube within 1", a dragon's a "4 cube within 10". Neither has a cone.
+- **Why 4e dropped cones:** no designer's reason was found. Players' guesses [checked]: a cone that "worked the same when used diagonally" was hard to draw on squares; simplicity. One secondhand story about a vote was contradicted in the same thread by a poster named Logan_Bonner.
+- **Liked** [checked]: no templates to look up ("a royal pain in the rear to flip open a book, find the pattern, and count them out"). **Missed:** the look, dragon breath above all ("just plain dumb, like dragon breath").
+- **The house rule that came back** [checked]: "A Cone 3 would be a 3x3 square with one square adjacent to it and to the user": again a start one square wide.
+- **Against 2d12's Cone:** a square 3 has 9 squares, up to 3 of them next to you (Cone 3: 7 or 6, and 1). A square 5 has 25 (Cone 5: 19 or 17).
+
+## 10. What Claude proposes (nothing decided but the slid corner)
+
+1. **Keep the Cone.** What 4e's players praised in squares was not needing a template; counting distance gives that, and the figures show the rest.
+2. **Placement:** in front or on a corner, and "exactly one square of a Cone is next to you".
+3. **Larger creatures:** in front, from any one square of a side; on a corner, from the corner square. The value alone sets the size.
+4. **Height: B.** One rule with the Emanation, eight directions, no gain from flying. If Lucas wants straight up or down, it should be its own smaller shape, not C.
+
+## 11. Sources of the second pass
+
+- [read] https://2e.aonprd.com/Rules.aspx?ID=2386 , https://2e.aonprd.com/Rules.aspx?ID=2384 ; https://steelcompendium.io/v2/Browse/rule/combat/area-of-effect/ , https://steelcompendium.io/v2/Browse/rule/combat/cube/ , https://steelcompendium.io/v2/Browse/ancestry/dragon-knight/ , https://steelcompendium.io/v2/Browse/monster/dragon/gloom-dragon/ ; https://lancer-rpg-operation-quiet-glass.vercel.app/mechanics/mech-combat/range-and-patterns/ ; D&D 4e Core, "Close Attack" and "Areas of Effect"; DC20 0.10.5, "Areas of Effect".
+- [checked] EN World: https://www.enworld.org/threads/cones-in-4e.238174/ , https://www.enworld.org/threads/are-line-cone-effects-gone-if-so-why.228810 , https://www.enworld.org/threads/cones-and-lines.227104/ , https://www.enworld.org/threads/boom.232216 , https://www.enworld.org/threads/blasts.220970 , https://www.enworld.org/threads/cone-from-above.103897/ . D&D Beyond: https://www.dndbeyond.com/forums/dungeons-dragons-discussion/rules-game-mechanics/49323-grid-cone-confusion
+- [lead] Paizo, not opened: https://paizo.com/threads/rzs43rpd , https://paizo.com/threads/rzs436na , https://paizo.com/threads/rzs2q8fk , https://paizo.com/threads/rzs2rr3d , https://paizo.com/threads/rzs2otqp

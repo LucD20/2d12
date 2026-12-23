@@ -11,6 +11,7 @@ import { distanceShort } from "./sheetmodel.mjs";
 import { rollSource } from "./rollsource.mjs";
 import { tierLabel } from "./cardview.mjs";
 import { tierOfLabel } from "./util.mjs";
+import { overcastRows } from "./magic.mjs";
 import { actionLineRules, lineState } from "./hooks.mjs";
 
 export const MODE_NAME = { weapon: "Weapon mode", power: "Power mode" };
@@ -171,14 +172,14 @@ export function cardModel(item, { actor = null, weapon = null, fists = false } =
   const vms = merged ? [{ ...vms0[0], heading: costWords([...new Set(vms0.map(vm => vm.cost))]), merged: true }] : vms0;
   // v0.0.429 (CARD-ONE step 6): one Version whose Effect the card writes above the roll (Rebuke, Reckoning, Hit and Run): it goes there
   if (vms.length === 1 && vms[0].source?.effectFirst) { const k = vms[0].lines.findIndex(l => l.label === "Effect"); if (k >= 0) top.splice(effectAt, 0, ...vms[0].lines.splice(k, 1)); }
-  const proseText = String(it.description ?? "");
+  const proseText = String(it.description ?? ""), overcast = overcastRows(it);
   return {
     name: item.name ?? "", ranks: it.ranks ?? "", frequency: effectiveFrequency(it), cost: costWords([...new Set(versions.map(costOf))]), reaction: !!it.reaction,
     flavor: it.flavor ?? "", traits: [...(it.traits ?? [])], automation: it.automation ? { rank: it.automation, note: it.automationNote ?? "" } : null,
     grid: { distance: distanceShort(distanceText(it, weapon)).replace(/^—$/, ""), distTip: distanceNote(it, weapon), area: areaText(it), areaButton: areaButton(it), target: it.targets ?? "" },
     top, modes, versions: vms, allVersions: vms0, merged,
     special: it.special ? L("Special", it.special, "rich") : null,
-    after: (it.linesAfter ?? []).map(l => L(l.label || "Note", l.text, "rich")),   // v0.0.604: a spell's Overcast
+    after: overcast.length ? [{ ...L("Overcast", overcast.join(" "), "rich"), rows: overcast }] : [],   // v0.0.952: a spell's Overcast, a stretch a row
     prose: !it.structure && !it.special && !(it.lines ?? []).length && proseText.replace(/<[^>]+>/g, "").trim() ? proseText : ""   // v0.0.429: a Basic Action's Specials are lines
   };
 }

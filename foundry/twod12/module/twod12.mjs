@@ -268,6 +268,7 @@ Hooks.once("init", () => {
   game.settings.register("twod12", "hideTargetDetails", { name: "Hide targets' damage details from players", hint: "Hides Weak, Resist, Immune, Guard and damage taken on players' damage cards. Bloodied and Strained stay visible.", scope: "world", config: true, type: Boolean, default: false });
   game.settings.register("twod12", "look", { name: "Look", hint: "Classic: painted icons, leather and bronze on the sheets, the HUD and the chat cards.", scope: "client", config: true, type: String, choices: LOOKS, default: "modern", onChange: v => lookChanged(v) });   // v0.0.926
   applyLook();
+  game.settings.register("twod12", "typeThemes", { scope: "client", config: false, type: Object, default: {} });   // v0.0.946: the theme of a type, chosen in a 2d12 world (theme.mjs watchSheetConfig)
   // v0.0.941 (the order as a HUD tab; Lucas, 2026-12-23: "it keeps the top part free for people who prefer this way")
   game.settings.register("twod12", "turnOrder", { name: "Turn order", hint: "At the top of the screen: the Combat Strip. In the HUD: an Order tab beside Situational and Target; the top of the screen stays free.", scope: "client", config: true, type: String, choices: { strip: "At the top of the screen", tab: "In the HUD" }, default: "strip", onChange: () => { renderCarousel(); HUD.renderHud?.(); } });
   game.settings.register("twod12", "highlightTraits", { name: "Color game words in cards", hint: "Attributes, Modifiers, Boons and Banes, traits and damage subtypes.", scope: "client", config: true, type: Boolean, default: true });
@@ -333,7 +334,6 @@ Hooks.once("init", () => {
   // Initiative is an Attribute Check rolled by TwoD12Combat#rollInitiative; this formula is only a fallback.
   CONFIG.Combat.initiative = { formula: "1d12 + @attributes.instinct", decimals: 0 };
 
-  const STATUS_NAME = { bleed: "Lingering" };   // v0.0.414 (book, Chapter 8): a status whose name isn't its id
   const CI = id => `systems/twod12/icons/conditions/token/${id}.svg`;   // v0.0.626: the token set (a plate); the sheets read the line (util.mjs glyphStyle)
   CONFIG.statusEffects = [
     ["bloodied", CI("bloodied")],
@@ -357,7 +357,7 @@ Hooks.once("init", () => {
     ["slowed", CI("slowed")],
     ["quickened", CI("quickened")],
     // v0.0.314 (pack AU, the conditions as items): the conditions pass's eight (book, Chapter 8); the HUD applies their Effect items (wrapConditions)
-    ["bleed", CI("bleed")],   // v0.0.414: named Lingering (the book's word; the id stays bleed: no migration)
+    ["lingering", CI("lingering")],   // v0.0.945: its id was bleed
     ["blinded", CI("blinded")],
     ["half-blinded", CI("half-blinded")],
     ["daunted", CI("daunted")],   // the core rework E1 (Lucas, 2026-11-21): Frightened is Daunted (v0.0.527: the one-time pass that renamed a world's applied Frightened is gone)
@@ -369,7 +369,7 @@ Hooks.once("init", () => {
     ["staggered", CI("staggered")],
     ["winded", CI("winded")],
     ["dead", CI("dead")]
-  ].map(([id, img]) => ({ id, name: STATUS_NAME[id] ?? id.split("-").map(w => w[0].toUpperCase() + w.slice(1)).join("-"), img }));
+  ].map(([id, img]) => ({ id, name: id.split("-").map(w => w[0].toUpperCase() + w.slice(1)).join("-"), img }));
   // v0.0.314: Blinded took Foundry's blind status; v0.0.316 (Lucas: the Hearing ripple went with it): it is the system's own status, and the sight
   // gate (sightgate.mjs) and the Senses (senses.mjs perceive) read it, so only Sight is gone
 });

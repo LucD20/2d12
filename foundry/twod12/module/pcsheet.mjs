@@ -11,7 +11,7 @@ import { statSym } from "./statsyms.mjs";   // v0.0.454 (playtest 6, D3): the NP
 import { TWOD12, costsR, SIZE_NAMES, effectiveFrequency, distanceText, distanceNote, areaText, vsText, isTalentAction, autoChip, stageOf, tagChoices } from "./config.mjs";
 import { combatantOf, getAP, getRAP, rapMaxOf, slowedOf, apSlowedTaken, quickenedOf, baseAP } from "./combat.mjs";
 import { defenseBonus } from "./defense.mjs";
-import { atWillUses, strikesUsed, grantHidden } from "./usage.mjs";
+import { atWillUses, strikesUsed, listHidden } from "./usage.mjs";
 import { isEscPassive, passiveThreshold } from "./escblock.mjs";
 import { escHooksOf } from "./states.mjs";
 import { handSlots, oneHandedTwoHander, weaponWhere, weaponMove } from "./loadout.mjs";
@@ -53,7 +53,6 @@ async function conditionTexts() {
     const pack = game.packs?.get?.("twod12.conditions");
     const idx = pack ? await pack.getIndex({ fields: ["system.description"] }) : [];
     for (const e of idx) condTexts[String(e.name).toLowerCase()] = e.system?.description ?? "";
-    if (condTexts.lingering) condTexts.bleed ??= condTexts.lingering;   // v0.0.414: the status bleed is the condition Lingering
   } catch (e) { console.warn("twod12 | the conditions' texts", e); }
   return condTexts;
 }
@@ -302,7 +301,6 @@ export async function pcModel(sheet, ctx) {
     chips.push({ label, cls: harm ? "harm" : "good", effectId: e.id, tipAttrs: tipAttrs(fxTipHtml({ name: e.name, dur: dur || "until removed", text: plainEnrichers(hoverOf(e.getFlag?.(F, "hover"), e.getFlag?.(F, "description") ?? e.description)), controls: "Click: open the effect" })) });
   }
   for (const w of wounds) for (const n of w.named) chips.push({ label: `${n.name} (Wound)`, cls: "harm", effectId: n.id, tipAttrs: tipAttrs(fxTipHtml({ name: n.name, dur: `${w.check} Wound`, controls: "Click: open the effect" })) });
-  if (s.armorUntrained) chips.push({ label: "Untrained armor", cls: "harm", tab: "items", tipAttrs: tipAttrs(fxTipHtml({ name: "Untrained armor", text: "All your Rolls are Doomed, and Actions against your AD and WD are Favored." })) });
 
   // ---- Actions
   const atk = cbt && combat?.started;
@@ -353,11 +351,12 @@ export async function pcModel(sheet, ctx) {
     const on = (hb ?? []).filter(h => !h.off);
     return { ...b, weaponId: on.length === 1 ? on[0].id : "", hands: null };
   }
-  const actions = a.itemTypes.action.filter(i => !grantHidden(a, i));   // v0.0.726: unequipped items' Actions are not listed
+  const actions = a.itemTypes.action.filter(i => !listHidden(a, i));   // v0.0.726: unequipped items' Actions are not listed
   const secRows = Object.fromEntries(SECTION_ORDER.map(k => [k, []]));
   for (const i of actions) {
     if (i.getFlag(F, "inlineOf")) continue;   // in the Granted section
     if (i.getFlag(F, "basic") && !["opportunityAttack", "basicWeaponAttack"].includes(i.getFlag(F, "basic"))) continue;
+    if (!npc && isSpellAction(i) && !i.system?.reaction) continue;   // v0.0.946 (Lucas): a PC's spells are on the Spells tab only; a Reaction stays with the Reactions
     const row = rowOf(i);
     secRows[row.section]?.push(row);
   }
@@ -459,9 +458,8 @@ export async function pcModel(sheet, ctx) {
   });
   const armorRows = (ctx.armorRows ?? []).map(r => {
     const ar = a.items.get(r.id), bonus = Number(ar.system.bonus) || 0, ad = (Number(s.armorBase) || TWOD12.defenseBase) + bonus;
-    return { ...r, value: ad - TWOD12.defenseBase, ad, ward: `+${Number(ar.system.ward) || 0}`, trained: true, trainText: "" };
+    return { ...r, value: ad - TWOD12.defenseBase, ad, ward: `+${Number(ar.system.ward) || 0}` };
   });
-  const untrained = "";
 
   // ---- Build tab
   const levels = cls?.system?.levels ?? [], lv = Math.max(1, Number(s.level) || 1);
@@ -492,7 +490,7 @@ export async function pcModel(sheet, ctx) {
   const folkNode = sp ? { name: sp.name, at: folkAttrs.join(", "), st: [["Vigor", sg(hl.bonusVigor ?? ssys.vigor ?? 0), "v"], ["Resolve", sg(hl.bonusResolve ?? ssys.resolve ?? 0), "r"],
     ["Speed", String(ssys.speed ?? "")], ["Reach", String(ssys.reach ?? "")], ["Size", SIZE_NAMES[ssys.size ?? s.size ?? 3] ?? ""], ["Steady", String(Number(ssys.steadiness) || 0)]] } : null;
   const clsNode = cls ? { name: cls.name, at: chosen.map(k => `${L[k]} +1`).join(", "), st: [["Vigor", String(hl.classVigor ?? 0), "v"], ["Resolve", String(hl.classResolve ?? 0), "r"],
-    ["Arms", vals ? sg(s.weaponMod) : (L[s.weaponAttribute] ?? "—")], ["Power", vals ? sg(s.powerMod) : (L[s.powerAttribute] ?? "—")], ["Rally", String(csys.rallyMod ?? 0)], ["Armor", TWOD12.armorTrainings[s.armorTraining] ?? "—"]] } : null;
+    ["Arms", vals ? sg(s.weaponMod) : (L[s.weaponAttribute] ?? "—")], ["Power", vals ? sg(s.powerMod) : (L[s.powerAttribute] ?? "—")], ["Rally", String(csys.rallyMod ?? 0)]] } : null;
   const emptySlots = (ctx.talentSlots ?? []).filter(x => !x.talent);
   const fold = sheet._bfold ?? new Map();
   // v0.0.942 (Lucas, n919: "drag doesnt move it around"): the order a drag saves (featureOrder) is the rows' order in their own list
@@ -556,6 +554,9 @@ export async function pcModel(sheet, ctx) {
     activeFilter.startsWith("p:") ? r._parsed.paths.some(p => `p:${p.key}` === activeFilter) : r._parsed.schools.some(sc => `s:${sc.key}` === activeFilter)
   );
   const powerTile = mods.find(m => /power/i.test(m.tile ?? "")) ?? null;
+  // v0.0.946: the only list of the spells now, so in the Actions tab's sections (each Frequency its band) and in its order
+  const spellSections = SECTION_ORDER.map(k => ({ key: k, wash: wash(k), ...SEC_META[k], rows: filteredSpells.filter(r => r.section === k).sort((x, y) => idx(x.id) - idx(y.id) || x.name.localeCompare(y.name)) })).filter(x => x.rows.length);
+  for (const x of spellSections) if (["reaction", "apex"].includes(x.key)) for (const r of x.rows) r.showFq = true;
   const spellsTab = npc ? null : {
     surge: Math.max(0, Math.trunc(Number(s.surge)) || 0),
     powerMod: powerTile?.value ?? sg(s.power ?? 0),
@@ -563,8 +564,8 @@ export async function pcModel(sheet, ctx) {
     paths: PATH_KEYS.map(k => ({ key: k, label: TWOD12.paths[k], rank: magicRanks.paths[k], open: magicRanks.paths[k] > 0 })),
     schools: SCHOOL_KEYS.map(k => ({ key: k, label: TWOD12.schools[k], rank: magicRanks.schools[k], open: magicRanks.schools[k] > 0 })),
     filters: fKeys.length ? [{ key: "all", label: "All", on: activeFilter === "all" }, ...fKeys.map(f => ({ ...f, on: activeFilter === f.key }))] : [],
-    rows: filteredSpells,
-    total: allSpellRows.length
+    sections: spellSections,
+    all: allSpellRows,
   };
 
   const tabs = (npc ? [["actions", "Actions"], ["effects", "Effects", conditions.length + effects.length], ["builder", "Builder"], ["loot", "Loot"], ["notes", "GM notes"]]
@@ -578,7 +579,7 @@ export async function pcModel(sheet, ctx) {
     // v0.0.455 (Lucas, group 4): the Inventory tab (was Items) and the NPC's Loot tab, one look (inventory.mjs); the open details are the sheet's
     skillsHtml: npc ? "" : await skillsTab(sheet, a),
     inventoryHtml: npc ? "" : inventoryHtml(a, { weapons, open: sheet._invOpen ?? new Set() }), lootHtml: npc ? lootHtml(a, { open: sheet._invOpen ?? new Set() }) : "",
-    head, strip, hands, chips, health, rally, defs, attrs, move, mods, wounds, sections, basic, favRows, tabs, untrained, guardSym: statSym("guard"),   /* v0.0.460 (Lucas, checklist v0.0.459: "Icons should be in the PCs sheet as well") */   // v0.0.454: D3
+    head, strip, hands, chips, health, rally, defs, attrs, move, mods, wounds, sections, basic, favRows, tabs, guardSym: statSym("guard"),   /* v0.0.460 (Lucas, checklist v0.0.459: "Icons should be in the PCs sheet as well") */   // v0.0.454: D3
     effects: { conditions, effects }, weapons: weaponRows, armor: armorRows, build, mastery, upkeep, down, spells: spellsTab,
     // v0.0.333 (PACK RWI): the Damage block under Defenses (Immune / Resist / Weak, every source; hidden with none, but a GM sees + Add)
     dmgHtml: (() => { try { return damageBlockHtml(damageBlockModel(creatureDamageLines(a), { gm: !!game.user?.isGM }), { line: true, syms: { Immunity: statSym("immune"), Resistance: statSym("resist"), Weakness: statSym("weak") } }); } catch (e) { console.warn("twod12 | Damage block", e); return ""; } })(),

@@ -77,7 +77,7 @@ export * from "./forcedgeo.mjs";   // the facade: move.mjs's importers and the t
 // v0.0.828: the pure rules of what a movement costs (movepay.mjs) and the distances between creatures (distance.mjs), exported again the same way
 import { spendState, oneSquareApart, wholeCost, clumsyIn, movedLeg, extraCostOf, diagonalsOn } from "./movepay.mjs";
 import { moveState, terrainOf, terrainFree, terrainFirst, endUpdate, endMoveState, grantUpdate, setTerrainFlag, currentUndo, undoWith, moveBefore } from "./movestate.mjs";   // v0.0.831: the combatant's movement state
-import { squareHard, stepCostOf, enterCostOf } from "./moverules.mjs";   // v0.0.833: what a square costs a mover, written once
+import { squareHard, stepCostOf, enterCostOf, freeSquare } from "./moverules.mjs";   // v0.0.833: what a square costs a mover, written once
 import { moveKind, moveOpts, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move, in one option
 import { planMove } from "./moveplan.mjs";   // v0.0.830: the drag's checks and price
 export { planMove };
@@ -294,7 +294,7 @@ const bigMode = new Map();   // v0.0.468: a token id -> how Foundry gives a big 
  * counts 1 more than it would normally count: 2 for a square, 3 for a second diagonal"; it was double). Once a step, however many things make the
  * square Difficult Terrain; v0.0.885: Foundry's own multiplied price (a second diagonal at 4) gives way to it. Pure: hardStepCost.
  */
-function hardStep(doc, to, step, cost, from = null) {
+function hardStep(doc, to, step, cost, from = null, shown = null) {
   try {
     if (!doc?.actor || !to) return cost;
     const m = moverOf(doc);
@@ -317,8 +317,15 @@ function hardStep(doc, to, step, cost, from = null) {
     // too), an ally's or a Down creature's square (batch 4; v0.0.589: an Evade pays nothing for an ally's; v0.0.709: a Tumble nothing for a
     // Bloodied enemy's), a step that breaks a "Difficult Terrain" Movement limit (v0.0.345, Frightened), a Zone's or an Aura's Difficult
     // Terrain (v0.0.327), a Difficult Terrain region (v0.0.599: where Foundry's own cost priced it, its price is kept, no stacking)
-    const f0 = from ? squareOf(from) : null;
-    return stepCostOf(m, squaresFor(m, cells, { from: f0 ? shift(f0) : null, at, limits: moveLimitsOf(doc) }), step, cost, globalThis.canvas?.grid?.distance || globalThis.canvas?.scene?.grid?.distance || 1);   // 1 square in the grid's units
+    const f0 = from ? squareOf(from) : null, was = f0 ? shift(f0) : null, sq = squaresFor(m, cells, { from: was, at, limits: moveLimitsOf(doc) });
+    // v0.0.950 (Lucas, n831): Foundry's ruler shows Cuir Bouilli's first square free. Only what is shown (`shown`: this measurement's memory, new
+    // when a path starts at the token): ownLeg prices it in full, and planMove takes the free square off once
+    if (shown && m.firstFree) {
+      const home = cellAt({ x: (doc.x ?? 0) + 2, y: (doc.y ?? 0) + 2 }), key = JSON.stringify([was, at]);
+      if (was && was.i === home.i && was.j === home.j) shown.free = null;
+      if (freeSquare(m, sq) && (shown.free ??= key) === key) return Number.isFinite(step) && step > 0 ? step : cost;
+    }
+    return stepCostOf(m, sq, step, cost, globalThis.canvas?.grid?.distance || globalThis.canvas?.scene?.grid?.distance || 1);   // 1 square in the grid's units
   } catch (e) { return cost; }
 }
 
@@ -357,10 +364,10 @@ export function squaresFor(m, cells, { from = null, at = null, limits = [], noCr
  * A cost function of Foundry takes one of two shapes: (from, to, distance, segment) for a path, or (baseCost, from, to, distance, segment) for a movement action,
  * where baseCost is what the terrain already cost. Either way this adds this system's Difficult Terrain to what it returns.
  */
-const hardCost = (base, doc) => (...a) => {
+const hardCost = (base, doc, shown = {}) => (...a) => {
   const action = typeof a[0] === "number", from = a[action ? 1 : 0], to = a[action ? 2 : 1], step = a[action ? 3 : 2];
   const cost = typeof base === "function" ? base(...a) : (action ? a[0] : step);
-  return hardStep(doc, to, step, cost, from);
+  return hardStep(doc, to, step, cost, from, shown);
 };
 const HINTS = /cost|terrain|difficult|measure|waypoint|label|ruler/i;
 const protoNames = (start, re) => {

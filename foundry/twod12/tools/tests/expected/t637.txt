@@ -1,0 +1,4 @@
+every test of tested-by-code.md is green, but for the open bugs named here: true
+none of them is on Lucas's list too: true
+each is written in steps: true
+open bugs: none

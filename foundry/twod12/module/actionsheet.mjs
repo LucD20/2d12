@@ -10,6 +10,7 @@ import { TWOD12, poolIcon } from "./config.mjs";
 import * as R from "./fxrules.mjs";
 import * as A from "./aftersteps.mjs";
 import { reactionHtml } from "./fxreaction.mjs";
+import { SCHOOL_STRETCHES } from "./magic.mjs";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
@@ -51,6 +52,14 @@ function chainRow(s) {
   const stops = Array.isArray(s.chainStops) ? s.chainStops : [], bad = R.chainIssues({ ...s, traits: [...(s.traits ?? [])], chainStops: stops }).filter(x => !/^warning: /.test(x));
   return `<span class="fr-m">${esc(R.chainSentence(stops))}</span> ${field("@chainStops", JSON.stringify(stops), '[{"atMost":["action:tier",1]}]', "wide")}${bad.map(x => `<p class="fl-issue">${esc(x)}</p>`).join("")}`;
 }
+/** v0.0.952 (Lucas): a spell's Overcast: the School's stretches it may buy, then its own, each with its Surge, its words, the Tiers it adds to and what it gives them. */
+function overcastRow(s) {
+  const ov = s.overcast ?? {}, list = ov.stretches ?? [];
+  const one = (x, i) => `<div class="as-ov">${step(`@ov.${i}.surge`, x.surge ?? 1, 1, 5)} <span class="fr-m">Surge</span> ${field(`@ov.${i}.text`, x.text, "What it does", "wide")}
+      <span class="fr-m">adds to</span> <span class="as-on">${[1, 2, 3].map(n => { const on = (x.tiers ?? []).includes(n); return `<button type="button" class="as-onb t${n}${on ? " on" : ""}" data-as="tog" data-f="@ov.${i}.tier.${n}" aria-pressed="${on}">Tier ${n}</button>`; }).join("")}</span>
+      ${field(`@ov.${i}.gives`, x.gives, "@Condition[...]{...} it gives there", "wide")} <button type="button" data-as="ovdel" data-i="${i}">× Remove</button></div>`;
+  return `${Object.entries(SCHOOL_STRETCHES).map(([k, v]) => tog(`@ovschool.${k}`, (ov.school ?? []).includes(k), v.name)).join(" ")}${list.map(one).join("")}<a class="as-link" data-as="ovadd" role="button" tabindex="0">+ Add a stretch</a>`;
+}
 function cardSec(m) {
   const s = m.sys, weapon = m.traits.includes("weapon"), max = Number(TWOD12.escalationMax) || 3;
   const more = [];
@@ -66,6 +75,7 @@ function cardSec(m) {
     ["Vs.", `${sel('name="system.vs"', s.vs ?? "", Object.entries(TWOD12.vsChoices ?? {}), "Vs.")}`],
     s.requirements || m.show.requirements ? ["Requirements", named("system.requirements", s.requirements, "You have at least Speed 3", "wide")] : (more.push(["requirements", "+ Requirements"]), null),
     s.setup || m.show.setup ? ["Setup", named("system.setup", s.setup, "Before the roll", "wide")] : (more.push(["setup", "+ Setup"]), null),
+    m.traits.includes("spell") ? ["Overcast", overcastRow(s)] : null,
     s.prerequisites ? ["Prerequisites", `${named("system.prerequisites", s.prerequisites, "", "wide")}`] : null
   ];
   const extra = `<div class="as-more">${tog("system.marksTarget", s.marksTarget, "Marks the target")}${s.marksTarget ? ` <span class="fr-m">mark</span> ${sel('name="system.markKind"', s.markKind ?? "", [["", "Marked"], ["judge", "Judged"], ["bound", "Bound Ally"]], "Mark")}` : ""}${tog("system.basicAttack", s.basicAttack, "Basic attack")}
@@ -232,6 +242,8 @@ export function wireActionTab(sheet, root) {
   const traitsNow = () => [...(sys().traits ?? [])];
   /** The value a control gives, as the field's type. */
   const typed = (cur, v, t) => (t === "b" || typeof cur === "boolean" ? v === true || v === "true" : t === "n" || typeof cur === "number" ? Number(v) || 0 : v);
+  /** v0.0.952: change the spell's own stretches. */
+  const mutOv = fn => { const list = item.toObject().system.overcast?.stretches ?? []; fn(list); return upd({ "system.overcast.stretches": list }); };
   /** Change one path: "system.…" on the item; "v.…" in the selected Version; "step.N.…" in its chain; "@…" the special ones. */
   const change = async (f, fn) => {
     if (f === "@auto") return upd(sys().trigger?.moment ? { "system.trigger": { moment: "", when: [] } } : { "system.reaction": false, "system.reactionUse": false, "system.trigger": { moment: "stateChange", when: ["target:is:self", "target:becomes:down"] }, "system.reactsTo": "self" });   // v0.0.887: off: no trigger; on: "when it goes Down" to start
@@ -248,6 +260,11 @@ export function wireActionTab(sheet, root) {
       const bad = Array.isArray(list) ? R.chainIssues({ traits: ["chain"], chainStops: list, versions: [] }).filter(x => !/^warning: /.test(x)) : ["not a list"];
       if (bad.length) return ui.notifications.warn(`The chain's stop: ${bad[0]}`);
       return upd({ "system.chainStops": list });
+    }
+    if (f.startsWith("@ovschool.")) { const k = f.slice(10), have = sys().overcast?.school ?? []; return upd({ "system.overcast.school": have.includes(k) ? have.filter(x => x !== k) : [...have, k] }); }   // v0.0.952
+    if (f.startsWith("@ov.")) {   // a stretch: the whole list is written (an array can't be updated by index)
+      const [i, k, n] = f.slice(4).split(".");
+      return mutOv(list => { const x = list[Number(i)]; if (!x) return; if (k === "tier") { const t = Number(n), have = x.tiers ?? []; x.tiers = have.includes(t) ? have.filter(y => y !== t) : [...have, t].sort(); } else x[k] = fn(x[k]); });
     }
     if (f.startsWith("system.")) { const cur = getP(item, f); return upd({ [f]: fn(cur) }); }
     if (f.startsWith("v.")) {
@@ -300,6 +317,8 @@ export function wireActionTab(sheet, root) {
     if (a === "vmove") { const vs = versions(), i = vi(), to = i + Number(d.d); if (to < 0 || to >= vs.length) return; [vs[i], vs[to]] = [vs[to], vs[i]]; st.v = to; return upd({ "system.versions": vs }); }
     if (a === "stepdel") { ev.stopPropagation(); st.step = Math.max(0, st.step - (Number(d.i) <= st.step ? 1 : 0)); return mutSteps(steps => steps.splice(Number(d.i), 1)); }
     if (a === "stepmove") { ev.stopPropagation(); const i = Number(d.i), to = i + Number(d.d); return mutSteps(steps => { if (to < 0 || to >= steps.length) return; [steps[i], steps[to]] = [steps[to], steps[i]]; st.step = to; }); }
+    if (a === "ovadd") return mutOv(list => list.push({ surge: 1, text: "", tiers: [], gives: "" }));
+    if (a === "ovdel") return mutOv(list => list.splice(Number(d.i), 1));
     if (a === "fxdel") return mutV(v => { v.fx ??= { all: [], t1: [], t2: [], t3: [] }; (v.fx[d.t] ?? []).splice(Number(d.i), 1); });
     if (a === "fill") return fillFromText();
     // v0.0.356: Create Button, opened from the Effects text: Copy puts the button at its end

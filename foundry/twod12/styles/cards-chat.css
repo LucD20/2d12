@@ -11,6 +11,9 @@
    legacy system.css / theme.css rules. Zero hardcoded hexes; 100% --ui-* tokens.
    ============================================================================ */
 
+/* v0.0.946: a system line with no color of its own takes its card's scheme, not the page's */
+:where(.twod12-type) .twod12.chat.themed { color: var(--ui-ink); }
+
 .twod12-type .twod12.chat.cc {
   font-family: var(--ui-font-body);
   font-size: 12.5px;

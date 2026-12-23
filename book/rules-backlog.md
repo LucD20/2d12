@@ -5,12 +5,22 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## CONES: WHAT THE AREA HEIGHT WINDOW ASSUMES (Claude, 2026-12-23, Foundry v0.0.953; nothing in the book)
+
+Lucas: "cone isnt there" (the Area height window). The four shapes are his (`research/cones.md`). The window needed two answers the book doesn't have:
+
+- [x] **The slid corner: refused (Lucas, 2026-12-23: "Don't allow the slid corner").** A corner Cone starts at the square that touches your corner, never at the one beside you. The window already does this.
+- [ ] **To decide, from the research he asked for (`research/cones.md`, sections 6 to 10):** the sentence "exactly one square of a Cone is next to you"; height as a quarter of an Emanation (B), where the window now has A.
+- [ ] **Height (Claude's assumption):** a square in a Cone must be farther away than it is up or down, and height counts in the distance, so from the side a Cone has the shape it has from above. It is aimed level, never up or down.
+- [ ] **A larger creature (Claude's assumption):** its Cone starts at one square of its space: the corner, or in front the square on that side nearest to where it aims. The Line's rule, and Pathfinder's.
+
 ## THE MAGIC CHAPTER: ITS SOURCE IS READY (Claude, 2026-12-22; nothing in the book changed)
 
 - [x] **(`magic-rules-draft.md` rewritten; `decided.md`, `magic-design.md` section 7)** Decisions 1 to 143 read against today's chapters, the class pages and the newest branches (`pack-kineticist-doc`, `pack-light-sheet`). Each rule is marked as in the book, to write, or waiting.
 - [x] **(magic-design 144 to 151, Lucas, 2026-12-23)** His answers: a rare spell can have several Paths or Schools; [Sustained] paid during the turn or at the regain; Save spells follow Chapter 1; what counts for Mastery; an outside spell's Check always rolled.
 - [x] **(book, 2026-12-23: `20-kineticist.md`, Gates)** **The Kineticist's page:** "You have no Schools, so a spare rank in the Path pays for any stretch, Carry, Echo and Safe included." (149)
-- [x] **(book, 2026-12-23: Chapter 7; the cards still print it)** **[Spell] brings [Magical] by default** (Lucas asked; Claude: yes): Chapter 7's sentence, the cards and Chapter 14's three spells stop printing it, Foundry's `effectiveActionTraits` adds it (Unbound Mind reads it).
+- [x] **(book, 2026-12-23: Chapter 7; the cards, Chapter 14 and Foundry v0.0.945)** **[Spell] brings [Magical] by default** (Lucas asked; Claude: yes): Chapter 7's sentence, the cards and Chapter 14's three spells stopped printing it, Foundry's `effectiveActionTraits` adds it (Unbound Mind reads it).
+- [x] **(cards, 2026-12-23; Foundry v0.0.945)** **Blood Bloom isn't [Ranged]** (Lucas: "I dont think Blood Bloom needs the Ranged trait"). Each "+N Surge" of an Overcast line is printed on its own line, in the book and in Foundry.
 - [x] **(book, 2026-12-23; magic-design 159)** Spells known: one for each rank you have, in Paths and Schools together (Chapter 10; the Sorcerer's, Witch's and Kineticist's pages).
 - [x] **(book, 2026-12-23; magic-design 160)** **No spell can be cast outside an encounter** (Lucas: "spells cant be cast out of combat (in-game), in foundry, doesnt really matter"). Chapter 10 and the glossary; the Surge equal to Momentum outside a fight left the book with it. Foundry doesn't block it.
 - [x] **(book, 2026-12-23; Foundry v0.0.940)** **Hold the Hex extends a hex once ever** (Lucas: "once per hex"): "Each application can be extended only once." Casting the hex again is a new application.

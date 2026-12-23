@@ -12,7 +12,10 @@ import { fileURLToPath } from "node:url";
 const dir = fileURLToPath(new URL(".", import.meta.url)), root = path.resolve(dir, "../../..");
 const args = process.argv.slice(2), only = args.filter(a => !a.startsWith("--")), report = args.includes("--report");
 const list = JSON.parse(fs.readFileSync(path.join(root, "checklist.json"), "utf8"));
-const items = (list.groups ?? []).flatMap(g => g.items.map(it => ({ ...it, group: g.name })));
+globalThis.foundry ??= {};
+const { parseChecklist } = await import(new URL("../../../module/checklist.mjs", import.meta.url).href);
+const byCode = parseChecklist(fs.readFileSync(path.join(root, "../tested-by-code.md"), "utf8"));   // v0.0.949: what never reaches Lucas's list
+const items = [...byCode.groups, ...(list.groups ?? [])].flatMap(g => g.items.map(it => ({ ...it, group: g.name })));
 const files = fs.readdirSync(dir).filter(f => f.endsWith(".mjs") && !f.startsWith("_") && f !== "run.mjs").map(f => f.replace(/\.mjs$/, ""));
 const rows = [], counts = {};
 for (const it of items) {

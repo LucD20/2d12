@@ -89,6 +89,21 @@ export function vsShort(text) {
 
 /** A distance as the sheet shows it: a number reads as squares ("5 sq."); words stay; nothing is "—". */
 export const distanceShort = d => { const t = String(d ?? "").trim(); return !t ? "—" : /^\d+$/.test(t) ? `${t} sq.` : t; };
+/**
+ * v0.0.944 (Lucas, 2026-12-23, the HUD's Weapon line: "Weapon (1 sq., thrown 4 / 8 / 12 sq.)" pushed the Basic Attack's name out of its line):
+ * the HUD line's short form of a Weapon Action's Distance. The group's word already says "Weapon", so the wrapper of v0.0.880 goes, and a
+ * Thrown weapon reads "1 sq. · thrown 4 / 8 / 12" (thrown for a [Ranged] Action: "thrown 4 / 8 / 12"). Any other text is kept. Pure.
+ */
+export const shortWeaponDistance = t => {
+  const s = String(t ?? "").trim(), m = /^Weapon \((.*)\)$/.exec(s), inner = m ? m[1] : s;
+  const both = /^(.*?), thrown (.*?)( sq\.)?$/.exec(inner);
+  if (both) return `${both[1]} · thrown ${both[2]}`;
+  const thrown = /^(.*?) sq\., thrown$/.exec(inner);
+  if (thrown) return `thrown ${thrown[1]}`;
+  return inner;
+};
+/** v0.0.944 (Lucas: each distinct Range once, main hand first): the line's Distance from the texts of every weapon it could use, in hand order; "" with none. Pure. */
+export const hudWeaponDistances = texts => [...new Set((texts ?? []).flatMap(t => shortWeaponDistance(t).split(" · ")).filter(x => x && x !== "—"))].join(" · ");
 
 /**
  * Why a Basic Action can't be used now ("" when it can). key: the Basic Action's key (its basic flag). c: { freeHand, reloadWeapon, prone,
@@ -458,18 +473,6 @@ export const damageLineRows = lines => DMG_KINDS.map(k => ({ kind: k, label: KIN
 
 /** Pure (v0.0.418, E7): the Rally Points left after a click on pip k (0-based): that pip and the ones before it; the last lit pip clicked: one fewer. */
 export const rallyAfterClick = (k, left) => (k + 1 === left ? k : k + 1);
-/** v0.0.418 (E5): a window with no "theme-light" / "theme-dark" class takes Foundry's Applications scheme (when one is set).
- *  v0.0.606 (playtest 23): optional { fallback, force } lets windows follow Interface when Applications is Default (""). */
-export function ensureWindowTheme(el, scheme = (() => { try { return game.settings.get("core", "uiConfig")?.colorScheme?.applications ?? ""; } catch (e) { return ""; } })(), { fallback = "", force = false } = {}) {
-  if (!el?.classList) return false;
-  const target = (scheme === "light" || scheme === "dark") ? scheme : (fallback === "light" || fallback === "dark" ? fallback : "");
-  if (!target) return false;
-  const has = el.classList.contains("theme-light") || el.classList.contains("theme-dark");
-  if (has && !force) return false;
-  el.classList.remove?.("theme-light", "theme-dark");
-  el.classList.add("themed", `theme-${target}`);
-  return true;
-}
 /** Pure (v0.0.418, E8): a Level field's value as a number, or null (left unchanged): "" and NaN are null; two fields of that name, the first number. */
 export function cleanLevel(v) {
   const list = Array.isArray(v) ? v : [v];

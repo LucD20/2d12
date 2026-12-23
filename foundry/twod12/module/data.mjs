@@ -143,8 +143,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       this.powerAttribute = ""; this.powerAttrValue = 0; this.powerMod = t.power;
       this.signatureAttribute = ""; this.signatureAttrValue = 0; this.signatureMod = t.signature; this.signatureFrom = t.from;
       this.modConflict = false;
-      this.armorTraining = cs.armorTraining || "light";
-      deriveDefenses(this, this.armorTraining, this.defensePts);
+      deriveDefenses(this, this.defensePts);
       this.magicAttribute = ""; this.magicAttrValue = 0; this.magicMod = this.powerMod;
       return;
     }
@@ -161,9 +160,8 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     this.powerAttribute = cm.power.key; this.powerAttrValue = cm.power.value; this.powerMod = cm.power.mod;
     this.signatureAttribute = cm.signature.key; this.signatureAttrValue = cm.signature.value; this.signatureMod = cm.signature.mod; this.signatureFrom = cm.signature.from;
     this.modConflict = cm.conflict;
-    // v0.0.800: the Defenses from the Defense points (deriveDefenses); no Armor Training gate.
-    this.armorTraining = cs?.armorTraining || "light";
-    deriveDefenses(this, this.armorTraining, this.defensePts);
+    // v0.0.800: the Defenses from the Defense points (deriveDefenses).
+    deriveDefenses(this, this.defensePts);
     this.magicAttribute = this.powerAttribute; this.magicAttrValue = this.powerAttrValue; this.magicMod = this.powerMod;   // the old names (Magic is Power now)
   }
 }
@@ -191,7 +189,7 @@ export function defensePointsOf({ classPoints = 0, level = 1, places = {} } = {}
  * v0.0.800 (book, Chapter 2, Defenses): a PC's Armor Defense is 11 + its Defense points in it + a worn armor's bonus (no armor: the -2 rule); its Ward
  * Defense 12 + its Defense points in it + Ward value (the Power Modifier no longer adds). An NPC uses the typed Defenses of its stat block.
  */
-export function deriveDefenses(m, training, pts = null) {   // exported for the tests (t135)
+export function deriveDefenses(m, pts = null) {   // exported for the tests (t135)
   const npc = m.parent?.type === "npc", B = TWOD12.defenseBase;
   const worn = npc ? null : ((m.parent?.itemTypes?.armor ?? []).find(i => i.system.worn) ?? null);   // an NPC's items are loot: its Defenses are its stat block's
   const key = worn ? worn.system.category : (npc ? m.armor : "unarmored");
@@ -203,7 +201,6 @@ export function deriveDefenses(m, training, pts = null) {   // exported for the 
     m.armorDC = Number(m.armorDef) || 0; m.wardDC = Number(m.wardDef) || 0;   // (the tables never give less than 11; a Custom number is taken as typed)
     m.armorValue = m.armorDC - B; m.wardValue = m.wardDC - B;
     m.armorParts = [`${m.armorDC}`]; m.wardParts = [`${m.wardDC}`];
-    m.armorUntrained = false;
   } else {
     const adPts = Math.max(0, Number(pts?.ad) || 0), wdPts = Math.max(0, Number(pts?.wd) || 0), W = TWOD12.wardBase ?? 12;
     const adBase = B + adPts;
@@ -215,7 +212,6 @@ export function deriveDefenses(m, training, pts = null) {   // exported for the 
     m.wardDC = W + wdPts + m.wardValue;
     m.armorParts = [`${B}`, ...(adPts ? [`${sgn(adPts)} (Defense points)`] : []), ...(wornBonus ? [`${sgn(wornBonus)} (${m.armorLabel})`] : [])];
     m.wardParts = [`${W}`, ...(wdPts ? [`${sgn(wdPts)} (Defense points)`] : []), ...(m.wardValue ? [`${sgn(m.wardValue)} (Ward value)`] : [])];
-    m.armorUntrained = false;
   }
   // The DCs of the Saves this creature makes others roll (Saves in the rules): 11 + the Weapon, Power or Signature Modifier,
   // or 11 + the Attribute (the core rework A7: the Attribute DC; was 11 + half the Attribute, rounded up, + 1). Cards write them as @Save[body|dc:@weapon.dc].
@@ -357,8 +353,7 @@ export class NpcData extends CharacterData {
     const sigP = this.powerMod > this.weaponMod;
     this.signatureAttribute = ""; this.signatureAttrValue = 0; this.signatureMod = sigP ? this.powerMod : this.weaponMod; this.signatureFrom = sigP ? "power" : "weapon";
     this.modConflict = false;
-    this.armorTraining = "heavy";   // NPCs wear what their stat block says
-    deriveDefenses(this, this.armorTraining);
+    deriveDefenses(this);
     this.magicAttribute = this.powerAttribute; this.magicAttrValue = this.powerAttrValue; this.magicMod = this.powerMod;
   }
 }
@@ -412,7 +407,6 @@ export class ClassData extends foundry.abstract.TypeDataModel {
       // the key kept from pack MOD, when it was the Stage 2 pick: v0.0.407 moved it to Stage 1, level 4).
       modHigh: sint(0), modLow: sint(0), modOrder: choice({ either: "Either way (the player chooses)", weapon: "Arms Modifier first", power: "Power Modifier first" }, "either"),
       modStage2: choice({ "": "The higher one", weapon: "Arms Modifier", power: "Power Modifier" }, ""),
-      armorTraining: choice(TWOD12.armorTrainings, "light"),
       defensePoints: int(1, 0),   // v0.0.800 (book, Chapter 5, Defense Points): the class's Defense points at level 1 (Paladin 3, Scoundrel 2, Archer 1, Sorcerer 1); was baseAd
       // v0.0.185 (pack C2): the class sheet's new fields, the Repertoire and Escalation lists, and the levels as sections (classlevels.mjs).
       category: new StringField({ required: true, blank: true, initial: "Class" }), flavor: str(),
@@ -489,7 +483,7 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       this.areaDistance = c.size > 0 && (c.shape !== "line" || c.within > 0) ? (c.withinRange ? `Your weapon's ${c.withinRange} range` : (c.within > 0 ? `${c.within} sq.` : "")) : "";
     }
     if (String(this.area ?? "").trim() && this.traits instanceof Set && !this.traits.has("area")) this.traits.add("area");
-    if (this.traits instanceof Set && this.traits.has("spell")) this.traits.add("magical");   // v0.0.937 (book: [Spell] brings [Magical])
+    if (this.traits instanceof Set && this.traits.has("spell")) this.traits.delete("magical");   // v0.0.945: a spell doesn't print [Magical]; the rules still read it (config.mjs effectiveActionTraits)
   }
 
   static defineSchema() {
@@ -549,7 +543,8 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       // v0.0.411 (pack F2, the card's look): a Structure card (book/cards/stage0): its own labeled lines before the roll (Judged, Smite dice) and its
       // Special after it; the card draws them under their labels (an old card's prose stays the description)
       structure: bool(), lines: new ArrayField(new SchemaField({ label: str(), text: str() })), special: str(),
-      linesAfter: new ArrayField(new SchemaField({ label: str(), text: str() })),   // v0.0.604: its labeled lines after the Tiers and the Special (a spell's Overcast)
+      // v0.0.952 (Lucas): a spell's Overcast (magic.mjs): the School's stretches it may buy, and its own: the Surge, the words, the Tiers it adds to and what it gives them
+      overcast: new SchemaField({ school: new ArrayField(str()), stretches: new ArrayField(new SchemaField({ surge: int(1, 1), text: str(), tiers: new ArrayField(int(1, 1)), gives: str() })) }),
       marksTarget: bool(), markKind: str(),   // v0.0.409 (pack F2): "judge": the mark is Judged (Judge: it counts as Profane for its marker)
       basicAttack: bool(),   // v0.0.216 (Lucas): an NPC's Basic attack: used when an Action calls for a Weapon Attack (NPCs have none)
       basicRating: choice({ terrible: "Terrible", low: "Low", medium: "Medium", high: "High", extreme: "Extreme" }, "medium"),   // v0.0.291 (PACK NPC-SHEET): the Basic attack's rating (the Bestiary's suggested average; the dice stay the GM's)

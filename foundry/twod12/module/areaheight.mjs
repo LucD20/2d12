@@ -10,7 +10,7 @@ import { coverBetween, pointInLoE, wallBlocks } from "./cover.mjs";
 import { perceive } from "./senses.mjs";
 import { nameShown } from "./sitnames.mjs";
 import { levelOf } from "./levels.mjs";
-import { areaHeightHtml, mapSvg, sideSvg, sizes, COLS, ROWS, CELL, AXIS, STRIP, ZROWS, ZCAP } from "./areapics.mjs";
+import { areaHeightHtml, mapSvg, sideSvg, sizes, aimed, shapeName, COLS, ROWS, CELL, AXIS, STRIP, ZROWS, ZCAP } from "./areapics.mjs";
 
 export { areaHeightHtml };
 
@@ -98,31 +98,40 @@ export function frameFor(S, viewer) {
 
 const abbr = n => { const w = n.split(/\s+/); return (w.length > 1 ? w[0][0] + w[1][0] : n.slice(0, 2)).toUpperCase(); };
 /**
+ * v0.0.953: the creature a Line or a Cone starts at: the one whose eyes these are; for the GM with no token selected, the one dragged from or last selected
+ * (u.from), else a player's character, else the first there is.
+ */
+export function startOf(S, viewer, u) {
+  if (viewer) return viewer;
+  const seen = S.creatures.filter(c => !c.heard).map(c => c.t);
+  return seen.find(t => t.id === u.from) ?? seen.find(t => t.actor.hasPlayerOwner) ?? seen[0] ?? null;
+}
+/**
  * What the window shows, for the pictures (areapics.mjs R), in the frame's own squares. S: readScene's; viewer: the token that uses the area (Line of
- * Effect to the Point of Origin; a Line starts at it); u: { shape, n, side, z (squares), at ({ x, y } in grid squares), frame, cut (a grid row or null) }.
+ * Effect to the Point of Origin; a Line or a Cone starts at it); u: { shape, n, side, from (startOf), z (squares), at ({ x, y } in grid squares), frame, cut (a grid row or null) }.
  */
 export function evalArea(S, viewer, u) {
   const s = canvas.grid.size, fx = u.frame.x, fy = u.frame.y, ground = AP.groundLevel(levelOf(viewer) ?? null);
-  const seen = S.creatures.filter(c => !c.heard).map(c => c.t), isLine = u.shape === "line";
-  const placed = isLine && !viewer ? null : compute(u.shape, u.n, { x: u.at.x * s, y: u.at.y * s }, { user: viewer, side: u.side, known: t => seen.includes(t) });
+  const seen = S.creatures.filter(c => !c.heard).map(c => c.t), fromIt = aimed(u.shape), user = fromIt ? startOf(S, viewer, u) : viewer;
+  const placed = fromIt && !user ? null : compute(u.shape, u.n, { x: u.at.x * s, y: u.at.y * s }, { user, side: u.side, known: t => seen.includes(t) });
   if (placed) placed.z = u.z;
-  const abs = placed?.cells?.length ? heightState(u.shape, u.n, placed, { z: u.z, user: viewer, height: 1 }) : null;
+  const abs = placed?.cells?.length ? heightState(u.shape, u.n, placed, { z: u.z, user, height: 1 }) : null;
   const ok = !abs || !viewer || !S.eyes || !originBlocked(viewer, placed);
   // who is in it
   const status = new Map();
   if (abs && ok) {
     const inside = new Set(placed.cells.map(c => key(c.j, c.i)));
-    const cand = S.creatures.map(c => c.t).filter(t => (!isLine || t !== viewer) && t !== placed.origin && tokenCells(t).some(c => inside.has(key(c.j, c.i))));
-    const reach = areaReach({ ...placed, noCover: [viewer?.id, ...cand.map(t => t.id)].filter(Boolean) }, cand), walled = new Set(reach.blocked);
+    const cand = S.creatures.map(c => c.t).filter(t => (!fromIt || t !== user) && t !== placed.origin && tokenCells(t).some(c => inside.has(key(c.j, c.i))));
+    const reach = areaReach({ ...placed, noCover: [user?.id, ...cand.map(t => t.id)].filter(Boolean) }, cand), walled = new Set(reach.blocked);
     for (const t of cand) {
       const v = inHeight(t, abs);
       if (v !== "out" && (v === "hit" || !walled.has(t))) status.set(t, walled.has(t) ? "blocked" : v);
     }
   }
-  const mine = Math.sign(Number(viewer?.document.disposition ?? 1)) || 1;
+  const mine = Math.sign(Number(user?.document.disposition ?? 1)) || 1;
   const creatures = S.creatures.map(({ t, heard, shown }) => {
     const c = AP.creatureOf(t, tokenCells(t)), clean = String(t.name ?? "").replace(/\s*\(.*\)\s*$/, "").trim(), nm = heard || !shown || !clean ? "?" : clean, d = Math.sign(Number(t.document.disposition) || 0);
-    return { id: t.id, name: nm, abbr: nm === "?" ? "?" : abbr(nm), heard, eye: t === viewer, side: d === 0 ? "neutral" : d === mine ? "ally" : "foe", x: c.x - fx, y: c.y - fy, z: c.z - ground, size: c.size, fly: c.fly, status: status.get(t) ?? null };
+    return { id: t.id, name: nm, abbr: nm === "?" ? "?" : abbr(nm), heard, eye: !!user && t === user, side: d === 0 ? "neutral" : d === mine ? "ally" : "foe", x: c.x - fx, y: c.y - fy, z: c.z - ground, size: c.size, fly: c.fly, status: status.get(t) ?? null };
   });
   creatures.filter(c => c.status).sort((a, b) => a.x - b.x || a.y - b.y || a.z - b.z).forEach((c, k) => { c.num = k + 1; });
   // in the frame's squares
@@ -131,20 +140,22 @@ export function evalArea(S, viewer, u) {
   if (st?.cells) { st.cells = st.cells.map(c => ({ j: c.j - fx, i: c.i - fy })); st.set = new Set(st.cells.map(c => key(c.j, c.i))); }
   const veil = [];
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (!S.sees(x + fx, y + fy)) veil.push({ x, y });
-  const mid = st ? (st.shape === "burst" ? st.cy - 1 : st.cy) : 0, row = u.cut === null || u.cut === undefined ? mid : u.cut - fy;
+  const mid = st ? (st.shape === "burst" ? st.cy - 1 : st.shape === "cone" ? st.cy + st.dir.y * Math.ceil(st.radius / 2) : st.cy) : 0, row = u.cut === null || u.cut === undefined ? mid : u.cut - fy;
   const lim = AP.heightLimits(ground, S.creatures.map(c => AP.creatureOf(c.t, tokenCells(c.t))));
   const top = st ? (st.shape === "line" ? st.cz + 1 : st.cz + (st.originSize ?? 0) + st.radius) : 0;
   return {
-    st, ok, around: placed?.origin?.id ?? null, locked: isLine ? creatures.find(c => c.eye)?.name ?? "" : creatures.find(c => c.id === placed?.origin?.id)?.name ?? "",
+    st, ok, around: placed?.origin?.id ?? null, locked: fromIt ? creatures.find(c => c.eye)?.name ?? "" : creatures.find(c => c.id === placed?.origin?.id)?.name ?? "",
     origin: st ? (st.shape === "burst" ? { x: st.cx, y: st.cy } : { x: st.cx + (st.originSize ?? 1) / 2, y: st.cy + (st.originSize ?? 1) / 2 }) : null,
     ground: abs ? local(AP.cellsAtLevel(abs, placed.cells, ground)) : [], reach: abs ? local(placed.cells) : [], cut: !!placed?.cut, creatures, veil,
     walls: wallsIn(S, fx, fy), row, mid, cutName: creatures.find(c => c.id === u.cutId)?.name ?? "",
     lo: Math.min(0, st?.cz ?? 0, ...creatures.map(c => c.z)), hi: Math.min(ZCAP, Math.max(ZROWS, top, ...creatures.map(c => c.z + c.size))),
-    z: st ? st.cz : u.z - ground, min: lim.min - ground, max: lim.max - ground, eye: S.eyes && viewer ? creatures.find(c => c.eye)?.name ?? viewer.name : "",
-    say: isLine ? (viewer ? "Aim the Line at another square." : "Select a token: a Line starts at it.") : ""
+    z: st ? st.cz : u.z - ground, min: lim.min - ground, max: lim.max - ground, eye: S.eyes && viewer ? creatures.find(c => c.id === viewer.id)?.name ?? viewer.name : "",
+    say: fromIt ? (user ? `Aim the ${shapeName(u.shape)} at another square.` : `Select a token: a ${shapeName(u.shape)} starts at it.`) : ""
   };
 }
 
+/** Is a point (in grid squares) in this creature's space. */
+const holds = (t, at) => tokenCells(t).some(c => c.j === Math.floor(at.x) && c.i === Math.floor(at.y));
 /** Where the Point of Origin starts: by the nearest enemy in sight, else by the viewer. */
 function firstSpot(S, viewer) {
   const at = t => { const c = AP.creatureOf(t, tokenCells(t)); return { x: c.x, y: c.y, d: 0 }; };
@@ -178,7 +189,7 @@ export class AreaHeightWindow extends ApplicationV2 {
     return new AreaHeightWindow().render({ force: true });
   }
 
-  u = { shape: "burst", n: 3, side: "left", z: 0, at: null, frame: null, cut: null, cutId: null, moved: false };
+  u = { shape: "burst", n: 3, side: "left", z: 0, at: null, frame: null, cut: null, cutId: null, moved: false, from: null };
 
   /** Reads the map again. */
   read() {
@@ -188,12 +199,14 @@ export class AreaHeightWindow extends ApplicationV2 {
     const v = viewerOf();
     if (!v && !game.user?.isGM) { this.msg = "Select your token on the map. The window shows what that creature sees."; return; }
     const S = readScene(v ? [v] : null), u = this.u;
+    if (v) u.from = v.id;
+    const by = startOf(S, v, u);
     if (v !== this.viewer || !u.at || this.sceneId !== canvas.scene?.id) {   // new eyes: a new frame
       if (this.sceneId !== canvas.scene?.id || !u.at) { u.at = null; u.z = AP.groundLevel(levelOf(v) ?? null); }
       this.viewer = v; this.sceneId = canvas.scene?.id;
-      Object.assign(u, { frame: frameFor(S, v), moved: false, cut: null, cutId: null });
+      Object.assign(u, { frame: frameFor(S, by), moved: false, cut: null, cutId: null });
     }
-    u.at ??= firstSpot(S, v) ?? { x: u.frame.x + COLS / 2, y: u.frame.y + ROWS / 2 };
+    u.at ??= firstSpot(S, by) ?? { x: u.frame.x + COLS / 2, y: u.frame.y + ROWS / 2 };
     if (v && !u.moved) { const c = AP.creatureOf(v, tokenCells(v)); if (c.x < u.frame.x || c.y < u.frame.y || c.x + c.size > u.frame.x + COLS || c.y + c.size > u.frame.y + ROWS) u.frame = frameFor(S, v); }
     if (u.cutId) { const c = S.creatures.find(x => x.t.id === u.cutId); if (c) u.cut = AP.creatureOf(c.t, tokenCells(c.t)).y; else u.cut = u.cutId = null; }
     this.S = S;
@@ -239,7 +252,7 @@ export class AreaHeightWindow extends ApplicationV2 {
       if (ev.button !== 0) return;
       const cre = ev.target.closest("[data-ah-cre]")?.dataset.ahCre;
       if (pic === "side" && cre) return this.cutTo(cre);
-      this.drag = { pic }; this.point(ev, pic === "map" ? cre : null);
+      this.drag = { pic, from: pic === "map" && !this.viewer && aimed(this.u.shape) ? cre : null }; this.point(ev, pic === "map" ? cre : null);
     };
     const move = ev => {
       if (!this.drag) return;
@@ -275,9 +288,11 @@ export class AreaHeightWindow extends ApplicationV2 {
     if (this.drag.pic === "map") {
       u.at = { x: u.frame.x + x, y: u.frame.y + clamp(y, 0, ROWS - 0.01) };
       u.cut = u.cutId = null;
+      const from = this.drag.from && this.S.creatures.find(c => c.t.id === this.drag.from)?.t;   // the GM, no token selected: dragged off a creature, it starts there
+      if (from && !holds(from, u.at)) { u.from = from.id; this.drag.from = null; }
       if (cre) this.cutTo(cre, false);
     } else {
-      if (u.shape === "line") return;
+      if (aimed(u.shape)) return;
       const g = AP.groundLevel(levelOf(this.viewer) ?? null), z = this.R.hi - y;
       u.at = { x: u.frame.x + x, y: u.at.y };
       u.z = g + clamp(u.shape === "burst" ? Math.round(z) : Math.floor(z), this.R.min, this.R.max);
@@ -291,14 +306,21 @@ export class AreaHeightWindow extends ApplicationV2 {
     this.u.cutId = id; this.u.cut = AP.creatureOf(c.t, tokenCells(c.t)).y;
     if (draw) this.draw();
   }
+  /** A Line or a Cone just chosen, with the point in the creature it starts at: aimed at the square beside it. */
+  aimAway() {
+    const t = aimed(this.u.shape) && this.S ? startOf(this.S, this.viewer, this.u) : null;
+    if (!t || !holds(t, this.u.at)) return;
+    const c = AP.creatureOf(t, tokenCells(t));
+    this.u.at = { x: c.x + c.size + 0.5, y: c.y + 0.5 };
+  }
   act(a, btn = null) {
     const u = this.u, [k, v] = a.split(":"), fit = () => { const [lo, hi] = sizes(u.shape); u.n = clamp(u.n, lo, hi); };
     if (a === "snap") return this.snapshot(btn);
-    if (k === "shape") { u.shape = v; u.cut = u.cutId = null; fit(); }
+    if (k === "shape") { u.shape = v; u.cut = u.cutId = null; fit(); this.aimAway(); }
     else if (k === "side") u.side = v;
     else if (a === "n-" || a === "n+") { u.n += a === "n+" ? 1 : -1; fit(); }
     else if (a === "z-" || a === "z+") { const to = this.R.z + (a === "z+" ? 1 : -1); if (this.R.locked || to < this.R.min || to > this.R.max) return; u.z += to - this.R.z; }
-    else if (a === "center") Object.assign(u, { cut: null, cutId: null, moved: false, frame: frameFor(this.S, this.viewer) });
+    else if (a === "center") Object.assign(u, { cut: null, cutId: null, moved: false, frame: frameFor(this.S, startOf(this.S, this.viewer, u)) });
     this.draw();
   }
   /** To the chat, as the players may see it: a GM's shows only what the players' own creatures see. */
@@ -310,13 +332,13 @@ export class AreaHeightWindow extends ApplicationV2 {
       let R = this.R;
       if (game.user?.isGM) {
         const party = liveTokens().filter(t => t.actor.hasPlayerOwner && !t.document.hidden);
-        R = evalArea(readScene(party.length ? party : null, { forPlayers: true }), this.viewer, u);
+        R = evalArea(readScene(party.length ? party : null, { forPlayers: true }), aimed(u.shape) ? startOf(this.S, this.viewer, u) : this.viewer, u);
         R.ok = true;
       }
       const doc = new DOMParser().parseFromString(snapSvg(R), "image/svg+xml").documentElement;
       const src = await storeSnapshot(await svgToPng(doc, SNAP_CSS), "area-height");
       const hits = R.creatures.filter(c => c.status === "hit").sort((a, b) => a.num - b.num).map(c => c.name);
-      const what = u.shape === "line" ? `Line ${u.n}` : `${u.n} ${u.shape === "burst" ? "Burst" : "Emanation"}`;
+      const what = aimed(u.shape) ? `${shapeName(u.shape)} ${u.n}` : `${u.n} ${shapeName(u.shape)}`;
       await ChatMessage.create({ speaker: ChatMessage.getSpeaker(),
         content: `<div class="twod12 chat twod12-height hc-snap"><h4>Area height: ${what}, ${AP.heightWord(R.z)}</h4>${src ? `<div class="hc-view"><img class="hc-snapimg" src="${esc(src)}" alt="The map from above and the side view"></div>` : ""}<p class="hc-result cover"><b>Hit:</b> ${hits.length ? esc(hits.join(", ")) : "nobody"}</p></div>` });
     } catch (e) { console.error("twod12 | Area height Snapshot", e); ui.notifications.warn("The Snapshot could not be made (see the console)."); }

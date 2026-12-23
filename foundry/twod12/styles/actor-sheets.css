@@ -937,6 +937,8 @@
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-none { margin: 6px 0 0; }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-drop { margin-top: 7px; padding: 5px 10px; border: 1px dashed var(--ui-border); color: var(--ui-mute); font-size: 12.5px; text-align: center; }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-plate { display: flex; align-items: center; gap: 12px; padding: 8px 14px; color: var(--ui-btn-ink-light); background: var(--ui-rk-standard); }
+/* v0.0.946: words with no color of their own take the window's ink, not Foundry's page's (a light sheet over a dark Foundry, and the reverse) */
+.twod12-type .twod12-actor.themed, .twod12-type .twod12-actor.themed > .window-content { color: var(--ui-ink); }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-plate.rk-minion { background: var(--ui-rk-minion); }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-plate.rk-grunt { background: var(--ui-rk-grunt); }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-plate.rk-elite { background: var(--ui-rk-elite); }
@@ -948,7 +950,7 @@
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-pg .twod12 { margin-top: 10px; }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .tab[data-tab="builder"] { container-type: inline-size; }
 @container (min-width: 840px) { .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr.pv { grid-template-columns: minmax(0, 1fr) 390px; gap: 0 16px; } .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr.pv .nbr-form { display: block; } .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr.pv .nbr-prev { border-left: 1px solid var(--ui-border); align-self: stretch; } }
-.theme-light .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-chip { --sc: var(--sc-l, var(--ui-mute)); }
+.twod12-type .twod12-actor.theme-light .twod12.sheet.pcs.ps2 .nbr .nb-chip { --sc: var(--sc-l, var(--ui-mute)); }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr dl.nb-rl .flds .nb-fld input.nb-f { width: 3rem; }
 
 /* v0.0.675 (Lucas picked mockup B, foundry/mockups/checklist-673/npc-B.html): the Builder's ratings in two tables side by side, fields as wide as
@@ -1037,6 +1039,10 @@
 
 /* v0.0.926: a heading's own mark (a look may draw it larger, with room for its setting) */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-band .ps2-sq { width: var(--look-band-gem); height: var(--look-band-gem); margin: var(--look-band-gem-m); }
+
+/* v0.0.948 (Lucas): the text of an opened card on the sheet can be selected; its title line is what drags the row */
+.twod12-type .twod12-actor .twod12.sheet .ar-card { cursor: auto; }
+.twod12-type .twod12-actor .twod12.sheet .ar-card :not(button, a, summary, input) { user-select: text; -webkit-user-select: text; }
 
 /* 9. The light sheet's own (v0.0.922, Lucas's pick, foundry/mockups/light-colors, B). Its page, headings and washes are tokens (--ui-sheet-bg,
    --ui-head, --ui-wash-sheet); these are the few rules dark doesn't share. The scope stops at a dark sheet, so a sheet with its own theme is right.

@@ -163,3 +163,6 @@ export function isBaseSource(e) {
   const rules = fl.rules ?? e?.getFlag?.("twod12", "rules") ?? [];
   return !!passive && !rules.some(r => rungOf(r) > 0);   // v0.0.750: an Escalation passive's rung is in its rules' `when`
 }
+/** v0.0.948 (Lucas: "Dont make items change the color of the attributes like Speed"): the rules of a worn armor, a wielded weapon or carried gear; the
+ *  sheet's green and red count them in the reference, whatever their `when`, so only Features' gated rules, Effects and Conditions color a number. */
+export const isGearSource = e => !!e?.passive && ["armor", "weapon", "gear"].includes(e.itemType);

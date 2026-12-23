@@ -17,7 +17,7 @@ surface("tools", "Tools drawer, the GM's: two overlays on", `<aside id="twod12-t
 // the right-click Token HUD: Foundry's frame (a stand-in), then the system's two functions on it
 {
   const ids = SP.STATUS_GROUPS.flatMap(g => g.ids), on = new Set(["bloodied", "prone", "pressed", "vulnerable"]);
-  CONFIG.statusEffects = ids.map(id => ({ id, name: id.replace(/(^|-)([a-z])/g, (m, a, b) => (a ? "-" : "") + b.toUpperCase()), img: `${C}${id === "bleed" ? "bleed" : id}.svg` }));
+  CONFIG.statusEffects = ids.map(id => ({ id, name: id.replace(/(^|-)([a-z])/g, (m, a, b) => (a ? "-" : "") + b.toUpperCase()), img: `${C}${id}.svg` }));
   const ctl = (icon, cls = "") => `<button type="button" class="control-icon ${cls}"><i class="fa-solid ${icon}"></i></button>`;
   const box = surface("tokenhud", "Right-click Token HUD (Foundry's frame is a stand-in): the Vigor and Resolve boxes under the token, the status palette in groups, four conditions on",
     `<div id="hud" class="mk-hud"><form id="token-hud" class="placeable-hud mk-static"><div class="col left">${ctl("fa-up-down-left-right")}${ctl("fa-gear")}${ctl("fa-eye-slash")}</div>

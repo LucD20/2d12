@@ -43,6 +43,9 @@ export function originInfo(actorUuid) {
   return { actorUuid, combatantId: comb?.id ?? "", slot: comb?.initiative ?? null, anchorCombatantId: cur?.id ?? comb?.id ?? "", anchorSlot: cur?.initiative ?? comb?.initiative ?? null, round: c?.round ?? null, turn: c?.turn ?? null };
 }
 
+/** Pure (v0.0.952; book, Overcast, Echo): the origin's part that gives what is applied more rounds; {}: none. */
+export const echoRounds = n => (Math.trunc(Number(n)) > 0 ? { extraRounds: Math.trunc(Number(n)) } : {});
+
 /** The trait and Attribute slugs a rule's `when` names (its terms, inside an or). */
 const namedSlugs = (when, out = new Set()) => {
   for (const t of when ?? []) {
@@ -82,11 +85,11 @@ const testsTarget = r => hasTerms(r, ["target"]);
 const predText = r => whenText((r.when ?? []).filter(t => termClass(t) !== "now")) || "Any roll";
 
 /** The Empowered values that a creature's effects give to the damage of an Action with these traits: { empowered: [{ name, n }], enfeebled: [] }. */
-export function damageSteps(actor, traits, target = null) {
+export function damageSteps(actor, traits, target = null, { newAction = false } = {}) {
   const out = { empowered: [], enfeebled: [] };
   const empEffects = new Set();
   let facts = null;
-  for (const { rule, effect } of rulesOfType(actor, "rolls", { target })) {
+  for (const { rule, effect } of rulesOfType(actor, "rolls", { target, newAction })) {
     if (rule.whoseRolls !== "theirs" || !rule.empowered) continue;
     facts ??= forTarget(rollFacts(actor, traits), target);
     if (!ruleHolds(rule, facts, effect, ["roll", "target"])) continue;
@@ -113,7 +116,7 @@ export async function applyBoonEffect(actor, cfg, origin) {
   const what = traits.length ? traits.map(t => TWOD12.traits[t] ?? t).join(" ") : "Roll";
   const bb = bbKey(cfg.bb);   // v0.0.301 (PACK BB): a named one; v0.0.780: "1 Bane (Pressure)", the name after the amount
   const name = cfg.name || `${bbAmount(Math.abs(n), bb, n < 0 ? "Bane" : "Boon")} on the next ${what}`;
-  const d = Number(cfg.rounds) > 0 ? { until: "rounds", rounds: Number(cfg.rounds) } : { until: "endOfTurn", rounds: 1 };
+  const d = Number(cfg.rounds) > 0 ? { until: "rounds", rounds: Number(cfg.rounds) + (Number(origin?.extraRounds) || 0) } : { until: "endOfTurn", rounds: 1 };
   const own = combatantOf(actor);
   // v0.0.750 (stage 5): the new shapes (a `when` of its traits; Ends: theyRoll, their next roll of any kind, or theyUseAction with its traits)
   const tw = traits.map(t => `action:trait:${toSlug("trait", t)}`);
@@ -193,8 +196,8 @@ const lastsOf = e => {
 const ruleText = (r, e) => { try { return plainText(sentence(r, { host: "effect", originName: e?.origin ? "its origin" : "" })); } catch { return ""; } };
 // v0.0.649 (the roll dialog, option D, step 5): opt-in { withDropped }: what the list skips today comes back with match: false and naWhy (a rule
 // whose gate is closed, once a round and used, a Condition another rule ignores, one aimed at another creature); only the roll dialog asks
-// (rollinput.mjs); resolveModifiers, the cards and the Save card keep today's list, so a dropped rule is drawn and counted only when the player switches it on by hand (v0.0.652, the chip's force)
-export function modifierList(actor, traits, targetActors = [], from = null, { withDropped = false } = {}) {
+// (rollinput.mjs), with newAction (v0.0.951: the window of a new Action leaves out what ends when it starts, rulequery.mjs activeEntries); resolveModifiers, the cards and the Save card keep today's list, so a dropped rule is drawn and counted only when the player switches it on by hand (v0.0.652, the chip's force)
+export function modifierList(actor, traits, targetActors = [], from = null, { withDropped = false, newAction = false } = {}) {
   const out = [];
   // v0.0.750 (the Effect redesign, stage 5): the roll's facts, built once (rulequery.mjs rollFacts); each rule's `when` read at its point: its now
   // terms by rulesOfType, its roll's terms over the roll, its target's terms once for each target (decision 6: Hide (Tier 3)'s Bane goes on the
@@ -217,14 +220,14 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
     return { id: `${e.id}:${i}`, name: shortName(e.name), boons: (Number(bb.boons) || 0) * k, banes: (Number(bb.banes) || 0) * k,
       ...(bb.favored ? { favored: true } : {}), ...(bb.doomed ? { doomed: true } : {}), bb: bbOf(r, e), ...extra };
   };
-  for (const { rule: r, effect: e, index: i, inactive, why } of rulesOfType(actor, "rolls", { withInactive: withDropped, event: fBy })) {   // v0.0.772 (P2, C6): the roll's facts, for a drawback switch limited to it
+  for (const { rule: r, effect: e, index: i, inactive, why } of rulesOfType(actor, "rolls", { withInactive: withDropped, event: fBy, newAction })) {   // v0.0.772 (P2, C6): the roll's facts, for a drawback switch limited to it
     const bb = r.boonsAndBanes;
     if (r.whoseRolls !== "theirs" || !bb || !(bb.boons || bb.banes || bb.favored || bb.doomed)) continue;
-    const drop = naWhy => { if (withDropped) dropped.push({ r, e, i, naWhy }); };
+    const drop = (naWhy, used = false) => { if (withDropped) dropped.push({ r, e, i, naWhy, used }); };
     if (inactive) { drop(why); continue; }
     if (ignoredConds.size && [...condNamesOf(e)].some(c => ignoredConds.has(c))) { drop(`one of your rules ignores ${shortName(e.name)} for this Action`); continue; }
     const once = r.oncePer === "round" ? onceKey(e, "m", i) : "";
-    if (once && onceBlocked(actor, once)) { drop("used once this round already"); continue; }
+    if (once && onceBlocked(actor, once)) { drop("used once this round already", true); continue; }
     const match = rollPartHolds(r, e, fBy);
     const base = lineOf(r, e, i, {
       match, predicate: predText(r) + onceText(r) + bbText(r, e),
@@ -244,7 +247,7 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
       if (withDropped || (r.when ?? []).some(t => JSON.stringify(t).includes(":aim"))) out.push({ ...base, match: false, naWhy });   // 4.6 row 8
     }
   }
-  for (const { r, e, i, naWhy } of dropped) out.push(lineOf(r, e, i, { match: false, naWhy, dropped: true, predicate: "", text: ruleText(r, e), where: "on you", lasts: lastsOf(e) }));
+  for (const { r, e, i, naWhy, used } of dropped) out.push(lineOf(r, e, i, { match: false, naWhy, ...(used ? { used } : {}), dropped: true, predicate: "", text: ruleText(r, e), where: "on you", lasts: lastsOf(e) }));
   // Effects on the target that change rolls made against it (Prone, Vulnerable, etc.)
   for (const t of targetActors) {
     const fAg = againstFacts(t, actor, traits);
@@ -355,7 +358,7 @@ export function withOriginName(name, sys, originUuid, actor = null) {
   return who ? `${name} (${who})` : name;
 }
 
-/** Apply `@Condition[bleed|...]` overrides onto `rules[]` (an atMoment turnEnd damage) and `ends.save`. Pure. */
+/** Apply `@Condition[lingering|...]` overrides onto `rules[]` (an atMoment turnEnd damage) and `ends.save`. Pure. */
 export function applyBleedOverride(rules, ends, b) {
   if (!b) return { rules, ends };
   let patched = false;
@@ -506,7 +509,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   if (old.length) await deleteEffects(actor, old);
   if (again.exclusiveGroup && origin?.actorUuid) await enforceExclusivity(actor, origin.actorUuid, again, { excludeIds: new Set(old), use: { action: causeFrom(origin).actionName, slug: slugOf(item.system?.slug || shortName(item.name)), round: origin?.round ?? null, turn: origin?.turn ?? null } });
 
-  const sid0 = shortName(item.name).trim().toLowerCase(), sid = Object.keys(COND_NAME).find(k => COND_NAME[k] === sid0) ?? sid0;
+  const sid = shortName(item.name).trim().toLowerCase();
   const baseId = sid.replace(/\s*\(.*\)\s*$/, "");
   const statuses = (CONFIG.statusEffects ?? []).some(e => e.id === sid) ? [sid] : ((CONFIG.statusEffects ?? []).some(e => e.id === baseId) ? [baseId] : []);
   const statusIcon = statuses.length ? (CONFIG.statusEffects ?? []).find(e => e.id === statuses[0])?.img : "";
@@ -1132,7 +1135,7 @@ export function setupPanel() {
  */
 /** The Effect item (the world's, or the system's compendium) with a condition's name, or null. */
 export async function conditionItem(cond) {
-  const id00 = String(cond).trim().toLowerCase(), id0 = COND_ALIAS[id00] ?? id00, id = COND_NAME[id0] ?? id0;   // v0.0.414: the status bleed is the condition Lingering
+  const id00 = String(cond).trim().toLowerCase(), id = COND_ALIAS[id00] ?? id00;
   let item = game.items.find(i => i.type === "effect" && shortName(i.name).trim().toLowerCase() === id);
   if (!item) {   // the system's Conditions compendium, then its Effects
     for (const key of ["twod12.conditions", "twod12.effects"]) {
@@ -1145,10 +1148,8 @@ export async function conditionItem(cond) {
   return item;
 }
 
-/** v0.0.414: a status id whose condition item has another name (Bleed is Lingering in the book). */
-export const COND_NAME = { bleed: "lingering" };
-/** The core rework E1 (2026-11-21): an old card's or chip's Frightened finds Daunted. */
-export const COND_ALIAS = { frightened: "daunted" };
+/** The core rework E1 (2026-11-21): an old card's or chip's Frightened finds Daunted; v0.0.945: its Bleed finds Lingering. */
+export const COND_ALIAS = { frightened: "daunted", bleed: "lingering" };
 
 /** A condition with a value on a creature (Empowered 2): the value is kept on its effect. */
 export const isValued = fx => !!fx && fx.getFlag?.(F, "value") != null && !isExhaustedFx(fx);

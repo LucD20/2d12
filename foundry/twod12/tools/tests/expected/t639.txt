@@ -1,0 +1,20 @@
+--- New character: only a class that lets the player choose asks which Modifier is Arms
+ok   Paladin: asked
+ok   Archer: asked
+ok   Kineticist: asked
+ok   Scoundrel: asked
+ok   Sorcerer: Fire Bloodline: fixed, not asked
+ok   Weaponmaster: fixed, not asked
+ok   Witch: fixed, not asked
+--- one use of an Action: its Effects on two creatures are one spell, two on the same creature are two uses
+[twod12 Reactions] effectGain: offered none; left out: Push Through (Ragde (level 1): that would give them Daunted, that would give them Dazed 1, that would give them Exhausted 1 or that would give them Slowed 1)
+[twod12 Reactions] effectGain: offered none; left out: Push Through (Ragde (level 1): that would give them Daunted, that would give them Dazed 1, that would give them Exhausted 1 or that would give them Slowed 1)
+ok   two Gates put on in one turn: the first ends
+--- an Effect that lasts through its Action, once that Action is used
+ok   before: a new Action's window has its Boon and its dice
+ok   after: a new Action's window has neither; the Action still in progress keeps both
+ok   the real window: a new use doesn't show it, a use the same card grants does
+[twod12 Reactions] effectGain: offered none; left out: Push Through (Ragde (level 1): that would give them Daunted, that would give them Dazed 1, that would give them Exhausted 1 or that would give them Slowed 1)
+[twod12 Reactions] effectGain: offered none; left out: Push Through (Ragde (level 1): that would give them Daunted, that would give them Dazed 1, that would give them Exhausted 1 or that would give them Slowed 1)
+ok   Weapon Infusion (Thrown): the next Blast has its Distance, the one after has its own again
+VERDICT auto-pass (12 ok, 0 failed, 0 for Lucas's eyes)

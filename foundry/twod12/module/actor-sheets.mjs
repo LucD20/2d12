@@ -40,7 +40,7 @@ import { forceSheetTheme } from "./theme.mjs";
 import { movedOnto } from "./outline.mjs";
 import { parseDmgMods, SUBS } from "./chatcards.mjs";
 import { enableDragging, dropEffect } from "./drag.mjs";
-import { isFaded, grantMatches, activeGrants, grantHidden } from "./usage.mjs";
+import { isFaded, grantMatches, activeGrants, listHidden } from "./usage.mjs";
 import { chooseRecovery } from "./rest.mjs";
 import { addBasicActions, missingBasic } from "./basic.mjs";
 import { openEffectSheet } from "./fxopen.mjs";
@@ -48,7 +48,7 @@ import { applyTab, durationText, dragData } from "./sheet-common.mjs";
 import { hoverOf, fxTipHtml, tipAttrs, renderSoon, logOnlyChange } from "./util.mjs";
 import { plainText, sentence } from "./fxrules.mjs";   // v0.0.772 (P2): the words of a built-in drawback
 import { effectWhat, itemRules, effectRules } from "./rulequery.mjs";
-import { WEAPON_WHERE, ARMOR_WHERE, weaponWhere, armorWhere, weaponMove, armorMove, handsFor, tierBoxes, handSlots, whereButtons, freeHandFor, useButtons, handOf, HAND_LABEL, handButtonsFor, freeHandButtons, oneHandedTwoHander } from "./loadout.mjs";
+import { mainHandFirst, WEAPON_WHERE, ARMOR_WHERE, weaponWhere, armorWhere, weaponMove, armorMove, handsFor, tierBoxes, handSlots, whereButtons, freeHandFor, useButtons, handOf, HAND_LABEL, handButtonsFor, freeHandButtons, oneHandedTwoHander } from "./loadout.mjs";
 import { ensureHandsFor, releaseOptions, applyRelease, applyRegrip } from "./hands.mjs";
 import { passiveSources, rungOf } from "./passives.mjs";
 import { weaponsFor, weaponCandidates, heldFirst, fistsOf, hasProp } from "./fists.mjs";
@@ -334,7 +334,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       };
     };
     // Weapon Techniques: not shown before their Mastery, nor while their weapon is not in hand (v0.0.213, Lucas: a Technique is used only with its own weapon).
-    const actions = a.itemTypes.action.filter(i => !grantHidden(a, i));   // v0.0.726: and armor Actions while the armor is not worn
+    const actions = a.itemTypes.action.filter(i => !listHidden(a, i));   // v0.0.726: and armor Actions while the armor is not worn
     const all = await Promise.all(actions.filter(i => !i.getFlag("twod12", "basic")).map(rowOf));
     const pass = r => {
       const it = a.items.get(r.id)?.system;
@@ -466,13 +466,11 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         seg: whereButtons("weapon", where),
         unloaded: t.has("reload") && !!w.system.unloaded, warn: where === "1h" && t.has("twohanded") };
     });
-    const training = TWOD12.armors[s.armorTraining]?.rank ?? 3;
     const armorRow = ar => {
       const cat = TWOD12.armors[ar.system.category] ?? { label: "", value: 0 }, bonus = Number(ar.system.bonus) || 0, where = armorWhere(ar);
       return { id: ar.id, name: ar.name, where, dropped: where === "dropped", sub: cat.label,
         boxes: [{ l: "Armor", v: TWOD12.defenseBase + (cat.value ?? 0) + bonus }, { l: "Ward", v: `+${Number(ar.system.ward) || 0}` }],
-        seg: whereButtons("armor", where),
-        untrained: isPc && where === "worn" && (cat.rank ?? 0) > training };
+        seg: whereButtons("armor", where) };
     };
     const armorRows = [...(a.itemTypes.armor ?? [])].sort(byOrder).map(armorRow);
     const wornArmor = armorRows.find(r => r.where === "worn");
@@ -530,7 +528,6 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       weaponSummary: weaponRows.map(r => `${r.name} ${(WEAPON_WHERE[r.where] ?? "").toLowerCase()}`).join(" \u00b7 "),
       gear,
       gearWeight,
-      armorTrainingLabel: TWOD12.armorTrainings[s.armorTraining] ?? "",
       noArmorNote: !isPc && !(a.itemTypes.armor ?? []).some(x => x.system.worn),
       conditions,
       fx: { conditions, effects: fxEffects, passives: fxPassives },
@@ -563,8 +560,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
                 tip: `Armor Defense (AD): 11 + Defense points in it (${s.defensePts?.ad ?? 0}) + items + bonuses. ${armorType.label} armor${wornName ? `: ${wornName}` : ""}. Against Weapon Actions and Fists (from the armor you wear, Items tab)` }),
             npc ? tile("WD", wardNow, wardRef, { tip: "WD: its rating + bonuses" })
               : tile("WD", wardNow, wardRef, { tip: `Ward Defense (WD), against Power Actions: 12 + Defense points in it (${s.defensePts?.wd ?? 0}) + Ward value (charms, holy symbols, features; a worn Warded armor adds its own) + bonuses` })
-          ], warn: s.armorUntrained ? "Untrained armor" : "",
-          warnTip: `Your armor is beyond your Armor Training (${TWOD12.armorTrainings[s.armorTraining] ?? ""}): all your Rolls are Doomed, and Actions against your Armor Defense or Ward Defense are Favored.` },
+          ] },
           { key: "attrs", title: "Attributes", cols: 2, tiles: Object.entries(TWOD12.attributes).map(([k, label]) => ({ label, roll: k, value: sgnTxt(s.attributes?.[k] ?? 0),
             input: "", tip: `Roll a ${label} Check. Save DC ${s.saveDC?.[k] ?? "\u2014"} (@${k}.dc)` })) },
           { key: "mods", title: "Modifiers", cols: npc ? 2 : 3, tiles: [
@@ -612,7 +608,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const a = this.actor, it = i.system, f = isFaded(a, i), out = unloadedWeapon(a, i);
     // v0.0.289 (PACK SHEET): the Fists' Distance is the Fists' own Range (it said "Weapon")
     const fistsRow = it.weaponUse === "fists" || i.getFlag("twod12", "basic") === "fists";
-    const weapon = a.items.get(i.getFlag("twod12", "weaponId")) ?? (fistsRow ? fistsOf(a) : null) ?? (it.traits?.has?.("weapon") ? (weaponsFor(a, i)[0] ?? null) : null);
+    const weapon = a.items.get(i.getFlag("twod12", "weaponId")) ?? (fistsRow ? fistsOf(a) : null) ?? (it.traits?.has?.("weapon") ? (mainHandFirst(a.itemTypes.weapon, heldFirst(weaponsFor(a, i)))[0] ?? null) : null);   // v0.0.944: the main hand's, as the roll dialog opens
     const aps = (it.versions ?? []).map(v => Number(v.ap) || 0);
     // On the row only Unloaded; what effects change shows on the card when the row is opened (v0.0.132).
     const chips = out ? [{ text: "Unloaded", cls: "down", why: `${out.name} must be reloaded first (Reload, 1 AP)` }] : [];
@@ -937,7 +933,12 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /** Dragging a row onto another row of the same list puts it there (Custom order, or the Favorites order). */
   _bindReorder() {
-    this.element.querySelectorAll(".fcard[data-item-id], .lrow[data-item-id], .icard[data-item-id], .grow[data-item-id], .ar[data-item-id], .arow[data-item-id], .bbtn[data-item-id], .wcard[data-item-id], .ps-brw[data-item-id]:not([data-item-id=\"\"]), .ps-erow[data-effect-id], details.tfitem[data-item-id]:not([data-item-id=\"\"])").forEach(el => el.setAttribute("draggable", "true"));
+    this.element.querySelectorAll(".fcard[data-item-id], .lrow[data-item-id], .icard[data-item-id], .grow[data-item-id], .ar[data-item-id], .arow[data-item-id], .bbtn[data-item-id], .wcard[data-item-id], .ps-brw[data-item-id]:not([data-item-id=\"\"]), .ps-erow[data-effect-id], details.tfitem[data-item-id]:not([data-item-id=\"\"])").forEach(el => {
+      el.setAttribute("draggable", "true");
+      // v0.0.948 (Lucas: "I would like it to be allowed to select text [...] Dragging should be on the title of the feature/action only"): a press inside
+      // the opened card selects its text; a press on the title line drags the row
+      el.addEventListener("pointerdown", ev => { el.draggable = !ev.target.closest?.(".ar-card, details.tfitem > :not(summary)"); });
+    });
     this.element.querySelectorAll(".alist, .atable[data-list=\"actions\"], .atable[data-list=\"favorites\"]").forEach(list => {
       list.addEventListener("dragover", ev => { if (ev.target.closest(".arow, .ar")) ev.preventDefault(); });
       list.addEventListener("drop", async ev => {

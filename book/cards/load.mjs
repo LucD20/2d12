@@ -75,7 +75,7 @@ export const FOUNDRY_STRUCTURE = { "paladin.json": "paladin.json", "archer.json"
 const costAp = cost => { const m = String(cost ?? "").match(/(\d+)/); return m ? Number(m[1]) : 0; };
 /** The lines of a body ([{ label, text }]) sorted into the old card's fields (pure). */
 export function readBody(lines = []) {
-  const o = { tiers: [null, null, null], or: null, effects: [], notes: [], rules: [], text: [], seq: [], after: [] };   // after (v0.0.604): a labeled line written after the roll (a spell's Overcast)   // seq: the Effect and Special lines in their order
+  const o = { tiers: [null, null, null], or: null, effects: [], notes: [], rules: [], text: [], seq: [] };   // seq: the Effect and Special lines in their order
   // v0.0.419 (card-structure.md, A1): a Special written above the Attack or Save line says how the roll is made: it stays above it (a labeled line)
   const rollAt = lines.findIndex(x => ["Attack", "Save"].includes(String(x?.label ?? "").trim()));
   // v0.0.429 (CARD-ONE step 6): an Effect written above the roll stays above it (Rebuke, Reckoning, Hit and Run)
@@ -103,7 +103,6 @@ export function readBody(lines = []) {
     else if (l === "Prerequisite") o.prerequisites = t;
     else if (l === "Passive") o.text.push(t);
     else if (l === "Special") { o.notes.push(t); o.seq.push(`Special: ${t}`); }
-    else if (l === "Overcast") o.after.push({ label: l, text: t });   // v0.0.604: a spell's Overcast line: the card draws it after the Tiers and the Special
     else { o.rules.push(l ? `**${l}:** ${t}` : t); (o.lines ??= []).push({ label: l, text: t }); }   // v0.0.411: the labeled line itself too (the card draws it)
   }
   return o;
@@ -130,7 +129,7 @@ export function fromStructure(c) {
   if (top.rules.length) out.rules = top.rules.join(" ");
   if (top.lines?.length) out.lines = top.lines;   // v0.0.411: the card's own labeled lines before the roll (Judged, Smite dice)
   if (top.notes.length) out.notes = top.notes.join(" ");
-  if (top.after.length) out.linesAfter = top.after;   // v0.0.604
+  if (c.overcast) out.overcast = c.overcast;   // v0.0.952: a spell's Overcast is data; the book (cards.py) and Foundry (magic.mjs) write its line from it
   if (passive) {
     out.text = [...top.text, ...top.effects].join(" ");
     // v0.0.663 (the Skill Talents): a passive card's paragraphs kept apart, and its Tier lines (a Check it lets you make), for a Talent's description

@@ -30,7 +30,7 @@ export function chipWords(text) {
     const lab = opt("label"); if (lab) return lab;
     const head = seg[0] ?? "";
     if (kind === "Move") { const d = opt("distance"); return `${MOVE[head.toLowerCase()] ?? cap(head)}${d ? ` ${d}` : ""}`; }
-    if (kind === "Condition") { const v = opt("value"); return `${head.toLowerCase() === "bleed" ? "Lingering" : cap(head)}${v ? ` ${v}` : ""}`; }
+    if (kind === "Condition") { const v = opt("value"); return `${cap(head)}${v ? ` ${v}` : ""}`; }
     return cap(head);
   });
 }
@@ -69,7 +69,7 @@ const stateName = l => String(l ?? "").replace(/\s*\((?:Doomed|Favored)\)\s*$/, 
  */
 export function checkInput(st) {
   const chips = [];
-  // what the roll was asked with: Doomed (Unconscious, untrained armor) and Favored with their reason; the card's Boons, Banes and Modifier
+  // what the roll was asked with: Doomed (Unconscious) and Favored with their reason; the card's Boons, Banes and Modifier
   if (st.doomed) chips.push({ id: "def:doom", scope: "shared", row: "banes", kind: "doom", n: 1, label: stateName(st.doomedLabel) || "Doomed", where: "on you", text: st.doomedWhy ?? "", start: "on" });
   if (st.favored) chips.push({ id: "def:fav", scope: "shared", row: "boons", kind: "fav", n: 1, label: stateName(st.favoredLabel) || "Favored", text: st.favoredWhy ?? "", start: "on" });
   if (Number(st.boons) > 0) chips.push({ id: "def:boon", scope: "shared", row: "boons", kind: "boon", n: Number(st.boons), label: st.bbSource || "The card", start: "on" });

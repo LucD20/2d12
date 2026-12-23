@@ -1,6 +1,6 @@
 // v0.0.425 (Lucas, 2026-11-18: "I think I will go with 3"; foundry-backlog "The version checklists"): THE TEST CHECKLIST inside Foundry.
 // The running list of what to try in Foundry (`foundry/to-test.md`, built into `checklist.json` by tools/build-checklist.mjs; t268 keeps them equal)
-// ships with the system. For the GM only, behind a world setting: a small bar shows one test at a time (Do / Expect, Pass / Fail / Skip, the
+// ships with the system. For the GM only, behind a world setting: a small bar shows one test at a time (its steps, each Do with its Expect, Pass / Fail / Skip, the
 // previous and next ones), its List is a pick window with every test by group, and "Copy report" puts a short text in the clipboard to paste to
 // Claude. The answers are saved in the world (they survive updates); a test whose text changes gets a new `rev` and opens again. A Fail asks what
 // happened and keeps the console's errors seen since the test was shown, and the version: the diagnostic Claude can't get without Foundry.
@@ -11,42 +11,101 @@ import { capabilitiesFor, autoPlan, countStaged, cleanupStaged, runAutoTest, sta
 const F = "twod12";
 const ITEM = /^###\s+(\S+)\s+·\s+(v[\d.]+)\s+·\s+(.+?)\s*$/;
 
-/** Pure: the running list's markdown -> { groups: [{ name, items: [{ id, v, title, do, expect, rev }] }] }. "## Group", then per test
- *  "### id · v0.0.421 · Title", "Do: ...", "Expect: ..." (a field goes on over the next lines), "Rev: 2" when its text was rewritten. */
+/** Pure: the running list's markdown -> { groups: [{ name, items: [{ id, v, title, setup, steps: [{ do, expect }], do, expect, rev }] }] }. "## Group",
+ *  then per test "### id · v0.0.421 · Title", "Setup: ..." (optional: what to have ready), then its steps, each a "Do: ..." followed by its own
+ *  "Expect: ..." (a field goes on over the next lines), "Rev: 2" when its text was rewritten.
+ *  v0.0.947 (Lucas, 2026-12-23: "Do asks 3 things and Expect answers it in one paragraph, instead of in order like 'Do X, expect Y; Do Z, expect B'"):
+ *  the steps. `do` (the setup and every Do) and `expect` (every Expect) stay as one text each, for Stage and the recipes. */
 export function parseChecklist(md) {
-  const groups = []; let g = null, it = null, field = null;
+  const groups = []; let g = null, it = null, put = null;
   const text = String(md ?? "").replace(/<!--[\s\S]*?-->/g, "");
+  const join = (a, b) => `${a} ${b}`.trim();
   for (const raw of text.split("\n")) {
     const line = raw.trim();
-    if (/^##\s+/.test(line) && !/^###/.test(line)) { g = { name: line.replace(/^##\s+/, ""), items: [] }; groups.push(g); it = null; field = null; continue; }
+    if (/^##\s+/.test(line) && !/^###/.test(line)) { g = { name: line.replace(/^##\s+/, ""), items: [] }; groups.push(g); it = null; put = null; continue; }
     const m = line.match(ITEM);
-    if (m && g) { it = { id: m[1], v: m[2], title: m[3], do: "", expect: "", rev: 1 }; g.items.push(it); field = null; continue; }
-    if (!it) continue;
-    const f = line.match(/^(Do|Expect|Rev):\s*(.*)$/);
-    if (f) { field = f[1].toLowerCase(); if (field === "rev") { it.rev = Math.max(1, Math.trunc(Number(f[2])) || 1); field = null; } else it[field] = f[2]; continue; }
-    if (line && field) it[field] = `${it[field]} ${line}`.trim();
+    if (m && g) { it = { id: m[1], v: m[2], title: m[3], setup: "", steps: [], do: "", expect: "", rev: 1 }; g.items.push(it); put = null; continue; }
+    if (!it) { const gs = g && line.match(/^Setup:\s*(.*)$/); if (gs) g.setup = join(g.setup ?? "", gs[1]); else if (g?.setup && line) g.setup = join(g.setup, line); continue; }   // v0.0.949: a run's own Setup, under its heading
+    const f = line.match(/^(Setup|Do|Expect|Rev):\s*(.*)$/), test = it;
+    if (f?.[1] === "Rev") { it.rev = Math.max(1, Math.trunc(Number(f[2])) || 1); put = null; continue; }
+    if (f?.[1] === "Setup") put = t => { test.setup = join(test.setup, t); };
+    else if (f) {
+      const k = f[1].toLowerCase();
+      if (k === "do" || !it.steps.length || it.steps.at(-1).expect) it.steps.push({ do: "", expect: "" });   // an Expect with no Do of its own stands alone: build-checklist refuses it
+      const st = it.steps.at(-1);
+      put = t => { st[k] = join(st[k], t); };
+    }
+    if (line && put) put(f ? f[2] : line);
   }
-  return { groups: groups.filter(x => x.items.length) };
+  const all = groups.filter(x => x.items.length);
+  for (const x of all.flatMap(y => y.items)) {
+    x.do = [x.setup, ...x.steps.map(s => s.do)].filter(Boolean).join(" ");
+    x.expect = x.steps.map(s => s.expect).filter(Boolean).join(" ");
+    if (!x.setup) delete x.setup;
+  }
+  return { groups: all };
+}
+/** Pure: what is wrong with a test's text (tools/build-checklist.mjs refuses the list): each Do has its own Expect, and a step stays one look. */
+export const STEP_MAX = { doWords: 45, expectWords: 60, steps: 8 };
+export function stepProblems(it) {
+  const out = [], words = s => String(s ?? "").split(/\s+/).filter(Boolean).length;
+  const steps = it?.steps ?? [];
+  if (!steps.length) out.push("no Do");
+  if (steps.length > STEP_MAX.steps) out.push(`${steps.length} steps: make two tests (at most ${STEP_MAX.steps})`);
+  steps.forEach((s, i) => {
+    if (!s.do) out.push(`step ${i + 1}: an Expect without its Do`);
+    if (!s.expect) out.push(`step ${i + 1}: a Do without its Expect (what needs no result goes in Setup)`);
+    if (words(s.do) > STEP_MAX.doWords) out.push(`step ${i + 1}: a Do of ${words(s.do)} words (at most ${STEP_MAX.doWords}): split it`);
+    if (words(s.expect) > STEP_MAX.expectWords) out.push(`step ${i + 1}: an Expect of ${words(s.expect)} words (at most ${STEP_MAX.expectWords}): split it`);
+  });
+  return out;
 }
 
 /** Pure: every test in order, with its group's name. */
 export const flatItems = list => (list?.groups ?? []).flatMap(g => g.items.map(it => ({ ...it, group: g.name })));
+/** v0.0.949 (Lucas, 2026-12-23: "Short runs"): what a group is, by its name: "watch" (seen while playing, never asked), "players" (needs a second
+ *  client), else "run" (the bar's own). A run is short: the bar shows and counts one run, never the total. */
+export const groupKind = name => (/^Watch:\s/.test(name ?? "") ? "watch" : /^With players/.test(name ?? "") ? "players" : "run");
+export const runsOf = list => (list?.groups ?? []).filter(g => groupKind(g.name) === "run");
+const groupOf = (list, id) => (list?.groups ?? []).find(g => g.items.some(it => it.id === id)) ?? null;
+const shortName = name => String(name ?? "").match(/^Run \d+/)?.[0] ?? String(name ?? "");
+/** Pure: what is wrong with the list's groups (tools/build-checklist.mjs refuses it). */
+export const RUN_MAX = { runs: 3, tests: 12 };
+export function groupProblems(list) {
+  const out = [], runs = runsOf(list);
+  if (runs.length > RUN_MAX.runs) out.push(`${runs.length} runs: at most ${RUN_MAX.runs} wait at a time`);
+  runs.forEach((g, i) => {
+    if (!new RegExp(`^Run ${i + 1}: \\S`).test(g.name)) out.push(`"${g.name}": a group is "Run ${i + 1}: name", "Watch: who" or "With players"`);
+    if (!g.setup) out.push(`${g.name}: no Setup of its own`);
+    if (g.items.length > RUN_MAX.tests) out.push(`${g.name}: ${g.items.length} tests (at most ${RUN_MAX.tests}): test one by code, or watch it in play`);
+  });
+  return out;
+}
 /** Pure: a test's state: its saved answer if it was given to this revision of the test, else "open". */
 /** v0.0.618 (Lucas's report on v0.0.617: three rewritten tests came back "answered on v0.0.616", never asked again: a test with no Rev line is
  *  Rev 1, so a first "Rev: 1" changed nothing): an answer given on an older version than the test's own (its heading's vX) no longer counts either. */
 const verNum = v => String(v ?? "").replace(/^v/, "").split(".").reduce((n, x) => n * 1000 + (Math.trunc(Number(x)) || 0), 0);
 export const olderThanTest = (it, r) => !!(r?.ver && it?.v && verNum(r.ver) < verNum(it.v));
 export const stateOf = (it, res) => { const r = res?.[it?.id]; return r && (Number(r.rev) || 1) === (Number(it.rev) || 1) && !olderThanTest(it, r) && ["pass", "fail", "skip"].includes(r.r) ? r.r : "open"; };
-/** Pure: the counts. */
-export function counts(list, res) {
+/** Pure: the counts of the runs (what Lucas is asked), or of one group. */
+export function counts(list, res, group = null) {
   const c = { pass: 0, fail: 0, skip: 0, open: 0, total: 0 };
-  for (const it of flatItems(list)) { c[stateOf(it, res)]++; c.total++; }
+  for (const g of group ? [group] : runsOf(list)) for (const it of g.items) { c[stateOf(it, res)]++; c.total++; }
   return c;
 }
-/** Pure: the id of the next open test after `fromId` (wrapping around), or the first one; null when none is open. */
+/** Pure: the id of the next open test of the same run after `fromId` (wrapping around); null when the run has none. With no `fromId`, the first open one of the runs. */
 export function nextOpen(list, res, fromId = "") {
-  const all = flatItems(list), i = all.findIndex(x => x.id === fromId);
-  for (let k = 1; k <= all.length; k++) { const x = all[(Math.max(i, -1) + k + all.length) % all.length]; if (stateOf(x, res) === "open") return x.id; }
+  const g = groupOf(list, fromId);
+  if (!g) return runsOf(list).flatMap(x => x.items).find(x => stateOf(x, res) === "open")?.id ?? null;
+  if (groupKind(g.name) === "watch") return null;
+  const i = g.items.findIndex(x => x.id === fromId);
+  for (let k = 1; k <= g.items.length; k++) { const x = g.items[(i + k) % g.items.length]; if (stateOf(x, res) === "open") return x.id; }
+  return null;
+}
+/** Pure: the next run with an open test after this test's own, wrapping; null when every run is answered. */
+export function nextRun(list, res, id) {
+  const runs = runsOf(list), i = runs.findIndex(g => g.items.some(it => it.id === id));
+  for (let k = 1; k <= runs.length; k++) { const g = runs[(Math.max(i, -1) + k + runs.length) % runs.length]; if (g.items.some(it => stateOf(it, res) === "open")) return g; }
   return null;
 }
 /** Pure: the test shown: the cursor's if it is in the list, else the first open one, else the first. */
@@ -54,11 +113,13 @@ export function currentItem(list, res, cursor) {
   const all = flatItems(list);
   return all.find(x => x.id === cursor) ?? all.find(x => x.id === nextOpen(list, res, "")) ?? all[0] ?? null;
 }
-/** Pure: the neighbour of a test (d = -1 or 1), wrapping. */
+/** Pure: the neighbour of a test in its own group (d = -1 or 1), wrapping. */
 export function stepItem(list, id, d) {
-  const all = flatItems(list), i = all.findIndex(x => x.id === id);
+  const all = groupOf(list, id)?.items ?? flatItems(list), i = all.findIndex(x => x.id === id);
   return all.length ? all[((i < 0 ? 0 : i) + d + all.length) % all.length].id : null;
 }
+/** Pure: a run's Setup as a test that Stage can read. */
+export const runAsItem = g => (g?.setup ? { id: `stage-${shortName(g.name).toLowerCase().replace(/\W+/g, "-")}`, title: shortName(g.name), do: g.setup } : null);
 const LINK_ICON = { Actor: "fa-user", Item: "fa-suitcase", Scene: "fa-map" };
 /** Pure: builds a lookup Map (lowercase name -> { uuid, type, name }) from pack index entries in priority order. */
 export function buildLinkIndex(entries = []) {
@@ -91,25 +152,42 @@ export function testText(s, links = null) {
   });
 }
 
+/** Pure: a test's Setup and its steps, each Do with its own Expect right under it. A list built before the steps (only do / expect) reads as one step. */
+export const stepsOf = it => (it?.steps?.length ? it.steps : [{ do: it?.do ?? "", expect: it?.expect ?? "" }]);
+export function stepsHtml(it, links = null) {
+  const steps = stepsOf(it);
+  return (it?.setup ? `<p class="tc-sel tc-setup"><b>Setup:</b> ${testText(it.setup, links)}</p>` : "")
+    + `<ol class="tc-steps${steps.length > 1 ? "" : " one"}">${steps.map(s => `<li><div class="tc-sel"><b>Do:</b> ${testText(s.do, links)}</div><div class="tc-sel tc-ex"><b>Expect:</b> ${testText(s.expect)}</div></li>`).join("")}</ol>`;
+}
+/** Pure: the text Copy Do puts in the clipboard: a one-step test's Do as written, else the Setup and the numbered Dos. */
+export function doText(it) {
+  const steps = stepsOf(it);
+  if (steps.length === 1 && !it?.setup) return steps[0].do;
+  return [it.setup ? `Setup: ${it.setup}` : "", ...steps.map((s, i) => `${i + 1}. ${s.do}`)].filter(Boolean).join("\n");
+}
+
 const WORD = { pass: "Passed", fail: "Failed", skip: "Skipped" };
 /** v0.0.636 (Lucas, the checklist on v0.0.635: a long note pasted, "there is no scroll and I cant click on anything there anymore"): the bar shows a
  *  note's start only (the whole note stays in the report and the List). Pure. */
 export const shortNote = (n, max = 220) => { const t = String(n ?? "").replace(/\s+/g, " ").trim(); return t.length > max ? `${t.slice(0, max)}… (${t.length - max} more characters, in the report)` : t; };
 /** Pure: the bar's HTML. m: { list, res, cursor, folded, version, busy, staged, links } */
 export function stripHtml(m) {
-  const all = flatItems(m.list), c = counts(m.list, m.res), it = currentItem(m.list, m.res, m.cursor);
+  const it = currentItem(m.list, m.res, m.cursor), g = groupOf(m.list, it?.id), kind = groupKind(g?.name), all = g?.items ?? [], c = counts(m.list, m.res, g);
   const n = it ? all.findIndex(x => x.id === it.id) + 1 : 0, st = it ? stateOf(it, m.res) : "open", r = it ? m.res?.[it.id] : null;
-  const tally = `${c.pass} pass${c.fail ? ` · <span class="tc-bad">${c.fail} fail</span>` : ""}${c.skip ? ` · ${c.skip} skipped` : ""} · ${c.open} open`;
-  const head = `<div class="tc-head" data-tc-drag><span class="tc-ttl">${it ? `Test ${n} of ${all.length}` : "Tests"}</span><span class="tc-tally">${tally}</span>`
+  const watch = kind === "watch", isRun = /^Run \d+:/.test(g?.name ?? "");
+  const tally = watch ? "report only what looks wrong" : `${c.pass} pass${c.fail ? ` · <span class="tc-bad">${c.fail} fail</span>` : ""}${c.skip ? ` · ${c.skip} skipped` : ""} · ${c.open} open`;
+  const head = `<div class="tc-head" data-tc-drag><span class="tc-ttl">${!it ? "Tests" : watch ? esc(g.name) : isRun ? `${esc(shortName(g.name))} · ${n} of ${all.length}` : `Test ${n} of ${all.length}`}</span><span class="tc-tally">${tally}</span>`
     + `<button type="button" class="tc-ic" data-tc="fold" aria-label="${m.folded ? "Unfold" : "Fold"}"><i class="fa-solid fa-chevron-${m.folded ? "down" : "up"}"></i></button></div>`;
   if (m.folded) return head;
   if (!it) return `${head}<div class="tc-body"><p>The list is empty.</p></div>`;
   const btn = (k, l) => `<button type="button" data-tc="${k}" class="tc-btn${st === k ? " on" : ""}${k === "fail" ? " neg" : ""}" aria-pressed="${st === k}">${l}</button>`;
-  const done = c.open === 0 ? `<p class="tc-done">Every test is answered. <button type="button" class="tc-btn" data-tc="copy">Copy report</button></p>` : "";
+  const nr = isRun ? nextRun(m.list, m.res, it.id) : null;
+  const done = !watch && c.open === 0 ? `<p class="tc-done"><span>${isRun ? `${esc(shortName(g.name))} is done.` : "Every test is answered."}</span><span>${nr ? `<button type="button" class="tc-btn" data-tc="nextrun">${esc(shortName(nr.name))}</button> ` : ""}<button type="button" class="tc-btn" data-tc="copy">Copy report</button></span></p>` : "";
   const cap = capabilitiesFor(it), plan = autoPlan(m.list, m.res), busy = String(m.busy ?? ""), staged = Number(m.staged) || 0;
   const dis = busy ? " disabled" : "";
   const autoBtns = [
     cap.canAuto ? `<button type="button" class="tc-btn tc-auto" data-tc="run"${dis}>Run auto</button>` : "",
+    isRun && runAsItem(g) ? `<button type="button" class="tc-btn" data-tc="stagerun"${dis}>Stage run</button>` : "",
     cap.canStage ? `<button type="button" class="tc-btn" data-tc="stage"${dis}>Stage</button>` : "",
     cap.canStage ? `<button type="button" class="tc-btn" data-tc="stageact"${dis}>Stage &amp; Use</button>` : "",
     plan.openAutoIds.length ? `<button type="button" class="tc-btn" data-tc="runall"${dis}>Run all (${plan.openAutoIds.length})</button>` : "",
@@ -118,10 +196,11 @@ export function stripHtml(m) {
   const autoRow = autoBtns ? `<div class="tc-autorow">${autoBtns}</div>` : "";
   const busyLine = busy ? `<p class="tc-busy">${esc(busy)}</p>` : "";
   return `${head}<div class="tc-body"><div class="tc-grp">${esc(it.group)} · ${esc(it.v)}</div><div class="tc-name">${testText(it.title)}</div>`
-    + `<p class="tc-sel"><b>Do:</b> ${testText(it.do, m.links)}</p><p class="tc-sel"><b>Expect:</b> ${testText(it.expect)}</p>`   // v0.0.748: selectable (Lucas couldn't copy probe-p's snippet)
+    + (g?.setup && n === 1 ? `<p class="tc-sel tc-setup"><b>The run:</b> ${testText(g.setup, m.links)}</p>` : "")
+    + stepsHtml(it, m.links)   // v0.0.748: selectable (Lucas couldn't copy probe-p's snippet); v0.0.947: each Do with its Expect
     + (st !== "open" ? `<p class="tc-was ${st}">${WORD[st]}${r?.note ? `: ${esc(shortNote(r.note))}` : ""}${r?.errors?.length ? ` (${r.errors.length} console error${r.errors.length > 1 ? "s" : ""} kept)` : ""}</p>` : "")
     + busyLine + done + autoRow
-    + `<div class="tc-row">${btn("pass", "Pass")}${btn("fail", "Fail")}${btn("skip", "Skip")}<span class="tc-nav">`
+    + `<div class="tc-row">${watch ? btn("fail", "Fail") : btn("pass", "Pass") + btn("fail", "Fail") + btn("skip", "Skip")}<span class="tc-nav">`
     + `<button type="button" class="tc-ic" data-tc="prev" aria-label="Previous test"><i class="fa-solid fa-chevron-left"></i></button>`
     + `<button type="button" class="tc-ic" data-tc="next" aria-label="Next test"><i class="fa-solid fa-chevron-right"></i></button>`
     + `<button type="button" class="tc-btn" data-tc="copydo">Copy Do</button><button type="button" class="tc-btn" data-tc="list">List</button></span></div></div>`;
@@ -131,17 +210,23 @@ export function stripHtml(m) {
 export function listModel(list, res, version, cursor = "", opts = {}) {
   const c = counts(list, res), plan = autoPlan(list, res), busy = String(opts.busy ?? ""), staged = Number(opts.staged) || 0, links = opts.links ?? null;
   const dis = busy ? " disabled" : "";
+  const watchRow = it => {
+    const st = stateOf(it, res), r = res?.[it.id];
+    return `<div class="cw-attr tc-lrow ${st}"><span class="tc-lt"><b>${testText(it.title)}</b> <small>${esc(it.v)}</small>${r?.note && st !== "open" ? `<span class="tc-ln">${esc(WORD[st])}: ${esc(shortNote(r.note, 400))}</span>` : ""}</span>`
+      + `<div class="cw-seg"><button type="button" data-row="${esc(it.id)}" data-k="fail" aria-pressed="${st === "fail"}">${st === "fail" ? '<i class="fa-solid fa-check"></i> ' : ""}<span>Fail</span></button><button type="button" data-row="${esc(it.id)}" data-k="show"><span>Show</span></button></div></div>`;
+  };
   const row = it => {
     const st = stateOf(it, res), r = res?.[it.id], cap = capabilitiesFor(it);
     const b = (k, l) => `<button type="button" data-row="${esc(it.id)}" data-k="${k}" aria-pressed="${st === k}">${st === k ? '<i class="fa-solid fa-check"></i> ' : ""}<span>${l}</span></button>`;
     const badge = cap.canAuto ? ' <span class="tc-badge auto">Auto</span>' : (cap.canStage ? ' <span class="tc-badge stage">Stage</span>' : "");
     const actBtn = (cap.canAuto ? `<button type="button" data-row="${esc(it.id)}" data-k="run"${dis}><span>Run</span></button>` : "")
       + (cap.canStage ? `<button type="button" data-row="${esc(it.id)}" data-k="stage"${dis}><span>Stage</span></button><button type="button" data-row="${esc(it.id)}" data-k="stageact"${dis}><span>Use</span></button>` : "");
-    return `<div class="cw-attr tc-lrow ${st}"><span class="tc-lt"><b>${testText(it.title)}</b> <small>${esc(it.v)}</small>${badge}<span class="tc-ld"><b>Do:</b> ${testText(it.do, links)} <b>Expect:</b> ${testText(it.expect)}</span>`
+    return `<div class="cw-attr tc-lrow ${st}"><span class="tc-lt"><b>${testText(it.title)}</b> <small>${esc(it.v)}</small>${badge}<div class="tc-ld">${stepsHtml(it, links)}</div>`
       + `${r?.note && st !== "open" ? `<span class="tc-ln">${esc(WORD[st])}: ${esc(shortNote(r.note, 400))}</span>` : ""}</span>`
       + `<div class="cw-seg">${b("pass", "Pass")}${b("fail", "Fail")}${b("skip", "Skip")}${actBtn}<button type="button" data-row="${esc(it.id)}" data-k="show"><span>Show</span></button></div></div>`;
   };
   const sections = (list?.groups ?? []).map(g => {
+    if (groupKind(g.name) === "watch") return { title: g.name, pill: String(g.items.length), done: true, html: g.items.map(watchRow).join("") };
     const ans = g.items.filter(it => stateOf(it, res) !== "open").length;
     return { title: g.name, pill: `${ans} / ${g.items.length}`, done: ans === g.items.length, html: g.items.map(row).join("") };
   });
@@ -158,12 +243,12 @@ export function listModel(list, res, version, cursor = "", opts = {}) {
         + `</div></div>`
     });
   }
-  // v0.0.760 (Lucas: "organize it on the checklist by PC/NPC name, I can watch it when their turn comes around"): a row of the groups ("Now",
+  // v0.0.949: the runs first, then who to watch in play. v0.0.760 (Lucas: "organize it on the checklist by PC/NPC name, I can watch it when their turn comes around"): a row of the groups ("Now",
   // then "Playtest: <name>") on top; a click shows that group's first open test in the bar. The bar's Next then goes on in the list's order.
   const cur = currentItem(list, res, cursor), gs = list?.groups ?? [];
   if (gs.length > 1) {
     const gb = (g, i) => { const open = g.items.filter(it => stateOf(it, res) === "open").length, on = cur?.group === g.name;
-      return `<button type="button" data-row="__grp" data-k="${i}" aria-pressed="${on}">${on ? '<i class="fa-solid fa-check"></i> ' : ""}<span>${esc(g.name.replace(/^Playtest:\s*/, ""))} (${open})</span></button>`; };
+      return `<button type="button" data-row="__grp" data-k="${i}" aria-pressed="${on}">${on ? '<i class="fa-solid fa-check"></i> ' : ""}<span>${esc(shortName(g.name))} (${groupKind(g.name) === "watch" ? g.items.length : open})</span></button>`; };
     sections.unshift({ title: "Show a group", html: `<div class="cw-attr tc-groups"><div class="cw-seg">${gs.map(gb).join("")}</div></div>` });
   }
   sections.push({ title: "", html: `<div class="cw-attr"><span>Start again: every answer is cleared.</span><div class="cw-seg"><button type="button" data-row="__all" data-k="clear"><span>Clear the answers</span></button></div></div>` });
@@ -184,8 +269,9 @@ export function reportText(list, res, o = {}) {
     if (r.snapshot) { out.push("  snapshot:"); for (const ln of String(r.snapshot).split("\n")) out.push(`    ${ln}`); }
   }
   const ids = k => all.filter(x => stateOf(x, res) === k).map(x => x.id);
-  if (c.open) out.push("", `OPEN: ${ids("open").join(", ")}`);
-  if (c.pass) out.push("", `PASS: ${ids("pass").join(", ")}`);
+  const asked = new Set(runsOf(list).flatMap(g => g.items.map(x => x.id)));   // v0.0.949: what is only watched or waits for players isn't open work
+  if (c.open) out.push("", `OPEN: ${ids("open").filter(id => asked.has(id)).join(", ")}`);
+  if (ids("pass").length) out.push("", `PASS: ${ids("pass").join(", ")}`);
   if (o.loose?.length) { out.push("", "Console errors not kept with a Fail (the last ones):"); for (const e of o.loose) out.push(`  ${e.t}`); }
   return out.join("\n");
 }
@@ -377,6 +463,13 @@ async function stageOne(id, { act = false } = {}) {
   }
 }
 
+async function stageRun(g) {
+  const it = runAsItem(g); if (!it || busyMsg) return null;
+  busyMsg = `Staging ${it.title}…`; drawStrip(); refreshList();
+  try { const out = await stageTest(it); ui.notifications?.[out.ok ? "info" : "warn"]?.(out.message); return out; }
+  finally { busyMsg = ""; drawStrip(); refreshList(); }
+}
+
 async function cleanAll() {
   if (busyMsg) return 0;
   busyMsg = "Cleaning staged test items…"; drawStrip(); refreshList();
@@ -413,8 +506,10 @@ async function onStrip(k) {
   if (k === "run") return runOne(it.id);
   if (k === "stage") return stageOne(it.id);
   if (k === "stageact") return stageOne(it.id, { act: true });
-  // v0.0.748 (Lucas on v0.0.747, probe-p: he couldn't copy its snippet from the bar): the test's Do text to the clipboard, as written
-  if (k === "copydo") { try { await (game.clipboard?.copyPlainText?.(it.do) ?? navigator.clipboard.writeText(it.do)); ui.notifications.info("The test's Do text is copied."); } catch (e) { ui.notifications.warn("The clipboard refused: select the text instead."); } return; }
+  if (k === "stagerun") return stageRun(groupOf(LIST, it.id));
+  if (k === "nextrun") { const g = nextRun(LIST, res, it.id); return g ? setStrip({ cursor: g.items.find(x => stateOf(x, res) === "open").id }).then(drawStrip) : null; }
+  // v0.0.748 (Lucas on v0.0.747, probe-p: he couldn't copy its snippet from the bar): the test's Do text to the clipboard
+  if (k === "copydo") { try { await (game.clipboard?.copyPlainText?.(doText(it)) ?? navigator.clipboard.writeText(doText(it))); ui.notifications.info("The test's Do text is copied."); } catch (e) { ui.notifications.warn("The clipboard refused: select the text instead."); } return; }
   if (k === "prev" || k === "next") return setStrip({ cursor: stepItem(LIST, it.id, k === "prev" ? -1 : 1) }).then(drawStrip);
   if (!["pass", "fail", "skip"].includes(k)) return;
   if (stateOf(it, res) === k) { await answer(it.id, null); return drawStrip(); }   // the answer clicked again: open again

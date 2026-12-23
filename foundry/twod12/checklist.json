@@ -1,903 +1,1713 @@
 {
  "groups": [
   {
-   "name": "1. New World & Creation",
+   "name": "Run 1: Windows and looks",
    "items": [
+    {
+     "id": "n948-build-drag",
+     "v": "v0.0.948",
+     "title": "Select a card's text, drag its title",
+     "steps": [
+      {
+       "do": "On the Build tab of **Tobin (level 1)**, open Dirty Fighting and drag the mouse over its text.",
+       "expect": "The text is selected and the row stays where it is."
+      },
+      {
+       "do": "Drag the row by its title, onto the row below.",
+       "expect": "The row moves there and stays there."
+      },
+      {
+       "do": "Open an Action on the Actions tab and drag over its text, then drag its title to the hotbar.",
+       "expect": "The text is selected; the title makes a hotbar button."
+      }
+     ],
+     "do": "On the Build tab of **Tobin (level 1)**, open Dirty Fighting and drag the mouse over its text. Drag the row by its title, onto the row below. Open an Action on the Actions tab and drag over its text, then drag its title to the hotbar.",
+     "expect": "The text is selected and the row stays where it is. The row moves there and stays there. The text is selected; the title makes a hotbar button.",
+     "rev": 1
+    },
+    {
+     "id": "n948-windows",
+     "v": "v0.0.948",
+     "title": "The class windows",
+     "steps": [
+      {
+       "do": "Open the Create window and go to the Class step. Press Vigor and Resolve, Left and Right, and the Attributes.",
+       "expect": "No button moves or changes width. No Armor Training on the class list, the class or the Summary."
+      },
+      {
+       "do": "Open the **Paladin** class item, in View and in Edit.",
+       "expect": "No \"From the rules every class shares\" under By level."
+      }
+     ],
+     "do": "Open the Create window and go to the Class step. Press Vigor and Resolve, Left and Right, and the Attributes. Open the **Paladin** class item, in View and in Edit.",
+     "expect": "No button moves or changes width. No Armor Training on the class list, the class or the Summary. No \"From the rules every class shares\" under By level.",
+     "rev": 1
+    },
+    {
+     "id": "n948-stat-colors",
+     "v": "v0.0.948",
+     "title": "Items don't color a stat",
+     "steps": [
+      {
+       "do": "Look at the Speed of **Aveline (level 1)** (Field Harness, Bulky) on the sheet and the Token HUD, then click it.",
+       "expect": "Speed 4 in the usual ink, no red. The breakdown still lists Bulky −1."
+      },
+      {
+       "do": "Give her Slowed.",
+       "expect": "Speed turns red."
+      }
+     ],
+     "do": "Look at the Speed of **Aveline (level 1)** (Field Harness, Bulky) on the sheet and the Token HUD, then click it. Give her Slowed.",
+     "expect": "Speed 4 in the usual ink, no red. The breakdown still lists Bulky −1. Speed turns red.",
+     "rev": 1
+    },
     {
      "id": "n905-spells-tab-overcast",
-     "v": "v0.0.942",
+     "v": "v0.0.946",
      "title": "PC Spells tab, Action tags, and Roll Dialog Overcast",
-     "do": "Open **Kaela (level 1)** (Fire 1, Evocation 1) and **Ragde (level 1)** (Earth 1, Fire 1, no School). Check their Actions tab, Spells tab, and right-click a spell card. Outside a fight, raise Kaela's Fire & Evocation to 2 and Surge to 2, then open a spell Roll Dialog (including a no-roll spell like Burning Ground) and expand Overcast; toggle Carry and cast.",
-     "expect": "Spells tab appears right after Actions, with no number on it, and is read-only (no -/+ rank steppers). Its top line reads \"Surge 1\", \"Power +2\", \"Power DC 13\", a space before each number and \"DC\" once; the ranks you have are bright, the others dim. Actions rows and Action cards show Path & School ranks (Token HUD does not). In the Roll Dialog, Overcast sits as a collapsible ledger section; Carry boosts Distance live (+2 sq), updates the Roll button with Surge cost, deducts Surge on cast, and posts the Overcast line on the chat card.",
-     "rev": 1
+     "setup": "Have **Kaela (level 1)** (Fire 1, Evocation 1) and **Ragde (level 1)** (Earth 1, Fire 1, no School), outside a fight.",
+     "steps": [
+      {
+       "do": "Open Kaela's sheet, then Ragde's, and look at the tabs.",
+       "expect": "The Spells tab comes right after Actions, with no number on it."
+      },
+      {
+       "do": "Open the Spells tab.",
+       "expect": "It is read-only (no -/+ on the ranks). Its top line reads \"Surge 1\", \"Power +2\", \"Power DC 13\", with a space before each number and \"DC\" once. The ranks they have are bright, the others dim."
+      },
+      {
+       "do": "Look for the spells on the Actions tab.",
+       "expect": "They are not there, only on the Spells tab."
+      },
+      {
+       "do": "Look at the Spells tab's rows, then right-click a spell card, on the sheet and in the Token HUD.",
+       "expect": "The rows and the cards show the Path and School ranks. In the Token HUD only the right-click card does."
+      },
+      {
+       "do": "Raise Kaela's Fire and Evocation to 2 and her Surge to 2, then open the roll dialog of a spell, and of a spell with no roll (Burning Ground).",
+       "expect": "Overcast is a section that folds and unfolds, in both."
+      },
+      {
+       "do": "Unfold Overcast and switch Carry on.",
+       "expect": "The Distance goes up by 2 squares at once and the Roll button shows the Surge cost."
+      },
+      {
+       "do": "Cast it.",
+       "expect": "The Surge is spent and the chat card has the Overcast line."
+      }
+     ],
+     "do": "Have **Kaela (level 1)** (Fire 1, Evocation 1) and **Ragde (level 1)** (Earth 1, Fire 1, no School), outside a fight. Open Kaela's sheet, then Ragde's, and look at the tabs. Open the Spells tab. Look for the spells on the Actions tab. Look at the Spells tab's rows, then right-click a spell card, on the sheet and in the Token HUD. Raise Kaela's Fire and Evocation to 2 and her Surge to 2, then open the roll dialog of a spell, and of a spell with no roll (Burning Ground). Unfold Overcast and switch Carry on. Cast it.",
+     "expect": "The Spells tab comes right after Actions, with no number on it. It is read-only (no -/+ on the ranks). Its top line reads \"Surge 1\", \"Power +2\", \"Power DC 13\", with a space before each number and \"DC\" once. The ranks they have are bright, the others dim. They are not there, only on the Spells tab. The rows and the cards show the Path and School ranks. In the Token HUD only the right-click card does. Overcast is a section that folds and unfolds, in both. The Distance goes up by 2 squares at once and the Roll button shows the Surge cost. The Surge is spent and the chat card has the Overcast line.",
+     "rev": 2
     },
     {
-     "id": "n922-class-rules",
-     "v": "v0.0.922",
-     "title": "Class rules on the Class sheet",
-     "do": "Open the **Kineticist** class item (View mode, then Edit mode) and import a new **Ragde (level 1)**.",
-     "expect": "In View mode, a **Class rules** section appears between By Stage and By level with Complexity, How it plays, Gates, Channel Elements, and Elemental Blast. In Edit mode, the rich-text editor still sits at the bottom. Under By level, Features has Channel Elements, Earth Gate has Elemental Blast (Earth) and Living Stone, and Fire Gate has Elemental Blast (Fire) and Heat Haze.",
-     "rev": 1
-    },
-    {
-     "id": "n919-build-lines",
-     "v": "v0.0.942",
-     "title": "Lines and smaller pictures on the Build tab",
-     "do": "Open the Build tab of **Tobin (level 1)** and **Ragde (level 1)**, in dark and light. On Ragde, hover the rows, open Fault Line's card, and drag Living Stone onto it, then back up onto the first row. Press Choices.",
-     "expect": "One thin line between two rows and under the numbers of Folk and Class, never two together and none against a heading. The pictures are smaller and in line with the name, the arrow and the Frequency. Dragged down, Living Stone lands under Fault Line; dragged up, above the row it is dropped on; the order stays when the sheet is closed and opened. The lines stay right with a card open and after the drag. The window has the same rows.",
-     "rev": 3
-    },
-    {
-     "id": "n936-classes",
-     "v": "v0.0.936",
-     "title": "The Weaponmaster in creation; level 1 only",
-     "do": "Create a character (New character) with **Weaponmaster**, pressing nothing but the choices; then one with **Sorcerer: Fire Bloodline**. Open the **Paladin** and **Archer** class items. Give **Aveline (level 1)** level 2.",
-     "expect": "The Weaponmaster gives Body +1 and Instinct +1, and asks for Weapon Training (Master of One or Jack of Trades), 2 of 4 Fundamentals and a Skill Talent; its Modifiers are fixed at Arms +2, Power +1. The Sorcerer's are fixed at Power +2, Arms +1. No class shows anything at level 2 or higher, and Aveline gains no card at level 2.",
-     "rev": 1
-    },
-    {
-     "id": "n907-icons",
-     "v": "v0.0.942",
-     "title": "The painted icons",
-     "do": "Right-click **Aveline (level 1)**'s token and open its status effects (the Token HUD's list).",
-     "expect": "The list shows the painted condition icons (since v0.0.927), the same as her Effects tab.",
-     "rev": 1
-    },
-    {
-     "id": "n911-color-dark",
-     "v": "v0.0.911",
-     "title": "Color on the headings",
-     "do": "In dark mode open **Sylwen (level 1)**, an **Orc Warrior** and an **Ogre Chieftain** (Actions and Effects tabs). Select Sylwen and look at the HUD. Use Quick Shots on the Orc Warrior: look at the roll dialog, its chat card and the damage window. Roll a Body Save and an Appeal Check. Then create a character with **Kineticist** (both Gates) and one with **Witch** (the Magic step).",
-     "expect": "Each Frequency's heading fades from its color, with its line in that color. Name plates: gold for Sylwen, red for the Orc Warrior, violet for the Ogre Chieftain. The dialog and the chat card are blue behind Quick Shots; the damage blocks red (Vigor) or blue (Resolve); the Save red, the Check ochre. In creation the class name is on gold, Earth ochre, Fire red, and only a chosen Path has color. All text is easy to read, nothing is cut or moved.",
-     "rev": 1
-    }
-   ]
-  },
-  {
-   "name": "2. Light Mode",
-   "items": [
-    {
-     "id": "n935-guitar",
-     "v": "v0.0.935",
-     "title": "Guitar on the rolls",
-     "do": "As the GM, in 2d12 Settings, Table, Sound, set Roll sounds to Guitar and save, with a second client open. Turn on the roll animation. Attack an **Orc Warrior** with **Aveline (level 1)** a few times and roll the damage; then have the orc attack her. Turn the roll animation off and attack again. On the second client turn off Hit and collision sounds. Set Roll sounds back to Steel and leather.",
-     "expect": "Both clients hear a guitar note on each number and a riff on the result: Aveline's set, and a darker one for the orc. The tally stays until the riff fades, and it isn't cut off. With the animation off only the result plays, after the 3D dice stop. The second client goes silent. Steel and leather sounds as before.",
-     "rev": 1
-    },
-    {
-     "id": "n934-column",
-     "v": "v0.0.934",
-     "title": "Many texts on one token",
-     "do": "On **Aveline (level 1)**, use Shield of Faith on herself. Then select an **Orc Warrior** and switch on Prone, Slowed, Dazed and Weakened quickly in the Token HUD while another client applies damage to it. Switch them all off again.",
-     "expect": "Shield of Faith and its Guard stand one above the other, never on top of each other. On the orc, each new line pushes the older ones up, and the damage comes before the waiting names. The removed ones go down in the same way.",
-     "rev": 1
-    },
-    {
-     "id": "n934-classic-hit",
-     "v": "v0.0.934",
-     "title": "The hit and the numbers in Classic",
-     "do": "With Look on Classic, have **Aveline (level 1)** hit an **Orc Warrior** with Smite and Apply the damage; do it again with a Critical. Then have damage go to the Resolve of **Aveline (level 1)**. Set Look to Modern and repeat one hit and one Critical.",
-     "expect": "Classic: a painted cut in a few held pictures, the token jolts, the number has a heart (a brain for Resolve) and breaks up at the end. A Critical is gold and larger in both looks. The token returns to its exact place.",
-     "rev": 1
-    },
-    {
-     "id": "n934-classic-tally",
-     "v": "v0.0.934",
-     "title": "The tally and the callouts in Classic",
-     "do": "In 2d12 Settings turn on the roll animation. In Classic, in Dark and then Light, make a Favored attack with **Durgan** on an **Orc Warrior** and roll its damage; let a Reaction trigger. Then look at a Slash damage roll in Modern, Light.",
-     "expect": "Bronze plates that move in steps, no fade; the dropped die has a red line through it; the callout matches. In Modern Light the Slash number is dark grey and easy to read.",
-     "rev": 1
-    },
-    {
-     "id": "n932-rx-audit",
-     "v": "v0.0.932",
-     "title": "The Reactions report after the audit",
-     "do": "Fight with **Aveline (level 1)**, **Durgan** and an **Ogre Chieftain**. The ogre attacks Aveline: pass on Durgan's Shield Wall. Attack again, use Shield of Faith on the damage, then click Undo on the damage card and Apply it again. Walk an **Orc Warrior** out of Aveline's reach, use Opportunity Attack and open the report's line.",
-     "expect": "The first attack's card has no Reactions line. After Undo, the report under the damage card says \"undone\"; the second Apply adds its own. The opened movement line shows only its steps, with no name, time or trash bar.",
-     "rev": 1
-    },
-    {
-     "id": "n930-rx-report",
-     "v": "v0.0.930",
-     "title": "The Reactions report under the card",
-     "do": "Fight with **Aveline (level 1)**, **Durgan** and an **Ogre Chieftain**. Judge the ogre with Durgan, have the ogre hit Aveline, click Damage and Apply, and use Durgan's Shield of Faith. Open the purple line under the damage card and click the step's name. Then walk an **Orc Warrior** out of Aveline's reach, use Opportunity Attack, and click Move back on the report's line. Do one of these from a player's client.",
-     "expect": "No separate resolved Reactions card. Under the damage card: \"1 Reaction\" and what Aveline takes. Open: the ogre's attack, Durgan's Shield of Faith with what it took off, the result; the name opens the Action. The movement's report is a line of its own; the orc goes back, the line stays closed and Move back disappears. The player sees the same reports, and Move back only for their own creature.",
-     "rev": 1
-    },
-    {
-     "id": "n930-rx-held",
-     "v": "v0.0.930",
-     "title": "A Reaction before the attack's roll",
-     "do": "In the same fight, have the **Ogre Chieftain** use an attack on **Aveline (level 1)** that Durgan can answer with Shield Wall before its roll. Use it, then let the roll finish.",
-     "expect": "While the roll waits, the report is a line of its own. When the ogre's attack card comes out, the report moves under it and the line goes.",
-     "rev": 1
-    },
-    {
-     "id": "n930-classic-last",
-     "v": "v0.0.930",
-     "title": "Classic on the last windows",
-     "do": "With Look on Classic, in Dark and then Light, open: a new character, Initiative with an **Orc Warrior** and **Aveline (level 1)**, World Clock (open Set the date), Encounter Log, Encounter Builder with a few Orc Warriors, Create Button and Area height.",
-     "expect": "Leather and bronze like the sheets, raised buttons, everything readable. The Encounter Builder's band label changes color with the difficulty (in Modern too). The date fields stay inside the World Clock.",
-     "rev": 1
-    },
-    {
-     "id": "n929-audit-faults",
-     "v": "v0.0.929",
-     "title": "The audit's five faults",
-     "do": "In Light with Look on Classic, open Smite's item sheet, then the sheet of **Aveline (level 1)** (Actions tab). Start a fight with an **Orc Warrior**, use Smite through the roll window, then open the Turn dock and end the turn. Then set Look to Modern and look at Aveline's Actions tab again.",
-     "expect": "Smite's sheet has a leather title bar. Each automation diamond on Aveline's sheet has a dark outline, the silver ones too, in both looks. In the roll window the \"2 AP\" and \"3 AP\" buttons sit inside the dark name band, and the \"-\" beside Boon is joined to its button. In the dock and the end-of-turn card, the AP just spent is an empty socket with a blue rim.",
-     "rev": 1
-    },
-    {
-     "id": "n928-faint-labels",
-     "v": "v0.0.928",
-     "title": "Faint labels in Modern",
-     "do": "With Look on Modern, open the sheet of **Aveline (level 1)** and select Aveline's token in a fight against an **Orc Warrior**. In Light, look at the HUD's Surge badge and Vigor and Resolve bars, hover an Action's line, and move the sheet's title bar over a bright part of the map. Repeat in Dark.",
-     "expect": "Surge, the words on both bars, the Distance and [V/R] on the hovered line, the sheet's Level line and the window's title are easy to read. The title bar is still see-through. Nothing moved.",
-     "rev": 1
-    },
-    {
-     "id": "n927-classic-rest",
-     "v": "v0.0.927",
-     "title": "Classic on every window, one AP mark, the Token HUD's icons",
-     "do": "In 2d12 Settings set Look to Classic. Start a fight with **Aveline (level 1)** and an **Orc Warrior**. Spend 1 AP as Aveline (Smite the Orc through the roll and damage windows), then end the turn. Give Aveline Slowed. Right-click the Orc's token and open its status list. Open Smite's and Longsword's item sheets and the 2d12 Tools drawer. Repeat in Light, then with Look on Modern.",
-     "expect": "Aveline's AP are the same mark on the sheet, the HUD, the party strip, the combat strip, the Turn dock and the end-of-turn card: blue when there, empty when spent, a red bar when Slowed took it (not in the Turn dock). A cost chip (\"1 AP\") is bronze in chat and windows. The status list shows the painted condition icons, readable in Light. In Classic each window has a bronze edge and a leather title bar, with nothing cut or moved.",
-     "rev": 1
-    },
-    {
-     "id": "n926-look-classic",
-     "v": "v0.0.926",
-     "title": "The Classic look",
-     "do": "In 2d12 Settings (Look, cards and text) set Look to Classic, with **Aveline (level 1)**'s sheet, an **Orc Warrior**'s sheet and the HUD open. In Dark, then in Light: open each tab, start a fight, select Aveline, use Smite on the Orc and apply the damage. Move and resize a sheet. Set Look back to Modern.",
-     "expect": "The look changes at once, no reload. Both sheets have a bronze edge all around (outside the window, not cut), a leather title bar and name plate, painted icons on every tab, stat and Attribute. The HUD has the same buttons in the same places, with nothing cut; a spent AP is an empty socket. The chat card has a bronze rim. Modern is as before, with flat damage icons.",
-     "rev": 1
-    },
-    {
-     "id": "n924-damage-icons",
-     "v": "v0.0.924",
-     "title": "The damage icons",
-     "do": "In Dark, then in Light, open **Aveline (level 1)** and her Smite's card, roll it on a target and apply the damage. Give **Kaela (level 1)** a Resistance (look at the window's 12 types, then at her sheet). Open an **Ogre Chieftain**'s Builder tab.",
-     "expect": "Every damage type, the heart and the brain are drawn icons (flat in Modern, painted in Classic since v0.0.926), sharp and whole, about 18 px, level with the words. No line of a card, button or chip is broken, cut or much taller. The hammer and the horns can be made out on dark. On Smite's result card, the \"·\" between the Vigor and the Resolve damage is level with the words (v0.0.925).",
+     "id": "n946-class",
+     "v": "v0.0.946",
+     "title": "The Class sheet's rules",
+     "steps": [
+      {
+       "do": "Open the **Kineticist** class item (the class of **Ragde (level 1)**) in View mode, in Modern and in Classic, dark and light, and look at Class rules.",
+       "expect": "Complexity shows four gold stars and a faint fifth. The text is as wide as the tables. Gates and Channeling are plain headings with no grey bar. Dual Gate and Single Gate are two bullets."
+      },
+      {
+       "do": "Look at the By Stage table.",
+       "expect": "Its heading has no purple band."
+      }
+     ],
+     "do": "Open the **Kineticist** class item (the class of **Ragde (level 1)**) in View mode, in Modern and in Classic, dark and light, and look at Class rules. Look at the By Stage table.",
+     "expect": "Complexity shows four gold stars and a faint fifth. The text is as wide as the tables. Gates and Channeling are plain headings with no grey bar. Dual Gate and Single Gate are two bullets. Its heading has no purple band.",
      "rev": 1
     },
     {
      "id": "n911-color-light",
      "v": "v0.0.942",
      "title": "Color on the headings, in light mode",
+     "steps": [
+      {
+       "do": "In Light, open **Sylwen (level 1)** and an **Ogre Chieftain** in the Modern look, then in Dark.",
+       "expect": "The color of the sheet's header runs down to the line under it, with no strip of page between them."
+      }
+     ],
      "do": "In Light, open **Sylwen (level 1)** and an **Ogre Chieftain** in the Modern look, then in Dark.",
      "expect": "The color of the sheet's header runs down to the line under it, with no strip of page between them.",
      "rev": 1
     },
     {
      "id": "n846-light",
-     "v": "v0.0.942",
-     "title": "Light mode, and a sheet set to its own theme",
-     "do": "With Foundry on Dark (Configure Settings, Core), open **Aveline (level 1)**, whose own theme was never set, and an **Orc Warrior**. Then on **Durgan (level 1)**'s sheet open Configure Sheet, set his own theme to Light, save, and close and open the sheet.",
-     "expect": "Aveline opens dark, like the Orc Warrior, also when Configure Sheet has Light as the default theme for every character. Durgan's sheet opens light. If one doesn't, run `game.twod12.themeInfo()` and paste its `sheetThemes` line.",
-     "rev": 4
-    }
-   ]
-  },
-  {
-   "name": "3. Terrain, Ruler & Walls",
-   "items": [
+     "v": "v0.0.946",
+     "title": "Light and dark, every way to choose them",
+     "setup": "Foundry on Dark (Configure Settings, Core: Applications and Interface). In every step all the text must read well: no light text on a light sheet, no dark chips on it. If a step is wrong, run `game.twod12.themeInfo()` and paste all it prints.",
+     "steps": [
+      {
+       "do": "Open **Aveline (level 1)**, **Durgan (level 1)** and an **Orc Warrior**.",
+       "expect": "All open dark."
+      },
+      {
+       "do": "In Durgan's Configure Sheet, set his own theme to Light and save.",
+       "expect": "His open sheet turns light at once."
+      },
+      {
+       "do": "In Aveline's, set the default theme for every character to Light and save.",
+       "expect": "Aveline's turns light too; the orc stays dark."
+      },
+      {
+       "do": "Set that default back to blank.",
+       "expect": "Aveline's is dark again, Durgan's still light."
+      },
+      {
+       "do": "With the sheets, the Token HUD and a chat card in view, switch both Foundry schemes to Light, then to Dark.",
+       "expect": "Everything follows without reopening, except Durgan's."
+      }
+     ],
+     "do": "Foundry on Dark (Configure Settings, Core: Applications and Interface). In every step all the text must read well: no light text on a light sheet, no dark chips on it. If a step is wrong, run `game.twod12.themeInfo()` and paste all it prints. Open **Aveline (level 1)**, **Durgan (level 1)** and an **Orc Warrior**. In Durgan's Configure Sheet, set his own theme to Light and save. In Aveline's, set the default theme for every character to Light and save. Set that default back to blank. With the sheets, the Token HUD and a chat card in view, switch both Foundry schemes to Light, then to Dark.",
+     "expect": "All open dark. His open sheet turns light at once. Aveline's turns light too; the orc stays dark. Aveline's is dark again, Durgan's still light. Everything follows without reopening, except Durgan's.",
+     "rev": 5
+    },
     {
-     "id": "n933-ah-eyes",
-     "v": "v0.0.933",
-     "title": "The Area height window sees what your token sees",
-     "do": "From a player's client, select **Kaela (level 1)** by a wall, with an **Orc Warrior** in the open and a **Goblin Sneak** behind the wall. Open Area height (2d12 Tools). Then walk Kaela past the wall's end, and open a door in it.",
-     "expect": "The orc is on both maps; the squares behind the wall are dark and nothing says a goblin is there. Moving Kaela or opening the door changes the window at once, and the goblin appears when she can see it. If she only hears it, it is a \"?\" named \"Heard\".",
+     "id": "n945-compendium-theme",
+     "v": "v0.0.945",
+     "title": "Compendium items follow the color scheme",
+     "setup": "Foundry's Interface color scheme on Dark. If a sheet is wrong, note its name and what Configure Sheet says for Theme.",
+     "steps": [
+      {
+       "do": "Open from the compendiums a spell, a Talent, a weapon, the **Sorcerer** class, and **Kaela (level 1)**.",
+       "expect": "Every sheet is dark."
+      },
+      {
+       "do": "Switch the scheme to Light and look again.",
+       "expect": "Every sheet is light."
+      },
+      {
+       "do": "Give one item sheet its own theme (the sheet's menu, Configure Sheet) and switch the scheme.",
+       "expect": "That one keeps its own theme."
+      }
+     ],
+     "do": "Foundry's Interface color scheme on Dark. If a sheet is wrong, note its name and what Configure Sheet says for Theme. Open from the compendiums a spell, a Talent, a weapon, the **Sorcerer** class, and **Kaela (level 1)**. Switch the scheme to Light and look again. Give one item sheet its own theme (the sheet's menu, Configure Sheet) and switch the scheme.",
+     "expect": "Every sheet is dark. Every sheet is light. That one keeps its own theme.",
      "rev": 1
     },
     {
-     "id": "n933-ah-hit",
-     "v": "v0.0.933",
-     "title": "Who is hit, on the map and from the side",
-     "do": "Set an **Orc Warrior**'s elevation to 3 squares and leave an **Ogre Chieftain** on the ground. With **Kaela (level 1)** selected, drag the area in the top map, press E and Q, drag it in the side view, click the orc in the list, then Center. Try Emanation on the orc and a Line.",
-     "expect": "The list and the marks change while you drag. Clicking the orc moves the side view's cut to its row. An Emanation takes the orc's height; a Line starts at Kaela. Placing Blood Bloom at the same spot and height targets the same creatures. No target or area appears on the map from the window.",
+     "id": "n926-look-classic",
+     "v": "v0.0.926",
+     "title": "The Classic look",
+     "setup": "Open **Aveline (level 1)**'s sheet, an **Orc Warrior**'s sheet and the HUD. Do every step in Dark, then in Light.",
+     "steps": [
+      {
+       "do": "In 2d12 Settings (Look, cards and text) set Look to Classic.",
+       "expect": "The look changes at once, no reload."
+      },
+      {
+       "do": "Open each tab of both sheets.",
+       "expect": "A bronze edge all around (outside the window, not cut), a leather title bar and name plate, painted icons on every tab, stat and Attribute."
+      },
+      {
+       "do": "Move and resize a sheet.",
+       "expect": "The edge follows it."
+      },
+      {
+       "do": "Start a fight, select Aveline, use Smite on the Orc and apply the damage.",
+       "expect": "The HUD has the same buttons in the same places, with nothing cut; a spent AP is an empty socket; the chat card has a bronze rim."
+      },
+      {
+       "do": "Set Look back to Modern.",
+       "expect": "Everything is as before, with flat damage icons."
+      }
+     ],
+     "do": "Open **Aveline (level 1)**'s sheet, an **Orc Warrior**'s sheet and the HUD. Do every step in Dark, then in Light. In 2d12 Settings (Look, cards and text) set Look to Classic. Open each tab of both sheets. Move and resize a sheet. Start a fight, select Aveline, use Smite on the Orc and apply the damage. Set Look back to Modern.",
+     "expect": "The look changes at once, no reload. A bronze edge all around (outside the window, not cut), a leather title bar and name plate, painted icons on every tab, stat and Attribute. The edge follows it. The HUD has the same buttons in the same places, with nothing cut; a spent AP is an empty socket; the chat card has a bronze rim. Everything is as before, with flat damage icons.",
      "rev": 1
     },
     {
-     "id": "n933-ah-wall",
-     "v": "v0.0.933",
-     "title": "Behind a wall",
-     "do": "With **Kaela (level 1)** selected, drag the area behind a wall. Then put it on her side, by the end of a short wall that an **Orc Warrior** stands behind but that Kaela can see around.",
-     "expect": "Behind the wall: red, \"No Line of Effect to the Point of Origin.\", nobody listed. In the second case the orc is \"Blocked\".",
+     "id": "n927-classic-rest",
+     "v": "v0.0.927",
+     "title": "Classic on every window, one AP mark, the Token HUD's icons",
+     "setup": "2d12 Settings, Look on Classic. Do every step in Dark, then in Light, then once with Look on Modern.",
+     "steps": [
+      {
+       "do": "Start a fight with **Aveline (level 1)** and an **Orc Warrior**, and look at Aveline's AP on the sheet, the HUD, the party strip, the combat strip and the Turn dock.",
+       "expect": "It is the same mark everywhere, blue when there."
+      },
+      {
+       "do": "Spend 1 AP as Aveline (Smite the Orc through the roll and damage windows), then end the turn.",
+       "expect": "The spent mark is empty, on the end-of-turn card too. A cost chip (\"1 AP\") is bronze in chat and windows."
+      },
+      {
+       "do": "Give Aveline Slowed.",
+       "expect": "The mark Slowed took is a red bar (not in the Turn dock)."
+      },
+      {
+       "do": "Right-click the Orc's token and open its status list.",
+       "expect": "The painted condition icons, readable in Light."
+      },
+      {
+       "do": "Open Smite's and Longsword's item sheets and the 2d12 Tools drawer.",
+       "expect": "In Classic each has a bronze edge and a leather title bar, with nothing cut or moved."
+      }
+     ],
+     "do": "2d12 Settings, Look on Classic. Do every step in Dark, then in Light, then once with Look on Modern. Start a fight with **Aveline (level 1)** and an **Orc Warrior**, and look at Aveline's AP on the sheet, the HUD, the party strip, the combat strip and the Turn dock. Spend 1 AP as Aveline (Smite the Orc through the roll and damage windows), then end the turn. Give Aveline Slowed. Right-click the Orc's token and open its status list. Open Smite's and Longsword's item sheets and the 2d12 Tools drawer.",
+     "expect": "It is the same mark everywhere, blue when there. The spent mark is empty, on the end-of-turn card too. A cost chip (\"1 AP\") is bronze in chat and windows. The mark Slowed took is a red bar (not in the Turn dock). The painted condition icons, readable in Light. In Classic each has a bronze edge and a leather title bar, with nothing cut or moved.",
      "rev": 1
     },
     {
-     "id": "n933-ah-gm",
-     "v": "v0.0.933",
-     "title": "The GM's window and its Snapshot",
-     "do": "As GM, with no token selected, open Area height near a **Goblin Sneak** hidden from the players and an **Orc Warrior** they see. Press Snapshot.",
-     "expect": "The window says \"Seen by the GM: everyone.\" and shows both. The chat picture shows the orc and not the goblin, and its Hit line doesn't name the goblin.",
+     "id": "n930-classic-last",
+     "v": "v0.0.930",
+     "title": "Classic on the last windows",
+     "setup": "Look on Classic. Do every step in Dark, then again in Light.",
+     "steps": [
+      {
+       "do": "Open a new character, Initiative with an **Orc Warrior** and **Aveline (level 1)**, the Encounter Log, Create Button and Area height.",
+       "expect": "Leather and bronze like the sheets, raised buttons, everything readable."
+      },
+      {
+       "do": "Open World Clock and its Set the date.",
+       "expect": "The same look, and the date fields stay inside the window."
+      },
+      {
+       "do": "Open Encounter Builder and add Orc Warriors one by one.",
+       "expect": "The band's label changes color with the difficulty (in Modern too)."
+      }
+     ],
+     "do": "Look on Classic. Do every step in Dark, then again in Light. Open a new character, Initiative with an **Orc Warrior** and **Aveline (level 1)**, the Encounter Log, Create Button and Area height. Open World Clock and its Set the date. Open Encounter Builder and add Orc Warriors one by one.",
+     "expect": "Leather and bronze like the sheets, raised buttons, everything readable. The same look, and the date fields stay inside the window. The band's label changes color with the difficulty (in Modern too).",
      "rev": 1
     },
     {
-     "id": "n931-area-height",
-     "v": "v0.0.931",
-     "title": "Raising an area while placing it",
-     "do": "In combat, set an **Orc Warrior**'s elevation to 3 squares, with a **Goblin Sneak** on the ground 2 squares from it. With **Kaela (level 1)** use Blood Bloom, aim between them, press E three times, then Q, then the bar's two buttons. Place it.",
-     "expect": "The filled squares shrink as it goes up, inside a dashed edge. The side view sits over the bar and changes at once: who is Hit, Above or Below, and the Distance. The attack targets exactly those marked Hit. Q and E do nothing else in Foundry meanwhile.",
-     "rev": 1
-    },
-    {
-     "id": "n931-area-wall",
-     "v": "v0.0.931",
-     "title": "Line of Effect to the Point of Origin",
-     "do": "With **Kaela (level 1)** next to a wall, aim Blood Bloom behind the wall and click; then at a corner on her side. Repeat with her Leaning at the wall's end.",
-     "expect": "Behind the wall: red, \"No Line of Effect to the Point of Origin.\", and a click places nothing. On her side it places. While Leaning she can also place where her Leaning corner reaches.",
-     "rev": 1
-    },
-    {
-     "id": "n931-area-unseen",
-     "v": "v0.0.931",
-     "title": "No hint of an unseen creature",
-     "do": "From a player's client with **Kaela (level 1)**, place Blood Bloom on squares holding a **Goblin Sneak** the player can't see and an **Orc Warrior** they can.",
-     "expect": "The bar and the side view count only the orc, and the mouse doesn't snap to the goblin. Once placed, both are affected.",
-     "rev": 1
-    },
-    {
-     "id": "n931-area-air",
-     "v": "v0.0.931",
-     "title": "A lasting area in the air, and one around a flyer",
-     "do": "With **Kaela (level 1)** place Burning Ground 1 square up, then again 2 squares up. Then set **Ragde (level 1)**'s elevation to 3 squares and use Heat Haze with a **Goblin Sneak** on the ground beside him.",
-     "expect": "At 1 up the fire covers its 4 squares; at 2 up a notice says nothing stays on the map. Heat Haze's bar opens the side view, with the goblin Below and not a target.",
-     "rev": 1
-    },
-    {
-     "id": "n885-ruler-dt",
-     "v": "v0.0.885",
-     "title": "Difficult Terrain costs 1 more, once, on the ruler",
-     "do": "Have **Ragde (level 1)** cast Fault Line (2 AP) on an empty Line next to the map's planks (Difficult Terrain regions). Drag the **Wolf** diagonally through two squares of the Line (the second diagonal inside it), then across a square where a plank region and the Line overlap.",
-     "expect": "The second diagonal into the Line costs 3 (not 4); the overlap square costs 2 (not 4). The ruler's total matches the squares the move uses.",
-     "rev": 1
-    },
-    {
-     "id": "n841-ruler-counts",
-     "v": "v0.0.841",
-     "title": "The ruler still counts Difficult Terrain (its cost is on the movement actions only)",
-     "do": "After a reload (F5), on the turn of **Aveline (level 1)**, drag her 3 squares so that the second is the square of **Sylwen (level 1)**, and read the ruler before dropping. Then type `game.twod12.rulerInfo()` in the console (F12) and read the notification.",
-     "expect": "The ruler reads 4 (Sylwen's square counts 1 more) and the bar takes 4 squares. The notification ends in \"the ruler counts it\" and names each action with \"assigned\" or \"defined\": note which word in the report. No error in the console.",
-     "rev": 1
-    },
-    {
-     "id": "n833-one-cost",
-     "v": "v0.0.833",
-     "title": "The ruler, the area and the counter agree",
-     "do": "On a map with a Difficult Terrain region (the ford), in a combat: on the turn of **Aveline (level 1)**, show her Advance's area, then drag her 4 squares through 2 squares of the ford and read the ruler before dropping. Use her Evade and drag her through the square of **Sylwen (level 1)**. Then drag the **Ogre Chieftain** (a Large token) 3 squares through the ford on its turn.",
-     "expect": "Each time the ruler's number, the edge of the area and the squares the bar takes are the same: the ford costs 1 more a square (once, for the Ogre Chieftain too), Sylwen's square costs the Evade nothing, and the Evade can't enter the ford. No error in the console.",
-     "rev": 1
-    },
-    {
-     "id": "n832-drag-queue",
-     "v": "v0.0.832",
-     "title": "Several pieces of one movement are each paid once",
-     "do": "In a combat, on the turn of **Aveline (level 1)**: hold Ctrl and click 3 waypoints, then drop her at the end of a path about 5 squares long; drag her 2 squares, drop, and drag 2 more at once, as fast as you can; then use her Evade and drag her 1 square twice, quickly.",
-     "expect": "The movement bar counts every square once: the waypoint path costs its length, the two quick drags cost 4 squares in all, and the Evade ends after its squares (a third quick square is refused or starts an Advance, never free). No error in the console.",
-     "rev": 1
-    },
-    {
-     "id": "n831-cuir-terrain",
-     "v": "v0.0.831",
-     "title": "Cuir Bouilli's Evade pays for Difficult Terrain after its first square",
-     "do": "Press Stage (since v0.0.900 it also makes the Difficult Terrain), or give **Sylwen (level 1)** the Cuir Bouilli (worn, in place of her Buff Coat) next to an area of Difficult Terrain at least 2 squares deep. In combat, on her turn, use her Evade's 2 AP Version from the HUD (half her Speed: 3 squares) and drag her 2 squares into it, one at a time. On her next turn, do it again, but move her 1 square along its edge first.",
-     "expect": "The first square of Difficult Terrain costs 1 of the Evade's squares and the second costs 2 (the ruler and the Evade's bar agree). The second time, 1 square is left after the first square of Difficult Terrain, so the next drag into it is refused (\"Evade has 1 square left\").",
-     "rev": 2
-    },
-    {
-     "id": "armor-cuir-bouilli",
-     "v": "v0.0.880",
-     "title": "Cuir Bouilli: an Evade into Difficult Terrain, in combat",
-     "do": "Press Stage (since v0.0.900 it also makes the Difficult Terrain), or give **Sylwen (level 1)** the Cuir Bouilli (worn, in place of her Buff Coat); in a combat, on her turn, next to Difficult Terrain, use Evade from the HUD and enter it; then Advance through it.",
-     "expect": "The Evade's area shows the Difficult Terrain square at no extra and she can end there; the Advance pays as usual; without the armor the Evade can't enter it. If it fails, paste `game.combat.combatant.getFlag(\"twod12\",\"ignoreTerrain\")` after clicking Evade.",
-     "rev": 3
-    },
-    {
-     "id": "log-map",
-     "v": "v0.0.773",
-     "title": "The Encounter Log's JSON carries the fight's map",
-     "do": "On a square-grid scene with a wall through a few squares, a solid Tile and a Difficult Terrain region, start a combat with **Kaela (level 1)** and the **Goblin Sneak**; move each once and end the combat. Open the Encounter Log, pick that fight in its list, open the Export tab, click JSON (beside Analysis Bundle and Classic Short), then Copy. Do the same during a live combat.",
-     "expect": "Near the end of the JSON, a \"map\" with \"grid\": text rows the size of the scene plus a border of \"#\", \"#\" on the squares the wall passes through and under the Tile, \"~\" on the Difficult Terrain, \".\" elsewhere; \"walls\" lists the walls. A wall drawn exactly on a grid line shows in \"walls\" but no \"#\" (that is expected). On a gridless scene there is no \"map\" and nothing breaks. No console error when the fight ends.",
-     "rev": 3
-    }
-   ]
-  },
-  {
-   "name": "4. Party 1 vs Ash Cult",
-   "items": [
-    {
-     "id": "n937-dock-place",
-     "v": "v0.0.937",
-     "title": "The turn strip above the chat's input, on every tab",
-     "do": "Start a fight with **Ragde (level 1)** against an **Ash Templar**, on his turn. With the sidebar on the Chat tab, look at the turn strip (\"Ragde's Turn\"). Switch the sidebar to the Actors tab, then collapse the sidebar, then open it on Chat again. Then pop the chat out (its popout button) and close the popout.",
-     "expect": "On every tab and with the sidebar collapsed, the strip sits right above the chat's input, as wide as it, wherever Foundry draws the input (in the sidebar, or floating beside the sidebar's tabs), never in mid-air above the HUD. A new chat card still shows above the strip, not under it. With the chat popped out, the strip floats at the right above the HUD, and comes back above the input when the popout closes. If it is anywhere else: `await game.twod12.dockInfo()` in the console (F12) and send its line with a screenshot.",
-     "rev": 1
-    },
-    {
-     "id": "n898-hex",
-     "v": "v0.0.942",
-     "title": "Lay a Hex at 1 AP, the hex seal, the HT tooltip",
-     "do": "In a combat, have **Tirza (level 1)** use Lay a Hex, then Crooked Step on an **Ash Acolyte** until it fails its Save; read Crooked Step's Tier 3. Then have an **Ash Acolyte** go Down (Kindling) and hover its burning square.",
-     "expect": "Lay a Hex costs 1 AP. Tirza's own token shows no seal. While Crooked Step's curse lasts, the Acolyte's token shows a violet seal with Tirza's picture, like Judge's mark; it goes when the curse ends. Tier 3 reads \"Its next [Move] Action costs 1 extra square to start (EoT).\" The tooltip over the burning square says \"Hazardous Terrain [HT: Entering]\".",
-     "rev": 1
-    },
-    {
-     "id": "n866-hud",
-     "v": "v0.0.942",
-     "title": "The hit slash, the Mode card and the HUD's hover",
-     "do": "Reload Foundry (F5). As the very first click on an Action, have **Ragde (level 1)** use Elemental Blast from the Token HUD on an **Ash Acolyte**.",
-     "expect": "The Mode card opens beside the click, not at the top right, on that first click too.",
-     "rev": 1
-    },
-    {
-     "id": "n877-battering-charge",
-     "v": "v0.0.936",
-     "title": "Through the Press: 2 squares, through Difficult Terrain, its Tier lines",
-     "do": "When **Thaugrim (level 1)** Charges an enemy 2 squares away, then one behind an ally (his space on the line), then uses the Basic Attack from the Charge card on a Bloodied enemy; once, Basic Attack from the HUD.",
-     "expect": "The picker accepts 2 squares and the line through the ally (1 extra square). The Charge's Basic Attack card shows \"On Tier 2 or 3, the target is Pushed 1\" and, on the Bloodied target, \"On Tier 3, the target is Prone\", with buttons; the HUD's Basic Attack shows neither. His Charge moves no farther than his Speed (no +2).",
-     "rev": 1
-    },
-    {
-     "id": "n873-brutish-grip",
-     "v": "v0.0.873",
-     "title": "Brutish Grip: Shove and Trip with both hands full, rolled with Signature",
-     "do": "Give **Thaugrim (level 1)** Brutish Grip in his class window, a weapon in each hand (or one in both), and use Shove, then Trip, on an adjacent enemy.",
-     "expect": "No Release question. Shove's dialog has \"Roll · Body\" and \"Roll · Signature vs. Body\"; Trip's also has \"Signature vs. Instinct\". A Signature roll uses his Signature Modifier against the Defense on the button, and adds nothing to the damage.",
-     "rev": 1
-    },
-    {
-     "id": "n883-lay-a-hex",
-     "v": "v0.0.883",
-     "title": "Lay a Hex makes the next spell a hex for Hold the Hex",
-     "do": "When **Tirza (level 1)** faces an **Ash Acolyte**, use Lay a Hex, then Crooked Step on the Acolyte (it fails its Save); next turn, use Hold the Hex on it and press Extend. Another turn, Crooked Step it without Lay a Hex, then try Hold the Hex.",
-     "expect": "After Lay a Hex, Crooked Step's card shows [Witch] and the line \"Lay a Hex: it has the [Witch] trait.\"; the Lay a Hex Effect is gone once the spell is rolled. Hold the Hex adds 1 round to Crooked Step's curse. Without Lay a Hex, Hold the Hex says the Acolyte has no condition or effect from your [Witch] Actions.",
-     "rev": 1
-    },
-    {
-     "id": "n867-hold-the-hex",
-     "v": "v0.0.936",
-     "title": "Hold the Hex extends everything one Witch Action gave",
-     "do": "When **Tirza (level 1)** has Riled the **Ash Acolyte** with Hexing Stare, use Lay a Hex, then Frays of Sleep on it (a Tier 1: Exhausted 1 and less damage). Use Hold the Hex on it, press Extend and pick Frays of Sleep. Next round, use Hold the Hex on it again and press Extend; later, move Tirza behind a wall (no Line of Effect to it).",
-     "expect": "The window asks \"Which Action?\" and lists Hexing Stare and Frays of Sleep with what each gave. Both of Frays of Sleep's effects show one more round, Riled doesn't, and the card names both. The second time only Hexing Stare's Riled can be extended, if it is still there; with nothing left, a warning says everything was already extended once. When she loses Line of Effect, a line for each says the extension ends.",
-     "rev": 2
-    },
-    {
-     "id": "n876-crooked-step",
-     "v": "v0.0.943",
-     "title": "Crooked Step's curse asks a price on the first Move",
-     "do": "**Tirza (level 1)** lands Crooked Step on an **Ash Acolyte** at Tier 3 during its turn (or put \"Crooked Step (Stumble)\" on it). It uses Advance by dragging and moves all its squares, then drags a second Advance. In another fight, the same curse, and one single drag of 9 squares as its first move (its Speed is 5). In a third fight, at Tier 1: on its turn use Advance from its HUD and pick \"Pay 1 AP\", then Advance again.",
-     "expect": "Tier 3: the first Advance is 1 square shorter. The outline and the ruler of the second one have its full Speed. The 9 squares cost 2 AP (4 squares, then 5), not 3. The icon stays until that second Advance starts or the turn ends. Tier 1: the bottom bar asks on the first Advance only; the second one asks nothing.",
-     "rev": 2
-    },
-    {
-     "id": "n879-borrowed-pace",
-     "v": "v0.0.942",
-     "title": "Borrowed Pace: the Speed cap, the copied Prone, the +1 Speed",
-     "do": "In a started combat, have **Tirza (level 1)** cast Borrowed Pace on a **Wolf** (Speed 7) until it rolls Tier 1. Then make Tirza Prone (Token HUD), then Hindered for 1 round. Next, make Tirza Bloodied; once more, cast it on an **Orc Warrior** (Speed 5).",
-     "expect": "At Tier 1 the Wolf gains only Borrowed Pace (Bound), no Hindered. Tirza has Borrowed Pace (Pace) and 1 more Speed; the Wolf's Speed equals Tirza's new Speed. When Tirza becomes Prone the Wolf becomes Prone; her Hindered gives the Wolf Hindered for 1 round, and the Wolf's Speed follows hers. When Tirza becomes Bloodied, both Effects end. On the Orc (if it isn't faster than her), Tirza gets no +1. On Tier 2 there is no copy; on Tier 3, nothing.",
-     "rev": 1
-    },
-    {
-     "id": "n863-mind-needle-exposed",
-     "v": "v0.0.942",
-     "title": "Mind Needle's Strained line lowers the target's Cover",
-     "do": "Press Stage, or drop **Mind Needle** on **Tirza (level 1)**. Make a **Goblin Sneak** behind Medium Cover Strained (Stage does it), get Tier 3 on it with Tirza's Mind Needle and press the Strained line's \"reduced by 1 level\" button; then roll **Ragde (level 1)**'s Elemental Blast at it, and Tirza's Mind Needle again.",
-     "expect": "The goblin gains Mind Needle (Exposed) until the end of the turn. Ragde's roll shows Low Cover (one level lower, naming Mind Needle (Exposed)); Tirza's own roll still sees Medium Cover.",
-     "rev": 1
-    },
-    {
-     "id": "n863-feed-on-misery",
-     "v": "v0.0.942",
-     "title": "Feed on Misery adds 1d4! once a round",
-     "do": "Press Stage, or drop **Mind Needle** on **Tirza (level 1)**. With her, hit a Riled **Goblin Sneak** with Mind Needle, press Damage and tick Feed on Misery under Extras; hit it again the same round and look at Extras; then hit a goblin whose only condition is Empowered, and one under Crooked Step's curse.",
-     "expect": "Feed on Misery is a line under Extras, not ticked at first; ticked, it adds 1d4! [R] Psychic. On the second hit the line warns that it was used this round. The Empowered goblin's window has no such line; the cursed one's has it (a new round).",
-     "rev": 3
-    },
-    {
-     "id": "n864-frays-less-damage",
-     "v": "v0.0.942",
-     "title": "Frays of Sleep weakens every Strike, and Exhausted works on an NPC",
-     "do": "With **Tirza (level 1)**, cast Frays of Sleep on an **Orc Warrior** until it gets Tier 1 on its Mind Save. Open its sheet and click Speed; do the same on its Token HUD.",
-     "expect": "Both breakdowns list \"Exhausted −1\" under the Base, and the total is the Speed shown.",
-     "rev": 1
-    },
-    {
-     "id": "n938-climbing",
-     "v": "v0.0.938",
-     "title": "Climbing makes Actions Doomed",
-     "do": "In a combat, choose Climb as the movement of **Sylwen (level 1)**'s token (Token HUD), and open Basic Attack's roll window on an **Orc Warrior**, then the Climb Action's. Drop the **Climb** Feature on her and open Basic Attack's again. Set her movement back to Walk.",
-     "expect": "Basic Attack shows \"Climbing (Doomed)\", on; the Climb Action doesn't. With the Climb Feature, or walking, Basic Attack has no such chip.",
-     "rev": 1
-    },
-    {
-     "id": "n938-shield-item",
-     "v": "v0.0.938",
-     "title": "Raise Shield is an Item bonus",
-     "do": "Have **Durgan (level 1)** use Raise Shield, then hover or open his Armor Defense on the sheet and open the Raised Shield Effect.",
-     "expect": "Armor Defense is higher by his shield's value; the Effect reads \"+1 bonus to Armor Defense (Item)\".",
-     "rev": 1
-    },
-    {
-     "id": "n938-fading-twice",
-     "v": "v0.0.938",
-     "title": "A Fading condition that comes twice",
-     "do": "In a combat, on the turn of **Kaela (level 1)**, put Vulnerable 2 (Fading) on an **Orc Warrior**, then Vulnerable 1 for 3 rounds. End turns for three rounds.",
-     "expect": "The orc has both. Vulnerable 2 counts: rolls against it have 2 Boons, never 3. After a round both are at 1 and it gives 1 Boon; the Fading one ends first and the other stays until its third round ends.",
-     "rev": 1
-    },
-    {
-     "id": "n938-dying-both-pools",
-     "v": "v0.0.938",
-     "title": "Dying, and a hit on both pools",
-     "do": "Make **Thaugrim (level 1)** Dying and keep fighting. Deal him 4 Vigor and 2 Resolve damage in one hit, then 2 and 4, then 3 and 3.",
-     "expect": "One Check each time: Body, then Mind, then a window asks which one. If he had Resolve damage before the first hit, it doesn't count.",
-     "rev": 1
-    },
-    {
-     "id": "n938-zero-ap",
-     "v": "v0.0.938",
-     "title": "A turn that starts with 0 AP",
-     "do": "In a combat, set the AP of a **Grave Wisp** to 0 and start its turn. On that turn, make it Down with damage. Then start the turn of **Sylwen (level 1)** with 0 AP and give her a chance to react.",
-     "expect": "Dying Flare still goes off. Sylwen can use no Action; her Reactions are refused with \"its turn started with 0 AP\".",
-     "rev": 1
-    },
-    {
-     "id": "n938-stoke-resolves",
-     "v": "v0.0.938",
-     "title": "Stoke's stacks go when the spell resolves",
-     "do": "In a combat, with **Kaela (level 1)** at 2 Fireblood stacks, use Stoke, then Fire Bolt on an **Orc Warrior**, and watch her token's Effects while the roll plays.",
-     "expect": "Stoked goes when Fire Bolt is used; Fireblood 2 goes when its card is out. The damage has 2d8! more and Kaela gains no stack.",
-     "rev": 1
-    },
-    {
-     "id": "n937-overcast-cap",
-     "v": "v0.0.937",
-     "title": "The Overcast's limit, and Carry twice",
-     "do": "Give **Kaela (level 1)** Fire 2 and Evocation 3 (Choices, as the GM) and 5 Surge. In combat with an **Orc Warrior**, open Fire Bolt's roll window and its Overcast at Escalation 1, 2 and 3. At Escalation 3 choose Carry, then the row \"Carry again\", and roll.",
-     "expect": "At Escalation 1 every stretch is off (\"At most 0 Surge on stretches now\"); at 2 one can be bought; at 3 two. With Carry twice the Distance shows +4 squares, the roll spends 2 Surge and the card reads \"Carry ×2 (+4 sq)\".",
-     "rev": 1
-    },
-    {
-     "id": "n937-surge-outside",
-     "v": "v0.0.940",
-     "title": "Surge when a fight starts",
-     "do": "With no combat, set the party's Momentum to 1. Start a combat with **Tirza (level 1)** and an **Orc Warrior**, look at her Surge on the HUD, and end it as overcome.",
-     "expect": "In the combat her Surge starts at 2 (1, and 1 from Momentum).",
-     "rev": 2
-    },
-    {
-     "id": "n937-npc-surge",
-     "v": "v0.0.937",
-     "title": "An NPC that casts spells has Surge",
-     "do": "Drop **Fire Bolt** (Actions compendium) on an **Ash Priest**, start a combat with it and **Kaela (level 1)**, select the Ash Priest and play two rounds.",
-     "expect": "Its HUD shows Surge 1 in round 1 and 2 in round 2. An **Orc Warrior** shows none.",
-     "rev": 1
-    },
-    {
-     "id": "n937-magic-mastery",
-     "v": "v0.0.937",
-     "title": "Mastery with a Path or a School",
-     "do": "Open the Mastery tab of **Kaela (level 1)** and set Path: Fire to 9. In a combat with an **Orc Warrior**, cast Fire Bolt and use Basic Attack, then end it as overcome (a normal encounter) and choose Path: Fire.",
-     "expect": "The tab lists Path: Fire and School: Evocation with the rank each step gives. The window offers the weapon, Path: Fire and School: Evocation. The chat says that Kaela gains 1 Path: Fire Mastery (10): \"Fire rank 2! Choose a new spell whose ranks you meet.\" Her Spells tab reads Fire 2.",
-     "rev": 1
-    },
-    {
-     "id": "n937-woven",
-     "v": "v0.0.937",
-     "title": "One [Woven] spell at a time",
-     "do": "In a combat, cast Borrowed Pace with **Tirza (level 1)** on an **Orc Warrior** until Tier 1 or 2, then in a later turn on a **Wolf**.",
-     "expect": "After the second cast lands, the orc's Borrowed Pace is gone and the wolf has it. Tirza's own Borrowed Pace (Pace), when the spell gives it, stays with the newest cast only.",
-     "rev": 1
-    },
-    {
-     "id": "n936-gate-spells",
-     "v": "v0.0.936",
-     "title": "Only the active Gate's spells",
-     "do": "Import a new **Ragde (level 1)**. In combat with an **Orc Warrior** and no Gate active, try Fault Line and Heat Shimmer. Activate the Earth Gate with Channel Elements and use Fault Line, then try Heat Shimmer; switch to the Fire Gate and use Heat Shimmer.",
-     "expect": "With no Gate both are refused: \"Gate Spells: they can't use Earth spells\" (or Fire spells). With the Earth Gate, Fault Line works and Heat Shimmer is refused. After the switch, Heat Shimmer works and Fault Line's Difficult Terrain stays on the map.",
-     "rev": 1
-    },
-    {
-     "id": "n939-instinct",
-     "v": "v0.0.939",
-     "title": "The Weaponmaster rolls against the Instinct DC",
-     "do": "Import a new **Thaugrim (level 1)**. Target an **Orc Warrior** that isn't Bloodied and open Basic Attack; close it, make the orc Bloodied and open it again. Press \"Roll · vs. Instinct DC\". Then change the card's target to a **Goblin Sneak** that isn't Bloodied.",
-     "expect": "The first window has one Roll. The second has Roll and \"Roll · vs. Instinct DC\"; the second button rolls at once, and the card's title and DC are the Instinct DC. On the goblin, the Tier is checked against its Armor Defense.",
-     "rev": 1
-    },
-    {
-     "id": "n939-mastery",
-     "v": "v0.0.939",
-     "title": "Choosing the weapons you start with",
-     "do": "Drop **Jack of Trades** (Features) on **Aveline (level 1)**, open her Mastery tab and follow its link. Then drop **Dirty Fighting** on her and do the same.",
-     "expect": "Jack of Trades asks twice, any weapon or shield, never the same one; both have 5 Mastery. Dirty Fighting lists only Light Melee weapons and the Buckler. Fists are in neither list.",
-     "rev": 1
-    },
-    {
-     "id": "n939-steady-draw",
-     "v": "v0.0.939",
-     "title": "Steady Draw only with a bow",
-     "do": "With a new **Sylwen (level 1)**, use Basic Attack on a Strained **Orc Warrior** with the Recurve Bow, then with a Dirk.",
-     "expect": "With the bow, the window names Steady Draw and the damage window offers 2dE on a Tier 2 or 3. With the Dirk, neither shows.",
-     "rev": 1
-    },
-    {
-     "id": "n939-sustained",
-     "v": "v0.0.939",
-     "title": "Holding a [Sustained] spell",
-     "do": "On **Tirza (level 1)**, add the trait Sustained to Mind Needle, and to its Tiers a condition that lasts 1 round. In combat, cast it on an **Orc Warrior**. On her next turn, open the HUD's Situational tab and press \"Hold · 1 AP\". On the turn after, end the turn without paying, and choose in the bar that asks.",
-     "expect": "The tab lists the spell with Hold and End it (Hold is off on the turn she cast it). Paying takes 1 AP and the condition stays. Ending the turn unpaid regains her AP, then asks: Hold it takes 1 AP and keeps the condition, Let it end removes it. If a player owns Tirza, the question shows on that player's screen.",
-     "rev": 1
-    },
-    {
-     "id": "n939-single-gate",
-     "v": "v0.0.939",
-     "title": "Single Gate's Overcast rank and second use",
-     "do": "Create a **Kineticist** with Single Gate and Fire. In combat with the Fire Gate active, use Heat Haze's 1 AP Version twice. Then, as the GM, set Fire to rank 2 and open Heat Shimmer's roll window at Escalation 4.",
-     "expect": "Heat Haze can be used a second time in the encounter, not a third. The window lets you buy one stretch more with Fire than rank 2 alone gives.",
-     "rev": 1
-    },
-    {
-     "id": "n936-weaponmaster",
-     "v": "v0.0.936",
-     "title": "Follow-Through and the Weaponmaster's lines",
-     "do": "Import a new **Thaugrim (level 1)**. In combat, Trip an **Orc Warrior**; on a Tier 2 or 3, press \"1 Boon\" on the card's Follow-Through line, then use Basic Attack on the orc. Do it again, but hit a **Goblin Sneak** instead.",
-     "expect": "The button puts Follow-Through (Boon) on Thaugrim. The attack on the orc has 1 Boon, and 1d4! more on a Tier 2 or 3; then the Effect is gone. On the goblin there is no Boon and the Effect ends too. The Bloodied orc is test n939-instinct.",
-     "rev": 2
-    },
-    {
-     "id": "n936-fundamentals",
-     "v": "v0.0.936",
-     "title": "Press the Advantage and Second Wind",
-     "do": "Drop **Press the Advantage** and **Second Wind** (Features compendium) on **Thaugrim (level 1)**. Hit an **Orc Warrior** with Basic Attack until a Tier 2 and a Tier 3, pressing the Push of that Tier; then use Steel Yourself for 1 AP and press 3 Guard.",
-     "expect": "The Basic Attack's card offers Push 1 and Push 2; after the Push, Thaugrim is offered to follow in a straight line, no farther than the orc went. Steel Yourself's card has the line Second Wind with 3 Guard and 4 Guard; the first gives him 3 Guard.",
-     "rev": 1
-    },
-    {
-     "id": "n885-ragde-notes",
-     "v": "v0.0.942",
-     "title": "Channel Elements at the start, the Gate lock, the Stone Slab, the burning square",
-     "do": "**Ragde (level 1)**, Earth Gate active, uses Elemental Blast (Earth) on an **Ash Templar** that is already Bloodied: once with a Tier 2, once with a Tier 3.",
-     "expect": "Tier 3: Pushed 1. Tier 2: the card doesn't show the Bloodied line.",
-     "rev": 2
-    },
-    {
-     "id": "n864-squares",
-     "v": "v0.0.864",
-     "title": "Difficult and burning squares under a creature",
-     "do": "Drop **Stonebind Grit** on **Ragde (level 1)**. With Ragde and the Earth Gate active: cast it on an **Orc Warrior** and press its Effect's button; use Living Stone when a Strike would hit him and press its button; with the Fire Gate, get a Critical with Elemental Blast and press the button on its Critical row. End the combat.",
-     "expect": "The orc's square becomes Difficult Terrain (2 rounds); Ragde's own square becomes Difficult Terrain; one square of the orc (the nearest to Ragde) becomes [HT: Turn] 2 Fi for 1 round. No window asks first, and the targets stay. Ending the combat removes all three.",
-     "rev": 1
-    },
-    {
-     "id": "n872-heat-haze-frequency",
-     "v": "v0.0.872",
-     "title": "Heat Haze's toggle keeps the Encounter use",
-     "do": "In a started combat, have **Ragde (level 1)** use Heat Haze's 0 AP from the sheet (the roll dialog), then its 1 AP blast; in another encounter, the 1 AP first, then the 0 AP.",
-     "expect": "The dialog shows no Area for the 0 AP. After the 0 AP, the 1 AP has no \"Used this encounter\" warning; after the 1 AP, the 0 AP has none either, and the 1 AP does.",
-     "rev": 1
-    },
-    {
-     "id": "n871-heat-haze-toggle",
-     "v": "v0.0.871",
-     "title": "Heat Haze's 0 AP switches the smoke off",
-     "do": "With Heat Haze (Smoke) on **Ragde (level 1)**, use Heat Haze's 0 AP again from the Token HUD, once on his turn and once on another creature's turn.",
-     "expect": "The smoke Effect is removed both times, with no AP spent and no \"not your turn\" question. Used once more, it comes back.",
-     "rev": 1
-    },
-    {
-     "id": "n869-heat-haze-cover",
-     "v": "v0.0.870",
-     "title": "Heat Haze's smoke gives Medium cover",
-     "do": "In a started combat, give **Ragde (level 1)** his Fire Gate (Channel Elements), then use Heat Haze's 0 AP Version (from the roll dialog, and once from the Token HUD). Put Ragde between the **Orc Warrior** and an ally, and have the Orc Strike the ally.",
-     "expect": "No Area to place and no Area button in the dialog; Heat Haze (Smoke) is on Ragde. The Orc's roll dialog shows Medium cover (2 Field Banes) from Ragde, not Low. Without the Fire Gate, or with the Effect removed, it is Low again. The 1 AP Version still places its 2 Emanation.",
-     "rev": 2
-    },
-    {
-     "id": "you-too-zone",
-     "v": "v0.0.789",
-     "title": "Heat Haze's zone follows \"You too\"",
-     "do": "When **Ragde (level 1)** uses Heat Haze (1 AP) with \"You too\" on, then later with it off, and each time ends his next turn inside the area beside an enemy; hover the area each time.",
-     "expect": "On: Ragde makes the Save too, and at the end of his turn inside he takes 1d4! Fire like the enemy; the card over the area says \"Everyone\". Off: no Save for Ragde and no Fire at the end of his turn; the enemy still takes it; the card says \"Everyone but you\".",
-     "rev": 1
-    },
-    {
-     "id": "merge-ot-zone",
-     "v": "v0.0.786",
-     "title": "Heat Shimmer places an [OT: Obscured] Zone that Sight reads",
-     "do": "With **Ragde (level 1)**, use Heat Shimmer on a square between him and a **Goblin Sneak** in bright light; hover the placed area, then target the goblin with Ragde.",
-     "expect": "A 2 Burst Zone for 1 round whose card says \"Everyone: [OT: Obscured]\"; Ragde perceives the goblin as Obscured (the reason names Heat Shimmer [OT]); a line that only touches the area's corner is still Clear.",
-     "rev": 1
-    },
-    {
-     "id": "heat-shimmer-damage",
-     "v": "v0.0.788",
-     "title": "Heat Shimmer burns a creature that acts without moving",
-     "do": "When **Ragde (level 1)** places Heat Shimmer over a **Goblin Sneak**: on the goblin's turn it makes a Basic Attack, then Advances out of the area.",
-     "expect": "The goblin has Shimmering Heat while inside; after the Basic Attack's card, a [V] 2 Fi damage card targets it (from Ragde); the Advance posts none, and the Effect goes when it leaves.",
-     "rev": 1
-    },
-    {
-     "id": "ash-acolyte",
-     "v": "v0.0.881",
-     "title": "Ash Acolyte and Wolf",
-     "do": "When an **Ash Acolyte** or a **Wolf** acts, when an Acolyte loses a tick, and when one is Pushed into the ravine of The Sunken Road.",
-     "expect": "The Acolyte has 3 ticks and acts in squads of 2; a lost tick floats \"−1 Tick\"; its Ember Toss deals Resolve damage. The Wolf's Bite has the Evade 1 button and Prone on a Tier 3; Pounce's \"Advances\" button moves it on any path. The ravine is the GM's: a Minor enemy pushed in dies.",
-     "rev": 1
-    },
-    {
-     "id": "n887-anoint",
-     "v": "v0.0.887",
-     "title": "Anoint in Ash",
-     "do": "When an **Ash Acolyte** casts Anoint in Ash on **Thaugrim (level 1)** and he gets a Tier 1 on his Instinct Save, have the **Ash Templar** hit him with Searing Cut (Fire).",
-     "expect": "Thaugrim gains Anointed in Ash (Weakness (Fire) 3, EoT): the Templar's Fire damage is 3 higher, and he also gains Ash Catches (a Lingering 1d4 Fi with Shake Off). A Tier 2 gives Weakness (Fire) 2 only; a Slash hit gives no Ash Catches.",
-     "rev": 2
-    },
-    {
-     "id": "ash-priest",
-     "v": "v0.0.836",
-     "title": "Ash Priest",
-     "do": "When the **Ash Priest** acts: Word of Ash, Choking Smoke on two PCs, its Sermon of Ash Aura on an ally's Save, Feed the Pyre when an Acolyte goes Down.",
-     "expect": "[R] Psychic damage; Half-Blinded (EoT) or Hindered (EoT) on a Tier 3; an ally in the Aura (2 squares) has 1 Boon on its Save; Feed the Pyre is offered and rolls Word of Ash on the one who downed the Acolyte.",
-     "rev": 1
-    },
-    {
-     "id": "n890-priest",
-     "v": "v0.0.891",
-     "title": "The Ash Priest: Censer Smoke and Feed the Pyre",
-     "do": "In combat, have an **Ash Priest** use Censer Smoke on a 1 Burst holding **Thaugrim (level 1)**, **Tirza (level 1)** and an **Ash Acolyte**. Then have **Durnik Hearthguard (level 1)** take that Acolyte Down.",
-     "expect": "Only Thaugrim and Tirza make the Save (the Acolyte, Resistance Fire 2, is left out by itself; the Priest's Action sheet, Area part, shows \"Only a creature that has no Fire Resistance or Immunity\"). Censer Smoke asks Body Saves against DC 14 with no attack roll: a Tier 1 gives Dazed 1 (an AP lost) and Half-Blinded (EoT), a Tier 2 Half-Blinded (EoT), and nobody takes damage. When the Acolyte goes Down, Feed the Pyre is offered; used, Durnik is Daunted of the priest for 1 round (v0.0.894, was EoT) with no roll, and his Rolls take 1 Bane while he sees the priest, his next turn too.",
-     "rev": 1
-    },
-    {
-     "id": "ash-templar",
-     "v": "v0.0.836",
-     "title": "Ash Templar",
-     "do": "When the **Ash Templar** uses Brand of Dread, Call of the Pyre and Pyre Burst, and when a PC's Strike damages an Acolyte within 2 squares of it.",
-     "expect": "Brand of Dread rolls Arms vs. Armor Defense and deals [R] Slash; Call of the Pyre's Pulled button on a Tier 2 or 3; Pyre Burst's 1 Emanation asks each creature's Instinct Save; Shield the Faithful is offered (Advance 2, then a Basic attack).",
-     "rev": 1
-    },
-    {
-     "id": "n899-not-one-step",
-     "v": "v0.0.899",
-     "title": "The Pyre Guard: a movement that stops, burning pitch",
-     "do": "In combat, put **Tirza (level 1)** 2 squares from a **Pyre Guard** and Advance her 4 squares past it; use Not One Step until a Spear Thrust lands a Tier 3 (move her again on later turns). Then have the Guard hit **Thaugrim (level 1)** with Pitch Pot until a Tier 3.",
-     "expect": "On a Tier 1 or 2 nothing more happens: Tirza keeps her square and the movement she has left. On a Tier 3 she goes back to the square where Not One Step came, the chat says \"Tirza's movement is disrupted by Not One Step: it ends here\", and she has no movement left (a new Advance costs AP). Pitch Pot's Tier 3 also puts Lingering [V] 1d4 Fi (Bo/In) on Thaugrim; with Anoint in Ash's Ash Catches already on him, note whether both Fire Lingerings run (they shouldn't).",
-     "rev": 1
-    },
-    {
-     "id": "n902-howl",
-     "v": "v0.0.902",
-     "title": "The Wolf's Howl unnerves",
-     "do": "In combat, have a **Wolf** use Howl on **Durnik Hearthguard (level 1)** until a Tier 3.",
-     "expect": "A Tier 1 or 2 only deals its damage. On a Tier 3 the card shows a Daunted chip; clicked, Durnik is Daunted (EoT) and his rolls take 1 Bane while he sees the Wolf.",
-     "rev": 1
-    },
-    {
-     "id": "n892-templar",
-     "v": "v0.0.892",
-     "title": "The Ash Templar: Fire, Daunted, the shield and the burning ring",
-     "do": "In combat, have an **Ash Templar** hit **Thaugrim (level 1)** with Searing Cut and Brand of Dread until one lands a Tier 3; then have **Tirza (level 1)** Strike an **Ash Acolyte** within 2 squares of the Templar; then have the Templar use Pyre Burst with Thaugrim and the Acolyte next to it, and end Thaugrim's next turn in the ring.",
-     "expect": "Searing Cut's damage is Fire. Brand of Dread's Tier 3 also makes Thaugrim Daunted of the templar (EoT). Tirza's Strike opens the Reactions message with Shield the Faithful; used, the Templar takes the rounded-up half and the Acolyte the rest. Pyre Burst's Tier 1 is [V] 13 + 2d12 Fi; its 1 Emanation then becomes a fire Zone (2 rounds) that hits nobody on the spot; Thaugrim takes [V] 2 Fi at his turn's end inside, the Ashbound 0 (Resistance Fire 2).",
+     "id": "n929-audit-faults",
+     "v": "v0.0.929",
+     "title": "The audit's five faults",
+     "setup": "Light, with Look on Classic.",
+     "steps": [
+      {
+       "do": "Open Smite's item sheet.",
+       "expect": "It has a leather title bar."
+      },
+      {
+       "do": "Open the sheet of **Aveline (level 1)** on the Actions tab.",
+       "expect": "Each automation diamond has a dark outline, the silver ones too."
+      },
+      {
+       "do": "Start a fight with an **Orc Warrior** and use Smite through the roll window.",
+       "expect": "The \"2 AP\" and \"3 AP\" buttons sit inside the dark name band, and the \"-\" beside Boon is joined to its button."
+      },
+      {
+       "do": "Open the Turn dock, then end the turn.",
+       "expect": "In the dock and in the end-of-turn card, the AP just spent is an empty socket with a blue rim."
+      },
+      {
+       "do": "Set Look to Modern and look at Aveline's Actions tab again.",
+       "expect": "The diamonds have their dark outline here too."
+      }
+     ],
+     "do": "Light, with Look on Classic. Open Smite's item sheet. Open the sheet of **Aveline (level 1)** on the Actions tab. Start a fight with an **Orc Warrior** and use Smite through the roll window. Open the Turn dock, then end the turn. Set Look to Modern and look at Aveline's Actions tab again.",
+     "expect": "It has a leather title bar. Each automation diamond has a dark outline, the silver ones too. The \"2 AP\" and \"3 AP\" buttons sit inside the dark name band, and the \"-\" beside Boon is joined to its button. In the dock and in the end-of-turn card, the AP just spent is an empty socket with a blue rim. The diamonds have their dark outline here too.",
      "rev": 1
     }
-   ]
+   ],
+   "setup": "A new world of this version, Look on Modern, Dark. On the map: **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, **Tobin (level 1)**, **Ragde (level 1)**, an **Orc Warrior** and an **Ogre Chieftain**."
   },
   {
-   "name": "5. Classic Party vs Orc / Goblin / Wisp / Ogre",
+   "name": "Run 2: The HUD in a fight",
    "items": [
     {
      "id": "n941-order-tab",
      "v": "v0.0.941",
      "title": "The Order tab in the HUD",
-     "do": "As the GM, set the client setting \"Turn order\" to \"In the HUD\" (Action HUD and Combat Strip). Start a fight with **Aveline**, **Durgan**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**; select Aveline.",
-     "expect": "The strip at the top of the screen is gone. The HUD's right pane has a third tab, Order, with the count (6). It shows a Round line with Previous, Reset and End; Aveline large at the left with her seal, name, Acting, her four AP squares, her Move and the Swap icon and Next; the next four as rows (up next first, those who already acted this round last and faded) with seal, portrait, name and squares, a green or red rule at the left; then \"+1 more\", which unfolds the rest and folds it again. Next ends her turn and the pane follows. Nothing is cut; Next reads whole.",
+     "setup": "As the GM, set the client setting \"Turn order\" to \"In the HUD\" (Action HUD and Combat Strip). Start a fight with **Aveline**, **Durgan**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**; select Aveline.",
+     "steps": [
+      {
+       "do": "Look at the top of the screen and at the HUD's right pane.",
+       "expect": "The strip at the top is gone. The right pane has a third tab, Order, with the count (6)."
+      },
+      {
+       "do": "Open Order.",
+       "expect": "A Round line with Previous, Reset and End. Aveline large at the left with her seal, name, Acting, her four AP squares, her Move, the Swap icon and Next. Nothing is cut; Next reads whole."
+      },
+      {
+       "do": "Look at the rows.",
+       "expect": "The next four, up next first, those who already acted this round last and faded, each with seal, portrait, name and squares and a green or red rule at the left."
+      },
+      {
+       "do": "Click \"+1 more\", then click it again.",
+       "expect": "It unfolds the rest, then folds it."
+      },
+      {
+       "do": "Press Next.",
+       "expect": "Her turn ends and the pane follows."
+      }
+     ],
+     "do": "As the GM, set the client setting \"Turn order\" to \"In the HUD\" (Action HUD and Combat Strip). Start a fight with **Aveline**, **Durgan**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**; select Aveline. Look at the top of the screen and at the HUD's right pane. Open Order. Look at the rows. Click \"+1 more\", then click it again. Press Next.",
+     "expect": "The strip at the top is gone. The right pane has a third tab, Order, with the count (6). A Round line with Previous, Reset and End. Aveline large at the left with her seal, name, Acting, her four AP squares, her Move, the Swap icon and Next. Nothing is cut; Next reads whole. The next four, up next first, those who already acted this round last and faded, each with seal, portrait, name and squares and a green or red rule at the left. It unfolds the rest, then folds it. Her turn ends and the pane follows.",
      "rev": 1
     },
     {
      "id": "n941-order-rows",
      "v": "v0.0.941",
      "title": "A row acts like a plate",
-     "do": "In the same fight (Turn order \"In the HUD\"), click the **Orc Warrior**'s row; Shift-click the **Ogre Chieftain**'s row; double-click **Durgan**'s row; hover a row as the GM. Before the fight (Prep), with a creature not yet rolled, click its row.",
-     "expect": "The click selects the orc's token and pans to it; Shift-click targets the ogre (its row gets the crosshair badge); the double click opens Durgan's sheet; hovering lights the token on the map and shows the GM's AP +/- at the right of the row, over the macro bar (they change the row's squares); moving on to the next row is not blocked. Clicking an unrolled creature rolls its initiative; Prep shows Init N and Begin in the Round line.",
+     "setup": "The same fight (Turn order \"In the HUD\"), as the GM.",
+     "steps": [
+      {
+       "do": "Click the **Orc Warrior**'s row.",
+       "expect": "The orc's token is selected and the map pans to it."
+      },
+      {
+       "do": "Shift-click the **Ogre Chieftain**'s row.",
+       "expect": "The ogre is targeted, and its row gets the crosshair badge."
+      },
+      {
+       "do": "Double-click **Durgan**'s row.",
+       "expect": "His sheet opens."
+      },
+      {
+       "do": "Hover a row, press AP + or -, then move on to the next row.",
+       "expect": "The token lights up on the map. The GM's AP +/- shows at the right of the row, over the macro bar, and changes the row's squares. Moving to the next row is not blocked."
+      },
+      {
+       "do": "Before a fight (Prep), look at the Round line.",
+       "expect": "It shows Init N and Begin."
+      },
+      {
+       "do": "Click the row of a creature not yet rolled.",
+       "expect": "Its initiative is rolled."
+      }
+     ],
+     "do": "The same fight (Turn order \"In the HUD\"), as the GM. Click the **Orc Warrior**'s row. Shift-click the **Ogre Chieftain**'s row. Double-click **Durgan**'s row. Hover a row, press AP + or -, then move on to the next row. Before a fight (Prep), look at the Round line. Click the row of a creature not yet rolled.",
+     "expect": "The orc's token is selected and the map pans to it. The ogre is targeted, and its row gets the crosshair badge. His sheet opens. The token lights up on the map. The GM's AP +/- shows at the right of the row, over the macro bar, and changes the row's squares. Moving to the next row is not blocked. It shows Init N and Begin. Its initiative is rolled.",
      "rev": 1
     },
     {
      "id": "n941-order-tabs",
      "v": "v0.0.941",
      "title": "Which tab opens",
-     "do": "With Turn order \"In the HUD\", select **Aveline** with no target during a fight: open the Order tab, then target the **Orc Warrior**, then clear the target. Open Order again, select **Durgan**, then have the orc attack him so a Reaction waits, and answer it. Deselect every token. Last, turn \"Show the Action HUD\" off.",
-     "expect": "Order stays open while it is the tab you chose; the target makes Target available but does not take the tab; selecting Durgan keeps Order open; a waiting Reaction pulls Situational, and Order comes back once it is answered. With no token selected the party cards show with the Order pane at their right. With the HUD off, the strip at the top comes back.",
+     "setup": "Turn order \"In the HUD\", during a fight. Select **Aveline** with no target and open the Order tab.",
+     "steps": [
+      {
+       "do": "Target the **Orc Warrior**, then clear the target.",
+       "expect": "Order stays open. The target makes Target available but does not take the tab."
+      },
+      {
+       "do": "Open Order again and select **Durgan**.",
+       "expect": "Order stays open."
+      },
+      {
+       "do": "Have the orc attack him so a Reaction waits.",
+       "expect": "The pane goes to Situational."
+      },
+      {
+       "do": "Answer the Reaction.",
+       "expect": "Order comes back."
+      },
+      {
+       "do": "Deselect every token.",
+       "expect": "The party cards show with the Order pane at their right."
+      },
+      {
+       "do": "Turn \"Show the Action HUD\" off.",
+       "expect": "The strip at the top comes back."
+      }
+     ],
+     "do": "Turn order \"In the HUD\", during a fight. Select **Aveline** with no target and open the Order tab. Target the **Orc Warrior**, then clear the target. Open Order again and select **Durgan**. Have the orc attack him so a Reaction waits. Answer the Reaction. Deselect every token. Turn \"Show the Action HUD\" off.",
+     "expect": "Order stays open. The target makes Target available but does not take the tab. Order stays open. The pane goes to Situational. Order comes back. The party cards show with the Order pane at their right. The strip at the top comes back.",
      "rev": 1
     },
     {
      "id": "n941-order-classic",
      "v": "v0.0.941",
      "title": "The Order tab in Classic",
-     "do": "Look at **Aveline**'s HUD with Turn order \"In the HUD\" in the Classic look, dark and light, during a fight with **Orc Warriors**.",
-     "expect": "Same layout as Modern. The portraits in the Order tab wear the bronze enamel ring and no green or red border (on purpose, as the strip's); the row's left rule is green for allies and red for foes; the seals, Swap and Next are the bronze buttons. Setting Turn order back to \"At the top of the screen\" draws the strip again at once.",
+     "setup": "Turn order \"In the HUD\", the Classic look, a fight of **Aveline** with **Orc Warriors**.",
+     "steps": [
+      {
+       "do": "Look at Aveline's HUD, dark and light.",
+       "expect": "The same layout as Modern. The portraits in the Order tab wear the bronze enamel ring and no green or red border (on purpose). The row's left rule is green for allies and red for foes. The seals, Swap and Next are the bronze buttons."
+      },
+      {
+       "do": "Set Turn order back to \"At the top of the screen\".",
+       "expect": "The strip is drawn again at once."
+      }
+     ],
+     "do": "Turn order \"In the HUD\", the Classic look, a fight of **Aveline** with **Orc Warriors**. Look at Aveline's HUD, dark and light. Set Turn order back to \"At the top of the screen\".",
+     "expect": "The same layout as Modern. The portraits in the Order tab wear the bronze enamel ring and no green or red border (on purpose). The row's left rule is green for allies and red for foes. The seals, Swap and Next are the bronze buttons. The strip is drawn again at once.",
+     "rev": 1
+    },
+    {
+     "id": "n928-faint-labels",
+     "v": "v0.0.928",
+     "title": "Faint labels in Modern",
+     "setup": "Look on Modern, the sheet of **Aveline (level 1)** open and her token selected in a fight against an **Orc Warrior**. Do every step in Light, then again in Dark.",
+     "steps": [
+      {
+       "do": "Look at the HUD's Surge badge and the Vigor and Resolve bars.",
+       "expect": "Surge and the words on both bars are easy to read."
+      },
+      {
+       "do": "Hover an Action's line in the HUD.",
+       "expect": "The Distance and [V/R] on that line are easy to read."
+      },
+      {
+       "do": "Move the sheet's title bar over a bright part of the map.",
+       "expect": "The window's title and the sheet's Level line are easy to read, and the title bar is still see-through. Nothing moved."
+      }
+     ],
+     "do": "Look on Modern, the sheet of **Aveline (level 1)** open and her token selected in a fight against an **Orc Warrior**. Do every step in Light, then again in Dark. Look at the HUD's Surge badge and the Vigor and Resolve bars. Hover an Action's line in the HUD. Move the sheet's title bar over a bright part of the map.",
+     "expect": "Surge and the words on both bars are easy to read. The Distance and [V/R] on that line are easy to read. The window's title and the sheet's Level line are easy to read, and the title bar is still see-through. Nothing moved.",
+     "rev": 1
+    },
+    {
+     "id": "n946-spells",
+     "v": "v0.0.946",
+     "title": "Spells on their own tab, on the sheet and the HUD",
+     "setup": "Open **Kaela (level 1)**'s sheet and select her token. Do every step in Modern, and look once in Classic.",
+     "steps": [
+      {
+       "do": "Look at the Actions and Spells tabs of the sheet and of the HUD.",
+       "expect": "Her spells are only on the Spells tabs, under their Frequency. The HUD's five tabs fit on one line."
+      },
+      {
+       "do": "Use the sheet's Path and School filter.",
+       "expect": "It still works."
+      },
+      {
+       "do": "On the HUD's Spells tab, drag a spell onto another.",
+       "expect": "The order changes."
+      },
+      {
+       "do": "Right-click the tab's name.",
+       "expect": "The first order is back."
+      },
+      {
+       "do": "Cast a spell until it is used up, then right-click one.",
+       "expect": "A spell used up is dim, with its reason. The right-click opens the spell's card."
+      },
+      {
+       "do": "Select **Durgan (level 1)**, then an **Ash Priest**.",
+       "expect": "Durgan's HUD has no Spells tab. The Ash Priest's spells are with its Attacks."
+      }
+     ],
+     "do": "Open **Kaela (level 1)**'s sheet and select her token. Do every step in Modern, and look once in Classic. Look at the Actions and Spells tabs of the sheet and of the HUD. Use the sheet's Path and School filter. On the HUD's Spells tab, drag a spell onto another. Right-click the tab's name. Cast a spell until it is used up, then right-click one. Select **Durgan (level 1)**, then an **Ash Priest**.",
+     "expect": "Her spells are only on the Spells tabs, under their Frequency. The HUD's five tabs fit on one line. It still works. The order changes. The first order is back. A spell used up is dim, with its reason. The right-click opens the spell's card. Durgan's HUD has no Spells tab. The Ash Priest's spells are with its Attacks.",
+     "rev": 1
+    },
+    {
+     "id": "n945-overcast-tier",
+     "v": "v0.0.945",
+     "title": "Blood Bloom's +2 Surge",
+     "setup": "In combat, give **Kaela (level 1)** Fire 2 and enough Surge, and target two **Orc Warriors**.",
+     "steps": [
+      {
+       "do": "Use Blood Bloom and open Overcast in the roll dialog.",
+       "expect": "The stretch shows a Lingering button, never \"@Condition[...\"."
+      },
+      {
+       "do": "Hover the Lingering button and click it.",
+       "expect": "The click doesn't choose the stretch."
+      },
+      {
+       "do": "Choose +2 Surge.",
+       "expect": "The dialog's Tier 1 line also shows Lingering; Tiers 2 and 3 don't."
+      },
+      {
+       "do": "Cast.",
+       "expect": "2 Surge are spent."
+      },
+      {
+       "do": "Roll the Saves and apply the damage.",
+       "expect": "An orc with a Tier 1 takes the damage and gets Lingering without another click. An orc with a Tier 2 or 3 doesn't get it."
+      }
+     ],
+     "do": "In combat, give **Kaela (level 1)** Fire 2 and enough Surge, and target two **Orc Warriors**. Use Blood Bloom and open Overcast in the roll dialog. Hover the Lingering button and click it. Choose +2 Surge. Cast. Roll the Saves and apply the damage.",
+     "expect": "The stretch shows a Lingering button, never \"@Condition[...\". The click doesn't choose the stretch. The dialog's Tier 1 line also shows Lingering; Tiers 2 and 3 don't. 2 Surge are spent. An orc with a Tier 1 takes the damage and gets Lingering without another click. An orc with a Tier 2 or 3 doesn't get it.",
+     "rev": 1
+    },
+    {
+     "id": "n948-wheel",
+     "v": "v0.0.948",
+     "title": "The painted pictures round the token",
+     "steps": [
+      {
+       "do": "Give **Durgan (level 1)** Prone, Dazed and Vulnerable from the token's right-click palette.",
+       "expect": "The wheel round the token shows the same painted pictures as the palette, readable at normal zoom."
+      }
+     ],
+     "do": "Give **Durgan (level 1)** Prone, Dazed and Vulnerable from the token's right-click palette.",
+     "expect": "The wheel round the token shows the same painted pictures as the palette, readable at normal zoom.",
+     "rev": 1
+    },
+    {
+     "id": "n946-gates",
+     "v": "v0.0.946",
+     "title": "A Gate's Actions show with their Gate",
+     "setup": "Import a new **Ragde (level 1)**. In each step look at his sheet's Actions tab and at his Token HUD's Actions and Reactions.",
+     "steps": [
+      {
+       "do": "Look with no Gate active.",
+       "expect": "Channel Elements is there. Elemental Blast (Earth) and (Fire), Living Stone and Heat Haze are not, though the Build tab lists them."
+      },
+      {
+       "do": "Use Channel Elements for the Earth Gate.",
+       "expect": "The sheet and the HUD change by themselves: they show Elemental Blast (Earth) and Living Stone."
+      },
+      {
+       "do": "On his next turn, switch to the Fire Gate.",
+       "expect": "They show Elemental Blast (Fire) and Heat Haze instead."
+      },
+      {
+       "do": "Delete the Gate's Effect.",
+       "expect": "All four are gone again."
+      },
+      {
+       "do": "With the Earth Gate active, let an **Orc Warrior** hit him with a Strike.",
+       "expect": "The Strike still offers Living Stone."
+      }
+     ],
+     "do": "Import a new **Ragde (level 1)**. In each step look at his sheet's Actions tab and at his Token HUD's Actions and Reactions. Look with no Gate active. Use Channel Elements for the Earth Gate. On his next turn, switch to the Fire Gate. Delete the Gate's Effect. With the Earth Gate active, let an **Orc Warrior** hit him with a Strike.",
+     "expect": "Channel Elements is there. Elemental Blast (Earth) and (Fire), Living Stone and Heat Haze are not, though the Build tab lists them. The sheet and the HUD change by themselves: they show Elemental Blast (Earth) and Living Stone. They show Elemental Blast (Fire) and Heat Haze instead. All four are gone again. The Strike still offers Living Stone.",
+     "rev": 1
+    }
+   ],
+   "setup": "A fight in the Modern look: **Aveline (level 1)**, **Durgan (level 1)**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**. The first tests use this combat; a later test that names other creatures has its own Stage."
+  },
+  {
+   "name": "Run 3: The hex and the free square",
+   "items": [
+    {
+     "id": "n883-lay-a-hex",
+     "v": "v0.0.950",
+     "title": "Lay a Hex makes the next spell a hex for Hold the Hex",
+     "steps": [
+      {
+       "do": "With **Tirza (level 1)**, use Lay a Hex, then Crooked Step on the **Ash Acolyte** until its Save is a Tier 1 or 2.",
+       "expect": "The Acolyte's token shows a violet seal with Tirza's picture."
+      },
+      {
+       "do": "Next turn, use Hold the Hex on it and press Extend.",
+       "expect": "Crooked Step's curse lasts 1 round more."
+      },
+      {
+       "do": "On another Acolyte, use Crooked Step without Lay a Hex, then try Hold the Hex.",
+       "expect": "No seal. Hold the Hex says it has no condition or effect from your [Witch] Actions."
+      }
+     ],
+     "do": "With **Tirza (level 1)**, use Lay a Hex, then Crooked Step on the **Ash Acolyte** until its Save is a Tier 1 or 2. Next turn, use Hold the Hex on it and press Extend. On another Acolyte, use Crooked Step without Lay a Hex, then try Hold the Hex.",
+     "expect": "The Acolyte's token shows a violet seal with Tirza's picture. Crooked Step's curse lasts 1 round more. No seal. Hold the Hex says it has no condition or effect from your [Witch] Actions.",
+     "rev": 1
+    },
+    {
+     "id": "n950-free-square",
+     "v": "v0.0.950",
+     "title": "The ruler shows Cuir Bouilli's free square",
+     "setup": "Give **Sylwen (level 1)** the Cuir Bouilli, worn in place of her Buff Coat, next to the Difficult Terrain.",
+     "steps": [
+      {
+       "do": "On her turn, use her Evade's 2 AP Version and hold the drag 1 square into the Difficult Terrain, then 2.",
+       "expect": "The ruler shows a cost of 1, then 3."
+      },
+      {
+       "do": "Drop her 1 square in, then hold the next drag 1 square deeper.",
+       "expect": "The Evade's bar went down by 1. The ruler adds 2 for the next square."
+      }
+     ],
+     "do": "Give **Sylwen (level 1)** the Cuir Bouilli, worn in place of her Buff Coat, next to the Difficult Terrain. On her turn, use her Evade's 2 AP Version and hold the drag 1 square into the Difficult Terrain, then 2. Drop her 1 square in, then hold the next drag 1 square deeper.",
+     "expect": "The ruler shows a cost of 1, then 3. The Evade's bar went down by 1. The ruler adds 2 for the next square.",
+     "rev": 1
+    },
+    {
+     "id": "n953-ah-line-cone",
+     "v": "v0.0.953",
+     "title": "Line and Cone in Area height",
+     "setup": "As GM, open Area height (2d12 Tools) and select no token.",
+     "steps": [
+      {
+       "do": "Press Line, and + until the size is 8.",
+       "expect": "A Line starts at a player's character. The list says who it hits."
+      },
+      {
+       "do": "In the window's map, press on the **Ash Acolyte** and drag to **Tirza (level 1)**.",
+       "expect": "The Line now starts at the Acolyte and hits Tirza."
+      },
+      {
+       "do": "Press Cone, set the size to 5 and drag around the Acolyte.",
+       "expect": "The Cone turns with the mouse: 1, 3, 5, 7, 3 squares in front, or 5, 4, 4, 3, 1 on a corner."
+      },
+      {
+       "do": "Set Tirza's elevation to 3 squares, 2 squares in front of the Acolyte, and aim the Cone at her.",
+       "expect": "She is \"Above\", on the list and in the side view."
+      }
+     ],
+     "do": "As GM, open Area height (2d12 Tools) and select no token. Press Line, and + until the size is 8. In the window's map, press on the **Ash Acolyte** and drag to **Tirza (level 1)**. Press Cone, set the size to 5 and drag around the Acolyte. Set Tirza's elevation to 3 squares, 2 squares in front of the Acolyte, and aim the Cone at her.",
+     "expect": "A Line starts at a player's character. The list says who it hits. The Line now starts at the Acolyte and hits Tirza. The Cone turns with the mouse: 1, 3, 5, 7, 3 squares in front, or 5, 4, 4, 3, 1 on a corner. She is \"Above\", on the list and in the side view.",
+     "rev": 1
+    }
+   ],
+   "setup": "A scene with a Difficult Terrain region at least 2 squares deep. On it: **Tirza (level 1)**, **Sylwen (level 1)** and an **Ash Acolyte**. Start the combat."
+  },
+  {
+   "name": "Watch: Aveline and Durgan",
+   "items": [
+    {
+     "id": "n948-half-line",
+     "v": "v0.0.948",
+     "title": "No \"turned away\" line",
+     "steps": [
+      {
+       "do": "Attack an ally of **Durgan (level 1)** and answer with his Shield of Faith.",
+       "expect": "The damage is halved and the Reactions report says it. No separate chat line says \"takes half of the damage\"."
+      }
+     ],
+     "do": "Attack an ally of **Durgan (level 1)** and answer with his Shield of Faith.",
+     "expect": "The damage is halved and the Reactions report says it. No separate chat line says \"takes half of the damage\".",
+     "rev": 1
+    },
+    {
+     "id": "n934-classic-hit",
+     "v": "v0.0.934",
+     "title": "The hit and the numbers in Classic",
+     "steps": [
+      {
+       "do": "With Look on Classic, have **Aveline (level 1)** hit an **Orc Warrior** with Smite and Apply the damage.",
+       "expect": "A painted cut in a few held pictures; the token jolts and returns to its exact place; the number has a heart and breaks up at the end."
+      },
+      {
+       "do": "Do it again with a Critical.",
+       "expect": "The number is gold and larger."
+      },
+      {
+       "do": "Have damage go to the Resolve of **Aveline (level 1)**.",
+       "expect": "The number has a brain."
+      },
+      {
+       "do": "Set Look to Modern and repeat one hit and one Critical.",
+       "expect": "The Critical is gold and larger here too, and the token returns to its exact place."
+      }
+     ],
+     "do": "With Look on Classic, have **Aveline (level 1)** hit an **Orc Warrior** with Smite and Apply the damage. Do it again with a Critical. Have damage go to the Resolve of **Aveline (level 1)**. Set Look to Modern and repeat one hit and one Critical.",
+     "expect": "A painted cut in a few held pictures; the token jolts and returns to its exact place; the number has a heart and breaks up at the end. The number is gold and larger. The number has a brain. The Critical is gold and larger here too, and the token returns to its exact place.",
+     "rev": 1
+    },
+    {
+     "id": "n934-classic-tally",
+     "v": "v0.0.934",
+     "title": "The tally and the callouts in Classic",
+     "setup": "In 2d12 Settings turn on the roll animation. Look on Classic.",
+     "steps": [
+      {
+       "do": "In Dark and then in Light, make a Favored attack with **Durgan** on an **Orc Warrior** and roll its damage.",
+       "expect": "Bronze plates that move in steps, with no fade; the dropped die has a red line through it."
+      },
+      {
+       "do": "Let a Reaction trigger.",
+       "expect": "Its callout matches the plates."
+      },
+      {
+       "do": "Look at a Slash damage roll in Modern, Light.",
+       "expect": "The Slash number is dark grey and easy to read."
+      }
+     ],
+     "do": "In 2d12 Settings turn on the roll animation. Look on Classic. In Dark and then in Light, make a Favored attack with **Durgan** on an **Orc Warrior** and roll its damage. Let a Reaction trigger. Look at a Slash damage roll in Modern, Light.",
+     "expect": "Bronze plates that move in steps, with no fade; the dropped die has a red line through it. Its callout matches the plates. The Slash number is dark grey and easy to read.",
      "rev": 1
     },
     {
      "id": "n880-warn-mark",
      "v": "v0.0.915",
      "title": "A card used against its Requirement shows a red ⚠",
-     "do": "When **Aveline (level 1)** uses Raven's Beak (the Mattock) against an **Orc Warrior** that isn't Prone; look in dark and in light.",
-     "expect": "The chat card has a small dull red ⚠ after its name, easy to see, the reason on hover. Against a Prone orc: no ⚠.",
+     "setup": "Look in dark and in light.",
+     "steps": [
+      {
+       "do": "When **Aveline (level 1)** uses Raven's Beak (the Mattock) against an **Orc Warrior** that isn't Prone.",
+       "expect": "The chat card has a small dull red ⚠ after its name, easy to see, with the reason on hover."
+      },
+      {
+       "do": "Use it against a Prone orc.",
+       "expect": "No ⚠."
+      }
+     ],
+     "do": "Look in dark and in light. When **Aveline (level 1)** uses Raven's Beak (the Mattock) against an **Orc Warrior** that isn't Prone. Use it against a Prone orc.",
+     "expect": "The chat card has a small dull red ⚠ after its name, easy to see, with the reason on hover. No ⚠.",
      "rev": 1
     },
     {
-     "id": "n916-typed-card",
-     "v": "v0.0.917",
-     "title": "A typed message with buttons is a card",
-     "do": "As the GM, with **Aveline (level 1)**, **Orc Warrior** and **Goblin Sneak** on the map, type in chat: \"Collapsing ceiling\", a new line (Shift+Enter), \"Each creature takes @Damage[2d6 Bl|to:targets], then is @Condition[pressed|value:1|to:targets].\" Click the Pressed icon with nobody targeted, then with the Orc and the Goblin targeted; then again on Aveline. Type a message with no button. If a player is connected, they click a button of your message too.",
-     "expect": "A card with a gold left edge and no Foundry box around it; your name, the time and the trash bin are in its top line, and the bin works. \"Collapsing ceiling\" is its title and the buttons are in the sentence. The first click shows \"no target\" at the foot; the next ones put a tick on the button and list Orc Warrior, Goblin Sneak and Aveline there, on every screen. The message with no button looks as Foundry draws it. In Light it reads as well.",
+     "id": "stack-two-auras",
+     "v": "v0.0.779",
+     "title": "Two allies' same aura count once, without a flicker",
+     "setup": "Give **Aveline (level 1)** and **Durgan (level 1)** the same hand-made Aura Effect (an aura row giving an Effect \"+1 Defense, Support\" to allies).",
+     "steps": [
+      {
+       "do": "Stand **Sylwen (level 1)** in both and look at her dock.",
+       "expect": "One instance is faint, and her Defense is 1 higher, not 2."
+      },
+      {
+       "do": "Walk Aveline away.",
+       "expect": "Nothing flickers in the dock, and the +1 stays."
+      }
+     ],
+     "do": "Give **Aveline (level 1)** and **Durgan (level 1)** the same hand-made Aura Effect (an aura row giving an Effect \"+1 Defense, Support\" to allies). Stand **Sylwen (level 1)** in both and look at her dock. Walk Aveline away.",
+     "expect": "One instance is faint, and her Defense is 1 higher, not 2. Nothing flickers in the dock, and the +1 stays.",
      "rev": 1
     },
+    {
+     "id": "w949-paladin-looks",
+     "v": "v0.0.949",
+     "title": "What code can't see: Lay On Hands' line, the Guard ledger",
+     "steps": [
+      {
+       "do": "When **Durgan (level 1)** uses Lay On Hands on an ally 5 or more squares away, press \"Advance 4\".",
+       "expect": "The straight-line bar opens, and he stops after 4 squares."
+      },
+      {
+       "do": "When damage meets Guard, click the \"=\" beside Undo.",
+       "expect": "The Guard line is easy to find in the report."
+      }
+     ],
+     "do": "When **Durgan (level 1)** uses Lay On Hands on an ally 5 or more squares away, press \"Advance 4\". When damage meets Guard, click the \"=\" beside Undo.",
+     "expect": "The straight-line bar opens, and he stops after 4 squares. The Guard line is easy to find in the report.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Watch: Kaela",
+   "items": [
+    {
+     "id": "n931-area-air",
+     "v": "v0.0.931",
+     "title": "A lasting area in the air, and one around a flyer",
+     "steps": [
+      {
+       "do": "With **Kaela (level 1)** place Burning Ground 1 square up.",
+       "expect": "The fire covers its 4 squares."
+      },
+      {
+       "do": "Place it again 2 squares up.",
+       "expect": "A notice says nothing stays on the map."
+      },
+      {
+       "do": "Set **Ragde (level 1)**'s elevation to 3 squares and use Heat Haze with a **Goblin Sneak** on the ground beside him.",
+       "expect": "Heat Haze's bar opens the side view, with the goblin Below and not a target."
+      }
+     ],
+     "do": "With **Kaela (level 1)** place Burning Ground 1 square up. Place it again 2 squares up. Set **Ragde (level 1)**'s elevation to 3 squares and use Heat Haze with a **Goblin Sneak** on the ground beside him.",
+     "expect": "The fire covers its 4 squares. A notice says nothing stays on the map. Heat Haze's bar opens the side view, with the goblin Below and not a target.",
+     "rev": 1
+    },
+    {
+     "id": "n938-stoke-resolves",
+     "v": "v0.0.938",
+     "title": "Stoke's stacks go when the spell resolves",
+     "setup": "In a combat, **Kaela (level 1)** at 2 Fireblood stacks.",
+     "steps": [
+      {
+       "do": "Use Stoke, then Fire Bolt on an **Orc Warrior**, and watch her token's Effects while the roll plays.",
+       "expect": "Stoked goes when Fire Bolt is used; Fireblood 2 goes when its card is out."
+      },
+      {
+       "do": "Roll the damage.",
+       "expect": "It has 2d8! more, and Kaela gains no stack."
+      }
+     ],
+     "do": "In a combat, **Kaela (level 1)** at 2 Fireblood stacks. Use Stoke, then Fire Bolt on an **Orc Warrior**, and watch her token's Effects while the roll plays. Roll the damage.",
+     "expect": "Stoked goes when Fire Bolt is used; Fireblood 2 goes when its card is out. It has 2d8! more, and Kaela gains no stack.",
+     "rev": 1
+    },
+    {
+     "id": "n945-lingering",
+     "v": "v0.0.945",
+     "title": "Bleed is Lingering",
+     "setup": "Import a new **Kaela (level 1)** and an **Orc Warrior**.",
+     "steps": [
+      {
+       "do": "Open the Token HUD's status palette and give the orc Lingering.",
+       "expect": "The name and the drop icon read Lingering in the palette, on the token and on the sheet, with no broken picture."
+      },
+      {
+       "do": "End the orc's turn.",
+       "expect": "The damage and the Save come as before."
+      },
+      {
+       "do": "Apply it from a card's button.",
+       "expect": "The same name and icon."
+      }
+     ],
+     "do": "Import a new **Kaela (level 1)** and an **Orc Warrior**. Open the Token HUD's status palette and give the orc Lingering. End the orc's turn. Apply it from a card's button.",
+     "expect": "The name and the drop icon read Lingering in the palette, on the token and on the sheet, with no broken picture. The damage and the Save come as before. The same name and icon.",
+     "rev": 1
+    },
+    {
+     "id": "fx5-zone-light",
+     "v": "v0.0.750",
+     "title": "Once: a placed Zone and an applied light follow their edits",
+     "steps": [
+      {
+       "do": "Once, while **Kaela (level 1)**'s Burning Ground is on the map: double-click it, add a Difficult Terrain row, save.",
+       "expect": "The area takes the new row at once (its squares, origin and rounds stay)."
+      },
+      {
+       "do": "Once, while **Aveline (level 1)**'s Smite light is on: open the Effect from her dock, Bright 1 → 3, save.",
+       "expect": "The token's light grows to 3 squares of Bright light."
+      }
+     ],
+     "do": "Once, while **Kaela (level 1)**'s Burning Ground is on the map: double-click it, add a Difficult Terrain row, save. Once, while **Aveline (level 1)**'s Smite light is on: open the Effect from her dock, Bright 1 → 3, save.",
+     "expect": "The area takes the new row at once (its squares, origin and rounds stay). The token's light grows to 3 squares of Bright light.",
+     "rev": 2
+    }
+   ]
+  },
+  {
+   "name": "Watch: Sylwen",
+   "items": [
+    {
+     "id": "last-gasp",
+     "v": "v0.0.889",
+     "title": "Last Gasp: Dying Flare before the Evade",
+     "setup": "In combat, **Sylwen (level 1)** stands next to a **Grave Wisp**.",
+     "steps": [
+      {
+       "do": "Hit it with Darting Blade so it goes Down.",
+       "expect": "In this order: the damage card lands and the wisp is Down; Dying Flare goes off by itself (no Reactions window, no click), its card posts and its 1 Emanation hits Sylwen (her Save); only then does her Evade start."
+      },
+      {
+       "do": "Use a Darting Blade that deals no damage.",
+       "expect": "The Evade starts at once."
+      },
+      {
+       "do": "Have **Tobin (level 1)** Assess a second wisp and get a Tier 2.",
+       "expect": "It lists Last Gasp, which names Dying Flare."
+      }
+     ],
+     "do": "In combat, **Sylwen (level 1)** stands next to a **Grave Wisp**. Hit it with Darting Blade so it goes Down. Use a Darting Blade that deals no damage. Have **Tobin (level 1)** Assess a second wisp and get a Tier 2.",
+     "expect": "In this order: the damage card lands and the wisp is Down; Dying Flare goes off by itself (no Reactions window, no click), its card posts and its 1 Emanation hits Sylwen (her Save); only then does her Evade start. The Evade starts at once. It lists Last Gasp, which names Dying Flare.",
+     "rev": 5
+    },
+    {
+     "id": "w949-sylwen-looks",
+     "v": "v0.0.949",
+     "title": "What code can't see: Cuir Bouilli's Evade, the Weapon line's width",
+     "steps": [
+      {
+       "do": "When **Sylwen (level 1)**, in the Cuir Bouilli, evades next to Difficult Terrain.",
+       "expect": "The drawn area, the ruler and the Evade's bar agree, and the next drag is refused when too few squares are left."
+      },
+      {
+       "do": "With a Dirk and the Recurve Bow in hand, look at the HUD's Basic Attack line.",
+       "expect": "The Distance is the part cut, and the Action's name is whole."
+      }
+     ],
+     "do": "When **Sylwen (level 1)**, in the Cuir Bouilli, evades next to Difficult Terrain. With a Dirk and the Recurve Bow in hand, look at the HUD's Basic Attack line.",
+     "expect": "The drawn area, the ruler and the Evade's bar agree, and the next drag is refused when too few squares are left. The Distance is the part cut, and the Action's name is whole.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Watch: Tobin",
+   "items": [
     {
      "id": "n918-sent-button",
      "v": "v0.0.918",
      "title": "A button sent from Create Button",
-     "do": "Open Create Button, write \"Body Check, DC 13\" and press Send to chat; click the button in the card as **Tobin (level 1)** and roll. Then send \"Pressed 1\" and click it with an **Orc Warrior** targeted.",
-     "expect": "Both cards have the typed card's button look (the icon in its own small cell). After the roll, the first has a tick and its foot reads \"Body Check DC 13\" and Tobin; the second's foot names Orc Warrior. A closed roll window adds nothing.",
+     "steps": [
+      {
+       "do": "Open Create Button, write \"Body Check, DC 13\" and press Send to chat.",
+       "expect": "The card has the typed card's button look (the icon in its own small cell)."
+      },
+      {
+       "do": "Click the button as **Tobin (level 1)**, then close the roll window without rolling.",
+       "expect": "The card doesn't change."
+      },
+      {
+       "do": "Click it again and roll.",
+       "expect": "The button has a tick, and the foot reads \"Body Check DC 13\" and Tobin."
+      },
+      {
+       "do": "Send \"Pressed 1\" and click it with an **Orc Warrior** targeted.",
+       "expect": "The same button look, and the foot names Orc Warrior."
+      }
+     ],
+     "do": "Open Create Button, write \"Body Check, DC 13\" and press Send to chat. Click the button as **Tobin (level 1)**, then close the roll window without rolling. Click it again and roll. Send \"Pressed 1\" and click it with an **Orc Warrior** targeted.",
+     "expect": "The card has the typed card's button look (the icon in its own small cell). The card doesn't change. The button has a tick, and the foot reads \"Body Check DC 13\" and Tobin. The same button look, and the foot names Orc Warrior.",
      "rev": 1
     },
     {
      "id": "n920-buttons-everywhere",
      "v": "v0.0.920",
      "title": "The new buttons on every surface",
-     "do": "On **Tobin (level 1)**, open Get Under Its Skin on the sheet's Actions tab, in the HUD and in its roll dialog, then roll it against an **Orc Warrior** and look at the chat card; open Tumble too. Click a button's icon and its name. Look at one of them in Light.",
-     "expect": "Every button inside a text has the chat card's look: the icon in its own cell, the label level with the words around it, nothing cut. The icon uses it and the name opens what it names, as before.",
+     "steps": [
+      {
+       "do": "On **Tobin (level 1)**, open Get Under Its Skin on the sheet's Actions tab, in the HUD and in its roll dialog, then roll it against an **Orc Warrior** and look at the chat card; open Tumble too.",
+       "expect": "Every button inside a text has the chat card's look: the icon in its own cell, the label level with the words around it, nothing cut."
+      },
+      {
+       "do": "Click a button's icon, then a button's name.",
+       "expect": "The icon uses it and the name opens what it names, as before."
+      },
+      {
+       "do": "Look at one of them in Light.",
+       "expect": "The same look."
+      }
+     ],
+     "do": "On **Tobin (level 1)**, open Get Under Its Skin on the sheet's Actions tab, in the HUD and in its roll dialog, then roll it against an **Orc Warrior** and look at the chat card; open Tumble too. Click a button's icon, then a button's name. Look at one of them in Light.",
+     "expect": "Every button inside a text has the chat card's look: the icon in its own cell, the label level with the words around it, nothing cut. The icon uses it and the name opens what it names, as before. The same look.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Watch: Thaugrim",
+   "items": [
+    {
+     "id": "n877-battering-charge",
+     "v": "v0.0.936",
+     "title": "Through the Press: 2 squares, through Difficult Terrain, its Tier lines",
+     "steps": [
+      {
+       "do": "When **Thaugrim (level 1)** Charges an enemy 2 squares away.",
+       "expect": "The picker accepts 2 squares. His Charge moves no farther than his Speed (no +2)."
+      },
+      {
+       "do": "Charge an enemy behind an ally, with the ally's space on the line.",
+       "expect": "The picker accepts the line through the ally (1 extra square)."
+      },
+      {
+       "do": "Use the Basic Attack from the Charge card on a Bloodied enemy.",
+       "expect": "Its card shows, with buttons, \"On Tier 2 or 3, the target is Pushed 1\" and \"On Tier 3, the target is Prone\"."
+      },
+      {
+       "do": "Use Basic Attack once from the HUD.",
+       "expect": "Its card shows neither line."
+      }
+     ],
+     "do": "When **Thaugrim (level 1)** Charges an enemy 2 squares away. Charge an enemy behind an ally, with the ally's space on the line. Use the Basic Attack from the Charge card on a Bloodied enemy. Use Basic Attack once from the HUD.",
+     "expect": "The picker accepts 2 squares. His Charge moves no farther than his Speed (no +2). The picker accepts the line through the ally (1 extra square). Its card shows, with buttons, \"On Tier 2 or 3, the target is Pushed 1\" and \"On Tier 3, the target is Prone\". Its card shows neither line.",
      "rev": 1
     },
     {
-     "id": "n916-weapon-column",
-     "v": "v0.0.916",
-     "title": "A Boon of one weapon, under it",
-     "do": "**Tobin (level 1)** wields only his Dirk, next to an **Orc Warrior**, with **Aveline (level 1)** on its other side. Target the Orc, use Basic Attack and look at the two columns, then click \"Flanking\" under the first, and roll. Then give him a Buckler in the other hand and open it again.",
-     "expect": "\"Flanking\" sits under the Dirk in hand, and \"Doomed: You are Engaged\" under the Dirk thrown; each \"Your roll\" counts only what is above and under it. A click strikes Flanking and lowers that column. \"The roll\" lists only what counts for both. With the Buckler, the columns are Dirk and Buckler, \"Off hand (Light)\" is under the Buckler, and Flanking is back in \"The roll\".",
+     "id": "n936-fundamentals",
+     "v": "v0.0.936",
+     "title": "Press the Advantage and Second Wind",
+     "setup": "Drop **Press the Advantage** and **Second Wind** (Features compendium) on **Thaugrim (level 1)**.",
+     "steps": [
+      {
+       "do": "Hit an **Orc Warrior** with Basic Attack until a Tier 2 and a Tier 3.",
+       "expect": "The card offers Push 1 on the Tier 2 and Push 2 on the Tier 3."
+      },
+      {
+       "do": "Press the Push.",
+       "expect": "Thaugrim is offered to follow in a straight line, no farther than the orc went."
+      },
+      {
+       "do": "Use Steel Yourself for 1 AP.",
+       "expect": "Its card has the line Second Wind with 3 Guard and 4 Guard."
+      },
+      {
+       "do": "Press 3 Guard.",
+       "expect": "He has 3 Guard."
+      }
+     ],
+     "do": "Drop **Press the Advantage** and **Second Wind** (Features compendium) on **Thaugrim (level 1)**. Hit an **Orc Warrior** with Basic Attack until a Tier 2 and a Tier 3. Press the Push. Use Steel Yourself for 1 AP. Press 3 Guard.",
+     "expect": "The card offers Push 1 on the Tier 2 and Push 2 on the Tier 3. Thaugrim is offered to follow in a straight line, no farther than the orc went. Its card has the line Second Wind with 3 Guard and 4 Guard. He has 3 Guard.",
      "rev": 1
     },
     {
-     "id": "n915-fireblood-try",
-     "v": "v0.0.915",
-     "title": "Fireblood's Try it",
-     "do": "On **Kaela (level 1)**, open the Fireblood Feature, open its second rule and press Try it. Then pick Burning Ground, Fire Bolt and Basic Attack under \"They use\".",
-     "expect": "It starts with a Fire spell of 2 AP picked and says \"Applies.\" Burning Ground applies too (\"has Path Fire\"); Fire Bolt fails only on its cost; Basic Attack doesn't apply. No line says unknown.",
+     "id": "w949-thaugrim-looks",
+     "v": "v0.0.949",
+     "title": "What code can't see: Shove and Trip's buttons, the Dying window",
+     "steps": [
+      {
+       "do": "When **Thaugrim (level 1)**, with Brutish Grip and both hands full, uses Shove or Trip.",
+       "expect": "The dialog's Body and Signature buttons fit and read well."
+      },
+      {
+       "do": "When he is Dying and takes the same damage to both pools.",
+       "expect": "The window asks \"which Check\" on his player's screen, with the question above its buttons."
+      }
+     ],
+     "do": "When **Thaugrim (level 1)**, with Brutish Grip and both hands full, uses Shove or Trip. When he is Dying and takes the same damage to both pools.",
+     "expect": "The dialog's Body and Signature buttons fit and read well. The window asks \"which Check\" on his player's screen, with the question above its buttons.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Watch: Tirza",
+   "items": [
+    {
+     "id": "n898-hex",
+     "v": "v0.0.942",
+     "title": "Lay a Hex at 1 AP, the hex seal, the HT tooltip",
+     "setup": "In a combat with **Tirza (level 1)** and an **Ash Acolyte**.",
+     "steps": [
+      {
+       "do": "Use Lay a Hex.",
+       "expect": "It costs 1 AP. Tirza's own token shows no seal."
+      },
+      {
+       "do": "Use Crooked Step on the Acolyte until it fails its Save.",
+       "expect": "While the curse lasts, the Acolyte's token shows a violet seal with Tirza's picture, like Judge's mark. It goes when the curse ends."
+      },
+      {
+       "do": "Read Crooked Step's Tier 3.",
+       "expect": "\"Its next [Move] Action costs 1 extra square to start (EoT).\""
+      },
+      {
+       "do": "Have an **Ash Acolyte** go Down (Kindling) and hover its burning square.",
+       "expect": "The tooltip says \"Hazardous Terrain [HT: Entering]\"."
+      }
+     ],
+     "do": "In a combat with **Tirza (level 1)** and an **Ash Acolyte**. Use Lay a Hex. Use Crooked Step on the Acolyte until it fails its Save. Read Crooked Step's Tier 3. Have an **Ash Acolyte** go Down (Kindling) and hover its burning square.",
+     "expect": "It costs 1 AP. Tirza's own token shows no seal. While the curse lasts, the Acolyte's token shows a violet seal with Tirza's picture, like Judge's mark. It goes when the curse ends. \"Its next [Move] Action costs 1 extra square to start (EoT).\" The tooltip says \"Hazardous Terrain [HT: Entering]\".",
      "rev": 1
     },
     {
-     "id": "n915-save-window",
-     "v": "v0.0.915",
-     "title": "A Save Action's roll window, shorter",
-     "do": "As **Kaela (level 1)**, use Blood Bloom on an **Orc Warrior** and open \"Your side\", \"Their Saves\" and \"The damage\"; switch Nonlethal on. Then open her Basic Attack's window and look at Nonlethal.",
-     "expect": "No \"Boons don't count; each Bane: 1 Boon on every Save\", no \"each rolls ... against ...\", and no \"your choice\" on Nonlethal. The numbers are the same as before.",
+     "id": "n939-sustained",
+     "v": "v0.0.939",
+     "title": "Holding a [Sustained] spell",
+     "setup": "On **Tirza (level 1)**, add the trait Sustained to Mind Needle, and to its Tiers a condition that lasts 1 round. If a player owns Tirza, have them connected.",
+     "steps": [
+      {
+       "do": "In combat, cast it on an **Orc Warrior** and open the HUD's Situational tab.",
+       "expect": "The tab lists the spell with Hold and End it, and Hold is off on the turn she cast it."
+      },
+      {
+       "do": "On her next turn, press \"Hold · 1 AP\".",
+       "expect": "It takes 1 AP and the condition stays."
+      },
+      {
+       "do": "On the turn after, end the turn without paying.",
+       "expect": "She regains her AP, then a bar asks (on her player's screen, if a player owns her)."
+      },
+      {
+       "do": "Choose Hold it.",
+       "expect": "It takes 1 AP and the condition stays."
+      },
+      {
+       "do": "The next time the bar asks, choose Let it end.",
+       "expect": "The condition is removed."
+      }
+     ],
+     "do": "On **Tirza (level 1)**, add the trait Sustained to Mind Needle, and to its Tiers a condition that lasts 1 round. If a player owns Tirza, have them connected. In combat, cast it on an **Orc Warrior** and open the HUD's Situational tab. On her next turn, press \"Hold · 1 AP\". On the turn after, end the turn without paying. Choose Hold it. The next time the bar asks, choose Let it end.",
+     "expect": "The tab lists the spell with Hold and End it, and Hold is off on the turn she cast it. It takes 1 AP and the condition stays. She regains her AP, then a bar asks (on her player's screen, if a player owns her). It takes 1 AP and the condition stays. The condition is removed.",
      "rev": 1
     },
     {
-     "id": "loh-line-distance",
-     "v": "v0.0.915",
-     "title": "Lay On Hands' short button",
-     "do": "Import **Durgan (level 1)** again. In combat, target an ally 5 or more squares away and use Lay On Hands; look at the card's Setup.",
-     "expect": "The button reads \"Advance 4\" only (his Speed), and the rest is plain text: \"squares in a straight line toward the target.\" It still opens the straight-line bar, and he moves up to 4.",
+     "id": "w949-tirza-looks",
+     "v": "v0.0.949",
+     "title": "What code can't see: Hold the Hex's window, Borrowed Pace on the map",
+     "steps": [
+      {
+       "do": "When **Tirza (level 1)** uses Hold the Hex on a creature under two of her Actions.",
+       "expect": "The \"Which Action?\" window lists both, and the card names what it extended."
+      },
+      {
+       "do": "When Borrowed Pace is on a creature faster than her, drag them both.",
+       "expect": "Her ruler has 1 more square of Speed, and its Speed is the same as hers."
+      },
+      {
+       "do": "When Mind Needle's Strained line lowered a creature's Cover, open **Ragde (level 1)**'s roll at it.",
+       "expect": "His window shows the Cover one level lower."
+      }
+     ],
+     "do": "When **Tirza (level 1)** uses Hold the Hex on a creature under two of her Actions. When Borrowed Pace is on a creature faster than her, drag them both. When Mind Needle's Strained line lowered a creature's Cover, open **Ragde (level 1)**'s roll at it.",
+     "expect": "The \"Which Action?\" window lists both, and the card names what it extended. Her ruler has 1 more square of Speed, and its Speed is the same as hers. His window shows the Cover one level lower.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Watch: Ragde",
+   "items": [
+    {
+     "id": "n864-squares",
+     "v": "v0.0.864",
+     "title": "Difficult and burning squares under a creature",
+     "setup": "Drop **Stonebind Grit** on **Ragde (level 1)**. In combat with an **Orc Warrior**, Earth Gate active. No window asks first in any step, and the targets stay.",
+     "steps": [
+      {
+       "do": "Cast Stonebind Grit on the orc and press its Effect's button.",
+       "expect": "The orc's square becomes Difficult Terrain (2 rounds)."
+      },
+      {
+       "do": "Use Living Stone when a Strike would hit him and press its button.",
+       "expect": "Ragde's own square becomes Difficult Terrain."
+      },
+      {
+       "do": "With the Fire Gate, get a Critical with Elemental Blast and press the button on its Critical row.",
+       "expect": "One square of the orc (the nearest to Ragde) becomes [HT: Turn] 2 Fi for 1 round."
+      },
+      {
+       "do": "End the combat.",
+       "expect": "All three are removed."
+      }
+     ],
+     "do": "Drop **Stonebind Grit** on **Ragde (level 1)**. In combat with an **Orc Warrior**, Earth Gate active. No window asks first in any step, and the targets stay. Cast Stonebind Grit on the orc and press its Effect's button. Use Living Stone when a Strike would hit him and press its button. With the Fire Gate, get a Critical with Elemental Blast and press the button on its Critical row. End the combat.",
+     "expect": "The orc's square becomes Difficult Terrain (2 rounds). Ragde's own square becomes Difficult Terrain. One square of the orc (the nearest to Ragde) becomes [HT: Turn] 2 Fi for 1 round. All three are removed.",
+     "rev": 1
+    },
+    {
+     "id": "n869-heat-haze-cover",
+     "v": "v0.0.870",
+     "title": "Heat Haze's smoke gives Medium cover",
+     "setup": "In a started combat, give **Ragde (level 1)** his Fire Gate (Channel Elements) and stand him between the **Orc Warrior** and an ally.",
+     "steps": [
+      {
+       "do": "Use Heat Haze's 0 AP Version from the roll dialog, and once from the Token HUD.",
+       "expect": "No Area to place and no Area button in the dialog. Heat Haze (Smoke) is on Ragde."
+      },
+      {
+       "do": "Have the Orc Strike the ally.",
+       "expect": "The Orc's roll dialog shows Medium cover (2 Field Banes) from Ragde, not Low."
+      },
+      {
+       "do": "Remove the Effect (or switch the Fire Gate off) and open the Strike again.",
+       "expect": "It is Low again."
+      },
+      {
+       "do": "Use the 1 AP Version.",
+       "expect": "It still places its 2 Emanation."
+      }
+     ],
+     "do": "In a started combat, give **Ragde (level 1)** his Fire Gate (Channel Elements) and stand him between the **Orc Warrior** and an ally. Use Heat Haze's 0 AP Version from the roll dialog, and once from the Token HUD. Have the Orc Strike the ally. Remove the Effect (or switch the Fire Gate off) and open the Strike again. Use the 1 AP Version.",
+     "expect": "No Area to place and no Area button in the dialog. Heat Haze (Smoke) is on Ragde. The Orc's roll dialog shows Medium cover (2 Field Banes) from Ragde, not Low. It is Low again. It still places its 2 Emanation.",
      "rev": 2
     },
     {
-     "id": "n880-guard-ignored",
-     "v": "v0.0.915",
-     "title": "The ledger names the Guard ignored, after Apply too",
-     "do": "When **Tobin (level 1)** hits an **Orc Warrior** that has Guard 5 with Gap Thrust (the Dirk) and the damage is applied: click the damage number, then the \"=\" beside Undo.",
-     "expect": "The damage number shows the dice only. The \"=\" shows the full report: the dice, \"Guard (all 5 ignored) 0\", then what he takes. A normal Basic Attack on the same orc shows \"Guard −5\" there.",
+     "id": "merge-ot-zone",
+     "v": "v0.0.786",
+     "title": "Heat Shimmer places an [OT: Obscured] Zone that Sight reads",
+     "steps": [
+      {
+       "do": "With **Ragde (level 1)**, use Heat Shimmer on a square between him and a **Goblin Sneak** in bright light, then hover the placed area.",
+       "expect": "A 2 Burst Zone for 1 round whose card says \"Everyone: [OT: Obscured]\"."
+      },
+      {
+       "do": "Target the goblin with Ragde.",
+       "expect": "Ragde perceives it as Obscured (the reason names Heat Shimmer [OT])."
+      },
+      {
+       "do": "Put him where the line to the goblin only touches the area's corner.",
+       "expect": "It is still Clear."
+      }
+     ],
+     "do": "With **Ragde (level 1)**, use Heat Shimmer on a square between him and a **Goblin Sneak** in bright light, then hover the placed area. Target the goblin with Ragde. Put him where the line to the goblin only touches the area's corner.",
+     "expect": "A 2 Burst Zone for 1 round whose card says \"Everyone: [OT: Obscured]\". Ragde perceives it as Obscured (the reason names Heat Shimmer [OT]). It is still Clear.",
      "rev": 1
     },
     {
-     "id": "rx7b-shriek",
-     "v": "v0.0.880",
-     "title": "Goblin Shriek needs Line of Effect to the one who downed its ally",
-     "do": "When a goblin ally of the **Goblin Sneak** goes Down: once with the Sneak in the open within 6 squares of the attacker, once behind a wall from the attacker.",
-     "expect": "In the open: Goblin Shriek is offered (Jeer against the attacker). Behind the wall: not offered; the chat names why (no Line of Effect). It doesn't matter whether the Sneak sees the fallen goblin.",
-     "rev": 2
-    },
-    {
-     "id": "n880-hide-combat",
-     "v": "v0.0.880",
-     "title": "Hide counts only the combat's creatures",
-     "do": "When the **Goblin Sneak** Hides in a combat while a token that isn't in the combat stands on the scene.",
-     "expect": "The Hide card and the Hidden marks list only creatures in the combat; out of combat, every token counts as before.",
+     "id": "heat-shimmer-damage",
+     "v": "v0.0.788",
+     "title": "Heat Shimmer burns a creature that acts without moving",
+     "steps": [
+      {
+       "do": "When **Ragde (level 1)** places Heat Shimmer over a **Goblin Sneak**, look at the goblin's Effects.",
+       "expect": "It has Shimmering Heat while inside."
+      },
+      {
+       "do": "On the goblin's turn, have it make a Basic Attack.",
+       "expect": "After the attack's card, a [V] 2 Fi damage card targets it (from Ragde)."
+      },
+      {
+       "do": "Have it Advance out of the area.",
+       "expect": "No damage card, and the Effect goes when it leaves."
+      }
+     ],
+     "do": "When **Ragde (level 1)** places Heat Shimmer over a **Goblin Sneak**, look at the goblin's Effects. On the goblin's turn, have it make a Basic Attack. Have it Advance out of the area.",
+     "expect": "It has Shimmering Heat while inside. After the attack's card, a [V] 2 Fi damage card targets it (from Ragde). No damage card, and the Effect goes when it leaves.",
      "rev": 1
     },
     {
-     "id": "last-gasp",
-     "v": "v0.0.889",
-     "title": "Last Gasp: Dying Flare before the Evade",
-     "do": "In combat, **Sylwen (level 1)** stands next to a **Grave Wisp** and hits it with Darting Blade so it goes Down. Then have **Tobin (level 1)** Assess a second wisp and get a Tier 2.",
-     "expect": "The damage card lands and the wisp is Down; Dying Flare goes off by itself (v0.0.889: a Last Gasp Reaction, no Reactions window, no click): its card posts and its 1 Emanation hits Sylwen (her Save). Only then does her Evade start. A Darting Blade that deals no damage starts the Evade at once. Assess lists Last Gasp, which names Dying Flare.",
-     "rev": 5
+     "id": "w949-ragde-looks",
+     "v": "v0.0.949",
+     "title": "What code can't see: Heat Haze's uses and Saves",
+     "steps": [
+      {
+       "do": "When **Ragde (level 1)** uses Heat Haze's 1 AP a second time in an encounter, after its 0 AP.",
+       "expect": "The first use had no \"Used this encounter\" warning, the second has it."
+      },
+      {
+       "do": "When he places it with \"You too\" on.",
+       "expect": "He gets his own Save on the map."
+      },
+      {
+       "do": "When it is another creature's turn, switch the smoke off with the 0 AP.",
+       "expect": "No \"not your turn\" question."
+      }
+     ],
+     "do": "When **Ragde (level 1)** uses Heat Haze's 1 AP a second time in an encounter, after its 0 AP. When he places it with \"You too\" on. When it is another creature's turn, switch the smoke off with the 0 AP.",
+     "expect": "The first use had no \"Used this encounter\" warning, the second has it. He gets his own Save on the map. No \"not your turn\" question.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Watch: The Ash Cult and the Wolf",
+   "items": [
+    {
+     "id": "ash-acolyte",
+     "v": "v0.0.881",
+     "title": "Ash Acolyte and Wolf",
+     "steps": [
+      {
+       "do": "When an **Ash Acolyte** acts, look at its ticks and its squad.",
+       "expect": "It has 3 ticks and acts in squads of 2."
+      },
+      {
+       "do": "When an Acolyte loses a tick.",
+       "expect": "\"−1 Tick\" floats over it."
+      },
+      {
+       "do": "When it uses Ember Toss.",
+       "expect": "It deals Resolve damage."
+      },
+      {
+       "do": "When a **Wolf** uses Bite.",
+       "expect": "The card has the Evade 1 button, and Prone on a Tier 3."
+      },
+      {
+       "do": "When it uses Pounce, press \"Advances\".",
+       "expect": "The Wolf moves on any path."
+      },
+      {
+       "do": "When an Acolyte is Pushed into the ravine of The Sunken Road.",
+       "expect": "Nothing automatic: the ravine is the GM's, and a Minor enemy pushed in dies."
+      }
+     ],
+     "do": "When an **Ash Acolyte** acts, look at its ticks and its squad. When an Acolyte loses a tick. When it uses Ember Toss. When a **Wolf** uses Bite. When it uses Pounce, press \"Advances\". When an Acolyte is Pushed into the ravine of The Sunken Road.",
+     "expect": "It has 3 ticks and acts in squads of 2. \"−1 Tick\" floats over it. It deals Resolve damage. The card has the Evade 1 button, and Prone on a Tier 3. The Wolf moves on any path. Nothing automatic: the ravine is the GM's, and a Minor enemy pushed in dies.",
+     "rev": 1
     },
     {
-     "id": "fx5-zone-light",
-     "v": "v0.0.750",
-     "title": "Once: a placed Zone and an applied light follow their edits",
-     "do": "Once, while **Kaela (level 1)**'s Burning Ground is on the map: double-click it, add a Difficult Terrain row, save. Once, while **Aveline (level 1)**'s Smite light is on: open the Effect from her dock, Bright 1 → 3, save.",
-     "expect": "The area takes the new row at once (its squares, origin and rounds stay); the token's light grows to 3 squares of Bright light.",
+     "id": "ash-priest",
+     "v": "v0.0.836",
+     "title": "Ash Priest",
+     "steps": [
+      {
+       "do": "When the **Ash Priest** uses Word of Ash.",
+       "expect": "It deals [R] Psychic damage, and Half-Blinded (EoT) on a Tier 3."
+      },
+      {
+       "do": "When an ally within 2 squares of it (its Sermon of Ash Aura) makes a Save.",
+       "expect": "The ally has 1 Boon on the Save."
+      }
+     ],
+     "do": "When the **Ash Priest** uses Word of Ash. When an ally within 2 squares of it (its Sermon of Ash Aura) makes a Save.",
+     "expect": "It deals [R] Psychic damage, and Half-Blinded (EoT) on a Tier 3. The ally has 1 Boon on the Save.",
      "rev": 2
     },
     {
-     "id": "stack-two-auras",
-     "v": "v0.0.779",
-     "title": "Two allies' same aura count once, without a flicker",
-     "do": "Give **Aveline (level 1)** and **Durgan (level 1)** the same hand-made Aura Effect (an aura row giving an Effect \"+1 Defense, Support\" to allies); **Sylwen (level 1)** stands in both, then Aveline walks away.",
-     "expect": "The auto run (stack-two-auras-auto) checks the instances, the +1 and that nothing is removed and put back; look at the dock: one instance faint, nothing flickers when Aveline leaves.",
+     "id": "n890-priest",
+     "v": "v0.0.891",
+     "title": "The Ash Priest: Censer Smoke and Feed the Pyre",
+     "steps": [
+      {
+       "do": "In combat, have an **Ash Priest** use Censer Smoke on a 1 Burst holding **Thaugrim (level 1)**, **Tirza (level 1)** and an **Ash Acolyte**.",
+       "expect": "Only Thaugrim and Tirza make the Save: Body, DC 14, with no attack roll. The Acolyte (Resistance Fire 2) is left out by itself."
+      },
+      {
+       "do": "Roll the Saves.",
+       "expect": "A Tier 1 gives Dazed 1 (an AP lost) and Half-Blinded (EoT), a Tier 2 Half-Blinded (EoT). Nobody takes damage."
+      },
+      {
+       "do": "Open the Action's sheet, Area part.",
+       "expect": "\"Only a creature that has no Fire Resistance or Immunity\"."
+      },
+      {
+       "do": "Have **Durnik Hearthguard (level 1)** take that Acolyte Down, and use Feed the Pyre.",
+       "expect": "It is offered. Durnik is Daunted of the priest for 1 round, with no roll."
+      },
+      {
+       "do": "Roll with Durnik, now and on his next turn.",
+       "expect": "His Rolls take 1 Bane while he sees the priest, both times."
+      }
+     ],
+     "do": "In combat, have an **Ash Priest** use Censer Smoke on a 1 Burst holding **Thaugrim (level 1)**, **Tirza (level 1)** and an **Ash Acolyte**. Roll the Saves. Open the Action's sheet, Area part. Have **Durnik Hearthguard (level 1)** take that Acolyte Down, and use Feed the Pyre. Roll with Durnik, now and on his next turn.",
+     "expect": "Only Thaugrim and Tirza make the Save: Body, DC 14, with no attack roll. The Acolyte (Resistance Fire 2) is left out by itself. A Tier 1 gives Dazed 1 (an AP lost) and Half-Blinded (EoT), a Tier 2 Half-Blinded (EoT). Nobody takes damage. \"Only a creature that has no Fire Resistance or Immunity\". It is offered. Durnik is Daunted of the priest for 1 round, with no roll. His Rolls take 1 Bane while he sees the priest, both times.",
+     "rev": 1
+    },
+    {
+     "id": "ash-templar",
+     "v": "v0.0.836",
+     "title": "Ash Templar",
+     "steps": [
+      {
+       "do": "When the **Ash Templar** uses Brand of Dread.",
+       "expect": "It rolls Arms vs. Armor Defense and deals [R] Slash."
+      },
+      {
+       "do": "When it uses Call of the Pyre and gets a Tier 2 or 3.",
+       "expect": "The card has the Pulled button."
+      },
+      {
+       "do": "When it uses Pyre Burst.",
+       "expect": "Its 1 Emanation asks each creature's Instinct Save."
+      }
+     ],
+     "do": "When the **Ash Templar** uses Brand of Dread. When it uses Call of the Pyre and gets a Tier 2 or 3. When it uses Pyre Burst.",
+     "expect": "It rolls Arms vs. Armor Defense and deals [R] Slash. The card has the Pulled button. Its 1 Emanation asks each creature's Instinct Save.",
+     "rev": 2
+    },
+    {
+     "id": "n892-templar",
+     "v": "v0.0.892",
+     "title": "The Ash Templar: Fire, Daunted, the shield and the burning ring",
+     "steps": [
+      {
+       "do": "In combat, have an **Ash Templar** hit **Thaugrim (level 1)** with Searing Cut.",
+       "expect": "The damage is Fire."
+      },
+      {
+       "do": "Hit him with Brand of Dread until a Tier 3.",
+       "expect": "Thaugrim is also Daunted of the templar (EoT)."
+      },
+      {
+       "do": "Have **Tirza (level 1)** Strike an **Ash Acolyte** within 2 squares of the Templar.",
+       "expect": "The Reactions message opens with Shield the Faithful."
+      },
+      {
+       "do": "Use Shield the Faithful.",
+       "expect": "The Templar takes the rounded-up half and the Acolyte the rest."
+      },
+      {
+       "do": "Have the Templar use Pyre Burst with Thaugrim and the Acolyte next to it.",
+       "expect": "Its Tier 1 is [V] 13 + 2d12 Fi. Its 1 Emanation then becomes a fire Zone (2 rounds) that hits nobody on the spot."
+      },
+      {
+       "do": "End Thaugrim's next turn in the ring, then the Acolyte's.",
+       "expect": "Thaugrim takes [V] 2 Fi, the Ashbound 0 (Resistance Fire 2)."
+      }
+     ],
+     "do": "In combat, have an **Ash Templar** hit **Thaugrim (level 1)** with Searing Cut. Hit him with Brand of Dread until a Tier 3. Have **Tirza (level 1)** Strike an **Ash Acolyte** within 2 squares of the Templar. Use Shield the Faithful. Have the Templar use Pyre Burst with Thaugrim and the Acolyte next to it. End Thaugrim's next turn in the ring, then the Acolyte's.",
+     "expect": "The damage is Fire. Thaugrim is also Daunted of the templar (EoT). The Reactions message opens with Shield the Faithful. The Templar takes the rounded-up half and the Acolyte the rest. Its Tier 1 is [V] 13 + 2d12 Fi. Its 1 Emanation then becomes a fire Zone (2 rounds) that hits nobody on the spot. Thaugrim takes [V] 2 Fi, the Ashbound 0 (Resistance Fire 2).",
+     "rev": 1
+    },
+    {
+     "id": "n899-not-one-step",
+     "v": "v0.0.899",
+     "title": "The Pyre Guard: a movement that stops, burning pitch",
+     "setup": "In combat, put **Tirza (level 1)** 2 squares from a **Pyre Guard**.",
+     "steps": [
+      {
+       "do": "Advance her 4 squares past it and use Not One Step, with a Spear Thrust of Tier 1 or 2.",
+       "expect": "Nothing more happens: Tirza keeps her square and the movement she has left."
+      },
+      {
+       "do": "Do it again on later turns until the Spear Thrust lands a Tier 3.",
+       "expect": "She goes back to the square where Not One Step came. The chat says \"Tirza's movement is disrupted by Not One Step: it ends here\". She has no movement left (a new Advance costs AP)."
+      },
+      {
+       "do": "Have the Guard hit **Thaugrim (level 1)** with Pitch Pot until a Tier 3.",
+       "expect": "It also puts Lingering [V] 1d4 Fi (Bo/In) on him."
+      },
+      {
+       "do": "Do that with Anoint in Ash's Ash Catches already on him.",
+       "expect": "The two Fire Lingerings shouldn't both run: note whether they do."
+      }
+     ],
+     "do": "In combat, put **Tirza (level 1)** 2 squares from a **Pyre Guard**. Advance her 4 squares past it and use Not One Step, with a Spear Thrust of Tier 1 or 2. Do it again on later turns until the Spear Thrust lands a Tier 3. Have the Guard hit **Thaugrim (level 1)** with Pitch Pot until a Tier 3. Do that with Anoint in Ash's Ash Catches already on him.",
+     "expect": "Nothing more happens: Tirza keeps her square and the movement she has left. She goes back to the square where Not One Step came. The chat says \"Tirza's movement is disrupted by Not One Step: it ends here\". She has no movement left (a new Advance costs AP). It also puts Lingering [V] 1d4 Fi (Bo/In) on him. The two Fire Lingerings shouldn't both run: note whether they do.",
+     "rev": 1
+    },
+    {
+     "id": "n902-howl",
+     "v": "v0.0.902",
+     "title": "The Wolf's Howl unnerves",
+     "steps": [
+      {
+       "do": "In combat, have a **Wolf** use Howl on **Durnik Hearthguard (level 1)** and get a Tier 1 or 2.",
+       "expect": "It only deals its damage."
+      },
+      {
+       "do": "Use it until a Tier 3.",
+       "expect": "The card shows a Daunted chip."
+      },
+      {
+       "do": "Click the chip, then roll with Durnik.",
+       "expect": "Durnik is Daunted (EoT) and his rolls take 1 Bane while he sees the Wolf."
+      }
+     ],
+     "do": "In combat, have a **Wolf** use Howl on **Durnik Hearthguard (level 1)** and get a Tier 1 or 2. Use it until a Tier 3. Click the chip, then roll with Durnik.",
+     "expect": "It only deals its damage. The card shows a Daunted chip. Durnik is Daunted (EoT) and his rolls take 1 Bane while he sees the Wolf.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Watch: GM",
+   "items": [
+    {
+     "id": "n935-guitar",
+     "v": "v0.0.935",
+     "title": "Guitar on the rolls",
+     "setup": "As the GM, with a second client open: 2d12 Settings, Table, Sound, set Roll sounds to Guitar and save. Turn on the roll animation.",
+     "steps": [
+      {
+       "do": "Attack an **Orc Warrior** with **Aveline (level 1)** a few times and roll the damage.",
+       "expect": "Both clients hear a guitar note on each number and a riff on the result. The tally stays until the riff fades, and the riff isn't cut off."
+      },
+      {
+       "do": "Have the orc attack her.",
+       "expect": "Its notes and riff are a darker set."
+      },
+      {
+       "do": "Turn the roll animation off and attack again.",
+       "expect": "Only the result plays, after the 3D dice stop."
+      },
+      {
+       "do": "On the second client, turn off Hit and collision sounds, then attack again.",
+       "expect": "The second client is silent."
+      },
+      {
+       "do": "Set Roll sounds back to Steel and leather and attack.",
+       "expect": "The sounds are the old ones."
+      }
+     ],
+     "do": "As the GM, with a second client open: 2d12 Settings, Table, Sound, set Roll sounds to Guitar and save. Turn on the roll animation. Attack an **Orc Warrior** with **Aveline (level 1)** a few times and roll the damage. Have the orc attack her. Turn the roll animation off and attack again. On the second client, turn off Hit and collision sounds, then attack again. Set Roll sounds back to Steel and leather and attack.",
+     "expect": "Both clients hear a guitar note on each number and a riff on the result. The tally stays until the riff fades, and the riff isn't cut off. Its notes and riff are a darker set. Only the result plays, after the 3D dice stop. The second client is silent. The sounds are the old ones.",
+     "rev": 1
+    },
+    {
+     "id": "n916-typed-card",
+     "v": "v0.0.917",
+     "title": "A typed message with buttons is a card",
+     "setup": "As the GM, with **Aveline (level 1)**, **Orc Warrior** and **Goblin Sneak** on the map, and a player connected if you can.",
+     "steps": [
+      {
+       "do": "Type in chat: \"Collapsing ceiling\", a new line (Shift+Enter), \"Each creature takes @Damage[2d6 Bl|to:targets], then is @Condition[pressed|value:1|to:targets].\"",
+       "expect": "A card with a gold left edge and no Foundry box around it. \"Collapsing ceiling\" is its title and the buttons are in the sentence. Your name, the time and the trash bin are in its top line."
+      },
+      {
+       "do": "Click the Pressed icon with nobody targeted.",
+       "expect": "\"no target\" shows at the foot."
+      },
+      {
+       "do": "Click it with the Orc and the Goblin targeted, then again on Aveline (a connected player clicks one too).",
+       "expect": "The button gets a tick, and the foot lists Orc Warrior, Goblin Sneak and Aveline, on every screen."
+      },
+      {
+       "do": "Look at the card in Light.",
+       "expect": "It reads as well."
+      },
+      {
+       "do": "Click the trash bin.",
+       "expect": "The card is deleted."
+      },
+      {
+       "do": "Type a message with no button.",
+       "expect": "It looks as Foundry draws it."
+      }
+     ],
+     "do": "As the GM, with **Aveline (level 1)**, **Orc Warrior** and **Goblin Sneak** on the map, and a player connected if you can. Type in chat: \"Collapsing ceiling\", a new line (Shift+Enter), \"Each creature takes @Damage[2d6 Bl|to:targets], then is @Condition[pressed|value:1|to:targets].\" Click the Pressed icon with nobody targeted. Click it with the Orc and the Goblin targeted, then again on Aveline (a connected player clicks one too). Look at the card in Light. Click the trash bin. Type a message with no button.",
+     "expect": "A card with a gold left edge and no Foundry box around it. \"Collapsing ceiling\" is its title and the buttons are in the sentence. Your name, the time and the trash bin are in its top line. \"no target\" shows at the foot. The button gets a tick, and the foot lists Orc Warrior, Goblin Sneak and Aveline, on every screen. It reads as well. The card is deleted. It looks as Foundry draws it.",
      "rev": 1
     },
     {
      "id": "batch-b-motion-perf",
      "v": "v0.0.773",
      "title": "Smooth pan with Reactions/Conditions/Light overlay & unified Reaction chime",
-     "do": "Put 3 conditions on **Orc Warrior** (with Condition discs on), turn on the Light levels overlay, trigger **Shield of Faith** on **Aveline (level 1)** so the Reaction arrow is live, then pan and zoom the canvas and hover tokens. Also toggle \"Hit and collision sounds\" off and trigger a Reaction.",
-     "expect": "Panning stays smooth without Reaction arrows flickering or Light levels stuttering on token hover; zooming rescales the Reaction pin cleanly; the bronze Reaction chime plays through the shared audio pipeline and mutes when \"Hit and collision sounds\" is off.",
+     "setup": "Put 3 conditions on **Orc Warrior** (with Condition discs on), turn on the Light levels overlay, and trigger **Shield of Faith** on **Aveline (level 1)** so the Reaction arrow is live.",
+     "steps": [
+      {
+       "do": "Listen as the Reaction triggers.",
+       "expect": "The bronze Reaction chime plays."
+      },
+      {
+       "do": "Pan the canvas and hover tokens.",
+       "expect": "It stays smooth, without the Reaction arrows flickering or the Light levels stuttering."
+      },
+      {
+       "do": "Zoom.",
+       "expect": "The Reaction pin rescales cleanly."
+      },
+      {
+       "do": "Turn \"Hit and collision sounds\" off and trigger a Reaction.",
+       "expect": "No chime."
+      }
+     ],
+     "do": "Put 3 conditions on **Orc Warrior** (with Condition discs on), turn on the Light levels overlay, and trigger **Shield of Faith** on **Aveline (level 1)** so the Reaction arrow is live. Listen as the Reaction triggers. Pan the canvas and hover tokens. Zoom. Turn \"Hit and collision sounds\" off and trigger a Reaction.",
+     "expect": "The bronze Reaction chime plays. It stays smooth, without the Reaction arrows flickering or the Light levels stuttering. The Reaction pin rescales cleanly. No chime.",
+     "rev": 1
+    },
+    {
+     "id": "w949-gm-looks",
+     "v": "v0.0.949",
+     "title": "What code can't see: Hide, Goblin Shriek and the log's JSON",
+     "steps": [
+      {
+       "do": "When a **Goblin Sneak** Hides, or its ally goes Down.",
+       "expect": "The Hidden marks are on the right creatures, and Goblin Shriek is offered only with Line of Effect."
+      },
+      {
+       "do": "After a fight, press JSON in the Encounter Log.",
+       "expect": "It copies, with the map in it and no console error."
+      }
+     ],
+     "do": "When a **Goblin Sneak** Hides, or its ally goes Down. After a fight, press JSON in the Encounter Log.",
+     "expect": "The Hidden marks are on the right creatures, and Goblin Shriek is offered only with Line of Effect. It copies, with the map in it and no console error.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "With players",
+   "items": [
+    {
+     "id": "chain-save",
+     "v": "v0.0.785",
+     "title": "A Save chain: one list, one Save at a time, in order",
+     "setup": "A fight with **Aveline**, **Durgan**, **Sylwen** and **Kaela** in it (Kaela's player logged out). On the **Ogre Chieftain** make a test Action (Traits Chain, Save, Power; a Body Save; Tier 1 2d6, Tier 2 1d6; the Chain field `[\"roll:critical\"]`).",
+     "steps": [
+      {
+       "do": "Target the four and use it.",
+       "expect": "One head \"Body Save · DC 14 · Chain 4 creatures\", the Tier lines, \"The chain stops on a Critical.\", then one row a creature (no second \"Chain\" head, nobody twice), with one line between blocks. \"4 Saves, top first\" and one Begin, no Roll all."
+      },
+      {
+       "do": "Reorder them on its card and click Begin.",
+       "expect": "The head says \"Chain 2 of 4\" while it runs. Each player gets its own Save window in the chosen order; the GM gets Kaela's."
+      },
+      {
+       "do": "Look at the rows while it runs.",
+       "expect": "Only the row now has Roll (\"X makes its Save.\"), and the waiting rows are dimmed."
+      },
+      {
+       "do": "Roll each Save.",
+       "expect": "A rolled row shows its Tier, total, = and Apply. Each Tier's damage is rolled once."
+      }
+     ],
+     "do": "A fight with **Aveline**, **Durgan**, **Sylwen** and **Kaela** in it (Kaela's player logged out). On the **Ogre Chieftain** make a test Action (Traits Chain, Save, Power; a Body Save; Tier 1 2d6, Tier 2 1d6; the Chain field `[\"roll:critical\"]`). Target the four and use it. Reorder them on its card and click Begin. Look at the rows while it runs. Roll each Save.",
+     "expect": "One head \"Body Save · DC 14 · Chain 4 creatures\", the Tier lines, \"The chain stops on a Critical.\", then one row a creature (no second \"Chain\" head, nobody twice), with one line between blocks. \"4 Saves, top first\" and one Begin, no Roll all. The head says \"Chain 2 of 4\" while it runs. Each player gets its own Save window in the chosen order; the GM gets Kaela's. Only the row now has Roll (\"X makes its Save.\"), and the waiting rows are dimmed. A rolled row shows its Tier, total, = and Apply. Each Tier's damage is rolled once.",
      "rev": 1
     },
     {
      "id": "chain-save-crit",
      "v": "v0.0.785",
      "title": "A Critical Save stops it, then the card folds",
-     "do": "When the **Ogre Chieftain** uses the test Save chain from the test chain-save on **Aveline**, **Durgan** and **Sylwen**, in Durgan's Save window set the DC to 1 (a total 20 over it is a Critical); then Damage and Apply every row.",
-     "expect": "The head says \"Chain stopped at 2\"; Durgan's row has the gold Critical pill and \"Stops\", Sylwen's is dimmed \"Not reached\"; the last line \"The chain stops: Durgan's Save is a Tier 3, a Critical.\"; the Encounter Log says \"stopped at Durgan\". Once every damage is applied the card folds to its head and the chips of those who rolled (Durgan's a Critical), as a finished Save card.",
-     "rev": 1
-    }
-   ]
-  },
-  {
-   "name": "6. Multi-Client & Dice So Nice",
-   "items": [
-    {
-     "id": "n832-undo-shared",
-     "v": "v0.0.832",
-     "title": "Undo is shared: the GM and the owner undo a creature's last move",
-     "do": "With a player logged in as **Sylwen (level 1)** (or a second browser), on her turn have the player drag her 3 squares. As the GM, select her token and press Ctrl+Z. Have the player drag her again, reload the GM's page (F5), then press Ctrl+Z as the GM again. Last, have the player drag and press Ctrl+Z right after dropping.",
-     "expect": "Each undo puts her back where that drag started and gives back its squares and AP, on both screens (her bar may take a moment on the player's screen). The undo after the reload still works. The player's quick Ctrl+Z undoes the drag just made. A player who doesn't own her can't undo her move.",
-     "rev": 1
-    },
-    {
-     "id": "chain-save",
-     "v": "v0.0.785",
-     "title": "A Save chain: one list, one Save at a time, in order",
-     "do": "When a fight has **Aveline**, **Durgan**, **Sylwen** and **Kaela** in it (Kaela's player logged out): on the **Ogre Chieftain** make a test Action (Traits Chain, Save, Power; a Body Save; Tier 1 2d6, Tier 2 1d6; the Chain field `[\"roll:critical\"]`), target the four, use it, reorder them on its card and click Begin.",
-     "expect": "One head \"Body Save · DC 14 · Chain 4 creatures\" (then \"Chain 2 of 4\" while it runs), the Tier lines, \"The chain stops on a Critical.\", then one row a creature (no second \"Chain\" head, nobody twice); \"4 Saves, top first\" and one Begin, no Roll all; each player gets its own Save window in the chosen order, the GM gets Kaela's; only the row now has Roll (\"X makes its Save.\"), waiting rows dimmed; a rolled row shows its Tier, total, = and Apply; each Tier's damage rolled once; one line between blocks.",
+     "steps": [
+      {
+       "do": "When the **Ogre Chieftain** uses the test Save chain from the test chain-save on **Aveline**, **Durgan** and **Sylwen**, set the DC to 1 in Durgan's Save window (a total 20 over it is a Critical).",
+       "expect": "The head says \"Chain stopped at 2\". Durgan's row has the gold Critical pill and \"Stops\", Sylwen's is dimmed \"Not reached\". The last line reads \"The chain stops: Durgan's Save is a Tier 3, a Critical.\""
+      },
+      {
+       "do": "Damage and Apply every row.",
+       "expect": "The card folds to its head and the chips of those who rolled (Durgan's a Critical), as a finished Save card."
+      },
+      {
+       "do": "Open the Encounter Log.",
+       "expect": "It says \"stopped at Durgan\"."
+      }
+     ],
+     "do": "When the **Ogre Chieftain** uses the test Save chain from the test chain-save on **Aveline**, **Durgan** and **Sylwen**, set the DC to 1 in Durgan's Save window (a total 20 over it is a Critical). Damage and Apply every row. Open the Encounter Log.",
+     "expect": "The head says \"Chain stopped at 2\". Durgan's row has the gold Critical pill and \"Stops\", Sylwen's is dimmed \"Not reached\". The last line reads \"The chain stops: Durgan's Save is a Tier 3, a Critical.\" The card folds to its head and the chips of those who rolled (Durgan's a Critical), as a finished Save card. It says \"stopped at Durgan\".",
      "rev": 1
     },
     {
      "id": "chain-order",
      "v": "v0.0.783",
      "title": "The order: drag, arrows, remove, target again",
-     "do": "On **Tobin**'s chain card, as Tobin's player drag the **Ogre Chieftain** to the top, move it down one with its arrow, remove the **Orc Warrior** with its cross, then target the Orc Warrior again and click the crosshairs; then do the same as the GM.",
-     "expect": "The order changes for everyone each time (the numbers follow); the Orc Warrior comes back last; a player who doesn't own Tobin sees no handles, arrows, crosses or Begin, only \"Tobin sets the order, then begins.\"",
+     "setup": "**Tobin**'s chain card with several targets, with Tobin's player connected. Do every step as Tobin's player, then again as the GM. The numbers follow each change, for everyone.",
+     "steps": [
+      {
+       "do": "Drag the **Ogre Chieftain** to the top, then move it down one with its arrow.",
+       "expect": "The order changes for everyone each time."
+      },
+      {
+       "do": "Remove the **Orc Warrior** with its cross.",
+       "expect": "Its row is gone for everyone."
+      },
+      {
+       "do": "Target the Orc Warrior again and click the crosshairs.",
+       "expect": "It comes back last."
+      },
+      {
+       "do": "Look at the card as a player who doesn't own Tobin.",
+       "expect": "No handles, arrows, crosses or Begin, only \"Tobin sets the order, then begins.\""
+      }
+     ],
+     "do": "**Tobin**'s chain card with several targets, with Tobin's player connected. Do every step as Tobin's player, then again as the GM. The numbers follow each change, for everyone. Drag the **Ogre Chieftain** to the top, then move it down one with its arrow. Remove the **Orc Warrior** with its cross. Target the Orc Warrior again and click the crosshairs. Look at the card as a player who doesn't own Tobin.",
+     "expect": "The order changes for everyone each time. Its row is gone for everyone. It comes back last. No handles, arrows, crosses or Begin, only \"Tobin sets the order, then begins.\"",
      "rev": 1
     },
     {
      "id": "chain-begin",
      "v": "v0.0.783",
      "title": "Begin: one window a creature, in order",
-     "do": "Give the **Orc Warrior** an Effect \"rolls against them, 1 Bane, only Tumble\" (action:name:tumble). On **Tobin**'s card with his player logged in, click Begin: Appeal; roll each window.",
-     "expect": "One window at a time on the player's screen, \"(link 1 of 3)\" then \"(link 2 of 3)\", each against that creature's Appeal DC; the Orc Warrior's has its 1 Bane, the others don't; each roll posts its card and the chain card moves under it with the row's Tier and \"total vs DC\"; the order can't change any more; Begin can't be clicked twice.",
+     "setup": "Give the **Orc Warrior** an Effect \"rolls against them, 1 Bane, only Tumble\" (action:name:tumble). **Tobin**'s card, with his player logged in.",
+     "steps": [
+      {
+       "do": "Click Begin: Appeal.",
+       "expect": "One window at a time on the player's screen, \"(link 1 of 3)\" then \"(link 2 of 3)\", each against that creature's Appeal DC. Begin can't be clicked twice, and the order can't change any more."
+      },
+      {
+       "do": "Open each window's Banes.",
+       "expect": "The Orc Warrior's has its 1 Bane, the others don't."
+      },
+      {
+       "do": "Roll each window.",
+       "expect": "Each roll posts its card, and the chain card moves under it with the row's Tier and \"total vs DC\"."
+      }
+     ],
+     "do": "Give the **Orc Warrior** an Effect \"rolls against them, 1 Bane, only Tumble\" (action:name:tumble). **Tobin**'s card, with his player logged in. Click Begin: Appeal. Open each window's Banes. Roll each window.",
+     "expect": "One window at a time on the player's screen, \"(link 1 of 3)\" then \"(link 2 of 3)\", each against that creature's Appeal DC. Begin can't be clicked twice, and the order can't change any more. The Orc Warrior's has its 1 Bane, the others don't. Each roll posts its card, and the chain card moves under it with the row's Tier and \"total vs DC\".",
      "rev": 1
     },
     {
      "id": "chain-gm",
      "v": "v0.0.783",
      "title": "The player logged out: the GM rolls",
-     "do": "Repeat the test chain-begin with **Tobin**'s player logged out, the GM clicking Begin: Instinct.",
+     "setup": "The test chain-begin again, with **Tobin**'s player logged out.",
+     "steps": [
+      {
+       "do": "As the GM, click Begin: Instinct.",
+       "expect": "The GM gets every window, each against that creature's Instinct DC."
+      }
+     ],
+     "do": "The test chain-begin again, with **Tobin**'s player logged out. As the GM, click Begin: Instinct.",
      "expect": "The GM gets every window, each against that creature's Instinct DC.",
+     "rev": 1
+    },
+    {
+     "id": "n832-undo-shared",
+     "v": "v0.0.832",
+     "title": "Undo is shared: the GM and the owner undo a creature's last move",
+     "setup": "A player logged in as **Sylwen (level 1)** (or a second browser), on her turn. Every undo must put her back where that drag started and give back its squares and AP, on both screens (her bar may take a moment on the player's screen).",
+     "steps": [
+      {
+       "do": "Have the player drag her 3 squares. As the GM, select her token and press Ctrl+Z.",
+       "expect": "The drag is undone on both screens."
+      },
+      {
+       "do": "Have the player drag her again, reload the GM's page (F5), then press Ctrl+Z as the GM.",
+       "expect": "The undo after the reload still works."
+      },
+      {
+       "do": "Have the player drag and press Ctrl+Z right after dropping.",
+       "expect": "It undoes the drag just made."
+      },
+      {
+       "do": "Have a player who doesn't own her try to undo her move.",
+       "expect": "They can't."
+      }
+     ],
+     "do": "A player logged in as **Sylwen (level 1)** (or a second browser), on her turn. Every undo must put her back where that drag started and give back its squares and AP, on both screens (her bar may take a moment on the player's screen). Have the player drag her 3 squares. As the GM, select her token and press Ctrl+Z. Have the player drag her again, reload the GM's page (F5), then press Ctrl+Z as the GM. Have the player drag and press Ctrl+Z right after dropping. Have a player who doesn't own her try to undo her move.",
+     "expect": "The drag is undone on both screens. The undo after the reload still works. It undoes the drag just made. They can't.",
      "rev": 1
     },
     {
      "id": "dsn-effects-wait",
      "v": "v0.0.756",
      "title": "Blood Bloom with Dice So Nice (was also fx-save-vulnerable)",
-     "do": "When **Kaela (level 1)** uses Blood Bloom with Dice So Nice on (since v0.0.763 it starts off: its settings, \"Enable 3D dice\"; a Vulnerable target if there is one).",
-     "expect": "No dice roll on use; the target's Save rolls only the Save's dice and its Effects appear after they land; the damage dice roll only on the card's Damage button. A Vulnerable target's \"Their Saves\" and the Save card's sum read \"Vulnerable ▼N\" once.",
+     "setup": "Dice So Nice on (it starts off: its settings, \"Enable 3D dice\"). A Vulnerable target if there is one.",
+     "steps": [
+      {
+       "do": "When **Kaela (level 1)** uses Blood Bloom.",
+       "expect": "No dice roll on use. A Vulnerable target's \"Their Saves\" reads \"Vulnerable ▼N\" once."
+      },
+      {
+       "do": "Roll the target's Save.",
+       "expect": "Only the Save's dice roll, and its Effects appear after they land. The Save card's sum reads \"Vulnerable ▼N\" once."
+      },
+      {
+       "do": "Press the card's Damage button.",
+       "expect": "Only now do the damage dice roll."
+      }
+     ],
+     "do": "Dice So Nice on (it starts off: its settings, \"Enable 3D dice\"). A Vulnerable target if there is one. When **Kaela (level 1)** uses Blood Bloom. Roll the target's Save. Press the card's Damage button.",
+     "expect": "No dice roll on use. A Vulnerable target's \"Their Saves\" reads \"Vulnerable ▼N\" once. Only the Save's dice roll, and its Effects appear after they land. The Save card's sum reads \"Vulnerable ▼N\" once. Only now do the damage dice roll.",
      "rev": 2
     }
    ]

@@ -138,7 +138,6 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       ...(t === "folk" ? await this._folkContext(s) : {}),
       ...(t === "class" ? await this._classBook(s, await TE.enrichHTML(s.description ?? "", { relativeTo: it })) : {}),   // v0.0.659: the Class sheet is a printed stat block too (classsheet.mjs)
       defenseKindChoices: TWOD12.defenseKinds,
-      armorTrainingChoices: TWOD12.armorTrainings,
       modPriorityChoices: { weapon: "the Arms Modifier keeps it", power: "the Power Modifier keeps it" },
       modOrderChoices: { either: "Either way (the player chooses)", weapon: "Arms Modifier is the high one", power: "Power Modifier is the high one" },   // v0.0.305 (pack MOD)
       modLeadChoices: { weapon: "Arms Modifier", power: "Power Modifier" },

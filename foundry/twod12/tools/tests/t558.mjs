@@ -92,6 +92,13 @@ await run("Cuir Bouilli (dt1): its first square free, the next at its cost", { i
 reset({ evadeMove: 3, ignoreTerrain: "dt0" }); doc.x = 4 * GS;
 console.log("Cuir Bouilli after its free square (dt0), 1 square into the ford:", String(drop(at(3, 6))), "|", await wait(40).then(state));
 
+console.log("--- Foundry's ruler shows the free square too (v0.0.950), and the drag still pays once");
+CONFIG.Token = { movement: { actions: { walk: {} } } }; M.installDarknessCost();
+const ruler = (pts, cost = CONFIG.Token.movement.actions.walk.getCostFunction(tok, {})) => { const show = () => { const r = measurePath(pts, { cost }); return `${r.distance} squares, cost ${r.cost}`; }; return `${show()} | measured again: ${show()}`; };
+for (const [label, o] of [["no flag", {}], ["Cuir Bouilli (dt1)", { ignoreTerrain: "dt1" }], ["its free square used (dt0)", { ignoreTerrain: "dt0" }]]) { reset({ evadeMove: 3, ...o }); doc.x = 4 * GS; console.log(`${label}: 1 square in:`, ruler([at(4, 6), at(3, 6)]), "/ 2 squares in:", ruler([at(4, 6), at(2, 6)])); }
+reset({ evadeMove: 3, ignoreTerrain: "dt1" }); doc.x = 4 * GS;
+console.log("the drag of 1 square in:", String(drop(at(3, 6))), "|", await wait(40).then(state));
+
 console.log("--- wired");
 import fs from "node:fs";
 const mv = fs.readFileSync(ROOT + "module/move.mjs", "utf8"), cb = fs.readFileSync(ROOT + "module/combat.mjs", "utf8"), pl = fs.readFileSync(ROOT + "module/moveplan.mjs", "utf8");

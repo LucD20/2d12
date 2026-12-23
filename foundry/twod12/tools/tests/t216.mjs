@@ -32,7 +32,7 @@ console.log("Tier labels in full:", [1, 2, 3, "crit", "all"].map(V.tierLabel).jo
 console.log("Effects: three Versions:", JSON.stringify(V.effectLines([{ ap: 1, effects: "A" }, { ap: 2, effects: "B" }, { ap: 3, effects: "C" }]).lines.map(l => `${l.ap}${l.badge ? "*" : ""}`)),
   "| the same text twice:", JSON.stringify(V.effectLines([{ ap: 2, effects: "A" }, { ap: 3, effects: "A" }])), "| no Tiers:", V.effectLines([{ ap: 1, noTiers: true, effects: "X" }]).title);
 console.log("Modifier:", V.modText("Signature Modifier", 2), "|", V.modText("Power Modifier", -1), "| the strip: Smite", V.rollsItself([{ noTiers: false }]), "a Save Action", V.rollsItself([{ noTiers: false }], new Set(["save"])), "no Tiers", V.rollsItself([{ noTiers: true }]));
-console.log("reasons:", V.notThisWhy("Word of Radiance is not a Strike", "Word of Radiance"), "|", V.notThisWhy("already used this round"), "| cleanLabel:", V.cleanLabel("Flanking (Bandit, 2 Boons)", "Bandit"));
+console.log("reasons:", V.notThisWhy("Word of Radiance is not a Strike", "Word of Radiance"), "|", V.notThisWhy("used once this round already", "", { used: true }), "| cleanLabel:", V.cleanLabel("Flanking (Bandit, 2 Boons)", "Bandit"));
 
 // the real cards
 const load = n => JSON.parse(src("packs/_source/" + n));

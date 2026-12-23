@@ -1,0 +1,18 @@
+--- the field
+ok   the spells with an Overcast hold it as data (12 of 13)
+ok   what a stretch gives is a button, one its own words show, on Tiers it names
+ok   the card's line is written from it, a row each
+ok   rewording a stretch changes nothing it does
+ok   no card of the book writes it as a line
+--- the sheet edits it
+ok   a [Spell] has Carry, Echo, Safe, its stretch's Tiers and what it gives
+ok   an Action that is no [Spell] hasn't
+--- Echo
+  Crooked Step, Echo 0 / 1 / 2 times: Crooked Step (2 rounds) 2 | Crooked Step (2 rounds) 3 | Crooked Step (2 rounds) 4
+ok   Crooked Step: each Echo is one round more on everything it gives in rounds
+  Frays of Sleep, Echo 0 / 1 / 2 times: Frays of Sleep (2 rounds) 2, Exhausted 1 2 | Frays of Sleep (2 rounds) 3, Exhausted 1 3 | Frays of Sleep (2 rounds) 4, Exhausted 1 4
+ok   Frays of Sleep: each Echo is one round more on everything it gives in rounds
+ok   a button clicked on the spell's card has it too
+ok   only a duration in rounds grows: an EoT one stays
+ok   no Echo adds nothing to the origin
+VERDICT auto-pass (12 ok, 0 failed, 0 for Lucas's eyes)

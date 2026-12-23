@@ -1,0 +1,18 @@
+--- a Save spell's Effects keep their cause
+ok   Crooked Step alone: its cause is known, and it is no hex
+ok   after Lay a Hex: a hex, and Hold the Hex can extend it
+ok   Frays of Sleep after it deals damage first: its damage row carries [Witch], its AP and its user
+ok   Hexing Stare, a [Witch] spell of its own: Riled is a hex
+--- Your roll, every character's cards
+ok   Aveline: nothing struck before anything is used
+ok   Durgan: nothing struck before anything is used
+ok   Kaela: nothing struck before anything is used
+ok   Ragde: nothing struck before anything is used
+ok   Sylwen: nothing struck before anything is used
+ok   Thaugrim: nothing struck before anything is used
+ok   Tirza: nothing struck before anything is used
+ok   Tobin: nothing struck before anything is used
+ok   the source's `used` decides, not its words
+--- Armor Training is gone
+ok   no file of the system names it
+VERDICT auto-pass (14 ok, 0 failed, 0 for Lucas's eyes)

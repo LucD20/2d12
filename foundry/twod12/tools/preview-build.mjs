@@ -46,7 +46,7 @@ async function buildTab(a, { open = "" } = {}) {
   const folkAt = ssys.pickTwo ? [...(ssys.chosen ?? [])].map(k => `${L[k]} +1`) : Object.entries(ssys.attributes ?? {}).filter(([, v]) => v).map(([k, v]) => `${L[k]} ${sg(v)}`);
   const folk = { name: sp.name, at: folkAt.join(", "), st: [["Vigor", sg(fb[0]), "v"], ["Resolve", sg(fb[1]), "r"], ["Speed", String(ssys.speed)], ["Reach", String(ssys.reach)], ["Size", SIZE[ssys.size ?? 3]], ["Steady", String(Number(ssys.steadiness) || 0)]] };
   const cl = { name: cls.name, at: (csys.chosenAttrs ?? []).map(k => `${L[k]} +1`).join(", "), st: [["Vigor", String(side ? csys.healthLow : csys.healthHigh), "v"], ["Resolve", String(side ? csys.healthHigh : csys.healthLow), "r"],
-    ["Arms", sg(t.weapon)], ["Power", sg(t.power)], ["Rally", String(csys.rallyMod ?? 0)], ["Armor", TWOD12.armorTrainings[csys.armorTraining] ?? "—"]] };
+    ["Arms", sg(t.weapon)], ["Power", sg(t.power)], ["Rally", String(csys.rallyMod ?? 0)]] };
   const cards = a.items.filter(i => ["action", "feature", "talent"].includes(i.type));
   const orow = it => { const f = it.type === "action" ? (it.system.reaction ? it.system.frequency : it.system.frequency) : ""; return { id: it.id, name: it.name, img: it.img, fqKey: f || "none", fq: it.type === "action" && f && f !== "none" ? (TWOD12.frequencies[f] ?? "") : "", sub: it.type === "talent" && it.system.group === "skill" ? (it.system.theme ?? "") : "" }; };
   const fl = i => i.flags?.twod12 ?? {};

@@ -15,8 +15,15 @@ import { versionCardLines } from "./cardlines.mjs";   // Pack CARD-ONE step 3
 import { scopeOfId } from "./rolldlg.mjs";   // P1b: the scope of a modifier id
 import { mapGate, inEncounter, escalationOf } from "./escalation.mjs";   // v0.0.854: the target's side, for the willing chip
 import { actorMagicRanks, formatSpellRanks, isSpellAction, overcastOfAction, parseSpellRanksFull, spellEligibility, classMagicPlan } from "./magic.mjs";
+import { plainEnrichers } from "./sheetmodel.mjs";
 import { stretchCap } from "./roundrules.mjs";
 import { overcastRanks } from "./rulequery.mjs";   // v0.0.939
+/** v0.0.945 (Lucas: Blood Bloom's stretch showed "@Condition[bleed"): a spell's Overcast with each text's buttons drawn (html), and what it gives its Tiers drawn (givesHtml). */
+async function drawnOvercast(item) {
+  const ov = overcastOfAction(item), TE = foundry.applications?.ux?.TextEditor?.implementation;
+  const draw = async t => { try { return highlightText(await TE.enrichHTML(t, { relativeTo: item })); } catch (e) { return esc(plainEnrichers(t)); } };
+  return { ...ov, path: await Promise.all(ov.path.map(async p => ({ ...p, html: await draw(p.text), givesHtml: p.gives ? await draw(p.gives) : "" }))) };
+}
 /** Pure but for the map's side (v0.0.854): the "Willing target (Favored)" chip of each target that is the roller, its ally, or Unconscious. */
 export function willingChips(actor, creatures, c = {}) {
   const actorOf = u => (c.perT ?? []).find(p => p.actorUuid === u)?.actor ?? (c.targetToken?.actor?.uuid === u ? c.targetToken.actor : null) ?? (c.aimed ?? []).find(tk => tk.actor?.uuid === u)?.actor ?? null;
@@ -81,7 +88,7 @@ export function modChips(mods, creatures = [], multi = false) {
 
 /**
  * c: { actor, item, versions, src, useTraits, dlgTraits, previewWeapon, multi, perT, targetToken, rollsAtOthers, isSelf, areaSet, areaOutcome, extraMods, steps,
- *   bonusSeen (Map), usesReload, notices, opts, dcInfo, seen, seenWhy, mine, unseenYou, untrainedTarget, outOfRange, partsFor(version) → { tiers, crit, effects } }
+ *   newAction (v0.0.951: not a granted or free use: the Effects that end when a new Action starts are left out), bonusSeen (Map), usesReload, notices, opts, dcInfo, seen, seenWhy, mine, unseenYou, outOfRange, partsFor(version) → { tiers, crit, effects } }
  */
 export async function rollDialogInput(c) {
   const { actor, item, src } = c, it = item.system;
@@ -121,15 +128,14 @@ export async function rollDialogInput(c) {
   const targetActors = c.multi ? c.perT.map(p => p.actor) : c.rollsAtOthers && c.targetToken?.actor ? [c.targetToken.actor] : [];
   // Boons and Banes: your effects, the effects on the targets, and what the map gives (Flanking, Cover, range, Engaged, Obscured...)
   // the core rework A4: a Save Action shows the user's Boons and Banes too: its Banes left after cancelling give every target 1 Boon on its Save
-  chips.push(...modChips([...modifierList(actor, c.dlgTraits, targetActors, null, { withDropped: true }), ...c.extraMods], creatures, !!c.multi));   // v0.0.649: and what it drops, with why
-  // Favored and Doomed the roll already knows: your own (armor beyond your training, Unconscious) and the target's (Hidden, Hidden to it, untrained armor)
-  const doom = doomStatus(actor) || (actor?.system?.armorUntrained ? "Untrained armor" : "");
+  chips.push(...modChips([...modifierList(actor, c.dlgTraits, targetActors, null, { withDropped: true, newAction: c.newAction }), ...c.extraMods], creatures, !!c.multi));   // v0.0.649: and what it drops, with why
+  // Favored and Doomed the roll already knows: your own (Unconscious) and the target's (Hidden, Hidden to it)
+  const doom = doomStatus(actor);
   if (doom) chips.push({ id: "syn:doom", scope: "shared", row: "banes", kind: "doom", n: 1, label: doom, start: "on", tip: "" });
   if (!c.multi && single && c.rollsAtOthers && !c.saveAct) {
     const hidden = c.seen === "hidden" || c.seen === "unsensed";
     if (hidden) chips.push({ id: "syn:tdoom", scope: single, row: "banes", kind: "doom", n: 1, label: c.seen === "hidden" ? "Hidden" : "Unsensed", start: "on", tip: c.seen === "hidden" ? `By ${c.seenWhy} only` : "" });
     if (c.unseenYou) chips.push({ id: "syn:tfav", scope: single, row: "boons", kind: "fav", n: 1, label: c.mine === "hidden" ? "Hidden to it" : "Unsensed to it", start: "on", tip: "" });
-    if (c.untrainedTarget) chips.push({ id: "syn:tfav2", scope: single, row: "boons", kind: "fav", n: 1, label: "Untrained armor", start: "on", tip: "The target's armor" });
   }
   if (c.multi && !c.saveAct) for (const p of c.perT) (p.note ?? []).forEach((nt, k) => chips.push({ id: `syn:pnote|${p.actorUuid}|${k}`, scope: p.actorUuid, row: nt.cls === "boon" ? "boons" : "banes", kind: nt.cls === "boon" ? "fav" : "doom", n: 1, label: nt.text, start: "on",
     tip: "" }));
@@ -215,7 +221,7 @@ export async function rollDialogInput(c) {
       innate,
       elig: spellEligibility(actorRanks, parsed, { innate, pathOnly: !!classMagicPlan(actor?.items?.find?.(i => i.type === "class"))?.pathOnly, stretchRanks: overcastRanks(actor, item, actorRanks) }),
       cap: stretchCap({ encounter: inEncounter(actor), npc: actor?.type === "npc", escalation: escalationOf(actor) ?? 0, round: globalThis.game?.combat?.round ?? 0 }),   // v0.0.937
-      overcast: overcastOfAction(item)
+      overcast: await drawnOvercast(item)
     };
   }
   return {

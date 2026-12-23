@@ -15,7 +15,7 @@ const nameOf = u => [...C.docs, ...C.deprecatedDocs.filter(d => C.REMOVED_B5.inc
 console.log("--- the class and the cards");
 const arc = doc("Archer", "class").system;
 arc.levels.forEach((l, i) => console.log(`Level ${i + 1}:`, l.sections.filter(x => x.kind !== "attr").map(x => `${x.title}${x.items.length ? `: ${x.items.map(nameOf).join(", ")}` : ""}`).join(" | ")));
-console.log("Light armor, Weapon +2 / Power +1, Speed +1:", arc.armorTraining, arc.modHigh, arc.modLow, arc.modOrder, arc.speedMod);
+console.log("Weapon +2 / Power +1, Speed +1:", arc.modHigh, arc.modLow, arc.modOrder, arc.speedMod);
 const s = n => doc(n, "action").system;
 console.log("Quick Shots' Tiers:", ["t1", "t2", "t3"].map(t => s("Quick Shots").versions[0][t].map(i => (i.useW ? `${i.wCount}[W]` : "") + (i.useAt ? "Mod" : "")).join("+")).join(" / "), "| traits:", s("Quick Shots").traits.join(","), "| Critical:", s("Quick Shots").versions[0].critical);
 console.log("Snap Shot and Slip Away:", ["Snap Shot", "Slip Away"].map(n => `${n} ${s(n).reactionKind} ${s(n).trigger?.moment}`).join(" | "), "| Volley:", s("Volley").areaCfg.shape, s("Volley").areaCfg.size, s("Volley").versions[0].after);

@@ -12,7 +12,7 @@ const OUT = fileURLToPath(new URL("../icons/conditions", import.meta.url));
 export const INK = "#efe6d5";
 export const VIEWBOX = "1 1 22 22";
 export const ICONS = {
-  "bleed": "<path d=\"M4 5.5c5 0 12 3 16 8M7.5 9.5v2.5M12 11.5V17M16.5 14.5V18\"/><circle cx=\"7.5\" cy=\"14.5\" r=\".7\"/><circle cx=\"12\" cy=\"19.5\" r=\".7\"/><circle cx=\"16.5\" cy=\"20.5\" r=\".7\"/>",
+  "lingering": "<path d=\"M4 5.5c5 0 12 3 16 8M7.5 9.5v2.5M12 11.5V17M16.5 14.5V18\"/><circle cx=\"7.5\" cy=\"14.5\" r=\".7\"/><circle cx=\"12\" cy=\"19.5\" r=\".7\"/><circle cx=\"16.5\" cy=\"20.5\" r=\".7\"/>",
   "blinded": "<path d=\"M2.5 12c2.6-4.2 5.8-6.3 9.5-6.3s6.9 2.1 9.5 6.3c-2.6 4.2-5.8 6.3-9.5 6.3S5.1 16.2 2.5 12z\"/><circle cx=\"12\" cy=\"12\" r=\"2.6\"/><path d=\"M4.5 20.5l15-17\"/>",
   "bloodied": "<path d=\"M12 3c3.2 4.3 6 7.4 6 11a6 6 0 0 1-12 0c0-3.6 2.8-6.7 6-11z\"/><path d=\"M9.2 14.2a2.8 2.8 0 0 0 2.4 2.7\"/>",
   "daunted": "<path d=\"M5 3c0 3.5 1 5 2.5 6-1 1.5-1.5 3.2-1.5 5 0 3.8 2.5 6.5 6 6.5s6-2.7 6-6.5c0-1.8-.5-3.5-1.5-5C18 8 19 6.5 19 3\"/><path d=\"M8.5 12.5l2.5 1.5M15.5 12.5L13 14M10 17.5h4\"/>",

@@ -210,7 +210,6 @@
     "area",
     "save",
     "focus",
-    "magical",
     "spell"
    ],
    "distance": "4 sq.",
@@ -267,12 +266,18 @@
      ]
     }
    ],
-   "after": [
-    {
-     "label": "Overcast",
-     "text": "Echo, Safe. **+1 Surge:** Raise a second **Stone Slab** in another empty square of the Line."
-    }
-   ]
+   "overcast": {
+    "school": [
+     "echo",
+     "safe"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "Raise a second **Stone Slab** in another empty square of the Line."
+     }
+    ]
+   }
   },
   {
    "name": "Stonebind Grit",
@@ -286,7 +291,6 @@
     "power",
     "save",
     "focus",
-    "magical",
     "spell"
    ],
    "distance": "4 sq.",
@@ -311,12 +315,19 @@
     {
      "label": "Effect",
      "text": "The square the target occupies becomes Difficult Terrain (2 rounds)."
-    },
-    {
-     "label": "Overcast",
-     "text": "Carry. **+1 Surge:** Also affects one adjacent enemy."
     }
-   ]
+   ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "Also affects one adjacent enemy."
+     }
+    ]
+   }
   },
   {
    "name": "Heat Shimmer",
@@ -330,7 +341,6 @@
     "power",
     "area",
     "focus",
-    "magical",
     "spell"
    ],
    "distance": "6 sq.",
@@ -339,12 +349,14 @@
     {
      "label": "Effect",
      "text": "For 1 round, the Area is **[OT: Obscured]**, and whenever a creature inside it uses an Action that doesn't move it, it takes **[V] 2 Fi** after the Action resolves."
-    },
-    {
-     "label": "Overcast",
-     "text": "Carry, Echo."
     }
-   ]
+   ],
+   "overcast": {
+    "school": [
+     "carry",
+     "echo"
+    ]
+   }
   }
  ]
 }

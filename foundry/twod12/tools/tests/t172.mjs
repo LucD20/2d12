@@ -36,7 +36,6 @@ console.log("Charge disrupted: measured from the end square:", mv.includes("char
 console.log("class window keeps its scroll:", cw.includes("focus({ preventScroll: true })") && cw.includes("content.scrollTop = own"));
 console.log("an Action-only Talent shows its Action:", pv.includes("export const actionOnlyTalent") && !/tal\("Aim"[^\n]*You gain the Aim Action/.test(content), "| granted Actions in full (the Feature card):", src("module/actioncard.mjs").includes('class="ap-grant"'));
 console.log("a choice picked in the class window:", cw.includes("_choiceBlock(") && gr.includes("grantChoices(actor, parent, copy, preset = null)"));
-console.log("Armor Training on the Loadout:", sheet.includes('class="lo-train"'));
 console.log("new tokens: bars always, no rotation:", tw.includes('"prototypeToken.displayBars": bars') && tw.includes('"prototypeToken.lockRotation": true'), "| core rotation off once:", tw.includes("tokenDefaultsV215"));
 console.log("Rally line (v0.0.454: sysLine, the heart):", rally.includes('sysLine("fa-heart-pulse", healLinesHtml('));
 console.log("shortcuts Shift+L and Shift+H:", tw.includes('"lineOfEffect", {') && tw.includes('"coverHeight", {') && loe.includes("export function loeShortcut") && loe.includes("export function heightShortcut"));

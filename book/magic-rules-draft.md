@@ -14,7 +14,7 @@
 
 - A **[Power]** Action with the trait **[Spell]**, one Path and one School, with the rank it needs in each, written on the card's bar: **Fire 1 • Evocation 1**. You need both ranks. [5, 16] **[in]**
 - **A rare spell has more than one Path or more than one School.** You need all its ranks. [144] **[write]** It counts as a spell of each. **[A]**
-- **Every spell is [Magical] by default,** as it has [Handle] and [Incanted]: [Spell] says it, and the cards stop printing it. Subtle doesn't remove it. **[A: Lucas asked, 2026-12-23; Claude says yes]** Chapter 7 already says every spell is Magical; only "every card writes the trait" goes. **[write: 7]**
+- **Every spell is [Magical] by default,** as it has [Handle] and [Incanted]: [Spell] says it, and the cards don't print it (v0.0.945). Subtle doesn't remove it. **[A: Lucas asked, 2026-12-23; Claude says yes]** Chapter 7 already says every spell is Magical; only "every card writes the trait" goes. **[write: 7]**
 - A spell can be a Strike, a Save or neither; its School doesn't decide it. [8] **[write]**
 - **The Paladin's Divine cards are not spells.** Nothing that reads [Spell], a Path or a School reads them. The two meet like any two effects. [12, 94] **[write]**
 

@@ -141,7 +141,6 @@
     "strike",
     "focus",
     "innate",
-    "magical",
     "sorcerer",
     "spell"
    ],
@@ -167,12 +166,23 @@
     {
      "label": "Tier 3",
      "text": "[V] 2d8! + [Mod] + your heat dice Fi."
-    },
-    {
-     "label": "Overcast",
-     "text": "Carry. **+2 Surge:** on a Tier 3, the target also gains Lingering [V] 1d4 Fi (Bo/In)."
     }
    ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 2,
+      "text": "on a Tier 3, the target also gains Lingering [V] 1d4 Fi (Bo/In).",
+      "tiers": [
+       3
+      ],
+      "gives": "Lingering [V] 1d4 Fi (Bo/In)"
+     }
+    ]
+   },
    "foundry": {
     "img": "icons/svg/fire.svg",
     "folder": "Sorcerer",
@@ -185,7 +195,7 @@
       "[V] 2d8! + [Mod] Fi"
      ]
     },
-    "automationNote": "the heat dice (1d6! for each Fireblood stack you held when you cast it; none when Stoke released them into it) are added to Tiers 2 and 3. By hand: its Overcast (not at rank 1)."
+    "automationNote": "the heat dice (1d6! for each Fireblood stack you held when you cast it; none when Stoke released them into it) are added to Tiers 2 and 3; its Overcast, once chosen, is on Tier 3."
    }
   },
   {
@@ -199,11 +209,9 @@
    "traits": [
     "power",
     "save",
-    "ranged",
     "area",
     "focus",
     "innate",
-    "magical",
     "sorcerer",
     "spell"
    ],
@@ -226,12 +234,23 @@
     {
      "label": "Tier 3",
      "text": "[V] [Mod] Fi."
-    },
-    {
-     "label": "Overcast",
-     "text": "Carry. **+2 Surge:** each creature with a Tier 1 also gains Lingering [V] 1d4 Fi (Bo/In)."
     }
    ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 2,
+      "text": "each creature with a Tier 1 also gains Lingering [V] 1d4 Fi (Bo/In).",
+      "tiers": [
+       1
+      ],
+      "gives": "Lingering [V] 1d4 Fi (Bo/In)"
+     }
+    ]
+   },
    "foundry": {
     "img": "icons/svg/explosion.svg",
     "folder": "Sorcerer",
@@ -239,7 +258,7 @@
     "areaCfg": {
      "targets": "all"
     },
-    "automationNote": "the 2 Burst placed within 8, every creature in it saves (Instinct against your Power DC), its damage by Tier with your Power Modifier. By hand: Stoke's dice on it (one creature), its Overcast (not at rank 1)."
+    "automationNote": "the 2 Burst placed within 8, every creature in it saves (Instinct against your Power DC), its damage by Tier with your Power Modifier. By hand: Stoke's dice on it (one creature). Its Overcast, once chosen, is on Tier 1."
    }
   }
  ]

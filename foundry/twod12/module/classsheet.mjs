@@ -142,26 +142,22 @@ const seg = (opts, act, extra = "") => `<span class="is-seg">${opts.map(o => `<b
 
 function glanceHtml(m) {
   const s = m.sys, cls = m.name || "class";
-  const armor = TWOD12.armorTrainings?.[s.armorTraining] ?? s.armorTraining ?? "";
   if (!m.edit) return `<h2 class="is-h">The ${esc(cls)} at a glance</h2>` + ruledHtml([
     { k: "Attributes", html: esc(attrText(s)) },
     { k: "Health", html: `high ${Number(s.healthHigh) || 0}, low ${Number(s.healthLow) || 0}` },
     { k: "Rally", html: String(Number(s.rallyMod) || 0) },
     { k: "Speed Modifier", html: signed(s.speedMod) },
     { k: "Modifiers", html: esc(modText(s)) },
-    { k: "Armor Training", html: esc(armor) },
     ...(m.hook ? [{ k: "Escalation hook", html: esc(m.hook) }] : [])
   ], { wide: true });
   const pairs = attrPairs(s), pairSeg = i => seg(ATTRS.map(k => ({ k, l: A(k), on: [pairs[i]?.a, pairs[i]?.b].includes(k) })), "setPair", `data-pair="${i}"`);
   const order = [{ k: "either", l: "the player's choice" }, { k: "weapon", l: "Arms" }, { k: "power", l: "Power" }].map(o => ({ ...o, on: (s.modOrder || "either") === o.k }));
-  const arm = Object.entries(TWOD12.armorTrainings ?? {}).map(([k, l]) => ({ k, l, on: s.armorTraining === k }));
   return `<h2 class="is-h">The ${esc(cls)} at a glance</h2>` + ruledHtml([
     { k: "Attributes", html: `<span class="is-e">${pairs.map((p, i) => `<span class="is-fld">${i ? "second" : "first"} ${pairSeg(i)}</span>`).join("")}</span>` },
     { k: "Health", html: `<span class="is-e"><label class="is-fld">high ${numHtml("system.healthHigh", s.healthHigh, "High")}</label><label class="is-fld">low ${numHtml("system.healthLow", s.healthLow, "Low")}</label></span>` },
     { k: "Rally", html: stepHtml("system.rallyMod", s.rallyMod, { min: -5, max: 20, label: "Rally" }) },
     { k: "Speed Modifier", html: stepHtml("system.speedMod", s.speedMod, { min: -5, max: 5, label: "Speed Modifier" }) },
     { k: "Modifiers", html: `<span class="is-e">${stepHtml("system.modHigh", s.modHigh, { min: 0, max: 4, label: "the high Modifier" })}${stepHtml("system.modLow", s.modLow, { min: 0, max: 4, label: "the low Modifier" })}<span class="is-fld">the high one is ${seg(order, "setField", `data-field="system.modOrder"`)}</span></span>` },
-    { k: "Armor Training", html: seg(arm, "setField", `data-field="system.armorTraining"`) },
     ...(m.hook ? [{ k: "Escalation hook", html: esc(m.hook) }] : [])
   ], { wide: true });
 }
@@ -208,25 +204,24 @@ function levelHtml(m) {
     + (s.groups ?? []).map(g => `<p class="is-grp sub"><b>${esc(g.name)}</b></p><ul class="is-list">${[...(g.grants ?? []), ...(g.items ?? [])].map((u, i) => cardRow(u, i, `level:${n}:${s.id}:${g.id}`)).join("")}</ul>`).join("")
     + (m.edit ? '<p class="is-mu">Groups are written in the content file.</p>' : "")).join("");
   if (m.edit) {
-    const shared = sharedRows(m.sys, n);
     return `<div class="is-lvpane"><div class="is-dh"><h3>Level ${n}</h3><span class="is-mu">Stage ${stageOf(n)}</span></div>`
       + (gs.length ? gs.map(g => groupEditHtml(m, g)).join("") : `<p class="is-none">The ${esc(m.name || "class")} gives no card at this level.</p><div class="drop-zone is-drop" data-lv="${n}" data-grp="">Drop an Action or a Feature here to start a group</div>`)
-      + opens + `<p class="is-addline"><button type="button" class="is-btn quiet" data-action="addGroup">Add a group</button></p>`
-      + `<p class="is-grp"><b>From the rules every class shares</b></p><dl class="is-slots">${shared.map(r => `<div><dt>${esc(r.k)}</dt><dd>${esc(r.v)}</dd></div>`).join("")}</dl></div>`;
+      + opens + `<p class="is-addline"><button type="button" class="is-btn quiet" data-action="addGroup">Add a group</button></p>` + "</div>";
   }
   const groups = gs.map(g => `<p class="is-grp"><b>${esc(g.title)}</b> <span class="is-mu">${esc(modeWords(g))}</span></p><ul class="is-list">${(g.items ?? []).map((u, i) => {
     const info = m.infos[u] ?? { uuid: u, name: "(missing item)", missing: true }, open = u === m.open;
     return rowHtml(info, { index: i, sel: open, list: `level:${n}:${g.id}` }).replace('data-action="pickRow"', `data-action="openCard" data-uuid="${esc(u)}"`) + (open ? `<li class="is-open">${m.card}</li>` : "");
   }).join("")}</ul>`).join("");
   const empty = gs.length || opens ? "" : tbdHtml("Not written yet.", `The ${m.name || "class"}'s own entry for level ${n} isn't written.`);
-  const shared = sharedRows(m.sys, n);
-  return `<div class="is-lvpane"><div class="is-dh"><h3>Level ${n}</h3><span class="is-mu">Stage ${stageOf(n)}</span></div>${empty}${groups}${opens}`
-    + `<p class="is-grp"><b>From the rules every class shares</b></p><dl class="is-slots">${shared.map(r => `<div><dt>${esc(r.k)}</dt><dd>${esc(r.v)}</dd></div>`).join("")}</dl></div>`;
+  return `<div class="is-lvpane"><div class="is-dh"><h3>Level ${n}</h3><span class="is-mu">Stage ${stageOf(n)}</span></div>${empty}${groups}${opens}` + "</div>";
 }
 
+/** Pure (v0.0.946, Lucas: "complexity should have golden stars"): a run of stars drawn in the sheet's gold, the empty ones faint. */
+export const starsHtml = html => String(html ?? "").replace(/[\u2605\u2606]+/g, run => { const n = (run.match(/\u2605/g) ?? []).length, of = run.length;
+  return `<span class="is-stars" role="img" aria-label="${n} of ${of}">${"\u2605".repeat(n)}${of > n ? `<i>${"\u2605".repeat(of - n)}</i>` : ""}</span>`; });
 /** Pure: the sheet's HTML (in Edit mode the template adds the Description's editor under it). */
 export function classHtml(m) {
-  const rules = !m.edit && m.desc ? `<h2 class="is-h">Class rules</h2><div class="is-prose">${m.desc}</div>` : "";
+  const rules = !m.edit && m.desc ? `<h2 class="is-h">Class rules</h2><div class="is-prose wide">${starsHtml(m.desc)}</div>` : "";
   return `${plateHtml({ name: m.name, kind: "Class", lead: m.flavor, edit: m.edit, canEdit: m.canEdit })}<div class="is-pg">${glanceHtml(m)}${stageHtml(m)}${rules}`
     + `<h2 class="is-h">By level</h2><div class="is-cols lv">${railHtml(m)}${levelHtml(m)}</div></div>`;
 }

@@ -56,7 +56,7 @@ const sa = slab ? JSON.parse(src(`packs/_source/npcs/${slab}`)) : null;
 check("the Stone Slab: solid, breaks at 5", sa?.flags?.twod12?.object?.solid === true && sa.flags.twod12.object.breakAt === 5, sa?.flags);
 const chip = /@Place\[Compendium\.twod12\.npcs\.Actor\.\w+\|in:area\|defense:action\]\{Stone Slab\}/;
 check("Fault Line: 4 sq. Distance, the 3 AP Effect and the Overcast have the button, the 2 AP hasn't", fl.areaCfg.within === 4 && fl.areaCfg.shape === "line" && chip.test(fl.versions.find(v => v.ap === 3).effects)
-  && !/@Place/.test(fl.versions.find(v => v.ap === 2).effects) && chip.test(fl.linesAfter[0].text) && fl.automation === "gold", fl.versions.map(v => v.effects));
+  && !/@Place/.test(fl.versions.find(v => v.ap === 2).effects) && chip.test(fl.overcast.stretches[0].text) && fl.automation === "gold", fl.versions.map(v => v.effects));
 
 console.log(fails ? `${fails} FAILED` : "all ok");
 if (fails) process.exitCode = 1;

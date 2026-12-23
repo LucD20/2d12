@@ -212,9 +212,8 @@ export const ZONE_CTXS = [["none", null], ["ap1", { ap: 1 }], ["ap2", { ap: 2 }]
 /** Damage sources for resistApplies: none (the sheet), the bearer's own with traits, another creature's. */
 export const RESIST_SRCS = [["sheet", null], ["own-fire-spell", { own: true, traits: ["__path:fire", "spell"] }], ["own-fire", { own: true, traits: ["__path:fire"] }], ["own-none", { own: true, traits: [] }], ["other-fire-spell", { own: false, traits: ["__path:fire", "spell"] }]];
 
-/** v0.0.746: Foundry's status list as twod12.mjs registers it ({ id, name }; bleed is named Lingering), for the facts' condition slugs. */
+/** v0.0.746: Foundry's status list as twod12.mjs registers it ({ id, name }), for the facts' condition slugs. */
 export function statusEffects() {
   const src = fs.readFileSync(new URL("module/twod12.mjs", ROOT), "utf8");
-  const names = { bleed: "Lingering" };
-  return [...src.matchAll(/\["([a-z-]+)", CI\(/g)].map(m => ({ id: m[1], name: names[m[1]] ?? m[1].split("-").map(w => w[0].toUpperCase() + w.slice(1)).join("-") }));
+  return [...src.matchAll(/\["([a-z-]+)", CI\(/g)].map(m => ({ id: m[1], name: m[1].split("-").map(w => w[0].toUpperCase() + w.slice(1)).join("-") }));
 }

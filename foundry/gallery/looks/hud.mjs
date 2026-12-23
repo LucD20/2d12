@@ -25,7 +25,7 @@ const act = [
 ];
 const cols = HV.FREQ_ORDER.map(k => ({ key: k, label: HV.FREQ_LABEL[k], fq: FREQ_COLORS[k], lines: act.filter(l => l.freq === k) })).filter(c => c.lines.length);
 const bl = (name, freq, aps) => ln(name, freq, aps.map(a => st(a)));
-const BASIC = [bl("Basic Attack", "atwill", [1]), bl("Charge", "round", [2]), bl("Regrip", "atwill", [1]), bl("Release", "atwill", [0]), bl("Advance", "atwill", [1]), bl("Break Free", "atwill", [1]), bl("Crawl", "atwill", [1, 2]), bl("Evade", "atwill", [1, 2]), bl("Stand", "atwill", [1]),
+const BASIC = [{ ...bl("Basic Attack", "atwill", [1]), dist: "1 sq. · thrown 4 / 8 / 12", pools: "V" }, bl("Charge", "round", [2]), bl("Regrip", "atwill", [1]), bl("Release", "atwill", [0]), bl("Advance", "atwill", [1]), bl("Break Free", "atwill", [1]), bl("Crawl", "atwill", [1, 2]), bl("Evade", "atwill", [1, 2]), bl("Stand", "atwill", [1]),
   bl("Haul", "round", [1, 2, 3]), bl("Relocate", "atwill", [1, 2, 3]), bl("Shove", "round", [1, 2, 3]), bl("Trip", "round", [1, 2]), bl("Interact", "atwill", [1]), bl("Leaning", "atwill", [1]), bl("Shake Off", "atwill", [1]), bl("Steel Yourself", "round", [2, 3])];
 const basicGroups = (TWOD12.hudBasicGroups ?? TWOD12.basicGroups).map(g => ({ label: g.label, lines: g.names.map(n => BASIC.find(l => l.name === n)).filter(Boolean) })).filter(g => g.lines.length);
 const defs = [
@@ -60,7 +60,7 @@ const model = {
   bars: [{ name: "Vigor", cls: "v", left: 17, max: 26, nl: 0 }, { name: "Resolve", cls: "r", left: 12, max: 18, nl: 0 }],
   surge: { value: 2, log: [] }, meta: { speed: 5, reach: 1, sizeNum: 3, sizeShort: "M", sizeName: "Medium", steadiness: 2 },
   conds: S === "entries" ? [{ id: "c1", name: "Prone", pol: "debuff" }] : [{ id: "c2", name: "Shield of Faith", pol: "buff" }],
-  defs, tabs: HV.HUD_TABS_PC.map(([k, label]) => ({ k, label })), tab: q.get("tab") ?? "act", cols,
+  defs, tabs: HV.HUD_TABS_PC.filter(([k]) => k !== "spell" || q.get("tab") === "spell").map(([k, label]) => ({ k, label })), tab: q.get("tab") ?? "act", cols,
   right: { ...right, tiles: [{ hand: "main", name: "Longsword", grip: "Main", group: "swords" }, { hand: "off", name: "Free (Fists)", grip: "Off", free: true }] }
 };
 

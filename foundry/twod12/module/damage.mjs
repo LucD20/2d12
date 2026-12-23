@@ -2,7 +2,7 @@ import { runDamageTriggers } from "./triggers.mjs";
 import { logDamage } from "./damagelog.mjs";
 import { targetLine } from "./actions.mjs";
 import { esc } from "./roll.mjs";
-import { applyEffects, originInfo, applyCondition, applyBoonEffect } from "./effects.mjs";
+import { applyEffects, originInfo, echoRounds, applyCondition, applyBoonEffect } from "./effects.mjs";
 import { absorbGuard, absorbGuardIgnoring, guardBefore, guardAfter, guardIgnoreN, guardIgnoredLabel } from "./guard.mjs";
 import { sysLine } from "./sysmsg.mjs";
 const SOCKET = "system.twod12";
@@ -70,8 +70,9 @@ export async function applyToActor(actor, a, opts = {}) {
       // v0.0.885 (Lucas, Ash Cult playtest: Shield of Faith's half was in no class card's column, Durnik "Prevented" nothing): a half is a
       // reduction another creature's card made (opts.report, read by the Encounter Log as the others)
       const halfMod = (off, by, uuid) => { if (off > 0 && opts.report) (opts.report.mods ??= []).push({ kind: "reduce", half: true, label: by || "Half", v: off, ...(uuid ? { byUuid: uuid } : {}) }); };
-      if (r.vigorHalf) { const off = M.halveHeld(a, ["B"]); cuts.push({ uuid: r.vigorUuid, name: r.vigorBy, v: off, how: "halfVigor" }); halfMod(off, r.vigorBy, r.vigorUuid); if (off) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-halved", `<b>${esc(actor.name)}</b> takes <b>half</b> of the Vigor damage${r.vigorBy ? ` (${esc(r.vigorBy)})` : ""}: <b>${off}</b> turned away.`, "fxm") }); }
-      if (r.half) { const off = M.halveHeld(a); cuts.push({ uuid: r.halfUuid, name: r.halfBy, v: off, how: "half" }); halfMod(off, r.halfBy, r.halfUuid); if (off) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-halved", `<b>${esc(actor.name)}</b> takes <b>half</b> of the damage${r.halfBy ? ` (${esc(r.halfBy)})` : ""}: <b>${off}</b> turned away.`, "fxm") }); }
+      // v0.0.948 (Lucas): no chat line of its own ("takes half of the damage: 3 turned away"): the Reactions message says it (cuts, noteLanded)
+      if (r.vigorHalf) { const off = M.halveHeld(a, ["B"]); cuts.push({ uuid: r.vigorUuid, name: r.vigorBy, v: off, how: "halfVigor" }); halfMod(off, r.vigorBy, r.vigorUuid); }
+      if (r.half) { const off = M.halveHeld(a); cuts.push({ uuid: r.halfUuid, name: r.halfBy, v: off, how: "half" }); halfMod(off, r.halfBy, r.halfUuid); }
     } catch (e) { console.warn("twod12 | moment", e); }
   }
   const d = actor.system.damage, upd = {}, early = {};
@@ -339,7 +340,7 @@ async function runAfterDamage(f, targets) {
 
 /** v0.0.742 (the Effects engine, Stage 6): the origin a damage card's effects are applied with, and their context (the card's Action, the Tier, its
  *  AP and traits when the card kept them). oneTier: the Tier all the creatures got, else 0; tierOf: one creature's (a row, else a target). */
-const cardOrigin = (f, tier) => ({ ...originInfo(f.originUuid), srcName: f.name ?? "", escalation: !!f.escalation, ...(Number.isFinite(f.originMod) ? { mod: f.originMod } : {}),
+const cardOrigin = (f, tier) => ({ ...originInfo(f.originUuid), ...echoRounds(f.echo), srcName: f.name ?? "", escalation: !!f.escalation, ...(Number.isFinite(f.originMod) ? { mod: f.originMod } : {}),
   cause: { actionName: f.name ?? "", tier: Number(tier) || 0, ap: f.ap ?? null, traits: [...(f.traits ?? [])] } });
 const oneTier = list => { const ts = [...new Set((list ?? []).map(t => Number(t?.tier) || 0))]; return ts.length === 1 ? ts[0] : 0; };
 const tierOf = (f, uuid) => Number((f?.rows ?? []).find(r => r.uuid === uuid)?.tier ?? (f?.targets ?? []).find(t => t.uuid === uuid)?.tier) || 0;

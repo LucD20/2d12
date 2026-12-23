@@ -33,10 +33,10 @@ export const cleanLabel = (name, targetName = "") => {
 };
 
 /** "Word of Radiance is not a Strike" (bonus.mjs bonusesNotNow) → "Not this Action: not a Strike". */
-export const notThisWhy = (why, name = "") => {
+export const notThisWhy = (why, name = "", { used = false } = {}) => {   // used (v0.0.950): the source's own word that it was used this round
+  if (used) return "Not now: already used this round";
   const w = String(why ?? "").trim();
   if (!w) return "Not this Action";
-  if (/already used this round/i.test(w)) return "Not now: already used this round";
   const rest = name ? w.replace(new RegExp(`^${reEsc(name)}\\s+is\\s+`, "i"), "") : w;
   return `Not this Action: ${rest.replace(/^this Action is\s+/i, "")}`;
 };
@@ -45,7 +45,7 @@ export const notThisWhy = (why, name = "") => {
  * "Your roll": the chips the roll dialog would show by itself for this Action, about you only (Cover, Flanking, the target's own effects and
  * Defense stay in the dialog). src (gathered by actioncard.mjs from the dialog's own sources):
  *   mods: modifierList(actor, traits, []) — { id, name, boons, banes, match, predicate, naWhy }; ids with "|" (one target's) are left out
- *   doom: "Unconscious" / "Untrained armor" / ""      exhausted: N
+ *   doom: "Unconscious" / ""      exhausted: N
  *   steps: { empowered: [{ name, n }], enfeebled: [...] }   (damageSteps without a target)
  *   bonuses: [{ effect, dmg, sub }]   (collectBonuses on Tiers 1-3, without a target)
  *   notNow: [{ effect, why }]   (bonusesNotNow)        name: the Action's name (to shorten the reasons)
@@ -58,7 +58,7 @@ export function rollStripChips({ mods = [], doom = "", exhausted = 0, steps = {}
     const boon = (m.boons ?? 0) >= (m.banes ?? 0) && m.boons > 0, n = boon ? m.boons : m.banes;
     const label0 = cleanLabel(m.name), label = n > 1 && !/\d/.test(label0) ? `${label0} ×${n}` : label0;
     const pred = String(m.naWhy || m.predicate || "").trim();
-    out.push({ kind: boon ? "boon" : "bane", label, applies: !!m.match, why: m.match ? `${n} ${boon ? "Boon" : "Bane"}${n === 1 ? "" : "s"}${pred ? `: ${pred}` : ""}` : notThisWhy(pred ? `${pred}` : "", name) });
+    out.push({ kind: boon ? "boon" : "bane", label, applies: !!m.match, why: m.match ? `${n} ${boon ? "Boon" : "Bane"}${n === 1 ? "" : "s"}${pred ? `: ${pred}` : ""}` : notThisWhy(pred ? `${pred}` : "", name, m), used: !!m.used });
   }
   if (doom) out.push({ kind: "doom", label: doom, applies: true, why: `${doom}: all your Rolls are Doomed` });
   const exh = Math.max(0, Math.trunc(Number(exhausted)) || 0);
@@ -74,9 +74,11 @@ export function rollStripChips({ mods = [], doom = "", exhausted = 0, steps = {}
   for (const b of notNow) {
     if (seen.has(b.effect)) continue;
     seen.add(b.effect);
-    out.push({ kind: "pass", label: b.effect, applies: false, why: notThisWhy(b.why, name) });
+    out.push({ kind: "pass", label: b.effect, applies: false, why: notThisWhy(b.why, name, b), used: !!b.used });
   }
-  return out;
+  // v0.0.948 (Lucas: "Why for tobin is always showing: Noisy (faded), Dirty Fighting"): a rule made for other Actions isn't on this one's card; what
+  // could apply to it and was used this round stays struck (v0.0.950: by the source's `used`, not the reason's words)
+  return out.filter(c => c.applies || c.used);
 }
 
 /** The roll's Modifier as the strip writes it: "Signature +2", "Power −1" (rollSource's chip: "Signature Modifier"). */

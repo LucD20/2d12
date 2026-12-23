@@ -1148,6 +1148,14 @@
 .twod12-type .is-sheet .is-tbd { margin: 0 0 10px; padding: 5px 10px; border-left: 3px solid var(--ui-warn-border); background: var(--ui-warn-bg); color: var(--ui-warn-ink); font-size: 12.5px; }
 .twod12-type .is-sheet .is-h { margin: 12px 0 4px; padding-bottom: 2px; border-bottom: 1px solid var(--ui-rule-gold); font: 700 15px/1.25 var(--ui-font-display); font-variant: small-caps; letter-spacing: 0.03em; color: var(--ui-gold); }
 .twod12-type .is-sheet .is-prose { max-width: 68ch; }
+/* v0.0.946: a Class's rules as wide as its tables; their headings plain words, not the old stylesheet's bar */
+.twod12-type .is-sheet .is-prose.wide { max-width: none; line-height: 1.5; }
+.twod12-type .is-sheet .is-prose > :first-child { margin-top: 4px; }
+.twod12-type .is-sheet .is-prose p { margin: 0 0 8px; }
+.twod12-type .is-sheet .is-prose ul { margin: 0 0 8px; padding-left: 18px; }
+.twod12-type .is-sheet .is-prose h3 { display: block; margin: 12px 0 3px; padding: 0; border: 0; background: none; font: 700 14px/1.3 var(--ui-font-display); color: var(--ui-ink); }
+.twod12-type .is-sheet .is-stars { color: var(--ui-gold); font-size: 15px; letter-spacing: 1px; line-height: 1; }
+.twod12-type .is-sheet .is-stars i { font-style: normal; color: var(--ui-border); }
 .twod12-type .is-sheet .is-desc prose-mirror { min-height: 12rem; }
 
 /* v0.0.659: the Class sheet (classsheet.mjs; foundry/mockups/folk-class-sheets/class.html): the choices side by side, the Stage table, the level rail */
@@ -1157,9 +1165,9 @@
 .twod12-type .is-sheet .is-seg button:first-child { margin-left: 0; border-radius: var(--ui-radius-sm) 0 0 var(--ui-radius-sm); }
 .twod12-type .is-sheet .is-seg button:last-child { border-radius: 0 var(--ui-radius-sm) var(--ui-radius-sm) 0; }
 .twod12-type .is-sheet .is-seg button:hover { background: var(--ui-hover); }
-.twod12-type .is-sheet .is-seg button.on { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); font-weight: 600; position: relative; }
+.twod12-type .is-sheet .is-seg button.on { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); -webkit-text-stroke: 0.35px currentColor; /* v0.0.948: bold with no change of width */ position: relative; }
 .twod12-type .is-sheet table.is-st { width: 100%; border-collapse: collapse; margin: 4px 0 0; font-size: 12.5px; background: transparent; border: 0; }
-.twod12-type .is-sheet table.is-st tr { background: transparent; }
+.twod12-type .is-sheet table.is-st :is(thead, tbody, tr, th, td) { background: transparent; text-shadow: none; }   /* v0.0.946: Foundry tints every table heading purple */
 .twod12-type .is-sheet table.is-st th, .twod12-type .is-sheet table.is-st td { padding: 4px 8px; text-align: left; vertical-align: baseline; border-bottom: 1px solid var(--ui-hairline); }
 .twod12-type .is-sheet table.is-st th:first-child { padding-left: 0; }
 .twod12-type .is-sheet table.is-st thead th { font-weight: 700; color: var(--ui-ink); border-bottom: 1px solid var(--ui-rule-gold); white-space: nowrap; }
@@ -1180,7 +1188,7 @@
 .twod12-type .is-sheet a.is-lv.sel { background: var(--ui-panel-2); box-shadow: inset 3px 0 0 var(--ui-gold); }
 .twod12-type .is-sheet .is-lvpane { min-width: 0; }
 .twod12-type .is-sheet .is-lvpane > .is-dh { justify-content: flex-start; align-items: baseline; gap: 10px; border-bottom: 1px solid var(--ui-hairline); padding-bottom: 3px; }
-.twod12-type .is-sheet .is-dh h3 { margin: 0; border: 0; font: 700 18px/1.2 var(--ui-font-display); color: var(--ui-ink); }
+.twod12-type .is-sheet .is-dh h3 { margin: 0; padding: 0; border: 0; background: none; font: 700 18px/1.2 var(--ui-font-display); color: var(--ui-ink); }
 .twod12-type .is-sheet .is-dh .is-act { margin-left: auto; }
 .twod12-type .is-sheet .is-grp { display: flex; gap: 8px; align-items: baseline; margin: 9px 0 2px; font-size: 12.5px; }
 .twod12-type .is-sheet .is-grp b { color: var(--ui-ink); font-size: 13px; }
@@ -1321,6 +1329,16 @@
   padding-bottom: 4px;
   margin-bottom: 4px;
   border-bottom: 1px solid var(--ui-rule-gold);
+}
+.twod12-type .twod12.acard.d2.st .st-ranks {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ui-gold);
+  margin-bottom: 2px;
+}
+.twod12-type .twod12.acard.d2.st .st-l .st-ov + .st-ov {
+  display: block;
+  margin-top: 2px;
 }
 .twod12-type .twod12.acard.d2.st .st-dot {
   font-style: normal;
@@ -1852,7 +1870,7 @@
 .twod12-type .application.crwin .seg button:first-child { margin-left: 0; border-radius: var(--ui-radius-sm) 0 0 var(--ui-radius-sm); }
 .twod12-type .application.crwin .seg button:last-child { border-radius: 0 var(--ui-radius-sm) var(--ui-radius-sm) 0; }
 .twod12-type .application.crwin .seg button:hover { background: var(--ui-hover); }
-.twod12-type .application.crwin .seg button[aria-pressed="true"] { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); font-weight: 600; position: relative; }
+.twod12-type .application.crwin .seg button[aria-pressed="true"] { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); -webkit-text-stroke: 0.35px currentColor; /* v0.0.948: bold with no change of width */ position: relative; }
 .twod12-type .application.crwin .seg button[aria-pressed="true"] .vig, .twod12-type .application.crwin .seg button[aria-pressed="true"] .res { color: inherit; }
 /* the folk and class lists (the rail), a list beside one open card */
 .twod12-type .application.crwin .two-c { display: grid; grid-template-columns: 178px minmax(0, 1fr); gap: 0 16px; align-items: start; }

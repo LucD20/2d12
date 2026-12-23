@@ -1,5 +1,5 @@
 // v0.0.898: Pure magic rank & Overcast engine (book/rules-src/10-magic.md).
-// Parses spell rank strings ("Fire 1 • Evocation 1"), Overcast prose lines ("Carry, Echo, Safe. **+1 Surge:** ..."),
+// Parses spell rank strings ("Fire 1 • Evocation 1"), reads a spell's Overcast (system.overcast: data since v0.0.952),
 // computes rank eligibility & stretch slots, shifts Carry distances/range bands, and defines class magic allowances.
 import { TWOD12 } from "./config.mjs";
 import { rankOfMastery } from "./roundrules.mjs";
@@ -48,36 +48,27 @@ export function formatSpellRanks(ranks) {
   return [...(r.paths ?? []), ...(r.schools ?? [])].map(x => `${x.label} ${x.rank}`).join(" · ");
 }
 
-/** Pure: parses a spell's Overcast line text ("Carry, Echo, Safe. **+1 Surge:** ...") into { school: ["carry",...], path: [{ id, surge, text }] }. */
-export function parseOvercast(text) {
-  const src = String(text ?? "").trim();
-  if (!src) return { school: [], path: [] };
-  const school = [];
-  // Extract standard School stretches from the text before the first "+N Surge:" (or whole string if none)
-  const firstPathIdx = src.search(/(?:\*\*)?\+\s*\d+\s*Surge\s*:/i);
-  const head = firstPathIdx >= 0 ? src.slice(0, firstPathIdx) : src;
-  for (const k of ["carry", "echo", "safe"]) {
-    if (new RegExp(`\\b${k}\\b`, "i").test(head)) school.push(k);
-  }
-  const path = [];
-  if (firstPathIdx >= 0) {
-    const tail = src.slice(firstPathIdx);
-    const re = /(?:\*\*)?\+\s*(\d+)\s*Surge\s*:(?:\*\*)?\s*([\s\S]*?)(?=(?:\*\*)?\+\s*\d+\s*Surge\s*:|$)/gi;
-    let m, idx = 0;
-    while ((m = re.exec(tail)) !== null) {
-      const surge = Math.max(1, Math.trunc(Number(m[1]) || 1));
-      const desc = m[2].replace(/\*\*/g, "").trim();
-      if (desc) path.push({ id: `path:${idx++}`, surge, text: desc });
-    }
-  }
-  return { school, path };
+/** Pure (v0.0.952): a spell's Overcast as the roll window reads it: { school: ["carry", ...], path: [{ id, surge, text, tiers, gives }] }. */
+export function overcastOfAction(actionOrSys) {
+  const ov = (actionOrSys?.system ?? actionOrSys)?.overcast ?? {}, have = new Set(ov.school ?? []);
+  return { school: Object.keys(SCHOOL_STRETCHES).filter(k => have.has(k)),
+    path: (ov.stretches ?? []).map((s, i) => ({ id: `path:${i}`, surge: Math.max(1, Math.trunc(Number(s.surge)) || 1), text: s.text ?? "", tiers: [...(s.tiers ?? [])], gives: s.gives ?? "" })) };
 }
 
-/** Pure: finds and parses the Overcast line from an Action's `linesAfter` array. */
-export function overcastOfAction(actionOrSys) {
-  const s = actionOrSys?.system ?? actionOrSys ?? {};
-  const row = (s.linesAfter ?? []).find(l => /^overcast$/i.test(String(l?.label ?? "").trim()));
-  return row ? parseOvercast(row.text) : { school: [], path: [] };
+/** Pure: the card's Overcast line, a row each: ["Carry, Echo.", "+1 Surge: ..."] (the book's cards.py writes the same; each face draws the price bold). */
+export function overcastRows(actionOrSys) {
+  const ov = overcastOfAction(actionOrSys);
+  return [...(ov.school.length ? [`${ov.school.map(k => SCHOOL_STRETCHES[k].name).join(", ")}.`] : []), ...ov.path.map(p => `+${p.surge} Surge: ${p.text}`)];
+}
+
+/** Pure (v0.0.945): the Version with what the chosen stretches give ({ tiers, gives }) written on their Tiers, so it shows, waits for the damage and
+ *  applies as the card's own Tier text does. The same Version when none gives anything to a Tier. */
+export function withStretches(version, stretches) {
+  const add = {};
+  for (const s of stretches ?? []) if (s?.gives) for (const n of s.tiers ?? []) (add[`x${n}`] ??= []).push(s.gives);
+  if (!version || !Object.keys(add).length) return version;
+  const own = k => { const x = String(version[k] ?? "").trim(); return /^no effect\.?$/i.test(x) ? "" : x.replace(/\.$/, ""); };
+  return { ...version, ...Object.fromEntries(Object.entries(add).map(([k, g]) => [k, [own(k), ...g].filter(Boolean).join("; ")])) };
 }
 
 /** Pure: checks whether an actor's ranks meet a spell's required ranks and computes available Overcast stretch slots. */
@@ -143,7 +134,7 @@ export function overcastState(overcast, elig, { pickedSchool = [], pickedPath = 
   const pathRows = pathList.map(p => {
     const on = pSet.has(p.id);
     const why = on ? "" : whyNot({ first: firstPath, used: usedPath, slots: elig.pathSlots, word: "Path" }, p.surge);
-    return { id: p.id, kind: "path", name: firstPath?.label ?? "Path", surge: p.surge, desc: p.text, on, disabled: !on && Boolean(why), why,
+    return { id: p.id, kind: "path", name: firstPath?.label ?? "Path", surge: p.surge, desc: p.text, html: p.html ?? "", on, disabled: !on && Boolean(why), why,
       rankLabel: firstPath ? `${firstPath.label} ${firstPath.rank + 1}` : "" };
   });
 

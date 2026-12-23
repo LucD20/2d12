@@ -2,9 +2,58 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.943**. Tests: `node tools/tests/run.mjs` (617 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.952**. Tests: `node tools/tests/run.mjs` (625 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+
+## LUCAS'S SECOND REPORT ON v0.0.943, AND THE HARDCODING CHECK (2026-12-23; v0.0.950, `pack-magic-fixes`; not tried in Foundry)
+
+- [x] **(v0.0.950)** **n883: "It didnt show her picture (to identify the hex) and extend didnt work":** the effects of every Save that deals no damage were applied without their cause (Action, Tier, AP, traits). `giveSaveTier` passes it now. t638.
+- [x] **(v0.0.950)** **n831: "the foundry ruler still showed 2sq":** Foundry's ruler shows Cuir Bouilli's first square free (`move.mjs hardStep`, `shown`; `moverules.mjs freeSquare`). The payment is unchanged. t558.
+- [x] **(v0.0.950)** "Your roll" reads the source's `used`, not the words of its reason (`cardview.mjs rollStripChips`). Ragde and the other seven level 1 PCs show nothing struck before a use. t638.
+- [x] **(v0.0.950)** The base for a stat's color (`baseOnly`, `isGearSource`) is written in `EFFECTS-PROTOCOL.md`, Stacking.
+- [x] **(v0.0.952)** **Echo didn't lengthen what a Tier or a Save gives:** its rounds go with the use (`action.echo`, the Save's `cfg.echo`, the damage's `echo`) to every sender of effects (`effects.mjs echoRounds`). Crooked Step and Frays of Sleep tried by code with 0, 1 and 2 Echoes. t640.
+
+### A SPELL'S STRETCHES AS DATA (Lucas, 2026-12-23: "Build step 1 & Echo")
+
+- [x] **(v0.0.952)** **Step 1, the field:** an Action has `overcast: { school: [carry, echo, safe], stretches: [{ surge, text, tiers, gives }] }`. `tiers` are the Tiers it adds to; `gives` is the Effect or button it adds there. Its source is the book's card files; `cards.py` and `magic.mjs overcastRows` write the line from it. The sheet edits it.
+- [ ] **Step 2, rules on a stretch (when the next spells are written; needs Lucas's go):** a stretch may hold `rules[]`, counted for that cast only (the same rule types as an Effect's). That covers "Also ignores Medium Cover" by itself. It needs one extension: the chosen stretches as a source of rules during the use.
+- **Still by hand after both:** a stretch that adds a target (Fire Bolt) or places a second object (the Stone Slab).
+- [ ] **Burning Ground's stretch by hand:** "a creature the fire affects" names no Tier, so its Lingering is a button to click.
+
+## LUCAS'S NOTES ON v0.0.943 (2026-12-23; v0.0.948, `pack-magic-fixes`; not tried in Foundry)
+
+- [x] **(v0.0.948)** A card's text selects and only the title drags; "Your roll" without what can't apply, with the weapon in hand read (Dirty Fighting was always struck); no color from worn or wielded items, Effects and Conditions keep theirs; the painted pictures on the token; no "turned away" line; the Class sheet's shared rows and the New character window's Armor Training gone; its buttons keep their width. t636, n948-*.
+- [x] **(v0.0.950)** Armor Training removed everywhere (Lucas: "remove Armor Training everywhere else too"): the class field, the Class sheet, the level-up window, the Build tab, the untrained-armor checks. t638.
+
+## THE TEST CHECKLIST, EASIER TO RUN (Lucas, 2026-12-23: "lets make the checklist better"; v0.0.947 and v0.0.949, `pack-checklist-pairs`; not tried in Foundry)
+
+- [x] **(v0.0.947)** **"'Do' and the 'Expect' arent 'synced'":** every test is steps, each Do with its own Expect; the format is at the head of `to-test.md`, the tool refuses the old one.
+- [x] **(v0.0.949)** **"100+ is quite a bit at once and I feel there is a better way":** Lucas picked "Short runs" (`foundry/checklist-plan.md`; the research: `book/research/manual-testing.md`): 3 runs of at most 12, a watch list by creature, and 47 checks by code.
+
+## FOUND BY THE HEADLESS TESTS (2026-12-23, v0.0.949; Lucas: "Fix them"; all fixed, v0.0.950 and v0.0.951, `pack-checklist-pairs`; not tried in Foundry)
+
+A new one goes in t637's `KNOWN`, red on purpose, until its fix takes its line out.
+
+- [x] **(v0.0.951)** **A class with fixed Modifiers couldn't be created by its choices (n936-classes):** `createwin.mjs crMissing` asks which Modifier is Arms only where the class lets the player choose (`picksLead`): not the Weaponmaster, the Sorcerer or the Witch. t639.
+- [x] **(v0.0.950)** **Borrowed Pace left its target at once (n937-woven):** a Save's effects now keep their cause (`inline.mjs giveSaveTier`), so `enforceExclusivity` sees one use.
+- [x] **(v0.0.951)** **Two Gates at once (n936-gate-spells):** `enforceExclusivity` spares the same use's Effect on another creature only (Borrowed Pace's pair), never one on the creature that gets the new one. t639.
+- [x] **(v0.0.951)** **A free Evade on a turn that starts with 0 AP (n938-zero-ap):** `useAction` asks `zeroApTurn` before anything else happens, so the click is refused before the roll window and the Setup.
+- [x] **(v0.0.951)** **A spent Follow-Through still showed in the next roll window (n936-weaponmaster):** `newAction` (`rulequery.mjs activeEntries`) leaves out the Effects that end when a new Action starts: the window's Boons, dice and Empowered, the Speeds (it was `speedmods.mjs`'s own check). Found with it: Weapon Infusion (Thrown) gave a second Blast its Distance too; fixed the same way. t639.
+- [x] **(v0.0.951)** **Carry twice showed +2 squares in the roll window (n937-overcast-cap):** `rolldlg.mjs` passes `ov.carry` to `applyCarryDistance`.
+
+## LUCAS'S NOTES ON THE GATES, THE SPELLS TAB AND THE LIGHT THEME (2026-12-23; v0.0.946, `pack-magic-fixes`; not tried in Foundry)
+
+- [x] **(v0.0.946)** A Gate's Actions hidden from the sheet's and the HUD's lists until the Gate is active: `usage.mjs stanceHidden` reads the Action's own `limits` rule (`blocksActions` on its own name with `{ not: "self:effect:..." }`), so a later stance needs only that rule. Living Stone got the rule. The inactive Gate's spells stay on the Spells tab, refused on use. t635, n946-gates.
+- [x] **(v0.0.946)** A PC's spells on the Spells tab only (by Frequency), and a Spells tab on the HUD; Reaction spells stay with the Reactions, an NPC's spells with its Attacks. n946-spells.
+- [x] **(v0.0.946)** The Class sheet: the rules' text at full width, plain sub-headings, gold stars, no purple table heading. The Kineticist's text says one spell for each Gate, as the book does (it said three). n946-class.
+- [x] **(v0.0.946)** The light theme, five causes: a type's default ignored since v0.0.942; that default shared with other systems (inferred); a sheet's saved theme not followed until reopened; color rules that read the page's scheme and not the window's; text and bars with no scheme of their own. Check: `gallery/looks/nested.mjs`. n846-light.
+
+## LUCAS'S NOTES ON SPELLS (2026-12-23; v0.0.945, `pack-magic-fixes`; not tried in Foundry)
+
+- [x] **(v0.0.945)** The HUD's right-click card shows a spell's Path and School; a stretch's button in the roll dialog; Bleed renamed Lingering (key, status id, icon files); a stretch that names a Tier is on that Tier's line and applies with it; no spell prints [Magical]; one line for each stretch. t634.
+- [x] **(v0.0.945, the cause inferred)** Compendium sheets in Light: Item sheets still followed the type's default theme (`core.sheetThemes` `defaults`); v0.0.942 had fixed only the characters' (`theme.mjs followScheme`). n945-compendium-theme.
+- [ ] **A stretch that names no Tier is still by hand:** Burning Ground's Lingering, Fire Bolt's second target, the Witch's (its button or the text is on the chat card).
 
 ## LUCAS'S REPORT ON v0.0.923 (2026-12-23; v0.0.942; not tried in Foundry)
 
@@ -434,7 +483,7 @@ In work order. All 8 built in v0.0.726 (Lucas: "Apply all 8 in order"); not trie
 - [x] **(v0.0.781: the audit of v0.0.771-780, four Fable auditors; Lucas: "Fix all as v0.0.781"; t534)** The same card again renews it (a tie no longer covers; Guard given again); a Speed bonus before halving, a penalty with the reductions; auto-started moves, a dragged Advance, Evade's label and Crawl's warning use their Action's Speed; Reactions' and "after they use" rules' `action:name` reads the Rules name; token numbers kept in roll chips; a faint instance gets no disc; @Boon carries its card's slug; Noisy no longer reaches Sneak.
 - [x] **(v0.0.793: the 17 armors as `rules[]` (`tools/content.mjs armorDoc`), the generic shells, the four armor Reactions and the armor's Actions link out, the pregens' armor (Lucas's decision 7); P3 facts `X:engaged`, `user:flanks`, a roll's `user:ally` / `enemy` through map gates (`mapfacts.mjs`); P4 `limits` spaceBlocksEnemies and firstSquareOnly, the stat `sizeRank` (`rulequery.mjs sizeRankAgainst`); P5 a gained weapon property (`fists.mjs gainedProps`); t548)** **P3 to P5 and the 17 armors** (`foundry/armor-pass-plan.md`).
 - [x] **The armor pass, what is left** (`foundry/armor-pass-plan.md` 2.3, step 3): **(v0.0.850: Drop Prone and Grab's `fx` built, Gold; v0.0.854: the willing rule's two chips, "Willing target" (Favored) on a roll and "I want to fail" (Doomed) on a Check or a Save)**. Foot Combat keeps "made by an enemy": the willing chip is offered only for the roller's side, where the harness never counts.
-- [ ] Armor Training's dead field (`armorTraining`, `foundry/armor-pass-plan.md` 1.2 item 6) still shows "armor heavy" in some test lines.
+- [x] **(v0.0.950)** Armor Training's dead field (`armorTraining`) is gone, from the classes too.
 - [ ] **An NPC's items change nothing** (Lucas, 2026-12-15, decided: "No, no wearing armor or items and it doesnt change a thing. Only special weapons and armors that have activations, like shields, but their numbers dont affect the NPC sheet"): `passives.mjs` must read no NPC item's own rules or numbers (armor, weapon, gear); an NPC's item can still give it an Action (a shield's activation), whose own text applies. Not built.
 - [ ] **The Item name** (book 2026-12-15, Lucas: "items add up to +2 but stay outside the cap of 4"): an item's bonus (a shield, a ring, an armor's passive) counts as named `item` in `fxrules.mjs bonusTotal` (+2 a value) and outside the 4 (`defense.mjs`, `speedmods.mjs`, Steadiness). Not built.
 - [x] **(v0.0.793: every movement reads its Speed when it starts and keeps the squares left in its flags (`move.mjs moveDistance`, `freeMove` / `moveLeft`); a token's move re-prepares the creatures whose stats read Engaged, `mapfacts.mjs refreshEngaged`, so the next Advance reads the Speed as it stands)** **A Speed read when the movement starts** (book, Chapter 3, 2026-12-15): Buff Coat's "while you aren't Engaged" holds for the whole movement as it stood at its start. Check `move.mjs` reads the Speed once per movement when the armors are built.
@@ -1111,7 +1160,7 @@ The book: `rules-src/12-paladin.md`, the cards in `book/cards/stage0/paladin.jso
 - **Items and economy (book/items-economy.md, designed 2026-11-06, not in the book yet; its own pack after the book):** Part 1 needs: the Bind trait on items and a bound count (Stage + 1) on the sheet; consumables with a Usage field, the Belt (3 slots; Usage -1, minimum 1 AP; filled on a Breather; retrieving from an ally); healing potions once per Sleep; Upkeep paid on the Sleep button; a Dulled flag that turns an item off. Part 3: coins (CC, SC, GC) on the actor; a Loot line on NPCs (lots by role, valued by the NPC's level); loot lots as items with a type and weight; a sell dialog with the town's multipliers (and the optional quick-sell). Part 3 towns: a Town (a Journal page or item) with Level, Tags, Poor, Purse (spent by sales, refilled weekly), Safe, Services, Special Wares; the **Town Visit** buttons (sell, buy, Supplies, pay Upkeep, Rest, Services; Lucas: this needs the Foundry implementation). Part 4: the paper doll (armor, up to 4 weapons and shields counting the hands, the Bind items), the Belt row, the pack as a grid of Load squares (10 + 2 x Body; colored by loot type, red past the Load, Speed -2), a Supplies field spent by the Sleep button with the Rough Day count, a mule. Chat lines through sysmsg.mjs.
 - [x] **(closed in the backlog audit, 2026-11-19: superseded: the book changed. Every weapon unlocks at the same Mastery (15-gear.md), the group floor is half and built (mastery.mjs), "1 Mastery with one weapon", no Expert 8 / Master 15; the Weapon Group field built in v0.0.343; the 17 weapons and their Techniques are deprecated placeholders. A weapon group's redesign is its own record, the bows' way)**  **D2 is in the book (2026-10-31, defaults; archive/book-drafts/gear-d2.md), for X:** per-weapon Mastery (a weapon field: the Mastery its Technique needs, 3 / 4 / 5; today TECHNIQUE_AT = 3 for all), a Weapon Group field (8 groups) and the floor of a third of the best in the group, **1 Mastery per group per encounter** (mastery.mjs masteryAfterRoll), the steps **8 Expert** (Interact free once a turn for that weapon) and **15 Master** (from level 8: one more [W] on that weapon's Actions; STEP_TEXT), **the 17 weapons and 14 new Weapon Techniques** in content.mjs (15-gear.md), the Gun trait and Firearm property (done in v0.0.208: the trait, the property, a Weapon Action with a Firearm at range is Gun). Still to design: Skills (D3), Magic (D4), armor and shields.
 - [x] **(closed in the backlog audit, 2026-11-19: superseded: the Talents are set aside (book/rules-src/set-aside/; foundry/deprecated/))**  Magic Talents (raw and primal).  (Content)
-- [ ] Cones and Lines wider than 1 square, when the book writes them (the Line: v0.0.214; Bursts: v0.0.176).  (Areas)
+- [ ] **(PARTLY, v0.0.953: the Area height window shows a Cone, `areageom.mjs inCone`; left: a card's Cone, placed on the map)** Cones and Lines wider than 1 square, when the book writes them (the Line: v0.0.214; Bursts: v0.0.176).  (Areas)
 - [x] **(v0.0.513: the Hide package: Hide, Sneak, Seek, Point Out, per-creature Hide states, `hide.mjs`)** Hide: the rules are not written. A creature that hides gets the **Unsensed** status (the GM puts it on): that is what stops it making noise, so there is no Hiding status.  (Senses and terrain)
 - [x] **(closed in the backlog audit, 2026-11-19: superseded: both are old Archer cards ("Archer (old cards)"); the redesigned Archer has neither)**  Archer: **Patient Hunter** (needs to know whether you left your square since your last turn) and **Hunter's Focus' damage reduction** (still text).  (Content)
 - [ ] **(PARTLY, v0.0.931: placing a Burst, an Emanation or a Line checks height (`areaplace.mjs`); left: movement cost, and an area that stays on the map, which has no height: a creature flying over or inside it counts by its square alone)** **Elevation in movement and in the squares an area covers** (v0.0.162 counts it only between creatures).  (Areas)

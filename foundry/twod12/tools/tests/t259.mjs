@@ -1,6 +1,6 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t259.mjs)
 // v0.0.414 (pack "Advance is one piece"; book, Chapter 3, Chapter 6, Chapter 8): an Advance is one piece (another Action ends it, one Interact fits
-// inside the Advance Action), Bleed is renamed Lingering (the key stays bleed), and the Basic Action Shake Off ends it (a Save: Tier 3 ends it, Tier 2
+// inside the Advance Action), Bleed is renamed Lingering (its key since v0.0.945), and the Basic Action Shake Off ends it (a Save: Tier 3 ends it, Tier 2
 // halves this turn's damage and then ends it).
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -28,12 +28,12 @@ console.log("wired: spendAP (not for a Reaction):", combat.includes("upd = !reac
   "| the Action's Basic key:", act.includes("kind: basicKey ?? \"\" })"), "| the hands' Interact:", pc.includes('spendAP(actor, 1, "Interact", { kind: "interact" })'),
   "| a drag that pays AP is the Advance Action:", mv.includes("...(spent && !useEvade ? { [`flags.${F}.advOwn`]: true, [`flags.${F}.advInteract`]: false } : {})"));
 
-console.log("--- Lingering (the key stays bleed)");
+console.log("--- Lingering (its key too, v0.0.945)");
 const C = await import(ROOTURL + "tools/content.mjs");
 const L = C.docs.find(d => d.name === "Lingering" && d.type === "effect");
 console.log("the condition:", L ? `${L.name} | its rules: ${(L.system.rules ?? []).map(r => `${r.ruleType}:${r.does || r.moment || ""}`).join(", ")} | ${L.system.description.includes("Shake Off Action (1 AP)")}` : "missing", "| no Bleed item:", !C.docs.some(d => d.name === "Bleed"));
 const E = await import(ROOTURL + "module/effects.mjs");
-console.log("the status bleed is the condition Lingering:", JSON.stringify(E.COND_NAME), "| the status's name:", src("module/twod12.mjs").includes('const STATUS_NAME = { bleed: "Lingering" };'));
+console.log("the status is lingering:", src("module/twod12.mjs").includes('["lingering", CI("lingering")]'), "| an old chip's bleed finds it:", E.COND_ALIAS.bleed);
 const R = await import(ROOTURL + "module/condrules.mjs");
 console.log("its notation:", R.bleedText({ dmg: "1d6", pool: "M", sub: "Ho", attrs: ["mind", "appeal"] }), "|", R.bleedText({ dmg: "2", attrs: ["body", "instinct"], dc: 15 }));
 const G = await import(ROOTURL + "module/gen.mjs");

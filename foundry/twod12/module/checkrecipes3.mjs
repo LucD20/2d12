@@ -56,7 +56,7 @@ export function moreRecipes3(h) {
           { key: AVE, re: /^thwart cut$/i, lines: BA, fx: [has(/pressed\|value:1\b/), has(/pressed\|value:2\b/), has(/pressed\|value:2\b/)] },
           { key: DUR, re: /^seizing cut$/i, lines: ["", "W+M", "W+M"], fx: [has(/reposition\|distance:2\b/), has(/reposition\|distance:2\b/), has(/slid\|distance:2\b.*grabbed/)] },
           { key: SYL, re: /^circling shot$/i, lines: BA, fx: [hasNot(/evade/i), hasNot(/evade/i), hasNot(/evade/i)], opts: { noSetup: true } },
-          { key: SYL, weapon: "Hunting Bow", re: /^wounding shot$/i, lines: BA, fx: [hasNot(/bleed/), has(/bleed\|dmg:2\b/), has(/bleed\|dmg:3\b/)] },
+          { key: SYL, weapon: "Hunting Bow", re: /^wounding shot$/i, lines: BA, fx: [hasNot(/lingering/), has(/lingering\|dmg:2\b/), has(/lingering\|dmg:3\b/)] },
           { key: TOB, re: /^gap thrust$/i, lines: DICE, fx: [] },
           { key: TOB, weapon: "Kukri", re: /^hacking draw$/i, lines: DICE, fx: [has(/winded\|value:1\b/), has(/winded\|value:1\b/), has(/winded\|value:2\b/)] },
           { key: TOB, weapon: "Buckler", hand: "off", re: /^boss punch$/i, lines: BA, fx: [has(/value:1\]\{gains 1 Boon/), has(/value:2\]\{gains 2 Boons/), has(/value:2\]\{gains 2 Boons/)] }
