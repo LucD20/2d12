@@ -1,0 +1,7 @@
+the mouse on a row: flex
+the order drawn again: flex
+the mouse on the buttons: flex | on the row, drawn anew: flex
+elsewhere: none | and nothing listens any more: true
+on another row: none
+the order hidden: none
+the fight over: none

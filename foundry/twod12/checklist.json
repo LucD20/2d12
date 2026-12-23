@@ -4,311 +4,19 @@
    "name": "Run 1: Windows and looks",
    "items": [
     {
-     "id": "n948-build-drag",
-     "v": "v0.0.948",
-     "title": "Select a card's text, drag its title",
-     "steps": [
-      {
-       "do": "On the Build tab of **Tobin (level 1)**, open Dirty Fighting and drag the mouse over its text.",
-       "expect": "The text is selected and the row stays where it is."
-      },
-      {
-       "do": "Drag the row by its title, onto the row below.",
-       "expect": "The row moves there and stays there."
-      },
-      {
-       "do": "Open an Action on the Actions tab and drag over its text, then drag its title to the hotbar.",
-       "expect": "The text is selected; the title makes a hotbar button."
-      }
-     ],
-     "do": "On the Build tab of **Tobin (level 1)**, open Dirty Fighting and drag the mouse over its text. Drag the row by its title, onto the row below. Open an Action on the Actions tab and drag over its text, then drag its title to the hotbar.",
-     "expect": "The text is selected and the row stays where it is. The row moves there and stays there. The text is selected; the title makes a hotbar button.",
-     "rev": 1
-    },
-    {
-     "id": "n948-windows",
-     "v": "v0.0.948",
-     "title": "The class windows",
-     "steps": [
-      {
-       "do": "Open the Create window and go to the Class step. Press Vigor and Resolve, Left and Right, and the Attributes.",
-       "expect": "No button moves or changes width. No Armor Training on the class list, the class or the Summary."
-      },
-      {
-       "do": "Open the **Paladin** class item, in View and in Edit.",
-       "expect": "No \"From the rules every class shares\" under By level."
-      }
-     ],
-     "do": "Open the Create window and go to the Class step. Press Vigor and Resolve, Left and Right, and the Attributes. Open the **Paladin** class item, in View and in Edit.",
-     "expect": "No button moves or changes width. No Armor Training on the class list, the class or the Summary. No \"From the rules every class shares\" under By level.",
-     "rev": 1
-    },
-    {
-     "id": "n948-stat-colors",
-     "v": "v0.0.948",
-     "title": "Items don't color a stat",
-     "steps": [
-      {
-       "do": "Look at the Speed of **Aveline (level 1)** (Field Harness, Bulky) on the sheet and the Token HUD, then click it.",
-       "expect": "Speed 4 in the usual ink, no red. The breakdown still lists Bulky −1."
-      },
-      {
-       "do": "Give her Slowed.",
-       "expect": "Speed turns red."
-      }
-     ],
-     "do": "Look at the Speed of **Aveline (level 1)** (Field Harness, Bulky) on the sheet and the Token HUD, then click it. Give her Slowed.",
-     "expect": "Speed 4 in the usual ink, no red. The breakdown still lists Bulky −1. Speed turns red.",
-     "rev": 1
-    },
-    {
-     "id": "n905-spells-tab-overcast",
-     "v": "v0.0.946",
-     "title": "PC Spells tab, Action tags, and Roll Dialog Overcast",
-     "setup": "Have **Kaela (level 1)** (Fire 1, Evocation 1) and **Ragde (level 1)** (Earth 1, Fire 1, no School), outside a fight.",
-     "steps": [
-      {
-       "do": "Open Kaela's sheet, then Ragde's, and look at the tabs.",
-       "expect": "The Spells tab comes right after Actions, with no number on it."
-      },
-      {
-       "do": "Open the Spells tab.",
-       "expect": "It is read-only (no -/+ on the ranks). Its top line reads \"Surge 1\", \"Power +2\", \"Power DC 13\", with a space before each number and \"DC\" once. The ranks they have are bright, the others dim."
-      },
-      {
-       "do": "Look for the spells on the Actions tab.",
-       "expect": "They are not there, only on the Spells tab."
-      },
-      {
-       "do": "Look at the Spells tab's rows, then right-click a spell card, on the sheet and in the Token HUD.",
-       "expect": "The rows and the cards show the Path and School ranks. In the Token HUD only the right-click card does."
-      },
-      {
-       "do": "Raise Kaela's Fire and Evocation to 2 and her Surge to 2, then open the roll dialog of a spell, and of a spell with no roll (Burning Ground).",
-       "expect": "Overcast is a section that folds and unfolds, in both."
-      },
-      {
-       "do": "Unfold Overcast and switch Carry on.",
-       "expect": "The Distance goes up by 2 squares at once and the Roll button shows the Surge cost."
-      },
-      {
-       "do": "Cast it.",
-       "expect": "The Surge is spent and the chat card has the Overcast line."
-      }
-     ],
-     "do": "Have **Kaela (level 1)** (Fire 1, Evocation 1) and **Ragde (level 1)** (Earth 1, Fire 1, no School), outside a fight. Open Kaela's sheet, then Ragde's, and look at the tabs. Open the Spells tab. Look for the spells on the Actions tab. Look at the Spells tab's rows, then right-click a spell card, on the sheet and in the Token HUD. Raise Kaela's Fire and Evocation to 2 and her Surge to 2, then open the roll dialog of a spell, and of a spell with no roll (Burning Ground). Unfold Overcast and switch Carry on. Cast it.",
-     "expect": "The Spells tab comes right after Actions, with no number on it. It is read-only (no -/+ on the ranks). Its top line reads \"Surge 1\", \"Power +2\", \"Power DC 13\", with a space before each number and \"DC\" once. The ranks they have are bright, the others dim. They are not there, only on the Spells tab. The rows and the cards show the Path and School ranks. In the Token HUD only the right-click card does. Overcast is a section that folds and unfolds, in both. The Distance goes up by 2 squares at once and the Roll button shows the Surge cost. The Surge is spent and the chat card has the Overcast line.",
-     "rev": 2
-    },
-    {
-     "id": "n946-class",
-     "v": "v0.0.946",
-     "title": "The Class sheet's rules",
-     "steps": [
-      {
-       "do": "Open the **Kineticist** class item (the class of **Ragde (level 1)**) in View mode, in Modern and in Classic, dark and light, and look at Class rules.",
-       "expect": "Complexity shows four gold stars and a faint fifth. The text is as wide as the tables. Gates and Channeling are plain headings with no grey bar. Dual Gate and Single Gate are two bullets."
-      },
-      {
-       "do": "Look at the By Stage table.",
-       "expect": "Its heading has no purple band."
-      }
-     ],
-     "do": "Open the **Kineticist** class item (the class of **Ragde (level 1)**) in View mode, in Modern and in Classic, dark and light, and look at Class rules. Look at the By Stage table.",
-     "expect": "Complexity shows four gold stars and a faint fifth. The text is as wide as the tables. Gates and Channeling are plain headings with no grey bar. Dual Gate and Single Gate are two bullets. Its heading has no purple band.",
-     "rev": 1
-    },
-    {
-     "id": "n911-color-light",
-     "v": "v0.0.942",
-     "title": "Color on the headings, in light mode",
-     "steps": [
-      {
-       "do": "In Light, open **Sylwen (level 1)** and an **Ogre Chieftain** in the Modern look, then in Dark.",
-       "expect": "The color of the sheet's header runs down to the line under it, with no strip of page between them."
-      }
-     ],
-     "do": "In Light, open **Sylwen (level 1)** and an **Ogre Chieftain** in the Modern look, then in Dark.",
-     "expect": "The color of the sheet's header runs down to the line under it, with no strip of page between them.",
-     "rev": 1
-    },
-    {
-     "id": "n846-light",
-     "v": "v0.0.946",
-     "title": "Light and dark, every way to choose them",
-     "setup": "Foundry on Dark (Configure Settings, Core: Applications and Interface). In every step all the text must read well: no light text on a light sheet, no dark chips on it. If a step is wrong, run `game.twod12.themeInfo()` and paste all it prints.",
-     "steps": [
-      {
-       "do": "Open **Aveline (level 1)**, **Durgan (level 1)** and an **Orc Warrior**.",
-       "expect": "All open dark."
-      },
-      {
-       "do": "In Durgan's Configure Sheet, set his own theme to Light and save.",
-       "expect": "His open sheet turns light at once."
-      },
-      {
-       "do": "In Aveline's, set the default theme for every character to Light and save.",
-       "expect": "Aveline's turns light too; the orc stays dark."
-      },
-      {
-       "do": "Set that default back to blank.",
-       "expect": "Aveline's is dark again, Durgan's still light."
-      },
-      {
-       "do": "With the sheets, the Token HUD and a chat card in view, switch both Foundry schemes to Light, then to Dark.",
-       "expect": "Everything follows without reopening, except Durgan's."
-      }
-     ],
-     "do": "Foundry on Dark (Configure Settings, Core: Applications and Interface). In every step all the text must read well: no light text on a light sheet, no dark chips on it. If a step is wrong, run `game.twod12.themeInfo()` and paste all it prints. Open **Aveline (level 1)**, **Durgan (level 1)** and an **Orc Warrior**. In Durgan's Configure Sheet, set his own theme to Light and save. In Aveline's, set the default theme for every character to Light and save. Set that default back to blank. With the sheets, the Token HUD and a chat card in view, switch both Foundry schemes to Light, then to Dark.",
-     "expect": "All open dark. His open sheet turns light at once. Aveline's turns light too; the orc stays dark. Aveline's is dark again, Durgan's still light. Everything follows without reopening, except Durgan's.",
-     "rev": 5
-    },
-    {
-     "id": "n945-compendium-theme",
-     "v": "v0.0.945",
-     "title": "Compendium items follow the color scheme",
-     "setup": "Foundry's Interface color scheme on Dark. If a sheet is wrong, note its name and what Configure Sheet says for Theme.",
-     "steps": [
-      {
-       "do": "Open from the compendiums a spell, a Talent, a weapon, the **Sorcerer** class, and **Kaela (level 1)**.",
-       "expect": "Every sheet is dark."
-      },
-      {
-       "do": "Switch the scheme to Light and look again.",
-       "expect": "Every sheet is light."
-      },
-      {
-       "do": "Give one item sheet its own theme (the sheet's menu, Configure Sheet) and switch the scheme.",
-       "expect": "That one keeps its own theme."
-      }
-     ],
-     "do": "Foundry's Interface color scheme on Dark. If a sheet is wrong, note its name and what Configure Sheet says for Theme. Open from the compendiums a spell, a Talent, a weapon, the **Sorcerer** class, and **Kaela (level 1)**. Switch the scheme to Light and look again. Give one item sheet its own theme (the sheet's menu, Configure Sheet) and switch the scheme.",
-     "expect": "Every sheet is dark. Every sheet is light. That one keeps its own theme.",
-     "rev": 1
-    },
-    {
      "id": "n926-look-classic",
      "v": "v0.0.960",
-     "title": "The Classic look, Modern's new symbols",
-     "setup": "Open **Aveline (level 1)**'s sheet, an **Orc Warrior**'s sheet and the HUD. Do every step in Dark, then in Light.",
+     "title": "Classic's new tab pictures",
+     "setup": "Look on Classic. Open **Aveline (level 1)**'s sheet and an **Orc Warrior**'s sheet, in Dark, then in Light.",
      "steps": [
-      {
-       "do": "In 2d12 Settings (Look, cards and text) set Look to Classic.",
-       "expect": "The look changes at once, no reload."
-      },
       {
        "do": "Open each tab of both sheets.",
-       "expect": "A bronze edge all around (outside the window, not cut), a leather title bar and name plate, painted icons on every tab, stat and Attribute; each tab shows the same thing as in Modern (Spells a book, Notes a quill in an inkwell)."
-      },
-      {
-       "do": "Move and resize a sheet.",
-       "expect": "The edge follows it."
-      },
-      {
-       "do": "Start a fight, select Aveline, use Smite on the Orc and apply the damage.",
-       "expect": "The HUD has the same buttons in the same places, with nothing cut; a spent AP is an empty socket; the chat card has a bronze rim."
-      },
-      {
-       "do": "Set Look back to Modern, both sheets still open.",
-       "expect": "Flat damage icons. Each tab and stat has a filled symbol with one bronze part, none missing or half drawn."
-      },
-      {
-       "do": "Close the Orc's sheet and click through Aveline's tabs.",
-       "expect": "Her symbols stay whole. The tabs end Upkeep, Effects, Notes."
-      },
-      {
-       "do": "Give Aveline a condition and open the Orc's sheet again.",
-       "expect": "Her Effects tab shows its count at the symbol's corner. The Orc's tabs end Loot, Effects, GM notes."
+       "expect": "Each tab's painted picture shows the same thing as in Modern (Spells a book, Notes a quill in an inkwell)."
       }
      ],
-     "do": "Open **Aveline (level 1)**'s sheet, an **Orc Warrior**'s sheet and the HUD. Do every step in Dark, then in Light. In 2d12 Settings (Look, cards and text) set Look to Classic. Open each tab of both sheets. Move and resize a sheet. Start a fight, select Aveline, use Smite on the Orc and apply the damage. Set Look back to Modern, both sheets still open. Close the Orc's sheet and click through Aveline's tabs. Give Aveline a condition and open the Orc's sheet again.",
-     "expect": "The look changes at once, no reload. A bronze edge all around (outside the window, not cut), a leather title bar and name plate, painted icons on every tab, stat and Attribute; each tab shows the same thing as in Modern (Spells a book, Notes a quill in an inkwell). The edge follows it. The HUD has the same buttons in the same places, with nothing cut; a spent AP is an empty socket; the chat card has a bronze rim. Flat damage icons. Each tab and stat has a filled symbol with one bronze part, none missing or half drawn. Her symbols stay whole. The tabs end Upkeep, Effects, Notes. Her Effects tab shows its count at the symbol's corner. The Orc's tabs end Loot, Effects, GM notes.",
-     "rev": 3
-    },
-    {
-     "id": "n927-classic-rest",
-     "v": "v0.0.927",
-     "title": "Classic on every window, one AP mark, the Token HUD's icons",
-     "setup": "2d12 Settings, Look on Classic. Do every step in Dark, then in Light, then once with Look on Modern.",
-     "steps": [
-      {
-       "do": "Start a fight with **Aveline (level 1)** and an **Orc Warrior**, and look at Aveline's AP on the sheet, the HUD, the party strip, the combat strip and the Turn dock.",
-       "expect": "It is the same mark everywhere, blue when there."
-      },
-      {
-       "do": "Spend 1 AP as Aveline (Smite the Orc through the roll and damage windows), then end the turn.",
-       "expect": "The spent mark is empty, on the end-of-turn card too. A cost chip (\"1 AP\") is bronze in chat and windows."
-      },
-      {
-       "do": "Give Aveline Slowed.",
-       "expect": "The mark Slowed took is a red bar (not in the Turn dock)."
-      },
-      {
-       "do": "Right-click the Orc's token and open its status list.",
-       "expect": "The painted condition icons, readable in Light."
-      },
-      {
-       "do": "Open Smite's and Longsword's item sheets and the 2d12 Tools drawer.",
-       "expect": "In Classic each has a bronze edge and a leather title bar, with nothing cut or moved."
-      }
-     ],
-     "do": "2d12 Settings, Look on Classic. Do every step in Dark, then in Light, then once with Look on Modern. Start a fight with **Aveline (level 1)** and an **Orc Warrior**, and look at Aveline's AP on the sheet, the HUD, the party strip, the combat strip and the Turn dock. Spend 1 AP as Aveline (Smite the Orc through the roll and damage windows), then end the turn. Give Aveline Slowed. Right-click the Orc's token and open its status list. Open Smite's and Longsword's item sheets and the 2d12 Tools drawer.",
-     "expect": "It is the same mark everywhere, blue when there. The spent mark is empty, on the end-of-turn card too. A cost chip (\"1 AP\") is bronze in chat and windows. The mark Slowed took is a red bar (not in the Turn dock). The painted condition icons, readable in Light. In Classic each has a bronze edge and a leather title bar, with nothing cut or moved.",
-     "rev": 1
-    },
-    {
-     "id": "n930-classic-last",
-     "v": "v0.0.930",
-     "title": "Classic on the last windows",
-     "setup": "Look on Classic. Do every step in Dark, then again in Light.",
-     "steps": [
-      {
-       "do": "Open a new character, Initiative with an **Orc Warrior** and **Aveline (level 1)**, the Encounter Log, Create Button and Area height.",
-       "expect": "Leather and bronze like the sheets, raised buttons, everything readable."
-      },
-      {
-       "do": "Open World Clock and its Set the date.",
-       "expect": "The same look, and the date fields stay inside the window."
-      },
-      {
-       "do": "Open Encounter Builder and add Orc Warriors one by one.",
-       "expect": "The band's label changes color with the difficulty (in Modern too)."
-      }
-     ],
-     "do": "Look on Classic. Do every step in Dark, then again in Light. Open a new character, Initiative with an **Orc Warrior** and **Aveline (level 1)**, the Encounter Log, Create Button and Area height. Open World Clock and its Set the date. Open Encounter Builder and add Orc Warriors one by one.",
-     "expect": "Leather and bronze like the sheets, raised buttons, everything readable. The same look, and the date fields stay inside the window. The band's label changes color with the difficulty (in Modern too).",
-     "rev": 1
-    },
-    {
-     "id": "n929-audit-faults",
-     "v": "v0.0.929",
-     "title": "The audit's five faults",
-     "setup": "Light, with Look on Classic.",
-     "steps": [
-      {
-       "do": "Open Smite's item sheet.",
-       "expect": "It has a leather title bar."
-      },
-      {
-       "do": "Open the sheet of **Aveline (level 1)** on the Actions tab.",
-       "expect": "Each automation diamond has a dark outline, the silver ones too."
-      },
-      {
-       "do": "Start a fight with an **Orc Warrior** and use Smite through the roll window.",
-       "expect": "The \"2 AP\" and \"3 AP\" buttons sit inside the dark name band, and the \"-\" beside Boon is joined to its button."
-      },
-      {
-       "do": "Open the Turn dock, then end the turn.",
-       "expect": "In the dock and in the end-of-turn card, the AP just spent is an empty socket with a blue rim."
-      },
-      {
-       "do": "Set Look to Modern and look at Aveline's Actions tab again.",
-       "expect": "The diamonds have their dark outline here too."
-      }
-     ],
-     "do": "Light, with Look on Classic. Open Smite's item sheet. Open the sheet of **Aveline (level 1)** on the Actions tab. Start a fight with an **Orc Warrior** and use Smite through the roll window. Open the Turn dock, then end the turn. Set Look to Modern and look at Aveline's Actions tab again.",
-     "expect": "It has a leather title bar. Each automation diamond has a dark outline, the silver ones too. The \"2 AP\" and \"3 AP\" buttons sit inside the dark name band, and the \"-\" beside Boon is joined to its button. In the dock and in the end-of-turn card, the AP just spent is an empty socket with a blue rim. The diamonds have their dark outline here too.",
-     "rev": 1
+     "do": "Look on Classic. Open **Aveline (level 1)**'s sheet and an **Orc Warrior**'s sheet, in Dark, then in Light. Open each tab of both sheets.",
+     "expect": "Each tab's painted picture shows the same thing as in Modern (Spells a book, Notes a quill in an inkwell).",
+     "rev": 4
     }
    ],
    "setup": "A new world of this version, Look on Modern, Dark. On the map: **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, **Tobin (level 1)**, **Ragde (level 1)**, an **Orc Warrior** and an **Ogre Chieftain**."
@@ -316,37 +24,6 @@
   {
    "name": "Run 2: The HUD in a fight",
    "items": [
-    {
-     "id": "n941-order-tab",
-     "v": "v0.0.941",
-     "title": "The Order tab in the HUD",
-     "setup": "As the GM, set the client setting \"Turn order\" to \"In the HUD\" (Action HUD and Combat Strip). Start a fight with **Aveline**, **Durgan**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**; select Aveline.",
-     "steps": [
-      {
-       "do": "Look at the top of the screen and at the HUD's right pane.",
-       "expect": "The strip at the top is gone. The right pane has a third tab, Order, with the count (6)."
-      },
-      {
-       "do": "Open Order.",
-       "expect": "A Round line with Previous, Reset and End. Aveline large at the left with her seal, name, Acting, her four AP squares, her Move, the Swap icon and Next. Nothing is cut; Next reads whole."
-      },
-      {
-       "do": "Look at the rows.",
-       "expect": "The next four, up next first, those who already acted this round last and faded, each with seal, portrait, name and squares and a green or red rule at the left."
-      },
-      {
-       "do": "Click \"+1 more\", then click it again.",
-       "expect": "It unfolds the rest, then folds it."
-      },
-      {
-       "do": "Press Next.",
-       "expect": "Her turn ends and the pane follows."
-      }
-     ],
-     "do": "As the GM, set the client setting \"Turn order\" to \"In the HUD\" (Action HUD and Combat Strip). Start a fight with **Aveline**, **Durgan**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**; select Aveline. Look at the top of the screen and at the HUD's right pane. Open Order. Look at the rows. Click \"+1 more\", then click it again. Press Next.",
-     "expect": "The strip at the top is gone. The right pane has a third tab, Order, with the count (6). A Round line with Previous, Reset and End. Aveline large at the left with her seal, name, Acting, her four AP squares, her Move, the Swap icon and Next. Nothing is cut; Next reads whole. The next four, up next first, those who already acted this round last and faded, each with seal, portrait, name and squares and a green or red rule at the left. It unfolds the rest, then folds it. Her turn ends and the pane follows.",
-     "rev": 1
-    },
     {
      "id": "n963-combat-tab",
      "v": "v0.0.963",
@@ -384,65 +61,53 @@
     },
     {
      "id": "n941-order-rows",
-     "v": "v0.0.941",
-     "title": "A row acts like a plate",
+     "v": "v0.0.965",
+     "title": "The AP buttons stay after a click",
      "setup": "The same fight (Turn order \"In the HUD\"), as the GM.",
      "steps": [
       {
-       "do": "Click the **Orc Warrior**'s row.",
-       "expect": "The orc's token is selected and the map pans to it."
+       "do": "Hover the **Orc Warrior**'s row in the Order tab, then press AP - twice and + once without moving away.",
+       "expect": "The buttons stay after each click, and the row's squares change each time."
       },
       {
-       "do": "Shift-click the **Ogre Chieftain**'s row.",
-       "expect": "The ogre is targeted, and its row gets the crosshair badge."
+       "do": "Move the mouse away from the row and the buttons.",
+       "expect": "The buttons go."
       },
       {
-       "do": "Double-click **Durgan**'s row.",
-       "expect": "His sheet opens."
-      },
-      {
-       "do": "Hover a row, press AP + or -, then move on to the next row.",
-       "expect": "The token lights up on the map. The GM's AP +/- shows at the right of the row, over the macro bar, and changes the row's squares. Moving to the next row is not blocked."
-      },
-      {
-       "do": "Before a fight (Prep), look at the Round line.",
-       "expect": "It shows Init N and Begin."
-      },
-      {
-       "do": "Click the row of a creature not yet rolled.",
-       "expect": "Its initiative is rolled."
+       "do": "Hover the next row.",
+       "expect": "The buttons show again, for that creature."
       }
      ],
-     "do": "The same fight (Turn order \"In the HUD\"), as the GM. Click the **Orc Warrior**'s row. Shift-click the **Ogre Chieftain**'s row. Double-click **Durgan**'s row. Hover a row, press AP + or -, then move on to the next row. Before a fight (Prep), look at the Round line. Click the row of a creature not yet rolled.",
-     "expect": "The orc's token is selected and the map pans to it. The ogre is targeted, and its row gets the crosshair badge. His sheet opens. The token lights up on the map. The GM's AP +/- shows at the right of the row, over the macro bar, and changes the row's squares. Moving to the next row is not blocked. It shows Init N and Begin. Its initiative is rolled.",
-     "rev": 1
+     "do": "The same fight (Turn order \"In the HUD\"), as the GM. Hover the **Orc Warrior**'s row in the Order tab, then press AP - twice and + once without moving away. Move the mouse away from the row and the buttons. Hover the next row.",
+     "expect": "The buttons stay after each click, and the row's squares change each time. The buttons go. The buttons show again, for that creature.",
+     "rev": 2
     },
     {
      "id": "n956-token-size",
-     "v": "v0.0.956",
+     "v": "v0.0.965",
      "title": "Token pictures at the token's size",
-     "setup": "The same fight, Turn order \"In the HUD\". On the map, set **Ragde (level 1)**'s Dynamic Ring Subject Scale to 1.5, and turn the **Ogre Chieftain**'s ring off with Scale 2.",
+     "setup": "The same fight, Turn order \"In the HUD\", with **Ragde (level 1)**, **Tirza (level 1)** and **Durnik Hearthguard (level 1)** as the compendium has them (Dynamic Ring on, Subject Scale 1). Turn the **Ogre Chieftain**'s ring off, with Scale 2.",
      "steps": [
       {
-       "do": "Look at both in the Order tab and in the HUD (select one, target the other).",
-       "expect": "Each picture is as large in its frame as on the map. It passes the frame's edge a little and fades in a circle, with no square cut."
+       "do": "Look at them in the Order tab and in the HUD (select one, target another), next to their tokens on the map.",
+       "expect": "Each figure fills its frame as it fills its ring on the map. What stands out of the ring there passes the frame's edge a little, with no square cut."
+      },
+      {
+       "do": "Set Ragde's Subject Scale to 1.3.",
+       "expect": "He grows in the HUD as on the map."
       },
       {
        "do": "Set Turn order back to the strip, then attack with Ragde.",
        "expect": "The same in the strip, the roll window and the chat card. Names, AP and Initiative numbers stay readable."
       },
       {
-       "do": "Have **Tirza (level 1)** use Lay a Hex on the ogre.",
-       "expect": "The mark's seal shows Tirza at their token's size, whole and centered in its ring."
-      },
-      {
-       "do": "Give Ragde Prone and Vulnerable 2, then right-click each icon in the effects dock.",
-       "expect": "Prone goes. Vulnerable drops to 1, and the next right-click removes it."
+       "do": "Have Tirza use Lay a Hex on the ogre.",
+       "expect": "The mark's seal shows Tirza filling its ring."
       }
      ],
-     "do": "The same fight, Turn order \"In the HUD\". On the map, set **Ragde (level 1)**'s Dynamic Ring Subject Scale to 1.5, and turn the **Ogre Chieftain**'s ring off with Scale 2. Look at both in the Order tab and in the HUD (select one, target the other). Set Turn order back to the strip, then attack with Ragde. Have **Tirza (level 1)** use Lay a Hex on the ogre. Give Ragde Prone and Vulnerable 2, then right-click each icon in the effects dock.",
-     "expect": "Each picture is as large in its frame as on the map. It passes the frame's edge a little and fades in a circle, with no square cut. The same in the strip, the roll window and the chat card. Names, AP and Initiative numbers stay readable. The mark's seal shows Tirza at their token's size, whole and centered in its ring. Prone goes. Vulnerable drops to 1, and the next right-click removes it.",
-     "rev": 1
+     "do": "The same fight, Turn order \"In the HUD\", with **Ragde (level 1)**, **Tirza (level 1)** and **Durnik Hearthguard (level 1)** as the compendium has them (Dynamic Ring on, Subject Scale 1). Turn the **Ogre Chieftain**'s ring off, with Scale 2. Look at them in the Order tab and in the HUD (select one, target another), next to their tokens on the map. Set Ragde's Subject Scale to 1.3. Set Turn order back to the strip, then attack with Ragde. Have Tirza use Lay a Hex on the ogre.",
+     "expect": "Each figure fills its frame as it fills its ring on the map. What stands out of the ring there passes the frame's edge a little, with no square cut. He grows in the HUD as on the map. The same in the strip, the roll window and the chat card. Names, AP and Initiative numbers stay readable. The mark's seal shows Tirza filling its ring.",
+     "rev": 2
     },
     {
      "id": "n957-hindered-x",
@@ -661,47 +326,6 @@
   {
    "name": "Run 3: The hex and the free square",
    "items": [
-    {
-     "id": "n883-lay-a-hex",
-     "v": "v0.0.950",
-     "title": "Lay a Hex makes the next spell a hex for Hold the Hex",
-     "steps": [
-      {
-       "do": "With **Tirza (level 1)**, use Lay a Hex, then Crooked Step on the **Ash Acolyte** until its Save is a Tier 1 or 2.",
-       "expect": "The Acolyte's token shows a violet seal with Tirza's picture."
-      },
-      {
-       "do": "Next turn, use Hold the Hex on it and press Extend.",
-       "expect": "Crooked Step's curse lasts 1 round more."
-      },
-      {
-       "do": "On another Acolyte, use Crooked Step without Lay a Hex, then try Hold the Hex.",
-       "expect": "No seal. Hold the Hex says it has no condition or effect from your [Witch] Actions."
-      }
-     ],
-     "do": "With **Tirza (level 1)**, use Lay a Hex, then Crooked Step on the **Ash Acolyte** until its Save is a Tier 1 or 2. Next turn, use Hold the Hex on it and press Extend. On another Acolyte, use Crooked Step without Lay a Hex, then try Hold the Hex.",
-     "expect": "The Acolyte's token shows a violet seal with Tirza's picture. Crooked Step's curse lasts 1 round more. No seal. Hold the Hex says it has no condition or effect from your [Witch] Actions.",
-     "rev": 1
-    },
-    {
-     "id": "n950-free-square",
-     "v": "v0.0.950",
-     "title": "The ruler shows Cuir Bouilli's free square",
-     "setup": "Give **Sylwen (level 1)** the Cuir Bouilli, worn in place of her Buff Coat, next to the Difficult Terrain.",
-     "steps": [
-      {
-       "do": "On her turn, use her Evade's 2 AP Version and hold the drag 1 square into the Difficult Terrain, then 2.",
-       "expect": "The ruler shows a cost of 1, then 3."
-      },
-      {
-       "do": "Drop her 1 square in, then hold the next drag 1 square deeper.",
-       "expect": "The Evade's bar went down by 1. The ruler adds 2 for the next square."
-      }
-     ],
-     "do": "Give **Sylwen (level 1)** the Cuir Bouilli, worn in place of her Buff Coat, next to the Difficult Terrain. On her turn, use her Evade's 2 AP Version and hold the drag 1 square into the Difficult Terrain, then 2. Drop her 1 square in, then hold the next drag 1 square deeper.",
-     "expect": "The ruler shows a cost of 1, then 3. The Evade's bar went down by 1. The ruler adds 2 for the next square.",
-     "rev": 1
-    },
     {
      "id": "n953-ah-line-cone",
      "v": "v0.0.958",
