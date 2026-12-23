@@ -6,7 +6,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 ## Now (2026-12-22)
 
-- **Foundry v0.0.922** (`main`, unreleased): Party 1 automated (`foundry/party1-auto-plan.md`; 862-879); 865-881 notes; 882 class pages; 887-902 Ash Cult, armor, checklist; 904 Build; 905 Spells; 907 icons; 908 Magic; 909 legal PCs; 911 colors; 914 tabs; 915 fixes; 919 Build lines; 921 width; 922 Kine rules & Blast lock. Old worlds: 793, 852, 862, 904, 922.
+- **Foundry v0.0.922** (`main`, unreleased): Party 1 automated (`foundry/party1-auto-plan.md`; 862-879); 865-881 notes; 882 class pages; 887-902 Ash Cult, armor, checklist; 904 Build; 905 Spells; 907 icons; 908 Magic; 909 legal PCs; 911 colors; 914 tabs; 915 fixes; 919 Build lines; 921 width; 922 Kine Blast lock. Old worlds: 793, 852, 862, 904, 922.
 - **The token trim** (2026-12-09, `token-trim-plan.md`): CLAUDE.md a short core plus `.claude/rules/*.md`; the doc-budget test keeps sizes.
 - **Next:** icons for the Basic Actions, Weapon Techniques and NPCs; Fights 1 and 3 of the kit; the Settings window; checklist "Now" (sittings A-C, `foundry/checklist-triage.md`); n850-n857; the movement checks (n829-n842; n896's ruler), n843, n848, then step 10's rest (`foundry/move-audit.md`); core theme.
 - **The book:** Chapters 1 to 9 (Core Rules), 10 Magic (a trial), 11 Folk, 12 Paladin, 13 Archer, the Sorcerer, Scoundrel, Party 1's Weaponmaster, Kineticist, Witch, Talents, 14 Bestiary, 15 Gear. Only Stage 0 (levels 1 to 3) is written. Twelve HTML documents. The build: 0 unresolved refs.
@@ -16,6 +16,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 - His checklist (`foundry/to-test.md`), Party 1's automation first (`foundry/party1-auto-plan.md`).
 - The shared Encounter and Daily uses (Zenith): his open answers (`book/rules-backlog.md`, "SHARED ENCOUNTER AND DAILY USES").
+- Magic: `magic-rules-draft.md`, 12.
 - Much later: disarming a weapon (`book/bestiary-design.md`). Not yet: Bloodied / Strained cards, NPC Dominant Damage at Down (`book/rules-backlog.md`).
 
 ## Known to be broken or behind
@@ -35,7 +36,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 | Reactions | `book/reactions-design.md` | |
 | Classes and cards | `book/class-charter.md`, `book/cards/README.md`, `book/cards/card-structure.md` | the cards: `book/cards/stage0/` |
 | Weapons, armor, shields | `book/cards/bows-redesign.md`, `swords-redesign.md`, `knives-redesign.md`, `picks-redesign.md`, `armor-redesign.md`, `shields-redesign.md` | other weapons: placeholders |
-| Magic, play outside a fight | `book/decided.md` (the map), `book/magic-design.md`, `book/magic-out-of-combat.md` | guarded: `bash book/tools/guard.sh check` |
+| Magic, play outside a fight | `book/decided.md` (the map), `book/magic-rules-draft.md` (the source), `book/magic-design.md` | guarded: `book/tools/guard.sh` |
 | Talents | `book/talents-design.md` | the current cards: `book/cards/talents-playtest.md` |
 | Skills | `book/skills-design.md` | |
 | The look | `foundry/mockups/style-book.md`, `foundry/mockups/style-audit.md` | `foundry/twod12/styles/STYLE-MAP.md` |
@@ -43,6 +44,6 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 | Research outside the project | `book/research/README.md` (the index) | |
 | The numbers and tools | `book/ruler/README.md` | `foundry/twod12/tools/release-check.mjs` |
 
-Paused (records above): magic's rest, combat Talents (they start at level 2), the core rework's batch 5.
+Paused (records above): combat Talents (they start at level 2), the core rework's batch 5.
 
 House skills (`.claude/skills/`): `/testpack <branch>`, `/mergepack <branch>`, `/diagnose <bug>`.
