@@ -20,5 +20,5 @@ console.log("3 Banes:", w({ boons: 0, banes: 3, state: "" }), "| 1 Bane:", w({ b
 console.log("Doomed:", w({ boons: 0, banes: 0, state: "doomed" }), "| Doomed, 2 Banes:", w({ boons: 0, banes: 2, state: "doomed" }));
 console.log("--- 3. one function on both sides");
 const a = src("module/actions.mjs");
-console.log("actions.mjs reads saveTurned:", a.includes("const own = saveTurned(fxm.boons + manB, fxm.banes + manN"), "| its Favored:", a.includes("if (own.favored) cfg.userDoomed = true;"));
+console.log("actions.mjs reads saveTurned:", a.includes("const saveSide = saveAct ? saveUserSide(actor, data.fx, extraMods,") && a.includes("const own = saveSide") && src("module/effects.mjs").includes("return saveTurned(f.boons + (hand.boons ?? 0), f.banes + (hand.banes ?? 0)"), "| its Favored:", a.includes("if (own.favored) cfg.userDoomed = true;"));
 console.log("the dialog's dice line passes the state:", src("module/rolldlg.mjs").includes('state: t.state ?? ""'));

@@ -143,7 +143,7 @@ function bbFinish(t) {
 export function tally(chips, st) {
   const t = { boons: 0, banes: 0, flat: 0, fav: false, doom: false, emp: 0, enf: 0, boonSrc: [], baneSrc: [], flatSrc: [], favBy: [], doomBy: [], empSrc: [], enfSrc: [] };
   for (const c of chips) {
-    if (!chipOn(c, st)) continue;
+    if (!chipOn(c, st) || c.theirs) continue;   // v0.0.962: theirs: a Save Action's target's side, counted on its own Save
     if (c.special === "nl" && c.row === "damage") continue;   // v0.0.650: a Save Action's Nonlethal switch is a Boon on the targets' Saves, never the user's own (actions.mjs: cfg.nlSwitched)
     const n = Number(c.n) || 0, name = c.manual ? "Situational" : c.label;
     if (c.kind === "boon") t.boonSrc.push({ name, n, scope: c.scope ?? "shared", bb: c.bb ?? "" });
@@ -623,7 +623,7 @@ export const saveTranslation = dl => {
  */
 export function theirSave(inp, st, uuid) {
   const T = inp.save?.targets?.[uuid] ?? { attr: String(inp.save?.label ?? "Save").replace(/\s*Save$/i, ""), mod: 0, mods: [] };
-  const dl = diceLine(inp, st), you = saveTurned(dl.boons ?? 0, dl.banes ?? 0, dl.state === "favored", dl.state === "doomed");
+  const dl = inp.creatures?.some(c => c.uuid === uuid) ? creatureCalc(inp, st, uuid) : diceLine(inp, st), you = saveTurned(dl.boons ?? 0, dl.banes ?? 0, dl.state === "favored", dl.state === "doomed");
   const nl = chipsOf(inp, st, "shared").some(c => c.special === "nl" && chipOn(c, st));
   const name = inp.creatures?.find(c => c.uuid === uuid)?.name ?? "it";
   const src = [], lines = [{ id: `sv:${uuid}:attr`, state: "fixed", amount: `${T.mod < 0 ? "−" : "+"}${Math.abs(T.mod)}`, cls: "", name: T.attr, where: `${name}'s`, lasts: "", text: "" }];

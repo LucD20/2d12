@@ -797,7 +797,7 @@ html.look-classic :is(.twod12-hud, .twod12-ctw) .it-big { border-right-color: va
 html.look-classic :is(.twod12-hud, .twod12-ctw) .it-big.act .tp-name { color: var(--cl-lab); }
 html.look-classic .twod12-hud .hb-strip .it-sside { border-color: var(--cl-brz); }
 
-/* 27. THE COMBAT TAB (v0.0.962; chrome.css section 7): the Order tab's paint (section 26) already reaches its rows, seals, badges and buttons */
+/* 27. THE COMBAT TAB (v0.0.963; chrome.css section 7): the Order tab's paint (section 26) already reaches its rows, seals, badges and buttons */
 html.look-classic .twod12-ctw .twod12-ct .tc-btn.on { background: var(--cl-lit), var(--cl-btn); border-color: transparent; color: var(--cl-btn-ink); }
 html.look-classic .twod12-ct :is(.ct-enc, .ct-prep) { border-bottom-color: var(--cl-brz); }
 html.look-classic .twod12-ct .ct-foot { border-top-color: var(--cl-brz); }

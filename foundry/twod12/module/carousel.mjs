@@ -191,7 +191,7 @@ export function orderModel({ every = false } = {}) {
 /** v0.0.941: the HUD redraws its Order tab when the strip would redraw. */
 function redrawOrder() { if (orderMode() === "tab") import("./hud.mjs").then(m => m.renderHud?.()).catch(() => null); }
 
-/** v0.0.962: who else draws the order (the Combat tab): called with every draw of the strip, also when the strip itself is off. */
+/** v0.0.963: who else draws the order (the Combat tab): called with every draw of the strip, also when the strip itself is off. */
 const orderDraws = new Set();
 export const onOrderDraw = fn => { orderDraws.add(fn); };
 export function renderCarousel() { try { drawStrip(); } finally { for (const fn of orderDraws) fn(); } }

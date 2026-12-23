@@ -1,4 +1,4 @@
-// The Combat tab (v0.0.962): the live module/tracker.mjs, trackerview.mjs and carousel.mjs on a stand-in for Foundry's documents and its tracker
+// The Combat tab (v0.0.963): the live module/tracker.mjs, trackerview.mjs and carousel.mjs on a stand-in for Foundry's documents and its tracker
 // application, docked (300 px) and popped out (420 px). The creatures are made up; window.TRK holds the stand-ins and a log of what the clicks did.
 //   tracker.html?look=modern|classic&theme=dark|light&s=gm|player|prep|none
 const q = new URLSearchParams(location.search), S = q.get("s") ?? "gm", GM = S !== "player";

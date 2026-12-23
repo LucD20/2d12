@@ -5,7 +5,7 @@
      2. Turn Dock (#twod12-dock, .twod12-dock) & End-of-Turn Chat Card (.twod12.chat.turnend)
      3. Right-Click Token HUD (#token-hud .twod12-hphud & .twod12-statuspal)
      4. 2d12 Tools Drawer (.twod12-toolbox)
-     5. The Combat tab (.twod12-ctw, v0.0.962), section 7
+     5. The Combat tab (.twod12-ctw, v0.0.963), section 7
    100% --ui-* semantic tokens, zero hardcoded hexes, Dark & Light via tokens.css.
    ============================================================================ */
 
@@ -1441,7 +1441,7 @@
 .twod12-tests a.tc-clink i, .application.pickwin a.tc-clink i { font-size: .85em; opacity: .8; }
 
 /* ============================================================================
-   7. THE COMBAT TAB (.twod12-ctw; v0.0.962): Foundry's combat tracker in the look of the HUD's Order tab, docked in the sidebar and popped out
+   7. THE COMBAT TAB (.twod12-ctw; v0.0.963): Foundry's combat tracker in the look of the HUD's Order tab, docked in the sidebar and popped out
    (design B of foundry/mockups/combat-tab; module/tracker.mjs, trackerview.mjs). The Order tab's rules (hud.css section 3b: rows, seals, badges,
    marks, buttons) reach it through :is(.twod12-hud, .twod12-ctw); what is here is the tab's own layout. It reads the width of its own box, never
    the page's. Foundry's parts stay in the container, hidden while .twod12-trk is on it. Classic: look-classic.css section 27.

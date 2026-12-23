@@ -29,11 +29,11 @@ import { fxTipHtml, hoverOf, tipAttrs, unset, deleteEffects } from "./util.mjs";
 import { effectWhat, itemEnds } from "./rulequery.mjs";
 import { cardVars, cardHead, flavorHtml, apIcon, traitChevrons, categoryText, highlightText, metaRowHtml, effectiveFrequency, distanceText, distanceNote, areaText, cardColorFor, vsText, targetsRowHtml, targetEntries, requirementProblem, requirementTargetCondition, doomStatus } from "./config.mjs";
 import { collectBonuses, collectLessDamage, lowerDamage, expireOnUse, endArmed, countedBoons, splitOnce, withChosen } from "./bonus.mjs";
-import { notesFor, useOnceModifiers, resolveModifiers, applyEffects, originInfo, echoRounds, damageSteps, modifierList } from "./effects.mjs";
+import { notesFor, useOnceModifiers, resolveModifiers, saveUserSide, applyEffects, originInfo, echoRounds, damageSteps, modifierList } from "./effects.mjs";
 import { spendAP, combatantOf, getAP } from "./combat.mjs";
 import { computeDC } from "./defense.mjs";
 import { markUsed, activeGrants, atWillUses, demoralizedTarget, markDemoralized } from "./usage.mjs";   // (markAtWill: imported where used)
-import { tierProbs, topStep, bbCount, saveTurned } from "./calc.mjs";
+import { tierProbs, topStep, bbCount } from "./calc.mjs";
 import { ENGAGED_RANGED_DOOMED, ENGAGED_RANGED_BANES, THROWN_LESS, escalationDie, atWillRepeat, surgeSpend } from "./roundrules.mjs";
 import { bloodOnUse, bloodSpend, bloodPreview, bloodStacks, releaseDice, heatDice, bloodTiers, tierSubtype } from "./blood.mjs";   // v0.0.604 (the Sorcerer: Fire Bloodline): Fireblood stacks, Stoke, Heartfire's heat dice   // v0.0.407: the Doomed shot while Engaged; v0.0.510: escalationDie (Steady Draw's dE)
 /**
@@ -1190,7 +1190,7 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.460: with no dialog to show them (a quick 0-cost use, the HUD's Skip roll dialog), the warnings are Foundry's notifications as before
   if ((!rdUse || (!!opts.skipDialog && !opts.restart)) && dlgWarns.length && !opts.restart) for (const w of dlgWarns) ui.notifications.warn(w);
   if (rdUse) {
-    const { rollDialogInput, modChips } = await import("./rollinput.mjs"), { askAction } = await import("./rollwindow.mjs"), { splitMods } = await import("./rolldlg.mjs");
+    const { rollDialogInput, modChips, markTheirs } = await import("./rollinput.mjs"), { askAction } = await import("./rollwindow.mjs"), { splitMods } = await import("./rolldlg.mjs");
     const partsFor = async (v, pw = previewWeapon) => {   // v0.0.444: pw, a weapon of the dual columns
       const fxNameOf = async k => Promise.all((v.fx?.[k] ?? []).map(async x => ({ name: (await fromUuid(x.uuid))?.name ?? "?" })));
       const fxn = { all: await fxNameOf("all"), t1: await fxNameOf("t1"), t2: await fxNameOf("t2"), t3: await fxNameOf("t3") };
@@ -1231,6 +1231,7 @@ export async function useAction(actor, item, opts = {}) {
     const splitColumns = cols => {
       const tActors = !multi && rollsAtOthers && targetToken?.actor ? [targetToken.actor] : [];
       const lists = cols.map(({ w, u }) => { const tr = useTraitsOf(w, u); return modChips([...modifierList(actor, rollTraits(rollUseOf(w, tr), src, actionSlugOf(item)), tActors, null, { withDropped: true, newAction }), ...fieldModsOf(w, u, tr)], inp.creatures, !!multi); });
+      if (saveAct) for (const l of lists) markTheirs(actor, l);
       const { apart, own } = splitMods(lists);
       cols.forEach((c, i) => { c.col.mods = own[i]; });
       return apart;
@@ -1445,6 +1446,9 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.750 (stage 5): Shifting Aim's Field Boon and Cornered's Boon are effects.mjs modifierList's chips (their `when`), no hooks.mjs chips
   const fxm = resolveModifiers(actor, data.fx, extraMods);
   const manB = Number(data.boons) || 0, manN = Number(data.banes) || 0;
+  // v0.0.962 (book, Chapter 1, Save Actions): what your side gives the Saves, without the targets' side (their Cover, the effects on them: each is on
+  // its own Save). Read here, before what ends on this use is gone
+  const saveSide = saveAct ? saveUserSide(actor, data.fx, extraMods, (multi ? perT.map(p => p.token) : rollsAtOthers ? aimed : []).map(t => ({ uuid: t.document?.uuid ?? t.uuid, actorUuid: t.actor?.uuid })), { boons: manB, banes: manN, favored: data.favored === "on", doomed: data.doomed === "on" }) : null;
   // v0.0.292 (brief section 7): the Boons and Banes added by hand are named "Situational" on the chat card's breakdown
   const situational = (b, n) => (data.rd && (b || n) ? [{ name: "Situational", boons: b, banes: n }] : []);
   // v0.0.533 (the roll card's written sum, foundry/mockups/roll-breakdown): the sources that made the roll Favored or Doomed, by name, stored with the
@@ -1911,10 +1915,11 @@ export async function useAction(actor, item, opts = {}) {
       // the core rework A4 (Lucas, 2026-11-21; book, Chapter 1, Save Actions): the user's own Boons don't apply, its Banes do, turned around: after
       // cancelling the user's Boons and Banes, each Bane left gives every target 1 Boon on its Save (Doomed: 5, their Saves Favored)
       // v0.0.536 (book, Chapter 1, Save Actions): the user's Banes left (at most 4) give that many Boons; the user's Doomed makes their Saves Favored
-      // v0.0.645: calc.mjs saveTurned, the same function the dialog's preview reads
-      { const own = saveTurned(fxm.boons + manB, fxm.banes + manN, !!fxm.favored || data.favored === "on", !!fxm.doomed || data.doomed === "on"), ub = own.boons;   // v0.0.537: the dialog's Favored / Doomed (your own Doomed status is its chip) count
+      // v0.0.645: calc.mjs saveTurned, the same function the dialog's preview reads (v0.0.962: through effects.mjs saveUserSide, above)
+      { const own = saveSide, ub = own.boons;   // v0.0.537: the dialog's Favored / Doomed (your own Doomed status is its chip) count
         if (ub) { cfg.boon = (Number(cfg.boon) || 0) + ub; cfg.userBanes = ub; }
-        if (own.favored) cfg.userDoomed = true; }
+        if (own.favored) cfg.userDoomed = true;
+        if (own.by.length) cfg.userBy = own.by; }   // a list: Foundry splits a stored key at its dots, and a uuid has them
       const point = areaOutcome?.point ?? null;
       // v0.0.283 (pack chat-cards): this card becomes the Save card (v0.0.286: several targets too, a row each; an [HT] area's repeat keeps the old card)
       // v0.0.317 (Lucas: "without a target (setting the DC) it uses the old card"): no target is the new card too, empty, with its target button

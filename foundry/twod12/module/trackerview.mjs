@@ -1,4 +1,4 @@
-// v0.0.962 (Lucas, 2026-12-23: "make the encounter window look similar to the encounter window mode in the action hud"; design B of
+// v0.0.963 (Lucas, 2026-12-23: "make the encounter window look similar to the encounter window mode in the action hud"; design B of
 // foundry/mockups/combat-tab: "Build B"): what the Combat tab draws, docked in the sidebar and popped out. Pure: the HTML from a model; the pieces
 // (seal, badges, marks, Move, Swap, Next) are the HUD's Order tab's own (hudview.mjs). tracker.mjs fills the model, mounts it and hears the clicks.
 import { orderSeal, orderBadges, orderCls, orderMoveHtml, orderBtnsHtml, sideWord } from "./hudview.mjs";

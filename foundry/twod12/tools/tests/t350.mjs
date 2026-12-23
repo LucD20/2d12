@@ -1,7 +1,7 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t350.mjs)
 // v0.0.600 (foundry-backlog.md, THE ENCOUNTER SCORE; book, Chapter 14, "The Encounter Score"): the score as a pure function (roundrules.mjs
 // encounterScore, scoreBand), the book's table for four PCs, the Minion rule (past one a PC, each further Minion counts 0.15), the bands' edges;
-// then the GM's line in the combat tracker (combat.mjs encounterScoreOf and, since v0.0.962, trackerview.mjs) and the NPC Builder's CV tooltip.
+// then the GM's line in the combat tracker (combat.mjs encounterScoreOf and, since v0.0.963, trackerview.mjs) and the NPC Builder's CV tooltip.
 const ROOTURL = new URL("../../", import.meta.url).href;
 const handlers = {};
 globalThis.Combat = class {}; globalThis.CONFIG = { time: {}, TextEditor: { enrichers: [] }, statusEffects: [] };
@@ -66,7 +66,7 @@ const unowned = cmb("u", actor("pcX", "character", {}, false), 1), hostilePc = c
 console.log("a character on the Friendly side counts as a PC with no player; a hostile one with no player doesn't:", C.encounterScoreOf(combatOf([unowned, ...orcs])).n, C.encounterScoreOf(combatOf([unowned, hostilePc, ...orcs])).n);
 console.log("no PCs: none:", C.encounterScoreOf(combatOf([...orcs])), "| no enemies: none:", C.encounterScoreOf(combatOf([...pcs])));
 
-// v0.0.962: the line is the Combat tab's footer (trackerview.mjs; tracker.mjs gives it encounterScoreOf for the GM alone); t647 has the rest of the tab
+// v0.0.963: the line is the Combat tab's footer (trackerview.mjs; tracker.mjs gives it encounterScoreOf for the GM alone); t648 has the rest of the tab
 const TV = await import(ROOTURL + "module/trackerview.mjs");
 const line = (list, gm = true) => TV.trackerHtml({ gm, enc: { at: 1, of: 1 }, momentum: 0, startsAt: 1, order: { started: true, round: 1, rows: [] }, score: gm ? C.encounterScoreOf(combatOf(list)) : null }).match(/Encounter Score.*?<\/span>/)?.[0];
 console.log("the GM's line:", line([...pcs, ...orcs, ...wisps]));

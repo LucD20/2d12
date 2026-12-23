@@ -1,4 +1,4 @@
-// v0.0.962: the Combat tab in the look of the HUD's Order tab (trackerview.mjs draws it). Foundry's own tracker keeps running underneath, hidden by
+// v0.0.963: the Combat tab in the look of the HUD's Order tab (trackerview.mjs draws it). Foundry's own tracker keeps running underneath, hidden by
 // one class on its container: its parts are replaced on every render, ours stays beside them; if ours can't be drawn, the class goes and Foundry's
 // shows. The docked tab and the popped-out window (a right-click on the tab's icon) are two applications: each has its own mount, its own opened row
 // and folded squads, and every listener is on the mount's own element.

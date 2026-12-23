@@ -325,7 +325,7 @@ export const orderBadges = r => (r.hidden ? '<span class="tp-hid" aria-label="Hi
 export const orderSeal = r => (r.init === null || r.init === undefined ? '<span class="tp-seal none" aria-label="No initiative yet">&ndash;</span>' : `<span class="tp-seal">${n0(r.init)}</span>`);
 export const orderCls = r => ["it-c", sideCls(r.side), r.acting ? "act" : "", r.acted ? "acted" : "", r.frozen ? "frozen" : "", r.hidden ? "gmhid" : "", r.targeted ? "targeted" : "", r.defeated ? "defeated" : "",
   r.swapok ? "swapok" : "", r.init === null || r.init === undefined ? "noinit" : "", r.squadPos || ""].filter(Boolean).join(" ");
-/** The acting creature's movement left (a click ends it). v0.0.962: shared with the Combat tab (trackerview.mjs), as the seal and the badges are. */
+/** The acting creature's movement left (a click ends it). v0.0.963: shared with the Combat tab (trackerview.mjs), as the seal and the badges are. */
 export function orderMoveHtml(r, o) {
   const m = r.move;
   return m && m.n > 0

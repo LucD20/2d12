@@ -348,8 +348,8 @@
      "rev": 1
     },
     {
-     "id": "n962-combat-tab",
-     "v": "v0.0.962",
+     "id": "n963-combat-tab",
+     "v": "v0.0.963",
      "title": "The Combat tab like the Order tab",
      "setup": "The same fight, as the GM. Open the Combat tab in the sidebar.",
      "steps": [
@@ -757,8 +757,8 @@
      "rev": 1
     },
     {
-     "id": "n962-combat-window",
-     "v": "v0.0.962",
+     "id": "n963-combat-window",
+     "v": "v0.0.963",
      "title": "The Combat window and before the fight",
      "setup": "The same scene, as the GM, in the Classic look. End the encounter, then open the Combat tab.",
      "steps": [

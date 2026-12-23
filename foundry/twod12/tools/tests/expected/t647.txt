@@ -1,16 +1,25 @@
-the real order, whoever acts: k a o g1 g2 g3 | the acting row open in its place, with Move, Swap and Next in words: true true
-the GM's lines: encounters, the round's five buttons, the Score, the Builder: true true true | turn 2 of 6: true
-a row: both pools, two Effects then +2, Frozen, targeted: true 2 | the pools once in an opened row: 1
-opened, the GM: Hide, Defeated, Ping, Target, the AP to type or step, its Reaction AP: true | only that row: 1 | no Fold outside a squad: true
-a player: no GM line, button or Score: true | a foe's tools: Ping and Target, no AP, no pools: true | their own AP still theirs to type: true
-a folded squad is one row: k a o true
-it stays open while a member acts or can be picked for a swap: true true
-before the fight: Init 1, Begin, End, Momentum 0 to 4 with 2 chosen, no large row, a die to roll: true 5 true true
-a player rolls their own initiative, never a foe's: true true
-typing an initiative: true
-no encounter: New Encounter and the Builder; a player only the words: true true
-the gear's menu: Tracker Settings, Roll All, Roll NPCs, Reset Initiative
-names and pictures are escaped: true | no hover text, no id, no inline handler: true
-Effects' pictures: a condition's and Foundry's own as a drawing in the text's color, another as it is: [{"src":"systems/twod12/icons/conditions/prone.svg","mask":true},{"src":"icons/svg/eye.svg","mask":true},{"src":"icons/magic/x.webp","mask":false}]
-Foundry's parts stay underneath and come back if ours fails: true | the old fields are gone: true
-Classic only paints: true
+--- three targets, Boons/Banes on each Save; Lonny behind the wall
+no Cover: Nari 0/0, Lonny 0/0, Goblin 0/0
+Low: Nari 0/0, Lonny 1/0, Goblin 0/0
+Medium: Nari 0/0, Lonny 2/0, Goblin 0/0
+High: Nari 0/0, Lonny 0/0 favored, Goblin 0/0
+--- and your side
+Medium, 1 Bane by hand: Nari 1/0, Lonny 3/0, Goblin 1/0
+Medium, Doomed by hand: Nari 0/0 favored, Lonny 2/0 favored, Goblin 0/0 favored
+Medium, 1 Boon by hand (yours don't count): Nari 0/0, Lonny 2/0, Goblin 0/0
+Medium, a Bane on you: Nari 1/0, Lonny 3/0, Goblin 1/0
+--- effects on a target: turned around once, on its own Save
+Nari Prone, the Goblin harder to hit, Lonny in Medium cover: Nari 0/1, Lonny 2/0, Goblin 1/0
+--- one target
+Lonny: Lonny 2/0
+Lonny, 1 Bane by hand: Lonny 3/0
+Nari: Nari 0/1
+Nari, 1 Bane by hand: Nari 1/1
+Goblin: Goblin 1/0
+Goblin, 1 Bane by hand: Goblin 2/0
+--- your own rule against one target alone (Heckle's: the target is its origin)
+its line: Actor.Goblin|heck:0 | the target's side: false
+against the Goblin: Nari 0/0, Lonny 2/0, Goblin 1/0
+whose side: cover theirs, cover|Actor.Lonny theirs, obscured|Actor.Lonny theirs, areaplace yours, atwill yours, flanking|Actor.Lonny yours
+another creature targeted later gets what counts for all: 1/0 | the one named: 2/0 favored | none left for it: 0/0
+the window, the card and a quick use agree: in every case

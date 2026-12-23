@@ -1,53 +1,121 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t647.mjs)
-// v0.0.962 (Lucas, 2026-12-23: "make the encounter window look similar to the encounter window mode in the action hud"; "Build B"): the Combat tab
-// (trackerview.mjs, pure; tracker.mjs mounts it): one list in the real order whose acting row opens, everything the old tab did, what a player
-// doesn't get, the folded squad, Foundry's tracker kept underneath. The clicks, in a browser: gallery/looks/tracker.html.
-import fs from "node:fs";
-const ROOTURL = new URL("../../", import.meta.url), src = f => fs.readFileSync(new URL(f, ROOTURL), "utf8");
-globalThis.foundry = { utils: { deepClone: x => JSON.parse(JSON.stringify(x)) }, applications: { api: {} } };
-globalThis.Hooks = { on() {}, once() {} }; globalThis.CONFIG = {};
-globalThis.game = { user: { isGM: true }, settings: { get: () => null }, i18n: { localize: s => s } };
-const V = await import(new URL("module/trackerview.mjs", ROOTURL)), HV = await import(new URL("module/hudview.mjs", ROOTURL));
-const sq = (ap, max = 4) => HV.marksHtml({ ap, max, slowed: 0, rap: 0, rapMax: 0, strikes: 0, showStrikes: false });
-const P = (v, vm, r, rm) => ({ v, vm, r, rm }), fx = (...n) => n.map(x => ({ name: x, img: `systems/twod12/icons/conditions/token/${x.toLowerCase()}.svg` }));
-const own = { canAp: true, canInit: true };
-const rows = [
-  { id: "k", name: "Kaela", img: "k.png", init: 20, side: 1, acted: true, marks: sq(1), pools: P(14, 20, 8, 16), ap: 1, ...own },
-  { id: "a", name: "Aveline", img: "a.png", init: 19, side: 1, acting: true, marks: sq(4), marksKind: "turn", move: { n: 5, evade: false }, pools: P(17, 26, 12, 18), fx: fx("Empowered"), ap: 4, rap: 1, rapMax: 1, ...own },
-  { id: "o", name: "Orc Warrior", img: "o.png", init: 17, side: -1, targeted: true, frozen: true, marks: sq(4), pools: P(22, 30, 14, 14), fx: fx("Riled", "Slowed", "Staggered", "Winded"), ap: 4, ...own },
-  ...[1, 2, 3].map(n => ({ id: `g${n}`, name: `Goblin Sneak ${n}`, img: "g.png", init: 9, side: -1, squad: "g1", squadPos: ["sq-start", "sq-mid", "sq-end"][n - 1], hidden: n === 2, defeated: n === 3, marks: sq(3, 3), pools: P(6, 6, 4, 4), ap: 3, ...own }))
-];
-const order = { started: true, round: 2, gm: true, canAct: true, swapping: false, swapWhy: "", unrolled: 0, hasSnap: true, rows };
-const m = { gm: true, enc: { at: 1, of: 2 }, momentum: 2, startsAt: 3, score: { score: 61, band: "Deadly", cls: "bad" }, order };
-const ids = h => [...h.matchAll(/data-combatant-id="(\w+)"/g)].map(x => x[1]).join(" "), n = (h, re) => (h.match(re) ?? []).length;
-const has = (h, ...k) => k.every(x => h.includes(x));
-const block = (h, id) => { const i = h.indexOf(`data-combatant-id="${id}"`), j = h.indexOf("data-combatant-id=", i + 5); return h.slice(i, j < 0 ? undefined : j); };
+// v0.0.962 (book, Chapter 1, Save Actions): on a Save Action a target's Cover and the effects on it change only its own Save. Before, one creature's
+// Medium cover gave every target 2 Boons, and itself 2 more. Your own Boons and Banes count for all, and one of yours that counts against a single
+// target counts for it alone. On t86's scene: a wall gives Lonny Cover. What the Save card starts with, and that the roll window says the same.
+import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL("../../", import.meta.url).href, ROOT = rootPath(ROOTURL);
+let wallTo = -1;
+let script = [], saved = null;
+class FakeRoll {
+  constructor(formula) { this.formula = String(formula); }
+  async evaluate() {
+    const m = /^(\d+)d(\d+)(?:-(\d+))?/.exec(this.formula);
+    if (!m) { this.dice = []; this.terms = []; this.total = Number(this.formula.replace(/[^0-9.+-]/g, "")) || 0; return this; }
+    const n = Number(m[1]);
+    const results = Array.from({ length: n }, () => ({ result: script.shift() ?? 3 }));
+    this.dice = [{ results }]; this.terms = []; this.total = results.reduce((a, r) => a + r.result, 0) - (m[3] ? Number(m[3]) : 0);
+    return this;
+  }
+}
+const chat = [], notes = [];
+globalThis.Roll = FakeRoll; globalThis.Combat = class {};
+globalThis.CONFIG = { time: {}, Canvas: { polygonBackends: { sight: { testCollision: (a, b) => { if ((a.x - 300) * (b.x - 300) >= 0) return false; const y = a.y + ((300 - a.x) / (b.x - a.x)) * (b.y - a.y); return y >= 0 && y <= wallTo; } } } }, statusEffects: [] };
+globalThis.Hooks = { on() {}, once() {} };
+globalThis.ChatMessage = { create: async m => { chat.push(m); return { getFlag: (s, k) => m.flags?.[s]?.[k], setFlag: async () => {}, update: async d => { saved = d; } }; }, getSpeaker: () => ({}) };
+globalThis.ui = { notifications: { info: m => notes.push("info: " + m), warn: m => notes.push("warn: " + m), error: m => notes.push("error: " + m) } };
+let dialogContent = "";
+const DialogV2 = { confirm: async () => true, prompt: async o => { if (!/name="fx"|name="ap"|name="dc"/.test(o.content ?? "")) return {}; return DialogV2.wait(o); }, wait: async o => { dialogContent = o.content; const fx = [...o.content.matchAll(/name="fx" value="([^"]+)"([^>]*)>/g)].filter(m => /checked/.test(m[2])).map(m => m[1]); return { ap: (/name="ap" value="(\d+)"/.exec(o.content) ?? [0, "2"])[1], dc: String(dcInDialog(o.content)), mod: "0", boons: "0", banes: "0", fx, ...dialogExtra }; } };
+let dialogExtra = {};
+const dcInDialog = html => (/name="dc"[^>]*value="(\d+)"/.exec(html) ?? /value="(\d+)"[^>]*name="dc"/.exec(html))?.[1] ?? 13;
+globalThis.foundry = { applications: { api: { DialogV2, ApplicationV2: class {} }, ux: { TextEditor: { implementation: { enrichHTML: async h => h } } } }, dice: { terms: { OperatorTerm: class {} } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)), hasProperty: () => false } };
+globalThis.Roll.fromTerms = () => ({});
+// tokens and creatures
+const sceneTokens = [];
+const mkActor = (name, attrs = {}) => ({ name, uuid: `Actor.${name}`, type: "character", isOwner: true, system: { attributes: { body: 0, mind: 0, appeal: 0, instinct: 0, ...attrs } }, effects: [], statuses: new Set(), flags: {}, getFlag() {}, items: [], itemTypes: {}, getActiveTokens() { return []; } });
+const mkToken = (name, col, disp, actor) => { const t = { id: "t" + name, name, actor, uuid: `Scene.s.Token.t${name}`, document: { id: "t" + name, uuid: `Scene.s.Token.t${name}`, x: col * 100, y: 0, width: 1, height: 1, disposition: disp, hidden: false, elevation: 0 }, center: { x: col * 100 + 50, y: 50 }, visible: true, setTarget() {} }; actor.getActiveTokens = () => [t]; sceneTokens.push(t); return t; };
+const kai = mkActor("Kai", { body: 2 });
+const kaiTok = mkToken("Kai", 0, 1, kai); kai.token = { object: kaiTok };
+const nari = mkActor("Nari"), lonny = mkActor("Lonny"), goblin = mkActor("Goblin");
+const nariTok = mkToken("Nari", 2, -1, nari), lonnyTok = mkToken("Lonny", 5, -1, lonny), goblinTok = mkToken("Goblin", 0, -1, goblin);
+goblinTok.document.y = 100; goblinTok.center = { x: 50, y: 150 };   // next to Kai, in the open
+// a wall between Kai and Lonny that blocks two of his four corners: Medium cover
+lonny.system.attributes.body = 1;
+globalThis.canvas = { grid: { size: 100, isSquare: true, getOffset: ({ x, y }) => ({ i: Math.floor(y / 100), j: Math.floor(x / 100) }), getTopLeftPoint: ({ i, j }) => ({ x: j * 100, y: i * 100 }), getCenterPoint: ({ i, j }) => ({ x: j * 100 + 50, y: i * 100 + 50 }) }, tokens: { placeables: sceneTokens, controlled: [] }, scene: {}, ready: true };
+globalThis.game = { settings: { get: () => true }, time: { worldTime: 0 }, user: { isGM: true, isActiveGM: true, id: "u1", targets: new Set(), character: kai }, combat: null, items: [], packs: new Map(), socket: { emit() {}, on() {} }, actors: [kai, nari, lonny, goblin] };
+const allActors = [kai, nari, lonny, goblin];
+const byUuid = u => allActors.find(a => a.uuid === u) ?? null;
+globalThis.fromUuid = async u => byUuid(u); globalThis.fromUuidSync = u => byUuid(u);
+// Kai's Greatsword and Whirlwind
+const sword = { id: "gs", name: "Greatsword", type: "weapon", img: "", getFlag() {}, system: { traits: new Set(["melee", "twohanded"]), wielded: true, hands: 2, subtype: "Sl", damage: { t2: "1d8", t3: "2d8" }, range: "" } };
+kai.itemTypes = { weapon: [sword], talent: [], action: [] };
+kai.system = { ...kai.system, weaponAttribute: "body", weaponMod: 2, magicAttribute: "", magicMod: 0, ap: 5, exhausted: 0, size: 3 };
+const inst = (o = {}) => ({ pool: "B", useW: true, wCount: 1, dice: "", useAt: false, subtype: "", ...o });
+const whirl = { id: "wh", name: "Whirlwind", type: "action", img: "", getFlag() {}, system: {
+  traits: new Set(["area", "melee", "strike", "weapon"]), area: "1 Emanation", areaCfg: { size: 1, shape: "emanation", within: 0, targets: "all", center: false, keep: false, rounds: 0 }, targets: "All creatures in the Area", frequency: "encounter",
+  requirements: "", vs: "", category: "Talent", level: 1, reaction: false, trigger: "", flavor: "", description: "", setup: "", prerequisites: "", modifiers: [],
+  versions: [{ ap: 2, noTiers: false, t1: [inst({ useW: false, useAt: true })], t2: [inst({ dice: "", wCount: 1 })], t3: [inst({ dice: "1d6" })], x1: "", x2: "", x3: "", effects: "", critical: "", fx: { all: [], t1: [], t2: [], t3: [] } }] } };
+kai.items = { get: id => ({ wh: whirl, gs: sword })[id], find: f => [whirl, sword].find(f), filter: f => [whirl, sword].filter(f), [Symbol.iterator]: function* () { yield whirl; yield sword; } };
+// the area: placing it targets everyone around
+const gfx = () => new Proxy({}, { get: (t, k) => (k === "destroy" ? () => {} : () => gfx()) });
+globalThis.PIXI = { Graphics: class { constructor() { return gfx(); } } };
+canvas.interface = { addChild() {}, sortableChildren: false };
+for (const t of sceneTokens) t.setTarget = on => { on ? game.user.targets.add(t) : game.user.targets.delete(t); };
+whirl.system.areaCfg.size = 5; whirl.system.area = "5 Emanation";
+const A = await import(ROOTURL + "module/actions.mjs");
+const strip = h => String(h).replace(/data-tooltip="[^"]*"/g, "").replace(/<[^>]+>/g, " ").replace(/&[a-z]+;/g, " ").replace(/\s+/g, " ").trim();
 
-const h = V.trackerHtml(m);
-console.log("the real order, whoever acts:", ids(h), "| the acting row open in its place, with Move, Swap and Next in words:", n(h, /class="it-big /g) === 1, has(block(h, "a"), "<span>Move</span> <b>5</b> sq", "</i> Swap</button>", 'data-tc="next"'));
-console.log("the GM's lines: encounters, the round's five buttons, the Score, the Builder:", has(h, "Encounter <b>1</b> of 2", 'data-ct="encprev" disabled', 'data-ct="encnext"', 'data-ct="encnew"'), ["prevround", "prev", "reset", "nextround", "end"].every(k => h.includes(`data-tc="${k}"`)), has(h, 'Encounter Score <b>61</b> · <span class="es-band is-bad">Deadly</span>', 'data-ct="builder"'), "| turn 2 of 6:", h.includes("turn 2 of 6"));
-console.log("a row: both pools, two Effects then +2, Frozen, targeted:", has(block(h, "o"), "22/30", "14/14", "+2", "ct-frz", "tp-tgt"), n(block(h, "o"), /ct-fxi/g), "| the pools once in an opened row:", n(block(V.trackerHtml(m, { sel: "o" }), "o"), /22\/30/g));
-const s = V.trackerHtml(m, { sel: "a" });
-console.log("opened, the GM: Hide, Defeated, Ping, Target, the AP to type or step, its Reaction AP:", has(block(s, "a"), 'data-ct="hide"', 'data-ct="dead"', 'data-ct="ping"', 'data-ct="target"', 'data-ct="ap-"', 'type="number" min="0" data-ct="ap" value="4"', 'data-ct="ap+"', 'data-ct="rap"'), "| only that row:", n(s, /class="ct-tools"/g), "| no Fold outside a squad:", !block(s, "a").includes('data-ct="fold"'));
-const pl = { ...m, gm: false, score: null, order: { ...order, gm: false, rows: rows.filter(r => !r.hidden).map(r => (r.side < 0 ? { ...r, hidden: false, pools: null, canAp: false, canInit: false } : r)) } };
-const ph = V.trackerHtml(pl, { sel: "o" });
-console.log("a player: no GM line, button or Score:", !/ct-enc|it-gm|ct-foot|Encounter Score|data-ct="hide"|data-ct="dead"/.test(ph), "| a foe's tools: Ping and Target, no AP, no pools:", has(block(ph, "o"), 'data-ct="ping"', 'data-ct="target"') && !/ct-ap|ct-res/.test(block(ph, "o")), "| their own AP still theirs to type:", V.trackerHtml(pl, { sel: "a" }).includes('data-ct="ap"'));
-const fold = new Set(["g1"]), f = V.trackerHtml(m, { fold });
-console.log("a folded squad is one row:", ids(f), has(f, 'data-ct="unfold" data-squad="g1"', "Goblin Sneak <span class=\"ct-x\">×3</span>", "2 of 3 up"));
-const act = id => ({ ...m, order: { ...order, rows: rows.map(r => ({ ...r, acting: r.id === id })) } });
-console.log("it stays open while a member acts or can be picked for a swap:", !V.trackerHtml(act("g1"), { fold }).includes("ct-fold"), !V.trackerHtml({ ...m, order: { ...order, rows: rows.map(r => (r.id === "g1" ? { ...r, swapok: true } : r)) } }, { fold }).includes("ct-fold"));
-const prep = { ...m, order: { ...order, started: false, unrolled: 1, rows: rows.map(r => ({ ...r, acting: false, init: r.id === "o" ? null : r.init })) } }, p = V.trackerHtml(prep);
-console.log("before the fight: Init 1, Begin, End, Momentum 0 to 4 with 2 chosen, no large row, a die to roll:", has(p, "Init 1", 'data-tc="begin"', 'data-tc="end"', 'data-n="2" aria-pressed="true"', "PCs start at Escalation 3"), n(p, /data-ct="momentum"/g), !p.includes("it-big"), has(block(p, "o"), 'data-ct="roll"'));
-const pr = (mine) => V.trackerHtml({ ...prep, gm: false, order: { ...prep.order, gm: false, rows: prep.order.rows.map(r => (r.id === "o" ? { ...r, canInit: mine } : r)) } });
-console.log("a player rolls their own initiative, never a foe's:", has(pr(true), "Roll Initiative", 'data-ct="roll"'), !/data-tc="init"|data-ct="roll"/.test(pr(false)));
-console.log("typing an initiative:", V.trackerHtml(m, { typing: "k" }).includes('class="tp-seal ct-type" type="number" step="any" data-ct="init" value="20"'));
-const none = V.trackerHtml({ ...m, order: null, score: null, enc: { at: 0, of: 0 } }), nop = V.trackerHtml({ ...pl, order: null });
-console.log("no encounter: New Encounter and the Builder; a player only the words:", has(none, "No encounter", "New Encounter", 'data-ct="builder"'), nop.includes("No encounter") && !nop.includes("<button"));
-console.log("the gear's menu:", [...V.trackerHtml(m, { menu: true }).matchAll(/data-ct="set-\w+">([^<]+)/g)].map(x => x[1]).join(", "));
-const q = V.trackerHtml({ ...m, order: { ...order, rows: [{ ...rows[0], name: '<b>"x"</b>', fx: [{ name: "a", img: `x');"y` }] }] } });
-console.log("names and pictures are escaped:", !q.includes('<b>"x"</b>') && !q.includes(`');"y`), "| no hover text, no id, no inline handler:", !/title=|data-tooltip|\sid=|\son\w+=/.test(h + s + p));
-console.log("Effects' pictures: a condition's and Foundry's own as a drawing in the text's color, another as it is:", JSON.stringify(["systems/twod12/icons/conditions/painted/prone.svg", "icons/svg/eye.svg", "icons/magic/x.webp"].map(V.fxPic)));
-
-const t = src("module/tracker.mjs"), css = src("styles/chrome.css"), cb = src("module/combat.mjs");
-console.log("Foundry's parts stay underneath and come back if ours fails:", css.includes(".twod12-trk > :not(.twod12-ctw) { display: none !important; }") && t.includes("m.host.classList.remove(HOST)"), "| the old fields are gone:", !cb.includes("renderCombatTracker") && !/twod12-ap\b|twod12-escore|twod12-reset|tc-group\b/.test(src("styles/system.css") + css.replace(/\.tc-groups/g, "")));
-console.log("Classic only paints:", !/(^|[;{ ])(width|height|padding|margin|font|display|grid[\w-]*|gap)\s*:/m.test((src("styles/look-classic.css").split("/* 27. THE COMBAT TAB")[1] ?? "x{width:1}").split("*/").slice(1).join("")));
+const I = await import(ROOTURL + "module/inline.mjs"), C = await import(ROOTURL + "module/calc.mjs"), E = await import(ROOTURL + "module/effects.mjs");
+globalThis.__twod12AreaOver = 0; whirl.system.traits = new Set(["area", "melee", "weapon", "save"]);
+for (const t of sceneTokens) Object.assign(t.document, { object: t, actor: t.actor, documentName: "Token" }); for (const x of allActors) x.documentName = "Actor";
+const find = u => byUuid(u) ?? sceneTokens.find(t => t.document.uuid === u)?.document ?? null; globalThis.fromUuid = async u => find(u); globalThis.fromUuidSync = find;
+const all = [nari, lonny, goblin], bad = [];
+let inp = null, RDm = null, st = null;
+const start = (mods) => { const n = C.bbCount(mods), r = C.bbResolve(n.boons, n.banes, mods.some(m => m.favored), mods.some(m => m.doomed)); return `${n.boons}/${n.banes}${r.state ? " " + r.state : ""}`; };
+const use = async (label, tweak = null) => {
+  for (const win of [true, false]) {
+    saved = null; inp = null; chat.length = 0; notes.length = 0;
+    if (win) globalThis.__twod12RollDialog = (i, RD) => { inp = i; RDm = RD; st = RD.newState(i); tweak?.(RD, st); return RD.result(i, st); }; else delete globalThis.__twod12RollDialog;
+    if (!win && tweak) continue;
+    const e = await A.useAction(kai, whirl).catch(err => ({ error: err })); if (e?.error) return console.log(label, "FAILED:", e.error.stack.split("\n").slice(0, 4).join(" | "));
+    const sc = saved?.["flags.twod12.saveCard"]; if (!sc) return console.log(label, "no Save card", notes.join(" | "));
+    const card = sc.rows.map(r => `${r.name} ${start(I.saveExtraMods(sc.cfg, r))}`).join(", ");
+    if (win) {
+      console.log(`${label}: ${card}`);
+      const shown = sc.rows.map(r => { const t = RDm.theirSave(inp, st, `Actor.${r.name}`); return `${r.name} ${t.boons}/${t.banes}${t.state ? " " + t.state : ""}`; }).join(", ");
+      if (shown !== card) { bad.push(label); console.log(`   the window says: ${shown}`); }
+      first = card;
+    } else if (card !== first) { bad.push(label); console.log(`   without the window: ${card}`); }
+  }
+};
+let first = "";
+const fx = (a, id, name, rule) => { a.effects = coll([...(a.effects ?? []), { id, name, statuses: new Set(), getFlag: (s, k) => (k === "rules" ? [rule] : undefined), flags: {} }]); };
+const coll = arr => Object.assign(arr, { get: id => arr.find(e => e.id === id) });
+console.log("--- three targets, Boons/Banes on each Save; Lonny behind the wall");
+for (const [n, y] of [["no Cover", -1], ["Low", 25], ["Medium", 60], ["High", 75]]) { wallTo = y; await use(n); }
+console.log("--- and your side");
+wallTo = 60;
+const bane = k => (RD, s) => { for (let i = 0; i < k; i++) RD.addManual(s, "shared", "bane"); };
+await use("Medium, 1 Bane by hand", bane(1));
+await use("Medium, Doomed by hand", (RD, s) => RD.addManual(s, "shared", "doom"));
+await use("Medium, 1 Boon by hand (yours don't count)", (RD, s) => RD.addManual(s, "shared", "boon"));
+fx(kai, "tired", "Weary", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 } });
+await use("Medium, a Bane on you");
+kai.effects = [];
+console.log("--- effects on a target: turned around once, on its own Save");
+fx(nari, "pr", "Prone", { ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { boons: 1, named: "field" }, when: ["action:trait:melee"] });
+fx(goblin, "bl", "Blurred", { ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { banes: 1 } });
+await use("Nari Prone, the Goblin harder to hit, Lonny in Medium cover");
+console.log("--- one target");
+for (const [a, t] of [[lonny, lonnyTok], [nari, nariTok], [goblin, goblinTok]]) {
+  for (const x of sceneTokens) if (x !== t && x !== kaiTok) x.document.x = x.center.x = 9000;
+  await use(a.name); await use(`${a.name}, 1 Bane by hand`, bane(1));
+  nariTok.document.x = 200; nariTok.center.x = 250; lonnyTok.document.x = 500; lonnyTok.center.x = 550; goblinTok.document.x = 0; goblinTok.center.x = 50;
+}
+console.log("--- your own rule against one target alone (Heckle's: the target is its origin)");
+nari.effects = []; goblin.effects = []; wallTo = 60;
+fx(kai, "heck", "Heckled", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: ["target:is:origin"] }); kai.effects[0].origin = goblin.uuid;
+const ids = E.modifierList(kai, new Set(["save", "melee"]), all).filter(m => m.match).map(m => m.id);
+console.log("its line:", ids.join(" | "), "| the target's side:", ids.map(i => E.theirSideOfSave(kai, i)).join());
+await use("against the Goblin");
+console.log("whose side:", ["syn:cover", "syn:cover|Actor.Lonny", "syn:obscured|Actor.Lonny", "syn:areaplace", "syn:atwill", "syn:flanking|Actor.Lonny"].map(i => `${i.slice(4)} ${E.theirSideOfSave(kai, i) ? "theirs" : "yours"}`).join(", "));
+console.log("another creature targeted later gets what counts for all:", start(I.saveExtraMods({ boon: 1, userBanes: 1, userBy: [{ uuid: "a", boons: 2, favored: true }] }, { uuid: "b" })), "| the one named:", start(I.saveExtraMods({ boon: 1, userBanes: 1, userBy: [{ uuid: "a", boons: 2, favored: true }] }, { uuid: "a" })), "| none left for it:", start(I.saveExtraMods({ boon: 1, userBanes: 1, userBy: [{ uuid: "a", boons: 0, favored: false }] }, { uuid: "a" })));
+console.log("the window, the card and a quick use agree:", bad.length ? `NOT: ${bad.join("; ")}` : "in every case");
