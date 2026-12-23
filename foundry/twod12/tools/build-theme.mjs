@@ -686,8 +686,8 @@ const STYLE3 = `
 .twod12-type .twod12.clockwin .clock-date { padding: 0; border: 0; font-family: "Source Sans 3", sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--s-mute); line-height: 1.25; }
 .twod12-type .twod12.clockwin .clock-time { font-size: 28px; font-weight: 800; letter-spacing: .04em; color: var(--s-gold); line-height: 1.15; margin-top: 3px; font-variant-numeric: lining-nums tabular-nums; }
 .twod12-type .twod12.clockwin .clock-pad { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
-.twod12-type .twod12.clockwin button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 30px; min-height: 0; padding: 0 8px; margin: 0; line-height: 1; box-sizing: border-box; border-radius: 0; border: 1px solid var(--s-hair); background: var(--s-pg-2); color: var(--s-ink); font-size: 12px; font-weight: 600; cursor: pointer; }
-.twod12-type .twod12.clockwin button:hover { border-color: var(--s-gold); color: var(--s-gold); background: color-mix(in srgb, var(--s-gold) 10%, var(--s-pg-2)); }
+.twod12-type .twod12.clockwin :where(.clockbody) button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 30px; min-height: 0; padding: 0 8px; margin: 0; line-height: 1; box-sizing: border-box; border-radius: 0; border: 1px solid var(--s-hair); background: var(--s-pg-2); color: var(--s-ink); font-size: 12px; font-weight: 600; cursor: pointer; }
+.twod12-type .twod12.clockwin :where(.clockbody) button:hover { border-color: var(--s-gold); color: var(--s-gold); background: color-mix(in srgb, var(--s-gold) 10%, var(--s-pg-2)); }
 .twod12-type .twod12.clockwin button.clock-wide { height: 32px; background: var(--s-stamp); border-color: var(--s-stamp); color: var(--s-stamp-ink); font-weight: 700; }
 .twod12-type .twod12.clockwin button.clock-wide:hover { background: var(--s-stamp-hover); border-color: var(--s-stamp-hover); color: var(--s-stamp-ink); }
 .twod12-type .twod12.clockwin .clock-grid.four button { font-size: 11.5px; }

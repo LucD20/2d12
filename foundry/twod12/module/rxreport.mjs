@@ -40,6 +40,7 @@ export function endingOf(st) {
   const b = st?.base ?? {}, tgt = nm(b.target?.name ?? b.face?.name ?? ""), act = esc(b.action || b.label || "It"), used = reportRows(st);
   const dmg = n => `<span class="dmg">${n}</span>`;
   if (st?.cancelled) return { short: "Reactions cancelled", long: b.held ? `${tgt} takes ${dmg(b.held)}, as rolled` : "It goes on as it was" };
+  if (b.undone) return { short: "undone", long: "The damage was undone" };
   if (st?.closed) return { short: "closed", long: esc(st.closed) };
   if (b.never) return { short: `${act} never lands`, long: `${act} never lands`, why: `${nm(b.face?.name)} went Down first` };
   if (st?.hold && b.held) {

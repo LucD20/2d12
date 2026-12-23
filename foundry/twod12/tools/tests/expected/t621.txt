@@ -23,3 +23,7 @@ its card: true | another Action's: false | another creature's: false | it never 
 --- 4. wired
 each Apply names its card: true true | the attack names its own: true | drawn with every message: true | the GM writes for others: true
 each cut has its Reaction: true | the old card is gone: true
+--- 5. v0.0.931 (the audit)
+undone: 1 Reaction undone | Undo and a new factor mark it: true
+only that creature's: true false
+its own line shows no chat header in it: true | nobody used one: no report on the Action's card: true | only the reduction a Reaction gave is its own: true | Move back names its creature: true

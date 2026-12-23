@@ -105,6 +105,14 @@
    "name": "2. Light Mode",
    "items": [
     {
+     "id": "n931-rx-audit",
+     "v": "v0.0.931",
+     "title": "The Reactions report after the audit",
+     "do": "Fight with **Aveline (level 1)**, **Durgan** and an **Ogre Chieftain**. The ogre attacks Aveline: pass on Durgan's Shield Wall. Attack again, use Shield of Faith on the damage, then click Undo on the damage card and Apply it again. Walk an **Orc Warrior** out of Aveline's reach, use Opportunity Attack and open the report's line.",
+     "expect": "The first attack's card has no Reactions line. After Undo, the report under the damage card says \"undone\"; the second Apply adds its own. The opened movement line shows only its steps, with no name, time or trash bar.",
+     "rev": 1
+    },
+    {
      "id": "n930-rx-report",
      "v": "v0.0.930",
      "title": "The Reactions report under the card",

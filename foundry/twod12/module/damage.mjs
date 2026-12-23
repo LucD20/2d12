@@ -57,11 +57,11 @@ export async function applyToActor(actor, a, opts = {}) {
   // is read below, and a Tier 3's half halves it here.
   // v0.0.275 (pack RX-2): the Reactions message's ids, so the result (the final damage, what the protection took off) is written into it
   const rxIds = [], cuts = [];   // v0.0.930: what each Reaction took off, for the report ({ uuid, name, v, how })
-  let rxGained = 0;
+  let rxGained = 0, rxReduce = 0;
   if (M && a.B.l + a.B.n + a.M.l + a.M.n > 0) {
     try {
       const r = await M.damageMoment(actor, a, from, reachesHealth(actor, a), { shared: !!opts.shared });
-      rxIds[0] = r.id || ""; rxGained = r.gained || 0;
+      rxIds[0] = r.id || ""; rxGained = r.gained || 0; rxReduce = r.gainedReduce || 0;
       // v0.0.275 (the book, Chapter 2: an invalid target): the attacker dropped before its Strike landed: the held damage never lands
       if (r.never) { for (const p of ["B", "M"]) for (const k of ["l", "n"]) a[p][k] = 0; await M.noteLanded(rxIds, { never: true, final: 0 }); return 0; }
       // pack TALENTS-PT (Bear the Blow): the split is made before the reduction and the Guard (share.mjs): a keeps the subject's part
@@ -81,7 +81,7 @@ export async function applyToActor(actor, a, opts = {}) {
   const red = Math.max(0, Math.floor(Number(actor.system.reduceNext) || 0));
   // v0.0.463 (Lucas, checklist v0.0.462, two-judges: the breakdown didn't show what took the damage): opts.report gets each reduction and the Guard
   const rep = opts.report ? (opts.report.mods ??= []) : null;
-  if (red) { const byUuid = actor.getFlag?.("twod12", "reduceByUuid") ?? ""; const r = absorbGuard(red, a, 0); if (byUuid && rxGained > 0 && r.taken) { const v = Math.min(r.taken, rxGained); cuts.push({ uuid: byUuid, name: String(actor.system.reduceFrom || ""), v }); rxGained -= v; } if (rep && r.taken) rep.push({ kind: "reduce", label: String(actor.system.reduceFrom || "Reduction"), v: red, ...(byUuid ? { byUuid } : {}) }); a.B = r.a.B; a.M = r.a.M; a.reduced = r.taken; a.reduceLeft = 0; early["system.reduceNext"] = 0; early["system.reduceFrom"] = ""; early["flags.twod12.reduceByUuid"] = ""; if (r.taken && announce) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-halved", `<b>${esc(actor.name)}</b>'s damage is reduced by <b>${r.taken}</b>${red > r.taken ? ` (of ${red}; the rest is spent)` : ""}.`, "guardmsg") }); }
+  if (red) { const byUuid = actor.getFlag?.("twod12", "reduceByUuid") ?? ""; const r = absorbGuard(red, a, 0); if (byUuid && rxReduce > 0 && r.taken) { const v = Math.min(r.taken, rxReduce); cuts.push({ uuid: byUuid, name: String(actor.system.reduceFrom || ""), v }); rxGained -= rxReduce; } if (rep && r.taken) rep.push({ kind: "reduce", label: String(actor.system.reduceFrom || "Reduction"), v: red, ...(byUuid ? { byUuid } : {}) }); a.B = r.a.B; a.M = r.a.M; a.reduced = r.taken; a.reduceLeft = 0; early["system.reduceNext"] = 0; early["system.reduceFrom"] = ""; early["flags.twod12.reduceByUuid"] = ""; if (r.taken && announce) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-halved", `<b>${esc(actor.name)}</b>'s damage is reduced by <b>${r.taken}</b>${red > r.taken ? ` (of ${red}; the rest is spent)` : ""}.`, "guardmsg") }); }
   // v0.0.527 (Lucas, 2026-11-26: "I will remove the flat judged reduction"): Judge no longer reduces damage (v0.0.409 to v0.0.526 took the judge's
   // Power Modifier off the Judged creature's first damage each round to an ally within 5 squares, here)
   // v0.0.721 (Knives pass, Gap Thrust): ignoresGuard skips Guard absorption; v0.0.852 (M4): "all" (or true) skips it, a number N counts the Guard
