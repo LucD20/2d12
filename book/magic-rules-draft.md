@@ -1,6 +1,6 @@
 # Magic, as decided: the chapter's source
 
-> **Status (2026-12-23): CURRENT, the source for writing Chapter 10. Every rule of magic in force after decision 151, checked against the rulebook as it stands today. The authority for a decision and its reasons stays `magic-design.md`.**
+> **Status (2026-12-23): Chapter 10 was written from this page; the book now holds the rules, and the [write] marks below were true before it. Kept for what is still open (sections 10, 12, 13). Every rule of magic in force after decision 151, checked against the rulebook as it stands today. The authority for a decision and its reasons stays `magic-design.md`.**
 
 **How to use it.** Sections 1 to 11 are in the order the chapter can take. The words are Claude's; the rules are Lucas's. A number in brackets is the record's decision. Where a later rule of the book replaced a decision, this page gives the book's rule and section 14 says what changed. The questions that stop a paragraph from being written are in section 12.
 

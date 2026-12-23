@@ -36,7 +36,7 @@
 | [[Buffs\|**Buff**]] | An effect that modifies another Action, such as the 2 Boons that Feint's Tier 3 gives your next [Strike] Action against its target. |
 | [[Armor Categories and Drawbacks\|**Bulky**]] | A Heavy armor drawback: your Speed is reduced by 1. |
 | [[Areas\|**Burst**]] | An area centered on a corner, where four squares meet: a 2 Burst affects every square whose center is within 2 squares of that corner. |
-| [[Overcast\|**Carry**]] | An Overcast stretch: +2 squares to a spell's Distance, for 1 Surge and a School rank above the spell's own. |
+| [[Overcast\|**Carry**]] | An Overcast stretch (1 Surge): +2 squares to a spell's Distance, in every range band. |
 | [[Chain\|**Chain**]] | A trait: the Action's targets are resolved one at a time, in an order you choose; the card says what stops the chain. |
 | [[Charge\|**Charge**]] | A Basic Action (2 AP, Round): Advance in a straight line at least 3 squares toward a creature, then make a Basic Attack against it with a Melee weapon. |
 | [[Checks\|**Check**]] | A roll of one Attribute Modifier against a DC (13 unless stated); a skill Check adds a skill. |
@@ -71,7 +71,7 @@
 | [[Going Down\|**Down**]] | Your total damage equals or goes above your Health Pool. |
 | [[Armor Categories and Drawbacks\|**Draining**]] | A Medium and Heavy armor drawback: your starting Surge is reduced by 1; in Heavy armor, your first spell on each of your turns also costs 1 more Surge. |
 | [[Dying\|**Dying**]] | Down with Vigor as your Dominant Damage: Slowed 1, or your Slowed value + 1 (at most 3); the first time in an encounter, roll on the Dying Table, then collapse or keep fighting. |
-| [[Overcast\|**Echo**]] | An Overcast stretch: +1 round to a spell's duration, for 1 Surge and a School rank above the spell's own. |
+| [[Overcast\|**Echo**]] | An Overcast stretch (1 Surge): +1 round to a spell's duration. |
 | [[Effect Timing\|**Effect**]] | A card's line that happens whenever the card is used, whatever the roll. |
 | [[Playing on the Grid\|**Elevation**]] | Squares up or down count like a diagonal: the larger count plus half the smaller one. A creature is as tall as it is wide. |
 | [[Elites\|**Elite**]] | An NPC rank with CV 200: a Standard with Health 99 and an Encounter Action of its own, worth about a turn. |
@@ -113,6 +113,7 @@
 | [[Rally Points\|**Heal**]] | To remove damage. The creature chooses which damage. |
 | [[Health Pool\|**Health Pool**]] | The sum of your two thresholds, Vigor and Resolve: all damage reduces it, and you are Down when your total damage equals or goes above it. |
 | [[Senses\|**Hearing**]] | A sense every creature has: you perceive creatures that make noise within 10 squares as Hidden, around corners and through walls, unless a thick wall is between you. |
+| [[Held Magic\|**Held magic**]] | The [Woven] and [Sustained] spells you keep going. They end when you become Bloodied or Strained, go Down or choose, and with the encounter. |
 | [[Senses\|**Hidden**]] | Your Actions against the creature are Doomed; its Actions against you are Favored when it perceives you better than you perceive it (two creatures Hidden to each other are both Doomed). |
 | [[Hide\|**Hide**]] | A Basic Action (Turn, 1 AP, [Subtle]): Instinct against each creature that can't see you (you become Unsensed to it) or against which you have High Cover (Hidden), from Hide. |
 | [[Hiding\|**Hidden or Unsensed from Hide**]] | What Hide gives against one creature; it ends when that creature gains Sight of you without High Cover, finds you (Seek, Point Out), or after you use an Action that isn't [Subtle]. |
@@ -139,9 +140,9 @@
 | [[Lingering\|**Lingering**]] | Damage that comes back at the end of each of your turns (Vigor for Bo/In, Resolve for Mi/Ap); Shake Off (1 AP) and a Save against DC 13 end it; healing doesn't. Any damage type can linger: Lingerings of different subtypes run together, and of the same subtype the higher average stays; a Shake Off ends one. |
 | [[Linked Actions\|**Linked Action**]] | An Action another Action lets you use as part of it, written with the AP of its Version only when it has more than one, like Seek (1A). It costs no AP. |
 | [[Long\|**Long**]] | A weapon property: 1 Bane (Field) against adjacent creatures, and it doesn't threaten them. |
-| [[Divine, Fear, Focus and Magical\|**Magical**]] | A trait: marks a magical Action or attack for other rules and features. |
+| [[Divine, Fear, Focus and Magical\|**Magical**]] | A trait with no rules of its own, on every spell: marks a magical Action or attack for other rules and features. |
 | [[Hands\|**Main hand, off hand**]] | Your two hands. [Strike, Weapon] Actions with a weapon in your off hand take 2 Banes (a Light weapon or your Fists: 1; a weapon held with both hands or a Strung weapon: none). |
-| [[Mastery\|**Mastery**]] | How well you know a kind of weapon: +1 with one weapon when your side wins an encounter that was normal or harder. Never lower than half your best in its group. 10 unlocks its Weapon Technique; 20, 30, 45 and 60 its later unlocks. |
+| [[Mastery\|**Mastery**]] | How well you know a kind of weapon, a Path or a School: +1 with one you used when your side wins an encounter that was normal or harder. For a weapon, never lower than half your best in its group; 10 unlocks its Weapon Technique, and 20, 30, 45 and 60 its later unlocks. For a Path or a School, it raises your rank. |
 | [[Minions\|**Minion**]] | An NPC rank with CV 30: 3 ticks instead of Health, 3 AP a turn; Minions act in squads of up to 2. |
 | [[Minor enemies\|**Minor enemies**]] | The Minion and Grunt ranks: 3 AP a turn. A Forced Movement into a [[Deadly Hazards\|Deadly Hazard]] kills a Minor enemy. |
 | [[Reading an Action\|**Mode**]] | One of several things a card can do at the same cost; you choose one each time you use the card. |
@@ -159,7 +160,8 @@
 | [[Senses\|**Obscured**]] | Your Actions against the creature take 1 Bane (Field); its Actions against you gain 1 Boon (Field) when it perceives you better than you perceive it. |
 | [[Obscuring Terrain\|**Obscuring Terrain [OT]**]] | Terrain that blurs or blocks Sight (smoke, mist, foliage, heat shimmer). Written [OT: Obscured] or [OT: Hidden, In]; affects In, Out and Through by default. Gives no Cover and doesn't block Line of Effect. |
 | [[Rules Language\|**Origin**]] | The creature that uses an effect (the GM, for a trap or a hazard with no creature behind it). Where an Area spreads from is its Point of Origin. |
-| [[Overcast\|**Overcast**]] | A spell's line of stretches (Carry, Echo, its own): each needs a rank above the spell's own and costs Surge. A playtest trial. |
+| [[Overcast\|**Overcast**]] | A spell's line of stretches (Carry, Echo, Safe, its own): each needs a rank above the spell's own and costs Surge, up to your Escalation minus 1 in a casting. |
+| [[Overreach\|**Overreach**]] | A line on some spells: something more, once a casting, for the price it writes (usually Nonlethal Resolve damage that nothing reduces). |
 | [[Archer, Paladin, Scoundrel and Sorcerer\|**Paladin Action**]] | An Action with the Paladin trait: one the Paladin class gives you. The trait has no rules of its own: other rules and features refer to it. |
 | [[Paths\|**Path**]] | What a spell's magic is made of (Fire, Air, Water, Earth, Astral, Death, Nature, Glamour): a trait on every spell, with a rank you need. |
 | [[Hallmarks and Picks\|**Pick**]] | One choice from the other Actions a class offers; the level list says how many you take and of which kind. |
@@ -206,7 +208,7 @@
 | [[Round\|**Round**]] | A Frequency: once per turn-cycle, not once per round number. |
 | [[Routine\|**Routine**]] | When 11 + your total meets the DC, with no threat and no time pressure: no roll, a Tier 2, never a Tier 3. |
 | [[Saves\|**Save**]] | A roll a creature makes against an effect; its three values are for Tier 1 / 2 / 3. |
-| [[Overcast\|**Safe**]] | On a card, or as an Overcast stretch (1 Surge): its damage spares you and your allies; its other effects still affect every creature. |
+| [[Overcast\|**Safe**]] | On a card, or as an Overcast stretch (1 Surge): its damage affects only your enemies; its other effects still affect every creature. |
 | [[Save Actions\|**[Save] Action**]] | An Action with the Save trait: its targets roll the named Save against 11 + your Modifier; Tier 1 is the worst for them. |
 | [[Schools\|**School**]] | What a spell's magic does (Conjuration, Abjuration, Enchantment, Evocation, Alteration, Thaumaturgy): a trait on every spell, with a rank you need. |
 | [[Seek\|**Seek**]] | A Basic Action (At-will, 1 or 2 AP, [Subtle]): you perceive 1 step better each creature Hidden or Unsensed to you from Hide within 5 or 10 squares; Senses don't change its roll. |
@@ -217,6 +219,8 @@
 | [[Shattered\|**Shattered**]] | Down with Resolve as your Dominant Damage: Slowed 1, or your Slowed value + 1 (at most 3); the first time in an encounter, roll on the Shattered Table, then give up or keep fighting. |
 | [[Shield (property)\|**Shield**]] | A weapon property with a value (Shield 1): while you wield it, you can use the Raise Shield Basic Action to add that value to your Armor Defense for 1 round. |
 | [[Shove (property)\|**Shove (property)**]] | A weapon property: you can use the Shove Basic Action while wielding this weapon without needing a free hand. |
+| [[Summons\|**Summon**]] | A Minion one of your spells brings: one at a time, [Sustained], with its own turn right after yours. |
+| [[Held Magic\|**Sustained**]] | A trait: the spell lasts 1 round, and 1 more each time you pay 1 AP on your turn or when you regain AP at its end. |
 | [[Trip (property)\|**Trip (property)**]] | A weapon property: you can use the Trip Basic Action while wielding this weapon without needing a free hand. |
 | [[Arms, Power and Signature Modifiers\|**Signature Modifier**]] | The higher of your Arms Modifier and Power Modifier. [Signature] Actions roll it. |
 | [[Rolls\|**Signature roll**]] | An Action with the Signature trait. |
@@ -233,7 +237,7 @@
 | [[Reading an Action\|**Special**]] | A card's line that is a rule about the card itself. |
 | [[Rules Language\|**Specific beats general**]] | A card or feature that says something different from a general rule wins for that case. |
 | [[Building a Character\|**Speed**]] | How far a creature can move with an Advance: your folk's Speed plus your class's Speed Modifier. |
-| [[Spells\|**Spell**]] | A [Power] Action with the Spell trait, a Path and a School; its bar writes the ranks it needs (Fire 1 • Evocation 1). A playtest trial. |
+| [[Spells\|**Spell**]] | An Action with the Spell trait, a Path and a School; its bar writes the ranks it needs (Fire 1 • Evocation 1). |
 | [[Squads\|**Squad**]] | Up to 2 Minions that share one place in the turn order (one Initiative roll); each takes its own whole turn. |
 | [[Squeezing\|**Squeezing**]] | Moving through a gap one square narrower than you: Difficult Terrain, and Doomed and Vulnerable if you stop there. |
 | [[Size\|**SR**]] | Size Rank: a creature's Size as a number from 1 (Tiny) to 7 (Titanic). Medium is SR 3. |
@@ -249,10 +253,10 @@
 | [[Overcast\|**Stretch**]] | One thing bought on a spell's Overcast line. |
 | [[Strike\|**Strike**]] | An Action that tries to hit a creature. At most 3 per turn; At-will [Strike] Actions share one At-will count, and the second and third of a turn are Doomed (a Reaction's counts only on your own turn). |
 | [[Strung\|**Strung**]] | A weapon property of bows: held in one hand and drawn with the other; 3 Banes on its Strikes while your other hand holds something. |
-| [[Subtle\|**Subtle**]] | A Keyword trait: the Action doesn't end Hide. |
+| [[Subtle\|**Subtle**]] | A Keyword trait: the Action doesn't end Hide. On a spell, it also hides the casting and removes Handle and Incanted. |
 | [[Outcome Tiers\|**Success**]] | A Tier 2 or 3 result. |
 | [[Named Boons and Banes\|**Support**]] | A named Boon an effect gives several allies at once. Up to 2. |
-| [[Surge\|**Surge**]] | What spells spend in an encounter: you start with your Escalation, gain 1 each round after the first and 1 whenever your Escalation rises; gone at the end. A playtest trial. |
+| [[Surge\|**Surge**]] | What spells spend: in an encounter you start with your Escalation, gain 1 each round after the first and 1 whenever your Escalation rises; outside one it is equal to Momentum. |
 | [[Swapping Places\|**Swap squares**]] | Two creatures each enter the square the other left; a Reposition for each. |
 | [[Tags\|**Tag**]] | A word on a creature (not an Action) that other rules refer to, such as Profane. A creature, ally or enemy named by a Tag is one with that Tag: "a Goblin ally" is an ally with the Goblin Tag (see [[Tags in a card]]). |
 | [[Talents\|**Talent**]] | A feature any character can take, apart from their class, in the Talent slots of the level list. None is written yet. |
@@ -286,3 +290,4 @@
 | [[Willing and Unwilling\|**Willing, Unwilling**]] | Willing: a creature that accepts the effect (an Unconscious creature counts as willing). Unwilling: one that doesn't. An Action that rolls against a willing creature is Favored; a Save or Check you want to fail is Doomed. |
 | [[Winded\|**Winded**]] | A condition with a value: your Body and Instinct are that much lower, for everything they set. |
 | [[Wounds and the Tables\|**Wound**]] | A result of the Dying or Shattered Table (Body or Mind). |
+| [[Held Magic\|**Woven**]] | A trait: you can hold one [Woven] spell at a time. |

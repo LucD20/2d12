@@ -29,7 +29,7 @@ You resolve a **[Chain] Action**'s targets **one at a time, in an order you choo
 
 ### Divine, Fear, Focus and Magical
 
-These traits have no rules of their own. Other rules and features refer to them. **Every [[Spells|spell]] is Magical:** every spell card writes the Magical trait beside the Spell trait.
+These traits have no rules of their own. Other rules and features refer to them. **Every [[Spells|spell]] is Magical.**
 
 ### Firearm
 
@@ -85,7 +85,7 @@ These Actions roll your **Signature Modifier**: the higher of your Arms Modifier
 
 ### Spell, Paths and Schools
 
-An Action with the **Spell** trait is a spell (see [[Spells]]). It has one **Path** (Fire, Air, Water, Earth, Astral, Death, Nature or Glamour) and one **School** (Conjuration, Abjuration, Enchantment, Evocation, Alteration or Thaumaturgy), written with their ranks on the card's bar (**Fire 1 • Evocation 1**) rather than on the traits line; effects that refer to a Path or School trait still match a spell of that Path or School. The Fire Path is not the damage subtype: a Fire spell can deal another subtype, and a Fire Strike of a weapon isn't a spell. **Every [Spell] Action has the [[Handle]] and [[Incanted]] traits by default**, unless [[Subtle]] removes them. **Innate** spells can be used without their ranks (see [[Innate]]).
+An Action with the **Spell** trait is a spell (see [[Spells]]). It has a **Path** (Fire, Air, Water, Earth, Astral, Death, Nature or Glamour) and a **School** (Conjuration, Abjuration, Enchantment, Evocation, Alteration or Thaumaturgy), written with their ranks on the card's bar (**Fire 1 • Evocation 1**) rather than on the traits line; effects that refer to a Path or School trait still match a spell of that Path or School. The Fire Path is not the damage subtype: a Fire spell can deal another subtype, and a Fire Strike of a weapon isn't a spell. **Every [Spell] Action is [Magical], and has the [[Handle]] and [[Incanted]] traits** unless [[Subtle]] removes them, whether or not its card writes them. **Innate** spells can be used without their ranks (see [[Innate]]).
 
 ### Strike
 
@@ -96,6 +96,10 @@ A Strike is an Action with the Strike trait: an attack aimed at a creature. You 
 A Subtle Action doesn't draw attention: using it doesn't end [[Hiding|Hide]], while any Action without this trait ends Hide against every creature once it is resolved. [[Hide]], [[Sneak]], [[Seek]] and [[Lean]] are Subtle. [[Interact]] can be: see its card.
 
 On a **[Spell]** Action, **Subtle** removes both **[Handle]** and **[Incanted]** (and hides the casting). **Subtle (I)** removes only **[Incanted]**, and **Subtle (H)** removes only **[Handle]**.
+
+### Sustained
+
+A [Sustained] spell lasts while you pay 1 AP for it on each of your turns (see [[Held Magic]]).
 
 ### Unfailing
 
@@ -112,6 +116,10 @@ This uses a weapon you are wielding. Actions with this trait require a weapon, a
 The Weapon trait doesn't say which Modifier the Action rolls: its roll trait does ([[Arms]], [[Power]] or [[Signature]]). Most [Weapon] Actions are [Arms, Weapon].
 
 A [Weapon] Action with the Melee or Ranged trait needs a weapon with that property. A [Weapon] Action without them gets the one that matches the weapon you use.
+
+### Woven
+
+You can hold one [Woven] spell at a time (see [[Held Magic]]).
 
 ### Tags
 
