@@ -11,6 +11,8 @@ the layout reads none that is missing: yes
 --- 3. Every picture in both looks
 damage types and pools: Modern's dark and light, Classic's: yes
 the stats' symbols: yes
+each tab has Modern's symbol, and no symbol waits for a tab: yes
+two drawings never share a mask: yes
 the sheet's tabs: yes
 the Attributes and Modifiers: yes
 the Weapon Groups in the HUD's hands: yes

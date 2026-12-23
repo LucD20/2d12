@@ -27,7 +27,7 @@ html.look-classic.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .stat-sym.sym-
 html.look-classic.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .stat-sym.sym-immune { background: var(--art-stat-immune) 50% 50% / 100% 100% no-repeat; }
 html.look-classic.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .stat-sym.sym-resist { background: var(--art-stat-resist) 50% 50% / 100% 100% no-repeat; }
 html.look-classic.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .stat-sym.sym-weak { background: var(--art-stat-weak) 50% 50% / 100% 100% no-repeat; }
-html.look-classic.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .stat-sym > * { visibility: hidden; }
+html.look-classic.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .stat-sym > *, html.look-classic.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .tab-sym > * { visibility: hidden; }
 
 /* 4. Headings: a strap with a lit top, the Frequency a colored end and a cut gem in bronze, a rivet at the far end */
 html.look-classic.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-band, html.look-classic.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-band[class*="wh-"] { background: var(--cl-rivet) calc(100% - 5px) 50% / 7px 7px no-repeat, var(--cl-strap-lit), var(--cl-strap); border-bottom-color: var(--cl-strap-line); box-shadow: inset 4px 0 0 var(--wh, var(--cl-brz)), inset 0 1px 0 var(--cl-strap-hi); color: var(--cl-strap-ink); }

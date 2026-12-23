@@ -533,8 +533,7 @@
   border-width: 3px 1px 0;
 }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-tabs .tabbtn i {
-  font-size: 16px;
-  line-height: 1;
+  display: block;
   width: var(--look-tab-icon);
   height: var(--look-tab-icon);
 }
@@ -557,7 +556,14 @@
   background: var(--ui-bg);
   border-color: var(--ui-gold) var(--ui-rule-gold) transparent;
 }
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-tabs .tabbtn.active i {
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-tabs .tab-sym {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* v0.0.955: a symbol is two-tone, its ink the text's and one part bronze (statsyms.mjs); the selected tab's ink is the page's */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .sym-b {
+  fill: var(--ui-gold);
   color: var(--ui-gold);
 }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-tabs .tabname {

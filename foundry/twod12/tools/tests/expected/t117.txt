@@ -1,4 +1,4 @@
-tabs: favorites | Items (was Inventory): false | condition count on Effects: false
+tabs:  | Items (was Inventory): false | condition count on Effects: false
 Conditions left the side panel: true | chips on the Effects tab: false | Exhausted +/- and right-click kept: true
 effects rows: what it does, duration, source, edit, remove: false | passives: off now faded: false | drop zone: false
 Notes: fields true | editors true | GM notes only for the GM true

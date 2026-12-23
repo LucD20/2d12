@@ -3,7 +3,7 @@
 // share one layout. styles/look-classic.css only paints; a size a look changes is a --look-* token; every picture exists in both looks.
 import fs from "node:fs";
 import { TWOD12 } from "../../module/config.mjs";
-import { STAT_SYM, statSym } from "../../module/statsyms.mjs";
+import { STAT_SYM, TAB_SYM, statSym, tabSym } from "../../module/statsyms.mjs";
 import { LOOKS, applyLook } from "../../module/theme.mjs";
 import { lookFiles, TAB_ART } from "../gen-look-icons.mjs";
 const url = p => new URL(`../../${p}`, import.meta.url), src = p => fs.readFileSync(url(p), "utf8"), bare = s => s.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -43,8 +43,10 @@ const dmg = [...Object.keys(TWOD12.subtypes).filter(Boolean).map(k => k.toLowerC
 say("damage types and pools: Modern's dark and light, Classic's", dmg.flatMap(k => [[tok, `modern/dark/${k}`], [tok, `modern/light/${k}`], [mine, `damage/${k}`]].filter(([s, f]) => !s.includes(`--art-dmg-${k}: url("../icons/${f}.svg")`) || !has(`icons/${f}.svg`)).map(x => x[1])));
 const drawn = (kind, k, rule) => (mine.includes(`--art-${kind}-${k}:`) && has(`icons/classic/${kind}/${k}.svg`) && rule ? [] : [`${kind} ${k}`]);
 say("the stats' symbols", Object.keys(STAT_SYM).flatMap(k => drawn("stat", k, statSym(k).includes(`sym-${k}"`) && paint.includes(`.stat-sym.sym-${k} {`))));
-const tabs = [...src("module/pcsheet.mjs").match(/const TAB_ICONS = \{([\s\S]*?)\};/)[1].matchAll(/(\w+): "fa-/g)].map(m => m[1]);
-say("the sheet's tabs", [...tabs, "favorites"].flatMap(k => (TAB_ART[k] ? [] : [k]).concat(drawn("tab", k, paint.includes(`[data-tab-target="${k}"]`)))));
+const tabs = [...src("module/pcsheet.mjs").match(/const fx = [\s\S]*?\.map\(\(\[k, l, n\]\)/)[0].matchAll(/\["(\w+)", "/g)].map(m => m[1]);
+say("each tab has Modern's symbol, and no symbol waits for a tab", [...tabs.filter(k => !tabSym(k).includes(`sym-${k}"`)), ...Object.keys(TAB_SYM).filter(k => !tabs.includes(k))]);
+say("two drawings never share a mask", [...(statSym("ad") + statSym("ad") + tabSym("items") + tabSym("spells")).matchAll(/id="([^"]+)"/g)].map(m => m[1]).filter((k, i, a) => a.indexOf(k) !== i));
+say("the sheet's tabs", tabs.flatMap(k => (TAB_ART[k] ? [] : [k]).concat(drawn("tab", k, paint.includes(`[data-tab-target="${k}"]`)))));
 say("the Attributes and Modifiers", [...Object.keys(TWOD12.attributes), "weapon", "power", "signature"].flatMap(k => drawn("attr", k, paint.includes(`.ps2-tile[data-key="${k}"]`))));
 say("the Weapon Groups in the HUD's hands", Object.keys(TWOD12.weaponGroups).filter(k => !["swords", "knives", "daggers", "blades"].includes(k) && !paint.includes(`.h3-hbtn[data-group="${k}"]`)));
 say("each file is what the art writes", Object.keys(files).filter(f => !has(f) || src(f) !== files[f]));
