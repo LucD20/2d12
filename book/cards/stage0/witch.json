@@ -15,7 +15,6 @@
     "power",
     "save",
     "focus",
-    "magical",
     "spell",
     "innate"
    ],
@@ -110,7 +109,6 @@
     "ranged",
     "strike",
     "focus",
-    "magical",
     "spell"
    ],
    "distance": "8 sq.",
@@ -162,7 +160,6 @@
     "power",
     "save",
     "focus",
-    "magical",
     "spell"
    ],
    "distance": "6 sq.",
@@ -202,7 +199,6 @@
     "power",
     "save",
     "focus",
-    "magical",
     "spell",
     "woven"
    ],
@@ -247,7 +243,6 @@
     "power",
     "save",
     "focus",
-    "magical",
     "spell"
    ],
    "distance": "6 sq.",

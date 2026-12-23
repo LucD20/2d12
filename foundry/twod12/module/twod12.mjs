@@ -333,7 +333,6 @@ Hooks.once("init", () => {
   // Initiative is an Attribute Check rolled by TwoD12Combat#rollInitiative; this formula is only a fallback.
   CONFIG.Combat.initiative = { formula: "1d12 + @attributes.instinct", decimals: 0 };
 
-  const STATUS_NAME = { bleed: "Lingering" };   // v0.0.414 (book, Chapter 8): a status whose name isn't its id
   const CI = id => `systems/twod12/icons/conditions/token/${id}.svg`;   // v0.0.626: the token set (a plate); the sheets read the line (util.mjs glyphStyle)
   CONFIG.statusEffects = [
     ["bloodied", CI("bloodied")],
@@ -357,7 +356,7 @@ Hooks.once("init", () => {
     ["slowed", CI("slowed")],
     ["quickened", CI("quickened")],
     // v0.0.314 (pack AU, the conditions as items): the conditions pass's eight (book, Chapter 8); the HUD applies their Effect items (wrapConditions)
-    ["bleed", CI("bleed")],   // v0.0.414: named Lingering (the book's word; the id stays bleed: no migration)
+    ["lingering", CI("lingering")],   // v0.0.945: its id was bleed
     ["blinded", CI("blinded")],
     ["half-blinded", CI("half-blinded")],
     ["daunted", CI("daunted")],   // the core rework E1 (Lucas, 2026-11-21): Frightened is Daunted (v0.0.527: the one-time pass that renamed a world's applied Frightened is gone)
@@ -369,7 +368,7 @@ Hooks.once("init", () => {
     ["staggered", CI("staggered")],
     ["winded", CI("winded")],
     ["dead", CI("dead")]
-  ].map(([id, img]) => ({ id, name: STATUS_NAME[id] ?? id.split("-").map(w => w[0].toUpperCase() + w.slice(1)).join("-"), img }));
+  ].map(([id, img]) => ({ id, name: id.split("-").map(w => w[0].toUpperCase() + w.slice(1)).join("-"), img }));
   // v0.0.314: Blinded took Foundry's blind status; v0.0.316 (Lucas: the Hearing ripple went with it): it is the system's own status, and the sight
   // gate (sightgate.mjs) and the Senses (senses.mjs perceive) read it, so only Sight is gone
 });

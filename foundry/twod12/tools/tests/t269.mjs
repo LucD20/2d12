@@ -32,7 +32,7 @@ console.log("Trick Shots' Pin carries it:", card("Trick Shots").system.versions[
 console.log("--- Lingering, Shake Off, Empowered");
 const { endsWithEncounter } = await import(ROOTURL + "module/automation.mjs");
 const fx = (flags, statuses) => ({ statuses: new Set(statuses), getFlag: (_s, k) => flags[k] });
-console.log("ends with the encounter: a Lingering with no duration", endsWithEncounter(fx({ effectUuid: "x", ends: {} }, ["bleed"])), "| an encounter one", endsWithEncounter(fx({ ends: { duration: { until: "endOfEncounter" } } }, [])),
+console.log("ends with the encounter: a Lingering with no duration", endsWithEncounter(fx({ effectUuid: "x", ends: {} }, ["lingering"])), "| an encounter one", endsWithEncounter(fx({ ends: { duration: { until: "endOfEncounter" } } }, [])),
   "| not: Dying", endsWithEncounter(fx({ effectUuid: "x", ends: {} }, ["dying"])), "| not: a Save ends it", endsWithEncounter(fx({ effectUuid: "x", ends: { save: { attribute: "body", dc: 13, rolled: "endOfTurn", onTier2: "ends" } } }, ["frightened"])), "| not: 2 rounds", endsWithEncounter(fx({ effectUuid: "x", ends: { duration: { until: "rounds", rounds: 2 } } }, ["prone"])));
 console.log("Lingering keeps the higher average:", src("module/effects.mjs").includes("if (next !== null && now >= next) return;"));
 console.log("Shake Off on another player's creature goes through the GM:", src("module/inline.mjs").includes('game.socket.emit("system.twod12", { type: "shakeOff"') && src("module/damage.mjs").includes('data?.type === "shakeOff"'));

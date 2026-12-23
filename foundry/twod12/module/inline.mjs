@@ -137,7 +137,7 @@ export function parseInline(kind, inner) {
       else if (/^side\s*:/i.test(s)) cfg.side = s.replace(/^side\s*:\s*/i, "").toLowerCase();
       else if (/^quiet\s*:/i.test(s)) cfg.quiet = yes(s.replace(/^quiet\s*:\s*/i, ""));
       else if (/^threaten\s*:/i.test(s)) cfg.threaten = yes(s.replace(/^threaten\s*:\s*/i, ""));
-      // v0.0.314 (pack AU): Bleed's own values, @Condition[bleed|dmg:1d6|pool:R|sub:Ho|attrs:mi/ap|dc:15] (the condition's setting fills the rest)
+      // v0.0.314 (pack AU): Bleed's own values, @Condition[lingering|dmg:1d6|pool:R|sub:Ho|attrs:mi/ap|dc:15] (the condition's setting fills the rest)
       else if (/^(dmg|pool|sub|attrs|dc)\s*:/i.test(s)) {
         const [k, ...v] = s.split(":"), key = k.trim().toLowerCase(), val = v.join(":").trim();
         cfg.bleed ??= {};

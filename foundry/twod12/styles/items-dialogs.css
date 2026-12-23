@@ -1322,6 +1322,16 @@
   margin-bottom: 4px;
   border-bottom: 1px solid var(--ui-rule-gold);
 }
+.twod12-type .twod12.acard.d2.st .st-ranks {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ui-gold);
+  margin-bottom: 2px;
+}
+.twod12-type .twod12.acard.d2.st .st-l .st-ov + .st-ov {
+  display: block;
+  margin-top: 2px;
+}
 .twod12-type .twod12.acard.d2.st .st-dot {
   font-style: normal;
   margin: 0 0.35em;

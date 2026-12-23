@@ -355,7 +355,7 @@ export function withOriginName(name, sys, originUuid, actor = null) {
   return who ? `${name} (${who})` : name;
 }
 
-/** Apply `@Condition[bleed|...]` overrides onto `rules[]` (an atMoment turnEnd damage) and `ends.save`. Pure. */
+/** Apply `@Condition[lingering|...]` overrides onto `rules[]` (an atMoment turnEnd damage) and `ends.save`. Pure. */
 export function applyBleedOverride(rules, ends, b) {
   if (!b) return { rules, ends };
   let patched = false;
@@ -506,7 +506,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   if (old.length) await deleteEffects(actor, old);
   if (again.exclusiveGroup && origin?.actorUuid) await enforceExclusivity(actor, origin.actorUuid, again, { excludeIds: new Set(old), use: { action: causeFrom(origin).actionName, slug: slugOf(item.system?.slug || shortName(item.name)), round: origin?.round ?? null, turn: origin?.turn ?? null } });
 
-  const sid0 = shortName(item.name).trim().toLowerCase(), sid = Object.keys(COND_NAME).find(k => COND_NAME[k] === sid0) ?? sid0;
+  const sid = shortName(item.name).trim().toLowerCase();
   const baseId = sid.replace(/\s*\(.*\)\s*$/, "");
   const statuses = (CONFIG.statusEffects ?? []).some(e => e.id === sid) ? [sid] : ((CONFIG.statusEffects ?? []).some(e => e.id === baseId) ? [baseId] : []);
   const statusIcon = statuses.length ? (CONFIG.statusEffects ?? []).find(e => e.id === statuses[0])?.img : "";
@@ -1132,7 +1132,7 @@ export function setupPanel() {
  */
 /** The Effect item (the world's, or the system's compendium) with a condition's name, or null. */
 export async function conditionItem(cond) {
-  const id00 = String(cond).trim().toLowerCase(), id0 = COND_ALIAS[id00] ?? id00, id = COND_NAME[id0] ?? id0;   // v0.0.414: the status bleed is the condition Lingering
+  const id00 = String(cond).trim().toLowerCase(), id = COND_ALIAS[id00] ?? id00;
   let item = game.items.find(i => i.type === "effect" && shortName(i.name).trim().toLowerCase() === id);
   if (!item) {   // the system's Conditions compendium, then its Effects
     for (const key of ["twod12.conditions", "twod12.effects"]) {
@@ -1145,10 +1145,8 @@ export async function conditionItem(cond) {
   return item;
 }
 
-/** v0.0.414: a status id whose condition item has another name (Bleed is Lingering in the book). */
-export const COND_NAME = { bleed: "lingering" };
-/** The core rework E1 (2026-11-21): an old card's or chip's Frightened finds Daunted. */
-export const COND_ALIAS = { frightened: "daunted" };
+/** The core rework E1 (2026-11-21): an old card's or chip's Frightened finds Daunted; v0.0.945: its Bleed finds Lingering. */
+export const COND_ALIAS = { frightened: "daunted", bleed: "lingering" };
 
 /** A condition with a value on a creature (Empowered 2): the value is kept on its effect. */
 export const isValued = fx => !!fx && fx.getFlag?.(F, "value") != null && !isExhaustedFx(fx);

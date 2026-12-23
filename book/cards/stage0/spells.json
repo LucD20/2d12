@@ -15,7 +15,6 @@
     "ranged",
     "strike",
     "focus",
-    "magical",
     "spell"
    ],
    "distance": "6 / 12 / 18 sq.",
@@ -69,7 +68,6 @@
     "power",
     "area",
     "focus",
-    "magical",
     "spell"
    ],
    "distance": "6 sq.",
@@ -142,7 +140,6 @@
    "cost": "2 AP",
    "traits": [
     "focus",
-    "magical",
     "move",
     "spell"
    ],

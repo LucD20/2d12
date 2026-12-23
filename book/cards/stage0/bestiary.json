@@ -1145,7 +1145,6 @@
     "save",
     "ranged",
     "handle",
-    "magical",
     "spell"
    ],
    "distance": "6 sq.",
@@ -1204,7 +1203,6 @@
     "power",
     "area",
     "incanted",
-    "magical",
     "spell"
    ],
    "distance": "6 sq.",
@@ -1374,7 +1372,6 @@
     "save",
     "area",
     "handle",
-    "magical",
     "spell"
    ],
    "distance": "6 sq.",

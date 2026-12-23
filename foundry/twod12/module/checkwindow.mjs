@@ -30,7 +30,7 @@ export function chipWords(text) {
     const lab = opt("label"); if (lab) return lab;
     const head = seg[0] ?? "";
     if (kind === "Move") { const d = opt("distance"); return `${MOVE[head.toLowerCase()] ?? cap(head)}${d ? ` ${d}` : ""}`; }
-    if (kind === "Condition") { const v = opt("value"); return `${head.toLowerCase() === "bleed" ? "Lingering" : cap(head)}${v ? ` ${v}` : ""}`; }
+    if (kind === "Condition") { const v = opt("value"); return `${cap(head)}${v ? ` ${v}` : ""}`; }
     return cap(head);
   });
 }

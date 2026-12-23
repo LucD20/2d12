@@ -64,7 +64,7 @@ console.log("the model:", /npcFeats: npc \? await Promise\.all\(a\.itemTypes\.fe
 
 console.log("--- 7. hq-lingering");
 console.log(JSON.stringify(SP.lingeringChoices([{ id: "e1", text: "Lingering [V] 1d10 Pi (Bo/In)" }, { id: "e2", text: "Lingering [V] 1d6 Fi (Bo/In)" }])));
-console.log("the HUD asks when one is on:", /if \(id === "bleed" && on && !right\)/.test(src("module/statuspal.mjs")), "| the toggle adds another:", /\(has && !options\?\.twod12Add\)/.test(src("module/effects.mjs")));
+console.log("the HUD asks when one is on:", /if \(id === "lingering" && on && !right\)/.test(src("module/statuspal.mjs")), "| the toggle adds another:", /\(has && !options\?\.twod12Add\)/.test(src("module/effects.mjs")));
 const C = await import(ROOTURL + "tools/content.mjs");
 const jav = C.actors.find(a => a.name === "Orc Warrior").items.find(i => i.name === "Barbed Javelin");
-console.log("the Barbed Javelin's stored Lingering:", JSON.stringify(jav.system.versions[0]).match(/@Condition\[bleed[^\]]*\]/g));
+console.log("the Barbed Javelin's stored Lingering:", JSON.stringify(jav.system.versions[0]).match(/@Condition\[lingering[^\]]*\]/g));

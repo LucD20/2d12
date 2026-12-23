@@ -187,7 +187,7 @@ byUuid.set(goblin.uuid, goblin);
 // Lingering (bleed)
 {
   const lng = docOf("conditions", "Lingering");
-  const fx = makeEffect(lng, { statusId: "bleed", bleed: { dmg: "1d10", sub: "Pi", attrs: ["body", "instinct"], dc: 13 } });
+  const fx = makeEffect(lng, { statusId: "lingering", bleed: { dmg: "1d10", sub: "Pi", attrs: ["body", "instinct"], dc: 13 } });
   const b = CR.bleedOf(fx);
   const halved = CN.halveComps([{ total: 7 }, { total: 2 }]).map(c => c.total);
   console.log("Lingering:", b.dmg, b.sub, CR.bleedPool(b.pool, b.attrs), b.dc, "| halve(7,2):", halved.join(","));

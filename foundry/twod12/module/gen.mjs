@@ -165,9 +165,9 @@ export function convertEffects(text) {
     // v0.0.412: Pressed N (Thwart Cut) is a valued condition button too; core rework batch 3: Quickened N
     s = s.replace(new RegExp(`${NOT}\\b(Dazed|Riled|Winded|Pressed|Quickened)\\s+(\\d+)${DUR}${END}`, "g"), (m, c, v, n, p) => { const nm = m.match(/^\w+\s+\d+/)[0]; return `@Condition[${c.toLowerCase()}|value:${v}${durOf(n, p)}]{${nm}}${m.slice(nm.length)}`; });
     // "Bleed [R] 1d6 Ho (Mi/Ap)", "Bleed 2 (Bo/In; DC 15)": the card's own dice, pool, type, Attributes and DC
-    // v0.0.414: the book writes Lingering (Bleed is still read); the key stays bleed
+    // v0.0.414: the book writes Lingering (Bleed is still read); v0.0.945: so does its key
     s = s.replace(/\b(Bleed|Lingering)\s+(?:\[([VRBM])\]\s*)?(\d+d\d+(?:[+-]\d+)?|\d+)(?:\s+([A-Z][a-z]))?\s*\(((?:Bo|Mi|Ap|In)(?:\/(?:Bo|Mi|Ap|In))*)(?:;\s*DC\s*(\d+))?\)/g,
-      (m, w, pool, dmg, sub, attrs, dc) => `@Condition[bleed|dmg:${dmg}${pool ? `|pool:${pool}` : ""}${sub ? `|sub:${sub}` : ""}|attrs:${attrs.toLowerCase()}${dc ? `|dc:${dc}` : ""}]{Lingering}${m.slice(w.length)}`);
+      (m, w, pool, dmg, sub, attrs, dc) => `@Condition[lingering|dmg:${dmg}${pool ? `|pool:${pool}` : ""}${sub ? `|sub:${sub}` : ""}|attrs:${attrs.toLowerCase()}${dc ? `|dc:${dc}` : ""}]{Lingering}${m.slice(w.length)}`);
   }
   // v0.0.246 (cards 1, Lucas): "Guard 1d8 + [Mod]" is a Guard button (the chip shows the Modifier as a number on a creature's card); a [[Guard]] link
   // written before the dice becomes the chip (the chip is the Guard). "Guard equal to..." and a bare "Guard" stay words.

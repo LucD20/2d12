@@ -49,7 +49,7 @@ export function slugTable(family) {
   tables.set(family, out);
   return out;
 }
-/** A config key to its slug ("safeMovement" -> "evade", "bleed" -> "lingering", "Fi" -> "fire"); an unknown key: its own slug. */
+/** A config key to its slug ("safeMovement" -> "evade", "Fi" -> "fire"); an unknown key: its own slug. */
 export const toSlug = (family, key) => slugTable(family)?.toSlug.get(key) ?? slugOf(key);
 /**
  * v0.0.771 (P1, C8 + C9; book, Chapter 2: "A renamed Action keeps its original name for these rules"): the slug a rule names an Action item by

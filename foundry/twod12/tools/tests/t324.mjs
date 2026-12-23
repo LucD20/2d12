@@ -21,7 +21,7 @@ const npc = n => C.actors.find(a => a.name === n);
 for (const n of ["Goblin Sneak", "Grave Wisp", "Orc Warrior", "Ogre Chieftain"]) {
   const a = npc(n), cu = a.system.custom ?? {};
   const dmg = list => (list ?? []).map(d => `${d.pool === "M" ? "[R]" : "[V]"} ${d.dice} ${d.subtype}`).join(" + ") || "-";
-  const acts = (a.items ?? []).filter(i => i.type === "action" && !i.flags?.twod12?.basic && i.system?.versions?.length).map(i => { const v = i.system.versions[0]; return `${i.name}: ${[v.t1, v.t2, v.t3].map(dmg).join(" / ")}${v.critical ? ` | Critical ${v.critical}` : ""}${/bleed\|dmg:/.test(v.x3 ?? "") ? ` | Lingering ${String(v.x3).match(/bleed\|dmg:([^|\]]+)/)[1]}` : ""}${/@Damage\[/.test(v.effects ?? "") ? ` | Effect ${String(v.effects).match(/@Damage\[(.*?)\]\{/)[1]}` : ""}`; });
+  const acts = (a.items ?? []).filter(i => i.type === "action" && !i.flags?.twod12?.basic && i.system?.versions?.length).map(i => { const v = i.system.versions[0]; return `${i.name}: ${[v.t1, v.t2, v.t3].map(dmg).join(" / ")}${v.critical ? ` | Critical ${v.critical}` : ""}${/lingering\|dmg:/.test(v.x3 ?? "") ? ` | Lingering ${String(v.x3).match(/lingering\|dmg:([^|\]]+)/)[1]}` : ""}${/@Damage\[/.test(v.effects ?? "") ? ` | Effect ${String(v.effects).match(/@Damage\[(.*?)\]\{/)[1]}` : ""}`; });
   console.log(`${n}: ${a.system.ticks ? `${a.system.ticks} ticks` : `Vigor ${a.system.vigor} Resolve ${a.system.resolve} (Health ${a.system.vigor + a.system.resolve})`}`);
   for (const x of acts) console.log("  ", x.slice(0, 160));
 }

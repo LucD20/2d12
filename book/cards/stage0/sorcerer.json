@@ -141,7 +141,6 @@
     "strike",
     "focus",
     "innate",
-    "magical",
     "sorcerer",
     "spell"
    ],
@@ -199,11 +198,9 @@
    "traits": [
     "power",
     "save",
-    "ranged",
     "area",
     "focus",
     "innate",
-    "magical",
     "sorcerer",
     "spell"
    ],

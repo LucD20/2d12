@@ -53,7 +53,6 @@ async function conditionTexts() {
     const pack = game.packs?.get?.("twod12.conditions");
     const idx = pack ? await pack.getIndex({ fields: ["system.description"] }) : [];
     for (const e of idx) condTexts[String(e.name).toLowerCase()] = e.system?.description ?? "";
-    if (condTexts.lingering) condTexts.bleed ??= condTexts.lingering;   // v0.0.414: the status bleed is the condition Lingering
   } catch (e) { console.warn("twod12 | the conditions' texts", e); }
   return condTexts;
 }

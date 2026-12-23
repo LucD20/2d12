@@ -80,6 +80,22 @@ export function overcastOfAction(actionOrSys) {
   return row ? parseOvercast(row.text) : { school: [], path: [] };
 }
 
+/** Pure (v0.0.945): an Overcast line cut where each "+N Surge:" starts, for the faces that draw one stretch a line: ["Carry.", "+2 Surge: ..."]. */
+export const overcastRows = text => String(text ?? "").split(/(?=\*\*\+\s*\d+\s*Surge\s*:)|(?<!\*)(?=\+\s*\d+\s*Surge\s*:)/i).map(t => t.trim()).filter(Boolean);
+/** Pure (v0.0.945): the Tiers a stretch's text adds to ("on a Tier 3, the target also gains ..." [3]; "Tier 2 or 3" [2, 3]); none: []. */
+export const stretchTiers = text => { const m = /\bTiers? ([123])(?:(?: or | and |, )([123]))?\b/.exec(String(text ?? "")); return m ? [m[1], m[2]].filter(Boolean).map(Number) : []; };
+/** Pure (v0.0.945): what such a stretch gives, from its first button on ("@Condition[lingering|...]{Lingering} [V] 1d4 Fi (Bo/In)"); "" when it has none or names no Tier. */
+export const stretchGives = text => { const s = String(text ?? ""), i = s.search(/@(?:Condition|Effect|Boon|Move)\[/); return i < 0 || !stretchTiers(s).length ? "" : s.slice(i).replace(/[.\s]+$/, ""); };
+/** Pure (v0.0.945): the Version with the chosen stretches' texts written on the Tiers they name, so they show, wait for the damage and apply as the
+ *  card's own Tier text does. The same Version when none names a Tier. */
+export function withStretches(version, texts) {
+  const add = {};
+  for (const t of texts ?? []) { const g = stretchGives(t); if (g) for (const n of stretchTiers(t)) (add[`x${n}`] ??= []).push(g); }
+  if (!version || !Object.keys(add).length) return version;
+  const own = k => { const x = String(version[k] ?? "").trim(); return /^no effect\.?$/i.test(x) ? "" : x.replace(/\.$/, ""); };
+  return { ...version, ...Object.fromEntries(Object.entries(add).map(([k, g]) => [k, [own(k), ...g].filter(Boolean).join("; ")])) };
+}
+
 /** Pure: checks whether an actor's ranks meet a spell's required ranks and computes available Overcast stretch slots. */
 export function spellEligibility(actorRanks, spellRanks, { innate = false, pathOnly = false, stretchRanks = null } = {}) {   // stretchRanks (v0.0.939): the ranks as they count for the stretches (rulequery.mjs overcastRanks)
   const ar = actorMagicRanks(actorRanks), over = stretchRanks ?? ar;
@@ -143,7 +159,7 @@ export function overcastState(overcast, elig, { pickedSchool = [], pickedPath = 
   const pathRows = pathList.map(p => {
     const on = pSet.has(p.id);
     const why = on ? "" : whyNot({ first: firstPath, used: usedPath, slots: elig.pathSlots, word: "Path" }, p.surge);
-    return { id: p.id, kind: "path", name: firstPath?.label ?? "Path", surge: p.surge, desc: p.text, on, disabled: !on && Boolean(why), why,
+    return { id: p.id, kind: "path", name: firstPath?.label ?? "Path", surge: p.surge, desc: p.text, html: p.html ?? "", on, disabled: !on && Boolean(why), why,
       rankLabel: firstPath ? `${firstPath.label} ${firstPath.rank + 1}` : "" };
   });
 

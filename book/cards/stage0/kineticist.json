@@ -210,7 +210,6 @@
     "area",
     "save",
     "focus",
-    "magical",
     "spell"
    ],
    "distance": "4 sq.",
@@ -286,7 +285,6 @@
     "power",
     "save",
     "focus",
-    "magical",
     "spell"
    ],
    "distance": "4 sq.",
@@ -330,7 +328,6 @@
     "power",
     "area",
     "focus",
-    "magical",
     "spell"
    ],
    "distance": "6 sq.",

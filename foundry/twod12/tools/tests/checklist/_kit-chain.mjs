@@ -11,12 +11,11 @@ const F = "twod12";
 export function installStatuses() {
   if ((CONFIG.statusEffects ?? []).length) return CONFIG.statusEffects;
   const t = src("module/twod12.mjs");
-  const m = /const STATUS_NAME = (\{[^\n]*?\});[^\n]*\n\s*const CI = [^\n]*\n\s*CONFIG\.statusEffects = (\[[\s\S]*?\])\.map\(/.exec(t);
+  const m = /const CI = [^\n]*\n\s*CONFIG\.statusEffects = (\[[\s\S]*?\])\.map\(/.exec(t);
   if (!m) throw new Error("module/twod12.mjs: CONFIG.statusEffects not found as written (the helper _kit-chain.mjs reads its text).");
   const CI = id => `systems/${F}/icons/conditions/token/${id}.svg`;
-  const STATUS_NAME = new Function(`return ${m[1]};`)();
-  const list = new Function("CI", `return ${m[2]};`)(CI);
-  CONFIG.statusEffects = list.map(([id, img]) => ({ id, name: STATUS_NAME[id] ?? id.split("-").map(w => w[0].toUpperCase() + w.slice(1)).join("-"), img }));
+  const list = new Function("CI", `return ${m[1]};`)(CI);
+  CONFIG.statusEffects = list.map(([id, img]) => ({ id, name: id.split("-").map(w => w[0].toUpperCase() + w.slice(1)).join("-"), img }));
   return CONFIG.statusEffects;
 }
 

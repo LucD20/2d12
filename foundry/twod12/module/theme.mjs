@@ -47,7 +47,7 @@ export function registerTheme() {
         }
         if (el?.matches?.(WIN_SEL)) {
           ensureWindowTheme(el);
-          syncDefaultAppTheme(el, app);
+          followScheme(el, app);
         }
       } catch (e) { /* keep Foundry's own classes */ }
     });
@@ -157,6 +157,12 @@ export function forceSheetTheme(el, app = null) {
   }
   return target;
 }
+/** v0.0.945 (Lucas: "Many things in the compendium are in 'theme: light'"): a document's sheet (an Actor's, and now an Item's) follows its own theme, then
+ *  Foundry's Applications scheme (forceSheetTheme: a default for its whole type doesn't count); any other window the Interface's when that is on Default. */
+export function followScheme(el, app, iface = interfaceTheme()) {
+  if (app?.document && ["Actor", "Item"].includes(app.document.documentName)) return forceSheetTheme(el, app);
+  return syncDefaultAppTheme(el, app, iface);
+}
 /** Phase 2.5: sync Foundry's Interface theme onto body-mounted HUD/Stack/Carousel/Toolbox portals. */
 export function themePortals(root = globalThis.document, theme = interfaceTheme()) {
   const nodes = root?.matches?.(PORTAL_SEL) ? [root] : [...(root?.querySelectorAll?.(PORTAL_SEL) ?? [])];
@@ -189,8 +195,7 @@ export function watchInterfaceTheme() {
     themePortals(globalThis.document, t);
     for (const a of globalThis.foundry?.applications?.instances?.values?.() ?? []) {
       if (!a?.element?.matches?.(WIN_SEL)) continue;
-      // an actor sheet follows the Applications setting and its own theme (forceSheetTheme), the other windows the Interface's when on Default
-      if (a.element.matches(".twod12-actor")) forceSheetTheme(a.element, a); else syncDefaultAppTheme(a.element, a, t);
+      followScheme(a.element, a, t);
     }
   };
   const obs = new MutationObserver(() => follow());

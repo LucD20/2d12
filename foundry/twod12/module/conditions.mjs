@@ -80,7 +80,7 @@ export async function dazeAtTurnStart(c) {
 
 /** Pure (v0.0.440; v0.0.797: each pool's subtype on its own, share.mjs halveInPlace, so no subtype is halved to 0): halves damage parts in place. */
 export const halveComps = comps => halveInPlace(comps);
-/** Lingering (the key stays bleed; v0.0.414 the book's name): at the end of each of the creature's turns, its damage is rolled on a damage card targeting it. */
+/** Lingering (v0.0.414 the book's name; v0.0.945 its key too, was bleed): at the end of each of the creature's turns, its damage is rolled on a damage card targeting it. */
 export async function bleedAtTurnEnd(actor, { onlyHalf = false, logAt = null } = {}) {
   const list = fxList(actor).filter(e => !e.disabled && (!onlyHalf || e.getFlag?.("twod12", "shakeHalf")) && bleedLive(actor, e)).map(e => [e, bleedOf(e)]).filter(([, b]) => b);
   if (!list.length) return;

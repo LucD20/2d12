@@ -79,7 +79,7 @@ export function checkBranchAndRelease(repoRoot = REPO_ROOT, { version = "", chec
 
 /** Collect known condition keys from twod12.mjs CONFIG.statusEffects. */
 function loadKnownConditions(sysRoot = SYS_ROOT) {
-  const out = new Set(["lingering", "bleed"]);
+  const out = new Set(["lingering"]);
   const p = path.join(sysRoot, "module/twod12.mjs");
   if (!fs.existsSync(p)) return out;
   const txt = fs.readFileSync(p, "utf8");

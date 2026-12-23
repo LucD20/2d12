@@ -74,8 +74,8 @@ console.log("a card's Bleed over the condition's:", JSON.stringify(R.bleedOf(bl)
 console.log("--- card text that becomes the buttons (gen.mjs convertEffects)");
 for (const t of ["[R] 1d8 Ho; Pushed 2, and Daunted of you for 1 round.", "Daunted of the Grave Wisp (EoT).", "A Strained target also gains Bleed [R] 1d6 Ho (Mi/Ap).", "Bleed 2 (Bo/In; DC 15).",
   "they are Dazed 1 and Hindered (EoT).", "The target is Blinded (EoT).", "The target is Blinded for 1 round.", "Provoked 1 (EoT).", "Provoked 2 (1 round).", "Staggered (Reactions) (EoT).", "Staggered (Round, Encounter) and Dazed 1 (1 round).", "Riled 1 (Fading).", "Grabbed.", "a Daunted creature flees; no longer Staggered."]) console.log(JSON.stringify(t), "->", G.convertEffects(t));
-const parsed = (await import(ROOTURL + "module/inline.mjs")).parseInline("Condition", "bleed|dmg:1d6|pool:R|sub:Ho|attrs:mi/ap|dc:15");
-console.log("@Condition[bleed|...] parsed:", JSON.stringify(parsed.bleed), "| the cond:", parsed.cond);
+const parsed = (await import(ROOTURL + "module/inline.mjs")).parseInline("Condition", "lingering|dmg:1d6|pool:R|sub:Ho|attrs:mi/ap|dc:15");
+console.log("@Condition[lingering|...] parsed:", JSON.stringify(parsed.bleed), "| the cond:", parsed.cond);
 
 console.log("--- the Elite's Escalation (escalation.mjs)");
 console.log("phases from the state words:", JSON.stringify(ESC.elitePhases(["Bloodied"])), JSON.stringify(ESC.elitePhases(["Bloodied", "Strained"])), JSON.stringify(ESC.elitePhases(["Down"])));

@@ -18,7 +18,7 @@ export const STATUS_GROUPS = [
   { key: "health", label: "Health", ids: ["bloodied", "dead", "desperate", "dying", "shattered", "strained", "unconscious"] },
   { key: "movement", label: "Movement", ids: ["grabbed", "hindered", "immobilized", "leaning", "prone", "slowed", "squeezing"] },
   { key: "senses", label: "Senses", ids: ["blinded", "half-blinded", "hidden", "obscured", "unsensed"] },
-  { key: "harmful", label: "Harmful", ids: ["daunted", "dazed", "exhausted", "imperiled", "bleed", "pressed", "provoked", "riled", "staggered", "vulnerable", "winded"] },
+  { key: "harmful", label: "Harmful", ids: ["daunted", "dazed", "exhausted", "imperiled", "lingering", "pressed", "provoked", "riled", "staggered", "vulnerable", "winded"] },
   { key: "helpful", label: "Helpful", ids: ["empowered", "quickened"] }
 ];
 
@@ -89,7 +89,7 @@ export function groupPalette(app, html) {
     // v0.0.530 (hq-lingering): Lingering already on: another one (of another subtype, they run together), or end one, in the pick bar
     // v0.0.613 (playtest 24, I3, mockup C): no question any more: the click only adds another (each one is ended by the ✕ on its line in the
     // HUD's Situational tab, the Lingering entry; a right-click still removes as Foundry does)
-    if (id === "bleed" && on && !right) {
+    if (id === "lingering" && on && !right) {
       try { await actor.toggleStatusEffect(id, { active: true, twod12Add: true }); } catch (e) { console.warn("twod12 | Lingering from the HUD", e); }
       try { globalThis.canvas?.hud?.token?.render?.(); } catch (e) { /* no HUD open */ }
       return;

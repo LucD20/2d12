@@ -20,6 +20,7 @@ import { modifierList, damageSteps } from "./effects.mjs";
 import { collectBonuses, bonusesNotNow } from "./bonus.mjs";
 import { versionButtons, rollStripChips, modText, rollsItself } from "./cardview.mjs";
 import { costPill } from "./sheetmodel.mjs";
+import { formatSpellRanks, overcastRows } from "./magic.mjs";
 import { esc, wash } from "./util.mjs";
 import { cardModel, shortModel, tierLines } from "./cardmodel.mjs";   // Pack CARD-ONE step 2
 
@@ -99,8 +100,9 @@ const stLine = (label, html, cls = "") => `<div class="st-l${cls ? ` ${cls}` : "
 
 /** item: an Action. actor (optional): the creature that has it. use: the Version buttons are buttons (false on the Build tab and with no actor).
  *  short (v0.0.441, pack SHEETS-HUD): the sheets' short card under an Action's bar (cardmodel.mjs SHORT_CARD: no Flavor, rank word, Distance,
- *  Attack / Save line, Your roll, Ruler or Use button; the bar's stamps are the Use buttons). */
-export async function buildActionCard(item, { actor = null, use = true, short = false, freeAp = null } = {}) {
+ *  Attack / Save line, Your roll, Ruler or Use button; the bar's stamps are the Use buttons).
+ *  ranks (v0.0.945): a spell's Path and School on the card, for the HUD, whose card has no title bar to say them. */
+export async function buildActionCard(item, { actor = null, use = true, short = false, freeAp = null, ranks = false } = {}) {
   if (short) use = false;
   const it = item.system, versions = it.versions ?? [];
   const ch = actor ? actionChanges(actor, item) : null;
@@ -167,7 +169,11 @@ export async function buildActionCard(item, { actor = null, use = true, short = 
   }
   // the card's Special (a Structure card's), or an old card's prose (the description)
   let special = M.special ? stLine(M.special.label, await fmt(M.special)) : (M.prose ? `<div class="st-prose">${await enrich(M.prose, item)}</div>` : "");
-  for (const l of M.after ?? []) special += stLine(l.label, await fmt(l));   // v0.0.604: the lines after the Tiers (a spell's Overcast)
+  // v0.0.604: the lines after the Tiers (a spell's Overcast); v0.0.945 (Lucas: "it reads better"): each of its "+N Surge" on a line of its own
+  for (const l of M.after ?? []) {
+    const rows = /^overcast$/i.test(l.label) ? overcastRows(l.text) : [];
+    special += stLine(l.label, rows.length > 1 ? (await Promise.all(rows.map(async t => `<span class="st-ov">${(await fmt({ ...l, text: t })).replace(/^(\+\s*\d+\s*Surge\s*:)/i, "<b>$1</b>")}</span>`))).join("") : await fmt(l));
+  }
   // v0.0.885 (Lucas, Ash Cult playtest: Channel Elements' Special "seems like it is part of the Fire Gate"): after several blocks, the card's own
   // lines sit under a rule of their own
   if (special && M.versions.length > 1) special = `<div class="st-after">${special}</div>`;
@@ -187,9 +193,10 @@ export async function buildActionCard(item, { actor = null, use = true, short = 
   if (!live && oneBtn) live = `<div class="st-live st-only">${oneBtn}</div>`;
   const rank = it.automation && !short ? `<span class="st-auto">${autoChip(it.automation, it.automationNote)} ${esc(TWOD12.automationRanks?.[it.automation] ?? "")}</span>` : "";
   const traits = it.traits?.size ? traitWords(it.traits) : "";
+  const ranksHtml = ranks && it.ranks ? `<div class="st-ranks">${esc(formatSpellRanks(it.ranks) || it.ranks)}</div>` : "";
   return `<div class="twod12 acard d2 st${short ? " st-short" : ""}" data-card-item="${esc(item.id ?? "")}">
     ${it.flavor && !short ? `<div class="st-flavor">${esc(it.flavor)}</div>` : ""}
-    ${traits || rank ? `<div class="st-traits">${traits}${rank}</div>` : ""}
+    ${ranksHtml}${traits || rank ? `<div class="st-traits">${traits}${rank}</div>` : ""}
     ${grid ? `<div class="st-grid">${grid}</div>` : ""}${areaRow}
     ${top.join("")}${body}${special}${modifierBlocks(it).join("")}${live}
   </div>`;

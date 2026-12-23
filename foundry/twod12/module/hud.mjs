@@ -856,7 +856,7 @@ async function showCardNow(actor, item, at) {
   const { buildActionCard, buildFeatureCard } = await import("./actioncard.mjs");
   const div = document.createElement("div");
   div.className = "twod12-hudcard";
-  div.innerHTML = `<button type="button" class="hc-x" aria-label="Close the card">&times;</button>${item.type === "action" ? await buildActionCard(item, { actor }) : await buildFeatureCard(item, { actor })}`;   // v0.0.881: a Feature's or Talent's card
+  div.innerHTML = `<button type="button" class="hc-x" aria-label="Close the card">&times;</button>${item.type === "action" ? await buildActionCard(item, { actor, ranks: true }) : await buildFeatureCard(item, { actor })}`;   // v0.0.881: a Feature's or Talent's card
   document.body.append(div);
   const r = at.getBoundingClientRect();
   div.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - div.offsetWidth - 8))}px`;
@@ -1080,7 +1080,7 @@ async function onClick(ev) {
   }
   // v0.0.613 (playtest 24, I3): the Lingering entry's GM controls: end one, add another (the condition's own palette path, which asks the values)
   if (kind === "lingend") { if (game.user.isGM) { try { await actor.effects.get(b.dataset.effect)?.delete(); } catch (e) { console.warn("twod12 | ending a Lingering", e); } } return renderHud(); }
-  if (kind === "lingadd") { if (game.user.isGM) { try { await actor.toggleStatusEffect("bleed", { active: true, twod12Add: true }); } catch (e) { console.warn("twod12 | adding a Lingering", e); } } return renderHud(); }
+  if (kind === "lingadd") { if (game.user.isGM) { try { await actor.toggleStatusEffect("lingering", { active: true, twod12Add: true }); } catch (e) { console.warn("twod12 | adding a Lingering", e); } } return renderHud(); }
   if (kind === "markrm") { const MKS = await import("./marks.mjs"); await MKS.removeMark(actor, b.dataset.mk ?? ""); return renderHud(); }   // v0.0.532
   if (kind === "pointrm") { const H = await import("./hide.mjs"); await H.removePointedOut(actor, [b.dataset.obs]); return renderHud(); }   // v0.0.530 (ox-pointout)
   if (kind === "hideflip" || kind === "hiderm" || kind === "hideadd") {   // v0.0.517: the Hiding entry's buttons

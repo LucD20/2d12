@@ -489,7 +489,7 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       this.areaDistance = c.size > 0 && (c.shape !== "line" || c.within > 0) ? (c.withinRange ? `Your weapon's ${c.withinRange} range` : (c.within > 0 ? `${c.within} sq.` : "")) : "";
     }
     if (String(this.area ?? "").trim() && this.traits instanceof Set && !this.traits.has("area")) this.traits.add("area");
-    if (this.traits instanceof Set && this.traits.has("spell")) this.traits.add("magical");   // v0.0.937 (book: [Spell] brings [Magical])
+    if (this.traits instanceof Set && this.traits.has("spell")) this.traits.delete("magical");   // v0.0.945: a spell doesn't print [Magical]; the rules still read it (config.mjs effectiveActionTraits)
   }
 
   static defineSchema() {

@@ -100,7 +100,7 @@ for (const d of list) {
   try {
     if ((face === "roll" || face === "result" || face === "short") && item.type !== "action") continue;   // a Feature has no roll, no result, no Action bar
     if (face === "short") { const it = item.system; bar = { name: item.name, reaction: !!it.reaction, ...SB.actionBar({ aps: (it.versions ?? []).map(v => v.ap), reaction: !!it.reaction, frequency: CFG.effectiveFrequency(it), escalation: Number(it.escalation) || 0, dist: SB.distanceShort(CFG.distanceText(it, null)), vs: SB.vsShort(CFG.vsText(it, {})) }) }; }
-    html = face === "short" ? await AC.buildActionCard(item, { short: true }) : face === "roll" || face === "result" ? await oneVersionFace(item) : face === "solo" ? await AC.buildSoloCard(item) : item.type === "action" ? await AC.buildActionCard(item, { use: false }) : await AC.buildFeatureCard(item);
+    html = face === "short" ? await AC.buildActionCard(item, { short: true }) : face === "roll" || face === "result" ? await oneVersionFace(item) : face === "solo" ? await AC.buildSoloCard(item) : item.type === "action" ? await AC.buildActionCard(item, { use: false, ranks: wrap === "hud" }) : await AC.buildFeatureCard(item);
   } catch (e) { html = `<div class="gal-err">${d.name}: ${String(e.message ?? e)}</div>`; }
   const box = document.createElement("div");
   box.className = "gal-card";

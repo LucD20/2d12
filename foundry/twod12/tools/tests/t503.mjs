@@ -112,7 +112,7 @@ for (const fam of FA.SLUG_FAMILIES) {
   if (!keys.length) bad.push([fam, "empty"]);
 }
 check(`${FA.SLUG_FAMILIES.length} families: every key goes to a slug and back, no two share one`, !bad.length, bad);
-check("the spec's examples: evade, lingering, fire, two-handed, at-will, vigor, basic-attack", FA.toSlug("name", "safeMovement") === "evade" && FA.toSlug("condition", "bleed") === "lingering" && FA.toSlug("subtype", "Fi") === "fire"
+check("the spec's examples: evade, lingering, fire, two-handed, at-will, vigor, basic-attack", FA.toSlug("name", "safeMovement") === "evade" && FA.toSlug("condition", "lingering") === "lingering" && FA.toSlug("subtype", "Fi") === "fire"
   && FA.toSlug("property", "twohanded") === "two-handed" && FA.toSlug("frequency", "atwill") === "at-will" && FA.toSlug("pool", "B") === "vigor" && FA.toSlug("name", "basicWeaponAttack") === "basic-attack" && FA.toKey("name", "break-free") === "breakFree");
 
 console.log("--- 5. the grammar: an invalid term closes its rule");

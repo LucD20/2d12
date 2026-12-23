@@ -195,7 +195,7 @@ export const PARTY1_CARDS = [
     flavor: "Your gaze settles on them, and their thoughts turn sour and clumsy.",
     frequency: "Round",
     cost: "1 AP",
-    traits: ["witch", "power", "save", "focus", "magical", "spell", "innate"],
+    traits: ["witch", "power", "save", "focus", "spell", "innate"],
     distance: "6 sq.",
     target: "One enemy",
     body: [
@@ -264,7 +264,7 @@ export const PARTY1_CARDS = [
     flavor: "A splinter of psychic pressure threads straight past shields and low cover.",
     frequency: "At-will",
     cost: "1 AP",
-    traits: ["power", "ranged", "strike", "focus", "magical", "spell"],
+    traits: ["power", "ranged", "strike", "focus", "spell"],
     distance: "8 sq.",
     target: "One creature",
     body: [
@@ -290,7 +290,7 @@ export const PARTY1_CARDS = [
     flavor: "Every stride feels a half-inch too short, and the floor tilts under their heel.",
     frequency: "Round",
     cost: "2 AP",
-    traits: ["power", "save", "focus", "magical", "spell"],
+    traits: ["power", "save", "focus", "spell"],
     distance: "6 sq.",
     target: "One enemy",
     body: [
@@ -313,7 +313,7 @@ export const PARTY1_CARDS = [
     flavor: "You tie their stride to yours, dragging them down to your step.",
     frequency: "Round",
     cost: "1 AP",
-    traits: ["power", "save", "focus", "magical", "spell", "woven"],
+    traits: ["power", "save", "focus", "spell", "woven"],
     distance: "6 sq.",
     target: "One enemy",
     body: [
@@ -335,7 +335,7 @@ export const PARTY1_CARDS = [
     flavor: "You unspool their wakefulness; their thoughts drag through fog and their arms feel stuffed with wet wool.",
     frequency: "Round",
     cost: "2 AP · 1 Surge",
-    traits: ["power", "save", "focus", "magical", "spell"],
+    traits: ["power", "save", "focus", "spell"],
     distance: "6 sq.",
     target: "One enemy",
     body: [
@@ -530,7 +530,7 @@ export const PARTY1_CARDS = [
     flavor: "The ground splits along a jagged seam and heaves upward.",
     frequency: "Round",
     cost: "2 or 3 AP",
-    traits: ["power", "area", "save", "focus", "magical", "spell"],
+    traits: ["power", "area", "save", "focus", "spell"],
     distance: "4 sq.",
     target: "All creatures in the Area",
     body: [{ label: "Save", text: "Body" }],
@@ -571,7 +571,7 @@ export const PARTY1_CARDS = [
     flavor: "Coarse sand crusts around their ankles and drags at their stance.",
     frequency: "Round",
     cost: "1 AP",
-    traits: ["power", "save", "focus", "magical", "spell"],
+    traits: ["power", "save", "focus", "spell"],
     distance: "4 sq.",
     target: "One creature",
     body: [
@@ -593,7 +593,7 @@ export const PARTY1_CARDS = [
     flavor: "The air warps like a desert road at noon; anyone who stops moving starts to blister.",
     frequency: "Round",
     cost: "2 AP",
-    traits: ["power", "area", "focus", "magical", "spell"],
+    traits: ["power", "area", "focus", "spell"],
     distance: "6 sq.",
     area: "2 Burst",
     body: [

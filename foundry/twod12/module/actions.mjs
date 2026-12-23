@@ -1,7 +1,8 @@
 import { triggerNotices } from "./triggers.mjs";
 import { actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1, C8 + C9): the name rules know an Action by
 import { techniqueLock, TECHNIQUE_AT, masteryAfterRoll, masteryAfterCast, techniqueState } from "./mastery.mjs";
-import { stretchCount } from "./magic.mjs";
+import { stretchCount, stretchGives, withStretches } from "./magic.mjs";
+import { plainEnrichers } from "./sheetmodel.mjs";
 import { climbDoom } from "./move.mjs";
 import { setQuarry, markWords, markedWord, clearMarkNudge } from "./mark.mjs";
 import { ignoredBy, coverLoweredOn, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet } from "./automation.mjs";
@@ -1336,6 +1337,8 @@ export async function useAction(actor, item, opts = {}) {
   const damageStep = (Math.trunc(Number(data.empowered)) || 0) > 0 ? 1 : 0;   // v0.0.582: a Reload Shot adds 1[D] in the damage (reloadExtraD), not Empowered's die
   const talentMods = talentModsFor(actor, item);
   let version = applyTalentMods(versions.find(v => v.ap === Number(data.ap)), talentMods);
+  const stretches = (data.overcast?.path ?? []).map(p => p.text);   // v0.0.945: a chosen stretch that names a Tier is written on that Tier
+  version = withStretches(version, stretches);
   // v0.0.264 (Lucas): a Grant's "On [a result], the card says [line]" goes on the granted use's card rows (freeuse.mjs withGrantLine)
   if (opts.grant?.grant) version = withGrantLine(version, opts.grant.grant);
   if (basicKey === "crawl" && version.ap >= 2 && (await import("./speedmods.mjs")).basicSpeed(actor, "crawl") < 5) ui.notifications.warn(`${actor.name}'s Speed is under 5: Crawl moves 3 squares only with Speed 5 or higher (use the 1 AP version).`);
@@ -1705,7 +1708,10 @@ export async function useAction(actor, item, opts = {}) {
   if (ccModel && ovData && ((ovData.school?.length ?? 0) + (ovData.path?.length ?? 0) > 0)) {
     const nC = Number(ovData.carry) || 0, nE = Number(ovData.echo) || 0, times = n => (n > 1 ? ` ×${n}` : "");
     const sLab = { carry: `Carry${times(nC)} (+${2 * nC} sq)`, echo: `Echo${times(nE)} (+${nE} round${nE === 1 ? "" : "s"})`, safe: "Safe (enemies only)" };
-    ccModel.overcast = { cost: ovData.extraSurge ?? 0, labels: [...[...new Set(ovData.school ?? [])].map(k => sLab[k] ?? k), ...(ovData.path ?? []).map(p => `${p.label}: ${p.text}`)] };
+    ccModel.overcast = { cost: ovData.extraSurge ?? 0, labels: [...[...new Set(ovData.school ?? [])].map(k => sLab[k] ?? k), ...(ovData.path ?? []).map(p => `${p.label}: ${plainEnrichers(p.text)}`)] };
+    // v0.0.945: a stretch's buttons are buttons; one on a Tier has its button on that Tier's line, so here it is words
+    const path = await Promise.all((ovData.path ?? []).map(async p => `${esc(p.label)}: ${stretchGives(p.text) ? esc(plainEnrichers(p.text)) : await enrich(p.text, item)}`));
+    ccModel.overcast.html = [...ccModel.overcast.labels.slice(0, ccModel.overcast.labels.length - path.length).map(esc), ...path].join(" \u00b7 ");
   }
   if ((ccModel?.kind === "noroll" || ccModel?.kind === "save") && useTraits.has("chain")) { try { chainRun = (await import("./chainrun.mjs")).chainAtUse({ actor, item, version, selfToken, traits: useTraits, targets: ccModel.kind === "save" ? targets : null }); } catch (e) { console.warn("twod12 | chain", e); } }
   const html = ccModel ? CC.cardContent(chainRun ? { ...ccModel, chain: chainRun } : ccModel) : `<div class="twod12 chat action" style="${cardVars(color)}">
@@ -1775,6 +1781,7 @@ export async function useAction(actor, item, opts = {}) {
           via: item.viaAction ?? "",   // v0.0.877 (E11): the Action whose card it was used from (its damage's lines read action:via)
           logId,
           ap: version.ap,
+          ...(stretches.length ? { stretches } : {}),   // v0.0.945: the Overcast stretches chosen, for the damage
           apPaid: apCost,   // v0.0.219: what was really spent (a granted use: its own cost), for a Charge given up
           tier,
           total: chk?.total ?? null,   // v0.0.174: the roll's result (Forced Movement against an Immobilized creature compares it with the Action DC of what holds it)
@@ -2411,7 +2418,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     if (spent.length) return ui.notifications.warn(`${heldAll.find(b => b.once === spent[0])?.effect ?? "That extra damage"} was already used this round.`);
   }
   const oneR = { bonuses: f.bonuses ?? [], held: f.held ?? [] };
-  const version = item?.system.versions.find(v => v.ap === f.ap && (!f.mode || v.mode === f.mode));
+  const version = withStretches(item?.system.versions.find(v => v.ap === f.ap && (!f.mode || v.mode === f.mode)), f.stretches);   // v0.0.945
   if (!version) return ui.notifications.warn("The action or version no longer exists.");
   const weapon = f.weaponId ? actor.items.get(f.weaponId) : null;
   // v0.0.428 (the audit: the GM's "Roll the damage again" dropped the Empowered die): a re-roll keeps it when the first roll had it (not spent again)
