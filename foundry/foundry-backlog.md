@@ -8,7 +8,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 ## THE ORDER AS A HUD TAB (Lucas, 2026-12-23: "an alternative initiative view [...] in the situational bar space, as a new tab"; mockup only, `pack-init-tab`)
 
-- [ ] **The turn order as a third tab of the HUD's right pane ("Order"), the top strip gone for the players who choose it (a client setting `turnOrder`: strip | tab).** Three designs drawn (`foundry/mockups/init-tab/README.md`: A the list, B the plates small, C acting plus up next; both looks, dark and light). Waiting on Lucas's answers I1 to I8; nothing built. What the system would need: the README's last section.
+- [ ] **The turn order as a third tab of the HUD's right pane ("Order"), the top strip gone for the players who choose it (a client setting `turnOrder`: strip | tab).** Three designs drawn (`foundry/mockups/init-tab/README.md`; both looks, dark and light). **Lucas, 2026-12-23: design C (acting plus up next) with the picks I2 to I8.** Next: build it (the README's last section: `hudview.mjs rightHtml`, `hud.mjs` rtab, `carousel.mjs` split into a model and two views, the client setting `turnOrder`, `hud.css`, `look-classic.css`).
 
 ## THE CLASS PAGES' SYNC (the book merged into main 2026-12-23 from `pack-kineticist-doc`; Foundry follows in its own pack)
 

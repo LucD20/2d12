@@ -131,3 +131,9 @@
 
 /* ---- the party strip's state: the same pane at the right of the party cards ---- */
 .twod12-hud .it-sside { flex: none; width: 298px; height: 100%; margin-left: auto; border: 1px solid var(--ui-border); border-top: 2px solid var(--ui-rule-gold); border-radius: var(--ui-radius-md); background: color-mix(in srgb, var(--ui-panel) 82%, transparent); backdrop-filter: blur(8px); }
+
+/* C's rows (2026-12-23, after Lucas's note: 4 AP, no Reaction Point): the side as the row's left rule in the band's color, the word dropped, so a name fits beside four squares */
+.twod12-hud .it-c3 .it-row .it-side { display: none; }
+.twod12-hud .it-c3 .it-row { border-left: 2px solid var(--ui-border); padding-left: 4px; }
+.twod12-hud .it-c3 .it-row.d1 { border-left-color: var(--ui-fq-atwill); }
+.twod12-hud .it-c3 .it-row.dm1 { border-left-color: var(--ui-vig); }

@@ -56,12 +56,12 @@ root.id = "twod12-hud"; root.className = "twod12-hud floating";
 root.innerHTML = '<div class="hud-players"></div><div class="hud-main"></div><div class="hud-ask"></div><div class="hud-hot"></div>';
 document.body.append(root);
 const main = root.querySelector(".hud-main");
-const marks = (ap, rap, strikes) => HV.marksHtml({ ap, max: 3, slowed: 0, rap, rapMax: rap ? 1 : 0, strikes, showStrikes: false });
+const marks = (ap, rap, strikes) => HV.marksHtml({ ap, max: 4, slowed: 0, rap, rapMax: rap ? 1 : 0, strikes, showStrikes: false });
 if (S === "strip") {
   root.classList.add("is-strip");
   const pc = (key, name, sub, ad, wd, v, vm, r, rm, ap, o = {}) => ({ key, name, img: IMG[key], sub, ad, wd, speed: 5, rally: o.rally ?? "2/2", marks: marks(ap, o.rap ?? 0, 0), esc: HV.escHtml(2, 6), guard: o.guard ?? 0, bars: [{ name: "Vigor", cls: "v", left: v, max: vm }, { name: "Resolve", cls: "r", left: r, max: rm }], cond: o.cond ?? "" });
   main.innerHTML = HV.partyStripHtml({ momentum: "2", cards: [
-    pc("aveline", "Aveline", "Human Paladin 1", 15, 12, 17, 26, 12, 18, 1, { guard: 4, rap: 1, cond: "Shield of Faith" }),
+    pc("aveline", "Aveline", "Human Paladin 1", 15, 12, 17, 26, 12, 18, 1, { guard: 4, cond: "Shield of Faith" }),
     pc("durgan", "Durgan", "Dwarf Fighter 1", 16, 10, 9, 30, 14, 14, 3, { rally: "1/2", cond: "Pressed 1 (EoT)" }),
     pc("kaela", "Kaela", "Elf Rogue 1", 13, 13, 20, 20, 8, 16, 3),
     pc("sylwen", "Sylwen", "Elf Archer 1", 12, 14, 18, 18, 16, 20, 0)
@@ -89,7 +89,7 @@ slot.append(hot); root.classList.add("with-hot"); root.classList.toggle("hot-in-
 // the combat strip's plate (carousel.mjs's markup, as core-theme/build.mjs copies it), for the AP, Reaction and Strike marks
 if (q.get("strip") !== "0") {
   const plate = (c, i) => `<div class="tp ${i === 0 ? "act" : ""} d${c.d < 0 ? "m1" : "1"}" style="--tcc:transparent"><div class="tp-band">${i === 0 ? "Acting" : c.d < 0 ? "Foe" : "Ally"}</div><div class="tp-por"><img src="${c.img}" alt=""><span class="tp-seal">${c.init}</span></div><div class="tp-name">${c.name}</div><div class="tp-marks ${i === 0 ? "turn" : "react"}">${HV.marksHtml({ ap: c.ap, max: 3, slowed: 0, rap: c.rap ?? 0, rapMax: c.rap ? 1 : 0, strikes: c.sk ?? 0, showStrikes: true })}</div>${i === 0 ? `<div class="tp-move"><span>Move</span> <b>5</b> sq</div>` : ""}</div>`;
-  const C = [{ name: "Aveline", img: IMG.aveline, init: 19, d: 1, ap: 1, sk: 1, rap: 1 }, { name: "Orc Warrior", img: IMG.orc, init: 17, d: -1, ap: 3 }, { name: "Durgan", img: IMG.durgan, init: 15, d: 1, ap: 3 }, { name: "Ogre Chieftain", img: IMG.ogre, init: 14, d: -1, ap: 3 }];
+  const C = [{ name: "Aveline", img: IMG.aveline, init: 19, d: 1, ap: 1, sk: 1 }, { name: "Orc Warrior", img: IMG.orc, init: 17, d: -1, ap: 4 }, { name: "Durgan", img: IMG.durgan, init: 15, d: 1, ap: 4 }, { name: "Ogre Chieftain", img: IMG.ogre, init: 14, d: -1, ap: 4 }];
   document.body.insertAdjacentHTML("afterbegin", `<div id="twod12-carousel"><div class="tp-wrap"><div class="tc-list tp-list"><div class="tp-bookend"><div class="tp-bk-rnd"><small>Round</small><b>2</b></div></div>${C.map(plate).join("")}</div></div></div>`);
 }
 await document.fonts.ready;

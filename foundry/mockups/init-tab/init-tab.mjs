@@ -63,17 +63,17 @@ const model = S === "gm"
       right: { ...right, tiles: [{ hand: "main", name: "Longsword", grip: "Main", group: "swords" }, { hand: "off", name: "Free (Fists)", grip: "Off", free: true }] } };
 
 /* ---------- the combat: nine combatants in turn order (made up) ---------- */
-// side 1 Ally, -1 Foe (the strip's d1 / dm1); ap of 3; rap: the Reaction Point (a diamond, Tireless Vigil); sk: Strikes used this turn
+// side 1 Ally, -1 Foe (the strip's d1 / dm1); ap of 4 (a Minion 3: max); no Reaction Point since v0.0.535 (rap only with Tireless Vigil); sk: Strikes used this turn
 const COMBAT = [
-  { id: "aveline", name: "Aveline", img: IMG.aveline, init: 19, side: 1, ap: 1, rap: 1, sk: 1 },
-  { id: "orc", name: "Orc Warrior", img: IMG.orc, init: 17, side: -1, ap: 3 },
-  { id: "durgan", name: "Durgan", img: IMG.durgan, init: 15, side: 1, ap: 3, rxw: GM },
-  { id: "ogre", name: "Ogre Chieftain", img: IMG.ogre, init: 14, side: -1, ap: 3, tgt: GM },
-  { id: "kaela", name: "Kaela", img: IMG.kaela, init: 12, side: 1, ap: 2 },
-  { id: "sylwen", name: "Sylwen", img: IMG.sylwen, init: 11, side: 1, ap: 3 },
-  { id: "g1", name: "Goblin Sneak 1", img: IMG.goblin, init: 9, side: -1, ap: 2, sq: "start" },
-  { id: "g2", name: "Goblin Sneak 2", img: IMG.goblin, init: 9, side: -1, ap: 2, sq: "mid", hidden: GM },
-  { id: "g3", name: "Goblin Sneak 3", img: IMG.goblin, init: 9, side: -1, ap: 2, sq: "end", defeated: GM }
+  { id: "aveline", name: "Aveline", img: IMG.aveline, init: 19, side: 1, ap: 1, sk: 1 },
+  { id: "orc", name: "Orc Warrior", img: IMG.orc, init: 17, side: -1, ap: 4 },
+  { id: "durgan", name: "Durgan", img: IMG.durgan, init: 15, side: 1, ap: 4, rxw: GM },
+  { id: "ogre", name: "Ogre Chieftain", img: IMG.ogre, init: 14, side: -1, ap: 4, tgt: GM },
+  { id: "kaela", name: "Kaela", img: IMG.kaela, init: 12, side: 1, ap: 3 },
+  { id: "sylwen", name: "Sylwen", img: IMG.sylwen, init: 11, side: 1, ap: 4 },
+  { id: "g1", name: "Goblin Sneak 1", img: IMG.goblin, init: 9, side: -1, ap: 2, max: 3, sq: "start" },
+  { id: "g2", name: "Goblin Sneak 2", img: IMG.goblin, init: 9, side: -1, ap: 2, max: 3, sq: "mid", hidden: GM },
+  { id: "g3", name: "Goblin Sneak 3", img: IMG.goblin, init: 9, side: -1, ap: 2, max: 3, sq: "end", defeated: GM }
 ];
 // Prep: the PCs have rolled, the five NPCs have not (they come after the rolled ones, without a seal); nothing is acting
 const PREP = COMBAT.filter(c => c.side === 1).concat(COMBAT.filter(c => c.side < 0).map(c => ({ ...c, init: null, sq: "" }))).map(c => ({ ...c, rap: 0, sk: 0, rxw: false, tgt: false, hidden: false, defeated: false }));
@@ -88,7 +88,7 @@ const G = {
   play: '<path d="M4 2.5v11l9-5.5z"/>', eye: '<path d="M2 2l12 12M6.6 6.6a2 2 0 0 0 2.8 2.8M3 8s2-4 5-4 5 4 5 4-2 4-5 4-5-4-5-4z"/>', cross: '<circle cx="8" cy="8" r="3.5"/><path d="M8 1v3M8 12v3M1 8h3M12 8h3"/>'
 };
 const ico = k => `<i class="it-i" aria-hidden="true"><svg viewBox="0 0 16 16">${G[k]}</svg></i>`;
-const marks = (c, strikes = true) => HV.marksHtml({ ap: c.ap, max: 3, slowed: 0, rap: c.rap ?? 0, rapMax: c.rap ? 1 : 0, strikes: c.sk ?? 0, showStrikes: STARTED && strikes });
+const marks = (c, strikes = true) => HV.marksHtml({ ap: c.ap, max: c.max ?? 4, slowed: 0, rap: c.rap ?? 0, rapMax: c.rap ? 1 : 0, strikes: c.sk ?? 0, showStrikes: STARTED && strikes });
 const seal = c => c.init === null ? '<span class="tp-seal none" aria-label="No initiative yet">\u2013</span>' : `<span class="tp-seal">${c.init}</span>`;
 const badges = c => (c.hidden ? `<span class="tp-hid" aria-label="Hidden">${ico("eye")}</span>` : "") + (c.rxw ? '<span class="tp-rxw" aria-label="Waiting Reaction">R?</span>' : "") + (c.tgt ? `<span class="tp-tgt" aria-label="Targeted">${ico("cross")}</span>` : "");
 const cls = (c, i) => ["it-c", c.side < 0 ? "dm1" : "d1", i === actingIdx ? "act" : "", STARTED && i < actingIdx ? "acted" : "", c.hidden ? "gmhid" : "", c.tgt ? "targeted" : "", c.defeated ? "defeated" : "", c.init === null ? "noinit" : "", c.sq ? `sq-${c.sq}` : ""].filter(Boolean).join(" ");
@@ -140,12 +140,12 @@ root.id = "twod12-hud"; root.className = "twod12-hud floating";
 root.innerHTML = '<div class="hud-players"></div><div class="hud-main"></div><div class="hud-ask"></div><div class="hud-hot"></div>';
 document.body.append(root);
 const main = root.querySelector(".hud-main");
-const hudMarks = (ap, rap, strikes) => HV.marksHtml({ ap, max: 3, slowed: 0, rap, rapMax: rap ? 1 : 0, strikes, showStrikes: false });
+const hudMarks = (ap, rap, strikes) => HV.marksHtml({ ap, max: 4, slowed: 0, rap, rapMax: rap ? 1 : 0, strikes, showStrikes: false });
 if (S === "strip") {
   root.classList.add("is-strip");
   const pc = (key, name, sub, ad, wd, v, vm, r, rm, ap, o = {}) => ({ key, name, img: IMG[key], sub, ad, wd, speed: 5, rally: o.rally ?? "2/2", marks: hudMarks(ap, o.rap ?? 0, 0), esc: HV.escHtml(2, 6), guard: o.guard ?? 0, bars: [{ name: "Vigor", cls: "v", left: v, max: vm }, { name: "Resolve", cls: "r", left: r, max: rm }], cond: o.cond ?? "" });
   main.innerHTML = HV.partyStripHtml({ momentum: "2", cards: [
-    pc("aveline", "Aveline", "Human Paladin 1", 15, 12, 17, 26, 12, 18, 1, { guard: 4, rap: 1, cond: "Shield of Faith" }),
+    pc("aveline", "Aveline", "Human Paladin 1", 15, 12, 17, 26, 12, 18, 1, { guard: 4, cond: "Shield of Faith" }),
     pc("durgan", "Durgan", "Dwarf Fighter 1", 16, 10, 9, 30, 14, 14, 3, { rally: "1/2", cond: "Pressed 1 (EoT)" }),
     pc("kaela", "Kaela", "Elf Rogue 1", 13, 13, 20, 20, 8, 16, 3),
     pc("sylwen", "Sylwen", "Elf Archer 1", 12, 14, 18, 18, 16, 20, 0)
