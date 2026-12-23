@@ -11,3 +11,4 @@ Lucas: "I am not a fan of the current modern sheet icons, specially the tab cons
 - The sets are drawn at 20 px in the tab bar (today: 16 px). Today's row uses the repository's stand-in drawings: Font Awesome Pro is not in the repository.
 - Names under the icons is a change of layout: Classic would get it too.
 **Lucas picked B, Two-tone (2026-12-23); built in v0.0.955 (`foundry/twod12/module/statsyms.mjs`).** The other sets and the names under the icons are not built.
+The stat symbols of "today" are read live from that file: a rebuild now shows B there, not the old ones.

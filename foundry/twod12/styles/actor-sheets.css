@@ -663,7 +663,17 @@
   border-radius: var(--ui-radius-sm);
   box-shadow: none;
   background-image: none;
+  min-width: 36px;
+  padding: 1px 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.25;
 }
+/* v0.0.954 (Lucas's pick, the second mockup): a smaller name and stamp (the stamp sets the row's height), the distance in the quiet ink */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-bar .ps-nm { font-size: 13.5px; font-weight: 600; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-dv { color: var(--ui-mute); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-dv b { color: var(--ui-ink); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-oa.off .ps2-bar > .ps2-dv { opacity: .75; }   /* a used row, dark: the quiet ink at 55% was too faint */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-st:hover {
   background: var(--ui-btn-primary-hover);
 }

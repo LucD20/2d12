@@ -31,6 +31,8 @@ import { damageBlockModel, damageBlockHtml } from "./dmglines.mjs";
 import { damageLineName } from "./sheetmodel.mjs";
 import { effectPolarity, effectWhat, hasCore, shadowed } from "./rulequery.mjs";
 import { PATH_KEYS, SCHOOL_KEYS, actorMagicRanks, formatSpellRanks, parseSpellRanksFull, spellEligibility, classMagicPlan, isSpellAction } from "./magic.mjs";
+
+const designerOn = () => { try { return game.settings.get("twod12", "designerMode") === true; } catch (e) { return false; } };
 /** Pure (v0.0.597): a Minion's ticks as boxes, the ones left first: [{ on }], one a tick (at least 1, at most 12). */
 export const tickCells = (left, max) => { const m = Math.min(12, Math.max(1, Math.trunc(Number(max)) || 1)), l = Math.max(0, Math.min(m, Math.trunc(Number(left)) || 0)); return Array.from({ length: m }, (_, i) => ({ on: i < l })); };
 const FREQ_WORD = { atwill: "At-will", turn: "Turn", round: "Round", encounter: "Encounter", daily: "Daily" };   // v0.0.418 (E2)
@@ -335,7 +337,7 @@ export async function pcModel(sheet, ctx) {
       useTip: r.useTip || `Use ${i.name}`, open: r.open,   // v0.0.302: back out of the comment (lost in v0.0.291)
       // v0.0.302 (Lucas): a Reaction's row carries its Frequency line (Round, Encounter...), as the Basic Actions' buttons do
       basicAtk: !!(npc && it.basicAttack),
-      auto: autoChip(it.automation, it.automationNote),   // v0.0.303 (Lucas): the automation diamond beside the name
+      auto: designerOn() ? autoChip(it.automation, it.automationNote) : "",   // v0.0.303 (Lucas): the automation diamond beside the name; v0.0.954: only in Designer mode
       // v0.0.370 (Lucas): every row carries its Frequency line (and a dim tint of it), also inside "Once per round"
       freqLine: rowLines({ frequency: effectiveFrequency(it), strike: !!it.traits?.has?.("strike") || i.getFlag(F, "basic") === "opportunityAttack" }),
       // v0.0.441 (pack SHEETS-HUD): the bar (the stamps are the Use buttons; "Distance · Vs."; the Frequency's square and word)
