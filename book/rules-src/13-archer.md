@@ -23,8 +23,6 @@ The Archer is a fast, fragile marksman who wins through movement and multiple sm
 | Level | You gain | You choose |
 |---|---|---|
 | 1 | Weapon Training, Shifting Aim, Darting Blade, Basic Attacks | a Hallmark Action, a Hallmark Reaction, a Skill Talent |
-| 2 | Thrill of the Kill | an Encounter Pick, a Talent |
-| 3 | — | a Skill Talent |
 
 ## Level 1
 
@@ -63,32 +61,6 @@ Your [Projectile, Ranged] [[Basic Attack]] also gains: **Special:** Once an enco
 @@CARD:Slip Away@@
 
 @@CARD:Snap Shot@@
-
-### Skill Talent
-
-Choose one Skill Talent (see [[Talents]]).
-
-## Level 2
-
-### Escalation Hook
-
-**Thrill of the Kill** raises your [[Escalation]] when an enemy you have damaged goes Down.
-
-@@CARD:Thrill of the Kill@@
-
-### Encounter Pick
-
-**Choose one.** *Quick build: Volley.*
-
-@@CARD:Volley@@
-
-@@CARD:Covering Fire@@
-
-### Talent
-
-Choose one Talent (see [[Talents]]).
-
-## Level 3
 
 ### Skill Talent
 

@@ -46,7 +46,7 @@ const smite = G.loadCards().find(c => c.name === "Smite"), sys = G.cardSystem(sm
 for (const v of sys.versions) console.log(`${v.ap} AP: dice rule ${v.diceRule} | tiers ${["t1", "t2", "t3"].map(t => v[t].map(x => (x.useW ? "[W]" : "") + (x.dice ? ` ${x.dice} ${x.pool}${x.subtype}` : "")).join("+")).join(" / ")}`);
 console.log("the Structure card's tiers say 'your Smite dice'; Foundry rolls them:", smite.structure === 2, "|", sys.frequency, sys.traits.join(","));
 console.log("automation:", sys.automation, "|", sys.automationNote);
-console.log("the book draws a card from its data (cards.py structure, since the card Structure of 2026-11-16):", src("../../book/cards.py").includes("def structure("), "| the built book links a rule on a card (Covering Fire's Hazardous Terrain; was Lantern of Faith's Bright light until batch 5):", /<a class="xref" href="[^"]*">Hazardous Terrain<\/a>/.test(src("../../book/archer.html")), "| every card an anchor:", src("../../book/core-rules.html").includes('id="card-basic-attack"'));
+console.log("the book draws a card from its data (cards.py structure, since the card Structure of 2026-11-16):", src("../../book/cards.py").includes("def structure("), "| the built book links a rule on a card (Darting Blade's Light property; was Covering Fire's Hazardous Terrain until the levels above 1 were set aside):", /<a class="xref" href="[^"]*">Light<\/a>/.test(src("../../book/archer.html")), "| every card an anchor:", src("../../book/core-rules.html").includes('id="card-basic-attack"'));
 
 console.log("--- the placeholder card (Hide) and the Smite light effects");
 // v0.0.513: Hide is written (the Hide package): the placeholder machinery is tested on a stand-in card

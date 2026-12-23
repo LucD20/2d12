@@ -23,7 +23,6 @@ The Weaponmaster is a frontline martial fighter built around maneuvers and weapo
 | Level | You gain | You choose |
 |---|---|---|
 | 1 | Weapon Training, Follow-Through, Basic Attacks | two Fundamentals, a Skill Talent |
-| 2 | Combat Hallmark | a Talent |
 
 ## Level 1
 
@@ -57,13 +56,3 @@ Your [[Basic Attack]] gains, above its Attack line: **Bloodied:** You may roll a
 ### Skill Talent
 
 Choose one Skill Talent (see [[Talents]]).
-
-## Level 2
-
-### Combat Hallmark
-
-@@CARD:Combat Hallmark@@
-
-### Talent
-
-Choose one Talent (see [[Talents]]).

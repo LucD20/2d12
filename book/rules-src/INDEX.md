@@ -15,14 +15,14 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 46.5 | 294 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 10.1 | 169 |
 | 11-folk.md | Folk | folk |  | 4.1 | 96 |
-| 12-paladin.md | Paladin | paladin |  | 2.3 | 92 |
-| 13-archer.md | Archer | archer |  | 2.7 | 96 |
+| 12-paladin.md | Paladin | paladin |  | 1.8 | 62 |
+| 13-archer.md | Archer | archer |  | 2.3 | 68 |
 | 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 44.2 | 454 |
 | 15-gear.md | Gear | gear |  | 24.4 | 372 |
 | 16-scoundrel.md | Scoundrel | scoundrel |  | 2.2 | 66 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 2.3 | 59 |
 | 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.2 | 149 |
-| 19-weaponmaster.md | Weaponmaster | weaponmaster |  | 2.2 | 70 |
+| 19-weaponmaster.md | Weaponmaster | weaponmaster |  | 2.1 | 59 |
 | 20-kineticist.md | Kineticist | kineticist |  | 3.2 | 67 |
 | 21-witch.md | Witch | witch |  | 2.3 | 49 |
 | 22-talents.md | Playtest Talents | talents |  | 1.0 | 38 |
@@ -318,39 +318,27 @@ Open (to be decided) boxes: 94: "The folk Art lists are not written yet. Each fo
 ## 12-paladin.md: Paladin
 
 - 21: ## The Paladin by Level
-- 29: ## Level 1
-- 31:   ### Paladin Features
-- 39:   ### Basic Attacks
-- 45:   ### Hallmark Action
-- 53:   ### Hallmark Reaction
-- 61:   ### Skill Talent
-- 65: ## Level 2
-- 67:   ### Escalation Hook
-- 73:   ### Encounter Pick
-- 83:   ### Talent
-- 87: ## Level 3
-- 89:   ### Skill Talent
+- 27: ## Level 1
+- 29:   ### Paladin Features
+- 37:   ### Basic Attacks
+- 43:   ### Hallmark Action
+- 51:   ### Hallmark Reaction
+- 59:   ### Skill Talent
 
-Action cards: Judge (35, Paladin Feature 1, At-will); Smite (37, Paladin Feature 1, Encounter); Drawing Light (43, Paladin Feature 1, At-will); Binding Light (49, Paladin Hallmark Action 1, Round); Lay On Hands (51, Paladin Hallmark Action 1, Round); Shield of Faith (57, Paladin Hallmark Reaction 1, Turn); Rebuke (59, Paladin Hallmark Reaction 1, Turn); Kindled Wrath (71, Paladin Feature 2); Bulwark of Faith (77, Paladin Encounter Action 2, Encounter); Consecrated Ground (79, Paladin Encounter Action 2, Encounter); Word of Radiance (81, Paladin Encounter Action 2, Encounter)
+Action cards: Judge (33, Paladin Feature 1, At-will); Smite (35, Paladin Feature 1, Encounter); Drawing Light (41, Paladin Feature 1, At-will); Binding Light (47, Paladin Hallmark Action 1, Round); Lay On Hands (49, Paladin Hallmark Action 1, Round); Shield of Faith (55, Paladin Hallmark Reaction 1, Turn); Rebuke (57, Paladin Hallmark Reaction 1, Turn)
 
 ## 13-archer.md: Archer
 
 - 21: ## The Archer by Level
-- 29: ## Level 1
-- 31:   ### Weapon Training
-- 35:   ### Archer Features
-- 43:   ### Basic Attacks
-- 51:   ### Hallmark Action
-- 59:   ### Hallmark Reaction
-- 67:   ### Skill Talent
-- 71: ## Level 2
-- 73:   ### Escalation Hook
-- 79:   ### Encounter Pick
-- 87:   ### Talent
-- 91: ## Level 3
-- 93:   ### Skill Talent
+- 27: ## Level 1
+- 29:   ### Weapon Training
+- 33:   ### Archer Features
+- 41:   ### Basic Attacks
+- 49:   ### Hallmark Action
+- 57:   ### Hallmark Reaction
+- 65:   ### Skill Talent
 
-Action cards: Shifting Aim (39, Archer Feature 1); Darting Blade (41, Archer Feature 1, Round); Harrying Shot (49, Archer Feature 1, At-will); Quick Shots (55, Archer Hallmark Action 1, Round); Strafe (57, Archer Hallmark Action 1, Round); Slip Away (63, Archer Hallmark Reaction 1, Turn); Snap Shot (65, Archer Hallmark Reaction 1, Round); Thrill of the Kill (77, Archer Feature 2); Volley (83, Archer Encounter Action 2, Encounter); Covering Fire (85, Archer Encounter Action 2, Encounter)
+Action cards: Shifting Aim (37, Archer Feature 1); Darting Blade (39, Archer Feature 1, Round); Harrying Shot (47, Archer Feature 1, At-will); Quick Shots (53, Archer Hallmark Action 1, Round); Strafe (55, Archer Hallmark Action 1, Round); Slip Away (61, Archer Hallmark Reaction 1, Turn); Snap Shot (63, Archer Hallmark Reaction 1, Round)
 
 ## 14-bestiary.md: Bestiary: Building NPCs
 
@@ -485,17 +473,14 @@ Open (to be decided) boxes: 54: "Arts are a level's feature: at levels 3, 7, 11 
 ## 19-weaponmaster.md: Weaponmaster
 
 - 21: ## The Weaponmaster by Level
-- 28: ## Level 1
-- 30:   ### Weapon Training
-- 37:   ### Follow-Through
-- 41:   ### Basic Attacks
-- 45:   ### Fundamentals
-- 57:   ### Skill Talent
-- 61: ## Level 2
-- 63:   ### Combat Hallmark
-- 67:   ### Talent
+- 27: ## Level 1
+- 29:   ### Weapon Training
+- 36:   ### Follow-Through
+- 40:   ### Basic Attacks
+- 44:   ### Fundamentals
+- 56:   ### Skill Talent
 
-Action cards: Follow-Through (39, Weaponmaster Feature 1); Through the Press (49, Weaponmaster Feature 1); Brutish Grip (51, Fighter Feature 1); Press the Advantage (53, Fighter Feature 1); Second Wind (55, Fighter Feature 1); Combat Hallmark (65, Fighter Feature 1)
+Action cards: Follow-Through (38, Weaponmaster Feature 1); Through the Press (48, Weaponmaster Feature 1); Brutish Grip (50, Fighter Feature 1); Press the Advantage (52, Fighter Feature 1); Second Wind (54, Fighter Feature 1)
 
 ## 20-kineticist.md: Kineticist
 

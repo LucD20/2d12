@@ -23,8 +23,6 @@ The Paladin is a frontline defender who marks a priority target and shields near
 | Level | You gain | You choose |
 |---|---|---|
 | 1 | Judge, Smite, Basic Attacks | a Hallmark Action, a Hallmark Reaction, a Skill Talent |
-| 2 | Kindled Wrath | an Encounter Pick, a Talent |
-| 3 | — | a Skill Talent |
 
 ## Level 1
 
@@ -57,34 +55,6 @@ Your [[Basic Attack]] gains, after its Tiers: **Strained:** You can Slide the ta
 @@CARD:Shield of Faith@@
 
 @@CARD:Rebuke@@
-
-### Skill Talent
-
-Choose one Skill Talent (see [[Talents]]).
-
-## Level 2
-
-### Escalation Hook
-
-**Kindled Wrath** raises your [[Escalation]] when an ally becomes Bloodied or goes Down.
-
-@@CARD:Kindled Wrath@@
-
-### Encounter Pick
-
-**Choose one.** *Quick build: Bulwark of Faith.*
-
-@@CARD:Bulwark of Faith@@
-
-@@CARD:Consecrated Ground@@
-
-@@CARD:Word of Radiance@@
-
-### Talent
-
-Choose one Talent (see [[Talents]]).
-
-## Level 3
 
 ### Skill Talent
 

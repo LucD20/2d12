@@ -114,3 +114,13 @@ Steady Draw
 Fundamentals
 Sworn Blade
 Swing and a Miss
+#
+# 2026-12-23, the classes' levels above 1, until level 1 is done (rules-src/set-aside/class-levels-above-1.md):
+Kindled Wrath
+Bulwark of Faith
+Consecrated Ground
+Word of Radiance
+Thrill of the Kill
+Volley
+Covering Fire
+Combat Hallmark
