@@ -13,7 +13,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 8.3 | 131 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 10.9 | 129 |
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 46.1 | 290 |
-| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 10.0 | 169 |
+| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 9.6 | 167 |
 | 11-folk.md | Folk | folk |  | 4.0 | 96 |
 | 12-paladin.md | Paladin | paladin |  | 1.7 | 62 |
 | 13-archer.md | Archer | archer |  | 2.3 | 68 |
@@ -298,9 +298,9 @@ Glossary entries (line: term): 6: [Mod]; 7: [W]; 8: [D]; 9: [V], [R]; 10: [Trait
 - 116: ## Held Magic
 - 128: ## Summons
 - 140: ## Magic Outside an Encounter
-- 146: ## The First Spells
+- 144: ## The First Spells
 
-Action cards: Fire Bolt (150, Spell 1, At-will); Burning Ground (152, Spell 1, Round); Cinder Stride (154, Spell 1, Round); Fault Line (156, Spell 1, Round); Stonebind Grit (158, Spell 1, Round); Heat Shimmer (160, Spell 1, Round); Mind Needle (162, Spell 1, At-will); Crooked Step (164, Spell 1, Round); Borrowed Pace (166, Spell 1, Round); Frays of Sleep (168, Spell 1, Round)
+Action cards: Fire Bolt (148, Spell 1, At-will); Burning Ground (150, Spell 1, Round); Cinder Stride (152, Spell 1, Round); Fault Line (154, Spell 1, Round); Stonebind Grit (156, Spell 1, Round); Heat Shimmer (158, Spell 1, Round); Mind Needle (160, Spell 1, At-will); Crooked Step (162, Spell 1, Round); Borrowed Pace (164, Spell 1, Round); Frays of Sleep (166, Spell 1, Round)
 
 Open (to be decided) boxes: 49: "There is no way yet to replace a spell you know. The Talents that open"; 113: "No spell with an Overreach line is written yet."; 137: "No summon is written yet: not the spells, the options or the Minions o"
 

@@ -236,11 +236,11 @@ export const PARTY1_CARDS = [
     distance: "6 sq.",
     target: "One enemy suffering from a condition or ongoing effect from one of your [Witch] Actions",
     body: [
-      { label: "Effect", text: "Extend everything that [Witch] Action applied to the target by **1 round** (once per application). If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal)." }
+      { label: "Effect", text: "Extend everything that [Witch] Action applied to the target by **1 round**. Each application can be extended only once. If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal)." }
     ],
     // v0.0.867 (E8): the button extends a condition or effect one of the Witch's [Witch] Actions gave the target (extend.mjs); the extension ends when she loses Line of Effect
-    foundry: { img: "icons/svg/daze.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "the button extends by 1 round every condition and effect that one of your [Witch] Actions gave the target and that lasts a number of rounds (it asks which Action when there are several); if you lose Line of Effect to it, the extra round comes off again (v0.0.867: @Extend).",
-      version: { sub: [["Extend everything that", "@Extend[witch|rounds:1|loe:yes]{Extend} everything that"]] } }
+    foundry: { img: "icons/svg/daze.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "the button extends by 1 round every condition and effect that one of your [Witch] Actions gave the target and that lasts a number of rounds (it asks which Action when there are several); if you lose Line of Effect to it, the extra round comes off again; what it has extended once it doesn't extend again (v0.0.940).",
+      version: { sub: [["Extend everything that", "@Extend[witch|rounds:1|loe:yes|once:yes]{Extend} everything that"]] } }
   },
   {
     name: "Feed on Misery",

@@ -14,7 +14,7 @@ import { cleanLabel, versionButtons } from "./cardview.mjs";
 import { versionCardLines } from "./cardlines.mjs";   // Pack CARD-ONE step 3
 import { scopeOfId } from "./rolldlg.mjs";   // P1b: the scope of a modifier id
 import { mapGate, inEncounter, escalationOf } from "./escalation.mjs";   // v0.0.854: the target's side, for the willing chip
-import { actorMagicRanks, formatSpellRanks, isSpellAction, overcastOfAction, parseSpellRanksFull, spellEligibility, classMagicPlan, lastsInTurns } from "./magic.mjs";
+import { actorMagicRanks, formatSpellRanks, isSpellAction, overcastOfAction, parseSpellRanksFull, spellEligibility, classMagicPlan } from "./magic.mjs";
 import { stretchCap } from "./roundrules.mjs";
 import { overcastRanks } from "./rulequery.mjs";   // v0.0.939
 /** Pure but for the map's side (v0.0.854): the "Willing target (Favored)" chip of each target that is the roller, its ally, or Unconscious. */
@@ -217,7 +217,6 @@ export async function rollDialogInput(c) {
       cap: stretchCap({ encounter: inEncounter(actor), npc: actor?.type === "npc", escalation: escalationOf(actor) ?? 0, round: globalThis.game?.combat?.round ?? 0 }),   // v0.0.937
       overcast: overcastOfAction(item)
     };
-    if (!inEncounter(actor) && lastsInTurns(it)) blocked.push("Outside an encounter, what a spell does for turns or rounds doesn't work.");   // v0.0.937 (book, Magic Outside an Encounter)
   }
   return {
     name: item.name, flavor: it.flavor ?? "", reaction: !!it.reaction, freq, freqLabel: freq && !["none", ""].includes(freq) ? fl : "", freqColor: FREQ_COLORS[freq] ?? FREQ_COLORS[""],

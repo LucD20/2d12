@@ -195,16 +195,6 @@ export function magicStepPlan(name, sys) {
   return plan && sec ? { ...plan, spellBudget: Math.max(0, Number(sec.pick) || 0), own: [...(sec.items ?? [])], quick: [...(sec.quick ?? [])] } : plan;
 }
 
-/**
- * Pure (v0.0.937; book, Magic Outside an Encounter): does something this spell does last for turns, for rounds or until the encounter ends (then that
- * doesn't work outside one)? Read from its card's lines.
- */
-export function lastsInTurns(actionOrSys) {
-  const s = actionOrSys?.system ?? actionOrSys ?? {};
-  const txt = (s.versions ?? []).flatMap(v => [v.effects, v.x1, v.x2, v.x3]).join(" ").replace(/@\w+\[[^\]]*\](?:\{([^}]*)\})?/g, "$1");
-  return /\b\d+ rounds?\b|\bEo[TE]\b|\buntil the (start|end) of\b|\buntil the encounter ends\b/i.test(txt);
-}
-
 /** Pure: returns true if an item is a [Spell] Action (has the "spell" trait or non-empty system.ranks). */
 export function isSpellAction(item) {
   if (!item || item.type !== "action") return false;

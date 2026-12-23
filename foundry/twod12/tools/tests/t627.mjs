@@ -71,9 +71,7 @@ await E.resetAfterCombat(combat);
 check("the end: Kaela has the party's Momentum, the Priest none", ka.system.surge === 1 && pri.system.surge === 0, [ka.system.surge, pri.system.surge]);
 check("Single Gate starts with 1 more", H.startSurgeOf({ type: "character", name: "R", effects: [], items: [{ id: "s", type: "feature", name: "Single Gate (Fire)", system: K.rawItem("Single Gate (Fire)").system, flags: {}, getFlag() {} }], itemTypes: { feature: [{ id: "s", type: "feature", name: "Single Gate (Fire)", system: K.rawItem("Single Gate (Fire)").system, flags: {}, getFlag() {} }] }, statuses: new Set(), system: {}, flags: {}, getFlag() {} }, 1).surge === 2);
 
-// 5. outside an encounter: what lasts
-const lasts = n => M.lastsInTurns(K.rawItem(n));
-check("spells that last turns or rounds are told apart", ["Burning Ground", "Crooked Step", "Frays of Sleep", "Fault Line"].every(lasts) && !lasts("Fire Bolt"), ["Burning Ground", "Crooked Step", "Frays of Sleep", "Fault Line", "Fire Bolt"].map(lasts));
+// 5. (what lasts outside an encounter: removed in v0.0.940, no spell is cast there)
 
 // 6. [Woven]
 const a = K.actor("Orc Warrior"), b = K.actor("Goblin Sneak"); K.place(a, 1, 2); K.place(b, 2, 2); combat.add(tir); combat.add(a); combat.add(b);

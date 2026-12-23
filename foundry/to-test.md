@@ -268,9 +268,9 @@ Do: When **Tirza (level 1)** faces an **Ash Acolyte**, use Lay a Hex, then Crook
 Expect: After Lay a Hex, Crooked Step's card shows [Witch] and the line "Lay a Hex: it has the [Witch] trait."; the Lay a Hex Effect is gone once the spell is rolled. Hold the Hex adds 1 round to Crooked Step's curse. Without Lay a Hex, Hold the Hex says the Acolyte has no condition or effect from your [Witch] Actions.
 
 ### n867-hold-the-hex · v0.0.936 · Hold the Hex extends everything one Witch Action gave
-Do: When **Tirza (level 1)** has Riled the **Ash Acolyte** with Hexing Stare, use Lay a Hex, then Frays of Sleep on it (a Tier 1: Exhausted 1 and less damage). Use Hold the Hex on it, press Extend and pick Frays of Sleep; later, move Tirza behind a wall (no Line of Effect to it).
-Expect: The window asks "Which Action?" and lists Hexing Stare and Frays of Sleep with what each gave. Both of Frays of Sleep's effects show one more round, Riled doesn't, and the card names both. When she loses Line of Effect, a line for each says the extension ends.
-Rev: 1
+Do: When **Tirza (level 1)** has Riled the **Ash Acolyte** with Hexing Stare, use Lay a Hex, then Frays of Sleep on it (a Tier 1: Exhausted 1 and less damage). Use Hold the Hex on it, press Extend and pick Frays of Sleep. Next round, use Hold the Hex on it again and press Extend; later, move Tirza behind a wall (no Line of Effect to it).
+Expect: The window asks "Which Action?" and lists Hexing Stare and Frays of Sleep with what each gave. Both of Frays of Sleep's effects show one more round, Riled doesn't, and the card names both. The second time only Hexing Stare's Riled can be extended, if it is still there; with nothing left, a warning says everything was already extended once. When she loses Line of Effect, a line for each says the extension ends.
+Rev: 2
 
 ### n876-crooked-step · v0.0.876 · Crooked Step's curse asks a price on the first Move
 Do: When **Tirza (level 1)** lands Crooked Step on the **Ash Acolyte** (Tier 1), on its turn use Advance from its HUD and pick "Move 1, then Prone"; on a later turn pick "Pay 1 AP"; once, drag it without Advance first.
@@ -324,11 +324,12 @@ Expect: Stoked goes when Fire Bolt is used; Fireblood 2 goes when its card is ou
 
 ### n937-overcast-cap · v0.0.937 · The Overcast's limit, and Carry twice
 Do: Give **Kaela (level 1)** Fire 2 and Evocation 3 (Choices, as the GM) and 5 Surge. In combat with an **Orc Warrior**, open Fire Bolt's roll window and its Overcast at Escalation 1, 2 and 3. At Escalation 3 choose Carry, then the row "Carry again", and roll.
-Expect: At Escalation 1 every stretch is off ("At most 0 Surge on stretches now"); at 2 one can be bought; at 3 two. With Carry twice the Distance shows +4 squares, the roll spends 2 Surge and the card reads "Carry ×2 (+4 sq)". Outside a fight there is no limit but her Surge.
+Expect: At Escalation 1 every stretch is off ("At most 0 Surge on stretches now"); at 2 one can be bought; at 3 two. With Carry twice the Distance shows +4 squares, the roll spends 2 Surge and the card reads "Carry ×2 (+4 sq)".
 
-### n937-surge-outside · v0.0.937 · Surge outside an encounter
-Do: With no combat, set the party's Momentum to 2, then 3. Cast Frays of Sleep with **Tirza (level 1)** on an **Orc Warrior**, then lower Momentum to 1. Start a combat with Tirza and end it as overcome.
-Expect: The HUD shows Tirza's Surge: 2, then 3; Frays of Sleep spends 1 and its roll window says that what a spell does for turns or rounds doesn't work outside an encounter; at Momentum 1 the Surge is 1. In the combat it starts at 2 (1, and 1 from Momentum); at the end it equals the party's new Momentum.
+### n937-surge-outside · v0.0.940 · Surge when a fight starts
+Do: With no combat, set the party's Momentum to 1. Start a combat with **Tirza (level 1)** and an **Orc Warrior**, look at her Surge on the HUD, and end it as overcome.
+Expect: In the combat her Surge starts at 2 (1, and 1 from Momentum).
+Rev: 2
 
 ### n937-npc-surge · v0.0.937 · An NPC that casts spells has Surge
 Do: Drop **Fire Bolt** (Actions compendium) on an **Ash Priest**, start a combat with it and **Kaela (level 1)**, select the Ash Priest and play two rounds.

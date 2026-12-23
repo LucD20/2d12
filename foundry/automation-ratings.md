@@ -176,7 +176,7 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Vicious Swing (Talent) | Gold | v0.0.863: its 2 extra damage against Guard runs (E1) |
 | Hexing Stare (Witch; Evil Eye until v0.0.883) | Gold | |
 | Lay a Hex (Witch) | Gold | v0.0.883: the next [Spell] Action gains [Witch] (`changesAction` traits), so Hold the Hex can extend it |
-| Hold the Hex (Witch) | Gold | v0.0.936: everything one Action gave, together; v0.0.867: `@Extend[witch|rounds:1|loe:yes]`; the extra round comes off when the Witch loses Line of Effect (E8) |
+| Hold the Hex (Witch) | Gold | v0.0.940: each hex once; v0.0.936: everything one Action gave, together; v0.0.867: `@Extend[witch|rounds:1|loe:yes|once:yes]`; the extra round comes off when the Witch loses Line of Effect (E8) |
 | Feed on Misery (Witch) | Gold | v0.0.939: its 1d4!, once a round, against a target with a negative effect (a condition but Empowered and Quickened, or an Effect marked negative) |
 | Mind Needle | Gold | its Overcast (not usable at rank 1); v0.0.863: the Strained line runs (E3) |
 | Crooked Step | Bronze | the movement curse (E9) |
