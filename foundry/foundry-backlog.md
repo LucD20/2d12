@@ -6,9 +6,9 @@ Current version: **v0.0.938**. Tests: `node tools/tests/run.mjs` (613 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
-## THE ORDER AS A HUD TAB (Lucas, 2026-12-23: "an alternative initiative view [...] in the situational bar space, as a new tab"; mockup only, `pack-init-tab`)
+## THE ORDER AS A HUD TAB (Lucas, 2026-12-23: "an alternative initiative view [...] in the situational bar space, as a new tab"; `pack-init-tab`)
 
-- [ ] **The turn order as a third tab of the HUD's right pane ("Order"), the top strip gone for the players who choose it (a client setting `turnOrder`: strip | tab).** Three designs drawn (`foundry/mockups/init-tab/README.md`; both looks, dark and light). **Lucas, 2026-12-23: design C (acting plus up next) with the picks I2 to I8.** Next: build it (the README's last section: `hudview.mjs rightHtml`, `hud.mjs` rtab, `carousel.mjs` split into a model and two views, the client setting `turnOrder`, `hud.css`, `look-classic.css`).
+- [x] **(v0.0.941: built, design C) The turn order as a third tab of the HUD's right pane ("Order"), the top strip gone for the players who choose it (a client setting `turnOrder`: strip | tab).** Three designs drawn (`foundry/mockups/init-tab/README.md`; both looks, dark and light). **Lucas, 2026-12-23: design C (acting plus up next) with the picks I2 to I8.** Built: `hudview.mjs orderPaneHtml` / `sideView`, `hud.mjs` (the tab, the hover, the party strip's pane), `carousel.mjs` (`stripState`, `orderModel`, the shared handlers), the setting, `hud.css` 3b, `look-classic.css` 26 (t630). Untested in Foundry (n941-*).
 
 ## THE CLASS PAGES' SYNC (the book merged into main 2026-12-23 from `pack-kineticist-doc`; Foundry follows in its own pack)
 

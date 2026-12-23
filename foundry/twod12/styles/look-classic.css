@@ -766,3 +766,35 @@ html.look-classic .twod12-trig-fx .tf-tether { stroke-linecap: butt; filter: dro
 @keyframes clCardIn { 0% { transform: translateY(9px); } 50% { transform: translateY(4px); } 100% { transform: none; } }
 @keyframes clPing { 0% { transform: translate(-50%, -50%) scale(.85); } 14% { transform: translate(-50%, -50%) scale(1.16); } 44% { transform: translate(-50%, -50%) scale(1.3); } 62% { transform: translate(-50%, -50%) scale(1.44); border-style: dashed; } 80% { transform: translate(-50%, -50%) scale(1.58); border-style: dotted; } 100% { transform: translate(-50%, -50%) scale(1.58); opacity: 0; } }
 @keyframes clTether { 0% { opacity: 0; } 6% { opacity: 1; stroke-dasharray: 7 5; stroke-dashoffset: 36; } 12% { opacity: 1; stroke-dashoffset: 12; } 18% { opacity: 1; stroke-dashoffset: 0; } 72% { opacity: 1; stroke-dasharray: 4 8; } 86% { opacity: 1; stroke-dasharray: 2 10; } 100% { opacity: 0; } }
+
+/* ---- 26. The Order tab (v0.0.941; hud.css section 3b): paint only. The portraits take the strip's enamel ring, which stands over the green and
+   red borders (left out on purpose, as the strip's: Lucas, 2026-12-23); the side shows in the row's left rule. ---- */
+html.look-classic .twod12-hud .it-head { border-bottom-color: var(--cl-brz); }
+html.look-classic .twod12-hud .it-round { color: var(--cl-lab); }
+html.look-classic .twod12-hud .it-round b { color: var(--cl-lab); }
+html.look-classic .twod12-hud .h3-init .tc-btn { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--cl-raised); }
+html.look-classic .twod12-hud .h3-init .tc-btn.pri { background: var(--cl-lit), var(--cl-btn); border-color: transparent; color: var(--cl-btn-ink); }
+html.look-classic .twod12-hud .h3-init .tc-btn:hover:not([disabled]) { filter: brightness(1.15); }
+html.look-classic .twod12-hud .h3-init .tc-btn[data-tc="end"]:hover { border-color: var(--ui-bane); color: var(--cl-plate-ink); }
+html.look-classic .twod12-hud .h3-init .tp-seal { background: var(--cl-lit), var(--cl-btn); color: var(--cl-btn-ink); border-radius: 1px; box-shadow: var(--cl-raised); }
+html.look-classic .twod12-hud .h3-init .tp-seal.none { background: var(--cl-plate); border-color: var(--cl-brz-hi); color: var(--cl-lab); box-shadow: none; }
+html.look-classic .twod12-hud .h3-init .it-por::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 50%; box-shadow: var(--clr-enamel); }
+html.look-classic .twod12-hud .h3-init .act .it-por img { border-color: var(--cl-brz-hi); box-shadow: 0 0 8px rgba(232,181,58,.55); }
+html.look-classic .twod12-hud .h3-init .noinit .it-por img { border-color: var(--cl-brz-hi); }
+html.look-classic .twod12-hud .h3-init .noinit .it-por::before { box-shadow: none; }
+html.look-classic .twod12-hud .h3-init .it-big .tp-band { color: var(--cl-lab); }
+html.look-classic .twod12-hud .h3-init .tp-rxw { background: var(--cl-lit), var(--cl-rx); border-color: var(--cl-edge); border-radius: 1px; color: var(--cl-btn-ink); }
+html.look-classic .twod12-hud .h3-init .tp-tgt { background: var(--cl-lit), var(--clr-danger); border-color: var(--cl-edge); border-radius: 1px; color: var(--cl-btn-ink); }
+html.look-classic .twod12-hud .h3-init .tp-hid { background: var(--cl-plate-hide); border-color: var(--cl-edge); border-radius: 1px; color: var(--cl-name-2); }
+html.look-classic .twod12-hud .h3-init .tp-swapb { background: var(--cl-lit), var(--cl-btn); border-color: var(--cl-edge); border-radius: 1px; color: var(--cl-btn-ink); }
+html.look-classic .twod12-hud .h3-init .tp-swap { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--clr-up); }
+html.look-classic .twod12-hud .h3-init .tp-swap.on { background: var(--cl-lit), var(--cl-rx); color: var(--cl-btn-ink); box-shadow: var(--cl-raised-rx); }
+html.look-classic .twod12-hud .h3-init .tp-next { background: var(--cl-lit), var(--cl-btn); border-color: transparent; border-radius: 1px; color: var(--cl-btn-ink); box-shadow: var(--cl-raised); }
+html.look-classic .twod12-hud .h3-init :is(.tp-swap, .tp-next):hover:not([disabled]) { filter: brightness(1.15); }
+html.look-classic .twod12-hud .it-row { border-bottom-color: color-mix(in srgb, var(--cl-brz) 45%, transparent); }
+html.look-classic .twod12-hud .it-row.d1 { border-left-color: var(--clr-ally); }
+html.look-classic .twod12-hud .it-row.dm1 { border-left-color: var(--clr-foe); }
+html.look-classic .twod12-hud .it-row.act { background: var(--clr-nameplate); border-left-color: var(--cl-brz-hi); box-shadow: var(--clr-side-sh); }
+html.look-classic .twod12-hud .it-big { border-right-color: var(--cl-brz); }
+html.look-classic .twod12-hud .it-big.act .tp-name { color: var(--cl-lab); }
+html.look-classic .twod12-hud .hb-strip .it-sside { border-color: var(--cl-brz); }

@@ -58,7 +58,7 @@ assert.ok(/async function partyCard[\s\S]*?statBreakdowns\(actor\)/.test(hudSrc)
 
 // 3. Combat Strip & Toolbox ergonomics
 const carSrc = read("module/carousel.mjs");
-assert.ok(carSrc.includes("ev.shiftKey && tok") && carSrc.includes("tok.setTarget(!tok.isTargeted"), "Combat Strip supports Shift+click targeting");
+assert.ok(carSrc.includes("shiftKey && tok") && carSrc.includes("tok.setTarget(!tok.isTargeted"), "Combat Strip supports Shift+click targeting");   // v0.0.941: in plateClick, shared with the Order tab
 assert.ok(carSrc.includes("Cancel</button>") && carSrc.includes("Swap</button>"), "Active Swap button switches label to Cancel");
 assert.ok(carSrc.includes('f.querySelector(".af-sep")') && carSrc.includes("sep.hidden = !showR"), "#twod12-apfloat hides dangling .af-sep when rapMax === 0");
 

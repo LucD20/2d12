@@ -1,4 +1,4 @@
-// Run with: node tools/tests/run.mjs (or node tools/tests/t629.mjs)
+// Run with: node tools/tests/run.mjs (or node tools/tests/t631.mjs)
 // v0.0.937 (Lucas's screenshots on v0.0.935: the sidebar on the Actors tab, the turn strip floating beside the sidebar's tabs above the HUD
 // while the chat's input sat at the bottom right): the strip finds the input by any part of it and sits above the block around it
 // (turndock.mjs inputBlock); it floats only when no input is on screen; the areas the input moves between are watched.

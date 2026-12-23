@@ -106,6 +106,7 @@ export const SETTINGS_GROUPS = [
       "hudSkipDialog",
       "hudParty",
       "hudHotbar",
+      "turnOrder",
       "carousel",
       "carouselHideDead",
       "group_friendly",

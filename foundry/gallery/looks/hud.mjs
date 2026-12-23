@@ -36,8 +36,22 @@ const rx = { name: "Shield of Faith", itemUuid: "x", msg: "m1", row: 0, cost: "1
 const prone = { lead: "Prone", tag: "Move", text: "", btns: [{ label: "Stand \u00b7 1 AP", hud: "use" }, { label: "Crawl 1 \u00b7 1 AP", hud: "use", ol: true }, { label: "Crawl 3 \u00b7 2 AP", hud: "use", ol: true, off: true, why: "Not enough AP" }] };
 const grants = [{ id: "", name: "Basic Attack \u2192 Orc Warrior", freq: "granted", fqColor: "#d1ad62", sub: "from Commandment", grant: { effect: "e1", index: 0, target: "t-orc" }, stamps: [{ ap: 0, label: "0 AP" }] }];
 const target = { name: "Orc Warrior", uuid: "t-orc", img: IMG.orc, sub: "Standard \u00b7 Medium", dist: "1 sq", band: { label: "Melee Reach", warn: false }, pills: [{ text: "Judged", cls: "bane" }, { text: "Bloodied", cls: "bane" }, { text: "Pressed 1", cls: "bane" }], cover: "", extra: "+1 more (1/2)" };
+// v0.0.941: the Order tab (hudview.mjs orderPaneHtml), as carousel.mjs orderModel() would fill it in round 2, Aveline acting, the GM's buttons
+const sq = (ap, kind = "react", max = 4) => HV.marksHtml({ ap, max, slowed: 0, rap: 0, rapMax: 0, strikes: 0, showStrikes: false });
+const orderRows = [
+  { id: "a", name: "Aveline", img: IMG.aveline, init: 19, side: 1, acting: true, marks: sq(4, "turn"), marksKind: "turn", move: { n: 5, evade: false } },
+  { id: "o", name: "Orc Warrior", img: IMG.orc, init: 17, side: -1, targeted: true, marks: sq(4), marksKind: "react" },
+  { id: "d", name: "Durgan", img: IMG.durgan, init: 15, side: 1, rxw: true, marks: sq(2), marksKind: "react" },
+  { id: "g", name: "Ogre Chieftain", img: IMG.ogre, init: 14, side: -1, marks: sq(4), marksKind: "react" },
+  { id: "k", name: "Kaela", img: IMG.kaela, init: 12, side: 1, swapok: true, marks: sq(1), marksKind: "react" },
+  { id: "s", name: "Sylwen", img: IMG.sylwen, init: 11, side: 1, marks: sq(4), marksKind: "react" },
+  { id: "g1", name: "Goblin Sneak 1", img: IMG.goblin, init: 9, side: -1, squadPos: "sq-start", marks: sq(2, "react", 3), marksKind: "react" },
+  { id: "g2", name: "Goblin Sneak 2", img: IMG.goblin, init: 9, side: -1, squadPos: "sq-end", marks: sq(3, "react", 3), marksKind: "react" }
+];
+const order = { started: true, round: 2, gm: q.get("gm") !== "0", canAct: true, swapping: false, swapWhy: "", unrolled: 0, hasSnap: true, rows: orderRows };
 const right = {
   ask: { target, targetCount: 2, view: "sit", extras: [] },
+  order: { target, targetCount: 2, view: "init", order, orderAll: q.get("all") === "1" },
   entries: { rxs: [rx], grants, cancels: [{ effect: "e1", source: "Commandment" }], prone, target, targetCount: 2, view: "sit" },
   target: { prone, target, targetCount: 2, view: "tgt" }
 }[S] ?? {};
@@ -57,7 +71,7 @@ root.innerHTML = '<div class="hud-players"></div><div class="hud-main"></div><di
 document.body.append(root);
 const main = root.querySelector(".hud-main");
 const marks = (ap, rap, strikes) => HV.marksHtml({ ap, max: 4, slowed: 0, rap, rapMax: rap ? 1 : 0, strikes, showStrikes: false });
-if (S === "strip") {
+if (S === "strip" || S === "orderparty") {
   root.classList.add("is-strip");
   const pc = (key, name, sub, ad, wd, v, vm, r, rm, ap, o = {}) => ({ key, name, img: IMG[key], sub, ad, wd, speed: 5, rally: o.rally ?? "2/2", marks: marks(ap, o.rap ?? 0, 0), esc: HV.escHtml(2, 6), guard: o.guard ?? 0, bars: [{ name: "Vigor", cls: "v", left: v, max: vm }, { name: "Resolve", cls: "r", left: r, max: rm }], cond: o.cond ?? "" });
   main.innerHTML = HV.partyStripHtml({ momentum: "2", cards: [
@@ -65,7 +79,7 @@ if (S === "strip") {
     pc("durgan", "Durgan", "Dwarf Fighter 1", 16, 10, 9, 30, 14, 14, 3, { rally: "1/2", cond: "Pressed 1 (EoT)" }),
     pc("kaela", "Kaela", "Elf Rogue 1", 13, 13, 20, 20, 8, 16, 3),
     pc("sylwen", "Sylwen", "Elf Archer 1", 12, 14, 18, 18, 16, 20, 0)
-  ] });
+  ], side: S === "orderparty" ? HV.rightHtml({ order, view: "init", strip: true }) : "" });   // v0.0.941: the Order pane beside the party cards (I8 A)
 } else {
   root.classList.add("is-bar");
   main.innerHTML = HV.tokenBarHtml(model);

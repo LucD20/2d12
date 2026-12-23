@@ -1,0 +1,23 @@
+--- the pane (design C)
+Round and the GM's buttons: true true | no Init / Begin once started: true
+Aveline large, acting, with her marks, Move, Swap as an icon and Next with its word: true true true true true
+four rows then +2 more: 4 true | all of them when unfolded, Fewer: 6 true
+a row: seal, portrait, name, badges, squares; the side as a class (the rule): true | the waiting Reaction, the hidden one, the swap badge, the acted one: true true true true
+no initiative: a dashed seal, the row noinit, the squad's class kept: true true
+no hover texts (aria-label only): true | every button type=button: true
+Prep: Init 2, Begin and End; the first in the order large and marked First; no Next: true true true true true
+a player who is not acting: no GM buttons, no Next: true true | a swapping player sees the cancel icon: true
+an empty encounter: true | no model at all: true
+--- the right pane and its tabs
+the third tab with the count, the pane, the side's class and view: true true true true
+without the setting: no Order tab, nothing else changed: true true
+the party strip's state: the pane with the strip class: true true
+sideView: the chosen tab while it has content: init sit tgt | else Target, Situational, Order, empty: tgt sit init empty
+--- the wiring
+the setting, client, strip by default, listed in the settings window: true true
+the strip is not drawn in tab mode and the HUD redraws instead: true | the model shares the strip's state: true
+the strip's handlers are the tab's: true true
+the rows light their token and take the GM's AP buttons: true | the tab is remembered; urgent pulls Situational as before: true
+the HUD follows the combat in tab mode: true | the party strip gets the pane: true
+Next keeps the block's width, Swap 26 px: true | the side as the row's rule: true
+Classic: the enamel ring over the portraits, the rule in its ally and foe colors: true true | no green or red border rule for the Classic portraits: true
