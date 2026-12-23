@@ -643,6 +643,28 @@
    "name": "Watch: Aveline and Durgan",
    "items": [
     {
+     "id": "n954-action-rows",
+     "v": "v0.0.954",
+     "title": "Smaller Action rows",
+     "steps": [
+      {
+       "do": "Open the Actions tab of **Aveline (level 1)** and of the **Orc Warrior**, with Designer mode off.",
+       "expect": "Smaller names and AP chips, lower rows. The distance is quieter than the name; the Defense (AD) is bright and bold. No diamond after a name."
+      },
+      {
+       "do": "With both sheets open, turn on Designer mode in the settings.",
+       "expect": "The diamonds show after the names at once, without closing a sheet."
+      },
+      {
+       "do": "Click the AP chip of Smite on **Aveline (level 1)**.",
+       "expect": "The roll window opens; the chip is still easy to hit."
+      }
+     ],
+     "do": "Open the Actions tab of **Aveline (level 1)** and of the **Orc Warrior**, with Designer mode off. With both sheets open, turn on Designer mode in the settings. Click the AP chip of Smite on **Aveline (level 1)**.",
+     "expect": "Smaller names and AP chips, lower rows. The distance is quieter than the name; the Defense (AD) is bright and bold. No diamond after a name. The diamonds show after the names at once, without closing a sheet. The roll window opens; the chip is still easy to hit.",
+     "rev": 1
+    },
+    {
      "id": "n948-half-line",
      "v": "v0.0.948",
      "title": "No \"turned away\" line",

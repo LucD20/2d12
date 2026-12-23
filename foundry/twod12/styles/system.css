@@ -3499,12 +3499,12 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 .twod12-actor .twod12.sheet.pcs.ps2 .ps2-bar { display: flex; align-items: center; gap: 8px; padding: 4px 6px; cursor: pointer; }
 .twod12-actor .twod12.sheet.pcs.ps2 .ps2-oa.open > .ps2-bar { background: var(--s-band); }
 .twod12-actor .twod12.sheet.pcs.ps2 .ps2-sts { display: inline-flex; gap: 3px; flex: none; align-items: center; }
-.twod12-actor .twod12.sheet.pcs.ps2 .ps2-st { min-width: 40px; height: auto; padding: 2px 6px; border: 1px solid var(--s-stamp); border-radius: 2px; background: var(--s-stamp); color: var(--s-stamp-ink); font: 700 12.5px/1.25 "Source Sans 3", sans-serif; white-space: nowrap; }
+.twod12-actor .twod12.sheet.pcs.ps2 .ps2-st { height: auto; border: 1px solid var(--s-stamp); border-radius: 2px; background: var(--s-stamp); color: var(--s-stamp-ink); font-family: "Source Sans 3", sans-serif; white-space: nowrap; }
 .twod12-actor .twod12.sheet.pcs.ps2 .ps2-st:hover { background: var(--s-stamp-hover); border-color: var(--s-stamp-hover); }
 .twod12-actor .twod12.sheet.pcs.ps2 .ps2-st.no { background: transparent; color: var(--s-faint); border: 1px dashed var(--s-faint); text-decoration: line-through; }
 .twod12-actor .twod12.sheet.pcs.ps2 .ps2-hb { display: inline-flex; gap: 2px; } .twod12-actor .twod12.sheet.pcs.ps2 .ps2-hbtn { height: auto; padding: 1px 4px; border: 1px solid var(--s-rule); border-radius: 2px; background: transparent; color: var(--s-ink); font-size: 11px; }
 .twod12-actor .twod12.sheet.pcs.ps2 .ps2-hbtn small { margin-left: 2px; font-size: 10px; } .twod12-actor .twod12.sheet.pcs.ps2 .ps2-hbtn.no { border-style: dashed; color: var(--s-faint); } .twod12-actor .twod12.sheet.pcs.ps2 .ps2-hbtn.warn { border-color: var(--s-bad); }
-.twod12-actor .twod12.sheet.pcs.ps2 .ps2-bar .ps-nm { font-weight: 700; font-size: 14.5px; color: var(--s-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+.twod12-actor .twod12.sheet.pcs.ps2 .ps2-bar .ps-nm { color: var(--s-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
 .twod12-actor .twod12.sheet.pcs.ps2 .ps2-bar .autodia { font-size: 9px; margin-left: -4px; } .twod12-actor .twod12.sheet.pcs.ps2 .ps2-bar .ps-fav { font-size: 9px; color: var(--s-gold); margin-left: -4px; }
 .twod12-actor .twod12.sheet.pcs.ps2 .ps2-sub { font-style: italic; color: var(--s-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; font-size: 12.5px; }
 .twod12-actor .twod12.sheet.pcs.ps2 .ps2-dv { margin-left: auto; white-space: nowrap; font-size: 13.5px; } .twod12-actor .twod12.sheet.pcs.ps2 .ps2-dv b { font-weight: 700; }

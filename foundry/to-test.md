@@ -297,6 +297,14 @@ Expect: She is "Above", on the list and in the side view.
 
 ## Watch: Aveline and Durgan
 
+### n954-action-rows · v0.0.954 · Smaller Action rows
+Do: Open the Actions tab of **Aveline (level 1)** and of the **Orc Warrior**, with Designer mode off.
+Expect: Smaller names and AP chips, lower rows. The distance is quieter than the name; the Defense (AD) is bright and bold. No diamond after a name.
+Do: With both sheets open, turn on Designer mode in the settings.
+Expect: The diamonds show after the names at once, without closing a sheet.
+Do: Click the AP chip of Smite on **Aveline (level 1)**.
+Expect: The roll window opens; the chip is still easy to hit.
+
 ### n948-half-line · v0.0.948 · No "turned away" line
 Do: Attack an ally of **Durgan (level 1)** and answer with his Shield of Faith.
 Expect: The damage is halved and the Reactions report says it. No separate chat line says "takes half of the damage".
