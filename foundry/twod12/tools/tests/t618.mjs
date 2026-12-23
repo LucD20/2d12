@@ -15,7 +15,7 @@ const styles = JSON.parse(src("system.json")).styles, layout = styles.filter(s =
 const defs = s => new Set([...s.matchAll(/(--[a-z0-9-]+)\s*:/g)].map(m => m[1])), uses = s => new Set([...s.matchAll(/var\((--[a-z0-9-]+)/g)].map(m => m[1]));
 
 console.log("--- 1. Classic only paints");
-const PAINT = /^(color|background(-(color|image|position|size|repeat|clip|origin))?|border(-(top|right|bottom|left))?-(color|style)|border-radius|border-image|box-shadow|text-shadow|filter|opacity|visibility|outline|scrollbar-color|stroke(-width|-linejoin)?|paint-order|--c|--pool-icon)$/;
+const PAINT = /^(color|background(-(color|image|position|size|repeat|clip|origin))?|border(-(top|right|bottom|left))?-(color|style)|border-radius|border-image|box-shadow|text-shadow|filter|opacity|visibility|outline|scrollbar-color|stroke(-width|-linejoin)?|-webkit-text-stroke-color|paint-order|--c|--pool-icon)$/;
 const OVERLAY = /^(content|position|inset|z-index|pointer-events|display|border)$/;   // only on ::before / ::after, laid over a box
 /** Pure: what in this sheet is not paint. */
 export const notPaint = css => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(([, sel, body]) => {
@@ -28,6 +28,7 @@ say("only paint in look-classic.css (a size goes to a --look-* token)", notPaint
 say("the check catches a size, a margin and a hidden element", ["a { width: 2px }", "a { margin: 0 }", "a { display: none }", "a, b::after { inset: 0 }"].filter(c => !notPaint(c).length));
 say("every rule waits for the look's class", [...paint.matchAll(/([^{}]+)\{/g)].flatMap(m => parts(m[1])).filter(s => !s.startsWith("html.look-classic")));
 
+say("look-classic-tokens.css only sets values", [...mine.matchAll(/[^{}]+\{([^{}]*)\}/g)].flatMap(m => m[1].split(/;(?![^(]*\))/)).map(d => d.trim()).filter(d => d && !d.startsWith("--")));
 console.log("--- 2. The sizes a look may change");
 const sizes = s => [...defs(s)].filter(k => k.startsWith("--look-")), read = uses(layout);
 say("each is read by the shared layout", sizes(tok).filter(k => !read.has(k)));

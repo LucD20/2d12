@@ -1038,8 +1038,6 @@
 
 /* v0.0.926: a heading's own mark (a look may draw it larger, with room for its setting) */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-band .ps2-sq { width: var(--look-band-gem); height: var(--look-band-gem); margin: var(--look-band-gem-m); }
-/* the diamond beside a name may get an outline from a look */
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 i.autodia svg { overflow: visible; }
 
 /* 9. The light sheet's own (v0.0.922, Lucas's pick, foundry/mockups/light-colors, B). Its page, headings and washes are tokens (--ui-sheet-bg,
    --ui-head, --ui-wash-sheet); these are the few rules dark doesn't share. The scope stops at a dark sheet, so a sheet with its own theme is right.
@@ -1051,6 +1049,7 @@
   .twod12.sheet.pcs.ps2.ps2.ps2 .ps2-bxbtn:hover { background: var(--ui-band); }
   .twod12.sheet.pcs.ps2.ps2.ps2 .ps2-bar:hover { background: var(--ui-hover); }
   /* a cost that can't be paid: an empty outline, no dashes, no line through */
+  .twod12.sheet.pcs.ps2.ps2.ps2 i.autodia { -webkit-text-stroke-color: var(--ui-mute); }   /* v0.0.929: the silver diamond was cream on cream */
   .twod12.sheet.pcs.ps2.ps2.ps2 .ps2-st.no { border: 1px solid var(--ui-hairline); text-decoration: none; }
   /* a used row: the faint ink in the place of 55% opacity (under 4.5:1) */
   .twod12.sheet.pcs.ps2.ps2.ps2 .ps2-oa.off .ps2-bar > :not(.ps2-sts):not(.autodia),

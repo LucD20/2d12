@@ -75,6 +75,10 @@ Expect: Each Frequency's heading fades from its color, with its line in that col
 
 ## 2. Light Mode
 
+### n929-audit-faults · v0.0.929 · The audit's five faults
+Do: In Light with Look on Classic, open Smite's item sheet, then the sheet of **Aveline (level 1)** (Actions tab). Start a fight with an **Orc Warrior**, use Smite through the roll window, then open the Turn dock and end the turn. Then set Look to Modern and look at Aveline's Actions tab again.
+Expect: Smite's sheet has a leather title bar. Each automation diamond on Aveline's sheet has a dark outline, the silver ones too, in both looks. In the roll window the "2 AP" and "3 AP" buttons sit inside the dark name band, and the "-" beside Boon is joined to its button. In the dock and the end-of-turn card, the AP just spent is an empty socket with a blue rim.
+
 ### n928-faint-labels · v0.0.928 · Faint labels in Modern
 Do: With Look on Modern, open the sheet of **Aveline (level 1)** and select Aveline's token in a fight against an **Orc Warrior**. In Light, look at the HUD's Surge badge and Vigor and Resolve bars, hover an Action's line, and move the sheet's title bar over a bright part of the map. Repeat in Dark.
 Expect: Surge, the words on both bars, the Distance and [V/R] on the hovered line, the sheet's Level line and the window's title are easy to read. The title bar is still see-through. Nothing moved.

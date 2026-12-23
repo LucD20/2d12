@@ -8,8 +8,8 @@ globalThis.foundry ??= { applications: { api: { ApplicationV2: class {} } } };
 const { costCls } = await import("../../module/pickwindow.mjs");
 const url = p => new URL(`../../${p}`, import.meta.url), src = p => fs.readFileSync(url(p), "utf8"), bare = s => s.replace(/\/\*[\s\S]*?\*\//g, "");
 let bad = 0; const say = (t, ok) => { if (!ok) bad++; console.log(`${t}: ${ok ? "yes" : "NO"}`); };
-/** The body of the first rule whose selector ends with sel. */
-const rule = (css, sel) => { const m = [...bare(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(x => x[1].split(",").some(s => s.trim().endsWith(sel))); return m?.[2].replace(/\s+/g, " ").trim() ?? ""; };
+/** The bodies of every rule with a selector that ends with sel, the last first (a later rule wins). */
+const rule = (css, sel) => [...bare(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(x => x[1].split(",").some(s => s.trim().endsWith(sel) && !/frozen|dense|:not/.test(s))).map(x => x[2].replace(/\s+/g, " ").trim()).reverse().join("; ");
 const val = (body, k) => body.match(new RegExp(`(?:^|; ?)${k}: ([^;]+)`))?.[1] ?? "";
 const sheet = src("styles/actor-sheets.css"), hud = src("styles/hud.css"), chrome = src("styles/chrome.css"), paint = src("styles/look-classic.css");
 const places = { sheet: s => rule(sheet, `.ps2-pips .pip${s}`), hud: s => rule(hud, `.twod12-hud .hm-ap i${s === ".slowed" ? ".x" : s}`), strip: s => rule(chrome, `#twod12-carousel .tp-marks .hm-ap i${s === ".slowed" ? ".x" : s}`), dock: s => rule(chrome, `.twod12.tt .tt-pips i${s}`) };
@@ -20,6 +20,11 @@ say("Modern, empty: one ground and edge", same("", "background") && same("", "bo
 say("Modern, there: one fill and edge", same(".on", "background") && same(".on", "border-color"));
 say("Modern, taken by Slowed: one strike and edge", same(".slowed", "background", ["sheet", "hud", "strip"]) && same(".slowed", "border-color", ["sheet", "hud", "strip"]));
 for (const art of ["socket", "gem-ap", "gem-gold", "gem-struck"]) { const m = [...bare(paint).matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(x => x[2].includes(`var(--art-${art})`)); say(`Classic's ${art}: one rule for the sheet, the HUD and the strip`, m.length === 1 && [".ps2-pips .pip", ".twod12-hud", "#twod12-carousel"].every(p => m[0][1].includes(p))); }
+
+const art = s => [...bare(paint).matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(x => x[1].includes(s)).map(x => x[2].match(/--art-[a-z-]+/)?.[0]).find(Boolean);
+console.log("Classic, spent by this step:", art(".tt-pips i.sp"), "| frozen:", art(".tp.frozen .tp-marks .hm-ap i.on"));
+const pic = n => fs.readFileSync(url(`icons/classic/part/${n}.svg`), "utf8"), states = ["socket", "gem-ap", "gem-spent", "gem-struck", "gem-frozen", "gem-gold"];
+say("six states, six pictures", new Set(states.map(pic)).size === states.length);
 
 console.log("--- 2. One cost chip");
 console.log("read as:", [apLabel([1]), apLabel([0]), apLabel([2, 1]), apLabel([1], true)].map(h => h.replace(/<[^>]+>/g, "")).join(" | "));

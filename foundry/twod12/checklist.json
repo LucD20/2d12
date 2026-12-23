@@ -105,6 +105,14 @@
    "name": "2. Light Mode",
    "items": [
     {
+     "id": "n929-audit-faults",
+     "v": "v0.0.929",
+     "title": "The audit's five faults",
+     "do": "In Light with Look on Classic, open Smite's item sheet, then the sheet of **Aveline (level 1)** (Actions tab). Start a fight with an **Orc Warrior**, use Smite through the roll window, then open the Turn dock and end the turn. Then set Look to Modern and look at Aveline's Actions tab again.",
+     "expect": "Smite's sheet has a leather title bar. Each automation diamond on Aveline's sheet has a dark outline, the silver ones too, in both looks. In the roll window the \"2 AP\" and \"3 AP\" buttons sit inside the dark name band, and the \"-\" beside Boon is joined to its button. In the dock and the end-of-turn card, the AP just spent is an empty socket with a blue rim.",
+     "rev": 1
+    },
+    {
      "id": "n928-faint-labels",
      "v": "v0.0.928",
      "title": "Faint labels in Modern",

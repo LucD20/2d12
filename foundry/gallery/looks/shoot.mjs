@@ -26,7 +26,7 @@ const texts = sel => {
     // the HUD's pool bars write their words with a clipped gradient (hud.css .hb-bw): light ink over the liquid, the page's ink past it
     const bw = e.closest(".hb-bw"); if (bw) { const bar = bw.closest(".hb-bar"), end = bar.querySelector(":scope > i").getBoundingClientRect().right, r0 = e.getBoundingClientRect(), bs = getComputedStyle(bar); col = rgba(bs.getPropertyValue((r0.left + r0.right) / 2 < end ? "--ui-btn-ink-light" : "--ui-ink").trim()); }
     for (const n of nodes) { const r = document.createRange(); r.selectNodeContents(n); for (const b of r.getClientRects()) if (b.width > 1 && b.height > 1) rects.push([b.left + scrollX, b.top + scrollY + b.height * 0.2, b.width, b.height * 0.6]); }   // the middle 60% of the line: where the letters are
-    if (rects.length) out.push({ col, rects, text: nodes.map(n => n.textContent.trim()).join(" ").slice(0, 30), el: `${e.tagName.toLowerCase()}${e.className && typeof e.className === "string" ? "." + e.className.trim().split(/\s+/).join(".") : ""}`, off: !!e.closest(".off, :disabled, .hb-st.no"), px: parseFloat(cs.fontSize) });
+    if (rects.length && !e.closest(".autodia")) out.push({ col, rects, text: nodes.map(n => n.textContent.trim()).join(" ").slice(0, 30), el: `${e.tagName.toLowerCase()}${e.className && typeof e.className === "string" ? "." + e.className.trim().split(/\s+/).join(".") : ""}`, off: !!e.closest(".off, :disabled, .hb-st.no"), px: parseFloat(cs.fontSize) });
   }
   return out;
 };

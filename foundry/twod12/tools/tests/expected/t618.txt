@@ -2,6 +2,7 @@
 only paint in look-classic.css (a size goes to a --look-* token): yes
 the check catches a size, a margin and a hidden element: yes
 every rule waits for the look's class: yes
+look-classic-tokens.css only sets values: yes
 --- 2. The sizes a look may change
 each is read by the shared layout: yes
 Classic has a value for each, and none of its own: yes

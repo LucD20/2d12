@@ -75,8 +75,8 @@
   gap: 0 10px;
   background: transparent;
   border: 0;
-  margin: 0 0 2px;
-  padding: 0;
+  margin: var(--look-win-head-m);
+  padding: var(--look-win-head-pad);
 }
 
 /* v0.0.911: the heading fades from its color, behind the words: an Action's from its Frequency's, a Save's or a Check's from its Attribute's, an
@@ -2193,8 +2193,7 @@
 .twod12-type .application.classwin .cw-body.cw-magic .mg-cols { display: grid; grid-template-columns: 360px 1fr; gap: 16px; align-items: start; }
 .twod12-type .twod12.chat .cc-ov { color: var(--ui-gold); font-size: 12px; padding: 4px 8px; border-top: 1px solid var(--ui-hairline); }
 
-/* 9. v0.0.927: a band's text clear of the band's ends: the card name in the roll, damage and check windows; a roll group's strap; a section's heading */
-.twod12-type .twod12.rolldlg .rdc-head,
+/* 9. v0.0.927: a band's text clear of the band's ends: a roll group's strap; a section's heading */
 .twod12-type .twod12.rolldlg .rd-gh,
 .twod12-type .application.classwin .cw-sec h2, .twod12-type .application.pickwin .cw-sec h2,
 .twod12-type .application .fr-tab .fr-sec > h3,

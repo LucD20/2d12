@@ -6,6 +6,8 @@ Classic's socket: one rule for the sheet, the HUD and the strip: yes
 Classic's gem-ap: one rule for the sheet, the HUD and the strip: yes
 Classic's gem-gold: one rule for the sheet, the HUD and the strip: yes
 Classic's gem-struck: one rule for the sheet, the HUD and the strip: yes
+Classic, spent by this step: --art-gem-spent | frozen: --art-gem-frozen
+six states, six pictures: yes
 --- 2. One cost chip
 read as: 1 AP | 0 AP | 1/2 AP | 1R
 a pick window's tag: 1 AP=ap, 0 AP=ap, 2/3 AP=ap, 2 or 3 AP=ap, free=ap, 1R=ap rx, Now=-, Weapon=-, none=-

@@ -48,6 +48,7 @@ const LINE = {   // 24 x 24, stroked
   "user-group": "M9 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 20v-2a6 6 0 0 1 12 0v2M16 5.5a3 3 0 0 1 0 5.5M18 14a5 5 0 0 1 3 4.5V20", "eraser": "M9 20h11M5 15l9-9 5 5-9 9H7z", "border-top-left": "M4 20V4h16M9 20h2M14 20h2M20 9v2M20 14v2M20 19v1h-1"
 };
 export const icons = html => html.replace(/<i class="(fa-(?:solid|regular|duotone) fa-([a-z0-9-]+))([^"]*)"([^>]*)><\/i>/g, (m, c, n, rest, attrs) => {
+  if (/\bautodia\b/.test(rest)) return `<i class="${c}${rest} mk-fa"${attrs}>&#9670;</i>`;   // a glyph, as Foundry draws it: its outline is a text stroke
   if (ICONS[n]) return `<i class="${c}${rest} mk-fa"${attrs}><svg class="ic" viewBox="${ICONS[n][0]}" aria-hidden="true"><path d="${ICONS[n][1]}"/></svg></i>`;
   if (LINE[n]) return `<i class="${c}${rest} mk-fa"${attrs}><svg class="ic ln" viewBox="0 0 24 24" aria-hidden="true"><path d="${LINE[n]}"/></svg></i>`;
   (globalThis.MK_MISSING ??= new Set()).add(n); return m; });

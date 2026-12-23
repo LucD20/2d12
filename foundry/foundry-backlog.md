@@ -21,6 +21,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.927: the Token HUD's status list shows the painted condition icons; Lucas: "fix the token hud not showing the new icons")** The icons on the tokens and the HUD's pills keep the line icons (v0.0.907).
 - [x] **(v0.0.927: the contrast faults seen on the way)** Light status icons, the weapon card's head and Tier headings, the "2d" badge, the Turn dock's Reaction icon, the damage window's Critical line.
 - [x] **(v0.0.928: the faint labels in Modern; Lucas: "Fix the faint labels in Modern too")** Surge, the Vigor and Resolve bars, Distance and pools on an Action's line, the dark PC sheet's Level line, the light sheets' title bar. Not tried in Foundry.
+- [x] **(v0.0.929: the audit's five display faults)** Classic item sheets' title bar in light, the automation diamond's outline, the spent AP, the roll windows' name band, the "-" beside Boon and Bane.
+- [ ] **Classic on the windows still in Modern's look (Lucas, 2026-12-23: "Fix and mock up rest"):** character creation, both Initiative windows, Encounter Log, Damage Report, World Clock, Cover and Area height, the builders, the Action card, the resolved Reactions card, the Save and Damage chat cards. Mockup first: `foundry/mockups/classic-last/`; nothing is applied until Lucas approves.
 
 ## THE LIGHT SHEET (Lucas, 2026-12-22: "light mode doesnt look that good anymore, why?"; v0.0.922, `pack-light-sheet`; not tried in Foundry)
 
