@@ -4,6 +4,111 @@
    "name": "1. New World & Creation",
    "items": [
     {
+     "id": "n948-build-drag",
+     "v": "v0.0.948",
+     "title": "Select a card's text, drag its title",
+     "steps": [
+      {
+       "do": "On the Build tab of **Tobin (level 1)**, open Dirty Fighting and drag the mouse over its text.",
+       "expect": "The text is selected and the row stays where it is."
+      },
+      {
+       "do": "Drag the row by its title, onto the row below.",
+       "expect": "The row moves there and stays there."
+      },
+      {
+       "do": "Open an Action on the Actions tab and drag over its text, then drag its title to the hotbar.",
+       "expect": "The text is selected; the title makes a hotbar button."
+      }
+     ],
+     "do": "On the Build tab of **Tobin (level 1)**, open Dirty Fighting and drag the mouse over its text. Drag the row by its title, onto the row below. Open an Action on the Actions tab and drag over its text, then drag its title to the hotbar.",
+     "expect": "The text is selected and the row stays where it is. The row moves there and stays there. The text is selected; the title makes a hotbar button.",
+     "rev": 1
+    },
+    {
+     "id": "n948-your-roll",
+     "v": "v0.0.948",
+     "title": "\"Your roll\" lists what applies",
+     "setup": "**Tobin (level 1)** with his Dirk in hand.",
+     "steps": [
+      {
+       "do": "Open the cards of Basic Attack, Heckle and Hide on his sheet.",
+       "expect": "Your roll shows Dirty Fighting on Basic Attack, neither on Heckle, and Noisy on Hide."
+      },
+      {
+       "do": "Put the Dirk away and open Basic Attack again.",
+       "expect": "Dirty Fighting is gone."
+      }
+     ],
+     "do": "**Tobin (level 1)** with his Dirk in hand. Open the cards of Basic Attack, Heckle and Hide on his sheet. Put the Dirk away and open Basic Attack again.",
+     "expect": "Your roll shows Dirty Fighting on Basic Attack, neither on Heckle, and Noisy on Hide. Dirty Fighting is gone.",
+     "rev": 1
+    },
+    {
+     "id": "n948-stat-colors",
+     "v": "v0.0.948",
+     "title": "Items don't color a stat",
+     "steps": [
+      {
+       "do": "Look at the Speed of **Aveline (level 1)** (Field Harness, Bulky) on the sheet and the Token HUD, then click it.",
+       "expect": "Speed 4 in the usual ink, no red. The breakdown still lists Bulky −1."
+      },
+      {
+       "do": "Give her Slowed.",
+       "expect": "Speed turns red."
+      }
+     ],
+     "do": "Look at the Speed of **Aveline (level 1)** (Field Harness, Bulky) on the sheet and the Token HUD, then click it. Give her Slowed.",
+     "expect": "Speed 4 in the usual ink, no red. The breakdown still lists Bulky −1. Speed turns red.",
+     "rev": 1
+    },
+    {
+     "id": "n948-wheel",
+     "v": "v0.0.948",
+     "title": "The painted pictures round the token",
+     "steps": [
+      {
+       "do": "Give **Durgan (level 1)** Prone, Dazed and Vulnerable from the token's right-click palette.",
+       "expect": "The wheel round the token shows the same painted pictures as the palette, readable at normal zoom."
+      }
+     ],
+     "do": "Give **Durgan (level 1)** Prone, Dazed and Vulnerable from the token's right-click palette.",
+     "expect": "The wheel round the token shows the same painted pictures as the palette, readable at normal zoom.",
+     "rev": 1
+    },
+    {
+     "id": "n948-half-line",
+     "v": "v0.0.948",
+     "title": "No \"turned away\" line",
+     "steps": [
+      {
+       "do": "Attack an ally of **Durgan (level 1)** and answer with his Shield of Faith.",
+       "expect": "The damage is halved and the Reactions report says it. No separate chat line says \"takes half of the damage\"."
+      }
+     ],
+     "do": "Attack an ally of **Durgan (level 1)** and answer with his Shield of Faith.",
+     "expect": "The damage is halved and the Reactions report says it. No separate chat line says \"takes half of the damage\".",
+     "rev": 1
+    },
+    {
+     "id": "n948-windows",
+     "v": "v0.0.948",
+     "title": "The class windows",
+     "steps": [
+      {
+       "do": "Open the Create window and go to the Class step. Press Vigor and Resolve, Left and Right, and the Attributes.",
+       "expect": "No button moves or changes width. No Armor Training on the class list, the class or the Summary."
+      },
+      {
+       "do": "Open the **Paladin** class item, in View and in Edit.",
+       "expect": "No \"From the rules every class shares\" under By level."
+      }
+     ],
+     "do": "Open the Create window and go to the Class step. Press Vigor and Resolve, Left and Right, and the Attributes. Open the **Paladin** class item, in View and in Edit.",
+     "expect": "No button moves or changes width. No Armor Training on the class list, the class or the Summary. No \"From the rules every class shares\" under By level.",
+     "rev": 1
+    },
+    {
      "id": "n905-spells-tab-overcast",
      "v": "v0.0.946",
      "title": "PC Spells tab, Action tags, and Roll Dialog Overcast",
@@ -41,133 +146,6 @@
      "do": "Have **Kaela (level 1)** (Fire 1, Evocation 1) and **Ragde (level 1)** (Earth 1, Fire 1, no School), outside a fight. Open Kaela's sheet, then Ragde's, and look at the tabs. Open the Spells tab. Look for the spells on the Actions tab. Look at the Spells tab's rows, then right-click a spell card, on the sheet and in the Token HUD. Raise Kaela's Fire and Evocation to 2 and her Surge to 2, then open the roll dialog of a spell, and of a spell with no roll (Burning Ground). Unfold Overcast and switch Carry on. Cast it.",
      "expect": "The Spells tab comes right after Actions, with no number on it. It is read-only (no -/+ on the ranks). Its top line reads \"Surge 1\", \"Power +2\", \"Power DC 13\", with a space before each number and \"DC\" once. The ranks they have are bright, the others dim. They are not there, only on the Spells tab. The rows and the cards show the Path and School ranks. In the Token HUD only the right-click card does. Overcast is a section that folds and unfolds, in both. The Distance goes up by 2 squares at once and the Roll button shows the Surge cost. The Surge is spent and the chat card has the Overcast line.",
      "rev": 2
-    },
-    {
-     "id": "n922-class-rules",
-     "v": "v0.0.922",
-     "title": "Class rules on the Class sheet",
-     "steps": [
-      {
-       "do": "Open the **Kineticist** class item in View mode.",
-       "expect": "A **Class rules** section stands between By Stage and By level, with Complexity, How it plays, Gates, Channel Elements and Elemental Blast."
-      },
-      {
-       "do": "Switch it to Edit mode.",
-       "expect": "The rich-text editor is still at the bottom."
-      },
-      {
-       "do": "Import a new **Ragde (level 1)** and look under By level.",
-       "expect": "Features has Channel Elements; Earth Gate has Elemental Blast (Earth) and Living Stone; Fire Gate has Elemental Blast (Fire) and Heat Haze."
-      }
-     ],
-     "do": "Open the **Kineticist** class item in View mode. Switch it to Edit mode. Import a new **Ragde (level 1)** and look under By level.",
-     "expect": "A **Class rules** section stands between By Stage and By level, with Complexity, How it plays, Gates, Channel Elements and Elemental Blast. The rich-text editor is still at the bottom. Features has Channel Elements; Earth Gate has Elemental Blast (Earth) and Living Stone; Fire Gate has Elemental Blast (Fire) and Heat Haze.",
-     "rev": 1
-    },
-    {
-     "id": "n919-build-lines",
-     "v": "v0.0.942",
-     "title": "Lines and smaller pictures on the Build tab",
-     "steps": [
-      {
-       "do": "Open the Build tab of **Tobin (level 1)** and of **Ragde (level 1)**, in dark and light.",
-       "expect": "One thin line between two rows and under the numbers of Folk and Class, never two together and none against a heading. The pictures are smaller and level with the name, the arrow and the Frequency."
-      },
-      {
-       "do": "On Ragde, hover the rows and open Fault Line's card.",
-       "expect": "The lines stay right with a card open."
-      },
-      {
-       "do": "Drag Living Stone onto Fault Line, then back up onto the first row.",
-       "expect": "Dragged down, it lands under Fault Line; dragged up, above the row it is dropped on. The lines are still right."
-      },
-      {
-       "do": "Close the sheet and open it again.",
-       "expect": "The order stayed."
-      },
-      {
-       "do": "Press Choices.",
-       "expect": "The window has the same rows."
-      }
-     ],
-     "do": "Open the Build tab of **Tobin (level 1)** and of **Ragde (level 1)**, in dark and light. On Ragde, hover the rows and open Fault Line's card. Drag Living Stone onto Fault Line, then back up onto the first row. Close the sheet and open it again. Press Choices.",
-     "expect": "One thin line between two rows and under the numbers of Folk and Class, never two together and none against a heading. The pictures are smaller and level with the name, the arrow and the Frequency. The lines stay right with a card open. Dragged down, it lands under Fault Line; dragged up, above the row it is dropped on. The lines are still right. The order stayed. The window has the same rows.",
-     "rev": 3
-    },
-    {
-     "id": "n936-classes",
-     "v": "v0.0.936",
-     "title": "The Weaponmaster in creation; level 1 only",
-     "steps": [
-      {
-       "do": "Create a character (New character) with **Weaponmaster**, pressing nothing but the choices.",
-       "expect": "Body +1 and Instinct +1. It asks for Weapon Training (Master of One or Jack of Trades), 2 of 4 Fundamentals and a Skill Talent. Its Modifiers are fixed at Arms +2, Power +1."
-      },
-      {
-       "do": "Create one with **Sorcerer: Fire Bloodline**.",
-       "expect": "Its Modifiers are fixed at Power +2, Arms +1."
-      },
-      {
-       "do": "Open the **Paladin** and **Archer** class items.",
-       "expect": "Neither shows anything at level 2 or higher."
-      },
-      {
-       "do": "Give **Aveline (level 1)** level 2.",
-       "expect": "She gains no card."
-      }
-     ],
-     "do": "Create a character (New character) with **Weaponmaster**, pressing nothing but the choices. Create one with **Sorcerer: Fire Bloodline**. Open the **Paladin** and **Archer** class items. Give **Aveline (level 1)** level 2.",
-     "expect": "Body +1 and Instinct +1. It asks for Weapon Training (Master of One or Jack of Trades), 2 of 4 Fundamentals and a Skill Talent. Its Modifiers are fixed at Arms +2, Power +1. Its Modifiers are fixed at Power +2, Arms +1. Neither shows anything at level 2 or higher. She gains no card.",
-     "rev": 1
-    },
-    {
-     "id": "n907-icons",
-     "v": "v0.0.942",
-     "title": "The painted icons",
-     "steps": [
-      {
-       "do": "Right-click **Aveline (level 1)**'s token and open its status effects (the Token HUD's list).",
-       "expect": "The list shows the painted condition icons, the same as her Effects tab."
-      }
-     ],
-     "do": "Right-click **Aveline (level 1)**'s token and open its status effects (the Token HUD's list).",
-     "expect": "The list shows the painted condition icons, the same as her Effects tab.",
-     "rev": 1
-    },
-    {
-     "id": "n911-color-dark",
-     "v": "v0.0.911",
-     "title": "Color on the headings",
-     "setup": "Dark mode.",
-     "steps": [
-      {
-       "do": "Open **Sylwen (level 1)**, an **Orc Warrior** and an **Ogre Chieftain**, on the Actions and Effects tabs.",
-       "expect": "Each Frequency's heading fades from its color, with its line in that color. The name plates are gold for Sylwen, red for the Orc Warrior and violet for the Ogre Chieftain."
-      },
-      {
-       "do": "Select Sylwen and look at the HUD.",
-       "expect": "Its headings are colored the same way."
-      },
-      {
-       "do": "Use Quick Shots on the Orc Warrior: look at the roll dialog, its chat card and the damage window.",
-       "expect": "The dialog and the card are blue behind Quick Shots; the damage blocks are red (Vigor) or blue (Resolve)."
-      },
-      {
-       "do": "Roll a Body Save and an Appeal Check.",
-       "expect": "The Save is red, the Check ochre."
-      },
-      {
-       "do": "Create a character with **Kineticist** (both Gates), then one with **Witch** (the Magic step).",
-       "expect": "The class name is on gold, Earth ochre, Fire red, and only a chosen Path has color."
-      },
-      {
-       "do": "Look back over all of it.",
-       "expect": "All text is easy to read, nothing is cut or moved."
-      }
-     ],
-     "do": "Dark mode. Open **Sylwen (level 1)**, an **Orc Warrior** and an **Ogre Chieftain**, on the Actions and Effects tabs. Select Sylwen and look at the HUD. Use Quick Shots on the Orc Warrior: look at the roll dialog, its chat card and the damage window. Roll a Body Save and an Appeal Check. Create a character with **Kineticist** (both Gates), then one with **Witch** (the Magic step). Look back over all of it.",
-     "expect": "Each Frequency's heading fades from its color, with its line in that color. The name plates are gold for Sylwen, red for the Orc Warrior and violet for the Ogre Chieftain. Its headings are colored the same way. The dialog and the card are blue behind Quick Shots; the damage blocks are red (Vigor) or blue (Resolve). The Save is red, the Check ochre. The class name is on gold, Earth ochre, Fire red, and only a chosen Path has color. All text is easy to read, nothing is cut or moved.",
-     "rev": 1
     }
    ]
   },
@@ -203,28 +181,6 @@
      ],
      "do": "As the GM, with a second client open: 2d12 Settings, Table, Sound, set Roll sounds to Guitar and save. Turn on the roll animation. Attack an **Orc Warrior** with **Aveline (level 1)** a few times and roll the damage. Have the orc attack her. Turn the roll animation off and attack again. On the second client, turn off Hit and collision sounds, then attack again. Set Roll sounds back to Steel and leather and attack.",
      "expect": "Both clients hear a guitar note on each number and a riff on the result. The tally stays until the riff fades, and the riff isn't cut off. Its notes and riff are a darker set. Only the result plays, after the 3D dice stop. The second client is silent. The sounds are the old ones.",
-     "rev": 1
-    },
-    {
-     "id": "n934-column",
-     "v": "v0.0.934",
-     "title": "Many texts on one token",
-     "steps": [
-      {
-       "do": "On **Aveline (level 1)**, use Shield of Faith on herself.",
-       "expect": "Shield of Faith and its Guard stand one above the other, never on top of each other."
-      },
-      {
-       "do": "Select an **Orc Warrior** and switch on Prone, Slowed, Dazed and Weakened quickly in the Token HUD while another client applies damage to it.",
-       "expect": "Each new line pushes the older ones up, and the damage comes before the names still waiting."
-      },
-      {
-       "do": "Switch them all off again.",
-       "expect": "The removed names go down in the same way."
-      }
-     ],
-     "do": "On **Aveline (level 1)**, use Shield of Faith on herself. Select an **Orc Warrior** and switch on Prone, Slowed, Dazed and Weakened quickly in the Token HUD while another client applies damage to it. Switch them all off again.",
-     "expect": "Shield of Faith and its Guard stand one above the other, never on top of each other. Each new line pushes the older ones up, and the damage comes before the names still waiting. The removed names go down in the same way.",
      "rev": 1
     },
     {
@@ -274,87 +230,6 @@
      ],
      "do": "In 2d12 Settings turn on the roll animation. Look on Classic. In Dark and then in Light, make a Favored attack with **Durgan** on an **Orc Warrior** and roll its damage. Let a Reaction trigger. Look at a Slash damage roll in Modern, Light.",
      "expect": "Bronze plates that move in steps, with no fade; the dropped die has a red line through it. Its callout matches the plates. The Slash number is dark grey and easy to read.",
-     "rev": 1
-    },
-    {
-     "id": "n932-rx-audit",
-     "v": "v0.0.932",
-     "title": "The Reactions report after the audit",
-     "setup": "Start a fight with **Aveline (level 1)**, **Durgan** and an **Ogre Chieftain**.",
-     "steps": [
-      {
-       "do": "Have the ogre attack Aveline and pass on Durgan's Shield Wall.",
-       "expect": "The attack's card has no Reactions line."
-      },
-      {
-       "do": "Attack again, use Shield of Faith on the damage, then click Undo on the damage card.",
-       "expect": "The report under the damage card says \"undone\"."
-      },
-      {
-       "do": "Apply the damage again.",
-       "expect": "This second Apply adds its own report."
-      },
-      {
-       "do": "Walk an **Orc Warrior** out of Aveline's reach, use Opportunity Attack and open the report's line.",
-       "expect": "The opened line shows only its steps, with no name, time or trash bar."
-      }
-     ],
-     "do": "Start a fight with **Aveline (level 1)**, **Durgan** and an **Ogre Chieftain**. Have the ogre attack Aveline and pass on Durgan's Shield Wall. Attack again, use Shield of Faith on the damage, then click Undo on the damage card. Apply the damage again. Walk an **Orc Warrior** out of Aveline's reach, use Opportunity Attack and open the report's line.",
-     "expect": "The attack's card has no Reactions line. The report under the damage card says \"undone\". This second Apply adds its own report. The opened line shows only its steps, with no name, time or trash bar.",
-     "rev": 1
-    },
-    {
-     "id": "n930-rx-report",
-     "v": "v0.0.930",
-     "title": "The Reactions report under the card",
-     "setup": "Start a fight with **Aveline (level 1)**, **Durgan** and an **Ogre Chieftain**. Do one of the steps from a player's client.",
-     "steps": [
-      {
-       "do": "Judge the ogre with Durgan, have the ogre hit Aveline, click Damage and Apply, and use Durgan's Shield of Faith.",
-       "expect": "No separate resolved Reactions card. Under the damage card a purple line reads \"1 Reaction\" and what Aveline takes."
-      },
-      {
-       "do": "Open the purple line.",
-       "expect": "The ogre's attack, Durgan's Shield of Faith with what it took off, and the result."
-      },
-      {
-       "do": "Click the step's name.",
-       "expect": "The Action opens."
-      },
-      {
-       "do": "Walk an **Orc Warrior** out of Aveline's reach and use Opportunity Attack.",
-       "expect": "The movement's report is a line of its own."
-      },
-      {
-       "do": "Click Move back on that line.",
-       "expect": "The orc goes back, the line stays closed and Move back disappears."
-      },
-      {
-       "do": "Look at the player's client.",
-       "expect": "The player sees the same reports, and Move back only for their own creature."
-      }
-     ],
-     "do": "Start a fight with **Aveline (level 1)**, **Durgan** and an **Ogre Chieftain**. Do one of the steps from a player's client. Judge the ogre with Durgan, have the ogre hit Aveline, click Damage and Apply, and use Durgan's Shield of Faith. Open the purple line. Click the step's name. Walk an **Orc Warrior** out of Aveline's reach and use Opportunity Attack. Click Move back on that line. Look at the player's client.",
-     "expect": "No separate resolved Reactions card. Under the damage card a purple line reads \"1 Reaction\" and what Aveline takes. The ogre's attack, Durgan's Shield of Faith with what it took off, and the result. The Action opens. The movement's report is a line of its own. The orc goes back, the line stays closed and Move back disappears. The player sees the same reports, and Move back only for their own creature.",
-     "rev": 1
-    },
-    {
-     "id": "n930-rx-held",
-     "v": "v0.0.930",
-     "title": "A Reaction before the attack's roll",
-     "setup": "The fight of n930-rx-report.",
-     "steps": [
-      {
-       "do": "Have the **Ogre Chieftain** use an attack on **Aveline (level 1)** that Durgan can answer with Shield Wall before its roll, and use Shield Wall.",
-       "expect": "While the roll waits, the report is a line of its own."
-      },
-      {
-       "do": "Let the roll finish.",
-       "expect": "The report moves under the ogre's attack card and the line is gone."
-      }
-     ],
-     "do": "The fight of n930-rx-report. Have the **Ogre Chieftain** use an attack on **Aveline (level 1)** that Durgan can answer with Shield Wall before its roll, and use Shield Wall. Let the roll finish.",
-     "expect": "While the roll waits, the report is a line of its own. The report moves under the ogre's attack card and the line is gone.",
      "rev": 1
     },
     {
@@ -497,33 +372,6 @@
      "rev": 1
     },
     {
-     "id": "n924-damage-icons",
-     "v": "v0.0.924",
-     "title": "The damage icons",
-     "setup": "Do every step in Dark, then in Light.",
-     "steps": [
-      {
-       "do": "Open **Aveline (level 1)** and her Smite's card.",
-       "expect": "The damage types, the heart and the brain are drawn icons (flat in Modern, painted in Classic), sharp and whole, about 18 px, level with the words. No line is broken, cut or much taller."
-      },
-      {
-       "do": "Roll Smite on a target and apply the damage.",
-       "expect": "The same on the cards and buttons. On the result card, the \"·\" between the Vigor and the Resolve damage is level with the words."
-      },
-      {
-       "do": "Give **Kaela (level 1)** a Resistance.",
-       "expect": "The window shows the 12 types, then her sheet shows the one picked. The hammer and the horns can be made out on dark."
-      },
-      {
-       "do": "Open an **Ogre Chieftain**'s Builder tab.",
-       "expect": "The same icons, with no line or chip broken."
-      }
-     ],
-     "do": "Do every step in Dark, then in Light. Open **Aveline (level 1)** and her Smite's card. Roll Smite on a target and apply the damage. Give **Kaela (level 1)** a Resistance. Open an **Ogre Chieftain**'s Builder tab.",
-     "expect": "The damage types, the heart and the brain are drawn icons (flat in Modern, painted in Classic), sharp and whole, about 18 px, level with the words. No line is broken, cut or much taller. The same on the cards and buttons. On the result card, the \"·\" between the Vigor and the Resolve damage is level with the words. The window shows the 12 types, then her sheet shows the one picked. The hammer and the horns can be made out on dark. The same icons, with no line or chip broken.",
-     "rev": 1
-    },
-    {
      "id": "n911-color-light",
      "v": "v0.0.942",
      "title": "Color on the headings, in light mode",
@@ -573,138 +421,6 @@
   {
    "name": "3. Terrain, Ruler & Walls",
    "items": [
-    {
-     "id": "n933-ah-eyes",
-     "v": "v0.0.933",
-     "title": "The Area height window sees what your token sees",
-     "setup": "On a player's client, **Kaela (level 1)** by a wall, an **Orc Warrior** in the open and a **Goblin Sneak** behind the wall.",
-     "steps": [
-      {
-       "do": "Select Kaela and open Area height (2d12 Tools).",
-       "expect": "The orc is on both maps. The squares behind the wall are dark and nothing says a goblin is there."
-      },
-      {
-       "do": "Walk Kaela past the wall's end.",
-       "expect": "The window changes at once, and the goblin appears when she can see it. If she only hears it, it is a \"?\" named \"Heard\"."
-      },
-      {
-       "do": "Open a door in the wall.",
-       "expect": "The window changes at once again."
-      }
-     ],
-     "do": "On a player's client, **Kaela (level 1)** by a wall, an **Orc Warrior** in the open and a **Goblin Sneak** behind the wall. Select Kaela and open Area height (2d12 Tools). Walk Kaela past the wall's end. Open a door in the wall.",
-     "expect": "The orc is on both maps. The squares behind the wall are dark and nothing says a goblin is there. The window changes at once, and the goblin appears when she can see it. If she only hears it, it is a \"?\" named \"Heard\". The window changes at once again.",
-     "rev": 1
-    },
-    {
-     "id": "n933-ah-hit",
-     "v": "v0.0.933",
-     "title": "Who is hit, on the map and from the side",
-     "setup": "**Kaela (level 1)** selected and Area height open, with an **Orc Warrior** at elevation 3 squares and an **Ogre Chieftain** on the ground.",
-     "steps": [
-      {
-       "do": "Drag the area in the top map, press E and Q, then drag it in the side view.",
-       "expect": "The list and the marks change while you drag."
-      },
-      {
-       "do": "Click the orc in the list, then Center.",
-       "expect": "The side view's cut moves to the orc's row."
-      },
-      {
-       "do": "Try Emanation on the orc, then a Line.",
-       "expect": "The Emanation takes the orc's height; the Line starts at Kaela. No target or area appears on the map from the window."
-      },
-      {
-       "do": "Place Blood Bloom at the same spot and height.",
-       "expect": "It targets the same creatures the window listed."
-      }
-     ],
-     "do": "**Kaela (level 1)** selected and Area height open, with an **Orc Warrior** at elevation 3 squares and an **Ogre Chieftain** on the ground. Drag the area in the top map, press E and Q, then drag it in the side view. Click the orc in the list, then Center. Try Emanation on the orc, then a Line. Place Blood Bloom at the same spot and height.",
-     "expect": "The list and the marks change while you drag. The side view's cut moves to the orc's row. The Emanation takes the orc's height; the Line starts at Kaela. No target or area appears on the map from the window. It targets the same creatures the window listed.",
-     "rev": 1
-    },
-    {
-     "id": "n933-ah-wall",
-     "v": "v0.0.933",
-     "title": "Behind a wall",
-     "steps": [
-      {
-       "do": "With **Kaela (level 1)** selected, drag the area behind a wall.",
-       "expect": "Red, \"No Line of Effect to the Point of Origin.\", and nobody listed."
-      },
-      {
-       "do": "Put it on her side, by the end of a short wall that an **Orc Warrior** stands behind but that Kaela can see around.",
-       "expect": "The orc is \"Blocked\"."
-      }
-     ],
-     "do": "With **Kaela (level 1)** selected, drag the area behind a wall. Put it on her side, by the end of a short wall that an **Orc Warrior** stands behind but that Kaela can see around.",
-     "expect": "Red, \"No Line of Effect to the Point of Origin.\", and nobody listed. The orc is \"Blocked\".",
-     "rev": 1
-    },
-    {
-     "id": "n933-ah-gm",
-     "v": "v0.0.933",
-     "title": "The GM's window and its Snapshot",
-     "steps": [
-      {
-       "do": "As GM, with no token selected, open Area height near a **Goblin Sneak** hidden from the players and an **Orc Warrior** they see.",
-       "expect": "The window says \"Seen by the GM: everyone.\" and shows both."
-      },
-      {
-       "do": "Press Snapshot.",
-       "expect": "The chat picture shows the orc and not the goblin, and its Hit line doesn't name the goblin."
-      }
-     ],
-     "do": "As GM, with no token selected, open Area height near a **Goblin Sneak** hidden from the players and an **Orc Warrior** they see. Press Snapshot.",
-     "expect": "The window says \"Seen by the GM: everyone.\" and shows both. The chat picture shows the orc and not the goblin, and its Hit line doesn't name the goblin.",
-     "rev": 1
-    },
-    {
-     "id": "n931-area-height",
-     "v": "v0.0.931",
-     "title": "Raising an area while placing it",
-     "setup": "In combat, an **Orc Warrior** at elevation 3 squares, with a **Goblin Sneak** on the ground 2 squares from it.",
-     "steps": [
-      {
-       "do": "With **Kaela (level 1)** use Blood Bloom and aim between them.",
-       "expect": "The side view sits over the bar and says who is Hit, Above or Below, and the Distance."
-      },
-      {
-       "do": "Press E three times, then Q, then the bar's two buttons.",
-       "expect": "The filled squares shrink as it goes up, inside a dashed edge, and the side view changes at once. Q and E do nothing else in Foundry meanwhile."
-      },
-      {
-       "do": "Place it.",
-       "expect": "The attack targets exactly those marked Hit."
-      }
-     ],
-     "do": "In combat, an **Orc Warrior** at elevation 3 squares, with a **Goblin Sneak** on the ground 2 squares from it. With **Kaela (level 1)** use Blood Bloom and aim between them. Press E three times, then Q, then the bar's two buttons. Place it.",
-     "expect": "The side view sits over the bar and says who is Hit, Above or Below, and the Distance. The filled squares shrink as it goes up, inside a dashed edge, and the side view changes at once. Q and E do nothing else in Foundry meanwhile. The attack targets exactly those marked Hit.",
-     "rev": 1
-    },
-    {
-     "id": "n931-area-wall",
-     "v": "v0.0.931",
-     "title": "Line of Effect to the Point of Origin",
-     "setup": "**Kaela (level 1)** next to a wall.",
-     "steps": [
-      {
-       "do": "Aim Blood Bloom behind the wall and click.",
-       "expect": "Red, \"No Line of Effect to the Point of Origin.\", and the click places nothing."
-      },
-      {
-       "do": "Aim at a corner on her side and click.",
-       "expect": "It places."
-      },
-      {
-       "do": "Repeat with her Leaning at the wall's end.",
-       "expect": "She can also place where her Leaning corner reaches."
-      }
-     ],
-     "do": "**Kaela (level 1)** next to a wall. Aim Blood Bloom behind the wall and click. Aim at a corner on her side and click. Repeat with her Leaning at the wall's end.",
-     "expect": "Red, \"No Line of Effect to the Point of Origin.\", and the click places nothing. It places. She can also place where her Leaning corner reaches.",
-     "rev": 1
-    },
     {
      "id": "n931-area-unseen",
      "v": "v0.0.931",

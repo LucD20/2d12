@@ -1,0 +1,11 @@
+Aveline, Bulky: AD 14, WD 12, Spd 4, Stdy 1 | Speed: Base 5, Bulky -1
+and Speed 1 lower from an Effect: AD 14, WD 12, Spd 3 dn, Stdy 1 | Speed: Base 5, Bulky -1
+Tobin, Heckle: nothing
+Tobin, Needling Word: nothing
+Tobin, Basic Attack: Dirty Fighting
+Tobin, Hide: Noisy
+used this round stays struck: Not now: already used this round
+the token's picture: systems/twod12/icons/conditions/painted/prone.svg | the wheel: true
+no chat line for the half: true | still counted: true
+shared rows gone: true | New character without Armor Training: true
+the card's text selects: true | pressed buttons keep their weight: true

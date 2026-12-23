@@ -2,9 +2,14 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.947**. Tests: `node tools/tests/run.mjs` (620 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.948**. Tests: `node tools/tests/run.mjs` (621 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+
+## LUCAS'S NOTES ON v0.0.943 (2026-12-23; v0.0.948, `pack-magic-fixes`; not tried in Foundry)
+
+- [x] **(v0.0.948)** A card's text selects and only the title drags; "Your roll" without what can't apply, with the weapon in hand read (Dirty Fighting was always struck); no color from worn or wielded items, Effects and Conditions keep theirs; the painted pictures on the token; no "turned away" line; the Class sheet's shared rows and the New character window's Armor Training gone; its buttons keep their width. t636, n948-*.
+- [ ] **Armor Training does nothing since v0.0.721** and is still on the Class sheet, the class window (level up), the PC's Build tab and in the data: remove it there too, if Lucas wants.
 
 ## THE TEST CHECKLIST, EASIER TO RUN (Lucas, 2026-12-23: "lets make the checklist better"; v0.0.947, `pack-checklist-pairs`; not tried in Foundry)
 

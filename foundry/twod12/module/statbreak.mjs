@@ -2,7 +2,7 @@
 // Single source of truth for modified stat colors (muted green above base, muted red below base)
 // and click-to-see Editorial Ledger breakdown popovers on both the Character Sheet and Token HUD.
 import { defenseBonus, steadinessOf } from "./defense.mjs";
-import { speedModParts } from "./speedmods.mjs";
+import { speedModParts, applySpeedMods } from "./speedmods.mjs";
 import { esc } from "./util.mjs";
 
 const NONE = new Set();
@@ -36,6 +36,7 @@ export function statBreakdowns(actor) {
   // Speed
   const spBase = Number(s.speed ?? 0) || 0;
   const spNow = Number(s.moveSpeed ?? s.speed ?? 0) || 0;
+  const spRef = applySpeedMods(actor, spBase, { baseOnly: true });   // v0.0.948: with its items and always-on Features (Bulky), as the Defenses' reference
   const spRows = [{ label: "Base", val: spBase, kind: "base" }];
   for (const p of speedModParts(actor, spBase, { minus: Number(s.exhaustedNow ?? s.exhausted) || 0 })) {
     if (p.set !== undefined) spRows.push({ label: p.name, val: p.set, set: p.set, kind: p.set >= spBase ? "up" : "dn" });
@@ -52,7 +53,7 @@ export function statBreakdowns(actor) {
   return {
     ad: { key: "ad", label: "Armor Defense", short: "AD", total: adNow, baseRef: adRef, cls: cmp(adNow, adRef), rows: adRows },
     wd: { key: "wd", label: "Ward Defense", short: "WD", total: wdNow, baseRef: wdRef, cls: cmp(wdNow, wdRef), rows: wdRows },
-    speed: { key: "speed", label: "Speed", short: "Spd", total: spNow, baseRef: spBase, cls: cmp(spNow, spBase), rows: spRows },
+    speed: { key: "speed", label: "Speed", short: "Spd", total: spNow, baseRef: spBase, cls: cmp(spNow, spRef), rows: spRows },
     steady: { key: "steady", label: "Steadiness", short: "Stdy", total: st.total, baseRef: stRef, cls: cmp(st.total, stRef), rows: stRows }
   };
 }

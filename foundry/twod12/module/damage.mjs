@@ -70,8 +70,9 @@ export async function applyToActor(actor, a, opts = {}) {
       // v0.0.885 (Lucas, Ash Cult playtest: Shield of Faith's half was in no class card's column, Durnik "Prevented" nothing): a half is a
       // reduction another creature's card made (opts.report, read by the Encounter Log as the others)
       const halfMod = (off, by, uuid) => { if (off > 0 && opts.report) (opts.report.mods ??= []).push({ kind: "reduce", half: true, label: by || "Half", v: off, ...(uuid ? { byUuid: uuid } : {}) }); };
-      if (r.vigorHalf) { const off = M.halveHeld(a, ["B"]); cuts.push({ uuid: r.vigorUuid, name: r.vigorBy, v: off, how: "halfVigor" }); halfMod(off, r.vigorBy, r.vigorUuid); if (off) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-halved", `<b>${esc(actor.name)}</b> takes <b>half</b> of the Vigor damage${r.vigorBy ? ` (${esc(r.vigorBy)})` : ""}: <b>${off}</b> turned away.`, "fxm") }); }
-      if (r.half) { const off = M.halveHeld(a); cuts.push({ uuid: r.halfUuid, name: r.halfBy, v: off, how: "half" }); halfMod(off, r.halfBy, r.halfUuid); if (off) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-halved", `<b>${esc(actor.name)}</b> takes <b>half</b> of the damage${r.halfBy ? ` (${esc(r.halfBy)})` : ""}: <b>${off}</b> turned away.`, "fxm") }); }
+      // v0.0.948 (Lucas): no chat line of its own ("takes half of the damage: 3 turned away"): the Reactions message says it (cuts, noteLanded)
+      if (r.vigorHalf) { const off = M.halveHeld(a, ["B"]); cuts.push({ uuid: r.vigorUuid, name: r.vigorBy, v: off, how: "halfVigor" }); halfMod(off, r.vigorBy, r.vigorUuid); }
+      if (r.half) { const off = M.halveHeld(a); cuts.push({ uuid: r.halfUuid, name: r.halfBy, v: off, how: "half" }); halfMod(off, r.halfBy, r.halfUuid); }
     } catch (e) { console.warn("twod12 | moment", e); }
   }
   const d = actor.system.damage, upd = {}, early = {};

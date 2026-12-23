@@ -7,8 +7,7 @@
 //   - mark.mjs: the Quarry / Judge ring with its badge on the bottom right ("twod12-quarry");
 //   - condline.mjs: the Show Conditions plates under the name ("twod12-condline");
 //   - Foundry: the ring, the name plate, the target pips, the overlay icon of a "defeated" Effect (kept: it is Foundry's own, drawn big).
-// Each icon is the token set's file (a dark plate, tools/gen-condition-icons.mjs); a condition still pointing at the line set (an older world) is
-// read from the token set too; any other picture gets a plate drawn here. A quarter of a square wide; the first ones go down the token's left side,
+// Each condition is its painted picture (icons/conditions/painted, v0.0.948) on a plate drawn here, whichever set its Effect points at; any other picture gets a plate drawn here. A quarter of a square wide; the first ones go down the token's left side,
 // the next down its right side (never across the face); past what both sides hold, the last plate reads "+N". A condition with a value shows it in
 // a small square on the plate's corner.
 import { UI_HEX } from "./config.mjs";
@@ -37,11 +36,11 @@ export function effectNumber(e) {
   return Number.isFinite(v) && v > 0 ? String(v) : "";
 }
 
-/** Pure: the picture a token shows for an Effect's img: a system condition always from the token set (it has its plate); else the img itself. */
+/** Pure: the picture a token shows for an Effect's img: a system condition always its painted picture (v0.0.948; it was the token set's line); else the img itself. */
 export function tokenIconOf(img) {
   const s = String(img ?? "");
   const m = s.match(/^(.*systems\/twod12\/icons\/conditions\/)(?:token\/)?([^/]+\.svg)$/);
-  return m ? { src: `${m[1]}token/${m[2]}`, plate: false } : { src: s, plate: true };
+  return m ? { src: `${m[1]}painted/${m[2]}`, plate: true } : { src: s, plate: true };
 }
 
 /** Pure: the icons a token shows: Effects with a picture, not the one Foundry draws big over it (a "defeated" overlay). */

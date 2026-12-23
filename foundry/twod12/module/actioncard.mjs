@@ -22,6 +22,8 @@ import { versionButtons, rollStripChips, modText, rollsItself } from "./cardview
 import { costPill } from "./sheetmodel.mjs";
 import { formatSpellRanks, overcastRows } from "./magic.mjs";
 import { esc, wash } from "./util.mjs";
+import { mainHandFirst } from "./loadout.mjs";
+import { heldFirst, weaponsFor, hasProp } from "./fists.mjs";
 import { cardModel, shortModel, tierLines } from "./cardmodel.mjs";   // Pack CARD-ONE step 2
 
 const enrich = async (txt, doc = null) => highlightText(await foundry.applications.ux.TextEditor.implementation.enrichHTML(txt ?? "", doc ? { relativeTo: doc } : {}));
@@ -52,7 +54,9 @@ async function cell(item, v, n, ch) {
 
 /** The roll dialog's own sources for the "Your roll" chips, about you only (no target): see rollStripChips in cardview.mjs. */
 export function rollStripSources(actor, item) {
-  const traits = traitsFor(actor, item), src = rollSourceFor(actor, item);
+  // v0.0.948: with the weapon it would be used with (main hand first), as the roll dialog reads it, so "with a Light weapon" is answered on the card too
+  const w = item.system?.traits?.has?.("weapon") ? actor.items?.get?.(item.getFlag?.("twod12", "weaponId")) ?? mainHandFirst(actor.itemTypes?.weapon ?? [], heldFirst(weaponsFor(actor, item)))[0] ?? null : null;
+  const traits = new Set([...traitsFor(actor, item), ...(w ? [`__weapon:${w.id}`, ...(hasProp(w, "light") ? ["__light"] : []), ...(hasProp(w, "twohanded") ? ["__twohanded"] : [])] : [])]), src = rollSourceFor(actor, item);
   const safe = (f, d) => { try { return f(); } catch (e) { console.warn("twod12 | Your roll", e); return d; } };
   const bonuses = [];
   for (const t of [1, 2, 3]) bonuses.push(...safe(() => collectBonuses(actor, traits, t, { target: null, mod: src.mod }), []));

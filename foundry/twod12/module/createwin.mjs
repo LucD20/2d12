@@ -28,7 +28,6 @@ const stepIdx = (cls, v) => { const s = stepsOf(cls, v); return { magic: s.index
 const AK = ["body", "mind", "appeal", "instinct"], AN = TWOD12.attributes;
 const sg = n => { const v = Math.trunc(Number(n) || 0); return v < 0 ? `−${-v}` : `+${v}`; };
 const pr = (k, v) => `<span class="pr">${esc(k)} <b>${esc(v)}</b></span>`;
-const ARMOR = { none: "None", light: "Light", medium: "Medium", heavy: "Heavy" };
 
 /** Pure: a list row's data from a document: its picture, its name, its Frequency (a Skill Talent: its Skill). cost is kept for the Summary's line; a row shows none. */
 export function rowOf(doc) {
@@ -232,15 +231,15 @@ function folkPane(src, st, n, v) {
 
 function classPane(src, st, n, v) {
   const c = clsOf(src, st), two = html => (v.rail ? `<div class="two-c">${rail}${html}</div>` : html);
-  const rail = v.rail ? `<div class="rail">${src.classes.map(x => btn("cls", x.uuid, x.uuid === st.cls, `<b>${mark}${esc(x.name)}</b><span>Health ${esc(x.sys.healthHigh)} and ${esc(x.sys.healthLow)} · ${esc(ARMOR[x.sys.armorTraining] ?? x.sys.armorTraining ?? "")}</span>`)).join("")}</div>` : "";
+  const rail = v.rail ? `<div class="rail">${src.classes.map(x => btn("cls", x.uuid, x.uuid === st.cls, `<b>${mark}${esc(x.name)}</b><span>Health ${esc(x.sys.healthHigh)} and ${esc(x.sys.healthLow)}</span>`)).join("")}</div>` : "";
   if (!c) return two(`<p class="mu">${v.rail ? "Choose a class." : "No class yet: drop one on the sheet."}</p>`);
   const s = c.sys, secs = sectionsAt(s, 1).filter(x => x.kind === "attr");
   const per = TWOD12.healthPerDefensePoint?.[0] ?? 4, dpN = Math.max(0, Math.trunc(Number(s.defensePoints)) || 0), DP = { ad: "AD +1", wd: "WD +1", vigor: `Vigor +${per}`, resolve: `Resolve +${per}` };
   const hd = at => `<div class="hd"><h2>${esc(c.name)}${at ? ` <small class="at">${esc(at)}</small>` : ""}</h2>${s.flavor ? `<p class="lead">${esc(s.flavor)}</p>` : ""}</div>`;
-  const training = ARMOR[s.armorTraining] ?? s.armorTraining ?? "", dps = Array.from({ length: dpN }, (_, i) => st.dp?.[i] || "ad");
+  const dps = Array.from({ length: dpN }, (_, i) => st.dp?.[i] || "ad");
   if (v.see) {
     const side = st.healthHigh === "resolve" ? [s.healthLow, s.healthHigh] : [s.healthHigh, s.healthLow];
-    return two(`<div>${hd((st.attrList ?? attrList(s, 1, st.attrs)).map(k => `${AN[k] ?? k} +1`).join(", "))}${olStats([["Vigor", String(side[0]), "v"], ["Resolve", String(side[1]), "r"], ["Arms", sg(n.arms)], ["Power", sg(n.power)], ["Rally", String(s.rallyMod ?? 0)], ["Armor", training]])}
+    return two(`<div>${hd((st.attrList ?? attrList(s, 1, st.attrs)).map(k => `${AN[k] ?? k} +1`).join(", "))}${olStats([["Vigor", String(side[0]), "v"], ["Resolve", String(side[1]), "r"], ["Arms", sg(n.arms)], ["Power", sg(n.power)], ["Rally", String(s.rallyMod ?? 0)]])}
       ${rl([dpN ? ["Defense points", `<span>${esc(dps.map(k => DP[k]).join(", "))}</span><span class="mu">AD ${n.armor}, WD ${n.ward}</span>`] : null, ["Speed Modifier", `${sg(s.speedMod)} <span class="mu">Speed ${n.speed}</span>`], ["Main hand", st.hand === "left" ? "Left" : "Right"]])}</div>`);
   }
   const attrs = secs.flatMap(x => (x.pairs ?? []).map((p, i) => `${seg(pairOpts(p).map((k, _j, o) => ({ act: o.length === 1 ? "" : "attr", v: x.id, on: o.length === 1 || st.attrs[x.id]?.[i] === k, l: AN[k] ?? k, extra: o.length === 1 ? " disabled" : ` data-w="${i}" data-x="${esc(k)}"` })))}<span class="mu">+1</span><span class="gap"></span>`)).join("");
@@ -250,7 +249,7 @@ function classPane(src, st, n, v) {
   const dpHtml = dps.map((cur, i) => `${seg(Object.entries(DP).map(([k, l]) => ({ act: "dp", v: String(i), on: cur === k, l, extra: ` data-w="${k}"` })))}<span class="gap"></span>`).join("")
     + `<span class="mu">AD ${n.armor}, WD ${n.ward}</span>`;
   const mods = s.modOrder === "either" || !s.modOrder ? seg(["weapon", "power"].map(k => { const t = classTrack({ high: s.modHigh, low: s.modLow, lead: k }); return { act: "lead", v: k, on: st.lead === k, l: `Arms ${sg(t.weapon)}, Power ${sg(t.power)}` }; })) : esc(`Arms ${sg(n.arms)}, Power ${sg(n.power)}`);
-  return two(`<div>${hd("")}${olStats([["Rally", String(s.rallyMod ?? 0)], ["Armor", training], ["Speed Modifier", sg(s.speedMod)]])}
+  return two(`<div>${hd("")}${olStats([["Rally", String(s.rallyMod ?? 0)], ["Speed Modifier", sg(s.speedMod)]])}
     ${rl([["Attributes", attrs], ["Health", health], ["Modifiers", mods], dpN ? ["Defense points", dpHtml] : null,
       ["Main hand", seg([["right", "Right"], ["left", "Left"]].map(([k, l]) => ({ act: "hand", v: k, on: st.hand === k, l })))]])}</div>`);
 }
@@ -320,7 +319,7 @@ function summaryPane(src, st, n) {
   const left = rl([["Attributes", AK.map(k => pr(AN[k], sg(n.a[k]))).join("")], ["Attribute DCs", AK.map(k => pr(AN[k], n.dc[k])).join("")],
     ["Health", `<span class="pr"><b>${n.vigor + n.resolve}</b></span><span class="pr vig">Vigor ${n.vigor}</span><span class="pr res">Resolve ${n.resolve}</span>`], ["Rally Points", `<b>${n.rally}</b>`],
     ["Speed", `<b>${n.speed}</b><span class="gap"></span>${pr("Reach", n.reach)}${pr("Steadiness", n.steadiness)}${pr("Size", n.size)}`], ["Modifiers", `${pr("Arms", sg(n.arms))}${pr("Power", sg(n.power))}${pr("Signature", sg(n.signature))}`],
-    ["Defenses", `${pr("Armor", n.armor)}${pr("Ward", n.ward)}<span class="mu">no armor: Armor −2</span>`], ["Armor Training", esc(ARMOR[c?.sys.armorTraining] ?? "")], ["Main hand", st.hand === "left" ? "Left" : "Right"]]);
+    ["Defenses", `${pr("Armor", n.armor)}${pr("Ward", n.ward)}<span class="mu">no armor: Armor −2</span>`], ["Main hand", st.hand === "left" ? "Left" : "Right"]]);
   const feat = f?.feats.find(r => r.uuid === st.feat);
   const picks = m.sections.flatMap(x => (x.kind === "choice" && x.s.kind === "items" ? [[x.s.title, `<b>${esc((st.picks[x.s.id] ?? []).map(nm).join(", "))}</b>`]]
     : x.kind === "groups" ? [[x.s.title, `<b>${esc(x.open.map(g => g.name).join(", "))}</b> <span class="mu">${esc(x.mode?.name ?? "")}</span>`], [x.word, `<b>${esc(x.chosen.map(nm).join(", "))}</b>`]] : []));

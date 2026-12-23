@@ -2,7 +2,7 @@
 // `ends` and `ifAppliedAgain`. Replaces legacy `appliedflags.mjs` fan-out across all runtime readers.
 // Pure module (no Foundry globals required; tests load it directly).
 import { TYPES, normRule, normEnds, normIfAppliedAgain, hoverCardText, plainText, whyNotWords, MOMENT_LIST, COVER_GIVEN_LEVEL } from "./fxrules.mjs";
-import { allEffects, isBaseSource, wornArmorOf } from "./passives.mjs";
+import { allEffects, isBaseSource, isGearSource, wornArmorOf } from "./passives.mjs";
 import { effectOff, escalationOf, seesOrigin, isSpent, onSolidGround, mapGate } from "./escalation.mjs";
 import { deleteEffects } from "./util.mjs";
 import { resolve, valuesOf } from "./formula.mjs";
@@ -171,7 +171,7 @@ export function activeEntries(actor, opts = {}) {
   const out = [];
   for (const e of allEffects(actor)) {
     if (e?.disabled || effectOff(actor, e)) continue;
-    if (opts.baseOnly && !isBaseSource(e)) continue;
+    if (opts.baseOnly && !isGearSource(e) && !isBaseSource(e)) continue;
     out.push(e);
   }
   return out;
@@ -228,7 +228,7 @@ export function rulesOfType(actor, type, opts = {}) {
       if (rule.ruleType !== type) return;
       const now = (rule.when ?? []).filter(t => classes.includes(termClass(t)));
       const anyNow = (rule.when ?? []).some(t => termClass(t) === "now");
-      if (opts.baseOnly && (anyNow || !base)) return;
+      if (opts.baseOnly && !isGearSource(e) && (anyNow || !base)) return;   // v0.0.948: worn and wielded items are always part of it
       if (rule.ruleType === "rolls" && rule.nextRollOnly && isSpent(e, { spend: true, ruleId: rule.id })) return;
       const origin = e.origin || "";
       const t = now.length ? testWhen(now, hostFacts(factsNow(), e, rule)) : null;

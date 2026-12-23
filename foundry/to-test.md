@@ -27,6 +27,41 @@ differ):
 
 ## 1. New World & Creation
 
+### n948-build-drag · v0.0.948 · Select a card's text, drag its title
+Do: On the Build tab of **Tobin (level 1)**, open Dirty Fighting and drag the mouse over its text.
+Expect: The text is selected and the row stays where it is.
+Do: Drag the row by its title, onto the row below.
+Expect: The row moves there and stays there.
+Do: Open an Action on the Actions tab and drag over its text, then drag its title to the hotbar.
+Expect: The text is selected; the title makes a hotbar button.
+
+### n948-your-roll · v0.0.948 · "Your roll" lists what applies
+Setup: **Tobin (level 1)** with his Dirk in hand.
+Do: Open the cards of Basic Attack, Heckle and Hide on his sheet.
+Expect: Your roll shows Dirty Fighting on Basic Attack, neither on Heckle, and Noisy on Hide.
+Do: Put the Dirk away and open Basic Attack again.
+Expect: Dirty Fighting is gone.
+
+### n948-stat-colors · v0.0.948 · Items don't color a stat
+Do: Look at the Speed of **Aveline (level 1)** (Field Harness, Bulky) on the sheet and the Token HUD, then click it.
+Expect: Speed 4 in the usual ink, no red. The breakdown still lists Bulky −1.
+Do: Give her Slowed.
+Expect: Speed turns red.
+
+### n948-wheel · v0.0.948 · The painted pictures round the token
+Do: Give **Durgan (level 1)** Prone, Dazed and Vulnerable from the token's right-click palette.
+Expect: The wheel round the token shows the same painted pictures as the palette, readable at normal zoom.
+
+### n948-half-line · v0.0.948 · No "turned away" line
+Do: Attack an ally of **Durgan (level 1)** and answer with his Shield of Faith.
+Expect: The damage is halved and the Reactions report says it. No separate chat line says "takes half of the damage".
+
+### n948-windows · v0.0.948 · The class windows
+Do: Open the Create window and go to the Class step. Press Vigor and Resolve, Left and Right, and the Attributes.
+Expect: No button moves or changes width. No Armor Training on the class list, the class or the Summary.
+Do: Open the **Paladin** class item, in View and in Edit.
+Expect: No "From the rules every class shares" under By level.
+
 ### n905-spells-tab-overcast · v0.0.946 · PC Spells tab, Action tags, and Roll Dialog Overcast
 Setup: Have **Kaela (level 1)** (Fire 1, Evocation 1) and **Ragde (level 1)** (Earth 1, Fire 1, no School), outside a fight.
 Do: Open Kaela's sheet, then Ragde's, and look at the tabs.
@@ -45,57 +80,6 @@ Do: Cast it.
 Expect: The Surge is spent and the chat card has the Overcast line.
 Rev: 2
 
-### n922-class-rules · v0.0.922 · Class rules on the Class sheet
-Do: Open the **Kineticist** class item in View mode.
-Expect: A **Class rules** section stands between By Stage and By level, with Complexity, How it plays, Gates, Channel Elements and Elemental Blast.
-Do: Switch it to Edit mode.
-Expect: The rich-text editor is still at the bottom.
-Do: Import a new **Ragde (level 1)** and look under By level.
-Expect: Features has Channel Elements; Earth Gate has Elemental Blast (Earth) and Living Stone; Fire Gate has Elemental Blast (Fire) and Heat Haze.
-
-### n919-build-lines · v0.0.942 · Lines and smaller pictures on the Build tab
-Do: Open the Build tab of **Tobin (level 1)** and of **Ragde (level 1)**, in dark and light.
-Expect: One thin line between two rows and under the numbers of Folk and Class, never two together and none against a heading. The pictures are smaller and level with the name, the arrow and the Frequency.
-Do: On Ragde, hover the rows and open Fault Line's card.
-Expect: The lines stay right with a card open.
-Do: Drag Living Stone onto Fault Line, then back up onto the first row.
-Expect: Dragged down, it lands under Fault Line; dragged up, above the row it is dropped on. The lines are still right.
-Do: Close the sheet and open it again.
-Expect: The order stayed.
-Do: Press Choices.
-Expect: The window has the same rows.
-Rev: 3
-
-### n936-classes · v0.0.936 · The Weaponmaster in creation; level 1 only
-Do: Create a character (New character) with **Weaponmaster**, pressing nothing but the choices.
-Expect: Body +1 and Instinct +1. It asks for Weapon Training (Master of One or Jack of Trades), 2 of 4 Fundamentals and a Skill Talent. Its Modifiers are fixed at Arms +2, Power +1.
-Do: Create one with **Sorcerer: Fire Bloodline**.
-Expect: Its Modifiers are fixed at Power +2, Arms +1.
-Do: Open the **Paladin** and **Archer** class items.
-Expect: Neither shows anything at level 2 or higher.
-Do: Give **Aveline (level 1)** level 2.
-Expect: She gains no card.
-
-### n907-icons · v0.0.942 · The painted icons
-Do: Right-click **Aveline (level 1)**'s token and open its status effects (the Token HUD's list).
-Expect: The list shows the painted condition icons, the same as her Effects tab.
-Rev: 1
-
-### n911-color-dark · v0.0.911 · Color on the headings
-Setup: Dark mode.
-Do: Open **Sylwen (level 1)**, an **Orc Warrior** and an **Ogre Chieftain**, on the Actions and Effects tabs.
-Expect: Each Frequency's heading fades from its color, with its line in that color. The name plates are gold for Sylwen, red for the Orc Warrior and violet for the Ogre Chieftain.
-Do: Select Sylwen and look at the HUD.
-Expect: Its headings are colored the same way.
-Do: Use Quick Shots on the Orc Warrior: look at the roll dialog, its chat card and the damage window.
-Expect: The dialog and the card are blue behind Quick Shots; the damage blocks are red (Vigor) or blue (Resolve).
-Do: Roll a Body Save and an Appeal Check.
-Expect: The Save is red, the Check ochre.
-Do: Create a character with **Kineticist** (both Gates), then one with **Witch** (the Magic step).
-Expect: The class name is on gold, Earth ochre, Fire red, and only a chosen Path has color.
-Do: Look back over all of it.
-Expect: All text is easy to read, nothing is cut or moved.
-
 ## 2. Light Mode
 
 ### n935-guitar · v0.0.935 · Guitar on the rolls
@@ -110,14 +94,6 @@ Do: On the second client, turn off Hit and collision sounds, then attack again.
 Expect: The second client is silent.
 Do: Set Roll sounds back to Steel and leather and attack.
 Expect: The sounds are the old ones.
-
-### n934-column · v0.0.934 · Many texts on one token
-Do: On **Aveline (level 1)**, use Shield of Faith on herself.
-Expect: Shield of Faith and its Guard stand one above the other, never on top of each other.
-Do: Select an **Orc Warrior** and switch on Prone, Slowed, Dazed and Weakened quickly in the Token HUD while another client applies damage to it.
-Expect: Each new line pushes the older ones up, and the damage comes before the names still waiting.
-Do: Switch them all off again.
-Expect: The removed names go down in the same way.
 
 ### n934-classic-hit · v0.0.934 · The hit and the numbers in Classic
 Do: With Look on Classic, have **Aveline (level 1)** hit an **Orc Warrior** with Smite and Apply the damage.
@@ -137,39 +113,6 @@ Do: Let a Reaction trigger.
 Expect: Its callout matches the plates.
 Do: Look at a Slash damage roll in Modern, Light.
 Expect: The Slash number is dark grey and easy to read.
-
-### n932-rx-audit · v0.0.932 · The Reactions report after the audit
-Setup: Start a fight with **Aveline (level 1)**, **Durgan** and an **Ogre Chieftain**.
-Do: Have the ogre attack Aveline and pass on Durgan's Shield Wall.
-Expect: The attack's card has no Reactions line.
-Do: Attack again, use Shield of Faith on the damage, then click Undo on the damage card.
-Expect: The report under the damage card says "undone".
-Do: Apply the damage again.
-Expect: This second Apply adds its own report.
-Do: Walk an **Orc Warrior** out of Aveline's reach, use Opportunity Attack and open the report's line.
-Expect: The opened line shows only its steps, with no name, time or trash bar.
-
-### n930-rx-report · v0.0.930 · The Reactions report under the card
-Setup: Start a fight with **Aveline (level 1)**, **Durgan** and an **Ogre Chieftain**. Do one of the steps from a player's client.
-Do: Judge the ogre with Durgan, have the ogre hit Aveline, click Damage and Apply, and use Durgan's Shield of Faith.
-Expect: No separate resolved Reactions card. Under the damage card a purple line reads "1 Reaction" and what Aveline takes.
-Do: Open the purple line.
-Expect: The ogre's attack, Durgan's Shield of Faith with what it took off, and the result.
-Do: Click the step's name.
-Expect: The Action opens.
-Do: Walk an **Orc Warrior** out of Aveline's reach and use Opportunity Attack.
-Expect: The movement's report is a line of its own.
-Do: Click Move back on that line.
-Expect: The orc goes back, the line stays closed and Move back disappears.
-Do: Look at the player's client.
-Expect: The player sees the same reports, and Move back only for their own creature.
-
-### n930-rx-held · v0.0.930 · A Reaction before the attack's roll
-Setup: The fight of n930-rx-report.
-Do: Have the **Ogre Chieftain** use an attack on **Aveline (level 1)** that Durgan can answer with Shield Wall before its roll, and use Shield Wall.
-Expect: While the roll waits, the report is a line of its own.
-Do: Let the roll finish.
-Expect: The report moves under the ogre's attack card and the line is gone.
 
 ### n930-classic-last · v0.0.930 · Classic on the last windows
 Setup: Look on Classic. Do every step in Dark, then again in Light.
@@ -228,17 +171,6 @@ Expect: The HUD has the same buttons in the same places, with nothing cut; a spe
 Do: Set Look back to Modern.
 Expect: Everything is as before, with flat damage icons.
 
-### n924-damage-icons · v0.0.924 · The damage icons
-Setup: Do every step in Dark, then in Light.
-Do: Open **Aveline (level 1)** and her Smite's card.
-Expect: The damage types, the heart and the brain are drawn icons (flat in Modern, painted in Classic), sharp and whole, about 18 px, level with the words. No line is broken, cut or much taller.
-Do: Roll Smite on a target and apply the damage.
-Expect: The same on the cards and buttons. On the result card, the "·" between the Vigor and the Resolve damage is level with the words.
-Do: Give **Kaela (level 1)** a Resistance.
-Expect: The window shows the 12 types, then her sheet shows the one picked. The hammer and the horns can be made out on dark.
-Do: Open an **Ogre Chieftain**'s Builder tab.
-Expect: The same icons, with no line or chip broken.
-
 ### n911-color-light · v0.0.942 · Color on the headings, in light mode
 Do: In Light, open **Sylwen (level 1)** and an **Ogre Chieftain** in the Modern look, then in Dark.
 Expect: The color of the sheet's header runs down to the line under it, with no strip of page between them.
@@ -259,56 +191,6 @@ Expect: Everything follows without reopening, except Durgan's.
 Rev: 5
 
 ## 3. Terrain, Ruler & Walls
-
-### n933-ah-eyes · v0.0.933 · The Area height window sees what your token sees
-Setup: On a player's client, **Kaela (level 1)** by a wall, an **Orc Warrior** in the open and a **Goblin Sneak** behind the wall.
-Do: Select Kaela and open Area height (2d12 Tools).
-Expect: The orc is on both maps. The squares behind the wall are dark and nothing says a goblin is there.
-Do: Walk Kaela past the wall's end.
-Expect: The window changes at once, and the goblin appears when she can see it. If she only hears it, it is a "?" named "Heard".
-Do: Open a door in the wall.
-Expect: The window changes at once again.
-
-### n933-ah-hit · v0.0.933 · Who is hit, on the map and from the side
-Setup: **Kaela (level 1)** selected and Area height open, with an **Orc Warrior** at elevation 3 squares and an **Ogre Chieftain** on the ground.
-Do: Drag the area in the top map, press E and Q, then drag it in the side view.
-Expect: The list and the marks change while you drag.
-Do: Click the orc in the list, then Center.
-Expect: The side view's cut moves to the orc's row.
-Do: Try Emanation on the orc, then a Line.
-Expect: The Emanation takes the orc's height; the Line starts at Kaela. No target or area appears on the map from the window.
-Do: Place Blood Bloom at the same spot and height.
-Expect: It targets the same creatures the window listed.
-
-### n933-ah-wall · v0.0.933 · Behind a wall
-Do: With **Kaela (level 1)** selected, drag the area behind a wall.
-Expect: Red, "No Line of Effect to the Point of Origin.", and nobody listed.
-Do: Put it on her side, by the end of a short wall that an **Orc Warrior** stands behind but that Kaela can see around.
-Expect: The orc is "Blocked".
-
-### n933-ah-gm · v0.0.933 · The GM's window and its Snapshot
-Do: As GM, with no token selected, open Area height near a **Goblin Sneak** hidden from the players and an **Orc Warrior** they see.
-Expect: The window says "Seen by the GM: everyone." and shows both.
-Do: Press Snapshot.
-Expect: The chat picture shows the orc and not the goblin, and its Hit line doesn't name the goblin.
-
-### n931-area-height · v0.0.931 · Raising an area while placing it
-Setup: In combat, an **Orc Warrior** at elevation 3 squares, with a **Goblin Sneak** on the ground 2 squares from it.
-Do: With **Kaela (level 1)** use Blood Bloom and aim between them.
-Expect: The side view sits over the bar and says who is Hit, Above or Below, and the Distance.
-Do: Press E three times, then Q, then the bar's two buttons.
-Expect: The filled squares shrink as it goes up, inside a dashed edge, and the side view changes at once. Q and E do nothing else in Foundry meanwhile.
-Do: Place it.
-Expect: The attack targets exactly those marked Hit.
-
-### n931-area-wall · v0.0.931 · Line of Effect to the Point of Origin
-Setup: **Kaela (level 1)** next to a wall.
-Do: Aim Blood Bloom behind the wall and click.
-Expect: Red, "No Line of Effect to the Point of Origin.", and the click places nothing.
-Do: Aim at a corner on her side and click.
-Expect: It places.
-Do: Repeat with her Leaning at the wall's end.
-Expect: She can also place where her Leaning corner reaches.
 
 ### n931-area-unseen · v0.0.931 · No hint of an unseen creature
 Setup: On a player's client, **Kaela (level 1)**, a **Goblin Sneak** the player can't see and an **Orc Warrior** they can.
