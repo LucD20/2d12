@@ -6,6 +6,10 @@ Current version: **v0.0.920**. Tests: `node tools/tests/run.mjs` (600 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE ORDER AS A HUD TAB (Lucas, 2026-12-23: "an alternative initiative view [...] in the situational bar space, as a new tab"; mockup only, `pack-init-tab`)
+
+- [ ] **The turn order as a third tab of the HUD's right pane ("Order"), the top strip gone for the players who choose it (a client setting `turnOrder`: strip | tab).** Three designs drawn (`foundry/mockups/init-tab/README.md`: A the list, B the plates small, C acting plus up next; both looks, dark and light). Waiting on Lucas's answers I1 to I8; nothing built. What the system would need: the README's last section.
+
 ## THE CLASS PAGES' SYNC (the book merged into main 2026-12-23 from `pack-kineticist-doc`; Foundry follows in its own pack)
 
 - [ ] **The audit's card wording (2026-12-23):** `tools/party1-playtest.mjs` still has the old text of Through the Press, Brutish Grip, Living Stone, Feed on Misery, Weapon Infusion and "Fighter Feature". Dirty Fighting, Cheap Distraction (Dazed without a duration), Take Aim and Ricochet come from the book's JSON: they ship with the next version. "Power vs. Instinct DC" needs `vsKey` (`tools/cardgen.mjs`) to accept "<Attribute> DC" first (Harrying Shot, Needling Word, Sweep the Legs).
