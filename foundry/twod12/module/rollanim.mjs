@@ -11,6 +11,7 @@ import { TWOD12 } from "./config.mjs";
 import { renderTokenPings } from "./triggerfx.mjs";
 import { playRollCue } from "./rollaudio.mjs";
 import { trace } from "./trace.mjs";
+import { classicOn } from "./classicfx.mjs";
 
 const F = "twod12";
 const SOCKET = "system.twod12";
@@ -405,7 +406,7 @@ function spawnFlyingNumber(fromPt, toRect, text, run) {
     const start = performance.now();
     function frame(now) {
       if (run.skip || run.cancelled) { el.remove(); return resolve(); }
-      const p = Math.min(1, (now - start) / dur);
+      const p0 = Math.min(1, (now - start) / dur), p = classicOn() && p0 < 1 ? Math.floor(p0 * 4) / 4 : p0;   // v0.0.934: Classic: 4 held places, no glide
       const ease = 1 - Math.pow(1 - p, 3);
       const arc = Math.sin(p * Math.PI) * -20;
       el.style.transform = `translate(calc(-50% + ${dx * ease}px), calc(-50% + ${dy * ease + arc}px)) scale(${1.15 - 0.15 * p})`;
@@ -841,7 +842,8 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false, messageId = null, u
   const tiles = dmgAnim.components.map((c) => {
     const tile = document.createElement("div");
     tile.className = "ra-dmg-tile";
-    tile.style.setProperty("--dc", c.color || "#efe6d5");
+    tile.style.setProperty("--dc-d", c.color || "#efe6d5");
+    if (TWOD12.subtypeInk?.[c.sub]) tile.style.setProperty("--dc-l", TWOD12.subtypeInk[c.sub]);   // v0.0.934: the light theme's own ink (Slash was pale grey on cream)
 
     const head = document.createElement("div");
     head.className = "ra-dmg-head";

@@ -977,6 +977,7 @@
   gap: 10px;
 }
 .twod12-rollanim-layer .ra-dmg-tile {
+  --dc: var(--dc-d);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -993,6 +994,7 @@
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
+.theme-light .twod12-rollanim-layer .ra-dmg-tile { --dc: var(--dc-l, var(--ui-ink)); }
 .twod12-rollanim-layer .ra-dmg-tile.pop { animation: raPulse 170ms ease-out; }
 .twod12-rollanim-layer .ra-dmg-tile.boom {
   border-top-color: var(--ui-crit-border);
@@ -1253,8 +1255,8 @@
   .twod12-rollanim-layer *,
   .twod12-trig-feed *,
   .twod12-trig-fx * {
-    animation: none;
-    transition: none;
+    animation: none !important;   /* Classic's held pictures too (look-classic.css, 36) */
+    transition: none !important;
   }
 }
 

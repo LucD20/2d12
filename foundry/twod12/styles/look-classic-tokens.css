@@ -155,3 +155,8 @@ html.look-classic {
 }
 html.look-classic, html.look-classic .theme-dark { --clr-vig-strap: #f4a79a; --clr-res-strap: #a9c4ff; --clr-side-ink: #efe6d5; --clr-side-ink-2: #cdbd9f; --clr-boon-plate: #a9c8ff; --clr-bane-plate: #f2a394; }
 html.look-classic .theme-light { --clr-vig-strap: #8c1f17; --clr-res-strap: #1c3a93; --clr-side-ink: #2a1c10; --clr-side-ink-2: #4a3a26; --clr-boon-plate: #1c3a93; --clr-bane-plate: #8c1f17; }
+/* v0.0.934: the tally and the callouts over the map (look-classic.css, 36) */
+html.look-classic, html.look-classic .theme-dark { --clr-fx-t1: #f2a394; --clr-fx-t2: #9fd8a4; --clr-fx-t3: #a9c8ff; --clr-fx-rx: #cba8e0; --clr-fx-gold: #e8b53a; --clr-fx-num-sh: 0 1px 0 #000; }
+html.look-classic .theme-light { --clr-fx-t1: #8c1f17; --clr-fx-t2: #1f5a2b; --clr-fx-t3: #1c3a93; --clr-fx-rx: #523466; --clr-fx-gold: #5a3a08; --clr-fx-num-sh: 0 1px 0 #fff; }
+html.look-classic { --clr-fx-ping: #e2402f; --clr-fx-half: conic-gradient(#000 25%, transparent 0 50%, #000 0 75%, transparent 0) 0 0 / 4px 4px; --clr-fx-quarter: conic-gradient(#000 25%, transparent 0) 0 0 / 4px 4px;
+  --clr-fx-rim: 0 0 0 1px var(--cl-edge), 0 0 0 3px var(--cl-brz), 0 0 0 4px var(--cl-edge), 3px 5px 0 4px var(--cl-drop); }

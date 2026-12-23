@@ -9,7 +9,7 @@ globalThis.foundry = { utils: { deepClone: o => JSON.parse(JSON.stringify(o)), h
 globalThis.game = { settings: { get: (s, k) => settings[k], register() {} }, user: { isGM: false } };
 globalThis.canvas = { interface: { createScrollingText: (origin, text, opts) => shown.push({ at: origin.x + "," + origin.y, text, fill: opts.fill, anchor: opts.anchor, direction: opts.direction }) } };
 const F = await import(ROOTURL + "module/floattext.mjs");
-F.timing.stagger = 0;
+
 F.registerFloatText();
 const token = (visible = true) => ({ center: { x: 100, y: 200 }, visible, document: { hidden: false } });
 const mkActor = (damage, tokens = [token()]) => ({ system: { damage }, getActiveTokens: () => tokens });
