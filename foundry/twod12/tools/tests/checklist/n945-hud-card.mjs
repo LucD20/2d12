@@ -27,9 +27,9 @@ check("a second Overcast line starts a new line in both looks (the stylesheet; C
 // every spell of the compendium: what holds for Blood Bloom holds for each (a line a "+N Surge")
 const bad = [], more = [];
 for (const it of [...K.raw.actions].filter(i => (i.system?.traits ?? []).includes("spell"))) {
-  const text = (it.system.linesAfter ?? []).find(l => /^overcast$/i.test(l.label))?.text ?? "", rows = MG.overcastRows(text), n = (text.match(/\+\s*\d+\s*Surge\s*:/gi) ?? []).length;
+  const ov = it.system.overcast ?? {}, rows = MG.overcastRows(it), n = (ov.stretches ?? []).length;
   if (n > 1) more.push(it.name);
-  if (rows.some(r => (r.match(/\+\s*\d+\s*Surge\s*:/gi) ?? []).length > 1) || rows.filter(r => /^\+\s*\d+\s*Surge\s*:/i.test(r)).length !== n) bad.push(it.name);
+  if (rows.length !== n + (ov.school?.length ? 1 : 0) || rows.some(r => (r.match(/\+\s*\d+\s*Surge\s*:/gi) ?? []).length > 1)) bad.push(it.name);
 }
 check(`every spell in the compendium: each "+N Surge" starts its own line (${more.length} have several)`, !bad.length, bad);
 const spells = tirza.itemTypes.action.filter(i => i.system.traits.has("spell")).map(i => i.name), wrong = [];

@@ -2,7 +2,7 @@ import { runDamageTriggers } from "./triggers.mjs";
 import { logDamage } from "./damagelog.mjs";
 import { targetLine } from "./actions.mjs";
 import { esc } from "./roll.mjs";
-import { applyEffects, originInfo, applyCondition, applyBoonEffect } from "./effects.mjs";
+import { applyEffects, originInfo, echoRounds, applyCondition, applyBoonEffect } from "./effects.mjs";
 import { absorbGuard, absorbGuardIgnoring, guardBefore, guardAfter, guardIgnoreN, guardIgnoredLabel } from "./guard.mjs";
 import { sysLine } from "./sysmsg.mjs";
 const SOCKET = "system.twod12";
@@ -340,7 +340,7 @@ async function runAfterDamage(f, targets) {
 
 /** v0.0.742 (the Effects engine, Stage 6): the origin a damage card's effects are applied with, and their context (the card's Action, the Tier, its
  *  AP and traits when the card kept them). oneTier: the Tier all the creatures got, else 0; tierOf: one creature's (a row, else a target). */
-const cardOrigin = (f, tier) => ({ ...originInfo(f.originUuid), srcName: f.name ?? "", escalation: !!f.escalation, ...(Number.isFinite(f.originMod) ? { mod: f.originMod } : {}),
+const cardOrigin = (f, tier) => ({ ...originInfo(f.originUuid), ...echoRounds(f.echo), srcName: f.name ?? "", escalation: !!f.escalation, ...(Number.isFinite(f.originMod) ? { mod: f.originMod } : {}),
   cause: { actionName: f.name ?? "", tier: Number(tier) || 0, ap: f.ap ?? null, traits: [...(f.traits ?? [])] } });
 const oneTier = list => { const ts = [...new Set((list ?? []).map(t => Number(t?.tier) || 0))]; return ts.length === 1 ? ts[0] : 0; };
 const tierOf = (f, uuid) => Number((f?.rows ?? []).find(r => r.uuid === uuid)?.tier ?? (f?.targets ?? []).find(t => t.uuid === uuid)?.tier) || 0;

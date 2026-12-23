@@ -14,15 +14,15 @@ import { cleanLabel, versionButtons } from "./cardview.mjs";
 import { versionCardLines } from "./cardlines.mjs";   // Pack CARD-ONE step 3
 import { scopeOfId } from "./rolldlg.mjs";   // P1b: the scope of a modifier id
 import { mapGate, inEncounter, escalationOf } from "./escalation.mjs";   // v0.0.854: the target's side, for the willing chip
-import { actorMagicRanks, formatSpellRanks, isSpellAction, overcastOfAction, parseSpellRanksFull, spellEligibility, stretchGives, stretchTiers, classMagicPlan } from "./magic.mjs";
+import { actorMagicRanks, formatSpellRanks, isSpellAction, overcastOfAction, parseSpellRanksFull, spellEligibility, classMagicPlan } from "./magic.mjs";
 import { plainEnrichers } from "./sheetmodel.mjs";
 import { stretchCap } from "./roundrules.mjs";
 import { overcastRanks } from "./rulequery.mjs";   // v0.0.939
-/** v0.0.945 (Lucas: Blood Bloom's stretch showed "@Condition[bleed"): a spell's Overcast with each text's buttons drawn (html), the Tiers it adds to and what it gives them. */
+/** v0.0.945 (Lucas: Blood Bloom's stretch showed "@Condition[bleed"): a spell's Overcast with each text's buttons drawn (html), and what it gives its Tiers drawn (givesHtml). */
 async function drawnOvercast(item) {
   const ov = overcastOfAction(item), TE = foundry.applications?.ux?.TextEditor?.implementation;
   const draw = async t => { try { return highlightText(await TE.enrichHTML(t, { relativeTo: item })); } catch (e) { return esc(plainEnrichers(t)); } };
-  return { ...ov, path: await Promise.all(ov.path.map(async p => { const g = stretchGives(p.text); return { ...p, html: await draw(p.text), tiers: stretchTiers(p.text), gives: g ? await draw(g) : "" }; })) };
+  return { ...ov, path: await Promise.all(ov.path.map(async p => ({ ...p, html: await draw(p.text), givesHtml: p.gives ? await draw(p.gives) : "" }))) };
 }
 /** Pure but for the map's side (v0.0.854): the "Willing target (Favored)" chip of each target that is the roller, its ally, or Unconscious. */
 export function willingChips(actor, creatures, c = {}) {

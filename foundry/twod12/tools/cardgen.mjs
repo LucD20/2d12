@@ -221,11 +221,12 @@ export function cardSystem(c, resolve = s => s) {
   { const sg = Number(c.surgeCost ?? String(c.cost ?? "").match(/(\d+)\s*Surge\b/i)?.[1] ?? 0); if (sg > 0) for (const d of sys.versions) d.surge = sg; }
   if (c.flavor) sys.flavor = c.flavor;
   // v0.0.411 (pack F2, the card's look): a Structure card's labeled lines and Special, for the card (its prose stays the description for the other surfaces)
-  if (c.structure) { sys.structure = true; if (c.lines?.length) sys.lines = c.lines.map(l => ({ label: l.label, text: resolve(fxText(l.text)) })); if (c.notes) sys.special = resolve(fxText(c.notes)); if (c.linesAfter?.length) sys.linesAfter = c.linesAfter.map(l => ({ label: l.label, text: resolve(fxText(l.text)) })); }   // v0.0.604: linesAfter (Overcast)
+  if (c.structure) { sys.structure = true; if (c.lines?.length) sys.lines = c.lines.map(l => ({ label: l.label, text: resolve(fxText(l.text)) })); if (c.notes) sys.special = resolve(fxText(c.notes)); }
   // v0.0.429 (CARD-ONE step 6): a Basic Action's rules and notes are its Special lines on the card, as the book draws them (Weapon Attack's above
   // the roll, Steel Yourself's at the end); its description keeps them for the other surfaces
   else if (c.category === "Basic Action") { if (c.rules) sys.lines = [{ label: "Special", text: resolve(fxText(c.rules)) }]; if (c.notes) sys.special = resolve(fxText(c.notes)); }
   if (c.foundry?.rules) { sys.rules = JSON.parse(resolve(JSON.stringify(c.foundry.rules))); }
+  if (c.overcast) sys.overcast = { school: [...(c.overcast.school ?? [])], stretches: (c.overcast.stretches ?? []).map(x => ({ surge: x.surge, text: resolve(fxText(x.text)), tiers: [...(x.tiers ?? [])], gives: x.gives ? resolve(fxText(x.gives)) : "" })) };   // v0.0.952
   for (const k of ["weaponUse", "weaponNeeds", "noOffhandBane", "automation", "automationNote", "marksTarget", "markKind", "reactionUse", "basicAttack", "basicRating", "modifiers", "reactsTo", "heldDamage", "disruptsMove", "heldEffects", "reqFlank", "engagedOk", "bloodRelease", "chainStops"]) if (c.foundry?.[k] !== undefined) sys[k] = c.foundry[k];   // v0.0.783: chainStops, a [Chain] Action's stop (a when list)
   if (sys.noOffhandBane === undefined && /don't take the off-hand Bane/i.test(String(sys.special ?? ""))) sys.noOffhandBane = true;
   return sys;

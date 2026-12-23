@@ -43,12 +43,19 @@
     {
      "label": "Bloodied",
      "text": "On a Tier 3, the target also gains Lingering [V] 1d4 Fi (Bo/In)."
-    },
-    {
-     "label": "Overcast",
-     "text": "Carry. **+1 Surge:** another creature within 6 sq. of you and 2 squares of the target is also a target (the same roll)."
     }
    ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "another creature within 6 sq. of you and 2 squares of the target is also a target (the same roll)."
+     }
+    ]
+   },
    "foundry": {
     "img": "icons/svg/fire.svg",
     "folder": "Spells",
@@ -123,12 +130,21 @@
     {
      "label": "Special",
      "text": "When you use Burning Ground again, your earlier one ends; a creature it already affected this turn-cycle isn't affected again."
-    },
-    {
-     "label": "Overcast",
-     "text": "Carry, Echo, Safe. **+1 Surge:** a creature the fire affects also gains Lingering [V] 1d4 Fi (Bo/In)."
     }
-   ]
+   ],
+   "overcast": {
+    "school": [
+     "carry",
+     "echo",
+     "safe"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "a creature the fire affects also gains Lingering [V] 1d4 Fi (Bo/In)."
+     }
+    ]
+   }
   },
   {
    "name": "Cinder Stride",
@@ -148,12 +164,14 @@
     {
      "label": "Effect",
      "text": "You [[Advance]]; your [[Trail]] is Hazardous Terrain for 2 rounds [HT: Entering, Turn]: [V] 2 Fi. You gain **Cinder Mantle** (1 round): Guard equal to 2 + your Power Modifier, and Fire Resistance equal to 2 + your Power Modifier while that Guard lasts. If you already have a higher Guard, the Resistance ends once you have lost as much Guard as the Mantle gave. If you gain a higher Guard than your current Guard from another effect while the Mantle lasts, the Resistance ends."
-    },
-    {
-     "label": "Overcast",
-     "text": "Echo, Safe."
     }
    ],
+   "overcast": {
+    "school": [
+     "echo",
+     "safe"
+    ]
+   },
    "foundry": {
     "img": "icons/svg/fire.svg",
     "folder": "Spells",

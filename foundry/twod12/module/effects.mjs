@@ -43,6 +43,9 @@ export function originInfo(actorUuid) {
   return { actorUuid, combatantId: comb?.id ?? "", slot: comb?.initiative ?? null, anchorCombatantId: cur?.id ?? comb?.id ?? "", anchorSlot: cur?.initiative ?? comb?.initiative ?? null, round: c?.round ?? null, turn: c?.turn ?? null };
 }
 
+/** Pure (v0.0.952; book, Overcast, Echo): the origin's part that gives what is applied more rounds; {}: none. */
+export const echoRounds = n => (Math.trunc(Number(n)) > 0 ? { extraRounds: Math.trunc(Number(n)) } : {});
+
 /** The trait and Attribute slugs a rule's `when` names (its terms, inside an or). */
 const namedSlugs = (when, out = new Set()) => {
   for (const t of when ?? []) {
@@ -113,7 +116,7 @@ export async function applyBoonEffect(actor, cfg, origin) {
   const what = traits.length ? traits.map(t => TWOD12.traits[t] ?? t).join(" ") : "Roll";
   const bb = bbKey(cfg.bb);   // v0.0.301 (PACK BB): a named one; v0.0.780: "1 Bane (Pressure)", the name after the amount
   const name = cfg.name || `${bbAmount(Math.abs(n), bb, n < 0 ? "Bane" : "Boon")} on the next ${what}`;
-  const d = Number(cfg.rounds) > 0 ? { until: "rounds", rounds: Number(cfg.rounds) } : { until: "endOfTurn", rounds: 1 };
+  const d = Number(cfg.rounds) > 0 ? { until: "rounds", rounds: Number(cfg.rounds) + (Number(origin?.extraRounds) || 0) } : { until: "endOfTurn", rounds: 1 };
   const own = combatantOf(actor);
   // v0.0.750 (stage 5): the new shapes (a `when` of its traits; Ends: theyRoll, their next roll of any kind, or theyUseAction with its traits)
   const tw = traits.map(t => `action:trait:${toSlug("trait", t)}`);

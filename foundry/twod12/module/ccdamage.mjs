@@ -88,7 +88,7 @@ export function dmgModel(s) {
  * Post a damage message. groups: [{ tier, crit, comps, fx, riders (HTML) }]; targets: [{ uuid, name, tier, crit, g (its group) }].
  * comps: [{ pool, sub, nl, total, formula, dice, kind, src, emp, label }]. The old flags (dmgCard / damage) stay for the modules that read them.
  */
-export async function postCcDamage({ actor = null, title, groups, targets = [], nl = false, originUuid = "", originMod = null, after = "", areaPoint = null, strike = false, ignoresGuard = false, igTraits = null, srcId = "", rolls = [], escalation = false, note = "", noNl = false, save = false, into = null, replace = false, fresh = false, lines = null, traits = [], logAt = null, extras = [], ap = null, indirect = false, actLog = "" }) {
+export async function postCcDamage({ actor = null, title, groups, targets = [], nl = false, originUuid = "", originMod = null, after = "", areaPoint = null, strike = false, ignoresGuard = false, igTraits = null, srcId = "", rolls = [], escalation = false, note = "", noNl = false, save = false, into = null, replace = false, fresh = false, lines = null, traits = [], logAt = null, extras = [], ap = null, echo = 0, indirect = false, actLog = "" }) {
   // v0.0.613 (playtest 24, B14: "? 0/1" in the Encounter Log's exploding dice, a damage line with no creature): a card posted for a creature
   // with no origin uuid of its own (a Save card whose chip named no actor, a Lingering or a Zone whose origin was not kept) takes that creature's
   if (!originUuid && actor?.uuid) originUuid = actor.uuid;   // v0.0.604: traits, the source Action's (Unburnt; v0.0.612: a `value` rule's `own`, rulequery.mjs resistRulesFor)   // v0.0.315: note (a short line, no ↳ box: Bleed's Save), noNl (no Lethal tag)
@@ -102,7 +102,7 @@ export async function postCcDamage({ actor = null, title, groups, targets = [], 
     return { uuid: t.uuid, name: t.name, tier: t.tier ?? groups[g]?.tier ?? 0, crit: !!t.crit, g, mods: p.mods, choice: p.choice, applied: null, pre, ...(ig ? { ig } : {}) };
   });
   const gs = groups.map((g, i) => ({ conds: g.conds ?? [], move: g.move ?? "", tier: g.tier ?? 0, crit: !!g.crit, comps: g.comps.map(c => ({ pool: c.pool || "B", sub: c.sub ?? "", nl: c.nl, total: Number(c.total) || 0, formula: c.formula ?? "", dice: c.dice ?? [], kind: c.kind ?? "", src: c.src ?? "", emp: c.emp ?? 0, label: c.label ?? "" })), fx: g.fx ?? [], riders: g.riders ?? [], rows: rows.map((r, k) => (r.g === i ? k : -1)).filter(k => k >= 0) }));
-  const state = { name: title, nl: !!nl, groups: gs, rows, originUuid, originMod, after, areaPoint, strike: !!strike, indirect: !!indirect, ...(ignoresGuard ? { ignoresGuard: true } : {}), ...(igTraits ? { igTraits: [...igTraits] } : {}), srcId, escalation: !!escalation, note, noNl: !!noNl, save: !!save, traits: [...(traits ?? [])], ...(Number.isFinite(Number(ap)) && ap !== null && ap !== "" ? { ap: Number(ap) } : {}), ...(extras?.length ? { extras: [...extras] } : {}), ...(logAt ? { logAt } : {}), ...(actLog ? { actLog } : {}), lines: lines && Object.values(lines).some(x => String(x ?? "").trim()) ? { ...lines } : null };   // v0.0.334: save: from a Save Action (its chain runs on the Tiers the damage landed: 1 and 2)
+  const state = { name: title, nl: !!nl, groups: gs, rows, originUuid, originMod, after, areaPoint, strike: !!strike, indirect: !!indirect, ...(ignoresGuard ? { ignoresGuard: true } : {}), ...(igTraits ? { igTraits: [...igTraits] } : {}), srcId, escalation: !!escalation, note, noNl: !!noNl, save: !!save, traits: [...(traits ?? [])], ...(Number.isFinite(Number(ap)) && ap !== null && ap !== "" ? { ap: Number(ap) } : {}), ...(Number(echo) > 0 ? { echo: Number(echo) } : {}), ...(extras?.length ? { extras: [...extras] } : {}), ...(logAt ? { logAt } : {}), ...(actLog ? { actLog } : {}), lines: lines && Object.values(lines).some(x => String(x ?? "").trim()) ? { ...lines } : null };   // v0.0.334: save: from a Save Action (its chain runs on the Tiers the damage landed: 1 and 2)
   const first = gs[0];
   let da = null;
   if (rolls?.length && first?.comps?.length) {
@@ -117,7 +117,7 @@ export async function postCcDamage({ actor = null, title, groups, targets = [], 
     msg = await ChatMessage.create({
       speaker: ChatMessage.getSpeaker(actor ? { actor } : {}), rolls, content: CC.cardContent(dmgModel(state)),
       flags: { [F]: { ...(da ? { dmgAnim: da } : {}), ccDmg: state, cc: dmgModel(state), damage: (first?.comps ?? []).map(c => ({ pool: c.pool, subtype: c.sub, total: c.total, formula: c.formula, nonlethal: c.nl })),
-        dmgCard: { comps: first?.comps ?? [], targets: targets.map(t => ({ uuid: t.uuid, name: t.name, tier: t.tier, crit: !!t.crit })), name: title, fx: first?.fx ?? [], originUuid, originMod, after, areaPoint, strike: !!strike, traits: [...(traits ?? [])], ...(state.ap !== undefined ? { ap: state.ap } : {}) } } }
+        dmgCard: { comps: first?.comps ?? [], targets: targets.map(t => ({ uuid: t.uuid, name: t.name, tier: t.tier, crit: !!t.crit })), name: title, fx: first?.fx ?? [], originUuid, originMod, after, areaPoint, strike: !!strike, traits: [...(traits ?? [])], ...(state.ap !== undefined ? { ap: state.ap } : {}), ...(state.echo ? { echo: state.echo } : {}) } } }
     });
   }
   if (msg && autoApplyEnabled()) await autoApplyDamageCard(msg);
@@ -265,9 +265,9 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "
   if (sys.isMinion) { const R = await import("./roundrules.mjs"), ms = R.minionState({ max: sys.ticksMax ?? sys.pool, lost: bd + md, by: took.ticks ? `${a.B > 0 ? "B" : ""}${a.M > 0 ? "M" : ""}` : sys.tickBy }); bl = ms.bloodied; st = ms.strained; }
   const landed = CC.riderLands(a.B + a.M);
   const firstTime = !r.applied?.ridersDone;
-  const origin = { ...(await import("./effects.mjs")).originInfo(s.originUuid), srcName: s.name ?? "", escalation: !!s.escalation, ...(Number.isFinite(s.originMod) ? { mod: s.originMod } : {}), ...(s.traits?.length ? { traits: [...s.traits] } : {}),
-    cause: { actionName: s.name ?? "", tier: Number(r.tier) || 0, ap: s.ap ?? null, traits: [...(s.traits ?? [])] } };   // v0.0.742: the context of what it gives (this row's Tier)   // v0.0.612: the source Action's traits stay on the effects it gives (a Lingering's own damage: Unburnt)
   const E = await import("./effects.mjs");
+  const origin = { ...E.originInfo(s.originUuid), ...E.echoRounds(s.echo), srcName: s.name ?? "", escalation: !!s.escalation, ...(Number.isFinite(s.originMod) ? { mod: s.originMod } : {}), ...(s.traits?.length ? { traits: [...s.traits] } : {}),
+    cause: { actionName: s.name ?? "", tier: Number(r.tier) || 0, ap: s.ap ?? null, traits: [...(s.traits ?? [])] } };   // v0.0.742: the context of what it gives (this row's Tier)   // v0.0.612: the source Action's traits stay on the effects it gives (a Lingering's own damage: Unburnt)
   const rawPre = (await import("./share.mjs")).groupComps(comps, factor).reduce((sum, g) => sum + g.total, 0);   // v0.0.797: each subtype halved on its own
   let dmgLogId = "";
   if (took.B + took.M > 0 || rawPre > 0) {
@@ -308,7 +308,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "
     if (landed && (g.conds ?? []).length) {
       const { applyConditionChip } = await import("./inline.mjs");
       let user = null; try { const d = s.originUuid ? await fromUuid(s.originUuid) : null; user = d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { user = null; }
-      for (const chip of g.conds) { try { await applyConditionChip(chip, { targets: [{ uuid: r.uuid, name: r.name, crit: !!r.crit }], actor: user, attrVal: Number.isFinite(s.originMod) ? s.originMod : null, cause: origin.cause }); } catch (e) { console.warn("twod12 | a Tier's condition", chip, e); } }
+      for (const chip of g.conds) { try { await applyConditionChip(chip, { targets: [{ uuid: r.uuid, name: r.name, crit: !!r.crit }], actor: user, attrVal: Number.isFinite(s.originMod) ? s.originMod : null, cause: origin.cause, echo: s.echo ?? 0 }); } catch (e) { console.warn("twod12 | a Tier's condition", chip, e); } }
     }
     // v0.0.440 (Lucas, checklist: Seizing Cut "didn't slide automatically"): the Tier's forced movement, then the conditions written after it
     if (landed && g.move) {
@@ -358,14 +358,14 @@ async function runChainIn(s, idx, msg = null) {
       for (const t of texts) {
         try { (await import("./enclog.mjs")).logStateChange(a, a?.system?.bloodied ? "Bloodied" : "Strained", { cardLine: `${s.name}: ${String(t).replace(/@\w+\[[^\]]*\](\{([^}]*)\})?/g, (_, __, l) => l ?? "").trim()}`, line: true }); } catch (e) { /* no log */ }   // v0.0.582: the card's line, not a new state
         if (isMoveAddLine(t)) continue;   // already folded into the Tier's single forced movement in applyRow
-        try { await runAfter(t, { save: !!s.save, actor: user, targets: [{ uuid: r.uuid, name: r.name, tier: r.tier, crit: !!r.crit, comps: s.groups?.[r.g]?.comps ?? [], factor: Number(r.applied?.factor) || 1 }], attrVal: Number.isFinite(s.originMod) ? s.originMod : null, message: msg }); }
+        try { await runAfter(t, { save: !!s.save, actor: user, targets: [{ uuid: r.uuid, name: r.name, tier: r.tier, crit: !!r.crit, comps: s.groups?.[r.g]?.comps ?? [], factor: Number(r.applied?.factor) || 1 }], attrVal: Number.isFinite(s.originMod) ? s.originMod : null, message: msg, echo: s.echo ?? 0 }); }
         catch (e) { console.warn("twod12 | a Bloodied / Strained line", e); }
       }
     }
   }
   if (!s.after || !afterList.length) return;
   // pack TALENTS-PT: each target's damage as dealt (its group's components and the factor applied: Ricochet's half, bounce.mjs)
-  await runAfter(s.after, { save: !!s.save, actor: actor?.documentName === "Actor" ? actor : (actor?.actor ?? null), targets: afterList.map(r => ({ uuid: r.uuid, name: r.name, tier: r.tier, crit: !!r.crit, comps: s.groups?.[r.g]?.comps ?? [], factor: Number(r.applied?.factor) || 1 })), attrVal: Number.isFinite(s.originMod) ? s.originMod : null, areaPoint: s.areaPoint ?? null, message: msg });
+  await runAfter(s.after, { save: !!s.save, actor: actor?.documentName === "Actor" ? actor : (actor?.actor ?? null), targets: afterList.map(r => ({ uuid: r.uuid, name: r.name, tier: r.tier, crit: !!r.crit, comps: s.groups?.[r.g]?.comps ?? [], factor: Number(r.applied?.factor) || 1 })), attrVal: Number.isFinite(s.originMod) ? s.originMod : null, areaPoint: s.areaPoint ?? null, message: msg, echo: s.echo ?? 0 });
 }
 async function lockSource(s) {
   const src = s.srcId ? game.messages.get(s.srcId) : null;

@@ -19,6 +19,8 @@ The card's parts were decided with Lucas in `card-structure.md` ("THE STRUCTURE,
 
 A Structure card: `name`; `category`, `level` (data, never printed); `flavor`; `traits`; `escalation`; `frequency`; `cost` (the bar's text, ready: `2 AP`, `1 or 2 AP`, `1R`, `Passive`); `distance`, `area`, `target`; `body` (the labeled lines in play order: `[{ "label": "Effect", "text": "..." }]`; a label is a field, never typed into the sentence); `blocks` (one per Version or Mode: `heading` ("1 AP", or the Mode's name), `traits` (only the ones that block has), `distance`, `target`, `body`).
 
+A spell's Overcast is data, never a body line (v0.0.952): `overcast: { school: ["carry", "echo", "safe"], stretches: [{ surge, text, tiers, gives }] }`. `text` is the words after "+N Surge:"; `tiers` and `gives` only when it adds something to a Tier (`gives` repeats that part of the text word for word). `cards.py overcast_text` writes the line, last on the card.
+
 **An old card is adapted** (`cards.py structure()`), its words unchanged:
 - cost, Frequency, Escalation, Flavor, traits, Distance, Area, Target: the bar ("1, 2 or 3 AP", "1 or 2R"), the Flavor, the traits line, the grid (a slash value, "2 / 3 Burst", stays as written).
 - `requirements` → Requirement, `prerequisites` → Prerequisite, `interrupt` / `trigger` / `setup` → their labels, `rules` → Special (after the Setup), `notes` → Special (last).

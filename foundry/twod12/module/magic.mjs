@@ -1,5 +1,5 @@
 // v0.0.898: Pure magic rank & Overcast engine (book/rules-src/10-magic.md).
-// Parses spell rank strings ("Fire 1 • Evocation 1"), Overcast prose lines ("Carry, Echo, Safe. **+1 Surge:** ..."),
+// Parses spell rank strings ("Fire 1 • Evocation 1"), reads a spell's Overcast (system.overcast: data since v0.0.952),
 // computes rank eligibility & stretch slots, shifts Carry distances/range bands, and defines class magic allowances.
 import { TWOD12 } from "./config.mjs";
 import { rankOfMastery } from "./roundrules.mjs";
@@ -48,49 +48,24 @@ export function formatSpellRanks(ranks) {
   return [...(r.paths ?? []), ...(r.schools ?? [])].map(x => `${x.label} ${x.rank}`).join(" · ");
 }
 
-/** Pure: parses a spell's Overcast line text ("Carry, Echo, Safe. **+1 Surge:** ...") into { school: ["carry",...], path: [{ id, surge, text }] }. */
-export function parseOvercast(text) {
-  const src = String(text ?? "").trim();
-  if (!src) return { school: [], path: [] };
-  const school = [];
-  // Extract standard School stretches from the text before the first "+N Surge:" (or whole string if none)
-  const firstPathIdx = src.search(/(?:\*\*)?\+\s*\d+\s*Surge\s*:/i);
-  const head = firstPathIdx >= 0 ? src.slice(0, firstPathIdx) : src;
-  for (const k of ["carry", "echo", "safe"]) {
-    if (new RegExp(`\\b${k}\\b`, "i").test(head)) school.push(k);
-  }
-  const path = [];
-  if (firstPathIdx >= 0) {
-    const tail = src.slice(firstPathIdx);
-    const re = /(?:\*\*)?\+\s*(\d+)\s*Surge\s*:(?:\*\*)?\s*([\s\S]*?)(?=(?:\*\*)?\+\s*\d+\s*Surge\s*:|$)/gi;
-    let m, idx = 0;
-    while ((m = re.exec(tail)) !== null) {
-      const surge = Math.max(1, Math.trunc(Number(m[1]) || 1));
-      const desc = m[2].replace(/\*\*/g, "").trim();
-      if (desc) path.push({ id: `path:${idx++}`, surge, text: desc });
-    }
-  }
-  return { school, path };
-}
-
-/** Pure: finds and parses the Overcast line from an Action's `linesAfter` array. */
+/** Pure (v0.0.952): a spell's Overcast as the roll window reads it: { school: ["carry", ...], path: [{ id, surge, text, tiers, gives }] }. */
 export function overcastOfAction(actionOrSys) {
-  const s = actionOrSys?.system ?? actionOrSys ?? {};
-  const row = (s.linesAfter ?? []).find(l => /^overcast$/i.test(String(l?.label ?? "").trim()));
-  return row ? parseOvercast(row.text) : { school: [], path: [] };
+  const ov = (actionOrSys?.system ?? actionOrSys)?.overcast ?? {}, have = new Set(ov.school ?? []);
+  return { school: Object.keys(SCHOOL_STRETCHES).filter(k => have.has(k)),
+    path: (ov.stretches ?? []).map((s, i) => ({ id: `path:${i}`, surge: Math.max(1, Math.trunc(Number(s.surge)) || 1), text: s.text ?? "", tiers: [...(s.tiers ?? [])], gives: s.gives ?? "" })) };
 }
 
-/** Pure (v0.0.945): an Overcast line cut where each "+N Surge:" starts, for the faces that draw one stretch a line: ["Carry.", "+2 Surge: ..."]. */
-export const overcastRows = text => String(text ?? "").split(/(?=\*\*\+\s*\d+\s*Surge\s*:)|(?<!\*)(?=\+\s*\d+\s*Surge\s*:)/i).map(t => t.trim()).filter(Boolean);
-/** Pure (v0.0.945): the Tiers a stretch's text adds to ("on a Tier 3, the target also gains ..." [3]; "Tier 2 or 3" [2, 3]); none: []. */
-export const stretchTiers = text => { const m = /\bTiers? ([123])(?:(?: or | and |, )([123]))?\b/.exec(String(text ?? "")); return m ? [m[1], m[2]].filter(Boolean).map(Number) : []; };
-/** Pure (v0.0.945): what such a stretch gives, from its first button on ("@Condition[lingering|...]{Lingering} [V] 1d4 Fi (Bo/In)"); "" when it has none or names no Tier. */
-export const stretchGives = text => { const s = String(text ?? ""), i = s.search(/@(?:Condition|Effect|Boon|Move)\[/); return i < 0 || !stretchTiers(s).length ? "" : s.slice(i).replace(/[.\s]+$/, ""); };
-/** Pure (v0.0.945): the Version with the chosen stretches' texts written on the Tiers they name, so they show, wait for the damage and apply as the
- *  card's own Tier text does. The same Version when none names a Tier. */
-export function withStretches(version, texts) {
+/** Pure: the card's Overcast line, a row each: ["Carry, Echo.", "+1 Surge: ..."] (the book's cards.py writes the same; each face draws the price bold). */
+export function overcastRows(actionOrSys) {
+  const ov = overcastOfAction(actionOrSys);
+  return [...(ov.school.length ? [`${ov.school.map(k => SCHOOL_STRETCHES[k].name).join(", ")}.`] : []), ...ov.path.map(p => `+${p.surge} Surge: ${p.text}`)];
+}
+
+/** Pure (v0.0.945): the Version with what the chosen stretches give ({ tiers, gives }) written on their Tiers, so it shows, waits for the damage and
+ *  applies as the card's own Tier text does. The same Version when none gives anything to a Tier. */
+export function withStretches(version, stretches) {
   const add = {};
-  for (const t of texts ?? []) { const g = stretchGives(t); if (g) for (const n of stretchTiers(t)) (add[`x${n}`] ??= []).push(g); }
+  for (const s of stretches ?? []) if (s?.gives) for (const n of s.tiers ?? []) (add[`x${n}`] ??= []).push(s.gives);
   if (!version || !Object.keys(add).length) return version;
   const own = k => { const x = String(version[k] ?? "").trim(); return /^no effect\.?$/i.test(x) ? "" : x.replace(/\.$/, ""); };
   return { ...version, ...Object.fromEntries(Object.entries(add).map(([k, g]) => [k, [own(k), ...g].filter(Boolean).join("; ")])) };

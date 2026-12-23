@@ -141,12 +141,19 @@
     {
      "label": "Strained",
      "text": "On Tier 3, the target's Cover against your allies' Actions is reduced by 1 level (EoT)."
-    },
-    {
-     "label": "Overcast",
-     "text": "Carry. **+1 Surge:** Also ignores Medium Cover."
     }
-   ]
+   ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "Also ignores Medium Cover."
+     }
+    ]
+   }
   },
   {
    "name": "Crooked Step",
@@ -180,12 +187,20 @@
     {
      "label": "Tier 3",
      "text": "Its next [Move] Action costs 1 extra square to start (EoT)."
-    },
-    {
-     "label": "Overcast",
-     "text": "Carry, Echo. **+1 Surge:** Before it falls Prone from this curse, you can Slide it 1."
     }
-   ]
+   ],
+   "overcast": {
+    "school": [
+     "carry",
+     "echo"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "Before it falls Prone from this curse, you can Slide it 1."
+     }
+    ]
+   }
   },
   {
    "name": "Borrowed Pace",
@@ -224,12 +239,19 @@
     {
      "label": "Special",
      "text": "While the target's Speed (before this spell limits it) is higher than yours, you have +1 Speed (Support)."
-    },
-    {
-     "label": "Overcast",
-     "text": "Carry. **+1 Surge:** Whenever the target uses a [Move] Action while held, you may Evade 1 (once per round)."
     }
-   ]
+   ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "Whenever the target uses a [Move] Action while held, you may Evade 1 (once per round)."
+     }
+    ]
+   }
   },
   {
    "name": "Frays of Sleep",
@@ -263,12 +285,20 @@
     {
      "label": "Tier 3",
      "text": "[R] 1d4! Ps."
-    },
-    {
-     "label": "Overcast",
-     "text": "Carry, Echo. **+1 Surge:** Target can't use Evade while the spell lasts."
     }
-   ]
+   ],
+   "overcast": {
+    "school": [
+     "carry",
+     "echo"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "Target can't use Evade while the spell lasts."
+     }
+    ]
+   }
   }
  ]
 }

@@ -166,12 +166,23 @@
     {
      "label": "Tier 3",
      "text": "[V] 2d8! + [Mod] + your heat dice Fi."
-    },
-    {
-     "label": "Overcast",
-     "text": "Carry. **+2 Surge:** on a Tier 3, the target also gains Lingering [V] 1d4 Fi (Bo/In)."
     }
    ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 2,
+      "text": "on a Tier 3, the target also gains Lingering [V] 1d4 Fi (Bo/In).",
+      "tiers": [
+       3
+      ],
+      "gives": "Lingering [V] 1d4 Fi (Bo/In)"
+     }
+    ]
+   },
    "foundry": {
     "img": "icons/svg/fire.svg",
     "folder": "Sorcerer",
@@ -223,12 +234,23 @@
     {
      "label": "Tier 3",
      "text": "[V] [Mod] Fi."
-    },
-    {
-     "label": "Overcast",
-     "text": "Carry. **+2 Surge:** each creature with a Tier 1 also gains Lingering [V] 1d4 Fi (Bo/In)."
     }
    ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 2,
+      "text": "each creature with a Tier 1 also gains Lingering [V] 1d4 Fi (Bo/In).",
+      "tiers": [
+       1
+      ],
+      "gives": "Lingering [V] 1d4 Fi (Bo/In)"
+     }
+    ]
+   },
    "foundry": {
     "img": "icons/svg/explosion.svg",
     "folder": "Sorcerer",

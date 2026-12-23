@@ -1211,12 +1211,14 @@
     {
      "label": "Effect",
      "text": "For 2 rounds, the Area is [OT: Obscured] for every creature that has no Fire Resistance or Fire Immunity."
-    },
-    {
-     "label": "Overcast",
-     "text": "Carry, Echo."
     }
    ],
+   "overcast": {
+    "school": [
+     "carry",
+     "echo"
+    ]
+   },
    "foundry": {
     "img": "icons/svg/fog.svg",
     "areaCfg": {

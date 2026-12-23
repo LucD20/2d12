@@ -34,7 +34,7 @@ Fireblood says: At the start of each encounter: it gains Fireblood. After they u
 Unburnt's rule: [{"ruleType":"stats","when":["source:path:fire","source:trait:spell","user:is:self"],"stat":"immunity","subtype":"Fi"}] | says: Immune to Fire damage from their own [Fire, Spell] Actions.
 the Fireblood Effect: valued true | rules 0 | folder Sorcerer | hover: Lasts until EoE, or until {origin} goes Down.
 Stoke: bloodRelease true turn 1 AP sorcerer
-Heartfire: Fire 1 • Evocation 1 | dice rule heat | Overcast after: [{"label":"Overcast","text":"Carry. +2 Surge: on a Tier 3, the target also gains @Condition[lingering|dmg:1d4|pool:V|sub:Fi|attrs:bo/in]{Lingering} [V] 1d4 Fi (Bo/In)."}] | lines: Heat dice
+Heartfire: Fire 1 • Evocation 1 | dice rule heat | Overcast after: {"school":["carry"],"stretches":[{"surge":2,"text":"on a Tier 3, the target also gains @Condition[lingering|dmg:1d4|pool:V|sub:Fi|attrs:bo/in]{Lingering} [V] 1d4 Fi (Bo/In).","tiers":[3],"gives":"@Condition[lingering|dmg:1d4|pool:V|sub:Fi|attrs:bo/in]{Lingering} [V] 1d4 Fi (Bo/In)"}]} | lines: Heat dice
 Blood Bloom: Fire 1 • Evocation 1 area,focus,innate,power,save,sorcerer,spell | Fire Bolt: Fire 1 • Evocation 1 atwill | Burning Ground: {"size":1,"shape":"burst","within":6,"targets":"all","center":false,"keep":true,"rounds":2}
 Burning Ground's Zone: ht [{"row":"hazardousTerrain","affects":"everyone","alsoOrigin":true,"patterns":["entering","turn"],"damage":[{"dice":"2 + 1d6!","pool":"B","subtype":"Fi"}]},{"row":"difficultTerrain","affects":"everyone","alsoOrigin":true,"when":[{"equals":["cause:ap",3]}]}] | ends: 2 rounds, places again true
 its Ends sentence: Lasts 2 rounds, or until Kaela places it again.

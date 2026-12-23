@@ -364,7 +364,7 @@ export function result(inp, st) {
   const ov = spellOvercast(inp, st);
   const overcast = ov ? {
     school: [...(ov.chosenSchool ?? [])],
-    path: (ov.chosenPath ?? []).map(p => ({ id: p.id, label: ov.rows.find(r => r.kind === "path" && r.id === p.id)?.name ?? "Path", cost: p.surge, text: p.text })),
+    path: (ov.chosenPath ?? []).map(p => ({ id: p.id, label: ov.rows.find(r => r.kind === "path" && r.id === p.id)?.name ?? "Path", cost: p.surge, text: p.text, tiers: p.tiers ?? [], gives: p.gives ?? "" })),
     extraSurge: ov.extraSurge, carry: ov.carry, echo: ov.echo, safe: ov.safe
   } : null;
   return {
@@ -558,7 +558,7 @@ export function cardHtml(inp, st, v, { versHtml = "" } = {}) {   // exported for
         const dmg = lines.map(l => `<span class="rdc-pv ${l.pool === "M" ? "r" : "v"}">${poolIcon(l.pool)} ${l.segs.map(s => mark(had && !had.has(segKey(l, s)), `${esc(s.t)}${s.sub ? ` <b class="rd-sub" style="${subStyle(s.sub)}">${esc(s.sub)}</b>` : ""}`)).join(" + ")}</span>`).join(' <span class="rd-psep">+</span> ');
         const bon = tags.map(c => ` <span class="rdc-chg">${esc(c.tag)} ${esc(c.label)}</span>`).join("");
         const riders = (v.tiers?.[n]?.riders ?? []).map(r => ` <span class="rd-rider">${mark(hadR && !hadR.has(r), r)}</span>`).join("")
-          + (ov?.chosenPath ?? []).filter(p => p.gives && p.tiers?.includes(n)).map(p => ` <span class="rd-rider rd-ov-boost">${p.gives}</span>`).join("");   // v0.0.945: what a chosen stretch adds to this Tier
+          + (ov?.chosenPath ?? []).filter(p => p.givesHtml && p.tiers?.includes(n)).map(p => ` <span class="rd-rider rd-ov-boost">${p.givesHtml}</span>`).join("");   // v0.0.945: what a chosen stretch adds to this Tier
         const avg = stats[n]?.avg ? `<span class="rdc-avg">avg ${stats[n].avg}</span>` : "";
         return (dmg || bon || riders ? `${dmg}${bon}${riders}` : "&mdash;") + avg;
       };

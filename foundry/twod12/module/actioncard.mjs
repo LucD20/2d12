@@ -20,7 +20,7 @@ import { modifierList, damageSteps } from "./effects.mjs";
 import { collectBonuses, bonusesNotNow } from "./bonus.mjs";
 import { versionButtons, rollStripChips, modText, rollsItself } from "./cardview.mjs";
 import { costPill } from "./sheetmodel.mjs";
-import { formatSpellRanks, overcastRows } from "./magic.mjs";
+import { formatSpellRanks } from "./magic.mjs";
 import { esc, wash } from "./util.mjs";
 import { mainHandFirst } from "./loadout.mjs";
 import { heldFirst, weaponsFor, hasProp } from "./fists.mjs";
@@ -175,7 +175,7 @@ export async function buildActionCard(item, { actor = null, use = true, short = 
   let special = M.special ? stLine(M.special.label, await fmt(M.special)) : (M.prose ? `<div class="st-prose">${await enrich(M.prose, item)}</div>` : "");
   // v0.0.604: the lines after the Tiers (a spell's Overcast); v0.0.945 (Lucas: "it reads better"): each of its "+N Surge" on a line of its own
   for (const l of M.after ?? []) {
-    const rows = /^overcast$/i.test(l.label) ? overcastRows(l.text) : [];
+    const rows = l.rows ?? [];
     special += stLine(l.label, rows.length > 1 ? (await Promise.all(rows.map(async t => `<span class="st-ov">${(await fmt({ ...l, text: t })).replace(/^(\+\s*\d+\s*Surge\s*:)/i, "<b>$1</b>")}</span>`))).join("") : await fmt(l));
   }
   // v0.0.885 (Lucas, Ash Cult playtest: Channel Elements' Special "seems like it is part of the Fire Gate"): after several blocks, the card's own

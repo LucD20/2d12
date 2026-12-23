@@ -9,23 +9,22 @@ const ROOT = new URL("../../", import.meta.url).href, mod = n => import(`${ROOT}
 let bad = 0;
 const check = (what, ok, got) => { if (!ok) bad++; console.log(`${ok ? "ok  " : "FAIL"} ${what}${ok ? "" : `: ${JSON.stringify(got)}`}`); };
 const M = await mod("magic"), I = await mod("inline"), RD = await mod("rolldlg"), CFG = await mod("config");
-const bloom = K.item("Blood Bloom", "actions"), text = bloom.system.linesAfter[0].text, v = bloom.system.versions[0];
+const bloom = K.item("Blood Bloom", "actions"), rows = M.overcastRows(bloom), text = rows.at(-1), v = bloom.system.versions[0];
 
 console.log("--- a stretch on its Tier");
 check("the button's key is lingering", /@Condition\[lingering\|dmg:1d4/.test(text) && !/bleed/.test(text), text);
-check("one stretch a line", M.overcastRows(text).length === 2 && M.overcastRows(text)[0] === "Carry." && M.overcastRows(text)[1].startsWith("+2 Surge:"), M.overcastRows(text));
-check("a line with no price stays whole; the book's bold too", M.overcastRows("Carry, Echo.").length === 1 && M.overcastRows("Carry. **+1 Surge:** x").length === 2);
-const st = M.parseOvercast(text).path[0];
-check("Blood Bloom's names Tier 1, Heartfire's Tier 3, Fire Bolt's none", M.stretchTiers(st.text).join() === "1" && M.stretchTiers("on a Tier 3, the target").join() === "3" && !M.stretchTiers("another creature").length);
-const w = M.withStretches(v, [st.text]);
+check("one stretch a line", rows.length === 2 && rows[0] === "Carry." && rows[1].startsWith("+2 Surge: "), rows);
+const tiersOf = n => M.overcastOfAction(K.item(n, "actions")).path.map(p => p.tiers.join()).join("|"), st = M.overcastOfAction(bloom).path[0];
+check("Blood Bloom's adds to Tier 1, Heartfire's to Tier 3, Fire Bolt's to none", tiersOf("Blood Bloom") === "1" && tiersOf("Heartfire") === "3" && tiersOf("Fire Bolt") === "", [tiersOf("Blood Bloom"), tiersOf("Heartfire"), tiersOf("Fire Bolt")]);
+const w = M.withStretches(v, [st]);
 check("written on Tier 1 only, the card's own Version untouched", /^@Condition\[lingering\|.*\(Bo\/In\)$/.test(w.x1) && !w.x2 && !w.x3 && !v.x1, [w.x1, w.x2, w.x3]);
-check("a Tier's own text is kept", M.withStretches({ x1: "Prone." }, [st.text]).x1.startsWith("Prone; @Condition") && M.withStretches({ x1: "No effect." }, [st.text]).x1.startsWith("@Condition"));
-check("no stretch, or one that names no Tier: the same Version", M.withStretches(v, []) === v && M.withStretches(v, ["Also ignores Medium Cover."]) === v && M.withStretches(undefined, undefined) === undefined);
+check("a Tier's own text is kept", M.withStretches({ x1: "Prone." }, [st]).x1.startsWith("Prone; @Condition") && M.withStretches({ x1: "No effect." }, [st]).x1.startsWith("@Condition"));
+check("no stretch, or one that names no Tier: the same Version", M.withStretches(v, []) === v && M.withStretches(v, [{ tiers: [], gives: "" }]) === v && M.withStretches(undefined, undefined) === undefined);
 const cfg = I.saveActionCfg({ uuid: "Actor.k", system: { attributes: {} } }, bloom, w, { mod: 3 });
 check("the Save's Tier 1 deals its damage and gives Lingering by itself", I.saveTierChips(cfg.tiers.t1).length === 1 && !I.saveTierChips(cfg.tiers.t2).length && I.parseParts(cfg.tiers.t1).damage.length === I.parseParts(cfg.tiers.t2).damage.length, cfg.tiers);
 
 console.log("--- the roll dialog");
-const path = [{ ...st, html: "each creature <a class=\"twod12-inline\">Lingering</a>", tiers: [1], gives: "<a class=\"twod12-inline\">Lingering</a> [V] 1d4 Fi" }];
+const path = [{ ...st, html: "each creature <a class=\"twod12-inline\">Lingering</a>", givesHtml: "<a class=\"twod12-inline\">Lingering</a> [V] 1d4 Fi" }];
 const parsed = M.parseSpellRanksFull("Fire 1 • Evocation 1"), elig = M.spellEligibility({ paths: { fire: 2 }, schools: { evocation: 1 } }, parsed);
 const seg = { parts: [{ pool: "B", t: "1d4!", sub: "Fi" }], riders: [] };
 const ver = { ap: 2, cost: "2 AP", traits: [], tiers: { 1: seg, 2: seg, 3: seg }, meta: {}, card: { heading: "", top: [], before: [], after: [], roll: null, special: null } };
@@ -35,6 +34,8 @@ const tier = (html, n) => html.split(`rdc-tier t${n}`)[1]?.split("rdc-tier")[0] 
 const off = RD.cardHtml(inp, state(false), ver), on = RD.cardHtml(inp, state(true), ver);
 check("chosen: Tier 1 shows it, Tiers 2 and 3 don't", tier(on, 1).includes("Lingering") && !tier(on, 2).includes("Lingering") && !tier(on, 3).split("</div>")[0].includes("Lingering"), on);
 check("not chosen: no Tier shows it", !off.includes("Lingering"));
+const sent = RD.result(inp, state(true)).overcast.path[0];
+check("the cast gets what it gives as data, not its drawing", sent.tiers.join() === "1" && sent.gives.startsWith("@Condition[") && M.withStretches(v, [sent]).x1 === sent.gives, sent);
 const led = RD.ledgerHtml(inp, state(false));
 check("the ledger draws the button, never its code", led.includes('<a class="twod12-inline">Lingering</a>') && !led.includes("@Condition"), led);
 

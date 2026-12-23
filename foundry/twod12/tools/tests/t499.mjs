@@ -54,7 +54,7 @@ const senders = [
   ["damage.mjs, the card's (5 senders)", "module/damage.mjs", /cardOrigin\(f, /g],
   ["inline.mjs, an @Effect chip (2 senders)", "module/inline.mjs", /cause: chipCause\(ctx, origin\)/g],
   ["inline.mjs, an @Condition chip", "module/inline.mjs", /cause: chipCause\(ctx, src\)/],
-  ["ccdamage.mjs, a row's Conditions take its cause", "module/ccdamage.mjs", /applyConditionChip\(chip, \{[^\n]*cause: origin\.cause \}/],
+  ["ccdamage.mjs, a row's Conditions take its cause", "module/ccdamage.mjs", /applyConditionChip\(chip, \{[^\n]*cause: origin\.cause, echo: s\.echo \?\? 0 \}/],
   ["template.mjs, a placed Zone keeps it", "module/template.mjs", /cause: zcause/g],
   ["zone.mjs, a Zone's Effects", "module/zone.mjs", /\.\.\.\(w\.zone\.cause \? \{ cause: w\.zone\.cause \} : \{\}\)/],
   ["areafx.mjs, an [HT]'s Effect", "module/areafx.mjs", /\.\.\.\(area\.zone\?\.cause \? \{ cause: area\.zone\.cause \} : \{\}\)/],

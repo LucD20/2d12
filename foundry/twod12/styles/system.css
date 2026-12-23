@@ -2725,6 +2725,7 @@ a.twod12-inline.calc .ti-name, a.twod12-inline.calc { color: #1a3fb0; }   /* v0.
 .application .as-tab .as-auto { display: inline-flex; gap: 6px; align-items: baseline; padding: 3px 8px; border: 1px dashed var(--sk-line); border-radius: 4px; background: rgba(30,36,48,.04); font-weight: 600; }
 .application .as-tab .as-auto small { font-weight: 400; color: var(--sk-mut); }
 .application .as-tab .as-more { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px dotted var(--sk-line); }
+.application .as-tab .as-ov { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px dotted var(--sk-line); }   /* v0.0.952: a stretch of a spell */
 .application.twod12-styled .sk .as-tab .as-link { color: var(--sk-acc); cursor: pointer; font-size: 12px; }
 .application .as-tab .as-prev { margin: 0 0 10px; border: 1px solid var(--sk-line); border-radius: 5px; background: var(--sk-panel); }
 .application .as-tab .as-prev > summary { cursor: pointer; padding: 6px 10px; font-weight: 700; color: var(--sk-acc); }

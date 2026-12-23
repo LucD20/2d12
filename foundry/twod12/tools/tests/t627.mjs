@@ -28,7 +28,7 @@ await MA.masteryAfterCast(ka, K.own(ka, "Fire Bolt", "action"));
 check("a spell cast notes its Path and its School, once", MA.strikesIn(ka.getFlag("twod12", "masteryStrikes"), combat.id).map(x => x.key).join() === "path-fire,school-evocation");
 
 // 3. the Overcast
-const ov = M.parseOvercast("Carry, Echo, Safe. **+1 Surge:** one more target.");
+const ov = M.overcastOfAction({ overcast: { school: ["carry", "echo", "safe"], stretches: [{ surge: 1, text: "one more target." }] } });
 const elig = (f, e, o) => M.spellEligibility({ paths: { fire: f }, schools: { evocation: e } }, "Fire 1 • Evocation 1", o);
 const st = (el, o) => M.overcastState(ov, el, { surgeHave: 9, ...o }), rows = s => s.rows.map(r => `${r.id}${r.on ? "+" : r.disabled ? `(${r.why})` : ""}`).join(" ");
 console.log("  Evocation 3, Carry once:", rows(st(elig(1, 3), { pickedSchool: ["carry"] })));

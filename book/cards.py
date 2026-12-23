@@ -107,6 +107,11 @@ def _version_lines(c, v):
         L.append(_line(label, v['effects']))
     return pre + L
 
+def overcast_text(o):
+    """A spell's Overcast line, written from its data ({ school: [carry, echo, safe], stretches: [{ surge, text, tiers, gives }] }): "Carry, Echo. **+1 Surge:** ..."."""
+    head = [', '.join(cap(k) for k in o['school']) + '.'] if o.get('school') else []
+    return ' '.join(head + ['**+%s Surge:** %s' % (x['surge'], x['text']) for x in o.get('stretches', [])])
+
 def structure(c):
     """The card in the Structure (card-structure.md, "THE STRUCTURE, WHOLE"): name, escalation, frequency, cost, flavor, traits, distance, area,
     target, body ([{label, text}], in play order), blocks ([{heading, traits, distance, target, body}]). A Structure card is returned as it is
@@ -115,7 +120,10 @@ def structure(c):
     s.update(traits=c.get('traits', []), cost=cost_text(c), body=[], blocks=[], after=[])
     s['passive'] = s['cost'] == 'Passive'
     if c.get('structure') == 2:
-        s.update(body=c.get('body', []), blocks=c.get('blocks', []), after=c.get('after', []))   # after (2026-12-02): the lines below the blocks (Burning Ground's Special and Overcast)
+        s.update(body=c.get('body', []), blocks=c.get('blocks', []), after=c.get('after', []))   # after (2026-12-02): the lines below the blocks (Burning Ground's Special)
+        if c.get('overcast'):   # its line is the card's last one
+            k = 'after' if s['blocks'] or s['after'] else 'body'
+            s[k] = s[k] + [_line('Overcast', overcast_text(c['overcast']))]
         return s
     B = s['body']
     for key, label in (('requirements', 'Requirement'), ('prerequisites', 'Prerequisite'), ('interrupt', 'Interrupt'), ('trigger', 'Trigger'), ('setup', 'Setup'), ('rules', 'Special')):

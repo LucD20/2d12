@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.950**. Tests: `node tools/tests/run.mjs` (623 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.952**. Tests: `node tools/tests/run.mjs` (624 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -12,15 +12,14 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.950)** **n831: "the foundry ruler still showed 2sq":** Foundry's ruler shows Cuir Bouilli's first square free (`move.mjs hardStep`, `shown`; `moverules.mjs freeSquare`). The payment is unchanged. t558.
 - [x] **(v0.0.950)** "Your roll" reads the source's `used`, not the words of its reason (`cardview.mjs rollStripChips`). Ragde and the other seven level 1 PCs show nothing struck before a use. t638.
 - [x] **(v0.0.950)** The base for a stat's color (`baseOnly`, `isGearSource`) is written in `EFFECTS-PROTOCOL.md`, Stacking.
-- [ ] **Echo doesn't lengthen what a Tier or a Save gives (found by reading, 2026-12-23):** only effects applied on use and Zones get its round (`actions.mjs`, `extraRounds`). Crooked Step's curse and Frays of Sleep's effects don't.
+- [x] **(v0.0.952)** **Echo didn't lengthen what a Tier or a Save gives:** its rounds go with the use (`action.echo`, the Save's `cfg.echo`, the damage's `echo`) to every sender of effects (`effects.mjs echoRounds`). Crooked Step and Frays of Sleep tried by code with 0, 1 and 2 Echoes. t640.
 
-### PROPOSAL: a spell's stretches as data (Lucas asked for it, 2026-12-23; nothing built, waits for his approval)
+### A SPELL'S STRETCHES AS DATA (Lucas, 2026-12-23: "Build step 1 & Echo")
 
-- **Now:** an Overcast is one text line. The code reads "Carry", "+1 Surge:", "on a Tier 3" and the first button out of the sentence, so rewording a card can break it.
-- **Step 1, the field:** an Action gets `overcast: { school: [carry, echo, safe], stretches: [{ surge, text, tiers, gives }] }`. `tiers` are the Tiers it adds to; `gives` is the Effect or button it adds there. The sheet edits it, and the card, the roll window and the compendium draw from it. The line and the four functions that read it go (`magic.mjs`).
-- **Step 2, rules on a stretch:** a stretch may hold `rules[]`, counted for that cast only (the same rule types as an Effect's). That covers "Also ignores Medium Cover" by itself. It needs one extension: the chosen stretches as a source of rules during the use.
+- [x] **(v0.0.952)** **Step 1, the field:** an Action has `overcast: { school: [carry, echo, safe], stretches: [{ surge, text, tiers, gives }] }`. `tiers` are the Tiers it adds to; `gives` is the Effect or button it adds there. Its source is the book's card files; `cards.py` and `magic.mjs overcastRows` write the line from it. The sheet edits it.
+- [ ] **Step 2, rules on a stretch (when the next spells are written; needs Lucas's go):** a stretch may hold `rules[]`, counted for that cast only (the same rule types as an Effect's). That covers "Also ignores Medium Cover" by itself. It needs one extension: the chosen stretches as a source of rules during the use.
 - **Still by hand after both:** a stretch that adds a target (Fire Bolt) or places a second object (the Stone Slab).
-- **Claude's pick:** step 1 now with Echo's fix; step 2 when the next spells are written.
+- [ ] **Burning Ground's stretch by hand:** "a creature the fire affects" names no Tier, so its Lingering is a button to click.
 
 ## LUCAS'S NOTES ON v0.0.943 (2026-12-23; v0.0.948, `pack-magic-fixes`; not tried in Foundry)
 
