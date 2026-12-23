@@ -71,7 +71,7 @@ console.log("pure match:", B.actionEndHolds(R.normEnds({ theyUseAction: true }),
 
 console.log("--- the callers");
 const ac = src("module/actions.mjs"), mv = src("module/move.mjs"), inl = src("module/inline.mjs"), cb = src("module/combat.mjs"), sh = src("module/fxsheet.mjs");
-const iEnd = ac.indexOf("if (!(opts.grant || opts.free)) { try { await endArmed(actor); }"), iHold = ac.indexOf("await M.useMoment(actor, item,");
+const iEnd = (ac.includes("const newAction = !(opts.grant || opts.free);") ? ac.indexOf("if (newAction) { try { await endArmed(actor); }") : -1), iHold = ac.indexOf("await M.useMoment(actor, item,");
 console.log("a new Action ends the armed ones before the would-use moment:", iEnd > 0 && iEnd < iHold, "| its use arms:", ac.includes("targetUuids: targetActorUuids, use: true })"));
 console.log("a new Advance:", mv.includes("if (spent && !useEvade) { newMoveAction(c.id); endArmed(c.actor).catch(() => {}); }"), "| a move's use:", mv.includes('expireOnUse(c.actor, new Set(["move"]), new Set(), { use: true })'));
 console.log("the turn's end:", cb.includes('const { endArmed } = await import("./bonus.mjs"); await endArmed(a);'), "| Saves pass __save:", (inl.match(/expireOnUse\(actor, new Set\(\[[^\n]*?"__save"/g) ?? []).length);

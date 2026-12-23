@@ -65,6 +65,9 @@ export function crNumbers(src, st) {
     rally: c ? (Number(c.sys.rallyMod) || 0) + (TWOD12.rallyByStage?.[0] ?? 1) : 0, ward: (TWOD12.wardBase ?? 12) + dp.wd, armor: TWOD12.defenseBase + dp.ad, dp, hasClass: !!c, hasFolk: !!f };
 }
 
+/** Pure (v0.0.951): does the player choose which Modifier is the high one? Not in a class that fixes it (Weaponmaster, Sorcerer, Witch). */
+const picksLead = sys => (sys?.modOrder || "either") === "either";
+
 /** Pure: what still blocks Create (or the Choices window's Save choices), step by step ([[step, reason]]); empty: complete. */
 export function crMissing(src, st, v = CREATE_VIEW) {
   const out = [], f = folkOf(src, st), c = clsOf(src, st), choices = v.kind === "choices", idx = stepIdx(c, v), plan = planOf(c);
@@ -78,7 +81,7 @@ export function crMissing(src, st, v = CREATE_VIEW) {
     const m = lvModel(src, st, c);
     for (const x of m.sections.filter(x => x.kind === "attr" && !x.done)) out.push([1, `${c.name}: ${x.s.title}`]);
     if (!st.healthHigh) out.push([1, "Health: which side is high"]);
-    if (!st.lead) out.push([1, "Modifiers: which is Arms"]);
+    if (!st.lead && picksLead(c.sys)) out.push([1, "Modifiers: which is Arms"]);
     for (const x of m.sections.filter(x => x.kind === "choice" && x.s.kind === "items" && !x.done)) out.push([2, `${x.s.title}: ${x.made} / ${x.need}`]);
     for (const x of m.sections.filter(x => x.kind === "groups")) for (const t of x.missing) out.push([2, t]);
     if (choices && talSec(c) && src.talents.length && !st.talent) out.push([2, "Skill Talent"]);
@@ -248,7 +251,7 @@ function classPane(src, st, n, v) {
   // v0.0.800 (book, Chapter 5, Defense Points): one choice a point
   const dpHtml = dps.map((cur, i) => `${seg(Object.entries(DP).map(([k, l]) => ({ act: "dp", v: String(i), on: cur === k, l, extra: ` data-w="${k}"` })))}<span class="gap"></span>`).join("")
     + `<span class="mu">AD ${n.armor}, WD ${n.ward}</span>`;
-  const mods = s.modOrder === "either" || !s.modOrder ? seg(["weapon", "power"].map(k => { const t = classTrack({ high: s.modHigh, low: s.modLow, lead: k }); return { act: "lead", v: k, on: st.lead === k, l: `Arms ${sg(t.weapon)}, Power ${sg(t.power)}` }; })) : esc(`Arms ${sg(n.arms)}, Power ${sg(n.power)}`);
+  const mods = picksLead(s) ? seg(["weapon", "power"].map(k => { const t = classTrack({ high: s.modHigh, low: s.modLow, lead: k }); return { act: "lead", v: k, on: st.lead === k, l: `Arms ${sg(t.weapon)}, Power ${sg(t.power)}` }; })) : esc(`Arms ${sg(n.arms)}, Power ${sg(n.power)}`);
   return two(`<div>${hd("")}${olStats([["Rally", String(s.rallyMod ?? 0)], ["Speed Modifier", sg(s.speedMod)]])}
     ${rl([["Attributes", attrs], ["Health", health], ["Modifiers", mods], dpN ? ["Defense points", dpHtml] : null,
       ["Main hand", seg([["right", "Right"], ["left", "Left"]].map(([k, l]) => ({ act: "hand", v: k, on: st.hand === k, l })))]])}</div>`);

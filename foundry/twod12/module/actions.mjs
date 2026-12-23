@@ -636,7 +636,7 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.875 (E7, Reach Spell, Weapon Infusion): the Action as its `changesAction` distance and traits rules change it while it is used (its card, the
   // dialog, an Area's placement range, its traits for every rule)
   if (opts.via && !item.viaAction) return useAction(actor, viaView(item, opts.via), opts);   // v0.0.877 (E11): used from another Action's card (action:via)
-  if (!item.changedView) { const cv = changedView(item, actionChangesFor(actor, item)); if (cv) return useAction(actor, cv, opts); }
+  if (!item.changedView) { const cv = changedView(item, actionChangesFor(actor, item, { newAction: !(opts.grant || opts.free || (!opts.noGrant && activeGrants(actor, item).length)) })); if (cv) return useAction(actor, cv, opts); }
   const s = actor.system, it = item.system;
   // v0.0.189 asked for the targets on the map (targeting.mjs) here; v0.0.392 (Lucas) opens the roll dialog instead (its Target button and its DC).
   // v0.0.392 (Lucas: "Remove the target | no target: DC prompt. If you dont have a target, simply open the roll dialog"): the dialog shows
@@ -684,6 +684,15 @@ export async function useAction(actor, item, opts = {}) {
     const all = activeGrants(actor, item), g = opts.grantKey ? (all.find(x => x.effect.id === opts.grantKey.effectId && x.index === Number(opts.grantKey.index)) ?? all[0]) : all[0];
     if (g) { const { grantOpts } = await import("./freeuse.mjs"), go = grantOpts(g); opts = { ...opts, ...go, ...(go.rdState ? { rdState: { ...(opts.rdState ?? {}), ...go.rdState } } : {}) }; }   // v0.0.294: one pure source (tested)
   }
+  // v0.0.938 (book, Chapter 2, A Turn With 0 AP): a creature that started this turn with 0 AP takes no Action, but a 0R Last Gasp. v0.0.951: asked
+  // before anything else happens (it came after the Setup: Circling Shot gave its Evade, then was refused)
+  const zeroTurn = async () => {
+    if (!game.combat?.started || opts.free) return false;
+    try { const C = await import("./combat.mjs"); if (!C.zeroApTurn(C.combatantOf(actor), game.combat)) return false; } catch (e) { return false; /* headless */ }
+    ui.notifications.warn(`${actor.name} started this turn with 0 AP and can't take an Action.`);
+    return true;
+  };
+  if (!(it.traits.has("lastgasp") && versions.some(v => !(Number(v.ap) > 0))) && (await zeroTurn())) return;
   // An Action that needs a free hand (Handle, "free hand" in its Requirements, such as Reload): with both hands full, offer Release first (v0.0.138).
   if (!opts.noHandle && !(await ensureFreeHand(actor, item))) return;
   const basicKey = item.getFlag?.("twod12", "basic");
@@ -1124,7 +1133,8 @@ export async function useAction(actor, item, opts = {}) {
   // What makes the roll Doomed or Empowered, shown on the option itself ("Target is Hidden (Doomed)") (the tests' old dialog)
   const doomReason = doomStatus(actor) || (seen === "hidden" ? "Target is Hidden" : seen === "unsensed" ? "Target is Unsensed" : "");
   // Empowered and Enfeebled: what gives them, and the one value that counts (the highest of each; the Enfeebled value is taken from the Empowered one).
-  const steps = damageSteps(actor, rollTraits(rollUse, src, actionSlugOf(item)), rollsAtOthers ? (aimed[0]?.actor ?? null) : null);   // v0.0.186: the target, for "only against my marked target"
+  const newAction = !(opts.grant || opts.free);   // v0.0.951: endArmed ends the last Action's Effects once this use is paid: the window leaves them out
+  const steps = damageSteps(actor, rollTraits(rollUse, src, actionSlugOf(item)), rollsAtOthers ? (aimed[0]?.actor ?? null) : null, { newAction });   // v0.0.186: the target, for "only against my marked target"
   if (opts.empowered) steps.empowered.push({ name: opts.label ?? "this Action", n: stepOf(opts.empowered) });
   const stepSources = [...steps.empowered.map(x => `${x.name}: Empowered ${x.n}`), ...steps.enfeebled.map(x => `${x.name}: Enfeebled ${x.n}`)];
   // What will add to this roll's damage or trigger when it lands, shown in the dialog so the player knows: effects with bonus damage ("Divine Surge: +1d8 Holy") and abilities that trigger ("Profane Judgment").
@@ -1137,7 +1147,7 @@ export async function useAction(actor, item, opts = {}) {
   const againState = new Map(basicLineHooks.filter(h => h.rule.secondUseOf).map(h => [String(h.rule.secondUseOf).toLowerCase(), lineState(h.rule)]));
   const againFor = ta => (againNames.size && ta ? (once, name) => againAllowed({ againNames, name, targetUuid: ta.uuid, targetHurt: stateMet(againState.get(String(name ?? "").toLowerCase()), ta.system ?? {}), firstTargets: onceTargets(actor, once), secondUsed: onceBlocked(actor, `${once}#2`) }) : null);
   const dlgTraits = rollTraits(rollUse, src, actionSlugOf(item)), bonusSeen = new Map();
-  for (const t of [1, 2, 3]) for (const b of collectBonuses(actor, dlgTraits, t, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, mod: src.mod, again: againFor(rollsAtOthers ? aimed[0]?.actor : null) })) { const bk = `${b.effect}|${b.dmgKey ?? b.dmg}|${b.sub}|${b.text}`; if (!bonusSeen.has(bk)) bonusSeen.set(bk, { b, tiers: [] }); bonusSeen.get(bk).tiers.push(t); }
+  for (const t of [1, 2, 3]) for (const b of collectBonuses(actor, dlgTraits, t, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, mod: src.mod, newAction, again: againFor(rollsAtOthers ? aimed[0]?.actor : null) })) { const bk = `${b.effect}|${b.dmgKey ?? b.dmg}|${b.sub}|${b.text}`; if (!bonusSeen.has(bk)) bonusSeen.set(bk, { b, tiers: [] }); bonusSeen.get(bk).tiers.push(t); }
   const dmgSubs = new Set();
   for (const v of versions) for (const tk of ["t1", "t2", "t3"]) for (const inst of v[tk] ?? []) { if ((inst.useW || inst.useD) && previewWeapon?.system?.subtype) dmgSubs.add(previewWeapon.system.subtype); if (inst.subtype) dmgSubs.add(inst.subtype); }
   for (const { b } of bonusSeen.values()) if (b.sub && b.sub !== "W") dmgSubs.add(b.sub);
@@ -1196,7 +1206,7 @@ export async function useAction(actor, item, opts = {}) {
     };
     const { effectiveSurge: preEffSurge } = await import("./hooks.mjs");
     const preSurge = preEffSurge(actor, item, versions[0], { basicKey: basicKey ?? "" }).cost;
-    const inp = await rollDialogInput({ actor, item, versions, src, useTraits, dlgTraits, previewWeapon, multi, perT, aimed, targetToken, rollsAtOthers, isSelf, areaSet, areaOutcome, extraMods, steps, bonusSeen, usesReload,
+    const inp = await rollDialogInput({ actor, item, versions, src, useTraits, dlgTraits, previewWeapon, multi, perT, aimed, targetToken, rollsAtOthers, isSelf, areaSet, areaOutcome, extraMods, steps, newAction, bonusSeen, usesReload,
       saveAct, setupPending: setupLater && hasSetupMove, notices: [...extraNotices], warns: dlgWarns, opts, dcInfo, seen, seenWhy, mine, unseenYou, outOfRange, talentMods: talentModsFor(actor, item), partsFor, surgeCost: preSurge });
     // v0.0.444 (group 2; Lucas: "it shows buttons for each weapon to use"): two held weapons fit: a column for each (its Distance, its Tiers, its
     // hand's Banes) and a Roll button for each; the dialog is the main hand's, the other's Roll runs the Action again with that weapon at once
@@ -1216,7 +1226,7 @@ export async function useAction(actor, item, opts = {}) {
     // its weapon and leaves the ledger (rolldlg.mjs dualHtml, splitMods); with several targets, a creature's own stay in its block
     const splitColumns = cols => {
       const tActors = !multi && rollsAtOthers && targetToken?.actor ? [targetToken.actor] : [];
-      const lists = cols.map(({ w, u }) => { const tr = useTraitsOf(w, u); return modChips([...modifierList(actor, rollTraits(rollUseOf(w, tr), src, actionSlugOf(item)), tActors, null, { withDropped: true }), ...fieldModsOf(w, u, tr)], inp.creatures, !!multi); });
+      const lists = cols.map(({ w, u }) => { const tr = useTraitsOf(w, u); return modChips([...modifierList(actor, rollTraits(rollUseOf(w, tr), src, actionSlugOf(item)), tActors, null, { withDropped: true, newAction }), ...fieldModsOf(w, u, tr)], inp.creatures, !!multi); });
       const { apart, own } = splitMods(lists);
       cols.forEach((c, i) => { c.col.mods = own[i]; });
       return apart;
@@ -1356,15 +1366,7 @@ export async function useAction(actor, item, opts = {}) {
   if (item.system?.bloodRelease && game.combat?.started && !(bloodStacks(actor) > 0)) {
     return ui.notifications.warn(`${actor.name} has no stacks to release.`);
   }
-  const gasp0 = it.traits.has("lastgasp") && !(Number(version?.ap) > 0);   // v0.0.938 (book, A Turn With 0 AP): a 0R Last Gasp is the exception
-  if (game.combat?.started && !gasp0 && !opts.free) {
-    try {
-      const C = await import("./combat.mjs"), cb = C.combatantOf(actor);
-      if (C.zeroApTurn(cb, game.combat)) {
-        return ui.notifications.warn(`${actor.name} started this turn with 0 AP and can't take an Action.`);
-      }
-    } catch (e) { /* headless */ }
-  }
+  if (it.traits.has("lastgasp") && Number(version?.ap) > 0 && (await zeroTurn())) return;   // the Version picked in the window isn't its 0R one
   // v0.0.772 (P2, X3): the cost after the `changesAction` surgeCost rules (Heavy armor's Draining: the first spell on each of the caster's own turns,
   // +1; a refused use spends no "first"); the once-a-turn rules are stamped in the flag afterOnce once it is paid
   const { effectiveSurge } = await import("./hooks.mjs");
@@ -1383,7 +1385,7 @@ export async function useAction(actor, item, opts = {}) {
   if (apCost > 0 && !(await spendAP(actor, apCost, item.name, { quiet: moveQuiet, reaction: !!(it.reaction || opts.asReaction), force: !!rdData, kind: basicKey ?? "" }))) return;   // v0.0.293: the roll dialog already warned about the AP
   // v0.0.736 (Lucas, Never the Same Way Twice: an Action is over once its user starts another): a new Action (not a use its card grants) ends the
   // Effects that lasted through the last one (bonus.mjs endArmed), before the would-use Reactions see it
-  if (!(opts.grant || opts.free)) { try { await endArmed(actor); } catch (e) { console.warn("twod12 | end an armed Effect", e); } }
+  if (newAction) { try { await endArmed(actor); } catch (e) { console.warn("twod12 | end an armed Effect", e); } }
   // v0.0.684 (E7, the Scoundrel's Heckle; book, Chapter 2, Interrupts: "The target would use a Round or Encounter Action"): in a started combat, an
   // Action that isn't a Reaction is held here, its AP paid, before its roll: the "would use an Action" Interrupts (moment.mjs wouldUse) answer it,
   // and the effects they put on its user for this roll (Heckle's Doomed against one of its targets) join the roll's modifiers

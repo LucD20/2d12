@@ -30,12 +30,13 @@ export function guardIgnoredBy(actor, traits, target, { crit = false } = {}) {
  * Bonus Damage settings of the actor's effects and passives that match the action's traits and the tier rolled.
  * v0.0.186: a passive's Bonus Damage works on every matching Action (an applied effect's is used up by its "Ends" traits);
  * "once per round" ones only while unused this turn-cycle (they carry `once`), "only against my marked target" ones only with that target,
- * and "[Mod]" in the damage is the Action's Modifier (opts.mod; nothing when it is 0 or less).
+ * and "[Mod]" in the damage is the Action's Modifier (opts.mod; nothing when it is 0 or less). opts.newAction (v0.0.951): the roll window of a new
+ * Action, without the Effects that end when it starts.
  */
 export function collectBonuses(actor, traits, tier, opts = {}) {
   const out = [];
   let facts = null;   // v0.0.747: the roll's facts for this target, built once (its `when`: the roll's terms and the target's)
-  for (const { rule: r, effect: e, index: i } of rulesOfType(actor, "rolls", { target: opts.target })) {
+  for (const { rule: r, effect: e, index: i } of rulesOfType(actor, "rolls", { target: opts.target, newAction: !!opts.newAction })) {
     if (r.whoseRolls !== "theirs" || !r.extraDamage) continue;
     if (!facts) { facts = forTarget(rollFacts(actor, traits), opts.target ?? null); if (opts.crit !== undefined) facts = facts.with({ roll: { ...(facts.get("roll") ?? {}), critical: !!opts.crit } }); }   // v0.0.853: after the roll, its Critical (Vicious)
     if (!ruleHolds(r, facts, e, ["roll", "target"])) continue;

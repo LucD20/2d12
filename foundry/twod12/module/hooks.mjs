@@ -43,10 +43,10 @@ export function rollAgainstFor(actor, item, targets = []) {
 /** The key of that choice on its Roll button ("defense:instinct"). */
 export const againstKey = defense => `defense:${defense}`;
 /** v0.0.873/874: the `changesAction` rules of one `what` a use of this item answers (its traits, name and ids: action:chosen:host). [{ rule, effect, index }] */
-function useRules(actor, item, what) {
+function useRules(actor, item, what, { newAction = false } = {}) {
   const basicKey = item?.getFlag?.("twod12", "basic") ?? item?.flags?.twod12?.basic ?? "";
   const f = useFacts(actor, [...(item?.system?.traits ?? []), ...itemIdMarks(item)], { basicKey, name: actionSlugOf(item), ranks: item?.system?.ranks ?? "", ap: 0 });
-  return rulesOfType(actor, "changesAction", { event: f }).filter(({ rule: r, effect: e }) => r.what === what && ruleHolds(r, f, e, ["roll", "target"]));
+  return rulesOfType(actor, "changesAction", { event: f, newAction }).filter(({ rule: r, effect: e }) => r.what === what && ruleHolds(r, f, e, ["roll", "target"]));
 }
 /** v0.0.874 (E13, Combat Hallmark: "You use your Signature Modifier for its rolls and DCs"): what a use of this item rolls. An `always` rollChoice rule:
  *  the Signature roll (the Defense: pref's, else the first the Action lists); a rollChoice rule and a Signature pick (E12): that; else rollSource. */
@@ -74,11 +74,12 @@ export function useOptionFor(actor, item) {
   }
   return null;
 }
-/** v0.0.875 (E7): the `changesAction` distance and traits rules a use of this item answers: { distance: [rules], gains, loses } (split.mjs changedView). */
-export function actionChangesFor(actor, item) {
+/** v0.0.875 (E7): the `changesAction` distance and traits rules a use of this item answers: { distance: [rules], gains, loses } (split.mjs changedView). opts.newAction (v0.0.951):
+ *  a use about to start, without the Effects that end when it does (Weapon Infusion (Thrown) already used). */
+export function actionChangesFor(actor, item, opts = {}) {
   try {
-    const t = useRules(actor, item, "traits").map(x => x.rule);
-    return { distance: useRules(actor, item, "distance").map(x => x.rule), gains: [...new Set(t.flatMap(r => r.gains ?? []))], loses: [...new Set(t.flatMap(r => r.loses ?? []))] };
+    const t = useRules(actor, item, "traits", opts).map(x => x.rule);
+    return { distance: useRules(actor, item, "distance", opts).map(x => x.rule), gains: [...new Set(t.flatMap(r => r.gains ?? []))], loses: [...new Set(t.flatMap(r => r.loses ?? []))] };
   } catch (e) { console.warn("twod12 | distance and traits rules", e); return null; }
 }
 /** Pure (v0.0.874): a Version's AP after "1 AP less": a Version of 2 AP or more, or a Reaction's (1R to 0R); else unchanged. */

@@ -88,7 +88,7 @@ export function modChips(mods, creatures = [], multi = false) {
 
 /**
  * c: { actor, item, versions, src, useTraits, dlgTraits, previewWeapon, multi, perT, targetToken, rollsAtOthers, isSelf, areaSet, areaOutcome, extraMods, steps,
- *   bonusSeen (Map), usesReload, notices, opts, dcInfo, seen, seenWhy, mine, unseenYou, outOfRange, partsFor(version) → { tiers, crit, effects } }
+ *   newAction (v0.0.951: not a granted or free use: the Effects that end when a new Action starts are left out), bonusSeen (Map), usesReload, notices, opts, dcInfo, seen, seenWhy, mine, unseenYou, outOfRange, partsFor(version) → { tiers, crit, effects } }
  */
 export async function rollDialogInput(c) {
   const { actor, item, src } = c, it = item.system;
@@ -128,7 +128,7 @@ export async function rollDialogInput(c) {
   const targetActors = c.multi ? c.perT.map(p => p.actor) : c.rollsAtOthers && c.targetToken?.actor ? [c.targetToken.actor] : [];
   // Boons and Banes: your effects, the effects on the targets, and what the map gives (Flanking, Cover, range, Engaged, Obscured...)
   // the core rework A4: a Save Action shows the user's Boons and Banes too: its Banes left after cancelling give every target 1 Boon on its Save
-  chips.push(...modChips([...modifierList(actor, c.dlgTraits, targetActors, null, { withDropped: true }), ...c.extraMods], creatures, !!c.multi));   // v0.0.649: and what it drops, with why
+  chips.push(...modChips([...modifierList(actor, c.dlgTraits, targetActors, null, { withDropped: true, newAction: c.newAction }), ...c.extraMods], creatures, !!c.multi));   // v0.0.649: and what it drops, with why
   // Favored and Doomed the roll already knows: your own (Unconscious) and the target's (Hidden, Hidden to it)
   const doom = doomStatus(actor);
   if (doom) chips.push({ id: "syn:doom", scope: "shared", row: "banes", kind: "doom", n: 1, label: doom, start: "on", tip: "" });
