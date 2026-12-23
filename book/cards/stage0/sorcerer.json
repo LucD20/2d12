@@ -184,7 +184,7 @@
       "[V] 2d8! + [Mod] Fi"
      ]
     },
-    "automationNote": "the heat dice (1d6! for each Fireblood stack you held when you cast it; none when Stoke released them into it) are added to Tiers 2 and 3. By hand: its Overcast (not at rank 1)."
+    "automationNote": "the heat dice (1d6! for each Fireblood stack you held when you cast it; none when Stoke released them into it) are added to Tiers 2 and 3; its Overcast, once chosen, is on Tier 3."
    }
   },
   {
@@ -236,7 +236,7 @@
     "areaCfg": {
      "targets": "all"
     },
-    "automationNote": "the 2 Burst placed within 8, every creature in it saves (Instinct against your Power DC), its damage by Tier with your Power Modifier. By hand: Stoke's dice on it (one creature), its Overcast (not at rank 1)."
+    "automationNote": "the 2 Burst placed within 8, every creature in it saves (Instinct against your Power DC), its damage by Tier with your Power Modifier. By hand: Stoke's dice on it (one creature). Its Overcast, once chosen, is on Tier 1."
    }
   }
  ]

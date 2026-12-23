@@ -31,8 +31,8 @@ a card's Bleed over the condition's: {"dmg":"1d6","pool":"M","sub":"Ho","attrs":
 --- card text that becomes the buttons (gen.mjs convertEffects)
 "[R] 1d8 Ho; Pushed 2, and Daunted of you for 1 round." -> [R] 1d8 Ho; @Move[pushed|distance:2], and @Condition[daunted|rounds:1]{Daunted} of you for 1 round.
 "Daunted of the Grave Wisp (EoT)." -> @Condition[daunted|eot]{Daunted} of the Grave Wisp (EoT).
-"A Strained target also gains Bleed [R] 1d6 Ho (Mi/Ap)." -> A Strained target also gains @Condition[bleed|dmg:1d6|pool:R|sub:Ho|attrs:mi/ap]{Lingering} [R] 1d6 Ho (Mi/Ap).
-"Bleed 2 (Bo/In; DC 15)." -> @Condition[bleed|dmg:2|attrs:bo/in|dc:15]{Lingering} 2 (Bo/In; DC 15).
+"A Strained target also gains Bleed [R] 1d6 Ho (Mi/Ap)." -> A Strained target also gains @Condition[lingering|dmg:1d6|pool:R|sub:Ho|attrs:mi/ap]{Lingering} [R] 1d6 Ho (Mi/Ap).
+"Bleed 2 (Bo/In; DC 15)." -> @Condition[lingering|dmg:2|attrs:bo/in|dc:15]{Lingering} 2 (Bo/In; DC 15).
 "they are Dazed 1 and Hindered (EoT)." -> they are @Condition[dazed|value:1]{Dazed 1} and @Condition[hindered|eot].
 "The target is Blinded (EoT)." -> The target is @Condition[blinded|eot]{Blinded (EoT)}.
 "The target is Blinded for 1 round." -> The target is @Condition[blinded|rounds:1]{Blinded} for 1 round.
@@ -43,7 +43,7 @@ a card's Bleed over the condition's: {"dmg":"1d6","pool":"M","sub":"Ho","attrs":
 "Riled 1 (Fading)." -> @Condition[riled|value:1|fading]{Riled 1} (Fading).
 "Grabbed." -> @Condition[grabbed]{Grabbed}.
 "a Daunted creature flees; no longer Staggered." -> a Daunted creature flees; no longer Staggered.
-@Condition[bleed|...] parsed: {"dmg":"1d6","pool":"M","sub":"Ho","attrs":["mind","appeal"],"dc":15} | the cond: bleed
+@Condition[lingering|...] parsed: {"dmg":"1d6","pool":"M","sub":"Ho","attrs":["mind","appeal"],"dc":15} | the cond: lingering
 --- the Elite's Escalation (escalation.mjs)
 phases from the state words: ["bloodied"] ["bloodied","strained"] []
 an Elite's Critical (no Critical hook): null

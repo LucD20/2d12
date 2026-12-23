@@ -1,0 +1,18 @@
+--- a stretch on its Tier
+ok   the button's key is lingering
+ok   one stretch a line
+ok   a line with no price stays whole; the book's bold too
+ok   Blood Bloom's names Tier 1, Heartfire's Tier 3, Fire Bolt's none
+ok   written on Tier 1 only, the card's own Version untouched
+ok   a Tier's own text is kept
+ok   no stretch, or one that names no Tier: the same Version
+ok   the Save's Tier 1 deals its damage and gives Lingering by itself
+--- the roll dialog
+ok   chosen: Tier 1 shows it, Tiers 2 and 3 don't
+ok   not chosen: no Tier shows it
+ok   the ledger draws the button, never its code
+--- [Magical], the ranks, the theme
+ok   no spell of the compendium writes [Magical]; Blood Bloom isn't [Ranged]
+ok   the rules still read it
+ok   the HUD's card asks for the ranks
+ok   an Item drawn light by its type's default turns dark; its own Light is kept

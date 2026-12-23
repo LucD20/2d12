@@ -2,9 +2,15 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.943**. Tests: `node tools/tests/run.mjs` (617 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.945**. Tests: `node tools/tests/run.mjs` (619 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+
+## LUCAS'S NOTES ON SPELLS (2026-12-23; v0.0.945, `pack-magic-fixes`; not tried in Foundry)
+
+- [x] **(v0.0.945)** The HUD's right-click card shows a spell's Path and School; a stretch's button in the roll dialog; Bleed renamed Lingering (key, status id, icon files); a stretch that names a Tier is on that Tier's line and applies with it; no spell prints [Magical]; one line for each stretch. t634.
+- [x] **(v0.0.945, the cause inferred)** Compendium sheets in Light: Item sheets still followed the type's default theme (`core.sheetThemes` `defaults`); v0.0.942 had fixed only the characters' (`theme.mjs followScheme`). n945-compendium-theme.
+- [ ] **A stretch that names no Tier is still by hand:** Burning Ground's Lingering, Fire Bolt's second target, the Witch's (its button or the text is on the chat card).
 
 ## LUCAS'S REPORT ON v0.0.923 (2026-12-23; v0.0.942; not tried in Foundry)
 

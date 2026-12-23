@@ -6,12 +6,12 @@ an Interact inside another Action's Advance (a Setup, a Linked Action) ends it: 
 no Advance under way: nothing: null | the marks are cleared: {"advOwn":false,"advInteract":false}
 the state read from the combatant: {"left":3.5,"own":true,"interacted":false}
 wired: spendAP (not for a Reaction): true | the Action's Basic key: true | the hands' Interact: true | a drag that pays AP is the Advance Action: true
---- Lingering (the key stays bleed)
+--- Lingering (its key too, v0.0.945)
 the condition: Lingering | its rules: atMoment:damage | true | no Bleed item: true
-the status bleed is the condition Lingering: {"bleed":"lingering"} | the status's name: true
+the status is lingering: true | an old chip's bleed finds it: lingering
 its notation: Lingering [R] 1d6 Ho (Mi/Ap) | Lingering [V] 2 (Bo/In; DC 15)
-a card's text: The target gains @Condition[bleed|dmg:1d6|pool:R|sub:Ho|attrs:mi/ap]{Lingering} [R] 1d6 Ho (Mi/Ap). | the old word still reads: @Condition[bleed|dmg:2|attrs:bo/in]{Lingering} 2 (Bo/In).
-Wounding Shot's Tiers: ["@Condition[bleed|dmg:2|sub:Pi|attrs:bo/in]{Lingering} 2 Pi (Bo/In).","@Condition[bleed|dmg:3|sub:Pi|attrs:bo/in]{Lingering} 3 Pi (Bo/In)."] | gold
+a card's text: The target gains @Condition[lingering|dmg:1d6|pool:R|sub:Ho|attrs:mi/ap]{Lingering} [R] 1d6 Ho (Mi/Ap). | the old word still reads: @Condition[lingering|dmg:2|attrs:bo/in]{Lingering} 2 (Bo/In).
+Wounding Shot's Tiers: ["@Condition[lingering|dmg:2|sub:Pi|attrs:bo/in]{Lingering} 2 Pi (Bo/In).","@Condition[lingering|dmg:3|sub:Pi|attrs:bo/in]{Lingering} 3 Pi (Bo/In)."] | gold
 --- Shake Off
 Shake Off | handle | reach | You, or one Lingering creature within your Reach | AP 1 | its chip: true
 the Tiers: 1: none | 2: half | 3: ends

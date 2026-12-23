@@ -37,4 +37,4 @@ the model: true | the template: true
 --- 7. hq-lingering
 [{"id":"__add","label":"Add another Lingering"},{"id":"e1","label":"End Lingering [V] 1d10 Pi (Bo/In)"},{"id":"e2","label":"End Lingering [V] 1d6 Fi (Bo/In)"}]
 the HUD asks when one is on: true | the toggle adds another: true
-the Barbed Javelin's stored Lingering: [ '@Condition[bleed|dmg:1d10|sub:Pi|attrs:bo/in]' ]
+the Barbed Javelin's stored Lingering: [ '@Condition[lingering|dmg:1d10|sub:Pi|attrs:bo/in]' ]

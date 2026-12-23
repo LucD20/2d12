@@ -24,7 +24,7 @@ differ):
 
 ### n905-spells-tab-overcast · v0.0.942 · PC Spells tab, Action tags, and Roll Dialog Overcast
 Do: Open **Kaela (level 1)** (Fire 1, Evocation 1) and **Ragde (level 1)** (Earth 1, Fire 1, no School). Check their Actions tab, Spells tab, and right-click a spell card. Outside a fight, raise Kaela's Fire & Evocation to 2 and Surge to 2, then open a spell Roll Dialog (including a no-roll spell like Burning Ground) and expand Overcast; toggle Carry and cast.
-Expect: Spells tab appears right after Actions, with no number on it, and is read-only (no -/+ rank steppers). Its top line reads "Surge 1", "Power +2", "Power DC 13", a space before each number and "DC" once; the ranks you have are bright, the others dim. Actions rows and Action cards show Path & School ranks (Token HUD does not). In the Roll Dialog, Overcast sits as a collapsible ledger section; Carry boosts Distance live (+2 sq), updates the Roll button with Surge cost, deducts Surge on cast, and posts the Overcast line on the chat card.
+Expect: Spells tab appears right after Actions, with no number on it, and is read-only (no -/+ rank steppers). Its top line reads "Surge 1", "Power +2", "Power DC 13", a space before each number and "DC" once; the ranks you have are bright, the others dim. Actions rows and Action cards show Path & School ranks (in the Token HUD, only the right-click card does). In the Roll Dialog, Overcast sits as a collapsible ledger section; Carry boosts Distance live (+2 sq), updates the Roll button with Surge cost, deducts Surge on cast, and posts the Overcast line on the chat card.
 Rev: 1
 
 ### n922-class-rules · v0.0.922 · Class rules on the Class sheet
@@ -394,6 +394,22 @@ Expect: A Tier 1 or 2 only deals its damage. On a Tier 3 the card shows a Daunte
 ### n892-templar · v0.0.892 · The Ash Templar: Fire, Daunted, the shield and the burning ring
 Do: In combat, have an **Ash Templar** hit **Thaugrim (level 1)** with Searing Cut and Brand of Dread until one lands a Tier 3; then have **Tirza (level 1)** Strike an **Ash Acolyte** within 2 squares of the Templar; then have the Templar use Pyre Burst with Thaugrim and the Acolyte next to it, and end Thaugrim's next turn in the ring.
 Expect: Searing Cut's damage is Fire. Brand of Dread's Tier 3 also makes Thaugrim Daunted of the templar (EoT). Tirza's Strike opens the Reactions message with Shield the Faithful; used, the Templar takes the rounded-up half and the Acolyte the rest. Pyre Burst's Tier 1 is [V] 13 + 2d12 Fi; its 1 Emanation then becomes a fire Zone (2 rounds) that hits nobody on the spot; Thaugrim takes [V] 2 Fi at his turn's end inside, the Ashbound 0 (Resistance Fire 2).
+
+### n945-overcast-tier · v0.0.945 · Blood Bloom's +2 Surge
+Do: In combat, give **Kaela (level 1)** Fire 2 and enough Surge, and use Blood Bloom on two **Orc Warriors**. In the roll dialog, open Overcast, hover the Lingering button, then choose +2 Surge. Cast, roll the Saves and apply the damage.
+Expect: The stretch shows a Lingering button, never "@Condition[...". Clicking the button doesn't choose the stretch. Once chosen, the Tier 1 line of the dialog also shows Lingering, and Tiers 2 and 3 don't. An orc with a Tier 1 on its Save takes the damage and gets Lingering without another click; an orc with a Tier 2 or 3 doesn't. The Surge spent is 2.
+
+### n945-lingering · v0.0.945 · Bleed is Lingering
+Do: Import a new **Kaela (level 1)** and an **Orc Warrior**. Open the Token HUD's status palette and give the orc Lingering, then end its turn. Then apply it from a card's button.
+Expect: The name and the drop icon read Lingering in the palette, on the token and on the sheet, with no broken picture. At the end of its turn the damage and the Save come as before.
+
+### n945-hud-card · v0.0.945 · A spell's card from the HUD
+Do: Right-click Blood Bloom in **Kaela (level 1)**'s Token HUD, in Modern and in Classic, then a spell of **Tirza (level 1)**.
+Expect: Under the Flavor, the card shows the Path and the School with their ranks ("Fire 1 · Evocation 1"). No Magical trait on any spell and no Ranged on Blood Bloom. Each "+N Surge" starts its own line.
+
+### n945-compendium-theme · v0.0.945 · Compendium items follow the color scheme
+Do: With Foundry's Interface color scheme on Dark, open from the compendiums a spell, a Talent, a weapon, the **Sorcerer** class, and **Kaela (level 1)**. Switch the scheme to Light and look again. Then give one item sheet its own theme (the sheet's menu, Configure Sheet).
+Expect: Every sheet is dark, then every sheet is light. The one with its own theme keeps it. If one is still wrong, write down its name and what Configure Sheet says for Theme.
 
 ## 5. Classic Party vs Orc / Goblin / Wisp / Ogre
 

@@ -8,7 +8,7 @@ true true
 "3d6[mind,holy], \"@Move[pushed|distance:1]\"" -> [R] 3d6 Ho; Pushed 1.
 "\"You are @Condition[vulnerable|value:1|eot] and @Condition[prone]{Prone}.\"" -> You are Vulnerable 1 and Prone.
 "@Move[pull|distance:2]" -> Pulled 2
-"@Condition[bleed]" -> Lingering
+"@Condition[lingering]" -> Lingering
 the dialog carries the cards' color tokens (dark theme): false | in the theme: true
 --- the Token HUD above the interface
 true
