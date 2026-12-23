@@ -1,0 +1,3 @@
+effect text: { dur: 2800, rise: 42 } | its steps: 0,5,11,16,21,26,32,37,42
+the window stays 1500 ms
+ok

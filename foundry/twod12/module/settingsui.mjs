@@ -71,17 +71,6 @@ export const SETTINGS_GROUPS = [
     ]
   },
   {
-    id: "sound",
-    who: "world",
-    label: "Sound",
-    icon: "fa-solid fa-guitar",
-    desc: "",
-    defaultOpen: false,
-    keys: [
-      "rollSounds"
-    ]
-  },
-  {
     id: "world",
     who: "world",
     label: "World tools",
@@ -135,7 +124,7 @@ export const SETTINGS_GROUPS = [
   {
     id: "fx",
     who: "client",
-    label: "Map, animations and sound",
+    label: "Map and animations",
     icon: "fa-solid fa-sparkles",
     desc: "",
     defaultOpen: false,
@@ -146,7 +135,18 @@ export const SETTINGS_GROUPS = [
       "areaFx",
       "floatText",
       "floatStyle",
-      "rollAnim",
+      "rollAnim"
+    ]
+  },
+  {
+    id: "sound",   // v0.0.959 (Lucas: "Sound should be in the "me" tab of the settings"): each player's own
+    who: "client",
+    label: "Sound",
+    icon: "fa-solid fa-guitar",
+    desc: "",
+    defaultOpen: false,
+    keys: [
+      "rollSounds",
       "combatSfx"
     ]
   },

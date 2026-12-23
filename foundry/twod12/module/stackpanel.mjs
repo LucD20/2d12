@@ -9,6 +9,22 @@ import { kindRank as KR, stackOrder } from "./stackorder.mjs";   // v0.0.638: on
 
 const PANEL_ID = "twod12-stack";
 const active = new Map();   // momentId -> { st, msgId }
+/** v0.0.959 (Lucas: "The reactions window as well, a tiny bit longer"): a stack that ended stays this long (ms), to be read; nothing in it can be
+ *  clicked, it counts as no live stack (runningRowOf, liveKeyed, waitingActors), and a new stack takes its place at once. */
+export const STAY = 1500;
+let ended = null, endTimer = null;   // the stack that ended: { st, msgId, ended: true }
+const clearEnded = () => { ended = null; if (endTimer) clearTimeout(endTimer); endTimer = null; };
+/** Take a stack out of the live ones; one that resolved (not cancelled) stays a moment, unless another is live. */
+function retire(id, st = null) {
+  const was = active.get(id);
+  active.delete(id);
+  if (ended?.st?.id === id) { if (st?.done) ended.st = st; return; }
+  if (!was || !st?.done || st.cancelled || active.size) return;
+  clearEnded();
+  ended = { st, msgId: was.msgId, ended: true };
+  endTimer = setTimeout(() => { clearEnded(); renderStackPanel(); }, STAY);
+  endTimer?.unref?.();
+}
 /** v0.0.588 (playtest 14: "undo movement when reactions are triggered disappeared"): the old chat card's Move back, on the stack's triggering row
  *  (the mover's owner or the GM; moment.mjs moveBack checks it). Shift+click: back to where the movement started. */
 export const backBtnHtml = st => { const b = st?.base?.back ?? st?.back; return b && !b.used ? `<button type="button" class="ui-btn ui-btn-outline st-sm st-back" data-st-act="back" data-st-id="${esc(st.id)}" aria-label="Move ${esc(b.name ?? "it")} back (Shift: to where it started)"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Back</button>` : ""; };
@@ -140,23 +156,24 @@ function kidsHtml(st, r, kids, opts) {
  * opts: { userId, isGM, now }
  */
 export function stackPanelHtml(moments = [], { userId = "", isGM = false, now = Date.now() } = {}) {
-  const live = moments.filter(m => m?.st && !m.st.done);
+  const live = moments.filter(m => m?.st && (!m.st.done || m.ended));
   if (!live.length) return "";
   const ids = new Set(live.map(m => m.st.id));
   const tops = live.filter(m => !(m.st.parent?.id && ids.has(m.st.parent.id)));
   const kids = live.filter(m => m.st.parent?.id && ids.has(m.st.parent.id));
-  const blocks = tops.map(({ st, msgId }, n) => {
+  const blocks = tops.map(({ st, msgId, ended: over }, n) => {
     const rows = st.rows ?? [], list = listRows(rows), order = stackOrder(rows), nums = new Map(order.map((r, k) => [r.i, k + 1]));
     const waiting = rows.filter(r => r.state === "wait").length;
     const mayPause = isGM || (!!userId && rows.some(r => r.answerer === userId));
-    const clock = stackClockHtml(st, { mayPause, now });
+    const clock = over ? "" : stackClockHtml(st, { mayPause, now });
     const at = order.findIndex(r => r.result === "run");
     const nextI = st.resolving ? order.find(r => !r.result)?.i : undefined;
     const canDrag = isGM && !waiting && order.length > 1 && !st.resolving;
     const opts = { isGM, userId };
     const body = list.map(r => rowHtml(st, r, { ...opts, num: nums.get(r.i) ?? 0, canDrag: canDrag && r.state === "use", next: r.i === nextI }) + kidsHtml(st, r, kids, opts)).join("");
     let note = "", btns = "";
-    if (st.resolving) {
+    if (over) note = "Done";
+    else if (st.resolving) {
       const cur = order[at], kidLive = kids.some(c => c.st.parent?.id === st.id && !c.st.done);
       note = `Resolving ${Math.max(1, at + 1)} of ${order.length}${kidLive ? ": waits on the Interrupt" : cur?.waitLand ? ": waits on its damage" : ""}`;
       // the GM's Skip passes the row being resolved; once it ran and only waits on its damage, the same button reads Continue
@@ -168,8 +185,8 @@ export function stackPanelHtml(moments = [], { userId = "", isGM = false, now = 
       note = order.length > 1 ? "1 resolves first" : "";
       if (isGM) btns = `<button type="button" class="st-b quiet" data-st-act="cancel" data-st-id="${esc(st.id)}">Cancel</button>${st.ready && order.length > 1 ? `<button type="button" class="st-b pri" data-st-act="resolve" data-st-id="${esc(st.id)}">Begin</button>` : ""}`;
     }
-    return `<div class="st-moment" data-st-id="${esc(st.id)}" data-msg-id="${esc(msgId ?? "")}">
-      <div class="st-head${n ? " st-head2" : ""}" data-st-id="${esc(st.id)}" data-rx-hover="base"><b class="st-ttl">Reactions</b><span class="st-ev">${eventText(st)}</span>${clock}${backBtnHtml(st)}</div>
+    return `<div class="st-moment${over ? " ended" : ""}" data-st-id="${esc(st.id)}" data-msg-id="${esc(msgId ?? "")}">
+      <div class="st-head${n ? " st-head2" : ""}" data-st-id="${esc(st.id)}" data-rx-hover="base"><b class="st-ttl">Reactions</b><span class="st-ev">${eventText(st)}</span>${clock}${over ? "" : backBtnHtml(st)}</div>
       ${body}
       <div class="st-foot"><span class="st-note">${note}</span><span class="st-sp"></span>${btns}</div>
     </div>`;
@@ -368,7 +385,8 @@ export function renderStackPanel() {
   if (typeof document === "undefined") return;
   const host = ensureHost();
   if (!host) return;
-  const list = [...active.values()];
+  if (active.size) clearEnded();
+  const list = ended ? [ended] : [...active.values()];
   const html = stackPanelHtml(list, {
     userId: globalThis.game?.user?.id ?? "",
     isGM: !!globalThis.game?.user?.isGM
@@ -408,14 +426,15 @@ export function waitingActors(list = [...active.values()]) {
 /** Syncs a moment state into (or out of) the live Stack Panel. */
 export function syncStackPanel(st, msgId = "") {
   if (!st?.id) return;
-  if (st.done || st.cancelled) active.delete(st.id);
+  if (st.done || st.cancelled) retire(st.id, st);
   else active.set(st.id, { st, msgId });
   renderStackPanel();
 }
 
-export function dropStackMoment(id) {
+/** `st`: the stack as it ended (moment.mjs), so its last results show; none: it goes at once. */
+export function dropStackMoment(id, st = null) {
   if (!id || !active.has(id)) return;
-  active.delete(id);
+  retire(id, st);
   renderStackPanel();
 }
 
@@ -425,7 +444,7 @@ export function registerStackPanel(h) {
   // v0.0.597: where this client dragged the window ({}: the default place; a double-click on its title bar goes back to it)
   try { if (!globalThis.game?.settings?.settings?.has?.("twod12.stackPos")) game.settings.register("twod12", "stackPos", { scope: "client", config: false, type: Object, default: {} }); } catch (e) { console.warn("twod12 | stack position", e); }
   Hooks.on("canvasReady", () => {
-    active.clear();
+    active.clear(); clearEnded();
     for (const m of globalThis.game?.messages?.contents?.slice(-30) ?? []) {
       const st = m.getFlag?.("twod12", "rx");
       if (st?.v === 2 && !st.done) active.set(st.id, { st, msgId: m.id });

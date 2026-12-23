@@ -750,7 +750,7 @@ async function resolveStack(L) {
   if (st.parent) tellParent(st, "done");
   freezePositions(st);
   // v0.0.392 (Lucas: "When no reaction is taken, just remove the reaction chat message to unclutter the chat")
-  try { dropStackMoment(st.id); } catch (e) { /* no DOM */ }
+  try { dropStackMoment(st.id, st); } catch (e) { /* no DOM */ }
   if (!st.rows.some(r => r.state === "use")) {
     try { (await import("./enclog.mjs")).logReactionMoment(st); } catch (e) { /* no log */ }
     try { await L.msg?.delete(); } catch (e) { console.warn("twod12 | Reactions message", e); }

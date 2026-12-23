@@ -1,4 +1,4 @@
-// v0.0.935 (Lucas: "Build Heroes Grit. It shouldnt replace old sounds, it should be an option for GMs to pick"): the roll's sounds are the GM's choice.
+// v0.0.935 (Lucas: "Build Heroes Grit. It shouldnt replace old sounds, it should be an option for GMs to pick"): the roll's sounds are a choice; v0.0.959 (Lucas: "Sound should be in the "me" tab"): each player's own.
 // "steel": the cues made in code (rollaudio.mjs), as before. "guitar": recorded guitar (sounds/riffs, made by foundry/mockups/tally-riffs): a note
 // for each number, a chord or a riff for the result; one set for heroes, one for enemies. The player's own "Hit and collision sounds" and
 // Foundry's Interface volume rule both. A file not loaded (yet) or a browser that can't read it: the steel cue plays instead.
@@ -44,7 +44,7 @@ export function rungOut(data, rate) {
   return (last + 1) * 0.02;
 }
 
-/** Load both sets once (about 360 KB); called when the table uses them. */
+/** Load both sets once (about 360 KB); called when this player uses them. */
 export function loadRiffs() {
   if (loading || typeof OfflineAudioContext === "undefined") return loading ?? Promise.resolve();
   const dec = new OfflineAudioContext(2, 1, 44100), route = p => foundry.utils?.getRoute?.(p) ?? `/${p}`;
@@ -99,7 +99,7 @@ export function registerRiffs() {
   game.settings.register(F, "rollSounds", {
     name: "Roll sounds",
     hint: "Guitar: a note for each number and a riff for the result, one set for heroes and one for enemies.",
-    scope: "world", config: true, type: String, choices: { steel: "Steel and leather", guitar: "Guitar" }, default: "steel",
+    scope: "client", config: true, type: String, choices: { steel: "Steel and leather", guitar: "Guitar" }, default: "steel",
     onChange: v => { if (v === "guitar") loadRiffs(); }
   });
   Hooks.once("ready", () => { if (guitarOn()) loadRiffs(); });

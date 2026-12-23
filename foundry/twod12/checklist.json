@@ -742,7 +742,7 @@
     },
     {
      "id": "n934-classic-hit",
-     "v": "v0.0.934",
+     "v": "v0.0.959",
      "title": "The hit and the numbers in Classic",
      "steps": [
       {
@@ -758,12 +758,16 @@
        "expect": "The number has a brain."
       },
       {
+       "do": "Give the orc Hindered.",
+       "expect": "Its text rises well clear of the token and there is time to read it."
+      },
+      {
        "do": "Set Look to Modern and repeat one hit and one Critical.",
        "expect": "The Critical is gold and larger here too, and the token returns to its exact place."
       }
      ],
-     "do": "With Look on Classic, have **Aveline (level 1)** hit an **Orc Warrior** with Smite and Apply the damage. Do it again with a Critical. Have damage go to the Resolve of **Aveline (level 1)**. Set Look to Modern and repeat one hit and one Critical.",
-     "expect": "A painted cut in a few held pictures; the token jolts and returns to its exact place; the number has a heart and breaks up at the end. The number is gold and larger. The number has a brain. The Critical is gold and larger here too, and the token returns to its exact place.",
+     "do": "With Look on Classic, have **Aveline (level 1)** hit an **Orc Warrior** with Smite and Apply the damage. Do it again with a Critical. Have damage go to the Resolve of **Aveline (level 1)**. Give the orc Hindered. Set Look to Modern and repeat one hit and one Critical.",
+     "expect": "A painted cut in a few held pictures; the token jolts and returns to its exact place; the number has a heart and breaks up at the end. The number is gold and larger. The number has a brain. Its text rises well clear of the token and there is time to read it. The Critical is gold and larger here too, and the token returns to its exact place.",
      "rev": 1
     },
     {
@@ -1516,9 +1520,9 @@
    "items": [
     {
      "id": "n935-guitar",
-     "v": "v0.0.935",
+     "v": "v0.0.959",
      "title": "Guitar on the rolls",
-     "setup": "As the GM, with a second client open: 2d12 Settings, Table, Sound, set Roll sounds to Guitar and save. Turn on the roll animation.",
+     "setup": "As the GM, with a second client open: on both, 2d12 Settings, Me, Sound, set Roll sounds to Guitar and save. Turn on the roll animation.",
      "steps": [
       {
        "do": "Attack an **Orc Warrior** with **Aveline (level 1)** a few times and roll the damage.",
@@ -1537,12 +1541,12 @@
        "expect": "The second client is silent."
       },
       {
-       "do": "Set Roll sounds back to Steel and leather and attack.",
-       "expect": "The sounds are the old ones."
+       "do": "On the GM's client only, set Roll sounds back to Steel and leather. Turn the second client's Hit and collision sounds on again, then attack.",
+       "expect": "The GM hears the old sounds and the second client the guitar."
       }
      ],
-     "do": "As the GM, with a second client open: 2d12 Settings, Table, Sound, set Roll sounds to Guitar and save. Turn on the roll animation. Attack an **Orc Warrior** with **Aveline (level 1)** a few times and roll the damage. Have the orc attack her. Turn the roll animation off and attack again. On the second client, turn off Hit and collision sounds, then attack again. Set Roll sounds back to Steel and leather and attack.",
-     "expect": "Both clients hear a guitar note on each number and a riff on the result. The tally stays until the riff fades, and the riff isn't cut off. Its notes and riff are a darker set. Only the result plays, after the 3D dice stop. The second client is silent. The sounds are the old ones.",
+     "do": "As the GM, with a second client open: on both, 2d12 Settings, Me, Sound, set Roll sounds to Guitar and save. Turn on the roll animation. Attack an **Orc Warrior** with **Aveline (level 1)** a few times and roll the damage. Have the orc attack her. Turn the roll animation off and attack again. On the second client, turn off Hit and collision sounds, then attack again. On the GM's client only, set Roll sounds back to Steel and leather. Turn the second client's Hit and collision sounds on again, then attack.",
+     "expect": "Both clients hear a guitar note on each number and a riff on the result. The tally stays until the riff fades, and the riff isn't cut off. Its notes and riff are a darker set. Only the result plays, after the 3D dice stop. The second client is silent. The GM hears the old sounds and the second client the guitar.",
      "rev": 1
     },
     {
