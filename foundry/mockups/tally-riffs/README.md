@@ -181,7 +181,7 @@ Browser (`check.mjs`, Chromium):
 - The fight takes 20.6 s. It uses the Heroes version chosen last (Grit at load; Heavy after choosing Heavy, also with Enemies selected). No sound is cut between its rolls.
 - No console errors; no sideways scroll at 390 px.
 
-In Foundry a tally leaves 1250 ms after the result. The page holds the bar until the result has rung down 20 dB (1.3 s for a Tier 3, 1.6 to 1.9 s for a Critical); the system does not do that yet.
+In Foundry a tally leaves 1250 ms after the result. The page holds the bar until the result has rung down 20 dB (1.3 s for a Tier 3, 1.6 to 1.9 s for a Critical); the system does the same since v0.0.935 (`module/riffs.mjs`), which uses the sets `h1` (Grit) and `e` (Enemies).
 
 ## License of the sounds
 

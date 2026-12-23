@@ -105,6 +105,14 @@
    "name": "2. Light Mode",
    "items": [
     {
+     "id": "n935-guitar",
+     "v": "v0.0.935",
+     "title": "Guitar on the rolls",
+     "do": "As the GM, in 2d12 Settings, Table, Sound, set Roll sounds to Guitar and save, with a second client open. Turn on the roll animation. Attack an **Orc Warrior** with **Aveline (level 1)** a few times and roll the damage; then have the orc attack her. Turn the roll animation off and attack again. On the second client turn off Hit and collision sounds. Set Roll sounds back to Steel and leather.",
+     "expect": "Both clients hear a guitar note on each number and a riff on the result: Aveline's set, and a darker one for the orc. The tally stays until the riff fades, and it isn't cut off. With the animation off only the result plays, after the 3D dice stop. The second client goes silent. Steel and leather sounds as before.",
+     "rev": 1
+    },
+    {
      "id": "n934-column",
      "v": "v0.0.934",
      "title": "Many texts on one token",

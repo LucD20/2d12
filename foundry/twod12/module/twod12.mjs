@@ -33,6 +33,7 @@ import { registerInitiativeSettings, registerInitiativeSocket } from "./initwind
 import { registerArmorHooks } from "./armor.mjs";
 import { registerFloatText } from "./floattext.mjs";
 import { registerRollAnim } from "./rollanim.mjs";
+import { registerRiffs } from "./riffs.mjs";
 import { registerTriggerFx } from "./triggerfx.mjs";
 import { registerImpactFx } from "./impactfx.mjs";
 import { registerAreaVisuals } from "./areavisuals.mjs";
@@ -150,6 +151,7 @@ Hooks.once("init", () => {
   game.settings.register("twod12", "auraOutlines", { name: "Aura outlines in combat", hint: "Off: an Aura shows only while you hover its token.", scope: "client", config: true, type: Boolean, default: true });
   registerFloatText();
   registerRollAnim();
+  registerRiffs();
   registerTriggerFx();
   registerImpactFx();
   registerAreaVisuals();

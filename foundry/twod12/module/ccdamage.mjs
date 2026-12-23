@@ -106,7 +106,7 @@ export async function postCcDamage({ actor = null, title, groups, targets = [], 
   const first = gs[0];
   let da = null;
   if (rolls?.length && first?.comps?.length) {
-    try { da = buildDamageAnim(first.comps, { title }); } catch (e) { /* no anim */ }
+    try { da = buildDamageAnim(first.comps, { title, actorUuid: actor?.uuid ?? "" }); } catch (e) { /* no anim */ }
   }
   // v0.0.388: into a card that draws its damage (an attack or Save card); an old card (no card model) still gets a damage message
   // v0.0.597 (fresh, a retarget's damage): the old rows go as with replace, the card's rolls stay (its attack roll among them)

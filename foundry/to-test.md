@@ -75,6 +75,10 @@ Expect: Each Frequency's heading fades from its color, with its line in that col
 
 ## 2. Light Mode
 
+### n935-guitar · v0.0.935 · Guitar on the rolls
+Do: As the GM, in 2d12 Settings, Table, Sound, set Roll sounds to Guitar and save, with a second client open. Turn on the roll animation. Attack an **Orc Warrior** with **Aveline (level 1)** a few times and roll the damage; then have the orc attack her. Turn the roll animation off and attack again. On the second client turn off Hit and collision sounds. Set Roll sounds back to Steel and leather.
+Expect: Both clients hear a guitar note on each number and a riff on the result: Aveline's set, and a darker one for the orc. The tally stays until the riff fades, and it isn't cut off. With the animation off only the result plays, after the 3D dice stop. The second client goes silent. Steel and leather sounds as before.
+
 ### n934-column · v0.0.934 · Many texts on one token
 Do: On **Aveline (level 1)**, use Shield of Faith on herself. Then select an **Orc Warrior** and switch on Prone, Slowed, Dazed and Weakened quickly in the Token HUD while another client applies damage to it. Switch them all off again.
 Expect: Shield of Faith and its Guard stand one above the other, never on top of each other. On the orc, each new line pushes the older ones up, and the damage comes before the waiting names. The removed ones go down in the same way.

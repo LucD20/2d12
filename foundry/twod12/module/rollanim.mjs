@@ -12,6 +12,7 @@ import { renderTokenPings } from "./triggerfx.mjs";
 import { playRollCue } from "./rollaudio.mjs";
 import { trace } from "./trace.mjs";
 import { classicOn } from "./classicfx.mjs";
+import { guitarOn, rollVoice } from "./riffs.mjs";
 
 const F = "twod12";
 const SOCKET = "system.twod12";
@@ -155,7 +156,7 @@ export function trimRollToInitialWave(roll, expectedInitialFaces) {
  * from damage components `[{ pool, sub, total, dice, formula, label }]`.
  * Groups components by `(pool, sub)` and guarantees `sum(dice faces) + flat === total`.
  */
-export function buildDamageAnim(comps, { title = "Damage" } = {}) {
+export function buildDamageAnim(comps, { title = "Damage", actorUuid = "" } = {}) {
   const list = Array.isArray(comps) ? comps.filter(c => (Number(c?.total) || 0) > 0) : [];
   if (!list.length) return null;
 
@@ -209,7 +210,7 @@ export function buildDamageAnim(comps, { title = "Damage" } = {}) {
 
   const components = [...byKey.values()].filter(e => e.total > 0);
   if (!components.length) return null;
-  return { title: String(title || "Damage"), components };
+  return { title: String(title || "Damage"), components, ...(actorUuid ? { actorUuid: String(actorUuid) } : {}) };
 }
 
 /* ------------------------------------------------------------------ runtime (Foundry browser client) */
@@ -457,6 +458,7 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
   const alreadyDone = !!(messageId && completedDsnIds.has(messageId));
   const run = { messageId, skip: false, cancelled: false, dsnComplete: !waitForDsn || alreadyDone, sequentialExplode: !!sequentialExplode };
   currentRun = run;
+  const snd = rollVoice(anim, messageId ? game.messages?.get?.(messageId) : null);
   if (waitForDsn && messageId && !run.dsnComplete) {
     activeWatchers.set(messageId, () => { run.dsnComplete = true; });
   }
@@ -600,7 +602,7 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
     const isExploding = faces.length > 1;
     if (!run.skip) {
       spawnGlowRing(firstPt.x, firstPt.y, isExploding);
-      playRollCue("detach");
+      snd.cue("detach");
     }
     await sleep(110, run);
     if (run.cancelled) return;
@@ -627,7 +629,7 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
       if (run.cancelled) return;
       chip.classList.add("chain", "flip-11");
       chip.textContent = "11";
-      if (!run.skip) playRollCue("explode");
+      if (!run.skip) snd.cue("explode");
 
       for (let k = 1; k < faces.length; k++) {
         let threwWave = false;
@@ -653,7 +655,7 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
         const moreBoom = faces[k] === 12 && k < faces.length - 1;
         if (!run.skip) {
           spawnGlowRing(bonusPt.x, bonusPt.y, moreBoom);
-          playRollCue(moreBoom ? "explode" : "detach");
+          snd.cue(moreBoom ? "explode" : "detach");
         }
         await sleep(90, run);
         if (run.cancelled) return;
@@ -697,7 +699,7 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
       if (d.kept === false) chip.classList.add("rejected");
       else chip.classList.add("locked-keep", anim.state);
     });
-    if (!run.skip) playRollCue("lock");
+    if (!run.skip) snd.cue("lock");
     pulseShell(false);
     await sleep(420, run);
     if (run.cancelled) { cleanup(); return; }
@@ -724,7 +726,7 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
   };
   updateDc();
   exprRow.appendChild(totalChip);
-  if (!run.skip) playRollCue("merge");
+  if (!run.skip) snd.cue("merge");
   pulseShell(false);
 
   // Pump base modifier + Boons + Banes via CoD killstreak feed
@@ -741,7 +743,7 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
       toast.textContent = text;
       boonFeed.appendChild(toast);
       setTimeout(() => toast.remove(), 1000);
-      playRollCue(m.val < 0 ? "bane" : "boon", { step: m.val >= 0 ? boonStep++ : 0 });
+      snd.cue(m.val < 0 ? "bane" : "boon", { step: m.val >= 0 ? boonStep++ : 0 });
       if ((m.kind === "boon" || m.kind === "bane") && (anim.actorUuid || anim.targetUuid)) {
         const pings = [anim.targetUuid, anim.actorUuid].filter(Boolean);
         const tether = anim.actorUuid && anim.targetUuid ? [anim.actorUuid, anim.targetUuid] : null;
@@ -763,7 +765,7 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
   const tCls = finalTierClass(anim);
   if (tCls) totalChip.classList.add(tCls);
   if (dcPill && anim.dc != null) dcPill.classList.toggle("beaten", anim.total >= anim.dc);
-  if (!run.skip && anim.crit) playRollCue("crit");
+  const rings = run.skip ? 0 : snd.result({ tier: anim.tier, crit: !!anim.crit });   // v0.0.935 (riffs.mjs): the guitar has a sound for each Tier; steel only a Critical
   pulseShell(!!anim.crit);
 
   // Reveal the chat card now that the tally is complete
@@ -771,6 +773,10 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
 
   // Hold briefly so the player can read the final colored total, then fade out cleanly
   await sleep(1250, run);
+  if (rings > 1250 && !run.cancelled) {   // the bar stays until the riff has rung out; what waits for the roll (its Effects) does not
+    finishMessage(messageId);
+    await sleep(rings - 1250, run);
+  }
   if (!run.cancelled) {
     anchor.classList.add("fade-out");
     await sleep(260, run);
@@ -810,6 +816,7 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false, messageId = null, u
   const alreadyDone = !!(messageId && completedDsnIds.has(messageId));
   const run = { messageId, skip: false, cancelled: false, dsnComplete: !waitForDsn || alreadyDone };
   currentRun = run;
+  const snd = rollVoice(dmgAnim, messageId ? game.messages?.get?.(messageId) : null);
   if (waitForDsn && messageId && !run.dsnComplete) {
     activeWatchers.set(messageId, () => { run.dsnComplete = true; });
   }
@@ -944,7 +951,7 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false, messageId = null, u
           if (run.cancelled) return;
           t.running += val;
           t.num.textContent = String(t.running);
-          if (!run.skip) playRollCue(isBoom ? "dmgExplode" : "dmgTick", { step: myIdx + k, pool: t.pool });
+          if (!run.skip) snd.cue(isBoom ? "dmgExplode" : "dmgTick", { step: myIdx + k, pool: t.pool });
           pulseTile(t, isBoom);
         }
       })());
@@ -965,7 +972,7 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false, messageId = null, u
       toast.textContent = `${t.flat > 0 ? "+" : "\u2212"}${Math.abs(t.flat)} ${t.subName}`;
       modFeed.appendChild(toast);
       setTimeout(() => toast.remove(), 800);
-      playRollCue("dmgTick", { step: 0, pool: t.pool });
+      snd.cue("dmgTick", { step: 0, pool: t.pool });
     }
     t.running += t.flat;
     t.num.textContent = String(t.total);
@@ -974,7 +981,7 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false, messageId = null, u
 
   // Ensure exact totals
   for (const t of tiles) t.num.textContent = String(t.total);
-  if (!run.skip && tiles.length) playRollCue("dmgTotal");
+  if (!run.skip && tiles.length) snd.cue("dmgTotal");
 
   await sleep(1100, run);
   if (!run.cancelled) {
@@ -997,6 +1004,14 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false, messageId = null, u
   }
 }
 
+/** v0.0.935: with the roll animation off, the table's guitar plays only the result (steel keeps its one cue, on the message). */
+function riffOnly(anim, dmgAnim, msg = null) {
+  if (!guitarOn()) return;
+  const snd = rollVoice(anim ?? dmgAnim, msg);
+  if (anim) snd.result({ tier: anim.tier, crit: !!anim.crit });
+  else snd.cue("dmgTotal");
+}
+
 /** Play a 2d12 check animation locally and broadcast to other clients (called after showDice finishes). */
 export function emitRollAnim(anim, { blind = false } = {}) {
   if (!anim) return Promise.resolve();
@@ -1004,7 +1019,7 @@ export function emitRollAnim(anim, { blind = false } = {}) {
   let done = Promise.resolve();
   if (isEnabled() && (!blind || globalThis.game?.user?.isGM)) {
     done = Promise.resolve(playRollAnim(anim, null, { waitForDsn: false, useRestingMeshes: hasDsn })).catch(() => {});
-  }
+  } else if (!isEnabled() && (!blind || globalThis.game?.user?.isGM)) riffOnly(anim, null);
   try {
     globalThis.game?.socket?.emit?.(SOCKET, { type: "rollAnim", anim, blind: !!blind });
   } catch (e) { /* no socket */ }
@@ -1021,6 +1036,7 @@ export function emitDamageAnim(dmgAnim) {
   if (isEnabled()) {
     return playDamageAnim(dmgAnim, { waitForDsn: false, useRestingMeshes: hasDsn });
   }
+  riffOnly(null, dmgAnim);
   return Promise.resolve();
 }
 
@@ -1031,7 +1047,11 @@ export function registerRollAnim() {
   Hooks.once("ready", () => {
     try {
       game.socket?.on?.(SOCKET, (data) => {
-        if (!isEnabled()) return;
+        if (!isEnabled()) {
+          if (data?.type === "rollAnim" && data.anim && (!data.blind || game.user?.isGM)) riffOnly(data.anim, null);
+          else if (data?.type === "damageAnim" && data.dmgAnim) riffOnly(null, data.dmgAnim);
+          return;
+        }
         const hasDsn = !!(game.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()));
         if (data?.type === "rollAnim" && data.anim) {
           if (data.blind && !game.user?.isGM) return;
@@ -1055,7 +1075,10 @@ export function registerRollAnim() {
     if (!anim && !dmgAnim) return;
     if (msg.visible === false || (msg.blind && !game.user?.isGM)) return;
     if (!isEnabled()) {
-      if (anim) playRollCue(anim.crit ? "crit" : "detach");
+      if (guitarOn()) {   // the result's riff alone, once the 3D dice have landed
+        const d3 = msg.rolls?.length && (typeof game.dice3d?.isEnabled !== "function" || game.dice3d.isEnabled()) ? game.dice3d?.waitFor3DAnimationByMessageID : null;
+        Promise.resolve(d3?.call(game.dice3d, msg.id)).catch(() => {}).then(() => riffOnly(anim, dmgAnim, msg));
+      } else if (anim) playRollCue(anim.crit ? "crit" : "detach");
       return;
     }
 
