@@ -10,13 +10,7 @@ const C = await import(new URL("../../module/checklist.mjs", import.meta.url).hr
 const md = f => C.parseChecklist(fs.readFileSync(`${ROOT}../${f}`, "utf8"));
 const code = C.flatItems(md("tested-by-code.md")), asked = new Set(C.flatItems(md("to-test.md")).map(x => x.id));
 // Open bugs these tests found (foundry/foundry-backlog.md, "FOUND BY THE HEADLESS TESTS"): id -> its FAIL lines' start. Take a line out with its fix.
-const KNOWN = {
-  "n936-classes": ["Weaponmaster: with every choice pressed", "Sorcerer: with every choice pressed"],
-  "n936-gate-spells": ["switched in the same turn"],
-  "n938-zero-ap": ["and none of them gives her a movement"],
-  "n936-weaponmaster": ["the next Basic Attack's window", "the orc again: the window"],
-  "n937-overcast-cap": ["the window's Distance shows +4"]
-};
+const KNOWN = {};
 const run = id => new Promise(ok => {
   if (!fs.existsSync(`${dir}${id}.mjs`)) return ok({ id, why: "no test file" });
   const p = spawn(process.execPath, [`${dir}${id}.mjs`]); let out = "";
@@ -35,5 +29,5 @@ for (const r of bad) console.log(`${r.id}: ${r.why}`);
 console.log("every test of tested-by-code.md is green, but for the open bugs named here:", !bad.length && code.length > 0);
 console.log("none of them is on Lucas's list too:", !code.some(x => asked.has(x.id)));
 console.log("each is written in steps:", code.every(x => !C.stepProblems(x).length));
-console.log("open bugs:", Object.keys(KNOWN).join(", "));
+console.log("open bugs:", Object.keys(KNOWN).join(", ") || "none");
 if (bad.length) process.exit(1);

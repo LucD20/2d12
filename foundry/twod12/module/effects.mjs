@@ -82,11 +82,11 @@ const testsTarget = r => hasTerms(r, ["target"]);
 const predText = r => whenText((r.when ?? []).filter(t => termClass(t) !== "now")) || "Any roll";
 
 /** The Empowered values that a creature's effects give to the damage of an Action with these traits: { empowered: [{ name, n }], enfeebled: [] }. */
-export function damageSteps(actor, traits, target = null) {
+export function damageSteps(actor, traits, target = null, { newAction = false } = {}) {
   const out = { empowered: [], enfeebled: [] };
   const empEffects = new Set();
   let facts = null;
-  for (const { rule, effect } of rulesOfType(actor, "rolls", { target })) {
+  for (const { rule, effect } of rulesOfType(actor, "rolls", { target, newAction })) {
     if (rule.whoseRolls !== "theirs" || !rule.empowered) continue;
     facts ??= forTarget(rollFacts(actor, traits), target);
     if (!ruleHolds(rule, facts, effect, ["roll", "target"])) continue;
@@ -193,8 +193,8 @@ const lastsOf = e => {
 const ruleText = (r, e) => { try { return plainText(sentence(r, { host: "effect", originName: e?.origin ? "its origin" : "" })); } catch { return ""; } };
 // v0.0.649 (the roll dialog, option D, step 5): opt-in { withDropped }: what the list skips today comes back with match: false and naWhy (a rule
 // whose gate is closed, once a round and used, a Condition another rule ignores, one aimed at another creature); only the roll dialog asks
-// (rollinput.mjs); resolveModifiers, the cards and the Save card keep today's list, so a dropped rule is drawn and counted only when the player switches it on by hand (v0.0.652, the chip's force)
-export function modifierList(actor, traits, targetActors = [], from = null, { withDropped = false } = {}) {
+// (rollinput.mjs), with newAction (v0.0.951: the window of a new Action leaves out what ends when it starts, rulequery.mjs activeEntries); resolveModifiers, the cards and the Save card keep today's list, so a dropped rule is drawn and counted only when the player switches it on by hand (v0.0.652, the chip's force)
+export function modifierList(actor, traits, targetActors = [], from = null, { withDropped = false, newAction = false } = {}) {
   const out = [];
   // v0.0.750 (the Effect redesign, stage 5): the roll's facts, built once (rulequery.mjs rollFacts); each rule's `when` read at its point: its now
   // terms by rulesOfType, its roll's terms over the roll, its target's terms once for each target (decision 6: Hide (Tier 3)'s Bane goes on the
@@ -217,7 +217,7 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
     return { id: `${e.id}:${i}`, name: shortName(e.name), boons: (Number(bb.boons) || 0) * k, banes: (Number(bb.banes) || 0) * k,
       ...(bb.favored ? { favored: true } : {}), ...(bb.doomed ? { doomed: true } : {}), bb: bbOf(r, e), ...extra };
   };
-  for (const { rule: r, effect: e, index: i, inactive, why } of rulesOfType(actor, "rolls", { withInactive: withDropped, event: fBy })) {   // v0.0.772 (P2, C6): the roll's facts, for a drawback switch limited to it
+  for (const { rule: r, effect: e, index: i, inactive, why } of rulesOfType(actor, "rolls", { withInactive: withDropped, event: fBy, newAction })) {   // v0.0.772 (P2, C6): the roll's facts, for a drawback switch limited to it
     const bb = r.boonsAndBanes;
     if (r.whoseRolls !== "theirs" || !bb || !(bb.boons || bb.banes || bb.favored || bb.doomed)) continue;
     const drop = (naWhy, used = false) => { if (withDropped) dropped.push({ r, e, i, naWhy, used }); };

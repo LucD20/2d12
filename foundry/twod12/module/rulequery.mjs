@@ -172,6 +172,7 @@ export function activeEntries(actor, opts = {}) {
   for (const e of allEffects(actor)) {
     if (e?.disabled || effectOff(actor, e)) continue;
     if (opts.baseOnly && !isGearSource(e) && !isBaseSource(e)) continue;
+    if (opts.newAction && effectEnds(e)?.theyUseAction?.inProgress) continue;
     out.push(e);
   }
   return out;
@@ -210,7 +211,8 @@ export function coverGivenBy(actor) {
  * each reader's, at its point (testRule). A `when` that names its origin on an Effect with none is off (4.6 row 1); a term that can't be read
  * closes its rule (row 10). opts: target (its facts, for opts.classes that ask it), classes (default ["now"]), baseOnly, withInactive (the rules
  * the test drops come back marked, with the reason in the dictionary's words), movedSinceStrike / stayedThisTurn (the turn, as the roll dialog
- * has it). Returns [{ rule, effect, source, value, origin, isBase, index, cause }].
+ * has it), newAction (v0.0.951: for an Action about to start, without the Effects that end when it does: lastsThroughIt, in progress; bonus.mjs
+ * endArmed). Returns [{ rule, effect, source, value, origin, isBase, index, cause }].
  */
 export function rulesOfType(actor, type, opts = {}) {
   const out = [], classes = opts.classes ?? ["now"];
@@ -423,8 +425,9 @@ export function overcastRanks(actor, item, ranks) {
 /**
  * Enforce `ifAppliedAgain.exclusiveGroup` + `exclusiveGroupMax` per origin before creating a new effect.
  * Deletes oldest matching active effects across `actors` (defaults to combat/scene actors + targetActor) when at/over the max.
- * use (v0.0.937, [Woven]): { action, slug, round, turn } of what is being put on: the other Effects the same use of that Action gave are one spell, never
- * ended (Borrowed Pace gives one to its target and one to its caster).
+ * use (v0.0.937, [Woven]): { action, slug, round, turn } of what is being put on: the Effects the same use of that Action gave to other
+ * creatures are one spell, never ended (Borrowed Pace gives one to its target and one to its caster). v0.0.951: never one on targetActor itself: a
+ * use gives a creature one Effect of a group, so that one is an earlier use's (Channel Elements twice in a turn: the first Gate ends).
  * Returns the list of deleted `{ actor, id }` entries.
  */
 export async function enforceExclusivity(targetActor, originUuid, againIn, { actors = null, excludeIds = new Set(), use = null } = {}) {
@@ -443,7 +446,7 @@ export async function enforceExclusivity(targetActor, originUuid, againIn, { act
       if (e.disabled || excludeIds.has(e.id)) continue;
       if (String(e.origin ?? "") !== String(originUuid)) continue;
       if (effectIfAppliedAgain(e).exclusiveGroup !== lc.exclusiveGroup) continue;
-      if (use?.action && flagOf(e, "cause")?.actionName === use.action && flagOf(e, "slug") !== use.slug && (flagOf(e, "appliedRound") ?? null) === (use.round ?? null) && (flagOf(e, "appliedTurn") ?? null) === (use.turn ?? null)) continue;
+      if (use?.action && a !== targetActor && flagOf(e, "cause")?.actionName === use.action && flagOf(e, "slug") !== use.slug && (flagOf(e, "appliedRound") ?? null) === (use.round ?? null) && (flagOf(e, "appliedTurn") ?? null) === (use.turn ?? null)) continue;
       matches.push({ actor: a, effect: e, seq: Number(flagOf(e, "appliedSeq")) || 0 });
     }
   }

@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.950**. Tests: `node tools/tests/run.mjs` (623 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.951**. Tests: `node tools/tests/run.mjs` (624 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -32,16 +32,16 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.947)** **"'Do' and the 'Expect' arent 'synced'":** every test is steps, each Do with its own Expect; the format is at the head of `to-test.md`, the tool refuses the old one.
 - [x] **(v0.0.949)** **"100+ is quite a bit at once and I feel there is a better way":** Lucas picked "Short runs" (`foundry/checklist-plan.md`; the research: `book/research/manual-testing.md`): 3 runs of at most 12, a watch list by creature, and 47 checks by code.
 
-## FOUND BY THE HEADLESS TESTS (2026-12-23, v0.0.949; checked in the code, not in Foundry; nothing fixed, waits on Lucas)
+## FOUND BY THE HEADLESS TESTS (2026-12-23, v0.0.949; Lucas: "Fix them"; all fixed, v0.0.950 and v0.0.951, `pack-checklist-pairs`; not tried in Foundry)
 
-Each is red on purpose in t637's `KNOWN`; the fix takes its line out.
+A new one goes in t637's `KNOWN`, red on purpose, until its fix takes its line out.
 
-- [ ] **A class with fixed Modifiers can't be created by its choices (n936-classes):** Create stays at "Not yet: Modifiers: which is Arms" with no button for it, for the Weaponmaster and the Sorcerer (the Witch by reading). Quick build works. `createwin.mjs crMissing` asks for `st.lead` whatever `modOrder` says.
+- [x] **(v0.0.951)** **A class with fixed Modifiers couldn't be created by its choices (n936-classes):** `createwin.mjs crMissing` asks which Modifier is Arms only where the class lets the player choose (`picksLead`): not the Weaponmaster, the Sorcerer or the Witch. t639.
 - [x] **(v0.0.950)** **Borrowed Pace left its target at once (n937-woven):** a Save's effects now keep their cause (`inline.mjs giveSaveTier`), so `enforceExclusivity` sees one use.
-- [ ] **Two Gates at once (n936-gate-spells):** Channel Elements used twice in one turn leaves both Gates active; the same exception in `enforceExclusivity` reads two uses as one.
-- [ ] **A free Evade on a turn that starts with 0 AP (n938-zero-ap):** Circling Shot gives its Setup's Evade 1, then is refused. `actions.mjs useAction` runs the Setup before the `zeroApTurn` check.
-- [ ] **A spent Follow-Through still shows in the next roll window (n936-weaponmaster):** the roll doesn't count it. The window doesn't skip an Effect marked `inProgress`, as `speedmods.mjs` does.
-- [ ] **Carry twice shows +2 squares in the roll window (n937-overcast-cap):** the roll and the card are right. `rolldlg.mjs` calls `applyCarryDistance` without `ov.carry`.
+- [x] **(v0.0.951)** **Two Gates at once (n936-gate-spells):** `enforceExclusivity` spares the same use's Effect on another creature only (Borrowed Pace's pair), never one on the creature that gets the new one. t639.
+- [x] **(v0.0.951)** **A free Evade on a turn that starts with 0 AP (n938-zero-ap):** `useAction` asks `zeroApTurn` before anything else happens, so the click is refused before the roll window and the Setup.
+- [x] **(v0.0.951)** **A spent Follow-Through still showed in the next roll window (n936-weaponmaster):** `newAction` (`rulequery.mjs activeEntries`) leaves out the Effects that end when a new Action starts: the window's Boons, dice and Empowered, the Speeds (it was `speedmods.mjs`'s own check). Found with it: Weapon Infusion (Thrown) gave a second Blast its Distance too; fixed the same way. t639.
+- [x] **(v0.0.951)** **Carry twice showed +2 squares in the roll window (n937-overcast-cap):** `rolldlg.mjs` passes `ov.carry` to `applyCarryDistance`.
 
 ## LUCAS'S NOTES ON THE GATES, THE SPELLS TAB AND THE LIGHT THEME (2026-12-23; v0.0.946, `pack-magic-fixes`; not tried in Foundry)
 

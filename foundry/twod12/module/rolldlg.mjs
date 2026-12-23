@@ -524,7 +524,7 @@ export function cardHtml(inp, st, v, { versHtml = "" } = {}) {   // exported for
   const words = (v?.traits ?? []).map(t => `<span class="rd-trait tg-${esc(t.group)}">${esc(t.label)}</span>`);
   const traits = words.length ? `<div class="rdc-traits rd-traits">${words.join('<i aria-hidden="true">·</i>')}</div>` : "";
   const area = areaOf(inp, v) ? `<button type="button" class="rd-area" data-act="place" aria-label="${inp.area.placed ? "Place the area again" : "Place the area"}"><span aria-hidden="true">◇</span> ${esc(inp.area.labels?.[v?.ap] ?? inp.area.label)}</button>` : "";
-  const distShow = ov?.carry && m.dist ? applyCarryDistance(m.dist) : m.dist;
+  const distShow = ov?.carry && m.dist ? applyCarryDistance(m.dist, ov.carry) : m.dist;
   const distHtml = distShow && !/^self$/i.test(distShow) && !inp.dual ? `<span><b>Distance:</b> ${ov?.carry && distShow !== m.dist ? `<span class="rd-ov-boost">${esc(distShow)}</span>` : esc(distShow)}</span>` : "";
   const left = [distHtml, area ? `<span><b>Area:</b> ${area}</span>` : ""].filter(Boolean).join("");
   const grid = left || m.targets ? `<div class="rdc-grid"><span class="rdc-gl">${left}</span>${m.targets ? `<span><b>Target:</b> ${esc(m.targets)}</span>` : ""}</div>` : "";

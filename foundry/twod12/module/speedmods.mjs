@@ -1,5 +1,5 @@
 // Speed changes from `stats` rules of stat speed: "set: floor(speed/2)" replaces Speed, "inc"/"bonus" adds to it.
-import { rulesOfType, shortName, hasTerms, ruleHolds, useFacts, effectOriginActor, setOutpacedReader, effectRules, effectEnds } from "./rulequery.mjs";
+import { rulesOfType, shortName, hasTerms, ruleHolds, useFacts, effectOriginActor, setOutpacedReader, effectRules } from "./rulequery.mjs";
 import { BASIC_ACTIONS } from "./basic-data.mjs";
 import { actionSlugOf } from "./facts.mjs";
 import { bonusTotal } from "./fxrules.mjs";
@@ -50,10 +50,9 @@ export function applySpeedMods(actor, base, opts = {}) {
   const mods = [];
   let hasExhSpeedRule = false;
   // v0.0.778 (the new Stacking): the same effect counts once (rulesOfType keeps its highest instance; the old skip of rules of the same shape is gone)
-  for (const { rule: r, effect: e, value } of rulesOfType(actor, "stats", { baseOnly: opts.baseOnly, event: opts.event })) {
+  for (const { rule: r, effect: e, value } of rulesOfType(actor, "stats", { baseOnly: opts.baseOnly, event: opts.event, newAction: !!opts.newAction })) {
     if (r.stat !== "speed" || !forUse(r, e, opts.event)) continue;
     if (r.countsAs === "atMost" && opts.free) continue;   // v0.0.879 (E10): a creature's Speed before any cap (freeSpeed)
-    if (opts.newAction && e && effectEnds(e)?.theyUseAction?.inProgress) continue;   // v0.0.942 (n876): it ends when the next Action starts (bonus.mjs endArmed)
     if (e && opts.without?.has(e.id)) continue;   // v0.0.943: the Effects an earlier Advance of the same move ends (bonus.mjs endedByUse)
     const mode = r.countsAs === "setTo" || r.countsAs === "atMost" ? "override" : "add";
     if (isExhaustedFx(e)) hasExhSpeedRule = true;

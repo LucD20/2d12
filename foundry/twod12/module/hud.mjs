@@ -104,7 +104,7 @@ async function actionsOf(actor) {
   const now = await apNow(actor), quick = quickKeys(actor), escNow = Number(actor.system?.escalation) || 0;
   // v0.0.881 (Lucas: "The ranges on the HUD didnt update with Reach Spell"): the Distance as its `changesAction` rules change it now
   const { actionChangesFor } = await import("./hooks.mjs"), { changedView } = await import("./split.mjs");
-  const changedSys = i => { try { return changedView(i, actionChangesFor(actor, i))?.system ?? i.system; } catch (e) { return i.system; } };
+  const changedSys = i => { try { return changedView(i, actionChangesFor(actor, i, { newAction: true }))?.system ?? i.system; } catch (e) { return i.system; } };
   const one = (i, onlyAps = null) => {
     const it = i.system, freq = effectiveFrequency(it), row = rows.get(i.id), vs = it.versions ?? [];
     const lock = Number(it.escalation) > 0 && escNow < Number(it.escalation);

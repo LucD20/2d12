@@ -72,11 +72,11 @@ Every rule, row and ending may hold `when`: a list of terms, all must hold. A te
 - `duration` (`until` endOfTurn / rounds / fading / endOfEncounter, `rounds`)
 - `save` (`attribute`, `dc` (a number or `origin`), `rolled` endOfTurn / **withShakeOff** (surfaces Shake Off in the HUD's Situational tab), `onTier2` nothing / ends / halvedAndEnds)
 - `originSustains` (`{ ap }`, v0.0.939, [Sustained]): on each of its origin's turns after the first, once, that many AP make it last 1 more round (`sustain.mjs`; an Action with the trait needs nothing on its Effects, their cause names it).
-- `originBecomes` (down / bloodied / strained), `theyUseAction` (true, or `{ when }`; `lastsThroughIt`: it lasts through that Action and ends once it is over: `inProgress`, set by `bonus.mjs expireOnUse`), `theyRoll` (true or `{ when }`), `theyLeaveSquare`, `originStopsThreatening`, `theyGainHigherGuard`, `originPlacesAgain` (a Zone placed again ends the earlier one), `someoneEndsIt` (`who`, `ap`). An ending's `when` is read by `bonus.mjs actionEndHolds`.
+- `originBecomes` (down / bloodied / strained), `theyUseAction` (true, or `{ when }`; `lastsThroughIt`: it lasts through that Action and ends once it is over: `inProgress`, set by `bonus.mjs expireOnUse`; a reader about a new Action passes `newAction`, v0.0.951), `theyRoll` (true or `{ when }`), `theyLeaveSquare`, `originStopsThreatening`, `theyGainHigherGuard`, `originPlacesAgain` (a Zone placed again ends the earlier one), `someoneEndsIt` (`who`, `ap`). An ending's `when` is read by `bonus.mjs actionEndHolds`.
 
 ### 4. If it's applied again (`ifAppliedAgain` in `fxrules.mjs`)
 - `stacking`: none (v0.0.779: each instance keeps its own time and the highest applies; one that another covers, a value at least as high ending no sooner, is never made or goes; an Aura's, a Zone's or a linked instance is never covered), `onePerSubtype` (Lingering), `stackSeparately`, `replace`
-- `exclusiveGroup` + `exclusiveGroupMax` (enforced via `rulequery.mjs enforceExclusivity`)
+- `exclusiveGroup` + `exclusiveGroupMax` (enforced via `rulequery.mjs enforceExclusivity`; the Effects one use gives to two creatures are one, v0.0.951: two on the same creature are two uses)
 - `toggles` (v0.0.871; the book, Chapter 2, Toggle): applied again by the same origin, the one it has ends instead (`effects.mjs createEffect`); `useAction` switches it off first, at no cost (`effects.mjs toggleOff`)
 
 ### 5. Zones and Auras (`system.zone` on an Effect, an `aura` rule; `areafx.mjs` / `zone.mjs`)
