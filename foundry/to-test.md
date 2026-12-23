@@ -284,6 +284,17 @@ Expect: The ruler shows a cost of 1, then 3.
 Do: Drop her 1 square in, then hold the next drag 1 square deeper.
 Expect: The Evade's bar went down by 1. The ruler adds 2 for the next square.
 
+### n953-ah-line-cone · v0.0.953 · Line and Cone in Area height
+Setup: As GM, open Area height (2d12 Tools) and select no token.
+Do: Press Line, and + until the size is 8.
+Expect: A Line starts at a player's character. The list says who it hits.
+Do: In the window's map, press on the **Ash Acolyte** and drag to **Tirza (level 1)**.
+Expect: The Line now starts at the Acolyte and hits Tirza.
+Do: Press Cone, set the size to 5 and drag around the Acolyte.
+Expect: The Cone turns with the mouse: 1, 3, 5, 7, 3 squares in front, or 5, 4, 4, 3, 1 on a corner.
+Do: Set Tirza's elevation to 3 squares, 2 squares in front of the Acolyte, and aim the Cone at her.
+Expect: She is "Above", on the list and in the side view.
+
 ## Watch: Aveline and Durgan
 
 ### n948-half-line · v0.0.948 · No "turned away" line

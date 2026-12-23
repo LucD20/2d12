@@ -608,6 +608,33 @@
      "do": "Give **Sylwen (level 1)** the Cuir Bouilli, worn in place of her Buff Coat, next to the Difficult Terrain. On her turn, use her Evade's 2 AP Version and hold the drag 1 square into the Difficult Terrain, then 2. Drop her 1 square in, then hold the next drag 1 square deeper.",
      "expect": "The ruler shows a cost of 1, then 3. The Evade's bar went down by 1. The ruler adds 2 for the next square.",
      "rev": 1
+    },
+    {
+     "id": "n953-ah-line-cone",
+     "v": "v0.0.953",
+     "title": "Line and Cone in Area height",
+     "setup": "As GM, open Area height (2d12 Tools) and select no token.",
+     "steps": [
+      {
+       "do": "Press Line, and + until the size is 8.",
+       "expect": "A Line starts at a player's character. The list says who it hits."
+      },
+      {
+       "do": "In the window's map, press on the **Ash Acolyte** and drag to **Tirza (level 1)**.",
+       "expect": "The Line now starts at the Acolyte and hits Tirza."
+      },
+      {
+       "do": "Press Cone, set the size to 5 and drag around the Acolyte.",
+       "expect": "The Cone turns with the mouse: 1, 3, 5, 7, 3 squares in front, or 5, 4, 4, 3, 1 on a corner."
+      },
+      {
+       "do": "Set Tirza's elevation to 3 squares, 2 squares in front of the Acolyte, and aim the Cone at her.",
+       "expect": "She is \"Above\", on the list and in the side view."
+      }
+     ],
+     "do": "As GM, open Area height (2d12 Tools) and select no token. Press Line, and + until the size is 8. In the window's map, press on the **Ash Acolyte** and drag to **Tirza (level 1)**. Press Cone, set the size to 5 and drag around the Acolyte. Set Tirza's elevation to 3 squares, 2 squares in front of the Acolyte, and aim the Cone at her.",
+     "expect": "A Line starts at a player's character. The list says who it hits. The Line now starts at the Acolyte and hits Tirza. The Cone turns with the mouse: 1, 3, 5, 7, 3 squares in front, or 5, 4, 4, 3, 1 on a corner. She is \"Above\", on the list and in the side view.",
+     "rev": 1
     }
    ],
    "setup": "A scene with a Difficult Terrain region at least 2 squares deep. On it: **Tirza (level 1)**, **Sylwen (level 1)** and an **Ash Acolyte**. Start the combat."

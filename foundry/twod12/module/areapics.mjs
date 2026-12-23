@@ -15,6 +15,9 @@ const LIT = { hit: "#e6c67c", blocked: "#f0a59d", above: INK, below: INK };
 const RING = { hit: `stroke="${LIT.hit}" stroke-width="3"`, blocked: `stroke="${LIT.blocked}" stroke-width="2" stroke-dasharray="5 4"`, above: `stroke="${PALE}" stroke-width="2" stroke-dasharray="5 4"`, below: `stroke="${PALE}" stroke-width="2" stroke-dasharray="5 4"` };
 const tint = ok => ({ col: ok ? "#a88540" : "#d9534a", edge: ok ? "#e6c67c" : "#f0776d", op: ok ? 0.45 : 0.3 });
 const fix = n => +Number(n).toFixed(1);
+/** A Line and a Cone start at a creature and are aimed. */
+export const aimed = shape => shape === "line" || shape === "cone";
+export const shapeName = shape => ({ burst: "Burst", emanation: "Emanation", line: "Line", cone: "Cone" })[shape];
 /** Is a cube of the frame in the area (a Line's squares ride in st.set). */
 export const cube = (x, y, k, st) => cubeInArea(x, y, k, st, st.set ?? null);
 
@@ -82,7 +85,7 @@ export function mapSvg(R) {
     g += `<path d="M0 ${y}H${W}" stroke="${INK}" stroke-opacity=".6" pointer-events="none"/>`;
     out = `<path d="M${AXIS - 12} ${y - 5}l8 5-8 5z" fill="var(--ui-ink)"/>`;
   }
-  if (st && st.shape !== "line" && !R.around) g += diamond(R.origin.x * CELL, R.origin.y * CELL, R.ok);
+  if (st && !aimed(st.shape) && !R.around) g += diamond(R.origin.x * CELL, R.origin.y * CELL, R.ok);
   const items = [];
   for (const c of R.creatures) {
     const cx = (c.x + c.size / 2) * CELL, cy = (c.y + c.size / 2) * CELL;
@@ -170,13 +173,13 @@ export function areaHeightHtml(u, R, msg = "") {
   const isLine = u.shape === "line", z = R.z, [min, max] = sizes(u.shape);
   const b = (act, text, { off = false, on = null, label = "", cls = "ah-btn" } = {}) => `<button type="button" class="${cls}${on ? " on" : ""}" data-ah-act="${act}"${label ? ` aria-label="${label}"` : ""}${on === null ? "" : ` aria-pressed="${on}"`}${off ? " disabled" : ""}>${text}</button>`;
   const seg = (list, key, now) => `<span class="ah-seg">${list.map(([k, t]) => b(`${key}:${k}`, t, { on: now === k, cls: "" })).join("")}</span>`;
-  const bar = `<div class="ah-bar">${seg([["burst", "Burst"], ["emanation", "Emanation"], ["line", "Line"]], "shape", u.shape)}`
+  const bar = `<div class="ah-bar">${seg([["burst", "Burst"], ["emanation", "Emanation"], ["line", "Line"], ["cone", "Cone"]], "shape", u.shape)}`
     + `<span class="ah-grp">Size ${b("n-", "&minus;", { off: u.n <= min, label: "Smaller" })}<b class="n">${u.n}</b>${b("n+", "+", { off: u.n >= max, label: "Larger" })}</span>`
     + `<span class="ah-grp">Height ${b("z-", "Q &minus;", { off: !!R.locked || z <= R.min, label: "Lower" })}<b class="h">${heightWord(z)}</b>${b("z+", "+ E", { off: !!R.locked || z >= R.max, label: "Raise" })}<span class="who">${R.locked ? `${esc(R.locked)}'s` : ""}</span></span>`
     + (isLine ? `<span class="ah-grp">Ties ${seg([["left", "Left"], ["right", "Right"]], "side", u.side)}</span>` : "") + "</div>";
   const heard = R.creatures.some(c => c.heard), hidden = R.veil.length > 0;
-  const by = `${R.eye ? `<b>Seen by ${esc(R.eye)}.</b>` : "<b>Seen by the GM:</b> everyone."}${heard ? " A creature only heard is a \"?\"." : hidden ? " The dark squares are out of sight." : ""} Right-drag moves the map.`;
-  const cut = R.st ? `<div class="ah-cut"><span><b>Side view</b>, under the map: the cut through ${R.row === R.mid ? "the Point of Origin's row" : `the row of ${esc(R.cutName || "another creature")}`}.</span>${b("center", "Center", { off: R.centered })}</div>` : "";
+  const by = `${R.eye ? `<b>Seen by ${esc(R.eye)}.</b>` : "<b>Seen by the GM:</b> everyone."}${heard ? " A creature only heard is a \"?\"." : hidden ? " The dark squares are out of sight." : ""}${!R.eye && R.st && aimed(u.shape) ? ` Drag from a creature to start the ${shapeName(u.shape)} at it.` : ""} Right-drag moves the map.`;
+  const cut = R.st ? `<div class="ah-cut"><span><b>Side view</b>, under the map: the cut through ${R.row === R.mid ? (R.st.shape === "cone" ? "the middle of the Cone" : "the Point of Origin's row") : `the row of ${esc(R.cutName || "another creature")}`}.</span>${b("center", "Center", { off: R.centered })}</div>` : "";
   return `<div class="ah">${bar}<div class="ah-seen"><span>${by}</span>${b("snap", "Snapshot", { off: !R.st || !R.ok })}</div>`
     + `<div class="ah-cols"><div class="ah-stack"><div class="ah-pic" data-ah-pic="map">${mapSvg(R)}</div><div class="ah-pic" data-ah-pic="side">${sideSvg(R)}</div></div><div class="ah-right">${cut}${listHtml(R)}</div></div></div>`;
 }

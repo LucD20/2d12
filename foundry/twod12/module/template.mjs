@@ -17,6 +17,7 @@ import * as MK from "./mapmark.mjs";
 import { offMap, areaBarModel, areaBarHtml, setAreaBar } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A); v0.0.593 (G4): the area bar
 import { levelOf } from "./levels.mjs";
 import * as AP from "./areaplace.mjs";   // v0.0.931: height while an area is placed
+import { coneFrom, coneSquares } from "./areageom.mjs";
 import { pingLink, cardLink, tokenNameShown } from "./sitnames.mjs";   // v0.0.593 (R8): the names in the area bar
 import { esc, holdTokenClicks } from "./util.mjs";   // v0.0.617: the tokens unclickable while a pick is open, counted
 
@@ -178,6 +179,16 @@ export function lineComputeAt(start, n, pos, side = "left", user = null) {
   };
 }
 
+/** v0.0.953: a Cone from the user's space toward a point (areageom.mjs). Only the Area height window uses it: no card has one until the book writes Cones. */
+export function coneCompute(user, n, pos) {
+  if (!user) return null;
+  const s = size(), c = cellAt(pos), tl = cTL(c.i, c.j);
+  const from = coneFrom(tokenCells(user).map(q => ({ x: q.j, y: q.i })), { x: c.j + (pos.x - tl.x) / s, y: c.i + (pos.y - tl.y) / s });
+  if (!from) return { cells: [], origin: null, point: null, user };
+  const { start, dir } = from;
+  return { cells: coneSquares(start, dir, n).map(q => ({ i: q.y, j: q.x })), origin: null, point: cellCenter(start.y, start.x), baseCells: [{ i: start.y, j: start.x }], cone: { dir }, user };
+}
+
 /** The squares of a placed Line, rebuilt from what its region keeps ({ origin, target, value, side }; the same walls cut it). */
 export function lineCellsFromFlag(flag, user) {
   if (!flag?.origin || !flag?.target) return [];
@@ -189,11 +200,12 @@ export function lineCellsFromFlag(flag, user) {
 
 /**
  * v0.0.931 (book, Chapter 3, Areas: an Emanation, a Burst "extends in all directions in 3D"): the area for the geometry (areaplace.mjs areaState), at its
- * Point of Origin's height: around a creature, that creature's; a Line, its user's; else z. null for a Trail (squares only).
+ * Point of Origin's height: around a creature, that creature's; a Line or a Cone, its user's; else z. null for a Trail (squares only).
  */
 export function heightState(shape, n, placed, { z = 0, user = null, height = 1 } = {}) {
   if (!placed?.point) return null;
   if (shape === "line") return AP.areaState({ shape, n, z: AP.zOf(user), cells: placed.cells, height });
+  if (shape === "cone") return AP.areaState({ shape, n, z: AP.zOf(user), base: placed.baseCells, dir: placed.cone.dir });
   if (placed.origin) return AP.areaState({ shape: "emanation", n, z: AP.zOf(placed.origin), base: placed.baseCells ?? tokenCells(placed.origin) });
   return shape === "burst" ? AP.areaState({ shape, n, z, corner: cellAt({ x: placed.point.x + 1, y: placed.point.y + 1 }) }) : AP.areaState({ shape, n, z, base: placed.baseCells });
 }
@@ -220,7 +232,7 @@ async function sideNamer(user) {
 }
 /** Is a Burst's or an Emanation's Point of Origin out of the user's Line of Effect (book, Chapter 3, Areas)? */
 export function originBlocked(user, placed) {
-  if (!user || !placed || placed.line || placed.origin?.id === user.id) return false;
+  if (!user || !placed || placed.line || placed.cone || placed.origin?.id === user.id) return false;
   return placed.origin ? !!coverBetween(user, placed.origin)?.noLoE : !!placed.point && !pointInLoE(user, placed.point);
 }
 /** The edge of a group of squares, dashed (v0.0.931: an area's widest reach, at any height). */
@@ -271,6 +283,7 @@ export function tokensInEmanation(tokens, n) {
 /** The area at a spot (map pixels). known: the creatures it may snap to (the Area height window: those its viewer sees). */
 export function compute(shape, n, pos, { user = null, side = "left", known = knownTo } = {}) {
   if (shape === "line") return lineCompute(user, n, pos, side);
+  if (shape === "cone") return coneCompute(user, n, pos);
   if (shape === "emanation") {
     const c = cellAt(pos), tk = tokensAt(c).filter(known)[0] ?? null;   // v0.0.931: an unseen creature isn't snapped to (a hint)
     const baseCells = tk ? tokenCells(tk) : [c];

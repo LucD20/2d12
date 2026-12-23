@@ -5,6 +5,13 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## CONES: WHAT THE AREA HEIGHT WINDOW ASSUMES (Claude, 2026-12-23, Foundry v0.0.953; nothing in the book)
+
+Lucas: "cone isnt there" (the Area height window). The four shapes are his (`research/cones.md`). The window needed two answers the book doesn't have:
+
+- [ ] **Height (Claude's assumption):** a square in a Cone must be farther away than it is up or down, and height counts in the distance, so from the side a Cone has the shape it has from above. It is aimed level, never up or down.
+- [ ] **A larger creature (Claude's assumption):** its Cone starts at one square of its space: the corner, or in front the square on that side nearest to where it aims. The Line's rule, and Pathfinder's.
+
 ## THE MAGIC CHAPTER: ITS SOURCE IS READY (Claude, 2026-12-22; nothing in the book changed)
 
 - [x] **(`magic-rules-draft.md` rewritten; `decided.md`, `magic-design.md` section 7)** Decisions 1 to 143 read against today's chapters, the class pages and the newest branches (`pack-kineticist-doc`, `pack-light-sheet`). Each rule is marked as in the book, to write, or waiting.
