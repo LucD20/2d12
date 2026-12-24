@@ -71,7 +71,7 @@ If time runs short, cut from the bottom. Packs 1 to 5 stand without a SIM. Never
 
 **Pack 1's result (2026-12-24):** the core and the referee agree on 286 cases to 0.00001, both give the 16 hand-worked values, all 26 mistakes already seen are caught, and so are 284 of 316 single changes to a constant, a comparison or an operator (90%). The 32 that pass were read: defaults the Ruler never uses, or changes that alter no number. The referee's list of unclear wordings is on the sheet in section 7.
 
-**Pack 2's result (2026-12-24):** all 190 live cards are read: 83 have a price, 106 a reason and what a price would need, and 1 is an error (Heat Haze: Foundry's document has no Save Attribute; `foundry/foundry-backlog.md`). None is unread. 42 card values worked out by hand match. A second reader in Python (`check/bookcards.py`), written from the book by an agent that never opened the JavaScript, gives the same 632 prices.
+**Pack 2's result (2026-12-24):** all 190 live cards are read: 84 have a price and 106 a reason and what a price would need. None is unread. It found one bug in Foundry: Heat Haze asked for a Body Save, not Instinct (fixed in v0.0.968). 43 card values worked out by hand match. A second reader in Python (`check/bookcards.py`), written from the book by an agent that never opened the JavaScript, gives the same 641 prices.
 
 **Broken on purpose, pack 2:** all 46 mistakes already seen are caught, and 580 of 642 single changes (90%); the survivors were read. The new checks found one real mistake before it counted: Rime Strike's Power mode was read against Armor, not Ward.
 

@@ -20,7 +20,7 @@ The new Ruler, built pack by pack; it replaces `core/` in pack 3. Whole distribu
 - **`exact/foundry.mjs`** takes the cards from the documents Foundry builds. **`exact/cards.mjs`** prices one card. **`exact/report.mjs`** writes the report.
 - **`exact/notes.json`: a person's reading of the words no code can price,** tied to the wording. **After a card's text changes the report says "unread":** run `cards --unread`, read the words, then write the note again with the new `print`. Never copy the new print without reading. `needs` says what a price would take (`cards.mjs NEEDS`).
 - **`check/bookcards.py`**: the second reader, from the book's card files alone. The same rule as the referee: never copy between it and `exact/`.
-- **`check/cards.json`**: 42 cards by hand, the cards on one side only, the known errors.
+- **`check/cards.json`**: 43 cards by hand, the cards on one side only, the known errors.
 - **After any change to a card or to this code:** `node book/ruler/check/cards.mjs` (2 seconds).
 
 ## Live Deterministic Ruler (`core/` + `cli.mjs`, 2026-12-01)

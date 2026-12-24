@@ -164,6 +164,12 @@ export function fromStructure(c) {
   // v0.0.613: an Area that changes with the cost sits on each block (Burning Ground's 1 / 2 Burst): the card's Area is the blocks' sizes
   if (!out.area && blocks.some(bl => bl.area)) { const am = blocks.map(bl => String(bl.area ?? "").match(/^(\d+)\s+(.+)$/)); if (am.every(Boolean) && new Set(am.map(x => x[2])).size === 1) out.area = `${am.map(x => x[1]).join(" / ")} ${am[0][2]}`; }
   const parsed = blocks.map(bl => readBody(bl.body));
+  // v0.0.968 (Heat Haze asked for a Body Save): an Attack or Save line written inside an AP block is the card's, when the card has none above its blocks
+  if (out.vs === undefined) {
+    const vs = [...new Set(parsed.filter((b, i) => /^\d+\s*(AP|R)$/i.test(String(blocks[i].heading ?? "").trim())).map(b => b.vs).filter(Boolean))];
+    if (vs.length > 1) throw new Error(`${c._file ?? ""}: "${c.name}": its Versions roll against ${vs.join(" and ")}, and Foundry reads one for the card`);
+    if (vs.length) out.vs = vs[0];
+  }
   const STATE_KEYS = ["bloodied", "strained", "bloodiedBefore", "strainedBefore", "either", "eitherBefore"];
   // v0.0.678 (Lucas: "Teach foundry"; Get Under Its Skin's Strained line sits in its 2 AP block): a Version block's own Bloodied / Strained line is the
   // card's (a costlier block "As the N AP Version" has it too); a card's own line wins

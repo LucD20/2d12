@@ -6,6 +6,13 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n968-heat-haze-save · v0.0.968 · Heat Haze asks for an Instinct Save
+Setup: **Ragde (level 1)** with his Fire Gate active and an **Orc Warrior** within 2 squares.
+Do: Use Heat Haze's 1 AP Version.
+Expect: The orc's Save is an Instinct Save against DC 13.
+Do: Open the card of any other Save Action.
+Expect: It names its Save's Attribute.
+
 ### n967-favored-odds · v0.0.967 · A Favored roll's odds at a very high Defense
 Setup: Designer mode, a roll with a Modifier of 0 and a Critical row.
 Do: Make it Favored against a Defense of 25.
