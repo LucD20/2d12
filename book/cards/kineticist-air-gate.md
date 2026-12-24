@@ -1,6 +1,6 @@
 # The Kineticist's Air Gate: the record
 
-**Started 2026-12-24.** The brief is `book/rules-backlog.md`, "NEW LEVEL 1 OPTIONS WHILE THE PLAYTESTS WAIT". Level 1 only. Nothing here is in the book or Foundry. **State: three directions offered, waiting for Lucas's choice.** The cards are written after it.
+**Started 2026-12-24.** The brief is `book/rules-backlog.md`, "NEW LEVEL 1 OPTIONS WHILE THE PLAYTESTS WAIT". Level 1 only. Nothing here is in the book or Foundry. **State: direction 1's idea (moving yourself and others) kept, with less Evade; the second round's pieces wait for Lucas's choice.** The cards are written after it.
 
 ## What the rules already settle
 
@@ -39,6 +39,21 @@ Blast damage, exact at Defense 13: 4.94, 4.48, 3.94, beside Earth's 5.91, Fire's
 - **Crosswind's Reaction** didn't stop the enemy, which kept its movement. Now it says "disrupted", as the Pyre Guard's Reaction does.
 - **Missing:** the pool of each damage, Target lines, the active Gate. **"A ledge"** is out: falling isn't written.
 
+## The second round (2026-12-24, sketches): the wind as a straight line
+
+Lucas's own examples: "a long straight line evade, a 3x5 line that moves everyone with you".
+
+- **Passive, Straight as the Wind:** While your Air Gate is active, when you use the Advance Action in a straight line, the movement is an Evade.
+- **A. Gale Road** (Encounter · 1 AP · Area: Line 5, 3 wide · all creatures in the Area; you can leave out any ally). **Save:** Body, enemies only. Tier 1 / 2 / 3: Pushed 5 / 3 / 1, straight along the Line. Each ally is Pushed up to 5 the same way. Then you Evade 5 straight along the Line, even if your Speed is lower. Enemies move first, then allies, the farthest from you first.
+- **B. Pinwheel** (1 AP): each creature adjacent to you is Slid 2 around you, all clockwise or all counterclockwise, all at once: a quarter turn.
+- **C. Slipstream** (1 AP): you Evade 3 in a straight line. For 1 round, the squares of your Trail don't count toward your allies' movement.
+- **D. Trade Winds** (1 AP): you and a willing creature of your Size within 6 sq. swap squares.
+
+**Rules they'd need:** A, a Line with a width (Chapter 3 says it isn't written) and who moves first. B, creatures moving at once. C, squares that cost no movement. D, none known; the card must lift Reposition's Reach.
+
+**Recommended:** the Passive, A as the Encounter Action, C as the first Air spell.
+
 ## Decisions
 
-None yet.
+- **2026-12-24, moving others:** "It's fine for rules to allow other creatures to move". So a card can let an ally move outside its turn; the sentence for Chapter 2 is still to write, and his to approve.
+- **2026-12-24, the shape:** "I think it's all tio evade focused, which makes sense but maybe we can get more creative, like a long straight line evade, a 3x5 line that moves everyone with you, stuff like this".
