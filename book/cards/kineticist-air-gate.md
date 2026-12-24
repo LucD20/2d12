@@ -1,6 +1,6 @@
 # The Kineticist's Air Gate: the record
 
-**Started 2026-12-24.** The brief is `book/rules-backlog.md`, "NEW LEVEL 1 OPTIONS WHILE THE PLAYTESTS WAIT". Level 1 only. Nothing here is in the book or Foundry. **State: direction 1's idea (moving yourself and others) kept, with less Evade; the second round's pieces wait for Lucas's choice.** The cards are written after it.
+**Started 2026-12-24.** The brief is `book/rules-backlog.md`, "NEW LEVEL 1 OPTIONS WHILE THE PLAYTESTS WAIT". Level 1 only. Nothing here is in the book or Foundry. **State: a first draft of the whole Gate (below) waits for Lucas.** The cards are written after it.
 
 ## What the rules already settle
 
@@ -53,7 +53,25 @@ Lucas's own examples: "a long straight line evade, a 3x5 line that moves everyon
 
 **Recommended:** the Passive, A as the Encounter Action, C as the first Air spell.
 
+## The first draft of the Gate (2026-12-24): stand in the crowd, turn it, blow it away
+
+The cards: `book/playtest-drafts/air-gate.json` (price them with `cli.mjs cards --draft`). Drafts: not in the book or Foundry.
+
+| Card | What it is | Worth (damage exact; the rest a guess) | Beside it |
+|---|---|---|---|
+| Elemental Blast (Air) | At-will, 1 AP, 3 sq.; a Tier 3 sparks to a second enemy | 4.48; 5.28 with a second enemy near | Earth 5.91, Fire 5.25 |
+| Thunderhead | Passive: 2 El back for a [Melee, Strike] Action's damage | 2 each time | Living Stone |
+| Gale Road | Encounter, 1 AP, Line 5, 3 wide | no damage; about 15 with 2 enemies and an ally | Heat Haze 15.53, exact |
+| Pinwheel | Air 1 • Alteration 1, Round, 1 AP | no damage; about 5 with 2 creatures | a blast |
+| Thunderclap | Air 1 • Evocation 1, Round, 2 AP | 8.23 on two, and about 3 of pushes | Fault Line 9.76 and 2.78 |
+
+- **One new rule:** a Line's width (Chapter 3 says wider Lines aren't written). Every other movement is Pushed or Slid, so no rule about moving others is needed yet.
+- **Single Gate:** two Gale Roads.
+- **Left open:** a creature larger than one square isn't turned by Pinwheel; one that can't move (a wall, Steadiness, Immobilized) blocks those behind it, by Collision. No Overcast is written yet.
+
 ## Decisions
 
 - **2026-12-24, moving others:** "It's fine for rules to allow other creatures to move". So a card can let an ally move outside its turn; the sentence for Chapter 2 is still to write, and his to approve.
 - **2026-12-24, the shape:** "I think it's all tio evade focused, which makes sense but maybe we can get more creative, like a long straight line evade, a 3x5 line that moves everyone with you, stuff like this".
+- **2026-12-24, the passive:** "I don't like this passive" (Straight as the Wind). Out.
+- **2026-12-24, the pieces:** "I like the following ideas so far: Thunderhead, gale road pinwheel so far". Claude's reading: Thunderhead's Passive stays, Gale Road takes the Encounter Action, and Thunderhead's own Emanation becomes the spell Thunderclap.

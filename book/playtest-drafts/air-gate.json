@@ -1,0 +1,169 @@
+{
+ "structure": 2,
+ "cards": [
+  {
+   "name": "Elemental Blast (Air)",
+   "category": "Kineticist Feature",
+   "level": 1,
+   "flavor": "You snap your fingers at a foe and lightning cracks across the gap.",
+   "frequency": "At-will",
+   "cost": "1 AP",
+   "traits": [
+    "kineticist",
+    "power",
+    "strike"
+   ],
+   "distance": "3 sq.",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Requirement",
+     "text": "Your Air Gate is active."
+    },
+    {
+     "label": "Attack",
+     "text": "Power vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[V] 1d4! El."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1d6! El."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 1d10! El; one other enemy within 2 sq. of the target takes [V] 1d4! El."
+    },
+    {
+     "label": "Critical",
+     "text": "[V] 1d8! El."
+    }
+   ]
+  },
+  {
+   "name": "Thunderhead",
+   "category": "Kineticist Feature",
+   "level": 1,
+   "flavor": "Sparks crawl over your skin and wait for a blade to touch them.",
+   "cost": "Passive",
+   "traits": [
+    "kineticist",
+    "magical"
+   ],
+   "body": [
+    {
+     "label": "Passive",
+     "text": "While your **Air Gate** is active, when an enemy damages you with a [Melee, Strike] Action, it takes [V] 2 El."
+    }
+   ]
+  },
+  {
+   "name": "Gale Road",
+   "category": "Kineticist Feature",
+   "level": 1,
+   "flavor": "You throw both arms forward, and the wind takes everyone with it.",
+   "frequency": "Encounter",
+   "cost": "1 AP",
+   "traits": [
+    "kineticist",
+    "power",
+    "area",
+    "save",
+    "magical"
+   ],
+   "area": "Line 5, 3 wide",
+   "target": "All enemies in the Area",
+   "body": [
+    {
+     "label": "Requirement",
+     "text": "Your Air Gate is active."
+    },
+    {
+     "label": "Save",
+     "text": "Body"
+    },
+    {
+     "label": "Tier 1",
+     "text": "Pushed 5, straight along the Line."
+    },
+    {
+     "label": "Tier 2",
+     "text": "Pushed 3, straight along the Line."
+    },
+    {
+     "label": "Tier 3",
+     "text": "Pushed 1, straight along the Line."
+    },
+    {
+     "label": "Effect",
+     "text": "You can Push each ally in the Area up to 5, straight along the Line. Then you Evade 5 straight along the Line, even if your Speed is lower."
+    },
+    {
+     "label": "Special",
+     "text": "Enemies and allies move in one order, the farthest from you first."
+    }
+   ]
+  },
+  {
+   "name": "Pinwheel",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Air 1 • Alteration 1",
+   "flavor": "You turn on your heel, and the wind turns everyone else.",
+   "frequency": "Round",
+   "cost": "1 AP",
+   "traits": [
+    "power",
+    "area",
+    "focus",
+    "spell"
+   ],
+   "area": "1 Emanation",
+   "target": "All other creatures in the Area that occupy one square",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "Each target is Slid 2 around you, staying adjacent to you: all clockwise or all counterclockwise, at the same time."
+    }
+   ]
+  },
+  {
+   "name": "Thunderclap",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Air 1 • Evocation 1",
+   "flavor": "You bring your palms together, and the air breaks.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "area",
+    "save",
+    "focus",
+    "spell"
+   ],
+   "area": "2 Emanation",
+   "target": "All other creatures in the Area",
+   "body": [
+    {
+     "label": "Save",
+     "text": "Body"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[V] 1d8! Th; Pushed 2."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1d6! Th; Pushed 1."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 1d4! Th."
+    }
+   ]
+  }
+ ]
+}
