@@ -5,6 +5,10 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## ASSESS: OTHER (Lucas, 2026-12-24: "Add 'Other' on the Assess so people can ask the GM directly"; Foundry v0.0.977)
+
+- [x] **(book: Assess's card, Chapter 6; Chapter 14, Assess and Common knowledge; Foundry v0.0.977)** **A sixth group, Other:** the player asks the GM one question about the creature and the GM answers. It uses up one of the groups learned. It can be picked again on a later Assess, but once in the same Assess (Claude's assumption).
+
 ## ENGAGED AND FLANKING THROUGH A WALL (Lucas, 2026-12-24: "Walls stop both"; Foundry v0.0.975)
 
 - [x] **(book: Chapter 3, Engaged and Flanking; Glossary; Foundry v0.0.975; the Ruler's SIM)** **Engaged needs Line of Effect between the two, and a creature threatens only enemies it has Line of Effect to.** Line of Effect in one direction is enough for Engaged (Claude's assumption).

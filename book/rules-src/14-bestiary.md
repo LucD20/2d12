@@ -209,7 +209,7 @@ Every stat block has two more lines, for the players' side of the table:
 - **Common knowledge:** what everyone knows of the creature without rolling ("Orcs fight harder once they bleed."). The GM can strike or move a fact for their table.
 - **Assess:** the skill (or skills) an [[Assess]] of it uses, **each with its own DC**: 13, or **16 where the creature is rare** or strange to that skill, never by its level or rank ("Assess: Survival DC 13, Arcana DC 16": common to a hunter, strange to a scholar). With no skill, Assess is a plain Mind or Instinct Check against DC 13, or 16 for a creature marked rare.
 
-Without a roll, the players see what the eye sees, its health state, whether it is a Minion, its Common knowledge, and what it has done in front of them (an Action it has used, a Resistance shown when damage hits it). The rest is Assess's: its Hurts, Guard, Weak spot, Danger and [[Last Gasp]].
+Without a roll, the players see what the eye sees, its health state, whether it is a Minion, its Common knowledge, and what it has done in front of them (an Action it has used, a Resistance shown when damage hits it). The rest is Assess's: its Hurts, Guard, Weak spot, Danger and [[Last Gasp]], and what you answer when a player picks Other.
 
 ### NPCs and Health
 

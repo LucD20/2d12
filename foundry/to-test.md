@@ -259,6 +259,17 @@ Expect: The Assess window opens at once and costs no AP.
 Do: Get a Tier 2 or 3 and pick a group. Then open Basic Attack against the Acolyte.
 Expect: The window rolls against the Acolyte's lowest Defense and names it.
 
+### n977-assess · v0.0.977 · Assess: one window, one card, and Other
+Setup: The same fight, with the **Ash Acolyte** targeted.
+Do: Use Assess until you get a Tier 2 or 3.
+Expect: The window opens only after the dice stop, and shows the Acolyte's picture, the Tier and six groups.
+Do: Pick Other, write a question and press Learn.
+Expect: The roll's own card shows the question, with a field for your answer.
+Do: Write an answer and press Enter.
+Expect: The answer takes the field's place in the card.
+Do: Assess the Acolyte again and pick Guard; then Assess it a third time.
+Expect: The third window shows Guard as Known, with its numbers.
+
 ## Watch: Aveline and Durgan
 
 ### n954-action-rows · v0.0.954 · Smaller Action rows

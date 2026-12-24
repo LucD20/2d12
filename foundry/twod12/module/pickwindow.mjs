@@ -2,7 +2,7 @@
 // name and the stats, sections with a pill, a sub line and segmented selections (as the class window's Attribute increases), a footer with the
 // message and Cancel / Confirm. Nothing is applied before Confirm. The Folk window and the Initiative window are built on it.
 // A model (pure, from the window's owner) describes what is shown:
-//   { name, sub, img | icon, stats: [[label, value]], sections: [{ title, pill, done, sub, rows: [{ label, key, opts: [{ k, l, on, off, tip, cls }] }], html }],
+//   { name, sub, img | icon, stats: [[label, value]], statsHtml (v0.0.977: before them, ready HTML), sections: [{ title, pill, done, sub, rows: [{ label, key, opts: [{ k, l, on, off, tip, cls }] }], html }],
 //     complete, message, confirm, cancel (v0.0.425: the Cancel button's word, "Close" for a window that only shows) }
 // The owner handles pick(rowKey, optKey) and input(field, value), and gives result().
 import { esc } from "./util.mjs";
@@ -34,7 +34,7 @@ export function pickWindowHtml(m) {
   const head = x => (x.title || x.pill !== undefined ? `<h2>${esc(x.title)} ${x.pill !== undefined ? `<span class="cw-pill${x.done ? " done" : ""}">${esc(x.pill)}</span>` : ""}</h2>` : "");
   const rowsHtml = x => (x.richChoices && x.rows?.length ? x.rows.map(r => choiceListHtml(r.opts ?? [], r.key ?? "one")).join("") : (x.rows ?? []).map(segRowHtml).join(""));
   const secs = (m.sections ?? []).map(x => `<section class="cw-sec">${head(x)}${x.leadHtml ?? ""}${x.sub ? `<p class="cw-sub">${highlightText(esc(x.sub))}</p>` : ""}${rowsHtml(x)}${x.choices?.length ? choiceListHtml(x.choices, x.choiceKey ?? "one") : ""}${x.html ?? ""}</section>`).join("");
-  const stats = (m.stats ?? []).map(([k, v]) => `<span>${esc(k)}<b>${esc(v)}</b></span>`).join("");
+  const stats = (m.statsHtml ?? "") + (m.stats ?? []).map(([k, v]) => `<span>${esc(k)}<b>${esc(v)}</b></span>`).join("");
   const pic = m.img ? `<img src="${esc(m.img)}" alt="">` : (m.icon ? `<span class="cw-icon"><i class="fa-solid ${esc(m.icon)}"></i></span>` : "");
   const cancelBtn = m.cancel === false ? "" : `<button type="button" class="cw-btn" data-key="cancel" data-cancel>${esc(m.cancel ?? "Cancel")}</button>`;
   const footHtml = cancelBtn || m.confirm !== false || m.message

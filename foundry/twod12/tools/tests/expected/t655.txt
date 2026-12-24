@@ -1,0 +1,34 @@
+--- the window
+ok   one of two picked: the pill, the foot, Learn off
+ok   a known group is off and shows what it said
+ok   Danger told once: the next one
+ok   the header has the Tier, the Check and the DC
+ok   no question field until Other is picked
+ok   Other needs its question
+ok   with it, Learn is on
+ok   the question is escaped
+ok   no Danger left: off
+ok   a hidden DC stays hidden
+ok   picking: on, off, and a third takes the last one's place
+--- the card
+ok   a Tier 1: one card, no window, No effect
+ok   a Tier 3: one card and one window
+ok   it tells both, in the groups' order
+ok   who and what
+ok   the roll's sum opens from its line
+ok   the message's text follows its model
+ok   a DC the GM hides isn't on it
+ok   the encounter keeps it for its kind
+ok   the next window shows Guard as known
+ok   Skip: nothing learned
+--- Other
+ok   the players wait, the GM has the field
+ok   its text is escaped
+ok   the message's own text has no field in it
+ok   Other is never known
+ok   an empty answer is refused
+ok   a player can't answer
+ok   answered: for everyone, and the field goes
+ok   it can be asked again on the next Assess
+ok   said aloud
+VERDICT auto-pass (30 ok, 0 failed, 0 for Lucas's eyes)

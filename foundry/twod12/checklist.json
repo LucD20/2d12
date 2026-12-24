@@ -544,6 +544,33 @@
      "do": "A fight with a new **Tirza (level 1)** and the **Ash Acolyte**, on her turn, with the Acolyte targeted. Use Quick Study. Get a Tier 2 or 3 and pick a group. Then open Basic Attack against the Acolyte.",
      "expect": "The Assess window opens at once and costs no AP. The window rolls against the Acolyte's lowest Defense and names it.",
      "rev": 1
+    },
+    {
+     "id": "n977-assess",
+     "v": "v0.0.977",
+     "title": "Assess: one window, one card, and Other",
+     "setup": "The same fight, with the **Ash Acolyte** targeted.",
+     "steps": [
+      {
+       "do": "Use Assess until you get a Tier 2 or 3.",
+       "expect": "The window opens only after the dice stop, and shows the Acolyte's picture, the Tier and six groups."
+      },
+      {
+       "do": "Pick Other, write a question and press Learn.",
+       "expect": "The roll's own card shows the question, with a field for your answer."
+      },
+      {
+       "do": "Write an answer and press Enter.",
+       "expect": "The answer takes the field's place in the card."
+      },
+      {
+       "do": "Assess the Acolyte again and pick Guard; then Assess it a third time.",
+       "expect": "The third window shows Guard as Known, with its numbers."
+      }
+     ],
+     "do": "The same fight, with the **Ash Acolyte** targeted. Use Assess until you get a Tier 2 or 3. Pick Other, write a question and press Learn. Write an answer and press Enter. Assess the Acolyte again and pick Guard; then Assess it a third time.",
+     "expect": "The window opens only after the dice stop, and shows the Acolyte's picture, the Tier and six groups. The roll's own card shows the question, with a field for your answer. The answer takes the field's place in the card. The third window shows Guard as Known, with its numbers.",
+     "rev": 1
     }
    ],
    "setup": "A scene with a Difficult Terrain region at least 2 squares deep. On it: **Tirza (level 1)**, **Sylwen (level 1)** and an **Ash Acolyte**. Start the combat."

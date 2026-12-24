@@ -5,16 +5,18 @@
 // Action or Reaction it hasn't used yet, its strongest: an Encounter Action first, then the highest AP cost). A group already known can't be picked
 // again (Danger gives the next card). What is learned holds for every creature of the same name in the encounter and is told to the whole table
 // (a card in the chat; the encounter keeps what is known: flags.twod12.assess.<name>). v0.0.775 (Lucas, 2026-12-14; book, Chapter 7 and 14): a fifth
-// group, Last Gasp (its Last Gasp Reactions, or none).
+// group, Last Gasp (its Last Gasp Reactions, or none). v0.0.977 (Lucas, 2026-12-24: "Build layout A"; foundry/mockups/assess/): one window for both
+// picks; the roll's own card (chatcards.mjs, kind "assess") tells what was learned; a sixth group, Other: a question the GM answers in the card.
 import { TWOD12, autoFeatureSys } from "./config.mjs";
 import { esc } from "./util.mjs";
 
 export const GROUPS = [
-  { k: "hurts", l: "Hurts", sub: "its Resistances, Weaknesses and Immunities" },
-  { k: "guard", l: "Guard", sub: "its Armor Defense and Ward Defense" },
-  { k: "weak", l: "Weak spot", sub: "its lowest Attribute DC" },
-  { k: "danger", l: "Danger", sub: "its strongest Action or Reaction it hasn't used yet" },
-  { k: "gasp", l: "Last Gasp", sub: "its Reaction to its own fall, or that it has none" }   // v0.0.775 (Lucas, 2026-12-14; book, Chapter 14)
+  { k: "hurts", l: "Hurts", sub: "Resistances, Weaknesses, Immunities" },
+  { k: "guard", l: "Guard", sub: "Armor and Ward Defense" },
+  { k: "weak", l: "Weak spot", sub: "lowest Attribute DC" },
+  { k: "danger", l: "Danger", sub: "strongest unused Action" },
+  { k: "gasp", l: "Last Gasp", sub: "its Last Gasp Reaction" },   // v0.0.775 (Lucas, 2026-12-14; book, Chapter 14)
+  { k: "other", l: "Other", sub: "ask the GM a question" }   // v0.0.977 (Lucas): never known, so it can be picked on any Assess
 ];
 const ROLL_ATTRS = ["mind", "instinct"];
 
@@ -84,10 +86,10 @@ export function assessLines(s) {
 const F = "twod12";
 const actionList = a => (a?.itemTypes?.action ?? []).filter(i => !i.getFlag?.(F, "basic")).map(i => ({ name: i.name, uuid: i.uuid, frequency: i.system?.frequency ?? "",
   ap: Math.max(0, ...[...(i.system?.versions ?? [])].map(v => Number(v.ap) || 0)), reaction: !!i.system?.reaction, auto: autoFeatureSys(i.system), lastGasp: [...(i.system?.traits ?? [])].includes("lastgasp") }));
-/** Pure (v0.0.775): the Last Gasp group's line from the creature's Actions ([{ name, uuid, lastGasp }]): its Last Gasp Reactions and Features, linked, or none. */
+/** Pure (v0.0.775): what the Last Gasp group tells, from the creature's Actions ([{ name, uuid, lastGasp }]): its Last Gasp Reactions and Features, linked, or none. */
 export function lastGaspText(actions = []) {
   const list = actions.filter(a => a.lastGasp);
-  return `<b>Last Gasp:</b> ${list.length ? list.map(a => (a.uuid ? `@UUID[${a.uuid}]{${esc(a.name)}}` : esc(a.name))).join(", ") : "none"}.`;
+  return list.length ? list.map(a => (a.uuid ? `@UUID[${a.uuid}]{${esc(a.name)}}` : esc(a.name))).join(", ") : "none";
 }
 /** The Actions the creatures of this name have used in this encounter (the Encounter Log's lines). */
 async function usedNames(combat, name) {
@@ -103,49 +105,112 @@ async function attrDcs(t) {
   return out;
 }
 
-/** What one group tells, as text for the card (HTML). */
-async function groupText(g, t, known, used) {
-  if (g === "hurts") { const { dmgModsOf } = await import("./ccdamage.mjs"); return `<b>Hurts:</b> ${esc(hurtsText(dmgModsOf(t)))}.`; }
-  if (g === "guard") return `<b>Guard:</b> Armor Defense ${Number(t.system?.armorDC) || 0}, Ward Defense ${Number(t.system?.wardDC) || 0}.`;
-  if (g === "weak") return `<b>Weak spot:</b> ${esc(weakSpot(await attrDcs(t)).text)}.`;
+/** What one group tells, as text (with its links) for the card and the window. */
+async function groupText(g, t, next) {
+  if (g === "hurts") { const { dmgModsOf } = await import("./ccdamage.mjs"); return esc(hurtsText(dmgModsOf(t))); }
+  if (g === "guard") return `AD ${Number(t.system?.armorDC) || 0}, WD ${Number(t.system?.wardDC) || 0}`;
+  if (g === "weak") return esc(weakSpot(await attrDcs(t)).text);
   if (g === "gasp") return lastGaspText(actionList(t));
-  const next = dangerNext(actionList(t), [...used, ...known.danger]);
-  if (!next) return "<b>Danger:</b> nothing it hasn't shown already.";
-  known.danger.push(next.name);
-  return `<b>Danger:</b> @UUID[${next.uuid}]{${esc(next.name)}}${next.frequency === "encounter" ? " (Encounter)" : ""}${next.reaction ? `, a ${next.ap}R Reaction` : next.auto ? `, a ${next.ap}R Feature` : `, ${next.ap} AP`}.`;
+  return `@UUID[${next.uuid}]{${esc(next.name)}}, ${next.reaction ? `${next.ap}R Reaction` : next.auto ? `${next.ap}R Feature` : `${next.ap} AP`}${next.frequency === "encounter" ? " (Encounter)" : ""}`;
 }
 
-/** After the roll (actions.mjs): on a Tier 2 or 3 the user picks the groups, the card goes to the whole table and the encounter keeps them. */
-export async function assessAfterRoll(actor, targetActor, tier, check) {
-  if (!targetActor) return;
+const plain = h => String(h ?? "").replace(/@UUID\[[^\]]*\]\{([^}]*)\}/g, "$1");
+/**
+ * Pure (v0.0.977): the window's rows, one a group: { k, l, sub, on, known, tag }. st: { picks: [] }; known: { groups, danger, said: { group: text } };
+ * dangerLeft: a card is left to tell. A known group can't be picked and shows what it said.
+ */
+export function assessRows(st, known = {}, dangerLeft = true) {
+  const open = new Set(openGroups(known, dangerLeft).map(g => g.k)), told = known.danger ?? [];
+  return GROUPS.map(g => ({ k: g.k, l: g.l, on: st.picks.includes(g.k), known: !open.has(g.k),
+    tag: open.has(g.k) ? "" : g.k === "danger" ? "None left" : "Known",
+    sub: g.k === "danger" ? (!dangerLeft ? told.map(n => esc(n)).join(", ") || "all used already" : told.length ? `the next after ${esc(told.at(-1))}` : g.sub) : open.has(g.k) ? g.sub : plain(known.said?.[g.k]) || g.sub }));
+}
+/** Pure: a click on a group: it comes off, or goes on in the place of the last one when the window is full. */
+export const togglePick = (picks, k, n) => (picks.includes(k) ? picks.filter(x => x !== k) : [...picks.slice(0, Math.max(0, n - 1)), k]);
+/** Pure: what is still missing before Learn ("" when nothing is). */
+export const assessMissing = (st, n) => (st.picks.length < n ? `Pick ${n - st.picks.length} more.` : st.picks.includes("other") && !st.q.trim() ? "Write your question." : "");
+
+/** Pure: the window's model (pickwindow.mjs). st: { picks, q }. */
+export function assessModel(st, { name, img, tier, n, check, known, dangerLeft }) {
+  const row = r => `<button type="button" class="pw-opt as-row${r.on ? " on" : ""}${r.known ? " as-known" : ""}" data-key="pick:group:${r.k}" data-row="group" data-k="${r.k}" aria-pressed="${r.on}"${r.known ? " disabled" : ""}><span class="as-mk${r.known ? "" : " as-box"}" aria-hidden="true">${r.on || (r.known && r.tag === "Known") ? '<i class="fa-solid fa-check"></i>' : ""}</span><span class="pw-otitle">${esc(r.l)}</span><span class="pw-osub">${r.sub}</span>${r.tag ? `<span class="pw-otag">${r.tag}</span>` : ""}</button>`;
+  const ask = st.picks.includes("other") ? `<div class="as-ask"><input type="text" class="as-q" data-field="q" data-key="q" maxlength="300" value="${esc(st.q)}" placeholder="Your question" aria-label="Your question"></div>` : "", missing = assessMissing(st, n);
+  return {
+    name, sub: "Assess", img, icon: "fa-magnifying-glass",
+    statsHtml: `<span class="as-tier t${tier}">Tier ${tier}</span><span>${esc(check.label)}<b>${Number(check.total) || 0}</b></span>${check.hide ? "" : `<span>vs DC<b>${Number(check.dc) || 13}</b></span>`}`,
+    sections: [{ title: n === 2 ? "Learn two" : "Learn one", pill: `${st.picks.length} / ${n}`, done: st.picks.length === n, html: `<div class="pw-choices as-list">${assessRows(st, known, dangerLeft).map(row).join("")}${ask}</div>` }],
+    complete: !missing, message: missing || (ask ? "The GM answers in the chat." : ""), confirm: "Learn", cancel: "Skip"
+  };
+}
+
+/** The window: the groups picked and Other's question, or null (Skip). */
+async function askGroups(o) {
+  const { pickWith } = await import("./pickwindow.mjs"), st = { picks: [], q: "" };
+  let focusQ = false;
+  return pickWith({
+    title: "Assess", width: 460, model: () => assessModel(st, o),
+    pick: (row, k) => { const had = st.picks.includes("other"); st.picks = togglePick(st.picks, k, o.n); focusQ = !had && st.picks.includes("other"); },
+    input: (f, v) => { if (f === "q") st.q = String(v ?? ""); },
+    live: (f, v, el) => {   // typing never redraws the window: only Learn and the foot's words follow
+      const m = assessModel(st, o), b = el?.querySelector?.("[data-confirm]"), t = el?.querySelector?.(".cw-msg");
+      if (b) b.disabled = !m.complete;
+      if (t) t.textContent = m.message;
+      if (!f && focusQ) { focusQ = false; el?.querySelector?.(".as-q")?.focus(); }
+    },
+    result: () => ({ picks: [...st.picks], q: st.q.trim() })
+  });
+}
+
+/** Write what the card tells (its model: flags.twod12.cc.assess), for the whole table. */
+async function tellCard(msg, part) {
+  const cc = msg?.getFlag?.(F, "cc"); if (!cc?.assess) return;
+  const next = { ...cc, assess: { ...cc.assess, ...part } }, { cardContent, viewOf } = await import("./chatcards.mjs");
+  await msg.update({ content: cardContent(next, viewOf({ author: true })), "flags.twod12.cc": next });
+}
+
+/** After the roll (actions.mjs): on a Tier 2 or 3 the user picks the groups, the roll's card tells the whole table and the encounter keeps them. */
+export async function assessAfterRoll(actor, targetActor, tier, check, msg = null) {
+  if (!targetActor || tier < 2) return;
+  await (await import("./rollanim.mjs")).whenRevealed(msg?.id);   // the window would give the Tier away before the dice stop
   const name = kindName(targetActor.name), combat = game.combat ?? null;
-  const known = knownOf(combat, name), used = await usedNames(combat, name);
-  const picks = [], n = tier >= 3 ? 2 : tier === 2 ? 1 : 0;
-  const { pickOne } = await import("./pickwindow.mjs");
-  for (let i = 0; i < n; i++) {
-    // Danger once per Assess (a second card is a second Assess), and only while a card is left to tell
-    const dangerLeft = !picks.includes("danger") && !!dangerNext(actionList(targetActor), [...used, ...known.danger]);
-    const left = openGroups({ groups: [...known.groups, ...picks] }, dangerLeft);
-    if (!left.length) break;
-    const k = left.length === 1 ? left[0].k : await pickOne({ title: "Assess", name: `Assess: ${name}`, icon: "fa-magnifying-glass", sub: `Tier ${tier}: ${n === 2 ? (i ? "your second group" : "two groups") : "one group"}`,
-      options: left.map(g => ({ k: g.k, l: g.l, sub: g.sub })), cancel: "Skip" });
-    if (!k) break;
-    picks.push(k);
+  const known = knownOf(combat, name), used = await usedNames(combat, name), next = dangerNext(actionList(targetActor), [...used, ...known.danger]);
+  // Other is always there to pick, once per Assess
+  const n = Math.min(tier >= 3 ? 2 : 1, openGroups(known, !!next).length);
+  for (const g of known.groups) if (!known.said?.[g]) (known.said ??= {})[g] = await groupText(g, targetActor);   // learned before v0.0.977
+  const got = await askGroups({ name, img: targetActor.img, tier: Math.min(3, tier), n, check, known, dangerLeft: !!next });
+  const items = [];
+  for (const { k, l } of GROUPS.filter(g => got?.picks?.includes(g.k))) {
+    if (k === "other") { items.push({ k, l, q: got.q }); continue; }
+    const text = await groupText(k, targetActor, next);
+    let html = text;
+    try { html = await foundry.applications.ux.TextEditor.implementation.enrichHTML(text); } catch (e) { html = plain(text); }
+    items.push({ k, l, html });
+    if (k === "danger") known.danger.push(next.name);
+    else { known.groups = [...new Set([...known.groups, k])]; known.said = { ...known.said, [k]: plain(text) }; }
   }
-  const { sysCard } = await import("./sysmsg.mjs");
-  const lines = [];
-  for (const g of picks) lines.push(await groupText(g, targetActor, known, used));
-  const lead = `<b>${esc(actor.name)}</b> Assesses the <b>${esc(name)}</b>: ${esc(check?.label ?? "Check")} <b>${Number(check?.total) || 0}</b> vs. DC ${Number(check?.dc) || 13}: <b>Tier ${tier}</b>`;
-  const text = tier < 2 ? "No effect." : lines.length ? lines.join("<br>") : "Nothing left to learn about it.";
-  let rich = text;
-  try { rich = await foundry.applications.ux.TextEditor.implementation.enrichHTML(text); } catch (e) { /* the link stays plain */ }
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysCard({ title: "Assess", lead, text: rich, cls: "assess" }) });
+  await tellCard(msg, { items });
   // the encounter keeps what is known (a player asks the GM to write it)
-  if (combat && picks.length) {
-    const next = { groups: [...new Set([...known.groups, ...picks.filter(g => g !== "danger")])], danger: known.danger };
-    if (combat.isOwner) await combat.setFlag(F, `assess.${kindKey(name)}`, next);
-    else if (game.users?.activeGM) game.socket.emit("system.twod12", { type: "assessKnown", combatId: combat.id, key: kindKey(name), known: next });
+  if (combat && items.some(i => i.k !== "other")) {
+    if (combat.isOwner) await combat.setFlag(F, `assess.${kindKey(name)}`, known);
+    else if (game.users?.activeGM) game.socket.emit("system.twod12", { type: "assessKnown", combatId: combat.id, key: kindKey(name), known });
   }
+}
+
+/** v0.0.977: the GM's answer to Other, in the card. aloud: said at the table, so nothing is written. */
+export async function answerAssess(msg, text, aloud = false) {
+  const items = msg?.getFlag?.(F, "cc")?.assess?.items, a = String(text ?? "").trim();
+  if (!game.user?.isGM || !items || (!a && !aloud)) return false;
+  await tellCard(msg, { items: items.map(i => (i.k === "other" ? { ...i, ...(aloud ? { aloud: true } : { a }) } : i)) });
+  return true;
+}
+
+/** renderChatMessageHTML (after twod12.mjs ccRender): the GM's field answers on Enter and with its buttons. */
+export function bindAssessCard(msg, html) {
+  const el = html instanceof HTMLElement ? html : html?.[0], box = el?.querySelector?.(".cc-assess .as-gm");
+  if (!box) return;
+  const field = box.querySelector(".as-q"), send = aloud => answerAssess(msg, field.value, aloud).then(ok => { if (!ok) field.focus(); });
+  field.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); ev.stopPropagation(); send(false); } });
+  box.querySelector("[data-as-answer]").addEventListener("click", () => send(false));
+  box.querySelector("[data-as-aloud]").addEventListener("click", () => send(true));
 }
 
 export function registerAssessSocket() {

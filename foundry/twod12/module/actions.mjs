@@ -1714,6 +1714,11 @@ export async function useAction(actor, item, opts = {}) {
   // (chainrun.mjs; the state is flags.twod12.chainRun, drawn for each viewer by twod12.mjs ccRender); its dc:targets chips become its Begin buttons
   let chainRun = null;
   // v0.0.784: a [Chain, Save] Action's links are the creatures its Save card lists (each saves in turn: chainrun.mjs saveHere)
+  // v0.0.977 (Lucas: "Build layout A"): Assess has its own card, the roll and what is learned in one (chatcards.mjs assessCardHtml); with no target it keeps the roll's
+  if (basicKey === "assess" && ccModel?.kind === "attack" && targetToken?.actor) {
+    const { kindName } = await import("./assess.mjs");
+    Object.assign(ccModel, { kind: "assess", assess: { who: actor.name.replace(/\s*\([^()]*\)\s*$/, ""), name: kindName(targetToken.actor.name), chk: String(assessChk?.label ?? "").replace(/ Check$/, "") } });
+  }
   if (ccModel && dlgWarns.length) ccModel.warns = [...new Set(dlgWarns)];   // v0.0.880: the card's ⚠ (chatcards.mjs warnMark)
   if (ccModel && ovData && ((ovData.school?.length ?? 0) + (ovData.path?.length ?? 0) > 0)) {
     const nC = Number(ovData.carry) || 0, nE = Number(ovData.echo) || 0, times = n => (n > 1 ? ` ×${n}` : "");
@@ -2145,11 +2150,11 @@ export async function useAction(actor, item, opts = {}) {
     } catch (e) { console.warn("twod12 | Hide", e); }
   }
   // v0.0.683: Feint's Tier 2 / 3 Boon is the Effect item "Feint (Boon)", written in its Tiers (it applies as a no-damage Tier's Effect, above)
-  // v0.0.655 (Assess): a Tier 2 or 3 picks the groups; the card goes to the whole table and the encounter keeps what is known (assess.mjs)
+  // v0.0.655 (Assess): a Tier 2 or 3 picks the groups; the roll's card tells the whole table and the encounter keeps what is known (assess.mjs)
   if (basicKey === "assess" && chk) {
     try {
       const tA = targets[0]?.uuid ? await fromUuid(targets[0].uuid).then(d => (d?.documentName === "Actor" ? d : d?.actor ?? null)).catch(() => null) : null;
-      await (await import("./assess.mjs")).assessAfterRoll(actor, tA, Number(chk.tier) || 1, { label: assessChk?.label ?? "Check", total: chk.total, dc: assessChk?.dc ?? 13 });
+      await (await import("./assess.mjs")).assessAfterRoll(actor, tA, Number(chk.tier) || 1, { label: assessChk?.label ?? "Check", total: chk.total, dc: chk.dc ?? 13, hide: !game.user.isGM && game.settings.get("twod12", "hideEnemyDefenses") === true }, cmsg);
     } catch (e) { console.warn("twod12 | Assess", e); }
   }
   // v0.0.224: Break Free. Pack TALENTS-PT (book, Break Free, 2026-11-20): it rolls a Body or Instinct Check (the higher) against the Action DC of

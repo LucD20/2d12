@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.976**. Tests: `node tools/tests/run.mjs` (639 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.977**. Tests: `node tools/tests/run.mjs` (640 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -15,7 +15,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.973)** **Follow-Through and Hammer Then Beak:** its two Basic Attacks never count (Lucas: "No, never"); no line, no button.
 - [x] **(v0.0.976)** **Quick Study** (Human) automated: a free Assess, then on a Tier 2 or 3 the next Action this turn against that creature rolls vs. its lowest Defense. Lucas approved the one addition ("Add lowest Defense"): `rollChoice` takes `defense: "lowest"`.
 - [x] **(v0.0.974)** **Woven:** "should have a mark on your token AND in the situational tab, so you know you are holding it and people know it as well."
-- [ ] **The Assess window and card:** the mockup is made (`foundry/mockups/assess/`, layouts A and B) and waits for Lucas. "Other" uses up one of the learned groups; the player asks and the GM answers.
+- [x] **(v0.0.977)** **The Assess window and card** (Lucas: "Build layout A", `foundry/mockups/assess/`): one window for both picks, one card with the roll. "Other" uses up one of the learned groups; the player asks and the GM answers in the card.
 - [ ] **NPCs:** Hands (one-hand and off-hand Banes); Paths and Schools, for flavor and to identify their spells.
 - [ ] **Rules text (book first):** Riled loses "Its twin, for Body and Instinct, is Winded."; Dwarves don't take Bulky from Heavy armor (only Bulky).
 - [ ] **Pyre Burst used twice:** Lucas retests; nothing changed. **Fault Line's strength:** still discussed.

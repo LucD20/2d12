@@ -1205,6 +1205,23 @@
 .twod12-type .twod12.chat.cc .cc-card .cc-pl { display: inline-flex; align-items: center; gap: 3px; }
 
 
+/* Assess's card (v0.0.977, chatcards.mjs assessCardHtml; foundry/mockups/assess/, layout A): who and what, the roll, a ruled row a group */
+.twod12-type .twod12.chat.cc .cc-assess .as-lead { padding: 4px 0 2px; font-size: 12px; font-weight: 700; color: var(--ui-gold); }
+.twod12-type .twod12.chat.cc .cc-assess .as-chk { margin-left: auto; font-size: 12.5px; color: var(--ui-mute); white-space: nowrap; }
+.twod12-type .twod12.chat.cc .cc-assess .cc-res-hd .cc-chev { margin-left: 0; }
+.twod12-type .twod12.chat.cc .cc-assess .as-body { padding: 3px 0 2px; font-size: 12.5px; line-height: 1.4; }
+.twod12-type .twod12.chat.cc .cc-assess .as-none { padding: 3px 0; }
+.twod12-type .twod12.chat.cc .cc-assess .as-item { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); gap: 0 10px; padding: 3px 0; overflow-wrap: anywhere; }
+.twod12-type .twod12.chat.cc .cc-assess :is(.as-item, .as-gm) + .as-item { border-top: 1px solid var(--ui-hairline); }
+.twod12-type .twod12.chat.cc .cc-assess .as-item > .k { color: var(--ui-mute); }
+.twod12-type .twod12.chat.cc .cc-assess .as-item > .v { font-weight: 600; }
+.twod12-type .twod12.chat.cc .cc-assess .as-qt { display: block; font-weight: 400; color: var(--ui-mute); }
+.twod12-type .twod12.chat.cc .cc-assess .as-ans { display: block; }
+.twod12-type .twod12.chat.cc .cc-assess .as-wait { font-weight: 400; color: var(--ui-warn-ink); }
+.twod12-type .twod12.chat.cc .cc-assess .as-wait > i { font-size: 10px; }
+.twod12-type .twod12.chat.cc .cc-assess .as-gm { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin: 2px 0 4px; }
+.twod12-type .twod12.chat.cc .cc-assess .as-gm > .as-q { flex: 1 0 100%; height: 26px; font-size: 12.5px; }
+
 /* ============================================================================
    SYSTEM CARDS (.twod12.chat.action.sysmsg — e.g. Zone Placed, Swap Initiative)
    ============================================================================ */

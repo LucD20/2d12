@@ -12,7 +12,7 @@ isLastGasp: true false true
 --- the damage lands first (damage.mjs): written, then the Triggers of the goes-Down moment
 the write before the landed moment: true | the Down's stack (down:<actor>): true
 --- Assess: the Last Gasp group
-groups: Hurts, Guard, Weak spot, Danger, Last Gasp
-<b>Last Gasp:</b> @UUID[Actor.w.Item.df]{Dying Flare}.
-<b>Last Gasp:</b> none.
-still open once Danger is known: gasp
+groups: Hurts, Guard, Weak spot, Danger, Last Gasp, Other
+@UUID[Actor.w.Item.df]{Dying Flare}
+none
+still open once Danger is known: gasp, other

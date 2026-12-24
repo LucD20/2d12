@@ -1112,6 +1112,23 @@ const poolLinesSummary = comps => {
   return [...by].filter(([, l]) => l.length).map(([p, l]) => `${poolIc(p)} ${mergeDiceLine(l.join(" + ")).split(" + ").map(t => { const m = t.match(/^(.*?)(?: ([A-Z][a-z]))?$/); return `${esc(m[1])}${m[2] ? ` ${subCode(m[2])}` : ""}`; }).join(" + ")}`).join(" · ");
 };
 
+/**
+ * v0.0.977 (Lucas: "Build layout A"; foundry/mockups/assess/): Assess's card: who Assesses what, the roll on one line (a click opens its sum), then
+ * what was learned, a ruled row each. m.assess: { who, name, chk, items: [{ k, l, html } | { k: "other", l, q, a, aloud }] }; no items yet: its user is
+ * picking. The GM answers Other's question in the card (assess.mjs bindAssessCard).
+ */
+export function assessCardHtml(m, view = FULL_VIEW) {
+  const r = m.rows?.[0] ?? {}, s = m.assess ?? {}, hide = view.hideDef;
+  const wait = t => `<span class="as-wait"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> ${t}</span>`;
+  const other = i => `<span class="as-qt">${esc(i.q)}</span>${i.a ? `<span class="as-ans">${esc(i.a)}</span>` : i.aloud ? '<span class="as-ans">Answered aloud.</span>' : view.gm ? "" : wait("Waiting for the GM")}`;
+  const gm = i => (i.k === "other" && !i.a && !i.aloud && view.gm ? '<div class="as-gm"><input type="text" class="as-q" maxlength="500" placeholder="Your answer" aria-label="Your answer"><button type="button" class="cc-btn small" data-as-aloud>Said aloud</button><button type="button" class="cc-btn small primary" data-as-answer>Answer</button></div>' : "");
+  const row = i => `<div class="as-item"><span class="k">${esc(i.l)}</span><span class="v">${i.k === "other" ? other(i) : i.html}</span></div>${gm(i)}`;
+  const body = r.tier < 2 ? '<div class="as-none">No effect.</div>' : !s.items ? `<div class="as-none">${wait(`${esc(s.who)} is choosing`)}</div>` : s.items.length ? s.items.map(row).join("") : '<div class="as-none">Nothing learned.</div>';
+  const roll = `<div class="cc-res"><button type="button" class="cc-res-hd" data-cc-toggle="r0" aria-expanded="false">${tierPill(r.tier, !!r.crit, true, !!r.doubles)}<b class="cc-res-tot">${esc(r.total)}</b>${hide ? "" : `<span class="cc-res-vs">vs DC ${esc(r.dc)}</span>`}<span class="as-chk">${esc(s.chk)}</span>${chevSvg}</button></div>${breakdownHtml(r, { hide, id: "r0" })}`;
+  const des = designerFoot([...(m.designer?.odds ?? []).map(o => `Odds: ${esc(o.text)}`), m.designer?.mithril ? `Automation: ${esc(m.designer.mithril)}` : ""], view);
+  return `<div class="cc-card cc-assess ${marginClsOf(r.tier ?? 1, !!r.crit)}">${headHtml({ ...m, freq: "", traitsHtml: "" })}<div class="as-lead">${esc(s.who)} \u2192 ${esc(s.name)}</div>${roll}<div class="as-body">${body}</div>${des}</div>`;
+}
+
 /** Draw any card model for a view. */
 export function renderCard(m, view = FULL_VIEW) {
   if (!m) return "";
@@ -1119,6 +1136,7 @@ export function renderCard(m, view = FULL_VIEW) {
   if (m.kind === "save") return saveCardHtml(m, view);
   if (m.kind === "dmg") return damageCardHtml(m, view);
   if (m.kind === "noroll") return nonRollCardHtml(m, view);
+  if (m.kind === "assess") return assessCardHtml(m, view);
   return "";
 }
 /** The message content: the card inside the system's chat wrapper (later rows, such as granted-use buttons, can be appended after .cc-card). */

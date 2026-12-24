@@ -78,7 +78,7 @@ import { registerLightLabel, registerLightTool, sliderInfo } from "./lightlabel.
 import { registerDamageReport } from "./damagelog.mjs";
 import { drawTyped, typedCtx, typedDone, labelOf, saveUse } from "./typedmsg.mjs";
 import { registerEncounterLog } from "./enclog.mjs";
-import { registerAssessSocket } from "./assess.mjs";   // v0.0.655 (Assess): the GM writes what a player learned
+import { registerAssessSocket, bindAssessCard } from "./assess.mjs";   // v0.0.655 (Assess): the GM writes what a player learned
 import { updateUseButtons, useGrant, registerGrantCardHooks } from "./freeuse.mjs";
 import { registerVersionTabs } from "./preview.mjs";
 import { registerCarousel, renderCarousel } from "./carousel.mjs";
@@ -427,6 +427,7 @@ function ccRender(msg, html) {
   if (slot) el.querySelectorAll(".twod12.chat.cc > .tline.grantrow").forEach(r => slot.append(r));
 }
 Hooks.on("renderChatMessageHTML", ccRender);
+Hooks.on("renderChatMessageHTML", bindAssessCard);   // v0.0.977: the GM's answer to Other
 Hooks.on("renderChatMessageHTML", (msg, html) => { if (msg?.getFlag?.("twod12", "chainRun")) import("./chainrun.mjs").then(m => m.bindChainCard(msg, html)).catch(() => {}); });   // v0.0.783: a [Chain] card's controls
 // v0.0.388 (pack ONE): the damage is written into its attack card and the Damage button goes; the GM rolls it again from the message's menu
 // (only while no row is applied: undo first). V13 and V14 call the hook getChatMessageContextOptions (V12: getChatLogEntryContext).

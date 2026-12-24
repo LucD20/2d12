@@ -5,7 +5,7 @@ Instinct chosen: Arcana Instinct Check +4 (skill arcana 3, instinct) vs DC 13
 no skill: Mind Check +2 (skill none 0, mind) vs DC 13 | no target: Mind Check +2 (skill none 0, mind) vs DC 13
 higher Instinct: Survival Instinct Check +2 (skill survival 0, instinct) vs DC 14 | an unknown skill ignored: true
 --- the groups
-all: hurts, guard, weak, danger, gasp | Hurts and Guard known: weak, danger, gasp | no Danger left: hurts, guard, gasp
+all: hurts, guard, weak, danger, gasp, other | Hurts and Guard known: weak, danger, gasp, other | no Danger left: hurts, guard, gasp, other
 Danger's order: Crack the Ground > Great Sweep > Hurled Goblin > Crushing Grip > Backhand | Crack the Ground used: Great Sweep
 kind: Orc Warrior | Goblin Sneak | key: orc-warrior
 Hurts: Resist 3 Psychic, Weak 3 Holy, Immune Cold | none: no Resistance, Weakness or Immunity

@@ -691,11 +691,11 @@
           ]
         }
       ],
-      "notes": "The groups: Hurts (its Resistances, Weaknesses and Immunities), Guard (its Armor Defense and Ward Defense), Weak spot (its lowest Attribute DC, which one and its number), Danger (one Action or Reaction it hasn't used yet: its strongest, an Encounter Action first, then the highest AP cost), Last Gasp (its Last Gasp Reaction, or that it has none). A group already known can't be picked again (Danger gives the next card). What you learn holds for every creature of the same name in the encounter, and you tell the whole table.",
+      "notes": "The groups: Hurts (its Resistances, Weaknesses and Immunities), Guard (its Armor Defense and Ward Defense), Weak spot (its lowest Attribute DC, which one and its number), Danger (one Action or Reaction it hasn't used yet: its strongest, an Encounter Action first, then the highest AP cost), Last Gasp (its Last Gasp Reaction, or that it has none), Other (you ask the GM one question about it, and the GM answers). A group already known can't be picked again (Danger gives the next card; Other can be picked again, but only once in the same Assess). What you learn holds for every creature of the same name in the encounter, and you tell the whole table.",
       "foundry": {
         "basic": "assess",
         "automation": "silver",
-        "automationNote": "the Check with your best points among the target's Assess skills and the higher of Mind and Instinct (the roll dialog's other Roll button rolls the other) against its Assess DC; on a Tier 2 or 3 you pick the groups and the card tells the whole table, the encounter keeping what is known for every creature of that name (Danger skips the Actions it has used, from the Encounter Log). By hand: your Knowledge instead of the skill (the roll dialog's +1 / −1).",
+        "automationNote": "the Check with your best points among the target's Assess skills and the higher of Mind and Instinct (the roll dialog's other Roll button rolls the other) against its Assess DC; on a Tier 2 or 3 one window picks the groups and the Action's card tells the whole table, the encounter keeping what is known for every creature of that name (Danger skips the Actions it has used, from the Encounter Log); the GM answers Other in the card. By hand: your Knowledge instead of the skill (the roll dialog's +1 / −1).",
         "img": "icons/svg/eye.svg"
       }
     },
