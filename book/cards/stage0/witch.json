@@ -276,11 +276,11 @@
     },
     {
      "label": "Tier 1",
-     "text": "[R] 2d6! Ps; the target's [Strike] Actions deal 1d6 less damage (min 0) and it is Exhausted 1 (2 rounds)."
+     "text": "[R] 2d6! Ps; the target's [Strike] Actions deal 3 less damage (min 0) and it is Exhausted 1 (2 rounds)."
     },
     {
      "label": "Tier 2",
-     "text": "[R] 1d8! Ps; the target's [Strike] Actions deal 1d6 less damage (min 0) (1 round)."
+     "text": "[R] 1d8! Ps; the target's [Strike] Actions deal 3 less damage (min 0) (1 round)."
     },
     {
      "label": "Tier 3",

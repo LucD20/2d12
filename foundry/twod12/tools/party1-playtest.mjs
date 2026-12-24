@@ -342,12 +342,12 @@ export const PARTY1_CARDS = [
     target: "One enemy",
     body: [
       { label: "Save", text: "Mind" },
-      { label: "Tier 1", text: "[R] 2d6! Ps; the target's [Strike] Actions deal 1d6 less damage (min 0) and it is Exhausted 1 (2 rounds)." },
-      { label: "Tier 2", text: "[R] 1d8! Ps; the target's [Strike] Actions deal 1d6 less damage (min 0) (1 round)." },
+      { label: "Tier 1", text: "[R] 2d6! Ps; the target's [Strike] Actions deal 3 less damage (min 0) and it is Exhausted 1 (2 rounds)." },
+      { label: "Tier 2", text: "[R] 1d8! Ps; the target's [Strike] Actions deal 3 less damage (min 0) (1 round)." },
       { label: "Tier 3", text: "[R] 1d4! Ps." }
     ],
     overcast: { school: ["carry", "echo"], stretches: [{ surge: 1, text: "Target can't use Evade while the spell lasts." }] },
-    foundry: { img: "icons/svg/sleep.svg", folder: "Spells", version: { sub: [["it is Exhausted 1 (2 rounds)", "it is @Condition[exhausted|value:1|rounds:2]{Exhausted 1} (2 rounds)"]], fx: { t1: ["{{fx:Frays of Sleep (2 rounds)}}"], t2: ["{{fx:Frays of Sleep (1 round)}}"] } }, automation: "gold", automationNote: "its 1 Surge, paid on use (refused without it); the Mind Save, the Resolve Psychic damage by Tier and Exhausted 1 (2 rounds) on a Tier 1; v0.0.864: the target's [Strike] Actions deal 1d6 less damage, not below 0 (Frays of Sleep, 2 rounds on a Tier 1, 1 round on a Tier 2). Its Overcast (not usable at rank 1)." }
+    foundry: { img: "icons/svg/sleep.svg", folder: "Spells", version: { sub: [["it is Exhausted 1 (2 rounds)", "it is @Condition[exhausted|value:1|rounds:2]{Exhausted 1} (2 rounds)"]], fx: { t1: ["{{fx:Frays of Sleep (2 rounds)}}"], t2: ["{{fx:Frays of Sleep (1 round)}}"] } }, automation: "gold", automationNote: "its 1 Surge, paid on use (refused without it); the Mind Save, the Resolve Psychic damage by Tier and Exhausted 1 (2 rounds) on a Tier 1; v0.0.864: the target's [Strike] Actions deal 3 less damage, not below 0 (Frays of Sleep, 2 rounds on a Tier 1, 1 round on a Tier 2). Its Overcast (not usable at rank 1)." }
   },
   {
     name: "Reach Spell",
@@ -897,12 +897,12 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
     [{ ruleType: "stats", stat: "speed", amount: 1, countsAs: "bonus", named: "support", when: ["self:outpaced:aim"] }],
     { ends: WOVEN, ifAppliedAgain: HELD, appliedToUser: true }), "Spells");
   track();
-  // v0.0.864 (Lucas, 2026-12-19, "Build E4 and E6"; E6): Frays of Sleep's "the target's [Strike] Actions deal 1d6 less damage (min 0)", 2 rounds
+  // v0.0.864 (Lucas, 2026-12-19, "Build E4 and E6"; E6): Frays of Sleep's "the target's [Strike] Actions deal 3 less damage (min 0)" (v0.0.982, Lucas: "-3 damage is better"; it was 1d6), 2 rounds
   // on a Tier 1 (with its Exhausted 1), 1 round on a Tier 2
   for (const [name, rounds] of [["Frays of Sleep (2 rounds)", 2], ["Frays of Sleep (1 round)", 1]]) {
     add("effects", "effect", name, "icons/svg/sleep.svg", fxSys(
-      `<p>Your [Strike] Actions deal 1d6 less damage, not below 0 (${rounds} round${rounds === 1 ? "" : "s"}).</p>`,
-      [{ ruleType: "rolls", whoseRolls: "theirs", when: ["action:trait:strike"], lessDamage: { dice: "1d6" } }],
+      `<p>Your [Strike] Actions deal 3 less damage, not below 0 (${rounds} round${rounds === 1 ? "" : "s"}).</p>`,
+      [{ ruleType: "rolls", whoseRolls: "theirs", when: ["action:trait:strike"], lessDamage: { dice: "3" } }],
       { negative: true, ends: { duration: { until: "rounds", rounds } } }
     ), "Spells");
     track();

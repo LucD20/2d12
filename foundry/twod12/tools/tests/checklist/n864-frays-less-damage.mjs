@@ -10,7 +10,16 @@ await K.put(orc, f1, t);
 await K.give(orc, "Exhausted", { value: 1, rounds: 2, origin: t });
 const strike = orc.itemTypes.action.find(i => i.system.traits.has("strike") && !i.getFlag("twod12", "basic")) ?? orc.itemTypes.action.find(i => i.system.traits.has("strike"));
 const less = B.collectLessDamage(orc, [...strike.system.traits]);
-check("every Strike of the orc: Frays of Sleep's 1d6 less damage (bonus.mjs collectLessDamage)", less.length === 1 && /Frays of Sleep/.test(less[0].effect) && less[0].dice === "1d6", less);
+check("every Strike of the orc: Frays of Sleep's 3 less damage (bonus.mjs collectLessDamage)", less.length === 1 && /Frays of Sleep/.test(less[0].effect) && less[0].dice === "3", less);
+for (const [label, then] of [["a Tier 2 after a Tier 1", f2], ["another Tier 1", f1]]) {
+  await K.put(orc, then, t);
+  const n = B.collectLessDamage(orc, [...strike.system.traits]);
+  check(`${label}: still 3 less, the same effect doesn't stack`, n.length === 1 && n[0].dice === "3", n);
+}
+{ const o2 = K.actor("Orc Warrior"); await K.put(o2, f2, t); await K.put(o2, f1, t); const n = B.collectLessDamage(o2, [...strike.system.traits]);
+  check("a Tier 1 after a Tier 2: 3 less, for the Tier 1's 2 rounds", n.length === 1 && /2 rounds/.test(n[0].effect), n); }
+for (const name of ["Crooked Step", "Stonebind Grit"]) { const Q = await K.mod("rulequery"), k = r => Q.sameKey({ name: `${name} (${r})`, flags: {} });
+  check(`${name}'s two lengths are one effect`, k("1 round") === k("2 rounds"), [k("1 round"), k("2 rounds")]); }
 check("never below 0 (bonus.mjs lowerDamage: 3 damage, 5 less, leaves 0)", B.lowerDamage([{ total: 3 }], 5)[0].total === 0);
 check("Exhausted 1 on the NPC: its Speed is 1 lower", orc.system.exhaustedNow === 1 && orc.system.moveSpeed === sp - 1, { exhausted: orc.system.exhaustedNow, before: sp, now: orc.system.moveSpeed });
 const E = await K.mod("effects");

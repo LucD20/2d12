@@ -2560,7 +2560,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     let lessComps = comps;
     for (const l of collectLessDamage(actor, new Set(f.igTraits ?? f.traits ?? []), null)) {
       try {
-        const roll = await new Roll(String(l.dice)).evaluate(); rolls.push(roll);
+        const roll = await new Roll(String(l.dice)).evaluate(); if (/\dd\d/i.test(String(l.dice))) rolls.push(roll);   // v0.0.982: a flat number (3) shows no dice
         lessComps = lowerDamage(lessComps, roll.total);
         riderHtml.push(`<span class="fxname">${esc(l.effect)}</span>: ${esc(String(roll.total))} less damage`);
       } catch (e) { console.warn("twod12 | less damage", e); }

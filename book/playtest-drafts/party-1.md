@@ -155,8 +155,8 @@
    - **Overcast:** Carry. **+1 Surge:** Whenever the target uses a `[Move]` Action while held, you may `Evade 1` (once per round).
 4. **Frays of Sleep** *(Astral 1 • Thaumaturgy 1 · `Round · 2 AP · 1 Surge` · `[Power, Save, Focus, Magical, Spell]`)*
    - *Distance:* `6 sq.` · *Target:* One enemy · *Save:* Mind Save vs. Power DC.
-   - **T1:** `[R] 2d6! Ps`; the target's `[Strike]` Actions deal `1d6` less damage (min 0) and it is **Exhausted 1** `(2 rounds)`.
-   - **T2:** `[R] 1d8! Ps`; the target's `[Strike]` Actions deal `1d6` less damage (min 0) `(1 round)`.
+   - **T1:** `[R] 2d6! Ps`; the target's `[Strike]` Actions deal `3` less damage (min 0) and it is **Exhausted 1** `(2 rounds)`.
+   - **T2:** `[R] 1d8! Ps`; the target's `[Strike]` Actions deal `3` less damage (min 0) `(1 round)`.
    - **T3:** `[R] 1d4! Ps`.
    - **Overcast:** Carry, Echo. **+1 Surge:** Target can't use `Evade` while the spell lasts.
 

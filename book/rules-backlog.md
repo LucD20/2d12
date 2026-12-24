@@ -44,7 +44,7 @@ Why, with the numbers: `book/ruler/stop-1.md`.
 
 ## THE WITCH: FRAYS OF SLEEP AND A HEX PAYOFF (Lucas, 2026-12-24, after his new playtest; discussion, nothing in the book or Foundry)
 
-- [ ] **Frays of Sleep, for another pass:** Tiers 1 and 2's "[Strike] Actions deal 1d6 less damage" become **3 less** (Lucas: "-3 damage is better, this you can save for another pass"). Why: 1d6 can take a full 6 off each hit; 3 keeps nearly the same average, with no die to roll on every Strike. The card: `cards/stage0/witch.json`; then Chapter 10 and Foundry.
+- [x] **(book and Foundry v0.0.982)** Frays of Sleep: Tiers 1 and 2's "[Strike] Actions deal 1d6 less damage" are **3 less** (Lucas: "-3 damage is better"; "do the Frays of Sleep next"). Why: 1d6 could take a full 6 off each hit; 3 keeps nearly the same average, with no die to roll on every Strike. A second cast doesn't add up (Chapter 2, Stacking): Foundry added a Tier 2 to a Tier 1, now fixed.
 - [ ] **Idea for a higher level (Lucas):** "a 'stacking hex' that then you 'explode'": hexes that build up on a target and are spent for damage, against Hold the Hex, which keeps them. Not designed.
 - [ ] **What he saw at the table:** Tirza had nothing to do with her spare AP, and he felt Frays of Sleep was her only damaging option. No answer at level 1 yet.
 

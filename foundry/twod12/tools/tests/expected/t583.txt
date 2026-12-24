@@ -22,6 +22,6 @@ ok   a valid rule; an empty dice is 1d6
   6 less off 3 + 5: [2,0] | 9 less: [0,0]
 ok   the largest first, never below 0
 ok   Frays of Sleep gives 2 rounds on a Tier 1, 1 round on a Tier 2
-  on a [Strike]: [{"effect":"Frays of Sleep (2 rounds)","dice":"1d6"}] | on a Save spell: [] | no Effect: []
+  on a [Strike]: [{"effect":"Frays of Sleep (2 rounds)","dice":"3"}] | on a Save spell: [] | no Effect: []
 ok   its [Strike] Actions only
 ok   the damage roll takes it off

@@ -63,7 +63,7 @@ const applied = d => ({ id: `fx${++seq}`, name: d.name, origin: "Actor.Tirza", d
 const o = orc([applied(f2)]);
 const strike = BO.collectLessDamage(o, new Set(["strike", "weapon", "__action"])), spell = BO.collectLessDamage(o, new Set(["spell", "save", "__action"]));
 console.log(`  on a [Strike]: ${JSON.stringify(strike)} | on a Save spell: ${JSON.stringify(spell)} | no Effect: ${JSON.stringify(BO.collectLessDamage(orc([]), new Set(["strike"])))}`);
-check("its [Strike] Actions only", strike.length === 1 && strike[0].dice === "1d6" && !spell.length);
+check("its [Strike] Actions only", strike.length === 1 && strike[0].dice === "3" && !spell.length);
 check("the damage roll takes it off", /collectLessDamage\(actor, new Set\(f\.igTraits/.test(src("module/actions.mjs")) && /lessComps = lowerDamage\(lessComps, roll\.total\)/.test(src("module/actions.mjs")));
 
 if (fails) { console.log(`${fails} FAILED`); process.exit(1); }

@@ -246,12 +246,14 @@ Do: Hit one under Crooked Step's curse.
 Expect: The window has the line.
 Rev: 3
 
-### n864-frays-less-damage · v0.0.942 · Frays of Sleep weakens every Strike, and Exhausted works on an NPC
+### n864-frays-less-damage · v0.0.982 · Frays of Sleep weakens every Strike, and Exhausted works on an NPC
 Setup: With **Tirza (level 1)**, cast Frays of Sleep on an **Orc Warrior** until it gets Tier 1 on its Mind Save.
 Do: Open the orc's sheet and click Speed.
 Expect: The breakdown lists "Exhausted −1" under the Base, and the total is the Speed shown.
 Do: Click Speed on its Token HUD.
 Expect: The same breakdown and total.
+Do: Cast it on the orc again, and let it get a Tier 2.
+Expect: Its Strikes still deal 3 less damage, not 6.
 Rev: 1
 
 ### n938-climbing · v0.0.938 · Climbing makes Actions Doomed

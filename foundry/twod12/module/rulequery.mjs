@@ -19,7 +19,8 @@ export const effectValue = e => Math.max(1, Math.trunc(Number(flagOf(e, "value")
  * v0.0.778 (the new Stacking; book, Chapter 2, Stacking: "the same effect doesn't stack"): which effect a source is, whoever gives it. Pure. An
  * applied Effect: its card's slug (flags.slug, P1; else its name's) with what tells two apart: its aim, its chosen type, a Lingering's subtype
  * ("stackSeparately": its own id, never the same). A passive: its host type and its item's slug (two of the same item count once). A built-in
- * source (Bulky, a category's rules): its id.
+ * source (Bulky, a category's rules): its id. v0.0.982: a card whose Tiers last differently has one Effect for each, named "(1 round)" and "(2
+ * rounds)": they are one effect, so the length in the name isn't part of the key (Frays of Sleep on a Tier 1, then a Tier 2, took its damage off twice).
  */
 export function sameKey(e) {
   if (!e) return "";
@@ -28,7 +29,7 @@ export function sameKey(e) {
   if (normIfAppliedAgain(flagOf(e, "ifAppliedAgain") ?? {}).stacking === "stackSeparately") return `id:${e.id}`;
   const name = String(flagOf(e, "baseName") ?? e.name ?? "").replace(/\s+\d+\s*$/, "");
   const bleed = flagOf(e, "bleed")?.sub ?? effectRules(e).find(r => r.ruleType === "atMoment" && r.moment === "turnEnd" && r.does === "damage" && String(r.dice ?? "").trim())?.subtype ?? "";
-  const slug = flagOf(e, "slug") || slugOf(shortName(name));
+  const slug = String(flagOf(e, "slug") || slugOf(shortName(name))).replace(/-\d+-rounds?$/, "");
   if (!slug) return "";   // nameless (a stand-in): never the same as another
   // v0.0.957: Hindered and Hindered 2 are told apart (one halves, one reduces: neither covers the other)
   const plain = flagOf(e, "source")?.valueOptional && flagOf(e, "value") == null ? "|plain" : "";

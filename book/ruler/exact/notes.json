@@ -120,7 +120,7 @@
   "Mind Needle": {"print":"67af800070","needs":["map","condition"],"why":"Not priced: that it ignores Low Cover, and the Cover it takes away while Strained."},
   "Crooked Step": {"print":"a99f987acc","needs":["map","condition"],"why":"Costs the target AP to move, or Prone."},
   "Borrowed Pace": {"print":"2702cb14e3","needs":["map","condition"],"why":"Limits the target's Speed to yours."},
-  "Frays of Sleep": {"print":"1f41cfc8c7","needs":["blow","condition"],"why":"Priced: its damage. Not priced: 1d6 less on the target's Strikes, and Exhausted 1.","damage":true},
+  "Frays of Sleep": {"print":"c89c976fc2","needs":["blow","condition"],"why":"Priced: its damage. Not priced: 3 less on the target's Strikes, and Exhausted 1.","damage":true},
   "Reach Spell": {"print":"01fb6656f5","needs":["map"],"why":"Doubles a spell's Distance."},
   "Channel Elements": {"print":"f807331fa6","needs":["turn"],"why":"Which Gate is active."},
   "Gate Spells (Feature)": {"print":"3974c4edae","needs":["none"],"why":"What you can cast, and Surge."},
