@@ -73,7 +73,7 @@
     "save",
     "magical"
    ],
-   "area": "Line 5, 3 wide",
+   "area": "Line 5x3",
    "target": "All enemies in the Area",
    "body": [
     {
@@ -86,19 +86,19 @@
     },
     {
      "label": "Tier 1",
-     "text": "Pushed 5 in the direction the Line is aimed."
+     "text": "Pushed 5."
     },
     {
      "label": "Tier 2",
-     "text": "Pushed 3 in the direction the Line is aimed."
+     "text": "Pushed 3."
     },
     {
      "label": "Tier 3",
-     "text": "Pushed 1 in the direction the Line is aimed."
+     "text": "Pushed 1."
     },
     {
      "label": "Effect",
-     "text": "You can Push each willing ally in the Area 5 in that direction. Move enemies and allies in one order, the farthest from you first. Then you Evade 5 in a straight line in that direction, even if your Speed is lower."
+     "text": "You can Push each willing ally in the Area 5. Move enemies and allies in one order, the farthest from you first. Then you Evade 5 in a straight line, even if your Speed is lower."
     }
    ]
   },
@@ -117,22 +117,22 @@
     "spell"
    ],
    "area": "1 Emanation",
-   "target": "All other creatures of Size Medium or smaller in the Area",
+   "target": "All other creatures in the Area",
    "body": [
     {
-     "label": "Effect",
-     "text": "Choose clockwise or counterclockwise. Each target is Slid 2 that way, through the squares adjacent to you."
+     "label": "Requirement",
+     "text": "Each target's SR is at most 3."
     },
     {
-     "label": "Special",
-     "text": "The targets move together, one square at a time. A target that can't enter its next square stops there, with no Collision damage."
+     "label": "Effect",
+     "text": "Choose clockwise or counterclockwise. Reposition 2 each target that way, through the squares adjacent to you. They move together, one square at a time."
     }
    ],
    "overcast": {
     "stretches": [
      {
       "surge": 1,
-      "text": "Slid 4 instead of 2."
+      "text": "Reposition 4 instead of 2."
      }
     ]
    }

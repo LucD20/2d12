@@ -87,3 +87,11 @@ The cards: `book/playtest-drafts/air-gate.json` (price them with `cli.mjs cards 
 - **Pinwheel:** "at the same time" had no rule, so the card says how. The audit's "one at a time" fails when all eight squares are full. It gains an Overcast, as every level 1 spell has one.
 - **One card:** Chapter 20 gives a Gate one Gate Feature, so Gale Road goes inside Thunderhead's card.
 - **The blast's spark:** Line of Effect from the target; you choose the enemy.
+
+## Lucas's corrections to the audited cards (2026-12-24)
+
+His words: "I think we can just write 5x3 right? And remove the 'it is aimed nsew' because it can be diagonal for example. We use SR for size. Pinwheel would just be reposition right?" These replace the wording above.
+
+- **The Line's width:** "A Line can have a width, always an odd number: a **Line 5x3** is 5 long and 3 wide. At each step it also covers the squares beside that step's square, the same number on each side, across the Line's longer direction (on an exact diagonal, you choose which). Each row stops at the first square it can't enter." Counted: a Line 5x3 is 15 squares straight, 12 at a slope of 2 to 1, 9 on an exact diagonal.
+- **Gale Road** says only "Pushed 5 / 3 / 1". "In the direction the Line is aimed" breaks Pushed's 45° cone for one square of some slopes; the cone already lets you send everyone the same way.
+- **Pinwheel** is a Reposition 2. So it can't move a creature into Hazardous Terrain it isn't in, it stops at an obstacle with no damage, and Steadiness below 0 adds nothing. Its limit is SR 3: a larger creature doesn't fit the ring.
