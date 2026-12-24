@@ -54,7 +54,7 @@ function rowHtml(r, o, ui) {
 /** The acting creature: the same row, open: its movement, Swap and Next on a third line. */
 function actingHtml(r, o, ui) {
   const sel = ui.sel === r.id;
-  return `<div class="it-big ct-c ${orderCls(r)}${sel ? " sel" : ""}" ${rowAttrs(r)}><div class="it-por tp-por">${picHtml(r.img)}${sealHtml(r, ui)}${orderBadges(r)}</div><div class="it-name tp-name">${esc(r.name)}</div><div class="it-side tp-band">Acting</div><span class="ct-bigx">${poolsHtml(r.pools)}${fxHtml(r.fx, 3)}</span>${marksHtmlOf(r)}${orderMoveHtml(r, o)}${orderBtnsHtml(o, true)}${sel ? toolsHtml(r, o) : ""}</div>`;
+  return `<div class="it-big ct-c ${orderCls(r)}${sel ? " sel" : ""}" ${rowAttrs(r)}><div class="it-por tp-por">${picHtml(r.img)}${sealHtml(r, ui)}${orderBadges(r)}</div><div class="it-name tp-name">${esc(r.name)}</div><div class="it-side tp-band">Acting</div><span class="ct-bigx">${poolsHtml(r.pools)}${fxHtml(r.fx, 3)}</span>${marksHtmlOf(r)}${orderMoveHtml(r, o)}${orderBtnsHtml(o)}${sel ? toolsHtml(r, o) : ""}</div>`;
 }
 /** A folded squad: one row for its members; a click opens it again. */
 function squadHtml(list, key) {

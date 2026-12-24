@@ -1,5 +1,7 @@
 # The order as a tab of the HUD: three mockups
 
+**Since v0.0.966 the system has design A** (Lucas, 2026-12-23, after playing with C: "build A, I think i will change to it"), with I4 B and I5 A; differences from the mockup: none meant.
+
 **Built in v0.0.941 (design C; `pack-init-tab`).** The build: `module/hudview.mjs` (`orderPaneHtml`, `sideView`), `module/hud.mjs`, `module/carousel.mjs` (`orderModel`, the shared handlers), `styles/hud.css` section 3b, `styles/look-classic.css` section 26, the client setting `turnOrder`; test t630. Two changes from the mockup: Swap is an icon alone so that Next keeps its word and room (Lucas); in Classic the portraits wear the enamel ring with no green or red border, on purpose (Lucas), the side shows in the row's left rule.
 
 **Lucas (2026-12-23):** "Lets mockup an alternative initiative view. I am thinking of doing it in the situational bar space, as a new tab. This way, it keeps the top part free for people who prefer this way."

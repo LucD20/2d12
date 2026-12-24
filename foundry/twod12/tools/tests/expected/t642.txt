@@ -1,8 +1,9 @@
 --- the picture and its scale
 no scale: a/ragde.webp | Scale 1.5: a/ragde.webp#tk=1.5 | mirrored: a/ragde.webp#tk=1.5 | a Token on the map: a/ragde.webp#tk=2 | none: ""
-a ring: the subject's scale and picture, not the token's Scale: a/subject.webp#tk=1.6 | no subject picture: a/ragde.webp#tk=2 | ring off: a/ragde.webp
+a ring: the subject's scale and picture, not the token's Scale: a/subject.webp#tk=2.4 | no subject picture: a/ragde.webp#tk=1.5 | no scale: a/subject.webp#tk=1.5 | ring off: a/ragde.webp
 read back: [{"src":"a/ragde.webp","k":1.5},{"src":"a/ragde.webp","k":1},{"src":"","k":1}]
-held to 0.4 and 3: 0.4 3
+a ghost with a ring, Grid / Standard: 150 100
+held to 0.4 and 4: 0.4 4
 --- its HTML
 at 1, as before: <img class="av" src="a/r.webp" alt=""> <img class="av" src="a/r.webp" alt="">
 framed: <img class="tkp big" style="--tk:2" src="a/r.webp" alt=""> | smaller: <img class="tkp" style="--tk:0.8" src="a/r.webp" alt="">

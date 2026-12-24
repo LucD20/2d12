@@ -4,18 +4,21 @@
 // circle (primitives.css, "A token's picture").
 import { esc } from "./util.mjs";
 
-const K_MIN = 0.4, K_MAX = 3;
+const K_MIN = 0.4, K_MAX = 4;
+/** Pure: Foundry's ring starts at 2/3 of its subject's picture (the rest is room for the ring and what stands out of it): with the ring as the
+ *  frame, the whole picture is 1.5 times the frame (v0.0.965; before, all of it was fitted in, and a figure stood a third too small). */
+export const RING_PIC = 1.5;
 /** Pure: how far past the frame's edge a big picture shows before it has faded out (1 = the frame's radius). Also --tk-out in primitives.css. */
 export const PIC_OUT = 1.28;
 const docOf = t => (t?.document?.texture ? t.document : t);
 const num = v => { const n = Math.abs(Number(v)); return n > 0 ? n : 1; };
 
-/** Pure: a token's picture against its frame. With a Dynamic Token Ring the ring is the frame, so only the subject's own scale counts (the token's
- *  Scale grows both); without one, the token's Scale. */
+/** Pure: a token's picture against its frame. With a Dynamic Token Ring the ring is the frame: RING_PIC times the subject's own scale, which Foundry
+ *  reads only with a subject picture (the token's Scale grows the ring too, so it doesn't count). Without a ring, the token's Scale. */
 export function picScale(t) {
   const d = docOf(t);
   if (!d) return 1;
-  const k = d.ring?.enabled ? num(d.ring.subject?.scale) : Math.max(num(d.texture?.scaleX), num(d.texture?.scaleY));
+  const k = d.ring?.enabled ? RING_PIC * (d.ring.subject?.texture ? num(d.ring.subject.scale) : 1) : Math.max(num(d.texture?.scaleX), num(d.texture?.scaleY));
   return Math.round(Math.min(K_MAX, Math.max(K_MIN, k)) * 100) / 100;
 }
 /** Pure: the picture of a token (a Token, its document or a prototype token) with its scale, "" when it has none. A ring's subject picture comes first. */
@@ -42,10 +45,12 @@ export function picHtml(img, { cls = "", framed = false } = {}) {
   return framed ? pic(cls ? `${cls} ` : "") : `<span class="tkf"><img${c} src="${BLANK}" alt="">${pic("over ")}</span>`;
 }
 
-/** A faint picture of a token on the map (where a move stops), over the w x h box at x, y, at the token's own size. img: a token or a picture's address. */
+/** A faint picture of a token on the map (where a move stops), over the w x h box at x, y, at the token's own size. t: a token or a picture's address.
+ *  In Foundry's Grid fit mode the ring fills the box, as a frame; in the Standard one the whole picture does. */
 export function ghostSprite(t, { x, y, w, h, alpha = 0.35 }) {
-  const { src, k } = splitPic(typeof t === "string" ? t : tokenPic(t));
+  const pic = splitPic(typeof t === "string" ? t : tokenPic(t)), src = pic.src;
   if (!src) return null;
+  const k = typeof t !== "string" && docOf(t)?.ring?.enabled && CONFIG.Token?.ring?.isGridFitMode === false ? pic.k / RING_PIC : pic.k;
   const sp = PIXI.Sprite.from(src);
   sp.alpha = alpha; sp.width = w * k; sp.height = h * k;
   sp.position.set(x - (w * (k - 1)) / 2, y - (h * (k - 1)) / 2);

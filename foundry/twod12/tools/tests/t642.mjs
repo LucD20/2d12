@@ -8,9 +8,15 @@ const K = await kit(), T = await K.mod("tokenpic"), U = await K.mod("util"), FX 
 const doc = (scaleX, ring, extra = {}) => ({ texture: { src: "a/ragde.webp", scaleX, scaleY: scaleX }, ...(ring ? { ring: { enabled: true, subject: ring } } : {}), ...extra });
 console.log("--- the picture and its scale");
 console.log("no scale:", T.tokenPic(doc(1)), "| Scale 1.5:", T.tokenPic(doc(1.5)), "| mirrored:", T.tokenPic(doc(-1.5)), "| a Token on the map:", T.tokenPic({ document: doc(2) }), "| none:", JSON.stringify(T.tokenPic(null)));
-console.log("a ring: the subject's scale and picture, not the token's Scale:", T.tokenPic(doc(3, { scale: 1.6, texture: "a/subject.webp" })), "| no subject picture:", T.tokenPic(doc(1, { scale: 2, texture: null })), "| ring off:", T.tokenPic({ ...doc(1), ring: { enabled: false, subject: { scale: 2, texture: "x" } } }));
+console.log("a ring: the subject's scale and picture, not the token's Scale:", T.tokenPic(doc(3, { scale: 1.6, texture: "a/subject.webp" })), "| no subject picture:", T.tokenPic(doc(1, { scale: 2, texture: null })), "| no scale:", T.tokenPic(doc(1, { scale: 1, texture: "a/subject.webp" })), "| ring off:", T.tokenPic({ ...doc(1), ring: { enabled: false, subject: { scale: 2, texture: "x" } } }));
 console.log("read back:", JSON.stringify([T.splitPic("a/ragde.webp#tk=1.5"), T.splitPic("a/ragde.webp"), T.splitPic("")]));
-console.log("held to 0.4 and 3:", T.picScale(doc(0.1)), T.picScale(doc(9)));
+{ // a picture on the map: in the Standard fit mode the whole subject fills the square, in Grid the ring does
+  globalThis.PIXI = { Sprite: { from: () => ({ position: { set() {} } }) } };
+  const w = grid => { CONFIG.Token = { ring: { isGridFitMode: grid } }; return T.ghostSprite(doc(1, { scale: 1, texture: "a" }), { x: 0, y: 0, w: 100, h: 100 }).width; };
+  globalThis.CONFIG ??= {};
+  console.log("a ghost with a ring, Grid / Standard:", w(true), w(false));
+}
+console.log("held to 0.4 and 4:", T.picScale(doc(0.1)), T.picScale(doc(9)));
 console.log("--- its HTML");
 console.log("at 1, as before:", T.picHtml("a/r.webp", { cls: "av" }), T.picHtml("a/r.webp", { cls: "av", framed: true }));
 console.log("framed:", T.picHtml("a/r.webp#tk=2", { framed: true }), "| smaller:", T.picHtml("a/r.webp#tk=0.8", { framed: true }));

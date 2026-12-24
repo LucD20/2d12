@@ -35,7 +35,7 @@ const waitingRxActors = () => {
   }
   return out;
 };
-/** The AP marks of a creature's plate or row (v0.0.941: the HUD's Order tab draws the same, its rows without the Strikes). { html, kind, dense }. */
+/** The AP marks of a creature's plate or row (v0.0.941: the HUD's Order tab draws the same). { html, kind, dense }. */
 function marksOf(combat, c, current, strikes = combat.started) {
   const ap = getAP(c), rap = combat.started ? getRAP(c) : 0;
   const frozen = !!c.getFlag(F, "frozen");
@@ -169,7 +169,7 @@ function stripState(combat, { every = false } = {}) {
 }
 
 /** v0.0.941: what the HUD's Order tab draws (hudview.mjs orderPaneHtml): the rows in turn order with the strip's marks and badges, the acting one,
- *  the Round and the GM's buttons. null without a combat. every: the defeated too, whatever the strip's setting says (the Combat tab, tracker.mjs). */
+ *  the Round and the GM's buttons. null without a combat. every: the defeated too, whatever the strip's setting says, and the Strikes on the acting one alone (the Combat tab, tracker.mjs). */
 export function orderModel({ every = false } = {}) {
   const combat = game.combat;
   if (!combat) return null;
@@ -178,7 +178,7 @@ export function orderModel({ every = false } = {}) {
     const current = s.started && s.cur?.id === c.id;
     const frozen = !!c.getFlag(F, "frozen");
     const noInit = c.initiative === null || c.initiative === undefined;
-    const mk = marksOf(combat, c, current, current);
+    const mk = marksOf(combat, c, current, every ? current : s.started);
     const m = current ? stripMove(c) : null;
     return { id: c.id, name: c.name, img: tokenPic(c.token) || c.img || "icons/svg/mystery-man.svg", init: noInit ? null : Math.round(c.initiative), side: dispOf(c),
       acting: current, frozen, acted: s.started && !current && s.baseSt.curIdx >= 0 && idx < s.baseSt.curIdx && !c.isDefeated && !frozen, hidden: !!c.hidden && s.gm,
@@ -205,8 +205,8 @@ function drawStrip() {
     el?.remove();
     if (!combat) swapping = null;
     lastActId = null;
-    const f = document.getElementById("twod12-apfloat");
-    if (f) f.style.display = "none";
+    // the Order tab's rows have the AP buttons too: a click on them draws the order again, and they stay (watchFloat takes them away)
+    if (!combat || orderMode() !== "tab") closeFloat();
     redrawOrder();
     return;
   }
@@ -330,12 +330,25 @@ export function orderClick(kind, id, { swapok = false, shiftKey = false, dbl = f
 
 /** +/- Action Points & Reaction AP for the GM: a small floating bar under the portrait, outside of the strip so the strip does not change size. */
 let hideTimer = null;
+/** Pure: is the mouse (on this element) still on the AP buttons or on the plate or row they are for? */
+export const floatKept = (target, id) => !!target?.closest?.("#twod12-apfloat") || (!!id && target?.closest?.("#twod12-carousel .tp, .h3-p-init [data-combatant-id]")?.dataset?.combatantId === id);
+/** v0.0.965: while the buttons show, the mouse itself says when they go: a redraw replaces the row they are for, and a row taken away never says that the
+ *  mouse left it. */
+function watchFloat(ev) {
+  if (floatKept(ev.target, document.getElementById("twod12-apfloat")?.dataset.id)) { clearTimeout(hideTimer); hideTimer = null; } else if (!hideTimer) hideApButtons();
+}
+function closeFloat() {
+  clearTimeout(hideTimer); hideTimer = null;
+  document.removeEventListener?.("pointermove", watchFloat, true);
+  const f = document.getElementById("twod12-apfloat");
+  if (f) f.style.display = "none";
+}
 function ensureFloat() {
   let f = document.getElementById("twod12-apfloat");
   if (!f) {
     f = document.createElement("div"); f.id = "twod12-apfloat";
     f.innerHTML = '<button type="button" data-tc="apminus" aria-label="Remove 1 AP">&minus;</button><span class="af-lbl">AP</span><button type="button" data-tc="applus" aria-label="Add 1 AP">+</button><span class="af-sep"></span><button type="button" data-tc="raptog" aria-label="Toggle Reaction AP">R</button>';
-    f.addEventListener("mouseenter", () => clearTimeout(hideTimer));
+    f.addEventListener("mouseenter", () => { clearTimeout(hideTimer); hideTimer = null; });
     f.addEventListener("mouseleave", hideApButtons);
     f.addEventListener("click", async ev => {
       const b = ev.target.closest("[data-tc]"); if (!b) return;
@@ -352,7 +365,7 @@ function ensureFloat() {
   return f;
 }
 function showApButtons(div, combat) {
-  clearTimeout(hideTimer);
+  clearTimeout(hideTimer); hideTimer = null;
   const c = combat?.combatants?.get?.(div.dataset.combatantId);
   const f = ensureFloat(), r = div.getBoundingClientRect();
   f.dataset.id = div.dataset.combatantId;
@@ -362,18 +375,19 @@ function showApButtons(div, combat) {
   const sep = f.querySelector(".af-sep");
   if (sep && c) sep.hidden = !showR;
   f.style.display = "flex";
+  document.addEventListener("pointermove", watchFloat, true);
   const fw = f.offsetWidth || 100;
-  const at = floatPlace(r, fw, f.offsetHeight || 24, window.innerWidth, window.innerHeight, div.classList.contains("it-c") ? (div.classList.contains("it-big") ? "left" : "right") : "under");
+  const at = floatPlace(r, fw, f.offsetHeight || 24, window.innerWidth, window.innerHeight, div.classList.contains("it-c") ? "right" : "under");
   f.style.left = `${at.x}px`;
   f.style.top = `${at.y}px`;
 }
 /** Where the AP buttons go: under a plate; beside a row of the Order tab (v0.0.941: under it they covered the next row, or left the screen). Pure. */
 export function floatPlace(r, w, h, W, H, side = "under") {
-  const x = side === "right" ? r.right + 2 : side === "left" ? r.left - w - 2 : r.left + r.width / 2 - w / 2;
+  const x = side === "right" ? r.right + 2 : r.left + r.width / 2 - w / 2;
   const y = side === "under" ? r.bottom + 6 : Math.max(8, Math.min(H - h - 8, r.top + r.height / 2 - h / 2));
   return { x: Math.max(8, Math.min(W - w - 8, x)), y };
 }
-function hideApButtons() { clearTimeout(hideTimer); hideTimer = setTimeout(() => { const f = document.getElementById("twod12-apfloat"); if (f) f.style.display = "none"; }, 200); }
+function hideApButtons() { clearTimeout(hideTimer); hideTimer = setTimeout(closeFloat, 200); }
 
 /**
  * v0.0.202 (Lucas): the strip fits between the left controls and the sidebar (open or collapsed), so its buttons always show;

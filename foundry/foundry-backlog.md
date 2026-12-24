@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.964**. Tests: `node tools/tests/run.mjs` (634 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.966**. Tests: `node tools/tests/run.mjs` (635 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -21,7 +21,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 ## LUCAS'S FIVE NOTES (2026-12-23; v0.0.956, `pack-token-size`; not tried in Foundry)
 
-- [x] **(v0.0.956)** **"All things that use subject token aren't taking the size into account":** every picture of a token off the map goes through `module/tokenpic.mjs`; t642 fails when a module reads `texture.src` by itself. To look at: n956-token-size.
+- [x] **(v0.0.956)** **"All things that use subject token aren't taking the size into account":** every picture of a token off the map goes through `module/tokenpic.mjs`; t642 fails when a module reads `texture.src` by itself. **(v0.0.965)** With a Dynamic Ring the frame stands for the ring, so the picture is 1.5 times the frame (`RING_PIC`; Foundry's ring starts at 2/3 of the picture). To look at: n956-token-size.
 - [x] **(v0.0.956)** **"Right click should remove the condition if the value is at its minimum or if it doesnt have a value":** `effects.mjs lowerEffect`, for every effect in the dock, the sheets and the HUD.
 - [x] **(v0.0.956)** The painted icon in a condition's sheet; each "+N Surge" set in under Overcast, in the book's cards too.
 - [x] **(v0.0.957)** **Hindered X, or Half** (Lucas: "Build Hindered X"): an Effect's value may be left out (`valueOptional`, read through `fxrules.mjs givenValue`), and a rule asks whether it has one (`cause:valued`). Hindered and Hindered 2 are kept side by side (`rulequery.mjs sameKey`). t643.
@@ -87,10 +87,11 @@ A new one goes in t637's `KNOWN`, red on purpose, until its fix takes its line o
 - [x] **(Lucas, 2026-12-23: "leave as is")** n863-feed-on-misery: a line under Extras in the damage window, not ticked at first; with no window it is not added.
 - [x] **(v0.0.942)** Released from `main` together with the Order tab and the turn strip (`pack-init-tab`), as Lucas asked (2026-12-23).
 - [x] **(v0.0.943: each Advance of one drag has its own Speed)** Crooked Step's Tier 3, one drag of 2 AP or more as the first Move: only the first Advance loses the square. t632.
-- [ ] **Console errors in that report, cause not found:** `CombatTracker._onRender` "Cannot use 'in' operator to search for 'turn' in undefined"; a server update of an id that no longer exists (n885). The `toDragData` one came from dragging a checklist link and is fixed (v0.0.942).
+- [ ] **Console errors in that report, cause not found:** `CombatTracker._onRender` "Cannot use 'in' operator to search for 'turn' in undefined"; a server update of an id that no longer exists (n885). The `toDragData` one came from dragging a checklist link and is fixed (v0.0.942). Seen again on v0.0.957, three times at once as a fight's first turn started; nothing of ours passes render options to the tracker.
 
 ## THE ORDER AS A HUD TAB (Lucas, 2026-12-23: "an alternative initiative view [...] in the situational bar space, as a new tab"; `pack-init-tab`)
 
+- [x] **(v0.0.966)** **The Order tab is design A, the list** (Lucas, 2026-12-23: "build A, I think i will change to it"); it replaces design C (v0.0.941 to v0.0.965). `hudview.mjs orderPaneHtml`, `hud.mjs orderPlace`, `hud.css` 3b; t630. The Combat tab keeps its own look. Untested in Foundry: n966-order-list.
 - [x] **(v0.0.941: built, design C) The turn order as a third tab of the HUD's right pane ("Order"), the top strip gone for the players who choose it (a client setting `turnOrder`: strip | tab).** Three designs drawn (`foundry/mockups/init-tab/README.md`; both looks, dark and light). **Lucas, 2026-12-23: design C (acting plus up next) with the picks I2 to I8.** Built: `hudview.mjs orderPaneHtml` / `sideView`, `hud.mjs` (the tab, the hover, the party strip's pane), `carousel.mjs` (`stripState`, `orderModel`, the shared handlers), the setting, `hud.css` 3b, `look-classic.css` 26 (t630). Untested in Foundry (n941-*).
 
 ## THE CLASS PAGES' SYNC (the book merged into main 2026-12-23 from `pack-kineticist-doc`; Foundry follows in its own pack)
@@ -274,7 +275,7 @@ A new one goes in t637's `KNOWN`, red on purpose, until its fix takes its line o
 - [ ] **(v0.0.836)** The Deadly Hazard of the Sunken Road is a region with no behavior: the GM applies it by hand (Chapter 3; not automated anywhere).
 - [x] **(v0.0.836)** Ash Acolyte, Ash Priest, Pyre Guard, Ash Templar and the Wolf in the NPCs compendium; Sermon of Ash is the first shipped Aura rule (its words: `words-table.md`; triggers: t518).
 - [x] **(v0.0.837)** Lucas's pictures on Playtest Party 1 (`art/pcs/`) and on the Ash Cult and the Wolf (`art/npcs/`); t564.
-- [ ] **(v0.0.837, unverified)** The Dynamic Token Ring on Durnik, Tirza and Ragde (`prototypeToken.ring`, the picture as the subject texture; written from the V14 API docs, not tried in Foundry). If the figure sits too small or too large in the ring: `ring.subject.scale` in `tools/build-packs.mjs` (1 today).
+- [ ] **(v0.0.837; Ragde's ring picture shows in Lucas's v0.0.957 shots, its size on the map not confirmed)** The Dynamic Token Ring on Durnik, Tirza and Ragde (`prototypeToken.ring`, the picture as the subject texture; written from the V14 API docs, not tried in Foundry). If the figure sits too small or too large in the ring: `ring.subject.scale` in `tools/build-packs.mjs` (1 today).
 
 ## LUCAS'S CHECKLIST ON v0.0.835 (2026-12-18: 14 pass, 8 fail, 45 open; the passed ones deleted from `to-test.md`)
 
