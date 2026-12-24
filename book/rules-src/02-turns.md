@@ -290,7 +290,7 @@ A **Buff** is an effect that modifies another Action, such as the 2 Boons that F
 **Different effects add up.** Bonuses and penalties to a value (a Defense, your Speed...) from different effects all count. An effect that says it **increases** a value adds to it too: "increase your Slowed value by 1" adds to the Slowed you have.
 
 > [!example]
-> Drak wears Heavy armor, which is Bulky (Speed −1), and a spell lowers his Speed by 1: his Speed is 2 lower. A shield's +1 AD and a spell's +1 AD raise his Armor Defense by 2.
+> Wes wears Heavy armor, which is Bulky (Speed −1), and a spell lowers his Speed by 1: his Speed is 2 lower. A shield's +1 AD and a spell's +1 AD raise his Armor Defense by 2.
 
 **Named bonuses add up to 2.** A bonus to a value can have a name, as Boons and Banes do: Field, Pressure or Support. The name is written in parentheses after the amount it limits: +1 Speed (Field), −1 AD (Pressure). Bonuses with the same name, from different cards, add up to +2 at most; penalties with the same name add up to −2 at most; with different names, and unnamed ones, they add up as usual. [[Named Boons and Banes|Boons and Banes]] follow their own limits.
 

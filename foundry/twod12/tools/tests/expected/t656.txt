@@ -1,0 +1,12 @@
+ok   Dwarf in Field Harness: Speed 4; Draining, Noisy and Stiff stay
+ok   Dwarf in Gothic Harness: Speed 4; Draining, Noisy and Stiff stay
+ok   Dwarf in Milanese Harness: Speed 4; Draining, Noisy and Stiff stay
+ok   Dwarf in Foot Combat Harness: Speed 4; Draining, Noisy and Stiff stay
+ok   Dwarf in Lancer's Harness: Speed 4; Draining, Noisy and Stiff stay
+ok   Dwarf in Maximilian Harness: Speed 4; Draining, Noisy and Stiff stay
+ok   Dwarf in Heavy armor keeps Resistance Slash 2
+ok   Dwarf in no armor: Speed 4
+ok   Human in Heavy armor: Speed 4 (5, Bulky -1)
+ok   Elf in Heavy armor: Speed 5 (6, Bulky -1)
+ok   Riled and Winded are there and don't name each other
+all ok

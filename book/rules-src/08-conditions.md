@@ -115,7 +115,7 @@ Quickened always has a value, such as **Quickened 2**. **When your turn starts**
 
 ### Riled
 
-Riled always has a value, such as **Riled 1**. Your Mind and Appeal are lower by that value, for everything they set (see [[Arms, Power and Signature Modifiers|Chapter 5]]): your Checks and Saves with them, your Mind DC and Appeal DC, your Attribute Actions with them and your rolls on the Shattered Table. Its twin, for Body and Instinct, is [[Winded]].
+Riled always has a value, such as **Riled 1**. Your Mind and Appeal are lower by that value, for everything they set (see [[Arms, Power and Signature Modifiers|Chapter 5]]): your Checks and Saves with them, your Mind DC and Appeal DC, your Attribute Actions with them and your rolls on the Shattered Table.
 
 ### Slowed
 
@@ -133,4 +133,4 @@ Vulnerable always has a value, such as **Vulnerable 3**. Actions against you gai
 
 ### Winded
 
-Winded always has a value, such as **Winded 1**. Your Body and Instinct are lower by that value, for everything they set (see [[Arms, Power and Signature Modifiers|Chapter 5]]): your Checks and Saves with them, your Body DC and Instinct DC, your Attribute Actions with them and your rolls on the Dying Table. Its twin, for Mind and Appeal, is [[Riled]].
+Winded always has a value, such as **Winded 1**. Your Body and Instinct are lower by that value, for everything they set (see [[Arms, Power and Signature Modifiers|Chapter 5]]): your Checks and Saves with them, your Body DC and Instinct DC, your Attribute Actions with them and your rolls on the Dying Table.

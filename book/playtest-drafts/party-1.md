@@ -26,7 +26,7 @@
 - **Attributes:** Body +2, Mind +1, Instinct +1, Appeal 0 *(Dwarf +1 Bo/+1 Mi/+1 In/−1 Ap; Paladin +1 Bo/+1 Ap)*.
 - **Health:** **33 Vigor / 17 Resolve** (Total 50, meets 1/3 floor) · **Rally Points:** 7 (heals 17).
 - **Modifiers:** **Power +2, Arms +1** (Signature +2) · **Defense points:** 3, all in AD: **AD 14** (15 with Raise Shield), **WD 12**.
-- **Speed:** 3 *(Dwarf 4, Bulky −1)* · **Steadiness:** 1.
+- **Speed:** 4 *(Dwarf: Bulky doesn't apply)* · **Steadiness:** 1.
 - **Gear (`15-gear.md`):**
   - **Round Shield** (off hand: `Shield 1`, `Shove`, `Raise Shield` 1 AP; **Mastery 10 unlocked for playtest → `Shield Wall`**).
   - **Fists** (main hand free: `Barehanded, Melee, Non-threatening`, Blunt, `[V] 0 / 2 / 1d6!`).
@@ -55,7 +55,7 @@
 - **Class (Draft — Fighter):**
   - **Attributes:** Body +2, Mind +1, Instinct +2, Appeal −1 *(Dwarf + Fighter +1 Bo/+1 In)*.
   - **Health:** **31 Vigor / 16 Resolve** (Total 47, from 28/14 base) · **Rally Points:** 7 (heals 16).
-  - **Modifiers (Locked):** **Arms +2, Power +1** (Signature +2) · **Defense points:** 2, both in AD: **AD 13**, **WD 12** · **Speed:** 3 *(Dwarf 4, Bulky −1)* · **Steadiness:** 2 *(Dwarf 1, Field Harness +1)*.
+  - **Modifiers (Locked):** **Arms +2, Power +1** (Signature +2) · **Defense points:** 2, both in AD: **AD 13**, **WD 12** · **Speed:** 4 *(Dwarf: Bulky doesn't apply)* · **Steadiness:** 2 *(Dwarf 1, Field Harness +1)*.
 - **Gear:**
   - **Mattock "Matilda" *(Chapter 15, Picks, Basic; was the placeholder Greatpick until 2026-12-18)*:** `Melee, Puncture 3 (Mail), Relocate, Tool, Two-handed, Vicious` *(ignores 3 Guard of a target that wears Mail; Relocate without a free hand; +1[D] on a Critical)*, Pierce / Slash, Range 1, **`[V] 0 / 4 + 1d6! / 9 + 1d6!`**.
   - **Weapon Technique** *(Chapter 15; the record: `cards/picks-redesign.md`)*:

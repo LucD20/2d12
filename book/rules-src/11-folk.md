@@ -50,6 +50,7 @@ You choose the two Attributes and the Health split when you build your character
 - **Reach:** 1
 - **Steadiness:** 1
 - **Size:** Medium (3)
+- **Armor:** [[Armor Categories and Drawbacks|Bulky]] doesn't apply to you: Heavy armor doesn't lower your Speed. Its other drawbacks still apply.
 
 **Choose one feature.**
 

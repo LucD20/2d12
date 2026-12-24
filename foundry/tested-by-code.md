@@ -6,6 +6,11 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n978-dwarf-bulky · v0.0.978 · Heavy armor doesn't slow a Dwarf
+Setup: **Durnik Hearthguard (level 1)**, **Thaugrim (level 1)** and **Aveline (level 1)**, each in their Heavy armor.
+Do: Read their Speed.
+Expect: Durnik and Thaugrim have Speed 4, a Dwarf's own. Aveline, a Human, has 1 less than her folk's.
+
 ### n975-wall-engaged · v0.0.975 · A wall stops Engaged and Flanking
 Setup: **Sylwen (level 1)** next to an **Orc Warrior**; **Durgan (level 1)** and **Aveline (level 1)** apart.
 Do: Open Sylwen's shot at the orc.

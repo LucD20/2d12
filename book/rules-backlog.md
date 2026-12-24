@@ -5,6 +5,11 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## DWARVES AND BULKY; RILED AND WINDED'S TEXT (Lucas, 2026-12-24; Foundry v0.0.978)
+
+- [x] **(book: Chapter 11, Dwarf; Party 1's sheets; Foundry v0.0.978)** **Bulky doesn't apply to a Dwarf** (Lucas: "I think dwarves should have, by default, a feature: You dont take the penalty from the Heavy armor property", then "Only Bulky"). Draining, Noisy and Stiff still apply. Durnik and Thaugrim go from Speed 3 to 4, which also meets Tumble's Speed 4.
+- [x] **(book: Chapter 8; Foundry v0.0.978)** Riled loses "Its twin, for Body and Instinct, is Winded."; Winded loses its mirror (Claude's assumption). Chapter 2's Bulky example is Wes now: Drak is a Dwarf in Chapter 11.
+
 ## ASSESS: OTHER (Lucas, 2026-12-24: "Add 'Other' on the Assess so people can ask the GM directly"; Foundry v0.0.977)
 
 - [x] **(book: Assess's card, Chapter 6; Chapter 14, Assess and Common knowledge; Foundry v0.0.977)** **A sixth group, Other:** the player asks the GM one question about the creature and the GM answers. It uses up one of the groups learned. It can be picked again on a later Assess, but once in the same Assess (Claude's assumption).
