@@ -4,27 +4,40 @@
 
 ## What the rules already settle
 
-- **A push costs a melee enemy at most 1 AP a turn:** one Advance brings it back, whether it was moved 1 square or 5. More pushes on the same enemy add nothing unless something is there to hit: a wall, fire, a ledge, a flank.
+- **A pushed melee enemy usually comes back for one Advance (1 AP),** if the way back is within its Speed; Difficult Terrain, Hindered or Prone make it dearer. More pushes on the same enemy add little unless something is there: a wall, Hazardous Terrain, a Deadly Hazard, a flank.
 - **Burning Ground is [HT: Entering, Turn]:** a push into it deals its 2 + 1d6! at once (6.00, exact), once a turn-cycle. A creature it burned when it appeared isn't burned again by a push that same turn.
 - **The Fire blast's square and Heat Haze's ground are [HT: Turn]:** a push into them does nothing unless the creature ends its turn there.
 - **Fire then Air in one turn is the whole turn:** Burning Ground 2 AP, Channel Elements 1 AP, an Air card 1 AP.
-- **Stonebind Grit** lowers Steadiness by 1 or 2, so a later Pushed on a creature with Steadiness 0 moves it 1 or 2 squares farther. **Fault Line's** ground doesn't slow a push, and costs double to walk back over. An Evade can't enter it.
+- **Stonebind Grit** lowers Steadiness by 2 on a Tier 1 and 1 on a Tier 2 (nothing on a Tier 3), so a later Pushed on a creature with Steadiness 0 moves it 1 or 2 squares farther. **Fault Line's** ground doesn't slow a push, and costs double to walk back over. An Evade can't enter it.
 
-## The three directions (sketches, not cards)
+## The three directions (sketches in the cards' wording; rewritten after the audit)
 
-| | 1. Tailwind | 2. Thunderhead | 3. Crosswind |
-|---|---|---|---|
-| Moves | you and your allies | enemies, away from you | enemies, any way you like |
-| Blast | [Ranged] 6 / 12 / 18, Electricity | 3 sq., Electricity | 4 sq., Thunder; Slid 1 or 2 on Tiers 2 and 3 |
-| Blast's damage (exact) | 4.94 | 4.48 | 3.94 |
-| Passive | once on your turn, an Air blast or spell gains "Setup: You Evade 1." | an enemy that hits you in melee takes 2 Electricity | your Air Forced Movement moves 1 more |
-| Encounter Action | 1 AP: you and each ally in a 3 Emanation Evade 2 | 1 AP: 2 Emanation, Body Save, Thunder, Pushed | 1R: an enemy that would come next to you or an ally is Slid 2 |
+Every line works only while your Air Gate is active. Each Passive and its Encounter Action are one card, the Gate Feature, as Living Stone is. The pools ([V] or [R]) and the distances are proposals.
 
-Beside them (exact, one use at Defense 13): Earth's blast 5.91, Fire's 5.25, Fire Bolt 5.52. Heat Haze 15.53 on two creatures.
+**1. Tailwind**
+- **Passive:** Once on your turn, after you use Elemental Blast (Air) or an [Air, Spell] Action, you can Evade 1.
+- **Encounter · 1 AP** · Area: 3 Emanation · Target: All allies in the Area · **Effect:** You Evade 2. Each target is Slid 2.
+- **Blast:** [Ranged], Distance: 6 / 12 / 18 sq. Tiers [V] 1d4! / 1d8! / 1d10! El; Critical [V] 1d8! El.
 
-**Recommended: 1.** In every direction, one Air spell pushes; that is where Air's usual condition goes in direction 1.
+**2. Thunderhead**
+- **Passive:** When an enemy damages you with a [Melee, Strike] Action, it takes [V] 2 El.
+- **Encounter · 1 AP** · Area: 2 Emanation · Target: All enemies in the Area · **Save:** Body · Thunder damage, and Pushed 3 / 2 / 1 on Tiers 1 / 2 / 3. The dice aren't chosen.
+- **Blast:** Distance: 3 sq. Tiers [V] 1d4! / 1d6! / 1d10! El; Critical [V] 1d8! El.
 
-The sketches' dice, Tiers 1 / 2 / 3 / Critical: Tailwind 1d4! / 1d8! / 1d10! / 1d8!; Thunderhead 1d4! / 1d6! / 1d10! / 1d8!; Crosswind 2 / 1d6! / 1d8! / 1d8!.
+**3. Crosswind**
+- **Passive:** Each Forced Movement of your Elemental Blast (Air) and your [Air, Spell] Actions moves the creature 1 more square.
+- **Encounter · 1R** · Distance: 4 sq. · Target: One enemy · **Interrupt:** The target would enter a square adjacent to you or one of your allies. **Effect:** The target is Slid 2, and its movement is disrupted.
+- **Blast:** Distance: 4 sq. Tiers [V] 2 Th / 1d6! Th; Slid 1 / 1d8! Th; Slid 2. Critical [V] 1d8! Th.
+
+Blast damage, exact at Defense 13: 4.94, 4.48, 3.94, beside Earth's 5.91, Fire's 5.25, Fire Bolt's 5.52. Heat Haze: 15.53 on two creatures. **Recommended: 1.** In every direction, one Air spell pushes.
+
+## The audit (Fable, 2026-12-24; Lucas: "some words and rules there doesn't seem to be part of 2d12")
+
+- **Allies "Evade 2" on your turn:** no rule lets an ally use a movement of its own outside its turn. Now Slid, which the book has and Bulwark of Faith already does to an ally.
+- **"Setup: You Evade 1" on a [Ranged] blast** lifted Doomed while Engaged for free, against the charter's rule 22. The Evade now comes after the Action, as the wolf's Hit and Run does.
+- **"Hits you in melee", "come next to you", "Air Forced Movement", "Encounter Reaction", "Body Save":** not card wording. Replaced above.
+- **Crosswind's Reaction** didn't stop the enemy, which kept its movement. Now it says "disrupted", as the Pyre Guard's Reaction does.
+- **Missing:** the pool of each damage, Target lines, the active Gate. **"A ledge"** is out: falling isn't written.
 
 ## Decisions
 
