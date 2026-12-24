@@ -5,6 +5,12 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## NEW LEVEL 1 OPTIONS WHILE THE PLAYTESTS WAIT (2026-12-24; Lucas can't reach his PC and asked whether extra spells and class options are unwise now: in their own session)
+
+- [ ] **The Kineticist's Air Gate, then the Water Gate** (Claude's order; Lucas takes it up in another chat): an Elemental Blast, a Gate Feature and at least one spell each. Chapter 20 names four Gates and only Earth and Fire are written.
+- [ ] **More level 1 spells:** the first list has ten; the Witch picks three, the Sorcerer two.
+- [ ] **Held until his four fights are in** (Claude's advice): no change to a card those fights use (`book/ruler/stop-1.md`), or their forecasts stop matching. New cards are drafted and priced, and enter the book when Lucas approves.
+
 ## AN NPC'S PATHS AND SCHOOLS (Lucas, 2026-12-24: "NPCs should have paths and schools, mostly for flavor, but also to identify spells being cast"; Foundry v0.0.979)
 
 - [x] **Chapter 14, "An NPC's Actions":** an NPC has a rank in each Path and School its spells write; its entry can name others or higher ones. It identifies a casting by Chapter 10's "Knowing the spell", as a PC does. The two sentences are Claude's proposal (Lucas asked for the ranks, not their source): his to change.
@@ -47,6 +53,7 @@ Why, with the numbers: `book/ruler/stop-1.md`.
 - [x] **(book and Foundry v0.0.982)** Frays of Sleep: Tiers 1 and 2's "[Strike] Actions deal 1d6 less damage" are **3 less** (Lucas: "-3 damage is better"; "do the Frays of Sleep next"). Why: 1d6 could take a full 6 off each hit; 3 keeps nearly the same average, with no die to roll on every Strike. A second cast doesn't add up (Chapter 2, Stacking): Foundry added a Tier 2 to a Tier 1, now fixed.
 - [ ] **Idea for a higher level (Lucas):** "a 'stacking hex' that then you 'explode'": hexes that build up on a target and are spent for damage, against Hold the Hex, which keeps them. Not designed.
 - [ ] **What he saw at the table:** Tirza had nothing to do with her spare AP, and he felt Frays of Sleep was her only damaging option. No answer at level 1 yet.
+- [ ] **Watch: Tirza on a wide map** (Lucas, on his second playtest: "quite fun and tirza showed her worthiness, maybe even a tad bit more than she should. With a wider terrain she was much more useful than in the chapel"). Nothing changes on one fight. To learn: the enemies, the map, the version (before v0.0.984 NPCs charged with their Fists and Lingering could tick twice), and whether it was damage or control. His log is still to come.
 
 ## PLACES IN THE TURN ORDER, AND SWAPPING WITH AN EMPTY ONE (Lucas, 2026-12-24: "Put it in Chapter 2"; Foundry doesn't follow yet)
 

@@ -63,7 +63,7 @@ Chapter 14 prices an extra ability against 42 for a Standard, 21 for a Grunt, 85
 | 3 | The same | Orc Warrior, 8 Goblin Sneaks | 42 | 57 | 43 | 26 to 59 | |
 | 4 | Durnik, Thaugrim, Tirza, Ragde | 3 Orc Warriors | 38 | 40 | 30 | 18 to 42 | |
 
-**Fight 1 is played again** (Lucas, 2026-12-24): in the first try, on v0.0.982, NPCs charged with their Fists and Lingering ticked twice. All four are played on v0.0.984 or later.
+**Fight 1 is played again** (Lucas, 2026-12-24): in the first try, on v0.0.982, NPCs charged with their Fists and Lingering ticked twice. All four are played on v0.0.984 or later. The cards these fights use stay as they are until all four are in.
 
 - **Fight 1 against fight 4:** the same enemies on the same map. The second party's last three fights took less than the lowest count. If fight 4 is again far under fight 1, the party is a likelier reason than its enemies.
 - **Fight 2:** is an Elite worth two Standards? It should cost about as much as fight 1.
