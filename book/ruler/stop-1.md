@@ -50,7 +50,19 @@ Chapter 14 prices an extra ability against 42 for a Standard, 21 for a Grunt, 85
 
 ## Forecasts
 
-Before each fight: the line-up, the score and the count (`cli.mjs lineup "..."`). After it: what it took.
+**Written 2026-12-24, before any was played** (Lucas: "Choose the party yourself"). Not to be changed afterwards: only "Took" is filled in.
 
-| Fight | Line-up | Score | The count | Took |
-|---|---|---|---|---|
+- **The count:** the middle of three weapons (Longsword, Arming Sword, Hunting Bow) and both kill orders, with the party's own Health.
+- **Best guess:** the count × 0.75. His ten logged fights took 0.75 of their count on average.
+- **Range:** ± 0.29 of the count, the spread of those ten. About two fights in three should land inside.
+
+| Fight | Party | Line-up | Score | The count | Best guess | Range | Took |
+|---|---|---|---|---|---|---|---|
+| 1 | Durgan, Tobin, Kaela, Sylwen | 3 Orc Warriors | 38 | 42 | 32 | 19 to 44 | |
+| 2 | The same | Ogre Chieftain, Orc Warrior | 44 | 38 | 29 | 17 to 40 | |
+| 3 | The same | Orc Warrior, 8 Goblin Sneaks | 42 | 57 | 43 | 26 to 59 | |
+| 4 | Durnik, Thaugrim, Tirza, Ragde | 3 Orc Warriors | 38 | 40 | 30 | 18 to 42 | |
+
+- **Fight 1 against fight 4:** the same enemies on the same map. The second party's last three fights took less than the lowest count. If fight 4 is again far under fight 1, the party is a likelier reason than its enemies.
+- **Fight 2:** is an Elite worth two Standards? It should cost about as much as fight 1.
+- **Fight 3:** the new Minion rule. Under the old one the score was 29. Kaela's Areas may bring it down; the count has none.
