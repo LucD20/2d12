@@ -1644,3 +1644,16 @@
 .twod12-type .twod12.chat.action.sysmsg.typedmsg > .tm-foot .k { color: var(--ui-mute); }
 .twod12-type .twod12.chat.action.sysmsg.typedmsg > .tm-foot .v { text-align: right; }
 .twod12-type .twod12.chat.action.sysmsg.typedmsg > .tm-foot .none > .v { color: var(--ui-warn-ink); }
+/* v0.0.979: who knows the spell (spellknow.mjs): the GM's fold under the card, outside its frame, with no rule of its own */
+.twod12-type .twod12.chat.cc details.cc-knowf { display: block; padding: 4px 2px 0 4px; font: 400 12px/1.35 var(--ui-font-body); color: var(--ui-mute); }
+.twod12-type .twod12.chat.cc details.cc-knowf b { font-weight: 600; color: var(--ui-ink); }
+.twod12-type .twod12.chat.cc details.cc-knowf > summary { list-style: none; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.twod12-type .twod12.chat.cc details.cc-knowf > summary::-webkit-details-marker { display: none; }
+.twod12-type .twod12.chat.cc details.cc-knowf > summary > i { flex: none; font-size: 11px; color: var(--ui-faint); }
+.twod12-type .twod12.chat.cc details.cc-knowf > summary b { margin-left: auto; }
+.twod12-type .twod12.chat.cc details.cc-knowf > summary .cc-chev { flex: none; width: 9px; height: 9px; fill: var(--ui-mute); }
+.twod12-type .twod12.chat.cc details.cc-knowf[open] > summary .cc-chev { transform: rotate(90deg); }
+.twod12-type .twod12.chat.cc details.cc-knowf .ck-rows { padding: 2px 0 0 18px; }
+.twod12-type .twod12.chat.cc details.cc-knowf .ck-row { display: flex; justify-content: space-between; gap: 10px; padding: 1px 15px 1px 0; }
+.twod12-type .twod12.chat.cc details.cc-knowf .ck-row > span:first-child { color: var(--ui-ink); font-weight: 600; }
+.twod12-type .twod12.chat.cc details.cc-knowf .ck-row.no > span { color: var(--ui-mute); font-weight: 400; }

@@ -26,7 +26,20 @@ export function actorMagicRanks(actorOrMagic) {
   const rank = (n, key) => { const r = Math.max(0, Math.min(6, Math.trunc(Number(n) || 0))); return r ? Math.max(r, rankOfMastery(mastery[key]?.value)) : 0; };
   for (const k of PATH_KEYS) paths[k] = rank(m.paths?.[k], `path-${k}`);
   for (const k of SCHOOL_KEYS) schools[k] = rank(m.schools?.[k], `school-${k}`);
+  // v0.0.979 (book, Chapter 14): an NPC has at least the ranks its spells write; the GM's (system.magic) raise them or add others
+  if (actorOrMagic?.type === "npc") { const own = spellFloor(actorOrMagic); for (const k in own.paths) paths[k] = Math.max(paths[k], own.paths[k]); for (const k in own.schools) schools[k] = Math.max(schools[k], own.schools[k]); }
   return { paths, schools };
+}
+
+/** Pure (v0.0.979): the ranks a creature's own spells write, the highest of each: { paths: { fire: 1 }, schools: { alteration: 1 } }. */
+export function spellFloor(actor) {
+  const out = { paths: {}, schools: {} };
+  for (const i of actor?.itemTypes?.action ?? []) {
+    if (!isSpellAction(i)) continue;
+    const r = parseSpellRanksFull(i.system?.ranks);
+    for (const f of ["paths", "schools"]) for (const x of r[f]) out[f][x.key] = Math.max(out[f][x.key] ?? 0, x.rank);
+  }
+  return out;
 }
 
 /** Pure: parses a spell's bar string ("Fire 1 • Evocation 1") into { paths: [{ key, label, rank }], schools: [{ key, label, rank }] }. */

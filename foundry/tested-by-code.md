@@ -6,6 +6,15 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n979-npc-hands-magic · v0.0.979 · An NPC's hands and ranks, and who knows a spell
+Setup: **Orc Warrior**, **Ash Priest**, **Ash Acolyte**, **Kaela (level 1)** and **Aveline (level 1)**.
+Do: Put the Orc's Spear, then its Handaxe, in the off hand and make a Strike.
+Expect: The Loot tab says the Banes, the HUD names both hands, and the roll has the off-hand Banes.
+Do: Read the ranks of each creature, then raise and lower the Priest's Fire.
+Expect: The Priest has Fire 1 and Thaumaturgy 1 from its spell and never less; the Orc has none and no Spells tab.
+Do: Cast Fire Bolt with Kaela and Anoint in Ash with the Acolyte.
+Expect: Each card carries what the other side's creatures know, by their ranks. Only the GM's screen draws it.
+
 ### n978-dwarf-bulky · v0.0.978 · Heavy armor doesn't slow a Dwarf
 Setup: **Durnik Hearthguard (level 1)**, **Thaugrim (level 1)** and **Aveline (level 1)**, each in their Heavy armor.
 Do: Read their Speed.

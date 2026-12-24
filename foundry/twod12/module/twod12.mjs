@@ -1,3 +1,4 @@
+import { renderKnows } from "./spellknow.mjs";
 import { registerAuraHooks } from "./aura.mjs";
 import { registerDownHooks } from "./down.mjs";
 import { registerConditionRules } from "./conditions.mjs";   // v0.0.314 (pack AU): Frightened, Dazed, Bleed, Grabbed
@@ -427,6 +428,7 @@ function ccRender(msg, html) {
   if (slot) el.querySelectorAll(".twod12.chat.cc > .tline.grantrow").forEach(r => slot.append(r));
 }
 Hooks.on("renderChatMessageHTML", ccRender);
+Hooks.on("renderChatMessageHTML", (msg, html) => { try { renderKnows(msg, html); } catch (e) { console.warn("twod12 | who knows the spell", e); } });   // v0.0.979: the GM's fold under a spell's card
 Hooks.on("renderChatMessageHTML", bindAssessCard);   // v0.0.977: the GM's answer to Other
 Hooks.on("renderChatMessageHTML", (msg, html) => { if (msg?.getFlag?.("twod12", "chainRun")) import("./chainrun.mjs").then(m => m.bindChainCard(msg, html)).catch(() => {}); });   // v0.0.783: a [Chain] card's controls
 // v0.0.388 (pack ONE): the damage is written into its attack card and the Damage button goes; the GM rolls it again from the message's menu

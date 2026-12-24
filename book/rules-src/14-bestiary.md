@@ -235,6 +235,7 @@ Every NPC Action that attacks makes **three separate choices**:
 
 - **Distance.** An NPC's melee Action has Distance Reach (X), X its Reach: written "Reach (1)". A ranged one has its squares (see [[Weapon Range]]). A melee Action has the Melee trait, a ranged one the Ranged trait.
 - **Its weapon is an item** from the [[Gear]] document, held as a PC holds one: it takes its hands and has its properties. **An Action linked to a weapon needs that weapon, in hand:** the weapon gives it its nature, not its numbers (its damage and Distance are the card's, and it has no Mastery or Weapon Technique). An Action linked to no weapon, such as a bite or a [Power] Action, needs nothing.
+- **Its Paths and Schools.** An NPC has a rank in each Path and School that its spells write, the highest rank written. Its entry can name others, or higher ones: a priest who studied Death knows a Death spell when it sees one (see [[Casting]]). An NPC with no rank knows only that a spell is being cast.
 - **Threatening.** An NPC threatens every enemy it has Line of Effect to within the Distance of its melee Basic attack while it could use it (see [[Flanking]]); one with no melee Basic attack threatens no one.
 
 ### An NPC's Basic attacks

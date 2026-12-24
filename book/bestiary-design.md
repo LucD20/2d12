@@ -1094,3 +1094,9 @@ What to watch: whether the Priest's Aura is felt, whether Not One Step stops the
 - **Price:** the CV stays 30. A spell turn deals no damage of its own, and Anoint's Weakness gives about what a Basic attack would have dealt. The Acolyte casts at rank 1, so it never Overcasts.
 - **Anoint's "primed, then set off" is left for the elemental pass** (Lucas: "Yes" to leaving it for a full pass): `research/elemental-surfaces-draft.md` is to rewrite it with Ashfall when that pass is run.
 - **A Last Gasp is a Reaction that goes off by itself** (Lucas: "Do as a feature [...] an auto trigger thing", then, once the Feature form meant Staggered couldn't stop it, "Option 2, do on all last stand cards"). It happens with no choice, but Staggered (Reactions) stops it, so Assess and Staggered make a plan. A Feature that goes off by itself is kept for a death with no will behind it (a fuel cell, spores) and takes the Reaction's and the Feature's places. Foundry v0.0.889.
+
+## An NPC's hands, Paths and Schools (2026-12-24; Lucas; Foundry v0.0.979)
+
+- **Hands** (Lucas: "NPCs should still have hands options, so I know which thing is on which hand and we can apply the 1 hand banes"): an NPC's weapons say which hand holds them, on the Loot tab and the HUD. The off hand's Banes are a PC's (Chapter 7).
+- **Paths and Schools** (Lucas: "mostly for flavor, but also to identify spells being cast"): the ranks its spells write, plus any its entry names. They have a Spells tab of their own, because a line "would get huge if an NPC knows many paths/schools".
+- **Raising a rank has a price in play:** a rank above the spell's lets the NPC Overcast it (Chapter 10), so a rank given for flavor goes in a Path or School its spells don't use.

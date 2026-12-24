@@ -571,6 +571,33 @@
      "do": "The same fight, with the **Ash Acolyte** targeted. Use Assess until you get a Tier 2 or 3. Pick Other, write a question and press Learn. Write an answer and press Enter. Assess the Acolyte again and pick Guard; then Assess it a third time.",
      "expect": "The window opens only after the dice stop, and shows the Acolyte's picture, the Tier and six groups. The roll's own card shows the question, with a field for your answer. The answer takes the field's place in the card. The third window shows Guard as Known, with its numbers.",
      "rev": 1
+    },
+    {
+     "id": "n979-npc-hands-magic",
+     "v": "v0.0.979",
+     "title": "An NPC's hands, Spells tab and who knows a spell",
+     "setup": "Import a new **Orc Warrior** and **Ash Priest** and place them with **Kaela (level 1)** in a combat. Give the Orc's token its turn.",
+     "steps": [
+      {
+       "do": "On the Orc's HUD, click a hand tile and draw the Spear into the off hand.",
+       "expect": "The menu opens above the tile. The Spear is drawn for 1 AP, and only this token changes."
+      },
+      {
+       "do": "Open the Orc's Loot tab.",
+       "expect": "Each weapon says its hand, and the Spear's line says 2 Banes. The Where menu opens and works."
+      },
+      {
+       "do": "On the Ash Priest's Builder tab, add a Path and raise it with +.",
+       "expect": "The Spells tab shows the new rank."
+      },
+      {
+       "do": "Cast Fire Bolt with Kaela and open \"Who knows the spell\" under its card.",
+       "expect": "The Ash Priest knows the Path, Fire. The Orc knows nothing."
+      }
+     ],
+     "do": "Import a new **Orc Warrior** and **Ash Priest** and place them with **Kaela (level 1)** in a combat. Give the Orc's token its turn. On the Orc's HUD, click a hand tile and draw the Spear into the off hand. Open the Orc's Loot tab. On the Ash Priest's Builder tab, add a Path and raise it with +. Cast Fire Bolt with Kaela and open \"Who knows the spell\" under its card.",
+     "expect": "The menu opens above the tile. The Spear is drawn for 1 AP, and only this token changes. Each weapon says its hand, and the Spear's line says 2 Banes. The Where menu opens and works. The Spells tab shows the new rank. The Ash Priest knows the Path, Fire. The Orc knows nothing.",
+     "rev": 1
     }
    ],
    "setup": "A scene with a Difficult Terrain region at least 2 squares deep. On it: **Tirza (level 1)**, **Sylwen (level 1)** and an **Ash Acolyte**. Start the combat."

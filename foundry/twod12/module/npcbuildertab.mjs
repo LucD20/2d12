@@ -44,12 +44,14 @@ export function nbModel(s = {}, o = {}) {
     cv, cvComputed: int(s.cvComputed), cvTyped: int(s.cvTyped) > 0, fights, rows, vigor: int(s.vigor), resolve: int(s.resolve), health, ticks: int(s.ticksMax ?? s.ticks) || 3,
     attrs: Object.entries(TWOD12.attributes).map(([k, l]) => ({ k, label: l, v: int(at[k]) })), sum, notes: rangeNotes({ attributes: at, speed: s.speed }),
     size: int(s.size) || 3, reach: Math.max(1, int(s.reachBase) || 1), steadiness: int(s.steadiness), speed: int(s.speed), ad: int(s.armorDef), wd: int(s.wardDef), arms: int(s.arms), power: int(s.power),
-    tags: o.tags ?? { have: [], add: [] }, rw: o.rw ?? [], rwTypes: o.rwTypes ?? [], items, cards: o.cards ?? [],
+    tags: o.tags ?? { have: [], add: [] }, magic: o.magic ?? { paths: { have: [], add: [] }, schools: { have: [], add: [] } }, rw: o.rw ?? [], rwTypes: o.rwTypes ?? [], items, cards: o.cards ?? [],
     skills: skills.map(x => ({ k: x.key, dc: x.dc, label: TWOD12.skills[x.key]?.label ?? x.key })), skillAdd: Object.entries(TWOD12.skills).filter(([k]) => !skills.some(x => x.key === k)).map(([k, x]) => ({ k, label: x.label })),
     dc: int(s.assess?.dc) || 13, hurts: hurtsText(o.parsed ?? {}), weak: weakSpot(dcs).text, danger, gasp: acts.filter(i => i.lastGasp).map(i => i.name)
   };
 }
 
+/** v0.0.979: a Path's color as a small square before its word; a School has none. */
+const magicSq = (x, k) => (k === "paths" ? `<i class="mg-sq" style="--mg:var(--ui-path-${x.key})" aria-hidden="true"></i>` : "");
 const opt = (v, l, on) => `<option value="${esc(v)}"${on ? " selected" : ""}>${esc(l)}</option>`;
 const num = (name, value, label, cls = "") => `<input type="number" class="nb-f${cls ? ` ${cls}` : ""}" name="${name}" value="${esc(value)}" aria-label="${esc(label)}">`;
 
@@ -87,11 +89,16 @@ export function nbFormHtml(m) {
   const rw = `<div class="nb-two"><dl class="nb-rl ed">${tags}${m.rw.slice(0, 1).map(rwLine).join("")}</dl><dl class="nb-rl ed">${m.rw.slice(1).map(rwLine).join("")}</dl></div>`
     + `<div class="nb-rwadd"><select class="nb-rwtype" aria-label="Damage type">${m.rwTypes.map((t, i) => opt(t.key, t.label, i === 0)).join("")}</select><input type="number" class="nb-f nb-rwn" value="3" min="1" aria-label="Value">`
     + `<button type="button" class="nb-btn" data-action="addDmgMod" data-kind="resist">Resistance</button><button type="button" class="nb-btn" data-action="addDmgMod" data-kind="weak">Weakness</button><button type="button" class="nb-btn" data-action="addDmgMod" data-kind="immune">Immunity</button></div>`;
+  // v0.0.979: a chip a Path or School (its name, one rank less, the rank, one rank more, remove). One its spells write has no × and stops at their rank
+  const rankChip = (x, k) => `<span class="nb-chip tag mg-chip" data-fam="${k}" data-key="${x.key}">${magicSq(x, k)}<i>${esc(x.label)}</i><button type="button" class="mg-s" data-action="nbRankStep" data-d="-1" aria-label="${esc(x.label)}: one rank less"${x.rank <= Math.max(1, x.floor) ? " disabled" : ""}>&minus;</button><b>${x.rank}</b>`
+    + `<button type="button" class="mg-s" data-action="nbRankStep" data-d="1" aria-label="${esc(x.label)}: one rank more"${x.rank >= 6 ? " disabled" : ""}>+</button>${x.floor ? "" : `<button type="button" class="mg-x" data-action="nbRankDel" aria-label="Remove ${esc(x.label)}">&times;</button>`}</span>`;
+  const rankLine = (k, dt, one) => `<div><dt>${dt}</dt><dd class="chips">${m.magic[k].have.map(x => rankChip(x, k)).join("")}${m.magic[k].add.length ? `<select class="mg-add" data-fam="${k}" aria-label="Add a ${one}">${opt("", `Add a ${one}`, true)}${m.magic[k].add.map(x => opt(x.key, x.label, false)).join("")}</select>` : ""}</dd></div>`;
+  const magic = `<h2 class="nb-h">Paths and Schools</h2><dl class="nb-rl ed mg-ed">${rankLine("paths", "Paths", "Path")}${rankLine("schools", "Schools", "School")}</dl>`;
   const KIND = { action: "Action", reaction: "Reaction", feature: "Feature", basic: "Basic attack" };
   const acts = m.items.map(i => `<div class="nb-arow"><span class="cost">${esc(i.kind === "feature" ? "" : i.cost)}</span><b>${esc(i.name)}</b><span class="mu">${KIND[i.kind] ?? ""}${i.freqLabel ? ` &middot; ${esc(i.freqLabel)}` : ""}</span><span class="r"><button type="button" class="nb-btn quiet" data-action="nbOpen" data-id="${i.id}">Open</button><button type="button" class="nb-x" data-action="nbDel" data-id="${i.id}" aria-label="Remove ${esc(i.name)}">&times;</button></span></div>`).join("")
     || "";
   return `${top}${ln}${fights}<h2 class="nb-h">Ratings</h2>${table}<h2 class="nb-h">Attributes and frame</h2>${band}${notes}`
-    + `<h2 class="nb-h">Tags, Immunity, Resistance, Weakness</h2>${rw}<h2 class="nb-h">Actions<button type="button" class="nb-btn aside" data-action="nbAdd">+ Add</button></h2>${acts}<div class="nb-drop">Drop an Action, a Reaction or a Feature here</div>`;
+    + `<h2 class="nb-h">Tags, Immunity, Resistance, Weakness</h2>${rw}${magic}<h2 class="nb-h">Actions<button type="button" class="nb-btn aside" data-action="nbAdd">+ Add</button></h2>${acts}<div class="nb-drop">Drop an Action, a Reaction or a Feature here</div>`;
 }
 
 /** Pure: Assess's line of the form (several skills: Lucas's answer; v0.0.671, the checklist on v0.0.670: a DC for each skill). With no skill, the
@@ -110,6 +117,7 @@ export function nbPreviewHtml(m, ck = "") {
   const A = Object.fromEntries(m.attrs.map(a => [a.k, a]));
   const line = (dt, dd, cls = "") => `<div${cls ? ` class="${cls}"` : ""}><dt>${dt}</dt><dd>${dd}</dd></div>`;
   const rw = m.rw.filter(l => l.chips.length).map(l => line(esc(l.label), l.chips.map(c => `<span class="nb-chip" style="${esc(c.style)}">${c.icon ? `<i class="${esc(c.icon)} ico" aria-hidden="true"></i>` : ""}<i>${esc(c.name)}</i>${c.n ? `<b>${esc(c.n)}</b>` : ""}</span>`).join(" "))).join("");
+  const mg = ["paths", "schools"].flatMap(k => m.magic[k].have.map(x => `<span class="mg-w">${magicSq(x, k)}${esc(x.label)} <b>${x.rank}</b></span>`));   // v0.0.979
   const sk = m.skills.map(x => `${esc(x.label)} <b>DC ${x.dc}</b>`).join(", ");   // v0.0.671: a DC for each skill
   return `<header class="nb-plate rk-${m.rank}"><h1>${esc(m.name) || "&nbsp;"}</h1><div class="pr"><b>${esc(m.rankLabel)}${m.roleLabel ? ` ${esc(m.roleLabel)}` : ""}</b><span>Level ${m.level} &middot; CV ${m.cv}</span></div></header><div class="nb-pg"><dl class="nb-rl">`
     + line(m.minion ? "Ticks" : "Health", m.minion ? `<b>${m.ticks}</b>` : `<b>${m.health}</b> &middot; <span class="vig">Vigor ${m.vigor}</span> &middot; <span class="res">Resolve ${m.resolve}</span>`)
@@ -117,6 +125,7 @@ export function nbPreviewHtml(m, ck = "") {
     + line("Attributes", Object.values(A).map(a => `${esc(a.label)} ${sg(a.v)}`).join(" &middot; "))
     + line("Frame", `Speed ${m.speed} &middot; Reach ${m.reach} &middot; ${esc(SIZE_NAMES[m.size] ?? "")} (${m.size}) &middot; Steadiness ${m.steadiness} &middot; ${m.ap} AP`)
     + rw + (m.tags.have.length ? line("Tags", m.tags.have.map(t => esc(t.label)).join(", ")) : "")
+    + (mg.length ? line("Paths, Schools", mg.join(" &middot; ")) : "")
     + line("Common knowledge", ck || "&mdash;") + line("Assess", sk ? `${sk} &middot; with Mind or Instinct` : `Mind or Instinct &middot; <b>DC ${m.dc}</b>`, "as")
     + line("Hurts", esc(m.hurts), "sub") + line("Guard", `Armor Defense ${m.ad} &middot; Ward Defense ${m.wd}`, "sub") + line("Weak spot", esc(m.weak), "sub")
     + line("Danger", m.danger.length ? `${esc(m.danger[0])}${m.danger.length > 1 ? ` <span class="mu">then ${m.danger.slice(1).map(esc).join(", ")}</span>` : ""}` : "&mdash;", "sub")

@@ -6,7 +6,7 @@
 // actor (the sheet wires the clicks: actor-sheets.mjs).
 import { esc } from "./util.mjs";
 import { TWOD12, weaponSubtypes } from "./config.mjs";
-import { weaponWhere, armorWhere, handSlots, handOf, HAND_LABEL, ARMOR_WHERE, oneHandedTwoHander } from "./loadout.mjs";
+import { weaponWhere, armorWhere, handSlots, handOf, HAND_LABEL, ARMOR_WHERE, oneHandedTwoHander, handBanes } from "./loadout.mjs";
 import { masteryValue, groupOf, weaponGroupOf, TECHNIQUE_AT } from "./mastery.mjs";
 import { weaponTierText } from "./explode.mjs";
 
@@ -56,10 +56,17 @@ const links = `<a data-action="sendItem" role="button">Send to chat</a><a data-a
 const nameLink = (i, open) => `<a class="inv-nm" data-action="toggleItem" role="button" aria-expanded="${open}">${esc(i.name)}</a>`;
 const qtyHtml = (i, n) => `<span class="inv-qty"><button type="button" data-action="qtyStep" data-d="-1" aria-label="One less ${esc(i.name)}">&minus;</button><input class="gq inv-qn" type="number" min="0" value="${n}" data-item-id="${i.id}" aria-label="Quantity of ${esc(i.name)}"><button type="button" data-action="qtyStep" data-d="1" aria-label="One more ${esc(i.name)}">+</button></span>`;
 
-function weaponRow(a, weapons, w, open) {
+/** The Banes of the hand a weapon is in, as its row's second line ("" when none; a Two-handed weapon in one hand has its own line). v0.0.979. */
+function handLine(weapons, w) {
+  const n = oneHandedTwoHander(w) ? 0 : handBanes(weapons, w).banes;
+  return n ? `<span>${n === 3 ? "Strung, the other hand full" : n === 1 ? "Off hand, Light" : "Off hand"}: <b>${n} ${n === 1 ? "Bane" : "Banes"}</b> on its Strikes.</span>` : "";
+}
+const giveBtn = '<button type="button" class="inv-give" data-action="giveLoot">Give…</button>';
+/** npc (v0.0.979): the NPC's Loot tab draws the same row, Give… in place of the Mastery (a PC's). */
+function weaponRow(a, weapons, w, open, npc = false) {
   const where = weaponWhere(w), t = w.system.traits, mv = masteryValue(a, groupOf(w));
   const unloaded = t.has("reload") && !!w.system.unloaded, warn = oneHandedTwoHander(w);
-  const flags = [unloaded ? `<span class="inv-warn">Unloaded.</span> <a class="inv-lnk" data-action="reloadWeapon" role="button">Reload</a> (1 AP)` : "", warn ? `<span class="inv-warn">Two-handed, held in one hand: 3 Banes on its Strikes.</span>` : ""].filter(Boolean).join(" ");
+  const flags = [unloaded ? `<span class="inv-warn">Unloaded.</span> <a class="inv-lnk" data-action="reloadWeapon" role="button">Reload</a> (1 AP)` : "", warn ? `<span class="inv-warn">Two-handed, held in one hand: 3 Banes on its Strikes.</span>` : "", handLine(weapons, w)].filter(Boolean).join(" ");
   const tech = (a.itemTypes?.action ?? []).find(x => x.system?.category === "Weapon Technique" && x.getFlag?.("twod12", "weaponId") === w.id);
   const group = TWOD12.weaponGroups?.[weaponGroupOf(w)] ?? "";
   const tier = n => esc(weaponTierText(w.system.damage?.[`t${n}`]) || "0");
@@ -67,25 +74,25 @@ function weaponRow(a, weapons, w, open) {
     <div class="inv-traits">${[...t].filter(p => TWOD12.weaponTraits?.[p]).map(p => `<b>${esc(TWOD12.weaponTraits[p])}</b>`).join(" <i>·</i> ")}</div>
     <div class="inv-dl"><b>Range</b> ${esc(t.has("ranged") ? rangeShort(w) : `${w.system.range || 1}${t.has("thrown") && w.system.thrownRange ? `, Thrown ${String(w.system.thrownRange).split("/").join(" / ")}` : ""}`)} <i>·</i> ${subtypeWord(w)} damage${group ? ` <i>·</i> <b>Group</b> ${esc(group)}` : ""}</div>
     <div class="inv-dl inv-tiers"><b>Weapon damage [W]</b><span>Tier 1 <b>${tier(1)}</b></span><span>Tier 2 <b>${tier(2)}</b></span><span>Tier 3 <b>${tier(3)}</b></span></div>
-    <div class="inv-dl"><b>Mastery</b> ${mv} of ${TECHNIQUE_AT}: ${tech ? `its Weapon Technique, <b>${esc(tech.name)}</b>, ${mv >= TECHNIQUE_AT ? "is unlocked" : `unlocks at ${TECHNIQUE_AT}`}.` : "no Weapon Technique on this weapon yet."}</div>
+    ${npc ? "" : `<div class="inv-dl"><b>Mastery</b> ${mv} of ${TECHNIQUE_AT}: ${tech ? `its Weapon Technique, <b>${esc(tech.name)}</b>, ${mv >= TECHNIQUE_AT ? "is unlocked" : `unlocks at ${TECHNIQUE_AT}`}.` : "no Weapon Technique on this weapon yet."}</div>`}
     <div class="inv-dlinks">${links}</div></div>`;
-  return `<div class="inv-r${open ? " open" : ""}${where === "dropped" ? " dropped" : ""}" data-item-id="${w.id}"><div class="inv-row w lrow" data-item-id="${w.id}">
+  return `<div class="inv-r${open ? " open" : ""}${where === "dropped" ? " dropped" : ""}" data-item-id="${w.id}"><div class="inv-row w${npc ? " n" : ""} lrow" data-item-id="${w.id}">
     <span class="inv-n">${nameLink(w, open)}<span class="inv-sub">${[subtypeWord(w), esc(rangeShort(w))].filter(Boolean).join(" · ")}</span></span>
-    <span class="inv-dmg">${esc(dmgLine(w))}</span><span class="inv-mst">${mv}<small> / ${TECHNIQUE_AT}</small></span>
-    <span class="inv-wc"><button type="button" class="inv-where${warn ? " warn" : ""}" data-action="whereMenu" aria-haspopup="menu" aria-expanded="false">${esc(whereWord(weapons, w))}<i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button></span></div>
+    <span class="inv-dmg">${esc(dmgLine(w))}</span>${npc ? "" : `<span class="inv-mst">${mv}<small> / ${TECHNIQUE_AT}</small></span>`}
+    <span class="inv-wc"><button type="button" class="inv-where${warn ? " warn" : ""}" data-action="whereMenu" aria-haspopup="menu" aria-expanded="false">${esc(whereWord(weapons, w))}<i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button></span>${npc ? giveBtn : ""}</div>
     ${flags ? `<div class="inv-flagl">${flags}</div>` : ""}${detail}</div>`;
 }
-function armorRow(a, ar, open) {
+function armorRow(a, ar, open, npc = false) {
   const s = a.system, cat = TWOD12.armors?.[ar.system.category] ?? { value: 0, rank: 0, label: "" };
   const where = armorWhere(ar), bonus = Number(ar.system.bonus) || 0, ad = (Number(s.armorBase) || (TWOD12.defenseBase ?? 11)) + bonus, ward = Number(ar.system.ward) || 0;
   const tags = [cat.label, ...(TWOD12.armorCategories?.[ar.system.category]?.drawbacks ?? []).map(d => TWOD12.armorDrawbacks?.[d]?.label ?? d)].filter(Boolean).join(" · ");   // v0.0.772 (P2): the category's drawbacks
   const detail = `<div class="inv-detail"><div class="inv-dl"><b>${esc(cat.label)} armor</b> <i>·</i> AD ${ad}${bonus ? ` (Base +${bonus})` : ""} <i>·</i> Ward +${ward}</div>
     ${plain(ar.system.description) ? `<div class="inv-dl inv-desc">${esc(plain(ar.system.description))}</div>` : ""}
     <div class="inv-dlinks">${links}</div></div>`;
-  return `<div class="inv-r${open ? " open" : ""}${where === "dropped" ? " dropped" : ""}" data-item-id="${ar.id}"><div class="inv-row a lrow" data-item-id="${ar.id}">
+  return `<div class="inv-r${open ? " open" : ""}${where === "dropped" ? " dropped" : ""}" data-item-id="${ar.id}"><div class="inv-row a${npc ? " n" : ""} lrow" data-item-id="${ar.id}">
     <span class="inv-n">${nameLink(ar, open)}<span class="inv-sub">${esc(tags)}</span></span>
-    <span class="inv-dmg">AD ${ad} · Ward +${ward}</span><span class="inv-mst"></span>
-    <span class="inv-wc"><button type="button" class="inv-where" data-action="whereMenu" aria-haspopup="menu" aria-expanded="false">${esc(ARMOR_WHERE[where] ?? "")}<i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button></span></div>${detail}</div>`;
+    <span class="inv-dmg">AD ${ad} · Ward +${ward}</span>${npc ? "" : '<span class="inv-mst"></span>'}
+    <span class="inv-wc"><button type="button" class="inv-where" data-action="whereMenu" aria-haspopup="menu" aria-expanded="false">${esc(ARMOR_WHERE[where] ?? "")}<i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button></span>${npc ? giveBtn : ""}</div>${detail}</div>`;
 }
 function gearRow(g, open) {
   const qn = Number(g.system?.quantity) || 0, w = Number(g.system?.weight) || 0, c = Number(g.system?.cost) || 0;
@@ -117,17 +124,18 @@ export function inventoryHtml(a, { weapons = null, open = new Set() } = {}) {
   </div>`;
 }
 
-/** The NPC's Loot tab: the same lines, a quantity on gear, one Give… a line. */
-export function lootHtml(a, { open = new Set() } = {}) {
-  const rows = [...(a.itemTypes?.weapon ?? []), ...(a.itemTypes?.armor ?? []), ...(a.itemTypes?.gear ?? [])].filter(i => !isFists(i));
-  const note = i => (i.type === "gear" ? (Number(i.system?.cost) ? `${fmtN(Number(i.system.cost))} each` : "") : `${i.type}, flavor`);
+/** The NPC's Loot tab (v0.0.979, Lucas: "NPCs should still have hands options, so I know which thing is on which hand"): its Weapons and Armor as the
+ *  Inventory shows them, with the Where button and Give…, then its gear. */
+export function lootHtml(a, { weapons = null, open = new Set() } = {}) {
+  const all = weapons ?? a.itemTypes?.weapon ?? [], ws = all.filter(w => weaponWhere(w) !== "none" && !isFists(w)), armor = a.itemTypes?.armor ?? [], gear = a.itemTypes?.gear ?? [];
   const row = i => {
-    const qn = i.type === "gear" ? (Number(i.system?.quantity) || 1) : 1, op = open.has(i.id);
+    const op = open.has(i.id), cost = Number(i.system?.cost) || 0;
     const detail = `<div class="inv-detail">${plain(i.system?.description) ? `<div class="inv-dl inv-desc">${esc(plain(i.system.description))}</div>` : ""}<div class="inv-dlinks">${links}</div></div>`;
-    return `<div class="inv-r${op ? " open" : ""}" data-item-id="${i.id}"><div class="inv-row l lrow" data-item-id="${i.id}"><span class="inv-n">${nameLink(i, op)}<span class="inv-sub">${esc(note(i))}</span></span>
-      <span class="inv-lq">${i.type === "gear" ? qtyHtml(i, qn) : '<span class="inv-q1">1</span>'}</span><button type="button" class="inv-give" data-action="giveLoot">Give…</button></div>${detail}</div>`;
+    return `<div class="inv-r${op ? " open" : ""}" data-item-id="${i.id}"><div class="inv-row l lrow" data-item-id="${i.id}"><span class="inv-n">${nameLink(i, op)}<span class="inv-sub">${cost ? `${fmtN(cost)} each` : ""}</span></span>
+      <span class="inv-lq">${qtyHtml(i, Number(i.system?.quantity) || 1)}</span>${giveBtn}</div>${detail}</div>`;
   };
   return `<div class="inv inv-loot"><div class="inv-top"><span></span><span class="ps2-links">${LINK.browse}${LINK.add}</span></div>
-    <div class="inv-note">Loot only</div>
-    <div class="ps2-sec inv-sec">${band("Loot", ["Qty", ""], "l")}<div class="olist" data-order-flag="itemOrder">${rows.map(row).join("") || '<div class="inv-empty">No loot.</div>'}</div></div></div>`;
+    <div class="ps2-sec inv-sec">${band("Weapons", ["Damage", "Where", ""], "w n")}<div class="olist" data-order-flag="itemOrder">${ws.map(w => weaponRow(a, all, w, open.has(w.id), true)).join("") || '<div class="inv-empty">No weapons.</div>'}</div></div>
+    <div class="ps2-sec inv-sec">${band("Armor", ["Defense", "Where", ""], "a n")}<div class="olist" data-order-flag="itemOrder">${armor.map(ar => armorRow(a, ar, open.has(ar.id), true)).join("") || '<div class="inv-empty">No armor.</div>'}</div></div>
+    <div class="ps2-sec inv-sec">${band("Loot", ["Qty", ""], "l")}<div class="olist" data-order-flag="itemOrder">${gear.map(row).join("") || '<div class="inv-empty">No loot.</div>'}</div></div></div>`;
 }

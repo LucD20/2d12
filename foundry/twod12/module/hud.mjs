@@ -464,7 +464,7 @@ async function barModel(actor, token = null) {
     if (cmsg) chargeSit = { pulse: true, lead: "Charge", leadHtml: cardLink("Charge", cu2), tag: "Strike", text: "", btns: [{ label: "Basic Attack", hud: "chargeuse", data: { msg: cmsg.id } }, { label: "Cancel", q: true, hud: "chargecancel", data: { msg: cmsg.id } }] };
   } catch (e) { /* no Charge waiting */ }
   let tiles = null;
-  try { if (!npc && actor.itemTypes.weapon?.length) { const { handTiles } = await import("./pcsheet.mjs"); tiles = handTiles(actor.itemTypes.weapon, !!cb); } } catch (e) { tiles = null; }
+  try { if (actor.itemTypes.weapon?.length) { const { handTiles } = await import("./pcsheet.mjs"); tiles = handTiles(actor.itemTypes.weapon, !!cb); } } catch (e) { tiles = null; }
   // Phase 5: Current Target Glance for the right pane (first targeted token, distance in squares, health tag, active conditions, cover)
   const targets = [...(game.user?.targets ?? [])].filter(t => t?.actor);
   let targetGlance = null;

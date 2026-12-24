@@ -270,6 +270,17 @@ Expect: The answer takes the field's place in the card.
 Do: Assess the Acolyte again and pick Guard; then Assess it a third time.
 Expect: The third window shows Guard as Known, with its numbers.
 
+### n979-npc-hands-magic · v0.0.979 · An NPC's hands, Spells tab and who knows a spell
+Setup: Import a new **Orc Warrior** and **Ash Priest** and place them with **Kaela (level 1)** in a combat. Give the Orc's token its turn.
+Do: On the Orc's HUD, click a hand tile and draw the Spear into the off hand.
+Expect: The menu opens above the tile. The Spear is drawn for 1 AP, and only this token changes.
+Do: Open the Orc's Loot tab.
+Expect: Each weapon says its hand, and the Spear's line says 2 Banes. The Where menu opens and works.
+Do: On the Ash Priest's Builder tab, add a Path and raise it with +.
+Expect: The Spells tab shows the new rank.
+Do: Cast Fire Bolt with Kaela and open "Who knows the spell" under its card.
+Expect: The Ash Priest knows the Path, Fire. The Orc knows nothing.
+
 ## Watch: Aveline and Durgan
 
 ### n954-action-rows · v0.0.954 · Smaller Action rows

@@ -30,7 +30,7 @@ import { creatureDamageLines } from "./ccdamage.mjs";
 import { damageBlockModel, damageBlockHtml } from "./dmglines.mjs";
 import { damageLineName } from "./sheetmodel.mjs";
 import { effectPolarity, effectWhat, hasCore, shadowed } from "./rulequery.mjs";
-import { PATH_KEYS, SCHOOL_KEYS, actorMagicRanks, formatSpellRanks, parseSpellRanksFull, spellEligibility, classMagicPlan, isSpellAction } from "./magic.mjs";
+import { PATH_KEYS, SCHOOL_KEYS, actorMagicRanks, spellFloor, formatSpellRanks, parseSpellRanksFull, spellEligibility, classMagicPlan, isSpellAction } from "./magic.mjs";
 
 const designerOn = () => { try { return game.settings.get("twod12", "designerMode") === true; } catch (e) { return false; } };
 /** Pure (v0.0.597): a Minion's ticks as boxes, the ones left first: [{ on }], one a tick (at least 1, at most 12). */
@@ -542,7 +542,7 @@ export async function pcModel(sheet, ctx) {
   // ---- Spells tab (v0.0.898: read-only Path & School ranks + filterable known Spells list)
   const magicRanks = actorMagicRanks(a);
   const spellFilter = String(sheet._spellFilter ?? "all");
-  const allSpellRows = npc ? [] : actions.filter(isSpellAction).map(i => ({ ...rowOf(i), _parsed: parseSpellRanksFull(i.system?.ranks) }));
+  const allSpellRows = actions.filter(isSpellAction).map(i => ({ ...rowOf(i), _parsed: parseSpellRanksFull(i.system?.ranks) }));
   const fKeys = [];
   for (const r of allSpellRows) {
     for (const p of r._parsed.paths) if (!fKeys.some(x => x.key === `p:${p.key}`)) fKeys.push({ key: `p:${p.key}`, label: p.label });
@@ -556,7 +556,9 @@ export async function pcModel(sheet, ctx) {
   // v0.0.946: the only list of the spells now, so in the Actions tab's sections (each Frequency its band) and in its order
   const spellSections = SECTION_ORDER.map(k => ({ key: k, wash: wash(k), ...SEC_META[k], rows: filteredSpells.filter(r => r.section === k).sort((x, y) => idx(x.id) - idx(y.id) || x.name.localeCompare(y.name)) })).filter(x => x.rows.length);
   for (const x of spellSections) if (["reaction", "apex"].includes(x.key)) for (const r of x.rows) r.showFq = true;
-  const spellsTab = npc ? null : {
+  // v0.0.979 (Lucas: "likely it needs a spell tab, just for that"): an NPC has the tab too, once it has a rank or a spell; its spells stay on its Actions tab as well
+  const hasMagic = !npc || allSpellRows.length > 0 || [magicRanks.paths, magicRanks.schools].some(x => Object.values(x).some(Boolean));
+  const spellsTab = !hasMagic ? null : {
     surge: Math.max(0, Math.trunc(Number(s.surge)) || 0),
     powerMod: powerTile?.value ?? sg(s.power ?? 0),
     powerDc: String(powerTile?.dc ?? 11 + (Number(s.power) || 0)).replace(/^DC\s*/i, ""),   // v0.0.942: its label says "Power DC"
@@ -569,7 +571,7 @@ export async function pcModel(sheet, ctx) {
 
   // v0.0.914 (mockup sheet-tabs, A): a tab is its symbol; the selected one opens to symbol, name and count. v0.0.955 (Lucas): Effects stands before Notes
   const fx = ["effects", "Effects", conditions.length + effects.length];
-  const tabs = [["favorites", "Favorites"], ...(npc ? [["actions", "Actions"], ["builder", "Builder"], ["loot", "Loot"], fx, ["notes", "GM notes"]]
+  const tabs = [["favorites", "Favorites"], ...(npc ? [["actions", "Actions"], ...(hasMagic ? [["spells", "Spells"]] : []), ["builder", "Builder"], ["loot", "Loot"], fx, ["notes", "GM notes"]]
     : [["actions", "Actions"], ["spells", "Spells"], ["items", "Inventory"], ["build", "Build", bad.length], ["skills", "Skills"], ["mastery", "Mastery"], ["upkeep", "Upkeep"], fx, ["notes", "Notes"]])]
     .map(([k, l, n]) => ({ k, l, n: n || 0, sym: tabSym(k), open: k === "build", aria: n ? (k === "build" ? `${l}, ${n} to check` : `${l}, ${n}`) : l }));
   return {
@@ -579,7 +581,7 @@ export async function pcModel(sheet, ctx) {
     npcFeats: npc ? await Promise.all(a.itemTypes.feature.map(it => brow(it, "Feature"))) : [],
     // v0.0.455 (Lucas, group 4): the Inventory tab (was Items) and the NPC's Loot tab, one look (inventory.mjs); the open details are the sheet's
     skillsHtml: npc ? "" : await skillsTab(sheet, a),
-    inventoryHtml: npc ? "" : inventoryHtml(a, { weapons, open: sheet._invOpen ?? new Set() }), lootHtml: npc ? lootHtml(a, { open: sheet._invOpen ?? new Set() }) : "",
+    inventoryHtml: npc ? "" : inventoryHtml(a, { weapons, open: sheet._invOpen ?? new Set() }), lootHtml: npc ? lootHtml(a, { weapons, open: sheet._invOpen ?? new Set() }) : "",
     head, strip, hands, chips, health, rally, defs, attrs, move, mods, wounds, sections, basic, favRows, tabs, guardSym: statSym("guard"),   /* v0.0.460 (Lucas, checklist v0.0.459: "Icons should be in the PCs sheet as well") */   // v0.0.454: D3
     effects: { conditions, effects }, weapons: weaponRows, armor: armorRows, build, mastery, upkeep, down, spells: spellsTab,
     // v0.0.333 (PACK RWI): the Damage block under Defenses (Immune / Resist / Weak, every source; hidden with none, but a GM sees + Add)
@@ -666,7 +668,11 @@ export async function npcBuilderTab(a, ck = "") {
     const x = i.system ?? {}, ap = Math.max(0, ...[...(x.versions ?? [])].map(v => Number(v.ap) || 0)), f = i.type === "action" ? effectiveFrequency(x) : "";
     return { id: i.id, name: i.name, kind: i.type === "feature" ? "feature" : x.reaction ? "reaction" : x.basicAttack ? "basic" : "action", lastGasp: [...(x.traits ?? [])].includes("lastgasp"), frequency: f, freqLabel: f ? TWOD12.frequencies?.[f] ?? "" : "", ap, cost: i.type === "feature" ? "" : x.reaction ? `${ap}R` : `${ap} AP` };
   });
-  const m = nbModel(s, { name: a.name, items, cards: await Promise.all(list.map(i => buildSoloCard(i, { actor: a }))), parsed,
+  // v0.0.979: its Paths and Schools: what it has (floor: the rank its own spells write, which can't go lower), and what can be added
+  const mr = actorMagicRanks(a), fl = spellFloor(a);
+  const famOf = (k, keys, names) => ({ have: keys.filter(x => mr[k][x] > 0).map(x => ({ key: x, label: names[x], rank: mr[k][x], floor: fl[k][x] ?? 0 })), add: keys.filter(x => !mr[k][x]).map(x => ({ key: x, label: names[x] })) });
+  const magic = { paths: famOf("paths", PATH_KEYS, TWOD12.paths), schools: famOf("schools", SCHOOL_KEYS, TWOD12.schools) };
+  const m = nbModel(s, { name: a.name, magic, items, cards: await Promise.all(list.map(i => buildSoloCard(i, { actor: a }))), parsed,
     rw: dmgModLines(parsed, SUBS, rwLook), rwTypes: Object.entries(SUBS).map(([key, v]) => ({ key, label: v[0] })),
     tags: { have: [...have].map(k => ({ key: k, label: all[k] ?? k })), add: Object.entries(all).filter(([k]) => !have.has(k)).map(([key, label]) => ({ key, label })) } });
   return { form: nbFormHtml(m), assess: nbAssessHtml(m), preview: nbPreviewHtml(m, ck) };

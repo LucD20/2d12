@@ -55,6 +55,7 @@ import { areaWords } from "./linearea.mjs";
 import { squaresBetween, rangeBand } from "./distance.mjs";
 import { setupFor } from "./setup.mjs";
 import { coverBetween, coverWhy } from "./cover.mjs";
+import { whoKnows } from "./spellknow.mjs";   // v0.0.979: who knows the spell (the GM's fold on its card)
 import { reactionsOffWhy, useBlockedWhy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered
 import { hasCore, effectRules, rulesOfType, shortName, useFacts, ruleHolds, momentFacts, triggerTest, itemIdMarks } from "./rulequery.mjs";
 import { consumeGrant, attachGrantCard, withGrantLine } from "./freeuse.mjs";
@@ -1770,6 +1771,9 @@ export async function useAction(actor, item, opts = {}) {
   const rollAnim = mres
     ? buildSharedRollAnim(multiRoll?.dice, { title: item.name, mod: mod + (Number(data.mod) || 0), modLabel: animModLabel })
     : (chk ? buildRollAnim(chk, { title: item.name, modLabel: animModLabel, actorUuid: actor?.uuid ?? "", targetUuid: targetActorUuids[0] ?? "" }) : null);
+  // v0.0.979 (book, Chapter 10, Knowing the spell): what each creature of the other side knows of the casting (spellknow.mjs; the GM's fold)
+  let knows = null;
+  try { knows = whoKnows(item, useTraits, selfToken, game.combat?.started ? game.combat.combatants.map(c => c.token?.object).filter(Boolean) : canvas?.tokens?.placeables ?? [], (o, t) => perceive(o, t, { loe: !coverBetween(o, t)?.noLoE }).level); } catch (e) { console.warn("twod12 | who knows the spell", e); }
   const cmsg = bannerMove ? null : await ChatMessage.create({
     ...rdMode,
     speaker: ChatMessage.getSpeaker({ actor }),
@@ -1778,6 +1782,7 @@ export async function useAction(actor, item, opts = {}) {
     flags: {
       twod12: {
         ...(rollAnim ? { rollAnim } : {}),
+        ...(knows ? { knows } : {}),
         ...(ccModel ? { cc: ccModel, ccRoll } : {}),
         ...(chainRun ? { chainRun: { ...chainRun, logId } } : {}),   // v0.0.783: a [Chain] Action's links (chainrun.mjs)   // v0.0.283: the new card's model (drawn for each viewer) and the dice, for the retarget
         ...(data.rd ? { rd: data.rd } : {}),   // v0.0.292 (PACK ROLL-DIALOG): the roll dialog's named sources (on chips only), per creature and shared

@@ -1683,7 +1683,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
 
 export class NpcSheet extends CharacterSheet {
-  static DEFAULT_OPTIONS = { position: { width: 540, height: 760 }, actions: { postStatBlock: NpcSheet.postStatBlock, giveLoot: NpcSheet.giveLoot, newAction: NpcSheet.newAction, newWeapon: NpcSheet.newWeapon, nbPreview: NpcSheet.nbPreview, nbRank: NpcSheet.nbRank, nbCell: NpcSheet.nbCell, nbCvAuto: NpcSheet.nbCvAuto, nbAdd: NpcSheet.nbAdd, nbOpen: NpcSheet.nbOpen, nbDel: NpcSheet.nbDel, nbSkillDel: NpcSheet.nbSkillDel, levelStep: NpcSheet.levelStep, removeTag: NpcSheet.removeTag, addDmgMod: NpcSheet.addDmgMod, removeDmgMod: NpcSheet.removeDmgMod, generateAction: NpcSheet.generateAction, browseCompendium: NpcSheet.browseCompendium } };
+  static DEFAULT_OPTIONS = { position: { width: 540, height: 760 }, actions: { nbRankStep: NpcSheet.nbRankStep, nbRankDel: NpcSheet.nbRankDel, postStatBlock: NpcSheet.postStatBlock, giveLoot: NpcSheet.giveLoot, newAction: NpcSheet.newAction, newWeapon: NpcSheet.newWeapon, nbPreview: NpcSheet.nbPreview, nbRank: NpcSheet.nbRank, nbCell: NpcSheet.nbCell, nbCvAuto: NpcSheet.nbCvAuto, nbAdd: NpcSheet.nbAdd, nbOpen: NpcSheet.nbOpen, nbDel: NpcSheet.nbDel, nbSkillDel: NpcSheet.nbSkillDel, levelStep: NpcSheet.levelStep, removeTag: NpcSheet.removeTag, addDmgMod: NpcSheet.addDmgMod, removeDmgMod: NpcSheet.removeDmgMod, generateAction: NpcSheet.generateAction, browseCompendium: NpcSheet.browseCompendium } };
   static PARTS = { main: { template: "systems/twod12/templates/actor-sheet-pc.hbs" } };   // v0.0.291 (PACK NPC-SHEET): one template for both sheets
   _groupLabels = ["Actions", "Features", "Items", "Basic"];
   _groupOf(i) {
@@ -1709,6 +1709,19 @@ export class NpcSheet extends CharacterSheet {
     await this.actor.update({ "system.tags": [...tags] });
   }
 
+
+  /** v0.0.979: − / + on a Path's or School's rank in the Builder (its own spells' rank is the least), and its ×. */
+  static async nbRankStep(event, target) {
+    const { fam, key } = target.closest(".mg-chip")?.dataset ?? {};
+    if (!["paths", "schools"].includes(fam)) return;
+    const { actorMagicRanks, spellFloor } = await import("./magic.mjs");
+    const n = Math.max(1, spellFloor(this.actor)[fam][key] ?? 0, Math.min(6, (actorMagicRanks(this.actor)[fam][key] ?? 0) + (Number(target.dataset.d) || 0)));
+    await this.actor.update({ [`system.magic.${fam}.${key}`]: n });
+  }
+  static async nbRankDel(event, target) {
+    const { fam, key } = target.closest(".mg-chip")?.dataset ?? {};
+    if (["paths", "schools"].includes(fam)) await this.actor.update({ [`system.magic.${fam}.${key}`]: 0 });
+  }
 
   /** v0.0.308 (Lucas): Resist / Weak / Immune from the Builder's row: the damage type and the number beside the button. */
   static async addDmgMod(event, target) {
@@ -1741,6 +1754,10 @@ export class NpcSheet extends CharacterSheet {
       const k = ev.target.value;
       if (!k) return;
       await this.actor.update({ "system.tags": [...new Set([...(this.actor.system.tags ?? []), k])] });
+    }));
+    this.element.querySelectorAll("select.mg-add").forEach(el => el.addEventListener("change", async ev => {   // v0.0.979: Add a Path, Add a School (rank 1)
+      ev.stopPropagation();
+      if (ev.target.value) await this.actor.update({ [`system.magic.${ev.target.dataset.fam}.${ev.target.value}`]: 1 });
     }));
     // v0.0.665 (the NPC Builder remade): the fields that do more than save themselves: Health (the split kept), the CV (typed, or its computed
     // number / empty: computed again), Assess's skills
