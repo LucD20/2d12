@@ -34,7 +34,7 @@
     },
     {
      "label": "Tier 3",
-     "text": "[V] 1d10! El; one other enemy within 2 sq. of the target takes [V] 1d4! El."
+     "text": "[V] 1d10! El; one other enemy of your choice within 2 sq. of the target takes [V] 1d4! El (Line of Effect from the target)."
     },
     {
      "label": "Critical",
@@ -86,23 +86,19 @@
     },
     {
      "label": "Tier 1",
-     "text": "Pushed 5, straight along the Line."
+     "text": "Pushed 5 in the direction the Line is aimed."
     },
     {
      "label": "Tier 2",
-     "text": "Pushed 3, straight along the Line."
+     "text": "Pushed 3 in the direction the Line is aimed."
     },
     {
      "label": "Tier 3",
-     "text": "Pushed 1, straight along the Line."
+     "text": "Pushed 1 in the direction the Line is aimed."
     },
     {
      "label": "Effect",
-     "text": "You can Push each ally in the Area up to 5, straight along the Line. Then you Evade 5 straight along the Line, even if your Speed is lower."
-    },
-    {
-     "label": "Special",
-     "text": "Enemies and allies move in one order, the farthest from you first."
+     "text": "You can Push each willing ally in the Area 5 in that direction. Move enemies and allies in one order, the farthest from you first. Then you Evade 5 in a straight line in that direction, even if your Speed is lower."
     }
    ]
   },
@@ -121,13 +117,26 @@
     "spell"
    ],
    "area": "1 Emanation",
-   "target": "All other creatures in the Area that occupy one square",
+   "target": "All other creatures of Size Medium or smaller in the Area",
    "body": [
     {
      "label": "Effect",
-     "text": "Each target is Slid 2 around you, staying adjacent to you: all clockwise or all counterclockwise, at the same time."
+     "text": "Choose clockwise or counterclockwise. Each target is Slid 2 that way, through the squares adjacent to you."
+    },
+    {
+     "label": "Special",
+     "text": "The targets move together, one square at a time. A target that can't enter its next square stops there, with no Collision damage."
     }
-   ]
+   ],
+   "overcast": {
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "Slid 4 instead of 2."
+     }
+    ]
+   }
   }
- ]
+ ],
+ "_about": "Drafts of the Kineticist's Air Gate (record: book/cards/kineticist-air-gate.md). Not in the book or Foundry. In the book, Gale Road is written inside Thunderhead's card, as Living Stone holds its Reaction: a Gate has one Gate Feature."
 }

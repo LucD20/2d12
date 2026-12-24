@@ -79,3 +79,11 @@ The cards: `book/playtest-drafts/air-gate.json` (price them with `cli.mjs cards 
   - **Thunder Follows** (2 AP, 6 sq., one creature): when the target ends its next turn, it and every creature adjacent to it make a Body Save: [V] 2d6! / 1d8! / 1d4! Th. 5.57 on one creature. Recommended.
   - **Eye of the Storm** (2 AP, 3 Emanation without the squares adjacent to you): Body, [V] 1d8! / 1d6! / 1d4! Th; Pulled 2 / 1 / 0. 4.11 on one creature.
   - **Lightning Rod** (2 AP): a rod in a square within 6 sq. for 2 rounds; when you end your turn, lightning runs in a Line between you and it.
+
+## The second audit (Fable, 2026-12-24): what changed in the four cards
+
+- **The Line's width, in full:** "A Line can have a width, always an odd number, such as **Line 5, 3 wide**. It is aimed north, south, east or west. Its middle row is the Line; the width adds rows beside it, the same number on each side, starting level with its first square. Its Point of Origin is the Line's. Each row stops at the first square it can't enter. It affects every creature with at least one square of its space in it."
+- **Gale Road:** "in the direction the Line is aimed", willing allies only, one order of movement in one line. Against a wall it deals Collision damage: up to 10 on a Tier 1, 6.5 on average with the wall right behind (Body +1).
+- **Pinwheel:** "at the same time" had no rule, so the card says how. The audit's "one at a time" fails when all eight squares are full. It gains an Overcast, as every level 1 spell has one.
+- **One card:** Chapter 20 gives a Gate one Gate Feature, so Gale Road goes inside Thunderhead's card.
+- **The blast's spark:** Line of Effect from the target; you choose the enemy.
