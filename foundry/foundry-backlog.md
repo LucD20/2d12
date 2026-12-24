@@ -11,6 +11,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.969)** Bugs: the Surge in the roll window's header; a movement miscounted after Move back; Move back on the closed report; Matilda's Mastery; Trip's long window; Anoint in Ash's Tier 3 without its target.
 - [x] **(v0.0.969)** Interface: the other Gate's spells off the HUD; an area's tooltip over a token; "Its damage next" gone; Distances colored, "Out of reach" gone; the target row and Undo smaller; "Marked by" closed; an extended hex's own mark.
 - [x] **(v0.0.971)** **Follow-Through by itself** (Lucas: "yes" to `givesTo` and `against`): `atMoment` at `actionRoll` gives an Effect. **Hold the Hex** extends when it is used (`onuse`).
+- [x] **(v0.0.983)** **An open diagonal beside a wall was refused** (Lucas's picture, Sylwen in the Burnt Chapel: the ruler went up, then right): `move.mjs cornerShut` tested the wrong point; n983.
 - [x] **(v0.0.975)** **A wall stops Engaged and Flanking** (Lucas: "Walls stop both"): both read `cover.mjs hasLoE`.
 - [x] **(v0.0.973)** **Follow-Through and Hammer Then Beak:** its two Basic Attacks never count (Lucas: "No, never"); no line, no button.
 - [x] **(v0.0.976)** **Quick Study** (Human) automated: a free Assess, then on a Tier 2 or 3 the next Action this turn against that creature rolls vs. its lowest Defense. Lucas approved the one addition ("Add lowest Defense"): `rollChoice` takes `defense: "lowest"`.

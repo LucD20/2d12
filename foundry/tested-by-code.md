@@ -6,6 +6,13 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n983-corner-step · v0.0.983 · A diagonal beside a wall
+Setup: **Sylwen (level 1)** in the square just right of a wall, with "No cutting wall corners" on.
+Do: Drag her one square diagonally away from the wall, up and then down.
+Expect: Both are open, and the route is the one diagonal.
+Do: Put a wall that ends at the corner point of that diagonal.
+Expect: That diagonal is shut and the route goes around it; the others stay open.
+
 ### n980-save-senses · v0.0.981 · Your Senses and Cover on a [Save] Action with a target
 Setup: **Tirza (level 1)**, an **Orc Warrior** 3 squares from her and a **Goblin Sneak**; **Kaela (level 1)** for the area.
 Do: Use Hexing Stare on the orc while it is Clear, Obscured, Hidden or Unsensed to her, then while she is Hidden to it, both are Obscured, or she is Blinded.

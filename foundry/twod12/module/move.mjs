@@ -26,7 +26,7 @@ import { getAP, setAP, combatantOf, apMax } from "./combat.mjs";
 import { expireOnUse, endArmed, endedByUse } from "./bonus.mjs";
 import { evalExpr } from "./refs.mjs";
 import { speedFor, basicSpeed } from "./speedmods.mjs";   // v0.0.772 (P2, C5): the Speed for one use
-import { stepCorners, solidCorner, creatureIn, creaturesIn, straightCells } from "./corners.mjs";
+import { stepCorners, cornerOf, solidCorner, creatureIn, creaturesIn, straightCells } from "./corners.mjs";
 import { lineSteps } from "./linearea.mjs";
 import { newMoveAction } from "./moveseq.mjs";   // v0.0.274
 import { unset, wentTo } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
@@ -1621,7 +1621,7 @@ export function moveRulesFor(tok, c, o) {
     return costs.get(k);
   };
   const betweenTwo = (a, b) => a.i !== b.i && a.j !== b.j && whoAt({ i: a.i, j: b.j }) === "block" && whoAt({ i: b.i, j: a.j }) === "block";   // batch 4: two enemies corner to corner
-  const cornerShut = (a, b) => ownCorners() && a.i !== b.i && a.j !== b.j && solidCorner(a, b);
+  const cornerShut = (a, b) => ownCorners() && a.i !== b.i && a.j !== b.j && solidCorner(cornerOf(a, b));   // v0.0.983: the point between the two squares
   const blocked = (a, b) => wallBetween(pt(a), pt(b)) || cornerShut(a, b) || (!own.has(`${b.i},${b.j}`) && (cantCell(b) || (!passing && (whoAt(b) === "block" || betweenTwo(a, b)))));
   return { cells, own, blocked, enterCost, whoAt, difficult, cantCell, cantLimits, evading, ignoring };
 }
