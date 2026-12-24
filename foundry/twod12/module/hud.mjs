@@ -12,7 +12,7 @@ let CAR = null;
 const orderMode = () => (CAR ? CAR.orderMode() : "strip");
 const orderModel = () => CAR?.orderModel() ?? null;
 if (typeof globalThis.Combat !== "undefined") import("./carousel.mjs").then(m => { CAR = m; }).catch(e => console.warn("twod12 | HUD: the Order tab", e));
-import { listHidden } from "./usage.mjs";   // v0.0.726
+import { listHidden, gateHidden } from "./usage.mjs";   // v0.0.726
 import { actionGroup, groupRows } from "./sheetmodel.mjs";   // v0.0.642 (action-groups A)
 import { cardLink, installNameLinks } from "./sitnames.mjs";   // v0.0.592 (R8)
 import { shownAsk, nextLineHtml } from "./sitframe.mjs";   // v0.0.593 (G9 / P27 B): one question at a time
@@ -21,6 +21,7 @@ const TWOD12_SUBS = TWOD12_CFG?.subtypes ?? {};   // v0.0.880: a granted use's d
 import { effectPolarity as rulePolarity, hasCore, effectEnds, effectRules, offersOf } from "./rulequery.mjs";
 import { weaponCandidates as hudWeaponsFor, heldFirst } from "./fists.mjs";   // v0.0.880: a Weapon Action's Distance on its line reads the weapon the sheet reads; v0.0.944: every weapon that fits
 import { mainHandFirst } from "./loadout.mjs";
+import { squaresBetween, distanceState } from "./distance.mjs";   // v0.0.969
 import { hudWeaponDistances, shortWeaponDistance } from "./sheetmodel.mjs";
 
 const F = "twod12";
@@ -78,11 +79,16 @@ export function hudDistance(it, weapon = null) {
  * each distinct Range once ("1 sq. · 10 / 20 / 40 sq." for a sword and a bow; two Dirks: "1 sq. · thrown 4 / 8 / 12"); the line read the first
  * weapon in item order before, which could be the off hand's. A linked weapon (a Weapon Technique's) is read alone.
  */
+const hudLineWeapons = (actor, item, it) => {
+  const linked = actor.items?.get?.(item.getFlag?.(F, "weaponId"));
+  return linked || !it.traits?.has?.("weapon") ? [linked].filter(Boolean) : mainHandFirst(actor.itemTypes?.weapon ?? [], heldFirst(hudWeaponsFor(actor, item)));
+};
+/** v0.0.969: how the line's Action stands at n squares from the target (distance.mjs distanceState). */
+export const hudDistanceState = (actor, item, it, n) => (RL ? distanceState(n, { text: RL.distanceText(it), traits: it.traits, weapons: it.traits?.has?.("weapon") ? hudLineWeapons(actor, item, it) : [], reach: Math.max(1, Number(actor.system?.reach) || 1) }) : "");
 export function hudActionDistance(actor, item, it) {
   if (!RL) return "";
-  const linked = actor.items?.get?.(item.getFlag?.(F, "weaponId"));
-  if (linked || !it.traits?.has?.("weapon")) return hudDistance(it, linked ?? null);
-  const ws = mainHandFirst(actor.itemTypes?.weapon ?? [], heldFirst(hudWeaponsFor(actor, item)));
+  const ws = hudLineWeapons(actor, item, it);
+  if (!it.traits?.has?.("weapon") || actor.items?.get?.(item.getFlag?.(F, "weaponId"))) return hudDistance(it, ws[0] ?? null);
   if (!ws.length) return hudDistance(it, null);
   return hudWeaponDistances(ws.map(w => RL.distanceShort(RL.distanceText(it, w))));
 }
@@ -95,7 +101,13 @@ async function apNow(actor) {
     return c ? { ap: getAP(c), rap: getRAP(c) } : null;
   } catch (e) { return null; }
 }
-async function actionsOf(actor) {
+/** The squares from this creature to the target its card shows (NaN: none). */
+function aimSquares(actor, token = null) {
+  const ts = [...(game.user?.targets ?? [])].filter(t => t?.actor), tt = ts[ts.length ? ((st.targetIdx % ts.length) + ts.length) % ts.length : 0];
+  const me = token ?? actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null;
+  try { return tt && me && tt !== me && globalThis.canvas?.grid ? squaresBetween(me, tt) : NaN; } catch (e) { return NaN; }
+}
+async function actionsOf(actor, token = null) {
   const { FREQ_COLORS, effectiveFrequency } = await import("./config.mjs");
   const { versionButtons } = await import("./cardview.mjs");
   const { effectiveAp } = await import("./hooks.mjs");   // v0.0.428
@@ -106,6 +118,7 @@ async function actionsOf(actor) {
   // v0.0.881 (Lucas: "The ranges on the HUD didnt update with Reach Spell"): the Distance as its `changesAction` rules change it now
   const { actionChangesFor } = await import("./hooks.mjs"), { changedView } = await import("./split.mjs");
   const changedSys = i => { try { return changedView(i, actionChangesFor(actor, i, { newAction: true }))?.system ?? i.system; } catch (e) { return i.system; } };
+  const aimAt = aimSquares(actor, token);
   const one = (i, onlyAps = null) => {
     const it = i.system, freq = effectiveFrequency(it), row = rows.get(i.id), vs = it.versions ?? [];
     const lock = Number(it.escalation) > 0 && escNow < Number(it.escalation);
@@ -113,11 +126,11 @@ async function actionsOf(actor) {
     const why = lock ? `Needs Escalation ${it.escalation}` : row?.offWhy ?? "";
     const list = vs.map((v, k) => ({ ap: v.ap, label: costsR(it) ? `${v.ap}R` : `${v.ap} AP`, off: lock || !!row?.off || !!btns[k]?.off, lock, used: /used|spent/i.test(why), why: why || btns[k]?.why || "", fav: quick.has(`${i.id}:${v.ap}`) }))
       .filter(v => !onlyAps || onlyAps.includes(Number(v.ap)));
-    return { id: i.id, name: i.name, freq: freq || "none", fq: FREQ_COLORS[freq] ?? FREQ_COLORS.none, roll: rollLine(actor, i), pools: poolsOf(changedSys(i)?.versions ?? vs), dist: hudActionDistance(actor, i, changedSys(i)), dim: lock || (list.length > 0 && list.every(v => v.off)),   /* playtest 7 (Quick Shots at 1 AP wasn't faded): faded when no Version can be paid, as when it is spent */ versions: list, pc: actor.type !== "npc",
+    return { id: i.id, name: i.name, freq: freq || "none", fq: FREQ_COLORS[freq] ?? FREQ_COLORS.none, roll: rollLine(actor, i), pools: poolsOf(changedSys(i)?.versions ?? vs), dist: hudActionDistance(actor, i, changedSys(i)), band: hudDistanceState(actor, i, changedSys(i), aimAt), dim: lock || (list.length > 0 && list.every(v => v.off)),   /* playtest 7 (Quick Shots at 1 AP wasn't faded): faded when no Version can be paid, as when it is spent */ versions: list, pc: actor.type !== "npc",
       basic: !!i.getFlag(F, "basic"), bkey: i.getFlag(F, "basic") || "", basicAttack: !!it.basicAttack, reaction: !!it.reaction, grp: actionGroup({ basicKey: i.getFlag(F, "basic") || "", category: it.category, traits: it.traits }), escalation: Number(it.escalation) || 0, minAp: Math.min(99, ...vs.map(v => Number(v.ap) || 0)) };
   };
   // v0.0.418 (playtest 5, D6: Seizing Cut showed though Durgan lacked the Mastery): a Technique not unlocked is left out, as on the sheet
-  return { pc, list: actor.itemTypes.action.filter(i => !listHidden(actor, i)).map(i => one(i)), one };
+  return { pc, list: actor.itemTypes.action.filter(i => !listHidden(actor, i)).filter(i => !gateHidden(actor, i)).map(i => one(i)), one };
 }
 /* v0.0.390 (PACK HUD2): the models of the new HUD (module/hudview.mjs draws them). */
 const nn = v => Math.max(0, Math.trunc(Number(v)) || 0);
@@ -224,7 +237,7 @@ function colsOf(lines, { per = 99, maxCols = 6, grouped = false } = {}) {
   return shown;
 }
 const lineOf = a => ({
-  id: a.id, name: a.name, freq: a.freq, fqColor: a.fq, minAp: a.minAp, dist: a.dist ?? "", pools: a.pools ?? "", sub: a.versions.every(v => v.off) && a.versions.some(v => v.used) ? (a.versions.find(v => v.why)?.why ?? "used") : a.roll,
+  id: a.id, name: a.name, freq: a.freq, fqColor: a.fq, minAp: a.minAp, dist: a.dist ?? "", band: a.band ?? "", pools: a.pools ?? "", sub: a.versions.every(v => v.off) && a.versions.some(v => v.used) ? (a.versions.find(v => v.why)?.why ?? "used") : a.roll,
   used: a.versions.length > 0 && a.versions.every(v => v.used),   // v0.0.393: "used" only when spent (not when short of AP)
   escTag: a.escalation ? `E${a.escalation}` : "",
   // v0.0.453 (Lucas, playtest 6: "Token hud shouldnt prevent clicking on used actions. Just give a warning, like using from the sheet"): only an
@@ -238,7 +251,7 @@ const lineOf = a => ({
 async function barModel(actor, token = null) {
   await rollLibs();
   const s = actor.system ?? {}, npc = actor.type === "npc";
-  const { list } = await actionsOf(actor);
+  const { list } = await actionsOf(actor, token);
   const h = await healthOf(actor), cb = await combatOf(actor), e = await escOf(actor);
   const { durationText } = await import("./sheet-common.mjs");
   const usable = l => !l.used;
@@ -437,7 +450,7 @@ async function barModel(actor, token = null) {
     let folded = []; try { folded = JSON.parse(localStorage.getItem("twod12.markFold") ?? "[]"); } catch (e) { folded = []; }
     placedMarks = MKS.placedModel({ ...inp, folded: folded.includes(actor.uuid) });
     // v0.0.534 (Lucas on v0.0.533, pt-marks: "add the situational on the target of the mark as well 'Marked by'"): the mirror, on the creature that carries them
-    carriedMarks = MKS.placedModel({ ...MKS.carriedOf(actor), dir: "on", folded: folded.includes(`on:${actor.uuid}`) });
+    carriedMarks = MKS.placedModel({ ...MKS.carriedOf(actor), dir: "on", folded: !folded.includes(`open:${actor.uuid}`) });   // v0.0.969 (Lucas): "Marked by" starts folded; the list keeps the ones opened
   } catch (e) { placedMarks = null; carriedMarks = null; }
   try {
     const cu = cb?.c?.getFlag?.(F, "chargeUse"), cmsg = cu?.messageId ? game.messages?.get?.(cu.messageId) : null;
@@ -472,21 +485,15 @@ async function barModel(actor, token = null) {
       if (demoralizedTarget(actor, tt.document?.uuid ?? ta.uuid)) pushPill("Immune to Demoralize", "bane");
     } catch (e) { /* no usage */ }
     for (const c of condsOf(ta, durationText).slice(0, 6)) pushPill(c.name, c.pol === "buff" ? "boon" : c.pol === "debuff" ? "bane" : "");
-    let dist = "", band = null, cover = "";
+    let dist = "", cover = "";
     try {
       const selfTok = token ?? actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null;
       // v0.0.601 (playtest 21, Lucas: "shows the squares between you and the enemy, not the distance"; book, Chapter 3): the squares from one
       // creature to the other, not the one they stand on (adjacent is 1, even diagonally; every second diagonal 2; sizes and height counted),
       // the same count as the Range bands and the Reach (move.mjs squaresBetween); it was the gap between the tokens' corners
       if (selfTok && tt && globalThis.canvas?.grid) {
-        const { squaresBetween } = await import("./distance.mjs"), n = squaresBetween(selfTok, tt);
-        if (Number.isFinite(n)) {
-          dist = `${n} sq`;
-          try {
-            const { describeRangeBand } = await import("./rangeoverlay.mjs");
-            band = describeRangeBand(actor, n);
-          } catch (e) { /* no rangeoverlay */ }
-        }
+        const n = squaresBetween(selfTok, tt);
+        if (Number.isFinite(n)) dist = `${n} sq`;   // v0.0.969 (Lucas): no "Out of reach" here: each Action's Distance is colored instead
         if (globalThis.canvas.grid.isSquare) {
           try {
             const { coverBetween } = await import("./cover.mjs");
@@ -505,7 +512,6 @@ async function barModel(actor, token = null) {
       img: tokenPic(tt) || tokenPic(ta.prototypeToken) || ta.img,
       sub: tSub,
       dist,
-      band,
       pills,
       cover,
       extra: targets.length > 1 ? `+${targets.length - 1} more (${idx + 1}/${targets.length})` : ""
@@ -1096,7 +1102,7 @@ async function onClick(ev) {
   }
   if (kind === "markfold") {   // v0.0.532: the Marks entry folded to its title, for this viewer only (v0.0.534: "Marked by" on its own, "on:<uuid>")
     let folded = []; try { folded = JSON.parse(localStorage.getItem("twod12.markFold") ?? "[]"); } catch (e) { folded = []; }
-    const fk = b.dataset.dir === "on" ? `on:${actor.uuid}` : actor.uuid;
+    const fk = b.dataset.dir === "on" ? `open:${actor.uuid}` : actor.uuid;
     folded = folded.includes(fk) ? folded.filter(u => u !== fk) : [...folded, fk];
     try { localStorage.setItem("twod12.markFold", JSON.stringify(folded.slice(-50))); } catch (e) { /* no storage */ }
     return renderHud();

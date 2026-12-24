@@ -98,14 +98,16 @@ export function movedLeg(movement) {
 
 /**
  * v0.0.599 (pure; book, Chapter 3): the squares one piece of movement costs before the turn's diagonal count (diagonalStep) and the creatures'
- * corners: its length (this system's own measure, every second diagonal 2, counted from the piece's start) plus its Difficult Terrain, the
- * higher of this system's own price (hardStep: Darkness, an ally's space, a Zone, a Movement limit, a Difficult Terrain region) and Foundry's
- * (its regions), never both. ignoring (Crawl, Cut Through): no terrain. ownOnly (v0.0.833: a creature that always ignores Difficult Terrain):
+ * corners: its length (this system's own measure, every second diagonal 2, counted from the piece's start) plus its Difficult Terrain:
+ * this system's own price (hardStep: Darkness, an ally's space, a Zone, a Movement limit, a Difficult Terrain region) and Foundry's
+ * (its regions, only where this system's found none), never both. ignoring (Crawl, Cut Through): no terrain. ownOnly (v0.0.833: a creature that always ignores Difficult Terrain):
  * this system's price alone (it holds what still costs it, a creature's space). Returns { squares, terrain } in squares.
  */
 export function legSquares({ ownDist = 0, ownCost = 0, foundryDist = 0, foundryCost = 0, unit = 1, ignoring = false, ownOnly = false } = {}) {
   const u = Number(unit) > 0 ? Number(unit) : 1, base = num(ownDist) || num(foundryDist);
-  const terrain = ignoring ? 0 : Math.max(0, num(ownCost) - num(ownDist), ownOnly ? 0 : num(foundryCost) - num(foundryDist));
+  // v0.0.969: this system's own price first (it holds the regions, 1 more a square); Foundry's only where ours found no Difficult Terrain (a region
+  // it doesn't read). The higher of the two charged a region's doubled second diagonal 4 for the book's 3
+  const own = Math.max(0, num(ownCost) - num(ownDist)), terrain = ignoring ? 0 : own || (ownOnly ? 0 : Math.max(0, num(foundryCost) - num(foundryDist)));
   return { squares: Math.round(((base + terrain) / u) * 100) / 100, terrain: Math.round((terrain / u) * 100) / 100 };
 }
 

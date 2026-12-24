@@ -173,6 +173,13 @@ Expect: All four are gone again.
 Do: With the Earth Gate active, let an **Orc Warrior** hit him with a Strike.
 Expect: The Strike still offers Living Stone.
 
+### n969-distance-colors · v0.0.969 · Distances colored against the target
+Setup: The same fight. Open **Sylwen (level 1)**'s HUD, her bow in hand, and target an **Orc Warrior**.
+Do: Move Sylwen 5 squares from it, then 10, then 20. Look at her bow Actions each time.
+Expect: Their Distance (6 / 12 / 18) is green at 5, yellow at 10 and dull red at 20.
+Do: Look at the target's card.
+Expect: It shows the squares and no "Out of reach".
+
 ## Run 3: The hex and the free square
 Setup: A scene with a Difficult Terrain region at least 2 squares deep. On it: **Tirza (level 1)**, **Sylwen (level 1)** and an **Ash Acolyte**. Start the combat.
 
@@ -219,6 +226,15 @@ Do: Drag the window's corner to make it larger.
 Expect: It resizes, and the list fills it.
 Do: Begin, then change the AP in the window.
 Expect: The sidebar's tab changes too.
+
+### n969-wolf-back · v0.0.969 · Move back, then the same way again
+Setup: A fight with a **Wolf** on its turn. Difficult Terrain on two squares diagonal to it.
+Do: Advance through both squares and on, 7 squares in all, with an odd number of diagonals. Note the squares left.
+Expect: The movement uses exactly 7.
+Do: Open its report, press Move back, then walk the same way.
+Expect: The same 7, with no second Advance. Move back shows only in the open report.
+Do: Place an area over a token and point at that token.
+Expect: The area's tooltip shows.
 
 ## Watch: Aveline and Durgan
 

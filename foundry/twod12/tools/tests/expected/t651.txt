@@ -1,0 +1,23 @@
+--- the Wolf in the Burnt Chapel: SW, SW (both into pews), SW, W: 7 squares
+ok   its first Advance uses its 7
+ok   moved back to the start: the count is what it was, so the same way costs 7 again
+ok   the count left as it was, it cost 8 (what he saw: 6 left)
+ok   moved back 2 squares: the two diagonals it keeps count
+ok   a region Foundry prices at double isn't added to our price
+ok   a region only Foundry prices still counts
+--- Matilda
+ok   a Mattock by another name
+ok   one row in Mastery, with its 10
+--- the other Gate's spells
+ok   no Gate: both are off the HUD
+ok   the Earth Gate: only the Fire spell is
+ok   the sheet still lists it
+--- the Distances
+ok   a bow at 10, 11, 40 and 41
+ok   a Dirk at 1, 4, 5 and 13
+ok   a Long weapon on an adjacent creature
+ok   a number, Reach, Self, no target
+--- the cards and the window
+ok   a Save's Tier 3 with nothing to apply still names its target
+ok   a spell's own Surge is said beside its AP
+ok   an extended hex is told from one that isn't (its Effect's flags)

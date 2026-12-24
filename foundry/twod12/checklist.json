@@ -327,6 +327,25 @@
      "do": "Import a new **Ragde (level 1)**. In each step look at his sheet's Actions tab and at his Token HUD's Actions and Reactions. Look with no Gate active. Use Channel Elements for the Earth Gate. On his next turn, switch to the Fire Gate. Delete the Gate's Effect. With the Earth Gate active, let an **Orc Warrior** hit him with a Strike.",
      "expect": "Channel Elements is there. Elemental Blast (Earth) and (Fire), Living Stone and Heat Haze are not, though the Build tab lists them. The sheet and the HUD change by themselves: they show Elemental Blast (Earth) and Living Stone. They show Elemental Blast (Fire) and Heat Haze instead. All four are gone again. The Strike still offers Living Stone.",
      "rev": 1
+    },
+    {
+     "id": "n969-distance-colors",
+     "v": "v0.0.969",
+     "title": "Distances colored against the target",
+     "setup": "The same fight. Open **Sylwen (level 1)**'s HUD, her bow in hand, and target an **Orc Warrior**.",
+     "steps": [
+      {
+       "do": "Move Sylwen 5 squares from it, then 10, then 20. Look at her bow Actions each time.",
+       "expect": "Their Distance (6 / 12 / 18) is green at 5, yellow at 10 and dull red at 20."
+      },
+      {
+       "do": "Look at the target's card.",
+       "expect": "It shows the squares and no \"Out of reach\"."
+      }
+     ],
+     "do": "The same fight. Open **Sylwen (level 1)**'s HUD, her bow in hand, and target an **Orc Warrior**. Move Sylwen 5 squares from it, then 10, then 20. Look at her bow Actions each time. Look at the target's card.",
+     "expect": "Their Distance (6 / 12 / 18) is green at 5, yellow at 10 and dull red at 20. It shows the squares and no \"Out of reach\".",
+     "rev": 1
     }
    ],
    "setup": "A fight in the Modern look: **Aveline (level 1)**, **Durgan (level 1)**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**. The first tests use this combat; a later test that names other creatures has its own Stage."
@@ -440,6 +459,29 @@
      ],
      "do": "The same scene, as the GM, in the Classic look. End the encounter, then open the Combat tab. Press New Encounter, add the three tokens and press Init. Right-click the Combat icon in the sidebar. Drag the window's corner to make it larger. Begin, then change the AP in the window.",
      "expect": "Momentum 0 to 4, Init 3 and Begin are at the top. Init opens the Initiative window. The same list opens in a window with the bronze frame. Only our list shows, with nothing of Foundry's above or below it. It resizes, and the list fills it. The sidebar's tab changes too.",
+     "rev": 1
+    },
+    {
+     "id": "n969-wolf-back",
+     "v": "v0.0.969",
+     "title": "Move back, then the same way again",
+     "setup": "A fight with a **Wolf** on its turn. Difficult Terrain on two squares diagonal to it.",
+     "steps": [
+      {
+       "do": "Advance through both squares and on, 7 squares in all, with an odd number of diagonals. Note the squares left.",
+       "expect": "The movement uses exactly 7."
+      },
+      {
+       "do": "Open its report, press Move back, then walk the same way.",
+       "expect": "The same 7, with no second Advance. Move back shows only in the open report."
+      },
+      {
+       "do": "Place an area over a token and point at that token.",
+       "expect": "The area's tooltip shows."
+      }
+     ],
+     "do": "A fight with a **Wolf** on its turn. Difficult Terrain on two squares diagonal to it. Advance through both squares and on, 7 squares in all, with an odd number of diagonals. Note the squares left. Open its report, press Move back, then walk the same way. Place an area over a token and point at that token.",
+     "expect": "The movement uses exactly 7. The same 7, with no second Advance. Move back shows only in the open report. The area's tooltip shows.",
      "rev": 1
     }
    ],

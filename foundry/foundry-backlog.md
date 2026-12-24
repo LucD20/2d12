@@ -2,9 +2,21 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.966**. Tests: `node tools/tests/run.mjs` (635 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.969**. Tests: `node tools/tests/run.mjs` (636 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+
+## LUCAS'S PLAYTEST NOTES (2026-12-24; v0.0.969, `pack-playtest-fixes`; not tried in Foundry)
+
+- [x] **(v0.0.969)** Bugs: the Surge in the roll window's header; a movement miscounted after Move back; Move back on the closed report; Matilda's Mastery; Trip's long window; Anoint in Ash's Tier 3 without its target.
+- [x] **(v0.0.969)** Interface: the other Gate's spells off the HUD; an area's tooltip over a token; "Its damage next" gone; Distances colored, "Out of reach" gone; the target row and Undo smaller; "Marked by" closed; an extended hex's own mark.
+- [ ] **Follow-Through by itself:** needs an `atMoment` rule at `actionRoll` that can do `givesEffect` (today it only raises an escalation). Waits on Lucas's approval (Effects gate).
+- [ ] **Hold the Hex's extend button** applies by itself; **Quick Study** (Human) automated.
+- [ ] **Woven:** "should have a mark on your token AND in the situational tab, so you know you are holding it and people know it as well."
+- [ ] **The Assess window and card:** a mockup first. "Other" uses up one of the learned groups; the player asks and the GM answers.
+- [ ] **NPCs:** Hands (one-hand and off-hand Banes); Paths and Schools, for flavor and to identify their spells.
+- [ ] **Rules text (book first):** Riled loses "Its twin, for Body and Instinct, is Winded."; Dwarves don't take Bulky from Heavy armor (only Bulky).
+- [ ] **Pyre Burst used twice:** Lucas retests; nothing changed. **Fault Line's strength:** still discussed.
 
 ## PLACES IN THE TURN ORDER (Lucas, 2026-12-24; in the book, Chapter 2; nothing built)
 

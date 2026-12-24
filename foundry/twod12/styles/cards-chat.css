@@ -741,7 +741,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
+  gap: 0 5px;   /* v0.0.969 (Lucas: the target row's bottom margin): no gap above its closed breakdown, which wraps to a line of its own */
   min-height: 26px;
   padding: 2px 0;
   border-top: 1px solid var(--ui-hairline);
@@ -1197,6 +1197,10 @@
 .twod12-type .twod12.chat.cc .cc-card .cc-applied-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 3px 0; font-size: 11.5px; border-bottom: 1px solid var(--ui-hairline); }
 .twod12-type .twod12.chat.cc .cc-card .cc-none { font-size: 12px; color: var(--ui-mute); }
 .twod12-type .twod12.chat.cc .cc-card .cc-rbtn { min-width: 54px; }
+/* v0.0.969 (Lucas: "the Undo button is too big"): once applied, the row and its Undo step back */
+.twod12-type .twod12.chat.cc .cc-card .cc-trow.done { min-height: 20px; }
+.twod12-type .twod12.chat.cc .cc-card .cc-trow.done .cc-rbtn { min-width: 0; height: 18px; padding: 0 6px; font-size: 10.5px; font-weight: 600; }
+.twod12-type .twod12.chat.cc .cc-card .cc-trow.done .cc-eq { width: 18px; height: 18px; }
 .twod12-type .twod12.chat.cc .cc-card .cc-rflow { display: block; }
 .twod12-type .twod12.chat.cc .cc-card .cc-pl { display: inline-flex; align-items: center; gap: 3px; }
 

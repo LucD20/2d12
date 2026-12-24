@@ -104,6 +104,17 @@ export function stanceHidden(actor, item) {
   if (!itemRules(item.system).some(own)) return false;
   return rulesOfType(actor, "limits").some(({ rule }) => own(rule));   // rulesOfType has tested the self terms: still here, the Effect is missing
 }
+/**
+ * v0.0.969 (Lucas: "after switching Gate, the other Gate's spells stay in the HUD"): an Action any `limits` rule blocks now while its user lacks an
+ * Effect ({ not: "self:effect:..." }: the Gate Spells Feature's), whatever names it (its Path, a trait). The HUD leaves it out; the sheet lists it.
+ */
+export function gateHidden(actor, item) {
+  if (item?.type !== "action") return false;
+  const rows = rulesOfType(actor, "limits").filter(({ rule: r }) => r.blocksActions && (r.when ?? []).some(needsEffect));
+  if (!rows.length) return false;
+  const f = useFacts(actor, item.system?.traits ?? new Set(), { basicKey: item.getFlag?.(F, "basic") ?? "", name: actionSlugOf(item), ranks: item.system?.ranks ?? "" });
+  return rows.some(({ rule, effect }) => ruleHolds(rule, f, effect));
+}
 /** What the Actions, Reactions and Spells lists of the sheet and the HUD leave out. */
 export const listHidden = (actor, item) => grantHidden(actor, item) || stanceHidden(actor, item);
 export function isFaded(actor, item) {

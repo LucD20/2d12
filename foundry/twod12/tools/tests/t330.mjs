@@ -57,7 +57,7 @@ console.log("no Apply effect line after a mark lands (v0.0.613, M1):", !act.incl
   const om = on(orc);
   console.log("Marked by, on the Orc Warrior:", rows(om));
   const oh = MK.placedHtml(om);
-  console.log("its entry: the title", /<b>Marked by<\/b><span class="tg">others · 2<\/span>/.test(oh), "| rows:", (oh.match(/h3-mk-r/g) ?? []).length, "| a remove each:", (oh.match(/data-hud="markrm"/g) ?? []).length, "| aria-label:", /aria-label="Remove Judged by Aveline"/.test(oh), "| its own fold:", oh.includes('data-dir="on"'), "| no tooltip:", !/data-tooltip|title=/.test(oh));
+  console.log("its entry: the title", /<b>Marked by<\/b><span class="tg">2<\/span>/.test(oh), "| rows:", (oh.match(/h3-mk-r/g) ?? []).length, "| a remove each:", (oh.match(/data-hud="markrm"/g) ?? []).length, "| aria-label:", /aria-label="Remove Judged by Aveline"/.test(oh), "| its own fold:", oh.includes('data-dir="on"'), "| no tooltip:", !/data-tooltip|title=/.test(oh));
   console.log("Durgan does both: by you:", rows(by(durg)), "|| Marked by:", rows(on(durg)));
   console.log("the Ogre carries nothing:", on(ogre), "| keys read back:", JSON.stringify(["m:judge:Actor.av", "m:bound", "c:Scene.s.Token.ow.Actor.ow:t1", "x"].map(MK.parseMarkKey)));
   // removal from the carrier's side: the Orc Warrior's ✕ on Judged clears Aveline's flag (she leaves her "by you" too)

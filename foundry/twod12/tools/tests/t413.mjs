@@ -81,7 +81,7 @@ console.log("every reader uses one order:", ["module/moment.mjs", "module/stackp
 console.log("--- 7. an attack whose damage is still to come keeps its row (so an Interrupt on it goes under it), until it lands or the GM's Continue");
 down.rows[0].waitLand = true; down.rows[0].role = "attack";
 h = SP.stackPanelHtml([{ st: down, msgId: "m" }], { userId: "gm", isGM: true });
-console.log("the row:", h.includes("Its damage next"), "| footer:", txt(h.match(/<div class="st-foot">([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>$/)?.[1]));
+console.log("the row says nothing of it:", !h.includes("Its damage next"), "| footer:", txt(h.match(/<div class="st-foot">([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>$/)?.[1]));
 console.log("the wiring:", mo.includes('if (!res.skipped && r.role === "attack" && res.ok && Number(res.tier) !== 1 && !r.landed) { r.waitLand = true;') && mo.includes("sourceLanded(s.actor.uuid)") && mo.includes('if (kid.op === "landed") { r.landed = true;'));
 
 console.log("--- 8. v0.0.639: the last Reaction waits too; a failed attack (Tier 1) lets it go on; Dying Flare (v0.0.775: a Trigger)");

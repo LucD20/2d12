@@ -1131,11 +1131,21 @@ async function moveBack(msg, st, toStart = false) {
     // of the way: the squares gone back return as free movement (the AP stay spent)
     // v0.0.462 (Lucas, checklist v0.0.459: "If I move twice ... 'back to where it started' refund all the movement, not only the last"): all the way
     // back restores the movement as before only when this drag bought its Advance (its AP); otherwise it gives back this drag's squares alone
-    const flags = whole && (Number(now.ap) || 0) < (Number(b.flags.ap) || 0) ? b.flags : backRefund(b.flags, now, whole ? (b.total || steps) : steps);
+    const flags = whole && (Number(now.ap) || 0) < (Number(b.flags.ap) || 0) ? { ...b.flags } : backRefund(b.flags, now, whole ? (b.total || steps) : steps);
+    flags.diagPar = keptDiagonals(b, whole ? 0 : steps, st.base?.path);   // v0.0.969: the diagonals still walked this turn
     try { await c.update(Object.fromEntries(Object.entries(flags).map(([k, v]) => [`flags.${F}.${k}`, v]))); } catch (e) { console.warn("twod12 | movement refund", e); }
   }
   const resume = !whole && steps > 0 ? planMoveResume(st.base?.path ?? [], to, steps) : null;
   if (msg?.id) await markBack(msg.id, resume ? { ...resume, tokenUuid: b.tokenUuid, combatantId: b.combatantId, name: b.name } : null);
+}
+/**
+ * v0.0.969 (Lucas, playtest: the Wolf's 7 squares were charged 8 after a Move back): pure: the turn's diagonal count (diagPar, 0 or 1) once the
+ * mover went back: what it was before the movement (b.flags), plus the diagonals of the part it keeps. steps: the squares gone back (0: all the
+ * way); path: the movement's squares (top-left points, the start first).
+ */
+export function keptDiagonals(b, steps = 0, path = []) {
+  const was = Math.trunc(Number(b?.flags?.diagPar)) || 0, pts = steps > 0 ? (path ?? []).slice(0, Math.max(1, (path ?? []).length - Math.round(steps))) : [];
+  return (was + pts.filter((p, k) => k > 0 && p.x !== pts[k - 1].x && p.y !== pts[k - 1].y).length) % 2;
 }
 /** Pure: splits a movement path at the square returned to by Move Back so the remaining planned path stays visible and resumable after the Stack resolves. */
 export function planMoveResume(path = [], to = null, steps = 0) {

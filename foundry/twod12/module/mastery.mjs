@@ -14,8 +14,14 @@ const F = "twod12";
 export { MASTERY_STEPS };   // v0.0.937: in roundrules.mjs, with the ranks they give
 export const TECHNIQUE_AT = 10;
 
-/** The kind of weapon a weapon's Mastery counts for: its Mastery group, or its name. */
-export const groupOf = w => String(w?.system?.masteryGroup || w?.name || "").trim();
+/** v0.0.969 (Lucas: Matilda "shows as a new weapon"; "it should follow the slug of the weapon"): the weapon this one was made from (its compendium
+ *  entry's name), so a renamed Mattock is still a Mattock; "" when it has none. */
+const madeFrom = w => {
+  const u = w?.flags?.[F]?.sourceUuid || w?._stats?.compendiumSource || "";
+  try { const d = u && globalThis.fromUuidSync ? fromUuidSync(u, { strict: false }) : null; return d && (d.type ?? "weapon") === "weapon" ? String(d.name ?? "") : ""; } catch (e) { return ""; }
+};
+/** The kind of weapon a weapon's Mastery counts for: its Mastery group, the weapon it was made from, or its name. */
+export const groupOf = w => String(w?.system?.masteryGroup || madeFrom(w) || w?.name || "").trim();
 /**
  * v0.0.343 (book, Chapter 15: at most 1 Mastery per Weapon Group in each encounter): a weapon's Weapon Group key (TWOD12.weaponGroups): the one set
  * on the weapon, else the book's table by its kind or its name ("+1 Greatsword" is a Greatsword: Blades), else its kind (a group of its own).
@@ -118,7 +124,11 @@ export function masteryRows(actor) {
   }
   // Weapons carried from before Mastery existed (or added another way) show at 0 too.
   const entries = { ...masteryOf(actor) };
-  for (const w of actor?.itemTypes?.weapon ?? []) { const k = masteryKey(groupOf(w)); entries[k] ??= { name: groupOf(w), value: 0 }; }
+  for (const w of actor?.itemTypes?.weapon ?? []) {
+    const k = masteryKey(groupOf(w)), named = masteryKey(w.name);
+    if (named !== k && entries[named] && !Number(entries[named].value)) delete entries[named];   // v0.0.969: an empty entry under the weapon's own name
+    entries[k] ??= { name: groupOf(w), value: 0 };
+  }
   for (const x of openedMagic(actor)) entries[x.key] ??= { name: x.name, value: 0 };   // v0.0.937
   return Object.entries(entries).map(([key, e]) => {
     const value = Math.max(Number(e.value) || 0, groupFloor(entries, e.name || key)), next = nextStep(value), prev = [...MASTERY_STEPS].reverse().find(s => s <= value) ?? 0;

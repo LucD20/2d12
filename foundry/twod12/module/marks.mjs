@@ -39,7 +39,7 @@ export function placedHtml(m) {
   const on = m.dir === "on";
   const row = r => `<div class="h3-hd-r h3-mk-r"><i class="fa-solid fa-${r.kind === "mark" ? "crosshairs" : "link"} hm" aria-hidden="true"></i><span class="nm">${e(r.name)}</span><span class="h3-mk-what">${e(r.what)}</span>`
     + `<button type="button" class="h3-hd-x" data-hud="markrm" data-mk="${e(r.key)}" aria-label="${e(on ? `Remove ${r.what} by ${r.name}` : `Remove ${r.what} from ${r.name}`)}">✕</button></div>`;
-  const head = `<button type="button" class="h h3-hd-fold" data-hud="markfold"${on ? ' data-dir="on"' : ""} aria-expanded="${m.folded ? "false" : "true"}"><b>${on ? "Marked by" : "Marks"}</b><span class="tg">${on ? "others" : "by you"} · ${m.rows.length}</span><i class="fa-solid fa-chevron-${m.folded ? "right" : "down"}" aria-hidden="true"></i></button>`;
+  const head = `<button type="button" class="h h3-hd-fold" data-hud="markfold"${on ? ' data-dir="on"' : ""} aria-expanded="${m.folded ? "false" : "true"}"><b>${on ? "Marked by" : "Marks"}</b><span class="tg">${on ? "" : "by you · "}${m.rows.length}</span><i class="fa-solid fa-chevron-${m.folded ? "right" : "down"}" aria-hidden="true"></i></button>`;
   return `<div class="h3-si h3-hd h3-mk${m.folded ? " folded" : ""}">${head}${m.folded ? "" : m.rows.map(row).join("")}</div>`;
 }
 

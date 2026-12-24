@@ -1278,7 +1278,6 @@ export function snapshotMoveUndo(c, undoCtx, cost) {
     bannerBefore: moveBar?.c?.id === c?.id ? moveBar.info() : null,
     flags: {
       ...moveBefore(c), ap: getAP(c),   // v0.0.834: freeMove, evadeMove, moveLeft as Move back's snapshot holds them (movestate.mjs)
-      diagPar: num(c?.getFlag?.(F, "diagPar")),
       advOwn: !!c?.getFlag?.(F, "advOwn"),
       advInteract: !!c?.getFlag?.(F, "advInteract"),
       ignoreTerrain: c?.getFlag?.(F, "ignoreTerrain") ?? null,
