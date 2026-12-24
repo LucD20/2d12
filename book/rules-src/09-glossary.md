@@ -123,7 +123,7 @@
 | [[Imperiled\|**Imperiled**]] | Barely avoided a Deadly Hazard: all your Rolls are Doomed and you are Vulnerable 3 until you are no longer in the hazard. |
 | [[Incanted\|**Incanted**]] | A trait: you must be able to speak to use the Action. Every spell has it unless Subtle removes it. |
 | [[Initiative\|**Initiative**]] | A Check every creature rolls when an encounter starts (normally Instinct): it sets the turn order, the groups taking turns one creature at a time. |
-| [[Rounds and Durations\|**Initiative slot**]] | A position in the turn order. |
+| [[Rounds and Durations\|**Initiative slot**]] | A place in the turn order, empty or not. Every group has as many as the largest group. |
 | [[Innate\|**Innate**]] | A trait: a spell with it can be used without its ranks; it still counts as a spell of its Path and its School. |
 | [[Instances of Damage\|**Instance of damage**]] | One part of an Action's damage with its own pool and damage type; each [W] and each extra damage from another effect is its own instance. |
 | [[Interact\|**Interact**]] | The Handle Action for objects and for helping others: draw, stow, swap, grab, open; help a creature stand up, get to safety or wake up. Once during an Advance Action, without ending it. Stowing or swapping needs no free hand ([[Handle]]). |

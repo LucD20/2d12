@@ -6,6 +6,12 @@ Current version: **v0.0.964**. Tests: `node tools/tests/run.mjs` (634 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## PLACES IN THE TURN ORDER (Lucas, 2026-12-24; in the book, Chapter 2; nothing built)
+
+- [ ] **Fixed places:** set when Initiative is rolled, as many for each group as the largest has (a squad counts as one). Today `combat.mjs setupTurns` runs `zipper` on who is left each time, so deleting a dead creature from the tracker lets its side send the next one.
+- [ ] **Swap with an empty place:** `performSwap` trades two creatures' Initiative values, so it has nothing to trade with an empty place. `swapCandidates` offers allies only; the strip's Swap needs the empty places to click. The next creature's turn then starts.
+- [ ] **Durations count down on an empty place too** (a round's effect applied in the slot of a creature now dead or swapped away): check `effects.mjs durationStep`.
+
 ## FOUND BY THE RULER AUDIT (2026-12-23; nothing built; each with its lines in `book/research/raw/2026-12-23-audit-foundry-math.md`)
 
 - [ ] **Reaches play, waits on a wording from Lucas:** Cover is measured 15% inside the square where the book says the corners; a Weakness still adds damage to a part lowered to 0, and the card doesn't list it (read in the code, not tried); halving 4 Vigor and 3 Resolve gives 2 and 2 (`share.mjs halveBuckets`), where his "odd point to the pool with more" (2026-12-16) reads as 3 and 1; a thrown weapon's "1 less damage" is taken from each [W].

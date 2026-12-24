@@ -12,7 +12,7 @@ An **encounter** is a fight or a similar scene: it starts when Initiative is rol
 
 At the start of combat, **every creature rolls Initiative**. Initiative is a Check, normally an Instinct Check, but the GM can call for a different Attribute, for everyone or for some creatures only. The total is the creature's initiative.
 
-Initiative is a **zipper**. The creatures are split into however many different **groups** exist. Usually it is the PCs against a single group of enemies, but three-way combat is possible. Each group puts its creatures in order from the highest result to the lowest. The group with the highest single result goes first. Then the groups take turns, one creature at a time, in the order of their highest result, each taking its highest remaining creature. A group with no creatures left is skipped.
+Initiative is a **zipper**. The creatures are split into however many different **groups** exist. Usually it is the PCs against a single group of enemies, but three-way combat is possible. Each group puts its creatures in order from the highest result to the lowest. The group with the highest single result goes first. Then the groups take turns, one creature at a time, in the order of their highest result, each taking its highest remaining creature.
 
 > [!example]
 > Victor rolls 14, Paul 13, Wes 10, Goblin Warrior 12 and Goblin Scoundrel 10. The PCs' highest result is 14 and the enemies' is 12, so the order is: Victor, Goblin Warrior, Paul, Goblin Scoundrel, Wes.
@@ -20,6 +20,11 @@ Initiative is a **zipper**. The creatures are split into however many different 
 > In a three-way fight, Mark rolls 13 and Nick 9, the enemies Goblin Warrior 12 and Goblin Scoundrel 8, and a third group Kobold Mage 13 and Kobold Shaman 5. Mark and the Kobold Mage tie at 13 with the same Attribute Modifier, so the PC goes first (see Ties, below): the order is Mark, Kobold Mage, Goblin Warrior, Nick, Kobold Shaman, Goblin Scoundrel.
 
 **Ties** are broken by the higher Attribute Modifier used for the Initiative roll. If they are still tied, the Friendly creature (a PC or an ally of the PCs) goes first.
+
+**Places.** Every group has as many places in the turn order as the largest group has creatures when Initiative is rolled (a [[Squads|squad]] counts as one). A place with no creature is **empty**, and it is skipped. When an NPC goes Down, or any creature dies or leaves the fight, its place becomes empty: its group doesn't send another creature in its place. Effects still count down on an empty place (see [[Rounds and Durations]]).
+
+> [!example]
+> Three NPCs fight four PCs, and an NPC goes first: NPC1, PC1, NPC2, PC2, NPC3, PC3, empty, PC4. The NPCs have four places, like the PCs, and their fourth is empty. If NPC2 dies, its place is empty too: PC2 takes his turn right after PC1.
 
 ### The Start of the Encounter
 
@@ -32,12 +37,14 @@ Some abilities happen **at the start of an encounter**. After Initiative is roll
 
 ### Swapping Initiative
 
-On your turn, if you haven't taken any Actions yet and aren't Down, you can spend **1 AP** to swap places in the turn order with an ally who hasn't had a turn this round. The ally takes the turn now, at your place in the order, with the AP it has, and regains AP at the end of it as usual.
+On your turn, if you haven't taken any Actions yet and aren't Down, you can spend **1 AP** to swap places in the turn order with an ally who hasn't had a turn this round, or with one of your group's empty places later in the round. An ally takes the turn now, at your old place, with the AP it has, and regains AP at the end of it as usual. If the place is empty, yours becomes empty and the next creature in the order takes its turn now.
 
-You then act at the ally's old place: your turn is paused until then. The AP you have left are **frozen**: they pay for nothing, not even a Reaction. Your EoT effects wait too. When your new place comes, you finish your turn with those AP; at its end, your EoT effects end and you regain AP as usual. You can't swap again that round.
+You then act at your new place, and you keep it in the rounds that follow. Your turn is paused until it comes. The AP you have left are **frozen**: they pay for nothing, not even a Reaction. Your EoT effects wait too. When it comes, you finish your turn with those AP; at its end, your EoT effects end and you regain AP as usual. You can't swap again that round.
 
 > [!example]
 > PC1 (first in the order) swaps with PC3 and keeps 3 AP. The order becomes PC3, NPC1, PC2, NPC2, PC1. When PC1's turn comes, PC1 has 3 AP.
+>
+> Three NPCs fight four PCs: NPC1, PC1, NPC2, PC2, NPC3, PC3, empty, PC4. NPC1 swaps with the empty place and keeps 3 AP. The order becomes empty, PC1, NPC2, PC2, NPC3, PC3, NPC1, PC4, and PC1 takes his turn now.
 
 ## Turns and Rounds
 
@@ -349,7 +356,7 @@ An Action against a creature rolls against one of its three **Defenses**; some A
 
 ## Rounds and Durations
 
-Each position in the turn order is an **initiative slot**. Round-duration effects count down at the end of the initiative slot they were applied in, not of a creature; if a creature swaps initiative, its own EoT effects wait until its paused turn ends (see [[Swapping Initiative]]).
+Each place in the turn order, empty or not, is an **initiative slot**. Round-duration effects count down at the end of the initiative slot they were applied in, not of a creature; if a creature swaps initiative, its own EoT effects wait until its paused turn ends (see [[Swapping Initiative]]).
 
 ### Until
 
