@@ -1,8 +1,8 @@
-// foundry/tested-by-code.md, n980-save-senses (v0.0.980): "Your Senses and Cover on a [Save] Action with a target".
+// foundry/tested-by-code.md, n980-save-senses (v0.0.981): "Your Senses and Cover on a [Save] Action with a target".
 // Setup: Tirza (level 1), an Orc Warrior 3 squares from her and a Goblin Sneak.
 // Do: Use Hexing Stare on the orc: Clear, Obscured, Hidden and Unsensed to her; then with her Hidden to it, both Obscured, and her Blinded.
 // Expect: Its Save, in the window and on the card: nothing; 1 Boon; Favored; a warning; nothing; 1 Boon; Favored.
-// Do: Put a wall between them that blocks two corners.  Expect: 2 Boons from Medium cover.
+// Do: Put a wall between them that blocks two corners.  Expect: Hexing Stare gives nothing, Anoint in Ash (an Ash Acolyte's, [Ranged]) 2 Boons.
 // Do: Place Blood Bloom on an Obscured orc and a Hidden goblin.  Expect: Their Senses add nothing; with the caster Blinded, both Saves are Favored.
 import { mapKit, aim, use, check, done } from "./_a-map.mjs";
 const K = await mapKit();
@@ -31,7 +31,11 @@ const bl = await cast(orc);
 check("she is Blinded: its Save is Favored", bl.shown["Orc Warrior"] === "0/0 Favored" && same(bl), bl);
 await put(ti, ""); K.wall(5.5, 4.2, 5.5, 5.35);
 const co = await cast(orc);
-check("Medium cover from her square: 2 Boons", co.shown["Orc Warrior"] === "2/0" && same(co), co);
+check("Medium cover, no area and no [Ranged]: nothing", co.shown["Orc Warrior"] === "0/0" && same(co), co);
+const aco = K.actor("Ash Acolyte"), anoint = K.own(aco, "Anoint in Ash", "action"), foe = K.actor("Orc Warrior");
+K.place(aco, 3, 15); K.place(foe, 6, 15); K.wall(5.5, 14.2, 5.5, 15.35);
+aim(aco, foe); const an = { shown: {} }; an.card = cardOf(await use(K, aco, anoint, { tier: 2, state: read(an.shown) }));
+check("the same wall, a [Ranged] one (Anoint in Ash): 2 Boons", an.shown["Orc Warrior"] === "2/0" && same(an), an);
 // an [Area] ignores Senses, but not her own Blinded
 const ka = K.actor("Kaela (level 1)"), bloom = K.own(ka, "Blood Bloom", "action"), o2 = K.actor("Orc Warrior"), g2 = K.actor("Goblin Sneak");
 K.place(ka, 13, 5); K.place(g2, 18, 6); K.place(o2, 20, 6); await put(o2, "obscured"); await put(g2, "hidden");

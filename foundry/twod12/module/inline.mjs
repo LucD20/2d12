@@ -1569,7 +1569,7 @@ export function saveActionCfg(actor, item, version, src) {
 }
 
 /** v0.0.747: the Save Action a Save card's row turns the saver's rules around against: its traits and its user. */
-const saveUse = cfg => { let user = null; try { const d = cfg?.actorUuid ? fromUuidSync(cfg.actorUuid) : null; user = d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { /* none */ } return { actionTraits: cfg?.actionTraits ?? [], user, noArea: !!cfg?.noArea }; };
+const saveUse = cfg => { let user = null; try { const d = cfg?.actorUuid ? fromUuidSync(cfg.actorUuid) : null; user = d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { /* none */ } return { actionTraits: cfg?.actionTraits ?? [], user, fromYou: !!cfg?.fromYou }; };
 /** v0.0.419: the token ids that give no Cover against the area: its creatures (the targets) and the creature using the Action. */
 const areaIds = (targets, actorUuid = "") => {
   const ids = (targets ?? []).map(t => String(t.uuid ?? "").split(".").pop()).filter(Boolean);
@@ -1591,9 +1591,9 @@ export function saveRowMods(tokenDoc, point, exclude = [], use = {}) {
     out.why.push(m.bb || m.favored || m.doomed ? `${m.name}: ${bits.join(", ")}` : m.name); out.mods.push(m);   // v0.0.780 (Lucas, Q5): "Prone: 1 Bane (Field)"
   }
   try {
-    // v0.0.980 (book, Chapter 1, Save Actions: "from your square when the Action has no area"): the user's own square, with what lowers or ignores
-    // Cover for its Actions (use.noArea: only an Action's own Saves, never a Save a card or a zone asks for)
-    const from = !point && use.noArea && a && use.user && a !== use.user ? use.user.getActiveTokens?.()[0] ?? null : null, tr = new Set(use.actionTraits ?? []);
+    // v0.0.980 (book, Chapter 1, Save Actions: with no area only a [Ranged] Action counts it; v0.0.981): the user's own square, with what lowers or ignores
+    // Cover for its Actions (use.fromYou: only an Action's own Saves, never a Save a card or a zone asks for)
+    const from = !point && use.fromYou && a && use.user && a !== use.user ? use.user.getActiveTokens?.()[0] ?? null : null, tr = new Set(use.actionTraits ?? []);
     if ((point || from) && tokenDoc?.object && canvas?.grid) {
       // v0.0.419 (book, Chapter 3, Cover against an area): the creatures inside the area (the Save's creatures) never give Cover against it
       const c0 = from ? coverBetween(from, tokenDoc.object) : coverFromPoint(point, tokenDoc.object, { exclude });   // counted from the center of the area (its Point of Origin)

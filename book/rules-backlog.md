@@ -39,8 +39,8 @@ Why, with the numbers: `book/ruler/stop-1.md`.
 
 - [x] **(book and Foundry v0.0.980)** DECIDED (Lucas, 2026-12-24: "Yes, log it as decided"): **Senses count on a [Save] Action that targets a creature.** Obscured to you: 1 Boon on its Save. Hidden to you, or you are Blinded: its Save is Favored. Unsensed: you can't target it. An [Area] Action still ignores Senses (Lucas: "Area effects aren't supposed to be affected by it, but saves targeting specific creature is"). Reverses the book audit's question 24 (2026-11-18, a default).
 - [x] **(book and Foundry v0.0.980)** Written in Chapter 1 (Save Actions), Chapter 3 (Senses), Chapter 8 (Blinded), the glossary. It works through "Your side", so a Boon of yours cancels Obscured's Bane first, and the Boon on the Save has no name.
-- [ ] **To confirm (Claude's reading, written as this):** while you are Blinded, the Saves against your [Area] Actions are Favored too; an [Unsighted] one isn't.
-- [x] **(book and Foundry v0.0.980)** Cover on a [Save] Action with no area: Chapter 3 now says what Chapter 1 said (Cover helps the target's Save, from your square). Foundry never counted it.
+- [x] **Confirmed (Lucas, 2026-12-24: "Yes, keep it"):** while you are Blinded, the Saves against your [Area] Actions are Favored too; an [Unsighted] one isn't.
+- [x] **(book and Foundry v0.0.981)** Cover on a [Save] Action (Lucas, 2026-12-24: "[Save] doesnt get cover unless it has ranged"; "Cover from an area is calculated from the center, but if you are casting a spell, you dont suffer cover for shooting it through something"): an area counts it from its Point of Origin; with no area, only a [Ranged] Action counts it, from your square. Replaces v0.0.980, which counted it for every one.
 
 ## THE WITCH: FRAYS OF SLEEP AND A HEX PAYOFF (Lucas, 2026-12-24, after his new playtest; discussion, nothing in the book or Foundry)
 

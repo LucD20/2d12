@@ -205,7 +205,7 @@ export async function rollDialogInput(c) {
       for (const { uuid, tk } of toks) {
         const doc = tk?.document ?? tk, ta = doc?.actor;
         if (!ta) continue;
-        const row = I.saveRowFor(doc, point, ex, { actionTraits: [...(it.traits ?? [])], user: actor, noArea: !it.area }), m = I.saveStartMods(ta, { attr, traits: [] }, row, new Set(c.useTraits));
+        const row = I.saveRowFor(doc, point, ex, { actionTraits: [...(it.traits ?? [])], user: actor, fromYou: !it.area && !!it.traits?.has?.("ranged") }), m = I.saveStartMods(ta, { attr, traits: [] }, row, new Set(c.useTraits));
         saveTargets[uuid] = { attr: TWOD12.attributes[attr] ?? attr, mod: Number(ta.system?.attributes?.[attr]) || 0,
           mods: [...m.fx, ...m.extra].filter(x => x.match !== false && (x.boons || x.banes || x.favored || x.doomed)).map(x => ({ id: x.id, name: x.name, boons: Number(x.boons) || 0, banes: Number(x.banes) || 0, favored: !!x.favored, doomed: !!x.doomed, bb: x.bb ?? "", match: x.match !== false, why: x.naWhy || x.predicate || "", text: x.text ?? "" })) };
       }
