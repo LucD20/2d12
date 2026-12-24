@@ -165,7 +165,7 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Card | Rating | What is by hand |
 |---|---|---|
 | Combat Hallmark (Weaponmaster, level 2: switched off in v0.0.936) | Gold | v0.0.874: the chosen Talent, its Signature Modifier, the daily Unfailing or −1 AP |
-| Follow-Through (Weaponmaster) | Silver | v0.0.936: a button on Feint, Grab, Shove, Trip and the Weapon Techniques; once per turn by hand |
+| Follow-Through (Weaponmaster) | Gold | v0.0.971: given by the roll itself on a Tier 2 or 3, against that target, once a turn; Hammer Then Beak has a button |
 | Weaponmaster's Basic Attack | Gold | v0.0.939: a Roll button "vs. Instinct DC" while the target is Bloodied |
 | Master of One, Jack of Trades (Weaponmaster) | Gold | v0.0.939: the Mastery tab asks for the weapon or shield (two for Jack of Trades) and sets its Mastery |
 | Through the Press (Weaponmaster; Battering Charge until v0.0.936) | Silver | the Push and Prone buttons pressed on the right Tier |

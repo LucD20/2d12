@@ -4,7 +4,7 @@ import { check, note, done } from "./_kit.mjs";
 import { winKit } from "./_d-window.mjs";
 import { aim, actionOf } from "./_kit-chain.mjs";
 const K = await winKit();
-const A = await K.mod("actions"), I = await K.mod("inline");
+const A = await K.mod("actions");
 const FT = "Follow-Through (Boon)", names = a => a.effects.map(e => e.name);
 const scene = async () => {
   const th = K.actor("Thaugrim (level 1)"), orc = K.actor("Orc Warrior"), gob = K.actor("Goblin Sneak");
@@ -20,18 +20,17 @@ const useAt = async (th, name, at, tier) => {
   const msg = r.msgs.find(m => m.flags.twod12?.cc) ?? null;
   return { lines, on: lines.filter(l => l.state === "on").map(l => l.amount), msg, boons: (msg?.flags.twod12.cc.rows[0].sources ?? []).filter(s => s.name === FT).reduce((n, s) => n + s.boons, 0) };
 };
-const CHIP = /@Effect\[([^\]]*)\]\{1 Boon\}/, LINE = /Follow-Through: on Tier 2 or 3, @Effect\[[^\]]*\]\{1 Boon\} and 1d4! more damage/;
-const pressBoon = msg => I.handleInline("Effect", I.parseInline("Effect", CHIP.exec(msg.content)[1]), { message: msg });
+// v0.0.971: no button: the roll itself gives the Effect
+const CHIP = /@Effect\[([^\]]*)\]\{1 Boon\}/, LINE = /Follow-Through: on Tier 2 or 3, 1 Boon and 1d4! more damage/;
 const damage = async msg => { const i = await A.damageInput(msg); return Object.values(i.parts).flat().filter(p => p.name === FT).map(p => p.t).join(); };
 
 for (const t of [2, 3]) {
   const { th, orc } = await scene(), trip = await useAt(th, "Trip", orc, t);
-  check(`Trip, a Tier ${t}: the card has Follow-Through's line with its "1 Boon" button`, trip.msg?.flags.twod12.action.tier === t && CHIP.test(trip.msg.content) && LINE.test(K.text(trip.msg.content)), K.text(trip.msg?.content));
-  await pressBoon(trip.msg);
-  check("pressed: Thaugrim gets Follow-Through (Boon), aimed at the orc", names(th).join() === FT && th.effects.find(e => e.name === FT).flags.twod12.aimUuid === orc.uuid && !names(orc).includes(FT), [names(th), names(orc)]);
+  check(`Trip, a Tier ${t}: the card has Follow-Through's line, with no button`, trip.msg?.flags.twod12.action.tier === t && !CHIP.test(trip.msg.content) && LINE.test(K.text(trip.msg.content)), K.text(trip.msg?.content));
+  check("by itself, Thaugrim gets Follow-Through (Boon), aimed at the orc", names(th).join() === FT && th.effects.find(e => e.name === FT).flags.twod12.aimUuid === orc.uuid && !names(orc).includes(FT), [names(th), names(orc)]);
 }
 for (const t of [1, 2, 3]) {
-  const { th, orc } = await scene(); await pressBoon((await useAt(th, "Trip", orc, 2)).msg);
+  const { th, orc } = await scene(); await useAt(th, "Trip", orc, 2);
   const hit = await useAt(th, "Basic Attack", orc, t), more = await damage(hit.msg);
   check(`Basic Attack on the orc, a Tier ${t}: it has its 1 Boon, in the window and on the card`, hit.on.includes("▲1") && hit.boons === 1, [hit.lines, hit.boons]);
   check(t === 1 ? "a Tier 1: no 1d4! more" : `a Tier ${t}: 1d4! more damage`, more === (t === 1 ? "" : "1d4!"), more);
@@ -43,9 +42,9 @@ for (const t of [1, 2, 3]) {
   check("the next Basic Attack rolls without it, and by then it is gone", second.boons === 0 && (await damage(second.msg)) === "" && !names(th).includes(FT), [second.boons, names(th)]);
 }
 {
-  const { th, orc, gob } = await scene(); await pressBoon((await useAt(th, "Trip", orc, 2)).msg);
+  const { th, orc, gob } = await scene(); await useAt(th, "Trip", orc, 2);
   const hit = await useAt(th, "Basic Attack", gob, 2);
-  check("Trip the orc, press it, hit the goblin: there is no Boon (and no 1d4!)", !hit.on.length && hit.boons === 0 && (await damage(hit.msg)) === "", [hit.lines, hit.boons]);
+  check("Trip the orc, hit the goblin: there is no Boon (and no 1d4!)", !hit.on.length && hit.boons === 0 && (await damage(hit.msg)) === "", [hit.lines, hit.boons]);
   await A.rollDamage(hit.msg);
   const back = await useAt(th, "Basic Attack", orc, null);
   check("the orc again: the window doesn't offer the lost Boon", !back.on.length, back.lines.map(l => `${l.state} ${l.amount} ${l.name}`));

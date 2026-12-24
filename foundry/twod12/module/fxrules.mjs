@@ -224,7 +224,7 @@ export const chainSentence = (stops, names = null) => (Array.isArray(stops) && s
 /** Which Do each moment runs (the readers: automation, states, triggers, condrules). A pair not here does nothing. */
 export const MOMENT_PAIRS = {
   turnStart: ["givesEffect", "postsMessage"], turnEnd: ["damage"], encounterStart: ["givesEffect", "postsMessage"], damage: ["givesEffect"], stateChange: ["raisesEscalation", "postsMessage"],
-  actionUse: ["givesEffect", "damage"], actionRoll: ["raisesEscalation"], effectGain: ["copiesApplied"]   // v0.0.788 (Lucas, "Approve all"; Heat Shimmer): actionUse deals damage (automation.mjs applyAfterActionDamage)
+  actionUse: ["givesEffect", "damage"], actionRoll: ["raisesEscalation", "givesEffect"], effectGain: ["copiesApplied"]   // v0.0.788 (Lucas, "Approve all"; Heat Shimmer): actionUse deals damage (automation.mjs applyAfterActionDamage)
 };
 // v0.0.678 (E9, Low Blow; book, Chapter 2: one "Bloodied/Strained:" line): a card line's slot (`cardLine`: the Action's own stateLines names)
 export const TARGET_STATES = { bloodied: "Bloodied", strained: "Strained", bloodiedBefore: "Bloodied before the roll", strainedBefore: "Strained before the roll", either: "Bloodied/Strained", eitherBefore: "Bloodied/Strained before the roll" };
@@ -419,6 +419,10 @@ const NORMALIZE = {
     part(x, "effectValue", effectValueOf);
     part(x, "message", msgOf);
     if (!["turn", "encounter"].includes(x.oncePer)) delete x.oncePer;
+    // v0.0.971 (Lucas: "Give -> Effect to Target"): at a roll, who gains the Effect (none: the bearer) and which creature it is against (its aim)
+    const gives = x.moment === "actionRoll" && x.does === "givesEffect";
+    if (!gives || x.givesTo !== "target") delete x.givesTo;
+    if (!gives || x.givesTo || x.against !== "target") delete x.against;
   },
   grants(x) {
     if (x.effect !== undefined) x.effect = ref(x.effect);
@@ -701,7 +705,7 @@ const MOMENT_TRIG = (r, g = whenGroups(whenOf(r))) => {
     damage: d.taken ? `When it takes ${d.pool ? `⟦d:${POOL(d.pool)}:[${POOL(d.pool)}]⟧ ` : ""}${d.sub ? `⟦s:${d.sub}⟧ ` : ""}damage` : `When it deals ${d.pool ? `⟦d:${POOL(d.pool)}:[${POOL(d.pool)}]⟧ ` : ""}${d.sub ? `⟦s:${d.sub}⟧ ` : ""}damage to ${d.tag ? `a creature with the Tag ${d.tag}` : "a creature"}`,
     stateChange: d.said || "When a creature becomes Bloodied or Strained, or goes Down",
     actionUse: `After it uses ${oneAction(g.filter)}${g.minAp.map(t => ` ${factWords(t)}`).join("")}${r.oncePer === "turn" ? " (once a turn)" : ""}`,
-    actionRoll: d.said || "When an Action's roll gets its Tier",
+    actionRoll: d.said || (d.own ? `When it rolls ${d.tier ? `a ${d.tier} on ` : ""}${oneAction(g.filter)}` : "When an Action's roll gets its Tier"),
     effectGain: d.said || "When a creature gains an Effect"
   }[r.moment] ?? "At the trigger";
 };
@@ -717,6 +721,11 @@ const ROLL_SAID = [{ terms: ["action:trait:strike", "user:enemy", { equals: ["ac
 function momentTerms(r) {
   const out = { pool: "", sub: "", tag: "", range: 0, said: "", label: "", used: new Set() }, m = r.moment, w = whenOf(r);
   if (OWN_MOMENTS.includes(m)) for (const t of w) if (t === "user:is:self") out.used.add(t);
+  if (m === "actionRoll" && w.includes("user:is:self")) {   // v0.0.971: its own roll, its Tier said first
+    out.own = true; out.used.add("user:is:self");
+    const tt = w.find(t => ["atLeast", "atMost", "equals"].some(k => t?.[k]?.[0] === "action:tier")), k = tt && Object.keys(tt)[0], n = tt && tt[k][1];
+    if (tt) { out.tier = `Tier ${k === "equals" || (k === "atLeast" && n >= 3) || (k === "atMost" && n <= 1) ? n : k === "atLeast" ? (n <= 1 ? "1, 2 or 3" : "2 or 3") : n >= 3 ? "1, 2 or 3" : "1 or 2"}`; out.used.add(tt); }
+  }
   for (const t of w) {
     const k = famOf(t);
     if (m === "damage" && k === "damage:pool" && !out.pool) { out.pool = valOf(t) === "resolve" ? "M" : "B"; out.used.add(t); }
@@ -1484,7 +1493,7 @@ export const TYPES = {
   atMoment: {
     heads: ["moment", "does"],
     parts: { dice: p("", "condrules automation"), pool: p("", "condrules automation"), subtype: p("", "condrules automation"), effect: p("", "automation triggers"), effectValue: p("", "blood"), message: p("", "automation") },
-    keys: { oncePer: "automation" },
+    keys: { oncePer: "automation", givesTo: "automation", against: "automation" },
     point: r => MOMENT_POINT[r.moment] ?? "T",
     pairs: MOMENT_PAIRS,
     sentence(r, ctx, { esc0, gc, g }) {
@@ -1492,7 +1501,7 @@ export const TYPES = {
       let act = "";
       if (r.does === "damage") { const pl = r.pool || "B"; act = `takes ⟦d:${POOL(pl)}:${formulaWords(r.dice)}${r.pool ? ` [${POOL(pl)}]` : ""}⟧${r.subtype ? ` ⟦s:${r.subtype}⟧` : ""} damage`; }
       else if (r.does === "givesEffect") {
-        act = `${r.moment === "damage" && !whenOf(r).includes("target:is:self") ? "that creature" : "it"} gains ⟦a:${refName(r.effect, ctx, "an Effect")}⟧`;
+        act = `${r.givesTo === "target" || (r.moment === "damage" && !whenOf(r).includes("target:is:self")) ? "that creature" : "it"} gains ⟦a:${refName(r.effect, ctx, "an Effect")}⟧${r.against ? " against that target" : ""}${r.moment === "actionRoll" && r.oncePer ? `, once ${r.oncePer === "turn" ? "a turn" : "an encounter"}` : ""}`;
         if (r.moment === "actionUse" && ev) {
           if (ev.how === "raiseBy") act += `, its value raised by ${ev.amount}`; else if (ev.amount > 1) act += ` ${ev.amount}`;
           if (ev.max > 0) act += ` (at most ${ev.max})`;
@@ -1799,6 +1808,7 @@ export function ruleIssues(rIn, ctx = {}) {
     else for (const k of rIn.ignoresDrawbacks) if (!(k in (T().armorDrawbacks ?? {}))) out.push(`"${k}" isn't an armor drawback (${Object.keys(T().armorDrawbacks ?? {}).join(", ")})`);
   }
   // v0.0.771 (stage 7b): a moment that names who does it is the bearer's own only when the rule says so (no hidden default; its readers run on the bearer's)
+  if (rIn.ruleType === "atMoment" && rIn.moment === "actionRoll" && rIn.does === "givesEffect" && !(rIn.when ?? []).includes?.("user:is:self")) out.push('an Effect given at actionRoll is after the bearer\'s own roll: its when says "user:is:self"');
   if (rIn.ruleType === "atMoment" && OWN_MOMENTS.includes(rIn.moment) && !(Array.isArray(rIn.when) && (rIn.when.includes("user:is:self") || (rIn.moment === "damage" && rIn.when.includes("target:is:self"))))) out.push(`at ${rIn.moment} its when says whose: "user:is:self" (the bearer's own; at damage, "target:is:self": the damage it takes)`);   // v0.0.887
   const pts = [...new Set(rulePoints(rIn).map(x => x.point).filter(Boolean))];
   out.push(...whenProblems(rIn.when, pts, ctx));

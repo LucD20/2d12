@@ -2202,6 +2202,11 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.788 (Heat Shimmer): the actionUse moment's damage, once the Action's card is out (automation.mjs applyAfterActionDamage)
   try { await (await import("./automation.mjs")).applyAfterActionDamage(actor, item, apCost, { released: Number(blood?.release) > 0, traits: useTraits, moved: movedUser }); } catch (e) { console.warn("twod12 | damage after an Action", e); }
   if (blood?.spend) { try { await bloodSpend(actor, blood); } catch (e) { console.warn("twod12 | blood release", e); } }   // v0.0.938 (book, Stoke): the stacks go once the Action resolves
+  // v0.0.971 (Lucas; Follow-Through): the Effects the user's own rules give at this roll, once this use has ended what it ends (expireOnUse, above)
+  if (rollsAtOthers && !saveAct && !version.noTiers && (mres || chk)) {
+    try { await rollMoments(actor, item, mres ? mres.map(r => ({ uuid: r.uuid, name: r.label ?? r.name, tier: r.chk?.tier })) : targets.slice(0, 1).map(t => ({ uuid: t.uuid, name: t.name, tier })), { msg: cmsg, traits: useTraits, ap: apCost, echo: ovData?.echo }); }
+    catch (e) { console.warn("twod12 | Effects given at a roll", e); }
+  }
   // v0.0.272 (pack RX): the moments an Action brings: "a Strike is made against an ally", "an enemy stands up"
   try {
     const M = await import("./moment.mjs");
@@ -2748,6 +2753,25 @@ export async function appliedOnCard(msg, name, word, fallback = "") {
   await msg.update({ content: CC.replaceCard(msg.content, old, m), "flags.twod12.cc": m });
 }
 
+/**
+ * v0.0.971 (Follow-Through; automation.mjs applyRollMoments): the Effects the roller's own rules give at this roll. tiers: [{ uuid, name, tier }]. What
+ * they gave is a word beside its target on the card (appliedOnCard). again: the card was retargeted.
+ */
+async function rollMoments(actor, item, tiers, { msg = null, traits = [], ap = 0, echo = 0, again = false } = {}) {
+  const AU = await import("./automation.mjs"), mine = Number((actor.isToken ? actor.token : actor.getActiveTokens?.()[0]?.document)?.disposition ?? 0), targets = [];
+  for (const t of tiers) {
+    const doc = await fromUuid(t.uuid).catch(() => null), a = doc?.documentName === "Actor" ? doc : doc?.actor;
+    if (!a || a.uuid === actor.uuid) continue;
+    const d = Number((doc.documentName === "Actor" ? a.getActiveTokens?.()[0]?.document : doc)?.disposition ?? 0);
+    targets.push({ actor: a, uuid: t.uuid, name: t.name || a.name, tier: Number(t.tier) || 0, side: mine && d ? (mine === d ? "ally" : mine * d < 0 ? "enemy" : null) : null });
+  }
+  const gave = await AU.applyRollMoments(actor, item, targets, { traits: [...traits], ap, msg, extraRounds: echoRounds(echo), again });
+  const words = new Map();
+  for (const g of gave) { const on = g.to || g.against || targets[0]?.name; if (on) words.set(on, [...(words.get(on) ?? []), shortName(g.name).replace(/\s*\([^)]*\)$/, "")]); }
+  if (words.size || again) await msg?.setFlag?.("twod12", "gaveWords", [...words.keys()]);
+  for (const [name, w] of words) await appliedOnCard(globalThis.game?.messages?.get?.(msg?.id) ?? msg, name, w.join(", "));
+}
+
 /** The bullseye on an Action card: its targets become the tokens targeted now (or selected), for the damage, Saves and Cleave that follow. */
 export async function retargetAction(msg) {
   const toks = game.user.targets.size ? [...game.user.targets] : (canvas.tokens?.controlled ?? []);
@@ -2821,6 +2845,7 @@ async function retargetCc(msg, toks) {
   const tokState = new Map(toks.map(t => [t.document.uuid, { preB: !!t.actor?.system?.bloodied, preS: !!t.actor?.system?.strained }]));
   model.rows = res.map(r => ({ ...ccRowOf(r.chk, r.name, r.uuid, roll.chip), ...(tokState.get(r.uuid) ?? {}) }));
   model.tline.names = res.map(r => r.name);
+  if (model.tline.applied) model.tline.applied = Object.fromEntries(Object.entries(model.tline.applied).filter(([n]) => model.tline.names.includes(n) && !(msg.getFlag("twod12", "gaveWords") ?? []).includes(n)));   // v0.0.971
   model.shared = res.length > 1 ? { d: roll.dice.d.map(x => x.faces), mod: roll.mod + roll.adj } : null;
   const targets = toks.map(t => ({ uuid: t.document.uuid, name: t.name, disposition: t.document.disposition }));
   const preStrained = toks.filter(t => !!t.actor?.system?.strained).map(t => t.document.uuid);
@@ -2833,6 +2858,7 @@ async function retargetCc(msg, toks) {
   // v0.0.597 (playtest 20: the new card listed the old target and the new one, had no target button and a stray name at its bottom): the damage
   // rolled for the new rows replaces the old (fresh), it isn't added to it
   if (hadDmg) { try { await rollDamage(game.messages?.get?.(msg.id) ?? msg, { fresh: true }); } catch (e) { console.warn("twod12 | the damage again after a retarget", e); } }
+  try { await rollMoments(actor, item, res.map(r => ({ uuid: r.uuid, name: r.name, tier: r.chk.tier })), { msg, traits, ap: Number(f.apPaid) || 0, echo: f.echo, again: true }); } catch (e) { console.warn("twod12 | Effects given at a roll", e); }   // v0.0.971
   // the Encounter Log's line of this Action names the new targets (it kept the first: "Barbed Javelin vs OW1 ... Aveline takes 6 Vigor")
   if (f?.logId) { try { const E = await import("./enclog.mjs"); E.patchLine(f.logId, { "d.tg": res.map(r => E.tgEntry({ uuid: r.uuid, name: r.name, tier: r.chk.tier, crit: !!r.chk.crit })) }); } catch (e) { /* no log */ } }
 }

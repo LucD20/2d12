@@ -236,6 +236,13 @@ Expect: The same 7, with no second Advance. Move back shows only in the open rep
 Do: Place an area over a token and point at that token.
 Expect: The area's tooltip shows.
 
+### n971-follow-through · v0.0.971 · Follow-Through by itself
+Setup: A fight with a new **Thaugrim (level 1)** and an **Orc Warrior** next to him, on his turn.
+Do: Trip the orc until a Tier 2 or 3.
+Expect: Thaugrim gets Follow-Through with no button pressed. The card says "Follow-Through" beside the orc's name.
+Do: Use Basic Attack on the orc.
+Expect: The window counts 1 Boon from Follow-Through.
+
 ## Watch: Aveline and Durgan
 
 ### n954-action-rows · v0.0.954 · Smaller Action rows

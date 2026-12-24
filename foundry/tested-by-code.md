@@ -146,15 +146,15 @@ Expect: The roll uses his Signature Modifier against the Defense on the button, 
 
 ### n867-hold-the-hex · v0.0.936 · Hold the Hex extends everything one Witch Action gave
 Setup: **Tirza (level 1)** has Riled the **Ash Acolyte** with Hexing Stare, then used Lay a Hex and Frays of Sleep on it (a Tier 1: Exhausted 1 and less damage).
-Do: Use Hold the Hex on it and press Extend.
+Do: Use Hold the Hex on it.
 Expect: The window asks "Which Action?" and lists Hexing Stare and Frays of Sleep with what each gave.
 Do: Pick Frays of Sleep.
 Expect: Both of its effects show one more round, Riled doesn't, and the card names both.
-Do: Next round, use Hold the Hex on it again and press Extend.
+Do: Next round, use Hold the Hex on it again.
 Expect: Only Hexing Stare's Riled can be extended, if it is still there. With nothing left, a warning says everything was already extended once.
 Do: Later, move Tirza behind a wall (no Line of Effect to it).
 Expect: A line for each extension says it ends.
-Rev: 2
+Rev: 3
 
 ### n879-borrowed-pace · v0.0.942 · Borrowed Pace: the Speed cap, the copied Prone, the +1 Speed
 Setup: A started combat.
@@ -335,13 +335,13 @@ Rev: 1
 
 ### n936-weaponmaster · v0.0.936 · Follow-Through and the Weaponmaster's lines
 Setup: Import a new **Thaugrim (level 1)**, in combat with an **Orc Warrior** and a **Goblin Sneak**. The Bloodied orc is test n939-instinct.
-Do: Trip the orc; on a Tier 2 or 3, press "1 Boon" on the card's Follow-Through line.
-Expect: Thaugrim gets Follow-Through (Boon).
+Do: Trip the orc and get a Tier 2 or 3.
+Expect: Thaugrim gets Follow-Through (Boon) by himself, against the orc.
 Do: Use Basic Attack on the orc.
 Expect: Follow-Through gives 1 Boon (Prone gives its own), and 1d4! more on a Tier 2 or 3. The Effect goes when his next Action starts or his turn ends, and the next window doesn't show it.
-Do: Trip the orc and press "1 Boon" again, but hit the goblin.
+Do: Trip the orc again, but hit the goblin.
 Expect: There is no Boon from it, and the Effect ends in the same way.
-Rev: 2
+Rev: 3
 
 ### n885-ragde-notes · v0.0.942 · Channel Elements at the start, the Gate lock, the Stone Slab, the burning square
 Setup: **Ragde (level 1)**, Earth Gate active, and an **Ash Templar** that is already Bloodied.
