@@ -1,4 +1,4 @@
-// Does the check notice a wrong number? node book/ruler/check/mutate.mjs [--list]
+// Does the check notice a wrong number? node book/ruler/check/mutate.mjs [--part core|cards|turn] (all: about 2 minutes; a part: under one)
 // It breaks a copy of the code (never the code itself) and runs the checks on it: first every mistake already seen, each of which must be caught,
 // then every constant, comparison and operator of the exact core and of the Foundry functions it calls, one at a time (85% must be caught; the ones
 // that pass are printed, to be read: a change that alters no number is fine, a gap in the cases is not).
@@ -11,9 +11,10 @@ import { grid, referee } from "./check.mjs";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url)), TMP = fs.mkdtempSync(path.join(os.tmpdir(), "ruler-mutate-"));
 const X = "book/ruler/exact/", M = "foundry/twod12/module/", P = "book/ruler/core/playtest.mjs";
-const CORE = [`${X}dist.mjs`, `${X}roll.mjs`, `${X}hit.mjs`, `${X}cases.mjs`, "book/ruler/check/check.mjs", "book/ruler/check/goldens.json", ...["calc", "roundrules", "config", "guard", "weaponrange", "util"].map(n => `${M}${n}.mjs`)];
+const CORE = [`${X}dist.mjs`, `${X}roll.mjs`, `${X}hit.mjs`, `${X}cases.mjs`, `${X}turn.mjs`, "book/ruler/check/check.mjs", "book/ruler/check/goldens.json", ...["calc", "roundrules", "config", "guard", "weaponrange", "util"].map(n => `${M}${n}.mjs`)];
 const K = `${X}cards.mjs`, CARDS = [...["dist", "roll", "hit", "cards", "foundry", "report"].map(n => `${X}${n}.mjs`), `${X}notes.json`, "book/ruler/check/cards.mjs", "book/ruler/check/cards.json"];
-const text = Object.fromEntries([...CORE, ...CARDS, P].map(f => [f, fs.readFileSync(ROOT + f, "utf8")]));
+const T = `${X}turn.mjs`, V = `${X}verdict.mjs`, R = `${X}prices.json`, WEIGH = [...CARDS, `${X}cases.mjs`, T, V, R, "book/ruler/check/turn.mjs", "book/ruler/check/turn.json"];
+const text = Object.fromEntries([...CORE, ...CARDS, ...WEIGH, P].map(f => [f, fs.readFileSync(ROOT + f, "utf8")]));
 
 /* ---- the mistakes already seen: [what, file, the line, the broken line] */
 const KNOWN = [
@@ -62,7 +63,22 @@ const KNOWN = [
   ["words that speak of damage pass with no answer", `${X}notes.json`, "\"print\":\"0e832411c4\"", "\"print\":\"0000000000\""],
   ["a live card dropped", `${X}foundry.mjs`, "i.flags?.twod12?.basic", "i.flags?.twod12?.weaponId"],
   ["Features dropped", `${X}foundry.mjs`, "if ([\"action\", \"feature\", \"talent\"].includes(d.type))", "if ([\"action\", \"talent\"].includes(d.type))"],
-  ["the second creature of a bounce takes it all", K, "s += Math.ceil(x / 2) * p", "s += x * p"]
+  ["the second creature of a bounce takes it all", K, "s += Math.ceil(x / 2) * p", "s += x * p"],
+  ["a fourth Strike", T, "if (play.traits.includes(\"strike\") && state.strikes >= STRIKES_PER_TURN) return \"strikes\";", ""],
+  ["a second Strike at full odds", T, "atWillRepeat(before, strike)", "atWillRepeat(strike ? 0 : before, strike)"],
+  ["each At-will Strike card has its own count", T, "strike ? state.repeats : state.uses[play.name] ?? 0;", "state.uses[play.name] ?? 0;"],
+  ["a Linked Strike is Doomed", T, "r.linked ? none : rep)", "rep)"],
+  ["a Round Strike makes the next one Doomed", T, "(strike && atWill ? 1 : 0)", "(strike ? 1 : 0)"],
+  ["Charge twice", T, "if (play.frequency !== \"at-will\" && state.uses[play.name]) return \"frequency\";", ""],
+  ["the same card's Boons add up", T, "[name]: { to: g.to, boons, lasts", "[name]: { to: g.to, boons: boons + (given[name]?.boons ?? 0), lasts"],
+  ["a Boon that is never spent", T, "all.filter(([, g]) => g.lasts || !fits(g) || !own && linkedFits(g))", "all"],
+  ["a Boon given on the average Tier", T, "p: s.p * x.odds[t], held", "p: s.p / 3, held"],
+  ["Take Aim after moving", T, "return play.still && state.moved ? \"still\" : \"\";", "return \"\";"],
+  ["the best turn starts anywhere when it must move", T, "if (start === \"move\" && !script.length && !p.moves || ", "if ("],
+  ["an Advance that isn't a move", V, "traits: [\"move\"], rolls: [], moves: true }, charge", "traits: [\"move\"], rolls: [], moves: false }, charge"],
+  ["Charge without its Boon", V, "boons: boons + 1 })", "boons })"],
+  ["the riders counted in the damage", V, "damage: u.mean, riders", "damage: u.mean + u.worth, riders"],
+  ["the band's edges moved", R, "\"high\": 0.35", "\"high\": 0.4"]
 ];
 
 /* ---- every constant, comparison and operator */
@@ -93,6 +109,10 @@ function caught(file, broken) {
     fs.cpSync(`${ROOT}book/ruler`, path.join(dir, "book/ruler"), { recursive: true, filter: s => !/ruler\/(sim|maps|rework|classes|catalogue)$/.test(s) });
     for (const l of ["book/cards", "book/rules-src", "foundry"]) fs.symlinkSync(ROOT + l, path.join(dir, l));
     put(P, broken); args = ["book/ruler/test.mjs"];
+  } else if ([T, V, R].includes(file)) {   // the turn and the verdicts: the same links
+    for (const f of new Set(WEIGH)) put(f, f === file ? broken : text[f]);
+    for (const l of ["book/cards", "book/rules-src", "foundry"]) fs.symlinkSync(ROOT + l, path.join(dir, l));
+    args = ["book/ruler/check/turn.mjs", "--first", "--answers", path.join(TMP, "turn-answers.json")];
   } else if (CARDS.includes(file) && !CORE.includes(file)) {   // the cards: on links to Foundry and to the book's files
     for (const f of CARDS) put(f, f === file ? broken : text[f]);
     for (const l of ["book/cards", "book/rules-src", "foundry"]) fs.symlinkSync(ROOT + l, path.join(dir, l));
@@ -116,10 +136,13 @@ try {
   fs.writeFileSync(path.join(TMP, "answers.json"), JSON.stringify(referee(grid())));
   const first = spawnSync(process.execPath, [`${ROOT}book/ruler/check/cards.mjs`, "--save-answers", path.join(TMP, "cards-answers.json")], { encoding: "utf8" });
   if (first.status !== 0) throw new Error(`the cards' check fails before anything is broken: ${first.stdout}${first.stderr}`);
+  const second = spawnSync(process.execPath, [`${ROOT}book/ruler/check/turn.mjs`, "--first", "--save-answers", path.join(TMP, "turn-answers.json")], { encoding: "utf8" });
+  if (second.status !== 0) throw new Error(`the turn's check fails before anything is broken: ${second.stdout}${second.stderr}`);
+  const part = process.argv.includes("--part") ? process.argv[process.argv.indexOf("--part") + 1] : "", within = f => !part || ({ core: x => CORE.includes(x) && x !== T || x === P, cards: x => CARDS.includes(x) && !CORE.includes(x), turn: x => [T, V, R].includes(x) }[part] ?? (() => { throw new Error(`no such part: ${part}`); }))(f);
   // the unbroken copies must pass, or "caught" would mean nothing
-  for (const f of [`${X}dist.mjs`, P, K]) if (await caught(f, text[f])) throw new Error(`the unbroken copy fails its own check (${f})`);
-  const known = KNOWN.map(([what, file, from, to]) => { if (text[file].split(from).length !== 2) throw new Error(`"${what}": its line is no longer in ${file} once`); return { what, file, broken: text[file].replace(from, () => to) }; });
-  const every = [`${X}dist.mjs`, `${X}roll.mjs`, `${X}hit.mjs`, K, `${M}calc.mjs`, `${M}roundrules.mjs`].flatMap(f => [...everyChange(f)]);
+  for (const f of [`${X}dist.mjs`, P, K, T, V, R].filter(within)) if (await caught(f, text[f])) throw new Error(`the unbroken copy fails its own check (${f})`);
+  const known = KNOWN.filter(x => within(x[1])).map(([what, file, from, to]) => { if (text[file].split(from).length !== 2) throw new Error(`"${what}": its line is no longer in ${file} once`); return { what, file, broken: text[file].replace(from, () => to) }; });
+  const every = [`${X}dist.mjs`, `${X}roll.mjs`, `${X}hit.mjs`, K, T, V, `${M}calc.mjs`, `${M}roundrules.mjs`].filter(within).flatMap(f => [...everyChange(f)]);
   const missedKnown = await runAll(known), missed = await runAll(every), share = 1 - missed.length / every.length;
   console.log(`Mistakes already seen: ${known.length - missedKnown.length} of ${known.length} caught.`);
   for (const x of missedKnown) console.log(`  NOT CAUGHT: ${x.what}`);

@@ -1,15 +1,15 @@
 # The 2d12 Ruler
 
-## The exact core (`exact/`, `check/`; packs 1 and 2 of `rebuild-plan.md`, 2026-12-24)
+## The exact core (`exact/`, `check/`; packs 1 to 3 of `rebuild-plan.md`, 2026-12-24)
 
-The new Ruler, built pack by pack; it replaces `core/` in pack 3. Whole distributions, never averages.
+The new Ruler, built pack by pack. Whole distributions, never averages.
 
 - **`exact/dist.mjs`**: a damage such as `4 + 1d6!` as the chance of each number. Text it can't read is an error, never a 0.
 - **`exact/roll.mjs`**: the chance of each Tier of a roll and of a [Save] Action, on Foundry's own `calc.mjs`.
 - **`exact/hit.mjs`**: one Action on one creature: Tiers, Critical row, Resistance, Weakness, Immunity, half, reductions, Guard, a Minion's ticks.
 - **`check/goldens.json`**: 16 values worked out by hand, each with the book's line and the arithmetic. A line the book no longer has fails the check.
 - **`check/referee.py`**: a second core in Python, written from `rules-src/` alone by an agent that never opened the JavaScript. **Keep it so:** whoever edits one must not copy from the other. If they disagree, stop; the book decides.
-- **After any change:** `node book/ruler/check/check.mjs` (a second), `node book/ruler/test.mjs`, and `node book/ruler/check/mutate.mjs` (a minute: it breaks copies of the code and counts what the checks notice; a mistake found later is added to its `KNOWN` list).
+- **After any change:** `node book/ruler/check/check.mjs` (a second), `check/cards.mjs`, `check/turn.mjs`, `node book/ruler/test.mjs`, and `node book/ruler/check/mutate.mjs` (two minutes, or `--part core`, `cards` or `turn`: it breaks copies of the code and counts what the checks notice; a mistake found later is added to its `KNOWN` list).
 - **`logs/`**: Lucas's fights, from his worlds.
 
 ## The cards (`exact/cards.mjs`; pack 2, 2026-12-24)
@@ -23,11 +23,20 @@ The new Ruler, built pack by pack; it replaces `core/` in pack 3. Whole distribu
 - **`check/cards.json`**: 43 cards by hand, the cards on one side only, the known errors.
 - **After any change to a card or to this code:** `node book/ruler/check/cards.mjs` (2 seconds).
 
-## Live Deterministic Ruler (`core/` + `cli.mjs`, 2026-12-01)
+## The turn and the verdicts (`exact/turn.mjs`, `exact/verdict.mjs`; pack 3, 2026-12-24)
+
+- **`node book/ruler/cli.mjs verdict [name]`**: is the card in its band? A use against a Basic Attack with its own weapon, then the best 4 AP turn with the card against the best without it: standing, charging, must move. With a name it also prints each rider and the turn chosen. Options: `--who`, `--def`, `--save`, `--mod`, `--weapon`, `--draft file.json` (the Fighter before Foundry has it).
+- **Only Weapon Techniques have a band** (Lucas, 2026-12-18: 10% to 35% over). Every other card shows its percentages and no judgment. A Technique of more than 1 AP is judged on the turn; a Reaction, on what it keeps off a Standard's Round Action.
+- **An Area or an "up to three" counts two creatures** (Lucas, 2026-12-24). Name the card to see 1 and 3.
+- **`node book/ruler/cli.mjs turn [--weapon Longsword]`**: the plain PC's best turn at 4 AP and at 3, so what an AP is worth, and a Standard's turn. **`cli.mjs weapons`**: each weapon's worth.
+- **`exact/turn.mjs`** knows which Actions are legal together (AP, 3 Strikes, Frequency), what a repeat costs, Linked Actions, and Boons given to a later Action. It tries every order.
+- **`exact/prices.json`: what the riders are worth**, each tagged Ch14, Lucas or judgment. Most are guesses, so they are printed apart from the damage. Pack 4 replaces the Conditions' prices.
+- **After any change:** `node book/ruler/check/turn.mjs` (2 seconds). `check/turn.json` holds the decided Techniques, so a card whose verdict moves turns it red.
+
+## Creatures, encounters and logs (`core/`, 2026-12-01)
 
 Fast, exact math on today's finalized rules (4 AP end-of-turn, Doomed At-will Strike repeats, exploding dice `dN!`, Escalation 1–6 `dE`, 1/3 Rally, 3-tick Minions, Chapter 14 3-rating Bestiary & computed CV, Encounter Score). Imports Foundry's own [`calc.mjs`](../../foundry/twod12/module/calc.mjs) and [`roundrules.mjs`](../../foundry/twod12/module/roundrules.mjs) directly so formulas never drift.
 
-- **`core/dice.mjs`** — exact 2d12 Tier/Crit odds, closed-form exploding-die EV (`E[dN!] = (N+2)/2`, `+0.5/die`), `dE` Escalation 1–6, and repeat Strike decay.
 - **`core/bestiary.mjs`** — Chapter 14 3-rating (`Low / Moderate / High`) NPC stats, computed CV (the Ratings' percentages, added), extra-ability `√(1 + X/D)` pricing, condition-rider margins, and Encounter Score.
 - **The old card pricer** (`core/cards.mjs`, `core/weapons.mjs`, `current-report.md`) is in `archive/ruler-old/cards-2026-12/`: it dropped cards and read some at 0. Don't use its numbers.
 - **`core/playtest.mjs`** — reads Foundry's Encounter Log JSON or stops with an error (since 2026-12-24; no Markdown reports). Health taken with its parts (enemies, their own side, themselves, no one named, corrections by hand), the Tiers rolled, exploding dice, the Encounter Score with `--cvs`.
@@ -37,12 +46,11 @@ Fast, exact math on today's finalized rules (4 AP end-of-turn, Doomed At-will St
   - `node book/ruler/cli.mjs encounter --pcs 4 100 100 100` (a Minion of another CV: `40m`)
   - `node book/ruler/cli.mjs analyze <log1.json> [log2 ...] [--fight 1] [--cvs 100,100,100] [--pcs 4]`
   - `node book/ruler/test.mjs` (fast self-test)
-  - `node book/ruler/weapon-worth.mjs [--mod 1]` (2026-12-18): each finished weapon's row and properties in one unit; the result: `book/cards/weapon-worth.md`
-  - `node book/ruler/technique-worth.mjs [--mod 1]` (2026-12-18): each Weapon Technique against a Basic Attack with its weapon (the band, 10% to 35% more); the result: `book/cards/technique-worth.md`
 
 ### Folder Layout & Archived Legacy
 - **Kept in place for Foundry tests & frozen SIM:** `spec.mjs` (`t177`, `t178`), `map.mjs` + `maps/` (`t246`, `t247`), `bestiary-today.mjs` + `sim/` (`t246`), `fights.txt`, `rework/`, `classes/`, `catalogue/`, `encounter-score/`.
 - **Archived to `archive/ruler-old/legacy-2026-11/`:** 42 superseded pre-Pack-R / Pack-R scripts, `worth.json`, and 18 stale `.md` reports (verified 0 runtime/test callers).
+- **Archived to `archive/ruler-old/worth-2026-12/`:** `dice.mjs` (the averages), `weapon-worth.mjs`, `technique-worth.mjs`: pack 3's `verdict` and `weapons` replace them.
 
 ---
 

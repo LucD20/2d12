@@ -58,8 +58,8 @@ export function readDamage(text, c) {
 
 /* ------------------------------------------------------------------ words */
 const TAG = /@(\w+)\[((?:[^[\]]|\[[^[\]]*\])*)\](?:\{([^}]*)\})?/g;
-const bare = s => String(s ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
-const params = s => Object.fromEntries(s.split("|").slice(1).map(x => { const i = x.indexOf(":"); return i < 0 ? [x, true] : [x.slice(0, i), x.slice(i + 1)]; }));
+export const bare = s => String(s ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+export const params = s => Object.fromEntries(s.split("|").slice(1).map(x => { const i = x.indexOf(":"); return i < 0 ? [x, true] : [x.slice(0, i), x.slice(i + 1)]; }));
 const HT = new RegExp(String.raw`\[HT: ([^\]]+)\]: (\[[VR]\] [^.;[\]]*?(?:${SUBS}))\b`, "g");
 const SMALL = new Set("a an and as at by for from in is it its it's no effect of on or that the then to until with you your target targets eot eoe fading round rounds".split(" "));
 
@@ -94,7 +94,7 @@ const DISTANCE = { speed: "your Speed", "floor(speed/2)": "half your Speed", "ma
 const CONDITION = p => CAP(p[0]) + (p.value ? ` ${p.value}` : "") + (p.x ? ` (${p.x})` : "");
 /** What a price would need (the packs of rebuild-plan.md that bring it). */
 export const NEEDS = {
-  condition: "what a Condition is worth (pack 4)", blow: "the attack it protects from (pack 3)", turn: "the turn it changes: Boons, AP, other Actions (pack 3)",
+  condition: "what a Condition is worth (pack 4)", blow: "the attack it protects from", turn: "the turn it changes: Boons, AP, other Actions",
   healing: "a whole fight: healing (pack 7)", fight: "a whole fight: how long it lasts, how often it goes off (packs 5 and 7)", map: "a map: movement, Cover, sight (pack 8)", none: "nothing: it has no use in a fight's damage"
 };
 const NEED_OF = { Condition: "condition", Move: "map", Guard: "blow", Rally: "healing", Bounce: "", Effect: "turn", Template: "map", Place: "map", Extend: "condition" };
@@ -121,7 +121,7 @@ function ridersOf(text, c, needs) {
 const DEFAULT = { melee: "Longsword", projectile: "Hunting Bow" };
 /** The weapon each class is priced with (its level 1 characters' own). */
 export const CLASS_WEAPON = { Paladin: "Longsword", Archer: "Hunting Bow", Scoundrel: "Dirk", Weaponmaster: "Mattock" };
-const classOf = card => Object.keys(CLASS_WEAPON).concat("Sorcerer", "Witch", "Kineticist").find(k => (card.system.traits ?? []).includes(k.toLowerCase()) || String(card.owner).startsWith(k) || String(card.system.category ?? "").startsWith(k)) ?? "";
+export const classOf = card => Object.keys(CLASS_WEAPON).concat("Sorcerer", "Witch", "Kineticist").find(k => (card.system.traits ?? []).includes(k.toLowerCase()) || String(card.owner).startsWith(k) || String(card.system.category ?? "").startsWith(k)) ?? "";
 function weaponOf(card, live, note, asked) {
   const t = card.system.traits ?? [], byName = n => { const w = live.weapons.find(x => x.name.toLowerCase() === String(n).toLowerCase()); if (!w) throw new Error(`no weapon called "${n}"`); return w; };
   if (card.npc) return live.creatures[card.npc].items.find(w => w.id === card.weaponId) ?? null;   // a creature's damage is written whole
@@ -134,7 +134,7 @@ function weaponOf(card, live, note, asked) {
   throw new Error("no weapon fits it");
 }
 /** The user's Modifiers: a creature's own; a PC's from the class (level 1). either: the player chooses which is which, so +1 is as real as +2. */
-function modsOf(card, live) {
+export function modsOf(card, live) {
   if (card.npc) { const n = live.creatures[card.npc]; return { arms: n.arms, power: n.power, either: false }; }
   const k = live.classes[classOf(card)] ?? { high: 2 };
   return k.order === "power" ? { arms: k.low, power: k.high, either: false } : k.order === "weapon" ? { arms: k.high, power: k.low, either: false } : { arms: k.high, power: k.high, either: true };

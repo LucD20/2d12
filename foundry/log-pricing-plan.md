@@ -35,7 +35,7 @@ Lucas, 2026-12-18: "pack-picks is working on a big pack, plan (dont do anything 
    - the traits, the weapon and its properties
 
    This is the row to put next to a ruler price.
-5. **The log reader** (`book/ruler/sim/logreader.mjs`) reads the same rows from the JSON, summed over several fights. After the merge it can print them beside `weapon-worth.mjs` and `technique-worth.mjs` (both on `pack-picks`).
+5. **The log reader** (`book/ruler/sim/logreader.mjs`) reads the same rows from the JSON, summed over several fights. After the merge it can print them beside `cli.mjs weapons` and `cli.mjs verdict` (`book/ruler/`).
 
 Effects gate: none of this adds or changes a rule. It is the log only.
 

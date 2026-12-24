@@ -1,41 +1,7 @@
-// Fast deterministic self-test for book/ruler/core/*
+// Self-test for book/ruler/core/ (creatures, the Encounter Score, the log analyzer). The dice, the cards and the turn have their own: check/check.mjs, check/cards.mjs, check/turn.mjs
 // Run: node book/ruler/test.mjs
 import assert from "node:assert/strict";
-import { dieStats, formulaStats, rollOdds, expectedVersionDamage, strikeRepeatComparison, explodingDie } from "./core/dice.mjs";
 import { buildNpc, evaluateEncounter, riderValue, areaTargetMultiplier } from "./core/bestiary.mjs";
-
-// 1. Exact exploding-die closed form verified against Foundry's explodingDie simulation
-for (const sides of [4, 6, 8, 10, 12]) {
-  const ds = dieStats(sides, true);
-  assert.equal(ds.mean, (sides + 2) / 2, `d${sides}! mean`);
-  assert.equal(ds.explosionBonus, 0.5, `d${sides}! bonus`);
-
-  // Deterministic LCG sanity check (200k rolls) against Foundry's explodingDie
-  let seed = 1234567 + sides * 97;
-  const rollFace = n => { seed = (seed * 1664525 + 1013904223) >>> 0; return (seed % n) + 1; };
-  let sum = 0;
-  const N = 100000;
-  for (let i = 0; i < N; i++) sum += explodingDie(rollFace, sides);
-  const emp = sum / N;
-  assert.ok(Math.abs(emp - ds.mean) < 0.05, `d${sides}! empirical ${emp} vs exact ${ds.mean}`);
-}
-
-// 2. Formula parsing & Escalation die (Esc 2 -> d4 = 2.5)
-const f1 = formulaStats("2 + 1d10! + 1dE", { esc: 2 });   // 2 + 6 + 2.5 = 10.5
-assert.equal(f1.total, 10.5);
-assert.equal(f1.explosionBonus, 0.5);
-assert.ok(f1.explosionShare > 0.04 && f1.explosionShare < 0.05);
-
-// 3. 2d12 odds & repeat Strike Doomed drop
-const odds13 = rollOdds({ mod: 3, dc: 13 });
-assert.ok(Math.abs((odds13.p1 + odds13.p2 + odds13.p3) - 1) < 1e-9);
-assert.ok(odds13.pCrit > 0 && odds13.pCrit < odds13.p3);
-
-const rep = strikeRepeatComparison({ t1: "2", t2: "2 + 1d8!", t3: "5 + 1d8!" }, { mod: 3, dc: 13 });
-assert.ok(rep.repeat.total < rep.first.total, "Doomed repeat Strike deals less EV than 1st Strike");
-
-const ev1 = expectedVersionDamage({ t1: "0", t2: "4 + 1d6!", t3: "8 + 1d8!" }, { mod: 3, dc: 13, targets: 2 });
-assert.ok(ev1.total > ev1.perTarget * 1.99);
 
 // 4. Chapter 14 Bestiary 3-rating CV & Encounter Score
 const stdMod = buildNpc({ rank: "standard" });
@@ -73,15 +39,6 @@ assert.equal(normalEnc.band, "Normal");
 const deadlyEnc = evaluateEncounter([100, 100, 100, 100], 4);
 assert.equal(deadlyEnc.score, 63);
 assert.equal(deadlyEnc.band, "Deadly");
-
-// 5. A weapon's [W] and [D] in a formula (the cards' own prices: check/cards.mjs)
-assert.equal(formulaStats("2[W] + [Mod]", { mod: 2, weaponTier: { w: "6 + 1d4!", d: "1d4!" } }).total, 20);   // 12 + 2d4! (6) + 2
-assert.equal(formulaStats("1[W] + 1[D] + [Mod]", { mod: 2, weaponTier: { w: "9 + 1d6!", d: "1d6!" } }).total, 19);
-
-// A Critical: Tier 3 plus the row; with no row, a Tier 3.
-const o = rollOdds({ mod: 2, dc: 13 });
-assert.ok(Math.abs(expectedVersionDamage({ t1: "0", t2: "0", t3: "10" }, { mod: 2 }).total - o.p3 * 10) < 1e-9);
-assert.ok(Math.abs(expectedVersionDamage({ t1: "0", t2: "0", t3: "10", crit: "6" }, { mod: 2 }).total - (o.p3 * 10 + o.pCrit * 6)) < 1e-9);
 
 // 6. The playtest log analyzer: a made-up log whose totals are worked out by hand, the files it must refuse, and Lucas's logs against Foundry's own count.
 const PT = await import("./core/playtest.mjs");

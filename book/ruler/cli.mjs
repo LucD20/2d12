@@ -2,6 +2,9 @@
 // Unified CLI for the live deterministic 2d12 Ruler.
 // Usage:
 //   node book/ruler/cli.mjs cards [name] [--who Paladin] [--def 13] [--save 1] [--mod 2] [--weapon Longsword] [--unread] [--draft file.json] [--json]
+//   node book/ruler/cli.mjs verdict [name] [--who Paladin] [--weapon Longsword] [--mod 2] [--def 13] [--save 1] [--draft file.json]   (is it in its band?)
+//   node book/ruler/cli.mjs turn [--weapon Longsword] [--mod 2] [--def 13]   (the plain PC's turn, what 1 AP is worth)
+//   node book/ruler/cli.mjs weapons [--mod 2]   (what each weapon is worth)
 //   node book/ruler/cli.mjs npc --rank standard [--hp mod] [--dmg mod] [--def mod] [--mod mod] [--speed 5] [--extra-dmg 0] [--extra-hp 0]
 //   node book/ruler/cli.mjs encounter [--pcs 4] <cv1> <cv2> ...   (a Minion: its CV with an m, e.g. 30m or 40m)
 
@@ -29,7 +32,6 @@ function parseFlags(argv) {
 /** Every live card's price (exact/): the whole report, one card in full, or the cards whose words no one has read. */
 async function cmdCards(argv) {
   const { flags, pos } = parseFlags(argv), { build, markdown, detail, weaponTable } = await import("./exact/report.mjs"), { TARGET } = await import("./exact/cards.mjs");
-  const whole = (k, v) => { if (!Number.isInteger(Number(v)) || v === true) throw new Error(`--${k} needs a whole number`); return Number(v); };
   const allowed = ["who", "def", "save", "mod", "weapon", "unread", "draft", "json"], odd = Object.keys(flags).filter(k => !allowed.includes(k));
   if (odd.length) throw new Error(`no such option: --${odd.join(", --")}`);
   const card = pos.join(" "), opts = { target: { dc: flags.def ? whole("def", flags.def) : TARGET.dc, save: flags.save ? whole("save", flags.save) : TARGET.save }, mod: flags.mod ? whole("mod", flags.mod) : null, weapon: flags.weapon ? String(flags.weapon) : "" };
@@ -39,6 +41,18 @@ async function cmdCards(argv) {
   else if (flags.unread) console.log(d.cards.filter(c => c.unread).map(c => detail(c)).join("\n") || "Every card's words have been read.");
   else if (card) console.log(d.cards.map(c => detail(c)).join("\n"));
   else { console.log(markdown(d, { ...opts, part: !!(flags.who || flags.draft) })); if (!flags.who && !flags.draft) console.log(weaponTable(d, opts)); }
+}
+
+const whole = (k, v) => { if (!Number.isInteger(Number(v)) || v === true) throw new Error(`--${k} needs a whole number`); return Number(v); };
+/** The verdicts, the plain turn and the weapons (exact/verdict.mjs, exact/turn.mjs). */
+async function cmdWeigh(what, argv) {
+  const { flags, pos } = parseFlags(argv), S = await import("./exact/say.mjs"), { TARGET } = await import("./exact/cards.mjs");
+  const allowed = { verdict: ["who", "def", "save", "mod", "weapon", "draft"], turn: ["def", "mod", "weapon"], weapons: ["def", "mod"] }[what], odd = Object.keys(flags).filter(k => !allowed.includes(k));
+  if (odd.length) throw new Error(`no such option: --${odd.join(", --")}`);
+  const target = { dc: flags.def ? whole("def", flags.def) : TARGET.dc, save: flags.save ? whole("save", flags.save) : TARGET.save }, mod = flags.mod ? whole("mod", flags.mod) : null, weapon = flags.weapon ? String(flags.weapon) : "";
+  if (what === "turn") console.log(S.sayTurns({ weapon, target, mod: mod ?? 2 }));
+  else if (what === "weapons") console.log(S.sayWeapons({ target, mod: mod ?? 2 }));
+  else { const card = pos.join(" "), d = S.verdicts({ card, who: flags.who ? String(flags.who) : "", draft: flags.draft ? String(flags.draft) : "", target, weapon, mod }); if (d.errors.length) process.exitCode = 1; console.log(S.sayVerdicts(d, { target, full: !!card })); }
 }
 
 function cmdNpc(argv) {
@@ -103,12 +117,16 @@ function cmdAnalyze(argv) {
 
 const [sub, ...rest] = process.argv.slice(2);
 if (sub === "cards" || sub === "card") await cmdCards(rest).catch(e => { console.error(e.message); process.exitCode = 1; });
+else if (["verdict", "turn", "weapons"].includes(sub)) await cmdWeigh(sub, rest).catch(e => { console.error(e.message); process.exitCode = 1; });
 else if (sub === "npc") cmdNpc(rest);
 else if (sub === "encounter") cmdEncounter(rest);
 else if (sub === "analyze") cmdAnalyze(rest);
 else {
   console.log("2d12 Deterministic Ruler CLI");
   console.log("  node book/ruler/cli.mjs cards [name] [--who Paladin] [--def 13] [--save 1] [--mod 2] [--weapon Longsword] [--unread] [--draft file.json] [--json]");
+  console.log("  node book/ruler/cli.mjs verdict [name] [--who Paladin] [--weapon Longsword] [--mod 2] [--def 13] [--save 1] [--draft file.json]");
+  console.log("  node book/ruler/cli.mjs turn [--weapon Longsword] [--mod 2] [--def 13]");
+  console.log("  node book/ruler/cli.mjs weapons [--mod 2]");
   console.log("  node book/ruler/cli.mjs npc --rank standard [--hp mod] [--dmg mod] [--def mod] [--mod mod] [--speed 5]");
   console.log("  node book/ruler/cli.mjs encounter [--pcs 4] <cv1> <cv2> ... (a Minion: 30m, 40m)");
   console.log("  node book/ruler/cli.mjs analyze <log1.json> [log2 ...] [--fight 1] [--cvs 100,100,100] [--pcs 4]");

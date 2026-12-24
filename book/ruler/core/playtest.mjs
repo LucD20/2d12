@@ -1,7 +1,6 @@
 // The playtest log analyzer: Foundry's Encounter Log as JSON (its JSON button, or a world's saved fights). It reads the log or stops with an error:
 // a file it can't read never becomes "0%" (2026-12-24; it used to take Markdown reports too, and any other text as an empty fight).
 
-import { dieStats } from "./dice.mjs";
 import { evaluateEncounter, HEALTH_SHARE_BANDS } from "./bestiary.mjs";
 
 const bandOfPct = pct => HEALTH_SHARE_BANDS.find(b => pct / 100 <= b.max)?.label ?? "Deadly";
@@ -151,9 +150,8 @@ export function analyzeEncounter(enc, { enemyCvs = null, nPcs = null } = {}) {
   if (exByFace.size) {
     for (const fc of exByFace.values()) {
       const sides = Number(fc.face.replace(/^d/i, "")) || 8;
-      const ds = dieStats(sides, true);
-      expectedEx += fc.dice * ds.expectedExplosions;
-      expectedExDmg += fc.dice * ds.explosionBonus;
+      expectedEx += fc.dice / (sides - 1);   // a die that explodes again and again: 1 in N, and again
+      expectedExDmg += fc.dice * 0.5;   // N - 1 and another roll in place of N: (N + 2) / 2 on average, half a point over a plain die
     }
   }
 

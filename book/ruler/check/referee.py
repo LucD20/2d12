@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The referee: exact odds and damage of one hit, coded from the rulebook alone.
+"""The referee: exact odds and damage of one hit or one turn, coded from
+the rulebook alone.
 
 It checks another implementation, so it must stay independent of it. Its only
 source is book/rules-src/*.md. Don't copy code or numbers into it from elsewhere.
@@ -456,11 +457,316 @@ def do_dice(case):
     return {"mean": mean_of(dist), "pmf": printed(dist)}
 
 
+# ------------------------------------------------------------- a creature's turn
+#
+# A turn is a script: plays used in order on one target, all decided before the
+# first roll. What an Action's result gives a later one is followed as an exact
+# distribution of what is pending: {((card, traits it needs, lasts), Boons), ...}.
+
+FREQUENCIES = {"at-will", "turn", "round", "encounter"}
+
+
+def read_traits(value, where):
+    if not isinstance(value, list):
+        raise BadCase(f"the traits of {where} must be a list, got {value!r}")
+    for trait in value:
+        # A capital or a space would hide a [Strike] from every rule about it.
+        if not isinstance(trait, str) or not trait or trait != trait.strip().lower():
+            raise BadCase(f"a trait of {where} must be a lowercase word, got {trait!r}")
+    return frozenset(value)
+
+
+def damage_mean(rows, where):
+    return fsum(mean_of(dist) for _, dist in read_damages(rows, where))
+
+
+class Roll:
+    """One roll of a play: its average damage and its Tiers, whatever the turn
+    adds to it."""
+
+    def __init__(self, row, traits, where):
+        fields(row, {"roll", "tiers", "linked", "traits"}, where)
+        self.case = row.get("roll")
+        if not isinstance(self.case, dict) or self.case.get("kind") not in ("odds", "save"):
+            raise BadCase(f"'roll' of {where} must be an odds or a save case with its 'kind'")
+        self.is_save = self.case["kind"] == "save"
+        self.linked = flag(row, "linked", where)
+        if "traits" in row and not self.linked:
+            raise BadCase(f"{where} has its own traits but isn't linked")
+        self.traits = read_traits(row["traits"], where) if "traits" in row else traits
+        tiers = fields(row.get("tiers", {}), set(TIERS), f"'tiers' of {where}")
+        worth = [damage_mean(tiers.get(t, []), f"tier {t!r} of {where}") for t in TIERS]
+        # 01-roll.md, Critical and Save Actions: as in do_hit, the row joins the
+        # Tier 3, and a [Save] Action has none.
+        worth[3] = worth[2] + (0.0 if self.is_save else worth[3])
+        self.worth = worth
+        self.known = {}
+        self.result(0, 0, False)    # refuses a bad roll even when it is never made
+
+    def result(self, boons, banes, doomed):
+        """(average damage, (chance of Tier 1, of Tier 2, of Tier 3))."""
+        key = (boons, banes, doomed)
+        if key not in self.known:
+            # 01-roll.md, Save Actions, Your side: what the turn adds is on your
+            # roll, so on a [Save] Action it goes to "own": a Boon there only
+            # cancels your Banes, a Bane left "gives every target 1 Boon on its
+            # Save", and "if your roll would be Doomed, their Saves are Favored."
+            case = dict(self.case)
+            side = dict(case.get("own", {})) if self.is_save else case
+            side["boons"] = side.get("boons", 0) + boons
+            side["banes"] = side.get("banes", 0) + banes
+            side["doomed"] = side.get("doomed", False) or doomed
+            if self.is_save:
+                case["own"] = side
+            c = save_chances(case) if self.is_save else odds_chances(case)
+            # 01-roll.md, Critical: "On a Critical you get the Tier 3 result".
+            self.known[key] = (fsum(p * w for p, w in zip(c, self.worth)),
+                               (c[0], c[1], c[2] + c[3]))
+        return self.known[key]
+
+
+class Play:
+    def __init__(self, obj, number):
+        where = f"play {number}"
+        fields(obj, {"name", "ap", "frequency", "traits", "rolls", "sure", "gives",
+                     "moves", "still"}, where)
+        self.name = obj.get("name")
+        if not isinstance(self.name, str) or not self.name:
+            raise BadCase(f"{where} needs a 'name'")
+        where = f"{where} ({self.name})"
+        self.ap = whole(obj, "ap", where, 0, required=True)
+        self.frequency = obj.get("frequency")
+        if not isinstance(self.frequency, str) or self.frequency not in FREQUENCIES:
+            raise BadCase(f"unknown or missing frequency {self.frequency!r} in {where}")
+        self.at_will = self.frequency == "at-will"
+        if self.at_will and self.ap == 0:
+            raise BadCase(f"{where} is At-will for 0 AP: a turn of it never ends")
+        self.traits = read_traits(obj.get("traits"), where)
+        self.strike = "strike" in self.traits
+        self.moves, self.still = flag(obj, "moves", where), flag(obj, "still", where)
+        rolls = obj.get("rolls", [])
+        if not isinstance(rolls, list):
+            raise BadCase(f"'rolls' of {where} must be a list")
+        self.rolls = [Roll(r, self.traits, f"roll {i} of {where}") for i, r in enumerate(rolls)]
+        self.own_rolls = any(not r.linked for r in self.rolls)
+        self.sure = damage_mean(obj.get("sure", []), f"'sure' of {where}")
+        self.gift, self.boons = None, (0, 0, 0)
+        if "gives" in obj:
+            of = f"'gives' of {where}"
+            gives = fields(obj["gives"], {"to", "boons", "lasts"}, of)
+            to = tuple(sorted(read_traits(gives.get("to"), of)))
+            self.gift = (self.name, to, flag(gives, "lasts", of))
+            if self.rolls:
+                table = fields(gives.get("boons"), {"t1", "t2", "t3"}, f"'boons' of {of}")
+                self.boons = tuple(whole(table, t, of, 0) for t in ("t1", "t2", "t3"))
+            else:
+                self.boons = (whole(gives, "boons", of, 0, required=True),) * 3
+
+
+def read_plays(case, where):
+    ap = whole(case, "ap", where, 0, required=True)
+    rows = case.get("plays")
+    if not isinstance(rows, list):
+        raise BadCase(f"{where} needs a list of 'plays'")
+    plays = [Play(row, i) for i, row in enumerate(rows)]
+    named = {}
+    for play in plays:
+        # 01-roll.md, Reading an Action: "The Frequency counts every use of the
+        # card, whichever Version or Mode." So one card has one Frequency.
+        if named.setdefault(play.name, play.frequency) != play.frequency:
+            raise BadCase(f"two Versions of {play.name!r} have different frequencies")
+    return ap, plays
+
+
+# What the turn has spent: AP left, Strikes made, At-will [Strike] Actions made,
+# uses of every other card (sorted pairs), and whether the creature has moved.
+
+def fresh(ap):
+    return (ap, 0, 0, (), False)
+
+
+def use(play, spent, first):
+    """(the rule it breaks or None, what is spent after it, Banes, Doomed)."""
+    left, strikes, repeats, uses, moved = spent
+    used = dict(uses).get(play.name, 0)
+
+    # 02-turns.md, Action Points: "You spend Action Points (AP) to do things on
+    # your turn". A Turn With 0 AP: "If you have 0 AP when your turn starts ... you
+    # can't take any Action in it, not even a 0 AP Action".
+    if play.ap > left or (first and left == 0):
+        return "ap", spent, 0, False
+    # 07-traits.md, Strike: "You can make at most 3 Strikes per turn." "A Strike
+    # made as a Linked Action counts toward neither": only the play's own traits
+    # are read here. An Action with several rolls is one Strike: "A Strike is an
+    # Action with the Strike trait".
+    if play.strike and strikes >= 3:
+        return "strikes", spent, 0, False
+    # 02-turns.md, Frequency: "Turn (once per turn), Round (once per round),
+    # Encounter (once per encounter)": within one turn, each is once.
+    # CHOICE: nothing was spent before this turn starts.
+    if not play.at_will and used:
+        return "frequency", spent, 0, False
+    # The play's own words: it can't be used after the creature has moved.
+    if play.still and moved:
+        return "still", spent, 0, False
+
+    # 02-turns.md, At-will: "each use after the first in a turn adds 1 Bane to the
+    # roll. An At-will [Strike] Action used again is Doomed instead". 07-traits.md,
+    # Strike: "All At-will [Strike] Actions share one At-will count: your second
+    # and your third At-will [Strike] in a turn are Doomed, even if they are
+    # different Actions." 02-turns.md again: "Each At-will Action has its own
+    # count, except At-will [Strike] Actions, which share one".
+    # CHOICE: the Banes of a third use are 2. 09-glossary.md, At-will: "1 Bane for
+    # each use after the first in a turn". (The other reading: always 1.)
+    # A [Strike] of another Frequency counts as one of the 3, not as a repeat.
+    banes, doomed = 0, False
+    if play.at_will and play.strike:
+        doomed = repeats > 0
+        repeats += 1
+    else:
+        if play.at_will:
+            banes = used
+        uses = tuple(sorted({**dict(uses), play.name: used + 1}.items()))
+    return None, (left - play.ap, strikes + play.strike, repeats, uses,
+                  moved or play.moves), banes, doomed
+
+
+def fits(effect, traits):
+    # 01-roll.md, Rules Language: "Traits inside one pair of brackets ... mean an
+    # Action with all of those traits".
+    return traits.issuperset(effect[1])
+
+
+def sum_boons(effects):
+    """The Boons of the pending effects that reach one roll."""
+    # 02-turns.md, Stacking: "The same effect doesn't stack. ... the effect of one
+    # card [is] one effect", "only the highest value applies"; "the same card used
+    # twice gives its unnamed Boon once, before Boons and Banes add up."
+    best = {}
+    for (card, _, _), boons in effects:
+        best[card] = max(best.get(card, 0), boons)
+    # Same place: "Different effects add up." 01-roll.md, Named Boons and Banes:
+    # "Boons and Banes without a name always add up"; the 4 that count are taken
+    # after the cancelling, in net_boons.
+    return sum(best.values())
+
+
+def add_effect(pending, gift, boons):
+    if not boons:
+        return pending
+    # Of two that one card gave for the same Action, the lower never shows: both
+    # end together.
+    held = dict(pending)
+    held[gift] = max(held.get(gift, 0), boons)
+    return tuple(sorted(held.items()))
+
+
+def resolve(play, banes, doomed, before):
+    """(average damage, {pending effects: chance} after it) of one use."""
+    parts, after = [play.sure], {}
+
+    def takes(effect):
+        # 02-turns.md, Your Next Action: "you must make that Action before the end
+        # of your current turn. If you don't, the effect is wasted." The first
+        # Action with the traits is that Action, even if it rolls nothing.
+        # CHOICE: an Action that fits but rolls only through a Linked Action that
+        # fits too leaves the Boon to that roll: the Linked Action "is part of the
+        # original Action" (Linked Actions).
+        return (not effect[2] and fits(effect, play.traits) and
+                (play.own_rolls or not any(fits(effect, r.traits) for r in play.rolls)))
+
+    for start, chance in before.items():
+        # CHOICE: a Boon on an Action is on every roll of its own that it makes
+        # (01-roll.md, Rolls: "helps every Action with the Weapon trait, whatever
+        # it rolls"), not on its Linked Actions, which are Actions themselves.
+        taken = [(e, b) for e, b in start if takes(e)]
+        now = {tuple((e, b) for e, b in start if not takes(e)): chance}
+        if play.gift and not play.rolls:
+            now = {add_effect(s, play.gift, play.boons[0]): p for s, p in now.items()}
+        for i, roll in enumerate(play.rolls):
+            then = {}
+            for state, p in now.items():
+                if roll.linked:
+                    # 02-turns.md, Linked Actions: "It keeps its traits", and it
+                    # counts "not toward its Frequency, the 3 Strikes of the turn,
+                    # or the At-will count". At-will: "This doesn't apply to Linked
+                    # Actions." So no repeat touches its roll.
+                    boons = sum_boons([(e, b) for e, b in state if fits(e, roll.traits)])
+                    state = tuple((e, b) for e, b in state if e[2] or not fits(e, roll.traits))
+                    mean, tiers = roll.result(boons, 0, False)
+                else:
+                    boons = sum_boons(taken + [(e, b) for e, b in state
+                                               if e[2] and fits(e, roll.traits)])
+                    mean, tiers = roll.result(boons, banes, doomed)
+                parts.append(p * mean)
+                # 02-turns.md, Effect Timing: what a Tier gives "happens after the
+                # damage is applied", so it is there for a Linked Action that comes
+                # next in the same play. The play's own later rolls are no "next
+                # Action": only an effect that lasts reaches them.
+                for tier, q in enumerate(tiers):
+                    gives = play.boons[tier] if i == 0 and play.gift else 0
+                    if q:
+                        new = add_effect(state, play.gift, gives)
+                        then[new] = then.get(new, 0.0) + p * q
+            now = then
+        for state, p in now.items():
+            after[state] = after.get(state, 0.0) + p
+    return fsum(parts), after
+
+
+def do_turn(case):
+    fields(case, {"kind", "ap", "plays", "script"}, "the turn case")
+    ap, plays = read_plays(case, "the turn case")
+    script = case.get("script")
+    if not isinstance(script, list):
+        raise BadCase("the turn case needs a list 'script'")
+    for i in script:
+        if type(i) is not int or not 0 <= i < len(plays):
+            raise BadCase(f"{i!r} in 'script' isn't the number of a play")
+    spent, pending, parts = fresh(ap), {(): 1.0}, []
+    for n, i in enumerate(script):
+        why, spent, banes, doomed = use(plays[i], spent, n == 0)
+        if why:
+            return {"legal": False, "why": why}
+        mean, pending = resolve(plays[i], banes, doomed, pending)
+        parts.append(mean)
+    return {"legal": True, "mean": fsum(parts), "parts": parts}
+
+
+def do_best(case):
+    fields(case, {"kind", "ap", "plays", "start"}, "the best case")
+    ap, plays = read_plays(case, "the best case")
+    start = case.get("start", "any")
+    if start not in ("any", "move"):
+        raise BadCase(f"'start' must be \"any\" or \"move\", got {start!r}")
+    known = {}
+
+    def best(spent, pending, first):
+        """The most that the rest of a turn can deal. It depends only on what is
+        spent and what is pending, so two roads to the same place are one."""
+        key = (spent, tuple(sorted(pending.items())), first)
+        if key not in known:
+            top = 0.0
+            for play in plays:
+                if first and start == "move" and not play.moves:
+                    continue
+                why, left, banes, doomed = use(play, spent, first)
+                if not why:
+                    mean, after = resolve(play, banes, doomed, pending)
+                    top = max(top, mean + best(left, after, False))
+            known[key] = top
+        return known[key]
+
+    return {"mean": best(fresh(ap), {(): 1.0}, True)}
+
+
 KINDS = {
     "odds": lambda c: show_chances(odds_chances(c)),
     "save": lambda c: show_chances(save_chances(c)),
     "dice": do_dice,
     "hit": do_hit,
+    "turn": do_turn,
+    "best": do_best,
 }
 
 
@@ -639,6 +945,153 @@ def self_test():
     check("Save raw", r["raw"], 6 * F(5, 12) + 3 * t2 + F(41, 216))
     check("Save ticks", r["ticks"], [0, F(41, 216), t2, F(5, 12)])
     check("Save byTier crit", r["byTier"]["crit"]["mean"], 1)
+
+    # --- a turn. Rolls whose averages are counted on the 144 pairs of two d12:
+    # out(12): DC 900, Tier 2 only by Doubles, so 12 x 1/12 = 1; Doomed has none: 0.
+    # near(k): DC -14 - k and 144 on a Critical: every pair but those without
+    #   Doubles that fall short of DC + 20. At DC -14 that is a total under 6: 3 (2
+    #   pairs), 4 (2, 2-2 being Doubles), 5 (4): 136. Each Boon moves it by one:
+    #   140 with 1, 142 with 2, 144 with 3 or 4.
+    row = lambda d: [{"pool": "V", "sub": "Sl", "dice": str(d)}]
+    out = lambda d, **k: {"roll": {"kind": "odds", "dc": 900}, "tiers": {"t2": row(d)}, **k}
+    near = lambda k=0, **r: {"roll": {"kind": "odds", "dc": -14 - k},
+                             "tiers": {"crit": row(144)}, **r}
+
+    def play(name, ap, frequency, traits="", rolls=(), **more):
+        return {"name": name, "ap": ap, "frequency": frequency, "traits": traits.split(),
+                "rolls": list(rolls), **more}
+
+    def turn(plays, script, ap=4):
+        return judge({"kind": "turn", "ap": ap, "plays": plays, "script": script})
+
+    parts = lambda *a, **k: turn(*a, **k)["parts"]
+    best = lambda plays, ap=4, **k: judge({"kind": "best", "ap": ap, "plays": plays, **k})["mean"]
+
+    def broken(name, got, why):
+        nonlocal failed, done
+        done += 1
+        if got != {"legal": False, "why": why}:
+            failed += 1
+            print(f"FAIL {name}: got {got}, expected {why}")
+
+    claw = play("Claw", 1, "at-will", "strike melee", [out(12)])
+    spit = play("Spit", 1, "at-will", "strike ranged", [out(24)])
+    advance = play("Advance", 1, "at-will", "move", moves=True)
+    big = play("Maul", 2, "round", "strike melee", sure=row(3))
+    check("no script", turn([claw], [])["mean"], 0)
+    # "the first roll is normal, and the second and the third are Doomed"
+    check("Strike repeats", parts([claw], [0, 0, 0]), [1, 0, 0])
+    check("one shared count", parts([claw, spit], [1, 0]), [2, 0])
+    check("a Round Strike is no repeat", parts([claw, big], [1, 0, 0]), [3, 1, 0])
+    # Another At-will Action takes Banes: DC -18 with 0, 1 and 2 Banes loses to 20
+    # above the DC no pair, none (1-1 is Doubles), and 1-2 and 2-1; with 3 also 1-3
+    # and 3-1. 144 on a Critical: 144, 144, 142, 140.
+    glare = play("Glare", 1, "at-will", "power", [near(4)])
+    check("Banes add up", parts([glare], [0, 0, 0, 0]), [144, 144, 142, 140])
+    check("a count each", parts([glare, {**glare, "name": "Stare"}], [0, 1, 0, 1]), [144] * 4)
+    check("Versions share it", parts([glare, {**glare, "ap": 2}], [0, 0, 1]), [144, 144, 142])
+    # [Save] Actions, DC 900: the target's Tier 1 is 11/12; Favored, 110/144.
+    howl = play("Howl", 1, "at-will", "strike save", [
+        {"roll": {"kind": "save", "mod": 889}, "tiers": {"t1": row(144)}}])
+    check("a Save repeated", parts([howl], [0, 0]), [132, 110])
+    # DC 5: a Tier 1 is a total of 3 or 4 without Doubles, 4 pairs; with 1 Boon on
+    # the Save (your Bane) only the 2 that make 3. Your Boon cancels that Bane, and
+    # does nothing with no Bane to cancel.
+    gas = play("Gas", 1, "at-will", "save", [
+        {"roll": {"kind": "save", "mod": -6}, "tiers": {"t1": row(144)}}])
+    aim = play("Aim", 1, "turn", gives={"to": ["save"], "boons": 1})
+    check("a Save's Bane", parts([gas, aim], [0, 0]), [4, 2])
+    check("a Save's Boon", parts([gas, aim], [0, 1, 0]), [4, 0, 4])
+    check("a Save's lone Boon", parts([gas, aim], [1, 0]), [0, 4])
+
+    # What one Action gives the next.
+    hit1, hit2 = (play(n, 1, "turn", "strike melee", [near()]) for n in ("Cut", "Stab"))
+    sure_roll = lambda: {"roll": {"kind": "odds", "dc": -18}}
+    feint = play("Feint", 1, "at-will", "mind", [sure_roll()],
+                 gives={"to": ["strike"], "boons": {"t2": 1, "t3": 2}})
+    check("next Action only", parts([feint, hit1, hit2], [0, 1, 2]), [0, 142, 136])
+    lasting = {**feint, "gives": {**feint["gives"], "lasts": True}}
+    check("it lasts", parts([lasting, hit1, hit2], [0, 1, 2]), [0, 142, 142])
+    check("Stacking, one card", parts([feint, hit1], [0, 0, 1]), [0, 0, 142])
+    check("Stacking, two cards", parts([feint, {**feint, "name": "Bluff"}, hit1], [0, 1, 2]),
+          [0, 0, 144])
+    # 3 + 3 Boons count 4: DC -10 becomes DC -14, 136 (6 would give 142).
+    cry = play("Cry", 1, "turn", gives={"to": ["strike"], "boons": 3})
+    far = play("Far", 1, "turn", "strike", [near(-4)])
+    check("4 Boons at most", parts([cry, {**cry, "name": "Yell"}, far], [0, 1, 2]), [0, 0, 136])
+    # 2 Boons on a Tier 2, 1 chance in 12: 136 + 6/12. Two tries, 23/144 for one of
+    # them (the second one's Bane doesn't matter at DC 900): 136 + 6 x 23/144.
+    trick = play("Trick", 1, "at-will", "mind", [{"roll": {"kind": "odds", "dc": 900}}],
+                 gives={"to": ["strike"], "boons": {"t2": 2}})
+    check("a chance of Boons", parts([trick, hit1], [0, 1]), [0, F(273, 2)])
+    check("two chances", parts([trick, hit1], [0, 0, 1]), [0, 0, 136 + F(138, 144)])
+    need_both = {**cry, "gives": {"to": ["strike", "ranged"], "boons": 3}}
+    check("all the traits", parts([need_both, hit1], [0, 1]), [0, 136])
+    # An Action uses the old Boon, then gives its own: 136, 140, 140.
+    press = [play(n, 1, "turn", "strike", [near()], gives={"to": ["strike"], "boons": {"t3": 1}})
+             for n in ("One", "Two", "Three")]
+    check("a run of Boons", parts(press, [0, 1, 2]), [136, 140, 140])
+
+    # Linked Actions: no count, no Doomed, but the Boon on the next [Strike].
+    charge = play("Charge", 2, "round", "move", [out(12, linked=True, traits=["strike"])], moves=True)
+    check("Linked, then a first use", parts([charge, claw], [0, 1, 1]), [1, 1, 0])
+    check("Linked after a use", parts([charge, claw], [1, 0, 1]), [1, 1, 0])
+    rush = play("Rush", 1, "round", "move", [near(linked=True, traits=["strike"])], moves=True)
+    check("a Linked roll takes the Boon", parts([feint, rush, hit1], [0, 1, 2]), [0, 142, 136])
+    # Two rolls of its own both have the Boon; the Linked one after them doesn't.
+    flurry = play("Flurry", 2, "round", "strike", [near(), near(), near(linked=True)])
+    check("the Action's own rolls", parts([feint, flurry], [0, 1]), [0, 142 + 142 + 136])
+    # Its own Tier 3 gives 2 Boons to the Linked Strike in it, not to its own second.
+    combo = play("Combo", 2, "round", "strike", [near(4), near(), near(linked=True)],
+                 gives={"to": ["strike"], "boons": {"t3": 2}})
+    check("given inside the Action", parts([combo], [0]), [144 + 136 + 142])
+    check("an Action with no roll wastes it",
+          parts([cry, {**hit1, "name": "Pose", "rolls": []}, hit1], [0, 1, 2]), [0, 0, 136])
+
+    # What breaks a rule, in the order ap, strikes, frequency, still.
+    free = play("Snap", 0, "round", "strike")
+    broken("ap", turn([big, claw], [0, 1, 1, 1]), "ap")
+    broken("0 AP turn", turn([free], [0], ap=0), "ap")
+    check("0 AP left", parts([claw, free], [0, 1], ap=1), [1, 0])
+    broken("4 Strikes", turn([claw], [0, 0, 0, 0]), "strikes")
+    broken("a 0 AP Strike too", turn([claw, free], [0, 0, 0, 1]), "strikes")
+    broken("Round", turn([big], [0, 0]), "frequency")
+    broken("Round, two Versions", turn([big, {**big, "ap": 1}], [0, 1]), "frequency")
+    shot = play("Steady Shot", 1, "turn", "strike", [out(12)], still=True)
+    broken("still", turn([advance, shot], [0, 1]), "still")
+    check("still, then moves", parts([advance, shot], [1, 0]), [1, 0])
+
+    # The best turn: Maul 3 + Claw 1, a second Claw being worth 0.
+    check("best", best([claw, advance, big]), 4)
+    check("best, moving first", best([claw, advance, big], start="move"), 4)
+    check("best, moving first, 3 AP", best([claw, advance, big], ap=3, start="move"), 3)
+    check("best, no move", best([claw, big], start="move"), 0)
+    check("best, nothing", best([]), 0)
+    # Feint first: 142 + 136 beats Cut + Stab + nothing, 136 + 136.
+    check("best, Feint", best([hit1, feint, hit2], ap=3), 278)
+    # Against every script, written out.
+    every = [claw, trick, {**hit1, "still": True}, rush, press[0], free]
+    for first in ("any", "move"):
+        top, scripts = 0.0, [[]]
+        while scripts:
+            grown = []
+            for s in scripts:
+                r = turn(every, s)
+                if r["legal"]:
+                    if first == "any" or (s and every[s[0]].get("moves")):
+                        top = max(top, r["mean"])
+                    grown += [s + [i] for i in range(len(every))]
+            scripts = grown
+        check(f"best of every script, {first}", best(every, start=first), top)
+
+    refused("0 AP At-will", {"kind": "best", "ap": 4, "plays": [play("Loop", 0, "at-will")]})
+    refused("a key in a play", {"kind": "best", "ap": 4, "plays": [{**claw, "cost": 1}]})
+    refused("a capital Strike", {"kind": "best", "ap": 4, "plays": [{**claw, "traits": ["Strike"]}]})
+    refused("a script past the plays", {"kind": "turn", "ap": 4, "plays": [claw], "script": [1]})
+    refused("start", {"kind": "best", "ap": 4, "plays": [], "start": "moves"})
+    refused("two frequencies", {"kind": "best", "ap": 4, "plays": [claw, {**claw, "frequency": "turn"}]})
+    refused("a plain number for a play that rolls", {"kind": "best", "ap": 4, "plays": [
+        {**feint, "gives": {"to": ["strike"], "boons": 2}}]})
 
     # --- what must be refused
     refused("kind", {"kind": "odd", "dc": 13})

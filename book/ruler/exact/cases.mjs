@@ -2,6 +2,7 @@
 import { dice, mean } from "./dist.mjs";
 import { rollOdds, saveOdds } from "./roll.mjs";
 import { hit } from "./hit.mjs";
+import { bestTurn, turnOf } from "./turn.mjs";
 
 const oddsOf = c => (c.kind === "save" ? saveOdds(c) : rollOdds(c));
 const pmf = d => Object.fromEntries([...d].filter(([, p]) => p >= 1e-15).sort((a, b) => a[0] - b[0]));
@@ -14,5 +15,7 @@ export function answer(c) {
     const byTier = Object.fromEntries(Object.entries(r.byTier).map(([k, v]) => [k, { raw: v.raw, mean: v.mean }]));
     return { raw: r.raw, mean: r.mean, pZero: r.pZero, ticks: r.ticks, byTier, pmf: pmf(r.dist) };
   }
+  if (c.kind === "turn") { const r = turnOf(c); return r.legal ? { legal: 1, mean: r.mean, parts: r.parts } : { legal: 0, why: r.why }; }
+  if (c.kind === "best") return { mean: bestTurn(c)?.mean ?? 0 };
   throw new Error(`no such case: ${c.kind}`);
 }
