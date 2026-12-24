@@ -106,7 +106,7 @@
   "Combat Hallmark (Feature)": {"print":"30444f4977","needs":["turn"],"why":"The Signature Modifier on one Combat Talent."},
   "Master of One (Feature)": {"print":"a21a832676","needs":["none"],"why":"Mastery, which adds nothing to one Action's damage at level 1."},
   "Jack of Trades (Feature)": {"print":"6a844eba37","needs":["none"],"why":"Mastery, which adds nothing to one Action's damage at level 1."},
-  "Follow-Through (Feature)": {"print":"c98510b517","needs":["turn"],"why":"Priced: its die. Not priced: its Boon.","damage":true,"each":[{"text":"deals +1d4! damage on Tier 2 or 3","dice":"[V] 1d4! Pi","when":"once a turn, on a Tier 2 or 3 after another Action's Tier 2 or 3"}]},
+  "Follow-Through (Feature)": {"print":"ad31ecd2ff","needs":["turn"],"why":"Priced: its die. Not priced: its Boon.","damage":true,"each":[{"text":"deals +1d4! damage on Tier 2 or 3","dice":"[V] 1d4! Pi","when":"once a turn, on a Tier 2 or 3 after another Action's Tier 2 or 3"}]},
   "Weaponmaster's Basic Attack (Feature)": {"print":"dcedd0601a","needs":["turn"],"why":"While your target is Bloodied: Instinct DC in place of Armor Defense."},
   "Through the Press (Feature)": {"print":"d79154f2f7","needs":["map","condition"],"why":"An easier Charge; Pushed 1, and Prone on a Bloodied target."},
   "Brutish Grip (Feature)": {"print":"c8221f226c","needs":["turn"],"why":"Shove and Trip with your Signature Modifier and no free hand."},

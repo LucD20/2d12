@@ -39,15 +39,17 @@ export const up = c => !(c.dead || c.down);
 export const adj = (a, b) => a !== b && cheb(a.pos, b.pos) === 1;
 const enemiesOf = (c, W) => (c.side === "pc" ? W.foes : W.pcs).filter(up);
 const friendsOf = (c, W) => (c.side === "pc" ? W.pcs : W.foes).filter(up);
-export const engaged = (c, W) => enemiesOf(c, W).some(e => adj(c, e));
-/** A creature threatens an enemy in the normal range of a melee weapon (Range 1 here: adjacent). */
-export const threatens = (c, e) => up(c) && c.melee && adj(c, e);
+/** Engaged with e (Ch. 3): next to it, with Line of Effect one way or the other. */
+export const engages = (c, e, W) => adj(c, e) && (canTarget(c, e, W) || canTarget(e, c, W));
+export const engaged = (c, W) => enemiesOf(c, W).some(e => engages(c, e, W));
+/** A creature threatens an enemy it has Line of Effect to in the normal range of a melee weapon (Range 1 here: adjacent). */
+export const threatens = (c, e, W) => up(c) && c.melee && reaches(c, e, W);
 
 /** Flanking's Field Boons for a [Melee] Action of att against tgt (Chapter 3): 1 per other flanker, minus 1 per ally of the target that threatens att, then the limit of 2. */
 export function flankBoons(att, tgt, W) {
-  if (!threatens(att, tgt)) return 0;
-  const n = friendsOf(att, W).filter(x => x !== att && threatens(x, tgt)).length;
-  const cancel = friendsOf(tgt, W).filter(x => x !== tgt && threatens(x, att)).length;
+  if (!threatens(att, tgt, W)) return 0;
+  const n = friendsOf(att, W).filter(x => x !== att && threatens(x, tgt, W)).length;
+  const cancel = friendsOf(tgt, W).filter(x => x !== tgt && threatens(x, att, W)).length;
   return RR.flankBoons(n, cancel).boons;
 }
 
@@ -82,7 +84,7 @@ export function mapMods(att, tgt, kind, W, opts = {}) {
     const off = W.M.off ?? {};
     if (!off.range) { src.push({ banes: rb }); out.rangeBanes = rb; }                                                          // no name: it adds to Cover
     if (engaged(att, W) && !opts.noEngagedBanes && !off.engaged) { if (opts.engagedDoomed) out.doomed = true; else src.push({ banes: RR.ENGAGED_RANGED_BANES }); out.engagedBanes = RR.ENGAGED_RANGED_BANES; }   // engagedDoomed: the Stage 0 prototype's candidate C2           // no name (one rule)
-    if (!off.intoMelee && !opts.noIntoMelee && enemiesOf(tgt, W).some(x => x !== att && adj(x, tgt))) { src.push({ banes: RR.INTO_MELEE_FIELD_BANES, bb: "field" }); out.intoMelee = RR.INTO_MELEE_FIELD_BANES; }
+    if (!off.intoMelee && !opts.noIntoMelee && enemiesOf(tgt, W).some(x => x !== att && engages(x, tgt, W))) { src.push({ banes: RR.INTO_MELEE_FIELD_BANES, bb: "field" }); out.intoMelee = RR.INTO_MELEE_FIELD_BANES; }
     const lvl = W.M.grid ? coverOf(att, tgt, W) : 0;   // SIM-2: on a map, Cover is the corners the walls block; 4 = no Line of Effect
     if (lvl >= 4) return null;
     if (!opts.ignoreCover && !off.cover) {
@@ -258,7 +260,7 @@ export function coverOf(a, b, W) {
 export const coverAt = (pos, b, W) => coverOf({ pos }, b, W);
 /** Can a target b with an Action? On a map it needs Line of Effect. */
 export const canTarget = (a, b, W) => coverOf(a, b, W) < 4;
-/** Next to it with Line of Effect: a melee creature can strike it from here. (Engaged and Flanking read adj: the book names no wall for them.) */
+/** Next to it with Line of Effect: a melee creature can strike it from here. */
 export const reaches = (a, b, W) => adj(a, b) && canTarget(a, b, W);
 
 /** Every square c can reach and what it costs (Ch. 3: the second diagonal 2, Difficult Terrain double, no solid corner, no square with a creature in it). from: Map "x,y" -> { cost, prev }. */

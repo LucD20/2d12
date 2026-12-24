@@ -151,7 +151,7 @@ export const flankingShown = () => on;
 
 export function registerFlankOverlay() {
   Hooks.on("refreshToken", redraw);
-  for (const h of ["createToken", "updateToken", "deleteToken", "updateActor", "createItem", "updateItem", "deleteItem", "createActiveEffect", "deleteActiveEffect", "updateActiveEffect", "sightRefresh"]) Hooks.on(h, redraw);
+  for (const h of ["createToken", "updateToken", "deleteToken", "updateActor", "createItem", "updateItem", "deleteItem", "createActiveEffect", "deleteActiveEffect", "updateActiveEffect", "sightRefresh", "createWall", "updateWall", "deleteWall"]) Hooks.on(h, redraw);
   Hooks.on("canvasReady", redraw);
   Hooks.on("canvasPan", redraw);   // v0.0.352: the zoom changed: the labels' size follows
   Hooks.on("canvasTearDown", () => { queued = false; MK.clearPlateSpots("flank"); });

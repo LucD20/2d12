@@ -20,7 +20,7 @@ ok   both readers of a use give its ranks
   Basic Attack: Weaponmaster's Basic Attack, Press the Advantage
   Steel Yourself: Second Wind
   Advance: -
-ok   Follow-Through on every Weapon Technique (Shield Wall has no roll)
+ok   Follow-Through on every Weapon Technique that rolls, not on Shield Wall or Hammer Then Beak
 ok   its Effect: aimed at the target, on you, 1 Boon and 1d4! on Tier 2 or 3, ended by the next [Weapon, Strike] Action
 ok   Thaugrim is one, Mastery 10 with his Mattock
 --- 4. The cards' words

@@ -128,7 +128,7 @@ export function fight(party, npcs, R, { maxRounds = 12, map = MP.MAP, immortal =
   /** The catch-up: a PC's Reactions now (its file's, and the basic Opportunity Attack while every creature has it), and who an Opportunity Attack can hit:
    *  an adjacent enemy its weapon can target (the book since v0.0.335; a ranged weapon takes Engaged's 2 Banes); before pack R, the Talent: a creature it threatens. */
   const rxOf = p => (p.build.reactions ?? []).filter(rx => !rx.basic || (RULES.oaAll && !p.noOa));
-  const oaCan = (p, c) => (RULES.oaAll ? MP.up(p) && MP.adj(p, c) : MP.threatens(p, c)) && MP.canTarget(p, c, W);
+  const oaCan = (p, c) => (RULES.oaAll ? MP.up(p) && MP.reaches(p, c, W) : MP.threatens(p, c, W));
   /** The AP a PC needs to make this Opportunity Attack: 1; with oaPolicy "spare", the basic one leaves 1 AP for its class Reaction (a decision, not a rule). */
   const oaNeed = (p, rx) => P.reactionReserve(E, p, rx);
   /* SIM-2 (areas and Zones, 2026-11-12). On a map (or with RULES.areasOnGrid) an Action with an Area (its card's: a.shape) is placed on the grid and hits
@@ -365,7 +365,7 @@ export function fight(party, npcs, R, { maxRounds = 12, map = MP.MAP, immortal =
   /** A PC leaves a square during an Advance: the NPCs' Opportunity Attacks (1 AP of their next turn). */
   const pcLeave = id => (c, np) => {
     for (const f of alive()) if (f.reaction?.trigger === "approach" && MP.reaches({ pos: np }, f, W) && !MP.reaches(f, c, W) && f.reacted !== id && npcCanReact(f)) { f.reacted = id; npcReactPay(f); const was = c.pos; c.pos = np; npcReactHit(f, c); c.pos = was; if (c.down) return false; }   // it strikes the PC as it arrives   // the Bestiary's turn budget: "an enemy would enter a square next to it"
-    for (const f of alive()) if (f.oa && !f.cond?.staggered && MP.threatens(f, c) && MP.canTarget(f, c, W) && f.reacted !== id) {
+    for (const f of alive()) if (f.oa && !f.cond?.staggered && MP.threatens(f, c, W) && f.reacted !== id) {
       if (RULES.npcReactionAp > 0 && f.reactAP <= 0) continue;   // the catch-up: with a Reaction AP (pack R) an NPC that spent it can't react (it keeps no turn AP); before pack R it paid with its next turn's AP
       f.reacted = id; if (f.reactAP > 0) f.reactAP--; else f.apDebt++; c.st.oaTaken++; ev("reaction", { who: nameOf(f), reaction: "Opportunity Attack", on: nameOf(c) });
       const m = MP.mapMods(f, c, "melee", W), t0 = c.st.taken; npcHit(f, c, 0, m?.boons ?? 0, m?.banes ?? 0, !!m?.doomed); c.st.oaTakenDmg += c.st.taken - t0;
@@ -393,7 +393,7 @@ export function fight(party, npcs, R, { maxRounds = 12, map = MP.MAP, immortal =
     }
     if (!step.free && step.how === "move" && !MP.engaged(p, W) && !(M.grid && foesUp.every(f => !MP.canTarget(p, f, W)))) return false;   // a ranged PC moves only to get away (on a map: or to see an enemy)
     // Next to an enemy with an Opportunity Attack, an Advance away would provoke it: the same AP buys an Evade 1 (the Evade Action), which breaks off from it.
-    const careful = !evade && foesUp.some(f => f.oa && !f.cond?.staggered && (RULES.npcReactionAp > 0 ? f.reactAP > 0 : true) && MP.threatens(f, p) && MP.canTarget(f, p, W));
+    const careful = !evade && foesUp.some(f => f.oa && !f.cond?.staggered && (RULES.npcReactionAp > 0 ? f.reactAP > 0 : true) && MP.threatens(f, p, W));
     if (careful) { sq = Math.min(1, sq); p.st.carefulSteps++; }
     // Away from the enemies (up to one NPC Advance + 1 from the nearest), but within the weapon's normal range of its target.
     const tg = p.quarry && !p.quarry.dead ? p.quarry : MP.nearest(p, foesUp, W);

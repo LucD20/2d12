@@ -11,7 +11,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "Once per turn, after you get a Tier 2 or 3 on **Feint**, **Grab**, **Shove**, **Trip**, or a **Weapon Technique**, your next [Weapon, Strike] Action this turn against that same target gains **1 Boon** and deals **+1d4!** damage on Tier 2 or 3 (same pool and subtype as the weapon; on a multi-target Action, only to that target). If your next [Weapon, Strike] Action doesn't target that creature, Follow-Through is lost."
+     "text": "Once per turn, after you get a Tier 2 or 3 on **Feint**, **Grab**, **Shove**, **Trip**, or a **Weapon Technique**, your next [Weapon, Strike] Action this turn against that same target gains **1 Boon** and deals **+1d4!** damage on Tier 2 or 3 (same pool and subtype as the weapon; on a multi-target Action, only to that target). If your next [Weapon, Strike] Action doesn't target that creature, Follow-Through is lost. Basic Attacks that a Weapon Technique gives you don't count."
     }
    ]
   },

@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.972**. Tests: `node tools/tests/run.mjs` (637 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.974**. Tests: `node tools/tests/run.mjs` (637 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -11,7 +11,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.969)** Bugs: the Surge in the roll window's header; a movement miscounted after Move back; Move back on the closed report; Matilda's Mastery; Trip's long window; Anoint in Ash's Tier 3 without its target.
 - [x] **(v0.0.969)** Interface: the other Gate's spells off the HUD; an area's tooltip over a token; "Its damage next" gone; Distances colored, "Out of reach" gone; the target row and Undo smaller; "Marked by" closed; an extended hex's own mark.
 - [x] **(v0.0.971)** **Follow-Through by itself** (Lucas: "yes" to `givesTo` and `against`): `atMoment` at `actionRoll` gives an Effect. **Hold the Hex** extends when it is used (`onuse`).
-- [ ] **Follow-Through and Hammer Then Beak:** its two attacks are Basic Attacks, so nothing gives it by itself; the card keeps the button. Lucas decides whether a Tier 2 or 3 on one of them counts.
+- [x] **(v0.0.974)** **A wall stops Engaged and Flanking** (Lucas: "Walls stop both"): both read `cover.mjs hasLoE`.
+- [x] **(v0.0.973)** **Follow-Through and Hammer Then Beak:** its two Basic Attacks never count (Lucas: "No, never"); no line, no button.
 - [ ] **Quick Study** (Human) automated: a free Assess, then on a Tier 2 or 3 the next Action this turn against that creature rolls vs. its lowest Defense.
 - [ ] **Woven:** "should have a mark on your token AND in the situational tab, so you know you are holding it and people know it as well."
 - [ ] **The Assess window and card:** a mockup first. "Other" uses up one of the learned groups; the player asks and the GM answers.

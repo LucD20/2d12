@@ -5,9 +5,13 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
-## ENGAGED AND FLANKING THROUGH A WALL (Claude, 2026-12-24, from the SIM's walls; a question for Lucas)
+## ENGAGED AND FLANKING THROUGH A WALL (Lucas, 2026-12-24: "Walls stop both"; Foundry v0.0.974)
 
-- [ ] **Does a wall between two adjacent creatures stop Engaged and Flanking?** Chapter 3 names no wall: Engaged is "adjacent to an enemy", threatening is range and a usable Basic Attack. As written, an archer is Doomed by an orc on the other side of a wall that neither can strike through. Proposed: both need Line of Effect. The SIM and Foundry follow the text as written until he answers.
+- [x] **(book: Chapter 3, Engaged and Flanking; Glossary; Foundry v0.0.974; the Ruler's SIM)** **Engaged needs Line of Effect between the two, and a creature threatens only enemies it has Line of Effect to.** Line of Effect in one direction is enough for Engaged (Claude's assumption).
+
+## FOLLOW-THROUGH AND HAMMER THEN BEAK (Lucas, 2026-12-24: "No, never"; Foundry v0.0.973)
+
+- [x] **(book: Follow-Through's card, Weaponmaster; Foundry v0.0.973)** **Basic Attacks that a Weapon Technique gives you don't trigger Follow-Through.** Asked about Hammer Then Beak, which gives two Basic Attacks and has no roll of its own; written for every Technique that works that way.
 
 ## CHAPTER 14 AFTER THE RULER'S STOP 1 (Lucas, 2026-12-24: "Apply all three"; Foundry v0.0.970)
 

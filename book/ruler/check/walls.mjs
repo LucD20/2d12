@@ -39,6 +39,8 @@ assert.equal(M.coverOf(at(5, 3), at(7, 3), W0), 4);                             
 assert.equal(M.gap(who(5, 3), who(7, 3), W0) > 2, true);                         // 2 squares off, and a walk round by the gap
 const a = who(20, 8), b = who(21, 8), W = { M: { grid: G }, pcs: [a], foes: [b] };   // each side of the nave's east wall
 assert(M.adj(a, b) && !M.reaches(a, b, W));                                       // next to each other, and no strike through it
+assert(!M.engaged(a, W) && !M.engaged(b, W) && !M.threatens(a, b, W));            // a wall stops Engaged and threatening (Lucas, 2026-12-24)
+{ const x = who(5, 5), y = who(6, 5), z = { M: { grid: G }, pcs: [x], foes: [y] }; assert(M.engaged(x, z) && M.threatens(x, y, z)); }   // in the gap: both, as in the open
 const p = who(8, 7), o = who(9, 7), WP = { M: { grid: G }, pcs: [p], foes: [o] };
 assert.equal(M.force("push", o, p, 3, WP), 1); assert.equal(p.damage, 4);         // pushed 3 to the wall at H: 1 square, then 2 unused x 2 damage
 assert.throws(() => M.parseMap(";wall 1 2 3\n###\n#P#\n#N#\n###"), /can't be read/);

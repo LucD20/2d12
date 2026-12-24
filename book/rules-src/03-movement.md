@@ -365,6 +365,8 @@ A [Weapon] Action takes its distance and its Melee or Ranged nature from the wea
 
 You are **Engaged** if you are adjacent to an enemy (next to you, even diagonally) and both of you can be Engaged. Being Engaged does not depend on what you perceive: an enemy next to you that you cannot see still Engages you.
 
+Being Engaged needs [[Line of Effect]]: when a wall or another obstacle leaves neither of you Line of Effect to the other, you aren't Engaged with that enemy. One of you having it is enough for both.
+
 A condition can say that you can't be Engaged, as [[Unconscious]] does. A creature that can't be Engaged is never Engaged, and the creatures next to it are not Engaged with it.
 
 By itself, being Engaged does nothing. Other rules use the word, such as [[Ranged Combat While Engaged]] below.
@@ -379,7 +381,7 @@ When you use a [Ranged] Action against a creature that is Engaged with a creatur
 
 ## Flanking
 
-A creature **threatens** every enemy within the **normal range** of a Melee weapon, for as long as it qualifies to use that weapon's Basic Attack. The 3-Strike limit doesn't remove the threat: it prevents using the Action, not qualifying for it. Some conditions, such as Unconscious, cause a creature to threaten no one, and a weapon with the [[Non-threatening]] property doesn't threaten, unless a feature says otherwise. The far range of a Melee weapon doesn't count, and a Melee weapon with the Long property doesn't threaten adjacent enemies.
+A creature **threatens** every enemy it has [[Line of Effect]] to within the **normal range** of a Melee weapon, for as long as it qualifies to use that weapon's Basic Attack. The 3-Strike limit doesn't remove the threat: it prevents using the Action, not qualifying for it. Some conditions, such as Unconscious, cause a creature to threaten no one, and a weapon with the [[Non-threatening]] property doesn't threaten, unless a feature says otherwise. The far range of a Melee weapon doesn't count, and a Melee weapon with the Long property doesn't threaten adjacent enemies.
 
 Like [[Engaged]], threatening does not depend on what you perceive, but it uses range and not adjacency: a creature with a Range 2 weapon threatens an enemy 2 squares away, which is not Engaged with it.
 
