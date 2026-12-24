@@ -1,4 +1,4 @@
-// foundry/tested-by-code.md, n979-npc-hands-magic (v0.0.979): an NPC's hands, its Paths and Schools, and who knows a spell that is cast.
+// foundry/tested-by-code.md, n979-npc-ranks (v0.0.979): an NPC's hands, its Paths and Schools, and who knows a spell that is cast.
 import { magicKit, aim, use, check, done, src } from "./_c-magic.mjs";
 const K = await magicKit();
 const M = await K.mod("magic"), SK = await K.mod("spellknow"), INV = await K.mod("inventory"), L = await K.mod("loadout"), P = await K.mod("pcsheet"), NB = await K.mod("npcbuildertab");

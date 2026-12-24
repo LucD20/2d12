@@ -6,7 +6,7 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
-### n979-npc-hands-magic · v0.0.979 · An NPC's hands and ranks, and who knows a spell
+### n979-npc-ranks · v0.0.979 · An NPC's hands and ranks, and who knows a spell
 Setup: **Orc Warrior**, **Ash Priest**, **Ash Acolyte**, **Kaela (level 1)** and **Aveline (level 1)**.
 Do: Put the Orc's Spear, then its Handaxe, in the off hand and make a Strike.
 Expect: The Loot tab says the Banes, the HUD names both hands, and the roll has the off-hand Banes.
