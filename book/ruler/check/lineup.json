@@ -1,0 +1,8 @@
+{
+  "about": "The plan's values (rebuild-plan.md, pack 5) and values by hand, for check/lineup.mjs.",
+  "standards": { "Longsword": 33.7, "Arming Sword": 41.4, "Hunting Bow": 50.5 },
+  "first": { "1": 0.815, "4": 0.525, "8": 0.356 },
+  "minions": 22.7,
+  "lineups": { "3 standard": [0.392, 0.392], "2 elite": [0.60, 0.60], "1 elite, 2 grunt, 3 minion": [0.46, 0.56], "4 standard": [0.60, 0.60] },
+  "logs": { "Playtest 25": [74, 128], "Playtest 28": [42, 61], "Ash Cult 1 (no armor)": [64, 120], "Ash Cult 3": [9, 6] }
+}

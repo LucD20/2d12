@@ -17,7 +17,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 11-folk.md | Folk | folk |  | 4.0 | 96 |
 | 12-paladin.md | Paladin | paladin |  | 1.7 | 62 |
 | 13-archer.md | Archer | archer |  | 2.3 | 68 |
-| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 43.8 | 452 |
+| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 43.8 | 453 |
 | 15-gear.md | Gear | gear |  | 24.1 | 372 |
 | 16-scoundrel.md | Scoundrel | scoundrel |  | 2.2 | 66 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 2.1 | 56 |
@@ -346,44 +346,44 @@ Action cards: Shifting Aim (37, Archer Feature 1); Darting Blade (39, Archer Fea
 
 - 6: ## Building an encounter
 - 10:   ### The Encounter Score
-- 61:   ### The normal fight
-- 69: ## The ranks
-- 83:   ### Minions
-- 87:   ### Ticks
-- 104:   ### Squads
-- 108:   ### Grunts
-- 114:   ### Minor enemies
-- 118:   ### Standards
-- 127:   ### Elites
-- 133:   ### The Boss
-- 138: ## An NPC's numbers
-- 147:   ### Ratings
-- 171:   ### Roles
-- 190:   ### Speed, Size and Steadiness
-- 194:   ### An NPC's armor
-- 204:   ### Assess and Common knowledge
-- 213:   ### NPCs and Health
-- 217: ## An NPC's Actions
-- 225:   ### What an Action attacks, rolls and damages
-- 239:   ### An NPC's Basic attacks
-- 245:   ### Losing its weapon
-- 252:   ### Its other Actions
-- 260:   ### NPC Reactions
-- 264:   ### Pricing what a creature adds
-- 295:   ### Tags in a card
-- 299: ## Building a creature, step by step
-- 347: ## The playtest creatures (Stage 0, level 1)
-- 351:   ### Goblin Sneak
-- 360:   ### Grave Wisp
-- 372:   ### Orc Warrior
-- 382:   ### Ogre Chieftain
-- 394: ## The second playtest set (Stage 0, level 1)
-- 398:   ### Ash Acolyte
-- 412:   ### Ash Priest
-- 428:   ### Pyre Guard
-- 441:   ### Ash Templar
+- 62:   ### The normal fight
+- 70: ## The ranks
+- 84:   ### Minions
+- 88:   ### Ticks
+- 105:   ### Squads
+- 109:   ### Grunts
+- 115:   ### Minor enemies
+- 119:   ### Standards
+- 128:   ### Elites
+- 134:   ### The Boss
+- 139: ## An NPC's numbers
+- 148:   ### Ratings
+- 172:   ### Roles
+- 191:   ### Speed, Size and Steadiness
+- 195:   ### An NPC's armor
+- 205:   ### Assess and Common knowledge
+- 214:   ### NPCs and Health
+- 218: ## An NPC's Actions
+- 226:   ### What an Action attacks, rolls and damages
+- 240:   ### An NPC's Basic attacks
+- 246:   ### Losing its weapon
+- 253:   ### Its other Actions
+- 261:   ### NPC Reactions
+- 265:   ### Pricing what a creature adds
+- 296:   ### Tags in a card
+- 300: ## Building a creature, step by step
+- 348: ## The playtest creatures (Stage 0, level 1)
+- 352:   ### Goblin Sneak
+- 361:   ### Grave Wisp
+- 373:   ### Orc Warrior
+- 383:   ### Ogre Chieftain
+- 395: ## The second playtest set (Stage 0, level 1)
+- 399:   ### Ash Acolyte
+- 413:   ### Ash Priest
+- 429:   ### Pyre Guard
+- 442:   ### Ash Templar
 
-Open (to be decided) boxes: 55: "Not written yet: the caps on an encounter (Minions a PC, a Boss); what"; 58: "How many fights a day between Rests holds is not settled yet. A starti"; 135: "The Boss (a rank for a fight against a single creature, or one with on"; 187: "Not written yet: the numbers of Stages 1, 2 and 3 (their Attributes' r"; 247: "Disarming and breaking weapons are not written yet."
+Open (to be decided) boxes: 56: "Not written yet: the caps on an encounter (Minions a PC, a Boss); what"; 59: "How many fights a day between Rests holds is not settled yet. A starti"; 136: "The Boss (a rank for a fight against a single creature, or one with on"; 188: "Not written yet: the numbers of Stages 1, 2 and 3 (their Attributes' r"; 248: "Disarming and breaking weapons are not written yet."
 
 ## 15-gear.md: Gear
 

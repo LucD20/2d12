@@ -15,17 +15,17 @@ every row as the book's table: true
 4 Standards against 5 PCs (the book: Normal, 40): 40 Normal
 the book's example (3 Orc Warriors and 2 Grave Wisps: T 4, Q 3.5, 61 Deadly; without the wisps: 38): 4 3.5 61 Deadly | 38 Normal
 
-Minions (past one a PC, each further Minion 0.15):
+Minions (each at its whole CV, v0.0.970):
   4 Minions (each 0.3): 6 Easy (T 1.2, Q 0.36, raw 5.62)
-  5 Minions (the fifth 0.15): 7 Easy (T 1.35, Q 0.3825, raw 6.89)
-  8 Minions alone: 12 Easy (T 1.8, Q 0.45, raw 11.53)
-  12 Minions alone: 20 Easy (T 2.4, Q 0.54, raw 19.69)
-  8 Minions: T = 4 x 0.3 + 4 x 0.15 = 1.8, Q = 0.45: true | 12 Minions: T 2.4: true
-  3 Standards and 6 Minions: 74 Deadly (T 4.5, Q 3.405, raw 73.92)
-  2 Minions against 1 PC (the second 0.15): 16 Easy (T 0.45, Q 0.1125, raw 15.75)
-  a Minion flagged by its rank, at another CV (35: the first 0.35, the next 0.175): 0.525
-  a 30 that isn't a Minion counts whole: 0.6
-  the Minions counted whole are the ones of the highest CV: 0.5
+  5 Minions: 8 Easy (T 1.5, Q 0.45, raw 8.44)
+  8 Minions alone: 20 Easy (T 2.4, Q 0.72, raw 20.25)
+  12 Minions alone: 44 Normal (T 3.6, Q 1.08, raw 43.87)
+  the book: 8 Minions 20 Easy, 12 Minions 44 Normal: true true | T 2.4 and 3.6: true
+  3 Standards and 6 Minions: 83 Deadly (T 4.8, Q 3.54, raw 83.06)
+  2 Minions against 1 PC: 27 Normal (T 0.6, Q 0.18, raw 27)
+  two Minions of CV 35 (T 0.7): 0.7
+  a 30 that isn't a Minion counts the same: 0.6
+  Minions of CV 20 and 40 (T 0.6): 0.6
 
 The bands at their edges: 0 Easy · 25 Easy · 25.01 Normal · 26 Normal · 37 Normal · 45 Normal · 46 Hard · 55 Hard · 56 Deadly · 75 Deadly · 120 Deadly
 classes: Easy good · Normal gold · Hard warn · Deadly bad
@@ -37,7 +37,7 @@ The combat tracker (combat.mjs):
 4 PCs, 3 Orc Warriors (one defeated) and 2 Grave Wisps: {"score":61,"raw":60.938,"band":"Deadly","cls":"bad","T":4,"Q":3.5,"n":4,"enemies":5}
 the wisps removed: 38 Normal
 a Friendly NPC isn't an enemy; a Neutral one is: 38 48
-no stored CV: its rank's (an Elite, 200): 2 | five Minions of a squad, each its own combatant (T 1.35): 1.35
+no stored CV: its rank's (an Elite, 200): 2 | five Minions of a squad, each its own combatant (T 1.5): 1.5
 a character on the Friendly side counts as a PC with no player; a hostile one with no player doesn't: 1 1
 no PCs: none: null | no enemies: none: null
 the GM's line: Encounter Score <b>61</b> · <span class="es-band is-bad">Deadly</span>

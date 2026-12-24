@@ -1,4 +1,4 @@
-// Does the check notice a wrong number? node book/ruler/check/mutate.mjs [--part core|cards|turn|creature] (all: about 3 minutes; a part: under one)
+// Does the check notice a wrong number? node book/ruler/check/mutate.mjs [--part core|cards|turn|creature|lineup] (all: about 5 minutes; a part: under one)
 // It breaks a copy of the code (never the code itself) and runs the checks on it: first every mistake already seen, each of which must be caught,
 // then every constant, comparison and operator of the exact core and of the Foundry functions it calls, one at a time (85% must be caught; the ones
 // that pass are printed, to be read: a change that alters no number is fine, a gap in the cases is not).
@@ -13,8 +13,8 @@ const ROOT = fileURLToPath(new URL("../../../", import.meta.url)), TMP = fs.mkdt
 const X = "book/ruler/exact/", M = "foundry/twod12/module/", P = "book/ruler/core/playtest.mjs";
 const CORE = [`${X}dist.mjs`, `${X}roll.mjs`, `${X}hit.mjs`, `${X}cases.mjs`, `${X}turn.mjs`, `${X}drop.mjs`, "book/ruler/check/check.mjs", "book/ruler/check/goldens.json", ...["calc", "roundrules", "config", "guard", "weaponrange", "util"].map(n => `${M}${n}.mjs`)];
 const K = `${X}cards.mjs`, CARDS = [...["dist", "roll", "hit", "cards", "foundry", "report"].map(n => `${X}${n}.mjs`), `${X}notes.json`, "book/ruler/check/cards.mjs", "book/ruler/check/cards.json"];
-const T = `${X}turn.mjs`, V = `${X}verdict.mjs`, R = `${X}prices.json`, D = `${X}drop.mjs`, N = `${X}conditions.mjs`, W = `${X}creature.mjs`, WEIGH = [...CARDS, `${X}cases.mjs`, D, T, V, R, "book/ruler/check/turn.mjs", "book/ruler/check/turn.json"], BEASTS = [...WEIGH, N, W, "book/ruler/check/creature.mjs", "book/ruler/check/creature.json"];
-const text = Object.fromEntries([...CORE, ...CARDS, ...BEASTS, P].map(f => [f, fs.readFileSync(ROOT + f, "utf8")]));
+const T = `${X}turn.mjs`, V = `${X}verdict.mjs`, R = `${X}prices.json`, D = `${X}drop.mjs`, N = `${X}conditions.mjs`, W = `${X}creature.mjs`, WEIGH = [...CARDS, `${X}cases.mjs`, D, T, V, R, "book/ruler/check/turn.mjs", "book/ruler/check/turn.json"], BEASTS = [...WEIGH, N, W, "book/ruler/check/creature.mjs", "book/ruler/check/creature.json"], G = `${X}lineup.mjs`, F = `${X}facts.mjs`, Y = `${X}say.mjs`, FIGHT = [...BEASTS, G, F, Y, `${X}logs.json`, P, "book/ruler/core/bestiary.mjs", "book/ruler/check/lineup.mjs", "book/ruler/check/lineup.json"];
+const text = Object.fromEntries([...CORE, ...CARDS, ...FIGHT, P].map(f => [f, fs.readFileSync(ROOT + f, "utf8")]));
 
 /* ---- the mistakes already seen: [what, file, the line, the broken line] */
 const KNOWN = [
@@ -96,7 +96,18 @@ const KNOWN = [
   ["a Condition with no price is worth 0", N, "if (!p) return null;", "if (!p) return { pc: { low: 0, high: 0, turns: [] }, npc: { low: 0, high: 0, turns: [] }, note: \"\" };"],
   ["an Encounter Action not net of what it replaces", W, "net: w && w.mean - b.mean", "net: w && w.mean"],
   ["a Minion with 4 AP", W, "[\"minion\", \"grunt\"].includes(me.role)", "[\"grunt\"].includes(me.role)"],
-  ["an Encounter Action in every turn", W, "=== \"encounter\" ? out.once", "=== \"encounters\" ? out.once"]
+  ["an Encounter Action in every turn", W, "=== \"encounter\" ? out.once", "=== \"encounters\" ? out.once"],
+  ["ties go to the enemies", G, "if (x >= y) s += p * q", "if (x > y) s += p * q"],
+  ["the count of one order of places", G, "turns[i] += w / m * alive(r * pcs + passed, i)", "turns[i] += w * (j === i ? 1 : 0) * alive(r * pcs + passed, i)"],
+  ["the rest of a turn is lost when an enemy drops", G, "to[i + 1].set(full(i + 1), (to[i + 1].get(full(i + 1)) ?? 0) + w)", "void w"],
+  ["an Encounter Action every turn", G, "any[i] * (e.once ?? 0)", "turns[i] * (e.once ?? 0)"],
+  ["every Minion has its own place", G, "const k = e.squad ? `s${e.squad}` : `#${i}`", "const k = `#${i}`"],
+  ["a dead creature's side sends its next one", G, "if (!next) {", "if (next) {"],
+  ["squads of three", Y, "Math.ceil(i / 2)", "Math.ceil(i / 3)"],
+  ["the Elite's Encounter Action left out", Y, "name === \"elite\" ? c.turns", "name === \"elites\" ? c.turns"],
+  ["lines Lucas took off still count", F, "filter(l => l && !l.off)", "filter(l => l)"],
+  ["damage on another's turn counted as its own", F, "d.origin?.id === l.own?.id && ", ""],
+  ["a roll's Banes forgotten", F, "banes: d.roll.banes", "banes: 0"]
 ];
 
 /* ---- every constant, comparison and operator */
@@ -127,6 +138,10 @@ function caught(file, broken) {
     fs.cpSync(`${ROOT}book/ruler`, path.join(dir, "book/ruler"), { recursive: true, filter: s => !/ruler\/(sim|maps|rework|classes|catalogue)$/.test(s) });
     for (const l of ["book/cards", "book/rules-src", "foundry"]) fs.symlinkSync(ROOT + l, path.join(dir, l));
     put(P, broken); args = ["book/ruler/test.mjs"];
+  } else if ([G, F, Y].includes(file)) {   // line-ups and logs
+    for (const f of new Set(FIGHT)) put(f, f === file ? broken : text[f]);
+    for (const l of ["book/cards", "book/rules-src", "foundry", "book/ruler/logs"]) fs.symlinkSync(ROOT + l, path.join(dir, l));
+    args = ["book/ruler/check/lineup.mjs", "--first", "--answers", path.join(TMP, "lineup-answers.json")];
   } else if ([D, N, W].includes(file)) {   // creatures and Conditions
     for (const f of new Set(BEASTS)) put(f, f === file ? broken : text[f]);
     for (const l of ["book/cards", "book/rules-src", "foundry"]) fs.symlinkSync(ROOT + l, path.join(dir, l));
@@ -144,7 +159,7 @@ function caught(file, broken) {
     args = ["book/ruler/check/check.mjs", "--first", "--answers", path.join(TMP, "answers.json")];
   }
   return new Promise(done => {
-    const p = spawn(process.execPath, args, { cwd: dir, stdio: "ignore", timeout: [D, N, W].includes(file) ? 6000 : 15000 });
+    const p = spawn(process.execPath, args, { cwd: dir, stdio: "ignore", timeout: [D, N, W, G, F].includes(file) ? 6000 : 15000 });
     p.on("close", code => { fs.rmSync(dir, { recursive: true, force: true }); done(code !== 0); });
   });
 }
@@ -162,11 +177,13 @@ try {
   if (second.status !== 0) throw new Error(`the turn's check fails before anything is broken: ${second.stdout}${second.stderr}`);
   const third = spawnSync(process.execPath, [`${ROOT}book/ruler/check/creature.mjs`, "--save-answers", path.join(TMP, "creature-answers.json")], { encoding: "utf8" });
   if (third.status !== 0) throw new Error(`the creatures' check fails before anything is broken: ${third.stdout}${third.stderr}`);
-  const part = process.argv.includes("--part") ? process.argv[process.argv.indexOf("--part") + 1] : "", within = f => !part || ({ core: x => CORE.includes(x) && x !== T && x !== D || x === P, cards: x => CARDS.includes(x) && !CORE.includes(x), turn: x => [T, V, R].includes(x), creature: x => [D, N, W].includes(x) }[part] ?? (() => { throw new Error(`no such part: ${part}`); }))(f);
+  const fourth = spawnSync(process.execPath, [`${ROOT}book/ruler/check/lineup.mjs`, "--first", "--save-answers", path.join(TMP, "lineup-answers.json")], { encoding: "utf8" });
+  if (fourth.status !== 0) throw new Error(`the line-ups' check fails before anything is broken: ${fourth.stdout}${fourth.stderr}`);
+  const part = process.argv.includes("--part") ? process.argv[process.argv.indexOf("--part") + 1] : "", within = f => !part || ({ core: x => CORE.includes(x) && x !== T && x !== D || x === P, cards: x => CARDS.includes(x) && !CORE.includes(x), turn: x => [T, V, R].includes(x), creature: x => [D, N, W].includes(x), lineup: x => [G, F, Y].includes(x) }[part] ?? (() => { throw new Error(`no such part: ${part}`); }))(f);
   // the unbroken copies must pass, or "caught" would mean nothing
-  for (const f of [`${X}dist.mjs`, P, K, T, V, R, D, N, W].filter(within)) if (await caught(f, text[f])) throw new Error(`the unbroken copy fails its own check (${f})`);
+  for (const f of [`${X}dist.mjs`, P, K, T, V, R, D, N, W, G, F, Y].filter(within)) if (await caught(f, text[f])) throw new Error(`the unbroken copy fails its own check (${f})`);
   const known = KNOWN.filter(x => within(x[1])).map(([what, file, from, to]) => { if (text[file].split(from).length !== 2) throw new Error(`"${what}": its line is no longer in ${file} once`); return { what, file, broken: text[file].replace(from, () => to) }; });
-  const every = [`${X}dist.mjs`, `${X}roll.mjs`, `${X}hit.mjs`, K, T, V, D, N, W, `${M}calc.mjs`, `${M}roundrules.mjs`].filter(within).flatMap(f => [...everyChange(f)]);
+  const every = [`${X}dist.mjs`, `${X}roll.mjs`, `${X}hit.mjs`, K, T, V, D, N, W, G, F, `${M}calc.mjs`, `${M}roundrules.mjs`].filter(within).flatMap(f => [...everyChange(f)]);
   const missedKnown = await runAll(known), missed = await runAll(every), share = 1 - missed.length / every.length;
   console.log(`Mistakes already seen: ${known.length - missedKnown.length} of ${known.length} caught.`);
   for (const x of missedKnown) console.log(`  NOT CAUGHT: ${x.what}`);

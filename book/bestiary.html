@@ -324,7 +324,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <h2 id="building-an-encounter">Building an encounter</h2>
 <p>Each enemy has a <strong>Combat Value (CV)</strong> by its rank: Minion 30, Grunt 50, Standard 100, Elite 200 (see <a class="xref" href="#the-ranks">The ranks</a>). A fight's difficulty is its <strong>Encounter Score</strong>, worked out from the enemies' CV and the number of PCs.</p>
 <h3 id="the-encounter-score">The Encounter Score</h3>
-<p>Write each enemy's own CV in hundreds (by default a Standard 1, an Elite 2, a Grunt ½, a Minion 0.3; a Grave Wisp, CV 55, is 0.55). <strong>Past one Minion a PC, each further Minion counts 0.15:</strong> more of them die before they act. Then:</p>
+<p>Write each enemy's own CV in hundreds (by default a Standard 1, an Elite 2, a Grunt ½, a Minion 0.3; a Grave Wisp, CV 55, is 0.55). Then:</p>
 <ul>
 <li><strong>T:</strong> add them up.</li>
 <li><strong>Q:</strong> square each one, and add the squares up.</li>
@@ -437,7 +437,8 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <li><strong>Why it isn't the CV added up:</strong> every enemy more hits the party <em>and</em> keeps the others alive longer, so a fight's cost grows with the square of its enemies. One more Standard turns a normal fight into a Deadly one; a Grunt more makes it Hard.</li>
 <li><strong>One big enemy counts more than its CV split in two</strong> (Q): its Health can't be worn down a piece at a time. An Elite and a Standard score 44, three Standards 38, for the same CV.</li>
 <li><strong>The party's size is in N:</strong> four Standards are Deadly against four PCs (63) and Normal against five (40).</li>
-<li><strong>Minions:</strong> the first one a PC counts 0.3 and the rest 0.15 each, so a horde costs what it does at the table: eight Minions alone against four PCs score 12 (an easy fight), twelve score 20. A <a class="xref" href="core-rules.html#strike">Strike</a> against several targets sweeps Minions, so a party built for it finds them easier still.</li>
+<li><strong>The party's weapons aren't in it:</strong> the same score is harder for a party with light or ranged weapons, which deal less damage a hit and need more turns to end the fight.</li>
+<li><strong>Minions:</strong> each one counts its whole CV, however many there are: eight Minions alone against four PCs score 20 (an easy fight), twelve score 44 (a normal one). A <a class="xref" href="core-rules.html#strike">Strike</a> against several targets sweeps Minions, so a party built for it finds them easier still.</li>
 <li><strong>What the score doesn't see:</strong> the dice (the same fight can take a third of the party's Health one night and all of it the next), Reactions, terrain, focus fire, and enemy Actions that hit several PCs at once. Treat it as the average fight, and the bands as wide.</li>
 </ul>
 <div class="callout tbd"><div class="ctitle">To be decided</div><p>Not written yet: the caps on an encounter (Minions a PC, a Boss); what an NPC of an earlier Stage counts for.</p></div>
@@ -743,7 +744,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <h3 id="pricing-what-a-creature-adds">Pricing what a creature adds</h3>
 <p><strong>A rank's numbers leave room for one Reaction and one Feature:</strong> a creature can be given one of each, at its rank's size, and keep its CV. A Feature that happens by itself on a trigger takes both places, the Reaction's and the Feature's: nothing stops it. What it adds beyond that is priced by what it adds to a fight:</p>
 <ul>
-<li><strong>Something that deals damage</strong> (a second Reaction, a rider's damage, a Round Action bigger than its rank's reference): X more damage in a fight multiplies its CV by √(1 + X ÷ its damage in a fight). A creature's damage in a fight is about: a Minion 7, a Grunt 21, a Standard 42, an Elite 85.</li>
+<li><strong>Something that deals damage</strong> (a second Reaction, a rider's damage, a Round Action bigger than its rank's reference): X more damage in a fight multiplies its CV by √(1 + X ÷ its damage in a fight). A creature's damage in a fight is about: a Minion 7, a Grunt 21, a Standard 26, an Elite 58.</li>
 <li><strong>Something that keeps it standing</strong> (a Resistance, a Feature that heals it): Y more Health it is worth multiplies its CV by √(1 + Y ÷ its Health). One that costs it Health (a Weakness) divides it the same way.</li>
 <li>Round the CV to 5.</li>
 <li><strong>Resistances, Weaknesses and Immunities don't change the CV:</strong> what they are worth depends on the party (a Weakness to <span class="dmgword" style="--dc:#805306;--dcd:#e0a83a">Holy</span> matters against Paladins, not against a party with none). A creature immune to the party's main damage type makes the fight harder than its score: the GM counts it by eye.</li>

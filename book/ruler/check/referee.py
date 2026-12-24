@@ -771,18 +771,13 @@ def do_best(case):
 TURNS_SHOWN = 6
 
 
-def do_drop(case):
-    fields(case, {"kind", "health", "ticks", "turn"}, "the drop case")
-    if ("health" in case) == ("ticks" in case):
-        raise BadCase("the drop case needs 'health' or 'ticks', and not both")
-    by_ticks = "ticks" in case
-    start = whole(case, "ticks" if by_ticks else "health", "the drop case", 1)
-    rows = case.get("turn")
+def turn_dists(rows, by_ticks, where):
+    """For each roll of a turn, [(what it takes off, chance)] without the zeros."""
     if not isinstance(rows, list) or not rows:
-        raise BadCase("the drop case needs a list 'turn' with a roll in it")
-    rolls = []      # for each roll, [(what it takes off, chance)] without the zeros
+        raise BadCase(f"{where} must be a list with a roll in it")
+    rolls = []
     for i, row in enumerate(rows):
-        fields(row, {"roll", "tiers"}, f"roll {i} of the turn")
+        fields(row, {"roll", "tiers"}, f"roll {i} of {where}")
         hit = hit_dists({"kind": "hit", **row})
         # 14-bestiary.md, Ticks: "An Action that damages a Minion removes ticks
         # equal to its Tier ..., once an Action, whatever the Action does", and
@@ -790,6 +785,16 @@ def do_drop(case):
         # CHOICE: each roll of the list is an Action of its own.
         dist = dict(enumerate(hit["ticks"])) if by_ticks else hit["pmf"]
         rolls.append([(v, p) for v, p in dist.items() if v > 0 and p > 0])
+    return rolls
+
+
+def do_drop(case):
+    fields(case, {"kind", "health", "ticks", "turn"}, "the drop case")
+    if ("health" in case) == ("ticks" in case):
+        raise BadCase("the drop case needs 'health' or 'ticks', and not both")
+    by_ticks = "ticks" in case
+    start = whole(case, "ticks" if by_ticks else "health", "the drop case", 1)
+    rolls = turn_dists(case.get("turn"), by_ticks, "the turn of the drop case")
     if not any(rolls):
         raise BadCase("this turn never deals damage: the creature is never Down")
 
@@ -901,6 +906,268 @@ def do_free(case):
     return {"free": free, "never": held}
 
 
+# ------------------------------------------------- who goes first, and a line-up
+
+def do_first(case):
+    where = "the first case"
+    fields(case, {"kind", "pcs", "enemies"}, where)
+    sides = []
+    for key in ("pcs", "enemies"):
+        mods = case.get(key)
+        if not isinstance(mods, list) or not mods or any(type(m) is not int for m in mods):
+            raise BadCase(f"{key!r} in {where} must be a list of whole numbers")
+        sides.append(mods)
+    pcs, enemies = sides
+    # 02-turns.md, Initiative: "every creature rolls Initiative. Initiative is a
+    # Check": 2d12 with its explosions and a Modifier. A Check's Tiers and Doubles
+    # play no part: "The total is the creature's initiative."
+    dist = [(total, fsum(by_kind)) for total, by_kind in roll_table("normal")]
+    upto, chance, seen = {}, dict(dist), []
+    for total, p in dist:
+        seen.append(p)
+        upto[total] = fsum(seen)
+    top = dist[-1][0]
+
+    def at_most(mods, total, mod):
+        """Chance that no roll of `mods` beats `total` made with `mod`."""
+        out = 1.0
+        for m in mods:
+            # Same place, Ties: "broken by the higher Attribute Modifier used for
+            # the Initiative roll".
+            most = total - m - (0 if m <= mod else 1)
+            out *= upto[min(most, top)] if most >= 2 else 0.0
+        return out
+
+    # "The group with the highest single result goes first." Ties: "If they are
+    # still tied, the Friendly creature ... goes first": so the PCs go first when no
+    # enemy beats their best (total, Modifier), equal ones included.
+    parts = []
+    for mod in sorted(set(pcs)):
+        same = pcs.count(mod)
+        for value in chance:
+            total = value + mod
+            # The PCs' best is exactly this: none beats it, less all are under it.
+            others = at_most([m for m in pcs if m != mod], total, mod)
+            under = upto[value] - chance[value]
+            best = others * (upto[value] ** same - under ** same)
+            parts.append(best * at_most(enemies, total, mod))
+    return {"pcs": fsum(parts)}
+
+
+def number(obj, key, where, required=False, most=None):
+    if key not in obj and not required:
+        return 0
+    value = obj.get(key)
+    if type(value) not in (int, float) or not 0 <= value < float("inf") or \
+            (most is not None and value > most):
+        raise BadCase(f"{key!r} in {where} isn't a number it can be: {value!r}")
+    return value
+
+
+class LineUp:
+    """The enemies as the PCs kill them, in order. At any moment enemy `at` is the
+    target with `left` to go, and every enemy before it is Down."""
+
+    def __init__(self, case):
+        where = "the lineup case"
+        fields(case, {"kind", "pcs", "first", "next", "enemies"}, where)
+        self.pcs = whole(case, "pcs", where, 1, required=True)
+        self.first = number(case, "first", where, required=True, most=1)
+        self.next = flag(case, "next", where)
+        rows = case.get("enemies")
+        if not isinstance(rows, list) or not rows:
+            raise BadCase(f"{where} needs a list of 'enemies' with one in it")
+        self.size, self.rolls, self.miss, self.damage, self.once = [], [], [], [], []
+        units, known = [], {}
+        for i, row in enumerate(rows):
+            of = f"enemy {i}"
+            fields(row, {"health", "ticks", "damage", "once", "squad", "turn"}, of)
+            if ("health" in row) == ("ticks" in row):
+                raise BadCase(f"{of} needs 'health' or 'ticks', and not both")
+            by_ticks = "ticks" in row
+            self.size.append(whole(row, "ticks" if by_ticks else "health", of, 1))
+            self.damage.append(number(row, "damage", of, required=True))
+            self.once.append(number(row, "once", of))
+            key = json.dumps([by_ticks, row.get("turn")], sort_keys=True)
+            if key not in known:
+                known[key] = turn_dists(row.get("turn"), by_ticks, f"the turn on {of}")
+            rolls = known[key]
+            if not any(rolls):
+                raise BadCase(f"{of} can never be killed")
+            self.rolls.append(rolls)
+            self.miss.append([1 - fsum(p for _, p in roll) for roll in rolls])
+            # 14-bestiary.md, Squads: "Minions act in squads of up to 2. A squad
+            # takes one place in its side's turn order".
+            squad = row.get("squad")
+            if "squad" in row and (not isinstance(squad, str) or not squad or not by_ticks):
+                raise BadCase(f"'squad' of {of} must be a name, and only a Minion (ticks) has one")
+            units.append(squad if squad is not None else i)
+        self.rolls_each = len(self.rolls[0])
+        if any(len(r) != self.rolls_each for r in self.rolls):
+            raise BadCase("the enemies' 'turn' lists have different lengths")
+        if any(units.count(u) > 2 for u in units):
+            raise BadCase("a squad has up to 2 Minions")
+        last = {u: i for i, u in enumerate(units)}
+        # ends[i]: when enemy i goes Down, nobody is left in its place
+        self.ends = [last[u] == i for i, u in enumerate(units)]
+        # standing[i]: places still filled while enemy i is the target
+        self.standing = [sum(self.ends[i:]) for i in range(len(units))]
+        self.count, self.units = len(units), len(last)
+        # 02-turns.md, Places: "Every group has as many places in the turn order as
+        # the largest group has creatures when Initiative is rolled (a squad counts
+        # as one)."
+        self.places = max(self.pcs, self.units)
+
+    def pc_turns_before(self, place, pcs_first):
+        """PC turns of the round done when the enemies' `place` (from 0) comes."""
+        # Same place, Initiative: "the groups take turns, one creature at a time".
+        # The example: "NPC1, PC1, NPC2, PC2, NPC3, PC3, empty, PC4": a side's empty
+        # places are its last ones, "and it is skipped".
+        return min(place + (1 if pcs_first else 0), self.pcs)
+
+    def visits(self):
+        """[{(at, left): how often}] for each PC of the round: how many rounds,
+        counted over the whole fight, that PC's turn finds the enemies like that.
+
+        A turn can change nothing, so each place comes back to itself; the
+        sums that this makes are closed, not cut off."""
+        n, phases = self.rolls_each, self.pcs * self.rolls_each
+        come = {(0, self.size[0]): [1.0] + [0.0] * (phases - 1)}
+        out = [{} for _ in range(self.pcs)]
+        for at in range(self.count):
+            miss, rolls = self.miss[at], self.rolls[at]
+            some, kept = [], 1.0        # the chance that a whole round changes it
+            for f in range(phases):
+                some.append(kept * (1 - miss[f % n]))
+                kept *= miss[f % n]
+            changes = fsum(some)
+            for left in range(self.size[at], 0, -1):
+                into = come.pop((at, left), None)
+                if into is None:
+                    continue
+                around = 0.0
+                for f in range(phases):
+                    around = (around + into[f]) * miss[f % n]
+                here = around / changes + into[0]
+                for f in range(phases):
+                    if f:
+                        here = here * miss[(f - 1) % n] + into[f]
+                    if f % n == 0:
+                        out[f // n][at, left] = here
+                    for v, p in rolls[f % n]:
+                        to = (at, left - v) if v < left else (at + 1, None)
+                        if to[1] is None:
+                            if at + 1 == self.count:
+                                continue
+                            to = (at + 1, self.size[at + 1])
+                        if to not in come:
+                            come[to] = [0.0] * phases
+                        come[to][(f + 1) % phases] += here * p
+        return out
+
+    def pc_turn(self, before):
+        """One PC's turn on {(at, left, waiting): weight}. `waiting` is how many of
+        the enemies' filled places haven't acted this round ("next" only)."""
+        for m in range(self.rolls_each):
+            after = {}
+            for (at, left, waiting), w in before.items():
+                key = (at, left, waiting)
+                after[key] = after.get(key, 0.0) + w * self.miss[at][m]
+                killed = 0.0
+                for v, p in self.rolls[at][m]:
+                    if v < left:
+                        key = (at, left - v, waiting)
+                        after[key] = after.get(key, 0.0) + w * p
+                    else:
+                        killed += w * p
+                if killed and at + 1 < self.count:
+                    # The one that goes Down is as likely as any other standing one
+                    # to be among those that wait: the order is random.
+                    waits = waiting / self.standing[at] if self.ends[at] else 0.0
+                    for less, q in ((1, waits), (0, 1 - waits)):
+                        if q:
+                            key = (at + 1, self.size[at + 1], waiting - less)
+                            after[key] = after.get(key, 0.0) + killed * q
+            before = after
+        return before
+
+    def up(self, state):
+        """[weight of enemy i being up]: it is, while the target isn't past it."""
+        reach = [0.0] * self.count
+        for key, w in state.items():
+            reach[key[0]] += w
+        return [fsum(reach[:i + 1]) for i in range(self.count)]
+
+    def as_written(self):
+        """(turns, chance of a turn) of each enemy, its place empty when it is Down."""
+        # 02-turns.md, Places: "When an NPC goes Down ... its place becomes empty:
+        # its group doesn't send another creature in its place."
+        often = [self.up(v) for v in self.visits()]
+        state = {(0, self.size[0], 0): 1.0}
+        early = [self.up(state)]        # in round 1, after 0, 1, 2 ... PC turns
+        for _ in range(self.pcs):
+            state = self.pc_turn(state)
+            early.append(self.up(state))
+        turns, some = [[] for _ in self.size], [[] for _ in self.size]
+        for pcs_first, chance in ((True, self.first), (False, 1 - self.first)):
+            for place in range(self.units):
+                c, w = self.pc_turns_before(place, pcs_first), chance / self.units
+                for i in range(self.count):
+                    # After all the round's PCs is before the next round's first:
+                    # the same moments, without the start of the fight.
+                    rounds = often[c][i] if c < self.pcs else often[0][i] - early[0][i]
+                    turns[i].append(w * rounds)
+                    # An enemy that is Down when its first turn comes never has one.
+                    some[i].append(w * early[c][i])
+        return [fsum(t) for t in turns], [fsum(s) for s in some]
+
+    def one_round(self, starts, pcs_first):
+        """[turns each enemy takes] in a round that starts with these weights, when
+        each place is given to the next living one."""
+        state = {(at, left, self.standing[at]): w for (at, left), w in starts.items()}
+        turns, done = [[] for _ in self.size], 0
+        for place in range(self.places):
+            while done < self.pc_turns_before(place, pcs_first):
+                state = self.pc_turn(state)
+                done += 1
+            after = {}
+            for (at, left, waiting), w in state.items():
+                if not waiting:
+                    continue        # nobody else acts this round
+                # The order being random, each one standing is as likely as another
+                # to be the one that acts now. All its squad that is up acts.
+                for i in range(at, self.count):
+                    turns[i].append(w / self.standing[at])
+                key = (at, left, waiting - 1)
+                after[key] = after.get(key, 0.0) + w
+            state = after
+        return [fsum(t) for t in turns]
+
+    def closing_up(self):
+        """The same as as_written, each place given to the next living one."""
+        # There are at least as many places as enemies to fill them, so one that is
+        # up all round has acted in it: a first turn is in round 1 or never. And who
+        # is Down doesn't depend on the enemies' order, so one order for the whole
+        # fight and a new one each round have the same averages.
+        starts = self.visits()[0]
+        turns, some = [0.0] * self.count, [0.0] * self.count
+        for pcs_first, chance in ((True, self.first), (False, 1 - self.first)):
+            if chance:
+                a = self.one_round(starts, pcs_first)
+                b = self.one_round({(0, self.size[0]): 1.0}, pcs_first)
+                turns = [x + chance * y for x, y in zip(turns, a)]
+                some = [x + chance * y for x, y in zip(some, b)]
+        return turns, some
+
+
+def do_lineup(case):
+    fight = LineUp(case)
+    turns, some = fight.closing_up() if fight.next else fight.as_written()
+    return {"turns": turns, "any": some,
+            "damage": fsum(d * t + o * s for d, t, o, s in
+                           zip(fight.damage, turns, fight.once, some))}
+
+
 KINDS = {
     "odds": lambda c: show_chances(odds_chances(c)),
     "save": lambda c: show_chances(save_chances(c)),
@@ -911,6 +1178,8 @@ KINDS = {
     "drop": do_drop,
     "linger": do_linger,
     "free": do_free,
+    "first": do_first,
+    "lineup": do_lineup,
 }
 
 
@@ -1309,6 +1578,73 @@ def self_test():
     refused("a linked roll to drop it", {"kind": "drop", "health": 5, "turn": [{**sure(1), "linked": True}]})
     refused("5 tries", {"kind": "linger", "dice": "1", "turns": 1, "tries": 5})
     refused("a Lingering with no dice", {"kind": "linger", "turns": 1, "tries": 1})
+
+    # --- who goes first, against the rolls written out: every pair of totals.
+    goes = lambda pcs, enemies: judge({"kind": "first", "pcs": pcs, "enemies": enemies})["pcs"]
+    two = list(convolve(exploding_die(12), exploding_die(12)).items())
+    for x, y in ((0, 0), (1, 0), (0, 1), (3, 1)):
+        check(f"first, {x} against {y}", goes([x], [y]),
+              fsum(p * q for v, p in two for w, q in two if (v + x, x) >= (w + y, y)))
+    # A tie is the higher Modifier's, so the two answers add to 1; with equal ones it
+    # is the PC's both times. Totals 2 to 22 without a 12 fall in 1, 2 ... 11 ... 1
+    # ways: they tie in 891 of 144 x 144, and a 12 can only add to that.
+    check("first, no tie", goes([2], [0]) + goes([0], [2]), 1)
+    tie = 2 * goes([1], [1]) - 1
+    check("first, the tie", [tie > 891 / 20736, tie < 891 / 20736 + (23 / 144) ** 2], [1, 1])
+    # Four equal rolls and no ties would be 1/2 for the two PCs; a tie only helps.
+    check("first, 2 and 2", 0.5 < goes([1, 1], [1, 1]) < 0.5 + tie, 1)
+    check("first, sides", goes([1, 1, 2, 0], [1, 1, 0]), goes([0, 2, 1, 1], [0, 1, 1]))
+
+    # --- a line-up. Each PC turn takes one enemy Down (10 of 10, sure).
+    def lineup(pcs, first, enemies, **k):
+        r = judge({"kind": "lineup", "pcs": pcs, "first": first, "enemies": enemies, **k})
+        return r["turns"] + r["any"] + [r["damage"]]
+
+    foe = lambda *rolls, health=10, damage=6, **k: {
+        "health": health, "damage": damage, "turn": list(rolls), **k}
+    ten = foe(sure(10))
+    check("lineup, PC first", lineup(1, 1, [ten]), [0, 0, 0])
+    check("lineup, enemy first", lineup(1, 0, [ten]), [1, 1, 6])
+    check("lineup, half and half", lineup(1, 0.5, [ten]), [F(1, 2), F(1, 2), 3])
+    # Two PCs, three enemies, so three places: PC E PC E - E. The enemies' places come
+    # after 1, 2 and 2 PC turns. The first enemy is Down after 1, the second after 2
+    # (it acts only from the first place), the third after 3 (before round 2's).
+    check("places, PCs first", lineup(2, 1, [ten] * 3), [0, F(1, 3), 1, 0, F(1, 3), 1, 8])
+    # "next": the first place goes to the second or the third; then the third.
+    check("next, PCs first", lineup(2, 1, [ten] * 3, next=True), [0, F(1, 2), 1, 0, F(1, 2), 1, 9])
+    # E PC E PC E -: after 0, 1, 2 PC turns, then 2 and 3. The third acts in round 1,
+    # and in round 2 from the first place only.
+    check("places, enemies first", lineup(2, 0, [ten] * 3),
+          [F(1, 3), F(2, 3), F(4, 3), F(1, 3), F(2, 3), 1, 14])
+    # "next": one of three, then the second or the third (1/3 + 1/2), then the third
+    # if it hasn't; in round 2 the third again.
+    check("next, enemies first", lineup(2, 0, [ten] * 3, next=True),
+          [F(1, 3), F(5, 6), 2, F(1, 3), F(5, 6), 1, 19])
+    # A squad in one place: both act, one goes Down, the other acts.
+    rat = {"ticks": 1, "damage": 1, "squad": "a", "turn": [sure(1)]}
+    for flip in (False, True):
+        check("a squad first", lineup(1, 0, [rat] * 2, next=flip), [1, 2, 1, 1, 3])
+        check("a squad second", lineup(1, 1, [rat] * 2, next=flip), [0, 1, 0, 1, 1])
+        # 1 chance in 12 a PC turn: 12 turns, 11 when the PC is first (none with
+        # 1/12). 11.5 x 6, and 3 more on a first turn: 3 x (11/12 + 1)/2.
+        slow = foe(out(12), health=12, once=3)
+        check("lineup, dice", lineup(1, 0.5, [slow], next=flip),
+              [F(23, 2), F(23, 24), 69 + F(23, 8)])
+    # The first roll drops the first enemy; the second is the second enemy's second,
+    # 1 of its 5; the next turn drops it. Enemy places: after 0 and 1 PC turns, then
+    # 1 and 2: the first acts from place 1, the second once, and again from place 1.
+    pair = [foe(sure(5), sure(5), health=5), foe(sure(5), sure(1), health=5)]
+    check("the roll at the same position", lineup(1, 0, pair),
+          [F(1, 2), F(3, 2), F(1, 2), 1, 12])
+
+    refused("no enemy", {"kind": "lineup", "pcs": 1, "first": 1, "enemies": []})
+    refused("an enemy never killed", {"kind": "lineup", "pcs": 1, "first": 1,
+                                      "enemies": [ten, foe(sure(0))]})
+    refused("lists of two lengths", {"kind": "lineup", "pcs": 1, "first": 1,
+                                     "enemies": [ten, pair[0]]})
+    refused("a squad of 3", {"kind": "lineup", "pcs": 1, "first": 1, "enemies": [rat] * 3})
+    refused("a chance over 1", {"kind": "lineup", "pcs": 1, "first": 2, "enemies": [ten]})
+    refused("no PCs", {"kind": "first", "pcs": [], "enemies": [1]})
 
     # --- what must be refused
     refused("kind", {"kind": "odd", "dc": 13})
