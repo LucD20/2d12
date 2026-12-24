@@ -160,7 +160,7 @@ cond("Grabbed", CI("grabbed"), "<p>A creature within its Reach holds you (the on
   { ruleType: "grants", effect: { uuid: uuidOf("conditions", "Vulnerable"), name: "Vulnerable" }, effectValue: { how: "raiseTo", amount: 1 } },
   { ruleType: "coreBehavior", behavior: "heldInReach" }
 ], { ends: { originBecomes: ["down"] }, userIsOrigin: true });
-cond("Blinded", CI("blinded"), "<p>You can't see: for your Sight, everything is Darkness. Every square is Difficult Terrain for you. Creatures you only hear are Hidden to you, and you can't target a creature you don't perceive. Your Rolls are Doomed, except your Saves and the Rolls of [Unsighted] Actions; a skill Check that needs no sight isn't, at the GM's call. Actions with the Area trait still affect the creatures in their area.</p>", [
+cond("Blinded", CI("blinded"), "<p>You can't see: for your Sight, everything is Darkness. Every square is Difficult Terrain for you. Creatures you only hear are Hidden to you, and you can't target a creature you don't perceive. Your Rolls are Doomed, except your Saves and the Rolls of [Unsighted] Actions; a skill Check that needs no sight isn't, at the GM's call. The Saves against your [Save] Actions are Favored. Actions with the Area trait still affect the creatures in their area.</p>", [
   { ruleType: "senses", sight: "cantSee" },
   { ruleType: "limits", allTerrainDifficult: true },
   // v0.0.815 (the book, Chapters 7 and 8): every Roll Doomed but Saves and [Unsighted] Actions

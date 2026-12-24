@@ -107,7 +107,7 @@ When the roll of an Unfailing Action gets a Tier 1, that use doesn't count towar
 
 ### Unsighted
 
-An Unsighted Action doesn't need sight: while you are [[Blinded]], its Rolls aren't Doomed by Blinded. It is still Doomed against a creature that is Hidden to you (see [[Senses]]). Saves need no trait: Blinded never Dooms them. [[Break Free]] is Unsighted.
+An Unsighted Action doesn't need sight: while you are [[Blinded]], its Rolls aren't Doomed by Blinded. It is still Doomed against a creature that is Hidden to you (see [[Senses]]). Your own Saves need no trait: Blinded never Dooms them. [[Break Free]] is Unsighted.
 
 ### Weapon
 

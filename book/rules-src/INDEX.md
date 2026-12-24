@@ -4,15 +4,15 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
-| 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 28.8 | 329 |
+| 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 29.2 | 331 |
 | 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 46.0 | 442 |
-| 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 65.2 | 655 |
+| 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 65.5 | 655 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 15.1 | 248 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 9.5 | 125 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 0.9 | 72 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 8.3 | 131 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 11.3 | 137 |
-| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 46.7 | 292 |
+| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 46.8 | 292 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 9.6 | 167 |
 | 11-folk.md | Folk | folk |  | 4.2 | 97 |
 | 12-paladin.md | Paladin | paladin |  | 1.7 | 62 |
@@ -42,18 +42,18 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 - 137:   ### Attribute DCs
 - 141: ## Saves
 - 149:   ### Save Actions
-- 162: ## Roll Effects
-- 166:   ### Damage on a Card
-- 170:   ### Modifier Damage [Mod]
-- 176:   ### Damage Types
-- 187:   ### Damage Subtypes
-- 198:   ### Resistance, Weakness and Immunity
-- 211:   ### Riders
-- 215: ## Several Targets
-- 238: ## Rounding
-- 244: ## Reading an Action
-- 287:   ### Notation
-- 308:   ### Rules Language
+- 164: ## Roll Effects
+- 168:   ### Damage on a Card
+- 172:   ### Modifier Damage [Mod]
+- 178:   ### Damage Types
+- 189:   ### Damage Subtypes
+- 200:   ### Resistance, Weakness and Immunity
+- 213:   ### Riders
+- 217: ## Several Targets
+- 240: ## Rounding
+- 246: ## Reading an Action
+- 289:   ### Notation
+- 310:   ### Rules Language
 
 ## 02-turns.md: Chapter 2: Turns and Actions
 

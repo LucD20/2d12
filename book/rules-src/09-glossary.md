@@ -28,7 +28,7 @@
 | [[Basic Attack\|**Basic Attack**]] | The Basic Action every PC has: a Strike with the weapon you wield ([V] 1d4! / 1[W] + [Mod] / 1[W] + 1[D] + [Mod]; Critical: [V] 1d10!). Your class adds a line to it; an NPC has its own Basic attacks. |
 | [[Barehanded\|**Barehanded**]] | A weapon property: it can't be disarmed and uses no hand, but needs a free hand. |
 | [[An NPC's Basic attacks\|**Basic attack**]] | An NPC's own attack: 1 AP, At-will. Every NPC has two by default (a melee and a ranged one, or one against each Defense), sharing one At-will count; its Tier 1 deals nothing unless its card says so. |
-| [[Blinded\|**Blinded**]] | You can't see: heard creatures are Hidden to you; your Rolls are Doomed, except Saves and [Unsighted] Actions. |
+| [[Blinded\|**Blinded**]] | You can't see: heard creatures are Hidden to you; your Rolls are Doomed, except Saves and [Unsighted] Actions; the Saves against your [Save] Actions are Favored. |
 | [[Bloodied\|**Bloodied, Strained**]] | You have Vigor damage at least equal to your Vigor (Bloodied), or Resolve damage at least equal to your Resolve (Strained). Bloodied: Steadiness −1, and any creature can pass through your space (Difficult Terrain for it; it can't end there). Strained: Speed −1 (minimum 1). Actions and features use them too. |
 | [[Body, Mind, Appeal and Instinct\|**[Body] Action, [Mind] Action**]] | An Action with the Body or the Mind trait, even when it rolls another Attribute Modifier. |
 | [[Buffs\|**Buff**]] | An effect that modifies another Action, such as the 2 Boons that Feint's Tier 3 gives your next [Strike] Action against its target. |
@@ -46,7 +46,7 @@
 | [[Concealable\|**Concealable**]] | A weapon property: Stealth Checks to hide this weapon on your person are Favored. |
 | [[Cone\|**Cone**]] | An area that starts at one square next to you and widens: a Cone 5 covers squares within 5 of you, straight ahead or on a corner. The number in each square of its figure is how far up and down it reaches there. |
 | [[Corners\|**Corners**]] | You can't cut a solid corner: anything solid, such as a wall, a pillar or an object that fills a square, that reaches the corner point where four squares meet. |
-| [[Cover\|**Cover**]] | How well a target is protected: count the blocked corners of its space (for a larger creature, its least-covered square). 1 Bane (Field) for one, 2 for two; three make the roll Doomed. Cover Banes apply to [Strike] and [Area] Actions. |
+| [[Cover\|**Cover**]] | How well a target is protected: count the blocked corners of its space (for a larger creature, its least-covered square). 1 Bane (Field) for one, 2 for two; three make the roll Doomed. Cover Banes apply to [Strike] and [Area] Actions; against a [Save] Action, Cover helps the target's Save. |
 | [[Crawl\|**Crawl**]] | A Move Action: you move 1 square (1 AP), or 3 squares (2 AP) when your Speed is 5 or higher. It ignores Difficult Terrain. The movement a Prone creature can use. |
 | [[Critical\|**Critical**]] | Doubles on a result that is already Tier 3, a total 20 or more above the DC, or three matching dice on a Favored roll. It adds the Action's Critical row, if it has one; once an encounter, it also raises your Escalation by 1. |
 | [[Daily\|**Daily**]] | Once per Sleep. |

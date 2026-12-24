@@ -976,6 +976,10 @@ export async function useAction(actor, item, opts = {}) {
   };
   // v0.0.493 (Lucas playtest): Demoralize and pure sensory/social Actions ("can see or hear you", no Strike/Weapon/Area/Ranged/Melee/Handle) do not take Cover Banes.
   const covBanesOn = coverBanesApply(item, useTraits);
+  // v0.0.980 (book, Chapter 1, Save Actions): a [Save] Action has no roll to be Doomed, so a target Hidden to you is a modifier of your side, turned
+  // around (its Save is Favored); you Hidden to it can only cancel that, as your other Favored
+  const saveSense = (lv, name, why, uuid = "") => ({ id: `syn:hidden${uuid ? `|${uuid}` : ""}`, name: `${lv === "unsensed" ? "Unsensed" : "Hidden"}${uuid ? ` (${name})` : ""}`, boons: 0, banes: 0, doomed: true, match: true, predicate: `You perceive ${name} as ${lv === "unsensed" ? "Unsensed" : "Hidden"}: ${why}` });
+  const saveSenseYou = (lv, name, why, uuid = "") => ({ id: `syn:hidden-you${uuid ? `|${uuid}` : ""}`, name: `${lv === "hidden" ? "Hidden" : "Unsensed"} to it${uuid ? ` (${name})` : ""}`, boons: 0, banes: 0, favored: true, match: true, predicate: `${name} perceives you as ${lv === "hidden" ? "Hidden" : "Unsensed"}: ${why}` });
   // Several targets: for each creature, its DC, its cover, how you perceive it and it perceives you, and the range to it.
   const perT = [];
   if (multi) {
@@ -1003,11 +1007,11 @@ export async function useAction(actor, item, opts = {}) {
         const pv = perceive(selfToken, tk, { loe: !cov?.noLoE }), seenT = pv.level === "clear" ? "" : pv.level;
         if (seenT === "unsensed") { skipped.push(`${tk.name}: Unsensed`); continue; }
         if (seenT === "obscured") extraMods.push({ id: `syn:obscured|${a.uuid}`, name: `Obscured (${tk.name})`, boons: 0, banes: 1, bb: "field", match: true, predicate: `You perceive ${tk.name} as Obscured: ${pv.why}` });
-        if (seenT === "hidden") { row.doomed = true; row.note.push({ text: "Hidden", cls: "bane" }); }
+        if (seenT === "hidden") { row.doomed = true; row.note.push({ text: "Hidden", cls: "bane" }); if (saveAct) extraMods.push(saveSense("hidden", tk.name, pv.why, a.uuid)); }
         const pm = perceive(tk, selfToken, { loe: !coverBetween(tk, selfToken)?.noLoE }), mineT = pm.level === "clear" ? "" : pm.level;
         const gain = youGain(seenT, mineT);   // v0.0.410 (book, Senses): only when it perceives you worse than you perceive it
         if (gain === "boon") extraMods.push({ id: `syn:obscured-you|${a.uuid}`, name: `Obscured by ${tk.name}`, boons: 1, banes: 0, bb: "field", match: true, predicate: `${tk.name} perceives you as Obscured: ${pm.why}` });
-        if (gain === "favored") { row.favored = true; row.note.push({ text: `${mineT === "hidden" ? "Hidden" : "Unsensed"} to it`, cls: "boon" }); }
+        if (gain === "favored") { row.favored = true; row.note.push({ text: `${mineT === "hidden" ? "Hidden" : "Unsensed"} to it`, cls: "boon" }); if (saveAct) extraMods.push(saveSenseYou(mineT, tk.name, pm.why, a.uuid)); }
       }
       if (bandRange && selfToken && !isAreaAction) {   // v0.0.894: a banded Distance with no weapon (out of range: the warning, not a skip)
         const band = rangeBand(squaresBetween(selfToken, tk), bandRange);
@@ -1060,7 +1064,7 @@ export async function useAction(actor, item, opts = {}) {
     if (!it.area && !senseFree) { const pv = perceive(selfToken, targetToken, { loe: !cov?.noLoE }); seen = pv.level === "clear" ? "" : pv.level; seenWhy = pv.why; }
     else { const pv = perceive(selfToken, targetToken, { loe: !cov?.noLoE }), lv = pv.level === "clear" ? "" : pv.level;   // v0.0.292: an Area ignores Senses (n/a)
       if (lv && lv !== "clear") extraMods.push({ id: `syn:${lv === "obscured" ? "obscured" : "hidden"}-na`, name: lv === "hidden" ? "Hidden" : lv === "unsensed" ? "Unsensed" : "Obscured", boons: 0, banes: 1, ...(lv === "obscured" ? { bb: "field" } : {}), match: false, naWhy: senseFree ? `${basicKey === "hide" ? "Hide" : "Seek"} ignores Senses` : "an Area ignores Senses", predicate: `You perceive ${targetToken.name} as ${lv}` }); }
-    if (seen === "unsensed") dlgWarns.push(`${targetToken.name} is Unsensed: it can't be targeted (the roll is Doomed)`);   // v0.0.453 (R3)
+    if (seen === "unsensed") dlgWarns.push(`${targetToken.name} is Unsensed: it can't be targeted (${saveAct ? "its Save is Favored" : "the roll is Doomed"})`);   // v0.0.453 (R3)
     if (seen === "obscured") extraMods.push({ id: "syn:obscured", name: "Target is Obscured", full: true, boons: 0, banes: 1, bb: "field", match: true, predicate: `You perceive the target as Obscured: ${seenWhy}` });
     if (aimed.length > 1 && !noLoENeeded) {
       for (const tk of aimed.slice(1)) {
@@ -1077,6 +1081,8 @@ export async function useAction(actor, item, opts = {}) {
   }
   if (youGain(seen, mine) === "boon") extraMods.push({ id: "syn:obscured-you", name: "Obscured", full: true, boons: 1, banes: 0, bb: "field", match: true, predicate: `Your target perceives you as Obscured: ${mineWhy || "status"}` });
   const unseenYou = youGain(seen, mine) === "favored";   // v0.0.410 (book, Senses): only when it perceives you worse than you perceive it, never against a creature Hidden to you
+  if (saveAct && !multi && (seen === "hidden" || seen === "unsensed")) extraMods.push(saveSense(seen, targetToken.name, seenWhy));
+  if (saveAct && unseenYou) extraMods.push(saveSenseYou(mine, targetToken?.name ?? "Your target", mineWhy || "status"));
   // v0.0.875 (Lucas, 2026-12-19: "Build with the warning"): a Power or [Spell] Action (no weapon) with a Distance in squares: a target beyond its
   // longest is a warning (the dialog's and a notification), never a block
   if (!wUse && selfToken && targetToken && targetToken !== selfToken && !multi && rollsAtOthers && !isAreaAction && (it.traits.has("power") || it.traits.has("spell"))) {
@@ -1927,6 +1933,7 @@ export async function useAction(actor, item, opts = {}) {
       const cfg = saveActionCfg(actor, item, version, src);
       if (ovData?.echo) cfg.echo = Number(ovData.echo);   // v0.0.952
       cfg.logId = logId;   // v0.0.881 (the Ash Cult report: Save Actions showed "0 (0)"): its damage lines name this use's log line
+      if (!it.area) cfg.noArea = true;   // v0.0.980: its Cover is counted from the user's square (saveRowMods)
       cfg.empOn = stepOf(data.empowered) > 0;   // v0.0.468 (Lucas, checklist v0.0.467: "if I click on empowered on the roll dialog, it doesnt ask"): the dialog's Empowered (the condition's chip or one added by hand)
       cfg.nonlethal = dealsNl;   // v0.0.458: its damage Nonlethal when it has the trait or was switched to it
       if (nlSwitched) { cfg.boon = (Number(cfg.boon) || 0) + 1; cfg.nlSwitched = true; }   // the switch: every creature gains 1 Boon on its Save (book, Chapter 4)

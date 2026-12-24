@@ -5,7 +5,7 @@ Unless a card says otherwise, the same condition doesn't stack: if a creature ga
 
 ### Blinded
 
-Your Sight perceives nothing, and no Sight Sense helps: you perceive creatures only with your other senses (see [[Senses]]). Every square is [[Difficult Terrain]] for you. **Your Rolls are Doomed**, except your Saves and the Rolls of [[Unsighted]] Actions. A skill Check that needs no sight, such as listening at a door, isn't Doomed: the GM says which.
+Your Sight perceives nothing, and no Sight Sense helps: you perceive creatures only with your other senses (see [[Senses]]). Every square is [[Difficult Terrain]] for you. **Your Rolls are Doomed**, except your Saves and the Rolls of [[Unsighted]] Actions. The Saves against your [Save] Actions are Favored (see [[Save Actions]]). A skill Check that needs no sight, such as listening at a door, isn't Doomed: the GM says which.
 
 ### Daunted
 

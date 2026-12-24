@@ -6,6 +6,15 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n980-save-senses · v0.0.980 · Your Senses and Cover on a [Save] Action with a target
+Setup: **Tirza (level 1)**, an **Orc Warrior** 3 squares from her and a **Goblin Sneak**; **Kaela (level 1)** for the area.
+Do: Use Hexing Stare on the orc while it is Clear, Obscured, Hidden or Unsensed to her, then while she is Hidden to it, both are Obscured, or she is Blinded.
+Expect: Its Save has nothing, 1 Boon, Favored, a warning, nothing, 1 Boon, Favored, in the window and on the card.
+Do: Put a wall that blocks two corners between them.
+Expect: Its Save has 2 Boons.
+Do: Place Blood Bloom on an Obscured orc and a Hidden goblin, then again with Kaela Blinded.
+Expect: Nothing the first time; both Saves are Favored the second.
+
 ### n979-npc-ranks · v0.0.979 · An NPC's hands and ranks, and who knows a spell
 Setup: **Orc Warrior**, **Ash Priest**, **Ash Acolyte**, **Kaela (level 1)** and **Aveline (level 1)**.
 Do: Put the Orc's Spear, then its Handaxe, in the off hand and make a Strike.

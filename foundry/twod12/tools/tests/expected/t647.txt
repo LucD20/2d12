@@ -20,6 +20,6 @@ Goblin, 1 Bane by hand: Goblin 2/0
 --- your own rule against one target alone (Heckle's: the target is its origin)
 its line: Actor.Goblin|heck:0 | the target's side: false
 against the Goblin: Nari 0/0, Lonny 2/0, Goblin 1/0
-whose side: cover theirs, cover|Actor.Lonny theirs, obscured|Actor.Lonny theirs, areaplace yours, atwill yours, flanking|Actor.Lonny yours
+whose side: cover theirs, cover|Actor.Lonny theirs, obscured|Actor.Lonny yours, areaplace yours, atwill yours, flanking|Actor.Lonny yours
 another creature targeted later gets what counts for all: 1/0 | the one named: 2/0 favored | none left for it: 0/0
 the window, the card and a quick use agree: in every case

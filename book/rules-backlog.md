@@ -35,11 +35,12 @@ Why, with the numbers: `book/ruler/stop-1.md`.
 - [x] **(book: Chapter 14 "Pricing what a creature adds")** **Damage in a fight:** a Standard 26 (was 42), an Elite 58 (was 85). The same extra damage raises their CV more. A Minion's 7 and a Grunt's 21 stay; no creature's CV changes, going forward only.
 - [ ] **The Grunt's 21 is close to the Standard's 26 now.** The Ruler gives a Grunt 4 to 8 when it is killed first. Look again after a fight that kills one late.
 
-## SENSES AND [SAVE] ACTIONS WITH A TARGET (Lucas, 2026-12-24; discussion, nothing in the book or Foundry)
+## SENSES AND [SAVE] ACTIONS WITH A TARGET (Lucas, 2026-12-24; in the book and in Foundry, v0.0.980)
 
-- [ ] **DECIDED (Lucas, 2026-12-24: "Yes, log it as decided"), not written: Senses count on a [Save] Action that targets a creature.** Obscured to you: 1 Boon on its Save. Hidden to you, or you are Blinded: its Save is Favored. Unsensed: you can't target it. An [Area] Action still ignores Senses (Lucas: "Area effects aren't supposed to be affected by it, but saves targeting specific creature is"). Reverses the book audit's question 24 (2026-11-18, a default).
-- [ ] **To apply it:** Chapter 1, Save Actions: drop "Your Senses don't change a [Save] Action" (its "Your side" rule then does the work) and say [Area] ignores Senses. Then Foundry: the Save's Boon and Favored from Senses. Claude's reading, to confirm: Blinded makes the Saves against your [Area] Actions Favored too, as it is a condition on you.
-- [ ] **Beside it:** Chapter 3 says Cover's Banes apply to [Strike] and [Area] Actions; Chapter 1 also counts Cover for a [Save] Action with no area. One of them needs the other's words.
+- [x] **(book and Foundry v0.0.980)** DECIDED (Lucas, 2026-12-24: "Yes, log it as decided"): **Senses count on a [Save] Action that targets a creature.** Obscured to you: 1 Boon on its Save. Hidden to you, or you are Blinded: its Save is Favored. Unsensed: you can't target it. An [Area] Action still ignores Senses (Lucas: "Area effects aren't supposed to be affected by it, but saves targeting specific creature is"). Reverses the book audit's question 24 (2026-11-18, a default).
+- [x] **(book and Foundry v0.0.980)** Written in Chapter 1 (Save Actions), Chapter 3 (Senses), Chapter 8 (Blinded), the glossary. It works through "Your side", so a Boon of yours cancels Obscured's Bane first, and the Boon on the Save has no name.
+- [ ] **To confirm (Claude's reading, written as this):** while you are Blinded, the Saves against your [Area] Actions are Favored too; an [Unsighted] one isn't.
+- [x] **(book and Foundry v0.0.980)** Cover on a [Save] Action with no area: Chapter 3 now says what Chapter 1 said (Cover helps the target's Save, from your square). Foundry never counted it.
 
 ## THE WITCH: FRAYS OF SLEEP AND A HEX PAYOFF (Lucas, 2026-12-24, after his new playtest; discussion, nothing in the book or Foundry)
 

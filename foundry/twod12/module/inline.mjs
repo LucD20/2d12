@@ -8,7 +8,7 @@ import { BASIC_ACTIONS } from "./basic-data.mjs";
 import { releaseOptions, regripPrompt } from "./hands.mjs";
 import { saveDcOf, chipTraits } from "./rollsource.mjs";
 import { rollSourceFor } from "./hooks.mjs";   // v0.0.874: the DC and Modifier of an always-Signature Action (Combat Hallmark)
-import { coverFromPoint } from "./cover.mjs";
+import { coverFromPoint, coverBetween } from "./cover.mjs";
 import { TWOD12, unconsciousDoom, doomStatus, cardVars, cardHead, prettyDamage, poolIcon, dtypeIcon } from "./config.mjs";
 import { wentTo } from "./util.mjs";   // v0.0.916: who a chip went to
 import { performCheck, performMultiCheck, checkHtml, esc, sgn, showDice, combineRolls, rollModeData } from "./roll.mjs";
@@ -32,7 +32,7 @@ import { squaresBetween } from "./distance.mjs";
 import { areaShape, areaWords } from "./linearea.mjs";
 import { evalExpr } from "./refs.mjs";
 import { resolve } from "./formula.mjs";
-import { ignoredBy, adjustCover } from "./automation.mjs";
+import { ignoredBy, adjustCover, coverIgnored, coverLoweredOn } from "./automation.mjs";
 
 /** Split on a separator that is not inside brackets, parentheses, braces or quotes. */
 export function splitTop(str, sep) {
@@ -1569,7 +1569,7 @@ export function saveActionCfg(actor, item, version, src) {
 }
 
 /** v0.0.747: the Save Action a Save card's row turns the saver's rules around against: its traits and its user. */
-const saveUse = cfg => { let user = null; try { const d = cfg?.actorUuid ? fromUuidSync(cfg.actorUuid) : null; user = d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { /* none */ } return { actionTraits: cfg?.actionTraits ?? [], user }; };
+const saveUse = cfg => { let user = null; try { const d = cfg?.actorUuid ? fromUuidSync(cfg.actorUuid) : null; user = d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { /* none */ } return { actionTraits: cfg?.actionTraits ?? [], user, noArea: !!cfg?.noArea }; };
 /** v0.0.419: the token ids that give no Cover against the area: its creatures (the targets) and the creature using the Action. */
 const areaIds = (targets, actorUuid = "") => {
   const ids = (targets ?? []).map(t => String(t.uuid ?? "").split(".").pop()).filter(Boolean);
@@ -1591,10 +1591,14 @@ export function saveRowMods(tokenDoc, point, exclude = [], use = {}) {
     out.why.push(m.bb || m.favored || m.doomed ? `${m.name}: ${bits.join(", ")}` : m.name); out.mods.push(m);   // v0.0.780 (Lucas, Q5): "Prone: 1 Bane (Field)"
   }
   try {
-    if (point && tokenDoc?.object && canvas?.grid) {
+    // v0.0.980 (book, Chapter 1, Save Actions: "from your square when the Action has no area"): the user's own square, with what lowers or ignores
+    // Cover for its Actions (use.noArea: only an Action's own Saves, never a Save a card or a zone asks for)
+    const from = !point && use.noArea && a && use.user && a !== use.user ? use.user.getActiveTokens?.()[0] ?? null : null, tr = new Set(use.actionTraits ?? []);
+    if ((point || from) && tokenDoc?.object && canvas?.grid) {
       // v0.0.419 (book, Chapter 3, Cover against an area): the creatures inside the area (the Save's creatures) never give Cover against it
-      const c0 = coverFromPoint(point, tokenDoc.object, { exclude });   // counted from the center of the area (its Point of Origin)
-      const c = adjustCover(c0, { higher: a ? ignoredBy(a, "coverHigher", new Set()).length : 0 });
+      const c0 = from ? coverBetween(from, tokenDoc.object) : coverFromPoint(point, tokenDoc.object, { exclude });   // counted from the center of the area (its Point of Origin)
+      const c1 = adjustCover(c0, { ...(from ? { lower: ignoredBy(use.user, "coverLower", tr).length + coverLoweredOn(a, use.user, tr).length } : {}), higher: a ? ignoredBy(a, "coverHigher", new Set()).length : 0 });
+      const c = from && c1?.banes && coverIgnored(use.user, ["", "low", "medium", "high"][c1.banes] ?? "", tr).length ? null : c1;
       if (c?.level >= 3 && !c.noLoE) { out.favored = true; out.why.push(`${c.label}: Favored`); out.mods.push({ id: "syn:save:cover", name: c.label, boons: 0, banes: 0, favored: true, match: true }); }
       else if (c?.level > 0 && !c.noLoE) { const n = Math.min(2, c.level); out.boon += n; out.why.push(`${c.label}: ${bbAmount(n, "field", "Boon")}`); out.mods.push({ id: "syn:save:cover", name: c.label, boons: n, banes: 0, bb: "field", match: true }); }
     }

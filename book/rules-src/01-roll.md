@@ -157,7 +157,9 @@ A [Save] Action has no Critical for you (a target's own Save can be one: see [[S
 - **Your side.** Your own Boons and your own Favored don't apply, except to cancel Banes and Doomed. After cancelling your Boons and Banes as for a roll, each Bane you have left gives every target **1 Boon** on its Save (no name; at most 4, as always), and if your roll would be Doomed, their Saves are Favored.
 - **The target's side.** Effects on the target's Saves apply as usual. Effects on rolls against the target apply turned around: each Boon is 1 Bane on its Save and each Bane 1 Boon; Favored against it is Doomed on its Save, and Doomed is Favored. **Cover** gives it Field Boons (1 for Low cover, 2 for Medium), and **High cover makes its Save Favored**, counted from the center of the area's Point of Origin to the target (from your square when the Action has no area).
 
-Your [[Senses]] don't change a [Save] Action: the target rolls, so a target that is Obscured or Hidden to you adds no Bane to its Save.
+How you perceive a target counts on **your side** (see [[Senses]]). If it is Obscured to you, your 1 Bane (Field) becomes 1 Boon on its Save, unless a Boon of yours cancels it. If it is Hidden to you, its Save is Favored. You can't target it if it is Unsensed. An Action with an [[Area]] ignores Senses, so none of this changes the Saves against it.
+
+While you are [[Blinded]], the Saves against your [Save] Actions are Favored, with or without an area, unless the Action is [[Unsighted]]: Blinded is a condition on you, not a matter of how you perceive one target.
 
 ## Roll Effects
 

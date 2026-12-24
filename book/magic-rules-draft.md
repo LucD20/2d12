@@ -71,7 +71,7 @@ Each Path has a usual damage and a usual condition; any spell can use another. [
 - **Nothing counters a casting.** A counterspell is a Talent. [99] **[write]**
 - **[Ranged] and [Melee].** A spell follows the ranged rules only if its card has [Ranged]. With neither trait it is cast freely while you are Engaged. Neither needs a weapon. [77, 108] **[in]**
 - **Range bands.** A spell meant to reach far prints three numbers, usually **6 / 12 / 18**. One number is a normal range only. [138] **[in]**
-- **Save spells follow Chapter 1.** The DC is your Power DC and doesn't move. Your own Boons don't apply; each Bane you have left gives every target 1 Boon on its Save; if your roll would be Doomed, their Saves are Favored. Your Senses don't change it. **[in: 1]** It replaces 88 and 100. [148]
+- **Save spells follow Chapter 1.** The DC is your Power DC and doesn't move. Your own Boons don't apply; each Bane you have left gives every target 1 Boon on its Save; if your roll would be Doomed, their Saves are Favored. Your Senses count when the spell has no area (Lucas, 2026-12-24). **[in: 1]** It replaces 88 and 100. [148]
 - **An [Area] ignores Senses.** [109] **[in: 3, 7]**
 - **Armor** is Chapter 15's **Draining**. Medium: 1 less starting Surge (never below 0). Heavy: the same, and your first spell on each of your turns costs 1 more Surge. A Reaction spell, a Sustain and a stretch cost nothing extra. [80, 89, 100] **[in: 15]**, but for the last sentence. Only in encounters. [100] **[write]**
 

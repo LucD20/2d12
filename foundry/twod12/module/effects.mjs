@@ -283,16 +283,16 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
 }
 
 /** The map's modifiers that are about one target, not about you (rollinput.mjs: that creature's box); with several targets their ids name it ("syn:cover|<actor uuid>"). */
-export const ONE_TARGET_SYN = new Set(["cover", "obscured", "obscured-you", "range", "long", "engaged-target", "flanking", "hidden-na", "obscured-na"]);
+export const ONE_TARGET_SYN = new Set(["cover", "obscured", "obscured-you", "range", "long", "engaged-target", "flanking", "hidden", "hidden-you", "hidden-na", "obscured-na"]);
 const synKind = id => (String(id).startsWith("syn:") ? String(id).slice(4).split("|")[0] : "");
 /**
  * v0.0.962 (book, Chapter 1, Save Actions): is this modifier of a roll the target's side? Its Cover and its "rolls against them" rules change only its
- * own Save (saveTurnAround, saveRowMods add them there), and a creature Obscured to you adds nothing. The rest is yours, one target's or everyone's
+ * own Save (saveTurnAround, saveRowMods add them there), and v0.0.980 (Lucas: "saves targeting specific creature is"): how you perceive it is yours, turned around as your other Banes. The rest is yours, one target's or everyone's
  * (a rule of yours that asks about the target, Flanking, range).
  */
 export function theirSideOfSave(actor, id) {
   const k = synKind(id);
-  if (k) return k === "cover" || k === "obscured";
+  if (k) return k === "cover";
   const [owner, rest] = String(id).includes("|") ? String(id).split("|") : [null, String(id)];
   if (!owner) return false;
   const [eid, idx] = rest.split(":"), find = a => allEffects(a).find(e => e.id === eid) ?? a?.effects?.get?.(eid) ?? null;
