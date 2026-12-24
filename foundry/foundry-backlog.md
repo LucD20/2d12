@@ -15,7 +15,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.973)** **Follow-Through and Hammer Then Beak:** its two Basic Attacks never count (Lucas: "No, never"); no line, no button.
 - [x] **(v0.0.976)** **Quick Study** (Human) automated: a free Assess, then on a Tier 2 or 3 the next Action this turn against that creature rolls vs. its lowest Defense. Lucas approved the one addition ("Add lowest Defense"): `rollChoice` takes `defense: "lowest"`.
 - [x] **(v0.0.974)** **Woven:** "should have a mark on your token AND in the situational tab, so you know you are holding it and people know it as well."
-- [ ] **The Assess window and card:** a mockup first. "Other" uses up one of the learned groups; the player asks and the GM answers.
+- [ ] **The Assess window and card:** the mockup is made (`foundry/mockups/assess/`, layouts A and B) and waits for Lucas. "Other" uses up one of the learned groups; the player asks and the GM answers.
 - [ ] **NPCs:** Hands (one-hand and off-hand Banes); Paths and Schools, for flavor and to identify their spells.
 - [ ] **Rules text (book first):** Riled loses "Its twin, for Body and Instinct, is Winded."; Dwarves don't take Bulky from Heavy armor (only Bulky).
 - [ ] **Pyre Burst used twice:** Lucas retests; nothing changed. **Fault Line's strength:** still discussed.
