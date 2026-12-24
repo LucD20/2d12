@@ -5,6 +5,11 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## SENSES AND [SAVE] ACTIONS WITH A TARGET (Lucas, 2026-12-24; discussion, nothing in the book or Foundry)
+
+- [ ] **Senses should count on a [Save] Action that targets a creature; an [Area] one still ignores them** (Lucas: "she is still targeting a creature. Area effects aren't supposed to be affected by it, but saves targeting specific creature is"). Reverses the book audit's question 24 (2026-11-18, a default). Claude's proposal, waiting for his yes: drop Chapter 1's "Your Senses don't change a [Save] Action"; its "Your side" rule then gives Obscured: 1 Boon on the Save; Hidden, or you Blinded: the Save is Favored. Foundry follows.
+- [ ] **Beside it:** Chapter 3 says Cover's Banes apply to [Strike] and [Area] Actions; Chapter 1 also counts Cover for a [Save] Action with no area. One of them needs the other's words.
+
 ## THE WITCH: FRAYS OF SLEEP AND A HEX PAYOFF (Lucas, 2026-12-24, after his new playtest; discussion, nothing in the book or Foundry)
 
 - [ ] **Frays of Sleep, for another pass:** Tiers 1 and 2's "[Strike] Actions deal 1d6 less damage" become **3 less** (Lucas: "-3 damage is better, this you can save for another pass"). Why: 1d6 can take a full 6 off each hit; 3 keeps nearly the same average, with no die to roll on every Strike. The card: `cards/stage0/witch.json`; then Chapter 10 and Foundry.
