@@ -5,6 +5,10 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## ENGAGED AND FLANKING THROUGH A WALL (Claude, 2026-12-24, from the SIM's walls; a question for Lucas)
+
+- [ ] **Does a wall between two adjacent creatures stop Engaged and Flanking?** Chapter 3 names no wall: Engaged is "adjacent to an enemy", threatening is range and a usable Basic Attack. As written, an archer is Doomed by an orc on the other side of a wall that neither can strike through. Proposed: both need Line of Effect. The SIM and Foundry follow the text as written until he answers.
+
 ## CHAPTER 14 AFTER THE RULER'S STOP 1 (Lucas, 2026-12-24: "Apply all three"; Foundry v0.0.970)
 
 Why, with the numbers: `book/ruler/stop-1.md`.

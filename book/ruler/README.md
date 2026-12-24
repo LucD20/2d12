@@ -51,6 +51,8 @@ The new Ruler, built pack by pack. Whole distributions, never averages.
 - **`node book/ruler/cli.mjs facts`**: what the logs say: Tiers seen and expected, damage and movement a turn, creatures caught by an Area, each fight beside its score and its count. A new log goes into `logs/`, then into `exact/logs.json`.
 - **`stop-1.md`**: what follows from it for Chapter 14, for Lucas to decide, and the forecasts of the next fights.
 - **After any change:** `node book/ruler/check/lineup.mjs` (5 seconds).
+- **A log's map in the SIM:** `node book/ruler/sim/logreader.mjs fight.json --map out.txt` writes the thin walls too (`;wall x0 y0 x1 y1 ms`; `map.mjs`): they block Line of Effect, steps, corners and Forced Movement. Checked by `node book/ruler/check/walls.mjs` (10 seconds) on The Burnt Chapel.
+- **Still open there:** a creature that began in Difficult Terrain gets no start square. A Burst isn't placed on a corner that touches a thin wall. On maps without thin walls, an area's Point of Origin isn't checked for Line of Effect from its user.
 
 ## Creatures, encounters and logs (`core/`, 2026-12-01)
 

@@ -60,7 +60,7 @@ tr.out td { opacity: .45; } tr.act td { background: var(--now); }
 #log .cur { background: var(--now); border-left-color: var(--gold); }
 #log .past { color: var(--dim); }
 .zone { fill: var(--zonec); stroke: var(--zones); stroke-width: 1; } .areaflash { fill: var(--t2); opacity: .32; } .areaflash.ok { fill: var(--heal); }
-.good { color: var(--heal); font-weight: 600; } .wall { fill: var(--wallc); } .rough { fill: var(--roughc); }
+.good { color: var(--heal); font-weight: 600; } .wall { fill: var(--wallc); } .thinwall { stroke: var(--wallc); stroke-width: 5; stroke-linecap: round; fill: none; } .rough { fill: var(--roughc); }
 .T1 { color: var(--t1); } .T2 { color: var(--t2); } .T3 { color: var(--t3); } .rxn { font-style: italic; }
 .legend { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 8px 12px; color: var(--dim); font-size: 12px; border-top: 1px solid var(--line); }
 .legend span { margin-right: 12px; white-space: nowrap; }
@@ -167,7 +167,7 @@ function drawMap() {
   const W = (box.x1 - box.x0 + 1) * CELL, H = (box.y1 - box.y0 + 1) * CELL;
   m.setAttribute("viewBox", `0 0 ${W} ${H}`);
   for (let x = 0; x <= box.x1 - box.x0; x++) for (let y = 0; y <= box.y1 - box.y0; y++) el("rect", { class: "cell", x: x * CELL, y: y * CELL, width: CELL, height: CELL }, m);
-  const g0 = fight.log[0].grid; if (g0) { for (const [x, y] of g0.rough) { const [a, b] = px([x, y]); el("rect", { class: "rough", x: a - CELL / 2, y: b - CELL / 2, width: CELL, height: CELL }, m); } for (const [x, y] of g0.walls) { const [a, b] = px([x, y]); el("rect", { class: "wall", x: a - CELL / 2, y: b - CELL / 2, width: CELL, height: CELL }, m); } }
+  const g0 = fight.log[0].grid; if (g0) { for (const [x, y] of g0.rough) { const [a, b] = px([x, y]); el("rect", { class: "rough", x: a - CELL / 2, y: b - CELL / 2, width: CELL, height: CELL }, m); } for (const [x, y] of g0.walls) { const [a, b] = px([x, y]); el("rect", { class: "wall", x: a - CELL / 2, y: b - CELL / 2, width: CELL, height: CELL }, m); } for (const [x0, y0, x1, y1] of g0.edges ?? []) el("polyline", { class: "thinwall", points: [[x0, y0], [x1, y1]].map(([x, y]) => px([x - 0.5, y - 0.5]).join(",")).join(" ") }, m); }
   m._zones = el("g", {}, m);
   const trail = el("g", {}, m); m._trail = trail;
   fight.log[0].creatures.forEach((c, i) => {
