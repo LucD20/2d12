@@ -1,0 +1,13 @@
+# The fights' logs
+
+Foundry's Encounter Log archives, exported from Lucas's worlds and added with his yes (2026-12-24). The write-ups are `book/playtest-NN.md`. Read one with `node book/ruler/sim/logreader.mjs book/ruler/logs/playtest-28.json`.
+
+| File | Played on | Squares | Notes |
+|---|---|---|---|
+| playtest-24.json | v0.0.606 | no | 2 damage to Durgan in round 2 names no attacker |
+| playtest-25.json | v0.0.630 | no | |
+| playtest-26.json | v0.0.686 | no | Kaela's 8 on Durgan is an ally's hit; the second fight (one Orc Warrior) is not a playtest: leave it out |
+| playtest-27.json | v0.0.690 | no | A Grave Wisp's 10 on the Ogre is an ally's hit; two hits on Durgan (5 and 3) name no attacker |
+| playtest-28.json | v0.0.702 | no | The second fight (the Ogre alone, one turn) is not a playtest: leave it out |
+
+Each file is a list of fights, the newest first. Squares are in the log from v0.0.712, the map from v0.0.757.

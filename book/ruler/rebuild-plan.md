@@ -82,7 +82,7 @@ If time runs short, cut from the bottom. Packs 1 to 5 stand without a SIM. Never
 - **14 usable fights** (19 since playtest 13), all level 1 with four PCs and one player. They averaged 5 points under the score; the true gap is probably between 16 under and 6 over, or wider, since one person played them all. They can't give the Elite, Grunt or Minion a weight: two Elites have been played (the Ogre Chieftain in most, the Ash Templar in one), always with smaller creatures beside them.
 - **Single rolls are stronger evidence.** 400 rolls place a Tier's share within about 5 points.
 - **The wording:** "not contradicted", with the size of error that would not show. Never "validated".
-- **Before pack 5:** the JSON of any fight still in his Encounter Log's archive. The repository holds none. Each world keeps its own last 5, since v0.0.488. Received and checked 2026-12-24: playtests 24 to 28 (totals match the write-ups; no squares, those start at v0.0.712). Still to come: 29 and the two Ash Cult fights.
+- **Before pack 5:** the JSON of any fight still in his Encounter Log's archive. They are kept in `book/ruler/logs/`. Each world keeps its own last 5, since v0.0.488. Received and checked 2026-12-24: playtests 24 to 28 (totals match the write-ups; no squares, those start at v0.0.712). Still to come: 29 and the two Ash Cult fights.
 - **From now on:** the JSON of each fight, and the forecast written down before he plays. No special fights are needed; if he wants two, an Elite with one Standard, and a fight with three PCs.
 
 ## 7. Decisions for Lucas
