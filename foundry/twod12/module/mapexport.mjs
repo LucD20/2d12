@@ -2,7 +2,7 @@
 // with the Encounter Log's archive and its JSON export, so a table fight can be read and replayed with its walls. One character a square:
 // "#" a wall or a solid Tile that fills the square, "~" Difficult Terrain, "." open ground, with a border of "#" (as the SIM's maps have).
 // A wall drawn along a grid line (between two squares) can't be a "#" square: it is kept in `walls` (segments in squares, from the scene's
-// top-left corner), which the SIM can read later. Square grids only: a gridless or hex scene exports no map.
+// top-left corner, then "m" when it stops movement, "s" when it blocks sight, or "ms"; since v0.0.972). Square grids only: a gridless or hex scene exports no map.
 
 /** Pure: distance from point (px, py) to segment (x0, y0)-(x1, y1). */
 export function segDist(px, py, x0, y0, x1, y1) {
@@ -14,28 +14,31 @@ export function segDist(px, py, x0, y0, x1, y1) {
 export const FILL = 0.45;
 
 /**
- * Pure: the map as text. cols, rows: the scene's size in squares; walls: [[x0, y0, x1, y1]] in squares from the scene's top-left corner;
+ * Pure: the map as text. cols, rows: the scene's size in squares; walls: [[x0, y0, x1, y1, stops]] in squares from the scene's top-left corner (stops: "m", "s" or "ms"; none: "m");
  * solid, difficult: Sets of "c,r" (column, row from 0). Returns { cols, rows, grid: [string], walls }, grid with its border.
  */
 export function mapText({ cols, rows, walls = [], solid = new Set(), difficult = new Set() } = {}) {
   cols = Math.max(0, Math.floor(Number(cols) || 0)); rows = Math.max(0, Math.floor(Number(rows) || 0));
-  const out = [];
+  const out = [], stops = walls.filter(w => (w[4] ?? "m").includes("m"));   // a wall that only blocks sight fills no square
   for (let r = 0; r < rows; r++) {
     let line = "";
     for (let c = 0; c < cols; c++) {
       const k = `${c},${r}`, cx = c + 0.5, cy = r + 0.5;
-      const wall = solid.has(k) || walls.some(w => segDist(cx, cy, w[0], w[1], w[2], w[3]) < FILL);
+      const wall = solid.has(k) || stops.some(w => segDist(cx, cy, w[0], w[1], w[2], w[3]) < FILL);
       line += wall ? "#" : difficult.has(k) ? "~" : ".";
     }
     out.push(`#${line}#`);
   }
   const edge = "#".repeat(cols + 2);
   const round = n => Math.round(n * 100) / 100;
-  return { cols, rows, grid: rows ? [edge, ...out, edge] : [], walls: walls.map(w => w.map(round)) };
+  return { cols, rows, grid: rows ? [edge, ...out, edge] : [], walls: walls.map(w => w.map(n => (typeof n === "number" ? round(n) : n))) };
 }
 
 /** Pure: the SIM's map file (book/ruler/maps/NAME.txt): a title line, then the grid. */
 export const mapFile = (map, title = "Exported map") => (map?.grid?.length ? [`; ${title}`, ...map.grid].join("\n") + "\n" : "");
+
+/** True when a wall blocks sight: it does by its settings, and it isn't an open door (corners.mjs movementWall, for sight). */
+export const sightWall = d => (d?.sight ?? 1) !== (globalThis.CONST?.WALL_SENSE_TYPES?.NONE ?? 0) && !(Number(d?.door) > 0 && d.ds === (globalThis.CONST?.WALL_DOOR_STATES?.OPEN ?? 1));
 
 /* ------------------------------------------------------------------ the canvas (not pure: Foundry only) */
 let last = null;
@@ -53,7 +56,7 @@ export async function sceneMap(scene = globalThis.canvas?.scene) {
     const { movementWall, solidTile } = await import("./corners.mjs");
     const toSq = (x, y) => [(x - x0) / size, (y - y0) / size];
     const walls = [];
-    for (const w of cv.walls?.placeables ?? []) { const d = w.document ?? w, c = d.c; if (c?.length === 4 && movementWall(d)) walls.push([...toSq(c[0], c[1]), ...toSq(c[2], c[3])]); }
+    for (const w of cv.walls?.placeables ?? []) { const d = w.document ?? w, c = d.c; const stops = `${movementWall(d) ? "m" : ""}${sightWall(d) ? "s" : ""}`; if (c?.length === 4 && stops) walls.push([...toSq(c[0], c[1]), ...toSq(c[2], c[3]), stops]); }
     const solid = new Set();
     for (const t of cv.tiles?.placeables ?? []) {
       const d = t.document ?? t; if (!solidTile(d)) continue;

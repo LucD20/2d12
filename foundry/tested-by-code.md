@@ -6,6 +6,15 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n972-log-facts · v0.0.972 · The log keeps the map and how each creature stood
+Setup: **Sylwen (level 1)** and a Prone **Orc Warrior** 5 squares away, behind a wall that gives it Cover. The combat isn't linked to a scene.
+Do: Shoot the orc.
+Expect: The Action's line has both squares, the distance, the Cover, Prone, and what gave each Boon and Bane.
+Do: End the orc's Prone.
+Expect: The log says "Orc Warrior: Prone ends".
+Do: Raise a wall, then end the encounter.
+Expect: The archive has the map at the start, the map at the end and the system's version.
+
 ### n970-minions-whole · v0.0.970 · Every Minion counts its whole CV
 Setup: The Encounter Builder with 4 PCs.
 Do: Add 8 Goblin Sneaks.

@@ -38,7 +38,7 @@ check("an empty map is left out", !("map" in JSON.parse(E.exportJson(log, [], { 
 
 console.log("--- wired: the archive, the copied JSON and the preview carry it");
 const el = src("module/enclog.mjs");
-check("the archive reads the map when the fight ends, and keeps an earlier one", /const mapP = combatMap\(combat\)/.test(el) && /\(await mapP\) \?\? existing\?\.map/.test(el));
+check("the archive reads the map when the fight ends, and keeps an earlier one", /mapP = combatMap\(combat\)/.test(el) && /\(await mapP\) \?\? existing\?\.map/.test(el));
 check("Copy JSON passes the archive's map or the live one", /map: isArch \? \(combatOrArchive\.map \?\? null\) : await combatMap\(combatOrArchive\)/.test(el));
 check("the preview passes it too", /map: src\.archive\?\.map \?\? \(src\.isLive \? await combatMap\(src\.combat\) : null\)/.test(el));
 check("only the fight's own scene, when it is on the canvas", /if \(!sc \|\| globalThis\.canvas\?\.scene\?\.id !== sc\.id\) return null;/.test(el));

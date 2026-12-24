@@ -8,7 +8,7 @@ import { scoreBand } from "./roundrules.mjs";   // v0.0.600: the bands' edges, o
 import { turnApOf } from "./ticker.mjs";   // v0.0.643: the AP a turn began with
 import { sceneMap } from "./mapexport.mjs";
 import { TWOD12, effectiveFrequency } from "./config.mjs";   // v0.0.859: an Action's card in words (its traits, Frequency, weapon)   // v0.0.757: the fight's map, kept with the archive and the JSON (the log reader)
-const F = "twod12", SOCKET = "system.twod12", FLAG = "enclog", LINES = "encl", ABBR = "enclogAbbr", SNAP = "encSnap", ARCHIVE = "encArchive";
+const F = "twod12", SOCKET = "system.twod12", FLAG = "enclog", LINES = "encl", ABBR = "enclogAbbr", SNAP = "encSnap", ARCHIVE = "encArchive", STARTMAP = "encMap";
 const MAX_ARCHIVE = 5;
 
 /**
@@ -146,7 +146,7 @@ export function lineText(e, nm = r => r?.name ?? "?", an = n => n) {
       return `${tgt} takes ${d.text}${red}${d.ally ? " (ally)" : ""}${extraNote}${exNote}${igNote}`;
     }
     case "heal": return `${nm(d.target ?? e.who)} heals ${d.n}${d.rp ? ` (${d.rp} RP)` : ""}`;
-    case "cond": return d.zone ? `${nm(e.who)} is in ${cleanEffectName(d.name)} (a Zone)` : `${nm(e.who)}: ${cleanEffectName(d.name)}`;
+    case "cond": return d.end ? `${nm(e.who)}: ${cleanEffectName(d.name)} ends` : d.zone ? `${nm(e.who)} is in ${cleanEffectName(d.name)} (a Zone)` : `${nm(e.who)}: ${cleanEffectName(d.name)}`;
     case "state": return d.line ? `${nm(e.who)}, ${d.state}: ${d.cardLine}` : `${nm(e.who)} becomes ${d.state}${d.by ? ` (${d.by})` : ""}${d.cardLine ? ` · ${d.cardLine}` : ""}`;   // v0.0.582: a card's line
     case "rx": return `${nm(e.who)} ${d.outcome === "used" ? "uses" : d.outcome === "skipped" ? "skipped" : "passed"} ${an(d.action)}${d.trigger ? ` on ${d.trigger}` : ""}${d.detail ? ` (${d.detail})` : ""}`;
     case "block": return `${nm(e.who)}'s ${d.mode || "movement"} is blocked${d.by ? ` by ${d.by}` : ""}`;
@@ -556,17 +556,18 @@ export function exportAnalysis(log, creatures = [], { title = "Encounter", outco
   return lines.join("\n").trim();
 }
 
-export function exportJson(log, creatures = [], { title = "Encounter", outcome = "", map = null } = {}) {
+export function exportJson(log, creatures = [], { title = "Encounter", outcome = "", map = null, mapStart = null, version = "" } = {}) {
   const st = computeEncounterStats(log, creatures);
   return JSON.stringify({
-    version: game?.system?.version ?? "0.0.488",
+    version: version || (game?.system?.version ?? "0.0.488"),   // v0.0.972: an archived fight's own
     title, outcome, rounds: st.rounds,
     party: st.party, enemies: st.enemies, difficulty: st.difficulty.label, rpCost: Math.round(st.difficulty.cost * 10) / 10,
     creatures: st.rows,
     actions: actionStats(log, creatures),   // v0.0.859: each Action's row (book/ruler/sim/logreader.mjs reads it)
     sectionR: st.sectionR,
     log: (log ?? []).filter(e => !e.off),
-    ...(map?.grid?.length ? { map } : {})   // v0.0.757: the scene's squares ("#" wall, "~" Difficult Terrain), for book/ruler/sim/logreader.mjs
+    ...(map?.grid?.length ? { map } : {}),   // v0.0.757: the scene's squares ("#" wall, "~" Difficult Terrain), for book/ruler/sim/logreader.mjs
+    ...(mapStart?.grid?.length ? { mapStart } : {})
   }, null, 2);
 }
 
@@ -642,12 +643,12 @@ export function actionCard(item, { traits = null, weapon = null } = {}) {
   return { traits: [...new Set(tr)].sort(), ...(freq ? { freq } : {}), ...(weapon ? { weapon: weaponWords(weapon) } : {}), ...(/technique/i.test(String(s.category ?? "")) ? { tech: true } : {}) };
 }
 /** Pure: one target of an Action as the log writes it (v0.0.597: shared with a retarget's patch). */
-export const tgEntry = t => ({ id: idOf(t.uuid) || t.id || "", name: cleanCreatureName(t.name), tier: t.tier ?? null, ...(t.crit ? { crit: true } : {}), ...(t.flank ? { flank: t.flank } : {}), ...(t.flankCancel ? { flankCancel: true } : {}) });
+export const tgEntry = t => ({ id: idOf(t.uuid) || t.id || "", name: cleanCreatureName(t.name), tier: t.tier ?? null, ...(t.crit ? { crit: true } : {}), ...(t.flank ? { flank: t.flank } : {}), ...(t.flankCancel ? { flankCancel: true } : {}), ...Object.fromEntries(["at", "dist", "cover", "cond", "roll"].filter(k => t[k] !== undefined).map(k => [k, t[k]])) });   // v0.0.972: how it stands (logfacts.mjs)
 /** Pure (v0.0.597, playtest 20: "Pass Through vs GW2"): the targets without the user itself (its token's or actor's uuid). */
 export const withoutSelf = (targets, selfUuids = []) => { const own = new Set((selfUuids ?? []).filter(Boolean)); return (targets ?? []).filter(t => !own.has(t?.uuid)); };
 /** An Action was used: name, AP, targets with tier/crit, Save, free, Reaction, plus optional roll math & triggered card lines. id: the line's own
  *  (v0.0.597: kept on the Action's card, so a retarget can rename its targets). */
-export function logAction(actor, item, { ap = 0, targets = [], save = "", free = false, roll = null, cardLines = null, id = null, start = false, traits = null, weapon = null } = {}) {
+export function logAction(actor, item, { ap = 0, targets = [], save = "", free = false, roll = null, cardLines = null, id = null, start = false, traits = null, weapon = null, facts = null } = {}) {
   const multiAp = new Set((item?.system?.versions ?? []).map(v => v.ap)).size > 1;
   const payload = {
     name: item?.name ?? "?", ap, multiAp,
@@ -655,6 +656,7 @@ export function logAction(actor, item, { ap = 0, targets = [], save = "", free =
     save, free, react: !!item?.system?.reaction,
     card: actionCard(item, { traits, weapon })   // v0.0.859 (Lucas: "price Actions more clearly, with their properties and traits")
   };
+  if (facts) Object.assign(payload, facts);   // v0.0.972: the user's square and conditions
   if (roll) payload.roll = roll;
   if (cardLines?.length) payload.cardLines = cardLines;
   logLine("act", refOf(actor), payload, id || null, start ? START_TURN : null);
@@ -784,7 +786,7 @@ export function cardShare(mods = []) {
 export const logBlocked = (actor, by = "", mode = "") => logLine("block", refOf(actor), { by, mode });
 /** v0.0.511 (section R: Tumbles and their Checks): a Check rolled from a card (a Tumble's Appeal or Instinct Check against its targets). */
 /** v0.0.532 (playtest 11: "Crack the Ground and Dying Flare post no result line when nobody is hurt"): each creature's Save against a Save Action, with its Tier. */
-export const logSave = (actor, { label = "Save", total = 0, dc = 13, tier = 0, action = "" } = {}) => logLine("save", refOf(actor), { label, total, dc, tier, ...(action ? { action } : {}) });
+export const logSave = (actor, { label = "Save", total = 0, dc = 13, tier = 0, action = "", src = [] } = {}) => logLine("save", refOf(actor), { label, total, dc, tier, ...(action ? { action } : {}), ...(src.length ? { src } : {}) });
 export const logCheck = (actor, { label = "Check", total = 0, dc = 13, tier = 0, vs = "", banes = 0 } = {}) => logLine("check", refOf(actor), { label, total, dc, tier, ...(vs ? { vs } : {}), ...(banes ? { banes } : {}) });
 /** v0.0.488: log every offered Reaction row (used, passed, or skipped) when a Reactions stack finishes. */
 export function logReactionMoment(st) {
@@ -888,9 +890,26 @@ async function openTurnOf(combat) {
     return { r, t, own, apSpent: ta.apSpent, apMax: ta.apMax, apKept: ta.apKept };
   } catch (e) { if (typeof window !== "undefined") console.warn("[twod12 B14] the open turn's AP could not be read", e); return null; }
 }
+/**
+ * v0.0.972: the scene a combat is fought on: its own or, when it isn't linked to one, the scene most of its creatures' tokens are on. (The three Ash
+ * Cult logs, v0.0.880 to v0.0.966, had squares and no map.) Pure but for the scenes' list.
+ */
+export function fightScene(combat, scenes = globalThis.game?.scenes) {
+  if (combat?.scene) return combat.scene;
+  const n = new Map();
+  for (const c of combat?.combatants ?? []) { const id = c.token?.parent?.id ?? c.sceneId; if (id) n.set(id, { k: (n.get(id)?.k ?? 0) + 1, sc: c.token?.parent ?? scenes?.get?.(id) ?? null }); }
+  return [...n.values()].filter(x => x.sc).sort((a, b) => b.k - a.k)[0]?.sc ?? null;
+}
+/** v0.0.972: the map as the fight starts, kept on the combat (the archive has it, and falls back on it); a map that can't be read is said at once. */
+export async function keepStartMap(combat) {
+  if (!game.user?.isActiveGM || !combat || combat.getFlag?.(F, STARTMAP)) return;
+  const map = await combatMap(combat);
+  if (map?.grid?.length) return combat.setFlag(F, STARTMAP, map);
+  ui.notifications?.warn?.("The Encounter Log couldn't save this fight's map. It needs a square grid, and the fight's scene on your screen.");
+}
 /** v0.0.757: the map of a combat's scene, when that scene is the one on the canvas (walls and regions are read from the canvas). */
 export async function combatMap(combat) {
-  const sc = combat?.scene ?? null;
+  const sc = fightScene(combat);
   if (!sc || globalThis.canvas?.scene?.id !== sc.id) return null;
   try { return await sceneMap(sc); } catch (e) { return null; }
 }
@@ -905,19 +924,19 @@ function archiveOnce(combat, outcome = "") {
   const log0 = logOf(combat), openP = openTurnOf(combat);
   if (!log0.length) return Promise.resolve(null);
   const creatures = unifiedCreatures(combat);
-  const mapP = combatMap(combat);   // v0.0.757: read now, while the fight's scene is still on the canvas
+  const start = combat.getFlag?.(F, STARTMAP) ?? null, mapP = combatMap(combat);   // v0.0.757: read now, while the fight's scene is still on the canvas
   const foes = creatures.filter(c => c.side !== "pc").map(c => c.name);
   const uniqFoes = foeTitle(foes);   // v0.0.532 (playtest 11: the title left out the Ogre Chieftain): every kind, not the first three
   const id = combat.id || newId();
   const baseEntry = {
     id, savedAt: Date.now(),
     label: uniqFoes ? `vs ${uniqFoes}` : `Combat (${combat.round ?? 1} rd)`,
-    outcome, rounds: Math.max(1, Number(combat.round) || 1), creatures, log: log0
+    outcome, rounds: Math.max(1, Number(combat.round) || 1), creatures, log: log0, version: game.system?.version ?? ""
   };
   const task = archiveChain.then(async () => {
     const existing = archivedEncounters().find(x => x.id === id);
-    const map = (await mapP) ?? existing?.map ?? null;
-    const entry = { ...baseEntry, log: keepOpenTurns(closeOpenTurn(log0, await openP), existing?.log), outcome: outcome || existing?.outcome || "", ...(map ? { map } : {}) };
+    const map = (await mapP) ?? existing?.map ?? start, mapStart = start && JSON.stringify(start) !== JSON.stringify(map) ? start : null;
+    const entry = { ...baseEntry, log: keepOpenTurns(closeOpenTurn(log0, await openP), existing?.log), outcome: outcome || existing?.outcome || "", ...(map ? { map } : {}), ...(mapStart ? { mapStart } : {}) };
     const open = await openP;
     // v0.0.613 (playtest 24, B14: the fight's last turn still had no "[AP 4/4]"): what the archive could read of the turn the fight ended in
     { const lastR = Math.max(0, ...entry.log.map(e => Number(e.r) || 0)), hasTurn = entry.log.some(e => e.k === "turn" && Number(e.r) === lastR && e.d?.open);
@@ -949,7 +968,7 @@ export async function copyEncounterReport(combatOrArchive, { fmt = "analysis" } 
   const title = isArch ? combatOrArchive.label : "Active Combat";
   const outcome = isArch ? (combatOrArchive.outcome ?? "") : "";
   let text = "";
-  if (fmt === "json") text = exportJson(log, creatures, { title, outcome, map: isArch ? (combatOrArchive.map ?? null) : await combatMap(combatOrArchive) });
+  if (fmt === "json") text = exportJson(log, creatures, { title, outcome, map: isArch ? (combatOrArchive.map ?? null) : await combatMap(combatOrArchive), mapStart: isArch ? (combatOrArchive.mapStart ?? null) : null, version: isArch ? (combatOrArchive.version ?? "") : "" });
   else if (fmt === "short") {
     const abbr = Object.fromEntries(creatures.map(c => [c.id, c.abbr]));
     const full = Object.fromEntries(creatures.map(c => [c.id, c.fullName]));
@@ -1005,6 +1024,14 @@ export function registerEncLogHooks() {
       const dt = effect.getFlag?.(F, "duration")?.until, dur = dt === "endOfTurn" ? " (EoT)" : dt === "fading" ? " (Fading)" : "";   // v0.0.601: Fading
       // v0.0.582 (playtest 8's report: "Aveline: Crack the Ground" read as a state of hers): an effect a Zone gives is written as being in that Zone
       logLine("cond", refOf(actor), { name: `${cleanEffectName(effect.name)}${dur}`, ...(effect.getFlag?.(F, "zoneFrom") ? { zone: true } : {}) });
+    } catch (e) { console.warn("twod12 | encounter log (effect)", e); }
+  });
+  // v0.0.972: and when it ends, so the log says how long it lasted
+  Hooks.on("deleteActiveEffect", (effect, options, userId) => {
+    try {
+      const actor = effect.parent;
+      if (userId !== game.user.id || !game.combat?.started || actor?.documentName !== "Actor" || effect.disabled || effect.getFlag?.(F, "rider") || options?.twod12Reset) return;
+      logLine("cond", refOf(actor), { name: cleanEffectName(effect.name), end: true, ...(effect.getFlag?.(F, "zoneFrom") ? { zone: true } : {}) });
     } catch (e) { console.warn("twod12 | encounter log (effect)", e); }
   });
 }
@@ -1225,7 +1252,7 @@ export class EncounterLog extends (ApplicationV2 ?? class {}) {
       <tbody>${[...st.pcs, ...st.npcs].map(mRow).join("")}</tbody></table></div></div>`;
     } else {
       const preview = this.fmt === "json"
-        ? exportJson(log, creatures, { title: src.title, outcome: src.outcome, map: src.archive?.map ?? (src.isLive ? await combatMap(src.combat) : null) })
+        ? exportJson(log, creatures, { title: src.title, outcome: src.outcome, map: src.archive?.map ?? (src.isLive ? await combatMap(src.combat) : null), mapStart: src.archive?.mapStart ?? null, version: src.archive?.version ?? "" })
         : this.fmt === "short"
           ? exportText(log, { abbr: ab, short: true, details: false, full: fn })
           : exportAnalysis(log, creatures, { title: src.title, outcome: src.outcome, includePassedRx: this.includePassedRx });
@@ -1308,7 +1335,7 @@ export function registerEncounterLog() {
   } catch (e) { /* already registered or test */ }
   registerEncLogSocket();
   registerEncLogHooks();
-  Hooks.on("combatStart", combat => { snapshotCombat(combat).catch(e => console.warn("twod12 | encSnap", e)); });
+  Hooks.on("combatStart", combat => { snapshotCombat(combat).catch(e => console.warn("twod12 | encSnap", e)).then(() => keepStartMap(combat)).catch(e => console.warn("twod12 | the fight's map", e)); });   // v0.0.972: and its map
   Hooks.on("updateCombat", (combat, changes) => { if ("round" in (changes ?? {})) logPositions(combat).catch(e => console.warn("twod12 | positions", e)); });   // v0.0.712
   Hooks.on("createCombatant", c => { if (c?.parent?.started) snapshotCombat(c.parent).catch(e => console.warn("twod12 | encSnap", e)); });
   import("./combat.mjs").then(m => { CBmod = m; }).catch(() => {});
