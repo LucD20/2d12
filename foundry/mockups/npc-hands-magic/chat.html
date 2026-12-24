@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" class="twod12-type"><!-- theme.mjs themeClasses: Foundry always has it -->
+<head>
+<meta charset="utf-8">
+<title>Who knows the spell: the chat card</title>
+<!-- A MOCKUP. The card gallery's page (foundry/gallery/gallery.html: the real chat card from chatcards.mjs), then chat.mjs lays the proposed line under it.
+     chat.html?card=Heat Shimmer|Crooked Step|Censer Smoke&opt=a|b|bopen|player&look=modern|classic&theme=dark|light -->
+<base href="../../gallery/">
+<!-- Pack CARD-ONE step 1: the system's own CSS, in Foundry's order (system.css, then the generated theme). Foundry's core CSS isn't here: the
+     surfaces' markup is, so a rule of the system that leaks into a card shows. -->
+<link rel="stylesheet" href="../twod12/styles/system.css">
+<link rel="stylesheet" href="../twod12/styles/theme.css">
+<link rel="stylesheet" href="../twod12/styles/tokens.css">
+<link rel="stylesheet" href="../twod12/styles/primitives.css">
+<link rel="stylesheet" href="../twod12/styles/cards-chat.css">
+<link rel="stylesheet" href="../twod12/styles/stack.css">
+<link rel="stylesheet" href="../twod12/styles/items-dialogs.css">
+<link rel="stylesheet" href="../twod12/styles/actor-sheets.css">
+<link rel="stylesheet" href="../twod12/styles/hud.css">
+<link rel="stylesheet" href="../twod12/styles/chrome.css">
+<link rel="stylesheet" href="../twod12/styles/overlays.css">
+<link rel="stylesheet" href="../twod12/styles/look-classic-tokens.css">
+<link rel="stylesheet" href="../twod12/styles/look-classic.css">
+<style>
+  body { margin: 0; padding: 16px; animation: none; } * { animation: none !important; transition: none !important; } body { font-family: "Signika", sans-serif; font-size: 14px; }
+  body.theme-dark { background: #2b2722; color: #e6dfd1; }
+  body.theme-light { background: #ddd6c8; color: #1d1a16; }
+  #cards { display: flex; flex-direction: column; gap: 16px; width: 464px; }
+  .gal-card { position: relative; }
+  .gal-name { font: 11px/1.4 monospace; opacity: .55; margin-bottom: 2px; }
+  /* the surfaces' outer boxes sit in the page's flow (in Foundry they are windows, pop-ups and the sidebar); nothing inside the card is touched */
+  .gal-card > .application, .gal-card > #chat-log, .gal-card > #tooltip, .gal-card > .twod12-hudcard { position: static !important; display: block !important; opacity: 1 !important; transform: none !important; inset: auto !important; width: 440px !important; max-width: 440px; height: auto !important; max-height: none !important; overflow: visible !important; }
+  .gal-card > .application > .window-content, .gal-card > .application > .window-content > .twod12.sheet { position: static !important; height: auto !important; max-height: none !important; overflow: visible !important; }
+  .gal-err { color: #f66; font: 12px monospace; }
+  #cards { width: 320px; } .gal-card > #chat-log { width: 300px !important; max-width: 300px; margin: 0; padding: 0; } #chat-log li { list-style: none; } .gal-name { display: none; }
+</style>
+<link rel="stylesheet" href="../mockups/npc-hands-magic/nhm.css">
+</head>
+<body>
+<div id="cards"></div>
+<script>
+// the mockup's page: the card is asked for by name (?card=Heat Shimmer); the gallery reads it as the first of its cards. An NPC's card (Censer Smoke)
+// is not in gallery/data.json, so the Ash Priest's own items (actors.json) are added to what the gallery reads.
+{ const u = new URL(location.href), want = u.searchParams.get("card") ?? "Heat Shimmer", real = window.fetch.bind(window);
+  u.searchParams.set("wrap", "chat"); u.searchParams.set("face", "result"); u.searchParams.set("from", "0"); u.searchParams.set("to", "1"); history.replaceState(null, "", u);
+  document.documentElement.classList.toggle("look-classic", u.searchParams.get("look") === "classic");
+  window.fetch = async (url, ...rest) => { if (String(url) !== "data.json") return real(url, ...rest);
+    const d = await (await real(url)).json(), npc = await (await real("../mockups/npc-hands-magic/actors.json")).json();
+    const all = [...d.cards, ...npc.priest.items.filter(i => i.type === "action")], k = all.findIndex(c => c.name === want);
+    window.MOCK_CARD = all[k] ?? null; d.cards = k < 0 ? [] : [all[k]];
+    return new Response(JSON.stringify(d), { headers: { "content-type": "application/json" } }); }; }
+</script>
+<script type="module" src="gallery.mjs"></script>
+<script type="module" src="../mockups/npc-hands-magic/chat.mjs"></script>
+</body>
+</html>

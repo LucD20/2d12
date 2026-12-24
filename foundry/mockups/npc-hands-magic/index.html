@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NPC hands, Paths and Schools: a mockup</title>
+<!-- A mockup's page: the text and the pictures (shots/, written by shoot.mjs from the live pages sheet.html, hud.html and chat.html, which draw
+     the system's real template, modules and stylesheets; what is new is in nhm.css). To open the live pages: node shoot.mjs --serve -->
+<style>
+  body { margin: 0; padding: 26px 30px 60px; background: #1c1a17; color: #ddd6c8; font: 15px/1.5 "Source Sans 3", "Segoe UI", sans-serif; }
+  main { max-width: 1500px; }
+  h1 { font: 700 26px/1.2 "Source Serif 4", Georgia, serif; margin: 0 0 4px; }
+  h2 { font: 700 20px/1.2 "Source Serif 4", Georgia, serif; margin: 44px 0 6px; padding-bottom: 5px; border-bottom: 1px solid #5d5446; }
+  h3 { font: 700 15px/1.3 inherit; margin: 22px 0 4px; }
+  p, li { max-width: 860px; margin: 4px 0; }
+  ul { margin: 4px 0; padding-left: 20px; }
+  img { display: block; max-width: 100%; height: auto; margin: 8px 0 4px; }
+  img.s { max-width: 1024px; } img.m { max-width: 1136px; }
+  .q { color: #a99f8c; }
+  code { font: 13px/1 ui-monospace, monospace; color: #c9b27c; }
+</style>
+</head>
+<body>
+<main>
+<h1>NPC hands, Paths and Schools</h1>
+<p class="q">A mockup. Nothing in the system is changed. Each picture shows Modern dark, Classic dark, Modern light, Classic light, in that order. The sheets, the HUD and the chat card are drawn by the system's own template, modules and stylesheets.</p>
+
+<h2>1. Hands on the NPC sheet's Loot tab</h2>
+<p>Weapons and Armor come first, with the PC Inventory's rows and its Where button. The Mastery column is a PC's, so Give&hellip; takes its place: every weapon and armor can still be given. Loot keeps its rows for gear. The Orc Warrior holds its Handaxe, carries the Spear and wears the Hauberk. The rations and the key are made up for the picture.</p>
+<img src="shots/1-loot.jpg" alt="The Loot tab of the Orc Warrior">
+<h3>The Where menu</h3>
+<p>It is the PC's menu, with the same rows and costs: move to the other hand, change weapon, stow, drop.</p>
+<img src="shots/1-loot-menu.jpg" alt="The Handaxe's Where menu, open">
+<h3>A weapon in the off hand</h3>
+<p>The Spear is in the off hand. A line under its row says what the roll already applies: 2 Banes on its Strikes (1 for a Light weapon). This line is new. The PC's Inventory would show it too, since the rows are the same.</p>
+<img src="shots/1-loot-offhand.jpg" alt="The Spear in the off hand">
+<img src="shots/1-loot-offhand-menu.jpg" alt="The Spear's Where menu, open">
+
+<h2>2. Hands on the NPC's HUD</h2>
+<p>The PC's two hand tiles, in the same place, under Speed, Reach, Size and Steadiness. A click opens the same menu as a PC's tile.</p>
+<img src="shots/2-hud.jpg" alt="The Orc Warrior's HUD with the two hand tiles">
+<h3>The Spear in the off hand</h3>
+<img src="shots/2-hud-offhand.jpg" alt="The HUD with a weapon in each hand">
+<h3>Today, for comparison</h3>
+<img src="shots/2-hud-today.jpg" alt="The NPC's HUD today, with no hand tiles">
+
+<h2>3. Paths and Schools on the NPC</h2>
+<p>The Ash Priest's one spell, Censer Smoke, writes Fire 1 and Thaumaturgy 1, so those are its ranks. A Path's color is a small square before its word, as a Frequency's is. A School has none.</p>
+<h3>The Builder tab</h3>
+<p>A new part, Paths and Schools, between the damage lines and Actions. It lists only what the creature has. A chip holds the name, one rank less, the rank, one rank more, and remove. A select adds one, as Tags has. Ranks go from 1 to 6.</p>
+<img src="shots/3-builder.jpg" alt="The Builder tab with Paths and Schools">
+<h3>The stat block preview</h3>
+<p>One line, under Tags.</p>
+<img src="shots/3-preview.jpg" alt="The stat block preview with its Paths, Schools line">
+<h3>In play: A or B</h3>
+<p><b>A.</b> A line of the header block, under Immunity, Resistance, Weakness. It is seen on every tab and adds one line to the header.</p>
+<p><b>B.</b> On top of the Actions tab, at the left of its links. It takes no room, but it is seen on that tab only. With many ranks it wraps under the links.</p>
+<img class="m" src="shots/3-sheet-A-B.jpg" alt="A and B side by side">
+<img src="shots/3-sheet-A.jpg" alt="Option A in both looks">
+<img src="shots/3-sheet-B.jpg" alt="Option B in both looks">
+<h3>A creature with none</h3>
+<p>The Orc Warrior has no Path and no School: nothing is drawn, in A and in B.</p>
+<img class="m" src="shots/3-sheet-none.jpg" alt="The Orc Warrior: no line">
+
+<h2>4. Who knows the spell, on the chat card</h2>
+<p>The rule: you know a spell's Path if your rank in it is at least the one the spell writes, and its School the same way. With every rank met you know which spell it is. No roll.</p>
+<p>Kaela casts Heat Shimmer (Fire 1, Alteration 1). In the fight: an Ash Acolyte (Fire 1, Alteration 1, Conjuration 1), the Ash Priest (Fire 1, Thaumaturgy 1) and the Orc Warrior (none). The line sits under the card, outside its frame, with no rule of its own. The crossed eye means only you see it. Only the GM sees the line about NPCs.</p>
+<img class="s" src="shots/4-chat-A-B.jpg" alt="A and B side by side">
+<h3>A: one line of text</h3>
+<p>Creatures that know the same thing share a sentence. One that knows nothing is left out. When nobody knows anything, there is no line. The second row is Crooked Step (Astral 1, Thaumaturgy 1): the Ash Priest knows only its School.</p>
+<img src="shots/4-chat-A.jpg" alt="Option A in both looks">
+<h3>B: a fold</h3>
+<p>Closed, it counts who knows something. Open, it has one row a creature, those that know nothing too.</p>
+<img src="shots/4-chat-B.jpg" alt="Option B, closed and open, in both looks">
+<h3>What a player sees</h3>
+<p>Their own character's knowledge only, in the same place. Here the Ash Priest casts Censer Smoke and Kaela's player reads her line. A player whose character knows nothing sees no line.</p>
+<img src="shots/4-chat-player.jpg" alt="A player's line under an NPC's spell">
+</main>
+</body>
+</html>

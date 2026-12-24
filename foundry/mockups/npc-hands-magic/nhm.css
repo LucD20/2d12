@@ -1,0 +1,45 @@
+/* NPC hands, Paths and Schools: what the mockup adds to the system's stylesheets. Tokens only (--ui-*).
+   At the build: sections 1 to 3 go to actor-sheets.css, 4 to cards-chat.css; hud.css needs nothing (the hand tiles are the PC's). */
+
+/* 1. The NPC's Loot tab: Weapons and Armor take the Inventory's rows; the Mastery column (a PC's) gives its place to Give... */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .inv-npc .inv-band.n,
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .inv-npc .inv-row.n { grid-template-columns: minmax(0, 1fr) 128px 104px 64px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .inv-npc .inv-band.n .inv-c:nth-of-type(2) { text-align: left; padding-left: 1px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .inv-npc .inv-flagl b { color: var(--ui-ink); font-weight: 700; }
+
+/* 2. Paths and Schools, as words: "Fire 1". A Path's color is a small square before its word (as a Frequency's); the word stays in ink */
+.twod12-type .twod12-actor .mg-sq { flex: none; display: inline-block; width: 7px; height: 7px; margin-right: 5px; background: var(--mg, var(--ui-mute)); vertical-align: 1px; }
+.twod12-type .twod12-actor .mg-w { white-space: nowrap; }
+.twod12-type .twod12-actor .mg-w b { font-weight: 700; color: var(--ui-ink); }
+.twod12-type .twod12-actor .mg-d { font-style: normal; color: var(--ui-faint); margin: 0 7px; }
+
+/* 3. The Builder: a chip a Path or School (name, one rank less, the rank, one rank more, remove), then the select that adds */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .mg-chip { gap: 1px; padding-right: 2px; margin-right: 6px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .mg-chip > i:not(.mg-sq) { margin-right: 5px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .mg-chip b { min-width: 1.2em; text-align: center; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .mg-chip button.mg-s { padding: 0 5px; font-weight: 700; color: var(--ui-ink); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .mg-chip button.mg-s:disabled { color: var(--ui-faint); cursor: default; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .mg-chip button:last-child { margin-left: 3px; border-left: 1px solid var(--ui-hairline); padding-left: 6px; }
+
+/* 4. Where they read in play. A: a line of the stat lines, under Immunity, Resistance, Weakness (the same words and rule). B: on top of the Actions tab, at the left of its links (no line of its own; it wraps under them when long) */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-mg .mg-w + .mg-w { margin-left: 10px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-mg .ps2-rwk > .k { margin-right: 3px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .tab[data-tab="actions"] > .ps2-links { flex-wrap: wrap; row-gap: 2px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-mgt { margin-right: auto; padding-left: 2px; font-size: 13px; color: var(--ui-ink); }
+
+/* 5. The chat card: who knows the spell. Under the card, outside its frame, with no rule of its own (the card's own lines stay as they are).
+   The crossed eye: only you see this line. A: one line of text. B: a fold (details.cc-knowf), one row a creature */
+.twod12-type .twod12.chat.cc .cc-know { display: flex; align-items: baseline; gap: 6px; padding: 4px 2px 0 4px; font: 400 12px/1.35 var(--ui-font-body); color: var(--ui-mute); }
+.twod12-type .twod12.chat.cc .cc-know b { font-weight: 600; color: var(--ui-ink); }
+.twod12-type .twod12.chat.cc .cc-know .ck-gm { flex: none; align-self: center; display: inline-flex; }
+.twod12-type .twod12.chat.cc .cc-know .ck-ic { width: 12px; height: 12px; fill: var(--ui-faint); }
+.twod12-type .twod12.chat.cc details.cc-knowf { display: block; }
+.twod12-type .twod12.chat.cc details.cc-knowf > summary { list-style: none; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.twod12-type .twod12.chat.cc details.cc-knowf > summary::-webkit-details-marker { display: none; }
+.twod12-type .twod12.chat.cc details.cc-knowf > summary b { margin-left: auto; }
+.twod12-type .twod12.chat.cc details.cc-knowf > summary .cc-chev { flex: none; width: 9px; height: 9px; fill: var(--ui-mute); }
+.twod12-type .twod12.chat.cc details.cc-knowf[open] > summary .cc-chev { transform: rotate(90deg); }
+.twod12-type .twod12.chat.cc details.cc-knowf .ck-rows { padding: 2px 0 0 18px; }
+.twod12-type .twod12.chat.cc details.cc-knowf .ck-row { display: flex; justify-content: space-between; gap: 10px; padding: 1px 15px 1px 0; }
+.twod12-type .twod12.chat.cc details.cc-knowf .ck-row > span:first-child { color: var(--ui-ink); font-weight: 600; }
+.twod12-type .twod12.chat.cc details.cc-knowf .ck-row.no > span { color: var(--ui-mute); font-weight: 400; }

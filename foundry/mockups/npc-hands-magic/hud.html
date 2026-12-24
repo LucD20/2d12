@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" class="twod12-type">
+<head>
+<meta charset="utf-8">
+<title>NPC hands: the HUD</title>
+<!-- The HUD drawn by the system's own functions (module/hudview.mjs, pickbar.mjs, hudhotbar.mjs) with today's stylesheets. The looks check (shoot.mjs). -->
+<link rel="stylesheet" href="../../twod12/styles/system.css">
+<link rel="stylesheet" href="../../twod12/styles/theme.css">
+<link rel="stylesheet" href="../../twod12/styles/tokens.css">
+<link rel="stylesheet" href="../../twod12/styles/primitives.css">
+<link rel="stylesheet" href="../../twod12/styles/cards-chat.css">
+<link rel="stylesheet" href="../../twod12/styles/stack.css">
+<link rel="stylesheet" href="../../twod12/styles/items-dialogs.css">
+<link rel="stylesheet" href="../../twod12/styles/actor-sheets.css">
+<link rel="stylesheet" href="../../twod12/styles/hud.css">
+<link rel="stylesheet" href="../../twod12/styles/chrome.css">
+<link rel="stylesheet" href="../../twod12/styles/overlays.css">
+<link rel="stylesheet" href="../../twod12/styles/look-classic-tokens.css">
+<link rel="stylesheet" href="../../twod12/styles/look-classic.css">
+<style>
+/* Foundry's own reset, which the page does not have */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: #2b2f2a; font-family: "Source Sans 3", sans-serif; }
+body.theme-light { background: #8d9485; }
+/* the mockup's screen: the HUD from x 12 to 12 px from the right edge (in Foundry: from the scene controls to the sidebar) */
+.twod12-hud.floating { left: 12px; right: 12px; bottom: 10px; transition: none; }
+#twod12-carousel { position: fixed; left: 12px; right: 12px; top: 10px; transform: none; }
+</style>
+<link rel="stylesheet" href="nhm.css">
+</head>
+<body>
+<script type="module" src="hud.mjs"></script>
+</body>
+</html>
