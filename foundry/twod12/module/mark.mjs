@@ -5,6 +5,7 @@
 import { tokenPic, splitPic, fadeMask } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { postMessages } from "./automation.mjs";
 import * as MK from "./mapmark.mjs";
+import { wovenBy } from "./sustain.mjs";   // v0.0.974
 const F = "twod12";
 export const quarryOf = actor => actor?.getFlag?.(F, "quarry") ?? null;
 /**
@@ -46,7 +47,7 @@ export const forgetQuarryMarks = () => { marksCache = null; };
 function quarryMarks() {
   return marksCache ??= readQuarryMarks();
 }
-function readQuarryMarks() {
+export function readQuarryMarks() {
   const out = new Map();
   for (const a of markers().filter(x => game.user.isGM || x.isOwner)) {
     const src = tokenPic(a.isToken ? a.token : a.getActiveTokens?.()[0]) || tokenPic(a.prototypeToken) || a.img || "";
@@ -72,6 +73,11 @@ function readQuarryMarks() {
       out.set(doc.uuid, [...(out.get(doc.uuid) ?? []), { src, kind: "hex", color: 0x9a6ad6, ...(longer.has(c.originUuid) ? { extended: true } : {}) }]);
     }
   }
+  // v0.0.974 (Lucas: "Woven should have a mark on your token ... so you know you are holding it and people know it as well"): the caster of a [Woven]
+  // spell in play wears its picture in a teal seal, for everyone
+  const held = new Map();
+  for (const doc of canvas?.scene?.tokens ?? []) for (const e of doc.actor?.effects ?? []) { const by = e.disabled ? "" : wovenBy(e.flags?.[F]); if (by && !held.has(by)) held.set(by, e.img ?? ""); }
+  if (held.size) for (const doc of canvas.scene.tokens) if (held.has(doc.actor?.uuid)) out.set(doc.uuid, [...(out.get(doc.uuid) ?? []), { src: held.get(doc.actor.uuid), kind: "woven", color: 0x3fb8a8 }]);
   return out;
 }
 /** Pure (v0.0.898): does an applied Effect's flags make its bearer hexed (given by a [Witch] Action)? */
@@ -119,7 +125,7 @@ function mLine(g, x1, y1, x2, y2, width, color) {
 }
 
 /** Draws (or removes) Heraldic Portrait Seal marks down the right edge of a token. */
-function drawQuarryMark(token, marks = quarryMarks()) {
+export function drawQuarryMark(token, marks = quarryMarks()) {
   if (!token || token.destroyed) return;
   token.children?.filter(c => c.name === "twod12-quarry").forEach(c => { token.removeChild(c); c.destroy({ children: true }); });
   if (!marks.has(token.document?.uuid)) return;
@@ -133,6 +139,7 @@ function drawQuarryMark(token, marks = quarryMarks()) {
     const isJudge = kind === "judge";
     const isBound = kind === "bound";
     const isHex = kind === "hex";   // v0.0.898: a violet seal with an eye
+    const isWoven = kind === "woven";   // v0.0.974: a teal diamond with two crossed threads
     const { x, y, r } = slots[k];
 
     const box = new PIXI.Container();
@@ -154,6 +161,8 @@ function drawQuarryMark(token, marks = quarryMarks()) {
     } else if (isBound) {
       // Bound Ally: gilded bronze medallion
       mCircle(back, 0, 0, r * 1.15, 0x241c11, Math.max(1.5, r * 0.11), 0xd2a75a, 0.96);
+    } else if (isWoven) {
+      mPoly(back, [0, -r * 1.5, r * 1.5, 0, 0, r * 1.5, -r * 1.5, 0], 0x0f2422, Math.max(1.5, r * 0.11), 0x3fb8a8, 0.96);
     } else if (isHex) {
       // Hexed: a dark violet hexagon behind the portrait
       const pts = [];
@@ -201,6 +210,12 @@ function drawQuarryMark(token, marks = quarryMarks()) {
       mLine(front, bx - cs * 0.85, by, bx + cs * 0.85, by, cw, 0xf5dc93);
     } else if (isBound) {
       mCircle(ring, 0, 0, r * 0.98, null, Math.max(2, r * 0.15), 0xd2a75a, 1);
+    } else if (isWoven) {
+      mCircle(ring, 0, 0, r * 0.98, null, Math.max(2, r * 0.15), 0x7fe0d2, 1);
+      // Bottom-right badge: two threads over and under each other
+      const bx = r * 0.74, by = r * 0.74, br = r * 0.42, d = br * 0.56, tw = Math.max(1.3, r * 0.1);
+      mCircle(front, bx, by, br, 0x0f2422, Math.max(1.2, r * 0.09), 0x7fe0d2, 1);
+      for (const o of [-br * 0.24, br * 0.24]) { mLine(front, bx + o - d, by - d, bx + o + d, by + d, tw, 0x7fe0d2); mLine(front, bx + o + d, by - d, bx + o - d, by + d, tw, 0xd8fff8); }
     } else if (isHex) {
       mCircle(ring, 0, 0, r * 0.98, null, Math.max(2, r * 0.15), 0xc39cf0, 1);
       // Bottom-right eye badge
@@ -301,7 +316,7 @@ export function registerMarkHooks() {
   Hooks.on("updateActor", (actor, ch) => { if (ch && ("ownership" in ch || "prototypeToken" in ch || "img" in ch)) forgetQuarryMarks(); });
   Hooks.on("updateActor", (actor, change) => { const f = change?.flags?.twod12; if (f && ("quarry" in f || "-=quarry" in f || "marks" in f || "-=marks" in f)) redrawQuarryMarks(); });
   // v0.0.898: a hex comes and goes with its Effect
-  for (const h of ["createActiveEffect", "deleteActiveEffect", "updateActiveEffect"]) Hooks.on(h, effect => { if (effect?.parent?.documentName === "Actor" && isHexEffect(effect.flags?.[F])) redrawQuarryMarks(); });
+  for (const h of ["createActiveEffect", "deleteActiveEffect", "updateActiveEffect"]) Hooks.on(h, effect => { if (effect?.parent?.documentName === "Actor" && (isHexEffect(effect.flags?.[F]) || wovenBy(effect.flags?.[F]))) redrawQuarryMarks(); });
   // The marked creature dies or goes Down: the mark ends, and the marker's "When the creature it marked goes Down" messages are posted (the active GM).
   Hooks.on("createActiveEffect", async effect => {
     if (!game.user.isActiveGM) return;

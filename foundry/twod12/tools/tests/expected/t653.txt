@@ -1,0 +1,20 @@
+--- 1. who holds it
+ok   the caster, read from the cause's traits
+ok   no [Woven] trait, or no flags: nobody
+ok   nothing held: no row, no seal
+--- 2. Borrowed Pace on the orc
+ok   one row: the spell, the creature it is held on, the rounds left
+ok   the orc holds nothing
+ok   one seal, on Tirza's token, with the spell's picture
+ok   a player sees it too
+--- 3. End it
+ok   not on another creature's turn
+ok   the row then: its words, no button
+ok   a press then ends nothing
+ok   on its own turn, and outside a fight
+ok   the Situational tab shows it, with End it
+ok   the spell ends on both creatures, and the seal goes
+--- 4. the HUD and the redraws
+ok   the HUD draws the rows and answers the button
+ok   the seal is redrawn when such an Effect comes or goes
+VERDICT auto-pass (15 ok, 0 failed, 0 for Lucas's eyes)

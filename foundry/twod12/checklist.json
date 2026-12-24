@@ -521,6 +521,29 @@
      "do": "A fight with a new **Thaugrim (level 1)** and an **Orc Warrior** next to him, on his turn. Trip the orc until a Tier 2 or 3. Use Basic Attack on the orc.",
      "expect": "Thaugrim gets Follow-Through with no button pressed. The card says \"Follow-Through\" beside the orc's name. The window counts 1 Boon from Follow-Through.",
      "rev": 1
+    },
+    {
+     "id": "n974-woven-seal",
+     "v": "v0.0.974",
+     "title": "A Woven spell shows on its caster",
+     "setup": "A fight with **Tirza (level 1)** and the **Ash Acolyte** 3 squares away, on her turn.",
+     "steps": [
+      {
+       "do": "Cast Borrowed Pace on it until its Save is a Tier 1 or 2.",
+       "expect": "Tirza's token has a teal diamond seal with the spell's picture."
+      },
+      {
+       "do": "Open her Situational tab, then end her turn and look again.",
+       "expect": "A Borrowed Pace row says \"Held on Ash Acolyte\" and the rounds left. End it is there on her turn only."
+      },
+      {
+       "do": "On her next turn, press End it.",
+       "expect": "The seal, the row and the Acolyte's Effect are gone."
+      }
+     ],
+     "do": "A fight with **Tirza (level 1)** and the **Ash Acolyte** 3 squares away, on her turn. Cast Borrowed Pace on it until its Save is a Tier 1 or 2. Open her Situational tab, then end her turn and look again. On her next turn, press End it.",
+     "expect": "Tirza's token has a teal diamond seal with the spell's picture. A Borrowed Pace row says \"Held on Ash Acolyte\" and the rounds left. End it is there on her turn only. The seal, the row and the Acolyte's Effect are gone.",
+     "rev": 1
     }
    ],
    "setup": "A scene with a Difficult Terrain region at least 2 squares deep. On it: **Tirza (level 1)**, **Sylwen (level 1)** and an **Ash Acolyte**. Start the combat."

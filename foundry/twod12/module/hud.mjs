@@ -432,6 +432,10 @@ async function barModel(actor, token = null) {
   try {
     if (cb?.c) { const { sustainRows } = await import("./sustain.mjs"); for (const r of sustainRows(actor, game.combat, cb.c, cb.ap)) extras.push({ lead: r.name, tag: "Sustained", text: `${r.left} round${r.left === 1 ? "" : "s"} left`, btns: [{ label: `Hold \u00b7 ${r.ap} AP`, hud: "sustain", data: { name: r.name, what: "hold" }, off: !!r.off, why: r.off }, { label: "End it", q: true, hud: "sustain", data: { name: r.name, what: "end" } }] }); }
   } catch (e) { console.warn("twod12 | Sustained in the HUD", e); }
+  // v0.0.974 (Lucas: "Woven should have a mark on your token AND in the situational tab"): the [Woven] spell it holds, on every turn; End it on its own
+  try {
+    extras.push(...(await import("./sustain.mjs")).wovenRows(actor, game.combat, cb?.c));
+  } catch (e) { console.warn("twod12 | Woven in the HUD", e); }
   // v0.0.512 (playtest 7): a Charge that reached a creature: its Basic Attack (1A) from the Charge's card, in the Situational tab
   let chargeSit = null, hiding = null;
   // v0.0.517 (Lucas: the Hiding entry, layout A, "default to all others"): to whom this creature hides, set or fixed by hand
@@ -1119,6 +1123,7 @@ async function onClick(ev) {
     else await H.setHideByHand(actor, String(b.dataset.ids ?? "").split(",").filter(Boolean), b.dataset.state);
     return renderHud();
   }
+  if (kind === "woven") { const { wovenEnd } = await import("./sustain.mjs"); await wovenEnd(actor, b.dataset.name ?? ""); return renderHud(); }   // v0.0.974
   if (kind === "sustain") { const { sustainClick } = await import("./sustain.mjs"); await sustainClick(actor, b.dataset.name ?? "", b.dataset.what ?? ""); return renderHud(); }   // v0.0.939
   if (kind === "chargecancel") { try { const C = await import("./combat.mjs"), cb = C.combatantOf(actor); await cb?.unsetFlag?.(F, "chargeUse"); } catch (e) { /* gone */ } return renderHud(); }   // v0.0.514: the Charge's Basic Attack given up
   if (kind === "chargeuse") { const msg = game.messages.get(b.dataset.msg); if (msg) { const { chargeUseFromCard } = await import("./freeuse.mjs"); await chargeUseFromCard(actor, msg); } return renderHud(); }   // v0.0.512

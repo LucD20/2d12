@@ -180,7 +180,7 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Feed on Misery (Witch) | Gold | v0.0.939: its 1d4!, once a round, against a target with a negative effect (a condition but Empowered and Quickened, or an Effect marked negative) |
 | Mind Needle | Gold | its Overcast (not usable at rank 1); v0.0.863: the Strained line runs (E3) |
 | Crooked Step | Bronze | the movement curse (E9) |
-| Borrowed Pace | Bronze | the Speed cap, the copied Conditions, the +1 Speed (E10); v0.0.937: another [Woven] spell ends it |
+| Borrowed Pace | Bronze | the Speed cap, the copied Conditions, the +1 Speed (E10); v0.0.937: another [Woven] spell ends it; v0.0.974: a seal on its caster, End it in the HUD |
 | Frays of Sleep | Gold | its Overcast (not usable at rank 1); v0.0.864: the 1d6 less Strike damage runs (E6) |
 | Reach Spell (Talent) | Bronze | the +3 Distance (E7) |
 | Channel Elements (Kineticist) | Gold | (the Single Gate choice) |

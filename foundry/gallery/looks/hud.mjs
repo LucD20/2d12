@@ -53,6 +53,7 @@ const order = { started: !q.get("prep"), round: 2, gm: q.get("gm") !== "0", canA
 const right = {
   ask: { target, targetCount: 2, view: "sit", extras: [] },
   order: { target, targetCount: 2, view: "init", order },
+  held: { target, targetCount: 2, view: "sit", extras: [{ lead: "Borrowed Pace", tag: "Woven", text: "Held on Orc Warrior \u00b7 2 rounds left", btns: [{ label: "End it", q: true, hud: "woven", data: { name: "Borrowed Pace" } }] }] },   // v0.0.974: a [Woven] spell it holds
   entries: { rxs: [rx], grants, cancels: [{ effect: "e1", source: "Commandment" }], prone, target, targetCount: 2, view: "sit" },
   target: { prone, target, targetCount: 2, view: "tgt" }
 }[S] ?? {};
