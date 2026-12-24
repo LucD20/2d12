@@ -1,6 +1,6 @@
 # The Kineticist's Air Gate: the record
 
-**Started 2026-12-24.** The brief is `book/rules-backlog.md`, "NEW LEVEL 1 OPTIONS WHILE THE PLAYTESTS WAIT". Level 1 only. Nothing here is in the book or Foundry. **State: a first draft of the whole Gate (below) waits for Lucas.** The cards are written after it.
+**Started 2026-12-24.** The brief is `book/rules-backlog.md`, "NEW LEVEL 1 OPTIONS WHILE THE PLAYTESTS WAIT". Level 1 only. Nothing here is in the book or Foundry. **State: four cards and the Line's width approved, not in the book yet (an audit first); a second Air spell to choose.** The cards are written after it.
 
 ## What the rules already settle
 
@@ -63,7 +63,7 @@ The cards: `book/playtest-drafts/air-gate.json` (price them with `cli.mjs cards 
 | Thunderhead | Passive: 2 El back for a [Melee, Strike] Action's damage | 2 each time | Living Stone |
 | Gale Road | Encounter, 1 AP, Line 5, 3 wide | no damage; about 15 with 2 enemies and an ally | Heat Haze 15.53, exact |
 | Pinwheel | Air 1 • Alteration 1, Round, 1 AP | no damage; about 5 with 2 creatures | a blast |
-| Thunderclap | Air 1 • Evocation 1, Round, 2 AP | 8.23 on two, and about 3 of pushes | Fault Line 9.76 and 2.78 |
+| Thunderclap (out) | Air 1 • Evocation 1, Round, 2 AP | 8.23 on two, and about 3 of pushes | Fault Line 9.76 and 2.78 |
 
 - **One new rule:** a Line's width (Chapter 3 says wider Lines aren't written). Every other movement is Pushed or Slid, so no rule about moving others is needed yet.
 - **Single Gate:** two Gale Roads.
@@ -75,3 +75,7 @@ The cards: `book/playtest-drafts/air-gate.json` (price them with `cli.mjs cards 
 - **2026-12-24, the shape:** "I think it's all tio evade focused, which makes sense but maybe we can get more creative, like a long straight line evade, a 3x5 line that moves everyone with you, stuff like this".
 - **2026-12-24, the passive:** "I don't like this passive" (Straight as the Wind). Out.
 - **2026-12-24, the pieces:** "I like the following ideas so far: Thunderhead, gale road pinwheel so far". Claude's reading: Thunderhead's Passive stays, Gale Road takes the Encounter Action, and Thunderhead's own Emanation becomes the spell Thunderclap.
+- **2026-12-24, the draft:** "All seen good except thunderclap", then "It's too plain". Approved: Elemental Blast (Air), Thunderhead, Gale Road, Pinwheel, and a Line's width. Thunderclap is out; three replacements are offered:
+  - **Thunder Follows** (2 AP, 6 sq., one creature): when the target ends its next turn, it and every creature adjacent to it make a Body Save: [V] 2d6! / 1d8! / 1d4! Th. 5.57 on one creature. Recommended.
+  - **Eye of the Storm** (2 AP, 3 Emanation without the squares adjacent to you): Body, [V] 1d8! / 1d6! / 1d4! Th; Pulled 2 / 1 / 0. 4.11 on one creature.
+  - **Lightning Rod** (2 AP): a rod in a square within 6 sq. for 2 rounds; when you end your turn, lightning runs in a Line between you and it.

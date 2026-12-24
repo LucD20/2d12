@@ -128,42 +128,6 @@
      "text": "Each target is Slid 2 around you, staying adjacent to you: all clockwise or all counterclockwise, at the same time."
     }
    ]
-  },
-  {
-   "name": "Thunderclap",
-   "category": "Spell",
-   "level": 1,
-   "ranks": "Air 1 • Evocation 1",
-   "flavor": "You bring your palms together, and the air breaks.",
-   "frequency": "Round",
-   "cost": "2 AP",
-   "traits": [
-    "power",
-    "area",
-    "save",
-    "focus",
-    "spell"
-   ],
-   "area": "2 Emanation",
-   "target": "All other creatures in the Area",
-   "body": [
-    {
-     "label": "Save",
-     "text": "Body"
-    },
-    {
-     "label": "Tier 1",
-     "text": "[V] 1d8! Th; Pushed 2."
-    },
-    {
-     "label": "Tier 2",
-     "text": "[V] 1d6! Th; Pushed 1."
-    },
-    {
-     "label": "Tier 3",
-     "text": "[V] 1d4! Th."
-    }
-   ]
   }
  ]
 }
