@@ -97,7 +97,7 @@ export function lineHtml(l) {
   // v0.0.627 (Lucas, v0.0.626 report: "Remove these numbers"): no AP hint on the line; its stamps show on a hover
   const apHint = l.escTag ? `<span class="h3-esc">${esc(l.escTag)}</span>` : "";
   // v0.0.625 (Lucas, hud-range-tabs: "Still dont show distance"): the line's roll text is hidden (.r), so the Distance has its own label
-  const dist = l.dist || l.pools ? `<span class="h3-dist">${l.pools ? `<span class="h3-pool${l.pools === "R" ? " r" : l.pools === "V" ? " v" : ""}">${esc(`[${l.pools}]`)}</span>` : ""}${esc(l.dist ?? "")}</span>` : "";   // v0.0.885: its pools first
+  const dist = l.dist || l.pools ? `<span class="h3-dist${l.band ? ` d-${esc(l.band)}` : ""}">${l.pools ? `<span class="h3-pool${l.pools === "R" ? " r" : l.pools === "V" ? " v" : ""}">${esc(`[${l.pools}]`)}</span>` : ""}${esc(l.dist ?? "")}</span>` : "";   // v0.0.885: its pools first
   // v0.0.881 (Lucas: "A new Features tab in the Token HUD"): a Feature's or a Talent's line (l.feat) shows its card on a click
   return `<div class="${cls}" data-item-id="${esc(l.id ?? "")}"${l.feat ? ' data-hud="feat" role="button" tabindex="0"' : l.pass ? "" : ` data-hud="line"${l.id ? ' draggable="true"' : ""}`}><b>${esc(l.name)}</b>${dist}${apHint}<span class="hb-sts">${stamps}</span>${l.sub ? `<span class="r">${esc(l.sub)}</span>` : ""}</div>`;
 }
@@ -219,7 +219,7 @@ export function targetGlanceHtml(t) {
   const coverHtml = t.cover ? `<span>Cover: <b>${esc(t.cover)}</b></span>` : "";
   const extraHtml = t.extra ? `<button type="button" class="tg-next" data-hud="nexttarget">${esc(t.extra)} \u25b8</button>` : "";
   const rngHtml = t.dist
-    ? `<div class="tg-rng"><span class="tg-dist">${esc(t.dist)}</span>${t.band?.label ? `<span class="tg-band${t.band.warn ? " warn" : ""}">${esc(t.band.label)}</span>` : ""}</div>`
+    ? `<div class="tg-rng"><span class="tg-dist">${esc(t.dist)}</span></div>`
     : "";
   return `<div class="tg-card"><div class="tg-head"><div class="tg-port">${por}</div><div class="tg-who"><div class="tg-name">${pingLink(t.name, t.uuid)}</div>${t.sub ? `<div class="tg-meta">${esc(t.sub)}</div>` : ""}</div>${rngHtml}</div>${pills}<div class="tg-foot"><span class="tg-fl">${coverHtml}${extraHtml}</span><button type="button" class="tg-clr" data-hud="cleartarget">Clear \u00d7</button></div></div>`;
 }

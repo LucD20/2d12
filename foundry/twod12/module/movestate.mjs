@@ -102,4 +102,4 @@ export const currentUndo = (list, combatId, turnKey) => (Array.isArray(list) ? l
 export const undoWith = (list, entry) => [...list, entry].slice(-UNDO_MAX);
 
 /** v0.0.834: the movement a creature has before a move, as numbers (Move back's snapshot in moment.mjs and the undo entry both hold it). */
-export const moveBefore = c => ({ freeMove: num(c?.getFlag?.(F, "freeMove")), evadeMove: num(c?.getFlag?.(F, "evadeMove")), moveLeft: num(c?.getFlag?.(F, "moveLeft")), ap: num(c?.getFlag?.(F, "ap")) });
+export const moveBefore = c => ({ freeMove: num(c?.getFlag?.(F, "freeMove")), evadeMove: num(c?.getFlag?.(F, "evadeMove")), moveLeft: num(c?.getFlag?.(F, "moveLeft")), ap: num(c?.getFlag?.(F, "ap")), diagPar: num(c?.getFlag?.(F, "diagPar")) });   // v0.0.969: the turn's diagonals too (a Move back left them counted: the next first diagonal cost 2)

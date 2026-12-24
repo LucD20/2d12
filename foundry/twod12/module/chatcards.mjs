@@ -535,7 +535,7 @@ export function saveCardHtml(m, view = FULL_VIEW) {
   if (one && r) {
     // Single target rolled: Option B Result Strip + breakdown + outcome (and inline damage if rolled)
     const din = m.dmg ? damageInHtml(m.dmg, view) : null;
-    body = `<div class="cc-body">${resultStripHtml(r, { save: true, id: "s0" })}${breakdownHtml(r, { save: true, id: "s0", lead: r.name ? `${r.name} rolls` : "" })}${din?.compact ? din.main : ""}<div class="cc-outcome">${din?.compact ? outcomeHtml({ ...(m.tiers?.[r.tier] ?? {}), parts: [] }) : out(r.tier)}</div></div>${din?.compact ? dmgFootHtml(din, view) : (m.dmg ? dmgAsPart(m.dmg, view) : "")}`;
+    body = `<div class="cc-body">${resultStripHtml(r, { save: true, id: "s0" })}${breakdownHtml(r, { save: true, id: "s0", lead: r.name ? `${r.name} rolls` : "" })}${din?.compact ? din.main : ""}<div class="cc-outcome">${din?.compact ? outcomeHtml({ ...(m.tiers?.[r.tier] ?? {}), parts: [] }) : out(r.tier)}</div></div>${din?.compact ? dmgFootHtml(din, view) : (m.dmg ? dmgAsPart(m.dmg, view) : cs[0].name ? `<div class="cc-foot"><span class="cc-ftgt"><b class="cc-tname">${esc(cs[0].name)}</b></span></div>` : "")}`;   // v0.0.969 (Lucas: Anoint in Ash, Tier 3): the target's name stays with no damage to apply
   } else if (!one) {
     // v0.0.602 (playtest 22: War Howl's card jumped: "after Roll all the card shrinks and the Damage button moves down, then up again after
     // Damage"): several creatures keep one layout from the first click to the last: the card's Tier lines stay where they are (a Tier's line

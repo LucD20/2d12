@@ -61,7 +61,7 @@ export function scoreBand(score) {
 const roundScore = x => Math.round(Math.round(x * 1e9) / 1e9);   // plain rounding (Chapter 14's table: 37.5 -> 38)
 /**
  * The Encounter Score (Ch. 14): each enemy's CV in hundreds (Standard 1, Elite 2, Grunt 0.5, Minion 0.3; every Minion counts whole
- * since v0.0.969, Lucas 2026-12-24). T = their sum, Q = the sum of their squares, N = the PCs:
+ * since v0.0.970, Lucas 2026-12-24). T = their sum, Q = the sum of their squares, N = the PCs:
  * Score = (T² + Q) ÷ (2 × N²) × 100. cvs: each enemy's CV as the system stores it (30 / 50 / 100 / 200), or { cv }. Returns { score (whole, rounded), raw, band, cls, T, Q, n (the
  * PCs), enemies }, or null with no PCs or no enemies.
  */

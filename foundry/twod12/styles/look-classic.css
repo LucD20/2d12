@@ -145,7 +145,7 @@ html.look-classic .twod12-hud.twod12-hud :is(.hb-btn.q, .twod12-linebar :is(.lb-
 html.look-classic .twod12-hud.twod12-hud :is(.hb-st:not(.no), .hb-btn, .twod12-linebar button):not(:disabled):hover { filter: brightness(1.15); }
 html.look-classic .twod12-hud.twod12-hud :is(.hb-btn.q:disabled, .twod12-linebar :is(.lb-opt, .lb-you, .lb-tie):disabled) { background: transparent; box-shadow: none; border-style: dashed; color: var(--ui-mute); }
 html.look-classic .twod12-hud.twod12-hud .twod12-linebar .lb-opt:not(:disabled) :is(.n, .nm) { color: var(--cl-plate-ink); }
-html.look-classic .twod12-hud.twod12-hud :is(.hb-ln .h3-dist, .hb-ln .h3-dist .h3-pool:not(.v, .r), .twod12-hotbar .page-number, .hb-thint) { color: var(--cl-quiet); }
+html.look-classic .twod12-hud.twod12-hud :is(.hb-ln .h3-dist:not(.d-in, .d-long, .d-out), .hb-ln .h3-dist .h3-pool:not(.v, .r), .twod12-hotbar .page-number, .hb-thint) { color: var(--cl-quiet); }
 html.look-classic .twod12-hud.twod12-hud .hb-mom b { color: var(--cl-lab); }
 
 /* 13. The AP marks (Lucas, 2026-12-22: "The AP chips should all be the same, sheet, chat, strip etc"): one set of pictures on the sheet, the HUD, the

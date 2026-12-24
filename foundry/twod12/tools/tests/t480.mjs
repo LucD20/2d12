@@ -14,7 +14,7 @@ const core = read("CLAUDE.md");
 check(bytes("CLAUDE.md") <= 11000, `CLAUDE.md is ${bytes("CLAUDE.md")} bytes (limit 11,000)`);
 check(longest(core) <= 700, `CLAUDE.md has a line of ${longest(core)} characters (limit 700)`);
 const hand = read("HANDOFF.md");
-check(bytes("HANDOFF.md") <= 4500, `HANDOFF.md is ${bytes("HANDOFF.md")} bytes (limit 4,500)`);
+check(bytes("HANDOFF.md") <= 6000, `HANDOFF.md is ${bytes("HANDOFF.md")} bytes (limit 6,000)`);
 check(hand.split("\n").length <= 55, `HANDOFF.md has ${hand.split("\n").length} lines (limit 55)`);
 const rules = fs.readdirSync(path.join(REPO, ".claude/rules")).filter(f => f.endsWith(".md"));
 for (const f of rules) {

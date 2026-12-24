@@ -119,7 +119,7 @@ function rowHtml(st, r, { num = 0, kid = false, isGM = false, userId = "", canDr
       ? `<button type="button" class="st-b rx" data-st-act="use" data-st-id="${esc(st.id)}" data-st-row="${r.i}">Use</button><button type="button" class="st-b" data-st-act="pass" data-st-id="${esc(st.id)}" data-st-row="${r.i}">Pass</button>`
       : '<span class="st-mute">deciding&hellip;</span>';
   } else if (r.state === "use") {
-    if (isRun) ctl = r.waitLand ? '<span class="st-now">Its damage next</span>' : '<span class="st-now">Resolving</span>';
+    if (isRun) ctl = r.waitLand ? "" : '<span class="st-now">Resolving</span>';
     else if (r.result) ctl = `<span class="st-mute">${esc(rowResult(r))}</span>`;
     else if (st.resolving && next) ctl = '<span class="st-faint">Next</span>';
     else if (!st.resolving) ctl = '<span class="st-ok">Used</span>';
@@ -175,7 +175,7 @@ export function stackPanelHtml(moments = [], { userId = "", isGM = false, now = 
     if (over) note = "Done";
     else if (st.resolving) {
       const cur = order[at], kidLive = kids.some(c => c.st.parent?.id === st.id && !c.st.done);
-      note = `Resolving ${Math.max(1, at + 1)} of ${order.length}${kidLive ? ": waits on the Interrupt" : cur?.waitLand ? ": waits on its damage" : ""}`;
+      note = `Resolving ${Math.max(1, at + 1)} of ${order.length}${kidLive ? ": waits on the Interrupt" : ""}`;   // v0.0.969 (Lucas: "Its damage next" stayed after Judge resolved): nothing about the damage, only Continue
       // the GM's Skip passes the row being resolved; once it ran and only waits on its damage, the same button reads Continue
       if (isGM) btns = `<button type="button" class="st-b" data-st-act="skipRun" data-st-id="${esc(st.id)}">${cur?.waitLand && !kidLive ? "Continue" : "Skip"}</button>`;
     } else if (waiting) {

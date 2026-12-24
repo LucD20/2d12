@@ -6,7 +6,7 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
-### n969-minions-whole · v0.0.969 · Every Minion counts its whole CV
+### n970-minions-whole · v0.0.970 · Every Minion counts its whole CV
 Setup: The Encounter Builder with 4 PCs.
 Do: Add 8 Goblin Sneaks.
 Expect: The score is 20, Easy, with no note about half-price Minions.

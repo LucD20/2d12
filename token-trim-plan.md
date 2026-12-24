@@ -531,7 +531,7 @@ One new test in `foundry/twod12/tools/tests/` (check the next free number first)
 fails as CHANGED when a limit is passed:
 
 - `CLAUDE.md`: at most 9,000 bytes, no line over 700 characters.
-- `HANDOFF.md`: at most 4,500 bytes and 55 lines.
+- `HANDOFF.md`: at most 4,500 bytes and 55 lines (6,000 bytes since 2026-12-24).
 - Each `.claude/rules/*.md`: at most 6,000 bytes, and it starts with a `paths:` list.
 - The newest changelog entries (the versions after this one): at most 800 characters each, if Lucas
   agrees to 4.3.

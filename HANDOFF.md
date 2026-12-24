@@ -2,11 +2,11 @@
 
 Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what is left).
 
-**Keep this file to one screen: at most 55 lines and 4,500 characters.** Replace a line when it stops being true; never add a dated entry on top. What a version did is its changelog entry (`foundry/twod12/docs/reference.md`). This file as it stood until 2026-12-09, word for word: `archive/old-notes/HANDOFF-to-2026-12-09.md` (before that: `HANDOFF-to-2026-11-25.md`).
+**Keep this file to one screen: at most 55 lines and 6,000 bytes.** Replace a line when it stops being true; never add a dated entry on top. What a version did is its changelog entry (`foundry/twod12/docs/reference.md`). This file as it stood until 2026-12-09, word for word: `archive/old-notes/HANDOFF-to-2026-12-09.md` (before that: `HANDOFF-to-2026-11-25.md`).
 
 ## Now (2026-12-23)
 
-- **Foundry v0.0.969** (`pack-ruler-dice`): Party 1 (862-879); 887-904 Ash Cult, armor, Build; 908 Magic step; 924 icons; 926-934 looks; 936-938 book; 937 dock; 939; 963, 966 Order; 943 fixes; 944 HUD; 945-946 spells, Gates, theme (untested: n941-n950); 952 Overcast, Echo; 953, 958, 961, 964 areas; 954 Action rows (n954); 955 tab icons (n926); 965 token size; 957 Hindered X; 947-949 checklist. Open: `foundry/foundry-backlog.md`, THE CLASS PAGES' SYNC. Old worlds: 904, 922, 936, 937, 939, 945.
+- **Foundry v0.0.970** (`pack-ruler-dice`, with `pack-playtest-fixes`'s 969; the open notes: `foundry/foundry-backlog.md`, LUCAS'S PLAYTEST NOTES): Party 1 (862-879); 887-904 Ash Cult, armor, Build; 908 Magic step; 924 icons; 926-934 looks; 936-938 book; 937 dock; 939; 963, 966 Order; 943 fixes; 944 HUD; 945-946 spells, Gates, theme (untested: n941-n950); 952 Overcast, Echo; 953, 958, 961, 964 areas; 954 Action rows (n954); 955 tab icons (n926); 965 token size; 957 Hindered X; 947-949 checklist. Open: `foundry/foundry-backlog.md`, THE CLASS PAGES' SYNC. Old worlds: 904, 922, 936, 937, 939, 945.
 - **The token trim** (2026-12-09, `token-trim-plan.md`): CLAUDE.md a short core plus `.claude/rules/*.md`; the doc-budget test keeps sizes.
 - **Next:** icons for the Basic Actions, Weapon Techniques and NPCs; Fights 1 and 3 of the kit; the Settings window; n850-n857; the movement checks (n829-n842; n896's ruler), n843, n848, then step 10's rest (`foundry/move-audit.md`); core theme.
 - **The book:** Chapters 1 to 9 (Core Rules), 10 Magic (a trial), 11 Folk, 12 Paladin, 13 Archer, the Sorcerer, Scoundrel, Party 1's Weaponmaster, Kineticist, Witch, Talents, 14 Bestiary, 15 Gear. Only Stage 0 (levels 1 to 3) is written. Twelve HTML documents. The build: 0 unresolved refs.

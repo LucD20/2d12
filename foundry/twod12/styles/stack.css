@@ -228,8 +228,6 @@
 .twod12-type .twod12.chat.rxr .rxr-btn:hover { border-color: var(--ui-rule-gold); }
 .twod12-type .twod12.chat.rxr .rxr-btn i { font-size: 10.5px; }
 .twod12-type .twod12.chat.rxr .rxr-note { margin-right: auto; align-self: center; color: var(--ui-mute); font-size: 11px; }
-.twod12-type .twod12.chat.rxr > summary .rxr-btn.rxr-insum { align-self: center; height: 20px; margin-left: auto; }
-.twod12-type .twod12.chat.rxr[open] > summary .rxr-btn.rxr-insum { display: none; }
 
 /* ============================================================================
    RESOLVED & LEGACY REACTIONS CHAT CARD (.twod12.chat.rx2)

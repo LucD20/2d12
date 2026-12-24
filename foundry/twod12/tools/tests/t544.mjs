@@ -23,7 +23,7 @@ const tgHtml = V.targetGlanceHtml({
 });
 assert.ok(tgHtml.includes('data-ping="Scene.s1.Token.t2"'), "Target Glance name uses pingLink");
 assert.ok(tgHtml.includes('<span class="tg-dist">8 sq</span>'), "Target Glance renders distance");
-assert.ok(tgHtml.includes('<span class="tg-band">Far · 1 Bane</span>'), "Target Glance renders range band");
+assert.ok(!tgHtml.includes("tg-band"), "Target Glance has no range words (v0.0.969: the Actions' Distances are colored)");
 assert.ok(tgHtml.includes("Cover: <b>Medium</b>"), "Target Glance renders live Cover");
 
 const tgWarnHtml = V.targetGlanceHtml({
@@ -33,11 +33,10 @@ const tgWarnHtml = V.targetGlanceHtml({
   band: { label: "Out of range", warn: true },
   cover: ""
 });
-assert.ok(tgWarnHtml.includes('<span class="tg-band warn">Out of range</span>'), "Target Glance marks warn range bands");
 assert.ok(!tgWarnHtml.includes("Cover:"), "Target Glance omits Cover when empty");
 
 const hudSrc = read("module/hud.mjs");
-assert.ok(hudSrc.includes("describeRangeBand(actor, n)"), "hud.mjs computes describeRangeBand for Target Glance");
+assert.ok(hudSrc.includes("band: hudDistanceState("), "hud.mjs reads how each Action stands at the target's distance");
 assert.ok(hudSrc.includes("coverBetween(selfTok, tt)"), "hud.mjs computes coverBetween for Target Glance");
 
 // 2. Party Strip statBreakdowns sync & modified classes

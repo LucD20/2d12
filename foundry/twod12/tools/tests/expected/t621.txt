@@ -5,10 +5,10 @@ a Guard took the rest: [1 Reaction Aveline takes 5 , not 14]
    (rxr-trig) Ogre Chieftain Overhead Smash on Aveline 14 held | 1 Durgan Shield of Faith 1R before the damage, on Aveline −7 | (rxr-fin) Aveline takes 5 , not 14 14 − 7 − 2 (Guard or a reduction)
 three after an attack: [3 Reactions 1 hit, Goblin Sneak Down]
    (rxr-trig) Goblin Sneak Stab on Sylwen | 1 Aveline Rebuke 1R after the attack roll, on Goblin Sneak Used | 2 Kaela Snap Shot 1R after the attack roll, on Goblin Sneak Tier 3 Crit Down | (kid) Goblin Shaman Hex Ward −2 | (gone) 3 Sylwen Take the Opening 1R after the attack roll, on Goblin Sneak Spent no effect | (rxr-fin) The Reaction hit Goblin Sneak is Down
-a movement, its own line: [Orc Warrior moves 4 sq. 1 Reaction no hit Move back]
+a movement, its own line: [Orc Warrior moves 4 sq. 1 Reaction no hit]
    (rxr-trig) Orc Warrior moves 4 sq. | 1 Kaela Opportunity Attack 1R as it left the Square, on Orc Warrior Tier 1 | (rxr-fin) The Reaction missed
    foot: Move back Show on map
-Move back on the closed line and in the foot: 2 | it went back: none left: true
+Move back on the closed line and in the foot: 1 | it went back: none left: true
 never lands: [Ogre Chieftain Overhead Smash 1 Reaction Overhead Smash never lands]
    (rxr-trig) Ogre Chieftain Overhead Smash | 1 Kaela Snap Shot 1R before the Action, on Ogre Chieftain Tier 3 Down | (rxr-fin) Overhead Smash never lands Ogre Chieftain went Down first
 the GM cancelled: [1 Reaction Reactions cancelled]

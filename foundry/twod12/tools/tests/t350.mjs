@@ -1,6 +1,6 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t350.mjs)
 // v0.0.600 (foundry-backlog.md, THE ENCOUNTER SCORE; book, Chapter 14, "The Encounter Score"): the score as a pure function (roundrules.mjs
-// encounterScore, scoreBand), the book's table for four PCs, every Minion at its whole CV (v0.0.969), the bands' edges;
+// encounterScore, scoreBand), the book's table for four PCs, every Minion at its whole CV (v0.0.970), the bands' edges;
 // then the GM's line in the combat tracker (combat.mjs encounterScoreOf and, since v0.0.963, trackerview.mjs) and the NPC Builder's CV tooltip.
 const ROOTURL = new URL("../../", import.meta.url).href;
 const handlers = {};
@@ -27,7 +27,7 @@ console.log("4 Standards against 5 PCs (the book: Normal, 40):", R.encounterScor
 const ex = R.encounterScore([S, S, S, G, G], 4), ex2 = R.encounterScore([S, S, S], 4);
 console.log("the book's example (3 Orc Warriors and 2 Grave Wisps: T 4, Q 3.5, 61 Deadly; without the wisps: 38):", ex.T, ex.Q, ex.score, ex.band, "|", ex2.score, ex2.band);
 
-console.log("\nMinions (each at its whole CV, v0.0.969):");
+console.log("\nMinions (each at its whole CV, v0.0.970):");
 show("  4 Minions (each 0.3)", of(4, M));
 show("  5 Minions", of(5, M));
 const m8 = show("  8 Minions alone", of(8, M)), m12 = show("  12 Minions alone", of(12, M));

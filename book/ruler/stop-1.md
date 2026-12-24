@@ -1,6 +1,6 @@
 # Stop 1: what the numbers say, and what is Lucas's to decide
 
-**2026-12-24, after pack 5. Lucas: "Apply all three":** sections 1, 3 and 4 are in Chapter 14, and 3 is in Foundry v0.0.969. "Score today" in section 3 is the old one. Every number comes from `cli.mjs lineup`, `creature` or `facts`. The count: four PCs of 45.5 Health making only Basic Attacks, against each rank's default, raw dice on both sides, no map, nobody goes Down.
+**2026-12-24, after pack 5. Lucas: "Apply all three":** sections 1, 3 and 4 are in Chapter 14, and 3 is in Foundry v0.0.970. "Score today" in section 3 is the old one. Every number comes from `cli.mjs lineup`, `creature` or `facts`. The count: four PCs of 45.5 Health making only Basic Attacks, against each rank's default, raw dice on both sides, no map, nobody goes Down.
 
 ## 1. The Encounter Score holds, for a party that hits like Longswords
 

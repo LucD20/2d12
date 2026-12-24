@@ -15,7 +15,7 @@ every row as the book's table: true
 4 Standards against 5 PCs (the book: Normal, 40): 40 Normal
 the book's example (3 Orc Warriors and 2 Grave Wisps: T 4, Q 3.5, 61 Deadly; without the wisps: 38): 4 3.5 61 Deadly | 38 Normal
 
-Minions (each at its whole CV, v0.0.969):
+Minions (each at its whole CV, v0.0.970):
   4 Minions (each 0.3): 6 Easy (T 1.2, Q 0.36, raw 5.62)
   5 Minions: 8 Easy (T 1.5, Q 0.45, raw 8.44)
   8 Minions alone: 20 Easy (T 2.4, Q 0.72, raw 20.25)

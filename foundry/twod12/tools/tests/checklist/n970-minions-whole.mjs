@@ -1,4 +1,4 @@
-// foundry/tested-by-code.md, n969-minions-whole (v0.0.969): every Minion counts its whole CV in the Encounter Score.
+// foundry/tested-by-code.md, n970-minions-whole (v0.0.970): every Minion counts its whole CV in the Encounter Score.
 import { kit, check, done, src } from "./_kit.mjs";
 const K = await kit();
 const { buildEncounterSummary } = await K.mod("encounterbuilder"), { encounterScore } = await K.mod("roundrules"), { FIGHT_COUNTS } = await K.mod("npcbuildertab");

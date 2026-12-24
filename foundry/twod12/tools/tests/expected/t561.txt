@@ -18,7 +18,7 @@ no id, history before it (not tried: Foundry would take back the whole turn): un
 nothing recorded since: undefined 0 | no such method: undefined
 it throws: undefined | warned: twod12 | revertRecordedMovement
 --- one snapshot of the movement before a move (moveBefore)
-{"freeMove":2,"evadeMove":1,"moveLeft":0,"ap":3} | no combatant: {"freeMove":0,"evadeMove":0,"moveLeft":0,"ap":0}
+{"freeMove":2,"evadeMove":1,"moveLeft":0,"ap":3,"diagPar":0} | no combatant: {"freeMove":0,"evadeMove":0,"moveLeft":0,"ap":0,"diagPar":0}
 --- wired
 no module still writes or reads the four old flags: none
 a Charge and a line Advance move as the creature's own: 2 | Forced Movement is the default: true

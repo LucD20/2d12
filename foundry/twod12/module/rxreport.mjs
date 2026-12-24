@@ -82,7 +82,7 @@ export function reportHtml(st, { own = false, open = false, map = false } = {}) 
   const note = b.back?.used && !used.some(r => r.out?.disrupted) ? `<span class="rxr-note">${nm(b.back.name)} went back</span>` : "";
   const foot = back || note || map ? `<div class="rxr-ft">${note}${back ? back("") : ""}${map ? `<button type="button" class="rxr-btn" data-twod12="rxPan">${fa("map-location-dot")}Show on map</button>` : ""}</div>` : "";
   const lead = own ? `<span class="rxr-trg"><b>${nm(b.face?.name)}</b> ${does || `${act}${onWhom ? ` &rarr; ${nm(b.target.name)}` : ""}`}</span>` : "";
-  return `<details class="twod12 chat rxr${own ? " rxr-line" : ""}" data-rx-chain="${esc(st?.id ?? "")}"${open ? " open" : ""}><summary>${fa("bolt", "rxr-ico")}${lead}<span class="rxr-n">${n || "No"} Reaction${n === 1 ? "" : "s"}</span>${end.short ? `<span class="rxr-end">${end.short}</span>` : ""}${own && back ? back(" rxr-insum") : ""}<span class="rxr-chev" aria-hidden="true">&#9654;</span></summary><ol class="rxr-steps">${trig}${steps}${fin}</ol>${foot}</details>`;
+  return `<details class="twod12 chat rxr${own ? " rxr-line" : ""}" data-rx-chain="${esc(st?.id ?? "")}"${open ? " open" : ""}><summary>${fa("bolt", "rxr-ico")}${lead}<span class="rxr-n">${n || "No"} Reaction${n === 1 ? "" : "s"}</span>${end.short ? `<span class="rxr-end">${end.short}</span>` : ""}<span class="rxr-chev" aria-hidden="true">&#9654;</span></summary><ol class="rxr-steps">${trig}${steps}${fin}</ol>${foot}</details>`;
 }
 
 /** Pure: the states a message carries for the reports under its card, the first resolved first. */

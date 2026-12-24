@@ -518,8 +518,9 @@ export function dualHtml(inp, st, v, can = false) {
 export function cardHtml(inp, st, v, { versHtml = "" } = {}) {   // exported for the card gallery (pack CARD-ONE step 3)
   const m = v?.meta ?? {}, ov = spellOvercast(inp, st);
   const rankTxt = inp.spell?.ranks ?? "";
-  const cost = [rankTxt, inp.freqLabel, v?.cost].filter(Boolean).join(" · ");
-  const rightHead = versHtml ? `${rankTxt ? `<span class="rdc-ranks">${esc(rankTxt)}</span>` : ""}${versHtml}` : (cost ? `<span class="rdc-cost rd-freq" style="--fq:${esc(inp.freqColor ?? "#5F5E5A")}">${esc(cost)}</span>` : "");
+  const surge = Math.trunc(Number(inp.spell?.baseSurge)) || 0, surgeTxt = surge > 0 ? `${surge} Surge` : "";   // v0.0.969: the button's Surge is the spell's own cost: said here too
+  const cost = [rankTxt, inp.freqLabel, v?.cost, surgeTxt].filter(Boolean).join(" · ");
+  const rightHead = versHtml ? `${rankTxt || surgeTxt ? `<span class="rdc-ranks">${esc([rankTxt, surgeTxt].filter(Boolean).join(" · "))}</span>` : ""}${versHtml}` : (cost ? `<span class="rdc-cost rd-freq" style="--fq:${esc(inp.freqColor ?? "#5F5E5A")}">${esc(cost)}</span>` : "");
   const head = `<div class="rdc-head${wash(inp.freq)}"><h1 class="rd-name">${esc(inp.name)}</h1>${rightHead}</div>`;
   const flavor = inp.flavor ? `<div class="rdc-flavor rd-flavor">${esc(inp.flavor)}</div>` : "";
   const words = (v?.traits ?? []).map(t => `<span class="rd-trait tg-${esc(t.group)}">${esc(t.label)}</span>`);
@@ -841,7 +842,7 @@ export function dialogHtml(inp, st) {
     : inp.multi && others.length > 1 ? `${anyThree(inp, st) ? "3d12" : "2d12"}, one roll for ${others.length} targets`
     : "";   // v0.0.727 (Lucas, dual-weapon-dialog: "one roll against X ... doesnt really serve a purpose so it can be removed")
   const liveFormula = liveText ? `<span class="rd-foot-live" role="status">${liveText}</span>` : "";
-  const bar = `<footer class="rd-bar">${modes}${noRoll ? "" : targetBtn(inp)}${liveFormula}<span class="rd-bar-act${ag ? " rd-many" : ""}">${spenderHtml}${goBtns}</span></footer>${why ? `<div class="rd-why" role="status">${esc(why)}</div>` : ""}${inp.hideDef ? '<div class="rd-pview">Enemy Defenses hidden by the GM</div>' : ""}`;
+  const bar = `<footer class="rd-bar">${modes}${noRoll ? "" : targetBtn(inp)}${liveFormula}<span class="rd-bar-act${ag || (inp.attrs?.list?.length > 2 && !noRoll) ? " rd-many" : ""}">${spenderHtml}${goBtns}</span></footer>${why ? `<div class="rd-why" role="status">${esc(why)}</div>` : ""}${inp.hideDef ? '<div class="rd-pview">Enemy Defenses hidden by the GM</div>' : ""}`;
   const spellWarn = inp.spell && !inp.spell.innate ? (() => {
     const elig = inp.spell.elig ?? spellEligibility(inp.spell.actorRanks, inp.spell.parsed, { innate: inp.spell.innate });
     return !elig.ok && elig.missing?.length ? [`Missing rank: ${elig.missing.join(", ")}`] : [];

@@ -60,6 +60,8 @@ function readQuarryMarks() {
   // Action gave (its cause's traits: the one Hold the Hex can extend) shows the Witch's seal, one a Witch, for her owners and the GM
   for (const doc of canvas?.scene?.tokens ?? []) {
     const seen = new Set();
+    // v0.0.969 (Lucas: "The extended hex should have its icon slightly different"): the Witches whose hex on it was extended (extend.mjs)
+    const longer = new Set([...(doc.actor?.effects ?? [])].filter(e => !e.disabled && isHexEffect(e.flags?.[F]) && Number(e.flags[F].extension?.rounds) > 0).map(e => e.flags[F].cause.originUuid));
     for (const e of doc.actor?.effects ?? []) {
       const c = e.disabled ? null : e.flags?.[F]?.cause;
       if (!c?.originUuid || !(c.traits ?? []).map(String).includes("witch") || seen.has(c.originUuid)) continue;
@@ -67,7 +69,7 @@ function readQuarryMarks() {
       if (!w || w.uuid === doc.actor?.uuid || !(game.user.isGM || w.isOwner)) continue;   // v0.0.942 (Lucas, n898): never on the Witch herself (Lay a Hex is a [Witch] Action on her)
       seen.add(c.originUuid);
       const src = tokenPic(w.isToken ? w.token : w.getActiveTokens?.()[0]) || tokenPic(w.prototypeToken) || w.img || "";
-      out.set(doc.uuid, [...(out.get(doc.uuid) ?? []), { src, kind: "hex", color: 0x9a6ad6 }]);
+      out.set(doc.uuid, [...(out.get(doc.uuid) ?? []), { src, kind: "hex", color: 0x9a6ad6, ...(longer.has(c.originUuid) ? { extended: true } : {}) }]);
     }
   }
   return out;
@@ -156,6 +158,7 @@ function drawQuarryMark(token, marks = quarryMarks()) {
       // Hexed: a dark violet hexagon behind the portrait
       const pts = [];
       for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3 - Math.PI / 2; pts.push(Math.cos(a) * r * 1.3, Math.sin(a) * r * 1.3); }
+      if (entry?.extended) mPoly(back, pts.map(v => v * 1.2), 0x1c1226, Math.max(1.5, r * 0.11), 0xe6be5a, 0.96);   // v0.0.969: extended: a second, gold hexagon around it
       mPoly(back, pts, 0x1c1226, Math.max(1.5, r * 0.11), 0x9a6ad6, 0.96);
     } else {
       // Dark-iron medallion + 4 diagonal crimson broadhead barbs pointing inward

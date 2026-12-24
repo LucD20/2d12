@@ -5,14 +5,26 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
-## CHAPTER 14 AFTER THE RULER'S STOP 1 (Lucas, 2026-12-24: "Apply all three"; Foundry v0.0.969)
+## CHAPTER 14 AFTER THE RULER'S STOP 1 (Lucas, 2026-12-24: "Apply all three"; Foundry v0.0.970)
 
 Why, with the numbers: `book/ruler/stop-1.md`.
 
-- [x] **(book: Chapter 14 "The Encounter Score", the Glossary; Foundry v0.0.969)** **Every Minion counts its whole CV**, however many there are. It replaces "past one Minion a PC, each further Minion counts 0.15" (Lucas, 2026-12-01: "B"). Eight Minions alone score 20 (were 12), twelve 44 (were 20). The printed table of line-ups doesn't change.
+- [x] **(book: Chapter 14 "The Encounter Score", the Glossary; Foundry v0.0.970)** **Every Minion counts its whole CV**, however many there are. It replaces "past one Minion a PC, each further Minion counts 0.15" (Lucas, 2026-12-01: "B"). Eight Minions alone score 20 (were 12), twelve 44 (were 20). The printed table of line-ups doesn't change.
 - [x] **(book: Chapter 14 "The Encounter Score")** **The party's weapons aren't in the score:** the same score is harder for a party with light or ranged weapons.
 - [x] **(book: Chapter 14 "Pricing what a creature adds")** **Damage in a fight:** a Standard 26 (was 42), an Elite 58 (was 85). The same extra damage raises their CV more. A Minion's 7 and a Grunt's 21 stay; no creature's CV changes, going forward only.
 - [ ] **The Grunt's 21 is close to the Standard's 26 now.** The Ruler gives a Grunt 4 to 8 when it is killed first. Look again after a fight that kills one late.
+
+## SENSES AND [SAVE] ACTIONS WITH A TARGET (Lucas, 2026-12-24; discussion, nothing in the book or Foundry)
+
+- [ ] **DECIDED (Lucas, 2026-12-24: "Yes, log it as decided"), not written: Senses count on a [Save] Action that targets a creature.** Obscured to you: 1 Boon on its Save. Hidden to you, or you are Blinded: its Save is Favored. Unsensed: you can't target it. An [Area] Action still ignores Senses (Lucas: "Area effects aren't supposed to be affected by it, but saves targeting specific creature is"). Reverses the book audit's question 24 (2026-11-18, a default).
+- [ ] **To apply it:** Chapter 1, Save Actions: drop "Your Senses don't change a [Save] Action" (its "Your side" rule then does the work) and say [Area] ignores Senses. Then Foundry: the Save's Boon and Favored from Senses. Claude's reading, to confirm: Blinded makes the Saves against your [Area] Actions Favored too, as it is a condition on you.
+- [ ] **Beside it:** Chapter 3 says Cover's Banes apply to [Strike] and [Area] Actions; Chapter 1 also counts Cover for a [Save] Action with no area. One of them needs the other's words.
+
+## THE WITCH: FRAYS OF SLEEP AND A HEX PAYOFF (Lucas, 2026-12-24, after his new playtest; discussion, nothing in the book or Foundry)
+
+- [ ] **Frays of Sleep, for another pass:** Tiers 1 and 2's "[Strike] Actions deal 1d6 less damage" become **3 less** (Lucas: "-3 damage is better, this you can save for another pass"). Why: 1d6 can take a full 6 off each hit; 3 keeps nearly the same average, with no die to roll on every Strike. The card: `cards/stage0/witch.json`; then Chapter 10 and Foundry.
+- [ ] **Idea for a higher level (Lucas):** "a 'stacking hex' that then you 'explode'": hexes that build up on a target and are spent for damage, against Hold the Hex, which keeps them. Not designed.
+- [ ] **What he saw at the table:** Tirza had nothing to do with her spare AP, and he felt Frays of Sleep was her only damaging option. No answer at level 1 yet.
 
 ## PLACES IN THE TURN ORDER, AND SWAPPING WITH AN EMPTY ONE (Lucas, 2026-12-24: "Put it in Chapter 2"; Foundry doesn't follow yet)
 
