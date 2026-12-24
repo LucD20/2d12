@@ -14,4 +14,4 @@ Foundry's Encounter Log archives, exported from Lucas's worlds and added with hi
 | ash-cult-2.json | v0.0.892 | yes | The first fight (Thaugrim and Ragde alone) is not a playtest: leave it out |
 | ash-cult-3-4.json | v0.0.966 | yes | The newest first: the Templar's fight (23%, score 54), then the Pyre Guard's (9%, score 35). The third (one round, no damage) is a false start: leave it out |
 
-Each file is a list of fights, the newest first. Squares are in the log from v0.0.712, the map from v0.0.757.
+Each file is a list of fights, the newest first. Squares are in the log from v0.0.712, the map from v0.0.757 (none was saved until v0.0.972, which also has each Action's squares, distance, Cover, conditions and Boons by name).

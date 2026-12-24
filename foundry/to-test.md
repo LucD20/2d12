@@ -236,6 +236,13 @@ Expect: The same 7, with no second Advance. Move back shows only in the open rep
 Do: Place an area over a token and point at that token.
 Expect: The area's tooltip shows.
 
+### n972-log-map · v0.0.972 · The log saves the map
+Setup: The scene of your next playtest, with walls. One PC and one enemy on it. Send me the JSON either way.
+Do: Start the encounter.
+Expect: No warning that the Encounter Log couldn't save the map.
+Do: Use one Action on the enemy and end the encounter. In the Encounter Log, open that archived fight's JSON.
+Expect: Near its end there is a "map" with rows of # and dots shaped like the scene.
+
 ### n971-follow-through · v0.0.971 · Follow-Through by itself
 Setup: A fight with a new **Thaugrim (level 1)** and an **Orc Warrior** next to him, on his turn.
 Do: Trip the orc until a Tier 2 or 3.

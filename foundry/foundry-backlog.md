@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.971**. Tests: `node tools/tests/run.mjs` (637 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.972**. Tests: `node tools/tests/run.mjs` (637 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -32,6 +32,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.967: a Favored roll's odds follow three dice four explosions deep; its Critical was up to 0.1 points too low at very high targets)**
 - [ ] **Shown wrong, no wording needed:** the Action sheet's expected damage is about 7% low on a weapon attack (`calc.mjs weaponAvg` and `weaponDieAvg` leave out the explosion, `versionStats` the Critical row); Designer mode's `damageOdds` is wrong for every exploding die.
 - [ ] **Two copies of a rule:** no system module imports `gridrules.mjs`, and 31 exports of `roundrules.mjs` aren't imported by any. The plan's packs 6 and 8 deal with them (`book/ruler/rebuild-plan.md`).
+- [x] **(v0.0.972: the log finds the map without the combat's scene, and says so when it can't; Lucas: "Build the log update"; not tried in Foundry)** The Encounter Log had saved no map: none in the three Ash Cult logs (v0.0.880 to v0.0.966). The cause (a combat linked to no scene) is a guess.
 - [x] **(v0.0.970: every Minion counts its whole CV, in the book too; Lucas: "Apply all three")** A Minion past one a PC counted half its CV in `encounterScore`, and Chapter 14 said 0.15.
 
 ## LUCAS'S FIVE NOTES (2026-12-23; v0.0.956, `pack-token-size`; not tried in Foundry)
