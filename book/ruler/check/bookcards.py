@@ -260,7 +260,7 @@ ROLL = re.compile(r"\bBoons?\b|\bBanes?\b|Favored|Doomed")
 
 # Exact words that name damage and deal none on the hit itself.
 NOT_DEALT = [
-    "the target's [Strike] Actions deal 1d6 less damage (min 0)",
+    "the target's [Strike] Actions deal 3 less damage (min 0)",
     "breaks if one Action deals 5+ damage",
     "an Action with no Tiers deals it to one creature its damage hits when you use it "
     "(if it hits no creature when used, the extra dice fizzle)",

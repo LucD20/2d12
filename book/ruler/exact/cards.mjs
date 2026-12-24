@@ -258,6 +258,7 @@ export function priceCard(card, { live, notes = {}, weapon = "", target = TARGET
   }
   function uses(u, base) {
     const at = (tgt, m = null) => linked(u.name, { boons: u.boons ?? 0, banes: u.banes ?? 0 }, tgt, m), r = at(target), n = u.times ?? 1, k = x => x.mean * n;
+    if (!r.paid) { if (note?.uses?.includes(u)) throw new Error(`its note prices "${u.name}", which deals no damage`); return; }   // an Action that deals none (Quick Study's Assess) adds none
     const extra = u.banes ? `, ${u.banes} Bane` : u.boons ? `, ${u.boons} Boon` : "";
     out.rows.push({ ...base, kind: "uses", against: r.roll.against, state: `${n > 1 ? `${n} × ` : ""}${u.name}${extra}`, use: { ...u, times: n, name: r.card.name, npc: r.card.npc }, mod: r.ctx.mod, weapon: r.ctx.weapon?.name ?? "", tiers: r.tiers, odds: r.odds, one: k(r), easy: k(at(easy)), hard: k(at(hard)), low: mods.either ? k(at(target, -1)) : null });
   }
