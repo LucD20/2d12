@@ -1843,7 +1843,7 @@ export async function useAction(actor, item, opts = {}) {
   // (the log keeps the order lines arrive in). v0.0.223: the Encounter Log (enclog.mjs): the Action, its AP, each target with its tier (a Save: who saves). A movement-only Action logs its movement instead.
   if (!bannerMove) {
     try {
-      const { logAction, withoutSelf } = await import("./enclog.mjs");
+      const { logAction, withoutSelf } = await import("./enclog.mjs"), LF = await import("./logfacts.mjs");
       const tgs = (isSelf && !String(it.area ?? "").trim()) || basicKey === "charge" ? [] : mres ? mres.map(r => ({ uuid: r.uuid, name: r.label ?? r.name, tier: r.chk.tier, crit: !!r.chk.crit })) : targets.map(t => ({ ...t, tier: version.noTiers ? null : tier, crit: !!chk?.crit }));
       const r0 = mres?.[0]?.chk ?? chk ?? null;
       const roll = r0 ? {
@@ -1857,7 +1857,8 @@ export async function useAction(actor, item, opts = {}) {
         dc: Number(r0.dc) || 0,
         def: it.vs === "armor" ? "AD" : it.vs === "ward" ? "WD" : (TWOD12.attributes[it.vs] ?? ""),
         doubles: !!r0.doubles,
-        crit: !!r0.crit
+        crit: !!r0.crit,
+        src: LF.sourcesOf(r0)   // v0.0.972: what gave each Boon and Bane
       } : null;
       // v0.0.511 (core rework section R, batch 4): Flanking on each target of a [Melee] Action (flanking.mjs, the rule the roll dialog used)
       if (it.traits.has("melee") && selfToken && canvas?.ready) {
@@ -1869,7 +1870,10 @@ export async function useAction(actor, item, opts = {}) {
       // v0.0.597 (playtest 20: "Pass Through vs GW2"): the user is never written as its own target (a Grave Wisp that had itself targeted); an area's
       // own "You too" still is
       const selfIds = String(it.area ?? "").trim() ? [] : [selfToken?.document?.uuid, actor.uuid];
-      logAction(selfToken ?? actor, item, { ap: version.ap, targets: withoutSelf(tgs, selfIds), save: saveAct ? (TWOD12.attributes[it.vs] ?? it.vs ?? "") : "", free: !!opts.free, roll, start: !!opts.encStart, id: logId, traits: useTraits, weapon: it.traits.has("weapon") ? previewWeapon : null });
+      // v0.0.972 (Lucas: "Build the log update"): each target's square, distance, Cover and conditions, and its own roll beside others'
+      for (const t of tgs) { const tok = LF.tokenOf(t.uuid); Object.assign(t, LF.targetFacts(selfToken, tok, { cover: areaOutcome?.cover?.[tok?.id] ?? null })); }
+      if ((mres?.length ?? 0) > 1) mres.forEach((r, i) => { tgs[i].roll = LF.rowRoll(r.chk); });
+      logAction(selfToken ?? actor, item, { facts: LF.userFacts(selfToken, actor), ap: version.ap, targets: withoutSelf(tgs, selfIds), save: saveAct ? (TWOD12.attributes[it.vs] ?? it.vs ?? "") : "", free: !!opts.free, roll, start: !!opts.encStart, id: logId, traits: useTraits, weapon: it.traits.has("weapon") ? previewWeapon : null });
     } catch (e) { console.warn("twod12 | encounter log", e); }
   }
   // v0.0.613 (playtest 24, I5): the first Action used ends the start of the encounter (a use of the start itself doesn't)
@@ -1978,7 +1982,7 @@ export async function useAction(actor, item, opts = {}) {
   const enemyOnly = /\benem(y|ies)\b/i.test(String(it.targets ?? "")) && !!selfTok;
   const markOk = t => !enemyOnly || areEnemies(selfTok, t);
   // v0.0.631 (playtest 25, B6: the start of the encounter's Judges logged with no target): the marked creature is written as the line's target
-  const logMark = async t => { try { if (logId && t) { const E = await import("./enclog.mjs"); E.patchLine(logId, { "d.tg": [E.tgEntry({ uuid: t.document?.uuid ?? "", id: t.document?.id ?? t.id, name: t.name })] }); } } catch (e) { /* no log */ } };
+  const logMark = async t => { try { if (logId && t) { const E = await import("./enclog.mjs"); const LF = await import("./logfacts.mjs"); E.patchLine(logId, { "d.tg": [E.tgEntry({ uuid: t.document?.uuid ?? "", id: t.document?.id ?? t.id, name: t.name, ...LF.targetFacts(selfToken, t) })] }); } } catch (e) { /* no log */ } };
   // v0.0.631 (I3): a mark placed another way (the sheet) answers the Situational tab's question still open for this creature
   if (it.marksTarget && !opts.markToken) { try { (await import("./encstart.mjs")).closeAsk(actor.uuid); } catch (e) { /* none open */ } }
   const markTok = opts.markToken ?? (game.user.targets.size ? [...game.user.targets].find(markOk) ?? null : null);
@@ -2834,7 +2838,10 @@ async function retargetCc(msg, toks) {
   // rolled for the new rows replaces the old (fresh), it isn't added to it
   if (hadDmg) { try { await rollDamage(game.messages?.get?.(msg.id) ?? msg, { fresh: true }); } catch (e) { console.warn("twod12 | the damage again after a retarget", e); } }
   // the Encounter Log's line of this Action names the new targets (it kept the first: "Barbed Javelin vs OW1 ... Aveline takes 6 Vigor")
-  if (f?.logId) { try { const E = await import("./enclog.mjs"); E.patchLine(f.logId, { "d.tg": res.map(r => E.tgEntry({ uuid: r.uuid, name: r.name, tier: r.chk.tier, crit: !!r.chk.crit })) }); } catch (e) { /* no log */ } }
+  if (f?.logId) { try {
+    const E = await import("./enclog.mjs"), LF = await import("./logfacts.mjs"), a0 = f.actorUuid ? fromUuidSync(f.actorUuid) : null, me = a0?.token?.object ?? a0?.getActiveTokens?.()[0] ?? null;
+    E.patchLine(f.logId, { "d.tg": res.map(r => E.tgEntry({ uuid: r.uuid, name: r.name, tier: r.chk.tier, crit: !!r.chk.crit, ...LF.targetFacts(me, LF.tokenOf(r.uuid)), roll: LF.rowRoll(r.chk) })) });   // v0.0.972: how each new target stands, and its own roll
+  } catch (e) { /* no log */ } }
 }
 
 /**

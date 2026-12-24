@@ -32,7 +32,7 @@ export function gap(a, b) {
 /* ------------------------------------------------------------------ input */
 /** The fights in a parsed file: an exported JSON, an archived encounter, or the archive's list. [{ title, outcome, log, creatures, map }] */
 export function fightsOf(data) {
-  const one = x => ({ title: x.title ?? x.label ?? "Encounter", outcome: x.outcome ?? "", log: Array.isArray(x.log) ? x.log : [], creatures: Array.isArray(x.creatures) ? x.creatures : [], map: x.map ?? null, actions: Array.isArray(x.actions) ? x.actions : [] });
+  const one = x => ({ title: x.title ?? x.label ?? "Encounter", outcome: x.outcome ?? "", log: Array.isArray(x.log) ? x.log : [], creatures: Array.isArray(x.creatures) ? x.creatures : [], map: x.mapStart ?? x.map ?? null, actions: Array.isArray(x.actions) ? x.actions : [] });
   if (Array.isArray(data)) return data.filter(x => x && Array.isArray(x.log)).map(one);
   return data && Array.isArray(data.log) ? [one(data)] : [];
 }
