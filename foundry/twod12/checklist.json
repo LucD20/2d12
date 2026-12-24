@@ -485,25 +485,6 @@
      "rev": 1
     },
     {
-     "id": "n972-log-map",
-     "v": "v0.0.972",
-     "title": "The log saves the map",
-     "setup": "The scene of your next playtest, with walls. One PC and one enemy on it. Send me the JSON either way.",
-     "steps": [
-      {
-       "do": "Start the encounter.",
-       "expect": "No warning that the Encounter Log couldn't save the map."
-      },
-      {
-       "do": "Use one Action on the enemy and end the encounter. In the Encounter Log, open that archived fight's JSON.",
-       "expect": "Near its end there is a \"map\" with rows of # and dots shaped like the scene."
-      }
-     ],
-     "do": "The scene of your next playtest, with walls. One PC and one enemy on it. Send me the JSON either way. Start the encounter. Use one Action on the enemy and end the encounter. In the Encounter Log, open that archived fight's JSON.",
-     "expect": "No warning that the Encounter Log couldn't save the map. Near its end there is a \"map\" with rows of # and dots shaped like the scene.",
-     "rev": 1
-    },
-    {
      "id": "n971-follow-through",
      "v": "v0.0.971",
      "title": "Follow-Through by itself",

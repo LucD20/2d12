@@ -32,7 +32,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.967: a Favored roll's odds follow three dice four explosions deep; its Critical was up to 0.1 points too low at very high targets)**
 - [ ] **Shown wrong, no wording needed:** the Action sheet's expected damage is about 7% low on a weapon attack (`calc.mjs weaponAvg` and `weaponDieAvg` leave out the explosion, `versionStats` the Critical row); Designer mode's `damageOdds` is wrong for every exploding die.
 - [ ] **Two copies of a rule:** no system module imports `gridrules.mjs`, and 31 exports of `roundrules.mjs` aren't imported by any. The plan's packs 6 and 8 deal with them (`book/ruler/rebuild-plan.md`).
-- [x] **(v0.0.972: the log finds the map without the combat's scene, and says so when it can't; Lucas: "Build the log update"; not tried in Foundry)** The Encounter Log had saved no map: none in the three Ash Cult logs (v0.0.880 to v0.0.966). The cause (a combat linked to no scene) is a guess.
+- [x] **(v0.0.972: the log finds the map without the combat's scene, and says so when it can't; Lucas: "Build the log update"; his test log of 2026-12-24 has the map, with its walls, the squares and the conditions)** The Encounter Log had saved no map: none in the three Ash Cult logs (v0.0.880 to v0.0.966). The cause (a combat linked to no scene) is a guess.
 - [x] **(v0.0.970: every Minion counts its whole CV, in the book too; Lucas: "Apply all three")** A Minion past one a PC counted half its CV in `encounterScore`, and Chapter 14 said 0.15.
 
 ## LUCAS'S FIVE NOTES (2026-12-23; v0.0.956, `pack-token-size`; not tried in Foundry)
