@@ -101,6 +101,11 @@ const sign = n => `${n >= 0 ? "+" : "\u2212"} ${Math.abs(n)}`;
 export function computeDC(item, targetActor, rolledAttr = "", src = null) {
   const base = TWOD12.baseDC, def = defenseOf(item, src, rolledAttr);
   if (!def) return { dc: base, vs: "", defense: "", note: "" };
+  if (src?.lowest && targetActor) {   // v0.0.976 (hooks.mjs rollsLowest): each of its six Defenses as this roll would meet it; on a tie, the Action's own
+    const own = def.type === "vs" ? def.key : def.type;
+    const low = [own, "armor", "ward", ...Object.keys(TWOD12.attributes)].map(k => computeDC(item, targetActor, rolledAttr, { ...src, lowest: false, against: k })).reduce((a, b) => (b.dc < a.dc ? b : a));
+    return { ...low, lowest: true };
+  }
   const label = def.type === "vs" ? `${TWOD12.attributes[def.key]} DC` : def.type === "armor" ? "AD" : "WD";   // the core rework A7: "Body DC" (was "Vs. Body")
   if (!targetActor) return { dc: base, vs: def.type === "vs" ? def.key : "", defense: def.type, note: `${label}: no target, using DC ${base}` };
   const t = targetActor.system ?? {}, tags = actionTags(item);

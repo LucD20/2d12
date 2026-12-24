@@ -1,0 +1,22 @@
+--- the rule
+ok   it keeps lowest, with no Modifier and no Always
+ok   its sentence
+ok   no issue
+ok   the editor's line
+--- the DC
+ok   the lowest of the six, and which one
+ok   high Attributes: its Armor or Ward Defense
+ok   with no target there is nothing to compare
+--- Quick Study
+ok   its use opens one window, the Assess, for 0 AP
+ok   a Tier 1 gives nothing
+ok   the Assess asked which group to learn
+ok   a Tier 2 gives it, against the orc
+ok   the rule holds against the orc, not the goblin
+ok   it is no choice beside the Roll button
+ok   an attack on the goblin leaves it
+ok   the window and the card show the lowest DC
+ok   the card's row names that Defense
+ok   the roll used it up
+ok   the card keeps it for a retarget back to the orc
+VERDICT auto-pass (18 ok, 0 failed, 0 for Lucas's eyes)

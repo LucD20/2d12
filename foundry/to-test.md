@@ -259,6 +259,13 @@ Expect: A Borrowed Pace row says "Held on Ash Acolyte" and the rounds left. End 
 Do: On her next turn, press End it.
 Expect: The seal, the row and the Acolyte's Effect are gone.
 
+### n976-quick-study · v0.0.976 · Quick Study: the free Assess, then the lowest Defense
+Setup: A fight with a new **Tirza (level 1)** and the **Ash Acolyte**, on her turn, with the Acolyte targeted.
+Do: Use Quick Study.
+Expect: The Assess window opens at once and costs no AP.
+Do: Get a Tier 2 or 3 and pick a group. Then open Basic Attack against the Acolyte.
+Expect: The window rolls against the Acolyte's lowest Defense and names it.
+
 ## Watch: Aveline and Durgan
 
 ### n954-action-rows · v0.0.954 · Smaller Action rows

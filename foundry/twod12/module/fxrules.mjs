@@ -1347,8 +1347,8 @@ function rcNames(r, mark = true) {
 /** v0.0.939: the Paths and Schools an overcastRank rule names: " in Earth". */
 const overW = r => { const l = whenOf(r).filter(t => famOf(t) === "action:path" || famOf(t) === "action:school").map(t => cap(valOf(t))); return l.length ? ` in ⟦a:${orJoin(l)}⟧` : ""; };
 /** v0.0.939: the Defenses a rollChoice rule may name, and their words ("the Instinct DC"). */
-export const ROLL_AGAINST = ["armor", "ward", "body", "mind", "appeal", "instinct"];
-export const rollAgainstW = k => (k === "armor" ? "Armor Defense" : k === "ward" ? "Ward Defense" : `${T().attributes?.[k] ?? k} DC`);
+export const ROLL_AGAINST = ["armor", "ward", "body", "mind", "appeal", "instinct", "lowest"];   // v0.0.976 (Lucas: "Add lowest Defense"): the target's lowest, taken without asking
+export const rollAgainstW = k => (k === "lowest" ? "lowest Defense" : k === "armor" ? "Armor Defense" : k === "ward" ? "Ward Defense" : `${T().attributes?.[k] ?? k} DC`);
 /** v0.0.939: the Actions a frequencyUses rule names (none: every one of that Frequency). */
 const freqNames = r => whenOf(r).flatMap(t => (t && typeof t === "object" && Array.isArray(t.or) ? t.or : [t])).filter(t => famOf(t) === "action:name").map(t => nameW(valOf(t)));
 /** v0.0.939: what a startingMastery rule lets them choose: "one weapon with the property Projectile", "2 weapons or shields", "one Light and Melee weapon or shield". */
@@ -1576,6 +1576,7 @@ export const TYPES = {
       if (r.what === "weaponProperty") s = `${r.weapons === "fists" ? "Its Fists" : "Its weapons"} ${r.gainsOrLoses === "gains" ? "gain" : "don't have"} the property ⟦a:${T().removableProps?.[r.property] ?? T().gainableProps?.[r.property] ?? T().weaponTraits?.[r.property] ?? r.property}⟧`;
       else if (r.what === "startingMastery") s = `Choose ${masteryPick(r)}: ${r.masteryCount > 1 ? "each starts" : "it starts"} at ${r.masteryValue} Mastery`;
       else if (r.what === "evadeSquares") s = `Evade moves +${plural(r.squares, "square")}`;
+      else if (r.what === "rollChoice" && r.defense === "lowest") s = `${rcNames(r) || "The Action"} rolls against ${whenOf(r).includes("target:is:aim") ? `⟦a:${ctx?.aimName || "the creature it is aimed at"}⟧` : "the target"}'s ⟦a:lowest Defense⟧ instead of its own`;   // v0.0.976
       else if (r.what === "rollChoice" && r.defense) s = `${rcNames(r) || "The Action"} can roll against ⟦a:${/DC$/.test(rollAgainstW(r.defense)) ? "the " : ""}${rollAgainstW(r.defense)}⟧ instead of its own Defense`;   // v0.0.939
       else if (r.what === "rollChoice") s = r.always ? `${rcNames(r) || "The Action"} uses the ⟦a:Signature Modifier⟧ for its rolls and DCs` : `${rcNames(r) || "The Action"} can roll the ⟦a:Signature Modifier⟧ instead, against a Defense the Action lists (the user chooses)`;
       else if (r.what === "distance") s = `${chSubj(r, g).subj} ${chSubj(r, g).one ? "has" : "have"}${r.setTo ? ` a Distance of ${r.setTo.replace(/\//g, " / ")} sq.${r.ifShorter ? (chSubj(r, g).one ? " if its own is shorter" : " if theirs is shorter") : ""}` : r.times ? ` ${TIMES_WORD[r.times] ?? `${r.times} times`} the Distance (with range bands, only the first band)` : ` ${r.plus ? `+${r.plus} sq. Distance` : ""}${r.plus && r.bandsPlus ? " (or " : ""}${r.bandsPlus ? `+${r.bandsPlus} sq. to each range band` : ""}${r.plus && r.bandsPlus ? ")" : ""}`}`;
@@ -1610,7 +1611,7 @@ export const TYPES = {
       if (r.what === "weaponProperty") return `${r.weapons === "fists" ? "Fists" : "Weapons"} ${r.gainsOrLoses === "gains" ? "gain" : "lose"} ${T().removableProps?.[r.property] ?? T().gainableProps?.[r.property] ?? T().weaponTraits?.[r.property] ?? r.property}`;
       if (r.what === "startingMastery") return `Starting Mastery ${r.masteryValue}`;
       if (r.what === "evadeSquares") return `Evade +${plural(r.squares, "square")}`;
-      if (r.what === "rollChoice" && r.defense) return `${rcNames(r, false) ? `${rcNames(r, false)}: ` : ""}may roll vs. ${rollAgainstW(r.defense)}`;
+      if (r.what === "rollChoice" && r.defense) return `${rcNames(r, false) ? `${rcNames(r, false)}: ` : ""}${r.defense === "lowest" ? "rolls" : "may roll"} vs. ${rollAgainstW(r.defense)}`;
       if (r.what === "rollChoice") return `${rcNames(r, false) ? `${rcNames(r, false)}: ` : ""}${r.always ? "always " : ""}rolls Signature`;
       if (r.what === "chargeLine") return [r.minSquares ? `Min ${r.minSquares} sq.` : "", r.throughDifficult ? "Through DT" : ""].filter(Boolean).join(", ");
       if (r.what === "toll") return `+${r.ap} AP or ${r.orSquares} sq.${r.orEffect?.name ? `, ${r.orEffect.name}` : ""}`;

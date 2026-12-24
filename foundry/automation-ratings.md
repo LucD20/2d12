@@ -129,7 +129,7 @@ on the card shows it; editable on the item). Not checked in Foundry itself: Luca
 Text first (the plan's phase 3): each is raised one card at a time through EFFECTS-PROTOCOL, with Lucas.
 | Card | Rating | What is by hand |
 |---|---|---|
-| Quick Study (Human) | Bronze | the Assess without its AP; the next roll against the lowest Defense |
+| Quick Study (Human) | Gold | v0.0.976: its use opens the Assess for 0 AP; on a Tier 2 or 3 the next roll against that creature faces its lowest Defense |
 | Push Through (Human) | Gold | offered by itself before the condition is put on; Use keeps it off (several at once: you choose one) (v0.0.772) |
 | Never the Same Way Twice (Human) | Gold | v0.0.736: its Effect blocks the enemies' Reactions to your next Action and ends by itself once that Action is over (`ends.action.after`) |
 | Stone Blood (Dwarf) | Bronze | no Reaction prompt when you become Bloodied; its Guard 6 is a chip on the card |

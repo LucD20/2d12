@@ -19,14 +19,3 @@ ok   two that got it: both
 --- Hold the Hex extends when it is used
 ok   no press: 1 more round
 VERDICT auto-pass (16 ok, 0 failed, 0 for Lucas's eyes)
-twod12 | a Tier's movement TypeError: host.addChild is not a function
-    at Module.addOnTop (file://<root>/module/mapmark.mjs:264:8)
-    at file://<root>/module/forcedmove.mjs:151:8
-    at new Promise (<anonymous>)
-    at choosePush (file://<root>/module/forcedmove.mjs:129:10)
-    at pushOne (file://<root>/module/forcedmove.mjs:507:83)
-    at async pushFlow (file://<root>/module/forcedmove.mjs:595:5)
-    at async Module.withTickScope (file://<root>/module/damage.mjs:19:16)
-    at async runTierMove (file://<root>/module/inline.mjs:1427:9)
-    at async moveNow (file://<root>/module/actions.mjs:2097:13)
-    at async Module.useAction (file://<root>/module/actions.mjs:2100:10)

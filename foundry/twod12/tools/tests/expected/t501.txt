@@ -1,6 +1,6 @@
 --- lists
-corpus: 229 hosts and shapes, 291 rules, 66 endings, 14 row sets, 0 Reactions | 26 roll contexts | 44817 answers, 179 distinct
-shipped: 122 hosts with 177 rules; 75 ending parts on 55 hosts; 13 rows on 9 Zones
+corpus: 231 hosts and shapes, 293 rules, 68 endings, 14 row sets, 0 Reactions | 26 roll contexts | 44839 answers, 179 distinct
+shipped: 124 hosts with 179 rules; 79 ending parts on 57 hosts; 13 rows on 9 Zones
 --- parity with v0.0.744's readers (frozen)
 --   gateWhyNot: the old matcher is gone; its frozen answers are asked again in the new shapes (t504)
 --   gateClause: replaced by the words table (t506; 4.6 row 9)
@@ -15,7 +15,7 @@ shipped: 122 hosts with 177 rules; 75 ending parts on 55 hosts; 13 rows on 9 Zon
 --   insideFor: the old matcher is gone; its frozen answers are asked again in the new shapes (t504)
 ok   saveRowMods: 22 keys x 3 contexts answer as frozen
 ok   blockingEffect: 30 keys x 26 contexts answer as frozen
-ok   offersOf: 232 keys x 2 contexts answer as frozen
+ok   offersOf: 234 keys x 2 contexts answer as frozen
 --   hoverCardText: replaced by the words table (t506; 4.6 row 9)
 ok   modifierList: 69 keys x 260 contexts answer as frozen
 ok   modifierList:against: 69 keys x 260 contexts answer as frozen
@@ -23,8 +23,8 @@ ok   ignoredBy: 11 keys x 182 contexts answer as frozen
 ok   collectBonuses: 12 keys x 234 contexts answer as frozen
 ok   collectBonuses:against: 12 keys x 234 contexts answer as frozen
 ok   bonusesNotNow: 12 keys x 26 contexts answer as frozen
-ok   basicLineRules: 37 keys x 6 contexts answer as frozen
-ok   effectiveAp: 37 keys x 12 contexts answer as frozen
+ok   basicLineRules: 38 keys x 6 contexts answer as frozen
+ok   effectiveAp: 38 keys x 12 contexts answer as frozen
 --   reactionFields: the moment fields are gone (v0.0.771, stage 7b); the Reactions' triggers are measured by t518 (t518-frozen.json)
 --- the named exceptions met (final-spec 4.6)
   basicLineRules: v0.0.936 (the book's class pages): the card is Through the Press now

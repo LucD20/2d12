@@ -895,6 +895,17 @@ add("effects", "effect", "Never the Same Way Twice", "icons/svg/daze.svg", fxSys
   [{ ruleType: "limits", actionsTriggerNoReactions: true }],
   { ends: { duration: { until: "endOfTurn" }, theyUseAction: { lastsThroughIt: true } }, appliedToUser: true }
 ), "Folk");
+// v0.0.976 (Lucas: "Add lowest Defense"): Quick Study's free Assess, and what a Tier 2 or 3 on it gives against that creature
+add("effects", "effect", "Quick Study (Lowest Defense)", "icons/svg/book.svg", fxSys(
+  "<p>Your next Action this turn that rolls against the creature you assessed rolls against its lowest Defense: its Armor Defense, its Ward Defense or one of its four Attribute DCs.</p>",
+  [{ ruleType: "changesAction", what: "rollChoice", defense: "lowest", when: ["target:is:aim"] }],
+  { ends: { duration: { until: "endOfTurn" }, theyRoll: { when: [{ not: "action:name:assess" }, { not: "action:name:break-free" }, "action:targets:aim"] } }, appliedToUser: true }
+), "Folk");
+add("effects", "effect", "Quick Study", "icons/svg/book.svg", fxSys(
+  "<p>On a Tier 2 or 3 on your Assess, your next Action this turn that rolls against that creature rolls against its lowest Defense.</p>",
+  [{ ruleType: "atMoment", moment: "actionRoll", does: "givesEffect", effect: { uuid: uuidOf("effects", "Quick Study (Lowest Defense)"), name: "Quick Study (Lowest Defense)" }, against: "target", when: ["action:name:assess", { atLeast: ["action:tier", 2] }, "user:is:self"] }],
+  { ends: { duration: { until: "endOfTurn" }, theyUseAction: { when: ["action:name:assess"], lastsThroughIt: true } }, appliedToUser: true }
+), "Folk");
 add("effects", "effect", "Rooted Line", "icons/svg/anchor.svg", fxSys(
   "<p>Steadiness increases by 2 (1 round; Rooted Line).</p>",
   [{ ruleType: "stats", stat: "defense", defense: "steadiness", amount: 2, countsAs: "increase" }],

@@ -61,6 +61,8 @@ Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's
 | Light Step r1 | Ignores Difficult Terrain; Its movement doesn't trigger enemies' Reactions. | Ignores Difficult Terrain; Its movement doesn't trigger enemies' Reactions. Lasts until the end of their turn. | none (it works or does nothing, silently) | as today (renames only) | as today |
 | Needling Word (Boon) r1 | Their Rolls with [Weapon] Actions against the target: 1 Boon (times its value). | Their Rolls with [Weapon] Actions against the target: 1 Boon (times its value). Lasts until the end of their turn, or until they use a [Weapon] Action. | n/a chip: Weapon | **proposal:** Their [Weapon] Actions against Goblin A: 1 Boon times its value. | **proposal:** n/a: "only against Goblin A" |
 | Never the Same Way Twice r1 | Its Actions don't trigger enemies' Reactions. | Its Actions don't trigger enemies' Reactions. Lasts until the end of their turn, or until they have used any Action (it lasts through that Action). | none (it works or does nothing, silently) | as today (renames only) | as today |
+| Quick Study (Lowest Defense) r1 | The Action rolls against Goblin A's lowest Defense instead of its own. | (same card) | none (v0.0.976: added after the freeze, Quick Study) | as today (v0.0.976) | as today |
+| Quick Study r1 | When it rolls a Tier 2 or 3 on Assess: it gains Quick Study (Lowest Defense) against that target. | (same card) | none (v0.0.976: added after the freeze, Quick Study) | as today (v0.0.976) | as today |
 | Raised Shield r1 | +1 bonus to Armor Defense (Item). | +1 bonus to Armor Defense. Lasts 1 round. | none (it works or does nothing, silently) | as today (renames only) | as today |
 | Rooted Line r1 | Increase Steadiness by 2. | Increase Steadiness by 2. Lasts 1 round. | none (it works or does nothing, silently) | as today (renames only) | as today |
 | Slip Away (Interact) r1 | Can use Interact once for 0 AP (waits on HUD). | Can use Interact once for 0 AP (waits on HUD). Lasts 1 round. | none (it works or does nothing, silently) | as today (renames only) | as today |
@@ -221,6 +223,10 @@ Today's sentence is the part alone (`endsSentence`); today's hover is its Ends r
 | Needling Word (Boon) · action | Lasts until they use a [Weapon] Action. | a [Weapon] Action | **proposal:** until they use a [Weapon] Action whose targets include Goblin A |
 | Never the Same Way Twice · time | Lasts until the end of their turn. | EoT | as today (renames only) |
 | Never the Same Way Twice · action | Lasts until they have used any Action (it lasts through that Action). | after any Action | **proposal:** until they have used an Action (it lasts through that Action) |
+| Quick Study (Lowest Defense) · time | Lasts until the end of their turn. | until the end of their turn | as today (v0.0.976: added after the freeze) |
+| Quick Study (Lowest Defense) · action | Lasts until they use an Action whose targets include Goblin A. | until they use an Action whose targets include Goblin A | as today (v0.0.976: added after the freeze) |
+| Quick Study · time | Lasts until the end of their turn. | until the end of their turn | as today (v0.0.976: added after the freeze) |
+| Quick Study · action | Lasts until they have used Assess (it lasts through that Action). | until they have used Assess (it lasts through that Action) | as today (v0.0.976: added after the freeze) |
 | Raised Shield · time | Lasts 1 round. | 1 round | as today (renames only) |
 | Rooted Line · time | Lasts 1 round. | 1 round | as today (renames only) |
 | Slip Away (Interact) · time | Lasts 1 round. | 1 round | as today (renames only) |

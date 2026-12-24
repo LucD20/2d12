@@ -544,6 +544,25 @@
      "do": "A fight with **Tirza (level 1)** and the **Ash Acolyte** 3 squares away, on her turn. Cast Borrowed Pace on it until its Save is a Tier 1 or 2. Open her Situational tab, then end her turn and look again. On her next turn, press End it.",
      "expect": "Tirza's token has a teal diamond seal with the spell's picture. A Borrowed Pace row says \"Held on Ash Acolyte\" and the rounds left. End it is there on her turn only. The seal, the row and the Acolyte's Effect are gone.",
      "rev": 1
+    },
+    {
+     "id": "n975-quick-study",
+     "v": "v0.0.975",
+     "title": "Quick Study: the free Assess, then the lowest Defense",
+     "setup": "A fight with a new **Tirza (level 1)** and the **Ash Acolyte**, on her turn, with the Acolyte targeted.",
+     "steps": [
+      {
+       "do": "Use Quick Study.",
+       "expect": "The Assess window opens at once and costs no AP."
+      },
+      {
+       "do": "Get a Tier 2 or 3 and pick a group. Then open Basic Attack against the Acolyte.",
+       "expect": "The window rolls against the Acolyte's lowest Defense and names it."
+      }
+     ],
+     "do": "A fight with a new **Tirza (level 1)** and the **Ash Acolyte**, on her turn, with the Acolyte targeted. Use Quick Study. Get a Tier 2 or 3 and pick a group. Then open Basic Attack against the Acolyte.",
+     "expect": "The Assess window opens at once and costs no AP. The window rolls against the Acolyte's lowest Defense and names it.",
+     "rev": 1
     }
    ],
    "setup": "A scene with a Difficult Terrain region at least 2 squares deep. On it: **Tirza (level 1)**, **Sylwen (level 1)** and an **Ash Acolyte**. Start the combat."

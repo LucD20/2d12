@@ -38,7 +38,15 @@ export function rollAgainstFor(actor, item, targets = []) {
   if (!list.length) return [];
   let f = null;
   const facts = () => (f ??= rollFacts(actor, rollTraits(it.traits ?? [], rollSource(actor?.system ?? {}, it), actionSlugOf(item), it.ranks ?? "")));
-  return [...new Set(rulesOfType(actor, "changesAction").filter(({ rule: r, effect: e }) => r.what === "rollChoice" && r.defense && list.every(t => ruleHolds(r, forTarget(facts(), t), e, ["roll", "target"]))).map(x => x.rule.defense))];
+  return [...new Set(rulesOfType(actor, "changesAction").filter(({ rule: r, effect: e }) => r.what === "rollChoice" && r.defense && r.defense !== "lowest" && list.every(t => ruleHolds(r, forTarget(facts(), t), e, ["roll", "target"]))).map(x => x.rule.defense))];
+}
+/** v0.0.976 (Lucas: "Add lowest Defense"; Quick Study): does this Action roll against this creature's lowest Defense (a rollChoice rule with `lowest`)? */
+export function rollsLowest(actor, item, target) {
+  if (!target) return false;
+  const rules = rulesOfType(actor, "changesAction").filter(({ rule: r }) => r.what === "rollChoice" && r.defense === "lowest");
+  if (!rules.length) return false;
+  const it = item?.system ?? {}, f = forTarget(rollFacts(actor, rollTraits(it.traits ?? [], rollSource(actor?.system ?? {}, it), actionSlugOf(item), it.ranks ?? "")), target);
+  return rules.some(({ rule: r, effect: e }) => ruleHolds(r, f, e, ["roll", "target"]));
 }
 /** The key of that choice on its Roll button ("defense:instinct"). */
 export const againstKey = defense => `defense:${defense}`;

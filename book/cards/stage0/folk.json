@@ -18,8 +18,21 @@
    "foundry": {
     "img": "icons/svg/book.svg",
     "folder": "Folk",
-    "automation": "bronze",
-    "automationNote": "text only: use Assess (Basic Actions) without paying its AP, then roll your next Action against the lowest Defense by hand."
+    "automation": "gold",
+    "version": {
+     "sub": [
+      [
+       "@Book[Assess]{Assess}",
+       "@Use[Assess|onuse]{Assess}"
+      ]
+     ],
+     "fx": {
+      "all": [
+       "{{fx:Quick Study}}"
+      ]
+     }
+    },
+    "automationNote": "Use: your Assess of the creature you target opens at once, for 0 AP. On a Tier 2 or 3 you gain Quick Study (Lowest Defense) against that creature: your next Action this turn that rolls against it rolls against its lowest Defense by itself, and the Effect ends. An Assess, a Break Free or a [Save] Action doesn't roll against a Defense, so it doesn't use it up."
    }
   },
   {

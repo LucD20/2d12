@@ -6,6 +6,8 @@ import { winKit } from "./checklist/_d-window.mjs";
 import { aim, actionOf } from "./checklist/_kit-chain.mjs";
 const K = await winKit();
 const R = await K.mod("fxrules"), AU = await K.mod("automation"), A = await K.mod("actions"), FL = await K.mod("fxlines");
+const err = console.error, warn = console.warn;   // no canvas here: a Shove's or a Grab's movement can't draw, and its trace holds line numbers
+for (const k of ["error", "warn"]) console[k] = (...a) => (/a Tier's movement/.test(String(a[0])) ? undefined : (k === "error" ? err : warn)(...a));
 const FT = "Follow-Through (Boon)", names = a => a.effects.map(e => e.name), of = a => a.effects.find(e => e.name === FT);
 const tick = () => new Promise(r => setTimeout(r, 5));
 
