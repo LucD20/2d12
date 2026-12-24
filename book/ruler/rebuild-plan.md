@@ -79,6 +79,8 @@ If time runs short, cut from the bottom. Packs 1 to 5 stand without a SIM. Never
 
 **What pack 4 says of Chapter 14's prices (on a PC, a Normal fight):** Vulnerable 1 (3), Prone (4), Grabbed (6) and Immobilized (2½) sit inside the model's range. Dazed 1 (3) is at its top: 0 to 2.8. Lingering 1d10 (9) is above it: 3.8 to 7.5. Half-Blinded (1) is below it: 2.4 to 6.8. No rule was touched; Lucas decides at Stop 1.
 
+**Decided 2026-12-24 (Lucas, "Keep my prices"):** the Technique band is judged with his prices of 2026-12-18; the model's range stays printed below the table.
+
 **Broken on purpose, pack 4:** the 18 mistakes seeded for this pack are caught, and 353 of 376 single changes (94%). The survivors were read: none changes a number the pages print today.
 
 - **Hand-worked values** show the book's line and the arithmetic, so Lucas can read them. They sit away from the middle (Save 0, Modifier +1, Defense 11 and 15), because +2 against Save +2 hid the flip.
