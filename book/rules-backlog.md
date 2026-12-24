@@ -5,6 +5,10 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## FOLLOW-THROUGH AND HAMMER THEN BEAK (Lucas, 2026-12-24: "No, never"; Foundry v0.0.973)
+
+- [x] **(book: Follow-Through's card, Weaponmaster; Foundry v0.0.973)** **Basic Attacks that a Weapon Technique gives you don't trigger Follow-Through.** Asked about Hammer Then Beak, which gives two Basic Attacks and has no roll of its own; written for every Technique that works that way.
+
 ## CHAPTER 14 AFTER THE RULER'S STOP 1 (Lucas, 2026-12-24: "Apply all three"; Foundry v0.0.970)
 
 Why, with the numbers: `book/ruler/stop-1.md`.

@@ -60,15 +60,14 @@ export const PARTY1_CARDS = [
     cost: "Passive",
     flavor: "You step into the opening your maneuver just made and drive the blade home.",
     body: [
-      { label: "Passive", text: "Once per turn, after you get a Tier 2 or 3 on **Feint**, **Grab**, **Shove**, **Trip**, or a **Weapon Technique**, your next [Weapon, Strike] Action this turn against that same target gains **1 Boon** and deals **+1d4!** damage on Tier 2 or 3 (same pool and subtype as the weapon; on a multi-target Action, only to that target). If your next [Weapon, Strike] Action doesn't target that creature, Follow-Through is lost." }
+      { label: "Passive", text: "Once per turn, after you get a Tier 2 or 3 on **Feint**, **Grab**, **Shove**, **Trip**, or a **Weapon Technique**, your next [Weapon, Strike] Action this turn against that same target gains **1 Boon** and deals **+1d4!** damage on Tier 2 or 3 (same pool and subtype as the weapon; on a multi-target Action, only to that target). If your next [Weapon, Strike] Action doesn't target that creature, Follow-Through is lost. Basic Attacks that a Weapon Technique gives you don't count." }
     ],
-    // v0.0.971 (Lucas: "yes"): the roll gives the Effect by itself, on the user and against the target; the line on each card says so. Hammer Then
-    // Beak and Shield Wall don't roll: Hammer Then Beak's line keeps its button (its two Basic Attacks roll as Basic Attacks)
+    // v0.0.971 (Lucas: "yes"): the roll gives the Effect by itself, on the user and against the target; the line on each card says so. Hammer
+    // Then Beak and Shield Wall don't roll, and Hammer Then Beak's two Basic Attacks don't count (Lucas: "No, never")
     foundry: { img: "icons/svg/sword.svg", folder: "Weaponmaster (Playtest)", rules: [
       { ruleType: "changesAction", what: "actionLine", line: "Follow-Through: on Tier 2 or 3, 1 Boon and 1d4! more damage on your next [Weapon, Strike] Action this turn against this target (once per turn).", when: [{ or: ROLLED.map(n => `action:name:${n}`) }] },
-      { ruleType: "changesAction", what: "actionLine", line: "Follow-Through: on Tier 2 or 3, @Effect[{{fx:Follow-Through (Boon)}}|who:targets|on:2,3]{1 Boon} and 1d4! more damage on your next [Weapon, Strike] Action this turn against this target (once per turn).", when: ["action:name:hammer-then-beak"] },
       { ruleType: "atMoment", moment: "actionRoll", does: "givesEffect", effect: { uuid: "{{fx:Follow-Through (Boon)}}", name: "Follow-Through (Boon)" }, against: "target", oncePer: "turn", when: [{ or: ROLLED.map(n => `action:name:${n}`) }, { atLeast: ["action:tier", 2] }, "user:is:self"] }
-    ], automation: "gold", automationNote: "a Tier 2 or 3 on Feint, Grab, Shove, Trip or a Weapon Technique that rolls gives you the Follow-Through Effect against that target, once a turn in an encounter: 1 Boon and 1d4! more on a Tier 2 or 3 of your next [Weapon, Strike] Action this turn, which ends it whoever it targets. Hammer Then Beak has a button for it." }
+    ], automation: "gold", automationNote: "a Tier 2 or 3 on Feint, Grab, Shove, Trip or a Weapon Technique that rolls gives you the Follow-Through Effect against that target, once a turn in an encounter: 1 Boon and 1d4! more on a Tier 2 or 3 of your next [Weapon, Strike] Action this turn, which ends it whoever it targets." }
   },
   {
     name: "Weaponmaster's Basic Attack",
