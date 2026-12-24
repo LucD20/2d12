@@ -9,5 +9,9 @@ Foundry's Encounter Log archives, exported from Lucas's worlds and added with hi
 | playtest-26.json | v0.0.686 | no | Kaela's 8 on Durgan is an ally's hit; the second fight (one Orc Warrior) is not a playtest: leave it out |
 | playtest-27.json | v0.0.690 | no | A Grave Wisp's 10 on the Ogre is an ally's hit; two hits on Durgan (5 and 3) name no attacker |
 | playtest-28.json | v0.0.702 | no | The second fight (the Ogre alone, one turn) is not a playtest: leave it out |
+| playtest-29.json | v0.0.712 | yes | |
+| ash-cult-1.json | v0.0.880 | yes | The second fight is Ash Cult 1 (Party 1, no armor). The first (6 rounds, 81%) has no write-up; Lucas: "might be glitched or something": leave it out |
+| ash-cult-2.json | v0.0.892 | yes | The first fight (Thaugrim and Ragde alone) is not a playtest: leave it out |
+| ash-cult-3-4.json | v0.0.966 | yes | The newest first: the Templar's fight (23%, score 54), then the Pyre Guard's (9%, score 35). The third (one round, no damage) is a false start: leave it out |
 
 Each file is a list of fights, the newest first. Squares are in the log from v0.0.712, the map from v0.0.757.
