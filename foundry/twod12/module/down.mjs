@@ -12,6 +12,7 @@
 //   by the Dominant Damage, if it was neither). v0.0.520 (B1-026; book, Chapter 2, Encounter): the Table rolled outside an encounter is the roll
 //   of the encounter that follows (no second roll there).
 // The choice (fighting or collapsed) is the actor flag twod12.downChoice; the Table already rolled this encounter: twod12.downTableCombat.
+import { turnEnder } from "./turnend.mjs";   // v0.0.984: whose turn ended
 import { rollCheck, rollTable } from "./roll.mjs";
 import { sysLine } from "./sysmsg.mjs";
 import { esc } from "./util.mjs";
@@ -223,7 +224,7 @@ export function registerDownHooks() {
     try { await afterDamage(actor, options.twod12Down); } catch (e) { console.warn("twod12 | going Down", e); }
   });
   Hooks.on("combatTurnChange", async (combat, prior) => {
-    const c = combat.combatants.get(prior?.combatantId);
+    const c = turnEnder(combat, prior);
     try { await endOfTurn(c?.actor); } catch (e) { console.warn("twod12 | Dying/Shattered at the end of the turn", e); }
   });
 }

@@ -5,13 +5,18 @@ import { evalExpr } from "./refs.mjs";
 //   @Use[trait:strike]                                    any Action with that trait
 // An Action used because of another Action or a Talent does not count toward its Frequency or toward the 3 Strikes of the turn.
 import { useAction } from "./actions.mjs";
+import { npcBasics } from "./weaponrange.mjs";
 import { grantMatches, activeGrants } from "./usage.mjs";
 import { deleteEffects } from "./util.mjs";   // v0.0.614: only the effects still there
 const F = "twod12";
 
 /** The Actions of a creature that a spec names. */
 export function actionsFor(actor, spec) {
-  return actor.itemTypes.action.filter(i => grantMatches(spec, i));
+  const list = actor.itemTypes.action.filter(i => grantMatches(spec, i));
+  // v0.0.984 (book, Chapter 14): an NPC asked for a Basic Attack uses its own Basic attacks, not the Basic Attack card every NPC has (its Fists)
+  if (actor.type !== "npc" || !/^(?:weapon|basic) attack$/i.test(String(spec ?? "").trim())) return list;
+  const own = npcBasics(actor);
+  return own.length ? own : list.filter(i => !i.system?.basicAttack);
 }
 
 /**
@@ -23,7 +28,7 @@ export function basicReaching(list, dist, reach = 1) {
   if (!Number.isFinite(dist)) return list;
   return list.filter(i => { const d = String(i?.system?.distance ?? i?.distance ?? "").trim(); if (/^reach$/i.test(d) || /^weapon$/i.test(d)) return dist <= Math.max(1, Number(reach) || 1); const n = Number(d); return Number.isFinite(n) && n > 0 ? dist <= n : true; });
 }
-async function chooseAction(list, spec, actor = null) {
+export async function chooseAction(list, spec, actor = null) {
   // the Bestiary's rebuild: two Basic attacks: the one that reaches the target is taken by itself; both (or neither) reach: the creature chooses
   if (list.length > 1 && actor && list.every(i => i.system?.basicAttack)) {
     try {
@@ -63,11 +68,10 @@ export async function handleUse(cfg, ctx = {}) {
   const total = cfg.count ?? 1, left = total - (uses[key] ?? 0);
   if (left <= 0) return ui.notifications.warn("No uses left.");
   let list = actionsFor(actor, cfg.target);
-  // v0.0.214 / core rework batch 3: NPCs have no Basic Attack item (their own Basic attack takes its place); legacy @Use[Weapon Attack] on a PC maps to Basic Attack.
+  // v0.0.214 / core rework batch 3: an NPC's own Basic attacks are found by actionsFor (v0.0.984); legacy @Use[Weapon Attack] on a PC maps to Basic Attack.
   if (!list.length && /^(?:weapon|basic) attack$/i.test(String(cfg.target ?? "").trim())) {
     if (actor.type === "npc") {
-      const ticked = actor.itemTypes.action.filter(i => i.system?.basicAttack);
-      list = ticked.length ? ticked : actionsFor(actor, "category:Basic attack");
+      list = actionsFor(actor, "category:Basic attack");
     } else {
       list = actor.itemTypes.action.filter(i => i.getFlag?.(F, "basic") === "basicWeaponAttack");
     }

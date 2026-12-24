@@ -14,6 +14,7 @@ export function grantMatches(spec, item) {
   if (low.startsWith("trait:")) return item.system.traits?.has?.(low.slice(6).trim()) ?? false;
   // v0.0.500: the Weapon Attack is the Basic Attack since v0.0.480; a grant an older world wrote with the old name still names it
   const alias = n => (n === "weapon attack" ? "basic attack" : n);
+  if (alias(low) === "basic attack" && item.system?.basicAttack && (item.actor ?? item.parent)?.type === "npc") return true;   // v0.0.984: an NPC's own Basic attacks
   return alias(item.name.trim().toLowerCase()) === alias(low);
 }
 

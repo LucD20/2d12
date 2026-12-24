@@ -13,7 +13,7 @@ import { rollAgainstW } from "./fxrules.mjs";   // v0.0.939
 import { actionLineRules, lineState, spendDeCount, effectiveAp, rollChoicesFor, rollAgainstFor, rollsLowest, againstKey, rollSourceFor, useOptionFor, apLessOf, actionChangesFor } from "./hooks.mjs";   // Pack 3: canonical rules queries
 import { sysLine } from "./sysmsg.mjs";
 import { canPayEscalation, raiseEscalation, hasSurge } from "./escalation.mjs";
-import { weaponUse, weaponRanges } from "./weaponrange.mjs";
+import { weaponUse, weaponRanges, npcBasics } from "./weaponrange.mjs";
 import { rollTraits, saveDcOf, listedDefenses, signatureChoiceKey } from "./rollsource.mjs";
 import { perceptionOf, perceive, youGain } from "./senses.mjs";
 import { parseArea, actsOnUser, costsR, TWOD12, poolTag, expandAsText, areaButton, areaConfigOf, autoChip } from "./config.mjs";
@@ -2910,7 +2910,9 @@ export async function quickBasic(key, ap = null) {
   const actor = tokens[0].actor;
   let item = actor.items.find(i => i.type === "action" && i.getFlag("twod12", "basic") === key);
   // v0.0.221: Weapon Attack's key on an NPC uses its Basic attack (NPCs have no Weapon Attack).
-  if (!item && key === "basicWeaponAttack" && actor.type === "npc") item = actor.itemTypes.action.find(i => i.system?.basicAttack) ?? actor.itemTypes.action.find(i => /^basic attack$/i.test(String(i.system?.category ?? "")));
+  // v0.0.984: every NPC has the Basic Attack card (its Fists), so its own Basic attacks come first; two that reach: it chooses
+  if (key === "basicWeaponAttack" && actor.type === "npc") { const own = npcBasics(actor); if (own.length) { item = await (await import("./freeuse.mjs")).chooseAction(own, "Basic attack", actor); if (!item) return false; } }
+  if (!item && key === "basicWeaponAttack" && actor.type === "npc") item = actor.itemTypes.action.find(i => /^basic attack$/i.test(String(i.system?.category ?? "")));
   if (!item) { ui.notifications.warn(`${actor.name} has no ${{ safeMovement: "Evade", basicWeaponAttack: "Basic Attack", rally: "Steel Yourself", advance: "Advance" }[key] ?? key} Action.`); return false; }
   // v0.0.197 (Lucas): which version, when there are several (Evade: 1 AP, Evade 1; 2 AP, Evade half your Speed).
   const vs = [...item.system.versions].sort((a, b) => a.ap - b.ap);

@@ -606,6 +606,24 @@
    "name": "Watch: Aveline and Durgan",
    "items": [
     {
+     "id": "n984-orc-charge",
+     "v": "v0.0.984",
+     "title": "The orc's Charge and Lingering in a fight",
+     "steps": [
+      {
+       "do": "Charge with an **Orc Warrior**, then press its Basic Attack on the Charge's card.",
+       "expect": "The roll window opens on Hamstringing Axe, with 1 Boon."
+      },
+      {
+       "do": "Have a creature with Lingering play two turns, and swap in one of them.",
+       "expect": "One Lingering card a round, at the end of its own turn."
+      }
+     ],
+     "do": "Charge with an **Orc Warrior**, then press its Basic Attack on the Charge's card. Have a creature with Lingering play two turns, and swap in one of them.",
+     "expect": "The roll window opens on Hamstringing Axe, with 1 Boon. One Lingering card a round, at the end of its own turn.",
+     "rev": 1
+    },
+    {
      "id": "n954-action-rows",
      "v": "v0.0.954",
      "title": "Smaller Action rows",

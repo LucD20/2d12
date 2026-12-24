@@ -49,7 +49,8 @@ export async function useItem(ref) {
   if (!item) { ui.notifications.warn(`${actor.name} has no ${key}.`); return false; }
   const { useAction } = await import("./actions.mjs");
   if (item.type === "weapon") {
-    const ba = actor.items.find(i => i.type === "action" && i.getFlag("twod12", "basic") === "basicWeaponAttack") ?? actor.itemTypes.action.find(i => i.system?.basicAttack);
+    const own = (await import("./weaponrange.mjs")).npcBasics(actor).find(i => i.getFlag("twod12", "weaponId") === item.id);   // v0.0.984: an NPC's own Basic attack with it
+    const ba = own ?? actor.items.find(i => i.type === "action" && i.getFlag("twod12", "basic") === "basicWeaponAttack") ?? actor.itemTypes.action.find(i => i.system?.basicAttack);
     if (!ba) { ui.notifications.warn(`${actor.name} has no Basic Attack.`); return false; }
     await useAction(actor, ba, { weaponId: item.id });
     return true;

@@ -50,7 +50,7 @@ const FX = await import(ROOTURL + "module/effects.mjs");
 const eotShifted = { duration: { until: "endOfTurn" }, slotInit: 14 };
 console.log("EoT shifted slotInit (own non-frozen turn):", FX.durationStep(eotShifted, { id: "d", initiative: 11, shared: false, frozen: false }, { round: 2, turn: 7 }, { combatantId: "d" }),
   "| frozen swap stays:", FX.durationStep(eotShifted, { id: "d", initiative: 11, shared: false, frozen: true }, { round: 2, turn: 7 }, { combatantId: "d" }));
-console.log("combatTurnChange fallbacks:", src("module/effects.mjs").includes("prior?.tokenId ? combat.combatants.find") && src("module/effects.mjs").includes("Number.isInteger(prior?.turn)"));
+console.log("combatTurnChange fallbacks:", src("module/effects.mjs").includes("const ended = turnEnder(combat, prior);") && src("module/turnend.mjs").includes("Number.isInteger(prior?.turn)"));
 
 // 5. carousel.mjs: strip hover cleanup
 const car = src("module/carousel.mjs");

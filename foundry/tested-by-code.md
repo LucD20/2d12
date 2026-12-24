@@ -6,6 +6,20 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n984-npc-basic · v0.0.984 · An NPC's Charge attacks with its own weapon
+Setup: An **Orc Warrior** and **Sylwen (level 1)**.
+Do: Charge with the orc and use the Charge's Basic Attack; then Blood for Blood.
+Expect: The Charge attacks with Hamstringing Axe, never its Fists. Blood for Blood takes the one of its two Basic attacks that reaches.
+Do: Drop its axe, then its spear too.
+Expect: Only Barbed Javelin is left, then the Basic Attack card with its Fists.
+
+### n984-turn-end · v0.0.984 · A turn ends once
+Setup: **Sylwen (level 1)**, an **Orc Warrior** and **Durgan (level 1)** in a combat, Lingering on both PCs.
+Do: End the turns one by one for two rounds.
+Expect: Each Lingering deals its damage once a round, at the end of its creature's own turn, never at its start.
+Do: Have Sylwen swap with Durgan at the start of her turn, then end the turns.
+Expect: Nothing at the swap; hers once, at the end of the turn she waited for.
+
 ### n983-corner-step · v0.0.983 · A diagonal beside a wall
 Setup: **Sylwen (level 1)** in the square just right of a wall, with "No cutting wall corners" on.
 Do: Drag her one square diagonally away from the wall, up and then down.

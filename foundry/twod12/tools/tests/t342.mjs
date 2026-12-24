@@ -15,7 +15,7 @@ console.log("the Orc Warrior, last in round 1, its turn open; round 2 starts wit
 console.log("the Goblin Sneak mid-round:", CB.endedFromOpen([e("kaela", "2:kaela", ""), e("gob", "2:gob", ""), e("orc", "1:orc", "1:orc")], "kaela"));
 console.log("none open:", CB.endedFromOpen([e("a", "1:a", "1:a")], "b"), "| two open (left to the safety net):", CB.endedFromOpen([e("a", "1:a", ""), e("b", "1:b", "")], "c"), "| a swapped-away creature waits:", CB.endedFromOpen([e("a", "1:a", "", true)], "b"));
 const cb = src("module/combat.mjs");
-console.log("wired: used only when the prior state names the creature whose turn begins:", /if \(ended && ended\.id === combat\.combatant\?\.id\) \{[\s\S]{0,400}endedFromOpen\(/.test(cb));
+console.log("wired: used only when the prior state names the creature whose turn begins:", /if \(c && cur && c\.id === cur\.id\) \{[\s\S]{0,200}endedFromOpen\(/.test(src("module/turnend.mjs")));
 
 console.log("--- (2) an Area Action and a target Engaged with another");
 const ac = src("module/actions.mjs");

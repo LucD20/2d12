@@ -20,7 +20,7 @@ const mk = (name, init, disp) => {
 const all = [mk("PC1", 14, 1), mk("PC2", 13, 1), mk("PC3", 10, 1), mk("NPC1", 12, -1), mk("NPC2", 10, -1)];
 const combat = new TwoD12Combat(); combat._c = all; combat.round = 1; combat.turn = 0; combat.started = true;
 combat.combatants = Object.assign(all.slice(), { get: id => all.find(c => c.id === id), find: f => all.find(f) }); globalThis.canvas = { scene: { tokens: [], regions: [] } }; combat.setFlag = async () => {}; combat.getFlag = () => null;
-combat.updateEmbeddedDocuments = async (n, ups) => { for (const u of ups) all.find(c => c.id === u._id).initiative = u.initiative; combat.setupTurns(); };
+combat.updateEmbeddedDocuments = async (n, ups) => { for (const { _id, initiative, ...rest } of ups) { const c = all.find(x => x.id === _id); c.initiative = initiative; await c.update(rest); } combat.setupTurns(); };
 combat.update = async d => { Object.assign(combat, d); combat.setupTurns(); };
 Object.defineProperty(combat, "combatant", { get() { return combat.turns[combat.turn]; } });
 combat.setupTurns(); game.combat = combat; registerCombatHooks();

@@ -1,3 +1,4 @@
+import { turnEnder } from "./turnend.mjs";   // v0.0.984: whose turn ended
 import { allEffects } from "./passives.mjs";
 import { effectOff } from "./escalation.mjs";
 import { rollFacts, againstFacts, forTarget, testRule, ruleHolds, hasTerms, namesOf } from "./rulequery.mjs";   // v0.0.750 (the Effect redesign, stage 5): the readers on the stored `when`
@@ -919,9 +920,7 @@ export function registerEffectHooks() {
   // EoT ends with the affected creature's turn; Rounds count down at the end of the origin's turn.
   Hooks.on("combatTurnChange", async (combat, prior) => {
     if (!game.user.isActiveGM) return;
-    const ended = combat.combatants.get(prior?.combatantId)
-      ?? (prior?.tokenId ? combat.combatants.find(c => c.tokenId === prior.tokenId) : null)
-      ?? (Number.isInteger(prior?.turn) ? combat.turns?.[prior.turn] : null);
+    const ended = turnEnder(combat, prior);
     const done = [], endedIds = new Set();
     // v0.0.343 (Lucas, playtest 4: Frightened (1 round) and Vulnerable (EoT) didn't end): each effect is done on its own (one error no longer stops
     // the others), and the creature is matched by its combatant, token or uuid, not by object identity (durationStep, tested in t233)

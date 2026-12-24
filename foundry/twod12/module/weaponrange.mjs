@@ -76,7 +76,19 @@ export function chargeAttacks({ weapons = [], npcAttacks = [], reach = 1 } = {})
  * card can carry basicAttack too (the Paladin's Drawing Light, 5 sq.; the Archer's 10 sq. one), and v0.0.525 read them for every creature: the
  * Charge of a Paladin stopped at Range 5, so every enemy nearer than 8 squares was "too close". A PC attacks with its weapons (pure).
  */
-export const chargeNpcAttacks = actor => (actor?.type === "npc" ? [...(actor?.items ?? [])].filter(i => i?.system?.basicAttack) : []);
+export const chargeNpcAttacks = actor => npcBasics(actor);
+/**
+ * v0.0.984 (Lucas: "NPC's Charge is using their fist"; book, Chapter 14: when a rule calls for a Basic Attack, an NPC uses one of its own): an NPC's
+ * own Basic attacks it can use now. One linked to a weapon it lost or dropped is left out; with none left, its Basic Attack card (its Fists) is
+ * what remains. A PC: []. Pure.
+ */
+export const npcBasics = actor => (actor?.type === "npc" ? [...(actor?.items ?? [])].filter(i => i?.system?.basicAttack && hasItsWeapon(actor, i)) : []);
+function hasItsWeapon(actor, item) {
+  const id = item?.getFlag?.("twod12", "weaponId") ?? item?.flags?.twod12?.weaponId ?? "";
+  if (!id) return true;
+  const w = [...(actor?.items ?? [])].find(x => x?.id === id);
+  return !!w && !(w.system?.dropped && !w.system?.wielded);   // loadout.mjs weaponWhere "dropped" (not imported: config.mjs loads this file)
+}
 /** v0.0.525 (B2-014): a choice is asked only when the ways differ in their normal Range (pure); v0.0.532: Melee ways only, so two Melee weapons of different Range. */
 export const chargeNeedsPick = list => new Set((list ?? []).map(x => x.normal)).size > 1;
 /**

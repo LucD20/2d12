@@ -283,6 +283,12 @@ Expect: The Ash Priest knows the Path, Fire. The Orc knows nothing.
 
 ## Watch: Aveline and Durgan
 
+### n984-orc-charge · v0.0.984 · The orc's Charge and Lingering in a fight
+Do: Charge with an **Orc Warrior**, then press its Basic Attack on the Charge's card.
+Expect: The roll window opens on Hamstringing Axe, with 1 Boon.
+Do: Have a creature with Lingering play two turns, and swap in one of them.
+Expect: One Lingering card a round, at the end of its own turn.
+
 ### n954-action-rows · v0.0.954 · Smaller Action rows
 Do: Open the Actions tab of **Aveline (level 1)** and of the **Orc Warrior**, with Designer mode off.
 Expect: Smaller names and AP chips, lower rows. The distance is quieter than the name; the Defense (AD) is bright and bold. No diamond after a name.

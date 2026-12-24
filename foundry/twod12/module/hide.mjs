@@ -3,6 +3,7 @@
 // senses.mjs perceive() uses whichever is worse for the observer: what Hide gave, or what its senses give. Hide ends against a creature when it gains
 // Sight of you without High Cover (Unsensed with High Cover: Hidden instead), when it finds you (Seek, Point Out), or after you use an Action that
 // isn't [Subtle] (against every creature). Sneak keeps it during its movement (the flag twod12.sneaking).
+import { turnEnder } from "./turnend.mjs";   // v0.0.984: whose turn ended
 import { sysLine, sysCard, sysRows, sceneShort } from "./sysmsg.mjs";
 import { esc } from "./util.mjs";
 import { tokenDistance } from "./light.mjs";
@@ -276,7 +277,7 @@ export function registerHide() {
   });
   Hooks.on("combatTurnChange", (combat, prior) => {
     if (!game.user?.isActiveGM) return;
-    const was = combat?.combatants?.get?.(prior?.combatantId);
+    const was = turnEnder(combat, prior);
     if (!was?.actor) return;
     was.unsetFlag?.(F, "sneaking").catch(() => {});
     reviewHide(was.actor, { turnEnd: true }).catch(e => console.warn("twod12 | Hide", e));

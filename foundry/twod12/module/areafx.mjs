@@ -4,6 +4,7 @@
 // Each row has its own Who, judged from the origin's side (a neutral counts as an enemy) and "self" (the origin, or the Aura's creature).
 // The rules: Chapter 3 (Areas, Aura, Hazardous Terrain: one hit per turn-cycle, whatever the patterns (v0.0.431; Movement was once per Movement); Difficult Terrain),
 // Chapter 4 (Heal: the creature chooses which damage, the Heal window), Chapter 2 (a duration in rounds counts down at its slot).
+import { turnEnder } from "./turnend.mjs";   // v0.0.984: whose turn ended
 import { rowTargetTerms, insideFor, rowReaches, htPatterns, otDirections, evalFormula, refValues, zoneSentence, zoneEndsSentence, plainText, normEnds, zoneRows, htMayHit, entered, replaceWhole } from "./fxrules.mjs";
 export { zoneRows, htMayHit, entered };
 import { tokenCells } from "./template.mjs";
@@ -471,7 +472,7 @@ export function registerAreaHooks() {
   // Turn: a creature ends its turn in an area
   Hooks.on("combatTurnChange", async (combat, prior) => {
     if (!game.user.isActiveGM) return;
-    const td = combat.combatants.get(prior?.combatantId)?.token;
+    const td = turnEnder(combat, prior)?.token;
     if (!td?.actor) return;
     try { for (const a of areasNow(td.parent, { fresh: true })) if (a.ht && isIn(a, tokenCells(td))) await htHit(a, td, "turn"); } catch (e) { console.warn("twod12 | area HT turn", e); }
   });

@@ -1,3 +1,4 @@
+import { turnEnder, missedRegainIds } from "./turnend.mjs";
 import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { logEvent, makeLine, nextLog, stamp } from "./ticker.mjs";
 import { swapCardHtml, thawLineHtml, sysLine } from "./sysmsg.mjs";
@@ -405,26 +406,7 @@ export async function regainAtTurnEnd(combat, c, prior = null) {
   return true;
 }
 
-/** v0.0.582: the combatant whose turn ended, from the hook's prior state: its combatant id, else its token, else its place in the turns. */
-export function endedCombatant(combat, prior) {
-  return combat?.combatants?.get?.(prior?.combatantId)
-    ?? (prior?.tokenId ? [...(combat?.combatants ?? [])].find(c => c.tokenId === prior.tokenId) : null)
-    ?? (Number.isInteger(prior?.turn) ? combat?.turns?.[prior.turn] ?? null : null);
-}
-/**
- * v0.0.582 (playtest 13: the safety net caught the Ogre Chieftain, last in round 1, at its round 2 start). Pure: the creatures whose turn started
- * (apTurn) and is over (not the current creature, unless it is the one that just ended) but never regained its AP (apRegained), leaving out
- * one that swapped away (frozen: its turn waits). currentId: the creature whose turn begins now; endedId: the one whose turn just ended.
- */
-export function missedRegainIds(entries, currentId, endedId = null) {
-  return (entries ?? []).filter(x => x.apTurn && x.apRegained !== x.apTurn && !x.frozen && (x.id !== currentId || x.id === endedId)).map(x => x.id);
-}
-/** v0.0.584. Pure: when the hook's prior state shows the creature whose turn begins, the creature whose turn ended is the one other creature whose
- *  turn started and never regained (missedRegainIds); null when there is none or more than one (then the safety net, regainMissed, handles them). */
-export function endedFromOpen(entries, currentId) {
-  const open = missedRegainIds(entries, currentId, null);
-  return open.length === 1 ? open[0] : null;
-}
+export { endedCombatant, missedRegainIds, endedFromOpen } from "./turnend.mjs";   // v0.0.984
 /** v0.0.582: at a turn change, every creature whose turn ended without its regain regains now (with its "ends its turn" Triggers), with a console line. GM only. */
 async function regainMissed(combat, ended, prior) {
   if (!game.user.isActiveGM || !combat?.started) return;
@@ -454,15 +436,8 @@ export function endOfTurn(combat, prior) {
   return done;
 }
 async function regainEnded(combat, prior) {
-  // v0.0.582 (playtest 13, the late regain): the creature whose turn ended is found by its combatant, its token or its place in the turns (as the
-  // durations hook does), and every other creature whose turn started and ended without its regain regains now (regainMissed)
-  let ended = endedCombatant(combat, prior);
-  // v0.0.584 (Lucas's report on v0.0.582: the safety net caught the Orc Warrior, Goblin Sneak and Durgan, each with "found" the creature whose
-  // turn begins): Foundry's prior state can already show the new turn. Then the creature whose turn ended is the one turn still open (endedFromOpen).
-  if (ended && ended.id === combat.combatant?.id) {
-    const openId = endedFromOpen([...(combat.combatants ?? [])].map(c => ({ id: c.id, apTurn: c.getFlag(F, "apTurn"), apRegained: c.getFlag(F, "apRegained"), frozen: !!c.getFlag(F, "frozen") })), combat.combatant?.id);
-    if (openId) ended = combat.combatants.get(openId) ?? ended;
-  }
+  // v0.0.582, v0.0.584: found by turnend.mjs; every other creature whose turn started and ended without its regain regains now (regainMissed)
+  const ended = turnEnder(combat, prior);
   let regained = false;
   try { regained = await regainAtTurnEnd(combat, ended, prior); } catch (e) { console.warn("twod12 | AP at the end of the turn", e); }
   // v0.0.535 (book, Chapter 2, Ends Its Turn): after everything at the end of that turn, its "ends its turn" Triggers (Slip Away, Backhand); nothing waits on them
@@ -609,9 +584,8 @@ export async function performSwap(combat, aId, bId, userId = null) {
   if (left < 1) return warn(`${A.name} has no AP left to swap.`);
   let ia = A.initiative ?? 0; const ib = B.initiative ?? 0;
   const aNew = ia === ib ? ib - 0.01 : ib;
-  await combat.updateEmbeddedDocuments("Combatant", [{ _id: A.id, initiative: aNew }, { _id: B.id, initiative: ia }]);
-  // v0.0.582: A is frozen before the turn moves, so the turn change doesn't take its swap for the end of its turn (no regain, no "ends its turn")
-  await A.update({ [`flags.${F}.frozen`]: true });
+  // v0.0.984: A is frozen in the same write that changes the order (it came after it), so nothing that write sets off takes A's turn for ended
+  await combat.updateEmbeddedDocuments("Combatant", [{ _id: A.id, initiative: aNew, [`flags.${F}.frozen`]: true }, { _id: B.id, initiative: ia }]);
   await setAP(A, left - 1, `swap with ${B.name}`, { kind: "act" });
   const idx = combat.turns.findIndex(c => c.id === B.id);
   // v0.0.701: let startTurn(combat) own B's turn start once (no duplicate Quickened AP or skipped turn-start effects/snapshot).

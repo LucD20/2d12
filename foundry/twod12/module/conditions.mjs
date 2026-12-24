@@ -5,6 +5,7 @@
 //   - End-of-turn Save cards (`ends.save.when === "eot"`)
 //   - Origin-state expiry (`ends.originState`: Down, Bloodied, Strained)
 // The pure parts are in condrules.mjs & rulequery.mjs.
+import { turnEnder } from "./turnend.mjs";   // v0.0.984: whose turn ended
 import { setSeenGate } from "./escalation.mjs";
 import { dazeSplit, bleedOf, bleedLive, bleedPool, bleedText, needsOrigin, hasBleed } from "./condrules.mjs";
 import { effectRules, effectEnds, itemRules, itemEnds, numberOf, shadowed } from "./rulequery.mjs";
@@ -168,11 +169,11 @@ export function registerConditionRules() {
   });
   Hooks.on("combatTurnChange", async (combat, prior) => {
     if (!game.user.isActiveGM) return;
-    const ended = combat.combatants.get(prior?.combatantId);
+    const ended = turnEnder(combat, prior);
     // v0.0.631 (playtest 25, B6: "Sylwen takes 2 Vigor" written in the next creature's turn): the tick's log line goes in the turn that ended
     const logAt = ended && prior ? { r: prior.round, t: prior.turn, own: { id: ended.tokenId ?? ended.actorId ?? "", name: (await import("./enclog.mjs")).cleanCreatureName(ended.token?.name ?? ended.name ?? "") } } : null;
     if (ended?.actor) { try { await bleedAtTurnEnd(ended.actor, { logAt }); } catch (e) { console.warn("twod12 | Bleed", e); } }
-    for (const c of combat.combatants) if (c.id !== prior?.combatantId && c.actor) { try { await bleedAtTurnEnd(c.actor, { onlyHalf: true }); } catch (e) { console.warn("twod12 | Shake Off", e); } }   // v0.0.427
+    for (const c of combat.combatants) if (c.id !== ended?.id && c.actor) { try { await bleedAtTurnEnd(c.actor, { onlyHalf: true }); } catch (e) { console.warn("twod12 | Shake Off", e); } }   // v0.0.427
     if (ended?.actor) { try { await saveEndAtTurnEnd(ended.actor); } catch (e) { console.warn("twod12 | Save ends", e); } }   // v0.0.323
   });
 }

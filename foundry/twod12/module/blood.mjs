@@ -11,6 +11,7 @@
 // v0.0.616 (Lucas, 2026-12-03: "After using Stoke, there is no indication that it is currently active" → "Stoked Effect pill"): the release readied
 // is an Effect on the creature, the one the releasing Action's Version gives (Stoke: "Stoked", its `fx.all`; card data, no name in the code); the
 // turn it was readied in is the Effect's own appliedRound / appliedTurn. It replaces the actor flag flags.twod12.blood (v0.0.604 to v0.0.615).
+import { turnEnder } from "./turnend.mjs";   // v0.0.984: whose turn ended
 import { rulesOfType, flagOf, useFacts, ruleHolds } from "./rulequery.mjs";
 import { slugLabel, actionSlugOf } from "./facts.mjs";
 /** v0.0.750: does the stacks' rule answer this Action (the Action terms of its `when`; its AP and release terms are the gain's own)? */
@@ -152,7 +153,7 @@ export function registerBloodHooks() {
   // the end of a turn: a release readied and not used loses 1 stack (the owner of the creature, or the GM when none is online)
   Hooks.on("combatTurnChange", async (combat, prior) => {
     try {
-      const c = combat.combatants.get(prior?.combatantId), actor = c?.actor;
+      const c = turnEnder(combat, prior), actor = c?.actor;
       const st = actor ? stokedState(actor, combat) : null;
       if (!actor || !st?.fx) return;
       const owner = game.users?.find?.(u => u.active && !u.isGM && actor.testUserPermission?.(u, "OWNER"));
