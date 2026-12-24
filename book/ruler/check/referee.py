@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The referee: exact odds and damage of one hit or one turn, coded from
-the rulebook alone.
+"""The referee: exact odds and damage of a hit, a turn and what lasts
+several turns, coded from the rulebook alone.
 
 It checks another implementation, so it must stay independent of it. Its only
 source is book/rules-src/*.md. Don't copy code or numbers into it from elsewhere.
@@ -404,7 +404,8 @@ def reaches_health(damages, target):
     return out
 
 
-def do_hit(case):
+def hit_dists(case):
+    """The answer to a hit case, with every total still in its pmf."""
     fields(case, {"kind", "roll", "tiers", "target"}, "the hit case")
     roll = case.get("roll")
     if not isinstance(roll, dict) or roll.get("kind") not in ("odds", "save"):
@@ -447,8 +448,13 @@ def do_hit(case):
     return {
         "raw": fsum(chance[t] * raw[t] for t in TIERS),
         "mean": mean_of(pmf), "pZero": pmf.get(0, 0.0), "ticks": ticks,
-        "byTier": by_tier, "pmf": printed(pmf),
+        "byTier": by_tier, "pmf": pmf,
     }
+
+
+def do_hit(case):
+    result = hit_dists(case)
+    return {**result, "pmf": printed(result["pmf"])}
 
 
 def do_dice(case):
@@ -760,6 +766,141 @@ def do_best(case):
     return {"mean": best(fresh(ap), {(): 1.0}, True)}
 
 
+# ----------------------------------------------------- how long a creature lasts
+
+TURNS_SHOWN = 6
+
+
+def do_drop(case):
+    fields(case, {"kind", "health", "ticks", "turn"}, "the drop case")
+    if ("health" in case) == ("ticks" in case):
+        raise BadCase("the drop case needs 'health' or 'ticks', and not both")
+    by_ticks = "ticks" in case
+    start = whole(case, "ticks" if by_ticks else "health", "the drop case", 1)
+    rows = case.get("turn")
+    if not isinstance(rows, list) or not rows:
+        raise BadCase("the drop case needs a list 'turn' with a roll in it")
+    rolls = []      # for each roll, [(what it takes off, chance)] without the zeros
+    for i, row in enumerate(rows):
+        fields(row, {"roll", "tiers"}, f"roll {i} of the turn")
+        hit = hit_dists({"kind": "hit", **row})
+        # 14-bestiary.md, Ticks: "An Action that damages a Minion removes ticks
+        # equal to its Tier ..., once an Action, whatever the Action does", and
+        # a [Save] Action's turned over: both are in hit_dists.
+        # CHOICE: each roll of the list is an Action of its own.
+        dist = dict(enumerate(hit["ticks"])) if by_ticks else hit["pmf"]
+        rolls.append([(v, p) for v, p in dist.items() if v > 0 and p > 0])
+    if not any(rolls):
+        raise BadCase("this turn never deals damage: the creature is never Down")
+
+    # 04-health.md, Health Pool: "All damage reduces the same Health Pool."
+    # Going Down: "When your total damage equals or goes above your Health Pool,
+    # you are Down." Ticks: "when it has none left, it goes Down."
+    # With `left` to go, a turn's rolls can all miss, which brings back the same
+    # place. So with c the cost of each roll plus all that follows a hit of it, and
+    # m its chance of a miss, the count is (c0 + m0 c1 + m0 m1 c2 ...) divided by
+    # the chance that the turn has a hit.
+    hurts = [fsum(p for _, p in roll) for roll in rolls]
+    n = len(rolls)
+
+    def expected(cost):
+        # after[k][left]: what is still to count before roll k
+        after = [[0.0] * (start + 1) for _ in range(n)]
+        for left in range(1, start + 1):
+            here = [cost[k] + fsum(p * after[(k + 1) % n][left - v]
+                                   for v, p in rolls[k] if v < left) for k in range(n)]
+            for k in range(n):
+                missed, total, some = 1.0, [], []
+                for j in range(k, k + n):
+                    total.append(missed * here[j % n])
+                    some.append(missed * hurts[j % n])
+                    missed *= 1 - hurts[j % n]
+                after[k][left] = fsum(total) / fsum(some)
+        return after[0][start]
+
+    down, by, places = 0.0, [], {start: 1.0}
+    for _ in range(TURNS_SHOWN):
+        for roll, hurt in zip(rolls, hurts):
+            then = {left: q * (1 - hurt) for left, q in places.items()}
+            for left, q in places.items():
+                for v, p in roll:
+                    if v >= left:
+                        down += q * p
+                    else:
+                        then[left - v] = then.get(left - v, 0.0) + q * p
+            places = then
+        by.append(down)
+    return {"hits": expected([1.0] * n), "turns": expected([1.0] + [0.0] * (n - 1)), "by": by}
+
+
+# The chapters only write "@@CARD:Shake Off@@" and "@@CARD:Break Free@@". The words
+# marked CARD below are those two cards' text as the asker gave it, not read here.
+
+def repeat_banes(uses_before):
+    # 02-turns.md, At-will: "each use after the first in a turn adds 1 Bane to the
+    # roll". CARD: both are At-will for 1 AP, and neither has the Strike trait, so a
+    # repeat is never Doomed instead.
+    # CHOICE: they add up, as in use(): "1 Bane for each use after the first".
+    return uses_before
+
+
+def do_linger(case):
+    where = "the linger case"
+    fields(case, {"kind", "dice", "save", "dc", "turns", "tries"}, where)
+    dist = dice(case.get("dice"), where)
+    save = whole(case, "save", where)
+    # 08-conditions.md, Lingering: "its Save is against DC 13, or the DC the
+    # Lingering writes".
+    dc = whole(case, "dc", where) if "dc" in case else 13
+    turns = whole(case, "turns", where, 0, required=True)
+    tries = whole(case, "tries", where, 0, required=True)
+    if tries > 4:
+        raise BadCase(f"'tries' in {where} must be 4 or less, got {tries}")
+
+    # Same place: "at the end of each of your turns, you take X damage, a number or
+    # dice rolled each time."
+    full = fsum(max(0, v) * p for v, p in dist.items())
+    # 01-roll.md, Rounding: "Round up by default", "halved, 1 damage is still 1".
+    # CHOICE: "half the Lingering" is half of the damage rolled that time.
+    half = fsum((max(0, v) + 1) // 2 * p for v, p in dist.items())
+
+    # One turn that starts with the Lingering.
+    # CHOICE: the repeat's Bane is on the Save. CARD: "The target makes a Save", here
+    # its own user, and a Save is a Roll (01-roll.md, Rolls), the only one the Action
+    # has. It isn't turned around into a Boon: that is for "an Action with the Save
+    # trait", and this card's one trait is Handle.
+    damage, used, held = 0.0, 0.0, 1.0
+    for before in range(tries):
+        used += held
+        c = odds_chances({"mod": save, "dc": dc, "banes": repeat_banes(before)})
+        # CARD: "Tier 1: no effect. Tier 2: it takes half the Lingering at the end of
+        # the current turn, then the Lingering ends. Tier 3: the Lingering ends."
+        # After a Tier 2 the half replaces that turn's whole damage.
+        damage += held * c[1] * half
+        held *= c[0]
+    damage += held * full
+    # Every turn it is still there is that turn again: the count of Banes starts
+    # anew ("in a turn").
+    reached = fsum(held ** t for t in range(turns))
+    return {"damage": damage * reached, "tries": used * reached}
+
+
+def do_free(case):
+    where = "the free case"
+    fields(case, {"kind", "mod", "dc", "ap"}, where)
+    mod, dc = whole(case, "mod", where), whole(case, "dc", where, required=True)
+    held, free = 1.0, []
+    # 08-conditions.md, Immobilized: Break Free is "the one Move Action you can use
+    # while Immobilized". 09-glossary.md: "1 AP [Move], a Body or Instinct roll
+    # against the Action DC". CARD: "Tier 1: no effect: you stay Immobilized. Tier 2
+    # and Tier 3: you are no longer Immobilized".
+    for before in range(whole(case, "ap", where, 0, required=True)):
+        c = odds_chances({"mod": mod, "dc": dc, "banes": repeat_banes(before)})
+        free.append(held * fsum(c[1:]))
+        held *= c[0]
+    return {"free": free, "never": held}
+
+
 KINDS = {
     "odds": lambda c: show_chances(odds_chances(c)),
     "save": lambda c: show_chances(save_chances(c)),
@@ -767,6 +908,9 @@ KINDS = {
     "hit": do_hit,
     "turn": do_turn,
     "best": do_best,
+    "drop": do_drop,
+    "linger": do_linger,
+    "free": do_free,
 }
 
 
@@ -1092,6 +1236,79 @@ def self_test():
     refused("two frequencies", {"kind": "best", "ap": 4, "plays": [claw, {**claw, "frequency": "turn"}]})
     refused("a plain number for a play that rolls", {"kind": "best", "ap": 4, "plays": [
         {**feint, "gives": {"to": ["strike"], "boons": 2}}]})
+
+    # --- until it is Down. A sure Tier 3 (DC -18) or, at DC 900, 1 chance in 12.
+    sure = lambda d: {"roll": {"kind": "odds", "dc": -18}, "tiers": {"t3": row(d)}}
+
+    def drop(rolls, **k):
+        r = judge({"kind": "drop", "turn": rolls, **k})
+        return [r["hits"], r["turns"]] + r["by"]
+
+    # 50 in tens is 5 hits, the 5th in the third turn ("equals or goes above").
+    check("drop, sure", drop([sure(10)] * 2, health=50), [5, 3, 0, 0, 1, 1, 1, 1])
+    check("drop, 1 more Health", drop([sure(10)] * 2, health=51), [6, 3, 0, 0, 1, 1, 1, 1])
+    # One hit in 12 rolls; a turn of two rolls has one with 23/144. The roll that
+    # hits is the 12th on average, whatever the turns.
+    miss = F(121, 144)
+    check("drop, 1 in 12", drop([out(12)] * 2, health=12),
+          [12, F(144, 23)] + [1 - miss ** t for t in range(1, 7)])
+    check("drop, two hits", drop([out(12)], health=13)[:4], [24, 24, 0, F(1, 144)])
+    # The second roll deals nothing: 12 turns, 11 of them of two rolls, and 1.
+    check("drop, a blank roll", drop([out(12), sure(0)], health=12)[:3], [23, 12, F(1, 12)])
+    # Different rolls: 2 then 1 against 4 Health: 2, 1, 2: the third roll.
+    check("drop, in order", drop([sure(2), sure(1)], health=4)[:4], [3, 2, 0, 1])
+    # 1d4 a hit: 1 left 1; 2 left 1 + 1/4; 3 left 1 + (5/4 + 1)/4. Down in one:
+    # 2/4; in two: all but 1 + 1, 1/16.
+    check("drop, dice", drop([sure("1d4")], health=3)[:5],
+          [F(25, 16), F(25, 16), F(1, 2), F(15, 16), 1])
+    # Vigor and Resolve in one total: 3 + 4.
+    both = sure(3)
+    both["tiers"] = {"t3": row(3) + [{"pool": "R", "sub": "Ho", "dice": "4"}]}
+    check("drop, both pools", drop([both], health=7)[0], 1)
+    # Ticks at DC 13: Tier 1 (5/12) deals nothing, Tier 2 (85/216) takes 2, Tier 3
+    # takes 3. With 1 left 12/7 rolls; with 3 left 12/7 x (1 + 85/216 x 12/7).
+    d13 = {"roll": {"kind": "odds", "dc": 13}, "tiers": {"t2": row(1), "t3": row(1)}}
+    check("ticks", drop([d13], ticks=3)[:3],
+          [F(12, 7) * (1 + F(85, 216) * F(12, 7))] * 2 + [F(41, 216)])
+    # A Save turned over: Tier 1 (5/12) takes 3, Tier 2 takes 2, Tier 3 (41/216)
+    # deals nothing: 216/175 x (1 + 85/216 x 216/175).
+    s13 = {"roll": {"kind": "save", "mod": 2}, "tiers": {"t1": row(9), "t2": row(9)}}
+    check("ticks, Save", drop([s13], ticks=3)[:3],
+          [F(216 * 260, 175 ** 2)] * 2 + [F(5, 12)])
+
+    # --- a Lingering. 1d10 is 5.5 on average; halved and rounded up, (1 + 2 + 3 +
+    # 4 + 5) x 2 / 10 = 3.
+    linger = lambda *a: list(judge({"kind": "linger", **dict(
+        zip(("dice", "save", "dc", "turns", "tries"), a))}).values())
+    check("linger, never shaken", linger("1d10", 1, 13, 3, 0), [F(33, 2), 0])
+    check("linger, sure Tier 3", linger("1d10", 0, -18, 3, 2), [0, 1])
+    # DC 13: 5/12 stays, 85/216 halves.
+    turn1 = F(11, 2) * F(5, 12) + 3 * F(85, 216)
+    check("linger, one turn", linger("1d10", 0, 13, 1, 1), [turn1, 1])
+    again = 1 + F(5, 12) + F(25, 144)
+    check("linger, three turns", linger("1d10", 0, 13, 3, 1), [turn1 * again, again])
+    # DC 5, pairs of 144: Tier 1 is a total of 3 or 4, no Doubles: 4. Tier 2 is 5 to
+    # 11, 49 less 3-3, 4-4, 5-5, plus 1-1 and 2-2: 48. With the repeat's Bane, DC 6:
+    # Tier 1 has the 4 pairs that make 5 too: 8. Tier 2 is 6 to 12, 56 less 3-3 to
+    # 6-6, plus 1-1 and 2-2: 54. A Lingering of 3 halves to 2.
+    check("linger, a repeat's Bane", linger("3", 0, 5, 1, 2),
+          [2 * F(48, 144) + F(4, 144) * (2 * F(54, 144) + 3 * F(8, 144)), 1 + F(4, 144)])
+
+    # --- Break Free at DC 5: held on 4 pairs, then with 1, 2 and 3 Banes on 8, 12
+    # (a total of 6 without 3-3: 4 more) and 18 (6 that make 7).
+    r = judge({"kind": "free", "dc": 5, "ap": 4})
+    a, b, c, d = (F(x, 144) for x in (4, 8, 12, 18))
+    check("free", r["free"], [1 - a, a * (1 - b), a * b * (1 - c), a * b * c * (1 - d)])
+    check("never free", r["never"], a * b * c * d)
+    check("free, no AP", judge({"kind": "free", "dc": 13, "ap": 0})["never"], 1)
+
+    refused("never Down", {"kind": "drop", "health": 5, "turn": [sure(0)]})
+    refused("Health and ticks", {"kind": "drop", "health": 5, "ticks": 3, "turn": [sure(1)]})
+    refused("no Health", {"kind": "drop", "turn": [sure(1)]})
+    refused("no roll", {"kind": "drop", "health": 5, "turn": []})
+    refused("a linked roll to drop it", {"kind": "drop", "health": 5, "turn": [{**sure(1), "linked": True}]})
+    refused("5 tries", {"kind": "linger", "dice": "1", "turns": 1, "tries": 5})
+    refused("a Lingering with no dice", {"kind": "linger", "turns": 1, "tries": 1})
 
     # --- what must be refused
     refused("kind", {"kind": "odd", "dc": 13})

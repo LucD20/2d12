@@ -1,5 +1,5 @@
 {
-  "about": "What a thing that isn't damage is worth, in damage. Until pack 4 (rebuild-plan.md) these are the prices of 2026-12-18 and Chapter 14's table, whatever the effect's duration. from: Ch14 (the book's table or its two conversions), Lucas (his rule), judgment (Claude's guess, to check). They are printed apart from the damage, always.",
+  "about": "What a thing that isn't damage is worth, in damage. These are the prices of 2026-12-18 and Chapter 14's table, whatever the effect's duration. The model's own prices are in exact/conditions.mjs (pack 4); these stay the ones a verdict is judged with until Lucas says otherwise. from: Ch14 (the book's table or its two conversions), Lucas (his rule), judgment (Claude's guess, to check). They are printed apart from the damage, always.",
   "riders": {
     "vulnerable": { "each": 3, "from": "Ch14", "why": "Vulnerable 1 is 3" },
     "hindered": { "flat": 1.5, "each": 0.5, "from": "Ch14", "why": "Hindered 1½; Hindered X ½ a point" },

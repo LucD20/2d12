@@ -22,7 +22,7 @@ export function ridersIn(text, prices, { always = true } = {}) {
     if (!r || !always) { out.open.push(always ? name : `${name}, which depends`); continue; }
     if (r.first && !(n > 0)) throw new Error(`a distance it can't price: ${name}`);
     const worth = r.dice ? r.dice * mean(dice(p.dmg)) : r.first ? r.first + r.each * (n - 1) : n ? r.flat && key !== "hindered" ? r.flat : r.each * n : r.flat ?? r.each;
-    out.worth += worth; out.items.push([name, worth, r.from]);
+    out.worth += worth; out.items.push([name, worth, r.from, { key: p.x ? `${key} (${p.x})` : key, n: n || 1, dice: p.dmg ?? "" }]);
   }
   return out;
 }
@@ -32,7 +32,7 @@ function versionRiders(s, v, prices) {
   const out = { worth: {}, items: [], open: [] };
   for (const [k, where, text] of [["t1", "Tier 1", v.x1], ["t2", "Tier 2", v.x2], ["t3", "Tier 3", v.x3], ["crit", "Critical", v.critical], ["all", "Setup", s.setup], ["all", "Effect", v.effects]]) {
     const x = ridersIn(text, prices, { always: !DEPENDS.test(bare(text).replace(/@\w+\[[^\]]*\](\{[^}]*\})?/g, "")) });
-    for (const [n, w, f] of x.items) out.items.push({ at: k, where, name: n, worth: w, from: f });
+    for (const [n, w, f, is] of x.items) out.items.push({ at: k, where, name: n, worth: w, from: f, is });
     out.open.push(...x.open.map(n => `${n} (${where})`));
   }
   // the same condition doesn't stack (Chapter 2): one the card gives whatever the Tier isn't given again by a Tier, nor a Tier 3's by its Critical
@@ -115,7 +115,7 @@ const isTechnique = c => c.system.category === "Weapon Technique";
 /** Everything on one PC card: { name, rows: [...], open, needs, reaction } (blow: what a Reaction takes off a Standard's Strike). */
 export function verdict(card, opts) {
   const { live, notes, prices, target = TARGET, weapon = "", mod = null } = opts;
-  if (card.npc) throw new Error(`${card.npc}: ${card.name}: a creature's Actions are weighed in pack 4`);
+  if (card.npc) throw new Error(`${card.npc}: ${card.name}: a creature's Actions are on its sheet (cli.mjs creature)`);
   if (card.type !== "action") throw new Error(`${card.name}: a ${card.type} changes other Actions; it has no use of its own to weigh`);
   const s = card.system, note = notes[noteKey(card)] ?? {}, technique = isTechnique(card), own = prices.cards[card.name] ?? {}, out = { name: card.name, technique, top: own.top ?? "", frequency: s.frequency, needs: (note.needs ?? []).filter(n => !["turn", "none"].includes(n) && !(n === "blow" && note.blow)), why: note.why ?? "", rows: [] };
   if (note.blow) out.blow = blow(note.blow, { live, notes, prices, target, mod: mod ?? 2, card });

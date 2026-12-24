@@ -1,6 +1,6 @@
 # The Ruler and the SIM: the rebuild plan
 
-**Status: under way. Pack 1 is built (2026-12-24, Foundry v0.0.967); pack 2 is next.** Merged from two plans written blind (Fable, Opus) and two critics, then checked once more (Opus). The evidence: `book/research/ruler-and-sim.md` and the eight raw notes it lists. Where a raw note and this plan disagree, this plan is later.
+**Status: under way. Packs 1 to 4 are built (2026-12-24); pack 5 is next.** Merged from two plans written blind (Fable, Opus) and two critics, then checked once more (Opus). The evidence: `book/research/ruler-and-sim.md` and the eight raw notes it lists. Where a raw note and this plan disagree, this plan is later.
 
 Lucas, 2026-12-23: "I want to make this right [...] this is a math problem and one small wrong thing can likely break more than we realize".
 
@@ -55,7 +55,7 @@ One a session. Packs 1 to 5 touch no rule. Pack 1 changes one line of Foundry (a
 | 1 | **BUILT. The dice and one hit.** New core, the referee, hand-worked values, seeded errors; the analyzer reads JSON or stops with an error. The old core left in pack 3 | Correct odds and Saves; an analyzer that never invents a 0% | Tier odds for targets 3 to 34 in three states match the referee to 0.00001; Word of Radiance at Modifier +2 gives 7.79 / 7.40 / 7.04 at Save 0 / +1 / +2; every known error, put back, turns a test red; a made-up log with self damage, an ally's hit and a manual correction gives the right totals, each apart; the roll window opens with no delay he can notice |
 | 2 | **BUILT. Every card.** The reader on Foundry's documents, states and several targets, draft cards, the comparison with the book, the report | One line a card, and the list of what isn't priced and why | Every live card is priced, marked "not priced (reason)" or an error; no silent zero; unread text is counted at the top. Hand-worked cards match: Barbed Javelin 5.32, Pitch Pot 5.94, Heartfire 10.95 / 13.84 / 16.73 at 1 / 2 / 3 stacks, Frays of Sleep 5.30 at Save +2. Each kind of card is also checked at Save 0, Modifier +1, Defense 11 and 15 |
 | 3 | **BUILT. The turn and the verdicts.** The weapon and Technique scripts moved over. Until pack 4, a rider uses its price of 2026-12-18, printed apart and marked "judgment" | "Is this card in its band?", ready for the Fighter | Longsword 25.18 and 30.28; a Standard 20.30 moving, 23.80 standing; a fourth Strike refused; the published damage columns reproduced |
-| 4 | **Creatures and Conditions** | A creature sheet beside its CV; Conditions priced at an easy, a normal and a Deadly fight | With a Longsword's real turn (one normal Strike, two Doomed), Health 50 takes 6.49 Strikes and three ticks 1.89. A lost AP gives 0 / 5.10 / 7.00 on the three turns. An Elite's Encounter Action is shown net of the 2 AP it replaces, at 1, 2 and 3 targets |
+| 4 | **BUILT. Creatures and Conditions.** | A creature sheet beside its CV; Conditions priced at an easy, a normal and a Deadly fight | With a Longsword's real turn (one normal Strike, two Doomed), Health 50 takes 6.49 Strikes and three ticks 1.89. A lost AP gives 0 / 5.10 / 7.00 on the three turns. An Elite's Encounter Action is shown net of the 2 AP it replaces, at 1, 2 and 3 targets |
 | 5 | **Line-ups.** The fight count with whole turns, kill order and Initiative; roll facts from his logs | Any line-up, 3 to 6 PCs, beside the book's score | The book's 12 scores. Three Standards at a test value of 17 a turn: 33.7 with Longswords, 41.4 with Arming Swords, 50.5 with Hunting Bows (four PCs of 45.5 Health). PCs first 81.5 / 52.5 / 35.6% against 1, 4 and 8 rolls at equal Modifiers (ties go to them). Eight Minions in squads of 2, with no Strike on several targets: 22.7 |
 | | **Stop 1** | One page: what Chapter 14 could change, and whether the SIM is worth building | Lucas decides |
 | 6 | **Foundry: one copy of the damage order.** Moved, not rewritten; retired exports removed; the SIM archived once the six tests that read it are rewritten (t177, t178, t246, t247, t523, t580) | Nothing visible; at most 3 checks | Old and new code agree on 100,000 random inputs; the full suite passes |
@@ -74,6 +74,12 @@ If time runs short, cut from the bottom. Packs 1 to 5 stand without a SIM. Never
 **Pack 2's result (2026-12-24):** all 190 live cards are read: 84 have a price and 106 a reason and what a price would need. None is unread. It found one bug in Foundry: Heat Haze asked for a Body Save, not Instinct (fixed in v0.0.968). 43 card values worked out by hand match. A second reader in Python (`check/bookcards.py`), written from the book by an agent that never opened the JavaScript, gives the same 641 prices.
 
 **Broken on purpose, pack 2:** all 46 mistakes already seen are caught, and 580 of 642 single changes (90%); the survivors were read. The new checks found one real mistake before it counted: Rime Strike's Power mode was read against Armor, not Ward.
+
+**Pack 4's result (2026-12-24):** `cli.mjs creature` and `cli.mjs conditions`. The plan's numbers hold: 6.49 Strikes, 1.89 for three ticks, a lost AP 0 / 5.10 / 7.00. The referee gives the same answers on 185 fights, Lingerings and Break Frees, and on 166 turns. Encounter Actions net, standing, at 1 / 2 / 3 targets: Crack the Ground 7.02 / 23.16 / 40.09, Pyre Burst 4.85 / 20.39 / 35.93.
+
+**What pack 4 says of Chapter 14's prices (on a PC, a Normal fight):** Vulnerable 1 (3), Prone (4), Grabbed (6) and Immobilized (2½) sit inside the model's range. Dazed 1 (3) is at its top: 0 to 2.8. Lingering 1d10 (9) is above it: 3.8 to 7.5. Half-Blinded (1) is below it: 2.4 to 6.8. No rule was touched; Lucas decides at Stop 1.
+
+**Broken on purpose, pack 4:** the 18 mistakes seeded for this pack are caught, and 353 of 376 single changes (94%). The survivors were read: none changes a number the pages print today.
 
 - **Hand-worked values** show the book's line and the arithmetic, so Lucas can read them. They sit away from the middle (Save 0, Modifier +1, Defense 11 and 15), because +2 against Save +2 hid the flip.
 - **Seeded errors.** A script breaks a copy of the code in each way already seen, then changes constants and comparisons at random. At least 85% must be caught, and each survivor is read.
@@ -119,6 +125,8 @@ Pack 1 and pack 2 need none.
 - Rime Strike's Weapon mode uses [W] and Arms but has no Weapon trait, so by the letter Vicious and Puncture don't work with it; and [Split] has no entry in the rules
 
 **One sentence to fix with his yes:** Chapter 2 says a repeated At-will takes "1 Bane"; the Glossary and Foundry add 1 a use (the third use has 2).
+
+**A second one, from pack 4:** nothing says whether a repeated Shake Off puts its Bane on the target's Save. The Ruler puts it there. A Lingering 1d10 with up to two Shake Offs a turn costs 2.87 that way and 2.68 the other.
 
 ## 8. Defaults chosen (any can be reverted)
 

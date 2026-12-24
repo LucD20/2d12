@@ -7,6 +7,9 @@ const { cardSystem, featureSystem, isAction, loadCards } = await import("../../.
 const { fromStructure, loadStructure, loadCards: bookFiles } = await import("../../cards/load.mjs");
 export { ruledDice, heatDice, tierSubtype };
 
+const { NPC_DEFAULTS, NPC_RANKS, computedCv } = await import("../../../foundry/twod12/module/npcnumbers.mjs");
+export { NPC_DEFAULTS, NPC_RANKS, computedCv };
+
 const plain = o => JSON.parse(JSON.stringify(o));
 
 /** What the Ruler prices: { cards: [{ name, npc, owner, type, system }], weapons, classes, creatures }. type: action, feature or talent. */
@@ -14,7 +17,7 @@ export function liveCards() {
   const cards = [], creatures = {};
   for (const d of C.docs) if (["action", "feature", "talent"].includes(d.type)) cards.push({ name: d.name, npc: "", owner: d.folder ?? "", type: d.type, system: plain(d.system) });
   for (const a of C.actors) {
-    creatures[a.name] = { arms: a.system.arms, power: a.system.power, role: a.system.role, items: (a.items ?? []).filter(i => i.type === "weapon").map(i => plain({ id: i._id, name: i.name, system: i.system })) };
+    creatures[a.name] = { arms: a.system.arms, power: a.system.power, role: a.system.role, ad: a.system.armorDef, wd: a.system.wardDef, vigor: a.system.vigor, resolve: a.system.resolve, ticks: a.system.role === "minion" ? a.system.ticks ?? 3 : 0, damage: a.system.damageRating, speed: a.system.speed, cv: a.system.cvTyped || computedCv(a.system.role, { ...a.system, ad: a.system.armorDef, wd: a.system.wardDef }), mods: a.system.dmgMods ?? "", object: !!a.flags?.twod12?.object, items: (a.items ?? []).filter(i => i.type === "weapon").map(i => plain({ id: i._id, name: i.name, system: i.system })) };
     for (const i of a.items ?? []) {
       if (!["action", "feature"].includes(i.type) || i.flags?.twod12?.basic) continue;   // its copies of the Basic Actions are the Basic Actions
       cards.push({ name: i.name, npc: a.name, owner: a.name, type: i.type, system: plain(i.system), weaponId: i.flags?.twod12?.weaponId ?? "" });

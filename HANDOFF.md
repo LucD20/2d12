@@ -22,7 +22,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 ## Known to be broken or behind
 
 - The card gallery's reference shots predate the UI overhaul: all 98 differ (`node tools/gallery/shoot.mjs --update` once the look is settled).
-- **The Ruler:** cards and verdicts done; pack 4 of `book/ruler/rebuild-plan.md` is next; the SIM is frozen.
+- **The Ruler:** cards, verdicts, creatures done; pack 5 of `book/ruler/rebuild-plan.md` is next; the SIM is frozen.
 - Three creature cards leave something by hand: Pass Through, Hurled Goblin, Crushing Grip (`foundry/automation-ratings.md`).
 
 ## Which file is current, by topic

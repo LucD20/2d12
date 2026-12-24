@@ -94,7 +94,7 @@ const DISTANCE = { speed: "your Speed", "floor(speed/2)": "half your Speed", "ma
 const CONDITION = p => CAP(p[0]) + (p.value ? ` ${p.value}` : "") + (p.x ? ` (${p.x})` : "");
 /** What a price would need (the packs of rebuild-plan.md that bring it). */
 export const NEEDS = {
-  condition: "what a Condition is worth (pack 4)", blow: "the attack it protects from", turn: "the turn it changes: Boons, AP, other Actions",
+  condition: "what a Condition is worth (`cli.mjs conditions`)", blow: "the attack it protects from", turn: "the turn it changes: Boons, AP, other Actions",
   healing: "a whole fight: healing (pack 7)", fight: "a whole fight: how long it lasts, how often it goes off (packs 5 and 7)", map: "a map: movement, Cover, sight (pack 8)", none: "nothing: it has no use in a fight's damage"
 };
 const NEED_OF = { Condition: "condition", Move: "map", Guard: "blow", Rally: "healing", Bounce: "", Effect: "turn", Template: "map", Place: "map", Extend: "condition" };

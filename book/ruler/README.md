@@ -1,6 +1,6 @@
 # The 2d12 Ruler
 
-## The exact core (`exact/`, `check/`; packs 1 to 3 of `rebuild-plan.md`, 2026-12-24)
+## The exact core (`exact/`, `check/`; packs 1 to 4 of `rebuild-plan.md`, 2026-12-24)
 
 The new Ruler, built pack by pack. Whole distributions, never averages.
 
@@ -9,7 +9,7 @@ The new Ruler, built pack by pack. Whole distributions, never averages.
 - **`exact/hit.mjs`**: one Action on one creature: Tiers, Critical row, Resistance, Weakness, Immunity, half, reductions, Guard, a Minion's ticks.
 - **`check/goldens.json`**: 16 values worked out by hand, each with the book's line and the arithmetic. A line the book no longer has fails the check.
 - **`check/referee.py`**: a second core in Python, written from `rules-src/` alone by an agent that never opened the JavaScript. **Keep it so:** whoever edits one must not copy from the other. If they disagree, stop; the book decides.
-- **After any change:** `node book/ruler/check/check.mjs` (a second), `check/cards.mjs`, `check/turn.mjs`, `node book/ruler/test.mjs`, and `node book/ruler/check/mutate.mjs` (two minutes, or `--part core`, `cards` or `turn`: it breaks copies of the code and counts what the checks notice; a mistake found later is added to its `KNOWN` list).
+- **After any change:** `node book/ruler/check/check.mjs` (a second), `check/cards.mjs`, `check/turn.mjs`, `check/creature.mjs`, `node book/ruler/test.mjs`, and `node book/ruler/check/mutate.mjs` (about four minutes, or `--part core`, `cards`, `turn` or `creature`: it breaks copies of the code and counts what the checks notice; a mistake found later is added to its `KNOWN` list).
 - **`logs/`**: Lucas's fights, from his worlds.
 
 ## The cards (`exact/cards.mjs`; pack 2, 2026-12-24)
@@ -30,8 +30,18 @@ The new Ruler, built pack by pack. Whole distributions, never averages.
 - **An Area or an "up to three" counts two creatures** (Lucas, 2026-12-24). Name the card to see 1 and 3.
 - **`node book/ruler/cli.mjs turn [--weapon Longsword]`**: the plain PC's best turn at 4 AP and at 3, so what an AP is worth, and a Standard's turn. **`cli.mjs weapons`**: each weapon's worth.
 - **`exact/turn.mjs`** knows which Actions are legal together (AP, 3 Strikes, Frequency), what a repeat costs, Linked Actions, and Boons given to a later Action. It tries every order.
-- **`exact/prices.json`: what the riders are worth**, each tagged Ch14, Lucas or judgment. Most are guesses, so they are printed apart from the damage. Pack 4 replaces the Conditions' prices.
+- **`exact/prices.json`: what the riders are worth**, each tagged Ch14, Lucas or judgment. Most are guesses, so they are printed apart from the damage. They still judge the band. For the same card with pack 4's prices, `verdict` prints a range below the table.
 - **After any change:** `node book/ruler/check/turn.mjs` (2 seconds). `check/turn.json` holds the decided Techniques, so a card whose verdict moves turns it red.
+
+## Creatures and Conditions (`exact/creature.mjs`, `exact/conditions.mjs`; pack 4, 2026-12-24)
+
+- **`node book/ruler/cli.mjs creature [name or rank]`**: a creature in three numbers beside its CV: the damage of its best turn, how many Strikes and turns a PC needs to drop it, and what its Encounter Action adds over the Actions the same AP would pay for. With a name: each turn, its Reactions, and what is left out.
+- **`node book/ruler/cli.mjs conditions`**: what a Condition is worth in an Easy, a Normal and a Deadly fight (2, 3 and 4 Standards against 4 PCs). The victim's best turn is worked out again with the Condition on it; the difference is the price.
+- **Two currencies, never mixed.** On a PC, a price is Health the party loses. On a creature, it is PC damage you would have to deal instead. In a Normal fight 1 point of PC damage saves about 0.4 Health, so the same Condition is worth more on a creature that gets to act.
+- **Every price is a range**, from the turn it matters least to, to the one it matters most to. The least on a creature counts it acting 25% of the time, because the whole party strikes it.
+- **Not priced:** Hindered, Forced Movement and Evade (they need a map), Winded, Riled, Staggered (Reactions). Half-Blinded, Daunted and the rest say which part of them isn't counted.
+- **`exact/drop.mjs`**: how long a creature, a Lingering or an Immobilized lasts.
+- **After any change:** `node book/ruler/check/creature.mjs` (a second).
 
 ## Creatures, encounters and logs (`core/`, 2026-12-01)
 
