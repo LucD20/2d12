@@ -7,7 +7,8 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 
 ## SENSES AND [SAVE] ACTIONS WITH A TARGET (Lucas, 2026-12-24; discussion, nothing in the book or Foundry)
 
-- [ ] **Senses should count on a [Save] Action that targets a creature; an [Area] one still ignores them** (Lucas: "she is still targeting a creature. Area effects aren't supposed to be affected by it, but saves targeting specific creature is"). Reverses the book audit's question 24 (2026-11-18, a default). Claude's proposal, waiting for his yes: drop Chapter 1's "Your Senses don't change a [Save] Action"; its "Your side" rule then gives Obscured: 1 Boon on the Save; Hidden, or you Blinded: the Save is Favored. Foundry follows.
+- [ ] **DECIDED (Lucas, 2026-12-24: "Yes, log it as decided"), not written: Senses count on a [Save] Action that targets a creature.** Obscured to you: 1 Boon on its Save. Hidden to you, or you are Blinded: its Save is Favored. Unsensed: you can't target it. An [Area] Action still ignores Senses (Lucas: "Area effects aren't supposed to be affected by it, but saves targeting specific creature is"). Reverses the book audit's question 24 (2026-11-18, a default).
+- [ ] **To apply it:** Chapter 1, Save Actions: drop "Your Senses don't change a [Save] Action" (its "Your side" rule then does the work) and say [Area] ignores Senses. Then Foundry: the Save's Boon and Favored from Senses. Claude's reading, to confirm: Blinded makes the Saves against your [Area] Actions Favored too, as it is a condition on you.
 - [ ] **Beside it:** Chapter 3 says Cover's Banes apply to [Strike] and [Area] Actions; Chapter 1 also counts Cover for a [Save] Action with no area. One of them needs the other's words.
 
 ## THE WITCH: FRAYS OF SLEEP AND A HEX PAYOFF (Lucas, 2026-12-24, after his new playtest; discussion, nothing in the book or Foundry)
