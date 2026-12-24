@@ -6,6 +6,17 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n975-wall-engaged · v0.0.975 · A wall stops Engaged and Flanking
+Setup: **Sylwen (level 1)** next to an **Orc Warrior**; **Durgan (level 1)** and **Aveline (level 1)** apart.
+Do: Open Sylwen's shot at the orc.
+Expect: "You are Engaged (Doomed)".
+Do: Put a wall between them and open it again.
+Expect: No Engaged line.
+Do: Put Durgan and Aveline on opposite sides of the orc, the wall on Durgan's side.
+Expect: No Flanking: Durgan has no Line of Effect to it.
+Do: Take the wall away.
+Expect: They flank, 1 Boon.
+
 ### n972-log-facts · v0.0.972 · The log keeps the map and how each creature stood
 Setup: **Sylwen (level 1)** and a Prone **Orc Warrior** 5 squares away, behind a wall that gives it Cover. The combat isn't linked to a scene.
 Do: Shoot the orc.

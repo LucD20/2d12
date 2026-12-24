@@ -81,7 +81,7 @@
 | [[Rules Language\|**Enemy**]] | A creature that is neither you nor your ally. |
 | [[The Encounter Score\|**Encounter Score**]] | How hard a fight is: (T² + Q) ÷ (2 × N²) × 100, with the enemies' CV in hundreds (T their sum, Q the sum of their squares) and N the PCs. Easy up to 25, Normal up to 45 (about 38 the normal fight), Hard up to 55, Deadly above (about 75 the most). |
 | [[Ends Its Turn\|**Ends its turn**]] | A moment after everything at the end of that creature's turn (its Lingering, its EoT effects ending, its AP regained), before the next turn starts. |
-| [[Engaged\|**Engaged**]] | You are adjacent to an enemy and both of you can be Engaged, whatever you perceive. Other rules use it. |
+| [[Engaged\|**Engaged**]] | You are adjacent to an enemy, with Line of Effect between you, and both of you can be Engaged, whatever you perceive. Other rules use it. |
 | [[End of Encounter\|**EoE**]] | Until the encounter ends. When an encounter ends, every effect in turns or rounds ends with it, and so do Guard and Lingering. |
 | [[End of Turn\|**EoT**]] | Until the end of the turn of the affected creature. |
 | [[Entering a Square\|**Enters a square**]] | A creature's own movement brings it into the square. When you move next to a creature, it has entered nothing. |
@@ -259,7 +259,7 @@
 | [[Tags\|**Tag**]] | A word on a creature (not an Action) that other rules refer to, such as Profane. A creature, ally or enemy named by a Tag is one with that Tag: "a Goblin ally" is an ally with the Goblin Tag (see [[Tags in a card]]). |
 | [[Talents\|**Talent**]] | A feature any character can take, apart from their class, in the Talent slots of the level list. Only the playtest PCs' Talents (the [[Playtest Talents]] document) and the first [[Skill Talents]] are written. |
 | [[Senses\|**Thick wall**]] | A wall at least 1 square thick: it usually blocks Hearing and Tremorsense. |
-| [[Flanking\|**Threatens**]] | A creature threatens every enemy within the normal range of a Melee weapon, for as long as it qualifies to use that weapon's Basic Attack; a Non-threatening weapon doesn't (not adjacent ones with a Long weapon). |
+| [[Flanking\|**Threatens**]] | A creature threatens every enemy it has Line of Effect to within the normal range of a Melee weapon, for as long as it qualifies to use that weapon's Basic Attack; a Non-threatening weapon doesn't (not adjacent ones with a Long weapon). |
 | [[Thrown\|**Thrown**]] | A weapon property: the weapon can be used in hand or thrown, with a Range for each. A thrown weapon leaves your hand and lands in the target's space; Interact picks it up. |
 | [[Ticks\|**Ticks**]] | A Minion's staying power instead of Health (3 by default): an Action removes its Tier's ticks once, damage with no Tier removes 1, a heal restores 1; at 0 it is Down. |
 | [[Outcome Tiers\|**Tier**]] | The outcome of a roll: 1, 2 or 3. |

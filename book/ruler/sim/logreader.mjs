@@ -146,7 +146,13 @@ export function report(fights) {
   return out.join("\n");
 }
 
-/** The fight's map (exported by v0.0.757+) as a SIM map file (book/ruler/maps), with P and N on the squares where round 1 began. */
+/** Is this wall drawn by the grid already: all of it inside squares filled by "#"? (A pillar's four sides; a wall on a square's edge isn't.) */
+const inFilled = (g, [x0, y0, x1, y1]) => {
+  const n = Math.max(4, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 8)), inside = v => { const f = v - Math.floor(v); return f > 1e-6 && f < 1 - 1e-6; };
+  for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; if (!inside(x) || !inside(y) || g[Math.floor(y) + 1]?.[Math.floor(x) + 1] !== "#") return false; }
+  return true;
+};
+/** The fight's map (exported by v0.0.757+) as a SIM map file (book/ruler/maps), with P and N on the squares where round 1 began, and a `;wall` line for each wall the squares can't draw. */
 export function simMap(fight) {
   const g = fight.map?.grid;
   if (!Array.isArray(g) || !g.length) return "";
@@ -157,7 +163,7 @@ export function simMap(fight) {
     const p = parseSquare(x.sq), ch = side.get(x.who?.id); if (!p || !ch) continue;
     for (let r = p.r0; r <= p.r1; r++) for (let c = p.c0; c <= p.c1; c++) if (grid[r + 1]?.[c + 1] === ".") grid[r + 1][c + 1] = ch;
   }
-  return [`; ${fight.title} (from the Encounter Log)`, ...grid.map(l => l.join(""))].join("\n") + "\n";
+  return [`; ${fight.title} (from the Encounter Log)`, ...(fight.map.walls ?? []).filter(w => !inFilled(g, w)).map(w => `;wall ${w.slice(0, 4).join(" ")} ${w[4] ?? "ms"}`), ...grid.map(l => l.join(""))].join("\n") + "\n";
 }
 
 /* ------------------------------------------------------------------ self-test */

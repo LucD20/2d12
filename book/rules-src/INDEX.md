@@ -6,7 +6,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 |---|---|---|---|---|---|
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 28.8 | 329 |
 | 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 46.1 | 442 |
-| 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 65.0 | 653 |
+| 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 65.2 | 655 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 15.1 | 248 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 9.5 | 125 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 0.9 | 72 |
@@ -17,7 +17,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 11-folk.md | Folk | folk |  | 4.0 | 96 |
 | 12-paladin.md | Paladin | paladin |  | 1.7 | 62 |
 | 13-archer.md | Archer | archer |  | 2.3 | 68 |
-| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 43.8 | 453 |
+| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 43.9 | 453 |
 | 15-gear.md | Gear | gear |  | 24.1 | 372 |
 | 16-scoundrel.md | Scoundrel | scoundrel |  | 2.2 | 66 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 2.1 | 56 |
@@ -145,31 +145,31 @@ Open (to be decided) boxes: 382: "A trial rule."
 - 352:   ### Weapon Range
 - 360:   ### Weapon Actions and Your Weapon
 - 364: ## Engaged
-- 374:   ### Ranged Combat While Engaged
-- 380: ## Flanking
-- 408: ## Line of Effect
-- 421: ## Cover
-- 441: ## Areas
-- 449:   ### Cover against an area
-- 453:   ### Emanation
-- 463:   ### Aura
-- 467:   ### Burst
-- 473:   ### Line
-- 498:   ### Trail
-- 505:   ### Cone
-- 525:   ### Over heads and under feet
-- 538:   ### Other areas
-- 545: ## Light
-- 557:   ### Bright
-- 561:   ### Dim
-- 565:   ### Darkness
-- 569: ## Senses
-- 600:   ### Hiding
-- 618:   ### Sight Senses
-- 625:   ### Other Senses
-- 644:   ### Rules Every Sense Follows
+- 376:   ### Ranged Combat While Engaged
+- 382: ## Flanking
+- 410: ## Line of Effect
+- 423: ## Cover
+- 443: ## Areas
+- 451:   ### Cover against an area
+- 455:   ### Emanation
+- 465:   ### Aura
+- 469:   ### Burst
+- 475:   ### Line
+- 500:   ### Trail
+- 507:   ### Cone
+- 527:   ### Over heads and under feet
+- 540:   ### Other areas
+- 547: ## Light
+- 559:   ### Bright
+- 563:   ### Dim
+- 567:   ### Darkness
+- 571: ## Senses
+- 602:   ### Hiding
+- 620:   ### Sight Senses
+- 627:   ### Other Senses
+- 646:   ### Rules Every Sense Follows
 
-Open (to be decided) boxes: 98: "Swimming, currents and holding your breath aren't written yet. Until t"; 103: "Flying isn't written yet: going up and down, ending a turn in the air,"; 108: "Burrowing isn't written yet: surfacing, submerging and underground For"; 113: "Teleporting isn't written yet: Line of Effect, Line of Sight and break"; 185: "Falling isn't written yet: what a creature moved over an edge does, an"; 418: "Targeting walls and objects, and hitting a creature behind a wall you "; 542: "Lines wider than 1 square are not written yet."
+Open (to be decided) boxes: 98: "Swimming, currents and holding your breath aren't written yet. Until t"; 103: "Flying isn't written yet: going up and down, ending a turn in the air,"; 108: "Burrowing isn't written yet: surfacing, submerging and underground For"; 113: "Teleporting isn't written yet: Line of Effect, Line of Sight and break"; 185: "Falling isn't written yet: what a creature moved over an edge does, an"; 420: "Targeting walls and objects, and hitting a creature behind a wall you "; 544: "Lines wider than 1 square are not written yet."
 
 ## 04-health.md: Chapter 4: Health
 

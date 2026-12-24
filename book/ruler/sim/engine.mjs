@@ -128,7 +128,7 @@ export function fight(party, npcs, R, { maxRounds = 12, map = MP.MAP, immortal =
   /** The catch-up: a PC's Reactions now (its file's, and the basic Opportunity Attack while every creature has it), and who an Opportunity Attack can hit:
    *  an adjacent enemy its weapon can target (the book since v0.0.335; a ranged weapon takes Engaged's 2 Banes); before pack R, the Talent: a creature it threatens. */
   const rxOf = p => (p.build.reactions ?? []).filter(rx => !rx.basic || (RULES.oaAll && !p.noOa));
-  const oaCan = (p, c) => (RULES.oaAll ? MP.up(p) && MP.adj(p, c) : MP.threatens(p, c));
+  const oaCan = (p, c) => (RULES.oaAll ? MP.up(p) && MP.reaches(p, c, W) : MP.threatens(p, c, W));
   /** The AP a PC needs to make this Opportunity Attack: 1; with oaPolicy "spare", the basic one leaves 1 AP for its class Reaction (a decision, not a rule). */
   const oaNeed = (p, rx) => P.reactionReserve(E, p, rx);
   /* SIM-2 (areas and Zones, 2026-11-12). On a map (or with RULES.areasOnGrid) an Action with an Area (its card's: a.shape) is placed on the grid and hits
@@ -265,14 +265,14 @@ export function fight(party, npcs, R, { maxRounds = 12, map = MP.MAP, immortal =
   /** The PC an Action with conditions should go to: one in reach that hasn't them, if any (the GM spreads riders), else t. */
   const spreadTarget = (f, a, t) => {
     const conds = (a.riders ?? []).filter(r => !/^(push|pull|slide)/i.test(r.eff)); if (!conds.length || !conds.every(r => hasRider(t, r))) return t;
-    return up().find(p => (f.melee ? MP.adj(f, p) : MP.dist(f.pos, p.pos) <= f.range[0] && MP.canTarget(f, p, W)) && !conds.every(r => hasRider(p, r))) ?? t;
+    return up().find(p => (f.melee ? MP.reaches(f, p, W) : MP.dist(f.pos, p.pos) <= f.range[0] && MP.canTarget(f, p, W)) && !conds.every(r => hasRider(p, r))) ?? t;
   };
   /** An NPC's turn with its own Actions (after it moved): the Encounter Action first, then by points an AP (Round before At-will), helps when they help; 3 Strikes at most. */
   const actsTurn = (f, t, ap) => {
     let strikes = 0; const aw = {}; FX(f, "turns");
     ap -= f.reaction?.cost === 2 ? 1 : 0;   // a 2R Reaction needs an AP kept from the turn
     for (let guard = 0; guard < 8 && ap > 0 && !f.dead; guard++) {
-      if (t?.down || (t && f.melee && !MP.adj(f, t))) t = PN.npcRetarget(E, f);
+      if (t?.down || (t && f.melee && !MP.reaches(f, t, W))) t = PN.npcRetarget(E, f);
       const ok = a => a.ap <= ap && (a.freq !== "enc" || !f.encDone?.has(a.name)) && (a.freq !== "round" || (f.roundDone?.get(a.name) ?? 0) < FT.eliteRoundSpecials(f.esc, RULES.eliteRungs)) && (a.kind === "help" || (t && strikes < RR.STRIKES_PER_TURN)) && actUseful(f, a, t);
       const c = f.acts.filter(ok).sort((x, y) => (y.freq === "enc") - (x.freq === "enc") || y.pts / y.ap - x.pts / x.ap || (y.freq === "round") - (x.freq === "round") || y.ap - x.ap)[0];
       if (!c) break;
@@ -317,7 +317,7 @@ export function fight(party, npcs, R, { maxRounds = 12, map = MP.MAP, immortal =
         const m = MP.mapMods(pc, t, kind, W, { engagedDoomed: RULES.engagedRanged === "doomed", ignoreCover: ign, noEngagedBanes: pas.some(p => p.effect.kind === "steady-nerves"), noIntoMelee: pas.some(p => p.effect.kind === "clear-shot"), longDraw: pas.some(p => p.effect.kind === "long-draw"), range: pc.range });
         if (!m) { pc.st.outOfReach++; return { skip: true }; }
         // The Stage 0 prototype, candidate C3: a [Ranged] Action made while Engaged draws an Opportunity Attack from each adjacent enemy that can still react.
-        if (RULES.rangedOa && kind === "ranged" && m.engagedBanes) for (const f of alive()) if (f.oa && f.melee && !f.cond?.staggered && f.reactAP > 0 && MP.adj(f, pc) && !pc.down) { f.reactAP--; pc.st.oaTaken++; ev("reaction", { who: nameOf(f), reaction: "Opportunity Attack", on: nameOf(pc) }); const t0 = pc.st.taken; npcHit(f, pc, 0); pc.st.oaTakenDmg += pc.st.taken - t0; }
+        if (RULES.rangedOa && kind === "ranged" && m.engagedBanes) for (const f of alive()) if (f.oa && f.melee && !f.cond?.staggered && f.reactAP > 0 && MP.reaches(f, pc, W) && !pc.down) { f.reactAP--; pc.st.oaTaken++; ev("reaction", { who: nameOf(f), reaction: "Opportunity Attack", on: nameOf(pc) }); const t0 = pc.st.taken; npcHit(f, pc, 0); pc.st.oaTakenDmg += pc.st.taken - t0; }
         if (kind === "ranged") { pc.st.shots++; pc.st.engagedShots += m.engagedBanes ? 1 : 0; pc.st.intoMelee += m.intoMelee; pc.st.covered += m.coverBanes ? 1 : 0; pc.st.coverBanes += m.coverBanes; pc.st.rangeBanes += m.rangeBanes; pc.st.mapBanes += m.banes; }
         else { pc.st.swings++; pc.st.flankBoons += m.boons; }
         return m;
@@ -331,7 +331,7 @@ export function fight(party, npcs, R, { maxRounds = 12, map = MP.MAP, immortal =
         if (p.down) return;
         for (const f of alive()) {
           const rx = f.reaction; if (!rx || !npcCanReact(f)) continue;
-          const reach = f.melee ? MP.adj(f, p) : MP.dist(f.pos, p.pos) <= f.range[0];
+          const reach = f.melee ? MP.reaches(f, p, W) : MP.dist(f.pos, p.pos) <= f.range[0];
           if (rx.trigger === "struck" && f === t && tier >= 2 && reach) { npcReactPay(f); npcReactHit(f, p); }
           else if (rx.trigger === "allyHit" && f !== t && tier >= 2 && MP.dist(f.pos, t.pos) <= (rx.range ?? 2) && reach) { npcReactPay(f); npcReactHit(f, p); }
         }
@@ -364,8 +364,8 @@ export function fight(party, npcs, R, { maxRounds = 12, map = MP.MAP, immortal =
   };
   /** A PC leaves a square during an Advance: the NPCs' Opportunity Attacks (1 AP of their next turn). */
   const pcLeave = id => (c, np) => {
-    for (const f of alive()) if (f.reaction?.trigger === "approach" && MP.cheb(np, f.pos) === 1 && !MP.adj(f, c) && f.reacted !== id && npcCanReact(f)) { f.reacted = id; npcReactPay(f); const was = c.pos; c.pos = np; npcReactHit(f, c); c.pos = was; if (c.down) return false; }   // it strikes the PC as it arrives   // the Bestiary's turn budget: "an enemy would enter a square next to it"
-    for (const f of alive()) if (f.oa && !f.cond?.staggered && MP.threatens(f, c) && f.reacted !== id) {
+    for (const f of alive()) if (f.reaction?.trigger === "approach" && MP.reaches({ pos: np }, f, W) && !MP.reaches(f, c, W) && f.reacted !== id && npcCanReact(f)) { f.reacted = id; npcReactPay(f); const was = c.pos; c.pos = np; npcReactHit(f, c); c.pos = was; if (c.down) return false; }   // it strikes the PC as it arrives   // the Bestiary's turn budget: "an enemy would enter a square next to it"
+    for (const f of alive()) if (f.oa && !f.cond?.staggered && MP.threatens(f, c, W) && f.reacted !== id) {
       if (RULES.npcReactionAp > 0 && f.reactAP <= 0) continue;   // the catch-up: with a Reaction AP (pack R) an NPC that spent it can't react (it keeps no turn AP); before pack R it paid with its next turn's AP
       f.reacted = id; if (f.reactAP > 0) f.reactAP--; else f.apDebt++; c.st.oaTaken++; ev("reaction", { who: nameOf(f), reaction: "Opportunity Attack", on: nameOf(c) });
       const m = MP.mapMods(f, c, "melee", W), t0 = c.st.taken; npcHit(f, c, 0, m?.boons ?? 0, m?.banes ?? 0, !!m?.doomed); c.st.oaTakenDmg += c.st.taken - t0;
@@ -384,7 +384,7 @@ export function fight(party, npcs, R, { maxRounds = 12, map = MP.MAP, immortal =
     sq = Math.min(sq, MP.speedOf(p));
     if (sq <= 0) return false;
     if (p.melee) {
-      if (foesUp.some(f => MP.adj(p, f))) return false;   // already Engaged: it stays
+      if (foesUp.some(f => MP.reaches(p, f, W))) return false;   // already Engaged: it stays
       const t = P.meleeGoal?.(E, p, foesUp) ?? MP.nearest(p, foesUp, W);
       const from = at(p), n = MP.walk(p, MP.toward(t), sq, W, evade ? null : pcLeave(++actionId)); if (n) ev("move", { who: nameOf(p), how: evade ? "Evade" : "Advance", from, to: at(p) , path: trail(p) });
       if (n) { p.leftSquare = round; p.stanceOff = true; }
@@ -393,7 +393,7 @@ export function fight(party, npcs, R, { maxRounds = 12, map = MP.MAP, immortal =
     }
     if (!step.free && step.how === "move" && !MP.engaged(p, W) && !(M.grid && foesUp.every(f => !MP.canTarget(p, f, W)))) return false;   // a ranged PC moves only to get away (on a map: or to see an enemy)
     // Next to an enemy with an Opportunity Attack, an Advance away would provoke it: the same AP buys an Evade 1 (the Evade Action), which breaks off from it.
-    const careful = !evade && foesUp.some(f => f.oa && !f.cond?.staggered && (RULES.npcReactionAp > 0 ? f.reactAP > 0 : true) && MP.threatens(f, p));
+    const careful = !evade && foesUp.some(f => f.oa && !f.cond?.staggered && (RULES.npcReactionAp > 0 ? f.reactAP > 0 : true) && MP.threatens(f, p, W));
     if (careful) { sq = Math.min(1, sq); p.st.carefulSteps++; }
     // Away from the enemies (up to one NPC Advance + 1 from the nearest), but within the weapon's normal range of its target.
     const tg = p.quarry && !p.quarry.dead ? p.quarry : MP.nearest(p, foesUp, W);
@@ -420,7 +420,7 @@ export function fight(party, npcs, R, { maxRounds = 12, map = MP.MAP, immortal =
       }
       pc.st.moveAP += out.ap - kiteAp; return out;
     }
-    if (!pc.melee || alive().some(f => MP.adj(pc, f))) return out;
+    if (!pc.melee || alive().some(f => MP.reaches(pc, f, W))) return out;
     const t = P.meleeGoal?.(E, pc, alive()) ?? MP.nearest(pc, alive(), W);   // SIM-3: whom a melee PC walks to (the plan: the nearest)
     if (!t) return out;
     if (pc.cond.immob === "escape") { pc.cond.immob = null; out.ap++; }   // 1 AP [Move] to end it (Immobilized)
@@ -432,7 +432,7 @@ export function fight(party, npcs, R, { maxRounds = 12, map = MP.MAP, immortal =
       const from = at(pc); if (MP.walk(pc, MP.toward(t), sp, W, pcLeave(++actionId))) { pc.leftSquare = round; pc.stanceOff = true; } out.ap++; pc.st.charges++; ev("move", { who: nameOf(pc), how: "Charge", from, to: at(pc) , path: trail(pc) });
       out.startNext.push({ kind: "boon", n: 1, scope: "next", name: "weapon attack", quarry: false, traits: [] });
     } else {
-      while (!alive().some(f => MP.adj(pc, f)) && out.ap < RULES.ap && !pc.down) {
+      while (!alive().some(f => MP.reaches(pc, f, W)) && out.ap < RULES.ap && !pc.down) {
         out.ap++; const from = at(pc), n = MP.walk(pc, MP.toward(t), MP.speedOf(pc), W, pcLeave(++actionId)); if (n) { pc.leftSquare = round; pc.stanceOff = true; ev("move", { who: nameOf(pc), how: "Advance", from, to: at(pc) , path: trail(pc) }); }
         if (pc.cond.hindered === "move") pc.cond.hindered = null;
         if (!n) break;
@@ -458,12 +458,12 @@ export function fight(party, npcs, R, { maxRounds = 12, map = MP.MAP, immortal =
       return esc + (gap <= first ? 1 : 1 + Math.ceil((gap - first) / Math.max(1, rest)));
     };
     const oaNear = up().some(p => rxOf(p).some(rx => rx.kind === "opportunity" && p.keptAP >= oaNeed(p, rx)) && oaCan(p, f));
-    const w = targets.map(t => PN.npcWeight(E, f, t, Math.min(f.strikes, Math.max(0, ap - reachAP(t)) / cost), f.melee && oaNear && !MP.adj(f, t)));
+    const w = targets.map(t => PN.npcWeight(E, f, t, Math.min(f.strikes, Math.max(0, ap - reachAP(t)) / cost), f.melee && oaNear && !MP.reaches(f, t, W)));
     const sum = w.reduce((a, x) => a + x, 0);
     let t;
     if (sum > 0) { let x = (f.R ?? R)() * sum; t = targets.find((p, k) => (x -= w[k]) < 0) ?? targets[0]; }
     else t = PN.npcNearest(E, f, targets);
-    const there = () => (f.melee ? MP.adj(f, t) : MP.dist(f.pos, t.pos) <= f.range[0] && !MP.engaged(f, W) && MP.canTarget(f, t, W));
+    const there = () => (f.melee ? MP.reaches(f, t, W) : MP.dist(f.pos, t.pos) <= f.range[0] && !MP.engaged(f, W) && MP.canTarget(f, t, W));
     while (!there() && ap > 0 && !f.dead) {
       if (f.cond.immob === "eot") break;
       if (f.cond.immob === "escape") { ap--; f.cond.immob = null; continue; }
@@ -479,7 +479,7 @@ export function fight(party, npcs, R, { maxRounds = 12, map = MP.MAP, immortal =
       let basics = 0;
       for (let s = 0; s < 3 && ap > 0; s++) {
         const enc = f.kit.enc && !f.encUsed && ap >= f.kit.enc.ap ? f.kit.enc : null, rnd = !enc && f.kit.round && f.roundSpecialN < FT.eliteRoundSpecials(f.esc, RULES.eliteRungs) && ap >= f.kit.round.ap ? f.kit.round : null, sp = enc ?? rnd;   // Elite Escalation 2: the Round Special twice a round
-        if (t.down || (f.melee && !MP.adj(f, t))) t = PN.npcRetarget(E, f);
+        if (t.down || (f.melee && !MP.reaches(f, t, W))) t = PN.npcRetarget(E, f);
         if (!t) break;
         const m = MP.mapMods(f, t, f.melee ? "melee" : "ranged", W); if (!m) break;
         const eb = f.firstAtk ? FT.eliteFirstAttackBoons(f.esc, RULES.eliteRungs) : 0; f.firstAtk = false;   // Elite Escalation 1: its first attack each round has 1 Boon
@@ -490,7 +490,7 @@ export function fight(party, npcs, R, { maxRounds = 12, map = MP.MAP, immortal =
       const x = Math.min(f.strikes, Math.max(0, ap) / cost);
       const n = Math.floor(x + 1e-9) + (x % 1 > 1e-9 && (f.R ?? R)() < x % 1 ? 1 : 0);
       for (let k = 0; k < n; k++) {
-        if (t.down || (f.melee && !MP.adj(f, t))) t = PN.npcRetarget(E, f);
+        if (t.down || (f.melee && !MP.reaches(f, t, W))) t = PN.npcRetarget(E, f);
         if (!t) break;
         const m = MP.mapMods(f, t, f.melee ? "melee" : "ranged", W); if (!m) break;
         npcHit(f, t, k, m.boons, m.banes, m.doomed);
@@ -499,7 +499,7 @@ export function fight(party, npcs, R, { maxRounds = 12, map = MP.MAP, immortal =
     if (f.cond.hindered) f.cond.hindered = null;   // EoT, and Lock & Loose's "for 1 round"
     if (f.cond.immob === "eot") f.cond.immob = null;
   };
-  ev("start", { map: M ? (M.grid ? M.grid.title : "open field") : "no positions", grid: M?.grid ? { w: M.grid.w, h: M.grid.h, walls: M.grid.walls, rough: M.grid.roughs } : undefined, order: order.map(o => nameOf(o.pc ?? o.npc)), creatures: [...pcs, ...foes].map(c => ({ name: nameOf(c), side: c.build ? "pc" : "npc", pos: at(c), health: c.build ? c.build.pool : c.pool, damage: c.damage })) });
+  ev("start", { map: M ? (M.grid ? M.grid.title : "open field") : "no positions", grid: M?.grid ? { w: M.grid.w, h: M.grid.h, walls: M.grid.walls, rough: M.grid.roughs, ...(M.grid.edges.length ? { edges: M.grid.edges.map(e => [e.x0, e.y0, e.x1, e.y1]) } : {}) } : undefined, order: order.map(o => nameOf(o.pc ?? o.npc)), creatures: [...pcs, ...foes].map(c => ({ name: nameOf(c), side: c.build ? "pc" : "npc", pos: at(c), health: c.build ? c.build.pool : c.pool, damage: c.damage })) });
   while (alive().length && up().length && round < maxRounds) {
     round++; ev("round");
     for (const p of pcs) { p.firstThisRound = new Set(); if (round > 1 && !p.down) p.esc = Math.min(RULES.escMax, (p.esc ?? 0) + 1); }   // RULES.escMax: 3 (the book: roundrules.mjs ESC_MAX), or the Stage 0 prototype's 6   // +1 Escalation at the start of every round after the first

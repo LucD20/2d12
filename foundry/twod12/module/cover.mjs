@@ -163,6 +163,15 @@ export function coverFromPoint(point, target, { blockedFn: bf = wallBlocks, othe
   return { blocked: best.blocked, level, banes: level >= 4 ? 0 : level, noLoE: level >= 4, inWay: best.inWay, leaning: false, exposed, label: COVER_LABELS[level] };
 }
 
+/**
+ * v0.0.975 (Lucas, 2026-12-24: "Walls stop both"; book, Chapter 3, Engaged and Flanking): has a Line of Effect to b? What can't be measured (no square
+ * grid, a token not on the map) blocks nothing.
+ */
+export function hasLoE(a, b) {
+  const on = t => (t?.document ? t : t?.object ?? null), x = on(a), y = on(b);
+  try { return !x || !y || !coverBetween(x, y, { others: [] })?.noLoE; } catch (e) { return true; }
+}
+
 /** A line for the roll dialog: why the cover is what it is. */
 export const coverWhy = c =>
   (c.exposed ? "The target is Leaning: cover reduced by 1. " : "") +

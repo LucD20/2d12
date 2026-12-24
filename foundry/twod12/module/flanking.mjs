@@ -1,11 +1,12 @@
 // Flanking (see Flanking in the rules):
 //  - A creature threatens every enemy within the NORMAL Range of its melee weapon (Reach above 1 added; a Long weapon not adjacent ones) for as long as it
 //    can make a [Melee] Action that deals damage (a Melee weapon in hand, Fists only with Brawler: they are Non-threatening, or a natural attack).
-//    An Unconscious creature threatens no one.
+//    It needs Line of Effect to the enemy (v0.0.975). An Unconscious creature threatens no one.
 //  - The core rework batch 4 (Lucas, 2026-11-25; book, Chapter 3): two creatures flank an enemy when both threaten it and they stand on opposite sides
 //    of it (roundrules.mjs oppositeSides: within 45° of the line from one through the enemy's center). A flanker gains a flat 1 Field Boon on its [Melee]
 //    Actions against that enemy; an ally of that enemy that threatens the flanker cancels it (roundrules.mjs flankBoon). Was: 1 per other flanker, up to 2.
 import { tokenDistance } from "./light.mjs";
+import { hasLoE } from "./cover.mjs";
 import { flankBoon, flankPartners } from "./roundrules.mjs";
 import { activeWeapons, hasProp, weaponThreatens } from "./fists.mjs";
 import { weaponRanges, rangeEnds } from "./weaponrange.mjs";
@@ -65,8 +66,9 @@ export function threatMap(tokens = canvas.tokens?.placeables ?? []) {
   const live = tokens.filter(t => t.actor && !t.document?.hidden);
   const enemies = (a, b) => side(a) !== 0 && side(b) !== 0 && side(a) !== side(b);   // neutral creatures are nobody's enemy
   const prof = new Map(live.map(t => [t.id, threatProfile(t.actor)]));
-  const threatens = (a, b) => { if (a.id === b.id || !enemies(a, b)) return false; const p = prof.get(a.id); if (!p || p.max <= 0) return false; const d = tokenDistance(a, b); return d >= p.min && d <= p.max; };
-  return { live, enemies, threatens, profile: t => prof.get(t.id) ?? { min: 1, max: 0 }, side };
+  const loe = new Map(), sees = (a, b) => { const k = `${a.id}>${b.id}`; if (!loe.has(k)) loe.set(k, hasLoE(a, b)); return loe.get(k); };   // measured once a map
+  const threatens = (a, b) => { if (a.id === b.id || !enemies(a, b)) return false; const p = prof.get(a.id); if (!p || p.max <= 0) return false; const d = tokenDistance(a, b); return d >= p.min && d <= p.max && sees(a, b); };
+  return { live, enemies, threatens, sees, profile: t => prof.get(t.id) ?? { min: 1, max: 0 }, side };
 }
 
 /**
@@ -105,11 +107,11 @@ export function noThreatWhy(actor) {
  */
 export function flankingWhyNot(attacker, target, tokens = canvas.tokens?.placeables ?? []) {
   const tm = threatMap(tokens), f = flankingFor(attacker, target, tokens, tm);
-  if (!f.attackerThreatens) return tm.profile(attacker).max <= 0 ? `you threaten no one: ${noThreatWhy(attacker?.actor)}` : `you don't threaten ${target.name} from where you stand`;
+  if (!f.attackerThreatens) return tm.profile(attacker).max <= 0 ? `you threaten no one: ${noThreatWhy(attacker?.actor)}` : !tm.sees(attacker, target) ? `you have no Line of Effect to ${target.name}` : `you don't threaten ${target.name} from where you stand`;
   if (!f.flankers.length && f.others.length) return `${f.others.join(", ")} also threaten${f.others.length === 1 ? "s" : ""} ${target.name}, but not from its opposite side (within 45° of the line from you through it)`;
   if (!f.flankers.length) {
     const near = tm.live.filter(t => t.id !== attacker.id && t.id !== target.id && tm.enemies(t, target) && tokenDistance(t, target) <= 1);
-    const why = near.map(t => `${t.name}: ${tm.profile(t).max <= 0 ? noThreatWhy(t.actor) : "doesn't reach it"}`);
+    const why = near.map(t => `${t.name}: ${tm.profile(t).max <= 0 ? noThreatWhy(t.actor) : !tm.sees(t, target) ? "no Line of Effect to it" : "doesn't reach it"}`);
     return `no other creature threatens ${target.name}${why.length ? ` (${why.join("; ")})` : ""}`;
   }
   return `${f.flankers.join(", ")} flank${f.flankers.length === 1 ? "s" : ""} ${target.name} with you, but ${f.cancelledBy.join(", ")} (${target.name}'s side) threaten${f.cancelledBy.length === 1 ? "s" : ""} you: the Boon is cancelled`;

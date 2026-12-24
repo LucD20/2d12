@@ -39,15 +39,17 @@ export const up = c => !(c.dead || c.down);
 export const adj = (a, b) => a !== b && cheb(a.pos, b.pos) === 1;
 const enemiesOf = (c, W) => (c.side === "pc" ? W.foes : W.pcs).filter(up);
 const friendsOf = (c, W) => (c.side === "pc" ? W.pcs : W.foes).filter(up);
-export const engaged = (c, W) => enemiesOf(c, W).some(e => adj(c, e));
-/** A creature threatens an enemy in the normal range of a melee weapon (Range 1 here: adjacent). */
-export const threatens = (c, e) => up(c) && c.melee && adj(c, e);
+/** Engaged with e (Ch. 3): next to it, with Line of Effect one way or the other. */
+export const engages = (c, e, W) => adj(c, e) && (canTarget(c, e, W) || canTarget(e, c, W));
+export const engaged = (c, W) => enemiesOf(c, W).some(e => engages(c, e, W));
+/** A creature threatens an enemy it has Line of Effect to in the normal range of a melee weapon (Range 1 here: adjacent). */
+export const threatens = (c, e, W) => up(c) && c.melee && reaches(c, e, W);
 
 /** Flanking's Field Boons for a [Melee] Action of att against tgt (Chapter 3): 1 per other flanker, minus 1 per ally of the target that threatens att, then the limit of 2. */
 export function flankBoons(att, tgt, W) {
-  if (!threatens(att, tgt)) return 0;
-  const n = friendsOf(att, W).filter(x => x !== att && threatens(x, tgt)).length;
-  const cancel = friendsOf(tgt, W).filter(x => x !== tgt && threatens(x, att)).length;
+  if (!threatens(att, tgt, W)) return 0;
+  const n = friendsOf(att, W).filter(x => x !== att && threatens(x, tgt, W)).length;
+  const cancel = friendsOf(tgt, W).filter(x => x !== tgt && threatens(x, att, W)).length;
   return RR.flankBoons(n, cancel).boons;
 }
 
@@ -82,7 +84,7 @@ export function mapMods(att, tgt, kind, W, opts = {}) {
     const off = W.M.off ?? {};
     if (!off.range) { src.push({ banes: rb }); out.rangeBanes = rb; }                                                          // no name: it adds to Cover
     if (engaged(att, W) && !opts.noEngagedBanes && !off.engaged) { if (opts.engagedDoomed) out.doomed = true; else src.push({ banes: RR.ENGAGED_RANGED_BANES }); out.engagedBanes = RR.ENGAGED_RANGED_BANES; }   // engagedDoomed: the Stage 0 prototype's candidate C2           // no name (one rule)
-    if (!off.intoMelee && !opts.noIntoMelee && enemiesOf(tgt, W).some(x => x !== att && adj(x, tgt))) { src.push({ banes: RR.INTO_MELEE_FIELD_BANES, bb: "field" }); out.intoMelee = RR.INTO_MELEE_FIELD_BANES; }
+    if (!off.intoMelee && !opts.noIntoMelee && enemiesOf(tgt, W).some(x => x !== att && engages(x, tgt, W))) { src.push({ banes: RR.INTO_MELEE_FIELD_BANES, bb: "field" }); out.intoMelee = RR.INTO_MELEE_FIELD_BANES; }
     const lvl = W.M.grid ? coverOf(att, tgt, W) : 0;   // SIM-2: on a map, Cover is the corners the walls block; 4 = no Line of Effect
     if (lvl >= 4) return null;
     if (!opts.ignoreCover && !off.cover) {
@@ -193,14 +195,20 @@ export function force(kind, origin, t, n, W) {
 /* ------------------------------------------------------------------ SIM-2 (2026-11-12): maps. A map is a text file of book/ruler/maps/: one character a square.
    `#` a wall or anything solid that fills its square (it blocks lines and movement, and its corners are solid), `~` Difficult Terrain, `P` where the
    party can start, `N` where the enemies can start, `.` open ground. The file's top row is the far side: the party is usually at the bottom.
+   A thin wall along or across squares is a line `;wall x0 y0 x1 y1 ms`, in squares from the top-left corner of the ground inside the border, y down, as the
+   Encounter Log writes it: "m" stops movement, "s" sight. Any wall blocks Line of Effect (cover.mjs wallBlocks); one with "m" also blocks a step.
    With no map (`open`), the fight is on the open field above, exactly as before SIM-2. */
 const MAPS = fileURLToPath(new URL("./maps/", import.meta.url));
 export const mapNames = () => ["open", ...fs.readdirSync(MAPS).filter(f => f.endsWith(".txt")).map(f => f.slice(0, -4)).sort()];
 export function parseMap(text, name = "map") {
   const rows = text.split(/\r?\n/).filter(l => l.trim() && !l.startsWith(";")), h = rows.length, w = Math.max(...rows.map(r => r.length));
-  const G = { name, w, h, wall: new Set(), rough: new Set(), walls: [], roughs: [], pcStart: [], npcStart: [], title: (text.match(/^;\s*(.+)$/m) ?? [])[1] ?? name };
+  const G = { name, w, h, wall: new Set(), rough: new Set(), walls: [], roughs: [], edges: [], pcStart: [], npcStart: [], title: (text.match(/^;\s*(.+)$/m) ?? [])[1] ?? name };
   rows.forEach((r, i) => { const y = h - 1 - i; for (let x = 0; x < w; x++) { const ch = r[x] ?? "#";
     if (ch === "#") { G.wall.add(`${x},${y}`); G.walls.push([x, y]); } else if (ch === "~") { G.rough.add(`${x},${y}`); G.roughs.push([x, y]); } else if (ch === "P") G.pcStart.push({ x, y }); else if (ch === "N") G.npcStart.push({ x, y }); } });
+  for (const l of text.split(/\r?\n/).filter(x => /^;wall\b/.test(x))) {   // to this file's squares: the border is 1 square, y goes up
+    const m = l.match(/^;wall((?:\s+-?\d+(?:\.\d+)?){4})(?:\s+(m|s|ms))?\s*$/); if (!m) throw new Error(`maps/${name}.txt: a wall that can't be read: "${l}"`);
+    const [x0, y0, x1, y1] = m[1].trim().split(/\s+/).map(Number); G.edges.push({ x0: x0 + 1, y0: h - 1 - y0, x1: x1 + 1, y1: h - 1 - y1, move: (m[2] ?? "ms").includes("m") });
+  }
   if (!G.pcStart.length || !G.npcStart.length) throw new Error(`maps/${name}.txt needs P squares (the party's start) and N squares (the enemies')`);
   return G;
 }
@@ -208,7 +216,38 @@ const LOADED = new Map();
 /** A map by its name (maps/<name>.txt); "open" or nothing: no map (the open field). */
 export function loadMap(name) { if (!name || name === "open") return null; if (!LOADED.has(name)) LOADED.set(name, parseMap(fs.readFileSync(`${MAPS}${name}.txt`, "utf8"), name)); return LOADED.get(name); }
 const solid = (G, x, y) => x < 0 || y < 0 || x >= G.w || y >= G.h || G.wall.has(`${x},${y}`);
-const blocker = G => (G.blocks ??= (ax, ay, bx, by) => { for (const k of G.walls) if (GR.segmentHitsSquare(ax, ay, bx, by, k[0], k[1])) return true; return false; });
+/**
+ * Does the line (ax, ay)-(bx, by) cross a thin wall? A line that only touches a wall's end isn't blocked (cover.mjs), but it can't slip between two walls
+ * that meet: where it goes through their joint, it is blocked when they stand on both sides of it.
+ */
+export function crossesWall(edges, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy; if (!L2) return false;
+  const E = 1e-9, side = (x, y) => { const v = dx * (y - ay) - dy * (x - ax); return Math.abs(v) < E ? 0 : Math.sign(v); }, ends = new Map();
+  for (const w of edges) {
+    const s0 = side(w.x0, w.y0), s1 = side(w.x1, w.y1);
+    if (s0 * s1 < 0) {
+      const wx = w.x1 - w.x0, wy = w.y1 - w.y0, a = wx * (ay - w.y0) - wy * (ax - w.x0), b = wx * (by - w.y0) - wy * (bx - w.x0);
+      if (Math.abs(a) > E && Math.abs(b) > E && a * b < 0) return true;
+    } else if (s0 !== s1) {   // one end on the line
+      const [x, y, s] = s0 ? [w.x1, w.y1, s0] : [w.x0, w.y0, s1], t = ((x - ax) * dx + (y - ay) * dy) / L2;
+      if (t <= E || t >= 1 - E) continue;
+      const k = `${x.toFixed(4)},${y.toFixed(4)}`, was = ends.get(k); if (was && was !== s) return true;
+      ends.set(k, s);
+    }
+  }
+  return false;
+}
+const blocker = G => (G.blocks ??= (ax, ay, bx, by) => { for (const k of G.walls) if (GR.segmentHitsSquare(ax, ay, bx, by, k[0], k[1])) return true; return crossesWall(G.edges, ax, ay, bx, by); });
+const touches = (w, x, y) => { const vx = w.x1 - w.x0, vy = w.y1 - w.y0, l = vx * vx + vy * vy, t = l ? Math.max(0, Math.min(1, ((x - w.x0) * vx + (y - w.y0) * vy) / l)) : 0; return Math.hypot(w.x0 + t * vx - x, w.y0 + t * vy - y) < 0.015; };   // corners.mjs solidCorner: 1.5 pixels
+/** Can't a creature take the step from square a to square b (next to it)? A solid square, a solid corner (Ch. 3, Corners), or a thin wall that stops movement. */
+export function barred(G, a, b) {
+  if (solid(G, b.x, b.y)) return true;
+  const isD = a.x !== b.x && a.y !== b.y;
+  if (isD && CO.stepCorners({ i: a.y, j: a.x }, { i: b.y, j: b.x }, { solidAt: () => solid(G, a.x, b.y) || solid(G, b.x, a.y) }).kind === "solid") return true;
+  if (!G.edges.length) return false;
+  const thin = (G.stops ??= G.edges.filter(w => w.move)), cx = Math.max(a.x, b.x), cy = Math.max(a.y, b.y);
+  return (isD && thin.some(w => touches(w, cx, cy))) || crossesWall(thin, a.x + 0.5, a.y + 0.5, b.x + 0.5, b.y + 0.5);
+}
 const COVER = new WeakMap();   // per map: "ax,ay>bx,by" -> level (walls don't move)
 /** Cover of b against a on the map: the corners of b's square that the walls block from the center of a's (0 to 4; 4 = no Line of Effect). No map: 0. */
 export function coverOf(a, b, W) {
@@ -221,6 +260,8 @@ export function coverOf(a, b, W) {
 export const coverAt = (pos, b, W) => coverOf({ pos }, b, W);
 /** Can a target b with an Action? On a map it needs Line of Effect. */
 export const canTarget = (a, b, W) => coverOf(a, b, W) < 4;
+/** Next to it with Line of Effect: a melee creature can strike it from here. */
+export const reaches = (a, b, W) => adj(a, b) && canTarget(a, b, W);
 
 /** Every square c can reach and what it costs (Ch. 3: the second diagonal 2, Difficult Terrain double, no solid corner, no square with a creature in it). from: Map "x,y" -> { cost, prev }. */
 function reach(c, W, budget = Infinity, { through = false, start = c.pos } = {}) {
@@ -238,8 +279,7 @@ function search(G, start, budget, occ) {
       const k = `${n.x},${n.y}`; if (!best.has(k)) best.set(k, n);
       for (const [dx, dy] of NB) {
         const x = n.x + dx, y = n.y + dy, isD = dx && dy;
-        if (solid(G, x, y) || (occ && occ.has(`${x},${y}`))) continue;
-        if (isD && CO.stepCorners({ i: n.y, j: n.x }, { i: y, j: x }, { solidAt: () => solid(G, n.x, y) || solid(G, x, n.y) }).kind === "solid") continue;
+        if ((occ && occ.has(`${x},${y}`)) || barred(G, n, { x, y })) continue;
         const cost = n.cost + GR.stepCost(!!isD, n.diag, G.rough.has(`${x},${y}`));
         if (cost > budget) continue;
         (buckets[cost] ??= []).push({ x, y, cost, diag: n.diag + (isD ? 1 : 0), prev: n });
@@ -252,9 +292,9 @@ const pathTo = n => { const p = []; for (let k = n; k?.prev; k = k.prev) p.unshi
 /** The squares to walk (as a movement cost) from c to a square next to t, around walls; Infinity when there is no way. No map: the straight distance - 1. */
 export function gap(c, t, W) {
   if (!W.M?.grid) return cheb(c.pos, t.pos) <= 1 ? 0 : dist(c.pos, t.pos) - 1;
-  if (adj(c, t)) return 0;
+  if (reaches(c, t, W)) return 0;
   const f = reach(c, W, Infinity, { through: true }); let b = Infinity;
-  for (const [dx, dy] of NB) { const n = f.get(`${t.pos.x + dx},${t.pos.y + dy}`); if (n && n.cost < b) b = n.cost; }
+  for (const [dx, dy] of NB) { const n = f.get(`${t.pos.x + dx},${t.pos.y + dy}`); if (n && coverAt(n, t, W) < 4 && n.cost < b) b = n.cost; }
   return b;
 }
 /** The nearest of a list to c: by the way there on a map, by the straight distance on the open field. */
@@ -269,10 +309,10 @@ export const sightScore = (score, tg, W) => (!W.M?.grid || !tg ? score : p => { 
 function walkGrid(c, score, budget, W, onLeave) {
   let path = null;
   if (score.goal) {
-    const t = score.goal; if (adj(c, t)) return 0;
+    const t = score.goal; if (reaches(c, t, W)) return 0;
     for (const through of [false, true]) {   // a way around the creatures; if they block every way, the way through them, as far as it goes
       const f = reach(c, W, Infinity, { through }), occ = through ? free(W, c) : null; let b = null;
-      for (const [dx, dy] of NB) { const k = `${t.pos.x + dx},${t.pos.y + dy}`, n = f.get(k); if (n && (!b || n.cost < b.cost) && !(occ && occ.has(k))) b = n; }
+      for (const [dx, dy] of NB) { const k = `${t.pos.x + dx},${t.pos.y + dy}`, n = f.get(k); if (n && coverAt(n, t, W) < 4 && (!b || n.cost < b.cost) && !(occ && occ.has(k))) b = n; }
       if (b) { path = pathTo(b); break; }
     }
   } else {
@@ -300,8 +340,8 @@ export function forcePreview(kind, origin, t, n, W) {
   const line = CO.straightCells({ i: t.pos.y, j: t.pos.x }, { i: dest.y, j: dest.x }).slice(1), occ = new Map([...W.pcs, ...W.foes].filter(c => c !== t && up(c)).map(c => [`${c.pos.x},${c.pos.y}`, c]));
   let moved = 0, at = { ...t.pos }, into = null;
   for (const cell of line) {
-    const np = { x: cell.j, y: cell.i }, isD = np.x !== at.x && np.y !== at.y;
-    if (solid(G, np.x, np.y) || (isD && (solid(G, at.x, np.y) || solid(G, np.x, at.y)))) { into = "wall"; break; }
+    const np = { x: cell.j, y: cell.i };
+    if (barred(G, at, np)) { into = "wall"; break; }
     const other = occ.get(`${np.x},${np.y}`); if (other) { into = other; break; }
     at = np; moved++;
   }
@@ -317,7 +357,7 @@ function forceGrid(kind, origin, t, n, W) {
   let moved = 0, hit = null;
   for (const cell of line) {
     const np = { x: cell.j, y: cell.i }, isD = np.x !== t.pos.x && np.y !== t.pos.y;
-    if (solid(G, np.x, np.y) || (isD && (solid(G, t.pos.x, np.y) || solid(G, np.x, t.pos.y)))) { hit = "wall"; break; }
+    if (barred(G, t.pos, np)) { hit = "wall"; break; }
     const other = occ.get(`${np.x},${np.y}`) ?? (isD && occ.get(`${t.pos.x},${np.y}`) && occ.get(`${np.x},${t.pos.y}`) ? occ.get(`${t.pos.x},${np.y}`) : null);
     if (other) { hit = other; break; }
     t.pos = np; moved++;
@@ -354,6 +394,8 @@ export function inArea(c, squares, kind, center, W) {
   const from = kind === "burst" ? [[0, 0], [-1, 0], [0, -1], [-1, -1]].map(([dx, dy]) => ({ x: center.x + dx, y: center.y + dy })) : [center];
   return from.some(p => (p.x === c.pos.x && p.y === c.pos.y) || coverAt(p, c, W) < 4);
 }
+/** With thin walls: has who Line of Effect to an Area's Point of Origin (Ch. 3, Areas)? A Burst's corner on a wall is left out: which side it opens on isn't modeled. */
+const sees = (G, kind, who, c, W) => (kind === "burst" ? !G.edges.some(w => touches(w, c.x, c.y)) && !blocker(G)(who.pos.x + 0.5, who.pos.y + 0.5, c.x, c.y) : (c.x === who.pos.x && c.y === who.pos.y) || coverAt(who.pos, { pos: c }, W) < 4);
 /** Where an Area can be put so that it holds `target`: Emanation centers (squares) or Burst corners within `range` squares of `who` (0: around who itself). */
 export function areaSpots(kind, n, who, target, range, W) {
   if (!range) return [{ ...who.pos }];
@@ -361,6 +403,7 @@ export function areaSpots(kind, n, who, target, range, W) {
   for (let x = target.pos.x - r; x <= target.pos.x + r; x++) for (let y = target.pos.y - r; y <= target.pos.y + r; y++) {
     const c = { x, y };
     if (kind !== "burst" && G && solid(G, x, y)) continue;
+    if (G?.edges.length && !sees(G, kind, who, c, W)) continue;
     if (!areaSquares(kind, n, c).has(`${target.pos.x},${target.pos.y}`)) continue;
     if (dist(who.pos, kind === "burst" ? { x: x - (who.pos.x < x ? 1 : 0), y: y - (who.pos.y < y ? 1 : 0) } : c) > range) continue;
     out.push(c);

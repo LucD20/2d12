@@ -11,6 +11,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.969)** Bugs: the Surge in the roll window's header; a movement miscounted after Move back; Move back on the closed report; Matilda's Mastery; Trip's long window; Anoint in Ash's Tier 3 without its target.
 - [x] **(v0.0.969)** Interface: the other Gate's spells off the HUD; an area's tooltip over a token; "Its damage next" gone; Distances colored, "Out of reach" gone; the target row and Undo smaller; "Marked by" closed; an extended hex's own mark.
 - [x] **(v0.0.971)** **Follow-Through by itself** (Lucas: "yes" to `givesTo` and `against`): `atMoment` at `actionRoll` gives an Effect. **Hold the Hex** extends when it is used (`onuse`).
+- [x] **(v0.0.975)** **A wall stops Engaged and Flanking** (Lucas: "Walls stop both"): both read `cover.mjs hasLoE`.
 - [x] **(v0.0.973)** **Follow-Through and Hammer Then Beak:** its two Basic Attacks never count (Lucas: "No, never"); no line, no button.
 - [x] **(v0.0.976)** **Quick Study** (Human) automated: a free Assess, then on a Tier 2 or 3 the next Action this turn against that creature rolls vs. its lowest Defense. Lucas approved the one addition ("Add lowest Defense"): `rollChoice` takes `defense: "lowest"`.
 - [x] **(v0.0.974)** **Woven:** "should have a mark on your token AND in the situational tab, so you know you are holding it and people know it as well."
@@ -32,7 +33,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.967: a Favored roll's odds follow three dice four explosions deep; its Critical was up to 0.1 points too low at very high targets)**
 - [ ] **Shown wrong, no wording needed:** the Action sheet's expected damage is about 7% low on a weapon attack (`calc.mjs weaponAvg` and `weaponDieAvg` leave out the explosion, `versionStats` the Critical row); Designer mode's `damageOdds` is wrong for every exploding die.
 - [ ] **Two copies of a rule:** no system module imports `gridrules.mjs`, and 31 exports of `roundrules.mjs` aren't imported by any. The plan's packs 6 and 8 deal with them (`book/ruler/rebuild-plan.md`).
-- [x] **(v0.0.972: the log finds the map without the combat's scene, and says so when it can't; Lucas: "Build the log update"; not tried in Foundry)** The Encounter Log had saved no map: none in the three Ash Cult logs (v0.0.880 to v0.0.966). The cause (a combat linked to no scene) is a guess.
+- [x] **(v0.0.972: the log finds the map without the combat's scene, and says so when it can't; Lucas: "Build the log update"; his test log of 2026-12-24 has the map, with its walls, the squares and the conditions)** The Encounter Log had saved no map: none in the three Ash Cult logs (v0.0.880 to v0.0.966). The cause (a combat linked to no scene) is a guess.
 - [x] **(v0.0.970: every Minion counts its whole CV, in the book too; Lucas: "Apply all three")** A Minion past one a PC counted half its CV in `encounterScore`, and Chapter 14 said 0.15.
 
 ## LUCAS'S FIVE NOTES (2026-12-23; v0.0.956, `pack-token-size`; not tried in Foundry)
