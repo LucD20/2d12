@@ -22,7 +22,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 ## Known to be broken or behind
 
 - The card gallery's reference shots predate the UI overhaul: all 98 differ (`node tools/gallery/shoot.mjs --update` once the look is settled).
-- The SIM (`book/ruler/sim/`) is frozen on the old Bestiary's tables and the old economy (its README); the deterministic Ruler is live.
+- **The Ruler has errors** (Saves flipped, cards dropped); the SIM is frozen. The plan, waiting for Lucas: `book/ruler/rebuild-plan.md`.
 - Three creature cards leave something by hand: Pass Through, Hurled Goblin, Crushing Grip (`foundry/automation-ratings.md`).
 
 ## Which file is current, by topic

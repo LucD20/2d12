@@ -6,6 +6,13 @@ Current version: **v0.0.964**. Tests: `node tools/tests/run.mjs` (634 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## FOUND BY THE RULER AUDIT (2026-12-23; nothing built; each with its lines in `book/research/raw/2026-12-23-audit-foundry-math.md`)
+
+- [ ] **Reaches play, waits on a wording from Lucas:** Cover is measured 15% inside the square where the book says the corners; a Weakness still adds damage to a part lowered to 0, and the card doesn't list it (read in the code, not tried); halving 4 Vigor and 3 Resolve gives 2 and 2 (`share.mjs halveBuckets`), where his "odd point to the pool with more" (2026-12-16) reads as 3 and 1; a thrown weapon's "1 less damage" is taken from each [W].
+- [ ] **Shown wrong, no wording needed:** the Action sheet's expected damage is about 7% low on a weapon attack (`calc.mjs weaponAvg` and `weaponDieAvg` leave out the explosion, `versionStats` the Critical row); Designer mode's `damageOdds` is wrong for every exploding die.
+- [ ] **Two copies of a rule:** no system module imports `gridrules.mjs`, and 31 exports of `roundrules.mjs` aren't imported by any. The plan's packs 6 and 8 deal with them (`book/ruler/rebuild-plan.md`).
+- [ ] **A Minion past one a PC** counts half its CV in `encounterScore`; Chapter 14 says 0.15. The same at CV 30, different at any other. Lucas's call.
+
 ## LUCAS'S FIVE NOTES (2026-12-23; v0.0.956, `pack-token-size`; not tried in Foundry)
 
 - [x] **(v0.0.956)** **"All things that use subject token aren't taking the size into account":** every picture of a token off the map goes through `module/tokenpic.mjs`; t642 fails when a module reads `texture.src` by itself. To look at: n956-token-size.
