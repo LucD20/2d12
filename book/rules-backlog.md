@@ -5,6 +5,12 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## THE ORDER AFTER A CREATURE DIES, AND TARGETS IN A VERDICT (Lucas, 2026-12-24; from `book/ruler/rebuild-plan.md`)
+
+- [ ] **A creature that dies before its turn: its place in the order is lost** (Lucas: "This is a big rules question, but I'd say lost"). Its side doesn't send another creature in its place. It agrees with Chapter 2's initiative slots, which effects count down on. **Not in the book yet;** the sentence proposed for Chapter 2, Initiative: "The order is set when Initiative is rolled. An NPC that goes Down, or any creature that dies or leaves the fight, leaves its place empty: its group doesn't send another creature in its place." A PC that is Down keeps its place.
+- [ ] **Foundry already does it while the dead creature stays in the tracker.** Deleting it from the tracker rebuilds the order (`combat.mjs setupTurns` runs `zipper` on who is left), so its side sends the next one. To fix once the sentence is in the book.
+- [x] **A PC's Area, or an "up to three", counts for two targets in a card's verdict** (Lucas: "As proposed"), with one and three printed beside it, until logs show the number caught. A tool's setting, no rule of the book.
+
 ## HINDERED X (Lucas, 2026-12-23: "we can likely make it so Hindered is Hindered X/(Half), where Half works as it is today"; then "Build Hindered X"; Foundry v0.0.957)
 
 - [x] **(book, 2026-12-23: Chapter 8, Chapter 3, the glossary; Foundry v0.0.957)** Hindered X lowers Speed by X, to a minimum of 1; Hindered without a number halves it, as today. With both, the lower Speed applies (Chapter 3: halving and a reduction don't stack). Of two Hindered X, the higher applies. Gained in the middle of a move, X comes off the squares left. No card changes: each one that says Hindered keeps Half.

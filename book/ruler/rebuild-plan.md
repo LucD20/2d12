@@ -82,7 +82,7 @@ If time runs short, cut from the bottom. Packs 1 to 5 stand without a SIM. Never
 - **14 usable fights** (19 since playtest 13), all level 1 with four PCs and one player. They averaged 5 points under the score; the true gap is probably between 16 under and 6 over, or wider, since one person played them all. They can't give the Elite, Grunt or Minion a weight: two Elites have been played (the Ogre Chieftain in most, the Ash Templar in one), always with smaller creatures beside them.
 - **Single rolls are stronger evidence.** 400 rolls place a Tier's share within about 5 points.
 - **The wording:** "not contradicted", with the size of error that would not show. Never "validated".
-- **Before pack 5:** the JSON of any fight still in his Encounter Log's archive. The repository holds none, and the archive keeps the last 5.
+- **Before pack 5:** the JSON of any fight still in his Encounter Log's archive. The repository holds none. Each world keeps its own last 5, since v0.0.488.
 - **From now on:** the JSON of each fight, and the forecast written down before he plays. No special fights are needed; if he wants two, an Elite with one Standard, and a fight with three PCs.
 
 ## 7. Decisions for Lucas
@@ -91,8 +91,8 @@ Pack 1 and pack 2 need none.
 
 | Question | Options | Recommended | Needed by |
 |---|---|---|---|
-| How many targets does a PC's Area, or an "up to three", count for in a verdict? | One; two, as Chapter 14 does for NPCs; the number his logs show | **Two,** with 1 and 3 printed beside it, until the logs answer | Pack 3 |
-| A creature dies before its turn. Is its place in the order lost, or does its side send the next one? The book can be read both ways | Lost; the next one goes | **Lost,** as Foundry does while the dead stay in the tracker (1 to 14 points a fight) | Pack 5 (it prints both until he answers) |
+| How many targets does a PC's Area, or an "up to three", count for in a verdict? | One; two, as Chapter 14 does for NPCs; the number his logs show | **Decided 2026-12-24: two,** with 1 and 3 printed beside it, until the logs answer | Pack 3 |
+| A creature dies before its turn. Is its place in the order lost, or does its side send the next one? The book can be read both ways | Lost; the next one goes | **Decided 2026-12-24: lost** ("I'd say lost"), 1 to 14 points a fight; pack 5 prints the other reading beside it | Pack 5 |
 | Cover: Lucas set Foundry to measure 15% inside the square; the book still says the corners. Does the book follow? | The book follows his setting; Foundry goes back to the corners | **The book follows** (they differ in about 12% of random scenes) | Pack 8 |
 
 **At stop 1, with numbers in hand:** what the Encounter Score promises, the Elite's and Minion's CV, Minions past one a PC (he chose 0.15 on 2026-12-01, from a model that made them too cheap: eight score 12, the count gives about 23), and "damage in a fight" (42 for a Standard, where the score implies about 23).
