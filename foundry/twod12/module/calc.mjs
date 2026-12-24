@@ -121,6 +121,25 @@ export function tierOf(total, dc, doubles = false, triple = false) {
   return { base, tier: doubles ? Math.min(3, base + 1) : base, crit: (doubles && base === 3) || total >= dc + 20 };
 }
 
+/**
+ * v0.0.967 (the Ruler's rebuild, pack 1): every result of the dice kept (their total, Doubles, three of a kind) with its chance, worked out once for
+ * each state; a Modifier or a DC only shifts it. Three dice explode four deep (two before: a Favored Critical was up to 0.1 points off at a high DC).
+ */
+const KEPT = new Map();
+function keptDice(st) {
+  if (KEPT.has(st)) return KEPT.get(st);
+  const out = new Map();
+  const put = (t, doubles, triple, p) => { const k = t * 4 + (doubles ? 2 : 0) + (triple ? 1 : 0); out.set(k, (out.get(k) ?? 0) + p); };
+  if (!st) { const c = chain(); for (const a of c) for (const b of c) put(a.t + b.t, a.f === b.f, false, a.p * b.p); }
+  else {
+    const c = chain(4);
+    for (const a of c) for (const b of c) for (const x of c) { const trio = [a, b, x], k = keepThree(trio, st); put(trio[k.keep[0]].t + trio[k.keep[1]].t, k.doubles, k.triple, a.p * b.p * x.p); }
+  }
+  const list = [...out].map(([k, p]) => ({ t: Math.floor(k / 4), doubles: !!(k & 2), triple: !!(k & 1), p }));
+  KEPT.set(st, list);
+  return list;
+}
+
 const CACHE = new Map();
 /**
  * Chance of Tier 1, 2 and 3 for 2d12 + mod vs a DC, with Doubles, Boons (+1 each) and Banes (-1 each) that cancel, 5 or more left making the roll
@@ -130,23 +149,12 @@ const CACHE = new Map();
 export function tierProbs(mod, dc = 13, boons = 0, banes = 0, state = "", wantCrit = false) {
   const key = `${mod}|${dc}|${boons}|${banes}|${state}|${wantCrit}`;
   if (CACHE.has(key)) return CACHE.get(key);
-  const c = chain();
-  const r5 = bbResolve(boons, banes, state === "favored", state === "doomed"), st = r5.state, adj = r5.add;   // the core rework A3
+  const r5 = bbResolve(boons, banes, state === "favored", state === "doomed"), adj = r5.add;   // the core rework A3
   const res = [0, 0, 0];
-  if (!st) {
-    for (const a of c) for (const b of c) {
-      const r = tierOf(a.t + b.t + mod + adj, dc, a.f === b.f);
-      if (wantCrit) { if (r.crit) res[2] += a.p * b.p; }
-      else res[r.tier - 1] += a.p * b.p;
-    }
-  } else {
-    const c3 = chain(2);   // three dice: two explosions deep is enough (a third 12 in a row is 1 in 1,728)
-    for (const a of c3) for (const b of c3) for (const x of c3) {
-      const w = a.p * b.p * x.p, trio = [a, b, x], k = keepThree(trio, st);
-      const r = tierOf(trio[k.keep[0]].t + trio[k.keep[1]].t + mod + adj, dc, k.doubles, k.triple);
-      if (wantCrit) { if (r.crit) res[2] += w; }
-      else res[r.tier - 1] += w;
-    }
+  for (const x of keptDice(r5.state)) {
+    const r = tierOf(x.t + mod + adj, dc, x.doubles, x.triple);
+    if (wantCrit) { if (r.crit) res[2] += x.p; }
+    else res[r.tier - 1] += x.p;
   }
   CACHE.set(key, res);
   return res;

@@ -182,19 +182,24 @@ function cmdReport() {
 function cmdAnalyze(argv) {
   const { flags, pos } = parseFlags(argv);
   if (!pos.length) {
-    console.error("Provide one or more encounter JSON or Markdown report files:\n  node book/ruler/cli.mjs analyze <file1> [file2 ...] [--cvs 100,100,100] [--pcs 4]");
+    console.error("Provide one or more Encounter Log JSON files:\n  node book/ruler/cli.mjs analyze <file1> [file2 ...] [--fight 1] [--cvs 100,100,100] [--pcs 4]");
     process.exitCode = 1;
     return;
   }
   const enemyCvs = flags.cvs ? String(flags.cvs).split(",").map(Number).filter(n => Number.isFinite(n) && n > 0) : null;
   const nPcs = flags.pcs ? Number(flags.pcs) : null;
-  const results = pos.map(fp => {
-    const raw = fs.readFileSync(fp, "utf8");
-    const enc = parseEncounterInput(raw);
-    return analyzeEncounter(enc, { enemyCvs, nPcs });
-  });
-  const out = results.length === 1 ? formatPlaytestReport(results[0]) : formatPlaytestReport(aggregatePlaytests(results));
-  console.log(out);
+  const only = flags.fight ? Number(flags.fight) : null, results = [], errors = [];
+  for (const fp of pos) {
+    try {
+      parseEncounterInput(fs.readFileSync(fp, "utf8")).forEach((enc, k) => {
+        if (only && k + 1 !== only) return;
+        try { results.push(analyzeEncounter(enc, { enemyCvs, nPcs })); } catch (e) { errors.push(`${fp}, fight ${k + 1} (${enc.title}): ${e.message}`); }
+      });
+      if (only && !results.length && !errors.length) errors.push(`${fp}: it has no fight ${only}`);
+    } catch (e) { errors.push(`${fp}: ${e.message}`); }
+  }
+  if (errors.length) { console.log(`**NOT READ (${errors.length}):**\n${errors.map(e => `- ${e}`).join("\n")}\n`); process.exitCode = 1; }
+  if (results.length) console.log(results.length === 1 ? formatPlaytestReport(results[0]) : formatPlaytestReport(aggregatePlaytests(results)));
 }
 
 const [sub, ...rest] = process.argv.slice(2);
@@ -208,6 +213,6 @@ else {
   console.log("  node book/ruler/cli.mjs card [name|--all] [--def 13] [--mod 2] [--esc 1] [--weapon Longsword]");
   console.log("  node book/ruler/cli.mjs npc --rank standard [--hp mod] [--dmg mod] [--def mod] [--mod mod] [--speed 5]");
   console.log("  node book/ruler/cli.mjs encounter [--pcs 4] <cv1> <cv2> ... (a Minion: 30m, 40m)");
-  console.log("  node book/ruler/cli.mjs analyze <log1.json|report1.md> [log2 ...] [--cvs 100,100,100] [--pcs 4]");
+  console.log("  node book/ruler/cli.mjs analyze <log1.json> [log2 ...] [--fight 1] [--cvs 100,100,100] [--pcs 4]");
   console.log("  node book/ruler/cli.mjs report");
 }

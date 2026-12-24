@@ -3,8 +3,9 @@
 
 import * as CALC from "../../../foundry/twod12/module/calc.mjs";
 import * as RR from "../../../foundry/twod12/module/roundrules.mjs";
+import { saveOdds } from "../exact/roll.mjs";
 
-export const { tierProbs, critProb, rollDist, netStep } = CALC;
+export const { tierProbs, critProb, netStep } = CALC;
 export const { escalationDie, withEscalationDie, atWillRepeat, explodingDie } = RR;
 
 /**
@@ -138,14 +139,11 @@ export function expectedVersionDamage(tiers, opts = {}) {
     }
     : d3;
 
-  // For a Save Action, the target rolls Save vs caster DC:
-  // Target Tier 1 = worst for target (caster's Tier 3), Target Tier 3 = best for target (caster's Tier 1).
+  // A Save Action (Chapter 1): the target rolls, and its Tier 1, the worst for it, is the card's Tier 1 line (fixed 2026-12-24: it was turned over).
   let p1, p2, p3, pCrit, pNonCritT3;
   if (save) {
-    const o = rollOdds({ mod: opts.targetSaveMod ?? 2, dc: 11 + mod, boons: banes, banes: boons, state });
-    p1 = o.p3;
-    p2 = o.p2;
-    p3 = o.p1;
+    const o = saveOdds({ mod, save: opts.targetSaveMod ?? 2, own: { boons, banes, favored: state === "favored", doomed: state === "doomed" } });
+    ({ t1: p1, t2: p2, t3: p3 } = o);
     pCrit = 0;
     pNonCritT3 = p3;
   } else {

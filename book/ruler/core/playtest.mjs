@@ -1,148 +1,90 @@
-// Playtest Log Analyzer & Explosion Die Impact Tracker (B1).
-// Accepts BOTH Foundry Encounter Log JSON (exportJson / archived encounter)
-// AND pasted Markdown Encounter Reports (Copy for Analysis).
+// The playtest log analyzer: Foundry's Encounter Log as JSON (its JSON button, or a world's saved fights). It reads the log or stops with an error:
+// a file it can't read never becomes "0%" (2026-12-24; it used to take Markdown reports too, and any other text as an empty fight).
 
 import { dieStats } from "./dice.mjs";
 import { evaluateEncounter, HEALTH_SHARE_BANDS } from "./bestiary.mjs";
 
 const bandOfPct = pct => HEALTH_SHARE_BANDS.find(b => pct / 100 <= b.max)?.label ?? "Deadly";
+/** Every kind of line enclog.mjs writes. A new one is an error here until someone says what it means. */
+const KINDS = ["act", "block", "check", "cond", "dmg", "down", "heal", "move", "note", "pos", "push", "regain", "rx", "save", "state", "turn", "up"];
 
-/** Auto-detect and parse Foundry Encounter Log JSON or Markdown Encounter Report text. */
+/** The fights of a file: one exported fight, one saved fight or a world's list of them. Throws when a fight can't be counted, and says why. */
 export function parseEncounterInput(text) {
-  const s = String(text ?? "").trim();
-  if (!s) throw new Error("Empty encounter input");
-  if (s.startsWith("{") || s.startsWith("[")) {
-    const data = JSON.parse(s);
-    const enc = Array.isArray(data) ? data[0] : data;
-    return {
-      format: "json",
-      title: enc?.title ?? "Encounter",
-      outcome: enc?.outcome ?? "",
-      creatures: Array.isArray(enc?.creatures) ? enc.creatures : [],
-      log: Array.isArray(enc?.log) ? enc.log : []
-    };
-  }
-  return parseMarkdownReport(s);
+  let data;
+  try { data = JSON.parse(String(text ?? "")); } catch { throw new Error("not JSON. Export the fight with the Encounter Log's JSON button (a Markdown report can't be counted)"); }
+  const list = Array.isArray(data) ? data : [data];
+  if (!list.length) throw new Error("the list of fights is empty");
+  return list.map((x, k) => {
+    const enc = { title: x?.title ?? x?.label ?? `fight ${k + 1}`, outcome: x?.outcome ?? "", creatures: x?.creatures, log: x?.log };
+    const why = whyNot(enc);
+    return why ? { ...enc, error: why } : enc;
+  });
 }
 
-/** Parse a `Copy for Analysis` Markdown Encounter Report into the normalized encounter shape. */
-function parseMarkdownReport(md) {
-  const titleM = md.match(/^#\s+2d12 Encounter Report\s+—\s+(.+?)\s*\((\d+)\s+rounds?(?:\s*·\s*(.+?))?\)/m);
-  const title = titleM?.[1]?.trim() ?? "Encounter";
-  const rounds = Number(titleM?.[2]) || 1;
-  const outcome = titleM?.[3]?.trim() ?? "";
-
-  const creatures = [];
-  const log = [];
-
-  // Parse Incoming Damage & Health Pressure table
-  const incSec = md.match(/## Incoming Damage[\s\S]*?\n\|---[^\n]*\n([\s\S]*?)(?:\n\n|\n\*\*Exploding|\n## )/);
-  let seenPartyTotal = false;
-  if (incSec) {
-    for (const line of incSec[1].split("\n")) {
-      if (!line.startsWith("|")) continue;
-      const cols = line.split("|").slice(1, -1).map(c => c.trim());
-      if (cols.length < 11) continue;
-      const name = cols[0].replace(/\*\*/g, "");
-      if (name === "Party Total") { seenPartyTotal = true; continue; }
-      const raw = Number(cols[1]) || 0;
-      const red = Number(cols[2]) || 0;
-      const netM = cols[5].match(/(\d+)\s*\((\d+)\/(\d+)\)/);
-      const net = netM ? Number(netM[1]) : (Number(cols[5]) || 0);
-      const v = netM ? Number(netM[2]) : net;
-      const r = netM ? Number(netM[3]) : 0;
-      const maxHp = Number(cols[6]) || 0;
-      const healM = cols[7].match(/(\d+)\s*\((\d+)\)/);
-      const rp = healM ? Number(healM[2]) : 0;
-      creatures.push({
-        id: name,
-        fullName: name,
-        abbr: name,
-        side: seenPartyTotal ? "npc" : "pc",
-        maxHp,
-        _parsed: { raw, red, net, v, r, rp }
-      });
-    }
+/** Why a fight can't be counted, or "". */
+function whyNot({ creatures, log }) {
+  if (!Array.isArray(log) || !log.length) return "it has no log lines";
+  if (!Array.isArray(creatures) || !creatures.length) return "it has no creatures";
+  const ids = new Set();
+  for (const c of creatures) {
+    if (!c?.id || !["pc", "npc"].includes(c.side)) return `a creature has no id or no side (${c?.name ?? "?"})`;
+    if (c.side === "pc" && !(Number(c.maxHp) > 0)) return `${c.name} has no Health Pool`;
+    ids.add(c.id);
   }
-
-  // Parse Exploding dice summary line if present
-  const exLine = md.match(/\*\*Exploding dice:\*\*\s*([^\n]+)/);
-  if (exLine) {
-    const perWho = [...exLine[1].matchAll(/([A-Za-z0-9 _-]+?)\s+(\d+)\s*(?:\/|of)\s*(\d+)(?:\s*\(\+(\d+)\))?/g)];
-    for (const m of perWho) {
-      const who = m[1].replace(/^—\s*/, "").trim();
-      const exN = Number(m[2]) || 0, diceN = Number(m[3]) || 0, exDmgN = Number(m[4]) || 0;
-      if (!who || /^(?:Exploding|bonus)/i.test(who)) continue;
-      log.push({ r: 1, k: "dmg", who: { id: "?", name: "?" }, d: { origin: { id: who, name: who }, n: 0, raw: 0, diceN, exN, exDmgN } });
-    }
+  for (const side of ["pc", "npc"]) if (!creatures.some(c => c.side === side)) return `it has no ${side === "pc" ? "PC" : "enemy"}`;
+  for (const e of log) {
+    if (e?.off) continue;
+    if (!KINDS.includes(e?.k)) return `a log line of a kind this tool doesn't know (${e?.k})`;
+    if (e.k !== "dmg" && e.k !== "heal") continue;
+    const id = (e.d?.target ?? e.who)?.id, n = e.d?.n;
+    if (!ids.has(id)) return `round ${e.r}: a ${e.k} line on a creature that isn't in the list (${(e.d?.target ?? e.who)?.name ?? "?"})`;
+    if (!Number.isFinite(n)) return `round ${e.r}: a ${e.k} line with no number`;
+    if (e.k === "dmg" && (Number.isFinite(e.d.v) || Number.isFinite(e.d.r)) && (Number(e.d.v) || 0) + (Number(e.d.r) || 0) !== n) return `round ${e.r}: a damage line whose Vigor and Resolve don't add up to it`;
   }
+  return "";
+}
 
-  // Parse Turn-by-Turn Log lines for anomalies & action counts
-  const turnSec = md.match(/## Turn-by-Turn Log([\s\S]*)$/);
-  if (turnSec) {
-    let curRound = 1;
-    for (const line of turnSec[1].split("\n")) {
-      const rm = line.match(/^###\s+Round\s+(\d+)/);
-      if (rm) { curRound = Number(rm[1]) || curRound; continue; }
-      const tm = line.match(/^\*\*(.+?)\*\*\s*(?:\[AP\s+(\d+)\/(\d+)(?:,\s*kept\s+(\d+))?\])?\s*:\s*(.+)$/);
-      if (tm) {
-        const who = tm[1].trim();
-        const apSpent = tm[2] !== undefined ? Number(tm[2]) : null;
-        const apMax = tm[3] !== undefined ? Number(tm[3]) : null;
-        const body = tm[5];
-        log.push({ r: curRound, k: "turn", who: { id: who, name: who }, d: { apSpent, apMax, rawLine: body } });
-      }
-    }
-  }
-
-  return { format: "markdown", title, outcome, rounds, creatures, log };
+/** Who dealt a line's damage, for the creature that took it: "enemies", "allies", "self", "nobody" (no name: a hazard, a Lingering) or "hand" (a correction). */
+function dealtBy(d, target, byId) {
+  if (d.manual) return "hand";
+  if (!d.origin?.id) return "nobody";
+  if (d.origin.id === target.id) return "self";
+  const src = byId.get(d.origin.id);
+  return d.ally || (src && src.side === target.side) ? "allies" : "enemies";
 }
 
 /**
- * Analyze a single normalized encounter (from JSON or Markdown) for balance calibration,
- * exploding-die impact & swings, action usage, and automated bug/anomaly detection.
+ * One fight of parseEncounterInput: the party's Health taken and who took it, the Tiers rolled, the exploding dice, the Actions used and what looks
+ * wrong in the log. Health taken (Lucas, 2026-12-01): all the damage that reached the PCs' Health, healed or not, over their Health Pools.
  */
 export function analyzeEncounter(enc, { enemyCvs = null, nPcs = null } = {}) {
+  if (enc.error) throw new Error(enc.error);
   const creatures = enc.creatures ?? [];
   const log = (enc.log ?? []).filter(e => !e?.off);
   const byId = new Map(creatures.map(c => [c.id, c]));
-  const nameOf = ref => byId.get(ref?.id)?.fullName ?? byId.get(ref?.id)?.abbr ?? ref?.name ?? "?";
+  const nameOf = ref => byId.get(ref?.id)?.fullName ?? byId.get(ref?.id)?.name ?? ref?.name ?? "?";
 
   const rounds = enc.rounds || Math.max(1, ...log.map(e => Number(e.r) || 1));
   const pcs = creatures.filter(c => c.side === "pc");
   const npcs = creatures.filter(c => c.side !== "pc");
-  const pcCount = nPcs ?? (pcs.length || 4);
+  const pcCount = nPcs ?? pcs.length;
 
   // 1. Party Health pressure & Rally Points
-  let partyMaxHp = 0, partyNet = 0, partyRaw = 0, partyRp = 0, totalRawAll = 0;
-  if (enc.format === "markdown") {
-    for (const c of pcs) {
-      partyMaxHp += c.maxHp || 0;
-      partyNet += c._parsed?.net || 0;
-      partyRaw += c._parsed?.raw || 0;
-      partyRp += c._parsed?.rp || 0;
-    }
-    for (const c of creatures) totalRawAll += c._parsed?.raw || 0;
-  } else {
-    for (const c of pcs) partyMaxHp += Number(c.maxHp) || 0;
-    for (const e of log) {
-      const d = e.d ?? {};
-      if (e.k === "dmg") {
-        const raw = Number(d.raw ?? d.n) || 0;
-        const net = Number(d.n) || 0;
-        totalRawAll += raw;
-        const tgt = byId.get(d.target?.id ?? e.who?.id);
-        if (tgt?.side === "pc") { partyNet += net; partyRaw += raw; }
-      } else if (e.k === "heal" && Number(d.rp) > 0) {
-        const tgt = byId.get(d.target?.id ?? e.who?.id);
-        if (tgt?.side === "pc") partyRp += Number(d.rp) || 0;
-      }
-    }
+  let partyMaxHp = 0, partyNet = 0, partyRaw = 0, partyRp = 0, partyHeal = 0, totalRawAll = 0;
+  const from = { enemies: 0, nobody: 0, allies: 0, self: 0, hand: 0 };
+  for (const c of pcs) partyMaxHp += Number(c.maxHp);
+  for (const e of log) {
+    const d = e.d ?? {}, tgt = byId.get((d.target ?? e.who)?.id);
+    if (e.k === "dmg") {
+      const raw = Number(d.raw ?? d.n) || 0;
+      totalRawAll += raw;
+      if (tgt.side === "pc") { partyNet += d.n; partyRaw += raw; from[dealtBy(d, tgt, byId)] += d.n; }
+    } else if (e.k === "heal" && tgt.side === "pc") { partyRp += Number(d.rp) || 0; partyHeal += d.n; }
   }
 
-  const partyTakenPct = partyMaxHp > 0 ? Math.round((partyNet / partyMaxHp) * 1000) / 10 : 0;
+  const partyTakenPct = Math.round((partyNet / partyMaxHp) * 1000) / 10;
   const actualBand = bandOfPct(partyTakenPct);
-  const rpPerPc = pcCount > 0 ? Math.round((partyRp / pcCount) * 100) / 100 : 0;
+  const rpPerPc = Math.round((partyRp / pcCount) * 100) / 100;
 
   // Encounter Score comparison (if CVs supplied or present on NPCs)
   const cvs = Array.isArray(enemyCvs) && enemyCvs.length
@@ -213,41 +155,26 @@ export function analyzeEncounter(enc, { enemyCvs = null, nPcs = null } = {}) {
       expectedEx += fc.dice * ds.expectedExplosions;
       expectedExDmg += fc.dice * ds.explosionBonus;
     }
-  } else if (totalDice > 0) {
-    expectedEx = totalDice * (1 / 7);   // ~d8 baseline when face sizes aren't in legacy markdown
-    expectedExDmg = totalDice * 0.5;    // exact +0.5/die regardless of die size!
   }
 
   // 3. Action frequency counts & Anomaly detection
   const actions = new Map();
   const anomalies = [];
-  const downs = [];
+  const downs = [], paid = new Map(), tiers = { pc: [0, 0, 0], npc: [0, 0, 0] };
 
   for (const e of log) {
     const d = e.d ?? {};
     if (e.k === "act" && d.name) {
       actions.set(d.name, (actions.get(d.name) ?? 0) + 1);
-      if (d.target?.id && e.who?.id && d.target.id === e.who.id && !d.ally && !/self|heal|rally|guard|stance/i.test(d.name)) {
-        anomalies.push(`R${e.r || 1}: ${nameOf(e.who)} targeted itself with ${d.name}`);
-      }
+      if (!d.free && !d.react && Number(d.ap) > 0) paid.set(`${e.r}|${e.t}|${e.who?.id}`, d.name);
+      if (d.save) continue;
+      const side = byId.get(e.who?.id)?.side;
+      for (const t of d.tg ?? []) if (side && t.tier >= 1 && t.tier <= 3) tiers[side][t.tier - 1]++;
     }
-    if (e.k === "move" && Number.isFinite(Number(d.sq)) && !Number.isInteger(Number(d.sq))) {
-      anomalies.push(`R${e.r || 1}: ${nameOf(e.who)} logged fractional move (${d.sq} sq)`);
-    }
+    if (e.k === "move" && Number.isFinite(d.n) && !Number.isInteger(d.n)) anomalies.push(`R${e.r}: ${nameOf(e.who)} moved a fraction of a square (${d.n})`);
     if (e.k === "down") downs.push(`R${e.r || 1} ${nameOf(e.who)}`);
-    if (e.k === "turn") {
-      if (d.apSpent === 0 && (d.actionsUsed > 0 || (d.rawLine && /\b(Strike|Advance|Evade|Charge|Smite|Shot|Axe|Howl)\b/i.test(d.rawLine)))) {
-        anomalies.push(`R${e.r || 1}: ${nameOf(e.who)} logged AP 0/${d.apMax ?? "?"} despite taking Actions`);
-      }
-      if (d.apSpent === null && enc.format === "markdown") {
-        anomalies.push(`R${e.r || 1}: ${nameOf(e.who)} turn missing [AP s/m] tag`);
-      }
-      if (d.rawLine) {
-        const dec = d.rawLine.match(/\b(?:Advance|Evade|Charge|Moved)\s+(\d+\.\d+)/i);
-        if (dec) anomalies.push(`R${e.r || 1}: ${nameOf(e.who)} fractional movement (${dec[0]})`);
-      }
-    }
   }
+  for (const e of log) if (e.k === "turn" && e.d?.apSpent === 0 && paid.has(`${e.r}|${e.t}|${e.who?.id}`)) anomalies.push(`R${e.r}: ${nameOf(e.who)} spent 0 AP, but used ${paid.get(`${e.r}|${e.t}|${e.who?.id}`)}`);
 
   return {
     title: enc.title,
@@ -255,7 +182,8 @@ export function analyzeEncounter(enc, { enemyCvs = null, nPcs = null } = {}) {
     rounds,
     pcCount,
     npcCount: npcs.length,
-    party: { maxHp: partyMaxHp, net: partyNet, raw: partyRaw, takenPct: partyTakenPct, actualBand, rp: partyRp, rpPerPc },
+    party: { maxHp: partyMaxHp, net: partyNet, raw: partyRaw, takenPct: partyTakenPct, actualBand, rp: partyRp, rpPerPc, healed: partyHeal, from },
+    tiers,
     predicted,
     downs,
     explosions: {
@@ -341,11 +269,14 @@ export function formatPlaytestReport(res) {
     lines.push(`# Playtest Review — ${res.title} (${res.rounds} ${res.rounds === 1 ? "round" : "rounds"}${res.outcome ? ` · ${res.outcome}` : ""})`, "");
     const predStr = res.predicted ? ` · Predicted Score **${res.predicted.score} (${res.predicted.band})**` : "";
     lines.push(`- **Party Health Taken:** ${res.party.net}/${res.party.maxHp} (**${res.party.takenPct}% · ${res.party.actualBand}**) · ${res.party.rp} RP (${res.party.rpPerPc}/PC)${predStr}`);
+    const NAMES = { enemies: "enemies", nobody: "no one named (a hazard, a Lingering)", allies: "their own side", self: "themselves", hand: "corrections by hand" };
+    lines.push(`- **Who took it:** ${Object.entries(res.party.from).filter(([k, n]) => n || k === "enemies").map(([k, n]) => `${NAMES[k]} ${n}`).join(" · ")}. Healed: ${res.party.healed}.`);
+    for (const [side, name] of [["pc", "The party's rolls"], ["npc", "The enemies' rolls"]]) { const t = res.tiers[side], sum = t[0] + t[1] + t[2]; if (sum) lines.push(`- **${name}:** ${sum}: ${t.map((n, k) => `Tier ${k + 1} ${n} (${Math.round(n / sum * 100)}%)`).join(" · ")}`); }
     if (res.downs.length) lines.push(`- **Downs:** ${res.downs.join(", ")}`);
     const ex = res.explosions;
     lines.push("", "## Exploding Dice Impact");
     if (ex.dice > 0) {
-      lines.push(`- **Total:** **${ex.exploded}/${ex.dice}** dice exploded (**${ex.rate}%** vs. ${ex.expectedEx} expected)`);
+      lines.push(`- **Total:** **${ex.exploded}/${ex.dice}** dice exploded (**${ex.rate}%** vs. ${ex.expectedEx} if every die could explode; the log doesn't say which can)`);
       lines.push(`- **Bonus Damage:** **+${ex.exDmg}** (expected **+${ex.expectedExDmg}**, **${ex.dmgSharePct}%** of raw damage)`);
       if (ex.byCreature.length) {
         lines.push(`- **By Creature:** ${ex.byCreature.map(c => `${c.name} ${c.exploded}/${c.dice} (+${c.exDmg})`).join(" · ")}`);

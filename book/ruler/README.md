@@ -1,20 +1,32 @@
 # The 2d12 Ruler
 
+## The exact core (`exact/`, `check/`; pack 1 of `rebuild-plan.md`, 2026-12-24)
+
+The new Ruler, built pack by pack; it replaces `core/` in pack 3. Whole distributions, never averages.
+
+- **`exact/dist.mjs`**: a damage such as `4 + 1d6!` as the chance of each number. Text it can't read is an error, never a 0.
+- **`exact/roll.mjs`**: the chance of each Tier of a roll and of a [Save] Action, on Foundry's own `calc.mjs`.
+- **`exact/hit.mjs`**: one Action on one creature: Tiers, Critical row, Resistance, Weakness, Immunity, half, reductions, Guard, a Minion's ticks.
+- **`check/goldens.json`**: 16 values worked out by hand, each with the book's line and the arithmetic. A line the book no longer has fails the check.
+- **`check/referee.py`**: a second core in Python, written from `rules-src/` alone by an agent that never opened the JavaScript. **Keep it so:** whoever edits one must not copy from the other. If they disagree, stop; the book decides.
+- **After any change:** `node book/ruler/check/check.mjs` (a second), `node book/ruler/test.mjs`, and `node book/ruler/check/mutate.mjs` (20 seconds: it breaks copies of the code and counts what the checks notice; a mistake found later is added to its `KNOWN` list).
+- **`logs/`**: Lucas's fights, from his worlds.
+
 ## Live Deterministic Ruler (`core/` + `cli.mjs`, 2026-12-01)
 
 Fast, exact math on today's finalized rules (4 AP end-of-turn, Doomed At-will Strike repeats, exploding dice `dN!`, Escalation 1–6 `dE`, 1/3 Rally, 3-tick Minions, Chapter 14 3-rating Bestiary & computed CV, Encounter Score). Imports Foundry's own [`calc.mjs`](../../foundry/twod12/module/calc.mjs) and [`roundrules.mjs`](../../foundry/twod12/module/roundrules.mjs) directly so formulas never drift.
 
 - **`core/dice.mjs`** — exact 2d12 Tier/Crit odds, closed-form exploding-die EV (`E[dN!] = (N+2)/2`, `+0.5/die`), `dE` Escalation 1–6, and repeat Strike decay.
-- **`core/bestiary.mjs`** — Chapter 14 3-rating (`Low / Moderate / High`) NPC stats, computed CV (`×1.12 / ×1.045 / ×1.065`), extra-ability `√(1 + X/D)` pricing, condition-rider margins, and Encounter Score.
+- **`core/bestiary.mjs`** — Chapter 14 3-rating (`Low / Moderate / High`) NPC stats, computed CV (the Ratings' percentages, added), extra-ability `√(1 + X/D)` pricing, condition-rider margins, and Encounter Score.
 - **`core/cards.mjs`** — evaluates all live Stage 0 Action & Spell cards directly from `book/cards/` (zero hardcoded card names). Mod +2, a Technique's own weapon else its class's (Paladin Longsword, Archer Hunting Bow, Scoundrel Dirk), Smite dice by Escalation; riders not counted.
 - **`core/weapons.mjs`** — [W] and [D] per Tier, read from Chapter 15's weapon tables (`N[W]` = N times that Tier's damage). A Critical is Tier 3 plus the card's Critical row (Chapter 1).
-- **The self-test (2026-12-11)** checks 13 card numbers worked out by hand (Basic Attack with each designed weapon, Smite, Quick Shots, Volley, Circling Shot, Fire Bolt, Word of Radiance): a parser error can't pass it unseen.
-- **`core/playtest.mjs`** — analyzes Foundry Encounter Log JSON or `Copy for Analysis` Markdown reports (Encounter Score vs. actual Health %, exploding-die bonus damage & threshold swings, anomaly flags, multi-playtest rollups).
+- **The self-test (2026-12-11)** checks 13 card numbers worked out by hand (Basic Attack with each designed weapon, Smite, Quick Shots, Volley, Circling Shot, Fire Bolt, Word of Radiance). It doesn't catch every parser error: riders with dice and flat Tiers are read wrong until pack 2 (`rebuild-plan.md`, section 1).
+- **`core/playtest.mjs`** — reads Foundry's Encounter Log JSON or stops with an error (since 2026-12-24; no Markdown reports). Health taken with its parts (enemies, their own side, themselves, no one named, corrections by hand), the Tiers rolled, exploding dice, the Encounter Score with `--cvs`.
 - **Commands:**
   - `node book/ruler/cli.mjs card [name|--all] [--def 13] [--mod 2] [--esc 1] [--weapon Longsword]`
   - `node book/ruler/cli.mjs npc --rank standard --hp high --dmg moderate [--speed 6]` (CV: the Ratings table's percentages added, Chapter 14)
   - `node book/ruler/cli.mjs encounter --pcs 4 100 100 100` (a Minion of another CV: `40m`)
-  - `node book/ruler/cli.mjs analyze <log1.json|report1.md> [log2 ...] [--cvs 100,100,100] [--pcs 4]`
+  - `node book/ruler/cli.mjs analyze <log1.json> [log2 ...] [--fight 1] [--cvs 100,100,100] [--pcs 4]`
   - `node book/ruler/cli.mjs report` (regenerates `book/ruler/current-report.md`)
   - `node book/ruler/test.mjs` (fast self-test)
   - `node book/ruler/weapon-worth.mjs [--mod 1]` (2026-12-18): each finished weapon's row and properties in one unit; the result: `book/cards/weapon-worth.md`

@@ -15,6 +15,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 ## FOUND BY THE RULER AUDIT (2026-12-23; nothing built; each with its lines in `book/research/raw/2026-12-23-audit-foundry-math.md`)
 
 - [ ] **Reaches play, waits on a wording from Lucas:** Cover is measured 15% inside the square where the book says the corners; a Weakness still adds damage to a part lowered to 0, and the card doesn't list it (read in the code, not tried); halving 4 Vigor and 3 Resolve gives 2 and 2 (`share.mjs halveBuckets`), where his "odd point to the pool with more" (2026-12-16) reads as 3 and 1; a thrown weapon's "1 less damage" is taken from each [W].
+- [x] **(v0.0.967: a Favored roll's odds follow three dice four explosions deep; its Critical was up to 0.1 points too low at very high targets)**
 - [ ] **Shown wrong, no wording needed:** the Action sheet's expected damage is about 7% low on a weapon attack (`calc.mjs weaponAvg` and `weaponDieAvg` leave out the explosion, `versionStats` the Critical row); Designer mode's `damageOdds` is wrong for every exploding die.
 - [ ] **Two copies of a rule:** no system module imports `gridrules.mjs`, and 31 exports of `roundrules.mjs` aren't imported by any. The plan's packs 6 and 8 deal with them (`book/ruler/rebuild-plan.md`).
 - [ ] **A Minion past one a PC** counts half its CV in `encounterScore`; Chapter 14 says 0.15. The same at CV 30, different at any other. Lucas's call.

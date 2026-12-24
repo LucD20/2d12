@@ -6,6 +6,11 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n967-favored-odds · v0.0.967 · A Favored roll's odds at a very high Defense
+Setup: Designer mode, a roll with a Modifier of 0 and a Critical row.
+Do: Make it Favored against a Defense of 25.
+Expect: The odds are 65% / 29% / 3% and 2% for the Critical.
+
 ### n964-cone-squares · v0.0.964 · A card's Cone: its squares, heights, walls and burning ground
 Setup: **Kaela (level 1)**, an **Orc Warrior**, two **Goblin Sneaks** and an **Ogre Chieftain**. Blood Bloom's Area is set to Cone 5, Burning Ground's to Cone 3.
 Do: Aim Blood Bloom to her right, then to a corner, then at her own square.

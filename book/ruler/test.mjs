@@ -114,54 +114,71 @@ near(evOf("Quick Shots", {}, 1), 13.917, "Quick Shots 3 AP, Hunting Bow");
 near(evOf("Volley"), 9.649, "Volley, Hunting Bow, each target");
 near(evOf("Circling Shot"), 6.499, "Circling Shot, Recurve Bow (since v0.0.858 the Basic Attack's lines without its Critical: 6.772 less 0.045 × 6.1)");
 near(evOf("Fire Bolt"), 5.515, "Fire Bolt");
-near(evOf("Word of Radiance"), 6.964, "Word of Radiance, each target");
+near(evOf("Word of Radiance"), 7.036, "Word of Radiance, each target (its Save +2: check/goldens.json; 6.964 until 2026-12-24, the Tiers turned over)");
 
 const allCards = evaluateAllCards({ mod: 2, dc: 13, esc: 1 });
 assert.ok(allCards.length >= 10, `expected >=10 evaluated Stage 0 cards, got ${allCards.length}`);
 // No card's damage on one target is out of the game's range (the old 2[W] -> 21 dice bug gave 100+).
 for (const c of allCards) for (const v of c.versions) assert.ok(v.perTarget < 60, `${c.name} ${v.label}: ${v.perTarget} per target`);
 
-// 6. Playtest Log Analyzer (JSON + Markdown, explosion bonus & swing detection, anomaly flags, rollup)
+// 6. The playtest log analyzer: a made-up log whose totals are worked out by hand, the files it must refuse, and Lucas's logs against Foundry's own count.
 const PT = await import("./core/playtest.mjs");
-const sampleJson = JSON.stringify({
-  title: "Playtest Sample",
-  outcome: "Victory",
-  creatures: [
-    { id: "pc1", fullName: "Aveline", side: "pc", maxHp: 50 },
-    { id: "npc1", fullName: "Orc Warrior", side: "npc", maxHp: 50, cv: 100 }
-  ],
+const made = {
+  title: "Made up", outcome: "Victory",
+  creatures: [{ id: "a", name: "Dave", side: "pc", maxHp: 50 }, { id: "b", name: "Lana", side: "pc", maxHp: 40 }, { id: "x", name: "Orc", side: "npc", maxHp: 50 }, { id: "y", name: "Wisp", side: "npc", maxHp: 24 }],
   log: [
-    { r: 1, k: "act", who: { id: "pc1" }, d: { name: "Smite", target: { id: "npc1" } } },
-    { r: 1, k: "dmg", who: { id: "npc1" }, d: { origin: { id: "pc1" }, target: { id: "npc1" }, n: 26, raw: 26, ex: 1, exDmg: 5, diceN: 3, exN: 1, exDmgN: 5, exFaces: { d8: { dice: 3, exploded: 1, exDmg: 5 } } } },
-    { r: 1, k: "dmg", who: { id: "pc1" }, d: { origin: { id: "npc1" }, target: { id: "pc1" }, n: 20, raw: 20 } },
-    { r: 1, k: "move", who: { id: "npc1" }, d: { sq: 5.2 } },
-    { r: 1, k: "turn", who: { id: "npc1" }, d: { apSpent: 0, apMax: 4, actionsUsed: 2 } }
+    { r: 1, t: 0, k: "act", who: { id: "a" }, d: { name: "Smite", ap: 2, tg: [{ id: "x", tier: 3 }, { id: "y", tier: 1 }] } },
+    { r: 1, t: 0, k: "dmg", who: { id: "x" }, d: { origin: { id: "a" }, n: 26, v: 20, r: 6, raw: 26, exDmg: 5, diceN: 3, exN: 1, exDmgN: 5, exFaces: { d8: { dice: 3, exploded: 1, exDmg: 5 } } } },
+    { r: 1, t: 0, k: "turn", who: { id: "a" }, d: { apSpent: 0, apMax: 4 } },
+    { r: 1, t: 1, k: "dmg", who: { id: "a" }, d: { origin: { id: "x" }, n: 11, v: 11, r: 0, raw: 14, reducedBy: 3 } },   // an enemy: 11 got through
+    { r: 1, t: 1, k: "dmg", who: { id: "b" }, d: { origin: { id: "a" }, n: 8, v: 8, r: 0, raw: 8, ally: true } },          // an ally
+    { r: 1, t: 1, k: "dmg", who: { id: "a" }, d: { origin: { id: "a" }, n: 3, v: 0, r: 3, raw: 3, ally: true } },          // itself
+    { r: 2, t: 0, k: "dmg", who: { id: "b" }, d: { n: 5, v: 5, r: 0, raw: 5 } },                                             // no one named
+    { r: 2, t: 0, k: "dmg", who: { id: "b" }, d: { n: 2, v: 2, r: 0, manual: true } },                                       // a correction by hand
+    { r: 2, t: 0, k: "dmg", who: { id: "b" }, d: { origin: { id: "x" }, n: 40, v: 40, r: 0 }, off: true },                   // removed from the log
+    { r: 2, t: 1, k: "dmg", who: { id: "y" }, d: { origin: { id: "x" }, n: 10, v: 0, r: 10, raw: 10, ally: true } },         // an enemy hit by its own side: not the party's
+    { r: 2, t: 1, k: "heal", who: { id: "a" }, d: { n: 17, rp: 1 } },
+    { r: 2, t: 1, k: "down", who: { id: "y" }, d: {} },
+    { r: 2, t: 1, k: "move", who: { id: "x" }, d: { mode: "Advance", n: 5.2 } }
   ]
-});
-const a1 = PT.analyzeEncounter(PT.parseEncounterInput(sampleJson), { nPcs: 1 });
-assert.equal(a1.party.takenPct, 40);
-assert.equal(a1.party.actualBand, "Normal");
-assert.equal(a1.explosions.exploded, 1);
-assert.equal(a1.explosions.exDmg, 5);
-assert.equal(a1.explosions.swings.length, 1);
-assert.equal(a1.explosions.swings[0].kind, "Half-HP");
-assert.equal(a1.anomalies.length, 2);
+};
+const read1 = x => PT.analyzeEncounter(PT.parseEncounterInput(JSON.stringify(x))[0]);
+const a1 = read1(made);
+assert.deepEqual(a1.party.from, { enemies: 11, nobody: 5, allies: 8, self: 3, hand: 2 });
+assert.deepEqual([a1.party.net, a1.party.maxHp, a1.party.takenPct, a1.party.actualBand], [29, 90, 32.2, "Normal"]);
+assert.deepEqual([a1.party.rp, a1.party.healed, a1.rounds, a1.pcCount, a1.npcCount], [1, 17, 2, 2, 2]);
+assert.deepEqual(a1.tiers, { pc: [1, 0, 1], npc: [0, 0, 0] });
+assert.deepEqual(a1.downs, ["R2 Wisp"]);
+assert.deepEqual([a1.explosions.exploded, a1.explosions.exDmg, a1.explosions.swings.map(x => x.kind).join()], [1, 5, "Half-HP"]);
+assert.equal(a1.anomalies.length, 2, "the 5.2 squares, and the 0 AP of a turn that used Smite");
 
-const sampleMd = `# 2d12 Encounter Report — MD Test (2 rounds · Victory)
-## Incoming Damage & Health Pressure (% of Max HP)
-| Creature | Raw | Reduced | Self/Ally | Adjust | Net ([V]/[R]) | Max HP | Heal (RP) | Current | Taken % | Attempted % |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Aveline | 20 | 0 | 0 | 0 | 20 (20/0) | 50 | 0 (0) | 30 | **40%** | 40% |
-| **Party Total** | **20** | **0** | **0** | **0** | **20 (20/0)** | **50** | **0 (0)** | **30** | **40%** | **40%** |
-| Orc Warrior | 50 | 0 | 0 | 0 | 50 (50/0) | 50 | 0 (0) | 0 | **100%** | 100% |
+// What it can't count is an error, with the reason; never a 0%.
+for (const [text, why] of [["", /not JSON/], ["hello", /not JSON/], ["# 2d12 Encounter Report", /not JSON/], ["[]", /empty/]]) assert.throws(() => PT.parseEncounterInput(text), why);
+const without = f => { const x = structuredClone(made); f(x); return x; };
+for (const [f, why] of [
+  [() => ({}), null],
+  [x => { delete x.log; }, /no log lines/], [x => { x.log = []; }, /no log lines/], [x => { delete x.creatures; }, /no creatures/],
+  [x => { x.creatures = x.creatures.slice(2); }, /isn't in the list|no PC/], [x => { x.creatures = x.creatures.slice(0, 2); }, /isn't in the list|no enemy/],
+  [x => { x.creatures[0].maxHp = 0; }, /no Health Pool/], [x => { delete x.creatures[1].side; }, /no side/],
+  [x => { x.log[3].who.id = "gone"; }, /isn't in the list/], [x => { delete x.log[3].d.n; }, /no number/], [x => { x.log[3].d.v = 4; }, /don't add up/], [x => { x.log[0].k = "spell"; }, /kind this tool doesn't know/]
+]) { const go = () => read1(without(f)); if (why) assert.throws(go, why, String(f)); else go(); }
 
-**Exploding dice:** 2/10 (20%) · **+7 bonus dmg** — Aveline 2/10 (+7)
-`;
-const a2 = PT.analyzeEncounter(PT.parseEncounterInput(sampleMd), { enemyCvs: [100], nPcs: 1 });
-assert.equal(a2.explosions.exDmg, 7);
-const roll = PT.aggregatePlaytests([a1, a2]);
+// Lucas's logs: the same total as Foundry's Encounter Log, and the parts add up to it.
+globalThis.Hooks = { on() {}, once() {} }; globalThis.foundry = { applications: { api: { ApplicationV2: class {}, HandlebarsApplicationMixin: C => C, DialogV2: {} } }, utils: {} };
+globalThis.Combat = class {}; globalThis.CONFIG = {}; globalThis.game = {};
+const fs = await import("node:fs"), LOGS = new URL("./logs/", import.meta.url);
+const EL = await import("../../foundry/twod12/module/enclog.mjs");
+const analyses = [];
+for (const f of fs.readdirSync(LOGS).filter(x => x.endsWith(".json"))) for (const enc of PT.parseEncounterInput(fs.readFileSync(new URL(f, LOGS), "utf8"))) {
+  if (enc.error) continue;
+  const a = PT.analyzeEncounter(enc), theirs = EL.computeEncounterStats(enc.log, enc.creatures).party;
+  assert.deepEqual([a.party.net, a.party.maxHp, a.party.rp, a.party.healed], [theirs.net, theirs.maxHp, theirs.rp, theirs.heal], `${f}: Foundry's count`);
+  assert.equal(Object.values(a.party.from).reduce((x, y) => x + y, 0), a.party.net, `${f}: the parts`);
+  analyses.push(a);
+}
+assert.ok(analyses.length >= 5, "the five playtests are read");
+const roll = PT.aggregatePlaytests(analyses.slice(0, 2));
 assert.equal(roll.count, 2);
-assert.equal(roll.explosions.exDmg, 12);
-assert.ok(PT.formatPlaytestReport(roll).includes("+12 bonus damage"));
+assert.equal(roll.explosions.exDmg, analyses[0].explosions.exDmg + analyses[1].explosions.exDmg);
 
-console.log(`book/ruler/test.mjs: ALL PASSED (${allCards.length} live Stage 0 cards + Playtest Analyzer)`);
+console.log(`book/ruler/test.mjs: ALL PASSED (${allCards.length} live Stage 0 cards, the log analyzer on a made-up log and ${analyses.length} real fights)`);
