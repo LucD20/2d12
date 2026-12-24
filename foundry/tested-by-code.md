@@ -6,7 +6,7 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
-### n974-wall-engaged · v0.0.974 · A wall stops Engaged and Flanking
+### n975-wall-engaged · v0.0.975 · A wall stops Engaged and Flanking
 Setup: **Sylwen (level 1)** next to an **Orc Warrior**; **Durgan (level 1)** and **Aveline (level 1)** apart.
 Do: Open Sylwen's shot at the orc.
 Expect: "You are Engaged (Doomed)".

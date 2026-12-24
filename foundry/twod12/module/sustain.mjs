@@ -8,6 +8,25 @@ import { effectEnds } from "./rulequery.mjs";
 import { registerSocketHandler, emitSocket } from "./socket.mjs";
 const F = "twod12";
 const fl = d => d?.flags?.[F] ?? {};
+const nameOfHeld = d => { const f = fl(d); return f.cause?.actionName || f.zone?.cause?.actionName || f.zone?.srcName || f.zone?.name || String(d.name ?? "").replace(/\s*\([^)]*\)\s*$/, ""); };
+/** Pure (v0.0.974): the creature holding the [Woven] spell that gave these flags (an applied Effect's or a Region's), or "". */
+export const wovenBy = flags => { const c = flags?.cause ?? flags?.zone?.cause; return (c?.traits ?? []).map(String).includes("woven") ? String(c.originUuid || flags?.zone?.originUuid || "") : ""; };
+/** Pure (v0.0.974): the [Woven] spells a creature holds, from the documents they gave: [{ name, img, docs, on (the other creatures' names), left (rounds, or null) }]. */
+export function wovenGroups(docs, originUuid) {
+  const out = new Map();
+  for (const d of docs) {
+    if (!originUuid || d.disabled || wovenBy(fl(d)) !== originUuid) continue;
+    const name = nameOfHeld(d), g = out.get(name) ?? { name, img: "", docs: [], on: [], left: null }, who = d.parent;
+    g.docs.push(d); g.img ||= d.img ?? "";
+    if (who?.documentName === "Actor" && who.uuid !== originUuid) { const n = who.token?.name ?? who.getActiveTokens?.()[0]?.name ?? who.name; if (!g.on.includes(n)) g.on.push(n); }
+    if (fl(d).duration?.until === "rounds") g.left = Math.max(g.left ?? 0, roundsLeft(d));
+    out.set(name, g);
+  }
+  return [...out.values()];
+}
+export const wovenOf = (actor, combat) => wovenGroups(docsInPlay(combat), actor?.uuid ?? "");
+/** Whether a creature can end what it holds now: on its turn (book, Chapter 10, Held Magic), or outside a fight. */
+export const canEndHeld = (combat, combatant) => !combat?.started || (!!combatant && combat.combatant?.id === combatant.id);
 
 /** Pure: the AP that hold this document (an applied Effect or a Region) a round more; 0: its caster can't hold it. */
 export function sustainCost(doc, originUuid) {
@@ -26,7 +45,7 @@ export function heldGroups(docs, originUuid, turn) {
   for (const d of docs) {
     const ap = sustainCost(d, originUuid);
     if (!ap) continue;
-    const f = fl(d), name = f.cause?.actionName || f.zone?.cause?.actionName || f.zone?.srcName || f.zone?.name || String(d.name ?? "").replace(/\s*\([^)]*\)\s*$/, "");
+    const f = fl(d), name = nameOfHeld(d);
     const g = out.get(name) ?? { name, ap, docs: [], cast: false, paid: false };
     g.docs.push(d); g.ap = Math.max(g.ap, ap);
     if (f.appliedRound === turn.round && f.appliedTurn === turn.turn) g.cast = true;
@@ -53,6 +72,16 @@ export function sustainRows(actor, combat, combatant, ap) {
   if (!combat?.started || !combatant || combat.combatant?.id !== combatant.id) return [];
   return heldBy(actor, combat, { round: combat.round, turn: combat.turn, key: sustainKey(combat.round, combatant.id) })
     .map(g => ({ name: g.name, ap: g.ap, left: Math.max(...g.docs.map(roundsLeft)), off: g.cast ? "Cast this turn: pay from your next turn" : g.paid ? "Held already this turn" : ap < g.ap ? `Needs ${g.ap} AP` : "" }));
+}
+/** v0.0.974: the HUD's rows of the [Woven] spells `actor` holds, on every turn; the button only when it can end them. */
+export const wovenRows = (actor, combat, combatant) => wovenOf(actor, combat).map(g => ({ lead: g.name, tag: "Woven",
+  text: esc([g.on.length ? `Held on ${g.on.join(", ")}` : "", g.left ? `${g.left} round${g.left === 1 ? "" : "s"} left` : ""].filter(Boolean).join(" \u00b7 ")),
+  btns: canEndHeld(combat, combatant) ? [{ label: "End it", q: true, hud: "woven", data: { name: g.name } }] : [] }));
+/** v0.0.974: the HUD's "End it" of a [Woven] spell (0 AP). */
+export async function wovenEnd(actor, name) {
+  const combat = game.combat, C = await import("./combat.mjs");
+  const g = canEndHeld(combat, C.combatantOf(actor)) ? wovenOf(actor, combat).find(x => x.name === name) : null;
+  if (g) await send({ uuids: g.docs.map(d => d.uuid), end: true, name: g.name, who: actor.name });
 }
 /** The HUD's buttons: hold the spell a round more (its AP), or end it (0 AP). */
 export async function sustainClick(actor, name, what) {
@@ -115,4 +144,7 @@ export function registerSustain() {
   // the GM's write lands after the click: the HUD's row says so then (a payment, or a spell ended)
   const again = (d, ch) => { if (ch?.flags?.[F]?.sustained) import("./hud.mjs").then(m => m.renderHud()).catch(() => {}); };
   for (const h of ["updateActiveEffect", "updateRegion"]) Hooks.on(h, again);
+  // v0.0.974: a [Woven] spell's row comes, counts down and goes with what it gave, whoever carries it
+  const woven = d => { if (wovenBy(d?.flags?.[F])) import("./hud.mjs").then(m => m.renderHud()).catch(() => {}); };
+  for (const h of ["createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) Hooks.on(h, woven);
 }

@@ -1,4 +1,4 @@
-// foundry/tested-by-code.md, n974-wall-engaged (v0.0.974): a wall stops Engaged and Flanking (Lucas, 2026-12-24: "Walls stop both").
+// foundry/tested-by-code.md, n975-wall-engaged (v0.0.975): a wall stops Engaged and Flanking (Lucas, 2026-12-24: "Walls stop both").
 import { mapKit, aim, use, check, done } from "./_a-map.mjs";
 const K = await mapKit();
 const E = await K.mod("engaged"), F = await K.mod("flanking"), C = await K.mod("cover");

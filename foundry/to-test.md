@@ -243,6 +243,15 @@ Expect: Thaugrim gets Follow-Through with no button pressed. The card says "Foll
 Do: Use Basic Attack on the orc.
 Expect: The window counts 1 Boon from Follow-Through.
 
+### n974-woven-seal · v0.0.974 · A Woven spell shows on its caster
+Setup: A fight with **Tirza (level 1)** and the **Ash Acolyte** 3 squares away, on her turn.
+Do: Cast Borrowed Pace on it until its Save is a Tier 1 or 2.
+Expect: Tirza's token has a teal diamond seal with the spell's picture.
+Do: Open her Situational tab, then end her turn and look again.
+Expect: A Borrowed Pace row says "Held on Ash Acolyte" and the rounds left. End it is there on her turn only.
+Do: On her next turn, press End it.
+Expect: The seal, the row and the Acolyte's Effect are gone.
+
 ## Watch: Aveline and Durgan
 
 ### n954-action-rows · v0.0.954 · Smaller Action rows

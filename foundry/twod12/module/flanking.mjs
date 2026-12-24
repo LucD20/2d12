@@ -1,7 +1,7 @@
 // Flanking (see Flanking in the rules):
 //  - A creature threatens every enemy within the NORMAL Range of its melee weapon (Reach above 1 added; a Long weapon not adjacent ones) for as long as it
 //    can make a [Melee] Action that deals damage (a Melee weapon in hand, Fists only with Brawler: they are Non-threatening, or a natural attack).
-//    It needs Line of Effect to the enemy (v0.0.974). An Unconscious creature threatens no one.
+//    It needs Line of Effect to the enemy (v0.0.975). An Unconscious creature threatens no one.
 //  - The core rework batch 4 (Lucas, 2026-11-25; book, Chapter 3): two creatures flank an enemy when both threaten it and they stand on opposite sides
 //    of it (roundrules.mjs oppositeSides: within 45° of the line from one through the enemy's center). A flanker gains a flat 1 Field Boon on its [Melee]
 //    Actions against that enemy; an ally of that enemy that threatens the flanker cancels it (roundrules.mjs flankBoon). Was: 1 per other flanker, up to 2.

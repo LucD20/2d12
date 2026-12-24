@@ -1,5 +1,5 @@
 // Engaged (see "Engaged" and "Ranged Combat" in the rules): you are Engaged if you are adjacent to an enemy, with Line of Effect
-// between you (either one to the other; v0.0.974), and both of you can be Engaged.
+// between you (either one to the other; v0.0.975), and both of you can be Engaged.
 // By itself it does nothing; other rules use it (a [Ranged] Action while Engaged has 2 banes, against an Engaged creature 1 bane).
 import { tokenDistance } from "./light.mjs";
 import { hasLoE } from "./cover.mjs";

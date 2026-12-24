@@ -164,7 +164,7 @@ export function coverFromPoint(point, target, { blockedFn: bf = wallBlocks, othe
 }
 
 /**
- * v0.0.974 (Lucas, 2026-12-24: "Walls stop both"; book, Chapter 3, Engaged and Flanking): has a Line of Effect to b? What can't be measured (no square
+ * v0.0.975 (Lucas, 2026-12-24: "Walls stop both"; book, Chapter 3, Engaged and Flanking): has a Line of Effect to b? What can't be measured (no square
  * grid, a token not on the map) blocks nothing.
  */
 export function hasLoE(a, b) {
