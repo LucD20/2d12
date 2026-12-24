@@ -3,8 +3,9 @@
 
 import * as CALC from "../../../foundry/twod12/module/calc.mjs";
 import * as RR from "../../../foundry/twod12/module/roundrules.mjs";
+import { saveOdds } from "../exact/roll.mjs";
 
-export const { tierProbs, critProb, rollDist, netStep } = CALC;
+export const { tierProbs, critProb, netStep } = CALC;
 export const { escalationDie, withEscalationDie, atWillRepeat, explodingDie } = RR;
 
 /**
@@ -40,7 +41,7 @@ export function formulaStats(expr, { esc = 1, weaponDie = "", weaponTier = null,
   if (!s) return { total: 0, base: 0, explosionBonus: 0, explosionShare: 0, expectedExplosions: 0, diceCount: 0 };
 
   // N[W] is N times the weapon's damage on that Tier and N[D] N times that Tier's die (Chapter 15, Weapon Damage).
-  // weaponTier: { w: "6 + 1d4!", d: "1d4!" } from core/weapons.mjs; weaponDie: a bare die used for both (a rough stand-in).
+  // weaponTier: { w: "6 + 1d4!", d: "1d4!" }; weaponDie: a bare die used for both (a rough stand-in).
   const W = weaponTier ? String(weaponTier.w || "0") : weaponDie;
   const Dd = weaponTier ? String(weaponTier.d || "0") : weaponDie;
   const times = (n, v) => Array.from({ length: Math.max(1, Number(n) || 1) }, () => v).join(" + ");
@@ -116,7 +117,7 @@ export function rollOdds({ mod = 2, dc = 13, boons = 0, banes = 0, state = "" } 
  * Compute Tier-weighted expected damage (and explosion contribution) for an Action/Spell Version.
  * tiers: { t1: string|number, t2: string|number, t3: string|number, crit?: string|number }
  * A Critical is the Tier 3 result plus the Action's Critical row, if it has one (Chapter 1, Critical); with no row it is a Tier 3.
- * opts.weapon: a weapon from core/weapons.mjs, so [W] and [D] take that weapon's value on each Tier.
+ * opts.weapon: { tiers, dice }, so [W] and [D] take that weapon's value on each Tier.
  */
 export function expectedVersionDamage(tiers, opts = {}) {
   const { mod = 2, dc = 13, boons = 0, banes = 0, state = "", save = false, targets = 1, weapon = null, ...fOpts } = opts;
@@ -138,14 +139,11 @@ export function expectedVersionDamage(tiers, opts = {}) {
     }
     : d3;
 
-  // For a Save Action, the target rolls Save vs caster DC:
-  // Target Tier 1 = worst for target (caster's Tier 3), Target Tier 3 = best for target (caster's Tier 1).
+  // A Save Action (Chapter 1): the target rolls, and its Tier 1, the worst for it, is the card's Tier 1 line (fixed 2026-12-24: it was turned over).
   let p1, p2, p3, pCrit, pNonCritT3;
   if (save) {
-    const o = rollOdds({ mod: opts.targetSaveMod ?? 2, dc: 11 + mod, boons: banes, banes: boons, state });
-    p1 = o.p3;
-    p2 = o.p2;
-    p3 = o.p1;
+    const o = saveOdds({ mod, save: opts.targetSaveMod ?? 2, own: { boons, banes, favored: state === "favored", doomed: state === "doomed" } });
+    ({ t1: p1, t2: p2, t3: p3 } = o);
     pCrit = 0;
     pNonCritT3 = p3;
   } else {

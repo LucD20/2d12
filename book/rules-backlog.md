@@ -17,6 +17,13 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [ ] **Idea for a higher level (Lucas):** "a 'stacking hex' that then you 'explode'": hexes that build up on a target and are spent for damage, against Hold the Hex, which keeps them. Not designed.
 - [ ] **What he saw at the table:** Tirza had nothing to do with her spare AP, and he felt Frays of Sleep was her only damaging option. No answer at level 1 yet.
 
+## PLACES IN THE TURN ORDER, AND SWAPPING WITH AN EMPTY ONE (Lucas, 2026-12-24: "Put it in Chapter 2"; Foundry doesn't follow yet)
+
+- [x] **(book) Places (Chapter 2, Initiative):** every group has as many places as the largest group has creatures when Initiative is rolled; the ones with no creature are empty and skipped. An NPC that goes Down, or any creature that dies or leaves, leaves its place empty, and its group sends no one in its stead (Lucas: "I'd say lost"). A Down PC keeps its place. Effects count down on empty places.
+- [x] **(book) Swapping Initiative:** also with one of your group's empty places later in the round, which is how you delay (Lucas: "you can swap to any slot your side would have"). Same 1 AP, frozen AP, once a round. The new place is kept in later rounds: written now, since Foundry already did it.
+- [ ] **Not written, for Lucas:** a squad of Minions that delays (proposed: it waits whole, each Minion paying 1 AP), and creatures that join after Initiative (proposed: they take their group's empty places first).
+- [x] **A PC's Area, or an "up to three", counts for two targets in a card's verdict** (Lucas: "As proposed"), with one and three printed beside it, until logs show the number caught. A tool's setting, no rule of the book.
+
 ## HINDERED X (Lucas, 2026-12-23: "we can likely make it so Hindered is Hindered X/(Half), where Half works as it is today"; then "Build Hindered X"; Foundry v0.0.957)
 
 - [x] **(book, 2026-12-23: Chapter 8, Chapter 3, the glossary; Foundry v0.0.957)** Hindered X lowers Speed by X, to a minimum of 1; Hindered without a number halves it, as today. With both, the lower Speed applies (Chapter 3: halving and a reduction don't stack). Of two Hindered X, the higher applies. Gained in the middle of a move, X comes off the squares left. No card changes: each one that says Hindered keeps Half.

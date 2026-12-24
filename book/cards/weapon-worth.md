@@ -1,8 +1,8 @@
 # What each finished weapon is worth (2026-12-18)
 
-**Lucas (2026-12-18):** "Put all weapons we have done so far (fully), and write it like this [...] with the number being how much it is worth". Made by `node book/ruler/weapon-worth.mjs` (`--mod 1` for Arms +1); rerun it when a row or a property changes.
+**Lucas (2026-12-18):** "Put all weapons we have done so far (fully), and write it like this [...] with the number being how much it is worth". Made by a script, now in `archive/ruler-old/worth-2026-12/`; today: `node book/ruler/cli.mjs weapons` (`--mod 1` for Arms +1).
 
-**The unit:** the damage of one Basic Attack, Arms +2 against Defense 13, on the ruler's dice (`book/ruler/core/dice.mjs`). Every property is turned into that unit. Each line says where its number comes from: **[ruler]** the dice; **[Lucas]** his rule of 2026-11-12 (one-handed melee is +2 a Tier over ranged, two-handed +4); **[Ch14]** Chapter 14's conversions (an AP about 3 damage, a Boon about 1); **[judgment]** Claude's estimate. Riders and Techniques are not in it: a weapon's row and properties only.
+**The unit:** the damage of one Basic Attack, Arms +2 against Defense 13, on the Ruler's dice. Every property is turned into that unit. Each line says where its number comes from: **[ruler]** the dice; **[Lucas]** his rule of 2026-11-12 (one-handed melee is +2 a Tier over ranged, two-handed +4); **[Ch14]** Chapter 14's conversions (an AP about 3 damage, a Boon about 1); **[judgment]** Claude's estimate. Riders and Techniques are not in it: a weapon's row and properties only.
 
 **How the hands and range are priced:** a bow at b, one-handed melee at b + 2 a Tier with a free hand, two-handed melee at b + 4 with none. If the three are equal, a free hand is worth 2 a Tier and range 4 (Tiers 2 and 3 come up on 72% of Basic Attacks: 1.44 and 2.88).
 
@@ -14,122 +14,6 @@
 - **The shields are under:** Buckler 8.7, Round Shield 9.3. They are carried with a weapon in the other hand, so their total is half of a pair; and Shield 1 (1.0) is the widest guess here.
 - **Arms +1** gives the same order (`--mod 1`).
 
-## Each weapon (Arms +2)
+## The numbers today
 
-**Arming Sword** (Swords, Basic)
-- Melee: 0.00
-- One hand: 1.44 [Lucas]
-- Slash / Pierce (2 subtypes): 0.20 [judgment]
-- [V] 0 / 3 + 1d4! / 4 + 1d6!: 8.48 [ruler]
-- **Total: 10.13**
-
-**Longsword** (Swords, Basic)
-- Melee: 0.00
-- Two-handed: 0.00 [Lucas]
-- Slash / Pierce (2 subtypes): 0.20 [judgment]
-- [V] 0 / 6 + 1d4! / 9 + 1d6!: 11.19 [ruler]
-- **Total: 11.39**
-
-**Kukri** (Knives, Basic)
-- Melee: 0.00
-- One hand: 1.44 [Lucas]
-- Light: 0.50 [Ch14, judgment]
-- Tool: 0.10 [judgment]
-- Slash (1 subtype): 0.00
-- [V] 0 / 2 + 1d4! / 3 + 1d6!: 7.76 [ruler]
-- **Total: 9.81**
-
-**Dirk** (Knives, Basic)
-- Melee: 0.00
-- One hand: 1.44 [Lucas]
-- Light: 0.50 [Ch14, judgment]
-- Thrown 4 / 8 / 12: 0.30 [judgment]
-- Concealable: 0.10 [judgment]
-- Pierce / Slash (2 subtypes): 0.20 [judgment]
-- [V] 0 / 2 + 1d4! / 4 + 1d4!: 7.49 [ruler]
-- **Total: 10.04**
-
-**Nadziak** (Picks, Basic)
-- Melee: 0.00
-- One hand: 1.44 [Lucas]
-- Puncture 2 (Mail): 0.17 [ruler, judgment]
-- Unassuming: 0.10 [judgment]
-- Pierce / Blunt (2 subtypes): 0.20 [judgment]
-- [V] 0 / 2 + 1d4! / 5 + 1d6!: 8.30 [ruler]
-- **Total: 10.21**
-
-**Mattock** (Picks, Basic)
-- Melee: 0.00
-- Two-handed: 0.00 [Lucas]
-- Puncture 3 (Mail): 0.27 [ruler, judgment]
-- Vicious: 0.18 [ruler]
-- Relocate: 0.30 [Ch14, judgment]
-- Tool: 0.10 [judgment]
-- Pierce / Slash (2 subtypes): 0.20 [judgment]
-- [V] 0 / 4 + 1d6! / 9 + 1d6!: 10.73 [ruler]
-- **Total: 11.78**
-
-**Buckler** (Shields, Basic)
-- Melee: 0.00
-- One hand: 1.44 [Lucas]
-- Light: 0.50 [Ch14, judgment]
-- Shield 1: 1.00 [judgment]
-- Blunt (1 subtype): 0.00
-- [V] 0 / 1d4! / 1 + 1d4!: 5.78 [ruler]
-- **Total: 8.73**
-
-**Round Shield** (Shields, Basic)
-- Melee: 0.00
-- One hand: 1.44 [Lucas]
-- Shield 1: 1.00 [judgment]
-- Shove: 0.30 [Ch14, judgment]
-- Blunt (1 subtype): 0.00
-- [V] 0 / 1 + 1d4! / 2 + 1d4!: 6.50 [ruler]
-- **Total: 9.25**
-
-**Hunting Bow** (Bows, Basic)
-- Ranged 8 / 16 / 24: 2.89 [Lucas]
-- Range 8 against 6: 0.20 [judgment]
-- Strung (both hands to shoot): 0.20 [judgment]
-- Projectile: 0.00
-- Pierce (1 subtype): 0.00
-- [V] 0 / 1 + 1d4! / 2 + 1d4!: 6.50 [ruler]
-- **Total: 9.79**
-
-**Recurve Bow** (Bows, Basic)
-- Ranged 6 / 12 / 18: 2.89 [Lucas]
-- Strung (both hands to shoot): 0.20 [judgment]
-- Projectile: 0.00
-- Pierce (1 subtype): 0.00
-- [V] 0 / 1 + 1d4! / 1 + 1d6!: 6.77 [ruler]
-- **Total: 9.86**
-
-| Weapon | Group | Total |
-|---|---|---|
-| Arming Sword | Swords, Basic | 10.13 |
-| Longsword | Swords, Basic | 11.39 |
-| Kukri | Knives, Basic | 9.81 |
-| Dirk | Knives, Basic | 10.04 |
-| Nadziak | Picks, Basic | 10.21 |
-| Mattock | Picks, Basic | 11.78 |
-| Buckler | Shields, Basic | 8.73 |
-| Round Shield | Shields, Basic | 9.25 |
-| Hunting Bow | Bows, Basic | 9.79 |
-| Recurve Bow | Bows, Basic | 9.86 |
-
-
-## The price list
-
-- melee: 0.00  the baseline kind of weapon
-- ranged: 2.89 [Lucas] range: 4 on Tiers 2 and 3 (a bow at b, one-handed melee at b + 2 with a free hand, two-handed at b + 4: equal totals make a free hand 2 and range 4)
-- oneHand: 1.44 [Lucas] a free hand (a shield, a second weapon, Handle): 2 on Tiers 2 and 3 (two hands are +2 a Tier over one)
-- twoHand: 0.00 [Lucas] no free hand
-- strung: 0.20 [judgment] shoots with both hands, but the drawing hand counts as free for Handle between shots
-- longRange: 0.20 [judgment] Range 8 / 16 / 24 against 6 / 12 / 18
-- light: 0.50 [Ch14, judgment] 1 Bane instead of 2 in the off hand (a Bane about 1 damage on that Strike, not every turn), and the Light cards
-- thrown: 0.30 [judgment] a Range 4 Strike when needed, 1 less on Tiers 2 and 3, and the weapon leaves your hand
-- outOfFight: 0.10 [judgment] a Favored Check out of a fight
-- subtype2: 0.20 [judgment] a second subtype: the whole hit when a target resists the first
-- freeHandAction: 0.30 [Ch14, judgment] a Basic Action without a free hand: saves a Regrip (1 AP, about 3 damage) one attack in ten
-- shield1: 1.00 [judgment] Raise Shield (Turn, 1 AP): +1 Armor Defense for a round; the option, net of its AP. The widest guess here
-- puncture: the extra damage against a target in that material with Guard 4 (ruler), times one Strike in 10 meeting one (judgment)
+`node book/ruler/cli.mjs weapons` prints each weapon, its properties and the price list from the live weapons. The exact Ruler (2026-12-24) gives the same totals to a point in the second decimal (the Mattock 11.77, not 11.78: its Puncture was worked out on averages).

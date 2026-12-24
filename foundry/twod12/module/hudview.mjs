@@ -294,7 +294,7 @@ export function rightHtml(s = {}) {
   const initTab = hasInit ? tab("init", `${ORDER_WORD}<span class="h3-rcnt">${(s.order.rows ?? []).length || ""}</span>`) : "";
   const tabs = `<div class="h3-rtabs" role="tablist">${tab("sit", sitLbl)}${tab("tgt", tgtLbl)}${initTab}</div>`;
   const availHtml = avail.length ? `<div class="h3-sit-avail">${avail.join("")}</div>` : "";
-  const initPane = hasInit ? `<div class="h3-pane h3-p-init">${orderPaneHtml(s.order, !!s.orderAll)}</div>` : "";
+  const initPane = hasInit ? `<div class="h3-pane h3-p-init">${orderPaneHtml(s.order)}</div>` : "";
   return `<div class="h3-side${s.strip ? " it-sside" : ""}${hasSit ? " has-sit" : ""}${hasTgt ? " has-tgt" : ""}${hasInit ? " has-init" : ""}${hasAny ? " has-any" : ""}${urg ? " has-urg" : ""}" data-rtab="${view}">${tabs}`
     // v0.0.593 (G9 / P9 A): the Reactions fixed at the pane's top, above the question; the question and the rest scroll under them
     + `<div class="h3-pane h3-p-sit"><div class="h3-sit${hasSit ? " on" : ""}${urg ? " urg" : ""}"><div class="h3-sit-urg">${rxHtml}${chargeHtml}${otherRxHtml}</div><div class="h3-sit-scr"><div class="hb-ask"></div>${availHtml}</div></div></div>`
@@ -314,7 +314,6 @@ export function sideView({ hasSit = false, hasTgt = false, hasInit = false, view
 }
 
 export const ORDER_WORD = "Order";
-const ORDER_SHOWN = 4;   // the rows beside the acting creature before "+N more"
 /** The side's classes and word, as the strip's plates have them (carousel.mjs DISP_LABEL). */
 const sideCls = d => (d < 0 ? (d === -2 ? "dm2" : "dm1") : d === 0 ? "d0" : "d1");
 export const sideWord = d => ({ 1: "Ally", 0: "Neutral", "-1": "Foe", "-2": "Secret" })[d] ?? "";
@@ -332,20 +331,20 @@ export function orderMoveHtml(r, o) {
     ? `<div class="tp-move${m.evade ? " evade" : ""}" data-hud="ordertc" data-tc="endmove"><span>${m.evade ? "Evade" : "Move"}</span> <b>${n0(m.n)}</b> sq${m.evade && o.canAct ? ' <a class="tp-adv" data-hud="ordertc" data-tc="evadeadv" aria-label="Use the Evade as an Advance (it can trigger Reactions)"><i class="fa-solid fa-person-running"></i></a>' : ""}</div>`
     : '<div class="tp-move none">No move</div>';
 }
-/** Swap and Next. In the HUD Swap is an icon alone so that Next keeps its word and its room; words: true writes both (the strip, the Combat tab). */
-export function orderBtnsHtml(o, words = false) {
-  const swap = `<button type="button" class="tp-swap${o.swapping ? " on" : ""}" data-hud="ordertc" data-tc="swap"${o.swapWhy ? " disabled" : ""} aria-label="${esc(o.swapWhy || (o.swapping ? "Click an ally with the swap badge, or here to cancel" : "Swap initiative with an ally who hasn't had a turn this round (1 AP)"))}"><i class="fa-solid ${o.swapping ? "fa-xmark" : "fa-right-left"}"></i>${words ? (o.swapping ? " Cancel" : " Swap") : ""}</button>`;
+/** Swap and Next, shared with the Combat tab. */
+export function orderBtnsHtml(o) {
+  const swap = `<button type="button" class="tp-swap${o.swapping ? " on" : ""}" data-hud="ordertc" data-tc="swap"${o.swapWhy ? " disabled" : ""} aria-label="${esc(o.swapWhy || (o.swapping ? "Click an ally with the swap badge, or here to cancel" : "Swap initiative with an ally who hasn't had a turn this round (1 AP)"))}"><i class="fa-solid ${o.swapping ? "fa-xmark" : "fa-right-left"}"></i>${o.swapping ? " Cancel" : " Swap"}</button>`;
   const next = o.canAct ? `<button type="button" class="tp-next" data-hud="ordertc" data-tc="next" aria-label="End this turn">Next <i class="fa-solid fa-forward-step"></i></button>` : "";
   return `<div class="tp-act-btns">${swap}${next}</div>`;
 }
 /**
- * v0.0.941 (the order as a HUD tab, design C: foundry/mockups/init-tab; Lucas, 2026-12-23: "I like C, and your decisions too"): the Order pane.
- * A slim line under the tab bar (the Round, or Prep, and the GM's buttons as the strip's bookend has them); the acting creature large at the left
- * (portrait, seal, name, Acting, marks, its movement, Swap as an icon and Next with its word: Lucas, "make sure the Next text button has enough
- * space"); the next four as rows (seal, portrait, name, badges, the AP squares; the side as the row's colored left rule); then "+N more", which
- * unfolds the rest (all = true). Before the fight the left block is the first in the order, marked First. o = carousel.mjs orderModel(). Pure.
+ * The Order pane (v0.0.941; v0.0.966: design A of foundry/mockups/init-tab, the list; Lucas, 2026-12-23: "build A, I think i will change to it").
+ * A slim line under the tab bar (the Round, or Prep, and the GM's buttons as the strip's bookend has them), then one row for each creature: seal,
+ * portrait, name, badges, its side as a word, its AP and Strikes. The acting creature comes first, open: its movement, Swap and Next on a second line;
+ * then who is up next, and who already acted at the end, muted (I4 B). Before the fight, the order itself. The list scrolls; hud.mjs keeps its place
+ * through a redraw. o = carousel.mjs orderModel(). Pure.
  */
-export function orderPaneHtml(o, all = false) {
+export function orderPaneHtml(o) {
   const rows = o?.rows ?? [], started = !!o?.started, gm = !!o?.gm;
   const btn = (k, icon, label, tip, { off = false, pri = false } = {}) => `<button type="button" class="tc-btn${pri ? " pri" : ""}" data-hud="ordertc" data-tc="${k}"${off ? " disabled" : ""} aria-label="${esc(tip)}"><i class="fa-solid ${icon}"></i>${label ? ` ${esc(label)}` : ""}</button>`;
   const gmBtns = !gm ? "" : started
@@ -353,16 +352,12 @@ export function orderPaneHtml(o, all = false) {
     : `<span class="it-gm">${btn("init", "fa-dice-d20", o.unrolled ? `Init ${n0(o.unrolled)}` : "Init", "Roll initiative for creatures that haven't rolled")}${btn("begin", "fa-play", "Begin", "Begin the combat", { pri: true })}${btn("end", "fa-power-off", "End", "End the encounter")}</span>`;
   const head = started ? `<div class="it-head"><span class="it-round"><small>Round</small> <b>${n0(o.round)}</b></span>${gmBtns}</div>`
     : `<div class="it-head prep"><span class="it-round"><small>Prep</small></span>${gmBtns}</div>`;
-  if (!rows.length) return `<div class="h3-init${started ? "" : " prep"}${gm ? " gm" : ""}">${head}<div class="it-c3"><span class="h3-empty-msg">No creatures in the encounter</span></div></div>`;
-  const big = rows.find(r => r.acting) ?? rows[0];
-  // up next first: those after the acting creature, then from the top of the order (who already acted this round, muted: I4 B)
-  const at = rows.indexOf(big), rest = [...rows.slice(at + 1), ...rows.slice(0, at)], shown = all ? rest : rest.slice(0, ORDER_SHOWN), more = rest.length - shown.length;
-  const marks = r => `<div class="tp-marks ${esc(r.marksKind ?? (r.acting ? "turn" : "react"))}">${r.marks ?? ""}</div>`;
-  const row = r => `<div class="it-row ${orderCls(r)}" data-hud="orderpick" data-id="${esc(r.id)}">${orderSeal(r)}<span class="it-por">${picHtml(r.img)}</span><span class="it-name">${esc(r.name)}</span>${orderBadges(r)}${marks(r)}</div>`;
-  const act = big.acting ? orderMoveHtml(big, o) + orderBtnsHtml(o) : "";
-  const bigHtml = `<div class="it-big ${orderCls(big)}" data-hud="orderpick" data-id="${esc(big.id)}"><div class="it-por tp-por">${picHtml(big.img)}${orderSeal(big)}${orderBadges(big)}</div><div class="it-name tp-name">${esc(big.name)}</div><div class="it-side tp-band">${big.acting ? "Acting" : big.frozen ? "Frozen" : started ? sideWord(big.side) : "First"}</div>${marks(big)}${act}</div>`;
-  const moreBtn = more > 0 ? `<button type="button" class="it-more" data-hud="ordermore">+${more} more</button>` : all && rest.length > ORDER_SHOWN ? '<button type="button" class="it-more" data-hud="ordermore">Fewer</button>' : "";
-  return `<div class="h3-init${started ? "" : " prep"}${gm ? " gm" : ""}${all ? " all" : ""}">${head}<div class="it-c3">${bigHtml}<div class="it-next"><div class="it-list">${shown.map(row).join("")}</div>${moreBtn}</div></div></div>`;
+  const at = Math.max(0, rows.findIndex(r => r.acting)), list = [...rows.slice(at), ...rows.slice(0, at)];
+  const word = r => (r.acting ? "Acting" : r.defeated ? "Defeated" : r.frozen ? "Frozen" : sideWord(r.side));
+  const row = r => `<div class="it-row ${orderCls(r)}" data-hud="orderpick" data-id="${esc(r.id)}">${orderSeal(r)}<span class="it-por">${picHtml(r.img)}</span><span class="it-name">${esc(r.name)}</span>${orderBadges(r)}<span class="it-side tp-band">${word(r)}</span><div class="tp-marks ${esc(r.marksKind ?? (r.acting ? "turn" : "react"))}">${r.marks ?? ""}</div>`
+    + `${r.acting ? `<div class="it-act2">${orderMoveHtml(r, o)}${orderBtnsHtml(o)}</div>` : ""}</div>`;
+  const body = rows.length ? `<div class="it-list" data-first="${esc(list[0].id)}">${list.map(row).join("")}</div>` : '<span class="h3-empty-msg">No creatures in the encounter</span>';
+  return `<div class="h3-init${started ? "" : " prep"}${gm ? " gm" : ""}">${head}${body}</div>`;
 }
 
 /** v0.0.606 (playtest 23): upward Surge editor & change-history popover. */

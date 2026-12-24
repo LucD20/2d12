@@ -221,7 +221,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(proces
   const args = process.argv.slice(2);
   if (args.includes("--self-test")) process.exit(selfTest() ? 0 : 1);
   const mapAt = args.indexOf("--map"), mapOut = mapAt >= 0 ? args[mapAt + 1] : null;
-  const files = args.filter((a, i) => !a.startsWith("--") && i !== mapAt + 1);
+  const files = args.filter((a, i) => !a.startsWith("--") && (mapAt < 0 || i !== mapAt + 1));
   if (!files.length) { console.log("Usage: node book/ruler/sim/logreader.mjs fight.json [more.json ...] [--json] [--map out.txt] | --self-test"); process.exit(1); }
   const raw = files.flatMap(f => fightsOf(JSON.parse(fs.readFileSync(f, "utf8"))));
   if (!raw.length) { console.log("No Encounter Log found in these files (the JSON button of the Encounter Log, or an archived encounter)."); process.exit(1); }

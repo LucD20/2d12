@@ -1,0 +1,525 @@
+{
+ "about": "Values worked out by hand or decided by Lucas, for check/turn.mjs. A Longsword's Basic Attack at +2 against Defense 13: 1d4! 3; 6 + 1d4! + 2 = 11; 9 + 1d6! + 1d6! + 2 = 19; a Critical 1d10! 6 on top. The odds in 144ths: 40 / 65.5 / 38.5, Critical 4 + 352/144. Doomed: in 1728ths, from check/turn.mjs's referee and goldens.json. The Mattock's +1 total was 10.21 with Puncture on averages; exact, it is 10.19. Half of a blow: the half taken is rounded up, so what is kept off is (damage - its odd point) / 2; 9 + 1d10! is odd 5 times in 11.",
+ "turns": [
+  {
+   "ap": 1,
+   "script": [
+    "attack"
+   ],
+   "expect": "((40*3 + 65.5*11 + 38.5*19)/144 + 6*(4+352/144)/144)",
+   "work": "One Strike, a normal roll."
+  },
+  {
+   "ap": 4,
+   "script": [
+    "attack",
+    "attack",
+    "attack",
+    "attack"
+   ],
+   "why": "strikes"
+  },
+  {
+   "ap": 4,
+   "script": [
+    "charge",
+    "charge"
+   ],
+   "why": "frequency"
+  },
+  {
+   "ap": 4,
+   "script": [
+    "charge",
+    "charge",
+    "attack"
+   ],
+   "why": "frequency"
+  },
+  {
+   "ap": 2,
+   "script": [
+    "attack",
+    "charge"
+   ],
+   "why": "ap"
+  },
+  {
+   "ap": 4,
+   "script": [
+    "charge",
+    "attack",
+    "attack",
+    "attack"
+   ],
+   "why": "ap"
+  },
+  {
+   "ap": 6,
+   "script": [
+    "charge",
+    "attack",
+    "attack",
+    "attack"
+   ],
+   "why": "strikes"
+  },
+  {
+   "ap": 4,
+   "script": [
+    "advance",
+    "advance",
+    "advance",
+    "advance"
+   ],
+   "expect": "0",
+   "work": "An Advance has no roll, so no repeat."
+  }
+ ],
+ "plain": {
+  "standing": [
+   25.18,
+   25.18
+  ],
+  "charging": [
+   30.28,
+   25.18
+  ],
+  "must move": [
+   25.18,
+   18.18
+  ],
+  "must Charge to reach": [
+   30.28,
+   23.28
+  ]
+ },
+ "techniques": {
+  "Wounding Shot": {
+   "damage": 6.24,
+   "riders": 2.8,
+   "basic": 6.5,
+   "over": 39,
+   "verdict": "over (a circumstance)",
+   "turn": [
+    29,
+    null
+   ],
+   "dry": 11
+  },
+  "Circling Shot": {
+   "damage": 6.5,
+   "riders": 2.0,
+   "basic": 6.77,
+   "over": 26,
+   "verdict": "in",
+   "turn": [
+    24,
+    24
+   ],
+   "dry": 12
+  },
+  "Seizing Cut": {
+   "damage": 6.31,
+   "riders": 4.1,
+   "basic": 8.48,
+   "over": 23,
+   "verdict": "in",
+   "turn": [
+    25,
+    21,
+    25
+   ],
+   "dry": 4
+  },
+  "Thwart Cut": {
+   "damage": 10.92,
+   "riders": 2.58,
+   "basic": 11.19,
+   "over": 21,
+   "verdict": "in",
+   "turn": [
+    26,
+    21,
+    26
+   ],
+   "dry": 16
+  },
+  "Hacking Draw": {
+   "damage": 9.02,
+   "riders": 0.95,
+   "basic": 7.76,
+   "over": 28,
+   "verdict": "in",
+   "turn": [
+    27,
+    23,
+    27
+   ],
+   "dry": 22
+  },
+  "Gap Thrust": {
+   "damage": 8.48,
+   "riders": 0.37,
+   "basic": 7.49,
+   "over": 18,
+   "verdict": "in",
+   "turn": [
+    21,
+    18,
+    21
+   ],
+   "dry": 19
+  },
+  "Boss Punch": {
+   "damage": 5.51,
+   "riders": 1.09,
+   "basic": 5.44,
+   "over": 22,
+   "verdict": "in",
+   "turn": [
+    5,
+    5,
+    5
+   ],
+   "dry": 5
+  },
+  "Hammer Then Beak": {
+   "damage": 16.59,
+   "riders": 0,
+   "basic": 8.3,
+   "over": 32,
+   "verdict": "in",
+   "turn": [
+    32,
+    10,
+    -12
+   ],
+   "dry": 32
+  },
+  "Raven's Beak": {
+   "damage": 16.38,
+   "riders": 0,
+   "basic": 11.84,
+   "over": 38,
+   "verdict": "over (a circumstance)",
+   "turn": [
+    33,
+    28,
+    33
+   ],
+   "dry": 33
+  },
+  "Shield Wall": {
+   "blow": [
+    7.86,
+    5.76
+   ],
+   "over": 21,
+   "verdict": "in"
+  }
+ },
+ "riders": [
+  [
+   "Pressed 2",
+   "@Condition[pressed|value:2|eot]{Pressed 2}",
+   [
+    3,
+    0
+   ]
+  ],
+  [
+   "Hindered",
+   "@Condition[hindered|eot]",
+   [
+    1.5,
+    0
+   ]
+  ],
+  [
+   "Hindered 3",
+   "@Condition[hindered|value:3]",
+   [
+    1.5,
+    0
+   ]
+  ],
+  [
+   "Prone",
+   "@Condition[prone]",
+   [
+    4,
+    0
+   ]
+  ],
+  [
+   "Lingering 1d10",
+   "@Condition[lingering|dmg:1d10|sub:Pi]",
+   [
+    9,
+    0
+   ]
+  ],
+  [
+   "Lingering 2",
+   "@Condition[lingering|dmg:2|sub:Pi]",
+   [
+    3.272727272727273,
+    0
+   ]
+  ],
+  [
+   "Slid 1",
+   "@Move[slid|distance:1]",
+   [
+    1.5,
+    0
+   ]
+  ],
+  [
+   "Pushed 3",
+   "@Move[pushed|distance:3]",
+   [
+    3.5,
+    0
+   ]
+  ],
+  [
+   "Evade 2",
+   "@Move[evade|distance:2]",
+   [
+    2,
+    0
+   ]
+  ],
+  [
+   "Staggered (Reactions)",
+   "@Condition[staggered|x:reactions|eot]",
+   [
+    1,
+    0
+   ]
+  ],
+  [
+   "a Condition with no price",
+   "@Condition[riled|value:1]",
+   [
+    0,
+    1
+   ]
+  ],
+  [
+   "one that depends",
+   "@Condition[prone]",
+   [
+    0,
+    1
+   ],
+   {
+    "always": false
+   }
+  ],
+  [
+   "your own Advance",
+   "@Move[advance|distance:speed]",
+   [
+    0,
+    0
+   ]
+  ],
+  [
+   "two at once",
+   "@Condition[grabbed] and @Condition[dazed|value:2]",
+   [
+    12,
+    0
+   ]
+  ]
+ ],
+ "cards": [
+  [
+   "Basic Attack",
+   1,
+   0,
+   [
+    11.19,
+    0,
+    0
+   ]
+  ],
+  [
+   "Feint",
+   1,
+   0,
+   [
+    0,
+    1.0,
+    4
+   ]
+  ],
+  [
+   "Trip",
+   1,
+   0,
+   [
+    1.49,
+    3.11
+   ]
+  ],
+  [
+   "Demoralize",
+   1,
+   0,
+   [
+    0,
+    3.3,
+    13
+   ]
+  ],
+  [
+   "Ricochet",
+   2,
+   0,
+   [
+    7.07,
+    0,
+    16
+   ]
+  ],
+  [
+   "Word of Radiance",
+   1,
+   0,
+   [
+    7.4,
+    2.61
+   ]
+  ],
+  [
+   "Word of Radiance",
+   2,
+   0,
+   [
+    14.8,
+    5.23,
+    52
+   ]
+  ],
+  [
+   "Word of Radiance",
+   3,
+   0,
+   [
+    22.2,
+    7.84
+   ]
+  ],
+  [
+   "Quick Shots",
+   1,
+   1,
+   [
+    14.21,
+    1.5,
+    42
+   ]
+  ],
+  [
+   "Fire Bolt",
+   1,
+   0,
+   [
+    5.52,
+    0,
+    -12
+   ]
+  ],
+  [
+   "Rime Strike",
+   1,
+   1,
+   [
+    7.11,
+    0,
+    0
+   ]
+  ]
+ ],
+ "blows": [
+  [
+   {
+    "guard": 6
+   },
+   "6*(65.5+38.5)/144"
+  ],
+  [
+   {
+    "less": 4,
+    "arms": true
+   },
+   "6*(65.5+38.5)/144"
+  ],
+  [
+   {
+    "half": true
+   },
+   "((15 - 5/11)/2*65.5 + (23.5 - 1/2)/2*38.5)/144"
+  ]
+ ],
+ "weapons": {
+  "Arming Sword": {
+   "1": 8.71,
+   "2": 10.13
+  },
+  "Longsword": {
+   "1": 9.83,
+   "2": 11.39
+  },
+  "Kukri": {
+   "1": 8.46,
+   "2": 9.81
+  },
+  "Dirk": {
+   "1": 8.73,
+   "2": 10.04
+  },
+  "Nadziak": {
+   "1": 8.79,
+   "2": 10.21
+  },
+  "Mattock": {
+   "1": 10.19,
+   "2": 11.78
+  },
+  "Buckler": {
+   "1": 7.59,
+   "2": 8.73
+  },
+  "Round Shield": {
+   "1": 8.04,
+   "2": 9.25
+  },
+  "Hunting Bow": {
+   "1": 8.45,
+   "2": 9.79
+  },
+  "Recurve Bow": {
+   "1": 8.48,
+   "2": 9.86
+  }
+ },
+ "open": {
+  "Heat Haze": [
+   "Hazardous Terrain: Turn 3"
+  ],
+  "Elemental Blast (Fire)": [
+   "Hazardous Terrain: Turn 2"
+  ],
+  "Mind Needle": [
+   "Riled 1"
+  ],
+  "Basic Attack": [],
+  "Thwart Cut": [],
+  "Raven's Beak": []
+ }
+}

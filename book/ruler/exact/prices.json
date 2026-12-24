@@ -1,0 +1,47 @@
+{
+  "about": "What a thing that isn't damage is worth, in damage. These are the prices of 2026-12-18 and Chapter 14's table, whatever the effect's duration. The model's own prices are in exact/conditions.mjs (pack 4); these stay the ones a verdict is judged with (Lucas, 2026-12-24: \"Keep my prices\"). from: Ch14 (the book's table or its two conversions), Lucas (his rule), judgment (Claude's guess, to check). They are printed apart from the damage, always.",
+  "riders": {
+    "vulnerable": { "each": 3, "from": "Ch14", "why": "Vulnerable 1 is 3" },
+    "hindered": { "flat": 1.5, "each": 0.5, "from": "Ch14", "why": "Hindered 1½; Hindered X ½ a point" },
+    "grabbed": { "flat": 6, "from": "Ch14", "why": "Grabbed 6" },
+    "prone": { "flat": 4, "from": "Ch14", "why": "Prone 4" },
+    "immobilized": { "flat": 2.5, "from": "Ch14", "why": "Immobilized 2½" },
+    "staggered (reactions)": { "flat": 1, "from": "Ch14", "why": "Staggered (Reactions) 1" },
+    "half-blinded": { "flat": 1, "from": "Ch14", "why": "Half-Blinded 1" },
+    "provoked": { "each": 1, "from": "Ch14", "why": "Provoked 1 is 1" },
+    "dazed": { "each": 3, "from": "Ch14", "why": "3 a point" },
+    "slowed": { "each": 3, "from": "Ch14", "why": "3 a point" },
+    "quickened": { "each": 3, "from": "Ch14", "why": "an AP is about 3" },
+    "lingering": { "dice": 1.6363636363636365, "from": "Ch14", "why": "Lingering 1d10 is 9 for 5½ a tick, so 1.64 a point" },
+    "pressed": { "each": 1.5, "from": "judgment", "why": "a Bane about 1 (Ch14), on about 1½ Strikes in its next turn" },
+    "winded": { "each": 0.75, "from": "judgment", "why": "its Body and Instinct 1 lower, when someone uses it; the widest guess" },
+    "pushed": { "first": 1.5, "each": 1, "from": "judgment", "why": "a square is half a Shove (an AP is 3); each further one 1" },
+    "pulled": { "first": 1.5, "each": 1, "from": "judgment", "why": "as Pushed" },
+    "slid": { "first": 1.5, "each": 1, "from": "judgment", "why": "as Pushed" },
+    "reposition": { "first": 1.5, "each": 1, "from": "judgment", "why": "as Pushed" },
+    "evade": { "flat": 2, "from": "judgment", "why": "a free Evade: an AP is 3, but it is often not needed" }
+  },
+  "guard": { "guard": 4, "share": 0.1, "from": "judgment", "why": "a target with Guard 4 on one Strike in ten" },
+  "band": { "low": 0.1, "high": 0.35, "from": "Lucas", "why": "10 to 35 percent more (2026-12-18): a Technique over a Basic Attack with its weapon" },
+  "cards": {
+    "Wounding Shot": { "still": true, "top": "you haven't left your square" },
+    "Raven's Beak": { "target": { "boons": 1 }, "top": "the target is Prone (1 Boon on your melee Strikes, on both sides of the comparison)" },
+    "Boss Punch": { "offHand": true }
+  },
+  "partner": { "weapon": "Arming Sword", "why": "a shield's user strikes with the sword in the other hand" },
+  "weapons": {
+    "ranged": { "perHit": 4, "from": "Lucas", "why": "range: 4 on Tiers 2 and 3 (a bow at b, one-handed melee at b + 2, two-handed at b + 4)" },
+    "one hand": { "perHit": 2, "from": "Lucas", "why": "a free hand: 2 on Tiers 2 and 3" },
+    "strung": { "worth": 0.2, "from": "judgment", "why": "the drawing hand counts as free between shots" },
+    "long range": { "worth": 0.2, "from": "judgment", "why": "Range 8 against 6" },
+    "light": { "worth": 0.5, "from": "judgment", "why": "1 Bane instead of 2 in the off hand, and the Light cards" },
+    "thrown": { "worth": 0.3, "from": "judgment", "why": "a Range 4 Strike when needed; the weapon leaves your hand" },
+    "tool": { "worth": 0.1, "from": "judgment", "why": "a Favored Check out of a fight" },
+    "concealable": { "worth": 0.1, "from": "judgment", "why": "a Favored Check out of a fight" },
+    "unassuming": { "worth": 0.1, "from": "judgment", "why": "a Favored Check out of a fight" },
+    "second subtype": { "worth": 0.2, "from": "judgment", "why": "the whole hit when a target resists the first" },
+    "relocate": { "worth": 0.3, "from": "judgment", "why": "a Basic Action with no free hand: a Regrip saved one attack in ten" },
+    "shove": { "worth": 0.3, "from": "judgment", "why": "as Relocate" },
+    "shield": { "worth": 1, "from": "judgment", "why": "Raise Shield's option, net of its AP; the widest guess" }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "about": "Values worked out by hand or fixed by Lucas, for check/creature.mjs. Arithmetic is written out.",
+  "drops": [
+    { "what": "Health 50, a Longsword's turn", "health": 50, "hits": 6.49, "tol": 0.005 },
+    { "what": "three ticks, a Longsword's turn", "ticks": 3, "hits": 1.89, "tol": 0.005 }
+  ],
+  "sure": [
+    { "what": "Health 11 at 5 a Strike, two a turn", "health": 11, "each": 5, "rolls": 2, "hits": 3, "turns": 2 },
+    { "what": "Health 10 at 5: exactly 0 left is Down", "health": 10, "each": 5, "rolls": 2, "hits": 2, "turns": 1 }
+  ],
+  "lostAP": { "PC": { "standing": 0, "charging": 5.10, "must move": 7.00, "must Charge to reach": 7.00 }, "Standard": { "standing": 3.50, "must move": 7.20 } },
+  "round": { "grunt": [["11.5", "18"], ["5.5", "9.5"]], "standard": [["15", "23.5"], ["11", "17"]], "elite": [["15", "23.5"], ["11", "17"]] },
+  "ranks": { "minion": [30, 3, 0, 3], "grunt": [50, 3, 24, 0], "standard": [100, 4, 50, 0], "elite": [200, 4, 99, 0] },
+  "once": { "Ogre Chieftain": ["Crack the Ground", 7.02, 23.16, 40.09], "Ash Templar": ["Pyre Burst", 4.85, 20.39, 35.93] },
+  "falls": { "standard": 6.49, "minion": 1.89 },
+  "reactions": { "Ogre Chieftain": [["Backhand", "3.5"]], "Orc Warrior": [["Blood for Blood", "6.4"]], "Wolf": [], "Ash Priest": [["Feed the Pyre", null]] },
+  "over": { "Wounding Shot": [9, 49], "Seizing Cut": [12, 121], "Thwart Cut": [18, 106] }
+}

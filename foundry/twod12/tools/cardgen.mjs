@@ -193,6 +193,7 @@ export function cardSystem(c, resolve = s => s) {
   if (area) sys.areaCfg = area.cfg;
   if (aura) sys.area = c.area.trim();
   const vs = c.foundry?.vs !== undefined ? c.foundry.vs : vsKey(c.vs); if (vs) sys.vs = vs;
+  else if ((c.traits ?? []).includes("save") && (c.versions ?? []).some(v => v.tiers && !v.modeVs)) throw new Error(`${c._file ?? ""}: "${c.name}" is a Save Action and writes no Attribute for it: Foundry would ask for a Body Save`);   // v0.0.968
   // v0.0.613 (playtest 24, B15): a card whose Attack line names a Defense its traits wouldn't give (Heartfire, Fire Bolt: Power vs. Armor Defense)
   else if (/^(AD|WD)$/i.test(String(c.vs ?? "").trim())) { const t = c.traits ?? [], dflt = t.includes("weapon") ? "AD" : t.includes("power") ? "WD" : t.includes("signature") || t.includes("arms") ? "AD" : ""; if (dflt && dflt !== c.vs.toUpperCase()) sys.vs = c.vs.toUpperCase() === "AD" ? "armor" : "ward"; }   // v0.0.520: foundry.vs, when a button reads the book's Vs. (Shake Off: "")
   if (c.rollLabel) sys.rollLabel = c.rollLabel;   // 2026-12-15: the roll line's label the card writes (Climb: "Athletics Check"), as the book shows it

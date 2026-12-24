@@ -2246,7 +2246,7 @@ body.twod12-hot-docked #hotbar { display: none !important; }
 .twod12-hud .hb-ln[data-hud="feat"] { cursor: pointer; }
 .twod12-hud .hb-ln[data-hud="feat"]:is(:hover, :focus-visible) > b { color: var(--ui-gold); }
 
-/* ---- 3b. THE ORDER TAB (v0.0.941; the order as a HUD tab, design C: foundry/mockups/init-tab; Lucas, 2026-12-23) ----
+/* ---- 3b. THE ORDER TAB (v0.0.941; the order as a HUD tab, design A since v0.0.966: foundry/mockups/init-tab; Lucas, 2026-12-23) ----
    The third tab of the right pane. The strip's pieces keep their class (tp-seal, tp-band, tp-marks, tp-move, tp-swap, tp-next, tc-btn) and get
    the pane's sizes here; chrome.css's rules are scoped to #twod12-carousel and do not reach them. Classic paints them in look-classic.css. */
 .twod12-hud .h3-side.has-init .h3-rt-init { display: inline-flex; }
@@ -2274,12 +2274,12 @@ body.twod12-hot-docked #hotbar { display: none !important; }
 :is(.twod12-hud, .twod12-ctw) .h3-init .act .it-por img { border-color: var(--ui-rule-gold); box-shadow: 0 0 0 1px var(--ui-bg), 0 0 8px color-mix(in srgb, var(--ui-rule-gold) 55%, transparent); }
 :is(.twod12-hud, .twod12-ctw) .h3-init .noinit .it-por img { border-style: dashed; border-color: var(--ui-rule-gold); }
 :is(.twod12-hud, .twod12-ctw) .h3-init .swapok .it-por img { border-color: var(--ui-gold); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-gold) 55%, transparent); }
-:is(.twod12-hud, .twod12-ctw) .h3-init .it-big .tp-band { flex: none; height: auto; padding: 0; margin: 0; border: 0; background: none; font: 700 10px/11px var(--ui-font-body); color: var(--ui-mute); }
+:is(.twod12-hud, .twod12-ctw) .h3-init :is(.it-row, .it-big) .tp-band { flex: none; height: auto; padding: 0; margin: 0; border: 0; background: none; font: 700 10px/11px var(--ui-font-body); color: var(--ui-mute); }
 :is(.twod12-hud, .twod12-ctw) .h3-init .d1 .tp-band { color: var(--ui-ok-ink); }
 :is(.twod12-hud, .twod12-ctw) .h3-init .dm1 .tp-band { color: var(--ui-vig-ink); }
 :is(.twod12-hud, .twod12-ctw) .h3-init .act .tp-band { color: var(--ui-gold); }
 :is(.twod12-hud, .twod12-ctw) .h3-init .tp-marks { flex: none; display: inline-flex; align-items: center; }
-/* the badges the strip puts on the portrait's corners sit in a row after the name; the acting block keeps them on the corners */
+/* the badges the strip puts on the portrait's corners sit in a row after the name; the Combat tab's acting row keeps them on the corners */
 :is(.twod12-hud, .twod12-ctw) .h3-init :is(.tp-hid, .tp-rxw, .tp-tgt, .tp-swapb) { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 14px; min-width: 14px; padding: 0 2px; border: 1px solid var(--ui-bg); border-radius: var(--ui-radius-sm); font: 800 9px/1 var(--ui-font-body); }
 :is(.twod12-hud, .twod12-ctw) .h3-init :is(.tp-hid, .tp-rxw, .tp-tgt, .tp-swapb) i.fa-solid { font-size: 8px; }
 :is(.twod12-hud, .twod12-ctw) .h3-init .tp-hid { background: var(--ui-band); color: var(--ui-mute); }
@@ -2291,23 +2291,21 @@ body.twod12-hot-docked #hotbar { display: none !important; }
 :is(.twod12-hud, .twod12-ctw) .h3-init .tp-move.none { color: var(--ui-faint); cursor: default; }
 :is(.twod12-hud, .twod12-ctw) .h3-init .tp-move b { font-size: 12px; }
 :is(.twod12-hud, .twod12-ctw) .h3-init .tp-adv { color: var(--ui-gold); cursor: pointer; }
-:is(.twod12-hud, .twod12-ctw) .h3-init .tp-act-btns { display: flex; gap: 3px; width: 100%; margin-top: auto; }
-:is(.twod12-hud, .twod12-ctw) .h3-init :is(.tp-swap, .tp-next) { height: 20px; min-height: 0; margin: 0; padding: 0 4px; border-radius: var(--ui-radius-sm); font: 600 11px/18px var(--ui-font-body); white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 3px; box-shadow: none; }
-/* Swap is its icon alone (26 px) so that Next keeps its word and the rest of the block's width (Lucas: "enough space to fit") */
-:is(.twod12-hud, .twod12-ctw) .h3-init .tp-swap { flex: none; width: 26px; padding: 0; border: 1px solid var(--ui-btn-secondary-border); background: var(--ui-btn-secondary-bg); color: var(--ui-ink); }
+:is(.twod12-hud, .twod12-ctw) .h3-init .tp-act-btns { display: flex; gap: 3px; }
+:is(.twod12-hud, .twod12-ctw) .h3-init :is(.tp-swap, .tp-next) { height: 20px; min-height: 0; margin: 0; padding: 0 8px; border-radius: var(--ui-radius-sm); font: 600 11px/18px var(--ui-font-body); white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 3px; box-shadow: none; }
+:is(.twod12-hud, .twod12-ctw) .h3-init .tp-swap { flex: none; border: 1px solid var(--ui-btn-secondary-border); background: var(--ui-btn-secondary-bg); color: var(--ui-ink); }
 :is(.twod12-hud, .twod12-ctw) .h3-init .tp-swap:hover:not([disabled]) { border-color: var(--ui-rule-gold); background: var(--ui-btn-secondary-hover); }
 :is(.twod12-hud, .twod12-ctw) .h3-init .tp-swap.on { border-color: var(--ui-btn-rx-border); background: var(--ui-btn-rx-bg); color: var(--ui-btn-ink-light); }
 :is(.twod12-hud, .twod12-ctw) .h3-init .tp-swap[disabled] { opacity: 0.45; cursor: default; }
-:is(.twod12-hud, .twod12-ctw) .h3-init .tp-next { flex: 1 1 0; min-width: 0; border: 1px solid var(--ui-rule-gold); background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); }
+:is(.twod12-hud, .twod12-ctw) .h3-init .tp-next { flex: none; border: 1px solid var(--ui-rule-gold); background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); }
 :is(.twod12-hud, .twod12-ctw) .h3-init .tp-next:hover { background: var(--ui-btn-primary-hover); }
 /* states, as the strip's */
 :is(.twod12-hud, .twod12-ctw) .h3-init .acted { opacity: 0.72; }
 :is(.twod12-hud, .twod12-ctw) .h3-init .gmhid { opacity: 0.72; }
 :is(.twod12-hud, .twod12-ctw) .h3-init .defeated { opacity: 0.45; filter: grayscale(1); }
-/* the acting creature large at the left */
-:is(.twod12-hud, .twod12-ctw) .it-c3 { flex: 1; min-height: 0; display: flex; gap: 0; }
-:is(.twod12-hud, .twod12-ctw) .it-c3 > .h3-empty-msg { align-self: center; width: 100%; text-align: center; }
-:is(.twod12-hud, .twod12-ctw) .it-big { flex: none; width: 92px; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 1px 6px 0 0; margin-right: 6px; border-right: 1px solid var(--ui-hairline); cursor: pointer; }
+.twod12-hud .h3-init > .h3-empty-msg { margin: auto; }
+/* the Combat tab's acting row (chrome.css section 7 lays it out) */
+:is(.twod12-hud, .twod12-ctw) .it-big { cursor: pointer; }
 :is(.twod12-hud, .twod12-ctw) .it-big > * { flex: none; }
 :is(.twod12-hud, .twod12-ctw) .it-big .tp-por { position: relative; width: 32px; height: 32px; }
 :is(.twod12-hud, .twod12-ctw) .it-big .tp-por img { border-width: 2px; }
@@ -2319,10 +2317,8 @@ body.twod12-hot-docked #hotbar { display: none !important; }
 :is(.twod12-hud, .twod12-ctw) .it-big .tp-name { width: 100%; margin: 0; padding: 0; background: none; font: 700 12px/15px var(--ui-font-body); color: var(--ui-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 :is(.twod12-hud, .twod12-ctw) .it-big.act .tp-name { color: var(--ui-gold); }
 :is(.twod12-hud, .twod12-ctw) .it-big .tp-marks { margin: 0; }
-/* the next four as rows; the side as the row's colored left rule (no room for the word beside four squares) */
-:is(.twod12-hud, .twod12-ctw) .it-next { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-:is(.twod12-hud, .twod12-ctw) .it-list { flex: 1; min-height: 0; overflow: hidden; }
-:is(.twod12-hud, .twod12-ctw) .h3-init.all .it-list { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ui-border) transparent; }
+/* one row for each creature; the list scrolls */
+.twod12-hud .it-list { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--ui-border) transparent; padding-right: 2px; }
 :is(.twod12-hud, .twod12-ctw) .it-row { display: flex; align-items: center; gap: 0 4px; min-height: 21px; padding: 1px 2px 1px 3px; border-bottom: 1px solid var(--ui-hairline); border-left: 2px solid var(--ui-border); cursor: pointer; }
 :is(.twod12-hud, .twod12-ctw) .it-row.d1 { border-left-color: var(--ui-fq-atwill); }
 :is(.twod12-hud, .twod12-ctw) .it-row.dm1 { border-left-color: var(--ui-vig); }
@@ -2335,8 +2331,13 @@ body.twod12-hot-docked #hotbar { display: none !important; }
 :is(.twod12-hud, .twod12-ctw) .it-row .tp-marks { margin-left: 1px; }
 :is(.twod12-hud, .twod12-ctw) .it-row .tp-marks .hm-ap { gap: 1px; }
 :is(.twod12-hud, .twod12-ctw) .it-row .hm-ap i { width: var(--look-mark-row); height: var(--look-mark-row); }   /* Classic's painted marks are twice Modern's; a row has no room for that */
-:is(.twod12-hud, .twod12-ctw) .it-more { flex: none; height: 18px; margin: 0; padding: 0 3px; border: 0; background: none; color: var(--ui-mute); font: 600 10.5px/18px var(--ui-font-body); text-align: left; cursor: pointer; box-shadow: none; }
-:is(.twod12-hud, .twod12-ctw) .it-more:hover { color: var(--ui-ink); }
+.twod12-hud .it-row { flex-wrap: wrap; gap: 0 5px; min-height: 22px; padding: 1px 3px; border-left: 0; }
+.twod12-hud .it-row:last-child { border-bottom: 0; }
+.twod12-hud .it-row .it-name { font-size: 12px; }
+/* the acting row: a gold rule at its left, the gold wash, the name in gold; its second line has Move, Swap and Next */
+.twod12-hud .it-row.act { border-left: 2px solid var(--ui-rule-gold); padding-left: 4px; }
+.twod12-hud .it-row.act .it-name { color: var(--ui-gold); font-weight: 700; }
+.twod12-hud .it-act2 { flex: 0 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 1px 0 2px 25px; }
 /* the party strip's state (I8 A): the same pane at the right of the party cards; its one tab needs no tab bar (the strip's 148 px) */
 .twod12-hud .hb-strip .it-sside { flex: none; width: 298px; height: 100%; margin-left: auto; padding: 6px 9px; border: 1px solid var(--ui-border); border-top: 2px solid var(--ui-rule-gold); border-radius: var(--ui-radius-md); background: color-mix(in srgb, var(--ui-panel) 82%, transparent); backdrop-filter: blur(8px); overflow: hidden; }
 .twod12-hud .hb-strip .it-sside .h3-rtabs { display: none; }

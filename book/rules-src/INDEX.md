@@ -5,7 +5,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 28.8 | 329 |
-| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 45.0 | 435 |
+| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 46.1 | 442 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 65.0 | 653 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 15.1 | 248 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 9.5 | 125 |
@@ -59,56 +59,56 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 
 - 4: ## Encounters
 - 11: ## Initiative
-- 24:   ### The Start of the Encounter
-- 33:   ### Swapping Initiative
-- 42: ## Turns and Rounds
-- 48: ## Action Points
-- 54:   ### Unspent AP
-- 61:   ### A Turn With 0 AP
-- 65:   ### Losing and Gaining Action Points
-- 72: ## Reactions
-- 97:   ### What a Reaction Responds To
-- 122:   ### A Reaction's Target
-- 141:   ### Disrupting Actions
-- 151:   ### Entering a Square
-- 162:   ### Moving Closer
-- 166:   ### Moving Away
-- 179:   ### Moving Within N Squares
-- 187:   ### Ends Its Turn
-- 191: ## Actions
-- 197:   ### Setup
-- 207:   ### Targets
-- 211:   ### Willing and Unwilling
-- 217:   ### Requirements
-- 221:   ### 0 AP Actions
-- 225:   ### Linked Actions
-- 241:   ### Targets of Effects
-- 251:   ### Effect Timing
-- 260:   ### Negative Effects
-- 268:   ### Buffs
-- 276:     #### Stacking
-- 301:   ### Frequency
-- 307:     #### At-will
-- 315:     #### Turn
-- 319:     #### Round
-- 323:     #### Encounter
-- 327:     #### Daily
-- 331: ## Versus
-- 335:   ### Defenses
-- 350: ## Rounds and Durations
-- 354:   ### Until
-- 358:   ### Your Next Action
-- 364:   ### Rounds
-- 373:   ### Fading
-- 382:   ### End of Turn
-- 388:   ### End of Encounter
-- 394:   ### Toggle
-- 398:   ### When a Creature Dies
-- 402: ## Escalation
-- 417:     #### Escalation Die
-- 421:   ### Momentum
+- 29:   ### The Start of the Encounter
+- 38:   ### Swapping Initiative
+- 49: ## Turns and Rounds
+- 55: ## Action Points
+- 61:   ### Unspent AP
+- 68:   ### A Turn With 0 AP
+- 72:   ### Losing and Gaining Action Points
+- 79: ## Reactions
+- 104:   ### What a Reaction Responds To
+- 129:   ### A Reaction's Target
+- 148:   ### Disrupting Actions
+- 158:   ### Entering a Square
+- 169:   ### Moving Closer
+- 173:   ### Moving Away
+- 186:   ### Moving Within N Squares
+- 194:   ### Ends Its Turn
+- 198: ## Actions
+- 204:   ### Setup
+- 214:   ### Targets
+- 218:   ### Willing and Unwilling
+- 224:   ### Requirements
+- 228:   ### 0 AP Actions
+- 232:   ### Linked Actions
+- 248:   ### Targets of Effects
+- 258:   ### Effect Timing
+- 267:   ### Negative Effects
+- 275:   ### Buffs
+- 283:     #### Stacking
+- 308:   ### Frequency
+- 314:     #### At-will
+- 322:     #### Turn
+- 326:     #### Round
+- 330:     #### Encounter
+- 334:     #### Daily
+- 338: ## Versus
+- 342:   ### Defenses
+- 357: ## Rounds and Durations
+- 361:   ### Until
+- 365:   ### Your Next Action
+- 371:   ### Rounds
+- 380:   ### Fading
+- 389:   ### End of Turn
+- 395:   ### End of Encounter
+- 401:   ### Toggle
+- 405:   ### When a Creature Dies
+- 409: ## Escalation
+- 424:     #### Escalation Die
+- 428:   ### Momentum
 
-Open (to be decided) boxes: 375: "A trial rule."
+Open (to be decided) boxes: 382: "A trial rule."
 
 ## 03-movement.md: Chapter 3: Movement and the Environment
 

@@ -1,24 +1,21 @@
 #!/usr/bin/env node
 // Unified CLI for the live deterministic 2d12 Ruler.
 // Usage:
-//   node book/ruler/cli.mjs card [name|--all] [--def 13] [--mod 2] [--esc 1] [--weapon "Longsword"]   (default weapon: the card's own, else its class's)
+//   node book/ruler/cli.mjs cards [name] [--who Paladin] [--def 13] [--save 1] [--mod 2] [--weapon Longsword] [--unread] [--draft file.json] [--json]
+//   node book/ruler/cli.mjs verdict [name] [--who Paladin] [--weapon Longsword] [--mod 2] [--def 13] [--save 1] [--draft file.json]   (is it in its band?)
+//   node book/ruler/cli.mjs turn [--weapon Longsword] [--mod 2] [--def 13]   (the plain PC's turn, what 1 AP is worth)
+//   node book/ruler/cli.mjs weapons [--mod 2]   (what each weapon is worth)
+//   node book/ruler/cli.mjs creature [name or rank] [--weapon Longsword]   (its turn, how long it lasts, its once-a-fight extra)
+//   node book/ruler/cli.mjs conditions [--weapon Longsword] [--save 1]   (what a Condition is worth, in three fights)
 //   node book/ruler/cli.mjs npc --rank standard [--hp mod] [--dmg mod] [--def mod] [--mod mod] [--speed 5] [--extra-dmg 0] [--extra-hp 0]
 //   node book/ruler/cli.mjs encounter [--pcs 4] <cv1> <cv2> ...   (a Minion: its CV with an m, e.g. 30m or 40m)
-//   node book/ruler/cli.mjs report
 
 import fs from "node:fs";
-import path from "node:path";
 import process from "node:process";
-import { fileURLToPath } from "node:url";
 
-import { evaluateCard, evaluateAllCards, loadLiveActionCards } from "./core/cards.mjs";
-import { buildNpc, evaluateEncounter, RANKS, RIDER_MARGINS } from "./core/bestiary.mjs";
-import { dieStats, rollOdds } from "./core/dice.mjs";
+import { buildNpc, evaluateEncounter } from "./core/bestiary.mjs";
 import { parseEncounterInput, analyzeEncounter, aggregatePlaytests, formatPlaytestReport } from "./core/playtest.mjs";
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const pct = x => `${Math.round(x * 1000) / 10}%`;
-const num = x => (x === null || x === undefined ? "—" : String(Math.round(x * 100) / 100));
 
 function parseFlags(argv) {
   const flags = {}, pos = [];
@@ -34,48 +31,32 @@ function parseFlags(argv) {
   return { flags, pos };
 }
 
-/** The card table (CLI and report): weapon, EV for all targets, per target, per AP, and the At-will repeat. */
-function cardTable(rows) {
-  const out = ["| File | Card | Weapon | Ver | AP | EV | Per target | DE/AP | Ex% | Repeat (Doomed) |", "|---|---|---|---|---:|---:|---:|---:|---:|---:|"];
-  for (const c of rows) {
-    for (const v of c.versions) {
-      if (v.ev <= 0) continue;
-      const rep = v.repeatEv !== null ? `${num(v.repeatEv)} (${num(v.repeatDePerAp)}/AP)` : "—";
-      out.push(`| ${c.file} | ${c.name}${c.area ? " [Area×2]" : ""} | ${c.usesWeapon ? c.weapon : "—"} | ${v.label} | ${v.ap} | ${num(v.ev)} | ${num(v.perTarget)} | ${num(v.dePerAp)} | ${v.explosionShare}% | ${rep} |`);
-    }
-  }
-  return out;
+/** Every live card's price (exact/): the whole report, one card in full, or the cards whose words no one has read. */
+async function cmdCards(argv) {
+  const { flags, pos } = parseFlags(argv), { build, markdown, detail, weaponTable } = await import("./exact/report.mjs"), { TARGET } = await import("./exact/cards.mjs");
+  const allowed = ["who", "def", "save", "mod", "weapon", "unread", "draft", "json"], odd = Object.keys(flags).filter(k => !allowed.includes(k));
+  if (odd.length) throw new Error(`no such option: --${odd.join(", --")}`);
+  const card = pos.join(" "), opts = { target: { dc: flags.def ? whole("def", flags.def) : TARGET.dc, save: flags.save ? whole("save", flags.save) : TARGET.save }, mod: flags.mod ? whole("mod", flags.mod) : null, weapon: flags.weapon ? String(flags.weapon) : "" };
+  const d = build({ card, who: flags.who ? String(flags.who) : "", draft: flags.draft ? String(flags.draft) : "", ...opts });
+  if (d.cards.some(c => c.errors.length || c.unread)) process.exitCode = 1;
+  if (flags.json) console.log(JSON.stringify(d.cards, null, 1));
+  else if (flags.unread) console.log(d.cards.filter(c => c.unread).map(c => detail(c)).join("\n") || "Every card's words have been read.");
+  else if (card) console.log(d.cards.map(c => detail(c)).join("\n"));
+  else { console.log(markdown(d, { ...opts, part: !!(flags.who || flags.draft) })); if (!flags.who && !flags.draft) console.log(weaponTable(d, opts)); }
 }
 
-function cmdCard(argv) {
-  const { flags, pos } = parseFlags(argv);
-  const opts = {
-    mod: Number(flags.mod ?? 2),
-    dc: Number(flags.def ?? flags.dc ?? 13),
-    esc: Number(flags.esc ?? 1),
-    weapon: flags.weapon ? String(flags.weapon) : "",
-    areaTargets: Number(flags.targets ?? 2)
-  };
-  if (flags.all || !pos.length) {
-    const rows = evaluateAllCards(opts);
-    console.log(`Live Stage 0 cards (Mod +${opts.mod}, DC ${opts.dc}, Esc ${opts.esc}, Weapon ${opts.weapon || "the card's or its class's"}):\n`);
-    for (const l of cardTable(rows)) console.log(l);
-    return;
-  }
-  const q = pos.join(" ").toLowerCase();
-  const match = loadLiveActionCards().find(c => c.name.toLowerCase().includes(q));
-  if (!match) {
-    console.error(`No live card matching "${pos.join(" ")}"`);
-    process.exitCode = 1;
-    return;
-  }
-  const res = evaluateCard(match, opts);
-  console.log(`${res.name} (${res.file}) — ${res.frequency}${res.area ? " [Area]" : ""}${res.save ? " [Save]" : ""}${res.usesWeapon ? ` · ${res.weapon}` : ""}`);
-  for (const v of res.versions) {
-    const o = v.odds;
-    console.log(`  ${v.label} (${v.ap} AP): EV ${num(v.ev)} (${num(v.dePerAp)}/AP) | Ex +${num(v.explosionBonus)} (${v.explosionShare}%) | T1 ${pct(o.p1)} / T2 ${pct(o.p2)} / T3 ${pct(o.p3)} (Crit ${pct(o.pCrit)})`);
-    if (v.repeatEv !== null) console.log(`    Repeat (Doomed): EV ${num(v.repeatEv)} (${num(v.repeatDePerAp)}/AP)`);
-  }
+const whole = (k, v) => { if (!Number.isInteger(Number(v)) || v === true) throw new Error(`--${k} needs a whole number`); return Number(v); };
+/** The verdicts, the plain turn and the weapons (exact/verdict.mjs, exact/turn.mjs). */
+async function cmdWeigh(what, argv) {
+  const { flags, pos } = parseFlags(argv), S = await import("./exact/say.mjs"), { TARGET } = await import("./exact/cards.mjs");
+  const allowed = { verdict: ["who", "def", "save", "mod", "weapon", "draft"], turn: ["def", "mod", "weapon"], weapons: ["def", "mod"], creature: ["def", "save", "weapon"], conditions: ["save", "weapon"] }[what], odd = Object.keys(flags).filter(k => !allowed.includes(k));
+  if (odd.length) throw new Error(`no such option: --${odd.join(", --")}`);
+  const target = { dc: flags.def ? whole("def", flags.def) : TARGET.dc, save: flags.save ? whole("save", flags.save) : TARGET.save }, mod = flags.mod ? whole("mod", flags.mod) : null, weapon = flags.weapon ? String(flags.weapon) : "";
+  if (what === "turn") console.log(S.sayTurns({ weapon, target, mod: mod ?? 2 }));
+  else if (what === "weapons") console.log(S.sayWeapons({ target, mod: mod ?? 2 }));
+  else if (what === "creature") console.log(S.sayCreatures({ name: pos.join(" "), target, ...(weapon ? { weapon } : {}) }));
+  else if (what === "conditions") console.log(S.sayConditions({ save: target.save, ...(weapon ? { weapon } : {}) }));
+  else { const card = pos.join(" "), d = S.verdicts({ card, who: flags.who ? String(flags.who) : "", draft: flags.draft ? String(flags.draft) : "", target, weapon, mod }); if (d.errors.length) process.exitCode = 1; console.log(S.sayVerdicts(d, { target, full: !!card })); }
 }
 
 function cmdNpc(argv) {
@@ -115,99 +96,44 @@ function cmdEncounter(argv) {
   console.log(`  Total CV ${res.totalCv} (${res.cvPerPc} CV/PC) | Est. party Health share ~${Math.round(res.estHealthShare * 100)}%`);
 }
 
-function buildReportMarkdown() {
-  const lines = [];
-  lines.push("# 2d12 Deterministic Ruler — Current Snapshot", "");
-  lines.push("Generated by `node book/ruler/cli.mjs report` using Foundry's live `calc.mjs` and `roundrules.mjs` math (4 AP end-of-turn, 3-tick Minions, 1/3 Rally, Chapter 14 3-rating Bestiary & Encounter Score).", "");
-
-  lines.push("## 1. 2d12 Roll Odds (Mod +2 vs Defense)");
-  lines.push("| Defense | Tier 1 | Tier 2 | Tier 3 | Crit | Favored T3 | Doomed T3 |");
-  lines.push("|---:|---:|---:|---:|---:|---:|---:|");
-  for (const dc of [11, 12, 13, 14, 15, 16]) {
-    const n = rollOdds({ mod: 2, dc });
-    const f = rollOdds({ mod: 2, dc, state: "favored" });
-    const d = rollOdds({ mod: 2, dc, state: "doomed" });
-    lines.push(`| ${dc} | ${pct(n.p1)} | ${pct(n.p2)} | ${pct(n.p3)} | ${pct(n.pCrit)} | ${pct(f.p3)} | ${pct(d.p3)} |`);
-  }
-
-  lines.push("", "## 2. Exploding Dice Reference (`dN!`)");
-  lines.push("| Die | Plain Mean | Exploding Mean (`!`) | Bonus / Die | Expected Explosions / Die |");
-  lines.push("|---|---:|---:|---:|---:|");
-  for (const s of [4, 6, 8, 10, 12]) {
-    const ds = dieStats(s, true);
-    lines.push(`| d${s}! | ${ds.base} | ${ds.mean} | +${ds.explosionBonus} | ${Math.round(ds.expectedExplosions * 1000) / 10}% |`);
-  }
-
-  lines.push("", "## 3. Stage 0 Bestiary Ranks & Sample Encounters (4 PCs)");
-  lines.push("| Rank | Base CV | AP | Health / Ticks | AD / WD | Arms / Power | Target Dmg/Turn |");
-  lines.push("|---|---:|---:|---|---:|---:|---:|");
-  for (const r of Object.values(RANKS)) {
-    lines.push(`| ${r.label} | ${r.cv} | ${r.ap} | ${r.hp !== null ? `${r.hp} HP` : `${r.ticks} Ticks`} | ${r.def} | +${r.mod} | ${r.dmgPerTurn} |`);
-  }
-
-  lines.push("", "| Line-up (vs 4 PCs) | Score | Band | Total CV |");
-  lines.push("|---|---:|---|---:|");
-  const samples = [
-    ["2 Standards", [100, 100]],
-    ["3 Standards (Normal benchmark)", [100, 100, 100]],
-    ["4 Standards", [100, 100, 100, 100]],
-    ["3 Standards + 2 Grunts", [100, 100, 100, 50, 50]],
-    ["1 Elite + 2 Standards", [200, 100, 100]],
-    ["8 Minions (overflow 0.15 past 4)", [30, 30, 30, 30, 30, 30, 30, 30]]
-  ];
-  for (const [label, cvs] of samples) {
-    const e = evaluateEncounter(cvs, 4);
-    lines.push(`| ${label} | ${e.score} | **${e.band}** | ${e.totalCv} |`);
-  }
-
-  lines.push("", "## 4. Condition Rider Damage Margins (Chapter 14)");
-  lines.push("| Condition | Margin (1 PC, pre-hit-chance) |");
-  lines.push("|---|---:|");
-  for (const [k, v] of Object.entries(RIDER_MARGINS)) lines.push(`| ${k} | ${v} |`);
-
-  lines.push("", "## 5. Live Stage 0 Action & Spell Cards (Mod +2, DC 13, Esc 1; NPC Saves +2)");
-  lines.push("Weapon: a Technique's own, else its class's (Paladin Longsword, Archer Hunting Bow, Scoundrel Dirk), else the Arming Sword. A Critical is Tier 3 plus the card's Critical row, when the row deals damage. Riders (conditions, movement) are not counted. An Area card counts 2 targets (Chapter 14).", "");
-  lines.push(...cardTable(evaluateAllCards({ mod: 2, dc: 13, esc: 1 })));
-  lines.push("");
-  return lines.join("\n");
-}
-
-function cmdReport() {
-  const md = buildReportMarkdown();
-  const outPath = path.join(HERE, "current-report.md");
-  fs.writeFileSync(outPath, md, "utf8");
-  console.log(`Wrote ${outPath} (${md.split("\n").length} lines)`);
-}
-
 function cmdAnalyze(argv) {
   const { flags, pos } = parseFlags(argv);
   if (!pos.length) {
-    console.error("Provide one or more encounter JSON or Markdown report files:\n  node book/ruler/cli.mjs analyze <file1> [file2 ...] [--cvs 100,100,100] [--pcs 4]");
+    console.error("Provide one or more Encounter Log JSON files:\n  node book/ruler/cli.mjs analyze <file1> [file2 ...] [--fight 1] [--cvs 100,100,100] [--pcs 4]");
     process.exitCode = 1;
     return;
   }
   const enemyCvs = flags.cvs ? String(flags.cvs).split(",").map(Number).filter(n => Number.isFinite(n) && n > 0) : null;
   const nPcs = flags.pcs ? Number(flags.pcs) : null;
-  const results = pos.map(fp => {
-    const raw = fs.readFileSync(fp, "utf8");
-    const enc = parseEncounterInput(raw);
-    return analyzeEncounter(enc, { enemyCvs, nPcs });
-  });
-  const out = results.length === 1 ? formatPlaytestReport(results[0]) : formatPlaytestReport(aggregatePlaytests(results));
-  console.log(out);
+  const only = flags.fight ? Number(flags.fight) : null, results = [], errors = [];
+  for (const fp of pos) {
+    try {
+      parseEncounterInput(fs.readFileSync(fp, "utf8")).forEach((enc, k) => {
+        if (only && k + 1 !== only) return;
+        try { results.push(analyzeEncounter(enc, { enemyCvs, nPcs })); } catch (e) { errors.push(`${fp}, fight ${k + 1} (${enc.title}): ${e.message}`); }
+      });
+      if (only && !results.length && !errors.length) errors.push(`${fp}: it has no fight ${only}`);
+    } catch (e) { errors.push(`${fp}: ${e.message}`); }
+  }
+  if (errors.length) { console.log(`**NOT READ (${errors.length}):**\n${errors.map(e => `- ${e}`).join("\n")}\n`); process.exitCode = 1; }
+  if (results.length) console.log(results.length === 1 ? formatPlaytestReport(results[0]) : formatPlaytestReport(aggregatePlaytests(results)));
 }
 
 const [sub, ...rest] = process.argv.slice(2);
-if (sub === "card") cmdCard(rest);
+if (sub === "cards" || sub === "card") await cmdCards(rest).catch(e => { console.error(e.message); process.exitCode = 1; });
+else if (["verdict", "turn", "weapons", "creature", "conditions"].includes(sub)) await cmdWeigh(sub, rest).catch(e => { console.error(e.message); process.exitCode = 1; });
 else if (sub === "npc") cmdNpc(rest);
 else if (sub === "encounter") cmdEncounter(rest);
-else if (sub === "report") cmdReport();
 else if (sub === "analyze") cmdAnalyze(rest);
 else {
   console.log("2d12 Deterministic Ruler CLI");
-  console.log("  node book/ruler/cli.mjs card [name|--all] [--def 13] [--mod 2] [--esc 1] [--weapon Longsword]");
+  console.log("  node book/ruler/cli.mjs cards [name] [--who Paladin] [--def 13] [--save 1] [--mod 2] [--weapon Longsword] [--unread] [--draft file.json] [--json]");
+  console.log("  node book/ruler/cli.mjs verdict [name] [--who Paladin] [--weapon Longsword] [--mod 2] [--def 13] [--save 1] [--draft file.json]");
+  console.log("  node book/ruler/cli.mjs turn [--weapon Longsword] [--mod 2] [--def 13]");
+  console.log("  node book/ruler/cli.mjs weapons [--mod 2]");
+  console.log("  node book/ruler/cli.mjs creature [name or rank]");
+  console.log("  node book/ruler/cli.mjs conditions");
   console.log("  node book/ruler/cli.mjs npc --rank standard [--hp mod] [--dmg mod] [--def mod] [--mod mod] [--speed 5]");
   console.log("  node book/ruler/cli.mjs encounter [--pcs 4] <cv1> <cv2> ... (a Minion: 30m, 40m)");
-  console.log("  node book/ruler/cli.mjs analyze <log1.json|report1.md> [log2 ...] [--cvs 100,100,100] [--pcs 4]");
-  console.log("  node book/ruler/cli.mjs report");
+  console.log("  node book/ruler/cli.mjs analyze <log1.json> [log2 ...] [--fight 1] [--cvs 100,100,100] [--pcs 4]");
 }
