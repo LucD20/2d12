@@ -5,8 +5,12 @@ import { draftCards, liveCards } from "./foundry.mjs";
 import { readNotes } from "./report.mjs";
 import { FIGHTS, NOT_PRICED, PCS, actsShare, exchange, helps, modelled, oneBoon, sides, worthOf } from "./conditions.mjs";
 import { creature, creatures } from "./creature.mjs";
+import { fightFacts, readFights, tierCount } from "./facts.mjs";
+import { count, goFirst, orders } from "./lineup.mjs";
+import { NPC_RANKS } from "./foundry.mjs";
+import { encounterScore } from "../../../foundry/twod12/module/roundrules.mjs";
 import { bestTurn } from "./turn.mjs";
-import { TURNS, plainTurns, readPrices, standardPlays, verdict, weaponWorth } from "./verdict.mjs";
+import { TURNS, plainPlays, plainTurns, readPrices, standardPlays, verdict, weaponWorth } from "./verdict.mjs";
 
 const n2 = x => (Math.round(x * 100 + Number.EPSILON) / 100).toFixed(2), pc = x => { const n = Math.round(x * 100); return `${n < 0 ? "−" : "+"}${Math.abs(n)}%`; };
 const table = (head, rows) => [`| ${head.join(" | ")} |`, `|${head.map(() => "---").join("|")}|`, ...rows.map(r => `| ${r.join(" | ")} |`)];
@@ -118,4 +122,71 @@ function sheet(c) {
   if (c.asks.length) L.push("Counted as if it can always use them:", "", ...c.asks.map(([n, a]) => `- **${n}:** ${a}`), "");
   if (c.left.length) L.push(`Not in its turn: ${c.left.map(([n, w]) => `${n} (${w})`).join(", ")}.`, "");
   return L;
+}
+
+/* ------------------------------------------------------------------ line-ups and logs */
+/** Chapter 14's common line-ups, with the scores it prints. */
+export const BOOK_LINEUPS = [["2 standard", 19], ["2 standard, 1 grunt", 27], ["1 standard, 2 grunt, 3 minion", 32], ["2 standard, 2 grunt", 36], ["3 standard", 38], ["1 elite, 2 grunt", 42], ["1 elite, 1 standard", 44], ["3 standard, 1 grunt", 48], ["3 standard, 2 grunt", 61], ["1 elite, 2 grunt, 3 minion", 62], ["4 standard", 63], ["2 elite", 75]];
+export const PC_HEALTH = 45.5;   // the mean Health of Lucas's two level 1 parties (182 for four)
+/** "3 standard, Ash Priest" -> the names, one for each creature. */
+export function readLineup(text, live) {
+  const all = creatures(live), low = x => x.toLowerCase(), out = [];
+  for (const part of text.split(",").map(x => x.trim()).filter(Boolean)) {
+    const [, n, name] = /^(?:(\d+)\s*(?:x\s+)?)?(.+)$/.exec(part), found = all.filter(a => [low(name), low(name).replace(/s$/, "")].includes(low(a)));
+    if (found.length !== 1) throw new Error(`no creature called "${name}": ${all.join(", ")}`);
+    for (let i = 0; i < Number(n ?? 1); i++) out.push(found[0]);
+  }
+  if (!out.length || out.length > 12) throw new Error("a line-up has 1 to 12 creatures"); return out;
+}
+/**
+ * A line-up as the count takes it. targets: how many creatures an Action that can take several takes (1 or 2). Its turn is the one where it must move.
+ * An Elite's Encounter Action: the live creature's own, net; a rank's default, one more turn of its own (Chapter 14).
+ */
+export function lineup(names, src, { weapon = "Longsword", targets = 1, sheets = new Map(), mod = 1 } = {}) {
+  const seen = {};
+  return names.map(name => {
+    const c = sheets.get(`${name}|${weapon}`) ?? creature(name, src, { weapon }); sheets.set(`${name}|${weapon}`, c);
+    const a = plainPlays(src.live, src.notes, weapon, { target: { ...TARGET, dc: c.ad } }).attack.rolls[0], again = { ...a, roll: { ...a.roll, doomed: true } }, i = seen[name] = (seen[name] ?? 0) + 1;
+    const turn = c.turns.find(t => t.n === targets && t.where === "must move").damage, rank = !!NPC_RANKS[name], nets = c.once.filter(o => o.n === targets && o.where === "must move").map(o => o.net ?? 0);
+    return { name, cv: c.cv, minion: !!c.ticks, size: c.ticks ? c.ticks : 1000 + c.health, ...(c.ticks ? { ticks: c.ticks, squad: `${name} ${Math.ceil(i / 2)}` } : { health: c.health }), damage: turn, once: rank ? (name === "elite" ? c.turns.find(t => t.n === 1 && t.where === "must move").damage : 0) : Math.max(0, ...nets), turn: [a, again, again], initiative: rank ? mod : src.live.creatures[name].instinct ?? 0 };
+  });
+}
+const rollsOf = list => [...new Map(list.map((e, i) => [e.squad ?? i, e.initiative])).values()];
+/** The share of the party's Health a line-up takes: smallest first, biggest first, and the mean of every order. */
+export function taken(list, { pcs = 4, health = PC_HEALTH, next = false, mod = 1, first = goFirst({ pcs: Array(pcs).fill(mod), enemies: rollsOf(list) }) } = {}) {
+  const share = l => count({ pcs, first, next, enemies: l }).damage / (pcs * health), up = [...list].sort((a, b) => a.size - b.size);
+  return { small: share(up), big: share([...up].reverse()), first, mean: () => { const all = orders(up.map(e => e.name)); return all.length > 720 ? null : all.reduce((s, o) => s + share(o.map(i => up[i])), 0) / all.length; } };
+}
+const p0 = x => `${Math.round(x * 100)}`, both = t => (p0(t.small) === p0(t.big) ? p0(t.small) : `${p0(t.small)} to ${p0(t.big)}`), scoreOf = (list, pcs) => encounterScore(list.map(e => ({ cv: e.cv, minion: e.minion })), pcs);
+const RULES = "**Counted:** whole turns, overkill, a Minion's ticks and squads, Initiative, an Elite's Encounter Action. **Left out:** PCs who go Down (so a high number is too low), the map, Reactions, healing, Guard, Resistances and riders. Both sides deal raw dice and always have someone to strike.";
+export function sayLineups({ text = "", pcs = 4, health = PC_HEALTH } = {}) {
+  const src = sources(), sheets = new Map(), at = (names, weapon, x = {}, y = {}) => taken(lineup(names, src, { weapon, sheets, ...x }), { pcs, health, ...y });
+  if (!text) {
+    const rows = BOOK_LINEUPS.map(([t]) => { const names = readLineup(t, src.live), l = lineup(names, src, { sheets }), s = scoreOf(l, pcs); return [t.replace(/(\d+) ([a-z])(\w*)/g, (_, n, a, b) => `${n} ${a.toUpperCase()}${b}${n > 1 ? "s" : ""}`), s.score, s.band, both(at(names, "Longsword")), both(at(names, "Arming Sword")), both(at(names, "Hunting Bow"))]; });
+    return ["# The common line-ups", "", `The share of the party's Health they take, in percent: ${pcs} PCs of ${health} Health who only make Basic Attacks. "a to b": the smallest enemies killed first, then the biggest first.`, "", RULES, "", ...table(["Enemies", "Score", "", "4 Longswords", "4 Arming Swords", "4 Hunting Bows"].map(h => h.replace("4 ", `${pcs} `)), rows), ""].join("\n");
+  }
+  const names = readLineup(text, src.live), one = lineup(names, src, { sheets }), s = scoreOf(one, pcs), t = at(names, "Longsword"), L = [`# ${text}`, "", `Against ${pcs} PCs of ${health} Health. The book's score: **${s.score}, ${s.band}**. Below: the percent of the party's Health it takes.`, "", RULES, ""];
+  const row = (what, x, y) => [what, ...["Longsword", "Arming Sword", "Hunting Bow"].flatMap(w => { const r = at(names, w, x, y); return [p0(r.small), p0(r.big)]; })];
+  L.push(...table(["", "Longswords, smallest first", "biggest first", "Arming Swords, smallest first", "biggest first", "Hunting Bows, smallest first", "biggest first"], [row("Its Actions take one creature"), row("Its Actions take two", { targets: 2 }), row("The PCs go first", {}, { first: 1 }), row("The enemies go first", {}, { first: 0 }), row("A dead creature's side sends its next one", {}, { next: true })]), "");
+  const m = t.mean(), r = count({ pcs, first: t.first, enemies: [...one].sort((a, b) => a.size - b.size) }); if (m !== null) L.push(`In any order, with Longswords: ${p0(m)}.`, "");
+  L.push(`The PCs go first ${p0(t.first)}% of the time (every PC at Instinct +1). With Longswords and the smallest first, the last enemy drops in round ${n1(r.rounds)}.`, "");
+  L.push(...table(["Killed in this order", "Turns it gets", "Its turn", "Once a fight"], [...one].sort((a, b) => a.size - b.size).map((e, i) => [e.name, n2(r.turns[i]), n1(e.damage), e.once ? n1(e.once) : ""])), "");
+  return L.join("\n");
+}
+
+const RANK = { minion: "Minions", grunt: "Grunts", standard: "Standards", elite: "Elites" };
+export function sayFacts() {
+  const src = sources(), fights = readFights().map(f => fightFacts(f, src.live)), rolls = fights.flatMap(f => f.rolls), L = ["# What the logs say", "", `${fights.length} fights, every one at level 1 with four PCs, on versions from v0.0.606 to v0.0.966. Cards and creatures changed between them.`, ""], sheets = new Map(), pct = x => `${Math.round(x * 100)}%`;
+  const sheet = {}, raw = t => (sheet[t.who] ??= creature(t.who, src).turns.find(x => x.n === 1 && x.where === "must move").damage);
+  L.push("## The Tiers of single rolls", "", "Expected: each roll's own Modifier, DC, Boons and Banes. Only rolls against one creature, Saves left out.", "");
+  L.push(...table(["Who", "Rolls", "Tier 1", "expected", "Tier 2", "expected", "Tier 3", "expected"], [["PCs", "pc"], ["Enemies", "npc"]].map(([n, k]) => { const t = tierCount(rolls.filter(r => r.side === k)); return [n, t.n, ...[0, 1, 2].flatMap(i => [pct(t.seen[i] / t.n), pct(t.due[i] / t.n)])]; })), "");
+  L.push("## A turn", "", "Damage that reached a foe's Health on the creature's own turn. **Raw:** the same creatures' turn on the Ruler's sheet, where they must move and strike one creature.", "");
+  const turns = fights.flatMap(f => f.turns), kind = t => (t.side === "pc" ? "PCs" : RANK[src.live.creatures[t.who]?.role]), mean = (l, f) => l.reduce((x, t) => x + f(t), 0) / l.length;
+  L.push(...table(["Who", "Turns", "Damage", "Raw", "Ticks removed", "AP spent", "AP on moving", "Turns with a move"], ["PCs", ...Object.values(RANK)].map(k => { const l = turns.filter(t => kind(t) === k); return [k, l.length, n1(mean(l, t => t.damage)), k === "PCs" ? "25.2 (a Longsword's)" : n1(mean(l, raw)), k === "PCs" ? n1(mean(l, t => t.ticks)) : "", n1(mean(l, t => t.ap)), n1(mean(l, t => t.move)), pct(mean(l, t => (t.move > 0 ? 1 : 0)))]; })), "");
+  const foes = turns.filter(t => t.side !== "pc"); L.push(`All the enemies together land **${pct(foes.reduce((x, t) => x + t.damage, 0) / foes.reduce((x, t) => x + raw(t), 0))}** of their raw dice. The rest goes to turns with no one in reach, Guard and Resistance, Actions that deal no damage, and chance.`, "");
+  L.push("## Creatures caught by one Action", ""); const areas = fights.flatMap(f => f.areas);
+  L.push(...table(["Who", "Uses", "Creatures a use", "An Area", "\"Up to two\""], [["PCs", "pc"], ["Enemies", "npc"]].map(([n, k]) => { const l = areas.filter(a => a.side === k), of = f => { const x = l.filter(f); return x.length ? `${n1(mean(x, a => a.foes))} (${x.length})` : ""; }; return [n, l.length, n1(mean(l, a => a.foes)), of(a => a.reach === Infinity), of(a => a.reach === 2)]; })), "");
+  L.push("## The fights", "", "Health taken, in percent. **The count** goes from Longswords with the smallest killed first to Hunting Bows with the biggest first, with today's creatures: a wide range, so it can only be contradicted from outside.", "");
+  L.push(...table(["Fight", "Taken", "Score", "The count", "Rounds"], fights.map(f => { const l = w => lineup(f.enemies, src, { weapon: w, sheets }), opts = { pcs: f.pcs, health: f.pool / f.pcs }; return [f.name, Math.round(f.a.party.takenPct), scoreOf(l("Longsword"), f.pcs).score, `${p0(taken(l("Longsword"), opts).small)} to ${p0(taken(l("Hunting Bow"), opts).big)}`, f.rounds]; })), "");
+  return L.join("\n");
 }

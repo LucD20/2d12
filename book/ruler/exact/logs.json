@@ -1,0 +1,15 @@
+{
+  "about": "Lucas's fights that count (book/ruler/logs/README.md says why the others don't). at: the fight's place in the file, from 0. order: the oldest first.",
+  "fights": [
+    { "name": "Playtest 24", "file": "playtest-24.json", "at": 0 },
+    { "name": "Playtest 25", "file": "playtest-25.json", "at": 0 },
+    { "name": "Playtest 26", "file": "playtest-26.json", "at": 0 },
+    { "name": "Playtest 27", "file": "playtest-27.json", "at": 0 },
+    { "name": "Playtest 28", "file": "playtest-28.json", "at": 0 },
+    { "name": "Playtest 29", "file": "playtest-29.json", "at": 0 },
+    { "name": "Ash Cult 1 (no armor)", "file": "ash-cult-1.json", "at": 1 },
+    { "name": "Ash Cult 2", "file": "ash-cult-2.json", "at": 1 },
+    { "name": "Ash Cult 3", "file": "ash-cult-3-4.json", "at": 1 },
+    { "name": "Ash Cult 4", "file": "ash-cult-3-4.json", "at": 0 }
+  ]
+}

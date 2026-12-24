@@ -7,6 +7,8 @@
 //   node book/ruler/cli.mjs weapons [--mod 2]   (what each weapon is worth)
 //   node book/ruler/cli.mjs creature [name or rank] [--weapon Longsword]   (its turn, how long it lasts, its once-a-fight extra)
 //   node book/ruler/cli.mjs conditions [--weapon Longsword] [--save 1]   (what a Condition is worth, in three fights)
+//   node book/ruler/cli.mjs lineup ["Ash Priest, 2 wolf"] [--pcs 4] [--health 45.5]   (what a fight takes from the party; no line-up: the book's twelve)
+//   node book/ruler/cli.mjs facts   (what Lucas's logs say, beside the Ruler)
 //   node book/ruler/cli.mjs npc --rank standard [--hp mod] [--dmg mod] [--def mod] [--mod mod] [--speed 5] [--extra-dmg 0] [--extra-hp 0]
 //   node book/ruler/cli.mjs encounter [--pcs 4] <cv1> <cv2> ...   (a Minion: its CV with an m, e.g. 30m or 40m)
 
@@ -49,12 +51,14 @@ const whole = (k, v) => { if (!Number.isInteger(Number(v)) || v === true) throw 
 /** The verdicts, the plain turn and the weapons (exact/verdict.mjs, exact/turn.mjs). */
 async function cmdWeigh(what, argv) {
   const { flags, pos } = parseFlags(argv), S = await import("./exact/say.mjs"), { TARGET } = await import("./exact/cards.mjs");
-  const allowed = { verdict: ["who", "def", "save", "mod", "weapon", "draft"], turn: ["def", "mod", "weapon"], weapons: ["def", "mod"], creature: ["def", "save", "weapon"], conditions: ["save", "weapon"] }[what], odd = Object.keys(flags).filter(k => !allowed.includes(k));
+  const allowed = { verdict: ["who", "def", "save", "mod", "weapon", "draft"], turn: ["def", "mod", "weapon"], weapons: ["def", "mod"], creature: ["def", "save", "weapon"], conditions: ["save", "weapon"], lineup: ["pcs", "health"], facts: [] }[what], odd = Object.keys(flags).filter(k => !allowed.includes(k));
   if (odd.length) throw new Error(`no such option: --${odd.join(", --")}`);
   const target = { dc: flags.def ? whole("def", flags.def) : TARGET.dc, save: flags.save ? whole("save", flags.save) : TARGET.save }, mod = flags.mod ? whole("mod", flags.mod) : null, weapon = flags.weapon ? String(flags.weapon) : "";
   if (what === "turn") console.log(S.sayTurns({ weapon, target, mod: mod ?? 2 }));
   else if (what === "weapons") console.log(S.sayWeapons({ target, mod: mod ?? 2 }));
   else if (what === "creature") console.log(S.sayCreatures({ name: pos.join(" "), target, ...(weapon ? { weapon } : {}) }));
+  else if (what === "facts") console.log(S.sayFacts());
+  else if (what === "lineup") console.log(S.sayLineups({ text: pos.join(" "), ...(flags.pcs ? { pcs: Number(flags.pcs) } : {}), ...(flags.health ? { health: Number(flags.health) } : {}) }));
   else if (what === "conditions") console.log(S.sayConditions({ save: target.save, ...(weapon ? { weapon } : {}) }));
   else { const card = pos.join(" "), d = S.verdicts({ card, who: flags.who ? String(flags.who) : "", draft: flags.draft ? String(flags.draft) : "", target, weapon, mod }); if (d.errors.length) process.exitCode = 1; console.log(S.sayVerdicts(d, { target, full: !!card })); }
 }
@@ -121,7 +125,7 @@ function cmdAnalyze(argv) {
 
 const [sub, ...rest] = process.argv.slice(2);
 if (sub === "cards" || sub === "card") await cmdCards(rest).catch(e => { console.error(e.message); process.exitCode = 1; });
-else if (["verdict", "turn", "weapons", "creature", "conditions"].includes(sub)) await cmdWeigh(sub, rest).catch(e => { console.error(e.message); process.exitCode = 1; });
+else if (["verdict", "turn", "weapons", "creature", "conditions", "lineup", "facts"].includes(sub)) await cmdWeigh(sub, rest).catch(e => { console.error(e.message); process.exitCode = 1; });
 else if (sub === "npc") cmdNpc(rest);
 else if (sub === "encounter") cmdEncounter(rest);
 else if (sub === "analyze") cmdAnalyze(rest);
@@ -133,6 +137,8 @@ else {
   console.log("  node book/ruler/cli.mjs weapons [--mod 2]");
   console.log("  node book/ruler/cli.mjs creature [name or rank]");
   console.log("  node book/ruler/cli.mjs conditions");
+  console.log("  node book/ruler/cli.mjs lineup [\"3 standard, 2 grunt\"] [--pcs 4] [--health 45.5]");
+  console.log("  node book/ruler/cli.mjs facts");
   console.log("  node book/ruler/cli.mjs npc --rank standard [--hp mod] [--dmg mod] [--def mod] [--mod mod] [--speed 5]");
   console.log("  node book/ruler/cli.mjs encounter [--pcs 4] <cv1> <cv2> ... (a Minion: 30m, 40m)");
   console.log("  node book/ruler/cli.mjs analyze <log1.json> [log2 ...] [--fight 1] [--cvs 100,100,100] [--pcs 4]");

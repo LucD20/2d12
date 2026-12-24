@@ -1,6 +1,6 @@
 # The 2d12 Ruler
 
-## The exact core (`exact/`, `check/`; packs 1 to 4 of `rebuild-plan.md`, 2026-12-24)
+## The exact core (`exact/`, `check/`; packs 1 to 5 of `rebuild-plan.md`, 2026-12-24)
 
 The new Ruler, built pack by pack. Whole distributions, never averages.
 
@@ -9,7 +9,7 @@ The new Ruler, built pack by pack. Whole distributions, never averages.
 - **`exact/hit.mjs`**: one Action on one creature: Tiers, Critical row, Resistance, Weakness, Immunity, half, reductions, Guard, a Minion's ticks.
 - **`check/goldens.json`**: 16 values worked out by hand, each with the book's line and the arithmetic. A line the book no longer has fails the check.
 - **`check/referee.py`**: a second core in Python, written from `rules-src/` alone by an agent that never opened the JavaScript. **Keep it so:** whoever edits one must not copy from the other. If they disagree, stop; the book decides.
-- **After any change:** `node book/ruler/check/check.mjs` (a second), `check/cards.mjs`, `check/turn.mjs`, `check/creature.mjs`, `node book/ruler/test.mjs`, and `node book/ruler/check/mutate.mjs` (about four minutes, or `--part core`, `cards`, `turn` or `creature`: it breaks copies of the code and counts what the checks notice; a mistake found later is added to its `KNOWN` list).
+- **After any change:** `node book/ruler/check/check.mjs` (a second), `check/cards.mjs`, `check/turn.mjs`, `check/creature.mjs`, `check/lineup.mjs`, `node book/ruler/test.mjs`, and `node book/ruler/check/mutate.mjs` (about six minutes, or `--part core`, `cards`, `turn`, `creature` or `lineup`: it breaks copies of the code and counts what the checks notice; a mistake found later is added to its `KNOWN` list).
 - **`logs/`**: Lucas's fights, from his worlds.
 
 ## The cards (`exact/cards.mjs`; pack 2, 2026-12-24)
@@ -42,6 +42,15 @@ The new Ruler, built pack by pack. Whole distributions, never averages.
 - **Not priced:** Hindered, Forced Movement and Evade (they need a map), Winded, Riled, Staggered (Reactions). Half-Blinded, Daunted and the rest say which part of them isn't counted.
 - **`exact/drop.mjs`**: how long a creature, a Lingering or an Immobilized lasts.
 - **After any change:** `node book/ruler/check/creature.mjs` (a second).
+
+## Line-ups and the logs (`exact/lineup.mjs`, `exact/facts.mjs`; pack 5, 2026-12-24)
+
+- **`node book/ruler/cli.mjs lineup "3 standard, 2 grunt"`**: the share of the party's Health a fight takes, beside the book's score. Ranks and live creatures mix; `--pcs 3`, `--health 45.5`. With no line-up: the book's twelve.
+- **What it counts:** whole turns, overkill, ticks, squads, who goes first, an Elite's Encounter Action, three party weapons, the kill order. **What it doesn't:** Downs, the map, Reactions, healing, Guard, riders. It is a mean: one fight lands above or below it.
+- **A dead creature's place is lost** (Lucas, 2026-12-24). The page prints the other reading on its own row.
+- **`node book/ruler/cli.mjs facts`**: what the logs say: Tiers seen and expected, damage and movement a turn, creatures caught by an Area, each fight beside its score and its count. A new log goes into `logs/`, then into `exact/logs.json`.
+- **`stop-1.md`**: what follows from it for Chapter 14, for Lucas to decide, and the forecasts of the next fights.
+- **After any change:** `node book/ruler/check/lineup.mjs` (5 seconds).
 
 ## Creatures, encounters and logs (`core/`, 2026-12-01)
 
