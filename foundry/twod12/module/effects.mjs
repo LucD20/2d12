@@ -590,7 +590,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
       duration: { until: d.until, rounds: d.rounds }, remaining: d.rounds,
       ...(value !== undefined ? { value, baseName: item.name, ...(Number(s.maxValue) > 0 ? { maxValue: Math.trunc(Number(s.maxValue)) } : {}) } : {}),
       ...(guardLeft !== undefined ? { guardLeft, guardMax: guardLeft } : {}),
-      ...(aimUuid ? { aimUuid } : {}), ...(s.keepsAfterEncounter ? { keepsAfterEncounter: true } : {}),
+      ...(aimUuid ? { aimUuid } : {}), ...(over?.fromRoll ? { fromRoll: String(over.fromRoll) } : {}), ...(s.keepsAfterEncounter ? { keepsAfterEncounter: true } : {}),
       slotInit, originSlot: origin?.slot ?? null,
       originCombatantId: origin?.combatantId ?? "", anchorSlot: origin?.anchorSlot ?? null, anchorCombatantId: origin?.anchorCombatantId ?? "", appliedRound: origin?.round ?? null, appliedTurn: origin?.turn ?? null,
       rules, ends, ifAppliedAgain: again, ...(grants.length ? { grants } : {}), spent: [], hover, description: s.description ?? "", source: sourceCopy,
@@ -782,10 +782,10 @@ export async function applyEffects(effectUuids, targetUuids, origin, over = null
     if (!item) continue;
     // v0.0.613 (playtest 24, B12: Crack the Ground's floor landed on Durgan): an Effect placed on the map is the area's (its Zone), never a creature's
     if (isMapEffect(item)) continue;
-    const targets = item.system.appliedToUser ? (origin?.actorUuid ? [origin.actorUuid] : []) : targetUuids;
+    const targets = item.system.appliedToUser && !over?.toTarget ? (origin?.actorUuid ? [origin.actorUuid] : []) : targetUuids;
     let o = over;
     // v0.0.678 (E10; v0.0.750: its aim): an Effect applied to its user is aimed at the Action's (first) target
-    if (item.system.appliedToUser && targetUuids?.length && !o?.aim) { const t0 = await toActor(targetUuids[0]).catch(() => null); if (t0?.uuid && t0.uuid !== origin?.actorUuid) o = { ...(o ?? {}), aim: t0.uuid }; }
+    if (item.system.appliedToUser && !o?.toTarget && targetUuids?.length && !o?.aim) { const t0 = await toActor(targetUuids[0]).catch(() => null); if (t0?.uuid && t0.uuid !== origin?.actorUuid) o = { ...(o ?? {}), aim: t0.uuid }; }
     for (const tu of targets) { if (!byTarget.has(tu)) byTarget.set(tu, []); byTarget.get(tu).push({ eu, item, over: o }); }
   }
   for (const [tu, list] of byTarget) {

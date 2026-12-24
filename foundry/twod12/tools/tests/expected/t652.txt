@@ -1,0 +1,32 @@
+--- the rule
+ok   its sentence, to the roller against the target
+ok   its sentence, to the target
+ok   given to the target, it has no Against; at another moment, neither
+ok   no issue; without user:is:self, one
+ok   the editor offers To and Against there, only To once the target gains it, neither at a use
+--- Follow-Through
+ok   a Tier 1 gives nothing
+ok   a Tier 2 gives it, against that orc, with its cause
+ok   a word beside the orc on the card
+ok   once a turn: a Shove on the goblin gives no second one
+ok   the card retargeted to the goblin: the orc's goes, the goblin's comes
+ok   the new target only a Tier 1: none is left
+ok   and the turn's use is free again
+ok   a Weapon Technique: its own damage has no 1d4!, and the Effect waits for the next one
+--- the target gains it, for a future card
+ok   only the creature that got the Tier gains it, even an Effect made for the user; the roller doesn't
+ok   two that got it: both
+--- Hold the Hex extends when it is used
+ok   no press: 1 more round
+VERDICT auto-pass (16 ok, 0 failed, 0 for Lucas's eyes)
+twod12 | a Tier's movement TypeError: host.addChild is not a function
+    at Module.addOnTop (file://<root>/module/mapmark.mjs:264:8)
+    at file://<root>/module/forcedmove.mjs:151:8
+    at new Promise (<anonymous>)
+    at choosePush (file://<root>/module/forcedmove.mjs:129:10)
+    at pushOne (file://<root>/module/forcedmove.mjs:507:83)
+    at async pushFlow (file://<root>/module/forcedmove.mjs:595:5)
+    at async Module.withTickScope (file://<root>/module/damage.mjs:19:16)
+    at async runTierMove (file://<root>/module/inline.mjs:1427:9)
+    at async moveNow (file://<root>/module/actions.mjs:2093:13)
+    at async Module.useAction (file://<root>/module/actions.mjs:2096:10)

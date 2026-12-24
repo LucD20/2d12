@@ -51,7 +51,7 @@ const key = n => Object.keys(BASIC_ACTIONS).find(k => BASIC_ACTIONS[k].name === 
 const from = it => HK.actionLineRules(T, it).map(x => x.item.name).join(", ");
 for (const n of ["Feint", "Grab", "Shove", "Trip", "Basic Attack", "Steel Yourself", "Advance"]) console.log(`  ${n}: ${from(basic(key(n))) || "-"}`);
 const techs = C.docs.filter(d => d.type === "action" && d.system.category === "Weapon Technique");
-check("Follow-Through on every Weapon Technique", techs.length >= 10 && techs.every(d => from({ id: d.name, name: d.name, type: "action", system: { ...d.system, traits: new Set(d.system.traits) }, flags: {}, getFlag }) === "Follow-Through"), techs.map(d => d.name));
+check("Follow-Through on every Weapon Technique (Shield Wall has no roll)", techs.length >= 10 && techs.filter(d => d.name !== "Shield Wall").every(d => from({ id: d.name, name: d.name, type: "action", system: { ...d.system, traits: new Set(d.system.traits) }, flags: {}, getFlag }) === "Follow-Through"), techs.map(d => d.name));
 const ft = doc("effect", "Follow-Through (Boon)").system;
 check("its Effect: aimed at the target, on you, 1 Boon and 1d4! on Tier 2 or 3, ended by the next [Weapon, Strike] Action", ft.appliedToUser && ft.rules.length === 2 && ft.rules.every(r => r.when.includes("target:is:aim")) && JSON.stringify(ft.rules[1].extraDamage[0].tiers) === "[2,3]" && !!ft.ends.theyUseAction);
 check("Thaugrim is one, Mastery 10 with his Mattock", pc.items.some(i => i.type === "class" && i.name === "Weaponmaster") && Object.values(pc.flags.twod12.mastery).some(m => m.value === 10) && ["Master of One", "Follow-Through", "Through the Press", "Brutish Grip"].every(n => pc.items.some(i => i.name === n)));

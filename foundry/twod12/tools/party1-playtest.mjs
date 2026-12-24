@@ -6,7 +6,7 @@ import { uuidOf } from "./ids.mjs";
 import { slugOf } from "../module/facts.mjs";
 /** The Actions Follow-Through follows (their slugs): four Basic Actions and every Weapon Technique of the book's gear cards. */
 const TECHNIQUES = JSON.parse(readFileSync(new URL("../../../book/cards/stage0/gear.json", import.meta.url), "utf8")).cards.filter(c => c.category === "Weapon Technique").map(c => c.name);
-const FOLLOW_THROUGH = ["Feint", "Grab", "Shove", "Trip", ...TECHNIQUES].map(slugOf);
+const ROLLED = ["Feint", "Grab", "Shove", "Trip", ...TECHNIQUES.filter(n => !["Shield Wall", "Hammer Then Beak"].includes(n))].map(slugOf);   // Shield Wall and Hammer Then Beak don't roll
 export const PARTY1_CARDS = [
   /* ------------------------------------------------------------------ Weaponmaster (Thaugrim) */
   {
@@ -62,10 +62,13 @@ export const PARTY1_CARDS = [
     body: [
       { label: "Passive", text: "Once per turn, after you get a Tier 2 or 3 on **Feint**, **Grab**, **Shove**, **Trip**, or a **Weapon Technique**, your next [Weapon, Strike] Action this turn against that same target gains **1 Boon** and deals **+1d4!** damage on Tier 2 or 3 (same pool and subtype as the weapon; on a multi-target Action, only to that target). If your next [Weapon, Strike] Action doesn't target that creature, Follow-Through is lost." }
     ],
-    // its line on each of those Actions: the button puts the Follow-Through Effect on the user, aimed at the target
+    // v0.0.971 (Lucas: "yes"): the roll gives the Effect by itself, on the user and against the target; the line on each card says so. Hammer Then
+    // Beak and Shield Wall don't roll: Hammer Then Beak's line keeps its button (its two Basic Attacks roll as Basic Attacks)
     foundry: { img: "icons/svg/sword.svg", folder: "Weaponmaster (Playtest)", rules: [
-      { ruleType: "changesAction", what: "actionLine", line: "Follow-Through: on Tier 2 or 3, @Effect[{{fx:Follow-Through (Boon)}}|who:targets|on:2,3]{1 Boon} and 1d4! more damage on your next [Weapon, Strike] Action this turn against this target (once per turn).", when: [{ or: FOLLOW_THROUGH.map(n => `action:name:${n}`) }] }
-    ], automation: "silver", automationNote: "a line with a button on Feint, Grab, Shove, Trip and every Weapon Technique (Tier 2 or 3): the Follow-Through Effect on you against that target, 1 Boon and 1d4! more on a Tier 2 or 3 of your next [Weapon, Strike] Action this turn, which ends it whoever it targets. By hand: once per turn." }
+      { ruleType: "changesAction", what: "actionLine", line: "Follow-Through: on Tier 2 or 3, 1 Boon and 1d4! more damage on your next [Weapon, Strike] Action this turn against this target (once per turn).", when: [{ or: ROLLED.map(n => `action:name:${n}`) }] },
+      { ruleType: "changesAction", what: "actionLine", line: "Follow-Through: on Tier 2 or 3, @Effect[{{fx:Follow-Through (Boon)}}|who:targets|on:2,3]{1 Boon} and 1d4! more damage on your next [Weapon, Strike] Action this turn against this target (once per turn).", when: ["action:name:hammer-then-beak"] },
+      { ruleType: "atMoment", moment: "actionRoll", does: "givesEffect", effect: { uuid: "{{fx:Follow-Through (Boon)}}", name: "Follow-Through (Boon)" }, against: "target", oncePer: "turn", when: [{ or: ROLLED.map(n => `action:name:${n}`) }, { atLeast: ["action:tier", 2] }, "user:is:self"] }
+    ], automation: "gold", automationNote: "a Tier 2 or 3 on Feint, Grab, Shove, Trip or a Weapon Technique that rolls gives you the Follow-Through Effect against that target, once a turn in an encounter: 1 Boon and 1d4! more on a Tier 2 or 3 of your next [Weapon, Strike] Action this turn, which ends it whoever it targets. Hammer Then Beak has a button for it." }
   },
   {
     name: "Weaponmaster's Basic Attack",
@@ -239,8 +242,8 @@ export const PARTY1_CARDS = [
       { label: "Effect", text: "Extend everything that [Witch] Action applied to the target by **1 round**. Each application can be extended only once. If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal)." }
     ],
     // v0.0.867 (E8): the button extends a condition or effect one of the Witch's [Witch] Actions gave the target (extend.mjs); the extension ends when she loses Line of Effect
-    foundry: { img: "icons/svg/daze.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "the button extends by 1 round every condition and effect that one of your [Witch] Actions gave the target and that lasts a number of rounds (it asks which Action when there are several); if you lose Line of Effect to it, the extra round comes off again; what it has extended once it doesn't extend again (v0.0.940).",
-      version: { sub: [["Extend everything that", "@Extend[witch|rounds:1|loe:yes|once:yes]{Extend} everything that"]] } }
+    foundry: { img: "icons/svg/daze.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "on use it extends by 1 round every condition and effect that one of your [Witch] Actions gave the target and that lasts a number of rounds (it asks which Action when there are several); if you lose Line of Effect to it, the extra round comes off again; what it has extended once it doesn't extend again (v0.0.940). The card keeps the button to press again.",
+      version: { sub: [["Extend everything that", "@Extend[witch|rounds:1|loe:yes|once:yes|onuse]{Extend} everything that"]] } }
   },
   {
     name: "Feed on Misery",

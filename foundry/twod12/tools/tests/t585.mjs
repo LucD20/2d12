@@ -59,7 +59,7 @@ check("the whole group is extended", /for \(const fx of group\.list\)/.test(ex))
 
 console.log("--- 3. Hold the Hex");
 const hh = JSON.parse(fs.readFileSync(new URL("packs/_source/actions/hold-the-hex.action.json", ROOTURL), "utf8"));
-check("its Effect is the button", /^@Extend\[witch\|rounds:1\|loe:yes\|once:yes\]\{Extend\} everything that \[Witch\] Action applied to the target by 1 round\. Each application can be extended only once\. If you lose Line of Effect/.test(hh.system.versions[0].effects), hh.system.versions[0].effects);
+check("its Effect is the button", /^@Extend\[witch\|rounds:1\|loe:yes\|once:yes\|onuse\]\{Extend\} everything that \[Witch\] Action applied to the target by 1 round\. Each application can be extended only once\. If you lose Line of Effect/.test(hh.system.versions[0].effects), hh.system.versions[0].effects);
 check("gold", hh.system.automation === "gold");
 
 console.log(fails ? `${fails} failed` : "all ok");

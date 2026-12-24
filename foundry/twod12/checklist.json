@@ -483,6 +483,25 @@
      "do": "A fight with a **Wolf** on its turn. Difficult Terrain on two squares diagonal to it. Advance through both squares and on, 7 squares in all, with an odd number of diagonals. Note the squares left. Open its report, press Move back, then walk the same way. Place an area over a token and point at that token.",
      "expect": "The movement uses exactly 7. The same 7, with no second Advance. Move back shows only in the open report. The area's tooltip shows.",
      "rev": 1
+    },
+    {
+     "id": "n971-follow-through",
+     "v": "v0.0.971",
+     "title": "Follow-Through by itself",
+     "setup": "A fight with a new **Thaugrim (level 1)** and an **Orc Warrior** next to him, on his turn.",
+     "steps": [
+      {
+       "do": "Trip the orc until a Tier 2 or 3.",
+       "expect": "Thaugrim gets Follow-Through with no button pressed. The card says \"Follow-Through\" beside the orc's name."
+      },
+      {
+       "do": "Use Basic Attack on the orc.",
+       "expect": "The window counts 1 Boon from Follow-Through."
+      }
+     ],
+     "do": "A fight with a new **Thaugrim (level 1)** and an **Orc Warrior** next to him, on his turn. Trip the orc until a Tier 2 or 3. Use Basic Attack on the orc.",
+     "expect": "Thaugrim gets Follow-Through with no button pressed. The card says \"Follow-Through\" beside the orc's name. The window counts 1 Boon from Follow-Through.",
+     "rev": 1
     }
    ],
    "setup": "A scene with a Difficult Terrain region at least 2 squares deep. On it: **Tirza (level 1)**, **Sylwen (level 1)** and an **Ash Acolyte**. Start the combat."

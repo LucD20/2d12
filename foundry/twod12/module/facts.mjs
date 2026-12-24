@@ -63,7 +63,7 @@ export const actionSlugOf = item => {
 /** A slug back to the config's key, or "" when the family has none. */
 export const toKey = (family, slug) => slugTable(family)?.toKey.get(slug) ?? "";
 /** The book's name of a slug ("two-handed" -> "Two-handed"); an unknown slug: its words capitalized. */
-export const slugLabel = (family, slug) => slugTable(family)?.label.get(slug) ?? String(slug ?? "").split("-").map(w => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(" ");
+export const slugLabel = (family, slug) => slugTable(family)?.label.get(slug) ?? String(slug ?? "").split("-").map(w => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(" ").replace(/ S(?= |$)/g, "'s");   // v0.0.971: "raven-s-beak" is Raven's Beak
 
 /* ------------------------------------------------------------------ subjects, points, the registry */
 export const SUBJECTS = ["self", "target", "user", "origin", "action", "source", "roll", "weapon", "damage", "cause", "applied"];   // v0.0.772: applied, the Effect being put on
