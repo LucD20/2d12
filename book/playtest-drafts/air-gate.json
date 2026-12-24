@@ -34,7 +34,7 @@
     },
     {
      "label": "Tier 3",
-     "text": "[V] 1d10! El; one other enemy of your choice within 2 sq. of the target takes [V] 1d4! El (Line of Effect from the target)."
+     "text": "[V] 1d10! El; one other enemy of your choice within 2 sq. of the target, that the target has Line of Effect to (you don't need it), takes [V] 1d4! El. The spark has no roll and no Tier."
     },
     {
      "label": "Critical",
@@ -55,7 +55,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "While your **Air Gate** is active, when an enemy damages you with a [Melee, Strike] Action, it takes [V] 2 El."
+     "text": "While your **Air Gate** is active, when an enemy damages you with a [Melee, Strike] Action, it takes [V] 2 El (once per Action)."
     }
    ]
   },
@@ -98,7 +98,11 @@
     },
     {
      "label": "Effect",
-     "text": "You can Push each willing ally in the Area 5. Move enemies and allies in one order, the farthest from you first. Then you Evade 5 in a straight line, even if your Speed is lower."
+     "text": "Each willing ally in the Area is Pushed 5 (an Immobilized ally isn't moved). Then you Evade 5 along the Line's middle row, even if your Speed is lower."
+    },
+    {
+     "label": "Special",
+     "text": "After all the Saves, move enemies and allies one at a time, the farthest from you first, counted before anyone moves; you choose between equals. You can use this Action with no enemy in the Area."
     }
    ]
   },
@@ -117,15 +121,11 @@
     "spell"
    ],
    "area": "1 Emanation",
-   "target": "All other creatures in the Area",
+   "target": "All other creatures in the Area whose SR is at most 3",
    "body": [
     {
-     "label": "Requirement",
-     "text": "Each target's SR is at most 3."
-    },
-    {
      "label": "Effect",
-     "text": "Choose clockwise or counterclockwise. Reposition 2 each target that way, through the squares adjacent to you. They move together, one square at a time."
+     "text": "Choose clockwise or counterclockwise. Reposition 2 each target that way, all at the same moment, each step to the next square around you. A target that can't take a step stops, and so does each target directly behind one that stopped."
     }
    ],
    "overcast": {

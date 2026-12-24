@@ -95,3 +95,13 @@ His words: "I think we can just write 5x3 right? And remove the 'it is aimed nse
 - **The Line's width:** "A Line can have a width, always an odd number: a **Line 5x3** is 5 long and 3 wide. At each step it also covers the squares beside that step's square, the same number on each side, across the Line's longer direction (on an exact diagonal, you choose which). Each row stops at the first square it can't enter." Counted: a Line 5x3 is 15 squares straight, 12 at a slope of 2 to 1, 9 on an exact diagonal.
 - **Gale Road** says only "Pushed 5 / 3 / 1". "In the direction the Line is aimed" breaks Pushed's 45° cone for one square of some slopes; the cone already lets you send everyone the same way.
 - **Pinwheel** is a Reposition 2. So it can't move a creature into Hazardous Terrain it isn't in, it stops at an obstacle with no damage, and Steadiness below 0 adds nothing. Its limit is SR 3: a larger creature doesn't fit the ring.
+
+## The third audit (a new Fable reader, 2026-12-24; Lucas: "Rules wise and ambiguous")
+
+The cards' text now is `book/playtest-drafts/air-gate.json`; it replaces every wording above.
+
+- **The Line's width:** "A Line can have a width, always an odd number: a **Line 5x3** is a Line 5 that is 3 squares wide. Its middle row is the Line. At each step it also covers the squares beside that step's square, the same number on each side: north and south of it if the Line runs more east to west, east and west of it if it runs more north to south (on an exact diagonal, choose before rolling). Each of the rows along the Line stops on its own at the first square it can't enter. With a Distance, only the middle row counts for the half that must be within it."
+- **Pinwheel:** its Requirement made the spell unusable beside one larger creature; now the Target line leaves that creature out. The card says who stops when someone is stuck. Checked by script: 20,974 rings, never two creatures on one square, and a full ring turns.
+- **Gale Road:** the order, the ties, the Evade's direction, an Immobilized ally, and its use with no enemy are written. The last three are Claude's choices.
+- **Thunderhead:** once per Action (a Strike's own Collision is a separate instance of damage).
+- **The second spell:** Thunder Follows needs four more sentences (its DC, Line of Effect later, its duration, a target already dead) and Lightning Rod more still. Eye of the Storm needs no new rule. Claude's pick moves to Eye of the Storm.
