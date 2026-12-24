@@ -60,22 +60,18 @@ export function scoreBand(score) {
 /** The book's rounding (its table: 3 Standards 37 for 37.5, 4 Standards 62 for 62.5): to the nearest whole number, a half down. */
 const roundScore = x => Math.round(Math.round(x * 1e9) / 1e9);   // plain rounding (Chapter 14's table: 37.5 -> 38)
 /**
- * The Encounter Score (Ch. 14): each enemy's CV in hundreds (Standard 1, Elite 2, Grunt 0.5, Minion 0.3); past one Minion a PC, each further
- * Minion counts half its CV (0.15 for a Minion of CV 30: more of them die before they act). T = their sum, Q = the sum of their squares, N = the PCs:
- * Score = (T² + Q) ÷ (2 × N²) × 100. cvs: each enemy's CV as the system stores it (30 / 50 / 100 / 200), or { cv, minion } (a bare number of 30 is
- * a Minion); the Minions counted whole are the ones of the highest CV. Returns { score (whole, rounded), raw, band, cls, T, Q, n (the
+ * The Encounter Score (Ch. 14): each enemy's CV in hundreds (Standard 1, Elite 2, Grunt 0.5, Minion 0.3; every Minion counts whole
+ * since v0.0.969, Lucas 2026-12-24). T = their sum, Q = the sum of their squares, N = the PCs:
+ * Score = (T² + Q) ÷ (2 × N²) × 100. cvs: each enemy's CV as the system stores it (30 / 50 / 100 / 200), or { cv }. Returns { score (whole, rounded), raw, band, cls, T, Q, n (the
  * PCs), enemies }, or null with no PCs or no enemies.
  */
 export function encounterScore(cvs, nPcs) {
   const n = Math.max(0, Math.trunc(Number(nPcs)) || 0);
-  const list = (cvs ?? []).map(x => (x && typeof x === "object" ? { cv: Number(x.cv) || 0, minion: x.minion ?? Number(x.cv) === 30 } : { cv: Number(x) || 0, minion: Number(x) === 30 }))
-    .filter(x => x.cv > 0);
-  if (!n || !list.length) return null;
-  const units = list.filter(x => !x.minion).map(x => x.cv / 100);
-  list.filter(x => x.minion).sort((a, b) => b.cv - a.cv).forEach((x, i) => units.push((i < n ? 1 : 0.5) * x.cv / 100));
+  const units = (cvs ?? []).map(x => (Number(x && typeof x === "object" ? x.cv : x) || 0) / 100).filter(u => u > 0);
+  if (!n || !units.length) return null;
   const T = units.reduce((s, u) => s + u, 0), Q = units.reduce((s, u) => s + u * u, 0), raw = (T * T + Q) / (2 * n * n) * 100;
   const score = roundScore(raw), band = scoreBand(score);
-  return { score, raw, band: band.label, cls: band.cls, T, Q, n, enemies: list.length };
+  return { score, raw, band: band.label, cls: band.cls, T, Q, n, enemies: units.length };
 }
 // The Elite Escalation ladder (ELITE_RUNGS, ELITE_RUNGS_LADDER, eliteFirstAttackBoons, eliteRoundSpecials, eliteEncounterBack): removed by the cleanup
 // audit (2026-11-26, Lucas: "Remove the Default ladder"); the SIM keeps its frozen copy (book/ruler/sim/tables.mjs).

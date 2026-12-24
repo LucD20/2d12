@@ -17,18 +17,12 @@ const rankOf = (cv, minion) => (minion || cv <= 35 ? "minion" : cv <= 70 ? "grun
 export function buildEncounterSummary(entries = [], nPcs = 4) {
   const n = Math.max(1, Math.trunc(Number(nPcs)) || 4);
   const cvs = [];
-  let minionCount = 0;
   for (const e of entries) {
     const qty = Math.max(0, Math.trunc(Number(e.qty)) || 0);
-    for (let i = 0; i < qty; i++) {
-      const minion = e.minion ?? Number(e.cv) === 30;
-      if (minion) minionCount++;
-      cvs.push({ cv: Number(e.cv) || 0, minion });
-    }
+    for (let i = 0; i < qty; i++) cvs.push(Number(e.cv) || 0);
   }
   const sc = encounterScore(cvs, n);
-  const halfPriceMinions = Math.max(0, minionCount - n);
-  return { n, totalEnemies: cvs.length, minionCount, halfPriceMinions, score: sc };
+  return { n, totalEnemies: cvs.length, score: sc };
 }
 
 /** Pure: map an Encounter Score onto the 4 equal-width meter bands (Easy 0–25 -> 0–25%, Normal 25–45 -> 25–50%, Hard 45–55 -> 50–75%, Deadly 55–85+ -> 75–100%). */
@@ -68,7 +62,7 @@ export class EncounterBuilderWindow extends (ApplicationV2 ?? class {}) {
       <div class="eb-score">
         <span class="eb-num">${sc ? sc.score : "&mdash;"}</span>
         ${sc ? `<span class="eb-band is-${esc(sc.cls)}">${esc(sc.band)}</span>` : `<span class="eb-empty-note">No enemies yet.</span>`}
-        ${sc ? `<span class="eb-meta">T (the CVs added up) ${sc.T.toFixed(2)} &middot; Q (their squares added up) ${sc.Q.toFixed(2)}${sum.halfPriceMinions ? ` &middot; ${sum.halfPriceMinions} half-price Minion${sum.halfPriceMinions === 1 ? "" : "s"}` : ""}</span>` : ""}
+        ${sc ? `<span class="eb-meta">T (the CVs added up) ${sc.T.toFixed(2)} &middot; Q (their squares added up) ${sc.Q.toFixed(2)}</span>` : ""}
       </div>
       <div class="eb-party">
         <span>PCs</span>

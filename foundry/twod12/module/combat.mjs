@@ -645,7 +645,7 @@ export function encounterScoreOf(combat) {
     if (a.type === "character") { if (a.hasPlayerOwner || disp === FRIENDLY) pcs++; continue; }
     if (a.type !== "npc" || disp === FRIENDLY) continue;
     const s = a.system ?? {}, rank = TWOD12.npcRoles[s.role] ? s.role : "standard";
-    cvs.push({ cv: Number(s.cv) > 0 ? Number(s.cv) : TWOD12.npcRoles[rank].cv[0], minion: rank === "minion" });
+    cvs.push(Number(s.cv) > 0 ? Number(s.cv) : TWOD12.npcRoles[rank].cv[0]);
   }
   return encounterScore(cvs, pcs);
 }

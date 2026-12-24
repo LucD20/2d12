@@ -1,6 +1,6 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t350.mjs)
 // v0.0.600 (foundry-backlog.md, THE ENCOUNTER SCORE; book, Chapter 14, "The Encounter Score"): the score as a pure function (roundrules.mjs
-// encounterScore, scoreBand), the book's table for four PCs, the Minion rule (past one a PC, each further Minion counts 0.15), the bands' edges;
+// encounterScore, scoreBand), the book's table for four PCs, every Minion at its whole CV (v0.0.969), the bands' edges;
 // then the GM's line in the combat tracker (combat.mjs encounterScoreOf and, since v0.0.963, trackerview.mjs) and the NPC Builder's CV tooltip.
 const ROOTURL = new URL("../../", import.meta.url).href;
 const handlers = {};
@@ -27,17 +27,16 @@ console.log("4 Standards against 5 PCs (the book: Normal, 40):", R.encounterScor
 const ex = R.encounterScore([S, S, S, G, G], 4), ex2 = R.encounterScore([S, S, S], 4);
 console.log("the book's example (3 Orc Warriors and 2 Grave Wisps: T 4, Q 3.5, 61 Deadly; without the wisps: 38):", ex.T, ex.Q, ex.score, ex.band, "|", ex2.score, ex2.band);
 
-console.log("\nMinions (past one a PC, each further Minion 0.15):");
+console.log("\nMinions (each at its whole CV, v0.0.969):");
 show("  4 Minions (each 0.3)", of(4, M));
-show("  5 Minions (the fifth 0.15)", of(5, M));
+show("  5 Minions", of(5, M));
 const m8 = show("  8 Minions alone", of(8, M)), m12 = show("  12 Minions alone", of(12, M));
-console.log("  8 Minions: T = 4 x 0.3 + 4 x 0.15 = 1.8, Q = 0.45:", +m8.T.toFixed(2) === 1.8 && +m8.Q.toFixed(4) === 0.45, "| 12 Minions: T 2.4:", +m12.T.toFixed(2) === 2.4);
-// The book's prose says "about 10" and "about 16": those are the dice model's (book/bestiary-design.md, the budget's decision 3), not the formula's (11.5 and 19.7)
+console.log("  the book: 8 Minions 20 Easy, 12 Minions 44 Normal:", m8.score === 20 && m8.band === "Easy", m12.score === 44 && m12.band === "Normal", "| T 2.4 and 3.6:", +m8.T.toFixed(2) === 2.4 && +m12.T.toFixed(2) === 3.6);
 show("  3 Standards and 6 Minions", [...of(3, S), ...of(6, M)]);
-show("  2 Minions against 1 PC (the second 0.15)", of(2, M), 1);
-console.log("  a Minion flagged by its rank, at another CV (35: the first 0.35, the next 0.175):", +R.encounterScore([{ cv: 35, minion: true }, { cv: 35, minion: true }], 1).T.toFixed(3));
-console.log("  a 30 that isn't a Minion counts whole:", +R.encounterScore([{ cv: 30, minion: false }, { cv: 30, minion: false }], 1).T.toFixed(3));
-console.log("  the Minions counted whole are the ones of the highest CV:", +R.encounterScore([{ cv: 20, minion: true }, { cv: 40, minion: true }], 1).T.toFixed(3));
+show("  2 Minions against 1 PC", of(2, M), 1);
+console.log("  two Minions of CV 35 (T 0.7):", +R.encounterScore([{ cv: 35, minion: true }, { cv: 35, minion: true }], 1).T.toFixed(3));
+console.log("  a 30 that isn't a Minion counts the same:", +R.encounterScore([{ cv: 30, minion: false }, { cv: 30, minion: false }], 1).T.toFixed(3));
+console.log("  Minions of CV 20 and 40 (T 0.6):", +R.encounterScore([{ cv: 20, minion: true }, { cv: 40, minion: true }], 1).T.toFixed(3));
 
 console.log("\nThe bands at their edges:", [0, 25, 25.01, 26, 37, 45, 46, 55, 56, 75, 120].map(s => `${s} ${R.scoreBand(s).label}`).join(" · "));
 console.log("classes:", ["Easy", "Normal", "Hard", "Deadly"].map((l, i) => `${l} ${R.scoreBand([10, 30, 50, 60][i]).cls}`).join(" · "));
@@ -61,7 +60,7 @@ console.log("the wisps removed:", C.encounterScoreOf(combatOf([...pcs, ...orcs])
 const ally = cmb("f", actor("guard", "npc", { role: "standard", cv: 100 }), 1), neutral = cmb("n", actor("bear", "npc", { role: "grunt", cv: 50 }), 0);
 console.log("a Friendly NPC isn't an enemy; a Neutral one is:", C.encounterScoreOf(combatOf([...pcs, ...orcs, ally])).score, C.encounterScoreOf(combatOf([...pcs, ...orcs, neutral])).score);
 const noCv = cmb("x", actor("old", "npc", { role: "elite" }), -1), goblins = [0, 1, 2, 3, 4].map(i => cmb(`g${i}`, actor("gob", "npc", { role: "minion", cv: 30 }), -1));
-console.log("no stored CV: its rank's (an Elite, 200):", C.encounterScoreOf(combatOf([...pcs, noCv])).T, "| five Minions of a squad, each its own combatant (T 1.35):", +C.encounterScoreOf(combatOf([...pcs, ...goblins])).T.toFixed(2));
+console.log("no stored CV: its rank's (an Elite, 200):", C.encounterScoreOf(combatOf([...pcs, noCv])).T, "| five Minions of a squad, each its own combatant (T 1.5):", +C.encounterScoreOf(combatOf([...pcs, ...goblins])).T.toFixed(2));
 const unowned = cmb("u", actor("pcX", "character", {}, false), 1), hostilePc = cmb("h", actor("pcY", "character", {}, false), -1);
 console.log("a character on the Friendly side counts as a PC with no player; a hostile one with no player doesn't:", C.encounterScoreOf(combatOf([unowned, ...orcs])).n, C.encounterScoreOf(combatOf([unowned, hostilePc, ...orcs])).n);
 console.log("no PCs: none:", C.encounterScoreOf(combatOf([...orcs])), "| no enemies: none:", C.encounterScoreOf(combatOf([...pcs])));

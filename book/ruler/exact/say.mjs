@@ -148,7 +148,7 @@ export function lineup(names, src, { weapon = "Longsword", targets = 1, sheets =
     const c = sheets.get(`${name}|${weapon}`) ?? creature(name, src, { weapon }); sheets.set(`${name}|${weapon}`, c);
     const a = plainPlays(src.live, src.notes, weapon, { target: { ...TARGET, dc: c.ad } }).attack.rolls[0], again = { ...a, roll: { ...a.roll, doomed: true } }, i = seen[name] = (seen[name] ?? 0) + 1;
     const turn = c.turns.find(t => t.n === targets && t.where === "must move").damage, rank = !!NPC_RANKS[name], nets = c.once.filter(o => o.n === targets && o.where === "must move").map(o => o.net ?? 0);
-    return { name, cv: c.cv, minion: !!c.ticks, size: c.ticks ? c.ticks : 1000 + c.health, ...(c.ticks ? { ticks: c.ticks, squad: `${name} ${Math.ceil(i / 2)}` } : { health: c.health }), damage: turn, once: rank ? (name === "elite" ? c.turns.find(t => t.n === 1 && t.where === "must move").damage : 0) : Math.max(0, ...nets), turn: [a, again, again], initiative: rank ? mod : src.live.creatures[name].instinct ?? 0 };
+    return { name, cv: c.cv, size: c.ticks ? c.ticks : 1000 + c.health, ...(c.ticks ? { ticks: c.ticks, squad: `${name} ${Math.ceil(i / 2)}` } : { health: c.health }), damage: turn, once: rank ? (name === "elite" ? c.turns.find(t => t.n === 1 && t.where === "must move").damage : 0) : Math.max(0, ...nets), turn: [a, again, again], initiative: rank ? mod : src.live.creatures[name].instinct ?? 0 };
   });
 }
 const rollsOf = list => [...new Map(list.map((e, i) => [e.squad ?? i, e.initiative])).values()];
@@ -157,7 +157,7 @@ export function taken(list, { pcs = 4, health = PC_HEALTH, next = false, mod = 1
   const share = l => count({ pcs, first, next, enemies: l }).damage / (pcs * health), up = [...list].sort((a, b) => a.size - b.size);
   return { small: share(up), big: share([...up].reverse()), first, mean: () => { const all = orders(up.map(e => e.name)); return all.length > 720 ? null : all.reduce((s, o) => s + share(o.map(i => up[i])), 0) / all.length; } };
 }
-const p0 = x => `${Math.round(x * 100)}`, both = t => (p0(t.small) === p0(t.big) ? p0(t.small) : `${p0(t.small)} to ${p0(t.big)}`), scoreOf = (list, pcs) => encounterScore(list.map(e => ({ cv: e.cv, minion: e.minion })), pcs);
+const p0 = x => `${Math.round(x * 100)}`, both = t => (p0(t.small) === p0(t.big) ? p0(t.small) : `${p0(t.small)} to ${p0(t.big)}`), scoreOf = (list, pcs) => encounterScore(list.map(e => e.cv), pcs);
 const RULES = "**Counted:** whole turns, overkill, a Minion's ticks and squads, Initiative, an Elite's Encounter Action. **Left out:** PCs who go Down (so a high number is too low), the map, Reactions, healing, Guard, Resistances and riders. Both sides deal raw dice and always have someone to strike.";
 export function sayLineups({ text = "", pcs = 4, health = PC_HEALTH } = {}) {
   const src = sources(), sheets = new Map(), at = (names, weapon, x = {}, y = {}) => taken(lineup(names, src, { weapon, sheets, ...x }), { pcs, health, ...y });

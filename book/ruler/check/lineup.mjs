@@ -65,8 +65,8 @@ cases.forEach((c, i) => {
 
 /* ---- 3. the line-ups */
 const sheets = new Map();
-for (const [text, score] of BOOK_LINEUPS) { const l = lineup(readLineup(text, src.live), src, { sheets }), s = encounterScore(l.map(e => ({ cv: e.cv, minion: e.minion })), 4); if (s.score !== score) miss(`${text}: the score is ${s.score}, the book says ${score}`); }
-for (const [n, score] of [[8, 12], [12, 20]]) is(`${n} Minions: the score`, encounterScore(lineup(Array(n).fill("minion"), src, { sheets }).map(e => ({ cv: e.cv, minion: e.minion })), 4).score, score);
+for (const [text, score] of BOOK_LINEUPS) { const l = lineup(readLineup(text, src.live), src, { sheets }), s = encounterScore(l.map(e => e.cv), 4); if (s.score !== score) miss(`${text}: the score is ${s.score}, the book says ${score}`); }
+for (const [n, score] of [[8, 20], [12, 44]]) is(`${n} Minions: the score`, encounterScore(lineup(Array(n).fill("minion"), src, { sheets }).map(e => e.cv), 4).score, score);
 for (const [text, [small, big]] of Object.entries(file.lineups)) { const t = taken(lineup(readLineup(text, src.live), src, { sheets })); is(`${text}, smallest first`, t.small, small, 0.0051); is(`${text}, biggest first`, t.big, big, 0.0051); if (/^1 .*grunt/.test(text) && quick) continue; const mid = t.mean(); if (mid < Math.min(t.small, t.big) - 1e-9 || mid > Math.max(t.small, t.big) + 1e-9) miss(`${text}: the mean of every order is outside the two`); }
 {
   const l = lineup(["elite", "minion", "minion", "minion"], src, { sheets }), [e, a, b, c] = l; is("an Elite's turn", e.damage, 20.30, 0.005); is("its Encounter Action, a turn more", e.once, 20.30, 0.005); if (a.squad !== b.squad || b.squad === c.squad || e.squad) miss("squads of 2");

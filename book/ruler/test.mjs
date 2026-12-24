@@ -24,8 +24,9 @@ assert.equal(stdHighHp.cv, 110);  // round5(100 * 1.12 = 112 -> 110)
 const minion = buildNpc({ rank: "minion" });
 assert.equal(minion.ticks, 3);
 assert.equal(minion.cv, 30);
+assert.deepEqual(["standard", "elite"].map(rank => buildNpc({ rank }).dmgPerFight), [26, 58]);   // Chapter 14, "Pricing what a creature adds"
 
-const withExtra = buildNpc({ rank: "standard", extraDmg: 42 });   // sqrt(2) * 100 ≈ 141.4 -> 140
+const withExtra = buildNpc({ rank: "standard", extraDmg: 26 });   // as much again: sqrt(2) * 100 ≈ 141.4 -> 140
 assert.equal(withExtra.cv, 140);
 
 assert.equal(riderValue("prone", { chance: 0.5 }), 2);

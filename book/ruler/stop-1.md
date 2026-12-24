@@ -1,6 +1,6 @@
 # Stop 1: what the numbers say, and what is Lucas's to decide
 
-**2026-12-24, after pack 5.** Nothing here is applied. Every number comes from `cli.mjs lineup`, `creature` or `facts`. The count: four PCs of 45.5 Health making only Basic Attacks, against each rank's default, raw dice on both sides, no map, nobody goes Down.
+**2026-12-24, after pack 5. Lucas: "Apply all three":** sections 1, 3 and 4 are in Chapter 14, and 3 is in Foundry v0.0.969. "Score today" in section 3 is the old one. Every number comes from `cli.mjs lineup`, `creature` or `facts`. The count: four PCs of 45.5 Health making only Basic Attacks, against each rank's default, raw dice on both sides, no map, nobody goes Down.
 
 ## 1. The Encounter Score holds, for a party that hits like Longswords
 
@@ -27,7 +27,7 @@ The score counts them 0.15 each (Lucas, 2026-12-01). That came from an older mod
 | 8 | 12 | 20 | 24 |
 | 12 | 20 | 44 | 45 |
 
-A party with Areas does better: in the logs a PC's Area catches 1.6 creatures. No logged fight has more than three Minions, so his table hasn't tested this. **Recommended:** 0.3 for every Minion, one rule fewer.
+In mixed fights 0.3 fits too: a Standard and 8 Minions 41 (the count 41 to 43; 0.15 gave 29), an Elite and 6 Minions 59 (47 to 60), 3 Standards and 6 Minions 83 (76 to 81). A party with Areas does better: in the logs a PC's Area catches 1.6 creatures. No logged fight has more than three Minions, so his table hasn't tested this. **Recommended:** 0.3 for every Minion, one rule fewer.
 
 ## 4. "Damage in a fight" is too high for a Standard
 

@@ -10,7 +10,7 @@
 //   node book/ruler/cli.mjs lineup ["Ash Priest, 2 wolf"] [--pcs 4] [--health 45.5]   (what a fight takes from the party; no line-up: the book's twelve)
 //   node book/ruler/cli.mjs facts   (what Lucas's logs say, beside the Ruler)
 //   node book/ruler/cli.mjs npc --rank standard [--hp mod] [--dmg mod] [--def mod] [--mod mod] [--speed 5] [--extra-dmg 0] [--extra-hp 0]
-//   node book/ruler/cli.mjs encounter [--pcs 4] <cv1> <cv2> ...   (a Minion: its CV with an m, e.g. 30m or 40m)
+//   node book/ruler/cli.mjs encounter [--pcs 4] <cv1> <cv2> ...
 
 import fs from "node:fs";
 import process from "node:process";
@@ -140,6 +140,6 @@ else {
   console.log("  node book/ruler/cli.mjs lineup [\"3 standard, 2 grunt\"] [--pcs 4] [--health 45.5]");
   console.log("  node book/ruler/cli.mjs facts");
   console.log("  node book/ruler/cli.mjs npc --rank standard [--hp mod] [--dmg mod] [--def mod] [--mod mod] [--speed 5]");
-  console.log("  node book/ruler/cli.mjs encounter [--pcs 4] <cv1> <cv2> ... (a Minion: 30m, 40m)");
+  console.log("  node book/ruler/cli.mjs encounter [--pcs 4] <cv1> <cv2> ...");
   console.log("  node book/ruler/cli.mjs analyze <log1.json> [log2 ...] [--fight 1] [--cvs 100,100,100] [--pcs 4]");
 }

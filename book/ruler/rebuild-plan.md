@@ -1,6 +1,6 @@
 # The Ruler and the SIM: the rebuild plan
 
-**Status: under way. Packs 1 to 5 are built (2026-12-24); Stop 1 (`stop-1.md`) is Lucas's.** Merged from two plans written blind (Fable, Opus) and two critics, then checked once more (Opus). The evidence: `book/research/ruler-and-sim.md` and the eight raw notes it lists. Where a raw note and this plan disagree, this plan is later.
+**Status: under way. Packs 1 to 5 are built (2026-12-24); Stop 1's three changes are applied (`stop-1.md`; Lucas: "Apply all three").** Merged from two plans written blind (Fable, Opus) and two critics, then checked once more (Opus). The evidence: `book/research/ruler-and-sim.md` and the eight raw notes it lists. Where a raw note and this plan disagree, this plan is later.
 
 Lucas, 2026-12-23: "I want to make this right [...] this is a math problem and one small wrong thing can likely break more than we realize".
 

@@ -10,8 +10,8 @@ export { encounterScore, scoreBand, ENCOUNTER_BANDS, MINION_TICKS };
 export const RANKS = {
   minion:   { label: "Minion",   cv: 30,  ap: 3, hp: null, ticks: MINION_TICKS, dmgPerFight: 7,  dmgPerTurn: 7,   def: 13, mod: 2 },
   grunt:    { label: "Grunt",    cv: 50,  ap: 3, hp: 24,   ticks: null,         dmgPerFight: 21, dmgPerTurn: 8.5, def: 13, mod: 2 },
-  standard: { label: "Standard", cv: 100, ap: 4, hp: 50,   ticks: null,         dmgPerFight: 42, dmgPerTurn: 17,  def: 13, mod: 2 },
-  elite:    { label: "Elite",    cv: 200, ap: 4, hp: 99,   ticks: null,         dmgPerFight: 85, dmgPerTurn: 17,  def: 13, mod: 2 }
+  standard: { label: "Standard", cv: 100, ap: 4, hp: 50,   ticks: null,         dmgPerFight: 26, dmgPerTurn: 17,  def: 13, mod: 2 },
+  elite:    { label: "Elite",    cv: 200, ap: 4, hp: 99,   ticks: null,         dmgPerFight: 58, dmgPerTurn: 17,  def: 13, mod: 2 }
 };
 
 /** Chapter 14 three-step ratings (Low / Moderate / High). */

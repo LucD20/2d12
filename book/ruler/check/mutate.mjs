@@ -103,7 +103,7 @@ const KNOWN = [
   ["an Encounter Action every turn", G, "any[i] * (e.once ?? 0)", "turns[i] * (e.once ?? 0)"],
   ["every Minion has its own place", G, "const k = e.squad ? `s${e.squad}` : `#${i}`", "const k = `#${i}`"],
   ["a dead creature's side sends its next one", G, "if (!next) {", "if (next) {"],
-  ["a Minion counted as Health", Y, "minion: !!c.ticks, size", "minion: false, size"],
+  ["squads of three", Y, "Math.ceil(i / 2)", "Math.ceil(i / 3)"],
   ["the Elite's Encounter Action left out", Y, "name === \"elite\" ? c.turns", "name === \"elites\" ? c.turns"],
   ["lines Lucas took off still count", F, "filter(l => l && !l.off)", "filter(l => l)"],
   ["damage on another's turn counted as its own", F, "d.origin?.id === l.own?.id && ", ""],

@@ -6,6 +6,13 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n969-minions-whole · v0.0.969 · Every Minion counts its whole CV
+Setup: The Encounter Builder with 4 PCs.
+Do: Add 8 Goblin Sneaks.
+Expect: The score is 20, Easy, with no note about half-price Minions.
+Do: Make them 12.
+Expect: The score is 44, Normal.
+
 ### n968-heat-haze-save · v0.0.968 · Heat Haze asks for an Instinct Save
 Setup: **Ragde (level 1)** with his Fire Gate active and an **Orc Warrior** within 2 squares.
 Do: Use Heat Haze's 1 AP Version.

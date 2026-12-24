@@ -30,7 +30,7 @@ export function nbModel(s = {}, o = {}) {
     { k: "damage", label: "Damage", value: RATING_LABELS[ratingOf(rank, "damage", s.damageRating)], pct: pc(parts.damage), cells: RATING_KEYS.map((r, i) => ({ r, i, text: RATING_LABELS[r], on: ratingOf(rank, "damage", s.damageRating) === r })) },
     row("ad", "Armor Defense", x => x), row("wd", "Ward Defense", x => x), row("arms", "Arms Modifier", sg), row("power", "Power Modifier", sg), row("speed", "Speed", x => x)
   ];
-  const cv = int(s.cv) || int(s.cvComputed), fights = (FIGHT_COUNTS[rank] ?? []).map(n => { const e = encounterScore(Array.from({ length: n }, () => ({ cv, minion })), 4); return { n, score: e?.score ?? 0, band: e?.band ?? "" }; });
+  const cv = int(s.cv) || int(s.cvComputed), fights = (FIGHT_COUNTS[rank] ?? []).map(n => { const e = encounterScore(Array(n).fill(cv), 4); return { n, score: e?.score ?? 0, band: e?.band ?? "" }; });
   const at = s.attributesBase ?? s.attributes ?? {},   // E2: the typed numbers, not Riled's or Winded's
     sum = Object.keys(TWOD12.attributes).reduce((t, k) => t + int(at[k]), 0);
   const items = o.items ?? [], acts = items.filter(i => i.kind !== "feature");
