@@ -5,14 +5,15 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { grid, referee } from "./check.mjs";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url)), TMP = fs.mkdtempSync(path.join(os.tmpdir(), "ruler-mutate-"));
 const X = "book/ruler/exact/", M = "foundry/twod12/module/", P = "book/ruler/core/playtest.mjs";
 const CORE = [`${X}dist.mjs`, `${X}roll.mjs`, `${X}hit.mjs`, `${X}cases.mjs`, "book/ruler/check/check.mjs", "book/ruler/check/goldens.json", ...["calc", "roundrules", "config", "guard", "weaponrange", "util"].map(n => `${M}${n}.mjs`)];
-const text = Object.fromEntries([...CORE, P].map(f => [f, fs.readFileSync(ROOT + f, "utf8")]));
+const K = `${X}cards.mjs`, CARDS = [...["dist", "roll", "hit", "cards", "foundry", "report"].map(n => `${X}${n}.mjs`), `${X}notes.json`, "book/ruler/check/cards.mjs", "book/ruler/check/cards.json"];
+const text = Object.fromEntries([...CORE, ...CARDS, P].map(f => [f, fs.readFileSync(ROOT + f, "utf8")]));
 
 /* ---- the mistakes already seen: [what, file, the line, the broken line] */
 const KNOWN = [
@@ -41,7 +42,27 @@ const KNOWN = [
   ["an ally's hit counted as an enemy's", P, "? \"allies\" : \"enemies\"", "? \"enemies\" : \"enemies\""],
   ["self damage counted as an ally's", P, "if (d.origin.id === target.id) return \"self\";", ""],
   ["a correction counted as a hit", P, "if (d.manual) return \"hand\";", ""],
-  ["lines removed from the log still count", P, "(enc.log ?? []).filter(e => !e?.off)", "(enc.log ?? [])"]
+  ["lines removed from the log still count", P, "(enc.log ?? []).filter(e => !e?.off)", "(enc.log ?? [])"],
+  ["the ground's damage of a Tier left out", K, "if (tag === \"Template\" && p.htdamage)", "if (tag === \"Templates\" && p.htdamage)"],
+  ["a flat damage read as 0", K, ": m[5] ?? m[6];", ": m[5] ?? null;"],
+  ["the heat dice left out", K, "if (v.diceRule === \"heat\")", "if (v.diceRule === \"cold\")"],
+  ["\"up to three\" counted as one creature", K, "return n ?? 1;", "return 1;"],
+  ["an Area on any number of creatures is one", K, "!v.noArea) return Infinity;", "!v.noArea) return 1;"],
+  ["a [Split] card's Power mode against Armor (Rime Strike, 2026-12-24)", K, "uses = split ? split : t.has", "uses = t.has"],
+  ["the Critical row dropped", K, "if (/^\\[[VR]\\]/.test(row))", "if (false)"],
+  ["the Basic Attack of a Critical dropped", K, "if (tag === \"Use\") tiers.critUse", "if (tag === \"Used\") tiers.critUse"],
+  ["[Mod] on Tier 1 too", K, "if (adds && n >= 2", "if (adds && n >= 1"],
+  ["[Mod] left out of a Basic Attack", K, "const adds = !s.structure", "const adds = !!s.structure"],
+  ["Vicious left out", K, "traits.includes(\"vicious\")", "traits.includes(\"viciously\")"],
+  ["an Attribute DC taken as the Defense", K, "roll.kind === \"attribute\" ? 11 + target.save : target.dc", "target.dc"],
+  ["every spell on the low Modifier", K, "{ arms: k.low, power: k.high, either: false }", "{ arms: k.high, power: k.low, either: false }"],
+  ["a weapon that doesn't fit the card", K, "const own = live.weapons.find(w => w.techniques.includes(card.name));", "const own = null;"],
+  ["a reworded card keeps its old note", K, "note?.print !== words.print", "!note"],
+  ["an error in a card is swallowed", K, "out.errors.push(`${v.ap} AP", "void (`${v.ap} AP"],
+  ["words that speak of damage pass with no answer", `${X}notes.json`, "\"print\":\"0e832411c4\"", "\"print\":\"0000000000\""],
+  ["a live card dropped", `${X}foundry.mjs`, "i.flags?.twod12?.basic", "i.flags?.twod12?.weaponId"],
+  ["Features dropped", `${X}foundry.mjs`, "if ([\"action\", \"feature\", \"talent\"].includes(d.type))", "if ([\"action\", \"talent\"].includes(d.type))"],
+  ["the second creature of a bounce takes it all", K, "s += Math.ceil(x / 2) * p", "s += x * p"]
 ];
 
 /* ---- every constant, comparison and operator */
@@ -72,6 +93,10 @@ function caught(file, broken) {
     fs.cpSync(`${ROOT}book/ruler`, path.join(dir, "book/ruler"), { recursive: true, filter: s => !/ruler\/(sim|maps|rework|classes|catalogue)$/.test(s) });
     for (const l of ["book/cards", "book/rules-src", "foundry"]) fs.symlinkSync(ROOT + l, path.join(dir, l));
     put(P, broken); args = ["book/ruler/test.mjs"];
+  } else if (CARDS.includes(file) && !CORE.includes(file)) {   // the cards: on links to Foundry and to the book's files
+    for (const f of CARDS) put(f, f === file ? broken : text[f]);
+    for (const l of ["book/cards", "book/rules-src", "foundry"]) fs.symlinkSync(ROOT + l, path.join(dir, l));
+    args = ["book/ruler/check/cards.mjs", "--first", "--answers", path.join(TMP, "cards-answers.json")];
   } else {
     for (const f of CORE) put(f, f === file ? broken : text[f]);
     args = ["book/ruler/check/check.mjs", "--first", "--answers", path.join(TMP, "answers.json")];
@@ -89,10 +114,12 @@ async function runAll(list) {
 
 try {
   fs.writeFileSync(path.join(TMP, "answers.json"), JSON.stringify(referee(grid())));
+  const first = spawnSync(process.execPath, [`${ROOT}book/ruler/check/cards.mjs`, "--save-answers", path.join(TMP, "cards-answers.json")], { encoding: "utf8" });
+  if (first.status !== 0) throw new Error(`the cards' check fails before anything is broken: ${first.stdout}${first.stderr}`);
   // the unbroken copies must pass, or "caught" would mean nothing
-  for (const f of [`${X}dist.mjs`, P]) if (await caught(f, text[f])) throw new Error(`the unbroken copy fails its own check (${f})`);
+  for (const f of [`${X}dist.mjs`, P, K]) if (await caught(f, text[f])) throw new Error(`the unbroken copy fails its own check (${f})`);
   const known = KNOWN.map(([what, file, from, to]) => { if (text[file].split(from).length !== 2) throw new Error(`"${what}": its line is no longer in ${file} once`); return { what, file, broken: text[file].replace(from, () => to) }; });
-  const every = [`${X}dist.mjs`, `${X}roll.mjs`, `${X}hit.mjs`, `${M}calc.mjs`, `${M}roundrules.mjs`].flatMap(f => [...everyChange(f)]);
+  const every = [`${X}dist.mjs`, `${X}roll.mjs`, `${X}hit.mjs`, K, `${M}calc.mjs`, `${M}roundrules.mjs`].flatMap(f => [...everyChange(f)]);
   const missedKnown = await runAll(known), missed = await runAll(every), share = 1 - missed.length / every.length;
   console.log(`Mistakes already seen: ${known.length - missedKnown.length} of ${known.length} caught.`);
   for (const x of missedKnown) console.log(`  NOT CAUGHT: ${x.what}`);

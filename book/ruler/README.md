@@ -1,6 +1,6 @@
 # The 2d12 Ruler
 
-## The exact core (`exact/`, `check/`; pack 1 of `rebuild-plan.md`, 2026-12-24)
+## The exact core (`exact/`, `check/`; packs 1 and 2 of `rebuild-plan.md`, 2026-12-24)
 
 The new Ruler, built pack by pack; it replaces `core/` in pack 3. Whole distributions, never averages.
 
@@ -9,8 +9,19 @@ The new Ruler, built pack by pack; it replaces `core/` in pack 3. Whole distribu
 - **`exact/hit.mjs`**: one Action on one creature: Tiers, Critical row, Resistance, Weakness, Immunity, half, reductions, Guard, a Minion's ticks.
 - **`check/goldens.json`**: 16 values worked out by hand, each with the book's line and the arithmetic. A line the book no longer has fails the check.
 - **`check/referee.py`**: a second core in Python, written from `rules-src/` alone by an agent that never opened the JavaScript. **Keep it so:** whoever edits one must not copy from the other. If they disagree, stop; the book decides.
-- **After any change:** `node book/ruler/check/check.mjs` (a second), `node book/ruler/test.mjs`, and `node book/ruler/check/mutate.mjs` (20 seconds: it breaks copies of the code and counts what the checks notice; a mistake found later is added to its `KNOWN` list).
+- **After any change:** `node book/ruler/check/check.mjs` (a second), `node book/ruler/test.mjs`, and `node book/ruler/check/mutate.mjs` (a minute: it breaks copies of the code and counts what the checks notice; a mistake found later is added to its `KNOWN` list).
 - **`logs/`**: Lucas's fights, from his worlds.
+
+## The cards (`exact/cards.mjs`; pack 2, 2026-12-24)
+
+`node book/ruler/cli.mjs cards` prints what every live card deals, a line for each Version and state, then what each card gives that has no price, and the cards with none and why. It is made when asked and never kept in a file, so it can't be older than the cards.
+
+- **Options:** a name (`cards Smite`: its Tiers, odds and dice), `--who Paladin`, `--def 15`, `--save 3` (an Attribute: Saves and Attribute DCs), `--mod 1`, `--weapon Mattock`, `--draft file.json` (cards Foundry doesn't have yet), `--json`.
+- **`exact/foundry.mjs`** takes the cards from the documents Foundry builds. **`exact/cards.mjs`** prices one card. **`exact/report.mjs`** writes the report.
+- **`exact/notes.json`: a person's reading of the words no code can price,** tied to the wording. **After a card's text changes the report says "unread":** run `cards --unread`, read the words, then write the note again with the new `print`. Never copy the new print without reading. `needs` says what a price would take (`cards.mjs NEEDS`).
+- **`check/bookcards.py`**: the second reader, from the book's card files alone. The same rule as the referee: never copy between it and `exact/`.
+- **`check/cards.json`**: 42 cards by hand, the cards on one side only, the known errors.
+- **After any change to a card or to this code:** `node book/ruler/check/cards.mjs` (2 seconds).
 
 ## Live Deterministic Ruler (`core/` + `cli.mjs`, 2026-12-01)
 
@@ -18,16 +29,13 @@ Fast, exact math on today's finalized rules (4 AP end-of-turn, Doomed At-will St
 
 - **`core/dice.mjs`** — exact 2d12 Tier/Crit odds, closed-form exploding-die EV (`E[dN!] = (N+2)/2`, `+0.5/die`), `dE` Escalation 1–6, and repeat Strike decay.
 - **`core/bestiary.mjs`** — Chapter 14 3-rating (`Low / Moderate / High`) NPC stats, computed CV (the Ratings' percentages, added), extra-ability `√(1 + X/D)` pricing, condition-rider margins, and Encounter Score.
-- **`core/cards.mjs`** — evaluates all live Stage 0 Action & Spell cards directly from `book/cards/` (zero hardcoded card names). Mod +2, a Technique's own weapon else its class's (Paladin Longsword, Archer Hunting Bow, Scoundrel Dirk), Smite dice by Escalation; riders not counted.
-- **`core/weapons.mjs`** — [W] and [D] per Tier, read from Chapter 15's weapon tables (`N[W]` = N times that Tier's damage). A Critical is Tier 3 plus the card's Critical row (Chapter 1).
-- **The self-test (2026-12-11)** checks 13 card numbers worked out by hand (Basic Attack with each designed weapon, Smite, Quick Shots, Volley, Circling Shot, Fire Bolt, Word of Radiance). It doesn't catch every parser error: riders with dice and flat Tiers are read wrong until pack 2 (`rebuild-plan.md`, section 1).
+- **The old card pricer** (`core/cards.mjs`, `core/weapons.mjs`, `current-report.md`) is in `archive/ruler-old/cards-2026-12/`: it dropped cards and read some at 0. Don't use its numbers.
 - **`core/playtest.mjs`** — reads Foundry's Encounter Log JSON or stops with an error (since 2026-12-24; no Markdown reports). Health taken with its parts (enemies, their own side, themselves, no one named, corrections by hand), the Tiers rolled, exploding dice, the Encounter Score with `--cvs`.
 - **Commands:**
-  - `node book/ruler/cli.mjs card [name|--all] [--def 13] [--mod 2] [--esc 1] [--weapon Longsword]`
+  - `node book/ruler/cli.mjs cards [name]` (above)
   - `node book/ruler/cli.mjs npc --rank standard --hp high --dmg moderate [--speed 6]` (CV: the Ratings table's percentages added, Chapter 14)
   - `node book/ruler/cli.mjs encounter --pcs 4 100 100 100` (a Minion of another CV: `40m`)
   - `node book/ruler/cli.mjs analyze <log1.json> [log2 ...] [--fight 1] [--cvs 100,100,100] [--pcs 4]`
-  - `node book/ruler/cli.mjs report` (regenerates `book/ruler/current-report.md`)
   - `node book/ruler/test.mjs` (fast self-test)
   - `node book/ruler/weapon-worth.mjs [--mod 1]` (2026-12-18): each finished weapon's row and properties in one unit; the result: `book/cards/weapon-worth.md`
   - `node book/ruler/technique-worth.mjs [--mod 1]` (2026-12-18): each Weapon Technique against a Basic Attack with its weapon (the band, 10% to 35% more); the result: `book/cards/technique-worth.md`

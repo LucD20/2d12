@@ -53,7 +53,7 @@ One a session. Packs 1 to 5 touch no rule. Pack 1 changes one line of Foundry (a
 | # | Pack | What Lucas gets | Done when |
 |---|---|---|---|
 | 1 | **BUILT. The dice and one hit.** New core, the referee, hand-worked values, seeded errors; the analyzer reads JSON or stops with an error. The old core stays until pack 3 moves the two worth scripts | Correct odds and Saves; an analyzer that never invents a 0% | Tier odds for targets 3 to 34 in three states match the referee to 0.00001; Word of Radiance at Modifier +2 gives 7.79 / 7.40 / 7.04 at Save 0 / +1 / +2; every known error, put back, turns a test red; a made-up log with self damage, an ally's hit and a manual correction gives the right totals, each apart; the roll window opens with no delay he can notice |
-| 2 | **Every card.** The reader on Foundry's documents, states and several targets, draft cards, the comparison with the book, the report | One line a card, and the list of what isn't priced and why | Every live card is priced, marked "not priced (reason)" or an error; no silent zero; unread text is counted at the top. Hand-worked cards match: Barbed Javelin 5.32, Pitch Pot 5.94, Heartfire 10.95 / 13.84 / 16.73 at 1 / 2 / 3 stacks, Frays of Sleep 5.30 at Save +2. Each kind of card is also checked at Save 0, Modifier +1, Defense 11 and 15 |
+| 2 | **BUILT. Every card.** The reader on Foundry's documents, states and several targets, draft cards, the comparison with the book, the report | One line a card, and the list of what isn't priced and why | Every live card is priced, marked "not priced (reason)" or an error; no silent zero; unread text is counted at the top. Hand-worked cards match: Barbed Javelin 5.32, Pitch Pot 5.94, Heartfire 10.95 / 13.84 / 16.73 at 1 / 2 / 3 stacks, Frays of Sleep 5.30 at Save +2. Each kind of card is also checked at Save 0, Modifier +1, Defense 11 and 15 |
 | 3 | **The turn and the verdicts.** The weapon and Technique scripts moved over. Until pack 4, a rider uses its price of 2026-12-18, printed apart and marked "judgment" | "Is this card in its band?", ready for the Fighter | Longsword 25.18 and 30.28; a Standard 20.30 moving, 23.80 standing; a fourth Strike refused; the published damage columns reproduced |
 | 4 | **Creatures and Conditions** | A creature sheet beside its CV; Conditions priced at an easy, a normal and a Deadly fight | With a Longsword's real turn (one normal Strike, two Doomed), Health 50 takes 6.49 Strikes and three ticks 1.89. A lost AP gives 0 / 5.10 / 7.00 on the three turns. An Elite's Encounter Action is shown net of the 2 AP it replaces, at 1, 2 and 3 targets |
 | 5 | **Line-ups.** The fight count with whole turns, kill order and Initiative; roll facts from his logs | Any line-up, 3 to 6 PCs, beside the book's score | The book's 12 scores. Three Standards at a test value of 17 a turn: 33.7 with Longswords, 41.4 with Arming Swords, 50.5 with Hunting Bows (four PCs of 45.5 Health). PCs first 81.5 / 52.5 / 35.6% against 1, 4 and 8 rolls at equal Modifiers (ties go to them). Eight Minions in squads of 2, with no Strike on several targets: 22.7 |
@@ -70,6 +70,10 @@ If time runs short, cut from the bottom. Packs 1 to 5 stand without a SIM. Never
 ## 5. How a wrong number is stopped
 
 **Pack 1's result (2026-12-24):** the core and the referee agree on 286 cases to 0.00001, both give the 16 hand-worked values, all 26 mistakes already seen are caught, and so are 284 of 316 single changes to a constant, a comparison or an operator (90%). The 32 that pass were read: defaults the Ruler never uses, or changes that alter no number. The referee's list of unclear wordings is on the sheet in section 7.
+
+**Pack 2's result (2026-12-24):** all 190 live cards are read: 83 have a price, 106 a reason and what a price would need, and 1 is an error (Heat Haze: Foundry's document has no Save Attribute; `foundry/foundry-backlog.md`). None is unread. 42 card values worked out by hand match. A second reader in Python (`check/bookcards.py`), written from the book by an agent that never opened the JavaScript, gives the same 632 prices.
+
+**Broken on purpose, pack 2:** all 46 mistakes already seen are caught, and 580 of 642 single changes (90%); the survivors were read. The new checks found one real mistake before it counted: Rime Strike's Power mode was read against Armor, not Ward.
 
 - **Hand-worked values** show the book's line and the arithmetic, so Lucas can read them. They sit away from the middle (Save 0, Modifier +1, Defense 11 and 15), because +2 against Save +2 hid the flip.
 - **Seeded errors.** A script breaks a copy of the code in each way already seen, then changes constants and comparisons at random. At least 85% must be caught, and each survivor is read.
@@ -110,6 +114,9 @@ Pack 1 and pack 2 need none.
 - a [Save] Action: your own Boons cancel only your own Banes, not Banes on rolls against the target (both cores; at 2 and 2, the target's Tier 1 is 28% or 42%)
 - a [Save] Action: the limit of 4 is applied to your side first, then to the whole Save (matters only past 4 Banes)
 - the AP cap of a creature with 3 AP
+- Chapter 1 says a [Weapon] Tier with no [W] deals the weapon's pool and subtype. Binding Light and Get Under Its Skin write [R] Ho and [R] Ps on their Tier 1. Both readers take what the card prints; the rule may want "unless the card writes another"
+- Cheap Distraction, 3 AP: "and the target is Vulnerable 1" doesn't say if it comes before the roll, or on which Tiers
+- Rime Strike's Weapon mode uses [W] and Arms but has no Weapon trait, so by the letter Vicious and Puncture don't work with it; and [Split] has no entry in the rules
 
 **One sentence to fix with his yes:** Chapter 2 says a repeated At-will takes "1 Bane"; the Glossary and Foundry add 1 a use (the third use has 2).
 

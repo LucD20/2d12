@@ -3,8 +3,6 @@
 import assert from "node:assert/strict";
 import { dieStats, formulaStats, rollOdds, expectedVersionDamage, strikeRepeatComparison, explodingDie } from "./core/dice.mjs";
 import { buildNpc, evaluateEncounter, riderValue, areaTargetMultiplier } from "./core/bestiary.mjs";
-import { evaluateAllCards, evaluateCard, extractTierDamage, loadLiveActionCards } from "./core/cards.mjs";
-import { loadWeapons, weaponByName } from "./core/weapons.mjs";
 
 // 1. Exact exploding-die closed form verified against Foundry's explodingDie simulation
 for (const sides of [4, 6, 8, 10, 12]) {
@@ -76,17 +74,7 @@ const deadlyEnc = evaluateEncounter([100, 100, 100, 100], 4);
 assert.equal(deadlyEnc.score, 63);
 assert.equal(deadlyEnc.band, "Deadly");
 
-// 5. Live Stage 0 card evaluation, against numbers worked out by hand
-// (Mod +2 vs Defense 13, Escalation 1, NPC Saves +2; E[dN!] = (N + 2) / 2; a Critical is Tier 3 plus its Critical row).
-assert.equal(extractTierDamage("Deal 2 + 1d10! Sl damage."), "2 + 1d10!");
-assert.equal(extractTierDamage("[V] 1[W] + [Mod]."), "1[W] + [Mod]");
-assert.equal(extractTierDamage("[V] 2[W] + [Mod]; Hindered (EoT)."), "2[W] + [Mod]");
-assert.equal(extractTierDamage("[V] [Mod]."), "[Mod]");
-assert.equal(extractTierDamage("[R] 3d6 Ho; Pushed 3."), "3d6");
-
-// Weapons come from Chapter 15's tables: [W] on each Tier, [D] its die.
-assert.deepEqual(weaponByName("Longsword").tiers, ["0", "6 + 1d4!", "9 + 1d6!"]);
-assert.equal(Object.values(loadWeapons()).filter(w => w.designed).length, 8, "the eight designed weapons are in the tables");
+// 5. A weapon's [W] and [D] in a formula (the cards' own prices: check/cards.mjs)
 assert.equal(formulaStats("2[W] + [Mod]", { mod: 2, weaponTier: { w: "6 + 1d4!", d: "1d4!" } }).total, 20);   // 12 + 2d4! (6) + 2
 assert.equal(formulaStats("1[W] + 1[D] + [Mod]", { mod: 2, weaponTier: { w: "9 + 1d6!", d: "1d6!" } }).total, 19);
 
@@ -94,32 +82,6 @@ assert.equal(formulaStats("1[W] + 1[D] + [Mod]", { mod: 2, weaponTier: { w: "9 +
 const o = rollOdds({ mod: 2, dc: 13 });
 assert.ok(Math.abs(expectedVersionDamage({ t1: "0", t2: "0", t3: "10" }, { mod: 2 }).total - o.p3 * 10) < 1e-9);
 assert.ok(Math.abs(expectedVersionDamage({ t1: "0", t2: "0", t3: "10", crit: "6" }, { mod: 2 }).total - (o.p3 * 10 + o.pCrit * 6)) < 1e-9);
-
-const cards = loadLiveActionCards();
-const evOf = (name, opts = {}, ver = 0) => {
-  const c = cards.find(x => x.name === name);
-  assert.ok(c, `card ${name} is live`);
-  return evaluateCard(c, opts).versions[ver].perTarget;
-};
-const near = (got, want, label) => assert.ok(Math.abs(got - want) < 0.02, `${label}: ${got}, worked out by hand ${want}`);
-near(evOf("Basic Attack", { weapon: "Longsword" }), 11.185, "Basic Attack, Longsword");
-near(evOf("Basic Attack", { weapon: "Arming Sword" }), 8.484, "Basic Attack, Arming Sword");
-near(evOf("Basic Attack", { weapon: "Hunting Bow" }), 6.505, "Basic Attack, Hunting Bow");
-near(evOf("Basic Attack", { weapon: "Recurve Bow" }), 6.772, "Basic Attack, Recurve Bow");
-near(evOf("Basic Attack", { weapon: "Dirk" }), 7.494, "Basic Attack, Dirk");
-near(evOf("Smite"), 14.083, "Smite 2 AP, Longsword, Escalation 1");
-near(evOf("Smite", { esc: 4 }), 26.083, "Smite 2 AP, Longsword, Escalation 4");
-near(evOf("Quick Shots"), 10.760, "Quick Shots 2 AP, Hunting Bow");
-near(evOf("Quick Shots", {}, 1), 13.917, "Quick Shots 3 AP, Hunting Bow");
-near(evOf("Volley"), 9.649, "Volley, Hunting Bow, each target");
-near(evOf("Circling Shot"), 6.499, "Circling Shot, Recurve Bow (since v0.0.858 the Basic Attack's lines without its Critical: 6.772 less 0.045 × 6.1)");
-near(evOf("Fire Bolt"), 5.515, "Fire Bolt");
-near(evOf("Word of Radiance"), 7.036, "Word of Radiance, each target (its Save +2: check/goldens.json; 6.964 until 2026-12-24, the Tiers turned over)");
-
-const allCards = evaluateAllCards({ mod: 2, dc: 13, esc: 1 });
-assert.ok(allCards.length >= 10, `expected >=10 evaluated Stage 0 cards, got ${allCards.length}`);
-// No card's damage on one target is out of the game's range (the old 2[W] -> 21 dice bug gave 100+).
-for (const c of allCards) for (const v of c.versions) assert.ok(v.perTarget < 60, `${c.name} ${v.label}: ${v.perTarget} per target`);
 
 // 6. The playtest log analyzer: a made-up log whose totals are worked out by hand, the files it must refuse, and Lucas's logs against Foundry's own count.
 const PT = await import("./core/playtest.mjs");
@@ -181,4 +143,4 @@ const roll = PT.aggregatePlaytests(analyses.slice(0, 2));
 assert.equal(roll.count, 2);
 assert.equal(roll.explosions.exDmg, analyses[0].explosions.exDmg + analyses[1].explosions.exDmg);
 
-console.log(`book/ruler/test.mjs: ALL PASSED (${allCards.length} live Stage 0 cards, the log analyzer on a made-up log and ${analyses.length} real fights)`);
+console.log(`book/ruler/test.mjs: ALL PASSED (the log analyzer on a made-up log and ${analyses.length} real fights)`);

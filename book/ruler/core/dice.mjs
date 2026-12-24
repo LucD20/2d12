@@ -41,7 +41,7 @@ export function formulaStats(expr, { esc = 1, weaponDie = "", weaponTier = null,
   if (!s) return { total: 0, base: 0, explosionBonus: 0, explosionShare: 0, expectedExplosions: 0, diceCount: 0 };
 
   // N[W] is N times the weapon's damage on that Tier and N[D] N times that Tier's die (Chapter 15, Weapon Damage).
-  // weaponTier: { w: "6 + 1d4!", d: "1d4!" } from core/weapons.mjs; weaponDie: a bare die used for both (a rough stand-in).
+  // weaponTier: { w: "6 + 1d4!", d: "1d4!" }; weaponDie: a bare die used for both (a rough stand-in).
   const W = weaponTier ? String(weaponTier.w || "0") : weaponDie;
   const Dd = weaponTier ? String(weaponTier.d || "0") : weaponDie;
   const times = (n, v) => Array.from({ length: Math.max(1, Number(n) || 1) }, () => v).join(" + ");
@@ -117,7 +117,7 @@ export function rollOdds({ mod = 2, dc = 13, boons = 0, banes = 0, state = "" } 
  * Compute Tier-weighted expected damage (and explosion contribution) for an Action/Spell Version.
  * tiers: { t1: string|number, t2: string|number, t3: string|number, crit?: string|number }
  * A Critical is the Tier 3 result plus the Action's Critical row, if it has one (Chapter 1, Critical); with no row it is a Tier 3.
- * opts.weapon: a weapon from core/weapons.mjs, so [W] and [D] take that weapon's value on each Tier.
+ * opts.weapon: { tiers, dice }, so [W] and [D] take that weapon's value on each Tier.
  */
 export function expectedVersionDamage(tiers, opts = {}) {
   const { mod = 2, dc = 13, boons = 0, banes = 0, state = "", save = false, targets = 1, weapon = null, ...fOpts } = opts;

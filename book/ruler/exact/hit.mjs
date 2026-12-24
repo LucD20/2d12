@@ -10,7 +10,13 @@ function afterSubtype(x, sub, { resist = {}, weak = {}, immune = [], half = fals
 }
 
 /** One Tier's damages [{ pool, sub, dice }] on the target: { raw, dealt } distributions. */
+const worked = new Map();   // the same dice on the same target come back many times in a report on every card
 function tierDamage(list, target, opts) {
+  const key = JSON.stringify([list, target, opts]);
+  if (!worked.has(key)) worked.set(key, workOut(list, target, opts));
+  return worked.get(key);
+}
+function workOut(list, target, opts) {
   const bySub = new Map();
   for (const { pool, sub, dice: expr } of list) {
     if (pool !== "V" && pool !== "R") throw new Error(`a damage needs its pool, V or R: ${pool}`);
