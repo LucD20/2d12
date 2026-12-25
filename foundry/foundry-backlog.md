@@ -6,6 +6,13 @@ Current version: **v0.0.982**. Tests: `node tools/tests/run.mjs` (641 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE ORDER GLANCE, THE CONDITION STRIP, WHEN A REACTION IS OFFERED (Lucas's picks, 2026-12-25; `pack-weapon-windows`; not tried in Foundry)
+
+- [x] **(v0.0.990: `hud-order-area` A, with each creature's AP on its picture)** The turn order at a glance over the HUD.
+- [x] **(v0.0.992: `apply-condition` C)** A condition goes on in one click; a strip corrects it and closes on a click elsewhere.
+- [x] **(v0.0.993: `reaction-offer` C)** Always, Never or Only against, for each Reaction. Lucas: an off-turn drag keeps offering Reactions; Pass stays as it is.
+- [ ] **Hidden names in the glance and the Order tab:** both show the name the Order tab already showed; Lucas hasn't said whether a hidden name should be hidden there too.
+
 ## THE WEAPON AND THE CHOOSE-ONE WINDOWS (Lucas, 2026-12-25: "Build both mockups"; `pack-weapon-windows`; not tried in Foundry)
 
 - [x] **(v0.0.986: `weaponprops.mjs`, `rolldlg.mjs` useLineHtml)** The weapon's properties in the opened roll of an attack card, names only, a click opens the rule; the Weapon line and the toggle in a Thrown weapon's column, one Roll button.
