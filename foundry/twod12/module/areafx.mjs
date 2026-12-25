@@ -12,8 +12,7 @@ import { auraCells } from "./aura.mjs";
 import { tokenDistance } from "./light.mjs";
 import { segmentHitsRect } from "./cover.mjs";
 import { isLeanMove } from "./lean.mjs";
-import { rulesOfType, flagOf, numberOf, rowFacts } from "./rulequery.mjs";
-import { testWhen } from "./facts.mjs";
+import { rulesOfType, flagOf, numberOf, areaTargetFits } from "./rulequery.mjs";
 import { setGroundGate } from "./escalation.mjs";
 import { moveKind } from "./moveops.mjs";   // v0.0.834: the kind of a move
 const F = "twod12";
@@ -60,12 +59,7 @@ export const isIn = (area, cells) => (cells ?? []).some(c => area.cells.has(key(
 /** Pure: does a row of this area reach this creature? (its side from the origin's; the origin itself only through "self") */
 export const reaches = (area, row, tokenDoc) => rowReaches(row, { originDisposition: area.od, disposition: tokenDoc?.disposition ?? 0, isOrigin: !!tokenDoc?.actor && (tokenDoc.actor.uuid === area.originUuid || tokenDoc.id === area.bearerId) }) && rowFits(area, row, tokenDoc);
 /** v0.0.887 (Ashfall: "[OT: Obscured] for every creature that has no Fire Resistance or Fire Immunity"): a row's terms about the creature (target:…), read for it. */
-function rowFits(area, row, tokenDoc) {
-  const terms = rowTargetTerms(row);
-  if (!terms.length) return true;
-  const actor = tokenDoc?.actor;
-  return !!actor && testWhen(terms, rowFacts(area.zone?.cause ?? area.cause ?? null, actor)).answer === "holds";
-}
+const rowFits = (area, row, tokenDoc) => areaTargetFits(rowTargetTerms(row), tokenDoc?.actor ?? null, area.zone?.cause ?? area.cause ?? null);
 
 export const HT_PATTERNS = { entering: "Entering", turn: "Turn", movement: "Movement" };
 /** "entering+turn", "Entering, Turn", "yes"... -> ["entering", "turn"]. Empty or "yes": the default, Entering and Turn. */

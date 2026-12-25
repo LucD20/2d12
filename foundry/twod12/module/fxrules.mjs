@@ -1221,7 +1221,10 @@ const whoInside = (row, selfName) => `${{ allies: "Allies", enemies: "Enemies", 
 /** One row's sentence. */
 export function rowSentence(rowIn, ctx = {}) {
   const x = normRow(rowIn), me = ctx.selfName || ctx.originName || "the origin";
-  if (x.row === "givesEffect") return `${whoInside(x, me)} gain ⟦a:${refName(x.effect, ctx, "…")}⟧${rowWhen(x)}.`;
+  if (x.row === "givesEffect") {   // v0.1.FX: a term about the creatures ("that have no Fire Resistance") stands beside them, not beside the Effect
+    const of = (x.when ?? []).filter(t => factWords(t).startsWith("that ")), who = of.length ? ` ${andJoin(of.map(t => factWords(t))).replace(/\bthat has\b/g, "that have")}` : "";
+    return `${whoInside(x, me)}${who} gain ⟦a:${refName(x.effect, ctx, "…")}⟧${rowWhen({ when: (x.when ?? []).filter(t => !of.includes(t)) })}.`;
+  }
   if (x.row === "heals") return `${whoInside(x, me)} heal ${formulaWords(String(x.amount))} at the start of each of their turns${rowWhen(x)}.`;
   if (x.row === "gainsGuard") return `${whoInside(x, me)} gain Guard equal to ${formulaWords(String(x.amount))} at the start of each of their turns${rowWhen(x)}.`;
   if (x.row === "hazardousTerrain") {

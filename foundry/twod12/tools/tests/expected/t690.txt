@@ -1,0 +1,37 @@
+--- 1. the plans, with the row's terms and without (who is inside)
+ok   Zone, 'creatures with no Fire Resistance': gives it to: ["Goblin Sneak"]
+ok   Zone, who is inside on a side it reaches: ["Orc Warrior","Goblin Sneak"]
+ok   Aura, the same row: gives it to: ["Goblin Sneak"]
+ok   Aura, who is inside: ["Orc Warrior","Goblin Sneak"]
+ok   its Difficult Terrain row with the same term reaches: ["Goblin Sneak"]
+--- 2. an Aura on the table: 'Bloodied creatures inside gain Dread'
+ok   nobody is Bloodied: has Dread: []
+ok   the orc takes its Vigor in damage: Bloodied: [false,true]
+ok   with no movement and no turn change, the Aura gives it Dread: ["Orc Warrior"]
+ok   healed while still inside: Bloodied: false
+ok   it keeps Dread until it leaves: true
+ok   it leaves: Dread ends: false
+ok   back inside, not Bloodied: no Dread: false
+--- 3. a Zone on the table: 'creatures inside that aren't Bloodied gain Calm'; an undo counts too
+twod12 | zones: Goblin Sneak gains Lab Calm (Calm)
+ok   Bloodied orc, healthy goblin: Calm on: ["Goblin Sneak"]
+twod12 | zones: Orc Warrior gains Lab Calm (Calm)
+ok   the orc's damage is undone: Calm, with no movement: true
+ok   the orc is Bloodied again while inside: it keeps Calm: [true,true]
+twod12 | zones: Orc Warrior leaves 1 zone effect(s)
+ok   it leaves: Calm ends: false
+ok   back inside, still Bloodied: no Calm: false
+twod12 | zones: Orc Warrior gains Lab Calm (Calm)
+twod12 | zones: Orc Warrior leaves 1 zone effect(s)
+twod12 | zones: Goblin Sneak leaves 1 zone effect(s)
+--- 4. an Effect that changes its own term isn't given and taken in turn
+ok   four refreshes: made, taken away: [1,0]
+ok   the goblin has it, the Fire-proof orc doesn't: [true,false]
+--- 5. the sentence: the terms are the creatures', not the Effect's
+Creatures inside that have no Fire Resistance or Immunity gain Lab Burn.
+Creatures inside that have Fire Resistance or Immunity gain Lab Burn.
+Creatures inside, and Kaela, that have no Fire Resistance or Immunity gain Lab Burn.
+Creatures inside gain Lab Burn, against a Bloodied target.
+Creatures inside that have no Fire Resistance or Immunity gain Lab Burn, from a Version of 3 AP or more.
+Creatures inside gain Lab Burn.
+all ok

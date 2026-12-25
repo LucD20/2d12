@@ -2,18 +2,19 @@
 // (the footprint of an Emanation around that creature) and moves with it. A creature inside gains the Aura's Effect as soon as it enters and
 // loses it when it leaves. The origin decides whether it is affected itself. The GM's client keeps the scene's Auras up to date.
 // An Aura is a setting of an Effect or of a passive (Feature or Talent): "Aura N around the creature: [who] inside gain [an Effect]".
-import { insideFor } from "./fxrules.mjs";
+import { insideFor, rowTargetTerms } from "./fxrules.mjs";
 import { homePos } from "./lean.mjs";
 import { TWOD12 } from "./config.mjs";
 import { perFrame, logOnlyChange, deleteEffects } from "./util.mjs";
 import { tokenDistance } from "./light.mjs";
 import { sameLevel } from "./levels.mjs";
-import { rulesOfType, flagOf, numberOf } from "./rulequery.mjs";
+import { rulesOfType, flagOf, numberOf, areaTargetFits } from "./rulequery.mjs";
 import { addOnTop, Z } from "./mapmark.mjs";
 const F = "twod12";
 
-/** Pure: which creatures are inside which Auras. sources: [{ key, token, aura: { size, who, self } }]; dist(a, b): squares (adjacent: 1); side(t): the disposition. Returns Map(token id -> Map(key -> source)). */
-export function auraPlan(sources, tokens, dist, side) {
+/** Pure: which creatures are inside which Auras. sources: [{ key, token, aura: { size, who, self } }]; dist(a, b): squares (adjacent: 1); side(t): the disposition;
+ *  fits(source, t): the row's terms about the creature (v0.1.FX; none: only who is inside, on a side the row reaches). Returns Map(token id -> Map(key -> source)). */
+export function auraPlan(sources, tokens, dist, side, fits = null) {
   const want = new Map();
   for (const src of sources) {
     for (const t of tokens) {
@@ -26,6 +27,7 @@ export function auraPlan(sources, tokens, dist, side) {
         if (!(who === "all" || (who === "allies" && ally) || (who === "enemies" && !ally))) continue;
         if (dist(src.token, t) > (Number(src.aura.size) || 1)) continue;
       }
+      if (fits && !fits(src, t)) continue;
       if (!want.has(t.id)) want.set(t.id, new Map());
       want.get(t.id).set(src.key, src);
     }
@@ -49,7 +51,7 @@ export function sourcesOf(tokens) {
       if (carries.length) {
         carries.forEach((c, ci) => {
           const key = ci === 0 ? `${t.actor.uuid}|${e.id}|${i}` : `${t.actor.uuid}|${e.id}|${i}|${ci}`;
-          out.push({ key, token: t, aura: { ...base, who: WHO[c.affects] ?? "allies", self: !!c.alsoOrigin, fxUuid: c.effect.uuid } });
+          out.push({ key, token: t, aura: { ...base, who: WHO[c.affects] ?? "allies", self: !!c.alsoOrigin, fxUuid: c.effect.uuid, when: rowTargetTerms(c), cause } });
         });
       } else {
         const first = ["gainsGuard", "heals", "hazardousTerrain", "difficultTerrain", "obscuringTerrain", "notSolidGround"].map(k => rows.find(x => x.row === k)).find(Boolean);
@@ -81,7 +83,9 @@ export async function refreshAuras() {
     const tokens = (canvas.tokens?.placeables ?? []).filter(t => t.actor && !t.actor.statuses?.has?.("dead") && !t.combatant?.isDefeated);
     for (const [id, dest] of landing) { const d = canvas.scene.tokens?.get?.(id); if (!d || (d.x === dest.x && d.y === dest.y)) landing.delete(id); }
     const at = t => atLanding(t, landing.get(t.id));
-    const want = auraPlan(sourcesOf(tokens), tokens, (a, b) => (sameLevel(a, b) ? tokenDistance(at(a), at(b)) : Infinity), t => Number(t.document?.disposition ?? 0));
+    // v0.1.FX (the Effects review): given by want (the row's terms about the creature too), taken away by inside: zone.mjs refreshZones says why
+    const srcs = sourcesOf(tokens), dist = (a, b) => (sameLevel(a, b) ? tokenDistance(at(a), at(b)) : Infinity), side = t => Number(t.document?.disposition ?? 0);
+    const inside = auraPlan(srcs, tokens, dist, side), want = auraPlan(srcs, tokens, dist, side, (src, t) => areaTargetFits(src.aura.when, t.actor, src.aura.cause ?? null));
     const items = new Map();
     const itemOf = async uuid => { if (!items.has(uuid)) items.set(uuid, await fromUuid(uuid)); return items.get(uuid); };
     const done = new Set();
@@ -89,9 +93,9 @@ export async function refreshAuras() {
       const actor = t.actor;
       if (done.has(actor.uuid)) continue;
       done.add(actor.uuid);
-      const mine = want.get(t.id) ?? new Map();
+      const mine = want.get(t.id) ?? new Map(), still = inside.get(t.id) ?? new Map();
       const have = actor.effects.filter(e => e.getFlag(F, "auraFrom"));
-      const stale = have.filter(e => !mine.has(e.getFlag(F, "auraFrom"))).map(e => e.id);
+      const stale = have.filter(e => !still.has(e.getFlag(F, "auraFrom"))).map(e => e.id);
       if (stale.length) await deleteEffects(actor, stale);
       for (const [key, src] of mine) {
         if (!src.aura.fxUuid || have.some(e => e.getFlag(F, "auraFrom") === key)) continue;   // v0.0.327: an Aura may carry nothing (only its other rows)
