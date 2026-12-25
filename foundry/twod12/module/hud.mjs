@@ -24,6 +24,8 @@ import { weaponCandidates as hudWeaponsFor, heldFirst } from "./fists.mjs";   //
 import { mainHandFirst } from "./loadout.mjs";
 import { squaresBetween, distanceState } from "./distance.mjs";   // v0.0.969
 import { hudWeaponDistances, shortWeaponDistance } from "./sheetmodel.mjs";
+import { syncPicks, pickAsked, hotPick } from "./rxpick.mjs";   // v0.0.995
+import { tokenNameShown } from "./sitnames.mjs";
 import { offerAsked, offerWord, offerOf, openOffer } from "./offer.mjs";   // v0.0.993
 
 const F = "twod12";
@@ -287,7 +289,8 @@ async function barModel(actor, token = null) {
   const allRx = setting("rxHud", true) ? (st.rxs.size ? [...st.rxs.values()].flat() : (st.rx ? [st.rx] : [])) : [];
   // v0.0.592 (R8): the triggering creature's name, linked in the sentence
   const srcName = u => { try { const d = u ? fromUuidSync(u) : null; return d?.name ?? d?.actor?.name ?? ""; } catch (e) { return ""; } };
-  const myRxs = allRx.filter(x => x.actorUuid === actor.uuid).map(x => ({ ...x, srcName: srcName(x.src) }));
+  const nameHidden = u => { try { const d = fromUuidSync(u); return !!d && !tokenNameShown(d); } catch (e) { return false; } };
+  const myRxs = allRx.filter(x => x.actorUuid === actor.uuid).map(x => ({ ...x, srcName: srcName(x.src), ...(x.opts ? { opts: x.opts.map(o => ({ ...o, hideName: nameHidden(o.targetUuid) })) } : {}) }));
   const otherRx = allRx.filter(x => x.actorUuid !== actor.uuid).map(x => {
     let who = "";
     try { const d = fromUuidSync(x.actorUuid); who = d?.name ?? d?.actor?.name ?? ""; } catch (e) { /* gone */ }
@@ -748,14 +751,21 @@ export function renderHud() {
   clearTimeout(timer);
   // v0.0.406 (Lucas: "Applying some conditions makes the HUD flicker, like Unconscious"): a condition updates the actor, its Effect and the token one
   // after the other; the redraws are gathered (150 ms), one at a time, and a redraw that changes nothing leaves the HUD as it is
-  timer = setTimeout(() => { if (drawing) { again = true; return; } drawing = true; drawHud().catch(e => console.warn("twod12 | HUD", e)).finally(() => { drawing = false; glanceMoved(); if (again) { again = false; renderHud(); } }); }, 150);
+  timer = setTimeout(() => { if (drawing) { again = true; return; } drawing = true; drawHud().catch(e => console.warn("twod12 | HUD", e)).finally(() => { drawing = false; glanceMoved(); marksOfRx(); if (again) { again = false; renderHud(); } }); }, 150);
+}
+/** v0.0.995: the creatures the HUD's waiting Reaction can be used for, marked on the map; a click there presses the row. */
+function marksOfRx() {
+  const rowAt = (rx, n) => root?.querySelector(`.rxp button[data-msg="${rx.msg}"][data-row="${rx.row}"][data-pick="${n}"]`) ?? null;
+  const rx = root && !root.hidden ? pickAsked([...st.rxs.values()].flat(), st.actorUuid) : null, on = rx && rowAt(rx, rx.opts.findIndex(o => !o.why)) ? rx : null;
+  syncPicks(on, n => rowAt(on, n)?.click(), n => on.opts.forEach((o, k) => rowAt(on, k)?.classList.toggle("hover", k === n)));
+  if (on) for (const b of root.querySelectorAll(".rxp button[data-pick]")) { b.onmouseenter = () => hotPick(Number(b.dataset.pick)); b.onmouseleave = () => hotPick(-1); }
 }
 function renderHudNow() {
   if (typeof document === "undefined") return;
   clearTimeout(timer);
   if (drawing) { again = true; return; }
   drawing = true;
-  drawHud().catch(e => console.warn("twod12 | HUD", e)).finally(() => { drawing = false; glanceMoved(); if (again) { again = false; renderHud(); } });
+  drawHud().catch(e => console.warn("twod12 | HUD", e)).finally(() => { drawing = false; glanceMoved(); marksOfRx(); if (again) { again = false; renderHud(); } });
 }
 async function drawHud() {
   const show = setting("hudShow", true);
@@ -1092,7 +1102,7 @@ async function onClick(ev) {
     if (list.length) st.rxs.set(msg.id, list); else st.rxs.delete(msg.id);
     syncRxHead();
     const { rxClick } = await import("./moment.mjs");
-    await rxClick(msg, { dataset: { twod12: b.dataset.k, row: b.dataset.row }, tagName: "DIV" });
+    await rxClick(msg, { dataset: { twod12: b.dataset.k, row: b.dataset.row, ...(b.dataset.pick !== undefined ? { pick: b.dataset.pick } : {}) }, tagName: "DIV" });
     return renderHud();
   }
   if (kind === "close") return closePop();
@@ -1301,7 +1311,7 @@ function syncSide() {
 export function waitingFor(stx, userId, isGM = false) {
   if (!stx || stx.done) return [];
   // v0.0.592 (R8): itemUuid (its name opens its card) and src (the triggering creature, whose name in the sentence pings its token)
-  return (stx.rows ?? []).filter(r => r.state === "wait" && (r.answerer === userId || (isGM && !r.answerer))).map(r => ({ row: r.i, actorUuid: r.actorUuid, itemId: r.itemId, itemUuid: r.actorUuid && r.itemId ? `${r.actorUuid}.Item.${r.itemId}` : "", src: r.sourceUuid ?? "", name: r.itemName, cost: `${Number(r.ap) || 0}R`, lead: rxLead(r.trigger, stx.lead) }));
+  return (stx.rows ?? []).filter(r => r.state === "wait" && (r.answerer === userId || (isGM && !r.answerer))).map(r => ({ row: r.i, actorUuid: r.actorUuid, itemId: r.itemId, itemUuid: r.actorUuid && r.itemId ? `${r.actorUuid}.Item.${r.itemId}` : "", src: r.sourceUuid ?? "", name: r.itemName, cost: `${Number(r.ap) || 0}R`, lead: rxLead(r.trigger, stx.lead), ...(r.opts ? { opts: r.opts, ask: r.ask } : {}) }));
 }
 /** A soft two-note chime, made by the browser (no sound file), at Foundry's interface volume via the shared rollaudio AudioContext. */
 export function chime() {

@@ -7,6 +7,8 @@
 import { picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { placedHtml } from "./marks.mjs";   // v0.0.532: the Marks entry (the marks a creature placed; not the AP marks below)
 import { esc, wash, condGlyphHtml } from "./util.mjs";
+import { creatureList } from "./pickbar.mjs";   // v0.0.995: a waiting Reaction's creatures are the pick bar's rows
+import { waitText } from "./together.mjs";
 import { pingLink, cardLink, linkFirst } from "./sitnames.mjs";   // v0.0.592 (the Situational tab, R8): names that ping or open a card
 
 export const HUD_TABS_PC = [["act", "Actions"], ["spell", "Spells"], ["rx", "Reactions"], ["basic", "Basic"], ["feat", "Features"]];   // v0.0.881: Features
@@ -247,11 +249,19 @@ export function rxGroups(rxs = []) {
   }
   return out;
 }
+/** v0.0.995 (mockup reaction-one-window, A). Pure: a Reaction that can be used for one of several creatures: its name, its question and Pass, then the
+ *  creatures' rows (what waits on each; the ones it can't reach struck, with why). A row is the use. */
+export function rxManyHtml(r) {
+  const at = `data-hud="rx" data-msg="${esc(r.msg)}" data-row="${n0(r.row)}"`;
+  const list = creatureList(r.opts.map((o, n) => ({ id: String(n), label: o.targetName, img: o.targetImg || "icons/svg/mystery-man.svg", num: n + 1, hideName: !!o.hideName, why: o.hideName && !o.why ? "" : waitText(o), off: !!o.why, cls: o.why ? "no" : "" })));
+  const rows = list.html.replace(/<button type="button" (class="lb-opt[^"]*") data-id="(\d+)"/g, `<button type="button" $1 ${at} data-k="rxUse" data-pick="$2"`);
+  return `<div class="rxl many"><b>${cardLink(r.name, r.itemUuid)}</b><span class="rxc">${esc(r.cost)} \u00b7 ${esc(r.ask)}</span><button type="button" class="hb-btn q" ${at} data-k="rxPass">Pass</button></div><div class="rxp"><div class="lb-opts ${list.cls}">${rows}</div></div>`;
+}
 /** G9: a moment's block: its sentence (the triggering creature's name pings it, R8), "Reaction(s)" at the right, then each Reaction's line (its
  *  name opens its card; Use and Pass). */
 export function rxGroupHtml(g) {
   const lead = g.srcName ? linkFirst(esc(g.lead), g.srcName, pingLink(g.srcName, g.src)) : esc(g.lead);
-  const line = r => `<div class="rxl"><b>${cardLink(r.name, r.itemUuid)}</b><button type="button" class="hb-btn" data-hud="rx" data-msg="${esc(r.msg)}" data-row="${n0(r.row)}" data-k="rxUse">Use \u00b7 ${esc(r.cost)}</button><button type="button" class="hb-btn q" data-hud="rx" data-msg="${esc(r.msg)}" data-row="${n0(r.row)}" data-k="rxPass">Pass</button></div>`;
+  const line = r => (r.opts ? rxManyHtml(r) : lineOne(r)), lineOne = r => `<div class="rxl"><b>${cardLink(r.name, r.itemUuid)}</b><button type="button" class="hb-btn" data-hud="rx" data-msg="${esc(r.msg)}" data-row="${n0(r.row)}" data-k="rxUse">Use \u00b7 ${esc(r.cost)}</button><button type="button" class="hb-btn q" data-hud="rx" data-msg="${esc(r.msg)}" data-row="${n0(r.row)}" data-k="rxPass">Pass</button></div>`;
   return `<div class="h3-si rxg"><div class="h"><span class="mo">${lead}</span><span class="tg">Reaction${g.rows.length > 1 ? "s" : ""}</span></div>${g.rows.map(line).join("")}</div>`;
 }
 /** G11 (P17 B): a granted use's line: its name, its cost a muted word after it, the stamp reading "Use" (22 px; v0.0.591's pulse on its block). */

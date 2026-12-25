@@ -6,6 +6,7 @@
 import { picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { esc } from "./util.mjs";
 import { stackOrder } from "./stackorder.mjs";
+import { listNames } from "./together.mjs";
 const F = "twod12", SOCKET = "system.twod12";
 const fa = (n, cls = "") => `<i class="fa-solid fa-${n}${cls ? ` ${cls}` : ""}" aria-hidden="true"></i>`;
 const plainName = n => String(n ?? "").replace(/\s*\([^()]*\)\s*$/, "").trim() || String(n ?? "");   // "Aveline (Human Paladin)" is Aveline
@@ -40,10 +41,17 @@ export function resultOf(r, cancelled = false) {
 export function endingOf(st) {
   const b = st?.base ?? {}, tgt = nm(b.target?.name ?? b.face?.name ?? ""), act = esc(b.action || b.label || "It"), used = reportRows(st);
   const dmg = n => `<span class="dmg">${n}</span>`;
+  if (st?.cancelled && b.targets) return { short: "Reactions cancelled", long: `${b.targets.map(t => `${nm(t.name)} takes ${dmg(t.held)}`).join(", ")}, as rolled` };
   if (st?.cancelled) return { short: "Reactions cancelled", long: b.held ? `${tgt} takes ${dmg(b.held)}, as rolled` : "It goes on as it was" };
   if (b.undone) return { short: "undone", long: "The damage was undone" };
   if (st?.closed) return { short: "closed", long: esc(st.closed) };
   if (b.never) return { short: `${act} never lands`, long: `${act} never lands`, why: `${nm(b.face?.name)} went Down first` };
+  if (st?.hold && b.targets) {   // v0.0.995: several creatures' damage: a line each
+    const lines = b.targets.map(t => (t.undone ? `${nm(t.name)}: undone` : !Number.isFinite(t.final) ? `${nm(t.name)} would take ${dmg(t.held)}` : `${nm(t.name)} takes ${dmg(t.final)}${t.final === t.held ? "" : `, not ${t.held}`}`));
+    const cut = b.targets.map((t, k) => ({ t, k })).filter(({ t }) => !t.undone && Number.isFinite(t.final) && t.final !== t.held);
+    const why = cut.map(({ t }) => { const off = used.filter(r => r.subjectUuid === t.actorUuid).map(r => Number(r.out?.blocked) || 0).filter(n => n > 0), rest = t.held - t.final - off.reduce((x, y) => x + y, 0); return rest < 0 ? "" : `${nm(t.name)}: ${[t.held, ...off, ...(rest ? [`${rest} (Guard or a reduction)`] : [])].join(" &minus; ")}`; }).filter(Boolean).join("; ");
+    return { short: cut.length ? cut.map(({ k }) => lines[k]).join("; ") : `${b.targets.length} creatures`, long: lines[0], more: lines.slice(1), why };
+  }
   if (st?.hold && b.held) {
     if (!Number.isFinite(b.final)) return { short: `${b.held} held`, long: `${tgt} would take ${dmg(b.held)}` };
     if (b.final === b.held) return { short: `${tgt} takes ${dmg(b.final)}`, long: `${tgt} takes ${dmg(b.final)}`, why: "nothing was taken off" };
@@ -69,15 +77,15 @@ const doing = b => ({ move: `moves ${Number(b.squares) || 0} sq.`, stand: "stand
 export function reportHtml(st, { own = false, open = false, map = false } = {}) {
   const b = st?.base ?? {}, used = reportRows(st), end = endingOf(st), n = used.length, does = doing(b), act = esc(b.action || b.label || "");
   const onWhom = b.target?.name && !does && plainName(b.target.name) !== plainName(b.face?.name);
-  const held = st?.hold && b.held ? `<span class="rxr-res dmg">${b.held}<small>held</small></span>` : "";
-  const trig = `<li class="rxr-st rxr-trig"><span class="rxr-mk" aria-label="Trigger">${fa("play")}</span><div class="rxr-b"><div class="rxr-l1">${face(b.face)}<b class="rxr-who">${nm(b.face?.name)}</b> <span>${does || act}</span></div>${onWhom ? `<div class="rxr-l2">on ${nm(b.target.name)}</div>` : ""}</div>${held}</li>`;
+  const held = st?.hold && b.held ? `<span class="rxr-res dmg">${b.targets ? (b.targets.every(t => t.held === b.targets[0].held) ? `${b.targets[0].held} each` : b.targets.map(t => t.held).join(", ")) : b.held}<small>held</small></span>` : "";
+  const trig = `<li class="rxr-st rxr-trig"><span class="rxr-mk" aria-label="Trigger">${fa("play")}</span><div class="rxr-b"><div class="rxr-l1">${face(b.face)}<b class="rxr-who">${nm(b.face?.name)}</b> <span>${does || act}</span></div>${onWhom ? `<div class="rxr-l2">on ${b.targets ? listNames(b.targets.map(t => nm(t.name))) : nm(b.target.name)}</div>` : ""}</div>${held}</li>`;
   const step = (r, k, kid = false) => {
     const res = resultOf(r, !!st.cancelled && !kid), gone = !!st.cancelled || !!r.out?.spent || ["failed", "skipped"].includes(r.result);
     const line2 = kid ? "" : [whenOf(r), r.targetName && plainName(r.targetName) !== plainName(r.name) ? `on ${nm(r.targetName)}` : ""].filter(Boolean).join(", ");
     return `<li class="rxr-st${gone ? " gone" : ""}${kid ? " kid" : ""}"${kid ? "" : ` data-twod12="rxOpen" data-row="${Number(r.i)}" aria-label="${esc(r.itemName)}: open the Action"`}>${kid ? `<span class="rxr-mk">${fa("arrow-turn-up")}</span>` : `<span class="rxr-num">${k + 1}</span>`}<div class="rxr-b"><div class="rxr-l1">${face(r)}<b class="rxr-who">${nm(r.name)}</b> <span class="rxr-act">${esc(r.itemName)}</span>${Number.isFinite(Number(r.ap)) && !kid ? ` <span class="rxr-cost">${Number(r.ap)}R</span>` : ""}</div>${line2 ? `<div class="rxr-l2">${line2}</div>` : ""}</div><span class="rxr-res ${res.cls}">${res.html}</span></li>`;
   };
   const steps = used.map((r, k) => step(r, k) + (r.kids ?? []).map(x => step(x, 0, true)).join("")).join("");
-  const fin = `<li class="rxr-st rxr-fin"><span class="rxr-mk" aria-label="Result">${fa("flag-checkered")}</span><div class="rxr-b"><div class="rxr-l1">${end.long}</div>${end.why ? `<div class="rxr-l2">${end.why}</div>` : ""}</div></li>`;
+  const fin = `<li class="rxr-st rxr-fin"><span class="rxr-mk" aria-label="Result">${fa("flag-checkered")}</span><div class="rxr-b"><div class="rxr-l1">${end.long}</div>${(end.more ?? []).map(x => `<div class="rxr-l1">${x}</div>`).join("")}${end.why ? `<div class="rxr-l2">${end.why}</div>` : ""}</div></li>`;
   const back = b.back && !b.back.used ? cls => backButton(b.back, `rxr-btn rxr-back${cls}`, `${fa("rotate-left")}Move back`) : null;
   const note = b.back?.used && !used.some(r => r.out?.disrupted) ? `<span class="rxr-note">${nm(b.back.name)} went back</span>` : "";
   const foot = back || note || map ? `<div class="rxr-ft">${note}${back ? back("") : ""}${map ? `<button type="button" class="rxr-btn" data-twod12="rxPan">${fa("map-location-dot")}Show on map</button>` : ""}</div>` : "";

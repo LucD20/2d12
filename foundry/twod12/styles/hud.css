@@ -1326,9 +1326,9 @@
 /* v0.0.592 (the Situational tab's build, step 3; decisions.md R7 / P1 C, P22, P6 A, P5 A; final.html G5 to G7): creatures as their token's picture, a
    two-column list (pickbar.mjs creatureRowHtml): the picture 20 px, its number, the name where this user may see it; the row is the button; the token
    under the mouse on the map outlines its row; the chosen one in a gold frame; one that can't be picked faint, its reason readable */
-.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-opts.lb-cl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; }
-.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-opts.lb-cl.nonames { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr {
+.twod12-hud :is(.hb-ask, .hud-ask, .rxg) :is(.twod12-linebar, .rxp) .lb-opts.lb-cl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; }
+.twod12-hud :is(.hb-ask, .hud-ask, .rxg) :is(.twod12-linebar, .rxp) .lb-opts.lb-cl.nonames { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.twod12-hud :is(.hb-ask, .hud-ask, .rxg) :is(.twod12-linebar, .rxp) button.lb-cr {
   height: 22px;
   min-height: 22px;
   width: auto;
@@ -1350,22 +1350,22 @@
   text-align: left;
   white-space: nowrap;
 }
-.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr.two { height: 28px; min-height: 28px; }
-.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr img { width: 20px; height: 20px; flex: none; display: block; object-fit: cover; box-sizing: border-box; border: 1px solid var(--ui-btn-secondary-border); }
-.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr .n { flex: none; min-width: 7px; font: 700 12px/15px var(--ui-font-body); color: var(--ui-gold); }
-.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr .tx { display: flex; flex-direction: column; min-width: 0; }
-.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr .why { font: 400 10.5px/12px var(--ui-font-body); color: var(--ui-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr:hover,
-.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr:focus-visible,
-.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr.hover { outline: 2px solid var(--ui-btn-primary-bg); outline-offset: -2px; background: var(--ui-hover); color: var(--ui-ink); font-weight: 600; }
-.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr.on { border-bottom-color: var(--ui-rule-gold); }
-.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr.on img { outline: 2px solid var(--ui-rule-gold); outline-offset: 0; border-color: var(--ui-rule-gold); }
-.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr.on .nm { color: var(--ui-gold); }
-.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr:disabled,
-.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr:disabled:hover { background: transparent; border-color: var(--ui-hairline); outline: 0; color: var(--ui-ink); cursor: default; }
-.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr:disabled :is(img, .n) { opacity: .45; }
-.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr:disabled .nm { color: var(--ui-faint); }
+.twod12-hud :is(.hb-ask, .hud-ask, .rxg) :is(.twod12-linebar, .rxp) button.lb-cr.two { height: 28px; min-height: 28px; }
+.twod12-hud :is(.hb-ask, .hud-ask, .rxg) :is(.twod12-linebar, .rxp) button.lb-cr img { width: 20px; height: 20px; flex: none; display: block; object-fit: cover; box-sizing: border-box; border: 1px solid var(--ui-btn-secondary-border); }
+.twod12-hud :is(.hb-ask, .hud-ask, .rxg) :is(.twod12-linebar, .rxp) button.lb-cr .n { flex: none; min-width: 7px; font: 700 12px/15px var(--ui-font-body); color: var(--ui-gold); }
+.twod12-hud :is(.hb-ask, .hud-ask, .rxg) :is(.twod12-linebar, .rxp) button.lb-cr .tx { display: flex; flex-direction: column; min-width: 0; }
+.twod12-hud :is(.hb-ask, .hud-ask, .rxg) :is(.twod12-linebar, .rxp) button.lb-cr .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.twod12-hud :is(.hb-ask, .hud-ask, .rxg) :is(.twod12-linebar, .rxp) button.lb-cr .why { font: 400 10.5px/12px var(--ui-font-body); color: var(--ui-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.twod12-hud :is(.hb-ask, .hud-ask, .rxg) :is(.twod12-linebar, .rxp) button.lb-cr:hover,
+.twod12-hud :is(.hb-ask, .hud-ask, .rxg) :is(.twod12-linebar, .rxp) button.lb-cr:focus-visible,
+.twod12-hud :is(.hb-ask, .hud-ask, .rxg) :is(.twod12-linebar, .rxp) button.lb-cr.hover { outline: 2px solid var(--ui-btn-primary-bg); outline-offset: -2px; background: var(--ui-hover); color: var(--ui-ink); font-weight: 600; }
+.twod12-hud :is(.hb-ask, .hud-ask, .rxg) :is(.twod12-linebar, .rxp) button.lb-cr.on { border-bottom-color: var(--ui-rule-gold); }
+.twod12-hud :is(.hb-ask, .hud-ask, .rxg) :is(.twod12-linebar, .rxp) button.lb-cr.on img { outline: 2px solid var(--ui-rule-gold); outline-offset: 0; border-color: var(--ui-rule-gold); }
+.twod12-hud :is(.hb-ask, .hud-ask, .rxg) :is(.twod12-linebar, .rxp) button.lb-cr.on .nm { color: var(--ui-gold); }
+.twod12-hud :is(.hb-ask, .hud-ask, .rxg) :is(.twod12-linebar, .rxp) button.lb-cr:disabled,
+.twod12-hud :is(.hb-ask, .hud-ask, .rxg) :is(.twod12-linebar, .rxp) button.lb-cr:disabled:hover { background: transparent; border-color: var(--ui-hairline); outline: 0; color: var(--ui-ink); cursor: default; }
+.twod12-hud :is(.hb-ask, .hud-ask, .rxg) :is(.twod12-linebar, .rxp) button.lb-cr:disabled :is(img, .n) { opacity: .45; }
+.twod12-hud :is(.hb-ask, .hud-ask, .rxg) :is(.twod12-linebar, .rxp) button.lb-cr:disabled .nm { color: var(--ui-faint); }
 /* v0.0.592 (step 4; G6 / P16 A): the squad's question in the HUD's middle panel: the panel's height, its buttons on its bottom edge (Cancel in
    one place whatever the squad's size), nine Minions or more scrolling inside the list */
 .twod12-hud .hud-ask .twod12-linebar.ask-mid { flex: 1 1 auto !important; flex-wrap: nowrap !important; min-height: 0; max-height: 100%; }
@@ -1403,6 +1403,11 @@
 .twod12-hud .h3-si.rxg .h .mo { min-width: 0; font: 400 12px/15px var(--ui-font-body); color: var(--ui-ink); }
 .twod12-hud .h3-si.rxg .rxl { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .twod12-hud .h3-si.rxg .rxl > b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 12px/15px var(--ui-font-body); color: var(--ui-ink); }
+/* v0.0.995 (mockup reaction-one-window, A): a Reaction for one of several creatures: its question beside its name, the pick bar's rows under it */
+.twod12-hud .h3-si.rxg .rxl.many > b { flex: 0 1 auto; }
+.twod12-hud .h3-si.rxg .rxc { flex: 1; min-width: 0; font: 400 12px/15px var(--ui-font-body); color: var(--ui-mute); }
+.twod12-hud .rxg .rxp button.lb-cr { width: 100%; }
+.twod12-hud .rxg .rxp button.lb-cr.no .nm { text-decoration: line-through; }
 /* v0.0.593 (G4): the area bar's "You too" toggle: a small box, filled in gold when on (aria-pressed) */
 .twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-you .lb-box { width: 10px; height: 10px; box-sizing: border-box; border: 1px solid var(--ui-mute); display: inline-block; flex: none; }
 .twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-you.on .lb-box { background: var(--ui-gold); border-color: var(--ui-gold); }

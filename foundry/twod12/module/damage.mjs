@@ -60,10 +60,10 @@ export async function applyToActor(actor, a, opts = {}) {
   let rxGained = 0, rxReduce = 0;
   if (M && a.B.l + a.B.n + a.M.l + a.M.n > 0) {
     try {
-      const r = await M.damageMoment(actor, a, from, reachesHealth(actor, a), { shared: !!opts.shared });
+      const r = await M.damageMoment(actor, a, from, reachesHealth(actor, a), { shared: !!opts.shared, gate: opts.gate ?? null });
       rxIds[0] = r.id || ""; rxGained = r.gained || 0; rxReduce = r.gainedReduce || 0;
       // v0.0.275 (the book, Chapter 2: an invalid target): the attacker dropped before its Strike landed: the held damage never lands
-      if (r.never) { for (const p of ["B", "M"]) for (const k of ["l", "n"]) a[p][k] = 0; await M.noteLanded(rxIds, { never: true, final: 0 }); return 0; }
+      if (r.never) { for (const p of ["B", "M"]) for (const k of ["l", "n"]) a[p][k] = 0; await M.noteLanded(rxIds, { never: true, final: 0, actorUuid: actor.uuid }); return 0; }
       // pack TALENTS-PT (Bear the Blow): the split is made before the reduction and the Guard (share.mjs): a keeps the subject's part
       if (r.split) { try { const sum = () => a.B.l + a.B.n + a.M.l + a.M.n, was = sum(); await (await import("./share.mjs")).applySplit(actor, a, r.split, opts); cuts.push({ uuid: r.split.actorUuid, name: r.split.by, v: was - sum(), how: "share" }); } catch (e) { console.warn("twod12 | the split", e); } }
       // v0.0.771 (stage 7b, Drop & Absorb): heldDamage halveVigor halves the Vigor part only
@@ -148,7 +148,7 @@ export async function applyToActor(actor, a, opts = {}) {
   if (Object.keys(upd).length && from?.uuid && game.combat?.started) { try { const s = await fromUuid(from.uuid), by = (s?.documentName === "Actor" ? s : s?.actor)?.uuid; if (by && by !== actor.uuid) await noteHurtBy(actor, by); } catch (e) { /* not kept */ } }
   if (Object.keys(upd).length) await writeDamage(actor, upd, { twod12CardDmg: true, ...(opts.crit ? { twod12Crit: true } : {}) });   // v0.0.934: a Critical's own hit on the token (floattext.mjs)
   // v0.0.275: the result into the Reactions message(s): the final damage, and what the Reactions' protection took off (a reduction, a Guard)
-  if (rxIds.some(Boolean)) { try { const final = a.B.l + a.B.n + a.M.l + a.M.n; await M.noteLanded(rxIds[0], { final, blocked: Math.min(rxGained, (cuts.some(c => !c.how) ? 0 : Number(a.reduced) || 0) + (Number(g.taken) || 0)), cuts }); if (rxIds[1]) await M.noteLanded(rxIds[1], { final }); } catch (e) { console.warn("twod12 | moment", e); } }
+  if (rxIds.some(Boolean)) { try { const final = a.B.l + a.B.n + a.M.l + a.M.n; await M.noteLanded(rxIds[0], { actorUuid: actor.uuid, final, blocked: Math.min(rxGained, (cuts.some(c => !c.how) ? 0 : Number(a.reduced) || 0) + (Number(g.taken) || 0)), cuts }); if (rxIds[1]) await M.noteLanded(rxIds[1], { final }); } catch (e) { console.warn("twod12 | moment", e); } }
   // v0.0.272: the damage landed: the Triggers of these moments are offered now (they hold nothing)
   try { M?.landedMoment(actor, a.B.l + a.B.n + a.M.l + a.M.n, from, downing, { pools: poolsDealt, state: stateAfter, before: stateBefore }); } catch (e) { console.warn("twod12 | moment", e); }
   // v0.0.294 (brief section 13): a held damage landed: the Reactions' cards on this creature unlock their "After the damage" step (Bulwark of Faith's Slide)

@@ -6,6 +6,24 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n995-one-window · v0.0.995 · One Reactions window for several creatures
+Setup: **Aveline (level 1)** has Judged an **Orc Warrior**; **Durgan (level 1)**, **Kaela (level 1)** and **Sylwen (level 1)** are beside it.
+Do: Hit Durgan and Kaela with one Cleaving Arc, and use Shield of Faith on Kaela.
+Expect: One window, before any damage. Kaela takes 8, Durgan 15. The report has a line for each, and Undo gives each back its own.
+Do: Do it again with Kaela too far away.
+Expect: Her row is struck, "Too far", and can't be picked.
+Do: Do it again with Kaela's Guard above the damage.
+Expect: Only Durgan is asked about, as before.
+Do: Hit Durgan and Aveline with one Area, and use Bear the Blow. Then undo Aveline's own damage.
+Expect: Aveline keeps the half she took for Durgan.
+
+### n994-hidden-names · v0.0.994 · A hidden name stays hidden in the turn order
+Setup: A started fight with **Durgan (level 1)**, an **Orc Warrior** whose token shows its name to nobody, and an **Ogre Chieftain** whose token shows it on a hover. Two clients.
+Do: As a player, look at the Order tab, the glance and the Combat tab.
+Expect: The orc is "Creature"; the ogre and Durgan have their names.
+Do: Look at the same as the GM.
+Expect: Every name.
+
 ### n991-second-fight · v0.0.991 · The notes after the Kaela fight
 Setup: **Durgan (level 1)** with his weapon in both hands, and an **Orc Warrior**.
 Do: Use Rebuke on the orc's turn, then Trip on yours.

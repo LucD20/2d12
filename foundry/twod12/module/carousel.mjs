@@ -1,5 +1,6 @@
 // A strip of portraits across the top of the screen while there is a combat (also while it is being prepared):
 // turn order, the creature whose turn it is, and its Action Points as dots under the portrait.
+import { orderName } from "./sitnames.mjs";
 import { tokenPic, picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { getAP, setAP, apShownMax, apSlowedTaken, getRAP, setRAP, rapMaxOf, endTurnFor, swapCandidates, swapWith, thawedNow, rollPendingInitiative, squadKeyOf, turnSnapshot, resetTurn } from "./combat.mjs";
 import { stripMove, endMoveFor, evadeToAdvance, showRange, clearRange } from "./move.mjs";
@@ -74,7 +75,7 @@ function card(combat, c, st) {
     const next = st.canAct ? `<button type="button" class="tp-next" data-tc="next" aria-label="End this turn">Next <i class="fa-solid fa-forward-step"></i></button>` : "";
     extra = move + `<div class="tp-act-btns">${swap}${next}</div>`;
   }
-  const tip = current ? "" : `${noInit ? "Click to roll initiative · " : ""}${swapOk ? "Click to swap with this ally · " : ""}${esc(c.name)}`;
+  const tip = current ? "" : `${noInit ? "Click to roll initiative · " : ""}${swapOk ? "Click to swap with this ally · " : ""}${esc(orderName(c))}`;
   const xCls = [acted ? "acted" : "", c.hidden ? "gmhid" : "", isTarget ? "targeted" : "", st.squadPos || ""].filter(Boolean).join(" ");
   const badges = [
     noInit ? "" : `<span class="tp-seal">${Math.round(c.initiative)}</span>`,
@@ -86,7 +87,7 @@ function card(combat, c, st) {
   return `<div class="tp ${current ? "act" : ""} d${d < 0 ? "m" : ""}${Math.abs(d)} ${noInit ? "noinit" : ""} ${c.isDefeated ? "defeated" : ""} ${frozen ? "frozen" : ""} ${swapOk ? "swapok" : ""}${xCls ? ` ${xCls}` : ""}" data-combatant-id="${c.id}"${c.tokenId ? ` data-token-id="${esc(c.tokenId)}"` : ""} style="--tcc:${groupColor(c)}"${tip ? ` aria-label="${tip}"` : ""}>
     <div class="tp-band">${band}</div>
     <div class="tp-por">${picHtml(img)}${badges}</div>
-    <div class="tp-name">${esc(c.name)}</div>
+    <div class="tp-name">${esc(orderName(c))}</div>
     ${pips}${strikes}${htag}${extra}</div>`;
 }
 
@@ -180,7 +181,7 @@ export function orderModel({ every = false } = {}) {
     const noInit = c.initiative === null || c.initiative === undefined;
     const mk = marksOf(combat, c, current, every ? current : s.started);
     const m = current ? stripMove(c) : null;
-    return { id: c.id, name: c.name, img: tokenPic(c.token) || c.img || "icons/svg/mystery-man.svg", init: noInit ? null : Math.round(c.initiative), side: dispOf(c),
+    return { id: c.id, name: orderName(c), img: tokenPic(c.token) || c.img || "icons/svg/mystery-man.svg", init: noInit ? null : Math.round(c.initiative), side: dispOf(c),
       acting: current, frozen, acted: s.started && !current && s.baseSt.curIdx >= 0 && idx < s.baseSt.curIdx && !c.isDefeated && !frozen, hidden: !!c.hidden && s.gm,
       defeated: !!c.isDefeated, swapok: s.baseSt.swapIds.has(c.id), targeted: !!(c.tokenId && s.baseSt.targetIds.has(c.tokenId)), rxw: !!(c.actor?.uuid && s.baseSt.rxActors.has(c.actor.uuid)),
       squadPos: s.squadPosAt(idx), squad: s.squadPosAt(idx) ? s.sKeys[idx] : "", actorUuid: c.actor?.uuid ?? "", ap: getAP(c), apMax: Math.max(apShownMax(c), 1), slowed: apSlowedTaken(c), marks: mk.html, marksKind: `${mk.kind}${mk.dense ? " dense" : ""}`, move: m ? { n: m.n, evade: !!m.evade } : null };

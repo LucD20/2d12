@@ -229,17 +229,18 @@ function drawOne(st, gs, fs) {
       p1.position.set(b.start.x + gs * 0.14, b.start.y + (b.start.h ?? 1) * gs * 0.86);
       labels.addChild(p1);
     }
-  } else {
-    const s = tokenAt(b.face?.uuid), t = tokenAt(b.target?.uuid);
+  } else for (const [k, one] of (b.targets ?? [{ uuid: b.target?.uuid, held: b.held }]).entries()) {   // v0.0.995: an arrow and what waits for each creature
+    const s = tokenAt(b.face?.uuid), t = tokenAt(one.uuid);
     if (s && t && s !== t) {
       const a = centerOf(s), z = centerOf(t), len = Math.hypot(z.x - a.x, z.y - a.y) || 1;
       curvedArrow(g, a, z, { bend: -Math.min(gs, len * 0.35), color: RED, width: hov === "base" ? 7 : 4.5, alpha: baseAlpha, halo: true, startPad: s.w * 0.42, endPad: t.w * 0.48, arrowSize: fs * 1.1 });
+      if (k) { /* its number once */ } else {
       const p1 = pin("#1", Math.round(fs * 0.8), RED, baseAlpha);
       p1.position.set(s.x + s.w * 0.12, s.y + s.h * 0.88);
-      labels.addChild(p1);
+      labels.addChild(p1); }
     }
-    if (t && st.hold && b.held) {
-      const bub = tag(`${b.held} held`, UI_HEX.vig, 0xffffff, fs);
+    if (t && st.hold && one.held) {
+      const bub = tag(`${one.held} held`, UI_HEX.vig, 0xffffff, fs);
       placePlate(labels, bub, centerOf(t).x, t.y + t.h + 6, { prefer: "down", alpha: baseAlpha });
     }
   }
@@ -271,7 +272,7 @@ function drawOne(st, gs, fs) {
         const drawWaitPlate = () => {
           const names = st.rows.filter(x => x.actorUuid === r.actorUuid && x.state === "wait").map(x => x.itemName);
           const title = `${[...new Set(names)].join(" or ")}?`;
-          const lines = urgent ? [title, st.hold && b.held ? `${b.held} held · Stack / HUD` : "Answer in Stack / HUD"] : [title];
+          const lines = urgent ? [title, st.hold && b.held ? `${b.targets ? b.targets.map(x => x.held).join(", ") : b.held} held · Stack / HUD` : "Answer in Stack / HUD"] : [title];
           const lb = plate(lines, { fs: Math.round(fs * (urgent ? 1.0 : 0.88)) });
           placePlate(labels, lb, centerOf(me).x, me.y - me.h * 0.12, { prefer: "up", alpha: rowAlpha });
         };
@@ -359,8 +360,8 @@ function drawReplay(R, gs, fs) {
     }
     ring(z, UI_HEX.ink);
   } else {
-    const s = at(b.face?.uuid), z = at(b.target?.uuid);
-    if (s && z) curvedArrow(g, s, z, { bend: -Math.round(gs * 0.35), color: RED, width: 4.5, alpha: b.never ? 0.48 : 1, halo: true, startPad: rad, endPad: rad, arrowSize: fs * 1.1 });
+    const s = at(b.face?.uuid);
+    for (const z of (b.targets ?? [b.target]).map(t => at(t?.uuid))) if (s && z) curvedArrow(g, s, z, { bend: -Math.round(gs * 0.35), color: RED, width: 4.5, alpha: b.never ? 0.48 : 1, halo: true, startPad: rad, endPad: rad, arrowSize: fs * 1.1 });
     ring(s, UI_HEX.strike);
   }
   const used = stackOrder(st.rows);   // v0.0.638: in the order they resolve
@@ -376,7 +377,7 @@ function drawReplay(R, gs, fs) {
     if (!z || z === a) return;
     curvedArrow(g, a, z, { bend: arcBend(k, gs, false), color: col, width: 4, alpha, halo: true, startPad: rad, endPad: rad, arrowSize: fs });
   });
-  const tgt = at(b.kind === "move" ? b.face?.uuid : b.target?.uuid);
+  const tgt = at(b.kind === "move" ? b.face?.uuid : b.targets ? b.targets[0].uuid : b.target?.uuid);
   if (tgt && R.label) {
     const bub = tag(R.label, b.never ? UI_HEX.mute : UI_HEX.vig, 0xffffff, fs);
     placePlate(labels, bub, tgt.x, tgt.y - rad - 6, { prefer: "up" });

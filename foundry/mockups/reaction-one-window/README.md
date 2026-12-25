@@ -1,5 +1,7 @@
 # Mockup: one Reactions window for an Action with several targets
 
+**Built in v0.0.995** (design A; Lucas: "Build design A"). The page stays as it was drawn; `build.mjs` reads the styles as they were before it.
+
 A mockup. Nothing in `foundry/twod12` changes. Open `index.html` (one file, no outside request; the switch at the top changes the look and the theme). Rebuild: `node build.mjs`, then `node shoot.mjs` for `shots/`. `reaction-one-window.css` is the proposed CSS alone.
 
 ## The request

@@ -79,6 +79,8 @@
   border-bottom: 1px solid var(--ui-hairline);
   border-left: 2px solid transparent;
 }
+#twod12-stack .st-row.many { flex-wrap: wrap; padding-bottom: 5px; }
+#twod12-stack .st-row.many .st-ctl { flex: 1 0 100%; flex-wrap: wrap; justify-content: flex-end; }
 #twod12-stack .st-row.run { border-left-color: var(--ui-rule-gold); background: var(--ui-hover); }
 #twod12-stack .st-row.kid { padding-left: 32px; }
 #twod12-stack .st-row.passed { opacity: 0.55; }
@@ -441,6 +443,17 @@
 }
 .twod12.chat.rx2 .rx-it.rx-base .rx-bw { flex: 1; min-width: 0; }
 .twod12.chat.rx2 .rx-it.rx-base .rx-bw b { color: var(--ui-ink); }
+/* v0.0.995 (mockup reaction-one-window, A): a button a creature, two a row; the base lists what waits on each */
+.twod12.chat.rx2 .rx-chs.rx-crs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.twod12.chat.rx2 button.rx-ch.rx-cr { display: flex; align-items: center; gap: 5px; height: auto; min-height: 34px; padding: 2px 5px; text-align: left; }
+.twod12.chat.rx2 button.rx-ch.rx-cr .rx-ct { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; white-space: normal; overflow-wrap: anywhere; }
+.twod12.chat.rx2 button.rx-ch.rx-cr .rx-dm { font-weight: 400; color: var(--ui-mute); }
+.twod12.chat.rx2 button.rx-ch.rx-cr:disabled { cursor: default; background: transparent; border-style: dashed; color: var(--ui-faint); }
+.twod12.chat.rx2 button.rx-ch.rx-cr:disabled .rx-cn { text-decoration: line-through; }
+.twod12.chat.rx2 button.rx-ch.rx-cr:disabled .rx-av { opacity: .45; }
+.twod12.chat.rx2 .rx-it.rx-base.rx-multi { flex-wrap: wrap; row-gap: 3px; }
+.twod12.chat.rx2 .rx-it.rx-base .rx-bt { flex: none; width: 100%; display: flex; align-items: center; gap: 6px; padding-left: 9px; box-sizing: border-box; }
+.twod12.chat.rx2 .rx-it.rx-base .rx-bt .rx-btn { flex: 1; min-width: 0; }
 .twod12.chat.rx2 .rx-it[draggable="true"] { cursor: grab; }
 .twod12.chat.rx2 .rx-it.rx-drag { opacity: 0.5; }
 .twod12.chat.rx2 .rx-it.rx-hl,

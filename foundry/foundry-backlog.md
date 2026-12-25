@@ -11,7 +11,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.990: `hud-order-area` A, with each creature's AP on its picture)** The turn order at a glance over the HUD.
 - [x] **(v0.0.992: `apply-condition` C)** A condition goes on in one click; a strip corrects it and closes on a click elsewhere.
 - [x] **(v0.0.993: `reaction-offer` C)** Always, Never or Only against, for each Reaction. Lucas: an off-turn drag keeps offering Reactions; Pass stays as it is.
-- [ ] **Hidden names in the glance and the Order tab:** both show the name the Order tab already showed; Lucas hasn't said whether a hidden name should be hidden there too.
+- [x] **(v0.0.994: `sitnames.mjs orderName`)** Hidden names in the glance and the Order tab (Lucas: "Hide names there too"): "Creature" for a player; the Combat tab and the strip too.
+- [ ] **The Turn dock and the chat still name such a creature** on its turn; not asked yet.
 
 ## THE WEAPON AND THE CHOOSE-ONE WINDOWS (Lucas, 2026-12-25: "Build both mockups"; `pack-weapon-windows`; not tried in Foundry)
 
@@ -23,7 +24,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.991: `hud.mjs redrawAfterSlide`)** The HUD's Distance colors didn't follow a move.
 - [x] **(v0.0.991: `pcsheet.mjs handMenuModel`)** A click on the weapon in the HUD names its properties; "Both hands".
 - [x] **(v0.0.991: `moment.mjs neverRolls`)** The Reactions message showed up after his next Action. It was Rebuke's, from the same orc turn as Stone Blood: Trip's card was taken for its roll.
-- [ ] **Shield of Faith on an Action with several targets asks once for each creature hit.** Lucas: "we should likely make it trigger once and you choose who you are using it on". Each target's damage opens its own window (`damage.mjs applyToActor`), so the others aren't known yet. Mockup made (2026-12-25): `mockups/reaction-one-window/`, design A (rows) recommended; waiting for his choice. The engine work is in its README.
+- [x] **(v0.0.995: `together.mjs`, `moment.mjs damageMoments`, design A)** **Shield of Faith on an Action with several targets asks once for each creature hit.** Lucas: "we should likely make it trigger once and you choose who you are using it on". Each target's damage opens its own window (`damage.mjs applyToActor`), so the others aren't known yet. Mockup made (2026-12-25): `mockups/reaction-one-window/`, Lucas: "Build design A". What becomes of a creature (Bloodied, Down) and what follows the damage are still asked per creature.
 - [ ] **A drag that doesn't go around Durgan** ("if I place it anywhere else, it does"): his picture didn't arrive. An ally's space may be crossed for 1 more, and the route takes the cheapest way, so it may be right. Needs the picture, or who moved, from where to where.
 
 ## LUCAS'S PLAYTEST NOTES (2026-12-24; v0.0.969, `pack-playtest-fixes`; not tried in Foundry)

@@ -144,7 +144,7 @@ console.log("v0.0.278: resolved under the card: a new message at the bottom", mo
 msg2.content = moved.content;
 console.log("the damage never lands:", res2.never, "| the steps:", [...msg2.content.matchAll(/class="rxr-res ([^"]*)">([\s\S]*?)<\/span>/g)].map(m => `${m[1]}:${txt(m[2])}`).join(" ; "), "| the ending:", txt(msg2.content.match(/rxr-fin[\s\S]*?<\/li>/)?.[0].replace(/^[^>]*>/, "")));
 const dm = src("module/damage.mjs");
-console.log("damage.mjs: never lands empties the damage:", dm.includes("if (r.never) { for (const p of [\"B\", \"M\"]) for (const k of [\"l\", \"n\"]) a[p][k] = 0; await M.noteLanded(rxIds, { never: true, final: 0 }); return 0; }"), "| the final damage and the protection written back:", dm.includes("await M.noteLanded(rxIds[0], { final, blocked: Math.min(rxGained, (cuts.some(c => !c.how) ? 0 : Number(a.reduced) || 0) + (Number(g.taken) || 0)), cuts });"));
+console.log("damage.mjs: never lands empties the damage:", dm.includes("if (r.never) { for (const p of [\"B\", \"M\"]) for (const k of [\"l\", \"n\"]) a[p][k] = 0; await M.noteLanded(rxIds, { never: true, final: 0, actorUuid: actor.uuid }); return 0; }"), "| the final damage and the protection written back:", dm.includes("await M.noteLanded(rxIds[0], { actorUuid: actor.uuid, final, blocked: Math.min(rxGained, (cuts.some(c => !c.how) ? 0 : Number(a.reduced) || 0) + (Number(g.taken) || 0)), cuts });"));
 ban.actor.system.atZero = false;
 
 console.log("--- result chips");

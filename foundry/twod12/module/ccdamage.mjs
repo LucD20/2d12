@@ -217,7 +217,7 @@ const POOLS = [{ id: "B", label: "Vigor first" }, { id: "M", label: "Resolve fir
 
 /* ---- Apply, Undo, Full / Half / Double ---- */
 /** Apply one row with a factor; ask = false: a row with a choice is skipped (Apply all). Returns true when it was applied. */
-async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "" } = {}) {
+async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "", gate = null } = {}) {
   const r = s.rows[i], g = s.groups[r?.g];
   if (!r || !g || (r.applied && !rerun)) return false;
   const actor = actorOf(r.uuid);
@@ -249,14 +249,23 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "
   const nlShare = p => { const all = comps.filter(c => (c.pool === "M" ? "M" : "B") === p), tot = all.reduce((x, c) => x + c.total, 0), n = all.filter(c => c.nl ?? s.nl).reduce((x, c) => x + c.total, 0); return tot ? n / tot : (s.nl ? 1 : 0); };
   const split = (n, p) => { const k = Math.round(n * nlShare(p)); return { l: n - k, n: k }; };
   const buckets = { B: split(a.B, "B"), M: split(a.M, "M"), subs: a.subs };   // v0.0.797: subs, so a later "takes half" halves each subtype
-  const sys = actor.system, undo = { "system.damage.bodyLethal": sys.damage.bodyLethal, "system.damage.bodyNonlethal": sys.damage.bodyNonlethal, "system.damage.mindLethal": sys.damage.mindLethal, "system.damage.mindNonlethal": sys.damage.mindNonlethal, "system.guard": sys.guard ?? 0, "system.reduceNext": sys.reduceNext ?? 0 };
+  const nowOf = () => { const x = actor.system; return { "system.damage.bodyLethal": x.damage.bodyLethal, "system.damage.bodyNonlethal": x.damage.bodyNonlethal, "system.damage.mindLethal": x.damage.mindLethal, "system.damage.mindNonlethal": x.damage.mindNonlethal, "system.guard": x.guard ?? 0, "system.reduceNext": x.reduceNext ?? 0 }; };
+  const sys = actor.system, undo = nowOf();
+  // v0.0.995: while it waits with the card's other rows, one landing before it can change this creature (Bear the Blow's half): that is not this row's to undo
+  const wait = gate && (async (entry, mark) => {
+    let was = null;
+    const res = await gate(entry, () => { mark?.(); was = nowOf(); });
+    if (was) for (const [k, v] of Object.entries(nowOf())) undo[k] = Math.max(0, undo[k] + v - was[k]);
+    return res;
+  });
   const guardFx = r.applied?.guardFx ?? [...(actor.effects ?? [])].filter(e => !e.disabled && Number(e.getFlag?.(F, "guardLeft")) > 0).map(e => (typeof e.toObject === "function" ? e.toObject() : JSON.parse(JSON.stringify(e))));
   if (r.applied?.undo) Object.assign(undo, r.applied.undo);
   const report = {};   // v0.0.463: what the reductions and the Guard took (the breakdown after Apply)
   // the Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks): a Minion's ticks by this row's Tier (a Save card's: its own Save, turned over; Tier 0:
   // damage with no Tier, a zone's, a Lingering's), once for this Action (its card: srcId)
   const tick = { tier: Number(r.tier) || 0, save: !!s.save, action: s.srcId || "" };
-  if (a.B + a.M > 0) await D.applyToActor(actor, buckets, { announce: false, from: { uuid: s.originUuid ?? "", strike: !!s.strike, tier: Number(r.tier) || 0, traits: [...(s.traits ?? [])], direct: !s.indirect, msgId, name: s.name ?? "" }, guardFirst, ignoresGuard: ig, report, comps, factor, nl: !!s.nl, tick, crit: !!r.crit });   // pack TALENTS-PT: the components (a split, share.mjs)
+  if (a.B + a.M > 0) await D.applyToActor(actor, buckets, { announce: false, from: { uuid: s.originUuid ?? "", strike: !!s.strike, tier: Number(r.tier) || 0, traits: [...(s.traits ?? [])], direct: !s.indirect, msgId, name: s.name ?? "", ig }, guardFirst, ignoresGuard: ig, report, comps, factor, nl: !!s.nl, tick, crit: !!r.crit, gate: wait });   // pack TALENTS-PT: the components (a split, share.mjs)
+  else if (wait) await wait(null);   // no damage: its Effects still land in the card's order
   const took = { B: buckets.B.l + buckets.B.n, M: buckets.M.l + buckets.M.n, ...(Number.isFinite(buckets.ticks) ? { ticks: buckets.ticks } : {}) };
   const bd = (Number(undo["system.damage.bodyLethal"]) || 0) + (Number(undo["system.damage.bodyNonlethal"]) || 0) + took.B, md = (Number(undo["system.damage.mindLethal"]) || 0) + (Number(undo["system.damage.mindNonlethal"]) || 0) + took.M;
   let bl = sys.bdt > 0 && bd >= sys.bdt, st = sys.mdt > 0 && md >= sys.mdt;
@@ -336,6 +345,16 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "
   r.applied = { took, mods: rwi, state: (down || (bl && st)) ? "down" : bl ? "bloodied" : st ? "strained" : "", post: { b: bl, s: st }, logId: dmgLogId, factor, undo, ...(guardFx.length ? { guardFx } : {}), landed, ridersDone: true, chainDone: r.applied?.chainDone ?? false };
   return true;
 }
+/** v0.0.995: several rows of one card applied: their damage waits together, so a Reaction to it is asked once, for whichever creature its user picks
+ *  (together.mjs). Returns the rows applied, in the card's order. */
+export async function applyRows(s, keys, msgId = "") {
+  const { landTogether, groupsOnce } = await import("./together.mjs"), { damageMoments } = await import("./moment.mjs"), done = [];
+  for (const g of groupsOnce(keys, k => s.rows[k]?.uuid)) {
+    const ok = await landTogether(g.map(k => gate => applyRow(s, k, 1, { ask: false, msgId, gate })), damageMoments);
+    done.push(...g.filter((k, n) => ok[n]));
+  }
+  return done.sort((a, b) => a - b);
+}
 /** The "After the damage" chain, once, for the rows just applied whose damage landed (s.lines on any landed Tier, gated by stateLinesFor; s.after on any landed
  *  Tier too: the Scoundrel's Foundry pass, the book's Chapter 2, an Effect line happens whatever the roll unless it names its Tiers (a chip's tier:N). */
 async function runChain(s, idx, msg = null) {   // v0.0.404: msg, the card (the chain's lines go into it)
@@ -396,8 +415,7 @@ async function autoApplyDamageCard(msg) {
   if (!eligible.length) return;
   busy.add(msg.id);
   try {
-    const s = foundry.utils.deepClone(s0), done = [];
-    for (const k of eligible) if (await applyRow(s, k, 1, { ask: false, msgId: msg.id })) done.push(k);
+    const s = foundry.utils.deepClone(s0), done = await applyRows(s, eligible, msg.id);
     if (!done.length) return;
     await save(msg, s);
     await lockSource(s);
@@ -428,11 +446,10 @@ export async function ccDamageClick(kind, button, msg) {
       await save(msg, s);
     } else if (kind === "ccApply") { if (await applyRow(s, i, f, { msgId: msg.id })) { await save(msg, s); await lockSource(s); busy.delete(msg.id); await runChain(s, [i], msg); await save(msg, s); } }
     else if (kind === "ccApplyAll") {
-      const done = [];
       // v0.0.398: the multi-target card's Apply all is a Tier's (data-group): only that group's rows
       const only = button?.dataset?.rows ? button.dataset.rows.split(",").map(Number) : null;   // v0.0.400: an "N×" line's rows
       const gsel = button?.dataset?.group, inGroup = k => (only ? only.includes(k) : true) && (gsel === undefined || gsel === "" || (Number.isInteger(s.rows[k]?.g) ? s.rows[k].g === Number(gsel) : (s.groups?.[Number(gsel)]?.rows ?? []).includes(k)));
-      for (const k of CC.applyAllRows(s.rows).filter(inGroup)) if (await applyRow(s, k, 1, { ask: false, msgId: msg.id })) done.push(k);
+      const done = await applyRows(s, CC.applyAllRows(s.rows).filter(inGroup), msg.id);
       if (!done.length) ui.notifications.info("Each row left needs a choice: apply them one by one.");
       await save(msg, s); if (done.length) await lockSource(s); busy.delete(msg.id); await runChain(s, done, msg); await save(msg, s);
     } else if (kind === "ccUndo" || kind === "ccAdjust") {

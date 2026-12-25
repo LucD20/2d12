@@ -93,6 +93,17 @@ Expect: It says Always again.
 ## Run 2: The HUD in a fight
 Setup: A fight in the Modern look: **Aveline (level 1)**, **Durgan (level 1)**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**. The first tests use this combat; a later test that names other creatures has its own Stage.
 
+### n995-one-window-look · v0.0.995 · One Reactions window for several creatures
+Setup: The same fight, as the GM. **Aveline (level 1)** has Judged the **Orc Warrior**; **Durgan (level 1)** and **Kaela (level 1)** are beside it, within 5 squares of Aveline. Drag Kaela in.
+Do: Hit both with Cleaving Arc and apply the damage. Then select Aveline.
+Expect: One Reactions window. Her HUD asks "Who takes half?" with a row for each. On the map, both tokens have a gold ring and their row's number.
+Do: Click Kaela's token.
+Expect: Shield of Faith is used on her. She takes half and Durgan takes all of it.
+Do: Next round, do it again and click Durgan's row in the HUD.
+Expect: The same for Durgan. The rings go away.
+Do: Select another token while the window waits.
+Expect: The rings go away and the token is selected as always.
+
 ### n963-combat-tab · v0.0.963 · The Combat tab like the Order tab
 Setup: The same fight, as the GM. Open the Combat tab in the sidebar.
 Do: Look at the list, then press Next a few times.
@@ -172,15 +183,6 @@ Do: Press Next.
 Expect: The next creature is first and open, the list is back at the top, and Aveline is last and faded.
 Do: End the encounter and make a new one with the same creatures.
 Expect: The list shows the order with no row open, and Init, Begin and End above it.
-
-### n928-faint-labels · v0.0.928 · Faint labels in Modern
-Setup: Look on Modern, the sheet of **Aveline (level 1)** open and her token selected in a fight against an **Orc Warrior**. Do every step in Light, then again in Dark.
-Do: Look at the HUD's Surge badge and the Vigor and Resolve bars.
-Expect: Surge and the words on both bars are easy to read.
-Do: Hover an Action's line in the HUD.
-Expect: The Distance and [V/R] on that line are easy to read.
-Do: Move the sheet's title bar over a bright part of the map.
-Expect: The window's title and the sheet's Level line are easy to read, and the title bar is still see-through. Nothing moved.
 
 ### n946-spells · v0.0.946 · Spells on their own tab, on the sheet and the HUD
 Setup: Open **Kaela (level 1)**'s sheet and select her token. Do every step in Modern, and look once in Classic.
@@ -348,6 +350,15 @@ Do: Cast Fire Bolt with Kaela and open "Who knows the spell" under its card.
 Expect: The Ash Priest knows the Path, Fire. The Orc knows nothing.
 
 ## Watch: Aveline and Durgan
+
+### n928-faint-labels · v0.0.928 · Faint labels in Modern
+Setup: Look on Modern, the sheet of **Aveline (level 1)** open and her token selected in a fight against an **Orc Warrior**. Do every step in Light, then again in Dark.
+Do: Look at the HUD's Surge badge and the Vigor and Resolve bars.
+Expect: Surge and the words on both bars are easy to read.
+Do: Hover an Action's line in the HUD.
+Expect: The Distance and [V/R] on that line are easy to read.
+Do: Move the sheet's title bar over a bright part of the map.
+Expect: The window's title and the sheet's Level line are easy to read, and the title bar is still see-through. Nothing moved.
 
 ### n984-orc-charge · v0.0.984 · The orc's Charge and Lingering in a fight
 Do: Charge with an **Orc Warrior**, then press its Basic Attack on the Charge's card.

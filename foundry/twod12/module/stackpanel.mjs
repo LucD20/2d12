@@ -7,6 +7,7 @@ import * as O from "./rxoverlay.mjs";
 import { themePortals } from "./theme.mjs";
 import { hudTopAt } from "./hudtop.mjs";
 import { kindRank as KR, stackOrder } from "./stackorder.mjs";   // v0.0.638: one order for every reader
+import { tokenNameShown } from "./sitnames.mjs";
 
 const PANEL_ID = "twod12-stack";
 const active = new Map();   // momentId -> { st, msgId }
@@ -82,6 +83,8 @@ export function listRows(rows = []) {
 /** Kept for older callers: the list's rows (v0.0.638: no longer last in, first out). */
 export const lifoSlabs = listRows;
 
+/** v0.0.995: one of several creatures by name; one whose name this user's token view hides is "Creature" and its place in the list. */
+const nameFor = (t, n) => { let d = null; try { d = globalThis.fromUuidSync?.(t.targetUuid ?? t.uuid) ?? null; } catch (e) { d = null; } return d && !tokenNameShown(d) ? `Creature ${n + 1}` : esc(t.targetName ?? t.name); };
 /** Pure (v0.0.638): the event as one line of text ("Grave Wisp goes Down", "Orc Warrior moves 4 sq.", "Orc Warrior → Sylwen: 8 [V] held"). */
 export function eventText(st) {
   const b = st?.base ?? {}, who = b.face?.name ? esc(b.face.name) : "", tgt = b.target?.name ? esc(b.target.name) : "";
@@ -91,6 +94,7 @@ export function eventText(st) {
   if (b.kind === "turnend") return `${who} ends its turn`;
   if (b.kind === "landed") return b.label === "Down" ? `${tgt || who} goes Down` : `${tgt || who} takes ${formatHeldDamage(`${b.dealt ?? 0} [V]`)}`;
   if (b.kind === "against") return `${who} strikes ${tgt}`;
+  if (st?.hold && b.targets) return `${who} &rarr; ${b.targets.map((t, n) => `${nameFor(t, n)} ${t.held}`).join(", ")} held`;   // v0.0.995
   if (st?.hold && b.held) return `${who}${tgt ? ` &rarr; ${tgt}` : ""}: ${formatHeldDamage(`${b.held} [V]`)} held`;
   return `${who}${tgt ? ` &rarr; ${tgt}` : ""}${b.label ? `: ${esc(b.label)}` : ""}`;
 }
@@ -116,7 +120,10 @@ function rowHtml(st, r, { num = 0, kid = false, isGM = false, userId = "", canDr
   const isRun = r.result === "run";
   let ctl = "";
   if (r.state === "wait") {
-    ctl = mayAnswer
+    // v0.0.995: a Reaction for one of several creatures: a button each
+    ctl = mayAnswer && r.opts
+      ? `${r.opts.map((o, n) => (o.why ? "" : `<button type="button" class="st-b rx" data-st-act="use" data-st-id="${esc(st.id)}" data-st-row="${r.i}" data-st-pick="${n}" >${nameFor(o, n)}</button>`)).join("")}<button type="button" class="st-b" data-st-act="pass" data-st-id="${esc(st.id)}" data-st-row="${r.i}">Pass</button>`
+      : mayAnswer
       ? `<button type="button" class="st-b rx" data-st-act="use" data-st-id="${esc(st.id)}" data-st-row="${r.i}">Use</button><button type="button" class="st-b" data-st-act="pass" data-st-id="${esc(st.id)}" data-st-row="${r.i}">Pass</button>`
       : '<span class="st-mute">deciding&hellip;</span>';
   } else if (r.state === "use") {
@@ -125,7 +132,7 @@ function rowHtml(st, r, { num = 0, kid = false, isGM = false, userId = "", canDr
     else if (st.resolving && next) ctl = '<span class="st-faint">Next</span>';
     else if (!st.resolving) ctl = '<span class="st-ok">Used</span>';
   } else ctl = `<span class="st-mute">${r.state === "skip" ? "Skipped" : "Passed"}</span>`;
-  const cls = ["st-row", isRun ? "run" : "", kid ? "kid" : "", r.state !== "use" && r.state !== "wait" ? "passed" : "", r.state === "wait" ? "wait" : ""].filter(Boolean).join(" ");
+  const cls = ["st-row", r.state === "wait" && r.opts && mayAnswer ? "many" : "", isRun ? "run" : "", kid ? "kid" : "", r.state !== "use" && r.state !== "wait" ? "passed" : "", r.state === "wait" ? "wait" : ""].filter(Boolean).join(" ");
   const grip = canDrag ? `<span class="st-grip" aria-label="Drag to change the order">&#8942;&#8942;</span>` : "";
   const n = num ? `<span class="st-num">${num}</span>` : (kid ? "" : '<span class="st-num"></span>');
   const tgt = r.targetName && r.targetName !== r.name ? ` &rarr; ${esc(r.targetName)}` : "";
@@ -138,7 +145,8 @@ function kidsHtml(st, r, kids, opts) {
   for (const k of r.kids ?? []) out.push(`<div class="st-row kid done"><span class="st-face blank" aria-hidden="true"></span><span class="st-nm"><b>${esc(k.itemName)}</b> <span>${esc(k.name)}</span></span><span class="st-ctl"><span class="st-mute">${esc(rowResult(k))}</span></span></div>`);
   for (const c of kids.filter(m => m.st.parent?.id === st.id && m.st.parent?.row === r.i)) {
     const b = c.st.base ?? {};
-    if (c.st.hold && b.held) out.push(`<div class="st-held">${esc(b.target?.name ?? "")} would take ${formatHeldDamage(`${b.held} [V]`)}</div>`);
+    if (c.st.hold && b.targets) out.push(`<div class="st-held">${b.targets.map((t, n) => `${nameFor(t, n)} ${t.held}`).join(", ")} held</div>`);
+    else if (c.st.hold && b.held) out.push(`<div class="st-held">${esc(b.target?.name ?? "")} would take ${formatHeldDamage(`${b.held} [V]`)}</div>`);
     for (const x of listRows(c.st.rows ?? [])) out.push(rowHtml(c.st, x, { ...opts, kid: true, canDrag: false }));
     const used = stackOrder(c.st.rows ?? []).length;
     if (opts.isGM && !c.st.resolving) {
@@ -368,7 +376,7 @@ function bindPanel(host) {
       if (act === "open") return handlers.openItem?.(entry.st.rows?.[rowIdx]);
       if (act === "back") return handlers.moveBack?.(entry.msgId, entry.st, !!ev.shiftKey);
       btn.disabled = true;
-      await handlers.answer?.(entry.st, act, Number.isFinite(rowIdx) ? rowIdx : -1);
+      await handlers.answer?.(entry.st, act, Number.isFinite(rowIdx) ? rowIdx : -1, btn.dataset.stPick !== undefined ? { pick: Number(btn.dataset.stPick) } : {});
     });
   });
 

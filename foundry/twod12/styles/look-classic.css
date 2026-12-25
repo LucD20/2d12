@@ -391,10 +391,10 @@ html.look-classic :is(.twod12-timebar, .twod12-lightpop, .twod12-linebar) button
 html.look-classic :is(#twod12-lightpop, .twod12-lightpop) button.on, html.look-classic .twod12-linebar button:is(.on, .fill, .lb-go) { background: var(--cl-lit), var(--cl-btn); border-color: transparent; color: var(--cl-btn-ink); box-shadow: var(--cl-raised); }
 html.look-classic .twod12-linebar.twod12-linebar.twod12-linebar button.lb-give:not(:disabled) { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--clr-up); }
 html.look-classic .twod12-linebar button:disabled { background: transparent; box-shadow: none; border-style: dashed; border-color: var(--ui-border); color: var(--ui-mute); }
-html.look-classic .twod12-linebar button:is(.lb-cr, .lb-corner, .lk, .lb-you) { background: transparent; border-color: transparent; border-bottom-color: var(--ui-hairline); box-shadow: none; color: var(--ui-ink); border-style: solid; }
-html.look-classic .twod12-linebar button:is(.lb-cr, .lb-corner).on { background: var(--clr-row-on); border-bottom-color: var(--cl-brz-hi); box-shadow: inset 3px 0 0 var(--cl-brz-hi); }
-html.look-classic .twod12-linebar button:is(.lb-cr, .lb-corner):is(:hover, .hover, :focus-visible) { outline: 2px solid var(--cl-brz-hi); }
-html.look-classic .twod12-linebar button.lb-cr img { border-color: var(--cl-brz); border-radius: 50%; }
+html.look-classic :is(.twod12-linebar, .rxp) button:is(.lb-cr, .lb-corner, .lk, .lb-you) { background: transparent; border-color: transparent; border-bottom-color: var(--ui-hairline); box-shadow: none; color: var(--ui-ink); border-style: solid; }
+html.look-classic :is(.twod12-linebar, .rxp) button:is(.lb-cr, .lb-corner).on { background: var(--clr-row-on); border-bottom-color: var(--cl-brz-hi); box-shadow: inset 3px 0 0 var(--cl-brz-hi); }
+html.look-classic :is(.twod12-linebar, .rxp) button:is(.lb-cr, .lb-corner):is(:hover, .hover, :focus-visible) { outline: 2px solid var(--cl-brz-hi); }
+html.look-classic :is(.twod12-linebar, .rxp) button.lb-cr img { border-color: var(--cl-brz); border-radius: 50%; }
 html.look-classic .twod12-linebar kbd { background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; color: var(--cl-lab); }
 html.look-classic .twod12-linebar.twod12-leanbar .lb-corners button.lb-corner.on .nm { color: var(--ui-ink); }
 html.look-classic .twod12-linebar.twod12-leanbar .lb-corners button.lb-corner.dim kbd { color: var(--ui-mute); }

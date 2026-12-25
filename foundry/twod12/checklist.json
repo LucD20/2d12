@@ -137,6 +137,33 @@
    "name": "Run 2: The HUD in a fight",
    "items": [
     {
+     "id": "n995-one-window-look",
+     "v": "v0.0.995",
+     "title": "One Reactions window for several creatures",
+     "setup": "The same fight, as the GM. **Aveline (level 1)** has Judged the **Orc Warrior**; **Durgan (level 1)** and **Kaela (level 1)** are beside it, within 5 squares of Aveline. Drag Kaela in.",
+     "steps": [
+      {
+       "do": "Hit both with Cleaving Arc and apply the damage. Then select Aveline.",
+       "expect": "One Reactions window. Her HUD asks \"Who takes half?\" with a row for each. On the map, both tokens have a gold ring and their row's number."
+      },
+      {
+       "do": "Click Kaela's token.",
+       "expect": "Shield of Faith is used on her. She takes half and Durgan takes all of it."
+      },
+      {
+       "do": "Next round, do it again and click Durgan's row in the HUD.",
+       "expect": "The same for Durgan. The rings go away."
+      },
+      {
+       "do": "Select another token while the window waits.",
+       "expect": "The rings go away and the token is selected as always."
+      }
+     ],
+     "do": "The same fight, as the GM. **Aveline (level 1)** has Judged the **Orc Warrior**; **Durgan (level 1)** and **Kaela (level 1)** are beside it, within 5 squares of Aveline. Drag Kaela in. Hit both with Cleaving Arc and apply the damage. Then select Aveline. Click Kaela's token. Next round, do it again and click Durgan's row in the HUD. Select another token while the window waits.",
+     "expect": "One Reactions window. Her HUD asks \"Who takes half?\" with a row for each. On the map, both tokens have a gold ring and their row's number. Shield of Faith is used on her. She takes half and Durgan takes all of it. The same for Durgan. The rings go away. The rings go away and the token is selected as always.",
+     "rev": 1
+    },
+    {
      "id": "n963-combat-tab",
      "v": "v0.0.963",
      "title": "The Combat tab like the Order tab",
@@ -320,29 +347,6 @@
      ],
      "do": "The same fight, Turn order \"In the HUD\", as the GM, the Order tab open. Do every step in Modern, then in Classic. Look at the list on **Aveline**'s turn. Scroll to the last row, then press AP - on it. Press Next. End the encounter and make a new one with the same creatures.",
      "expect": "Aveline is first, open, with Move, Swap and Next under her name. The others follow in turn order, each with its side as a word, its AP and its Strikes. The list stays where you scrolled. The next creature is first and open, the list is back at the top, and Aveline is last and faded. The list shows the order with no row open, and Init, Begin and End above it.",
-     "rev": 1
-    },
-    {
-     "id": "n928-faint-labels",
-     "v": "v0.0.928",
-     "title": "Faint labels in Modern",
-     "setup": "Look on Modern, the sheet of **Aveline (level 1)** open and her token selected in a fight against an **Orc Warrior**. Do every step in Light, then again in Dark.",
-     "steps": [
-      {
-       "do": "Look at the HUD's Surge badge and the Vigor and Resolve bars.",
-       "expect": "Surge and the words on both bars are easy to read."
-      },
-      {
-       "do": "Hover an Action's line in the HUD.",
-       "expect": "The Distance and [V/R] on that line are easy to read."
-      },
-      {
-       "do": "Move the sheet's title bar over a bright part of the map.",
-       "expect": "The window's title and the sheet's Level line are easy to read, and the title bar is still see-through. Nothing moved."
-      }
-     ],
-     "do": "Look on Modern, the sheet of **Aveline (level 1)** open and her token selected in a fight against an **Orc Warrior**. Do every step in Light, then again in Dark. Look at the HUD's Surge badge and the Vigor and Resolve bars. Hover an Action's line in the HUD. Move the sheet's title bar over a bright part of the map.",
-     "expect": "Surge and the words on both bars are easy to read. The Distance and [V/R] on that line are easy to read. The window's title and the sheet's Level line are easy to read, and the title bar is still see-through. Nothing moved.",
      "rev": 1
     },
     {
@@ -760,6 +764,29 @@
   {
    "name": "Watch: Aveline and Durgan",
    "items": [
+    {
+     "id": "n928-faint-labels",
+     "v": "v0.0.928",
+     "title": "Faint labels in Modern",
+     "setup": "Look on Modern, the sheet of **Aveline (level 1)** open and her token selected in a fight against an **Orc Warrior**. Do every step in Light, then again in Dark.",
+     "steps": [
+      {
+       "do": "Look at the HUD's Surge badge and the Vigor and Resolve bars.",
+       "expect": "Surge and the words on both bars are easy to read."
+      },
+      {
+       "do": "Hover an Action's line in the HUD.",
+       "expect": "The Distance and [V/R] on that line are easy to read."
+      },
+      {
+       "do": "Move the sheet's title bar over a bright part of the map.",
+       "expect": "The window's title and the sheet's Level line are easy to read, and the title bar is still see-through. Nothing moved."
+      }
+     ],
+     "do": "Look on Modern, the sheet of **Aveline (level 1)** open and her token selected in a fight against an **Orc Warrior**. Do every step in Light, then again in Dark. Look at the HUD's Surge badge and the Vigor and Resolve bars. Hover an Action's line in the HUD. Move the sheet's title bar over a bright part of the map.",
+     "expect": "Surge and the words on both bars are easy to read. The Distance and [V/R] on that line are easy to read. The window's title and the sheet's Level line are easy to read, and the title bar is still see-through. Nothing moved.",
+     "rev": 1
+    },
     {
      "id": "n984-orc-charge",
      "v": "v0.0.984",
