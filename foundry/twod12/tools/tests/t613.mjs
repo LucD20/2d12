@@ -35,15 +35,14 @@ const p = await open(dirk.id);
 const pl = p.lines.find(l => /Pressed/.test(l.name));
 check("Pressed: a line, counted in both columns", !!pl && /▲1 ▼1/.test(col(p, "Dirk").roll) && /▲0 ▼2/.test(col(p, "Buckler").roll), [p.lines.map(l => l.name), col(p, "Dirk"), col(p, "Buckler")]);
 
-console.log("--- one weapon in hand and thrown: Flanking and the range go to their own column");
-await buck.update({ "system.wielded": false });
+console.log("--- the Dirk's column thrown (its toggle, v0.0.986): Flanking and the range go to their own column");
 const al = K.actor("Aveline (level 1)"); K.place(al, 2, 0);
 aim(tob, orc);
-const t = await use(K, tob, basic, { tier: null, opts: { weaponId: dirk.id } });
+const t = await use(K, tob, basic, { tier: null, opts: { weaponId: dirk.id, dual: [dirk.id, buck.id], rdState: { thr: { [dirk.id]: true } } } });
 const cols = t.inp.dual?.weapons.map(w => [w.thrown ? "thrown" : "in hand", (w.mods ?? []).map(c => c.label)]);
-check("two columns", cols?.length === 2, cols); console.log(JSON.stringify(cols));
+check("two columns", cols?.length === 2 && cols[0][0] === "thrown", cols); console.log(JSON.stringify(cols));
 check("a Doomed of one use: named", /Doomed: You are Engaged</.test(t.html));
-check("Flanking in hand; Engaged thrown", /Flanking/.test(JSON.stringify(cols?.[0])) && /Engaged/.test(JSON.stringify(cols?.[1])) && !/Flanking/.test(JSON.stringify(cols?.[1])), cols);
+check("Flanking with the Buckler; Engaged thrown", /Flanking/.test(JSON.stringify(cols?.[1])) && /Engaged/.test(JSON.stringify(cols?.[0])) && !/Flanking/.test(JSON.stringify(cols?.[0])), cols);
 
 console.log("--- one target's and several targets' chips compared (pure)");
 const c = (id, kind, n, start = "on") => ({ id, kind, n, start });

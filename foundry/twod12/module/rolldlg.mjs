@@ -52,7 +52,7 @@ export const QUICK_LABEL = { boon: "Boon", bane: "Bane", fav: "Favored", doom: "
 /** A new, empty state. */
 export const newState = (inp, old = null) => ({ ap: old?.ap ?? inp.ap ?? inp.versions?.[0]?.ap, toggled: { ...(old?.toggled ?? {}) }, manual: JSON.parse(JSON.stringify(old?.manual ?? {})),
   fold: { ...(old?.fold ?? {}) }, more: { ...(old?.more ?? {}) }, removed: [...(old?.removed ?? [])], rollMode: old?.rollMode ?? inp.rollMode ?? "publicroll", forceTier: old?.forceTier ?? 0,
-  weaponSub: old?.weaponSub ?? "",
+  weaponSub: old?.weaponSub ?? "", thr: { ...(old?.thr ?? {}) },   // v0.0.986: with two held weapons, the Thrown ones the player chose to throw
   overcast: { school: [...(old?.overcast?.school ?? [])], path: [...(old?.overcast?.path ?? [])] } });
 
 /** v0.0.651 (option D, step 7; Lucas: a group's fold is remembered per user): only the ledger's group keys, as booleans; anything else is dropped. */
@@ -480,8 +480,21 @@ const DEF_NAME = { AD: "Armor Defense", WD: "Ward Defense" };
 /**
  * v0.0.444 (group 2; Lucas, 2026-11-19: "it shows buttons for each weapon to use"; "make sure to make all fill a single line"): two held weapons
  * that fit the Action: what the weapon changes, a column each (its Distance, its Tiers, its roll with its hand's Banes), each line on one line.
- * inp.dual = { current, weapons: [{ id, name, hand, dist, thrown, out, banes: [{ n, text }], mods: [chip], tiers: { ap: outcomes } }], apart: [id] }
+ * inp.dual = { current, weapons: [{ id, name, hand, dist, thrown, useOut (a Thrown weapon's two uses: { hand, throw }, why each can't be), out, banes: [{ n, text }], mods: [chip], tiers: { ap: outcomes } }], apart: [id] }
  */
+/**
+ * v0.0.986 (Lucas, 2026-12-25: "For fists and thrown, dont place a button at the button, it will certainly cause misclick"; the mockup
+ * foundry/mockups/weapon-props, A): the ways one held weapon's Action can be made (in hand, thrown, the Fists) are the card's Weapon line: a click
+ * changes the use, never rolls. inp.uses = { current, list: [{ key, label, say, dist, out }] }. Pure.
+ */
+const useBtns = (list, cur, act, id = "") => `<span class="rd-vers rd-wuse" role="group" aria-label="Weapon">${list.map(u => `<button type="button" data-act="${act}" data-t="${esc(u.key)}"${id ? ` data-id="${esc(id)}"` : ""} aria-pressed="${u.key === cur}"${u.out ? ' class="cant" disabled' : ""}>${esc(u.label)}</button>`).join("")}</span>`;
+const useNow = inp => inp.uses?.list?.find(u => u.key === inp.uses.current) ?? null;
+export function useLineHtml(inp) {
+  const l = inp.uses?.list ?? [];
+  if (l.length < 2) return "";
+  const outs = l.filter(u => u.out), why = [...new Set(outs.map(u => u.out))];
+  return `<div class="rdc-l rd-wline"><b>Weapon</b><span>${useBtns(l, inp.uses.current, "use")}${why.length ? `<i class="rd-wout">${esc(why.map(w => `${outs.filter(u => u.out === w).map(u => u.label).join(", ")}: ${w}`).join(" · "))}</i>` : ""}</span></div>`;
+}
 const HAND_BANES = ["syn:hand", "syn:onehand"];
 /** Pure (v0.0.916): the columns' chips (rollinput.mjs modChips, a list each) compared: apart, the ids that don't count alike with every weapon, and
  *  own, each column's chips of those ids that are on. A several-target chip about one creature stays in its block. */
@@ -498,7 +511,7 @@ const columnInp = (inp, w) => { const a = alikeInp(inp); return { ...a, chips: [
 export function dualHtml(inp, st, v, can = false) {
   const ws = inp.dual?.weapons ?? [];
   const dmg = (tiers, n) => { const lines = poolLines(tiers?.[n], []); const riders = (tiers?.[n]?.riders ?? []).map(r => ` <span class="rd-rider">${r}</span>`).join(""); const d = lines.map(l => `<span class="rdc-pv ${l.pool === "M" ? "r" : "v"}">${poolIcon(l.pool)} ${l.segs.map(x => `${esc(x.t)}${x.sub ? ` <b class="rd-sub" style="${subStyle(x.sub)}">${esc(x.sub)}</b>` : ""}`).join(" + ")}</span>`).join(' <span class="rd-psep">+</span> '); return d || riders ? `${d}${riders}` : "&mdash;"; };
-  const head = `<div class="rdd-r rdd-h"><b></b>${ws.map(w => `<span><b>${esc(w.name)}</b> <small>${esc(w.hand)}</small></span>`).join("")}</div>`;
+  const head = `<div class="rdd-r rdd-h"><b></b>${ws.map(w => `<span><b>${esc(w.name)}</b> <small>${esc(w.hand)}</small>${w.useOut ? useBtns([{ key: "hand", label: "In hand", out: w.useOut.hand }, { key: "throw", label: "Thrown", out: w.useOut.throw }], w.thrown ? "throw" : "hand", "thr", w.id) : ""}</span>`).join("")}</div>`;
   const dist = `<div class="rdd-r"><b>Distance</b>${ws.map(w => `<span>${esc(w.dist || "—")}</span>`).join("")}</div>`;
   const fa = n => (can ? ` data-force="${n}"` : "");
   const tiers = [1, 2, 3].map(n => `<div class="rdd-r t${n}${Number(st.forceTier) === n ? " forced" : ""}${can ? " rd-forcable" : ""}"${fa(n)}><b>${can ? `<button type="button" class="rd-tforce" data-act="force" data-t="${n}" aria-pressed="${Number(st.forceTier) === n}">Tier ${n}</button>` : `Tier ${n}`}</b>${ws.map(w => `<span>${dmg(w.tiers?.[v?.ap] ?? v?.tiers, n)}</span>`).join("")}</div>`).join("");
@@ -526,10 +539,12 @@ export function cardHtml(inp, st, v, { versHtml = "" } = {}) {   // exported for
   const words = (v?.traits ?? []).map(t => `<span class="rd-trait tg-${esc(t.group)}">${esc(t.label)}</span>`);
   const traits = words.length ? `<div class="rdc-traits rd-traits">${words.join('<i aria-hidden="true">·</i>')}</div>` : "";
   const area = areaOf(inp, v) ? `<button type="button" class="rd-area" data-act="place" aria-label="${inp.area.placed ? "Place the area again" : "Place the area"}"><span aria-hidden="true">◇</span> ${esc(inp.area.labels?.[v?.ap] ?? inp.area.label)}</button>` : "";
-  const distShow = ov?.carry && m.dist ? applyCarryDistance(m.dist, ov.carry) : m.dist;
-  const distHtml = distShow && !/^self$/i.test(distShow) && !inp.dual ? `<span><b>Distance:</b> ${ov?.carry && distShow !== m.dist ? `<span class="rd-ov-boost">${esc(distShow)}</span>` : esc(distShow)}</span>` : "";
+  const baseDist = useNow(inp)?.dist || m.dist;   // v0.0.986: the chosen use's own
+  const distShow = ov?.carry && baseDist ? applyCarryDistance(baseDist, ov.carry) : baseDist;
+  const distHtml = distShow && !/^self$/i.test(distShow) && !inp.dual ? `<span><b>Distance:</b> ${ov?.carry && distShow !== baseDist ? `<span class="rd-ov-boost">${esc(distShow)}</span>` : esc(distShow)}</span>` : "";
   const left = [distHtml, area ? `<span><b>Area:</b> ${area}</span>` : ""].filter(Boolean).join("");
   const grid = left || m.targets ? `<div class="rdc-grid"><span class="rdc-gl">${left}</span>${m.targets ? `<span><b>Target:</b> ${esc(m.targets)}</span>` : ""}</div>` : "";
+  const wline = useLineHtml(inp);
   const line = (label, html, cls = "") => `<div class="rdc-l${cls}"><b>${label}</b><span>${html}</span></div>`;
   const out = [];
   if (Number(m.escalation) > 0) out.push(line("Escalation", String(Number(m.escalation))));
@@ -577,7 +592,7 @@ export function cardHtml(inp, st, v, { versHtml = "" } = {}) {   // exported for
     if (tierRows.length) out.push(`<div class="rdc-tiers">${tierRows.join("")}</div>`);
     out.push(...afterOut);
     if (C.special) out.push(line(esc(C.special.label), C.special.html));
-    return `<div class="rd-card">${head}${flavor}${traits}${grid}${out.join("")}</div>`;
+    return `<div class="rd-card">${head}${flavor}${traits}${wline}${grid}${out.join("")}</div>`;
   }
   if (m.requirements) out.push(line("Requires", esc(m.requirements)));
   if (m.setup) out.push(line("Setup", m.setup));
@@ -605,7 +620,7 @@ export function cardHtml(inp, st, v, { versHtml = "" } = {}) {   // exported for
     out.push(`<div class="rdc-tiers">${tierRows.join("")}</div>`);
     if (v.effects) out.push(line((v.effectsFrom ?? 1) > 1 ? `Effects <small>(T${v.effectsFrom}+)</small>` : "Effects", v.effects));
   } else if (v?.effects) out.push(line("Effects", v.effects));
-  return `<div class="rd-card">${head}${flavor}${traits}${grid}${out.join("")}</div>`;
+  return `<div class="rd-card">${head}${flavor}${traits}${wline}${grid}${out.join("")}</div>`;
 }
 
 /** Quiet live translation for Save Action caster modifiers in footer. */
@@ -841,7 +856,8 @@ export function dialogHtml(inp, st) {
   const liveText = noRoll ? "" : inp.save ? `${esc(inp.save.label)} · DC ${inp.save.dc}${saveTranslation(dl) ? ` <b class="rd-svtr">${esc(saveTranslation(dl))}</b>` : ""}`
     : inp.multi && others.length > 1 ? `${anyThree(inp, st) ? "3d12" : "2d12"}, one roll for ${others.length} targets`
     : "";   // v0.0.727 (Lucas, dual-weapon-dialog: "one roll against X ... doesnt really serve a purpose so it can be removed")
-  const liveFormula = liveText ? `<span class="rd-foot-live" role="status">${liveText}</span>` : "";
+  const say = !liveText && !noRoll && !inp.save && (inp.uses?.list?.length ?? 0) > 1 ? useNow(inp)?.say ?? "" : "";   // v0.0.986: the chosen use, plain text beside the one Roll
+  const liveFormula = say ? `<span class="rd-foot-live rd-wsay" role="status">${esc(say)}</span>` : liveText ? `<span class="rd-foot-live" role="status">${liveText}</span>` : "";
   const bar = `<footer class="rd-bar">${modes}${noRoll ? "" : targetBtn(inp)}${liveFormula}<span class="rd-bar-act${ag || (inp.attrs?.list?.length > 2 && !noRoll) ? " rd-many" : ""}">${spenderHtml}${goBtns}</span></footer>${why ? `<div class="rd-why" role="status">${esc(why)}</div>` : ""}${inp.hideDef ? '<div class="rd-pview">Enemy Defenses hidden by the GM</div>' : ""}`;
   const spellWarn = inp.spell && !inp.spell.innate ? (() => {
     const elig = inp.spell.elig ?? spellEligibility(inp.spell.actorRanks, inp.spell.parsed, { innate: inp.spell.innate });

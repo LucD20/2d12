@@ -5,13 +5,15 @@
 import * as RD from "./rolldlg.mjs";
 const { ApplicationV2 } = foundry.applications?.api ?? {};
 
+/** v0.0.986: where the window stood when it closed to read the Action again (a new use of the weapon, new targets): the next one opens there. */
+let lastPlace = null;
 export class RollWindow extends (ApplicationV2 ?? class {}) {
   static DEFAULT_OPTIONS = { classes: ["twod12", "rolldlg"], window: { resizable: true }, position: { width: 580, height: "auto" } };
 
   /** o: { inp, state, resolve, card(), live (listen to the map's targeting) } */
   constructor(o) {
-    super({ window: { title: `${o.inp.save || (o.inp.versions ?? []).every(v => v.noTiers) ? "Use" : "Roll"} \u00b7 ${o.inp.name}` } });   // v0.0.293: "Use · Opportunity Attack"
-    this.o = o; this.inp = o.inp; this.st = RD.newState(o.inp, o.state); this.done = false;
+    super({ window: { title: `${o.inp.save || (o.inp.versions ?? []).every(v => v.noTiers) ? "Use" : "Roll"} \u00b7 ${o.inp.name}` }, ...(lastPlace ? { position: { ...lastPlace } } : {}) });   // v0.0.293: "Use · Opportunity Attack"
+    this.o = o; this.inp = o.inp; lastPlace = null; this.st = RD.newState(o.inp, o.state); this.done = false;
     // v0.0.651 (option D, step 7): a group folded or opened stays so for this user, in every roll dialog (a user flag)
     if (!o.state) Object.assign(this.st.fold, RD.savedFolds(game.user?.getFlag?.("twod12", "rollFolds")));
   }
@@ -94,6 +96,9 @@ export class RollWindow extends (ApplicationV2 ?? class {}) {
     else if (a === "chip") RD.toggleChip(st, this._chip(b.dataset.id));
     else if (a === "overcast") RD.toggleOvercast(st, b.dataset.kind, b.dataset.id);
     else if (a === "dualbane" && b.dataset.id) { if (st.toggled[b.dataset.id] === false) delete st.toggled[b.dataset.id]; else st.toggled[b.dataset.id] = false; }   // v0.0.449: a weapon column's hand Bane, off or on again
+    // v0.0.986: the weapon's use (in hand, thrown, the Fists): the Action is read again with it, nothing is rolled; "thr": a column's Thrown weapon
+    else if (a === "use") { if (b.dataset.t === this.inp.uses?.current) return; return this._finish({ restart: true, weaponId: b.dataset.t, state: st }); }
+    else if (a === "thr") { const on = b.dataset.t === "throw", w = this.inp.dual?.weapons.find(x => x.id === b.dataset.id); if (!w || !!w.thrown === on) return; st.thr = { ...st.thr, [w.id]: on }; return this._finish({ restart: true, weaponId: this.inp.dual.current, state: st }); }
     else if (a === "untarget") return this._untarget(b.dataset.uuid);
     else if (a === "force") st.forceTier = Number(st.forceTier) === Number(b.dataset.t) ? 0 : Number(b.dataset.t);
     else if (a === "card") { this.o.card?.(); return; }
@@ -119,7 +124,7 @@ export class RollWindow extends (ApplicationV2 ?? class {}) {
     this._finish({ ...RD.result(this.inp, this.st), state: this.st });
   }
 
-  _finish(value) { if (this.done) return; this.done = true; this.o.resolve(value); this.close(); }
+  _finish(value) { if (this.done) return; this.done = true; const p = this.position; lastPlace = value?.restart && !value.rollAfter && p ? { left: p.left, top: p.top } : null; this.o.resolve(value); this.close(); }
 
   async close(options) {
     if (this._hook) { Hooks.off("targetToken", this._hook); this._hook = null; }

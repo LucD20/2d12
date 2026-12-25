@@ -44,6 +44,17 @@ Do: Open each tab of both sheets.
 Expect: Each tab's painted picture shows the same thing as in Modern (Spells a book, Notes a quill in an inkwell).
 Rev: 4
 
+### n986-weapon-look · v0.0.986 · The Weapon line, and the weapon's properties on the card
+Setup: **Sylwen (level 1)** wields only her Dirk and **Durgan (level 1)** two weapons, one of them Thrown, both next to the **Orc Warrior**. Do it in Modern, then look once in Classic.
+Do: Target the orc with Sylwen, open Basic Attack and click each choice on the Weapon line.
+Expect: Nothing is rolled. The window stays in its place and the card follows the choice.
+Do: Choose Dirk, thrown and roll.
+Expect: The Dirk is thrown and leaves her hand.
+Do: Click the result on the card, then one of the weapon's properties.
+Expect: The rules page opens at that property.
+Do: Open Durgan's Basic Attack and click Thrown in the weapon's column.
+Expect: Only that column changes, and its Roll button says (thrown).
+
 ## Run 2: The HUD in a fight
 Setup: A fight in the Modern look: **Aveline (level 1)**, **Durgan (level 1)**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**. The first tests use this combat; a later test that names other creatures has its own Stage.
 

@@ -8,6 +8,7 @@ import { esc, wash, tierOfLabel } from "./util.mjs";
 import { TWOD12 } from "./config.mjs";   // v0.0.457: the damage types' colors
 import { mergeDiceLine } from "./dicemerge.mjs";
 import { halveBuckets } from "./share.mjs";   // v0.0.797-798: the one rounding of a halved subtype
+import { weaponLineHtml } from "./weaponprops.mjs";
 import { bbKey, bbResolve, BB_LIMIT, BB_NAMES, nameLessCount } from "./calc.mjs";
 
 /* ------------------------------------------------------------------ small pieces */
@@ -223,9 +224,10 @@ const rbDieGroup = d => `<span class="cc-rb-dg${d.off ? " off" : ""}${(d.faces ?
  * The breakdown panel (v0.0.533: design C, the written sum; rollSumModel). r: a roll row ({ d1, d2, dropped, doubles, crit, triple, base, tier,
  * total, dc, dcLabel, state, five, boonFaces, baneFaces, sources, mods: [{ v, label }], name }). hide: the enemy Defense hidden by the GM (the badge
  * keeps its word, not its number; a Critical by 20 over says no why). save: a Save (the target's roll: "Their Tier", no Critical); lead: a line
- * above the sum ("Goblin Archer rolls"). applied: the effects the damage takes from, a line under the total (each a link).
+ * above the sum ("Goblin Archer rolls"). applied: the effects the damage takes from, a line under the total (each a link). foot: HTML that ends the
+ * panel (v0.0.986: the weapon and its properties, weaponprops.mjs).
  */
-export function breakdownHtml(r, { hide = false, save = false, id = "", open = false, applied = [], lead = "" } = {}) {
+export function breakdownHtml(r, { hide = false, save = false, id = "", open = false, applied = [], lead = "", foot = "" } = {}) {
   const m = rollSumModel(r, { save, hide });
   const num = (n, cls = "") => `<span class="cc-rb-n${cls ? ` ${cls}` : ""}">${n}</span>`;
   const scls = n => (n > 0 ? "plus" : n < 0 ? "minus" : "zero");
@@ -240,7 +242,7 @@ export function breakdownHtml(r, { hide = false, save = false, id = "", open = f
   lines.push(`<div class="cc-rb-tot cc-rb-totrow"><span class="cc-rb-vs">Total</span>${why ? `<span class="cc-rb-why">${esc(why)}</span>` : ""}<b class="cc-total">${esc(m.total)}</b></div>`);
   // v0.0.347: "Applied": the effects this roll's damage takes something from (Killer's Focus), each a link that opens it (a line of its own under the total)
   const app = (applied ?? []).length ? `<div class="cc-rb-app">Applied: ${applied.map(a => (a.uuid ? `<a class="content-link" draggable="true" data-link data-uuid="${esc(a.uuid)}" aria-label="Open ${esc(a.name)}"><i class="fa-solid fa-sparkles" aria-hidden="true"></i>${esc(a.name)}</a>` : `<span>${esc(a.name)}</span>`)).join(", ")}</div>` : "";
-  return `<div class="cc-break cc-rb${open ? " open" : ""}" data-cc-panel="${esc(id)}">${lead ? `<p class="cc-rb-lead">${esc(lead)}</p>` : ""}<div class="cc-rb-sum">${lines.join("")}</div>${app}</div>`;
+  return `<div class="cc-break cc-rb${open ? " open" : ""}" data-cc-panel="${esc(id)}">${lead ? `<p class="cc-rb-lead">${esc(lead)}</p>` : ""}<div class="cc-rb-sum">${lines.join("")}</div>${app}${foot}</div>`;
 }
 
 /* ------------------------------------------------------------------ outcomes */
@@ -406,10 +408,11 @@ export function attackCardHtml(m, view = FULL_VIEW) {
   const topBlock = m.card ? cardLinesHtml(topLines) + cardLinesHtml(beforeLines) : (settled ? "" : m.setupHtml ?? "");
   const head = `${headHtml(m)}${settled ? "" : metaLineHtml(m, { areaOnly: true })}${topBlock}`;
   const bestRow = rows.reduce((b, x) => (!b || (x.crit && !b.crit) || (!b.crit && (x.tier ?? 0) > (b.tier ?? 0)) ? x : b), null);
+  const wpn = r => weaponLineHtml(m.weapon, r, { hidden: hide || view.hideTgt });   // v0.0.986: the weapon's properties, in the roll's fold
   const mCls = bestRow ? marginClsOf(bestRow.tier ?? 1, !!bestRow.crit) : "cc-m-t1";
   if (one) {
     const r = rows[0];
-    const body = `<div class="cc-body">${resultStripHtml(r, { hide, id: "r0" })}${breakdownHtml(r, { hide, id: "r0", applied: m.applied ?? [] })}${inMain ? din.main : ""}<div class="cc-outcome">${outcomeHtml(inMain ? { ...(m.outcomes?.[r.tier] ?? {}), parts: [] } : m.outcomes?.[r.tier])}</div>${critLine(m, rows, hide)}${effects}</div>`;
+    const body = `<div class="cc-body">${resultStripHtml(r, { hide, id: "r0" })}${breakdownHtml(r, { hide, id: "r0", applied: m.applied ?? [], foot: wpn(r) })}${inMain ? din.main : ""}<div class="cc-outcome">${outcomeHtml(inMain ? { ...(m.outcomes?.[r.tier] ?? {}), parts: [] } : m.outcomes?.[r.tier])}</div>${critLine(m, rows, hide)}${effects}</div>`;
     return `<div class="cc-card cc-attack ${mCls}${inMain ? " withdmg" : ""}${settled ? " settled" : ""}${r.uuid ? "" : " notgt"}">${head}${special}${body}${stateAfter}${dpart}${m.extraHtml ?? ""}${btns}${des}${pf}</div>`;
   }
   // several targets: zero-footer layout (⊕ Retarget + Damage / Apply all on the Shared Roll bar)
@@ -421,7 +424,7 @@ export function attackCardHtml(m, view = FULL_VIEW) {
     const d = dmgParts(m.dmg, view, { riders: false, idp: "d" });
     const tiers = [...new Set([...rows.map(r => r.tier), ...d.groups.map(g => g.tier)])].filter(t => t > 0).sort((a, b) => b - a);
     const nameBtn = (r, k) => `<button type="button" class="cc-cnbtn" data-cc-toggle="l${k}" aria-expanded="false"><span class="cc-cname">${esc(r.name)}</span></button>`;
-    const ladderPanel = (r, k) => `<div class="cc-break cc-lad" data-cc-panel="l${k}"><div class="cc-ladcap">${defHtml(r, hide)}${hide ? "" : ` · rolled ${Number(r.total) || 0}`}</div>${ladderHtml(r, { hide, id: `l${k}` })}</div>`;
+    const ladderPanel = (r, k) => `<div class="cc-break cc-lad" data-cc-panel="l${k}"><div class="cc-ladcap">${defHtml(r, hide)}${hide ? "" : ` · rolled ${Number(r.total) || 0}`}</div>${ladderHtml(r, { hide, id: `l${k}` })}${wpn(r)}</div>`;
     const tgroups = tiers.map(t => {
       const who = rows.map((r, k) => ({ r, k })).filter(x => x.r.tier === t);
       const gi = d.groups.findIndex(g => g.tier === t), g = gi >= 0 ? d.groups[gi] : null;
@@ -461,7 +464,7 @@ export function attackCardHtml(m, view = FULL_VIEW) {
     const def = defHtml(r, hide);
     const meta = def ? `<span class="cc-cdef">${def}</span>` : "";
     const tot = hide ? "" : `<span class="cc-svtot">${esc(r.total)}</span>`;
-    return `<div class="cc-trow cc-mtrow"><button type="button" class="cc-cnbtn" data-cc-toggle="r${k}" aria-expanded="false"><span class="cc-cname">${esc(r.name)}</span>${meta}${tot}${chevSvg}</button>${keptNote(r) ? `<div class="cc-muted cc-kept">${esc(keptNote(r))}</div>` : ""}${breakdownHtml(r, { hide, id: `r${k}` })}</div>`;
+    return `<div class="cc-trow cc-mtrow"><button type="button" class="cc-cnbtn" data-cc-toggle="r${k}" aria-expanded="false"><span class="cc-cname">${esc(r.name)}</span>${meta}${tot}${chevSvg}</button>${keptNote(r) ? `<div class="cc-muted cc-kept">${esc(keptNote(r))}</div>` : ""}${breakdownHtml(r, { hide, id: `r${k}`, foot: wpn(r) })}</div>`;
   };
   const preGroups = [3, 2, 1].map(t => {
     const who = rows.map((r, k) => ({ r, k })).filter(x => x.r.tier === t);

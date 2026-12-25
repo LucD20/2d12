@@ -17,6 +17,33 @@
      "do": "Look on Classic. Open **Aveline (level 1)**'s sheet and an **Orc Warrior**'s sheet, in Dark, then in Light. Open each tab of both sheets.",
      "expect": "Each tab's painted picture shows the same thing as in Modern (Spells a book, Notes a quill in an inkwell).",
      "rev": 4
+    },
+    {
+     "id": "n986-weapon-look",
+     "v": "v0.0.986",
+     "title": "The Weapon line, and the weapon's properties on the card",
+     "setup": "**Sylwen (level 1)** wields only her Dirk and **Durgan (level 1)** two weapons, one of them Thrown, both next to the **Orc Warrior**. Do it in Modern, then look once in Classic.",
+     "steps": [
+      {
+       "do": "Target the orc with Sylwen, open Basic Attack and click each choice on the Weapon line.",
+       "expect": "Nothing is rolled. The window stays in its place and the card follows the choice."
+      },
+      {
+       "do": "Choose Dirk, thrown and roll.",
+       "expect": "The Dirk is thrown and leaves her hand."
+      },
+      {
+       "do": "Click the result on the card, then one of the weapon's properties.",
+       "expect": "The rules page opens at that property."
+      },
+      {
+       "do": "Open Durgan's Basic Attack and click Thrown in the weapon's column.",
+       "expect": "Only that column changes, and its Roll button says (thrown)."
+      }
+     ],
+     "do": "**Sylwen (level 1)** wields only her Dirk and **Durgan (level 1)** two weapons, one of them Thrown, both next to the **Orc Warrior**. Do it in Modern, then look once in Classic. Target the orc with Sylwen, open Basic Attack and click each choice on the Weapon line. Choose Dirk, thrown and roll. Click the result on the card, then one of the weapon's properties. Open Durgan's Basic Attack and click Thrown in the weapon's column.",
+     "expect": "Nothing is rolled. The window stays in its place and the card follows the choice. The Dirk is thrown and leaves her hand. The rules page opens at that property. Only that column changes, and its Roll button says (thrown).",
+     "rev": 1
     }
    ],
    "setup": "A new world of this version, Look on Modern, Dark. On the map: **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, **Tobin (level 1)**, **Ragde (level 1)**, an **Orc Warrior** and an **Ogre Chieftain**."

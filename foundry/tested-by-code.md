@@ -15,6 +15,26 @@ Expect: "No straight line".
 Do: Place Sylwen where the Charge needs exactly its maximum movement, then 1 square more.
 Expect: Sylwen can be Charged, then "Too far".
 
+### n986-weapon-line · v0.0.986 · One Roll: in hand, thrown or Fists on the Weapon line
+Setup: **Sylwen (level 1)** wields only her Dirk, next to an **Orc Warrior**.
+Do: Target the Orc and open Basic Attack.
+Expect: The card's Weapon line offers Dirk, Dirk thrown and Fists, on the Dirk; one Roll.
+Do: Click Dirk thrown, then Fists.
+Expect: Nothing is rolled; the Distance, the traits, the Tiers and the Banes follow each choice.
+Do: Roll with the Fists chosen.
+Expect: The attack and its damage are the Fists'; she keeps the Dirk.
+Do: Move the Orc 6 squares away and open it again.
+Expect: It opens on thrown; the Dirk in hand and the Fists are struck, with the reason.
+Do: Fill her other hand and open it next to the Orc.
+Expect: The Fists are not offered.
+
+### n986-weapon-props · v0.0.986 · The weapon's properties in the roll's fold
+Setup: **Thaugrim (level 1)** with his Mattock, next to an **Orc Warrior** in Mail with Guard.
+Do: Attack it and click the result line.
+Expect: After the total: Mattock and its properties, names only. Puncture is first and in ink.
+Do: Attack with a Critical, then a target with no Guard, then look as a player from whom target details are hidden.
+Expect: Vicious is in ink on the Critical; Puncture is quiet with no Guard, and for that player.
+
 ### n984-npc-basic · v0.0.984 · An NPC's Charge attacks with its own weapon
 Setup: An **Orc Warrior** and **Sylwen (level 1)**.
 Do: Charge with the orc and use the Charge's Basic Attack; then Blood for Blood.
@@ -481,15 +501,15 @@ Expect: Under the Flavor, the card shows the Path and the School with their rank
 Do: Right-click a spell of **Tirza (level 1)**.
 Expect: Its Path and School show in the same place, and it has no Magical trait.
 
-### n916-weapon-column · v0.0.916 · A Boon of one weapon, under it
-Setup: **Tobin (level 1)** wields only his Dirk, next to an **Orc Warrior**, with **Aveline (level 1)** on its other side.
-Do: Target the Orc, use Basic Attack and look at the two columns.
-Expect: "Flanking" sits under the Dirk in hand, and "Doomed: You are Engaged" under the Dirk thrown. Each "Your roll" counts only what is above and under it, and "The roll" lists only what counts for both.
-Do: Click "Flanking" under the first column, and roll.
+### n916-weapon-column · v0.0.986 · A Boon of one weapon, under it
+Setup: **Tobin (level 1)** wields his Dirk and a Buckler, next to an **Orc Warrior**, with **Aveline (level 1)** on its other side.
+Do: Target the Orc, use Basic Attack and click Thrown in the Dirk's column.
+Expect: "Flanking" sits under the Buckler, and "Doomed: You are Engaged" under the Dirk. Each "Your roll" counts only what is above and under it, and "The roll" lists only what counts for both.
+Do: Click "Flanking" under the Buckler, and roll it.
 Expect: The click strikes Flanking and lowers that column.
-Do: Give him a Buckler in the other hand and open Basic Attack again.
-Expect: The columns are Dirk and Buckler, "Off hand (Light)" is under the Buckler, and Flanking is back in "The roll".
-Rev: 1
+Do: Open Basic Attack again, the Dirk in hand.
+Expect: "Off hand (Light)" is under the Buckler, and Flanking is back in "The roll".
+Rev: 2
 
 ### n915-fireblood-try · v0.0.915 · Fireblood's Try it
 Do: On **Kaela (level 1)**, open the Fireblood Feature, open its second rule and press Try it.

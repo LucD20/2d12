@@ -8,6 +8,7 @@ const RD = await K.mod("rolldlg");
 const tob = K.actor("Tobin (level 1)"), orc = K.actor("Orc Warrior"), av = K.actor("Aveline (level 1)"), ba = actionOf(tob, "Basic Attack");
 K.stage([tob, 0, 0], [orc, 1, 0], [av, 2, 0]); K.combat(tob, orc, av); aim(tob, orc);
 for (const w of tob.itemTypes.weapon) await w.update({ "system.wielded": w.name === "Dirk", "system.hand": "" });
+const { weapon: buck } = await arm(K, tob, "Buckler", "off");
 
 /** A row of the columns' block as its cells (the spans right under it, the label left out). */
 const cells = (html, cls) => {
@@ -22,31 +23,32 @@ const read = w => {
 };
 const words = l => l.map(b => b.words);
 let v, struck, byHand;
-const r = await K.useWin(tob, ba, w => {
+let opened;
+const r = await K.useWin(tob, ba, (w, n) => {
+  if (n === 1) { opened = read(w); return K.press(w, buttonsOf(K.winHtml(w)).find(b => b.dataset.act === "thr" && b.dataset.t === "throw")); }   // v0.0.986: the Dirk's column, "Thrown"
   v = read(w);
   RD.addManual(w.st, "shared", "boon"); byHand = read(w); RD.stepManual(w.st, "shared", "boon");
-  K.press(w, v.under[0].find(b => /Flanking/.test(b.words))); struck = read(w);
-  K.press(w, K.rollButtons(w)[0]);
+  K.press(w, v.under[1].find(b => /Flanking/.test(b.words))); struck = read(w);
+  K.press(w, K.rollButtons(w)[1]);
 });
-check("two columns: the Dirk in hand, the Dirk thrown", v.heads.length === 2 && v.heads.every(h => /^Dirk/.test(h)) && v.dist[0] === "1" && /^thrown/.test(v.dist[1]), [v.heads, v.dist]);
-check('"Flanking" sits under the Dirk in hand, and only there', words(v.under[0]).join() === "▲1 Flanking" && !words(v.under[1]).some(x => /Flanking/.test(x)), v.under.map(words));
-check('"Doomed: You are Engaged" under the Dirk thrown, and only there', words(v.under[1]).includes("Doomed: You are Engaged") && !words(v.under[0]).some(x => /Engaged/.test(x)), v.under.map(words));
-const banes = words(v.under[1]).reduce((n, x) => n + (Number(/^▼(\d+)/.exec(x)?.[1]) || 0), 0);
-check('each "Your roll" counts only its own: in hand ▲1 ▼0 on 2d12; thrown Doomed (3d12), no Boon, the Banes under it', v.rolls[0] === "2d12 + 2 ▲1 ▼0" && v.rolls[1] === `3d12, lowest 2 + 2 ▲0 ▼${banes}`, v.rolls);
+check("two columns: the Dirk (thrown, by its toggle) and the Buckler", v.heads.length === 2 && /^Dirk/.test(v.heads[0]) && /^Buckler/.test(v.heads[1]) && opened.dist[0] === "1" && /^thrown/.test(v.dist[0]) && v.dist[1] === "1", [v.heads, opened.dist, v.dist]);
+check('"Flanking" sits under the Buckler, and only there', words(v.under[1]).includes("▲1 Flanking") && !words(v.under[0]).some(x => /Flanking/.test(x)), v.under.map(words));
+check('"Doomed: You are Engaged" under the Dirk thrown, and only there', words(v.under[0]).includes("Doomed: You are Engaged") && !words(v.under[1]).some(x => /Engaged/.test(x)), v.under.map(words));
+const banes = words(v.under[0]).reduce((n, x) => n + (Number(/^▼(\d+)/.exec(x)?.[1]) || 0), 0);
+check('each "Your roll" counts only its own: the Buckler ▲1 ▼1 on 2d12; thrown Doomed (3d12), no Boon, the Banes under it', v.rolls[1] === "2d12 + 2 ▲1 ▼1" && v.rolls[0] === `3d12, lowest 2 + 2 ▲0 ▼${banes}`, v.rolls);
 check('"The roll" lists none of the columns\' own', !v.all.some(n => /Flanking|Engaged/.test(n)) && !v.roll.length, v.all);
-check('what counts for both (a Boon added by hand in "The roll") is in both columns\' "Your roll"', byHand.rolls[0].includes("▲2 ▼0") && byHand.rolls[1].includes(`▲1 ▼${banes}`), byHand.rolls);
-const f = struck.under[0].find(b => /Flanking/.test(b.words));
+check('what counts for both (a Boon added by hand in "The roll") is in both columns\' "Your roll"', byHand.rolls[1].includes("▲2 ▼1") && byHand.rolls[0].includes(`▲1 ▼${banes}`), byHand.rolls);
+const f = struck.under[1].find(b => /Flanking/.test(b.words));
 check('a click on "Flanking" strikes it (its button is off, still there)', /class="rdd-bane rdd-boon off"/.test(f?.tag) && /aria-pressed="false"/.test(f.tag), struck.under.map(words));
 check("an off button is struck through (source text)", /\.rdd-bane\.off \{[^}]*text-decoration: line-through/.test(src("styles/items-dialogs.css")));
-check("and lowers that column alone", struck.rolls[0] === "2d12 + 2 ▲0 ▼0" && struck.rolls[1] === v.rolls[1], struck.rolls);
+check("and lowers that column alone", struck.rolls[1] === "2d12 + 2 ▲0 ▼1" && struck.rolls[0] === v.rolls[0], struck.rolls);
 const row = r.msgs.find(m => m.flags.twod12?.cc)?.flags.twod12.cc.rows[0];
-check("rolled: the card counts no Flanking (and no Boon)", r.windows.length === 1 && row?.boons === 0 && !row.sources.some(s => /Flanking/.test(s.name)), row);
+check("rolled: the card counts no Flanking (and no Boon)", r.windows.length === 2 && row?.boons === 0 && !row.sources.some(s => /Flanking/.test(s.name)), row);
 
-const { weapon: buck } = await arm(K, tob, "Buckler", "off");
 let two; await K.useWin(tob, ba, w => { two = read(w); });
-check("a Buckler in the other hand: the columns are Dirk and Buckler", !!buck && two.heads.join(" | ") === "Dirk main hand | Buckler off hand", two.heads);
+check("in hand again (a new window): the columns are Dirk and Buckler", !!buck && two.heads.join(" | ") === "Dirk main hand In hand Thrown | Buckler off hand", two.heads);
 check('"Off hand (Light)" is under the Buckler, nothing under the Dirk', words(two.under[1]).join() === "▼1 Off hand (Light)" && !two.under[0].length, two.under.map(words));
 check('Flanking is back in "The roll", counted in both', two.roll.includes("Flanking") && two.rolls[0].endsWith("▲1 ▼0") && two.rolls[1].endsWith("▲1 ▼1"), [two.roll, two.rolls]);
-note(`Under the Dirk thrown there is one more: "${words(v.under[1]).filter(x => !/You are Engaged/.test(x)).join('", "')}" (the orc is Engaged with Aveline).`);
+note(`Under the Dirk thrown there is one more: "${words(v.under[0]).filter(x => !/You are Engaged/.test(x)).join('", "')}" (the orc is Engaged with Aveline).`);
 needsEyes("That each button stands right under its own weapon's column on the screen, and the struck Flanking's look.");
 done();

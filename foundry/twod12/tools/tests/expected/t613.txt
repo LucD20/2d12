@@ -8,11 +8,11 @@ on the Buckler: under the Dirk, counted there alone: true
 off by a click: struck, out of its column, and out of what is rolled: true 
 --- what counts for both stays in the ledger
 Pressed: a line, counted in both columns: true 
---- one weapon in hand and thrown: Flanking and the range go to their own column
+--- the Dirk's column thrown (its toggle, v0.0.986): Flanking and the range go to their own column
 two columns: true 
-[["in hand",["Flanking"]],["thrown",["You are Engaged (Doomed)","Engaged with Aveline (level 1)"]]]
+[["thrown",["Dirk","You are Engaged (Doomed)","Engaged with Aveline (level 1)"]],["in hand",["Flanking"]]]
 a Doomed of one use: named: true 
-Flanking in hand; Engaged thrown: true 
+Flanking with the Buckler; Engaged thrown: true 
 --- one target's and several targets' chips compared (pure)
 not on, or not as many: apart; the hand's Banes have their own place: true 
 --- a typed message's chips: who each went to

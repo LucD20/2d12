@@ -92,6 +92,7 @@ import { registerTheme, LOOKS, applyLook, lookChanged } from "./theme.mjs";
 import "./artcard.mjs";   // v0.0.942 (Lucas, n866): loaded with the system, so the first click's place is known (it was loaded by that click, and the card opened at the top right)
 import { frameMessage } from "./chatframe.mjs";
 import * as HUD from "./hud.mjs";
+import { WEAPON_DOC } from "./weaponprops.mjs";
 import { registerSettingsUi } from "./settingsui.mjs";
 import { registerSettingsWindow, openSettingsWindow } from "./settingswin.mjs";
 
@@ -499,6 +500,8 @@ function bindDocumentHandlers(doc) {
     ev.preventDefault(); ev.stopPropagation();
     try { const { openChip } = await import("./inline.mjs"); await openChip(inl.dataset.twod12Inline, JSON.parse(inl.dataset.cfg), { message: game.messages.get(inl.closest("[data-message-id]")?.dataset.messageId) ?? null }); } catch (err) { console.warn("twod12 | chip's rule", err); }
   }, true);
+  // v0.0.986: a weapon property's name is a link drawn as text: Enter opens it too
+  doc.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target.matches?.("[data-cc-book]")) { ev.preventDefault(); ev.target.click(); } });
   doc.addEventListener("dragstart", ev => {
     const inl = ev.target.closest?.("[data-twod12-inline]");
     if (!inl || !["Condition", "Effect"].includes(inl.dataset.twod12Inline)) return;
@@ -523,6 +526,8 @@ function bindDocumentHandlers(doc) {
       fd.classList.toggle("open");
       return;
     }
+    const bk = ev.target.closest?.("[data-cc-book]");   // v0.0.986: a weapon property's name opens its rule
+    if (bk) { ev.preventDefault(); return (await import("./inline.mjs")).openBook({ ref: bk.dataset.ccBook, doc: WEAPON_DOC }); }
     const tg = ev.target.closest?.("[data-cc-toggle], [data-cc-more]");
     if (tg) {
       ev.preventDefault();

@@ -6,6 +6,11 @@ Current version: **v0.0.982**. Tests: `node tools/tests/run.mjs` (641 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE WEAPON AND THE CHOOSE-ONE WINDOWS (Lucas, 2026-12-25: "Build both mockups"; `pack-weapon-windows`; not tried in Foundry)
+
+- [x] **(v0.0.986: `weaponprops.mjs`, `rolldlg.mjs` useLineHtml)** The weapon's properties in the opened roll of an attack card, names only, a click opens the rule; the Weapon line and the toggle in a Thrown weapon's column, one Roll button.
+- [ ] The choose-one windows (`foundry/mockups/pick-windows/`): a creature is picked in the HUD's Situational tab; the others are one compact window.
+
 ## LUCAS'S PLAYTEST NOTES (2026-12-24; v0.0.969, `pack-playtest-fixes`; not tried in Foundry)
 
 - [x] **(v0.0.969)** Bugs: the Surge in the roll window's header; a movement miscounted after Move back; Move back on the closed report; Matilda's Mastery; Trip's long window; Anoint in Ash's Tier 3 without its target.
@@ -427,7 +432,7 @@ A new one goes in t637's `KNOWN`, red on purpose, until its fix takes its line o
 - [x] **(v0.0.748: `hudview.mjs apSquares`, `sheetmodel.mjs apPips`)** Slowed 2 added 2 struck squares after the AP still held (Slowed takes nothing until the regain).
 - [x] **(v0.0.748: `inline.mjs liveRow`; the line named without its number)** Vulnerable on a Save: "Vulnerable 2 2", and the row read when the card was posted, not at Roll.
 - [x] **(v0.0.748: `senses.mjs senseModeDetects`)** Stone-Sense's purple waves on creatures out of the combat: the Hearing ripple's rule (in a started combat, or the GM's Hidden).
-- [x] **(v0.0.748: the roll dialog's "Roll · Dirk (thrown)" column)** No way to throw a Thrown weapon at a target within its melee Range.
+- [x] **(v0.0.748: the roll dialog's "Roll · Dirk (thrown)" column)** No way to throw a Thrown weapon at a target within its melee Range. **(v0.0.986: a choice on the Weapon line, or a toggle in its column.)**
 - [x] **(v0.0.748: `inline.mjs runHandAction`)** Release and Regrip act when used (one thing held: dropped at once).
 - [x] **(v0.0.748: `rollanim.mjs whenRevealed` waits for Dice So Nice; a Save's Effects wait for its animation; a Save Action's card is posted in the Save card's look at once)** Effects placed before the dice finished; the old Save card while waiting (the Action's card was first posted as the old block, then redrawn).
 - [x] **(v0.0.748: `steadyOffer`, the card's extra button)** Steady Draw chosen after the roll, as Dirty Fighting.

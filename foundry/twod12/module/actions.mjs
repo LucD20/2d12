@@ -13,13 +13,14 @@ import { rollAgainstW } from "./fxrules.mjs";   // v0.0.939
 import { actionLineRules, lineState, spendDeCount, effectiveAp, rollChoicesFor, rollAgainstFor, rollsLowest, againstKey, rollSourceFor, useOptionFor, apLessOf, actionChangesFor } from "./hooks.mjs";   // Pack 3: canonical rules queries
 import { sysLine } from "./sysmsg.mjs";
 import { canPayEscalation, raiseEscalation, hasSurge } from "./escalation.mjs";
-import { weaponUse, weaponRanges, npcBasics } from "./weaponrange.mjs";
+import { weaponUse, weaponRanges, rangeEnds, npcBasics } from "./weaponrange.mjs";
 import { rollTraits, saveDcOf, listedDefenses, signatureChoiceKey } from "./rollsource.mjs";
 import { perceptionOf, perceive, youGain } from "./senses.mjs";
 import { parseArea, actsOnUser, costsR, TWOD12, poolTag, expandAsText, areaButton, areaConfigOf, autoChip } from "./config.mjs";
 import { weaponsFor, hasProp, heldFirst } from "./fists.mjs";
+import { weaponModel, targetFacts } from "./weaponprops.mjs";   // v0.0.986: the weapon's properties on the attack card
 import { handOf, HAND_LABEL, handBanes, weaponWhere, weaponMove, mainHandFirst } from "./loadout.mjs";
-import { isFists } from "./fists.mjs";   // v0.0.412: the hands' Banes
+import { isFists, lostProps, gainedProps } from "./fists.mjs";   // v0.0.412: the hands' Banes
 import { isEngaged, engagedWith, engagedWithOther, areEnemies } from "./engaged.mjs";
 import { flankingMod } from "./flanking.mjs";
 import { offerWake } from "./down.mjs";
@@ -178,7 +179,7 @@ async function pickWeapon(actor, item, candidates = null, chosenId = "") {
   if (linked) return actor.items.get(linked) ?? null;
   // v0.0.208 (W): a hand button of the sheet chose the weapon; a held weapon comes before the Fists (the Fists Action uses them).
   const wielded = heldFirst(candidates ?? weaponsFor(actor, item));
-  const chosen = chosenId ? wielded.find(w => w.id === chosenId) : null;
+  const chosen = chosenId ? (candidates ?? weaponsFor(actor, item)).find(w => w.id === chosenId) : null;   // v0.0.986: the Fists too, chosen beside a held weapon
   if (chosen) return chosen;
   if (wielded.length === 1) return wielded[0];
   if (!wielded.length) { ui.notifications.warn("No wielded weapon: [W] damage will be 0."); return null; }
@@ -259,13 +260,15 @@ export function ccRowOf(c, name, uuid, chip = "") {
   };
 }
 /** The outcome lines of each Tier, the effect text, the target line's distance and area. */
-export async function attackModelParts({ it, item, version, weapon, cardCtx, fxn, fxNames, areaSize, chip, ruleCtx = null, extraT3 = [], extraTiers = {} }) {   // extraTiers (playtest 24, heartfire-heat): { 2: [instance], 3: [...] }, the heat dice
+/** v0.0.986: a weapon as it deals damage on this Tier when thrown: 1 less a [W] on Tiers 2 and 3 (resolveInstance's rule), so the text says what is rolled. */
+const thrownView = (w, n, thrown) => { const d = w?.system?.damage?.[`t${n}`]; return thrown && n >= 2 && d ? { system: { ...w.system, damage: { ...w.system.damage, [`t${n}`]: { ...d, mod: (Number(d.mod) || 0) - THROWN_LESS } } } } : w; };
+export async function attackModelParts({ it, item, version, weapon, cardCtx, fxn, fxNames, areaSize, chip, ruleCtx = null, extraT3 = [], extraTiers = {}, thrown = false }) {   // extraTiers (playtest 24, heartfire-heat): { 2: [instance], 3: [...] }, the heat dice
   const { weaponText, weaponDieText } = await import("./preview.mjs");
   const wsub = weapon?.system?.subtype ?? "";
   const outcomeFor = (n, bon = []) => {
     const insts = [...(version[`t${n}`] ?? []), ...(n === 3 ? (extraT3 ?? []) : []), ...(extraTiers?.[n] ?? [])], parts = [];
     for (const i of insts) {
-      if (i.useW) parts.push({ pool: i.pool || "B", t: weapon ? weaponText(weapon, n, i.wCount) : `${i.wCount}[W]`, sub: wsub, _w: true });
+      if (i.useW) parts.push({ pool: i.pool || "B", t: weapon ? weaponText(thrownView(weapon, n, thrown), n, i.wCount) : `${i.wCount}[W]`, sub: wsub, _w: true });
       if (i.useD) parts.push({ pool: i.pool || "B", t: weapon ? weaponDieText(weapon, n, i.dCount) : `${i.dCount}[D]`, sub: wsub, _w: true });
       // v0.0.440 (Lucas, checklist: Smite's roll dialog "only shows 1d6 / 2d6"): the dice under the Version's dice rule, as the roll will make them
       if (i.dice) parts.push({ pool: i.pool || "B", t: ruleCtx && version.diceRule && !i.source ? ruledDice(i.dice, version.diceRule, ruleCtx) : i.dice, sub: i.subtype || (weapon && (i.pool || "B") !== "M" ? wsub : "") });
@@ -562,7 +565,7 @@ export async function askRoll(actor, { title, attrKey, traits = new Set(), from 
 const linkedWeaponId = item => item?.getFlag?.("twod12", "weaponId") ?? item?.flags?.twod12?.weaponId ?? "";
 export async function useAction(actor, item, opts = {}) {
   // v0.0.748 (Lucas on v0.0.747, no-narration: "I see no way to make a Thrown attack"; book, Chapter 15, Thrown: "can be used in hand or thrown"):
-  // the roll dialog's "Roll · Dirk (thrown)" button runs the Action again with the weapon's id and ":throw"; the throw is the player's choice
+  // the roll dialog's "Dirk, thrown" (its Weapon line, v0.0.986) runs the Action again with the weapon's id and ":throw"; the throw is the player's choice
   if (typeof opts.weaponId === "string") { const th = opts.weaponId.endsWith(":throw"); opts = { ...opts, weaponId: th ? opts.weaponId.slice(0, -6) : opts.weaponId, throwIt: th }; }
   // A Weapon Technique stays locked until 3 Mastery with its weapon (mastery.mjs).
   const lock = techniqueLock(actor, item);
@@ -902,7 +905,8 @@ export async function useAction(actor, item, opts = {}) {
   if (!linkedW && !opts.weaponId && it.traits.has("weapon")) {
     const fit = it.traits.has("projectile") ? candidates.filter(w => hasProp(w, "projectile")) : it.traits.has("firearm") ? candidates.filter(w => hasProp(w, "firearm")) : candidates;
     const held = heldFirst(fit).filter(w => w.system?.wielded);
-    if (held.length === 1) opts.weaponId = held[0].id;
+    // v0.0.986 (Lucas): the Fists are a choice beside the held weapon while a hand is free (the dialog's Weapon line); the held weapon stays the default
+    if (held.length === 1) { opts.weaponId = held[0].id; opts.fistsToo = fit.some(w => isFists(w)); }
     // v0.0.444 (Lucas, group 2: "instead of click -> choose weapon -> roll, it becomes click -> roll"): no "Which weapon?" window; the dialog
     // opens on the main hand's weapon and shows a Roll button for each held weapon that fits (opts.dual; rolldlg.mjs dualHtml)
     else if (held.length > 1) { const ord = mainHandFirst(actor.itemTypes?.weapon ?? [], held); opts.weaponId = ord[0].id; opts.dual = ord.map(w => w.id); }   // v0.0.944: loadout.mjs mainHandFirst
@@ -913,7 +917,9 @@ export async function useAction(actor, item, opts = {}) {
   const wpnSquares = selfToken && targetToken && targetToken !== selfToken ? squaresBetween(selfToken, targetToken) : null;
   const isAreaAction = !!(String(it.area ?? "").trim() || Number(it.areaCfg?.size) > 0);   // an Area decides who is affected: no weapon Range check
   // v0.0.748: a Thrown weapon the player chose to throw is used as a Ranged weapon (its thrown Range, 1 less [W] on Tiers 2 and 3, it leaves the hand)
-  const throwIt = !!opts.throwIt && !!previewWeapon && hasProp(previewWeapon, "thrown") && !hasProp(previewWeapon, "ranged") && !it.traits.has("melee");
+  // v0.0.986: a Thrown weapon's use is the player's where the Action's traits name neither; with two held weapons it is the column's toggle (rdState.thr)
+  const canThrow = w => hasProp(w, "thrown") && !hasProp(w, "ranged") && !it.traits.has("melee") && !it.traits.has("ranged"), thrownCol = w => (opts.dual ?? []).length > 1 && !!opts.rdState?.thr?.[w?.id] && canThrow(w);
+  const throwIt = (!!opts.throwIt || thrownCol(previewWeapon)) && !!previewWeapon && hasProp(previewWeapon, "thrown") && !hasProp(previewWeapon, "ranged") && !it.traits.has("melee");
   const wUse = it.traits.has("weapon") && previewWeapon ? weaponUse(previewWeapon, throwIt ? new Set([...it.traits, "ranged"]) : it.traits, s.reach ?? 1, wpnSquares) : null;
   // v0.0.894 (Lucas, Fight 2: "shouldnt this be -2 because of cover + distance?"; book, Chapter 3, Weapon Range): a Distance written as bands
   // ("4 / 8 / 12": Elemental Blast's Fire Gate, Weapon Infusion (Thrown)) gives the far and maximum bands' Banes with no weapon too; beyond the
@@ -1200,18 +1206,18 @@ export async function useAction(actor, item, opts = {}) {
   if ((!rdUse || (!!opts.skipDialog && !opts.restart)) && dlgWarns.length && !opts.restart) for (const w of dlgWarns) ui.notifications.warn(w);
   if (rdUse) {
     const { rollDialogInput, modChips, markTheirs } = await import("./rollinput.mjs"), { askAction } = await import("./rollwindow.mjs"), { splitMods } = await import("./rolldlg.mjs");
-    const partsFor = async (v, pw = previewWeapon) => {   // v0.0.444: pw, a weapon of the dual columns
+    const partsFor = async (v, pw = previewWeapon, thrown = !!wUse?.thrown) => {   // v0.0.444: pw, a weapon of the dual columns
       const fxNameOf = async k => Promise.all((v.fx?.[k] ?? []).map(async x => ({ name: (await fromUuid(x.uuid))?.name ?? "?" })));
       const fxn = { all: await fxNameOf("all"), t1: await fxNameOf("t1"), t2: await fxNameOf("t2"), t3: await fxNameOf("t3") };
       const fxNames = list => list.map(x => `<span class="fxname">${esc(x.name)}</span>`).join(", ");
       const cardCtx = { item, weapon: pw, isWeapon: modOnWeapon(src, useTraits), attrMode: src.attrMode, attrVal: src.kind ? (Number(src.mod) || 0) : 0 };
       const ruleCtx = v.diceRule ? { escalation: Number(actor.system?.escalation) || 0, profane: !!(rollsAtOthers && targetToken && isProfaneFor(actor, targetToken)), more: false } : null;   // v0.0.440
-      const mk = await attackModelParts({ it, item, version: v, weapon: pw, cardCtx, fxn, fxNames, areaSize: v.areaSize || areaSet?.distance, chip: src.chip, ruleCtx, extraT3: steadyPreview, extraTiers: bloodTiers(bloodPv, v) });   // playtest 24 (heartfire-heat): the heat dice on the Tier lines
+      const mk = await attackModelParts({ it, item, version: v, weapon: pw, cardCtx, fxn, fxNames, areaSize: v.areaSize || areaSet?.distance, chip: src.chip, ruleCtx, extraT3: steadyPreview, extraTiers: bloodTiers(bloodPv, v), thrown });   // playtest 24 (heartfire-heat): the heat dice on the Tier lines
       // v0.0.648 (the roll dialog, option D, step 4): when a dice rule really changes the dice here (Judged / Profane: d6s become d8s), which Tiers
       // it changes: the same parts without it, compared Tier by Tier; the dialog draws a line under "The damage" and a tag on those Tiers
       let diceBy = null;
       if (ruleCtx?.profane) {
-        const mk0 = await attackModelParts({ it, item, version: v, weapon: pw, cardCtx, fxn, fxNames, areaSize: v.areaSize || areaSet?.distance, chip: src.chip, ruleCtx: { ...ruleCtx, profane: false }, extraT3: steadyPreview, extraTiers: bloodTiers(bloodPv, v) });
+        const mk0 = await attackModelParts({ it, item, version: v, weapon: pw, cardCtx, fxn, fxNames, areaSize: v.areaSize || areaSet?.distance, chip: src.chip, ruleCtx: { ...ruleCtx, profane: false }, extraT3: steadyPreview, extraTiers: bloodTiers(bloodPv, v), thrown });
         const changed = [1, 2, 3].filter(n => JSON.stringify(mk.outcomes?.[n] ?? null) !== JSON.stringify(mk0.outcomes?.[n] ?? null));
         if (changed.length) diceBy = { name: isJudgedBy(actor, targetToken) ? "Judged" : "Profane", target: targetToken.name, tiers: changed };
       }
@@ -1245,14 +1251,16 @@ export async function useAction(actor, item, opts = {}) {
       cols.forEach((c, i) => { c.col.mods = own[i]; });
       return apart;
     };
+    // why a use can't reach the target, or ""
+    const outOfUse = u => { const max = u.range ? rangeEnds(String(u.range)).max : 0; return Number.isFinite(wpnSquares) && rollsAtOthers && !isAreaAction && max && wpnSquares > max ? `${targetToken?.name ?? "the target"} out of range (${String(u.range).split("/").join(" / ")})` : ""; };
     if ((opts.dual ?? []).length > 1 && it.traits.has("weapon") && !linkedW) {
       try {
         const all = actor.itemTypes?.weapon ?? [], ws = opts.dual.map(id => actor.items.get(id)).filter(Boolean);
-        const { weaponUse: wu, rangeEnds } = await import("./weaponrange.mjs");
         const strike = useTraits.has("strike") || it.traits.has("strike");
         const cols = [], uses = [];
         for (const w of ws) {
-          const u = wu(w, it.traits, s.reach ?? 1, wpnSquares), max = u.range ? rangeEnds(String(u.range)).max : 0;
+          const as = p => weaponUse(w, p ? new Set([...it.traits, p]) : it.traits, s.reach ?? 1, wpnSquares), u = as(thrownCol(w) ? "ranged" : ""), max = u.range ? rangeEnds(String(u.range)).max : 0;
+          const useOut = canThrow(w) && as("ranged").mode ? { hand: outOfUse(as("melee")), throw: outOfUse(as("ranged")) } : null;
           const out = !u.mode ? `${w.name} can't make this Action` : Number.isFinite(wpnSquares) && rollsAtOthers && !isAreaAction && max && wpnSquares > max ? `${targetToken?.name ?? "The target"} out of range (${u.range})` : "";
           const banes = [];
           if (strike) {
@@ -1261,32 +1269,29 @@ export async function useAction(actor, item, opts = {}) {
             if (hasProp(w, "twohanded") && (Number(w.system?.hands) || 1) < 2) banes.push({ id: "syn:onehand", n: 3, text: "Two-handed weapon in one hand" });
           }
           const tiers = {};
-          for (const v of versions) if (!v.noTiers) tiers[v.ap] = (await partsFor(v, w)).tiers;
-          cols.push({ id: w.id, name: w.name, hand: (HAND_LABEL[handOf(all, w.id)] ?? "").toLowerCase(), mode: u.mode, thrown: !!u.thrown, dist: u.range ? `${u.thrown ? "thrown " : ""}${u.range}` : "", out, banes, tiers });
+          for (const v of versions) if (!v.noTiers) tiers[v.ap] = (await partsFor(v, w, !!u.thrown)).tiers;
+          cols.push({ id: w.id, name: w.name, hand: (HAND_LABEL[handOf(all, w.id)] ?? "").toLowerCase(), mode: u.mode, thrown: !!u.thrown, dist: u.range ? `${u.thrown ? "thrown " : ""}${u.range}` : "", ...(useOut ? { useOut } : {}), out, banes, tiers });
           uses.push({ w, u, col: cols.at(-1) });
         }
         if (cols.length > 1) inp.dual = { current: previewWeapon?.id ?? cols[0].id, weapons: cols, apart: splitColumns(uses) };
       } catch (e) { console.warn("twod12 | the dual columns", e); }
     }
-    // v0.0.748 (book, Chapter 15, Thrown): one Thrown weapon (not a Ranged one) for an Action that is neither [Melee] nor [Ranged]: a column for
-    // it in hand and one for it thrown, each with its Roll button (the dual columns' look); the other one runs the Action again with that use
-    if (!inp.dual && it.traits.has("weapon") && !linkedW && previewWeapon && hasProp(previewWeapon, "thrown") && !hasProp(previewWeapon, "ranged") && !it.traits.has("melee") && !it.traits.has("ranged")) {
-      try {
-        const { weaponUse: wu, weaponRanges: wr, rangeEnds } = await import("./weaponrange.mjs");
-        const r = wr(previewWeapon, s.reach ?? 1);
-        if (r.melee && r.ranged) {
-          const all = actor.itemTypes?.weapon ?? [], cols = [], uses = [];
-          for (const th of [false, true]) {
-            const u = wu(previewWeapon, th ? new Set([...it.traits, "ranged"]) : new Set([...it.traits, "melee"]), s.reach ?? 1, wpnSquares), max = u.range ? rangeEnds(String(u.range)).max : 0;
-            const out = Number.isFinite(wpnSquares) && rollsAtOthers && !isAreaAction && max && wpnSquares > max ? `${targetToken?.name ?? "The target"} out of range (${u.range})` : "";
-            const tiers = {};
-            for (const v of versions) if (!v.noTiers) tiers[v.ap] = (await partsFor(v, previewWeapon)).tiers;
-            cols.push({ id: `${previewWeapon.id}${th ? ":throw" : ""}`, name: previewWeapon.name, hand: (HAND_LABEL[handOf(all, previewWeapon.id)] ?? "").toLowerCase(), mode: u.mode, thrown: th, dist: u.range ? `${th ? "thrown " : ""}${u.range}` : "", out, banes: [], tiers });
-            uses.push({ w: previewWeapon, u, col: cols.at(-1) });
-          }
-          inp.dual = { current: wKey, weapons: cols, apart: splitColumns(uses) };
-        }
-      } catch (e) { console.warn("twod12 | the thrown column", e); }
+    // v0.0.986 (Lucas, 2026-12-25; book, Chapter 15, Thrown and Fists): one held weapon: its use in hand, thrown (a Thrown weapon that isn't Ranged),
+    // and the Fists while a hand is free are the dialog's Weapon line (rolldlg.mjs useLineHtml), each only where the Action's traits allow it. A
+    // click runs the Action again with that use; one Roll rolls it. It replaces v0.0.748's two columns with a Roll button each
+    if (!inp.dual && it.traits.has("weapon") && !linkedW && previewWeapon) {
+      const fists = opts.fistsToo ? candidates.find(w => isFists(w)) : null, main = isFists(previewWeapon) ? (opts.fistsToo ? heldFirst(candidates).find(w => w.system?.wielded && !isFists(w)) : null) : previewWeapon;
+      if (main) {
+        const r = weaponRanges(main, s.reach ?? 1), two = canThrow(main), list = [];
+        const add = (w, key, tr, label, say) => {
+          const u = weaponUse(w, tr, s.reach ?? 1, wpnSquares);
+          if (u.mode) list.push({ key, label, say, dist: u.range ? `${u.thrown ? "Thrown " : ""}${String(u.range).split("/").join(" / ")}` : "", out: outOfUse(u) });
+        };
+        add(main, wUse?.thrown && !two && main === previewWeapon ? wKey : main.id, two ? new Set([...it.traits, "melee"]) : it.traits, main.name, main.name);
+        if (two && r.ranged) add(main, `${main.id}:throw`, new Set([...it.traits, "ranged"]), `${main.name}, thrown`, `${main.name}, thrown \u00b7 leaves your hand`);
+        if (fists) add(fists, fists.id, it.traits, fists.name, fists.name);
+        if (list.length > 1) inp.uses = { current: wKey, list };
+      }
     }
     // v0.0.398 (Lucas): live: false: the targets change only with the dialog's Target button
     rdData = await askAction({ inp, state: opts.rdState ?? null, live: false, card: () => item.sheet?.render(true), skip: (!!opts.skipDialog && !opts.restart) || !!opts.rollAfterPlace });   // v0.0.376: the HUD's Skip roll dialog; v0.0.397: Roll placed the area: roll at once
@@ -1646,9 +1651,12 @@ export async function useAction(actor, item, opts = {}) {
   let ccModel = null, ccRoll = null;
   if ((chk || mres) && !version.noTiers && !saveAct) {
     const steadyCardExtra = preStrained.length ? basicLineHooks.filter(h => Number(h.rule?.extraDice) > 0 && lineState(h.rule) === "strainedBefore").map(h => ({ pool: "B", useW: false, wCount: 1, useD: true, dCount: Math.max(1, Number(h.rule.extraDice) || 1), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" })) : [];
-    const mk = await attackModelParts({ it, item, version, weapon: weapon ?? previewWeapon ?? null, cardCtx, fxn, fxNames, bonuses, mres, areaSize: areaSet?.distance, chip: src.chip, ruleCtx: version.diceRule ? { escalation: Number(actor.system?.escalation) || 0, profane: !!(rollsAtOthers && targetToken && isProfaneFor(actor, targetToken)), more: smiteMore } : null, extraT3: steadyCardExtra, extraTiers: bloodTiers(bloodPv, version) });   // v0.0.440; playtest 24 (heartfire-heat): the heat dice on the card's damage line before Damage is clicked
+    const mk = await attackModelParts({ it, item, version, weapon: weapon ?? previewWeapon ?? null, cardCtx, fxn, fxNames, bonuses, mres, areaSize: areaSet?.distance, chip: src.chip, ruleCtx: version.diceRule ? { escalation: Number(actor.system?.escalation) || 0, profane: !!(rollsAtOthers && targetToken && isProfaneFor(actor, targetToken)), more: smiteMore } : null, extraT3: steadyCardExtra, extraTiers: bloodTiers(bloodPv, version), thrown: !!wUse?.thrown });   // v0.0.440; playtest 24 (heartfire-heat): the heat dice on the card's damage line before Damage is clicked
+    // v0.0.986: the weapon and its properties, in the roll's fold (weaponprops.mjs): what of each target decides whether one is at work
+    const wNow = it.traits.has("weapon") ? weapon ?? previewWeapon ?? null : null, wFacts = new Map(), kept = id => rdData?.state?.toggled?.[id] !== false;   // kept: the Bane wasn't switched off in the dialog
+    if (wNow && rollsAtOthers) for (const t of targets) { const tok = canvas?.tokens?.placeables?.find(x => x.document?.uuid === t.uuid || x.actor?.uuid === t.uuid); if (tok) wFacts.set(t.uuid, await targetFacts(tok.actor, selfToken ? squaresBetween(selfToken, tok) : null)); }
     const stateOfUuid = u => { if (!u) return null; try { const d = fromUuidSync(u), a = d?.actor ?? d; return a?.system ? { preB: !!a.system.bloodied, preS: !!a.system.strained } : null; } catch (e) { return null; } };
-    const rowOf = (c, name, uuid) => ({ ...ccRowOf(c, name, uuid, src.chip), ...(stateOfUuid(uuid) ?? {}) });
+    const rowOf = (c, name, uuid) => ({ ...ccRowOf(c, name, uuid, src.chip), ...(stateOfUuid(uuid) ?? {}), ...(wFacts.get(uuid) ?? {}) });
     const rowsM = mres ? mres.map(r => rowOf(r.chk, r.label ?? r.name, r.uuid)) : [rowOf(chk, targets[0]?.name ?? (isSelf ? actor.name : ""), targets[0]?.uuid ?? "")];
     if (mres) for (const r of mres) mk.outcomes[r.chk.tier] = mk.outcomeFor(r.chk.tier, r.bonuses ?? []);
     else if (tier) mk.outcomes[tier] = mk.outcomeFor(tier, bonuses);
@@ -1662,6 +1670,7 @@ export async function useAction(actor, item, opts = {}) {
       shared: mres ? { d: multiRoll.dice.d.map(x => x.faces), mod: mod + (Number(data.mod) || 0) } : null,
       designer: { odds: (mres ? mres.map(r => ({ name: r.label ?? r.name, text: oddsText(r.chk).text })) : [{ name: "", text: oddsText(chk).text }]), mithril: it.automation ? `${TWOD12.automationRanks[it.automation] ?? it.automation}${it.automationNote ? ` (by hand: ${it.automationNote})` : ""}` : "" },
       sources: bonuses.map(b => `${b.effect}: ${b.dmg ? `+${b.dmg}${b.sub ? ` ${b.sub}` : ""}` : ""}${b.text ? ` ${b.text}` : ""}`),
+      ...(wNow ? { weapon: weaponModel(wNow, { strike: useTraits.has("strike"), long: !!wUse?.long, thrown: !!wUse?.thrown, reload: data.reloadshot === "on", banes: kept("syn:hand") && handMods.some(h => h.id === "syn:hand"), oneHand: kept("syn:onehand") && useTraits.has("strike") && !isFists(wNow) && (Number(wNow.system?.hands) || 1) < 2, gained: gainedProps(actor, wNow), lost: lostProps(actor, wNow) }) } : {}),
       // v0.0.347 (Lucas, playtest 4: "Killer's Focus applied but there is no way of seeing it"): what this roll's damage takes from effects, by name and link
       applied: [...new Map([...bonuses.map(b => [b.effect, { name: b.effect, uuid: b.srcUuid ?? "" }]), ...steadyApplied.map(x => [x.name, x])]).values()]
     };
@@ -2867,6 +2876,7 @@ async function retargetCc(msg, toks) {
   const hadDmg = !!model.dmg;
   if (hadDmg) delete model.dmg;
   const tokState = new Map(toks.map(t => [t.document.uuid, { preB: !!t.actor?.system?.bloodied, preS: !!t.actor?.system?.strained }]));
+  if (model.weapon) for (const t of toks) Object.assign(tokState.get(t.document.uuid), await targetFacts(t.actor, selfToken ? squaresBetween(selfToken, t) : null));   // v0.0.986
   model.rows = res.map(r => ({ ...ccRowOf(r.chk, r.name, r.uuid, roll.chip), ...(tokState.get(r.uuid) ?? {}) }));
   model.tline.names = res.map(r => r.name);
   if (model.tline.applied) model.tline.applied = Object.fromEntries(Object.entries(model.tline.applied).filter(([n]) => model.tline.names.includes(n) && !(msg.getFlag("twod12", "gaveWords") ?? []).includes(n)));   // v0.0.971

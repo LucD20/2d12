@@ -5,6 +5,7 @@
 // Survives End Combat via automatic GM archiving (last 5 encounters) and a one-click Copy button on "The encounter ends".
 import { unset } from "./util.mjs";
 import { scoreBand } from "./roundrules.mjs";   // v0.0.600: the bands' edges, one copy (Ch. 14, the Encounter Score)
+import { propWord } from "./weaponprops.mjs";
 import { turnApOf } from "./ticker.mjs";   // v0.0.643: the AP a turn began with
 import { sceneMap } from "./mapexport.mjs";
 import { TWOD12, effectiveFrequency } from "./config.mjs";   // v0.0.859: an Action's card in words (its traits, Frequency, weapon)   // v0.0.757: the fight's map, kept with the archive and the JSON (the log reader)
@@ -628,9 +629,8 @@ export function logLine(k, who, d = {}, id = null, at = null) {
 export function weaponWords(w) {
   if (!w) return "";
   const s = w.system ?? {}, tr = s.traits, list = tr?.has ? [...tr] : Array.isArray(tr) ? tr : [];
-  const T = TWOD12.weaponTraits ?? {}, mats = TWOD12.armorMaterials ?? {};
-  const word = p => (p === "shield" && s.shieldValue ? `Shield ${s.shieldValue}` : p === "puncture" && s.puncture?.amount ? `Puncture ${s.puncture.amount} (${mats[s.puncture.material] ?? s.puncture.material})` : (T[p] ?? p));
-  const props = list.filter(p => p in T).sort((a, b) => String(T[a]).localeCompare(String(T[b]))).map(word);
+  const T = TWOD12.weaponTraits ?? {};
+  const props = list.filter(p => p in T).sort((a, b) => String(T[a]).localeCompare(String(T[b]))).map(p => propWord(p, s));
   return `${w.name ?? "?"}${props.length ? `: ${props.join(", ")}` : ""}`;
 }
 /** v0.0.859: an Action's card as the log keeps it, for pricing: its traits (as the card writes them, in words), its Frequency, the weapon used
