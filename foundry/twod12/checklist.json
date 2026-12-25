@@ -539,6 +539,25 @@
      "rev": 1
     },
     {
+     "id": "n989-pew-drag",
+     "v": "v0.0.989",
+     "title": "A drag over the edge of a pew",
+     "setup": "The Burnt Chapel, a fight on Tobin's turn: **Tobin (level 1)** on the floor diagonal to a pew's corner square, **Kaela (level 1)** on the floor beside both squares.",
+     "steps": [
+      {
+       "do": "Drag Tobin that one diagonal onto the pew.",
+       "expect": "The ruler says 2 (1 more for the pew). 1 AP is spent and 3 squares are left."
+      },
+      {
+       "do": "On an **Orc Warrior**'s turn, drag it from that pew square along the same diagonal, past Kaela.",
+       "expect": "It moves; no message about Kaela's space."
+      }
+     ],
+     "do": "The Burnt Chapel, a fight on Tobin's turn: **Tobin (level 1)** on the floor diagonal to a pew's corner square, **Kaela (level 1)** on the floor beside both squares. Drag Tobin that one diagonal onto the pew. On an **Orc Warrior**'s turn, drag it from that pew square along the same diagonal, past Kaela.",
+     "expect": "The ruler says 2 (1 more for the pew). 1 AP is spent and 3 squares are left. It moves; no message about Kaela's space.",
+     "rev": 1
+    },
+    {
      "id": "n971-follow-through",
      "v": "v0.0.971",
      "title": "Follow-Through by itself",

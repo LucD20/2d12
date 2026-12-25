@@ -27,6 +27,7 @@ import { kindRank as KR, stackOrder as SO } from "./stackorder.mjs";   // v0.0.6
 import { reportHtml, reportRows, putReport, reportState, hostedOf, backButton } from "./rxreport.mjs";   // v0.0.930: a resolved moment's report, under the card that set it off
 import { moveKind, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move; a recorded movement taken back
 import { moveBefore } from "./movestate.mjs";
+import { chosenPoints } from "./movepay.mjs";   // v0.0.989: a movement's own points, without those Foundry adds at a region's edge
 import { hideStateOf } from "./hide.mjs";   // v0.0.848: the hide map with its "*"
 const F = "twod12", SOCKET = "system.twod12";
 
@@ -1692,8 +1693,8 @@ export function registerMomentHooks() {
     // v0.0.277: a movement Foundry splits into several updates (waypoints still pending) keeps its entry for the next part
     if (!movement?.pending?.waypoints?.length) moving.delete(doc.id);
     if (m.forced || m.evading || !movement?.origin || !movement?.destination) return;
-    const wp = movement.passed?.waypoints ?? null;
+    const wp = chosenPoints(movement);   // v0.0.989: not the points Foundry adds at a region's edge
     const before = m.before ? { ...m.before, movementId: movement?.id || m.before.movementId || "" } : null;
-    moveMoment(doc, movement.origin, movement.destination, { before, waypoints: wp?.length ? [movement.origin, ...wp] : null });
+    moveMoment(doc, movement.origin, movement.destination, { before, waypoints: wp.length ? [movement.origin, ...wp] : null });
   });
 }

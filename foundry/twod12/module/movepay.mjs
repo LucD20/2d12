@@ -83,6 +83,18 @@ export function hardStepCost(step, cost, hard, unit = 1) {
 }
 
 /**
+ * v0.0.989 (pure; Lucas, fight 1 with Kaela: Tobin's drag of 5 charged 7, an orc's diagonal refused through Kaela's space): the points of a
+ * movement its mover chose. Where a move enters or leaves a region with a movement cost (a pew), Foundry adds its own points at the region's edge
+ * (`intermediate`), halfway between two squares: read as a square, one made a diagonal go around a corner. They are dropped; so is a point
+ * without the mark that sits between two squares on a move whose ends are both on the squares. size: a square in pixels.
+ */
+export function chosenPoints(movement, size = globalThis.canvas?.grid?.size ?? 100) {
+  const o = movement?.origin, d = movement?.destination, off = (a, b) => Math.abs(a - b - Math.round((a - b) / size) * size) > 1.5;
+  const between = (p, q) => off(p.x, q.x) || off(p.y, q.y), snapped = o && d && size > 0 && !between(o, d);
+  return (movement?.passed?.waypoints ?? []).filter(w => w && Number.isFinite(w.x) && Number.isFinite(w.y) && !w.intermediate && !(snapped && between(w, o)));
+}
+
+/**
  * v0.0.599 (pure; Lucas, playtest 20, the Grave Wisp through the ford: the ruler read 11 (+6), the Advance counted 4): the part of a Foundry
  * movement THIS update moves. Foundry's movement.passed is that part (origin to destination); movement.pending is what is still to come after the
  * destination (a movement Foundry splits; nothing for a plain drag), so its cost was 0 and the hook fell back to a measure without Foundry's
@@ -90,7 +102,7 @@ export function hardStepCost(step, cost, hard, unit = 1) {
  */
 export function movedLeg(movement) {
   const p = movement?.passed;
-  let via = (p?.waypoints ?? []).filter(w => w && Number.isFinite(w.x) && Number.isFinite(w.y)).map(w => ({ x: w.x, y: w.y }));
+  let via = chosenPoints(movement).map(w => ({ x: w.x, y: w.y }));
   const o = movement?.origin, at = o ? via.findLastIndex(w => Math.round(w.x) === Math.round(o.x) && Math.round(w.y) === Math.round(o.y)) : -1;
   if (at >= 0) via = via.slice(at + 1);   // only the points after this update's origin
   return { via, distance: num(p?.distance), cost: num(p?.cost) };

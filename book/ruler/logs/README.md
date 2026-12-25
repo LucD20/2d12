@@ -13,6 +13,6 @@ Foundry's Encounter Log archives, exported from Lucas's worlds and added with hi
 | ash-cult-1.json | v0.0.880 | yes | The second fight is Ash Cult 1 (Party 1, no armor). The first (6 rounds, 81%) has no write-up; Lucas: "might be glitched or something": leave it out |
 | ash-cult-2.json | v0.0.892 | yes | The first fight (Thaugrim and Ragde alone) is not a playtest: leave it out |
 | ash-cult-3-4.json | v0.0.966 | yes | The newest first: the Templar's fight (23%, score 54), then the Pyre Guard's (9%, score 35). The third (one round, no damage) is a false start: leave it out |
-| four-fights-1.json | v0.0.984 | yes | 2026-12-25: three Orc Warriors on the Burnt Chapel, 28%, 3 rounds. Aveline played, not the forecast's Kaela (`stop-1.md`, fight 1): Lucas plays that one again, so it isn't in `exact/logs.json`. Every Charge up to v0.0.985 names its start square as its end |
+| four-fights-1.json | v0.0.984 | yes | 2026-12-25: three Orc Warriors on the Burnt Chapel, the newest first. The first is fight 1 (`stop-1.md`): Kaela, 43%, 3 rounds. The second has Aveline in Kaela's place (28%): leave it out. Neither is in `exact/logs.json` yet: the four go in together. Every Charge up to v0.0.985 names its start square as its end; a drag over a pew's edge up to v0.0.988 can be charged too much |
 
 Each file is a list of fights, the newest first. Squares are in the log from v0.0.712, the map from v0.0.757 (none was saved until v0.0.972, which also has each Action's squares, distance, Cover, conditions and Boons by name).
