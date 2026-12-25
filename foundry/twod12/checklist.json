@@ -71,6 +71,33 @@
      "do": "A fight: **Tobin (level 1)**, **Aveline (level 1)** and **Durgan (level 1)** near the **Ogre Chieftain**. Do it in Modern, then look once in Classic. Have the ogre use Great Sweep on two or more of them, and answer with Tobin's Heckle. Click one of the numbered tokens. Use an Action of Durgan's that costs more AP than he has left. End the encounter.",
      "expect": "The question is in the HUD's Situational tab, with a picture for each target and the same numbers on their tokens. The question closes and only the roll against that creature is Doomed. A small window: \"Use it anyway\" in red at the left, Cancel at the right. The small window shows the Momentum and three rows. One click answers.",
      "rev": 1
+    },
+    {
+     "id": "n990-order-glance",
+     "v": "v0.0.990",
+     "title": "The turn order over the HUD",
+     "setup": "A fight with **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, the **Orc Warrior** and the **Ogre Chieftain**, begun, Turn order \"In the HUD\". Aveline selected. Do it in Modern, then look once in Classic.",
+     "steps": [
+      {
+       "do": "Look above the HUD's right pane and press Next a few times.",
+       "expect": "Who acts and its AP, then the next turns as pictures. Each number is that creature's AP; a gold line marks the next Round."
+      },
+      {
+       "do": "Spend AP with Aveline, then with someone out of turn.",
+       "expect": "Their numbers go down at once."
+      },
+      {
+       "do": "Hover a picture, then click it.",
+       "expect": "It behaves as its row in the Order tab: the token lights up, then is selected."
+      },
+      {
+       "do": "Wait for a Reaction to be offered, with the Turn dock floating.",
+       "expect": "Nothing covers the glance; what stood above the HUD there is higher."
+      }
+     ],
+     "do": "A fight with **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, the **Orc Warrior** and the **Ogre Chieftain**, begun, Turn order \"In the HUD\". Aveline selected. Do it in Modern, then look once in Classic. Look above the HUD's right pane and press Next a few times. Spend AP with Aveline, then with someone out of turn. Hover a picture, then click it. Wait for a Reaction to be offered, with the Turn dock floating.",
+     "expect": "Who acts and its AP, then the next turns as pictures. Each number is that creature's AP; a gold line marks the next Round. Their numbers go down at once. It behaves as its row in the Order tab: the token lights up, then is selected. Nothing covers the glance; what stood above the HUD there is higher.",
+     "rev": 1
     }
    ],
    "setup": "A new world of this version, Look on Modern, Dark. On the map: **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, **Tobin (level 1)**, **Ragde (level 1)**, an **Orc Warrior** and an **Ogre Chieftain**."

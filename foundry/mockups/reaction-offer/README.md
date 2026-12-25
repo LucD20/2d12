@@ -1,5 +1,7 @@
 # Mockup: when a Reaction is offered
 
+**Picked: C** (Lucas, 2026-12-25: "C, but dont close the window after selecting the option, only closing it by clicking away or clicking on close"). His answers: a creature dragged outside its turn keeps offering Reactions ("No, beuase some actions will allow others to move out of their turns"); Pass stays as it is ("Keep as is").
+
 A mockup. Nothing in `foundry/twod12` changes. Open `index.html` (one file, no outside request). Rebuild: `node foundry/mockups/reaction-offer/build.mjs`.
 
 ## The request

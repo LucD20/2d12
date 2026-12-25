@@ -1,0 +1,11 @@
+the turns after the one acting, each with its AP, the round's end between: c=0 d=2 |R3| a=1
+who acts: its name and AP marks, no number: true 0 | the Round: true
+0 AP is said as 0, marked: true | a waiting Reaction: 1 | a click opens the Order tab: true
+no hover texts: true | the AP is in each picture's label: 3
+thirteen creatures: b=0 c=1 d=2 e=3 f=4 g=0 h=1 i=2 +4
+the same, the selected creature last: it keeps a place: b=0 c=1 d=2 e=3 f=4 g=0 h=1 +4 m=1
+a wider pane shows more: b=0 c=1 d=2 e=3 f=4 g=0 h=1 i=2 j=3 k=4 l=0 +1
+a squad: every member its own picture and AP: g1=2 g2=3 g3=1 |R3| | joined: 2
+the defeated one is left out: d=2 |R3| a=1
+nothing before Begin, with no order, or with nobody acting: ["","",""]
+above the HUD: over the glance, beside it, no glance, no HUD: 740 800 800 null

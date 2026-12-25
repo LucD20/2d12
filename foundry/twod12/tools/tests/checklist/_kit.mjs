@@ -35,6 +35,7 @@ export function stale(text) { staleN++; console.log(`STALE ${text}`); }
 export function done() {
   const v = !oks && !fails ? "manual" : fails ? (eyes ? "partial-fail" : "auto-fail") : eyes ? "partial-pass" : "auto-pass";
   console.log(`VERDICT ${v}${staleN ? "+stale" : ""} (${oks} ok, ${fails} failed, ${eyes} for Lucas's eyes${staleN ? `, ${staleN} out of date` : ""})`);
+  setTimeout(() => process.exit(), 300);   // v0.0.990: a timer the code left (evadeafter.mjs waits 2 minutes) no longer keeps a finished test open
 }
 
 // ---------- foundry.utils ----------
