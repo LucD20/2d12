@@ -24,6 +24,9 @@ export function tokenNameShown(tok, user = globalThis.game?.user) {
   if (!d) return true;
   return nameShown({ isGM: !!user?.isGM, mode: d.displayName, owner: !!(d.isOwner ?? tok?.isOwner ?? d.actor?.isOwner) });
 }
+/** v0.0.994 (Lucas, 2026-12-25: "Hide names there too"): a combatant's name in the turn order (Order tab, glance, Combat tab, strip): "Creature" for a
+ *  user who may not see its token's name. */
+export const orderName = (c, user = globalThis.game?.user) => (tokenNameShown(c?.token, user) ? c?.name ?? "" : "Creature");
 
 /** Pure: a creature's name that pings its token (uuid or id): a button drawn as text. name: plain text. */
 export const pingLink = (name, ref) => (ref ? `<button type="button" class="lk" data-ping="${esc(ref)}" aria-label="${esc(`Show ${name} on the map`)}">${esc(name)}</button>` : esc(name));

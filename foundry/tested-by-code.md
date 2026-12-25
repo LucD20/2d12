@@ -6,6 +6,13 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n994-hidden-names · v0.0.994 · A hidden name stays hidden in the turn order
+Setup: A started fight with **Durgan (level 1)**, an **Orc Warrior** whose token shows its name to nobody, and an **Ogre Chieftain** whose token shows it on a hover. Two clients.
+Do: As a player, look at the Order tab, the glance and the Combat tab.
+Expect: The orc is "Creature"; the ogre and Durgan have their names.
+Do: Look at the same as the GM.
+Expect: Every name.
+
 ### n991-second-fight · v0.0.991 · The notes after the Kaela fight
 Setup: **Durgan (level 1)** with his weapon in both hands, and an **Orc Warrior**.
 Do: Use Rebuke on the orc's turn, then Trip on yours.

@@ -11,7 +11,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.990: `hud-order-area` A, with each creature's AP on its picture)** The turn order at a glance over the HUD.
 - [x] **(v0.0.992: `apply-condition` C)** A condition goes on in one click; a strip corrects it and closes on a click elsewhere.
 - [x] **(v0.0.993: `reaction-offer` C)** Always, Never or Only against, for each Reaction. Lucas: an off-turn drag keeps offering Reactions; Pass stays as it is.
-- [ ] **Hidden names in the glance and the Order tab:** both show the name the Order tab already showed; Lucas hasn't said whether a hidden name should be hidden there too.
+- [x] **(v0.0.994: `sitnames.mjs orderName`)** Hidden names in the glance and the Order tab (Lucas: "Hide names there too"): "Creature" for a player; the Combat tab and the strip too.
+- [ ] **The Turn dock and the chat still name such a creature** on its turn; not asked yet.
 
 ## THE WEAPON AND THE CHOOSE-ONE WINDOWS (Lucas, 2026-12-25: "Build both mockups"; `pack-weapon-windows`; not tried in Foundry)
 
