@@ -1,0 +1,23 @@
+ok   no choice: Always, Rebuke is offered when the orc moves
+ok   Never: left out, with the reason in the console line
+ok   only Elite: a Standard's move is left out
+ok   and an Elite's is offered
+ok   only one creature: it, and not the Elite
+ok   a rank and a creature: either one
+ok   a creature picked in another fight: Always again
+ok   its ranks stay
+ok   Only against with nothing chosen: not offered, and the word says so
+ok   a player character has no rank
+ok   no enemy sets it off: only Never stops it
+[twod12 Reactions] damage: offered none; left out: Shield of Faith (Aveline (level 1): against [Strike] Actions)
+[twod12 Reactions] damage + stateChange: offered none; left out: Stone Blood (Durgan (level 1): against [Melee] Actions), Blood for Blood (Orc Warrior: no creature to use it on (user)), Blood for Blood (Orc Two: while they're Bloodied), Judge (Durgan (level 1): against the creature they Judged), Judge (Aveline (level 1): against the creature they Judged)
+ok   the GM's Reactions too: the orc's, only against Aveline
+the word: Durgan (level 1): Judge, Rebuke, Stone Blood | Aveline (level 1): Judge, Push Through, Shield of Faith | Orc Warrior: Blood for Blood
+ok   every Reaction with a trigger has it, but those that go off by themselves
+ok   its line in the HUD: the word is a button of its own, no hover text; an Action has none
+ok   a hidden name: never written, and turning Elite on doesn't show it is one
+ok   picked, it is creature 2 in the sentence
+ok   a creature its rank covers stays covered
+ok   out of a fight: ranks, and why no creature
+ok   an NPC's against the party: no ranks
+VERDICT auto-pass (19 ok, 0 failed, 0 for Lucas's eyes)

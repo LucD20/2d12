@@ -5,13 +5,13 @@ import { rollFacts, againstFacts, forTarget, testRule, ruleHolds, hasTerms, name
 import { numberOf, rulesOfType, appliesOf, shadowed, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, effectWhat, flagOf, effectValue, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
 import { openEffectSheet } from "./fxopen.mjs";
 import { bumpExhausted, isExhaustedFx, exhaustedClick, heldModifiers } from "./sleep.mjs";
-import { fxTipHtml, hoverOf, perFrame, deleteEffects, esc, condPicHtml } from "./util.mjs";   // v0.0.254: the HUD's hover cards; v0.0.361: perFrame
+import { fxTipHtml, hoverOf, perFrame, deleteEffects, unset, esc, condPicHtml } from "./util.mjs";   // v0.0.254: the HUD's hover cards; v0.0.361: perFrame
 import { TWOD12 } from "./config.mjs";
 import { combatantOf } from "./combat.mjs";
 import { onceKey, onceBlocked, ignoredBy } from "./automation.mjs";
 import { bbCount, bbKey, bbAmount, BB_NAMES, saveTurned } from "./calc.mjs";
 import { bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
-import { diceAvg, normRule, normEnds, normIfAppliedAgain, evalFormula, refValues, capValue, givenValue, chosenBlock, endsSentence, sentence, plainText, whyNotWords, whenText } from "./fxrules.mjs";
+import { diceAvg, normRule, normEnds, normIfAppliedAgain, evalFormula, refValues, capValue, givenValue, chosenBlock, replaceWhole, endsSentence, sentence, plainText, whyNotWords, whenText } from "./fxrules.mjs";
 import { toSlug, slugOf, termClass } from "./facts.mjs";   // v0.0.426: Lingering keeps the higher average
 import { damageGuardEffects, higherGuardEndedIds } from "./guard.mjs";
 const SOCKET = "system.twod12";
@@ -1190,6 +1190,34 @@ export async function setValued(fx, v0) {
   if (v === Number(fx.getFlag?.(F, "value"))) return;
   await fx.update({ name: `${baseNameOf(fx)} ${v}`, [`flags.${F}.value`]: v });
 }
+/**
+ * v0.0.992 (the condition strip, condstrip.mjs): what is written on an applied Effect of `item` to make it what createEffect would have made with
+ * `over` (its value, how long it lasts, what a chosen one names), in place: no new Effect, so nothing it does when it goes on happens twice. The
+ * Effects it brought (linkedTo) end with it. -> { own, linked }: the updates of the Effect and of each linked one's flags. Pure.
+ */
+export function amendData(item, fx, over = {}) {
+  const s = item.system, chosen = chosenBlock(itemRules(s, "effect"), over.x);
+  let value = givenValue(s, over.value);
+  if (value !== undefined) value = capValue(value, s.maxValue);
+  const d = { until: over.duration?.until ?? "", rounds: Math.max(1, Number(over.duration?.rounds) || 1) };
+  if (d.until === "fading") { if (value === undefined) Object.assign(d, { until: "rounds", rounds: 1 }); else d.rounds = value; }
+  const timed = ends => { const e = { ...ends }; delete e.duration; if (d.until) e.duration = d.until === "rounds" ? { until: "rounds", rounds: d.rounds } : { until: d.until }; return normEnds(e); };
+  const ends = timed(itemEnds(s)), k = x => `flags.${F}.${x}`, origin = String(fx.origin ?? "");
+  const own = {
+    name: value !== undefined ? `${item.name} ${value}` : withOriginName(chosen.label ? `${item.name} (${chosen.label})` : item.name, s, origin, fx.parent),
+    ...(value !== undefined ? { [k("value")]: value, [k("baseName")]: item.name } : unset(k("value"))),
+    ...(chosen.label ? { [k("chosenLabel")]: chosen.label } : {}),
+    [k("duration")]: { ...d }, [k("remaining")]: d.rounds, [k("ends")]: replaceWhole(ends), [k("rules")]: chosen.rules,
+    [k("source.rules")]: chosen.rules, [k("source.ends")]: replaceWhole(ends), [k("hover")]: resolveHoverText({ ...s, rules: chosen.rules, ends }, origin)
+  };
+  return { own, linked: e => ({ [k("duration")]: { ...d }, [k("remaining")]: d.rounds, [k("ends")]: replaceWhole(timed(effectEnds(e))) }) };
+}
+export async function amendEffect(fx, item, over = {}) {
+  const { own, linked } = amendData(item, fx, over);
+  await fx.update(own);
+  for (const e of [...(fx.parent?.effects ?? [])].filter(x => x.getFlag?.(F, "linkedTo") === fx.id)) await e.update(linked(e));
+  return fx;
+}
 /** Raise or lower the value; at 0 the condition goes. */
 export async function bumpValued(fx, delta) {
   const v = (Number(fx.getFlag(F, "value")) || 0) + delta;
@@ -1277,11 +1305,15 @@ export function wrapConditions(proto, deps = {}) {
     }
     if (item.system?.hasValue && options?.overlay) return false;             // a right-click on a condition it doesn't have: nothing to lower
     // v0.0.315 (Lucas): Daunted, Provoked, Grabbed ask their origin (a token on the map); Bleed asks its damage (a window). Cancel: nothing.
-    const ask = deps.ask ?? (async (it, a) => (await import("./conditions.mjs")).askApply(it, a));
-    const asked = await ask(item, this);   // the Scoundrel's Foundry pass: every condition asks (the condition window; Lingering's own)
+    // v0.0.992 (Lucas: design C of apply-condition): it goes on at once with its defaults, then its strip corrects it (condstrip.mjs)
+    const ask = deps.ask ?? (async (it, a, o) => (await import("./conditions.mjs")).askApply(it, a, o));
+    const asked = await ask(item, this, { add: has });
     if (!asked) return false;
     const over = { ...(item.system?.hasValue && !item.system.valueOptional ? { value: 1 } : {}), ...(asked.over ?? {}) };
+    const before = new Set([...(this.effects ?? [])].map(x => x.id));
     await apply([item.uuid], [this.uuid], originInfo(asked.origin ?? this.uuid), Object.keys(over).length ? over : null);   // a condition with a value starts at 1
+    const made = [...(this.effects ?? [])].find(x => !before.has(x.id) && x.getFlag?.(F, "effectUuid") === item.uuid);
+    if (made && !deps.ask) { try { (await import("./condstrip.mjs")).openStrip(this, made, item); } catch (e) { console.warn("twod12 | the condition strip", e); } }
     return this.effects.find(x => x.statuses?.has?.(statusId)) ?? false;
   };
   wrapped.twod12Conditions = true;

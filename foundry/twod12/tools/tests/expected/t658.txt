@@ -1,0 +1,15 @@
+ok   one click: Hindered, until removed
+ok   then 2 and EoT: the same Effect, Hindered 2 (EoT)
+ok   back to None: no value, no number in its name
+ok   Vulnerable 3 (Fading) lasts 3 rounds
+ok   and follows its value
+ok   3 rounds, then until removed: no end is left
+ok   Staggered names Encounter: its name and its rule
+ok   and the rules read it
+ok   what it brings (Vulnerable 3) lasts as long
+ok   asked first: a source, Dazed's value, another type; nothing else
+ok   the source: pictures with numbers, a hidden name never written, no other row
+ok   on: the source marked, Undo, no seconds, no hover text
+ok   its place: away from the palette, else past it, else inside
+ok   a click on the map: the smaller of two creatures in one square
+VERDICT auto-pass (14 ok, 0 failed, 0 for Lucas's eyes)

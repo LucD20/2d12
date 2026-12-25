@@ -98,6 +98,37 @@
      "do": "A fight with **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, the **Orc Warrior** and the **Ogre Chieftain**, begun, Turn order \"In the HUD\". Aveline selected. Do it in Modern, then look once in Classic. Look above the HUD's right pane and press Next a few times. Spend AP with Aveline, then with someone out of turn. Hover a picture, then click it. Wait for a Reaction to be offered, with the Turn dock floating.",
      "expect": "Who acts and its AP, then the next turns as pictures. Each number is that creature's AP; a gold line marks the next Round. Their numbers go down at once. It behaves as its row in the Order tab: the token lights up, then is selected. Nothing covers the glance; what stood above the HUD there is higher.",
      "rev": 1
+    },
+    {
+     "id": "n993-reaction-offer",
+     "v": "v0.0.993",
+     "title": "When a Reaction is offered",
+     "setup": "A started fight: **Durgan (level 1)** and two **Orc Warrior**s, all adjacent. Durgan selected, the HUD's Reactions tab open. Look once in Classic too.",
+     "steps": [
+      {
+       "do": "Left click the word Always on Rebuke's line.",
+       "expect": "The panel opens over the line. A right-click on the line still opens the card."
+      },
+      {
+       "do": "Press Never, then drag an orc one square.",
+       "expect": "The panel stays open after Never. The drag offers no Rebuke, and its line says Never."
+      },
+      {
+       "do": "Press Only against, then click one orc's token on the map.",
+       "expect": "Both orcs wear the numbers of the panel's pictures. The picked one's ring stands out, and no token is selected."
+      },
+      {
+       "do": "Click the empty map, then drag each orc one square.",
+       "expect": "The panel closes. Rebuke is offered for the picked orc only."
+      },
+      {
+       "do": "End the fight and look at Rebuke's line.",
+       "expect": "It says Always again."
+      }
+     ],
+     "do": "A started fight: **Durgan (level 1)** and two **Orc Warrior**s, all adjacent. Durgan selected, the HUD's Reactions tab open. Look once in Classic too. Left click the word Always on Rebuke's line. Press Never, then drag an orc one square. Press Only against, then click one orc's token on the map. Click the empty map, then drag each orc one square. End the fight and look at Rebuke's line.",
+     "expect": "The panel opens over the line. A right-click on the line still opens the card. The panel stays open after Never. The drag offers no Rebuke, and its line says Never. Both orcs wear the numbers of the panel's pictures. The picked one's ring stands out, and no token is selected. The panel closes. Rebuke is offered for the picked orc only. It says Always again.",
+     "rev": 1
     }
    ],
    "setup": "A new world of this version, Look on Modern, Dark. On the map: **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, **Tobin (level 1)**, **Ragde (level 1)**, an **Orc Warrior** and an **Ogre Chieftain**."
@@ -191,26 +222,42 @@
      "rev": 2
     },
     {
-     "id": "n957-hindered-x",
-     "v": "v0.0.957",
-     "title": "Hindered with a value",
-     "setup": "The same fight, the **Orc Warrior** (Speed 5) selected, its Token HUD open.",
+     "id": "n992-condition-strip",
+     "v": "v0.0.992",
+     "title": "A condition in one click",
+     "setup": "The same fight, the **Orc Warrior** (Speed 5) selected, its Token HUD open. Do it in Modern, then look once in Classic.",
      "steps": [
       {
        "do": "Click Hindered in the Token HUD's conditions.",
-       "expect": "The window says \"with no value\" and shows no number."
+       "expect": "The orc is Hindered at once. A strip opens beside its token, not over the palette, and says its Speed."
       },
       {
-       "do": "Choose \"with the value\".",
-       "expect": "A number appears next to it, and the line at the bottom reads Hindered 1."
+       "do": "Press 2, then EoT, then click the map.",
+       "expect": "The orc has Hindered 2 (EoT) and Speed 3. The strip closes on that click only."
       },
       {
-       "do": "Set it to 2 and press Apply.",
-       "expect": "The orc has Hindered 2 and its Speed is 3."
+       "do": "Click Provoked, then **Aveline**'s token on the map.",
+       "expect": "The strip asked by whom, with the same numbers on the tokens. Her token isn't selected."
+      },
+      {
+       "do": "Press Undo.",
+       "expect": "Provoked is gone."
+      },
+      {
+       "do": "Click Dazed and press 2, during a fight.",
+       "expect": "Nothing is taken before the 2; then the orc loses 2 AP once."
+      },
+      {
+       "do": "Shift+click Hindered.",
+       "expect": "The strip opens again with Remove and Close."
+      },
+      {
+       "do": "Click Lingering.",
+       "expect": "A window with every choice a button; its sentence follows them."
       }
      ],
-     "do": "The same fight, the **Orc Warrior** (Speed 5) selected, its Token HUD open. Click Hindered in the Token HUD's conditions. Choose \"with the value\". Set it to 2 and press Apply.",
-     "expect": "The window says \"with no value\" and shows no number. A number appears next to it, and the line at the bottom reads Hindered 1. The orc has Hindered 2 and its Speed is 3.",
+     "do": "The same fight, the **Orc Warrior** (Speed 5) selected, its Token HUD open. Do it in Modern, then look once in Classic. Click Hindered in the Token HUD's conditions. Press 2, then EoT, then click the map. Click Provoked, then **Aveline**'s token on the map. Press Undo. Click Dazed and press 2, during a fight. Shift+click Hindered. Click Lingering.",
+     "expect": "The orc is Hindered at once. A strip opens beside its token, not over the palette, and says its Speed. The orc has Hindered 2 (EoT) and Speed 3. The strip closes on that click only. The strip asked by whom, with the same numbers on the tokens. Her token isn't selected. Provoked is gone. Nothing is taken before the 2; then the orc loses 2 AP once. The strip opens again with Remove and Close. A window with every choice a button; its sentence follows them.",
      "rev": 1
     },
     {

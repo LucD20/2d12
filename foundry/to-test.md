@@ -77,6 +77,19 @@ Expect: It behaves as its row in the Order tab: the token lights up, then is sel
 Do: Wait for a Reaction to be offered, with the Turn dock floating.
 Expect: Nothing covers the glance; what stood above the HUD there is higher.
 
+### n993-reaction-offer · v0.0.993 · When a Reaction is offered
+Setup: A started fight: **Durgan (level 1)** and two **Orc Warrior**s, all adjacent. Durgan selected, the HUD's Reactions tab open. Look once in Classic too.
+Do: Left click the word Always on Rebuke's line.
+Expect: The panel opens over the line. A right-click on the line still opens the card.
+Do: Press Never, then drag an orc one square.
+Expect: The panel stays open after Never. The drag offers no Rebuke, and its line says Never.
+Do: Press Only against, then click one orc's token on the map.
+Expect: Both orcs wear the numbers of the panel's pictures. The picked one's ring stands out, and no token is selected.
+Do: Click the empty map, then drag each orc one square.
+Expect: The panel closes. Rebuke is offered for the picked orc only.
+Do: End the fight and look at Rebuke's line.
+Expect: It says Always again.
+
 ## Run 2: The HUD in a fight
 Setup: A fight in the Modern look: **Aveline (level 1)**, **Durgan (level 1)**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**. The first tests use this combat; a later test that names other creatures has its own Stage.
 
@@ -117,14 +130,22 @@ Do: Have Tirza use Lay a Hex on the ogre.
 Expect: The mark's seal shows Tirza filling its ring.
 Rev: 2
 
-### n957-hindered-x · v0.0.957 · Hindered with a value
-Setup: The same fight, the **Orc Warrior** (Speed 5) selected, its Token HUD open.
+### n992-condition-strip · v0.0.992 · A condition in one click
+Setup: The same fight, the **Orc Warrior** (Speed 5) selected, its Token HUD open. Do it in Modern, then look once in Classic.
 Do: Click Hindered in the Token HUD's conditions.
-Expect: The window says "with no value" and shows no number.
-Do: Choose "with the value".
-Expect: A number appears next to it, and the line at the bottom reads Hindered 1.
-Do: Set it to 2 and press Apply.
-Expect: The orc has Hindered 2 and its Speed is 3.
+Expect: The orc is Hindered at once. A strip opens beside its token, not over the palette, and says its Speed.
+Do: Press 2, then EoT, then click the map.
+Expect: The orc has Hindered 2 (EoT) and Speed 3. The strip closes on that click only.
+Do: Click Provoked, then **Aveline**'s token on the map.
+Expect: The strip asked by whom, with the same numbers on the tokens. Her token isn't selected.
+Do: Press Undo.
+Expect: Provoked is gone.
+Do: Click Dazed and press 2, during a fight.
+Expect: Nothing is taken before the 2; then the orc loses 2 AP once.
+Do: Shift+click Hindered.
+Expect: The strip opens again with Remove and Close.
+Do: Click Lingering.
+Expect: A window with every choice a button; its sentence follows them.
 
 ### n941-order-tabs · v0.0.941 · Which tab opens
 Setup: Turn order "In the HUD", during a fight. Select **Aveline** with no target and open the Order tab.

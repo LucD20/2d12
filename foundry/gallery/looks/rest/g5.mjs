@@ -27,6 +27,16 @@ surface("tools", "Tools drawer, the GM's: two overlays on", `<aside id="twod12-t
   try { HP.hpHud({ document: { actor } }, hud); SP.groupPalette({ document: { actor } }, hud); } catch (e) { console.error(e); }
 }
 
+// v0.0.992: the strip beside the token once a condition is on (condstrip.mjs stripHtml): Hindered corrected, Provoked's source asked, Prone opened again
+{
+  const CS = await import("../../../twod12/module/condstrip.mjs");
+  const HIN = { hasValue: true, valueOptional: true, ends: {}, rules: [{ id: "r1", ruleType: "stats", stat: "speed", amount: "floor(speed/2)", countsAs: "setTo", when: [{ not: "cause:valued" }] }, { id: "r2", ruleType: "stats", stat: "speed", amount: -1, countsAs: "increase", timesValue: true, minimum: 1, when: ["cause:valued"] }] };
+  const PRO = { hasValue: true, ends: {}, rules: [{ id: "r1", ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1, timesValue: true }, when: [{ not: "action:targets:origin" }] }] };
+  const creatures = [["Orc Warrior", IMG.orc], ["Ogre Chieftain", IMG.ogre, true], ["Durgan", IMG.durgan], ["Aveline", IMG.aveline]].map(([name, img, hideName], i) => ({ id: `t${i}`, uuid: `A${i}`, name, img, num: i + 1, hideName }));
+  const st = (sys, o) => CS.freshState(sys, o), strip = m => `<div class="twod12 twod12-ac ac-after mk-static">${CS.stripHtml({ who: "Sylwen", creatures, ...m })}</div>`;
+  surface("condstrip", "The strip beside the token: a condition that is on, one whose source is asked first, one opened again with Shift", `<div class="mk-row">${strip({ name: "Hindered", sys: HIN, st: st(HIN, { valued: true, value: 2, dur: "eot" }), speed: 4 })}${strip({ name: "Provoked", sys: PRO, st: st(PRO), ask: "origin" })}${strip({ name: "Provoked", sys: PRO, st: st(PRO, { value: 2, dur: "rounds", rounds: 1, origin: "A0" }), edit: true })}</div>`);
+}
+
 // the Effects tray: its icons (markup copied from effects.mjs renderPanel) and the hover card of one (dockTipHtml)
 {
   const ic = (id, extra = "", cls = "") => `<div class="fx-icon${cls}" data-effect-id="${id}" aria-label="${id}">${condPicHtml(`${C}${id}.svg`)}${extra}</div>`;
@@ -50,4 +60,10 @@ surface("linebars", "Floating bars on the map (when the HUD is off): a question 
   const zone = (name, lines) => { const { groups, foot } = ZT.zoneTipGroups(lines); return `<div class="zt-zone"><b>${esc(name)}</b>${groups.map(g => `<div class="zt-sec"><span class="zt-who ${cls(g.who)}">${esc(g.who)}</span>${g.lines.map(l => `<div class="zt-l">${hl(l)}</div>`).join("")}</div>`).join("")}${foot.map(l => `<div class="zt-foot">${hl(l)}</div>`).join("")}</div>`; };
   surface("zonetip", "Zone tooltip over a square in two areas (frame copied from zonetip.mjs show)", `<div class="twod12 twod12-zonetip mk-static" style="display:block">${zone("Consecrated Ground", ["Enemies: 1 Bane on Mind rolls", "Allies and you: Guard 2 at the start of their turns", "2 rounds"])}${zone("Burning Ground", ["Everyone but you: Hazardous Terrain, 1d4! Fire", "Everyone: Difficult Terrain", "1 round"])}</div>`);
 }
+// v0.0.993: when a Reaction is offered: the word on its line in the HUD, the panel in three states
+{ const O = await import("../../../twod12/module/offer.mjs"), HV = await import("../../../twod12/module/hudview.mjs");
+  const cs = [["a", "Orc Warrior", "orc", "standard"], ["b", "Goblin", "goblin", "minion", true], ["c", "Orc Chief", "orc", "elite"], ["d", "Goblin Archer", "goblin", "grunt"]].map(([id, name, img, rank, hideName], k) => ({ id, name, img: IMG[img] ?? IMG.orc, num: k + 1, rank, hideName }));
+  const pan = (offer, o = {}) => `<div class="twod12 twod12-ac ac-after" style="position:static">${O.offerHtml({ name: "Rebuke", offer, ranks: true, fight: true, creatures: cs, ...o })}</div>`;
+  const line = (name, offer, dist = "1 sq.") => ({ id: name, name, freq: "round", dist, stamps: [{ ap: 1, label: "1R" }], offer });
+  surface("offer", "When a Reaction is offered: the word on its line in the HUD; the panel a click on it opens", `<div class="twod12 twod12-hud" style="position:static;transform:none;width:760px"><div class="hud-main" style="position:static;transform:none;background:var(--ui-panel);padding:8px">${HV.colsHtml([{ key: "round", label: "Round", lines: [line("Rebuke", "Always"), line("Shield of Faith", "Only Standard, Elite", "5 sq."), line("Push Through", "Never")] }, { key: "encounter", label: "Encounter", lines: [line("Judge", "Limited"), line("Blood for Blood", "Only 2 picked"), line("Smite", "")] }])}</div></div><div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;align-items:flex-start">${pan({ mode: "always", ranks: [], tokens: [] })}${pan({ mode: "only", ranks: ["standard", "elite"], tokens: ["b"] })}${pan({ mode: "only", ranks: ["elite"], tokens: [] }, { fight: false, creatures: [] })}</div>`); }
 await ready();

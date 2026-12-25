@@ -984,6 +984,15 @@ export async function copyEncounterReport(combatOrArchive, { fmt = "analysis" } 
   return text;
 }
 
+/** The log's line for a condition or an Effect a creature has now (gained, or corrected in the condition strip, v0.0.992). */
+export function logCondition(effect) {
+  const actor = effect.parent;
+  if (!game.combat?.started || actor?.documentName !== "Actor" || effect.getFlag?.(F, "rider")) return;
+  const dt = effect.getFlag?.(F, "duration")?.until, dur = dt === "endOfTurn" ? " (EoT)" : dt === "fading" ? " (Fading)" : "";   // v0.0.601: Fading
+  // v0.0.582 (playtest 8's report: "Aveline: Crack the Ground" read as a state of hers): an effect a Zone gives is written as being in that Zone
+  logLine("cond", refOf(actor), { name: `${cleanEffectName(effect.name)}${dur}`, ...(effect.getFlag?.(F, "zoneFrom") ? { zone: true } : {}) });
+}
+
 /* ------------------------------------------------------------------ automatic hooks: manual damage, healing, Bloodied/Strained/Down, conditions */
 export function registerEncLogHooks() {
   Hooks.on("preUpdateActor", (actor, changes, options) => {
@@ -1019,11 +1028,8 @@ export function registerEncLogHooks() {
   });
   Hooks.on("createActiveEffect", (effect, options, userId) => {
     try {
-      const actor = effect.parent;
-      if (userId !== game.user.id || !game.combat?.started || actor?.documentName !== "Actor" || effect.getFlag?.(F, "rider") || options?.twod12Reset) return;
-      const dt = effect.getFlag?.(F, "duration")?.until, dur = dt === "endOfTurn" ? " (EoT)" : dt === "fading" ? " (Fading)" : "";   // v0.0.601: Fading
-      // v0.0.582 (playtest 8's report: "Aveline: Crack the Ground" read as a state of hers): an effect a Zone gives is written as being in that Zone
-      logLine("cond", refOf(actor), { name: `${cleanEffectName(effect.name)}${dur}`, ...(effect.getFlag?.(F, "zoneFrom") ? { zone: true } : {}) });
+      if (userId !== game.user.id || options?.twod12Reset) return;
+      logCondition(effect);
     } catch (e) { console.warn("twod12 | encounter log (effect)", e); }
   });
   // v0.0.972: and when it ends, so the log says how long it lasted

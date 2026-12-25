@@ -26,14 +26,14 @@ for (const x of ["reactions", "round", "encounter", "strike", "", "nonsense"]) {
 }
 console.log("a rule list with no chosen limit is left as it is:", JSON.stringify(FX.chosenBlock([FX.normRule({ ruleType: "limits", blocksActions: true, when: ["action:reaction"] })], "round").label));
 const opts = FX.chosenOptions();
-console.log("the window offers:", opts.slice(0, 4).map(o => o[1]).join(", "), "... (", opts.length, "in all; no __ traits:", opts.every(([k]) => !k.startsWith("__")), ")");
+console.log("the strip offers:", opts.slice(0, 4).map(o => o[1]).join(", "), "... (", opts.length, "in all; no __ traits:", opts.every(([k]) => !k.startsWith("__")), ")");
 
-console.log("--- the window: its sentence, footer and answer");
-const show = (n, st, who = "Brakka", next = "") => { const m = CN.condModel(cond(n), st, who, next); return `${m.message} | ${m.sections[0].html.replace(/<option[^>]*>[^<]*<\/option>/g, "").replace(/\s+/g, " ")}`; };
-console.log(show("Vulnerable", { value: 2, dur: "eot", rounds: 1, x: "reactions" }));
-console.log(show("Staggered", { value: 1, dur: "rounds", rounds: 2, x: "round" }));
-console.log(show("Provoked", { value: 1, dur: "rounds", rounds: 1, x: "reactions" }, "Brakka", "a creature, clicked next"));
-console.log(show("Prone", { value: 1, dur: "own", rounds: 1, x: "reactions" }));
+console.log("--- the strip (v0.0.992): what is asked first, what it does, and the answer");
+const CS = await import(ROOTURL + "module/condstrip.mjs");
+console.log("asked first:", docs.filter(d => d.pack === "conditions").map(d => [d.name, CS.askedFirst(d.system)]).filter(x => x[1]).map(x => x.join(" ")).join(", "), "| Staggered again:", CS.askedFirst(cond("Staggered").system, { add: true }));
+const does = (n, o, who) => `${CN.condShort(n, o, CN.condChoices(cond(n).system))}: ${CS.condDoes(cond(n).system, o, who)}`;
+for (const [n, o, who] of [["Vulnerable", { value: 2, valued: true, dur: "eot" }], ["Staggered", { dur: "rounds", rounds: 2, x: "round" }], ["Provoked", { value: 2, valued: true, dur: "rounds", rounds: 1 }, "Orc Warrior"], ["Prone", { dur: "own" }], ["Hindered", { dur: "own" }], ["Hindered", { value: 2, valued: true, dur: "own" }],
+  ["Slowed", { value: 2, valued: true, dur: "own" }], ["Riled", { value: 2, valued: true, dur: "fading" }], ["Pressed", { value: 3, valued: true, dur: "own" }], ["Quickened", { value: 2, valued: true, dur: "own" }], ["Winded", { value: 1, valued: true, dur: "own" }], ["Daunted", { dur: "own" }, "Orc Warrior"], ["Imperiled", { dur: "own" }], ["Grabbed", { dur: "own" }, "Orc Warrior"]]) console.log("  ", does(n, o, who));
 const ov = (n, st) => JSON.stringify(CN.overOf(st, CN.condChoices(cond(n).system)));
 console.log("Vulnerable 2 (EoT):", ov("Vulnerable", { value: 2, dur: "eot", rounds: 1 }));
 console.log("Riled 3 (Fading):", ov("Riled", { value: 3, dur: "fading", rounds: 1 }));

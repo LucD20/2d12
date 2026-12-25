@@ -78,7 +78,7 @@ export function groupPalette(app, html) {
   pal.replaceChildren(frag);
   // v0.0.503 (Lucas on v0.0.502: "it should allow to click on the whole selection box it appears when you hover"; "Right-clicking isnt reducing"):
   // the whole row is the button, and the system handles it itself (Foundry's handler on the icon no longer reached the valued rule): a click
-  // toggles the condition (a valued one already on: +1; Shift: its settings, Ctrl: remove), a right-click lowers a valued one by 1 (at 1 it goes)
+  // toggles the condition (a valued one already on: +1; Shift: its strip, v0.0.992; Ctrl: remove), a right-click lowers a valued one by 1 (at 1 it goes)
   // and takes the others off, v0.0.956 (effects.mjs wrapConditions, through toggleStatusEffect)
   const actor = (app?.document ?? app?.object)?.actor;
   const act = async (ev, right) => {
@@ -93,6 +93,10 @@ export function groupPalette(app, html) {
       try { await actor.toggleStatusEffect(id, { active: true, twod12Add: true }); } catch (e) { console.warn("twod12 | Lingering from the HUD", e); }
       try { globalThis.canvas?.hud?.token?.render?.(); } catch (e) { /* no HUD open */ }
       return;
+    }
+    // v0.0.992: Shift+click on a condition that is on opens its strip (condstrip.mjs), to change it
+    if (ev.shiftKey && on && !right && actor.isOwner) {
+      try { if (await (await import("./condstrip.mjs")).reopenStrip(actor, id)) return; } catch (e) { console.warn("twod12 | the condition strip", e); }
     }
     try { await actor.toggleStatusEffect(id, right ? { overlay: true, active: on } : { active: !on }); }
     catch (e) { console.warn("twod12 | the status palette", e); }
