@@ -34,11 +34,11 @@ const actionReach = (s, base) => { const d = String(s?.distance ?? "").trim().to
  * Range (Reach above 1 added; the far range doesn't count), and a Long weapon not adjacent creatures (min 2). Fists count only with a feature such as Brawler
  * (they are Non-threatening). A [Melee] Action of its own that deals damage (a natural attack) uses its Distance. Any source that threatens adjacent squares makes min 1.
  */
-export function threatProfile(actor) {
+export function threatProfile(actor, drawn = null) {   // drawn (v0.0.986): the weapon its Setup draws before the roll (Darting Blade), counted as held
   if (!actor || actor.statuses?.has?.("unconscious") || actor.statuses?.has?.("dead")) return { min: 1, max: 0 };
   const base = Math.max(1, num(actor.system?.reach) || 1);
   let best = 0, min = Infinity;
-  for (const w of activeWeapons(actor)) {
+  for (const w of new Set([...activeWeapons(actor), ...(drawn ? [drawn] : [])])) {
     if (!hasProp(w, "melee") || !weaponThreatens(actor, w)) continue;   // a Non-threatening weapon doesn't threaten (Fists), unless a feature says otherwise (Brawler)
     const r = weaponRanges(w, base), n = rangeEnds(r.melee).normal;
     if (n <= 0) continue;
@@ -61,11 +61,11 @@ export function threatReach(actor) {
  * v0.0.302: who threatens whom on the map, once: { live, threatens(a, b), profile(t), enemies(a, b) }. Neutral creatures are nobody's enemy; hidden tokens and
  * tokens with no creature don't count.
  */
-export function threatMap(tokens = canvas.tokens?.placeables ?? []) {
+export function threatMap(tokens = canvas.tokens?.placeables ?? [], draw = null) {   // draw (v0.0.986): { id: a token, weapon: what its Setup draws before the roll }
   const side = t => Number(t.document?.disposition ?? 0);
   const live = tokens.filter(t => t.actor && !t.document?.hidden);
   const enemies = (a, b) => side(a) !== 0 && side(b) !== 0 && side(a) !== side(b);   // neutral creatures are nobody's enemy
-  const prof = new Map(live.map(t => [t.id, threatProfile(t.actor)]));
+  const prof = new Map(live.map(t => [t.id, threatProfile(t.actor, draw?.id === t.id ? draw.weapon : null)]));
   const loe = new Map(), sees = (a, b) => { const k = `${a.id}>${b.id}`; if (!loe.has(k)) loe.set(k, hasLoE(a, b)); return loe.get(k); };   // measured once a map
   const threatens = (a, b) => { if (a.id === b.id || !enemies(a, b)) return false; const p = prof.get(a.id); if (!p || p.max <= 0) return false; const d = tokenDistance(a, b); return d >= p.min && d <= p.max && sees(a, b); };
   return { live, enemies, threatens, sees, profile: t => prof.get(t.id) ?? { min: 1, max: 0 }, side };
@@ -105,8 +105,8 @@ export function noThreatWhy(actor) {
  * you don't threaten the target, nobody else threatens it (and who stands next to it without threatening), or the target's allies cancel every Boon.
  * Returns the reason ("" never: there is always one).
  */
-export function flankingWhyNot(attacker, target, tokens = canvas.tokens?.placeables ?? []) {
-  const tm = threatMap(tokens), f = flankingFor(attacker, target, tokens, tm);
+export function flankingWhyNot(attacker, target, tokens = canvas.tokens?.placeables ?? [], tm = threatMap(tokens)) {
+  const f = flankingFor(attacker, target, tokens, tm);
   if (!f.attackerThreatens) return tm.profile(attacker).max <= 0 ? `you threaten no one: ${noThreatWhy(attacker?.actor)}` : !tm.sees(attacker, target) ? `you have no Line of Effect to ${target.name}` : `you don't threaten ${target.name} from where you stand`;
   if (!f.flankers.length && f.others.length) return `${f.others.join(", ")} also threaten${f.others.length === 1 ? "s" : ""} ${target.name}, but not from its opposite side (within 45° of the line from you through it)`;
   if (!f.flankers.length) {
@@ -136,9 +136,9 @@ export function flankPicture(tokens = canvas.tokens?.placeables ?? []) {
  * The roll modifier for it (null when there is none). `tag` makes the id and the name specific to one target of a roll made at several.
  * v0.0.302: na: true gives, when there is no Flanking, an n/a chip that says why (the roll dialog folds it into "1 n/a").
  */
-export function flankingMod(attacker, target, { tag = "", na = false } = {}) {
-  const f = flankingFor(attacker, target);
-  if (!f.boons && na) { const why = flankingWhyNot(attacker, target); return { id: tag ? `syn:flanking|${tag}` : "syn:flanking", name: tag ? `Flanking (${target.name})` : "Flanking", boons: 1, banes: 0, bb: "field", match: false, naWhy: why, predicate: `No Flanking: ${why}` }; }
+export function flankingMod(attacker, target, { tag = "", na = false, drawn = null } = {}) {
+  const tm = threatMap(undefined, drawn && attacker ? { id: attacker.id, weapon: drawn } : null), f = flankingFor(attacker, target, undefined, tm);
+  if (!f.boons && na) { const why = flankingWhyNot(attacker, target, undefined, tm); return { id: tag ? `syn:flanking|${tag}` : "syn:flanking", name: tag ? `Flanking (${target.name})` : "Flanking", boons: 1, banes: 0, bb: "field", match: false, naWhy: why, predicate: `No Flanking: ${why}` }; }
   if (!f.boons) return null;
   const n = f.boons, c = f.cancelledBy;
   return { id: tag ? `syn:flanking|${tag}` : "syn:flanking", name: `Flanking${tag ? ` (${target.name})` : ""}`, boons: n,   // batch 4: a flat 1 (was "Flanking 2"); the chip's Field tag says the rest

@@ -302,6 +302,16 @@ export function openChargePicker(c, token) {
   return true;
 }
 
+/**
+ * Pure (v0.0.986; Lucas's log: every Charge read "P6 to P6"): where a line's move ended. doc.x can still be the first square here (the animation), so it is
+ * the saved position when that has left the first square (a move stopped on the way too), else the line's own last square.
+ */
+export function settledAt(doc, go) {
+  const s = doc?._source, line = go.path ?? go, first = line.tl(line.cells[0]);
+  const moved = s && first && Number.isFinite(s.x) && Number.isFinite(s.y) && (Math.abs(s.x - first.x) > 1 || Math.abs(s.y - first.y) > 1);
+  return { ...(moved ? { x: s.x, y: s.y } : line.tl(go.stop)), elevation: s?.elevation ?? doc?.elevation };
+}
+
 /** Moves the token along the Charge's squares (to its last legal one), spends the movement, and checks Reach for the Weapon Attack (1A). */
 async function runCharge(c, doc, go, reach) {
   const r = go.path, end = r.bad >= 0 ? r.bad - 1 : r.cells.length - 1;
@@ -316,7 +326,7 @@ async function runCharge(c, doc, go, reach) {
   const chargeFrom = tokenSquare(doc);   // v0.0.712
   await moveThrough(doc, points, "own");
   // The Charge is one movement: its free squares are spent (the rest is dropped).
-  await chargeMovement(c, go.stopSq, null, { logMode: "Charge", logVs: chargeVs, at: { from: chargeFrom, to: tokenSquare(doc) } });
+  await chargeMovement(c, go.stopSq, null, { logMode: "Charge", logVs: chargeVs, at: { from: chargeFrom, to: tokenSquare(doc, settledAt(doc, go)) } });
   await c.update({ [`flags.${F}.freeMove`]: 0 });
   clearRange();
   chargeFollowUp(c, doc, reach, go.stopTl, chargeMsgId, chargeWith);
@@ -461,7 +471,7 @@ export async function pickStraightLine(actor, token, { max = 5, target = null, t
         const fromSq = tokenSquare(doc);
         if (c) newMoveAction(c.id);
         await moveThrough(doc, points, "own");
-        if (c) await chargeMovement(c, go.stopSq, null, { logMode: "Advance", at: { from: fromSq, to: tokenSquare(doc) } });
+        if (c) await chargeMovement(c, go.stopSq, null, { logMode: "Advance", at: { from: fromSq, to: tokenSquare(doc, settledAt(doc, go)) } });
       }
       resolve(true);
     };

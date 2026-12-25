@@ -6,6 +6,15 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n986-flank-log · v0.0.986 · Darting Blade's Flanking, and the log's Flanking and Charge squares
+Setup: **Sylwen (level 1)** with the bow in hand beside an **Orc Warrior**, **Tobin (level 1)** on the opposite side, **Aveline (level 1)**.
+Do: Use Darting Blade on the orc.
+Expect: 1 Boon for Flanking in the roll window and the roll; the log marks the orc as flanked.
+Do: Use a Basic Attack, then Smite, with an ally opposite; then a Basic Attack with nobody opposite.
+Expect: The log marks the first two as flanked, not the third.
+Do: Charge with the orc from P6 to L6.
+Expect: The log's line says P6 to L6.
+
 ### n985-charge-reason · v0.0.985 · Why an enemy can't be Charged
 Setup: An **Orc Warrior** and **Sylwen (level 1)** on an open map.
 Do: Start a Charge with Sylwen 2 squares left and 3 down of the orc.

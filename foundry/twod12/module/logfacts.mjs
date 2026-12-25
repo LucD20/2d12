@@ -22,6 +22,8 @@ export function sourcesOf(chk) {
     return [Math.max(0, Number(s?.boons) || 0), -Math.max(0, Number(s?.banes) || 0)].filter(n => n).map(n => ({ by, n, ...(s.bb ? { bb: s.bb } : {}) }));
   });
 }
+/** Pure (v0.0.986): the Flanking Boons this roll had ("Flanking", "Flanking (Orc Warrior)"), 0 for none. */
+export const flankOf = chk => sourcesOf(chk).reduce((n, s) => n + (/^Flanking(?: \(|$)/.test(s.by) ? Math.abs(Number(s.n) || 0) : 0), 0);   // on a Save it turns around: a Bane of the creature's
 /** The token on the map of a target's uuid (its token's or its actor's). */
 export const tokenOf = uuid => (uuid ? quiet(() => canvas.tokens.placeables.find(t => t.document?.uuid === uuid || t.actor?.uuid === uuid)) : null) ?? null;
 /**
