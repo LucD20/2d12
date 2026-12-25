@@ -13,7 +13,7 @@
 
 ## How it applies
 
-The Air Gate's direction 1 (`book/cards/kineticist-air-gate.md`): movement for you and your allies, with the push on a spell. No name, text or number is taken.
+The Air Gate (`book/cards/kineticist-air-gate.md`): the wind moves your allies as well as your enemies. No name, text or number is taken.
 
 ## Sources
 

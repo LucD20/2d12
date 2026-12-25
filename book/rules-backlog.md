@@ -7,7 +7,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 
 ## NEW LEVEL 1 OPTIONS WHILE THE PLAYTESTS WAIT (2026-12-24; Lucas can't reach his PC and asked whether extra spells and class options are unwise now: in their own session)
 
-- [ ] **The Kineticist's Air Gate, then the Water Gate** (Claude's order; Lucas takes it up in another chat): an Elemental Blast, a Gate Feature and at least one spell each. Chapter 20 names four Gates and only Earth and Fire are written. **Started (2026-12-24, `pack-air-gate`):** Approved, not in the book yet: Elemental Blast (Air), Thunderhead, Gale Road, Pinwheel, a Line's width; a second Air spell is his to choose (`book/cards/kineticist-air-gate.md`). **Decided:** a card can let another creature move outside its turn (Chapter 2's sentence is to write).
+- [ ] **The Kineticist's Air Gate, then the Water Gate** (Claude's order; Lucas takes it up in another chat): an Elemental Blast, a Gate Feature and at least one spell each. Chapter 20 names four Gates and only Earth and Fire are written. **Air is drafted and paused (Lucas, 2026-12-25: "save them for later, i wasnt able to work on them like i wanted"):** five cards and a Line's width, not approved, not in the book: `book/cards/kineticist-air-gate.md`, "Pick up here". Water isn't started.
 - [ ] **More level 1 spells:** the first list has ten; the Witch picks three, the Sorcerer two.
 - [ ] **Held until his four fights are in** (Claude's advice): no change to a card those fights use (`book/ruler/stop-1.md`), or their forecasts stop matching. New cards are drafted and priced, and enter the book when Lucas approves.
 

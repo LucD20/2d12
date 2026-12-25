@@ -15,6 +15,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 ## Waiting on Lucas
 
 - His checklist's 3 runs; rules on a stretch (backlog).
+- The Kineticist's Air Gate: drafts paused until he works on them (`book/cards/kineticist-air-gate.md`).
 - The shared Encounter and Daily uses (Zenith): his open answers (`book/rules-backlog.md`, "SHARED ENCOUNTER AND DAILY USES").
 - Magic: `magic-rules-draft.md`, 12.
 - Much later: disarming a weapon (`book/bestiary-design.md`). Not yet: Bloodied / Strained cards, NPC Dominant Damage at Down (`book/rules-backlog.md`).

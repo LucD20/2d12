@@ -136,7 +136,47 @@
      }
     ]
    }
+  },
+  {
+   "name": "Eye of the Storm",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Air 1 • Evocation 1",
+   "flavor": "Around you, nothing moves. Past your reach, everything does.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "area",
+    "save",
+    "focus",
+    "spell"
+   ],
+   "area": "3 Emanation, except the squares adjacent to you",
+   "target": "All creatures in the Area",
+   "body": [
+    {
+     "label": "Save",
+     "text": "Body"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[V] 1d8! Th; Pulled 2."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1d6! Th; Pulled 1."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 1d4! Th."
+    },
+    {
+     "label": "Special",
+     "text": "Move the nearest to you first. You can't choose your own square as the destination."
+    }
+   ]
   }
  ],
- "_about": "Drafts of the Kineticist's Air Gate (record: book/cards/kineticist-air-gate.md). Not in the book or Foundry. In the book, Gale Road is written inside Thunderhead's card, as Living Stone holds its Reaction: a Gate has one Gate Feature."
+ "_about": "PAUSED DRAFTS of the Kineticist's Air Gate, not approved. Read book/cards/kineticist-air-gate.md first. Not in the book or Foundry. Price them: node book/ruler/cli.mjs cards --draft book/playtest-drafts/air-gate.json"
 }
