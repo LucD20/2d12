@@ -6,6 +6,17 @@ Current version: **v0.0.982**. Tests: `node tools/tests/run.mjs` (641 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE TURN BUTTONS, THE COMPACT REACTIONS, THE VERSION NUMBERS (Lucas, 2026-12-25; agreed, not built: he says when)
+
+- [ ] **Next turn:** on the turn order over the HUD (the GM always; a player on their own character's turn), and beside Previous turn at the top of the Combat and Order tabs. The one inside the acting row goes; Swap stays.
+- [ ] **That dock:** its right side aligned; the AP-left number in the color of the AP pips.
+- [ ] **The Combat tab's buttons:** a tooltip on each, icons centered (the Order tab too).
+- [ ] **The order moves about a second after Next.** Main suspect: `hud.mjs renderHud` waits 150 ms after the last change, and each write restarts the wait.
+- [ ] **A shorter Reactions window, and a shorter Reaction in the Situational tab** without its trigger sentence (Lucas: "very condensed, to work at a glance"). Mockup ready: `foundry/mockups/compact-reactions/` (picks: window A, tab B); nothing built until he approves. To fix when built: with one ally the tab must name them; "15→8" on a chip is too faint in Classic light; a Reaction that doesn't halve (Bulwark of Faith) must not show "→8".
+- [ ] **Version numbers:** 0.0.999 is followed by 0.1.0, 0.1.1 and so on; 0.1.999 by 0.2.0. Write it in CLAUDE.md; check the release script and the tests.
+- [ ] **His checklist:** delete the 8 tests he passed on v0.0.997: n995-one-window-look, n963-combat-tab, n941-order-rows, n992-condition-strip, n966-order-list, n946-spells, n948-wheel, n969-distance-colors.
+- [ ] **Visual, Auditory, Deafened:** follow the book (`rules-backlog.md`); immunity by trait needs the effects audit first.
+
 ## THE ORDER GLANCE, THE CONDITION STRIP, WHEN A REACTION IS OFFERED (Lucas's picks, 2026-12-25; `pack-weapon-windows`; not tried in Foundry)
 
 - [x] **(v0.0.990: `hud-order-area` A, with each creature's AP on its picture)** The turn order at a glance over the HUD.

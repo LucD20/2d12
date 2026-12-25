@@ -1,0 +1,64 @@
+/* Compact Reactions and the turn order's buttons (mockup compact-reactions). Layout and --ui-* tokens only; both looks share it.
+   The classes st-c, rxk, gl2 and it2 exist only so that today's figures and the proposed ones stand on one page. */
+/* 1. stack.css: the Stack window, shorter. (.st-c marks the proposal on this page; in the build these replace today's rules.) */
+#twod12-stack .st-c .st-head { flex-wrap: wrap; row-gap: 2px; align-items: center; }
+#twod12-stack .st-c .st-ev { flex: 1 1 0; white-space: normal; overflow: visible; text-overflow: clip; }   /* a name is never cut: the event wraps beside the title */
+#twod12-stack .st-c .st-hb { flex: none; display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+#twod12-stack .st-c .st-head .st-note { flex: none; color: var(--ui-mute); font-size: 12.5px; }
+/* A, when the title line holds buttons or a note: the title, the clock, the note and the buttons, then the event on its own line */
+#twod12-stack .st-ca .st-head:has(.st-hb, .st-note) .st-ev { order: 5; flex: 1 0 100%; }
+#twod12-stack .st-ca .st-moment > .st-row:last-child { border-bottom: 0; }
+#twod12-stack .st-c .st-row { flex-wrap: wrap; column-gap: 7px; }
+#twod12-stack .st-c .st-nm { flex: 1 1 0; min-width: 104px; padding: 2px 0; line-height: 1.2; }
+#twod12-stack .st-c .st-nm .st-cost { color: var(--ui-mute); }
+#twod12-stack .st-c .st-nm .st-who { white-space: nowrap; }
+#twod12-stack .st-c .st-row.many { padding-bottom: 0; }
+#twod12-stack .st-c .st-row.many .st-ctl { flex: 0 1 auto; max-width: 100%; margin-left: auto; padding: 4px 0; flex-wrap: wrap; justify-content: flex-end; }
+/* 2. hud.css: a waiting Reaction in the Situational tab, without its trigger sentence. (.rxk marks the proposal on this page.) */
+.twod12-hud .h3-si.rxk .rxr { display: flex; flex-direction: column; gap: 3px; }
+.twod12-hud .h3-si.rxk .rxr + .rxr { padding-top: 3px; border-top: 1px solid var(--ui-hairline); }
+.twod12-hud .h3-si.rxk .rxc { white-space: nowrap; }
+/* B: an ally is a chip on one line; the chips wrap */
+.twod12-hud .h3-si.rxk .rxas { display: flex; flex-wrap: wrap; gap: 3px 4px; }
+.twod12-hud .h3-si.rxk button.rxa { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 3px; min-width: 0; max-width: 100%; height: 22px; padding: 0 5px 0 1px; border: 1px solid var(--ui-btn-rx-border); border-radius: var(--ui-radius-sm); background: color-mix(in srgb, var(--ui-btn-rx-bg) 38%, transparent); color: var(--ui-ink); font: 600 12px/20px var(--ui-font-body); white-space: nowrap; cursor: pointer; }
+.twod12-hud .h3-si.rxk button.rxa img { flex: none; display: block; width: 18px; height: 18px; margin: 0; object-fit: cover; box-sizing: border-box; border: 1px solid var(--ui-btn-secondary-border); }
+.twod12-hud .h3-si.rxk button.rxa .n { flex: none; min-width: 7px; font: 700 12px/15px var(--ui-font-body); color: var(--ui-gold); }
+.twod12-hud .h3-si.rxk button.rxa .dm { font-weight: 400; color: var(--ui-mute); font-variant-numeric: tabular-nums; }
+.twod12-hud .h3-si.rxk button.rxa:is(:hover, :focus-visible) { background: var(--ui-btn-rx-bg); border-color: var(--ui-btn-rx-border); color: var(--ui-btn-ink-light); }
+.twod12-hud .h3-si.rxk button.rxa:is(:hover, :focus-visible) .dm { color: var(--ui-btn-ink-light); }
+.twod12-hud .h3-si.rxk button.rxa:disabled { background: transparent; border-style: dashed; border-color: var(--ui-hairline); color: var(--ui-faint); cursor: default; }
+.twod12-hud .h3-si.rxk button.rxa:disabled .nm { text-decoration: line-through; }
+.twod12-hud .h3-si.rxk button.rxa:disabled :is(img, .n) { opacity: .45; }
+/* 3. hud.css, section 3c: the dock. (.gl2 and .it2 mark the proposal on this page.) */
+/* its right edge: the dock fills the pane's column. At the left that column starts with the pane's own border; at the right the line belongs to
+   what comes next (the macro bar's border, or the HUD's own; Classic's rim is drawn 1 px further out), so the dock stopped 1 or 2 px short */
+.twod12-hud .h3-glance.gl2 { right: -1px; }
+.twod12-hud:not(.with-hot) .h3-glance.gl2 { right: calc(-1px - var(--look-dock-out, 0px)); }
+/* Next: the Order tab's gold button, at the end of the first line */
+.twod12-hud .h3-glance.gl2 .gl-next { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 20px; min-width: 55px; padding: 0 7px; border: 1px solid var(--ui-rule-gold); border-radius: var(--ui-radius-sm); background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); font: 600 11px/18px var(--ui-font-body); white-space: nowrap; }
+.twod12-hud .h3-glance.gl2 .gl-next:is(:hover, :focus-visible) { background: var(--ui-btn-primary-hover); }
+.twod12-hud .h3-glance.gl2 .gl-next i { font-size: 10px; line-height: 1; }
+/* the AP a creature has left: the AP pip's own colors (an empty pip's at 0) */
+.twod12-hud .h3-glance.gl2 .gl-ap { background: var(--ui-ap); color: var(--ui-btn-ink-light); box-shadow: 0 0 0 1px var(--ui-ap-ink); }
+.twod12-hud .h3-glance.gl2 .gl-ap.none { background: var(--ui-pip-empty-bg); color: var(--ui-mute); box-shadow: 0 0 0 1px var(--ui-pip-empty-border); }
+/* hud.css, section 3b: Next in the head line of the Order tab and of the Combat tab; an icon stands in the middle of its button */
+:is(.twod12-hud, .twod12-ctw) .h3-init.it2 .tc-btn { justify-content: center; }
+:is(.twod12-hud, .twod12-ctw) .h3-init.it2 .tc-btn > i { flex: none; margin: 0; width: 1.1em; text-align: center; }
+:is(.twod12-hud, .twod12-ctw) .h3-init.it2 .tc-btn.ic { padding: 0; }
+.twod12-hud .h3-init.it2 .tc-btn.ic { width: 26px; }
+.twod12-hud .h3-init.it2 .tc-btn.tc-next { height: 20px; min-width: 55px; }
+/* chrome.css, section 7: the Combat tab */
+.twod12-ctw .twod12-ct.it2 .tc-btn.ic { width: 27px; }
+.twod12-ctw .twod12-ct.it2 .tc-btn.tc-next { height: 24px; min-width: 64px; }
+.twod12-ctw .twod12-ct.it2 :is(.ct-enc, .ct-encb) .tc-btn:not(:has(.ct-w)) { width: 27px; padding: 0; }
+/* six buttons and Round fit in the 300 px sidebar with 5 px to spare; past that the buttons go under Round and nothing is cut */
+.twod12-ctw .twod12-ct.it2 .it-head { flex-wrap: wrap; gap: 4px; }
+.twod12-ctw .twod12-ct.it2 .it-gm { margin-left: auto; gap: 2px; }
+/* look-classic-tokens.css: Classic's rim is drawn 1 px outside the HUD's box */
+html.look-classic { --look-dock-out: 1px; }
+/* Classic: paint only (look-classic.css) */
+html.look-classic #twod12-stack .st-c .st-head .st-note { color: var(--cl-name-2); }
+html.look-classic #twod12-stack .st-c .st-head .st-b:not(.pri):not(.rx) { background: transparent; border-color: var(--cl-name-2); color: var(--cl-name); box-shadow: none; }
+html.look-classic .twod12-hud .h3-si.rxk button.rxa { border-radius: 1px; }
+html.look-classic .twod12-hud .h3-glance.gl2 .gl-next { background: var(--cl-lit), var(--cl-btn); border-color: transparent; border-radius: 1px; color: var(--cl-btn-ink); box-shadow: var(--cl-raised); }
+html.look-classic .twod12-hud .h3-glance.gl2 .gl-ap { background: var(--cl-ap, var(--ui-ap)); border-radius: 1px; }

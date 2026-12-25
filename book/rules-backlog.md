@@ -10,10 +10,21 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [x] **(the book, Chapter 14; Foundry v0.0.991)** **Blood for Blood** makes a **[Melee]** Basic attack (Lucas: "should be a [melee] basic attack"): the javelin can't answer.
 - [x] **Shield of Faith with the Judged orc behind a pillar: as written.** You need Line of Effect to the target (the ally) and to perceive the attacker; hearing is enough, within 10 squares. Without Line of Effect to the attacker it isn't Provoked (Chapter 2, A Reaction's Target).
 - [ ] **Stone Blood is a passive in disguise** (Lucas: "no tactical advantage not to use it [...] We need to change it"). Its Guard lasts until the encounter ends, so waiting gains nothing. Claude's proposal: the Guard lasts 1 round, so the player picks the hit that starts a dangerous round; its number priced then.
-- [ ] **The 0R and 0 AP pass** (Lucas: "see if they are just 'fake passives'"). Fake: Stone Blood, Take Aim. Near: Rooted Line, Push Through. Real: Quick Study, Never the Same Way Twice, Light Step, Unbound Mind, Reckoning, Judge, Weapon Infusion, Oath of Burden, Bear the Blow. Automatic already: Dying Flare, Kindling.
-- [ ] **An [Auditory] trait** (Lucas, on Needling Word). None exists; "can hear you" is on Needling Word, Heckle and Aid, and Demoralize has "can see or hear you". Claude: yes; Demoralize keeps its words.
-- [ ] **Should Feint be Instinct too?** (Lucas). Basic Actions that roll each Attribute: Instinct 10, Body 7, Appeal 6, Mind 4. Feint is the only one that is Mind alone. Claude: no; it would leave Mind with none of its own.
-- [ ] **Gap Thrust is too circumstantial** (Lucas). Ignoring Guard does nothing against a creature without Guard, and its damage is about a Basic Attack's (`cards/technique-worth.md`: +1%). With the Techniques' price pass.
+- [ ] **The 0R and 0 AP pass** (Lucas: "see if they are just 'fake passives'"). Fake: Stone Blood, Take Aim. Near: Rooted Line, Push Through. Real: Quick Study, Never the Same Way Twice, Light Step, Unbound Mind, Reckoning, Judge, Weapon Infusion, Oath of Burden, Bear the Blow. Automatic already: Dying Flare, Kindling. **When (Lucas, 2026-12-25):** after the Ruler and the playtests are done.
+- [ ] **An [Auditory] trait** (Lucas, on Needling Word). Agreed on 2026-12-25, with [Visual] and Deafened: the section below.
+- [x] **Should Feint be Instinct too?** (Lucas) No: "Others keep as is" (2026-12-25). It stays Mind.
+- [ ] **Gap Thrust is too circumstantial** (Lucas). Ignoring Guard does nothing against a creature without Guard, and its damage is about a Basic Attack's (`cards/technique-worth.md`: +1%). With the Techniques' price pass. **Agreed (2026-12-25):** in the Weapon Techniques' price pass.
+
+## VISUAL, AUDITORY, DEAFENED (Lucas, 2026-12-25; agreed in discussion, NOT written in the book or Foundry: he says when)
+
+- [ ] **[Auditory]:** "works by being heard. It can't target or affect a creature that can't hear you, such as one that is Deafened or Unconscious (see Hearing). It still needs Line of Effect, unless the Action says otherwise." The 10 squares stay in the Hearing rule only (`research/hearing-in-combat.md`).
+- [ ] **[Visual]:** the same for seeing: not a creature that is Blinded, or one you are Hidden or Unsensed to. Line of Effect as above.
+- [ ] **Deafened (new condition):** Hearing perceives nothing; a creature you can't see is Unsensed to you, unless another sense perceives it; immune to [Auditory] Actions; 1 Bane on your [Incanted] Actions (Lucas). Every spell is Incanted unless Subtle removes it.
+- [ ] **Which cards:** Auditory: Needling Word, Heckle, Aid, Jeer, Howl, Roar, Word of Ash. Visual: Feint. Not Visual: Hexing Stare. "can hear you" leaves the cards that had it.
+- [ ] **Demoralize and Point Out** gain Visual or Auditory, chosen by how you do it (Lucas). **Open for Point Out:** its target is the enemy, but the allies are the ones who see or hear, so as written the trait would stop you pointing out a Deafened enemy. Its text must say the trait counts for the allies.
+- [ ] **A short GM box on hearing** (quiet places, doors, thick and thin walls).
+- [ ] **The Ruler:** the two traits at 0; Deafened about 1/2, marked a guess, with its Bane on spells calculated for a caster; a note on Blinded; the changed cards read again (`exact/notes.json`).
+- [ ] **To discuss: helping an ally with a condition** (Lucas: a creature made Vulnerable has "no way to help them"). Today: Aid (Daunted), Shake Off (Lingering), Tend (Prone, Tier 3). And whether helpful things belong in Talents, and Talents' rule T1 (never a bare number).
 
 ## NEW LEVEL 1 OPTIONS WHILE THE PLAYTESTS WAIT (2026-12-24; Lucas can't reach his PC and asked whether extra spells and class options are unwise now: in their own session)
 
