@@ -360,6 +360,36 @@ export function orderPaneHtml(o) {
   return `<div class="h3-init${started ? "" : " prep"}${gm ? " gm" : ""}">${head}${body}</div>`;
 }
 
+/**
+ * v0.0.990 (Lucas, 2026-12-25: "this is jus a quick glance, with current turn, next turn maybe some more turns, but it is a condesned version on
+ * purpose"; design A of foundry/mockups/hud-order-area, with his "add numbers on the token image to show how many actions left on each creature"):
+ * the glance at the turn order, standing on the HUD over the right pane. Line 1: who acts, its AP and the Round (a click opens the Order tab).
+ * Line 2: the turns that follow as pictures, each with its own AP; a gold rule where the round ends; "+2" for what doesn't fit. self (an actor's
+ * uuid): that creature always has a place. o = carousel.mjs orderModel(); w: the pane's width. "" before the fight begins. Pure.
+ */
+export function glanceHtml(o, { w = 298, self = "" } = {}) {
+  const rows = (o?.rows ?? []).filter(r => !r.defeated), at = rows.findIndex(r => r.acting), now = rows[at];
+  if (!o?.started || !now) return "";
+  const queue = [...rows.slice(at + 1).map(r => ({ r })), { round: n0(o.round) + 1 }, ...rows.slice(0, at).map(r => ({ r }))];
+  const slots = Math.max(3, Math.floor((w - 51) / 27));
+  let shown = queue, more = 0;
+  if (queue.length > slots) {
+    shown = queue.slice(0, slots - 1);
+    const mine = self ? queue.findIndex((q, i) => i >= slots - 1 && q.r?.actorUuid === self) : -1;
+    if (mine >= 0) shown = [...shown.slice(0, -1), queue[mine]];
+    const last = shown[shown.length - (mine >= 0 ? 2 : 1)];
+    if (last?.round) shown = shown.filter(q => q !== last);
+    more = queue.filter(q => q.r && !shown.includes(q)).length;
+    if (mine >= 0) shown = [...shown.slice(0, -1), { more }, shown[shown.length - 1]]; else shown = [...shown, { more }];
+  }
+  const pic = (r, apOn = true) => `<button type="button" class="gl-p ${sideCls(r.side)}${r.acting ? " act" : ""}${r.hidden ? " gmhid" : ""}${r.frozen ? " frozen" : ""}${r.swapok ? " swapok" : ""}${r.squadPos && r.squadPos !== "sq-start" ? " sqj" : ""}" data-hud="orderpick" data-id="${esc(r.id)}" aria-label="${esc(`${r.name}, ${n0(r.ap)} AP${r.rxw ? ", a Reaction waits" : ""}`)}">`
+    + `${picHtml(r.img)}${apOn ? `<b class="gl-ap${n0(r.ap) ? "" : " none"}">${n0(r.ap)}</b>` : ""}${r.rxw ? '<i class="gl-rx">R?</i>' : ""}</button>`;
+  const item = q => (q.round ? `<span class="gl-rm"><small>Round</small><b>${q.round}</b></span>` : q.r ? pic(q.r) : q.more ? `<span class="gl-more">+${q.more}</span>` : "");
+  const marks = marksHtml({ ap: now.ap, max: now.apMax ?? 4, slowed: now.slowed ?? 0, rap: 0, rapMax: 0, strikes: 0, showStrikes: false });
+  return `<div class="h3-glance" role="group" aria-label="Turn order"><div class="gl-r1">${pic(now, false)}<button type="button" class="gl-now" data-hud="rtab" data-rtab="init" aria-label="Open the Order tab"><span class="gl-name">${esc(now.name)}</span><span class="tp-marks turn">${marks}</span><span class="gl-round"><small>Round</small> <b>${n0(o.round)}</b></span></button></div>`
+    + `<div class="gl-r2"><small class="gl-lbl">Next</small>${shown.map(item).join("")}</div></div>`;
+}
+
 /** v0.0.606 (playtest 23): upward Surge editor & change-history popover. */
 export function surgePopHtml({ value = 0, log = [], canEdit = true } = {}) {
   const v = n0(value);
@@ -420,7 +450,7 @@ export function tokenBarHtml(m) {
   if (m.h3 && !m.folded) {
     const tabs = `<div class="hb-tabs" role="tablist">${(m.tabs ?? []).map(t => `<button type="button" class="hb-tab" role="tab" aria-selected="${t.k === m.tab}" data-hud="tab" data-tab="${esc(t.k)}">${esc(t.label)}</button>`).join("")}<span class="hb-thint">Right-click: Card</span></div>`;
     const body = m.tab === "basic" && m.basicGroups ? basicTabHtml(m.basicGroups) : colsHtml(m.cols ?? []);
-    return `<div class="hb-bar-wrap h3-wrap">${idHtml(m)}<div class="hb-mid">${tabs}<div class="hb-deck-body">${body}</div></div>${rightHtml(m.right ?? {})}<div class="h3-hot"></div></div>`;
+    return `<div class="hb-bar-wrap h3-wrap">${idHtml(m)}<div class="hb-mid">${tabs}<div class="hb-deck-body">${body}</div></div>${glanceHtml(m.right?.order, { w: m.right?.paneW, self: m.right?.self })}${rightHtml(m.right ?? {})}<div class="h3-hot"></div></div>`;
   }
   return oldBarHtml(m);
 }

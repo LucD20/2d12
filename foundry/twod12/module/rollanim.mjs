@@ -12,6 +12,7 @@ import { renderTokenPings } from "./triggerfx.mjs";
 import { playRollCue } from "./rollaudio.mjs";
 import { trace } from "./trace.mjs";
 import { classicOn } from "./classicfx.mjs";
+import { hudTopAt } from "./hudtop.mjs";
 import { guitarOn, rollVoice } from "./riffs.mjs";
 
 const F = "twod12";
@@ -352,8 +353,9 @@ function computeAnchorBottom() {
     const els = document.querySelectorAll(".twod12-hud:not([hidden]), #twod12-hud:not([hidden]), #hotbar");
     for (const el of els) {
       const r = el.getBoundingClientRect();
-      if (r.height > 0 && r.width > 0 && r.top > 120 && r.top < highestTop) {
-        highestTop = r.top;
+      const top = el.id === "hotbar" ? r.top : hudTopAt(r, window.innerWidth / 2 - 200, window.innerWidth / 2 + 200);   // v0.0.990: the glance, where it reaches the middle
+      if (r.height > 0 && r.width > 0 && top > 120 && top < highestTop) {
+        highestTop = top;
       }
     }
     if (highestTop < window.innerHeight) {

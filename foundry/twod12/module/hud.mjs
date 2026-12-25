@@ -3,6 +3,7 @@
 // it). A Version's stamp opens the roll dialog on that Version ("Skip roll dialog", a per-player setting, rolls at once; Shift does the other);
 // right-click opens the Action card (a PC's menu also pins the Version to the Quick row). The hotbar becomes a row inside it (a setting), and the
 // pick bar (pickbar.mjs) asks its question in the HUD's middle while a choice waits. Client settings: Show the HUD, Skip roll dialog, Hotbar in the HUD.
+import { glanceRect } from "./hudtop.mjs";
 import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { emptyHudHtml, hudPanelHtml, HUD_SAVES } from "./hudmodel.mjs";
 import { hasSurge, inEncounter } from "./escalation.mjs";
@@ -524,7 +525,7 @@ async function barModel(actor, token = null) {
   const handsSummary = hands ? `${hands.text}${hands.note ? ` ${hands.note}` : ""}` : "";
   return {
     h3: true, basicGroups, conds, handsSummary, surge, meta,
-    right: { rx: wait, rxs: myRxs, otherRx, grants, cancels, prone, extras, charge: chargeSit, hiding, placed: placedMarks, carried: carriedMarks, tiles, target: targetGlance, targetCount: targets.length, view: st.view, order: orderMode() === "tab" ? orderModel() : null, orderAll: !!st.orderAll },
+    right: { rx: wait, rxs: myRxs, otherRx, grants, cancels, prone, extras, charge: chargeSit, hiding, placed: placedMarks, carried: carriedMarks, tiles, target: targetGlance, targetCount: targets.length, view: st.view, order: orderMode() === "tab" ? orderModel() : null, self: actor?.uuid ?? "", paneW: root?.querySelector(".hud-main .h3-side:not(.it-sside)")?.clientWidth || 298, orderAll: !!st.orderAll },
     npc, name: token?.name ?? actor.name, img: tokenPic(token) || tokenPic(actor.prototypeToken) || actor.img,
     sub: npc ? `${rankLabel(actor)}${s.cv ? ` · CV ${s.cv}` : ""}` : [sp?.name, cls?.name, s.level ?? 1].filter(Boolean).join(" "),
     bars: h.bars, guard: h.guard, tag: h.tag, rally: npc ? null : { left: nn(s.rallyLeft), max: nn(s.rallyMax) },
@@ -745,14 +746,14 @@ export function renderHud() {
   clearTimeout(timer);
   // v0.0.406 (Lucas: "Applying some conditions makes the HUD flicker, like Unconscious"): a condition updates the actor, its Effect and the token one
   // after the other; the redraws are gathered (150 ms), one at a time, and a redraw that changes nothing leaves the HUD as it is
-  timer = setTimeout(() => { if (drawing) { again = true; return; } drawing = true; drawHud().catch(e => console.warn("twod12 | HUD", e)).finally(() => { drawing = false; if (again) { again = false; renderHud(); } }); }, 150);
+  timer = setTimeout(() => { if (drawing) { again = true; return; } drawing = true; drawHud().catch(e => console.warn("twod12 | HUD", e)).finally(() => { drawing = false; glanceMoved(); if (again) { again = false; renderHud(); } }); }, 150);
 }
 function renderHudNow() {
   if (typeof document === "undefined") return;
   clearTimeout(timer);
   if (drawing) { again = true; return; }
   drawing = true;
-  drawHud().catch(e => console.warn("twod12 | HUD", e)).finally(() => { drawing = false; if (again) { again = false; renderHud(); } });
+  drawHud().catch(e => console.warn("twod12 | HUD", e)).finally(() => { drawing = false; glanceMoved(); if (again) { again = false; renderHud(); } });
 }
 async function drawHud() {
   const show = setting("hudShow", true);
@@ -1245,11 +1246,20 @@ function syncNext(slot) {
 export const askKeyOf = el => el?.dataset?.askKey || el?.querySelector?.("[data-ask-key]")?.dataset?.askKey || String(el?.textContent ?? "").trim().slice(0, 60);
 /** v0.0.941: the Order tab's rows light their token on the map and give the GM the AP buttons, as the strip's plates do (carousel.mjs). */
 function bindOrder(main) {
-  for (const el of main.querySelectorAll(".h3-p-init [data-hud=\"orderpick\"]")) {
+  for (const el of main.querySelectorAll(":is(.h3-p-init, .h3-glance) [data-hud=\"orderpick\"]")) {
+    const ap = !el.closest(".h3-glance");   // v0.0.990: the glance's pictures light their token; the GM's AP buttons stay in the Order tab
     el.dataset.combatantId = el.dataset.id;
-    el.addEventListener("mouseenter", () => CAR?.plateEnter(el));
-    el.addEventListener("mouseleave", () => CAR?.plateLeave(el));
+    el.addEventListener("mouseenter", () => CAR?.plateEnter(el, game.combat, ap));
+    el.addEventListener("mouseleave", () => CAR?.plateLeave(el, game.combat, ap));
   }
+}
+/** v0.0.990: the glance at the turn order came or went: the Reaction stack and the floating Turn dock stand above it. */
+let glanceWas = false;
+function glanceMoved() {
+  const now = !!glanceRect();
+  if (now === glanceWas) return;
+  glanceWas = now;
+  import("./turndock.mjs").then(m => m.placeDock()).then(() => import("./stackpanel.mjs")).then(m => m.renderStackPanel()).catch(() => null);
 }
 function syncSide() {
   const side = root?.querySelector(".hud-main .h3-side");

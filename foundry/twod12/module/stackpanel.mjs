@@ -5,6 +5,7 @@ import { picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's picture at it
 import { esc } from "./util.mjs";
 import * as O from "./rxoverlay.mjs";
 import { themePortals } from "./theme.mjs";
+import { hudTopAt } from "./hudtop.mjs";
 import { kindRank as KR, stackOrder } from "./stackorder.mjs";   // v0.0.638: one order for every reader
 
 const PANEL_ID = "twod12-stack";
@@ -258,7 +259,7 @@ function placeHost(host) {
       const sidebarLeft = sbLefts.length ? Math.min(...sbLefts) : W;
       const hud = document.querySelector(".twod12-hud:not([hidden])");
       const hr = hud?.getBoundingClientRect?.();
-      const hudTop = hr && hr.width > 0 && hr.height > 0 ? hr.top : null;
+      const hudTop = hudTopAt(hr, sidebarLeft - 348, sidebarLeft);   // v0.0.990: above the glance at the turn order too
       const dock = document.querySelector("#twod12-dock.floating:not([hidden])");
       const dr = dock && getComputedStyle(dock).display !== "none" ? dock.getBoundingClientRect?.() : null;
       const dockTop = dr && dr.width > 0 && dr.height > 0 ? dr.top : null;

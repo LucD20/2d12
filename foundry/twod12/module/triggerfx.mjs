@@ -5,6 +5,7 @@
 import { condPic } from "./util.mjs";
 import { effectWhat, effectPolarity } from "./rulequery.mjs";
 import { motionOn } from "./mapmark.mjs";
+import { hudTopAt } from "./hudtop.mjs";
 import { playRollCue } from "./rollaudio.mjs";
 
 const F = "twod12";
@@ -121,7 +122,7 @@ function ensureLayers() {
       // edge (.h3-wrap), not the highest of its parts (that counted its pop-ups and menus, which sit above it); the first callout sits 8px above
       // it and later ones stack upward (column-reverse)
       const box = hud.querySelector(".h3-wrap")?.getBoundingClientRect?.();
-      const top = box && box.height > 0 ? box.top : r.top;
+      const top = hudTopAt(box && box.height > 0 ? box : r, r.left, r.right);   // v0.0.990: and above the glance at the turn order
       feed.style.left = "auto";
       feed.style.top = "auto";
       feed.style.right = `${Math.max(12, Math.round(window.innerWidth - r.right))}px`;

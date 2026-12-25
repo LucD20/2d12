@@ -39,20 +39,21 @@ const target = { name: "Orc Warrior", uuid: "t-orc", img: IMG.orc, sub: "Standar
 // v0.0.941: the Order tab (hudview.mjs orderPaneHtml), as carousel.mjs orderModel() would fill it in round 2, Aveline acting, the GM's buttons
 const sq = (ap, kind = "react", max = 4) => HV.marksHtml({ ap, max, slowed: 0, rap: 0, rapMax: 0, strikes: kind === "turn" ? 1 : 0, showStrikes: true });
 const orderRows = [
-  { id: "k", name: "Kaela", img: IMG.kaela, init: 20, side: 1, acted: true, marks: sq(1), marksKind: "react" },
-  { id: "a", name: "Aveline", img: IMG.aveline, init: 19, side: 1, acting: true, marks: sq(4, "turn"), marksKind: "turn", move: { n: 5, evade: false } },
-  { id: "o", name: "Orc Warrior", img: IMG.orc, init: 17, side: -1, targeted: true, marks: sq(4), marksKind: "react" },
-  { id: "d", name: "Durgan", img: IMG.durgan, init: 15, side: 1, rxw: true, marks: sq(2), marksKind: "react" },
-  { id: "g", name: "Ogre Chieftain", img: IMG.ogre, init: 14, side: -1, marks: sq(4), marksKind: "react" },
-  { id: "s", name: "Sylwen", img: IMG.sylwen, init: 11, side: 1, swapok: true, marks: sq(4), marksKind: "react" },
-  { id: "g1", name: "Goblin Sneak 1", img: IMG.goblin, init: 9, side: -1, squadPos: "sq-start", marks: sq(2, "react", 3), marksKind: "react" },
-  { id: "g2", name: "Goblin Sneak 2", img: IMG.goblin, init: 9, side: -1, squadPos: "sq-end", marks: sq(3, "react", 3), marksKind: "react" }
+  { id: "k", name: "Kaela", ap: 1, img: IMG.kaela, init: 20, side: 1, acted: true, marks: sq(1), marksKind: "react" },
+  { id: "a", name: "Aveline", ap: 4, img: IMG.aveline, init: 19, side: 1, actorUuid: "me", acting: true, marks: sq(4, "turn"), marksKind: "turn", move: { n: 5, evade: false } },
+  { id: "o", name: "Orc Warrior", ap: 4, img: IMG.orc, init: 17, side: -1, targeted: true, marks: sq(4), marksKind: "react" },
+  { id: "d", name: "Durgan", ap: 2, img: IMG.durgan, init: 15, side: 1, rxw: true, marks: sq(2), marksKind: "react" },
+  { id: "g", name: "Ogre Chieftain", ap: 4, img: IMG.ogre, init: 14, side: -1, marks: sq(4), marksKind: "react" },
+  { id: "s", name: "Sylwen", ap: 4, img: IMG.sylwen, init: 11, side: 1, swapok: true, marks: sq(4), marksKind: "react" },
+  { id: "g1", name: "Goblin Sneak 1", ap: 2, img: IMG.goblin, init: 9, side: -1, squadPos: "sq-start", marks: sq(2, "react", 3), marksKind: "react" },
+  { id: "g2", name: "Goblin Sneak 2", ap: 3, img: IMG.goblin, init: 9, side: -1, squadPos: "sq-end", marks: sq(3, "react", 3), marksKind: "react" }
 ];
 if (q.get("prep")) for (const r of orderRows) Object.assign(r, { acting: false, acted: false, move: null, init: r.side < 0 ? null : r.init });
 const order = { started: !q.get("prep"), round: 2, gm: q.get("gm") !== "0", canAct: true, swapping: false, swapWhy: "", unrolled: 0, hasSnap: true, rows: orderRows };
 const right = {
   ask: { target, targetCount: 2, view: "sit", extras: [] },
-  order: { target, targetCount: 2, view: "init", order },
+  order: { target, targetCount: 2, view: "init", order, self: "me" },
+  glance: { rxs: [rx], target, targetCount: 2, view: "sit", self: "me", order: { ...order, rows: order.rows.map(r => ({ ...r, acting: r.id === "o", acted: ["k", "a"].includes(r.id), apMax: 4 })) } },
   held: { target, targetCount: 2, view: "sit", extras: [{ lead: "Borrowed Pace", tag: "Woven", text: "Held on Orc Warrior \u00b7 2 rounds left", btns: [{ label: "End it", q: true, hud: "woven", data: { name: "Borrowed Pace" } }] }] },   // v0.0.974: a [Woven] spell it holds
   entries: { rxs: [rx], grants, cancels: [{ effect: "e1", source: "Commandment" }], prone, target, targetCount: 2, view: "sit" },
   target: { prone, target, targetCount: 2, view: "tgt" }

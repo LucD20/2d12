@@ -66,6 +66,17 @@ Expect: A small window: "Use it anyway" in red at the left, Cancel at the right.
 Do: End the encounter.
 Expect: The small window shows the Momentum and three rows. One click answers.
 
+### n990-order-glance · v0.0.990 · The turn order over the HUD
+Setup: A fight with **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, the **Orc Warrior** and the **Ogre Chieftain**, begun, Turn order "In the HUD". Aveline selected. Do it in Modern, then look once in Classic.
+Do: Look above the HUD's right pane and press Next a few times.
+Expect: Who acts and its AP, then the next turns as pictures. Each number is that creature's AP; a gold line marks the next Round.
+Do: Spend AP with Aveline, then with someone out of turn.
+Expect: Their numbers go down at once.
+Do: Hover a picture, then click it.
+Expect: It behaves as its row in the Order tab: the token lights up, then is selected.
+Do: Wait for a Reaction to be offered, with the Turn dock floating.
+Expect: Nothing covers the glance; what stood above the HUD there is higher.
+
 ## Run 2: The HUD in a fight
 Setup: A fight in the Modern look: **Aveline (level 1)**, **Durgan (level 1)**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**. The first tests use this combat; a later test that names other creatures has its own Stage.
 

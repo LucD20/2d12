@@ -12,6 +12,7 @@
 // next turn". Gone: "Turn start +0", the Reaction Point's diamond, the unused AP's Guard rows and the "apMax" flag.
 import { esc, perFrame } from "./util.mjs";
 import { ICON } from "./ticker.mjs";
+import { hudTopAt } from "./hudtop.mjs";
 import { TWOD12 } from "./config.mjs";
 const F = "twod12";
 const num = v => Number(v) || 0;
@@ -293,7 +294,8 @@ function floatDock(dock) {
   const W = window.innerWidth, H = window.innerHeight, vr = el => { const r = el?.getBoundingClientRect?.(); return r && r.width > 0 && r.height > 0 ? r : null; };
   const hud = [...document.querySelectorAll(".twod12-hud")].map(vr).filter(Boolean).sort((a, b) => b.bottom - a.bottom)[0] ?? null;
   const side = [document.getElementById("sidebar"), document.getElementById("sidebar-tabs")].map(vr).filter(r => r && r.left > W * 0.5).map(r => r.left);
-  const b = floatBox({ W, H, hudTop: hud ? hud.top : null, rightEdge: side.length ? Math.min(...side) : null });
+  const edge = side.length ? Math.min(...side) : W;
+  const b = floatBox({ W, H, hudTop: hudTopAt(hud, edge - 278, edge), rightEdge: edge });
   dock.style.display = "";
   dock.style.left = `${b.left}px`;
   dock.style.width = `${b.width}px`;

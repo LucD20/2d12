@@ -4,6 +4,7 @@
 import { zoneRows, evalFormula, refValues, otTag, htPatterns } from "./fxrules.mjs";
 const HT_WORD = { entering: "Entering", turn: "Turn", movement: "Movement" };
 import { highlightText, TWOD12 } from "./config.mjs";
+import { hudTopAt } from "./hudtop.mjs";
 const F = "twod12";
 const WHO = { allies: "Allies", enemies: "Enemies", everyone: "Everyone" };
 const strip = s => String(s ?? "").replace(/<[^>]+>/g, "").trim();
@@ -88,7 +89,7 @@ function show(ev) {
   const sb = document.getElementById("sidebar")?.getBoundingClientRect?.();
   const hud = document.getElementById("twod12-hud")?.getBoundingClientRect?.();
   const maxX = Math.min(window.innerWidth - 8, sb && sb.width > 0 && sb.left > window.innerWidth * 0.4 ? sb.left - 8 : window.innerWidth - 8);
-  const maxY = Math.min(window.innerHeight - 8, hud && hud.height > 0 ? hud.top - 8 : window.innerHeight - 8);
+  const maxY = Math.min(window.innerHeight - 8, hud && hud.height > 0 ? hudTopAt(hud, ev.clientX, ev.clientX + 236) - 8 : window.innerHeight - 8);
   const w = el.offsetWidth || 220, h = el.offsetHeight || 80;
   let lx = ev.clientX + 16, ly = ev.clientY + 14;
   if (lx + w > maxX) lx = Math.max(8, ev.clientX - w - 14);

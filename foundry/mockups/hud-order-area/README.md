@@ -1,5 +1,7 @@
 # A glance at the turn order, above the HUD's right pane
 
+**Built (v0.0.990): A**, Lucas, 2026-12-25: "A, but one more thing: There is no way to see how many actions each creature has at a glance, including yourself [...] add numbers on the token image". Each picture has that creature's AP; a squad's members are one picture each, so a number is always AP.
+
 A mockup only: nothing under `foundry/twod12/` is changed and nothing is built. Made by Fable. Open `index.html` (one file, no outside request); the bar at its top switches Modern / Classic and Dark / Light.
 
 ## The request

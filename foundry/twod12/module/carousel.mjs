@@ -183,7 +183,7 @@ export function orderModel({ every = false } = {}) {
     return { id: c.id, name: c.name, img: tokenPic(c.token) || c.img || "icons/svg/mystery-man.svg", init: noInit ? null : Math.round(c.initiative), side: dispOf(c),
       acting: current, frozen, acted: s.started && !current && s.baseSt.curIdx >= 0 && idx < s.baseSt.curIdx && !c.isDefeated && !frozen, hidden: !!c.hidden && s.gm,
       defeated: !!c.isDefeated, swapok: s.baseSt.swapIds.has(c.id), targeted: !!(c.tokenId && s.baseSt.targetIds.has(c.tokenId)), rxw: !!(c.actor?.uuid && s.baseSt.rxActors.has(c.actor.uuid)),
-      squadPos: s.squadPosAt(idx), squad: s.squadPosAt(idx) ? s.sKeys[idx] : "", marks: mk.html, marksKind: `${mk.kind}${mk.dense ? " dense" : ""}`, move: m ? { n: m.n, evade: !!m.evade } : null };
+      squadPos: s.squadPosAt(idx), squad: s.squadPosAt(idx) ? s.sKeys[idx] : "", actorUuid: c.actor?.uuid ?? "", ap: getAP(c), apMax: Math.max(apShownMax(c), 1), slowed: apSlowedTaken(c), marks: mk.html, marksKind: `${mk.kind}${mk.dense ? " dense" : ""}`, move: m ? { n: m.n, evade: !!m.evade } : null };
   });
   return { started: s.started, round: combat.round, gm: s.gm, canAct: s.mine || s.gm, swapping: !!swapping, swapWhy: s.baseSt.swapWhy, unrolled: s.unrolled, hasSnap: s.hasSnap, rows };
 }
