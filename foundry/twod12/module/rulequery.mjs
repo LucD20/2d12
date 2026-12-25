@@ -376,14 +376,19 @@ export function maxGuardOf(actor) {
   return max;
 }
 
+/** v0.0.426 (book, Chapter 8: "a condition written with no duration lasts until the end of the encounter"): an applied Condition (a status from a
+ *  Condition item) with no duration, no Save to end it and no parent Effect. The health states are Foundry's own statuses with no item: never. */
+const HEALTH_STATES = new Set(["dying", "shattered", "unconscious", "dead", "bloodied", "strained", "desperate"]);
+const bareConditionEnds = (e, en = effectEnds(e)) => { const st = [...(e?.statuses ?? [])]; return en.duration?.until === "endOfEncounter" || (!en.duration && !!flagOf(e, "effectUuid") && st.length > 0 && !st.some(s => HEALTH_STATES.has(s)) && !flagOf(e, "linkedTo") && !en.save); };
 /**
  * Pure (v0.0.611): does an ActiveEffect end when an encounter ends? Every effect measured in combat time (end of turn, rounds, Fading, end of
- * encounter), Guard, Lingering, or `fromEscalation` ends with the encounter, UNLESS it keeps after the encounter (flag keepsAfterEncounter, from its
- * item) or it is a Wound / the Sleep counter of Exhausted. Effects measured outside combat stay.
+ * encounter), a Condition with no duration, Guard, Lingering, or `fromEscalation` ends with the encounter, UNLESS it keeps after the encounter (flag
+ * keepsAfterEncounter, from its item: asked first, v0.1.FX) or it is a Wound / the Sleep counter of Exhausted. Effects measured outside combat stay.
  */
 export function endsWithEncounter(effect) {
-  if (!effect || flagOf(effect, "wound") || flagOf(effect, "counter") === "exhausted" || (effect.statuses?.has?.("exhausted") && flagOf(effect, "value") == null)) return false;   // v0.0.881: the Sleep counter (or a bare status) stays; a card's Exhausted (2 rounds, a value) ends with the encounter
-  if (flagOf(effect, "keepsAfterEncounter")) return false;
+  if (!effect || flagOf(effect, "keepsAfterEncounter")) return false;
+  if (bareConditionEnds(effect)) return true;
+  if (flagOf(effect, "wound") || flagOf(effect, "counter") === "exhausted" || (effect.statuses?.has?.("exhausted") && flagOf(effect, "value") == null)) return false;   // v0.0.881: the Sleep counter (or a bare status) stays; a card's Exhausted (2 rounds, a value) ends with the encounter
   const ends = effectEnds(effect);
   const until = flagOf(effect, "duration")?.until || ends.duration?.until || "";
   if (["endOfTurn", "rounds", "fading", "endOfEncounter"].includes(until)) return true;

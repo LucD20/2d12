@@ -8,7 +8,7 @@ a written [Mod] takes the weapon's type: false
 written 23, damage: [["Tier 2 or 3","Mod | Hindered"]] | written 12, a Save: [["Tier 1 or 2","a"]]
 Trick Shots' Pin carries it: 23 | not written: three lines: 3
 --- Lingering, Shake Off, Empowered
-ends with the encounter: a Lingering with no duration true | an encounter one true | not: Dying false | not: a Save ends it false | not: 2 rounds false
+ends with the encounter: a Lingering with no duration true | an encounter one true | not: Dying false | not: a Save ends it false | 2 rounds true
 Lingering keeps the higher average: true
 Shake Off on another player's creature goes through the GM: true
 Empowered: one die for one creature (attack, Save): true

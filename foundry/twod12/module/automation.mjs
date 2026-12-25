@@ -10,7 +10,7 @@ import { turnCycleBlocked } from "./usage.mjs";
 import { oneAtATime, deleteEffects } from "./util.mjs";
 import { grantedValue, capValue } from "./fxrules.mjs";
 import { resolve, valuesOf } from "./formula.mjs";
-import { effectRules, effectEnds, spendableIds, rulesOfType, shortName, flagOf, afterActionRules, rollFacts, againstFacts, ruleHolds, sameKey, effectOriginActor, momentFacts, triggerTest, hostFacts } from "./rulequery.mjs";
+import { effectRules, spendableIds, rulesOfType, shortName, flagOf, afterActionRules, rollFacts, againstFacts, ruleHolds, sameKey, effectOriginActor, momentFacts, triggerTest, hostFacts } from "./rulequery.mjs";
 import { whenNames } from "./facts.mjs";
 const F = "twod12";
 
@@ -432,16 +432,7 @@ export async function applyAfterActionDamage(actor, item, ap = 0, { released = f
   return n;
 }
 
-/** v0.0.426 (the audit; book, Chapter 8: "a condition written with no duration lasts until the end of the encounter"; Lingering: "the end of the
- *  encounter does [end it]"): an applied condition (a status from a condition item) with no duration, no Save to end it and no parent effect. The
- *  health states (Dying, Unconscious...) are Foundry's own statuses with no condition item: never. Pure. */
-const HEALTH = new Set(["dying", "shattered", "unconscious", "dead", "bloodied", "strained", "desperate"]);
-export const endsWithEncounter = e => {
-  const en = effectEnds(e);
-  if (en.duration?.until === "endOfEncounter") return true;
-  const st = [...(e?.statuses ?? [])];
-  return !en.duration && !!flagOf(e, "effectUuid") && st.length > 0 && !st.some(s => HEALTH.has(s)) && !flagOf(e, "linkedTo") && !en.save;
-};
+export { endsWithEncounter } from "./rulequery.mjs";   // v0.1.FX: one answer (this file had its own, which never read "stays after the encounter")
 /* ------------------------------------------------------------------ v0.0.207: Chat message */
 const MSG_MOMENT = { encounter: "encounterStart", enc: "encounterStart", turn: "turnStart", markDown: "stateChange" };
 // v0.0.771 (stage 7b): "the creature it marked goes Down" is the stateChange moment with a mark term (fxrules.mjs momentTerms)

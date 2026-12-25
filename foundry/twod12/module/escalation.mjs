@@ -223,16 +223,13 @@ export async function raiseEscalation(actor, why = "gm", { combat = globalThis.g
 export async function resetAfterCombat(combat) {
   if (!game.user.isActiveGM) return;
   const { endsWithEncounter } = await import("./rulequery.mjs");
-  // v0.0.616: also the conditions with no duration (automation.mjs endsWithEncounter, v0.0.426), which mark.mjs ended in a second cleanup that raced this one
-  let noDuration = () => false;
-  try { noDuration = (await import("./automation.mjs")).endsWithEncounter; } catch (e) { /* tests */ }
   for (const c of combat?.combatants ?? []) {
     const a = c.actor;
     if (!a) continue;
     const g = {};
     if (a.system?.guard > 0) g["system.guard"] = 0;
     if (Object.keys(g).length) await a.update(g);
-    const ids = [...(a.effects ?? [])].filter(e => endsWithEncounter(e) || noDuration(e)).map(e => e.id);
+    const ids = [...(a.effects ?? [])].filter(e => endsWithEncounter(e)).map(e => e.id);
     if (ids.length) await deleteEffects(a, ids);
     // v0.0.604: Surge is gone at the end; v0.0.937 (book, Magic Outside an Encounter): a PC's is the party's Momentum from then on
     const rest = a.type === "character" ? momentumNow() : 0;

@@ -52,7 +52,7 @@ console.log("--- C15: an Effect already deleted is skipped (effects.mjs gone); d
 const E = await import(ROOTURL + "module/effects.mjs");
 const coll = new Map([["a", 1]]);
 console.log("still there:", E.gone({ id: "a", collection: coll }), "| deleted:", E.gone({ id: "b", collection: coll }), "| no collection:", E.gone({ id: "b" }));
-console.log("util.mjs chains the deletes:", src("module/util.mjs").includes("deleteChains"), "| mark.mjs no longer ends them a second time:", !src("module/mark.mjs").includes("endEncounterEffects("), "| escalation ends both kinds:", src("module/escalation.mjs").includes("endsWithEncounter(e) || noDuration(e)"));
+console.log("util.mjs chains the deletes:", src("module/util.mjs").includes("deleteChains"), "| mark.mjs no longer ends them a second time:", !src("module/mark.mjs").includes("endEncounterEffects("), "| escalation ends both kinds:", src("module/escalation.mjs").includes("filter(e => endsWithEncounter(e))"));
 
 console.log("--- C16 / C17: the log keeps the last turn; a Guard Effect shows what is left");
 console.log("enclog stores the turn before the combat goes:", src("module/enclog.mjs").includes("preDeleteCombat") && src("module/enclog.mjs").includes("openTurnNow"), "| the panel shows the Guard left:", src("module/effects.mjs").includes("const gl = effectGuardLeft(e); if (gl > 0)"));

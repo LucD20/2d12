@@ -1,0 +1,9 @@
+ok   a homebrew Condition has its status
+ok   Provoked (it doesn't end with the encounter): stays
+ok   HB Long Curse (it doesn't end with the encounter): stays
+ok   Daunted: gone
+ok   HB Three Rounds: gone
+ok   HB For the Encounter: gone
+ok   Hindered: stays
+ok   HB No Duration: stays
+VERDICT auto-pass (8 ok, 0 failed, 0 for Lucas's eyes)
