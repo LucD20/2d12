@@ -1,0 +1,54 @@
+/* Mockup apply-condition: the proposed CSS alone. Layout and --ui-* tokens only; both looks share it; the Classic lines at the end only paint.
+   1 would go to primitives.css (one picker, three places), 2 and 3 to chrome.css (the Token HUD), 4 to items-dialogs.css (the window). */
+
+/* 1. The picker: a row for each choice, every choice a button. */
+.twod12-ac { display: flex; flex-direction: column; gap: 5px; margin: 0; box-sizing: border-box; color: var(--ui-ink); font: 400 12.5px/1.3 var(--ui-font-body); text-align: left; outline: none; }
+.twod12-ac[hidden] { display: none; }
+.twod12-ac .ac-row { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 6px; align-items: start; margin: 0; }
+.twod12-ac .ac-l { padding-top: 5px; font-size: 11.5px; line-height: 1.2; color: var(--ui-mute); }
+.twod12-ac .ac-row.need .ac-l { color: var(--ui-ink); font-weight: 700; }
+.twod12-ac .ac-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; min-width: 0; }
+.twod12-ac button.ac-b { display: inline-flex; align-items: center; justify-content: center; gap: 4px; box-sizing: border-box; width: auto; min-width: 26px; height: 24px; min-height: 0; margin: 0; padding: 0 7px; border: 1px solid var(--ui-btn-secondary-border); border-radius: var(--ui-radius-sm); background: transparent; box-shadow: none; color: var(--ui-ink); font: 600 12px/1 var(--ui-font-body); white-space: nowrap; cursor: pointer; }
+.twod12-ac button.ac-b:is(:hover, :focus-visible):not(:disabled) { background: var(--ui-hover); border-color: var(--ui-rule-gold); outline: none; }
+.twod12-ac button.ac-b:is([aria-pressed="true"], .def):not(:disabled) { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); }
+.twod12-ac button.ac-b:is([aria-pressed="true"], .def):is(:hover, :focus-visible):not(:disabled) { background: var(--ui-btn-primary-hover); border-color: var(--ui-btn-primary-hover); }
+.twod12-ac button.ac-b:disabled { color: var(--ui-faint); border-color: var(--ui-hairline); cursor: default; }
+.twod12-ac button.ac-b img { flex: none; display: block; width: 18px; height: 18px; margin: 0 0 0 -3px; border: 0; border-radius: 50%; object-fit: cover; }
+.twod12-ac button.ac-b .n { font-weight: 700; color: var(--ui-mute); }
+.twod12-ac button.ac-b[aria-pressed="true"] .n { color: inherit; }
+.twod12-ac button.ac-b i.dti { margin-left: -2px; }
+.twod12-ac input.ac-in { box-sizing: border-box; width: 56px; height: 24px; min-height: 0; margin: 0; padding: 0 5px; border: 1px solid var(--ui-btn-secondary-border); border-radius: var(--ui-radius-sm); background: var(--ui-bg); color: var(--ui-ink); font: 600 12px/1 var(--ui-font-body); }
+.twod12-ac input.ac-in::placeholder { color: var(--ui-mute); font-weight: 400; opacity: 1; }
+.twod12-ac input.ac-in:focus { border-color: var(--ui-rule-gold); outline: none; }
+.twod12-ac .ac-fx { margin: 1px 0 0; font-size: 12px; color: var(--ui-mute); }
+.twod12-ac .ac-head { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 13px; font-weight: 600; }
+.twod12-ac .ac-head .ac-count { margin-left: auto; font-weight: 400; font-size: 11.5px; color: var(--ui-mute); font-variant-numeric: tabular-nums; }
+.twod12-ac .ac-foot { display: flex; justify-content: flex-end; gap: 4px; }
+
+/* 2. In the palette (B): the strip opens under its row and takes the group's whole width. `dense` keeps the row's neighbours beside it. */
+#token-hud .twod12-statuspal .twod12-sg-list { grid-auto-flow: row dense; }
+#token-hud .twod12-statuspal .twod12-sitem.open { background: var(--ui-band); border-color: var(--ui-rule-gold); }
+#token-hud .twod12-statuspal .twod12-sitem.open .twod12-sname { color: var(--ui-ink); font-weight: 700; }
+#token-hud .twod12-statuspal .twod12-ac.ac-strip { grid-column: 1 / -1; padding: 6px 8px 7px; border-left: 2px solid var(--ui-rule-gold); border-radius: var(--ui-radius-sm); background: var(--ui-band); }
+/* a condition that is on says its value and its end under its name */
+#token-hud .twod12-statuspal .twod12-stx { display: flex; flex-direction: column; min-width: 0; }
+#token-hud .twod12-statuspal .twod12-sstate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; line-height: 1.15; color: var(--ui-ink); }
+
+/* 3. By the token (C): the strip that stays after the condition is on. */
+.twod12-ac.ac-after { width: 336px; max-width: 100%; padding: 7px 9px 8px; border: 1px solid var(--ui-border); border-top: 2px solid var(--ui-rule-gold); border-radius: var(--ui-radius-md); background: var(--ui-panel); }
+
+/* 4. The window (A): the compact frame of v0.0.987 with the picker in its body. */
+.twod12-type .application.pickwin.pw-ask.ac-window .pa-q { margin: 0 0 8px; }
+.twod12-type .application.pickwin.pw-ask.ac-window .pa-q + .pa-q { margin-top: -5px; }
+
+/* Classic: paint only (look-classic.css). The buttons are the small plates of its windows. */
+html.look-classic .twod12-ac button.ac-b { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--clr-up); }
+html.look-classic .twod12-ac button.ac-b:is([aria-pressed="true"], .def):not(:disabled) { background: var(--cl-btn); border-color: transparent; color: var(--cl-btn-ink); box-shadow: var(--cl-raised); }
+html.look-classic .twod12-ac button.ac-b:is(:hover, :focus-visible):not(:disabled) { filter: brightness(1.15); }
+html.look-classic .twod12-ac button.ac-b:disabled { filter: saturate(0.4) brightness(0.8); }
+html.look-classic .twod12-ac button.ac-b .n { color: inherit; }
+html.look-classic .twod12-ac input.ac-in { background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; }
+html.look-classic #token-hud .twod12-statuspal :is(.twod12-sitem.open, .twod12-ac.ac-strip) { background: var(--clr-row-on); border-radius: 1px; }
+html.look-classic #token-hud .twod12-statuspal .twod12-sitem.open { border-color: var(--cl-brz-hi); }
+html.look-classic #token-hud .twod12-statuspal .twod12-ac.ac-strip { border-left-color: var(--cl-brz-hi); }
+html.look-classic .twod12-ac.ac-after { border-color: transparent; border-radius: 0; border-image: var(--art-rim-hud) 7 / 4px / 3px stretch; }
