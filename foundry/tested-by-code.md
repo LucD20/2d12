@@ -6,6 +6,15 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n996-hidden-names-chat · v0.0.996 · A hidden name stays hidden in the Turn dock and the chat
+Setup: The fight of n994-hidden-names, two clients.
+Do: As a player, watch the **Orc Warrior** take its turn, hit **Durgan (level 1)** and end the turn.
+Expect: The Turn dock, every card and every line say "Creature"; Durgan keeps his name. The card's buttons still work.
+Do: As the GM, look at the same messages.
+Expect: The orc's name everywhere.
+Do: As the GM, type a message with the orc's name in it.
+Expect: The players read what was typed.
+
 ### n995-one-window · v0.0.995 · One Reactions window for several creatures
 Setup: **Aveline (level 1)** has Judged an **Orc Warrior**; **Durgan (level 1)**, **Kaela (level 1)** and **Sylwen (level 1)** are beside it.
 Do: Hit Durgan and Kaela with one Cleaving Arc, and use Shield of Faith on Kaela.

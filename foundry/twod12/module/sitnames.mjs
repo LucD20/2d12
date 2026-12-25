@@ -26,7 +26,11 @@ export function tokenNameShown(tok, user = globalThis.game?.user) {
 }
 /** v0.0.994 (Lucas, 2026-12-25: "Hide names there too"): a combatant's name in the turn order (Order tab, glance, Combat tab, strip): "Creature" for a
  *  user who may not see its token's name. */
-export const orderName = (c, user = globalThis.game?.user) => (tokenNameShown(c?.token, user) ? c?.name ?? "" : "Creature");
+export const orderName = (c, user = globalThis.game?.user) => (nameKept(c?.token, c?.actor, user) ? c?.name ?? "" : HIDDEN);
+/** What a hidden name reads. */
+export const HIDDEN = "Creature";
+/** v0.0.996: is the name written for this user? As tokenNameShown, but a player's character always keeps its name: Foundry's default hides every token's. */
+export const nameKept = (tok, actor = tok?.actor, user = globalThis.game?.user) => tokenNameShown(tok, user) || !!actor?.hasPlayerOwner;
 
 /** Pure: a creature's name that pings its token (uuid or id): a button drawn as text. name: plain text. */
 export const pingLink = (name, ref) => (ref ? `<button type="button" class="lk" data-ping="${esc(ref)}" aria-label="${esc(`Show ${name} on the map`)}">${esc(name)}</button>` : esc(name));

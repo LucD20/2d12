@@ -6,6 +6,7 @@ import { condPic } from "./util.mjs";
 import { effectWhat, effectPolarity } from "./rulequery.mjs";
 import { motionOn } from "./mapmark.mjs";
 import { hudTopAt } from "./hudtop.mjs";
+import { maskEl } from "./namemask.mjs";
 import { playRollCue } from "./rollaudio.mjs";
 
 const F = "twod12";
@@ -262,6 +263,7 @@ export function showTriggerCallout(payload) {
     card.appendChild(iconWrap);
     card.appendChild(body);
     card.appendChild(bar);
+    maskEl(card);   // v0.0.996: a name its token hides from this player
     feed.appendChild(card);
 
     setTimeout(() => card.classList.add("leaving"), dur - 240);

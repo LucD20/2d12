@@ -27,6 +27,6 @@ for (const [why, o] of [["setting off", { shown: false, combat: fight, combatant
 const head = D.dockHtml(D.dockModel({ who: "Sylwen", round: 2, ap: 3 }));
 console.log("the head alone (the fallback):", head.includes("Sylwen's Turn") && head.includes("Round 2") && head.includes('<b class="tt-apn">3</b>/4'));
 const td = src("module/turndock.mjs"), tw = src("module/twod12.mjs");
-console.log("renderDock: the reason first, the fallback on an error:", td.includes("lastReason = dockReason({ shown: shown(), combat, combatant: c, isGM: !!game.user?.isGM });") && td.includes("html = dockHtml(dockModel({ who: firstName(c.name"),
+console.log("renderDock: the reason first, the fallback on an error:", td.includes("lastReason = dockReason({ shown: shown(), combat, combatant: c, isGM: !!game.user?.isGM });") && td.includes("html = dockHtml(dockModel({ who: firstName(orderName(c)"),
   "| dockInfo says the reason, the error, the box and what covers it:", ["reason: lastReason", "lastError:", "info.box =", "elementFromPoint", "coveredBy"].every(k => td.includes(k)),
   "| game.twod12.dockInfo is async (await it):", tw.includes('dockInfo: () => import("./turndock.mjs").then(m => m.dockInfo())'));

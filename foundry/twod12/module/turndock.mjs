@@ -14,6 +14,8 @@ import { esc, perFrame } from "./util.mjs";
 import { ICON } from "./ticker.mjs";
 import { hudTopAt } from "./hudtop.mjs";
 import { TWOD12 } from "./config.mjs";
+import { orderName } from "./sitnames.mjs";
+import { maskEl } from "./namemask.mjs";   // v0.0.996
 const F = "twod12";
 const num = v => Number(v) || 0;
 
@@ -172,7 +174,8 @@ let stepper = null;   // effects.mjs pendingSteps, set by registerTurnDock (no i
 const pendingSteps = (...a) => (stepper ? stepper(...a) : []);
 
 /** The model for a combatant's turn, read from the world. ticks: given (the end card passes what happened), else what will happen. */
-export function modelFor(combat, c, { ticks = null, key = null, round = null, ended = false } = {}) {   // key / round: an ended turn's (the end card)
+export function modelFor(combat, c, { ticks = null, key = null, round = null, ended = false, nameOf = x => x?.name ?? "" } = {}) {   // key / round: an ended turn's (the end card)
+  // nameOf: the dock's, for this user (v0.0.996); an end card is written for everyone, and covered in each chat (namemask.mjs)
   const a = c?.actor;
   key ??= turnKey(combat);
   // v0.0.595: an ended turn reads the log its regain kept (endLog), else the Turn Log as it is (no regain: a swap)
@@ -181,12 +184,12 @@ export function modelFor(combat, c, { ticks = null, key = null, round = null, en
   const reacts = [];
   for (const o of combat?.combatants ?? []) {
     if (o.id === c?.id || (o.hidden && !game.user?.isGM)) continue;
-    for (const l of o.getFlag?.(F, "turnLog") ?? []) if (l.k === "react" && l.at === key) reacts.push({ who: firstName(o.name), line: l });
+    for (const l of o.getFlag?.(F, "turnLog") ?? []) if (l.k === "react" && l.at === key) reacts.push({ who: firstName(nameOf(o)), line: l });
   }
   let live = null;
   if (!end && lines.some(l => l.live)) { const L = lines.findLast(l => l.live); const left = num(c.getFlag(F, "freeMove")) + num(c.getFlag(F, "evadeMove")) + num(c.getFlag(F, "moveLeft")); live = { sq: Math.max(0, num(L.g) - left), of: num(L.g) }; }
   const fx = [...(a?.effects ?? [])].map(e => ({ name: e.name, disabled: e.disabled, flags: e.flags?.[F] ?? {} }));
-  return dockModel({ who: firstName(c?.name ?? ""), round: round ?? combat?.round ?? 0, lines, reacts, live, ticks: ticks ?? ticksAt(combat, c), on: onRows(fx, a?.system ?? {}),
+  return dockModel({ who: firstName(nameOf(c)), round: round ?? combat?.round ?? 0, lines, reacts, live, ticks: ticks ?? ticksAt(combat, c), on: onRows(fx, a?.system ?? {}),
     ap: end ? end.ap : (c?.getFlag?.(F, "ap") ?? null), base: num(a?.system?.apPerTurn) || TWOD12.apPerTurn, regain: end?.regain ?? null });
 }
 const firstName = n => String(n ?? "").replace(/\s*\(.*\)\s*$/, "");
@@ -359,15 +362,15 @@ export function renderDock() {
   lastReason = dockReason({ shown: shown(), combat, combatant: c, isGM: !!game.user?.isGM });
   if (lastReason) { dock.innerHTML = ""; dock.hidden = true; placeDock(); return; }
   let html;
-  try { html = dockHtml(modelFor(combat, c), opened()); lastError = ""; }
+  try { html = dockHtml(modelFor(combat, c, { nameOf: orderName }), opened()); lastError = ""; }
   catch (e) {
     // v0.0.613: a model that fails no longer leaves the dock empty for the whole turn: its head ("X's Turn", the round, the AP) still shows
     console.warn("twod12 | Turn Breakdown", e);
     lastError = String(e?.message ?? e);
-    try { html = dockHtml(dockModel({ who: firstName(c.name ?? ""), round: combat.round ?? 0, ap: c.getFlag?.(F, "ap") ?? null, base: num(c.actor?.system?.apPerTurn) || TWOD12.apPerTurn }), opened()); }
+    try { html = dockHtml(dockModel({ who: firstName(orderName(c)), round: combat.round ?? 0, ap: c.getFlag?.(F, "ap") ?? null, base: num(c.actor?.system?.apPerTurn) || TWOD12.apPerTurn }), opened()); }
     catch (e2) { html = ""; }
   }
-  dock.innerHTML = html;
+  dock.innerHTML = html; maskEl(dock);
   dock.hidden = !html;
   placeDock();
 }

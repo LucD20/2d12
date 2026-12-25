@@ -1,3 +1,4 @@
+import { maskMessage } from "./namemask.mjs";
 import { renderKnows } from "./spellknow.mjs";
 import { registerAuraHooks } from "./aura.mjs";
 import { registerDownHooks } from "./down.mjs";
@@ -459,6 +460,7 @@ Hooks.on("renderWallConfig", (app, html) => { import("./senses.mjs").then(m => m
 Hooks.on("renderChatMessageHTML", updateUseButtons);
 Hooks.on("renderChatMessageHTML", frameMessage);   // v0.0.372 (Lucas: B): no Foundry box; the name, time and trash in the card (last, after the cards are drawn)
 Hooks.on("renderChatMessageHTML", rxRender);   // v0.0.272: Use / Pass for the row's owner, Skip all others for the GM, the timer
+Hooks.on("renderChatMessageHTML", (msg, html) => { try { maskMessage(msg, html); } catch (e) { console.warn("twod12 | hidden names in the chat", e); } });   // v0.0.996: the last one: a name its token hides from this player
 Hooks.once("ready", registerVersionTabs);
 Hooks.once("ready", () => { startChecklist().catch(e => console.warn("twod12 | test checklist", e)); });   // v0.0.425: the Test checklist's bar (GM, when its setting is on)
 // v0.0.361 (PACK PERF, D36): the same four on the old renderChatMessage hook are gone (the system is V14 only: if it still fired, they ran
