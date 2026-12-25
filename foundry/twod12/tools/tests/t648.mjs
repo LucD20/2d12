@@ -24,14 +24,14 @@ const has = (h, ...k) => k.every(x => h.includes(x));
 const block = (h, id) => { const i = h.indexOf(`data-combatant-id="${id}"`), j = h.indexOf("data-combatant-id=", i + 5); return h.slice(i, j < 0 ? undefined : j); };
 
 const h = V.trackerHtml(m);
-console.log("the real order, whoever acts:", ids(h), "| the acting row open in its place, with Move, Swap and Next in words:", n(h, /class="it-big /g) === 1, has(block(h, "a"), "<span>Move</span> <b>5</b> sq", "</i> Swap</button>", 'data-tc="next"'));
+console.log("the real order, whoever acts:", ids(h), "| the acting row open in its place, with Move and Swap in words, Next in the head line (v0.0.998):", n(h, /class="it-big /g) === 1, has(block(h, "a"), "<span>Move</span> <b>5</b> sq", "</i> Swap</button>") && !block(h, "a").includes('data-tc="next"') && n(h, /data-tc="next"/g) === 1);
 console.log("the GM's lines: encounters, the round's five buttons, the Score, the Builder:", has(h, "Encounter <b>1</b> of 2", 'data-ct="encprev" disabled', 'data-ct="encnext"', 'data-ct="encnew"'), ["prevround", "prev", "reset", "nextround", "end"].every(k => h.includes(`data-tc="${k}"`)), has(h, 'Encounter Score <b>61</b> · <span class="es-band is-bad">Deadly</span>', 'data-ct="builder"'), "| turn 2 of 6:", h.includes("turn 2 of 6"));
 console.log("a row: both pools, two Effects then +2, Frozen, targeted:", has(block(h, "o"), "22/30", "14/14", "+2", "ct-frz", "tp-tgt"), n(block(h, "o"), /ct-fxi/g), "| the pools once in an opened row:", n(block(V.trackerHtml(m, { sel: "o" }), "o"), /22\/30/g));
 const s = V.trackerHtml(m, { sel: "a" });
 console.log("opened, the GM: Hide, Defeated, Ping, Target, the AP to type or step, its Reaction AP:", has(block(s, "a"), 'data-ct="hide"', 'data-ct="dead"', 'data-ct="ping"', 'data-ct="target"', 'data-ct="ap-"', 'type="number" min="0" data-ct="ap" value="4"', 'data-ct="ap+"', 'data-ct="rap"'), "| only that row:", n(s, /class="ct-tools"/g), "| no Fold outside a squad:", !block(s, "a").includes('data-ct="fold"'));
 const pl = { ...m, gm: false, score: null, order: { ...order, gm: false, rows: rows.filter(r => !r.hidden).map(r => (r.side < 0 ? { ...r, hidden: false, pools: null, canAp: false, canInit: false } : r)) } };
 const ph = V.trackerHtml(pl, { sel: "o" });
-console.log("a player: no GM line, button or Score:", !/ct-enc|it-gm|ct-foot|Encounter Score|data-ct="hide"|data-ct="dead"/.test(ph), "| a foe's tools: Ping and Target, no AP, no pools:", has(block(ph, "o"), 'data-ct="ping"', 'data-ct="target"') && !/ct-ap|ct-res/.test(block(ph, "o")), "| their own AP still theirs to type:", V.trackerHtml(pl, { sel: "a" }).includes('data-ct="ap"'));
+console.log("a player: no GM line, button or Score (Next on their own turn, v0.0.998):", !/ct-enc|data-tc="(?:prev|reset|end|begin|prevround|nextround)"|ct-foot|Encounter Score|data-ct="hide"|data-ct="dead"/.test(ph), "| a foe's tools: Ping and Target, no AP, no pools:", has(block(ph, "o"), 'data-ct="ping"', 'data-ct="target"') && !/ct-ap|ct-res/.test(block(ph, "o")), "| their own AP still theirs to type:", V.trackerHtml(pl, { sel: "a" }).includes('data-ct="ap"'));
 const fold = new Set(["g1"]), f = V.trackerHtml(m, { fold });
 console.log("a folded squad is one row:", ids(f), has(f, 'data-ct="unfold" data-squad="g1"', "Goblin Sneak <span class=\"ct-x\">×3</span>", "2 of 3 up"));
 const act = id => ({ ...m, order: { ...order, rows: rows.map(r => ({ ...r, acting: r.id === id })) } });
@@ -45,7 +45,7 @@ const none = V.trackerHtml({ ...m, order: null, score: null, enc: { at: 0, of: 0
 console.log("no encounter: New Encounter and the Builder; a player only the words:", has(none, "No encounter", "New Encounter", 'data-ct="builder"'), nop.includes("No encounter") && !nop.includes("<button"));
 console.log("the gear's menu:", [...V.trackerHtml(m, { menu: true }).matchAll(/data-ct="set-\w+">([^<]+)/g)].map(x => x[1]).join(", "));
 const q = V.trackerHtml({ ...m, order: { ...order, rows: [{ ...rows[0], name: '<b>"x"</b>', fx: [{ name: "a", img: `x');"y` }] }] } });
-console.log("names and pictures are escaped:", !q.includes('<b>"x"</b>') && !q.includes(`');"y`), "| no hover text, no id, no inline handler:", !/title=|data-tooltip|\sid=|\son\w+=/.test(h + s + p));
+console.log("names and pictures are escaped:", !q.includes('<b>"x"</b>') && !q.includes(`');"y`), "| hover texts on the head line's buttons only, no id, no inline handler:", !/title=|data-tooltip|\sid=|\son\w+=/.test((h + s + p).replace(/<button type="button" class="tc-btn[^>]*>/g, "")));
 console.log("Effects' pictures: a condition's and Foundry's own as a drawing in the text's color, another as it is:", JSON.stringify(["systems/twod12/icons/conditions/painted/prone.svg", "icons/svg/eye.svg", "icons/magic/x.webp"].map(V.fxPic)));
 
 const t = src("module/tracker.mjs"), css = src("styles/chrome.css"), cb = src("module/combat.mjs");

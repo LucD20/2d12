@@ -1,8 +1,8 @@
-the real order, whoever acts: k a o g1 g2 g3 | the acting row open in its place, with Move, Swap and Next in words: true true
+the real order, whoever acts: k a o g1 g2 g3 | the acting row open in its place, with Move and Swap in words, Next in the head line (v0.0.998): true true
 the GM's lines: encounters, the round's five buttons, the Score, the Builder: true true true | turn 2 of 6: true
 a row: both pools, two Effects then +2, Frozen, targeted: true 2 | the pools once in an opened row: 1
 opened, the GM: Hide, Defeated, Ping, Target, the AP to type or step, its Reaction AP: true | only that row: 1 | no Fold outside a squad: true
-a player: no GM line, button or Score: true | a foe's tools: Ping and Target, no AP, no pools: true | their own AP still theirs to type: true
+a player: no GM line, button or Score (Next on their own turn, v0.0.998): true | a foe's tools: Ping and Target, no AP, no pools: true | their own AP still theirs to type: true
 a folded squad is one row: k a o true
 it stays open while a member acts or can be picked for a swap: true true
 before the fight: Init 1, Begin, End, Momentum 0 to 4 with 2 chosen, no large row, a die to roll: true 5 true true
@@ -10,7 +10,7 @@ a player rolls their own initiative, never a foe's: true true
 typing an initiative: true
 no encounter: New Encounter and the Builder; a player only the words: true true
 the gear's menu: Tracker Settings, Roll All, Roll NPCs, Reset Initiative
-names and pictures are escaped: true | no hover text, no id, no inline handler: true
+names and pictures are escaped: true | hover texts on the head line's buttons only, no id, no inline handler: true
 Effects' pictures: a condition's and Foundry's own as a drawing in the text's color, another as it is: [{"src":"systems/twod12/icons/conditions/prone.svg","mask":true},{"src":"icons/svg/eye.svg","mask":true},{"src":"icons/magic/x.webp","mask":false}]
 Foundry's parts stay underneath and come back if ours fails: true | the old fields are gone: true
 Classic only paints: true

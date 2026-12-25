@@ -45,12 +45,12 @@ const R = (i, name, itemName, o = {}) => ({ i, name, itemName, kind: "trigger", 
 const down = { v: 2, id: "s1", host: "gm", key: "down:A.w", base: { kind: "landed", label: "Down", face: { name: "Sylwen" }, target: { name: "Grave Wisp" } }, rows: [R(0, "Grave Wisp", "Dying Flare", { answerer: "gm" }), R(1, "Aveline", "Judge")] };
 let h = SP.stackPanelHtml([{ st: down, msgId: "m" }], { userId: "gm", isGM: true });
 console.log("the event:", txt(h.match(/class="st-ev">(.*?)<\/span>/)?.[1]), "| rows:", (h.match(/class="st-row/g) ?? []).length, "| Use and Pass on each:", (h.match(/data-st-act="use"/g) ?? []).length,
-  "| no numbers yet:", !/st-num">\d/.test(h), "| footer:", txt(h.match(/class="st-foot">([\s\S]*?)<\/div>/)?.[1]));
+  "| no numbers yet:", !/st-num">\d/.test(h), "| the title bar:", txt((h.match(/class="st-head[\s\S]*?<\/div>/)?.[0] ?? "").replace(/^[\s\S]*?class="st-ev">[\s\S]*?<\/span>/, "")));
 h = SP.stackPanelHtml([{ st: down, msgId: "m" }], { userId: "p1", isGM: false });
 console.log("a player: the wisp deciding, Aveline's buttons, no GM buttons:", h.includes("deciding"), (h.match(/data-st-act="use"/g) ?? []).length, !h.includes('data-st-act="skipAll"'));
 down.rows[0].state = "use"; down.rows[1].state = "use"; down.ready = true;
 h = SP.stackPanelHtml([{ st: down, msgId: "m" }], { userId: "gm", isGM: true });
-console.log("both used: numbers", [...h.matchAll(/st-num">(\d)/g)].map(m => m[1]).join(","), "| grips (GM):", (h.match(/class="st-grip"/g) ?? []).length, "| Resolve:", h.includes('data-st-act="resolve"'), "| footer:", txt(h.match(/class="st-foot">([\s\S]*?)<\/div>/)?.[1]));
+console.log("both used: numbers", [...h.matchAll(/st-num">(\d)/g)].map(m => m[1]).join(","), "| grips (GM):", (h.match(/class="st-grip"/g) ?? []).length, "| Resolve:", h.includes('data-st-act="resolve"'), "| the title bar:", txt((h.match(/class="st-head[\s\S]*?<\/div>/)?.[0] ?? "").replace(/^[\s\S]*?class="st-ev">[\s\S]*?<\/span>/, "")));
 console.log("a player sees no grips and no Resolve:", !SP.stackPanelHtml([{ st: down, msgId: "m" }], { userId: "p1" }).includes("st-grip"), !SP.stackPanelHtml([{ st: down, msgId: "m" }], { userId: "p1" }).includes('data-st-act="resolve"'));
 const pass = { ...down, id: "s2", ready: false, rows: [R(0, "Grave Wisp", "Dying Flare", { state: "use" }), R(1, "Orc", "Backhand", { state: "pass" })] };
 h = SP.stackPanelHtml([{ st: pass, msgId: "m" }], { userId: "gm", isGM: true });
@@ -61,7 +61,7 @@ down.resolving = true; down.ready = false; down.rows[0].result = "run";
 const kid = { v: 2, id: "k1", host: "p1", hold: true, parent: { id: "s1", row: 0, host: "gm" }, base: { kind: "damage", face: { name: "Grave Wisp" }, target: { name: "Sylwen" }, held: 8 }, rows: [R(0, "Aveline", "Shield of Faith", { kind: "interrupt", ap: 1 })] };
 h = SP.stackPanelHtml([{ st: down, msgId: "m" }, { st: kid, msgId: "k" }], { userId: "gm", isGM: true });
 console.log("one block:", (h.match(/class="st-moment"/g) ?? []).length, "| order of lines:", [...h.matchAll(/class="(st-row[^"]*|st-held)"/g)].map(m => m[1]).join(" / "));
-console.log("the held line:", txt(h.match(/class="st-held">([\s\S]*?)<\/div>/)?.[1]), "| the Flare resolving, Judge next:", h.includes("st-now\">Resolving"), h.includes("st-faint\">Next"), "| footer:", txt(h.match(/<div class="st-foot">([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>$/)?.[1]));
+console.log("the held line:", txt(h.match(/class="st-held">([\s\S]*?)<\/div>/)?.[1]), "| the Flare resolving, Judge next:", h.includes("st-now\">Resolving"), h.includes("st-faint\">Next"), "| the title bar:", txt((h.match(/class="st-head[\s\S]*?<\/div>/)?.[0] ?? "").replace(/^[\s\S]*?class="st-ev">[\s\S]*?<\/span>/, "")));
 console.log("the GM's Skip passes the row being resolved:", h.includes('data-st-act="skipRun" data-st-id="s1"'));
 
 console.log("--- 5. the record under the triggering card");
@@ -81,7 +81,7 @@ console.log("every reader uses one order:", ["module/moment.mjs", "module/stackp
 console.log("--- 7. an attack whose damage is still to come keeps its row (so an Interrupt on it goes under it), until it lands or the GM's Continue");
 down.rows[0].waitLand = true; down.rows[0].role = "attack";
 h = SP.stackPanelHtml([{ st: down, msgId: "m" }], { userId: "gm", isGM: true });
-console.log("the row says nothing of it:", !h.includes("Its damage next"), "| footer:", txt(h.match(/<div class="st-foot">([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>$/)?.[1]));
+console.log("the row says nothing of it:", !h.includes("Its damage next"), "| the title bar:", txt((h.match(/class="st-head[\s\S]*?<\/div>/)?.[0] ?? "").replace(/^[\s\S]*?class="st-ev">[\s\S]*?<\/span>/, "")));
 console.log("the wiring:", mo.includes('if (!res.skipped && r.role === "attack" && res.ok && Number(res.tier) !== 1 && !r.landed) { r.waitLand = true;') && mo.includes("sourceLanded(s.actor.uuid)") && mo.includes('if (kid.op === "landed") { r.landed = true;'));
 
 console.log("--- 8. v0.0.639: the last Reaction waits too; a failed attack (Tier 1) lets it go on; Dying Flare (v0.0.775: a Trigger)");

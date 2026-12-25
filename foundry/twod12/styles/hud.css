@@ -1399,12 +1399,13 @@
 .twod12-hud button.lk:focus-visible { outline: 1px solid var(--ui-rule-gold); outline-offset: 1px; }
 
 .twod12-hud .h3-sit-urg { display: flex; flex-direction: column; gap: 4px; }
-/* v0.0.593 (G9 / P23 A): one sentence for the moment, a line per Reaction under it (its name, Use, Pass) */
-.twod12-hud .h3-si.rxg .h .mo { min-width: 0; font: 400 12px/15px var(--ui-font-body); color: var(--ui-ink); }
+/* v0.0.593 (G9 / P23 A); v0.0.998 (mockup compact-reactions, A): a block for the moment, a line per Reaction (its name, Use, Pass), no sentence */
+.twod12-hud .h3-si.rxg .rxr { display: flex; flex-direction: column; gap: 3px; }
+.twod12-hud .h3-si.rxg .rxr + .rxr { padding-top: 3px; border-top: 1px solid var(--ui-hairline); }
 .twod12-hud .h3-si.rxg .rxl { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .twod12-hud .h3-si.rxg .rxl > b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 12px/15px var(--ui-font-body); color: var(--ui-ink); }
 /* v0.0.995 (mockup reaction-one-window, A): a Reaction for one of several creatures: its question beside its name, the pick bar's rows under it */
-.twod12-hud .h3-si.rxg .rxl.many > b { flex: 0 1 auto; }
+.twod12-hud .h3-si.rxg .rxl:is(.many, .to) > b { flex: 0 1 auto; }
 .twod12-hud .h3-si.rxg .rxc { flex: 1; min-width: 0; font: 400 12px/15px var(--ui-font-body); color: var(--ui-mute); }
 .twod12-hud .rxg .rxp button.lb-cr { width: 100%; }
 .twod12-hud .rxg .rxp button.lb-cr.no .nm { text-decoration: line-through; }
@@ -2275,7 +2276,7 @@ body.twod12-hot-docked #hotbar { display: none !important; }
 .twod12-hud .hb-ln[data-hud="feat"]:is(:hover, :focus-visible) > b { color: var(--ui-gold); }
 
 /* ---- 3b. THE ORDER TAB (v0.0.941; the order as a HUD tab, design A since v0.0.966: foundry/mockups/init-tab; Lucas, 2026-12-23) ----
-   The third tab of the right pane. The strip's pieces keep their class (tp-seal, tp-band, tp-marks, tp-move, tp-swap, tp-next, tc-btn) and get
+   The third tab of the right pane. The strip's pieces keep their class (tp-seal, tp-band, tp-marks, tp-move, tp-swap, tc-btn) and get
    the pane's sizes here; chrome.css's rules are scoped to #twod12-carousel and do not reach them. Classic paints them in look-classic.css. */
 .twod12-hud .h3-side.has-init .h3-rt-init { display: inline-flex; }
 .twod12-hud .h3-side[data-rtab="init"] .h3-p-init { display: flex; }
@@ -2287,6 +2288,11 @@ body.twod12-hot-docked #hotbar { display: none !important; }
 :is(.twod12-hud, .twod12-ctw) .it-round b { font: 700 14px/18px var(--ui-font-display); color: var(--ui-gold); margin-left: 1px; }
 :is(.twod12-hud, .twod12-ctw) .it-gm { display: inline-flex; gap: 3px; }
 :is(.twod12-hud, .twod12-ctw) .h3-init .tc-btn { height: 18px; min-height: 0; padding: 0 6px; margin: 0; border: 1px solid var(--ui-btn-secondary-border); background: var(--ui-btn-secondary-bg); color: var(--ui-ink); border-radius: var(--ui-radius-sm); font: 600 10.5px/16px var(--ui-font-body); white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; box-shadow: none; }
+/* v0.0.998: an icon stands in the middle of its button; Next in the head line */
+:is(.twod12-hud, .twod12-ctw) .h3-init .tc-btn { justify-content: center; }
+:is(.twod12-hud, .twod12-ctw) .h3-init .tc-btn > i { flex: none; margin: 0; width: 1.1em; text-align: center; }
+:is(.twod12-hud, .twod12-ctw) .h3-init .tc-btn.ic { width: 26px; padding: 0; }
+:is(.twod12-hud, .twod12-ctw) .h3-init .tc-btn.tc-next { height: 20px; min-width: 55px; }
 :is(.twod12-hud, .twod12-ctw) .h3-init .tc-btn.pri { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); border-color: var(--ui-rule-gold); }
 :is(.twod12-hud, .twod12-ctw) .h3-init .tc-btn:not(.pri):hover:not([disabled]) { border-color: var(--ui-rule-gold); background: var(--ui-btn-secondary-hover); }
 :is(.twod12-hud, .twod12-ctw) .h3-init .tc-btn.pri:hover { background: var(--ui-btn-primary-hover); }
@@ -2320,13 +2326,11 @@ body.twod12-hot-docked #hotbar { display: none !important; }
 :is(.twod12-hud, .twod12-ctw) .h3-init .tp-move b { font-size: 12px; }
 :is(.twod12-hud, .twod12-ctw) .h3-init .tp-adv { color: var(--ui-gold); cursor: pointer; }
 :is(.twod12-hud, .twod12-ctw) .h3-init .tp-act-btns { display: flex; gap: 3px; }
-:is(.twod12-hud, .twod12-ctw) .h3-init :is(.tp-swap, .tp-next) { height: 20px; min-height: 0; margin: 0; padding: 0 8px; border-radius: var(--ui-radius-sm); font: 600 11px/18px var(--ui-font-body); white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 3px; box-shadow: none; }
+:is(.twod12-hud, .twod12-ctw) .h3-init .tp-swap { height: 20px; min-height: 0; margin: 0; padding: 0 8px; border-radius: var(--ui-radius-sm); font: 600 11px/18px var(--ui-font-body); white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 3px; box-shadow: none; }
 :is(.twod12-hud, .twod12-ctw) .h3-init .tp-swap { flex: none; border: 1px solid var(--ui-btn-secondary-border); background: var(--ui-btn-secondary-bg); color: var(--ui-ink); }
 :is(.twod12-hud, .twod12-ctw) .h3-init .tp-swap:hover:not([disabled]) { border-color: var(--ui-rule-gold); background: var(--ui-btn-secondary-hover); }
 :is(.twod12-hud, .twod12-ctw) .h3-init .tp-swap.on { border-color: var(--ui-btn-rx-border); background: var(--ui-btn-rx-bg); color: var(--ui-btn-ink-light); }
 :is(.twod12-hud, .twod12-ctw) .h3-init .tp-swap[disabled] { opacity: 0.45; cursor: default; }
-:is(.twod12-hud, .twod12-ctw) .h3-init .tp-next { flex: none; border: 1px solid var(--ui-rule-gold); background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); }
-:is(.twod12-hud, .twod12-ctw) .h3-init .tp-next:hover { background: var(--ui-btn-primary-hover); }
 /* states, as the strip's */
 :is(.twod12-hud, .twod12-ctw) .h3-init .acted { opacity: 0.72; }
 :is(.twod12-hud, .twod12-ctw) .h3-init .gmhid { opacity: 0.72; }
@@ -2374,7 +2378,9 @@ body.twod12-hot-docked #hotbar { display: none !important; }
    It stands on the HUD's gold top rule over the right pane's column (no bottom border of its own: one line there), outside the HUD's own box:
    what is placed above the HUD asks hudtop.mjs for the top at its own place. */
 .twod12-hud .h3-wrap { position: relative; }
-.twod12-hud .h3-glance { position: absolute; grid-column: 3 / 4; left: 0; right: 0; bottom: calc(100% + 2px); box-sizing: border-box; padding: 4px 9px 4px; display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--ui-border); border-bottom: 0; border-radius: var(--ui-radius-md) var(--ui-radius-md) 0 0; background: color-mix(in srgb, var(--ui-panel) 82%, transparent); backdrop-filter: blur(8px); color: var(--ui-ink); font-family: var(--ui-font-body); overflow: hidden; }
+.twod12-hud .h3-glance { position: absolute; grid-column: 3 / 4; left: 0; right: -1px; bottom: calc(100% + 2px); box-sizing: border-box; padding: 4px 9px 4px; display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--ui-border); border-bottom: 0; border-radius: var(--ui-radius-md) var(--ui-radius-md) 0 0; background: color-mix(in srgb, var(--ui-panel) 82%, transparent); backdrop-filter: blur(8px); color: var(--ui-ink); font-family: var(--ui-font-body); overflow: hidden; }
+/* v0.0.998: the line at the pane's right belongs to what comes next (the macro bar's border, or the HUD's own; Classic draws its rim 1 px further out) */
+.twod12-hud:not(.with-hot) .h3-glance { right: calc(-1px - var(--look-dock-out)); }
 .twod12-hud .h3-glance :is(.gl-r1, .gl-r2) { display: flex; align-items: center; gap: 3px; min-width: 0; }
 .twod12-hud .h3-glance .gl-r1 { height: 24px; }
 .twod12-hud .h3-glance .gl-r2 { height: 31px; }
@@ -2391,8 +2397,9 @@ body.twod12-hot-docked #hotbar { display: none !important; }
 .twod12-hud .h3-glance .gl-p:is(:hover, :focus-visible) { outline: 2px solid var(--ui-gold); outline-offset: 0; }
 /* the AP that creature has left; a waiting Reaction above it */
 .twod12-hud .h3-glance :is(.gl-ap, .gl-rx) { position: absolute; right: -3px; min-width: 12px; height: 12px; padding: 0 2px; box-sizing: border-box; border-radius: var(--ui-radius-sm); font: 800 10px/12px var(--ui-font-body); font-style: normal; text-align: center; }
-.twod12-hud .h3-glance .gl-ap { bottom: -4px; background: var(--ui-bg); color: var(--ui-ink); box-shadow: 0 0 0 1px var(--ui-border); }
-.twod12-hud .h3-glance .gl-ap.none { color: var(--ui-mute); }
+/* v0.0.998 (Lucas): the AP left in the AP pip's own colors (an empty pip's at 0) */
+.twod12-hud .h3-glance .gl-ap { bottom: -4px; background: var(--ui-ap); color: var(--ui-btn-ink-light); box-shadow: 0 0 0 1px var(--ui-ap-ink); }
+.twod12-hud .h3-glance .gl-ap.none { background: var(--ui-pip-empty-bg); color: var(--ui-mute); box-shadow: 0 0 0 1px var(--ui-pip-empty-border); }
 .twod12-hud .h3-glance .gl-rx { top: -4px; font-size: 9px; background: var(--ui-btn-rx-bg); color: var(--ui-btn-ink-light); box-shadow: 0 0 0 1px var(--ui-bg); }
 /* the acting creature's line opens the Order tab */
 .twod12-hud .h3-glance .gl-now { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; height: 100%; padding: 0 2px; border-radius: var(--ui-radius-sm); }
@@ -2403,6 +2410,10 @@ body.twod12-hot-docked #hotbar { display: none !important; }
 .twod12-hud .h3-glance .tp-marks .hm-ap i { width: var(--look-mark-row); height: var(--look-mark-row); }
 .twod12-hud .h3-glance .gl-round { flex: none; margin-left: auto; font: 700 11px/18px var(--ui-font-body); color: var(--ui-mute); white-space: nowrap; }
 .twod12-hud .h3-glance .gl-round b { font: 700 14px/18px var(--ui-font-display); color: var(--ui-gold); }
+/* Next turn, at the end of the first line */
+.twod12-hud .h3-glance .gl-next { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 20px; min-width: 55px; padding: 0 7px; border: 1px solid var(--ui-rule-gold); border-radius: var(--ui-radius-sm); background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); font: 600 11px/18px var(--ui-font-body); white-space: nowrap; }
+.twod12-hud .h3-glance .gl-next:is(:hover, :focus-visible) { background: var(--ui-btn-primary-hover); }
+.twod12-hud .h3-glance .gl-next i { font-size: 10px; line-height: 1; }
 .twod12-hud .h3-glance .gl-lbl { flex: none; width: 27px; font: 700 10.5px/14px var(--ui-font-body); color: var(--ui-mute); }
 /* where the round ends: a gold rule, the word and the new round's number */
 .twod12-hud .h3-glance .gl-rm { flex: none; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; height: 23px; margin-left: 2px; padding: 0 1px 0 3px; border-left: 2px solid var(--ui-rule-gold); }

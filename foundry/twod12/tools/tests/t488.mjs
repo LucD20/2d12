@@ -10,6 +10,6 @@ console.log("Stone Blood:", V.rxLead("A [Melee, Strike] Action damages you.", le
 console.log("no Trigger:", V.rxLead("", lead));
 console.log("a rule key is not a Trigger:", V.rxLead("actionUse", lead));
 const g = V.rxGroups([{ msg: "m", lead: V.rxLead("A [Melee, Strike] Action damages you.", lead), srcName: "Orc Warrior", src: "x", name: "Stone Blood", itemUuid: "u", cost: "0R", row: 0 }]);
-console.log("offer:", V.rxGroupHtml(g[0]).match(/<span class="mo">([^<]*)<\/span>/)?.[1]);
+console.log("the HUD's offer has no sentence (v0.0.998):", !/damage/.test(V.rxGroupHtml(g[0])));
 const src = f => fs.readFileSync(ROOT + "module/" + f, "utf8");
 console.log("the row carries the Trigger:", src("moment.mjs").includes('trigger: String(r.item.system.triggerText ?? "")'), "| the HUD reads it:", src("hud.mjs").includes("lead: rxLead(r.trigger, stx.lead)"));

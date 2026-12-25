@@ -44,8 +44,9 @@
 
 #twod12-stack .st-head {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
   padding: 6px 10px 5px;
   border-bottom: 1px solid var(--ui-hairline);
   cursor: move;
@@ -54,7 +55,11 @@
 }
 
 #twod12-stack .st-ttl { font-weight: 700; color: var(--ui-ink); }
-#twod12-stack .st-ev { flex: 1; min-width: 0; color: var(--ui-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#twod12-stack .st-ev { flex: 1 1 0; min-width: 0; color: var(--ui-mute); }   /* v0.0.998: a name is never cut, the event wraps */
+/* v0.0.998 (mockup compact-reactions, A): no footer. With buttons or a note the title bar is two lines: the title, the clock and the buttons; the event */
+#twod12-stack .st-head:has(.st-hb, .st-note) .st-ev { order: 5; flex: 1 0 100%; }
+#twod12-stack .st-hb { flex: none; display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+#twod12-stack .st-note { flex: none; color: var(--ui-mute); font-size: 12.5px; }
 
 #twod12-stack .st-tm {
   flex: none;
@@ -72,15 +77,17 @@
 
 #twod12-stack .st-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 7px;
+  column-gap: 7px;
   min-height: 30px;
   padding: 0 10px;
   border-bottom: 1px solid var(--ui-hairline);
   border-left: 2px solid transparent;
 }
-#twod12-stack .st-row.many { flex-wrap: wrap; padding-bottom: 5px; }
-#twod12-stack .st-row.many .st-ctl { flex: 1 0 100%; flex-wrap: wrap; justify-content: flex-end; }
+#twod12-stack .st-moment > .st-row:last-child { border-bottom: 0; }
+/* the allies and Pass stand beside the name, and go under it only when they don't fit */
+#twod12-stack .st-row.many .st-ctl { flex: 0 1 auto; max-width: 100%; margin-left: auto; padding: 4px 0; flex-wrap: wrap; justify-content: flex-end; }
 #twod12-stack .st-row.run { border-left-color: var(--ui-rule-gold); background: var(--ui-hover); }
 #twod12-stack .st-row.kid { padding-left: 32px; }
 #twod12-stack .st-row.passed { opacity: 0.55; }
@@ -128,9 +135,10 @@
 #twod12-stack .st-face.blank { background: transparent; }
 #twod12-stack .st-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
 
-#twod12-stack .st-nm { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; padding: 4px 0; line-height: 1.25; }   /* v0.0.597: a title is never cut, it wraps */
+#twod12-stack .st-nm { flex: 1 1 0; min-width: 104px; white-space: normal; overflow-wrap: anywhere; padding: 2px 0; line-height: 1.2; }   /* v0.0.597: a title is never cut, it wraps */
 #twod12-stack .st-nm b { font-weight: 700; }
 #twod12-stack .st-nm span { color: var(--ui-mute); }
+#twod12-stack .st-who { display: inline-block; max-width: 100%; }
 #twod12-stack .st-name {
   border: 0;
   background: transparent;
@@ -142,7 +150,6 @@
 #twod12-stack .st-name:hover { text-decoration: underline; }
 
 #twod12-stack .st-cost {
-  flex: none;
   font: 600 12px/1 var(--ui-font-body);
   font-variant-numeric: tabular-nums;
   color: var(--ui-mute);
@@ -171,16 +178,6 @@
 #twod12-stack .st-b.pri { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); }
 #twod12-stack .st-b.quiet { border-color: transparent; color: var(--ui-mute); font-weight: 600; padding: 0 5px; }
 #twod12-stack .st-b:disabled { opacity: 0.5; cursor: default; }
-
-#twod12-stack .st-foot {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  font-size: 12.5px;
-  color: var(--ui-mute);
-}
-#twod12-stack .st-sp { flex: 1; }
 
 /* Move back (v0.0.588) in the header */
 #twod12-stack .st-sm { padding: 0 6px; font-size: 11px; }

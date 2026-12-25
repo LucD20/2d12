@@ -1,10 +1,10 @@
 --- the pane (design A)
 Round and the GM's buttons: true true | no Init / Begin once started: true
-Aveline first, open: Acting, her marks, then Move, Swap and Next with their words: true true true true true
+Aveline first, open: Acting, her marks, then Move and Swap with their words, Next in the head line (v0.0.998): true true true true true
 every creature has a row, one only is open: 7 1 | each side as a word: Acting Foe Ally Foe Ally Ally Foe
 a row: seal, portrait, name, badges, squares: true | the waiting Reaction, the hidden one, the swap badge, the acted one: true true true true
 no initiative: a dashed seal, the row noinit, the squad's class kept: true true
-no hover texts (aria-label only): true | every button type=button: true
+hover texts on the head line's buttons only (v0.0.998): true | every button type=button: true
 Prep: Init 2, Begin and End; the order itself, no row open: true true true a o d g k s g1 true
 a player who is not acting: no GM buttons, no Next: true true | a swapping player sees the cancel icon: true
 an empty encounter: true | no model at all: true

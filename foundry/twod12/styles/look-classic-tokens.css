@@ -14,7 +14,7 @@ html.look-classic {
   --look-rally: 14px; --look-rally-gap: 1px; --look-rally-y: -2px;
   --look-hud-name-m: -5px -10px 0; --look-hud-name-pad: 5px 10px 0; --look-hud-port: 38px; --look-hud-port-pad: 3px;
   --look-hud-pool-l: 23px; --look-hud-pool-r: 10px; --look-hud-attr-l: 19px; --look-hud-stat-l: 17px; --look-hud-hand-l: 17px; --look-hud-hand-r: 3px;
-  --look-hud-band-l: 9px; --look-hud-gem: 7px; --look-hud-gem-turn: 0deg; --look-hud-gem-r: 3px;
+  --look-hud-band-l: 9px; --look-hud-gem: 7px; --look-hud-gem-turn: 0deg; --look-hud-gem-r: 3px; --look-dock-out: 1px;
   --look-card-name-m: -6px -8px 0; --look-card-name-pad: 6px 8px 0; --look-card-port: 32px;
   --look-card-rim: 4px; --look-card-head-m: -7px -9px 6px; --look-card-head-pad: 6px 9px 5px;
   /* pictures */

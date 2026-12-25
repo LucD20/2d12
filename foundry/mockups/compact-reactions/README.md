@@ -2,6 +2,8 @@
 
 Lucas, 2026-12-25, playtest of v0.0.997: the Reaction choice "takes too much 'vertical space'"; the Situational tab loses its trigger sentence; a Next turn button on the dock and at the top of the Order and Combat tabs. Nothing in `foundry/twod12` changes.
 
+**Built in v0.0.998 (Lucas: "mockups A and proposed are good"): A for both. `build.mjs` patches the code as it was at v0.0.997, so it no longer runs; `index.html` stays.**
+
 - `node build.mjs` writes `index.html` (one file; switches for Modern / Classic and Dark / Light) and `compact-reactions.css` (the proposed CSS alone).
 - `node shoot.mjs [folder]` writes one screenshot a section for each look and theme, and prints the heights and the dock's edges.
 - The page draws the live code (`stackpanel.mjs`, `hudview.mjs`, `trackerview.mjs`, the system's CSS) and patches it. The classes `st-c`, `rxk`, `gl2` and `it2` only mark the proposal on the page.

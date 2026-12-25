@@ -34,11 +34,11 @@ one line valid: no choice: false 0,0 1,0 2,1 | pathTo the same: 0,0 1,0 2,1
 the button: <button type="button" class="lb-path" data-pref="diagonal">Path: diagonal</button> | <button type="button" class="lb-path" data-pref="straight" disabled>Path: straight</button>
 on the Push and the Pull, Tab flips it: true
 --- (4) G9: the urgent band, one sentence a moment, one question at a time
-groups: Orc Warrior's Strike would damage Lana: Shield of Faith, Bulwark of Faith | Orc Warrior moves: Rebuke
-the sentence once: true | Reactions: true | a line each: 2
+groups: m1: Shield of Faith, Bulwark of Faith | m2: Rebuke
+no sentence, no tag (v0.0.998): true | a line each: 2
 the order: urgent, then the question, then the rest: true
-the moment's creature pings, the Reactions open their cards: true
-|Orc Warrior|'s Strike would damage Lana|Reactions|Shield of Faith|Use · 1R|Pass|Bulwark of Faith|Use · 1R|Pass|
+the Reactions open their cards: true
+|Shield of Faith|Use · 1R|Pass|Bulwark of Faith|Use · 1R|Pass|
 shown: -1 0 1 0
 Next: <b><button type="button" class="lk" data-card="j">Judge</button></b>, which creature?
 Next: <b>Strafe</b>, you Advance. (+1) | Next: <b>Evade</b>

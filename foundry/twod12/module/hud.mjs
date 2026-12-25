@@ -746,12 +746,16 @@ export function orderPlace(main, at) {
   if (at && l && l.dataset.first === at.first) l.scrollTop = at.top;
   return l ? { first: l.dataset.first, top: l.scrollTop } : null;
 }
+let waitingSince = 0;
+/** Pure (v0.0.998): how long a redraw waits: 150 ms after the last change, never more than 300 ms after the first one (a new turn writes many). */
+export const redrawIn = (since, now) => Math.max(0, Math.min(150, since + 300 - now));
 export function renderHud() {
   if (typeof document === "undefined") return;
   clearTimeout(timer);
+  const now = Date.now(); if (!waitingSince) waitingSince = now;
   // v0.0.406 (Lucas: "Applying some conditions makes the HUD flicker, like Unconscious"): a condition updates the actor, its Effect and the token one
   // after the other; the redraws are gathered (150 ms), one at a time, and a redraw that changes nothing leaves the HUD as it is
-  timer = setTimeout(() => { if (drawing) { again = true; return; } drawing = true; drawHud().catch(e => console.warn("twod12 | HUD", e)).finally(() => { drawing = false; glanceMoved(); marksOfRx(); if (again) { again = false; renderHud(); } }); }, 150);
+  timer = setTimeout(() => { waitingSince = 0; if (drawing) { again = true; return; } drawing = true; drawHud().catch(e => console.warn("twod12 | HUD", e)).finally(() => { drawing = false; glanceMoved(); marksOfRx(); if (again) { again = false; renderHud(); } }); }, redrawIn(waitingSince, now));
 }
 /** v0.0.995: the creatures the HUD's waiting Reaction can be used for, marked on the map; a click there presses the row. */
 function marksOfRx() {
@@ -762,7 +766,7 @@ function marksOfRx() {
 }
 function renderHudNow() {
   if (typeof document === "undefined") return;
-  clearTimeout(timer);
+  clearTimeout(timer); waitingSince = 0;
   if (drawing) { again = true; return; }
   drawing = true;
   drawHud().catch(e => console.warn("twod12 | HUD", e)).finally(() => { drawing = false; glanceMoved(); marksOfRx(); if (again) { again = false; renderHud(); } });
@@ -1311,7 +1315,7 @@ function syncSide() {
 export function waitingFor(stx, userId, isGM = false) {
   if (!stx || stx.done) return [];
   // v0.0.592 (R8): itemUuid (its name opens its card) and src (the triggering creature, whose name in the sentence pings its token)
-  return (stx.rows ?? []).filter(r => r.state === "wait" && (r.answerer === userId || (isGM && !r.answerer))).map(r => ({ row: r.i, actorUuid: r.actorUuid, itemId: r.itemId, itemUuid: r.actorUuid && r.itemId ? `${r.actorUuid}.Item.${r.itemId}` : "", src: r.sourceUuid ?? "", name: r.itemName, cost: `${Number(r.ap) || 0}R`, lead: rxLead(r.trigger, stx.lead), ...(r.opts ? { opts: r.opts, ask: r.ask } : {}) }));
+  return (stx.rows ?? []).filter(r => r.state === "wait" && (r.answerer === userId || (isGM && !r.answerer))).map(r => ({ row: r.i, actorUuid: r.actorUuid, itemId: r.itemId, itemUuid: r.actorUuid && r.itemId ? `${r.actorUuid}.Item.${r.itemId}` : "", src: r.sourceUuid ?? "", name: r.itemName, cost: `${Number(r.ap) || 0}R`, lead: rxLead(r.trigger, stx.lead), ...(r.opts ? { opts: r.opts, ask: r.ask } : r.targetName && r.targetName !== r.name ? { target: r.targetName } : {}) }));
 }
 /** A soft two-note chime, made by the browser (no sound file), at Foundry's interface volume via the shared rollaudio AudioContext. */
 export function chime() {
@@ -1371,7 +1375,9 @@ export function registerHud() {
   installNameLinks();   // v0.0.592 (R8): a creature's name pings its token, an Action's name opens its card
   Hooks.on("createChatMessage", onRxMessage); Hooks.on("updateChatMessage", onRxMessage);
   Hooks.on("deleteChatMessage", msg => { if (st.rxs.delete(msg.id) || st.rx?.msg === msg.id) { syncRxHead(); renderHud(); } });
-  for (const h of ["controlToken", "canvasReady", "updateCombat", "combatTurn", "combatRound", "deleteCombat", "createActiveEffect", "deleteActiveEffect", "updateActiveEffect"]) Hooks.on(h, () => renderHud());
+  for (const h of ["controlToken", "canvasReady", "combatTurn", "combatRound", "deleteCombat", "createActiveEffect", "deleteActiveEffect", "updateActiveEffect"]) Hooks.on(h, () => renderHud());
+  // v0.0.998 (Lucas: "the turn order [...] takes a second to move after next"): a new turn or round draws at once; what it writes after is gathered
+  Hooks.on("updateCombat", (c, ch) => { if (ch && ("turn" in ch || "round" in ch)) renderHudNow(); else renderHud(); });
   const mine = a => a && (a.uuid === st.actorUuid || (globalThis.canvas?.tokens?.controlled ?? []).some(t => t.actor === a));
   // v0.0.534: a mark placed or removed on another creature's flags redraws the HUD (the selected creature's "Marked by")
   Hooks.on("updateActor", (a, ch) => { const f = ch?.flags?.twod12; if (mine(a) || (st.actorUuid && f && Object.keys(f).some(x => /quarry|marks/.test(x)))) renderHud(); });

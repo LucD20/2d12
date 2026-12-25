@@ -365,7 +365,7 @@
   --look-rally: 9px; --look-rally-gap: 3px; --look-rally-y: 1px;
   --look-hud-name-m: 0; --look-hud-name-pad: 0; --look-hud-port: 36px; --look-hud-port-pad: 0;
   --look-hud-pool-l: 5px; --look-hud-pool-r: 5px; --look-hud-attr-l: 3px; --look-hud-stat-l: 5px; --look-hud-hand-l: 5px; --look-hud-hand-r: 5px;
-  --look-hud-band-l: 0px; --look-hud-gem: 6px; --look-hud-gem-turn: 45deg; --look-hud-gem-r: 0px;
+  --look-hud-band-l: 0px; --look-hud-gem: 6px; --look-hud-gem-turn: 45deg; --look-hud-gem-r: 0px; --look-dock-out: 0px;
   --look-card-name-m: 0; --look-card-name-pad: 0; --look-card-port: 30px;
   --look-card-rim: 0px; --look-card-head-m: 0; --look-card-head-pad: 0 0 2px;
 }

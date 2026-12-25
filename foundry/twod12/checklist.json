@@ -137,89 +137,35 @@
    "name": "Run 2: The HUD in a fight",
    "items": [
     {
-     "id": "n995-one-window-look",
-     "v": "v0.0.995",
-     "title": "One Reactions window for several creatures",
-     "setup": "The same fight, as the GM. **Aveline (level 1)** has Judged the **Orc Warrior**; **Durgan (level 1)** and **Kaela (level 1)** are beside it, within 5 squares of Aveline. Drag Kaela in.",
+     "id": "n998-next-compact",
+     "v": "v0.0.998",
+     "title": "Next turn on top, and shorter Reactions",
+     "setup": "The same fight, as the GM, Turn order \"In the HUD\". Do it in Modern, then look once in Classic.",
      "steps": [
       {
-       "do": "Hit both with Cleaving Arc and apply the damage. Then select Aveline.",
-       "expect": "One Reactions window. Her HUD asks \"Who takes half?\" with a row for each. On the map, both tokens have a gold ring and their row's number."
+       "do": "Press Next on the turn order above the HUD, then at the top of the Order tab, then at the top of the Combat tab.",
+       "expect": "Each one ends the turn, and the order moves at once. The acting creature's row has Swap only."
       },
       {
-       "do": "Click Kaela's token.",
-       "expect": "Shield of Faith is used on her. She takes half and Durgan takes all of it."
+       "do": "Look at the right side of the turn order above the HUD, and at the AP numbers on its pictures.",
+       "expect": "Its edge meets the HUD's edge. The numbers are blue, as the AP pips."
       },
       {
-       "do": "Next round, do it again and click Durgan's row in the HUD.",
-       "expect": "The same for Durgan. The rings go away."
+       "do": "Hover each button at the top of the Combat tab.",
+       "expect": "Each says what it does, and its icon stands in the middle."
       },
       {
-       "do": "Select another token while the window waits.",
-       "expect": "The rings go away and the token is selected as always."
+       "do": "Aveline has Judged the **Orc Warrior**. Hit **Durgan** and **Sylwen** with Cleaving Arc.",
+       "expect": "The Reactions window is one short block with Skip the rest and Cancel at its top. Aveline's Situational tab shows the Reaction with no sentence about its Trigger."
+      },
+      {
+       "do": "Drag the Reactions window by its title, then press one of its top buttons.",
+       "expect": "The window moves with the drag, and the button works."
       }
      ],
-     "do": "The same fight, as the GM. **Aveline (level 1)** has Judged the **Orc Warrior**; **Durgan (level 1)** and **Kaela (level 1)** are beside it, within 5 squares of Aveline. Drag Kaela in. Hit both with Cleaving Arc and apply the damage. Then select Aveline. Click Kaela's token. Next round, do it again and click Durgan's row in the HUD. Select another token while the window waits.",
-     "expect": "One Reactions window. Her HUD asks \"Who takes half?\" with a row for each. On the map, both tokens have a gold ring and their row's number. Shield of Faith is used on her. She takes half and Durgan takes all of it. The same for Durgan. The rings go away. The rings go away and the token is selected as always.",
+     "do": "The same fight, as the GM, Turn order \"In the HUD\". Do it in Modern, then look once in Classic. Press Next on the turn order above the HUD, then at the top of the Order tab, then at the top of the Combat tab. Look at the right side of the turn order above the HUD, and at the AP numbers on its pictures. Hover each button at the top of the Combat tab. Aveline has Judged the **Orc Warrior**. Hit **Durgan** and **Sylwen** with Cleaving Arc. Drag the Reactions window by its title, then press one of its top buttons.",
+     "expect": "Each one ends the turn, and the order moves at once. The acting creature's row has Swap only. Its edge meets the HUD's edge. The numbers are blue, as the AP pips. Each says what it does, and its icon stands in the middle. The Reactions window is one short block with Skip the rest and Cancel at its top. Aveline's Situational tab shows the Reaction with no sentence about its Trigger. The window moves with the drag, and the button works.",
      "rev": 1
-    },
-    {
-     "id": "n963-combat-tab",
-     "v": "v0.0.963",
-     "title": "The Combat tab like the Order tab",
-     "setup": "The same fight, as the GM. Open the Combat tab in the sidebar.",
-     "steps": [
-      {
-       "do": "Look at the list, then press Next a few times.",
-       "expect": "One list in turn order. The acting creature's row is open, with Move, Swap and Next, and moves down the list."
-      },
-      {
-       "do": "Click the **Orc Warrior**'s row and press each button, then type 2 in its AP.",
-       "expect": "Hide, Defeated, Ping and Target work. The AP squares show 2."
-      },
-      {
-       "do": "Right-click the row.",
-       "expect": "Foundry's own menu opens for that creature."
-      },
-      {
-       "do": "Open a **Goblin Sneak**'s row, press Fold, then click the squad.",
-       "expect": "The squad becomes one row, then opens again."
-      },
-      {
-       "do": "Double-click **Durgan**'s Initiative number and type 30.",
-       "expect": "He moves to the top."
-      },
-      {
-       "do": "Press the gear.",
-       "expect": "Tracker Settings, Roll All, Roll NPCs and Reset Initiative."
-      }
-     ],
-     "do": "The same fight, as the GM. Open the Combat tab in the sidebar. Look at the list, then press Next a few times. Click the **Orc Warrior**'s row and press each button, then type 2 in its AP. Right-click the row. Open a **Goblin Sneak**'s row, press Fold, then click the squad. Double-click **Durgan**'s Initiative number and type 30. Press the gear.",
-     "expect": "One list in turn order. The acting creature's row is open, with Move, Swap and Next, and moves down the list. Hide, Defeated, Ping and Target work. The AP squares show 2. Foundry's own menu opens for that creature. The squad becomes one row, then opens again. He moves to the top. Tracker Settings, Roll All, Roll NPCs and Reset Initiative.",
-     "rev": 1
-    },
-    {
-     "id": "n941-order-rows",
-     "v": "v0.0.965",
-     "title": "The AP buttons stay after a click",
-     "setup": "The same fight (Turn order \"In the HUD\"), as the GM.",
-     "steps": [
-      {
-       "do": "Hover the **Orc Warrior**'s row in the Order tab, then press AP - twice and + once without moving away.",
-       "expect": "The buttons stay after each click, and the row's squares change each time."
-      },
-      {
-       "do": "Move the mouse away from the row and the buttons.",
-       "expect": "The buttons go."
-      },
-      {
-       "do": "Hover the next row.",
-       "expect": "The buttons show again, for that creature."
-      }
-     ],
-     "do": "The same fight (Turn order \"In the HUD\"), as the GM. Hover the **Orc Warrior**'s row in the Order tab, then press AP - twice and + once without moving away. Move the mouse away from the row and the buttons. Hover the next row.",
-     "expect": "The buttons stay after each click, and the row's squares change each time. The buttons go. The buttons show again, for that creature.",
-     "rev": 2
     },
     {
      "id": "n956-token-size",
@@ -247,45 +193,6 @@
      "do": "The same fight, Turn order \"In the HUD\", with **Ragde (level 1)**, **Tirza (level 1)** and **Durnik Hearthguard (level 1)** as the compendium has them (Dynamic Ring on, Subject Scale 1). Turn the **Ogre Chieftain**'s ring off, with Scale 2. Look at them in the Order tab and in the HUD (select one, target another), next to their tokens on the map. Set Ragde's Subject Scale to 1.3. Set Turn order back to the strip, then attack with Ragde. Have Tirza use Lay a Hex on the ogre.",
      "expect": "Each figure fills its frame as it fills its ring on the map. What stands out of the ring there passes the frame's edge a little, with no square cut. He grows in the HUD as on the map. The same in the strip, the roll window and the chat card. Names, AP and Initiative numbers stay readable. The mark's seal shows Tirza filling its ring.",
      "rev": 2
-    },
-    {
-     "id": "n992-condition-strip",
-     "v": "v0.0.992",
-     "title": "A condition in one click",
-     "setup": "The same fight, the **Orc Warrior** (Speed 5) selected, its Token HUD open. Do it in Modern, then look once in Classic.",
-     "steps": [
-      {
-       "do": "Click Hindered in the Token HUD's conditions.",
-       "expect": "The orc is Hindered at once. A strip opens beside its token, not over the palette, and says its Speed."
-      },
-      {
-       "do": "Press 2, then EoT, then click the map.",
-       "expect": "The orc has Hindered 2 (EoT) and Speed 3. The strip closes on that click only."
-      },
-      {
-       "do": "Click Provoked, then **Aveline**'s token on the map.",
-       "expect": "The strip asked by whom, with the same numbers on the tokens. Her token isn't selected."
-      },
-      {
-       "do": "Press Undo.",
-       "expect": "Provoked is gone."
-      },
-      {
-       "do": "Click Dazed and press 2, during a fight.",
-       "expect": "Nothing is taken before the 2; then the orc loses 2 AP once."
-      },
-      {
-       "do": "Shift+click Hindered.",
-       "expect": "The strip opens again with Remove and Close."
-      },
-      {
-       "do": "Click Lingering.",
-       "expect": "A window with every choice a button; its sentence follows them."
-      }
-     ],
-     "do": "The same fight, the **Orc Warrior** (Speed 5) selected, its Token HUD open. Do it in Modern, then look once in Classic. Click Hindered in the Token HUD's conditions. Press 2, then EoT, then click the map. Click Provoked, then **Aveline**'s token on the map. Press Undo. Click Dazed and press 2, during a fight. Shift+click Hindered. Click Lingering.",
-     "expect": "The orc is Hindered at once. A strip opens beside its token, not over the palette, and says its Speed. The orc has Hindered 2 (EoT) and Speed 3. The strip closes on that click only. The strip asked by whom, with the same numbers on the tokens. Her token isn't selected. Provoked is gone. Nothing is taken before the 2; then the orc loses 2 AP once. The strip opens again with Remove and Close. A window with every choice a button; its sentence follows them.",
-     "rev": 1
     },
     {
      "id": "n941-order-tabs",
@@ -323,68 +230,6 @@
      "rev": 1
     },
     {
-     "id": "n966-order-list",
-     "v": "v0.0.966",
-     "title": "The Order tab as a list",
-     "setup": "The same fight, Turn order \"In the HUD\", as the GM, the Order tab open. Do every step in Modern, then in Classic.",
-     "steps": [
-      {
-       "do": "Look at the list on **Aveline**'s turn.",
-       "expect": "Aveline is first, open, with Move, Swap and Next under her name. The others follow in turn order, each with its side as a word, its AP and its Strikes."
-      },
-      {
-       "do": "Scroll to the last row, then press AP - on it.",
-       "expect": "The list stays where you scrolled."
-      },
-      {
-       "do": "Press Next.",
-       "expect": "The next creature is first and open, the list is back at the top, and Aveline is last and faded."
-      },
-      {
-       "do": "End the encounter and make a new one with the same creatures.",
-       "expect": "The list shows the order with no row open, and Init, Begin and End above it."
-      }
-     ],
-     "do": "The same fight, Turn order \"In the HUD\", as the GM, the Order tab open. Do every step in Modern, then in Classic. Look at the list on **Aveline**'s turn. Scroll to the last row, then press AP - on it. Press Next. End the encounter and make a new one with the same creatures.",
-     "expect": "Aveline is first, open, with Move, Swap and Next under her name. The others follow in turn order, each with its side as a word, its AP and its Strikes. The list stays where you scrolled. The next creature is first and open, the list is back at the top, and Aveline is last and faded. The list shows the order with no row open, and Init, Begin and End above it.",
-     "rev": 1
-    },
-    {
-     "id": "n946-spells",
-     "v": "v0.0.946",
-     "title": "Spells on their own tab, on the sheet and the HUD",
-     "setup": "Open **Kaela (level 1)**'s sheet and select her token. Do every step in Modern, and look once in Classic.",
-     "steps": [
-      {
-       "do": "Look at the Actions and Spells tabs of the sheet and of the HUD.",
-       "expect": "Her spells are only on the Spells tabs, under their Frequency. The HUD's five tabs fit on one line."
-      },
-      {
-       "do": "Use the sheet's Path and School filter.",
-       "expect": "It still works."
-      },
-      {
-       "do": "On the HUD's Spells tab, drag a spell onto another.",
-       "expect": "The order changes."
-      },
-      {
-       "do": "Right-click the tab's name.",
-       "expect": "The first order is back."
-      },
-      {
-       "do": "Cast a spell until it is used up, then right-click one.",
-       "expect": "A spell used up is dim, with its reason. The right-click opens the spell's card."
-      },
-      {
-       "do": "Select **Durgan (level 1)**, then an **Ash Priest**.",
-       "expect": "Durgan's HUD has no Spells tab. The Ash Priest's spells are with its Attacks."
-      }
-     ],
-     "do": "Open **Kaela (level 1)**'s sheet and select her token. Do every step in Modern, and look once in Classic. Look at the Actions and Spells tabs of the sheet and of the HUD. Use the sheet's Path and School filter. On the HUD's Spells tab, drag a spell onto another. Right-click the tab's name. Cast a spell until it is used up, then right-click one. Select **Durgan (level 1)**, then an **Ash Priest**.",
-     "expect": "Her spells are only on the Spells tabs, under their Frequency. The HUD's five tabs fit on one line. It still works. The order changes. The first order is back. A spell used up is dim, with its reason. The right-click opens the spell's card. Durgan's HUD has no Spells tab. The Ash Priest's spells are with its Attacks.",
-     "rev": 1
-    },
-    {
      "id": "n945-overcast-tier",
      "v": "v0.0.945",
      "title": "Blood Bloom's +2 Surge",
@@ -413,20 +258,6 @@
      ],
      "do": "In combat, give **Kaela (level 1)** Fire 2 and enough Surge, and target two **Orc Warriors**. Use Blood Bloom and open Overcast in the roll dialog. Hover the Lingering button and click it. Choose +2 Surge. Cast. Roll the Saves and apply the damage.",
      "expect": "The stretch shows a Lingering button, never \"@Condition[...\". The click doesn't choose the stretch. The dialog's Tier 1 line also shows Lingering; Tiers 2 and 3 don't. 2 Surge are spent. An orc with a Tier 1 takes the damage and gets Lingering without another click. An orc with a Tier 2 or 3 doesn't get it.",
-     "rev": 1
-    },
-    {
-     "id": "n948-wheel",
-     "v": "v0.0.948",
-     "title": "The painted pictures round the token",
-     "steps": [
-      {
-       "do": "Give **Durgan (level 1)** Prone, Dazed and Vulnerable from the token's right-click palette.",
-       "expect": "The wheel round the token shows the same painted pictures as the palette, readable at normal zoom."
-      }
-     ],
-     "do": "Give **Durgan (level 1)** Prone, Dazed and Vulnerable from the token's right-click palette.",
-     "expect": "The wheel round the token shows the same painted pictures as the palette, readable at normal zoom.",
      "rev": 1
     },
     {
@@ -459,33 +290,6 @@
      "do": "Import a new **Ragde (level 1)**. In each step look at his sheet's Actions tab and at his Token HUD's Actions and Reactions. Look with no Gate active. Use Channel Elements for the Earth Gate. On his next turn, switch to the Fire Gate. Delete the Gate's Effect. With the Earth Gate active, let an **Orc Warrior** hit him with a Strike.",
      "expect": "Channel Elements is there. Elemental Blast (Earth) and (Fire), Living Stone and Heat Haze are not, though the Build tab lists them. The sheet and the HUD change by themselves: they show Elemental Blast (Earth) and Living Stone. They show Elemental Blast (Fire) and Heat Haze instead. All four are gone again. The Strike still offers Living Stone.",
      "rev": 1
-    },
-    {
-     "id": "n969-distance-colors",
-     "v": "v0.0.969",
-     "title": "Distances colored against the target",
-     "setup": "The same fight. Open **Sylwen (level 1)**'s HUD, her bow in hand, and target an **Orc Warrior**.",
-     "steps": [
-      {
-       "do": "Move Sylwen 5 squares from it, then 10, then 20. Look at her bow Actions each time.",
-       "expect": "Their Distance (6 / 12 / 18) is green at 5, yellow at 10 and dull red at 20."
-      },
-      {
-       "do": "Look at the target's card.",
-       "expect": "It shows the squares and no \"Out of reach\"."
-      },
-      {
-       "do": "Drag Sylwen from 5 squares to 10 in one move and touch nothing else.",
-       "expect": "The colors change when the token arrives."
-      },
-      {
-       "do": "Click her bow at the bottom of the HUD.",
-       "expect": "Its properties under its name; a click on one opens its rule."
-      }
-     ],
-     "do": "The same fight. Open **Sylwen (level 1)**'s HUD, her bow in hand, and target an **Orc Warrior**. Move Sylwen 5 squares from it, then 10, then 20. Look at her bow Actions each time. Look at the target's card. Drag Sylwen from 5 squares to 10 in one move and touch nothing else. Click her bow at the bottom of the HUD.",
-     "expect": "Their Distance (6 / 12 / 18) is green at 5, yellow at 10 and dull red at 20. It shows the squares and no \"Out of reach\". The colors change when the token arrives. Its properties under its name; a click on one opens its rule.",
-     "rev": 2
     }
    ],
    "setup": "A fight in the Modern look: **Aveline (level 1)**, **Durgan (level 1)**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**. The first tests use this combat; a later test that names other creatures has its own Stage."

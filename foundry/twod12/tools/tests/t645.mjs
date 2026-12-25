@@ -27,7 +27,7 @@ const shown = () => !host.hidden && host.innerHTML, wait = ms => new Promise(r =
 SP.syncStackPanel(st("a", { rows: [row({ state: "wait" })] }), "m1");
 assert.match(shown(), /data-st-act="use"/);
 SP.dropStackMoment("a", st("a", { done: true, rows: [row({ result: "ok" })] }));
-assert.match(shown(), /Rebuke[\s\S]*Done/, "it ended: still there, with its result");
+assert.match(shown(), /st-note">Done<[\s\S]*Rebuke/, "it ended: still there, with its result");
 assert.ok(/ ended"/.test(shown()) && !/data-st-act="(use|pass|cancel|resolve|skipAll|skipRun)"/.test(shown()), "no button to answer with");
 assert.equal(SP.waitingActors().size, 0); assert.equal(SP.liveKeyed("a"), null); assert.equal(SP.runningRowOf("Actor.d"), null);
 SP.syncStackPanel(st("b"), "m2");

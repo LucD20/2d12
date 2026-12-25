@@ -56,11 +56,11 @@ console.log("on the Push and the Pull, Tab flips it:", fb.includes('(mode === "p
 console.log("--- (4) G9: the urgent band, one sentence a moment, one question at a time");
 const rx = (name, row, lead = "Orc Warrior's Strike would damage Lana", msg = "m1") => ({ name, itemUuid: `A.Item.${row}`, lead, srcName: "Orc Warrior", src: "Scene.s.Token.o", cost: "1R", msg, row });
 const groups = HV.rxGroups([rx("Shield of Faith", 0), rx("Bulwark of Faith", 1), rx("Rebuke", 2, "Orc Warrior moves", "m2")]);
-console.log("groups:", groups.map(g => `${g.lead}: ${g.rows.map(r => r.name).join(", ")}`).join(" | "));
+console.log("groups:", groups.map(g => `${g.msg}: ${g.rows.map(r => r.name).join(", ")}`).join(" | "));
 const r = HV.rightHtml({ rxs: [rx("Shield of Faith", 0), rx("Bulwark of Faith", 1)], otherRx: [{ who: "Lana", actorUuid: "L", name: "Bear the Blow", itemUuid: "L.Item.b", cost: "0R" }], hiding: { rows: [], add: null } });
-console.log("the sentence once:", (r.match(/would damage/g) ?? []).length === 1, "| Reactions:", /<span class="tg">Reactions<\/span>/.test(r), "| a line each:", (r.match(/class="rxl"/g) ?? []).length);
+console.log("no sentence, no tag (v0.0.998):", !/would damage|class="tg">Reaction/.test(r), "| a line each:", (r.match(/class="rxl"/g) ?? []).length);
 console.log("the order: urgent, then the question, then the rest:", /<div class="h3-sit on urg"><div class="h3-sit-urg"><div class="h3-si rxg">[\s\S]*<\/div><div class="h3-sit-scr"><div class="hb-ask"><\/div><div class="h3-sit-avail">/.test(r));
-console.log("the moment's creature pings, the Reactions open their cards:", r.includes('data-ping="Scene.s.Token.o"') && r.includes('data-card="A.Item.0"') && r.includes('data-card="A.Item.1"'));
+console.log("the Reactions open their cards:", r.includes('data-card="A.Item.0"') && r.includes('data-card="A.Item.1"'));
 console.log(strip(HV.rxGroupHtml(groups[0])));
 console.log("shown:", SF.shownAsk([]), SF.shownAsk([{ free: false }, { free: false }]), SF.shownAsk([{ free: true }, { free: false }]), SF.shownAsk([{ free: true }]));
 console.log(SF.nextLineHtml('<button type="button" class="lk" data-card="j">Judge</button>', "Which creature?"));

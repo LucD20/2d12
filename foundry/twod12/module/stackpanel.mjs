@@ -114,7 +114,7 @@ export function rowResult(r) {
 
 const faceHtml = r => `<span class="st-face${Number(r.disp) < 0 ? " foe" : Number(r.disp) > 0 ? " ally" : ""}" aria-hidden="true">${r.img ? picHtml(r.img, { framed: true }) : esc(r.ini ?? "")}</span>`;
 
-/** Pure (v0.0.638): one row, one line: [grip] [number] face, the Reaction and its creature, its cost, its state or its buttons. */
+/** Pure (v0.0.638): one row, one line: [grip] [number] face, the Reaction, its cost and its creature, its state or its buttons. */
 function rowHtml(st, r, { num = 0, kid = false, isGM = false, userId = "", canDrag = false, next = false } = {}) {
   const mayAnswer = isGM || (!!userId && r.answerer === userId);
   const isRun = r.result === "run";
@@ -136,7 +136,7 @@ function rowHtml(st, r, { num = 0, kid = false, isGM = false, userId = "", canDr
   const grip = canDrag ? `<span class="st-grip" aria-label="Drag to change the order">&#8942;&#8942;</span>` : "";
   const n = num ? `<span class="st-num">${num}</span>` : (kid ? "" : '<span class="st-num"></span>');
   const tgt = r.targetName && r.targetName !== r.name ? ` &rarr; ${esc(r.targetName)}` : "";
-  return `<div class="${cls}"${canDrag ? ' draggable="true" data-st-drag="1"' : ""} data-st-id="${esc(st.id)}" data-st-row="${r.i}" data-rx-hover="${r.i}" data-actor="${esc(r.actorUuid ?? "")}">${grip}${n}${faceHtml(r)}<span class="st-nm"><button type="button" class="st-name" data-st-act="open" data-st-id="${esc(st.id)}" data-st-row="${r.i}">${esc(r.itemName)}</button> <span>${esc(r.name)}${tgt}</span></span><span class="st-cost">${Number(r.ap) || 0}R</span><span class="st-ctl">${ctl}</span></div>`;
+  return `<div class="${cls}"${canDrag ? ' draggable="true" data-st-drag="1"' : ""} data-st-id="${esc(st.id)}" data-st-row="${r.i}" data-rx-hover="${r.i}" data-actor="${esc(r.actorUuid ?? "")}">${grip}${n}${faceHtml(r)}<span class="st-nm"><button type="button" class="st-name" data-st-act="open" data-st-id="${esc(st.id)}" data-st-row="${r.i}">${esc(r.itemName)}</button> <span class="st-cost">${Number(r.ap) || 0}R</span> <span class="st-who">${esc(r.name)}${tgt}</span></span><span class="st-ctl">${ctl}</span></div>`;
 }
 
 /** Pure (v0.0.638): the moments a row brought (an Interrupt on its Strike): live ones with their rows, resolved ones as lines. */
@@ -160,8 +160,8 @@ function kidsHtml(st, r, kids, opts) {
 
 /**
  * Pure: renders the live Reaction stack (v0.0.638, Lucas 2026-12-03, idea A "the order list"): per event, a header (Reactions, the event, the
- * clock), one line per Reaction (numbered 1, 2, 3 from the first to resolve; the GM's grips once everyone answered), an Interrupt under the row
- * it answers, and the GM's footer (Skip the rest / Cancel / Resolve; while resolving, Skip).
+ * clock, and since v0.0.998 (mockup compact-reactions, A: no footer) the GM's buttons), one line per Reaction (numbered 1, 2, 3 from the first to resolve; the GM's grips once everyone answered), an Interrupt under the row
+ * it answers; the GM's buttons are Skip the rest / Cancel / Resolve; while resolving, Skip.
  * opts: { userId, isGM, now }
  */
 export function stackPanelHtml(moments = [], { userId = "", isGM = false, now = Date.now() } = {}) {
@@ -188,16 +188,14 @@ export function stackPanelHtml(moments = [], { userId = "", isGM = false, now = 
       // the GM's Skip passes the row being resolved; once it ran and only waits on its damage, the same button reads Continue
       if (isGM) btns = `<button type="button" class="st-b" data-st-act="skipRun" data-st-id="${esc(st.id)}">${cur?.waitLand && !kidLive ? "Continue" : "Skip"}</button>`;
     } else if (waiting) {
-      note = `Waiting for ${waiting}`;
       if (isGM) btns = `<button type="button" class="st-b" data-st-act="skipAll" data-st-id="${esc(st.id)}">Skip the rest</button><button type="button" class="st-b quiet" data-st-act="cancel" data-st-id="${esc(st.id)}">Cancel</button>`;
     } else {
       note = order.length > 1 ? "1 resolves first" : "";
       if (isGM) btns = `<button type="button" class="st-b quiet" data-st-act="cancel" data-st-id="${esc(st.id)}">Cancel</button>${st.ready && order.length > 1 ? `<button type="button" class="st-b pri" data-st-act="resolve" data-st-id="${esc(st.id)}">Begin</button>` : ""}`;
     }
     return `<div class="st-moment${over ? " ended" : ""}" data-st-id="${esc(st.id)}" data-msg-id="${esc(msgId ?? "")}">
-      <div class="st-head${n ? " st-head2" : ""}" data-st-id="${esc(st.id)}" data-rx-hover="base"><b class="st-ttl">Reactions</b><span class="st-ev">${eventText(st)}</span>${clock}${over ? "" : backBtnHtml(st)}</div>
+      <div class="st-head${n ? " st-head2" : ""}" data-st-id="${esc(st.id)}" data-rx-hover="base"><b class="st-ttl">Reactions</b><span class="st-ev">${eventText(st)}</span>${clock}${over ? "" : backBtnHtml(st)}${note ? `<span class="st-note">${note}</span>` : ""}${btns ? `<span class="st-hb">${btns}</span>` : ""}</div>
       ${body}
-      <div class="st-foot"><span class="st-note">${note}</span><span class="st-sp"></span>${btns}</div>
     </div>`;
   }).join("");
   return `<div class="twod12-ui st-panel" role="region" aria-label="Reactions">${blocks}</div>`;
@@ -288,9 +286,9 @@ function placeHost(host) {
 function bindDrag(host) {
   const head = host.querySelector(".st-head");
   if (!head) return;
-  head.addEventListener("dblclick", async ev => { ev.preventDefault(); await savePos(null); placeHost(host); });
+  head.addEventListener("dblclick", async ev => { if (ev.target.closest?.(".st-hb")) return; ev.preventDefault(); await savePos(null); placeHost(host); });
   head.addEventListener("pointerdown", ev => {
-    if (ev.button !== 0) return;
+    if (ev.button !== 0 || ev.target.closest?.(".st-hb")) return;   // v0.0.998: the GM's buttons stand in the title bar
     const r = host.getBoundingClientRect(), dx = ev.clientX - r.left, dy = ev.clientY - r.top;
     let moved = false;
     const move = e => {

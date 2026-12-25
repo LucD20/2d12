@@ -1454,6 +1454,8 @@
 .twod12-ctw .twod12-ct { height: 100%; padding: 6px 8px; font-size: 12.5px; background: var(--ui-bg); user-select: none; }
 .twod12-ctw .twod12-ct i.fa-solid { font-size: 11px; }
 .twod12-ctw .twod12-ct .tc-btn { width: auto; height: 22px; padding: 0 6px; font: 600 11.5px/20px var(--ui-font-body); }
+.twod12-ctw .twod12-ct .tc-btn.ic { width: 27px; padding: 0; }
+.twod12-ctw .twod12-ct .tc-btn.tc-next { height: 24px; min-width: 64px; }
 .twod12-ctw .twod12-ct .tc-btn.on { border-color: var(--ui-rule-gold); color: var(--ui-gold); }
 
 /* the header: the encounter line (GM), the Round line (the Order tab's), Momentum before the fight */
@@ -1463,6 +1465,9 @@
 .twod12-ct .ct-encn b { color: var(--ui-ink); }
 .twod12-ct .ct-encb { margin-left: auto; display: inline-flex; gap: 3px; }
 .twod12-ctw .twod12-ct .it-head { height: auto; min-height: 27px; padding-bottom: 4px; margin-bottom: 0; }
+/* six buttons and Round fit in the 300 px sidebar; past that the buttons go under Round and nothing is cut */
+.twod12-ctw .twod12-ct .it-head { flex-wrap: wrap; gap: 4px; }
+.twod12-ctw .twod12-ct .it-gm { margin-left: auto; gap: 2px; }
 .twod12-ctw .twod12-ct .it-round { font-size: 12px; }
 .twod12-ctw .twod12-ct .it-round b { font-size: 16px; }
 .twod12-ct .ct-turn { font: 600 11.5px/18px var(--ui-font-body); color: var(--ui-mute); }
@@ -1520,8 +1525,7 @@
 .twod12-ctw .twod12-ct .it-big .tp-move { grid-area: move; margin-top: 5px; font: 600 12.5px/24px var(--ui-font-body); }
 .twod12-ctw .twod12-ct .it-big .tp-move b { font-size: 13.5px; }
 .twod12-ctw .twod12-ct .it-big .tp-act-btns { grid-area: btns; width: auto; margin-top: 5px; gap: 4px; }
-.twod12-ctw .twod12-ct .it-big :is(.tp-swap, .tp-next) { width: auto; height: 24px; padding: 0 10px; font: 600 12.5px/22px var(--ui-font-body); }
-.twod12-ctw .twod12-ct .it-big .tp-next { flex: none; }
+.twod12-ctw .twod12-ct .it-big .tp-swap { width: auto; height: 24px; padding: 0 10px; font: 600 12.5px/22px var(--ui-font-body); }
 
 /* the opened creature's tools: one more line in its row */
 .twod12-ct .ct-tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; padding: 6px 0 1px; cursor: default; }

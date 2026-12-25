@@ -27,14 +27,14 @@ const count = (h, re) => (h.match(re) ?? []).length;
 console.log("--- the pane (design A)");
 const h = HV.orderPaneHtml(o);
 console.log("Round and the GM's buttons:", h.includes('<small>Round</small> <b>2</b>'), ["prev", "reset", "end"].every(k => h.includes(`data-tc="${k}"`)), "| no Init / Begin once started:", !h.includes('data-tc="init"') && !h.includes('data-tc="begin"'));
-console.log("Aveline first, open: Acting, her marks, then Move, Swap and Next with their words:", /class="it-list" data-first="a"><div class="it-row it-c d1 act[^"]*" data-hud="orderpick" data-id="a"/.test(h), h.includes('<span class="it-side tp-band">Acting</span>'),
-  h.includes('<span>Move</span> <b>5</b> sq'), /class="tp-swap" data-hud="ordertc" data-tc="swap"[^>]*><i class="fa-solid fa-right-left"><\/i> Swap<\/button>/.test(h), h.includes('data-tc="next" aria-label="End this turn">Next <i'));
+console.log("Aveline first, open: Acting, her marks, then Move and Swap with their words, Next in the head line (v0.0.998):", /class="it-list" data-first="a"><div class="it-row it-c d1 act[^"]*" data-hud="orderpick" data-id="a"/.test(h), h.includes('<span class="it-side tp-band">Acting</span>'),
+  h.includes('<span>Move</span> <b>5</b> sq'), /class="tp-swap" data-hud="ordertc" data-tc="swap"[^>]*><i class="fa-solid fa-right-left"><\/i> Swap<\/button>/.test(h), /data-tc="prev"[^>]*>(?:(?!<button).)*<\/button><button[^>]*data-tc="next"[^>]*>Next <i/.test(h));
 console.log("every creature has a row, one only is open:", count(h, /class="it-row /g), count(h, /class="it-act2"/g), "| each side as a word:", [...h.matchAll(/it-side tp-band">([^<]*)</g)].map(m => m[1]).join(" "));
 console.log("a row: seal, portrait, name, badges, squares:", /class="it-row it-c dm1 targeted[^"]*" data-hud="orderpick" data-id="o"><span class="tp-seal">17<\/span><span class="it-por"><img src="o.png" alt=""><\/span><span class="it-name">Orc Warrior<\/span><span class="tp-tgt"/.test(h),
   "| the waiting Reaction, the hidden one, the swap badge, the acted one:", h.includes('data-id="d"><span class="tp-seal">15</span><span class="it-por"><img src="d.png" alt=""></span><span class="it-name">Durgan</span><span class="tp-rxw"'), /it-row it-c dm1 gmhid/.test(h), /it-row it-c d1 swapok/.test(h), /it-row it-c d1 acted/.test(HV.orderPaneHtml(o, true)));
 const all = h;
 console.log("no initiative: a dashed seal, the row noinit, the squad's class kept:", all.includes('<span class="tp-seal none" aria-label="No initiative yet">&ndash;</span>'), /it-row it-c dm1 noinit sq-start/.test(all));
-console.log("no hover texts (aria-label only):", !h.includes("title=") && !h.includes("data-tooltip"), "| every button type=button:", count(h, /<button /g) === count(h, /<button type="button"/g));
+console.log("hover texts on the head line's buttons only (v0.0.998):", !h.includes("title=") && !/data-tooltip/.test(h.replace(/<button type="button" class="tc-btn[^>]*>/g, "")), "| every button type=button:", count(h, /<button /g) === count(h, /<button type="button"/g));
 const prep = HV.orderPaneHtml({ ...o, started: false, round: 0, unrolled: 2, rows: rows.map(r => ({ ...r, acting: false, acted: false, move: null })) });
 console.log("Prep: Init 2, Begin and End; the order itself, no row open:", prep.includes("<small>Prep</small>"), prep.includes('data-tc="init"') && prep.includes("Init 2"), prep.includes('data-tc="begin"'), [...prep.matchAll(/data-id="(\w+)"/g)].map(m => m[1]).join(" "), !prep.includes("it-act2"));
 const player = HV.orderPaneHtml({ ...o, gm: false, canAct: false });

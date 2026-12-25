@@ -9,7 +9,7 @@ import { placedHtml } from "./marks.mjs";   // v0.0.532: the Marks entry (the ma
 import { esc, wash, condGlyphHtml } from "./util.mjs";
 import { creatureList } from "./pickbar.mjs";   // v0.0.995: a waiting Reaction's creatures are the pick bar's rows
 import { waitText } from "./together.mjs";
-import { pingLink, cardLink, linkFirst } from "./sitnames.mjs";   // v0.0.592 (the Situational tab, R8): names that ping or open a card
+import { pingLink, cardLink } from "./sitnames.mjs";   // v0.0.592 (the Situational tab, R8): names that ping or open a card
 
 export const HUD_TABS_PC = [["act", "Actions"], ["spell", "Spells"], ["rx", "Reactions"], ["basic", "Basic"], ["feat", "Features"]];   // v0.0.881: Features
 export const HUD_TABS_NPC = [["act", "Attacks"], ["rx", "Reactions"], ["basic", "Basic"], ["feat", "Features"]];
@@ -238,14 +238,14 @@ export function rxLead(trigger, lead) {
   const t = String(trigger ?? "").replace(/<[^>]+>/g, "").trim();
   return / /.test(t) ? t.replace(/\.$/, "") : String(lead ?? "").replace(/<[^>]+>/g, "");
 }
-/** v0.0.593 (the Situational tab, G9 / P23 A). Pure: the waiting Reactions grouped by their moment (the same message and sentence), in order:
- *  [{ lead, srcName, src, rows: [r] }]: one sentence for the moment, a line per Reaction under it. */
+/** v0.0.593 (the Situational tab, G9 / P23 A). Pure: the waiting Reactions grouped by their moment (the same message), in order:
+ *  [{ msg, rows: [r] }]: a block for the moment, a line per Reaction. v0.0.998: no sentence (Lucas: "very condensed, to work at a glance"). */
 export function rxGroups(rxs = []) {
   const out = [];
   for (const r of rxs ?? []) {
     if (!r) continue;
-    const g = out.find(x => x.msg === (r.msg ?? "") && x.lead === String(r.lead ?? ""));
-    if (g) g.rows.push(r); else out.push({ msg: r.msg ?? "", lead: String(r.lead ?? ""), srcName: r.srcName ?? "", src: r.src ?? "", rows: [r] });
+    const g = out.find(x => x.msg === (r.msg ?? ""));
+    if (g) g.rows.push(r); else out.push({ msg: r.msg ?? "", rows: [r] });
   }
   return out;
 }
@@ -257,12 +257,11 @@ export function rxManyHtml(r) {
   const rows = list.html.replace(/<button type="button" (class="lb-opt[^"]*") data-id="(\d+)"/g, `<button type="button" $1 ${at} data-k="rxUse" data-pick="$2"`);
   return `<div class="rxl many"><b>${cardLink(r.name, r.itemUuid)}</b><span class="rxc">${esc(r.cost)} \u00b7 ${esc(r.ask)}</span><button type="button" class="hb-btn q" ${at} data-k="rxPass">Pass</button></div><div class="rxp"><div class="lb-opts ${list.cls}">${rows}</div></div>`;
 }
-/** G9: a moment's block: its sentence (the triggering creature's name pings it, R8), "Reaction(s)" at the right, then each Reaction's line (its
- *  name opens its card; Use and Pass). */
+/** G9; v0.0.998 (mockup compact-reactions, A): a moment's block: each Reaction's line (its name opens its card, where the Trigger is; whom it is
+ *  for, when that is another creature; Use and Pass). The violet edge and the cost in R say it is a Reaction. */
 export function rxGroupHtml(g) {
-  const lead = g.srcName ? linkFirst(esc(g.lead), g.srcName, pingLink(g.srcName, g.src)) : esc(g.lead);
-  const line = r => (r.opts ? rxManyHtml(r) : lineOne(r)), lineOne = r => `<div class="rxl"><b>${cardLink(r.name, r.itemUuid)}</b><button type="button" class="hb-btn" data-hud="rx" data-msg="${esc(r.msg)}" data-row="${n0(r.row)}" data-k="rxUse">Use \u00b7 ${esc(r.cost)}</button><button type="button" class="hb-btn q" data-hud="rx" data-msg="${esc(r.msg)}" data-row="${n0(r.row)}" data-k="rxPass">Pass</button></div>`;
-  return `<div class="h3-si rxg"><div class="h"><span class="mo">${lead}</span><span class="tg">Reaction${g.rows.length > 1 ? "s" : ""}</span></div>${g.rows.map(line).join("")}</div>`;
+  const line = r => (r.opts ? rxManyHtml(r) : lineOne(r)), lineOne = r => `<div class="rxl${r.target ? " to" : ""}"><b>${cardLink(r.name, r.itemUuid)}</b>${r.target ? `<span class="rxc">${esc(r.target)}</span>` : ""}<button type="button" class="hb-btn" data-hud="rx" data-msg="${esc(r.msg)}" data-row="${n0(r.row)}" data-k="rxUse">Use \u00b7 ${esc(r.cost)}</button><button type="button" class="hb-btn q" data-hud="rx" data-msg="${esc(r.msg)}" data-row="${n0(r.row)}" data-k="rxPass">Pass</button></div>`;
+  return `<div class="h3-si rxg">${g.rows.map(r => `<div class="rxr">${line(r)}</div>`).join("")}</div>`;
 }
 /** G11 (P17 B): a granted use's line: its name, its cost a muted word after it, the stamp reading "Use" (22 px; v0.0.591's pulse on its block). */
 export function grantLineHtml(l) {
@@ -274,7 +273,7 @@ export function grantLineHtml(l) {
 export function rightHtml(s = {}) {
   const rxs = (s.rxs ?? (s.rx ? [s.rx] : [])).filter(Boolean);
   // v0.0.592 (R8): the Reaction's name opens its card, the triggering creature's name in the sentence pings its token
-  // v0.0.593 (G9 / P23 A): one sentence for the moment, a line per Reaction under it
+  // v0.0.593 (G9 / P23 A): a block for the moment, a line per Reaction
   const rxHtml = rxGroups(rxs).map(rxGroupHtml).join("");
   const otherRxs = (s.otherRx ?? []).filter(Boolean);
   const chargeHtml = s.charge ? sitItemHtml(s.charge) : "";   // v0.0.514: the Charge's Basic Attack (1A), urgent (it pulses)
@@ -343,24 +342,26 @@ export function orderMoveHtml(r, o) {
     ? `<div class="tp-move${m.evade ? " evade" : ""}" data-hud="ordertc" data-tc="endmove"><span>${m.evade ? "Evade" : "Move"}</span> <b>${n0(m.n)}</b> sq${m.evade && o.canAct ? ' <a class="tp-adv" data-hud="ordertc" data-tc="evadeadv" aria-label="Use the Evade as an Advance (it can trigger Reactions)"><i class="fa-solid fa-person-running"></i></a>' : ""}</div>`
     : '<div class="tp-move none">No move</div>';
 }
-/** Swap and Next, shared with the Combat tab. */
+/** Next turn (v0.0.998, Lucas: "next turn button at the top [...] next to previous turn"): in the head line of the Order tab and the Combat tab, and
+ *  on the glance (cls "gl-next"); for whoever may end the turn (the GM; a player on their own character's turn). */
+export const nextTurnBtn = (o, cls = "tc-btn pri tc-next") => (o.canAct ? `<button type="button" class="${cls}" data-hud="ordertc" data-tc="next" data-tooltip="Next turn" aria-label="Next turn">Next <i class="fa-solid fa-forward-step"></i></button>` : "");
+/** Swap, on the acting creature's row; shared with the Combat tab. */
 export function orderBtnsHtml(o) {
   const swap = `<button type="button" class="tp-swap${o.swapping ? " on" : ""}" data-hud="ordertc" data-tc="swap"${o.swapWhy ? " disabled" : ""} aria-label="${esc(o.swapWhy || (o.swapping ? "Click an ally with the swap badge, or here to cancel" : "Swap initiative with an ally who hasn't had a turn this round (1 AP)"))}"><i class="fa-solid ${o.swapping ? "fa-xmark" : "fa-right-left"}"></i>${o.swapping ? " Cancel" : " Swap"}</button>`;
-  const next = o.canAct ? `<button type="button" class="tp-next" data-hud="ordertc" data-tc="next" aria-label="End this turn">Next <i class="fa-solid fa-forward-step"></i></button>` : "";
-  return `<div class="tp-act-btns">${swap}${next}</div>`;
+  return `<div class="tp-act-btns">${swap}</div>`;
 }
 /**
  * The Order pane (v0.0.941; v0.0.966: design A of foundry/mockups/init-tab, the list; Lucas, 2026-12-23: "build A, I think i will change to it").
  * A slim line under the tab bar (the Round, or Prep, and the GM's buttons as the strip's bookend has them), then one row for each creature: seal,
- * portrait, name, badges, its side as a word, its AP and Strikes. The acting creature comes first, open: its movement, Swap and Next on a second line;
+ * portrait, name, badges, its side as a word, its AP and Strikes. The acting creature comes first, open: its movement and Swap on a second line (Next: the head line, v0.0.998);
  * then who is up next, and who already acted at the end, muted (I4 B). Before the fight, the order itself. The list scrolls; hud.mjs keeps its place
  * through a redraw. o = carousel.mjs orderModel(). Pure.
  */
 export function orderPaneHtml(o) {
   const rows = o?.rows ?? [], started = !!o?.started, gm = !!o?.gm;
-  const btn = (k, icon, label, tip, { off = false, pri = false } = {}) => `<button type="button" class="tc-btn${pri ? " pri" : ""}" data-hud="ordertc" data-tc="${k}"${off ? " disabled" : ""} aria-label="${esc(tip)}"><i class="fa-solid ${icon}"></i>${label ? ` ${esc(label)}` : ""}</button>`;
-  const gmBtns = !gm ? "" : started
-    ? `<span class="it-gm">${btn("prev", "fa-backward-step", "", "Previous turn")}${btn("reset", "fa-rotate-left", "", o.hasSnap ? "Reset this turn to how it started" : "No turn snapshot available", { off: !o.hasSnap })}${btn("end", "fa-power-off", "End", "End the encounter")}</span>`
+  const btn = (k, icon, label, tip, { off = false, pri = false } = {}) => `<button type="button" class="tc-btn${pri ? " pri" : ""}${label ? "" : " ic"}" data-hud="ordertc" data-tc="${k}"${off ? " disabled" : ""} data-tooltip="${esc(tip)}" aria-label="${esc(tip)}"><i class="fa-solid ${icon}"></i>${label ? ` ${esc(label)}` : ""}</button>`;
+  const gmBtns = !gm ? (started && o.canAct ? `<span class="it-gm">${nextTurnBtn(o)}</span>` : "") : started
+    ? `<span class="it-gm">${btn("prev", "fa-backward-step", "", "Previous turn")}${nextTurnBtn(o)}${btn("reset", "fa-rotate-left", "", o.hasSnap ? "Reset this turn" : "No turn snapshot available", { off: !o.hasSnap })}${btn("end", "fa-power-off", "End", "End the encounter")}</span>`
     : `<span class="it-gm">${btn("init", "fa-dice-d20", o.unrolled ? `Init ${n0(o.unrolled)}` : "Init", "Roll initiative for creatures that haven't rolled")}${btn("begin", "fa-play", "Begin", "Begin the combat", { pri: true })}${btn("end", "fa-power-off", "End", "End the encounter")}</span>`;
   const head = started ? `<div class="it-head"><span class="it-round"><small>Round</small> <b>${n0(o.round)}</b></span>${gmBtns}</div>`
     : `<div class="it-head prep"><span class="it-round"><small>Prep</small></span>${gmBtns}</div>`;
@@ -398,7 +399,7 @@ export function glanceHtml(o, { w = 298, self = "" } = {}) {
     + `${picHtml(r.img)}${apOn ? `<b class="gl-ap${n0(r.ap) ? "" : " none"}">${n0(r.ap)}</b>` : ""}${r.rxw ? '<i class="gl-rx">R?</i>' : ""}</button>`;
   const item = q => (q.round ? `<span class="gl-rm"><small>Round</small><b>${q.round}</b></span>` : q.r ? pic(q.r) : q.more ? `<span class="gl-more">+${q.more}</span>` : "");
   const marks = marksHtml({ ap: now.ap, max: now.apMax ?? 4, slowed: now.slowed ?? 0, rap: 0, rapMax: 0, strikes: 0, showStrikes: false });
-  return `<div class="h3-glance" role="group" aria-label="Turn order"><div class="gl-r1">${pic(now, false)}<button type="button" class="gl-now" data-hud="rtab" data-rtab="init" aria-label="Open the Order tab"><span class="gl-name">${esc(now.name)}</span><span class="tp-marks turn">${marks}</span><span class="gl-round"><small>Round</small> <b>${n0(o.round)}</b></span></button></div>`
+  return `<div class="h3-glance" role="group" aria-label="Turn order"><div class="gl-r1">${pic(now, false)}<button type="button" class="gl-now" data-hud="rtab" data-rtab="init" aria-label="Open the Order tab"><span class="gl-name">${esc(now.name)}</span><span class="tp-marks turn">${marks}</span><span class="gl-round"><small>Round</small> <b>${n0(o.round)}</b></span></button>${nextTurnBtn(o, "gl-next")}</div>`
     + `<div class="gl-r2"><small class="gl-lbl">Next</small>${shown.map(item).join("")}</div></div>`;
 }
 

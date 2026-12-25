@@ -24,7 +24,8 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [ ] **Demoralize and Point Out** gain Visual or Auditory, chosen by how you do it (Lucas). **Open for Point Out:** its target is the enemy, but the allies are the ones who see or hear, so as written the trait would stop you pointing out a Deafened enemy. Its text must say the trait counts for the allies.
 - [ ] **A short GM box on hearing** (quiet places, doors, thick and thin walls).
 - [ ] **The Ruler:** the two traits at 0; Deafened about 1/2, marked a guess, with its Bane on spells calculated for a caster; a note on Blinded; the changed cards read again (`exact/notes.json`).
-- [ ] **To discuss: helping an ally with a condition** (Lucas: a creature made Vulnerable has "no way to help them"). Today: Aid (Daunted), Shake Off (Lingering), Tend (Prone, Tier 3). And whether helpful things belong in Talents, and Talents' rule T1 (never a bare number).
+- [ ] **Aid needs a new name** (Lucas, 2026-12-25: "aid in other systems measn something else, suggest names"). Suggested in chat; he picks.
+- [ ] **To discuss: helping an ally with a condition** (Lucas: a creature made Vulnerable has "no way to help them"). Today: Aid (Daunted), Shake Off (Lingering), Tend (Prone, Tier 3). And whether helpful things belong in Talents, and Talents' rule T1 (never a bare number). Research done: `research/helping-with-conditions.md`, `research/basic-or-talent.md`.
 
 ## NEW LEVEL 1 OPTIONS WHILE THE PLAYTESTS WAIT (2026-12-24; Lucas can't reach his PC and asked whether extra spells and class options are unwise now: in their own session)
 

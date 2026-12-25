@@ -6,6 +6,15 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n998-next-and-compact · v0.0.998 · Next turn on top; Reactions without a footer or a sentence
+Setup: A fight's turn order, seen by the GM, by a player on their character's turn and by a player on another's.
+Do: Draw the turn order over the HUD, the Order tab and the Combat tab.
+Expect: One Next in each for the GM and the player on turn, none for the other player. It stands after Previous turn; the acting row keeps Swap only; every button has its tooltip.
+Do: Draw a waiting Reaction in the Situational tab and in the Reactions window.
+Expect: No sentence about the Trigger; with one ally, their name. The window has no footer, and the GM's buttons are in its title bar.
+Do: Change many things at once.
+Expect: The HUD draws again 300 ms after the first change at the latest.
+
 ### n997-hidden-names-screen · v0.0.997 · A hidden name stays hidden on the whole screen
 Setup: The fight of n994-hidden-names, two clients.
 Do: As a player, be offered a Reaction by the **Orc Warrior**, target it, and open a window that names it.

@@ -1,13 +1,13 @@
 // v0.0.963 (Lucas, 2026-12-23: "make the encounter window look similar to the encounter window mode in the action hud"; design B of
 // foundry/mockups/combat-tab: "Build B"): what the Combat tab draws, docked in the sidebar and popped out. Pure: the HTML from a model; the pieces
-// (seal, badges, marks, Move, Swap, Next) are the HUD's Order tab's own (hudview.mjs). tracker.mjs fills the model, mounts it and hears the clicks.
-import { orderSeal, orderBadges, orderCls, orderMoveHtml, orderBtnsHtml, sideWord } from "./hudview.mjs";
+// (seal, badges, marks, Move, Swap, Next turn) are the HUD's Order tab's own (hudview.mjs). tracker.mjs fills the model, mounts it and hears the clicks.
+import { orderSeal, orderBadges, orderCls, orderMoveHtml, orderBtnsHtml, nextTurnBtn, sideWord } from "./hudview.mjs";
 import { picHtml } from "./tokenpic.mjs";
 import { esc } from "./util.mjs";
 
 const n0 = v => Math.trunc(Number(v) || 0);
 const fa = k => `<i class="fa-solid ${k}"></i>`;
-const btn = (attr, icon, label, tip, { off = false, cls = "" } = {}) => `<button type="button" class="tc-btn${cls ? ` ${cls}` : ""}" ${attr}${off ? " disabled" : ""} aria-label="${esc(tip)}">${icon ? fa(icon) : ""}${label ? ` ${label}` : ""}</button>`;
+const btn = (attr, icon, label, tip, { off = false, cls = "" } = {}) => `<button type="button" class="tc-btn${cls ? ` ${cls}` : ""}${label ? "" : " ic"}" ${attr}${off ? " disabled" : ""} data-tooltip="${esc(tip)}" aria-label="${esc(tip)}">${icon ? fa(icon) : ""}${label ? ` ${label}` : ""}</button>`;
 const word = w => `<span class="ct-w">${esc(w)}</span>`;
 
 /** Pure: how an Effect's picture is drawn in a row: a one-color drawing (the system's conditions, Foundry's own svg set) takes the text's color; else the picture. */
@@ -91,9 +91,9 @@ export function trackerHtml(m, ui = {}) {
   const at = o.rows.findIndex(r => r.acting);
   const round = o.started ? `<span class="it-round"><small>Round</small> <b>${n0(o.round)}</b>${at >= 0 ? ` <span class="ct-turn">· turn ${at + 1} of ${o.rows.length}</span>` : ""}</span>` : '<span class="it-round"><small>Not started</small></span>';
   // a player rolls for their own creatures still to roll (the GM's opens the Initiative window)
-  const own = !gm && !o.started && o.rows.some(r => r.canInit && (r.init === null || r.init === undefined)) ? `<span class="it-gm">${btn('data-tc="init"', "fa-dice-d20", "Roll Initiative", "Roll your Initiative", { cls: "pri" })}</span>` : "";
+  const own = !gm && !o.started && o.rows.some(r => r.canInit && (r.init === null || r.init === undefined)) ? `<span class="it-gm">${btn('data-tc="init"', "fa-dice-d20", "Roll Initiative", "Roll your Initiative", { cls: "pri" })}</span>` : !gm && o.started && o.canAct ? `<span class="it-gm">${nextTurnBtn(o)}</span>` : "";
   const gmBtns = !gm ? own : `<span class="it-gm">${o.started
-    ? btn('data-tc="prevround"', "fa-angles-left", "", "Previous round") + btn('data-tc="prev"', "fa-backward-step", "", "Previous turn") + btn('data-tc="reset"', "fa-rotate-left", "", o.hasSnap ? "Reset this turn to how it started" : "No turn snapshot available", { off: !o.hasSnap }) + btn('data-tc="nextround"', "fa-angles-right", "", "Next round")
+    ? btn('data-tc="prevround"', "fa-angles-left", "", "Previous round") + btn('data-tc="prev"', "fa-backward-step", "", "Previous turn") + nextTurnBtn(o) + btn('data-tc="nextround"', "fa-angles-right", "", "Next round") + btn('data-tc="reset"', "fa-rotate-left", "", o.hasSnap ? "Reset this turn" : "No turn snapshot available", { off: !o.hasSnap })
     : btn('data-tc="init"', "fa-dice-d20", o.unrolled ? `Init ${n0(o.unrolled)}` : "Init", "Roll initiative for creatures that haven't rolled") + btn('data-tc="begin"', "fa-play", "Begin", "Begin the combat", { cls: "pri" })}${btn('data-tc="end"', "fa-power-off", "End", "End the encounter")}</span>`;
   const prep = !gm || o.started ? "" : `<div class="ct-prep"><span class="ct-mow">Momentum</span><span class="ct-mo">${[0, 1, 2, 3, 4].map(n => `<button type="button" class="tc-btn${n === m.momentum ? " on" : ""}" data-ct="momentum" data-n="${n}" aria-pressed="${n === m.momentum}">${n}</button>`).join("")}</span><span class="ct-mot">PCs start at Escalation ${n0(m.startsAt)}</span></div>`;
   return wrap(o.started ? "" : " prep", `${encLine}<div class="it-head">${round}${gmBtns}</div>${prep}`, o.rows.length ? listHtml(o, ui) : '<div class="ct-none"><span class="h3-empty-msg">No creatures in the encounter</span></div>');
