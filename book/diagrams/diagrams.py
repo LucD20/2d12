@@ -528,6 +528,44 @@ def reposition_diagram():
     g.arrow((2.5, 1.5), (1.5, 0.5)); g.arrow((1.5, 0.5), (0.6, 0.5))   # the path of G, around Dave
     return g.figure(), dict(path=path)
 
+# ------------------------------------------------------------------ Dragging a held creature (2026-12-25): it moves into the square its holder just left
+def drag_panel(rows, cols, held, path, caption, S=46):
+    """You (Y) drag G along `path` (cells; the first is where you start). G's squares and the cost are computed; the pale tokens are the start."""
+    g = Svg(rows, cols, S); trail = [held]; cost = diag = 0
+    for a, b in zip(path, path[1:]):
+        assert max(abs(a[0] - b[0]), abs(a[1] - b[1])) == 1 and b != trail[-1], 'a legal step'
+        d = a[0] != b[0] and a[1] != b[1]; diag += d
+        cost += (2 if d and diag % 2 == 0 else 1) + 1   # every second diagonal counts 2, and dragging adds 1
+        trail.append(a)
+        assert dist(b, a) == 1
+    g.caption = caption.format(cost=cost)
+    mid = lambda c: (c[1] + .5, c[0] + .5)
+    for n, c in enumerate(path[1:], 1):
+        g.cell(c[0], c[1], 'gstop' if c == path[-1] else 'gpass')
+    def token(c, t, kind, pale=False):
+        k = len(g.over); g.token(c[0], c[1], t, kind, tr=0.3)
+        if pale: g.over[k:] = ['<g opacity=".4">'] + g.over[k:] + ['</g>']
+    token(path[0], 'Y', 'ally', True); token(held, 'G', 'enemy', True)
+    tokens = (path[0], held, path[-1], trail[-1])
+    def leg(a, b, draw):   # from a to b, stopping at the edge of a token
+        (x1, y1), (x2, y2) = mid(a), mid(b); L = math.hypot(x2 - x1, y2 - y1); ux, uy = (x2 - x1) / L, (y2 - y1) / L
+        p, q = (.34 if c in tokens else 0 for c in (a, b))
+        draw((x1 + ux * p, y1 + uy * p), (x2 - ux * q, y2 - uy * q))
+    for a, b in zip(path, path[1:]): leg(a, b, g.arrow if b == path[-1] else lambda p, q: g.line(p, q, 'gpath'))
+    leg(held, path[0], lambda p, q: g.arrow(p, q, 'gdash'))
+    token(path[-1], 'Y', 'ally'); token(trail[-1], 'G', 'enemy')
+    for n, c in enumerate(path[1:], 1):   # the number goes in a corner that the path doesn't cross
+        used = {(o[0] - c[0], o[1] - c[1]) for o in path[n - 1:n + 2]}
+        di, dj = next(k for k in ((-1, -1), (-1, 1), (1, -1), (1, 1)) if k not in used)
+        g.over.append(f'<text x="{(c[1] + .5 + dj * .39) * S}" y="{(c[0] + .5 + di * .36) * S + 4}" class="gnum">{n}</text>')
+    return g.figure(), dict(trail=trail, cost=cost)
+def drag_diagrams():
+    ps = [drag_panel(3, 5, (1, 0), [(1, 1), (1, 2), (1, 3), (1, 4)], 'Straight: G follows in line behind you. Cost: {cost}'),
+          drag_panel(3, 4, (2, 0), [(2, 1), (1, 2), (0, 3)], 'Diagonally: G first moves into the square you started from, then along the diagonal. Cost: {cost}'),
+          drag_panel(3, 4, (2, 0), [(2, 1), (2, 2), (1, 2), (0, 2)], 'Move, turn, move: G turns where you turned. Cost: {cost}'),
+          drag_panel(3, 5, (1, 2), [(1, 1), (0, 2), (1, 3), (1, 4)], 'Past G: you go around it. After your first step, G is behind you. Cost: {cost}')]
+    return [p[0] for p in ps], [p[1] for p in ps]
+
 # ------------------------------------------------------------------ Corners (anything solid that reaches the corner point makes it solid)
 def corners_diagram():
     S = 56; out = []
@@ -641,6 +679,8 @@ def book_diagram(name):
         fig, _ = slid_diagram(); return wrap([fig], 'The numbered squares are the path, in order. The thin green lines are the Line of Effect from you (Y): it must reach G at every square.')
     if name == 'reposition':
         fig, _ = reposition_diagram(); return wrap([fig], 'The numbered squares are the path, in order. The red line is the straight way through Dave: a Reposition can\'t pass through a creature.')
+    if name == 'dragging':
+        figs, _ = drag_diagrams(); return wrap(figs[:2]) + wrap(figs[2:], 'You (Y) drag G. The pale tokens show where you both started. The numbers are the squares you enter, in order: when you enter 1, G moves into your starting square (the short arrow); when you enter 2, G moves into 1.')
     if name == 'corners':
         figs, _ = corners_diagram(); return wrap(figs, 'You (Y) move diagonally. A red X is a solid corner: you must go around. A green dot is an open corner.')
     if name == 'squeeze':
