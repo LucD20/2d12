@@ -47,7 +47,7 @@ export const ADD_MENU = [
 
 /** The 5 irreducible spatial/subsystem engine behaviors (`coreBehavior`). */
 export const CORE_BEHAVIORS = {
-  heldInReach:    { label: "Held in Reach (Grabbed)", sentence: "Held by the origin (occupies one hand; ends if out of Reach; only the origin can Force Move or Reposition them).", help: "Used by Grabbed: tracks hand occupancy, adds Release grip, enforces Reach, and lets only the holder Force Move or Reposition the target." },
+  heldInReach:    { label: "Held in Reach (Grabbed)", sentence: "Held by the origin (occupies one hand; ends if out of Reach; its origin can drag them with its Advance).", help: "Used by Grabbed: tracks hand occupancy, adds Release grip, ends out of the holder's Reach, lets the holder move the target past its Immobilized, and gives the holder Drag." },
   forcedMoveLock: { label: "Forced-Move DC Contest (Immobilized)", sentence: "Hard to move: unrolled Forced Movement fails; rolled or Save Actions must beat this effect's Action DC; Break Free removes it.", help: "Used by Immobilized: stamps the applying Action's DC on creation, contests Forced Movement before Steadiness, and allows Break Free to end it." },
   lowPosture:     { label: "Low Posture (Prone)", sentence: "Gives no Cover to other creatures, can be passed through without Collision, and ends when they Stand.", help: "Used by Prone: removes creature Cover, allows pass-through without Collision, and lets Stand end the effect." },
   cornerPeek:     { label: "Corner Peek (Leaning)", sentence: "Calculates Cover from a chosen corner and lowers their own Cover by 1 level (Total becomes High).", help: "Used by Leaning: draws corner dots, nudges the token visually, and measures Cover from the chosen corner." },

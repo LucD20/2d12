@@ -15,7 +15,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.998)** **A shorter Reactions window, and a shorter Reaction in the Situational tab** without its trigger sentence (Lucas: "very condensed, to work at a glance"). Lucas: "mockups A and proposed are good": A for both. With one ally the tab names them (Claude).
 - [x] **(v0.0.998)** **Version numbers:** 0.0.999 is followed by 0.1.0, 0.1.1 and so on; 0.1.999 by 0.2.0. Write it in CLAUDE.md; check the release script and the tests.
 - [x] **(v0.0.998)** **His checklist:** delete the 8 tests he passed on v0.0.997: n995-one-window-look, n963-combat-tab, n941-order-rows, n992-condition-strip, n966-order-list, n946-spells, n948-wheel, n969-distance-colors.
-- [ ] **Dragging a held creature** (book, Chapter 8, Grabbed; 2026-12-25). By hand until built. It needs an extension Lucas approves first (EFFECTS-PROTOCOL, Step 3): a Drag switch in the holder's Situational tab, off by itself when the Advance ends; 1 more square of cost a square for each creature dragged; squares of an [HT] area refused, unless the creature was inside it; then a pick of the free square within Reach.
+- [x] **(v0.1.1; not tried in Foundry)** **Grabbed does what the book says** (Lucas: "create the automation for Grabbed"; `module/held.mjs`): it ends out of the holder's Reach (nothing did that); the holder's Relocate and Shove no longer roll against its own Grab; **Drag** in the Situational tab.
+- [ ] **Known gap, Dragging:** a Deadly Hazard is by hand (nothing on the map marks one), and a card's straight-line Advance (a Follow) doesn't drag.
 - [ ] **Visual, Auditory, Deafened:** follow the book (`rules-backlog.md`); immunity by trait needs the effects audit first.
 
 ## THE ORDER GLANCE, THE CONDITION STRIP, WHEN A REACTION IS OFFERED (Lucas's picks, 2026-12-25; `pack-weapon-windows`; not tried in Foundry)

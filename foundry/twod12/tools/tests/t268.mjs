@@ -16,7 +16,7 @@ const list = JSON.parse(src("checklist.json")), all = C.flatItems(list);
 // v0.0.949 (Lucas, 2026-12-23: "Short runs"): at most 3 runs of 12 tests, each with its own Setup; then who to watch in play; then what needs players
 const kinds = list.groups.map(g => C.groupKind(g.name));
 console.log("the groups: Run 1 to 3, then Watch, then With players:", !C.groupProblems(list).length && kinds.join(" ") === [...kinds].sort((a, b) => ["run", "watch", "players"].indexOf(a) - ["run", "watch", "players"].indexOf(b)).join(" "));
-console.log("every test has an id, a version, Do and Expect:", /* v0.0.463 to v0.0.474: the list shrinks as Lucas passes tests, and can be empty */ all.every(x => /^[a-z0-9-]+$/.test(x.id) && /^v0\.0\.\d+$/.test(x.v) && x.do && x.expect));
+console.log("every test has an id, a version, Do and Expect:", /* v0.0.463 to v0.0.474: the list shrinks as Lucas passes tests, and can be empty */ all.every(x => /^[a-z0-9-]+$/.test(x.id) && /^v0\.\d+\.\d+$/.test(x.v) && x.do && x.expect));
 console.log("the release ships it (the zip takes the system folder but tools/tests):", src("../../.github/workflows/release.yml").includes("--exclude 'tools/tests'") && fs.existsSync(ROOT + "checklist.json"));
 
 console.log("--- the parser");

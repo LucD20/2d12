@@ -4,7 +4,7 @@
 // light, the creatures, the Zones) and ask.
 //   m, the mover: { ignoring (its movement pays nothing extra at all: Cut Through, a Crawl), ignoreDt (ignoring, or a standing rule: terrain
 //      is never Difficult for it), allDiff (every square is: a clumsy mode, an "all terrain" rule), evading, tumbling, passing (it passes
-//      enemies' spaces), first / firstFree (Cuir Bouilli's Evade: it enters Difficult Terrain, one square of it free) }
+//      enemies' spaces), drag (v0.1.1: how many held creatures it drags: 1 more a square each), first / firstFree (Cuir Bouilli's Evade: it enters Difficult Terrain, one square of it free) }
 //   sq, the squares a step enters: { dark (Darkness its Sight can't see in), zone (a Zone's or an Aura's Difficult Terrain that reaches it),
 //      region (a Difficult Terrain region of the map), limit (a "Difficult Terrain" Movement limit and the step breaks it),
 //      creatures: [{ way: "dt" | "block" | "pass" | "none", unwilling, down, bloodied }] (the creatures whose space it enters) }
@@ -30,11 +30,11 @@ export function squareHard(m = {}, sq = {}) {
  * movement ignores everything pays the bare step; one that ignores terrain pays the bare step unless a creature's space makes it dearer.
  */
 export function stepCostOf(m, sq, step, cost, unit = 1) {
-  const bare = Number.isFinite(step) && step > 0 ? step : cost;
-  if (m.ignoring) return bare;
+  const bare = Number.isFinite(step) && step > 0 ? step : cost, more = (Number(m.drag) || 0) * unit;   // v0.1.1: a creature it drags costs 1 more a square, whatever it ignores
+  if (m.ignoring) return bare + more;
   const h = squareHard(m, sq);
-  if (m.ignoreDt && !h.creature) return bare;
-  return hardStepCost(step, m.ignoreDt ? bare : cost, h.hard, unit);
+  if (m.ignoreDt && !h.creature) return bare + more;
+  return hardStepCost(step, m.ignoreDt ? bare : cost, h.hard, unit) + more;
 }
 
 /**
@@ -43,6 +43,7 @@ export function stepCostOf(m, sq, step, cost, unit = 1) {
  * space unless it passes enemies.
  */
 export function enterCostOf(m, sq) {
+  if (m.drag) return enterCostOf({ ...m, drag: 0 }, sq) + m.drag;   // v0.1.1: Dragging (held.mjs)
   if (m.ignoring) return 0;
   const h = squareHard(m, sq);
   if (h.terrain) return m.evading ? (m.first ? (m.firstFree ? 0 : 1) : Infinity) : 1;

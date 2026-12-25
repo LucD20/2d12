@@ -438,6 +438,7 @@ async function barModel(actor, token = null) {
   try {
     if (cb?.c) { const { sustainRows } = await import("./sustain.mjs"); for (const r of sustainRows(actor, game.combat, cb.c, cb.ap)) extras.push({ lead: r.name, tag: "Sustained", text: `${r.left} round${r.left === 1 ? "" : "s"} left`, btns: [{ label: `Hold \u00b7 ${r.ap} AP`, hud: "sustain", data: { name: r.name, what: "hold" }, off: !!r.off, why: r.off }, { label: "End it", q: true, hud: "sustain", data: { name: r.name, what: "end" } }] }); }
   } catch (e) { console.warn("twod12 | Sustained in the HUD", e); }
+  try { extras.push(...(await import("./held.mjs")).heldRows(actor, game.combat, cb?.c)); } catch (e) { console.warn("twod12 | Drag in the HUD", e); }   // v0.1.1: Dragging a creature it holds
   // v0.0.974 (Lucas: "Woven should have a mark on your token AND in the situational tab"): the [Woven] spell it holds, on every turn; End it on its own
   try {
     extras.push(...(await import("./sustain.mjs")).wovenRows(actor, game.combat, cb?.c));
@@ -1142,6 +1143,7 @@ async function onClick(ev) {
     return renderHud();
   }
   if (kind === "woven") { const { wovenEnd } = await import("./sustain.mjs"); await wovenEnd(actor, b.dataset.name ?? ""); return renderHud(); }   // v0.0.974
+  if (kind === "helddrag") { const { dragClick } = await import("./held.mjs"); await dragClick(actor, b.dataset.token ?? ""); return renderHud(); }   // v0.1.1
   if (kind === "sustain") { const { sustainClick } = await import("./sustain.mjs"); await sustainClick(actor, b.dataset.name ?? "", b.dataset.what ?? ""); return renderHud(); }   // v0.0.939
   if (kind === "chargecancel") { try { const C = await import("./combat.mjs"), cb = C.combatantOf(actor); await cb?.unsetFlag?.(F, "chargeUse"); } catch (e) { /* gone */ } return renderHud(); }   // v0.0.514: the Charge's Basic Attack given up
   if (kind === "chargeuse") { const msg = game.messages.get(b.dataset.msg); if (msg) { const { chargeUseFromCard } = await import("./freeuse.mjs"); await chargeUseFromCard(actor, msg); } return renderHud(); }   // v0.0.512

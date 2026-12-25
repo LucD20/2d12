@@ -16,6 +16,7 @@ import { tokenSquare, logPush, logDamageCard } from "./enclog.mjs";
 import { stepCorners, solidCorner, creatureIn } from "./corners.mjs";
 import { holdTokenClicks, wentTo } from "./util.mjs";
 import { hazardIn } from "./areafx.mjs";
+import { holds } from "./held.mjs";
 import { tierDistance } from "./inline.mjs";
 import { steadinessOf } from "./defense.mjs";
 import { pingLink, cardLink } from "./sitnames.mjs";
@@ -278,7 +279,7 @@ function choosePath(origin, target, N, mode = "slid", { withinReach = false } = 
     const wallsOn = (a, b) => cells.some(c => wallBetween(cellCenter(c.i + a.di, c.j + a.dj), cellCenter(c.i + b.di, c.j + b.dj)));
     const cornerAt = (a, b) => stepCorners({ i: tl.i + a.di, j: tl.j + a.dj }, { i: tl.i + b.di, j: tl.j + b.dj }, { w, h, solidAt: solidCorner, creatureAt: c => { const t = creatureIn(c, [target]); return t && wayOf(t) === "block" ? t : null; } });
     const loeAt = sh => loeTo(origin, target, sh);
-    const inReach = sh => foot(sh).some(c => oCells.some(o => Math.max(Math.abs(c.i - o.i), Math.abs(c.j - o.j)) <= reach));
+    const inReach = sh => foot(sh).some(c => oCells.some(o => { const a = Math.abs(c.i - o.i), b = Math.abs(c.j - o.j); return Math.max(a, b) + Math.floor(Math.min(a, b) / 2) <= reach; }));   // v0.1.1: every second diagonal 2, as the outline and every distance (it let a Reach 2 corner square be picked, 3 away)
     const reachOutline = withinReach ? emanationCells(oCells, reach) : [];
     const path = [{ di: 0, dj: 0 }];
     let hover = null;
@@ -549,6 +550,7 @@ async function pushOne(origin, target, N0, mode = "push", opts = {}) {
 /** Immobilized (v0.0.174): checked before Steadiness in both pushFlow and pushPicker. Returns true if `t` may be moved. */
 async function checkImmobilizedPush(origin, t, mode, f, state) {
   if (!hasCore(t?.actor, "forcedMoveLock")) return true;
+  if (holds(origin?.actor, t.actor)) return true;   // v0.1.1 (book, Grabbed): the holder's own movement of the creature ignores its Immobilized
   const dc = heldDc(t.actor), save = !!f?.traits?.includes?.("save");
   if (save && state.saveTotal === null) {
     // v0.0.616 (Lucas, checklist v0.0.615 pushpicker-immob, image 5: "the chat card is using foundry's default chat card"): the system's Check card

@@ -79,6 +79,7 @@ import { spendState, oneSquareApart, wholeCost, clumsyIn, movedLeg, extraCostOf,
 import { moveState, terrainOf, terrainFree, terrainFirst, endUpdate, endMoveState, grantUpdate, setTerrainFlag, currentUndo, undoWith, moveBefore } from "./movestate.mjs";   // v0.0.831: the combatant's movement state
 import { squareHard, stepCostOf, enterCostOf, freeSquare } from "./moverules.mjs";   // v0.0.833: what a square costs a mover, written once
 import { moveKind, moveOpts, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move, in one option
+import { draggedBy, dragOfPiece, barredAreas, dragStarts, afterDragPiece, moveHeld } from "./held.mjs";   // v0.1.1: Dragging a held creature
 import { planMove } from "./moveplan.mjs";   // v0.0.830: the drag's checks and price
 export { planMove };
 export * from "./movepay.mjs";
@@ -157,7 +158,7 @@ function queueMove(c, job, state = undefined) {
   return run;
 }
 /** The flags planMove reads (and what a payment changes), as they will be once the creature's queued payments are written. */
-const PLAN_FLAGS = ["ignoreTerrain", "passEnemies", "evadeMove", "freeMove", "moveLeft", "diagPar", "noFarther", "lineTo", "charge"];
+const PLAN_FLAGS = ["ignoreTerrain", "passEnemies", "evadeMove", "freeMove", "moveLeft", "diagPar", "noFarther", "lineTo", "charge", "dragging"];
 const latestMoveState = c => moveQueue.get(c?.id ?? "")?.state ?? moveState(c, PLAN_FLAGS);
 const stepIsOneSquare = (f, t) => { try { return !!f && !!t && !!globalThis.canvas?.grid?.isSquare && oneSquareApart(canvas.grid.getOffset(f), canvas.grid.getOffset(t)); } catch (e) { return false; } };
 const advanceSpeed = c => num(c?.actor ? basicSpeed(c.actor, "advance") : 0);   // v0.0.781: a dragged move is an Advance (its Speed rules count)
@@ -278,10 +279,10 @@ export function climbDoom(actor) {
   if (td?.movementAction !== "climb") return false;
   return climbDooms("climb", rulesOfType(actor, "limits").map(x => x.rule.movementMode).filter(Boolean));
 }
-/** v0.0.599: this system's measure of a piece of movement (top-left points): { distance, cost } in the grid's units, every step priced by hardStep. */
+/** v0.0.599: this system's measure of a piece of movement (top-left points): { distance, cost } in the grid's units, every step priced by hardStep (v0.1.1: without what a dragged creature costs, which planMove adds). */
 export function ownLeg(doc, pts) {
   try {
-    const r = canvas.grid.measurePath(pts.map(p => ({ x: p.x, y: p.y })), { cost: (from, to, distance) => hardStep(doc, to, distance, distance, from) });
+    const r = canvas.grid.measurePath(pts.map(p => ({ x: p.x, y: p.y })), { cost: (from, to, distance) => hardStep(doc, to, distance, distance, from, null, false) });
     return { distance: num(r?.distance), cost: num(r?.cost) };
   } catch (e) { return { distance: 0, cost: 0 }; }
 }
@@ -294,11 +295,12 @@ const bigMode = new Map();   // v0.0.468: a token id -> how Foundry gives a big 
  * counts 1 more than it would normally count: 2 for a square, 3 for a second diagonal"; it was double). Once a step, however many things make the
  * square Difficult Terrain; v0.0.885: Foundry's own multiplied price (a second diagonal at 4) gives way to it. Pure: hardStepCost.
  */
-function hardStep(doc, to, step, cost, from = null, shown = null) {
+function hardStep(doc, to, step, cost, from = null, shown = null, withDrag = true) {
   try {
     if (!doc?.actor || !to) return cost;
     const m = moverOf(doc);
-    if (m.ignoring) return Number.isFinite(step) && step > 0 ? step : cost;   // (Cut Through, a Crawl) nothing costs extra; Cuir Bouilli's Evade pays (its first square is taken off by planMove, v0.0.831)
+    if (!withDrag) m.drag = 0;
+    if (m.ignoring && !m.drag) return Number.isFinite(step) && step > 0 ? step : cost;   // (Cut Through, a Crawl) nothing costs extra; Cuir Bouilli's Evade pays (its first square is taken off by planMove, v0.0.831)
     // v0.0.453 assumed Foundry gives the square of the token's CENTER; v0.0.468 (Lucas, checklist v0.0.467: a Large token still paid nothing on the
     // ruler) reads it from the drag itself: its first step starts where the token stands, at its top-left square or at its center square, and that
     // tells how every step of this drag is given (remembered for the token; until then, the center)
@@ -339,6 +341,7 @@ export function moverOf(doc, c = undefined) {
   try { allDiff = !ignoreDt && (rulesOfType(actor, "limits").some(x => x.rule.allTerrainDifficult) || clumsyMove(doc)); } catch (e) { allDiff = false; }   // v0.0.791: a clumsy mode
   const m = { doc, tm, ignoring, ignoreDt, allDiff, evading: num(c?.getFlag?.(F, "evadeMove")) > 0 || c?.kind === "evade", tumbling, passing: tm === "all" || tumbling,
     first: terrainFirst(tm), firstFree: tm === "firstFree", senses: sightSenses(actor), regions: dtRegions(), elevation: doc?.elevation ?? 0, others: null };
+  m.dragged = c?.getFlag?.(F, "dragging") ? draggedBy(c) : []; m.drag = m.dragged.length;   // v0.1.1
   // the creatures whose space is Difficult Terrain or blocks, with their squares (read once a mover)
   m.creatures = () => (m.others ??= (canvas.tokens?.placeables ?? []).filter(t => t.document?.id !== doc?.id && t.actor && !t.document?.hidden).map(t => ({ t, way: wayKind(t, doc) })).filter(o => o.way === "dt")
     .map(o => ({ way: "dt", unwilling: unwillingTo(o.t, doc), down: downTok(o.t), bloodied: !!o.t.actor?.system?.bloodied, at: new Set(tokenCells(o.t).map(x => `${x.i},${x.j}`)) })));
@@ -1099,7 +1102,7 @@ export function chargeFollowUp(c, doc, reach, to = null, messageId = "", use = {
 }
 
 /** Squares of a path between two cells (Bresenham). The rules' straight line (Charge) is straightCells in corners.mjs, with its ties. */
-function cellLine(a, b) {
+export function cellLine(a, b) {
   const out = [];
   let x = a.j, y = a.i;
   const dx = Math.abs(b.j - x), dy = -Math.abs(b.i - y), sx = x < b.j ? 1 : -1, sy = y < b.i ? 1 : -1;
@@ -1276,6 +1279,7 @@ export function snapshotMoveUndo(c, undoCtx, cost) {
     enclogId: "",
     openedBanner: false,
     bannerBefore: moveBar?.c?.id === c?.id ? moveBar.info() : null,
+    ...(undoCtx.dragged ? { dragged: undoCtx.dragged, dragging: cloneVal(c?.getFlag?.(F, "dragging") ?? null) } : {}),   // v0.1.1: the creatures it dragged go back too
     flags: {
       ...moveBefore(c), ap: getAP(c),   // v0.0.834: freeMove, evadeMove, moveLeft as Move back's snapshot holds them (movestate.mjs)
       advOwn: !!c?.getFlag?.(F, "advOwn"),
@@ -1396,6 +1400,7 @@ async function undoNow(c, tokenId, target, { alreadyMoved, backTo }) {
         // v0.0.832: passEnemies too (it was kept in the entry and never put back: an undone last square of a Tumble's Evade lost it)
         ...["ignoreTerrain", "passEnemies", "noFarther"].reduce((o, k) => ({ ...o, ...(f[k] ? { [`flags.${F}.${k}`]: f[k] } : unset(`flags.${F}.${k}`)) }), {}),
         ...unset(`flags.${F}.sneakAt`),
+        ...(entry.dragging ? { [`flags.${F}.dragging`]: entry.dragging } : {}),
         [`flags.${F}.moveUndo`]: list.slice(0, -1)
       };
       await c.update(patch);
@@ -1410,6 +1415,7 @@ async function undoNow(c, tokenId, target, { alreadyMoved, backTo }) {
       if (rem > 0) showRange(c, rem, entry.from, f.diagPar % 2);
       else clearRange();
     }
+    for (const h of entry.dragged ?? []) { const d = await fromUuid(h.uuid); if (d) await moveHeld(d, h, "undo"); }
     if (entry.enclogId) { try { patchLine(entry.enclogId, { off: true, why: "Undone" }); } catch (e) { /* no log */ } }
     refreshUndoButton();
     const apNote = entry.spentAp > 0 ? `, +${entry.spentAp} AP` : "";
@@ -1510,6 +1516,7 @@ export function registerMovement() {
         limitRules: () => rulesOfType(doc.actor, "limits"),
         ignoresDt: () => ignoresDtAlways(doc.actor),
         mover: () => (c ? { name: c.name, offTurn: game.combat?.combatant?.id !== c.id, flags: (st0 = latestMoveState(c)) } : null),
+        drag: path => dragOfPiece(c, st0, doc, path, newAdvanceSpeed(c)),
         piece: () => {
           const to = movement?.destination ?? { x: doc.x, y: doc.y };
           const origin = leanOf(doc) ? homePos(doc) : (movement?.origin ?? { x: doc.x, y: doc.y });   // a Leaning token is nudged: it moves from its own square
@@ -1540,6 +1547,8 @@ export function registerMovement() {
       if (!plan.charge) return;
       const { origin, to, path } = pc, { squares, par } = plan;
       const undoCtx = { doc, from: { x: origin.x, y: origin.y, elevation: doc.elevation ?? 0 }, to: { x: to.x, y: to.y, elevation: to.elevation ?? doc.elevation ?? 0 }, histLen: Array.isArray(doc.movementHistory) ? doc.movementHistory.length : 0, movementId: movement?.id ?? "" };
+      const dragged = draggedBy(c, st0);
+      if (dragged.length) { dragStarts(c); undoCtx.dragged = dragged.map(t => ({ uuid: t.document.uuid, x: t.document.x, y: t.document.y })); }
       // v0.0.613 (Trail): the piece's path goes on an open Trail; once its free squares are used up, the Trail is placed
       const trailOn = !!c.getFlag(F, "trail") && num(st1.freeMove) > 0;
       // the state once this piece is paid, for the piece that follows it (the same sums the payment makes: spendState)
@@ -1555,6 +1564,7 @@ export function registerMovement() {
         if (trailOn) await (await import("./trail.mjs")).trailPiece(c, path);
         await payMovement(c, squares, to, { par, undoCtx });
         if (trailOn) await (await import("./trail.mjs")).trailAfterPiece(c);
+        if (dragged.length) await afterDragPiece(c, undoCtx.to);
       }, after).catch(e => console.error("twod12 | could not charge movement", e));
     } catch (e) {
       console.error("twod12 | the move could not be checked: refused", e);
@@ -1617,7 +1627,7 @@ export function moveRulesFor(tok, c, o) {
   // nothing; v0.0.709 (book, Tumble): during a Tumble a Bloodied enemy's space counts as a normal square (moverules.mjs enterCostOf)
   const enterCost = (cell, from = null) => {
     const k = `${cell.i},${cell.j}${diffLimits.length && from ? `<${from.i},${from.j}` : ""}`;
-    if (!costs.has(k)) { let v = 0; try { v = enterCostOf(m, facts(cell, from)); } catch (e) { v = 0; } costs.set(k, v); }
+    if (!costs.has(k)) { let v = 0; try { v = m.drag && barredAreas([cell], m.dragged).length ? Infinity : enterCostOf(m, facts(cell, from)); } catch (e) { v = 0; } costs.set(k, v); }
     return costs.get(k);
   };
   const betweenTwo = (a, b) => a.i !== b.i && a.j !== b.j && whoAt({ i: a.i, j: b.j }) === "block" && whoAt({ i: b.i, j: a.j }) === "block";   // batch 4: two enemies corner to corner

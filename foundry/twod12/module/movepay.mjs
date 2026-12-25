@@ -176,3 +176,11 @@ export function extraCostOf(way, foundryCounted, countsAll = false) {
   if (foundryCounted) return way.cornerDT ?? 0;               // Foundry's own regions were counted, not the diagonals between two creatures
   return (way.extra ?? 0) + (way.cornerDT ?? 0);
 }
+
+/** v0.1.1 (pure; book, Chapter 8, Grabbed, Dragging): why this piece can't drag, or "". left: the squares left of the Advance (0: a new one starts); a new one always moves 1 square. */
+export function dragRefusal({ name, names, count, steps, squares, left, speed, area = "" }) {
+  if (area) return `${name} can't drag ${names} into Hazardous Terrain (${area}). Go around it, or turn Drag off.`;
+  const has = left > 0 ? left : speed;
+  if (squares <= has + 1e-6 || (steps === 1 && (left <= 0 || left >= speed))) return "";
+  return `Dragging ${names}: each square costs ${1 + count}, and this Advance has ${has} left (that path costs ${squares}).`;
+}

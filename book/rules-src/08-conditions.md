@@ -45,7 +45,7 @@ If your Resolve reaches 0, you must make a **Mind Save DC 13**. Resolve cannot g
 
 ### Grabbed
 
-A creature within its Reach holds you: you are [[Immobilized]] and [[Vulnerable]] 1, and only the holder can [[Forced Movement|Force Move]] or [[Reposition]] you (the holder's own Forced Movement or Reposition of you ignores your Immobilized). Grabbed ends when the holder lets go (no Action), when you are no longer within the holder's Reach, or when you [[Break Free]] (or an ally frees you with it). The Immobilized and the Vulnerable 1 that Grabbed gives end with it; while held, a higher Vulnerable from another effect applies instead (see [[Stacking]]). The holder can't use the hand or limb that holds you for anything else.
+A creature within its Reach holds you: you are [[Immobilized]] and [[Vulnerable]] 1. The holder's own [[Forced Movement]] or [[Reposition]] of you ignores your Immobilized; any other creature's needs a roll that beats the [[Action DC]] of the Action that grabbed you, as for any Immobilized creature. Grabbed ends when the holder lets go (no Action), when you are no longer within the holder's Reach (an ally's Shove can free you this way), or when you [[Break Free]] (or an ally frees you with it). The Immobilized and the Vulnerable 1 that Grabbed gives end with it; while held, a higher Vulnerable from another effect applies instead (see [[Stacking]]). The holder can't use the hand or limb that holds you for anything else.
 
 **Dragging.** When a creature Advances, it can drag a creature it holds. It says so before it moves.
 

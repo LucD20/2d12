@@ -19,6 +19,7 @@
 //   limits(),                its Movement limits that work now: [{ how, dir, name, tokenName, at: { x, y } }]
 //   distanceFrom(id, at),    the squares from the token standing at `at` to the token `id`, or null when that token is gone
 //   tokenAt(id),             the position of the token `id` ({ x, y }), or null
+//   drag(path),              v0.1.1: the held creatures it drags: { count, names, steps, area (the [HT] area its path would enter, or ""), speed }, or null
 //   gridSize,                a square's side in pixels
 //   rulerCountsDifficult     Foundry's ruler took this system's step cost (extraCostOf)
 // }
@@ -31,7 +32,7 @@
 import { moveLimitBreaks } from "./fxrules.mjs";
 import { onLineToward } from "./forcedgeo.mjs";
 import { terrainMode, terrainFree, terrainFirst } from "./movestate.mjs";
-import { legSquares, diagonalStep, dragBlockedBy, extraCostOf } from "./movepay.mjs";
+import { legSquares, diagonalStep, dragBlockedBy, extraCostOf, dragRefusal } from "./movepay.mjs";
 
 const num = v => Number(v) || 0;
 const no = (why, more = {}) => ({ ok: false, why, log: null, openCharge: false, setTerrain: null, ...more });
@@ -65,7 +66,9 @@ export function planMove(facts) {
   // plus its Difficult Terrain (this system's step cost, the regions included, or Foundry's, the higher), then the turn's diagonal count below
   const pc = facts.piece(), { origin, to } = pc;
   // v0.0.833: a creature that always ignores Difficult Terrain pays this system's price only (a creature's space; not the map's regions)
-  const priced = legSquares({ ownDist: pc.own.distance, ownCost: pc.own.cost, foundryDist: pc.foundry.distance, foundryCost: pc.foundry.cost, unit: pc.unit, ignoring, ownOnly: !!facts.ignoresDt?.() });
+  // v0.1.1 (book, Grabbed, Dragging): 1 more a square for each creature dragged. Our own price leaves it out; Foundry's ruler holds it
+  const drag = facts.drag?.(pc.path) ?? null, dragSquares = drag ? drag.count * drag.steps : 0, dragCost = dragSquares * (num(pc.unit) || 1);
+  const priced = legSquares({ ownDist: pc.own.distance, ownCost: pc.own.cost, foundryDist: pc.foundry.distance, foundryCost: pc.foundry.cost - dragCost, unit: pc.unit, ignoring, ownOnly: !!facts.ignoresDt?.() });
   let squares = priced.squares || facts.measure(origin, to);
   if (squares <= 0) return { ok: true, charge: false };
   // v0.0.323 (PACK EFFECT-SHEET): a Movement limit refuses a willing move that ends nearer to (or farther from) its origin (Forced Movement is not willing)
@@ -130,6 +133,11 @@ export function planMove(facts) {
   // An Advance through an unwilling creature's squares pays for Difficult Terrain (unless the piece's price already counted it).
   // An Evade through an ally's space pays nothing more (v0.0.589; book, Chapter 3); a Large token's steps are priced by Foundry's cost (hardStep).
   if (!ch && !evading && !ignoring) squares += extraCostOf(way, priced.terrain > 1e-6, facts.rulerCountsDifficult);
+  if (drag) {
+    squares += dragSquares;
+    const why = dragRefusal({ name, names: drag.names, count: drag.count, steps: drag.steps, squares, left: num(f.freeMove) + num(f.moveLeft), speed: drag.speed, area: drag.area });
+    if (why) return no(why, { setTerrain });
+  }
   // v0.0.418 (G6): off its turn a creature moves only the squares a Reaction gave it (no AP spent for more)
   const offFree = num(f.evadeMove) + num(f.freeMove);
   if (c.offTurn && squares > offFree + 1e-6) return no(`${c.name} has ${offFree} free square${offFree === 1 ? "" : "s"} left (it isn't its turn). Choose a shorter path, or use End movement.`, { setTerrain });

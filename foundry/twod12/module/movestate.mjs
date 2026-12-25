@@ -13,7 +13,7 @@ const key = name => `flags.${F}.${name}`;
 
 /** Every movement flag a combatant holds. */
 export const MOVE_FLAGS = ["evadeMove", "freeMove", "moveLeft", "diagPar", "ignoreTerrain", "passEnemies", "noFarther", "lineTo", "charge", "sneaking", "offTurnAt",
-  "advOwn", "advInteract", "thenMove", "trail", "stowAfter", "chargeUse", "sneakAt", "moveUndo", "tollFall"];   // v0.0.876: tollFall (E9, a toll refused)
+  "advOwn", "advInteract", "thenMove", "trail", "stowAfter", "chargeUse", "sneakAt", "moveUndo", "tollFall", "dragging"];   // v0.0.876: tollFall (E9, a toll refused)
 
 /** The combatant's movement flags, as one plain object (what planMove's `mover` gets). */
 export const moveState = (c, names = MOVE_FLAGS) => Object.fromEntries(names.map(n => [n, c?.getFlag?.(F, n)]));

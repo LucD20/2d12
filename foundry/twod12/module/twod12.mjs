@@ -66,6 +66,7 @@ import { TWOD12 } from "./config.mjs";
 import { TwoD12Combat, registerCombatHooks } from "./combat.mjs";
 import { registerPathfinding } from "./pathfind.mjs";   // v0.0.689 (playtest 26): the route a drag takes
 import { registerUnthreatened } from "./unthreatened.mjs";
+import { registerHeld } from "./held.mjs";
 import { registerSustain } from "./sustain.mjs";   // v0.0.939: [Sustained], 1 AP a round
 import { registerExtend } from "./extend.mjs";   // v0.0.867 (E8): an Effect's time extended, and the extension's Line of Effect
 import { registerMovement, endMovement, evadeAsAdvance, clearLooseMove, rulerInfo, undoMoveShortcut, undoLastMove } from "./move.mjs";
@@ -596,6 +597,7 @@ Hooks.once("ready", async () => {
   registerMovement();
   registerSustain();
   registerExtend();   // v0.0.867 (E8, Hold the Hex)
+  registerHeld();   // v0.1.1: Grabbed ends out of Reach, Dragging
   registerUnthreatened();   // v0.0.829: the Effects that end when their origin stops threatening (it was inside registerMovement)
   registerBasicHooks();
   registerCarousel();

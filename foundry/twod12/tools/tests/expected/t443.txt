@@ -32,7 +32,7 @@ asked first: Daunted origin, Provoked origin, Dazed value, Grabbed origin | Stag
    Winded 1: Body and Instinct are 1 lower, for everything they set.
    Daunted: Their Rolls: 1 Bane, while they see Orc Warrior. Moving closer to Orc Warrior is Difficult Terrain for them, while they see Orc Warrior.
    Imperiled: Their Rolls: Doomed. Is Vulnerable 3.
-   Grabbed: Is Immobilized. Is Vulnerable 1. Held by the origin (occupies one hand; ends if out of Reach; only the origin can Force Move or Reposition them).
+   Grabbed: Is Immobilized. Is Vulnerable 1. Held by the origin (occupies one hand; ends if out of Reach; its origin can drag them with its Advance).
 Vulnerable 2 (EoT): {"value":2,"duration":{"until":"endOfTurn","rounds":1}}
 Riled 3 (Fading): {"value":3,"duration":{"until":"fading","rounds":3}}
 Staggered (Encounter) (EoE): {"x":"encounter","duration":{"until":"endOfEncounter","rounds":1}}

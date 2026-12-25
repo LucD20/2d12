@@ -106,6 +106,17 @@ Expect: The Reactions window is one short block with Skip the rest and Cancel at
 Do: Drag the Reactions window by its title, then press one of its top buttons.
 Expect: The window moves with the drag, and the button works.
 
+### n1001-drag · v0.1.1 · Dragging a held creature
+Setup: The **Ogre Chieftain** beside **Durgan (level 1)**, in a combat, on the Ogre's turn. Give Durgan Grabbed with the Ogre as its source.
+Do: On the Ogre's HUD, open the Situational tab.
+Expect: "Holding Durgan", with a Drag button.
+Do: Click Drag and start to drag the Ogre's token.
+Expect: The area is about half as wide, and the ruler counts 2 a square.
+Do: Drop it a square or two away.
+Expect: Durgan slides after it and stays held.
+Do: Use up the Advance, or press End movement.
+Expect: Durgan's possible squares light up. A click puts him there.
+
 ### n956-token-size · v0.0.965 · Token pictures at the token's size
 Setup: The same fight, Turn order "In the HUD", with **Ragde (level 1)**, **Tirza (level 1)** and **Durnik Hearthguard (level 1)** as the compendium has them (Dynamic Ring on, Subject Scale 1). Turn the **Ogre Chieftain**'s ring off, with Scale 2.
 Do: Look at them in the Order tab and in the HUD (select one, target another), next to their tokens on the map.
