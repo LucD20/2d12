@@ -1,0 +1,29 @@
+/* The weapon's properties on an attack card (mockup weapon-props). No rule of its own: the foot's rule closes it (A), the head's opens it (C). */
+.twod12-type .twod12.chat.cc .cc-card .cc-wp { margin: 2px 0 0; }
+.twod12-type .twod12.chat.cc .cc-card .cc-wp-hd { display: flex; align-items: baseline; gap: 6px; width: 100%; min-height: 22px; padding: 2px 2px 2px 4px; border: 0; border-radius: 0; background: none; box-shadow: none; font: 400 12px/1.35 var(--ui-font-body); color: var(--ui-mute); text-align: left; cursor: pointer; }
+.twod12-type .twod12.chat.cc .cc-card .cc-wp-hd .cc-chev { flex: none; align-self: center; width: 9px; height: 9px; margin: 0; fill: var(--ui-mute); }
+.twod12-type .twod12.chat.cc .cc-card .cc-wp-hd:hover .cc-chev, .twod12-type .twod12.chat.cc .cc-card .cc-wp-hd:focus-visible .cc-chev { fill: var(--ui-gold); }
+.twod12-type .twod12.chat.cc .cc-card .cc-wp-n { flex: none; font-weight: 600; color: var(--ui-mute); }
+.twod12-type .twod12.chat.cc .cc-card .cc-wp-sum { flex: 1; min-width: 0; text-align: right; }
+.twod12-type .twod12.chat.cc .cc-card .cc-wp-on { font-weight: 600; color: var(--ui-ink); }
+.twod12-type .twod12.chat.cc .cc-card .cc-wp-who { font-weight: 400; }
+.twod12-type .twod12.chat.cc .cc-card .cc-wp-if { font-style: italic; color: var(--ui-mute); }
+.twod12-type .twod12.chat.cc .cc-card .cc-wp-dot { color: var(--ui-faint); }
+.twod12-type .twod12.chat.cc .cc-card .cc-break.cc-wp-pan { border-left-color: var(--ui-border); }
+.twod12-type .twod12.chat.cc .cc-card .cc-wp-list { display: grid; gap: 3px; }
+.twod12-type .twod12.chat.cc .cc-card .cc-wp-row { margin: 0; font: 400 12px/1.35 var(--ui-font-body); color: var(--ui-mute); text-align: left; }
+.twod12-type .twod12.chat.cc .cc-card .cc-wp-row > b { font-weight: 600; margin-right: 2px; }
+.twod12-type .twod12.chat.cc .cc-card .cc-wp-row.on, .twod12-type .twod12.chat.cc .cc-card .cc-wp-row.on > b { color: var(--ui-ink); }
+.twod12-type .twod12.chat.cc .cc-card .cc-wp-row.maybe .cc-wp-did { font-style: italic; }
+.twod12-type .twod12.chat.cc .cc-card .cc-wp-row.never > b, .twod12-type .twod12.chat.cc .cc-card .cc-wp-row.off > b { color: var(--ui-mute); }
+.twod12-type .twod12.chat.cc .cc-card .cc-wp-rule { color: var(--ui-faint); }
+/* B: inside the roll's fold, after its total */
+.twod12-type .twod12.chat.cc .cc-card .cc-wp-in { margin: 6px 0 0; padding: 5px 0 0; border-top: 1px solid var(--ui-border); }
+.twod12-type .twod12.chat.cc .cc-card .cc-wp-inh { margin: 0 0 3px; font: 600 12px/1.3 var(--ui-font-body); color: var(--ui-mute); }
+/* C: the row of words under the traits */
+.twod12-type .twod12.chat.cc .cc-card .cc-wp-bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 9px; padding: 3px 2px 4px 4px; border-bottom: 1px solid var(--ui-border); font: 400 12px/1.4 var(--ui-font-body); color: var(--ui-mute); }
+.twod12-type .twod12.chat.cc .cc-card .cc-wp-w { min-height: 0; width: auto; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font: inherit; line-height: inherit; color: var(--ui-faint); cursor: pointer; text-decoration: underline dotted transparent; text-underline-offset: 3px; }
+.twod12-type .twod12.chat.cc .cc-card .cc-wp-w.on { font-weight: 600; color: var(--ui-ink); }
+.twod12-type .twod12.chat.cc .cc-card .cc-wp-w.maybe { font-style: italic; color: var(--ui-mute); }
+.twod12-type .twod12.chat.cc .cc-card .cc-wp-w:hover, .twod12-type .twod12.chat.cc .cc-card .cc-wp-w:focus-visible, .twod12-type .twod12.chat.cc .cc-card .cc-wp-w[aria-expanded="true"] { text-decoration-color: currentColor; }
+.twod12-type .twod12.chat.cc .cc-card .cc-wp-tip { flex: none; width: 100%; box-sizing: border-box; margin: 2px 0 0; padding: 0 0 0 7px; border-left: 2px solid var(--ui-border); }
