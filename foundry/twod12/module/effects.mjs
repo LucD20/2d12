@@ -533,7 +533,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
     // v0.0.779 (the new Stacking, C10; book, Chapter 2: each keeps its own duration, the highest applies): an instance it has that covers the new one
     // (a value at least as high, ending no sooner): nothing is made; the ones the new one covers go; the others stay, each with its own clock. A
     // condition with a source from another source, or "Always replace": the new one replaces them.
-    const now = { value: value ?? 1, until: d.until, rounds: d.rounds }, same = olds.filter(keeps);
+    const now = { value: value ?? 1, until: d.until, rounds: d.rounds, ...(over?.duration?.lasts ?? {}) }, same = olds.filter(keeps);
     // v0.0.781: a tie renews (the new one replaces it, Guard and all), except a new linked one: an own instance as strong keeps it (t84)
     if (same.some(e => covers(instOf(e), now) && (extra.linkedTo || !covers(now, instOf(e))))) return;
     old = olds.filter(e => !keeps(e) || covers(now, instOf(e))).map(e => e.id);
@@ -739,36 +739,42 @@ async function createInlineActions(actor, item, effect, rulesIn = null) {
 
 /** The value a `grants` rule gives its Effect (effectValue: raiseTo / raiseBy an amount, or half the creature's level); undefined: none. */
 const grantValue = (r, actor) => (!r.effectValue ? undefined : r.effectValue.how === "halfLevel" ? Math.max(1, Math.ceil((Number(actor.system?.level) || 1) / 2)) : Math.max(1, Number(r.effectValue.amount) || 1));
-/** The rider effects (`grants` rules with an Effect, no moment, and its uuid) end with the parent effect. */
-export async function createRiders(actor, item, parent, origin, duration, rulesIn = null) {
-  const rules = rulesIn ?? itemRules(item.system, "effect");
-  for (const r of rules) {
-    if (r.ruleType !== "grants" || !r.effect?.uuid || r.moment) continue;
-    const cond = await fromUuid(r.effect.uuid).catch(() => null);
+/**
+ * v0.1.FX: how long an Effect another one brings lasts: as long as it. The same rounds; under a Fading one no clock of its own (its value would run
+ * down first and end it early): it leaves with it. `lasts`: that time in rounds, for createEffect to compare it with an instance the creature has.
+ */
+const linkedTime = d => (d?.until === "fading" ? { until: "", rounds: 1, lasts: { until: "rounds", rounds: d.rounds } } : d);
+/**
+ * The Effects an Effect brings ([{ rule, cond }]: a `grants` rule with no moment and what it names), which end with it. v0.0.779 (the new Stacking,
+ * C12): each parent brings its own (it was skipped when the creature had one: it lost it when the first parent ended); `raise`: "increase your
+ * Slowed value by 1" raises the instance that applies instead of making one. v0.1.FX: the extra round of an Echo is already in the parent's rounds.
+ */
+async function createChildren(actor, item, parent, origin, duration, list, { raise = false } = {}) {
+  const from = origin?.extraRounds ? { ...origin, extraRounds: 0 } : origin;
+  for (const { rule, cond } of list) {
     if (!cond || cond.uuid === item.uuid) continue;
-    const value = grantValue(r, actor);
-    // v0.0.779 (the new Stacking, C12): "increase your Slowed value by 1" raises the instance that applies; any other is made through createEffect
-    // (each keeps its own duration, tied to its parent)
-    const have = appliesOf(actor.effects.filter(x => x.getFlag(F, "effectUuid") === cond.uuid && !x.disabled && (!cond.system?.valueOptional || isValued(x))));
-    if (have && value !== undefined && r.effectValue?.how === "raiseBy" && sameSourceKeeps(cond.system, have, origin?.actorUuid)) {
+    const value = grantValue(rule, actor);
+    const have = raise && value !== undefined && rule.effectValue?.how === "raiseBy" ? appliesOf(actor.effects.filter(x => x.getFlag(F, "effectUuid") === cond.uuid && !x.disabled && (!cond.system?.valueOptional || isValued(x)))) : null;
+    if (have && sameSourceKeeps(cond.system, have, origin?.actorUuid)) {
       await setValued(have, (Number(have.getFlag(F, "value")) || 0) + value);
       continue;
     }
-    await createEffect(actor, cond, origin, { duration, ...(value !== undefined ? { value } : {}) }, { linkedTo: parent.id });
+    await createEffect(actor, cond, from, { duration: linkedTime(duration), ...(value !== undefined ? { value } : {}) }, { linkedTo: parent.id });
   }
 }
-
+/** The `grants` rules with no moment whose Effect passes `test`, each with what `find` answers for it. */
+const broughtBy = async (rules, test, find) => {
+  const out = [];
+  for (const rule of rules) if (rule.ruleType === "grants" && rule.effect && !rule.moment && test(rule.effect)) out.push({ rule, cond: await find(rule.effect) });
+  return out;
+};
+/** The rider effects (`grants` rules with an Effect, no moment, and its uuid) end with the parent effect. */
+export async function createRiders(actor, item, parent, origin, duration, rulesIn = null) {
+  await createChildren(actor, item, parent, origin, duration, await broughtBy(rulesIn ?? itemRules(item.system, "effect"), x => !!x.uuid, x => fromUuid(x.uuid).catch(() => null)), { raise: true });
+}
 /** Name-linked conditions (`grants` rules with an Effect by name only, no moment) end with the parent effect. */
 async function createLinked(actor, item, parent, origin, duration, rulesIn = null) {
-  const rules = rulesIn ?? itemRules(item.system, "effect");
-  for (const r of rules) {
-    if (r.ruleType !== "grants" || !r.effect || r.effect.uuid || !r.effect.name || r.moment) continue;
-    const linked = await conditionItem(r.effect.name);
-    if (!linked || linked.uuid === item.uuid) continue;
-    // v0.0.779 (the new Stacking, C12): each parent brings its own (it was skipped when the creature had one: it lost it when the first parent ended)
-    const value = grantValue(r, actor);
-    await createEffect(actor, linked, origin, { duration, ...(value !== undefined ? { value } : {}) }, { linkedTo: parent.id });
-  }
+  await createChildren(actor, item, parent, origin, duration, await broughtBy(rulesIn ?? itemRules(item.system, "effect"), x => !x.uuid && !!x.name, x => conditionItem(x.name)));
 }
 
 /** Apply effect items to target tokens (through the GM when the user does not own the target). */
@@ -1201,7 +1207,7 @@ export function amendData(item, fx, over = {}) {
   if (value !== undefined) value = capValue(value, s.maxValue);
   const d = { until: over.duration?.until ?? "", rounds: Math.max(1, Number(over.duration?.rounds) || 1) };
   if (d.until === "fading") { if (value === undefined) Object.assign(d, { until: "rounds", rounds: 1 }); else d.rounds = value; }
-  const timed = ends => { const e = { ...ends }; delete e.duration; if (d.until) e.duration = d.until === "rounds" ? { until: "rounds", rounds: d.rounds } : { until: d.until }; return normEnds(e); };
+  const timed = (ends, t = d) => { const e = { ...ends }; delete e.duration; if (t.until) e.duration = t.until === "rounds" ? { until: "rounds", rounds: t.rounds } : { until: t.until }; return normEnds(e); };
   const ends = timed(itemEnds(s)), k = x => `flags.${F}.${x}`, origin = String(fx.origin ?? "");
   const own = {
     name: value !== undefined ? `${item.name} ${value}` : withOriginName(chosen.label ? `${item.name} (${chosen.label})` : item.name, s, origin, fx.parent),
@@ -1210,7 +1216,8 @@ export function amendData(item, fx, over = {}) {
     [k("duration")]: { ...d }, [k("remaining")]: d.rounds, [k("ends")]: replaceWhole(ends), [k("rules")]: chosen.rules,
     [k("source.rules")]: chosen.rules, [k("source.ends")]: replaceWhole(ends), [k("hover")]: resolveHoverText({ ...s, rules: chosen.rules, ends }, origin)
   };
-  return { own, linked: e => ({ [k("duration")]: { ...d }, [k("remaining")]: d.rounds, [k("ends")]: replaceWhole(timed(effectEnds(e))) }) };
+  const ld = linkedTime(d);   // v0.1.FX: as createChildren gives it
+  return { own, linked: e => ({ [k("duration")]: { until: ld.until, rounds: ld.rounds }, [k("remaining")]: ld.rounds, [k("ends")]: replaceWhole(timed(effectEnds(e), ld)) }) };
 }
 export async function amendEffect(fx, item, over = {}) {
   const { own, linked } = amendData(item, fx, over);

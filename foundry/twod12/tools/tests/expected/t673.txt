@@ -1,0 +1,13 @@
+--- an Echo's extra round (2 rounds and 1 more)
+ok   the Effect: 3 rounds
+ok   the two it brings: 3 rounds too
+--- a Fading Effect of value 3
+ok   what it brings has no clock of its own
+ok   nor when the condition strip rewrites the parent (amendData)
+ok   both are there while it fades (its first countdown is at the end of the Orc's next turn)
+ok   and leave with it
+--- one the creature already has, longer than the Effect that brings another
+ok   its own 5 rounds stay
+--- "increase its Slowed by 1" (raiseBy, by uuid only, as before)
+ok   one Slowed, 2
+VERDICT auto-pass (8 ok, 0 failed, 0 for Lucas's eyes)
