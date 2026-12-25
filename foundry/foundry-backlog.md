@@ -16,7 +16,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.991: `hud.mjs redrawAfterSlide`)** The HUD's Distance colors didn't follow a move.
 - [x] **(v0.0.991: `pcsheet.mjs handMenuModel`)** A click on the weapon in the HUD names its properties; "Both hands".
 - [x] **(v0.0.991: `moment.mjs neverRolls`)** The Reactions message showed up after his next Action. It was Rebuke's, from the same orc turn as Stone Blood: Trip's card was taken for its roll.
-- [ ] **Shield of Faith on an Action with several targets asks once for each creature hit.** Lucas: "we should likely make it trigger once and you choose who you are using it on". Each target's damage opens its own window (`damage.mjs applyToActor`), so the others aren't known yet. Needs one window for all of an Action's targets, for every Interrupt on damage: the engine and the window's look, so his yes and a mockup first.
+- [ ] **Shield of Faith on an Action with several targets asks once for each creature hit.** Lucas: "we should likely make it trigger once and you choose who you are using it on". Each target's damage opens its own window (`damage.mjs applyToActor`), so the others aren't known yet. Mockup made (2026-12-25): `mockups/reaction-one-window/`, design A (rows) recommended; waiting for his choice. The engine work is in its README.
 - [ ] **A drag that doesn't go around Durgan** ("if I place it anywhere else, it does"): his picture didn't arrive. An ally's space may be crossed for 1 more, and the route takes the cheapest way, so it may be right. Needs the picture, or who moved, from where to where.
 
 ## LUCAS'S PLAYTEST NOTES (2026-12-24; v0.0.969, `pack-playtest-fixes`; not tried in Foundry)

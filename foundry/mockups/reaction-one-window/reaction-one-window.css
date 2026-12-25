@@ -1,0 +1,68 @@
+/* One Reactions window for an Action with several targets (mockup reaction-one-window). Layout and --ui-* tokens only; both looks share it.
+   1. hud.css: the pick bar's creature rows (R7) also inside a waiting Reaction's block: the same rules, one more scope. */
+.twod12-hud .h3-si.rxg .rxp.lb-cl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; }
+.twod12-hud .h3-si.rxg .rxp.lb-cl.nonames { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.twod12-hud .h3-si.rxg button.lb-cr {
+  height: 22px;
+  min-height: 22px;
+  width: auto;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0 2px 0 1px;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--ui-hairline);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ui-ink);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  overflow: hidden;
+  font: 600 12px/15px var(--ui-font-body);
+  text-align: left;
+  white-space: nowrap;
+}
+.twod12-hud .h3-si.rxg button.lb-cr.two { height: 28px; min-height: 28px; }
+.twod12-hud .h3-si.rxg button.lb-cr img { width: 20px; height: 20px; flex: none; display: block; object-fit: cover; box-sizing: border-box; border: 1px solid var(--ui-btn-secondary-border); }
+.twod12-hud .h3-si.rxg button.lb-cr .n { flex: none; min-width: 7px; font: 700 12px/15px var(--ui-font-body); color: var(--ui-gold); }
+.twod12-hud .h3-si.rxg button.lb-cr .tx { display: flex; flex-direction: column; min-width: 0; }
+.twod12-hud .h3-si.rxg button.lb-cr .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.twod12-hud .h3-si.rxg button.lb-cr .why { font: 400 10.5px/12px var(--ui-font-body); color: var(--ui-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.twod12-hud .h3-si.rxg button.lb-cr:hover,
+.twod12-hud .h3-si.rxg button.lb-cr:focus-visible,
+.twod12-hud .h3-si.rxg button.lb-cr.hover { outline: 2px solid var(--ui-btn-primary-bg); outline-offset: -2px; background: var(--ui-hover); color: var(--ui-ink); font-weight: 600; }
+.twod12-hud .h3-si.rxg button.lb-cr.on { border-bottom-color: var(--ui-rule-gold); }
+.twod12-hud .h3-si.rxg button.lb-cr.on img { outline: 2px solid var(--ui-rule-gold); outline-offset: 0; border-color: var(--ui-rule-gold); }
+.twod12-hud .h3-si.rxg button.lb-cr.on .nm { color: var(--ui-gold); }
+.twod12-hud .h3-si.rxg button.lb-cr:disabled,
+.twod12-hud .h3-si.rxg button.lb-cr:disabled:hover { background: transparent; border-color: var(--ui-hairline); outline: 0; color: var(--ui-ink); cursor: default; }
+.twod12-hud .h3-si.rxg button.lb-cr:disabled :is(img, .n) { opacity: .45; }
+.twod12-hud .h3-si.rxg button.lb-cr:disabled .nm { color: var(--ui-faint); }
+.twod12-hud .h3-si.rxg .rxp.lb-cl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; }
+.twod12-hud .h3-si.rxg .rxp.lb-cl > button.lb-cr { width: 100%; margin: 0; text-align: left; }
+.twod12-hud .h3-si.rxg button.lb-cr.no .nm { text-decoration: line-through; }
+.twod12-hud .h3-si.rxg .rxl-n > b { flex: 0 1 auto; }
+.twod12-hud .h3-si.rxg .rxc { flex: 1; min-width: 0; font: 400 12px/15px var(--ui-font-body); color: var(--ui-mute); }
+.twod12-hud .h3-si.rxg .rxbs { display: flex; flex-wrap: wrap; gap: 4px; }
+/* 2. stack.css: a Reaction with a choice of targets is the "Pick one" group; its buttons are the targets, two a row. The base lists each creature. */
+.twod12.chat.rx2 .rx-chs.rx-crs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.twod12.chat.rx2 button.rx-ch.rx-cr { display: flex; align-items: center; gap: 5px; padding: 0 5px; text-align: left; }
+.twod12.chat.rx2 button.rx-ch.rx-cr .rx-cn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.twod12.chat.rx2 button.rx-ch.rx-cr .rx-dm { flex: none; font-weight: 400; color: var(--ui-mute); }
+.twod12.chat.rx2 button.rx-ch.rx-cr:disabled { cursor: default; background: transparent; border-style: dashed; color: var(--ui-faint); }
+.twod12.chat.rx2 button.rx-ch.rx-cr:disabled { grid-column: 1 / -1; }
+.twod12.chat.rx2 button.rx-ch.rx-cr:disabled .rx-cn { text-decoration: line-through; }
+.twod12.chat.rx2 button.rx-ch.rx-cr:disabled .rx-av { opacity: .45; }
+.twod12.chat.rx2 .rx-dl .rx-ctl button.rx-ch { flex: none; height: 26px; }
+.twod12.chat.rx2 .rx-it.rx-base.rx-multi { flex-wrap: wrap; row-gap: 3px; }
+.twod12.chat.rx2 .rx-it.rx-base .rx-bt { flex: none; width: 100%; display: flex; align-items: center; gap: 6px; padding-left: 9px; box-sizing: border-box; }
+.twod12.chat.rx2 .rx-it.rx-base .rx-bt .rx-btn { flex: 1; min-width: 0; }
+/* 3. cards-chat.css: the report's last step has one line a creature. */
+.twod12.chat.rxr .rxr-fin .rxr-l1 + .rxr-l1 { margin-top: 1px; }
+/* Classic: paint only (look-classic.css): the rows as it paints the pick bar's. */
+html.look-classic .twod12-hud .h3-si.rxg button:is(.lb-cr, .lb-corner, .lk, .lb-you) { background: transparent; border-color: transparent; border-bottom-color: var(--ui-hairline); box-shadow: none; color: var(--ui-ink); border-style: solid; }
+html.look-classic .twod12-hud .h3-si.rxg button:is(.lb-cr, .lb-corner).on { background: var(--clr-row-on); border-bottom-color: var(--cl-brz-hi); box-shadow: inset 3px 0 0 var(--cl-brz-hi); }
+html.look-classic .twod12-hud .h3-si.rxg button:is(.lb-cr, .lb-corner):is(:hover, .hover, :focus-visible) { outline: 2px solid var(--cl-brz-hi); }
+html.look-classic .twod12-hud .h3-si.rxg button.lb-cr img { border-color: var(--cl-brz); border-radius: 50%; }
