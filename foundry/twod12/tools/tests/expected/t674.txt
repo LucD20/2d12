@@ -1,0 +1,5 @@
+ok   two Slowed and the wound are on it
+ok   it regained 2 (the higher Slowed, 2; the wound nothing)
+ok   both Slowed are gone
+ok   the wound, which took nothing, is still there
+VERDICT auto-pass (4 ok, 0 failed, 0 for Lucas's eyes)
