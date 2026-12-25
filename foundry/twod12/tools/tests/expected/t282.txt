@@ -6,9 +6,9 @@ the current weapon's hand Banes leave the shared rows: true
 one weapon: one Roll: true | CSS: every line one line: false
 no Which weapon? window with two held: true | the other's Roll runs it again with that weapon at once: true
 --- the hand menu
-Longsword (main hand) [Two-handed, held in one hand: 3 Banes on its Strikes.]: Hold with both hands = Regrip 1 AP STRUCK (Your off hand holds the Dagger); Drop the Dagger, then hold with both hands = Release, Regrip 1 AP; Swap hands with the Dagger = Regrip 1 AP || Change to the Arming Sword = Interact 1 AP; Drop the Dagger, then change to the Greatsword = Release, Interact 1 AP || Stow = Interact 1 AP; Drop = Release 0 AP
-Dagger (off hand): Swap hands with the Longsword = Regrip free || Change to the Arming Sword = Interact free; Drop the Longsword, then change to the Greatsword = Release, Interact free || Stow = Interact free; Drop = Release free
-Free hand (off hand): Drop the Arming Sword, then draw the Greatsword = Release, Interact 1 AP STRUCK (No AP left)
+Longsword (Main hand) [Two-handed, held in one hand: 3 Banes on its Strikes.]: Hold with both hands = Regrip 1 AP STRUCK (Your off hand holds the Dagger); Drop the Dagger, then hold with both hands = Release, Regrip 1 AP; Swap hands with the Dagger = Regrip 1 AP || Change to the Arming Sword = Interact 1 AP; Drop the Dagger, then change to the Greatsword = Release, Interact 1 AP || Stow = Interact 1 AP; Drop = Release 0 AP
+Dagger (Off hand): Swap hands with the Longsword = Regrip free || Change to the Arming Sword = Interact free; Drop the Longsword, then change to the Greatsword = Release, Interact free || Stow = Interact free; Drop = Release free
+Free hand (Off hand): Drop the Arming Sword, then draw the Greatsword = Release, Interact 1 AP STRUCK (No AP left)
 a one-handed weapon has no "both hands" row: true
 the HUD opens it above the tile: true | the macro bar's look: false
 --- the card's weapon requirement

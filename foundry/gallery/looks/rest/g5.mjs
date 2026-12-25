@@ -27,6 +27,16 @@ surface("tools", "Tools drawer, the GM's: two overlays on", `<aside id="twod12-t
   try { HP.hpHud({ document: { actor } }, hud); SP.groupPalette({ document: { actor } }, hud); } catch (e) { console.error(e); }
 }
 
+// v0.0.992: the strip beside the token once a condition is on (condstrip.mjs stripHtml): Hindered corrected, Provoked's source asked, Prone opened again
+{
+  const CS = await import("../../../twod12/module/condstrip.mjs");
+  const HIN = { hasValue: true, valueOptional: true, ends: {}, rules: [{ id: "r1", ruleType: "stats", stat: "speed", amount: "floor(speed/2)", countsAs: "setTo", when: [{ not: "cause:valued" }] }, { id: "r2", ruleType: "stats", stat: "speed", amount: -1, countsAs: "increase", timesValue: true, minimum: 1, when: ["cause:valued"] }] };
+  const PRO = { hasValue: true, ends: {}, rules: [{ id: "r1", ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1, timesValue: true }, when: [{ not: "action:targets:origin" }] }] };
+  const creatures = [["Orc Warrior", IMG.orc], ["Ogre Chieftain", IMG.ogre, true], ["Durgan", IMG.durgan], ["Aveline", IMG.aveline]].map(([name, img, hideName], i) => ({ id: `t${i}`, uuid: `A${i}`, name, img, num: i + 1, hideName }));
+  const st = (sys, o) => CS.freshState(sys, o), strip = m => `<div class="twod12 twod12-ac ac-after mk-static">${CS.stripHtml({ who: "Sylwen", creatures, ...m })}</div>`;
+  surface("condstrip", "The strip beside the token: a condition that is on, one whose source is asked first, one opened again with Shift", `<div class="mk-row">${strip({ name: "Hindered", sys: HIN, st: st(HIN, { valued: true, value: 2, dur: "eot" }), speed: 4 })}${strip({ name: "Provoked", sys: PRO, st: st(PRO), ask: "origin" })}${strip({ name: "Provoked", sys: PRO, st: st(PRO, { value: 2, dur: "rounds", rounds: 1, origin: "A0" }), edit: true })}</div>`);
+}
+
 // the Effects tray: its icons (markup copied from effects.mjs renderPanel) and the hover card of one (dockTipHtml)
 {
   const ic = (id, extra = "", cls = "") => `<div class="fx-icon${cls}" data-effect-id="${id}" aria-label="${id}">${condPicHtml(`${C}${id}.svg`)}${extra}</div>`;

@@ -572,11 +572,13 @@ export function turnIndex(turns, tokenUuid, actorUuid) {
   return k < 0 ? 999 : k;
 }
 /** A row of the stack from a Reaction found by collectTriggered. */
+/** Pure (v0.0.991): a Reaction that rolls nothing and gives no attack to make (Rebuke): no later card is its result. */
+export const neverRolls = item => { const vs = item?.system?.versions ?? []; return vs.length > 0 && vs.every(v => v.noTiers && !(v.fx?.all ?? []).length && !/@(?:Use|Effect)\[/.test(`${v.effects ?? ""} ${v.after ?? ""}`)); };
 function rowState(r, i, ev) {
   const f = faceOf({ actor: r.actor, token: r.token }) ?? {}, tf = faceOf(r.target) ?? {};
   return {
     i, moment: r.moment, actorUuid: r.actor.uuid, name: f.name ?? r.actor.name, img: f.img ?? "", ini: f.ini ?? initials(r.actor.name), disp: f.disp ?? 0, tokenUuid: f.uuid ?? "",
-    itemId: r.item.id, itemName: r.item.name, trigger: String(r.item.system.triggerText ?? ""), kind: r.kind, role: r.role ?? "other", fall: !!r.fall,
+    itemId: r.item.id, itemName: r.item.name, trigger: String(r.item.system.triggerText ?? ""), kind: r.kind, role: r.role ?? "other", fall: !!r.fall, noRoll: neverRolls(r.item),
     ap: Math.min(...(r.item.system.versions ?? [{ ap: 0 }]).map(v => Number(v.ap) || 0)),
     sourceUuid: (r.ev ?? ev).user?.token?.document?.uuid ?? (r.ev ?? ev).user?.actor?.uuid ?? "",   // v0.0.409: the triggering creature (Shield of Faith's Provoked)
     targetUuid: r.target.token?.document?.uuid ?? r.target.actor.uuid, targetActorUuid: r.target.actor?.uuid ?? "", targetName: cleanName(r.target.token?.name ?? r.target.actor.name), targetImg: tf.img ?? "", targetDisp: tf.disp ?? 0,
@@ -816,7 +818,7 @@ export function lateTier(st, card, now = Date.now()) {
   if (!tier && !(a.results ?? []).some(x => x.tier)) return [];
   const hits = [];
   for (const r of st.rows) {
-    if (r.state !== "use" || r.role !== "attack" || r.out?.spent || r.out?.tier || r.actorUuid !== a.actorUuid) continue;
+    if (r.state !== "use" || r.role !== "attack" || r.noRoll || r.out?.spent || r.out?.tier || r.actorUuid !== a.actorUuid) continue;
     const row = (a.results ?? []).find(x => x.uuid === r.targetUuid);
     hits.push({ r, tier: Number(row?.tier ?? tier) || 0, crit: !!(row?.crit ?? a.crit) });
     break;   // one card answers one slab

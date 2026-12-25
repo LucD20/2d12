@@ -66,4 +66,7 @@ await PW.pickConfirm({ title: "Smite: not enough AP", tone: "warn", confirm: "Us
 await PW.pickConfirm({ title: "Rest: Durgan", confirm: "Rest", text: "Complete a Rest, a day (24 hours) in a safe place?", note: "You remove all your damage, regain all your Rally Points and roll a Body Check and a Mind Check for your Wounds. Includes a Sleep." });
 delete globalThis.__twod12Pick;
 try { surface("asks", "The compact windows of one question: lists, two columns, the end of an encounter, a rule override, a confirmation", asks.map(o => win(o.title, `twod12 classwin pickwin pw-ask${o.tone === "warn" ? " pw-warn" : ""}`, `<div class="cw">${PW.pickWindowHtml(o.model())}</div>`, { w: o.width })).join('<div style="height:12px"></div>')); } catch (e) { console.error(e); surface("asks", "the compact windows: did not draw", `<pre class="mk-err">${e.stack}</pre>`); }
+// v0.0.992: Lingering's window, every choice a button
+{ const CN = await import("../../../twod12/module/conditions.mjs"), m = CN.bleedModel({ dmg: "1d6", pool: "", sub: "Fi", attrs: ["body", "instinct"], dc: 13 }, "Sylwen");
+  surface("lingering", "Lingering's window: what it does as the sentence, every choice a button", win(m.name, "twod12 classwin pickwin pw-ask", `<div class="cw">${PW.pickWindowHtml(m)}</div>`, { w: 380 })); }
 await ready();

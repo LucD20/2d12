@@ -21,10 +21,10 @@ ok   Hindered 2 (Fading) counts its value down
 ok   Hindered with no value can't fade: 1 round
 ok   a card's words: the button has the value
 ok   a Reaction to being Hindered sees both
---- 5. the condition window
+--- 5. the condition strip
 ok   no value until it is chosen
 ok   chosen: its value
-ok   its sentence: the number shows only with the value
+ok   its strip: None is chosen, then the value
 ok   Vulnerable is as it was
 --- 6. the rules, their words, the editor
     Every Speed becomes floor(speed÷2), while it has no value.

@@ -539,7 +539,7 @@ async function handsOf(actor) {
     const { weaponWhere } = await import("./loadout.mjs");
     const held = actor.itemTypes.weapon.map(w => ({ w, at: weaponWhere(w) })).filter(x => x.at === "2h" || x.at === "1h");
     if (!held.length) return { text: "empty", btn: "Draw" };
-    return { text: held.map(x => x.w.name).join(", "), note: held.some(x => x.at === "2h") ? "(both hands)" : "", btn: "Regrip" };
+    return { text: held.map(x => x.w.name).join(", "), note: held.some(x => x.at === "2h") ? "(Both hands)" : "", btn: "Regrip" };
   } catch (e) { return null; }
 }
 
@@ -923,7 +923,7 @@ async function handMenu(actor, tile) {
   const rowHtml = r => `<button type="button" class="hm-row${r.off ? " off" : ""}"${r.key && !r.off ? ` data-k="${esc(r.key)}"` : " disabled"}><span class="hm-l">${esc(r.label)}${r.off && r.why ? `<small>${esc(r.why)}</small>` : ""}</span><span class="hm-c">${esc(r.act)} <b>${esc(r.cost)}</b></span></button>`;
   const div = document.createElement("div");
   div.className = "hud-hmenu"; div.setAttribute("role", "menu");
-  div.innerHTML = `<div class="hm-h"><b>${esc(m.title)}</b> <small>${esc(m.sub)}</small>${m.warn ? `<span class="hm-w">${esc(m.warn)}</span>` : ""}</div>${m.groups.map(g => `<div class="hm-g">${g.map(rowHtml).join("")}</div>`).join("")}`;
+  div.innerHTML = `<div class="hm-h"><b>${esc(m.title)}</b> <small>${esc(m.sub)}</small>${m.warn ? `<span class="hm-w">${esc(m.warn)}</span>` : ""}</div>${m.props?.length ? `<div class="hm-p">${m.props.map(p => `<a role="button" tabindex="0" data-cc-book="${esc(p.ref)}">${esc(p.word)}</a>`).join("")}</div>` : ""}${m.groups.map(g => `<div class="hm-g">${g.map(rowHtml).join("")}</div>`).join("")}`;
   root.append(div);
   syncPopClass();
   tile.classList.add("on");
@@ -1345,6 +1345,14 @@ export function rangeMoveRedraws(id, change, { selfIds = [], targetIds = [], act
   return actorMine || selfIds.includes(id) || targetIds.includes(id);
 }
 
+/** v0.0.991 (Lucas: "Token HUD distance colors dont auto-update on move"): while a token slides, Foundry's document holds the place it is drawn at,
+ *  so the redraw 150 ms after the move counted from the middle of the way. Drawn once more when the slide is over. */
+export async function redrawAfterSlide(token, draw = renderHud) {
+  try { const slide = token?.movementAnimationPromise; if (!slide) return false; await slide; } catch (e) { /* cut short: it stands somewhere, count from there */ }
+  draw();
+  return true;
+}
+
 export function registerHud() {
   Hooks.once("ready", () => renderHud());
   installNameLinks();   // v0.0.592 (R8): a creature's name pings its token, an Action's name opens its card
@@ -1362,7 +1370,7 @@ export function registerHud() {
   Hooks.on("updateToken", (doc, ch) => {
     if (!st.actorUuid) return;
     const selfIds = (globalThis.canvas?.tokens?.controlled ?? []).map(t => t.id), targetIds = [...(game.user?.targets ?? [])].map(t => t.id);
-    if (rangeMoveRedraws(doc?.id, ch, { selfIds, targetIds, actorMine: doc?.actor?.uuid === st.actorUuid })) renderHud();
+    if (rangeMoveRedraws(doc?.id, ch, { selfIds, targetIds, actorMine: doc?.actor?.uuid === st.actorUuid })) { renderHud(); redrawAfterSlide(doc.object); }
   });   // v0.0.517: the Hiding entry's Add follows your targets   // v0.0.512: the Charge's Basic Attack waits in Situational
   for (const h of ["createItem", "updateItem", "deleteItem"]) Hooks.on(h, i => { if (mine(i.parent)) renderHud(); });
   Hooks.on("renderHotbar", app => {

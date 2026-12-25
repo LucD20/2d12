@@ -191,26 +191,42 @@
      "rev": 2
     },
     {
-     "id": "n957-hindered-x",
-     "v": "v0.0.957",
-     "title": "Hindered with a value",
-     "setup": "The same fight, the **Orc Warrior** (Speed 5) selected, its Token HUD open.",
+     "id": "n992-condition-strip",
+     "v": "v0.0.992",
+     "title": "A condition in one click",
+     "setup": "The same fight, the **Orc Warrior** (Speed 5) selected, its Token HUD open. Do it in Modern, then look once in Classic.",
      "steps": [
       {
        "do": "Click Hindered in the Token HUD's conditions.",
-       "expect": "The window says \"with no value\" and shows no number."
+       "expect": "The orc is Hindered at once. A strip opens beside its token, not over the palette, and says its Speed."
       },
       {
-       "do": "Choose \"with the value\".",
-       "expect": "A number appears next to it, and the line at the bottom reads Hindered 1."
+       "do": "Press 2, then EoT, then click the map.",
+       "expect": "The orc has Hindered 2 (EoT) and Speed 3. The strip closes on that click only."
       },
       {
-       "do": "Set it to 2 and press Apply.",
-       "expect": "The orc has Hindered 2 and its Speed is 3."
+       "do": "Click Provoked, then **Aveline**'s token on the map.",
+       "expect": "The strip asked by whom, with the same numbers on the tokens. Her token isn't selected."
+      },
+      {
+       "do": "Press Undo.",
+       "expect": "Provoked is gone."
+      },
+      {
+       "do": "Click Dazed and press 2, during a fight.",
+       "expect": "Nothing is taken before the 2; then the orc loses 2 AP once."
+      },
+      {
+       "do": "Shift+click Hindered.",
+       "expect": "The strip opens again with Remove and Close."
+      },
+      {
+       "do": "Click Lingering.",
+       "expect": "A window with every choice a button; its sentence follows them."
       }
      ],
-     "do": "The same fight, the **Orc Warrior** (Speed 5) selected, its Token HUD open. Click Hindered in the Token HUD's conditions. Choose \"with the value\". Set it to 2 and press Apply.",
-     "expect": "The window says \"with no value\" and shows no number. A number appears next to it, and the line at the bottom reads Hindered 1. The orc has Hindered 2 and its Speed is 3.",
+     "do": "The same fight, the **Orc Warrior** (Speed 5) selected, its Token HUD open. Do it in Modern, then look once in Classic. Click Hindered in the Token HUD's conditions. Press 2, then EoT, then click the map. Click Provoked, then **Aveline**'s token on the map. Press Undo. Click Dazed and press 2, during a fight. Shift+click Hindered. Click Lingering.",
+     "expect": "The orc is Hindered at once. A strip opens beside its token, not over the palette, and says its Speed. The orc has Hindered 2 (EoT) and Speed 3. The strip closes on that click only. The strip asked by whom, with the same numbers on the tokens. Her token isn't selected. Provoked is gone. Nothing is taken before the 2; then the orc loses 2 AP once. The strip opens again with Remove and Close. A window with every choice a button; its sentence follows them.",
      "rev": 1
     },
     {
@@ -422,11 +438,19 @@
       {
        "do": "Look at the target's card.",
        "expect": "It shows the squares and no \"Out of reach\"."
+      },
+      {
+       "do": "Drag Sylwen from 5 squares to 10 in one move and touch nothing else.",
+       "expect": "The colors change when the token arrives."
+      },
+      {
+       "do": "Click her bow at the bottom of the HUD.",
+       "expect": "Its properties under its name; a click on one opens its rule."
       }
      ],
-     "do": "The same fight. Open **Sylwen (level 1)**'s HUD, her bow in hand, and target an **Orc Warrior**. Move Sylwen 5 squares from it, then 10, then 20. Look at her bow Actions each time. Look at the target's card.",
-     "expect": "Their Distance (6 / 12 / 18) is green at 5, yellow at 10 and dull red at 20. It shows the squares and no \"Out of reach\".",
-     "rev": 1
+     "do": "The same fight. Open **Sylwen (level 1)**'s HUD, her bow in hand, and target an **Orc Warrior**. Move Sylwen 5 squares from it, then 10, then 20. Look at her bow Actions each time. Look at the target's card. Drag Sylwen from 5 squares to 10 in one move and touch nothing else. Click her bow at the bottom of the HUD.",
+     "expect": "Their Distance (6 / 12 / 18) is green at 5, yellow at 10 and dull red at 20. It shows the squares and no \"Out of reach\". The colors change when the token arrives. Its properties under its name; a click on one opens its rule.",
+     "rev": 2
     }
    ],
    "setup": "A fight in the Modern look: **Aveline (level 1)**, **Durgan (level 1)**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**. The first tests use this combat; a later test that names other creatures has its own Stage."

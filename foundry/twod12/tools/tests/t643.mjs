@@ -47,12 +47,12 @@ check("a card's words: the button has the value", btn("Hindered 2 (EoT).").start
 const v = FX.gainView(H, { value: 2 }), n = FX.gainView(H, null);
 check("a Reaction to being Hindered sees both", v.name === "Hindered 2" && v.condition("hindered") === 2 && n.name === "Hindered" && n.condition("hindered") === true, [v.name, n.name]);
 
-console.log("--- 5. the condition window");
+console.log("--- 5. the condition strip");
 const ch = C.condChoices(H.system), st = { value: 2, dur: "eot", rounds: 1 };
 check("no value until it is chosen", ch.valued && ch.optional && !("value" in C.overOf(st, ch)) && C.condShort("Hindered", st, ch) === "Hindered (EoT)", C.condShort("Hindered", st, ch));
 check("chosen: its value", C.overOf({ ...st, valued: true }, ch).value === 2 && C.condShort("Hindered", { ...st, valued: true }, ch) === "Hindered 2 (EoT)", C.condShort("Hindered", { ...st, valued: true }, ch));
-const html = s => C.condModel(H, s, "Brakka").sections[0].html;
-check("its sentence: the number shows only with the value", /cw-val" hidden/.test(html(st)) && !/cw-val" hidden/.test(html({ ...st, valued: true })));
+const { stripHtml, stateAfter } = await K.mod("condstrip"), strip = s => stripHtml({ name: "Hindered", sys: H.system, st: s, who: "Brakka" });
+check("its strip: None is chosen, then the value", /data-v="0" aria-pressed="true">None/.test(strip({ ...st, valued: false })) && /data-v="2" aria-pressed="true"/.test(strip({ ...st, valued: true })) && stateAfter({ ...st, valued: true, dur: "fading" }, "value", "0").dur === "own");
 const vu = C.condChoices(K.item("Vulnerable", "conditions").system);
 check("Vulnerable is as it was", !vu.optional && C.overOf(st, vu).value === 2);
 

@@ -43,7 +43,10 @@ const deepClone = o => (o === undefined ? undefined : JSON.parse(JSON.stringify(
 const getProperty = (o, p) => String(p).split(".").reduce((x, k) => (x == null ? undefined : x[k]), o);
 const hasProperty = (o, p) => { let x = o; for (const k of String(p).split(".")) { if (x == null || !(k in Object(x))) return false; x = x[k]; } return true; };
 function setProperty(o, p, v) { const ks = String(p).split("."); let x = o; for (const k of ks.slice(0, -1)) { if (x[k] == null || typeof x[k] !== "object") x[k] = {}; x = x[k]; } x[ks.at(-1)] = v; return true; }
-const isPlain = v => v && typeof v === "object" && !Array.isArray(v) && !(v instanceof Set);
+/** v0.0.992: V14's operators of an update: a key taken out, an object replaced whole (util.mjs unset, fxrules.mjs replaceWhole). */
+class ForcedDeletion {}
+class ForcedReplacement { static create(v) { return Object.assign(new ForcedReplacement(), { v }); } }
+const isPlain = v => v && typeof v === "object" && !Array.isArray(v) && !(v instanceof Set) && !(v instanceof ForcedDeletion) && !(v instanceof ForcedReplacement);
 function expandObject(o) { const out = {}; for (const [k, v] of Object.entries(o ?? {})) setProperty(out, k, isPlain(v) ? expandObject(v) : v); return out; }
 function flattenObject(o, pre = "") { const out = {}; for (const [k, v] of Object.entries(o ?? {})) { if (isPlain(v) && Object.keys(v).length) Object.assign(out, flattenObject(v, `${pre}${k}.`)); else out[`${pre}${k}`] = v; } return out; }
 /** Foundry's mergeObject, the part the system uses: deep, "-=key" deletes, in place unless inplace: false. */
@@ -51,6 +54,8 @@ function mergeObject(a, b, { inplace = true, insertKeys = true, overwrite = true
   const t = inplace ? a : deepClone(a);
   for (const [k, v] of Object.entries(expandObject(b ?? {}))) {
     if (k.startsWith("-=")) { delete t[k.slice(2)]; continue; }
+    if (v instanceof ForcedDeletion) { delete t[k]; continue; }
+    if (v instanceof ForcedReplacement) { t[k] = deepClone(v.v); continue; }
     if (isPlain(v) && isPlain(t[k])) mergeObject(t[k], v, { inplace: true, insertKeys, overwrite });
     else if (k in t ? overwrite : insertKeys) t[k] = v;
   }
@@ -324,7 +329,7 @@ function installGlobals() {
     utils: { deepClone, duplicate: deepClone, getProperty, hasProperty, setProperty, mergeObject, expandObject, flattenObject, randomID, escapeHTML, debounce: f => f, debouncedReload: () => {}, isEmpty: o => o == null || (typeof o === "object" && !Object.keys(o).length),
       getRoute: p => p, fromUuidSync: u => world.byUuid.get(u) ?? null, parseUuid: u => ({ uuid: u, id: String(u).split(".").at(-1) }), objectsEqual: (a, b) => JSON.stringify(a) === JSON.stringify(b), isNewerVersion: (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }) > 0 },
     abstract: loose({ TypeDataModel, DataModel: TypeDataModel }),
-    data: loose({ fields: loose({ SchemaField, NumberField, StringField, BooleanField, ArrayField, SetField, HTMLField, ObjectField, AnyField, ColorField }) }),
+    data: loose({ operators: { ForcedDeletion, ForcedReplacement }, fields: loose({ SchemaField, NumberField, StringField, BooleanField, ArrayField, SetField, HTMLField, ObjectField, AnyField, ColorField }) }),
     applications: loose({ api: loose({ HandlebarsApplicationMixin: mixin, DialogV2: { confirm: async () => true, prompt: async () => null, wait: async () => null } }), instances: new Map(),
       ux: loose({ TextEditor: { implementation: { enrichHTML, getDragEventData: () => ({}) } } }), handlebars: { renderTemplate: async () => "", loadTemplates: async () => {} } })
   });

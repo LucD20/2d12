@@ -117,14 +117,22 @@ Do: Have Tirza use Lay a Hex on the ogre.
 Expect: The mark's seal shows Tirza filling its ring.
 Rev: 2
 
-### n957-hindered-x · v0.0.957 · Hindered with a value
-Setup: The same fight, the **Orc Warrior** (Speed 5) selected, its Token HUD open.
+### n992-condition-strip · v0.0.992 · A condition in one click
+Setup: The same fight, the **Orc Warrior** (Speed 5) selected, its Token HUD open. Do it in Modern, then look once in Classic.
 Do: Click Hindered in the Token HUD's conditions.
-Expect: The window says "with no value" and shows no number.
-Do: Choose "with the value".
-Expect: A number appears next to it, and the line at the bottom reads Hindered 1.
-Do: Set it to 2 and press Apply.
-Expect: The orc has Hindered 2 and its Speed is 3.
+Expect: The orc is Hindered at once. A strip opens beside its token, not over the palette, and says its Speed.
+Do: Press 2, then EoT, then click the map.
+Expect: The orc has Hindered 2 (EoT) and Speed 3. The strip closes on that click only.
+Do: Click Provoked, then **Aveline**'s token on the map.
+Expect: The strip asked by whom, with the same numbers on the tokens. Her token isn't selected.
+Do: Press Undo.
+Expect: Provoked is gone.
+Do: Click Dazed and press 2, during a fight.
+Expect: Nothing is taken before the 2; then the orc loses 2 AP once.
+Do: Shift+click Hindered.
+Expect: The strip opens again with Remove and Close.
+Do: Click Lingering.
+Expect: A window with every choice a button; its sentence follows them.
 
 ### n941-order-tabs · v0.0.941 · Which tab opens
 Setup: Turn order "In the HUD", during a fight. Select **Aveline** with no target and open the Order tab.
@@ -212,6 +220,11 @@ Do: Move Sylwen 5 squares from it, then 10, then 20. Look at her bow Actions eac
 Expect: Their Distance (6 / 12 / 18) is green at 5, yellow at 10 and dull red at 20.
 Do: Look at the target's card.
 Expect: It shows the squares and no "Out of reach".
+Do: Drag Sylwen from 5 squares to 10 in one move and touch nothing else.
+Expect: The colors change when the token arrives.
+Do: Click her bow at the bottom of the HUD.
+Expect: Its properties under its name; a click on one opens its rule.
+Rev: 2
 
 ## Run 3: The hex and the free square
 Setup: A scene with a Difficult Terrain region at least 2 squares deep. On it: **Tirza (level 1)**, **Sylwen (level 1)** and an **Ash Acolyte**. Start the combat.

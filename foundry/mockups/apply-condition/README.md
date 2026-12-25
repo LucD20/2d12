@@ -1,5 +1,7 @@
 # Mockup: apply a condition from the Token HUD
 
+**Built (v0.0.992): C** (Lucas, 2026-12-25: "C, with the count down not having second, it disappears if you click anywhere else"), with A's window for Lingering. Dazed asks its value first (it takes AP at once). Not built: the number keys and several tokens at once.
+
 A mockup. Nothing in `foundry/twod12` changes. Open `index.html` (one file, no outside request). Rebuild: `node foundry/mockups/apply-condition/build.mjs`.
 
 ## The request

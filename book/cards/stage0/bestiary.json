@@ -155,13 +155,13 @@
     },
     {
      "label": "Effect",
-     "text": "The orc Advances up to 2 toward the target, then makes a Basic attack against it with 1 Bane."
+     "text": "The orc Advances up to 2 toward the target, then makes a [Melee] Basic attack against it with 1 Bane."
     }
    ],
    "foundry": {
     "img": "icons/svg/blood.svg",
     "automation": "gold",
-    "automationNote": "offered by itself (the moment 'you take damage': Vigor damage, while Bloodied, the blow that Bloodies it counting; the triggering creature within 2 squares); Use: the Advance button, then the Basic attack with 1 Bane (the button takes the Basic attack that reaches the target; both reach: the GM picks).",
+    "automationNote": "offered by itself (the moment 'you take damage': Vigor damage, while Bloodied, the blow that Bloodies it counting; the triggering creature within 2 squares); Use: the Advance button, then the Hamstringing Axe, its [Melee] Basic attack, with 1 Bane.",
     "version": {
      "sub": [
       [
@@ -169,8 +169,8 @@
        "@Move[advance|distance:2]{Advances up to 2} toward the target"
       ],
       [
-       "makes a Basic attack against it with 1 Bane",
-       "makes a @Use[Basic Attack|banes:1|label:Basic attack (1 Bane)] against it"
+       "makes a [Melee] Basic attack against it with 1 Bane",
+       "makes a [Melee] Basic attack against it: @Use[Hamstringing Axe|banes:1|label:Hamstringing Axe (1 Bane)]"
       ]
      ]
     },

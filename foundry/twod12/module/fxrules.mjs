@@ -339,7 +339,7 @@ export function chosenBlock(rules = [], x = "reactions") {
   });
   return { rules: out, label };
 }
-/** The types a chosen limit offers (the condition window): Reactions, the Frequencies, then the traits. */
+/** The types a chosen limit offers (the condition strip): Reactions, the Frequencies, then the traits. */
 export const chosenOptions = () => [["reactions", "Reactions"], ...Object.entries(BLOCK_FREQS), ...Object.entries(T().traits ?? {}).filter(([k]) => !k.startsWith("__")).map(([k, l]) => [k, `[${l}]`])];
 
 /* ------------------------------------------------------------------ the normalizers */

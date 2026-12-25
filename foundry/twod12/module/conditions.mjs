@@ -7,13 +7,13 @@
 // The pure parts are in condrules.mjs & rulequery.mjs.
 import { turnEnder } from "./turnend.mjs";   // v0.0.984: whose turn ended
 import { setSeenGate } from "./escalation.mjs";
-import { dazeSplit, bleedOf, bleedLive, bleedPool, bleedText, needsOrigin, hasBleed } from "./condrules.mjs";
+import { dazeSplit, bleedOf, bleedLive, bleedPool, bleedText, hasBleed } from "./condrules.mjs";
 import { effectRules, effectEnds, itemRules, itemEnds, numberOf, shadowed } from "./rulequery.mjs";
 import { chosenOptions } from "./fxrules.mjs";
 import { sysLine, sysCard } from "./sysmsg.mjs";
 import { halveInPlace } from "./share.mjs";   // v0.0.797: halving each subtype on its own
 import { esc } from "./roll.mjs";
-import { TWOD12 } from "./config.mjs";
+import { TWOD12, dtypeIcon } from "./config.mjs";
 import { deleteEffects, firstName } from "./util.mjs";   // v0.0.614: only the effects still there
 const F = "twod12";
 const tokenOf = a => a?.token?.object ?? a?.getActiveTokens?.()[0] ?? null;
@@ -182,30 +182,13 @@ export function registerConditionRules() {
  * v0.0.315 (Lucas): a condition put on from the token's HUD (no Action, so no origin): Daunted, Provoked and Grabbed ask who their origin is,
  * Lingering asks its damage (a pick window). Resolves { origin: actor uuid | null, over: { bleed } } or null (cancelled).
  */
-export async function askApply(item, actor) {
-  const out = { origin: null, over: {} };
-  const sys = item?.system ?? {};
-  if (hasBleed(sys)) {
-    const b = await bleedWindow(item, actor);
-    if (!b) return null;
-    out.over.bleed = b;
-  } else {
-    // the Scoundrel's Foundry pass (Lucas, 2026-12-05; mockup condition-window, layout A): value, duration and type, then the origin
-    const c = await condWindow(item, actor);
-    if (!c) return null;
-    Object.assign(out.over, c.over);
-    out.note = c.note;
-  }
-  if (needsOrigin(sys)) {
-    out.origin = await askOrigin(item, [actor], out.note);
-    if (!out.origin) return null;
-  }
-  return out;
+export async function askApply(item, actor, { add = false } = {}) {
+  if (hasBleed(item?.system ?? {})) { const b = await bleedWindow(item, actor); return b ? { origin: null, over: { bleed: b } } : null; }
+  return (await import("./condstrip.mjs")).askFirst(item, actor, { add });   // v0.0.992: only what must be known first
 }
 
-/* ------------------------------------------------------------------ the condition window */
-const DUR_WORDS = { eot: "until EoT", encounter: "until EoE", fading: "Fading", rounds: "for" };
-/** Pure: what a condition item lets the window choose: { valued, chosen, own (its own end's words, "until it Stands"), dur (its default) }. */
+/* ------------------------------------------------------------------ a condition's choices (the strip that shows them: condstrip.mjs) */
+/** Pure: what a condition item lets you choose: { valued, chosen, own (its own end's words, "until it Stands"), dur (its default) }. */
 export function condChoices(sys = {}) {
   const rules = itemRules(sys, "effect"), ends = itemEnds(sys);
   const chosen = rules.some(r => r.ruleType === "limits" && r.chosenWhenApplied);
@@ -223,47 +206,7 @@ export function condShort(name, st, ch) {
   const dur = st.dur === "eot" ? " (EoT)" : st.dur === "encounter" ? " (EoE)" : st.dur === "fading" ? " (Fading)" : st.dur === "rounds" ? ` (${st.rounds} round${st.rounds === 1 ? "" : "s"})` : "";
   return `${name}${typ}${hasV(st, ch) ? ` ${st.value}` : ""}${dur}`.replace(`${name}${typ} ${st.value}`, `${name} ${st.value}${typ}`);
 }
-/** Pure: the window's model (pickwindow.mjs), one sentence with its blanks: "Brakka is Vulnerable [1] [until EoT]." */
-export function condModel(item, st, who = "", originNext = "") {
-  const sys = item?.system ?? {}, ch = condChoices(sys), name = item?.name ?? "";
-  const opt = (k, l, now) => `<option value="${esc(k)}"${k === now ? " selected" : ""}>${esc(l)}</option>`;
-  const durs = [...(ch.own ? [["own", ch.own]] : []), ["eot", DUR_WORDS.eot], ["encounter", DUR_WORDS.encounter], ...(ch.valued ? [["fading", "Fading"]] : []), ["rounds", "for"]];
-  const durSel = `<select data-field="dur" aria-label="Duration">${durs.map(([k, l]) => opt(k, l, st.dur)).join("")}</select>`;
-  const rounds = ` <span class="cw-rounds"${st.dur === "rounds" ? "" : " hidden"}><input type="number" data-field="rounds" min="1" max="20" value="${esc(st.rounds)}" aria-label="Rounds"> <span class="cw-rw">round${st.rounds === 1 ? "" : "s"}</span></span>`;
-  const num = `<input type="number" data-field="value" min="1" max="20" value="${esc(st.value)}" aria-label="Value">`;
-  const val = !ch.valued ? "" : ch.optional ? ` <select data-field="valued" aria-label="With a value">${opt("no", "with no value", st.valued ? "yes" : "no")}${opt("yes", "with the value", st.valued ? "yes" : "no")}</select> <span class="cw-rounds cw-val"${st.valued ? "" : " hidden"}>${num}</span>` : ` ${num}`;
-  const typ = ch.chosen ? ` (<select data-field="x" aria-label="What it names">${chosenOptions().map(([k, l]) => opt(k, l, st.x)).join("")}</select>)` : "";
-  const by = originNext ? ` by <span class="cw-next">${esc(originNext)}</span>` : "";
-  const html = `<p class="bw-sent">${esc(who || "It")} is <b>${esc(name)}</b>${val}${typ}${by} <span class="nw">${durSel}${rounds}</span>.</p>`;
-  return { name, sub: who, icon: "fa-triangle-exclamation", sections: [{ title: "", rows: [], html }], complete: true, message: condShort(name, st, ch), confirm: "Apply" };
-}
-async function condWindow(item, actor) {
-  const sys = item?.system ?? {}, ch = condChoices(sys), who = firstName(actor?.name ?? "");
-  const st = { value: 1, dur: ch.dur, rounds: ch.rounds, x: "reactions" };
-  const originNext = needsOrigin(sys) ? "a creature, clicked next" : "";
-  if (typeof globalThis.foundry?.applications?.api?.ApplicationV2?.prototype?.render !== "function") return { over: overOf(st, ch), note: condShort(item.name, st, ch) };   // no window (a test): the defaults
-  const { pickWith } = await import("./pickwindow.mjs");
-  const got = await pickWith({
-    title: `${item.name}: ${who}`, compact: true,
-    model: () => condModel(item, st, who, originNext),
-    input: (field, value) => {
-      if (field === "value") st.value = Math.max(1, Math.min(20, Math.trunc(Number(value)) || 1));
-      if (field === "rounds") st.rounds = Math.max(1, Math.min(20, Math.trunc(Number(value)) || 1));
-      if (field === "valued") st.valued = value === "yes";
-      if (field === "dur") st.dur = value; if (field === "x") st.x = value;
-    },
-    live: (field, value, el) => {
-      const msg = el?.querySelector?.(".cw-msg"), rs = el?.querySelector?.(".cw-rounds:not(.cw-val)"), vs = el?.querySelector?.(".cw-val"), rw = el?.querySelector?.(".cw-rw");
-      if (vs) vs.hidden = !st.valued;
-      if (rs) rs.hidden = st.dur !== "rounds";
-      if (rw) rw.textContent = `round${st.rounds === 1 ? "" : "s"}`;
-      if (msg) msg.textContent = condShort(item.name, st, ch);
-    },
-    result: () => ({ ...st })
-  });
-  return got ? { over: overOf(got, ch), note: condShort(item.name, got, ch) } : null;
-}
-/** Pure: the window's answer as createEffect's overrides. "own": no duration (its own end, Prone's Stand). */
+/** Pure: the choices as createEffect's overrides. "own": no duration (its own end, Prone's Stand). */
 export function overOf(st, ch) {
   const over = {};
   if (hasV(st, ch)) over.value = st.value;
@@ -290,42 +233,40 @@ export async function askOrigin(item, actors = [], what = "") {
 
 /** Pure: the pool a Lingering deals to: its own, else the Save's (Bo/In: Vigor; Mi/Ap: Resolve). */
 export const bleedPoolOf = st => st.pool || (st.attrs?.includes?.("mind") ? "M" : "B");
-const poolWord = p => (p === "M" ? "[R] Resolve" : "[V] Vigor");
-/** Pure: Bleed's window (the pick window's model) from its state. v0.0.621 (Lucas picked mockup lingering-window A): the rule written as a
- *  sentence with its five inputs as blanks; the footer keeps the book's shorthand. */
+const BLEED_DICE = ["1", "2", "3", "1d4", "1d6", "1d8", "1d10"], BLEED_DCS = [13, 15, 17];
+/** Pure: what a Lingering does, as a sentence. */
+export function bleedWords(st, who = "it") {
+  const own = who === "it" ? "its" : `${who}'s`, mind = st.attrs?.includes?.("mind"), sub = st.sub ? `${TWOD12.subtypes[st.sub] ?? st.sub} ` : "";
+  return `At the end of each of ${own} turns, ${who} takes ${String(st.dmg ?? "").trim() || "\u2026"} ${sub}damage to ${bleedPoolOf(st) === "M" ? "Resolve" : "Vigor"}. A Shake Off ends it with a ${mind ? "Mind / Appeal" : "Body / Instinct"} Save against DC ${st.dc}.`;
+}
+/** Pure: Lingering's window (the compact pick window) from its state. v0.0.992 (Lucas's design C of apply-condition, with window A for what has no
+ *  usual answer): what it does as the sentence, then every choice a button; other damage or another DC is typed. */
 export function bleedModel(st, name = "") {
-  const opt = (k, l, now) => `<option value="${esc(k)}"${k === now ? " selected" : ""}>${esc(l)}</option>`;
-  const subs = [["", "(no type)"], ...Object.entries(TWOD12.subtypes).filter(([k]) => k)];
-  const who = esc(name || "it");
-  const saveNow = st.attrs?.includes?.("mind") ? "mi/ap" : "bo/in";
-  const auto = st.pool ? "" : ` (${poolWord(bleedPoolOf(st))})`;
-  const html = `<p class="bw-sent">At the end of each of its turns, ${who} takes <span class="nw"><input type="text" data-field="dmg" value="${esc(st.dmg)}" placeholder="1d6" aria-label="Damage (a number or dice)"> <select data-field="sub" aria-label="Damage type">${subs.map(([k, l]) => opt(k, l, st.sub)).join("")}</select> damage</span> to <span class="nw"><select data-field="pool" aria-label="Pool">${opt("", "the Save's pool", st.pool)}${opt("B", "[V] Vigor", st.pool)}${opt("M", "[R] Resolve", st.pool)}</select><span class="bw-auto">${esc(auto)}</span>.</span></p>`
-    + `<p class="bw-sent">A Shake Off ends it with a <select data-field="attrs" aria-label="Save">${opt("bo/in", "Body / Instinct", saveNow)}${opt("mi/ap", "Mind / Appeal", saveNow)}</select> <span class="nw">Save against DC <input type="number" min="1" data-field="dc" value="${esc(st.dc)}" aria-label="Save DC">.</span></p>`;
-  return {
-    name: "Lingering", sub: name, icon: "fa-droplet",
-    sections: [{ title: "", rows: [], html }],
-    complete: !!String(st.dmg ?? "").trim(), message: String(st.dmg ?? "").trim() ? bleedText(st) : "Write the damage.", confirm: "Apply"
-  };
+  const b = (row, k, l, on) => `<button type="button" class="ac-b" data-key="pick:${row}:${esc(k)}" data-row="${row}" data-k="${esc(k)}" aria-pressed="${!!on}">${l}</button>`;
+  const line = (label, inner) => `<div class="ac-row"><span class="ac-l">${label}</span><div class="ac-opts">${inner}</div></div>`;
+  const dmg = String(st.dmg ?? "").trim(), mind = !!st.attrs?.includes?.("mind"), dc = Number(st.dc);
+  const html = `<div class="twod12-ac">`
+    + line("Damage", BLEED_DICE.map(d => b("dmg", d, d, dmg === d)).join("") + `<input class="ac-in" type="text" data-field="dmg" data-key="dmg" value="${BLEED_DICE.includes(dmg) ? "" : esc(dmg)}" placeholder="other" aria-label="Other damage (a number or dice)">`)
+    + line("Type", b("sub", "", "None", !st.sub) + Object.entries(TWOD12.subtypes).filter(([k]) => k).map(([k, l]) => b("sub", k, `${dtypeIcon(k)}${esc(l)}`, st.sub === k)).join(""))
+    + line("Save", b("attrs", "bo/in", "Body / Instinct", !mind) + b("attrs", "mi/ap", "Mind / Appeal", mind))
+    + line("DC", BLEED_DCS.map(d => b("dc", d, d, dc === d)).join("") + `<input class="ac-in" type="number" min="1" data-field="dc" data-key="dc" value="${BLEED_DCS.includes(dc) ? "" : esc(st.dc)}" placeholder="other" aria-label="Other DC">`)
+    + line("Pool", b("pool", "", "The Save's", !st.pool) + b("pool", "B", "Vigor", st.pool === "B") + b("pool", "M", "Resolve", st.pool === "M")) + `</div>`;
+  return { ask: true, name: `Lingering: ${name}`, qHtml: `<span class="bw-now">${esc(bleedWords(st, name || "it"))}</span>`, html, sections: [], complete: !!dmg, message: dmg ? bleedText(st) : "Write the damage.", confirm: "Apply" };
 }
 async function bleedWindow(item, actor) {
   const mom = itemRules(item.system, "effect").find(r => r.ruleType === "atMoment" && r.moment === "turnEnd" && r.does === "damage") ?? {};
   const st = { dmg: String(mom.dice ?? "1"), pool: mom.pool ?? "", sub: mom.subtype ?? "", attrs: ["body", "instinct"], dc: 13 };
   if (!globalThis.foundry?.applications?.api?.ApplicationV2) return st;
-  const { pickWith } = await import("./pickwindow.mjs");
+  const { pickWith } = await import("./pickwindow.mjs"), who = firstName(actor?.name ?? "");   // v0.0.625 (Lucas: "It looks bad with long names"): the first name
+  const set = (k, v) => { if (k === "attrs") st.attrs = v === "mi/ap" ? ["mind", "appeal"] : ["body", "instinct"]; else if (k === "dc") st.dc = Math.max(1, Math.trunc(Number(v)) || 13); else st[k] = String(v).trim(); };
   return pickWith({
-    title: `Lingering: ${firstName(actor?.name ?? "")}`,   // v0.0.625 (Lucas, lingering-sentence: "It looks bad with long names"): the first name
-    compact: true,
-    model: () => bleedModel(st, firstName(actor?.name ?? "")),
-    input: (field, value) => {
-      if (field === "dmg") st.dmg = String(value).trim(); if (field === "sub") st.sub = value; if (field === "dc") st.dc = Math.max(1, Math.trunc(Number(value)) || 13);
-      if (field === "attrs") st.attrs = value === "mi/ap" ? ["mind", "appeal"] : ["body", "instinct"]; if (field === "pool") st.pool = value;
-    },
+    title: `Lingering: ${who}`, ask: true, width: 380,
+    model: () => bleedModel(st, who), pick: set, input: set,
     live: (field, value, el) => {
-      const ok = !!String(st.dmg ?? "").trim();
-      const msg = el?.querySelector?.(".cw-msg"), btn = el?.querySelector?.("[data-confirm]"), auto = el?.querySelector?.(".bw-auto");
-      if (auto) auto.textContent = st.pool ? "" : ` (${poolWord(bleedPoolOf(st))})`;
-      if (msg) msg.textContent = ok ? bleedText(st) : "Write the damage.";
-      if (btn) btn.disabled = !ok;
+      const now = el?.querySelector?.(".bw-now"), go = el?.querySelector?.("[data-confirm]");
+      if (now) now.textContent = bleedWords(st, who);
+      if (go) go.disabled = !String(st.dmg ?? "").trim();
+      if (field) for (const b of el?.querySelectorAll?.(`[data-row="${field}"]`) ?? []) b.setAttribute("aria-pressed", String(b.dataset.k === String(st[field])));
     },
     result: () => ({ ...st })
   });

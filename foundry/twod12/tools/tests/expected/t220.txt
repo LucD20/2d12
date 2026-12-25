@@ -56,7 +56,7 @@ the roll's badge: none
 --- v0.0.315 (Lucas on v0.0.314)
 needs an origin (the HUD asks): Lingering false, Blinded false, Dazed false, Daunted true, Grabbed true, Provoked true, Riled false, Staggered false, Winded false
 asks its damage (Bleed's window): Lingering
-Bleed's window: Lingering | Goblin | sentence: At the end of each of its turns, Goblin takes … damage to … ([R] Resolve) . A Shake Off ends it with a … Save against DC . | chosen: type Ho save mi/ap pool "" | the pool it gives: M B B | confirm: Apply true | empty: false
+Lingering's window: Lingering: Goblin | sentence: At the end of each of Goblin's turns, Goblin takes 1d6 Holy damage to Resolve. A Shake Off ends it with a Mind / Appeal Save against DC 13. | chosen: dmg 1d6, sub Ho, attrs mi/ap, dc 13, pool - | the pool it gives: M B B | confirm: Apply true | empty: false
 a card's Bleed goes into the applied effect's own rule (seen and editable): {"dice":"1d6","pool":"M","subtype":"Ho","dc":15,"attribute":"betterOfMindAppeal"}
 Bleed's card: no ↳ box: true | no Lethal tag: true | the note: Ends with Interact (1 AP) and a Bo/In Save, DC 13.
 an origin on the Details tab: {"name":"Grave Wisp","token":"AjaXvWGAPxEypR0a","uuid":"Scene.s1.Token.AjaXvWGAPxEypR0a.Actor.a1"} | none: {"name":"","token":"","uuid":""}

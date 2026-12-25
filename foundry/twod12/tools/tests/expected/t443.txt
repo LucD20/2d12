@@ -16,12 +16,23 @@ its sentence: (no sentence fn)
 ""           -> label "Reactions" | blocksActions true when ["action:reaction"] | chosen false
 "nonsense"   -> label "[nonsense]" | blocksActions true when ["action:trait:nonsense"] | chosen false
 a rule list with no chosen limit is left as it is: ""
-the window offers: Reactions, Round, Encounter, [Appeal] ... ( 61 in all; no __ traits: true )
---- the window: its sentence, footer and answer
-Vulnerable 2 (EoT) | <p class="bw-sent">Brakka is <b>Vulnerable</b> <input type="number" data-field="value" min="1" max="20" value="2" aria-label="Value"> <span class="nw"><select data-field="dur" aria-label="Duration"></select> <span class="cw-rounds" hidden><input type="number" data-field="rounds" min="1" max="20" value="1" aria-label="Rounds"> <span class="cw-rw">round</span></span></span>.</p>
-Staggered (Round) (2 rounds) | <p class="bw-sent">Brakka is <b>Staggered</b> (<select data-field="x" aria-label="What it names"></select>) <span class="nw"><select data-field="dur" aria-label="Duration"></select> <span class="cw-rounds"><input type="number" data-field="rounds" min="1" max="20" value="2" aria-label="Rounds"> <span class="cw-rw">rounds</span></span></span>.</p>
-Provoked 1 (1 round) | <p class="bw-sent">Brakka is <b>Provoked</b> <input type="number" data-field="value" min="1" max="20" value="1" aria-label="Value"> by <span class="cw-next">a creature, clicked next</span> <span class="nw"><select data-field="dur" aria-label="Duration"></select> <span class="cw-rounds"><input type="number" data-field="rounds" min="1" max="20" value="1" aria-label="Rounds"> <span class="cw-rw">round</span></span></span>.</p>
-Prone | <p class="bw-sent">Brakka is <b>Prone</b> <span class="nw"><select data-field="dur" aria-label="Duration"></select> <span class="cw-rounds" hidden><input type="number" data-field="rounds" min="1" max="20" value="1" aria-label="Rounds"> <span class="cw-rw">round</span></span></span>.</p>
+the strip offers: Reactions, Round, Encounter, [Appeal] ... ( 61 in all; no __ traits: true )
+--- the strip (v0.0.992): what is asked first, what it does, and the answer
+asked first: Daunted origin, Provoked origin, Dazed value, Grabbed origin | Staggered again: x
+   Vulnerable 2 (EoT): Rolls against them: 2 Boons.
+   Staggered (Round) (2 rounds): They can't use Round Actions.
+   Provoked 2 (1 round): Their Rolls: 2 Banes, unless the Action's targets include Orc Warrior.
+   Prone: Their [Melee] Actions: 1 Bane (Field). Rolls against them with [Melee] Actions: 1 Boon (Field) (on their Save against a [Melee, Save] Action: 1 Bane (Field)). Rolls against them with [Ranged] Actions: 1 Bane (Field) (on their Save against a [Ranged, Save] Action: 1 Boon (Field)). They can't use [Move] Actions or Evade, except Crawl, Stand and Break Free. Gives no Cover to other creatures, can be passed through without Collision, and ends when they Stand.
+   Hindered: Every Speed becomes floor(speed÷2).
+   Hindered 2: Decrease every Speed by 2 (minimum 1).
+   Slowed 2: Regains -2 AP at the end of its turn (changes Max AP); ends after it spends AP.
+   Riled 2 (Fading): Mind and Appeal are 2 lower, for everything they set.
+   Pressed 3: Their [Strike] Actions: 3 Banes (Pressure).
+   Quickened 2: Starts each turn with +2 AP (changes Max AP).
+   Winded 1: Body and Instinct are 1 lower, for everything they set.
+   Daunted: Their Rolls: 1 Bane, while they see Orc Warrior. Moving closer to Orc Warrior is Difficult Terrain for them, while they see Orc Warrior.
+   Imperiled: Their Rolls: Doomed. Is Vulnerable 3.
+   Grabbed: Is Immobilized. Is Vulnerable 1. Held by the origin (occupies one hand; ends if out of Reach; only the origin can Force Move or Reposition them).
 Vulnerable 2 (EoT): {"value":2,"duration":{"until":"endOfTurn","rounds":1}}
 Riled 3 (Fading): {"value":3,"duration":{"until":"fading","rounds":3}}
 Staggered (Encounter) (EoE): {"x":"encounter","duration":{"until":"endOfEncounter","rounds":1}}

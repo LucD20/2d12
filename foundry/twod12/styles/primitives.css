@@ -519,3 +519,30 @@ img.tkp.over { position: absolute !important; inset: 0; width: 100% !important; 
 #twod12-carousel .tp-list:has(img.tkp.big) { padding-top: 10px; }
 .iw-sqpics > .tkf:not(:first-child) .iw-pic { margin-left: 0; }
 .iw-sqpics > .tkf:not(:first-child) { margin-left: -10px; }
+
+/* ---- v0.0.992: a small panel of choices (design C of foundry/mockups/apply-condition): a row for each choice, every choice a button. The strip beside
+   the token (condstrip.mjs), Lingering's window (conditions.mjs bleedModel) and the panel of a Reaction's offers (offer.mjs) use it. ---- */
+.twod12-ac { display: flex; flex-direction: column; gap: 5px; margin: 0; box-sizing: border-box; color: var(--ui-ink); font: 400 12.5px/1.3 var(--ui-font-body); text-align: left; outline: none; }
+.twod12-ac[hidden] { display: none; }
+.twod12-ac .ac-row { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 6px; align-items: start; margin: 0; }
+.twod12-ac .ac-l { padding-top: 5px; font-size: 11.5px; line-height: 1.2; color: var(--ui-mute); }
+.twod12-ac .ac-row.need .ac-l { color: var(--ui-ink); font-weight: 700; }
+.twod12-ac .ac-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; min-width: 0; max-height: 159px; overflow-y: auto; scrollbar-width: thin; }
+.twod12-ac button.ac-b { display: inline-flex; align-items: center; justify-content: center; gap: 4px; box-sizing: border-box; width: auto; min-width: 26px; height: 24px; min-height: 0; margin: 0; padding: 0 7px; border: 1px solid var(--ui-btn-secondary-border); border-radius: var(--ui-radius-sm); background: transparent; box-shadow: none; color: var(--ui-ink); font: 600 12px/1 var(--ui-font-body); white-space: nowrap; cursor: pointer; }
+.twod12-ac button.ac-b:is(:hover, :focus-visible, .hover):not(:disabled) { background: var(--ui-hover); border-color: var(--ui-rule-gold); outline: none; }
+.twod12-ac button.ac-b[aria-pressed="true"]:not(:disabled) { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); }
+.twod12-ac button.ac-b[aria-pressed="true"]:is(:hover, :focus-visible, .hover):not(:disabled) { background: var(--ui-btn-primary-hover); border-color: var(--ui-btn-primary-hover); }
+.twod12-ac button.ac-b:disabled { color: var(--ui-faint); border-color: var(--ui-hairline); cursor: default; }
+.twod12-ac button.ac-b img:not(.tkp) { flex: none; display: block; width: 18px; height: 18px; margin: 0; border: 0; border-radius: 50%; object-fit: cover; }
+.twod12-ac button.ac-b > :is(img, .tkf) { margin-left: -3px; }
+.twod12-ac button.ac-b .n { font-weight: 700; color: var(--ui-mute); }
+.twod12-ac button.ac-b[aria-pressed="true"] .n { color: inherit; }
+.twod12-ac button.ac-b i.dti { margin-left: -2px; }
+.twod12-ac input.ac-in { box-sizing: border-box; width: 56px; height: 24px; min-height: 0; margin: 0; padding: 0 5px; border: 1px solid var(--ui-btn-secondary-border); border-radius: var(--ui-radius-sm); background: var(--ui-bg); color: var(--ui-ink); font: 600 12px/1 var(--ui-font-body); }
+.twod12-ac input.ac-in::placeholder { color: var(--ui-mute); font-weight: 400; opacity: 1; }
+.twod12-ac input.ac-in:focus { border-color: var(--ui-rule-gold); outline: none; }
+.twod12-ac .ac-fx { margin: 1px 0 0; max-height: 94px; overflow-y: auto; scrollbar-width: thin; font-size: 12px; color: var(--ui-mute); }
+.twod12-ac .ac-head { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 13px; font-weight: 600; }
+.twod12-ac .ac-foot { display: flex; justify-content: flex-end; gap: 4px; }
+.pa-q + .twod12-ac { margin-top: 9px; }
+.twod12-ac.ac-after { position: fixed; z-index: 97; width: 336px; max-width: calc(100vw - 16px); padding: 7px 9px 8px; border: 1px solid var(--ui-border); border-top: 2px solid var(--ui-rule-gold); border-radius: var(--ui-radius-md); background: var(--ui-panel); box-shadow: 0 8px 22px color-mix(in srgb, var(--ui-bg) 70%, transparent); }

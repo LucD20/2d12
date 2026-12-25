@@ -29,6 +29,6 @@ console.log("Alt no longer draws it:", !src("module/condline.mjs").includes('ev.
 console.log("--- v0.0.625 (the checklist on v0.0.624): the HUD's Distance on its own label, the Lingering window's first name, the settings window's width");
 const HV = await import(ROOTURL + "module/hudview.mjs");
 console.log(HV.lineHtml({ id: "j", name: "Judge", dist: "6 sq.", stamps: [{ ap: 0, label: "0 AP" }, { ap: 1, label: "1 AP" }] }).replace(/<span class="hb-sts">.*?<\/span><\/div>$/, "…"));
-console.log("the roll line no longer carries it:", !src("module/hud.mjs").includes("if (dist) bits.push(dist);"), "| the window names her first name:", src("module/conditions.mjs").includes('bleedModel(st, firstName(actor?.name ?? ""))'));
+console.log("the roll line no longer carries it:", !src("module/hud.mjs").includes("if (dist) bits.push(dist);"), "| the window names her first name:", src("module/conditions.mjs").includes('who = firstName(actor?.name ?? "")'));
 const SU = await import(ROOTURL + "module/settingsui.mjs");
 console.log("settings width: 779 on 1920:", SU.settingsWidth(779, 1920), "| 1000 kept:", SU.settingsWidth(1000, 1920), "| a small screen:", SU.settingsWidth(600, 800));

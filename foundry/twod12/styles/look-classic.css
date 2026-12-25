@@ -809,6 +809,15 @@ html.look-classic .twod12-hud .h3-glance .gl-rm { border-left-color: var(--cl-br
 html.look-classic .twod12-hud .h3-glance .gl-rx { background: var(--cl-lit), var(--cl-rx); border-radius: 1px; color: var(--cl-btn-ink); }
 html.look-classic .twod12-hud .h3-glance .gl-ap { border-radius: 1px; }
 
+/* 26c. A small panel of choices (v0.0.992: the condition strip, Lingering's window, a Reaction's offers): its buttons are the windows' small plates */
+html.look-classic .twod12-ac button.ac-b { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--clr-up); }
+html.look-classic .twod12-ac button.ac-b[aria-pressed="true"]:not(:disabled) { background: var(--cl-btn); border-color: transparent; color: var(--cl-btn-ink); box-shadow: var(--cl-raised); }
+html.look-classic .twod12-ac button.ac-b:is(:hover, :focus-visible, .hover):not(:disabled) { filter: brightness(1.15); }
+html.look-classic .twod12-ac button.ac-b:disabled { filter: saturate(0.4) brightness(0.8); }
+html.look-classic .twod12-ac button.ac-b .n { color: inherit; }
+html.look-classic .twod12-ac input.ac-in { background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; }
+html.look-classic .twod12-ac.ac-after { border-color: transparent; border-radius: 0; border-image: var(--art-rim-hud) 7 / 4px / 3px stretch; }
+
 /* 27. THE COMBAT TAB (v0.0.963; chrome.css section 7): the Order tab's paint (section 26) already reaches its rows, seals, badges and buttons */
 html.look-classic .twod12-ctw .twod12-ct .tc-btn.on { background: var(--cl-lit), var(--cl-btn); border-color: transparent; color: var(--cl-btn-ink); }
 html.look-classic .twod12-ct :is(.ct-enc, .ct-prep) { border-bottom-color: var(--cl-brz); }
