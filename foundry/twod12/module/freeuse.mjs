@@ -38,7 +38,7 @@ export async function chooseAction(list, spec, actor = null) {
   }
   if (list.length <= 1) return list[0] ?? null;
   // v0.0.415 (pack CL): the pick window (was a DialogV2)
-  const id = await (await import("./pickwindow.mjs")).pickOne({ title: "Choose an Action", name: "Choose an Action", sub: spec, icon: "fa-list", text: "Which Action?", options: list.map(i => ({ k: i.id, l: i.name })) });
+  const id = await (await import("./pickwindow.mjs")).pickOne({ title: String(spec || "Choose an Action"), text: "Which Action do you use?", options: list.map(i => ({ k: i.id, l: i.name })) });
   return list.find(i => i.id === id) ?? null;
 }
 

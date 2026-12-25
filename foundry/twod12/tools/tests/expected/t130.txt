@@ -4,9 +4,9 @@ v0.0.412: a Strike out of combat is not noted: null | Mastery: 0
 not a Strike: not noted: null
 Strikes noted once per kind (the +1 Greatsword is a Greatsword): {"combatId":"c1","list":[{"key":"greatsword","name":"Greatsword"}]} | Mastery still: 0
 strikesIn this combat: [{"key":"greatsword","name":"Greatsword"}] | another: []
-an easier encounter: no Mastery: 0 | [asked: Was the encounter normal or harder (as it was built)? Then each character gains 1 Mastery with one thing it used: a weapon it made a Strike or Raise Shield with, or a Path or a School of a spell it cast. -> no]
+an easier encounter: no Mastery: 0 | [asked: Was the encounter normal or harder, as it was built? -> no]
 normal or harder, one kind of weapon: at once: 1 | Drak gains 1 Greatsword Mastery (1).
-two weapons: the GM picks one: 2 | Dagger: 0 | [asked: What gains 1 Mastery for Drak? -> greatsword] / Drak gains 1 Greatsword Mastery (2).
+two weapons: the GM picks one: 2 | Dagger: 0 | [asked: What gains 1 Mastery? -> greatsword] / Drak gains 1 Greatsword Mastery (2).
 no Strike in the encounter: nobody is asked: true
 only the active GM asks: 2
 at 9: {"locked":true,"group":"Greatsword","value":9}

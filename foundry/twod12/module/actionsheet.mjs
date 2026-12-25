@@ -314,7 +314,7 @@ export function wireActionTab(sheet, root) {
     if (a === "untrait") return upd({ "system.traits": traitsNow().filter(k => k !== d.v) });
     if (a === "vadd") { const vs = versions(), used = vs.map(v => v.ap), ap = [1, 2, 3, 4, 5].find(n => !used.includes(n)) ?? 1; vs.push({ ap, noTiers: false, t1: [], t2: [], t3: [], x1: "", x2: "", x3: "", critical: "", effects: "", after: "", fx: { all: [], t1: [], t2: [], t3: [] } }); st.v = vs.length - 1; st.step = 0; return upd({ "system.versions": vs }); }
     if (a === "vdup") { const vs = versions(), v = foundry.utils.deepClone(vs[vi()]); if (!v) return; const free = [1, 2, 3, 4, 5].find(n => !vs.some(x => x.ap === n)); if (free) v.ap = free; vs.push(v); st.v = vs.length - 1; return upd({ "system.versions": vs }); }
-    if (a === "vdel") { const vs = versions(); if (!vs.length) return; const { pickConfirm } = await import("./pickwindow.mjs"); if (!(await pickConfirm({ name: `Delete the ${vs[vi()].ap} AP Version?`, sub: item.name, icon: "fa-trash", confirm: "Delete", text: "<p>Its Tiers, Effects and steps go with it.</p>" }))) return; vs.splice(vi(), 1); st.v = Math.max(0, vi() - 1); st.step = 0; return upd({ "system.versions": vs }); }
+    if (a === "vdel") { const vs = versions(); if (!vs.length) return; const { pickConfirm } = await import("./pickwindow.mjs"); if (!(await pickConfirm({ title: item.name, text: `Delete the ${vs[vi()].ap} AP Version?`, note: "Its Tiers, Effects and steps go with it.", confirm: "Delete" }))) return; vs.splice(vi(), 1); st.v = Math.max(0, vi() - 1); st.step = 0; return upd({ "system.versions": vs }); }
     if (a === "vmove") { const vs = versions(), i = vi(), to = i + Number(d.d); if (to < 0 || to >= vs.length) return; [vs[i], vs[to]] = [vs[to], vs[i]]; st.v = to; return upd({ "system.versions": vs }); }
     if (a === "stepdel") { ev.stopPropagation(); st.step = Math.max(0, st.step - (Number(d.i) <= st.step ? 1 : 0)); return mutSteps(steps => steps.splice(Number(d.i), 1)); }
     if (a === "stepmove") { ev.stopPropagation(); const i = Number(d.i), to = i + Number(d.d); return mutSteps(steps => { if (to < 0 || to >= steps.length) return; [steps[i], steps[to]] = [steps[to], steps[i]]; st.step = to; }); }
@@ -365,8 +365,8 @@ export function wireActionTab(sheet, root) {
     const fresh = steps.filter(s => !have.has(A.writeStep(s)));
     if (!fresh.length) return ui.notifications.info(left.length ? `Nothing to add. Not said as a step: ${left.join("; ")}.` : "Nothing in the Tier text or the Critical reads as a step (or the steps are there already).");
     const { pickConfirm } = await import("./pickwindow.mjs");
-    const ok = await pickConfirm({ name: "Fill from the Tier text", sub: `${item.name} · ${v.ap} AP`, icon: "fa-wand-magic-sparkles", confirm: `Add ${fresh.length} step${fresh.length === 1 ? "" : "s"}`,
-      text: `<p>Steps to add:</p><ul>${fresh.map(s => `<li>${esc(A.stepSentence(s, isSave()))}</li>`).join("")}</ul>${left.length ? `<p>Left as text (a chip can't say it): ${esc(left.join("; "))}.</p>` : ""}<p>The Tier text's buttons become plain words.</p>` });
+    const ok = await pickConfirm({ title: "Fill from the Tier text", width: 420, confirm: `Add ${fresh.length} step${fresh.length === 1 ? "" : "s"}`,
+      text: `Add these steps to ${esc(item.name)} (${v.ap} AP)?`, note: `<ul>${fresh.map(s => `<li>${esc(A.stepSentence(s, isSave()))}</li>`).join("")}</ul>${left.length ? `<p>Left as text (a chip can't say it): ${esc(left.join("; "))}.</p>` : ""}<p>The Tier text's buttons become plain words.</p>` });
     if (!ok) return;
     return mutV(ver => { ver.after = A.writeAfter([...A.parseAfter(ver.after), ...fresh]); for (const k of ["x1", "x2", "x3", "critical"]) if (String(ver[k] ?? "").includes("@")) ver[k] = humanize(ver[k]); });
   }

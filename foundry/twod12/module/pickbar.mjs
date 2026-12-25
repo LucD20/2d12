@@ -250,3 +250,21 @@ export async function pickBar(o) {
   setTimeout(unpatch, 400);
   return res;
 }
+
+/** The rows of pickTarget: each creature's token (its picture, its name only where this user may see it); at: uuid -> document. */
+export const targetRows = (list, at) => (list ?? []).map((t, i) => {
+  const d = at(t.uuid), a = d?.documentName === "Actor" ? d : d?.actor ?? at(t.actorUuid) ?? null, doc = d && d !== a ? d : a?.token ?? a?.getActiveTokens?.(true, true)?.[0] ?? null;
+  return { id: String(i), label: t.name, ...(doc?.object ? { token: doc.object } : {}), pic: tokenPic(doc) || a?.img || "icons/svg/mystery-man.svg", hideName: doc ? !tokenNameShown(doc) : false };
+});
+/**
+ * v0.0.987 (Lucas, 2026-12-25, Heckle's "Against which of its targets?": the mockup pick-windows, A): "which of these creatures" is asked in the HUD's
+ * Situational tab, never in a window: the pictures, the same numbers on the tokens, a click on either. list: [{ uuid (the token's), actorUuid, name }];
+ * o: { name (what asks), by (the uuid of whose Action it is: its name only where this user may see it), text (the question) }: plain text. Resolves the entry, or null (Cancel, Escape).
+ */
+export async function pickTarget(list, { name = "", by = "", text = "Which creature?", icon = "fa-crosshairs" } = {}) {
+  const at = u => { try { return u ? globalThis.fromUuidSync?.(u) ?? null : null; } catch (e) { return null; } };
+  const { cleanName } = await import("./moment.mjs"), who = at(by), tag = who && tokenNameShown(who) ? cleanName(who.name) : "";
+  const options = targetRows(list, at).map(x => ({ ...x, label: cleanName(x.label) }));
+  const id = await pickBar({ icon, text: `<b>${esc(name)}</b>${tag ? ` <span class="lb-tag">${esc(tag)}</span>` : ""}: ${esc(text)}`, options });
+  return id === null || id === undefined ? null : list[Number(id)] ?? null;
+}

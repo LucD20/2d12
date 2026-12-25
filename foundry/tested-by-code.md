@@ -15,6 +15,13 @@ Expect: "No straight line".
 Do: Place Sylwen where the Charge needs exactly its maximum movement, then 1 square more.
 Expect: Sylwen can be Charged, then "Too far".
 
+### n987-pick-windows · v0.0.987 · Choosing one: a creature in the HUD, anything else in one compact window
+Setup: **Tobin (level 1)**, **Durgan (level 1)**, an **Orc Warrior** and an **Ogre Chieftain** in a fight.
+Do: Open a list, a confirmation and the Mastery question; use Basic Attack out of turn.
+Expect: No second header. A list has its rows and Cancel; a confirmation has its button at the left and Cancel at the right end. "Basic Attack: not your turn" is red.
+Do: Pick one of two targets of a held Action, as the GM and as a player who sees no names.
+Expect: Pictures with names for the GM, pictures and numbers for that player. No window opens.
+
 ### n986-weapon-line · v0.0.986 · One Roll: in hand, thrown or Fists on the Weapon line
 Setup: **Sylwen (level 1)** wields only her Dirk, next to an **Orc Warrior**.
 Do: Target the Orc and open Basic Attack.

@@ -71,8 +71,8 @@ export async function handleExtend(cfg, ctx = {}) {
   let group = groups[0];
   if (groups.length > 1) {
     const { pickOne } = await import("./pickwindow.mjs");
-    const k = await pickOne({ title: `Extend: ${tok.name}`, name: "Which Action?", sub: tok.name, icon: "fa-hourglass-half", text: `Extend everything it gave by ${n} round${n === 1 ? "" : "s"}.`,
-      options: groups.map((g, i) => ({ k: String(i), l: g.name, sub: g.list.map(e => `${e.name} (${left(e.flags?.[F])} round${left(e.flags?.[F]) === 1 ? "" : "s"} left)`).join(", ") })), cancel: "Cancel" });
+    const k = await pickOne({ title: `Extend: ${tok.name}`, text: `Extend what which Action gave, by ${n} round${n === 1 ? "" : "s"}?`,
+      options: groups.map((g, i) => ({ k: String(i), l: g.name, sub: g.list.map(e => `${e.name} (${left(e.flags?.[F])} round${left(e.flags?.[F]) === 1 ? "" : "s"} left)`).join(", ") })) });
     group = groups[Number(k)];
     if (k === null || k === undefined || k === "" || !group) return;
   }

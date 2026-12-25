@@ -186,8 +186,8 @@ async function pickWeapon(actor, item, candidates = null, chosenId = "") {
   const all = actor.itemTypes?.weapon ?? [];
   // v0.0.415 (pack CL): the pick window (was a DialogV2)
   const { pickOne } = await import("./pickwindow.mjs");
-  const id = await pickOne({ title: "Which weapon?", name: "Which weapon?", sub: actor.name, icon: "fa-hand-fist", text: "",
-    options: wielded.map(w => { const h = HAND_LABEL[handOf(all, w.id)]; return { k: w.id, l: `${h ? `${h}: ` : ""}${w.name}` }; }) });
+  const id = await pickOne({ title: `${item?.name ?? "Attack"}: ${actor.name}`, text: "Which weapon makes the attack?",
+    options: wielded.map(w => ({ k: w.id, l: w.name, sub: HAND_LABEL[handOf(all, w.id)] ?? "" })) });
   return id ? actor.items.get(id) : null;
 }
 
@@ -606,9 +606,8 @@ export async function useAction(actor, item, opts = {}) {
       let mode = modes.includes(opts.mode) ? opts.mode : modes[0];
       if (modes.length > 1 && !modes.includes(opts.mode)) {
         const { pickTwo } = await import("./pickwindow.mjs");   // v0.0.415 (pack CL): was a DialogV2
-        const pick = await pickTwo({ title: `${item.name}: choose a mode`, name: item.name, sub: "a Split Action", icon: "fa-code-branch",
-          text: "Choose how you use it this time. Arms mode needs a weapon and rolls your Arms Modifier; Power mode needs no weapon and rolls your Power Modifier.",
-          yes: "Weapon mode", no: "Power mode" });
+        const pick = await pickTwo({ title: `${item.name}: ${actor.name}`, text: "Which mode of this Split Action do you use?",
+          yes: "Weapon mode", yesTip: "Needs a weapon and rolls your Arms Modifier", no: "Power mode", noTip: "Needs no weapon and rolls your Power Modifier" });
         if (pick !== true && pick !== false) return;
         mode = pick ? "weapon" : "power";
       }
@@ -671,8 +670,8 @@ export async function useAction(actor, item, opts = {}) {
     const offers = (uo?.options ?? []).filter(o => o !== "apLess" || versions.some(v => apLessOf(v.ap, !!it.reaction) !== (Number(v.ap) || 0)));
     if (offers.length) {
       const { pickOne } = await import("./pickwindow.mjs");
-      const k = await pickOne({ title: `${uo.name}: ${item.name}`, name: uo.name, sub: "Once a day, before rolling", icon: "fa-star", text: `Choose one for this use of ${item.name}, or keep it for later.`,
-        options: [...offers.map(o => ({ k: o, l: o === "unfailing" ? "It gains Unfailing" : "It costs 1 AP less" })), { k: "none", l: "Not now" }] });
+      const k = await pickOne({ title: `${uo.name}: ${item.name}`, text: `What does this use of ${item.name} gain?`, note: "Once a day, before rolling.",
+        options: [...offers.map(o => ({ k: o, l: o === "unfailing" ? "It gains Unfailing" : "It costs 1 AP less" })), { k: "none", l: "Not now", sub: "Keep it for later" }] });
       if (!k) return;
       opts = { ...opts, useOption: k === "none" ? "" : k, useOptionKey: uo.key, useOptionNow: uo.now };
     }
@@ -704,7 +703,7 @@ export async function useAction(actor, item, opts = {}) {
   const basicKey = item.getFlag?.("twod12", "basic");
   if (!it.reaction && !opts.free && !opts.restart && isOutOfTurn(actor)) {
     const { pickConfirm } = await import("./pickwindow.mjs");   // v0.0.415 (pack CL): was a DialogV2
-    const ok = await pickConfirm({ title: item.name, name: item.name, sub: "not your turn", icon: "fa-hourglass-half", confirm: "Use it anyway", text: `It is not <b>${esc(actor.name)}</b>'s turn.` });
+    const ok = await pickConfirm({ title: `${item.name}: not your turn`, tone: "warn", confirm: "Use it anyway", text: `It is not <b>${esc(actor.name)}</b>'s turn.` });
     if (!ok) return;
   }
   const reqTarget = [...game.user.targets][0] ?? null, reqUser = actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null;
@@ -1378,7 +1377,7 @@ export async function useAction(actor, item, opts = {}) {
     const { strikesUsed } = await import("./usage.mjs");
     if (strikesUsed(actor) >= 3) {
       const { pickConfirm } = await import("./pickwindow.mjs");   // v0.0.415 (pack CL): was a DialogV2
-      const ok = await pickConfirm({ title: "3 Strikes made", name: "3 Strikes made", sub: item.name, icon: "fa-hand-fist", confirm: "Use it anyway", text: `<b>${esc(actor.name)}</b> already made 3 Strikes this turn.` });
+      const ok = await pickConfirm({ title: `${item.name}: 3 Strikes made`, tone: "warn", confirm: "Use it anyway", text: `<b>${esc(actor.name)}</b> already made 3 Strikes this turn.` });
       if (!ok) return;
     }
   }
@@ -1412,7 +1411,8 @@ export async function useAction(actor, item, opts = {}) {
     try {
       const M = await import("./moment.mjs");
       const heldToks = (multi ? perT.map(p => p.token) : aimed).filter(t => t && (t.actor?.uuid ?? "") !== actor.uuid);
-      const heldTargets = heldToks.map(t => ({ uuid: t.document?.uuid ?? t.uuid, actorUuid: t.actor?.uuid ?? "", name: t.name }));
+      const by = (actor.token ?? actor.getActiveTokens?.()[0]?.document)?.uuid ?? actor.uuid;   // v0.0.987: what is held and whose, for the question of a vs:held Effect
+      const heldTargets = heldToks.map(t => ({ uuid: t.document?.uuid ?? t.uuid, actorUuid: t.actor?.uuid ?? "", name: t.name, action: item.name, user: by }));
       const tActors = heldToks.map(t => t.actor).filter(Boolean), mtraits = rollTraits(rollUse, src, actionSlugOf(item));
       const idsNow = () => new Set(modifierList(actor, mtraits, tActors).filter(m => m.match).map(m => String(m.id)));
       const before = idsNow();
@@ -2930,7 +2930,7 @@ export async function quickBasic(key, ap = null) {
     const speed = key === "safeMovement" ? (await import("./speedmods.mjs")).basicSpeed(actor, "safeMovement") : (Number(actor.system?.moveSpeed ?? actor.system?.speed) || 0);   // v0.0.781: Evade's own Speed
     const label = v => (key === "safeMovement" ? `Evade ${v.ap >= 2 ? Math.floor(speed / 2) : 1} (${v.ap} AP)` : `${item.name} (${v.ap} AP)`);
     const { pickOne } = await import("./pickwindow.mjs");   // v0.0.415 (pack CL): was a DialogV2
-    const k = await pickOne({ title: `${actor.name}: ${item.name}`, name: item.name, sub: actor.name, icon: "fa-person-running", text: `Which ${item.name}?`, options: vs.map(v => ({ k: String(v.ap), l: label(v) })) });
+    const k = await pickOne({ title: `${item.name}: ${actor.name}`, text: `Which ${item.name}?`, options: vs.map(v => ({ k: String(v.ap), l: label(v) })) });
     ap = k === null ? null : Number(k);
     if (ap === null || ap === undefined) return false;
   }

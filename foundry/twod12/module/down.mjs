@@ -30,11 +30,9 @@ const setStatus = (actor, s, on) => (has(actor, s) === on ? null : actor.toggleS
 // v0.0.289 (PACK SHEET, the standing rule: no Foundry default windows): the choice in the system's pick window. Closed: the last option.
 async function ask(actor, text, buttons) {
   const { pickOne } = await import("./pickwindow.mjs");
-  const iconOf = k => (k === "fight" ? "fa-hand-fist" : k === "collapse" ? "fa-bed" : k === "dying" ? "fa-heart-crack" : k === "shattered" ? "fa-brain" : "fa-circle-dot");
   const k = await pickOne({
-    title: actor.name, name: actor.name, sub: "Going Down", icon: "fa-heart-crack", compact: true, tone: "warn", cancel: false,
-    html: `<div class="cw-sub pw-text">${text}</div>`,
-    options: buttons.map(([key, label]) => ({ k: key, l: label, icon: iconOf(key) }))
+    title: `${actor.name}: Down`, cancel: false, text,
+    options: buttons.map(([key, label]) => ({ k: key, l: label }))
   });
   return k ?? buttons[buttons.length - 1][0];
 }
@@ -50,8 +48,8 @@ export async function setDownChoice(actor, choice) {
   }
   const { pickConfirm } = await import("./pickwindow.mjs");
   const word = kind === "dying" ? "Collapse" : "Give up";
-  const ok = await pickConfirm({ title: `${word}: ${actor.name}`, name: word, sub: kind === "dying" ? "Dying" : "Shattered", icon: "fa-bed", tone: "warn", confirm: word,
-    text: `${esc(actor.name)} falls <b>Unconscious</b>. While ${kind === "dying" ? "Dying" : "Shattered"} you can't wake up; at the end of each of your turns you make a ${kind === "dying" ? "Body" : "Mind"} Check (Tier 3: stabilize).` });
+  const ok = await pickConfirm({ title: `${word}: ${actor.name}`, tone: "warn", confirm: word,
+    text: `<b>${esc(actor.name)}</b> falls Unconscious.`, note: `While ${kind === "dying" ? "Dying" : "Shattered"} you can't wake up; at the end of each of your turns you make a ${kind === "dying" ? "Body" : "Mind"} Check (Tier 3: stabilize).` });
   if (!ok) return;
   await actor.setFlag(F, "downChoice", "collapsed");
   await setStatus(actor, "unconscious", true);
@@ -98,7 +96,7 @@ async function becomeDying(actor) {
 
 async function chooseFight(actor, kind) {
   const word = kind === "dying" ? "collapse" : "give up";
-  const c = await ask(actor, `You are <b>${kind === "dying" ? "Dying" : "Shattered"}</b>. Keep fighting, or ${word} and fall Unconscious?`, [["fight", "Keep fighting"], ["collapse", word[0].toUpperCase() + word.slice(1)]]);
+  const c = await ask(actor, `You are ${kind === "dying" ? "Dying" : "Shattered"}. Keep fighting, or ${word} and fall Unconscious?`, [["fight", "Keep fighting"], ["collapse", word[0].toUpperCase() + word.slice(1)]]);
   await actor.setFlag(F, "downChoice", c === "fight" ? "fighting" : "collapsed");
   if (c !== "fight") await setStatus(actor, "unconscious", true);
 }
@@ -122,7 +120,7 @@ export async function afterDamage(actor, before) {
     if (s.nonlethal >= pool / 2) return setStatus(actor, "unconscious", true);
     const lethalHit = (s.lethal ?? 0) > (before.lethal ?? 0);
     if (s.nonlethal > 0 && !lethalHit) {
-      const c = await ask(actor, "You are <b>Down</b> with some Nonlethal damage. Keep fighting as Desperate, or fall Unconscious?", [["desperate", "Keep fighting (Desperate)"], ["unconscious", "Fall Unconscious"]]);
+      const c = await ask(actor, "You are Down with some Nonlethal damage. Keep fighting as Desperate, or fall Unconscious?", [["desperate", "Keep fighting (Desperate)"], ["unconscious", "Fall Unconscious"]]);
       return setStatus(actor, c, true);
     }
     return becomeDying(actor);
@@ -248,7 +246,7 @@ export async function offerWake(user, tokens) {
     const why = wakeProblem(a);
     if (why) { ui.notifications.warn(`${t.name} ${why}.`); continue; }
     // v0.0.415 (pack CL): the pick window (was a DialogV2) and a sysLine (was a plain line)
-    const ok = await (await import("./pickwindow.mjs")).pickConfirm({ title: "Interact", name: "Wake", sub: t.name, icon: "fa-bell", confirm: "Wake", text: `Wake <b>${esc(t.name)}</b>? It stops being Unconscious.` });
+    const ok = await (await import("./pickwindow.mjs")).pickConfirm({ title: "Interact: wake", confirm: "Wake", text: `Wake <b>${esc(t.name)}</b>?`, note: "It stops being Unconscious." });
     if (!ok) continue;
     if (a.isOwner) await a.toggleStatusEffect("unconscious", { active: false });
     const { sysLine } = await import("./sysmsg.mjs");

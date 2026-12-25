@@ -160,6 +160,9 @@ async function noteUsed(actor, used) {
   const st = actor.getFlag(F, "masteryStrikes"), list = st?.combatId === c.id ? [...(st.list ?? [])] : [], add = used.filter(u => !list.some(x => x.key === u.key));
   if (add.length) await actor.setFlag(F, "masteryStrikes", { combatId: c.id, list: [...list, ...add] });
 }
+/** Pure (v0.0.987): the question "What gains 1 Mastery?", each thing with its kind. */
+export const gainQuestion = (name, list) => ({ title: `Mastery: ${name}`, text: "What gains 1 Mastery?", note: `One thing ${name} used in the encounter.`,
+  options: list.map(x => { const k = magicKind(x.key)?.kind; return { k: x.key, l: x.name, sub: k ? k[0].toUpperCase() + k.slice(1) : "Weapon" }; }) });
 /** Pure: the weapons a character made Strikes with in this combat ([{ key, name }]). */
 export const strikesIn = (flag, combatId) => (flag?.combatId === combatId ? flag.list ?? [] : []);
 /**
@@ -172,8 +175,8 @@ export async function masteryAtEncounterEnd(combat, { picker = null } = {}) {   
   const who = pcs.map(a => ({ a, list: strikesIn(a.getFlag(F, "masteryStrikes"), combat.id) })).filter(x => x.list.length);
   if (!who.length) return;
   const pickOne = picker ?? (await import("./pickwindow.mjs")).pickOne;
-  const diff = await pickOne({ title: "Mastery", name: "Mastery", sub: "the encounter was won", icon: "fa-medal", text: "Was the encounter normal or harder (as it was built)? Then each character gains 1 Mastery with one thing it used: a weapon it made a Strike or Raise Shield with, or a Path or a School of a spell it cast.",
-    options: [{ k: "yes", l: "Normal or harder", tip: "1 Mastery each" }, { k: "no", l: "Easier", tip: "No Mastery" }] });
+  const diff = await pickOne({ title: "Mastery", text: "Was the encounter normal or harder, as it was built?", note: "Then each character gains 1 Mastery with one thing it used: a weapon it made a Strike or Raise Shield with, or a Path or a School of a spell it cast.",
+    options: [{ k: "yes", l: "Normal or harder", sub: "1 Mastery each" }, { k: "no", l: "Easier", sub: "No Mastery" }] });
   if (diff !== "yes") return;
   const { sysLine } = await import("./sysmsg.mjs"), { esc } = await import("./util.mjs");
   const award = async (a, pick) => {
@@ -190,7 +193,7 @@ export async function masteryAtEncounterEnd(combat, { picker = null } = {}) {   
         game.socket.emit("system.twod12", { type: "masteryPick", userId: owner.id, actorUuid: a.uuid, actorName: a.name, list });
         continue;
       }
-      const k = await pickOne({ title: "Mastery", name: a.name, sub: "1 Mastery with one thing used", icon: "fa-medal", text: `What gains 1 Mastery for ${a.name}?`, options: list.map(x => ({ k: x.key, l: x.name })) });
+      const k = await pickOne(gainQuestion(a.name, list));
       pick = list.find(x => x.key === k) ?? null;
     }
     await award(a, pick);
@@ -213,7 +216,7 @@ export function registerMasteryHooks() {
     registerSocketHandler("masteryPick", async msg => {
       if (msg.userId !== game.user?.id) return;
       const { pickOne } = await import("./pickwindow.mjs");
-      const k = await pickOne({ title: "Mastery", name: msg.actorName, sub: "1 Mastery with one thing used", icon: "fa-medal", text: `What gains 1 Mastery for ${msg.actorName}?`, options: (msg.list ?? []).map(x => ({ k: x.key, l: x.name })) });
+      const k = await pickOne(gainQuestion(msg.actorName, msg.list ?? []));
       const chosen = (msg.list ?? []).find(x => x.key === k);
       if (chosen) emitSocket("masteryChosen", { actorUuid: msg.actorUuid, pick: chosen }, { requireGm: true });
     });
@@ -279,8 +282,8 @@ export async function chooseStartMastery(actor, itemId, { picker = null } = {}) 
   while (list.length < sm.count) {
     const left = [...kinds].filter(([, n]) => !list.includes(n));
     if (!left.length) break;
-    const text = sm.count > 1 ? `Choose ${sm.what} (${list.length + 1} of ${sm.count}): you start with ${sm.value} Mastery with each.` : `Choose your ${sm.what}: you start with ${sm.value} Mastery with it.`;
-    const key = await pickOne({ title: sm.from, name: sm.from, sub: `Starting Mastery ${sm.value}`, icon: "fa-medal", text, options: left.map(([k, n]) => ({ k, l: n })) });
+    const text = sm.count > 1 ? `Choose ${sm.what} (${list.length + 1} of ${sm.count}).` : `Choose your ${sm.what}.`, note = `You start with ${sm.value} Mastery with ${sm.count > 1 ? "each" : "it"}.`;
+    const key = await pickOne({ title: sm.from, text, note, options: left.map(([k, n]) => ({ k, l: n })) });
     if (!key) return;
     const name = kinds.get(key), cur = Number(masteryOf(actor)[key]?.value) || 0;
     await setMastery(actor, key, Math.max(sm.value, cur), name);

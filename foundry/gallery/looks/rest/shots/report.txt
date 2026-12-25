@@ -24,3 +24,5 @@
   box button.rd-gh:0>span.rd-gd:2: 309x0 -> 295x0
   box div.mk-box:1>div.application.twod12.rolldlg:0: 580x561 -> 580x570
   box div.application.twod12.rolldlg:0>section.window-content:1: 578x523 -> 578x532
+== map dark: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 0
+== map light: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 0

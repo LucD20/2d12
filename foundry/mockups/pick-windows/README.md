@@ -1,6 +1,6 @@
 # Pick windows (mockup)
 
-**Request (Lucas, 2026-12-25, with a screenshot of Heckle's "Against which of its targets?"):** "Mockup also for these types of windows". Nothing is built; only this folder was written.
+**Request (Lucas, 2026-12-25, with a screenshot of Heckle's "Against which of its targets?"):** "Mockup also for these types of windows". Built in v0.0.987 (Lucas: "Build both mockups"): A for a creature, the compact frame for kinds 2 and 3.
 
 Open `index.html` (one file, no outside request; the switch at the top changes the look and the theme; every choice can be clicked). `node build.mjs` rebuilds it; `pick-windows.css` is the proposed CSS alone.
 

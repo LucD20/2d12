@@ -1474,7 +1474,7 @@ export async function effectGainMoment(actor, gains, { by = "", traits = [], dir
     let k = held[0];
     if (held.length > 1) {
       const { pickOne } = await import("./pickwindow.mjs");
-      const pick = await pickOne({ title: it.name, name: it.name, sub: cleanName(who.name), icon: "fa-hand", text: "", options: held.map(i => ({ k: String(i), l: gains[i].name })) });
+      const pick = await pickOne({ title: `${it.name}: ${cleanName(who.name)}`, text: "Which effect does it stop?", options: held.map(i => ({ k: String(i), l: gains[i].name })) });
       if (pick !== null && pick !== undefined) k = Number(pick);
     }
     if (k !== undefined) out.add(k);

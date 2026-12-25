@@ -900,10 +900,10 @@ async function handleEffect(cfg, ctx) {
     if (!held.length) console.warn(`[twod12 held] ${what}: the held Action named no target; its Effect works on that Action's next roll`);
     let one = held[0];
     if (held.length > 1) {
-      const { pickOne } = await import("./pickwindow.mjs");
-      const k = await pickOne({ title: what, name: what, icon: "fa-crosshairs", text: "Against which of its targets?", options: held.map((t, i) => ({ k: String(i), l: t.name })) });
-      if (k === null || k === undefined) return;
-      one = held[Number(k)] ?? held[0];
+      // v0.0.987 (the mockup pick-windows, A): asked in the HUD, with what the choice does: "Great Sweep is Doomed against which target?"
+      const { pickTarget } = await import("./pickbar.mjs"), [, name, does] = /^(.*?)(?:\s*\(([^)]*)\))?$/.exec(what.replace(/^\s*Effect:\s*/i, "")) ?? [null, what, ""], act = held[0].action || "The Action";
+      one = await pickTarget(held, { name: name || what, by: held[0].user ?? "", text: !does ? `Against which target of ${act}?` : /^(Doomed|Favored)$/i.test(does) ? `${act} is ${does} against which target?` : `${act}: ${does} against which target?` });
+      if (!one) return;
     }
     if (one) over = { ...(over ?? {}), aim: one.actorUuid };
   }
@@ -1188,8 +1188,8 @@ export async function openBook(cfg) {
   }
   // v0.0.335: the system's window, not a Foundry dialog (the standing rule)
   const { pickConfirm } = await import("./pickwindow.mjs");
-  await pickConfirm({ title: ref, name: ref, sub: cfg.doc ?? "", icon: "fa-book-open", confirm: "Close",
-    text: `<b>${esc(ref)}</b> is a rule of the book${cfg.doc ? ` (${esc(cfg.doc)})` : ""}: read it there. When the book is imported into Foundry as a Journal, this link opens its page.` });
+  await pickConfirm({ title: ref, confirm: "Close", cancel: false,
+    text: `<b>${esc(ref)}</b> is a rule of the book${cfg.doc ? ` (${esc(cfg.doc)})` : ""}: read it there.`, note: `When the book is imported into Foundry as a Journal, this link opens its page.` });
 }
 
 /**
@@ -1316,7 +1316,7 @@ async function handleRelease(ctx = {}) {
   if (!buttons.length) return ui.notifications.info(`${actor.name} holds no weapon. (Dropping another object needs no roll.)`);
   const { pickButtons } = await import("./hands.mjs");   // v0.0.415 (pack CL): the pick window (was a DialogV2)
   // v0.0.748: one thing to let go of: it is let go at once (no window)
-  const pick = buttons.length === 1 ? buttons[0].action : await pickButtons({ title: `Release: ${actor.name}`, name: "Release", sub: actor.name, icon: "fa-hand", text: "What do you let go of?", buttons });
+  const pick = buttons.length === 1 ? buttons[0].action : await pickButtons({ title: `Release: ${actor.name}`, text: "What do you let go of?", buttons });
   if (!pick) return;
   const [kind, id] = String(pick).split(":"), w = actor.items.get(id);
   if (!w) return;
@@ -1358,14 +1358,14 @@ async function handleReloadWeapon(ctx = {}) {
     const { tokenDistance } = await import("./light.mjs");
     for (const t of canvas.tokens?.placeables ?? []) {
       if (t.id === me.id || !t.actor || t.document.hidden || (t.document.disposition ?? 0) !== (me.document.disposition ?? 0) || tokenDistance(me, t) > reach) continue;
-      for (const w of emptyOf(t.actor)) opts.push({ w, who: t.actor, label: `${t.name}'s ${w.name}` });
+      for (const w of emptyOf(t.actor)) opts.push({ w, who: t.actor, sub: `${t.name}'s, within Reach` });
     }
   }
   if (!opts.length) return ui.notifications.info(`No unloaded weapon in hand: neither ${actor.name}'s nor an ally's within Reach.`);
   let pick = opts[0];
   if (opts.length > 1) {
     const { pickOne } = await import("./pickwindow.mjs");   // v0.0.415 (pack CL): was a DialogV2
-    const k = await pickOne({ title: "Reload", name: "Reload", sub: actor.name, icon: "fa-bullseye", text: "Which weapon do you reload?", options: opts.map((o, n) => ({ k: String(n), l: o.label })) });
+    const k = await pickOne({ title: `Reload: ${actor.name}`, text: "Which weapon do you reload?", options: opts.map((o, n) => ({ k: String(n), l: o.w.name, sub: o.sub })) });
     if (k == null) return;
     pick = opts[Number(k)];
   }

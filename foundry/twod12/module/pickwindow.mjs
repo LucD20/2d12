@@ -28,8 +28,25 @@ export function choiceListHtml(choices, rowKey = "one") {
   return `<div class="pw-choices">${choices.map(row).join("")}</div>`;
 }
 
+/**
+ * v0.0.987 (Lucas, 2026-12-25: "Build both mockups"; foundry/mockups/pick-windows): the compact window of one question (pickOne, pickTwo, pickConfirm):
+ * the name only in the window's bar, the sentence (q; qHtml ready HTML), a quieter note, a flat row for each choice (l, a second line sub, a tag),
+ * then what goes ahead at the left and Cancel at the right end, as the HUD's questions have them. Pure.
+ */
+export function askWindowHtml(m) {
+  const opts = m.sections?.flatMap(x => (x.rows ?? []).flatMap(r => r.opts ?? [])) ?? [];
+  const row = o => `<button type="button" class="pa-opt" data-key="pick:one:${esc(o.k)}" data-row="one" data-k="${esc(o.k)}"${o.off ? " disabled" : ""}><span class="pa-tx"><span class="pa-t">${esc(o.l)}</span>${o.sub ? `<span class="pa-s">${esc(o.sub)}</span>` : ""}</span>${o.tag ? `<span class="pw-otag${costCls(o.tag)}">${esc(o.tag)}</span>` : ""}</button>`;
+  const go = m.confirm === false ? "" : `<button type="button" class="cw-btn primary pa-go" data-key="confirm" data-confirm>${esc(m.confirm ?? "Confirm")}</button>`;
+  const give = m.cancel === false ? "" : `<button type="button" class="cw-btn pa-give" data-key="cancel" data-cancel>${esc(m.cancel ?? "Cancel")}</button>`;
+  return `<div class="pa-body">${m.leadHtml ?? ""}${m.qHtml ? `<div class="pa-q">${m.qHtml}</div>` : ""}${m.noteHtml ? `<div class="pa-note">${m.noteHtml}</div>` : ""}${opts.length ? `<div class="pa-list${m.cols === 2 ? " c2" : ""}">${opts.map(row).join("")}</div>` : ""}${m.html ?? ""}</div>${
+    go || give ? `<footer class="pa-foot">${go}<span class="pa-sp"></span>${give}</footer>` : ""}`;
+}
+/** Pure: two columns for five choices or more, all short. */
+export const askCols = opts => ((opts ?? []).length > 4 && opts.every(o => String(o.l ?? "").length < 19 && String(o.sub ?? "").length < 19 && !o.tag) ? 2 : 1);
+
 /** Pure: the whole window's HTML from a model. */
 export function pickWindowHtml(m) {
+  if (m.ask) return askWindowHtml(m);
   // v0.0.369 (STYLE-1, Lucas): a section with no title and no pill draws no heading (the empty one left a bar and a line); the text is highlighted
   const head = x => (x.title || x.pill !== undefined ? `<h2>${esc(x.title)} ${x.pill !== undefined ? `<span class="cw-pill${x.done ? " done" : ""}">${esc(x.pill)}</span>` : ""}</h2>` : "");
   const rowsHtml = x => (x.richChoices && x.rows?.length ? x.rows.map(r => choiceListHtml(r.opts ?? [], r.key ?? "one")).join("") : (x.rows ?? []).map(segRowHtml).join(""));
@@ -52,8 +69,9 @@ export class PickWindow extends (ApplicationV2 ?? class {}) {
   constructor(o) {
     const classes = [...PickWindow.DEFAULT_OPTIONS.classes];
     if (o.compact) classes.push("pw-compact");
+    if (o.ask) classes.push("pw-ask");   // v0.0.987
     if (o.tone === "warn") classes.push("pw-warn");
-    super({ classes, window: { title: o.title }, position: { width: o.width ?? (o.compact ? 420 : 640), height: "auto" } });
+    super({ classes, window: { title: o.title, ...(o.ask ? { resizable: false } : {}) }, position: { width: o.width ?? (o.compact ? 420 : 640), height: "auto" } });
     this.o = o; this.done = false;
   }
 
@@ -65,9 +83,9 @@ export class PickWindow extends (ApplicationV2 ?? class {}) {
   }
 
   _replaceHTML(result, content) {
-    const key = content.querySelector(":focus")?.dataset?.key, scroll = content.querySelector(".cw-body")?.scrollTop ?? 0;
+    const key = content.querySelector(":focus")?.dataset?.key, scroll = content.querySelector(".cw-body, .pa-body")?.scrollTop ?? 0;
     content.replaceChildren(result);
-    const body = content.querySelector(".cw-body"); if (body) body.scrollTop = scroll;
+    const body = content.querySelector(".cw-body, .pa-body"); if (body) body.scrollTop = scroll;
     if (key) content.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
   }
 
@@ -141,33 +159,27 @@ export const pickWith = o => {
 
 /**
  * PACK SHEET (v0.0.289): a confirmation in the pick window's style (the standing rule: no Foundry default windows). Resolves true on Confirm,
- * false on Cancel or close. o: { title, name, sub, icon, img, text (HTML, escaped by the caller), confirm, stats, compact, tone, cancel }
+ * false on Cancel or close. o: { title, text and note (HTML, escaped by the caller), confirm, cancel, tone ("warn": it goes against a rule of the
+ * game, or can't be undone: red), width }. The title names what was asked for ("Smite: not enough AP"), the text is the fact.
  */
 export const pickConfirm = o => pickWith({
-  title: o.title ?? o.name,
-  compact: o.compact ?? true,
-  tone: o.tone,
-  model: () => ({ name: o.name, sub: o.sub ?? "", icon: o.icon, img: o.img, stats: o.stats ?? [], sections: [{ title: o.heading ?? "", html: `<div class="cw-sub pw-text">${highlightText(o.text ?? "")}</div>` }], message: o.message ?? "", confirm: o.confirm ?? "Confirm", cancel: o.cancel }),
+  title: o.title ?? o.name, ask: true, tone: o.tone, width: o.width ?? (o.note ? 360 : 320),
+  model: () => ({ ask: true, name: o.title ?? o.name, qHtml: o.text ?? "", noteHtml: highlightText(o.note ?? ""), sections: [], confirm: o.confirm ?? "Confirm", cancel: o.cancel }),
   result: () => true
 }).then(r => !!r);
 
 /**
- * A choice in the pick window's style: one option per button. o: { title, name, sub, icon, text, html, options: [{ k, l, sub, tag, icon, cls, tip }], compact, tone, cancel }.
+ * A choice in the pick window's style. o: { title, text and note (plain text), leadHtml, html, options: [{ k, l, sub, tag, off, tip }], tone, cancel }.
  * v0.0.369 (Lucas, 2026-11-13): a click picks and closes; no Confirm, only Cancel (no caller passed a preset). Resolves the chosen key, or null.
+ * A creature is never picked here: pickbar.mjs pickTarget (v0.0.987).
  */
 export function pickOne(o) {
   let chosen = null;
-  const rich = !!(o.compact || (o.options ?? []).some(x => x.sub || x.tag || x.icon));
+  const opts = (o.options ?? []).map(x => ({ k: x.k, l: x.l, sub: x.sub ?? x.tip ?? "", tag: x.tag ?? "", on: false, off: !!x.off })), cols = askCols(opts);
   return pickWith({
-    title: o.title ?? o.name, instant: true, compact: o.compact ?? rich, tone: o.tone,
-    model: () => ({
-      name: o.name, sub: o.sub ?? "", icon: o.icon, stats: o.stats ?? [],
-      sections: [{
-        title: o.heading ?? "", leadHtml: o.leadHtml ?? "", sub: o.html ? "" : (o.text ?? ""), html: o.html ?? "", richChoices: rich,
-        rows: [{ key: "one", label: "", opts: (o.options ?? []).map(x => ({ k: x.k, l: x.l, tip: x.tip, sub: x.sub ?? (x.off ? "" : x.tip ?? ""), tag: x.tag ?? "", icon: x.icon ?? "", cls: x.cls ?? "", on: false, off: !!x.off })) }]
-      }],
-      message: o.message ?? "", confirm: false, cancel: o.cancel
-    }),
+    title: o.title ?? o.name, instant: true, ask: true, tone: o.tone, width: o.width ?? (cols === 2 || o.note || o.leadHtml ? 360 : 320),
+    model: () => ({ ask: true, name: o.title ?? o.name, qHtml: esc(o.text ?? ""), noteHtml: highlightText(esc(o.note ?? "")), leadHtml: o.leadHtml ?? "", html: o.html ?? "", cols,
+      sections: [{ title: "", sub: o.text ?? "", rows: [{ key: "one", label: "", opts }] }], confirm: false, cancel: o.cancel }),
     pick: (row, k) => { chosen = k; },
     action: o.action,
     result: () => chosen
@@ -211,5 +223,5 @@ export function pickInput(o) {
 
 /** v0.0.415 (pack CL): a yes / no question with two named answers (DialogV2.confirm's yes / no labels). Resolves true, false, or null (Cancel). */
 export function pickTwo(o) {
-  return pickOne({ ...o, compact: o.compact ?? true, options: [{ k: "yes", l: o.yes ?? "Yes", tip: o.yesTip }, { k: "no", l: o.no ?? "No", tip: o.noTip }] }).then(k => (k === "yes" ? true : k === "no" ? false : null));
+  return pickOne({ ...o, options: [{ k: "yes", l: o.yes ?? "Yes", tip: o.yesTip }, { k: "no", l: o.no ?? "No", tip: o.noTip }] }).then(k => (k === "yes" ? true : k === "no" ? false : null));
 }

@@ -9,7 +9,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 ## THE WEAPON AND THE CHOOSE-ONE WINDOWS (Lucas, 2026-12-25: "Build both mockups"; `pack-weapon-windows`; not tried in Foundry)
 
 - [x] **(v0.0.986: `weaponprops.mjs`, `rolldlg.mjs` useLineHtml)** The weapon's properties in the opened roll of an attack card, names only, a click opens the rule; the Weapon line and the toggle in a Thrown weapon's column, one Roll button.
-- [ ] The choose-one windows (`foundry/mockups/pick-windows/`): a creature is picked in the HUD's Situational tab; the others are one compact window.
+- [x] **(v0.0.987: `pickbar.mjs` pickTarget, `pickwindow.mjs` askWindowHtml)** The choose-one windows (`foundry/mockups/pick-windows/`): a creature is picked in the HUD's Situational tab; the others are one compact window.
 
 ## LUCAS'S PLAYTEST NOTES (2026-12-24; v0.0.969, `pack-playtest-fixes`; not tried in Foundry)
 

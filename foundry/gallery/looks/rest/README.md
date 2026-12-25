@@ -10,7 +10,7 @@ Modern beside Classic for what `gallery/looks/` (sheets, HUD) doesn't show: the 
 |---|---|
 | `strip-*.jpg` | Combat strip, the GM's AP buttons, Turn dock (Modern above, Classic below) |
 | `stack-*.jpg` | Reaction stack, its report under a chat card, system cards and lines, end-of-turn card |
-| `windows-*.jpg` | Roll, damage, check and pick windows |
+| `windows-*.jpg` | Roll (one weapon's uses, two weapons), damage, check and pick windows, the compact ones; an opened attack card |
 | `sheets-*.jpg` | Item sheets (Action, weapon, Class) and 2d12 Settings |
 | `map-*.jpg` | Tools drawer, token HUD and status palette, Effects tray, time bar, light, floating bars, zone tooltip |
 | `creation-*.jpg`, `initiative-*.jpg`, `logs-*.jpg` | Character creation and choices; Initiative and Start of the Encounter; Encounter Log, Damage Report |

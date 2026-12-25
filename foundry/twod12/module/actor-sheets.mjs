@@ -1304,7 +1304,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         { name: "Edit", icon: '<i class="fa-solid fa-pen"></i>', callback: li => item(li)?.sheet.render(true) },
         { name: "Send to chat", icon: '<i class="fa-solid fa-comment"></i>', callback: li => { const i = item(li); if (i) sendItemToChat(i, this.actor); } },
         { name: "Drop", icon: '<i class="fa-solid fa-arrow-down"></i>', condition: li => item(li)?.type !== "gear" && !item(li)?.system?.dropped && !item(li)?.system?.traits?.has?.("barehanded"), callback: li => this._moveItem(item(li), "dropped") },
-        { name: "Remove", icon: '<i class="fa-solid fa-trash"></i>', callback: async li => { const i = item(li); if (i && await pickConfirm({ title: `Remove ${i.name}`, name: `Remove ${i.name}`, icon: "fa-trash", confirm: "Remove", text: `Remove <b>${esc(i.name)}</b> from ${esc(this.actor.name)}?` })) await i.delete(); } }
+        { name: "Remove", icon: '<i class="fa-solid fa-trash"></i>', callback: async li => { const i = item(li); if (i && await pickConfirm({ title: `Remove ${i.name}`, confirm: "Remove", text: `Remove <b>${esc(i.name)}</b> from ${esc(this.actor.name)}'s sheet?` })) await i.delete(); } }
       ], { jQuery: false, fixed: true });
       new CM(this.element, ".ar[data-item-id]", [
         { name: "Favorite", icon: '<i class="fa-regular fa-star"></i>', condition: li => !isFav(li), callback: li => CharacterSheet.toggleFav.call(this, null, li) },
@@ -1312,7 +1312,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         { name: "Send to chat", icon: '<i class="fa-solid fa-comment"></i>', callback: li => { const i = item(li); if (i) sendItemToChat(i, this.actor); } },
         { name: "Edit", icon: '<i class="fa-solid fa-pen"></i>', callback: li => item(li)?.sheet.render(true) },
         // v0.0.224 (Lucas: no way to delete a custom Action): Remove for every Action, with a confirmation (it was offered only on Basic Actions).
-        { name: "Remove", icon: '<i class="fa-solid fa-trash"></i>', callback: async li => { const i = item(li); if (i && await pickConfirm({ title: `Remove ${i.name}`, name: `Remove ${i.name}`, icon: "fa-trash", confirm: "Remove", text: `Remove <b>${esc(i.name)}</b> from ${esc(this.actor.name)}?${i.getFlag("twod12", "basic") ? " A Basic Action comes back with Update Basic Actions." : ""}` })) await i.delete(); } }
+        { name: "Remove", icon: '<i class="fa-solid fa-trash"></i>', callback: async li => { const i = item(li); if (i && await pickConfirm({ title: `Remove ${i.name}`, confirm: "Remove", text: `Remove <b>${esc(i.name)}</b> from ${esc(this.actor.name)}'s sheet?`, note: i.getFlag("twod12", "basic") ? "A Basic Action comes back with Update Basic Actions." : "" })) await i.delete(); } }
       ], { jQuery: false, fixed: true });
       new CM(this.element, ".arow", [
         { name: "Favorite", icon: '<i class="fa-regular fa-star"></i>', condition: li => !isFav(li), callback: li => CharacterSheet.toggleFav.call(this, null, li) },
@@ -1520,9 +1520,9 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const buttons = otherFull
         ? releaseOptions({ itemTypes: { weapon: others } }).filter(o => o.action.startsWith("drop:")).map(o => ({ action: `rel|${o.action}`, label: `${o.label}, then Regrip`, sub: "Drop the other weapon (Release, 0 AP) and hold it in both hands", tag: "1 AP", icon: "fa-solid fa-hands" }))
         : [{ action: "regrip", label: `Regrip ${w.name} in both hands`, sub: "Regrip first (no Banes)", tag: "1 AP", icon: "fa-solid fa-hands" }];
-      buttons.push({ action: "anyway", label: "Use in one hand anyway", sub: "Two-handed weapon in one hand", tag: "3 Banes", icon: "fa-solid fa-hand", cls: "warn" }, { action: "cancel", label: "Cancel", icon: "fa-solid fa-xmark" });
+      buttons.push({ action: "anyway", label: "Use in one hand anyway", sub: "On [Strike, Weapon] Actions", tag: "3 Banes", icon: "fa-solid fa-hand", cls: "warn" }, { action: "cancel", label: "Cancel", icon: "fa-solid fa-xmark" });
       const { pickOne } = await import("./pickwindow.mjs");   // v0.0.289: the system's window (no DialogV2)
-      const pick = await pickOne({ title: `${w.name}: one hand`, name: w.name, sub: "Held in one hand", icon: "fa-hand", compact: true, text: `${w.name} is Two-handed and held in one hand: 3 Banes on [Strike, Weapon] Actions.`, options: buttons.filter(b => b.action !== "cancel").map(b => ({ k: b.action, l: b.label, sub: b.sub ?? "", tag: b.tag ?? "", icon: b.icon ?? "", cls: b.cls ?? "" })), confirm: "Go" });
+      const pick = await pickOne({ title: `${w.name}: one hand`, text: `${w.name} is Two-handed, and you hold it in one hand. What do you do?`, options: buttons.filter(b => b.action !== "cancel").map(b => ({ k: b.action, l: b.label, sub: b.sub ?? "", tag: b.tag ?? "" })) });
       if (!pick || pick === "cancel") return;
       if (pick !== "anyway") {
         if (pick.startsWith("rel|")) await applyRelease(this.actor, pick.slice(4));
@@ -1539,7 +1539,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (!fistsUse) return ui.notifications.info(target.dataset.tooltip || "That hand's weapon can't be used for this Action.");
     const buttons = [...releaseOptions(this.actor).map(o => ({ ...o, sub: o.action.startsWith("one:") ? "Keep it in one hand and free the other" : o.action.startsWith("ungrab:") ? "End Grabbed and free your hand" : "Drops to the ground in your square", tag: "0 AP" })), { action: "cancel", label: "Cancel", icon: "fa-solid fa-xmark" }];
     const { pickOne } = await import("./pickwindow.mjs");   // v0.0.289: the system's window (no DialogV2)
-    const pick = await pickOne({ title: `${item.name}: no free hand`, name: item.name, sub: "No free hand", icon: "fa-hand", compact: true, text: `${this.actor.name} needs a free hand for ${item.name}. Release one first (0 AP)?`, options: buttons.filter(b => b.action !== "cancel").map(b => ({ k: b.action, l: b.label, sub: b.sub ?? "", tag: b.tag ?? "", icon: b.icon ?? "" })), confirm: "Release" });
+    const pick = await pickOne({ title: `${item.name}: no free hand`, text: `${this.actor.name} needs a free hand for ${item.name}. What do you let go of first?`, options: buttons.filter(b => b.action !== "cancel").map(b => ({ k: b.action, l: b.label, sub: b.sub ?? "", tag: b.tag ?? "" })) });
     if (!pick || pick === "cancel") return;
     await applyRelease(this.actor, pick);
   }
@@ -1621,7 +1621,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static async confirmDelete(event, target) {
     const item = this._item(target);
     if (!item) return;
-    const ok = await pickConfirm({ title: `Remove ${item.name}`, name: `Remove ${item.name}`, icon: "fa-trash", text: `Remove <b>${esc(item.name)}</b> from ${esc(this.actor.name)}?`, confirm: "Remove" });   // v0.0.289: the system's window
+    const ok = await pickConfirm({ title: `Remove ${item.name}`, text: `Remove <b>${esc(item.name)}</b> from ${esc(this.actor.name)}'s sheet?`, confirm: "Remove" });   // v0.0.289: the system's window
     if (ok) await item.delete();
   }
   static openEffect(event, target) {

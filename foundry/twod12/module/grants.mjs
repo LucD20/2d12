@@ -9,7 +9,7 @@ const F = "twod12";
  */
 export async function chooseDialog(title, prompt, options, count = 1) {
   const PW = await import("./pickwindow.mjs"), entries = Object.entries(options);
-  if (count === 1) { const k = await PW.pickOne({ title, name: title, icon: "fa-list-check", text: prompt, options: entries.map(([k, l]) => ({ k, l: String(l).replace(/<[^>]+>/g, "") })) }); return k === null ? null : [k]; }
+  if (count === 1) { const k = await PW.pickOne({ title, text: prompt, options: entries.map(([k, l]) => ({ k, l: String(l).replace(/<[^>]+>/g, "") })) }); return k === null ? null : [k]; }
   const on = new Set();
   return PW.pickWith({
     title,

@@ -2,7 +2,7 @@
 
 Lucas, 2026-12-25: "Mockup a chat card that shows the weapon properties on weapon attacks, so we know the properties in play. It can be inside a collapsed menu or something". Round 2, on the three options: "B but dont write their descriptions out, just do like a click on it opens the rules page, that we have been doing. - For fists and thrown, dont place a button at the button, it will certainly cause misclick. Mockup a toggle or another area to place it in the roll dialog".
 
-Nothing is built. `node foundry/mockups/weapon-props/build.mjs` writes `index.html` (one file, about 2.4 MB: the system's stylesheets, fonts and icons are inside it) and `weapon-props.css` (the proposed rules alone). The cards are drawn by `chatcards.mjs cardContent`, the dialogs by `rolldlg.mjs dialogHtml`, the rule's window by `pickwindow.mjs pickWindowHtml`, with the live stylesheets. The page has a switch for Modern / Classic and dark / light; the folds, the property names and the dialogs' choices work. Round 1's options A and C are in git's history.
+Built in v0.0.986 (Lucas: "Build both mockups"). `node foundry/mockups/weapon-props/build.mjs` writes `index.html` (one file, about 2.4 MB: the system's stylesheets, fonts and icons are inside it) and `weapon-props.css` (the proposed rules alone). The cards are drawn by `chatcards.mjs cardContent`, the dialogs by `rolldlg.mjs dialogHtml`, the rule's window by `pickwindow.mjs pickWindowHtml`, with the live stylesheets. The page has a switch for Modern / Classic and dark / light; the folds, the property names and the dialogs' choices work. Round 1's options A and C are in git's history.
 
 ## 1. The chat card (decided: B, names only)
 

@@ -651,8 +651,8 @@ async function checkDead(actor) {
       askingDown.add(actor.uuid);
       try {
         const { pickOne } = await import("./pickwindow.mjs");
-        want = await pickOne({ title: "Down", name: `${actor.name} goes Down`, sub: "Lethal and Nonlethal damage are equal", icon: "fa-skull",
-          text: "The GM chooses (Chapter 4, NPCs Going Down).", options: [{ k: "dead", l: "It dies" }, { k: "unconscious", l: "It falls Unconscious" }] });
+        want = await pickOne({ title: `${actor.name}: Down`,
+          text: "Its Lethal and Nonlethal damage are equal. What happens to it?", note: "The GM chooses (Chapter 4, NPCs Going Down).", options: [{ k: "dead", l: "It dies" }, { k: "unconscious", l: "It falls Unconscious" }] });
       } finally { askingDown.delete(actor.uuid); }
       if (!want) return;
     }

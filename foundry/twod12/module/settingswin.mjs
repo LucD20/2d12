@@ -256,10 +256,8 @@ export class SettingsWindow extends (ApplicationV2 ?? class {}) {
     this.cur = { ...this.cur, ...Object.fromEntries(todo.map(r => [r.key, this.saved[r.key]])) };
     this.render();
     if (!reload) return;
-    const { pickOne } = await import("./pickwindow.mjs");
-    const k = await pickOne({ title: "2d12 Settings", name: "Reload the page?", text: "A setting you saved takes effect after a reload.", compact: true,
-      options: [{ k: "now", l: "Reload now" }, { k: "later", l: "Later" }] });
-    if (k === "now") globalThis.location?.reload();
+    const { pickConfirm } = await import("./pickwindow.mjs");
+    if (await pickConfirm({ title: "2d12 Settings", text: "Reload the page?", note: "A setting you saved takes effect after a reload.", confirm: "Reload now", cancel: "Later" })) globalThis.location?.reload();
   }
 }
 

@@ -81,7 +81,7 @@ Follow these patterns whenever adding new game systems (e.g., **Talents**, **Mag
 
 ### B. Opening Choices, Prompts, or New Windows
 1. **Never use Foundry's `Dialog` or `DialogV2`:**
-   - **Confirmation, Number/Text Input, or Option Choice in a Window:** Call `pickConfirm(...)`, `pickInput(...)`, or `pickOne(...)` from `module/pickwindow.mjs`. It automatically renders in Direction 3 (`.application.pickwin` in `styles/items-dialogs.css`).
+   - **Confirmation, Number/Text Input, or Option Choice in a Window:** Call `pickConfirm(...)`, `pickInput(...)`, or `pickOne(...)` from `module/pickwindow.mjs`. It automatically renders in Direction 3 (`.application.pickwin` in `styles/items-dialogs.css`). Choosing a creature is never a window: `pickTarget(...)` from `module/pickbar.mjs` asks in the HUD (v0.0.987).
    - **Check / Save / Shake Off Roll Prompt:** Call `askRoll(...)` (`module/actions.mjs`), which opens `module/checkwindow.mjs` (`.twod12.rolldlg.ckd`): the roll dialog's option D, built from `rolldlg.mjs`'s pieces (since v0.0.653).
    - **On-Map / Tactical Step Prompt (Targeting, Movement, Area, Critical Choice):** Render a `.twod12-linebar` via `pickbar.mjs` / `sitframe.mjs` into `hudAskSlot()` (`hud.mjs`). It docks cleanly into the right pane of the Token HUD with zero floating-window clutter (`styles/hud.css` + fallback in `styles/overlays.css`).
    - **Brand-New Custom Window:** Subclass `HandlebarsApplicationMixin(ApplicationV2)` (or `ApplicationV2`). `module/theme.mjs` (`renderApplicationV2` hook) automatically attaches `.twod12-type` and syncs `.theme-dark` / `.theme-light`. Put its styles in `styles/items-dialogs.css` using `var(--ui-*)`.

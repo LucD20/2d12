@@ -177,11 +177,11 @@ export async function spendAP(actor, cost, label = "", { quiet = false, reaction
   // v0.0.243 (book, Reactions): a Reaction is paid with the Reaction Point first, then with AP (kept from the turn, or the turn's own on its own turn).
   const have = getAP(c), rap = reaction ? getRAP(c) : 0, pay = payReaction(cost, have, rap);
   if (c.getFlag(F, "frozen") && pay.fromAp > 0) {
-    const ok = await (await import("./pickwindow.mjs")).pickConfirm({ title: "Frozen", name: "Frozen", sub: label, icon: "fa-snowflake", tone: "warn", confirm: "Use it anyway", text: `<b>${esc(c.name)}</b> swapped initiative, so its remaining actions are frozen until its turn.` });   // v0.0.415 (pack CL): was a DialogV2
+    const ok = await (await import("./pickwindow.mjs")).pickConfirm({ title: `${label}: AP frozen`, tone: "warn", confirm: "Use it anyway", text: `<b>${esc(c.name)}</b> swapped Initiative: its AP are frozen until its turn.` });   // v0.0.415 (pack CL): was a DialogV2
     if (!ok) return false;
   }
   if (have < pay.fromAp && !force) {
-    const ok = await (await import("./pickwindow.mjs")).pickConfirm({ title: "Not enough AP", name: "Not enough AP", sub: label, icon: "fa-bolt", tone: "warn", confirm: "Use it anyway", text: `<b>${esc(c.name)}</b> has ${have} AP${reaction ? ` and ${rap} Reaction Point` : ""} and ${esc(label)} costs ${cost}${reaction ? "R" : ""}.` });   // v0.0.415 (pack CL): was a DialogV2
+    const ok = await (await import("./pickwindow.mjs")).pickConfirm({ title: `${label}: not enough AP`, tone: "warn", confirm: "Use it anyway", text: `<b>${esc(c.name)}</b> has ${have} AP${reaction ? ` and ${rap} Reaction Point${rap === 1 ? "" : "s"}` : ""}. ${esc(label)} costs ${cost}${reaction ? "R" : ""}.` });   // v0.0.415 (pack CL): was a DialogV2
     if (!ok) return false;
   }
   await c.setFlag(F, "acted", true);
@@ -271,7 +271,7 @@ export class TwoD12Combat extends Combat {
   async endCombat() {
     const down = this.combatants.filter(x => x.actor?.statuses?.has("dying") || x.actor?.statuses?.has("shattered")).map(x => x.name);
     if (down.length) {
-      const ok = await (await import("./pickwindow.mjs")).pickConfirm({ title: "End the encounter?", name: "End the encounter?", icon: "fa-flag-checkered", tone: "warn", confirm: "End it anyway", text: `The encounter can't end while a creature is Dying or Shattered: <b>${down.map(esc).join(", ")}</b>. Every creature must be unharmed, stabilized or dead.` });   // v0.0.415 (pack CL): was a DialogV2
+      const ok = await (await import("./pickwindow.mjs")).pickConfirm({ title: "End the encounter?", tone: "warn", confirm: "End it anyway", text: `Still Dying or Shattered: <b>${down.map(esc).join(", ")}</b>.`, note: "An encounter ends when every creature is unharmed, stabilized or dead." });   // v0.0.415 (pack CL): was a DialogV2
       if (!ok) return this;
     }
     return super.endCombat();
@@ -517,8 +517,8 @@ export async function resetTurn(combat, { confirm = null } = {}) {   // confirm 
   if (snap.round !== combat.round || snap.turn !== combat.turn) return warn(`The saved state is from round ${snap.round}, turn ${snap.turn + 1}. Reset only works during that turn.`);
   // v0.0.361: the confirmation in the pick window's style (no Foundry default windows)
   const ask = confirm ?? (await import("./pickwindow.mjs")).pickConfirm;
-  const ok = await ask({ title: "Reset Turn", name: "Reset Turn", sub: `Round ${snap.round}, ${snap.who}`, icon: "fa-rotate-left", confirm: "Reset",
-    text: `<p>Put everything back as it was when <b>${esc(snap.who)}</b>'s turn began: damage, effects, token positions, areas, AP and movement.</p>` });
+  const ok = await ask({ title: "Reset Turn", confirm: "Reset",
+    text: `Put everything back as it was when <b>${esc(snap.who)}</b>'s turn began (round ${snap.round})?`, note: "Damage, effects, token positions, areas, AP and movement." });
   if (!ok) return;
   try { const { voidTurn } = await import("./enclog.mjs"); voidTurn(combat, snap.round, snap.turn, "Reset Turn"); } catch (e) { /* no log */ }   // v0.0.223: the Encounter Log
   const scene = canvas.scene;

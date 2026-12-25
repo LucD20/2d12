@@ -303,6 +303,8 @@ html.look-classic .application.pickwin .pw-opt :is(.pw-otitle) { color: var(--cl
 html.look-classic .application.pickwin .pw-otag { color: var(--ui-ink); background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; }
 html.look-classic .application:is(.classwin, .pickwin) :is(.cw-btn, .cw-seg button) { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--clr-up); }
 html.look-classic .application:is(.classwin, .pickwin) :is(.cw-btn.primary, .cw-seg button[aria-pressed="true"]) { background: var(--cl-lit), var(--cl-btn) !important; border-color: transparent !important; color: var(--cl-btn-ink) !important; box-shadow: var(--cl-raised); }
+/* v0.0.987: the compact window's rows stay flat lines, as the HUD's creature rows */
+html.look-classic .application.pickwin.pw-ask button.pa-opt { background: transparent; border-radius: 0; box-shadow: none; color: var(--ui-ink); }
 html.look-classic .application.pickwin.pw-warn .cw-btn.primary { background: var(--cl-lit), var(--clr-danger) !important; box-shadow: var(--clr-raised-danger); }
 html.look-classic .application:is(.classwin, .pickwin) :is(.cw-btn, .cw-seg button, .pw-opt):hover:not(:disabled) { filter: brightness(1.15); }
 html.look-classic .application:is(.classwin, .pickwin) .cw-btn:disabled { background: transparent !important; box-shadow: none; border-style: dashed; border-color: var(--ui-border) !important; color: var(--ui-mute) !important; }
@@ -404,8 +406,8 @@ html.look-classic .twod12-zonetip b { border-bottom-color: var(--clr-page-edge);
 html.look-classic .twod12-zonetip .zt-sec .zt-who { border-radius: 1px; }
 
 /* 24. The cost of an Action: one bronze plate wherever it stands alone (primitives.css, "The cost chip"); a Reaction's is purple */
-html.look-classic .twod12 .apmark.apmark:not(.dmgtag), html.look-classic .application.pickwin.pickwin .pw-opt .pw-otag.ap, html.look-classic .is-sheet.is-sheet .is-cost.is-cost:not(.none) { background: var(--cl-lit), var(--cl-btn); border-color: transparent; box-shadow: var(--cl-raised); border-radius: 1px; color: var(--cl-btn-ink); }
-html.look-classic .twod12 .rmark.rmark, html.look-classic .application.pickwin.pickwin .pw-opt .pw-otag.ap.rx, html.look-classic .is-sheet.is-sheet .is-cost.is-cost.rx { background: var(--cl-lit), var(--cl-rx); border-color: transparent; box-shadow: var(--cl-raised-rx); border-radius: 1px; color: var(--cl-btn-ink); }
+html.look-classic .twod12 .apmark.apmark:not(.dmgtag), html.look-classic .application.pickwin.pickwin :is(.pw-opt, .pa-opt) .pw-otag.ap, html.look-classic .is-sheet.is-sheet .is-cost.is-cost:not(.none) { background: var(--cl-lit), var(--cl-btn); border-color: transparent; box-shadow: var(--cl-raised); border-radius: 1px; color: var(--cl-btn-ink); }
+html.look-classic .twod12 .rmark.rmark, html.look-classic .application.pickwin.pickwin :is(.pw-opt, .pa-opt) .pw-otag.ap.rx, html.look-classic .is-sheet.is-sheet .is-cost.is-cost.rx { background: var(--cl-lit), var(--cl-rx); border-color: transparent; box-shadow: var(--cl-raised-rx); border-radius: 1px; color: var(--cl-btn-ink); }
 /* 25. The pick window's picture tile sits on the leather head: dark in both themes */
 html.look-classic .application.pickwin .cw-head .cw-icon { background: var(--cl-edge); color: var(--cl-brz-hi); border-color: var(--cl-brz); }
 

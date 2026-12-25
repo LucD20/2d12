@@ -44,6 +44,33 @@
      "do": "**Sylwen (level 1)** wields only her Dirk and **Durgan (level 1)** two weapons, one of them Thrown, both next to the **Orc Warrior**. Do it in Modern, then look once in Classic. Target the orc with Sylwen, open Basic Attack and click each choice on the Weapon line. Choose Dirk, thrown and roll. Click the result on the card, then one of the weapon's properties. Open Durgan's Basic Attack and click Thrown in the weapon's column.",
      "expect": "Nothing is rolled. The window stays in its place and the card follows the choice. The Dirk is thrown and leaves her hand. The rules page opens at that property. Only that column changes, and its Roll button says (thrown).",
      "rev": 1
+    },
+    {
+     "id": "n987-heckle-pick",
+     "v": "v0.0.987",
+     "title": "Heckle's target, and the small windows",
+     "setup": "A fight: **Tobin (level 1)**, **Aveline (level 1)** and **Durgan (level 1)** near the **Ogre Chieftain**. Do it in Modern, then look once in Classic.",
+     "steps": [
+      {
+       "do": "Have the ogre use Great Sweep on two or more of them, and answer with Tobin's Heckle.",
+       "expect": "The question is in the HUD's Situational tab, with a picture for each target and the same numbers on their tokens."
+      },
+      {
+       "do": "Click one of the numbered tokens.",
+       "expect": "The question closes and only the roll against that creature is Doomed."
+      },
+      {
+       "do": "Use an Action of Durgan's that costs more AP than he has left.",
+       "expect": "A small window: \"Use it anyway\" in red at the left, Cancel at the right."
+      },
+      {
+       "do": "End the encounter.",
+       "expect": "The small window shows the Momentum and three rows. One click answers."
+      }
+     ],
+     "do": "A fight: **Tobin (level 1)**, **Aveline (level 1)** and **Durgan (level 1)** near the **Ogre Chieftain**. Do it in Modern, then look once in Classic. Have the ogre use Great Sweep on two or more of them, and answer with Tobin's Heckle. Click one of the numbered tokens. Use an Action of Durgan's that costs more AP than he has left. End the encounter.",
+     "expect": "The question is in the HUD's Situational tab, with a picture for each target and the same numbers on their tokens. The question closes and only the roll against that creature is Doomed. A small window: \"Use it anyway\" in red at the left, Cancel at the right. The small window shows the Momentum and three rows. One click answers.",
+     "rev": 1
     }
    ],
    "setup": "A new world of this version, Look on Modern, Dark. On the map: **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, **Tobin (level 1)**, **Ragde (level 1)**, an **Orc Warrior** and an **Ogre Chieftain**."

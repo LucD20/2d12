@@ -540,7 +540,7 @@ export async function openList() {
 async function onList(id, k) {
   if (id === "__all" && k === "clear") {
     const { pickConfirm } = await import("./pickwindow.mjs");
-    if (await pickConfirm({ name: "Clear the answers", icon: "fa-rotate-left", text: "Every Pass, Fail and Skip of this world's test list is cleared.", confirm: "Clear" })) await game.settings.set(F, "testResults", {});
+    if (await pickConfirm({ title: "Clear the answers", text: "Clear every Pass, Fail and Skip of this world's test list?", confirm: "Clear" })) await game.settings.set(F, "testResults", {});
   } else if (id === "__auto") {
     if (k === "runopen") return runMany({ openOnly: true });
     if (k === "runall") return runMany({ openOnly: false });

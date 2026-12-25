@@ -9,8 +9,8 @@ import { TWOD12 } from "./config.mjs";
 export async function completeRest(actor) {
   const s = actor.system;
   // v0.0.289 (PACK SHEET): the confirmation in the system's window; the chat as a system card
-  const ok = await pickConfirm({ title: `Rest: ${actor.name}`, name: "Rest", sub: "24 hours, safe place", icon: "fa-campground", confirm: "Rest",
-    text: "A Rest is a day (24 hours) in a safe place. You remove all your damage, regain all your Rally Points and roll a Body Check and a Mind Check for your Wounds. Includes a Sleep. Complete the Rest?" });
+  const ok = await pickConfirm({ title: `Rest: ${actor.name}`, confirm: "Rest",
+    text: "Complete a Rest, a day (24 hours) in a safe place?", note: "You remove all your damage, regain all your Rally Points and roll a Body Check and a Mind Check for your Wounds. Includes a Sleep." });
   if (!ok) return false;
   const upd = { "system.damage": { bodyLethal: 0, bodyNonlethal: 0, mindLethal: 0, mindNonlethal: 0 }, "system.rallyUsed": 0 };
   const rolls = [], blocks = [];
@@ -49,8 +49,8 @@ export function roughRestRallyUsed(rallyMax, rallyUsed) {
 
 export async function completeRoughRest(actor) {
   const s = actor.system;
-  const ok = await pickConfirm({ title: `Rough Rest: ${actor.name}`, name: "Rough Rest", sub: "24 hours, undisturbed", icon: "fa-tent", confirm: "Rough Rest",
-    text: "A Rough Rest is 24 undisturbed hours outside a safe place. You remove all your damage, regain Rally Points up to half your maximum (rounded down) and keep your Wounds; party Momentum is cleared. Includes a Sleep. Complete the Rough Rest?" });
+  const ok = await pickConfirm({ title: `Rough Rest: ${actor.name}`, confirm: "Rough Rest",
+    text: "Complete a Rough Rest, 24 undisturbed hours outside a safe place?", note: "You remove all your damage, regain Rally Points up to half your maximum (rounded down) and keep your Wounds; party Momentum is cleared. Includes a Sleep." });
   if (!ok) return false;
   const maxR = Number(s.rallyMax) || 0, prevUsed = Number(s.rallyUsed) || 0, nextUsed = roughRestRallyUsed(maxR, prevUsed);
   await actor.update({ "system.damage": { bodyLethal: 0, bodyNonlethal: 0, mindLethal: 0, mindNonlethal: 0 }, "system.rallyUsed": nextUsed, "flags.twod12.restCount": (Number(actor.getFlag?.("twod12", "restCount")) || 0) + 1 });   // v0.0.874: Daily renewed
@@ -108,7 +108,7 @@ export async function chooseOnRest(actor) {
     const list = restChoices(actor, f);
     if (!f.system?.choosesOnRest || !list.length) continue;
     const cat = TWOD12.talentGroups?.[f.system.choosesOnRest] ?? f.system.choosesOnRest;
-    const k = await pickOne({ title: `${f.name}: ${actor.name}`, name: f.name, sub: actor.name, icon: "fa-star", text: `Choose one of your ${cat} Talents.`,
+    const k = await pickOne({ title: `${f.name}: ${actor.name}`, text: `Choose one of your ${cat} Talents.`,
       options: list.map(t => ({ k: t.id, l: t.name, tag: t.id === f.system.chosenId ? "Now" : "" })) });
     if (k && k !== f.system.chosenId) await f.update({ "system.chosenId": k });
   }

@@ -57,9 +57,9 @@ export async function pickButtons(o) {
     const act = String(b.action ?? "");
     const sub = b.sub ?? (act.startsWith("one:") ? "Keep in one hand · free the other" : act.startsWith("ungrab:") ? "Ends Grabbed · frees your hand" : act.startsWith("drop:") ? "Drops to the ground in your square" : "");
     const tag = b.tag ?? (act.startsWith("one:") || act.startsWith("drop:") || act.startsWith("ungrab:") ? "0 AP" : "");
-    return { k: b.action, l: b.label, icon: b.icon ?? "", sub, tag, cls: b.cls ?? "" };
+    return { k: b.action, l: b.label, sub, tag };
   });
-  return pickOne({ ...o, compact: true, options: opts });
+  return pickOne({ ...o, options: opts });
 }
 
 export async function ensureHandsFor(actor, weapon, need) {
@@ -67,8 +67,7 @@ export async function ensureHandsFor(actor, weapon, need) {
   const used = others.reduce((n, w) => n + ((Number(w.system.hands) || 1) >= 2 ? 2 : 1), 0) + grabbedBy(actor).length;
   if (used + need <= 2) return true;
   if (!enforce()) { ui.notifications.warn(`${actor.name} has no free hand for ${weapon.name} (the hand requirement isn't enforced: it is taken anyway).`); return true; }
-  const pick = await pickButtons({ title: `${weapon.name}: no free hand`, name: "No free hand", sub: weapon.name, icon: "fa-hand",
-    text: `${actor.name} needs ${need === 2 ? "both hands" : "a free hand"} for ${weapon.name}. Use the Release Action first (0 AP)? Pick what to let go of:`, buttons: releaseOptions({ uuid: actor.uuid, itemTypes: { weapon: others } }) });
+  const pick = await pickButtons({ title: `${weapon.name}: no free hand`, text: `${actor.name} needs ${need === 2 ? "both hands" : "a free hand"} for ${weapon.name}. What do you let go of first?`, buttons: releaseOptions({ uuid: actor.uuid, itemTypes: { weapon: others } }) });
   if (!pick || pick === "cancel") return false;
   await applyRelease(actor, pick);
   const after = (actor.itemTypes?.weapon ?? []).filter(w => w.id !== weapon.id && w.system.wielded && !w.system.traits?.has?.("barehanded")).reduce((n, w) => n + ((Number(w.system.hands) || 1) >= 2 ? 2 : 1), 0) + grabbedBy(actor).length;
@@ -89,8 +88,7 @@ export function hasWeaponManeuverProp(actor, item) {
 export async function ensureFreeHand(actor, item) {
   if (!needsFreeHand(item) || handsUsed(actor) < 2 || hasWeaponManeuverProp(actor, item)) return true;
   if (!enforce()) { ui.notifications.warn(`${actor.name} has no free hand for ${item.name} (the hand requirement isn't enforced: it is used anyway).`); return true; }
-  const pick = await pickButtons({ title: `${item.name}: no free hand`, name: "No free hand", sub: item.name, icon: "fa-hand",
-    text: `${actor.name} doesn't have a free hand for ${item.name}. Use the Release Action first (0 AP)? Pick what to let go of:`, buttons: releaseOptions(actor) });
+  const pick = await pickButtons({ title: `${item.name}: no free hand`, text: `${actor.name} needs a free hand for ${item.name}. What do you let go of first?`, buttons: releaseOptions(actor) });
   if (!pick || pick === "cancel") return false;
   await applyRelease(actor, pick);
   return handsUsed(actor) < 2;
@@ -128,7 +126,7 @@ export async function regripPrompt(actor, weapons, { ap = 0, only = null, spend 
   let buttons = regripOptions(weapons);
   if (only) buttons = buttons.filter(b => only(b.action));
   if (!buttons.length) { ui.notifications.info(`${actor.name} has nothing to Regrip.`); return false; }
-  const pick = buttons.length === 1 && only ? buttons[0].action : await pickButtons({ title: `Regrip: ${actor.name}`, name: "Regrip", sub: actor.name, icon: "fa-hands", text: "Regrip (1 AP, no free hand needed): what do you do?", buttons });
+  const pick = buttons.length === 1 && only ? buttons[0].action : await pickButtons({ title: `Regrip: ${actor.name}`, text: "What do you change?", note: "1 AP. It needs no free hand.", buttons });
   if (!pick || pick === "cancel") return false;
   if (ap && spend && !(await spend(actor, ap, "Regrip"))) return false;
   const text = await applyRegrip(actor, weapons, pick);

@@ -573,7 +573,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   static async removeGroup(event, target) {
     const n = this._level ?? 1, lv = this.item.toObject().system.levels ?? [], g = lv[n - 1]?.sections?.find(x => x.id === target.dataset.grp);
     if (!g) return;
-    if ((g.items ?? []).length && !(await (await import("./pickwindow.mjs")).pickConfirm({ title: "Remove a group", name: "Remove a group", icon: "fa-trash", confirm: "Remove", text: `Remove the group ${g.title} and its ${g.items.length} card${g.items.length > 1 ? "s" : ""} from level ${n}?` }))) return;
+    if ((g.items ?? []).length && !(await (await import("./pickwindow.mjs")).pickConfirm({ title: "Remove a group", confirm: "Remove", text: `Remove the group ${g.title} and its ${g.items.length} card${g.items.length > 1 ? "s" : ""} from level ${n}?` }))) return;
     await this.item.update({ "system.levels": removeGroup(lv, n, g.id) });
   }
   static async setGroupMode(event, target) { await this.item.update({ "system.levels": setGroupMode(this.item.toObject().system.levels ?? [], this._level ?? 1, target.dataset.grp, target.dataset.value) }); }

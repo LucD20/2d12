@@ -55,6 +55,17 @@ Expect: The rules page opens at that property.
 Do: Open Durgan's Basic Attack and click Thrown in the weapon's column.
 Expect: Only that column changes, and its Roll button says (thrown).
 
+### n987-heckle-pick · v0.0.987 · Heckle's target, and the small windows
+Setup: A fight: **Tobin (level 1)**, **Aveline (level 1)** and **Durgan (level 1)** near the **Ogre Chieftain**. Do it in Modern, then look once in Classic.
+Do: Have the ogre use Great Sweep on two or more of them, and answer with Tobin's Heckle.
+Expect: The question is in the HUD's Situational tab, with a picture for each target and the same numbers on their tokens.
+Do: Click one of the numbered tokens.
+Expect: The question closes and only the roll against that creature is Doomed.
+Do: Use an Action of Durgan's that costs more AP than he has left.
+Expect: A small window: "Use it anyway" in red at the left, Cancel at the right.
+Do: End the encounter.
+Expect: The small window shows the Momentum and three rows. One click answers.
+
 ## Run 2: The HUD in a fight
 Setup: A fight in the Modern look: **Aveline (level 1)**, **Durgan (level 1)**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**. The first tests use this combat; a later test that names other creatures has its own Stage.
 

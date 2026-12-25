@@ -799,6 +799,27 @@
 .twod12-type .application.pickwin.pw-compact .cw-head { padding: 8px 12px; }
 .twod12-type .application.pickwin.pw-compact .cw-body { padding: 10px 12px; }
 .twod12-type .application.pickwin.pw-compact .cw-foot { padding: 8px 12px; }
+/* v0.0.987 (mockups/pick-windows): the compact window of one question (pickwindow.mjs askWindowHtml). The window's bar has the name; the list's last row has no line, the foot's closes it. */
+.twod12-type .application.pickwin.pw-ask .window-content { padding: 0; }
+.twod12-type .application.pickwin.pw-ask .cw { display: flex; flex-direction: column; }
+.twod12-type .application.pickwin.pw-ask .pa-body { padding: 10px 12px 9px; max-height: 65vh; overflow-y: auto; }
+.twod12-type .application.pickwin.pw-ask .pa-q { margin: 0; font: 600 13.5px/1.35 var(--ui-font-body); color: var(--ui-ink); }
+.twod12-type .application.pickwin.pw-ask .pa-q b { font-weight: 700; }
+.twod12-type .application.pickwin.pw-ask .pa-note { margin: 2px 0 0; font: 400 12px/1.35 var(--ui-font-body); color: var(--ui-mute); }
+.twod12-type .application.pickwin.pw-ask .pa-list { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 10px; margin: 6px 0 0; }
+.twod12-type .application.pickwin.pw-ask .pa-list.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.twod12-type .application.pickwin.pw-ask button.pa-opt { display: flex; align-items: center; justify-content: flex-start; gap: 8px; box-sizing: border-box; width: 100%; height: auto; min-height: 32px; margin: 0; padding: 4px 6px; border: 0; border-bottom: 1px solid var(--ui-hairline); border-radius: 0; background: transparent; box-shadow: none; color: var(--ui-ink); font: 600 13px/1.25 var(--ui-font-body); text-align: left; white-space: normal; cursor: pointer; }
+.twod12-type .application.pickwin.pw-ask .pa-list:not(.c2) > button.pa-opt:last-child, .twod12-type .application.pickwin.pw-ask .pa-list.c2 > button.pa-opt:is(:last-child, :nth-last-child(2):nth-child(odd)) { border-bottom-color: transparent; }
+.twod12-type .application.pickwin.pw-ask button.pa-opt:is(:hover, :focus-visible):not(:disabled) { outline: 2px solid var(--ui-btn-primary-bg); outline-offset: -2px; background: var(--ui-hover); }
+.twod12-type .application.pickwin.pw-ask button.pa-opt:disabled { color: var(--ui-faint); cursor: default; }
+.twod12-type .application.pickwin.pw-ask .pa-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.twod12-type .application.pickwin.pw-ask .pa-t { overflow-wrap: anywhere; }
+.twod12-type .application.pickwin.pw-ask .pa-s { font: 400 11.5px/1.3 var(--ui-font-body); color: var(--ui-mute); }
+.twod12-type .application.pickwin.pw-ask .pa-foot { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--ui-border); }
+.twod12-type .application.pickwin.pw-ask .pa-sp { flex: 1; }
+.twod12-type .application.pickwin.pw-ask .pa-foot .cw-btn { min-width: 0; min-height: 28px; margin: 0; padding: 3px 14px; font-size: 13px; }
+.twod12-type .application.pickwin.pw-ask .pa-foot .cw-btn.pa-give { color: var(--ui-mute); font-weight: 400; }
+.twod12-type .application.pickwin.pw-ask .pa-note ul { margin: 4px 0; padding-left: 18px; }
 .twod12-type .application.pickwin.pw-warn .cw-head { border-bottom-color: var(--ui-bane) !important; }
 .twod12-type .application.pickwin.pw-warn .cw-icon { color: var(--ui-bane); border-color: var(--ui-bane); }
 .twod12-type .application.pickwin.pw-warn .cw-btn.primary { background: var(--ui-btn-danger-bg) !important; border-color: var(--ui-btn-danger-bg) !important; color: var(--ui-btn-ink-light) !important; font-weight: 700; }

@@ -384,10 +384,9 @@ export async function applyRollMoments(actor, item, targets, { traits = [], ap =
     } else {
       let one = on[0];
       if (r.against && on.length > 1) {
-        const { pickOne } = await import("./pickwindow.mjs");
-        const k = await pickOne({ title: shortName(e.name), name: shortName(e.name), icon: "fa-crosshairs", text: "Against which target?", options: on.map((t, i) => ({ k: String(i), l: t.name })) });
-        if (k === null || k === undefined || !on[Number(k)]) continue;
-        one = on[Number(k)];
+        const { pickTarget } = await import("./pickbar.mjs"), gives = shortName(fx.name), from = shortName(e.name);   // v0.0.987: in the HUD
+        one = await pickTarget(on.map(t => ({ ...t, uuid: t.uuid ?? t.actor.uuid, actorUuid: t.actor.uuid })), { name: from, text: gives === from ? "Against which target?" : `${gives} against which target?` });
+        if (!one) continue;
       }
       await createEffect(actor, fx, { ...originInfo(actor.uuid), ...extraRounds, cause: cause(one.tier) }, { ...(r.against ? { aim: one.actor.uuid } : {}), ...extra });
       out.push({ name: fx.name, to: "", against: r.against ? one.name : "" });

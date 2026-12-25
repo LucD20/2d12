@@ -285,7 +285,7 @@ export async function askEncounterEnd(combat) {
   const nextUp = momentumAfter(now, { overcome: 1 });
   const pips = Array.from({ length: 4 }, (_, i) => `<i class="pw-mpip${i < now ? " on" : ""}"></i>`).join("");
   const k = await pickOne({
-    title: "The encounter ends", name: "The encounter ends", sub: `Momentum ${now} / 4`, icon: "fa-fire", compact: true,
+    title: "The encounter ends",
     leadHtml: `<div class="pw-mombar"><span>Party Momentum</span><span class="pw-mpips">${pips}</span><b>${now} / 4</b></div>`,
     text: "How did the encounter end for the party?",
     html: archived ? '<div class="pw-logbar"><button type="button" class="pw-logbtn" data-pwact="copylog"><i class="fa-solid fa-copy" aria-hidden="true"></i> Copy Encounter Log (archived)</button></div>' : "",
@@ -295,9 +295,9 @@ export async function askEncounterEnd(combat) {
       }
     },
     options: [
-      { k: "overcome", l: "Overcome", sub: `Winning a fight, negotiation, sneak, or Challenge → Momentum ${nextUp}`, tag: nextUp > now ? "+1" : "Max 4", icon: "fa-trophy", cls: "good" },
-      { k: "retreat", l: "Retreat", sub: "The party withdraws and loses all its Momentum", tag: "→ 0", icon: "fa-person-running", cls: "warn" },
-      { k: "none", l: "Neither", sub: "No change (a test, or the encounter pauses)", tag: `Stay ${now}`, icon: "fa-pause" }
+      { k: "overcome", l: "Overcome", sub: "Won a fight, a negotiation, a sneak or a Challenge", tag: nextUp > now ? "+1" : "Max 4" },
+      { k: "retreat", l: "Retreat", sub: "The party withdraws and loses all its Momentum", tag: "→ 0" },
+      { k: "none", l: "Neither", sub: "No change (a test, or the encounter pauses)", tag: `Stay ${now}` }
     ]
   });
   const outLabel = k === "overcome" ? "Overcome" : k === "retreat" ? "Retreat" : k === "none" ? "Neither" : "";

@@ -259,7 +259,7 @@ export async function dealDamageEx(actor, comps, opts = {}) {   // the Bestiary'
 
 async function chooseChoicePool(amount) {
   // v0.0.415 (pack CL): the pick window (was a DialogV2)
-  return (await import("./pickwindow.mjs")).pickOne({ title: "Choice damage", name: "Choice damage", sub: `${amount} damage`, icon: "fa-scale-balanced", text: `Apply ${amount} Choice [C] damage to:`,
+  return (await import("./pickwindow.mjs")).pickOne({ title: "Choice damage", text: `Where does the ${amount} Choice [C] damage go?`,
     options: [{ k: "B", l: "Vigor" }, { k: "M", l: "Resolve" }] });
 }
 

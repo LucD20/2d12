@@ -78,11 +78,11 @@ export async function completeSleep(actor, { force = false, ask = false } = {}) 
   // v0.0.289 (PACK SHEET): the confirmations in the system's window (pickwindow.mjs)
   const { pickConfirm } = await import("./pickwindow.mjs");
   if (!force && last != null && now() - last < 16 * HOUR) {
-    const ok = await pickConfirm({ title: `Sleep: ${actor.name}`, name: "Sleep anyway?", sub: "once every 16 hours", icon: "fa-bed", confirm: "Sleep",
-      text: `${esc(actor.name)}'s last Sleep ended ${hoursText(now() - last)} ago. A Sleep can be completed at most once every 16 hours. Complete a Sleep anyway?` });
+    const ok = await pickConfirm({ title: `Sleep: ${actor.name}`, confirm: "Sleep",
+      text: `<b>${esc(actor.name)}</b>'s last Sleep ended ${hoursText(now() - last)} ago. Sleep anyway?`, note: "A Sleep can be completed once every 16 hours." });
     if (!ok) return false;
-  } else if (ask && !(await pickConfirm({ title: `Sleep: ${actor.name}`, name: "Sleep", sub: "8 hours", icon: "fa-bed", confirm: "Sleep",
-    text: "8 hours of sleep or quiet watch. You remove all your Nonlethal damage, use your Daily Actions again and reduce Exhausted by 2. At most once every 16 hours. Complete a Sleep?" }))) return false;
+  } else if (ask && !(await pickConfirm({ title: `Sleep: ${actor.name}`, confirm: "Sleep",
+    text: "Complete a Sleep, 8 hours of sleep or quiet watch?", note: "You remove all your Nonlethal damage, use your Daily Actions again and reduce Exhausted by 2. Once every 16 hours." }))) return false;
   const { before, after } = await sleepEffects(actor);
   // v0.0.582 (Lucas, 2026-11-29: magic decisions 55 and 56 written into Chapter 4): completing a Sleep removes all Nonlethal damage (the Breather is deleted)
   const dmg = actor.system.damage ?? {}, nlGone = (Number(dmg.bodyNonlethal) || 0) + (Number(dmg.mindNonlethal) || 0);

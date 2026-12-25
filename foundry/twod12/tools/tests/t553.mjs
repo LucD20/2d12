@@ -58,4 +58,4 @@ console.log("--- say(): ", W.say(rows.find(r => r.key === "rollDialogStats"), "g
 const src = fs.readFileSync(ROOT + "module/settingswin.mjs", "utf8"), main = fs.readFileSync(ROOT + "module/twod12.mjs", "utf8"), ui = fs.readFileSync(ROOT + "module/settingsui.mjs", "utf8");
 console.log("--- wiring: the menu button:", src.includes('registerMenu(F, "settingsWindow"'), "| registered at init:", main.includes("registerSettingsWindow();"), "| game.twod12.settingsWindow:", main.includes("settingsWindow: () => openSettingsWindow()"));
 console.log("the rows leave Foundry's form on ready, the accordions step aside:", /s\.config = false/.test(src), ui.includes("settingsWindowState.hidden) return;"));
-console.log("no Foundry dialog (the reload question is a pick window):", !/DialogV2|new Dialog\(/.test(src) && src.includes("pickOne("));
+console.log("no Foundry dialog (the reload question is a pick window):", !/DialogV2|new Dialog\(/.test(src) && src.includes("pickConfirm("));
