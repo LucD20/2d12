@@ -1029,7 +1029,7 @@ export async function useAction(actor, item, opts = {}) {
         if (rb) extraMods.push({ id: `syn:range|${a.uuid}`, name: `${band.label} (${tk.name})${rb < band.banes ? `, ${lessRange[0]}` : ""}`, boons: 0, banes: rb, match: true, predicate: `${previewWeapon.name}: Range ${wUse.range}` });
         if (wUse.long && band?.squares <= 1) extraMods.push({ id: `syn:long|${a.uuid}`, name: `Long weapon, adjacent (${tk.name})`, boons: 0, banes: 1, bb: "field", match: true, predicate: `${previewWeapon.name} is Long: 1 Bane (Field) against adjacent creatures` });
       }
-      if (useTraits.has("melee") && selfToken) { const fm = flankingMod(selfToken, tk, { tag: a.uuid, na: true }); if (fm) extraMods.push(fm); }   // v0.0.302: no Flanking shows why (n/a)
+      if (useTraits.has("melee") && selfToken) { const fm = flankingMod(selfToken, tk, { tag: a.uuid, na: true, drawn: setupDraw }); if (fm) extraMods.push(fm); }   // v0.0.302: no Flanking shows why (n/a)
       if (useTraits.has("ranged") && !isAreaAction && !noEngagedTarget.length && engagedWithOther(tk, selfToken))   // v0.0.584 (Lucas): an Area Action takes no Bane for a target Engaged with another
         extraMods.push({
           id: `syn:engaged-target|${a.uuid}`,
@@ -1116,7 +1116,7 @@ export async function useAction(actor, item, opts = {}) {
     // Ranged Combat While Engaged: a [Ranged] Action (a ranged Weapon Action, or any Action with the Ranged trait) while you are Engaged has 2 banes; against an Engaged creature, 1 bane (v0.0.169).
     // v0.0.407 (Stage 0 in Foundry; book, Chapter 3): while you are Engaged it is Doomed (roundrules.mjs ENGAGED_RANGED_DOOMED); "Ignore a Bane" (the Engaged Banes) still takes it away.
     // Flanking: [Melee] Actions gain a Field Boon for each other ally that flanks the target (the cancels first, then up to 2).
-    if (tr.has("melee") && !multi && rollsAtOthers && selfToken && targetToken) { const fm = flankingMod(selfToken, targetToken, { na: true }); if (fm) out.push(fm); }   // v0.0.302: no Flanking shows why (n/a)
+    if (tr.has("melee") && !multi && rollsAtOthers && selfToken && targetToken) { const fm = flankingMod(selfToken, targetToken, { na: true, drawn: w === setupDraw ? setupDraw : null }); if (fm) out.push(fm); }   // v0.0.302: no Flanking shows why (n/a)
     if (tr.has("ranged") && selfToken) {
       // v0.0.428: an Interrupt on "would enter a square adjacent to you" (Snap Shot) is rolled before the mover enters: it doesn't Engage you
       const engagedNow = opts.notEngagedBy ? engagedWith(selfToken).some(t => (t.document?.uuid ?? t.uuid) !== opts.notEngagedBy) : isEngaged(selfToken);
@@ -1889,10 +1889,12 @@ export async function useAction(actor, item, opts = {}) {
         src: LF.sourcesOf(r0)   // v0.0.972: what gave each Boon and Bane
       } : null;
       // v0.0.511 (core rework section R, batch 4): Flanking on each target of a [Melee] Action (flanking.mjs, the rule the roll dialog used)
-      if (it.traits.has("melee") && selfToken && canvas?.ready) {
+      // v0.0.986 (Lucas's log: Basic Attacks and Smite were left out, a Darting Blade that got no Boon was in): a Flanking Boon is one the roll had
+      tgs.forEach((t, i) => { const n = LF.flankOf(mres ? mres[i]?.chk : chk); if (n) t.flank = n; });
+      if (useTraits.has("melee") && selfToken && canvas?.ready) {
         try {
           const { flankingFor } = await import("./flanking.mjs");
-          for (const t of tgs) { const tok = canvas.tokens?.placeables?.find(x => x.document?.uuid === t.uuid || x.actor?.uuid === t.uuid); if (!tok) continue; const fl = flankingFor(selfToken, tok); if (fl.boons > 0) t.flank = fl.boons; else if (fl.raw > 0) t.flankCancel = true; }
+          for (const t of tgs) { const tok = canvas.tokens?.placeables?.find(x => x.document?.uuid === t.uuid || x.actor?.uuid === t.uuid); if (!tok || t.flank) continue; const fl = flankingFor(selfToken, tok); if (fl.raw > 0 && !fl.boons) t.flankCancel = true; }
         } catch (e) { /* no flanking info */ }
       }
       // v0.0.597 (playtest 20: "Pass Through vs GW2"): the user is never written as its own target (a Grave Wisp that had itself targeted); an area's
