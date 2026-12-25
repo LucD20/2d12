@@ -430,23 +430,23 @@
     {
       "name": "Break Free",
       "category": "Basic Action",
-      "_note": "v0.0.224 (Lucas, playtest 3): removing Immobilized costs 1 AP and is a Move Action (08-conditions.md, Immobilized). v0.0.431 (the book audit, Q9 and Q10): shown in Chapter 6; Prone allows it; a Grab can ask for a Check. 2026-11-20 (Lucas): always a Body or Instinct Check against the Immobilized DC; the same day the Immobilized DC became the Action DC (Chapter 1). 2026-11-21 (Lucas, playtest 7; the core rework B11): written in Tiers with a Check line; Doubles raise the Tier as on any roll; Self is its Distance, not a trait.",
+      "_note": "v0.0.224 (Lucas, playtest 3): removing Immobilized costs 1 AP and is a Move Action (08-conditions.md, Immobilized). v0.0.431 (the book audit, Q9 and Q10): shown in Chapter 6; Prone allows it; a Grab can ask for a Check. 2026-11-20 (Lucas): always a Body or Instinct Check against the Immobilized DC; the same day the Immobilized DC became the Action DC (Chapter 1). 2026-11-21 (Lucas, playtest 7; the core rework B11): written in Tiers with a Check line; Doubles raise the Tier as on any roll; Self is its Distance, not a trait. 2026-12-25 (Lucas: \"add your recommendations\"): on an ally within Reach too, as Shake Off (research/helping-with-conditions.md).",
       "flavor": "You tear loose from whatever holds you.",
       "traits": ["body", "instinct", "move", "unsighted"],
       "frequency": "At-will",
-      "target": "You",
-      "requirements": "You are Immobilized.",
+      "target": "You, or one Immobilized ally within your Reach",
+      "distance": "Reach",
       "rollLabel": "Roll",
       "vs": "Action DC",
       "versions": [
-        { "ap": 1, "tiers": ["No effect: you stay Immobilized."], "effects": "You are no longer Immobilized, and no longer Grabbed if you were.", "foundry": { "x1": "No effect: you stay Immobilized." } }
+        { "ap": 1, "tiers": ["No effect: the target stays Immobilized."], "effects": "The target is no longer Immobilized, and no longer Grabbed if it was.", "foundry": { "x1": "No effect: the target stays Immobilized." } }
       ],
-      "foundry": { "basic": "breakFree", "automation": "gold", "automationNote": "the core rework B11: using it rolls Body or Instinct (an Attribute Action roll; you choose: the roll dialog has a Roll button for each, the higher first) against the Action DC of what holds you (the highest on your Immobilized conditions; 13 with no Action behind it); a Tier 2 or 3 (Doubles count) ends Immobilized and Grabbed.", "img": "icons/svg/net.svg" }
+      "foundry": { "basic": "breakFree", "automation": "gold", "automationNote": "the core rework B11: using it rolls Body or Instinct (an Attribute Action roll; you choose: the roll dialog has a Roll button for each, the higher first) against the Action DC of what holds you (the highest on your Immobilized conditions; 13 with no Action behind it); a Tier 2 or 3 (Doubles count) ends Immobilized and Grabbed. An Immobilized ally targeted within Reach is the one freed; with none targeted, the user.", "img": "icons/svg/net.svg" }
     },
     {
-      "name": "Aid",
+      "name": "Rouse",
       "category": "Basic Action",
-      "_note": "2026-11-22 (Lucas, the core rework batch 3; cards/basic-actions-redesign.md): the AP handed over (Quickened 1); Lucas added Focus, Instinct and the Check against Daunted's Action DC.",
+      "_note": "2026-11-22 (Lucas, the core rework batch 3; cards/basic-actions-redesign.md): the AP handed over (Quickened 1); Lucas added Focus, Instinct and the Check against Daunted's Action DC. 2026-12-25 (Lucas: \"Rouse and add your recommendations\"): renamed from Aid; the 2 AP Version, against Vulnerable (research/helping-with-conditions.md).",
       "flavor": "You call the opening, and a friend takes it.",
       "traits": [
         "appeal",
@@ -460,13 +460,17 @@
         {
           "ap": 1,
           "effects": "The target is Quickened 1 on its next turn."
+        },
+        {
+          "ap": 2,
+          "effects": "The target is Quickened 1 on its next turn. If it is [[Vulnerable]], you also make an Appeal or Instinct roll against the Action DC of the Action that made it Vulnerable: on a Tier 2, its Vulnerable is 1 lower; on a Tier 3, it is no longer Vulnerable."
         }
       ],
       "notes": "If the target is Daunted, you also make an Appeal or Instinct roll against the Action DC of the Action that Daunted it: on a Tier 2 or 3, the target is no longer Daunted.",
       "foundry": {
-        "basic": "aid",
+        "basic": "rouse",
         "automation": "silver",
-        "automationNote": "Quickened 1 on the target (its next turn's AP); the roll against Daunted: by hand.",
+        "automationNote": "Quickened 1 on the target (its next turn's AP); the rolls against Daunted and against Vulnerable (2 AP) have their buttons; their DC and their result: by hand.",
         "img": "icons/svg/regen.svg"
       }
     },

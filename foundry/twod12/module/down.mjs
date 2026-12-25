@@ -16,6 +16,7 @@ import { turnEnder } from "./turnend.mjs";   // v0.0.984: whose turn ended
 import { rollCheck, rollTable } from "./roll.mjs";
 import { sysLine } from "./sysmsg.mjs";
 import { esc } from "./util.mjs";
+import { hasCore } from "./rulequery.mjs";
 const F = "twod12";
 
 /** The client that handles a character's going Down: its first active player owner, else the active GM. */
@@ -236,6 +237,16 @@ export function wakeProblem(actor) {
   if (!st?.has?.("unconscious")) return "isn't Unconscious";
   if (actor.system?.atZero || ["desperate", "dying", "shattered"].some(k => st.has(k))) return "is Down: Interact can't wake a creature that is Down";
   return "";
+}
+
+/** v0.0.999 (book, Interact: "help a Prone creature within Reach stand up"): a targeted Prone ally within Reach, awake: asked, then no longer Prone. */
+export async function offerHelpUp(user, userToken, tokens) {
+  const { helpedAlly, endCore } = await import("./helpally.mjs");
+  const t = helpedAlly(userToken, tokens, a => hasCore(a, "lowPosture") && !a.statuses?.has?.("unconscious"));
+  if (!t) return false;
+  const ok = await (await import("./pickwindow.mjs")).pickConfirm({ title: "Interact: help up", confirm: "Help up", text: `Help <b>${esc(t.name)}</b> stand up?`, note: "They are no longer Prone." });
+  if (ok) await endCore(t.actor, "lowPosture");
+  return !!ok;
 }
 
 /** Interact with an Unconscious creature targeted: offer to wake it (it stops being Unconscious), or say why it can't be woken. */

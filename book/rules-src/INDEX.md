@@ -11,8 +11,8 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 9.5 | 125 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 0.9 | 72 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 8.3 | 131 |
-| 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 11.3 | 137 |
-| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 46.9 | 292 |
+| 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 11.8 | 139 |
+| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 47.0 | 292 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 9.6 | 167 |
 | 11-folk.md | Folk | folk |  | 4.2 | 97 |
 | 12-paladin.md | Paladin | paladin |  | 1.7 | 62 |
@@ -218,7 +218,7 @@ Open (to be decided) boxes: 15: "Starting gear and prices are not written yet: f
 ## 06-basic-actions.md: Chapter 6: Basic Actions
 
 
-Action cards: Advance (6, Basic Action, At-will); Aid (8, Basic Action, Round); Assess (10, Basic Action, At-will); Basic Attack (12, Basic Action, At-will); Break Free (14, Basic Action, At-will); Charge (16, Basic Action, Round); Climb (18, Basic Action, At-will); Crawl (20, Basic Action, At-will); Demoralize (22, Basic Action, Round); Drop Prone (24, Basic Action, At-will); Evade (26, Basic Action, At-will); Feint (28, Basic Action, Round); Grab (30, Basic Action, Round); Haul (32, Basic Action, Round); Hide (34, Basic Action, Turn); Interact (36, Basic Action, At-will); Lean (38, Basic Action, At-will); Point Out (40, Basic Action, At-will); Raise Shield (42, Basic Action, Turn); Regrip (44, Basic Action, At-will); Release (46, Basic Action, At-will); Reload (48, Basic Action, At-will); Relocate (50, Basic Action, At-will); Seek (52, Basic Action, At-will); Shake Off (54, Basic Action, At-will); Shove (56, Basic Action, Round); Sneak (58, Basic Action, Round); Stand (60, Basic Action, At-will); Steel Yourself (62, Basic Action, Round); Tend (64, Basic Action, At-will); Trip (69, Basic Action, Round); Tumble (71, Basic Action, At-will)
+Action cards: Advance (6, Basic Action, At-will); Assess (8, Basic Action, At-will); Basic Attack (10, Basic Action, At-will); Break Free (12, Basic Action, At-will); Charge (14, Basic Action, Round); Climb (16, Basic Action, At-will); Crawl (18, Basic Action, At-will); Demoralize (20, Basic Action, Round); Drop Prone (22, Basic Action, At-will); Evade (24, Basic Action, At-will); Feint (26, Basic Action, Round); Grab (28, Basic Action, Round); Haul (30, Basic Action, Round); Hide (32, Basic Action, Turn); Interact (34, Basic Action, At-will); Lean (36, Basic Action, At-will); Point Out (38, Basic Action, At-will); Raise Shield (40, Basic Action, Turn); Regrip (42, Basic Action, At-will); Release (44, Basic Action, At-will); Reload (46, Basic Action, At-will); Relocate (48, Basic Action, At-will); Rouse (50, Basic Action, Round); Seek (52, Basic Action, At-will); Shake Off (54, Basic Action, At-will); Shove (56, Basic Action, Round); Sneak (58, Basic Action, Round); Stand (60, Basic Action, At-will); Steel Yourself (62, Basic Action, Round); Tend (64, Basic Action, At-will); Trip (69, Basic Action, Round); Tumble (71, Basic Action, At-will)
 
 Open (to be decided) boxes: 66: "Tend is a playtest version. It will become a Medicine Check (see Skill"
 
@@ -275,7 +275,7 @@ Open (to be decided) boxes: 128: "The list of Tags (Profane, Beast, Undead...) a
 - 120:   ### Slowed
 - 126:   ### Staggered
 - 130:   ### Vulnerable
-- 134:   ### Winded
+- 136:   ### Winded
 
 Open (to be decided) boxes: 23: "How the die grows at later Stages is not written yet."
 

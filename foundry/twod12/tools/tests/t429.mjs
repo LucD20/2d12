@@ -40,7 +40,7 @@ console.log("book card:", book.frequency, book.traits.join("/"), book.vs, book.v
 const { BASIC_ACTIONS } = await import(ROOTURL + "module/basic-data.mjs");
 console.log("Foundry:", BASIC_ACTIONS.assess?.vs, BASIC_ACTIONS.assess?.traits?.join("/"), "| groups:", TWOD12.basicGroups.find(g => g.names.includes("Assess"))?.key, TWOD12.hudBasicGroups.find(g => g.names.includes("Assess"))?.key);
 const ch6 = fs.readFileSync(new URL("../../book/rules-src/06-basic-actions.md", ROOTURL), "utf8"), ch11 = fs.readFileSync(new URL("../../book/rules-src/11-folk.md", ROOTURL), "utf8");
-console.log("Chapter 6 shows it:", /@@CARD:Aid@@\n\n@@CARD:Assess@@/.test(ch6), "| Quick Study's box gone:", !/Quick Study can't be used yet/.test(ch11));
+console.log("Chapter 6 shows it:", /@@CARD:Advance@@\n\n@@CARD:Assess@@/.test(ch6), "| Quick Study's box gone:", !/Quick Study can't be used yet/.test(ch11));
 const C = src("tools/content.mjs");
 console.log("compendium lines:", ["goblins come|Goblins come", "Holy things", "Orcs fight", "An ogre throws"].map(t => new RegExp(t).test(C)).join(" "), (C.match(/assess: \{ skills: \[\{ key: "(\w+)", dc: 13 \}\], dc: 13 \}/g) ?? []).length);
 const ACT = src("module/actions.mjs");

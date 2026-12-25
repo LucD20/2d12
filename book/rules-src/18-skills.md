@@ -89,7 +89,7 @@ When **11 + your total is at least the DC**, and nothing threatens you and no ti
 
 A task with nothing at stake needs no roll, and anyone can try it again. The GM may still ask for a roll: a failure then costs only time, or a success gives something extra.
 
-Outside a fight there is no [[Aid]]: the one best suited makes the Check, and what the others do changes the task (a rope thrown down, a lookout posted) or is a Check of its own.
+Outside a fight there is no [[Rouse]]: the one best suited makes the Check, and what the others do changes the task (a rope thrown down, a lookout posted) or is a Check of its own.
 
 ### The Lead Check
 

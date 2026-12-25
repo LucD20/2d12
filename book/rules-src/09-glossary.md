@@ -100,7 +100,7 @@
 | [[Divine, Fear, Focus and Magical\|**Focus**]] | A trait with no rules of its own: other rules and features refer to it. |
 | [[Forced Movement\|**Forced Movement**]] | Movement you impose on another creature (Pushed, Pulled or Slid): no Reactions from movement, ignores Difficult Terrain, each square counts 1, along what the creature stands on (never up or down unless Vertical). |
 | [[Frequency\|**Frequency**]] | How often an Action can be used. |
-| [[Grabbed\|**Grabbed**]] | Held by a creature within its Reach: Immobilized and Vulnerable 1, and only the holder can move you; it ends when the holder lets go, when you are no longer within its Reach, or when you Break Free (a Body or Instinct roll against the Action DC of the Action that grabbed you). |
+| [[Grabbed\|**Grabbed**]] | Held by a creature within its Reach: Immobilized and Vulnerable 1, and only the holder can move you; it ends when the holder lets go, when you are no longer within its Reach, or when you Break Free, or an ally that has you within its Reach does it for you (a Body or Instinct roll against the Action DC of the Action that grabbed you). |
 | [[Grunts\|**Grunt**]] | An NPC rank with CV 50: half a Standard (Health 24), 3 AP a turn. |
 | [[Guard\|**Guard**]] | A buffer written Guard N: it takes damage before your Health, doesn't stack (keep the higher) and ends with the encounter. Damage it takes isn't damage you take. |
 | [[Half-Blinded\|**Half-Blinded**]] | Your Sight perceives no creature better than Obscured. |
@@ -118,7 +118,7 @@
 | [[Hiding\|**Hidden or Unsensed from Hide**]] | What Hide gives against one creature; it ends when that creature gains Sight of you without High Cover, finds you (Seek, Point Out), or after you use an Action that isn't [Subtle]. |
 | [[Hindered\|**Hindered**]] | Your Speed is halved. Hindered X: your Speed is reduced by X instead, to a minimum of 1. Halving and a reduction don't stack (the lower applies). |
 | [[Ignoring Guard\|**Ignoring Guard**]] | Damage that ignores Guard goes past it and leaves it as it is. Damage that ignores N Guard counts the Guard as N lower: the Guard takes, and loses, only what it would at that value. |
-| [[Immobilized\|**Immobilized**]] | No Move Actions or Evade, and a movement you are making ends; Break Free (1 AP [Move], a Body or Instinct roll against the Action DC of the Action that Immobilized you) ends it; Forced Movement without a roll fails on you. |
+| [[Immobilized\|**Immobilized**]] | No Move Actions or Evade, and a movement you are making ends; Break Free (1 AP [Move], a Body or Instinct roll against the Action DC of the Action that Immobilized you) ends it, used by you or by an ally that has you within its Reach; Forced Movement without a roll fails on you. |
 | [[Resistance, Weakness and Immunity\|**Immunity**]] | Immunity (subtype): damage of that subtype is 0 for you. |
 | [[Imperiled\|**Imperiled**]] | Barely avoided a Deadly Hazard: all your Rolls are Doomed and you are Vulnerable 3 until you are no longer in the hazard. |
 | [[Incanted\|**Incanted**]] | A trait: you must be able to speak to use the Action. Every spell has it unless Subtle removes it. |
@@ -280,7 +280,7 @@
 | [[Defenses\|**Vs.**]] | What an Action rolls against: a Defense (Armor Defense, Ward Defense), an Attribute DC of the target ("Body vs. Body DC") or a set DC. |
 | [[Forced Movement and Height\|**Vertical**]] | Before a Forced Movement ("Vertical Pushed 2"): it can move the creature up or down as well. Without it, Forced Movement and Reposition move a creature along what it stands on, measured on the map. |
 | [[Vicious\|**Vicious**]] | A weapon property: on a Critical, a Strike with the weapon adds 1[D]. |
-| [[Vulnerable\|**Vulnerable**]] | A condition with a value: Actions against you gain that many Boons. |
+| [[Vulnerable\|**Vulnerable**]] | A condition with a value: Actions against you gain that many Boons. Rouse (2 AP) can lower or end it. |
 | [[Defenses\|**Ward**]] | Ward Defense (WD): 12 + Defense points in it + Ward value + other items + bonuses − penalties. The Defense a [Power] Action usually attacks. |
 | [[Resistance, Weakness and Immunity\|**Weakness**]] | Weakness (subtype) N: each Action's damage of that subtype, both pools together, is increased by N once. |
 | [[Weapon Groups\|**Weapon Group**]] | Swords, Knives, Shields, Picks, Axes, Hammers, Polearms, Bows, Crossbows, Firearms, Unarmed. Your Mastery with a weapon is never lower than half your best in its group. |

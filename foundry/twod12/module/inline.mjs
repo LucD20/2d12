@@ -164,7 +164,7 @@ export function parseInline(kind, inner) {
     const k = s.indexOf(":");
     if (k < 0) continue;
     const key = s.slice(0, k).trim().toLowerCase(), val = s.slice(k + 1).trim();
-    if (key === "roll") { cfg.rollKind = val.toLowerCase(); continue; }   // v0.0.670: roll:action, an Attribute Action roll (Tumble, Aid), not a Check
+    if (key === "roll") { cfg.rollKind = val.toLowerCase(); continue; }   // v0.0.670: roll:action, an Attribute Action roll (Tumble, Rouse), not a Check
     // v0.0.771 (P1, C1): action:<name> names the Action this chip's roll belongs to (its slug: action:Shake Off is shake-off); a chip in an Action's
     // text gets it from its card (stampChip)
     if (key === "action") { const a = slugOf(val); if (a) cfg.action = a; continue; }

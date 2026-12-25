@@ -11,11 +11,11 @@ ok   a named Check or Save has its Action; a bare one none
 an armor's rule roll:save + action:name:shake-off, its issues: []
 ok   no issue
 --- (b) the rules
-theirs action:name:tumble: Tumble's roll holds | Aid's fails
+theirs action:name:tumble: Tumble's roll holds | Rouse's fails
 theirs action:name:shake-off: Shake Off's Save holds | a Body Save fails
 a [Move] Action rule on Tumble's roll (the card's traits): holds | Tumble's Appeal roll answers roll:attribute:instinct fails | roll:attribute:appeal holds
 ok   the roller's rules
-Tumble past the Orc Warrior: Coat of Plates (Orc Warrior) 1 | past Durgan: none | Aid with the Orc Warrior targeted: none
+Tumble past the Orc Warrior: Coat of Plates (Orc Warrior) 1 | past Durgan: none | Rouse with the Orc Warrior targeted: none
 Tumble past the Orc Warrior and the Ogre (each creature's own rule counts): Coat of Plates (Orc Warrior) 1, Coat of Plates (Ogre) 1
 ok   one line a creature whose rule holds
 the chip's creatures as its roll's targets: dc:targets Orc Warrior, Ogre | vs: one Orc Warrior | vs: two (P1b) Orc Warrior, Ogre | dc:12 none

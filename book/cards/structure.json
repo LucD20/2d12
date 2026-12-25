@@ -22,35 +22,6 @@
   "after": [],
   "passive": false
  },
- "Aid": {
-  "name": "Aid",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "Round",
-  "flavor": "You call the opening, and a friend takes it.",
-  "distance": "5 sq.",
-  "area": null,
-  "target": "One ally that can hear you",
-  "traits": [
-   "appeal",
-   "focus",
-   "instinct"
-  ],
-  "cost": "1 AP",
-  "body": [
-   {
-    "label": "Effect",
-    "text": "The target is Quickened 1 on its next turn."
-   },
-   {
-    "label": "Special",
-    "text": "If the target is Daunted, you also make an Appeal or Instinct roll against the Action DC of the Action that Daunted it: on a Tier 2 or 3, the target is no longer Daunted."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
  "Anoint in Ash": {
   "name": "Anoint in Ash",
   "ranks": "Fire 1 • Alteration 1",
@@ -722,9 +693,9 @@
   "escalation": null,
   "frequency": "At-will",
   "flavor": "You tear loose from whatever holds you.",
-  "distance": null,
+  "distance": "Reach",
   "area": null,
-  "target": "You",
+  "target": "You, or one Immobilized ally within your Reach",
   "traits": [
    "body",
    "instinct",
@@ -734,20 +705,16 @@
   "cost": "1 AP",
   "body": [
    {
-    "label": "Requirement",
-    "text": "You are Immobilized."
-   },
-   {
     "label": "Roll",
     "text": "Body or Instinct vs. Action DC"
    },
    {
     "label": "Tier 1",
-    "text": "No effect: you stay Immobilized."
+    "text": "No effect: the target stays Immobilized."
    },
    {
     "label": "Tier 2 or 3",
-    "text": "You are no longer Immobilized, and no longer Grabbed if you were."
+    "text": "The target is no longer Immobilized, and no longer Grabbed if it was."
    }
   ],
   "blocks": [],
@@ -6341,6 +6308,50 @@
   ],
   "blocks": [],
   "after": [],
+  "passive": false
+ },
+ "Rouse": {
+  "name": "Rouse",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You call the opening, and a friend takes it.",
+  "distance": "5 sq.",
+  "area": null,
+  "target": "One ally that can hear you",
+  "traits": [
+   "appeal",
+   "focus",
+   "instinct"
+  ],
+  "cost": "1 or 2 AP",
+  "body": [],
+  "blocks": [
+   {
+    "heading": "1 AP",
+    "body": [
+     {
+      "label": "Effect",
+      "text": "The target is Quickened 1 on its next turn."
+     }
+    ]
+   },
+   {
+    "heading": "2 AP",
+    "body": [
+     {
+      "label": "Effect",
+      "text": "The target is Quickened 1 on its next turn. If it is [[Vulnerable]], you also make an Appeal or Instinct roll against the Action DC of the Action that made it Vulnerable: on a Tier 2, its Vulnerable is 1 lower; on a Tier 3, it is no longer Vulnerable."
+     }
+    ]
+   }
+  ],
+  "after": [
+   {
+    "label": "Special",
+    "text": "If the target is Daunted, you also make an Appeal or Instinct roll against the Action DC of the Action that Daunted it: on a Tier 2 or 3, the target is no longer Daunted."
+   }
+  ],
   "passive": false
  },
  "Roving Judgment": {

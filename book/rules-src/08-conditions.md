@@ -45,7 +45,7 @@ If your Resolve reaches 0, you must make a **Mind Save DC 13**. Resolve cannot g
 
 ### Grabbed
 
-A creature within its Reach holds you: you are [[Immobilized]] and [[Vulnerable]] 1, and only the holder can [[Forced Movement|Force Move]] or [[Reposition]] you (the holder's own Forced Movement or Reposition of you ignores your Immobilized). Grabbed ends when the holder lets go (no Action), when you are no longer within the holder's Reach, or when you [[Break Free]]. The Immobilized and the Vulnerable 1 that Grabbed gives end with it; while held, a higher Vulnerable from another effect applies instead (see [[Stacking]]). The holder can't use the hand or limb that holds you for anything else.
+A creature within its Reach holds you: you are [[Immobilized]] and [[Vulnerable]] 1, and only the holder can [[Forced Movement|Force Move]] or [[Reposition]] you (the holder's own Forced Movement or Reposition of you ignores your Immobilized). Grabbed ends when the holder lets go (no Action), when you are no longer within the holder's Reach, or when you [[Break Free]] (or an ally frees you with it). The Immobilized and the Vulnerable 1 that Grabbed gives end with it; while held, a higher Vulnerable from another effect applies instead (see [[Stacking]]). The holder can't use the hand or limb that holds you for anything else.
 
 ### Half-Blinded
 
@@ -65,7 +65,7 @@ You can have both at once: work out your Speed with each, and the lower applies 
 
 ### Immobilized
 
-You can't use Move Actions or Evade. If you become Immobilized while you are moving, your movement ends. Unless otherwise specified, you can remove Immobilized with [[Break Free]], the one Move Action you can use while Immobilized.
+You can't use Move Actions or Evade. If you become Immobilized while you are moving, your movement ends. Unless otherwise specified, you can remove Immobilized with [[Break Free]], the one Move Action you can use while Immobilized. An ally that has you within its Reach can use its Break Free on you.
 
 An Immobilized creature is also hard to move. A Forced Movement or a Reposition that comes with no roll doesn't move you; the rest of the Action or effect happens.
 
@@ -106,7 +106,7 @@ Provoked always has a value and is always **by** a creature, such as **Provoked 
 - [Melee] Actions against you gain 1 Boon (Field), and [Ranged] Actions against you suffer 1 Bane (Field).
 - You can't [[Evade]].
 - The only [Move] Actions you can use are [[Crawl|Crawl]], [[Stand|Stand]] and [[Break Free]].
-- Prone lasts until you [[Stand]].
+- Prone lasts until you [[Stand]], or a creature that has you within its Reach helps you up with [[Interact]].
 - You give no cover to other creatures (see [[Cover]]).
 
 ### Quickened
@@ -130,6 +130,8 @@ Staggered always names what you can't use, such as **Staggered (Reactions)**: yo
 ### Vulnerable
 
 Vulnerable always has a value, such as **Vulnerable 3**. Actions against you gain a number of Boons equal to that value.
+
+An ally can lower it with [[Rouse]] (its 2 AP Version). A rule that makes your Vulnerable 1 lower does it to each Vulnerable you have, for as long as each lasts; at 0, that one ends. A Vulnerable that is part of something else (Grabbed, Imperiled, Squeezing) can't be lowered or removed on its own: end what brings it.
 
 ### Winded
 

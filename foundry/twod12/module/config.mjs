@@ -222,11 +222,11 @@ export const TWOD12 = {
   // 2026-12-14 (the armor pass): Drop Prone (Movement) and Grab (Control) placed; 2026-12-15 (the rules session): Climb placed (Movement), Fists gone
   // v0.0.921 (Lucas: "Organize the basic actions by alphabetical order"): each group, here and in hudBasicGroups, in alphabetical order (t615)
   basicGroups: [
-    // v0.0.289 (PACK SHEET, Lucas's design): four columns, Attack | Movement | Control | Utility; core rework batch 3: Basic Attack + Aid, Demoralize, Feint, Heal, Tumble
+    // v0.0.289 (PACK SHEET, Lucas's design): four columns, Attack | Movement | Control | Utility; core rework batch 3: Basic Attack + Rouse, Demoralize, Feint, Heal, Tumble
     { key: "attack", label: "Attack", names: ["Basic Attack", "Charge", "Raise Shield", "Reload", "Weapon Attack"] },
     { key: "movement", label: "Movement", names: ["Advance", "Break Free", "Climb", "Crawl", "Drop Prone", "Evade", "Sneak", "Stand", "Tumble"] },
     { key: "control", label: "Control", names: ["Demoralize", "Feint", "Grab", "Haul", "Relocate", "Shove", "Trip"] },
-    { key: "utility", label: "Utility", names: ["Aid", "Assess", "Hide", "Interact", "Lean", "Leaning", "Point Out", "Regrip", "Release", "Seek", "Shake Off", "Steel Yourself", "Tend"] }   // v0.0.513: the Hide package
+    { key: "utility", label: "Utility", names: ["Assess", "Hide", "Interact", "Lean", "Leaning", "Point Out", "Regrip", "Release", "Rouse", "Seek", "Shake Off", "Steel Yourself", "Tend"] }   // v0.0.513: the Hide package
   ],
   // v0.0.514 (Lucas on v0.0.513: "The Basic tab on the HUD is very cluttered, lets try to make 5 columns ... aiming to keep the same amount of actions per
   // column"): the HUD's Basic tab in five groups of five or six (the sheet keeps basicGroups); a Basic Action in none goes to the last one
@@ -235,7 +235,7 @@ export const TWOD12 = {
     { key: "movement", label: "Movement", names: ["Advance", "Break Free", "Climb", "Crawl", "Drop Prone", "Evade", "Stand", "Tumble"] },
     { key: "control", label: "Control", names: ["Demoralize", "Feint", "Grab", "Haul", "Relocate", "Shove", "Trip"] },
     { key: "stealth", label: "Stealth", names: ["Hide", "Lean", "Leaning", "Point Out", "Seek", "Sneak"] },
-    { key: "utility", label: "Utility", names: ["Aid", "Assess", "Interact", "Shake Off", "Steel Yourself", "Tend"] }
+    { key: "utility", label: "Utility", names: ["Assess", "Interact", "Rouse", "Shake Off", "Steel Yourself", "Tend"] }
   ],
   // v0.0.189 (Lucas, after Draw Steel's Codex): how much of a card Foundry does for you, as a chip on the card. "" shows nothing.
   // v0.0.355 (PACK ACTION-SHEET; the audit's D21, D22): the highest Escalation, read by the Action sheet's Escalation field and a rule's "Works"

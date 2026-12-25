@@ -1,7 +1,7 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t528.mjs; `--freeze` writes t528-frozen.json again, `--diffs` prints every difference)
 // v0.0.771 (P1, foundry/p1-plan.md section 4: "every roll knows its Action"): the no-change test. Written on v0.0.770's code before P1 was built:
 // every shipped `rolls` rule (packs/_source and book/cards, t501-corpus.mjs) is asked over a fixed corpus of rolls (each Basic Action's card roll,
-// the chips' rolls of Tumble, Aid, Assess and Shake Off, a Body Save, a Mind Check, a Save from a Spell), on its own side (theirs: the roller's
+// the chips' rolls of Tumble, Rouse, Assess and Shake Off, a Body Save, a Mind Check, a Save from a Spell), on its own side (theirs: the roller's
 // facts, with and without a target; againstThem: the target's facts). The answers are frozen in t528-frozen.json; P1 may change only the MEANT
 // ones (the old Buff Coat's Tumble Boon starts to count on Tumble's chip roll). Also: Grab's and Feint's `againstThem` rules hold on their card
 // rolls (the audit's claim), and a renamed Basic Action keeps its key's name (C8, C9).
@@ -37,7 +37,7 @@ const chipTraits = (kind, cfg, key) => (RS.chipTraits ? RS.chipTraits(kind, cfg,
   : kind === "ShakeOff" ? new Set([key, "__save"]) : new Set([...(cfg.traits ?? []), key, kind === "Save" ? "__save" : cfg.rollKind === "action" ? "__attr" : "__check"]));
 const ROLLS = {};
 for (const key of Object.keys(BD.BASIC_ACTIONS)) { const it = itemOf(key); if (RS.rollSource(SYS, it.system).kind) ROLLS[`card:${key}`] = { traits: cardTraits(it) }; }
-for (const [key, kind, text, attr] of [["tumble", "Check", "appeal|roll:action|dc:targets", "appeal"], ["tumble", "Check", "instinct|roll:action|dc:targets", "instinct"], ["aid", "Check", "appeal|roll:action", "appeal"], ["aid", "Check", "instinct|roll:action", "instinct"], ["assess", "Check", "mind", "mind"], ["assess", "Check", "instinct", "instinct"], ["shakeOff", "ShakeOff", "save", "body"]])
+for (const [key, kind, text, attr] of [["tumble", "Check", "appeal|roll:action|dc:targets", "appeal"], ["tumble", "Check", "instinct|roll:action|dc:targets", "instinct"], ["rouse", "Check", "appeal|roll:action", "appeal"], ["rouse", "Check", "instinct|roll:action", "instinct"], ["assess", "Check", "mind", "mind"], ["assess", "Check", "instinct", "instinct"], ["shakeOff", "ShakeOff", "save", "body"]])
   ROLLS[`chip:${key}:${attr}`] = { traits: chipTraits(kind, chipCfg(kind, text, itemOf(key)), attr) };
 ROLLS["sheet:body-save"] = { traits: new Set(["body", "__save"]) };
 ROLLS["sheet:mind-check"] = { traits: new Set(["mind", "__check"]) };

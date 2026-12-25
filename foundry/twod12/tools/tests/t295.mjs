@@ -2,7 +2,7 @@
 // v0.0.480 (the core rework, batch 3; book/core-rework.md): [D] (weapon die alone), Basic Attack, Fists (Option B exploding 1d6!),
 // Sworn Blade & Steady Draw (basicLine hooks on Basic Attack card + rollDamage), Drawing Light & Harrying Shot (Power Basic attacks,
 // basicAttack: true, Bloodied stateLines tier gating), Paladin/Archer modOrder "either", and the reworked/new Basic Actions
-// (Aid, Demoralize, Feint, Heal, Tumble, Trip, Shove, Haul, Kneel).
+// (Rouse, Demoralize, Feint, Heal, Tumble, Trip, Shove, Haul, Kneel).
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 const ROOTURL = new URL("../../", import.meta.url).href, ROOT = fileURLToPath(ROOTURL), src = f => fs.readFileSync(ROOT + f, "utf8");
@@ -61,7 +61,7 @@ console.log("Paladin modOrder:", pal.system.modOrder, "| Archer modOrder:", arc.
 console.log("Paladin L1 granted:", pal.system.levels[0].sections.find(s => s.mode === "granted").items.length, "| Archer L1 granted:", arc.system.levels[0].sections.find(s => s.mode === "granted").items.length);
 
 console.log("--- New & reworked Basic Actions + Kneel");
-console.log("Aid:", BASIC_ACTIONS.aid.traits.join(","), "|", BASIC_ACTIONS.aid.versions[0].effects);
+console.log("Rouse:", BASIC_ACTIONS.rouse.traits.join(","), "|", BASIC_ACTIONS.rouse.versions[0].effects);
 console.log("Demoralize:", BASIC_ACTIONS.demoralize.traits.join(","), "| vs:", BASIC_ACTIONS.demoralize.vs, "| T2:", BASIC_ACTIONS.demoralize.versions[0].x2, "| T3:", BASIC_ACTIONS.demoralize.versions[0].x3);
 console.log("Feint:", BASIC_ACTIONS.feint.traits.join(","), "| vs:", BASIC_ACTIONS.feint.vs, "| orTiers:", BASIC_ACTIONS.feint.versions[0].orTiers ?? "none", "| T2:", BASIC_ACTIONS.feint.versions[0].x2, "| T3:", BASIC_ACTIONS.feint.versions[0].x3, "| Crit:", BASIC_ACTIONS.feint.versions[0].critical);
 console.log("Heal:", BASIC_ACTIONS.heal.traits.join(","), "| AP:", BASIC_ACTIONS.heal.versions[0].ap, "| T2:", BASIC_ACTIONS.heal.versions[0].x2, "| T3:", BASIC_ACTIONS.heal.versions[0].x3);

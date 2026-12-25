@@ -129,11 +129,11 @@ export function heldDc(actor) {
 }
 /**
  * Pure (pack TALENTS-PT; book, Break Free): the Check Break Free rolls: Body or Instinct, the higher (Body on a tie), against the Action DC of what
- * holds the creature. Returns { attr, mod, dc }.
+ * holds the creature. v0.0.999 (book, Break Free on an ally): `held` is the creature freed, the user when it isn't given. Returns { attr, mod, dc }.
  */
-export function breakFreeCheck(actor) {
+export function breakFreeCheck(actor, held = actor) {
   const at = actor?.system?.attributes ?? {}, b = Number(at.body) || 0, i = Number(at.instinct) || 0;
-  return i > b ? { attr: "instinct", mod: i, dc: heldDc(actor) } : { attr: "body", mod: b, dc: heldDc(actor) };
+  return i > b ? { attr: "instinct", mod: i, dc: heldDc(held) } : { attr: "body", mod: b, dc: heldDc(held) };
 }
 
 /* ------------------------------------------------------------------ */

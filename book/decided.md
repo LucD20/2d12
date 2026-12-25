@@ -49,7 +49,7 @@
 
 - **Routine:** if 11 + your total skill modifier **meets** the task's DC, with no threat and no time pressure, you do it without rolling; **a Tier 2 at most**. The system has no "trained" tick [115; Lucas, 2026-11-19].
 - **A failed Check:** Tier 1 no, or yes at a real cost; Tier 2 yes, but; Tier 3 yes, and more. A casting always spends its Surge and is always noticed [116].
-- **No help Action outside a fight:** the one best suited makes the Check; what the others do changes the task or is its own Check. **In a fight, the help Action is Aid** (Quickened 1 to an ally; it replaced 117's Support Boon).
+- **No help Action outside a fight:** the one best suited makes the Check; what the others do changes the task or is its own Check. **In a fight, the help Action is Rouse** (Aid until 2026-12-25) (Quickened 1 to an ally; it replaced 117's Support Boon).
 - **Five kinds of outcome belong to a Check,** as a guide: getting past, swaying people, finding out, enduring and travelling, making and mending [118].
 - **A retry rule:** a failed attempt at a task can't be repeated until the situation changes or you try something different; a different way of reaching the goal is always open (written: Chapter 11, "Trying Again").
 - **The attempt belongs to the party (Lucas, 2026-11-19: "A is good"):** when a Check fails, nobody may make the same attempt until the situation changes; a different way is always open. **The party's Check is rolled by the PC with the highest total for it.** An adventure writes it as "While in this room, PCs can make a DC 13 Athletics **Party Check**" (**named the Lead Check**, Lucas, 2026-11-19; a group check that everyone rolls may become another mechanic). **When two PCs have the same highest modifier, the players choose who rolls**. **Low stakes:** a task with nothing at stake needs no roll, but **a GM may still ask for one** (his: "Sometimes, we want locked chests to exist to hold some extra loot, just you know, so people have that dungeoneer feeling"), usually with time as its price, or with the loot as an extra on a success. Research: `research/party-retries.md`.
@@ -111,7 +111,7 @@
 | Chapter | Change |
 |---|---|
 | 1 | The Poison subtype; Resistance and Immunity may name Lingering, and the highest of two that cover one Lingering applies (the word-first writing is **written**) |
-| 2 | The order of a turn's start; [Woven] and [Sustained] as durations; the Zenith (Surge, the Interrupt on a condition and Aid are **written**) |
+| 2 | The order of a turn's start; [Woven] and [Sustained] as durations; the Zenith (Surge, the Interrupt on a condition and Rouse are **written**) |
 | 4 | False damage (Nonlethal until a Sleep is **written**) |
 | 7 | [Woven], [Sustained] (the rest is **written**) |
 | 8 | Charmed, confusion; the words for an untyped Lingering on any body (several Lingerings and Shake Off are **written**) |

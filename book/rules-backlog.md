@@ -20,12 +20,12 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [ ] **[Auditory]:** "works by being heard. It can't target or affect a creature that can't hear you, such as one that is Deafened or Unconscious (see Hearing). It still needs Line of Effect, unless the Action says otherwise." The 10 squares stay in the Hearing rule only (`research/hearing-in-combat.md`).
 - [ ] **[Visual]:** the same for seeing: not a creature that is Blinded, or one you are Hidden or Unsensed to. Line of Effect as above.
 - [ ] **Deafened (new condition):** Hearing perceives nothing; a creature you can't see is Unsensed to you, unless another sense perceives it; immune to [Auditory] Actions; 1 Bane on your [Incanted] Actions (Lucas). Every spell is Incanted unless Subtle removes it.
-- [ ] **Which cards:** Auditory: Needling Word, Heckle, Aid, Jeer, Howl, Roar, Word of Ash. Visual: Feint. Not Visual: Hexing Stare. "can hear you" leaves the cards that had it.
+- [ ] **Which cards:** Auditory: Needling Word, Heckle, Rouse, Jeer, Howl, Roar, Word of Ash. Visual: Feint. Not Visual: Hexing Stare. "can hear you" leaves the cards that had it.
 - [ ] **Demoralize and Point Out** gain Visual or Auditory, chosen by how you do it (Lucas). **Open for Point Out:** its target is the enemy, but the allies are the ones who see or hear, so as written the trait would stop you pointing out a Deafened enemy. Its text must say the trait counts for the allies.
 - [ ] **A short GM box on hearing** (quiet places, doors, thick and thin walls).
 - [ ] **The Ruler:** the two traits at 0; Deafened about 1/2, marked a guess, with its Bane on spells calculated for a caster; a note on Blinded; the changed cards read again (`exact/notes.json`).
-- [ ] **Aid needs a new name** (Lucas, 2026-12-25: "aid in other systems measn something else, suggest names"). Suggested in chat; he picks.
-- [ ] **To discuss: helping an ally with a condition** (Lucas: a creature made Vulnerable has "no way to help them"). Today: Aid (Daunted), Shake Off (Lingering), Tend (Prone, Tier 3). And whether helpful things belong in Talents, and Talents' rule T1 (never a bare number). Research done: `research/helping-with-conditions.md`, `research/basic-or-talent.md`.
+- [x] **(2026-12-25: Rouse, in the book and Foundry v0.0.999)** **Aid needs a new name** (Lucas: "aid in other systems measn something else, suggest names").
+- [x] **(2026-12-25, "add your recommendations": Rouse's 2 AP Version against Vulnerable, Break Free on an ally within Reach, Prone names Interact; Talents T21 and T22; Foundry v0.0.999)** **Helping an ally with a condition** (Lucas: a creature made Vulnerable has "no way to help them"). Today: Aid (Daunted), Shake Off (Lingering), Tend (Prone, Tier 3). And whether helpful things belong in Talents, and Talents' rule T1 (never a bare number). Research done: `research/helping-with-conditions.md`, `research/basic-or-talent.md`.
 
 ## NEW LEVEL 1 OPTIONS WHILE THE PLAYTESTS WAIT (2026-12-24; Lucas can't reach his PC and asked whether extra spells and class options are unwise now: in their own session)
 

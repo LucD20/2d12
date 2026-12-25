@@ -26,6 +26,12 @@ Lucas's idea (Vulnerable 1 on Tier 2, Daunted added on Tier 3); Claude's change 
 
 Shape (A), handing an AP over (Claude's pick: Boons are too small for 1 AP, and rolling to help has a poor record, `research/helping.md`); Lucas added the Focus and Instinct traits and the Check against Daunted's Action DC (Chapter 1, Action DC), made only when the ally is Daunted.
 
+**2026-12-25, renamed Rouse, with a 2 AP Version (Lucas: "Rouse and add your recommendations").** In other systems Aid helps a roll. As 2 AP: Quickened 1, and if the target is Vulnerable, an Appeal or Instinct roll against the Action DC of what made it so: Tier 2, 1 lower; Tier 3, gone. **2 AP is Claude's:** the ally gets 1 back, so the help costs 1 AP and a roll, as Demoralize does, and a failed roll still gives the AP (`research/helping-with-conditions.md`).
+
+## Break Free on an ally (Lucas, 2026-12-25: "add your recommendations")
+
+Break Free reaches one Immobilized ally within your Reach, as Shake Off does. **Stand is unchanged:** Interact already helps a Prone creature within Reach stand up for 1 AP, and Chapter 8's Prone now says so.
+
 ## Feint: decided (Lucas, 2026-11-22: "A but Tier 3 I think it should be a critical. Leave t2 and t3 equal"; "reach is fine")
 
 > **Feint** · Round · 1 AP · [Focus, Mind]

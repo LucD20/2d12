@@ -16,4 +16,4 @@ Wounding Shot's Tiers: ["@Condition[lingering|dmg:2|sub:Pi|attrs:bo/in]{Lingerin
 Shake Off | handle | reach | You, or one Lingering creature within your Reach | AP 1 | its chip: true
 the Tiers: 1: none | 2: half | 3: ends
 the chip: a Save with the better Attribute against its DC, then ends or halves: true | the turn's damage halved, then it ends: true
-on the Actions tab (Utility): "[\"Aid\", \"Assess\", \"Hide\", \"Interact\", \"Lean\", \"Leaning\", \"Point Out\", \"Regrip\", \"Release\", \"Seek\", \"Shake Off\", \"Steel Yourself\", \"Tend\"]"
+on the Actions tab (Utility): "[\"Assess\", \"Hide\", \"Interact\", \"Lean\", \"Leaning\", \"Point Out\", \"Regrip\", \"Release\", \"Rouse\", \"Seek\", \"Shake Off\", \"Steel Yourself\", \"Tend\"]"

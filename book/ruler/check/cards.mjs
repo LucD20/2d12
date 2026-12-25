@@ -66,8 +66,8 @@ refused("ground damage it can't read", made("Burning Ground", s => { s.versions[
 refused("an Action that isn't there", made("Quick Shots", s => { s.versions[0].critical = "@Use[Slow Shots|ap:0]"; }));
 refused("a roll with no Modifier", made("Drawing Light", s => { s.traits = s.traits.filter(t => t !== "power"); }));
 refused("an empty card", made("Fire Bolt", (s, c) => { c.name = "Blank"; Object.assign(s, { versions: [{ ap: 1 }], lines: [], description: "", special: "", stateLines: {}, overcast: null }); }));
-unread("a reworded card", made("Aid", s => { s.special = `${s.special} It also takes less damage.`; }));
-unread("a new card's words", made("Aid", (s, c) => { c.name = "New Aid"; }));
+unread("a reworded card", made("Rouse", s => { s.special = `${s.special} It also takes less damage.`; }));
+unread("a new card's words", made("Rouse", (s, c) => { c.name = "New Rouse"; }));
 const nadziak = [price(live.cards.find(c => c.name === "Hammer Then Beak" && c.type === "action")), price(live.cards.find(c => c.name === "Basic Attack" && !c.npc), { weapon: "Nadziak" })].map(p => p.rows[0].one);
 if (!near(nadziak[0], 2 * nadziak[1])) miss(`Hammer Then Beak isn't two Basic Attacks: ${nadziak.join(" and ")}`);
 if (made("Heartfire", s => { s.traits = [...s.traits.filter(t => t !== "power"), "signature"]; }).rows[0].mod !== 2) miss("a [Signature] Action isn't on the higher Modifier");

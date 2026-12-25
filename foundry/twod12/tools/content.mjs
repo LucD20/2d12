@@ -447,7 +447,7 @@ armorDoc("Buff Coat", "light", "Thick oil-tanned hide, worn by scouts and riders
   [{ ruleType: "stats", stat: "speed", amount: 1, when: [{ not: "self:engaged" }], countsAs: "bonus" }]);
 armorDoc("Arming Doublet", "light", "A padded doublet cut for movement, made to be fought in, not just worn under steel.", "when you Stand, or end Immobilized with Break Free, you Evade 1.",
   [{ ruleType: "changesAction", what: "actionLine", line: "Arming Doublet: you can @Move[evade|distance:1]{Evade 1}.", when: ["action:name:stand"] },
-   { ruleType: "changesAction", what: "actionLine", line: "Arming Doublet: if you ended Immobilized, you can @Move[evade|distance:1]{Evade 1}.", when: ["action:name:break-free"] }]);
+   { ruleType: "changesAction", what: "actionLine", line: "Arming Doublet: if you ended your own Immobilized, you can @Move[evade|distance:1]{Evade 1}.", when: ["action:name:break-free"] }]);
 armorDoc("Cuir Bouilli", "light", "Hardened leather greaves and a molded breast, stiff enough to turn a thorn and a stone.", "your Evade Action can enter Difficult Terrain (not a creature's space), and on each Evade, the first square of it costs no extra movement. Other Evades (one a card gives you) can't.",
   [{ ruleType: "limits", ignoresDifficultTerrain: true, firstSquareOnly: true, when: ["action:name:evade"] }]);
 armorDoc("Gambeson", "light", "Many layers of quilted linen that bind tight over a wound and cushion what a blow leaves behind.", "a Save to end a Lingering on you gains 2 Boons.",

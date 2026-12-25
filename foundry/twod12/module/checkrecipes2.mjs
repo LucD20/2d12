@@ -459,7 +459,7 @@ export function moreRecipes2(h) {
         await ctx.applyEffect(syl, "Prone");
         await read(/^stand$/i, "Arming Doublet: you can Evade 1.", "Stand");
         await ctx.applyEffect(syl, "Immobilized");
-        await read(/^break free$/i, "Arming Doublet: if you ended Immobilized, you can Evade 1.", "Break Free");
+        await read(/^break free$/i, "Arming Doublet: if you ended your own Immobilized, you can Evade 1.", "Break Free");
       }
     },
 

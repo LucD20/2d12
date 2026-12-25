@@ -102,7 +102,7 @@ A **Roll** is anything you roll. There are six kinds, and every roll is exactly 
 | **Arms roll** | An Action with the Arms trait, and not the Signature or Save trait. It rolls your [[Arms, Power and Signature Modifiers\|Arms Modifier]]. |
 | **Power roll** | An Action with the Power trait, and not the Signature or Save trait. It rolls your Power Modifier. |
 | **Signature roll** | An Action with the Signature trait, and not the Save trait. It rolls your Signature Modifier. |
-| **Attribute Action** | Any other Action that rolls: it rolls the Attribute Modifier named by its Body, Mind, Appeal or Instinct trait. A roll a card makes with an Attribute inside an Action (Break Free, Tumble, Aid) is one too, unless the card names a skill ("Medicine Check"). |
+| **Attribute Action** | Any other Action that rolls: it rolls the Attribute Modifier named by its Body, Mind, Appeal or Instinct trait. A roll a card makes with an Attribute inside an Action (Break Free, Tumble, Rouse) is one too, unless the card names a skill ("Medicine Check"). |
 
 **A Check, a Save or a DC.** A **Check** is something you try: you choose to act, and roll to see how it goes. A **Save** is something that happens to you: an effect, a hazard or another creature's Action reaches you, and you roll to resist it. When another creature acts against you with a roll of its own (a Shove), you don't roll: it rolls against your [[Attribute DCs|Attribute DC]]. What each Attribute's Saves resist: [[The Four Attributes]].
 
@@ -132,7 +132,7 @@ A **Check** is a roll of one Attribute Modifier against a DC, written "Body Chec
 
 ### Action DC
 
-When a rule asks you to beat what an Action did to you (to [[Break Free]] of it, or to move a creature it Immobilized), the DC is that Action's **Action DC**: **11 + the Modifier the Action used** (the Arms Modifier for an [Arms] Action, the Power Modifier for a [Power] Action, the Attribute Modifier for an Attribute Action, and so on). With no Action behind the effect, it is 13; with several, the highest. A Save Action's own DC is written under [[Save Actions]].
+When a rule asks you to beat what an Action did to you or to another creature (to [[Break Free]] of it, to free or [[Rouse]] an ally from it, or to move a creature it Immobilized), the DC is that Action's **Action DC**: **11 + the Modifier the Action used** (the Arms Modifier for an [Arms] Action, the Power Modifier for a [Power] Action, the Attribute Modifier for an Attribute Action, and so on). With no Action behind the effect, it is 13; with several, the highest. A Save Action's own DC is written under [[Save Actions]].
 
 ### Attribute DCs
 

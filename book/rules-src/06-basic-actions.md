@@ -5,8 +5,6 @@ Every creature can use these Actions, except that an NPC has no Basic Attack car
 
 @@CARD:Advance@@
 
-@@CARD:Aid@@
-
 @@CARD:Assess@@
 
 @@CARD:Basic Attack@@
@@ -48,6 +46,8 @@ Every creature can use these Actions, except that an NPC has no Basic Attack car
 @@CARD:Reload@@
 
 @@CARD:Relocate@@
+
+@@CARD:Rouse@@
 
 @@CARD:Seek@@
 

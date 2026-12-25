@@ -4,6 +4,6 @@ pays on: [false,true,true,false,true] | the dice: Tier 2 at Escalation 3: [{"poo
 the card's button, no chip: true | on the Tiers: true | paid after the roll, once an encounter: true | no chat button any more: true
 targetsCheckDc: {"dc":14,"banes":0,"names":"Goblin, Orc","count":2} | none: null
 parsed dc:targets: {"dcTargets":true,"dc":13}
-Tumble's line: true | Aid keeps its own DC: true
+Tumble's line: true | Rouse keeps its own DC: true
 Steady Draw's rule: changesAction/actionLine: extraDice 1, spendForDice 2dE, line: Once an encounter, when this Action gets a Tier 2 or 3, you can spend 1 AP to deal 2dE more to the target, as the weapon's damage (its pool and subtype).
 the card model draws it: true | the book: dE in Chapter 2: true | Steady Draw's text: true
