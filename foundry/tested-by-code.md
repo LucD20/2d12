@@ -6,6 +6,15 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n991-second-fight · v0.0.991 · The notes after the Kaela fight
+Setup: **Durgan (level 1)** with his weapon in both hands, and an **Orc Warrior**.
+Do: Use Rebuke on the orc's turn, then Trip on yours.
+Expect: The Reactions message stays where it was; Trip's Tier isn't written on it.
+Do: Click the weapon in the HUD.
+Expect: "Both hands", and its properties by name.
+Do: Bloody the orc and use its Blood for Blood.
+Expect: Its button is Hamstringing Axe with 1 Bane.
+
 ### n989-pew-edge · v0.0.989 · A move over the edge of a pew costs what the ruler reads
 Setup: **Tobin (level 1)**, **Kaela (level 1)** and an **Orc Warrior** beside a pew (Difficult Terrain), with the points Foundry adds at its edge.
 Do: Drag Tobin two diagonals, then one more onto the pew; then back.

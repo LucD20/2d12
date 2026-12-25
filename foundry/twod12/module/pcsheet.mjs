@@ -18,6 +18,7 @@ import { handSlots, oneHandedTwoHander, weaponWhere, weaponMove } from "./loadou
 import { magicKind, masteryRows, masteryValue, groupOf, weaponGroupOf, TECHNIQUE_AT } from "./mastery.mjs";
 import { hoverOf, fxTipHtml, tipAttrs, esc, wash, vsKind, condPic } from "./util.mjs";
 import { durationText } from "./sheet-common.mjs";
+import { weaponModel, propWord, propRef } from "./weaponprops.mjs";   // v0.0.991: the hand menu names the properties
 import { firstTimeThisEncounter } from "./down.mjs";
 import { hoursText } from "./sleep.mjs";
 import {
@@ -107,7 +108,7 @@ export function handMenuModel(weapons, hand, { inCombat = false, ap = 99 } = {})
   const has = (x, p) => !!x?.system?.traits?.has?.(p), two = x => has(x, "twohanded");
   const price = n => (inCombat ? `${n} AP` : "free"), lack = n => (inCombat && ap < n ? (ap > 0 ? `Needs ${n} AP (${ap} left)` : "No AP left") : "");
   const row = (key, label, act, n) => { const why = lack(n); return { key, label, act, cost: price(n), off: !!why, why }; };
-  const handWord = h => (h === "main" ? "main hand" : h === "off" ? "off hand" : "both hands");
+  const handWord = h => (h === "main" ? "main hand" : h === "off" ? "off hand" : "both hands"), Hand = h => { const t = handWord(h); return t[0].toUpperCase() + t.slice(1); };   // v0.0.991 (Lucas: "write 'Both hands'")
   const carried = weapons.filter(x => !has(x, "barehanded") && !x.system?.wielded && weaponWhere(x) !== "none");
   const groups = [];
   if (w) {
@@ -124,13 +125,13 @@ export function handMenuModel(weapons, hand, { inCombat = false, ap = 99 } = {})
     groups.push(grip);
     groups.push(carried.map(y => (two(y) && ow && !tile.both ? row(`dropdraw:${ow.id}:${y.id}:${w.id}`, `Drop the ${ow.name}, then change to the ${y.name}`, "Release, Interact", 1) : row(`chg:${w.id}:${y.id}:${hand}`, `Change to the ${y.name}`, "Interact", 1))));
     groups.push([row(`stow:${w.id}`, "Stow", "Interact", 1), row(`drop:${w.id}`, "Drop", "Release", 0)]);
-    return { title: w.name, sub: handWord(tile.both ? "both" : hand), warn: two(w) && !tile.both ? "Two-handed, held in one hand: 3 Banes on its Strikes." : "", groups: groups.filter(g => g.length) };
+    return { title: w.name, sub: Hand(tile.both ? "both" : hand), props: weaponModel(w)?.props.map(p => ({ word: propWord(p, w.system), ref: propRef(p) })) ?? [], warn: two(w) && !tile.both ? "Two-handed, held in one hand: 3 Banes on its Strikes." : "", groups: groups.filter(g => g.length) };
   }
   // a free hand: what it can draw; and a Two-handed weapon in the other hand can be held with both
   groups.push(carried.map(y => (two(y) && ow ? row(`dropdraw:${ow.id}:${y.id}:`, `Drop the ${ow.name}, then draw the ${y.name}`, "Release, Interact", 1) : row(`draw:${y.id}:${hand}`, `${weaponWhere(y) === "dropped" ? "Pick up" : "Draw"} the ${y.name}`, "Interact", 1))));
   if (ow && two(ow)) groups.push([row(`two:${ow.id}`, `Hold the ${ow.name} with both hands`, "Regrip", 1)]);
   if (!groups.some(g => g.length)) groups.push([{ key: "", label: "Nothing to draw: no weapon carried", act: "", cost: "", off: true, why: "" }]);
-  return { title: "Free hand", sub: handWord(hand), warn: "", groups: groups.filter(g => g.length) };
+  return { title: "Free hand", sub: Hand(hand), warn: "", groups: groups.filter(g => g.length) };
 }
 
 export async function pcModel(sheet, ctx) {

@@ -2014,6 +2014,10 @@
   gap: 6px;
 }
 .twod12-hud .hud-hmenu .hm-h small { font-family: var(--ui-font-body); font-variant: normal; color: var(--ui-faint); font-size: 10.5px; }
+/* v0.0.991 (Lucas: "Clicking on the weapon in the HUD should likely show its properties"): names only; a click opens the rule, as on the attack's card */
+.twod12-hud .hud-hmenu .hm-p { display: flex; flex-wrap: wrap; gap: 1px 10px; max-width: 260px; padding: 0 5px 5px; margin-bottom: 4px; border-bottom: 1px solid var(--ui-hairline); font: 400 11.5px/1.5 var(--ui-font-body); }
+.twod12-hud .hud-hmenu .hm-p a { color: var(--ui-mute); cursor: pointer; text-decoration: underline dotted var(--ui-faint); text-underline-offset: 3px; }
+.twod12-hud .hud-hmenu .hm-p a:is(:hover, :focus-visible) { color: var(--ui-gold); text-decoration-style: solid; }
 .twod12-hud .hud-hmenu .hm-g + .hm-g { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--ui-hairline); }
 .twod12-hud .hud-hmenu .hm-row {
   width: 100%;

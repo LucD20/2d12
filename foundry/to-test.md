@@ -212,6 +212,11 @@ Do: Move Sylwen 5 squares from it, then 10, then 20. Look at her bow Actions eac
 Expect: Their Distance (6 / 12 / 18) is green at 5, yellow at 10 and dull red at 20.
 Do: Look at the target's card.
 Expect: It shows the squares and no "Out of reach".
+Do: Drag Sylwen from 5 squares to 10 in one move and touch nothing else.
+Expect: The colors change when the token arrives.
+Do: Click her bow at the bottom of the HUD.
+Expect: Its properties under its name; a click on one opens its rule.
+Rev: 2
 
 ## Run 3: The hex and the free square
 Setup: A scene with a Difficult Terrain region at least 2 squares deep. On it: **Tirza (level 1)**, **Sylwen (level 1)** and an **Ash Acolyte**. Start the combat.

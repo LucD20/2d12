@@ -5,6 +5,16 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## LUCAS'S NOTES AFTER THE KAELA FIGHT (2026-12-25; card changes wait until his four fights are in)
+
+- [x] **(the book, Chapter 14; Foundry v0.0.991)** **Blood for Blood** makes a **[Melee]** Basic attack (Lucas: "should be a [melee] basic attack"): the javelin can't answer.
+- [x] **Shield of Faith with the Judged orc behind a pillar: as written.** You need Line of Effect to the target (the ally) and to perceive the attacker; hearing is enough, within 10 squares. Without Line of Effect to the attacker it isn't Provoked (Chapter 2, A Reaction's Target).
+- [ ] **Stone Blood is a passive in disguise** (Lucas: "no tactical advantage not to use it [...] We need to change it"). Its Guard lasts until the encounter ends, so waiting gains nothing. Claude's proposal: the Guard lasts 1 round, so the player picks the hit that starts a dangerous round; its number priced then.
+- [ ] **The 0R and 0 AP pass** (Lucas: "see if they are just 'fake passives'"). Fake: Stone Blood, Take Aim. Near: Rooted Line, Push Through. Real: Quick Study, Never the Same Way Twice, Light Step, Unbound Mind, Reckoning, Judge, Weapon Infusion, Oath of Burden, Bear the Blow. Automatic already: Dying Flare, Kindling.
+- [ ] **An [Auditory] trait** (Lucas, on Needling Word). None exists; "can hear you" is on Needling Word, Heckle and Aid, and Demoralize has "can see or hear you". Claude: yes; Demoralize keeps its words.
+- [ ] **Should Feint be Instinct too?** (Lucas). Basic Actions that roll each Attribute: Instinct 10, Body 7, Appeal 6, Mind 4. Feint is the only one that is Mind alone. Claude: no; it would leave Mind with none of its own.
+- [ ] **Gap Thrust is too circumstantial** (Lucas). Ignoring Guard does nothing against a creature without Guard, and its damage is about a Basic Attack's (`cards/technique-worth.md`: +1%). With the Techniques' price pass.
+
 ## NEW LEVEL 1 OPTIONS WHILE THE PLAYTESTS WAIT (2026-12-24; Lucas can't reach his PC and asked whether extra spells and class options are unwise now: in their own session)
 
 - [ ] **The Kineticist's Air Gate, then the Water Gate** (Claude's order; Lucas takes it up in another chat): an Elemental Blast, a Gate Feature and at least one spell each. Chapter 20 names four Gates and only Earth and Fire are written. **Air is drafted and paused (Lucas, 2026-12-25: "save them for later, i wasnt able to work on them like i wanted"):** five cards and a Line's width, not approved, not in the book: `book/cards/kineticist-air-gate.md`, "Pick up here". Water isn't started.

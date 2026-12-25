@@ -422,11 +422,19 @@
       {
        "do": "Look at the target's card.",
        "expect": "It shows the squares and no \"Out of reach\"."
+      },
+      {
+       "do": "Drag Sylwen from 5 squares to 10 in one move and touch nothing else.",
+       "expect": "The colors change when the token arrives."
+      },
+      {
+       "do": "Click her bow at the bottom of the HUD.",
+       "expect": "Its properties under its name; a click on one opens its rule."
       }
      ],
-     "do": "The same fight. Open **Sylwen (level 1)**'s HUD, her bow in hand, and target an **Orc Warrior**. Move Sylwen 5 squares from it, then 10, then 20. Look at her bow Actions each time. Look at the target's card.",
-     "expect": "Their Distance (6 / 12 / 18) is green at 5, yellow at 10 and dull red at 20. It shows the squares and no \"Out of reach\".",
-     "rev": 1
+     "do": "The same fight. Open **Sylwen (level 1)**'s HUD, her bow in hand, and target an **Orc Warrior**. Move Sylwen 5 squares from it, then 10, then 20. Look at her bow Actions each time. Look at the target's card. Drag Sylwen from 5 squares to 10 in one move and touch nothing else. Click her bow at the bottom of the HUD.",
+     "expect": "Their Distance (6 / 12 / 18) is green at 5, yellow at 10 and dull red at 20. It shows the squares and no \"Out of reach\". The colors change when the token arrives. Its properties under its name; a click on one opens its rule.",
+     "rev": 2
     }
    ],
    "setup": "A fight in the Modern look: **Aveline (level 1)**, **Durgan (level 1)**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**. The first tests use this combat; a later test that names other creatures has its own Stage."
