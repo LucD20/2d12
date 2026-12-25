@@ -1,4 +1,4 @@
-import { maskMessage } from "./namemask.mjs";
+import { maskMessage, watchScreen } from "./namemask.mjs";
 import { renderKnows } from "./spellknow.mjs";
 import { registerAuraHooks } from "./aura.mjs";
 import { registerDownHooks } from "./down.mjs";
@@ -462,6 +462,7 @@ Hooks.on("renderChatMessageHTML", frameMessage);   // v0.0.372 (Lucas: B): no Fo
 Hooks.on("renderChatMessageHTML", rxRender);   // v0.0.272: Use / Pass for the row's owner, Skip all others for the GM, the timer
 Hooks.on("renderChatMessageHTML", (msg, html) => { try { maskMessage(msg, html); } catch (e) { console.warn("twod12 | hidden names in the chat", e); } });   // v0.0.996: the last one: a name its token hides from this player
 Hooks.once("ready", registerVersionTabs);
+Hooks.once("ready", () => { try { watchScreen(); } catch (e) { console.warn("twod12 | hidden names on the screen", e); } });   // v0.0.997
 Hooks.once("ready", () => { startChecklist().catch(e => console.warn("twod12 | test checklist", e)); });   // v0.0.425: the Test checklist's bar (GM, when its setting is on)
 // v0.0.361 (PACK PERF, D36): the same four on the old renderChatMessage hook are gone (the system is V14 only: if it still fired, they ran
 // twice per message and the Reactions card bound its listeners twice)

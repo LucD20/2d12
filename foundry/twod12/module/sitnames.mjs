@@ -29,6 +29,8 @@ export function tokenNameShown(tok, user = globalThis.game?.user) {
 export const orderName = (c, user = globalThis.game?.user) => (nameKept(c?.token, c?.actor, user) ? c?.name ?? "" : HIDDEN);
 /** What a hidden name reads. */
 export const HIDDEN = "Creature";
+/** v0.0.997: a token's name in a text on the map (flankoverlay.mjs). */
+export const seenName = (tok, user = globalThis.game?.user) => (!user || user.isGM || nameKept(tok, tok?.actor, user) ? String(tok?.name ?? "") : HIDDEN);
 /** v0.0.996: is the name written for this user? As tokenNameShown, but a player's character always keeps its name: Foundry's default hides every token's. */
 export const nameKept = (tok, actor = tok?.actor, user = globalThis.game?.user) => tokenNameShown(tok, user) || !!actor?.hasPlayerOwner;
 

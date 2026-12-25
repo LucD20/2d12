@@ -56,10 +56,11 @@ function ring(g, tok, color, width = 4, dash = false) {
 /** v0.0.350 (Lucas, playtest 4: "too cluttered; only first names"): a creature's first name ("Sylwen (Elf Archer...)" -> "Sylwen"). */
 export { firstName } from "./util.mjs";   // v0.0.358: one rule everywhere (a name that starts with "The" keeps its next word)
 import { firstName } from "./util.mjs";
+import { seenName } from "./sitnames.mjs";
 /** The text over a flanked creature: "Flanked: Kai +2 · Nari +1" (v0.0.350: first names; a flanker whose Boons are all cancelled is left out). "" when none gives any. */
 export function flankedText(row) {
   const live = row.flankers.filter(f => f.boons > 0);
-  return live.length ? `Flanked: ${live.map(f => `${firstName(f.token.name)} +${f.boons}${f.cancels.length ? ` (−${f.cancels.length} ${f.cancels.map(c => firstName(c.name)).join(", ")})` : ""}`).join(" · ")}` : "";
+  return live.length ? `Flanked: ${live.map(f => `${firstName(seenName(f.token))} +${f.boons}${f.cancels.length ? ` (−${f.cancels.length} ${f.cancels.map(c => firstName(seenName(c))).join(", ")})` : ""}`).join(" · ")}` : "";
 }
 /** v0.0.350: pure: a position for a label of size w × h that overlaps none placed so far (moved up, then down, by its height). placed: [{x, y, w, h}] (centers). */
 export function freeSpot(placed, x, y, w, h) {
@@ -107,7 +108,7 @@ function draw() {
         const reach = Math.max(1, Number(c.actor?.system?.reach) || 1) * gs;
         MK.squarePerimeter(g, { x: c.x - reach, y: c.y - reach, w: (c.w ?? gs) + reach * 2, h: (c.h ?? gs) + reach * 2 }, { color: MK.RED, halo: true, dashed: true, fillAlpha: 0.06, width: 2, alpha: 0.82 });
       }
-      const names = [...cancellers.values()].map(c => firstName(c.name)).join(", ");
+      const names = [...cancellers.values()].map(c => firstName(seenName(c))).join(", ");
       const cc = centerOf(row.target), rr = (row.target.w ?? gs) * 0.58;
       const bl = label(`Blocked: ${names}`, "#ece3cf", fsz(0.15), MK.PLATE_BG, MK.RED, true);
       bl.anchor.set(0.5); put(bl, cc.x, cc.y - rr - 6);
@@ -129,7 +130,7 @@ function draw() {
       }
     }
     const cc = centerOf(row.target), rr = (row.target.w ?? canvas.grid.size) * 0.58;
-    const nm = label(firstName(row.target.name), "#f0c040", fsz(0.15), 0x1b2433, 0xf0c040);
+    const nm = label(firstName(seenName(row.target)), "#f0c040", fsz(0.15), 0x1b2433, 0xf0c040);
     nm.anchor.set(0.5); nm.position.set(cc.x, cc.y - rr); box.addChild(nm);
     MK.claimPlateSpot("flank", cc.x, cc.y - rr, nm.width || 40, nm.height || 14, { prefer: "up" });
     placed.push({ x: cc.x, y: cc.y - rr, w: nm.width || 40, h: nm.height || 14 });

@@ -41,20 +41,45 @@ function maskers(scene = "") {
   if (!c || Date.now() - c.at > 1000) { const n = namesNow(scene); cache.set(scene, c = { at: Date.now(), full: masker(n), short: masker(n, { short: true }) }); }
   return c;
 }
+const EDITED = "textarea, input, prose-mirror, .editor, .editor-content, [contenteditable], option:not([value])";   // what is typed, and what is saved from what is read
+const textOn = (n, o) => { const p = n.parentElement; if (!p || o.typed?.contains?.(p) || p.closest(EDITED)) return; const M = maskers(o.scene), t = (p.closest(SHORT) ? M.short : M.full)?.(n.data) ?? n.data; if (t !== n.data) n.data = t; };
+const labelsOn = (el, o) => { if (o.typed?.contains?.(el)) return; const M = maskers(o.scene), by = el.closest(SHORT) ? M.short : M.full; if (by) for (const a of ATTRS) { const v = el.getAttribute(a); if (!v) continue; const t = by(v); if (t !== v) el.setAttribute(a, t); } };
+const isPlayer = () => !!globalThis.game?.user && !game.user.isGM;
+/** The same for a text drawn on the map (mapmark.mjs plate). */
+export const maskText = s => (isPlayer() ? maskers().full?.(s) ?? s : s);
 /** Cover the hidden names in an element, its labels too (nothing for the GM). typed: a message's own words, left as they are. */
 export function maskEl(root, { scene = "", typed = null } = {}) {
-  if (!root || !globalThis.game?.user || game.user.isGM) return;
-  const M = maskers(scene); if (!M.full) return;
-  const by = el => (el?.closest?.(SHORT) ? M.short : M.full), own = el => !!typed?.contains?.(el);
+  const o = { scene, typed };
+  if (!root || !isPlayer() || !maskers(scene).full) return;
   const walk = document.createTreeWalker(root, 4);   // NodeFilter.SHOW_TEXT
-  for (let n = walk.nextNode(); n; n = walk.nextNode()) { if (own(n.parentElement)) continue; const t = by(n.parentElement)(n.data); if (t !== n.data) n.data = t; }
-  for (const el of [root, ...root.querySelectorAll(ATTRS.map(a => `[${a}]`).join(","))]) for (const a of ATTRS) { const v = el.getAttribute?.(a); if (!v || own(el)) continue; const t = by(el)(v); if (t !== v) el.setAttribute(a, t); }
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) textOn(n, o);
+  for (const el of [root, ...root.querySelectorAll(ATTRS.map(a => `[${a}]`).join(","))]) if (el.getAttribute) labelsOn(el, o);
 }
-/** renderChatMessageHTML, the last: a message for this player; what is written into it later (a Reaction's answer, a Save) is covered as it comes. */
+const watched = new WeakSet();
+/** Cover an element now, and what is written into it later, before it is painted. */
+export function watchNames(el, o = {}) {
+  if (!el?.querySelectorAll || !isPlayer() || watched.has(el)) return;
+  watched.add(el); maskEl(el, o);
+  if (!globalThis.MutationObserver) return;
+  new MutationObserver(list => { try {
+    for (const r of list) { if (r.type === "characterData") textOn(r.target, { scene: "", ...o }); else if (r.type === "attributes") labelsOn(r.target, { scene: "", ...o }); else for (const n of r.addedNodes) { if (n.nodeType === 3) textOn(n, { scene: "", ...o }); else if (n.nodeType === 1) maskEl(n, o); } }
+  } catch (e) { console.warn("twod12 | hidden names", e); } }).observe(el, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ATTRS });
+}
+/** renderChatMessageHTML, the last: a message for this player. */
 export function maskMessage(msg, html) {
-  const el = html?.[0] ?? html;
-  if (!el?.querySelectorAll || !globalThis.game?.user || game.user.isGM) return;
-  const body = el.querySelector(".message-content"), o = { scene: msg?.speaker?.scene ?? "", typed: body && !body.querySelector(".twod12.chat") ? body : null };
-  maskEl(el, o);
-  if (globalThis.MutationObserver) new MutationObserver(() => { try { maskEl(el, o); } catch (e) { /* the message is gone */ } }).observe(el, { childList: true, characterData: true, subtree: true });
+  const el = html?.[0] ?? html, body = el?.querySelector?.(".message-content");
+  watchNames(el, { scene: msg?.speaker?.scene ?? "", typed: body && !body.querySelector(".twod12.chat") ? body : null });
+}
+const OURS = '[class*="twod12"], [id*="twod12"]';
+/** Is it something the system put on the screen: the HUD, a bar, a strip, a tooltip, one of its windows? A journal keeps what
+ *  the GM wrote, and the chat has its own watch (maskMessage). */
+export const isOurs = el => el?.nodeType === 1 && !el.matches(".journal-sheet, .journal-entry, .journal-entry-page, .chat-popout") && !el.querySelector(".chat-log, .chat-message") && (el.matches(OURS) || (el.matches(".application, dialog") && !!el.querySelector('.window-content .twod12, .dialog-content .twod12, .dialog-form .twod12')));
+/** v0.0.997 (Lucas, 2026-12-25: "Hide them everywhere"): a player's screen: everything of ours, as it comes, then Foundry's notices and its tooltip. */
+export function watchScreen() {
+  if (!isPlayer() || typeof document === "undefined") return;
+  const take = n => { if (isOurs(n)) watchNames(n); };
+  for (const host of new Set([document.body, document.getElementById("interface")])) { if (!host) continue; for (const c of host.children) take(c); new MutationObserver(l => { for (const r of l) for (const n of r.addedNodes) take(n); }).observe(host, { childList: true }); }
+  for (const id of ["notifications", "tooltip", "combat"]) watchNames(document.getElementById(id));
+  // a window is put on the page before its content is in it
+  Hooks.on("renderApplicationV2", app => take(app?.element));
 }

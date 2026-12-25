@@ -13,7 +13,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.993: `reaction-offer` C)** Always, Never or Only against, for each Reaction. Lucas: an off-turn drag keeps offering Reactions; Pass stays as it is.
 - [x] **(v0.0.994: `sitnames.mjs orderName`)** Hidden names in the glance and the Order tab (Lucas: "Hide names there too"): "Creature" for a player; the Combat tab and the strip too.
 - [x] **(v0.0.996: `namemask.mjs`)** The Turn dock and the chat too (Lucas: "Hide them there too"), and the callouts on the screen; a player's character always keeps its name (994 hid party members from each other).
-- [ ] **The HUD's Situational tab and the windows** still name such a creature to a player (a Reaction's "X moves", a target's name); not asked yet.
+- [x] **(v0.0.997: `namemask.mjs watchScreen`)** The HUD, the windows, the notices, the tooltips and the map's labels too (Lucas: "Hide them everywhere"). Left as written: journals, typed messages, text fields.
 
 ## THE WEAPON AND THE CHOOSE-ONE WINDOWS (Lucas, 2026-12-25: "Build both mockups"; `pack-weapon-windows`; not tried in Foundry)
 

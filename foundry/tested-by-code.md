@@ -6,6 +6,13 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n997-hidden-names-screen · v0.0.997 · A hidden name stays hidden on the whole screen
+Setup: The fight of n994-hidden-names, two clients.
+Do: As a player, be offered a Reaction by the **Orc Warrior**, target it, and open a window that names it.
+Expect: The HUD, the window, the notices, the tooltips and the map's labels say "Creature". The buttons still work.
+Do: Open a journal that names the orc.
+Expect: The journal reads as it was written.
+
 ### n996-hidden-names-chat · v0.0.996 · A hidden name stays hidden in the Turn dock and the chat
 Setup: The fight of n994-hidden-names, two clients.
 Do: As a player, watch the **Orc Warrior** take its turn, hit **Durgan (level 1)** and end the turn.

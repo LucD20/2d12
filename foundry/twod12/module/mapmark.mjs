@@ -6,6 +6,7 @@
 //   - A number pin in the ring's corner (the same number as the HUD's picture).
 //   - The origin ring of a Forced Movement, the Evade's dashed edge.
 // Colors only for a meaning: gold = a choice for you; red = not allowed / it stops here; pale ink = the path and where you can stop.
+import { maskText } from "./namemask.mjs";
 export const GOLD = 0xd2a75a, GOLD_HI = 0xf0d48a, RED = 0xd9534a, INK = 0xece3cf, PLATE_BG = 0x1f1c18, PLATE_LINE = 0x6b5d45;
 export const FONT = "Source Sans 3, Signika, sans-serif";
 
@@ -130,7 +131,8 @@ export function plate(lines, { fs = 14, color = INK, mute = 0xb3a68e, warn = fal
   const P = globalThis.PIXI;
   const box = new P.Container();
   const rows = (Array.isArray(lines) ? lines : [lines]).filter(x => x !== null && x !== undefined && String(x) !== "");
-  const texts = rows.map((s, i) => new P.Text(String(s), { fontFamily: FONT, fontSize: i ? Math.round(fs * 0.85) : fs, fontWeight: i ? "400" : "600", fill: i ? (warn ? RED : mute) : color }));
+  const texts = rows.map((s, i) => new P.Text(maskText(String(s)), {   // v0.0.997: a name its token hides from this player
+    fontFamily: FONT, fontSize: i ? Math.round(fs * 0.85) : fs, fontWeight: i ? "400" : "600", fill: i ? (warn ? RED : mute) : color }));
   const padX = Math.round(fs * 0.55), padY = Math.round(fs * 0.3), gap = Math.round(fs * 0.12);
   const w = Math.max(...texts.map(t => t.width), fs) + padX * 2, h = texts.reduce((a, t) => a + t.height, 0) + gap * Math.max(0, texts.length - 1) + padY * 2;
   const bg = new P.Graphics();
