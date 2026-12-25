@@ -1,56 +1,61 @@
-# Weapon properties on the attack card (mockup)
+# Weapon properties on the attack card, and the weapon's use in the roll dialog (mockup)
 
-Lucas, 2026-12-25: "Mockup a chat card that shows the weapon properties on weapon attacks, so we know the properties in play. It can be inside a collapsed menu or something".
+Lucas, 2026-12-25: "Mockup a chat card that shows the weapon properties on weapon attacks, so we know the properties in play. It can be inside a collapsed menu or something". Round 2, on the three options: "B but dont write their descriptions out, just do like a click on it opens the rules page, that we have been doing. - For fists and thrown, dont place a button at the button, it will certainly cause misclick. Mockup a toggle or another area to place it in the roll dialog".
 
-Nothing is built. `node foundry/mockups/weapon-props/build.mjs` writes `index.html` (one file, about 2 MB: the system's stylesheets, fonts and icons are inside it) and `weapon-props.css` (the proposed rules alone). The cards are drawn by `chatcards.mjs cardContent` with the live stylesheets; the page has a switch for Modern / Classic and dark / light, and every fold opens with a click.
+Nothing is built. `node foundry/mockups/weapon-props/build.mjs` writes `index.html` (one file, about 2.4 MB: the system's stylesheets, fonts and icons are inside it) and `weapon-props.css` (the proposed rules alone). The cards are drawn by `chatcards.mjs cardContent`, the dialogs by `rolldlg.mjs dialogHtml`, the rule's window by `pickwindow.mjs pickWindowHtml`, with the live stylesheets. The page has a switch for Modern / Classic and dark / light; the folds, the property names and the dialogs' choices work. Round 1's options A and C are in git's history.
 
-## What "in play" means
+## 1. The chat card (decided: B, names only)
 
-A property is in play when it changed this attack (book, Chapter 15, Properties):
+Nothing is added to the card. In the roll's fold, after the Total, one line: the weapon's name, then its properties as names. The ones that changed this attack are first and in ink, the others quiet.
 
 | Property | In play when |
 |---|---|
-| Puncture X (material) | a target wears that material |
+| Puncture X (material) | the target wears that material |
 | Vicious | the roll is a Critical |
-| Two-handed | the weapon is held in one hand (3 Banes) |
-| Strung | the other hand holds something (3 Banes) |
-| Long | the target is adjacent (1 Bane) |
-| Light | it is in the off hand (1 Bane, not 2) |
-| Thrown | it is thrown (Ranged, 1 less damage on Tiers 2 and 3) |
-| Reload | the attack is a Reload Shot (Favored, 1[D]) |
+| Two-handed | the weapon is held in one hand |
+| Strung | the other hand holds something |
+| Long, Light, Thrown, Reload (not drawn) | the target is adjacent; it is in the off hand; it is thrown; a Reload Shot |
 
-Melee, Ranged, Projectile and Firearm say which Actions the weapon can make: listed, never "in play". Barehanded, Concealable, Non-threatening, Relocate, Shield, Shove, Tool, Trip and Unassuming never count in an attack: listed with their rule, quiet. The mockup draws the Mattock's and the Hunting Bow's properties; the last four rows of the table are written here only.
+Every other property is listed and never marked.
 
-## The three options
+- **A click on a name** calls `openBook({ ref, doc: "Chapter 15" })` (`module/inline.mjs`), as an @Book chip does. Today that shows the small note window, drawn on the page with the real code: the book is not in Foundry as a Journal. Once a Journal page has the heading's name, the same click opens it.
+- **The refs** are headings of `book/rules-src/15-gear.md`: Puncture, Vicious, Strung, Projectile, Tool, "Relocate (property)", "Light (property)". Two-handed opens "Hands". Melee and Ranged have no heading: they open "Properties", whose second paragraph is their rule.
+- **Several targets:** each target already has its own fold; the line goes in each and speaks for that target (Puncture in ink for the Soldier, quiet for the Knight).
+- **Target details hidden:** in a player's view Puncture is never marked, so the line says nothing about the armor. Vicious, Two-handed and Strung depend on the roll and the attacker, and are marked.
 
-- **A. A line of its own.** A folded line above the card's foot: the weapon's name, and at the right the properties in play. A click opens every property, the ones in play first with what they did, the rest quieter with their rule. It uses the card's existing fold (`data-cc-toggle` / `data-cc-panel`), so the click needs no new code. On a card with several targets it is one line for the card, and Puncture names the targets it counts for.
-- **B. Inside the roll's fold.** Nothing is added to the card. The result line opens the roll's sum, as today, and the weapon's block follows the total. Folded, the card says nothing about the weapon.
-- **C. A row of words.** Every property on the card, under the traits, in the weapon table's order; the ones in play in ink. A word shows its rule on hover and writes it under the row on a click. A weapon with six properties takes two lines.
+## 2. The roll dialog: one Roll, the use chosen elsewhere
 
-**The pick: A.** It tells what is in play without a click, costs one line of 22 px, and reads the same on a card with several targets. B hides the answer behind a click; C is the tallest and its quiet words compete with the traits above them.
+Today a Thrown weapon gives two columns and two foot buttons, "Roll · Dirk" and "Roll · Dirk (thrown)"; the Fists are offered only when no held weapon fits. Proposed: the foot has one Roll, and "Dirk", "Dirk, thrown" and "Fists" are one choice away from it. Choosing changes the traits, the Distance, the Tiers, the Banes and the sum in place. The foot says the chosen way as plain text beside Roll ("Dirk, thrown · leaves your hand").
 
-## Hidden information
+- **A. A Weapon line in the card (the pick).** The card's first line, over Distance, in the look of `.rd-vers`.
+- **B. A toggle in the head.** Beside the damage subtype's toggle; a spell's head already carries ranks and versions.
+- **C. Pick a column.** Today's columns, one for each way, a column's head is the choice. Dense; the traits and the result box can't follow the choice.
 
-With the GM's setting "Hide target details" on, a player's card can't say what the target wears. Puncture is then written quiet and with its condition ("Puncture 3 if Mail"; open: "The GM hides target details."), and the GM's own card says the truth. Vicious, Two-handed and Strung depend on the roll and on the attacker, so they are never hidden.
+**Why A:** the choice sits at the top of the card on the line it changes, as far from Roll as the window allows, and the same control fits a weapon's column when two weapons are held.
+
+Rules drawn: the choice starts on the weapon in hand; with a target beyond its melee Range it starts on thrown (as `wKey` does today). A choice out of range stays, struck, with the reason, and can't be chosen. With no free hand the Fists are not listed. Fists with only the off hand free take 1 Bane. Thrown at 6 squares (4 / 8 / 12) takes 1 Bane for the far range.
+
+**Two held weapons:** the columns and the two Roll buttons Lucas approved (group2, v0.0.444) stay. The Thrown weapon's use is a toggle in its column's head, and its button reads "Roll · Dirk (thrown)" as today. The alternative is one Weapon line for everything ("Arming Sword", "Dirk", "Dirk, thrown") and a single Roll: fewer buttons, but the side-by-side comparison goes.
 
 ## What building it would touch
 
-- `module/chatcards.mjs`: a pure `weaponPropsHtml(m.weapon, view)` and its call in `attackCardHtml` (the place `extraHtml` has today, for one target and for several).
-- `module/actions.mjs` (the attack's model, near `kind: "attack"`): `m.weapon = { name, props, puncture, grip, otherHand, thrown, reloadShot }`, and each row's target material. The card's flags already keep `weaponId`.
-- `module/ccdamage.mjs`: after Apply, the Guard a row had and how much was ignored, so the line can say "ignored 3 of 5".
-- `module/config.mjs`: a short rule line a property (the mockup's `RULE` table), beside `traitHelp`.
-- `styles/cards-chat.css`: the `cc-wp*` rules (`weapon-props.css`, tokens only); nothing for `look-classic.css`, the block has no paint of its own.
-- A headless test for the "in play" table, and the looks check (`gallery/looks/shoot.mjs`).
+- `module/chatcards.mjs`: `breakdownHtml` takes the weapon's line (a pure `weaponPropsHtml`); `module/actions.mjs` puts `weapon` (name, properties, grip) and each row's target material on the card's model. A property's ref: a small table in `module/config.mjs`.
+- `module/twod12.mjs` (the chat's click handler): a `data-book` click calls `openBook`.
+- `module/rolldlg.mjs`: `cardHtml` draws the Weapon line from `inp.uses`; `dialogHtml`'s foot loses the per-use buttons of one weapon and says the use; `dualHtml` gets the toggle in a Thrown weapon's column. `module/rollwindow.mjs`: the choice re-renders the dialog. `module/actions.mjs` (about 1273 to 1290): the thrown columns become `inp.uses`, each with its traits, Distance, Tiers and chips; the Fists join when a hand is free (`fists.mjs heldFirst` hides them today).
+- `styles/cards-chat.css` and `styles/items-dialogs.css`: `weapon-props.css` (tokens only; nothing for `look-classic.css`).
+- Headless tests: the "in play" table; a hidden view never marks Puncture; the uses offered for a scene.
 
 ## Open questions
 
-1. Which setting hides the armor's material from players: "Hide target details" (as drawn) or "Hide enemy Defenses" too?
-2. Puncture against a Mail wearer with no Guard left: in play (as the rule reads) or quiet (it changed nothing)?
-3. Should Melee, Ranged and Projectile be listed at all? They repeat the Action's traits.
-4. Fists and an NPC's natural weapon: the same line, or no line when the weapon has one property?
+1. Which setting hides the armor's material from players: "Hide target details" (as drawn), or "Hide enemy Defenses" too?
+2. Fists beside a held weapon is a change of behavior (today they are hidden): wanted for every [Weapon] Action, or the Basic Attack only?
+3. Two held weapons: keep the two Roll buttons (as drawn), or one Weapon line and one Roll?
+4. Should Melee and Ranged be listed on the card? They repeat the Action's traits and have no rule page of their own.
+5. Puncture against a Mail wearer with no Guard left: marked (as the rule reads) or quiet?
 
-## Not true to the real card
+## Not true to the real thing
 
-- The speaker's picture is left out of the message's top line, and Foundry's core stylesheet is not loaded (as in the gallery).
-- The attacks' models are written by hand in `build.mjs` (the Tier lines' damage, the roll's "Arms" line), not made by `actions.mjs`.
-- The attacks are invented: Basic Attack with a Mattock and a Hunting Bow (Arms +2), and Final Verdict with a Mattock; the Soldier's numbers are the book's own Puncture example.
+- The models are written by hand in `build.mjs` (the Tiers, the chips' labels "Far range" and "Fists, off hand only", the roll's "Arms" line), not made by `actions.mjs`. The dialog's card uses an empty set of card lines, so only the Attack line, the Tiers and the Critical show.
+- Each state of a dialog is drawn at build time and the page shows one; nothing is rolled, and the folds inside a dialog don't open.
+- A Foundry window's frame is a stand-in (Foundry's own stylesheet is not loaded); the speaker's picture is left out of the chat's top line.
+- In placement C the result box shows the roll without the chosen column's own Bane, as today's columns do.
