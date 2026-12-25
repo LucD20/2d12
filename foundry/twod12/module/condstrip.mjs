@@ -115,15 +115,17 @@ function creaturesFor(actor) {
   return (globalThis.canvas?.tokens?.placeables ?? []).filter(t => t.actor && t.actor.uuid !== actor.uuid && t.visible !== false).sort((a, b) => far(a) - far(b))
     .map((t, i) => ({ id: t.id, uuid: t.actor.uuid, name: t.document?.name ?? t.name, img: tokenPic(t) || t.actor.img, num: i + 1, hideName: !tokenNameShown(t), tok: t }));
 }
-/** Show a strip. o: { actor, html(), click(f, v), act(name), marks: the creatures to mark, or null, pick(id), asking, end() } */
-function show(o) {
+/** Show a strip. o: { actor, html(), click(f, v), act(name), marks: the creatures to mark, or null, on(id): "hot" for one that is chosen, pick(id),
+ *  asking, end(), label, over: a client rect to stand above (a HUD line), else beside the creature's token } -> { draw(), mark(creatures) } */
+export function showStrip(o) {
   closeStrip();
   const tok = tokOf(o.actor), el = document.createElement("div");
-  el.className = "twod12 twod12-ac ac-after"; el.setAttribute("role", "group"); el.setAttribute("aria-label", "Condition");
+  el.className = "twod12 twod12-ac ac-after"; el.setAttribute("role", "group"); el.setAttribute("aria-label", o.label ?? "Condition");
   document.body.append(el);
   let marks = null, hot = "";
   const place = () => {
     try {
+      if (o.over) { const r = el.getBoundingClientRect(); el.style.left = `${Math.round(Math.max(8, Math.min(o.over.left, window.innerWidth - r.width - 8)))}px`; el.style.top = `${Math.round(Math.max(8, o.over.top - r.height - 4))}px`; return; }
       const r = el.getBoundingClientRect(), hud = rectOf(document.querySelector(".twod12-hud:not([hidden])"));
       const at = left => stripPlace({ token: tokenRect(tok), pal: rectOf(document.querySelector("#token-hud .twod12-statuspal.active")), w: r.width, h: r.height, W: window.innerWidth, bottom: left == null ? window.innerHeight : hudTopAt(hud, left, left + r.width) ?? window.innerHeight });
       const p = at(at(null).left); el.style.left = `${p.left}px`; el.style.top = `${p.top}px`;
@@ -148,12 +150,13 @@ function show(o) {
   el.addEventListener("contextmenu", ev => ev.preventDefault());
   document.addEventListener("pointerdown", down, true); document.addEventListener("pointermove", move, true); window.addEventListener("keydown", key, true);
   const pan = Hooks.on("canvasPan", place), gone = Hooks.on("canvasTearDown", closeStrip);
-  open = { draw, end: () => {
+  const mark = list => { marks?.close(); marks = list?.length ? markTokens(list, id => (id === hot || o.on?.(id) === "hot" ? "hot" : "")) : null; };
+  open = { draw, mark, end: () => {
     document.removeEventListener("pointerdown", down, true); document.removeEventListener("pointermove", move, true); window.removeEventListener("keydown", key, true);
     Hooks.off("canvasPan", pan); Hooks.off("canvasTearDown", gone); marks?.close(); el.remove(); o.end?.();
   } };
   draw();
-  if (o.marks?.length) marks = markTokens(o.marks, id => (id === hot ? "hot" : ""));
+  mark(o.marks);
   return open;
 }
 const onScreen = actor => typeof document !== "undefined" && !!document.body?.append && !!globalThis.canvas?.ready && !!tokOf(actor);
@@ -169,7 +172,7 @@ export async function askFirst(item, actor, { add = false } = {}) {
   return new Promise(resolve => {
     const more = {}; let got = null;
     const take = (f, v) => { got = answer(stateAfter(st, f, f === "origin" ? cs.find(c => c.id === v)?.uuid ?? "" : v)); closeStrip(); };
-    show({ actor, asking: true, marks: cs.map(c => ({ tok: c.tok, num: c.num })), html: () => stripHtml({ name: item.name, sys, st, who: firstName(actor.name), ask, creatures: cs, more }),
+    showStrip({ actor, asking: true, marks: cs.map(c => ({ tok: c.tok, num: c.num })), html: () => stripHtml({ name: item.name, sys, st, who: firstName(actor.name), ask, creatures: cs, more }),
       more: k => { more[k] = true; }, click: take, pick: id => take("origin", id), end: () => resolve(got) });
   });
 }
@@ -195,7 +198,7 @@ export function openStrip(actor, fx, item, { edit = false } = {}) {
     }).catch(e => console.warn("twod12 | the condition strip", e));
   };
   const del = Hooks.on("deleteActiveEffect", e => { if (now && e.id === now.id) closeStrip(); });
-  const mine = show({ actor, marks: null, html: () => stripHtml({ name: item.name, sys, st: stateOf(now), who: firstName(actor.name), edit, creatures: cs, more, speed: actor.system?.moveSpeed ?? actor.system?.speed }),
+  const mine = showStrip({ actor, marks: null, html: () => stripHtml({ name: item.name, sys, st: stateOf(now), who: firstName(actor.name), edit, creatures: cs, more, speed: actor.system?.moveSpeed ?? actor.system?.speed }),
     more: k => { more[k] = true; }, click: change, pick: () => {}, act: k => { const e = now; closeStrip(); if (k !== "close") e?.delete(); },
     end: () => { Hooks.off("deleteActiveEffect", del); busy.then(async () => { try { if (now && actor.effects.get?.(now.id) && said() !== first) (await import("./enclog.mjs")).logCondition(now); } catch (e) { /* no log */ } }); } });
   return mine;

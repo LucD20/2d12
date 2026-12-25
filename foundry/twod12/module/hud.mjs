@@ -24,6 +24,7 @@ import { weaponCandidates as hudWeaponsFor, heldFirst } from "./fists.mjs";   //
 import { mainHandFirst } from "./loadout.mjs";
 import { squaresBetween, distanceState } from "./distance.mjs";   // v0.0.969
 import { hudWeaponDistances, shortWeaponDistance } from "./sheetmodel.mjs";
+import { offerAsked, offerWord, offerOf, openOffer } from "./offer.mjs";   // v0.0.993
 
 const F = "twod12";
 const st = { open: "", actorUuid: "", pop: null, card: null, cardId: "", tab: "act", rx: null, rxs: new Map(), chimed: new Set(), view: "main", rview: "main", sitWas: false, sitKey: "", targetIdx: 0 };   // v0.0.446: the right column's tab
@@ -128,7 +129,7 @@ async function actionsOf(actor, token = null) {
     const list = vs.map((v, k) => ({ ap: v.ap, label: costsR(it) ? `${v.ap}R` : `${v.ap} AP`, off: lock || !!row?.off || !!btns[k]?.off, lock, used: /used|spent/i.test(why), why: why || btns[k]?.why || "", fav: quick.has(`${i.id}:${v.ap}`) }))
       .filter(v => !onlyAps || onlyAps.includes(Number(v.ap)));
     return { id: i.id, name: i.name, freq: freq || "none", fq: FREQ_COLORS[freq] ?? FREQ_COLORS.none, roll: rollLine(actor, i), pools: poolsOf(changedSys(i)?.versions ?? vs), dist: hudActionDistance(actor, i, changedSys(i)), band: hudDistanceState(actor, i, changedSys(i), aimAt), dim: lock || (list.length > 0 && list.every(v => v.off)),   /* playtest 7 (Quick Shots at 1 AP wasn't faded): faded when no Version can be paid, as when it is spent */ versions: list, pc: actor.type !== "npc",
-      basic: !!i.getFlag(F, "basic"), bkey: i.getFlag(F, "basic") || "", basicAttack: !!it.basicAttack, reaction: !!it.reaction, grp: actionGroup({ basicKey: i.getFlag(F, "basic") || "", category: it.category, traits: it.traits }), escalation: Number(it.escalation) || 0, minAp: Math.min(99, ...vs.map(v => Number(v.ap) || 0)) };
+      offer: offerAsked(it) ? offerWord(offerOf(i)) : "", basic: !!i.getFlag(F, "basic"), bkey: i.getFlag(F, "basic") || "", basicAttack: !!it.basicAttack, reaction: !!it.reaction, grp: actionGroup({ basicKey: i.getFlag(F, "basic") || "", category: it.category, traits: it.traits }), escalation: Number(it.escalation) || 0, minAp: Math.min(99, ...vs.map(v => Number(v.ap) || 0)) };
   };
   // v0.0.418 (playtest 5, D6: Seizing Cut showed though Durgan lacked the Mastery): a Technique not unlocked is left out, as on the sheet
   return { pc, list: actor.itemTypes.action.filter(i => !listHidden(actor, i)).filter(i => !gateHidden(actor, i)).map(i => one(i)), one };
@@ -245,6 +246,7 @@ const lineOf = a => ({
   // Escalation lock blocks; a spent Frequency or too few AP open the roll dialog, which says so (rolldlg.mjs warnings)
   // v0.0.478 (Lucas's checklist, ice-pillar: Rime Strike showed "1 AP" "1 AP", its two modes): one stamp for each cost (the mode is chosen after)
   stamps: a.versions.filter((v, k, all) => all.findIndex(x => x.label === v.label) === k).map(v => ({ ap: v.ap, label: v.label, off: v.off, why: v.why, lock: !!v.lock })),
+  offer: a.offer ?? "",   // v0.0.993: when this Reaction is offered (offer.mjs)
   grp: a.grp ?? "",   // v0.0.642: Weapon / Spells / "" (sheetmodel actionGroup)
   dim: !!a.dim   // v0.0.478 (Lucas's checklist, hud-faded-ap: Quick Shots at 1 AP wasn't faded): the line carries actionsOf's dim (v0.0.477 set it, the line dropped it)
 });
@@ -1098,6 +1100,7 @@ async function onClick(ev) {
   const item = actor.items.get(b.closest("[data-item-id]")?.dataset.itemId ?? b.dataset.item ?? "");
   if (kind === "use" && item) { closePop(); return use(actor, item, Number(b.dataset.ap) || 0, ev.shiftKey); }
   if (kind === "feat" && item) { if (st.cardId === item.id && st.card?.isConnected) return closePop({ keepOpen: true }); return showCard(actor, item, b); }   // v0.0.881: the Features tab
+  if (kind === "offer" && item) { if (!(actor.isOwner || game.user.isGM)) return; closePop(); return openOffer(actor, item, b.closest(".hb-ln") ?? b, current().token ?? null); }   // v0.0.993
   if (kind === "line" && item && !ev.target.closest(".hb-st")) { const vs0 = (await actionsOf(actor)).list.find(x => x.id === item.id)?.versions ?? [], first = vs0.find(v => !v.off) ?? vs0.find(v => !v.lock); /* v0.0.453: a spent one too (the dialog warns) */ if (first) { closePop(); return use(actor, item, Number(first.ap) || 0, ev.shiftKey); } return; }
   if (kind === "hidefold") {   // v0.0.518: the Hiding entry folded to its title (or unfolded), for this viewer only
     let folded = []; try { folded = JSON.parse(localStorage.getItem("twod12.hideFold") ?? "[]"); } catch (e) { folded = []; }

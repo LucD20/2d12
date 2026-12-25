@@ -816,6 +816,7 @@ html.look-classic .twod12-ac button.ac-b:is(:hover, :focus-visible, .hover):not(
 html.look-classic .twod12-ac button.ac-b:disabled { filter: saturate(0.4) brightness(0.8); }
 html.look-classic .twod12-ac button.ac-b .n { color: inherit; }
 html.look-classic .twod12-ac input.ac-in { background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; }
+html.look-classic .twod12-hud .hud-main .hb-ln > button.hb-offer { border-radius: 1px; box-shadow: none; }
 html.look-classic .twod12-ac.ac-after { border-color: transparent; border-radius: 0; border-image: var(--art-rim-hud) 7 / 4px / 3px stretch; }
 
 /* 27. THE COMBAT TAB (v0.0.963; chrome.css section 7): the Order tab's paint (section 26) already reaches its rows, seals, badges and buttons */

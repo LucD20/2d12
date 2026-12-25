@@ -98,8 +98,10 @@ export function lineHtml(l) {
   const apHint = l.escTag ? `<span class="h3-esc">${esc(l.escTag)}</span>` : "";
   // v0.0.625 (Lucas, hud-range-tabs: "Still dont show distance"): the line's roll text is hidden (.r), so the Distance has its own label
   const dist = l.dist || l.pools ? `<span class="h3-dist${l.band ? ` d-${esc(l.band)}` : ""}">${l.pools ? `<span class="h3-pool${l.pools === "R" ? " r" : l.pools === "V" ? " v" : ""}">${esc(`[${l.pools}]`)}</span>` : ""}${esc(l.dist ?? "")}</span>` : "";   // v0.0.885: its pools first
+  // v0.0.993 (Lucas's pick, reaction-offer C): a Reaction's line shows when it is offered; a click on the word opens the panel (offer.mjs)
+  const offer = l.offer ? `<button type="button" class="hb-offer${l.offer === "Always" ? "" : l.offer === "Never" ? " never" : " some"}" data-hud="offer" aria-label="${esc(`${l.name} is offered: ${l.offer}`)}">${esc(l.offer)}</button>` : "";
   // v0.0.881 (Lucas: "A new Features tab in the Token HUD"): a Feature's or a Talent's line (l.feat) shows its card on a click
-  return `<div class="${cls}" data-item-id="${esc(l.id ?? "")}"${l.feat ? ' data-hud="feat" role="button" tabindex="0"' : l.pass ? "" : ` data-hud="line"${l.id ? ' draggable="true"' : ""}`}><b>${esc(l.name)}</b>${dist}${apHint}<span class="hb-sts">${stamps}</span>${l.sub ? `<span class="r">${esc(l.sub)}</span>` : ""}</div>`;
+  return `<div class="${cls}" data-item-id="${esc(l.id ?? "")}"${l.feat ? ' data-hud="feat" role="button" tabindex="0"' : l.pass ? "" : ` data-hud="line"${l.id ? ' draggable="true"' : ""}`}><b>${esc(l.name)}</b>${offer}${dist}${apHint}<span class="hb-sts">${stamps}</span>${l.sub ? `<span class="r">${esc(l.sub)}</span>` : ""}</div>`;
 }
 /** The columns of a tab: one per Frequency that has something, its word with its small square on a rule. cols = [{ key, label, fq, lines, more }] */
 export const colsHtml = cols => (cols.length

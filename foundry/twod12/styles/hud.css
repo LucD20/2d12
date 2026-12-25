@@ -887,6 +887,29 @@
 .twod12-hud .hb-ln > .hb-sts * { transition: none; }
 /* v0.0.881 (Lucas: "sometimes leave the AP buttons there for a moment"): a clicked stamp kept the line open through :focus-within; only keyboard focus does now */
 .twod12-hud .hb-ln:not(.pass):is(:hover, :has(:focus-visible)) > .hb-sts { visibility: visible; }
+/* v0.0.993 (Lucas's pick, reaction-offer C): when a Reaction is offered, a word on its line; a click opens the panel (offer.mjs) */
+.twod12-hud .hud-main .hb-ln > button.hb-offer {
+  flex: 0 1 auto;
+  min-width: 0;
+  width: auto;
+  height: 16px;
+  min-height: 0;
+  margin: 0 0 0 auto;
+  padding: 0 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid var(--ui-hairline);
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-mute);
+  font: 600 10px/14px var(--ui-font-body);
+  cursor: pointer;
+}
+.twod12-hud .hud-main .hb-ln > button.hb-offer.some { border-color: var(--ui-btn-secondary-border); color: var(--ui-ink); }
+.twod12-hud .hud-main .hb-ln > button.hb-offer.never { border-color: var(--ui-warn-border); background: var(--ui-warn-bg); color: var(--ui-warn-ink); }
+.twod12-hud .hud-main .hb-ln > button.hb-offer:is(:hover, :focus-visible) { border-color: var(--ui-rule-gold); color: var(--ui-ink); }
+.twod12-hud .hb-ln > .hb-offer + .h3-dist { margin-left: 0; }
 /* v0.0.625 (Lucas, hud-range-tabs): an Action's Distance on its line, before its AP, in the AP's quiet ink */
 .twod12-hud .h3-dist {
   margin-left: auto;

@@ -395,7 +395,7 @@ export async function collectTriggered(ev) {
   const combat = globalThis.game?.combat ?? null;
   if (!combat?.started) return { rows, blocked, misses };
   const events = Array.isArray(ev.events) ? ev.events.map(e => ({ ...ev, ...e, events: undefined })) : [ev];
-  const RQ = await import("./rulequery.mjs"), FC = await import("./facts.mjs");
+  const RQ = await import("./rulequery.mjs"), FC = await import("./facts.mjs"), OF = await import("./offer.mjs");
   let SN = null; try { SN = await import("./senses.mjs"); } catch (e) { SN = null; }
   for (const e0 of events) {
     const inUse = (e0.user ? partyIn(combat, e0.user) : true) && (!(e0.targets ?? []).length || (e0.targets ?? []).some(t => partyIn(combat, t)));
@@ -434,6 +434,12 @@ export async function collectTriggered(ev) {
         const res = RQ.triggerTest(when, mf, { rel: hurt });
         if (res.answer !== "holds") { misses.push({ actor, item, why: res.miss?.words ?? res.answer }); continue; }
         const self = { actor, token: tk, at: tk, side: null, distance: 0 };
+        // v0.0.993 (Lucas: "I want players to be able to toggle when a reaction should be offered"): against the enemy that sets it off; when an ally or
+        // the creature itself does, the enemy it is done to (offer.mjs)
+        if (!auto) {
+          const foe = p => p?.side === "enemy", vs = [user, res.target?.party, ...targets].find(foe) ?? null;
+          const no = OF.offerWhy(OF.offerOf(item), OF.offerVs(vs)); if (no) { misses.push({ actor, item, why: no }); continue; }
+        }
         const held = res.target ? (res.target.party ?? (res.target.uuid === actor.uuid ? self : null)) : null;
         const to = item.system.reactsTo ?? "user";
         // pick (Judge) and group (Rooted Line) are aimed when used (runHere); the row shows the creature its trigger held for
