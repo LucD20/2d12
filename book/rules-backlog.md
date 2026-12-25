@@ -25,6 +25,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [ ] **A short GM box on hearing** (quiet places, doors, thick and thin walls).
 - [ ] **The Ruler:** the two traits at 0; Deafened about 1/2, marked a guess, with its Bane on spells calculated for a caster; a note on Blinded; the changed cards read again (`exact/notes.json`).
 - [x] **(2026-12-25: Rouse, in the book and Foundry v0.0.999)** **Aid needs a new name** (Lucas: "aid in other systems measn something else, suggest names").
+- [x] **(2026-12-25, in the book and Foundry v0.1.0)** **Rouse rolls Appeal or Mind** (was Instinct); **helping a Prone ally up is Stand's**, no longer Interact's (Lucas: "Change interact's part about helping an ally to stand"). His question on Quickened 1 is answered in `cards/basic-actions-redesign.md`.
 - [x] **(2026-12-25, "add your recommendations": Rouse's 2 AP Version against Vulnerable, Break Free on an ally within Reach, Prone names Interact; Talents T21 and T22; Foundry v0.0.999)** **Helping an ally with a condition** (Lucas: a creature made Vulnerable has "no way to help them"). Today: Aid (Daunted), Shake Off (Lingering), Tend (Prone, Tier 3). And whether helpful things belong in Talents, and Talents' rule T1 (never a bare number). Research done: `research/helping-with-conditions.md`, `research/basic-or-talent.md`.
 
 ## NEW LEVEL 1 OPTIONS WHILE THE PLAYTESTS WAIT (2026-12-24; Lucas can't reach his PC and asked whether extra spells and class options are unwise now: in their own session)

@@ -319,7 +319,7 @@ You **wear** a material while you wear an armor of it. With no armor, you wear n
 - **Passive:** while you aren't [[Engaged]], your [[Speed]] is 1 higher.
 
 **Arming Doublet.** *A padded doublet cut for movement, made to be fought in, not just worn under steel.*
-- **Passive:** when you [[Stand]], or end your own [[Immobilized]] with [[Break Free]], you [[Evade]] 1.
+- **Passive:** when you end your own [[Prone]] with [[Stand]], or your own [[Immobilized]] with [[Break Free]], you [[Evade]] 1.
 
 **Cuir Bouilli.** *Hardened leather greaves and a molded breast, stiff enough to turn a thorn and a stone.*
 - **Passive:** your [[Evade]] Action can enter [[Difficult Terrain]] (not a creature's space), and on each Evade, the first square of it costs no extra movement. Other Evades (one a card gives you) can't.

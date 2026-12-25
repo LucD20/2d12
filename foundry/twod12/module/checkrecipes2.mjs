@@ -437,7 +437,7 @@ export function moreRecipes2(h) {
 
     "armor-arming-doublet": {
       mode: "auto",
-      summary: "Sylwen in the Arming Doublet: her Stand from Prone posts \"Arming Doublet: you can Evade 1.\" with a clickable Evade 1; her Break Free card has its line",
+      summary: "Sylwen in the Arming Doublet: her Stand from Prone posts \"Arming Doublet: if you ended your own Prone, you can Evade 1.\" with a clickable Evade 1; her Break Free card has its line",
       async run(ctx, a) {
         if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
         const { actor: syl } = await ctx.spawn(SYL, { col: 0, row: 0 });
@@ -457,7 +457,7 @@ export function moreRecipes2(h) {
           a.check(`${what}: Evade 1 is a clickable link`, [...(el?.querySelectorAll('a.twod12-inline[data-twod12-inline="Move"]') ?? [])].some(x => /Evade 1/.test(x.textContent ?? "")), short(card?.content, 200));
         };
         await ctx.applyEffect(syl, "Prone");
-        await read(/^stand$/i, "Arming Doublet: you can Evade 1.", "Stand");
+        await read(/^stand$/i, "Arming Doublet: if you ended your own Prone, you can Evade 1.", "Stand");
         await ctx.applyEffect(syl, "Immobilized");
         await read(/^break free$/i, "Arming Doublet: if you ended your own Immobilized, you can Evade 1.", "Break Free");
       }

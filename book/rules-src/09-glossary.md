@@ -126,7 +126,7 @@
 | [[Rounds and Durations\|**Initiative slot**]] | A place in the turn order, empty or not. Every group has as many as the largest group. |
 | [[Innate\|**Innate**]] | A trait: a spell with it can be used without its ranks; it still counts as a spell of its Path and its School. |
 | [[Instances of Damage\|**Instance of damage**]] | One part of an Action's damage with its own pool and damage type; each [W] and each extra damage from another effect is its own instance. |
-| [[Interact\|**Interact**]] | The Handle Action for objects and for helping others: draw, stow, swap, grab, open; help a creature stand up, get to safety or wake up. Once during an Advance Action, without ending it. Stowing or swapping needs no free hand ([[Handle]]). |
+| [[Interact\|**Interact**]] | The Handle Action for objects and for helping others: draw, stow, swap, grab, open; help a creature get to safety or wake up. Once during an Advance Action, without ending it. Stowing or swapping needs no free hand ([[Handle]]). |
 | [[Reactions\|**Interrupt**]] | A Reaction that happens before the moment it names. Every Interrupt resolves before any Trigger on the same Action. |
 | [[Knowledge\|**Knowledge**]] | Your background as a skill: two specific subjects you write; it starts at +2, and a Knowledge Check adds it to Mind or Instinct. |
 | [[Last Gasp\|**Last Gasp**]] | A trait: a Reaction that answers your own fall ("You go Down"); it happens by itself as you go Down, even if you die or fall Unconscious, unless you can't use it then (Staggered (Reactions)); you needn't perceive who took you Down. Assess reveals it. |

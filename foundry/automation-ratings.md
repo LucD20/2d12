@@ -34,7 +34,7 @@ on the card shows it; editable on the item). Not checked in Foundry itself: Luca
 | Shake Off | Silver | "within your Reach" isn't checked (v0.0.414); with several Lingerings the pick bar asks which one it ends (v0.0.521); v0.0.525: its card writes the book's Save line (its button) and three Tiers; v0.0.631: the Save opens as soon as it is used (the chip's onuse) |
 | Shove | Gold | |
 | Haul | Gold | |
-| Rouse | Silver | (Aid until v0.0.999) Quickened 1 on the target (its next turn's AP); the rolls against Daunted and Vulnerable have their buttons; their DC and result: by hand. |
+| Rouse | Gold | (Aid until v0.0.999) v0.1.0: Quickened 1 on use; the rolls against Daunted and (2 AP) Vulnerable open by themselves and their Tier lowers or ends the condition |
 | Demoralize | Gold |  |
 | Feint | Gold | (v0.0.527: 1 Boon on a Tier 2, 2 Boons on a Tier 3, as an Effect on your next [Strike] against the target this turn; v0.0.683: the Effect item "Feint (Boon)", from its Tier text; v0.0.686: its Critical is the Effect item "Feinted (Critical)", a button in its Critical row) |
 | Tend (was Heal, v0.0.520) | Silver | the Check against DC 13 and the Rally Point button on the card; standing from Prone on Tier 3 by hand. |
@@ -258,7 +258,7 @@ for the book).
 | Card | Rating | What is by hand |
 |---|---|---|
 | Buff Coat | Gold | (+1 Speed while not Engaged; a creature with no token on the map gets none) |
-| Arming Doublet | Silver | the Evade 1 is a line on the Stand and Break Free cards the player clicks; on Break Free only if they ended their own Immobilized |
+| Arming Doublet | Silver | the Evade 1 is a line on the Stand and Break Free cards the player clicks; only if they ended their own Prone or Immobilized |
 | Cuir Bouilli | Silver | the Evade's area shows every Difficult Terrain square at no extra while its first square is unused; the move itself charges only the first |
 | Gambeson | Gold | (its 2 Boons on Shake Off's Save) |
 | Brigandine | Gold | |

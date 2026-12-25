@@ -31,7 +31,7 @@ import { creatureDamageLines } from "./ccdamage.mjs";
 import { damageBlockModel, damageBlockHtml } from "./dmglines.mjs";
 import { damageLineName } from "./sheetmodel.mjs";
 import { effectPolarity, effectWhat, hasCore, shadowed } from "./rulequery.mjs";
-import { allyToHelp } from "./helpally.mjs";   // v0.0.999: Break Free on an ally
+import { allyToHelp, HELPS } from "./helpally.mjs";   // v0.0.999: Break Free on an ally; v0.1.0: Stand too
 import { PATH_KEYS, SCHOOL_KEYS, actorMagicRanks, spellFloor, formatSpellRanks, parseSpellRanksFull, spellEligibility, classMagicPlan, isSpellAction } from "./magic.mjs";
 
 const designerOn = () => { try { return game.settings.get("twod12", "designerMode") === true; } catch (e) { return false; } };
@@ -394,7 +394,7 @@ export async function pcModel(sheet, ctx) {
   // Basic Actions: the four columns (config basicGroups), each button with its reason when it can't be used.
   const held = weapons.filter(w => w.system?.wielded && !w.system?.traits?.has?.("barehanded"));
   const bctx = {
-    freeHand: handSlots(weapons).some(x => x.free), reloadWeapon: held.some(w => w.system?.traits?.has?.("reload")), prone: hasCore(a, "lowPosture"), immobilized: hasCore(a, "forcedMoveLock") || allyToHelp(a, x => hasCore(x, "forcedMoveLock")),
+    freeHand: handSlots(weapons).some(x => x.free), reloadWeapon: held.some(w => w.system?.traits?.has?.("reload")), prone: hasCore(a, "lowPosture") || allyToHelp(a, HELPS.stand), immobilized: hasCore(a, "forcedMoveLock") || allyToHelp(a, HELPS.breakFree),
     speed: speedNow, reach: s.reach ?? 1, down: down.down || unconscious, rallyLeft: s.rallyLeft, npc,
     shield: held.some(w => w.system?.traits?.has?.("shield")), hidden: Object.values(a.getFlag(F, "hide") ?? {}).some(v => v === "hidden" || v === "unsensed")   // v0.0.726
   };

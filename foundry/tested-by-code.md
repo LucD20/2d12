@@ -6,14 +6,16 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
-### n999-help-an-ally · v0.0.999 · Break Free and Interact on an ally
+### n999-help-an-ally · v0.1.0 · Break Free, Stand and Rouse on an ally
 Setup: A fight with **Durgan (level 1)** Immobilized and **Kaela (level 1)** beside him, and an **Orc Warrior**.
 Do: Kaela targets Durgan and uses Break Free: a Tier 1, then a Tier 2.
 Expect: It rolls against the Action DC of what holds Durgan. Tier 1 changes nothing; Tier 2 frees him.
 Do: Use it with the orc targeted, with Durgan out of Reach, and on herself.
 Expect: Only her own Immobilized can be ended then.
-Do: Target a Prone Durgan and use Interact.
-Expect: It asks to help him up; yes ends Prone. An Unconscious or Prone enemy isn't offered.
+Do: Target a Prone Durgan and use Interact, then Stand; use Stand with a Prone orc targeted, and with Durgan out of Reach.
+Expect: Interact asks nothing. Stand ends his Prone; the orc's and an ally's out of Reach stay.
+Do: Durgan is Vulnerable 2 and Daunted; Kaela uses Rouse with 1 AP, then with 2 AP; close a roll window; use it on an ally with neither.
+Expect: He is Quickened 1. Each roll opens by itself with its Action DC and her higher Attribute; its Tier lowers or ends the condition. Closed, nothing changes; with neither, no roll. A Grabbed's Vulnerable stays.
 
 ### n998-next-and-compact · v0.0.998 · Next turn on top; Reactions without a footer or a sentence
 Setup: A fight's turn order, seen by the GM, by a player on their character's turn and by a player on another's.

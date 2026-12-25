@@ -28,7 +28,7 @@ for (const [label, o] of [["no roll (a Setup, a Feature)", {}], ["rolled 15 vs D
 const C = await (await import("./condfx.mjs")).condKit();   // v0.0.741: the applied Condition carries its rules (read by rule, not by status)
 const eff = (st, dc) => C.fx(st[0], { actionDc: dc });
 console.log("the Immobilized DC: two conditions 13 and 15:", mv.heldDc({ effects: [eff(["immobilized"], 13), eff(["immobilized"], 15), eff(["prone"], 20)] }), "| one with no DC stored:", mv.heldDc({ effects: [eff(["immobilized"], undefined)] }));
-console.log("stored when applied (11 + the origin's Modifier, 13 without):", src("module/effects.mjs").includes('actionDc: origin?.actorUuid && Number.isFinite(origin?.mod) ? 11 + origin.mod : TWOD12.baseDC'),
+console.log("stored when applied (11 + the origin's Modifier, 13 without):", src("module/effects.mjs").includes('...(origin?.actorUuid && Number.isFinite(origin?.mod) ? { actionDc: 11 + origin.mod } : isImmob ? { actionDc: TWOD12.baseDC } : {})'),
   "| the card keeps its result:", src("module/actions.mjs").includes("total: chk?.total ?? null,") && src("module/actions.mjs").includes("total: r.chk.total }))"),
   "| checked before Steadiness:", (src("module/move.mjs") + src("module/forcedmove.mjs")).indexOf("heldMoveOutcome({ rolls:") < (src("module/move.mjs") + src("module/forcedmove.mjs")).indexOf("await pushOne(origin, t, distanceFor(cfg, ctx, t, N), mode, { withinReach"));
 console.log("--- Steadiness with bonuses");

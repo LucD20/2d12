@@ -16,6 +16,7 @@ import { canPayEscalation, raiseEscalation, hasSurge } from "./escalation.mjs";
 import { weaponUse, weaponRanges, rangeEnds, npcBasics } from "./weaponrange.mjs";
 import { rollTraits, saveDcOf, listedDefenses, signatureChoiceKey } from "./rollsource.mjs";
 import { perceptionOf, perceive, youGain } from "./senses.mjs";
+import { HELPS, helpedAlly, endCore, easeAfterUse } from "./helpally.mjs";
 import { parseArea, actsOnUser, costsR, TWOD12, poolTag, expandAsText, areaButton, areaConfigOf, autoChip } from "./config.mjs";
 import { weaponsFor, hasProp, heldFirst } from "./fists.mjs";
 import { weaponModel, targetFacts } from "./weaponprops.mjs";   // v0.0.986: the weapon's properties on the attack card
@@ -58,7 +59,7 @@ import { setupFor } from "./setup.mjs";
 import { coverBetween, coverWhy } from "./cover.mjs";
 import { whoKnows } from "./spellknow.mjs";   // v0.0.979: who knows the spell (the GM's fold on its card)
 import { reactionsOffWhy, useBlockedWhy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered
-import { hasCore, effectRules, rulesOfType, shortName, useFacts, ruleHolds, momentFacts, triggerTest, itemIdMarks } from "./rulequery.mjs";
+import { hasCore, rulesOfType, shortName, useFacts, ruleHolds, momentFacts, triggerTest, itemIdMarks } from "./rulequery.mjs";
 import { consumeGrant, attachGrantCard, withGrantLine } from "./freeuse.mjs";
 import { zoneOf } from "./zone.mjs";   // v0.0.261 (Consecrated Ground): the zone a Version's effects describe goes on the placed area
 import { updateOdds, applyTalentMods, tierLines, liveAvg } from "./preview.mjs";
@@ -723,8 +724,9 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.224: Break Free is the one Move Action an Immobilized creature can use (and only then).
   const isImmob = hasCore(actor, "forcedMoveLock");
   // v0.0.999 (book, Break Free on an ally): one targeted Immobilized ally within Reach is the one freed; else the user
-  const freed = basicKey === "breakFree" ? (await import("./helpally.mjs")).helpedAlly(reqUser, game.user.targets, a => hasCore(a, "forcedMoveLock"))?.actor ?? actor : null;
-  if ((freed === actor && !isImmob) && refuse(`${actor.name} is not Immobilized. To free an ally, target them within your Reach.`)) return;
+  // v0.1.0 (Lucas: helping an ally up is Stand's): the same for Stand and a Prone ally
+  const helpNeeds = HELPS[basicKey], freed = helpNeeds ? helpedAlly(reqUser, game.user.targets, helpNeeds)?.actor ?? actor : null;
+  if ((basicKey === "breakFree" && freed === actor && !isImmob) && refuse(`${actor.name} is not Immobilized. To free an ally, target them within your Reach.`)) return;
   // v0.0.726 (Lucas, checklist v0.0.725): Raise Shield needs a shield in hand; Sneak needs Hide to be holding against someone (its Requirements)
   if (basicKey === "raiseShield" && !(actor.itemTypes?.weapon ?? []).some(w => w.system?.wielded && hasProp(w, "shield")) && refuse(`${actor.name} has no shield in hand.`)) return;
   if (basicKey === "sneak" && !(await import("./hide.mjs")).hidesFromAny(actor.getFlag?.("twod12", "hide")) && refuse(`${actor.name} is not Hidden from any creature: Hide first.`)) return;
@@ -746,7 +748,6 @@ export async function useAction(actor, item, opts = {}) {
   { const why = useBlockedWhy(actor, { traits: blockTraits, basicKey, name: actionSlugOf(item), freq: it.frequency, ranks: item.system?.ranks ?? "" });   // E1: a trait, a Basic Action or a Frequency; v0.0.936: and a spell's Path or School (action:path)
     if (why && refuse(`${actor.name} can't use ${item.name}. ${why}.`)) return; }   // v0.0.749 (stage 4): "Immobilized: they can't use [Move] Actions or Evade"
   if ((basicKey === "rally" && (s.atZero || actor.statuses?.has?.("unconscious"))) && refuse(`${actor.name} can't use Steel Yourself while Down or Unconscious.`)) return;
-  if (basicKey === "interact") await (await import("./down.mjs")).offerHelpUp(actor, reqUser, game.user.targets);   // v0.0.999: helping a Prone ally up
   if (basicKey === "interact") await offerWake(actor, [...game.user.targets]);   // v0.0.176: waking an Unconscious creature (not one that is Down)
   // Setup: what happens before the dice are rolled. Its movement is made first, so the range, cover and Engaged of the roll come from where the creature ends.
   // v0.0.440 (Lucas, checklist: "Setup for Smite triggered before the roll dialog, it needs to be as soon as the message is sent"): with the roll
@@ -772,7 +773,7 @@ export async function useAction(actor, item, opts = {}) {
   }
   // v0.0.582 (Lucas, 2026-11-29: the Self trait removed everywhere; book, Chapter 1: "A card with no Target affects only you"): an Action on its user is
   // one whose Distance field is Self, with no Targets and no Area (the book's cards with no Target and no Area get that Distance: cardgen.mjs distanceKey)
-  const isSelf = actsOnUser(it) || item.getFlag?.("twod12", "basic") === "breakFree";   // v0.0.999: Break Free rolls against what holds the creature, never against a target   // v0.0.728: Target You (config.mjs actsOnUser)
+  const isSelf = actsOnUser(it) || basicKey in HELPS;   // v0.0.999: Break Free rolls against what holds the creature, never against a target; v0.1.0: Stand rolls nothing   // v0.0.728: Target You (config.mjs actsOnUser)
   const selfToken = actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null;
   // An Action with an Area and a roll: the area is placed first, so the roll is made once for the creatures in it.
   let areaOutcome = null;
@@ -2188,7 +2189,7 @@ export async function useAction(actor, item, opts = {}) {
   if (basicKey === "breakFree") {
     // the core rework B11: the card rolls its Check (the roll dialog: Doubles, Boons and Banes, Exhausted); a Tier 2 or 3 frees the creature.
     // Without a roll of the card (a shortcut that skipped it), the Check is rolled here as before.
-    const { breakFreeCheck } = await import("./move.mjs"), { endCore } = await import("./helpally.mjs"), { rollCheck } = await import("./roll.mjs");
+    const { breakFreeCheck } = await import("./move.mjs"), { rollCheck } = await import("./roll.mjs");
     const bf = breakFreeCheck(actor, freed ?? actor), name = TWOD12.attributes[bf.attr];
     const r = chk ?? await rollCheck({ actor, label: `Break Free: ${name} roll`, mod: bf.mod, dc: bf.dc, chips: [`${name} ${sgn(bf.mod)}`] });
     if ((Number(r?.tier) || 0) >= 2) {
@@ -2197,10 +2198,9 @@ export async function useAction(actor, item, opts = {}) {
     }   // v0.0.732 (Lucas: "Keep 'Skips' only"): no narration line
   }
   // Stand: no longer Prone.
-  if (item.getFlag?.("twod12", "basic") === "stand") {
-    const prone = [...actor.effects].filter(e => effectRules(e).some(x => x.ruleType === "coreBehavior" && x.behavior === "lowPosture")).map(e => e.id);
-    if (prone.length) await deleteEffects(actor, prone);
-  }
+  if (basicKey === "stand") await endCore(freed ?? actor, "lowPosture");
+  // v0.1.0 (Lucas: "Automate Rouse's roll against daunted and vulnerable"): the card's eases: rolls open by themselves for the target that has the condition
+  if (!opts.free) { try { await easeAfterUse(actor, `${version?.effects ?? ""} ${item.system?.special ?? ""}`, targets, { message: cmsg, item }); } catch (e) { console.warn("twod12 | eases", e); } }
   // v0.0.724 (Shields pass audit, EFFECTS-PROTOCOL): Raise Shield applies its canonical Effect item (version.fx.all[0]) with value = Shield X via createEffect (no hardcoded inline ActiveEffect).
   if (basicKey === "raiseShield") {
     const shieldW = (weapon && hasProp(weapon, "shield") ? weapon : null) ?? (actor.itemTypes?.weapon ?? []).find(w => w.system?.wielded && hasProp(w, "shield"));

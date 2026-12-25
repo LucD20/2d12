@@ -598,7 +598,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
       lightBackup, fromEscalation: !!origin?.escalation, appliedSeq: ++appliedSeq,
       cause: causeFrom(origin),   // v0.0.742 (the Effects engine, Stage 6; v0.0.750: was context): what gave it, for its rules (cause:* facts, @cause.k)
       ...(srcNameOf(origin?.srcName) ? { srcName: srcNameOf(origin.srcName) } : {}),   // v0.0.621 (the Effect dock's hover card, "From Orc Shaman · Hex"): the Action that gave it
-      ...(isImmob ? { actionDc: origin?.actorUuid && Number.isFinite(origin?.mod) ? 11 + origin.mod : TWOD12.baseDC } : {})
+      ...(origin?.actorUuid && Number.isFinite(origin?.mod) ? { actionDc: 11 + origin.mod } : isImmob ? { actionDc: TWOD12.baseDC } : {})   // v0.1.0: on every Effect an Action gave, not only Immobilized (Rouse rolls against it)
     } }
   }]))?.[0];
   if (made) await createLinked(actor, item, made, origin, d, rules);

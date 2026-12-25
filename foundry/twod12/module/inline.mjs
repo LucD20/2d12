@@ -168,6 +168,7 @@ export function parseInline(kind, inner) {
     // v0.0.771 (P1, C1): action:<name> names the Action this chip's roll belongs to (its slug: action:Shake Off is shake-off); a chip in an Action's
     // text gets it from its card (stampChip)
     if (key === "action") { const a = slugOf(val); if (a) cfg.action = a; continue; }
+    if (key === "eases" && kind === "Check") { cfg.eases = slugOf(val); cfg.dcSet = true; continue; }   // v0.1.0 (Rouse): rolled against what gave the target this condition; the Tier lowers or ends it (helpally.mjs)
     if (key === "dc" && /^targets$/i.test(val)) { cfg.dcTargets = true; cfg.dcSet = true; continue; }   // v0.0.510 (Tumble): the targeted creatures' Attribute DC
     // v0.0.751 (Lucas, 2026-12-12: "you dont roll against your own dc"): dc:@weapon / @power / @body... (the DC its creature sets) is a Save's only;
     // a Check rolls against a number or a target's Attribute DC (vs:)
@@ -653,7 +654,7 @@ async function pickVsCreature(actor, key) {
   const id = await pickBar({ icon: "fa-crosshairs", text: `<b>Against whom?</b> ${esc(actor.name)}'s ${esc(TWOD12.attributes[key] ?? key)} DC of the creature you pick.`, options: toks.map(t => ({ id: t.id, label: t.name, token: t })) });
   return toks.find(t => t.id === id)?.actor ?? null;
 }
-async function doCheck(kind, cfg, ctx = {}) {
+export async function doCheck(kind, cfg, ctx = {}) {
   // A Save carries the traits of the Action that caused it ("from"), so Talents can give bonuses against, say, Divine Actions.
   const fromList = kind === "Save" ? (ctx.message?.getFlag?.("twod12", "action")?.traits ?? []) : [];
   const key = cfg.attr;
@@ -693,7 +694,7 @@ async function doCheck(kind, cfg, ctx = {}) {
     // source ("A second creature"), no longer an unnamed Bane on the card's; the window's Target reads the creatures targeted now (listNow again)
     const vsMod = v => (v?.banes ? [{ id: "syn:vs", name: v.banes === 1 ? "A second creature" : `${v.banes} more creatures`, boons: 0, banes: v.banes, match: true, where: label, text: "" }] : []);
     const rollTr = chipTraits(kind, cfg, key), fromSet = fromList.length ? new Set(fromList) : null;
-    const linkW = ctx.chainLink ? ` (${ctx.chainLink})` : "";   // v0.0.783: "link 2 of 4" in the window and the log
+    const linkW = ctx.chainLink || ctx.about ? ` (${ctx.chainLink || ctx.about})` : "";   // v0.0.783: "link 2 of 4" in the window and the log
     const data = await askRoll(actor, {
       title: `${label}: ${actor.name}${vs0 ? ` vs ${vs0.names}` : ""}${linkW}`,
       heading: `${label}${linkW}`,
@@ -1241,6 +1242,7 @@ export async function handleInline(kind, cfg0, ctx = {}) {
   if (kind === "Reload") return handleReloadWeapon(ctx);
   if (kind === "Release") return handleRelease(ctx);
   if (kind === "Regrip") return handleRegrip(ctx);
+  if (kind === "Check" && cfg.eases) return (await import("./helpally.mjs")).handleEase(cfg, ctx);   // v0.1.0
   if (kind === "Check" || kind === "Save") return doCheck(kind, cfg, ctx);
   if (kind === "Damage") return doDamage(cfg, ctx);
   if (kind === "SaveCard") return postSaveCard(cfg, ctx);

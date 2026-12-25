@@ -106,7 +106,7 @@ Provoked always has a value and is always **by** a creature, such as **Provoked 
 - [Melee] Actions against you gain 1 Boon (Field), and [Ranged] Actions against you suffer 1 Bane (Field).
 - You can't [[Evade]].
 - The only [Move] Actions you can use are [[Crawl|Crawl]], [[Stand|Stand]] and [[Break Free]].
-- Prone lasts until you [[Stand]], or a creature that has you within its Reach helps you up with [[Interact]].
+- Prone lasts until you [[Stand]], or an ally that has you within its Reach uses Stand on you.
 - You give no cover to other creatures (see [[Cover]]).
 
 ### Quickened

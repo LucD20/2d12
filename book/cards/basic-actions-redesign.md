@@ -28,6 +28,14 @@ Shape (A), handing an AP over (Claude's pick: Boons are too small for 1 AP, and 
 
 **2026-12-25, renamed Rouse, with a 2 AP Version (Lucas: "Rouse and add your recommendations").** In other systems Aid helps a roll. As 2 AP: Quickened 1, and if the target is Vulnerable, an Appeal or Instinct roll against the Action DC of what made it so: Tier 2, 1 lower; Tier 3, gone. **2 AP is Claude's:** the ally gets 1 back, so the help costs 1 AP and a roll, as Demoralize does, and a failed roll still gives the AP (`research/helping-with-conditions.md`).
 
+**2026-12-25, later (Lucas: "Let's do apples or mind for rouse", read as Appeal).** The rolls are Appeal or Mind, no longer Instinct, and the trait with them.
+
+**Is Quickened 1 for 1 AP too strong? (Lucas asked, 2026-12-25; the Ruler's exact turns)** No. Over eight kits at level 1, giving up the fourth AP costs 5 to 10 damage and a fifth AP adds 0 to 8: it moves an AP, it doesn't make one. It pays when your last AP has no use and the ally is short of one: 5 to 8 damage, about a quarter of a turn. A second Quickened 1 adds nothing (Stacking). Watch: a creature with a weak AP feeding one with a strong AP, at higher ranks and levels.
+
+## Stand on an ally (Lucas, 2026-12-25: "Change interact's part about helping an ally to stand")
+
+Moved from Interact to Stand, as Break Free works on an ally: you, or one Prone ally within your Reach that isn't Unconscious. So it needs no free hand, can't be done in the middle of an Advance, and draws the Reactions that answer Stand against the helper.
+
 ## Break Free on an ally (Lucas, 2026-12-25: "add your recommendations")
 
 Break Free reaches one Immobilized ally within your Reach, as Shake Off does. **Stand is unchanged:** Interact already helps a Prone creature within Reach stand up for 1 AP, and Chapter 8's Prone now says so.

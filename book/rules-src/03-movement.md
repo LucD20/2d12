@@ -59,7 +59,7 @@ Advance is the normal movement, and the Action every creature uses to move. **Yo
 
 **An Advance is one piece.** You move once, up to the distance, and stop: the movement you don't use is lost. You can't move part of an Advance, use another Action, then move the rest later. For instance, with Speed 5 you can't Advance 2, make a Basic Attack and then Advance the other 3: that is two Advance Actions.
 
-**Interact during an Advance.** During the Advance Action, at any one point of the movement, you can use the [[Interact|Interact Action]] (draw a weapon, open a door on the way, help an ally stand up), paying its 1 AP then, and go on with the same Advance. Once an Advance, and only in the Advance Action used on its own: not in an Advance that is part of another Action (a Linked Action such as "Advance 5, make a Basic Attack and Advance 5 again", a Setup such as "Setup: Advance 3", or a Charge), unless its card says so, and not during an Evade.
+**Interact during an Advance.** During the Advance Action, at any one point of the movement, you can use the [[Interact|Interact Action]] (draw a weapon, open a door on the way, wake an Unconscious ally), paying its 1 AP then, and go on with the same Advance. Once an Advance, and only in the Advance Action used on its own: not in an Advance that is part of another Action (a Linked Action such as "Advance 5, make a Basic Attack and Advance 5 again", a Setup such as "Setup: Advance 3", or a Charge), unless its card says so, and not during an Evade.
 
 A Reaction that triggers on your movement can fire only once for an Advance, at the square the reacting creature chooses (see [[Reactions]]).
 

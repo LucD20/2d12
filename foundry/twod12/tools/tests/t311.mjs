@@ -13,4 +13,4 @@ console.log("Advance is movement-only:", !!A.pureMove({ traits: mv }, B.advance.
 console.log("A or B Check:", G.convertEffects("make an Appeal or Instinct Check against"));
 console.log("one Check still one button:", G.convertEffects("an Instinct Check against the DC"), "|", G.convertEffects("DC 14 Body Check"));
 console.log("Tumble's card line:", B.tumble.lines.map(l => l.text).join(" ").match(/(?:an|choose) @Check\[appeal\|roll:action(\|dc:targets)?\]\{Appeal roll\} or @Check\[instinct\|roll:action(\|dc:targets)?\]\{Instinct roll\}/) ? "both buttons" : "missing");
-console.log("Rouse's card:", JSON.stringify(B.rouse).includes("@Check[appeal|roll:action]{Appeal roll} or @Check[instinct|roll:action]{Instinct roll}") ? "both buttons" : "missing");
+console.log("Rouse's card:", JSON.stringify(B.rouse).includes("@Check[appeal|roll:action|eases:daunted]{Appeal roll} or @Check[mind|roll:action|eases:daunted]{Mind roll}") ? "both buttons" : "missing");

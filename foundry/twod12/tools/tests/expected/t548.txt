@@ -2,7 +2,7 @@
 ok   the shipped armors are the 17, no other
 Buff Coat: +1 bonus to every Speed, while they aren't Engaged.
 ok   Buff Coat: 1 rule(s), none empty, no issue
-Arming Doublet: Adds to Stand: Arming Doublet: you can Evade 1. | Adds to Break Free: Arming Doublet: if you ended your own Immobilized, you can Evade 1.
+Arming Doublet: Adds to Stand: Arming Doublet: if you ended your own Prone, you can Evade 1. | Adds to Break Free: Arming Doublet: if you ended your own Immobilized, you can Evade 1.
 ok   Arming Doublet: 2 rule(s), none empty, no issue
 Cuir Bouilli: They can enter Difficult Terrain with their Evade, and the first square of it on each movement costs no extra.
 ok   Cuir Bouilli: 1 rule(s), none empty, no issue

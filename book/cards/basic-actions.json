@@ -150,7 +150,7 @@
       "distance": "Reach",
       "target": "You, or one object",
       "versions": [
-        { "ap": 1, "effects": "You do one of the following: draw an object you carry into a free hand; stow an object you hold (put it away on your person, such as sheathing a sword); swap two objects (stow the one you hold and draw another, in the same Action; stowing and swapping need no free hand); grab objects within Reach, as many as you have free hands; help a Prone creature within Reach stand up; help an Imperiled creature within Reach get to safety; wake an Unconscious creature within Reach; open a door, chest or something similar. This Action is broader than most: it can be used for similar things in the world. You can use it once during an Advance Action without ending the Advance (see [[Advance]])." }
+        { "ap": 1, "effects": "You do one of the following: draw an object you carry into a free hand; stow an object you hold (put it away on your person, such as sheathing a sword); swap two objects (stow the one you hold and draw another, in the same Action; stowing and swapping need no free hand); grab objects within Reach, as many as you have free hands; help an Imperiled creature within Reach get to safety; wake an Unconscious creature within Reach; open a door, chest or something similar. This Action is broader than most: it can be used for similar things in the world. You can use it once during an Advance Action without ending the Advance (see [[Advance]])." }
       ],
       "foundry": { "basic": "interact", "automation": "bronze", "img": "icons/svg/book.svg" }
     },
@@ -302,12 +302,12 @@
     {
       "name": "Stand",
       "category": "Basic Action",
-      "flavor": "You get your feet back under you.",
+      "flavor": "You get up, or pull a friend up.",
       "traits": ["move"],
       "frequency": "At-will",
-      "target": "You",
+      "target": "You, or one Prone ally within your Reach that isn't Unconscious", "distance": "Reach",
       "versions": [
-        { "ap": 1, "effects": "You stand up: you are no longer Prone." }
+        { "ap": 1, "effects": "The target stands up: it is no longer Prone." }
       ],
       "foundry": { "basic": "stand", "automation": "gold", "img": "icons/svg/up.svg" }
     },
@@ -446,12 +446,12 @@
     {
       "name": "Rouse",
       "category": "Basic Action",
-      "_note": "2026-11-22 (Lucas, the core rework batch 3; cards/basic-actions-redesign.md): the AP handed over (Quickened 1); Lucas added Focus, Instinct and the Check against Daunted's Action DC. 2026-12-25 (Lucas: \"Rouse and add your recommendations\"): renamed from Aid; the 2 AP Version, against Vulnerable (research/helping-with-conditions.md).",
+      "_note": "2026-11-22 (Lucas, the core rework batch 3; cards/basic-actions-redesign.md): the AP handed over (Quickened 1); Lucas added Focus, Instinct and the Check against Daunted's Action DC. 2026-12-25 (Lucas: \"Rouse and add your recommendations\"): renamed from Aid; the 2 AP Version, against Vulnerable (research/helping-with-conditions.md). The same day (Lucas): Mind instead of Instinct; the rolls automated.",
       "flavor": "You call the opening, and a friend takes it.",
       "traits": [
         "appeal",
         "focus",
-        "instinct"
+        "mind"
       ],
       "frequency": "Round",
       "target": "One ally that can hear you",
@@ -459,18 +459,18 @@
       "versions": [
         {
           "ap": 1,
-          "effects": "The target is Quickened 1 on its next turn."
+          "effects": "The target is Quickened 1 on its next turn.", "foundry": { "text": "The target is @Condition[quickened|value:1|eot|onuse]{Quickened 1} on its next turn." }
         },
         {
           "ap": 2,
-          "effects": "The target is Quickened 1 on its next turn. If it is [[Vulnerable]], you also make an Appeal or Instinct roll against the Action DC of the Action that made it Vulnerable: on a Tier 2, its Vulnerable is 1 lower; on a Tier 3, it is no longer Vulnerable."
+          "effects": "The target is Quickened 1 on its next turn. If it is [[Vulnerable]], you also make an Appeal or Mind roll against the Action DC of the Action that made it Vulnerable: on a Tier 2, its Vulnerable is 1 lower; on a Tier 3, it is no longer Vulnerable.", "foundry": { "text": "The target is @Condition[quickened|value:1|eot|onuse]{Quickened 1} on its next turn. If it is Vulnerable, you also make an Appeal or Mind roll against the Action DC of the Action that made it Vulnerable: on a Tier 2, its Vulnerable is 1 lower; on a Tier 3, it is no longer Vulnerable." }
         }
       ],
-      "notes": "If the target is Daunted, you also make an Appeal or Instinct roll against the Action DC of the Action that Daunted it: on a Tier 2 or 3, the target is no longer Daunted.",
+      "notes": "If the target is Daunted, you also make an Appeal or Mind roll against the Action DC of the Action that Daunted it: on a Tier 2 or 3, the target is no longer Daunted.",
       "foundry": {
         "basic": "rouse",
-        "automation": "silver",
-        "automationNote": "Quickened 1 on the target (its next turn's AP); the rolls against Daunted and against Vulnerable (2 AP) have their buttons; their DC and their result: by hand.",
+        "automation": "gold",
+        "automationNote": "Quickened 1 on the target; then, if it is Daunted (or Vulnerable, with 2 AP), the roll opens by itself with your higher of Appeal and Mind and the Action DC its condition keeps, and its Tier ends or lowers the condition. The card's buttons make the same roll again by hand, with the Attribute you press.",
         "img": "icons/svg/regen.svg"
       }
     },

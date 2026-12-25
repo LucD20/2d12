@@ -4209,7 +4209,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "You do one of the following: draw an object you carry into a free hand; stow an object you hold (put it away on your person, such as sheathing a sword); swap two objects (stow the one you hold and draw another, in the same Action; stowing and swapping need no free hand); grab objects within Reach, as many as you have free hands; help a Prone creature within Reach stand up; help an Imperiled creature within Reach get to safety; wake an Unconscious creature within Reach; open a door, chest or something similar. This Action is broader than most: it can be used for similar things in the world. You can use it once during an Advance Action without ending the Advance (see [[Advance]])."
+    "text": "You do one of the following: draw an object you carry into a free hand; stow an object you hold (put it away on your person, such as sheathing a sword); swap two objects (stow the one you hold and draw another, in the same Action; stowing and swapping need no free hand); grab objects within Reach, as many as you have free hands; help an Imperiled creature within Reach get to safety; wake an Unconscious creature within Reach; open a door, chest or something similar. This Action is broader than most: it can be used for similar things in the world. You can use it once during an Advance Action without ending the Advance (see [[Advance]])."
    },
    {
     "label": "Special",
@@ -6322,7 +6322,7 @@
   "traits": [
    "appeal",
    "focus",
-   "instinct"
+   "mind"
   ],
   "cost": "1 or 2 AP",
   "body": [],
@@ -6341,7 +6341,7 @@
     "body": [
      {
       "label": "Effect",
-      "text": "The target is Quickened 1 on its next turn. If it is [[Vulnerable]], you also make an Appeal or Instinct roll against the Action DC of the Action that made it Vulnerable: on a Tier 2, its Vulnerable is 1 lower; on a Tier 3, it is no longer Vulnerable."
+      "text": "The target is Quickened 1 on its next turn. If it is [[Vulnerable]], you also make an Appeal or Mind roll against the Action DC of the Action that made it Vulnerable: on a Tier 2, its Vulnerable is 1 lower; on a Tier 3, it is no longer Vulnerable."
      }
     ]
    }
@@ -6349,7 +6349,7 @@
   "after": [
    {
     "label": "Special",
-    "text": "If the target is Daunted, you also make an Appeal or Instinct roll against the Action DC of the Action that Daunted it: on a Tier 2 or 3, the target is no longer Daunted."
+    "text": "If the target is Daunted, you also make an Appeal or Mind roll against the Action DC of the Action that Daunted it: on a Tier 2 or 3, the target is no longer Daunted."
    }
   ],
   "passive": false
@@ -7315,10 +7315,10 @@
   "ranks": null,
   "escalation": null,
   "frequency": "At-will",
-  "flavor": "You get your feet back under you.",
-  "distance": null,
+  "flavor": "You get up, or pull a friend up.",
+  "distance": "Reach",
   "area": null,
-  "target": "You",
+  "target": "You, or one Prone ally within your Reach that isn't Unconscious",
   "traits": [
    "move"
   ],
@@ -7326,7 +7326,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "You stand up: you are no longer Prone."
+    "text": "The target stands up: it is no longer Prone."
    }
   ],
   "blocks": [],

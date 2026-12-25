@@ -147,7 +147,7 @@ check("once a round: one key for the effect", AU.onceKey(a2.effects[0], "m", 0) 
 
 console.log("--- the readers of one condition");
 const src = f => fs.readFileSync(new URL(`module/${f}`, ROOTURL), "utf8");
-console.log("Stand ends every Prone (every lowPosture Effect):", src("actions.mjs").includes('const prone = [...actor.effects].filter(e => effectRules(e).some(x => x.ruleType === "coreBehavior" && x.behavior === "lowPosture")).map(e => e.id);'));
+console.log("Stand ends every Prone (every lowPosture Effect):", src("actions.mjs").includes('await endCore(freed ?? actor, "lowPosture")') && src("helpally.mjs").includes('.filter(e => effectRules(e).some(r => r.ruleType === "coreBehavior" && r.behavior === behavior)).map(e => e.id)'));
 console.log("the end-of-turn Save skips an instance that doesn't apply:", src("conditions.mjs").includes("!off.has(x.id)"), "| the token draws one icon:", src("tokenfx.mjs").includes("shadowed(actor)"), "| the dock and the sheet draw it off:", src("effects.mjs").includes('" fx-off"') && src("pcsheet.mjs").includes("offFx.has"));
 console.log("the HUD's +1 and the rider's raise act on the instance that applies:", (src("effects.mjs").match(/appliesOf\(/g) ?? []).length === 2);
 console.log("the editor's default:", src("fxsheet.mjs").includes("Each keeps its own time; the highest applies"));
