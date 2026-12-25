@@ -47,6 +47,16 @@ If your Resolve reaches 0, you must make a **Mind Save DC 13**. Resolve cannot g
 
 A creature within its Reach holds you: you are [[Immobilized]] and [[Vulnerable]] 1, and only the holder can [[Forced Movement|Force Move]] or [[Reposition]] you (the holder's own Forced Movement or Reposition of you ignores your Immobilized). Grabbed ends when the holder lets go (no Action), when you are no longer within the holder's Reach, or when you [[Break Free]] (or an ally frees you with it). The Immobilized and the Vulnerable 1 that Grabbed gives end with it; while held, a higher Vulnerable from another effect applies instead (see [[Stacking]]). The holder can't use the hand or limb that holds you for anything else.
 
+**Dragging.** When a creature Advances, it can drag a creature it holds. It says so before it moves.
+
+- Each square of the Advance costs the holder 1 extra square of movement for each creature it drags.
+- When the Advance ends, however it ends, the holder places the dragged creature in a free square within its Reach. The Grab doesn't end during the Advance. If no free square can take the creature, it stays where it was, and the Grab ends if that is out of Reach.
+- It is a [[Reposition]] without a value: it needs no roll, Steadiness doesn't reduce it, and it triggers no Reactions. The holder's own Advance still does.
+- The creature can't be dragged into [[Hazardous Terrain]] or a [[Deadly Hazards|Deadly Hazard]]: while dragging, the holder can't enter a square of one, or place the creature in one, unless the creature was already inside that same area.
+
+> [!example]
+> Wes has Speed 5 and holds a goblin. He Advances and drags it: each square costs him 2, so he moves 2 squares, then places the goblin in a free square next to him. The straight way crosses a burning square, so he has to go around it.
+
 ### Half-Blinded
 
 Your Sight perceives no creature better than Obscured: a creature that would be Clear to you is Obscured (see [[Senses]]). Your other senses aren't affected.
