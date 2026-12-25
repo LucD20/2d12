@@ -71,9 +71,9 @@ export async function finishTrail(c) {
     const cells = trailCells(t.steps, { w: t.w, h: t.h });
     if (!cells.length) return;
     let item = null; try { item = await fromUuid(t.fx); } catch (e) { item = null; }
-    if (item?.system?.where !== "map") return console.warn(`twod12 | Trail: ${t.fx} is not an Effect placed on the map`);
+    if (item?.system?.where !== "onMap") return console.warn(`twod12 | Trail: ${t.fx} is not an Effect placed on the map`);
     const { zoneFromItem } = await import("./zone.mjs");
-    const zone = zoneFromItem(item), time = zone.ends?.time, rounds = time?.on && time.mode === "rounds" ? Number(time.rounds) || 0 : 0;
+    const zone = zoneFromItem(item), time = zone.ends?.duration, rounds = time?.until === "rounds" ? Number(time.rounds) || 0 : 0;
     const token = c.token?.object ?? canvas.tokens?.get?.(t.tokenId) ?? null;
     const { startTemplate } = await import("./template.mjs");
     await startTemplate({ at: "cells", cells, shape: "trail", quick: true, auto: true, places: true, rounds, targets: "all", zone, source: t.name || item.name }, { token, actUuid: t.actUuid || "" });

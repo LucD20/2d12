@@ -804,7 +804,7 @@ export async function useAction(actor, item, opts = {}) {
   let zoneSkip = new Set();
   if (areaSet) { const zn = await zoneOf(versions); if (zn) { areaSet.zone = { ...zn.zone, area: String(it.area ?? "").trim() }; areaSet.keep = true; zoneSkip = zn.uuids;
     // v0.0.327 (PACK ZONE): the Version's own rounds win; else the Zone's Ends: Time
-    const t = zn.zone.ends?.time; if (!areaSet.rounds && t?.on && t.mode !== "encounter") areaSet.rounds = t.rounds; } }
+    const t = zn.zone.ends?.duration; if (!areaSet.rounds && t?.until === "rounds") areaSet.rounds = t.rounds; } }
   const ovPre = opts.rdState?.overcast?.school ?? [];
   if (areaSet && Number(areaSet.rounds) > 0) areaSet.rounds = Number(areaSet.rounds) + stretchCount(ovPre, "echo");
   if (areaSet?.zone && ovPre.includes("safe")) areaSet.zone = { ...areaSet.zone, safeDamage: true };

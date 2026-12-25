@@ -18,6 +18,7 @@ const RQ = await import(ROOTURL + "module/rulequery.mjs");
 const SC = await import(ROOTURL + "module/sheet-common.mjs");
 const FS = await import(ROOTURL + "module/fxsync.mjs");
 const EF = await import(ROOTURL + "module/effects.mjs");
+const FR = await import(ROOTURL + "module/fxrules.mjs");
 
 console.log("--- 1. Actor Sheet Effects tab (2-block layout, unified -/+, conditions.sort fix, EoE/Fading)");
 const hbs = src("templates/actor-sheet-pc.hbs"), ash = src("module/actor-sheets.mjs"), pcs = src("module/pcsheet.mjs");
@@ -42,7 +43,7 @@ console.log("hud.mjs uses rulePolarity:", hud.includes("const byRules = rulePola
 console.log("hud.mjs capability-driven Situational:",
   hud.includes('hasCore(actor, "lowPosture")') &&
   hud.includes('hasCore(actor, "heldInReach") || hasCore(actor, "forcedMoveLock")') &&
-  hud.includes('effectEnds(e).save?.on && effectEnds(e).save.when === "shakeOff"'));
+  hud.includes("shakeOffsOf(activeFx)"));
 
 console.log("--- 3. AppliedEffect live-sync (sense.light & child grant condition values)");
 const parentFx = {
@@ -86,10 +87,11 @@ const td = { uuid: "Scene.s.Token.t1", light: { bright: 0, dim: 0, color: null, 
 globalThis.fromUuid = async u => (u === td.uuid ? td : null);
 const fxFlags = {};
 const liveFx = { id: "aeL", getFlag: (s, k) => fxFlags[k], setFlag: async (s, k, v) => { fxFlags[k] = v; }, unsetFlag: async (s, k) => { delete fxFlags[k]; } };
+const lightOf = light => FR.normRule({ ruleType: "senses", light }).light;   // v0.1.FX: the shape a rule stores (no `on`, no `anim`)
 const lightActor = { getActiveTokens: () => [td] };
-await EF.syncAppliedLight(lightActor, liveFx, { on: true, bright: 2, dim: 2, color: "#ffd27a", alpha: 0.5, anim: "", aspeed: 5, aint: 5 });
+await EF.syncAppliedLight(lightActor, liveFx, lightOf({ bright: 2, dim: 2, color: "#ffd27a", alpha: 0.5 }));
 const afterAdd = { bright: td.light.bright, dim: td.light.dim, backupBright: fxFlags.lightBackup?.[0]?.bright };
-await EF.syncAppliedLight(lightActor, liveFx, { on: true, bright: 5, dim: 3, color: "#ffd27a", alpha: 0.5, anim: "", aspeed: 5, aint: 5 });
+await EF.syncAppliedLight(lightActor, liveFx, lightOf({ bright: 5, dim: 3, color: "#ffd27a", alpha: 0.5 }));
 const afterEdit = { bright: td.light.bright, dim: td.light.dim, backupBright: fxFlags.lightBackup?.[0]?.bright };
 await EF.syncAppliedLight(lightActor, liveFx, null);
 const afterRemove = { bright: td.light.bright, dim: td.light.dim, hasBackup: "lightBackup" in fxFlags };

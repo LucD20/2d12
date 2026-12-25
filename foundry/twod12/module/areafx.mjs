@@ -270,7 +270,7 @@ async function htHitMany(area, docs, pattern) {
     const parts = parseParts(text);
     const { comps, rolls } = await rollParts(parts.damage, false);   // one roll for every creature it affects now (R2)
     const { postCcDamage } = await import("./ccdamage.mjs");
-    await postCcDamage({ indirect: true, actor: origin, title: `${area.name} [HT: ${pattern === "movement" ? "Movement" : pattern === "turn" ? "Turn" : "Entering"}]`, groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: targets.map(t => ({ ...t, tier: 0, g: 0 })), rolls, originUuid: area.originUuid, noNl: true, traits: area.zone?.cause?.traits ?? [], ap: area.zone?.ctx?.ap ?? null });   // v0.0.604: the placing Action's traits (Unburnt)
+    await postCcDamage({ indirect: true, actor: origin, title: `${area.name} [HT: ${pattern === "movement" ? "Movement" : pattern === "turn" ? "Turn" : "Entering"}]`, groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: targets.map(t => ({ ...t, tier: 0, g: 0 })), rolls, originUuid: area.originUuid, noNl: true, traits: area.zone?.cause?.traits ?? [], ap: area.zone?.cause?.ap ?? null });   // v0.0.604: the placing Action's traits (Unburnt)
   } else if (ht.note !== undefined) {
     const body = ht.note ? await foundry.applications.ux.TextEditor.implementation.enrichHTML(ht.note, origin ? { relativeTo: origin } : {}) : "<i>(no effect written for this area)</i>";
     const { sysCard } = await import("./sysmsg.mjs");

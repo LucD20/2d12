@@ -19,7 +19,7 @@ import { cardLink, installNameLinks } from "./sitnames.mjs";   // v0.0.592 (R8)
 import { shownAsk, nextLineHtml } from "./sitframe.mjs";   // v0.0.593 (G9 / P27 B): one question at a time
 import { UI_HEX, costsR, TWOD12 as TWOD12_CFG } from "./config.mjs";
 const TWOD12_SUBS = TWOD12_CFG?.subtypes ?? {};   // v0.0.880: a granted use's damage subtype by its name
-import { effectPolarity as rulePolarity, hasCore, effectEnds, effectRules, offersOf } from "./rulequery.mjs";
+import { effectPolarity as rulePolarity, hasCore, effectRules, offersOf } from "./rulequery.mjs";
 import { weaponCandidates as hudWeaponsFor, heldFirst } from "./fists.mjs";   // v0.0.880: a Weapon Action's Distance on its line reads the weapon the sheet reads; v0.0.944: every weapon that fits
 import { mainHandFirst } from "./loadout.mjs";
 import { squaresBetween, distanceState } from "./distance.mjs";   // v0.0.969
@@ -404,24 +404,18 @@ async function barModel(actor, token = null) {
     if (btns.length) extras.push({ lead: heldLead, tag: "Move", text: "", btns });
   }
   if (!prone && extras.length && extras[0].btns.length) prone = extras.shift();
-  // v0.0.597 / Pack 4: Lingering & any active effect with Ends: Shake Off shows Shake Off in Situational
+  // v0.0.597: a Lingering shows Shake Off in Situational
   try {
-    const { bleedOf, bleedText, lingeringTag } = await import("./condrules.mjs"), { esc } = await import("./util.mjs");
-    const lings = [], shakeExtras = [];
-    for (const e of activeFx) {
-      const b = bleedOf(e);
-      if (b) lings.push({ b, id: e.id });
-      else if (effectEnds(e).save?.on && effectEnds(e).save.when === "shakeOff") shakeExtras.push(String(e.name ?? "Condition").replace(/\s*\([^)]*\)\s*$/, ""));
-    }
-    const totalShake = lings.length + shakeExtras.length;
-    if (totalShake) {
+    const { shakeOffsOf, bleedText, lingeringTag } = await import("./condrules.mjs");
+    const { lings } = shakeOffsOf(activeFx);   // v0.1.FX: the Lingerings alone: the Action ends nothing else yet (inline.mjs handleShakeOff), so its `others` get no button
+    if (lings.length) {
       const btns = basicBtns(["shakeOff"]);
-      const lead = lings.length ? (totalShake > 1 ? `Lingering ×${totalShake}` : "Lingering") : (shakeExtras.length > 1 ? `Shake Off ×${shakeExtras.length}` : shakeExtras[0]);
+      const lead = lings.length > 1 ? `Lingering ×${lings.length}` : "Lingering";
       // v0.0.613 (playtest 24, I3, mockup C): no question; each Lingering on its own line, the GM's ✕ ends it, the GM's Add (beside Shake Off) adds another
       const gm = !!game.user?.isGM;
       const rows = lings.map(({ b, id }) => ({ text: lingeringTag(b), x: gm ? { hud: "lingend", data: { effect: id }, label: `End ${bleedText(b)}` } : null }));
-      if (lings.length && gm) btns.push({ label: "Add", q: true, hud: "lingadd", aria: "Add another Lingering" });
-      extras.push({ lead, tag: "Condition", text: shakeExtras.length ? esc(shakeExtras.join(" · ")) : "", rows, btns });
+      if (gm) btns.push({ label: "Add", q: true, hud: "lingadd", aria: "Add another Lingering" });
+      extras.push({ lead, tag: "Condition", text: "", rows, btns });
     }
   } catch (e) { console.warn("twod12 | Lingering in the HUD", e); }
   try {

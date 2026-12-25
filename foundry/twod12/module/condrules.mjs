@@ -110,6 +110,18 @@ export function bleedOf(e) {
   return base;
 }
 
+/** v0.1.FX: what Shake Off is written for among these Effects: `lings` [{ b (bleedOf), id }], the Lingerings; `others` [name], an Effect whose Ends is a
+ *  Save rolled with Shake Off and that is no Lingering (offersOf reads the same key). Pure. */
+export function shakeOffsOf(effects) {
+  const lings = [], others = [];
+  for (const e of effects ?? []) {
+    const b = bleedOf(e);
+    if (b) lings.push({ b, id: e.id });
+    else if (effectEnds(e).save?.rolled === "withShakeOff") others.push(shortName(e.name ?? "Condition").replace(/\s*\([^)]*\)\s*$/, ""));
+  }
+  return { lings, others };
+}
+
 /** Pure (v0.0.521; the cleanup audit, B2-066; book, Chapter 8, Several Lingerings): two Lingerings are the same kind when their subtype is (none and
  *  none too): then the higher average stays; of different subtypes they run together. */
 export const sameLingeringKind = (a, b) => String(a?.sub ?? "").trim().toLowerCase() === String(b?.sub ?? "").trim().toLowerCase();

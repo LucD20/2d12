@@ -815,7 +815,7 @@ async function restoreLight(effect) {
 export async function syncAppliedLight(actor, fx, light) {
   if (!actor || !fx) return false;
   const hadBackup = Array.isArray(fx.getFlag?.(F, "lightBackup"));
-  if (light?.on) {
+  if (Number(light?.bright) > 0 || Number(light?.dim) > 0) {   // v0.1.FX: a rule's light has no switch (fxrules.mjs lightOf): it is on when it has a size
     const backup = await applyLight(actor, light);
     if (!hadBackup && backup.length) {
       forgetRestored(fx.id);

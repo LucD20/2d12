@@ -1,0 +1,15 @@
+--- no module reads a key v0.0.750 renamed
+ok   none
+--- a Trail is placed, for its rounds (the shipped Cinder Stride)
+ok   one Region on the scene
+ok   it lasts 2 rounds
+ok   no warning
+--- an area Action with no rounds of its own takes its Zone's
+ok   the Zone is on the map for 3 rounds
+--- the light of an applied Effect, edited (fxsync.mjs gives syncAppliedLight the rule's own light)
+ok   put on: 2 bright, 4 with its dim
+ok   edited to 1 and 4: still lit
+ok   the rule taken out: its own light again
+--- an Effect a Save with Shake Off ends (condrules.mjs shakeOffsOf, the HUD's list)
+ok   the Lingering, and the other Effect by its name
+VERDICT auto-pass (9 ok, 0 failed, 0 for Lucas's eyes)

@@ -101,4 +101,4 @@ console.log(crow.includes('aria-label="Durgan"') && !crow.includes("data-tooltip
 
 console.log("--- I4. Lingering in the Situational tab, Shake Off its button");
 const hud = src("module/hud.mjs");
-console.log(hud.includes('const btns = basicBtns(["shakeOff"]);') && hud.includes('effectEnds(e).save?.on && effectEnds(e).save.when === "shakeOff"') && hud.includes('extras.push({ lead, tag: "Condition", text: shakeExtras.length ? esc(shakeExtras.join(" · ")) : "", rows, btns });'));   // v0.0.613 (I3): each Lingering on its own line
+console.log(hud.includes('const btns = basicBtns(["shakeOff"]);') && hud.includes("const { lings } = shakeOffsOf(activeFx);") && hud.includes('extras.push({ lead, tag: "Condition", text: "", rows, btns });'));   // v0.0.613 (I3): each Lingering on its own line
