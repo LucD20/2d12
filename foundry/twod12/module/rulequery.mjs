@@ -187,6 +187,10 @@ const originNameOf = uuid => { try { const d = uuid && globalThis.fromUuidSync?.
 export const namesOf = e => ({ originName: originNameOf(e?.origin) || "its origin", aimName: originNameOf(flagOf(e, "aimUuid")) });
 /** Does a term (or a list) name its origin? */
 const namesOrigin = t => JSON.stringify(t ?? null).includes("origin");
+/** v0.1.FX: a `stats` rule may ask the very fact its reader answers ("+1 Speed while it wears no armor" is read to find the material): the creatures
+ *  whose material or Resistances are being read now. Asked again inside, the answer is their armor or their own line only, so it ends: the rules
+ *  that ask the fact don't count toward it. */
+const materialBusy = new Set(), resistBusy = new Set();
 /**
  * v0.0.851 (Lucas, 2026-12-18, M2 and M3; book, Chapter 15, Armor Materials; Chapter 14, Natural Armor): the material a creature wears: its worn
  * armor's (PC or NPC), else a `stats` material rule's (Natural Armor: "a creature that wears no armor"), else "none". Read by the fact X:material.
@@ -195,8 +199,12 @@ export function materialOf(actor) {
   if (!actor) return null;
   const { worn } = wornArmorOf(actor);
   if (worn) return worn.system?.material || "cloth";
-  const nat = rulesOfType(actor, "stats").find(x => x.rule.stat === "material" && x.rule.material);
-  return nat ? nat.rule.material : "none";
+  if (materialBusy.has(actor)) return "none";
+  materialBusy.add(actor);
+  try {
+    const nat = rulesOfType(actor, "stats").find(x => x.rule.stat === "material" && x.rule.material);
+    return nat ? nat.rule.material : "none";
+  } finally { materialBusy.delete(actor); }
 }
 /**
  * v0.0.869 (E15, Heat Haze; book, Chapter 3, Cover: a creature in the way gives Low cover): the cover level a creature gives when it is in the way:
@@ -330,7 +338,10 @@ const RW = { resistance: 1, weakness: 1, immunity: 1 };
 /** v0.0.887 (Ashfall): does the creature have a Resistance or an Immunity of this subtype (its slug: "fire"): its own line or a stats rule. */
 export function resistsOf(actor, slug) {
   for (const m of String(actor?.system?.dmgMods ?? "").matchAll(/\b(?:Resistance|Resist|Immunity|Immune)\s+([A-Za-z]+)/gi)) if (slugOf(m[1]) === slug || toSlug("subtype", m[1]) === slug) return true;
-  return resistRulesFor(actor).some(x => (x.rule.stat === "resistance" || x.rule.stat === "immunity") && toSlug("subtype", x.rule.subtype) === slug);
+  if (resistBusy.has(actor)) return false;   // materialBusy
+  resistBusy.add(actor);
+  try { return resistRulesFor(actor).some(x => (x.rule.stat === "resistance" || x.rule.stat === "immunity") && toSlug("subtype", x.rule.subtype) === slug); }
+  finally { resistBusy.delete(actor); }
 }
 export function resistRulesFor(actor, src = null) {
   let f = null;
@@ -791,7 +802,7 @@ export function hostFacts(facts, e, rule = null) {
   const out = facts.with({
     ...(w && e.hostWeaponId ? { weapon: { ...w, hostId: e.hostWeaponId } } : {}),   // v0.0.856: weapon:is:host
     ...(act ? { action: { ...act, chosenId: e.hostChosenId } } : {}),   // v0.0.874: action:chosen:host
-    origin: e.passive ? null : () => (originUuid ? (originUuid === self?.uuid ? self : (() => { const a = effectOriginActor({ origin: originUuid }); return a ? { ...creatureView(a), uuid: originUuid } : { uuid: originUuid }; })()) : null),
+    origin: e.passive ? null : () => (originUuid ? (originUuid === self?.uuid ? self : (() => { const a = effectOriginActor({ origin: originUuid }); return a ? Object.defineProperty(Object.create(creatureView(a)), "uuid", { value: originUuid, enumerable: true }) : { uuid: originUuid }; })()) : null),   // v0.1.FX: its view as it is (a spread read all of it each time, the material too)
     cause: e.passive ? null : () => ({ ...(causeOf(causeFlagOf(e)) ?? {}), valued: flagOf(e, "value") != null }),   // v0.0.957: cause:valued
     aim: aimUuid ? { uuid: aimUuid } : null
   }, { rel: { "self:sees:origin": () => (self?.actor ? seesOrigin(self.actor, e) : null),

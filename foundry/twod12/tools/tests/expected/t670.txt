@@ -1,0 +1,16 @@
+--- a creature with no armor, its Speed raised while it wears none
+ok   Ash Priest wears no armor
+ok   the check accepts it
+ok   it is applied
+ok   Speed 6 is 7
+ok   it still wears no armor
+ok   "counts as wearing plate, while it wears no armor" gives it plate
+--- a Ward bonus while it has Fire Resistance
+ok   no Resistance: no bonus
+ok   the Resistance of another Effect: +1
+--- two creatures under each other's "-1 Ward while its origin is Bloodied"
+ok   neither is Bloodied: no penalty
+ok   the origin is Bloodied: -1
+--- every rule and now term the check accepts, read by every reader of it
+ok   198 pairs: none throws
+VERDICT auto-pass (11 ok, 0 failed, 0 for Lucas's eyes)
