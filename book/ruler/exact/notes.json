@@ -139,7 +139,7 @@
   "Goblin Sneak: Goblin Shriek": {"print":"10e6ba459a","needs":["fight"],"why":"Priced: its Jeer. Once an encounter, when a Goblin ally goes Down."},
   "Orc Warrior: Barbed Javelin": {"print":"e5eca399f1","needs":["fight"],"why":"Not priced: the Lingering.","damage":true},
   "Orc Warrior: Cleaving Arc": {"print":"3f3a1368ba","needs":["condition"],"why":"The two targets must be adjacent."},
-  "Orc Warrior: Blood for Blood": {"print":"5cdab24cb8","needs":["fight","map"],"why":"Priced: its Basic attack with 1 Bane (the axe). Only while Bloodied, when an enemy in range hurts it.","damage":true},
+  "Orc Warrior: Blood for Blood": {"print":"b5abe35aee","needs":["fight","map"],"why":"Priced: its [Melee] Basic attack, the axe, with 1 Bane. Only while Bloodied, when an enemy in range hurts it.","damage":true},
   "Orc Warrior: Cornered (Feature)": {"print":"589b96fc99","needs":["map"],"why":"1 Boon on Shove while Bloodied."},
   "Grave Wisp: Drifting (Feature)": {"print":"8d95e0d675","needs":["map"],"why":"Movement."},
   "Grave Wisp: Slipping Touch": {"print":"ae5cf027ea","needs":["map"],"why":"Not priced: the Evade on a Tier 1."},
