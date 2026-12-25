@@ -258,6 +258,13 @@ Expect: The same 7, with no second Advance. Move back shows only in the open rep
 Do: Place an area over a token and point at that token.
 Expect: The area's tooltip shows.
 
+### n989-pew-drag · v0.0.989 · A drag over the edge of a pew
+Setup: The Burnt Chapel, a fight on Tobin's turn: **Tobin (level 1)** on the floor diagonal to a pew's corner square, **Kaela (level 1)** on the floor beside both squares.
+Do: Drag Tobin that one diagonal onto the pew.
+Expect: The ruler says 2 (1 more for the pew). 1 AP is spent and 3 squares are left.
+Do: On an **Orc Warrior**'s turn, drag it from that pew square along the same diagonal, past Kaela.
+Expect: It moves; no message about Kaela's space.
+
 ### n971-follow-through · v0.0.971 · Follow-Through by itself
 Setup: A fight with a new **Thaugrim (level 1)** and an **Orc Warrior** next to him, on his turn.
 Do: Trip the orc until a Tier 2 or 3.

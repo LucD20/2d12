@@ -6,6 +6,13 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n989-pew-edge · v0.0.989 · A move over the edge of a pew costs what the ruler reads
+Setup: **Tobin (level 1)**, **Kaela (level 1)** and an **Orc Warrior** beside a pew (Difficult Terrain), with the points Foundry adds at its edge.
+Do: Drag Tobin two diagonals, then one more onto the pew; then back.
+Expect: 5 squares, one Advance, none left; then 4 squares, one Advance, 1 left.
+Do: Drag the orc diagonally off the pew, beside Kaela.
+Expect: It moves for 1 square. A line through Kaela's own square is still refused.
+
 ### n986-flank-log · v0.0.988 · Darting Blade's Flanking, and the log's Flanking and Charge squares
 Setup: **Sylwen (level 1)** with the bow in hand beside an **Orc Warrior**, **Tobin (level 1)** on the opposite side, **Aveline (level 1)**.
 Do: Use Darting Blade on the orc.
