@@ -12,7 +12,7 @@ import * as MK from "./mapmark.mjs";
 import { tokenCells, cellAt, outlineCells, emanationCells, fillCells } from "./template.mjs";
 import { esc } from "./roll.mjs";
 import { tokenSquare } from "./enclog.mjs";
-import { offMap, chargeEndAt, tieFlipHtml, setTieFlip, chargeReason, askHtml, chargeWords, chargeEnds, chargeButtons } from "./sitframe.mjs";
+import { offMap, chargeEndAt, tieFlipHtml, setTieFlip, chargeReason, chargeLineReason, askHtml, chargeWords, chargeEnds, chargeButtons } from "./sitframe.mjs";
 import { tokenNameShown, cardLink, pingLink } from "./sitnames.mjs";
 import { tokenDistance } from "./light.mjs";
 import { homePos } from "./lean.mjs";
@@ -159,12 +159,13 @@ export function openChargePicker(c, token) {
   // v0.0.461 (e): the enemies it can Charge and the others, with their reason. v0.0.592 (P11 B): "Too close", "Too far", or "No straight line" (on
   // both tie sides a wall or a creature stops it before its minimum); the ones it can Charge first, numbered as the map marks them
   const me = doc.object ?? token;
-  const lineOk = t => ["left", "right"].some(sd => { try { const d = computeFor(t, sd).def; return d.stopSq + 1e-6 >= ch.min; } catch (e) { return true; } });
+  // v0.0.985: the reason comes from the line itself (sitframe.mjs chargeLineReason)
+  const sidesOf = t => ["left", "right"].map(sd => { const d = computeFor(t, sd).def; return { stopSq: d.stopSq, blocked: d.path.bad >= 0, tooFar: d.tooFar, reached: d.inReach.some(x => x.id === t.id) }; });
   const cands = (canvas.tokens?.placeables ?? []).filter(t => t.id !== doc.id && t.actor && !t.document?.hidden && t.visible !== false && Number(t.document?.disposition) !== Number(doc.disposition)).map(t => {
     let d = 0; try { d = Math.round(tokenDistance(me, t)); } catch (e) { d = 0; }
     const need = Math.max(0, d - reach);
-    const near = chargeReason({ need, min: ch.min, max: ch.max });
-    const why = near || chargeReason({ need, min: ch.min, max: ch.max, line: lineOk(t) });
+    let why = "";
+    try { why = chargeLineReason(sidesOf(t), { need, min: ch.min, max: ch.max }); } catch (e) { why = chargeReason({ need, min: ch.min, max: ch.max }); }
     return { t, n: 0, ok: !why, why };
   }).sort((x, y) => Number(y.ok) - Number(x.ok));
   cands.forEach((x, k) => { x.n = k + 1; });

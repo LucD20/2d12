@@ -87,6 +87,19 @@ export function chargeReason({ need = 0, min = 3, max = 6, line = true } = {}) {
   if (need > max) return "Too far";
   return line ? "" : "No straight line";
 }
+/**
+ * v0.0.985 (Lucas: a clear line of 2 squares read "No straight line"): the reason read from the Charge's real line, not from the distance minus the
+ * Range: every second diagonal costs 2, so the last step can cost more than the square it saves. sides: the line on each tie side: { stopSq: the
+ * squares moved, blocked, tooFar (past the maximum), reached: the target in Range where it stops }. need: as chargeReason, for a target no line
+ * brings in Range (one in the air). Pure.
+ */
+export function chargeLineReason(sides, { need = 0, min = 3, max = 6 } = {}) {
+  const far = s => s.tooFar || (!s.reached && !s.blocked && need > max), long = s => s.stopSq + 1e-6 >= min;
+  if (sides.some(s => long(s) && !far(s))) return sides.some(s => s.reached && long(s)) || need <= max ? "" : "Too far";
+  if (need < min) return "Too close";
+  if (sides.some(far)) return "Too far";
+  return sides.some(s => !s.blocked) ? "Too close" : "No straight line";
+}
 
 /**
  * The Charge's title tag and sentence (G7). Before a target: "Which enemy?", its range the tag ("3 to 7 sq., then 1A"); picked and fine: the card's

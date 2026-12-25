@@ -6,6 +6,15 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n985-charge-reason · v0.0.985 · Why an enemy can't be Charged
+Setup: An **Orc Warrior** and **Sylwen (level 1)** on an open map.
+Do: Start a Charge with Sylwen 2 squares left and 3 down of the orc.
+Expect: "Too close": the clear line has only 2 squares before the axe reaches Sylwen.
+Do: Put a wall between them with room to Charge.
+Expect: "No straight line".
+Do: Place Sylwen where the Charge needs exactly its maximum movement, then 1 square more.
+Expect: Sylwen can be Charged, then "Too far".
+
 ### n984-npc-basic · v0.0.984 · An NPC's Charge attacks with its own weapon
 Setup: An **Orc Warrior** and **Sylwen (level 1)**.
 Do: Charge with the orc and use the Charge's Basic Attack; then Blood for Blood.
