@@ -2,7 +2,7 @@ import { turnEnder } from "./turnend.mjs";   // v0.0.984: whose turn ended
 import { allEffects } from "./passives.mjs";
 import { effectOff } from "./escalation.mjs";
 import { rollFacts, againstFacts, forTarget, testRule, ruleHolds, hasTerms, namesOf } from "./rulequery.mjs";   // v0.0.750 (the Effect redesign, stage 5): the readers on the stored `when`
-import { numberOf, rulesOfType, appliesOf, shadowed, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, effectWhat, flagOf, effectValue, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
+import { numberOf, rulesOfType, appliesOf, shadowed, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, effectWhat, flagOf, effectValue, effectNumbers, effectOriginActor, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
 import { openEffectSheet } from "./fxopen.mjs";
 import { bumpExhausted, isExhaustedFx, exhaustedClick, heldModifiers } from "./sleep.mjs";
 import { fxTipHtml, hoverOf, perFrame, deleteEffects, unset, esc, condPicHtml } from "./util.mjs";   // v0.0.254: the HUD's hover cards; v0.0.361: perFrame
@@ -23,13 +23,14 @@ export const durationText = d => (d?.until === "endOfTurn" ? "EoT" : d?.until ==
 /** v0.0.779 (the new Stacking, C10): how long an instance lasts, to compare two: the end of a turn, its rounds, else (an encounter, a Save, none) the longest. */
 const endRank = x => (x?.until === "endOfTurn" ? 0.5 : x?.until === "rounds" || x?.until === "fading" ? Math.max(1, Number(x.rounds) || 1) : Infinity);
 /**
- * Pure (v0.0.779, C10): does instance a cover b ({ value, until, rounds })? Its value is at least b's and it ends no sooner: b would never apply.
+ * Pure (v0.0.779, C10): does instance a cover b ({ value, until, rounds, nums })? Its value is at least b's and it ends no sooner: b would never apply.
+ * v0.1.FX: nor does it where one of b's numbers is higher (nums: rulequery.mjs effectNumbers; "2 + @origin.pow" by a stronger caster).
  * v0.0.938 (book, Chapter 2, Fading: "each keeps its own countdown and only the higher value applies at any moment"): a Fading one lasts as many
  * rounds as its value and loses 1 a round, so it covers a steady one only if it is still as high in that one's last round.
  */
 export function covers(a, b) {
   const val = x => Number(x?.value) || 1, fades = x => x?.until === "fading", rank = x => (fades(x) ? val(x) : endRank(x));
-  if (rank(a) < rank(b)) return false;
+  if (rank(a) < rank(b) || (b?.nums ?? []).some((n, i) => n !== null && (a?.nums?.[i] ?? n) < n)) return false;
   return (fades(a) && !fades(b) ? val(a) - (Math.ceil(rank(b)) - 1) : val(a)) >= val(b);
 }
 
@@ -518,7 +519,9 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   if (d.until === "fading" && value === undefined) Object.assign(d, { until: "rounds", rounds: 1 });   // v0.0.601: Fading needs a value to fade; without one, 1 round
   if (Number(origin?.extraRounds) > 0 && d.until === "rounds") d.rounds = (Number(d.rounds) || 1) + Math.trunc(Number(origin.extraRounds));
   const keeps = e => again.stacking !== "replace" && sameSourceKeeps(s, e, origin?.actorUuid);
-  const instOf = e => ({ value: Number(e.getFlag(F, "value")) || 1, until: e.getFlag(F, "duration")?.until ?? "", rounds: Number(e.getFlag(F, "remaining")) || 1 });
+  // v0.1.FX: with its formulas' numbers (a Guard's is what is left of it: a weaker caster's new Guard still helps once the stronger one's is used)
+  const numsOf = e => { const rs = effectRules(e); return effectNumbers(rs, { actor, effect: e, value: effectValue(e) }).map((n, i) => (n !== null && rs[i].stat === "guard" ? effectGuardLeft(e) : n)); };
+  const instOf = e => ({ value: Number(e.getFlag(F, "value")) || 1, until: e.getFlag(F, "duration")?.until ?? "", rounds: Number(e.getFlag(F, "remaining")) || 1, nums: numsOf(e) });
 
   if (value !== undefined) value = capValue(value, s.maxValue);   // v0.0.616: its cap
   let old = olds.map(e => e.id);
@@ -533,7 +536,8 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
     // v0.0.779 (the new Stacking, C10; book, Chapter 2: each keeps its own duration, the highest applies): an instance it has that covers the new one
     // (a value at least as high, ending no sooner): nothing is made; the ones the new one covers go; the others stay, each with its own clock. A
     // condition with a source from another source, or "Always replace": the new one replaces them.
-    const now = { value: value ?? 1, until: d.until, rounds: d.rounds }, same = olds.filter(keeps);
+    const from = origin?.actorUuid ? effectOriginActor({ origin: origin.actorUuid }) : null;
+    const now = { value: value ?? 1, until: d.until, rounds: d.rounds, nums: effectNumbers(rules, { actor, origin: from, value: value ?? 1, cause: causeFrom(origin) }) }, same = olds.filter(keeps);
     // v0.0.781: a tie renews (the new one replaces it, Guard and all), except a new linked one: an own instance as strong keeps it (t84)
     if (same.some(e => covers(instOf(e), now) && (extra.linkedTo || !covers(now, instOf(e))))) return;
     old = olds.filter(e => !keeps(e) || covers(now, instOf(e))).map(e => e.id);

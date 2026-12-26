@@ -43,10 +43,26 @@ const endsAt = e => {
   if (d.until === "endOfTurn") return 0.5;
   return Infinity;
 };
-/** v0.0.779 (the new Stacking): is instance a of an effect the one that applies over b? Its value is higher, or equal and it ends later. Pure. */
-const applies = (a, b) => effectValue(a) > effectValue(b) || (effectValue(a) === effectValue(b) && endsAt(a) > endsAt(b));
-/** v0.0.779 (C14): of several instances of one effect, the one that applies (the first on a tie); null for none. Pure. */
-export const appliesOf = list => (list ?? []).reduce((b, e) => (!b || applies(e, b) ? e : b), null);
+/**
+ * v0.1.FX (book, Chapter 2, Stacking: "only the highest value applies"): the size of the number each rule of an effect gives where its amount is a
+ * formula with a name ("2 + @origin.pow": two casters give two numbers); null for a rule with a plain number (its copies differ by their value
+ * only), for dice, and for a Speed that is set or capped (a higher number isn't more of it). names: numberOf's.
+ */
+export const effectNumbers = (rules, { value = 1, ...names } = {}) => (rules ?? []).map(r => {
+  if (typeof r?.amount !== "string" || !/[a-z]/i.test(r.amount) || r.countsAs === "setTo" || r.countsAs === "atMost") return null;
+  const n = numberOf(r.amount, { ...names, value, fallback: NaN });
+  return Number.isFinite(n) ? Math.abs(n) * (r.timesValue ? value : 1) : null;
+});
+/** v0.0.779 (the new Stacking): is instance a of an effect the one that applies over b? Its number is higher (effectNumbers; `index`: one rule's), else
+ *  its value is, or it is equal and it ends later. actor: the bearer. */
+function applies(a, b, actor = null, index = null) {
+  const nums = e => { const rs = effectRules(e); return effectNumbers(index === null ? rs : [rs[index]], { actor, effect: e, value: effectValue(e) }); };
+  const na = nums(a), nb = nums(b), i = na.findIndex((n, j) => n !== null && (nb[j] ?? null) !== null && n !== nb[j]);
+  if (i >= 0) return na[i] > nb[i];
+  return effectValue(a) > effectValue(b) || (effectValue(a) === effectValue(b) && endsAt(a) > endsAt(b));
+}
+/** v0.0.779 (C14): of several instances of one effect, the one that applies (the first on a tie); null for none. */
+export const appliesOf = (list, actor = null) => (list ?? []).reduce((b, e) => (!b || applies(e, b, actor) ? e : b), null);
 /**
  * v0.0.779 (C15; Lucas, Q6): the applied Effects of a creature that don't apply because another instance of the same effect does: Map(id -> the
  * reason, "Vulnerable 2 applies"). The dock draws them off, the token shows one icon, the end-of-turn Save is rolled for the one that applies. Pure.
@@ -60,25 +76,27 @@ export function shadowed(actor) {
   }
   for (const list of groups.values()) {
     if (list.length < 2) continue;
-    const b = appliesOf(list);
+    const b = appliesOf(list, actor);
     for (const e of list) if (e !== b) out.set(e.id, b.name === e.name ? `the other ${b.name} applies` : `${b.name} applies`);
   }
   return out;
 }
 /**
  * v0.0.778 (the new Stacking): "the same effect counts once". Among the active entries of one effect (sameKey) and one rule (its index on its
- * card: the copies share it), the instance with the highest value counts (a tie: the one that ends last, then the first); the others are dropped,
- * or marked inactive with the reason (withInactive). A rule that holds on one instance only stays from it (only entries whose now terms hold are
- * compared). Pure; one Map pass.
+ * card: the copies share it), the instance with the highest number or value counts (applies; a tie: the one that ends last, then the first); the
+ * others are dropped, or marked inactive with the reason (withInactive). A rule that holds on one instance only stays from it (only entries whose now
+ * terms hold are compared). v0.1.FX: a rule about its own weapon or its chosen Action (weapon:is:host, action:chosen:host) is one rule for each: a
+ * roll is made with one of two identical daggers, so only one of the two holds. One Map pass.
  */
-export function sameOnce(out, withInactive = false) {
+export function sameOnce(out, withInactive = false, actor = null) {
   const best = new Map();
+  const hostOf = ({ rule, effect: e }) => { const h = e.hostWeaponId || e.hostChosenId; return h && /"(weapon:is|action:chosen):host"/.test(JSON.stringify(rule?.when ?? [])) ? h : ""; };
   out.forEach((x, i) => {
     const key = x.inactive ? "" : sameKey(x.effect);
     if (!key) { best.set(i, i); return; }
-    const k = `${key}#${x.index}`, b = best.get(k);
+    const k = `${key}#${x.index}#${hostOf(x)}`, b = best.get(k);
     if (b === undefined) { best.set(k, i); return; }
-    if (applies(x.effect, out[b].effect)) best.set(k, i);
+    if (applies(x.effect, out[b].effect, actor, x.index)) best.set(k, i);
   });
   if (best.size === out.length) return out;
   const keep = new Set(best.values()), res = [];
@@ -248,7 +266,7 @@ export function rulesOfType(actor, type, opts = {}) {
       out.push({ rule, effect: e, source: e, value: val, origin, isBase: base && !anyNow, index, cause });
     });
   }
-  return sameOnce(out, !!opts.withInactive);   // v0.0.778: the same effect counts once (its highest instance)
+  return sameOnce(out, !!opts.withInactive, actor);   // v0.0.778: the same effect counts once (its highest instance)
 }
 /**
  * v0.0.772 (P2, C4; Lucas: "a rule can be off 'when ...'"): the armor drawbacks the active `limits` ignoresDrawbacks rules switch off: Map(key ->
