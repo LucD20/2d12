@@ -1868,7 +1868,7 @@ const ENDING_READS = {
   theyUseAction: { me: "user", no: ["target:*"], why: { target: 'an Action can have several targets. "action:targets:aim" asks for the one this Effect is aimed at' } },
   theyRoll: { me: "user", no: ["target:*"], why: { target: 'a roll can have several targets. "action:targets:aim" asks for the one this Effect is aimed at' } }
 };
-const NOT_MINE = { "user:is:self": "a Reaction answers what another creature does" };
+const NOT_MINE = { "user:is:self": "a Reaction, or a Feature that goes off by itself, answers what another creature does" };
 const TRIGGER_READS = { actionUse: { no: ["+user:is:self", "+action:reaction"], why: { ...NOT_MINE, "action:reaction": "a Reaction isn't held for an Interrupt" } }, actionRoll: { no: ["+user:is:self", ...OWN_ROLL], why: NOT_MINE } };
 const CHAIN_READS = { me: "user", no: ["+source:*", "+roll:skill", "target:distance", "target:ally", "target:enemy"] };
 const ROW_READS = { no: ["cause:valued"] };
@@ -1917,8 +1917,8 @@ function neverWhy(rd, f, neg, points) {
   }
   const why = rd.why?.[f] ?? rd.why?.[p.subject] ?? rd.why?.[""] ?? "", act = `action:${rest}`;
   if (/^\+/.test(by) || rd.only?.[by]) return `"${f}" never holds here${why ? `: ${why}` : /^\+roll:/.test(by) ? ": this reads an Action's own roll" : p.subject === "source" && works(act) ? `: write "${act}"` : /:is:self$/.test(f) ? `: ${ROLE_IS[p.subject]} is always another creature` : ""}`;
-  if (/^-/.test(by)) return `not "${f}" never holds here`;
-  return `"${f}" is never known here${why ? `: ${why}` : p.subject === "source" && works(act) ? `: write "${act}"` : p.property === "becomes" ? ': only the moment "stateChange" says it' : ""}`;
+  if (/^-/.test(by)) return `not "${f}" never holds here${/^roll:attribute:/.test(f) ? ": a note is shown on the Attributes it names" : ""}`;
+  return `"${f}" is never known here${why ? `: ${why}` : p.subject === "source" && works(act) ? `: write "${act}"` : p.property === "becomes" ? ': only the moment "stateChange" says it' : p.property === "distance" ? `: nothing here says how far ${ROLE_IS[p.subject] ?? "it"} is` : f === "action:ap" ? ": nothing here says the AP" : ""}`;
 }
 /** A term's facts its readers never meet: { all: the term can never hold, bad: [why] }. Under an `or` the others can still hold. */
 function neverIn(rd, t, points, neg = false) {
@@ -2049,8 +2049,11 @@ function rollIssues(r) {
   const loose = l => parts.filter(k => !l.includes(k));
   if (r.oncePer === "round" && loose(ONCE_ROUND).length) out.push(`${loose(ONCE_ROUND).length < parts.length ? "warning: " : ""}"oncePer" isn't read for ${said(loose(ONCE_ROUND))}`);
   if (r.nextRollOnly && parts.length && loose(SPENDS).length === parts.length) out.push(`nothing spends "nextRollOnly" with ${said(parts)} alone`);
+  if (parts.includes("showsNote") && !namesAttribute(r.when)) out.push('a note is shown on no roll until it names an Attribute: add a term ("roll:attribute:body")');   // effects.mjs notesFor
   return out;
 }
+/** effects.mjs notesFor (namedSlugs): the Attributes a note is shown on are the ones its `when` names: a term, or one inside an or / and. */
+const namesAttribute = when => (Array.isArray(when) ? when : []).some(t => (typeof t === "string" ? /^(?:action:trait|roll:attribute):./.test(t) : isObj(t) && (namesAttribute(t.or) || namesAttribute(t.and))));
 const DOES_ALL = new Set(Object.values(MOMENT_PAIRS).flat());
 /** v0.1.FX (M7, M3a, R15, C19): a moment that never does what its rule says (MOMENT_PAIRS; automation.mjs messagesFor; triggers.mjs matchingTriggers). */
 function momentIssues(r) {

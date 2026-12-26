@@ -18,7 +18,7 @@ ok   R16 When you become Bloodied, you gain an Effect
 ok   R17 When you take damage, you and each ally within 3 gain 1 Boon
 ok   R18 The next Strike against it is Favored
 ok   R19 Turn undead: 1d8 Holy more against the Undead
-ok   R20 Riposte: an enemy's Melee Strike misses you
+ok   R20 Riposte: when an enemy's Melee Strike misses you
 ok   R21 Fury: each Strike adds 1 (at most 5); Reckless Blow takes 1 Boon for each and spends them all
 ok   R22 Tremorsense 6, only of creatures on its own ground
 ok   R23 A ward that absorbs 5 + the caster's Power

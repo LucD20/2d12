@@ -347,7 +347,7 @@ On a Talent.
 
 ## Reaction
 
-### R20. Riposte: an enemy's Melee Strike misses you
+### R20. Riposte: when an enemy's Melee Strike misses you
 
 On an Action.
 

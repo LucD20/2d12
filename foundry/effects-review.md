@@ -8,12 +8,12 @@ Four agents read the code. Two Fable reviewers checked every finding before it w
 
 - **The ten rule types: keep them.** Each has its own readers and its own words, and merging two would only move the choice into a longer list. One overlap is left, question 1.
 - **The Effects we ship: no.** The best case found (Borrowed Pace with its Bound twin, Anointed in Ash with its Tier 2 twin) saves 2 items, loses "(Bound)" on the token and makes both harder to read.
-- **The code: yes, and it is done.** What an Action knows about itself (its name, Traits, AP, Path, weapon) was put together again in each reader, and each forgot something: "your Fire spells cost 1 AP" never held. It is one function now (`rulequery.mjs useFactsOf`). The rules at a moment share one runner (`automation.mjs momentRules`, `onceOk`, `giveFromRule`), and the Speed, the lights and an encounter's end have one reader each.
+- **The code: yes, and it is done.** What an Action knows about itself (its name, Traits, AP, Path, weapon) was put together again in each reader, and each forgot something: "your Fire spells cost 1 AP" never held. It is one function now (`rulequery.mjs useFactsOf`). The rules at a moment are run by one piece of code (`automation.mjs momentRules`, `onceOk`, `giveFromRule`), and the Speed, the lights and an encounter's end have one reader each.
 - **Splitting `fxrules.mjs`: not now.** It is long, but its parts read each other; a split would move lines and fix nothing.
 
 ## Questions for Lucas
 
-Each has Claude's advice. Until he answers, the check refuses what doesn't work, so nobody writes a rule that does nothing without being told.
+Each has Claude's advice. Until he answers, the check refuses what doesn't work, with two exceptions it lets through: "Speed becomes N" above the creature's own Speed (question 19) and "a Defense becomes N" (question 11).
 
 **What a rule can do:**
 1. Two rule types say "at this moment, gain this Effect" (`grants` with a moment, and `atMoment`). Keep one? Yes: `atMoment`. The old Archer and Paladin cards and the Escalation block would be rewritten with it.
@@ -26,10 +26,10 @@ Each has Claude's advice. Until he answers, the check refuses what doesn't work,
 8. A roll asks how far its target is ("1 Boon within 2 squares"). Build it.
 9. A Feature that goes off by itself never answers its own creature ("when you down an enemy"). Let it.
 10. A Reaction at the start of a turn ("an enemy starts its turn next to you"). Build it.
-11. "Set a Defense to N" was offered and did nothing. Stop offering it until a card needs it.
+11. "Set a Defense to N" is offered, but it counts as a bonus of N, so at most +4. Stop offering it until a card needs it.
 
 **What a rule means:**
-12. Damage a creature deals to itself, or with no creature behind it (a fall): does "when it deals damage" fire? No; "when it takes damage" does.
+12. Damage a creature deals to itself, or with no creature behind it (a fall). Today its own damage sets off "when it deals damage" and not "when it takes damage"; a fall sets off neither. Advice: only "when it takes damage", for both.
 13. A creature inside an area stops fitting the row ("Bloodied creatures inside"). Built: it keeps the Effect until it leaves. The other way can loop.
 14. "3 rounds" given before the fight. Count from its origin's place once Initiative is rolled.
 15. An Effect that isn't a Lingering but says Shake Off ends it. Allow it, with one line in the book.
@@ -45,7 +45,7 @@ Each has Claude's advice. Until he answers, the check refuses what doesn't work,
 23. A caster class is found by its name ("Witch Hunter" would get the Witch's spells). Move it into the class item.
 24. The keys the item sheets don't show (about thirty): add controls, or a `{ }` view of the whole item. The view first.
 25. Words on shipped cards ("Ignores Difficult Terrain" or "They ignore Difficult Terrain"), and a last sentence for any term the sentence left out. Show both lists first.
-26. Feed on Misery says "to one such target". With two targets that have a negative Effect, both now take its 1d4! (before: all of them or none, by who was aimed first). Let the player pick the one? Yes, when that card is next touched.
+26. Feed on Misery says "to one such target". With two targets that have a negative Effect, both now take its extra die (before: all of them or none, by who was aimed first). Let the player pick the one? Yes, when that card is next touched.
 27. "The stacks" of a class with two counters. Settled by the second proposal below, if you want it.
 
 ## What could come next, in this order
@@ -66,15 +66,18 @@ Found by the review, not fixed. None breaks a shipped card, except where it says
 
 **At a roll or its damage:**
 - A Bane the whole roll has (you are Engaged) goes only when the rule that ignores it holds for every target.
-- A rule that ignores a Bane of the map (range, Engaged, Cover) isn't told the AP: a term about it never holds there.
+- A rule that ignores a Bane of the map (range, Engaged, Cover) isn't told the AP: a term about it never holds there. The check says so.
 - A Retarget rolls the damage again but keeps the first target's extra damage for the new one.
 - `@target.` in extra damage is the creature with the rule, not the roll's target, as in every other formula.
-- "The next Roll" with less damage alone is never spent; with a Boon in the same rule it is spent before the damage reads it.
+- "The next Roll" with less damage alone is never spent (the check says so); with a Boon in the same rule it is spent before the damage reads it.
 - The damage of a Save window (`inline.mjs dealDamageEx`) says no source: a Resistance about who deals it doesn't count there.
-- Dice text that isn't dice after the names are read (`3 / 2` gives 1.5): the book rounds up, `numberOf` cuts toward 0. One decision for every formula.
+- A roll's damage, a Defense and a Resistance can't ask how far the other creature is (question 8 is the same for Boons).
+- An Attribute Check or a Save rolled from the sheet never ends an "until they roll" Effect.
+- Dice text that isn't dice after the names are read (`3 / 2` gives 1.5): the book rounds up, the code cuts toward 0. One decision for every formula.
 
 **At a moment:**
 - "Once a turn" and "once an encounter" are kept in five places with three formats. To join before a moment can do more.
+- An area "until the end of its origin's turn" stays when its origin is Defeated.
 - Escalation raised at a roll is once an encounter for each creature, whatever the rule says.
 - A chat card deleted by hand keeps what it gave. An Effect made by one roll and raised by another goes whole when the first is retargeted.
 
@@ -83,5 +86,11 @@ Found by the review, not fixed. None breaks a shipped card, except where it says
 - An Exhausted Effect with its own Speed rule also drops Strained's -1.
 - With Foundry's Skip Defeated off, the place of a Defeated creature counts one turn early.
 - An Effect given with a duration before Initiative is rolled: question 14.
+- `@cause.` in the AP a rule gives, or in a Zone's size, reads 0 and the check accepts it.
+- A light set by hand on a token while an Effect lights it is overwritten. A token lit by an Effect from before this version keeps that light.
+- An Escalation Passive outside its class's "Escalation N" section, with no rung of its own, counts at every Escalation.
+
+**The editor:**
+- On a Defense, Steadiness or Speed, "+ Only when…" offers nothing about who acts or the Action. Such a rule works, but it can only be typed in the `{ }` view.
 
 **For the guide:** a Feature that goes off by itself (an Action with a trigger that isn't a Reaction) is used by no shipped card yet: try one in Foundry before showing it. Adding a Trait or a damage type from a module (`CONFIG.TWOD12`) passes the check in a script, and saving an item that uses one was never tried: don't promise it.

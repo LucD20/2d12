@@ -7,7 +7,7 @@
 //   - the turn's diagonals: diagonalsOn, diagonalStep (every second diagonal 2, the count carried through the turn)
 //   - who can't start a move: advanceBlockedBy, dragBlockedBy (the limit rules that block the Advance, or a drag)
 import { CLUMSY_BY_DEFAULT } from "./fxrules.mjs";
-import { useFacts, ruleHolds } from "./rulequery.mjs";
+import { useFactsOf, basicActionOf, ruleHolds } from "./rulequery.mjs";
 import { terrainMode } from "./movestate.mjs";
 
 const num = v => Number(v) || 0;
@@ -131,7 +131,7 @@ export function advanceBlockedBy(list, actor = null, use = { basicKey: "advance"
   let f = null;
   for (const { rule: r, effect: fx } of list ?? []) {
     if (!r?.blocksActions) continue;
-    if (ruleHolds(r, f ??= useFacts(actor, new Set(["move"]), use), fx, ["roll", "target"])) return String(fx?.name ?? "a condition").replace(/\s*\(.*\)\s*$/, "");
+    if (ruleHolds(r, f ??= useFactsOf(actor, basicActionOf(actor, use.basicKey), { basicKey: use.basicKey }), fx, ["roll", "target"])) return String(fx?.name ?? "a condition").replace(/\s*\(.*\)\s*$/, "");
   }
   return "";
 }

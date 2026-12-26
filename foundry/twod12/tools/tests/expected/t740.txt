@@ -85,6 +85,19 @@ ok   rolls against them are Empowered
 ok   rolls against them ignore Low cover
        ignores: on Rolls against them only "oneCoverLevel" is read
 ok   rolls against them count its Cover one level lower: nothing
+ok   a note that names no Attribute
+       a note is shown on no roll until it names an Attribute: add a term ("roll:attribute:body")
+ok   a note with a standing term only
+       a note is shown on no roll until it names an Attribute: add a term ("roll:attribute:body")
+ok   a note on Body rolls: nothing
+ok   a note on Body or Mind rolls: nothing
+ok   in play: none on a Body or a Mind roll; with Body named, on the Body roll alone
+ok   a note, not on Body rolls
+       not "roll:attribute:body" never holds here: a note is shown on the Attributes it names
+ok   extra damage to a target within 2 squares
+       "target:distance" is never known here: nothing here says how far the target is
+ok   it ignores the range Bane with Actions of 2 AP or more
+       "action:ap" is never known here: nothing here says the AP
 --- 7. a `when` nobody reads, and AP lost from a passive
 ok   AP lost now, with a when
        its "when" isn't read: the AP are lost once, when the Effect is applied
@@ -119,4 +132,4 @@ ok   after an Action: no target
 ok   a Resistance: who acts, not the target (it is the target)
 ok   a toll: no Path, no Reaction; the Action's name
 ok   with this weapon: on a weapon only
-VERDICT auto-pass (80 ok, 0 failed, 0 for Lucas's eyes)
+VERDICT auto-pass (88 ok, 0 failed, 0 for Lucas's eyes)

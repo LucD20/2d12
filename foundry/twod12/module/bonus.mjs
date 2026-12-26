@@ -222,12 +222,14 @@ export const withChosen = (r, chosen = []) => [...(r?.bonuses ?? []), ...(r?.hel
  * an Ends with `after` lasts through that Action: the first match arms it (flags.twod12.ends.action.armed) instead, and endArmed deletes it
  * once that Action is over (its user starts another Action; its turn ending is its time Ends).
  * v0.1.FX (H10): used: what the use is, as useFactsOf reads it ({ item, version, paid, reaction, weapon... }), and its roll's tier and crit.
+ * rollOnly: a roll that is no use of an Action (a Save, a Check, the Check of a card's chip, which carries its Action's name and traits): only
+ * "their next roll" is asked, so the chip of an Action already used doesn't count as a second use of it.
  */
-export async function expireOnUse(actor, traits, keep = new Set(), { rolled = false, targetUuids = null, use = false, ...used } = {}) {
+export async function expireOnUse(actor, traits, keep = new Set(), { rolled = false, targetUuids = null, use = false, rollOnly = false, ...used } = {}) {
   const arm = [];
   let facts = null;   // v0.0.747: the use's facts, built once; each ending on its stored `when` (actionEndHolds)
   const gone = [...actor.effects].filter(e => !keep.has(e.id)).filter(e => {
-    const en = effectEnds(e);
+    const all = effectEnds(e), en = rollOnly ? { ...all, theyUseAction: null } : all;
     if (!en.theyUseAction && !en.theyRoll) return false;
     facts ??= endFacts(actor, traits, { ...used, targets: targetUuids });
     if (!actionEndHolds(en, facts, { rolled, use }, e)) return false;

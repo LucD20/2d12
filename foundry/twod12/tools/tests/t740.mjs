@@ -55,6 +55,16 @@ isn("rolls against them are Empowered", rolls("againstThem", { empowered: {} }))
 isn("rolls against them ignore Low cover", rolls("againstThem", { ignores: { lowCover: true } }));
 ok("rolls against them count its Cover one level lower", rolls("againstThem", { ignores: { oneCoverLevel: true } }));
 
+{ // Reviewer B: a note is shown on the Attributes its `when` names (effects.mjs notesFor): with none it is shown on no roll
+  const note = o => rolls("theirs", { showsNote: { title: "Mind your step", text: "x" }, ...o }), E = await K.mod("effects"), H2 = await homebrew(), a = K.actor("Kaela (level 1)");
+  isn("a note that names no Attribute", note({})); isn("a note with a standing term only", note({ when: ["self:own-turn"] }));
+  ok("a note on Body rolls", note({ when: ["roll:attribute:body"] })); ok("a note on Body or Mind rolls", note({ when: [{ or: ["roll:attribute:body", "roll:attribute:mind"] }] }));
+  const shown = async r => { const e = await H2.put(a, H2.effect("HB Note", [{ id: "n1", ...r }])), n = ["body", "mind"].map(k => E.notesFor(a, k).length).join(); await e.delete(); return n; };
+  check("in play: none on a Body or a Mind roll; with Body named, on the Body roll alone", await shown(note({})) === "0,0" && await shown(note({ when: ["roll:attribute:body"] })) === "1,0", [await shown(note({})), await shown(note({ when: ["roll:attribute:body"] }))]);
+}
+isn("a note, not on Body rolls", rolls("theirs", { showsNote: { title: "Mind your step", text: "x" }, when: ["roll:attribute:mind", { not: "roll:attribute:body" }] }));
+isn("extra damage to a target within 2 squares", rolls("theirs", { extraDamage: [{ dice: "1d6", pool: "B", tiers: [1, 2, 3] }], when: [{ atMost: ["target:distance", 2] }] }));
+isn("it ignores the range Bane with Actions of 2 AP or more", rolls("theirs", { ignores: { rangeBanes: "all" }, when: [{ atLeast: ["action:ap", 2] }] }));
 console.log("--- 7. a `when` nobody reads, and AP lost from a passive");
 isn("AP lost now, with a when", { ruleType: "actionPoints", how: "losesNow", amount: 1, when: ["self:bloodied"] });
 isn("AP lost now, on a Feature", { ruleType: "actionPoints", how: "losesNow", amount: 1 }, "feature");

@@ -35,6 +35,15 @@ for (const [words, ends, no, yes] of [
   check("until they make a Save against a Spell: a Spell's Save ends it, a Strike's doesn't", (await s(["spell"])) && !(await s(["strike"])));
 }
 
+{
+  // the Check of a card's chip carries its Action's name and traits (rollsource.mjs chipTraits) for "their next roll"; it is no second use of that Action
+  const chip = (await K.mod("rollsource")).chipTraits("Check", { action: "hb-spark", actionOf: ["power", "ranged", "spell"] }, "mind");
+  const stays = async ends => { const e = await lasting(ends); await B.expireOnUse(me, chip, new Set(), { rolled: true, rollOnly: true, tier: 2, crit: false }); const is = there(e); await off(e); return is; };
+  check("the Check of a card's chip: \"until they use a [Spell] Action\" stays, \"until their next roll with that Action\" ends", (await stays({ theyUseAction: { when: ["action:trait:spell"] } })) && !(await stays({ theyRoll: { when: ["action:name:hb-spark"] } })));
+  const calls = (await import("fs")).readFileSync(new URL("../../module/inline.mjs", import.meta.url), "utf8").match(/expireOnUse\(actor, [^\n]*?\{ rolled: true, rollOnly: true, /g) ?? [];
+  check("every Save and Check says so (inline.mjs, its four rolls)", calls.length === 4, calls.length);
+}
+
 log("--- the target's numbers: against which Action");
 const feature = H.own(orc, "feature", "HB Hide", { rules: [] }), holds = (r, ask) => { feature.system.rules = [r]; try { return ask(); } finally { feature.system.rules = []; } };
 const big = [{ atLeast: ["action:ap", 2] }];

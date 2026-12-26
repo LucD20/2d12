@@ -10,6 +10,10 @@ ok   They can't use it, its Version chosen: 66 questions
 ok   The HUD leaves it out: 66 questions
 ok   It crosses Difficult Terrain: 66 questions
 ok   a movement hands its Action to that reader
+ok   they can't use Actions of 1 AP or less: the Advance's button and its drag agree
+ok   they can't use anything but Reactions: the Advance's button and its drag agree
+ok   they can't use At-will Actions: the Advance's button and its drag agree
+ok   they can't use Actions of 2 AP or more: the Advance's button and its drag agree
 --- the readers of one Basic Action: the Advance's toll, the Evade's squares
 ok   The Advance's toll: 22 questions
 ok   The Evade's squares: 22 questions
@@ -45,5 +49,5 @@ R2, no Action known: action:trait ?/?, action:path ?/?, action:school ?/?, actio
 ok   no module outside the list
 ok   the list has no dead line
 ok   the standing facts have one builder too (standingFacts)
-calls: actionrows.mjs 1, automation.mjs 1, blood.mjs 1, bonus.mjs 2, checkrecipes.mjs 1, effects.mjs 3, movepay.mjs 1, rulequery.mjs 3
-VERDICT auto-pass (22 ok, 0 failed, 0 for Lucas's eyes)
+calls: actionrows.mjs 1, automation.mjs 1, blood.mjs 1, bonus.mjs 2, checkrecipes.mjs 1, effects.mjs 3, rulequery.mjs 3
+VERDICT auto-pass (26 ok, 0 failed, 0 for Lucas's eyes)

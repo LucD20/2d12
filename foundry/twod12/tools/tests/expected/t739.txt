@@ -6,6 +6,8 @@ ok   until they use a Reaction: it stays after another one, and ends then
 ok   the check takes it: until they roll a Critical
 ok   until they roll a Critical: it stays after another one, and ends then
 ok   until they make a Save against a Spell: a Spell's Save ends it, a Strike's doesn't
+ok   the Check of a card's chip: "until they use a [Spell] Action" stays, "until their next roll with that Action" ends
+ok   every Save and Check says so (inline.mjs, its four rolls)
 --- the target's numbers: against which Action
 ok   +1 Defense against Actions of 2 AP or more
 ok   a Size Rank against Actions of 2 AP or more
@@ -23,4 +25,4 @@ ok   an area's row can't read @self.pow: said
    zone row 1: "amount": "@self.pow" can't be read (no value for @self.pow): an area reads @origin. and @target.
 ok   an area's row can't read 1d6 + body: said
    zone row 1: "amount": "1d6 + body" can't be read (unknown name body): an area reads @origin. and @target.
-VERDICT auto-pass (18 ok, 0 failed, 0 for Lucas's eyes)
+VERDICT auto-pass (20 ok, 0 failed, 0 for Lucas's eyes)
