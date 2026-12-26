@@ -1789,8 +1789,9 @@ export async function useAction(actor, item, opts = {}) {
   let blood = null;
   try { blood = await bloodOnUse(actor, item, apCost); } catch (e) { console.warn("twod12 | blood stacks", e); }
   // v0.0.612 (Sorcerer S31; fxrules.mjs, a `moment` rule's trigger "afterAction"): "after you use a [Fire, Spell] Action of 2 AP or more, once a turn"
-  const movedUser = movesUser(useTraits, version, basicKey);   // v0.0.788: action:moved-user
-  try { await (await import("./automation.mjs")).applyAfterActionMoments(actor, item, apCost, { released: Number(blood?.release) > 0, traits: useTraits, moved: movedUser }); } catch (e) { console.warn("twod12 | after an Action", e); }
+  // v0.1.FX (C4, H10): all that is known of this use, for the rules that answer it (automation.mjs afterUseRules); moved (v0.0.788): action:moved-user
+  const used = { traits: rollTraits(rollUse, src, actionSlugOf(item)), ap: version.ap, weapon: isWeapon ? weapon ?? previewWeapon : null, reaction: asRx, released: Number(blood?.release) > 0, moved: movesUser(useTraits, version, basicKey) };
+  try { await (await import("./automation.mjs")).applyAfterActionMoments(actor, item, apCost, used); } catch (e) { console.warn("twod12 | after an Action", e); }
   const logId = foundry.utils?.randomID?.() ?? "";   // v0.0.597: the Encounter Log's line of this use (a retarget renames its targets)
   const animModLabel = String(src?.chip ?? "").replace(/\s*[+\u2212-]\s*\d+$/, "") || "Modifier";
   const rollAnim = mres
@@ -2243,7 +2244,7 @@ export async function useAction(actor, item, opts = {}) {
   if (basicKey === "release" || basicKey === "regrip") { try { await (await import("./inline.mjs")).runHandAction(basicKey, { message: cmsg }); } catch (e) { console.warn("twod12 | Release / Regrip", e); } }
   opts.onUsed?.({ targets });
   // v0.0.788 (Heat Shimmer): the actionUse moment's damage, once the Action's card is out (automation.mjs applyAfterActionDamage)
-  try { await (await import("./automation.mjs")).applyAfterActionDamage(actor, item, apCost, { released: Number(blood?.release) > 0, traits: useTraits, moved: movedUser }); } catch (e) { console.warn("twod12 | damage after an Action", e); }
+  try { await (await import("./automation.mjs")).applyAfterActionDamage(actor, item, apCost, used); } catch (e) { console.warn("twod12 | damage after an Action", e); }
   if (blood?.spend) { try { await bloodSpend(actor, blood); } catch (e) { console.warn("twod12 | blood release", e); } }   // v0.0.938 (book, Stoke): the stacks go once the Action resolves
   // v0.0.971 (Lucas; Follow-Through): the Effects the user's own rules give at this roll, once this use has ended what it ends (expireOnUse, above)
   if (rollsAtOthers && !saveAct && !version.noTiers && (mres || chk)) {

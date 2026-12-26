@@ -2,7 +2,7 @@
 // v0.0.612 (the merge of the Effects line into the Sorcerer line; Sorcerer S31, Lucas: "A for both"; docs/EFFECTS-PROTOCOL.md step 3): the two
 // extensions of the canonical model the Sorcerer's port needed, each through every layer:
 //   1. a `moment` rule's trigger "actionUse" (the Action's filter, its least AP, once a turn; "Grant Effect" with a value set or raised, a cap,
-//      "not when a release went into it"): fxrules.mjs, rulequery.mjs afterActionRules, automation.mjs applyAfterActionMoments, fxsheet.mjs;
+//      "not when a release went into it"): fxrules.mjs, automation.mjs afterUseRules and applyAfterActionMoments, fxsheet.mjs;
 //   2. a `value` -> `resist` rule's `own` (only the damage of the bearer's own Actions with these traits): fxrules.mjs resistApplies,
 //      rulequery.mjs resistRulesFor, ccdamage.mjs dmgModsOf / creatureDamageLines / rowPreview, the Lingering an Action gives, fxsheet.mjs;
 //   3. the Zone Ends "recast" has its row in the editor; 4. the retired pieces stay retired (no activeHooks, no Feature.hooks, no card name).
@@ -58,10 +58,10 @@ const mkActor = (name, items, sys = {}) => {
 };
 const gated = { ...gain, id: "a3", when: [...gain.when, { atLeast: ["self:escalation", 2] }] };
 const pyra = mkActor("Pyra", [feat("f1", "Kindling", [gain]), feat("f2", "Banked Fire", [gated], { type: "talent" }), feat("f3", "Ember Skin", [own])]);
-const useFS = { traits: ["spell"], ranks: "Fire 1 • Evocation 1", ap: 2 };
-console.log("afterAction rules at Escalation 1:", RQ.afterActionRules(pyra, useFS).map(x => x.effect.name).join(", "), "| a 1 AP use:", RQ.afterActionRules(pyra, { ...useFS, ap: 1 }).length);
+const useFS = { traits: ["spell"], ranks: "Fire 1 • Evocation 1", paid: 2, released: false }, afterUse = (a, use) => AU.afterUseRules(a, null, "givesEffect", use);
+console.log("afterAction rules at Escalation 1:", afterUse(pyra, useFS).map(x => x.effect.name).join(", "), "| a 1 AP use:", afterUse(pyra, { ...useFS, paid: 1 }).length);
 pyra.system.escalation = 2;
-console.log("at Escalation 2 (the Talent's gate opens):", RQ.afterActionRules(pyra, useFS).map(x => x.effect.name).join(", "));
+console.log("at Escalation 2 (the Talent's gate opens):", afterUse(pyra, useFS).map(x => x.effect.name).join(", "));
 pyra.system.escalation = 1;
 const robe = { id: "w1", uuid: "Item.w1", name: "Salamander Robe", type: "armor", system: { worn: false, rules: [{ ...own, id: "u2", subtype: "Co", when: ["user:is:self"] }] }, getFlag: () => undefined };
 const ilsa = mkActor("Ilsa", [robe]);
