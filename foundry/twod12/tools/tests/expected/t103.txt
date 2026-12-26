@@ -6,7 +6,7 @@ templates/parts/preds.hbs        gone: true
 --- canonical sentences (fxrules.mjs)
 boonbane     | Their [Melee, Strike] Actions, not [Ranged]: 1 Boon.
 boonbane     | Body or Mind rolls against them: 2 Banes times its value.
-damagestep   | Their [Weapon] Actions: Empowered 2.
+damagestep   | Their [Weapon] Actions: Empowered.
 bonusdamage  | Their [Weapon] Actions: +1d4 [V] Fire damage on T2/T3.
 grant        | Can use Weapon Attack once for 0 AP.
 speed        | Increase every Speed by 2.

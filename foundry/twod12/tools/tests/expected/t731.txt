@@ -1,0 +1,10 @@
+ok   written {}: the sentence has no number
+ok   written {}: stored as the switch
+ok   written 1: the sentence has no number
+ok   written 1: stored as the switch
+ok   written 3: the sentence has no number
+ok   written 3: stored as the switch
+ok   with a Boon
+ok   the roll reads it on
+ok   the editor: its line has no field, only remove
+all ok

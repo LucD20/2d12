@@ -361,7 +361,7 @@ const NORMALIZE = {
     if (x.oncePer !== "round") delete x.oncePer;
     flag(x, "nextRollOnly");
     part(x, "boonsAndBanes", bbOf);
-    part(x, "empowered", e => ({ amount: clamp(e.amount ?? 1, 1, 5) || 1 }));
+    part(x, "empowered", () => ({ amount: 1 }));   // v0.1.FX (R24; book, Chapter 8, Empowered): a switch, one 1d6! whatever number was written
     if (Array.isArray(x.extraDamage)) x.extraDamage = x.extraDamage.map(dmgOf); else delete x.extraDamage;
     // v0.0.864 (Lucas, 2026-12-19, "Build E4 and E6"; E6, Frays of Sleep: "the target's [Strike] Actions deal 1d6 less damage (min 0)"): the damage of
     // the roll is lower by these dice (rolled once, the whole damage at least 0: actions.mjs rollDamage, bonus.mjs collectLessDamage)
@@ -652,7 +652,7 @@ export const replaceWhole = v => {
 };
 
 /* ------------------------------------------------------------------ the sentences */
-// The sentence is built with marks the pane colors and the hover card strips: ⟦b:1 Bane⟧ ⟦o:2 Boons⟧ ⟦e:Empowered 1⟧ ⟦t:Strike⟧ ⟦x:Divine⟧ (a "not"
+// The sentence is built with marks the pane colors and the hover card strips: ⟦b:1 Bane⟧ ⟦o:2 Boons⟧ ⟦e:Empowered⟧ ⟦t:Strike⟧ ⟦x:Divine⟧ (a "not"
 // trait) ⟦d:V:1d6 [V]⟧ ⟦s:Ho⟧ ⟦a:a name⟧ ⟦h:HT: Entering, Turn⟧. The words are the table Lucas approved in stage 4 (words-table.md).
 const SUB = s => (s === "W" ? "(the weapon's subtype)" : T().subtypes?.[s] ?? s);
 const POOL = p => (p === "M" ? "R" : "V");
@@ -662,7 +662,7 @@ const ORIGIN = o => o?.originName || "the origin";
 const an = w => (/^[AEIOU]/i.test(String(w).replace(/^\[/, "")) ? "an" : "a");
 const dmgPhrase = d => (!String(d.dice).trim() ? "" : d.asAction ? `${formulaWords(d.dice)} damage (the same pool and subtype as the Action's)${tiersT(d.tiers)}` : `⟦d:${POOL(d.pool)}:${formulaWords(d.dice)} [${POOL(d.pool)}]⟧${d.subtype && d.subtype !== "W" ? ` ⟦s:${d.subtype}⟧` : ""} damage${d.subtype === "W" ? " (the same subtype as the weapon)" : ""}${tiersT(d.tiers)}`);
 const COVER_W = { lowCover: "Low", mediumCover: "Medium", highCover: "High" };
-/** The payload of a `rolls` rule: ["1 Boon", "Empowered 1", "ignore Low cover", ...]. */
+/** The payload of a `rolls` rule: ["1 Boon", "Empowered", "ignore Low cover", ...]. */
 function payload(r, withDmg = true) {
   const p = [], b = r.boonsAndBanes, theirs = r.whoseRolls !== "againstThem";
   if (b) {
@@ -674,7 +674,7 @@ function payload(r, withDmg = true) {
     if (!b.favored && b.boons - b.banes >= 5) p.push("(⟦o:Favored⟧)");
     if (!b.doomed && b.banes - b.boons >= 5) p.push("(⟦b:Doomed⟧)");
   }
-  if (theirs && r.empowered) p.push(`⟦e:Empowered ${r.empowered.amount}⟧`);
+  if (theirs && r.empowered) p.push("⟦e:Empowered⟧");
   if (theirs) {
     const i = r.ignores;
     if (i) {
@@ -1090,12 +1090,12 @@ export function sentenceHtml(t) {
   return h;
 }
 const traitGroupByLabel = label => { for (const g of T().traitGroups ?? []) for (const k of g.traits) if (traitLabel(k) === label) return g.key; return "keywords"; };
-/** The list's short label: "1 Bane", "1 Boon, Empowered 1", "+1d6 Holy, +1d4 Psychic", "Has Beacon's Step", "Aura 2: Beacon's Ward". */
+/** The list's short label: "1 Bane", "1 Boon, Empowered", "+1d6 Holy, +1d4 Psychic", "Has Beacon's Step", "Aura 2: Beacon's Ward". */
 export function ruleLabel(rIn, ctx = {}) {
   const r = normRule(rIn);
   return cap(TYPES[r.ruleType]?.label(r, ctx) ?? "");
 }
-/** A part row's summary (a `rolls` rule): "1 Boon", "Empowered 1", "+1d6 Holy, +1d4 Psychic", "Low cover and one range Bane", the note's title. */
+/** A part row's summary (a `rolls` rule): "1 Boon", "Empowered", "+1d6 Holy, +1d4 Psychic", "Low cover and one range Bane", the note's title. */
 export function partSummary(rIn, key) {
   const r = normRule(rIn);
   if (r[key] === undefined) return "off";

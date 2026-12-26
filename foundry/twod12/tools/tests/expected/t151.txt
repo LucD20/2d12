@@ -6,7 +6,7 @@ Long Draw       Their [Projectile] Actions ignore one range Bane.
 Steady Nerves   Their [Ranged] Actions ignore the Engaged Bane.
 Sharpshooter    Their [Projectile] Actions ignore the Bane for a target Engaged with someone else. | Choose one weapon with the property Projectile: it starts at 3 Mastery.
 Marked Quarry   Their [Projectile, Strike] Actions against the creature they marked: 1 Boon. | Their [Projectile, Strike] Actions against the creature they marked: +[Mod] [V] damage (the same subtype as the weapon) on T1. | At the start of each encounter, it can use Mark Quarry once for 0 AP; posts “choose a creature to mark. Target it and use your marking Action:” to its owners and the GM. | When the creature it marked goes Down, it can use Mark Quarry once for 0 AP; posts “your mark, {mark}, went Down. Choose a new one: target a creature and use your marking Action:” to its owners and the GM.
-Hunter's Focus  Their Rolls against the creature they marked: 1 Boon. | Their Rolls against the creature they marked: Empowered 1.
+Hunter's Focus  Their Rolls against the creature they marked: 1 Boon. | Their Rolls against the creature they marked: Empowered.
 no hasFeature(name) left: true | paladin.mjs gone: true | Mark Quarry marks by its box: true
 --- once per round (the engine; no compendium card uses it on its own bonus now)
 first: Test Focus +1d6 Pi [B] (once)

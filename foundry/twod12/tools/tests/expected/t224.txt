@@ -1,6 +1,6 @@
 --- 5.1 On matching Actions (the brief's examples)
 Their Rolls: 1 Bane, while they see Ogre Chieftain.
-Their [Strike] Actions against the creature they marked: 1 Boon and Empowered 1, on their next roll only.
+Their [Strike] Actions against the creature they marked: 1 Boon and Empowered, on their next roll only.
 Their [Strike] Actions: +1d6 [V] Holy damage on T2/T3 and +1d4 [R] Psychic damage on T3, once a round; the target gains Frightened on T3.
 Their [Projectile] Actions ignore Low cover and one range Bane.
 Their Body rolls show the note Brute Force.

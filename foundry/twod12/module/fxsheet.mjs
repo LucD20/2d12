@@ -87,7 +87,6 @@ export const FIELDS = {
       ["Always", tog("boonsAndBanes.favored", b.favored, "Favored") + tog("boonsAndBanes.doomed", b.doomed, "Doomed")],
       ["Named", seg("boonsAndBanes.named", b.named ?? "", NAMES, "w")],
       (m.valuedHost || b.timesValue) ? ["Value", tog("boonsAndBanes.timesValue", b.timesValue, "Times its value")] : null]); },
-    empowered: r => grid([["Empowered", step("empowered.amount", r.empowered.amount ?? 1, 1, 5)]]),
     lessDamage: r => grid([["Less damage", text("lessDamage.dice", r.lessDamage?.dice ?? "1d6", "1d6", "amt") + help("Rolled once; the damage is never below 0")]]),   // v0.0.864 (E6)
     ignoresGuard: r => grid([["Guard", text("ignoresGuard", r.ignoresGuard ?? "all", "all, or a number", "amt") + help("<code>all</code>: it goes past the Guard; a number: the Guard counts as that much lower")]]),   // v0.0.852 (M4)
     ignores: r => { const ig = r.ignores; return grid([
