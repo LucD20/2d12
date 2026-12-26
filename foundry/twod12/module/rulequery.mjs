@@ -452,7 +452,7 @@ export function isNegative(e) {
  *  spell's own requirements. Returns { paths, schools }. */
 export function overcastRanks(actor, item, ranks) {
   const out = { paths: { ...(ranks?.paths ?? {}) }, schools: { ...(ranks?.schools ?? {}) } };
-  const f = useFacts(actor, item?.system?.traits ?? [], { name: item?.name ?? "", ranks: item?.system?.ranks ?? "" });
+  const f = useFactsOf(actor, item);
   for (const { rule: r, effect: e } of rulesOfType(actor, "stats", { event: f })) {
     if (r.stat !== "overcastRank" || !ruleHolds(r, f, e, ["roll", "target"])) continue;
     const n = Math.trunc(Number(r.amount)) || 0, from = Number(r.fromRank) || 1;
@@ -698,17 +698,22 @@ export function againstFacts(bearer, roller, traits, opts = {}) {
   const ev = eventOf(traits, opts), me = creatureView(bearer, { bearer });
   return new FactSet(opts.point ?? "R1", { self: me, user: roller ? creatureView(roller, { bearer }) : null, target: me, ...ev }, { fills: ["self", "user", "target", "action", "roll", "weapon", "source"], strict: !!opts.strict });
 }
+/** v0.1.FX (H10): the same for one Action, from the Action itself: its name, Path, School, AP and the card it was used from (useFactsOf). */
+export function againstUse(bearer, user, item, o = {}) {
+  const f = useFactsOf(user, item, { ...o, roll: true });
+  return againstFacts(bearer, user, o.traits ?? []).with({ action: f.get("action"), weapon: f.get("weapon"), roll: f.get("roll") });
+}
 /**
  * v0.0.793 (the armor pass, P4; Foot Combat Harness): the Size Rank a creature counts as for the Requirements of an Action made against it: its size
- * plus its `stats` sizeRank rules that hold against that Action (R1, againstFacts: user is the Action's user). traits: the Action's; name: its name.
+ * plus its `stats` sizeRank rules that hold against that Action (R1, againstFacts: user is the Action's user). traits: the Action's; name: its name; item: the Action, when it is at hand.
  */
-export function sizeRankAgainst(target, user, traits = [], { name = "", basicKey = "" } = {}) {
+export function sizeRankAgainst(target, user, traits = [], { name = "", basicKey = "", item = null } = {}) {
   let n = Number(target?.system?.size ?? 3);
   if (!Number.isFinite(n)) n = 3;
   let f = null;
   for (const { rule: r, effect: e } of rulesOfType(target, "stats")) {
     if (r.stat !== "sizeRank") continue;
-    if (!ruleHolds(r, f ??= againstFacts(target, user ?? null, traits, { name, basicKey }), e)) continue;
+    if (!ruleHolds(r, f ??= item ? againstUse(target, user ?? null, item, { traits, basicKey }) : againstFacts(target, user ?? null, traits, { name, basicKey }), e)) continue;
     n += Math.trunc(Number(numberOf(r.amount, { actor: target, effect: e })) || 0);
   }
   return n;

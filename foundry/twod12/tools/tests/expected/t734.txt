@@ -57,17 +57,50 @@ ok   1 AP, of no Action (feature)
 ok   1 AP, a Spell, works (feature): nothing
 --- 6. a row that switches itself off
 ok   while its origin has no Fire Resistance (effect)
-       warning: row 1: it asks "origin:resists:fire" and gives its origin Fire Ward: if that changes the answer, it goes on and off without end. Leave its origin out, or ask something else
+       warning: row 1: it asks "origin:resists:fire" and gives its origin Fire Ward: if that changes the answer, it is given and taken away in turn, then left off. Leave its origin out, or ask something else
 ok   while its origin doesn't have it (effect)
-       warning: row 1: it asks "origin:effect:fire-ward" and gives its origin Fire Ward: if that changes the answer, it goes on and off without end. Leave its origin out, or ask something else
+       warning: row 1: it asks "origin:effect:fire-ward" and gives its origin Fire Ward: if that changes the answer, it is given and taken away in turn, then left off. Leave its origin out, or ask something else
 ok   while its origin has 3 Guard or less (effect)
-       warning: row 1: it asks "origin:guard" and gives its origin Fire Ward: if that changes the answer, it goes on and off without end. Leave its origin out, or ask something else
+       warning: row 1: it asks "origin:guard" and gives its origin Fire Ward: if that changes the answer, it is given and taken away in turn, then left off. Leave its origin out, or ask something else
 ok   the Aura's own when (effect)
-       warning: row 1: it asks "self:resists:fire" and gives its origin Fire Ward: if that changes the answer, it goes on and off without end. Leave its origin out, or ask something else
+       warning: row 1: it asks "self:resists:fire" and gives its origin Fire Ward: if that changes the answer, it is given and taken away in turn, then left off. Leave its origin out, or ask something else
 ok   not given to its origin (effect): nothing
 ok   while its origin is Bloodied (effect): nothing
 ok   while its origin has Fire Resistance (effect): nothing
 ok   while its origin has no other Effect (effect): nothing
+--- 6b. a changed AP cost on an Escalation Passive: its rung is its term (passives.mjs), so it works and nothing is said
+ok   on a Feature: said
+ok   on an Escalation Passive: nothing
+ok   the sheet: said on a Feature, not on an Escalation Passive
+--- 6c. where the target is the creature with the rule, a property of the target is never known (facts.mjs testFact, 2.4)
+ok   a Resistance: if the target is Undead (effect)
+       "target:tag:undead" is never known here: the target is the creature with this rule. Write "user:tag:undead" for who acts
+ok   a Resistance: the same under an "or" (a warning) (effect)
+       warning: "target:tag:undead" is never known here: the target is the creature with this rule. Write "user:tag:undead" for who acts
+ok   a Resistance: who it is (effect): nothing
+ok   a Resistance: asked of itself, of who acts (effect): nothing
+ok   a Defense: if the target is Undead (effect)
+       "target:tag:undead" is never known here: the target is the creature with this rule. Write "user:tag:undead" for who acts
+ok   a Defense: the same under an "or" (a warning) (effect)
+       warning: "target:tag:undead" is never known here: the target is the creature with this rule. Write "user:tag:undead" for who acts
+ok   a Defense: who it is (effect): nothing
+ok   a Defense: asked of itself, of who acts (effect): nothing
+ok   a Size Rank: if the target is Undead (effect)
+       "target:tag:undead" is never known here: the target is the creature with this rule. Write "user:tag:undead" for who acts
+ok   a Size Rank: the same under an "or" (a warning) (effect)
+       warning: "target:tag:undead" is never known here: the target is the creature with this rule. Write "user:tag:undead" for who acts
+ok   a Size Rank: who it is (effect): nothing
+ok   a Size Rank: asked of itself, of who acts (effect): nothing
+ok   Rolls against them: if the target is Undead (effect)
+       "target:tag:undead" is never known here: the target is the creature with this rule. Write "user:tag:undead" for who acts
+ok   Rolls against them: the same under an "or" (a warning) (effect)
+       warning: "target:tag:undead" is never known here: the target is the creature with this rule. Write "user:tag:undead" for who acts
+ok   Rolls against them: who it is (effect): nothing
+ok   Rolls against them: asked of itself, of who acts (effect): nothing
+ok   their own Rolls: the target is another creature (effect): nothing
+ok   their own Rolls: the user is the creature with the rule (effect)
+       "user:tag:undead" is never known here: the user is the creature with this rule. Write "target:tag:undead" for the creature it acts on
+ok   their own Rolls: who the user is (effect): nothing
 --- 7. nothing left of the old hooks
 ok   no reader of h.hook
 all ok

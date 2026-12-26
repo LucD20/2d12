@@ -85,7 +85,7 @@ const ends = { duration: { until: "rounds", rounds: 2 }, theyUseAction: { when: 
 const el = X.endsLines(ends, { originName: "Ogre Chieftain" });
 for (const l of el) console.log("  ", say(l));
 check("each ending a line, in the list's order, its own when under it", el.map(l => l.id).join() === "e:duration,e:save,e:theyUseAction,w@ends.theyUseAction:0,w@ends.theyUseAction:1" && el[3].ws === "ends.theyUseAction" && el[3].sub);
-check("an ending's when is read when the Action is used", JSON.stringify(X.whereReads("ends.theyUseAction")) === '{"points":["U2"],"host":"effect"}' && X.whereReads("zone.inside.0").host === "zone");
+check("an ending's when is read when the Action is used", X.whereReads("ends.theyUseAction").points.join() === "U2" && X.whereReads("ends.theyUseAction").host === "effect" && X.whereReads("ends.theyUseAction").readers.length === 1 && X.whereReads("zone.inside.0").host === "zone");
 const zf = new Set(X.familiesFor({ when: [] }, X.whereReads("zone.inside.0")).slots.flatMap(x => x.fams.map(f => f.key)));
 check("a Zone row's menu offers no Action", ![...zf].some(k => k.startsWith("action:")) && zf.size > 0);
 const rows = [{ row: "hazardousTerrain", affects: "enemies", patterns: ["entering"], damage: [{ dice: "1d6", pool: "B" }], when: [{ not: "self:condition:prone" }] }, { row: "heals", affects: "allies", amount: "1d4", alsoOrigin: true }];

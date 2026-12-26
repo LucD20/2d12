@@ -2,7 +2,7 @@
 // creature it perceives becomes one, so the system says so in the chat (a system line), and the class's Escalation hooks read them: an "Escalation hook"
 // setting on a Feature (Kindled Wrath: an ally within 5 squares becomes Bloodied or goes Down; Thrill of the Kill: the mark goes Down, mark.mjs).
 // The active GM's client does it after a damage update.
-import { rulesOfType, shortName, momentFacts, triggerTest } from "./rulequery.mjs";
+import { rulesOfType, shortName, momentFacts, triggerTest, hostFacts } from "./rulequery.mjs";
 import { whenNames } from "./facts.mjs";
 import { raiseEscalation, escalationOf, elitePhases } from "./escalation.mjs";
 import { tokenDistance } from "./light.mjs";
@@ -24,7 +24,7 @@ export function escHooksOf(actor) {
   const out = [];
   for (const { rule: r, effect: e } of rulesOfType(actor, "atMoment")) {
     if (r.does !== "raisesEscalation" || r.moment !== "stateChange") continue;
-    out.push({ rule: r, when: r.when ?? [], source: shortName(e.name) });
+    out.push({ rule: r, effect: e, when: r.when ?? [], source: shortName(e.name) });
   }
   return out;
 }
@@ -35,7 +35,7 @@ export function escHooksOf(actor) {
  */
 export function hookHolds(hook, bearer, target, rel = {}) {
   const mf = momentFacts("stateChange", { self: bearer, targets: [target] });
-  return triggerTest(hook.when, mf, { rel: () => rel }).answer === "holds";
+  return triggerTest(hook.when, { facts: hostFacts(mf.facts, hook.effect, hook.rule), targets: mf.targets }, { rel: () => rel }).answer === "holds";
 }
 /** v0.0.771: where a hook is asked: the creature it marked (mark.mjs, when the mark ends), an enemy it damaged (mark.mjs, the hurtBy record), any other (here). */
 export const hookSite = h => (whenNames(h.when, "target:mark") ? "mark" : whenNames(h.when, "self:damaged") ? "damaged" : "state");

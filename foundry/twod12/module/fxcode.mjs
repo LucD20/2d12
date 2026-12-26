@@ -96,7 +96,7 @@ export function checkCode(text, ctx = {}) {
   try { v = JSON.parse(text); } catch (e) { out.errors.push({ line: parseLine(text, e), text: "Not a rule yet." }); return out; }
   if (!isObj(v)) { out.errors.push({ line: 1, text: "a rule is an object: { … }" }); return out; }
   if ("id" in v) { out.errors.push({ line: lineOf(text, `"id"`), text: "the editor keeps the rule's id: leave it out" }); }
-  for (const x of R.ruleIssues(v, { host: ctx.host ?? "effect", known: ctx.known ?? null })) {
+  for (const x of R.ruleIssues(v, { host: ctx.host ?? "effect", known: ctx.known ?? null, rung: !!ctx.rung })) {
     const warn = /^warning: /.test(x), t = x.replace(/^warning: /, "");
     (warn ? out.warnings : out.errors).push({ line: issueLine(text, t), text: warn ? `${t}. It saves as written and matches nothing until one does.` : t });
   }
@@ -129,7 +129,7 @@ export function completions(text, pos, { rule = null, host = "effect", ws = "" }
     return { from: q + 1, word, list: X.valuesFor(F.key).filter(([s]) => s.startsWith(parts[2])).slice(0, 40).map(([s, l]) => ({ insert: `${F.key}:${s}`, label: `${F.key}:${s}`, words: l })) };
   }
   const r = isObj(rule) && rule.ruleType ? rule : { when: [] }, wr = ws ? X.whereReads(ws, host) : null;
-  const fams = X.familiesFor(r, wr ? { host: wr.host, points: wr.points } : { host }).slots.flatMap(s => s.fams);
+  const fams = X.familiesFor(r, wr ?? { host }).slots.flatMap(s => s.fams);
   const list = fams.filter(f => f.key.startsWith(word) || (parts.length === 2 && f.key.startsWith(`${parts[0]}:${parts[1]}`))).map(f => {
     const F = REGISTRY.get(f.key), more = F.values !== null && F.type !== "number";
     return { insert: more ? `${f.key}:` : f.key, label: `${f.key}${more ? ":…" : ""}`, words: f.menu.replace(/…$/, ""), note: F.type === "number" ? "a number" : "" };

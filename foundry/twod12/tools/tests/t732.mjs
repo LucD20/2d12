@@ -50,7 +50,7 @@ const scan = (o, at, host = "effect") => {
   if (Array.isArray(o)) return o.forEach(x => scan(x, at, host));
   if (!o || typeof o !== "object") return;
   const t = ["effect", "feature", "talent", "action", "weapon", "armor", "gear", "folk"].includes(o.type) ? o.type : host;
-  if ((Array.isArray(o.rules) && o.rules.some(r => r?.ruleType)) || o.ends || o.zone?.inside) { read++; for (const x of R.itemIssues({ rules: Array.isArray(o.rules) ? o.rules : [], ends: o.ends, ifAppliedAgain: o.ifAppliedAgain, zone: o.zone }, { host: t })) if (!/^rule \d+: an empty when/.test(x)) bad.push(`${at}: ${x}`); }
+  if ((Array.isArray(o.rules) && o.rules.some(r => r?.ruleType)) || o.ends || o.zone?.inside) { read++; for (const x of R.itemIssues({ rules: Array.isArray(o.rules) ? o.rules : [], ends: o.ends, ifAppliedAgain: o.ifAppliedAgain, zone: o.zone, where: o.where }, { host: t })) if (!/^rule \d+: an empty when/.test(x)) bad.push(`${at}: ${x}`); }
   for (const [k, v] of Object.entries(o)) if (v && typeof v === "object" && k !== "regions") scan(v, at, t);   // a scene's Regions are Zones already placed, not items
 };
 for (const f of files) scan(JSON.parse(fs.readFileSync(f, "utf8")), f.href.split("/").at(-1));

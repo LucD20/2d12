@@ -67,13 +67,17 @@ const rxWild = [], rxNoLine = [];
 for (const [key, fn] of Object.entries(RX.TRIGGER_FIELDS)) { const l = X.triggerLineOf(key); if (!l) { rxNoLine.push(key); continue; } for (const p of pathsIn(fn.toString())) if (!l.paths.includes(p)) rxWild.push(`${key}: ${p}`); }
 check("a Reaction: every key on one line, none on two", !rxUnowned.length && !rxStray.length, [...rxUnowned, ...rxStray]);
 check("a Reaction: every control is a line's and writes its paths", !rxNoLine.length && !rxWild.length && X.TRIGGER_LINES.every(l => RX.TRIGGER_FIELDS[l.key]), [...rxNoLine, ...rxWild]);
+// v0.1.FX (H10): and the check accepts one of its terms there: a fact this reader can never meet isn't offered
+const valuesOf = fam => (fam.type === "number" ? [2] : fam.values === null ? [""] : fam.type === "relation" ? fam.only ?? [] : [...X.valuesFor(fam.key).map(v => v[0]), "x", "advance", "evade"]);
+// (a term it has already isn't offered again; a grant with no moment yet takes terms for the moment to come)
+const asked = (fam, issues, was, has = []) => valuesOf(fam).map(v => X.termFor(fam.key, v)).filter(t => !has.includes(t)).some(t => !issues(t).some(i => !was.includes(i) && !/^warning|the grant is made once/.test(i)));
 const rxWrong = [];
 for (const [mk, mm] of Object.entries(R.MOMENT_LIST)) {
   const offered = new Set(X.triggerFamilies({ reactionKind: "trigger", trigger: { moment: mk } }).slots.flatMap(x => x.fams.map(f => f.key)));
   for (const fam of F.REGISTRY.values()) {
     const ok = role => [fam.subject, ...(role ? [role] : [])].every(sub => (F.POINTS[mm.point] ?? []).includes(sub) && !["origin", "cause", "aim"].includes(sub)) && (!fam.points || fam.points.includes(mm.point));
     const reads = !(Array.isArray(fam.points) && !fam.points.length) && (fam.type === "relation" ? (fam.only ?? []).some(ok) : ok(""));
-    if (reads !== offered.has(fam.key)) rxWrong.push(`${mk} ${fam.key}: ${offered.has(fam.key) ? "offered" : "not offered"}`);
+    if ((reads && asked(fam, t => R.triggerIssues({ moment: mk, when: [t] }, { kind: mm.interrupt ? "interrupt" : "trigger" }), R.triggerIssues({ moment: mk }, { kind: mm.interrupt ? "interrupt" : "trigger" }))) !== offered.has(fam.key)) rxWrong.push(`${mk} ${fam.key}: ${offered.has(fam.key) ? "offered" : "not offered"}`);
   }
 }
 check("a Reaction: each moment offers only what it reads", !rxWrong.length, rxWrong.slice(0, 8));
@@ -88,8 +92,9 @@ for (const k of types) for (const l of X.TYPE_LINES[k]) {
   for (const fam of F.REGISTRY.values()) {
     if (Array.isArray(fam.points) && !fam.points.length) { if (offered.has(fam.key)) wrongPair.push(`${k}.${l.key} offers ${fam.key} (no reader yet)`); continue; }
     const subs = fam.type === "relation" ? null : [fam.subject];
-    const reads = subs ? pts.every(p => subs.every(s => (F.POINTS[p] ?? []).includes(s)) && (!fam.points || fam.points.includes(p)))
+    const known = subs ? pts.every(p => subs.every(s => (F.POINTS[p] ?? []).includes(s)) && (!fam.points || fam.points.includes(p)))
       : (fam.only ?? []).some(role => pts.every(p => [fam.subject, role].every(s => (F.POINTS[p] ?? []).includes(s)) && (!fam.points || fam.points.includes(p))));
+    const reads = known && asked(fam, t => R.ruleIssues({ ...r, when: [...(r.when ?? []), t] }, { host: "effect" }), R.ruleIssues(r, { host: "effect" }), r.when);
     if (reads !== offered.has(fam.key)) wrongPair.push(`${k}.${l.key} ${fam.key}: ${offered.has(fam.key) ? "offered" : "not offered"}`);
     pairs[reads ? "offered" : "refused"]++;
   }

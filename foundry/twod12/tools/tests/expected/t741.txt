@@ -1,0 +1,20 @@
+--- why a term doesn't hold: never the opposite
+ok   its targets: its targets don't include the origin
+ok   a release: no release went into it
+ok   the Version that gave it: from a Version of less than 2 AP
+ok   one of several: its targets don't include the origin, they aren't Bloodied and their Escalation is under 2
+ok   no fact has the same words for yes and for no
+--- a comparison under a `not`
+ok   not 2 AP or more: Their Rolls of less than 2 AP: 1 Boon.
+ok   not 2 AP: Their Rolls not of 2 AP: 1 Boon.
+ok   2 AP: +1 bonus to Armor Defense, with an Action of 2 AP.
+ok   not from 2 AP or more: Their Rolls: 1 Boon, from a Version of less than 2 AP.
+--- what gave the Effect, and what deals the damage
+ok   the Tier: Has Resist 1 Fire, given on a Tier 2 or higher and from a Tier 2 or higher.
+ok   the trait: Resist 1 Fire damage from [Spell] Actions, given by a [Spell] Action.
+--- "unless" comes last
+ok   two terms: Their Rolls: 1 Boon, while they wear Heavy armor and unless their Escalation is 2 or more.
+ok   in an `or`: while they wear Heavy armor or unless their Escalation is 2 or more
+--- a `when` that can't be read never breaks the sheet's words
+ok   the sentence, the label and the check
+VERDICT auto-pass (14 ok, 0 failed, 0 for Lucas's eyes)

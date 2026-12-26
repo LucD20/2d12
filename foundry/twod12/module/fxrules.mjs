@@ -9,8 +9,8 @@ import { areaWords, lineCost } from "./linearea.mjs";
 import { bbAmount, bbTag, BB_NAMES } from "./calc.mjs";   // v0.0.780: the name after the amount ("1 Bane (Pressure)")
 import { SUBS as SUB_INK } from "./chatcards.mjs";
 import { SENSE_NEEDS } from "./senseneeds.mjs";
-import { resolve, diceText, valuesOf, formulaWords, numberWords, formulaIssue, diceIssue, cantRead } from "./formula.mjs";
-import { toSlug, slugOf, FactSet, testWhen, causeOf, parseFact, slugTable, slugLabel, termWords as factWords, whyWords, termIssues, termSubjects, distanceW, HOST_SUBJECTS } from "./facts.mjs";
+import { resolve, diceText, valuesOf, formulaWords, numberWords, formulaIssue, diceIssue, cantRead, AREA_NAMES } from "./formula.mjs";
+import { toSlug, slugOf, FactSet, testWhen, causeOf, parseFact, slugTable, slugLabel, termWords as factWords, whyWords, unlessLast, termIssues, whenNames, termSubjects, distanceW, HOST_SUBJECTS } from "./facts.mjs";
 
 const T = () => TWOD12;
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.trunc(Number(n)) || 0));
@@ -55,22 +55,22 @@ export const CORE_BEHAVIORS = {
 };
 /**
  * v0.0.770 (the Effect redesign, stage 7: one list of moments; stage7-proposal.md section 2). Each moment: its reading point (facts.mjs POINTS),
- * whether a Reaction can be an Interrupt at it (before it) or only a Trigger (after it), the roles its event names, its label, and its words as an
+ * whether a Reaction can be an Interrupt at it (before it), `trigger: false` when none is offered after it (v0.1.FX, H6: moment.mjs opens none), the roles its event names, its label, and its words as an
  * Interrupt ("would …") and as a Trigger. A Reaction's trigger ({ moment, when }), an atMoment rule and a grant's moment use this one list (7b).
  */
 export const MOMENT_LIST = {
-  encounterStart: { point: "N", interrupt: false, roles: [], label: "An encounter starts", trig: "an encounter starts" },
-  turnStart: { point: "T", interrupt: false, roles: ["user"], label: "A turn starts", trig: "a creature starts its turn" },
+  encounterStart: { point: "N", interrupt: false, trigger: false, roles: [], label: "An encounter starts", trig: "an encounter starts" },
+  turnStart: { point: "T", interrupt: false, trigger: false, roles: ["user"], label: "A turn starts", trig: "a creature starts its turn" },
   turnEnd: { point: "T", interrupt: false, roles: ["user"], label: "A turn ends", trig: "a creature ends its turn" },
-  actionUse: { point: "U2", interrupt: true, roles: ["user", "target", "action", "weapon"], label: "An Action is used", inter: "a creature would use an Action", trig: "a creature uses an Action" },
+  actionUse: { point: "U2", interrupt: true, trigger: false, roles: ["user", "target", "action", "weapon"], label: "An Action is used", inter: "a creature would use an Action", trig: "a creature uses an Action" },
   actionRoll: { point: "R2", interrupt: false, roles: ["user", "target", "action", "roll", "weapon"], label: "An Action's roll", trig: "an Action's roll gets its Tier" },
   damage: { point: "D", interrupt: true, roles: ["user", "target", "source", "damage"], label: "Damage", inter: "a creature would deal damage", trig: "a creature deals damage" },
   stateChange: { point: "C", interrupt: false, roles: ["user", "target", "source", "damage"], label: "Bloodied, Strained or Down", trig: "a creature becomes Bloodied or Strained, or goes Down" },
   movement: { point: "M", interrupt: true, roles: ["user"], label: "Movement", inter: "a creature would leave a square", trig: "a creature moves" },
   entering: { point: "M", interrupt: true, roles: ["user"], label: "Entering a square", inter: "a creature would enter a square", trig: "a creature enters a square" },
-  forcedMovement: { point: "F", interrupt: true, roles: ["user", "target", "source"], label: "Forced Movement", inter: "a creature would be moved by Forced Movement", trig: "a creature is moved by Forced Movement" },
-  save: { point: "V", interrupt: true, roles: ["user", "target", "source"], label: "A Save", inter: "a creature would make a Save", trig: "a creature makes a Save" },
-  effectGain: { point: "G", interrupt: true, roles: ["user", "target", "source", "applied"], label: "Gaining an Effect", inter: "a creature would gain an Effect", trig: "a creature gains an Effect" }
+  forcedMovement: { point: "F", interrupt: true, trigger: false, roles: ["user", "target", "source"], label: "Forced Movement", inter: "a creature would be moved by Forced Movement", trig: "a creature is moved by Forced Movement" },
+  save: { point: "V", interrupt: true, trigger: false, roles: ["user", "target", "source"], label: "A Save", inter: "a creature would make a Save", trig: "a creature makes a Save" },
+  effectGain: { point: "G", interrupt: true, trigger: false, roles: ["user", "target", "source", "applied"], label: "Gaining an Effect", inter: "a creature would gain an Effect", trig: "a creature gains an Effect" }
 };
 /** v0.0.771 (stage 7b): the moments an atMoment rule can name (the one list; its readers: automation, states, mark, triggers, condrules, actions, blood),
  *  and a grant's. A rule at turnStart, turnEnd, actionUse or damage says whose (`user:is:self`: the bearer's own; ruleIssues asks for it). */
@@ -165,9 +165,11 @@ export function triggerIssues(tr, { kind = "trigger", host = "action", known = n
   if (!m) return [`"${tr.moment}" isn't a moment`];
   const out = [];
   for (const k of Object.keys(tr)) if (k !== "moment" && k !== "when" && k !== "also") out.push(`"${k}" isn't a key of a trigger`);
-  if (kind === "interrupt" && !m.interrupt) out.push(`an Interrupt can't come before "${tr.moment}" (a Trigger only)`);
+  if (!m.interrupt && m.trigger === false) out.push(`nothing opens "${tr.moment}" for a Reaction or a Feature`);   // v0.1.FX (H6)
+  else if (kind === "interrupt" && !m.interrupt) out.push(`an Interrupt can't come before "${tr.moment}" (a Trigger only)`);
+  else if (kind !== "interrupt" && m.trigger === false) out.push(`nothing comes after "${tr.moment}": only an Interrupt, before it`);
   if (Array.isArray(tr.when) && !tr.when.length) out.push("an empty when is never stored");
-  out.push(...whenProblems(tr.when, [m.point], { host, known }));
+  out.push(...whenProblems(tr.when, [m.point], { host, known }), ...neverIssues(tr.when, readersAt("trigger", tr.moment), [m.point]));
   // v0.0.868 (E14, Opportunity Attack: "would leave a square ..., or would use the Stand Action"): `also`, the other moments it may come at, each { moment, when }
   if (tr.also !== undefined) {
     if (!Array.isArray(tr.also) || !tr.also.length) out.push("also is a list of { moment, when } (left out when empty)");
@@ -198,7 +200,7 @@ export function chainIssues(sys, { host = "action" } = {}) {
   if (!chain) { if (Array.isArray(stops) && stops.length) out.push("chainStops without the Chain trait"); return out; }
   if (stops === undefined) out.push("a Chain Action needs what stops it (chainStops; [] for never)");
   else if (!Array.isArray(stops)) out.push("chainStops is a list of terms");
-  else out.push(...whenProblems(stops, ["R2"], { host, where: "chainStops" }));
+  else out.push(...whenProblems(stops, ["R2"], { host, where: "chainStops" }), ...neverIssues(stops, [CHAIN_READS], ["R2"]).map(inPlace("chainStops")));
   if (!has("save") && (sys?.versions ?? []).some(v => v && !v.noTiers)) out.push("a Chain Action's roll must be a chip or a Save (a card roll can't be chained yet)");
   return out;
 }
@@ -748,7 +750,7 @@ function momentTerms(r) {
   // v0.0.879 (E10, Borrowed Pace): "When its origin gains Prone or Hindered" (target:is:origin and the applied:condition terms)
   if (m === "effectGain" && w.includes("target:is:origin")) {
     const conds = [];
-    for (const t of w) { const l = t?.or ? t.or : [t]; if (l.length && l.every(x => famOf(x) === "applied:condition")) { conds.push(...l.map(x => slugLabel("condition", valOf(x)))); out.used.add(t); } }
+    for (const t of w) { const l = listOf(t); if (l.length && l.every(x => famOf(x) === "applied:condition")) { conds.push(...l.map(x => slugLabel("condition", valOf(x)))); out.used.add(t); } }
     out.used.add("target:is:origin");
     out.said = `When its origin gains ${conds.length ? orJoin(conds) : "an Effect"}`; out.label = `Origin gains ${conds.length ? conds.join("/") : "an Effect"}`;
     return out;
@@ -905,7 +907,7 @@ function headAndPayload(head, p, one = false) {   // v0.0.791: one: the head is 
 const nowClauses = (terms, nmz, r = null, ctx = {}) => {
   const changed = r?.moment === "stateChange", resist = ["resistance", "weakness", "immunity"].includes(r?.stat), late = { resist, changed, dealt: changed || resist || r?.moment === "damage", mine: resist || r?.stat === "sizeRank" };
   const l = [...terms.map(t => factWords(t, false, nmz, resist ? late : null)), ...(ctx.left ?? []).map(t => factWords(t, false, nmz, late))].filter(Boolean);
-  return l.length ? `, ${andJoin(l)}` : "";
+  return l.length ? `, ${andJoin(unlessLast(l))}` : "";
 };
 const isTargetIs = (t, role) => t === `target:is:${role}`;
 /** A `rolls` rule from its terms. */
@@ -1422,7 +1424,7 @@ export function masteryPick(r, mark = true) {
 export const TYPES = {
   rolls: {
     heads: ["whoseRolls"],
-    parts: { boonsAndBanes: p("R1", "effects"), empowered: p("R1", "effects"), extraDamage: p("R2", "bonus actionrows"), lessDamage: p("R2", "bonus"), ignores: p("R1", "automation"), raisesOwnCover: p("R1", "automation"), flanksWithAnyAlly: p("R1", "flanking"), ignoresGuard: p("R2", "bonus ccdamage"), showsNote: p("R1", "effects") },
+    parts: { boonsAndBanes: p("R1", "effects"), empowered: p("R1", "effects"), extraDamage: p("R2", "bonus actionrows"), lessDamage: p("R2", "bonus"), ignores: p("R1", "automation"), raisesOwnCover: p("S", "automation"), flanksWithAnyAlly: p("R1", "flanking"), ignoresGuard: p("R2", "bonus ccdamage"), showsNote: p("R1", "effects") },
     keys: { oncePer: "effects bonus", nextRollOnly: "rulequery effects" },
     sentence(r, ctx, { nm, esc0, gc }) {
       const pl = payload(r);
@@ -1816,13 +1818,139 @@ export function rulePoints(rIn) {
   return Object.entries(t.parts).filter(([k]) => r[k] !== undefined).flatMap(([k, v]) => [typeof v.point === "function" ? v.point(r) : v.point].flat().map(point => ({ part: k, point })));
 }
 
+/** The endings, in the order they are listed and offered: [key, "+ Add" words]. A Zone has its own four (no bearer: no Save, no Action of its own). */
+export const ENDS_LIST = [["duration", "After a time"], ["save", "A Save / Shake Off"], ["originBecomes", "Its origin goes Down (or another state)"], ["theyUseAction", "They use an Action"],
+  ["theyRoll", "They roll"], ["theyLeaveSquare", "They leave their square"], ["originStopsThreatening", "Its origin stops threatening them"], ["theyGainHigherGuard", "They gain a higher Guard"], ["originSustains", "Its origin can pay AP to hold it (Sustained)"]];
+export const ZONE_ENDS_LIST = [["duration", "After a time"], ["originBecomes", "Its origin goes Down (or another state)"], ["someoneEndsIt", "Someone ends it with an Action"], ["originPlacesAgain", "Its origin places it again"], ["originSustains", "Its origin can pay AP to hold it (Sustained)"]];
+/** The endings that have a `when` of their own, and the point it is read at (fxrules itemIssues). */
+export const ENDS_WHEN = { theyUseAction: "U2", theyRoll: "R2" };
+
+/* ------------------------------------------------------------------ what each reader can know (v0.1.FX, H10) */
+const OWN_ROLL = ["+source:*", "+roll:save", "+roll:check", "+roll:skill"];   // an Action's own roll: no Save, no Check, and its Action is action:
+const PER_TARGET = ["target:*", "action:targets"];   // an Action's use can have several targets: until a rule says any or all, none is asked
+const ONLY_MOVES = { "action:name": ["advance", "charge"], "action:trait": ["move"], "action:frequency": ["at-will", "round"] }, NO_CARD = ["+action:path", "+action:school", "+action:via", "+action:reaction", "+weapon:property"];
+/**
+ * Each reader of a `when`: `me`, the role the creature with the rule plays there (what is asked of it is `self:`; facts.mjs testFact answers nothing by
+ * the role's name), and `no`, the facts its event never says: a fact, a family, "source:*" (a subject), "+roll:save" (it never holds; its `not` always
+ * does) or "-target:mark" (its `not` never holds). only: the values a family can have there; why: the words of one of them.
+ * t738 runs every term through every reader: a new reader, or a fact it is given, is a line here.
+ */
+const AT_ROLL = { me: "target", no: [...OWN_ROLL, "action:targets"] };
+const ROLL_READS = {
+  theirs: { boonsAndBanes: [], empowered: OWN_ROLL, extraDamage: [...OWN_ROLL, "target:distance"], lessDamage: [...OWN_ROLL, "target:distance"], ignoresGuard: [...OWN_ROLL, "target:distance"],
+    ignores: [...OWN_ROLL, "action:ap"], ignoresConditions: ["source:*"], flanksWithAnyAlly: [...OWN_ROLL, "action:ap"], raisesOwnCover: [], showsNote: { no: ["target:*", "user:is:origin", "user:is:aim", "source:*", "weapon:*", "-action:trait", "action:*", "roll:save", "roll:check", "roll:skill", "roll:critical", "-roll:attribute"], only: { "action:trait": ["body", "mind", "appeal", "instinct"] }, why: { "": 'a note asks only the Attribute ("roll:attribute:body")' } } },
+  againstThem: { boonsAndBanes: ["+source:*", "+roll:save"], extraDamage: [...OWN_ROLL, "user:distance", "user:hears"], ignores: [...OWN_ROLL, "action:ap", "action:targets"] }
+};
+const TAKEN = { me: "target", no: ["user:distance", "user:hears", "source:direct", "self:damaged", "target:becomes"] };
+const STAT_READS = {
+  defense: AT_ROLL, sizeRank: AT_ROLL, steadiness: { me: "target", no: ["action:*", "weapon:*", "roll:*", "source:*"], why: { "": "a Forced Movement doesn't say its Action" } },
+  speed: { me: "user", no: ["action:via"] }, resistance: TAKEN, weakness: TAKEN, immunity: TAKEN
+};
+const CHANGE_READS = {
+  actionLine: { me: "user", no: ["target:*", "user:is:origin", "user:is:aim", "action:targets", ...OWN_ROLL, "roll:attribute"], why: { target: 'its "cardLine" says for which target' } },
+  toll: { me: "user", no: NO_CARD, only: ONLY_MOVES, why: { "": "only the Advance and the Charge pay a toll" } },
+  evadeSquares: { me: "user", no: [...NO_CARD, "action:ap"], only: { "action:name": ["evade"], "action:trait": [], "action:frequency": ["at-will"] }, why: { "": "it is read for the Evade alone" } }
+};
+const POSTS = { me: "user", no: ["user:is:origin", "user:is:aim"] };   // automation.mjs messagesFor, condrules.mjs turnEndDamageOf: the turn is its own, its user isn't asked
+const MARK_DOWN = { no: ["user:*", "source:*", "damage:*", "self:damaged", "-target:mark", "target:bloodied", "target:strained", "target:condition", "target:negative-effect", "target:guard", "target:engaged", "target:material", "target:resists", "target:effect",
+  "target:is", "target:tag", "target:distance", "target:ally", "target:enemy", "target:becomes:bloodied", "target:becomes:strained", "-target:becomes"], why: { "": "only that the creature it marked goes Down is" } };
+const MOMENT_READS = {
+  "turnStart:givesEffect": { me: "user", no: [] }, "turnStart:postsMessage": POSTS, "turnEnd:damage": POSTS,
+  "damage:dealt": { me: "user", no: ["+target:is:self", "target:becomes", "self:damaged"] }, "damage:taken": { me: "target", no: ["+user:is:self", "user:hears", "target:becomes", "self:damaged"] },
+  "stateChange:raisesEscalation": { no: ["user:*", "source:*", "damage:*", "+target:is:self", "-target:mark:marked", "-self:damaged"], why: { user: "who did it isn't asked", "target:is:self": "it is asked when another creature's state changes, never its own" } },
+  "stateChange:postsMessage": MARK_DOWN,
+  "actionUse:givesEffect": { me: "user", no: PER_TARGET, why: { target: 'an Action can have several targets. The moment "actionRoll" asks each one' } },
+  "actionUse:damage": { me: "user", no: PER_TARGET, why: { target: "an Action can have several targets" } },
+  "actionRoll:givesEffect": { me: "user", no: [...OWN_ROLL, "+target:is:self"] }, "actionRoll:raisesEscalation": { me: "target", no: [...OWN_ROLL, "+user:is:self", "user:hears"] },
+  "effectGain:copiesApplied": { no: ["user:*", "source:*", "+target:is:self", "target:distance", "target:ally", "target:enemy"] }
+};
+const ENDING_READS = {
+  theyUseAction: { me: "user", no: ["target:*"], why: { target: 'an Action can have several targets. "action:targets:aim" asks for the one this Effect is aimed at' } },
+  theyRoll: { me: "user", no: ["target:*"], why: { target: 'a roll can have several targets. "action:targets:aim" asks for the one this Effect is aimed at' } }
+};
+const NOT_MINE = { "user:is:self": "a Reaction answers what another creature does" };
+const TRIGGER_READS = { actionUse: { no: ["+user:is:self", "+action:reaction"], why: { ...NOT_MINE, "action:reaction": "a Reaction isn't held for an Interrupt" } }, actionRoll: { no: ["+user:is:self", ...OWN_ROLL], why: NOT_MINE } };
+const CHAIN_READS = { me: "user", no: ["+source:*", "+roll:skill", "target:distance", "target:ally", "target:enemy"] };
+const ROW_READS = { no: ["cause:valued"] };
+const usesUser = { me: "user", no: [] };
+/** The readers of a rule's `when`: [{ at (the part, when it has several), me, no, only, why }]. */
+export function readersOf(rIn) {
+  const r = isObj(rIn) ? rIn : {}, w = Array.isArray(r.when) ? r.when : [];
+  if (r.ruleType === "rolls") {
+    const mine = r.whoseRolls !== "againstThem", list = ROLL_READS[mine ? "theirs" : "againstThem"], parts = Object.keys(ROLL_READS.theirs).filter(k => r[k] !== undefined);
+    if (mine && isObj(r.ignores) && r.ignores.conditions?.length) { parts.push("ignoresConditions"); if (Object.keys(r.ignores).filter(k => !blank(r.ignores[k])).length < 2) parts.splice(parts.indexOf("ignores"), 1); }
+    return parts.map(k => ({ at: parts.length > 1 ? k.replace("Conditions", "") : "", me: mine ? "user" : "target", ...(Array.isArray(list[k] ?? []) ? { no: list[k] ?? [] } : list[k]) }));
+  }
+  if (r.ruleType === "stats") { const x = STAT_READS[r.stat === "defense" && r.defense === "steadiness" ? "steadiness" : r.stat] ?? (["overcastRank", "frequencyUses"].includes(r.stat) ? usesUser : null); return x ? [x] : []; }
+  if (r.ruleType === "changesAction") return [CHANGE_READS[r.what] ?? (r.what === "rollChoice" && r.defense ? { me: "user", no: OWN_ROLL } : usesUser)];
+  if (r.ruleType === "limits") return [usesUser];
+  if (r.ruleType === "actionPoints") return [POSTS];
+  if (!["atMoment", "grants"].includes(r.ruleType) || !r.moment) return [];
+  const does = r.ruleType === "atMoment" ? r.does : r.effect && !r.action ? "givesEffect" : "postsMessage";
+  const x = r.moment === "damage" ? MOMENT_READS[w.includes("target:is:self") ? "damage:taken" : "damage:dealt"] : MOMENT_READS[`${r.moment}:${does}`];
+  return x ? [x] : [];
+}
+/** The readers of an ending's, an area's row's or a trigger's own `when` (where: "ends.theyRoll", "inside.2", "trigger"). */
+export const readersAt = (where, moment = "") => { const [k, n] = String(where).split("."); const x = k === "ends" ? ENDING_READS[n] : k === "trigger" ? TRIGGER_READS[moment] ?? { no: ["+user:is:self"], why: NOT_MINE } : ROW_READS; return x ? [x] : []; };
+/** Can a reader never meet this fact ("+": the fact itself, "-": its `not`)? Its line in the table, or "". */
+const closedBy = (rd, f, side) => {
+  const p = parseFact(f), k = p?.family?.key ?? "", allowed = rd.only?.[k];
+  if (rd.me && p.subject === rd.me && p.property !== "becomes" && (p.property !== "is" || (f === `${rd.me}:is:self` && side === "-"))) return p.property === "is" ? "me:is" : "me";
+  if (allowed && side === "+") return allowed.includes(p.value) ? "" : k;
+  return (rd.no ?? []).find(x => { const s = /^[+-]/.test(x) ? x[0] : "", y = s ? x.slice(1) : x; return (!s || s === side) && (y.endsWith(":*") ? p.subject === y.slice(0, -2) : y === f || y === k); }) ?? "";
+};
+/** Can these readers ask a fact of this family (F, with its role) on this host? The menus offer only those (fxlines.mjs familyReads). */
+export function canAsk(readers, F, role = "", host = "effect") {
+  const f = F.values === null || F.type === "number" ? F.key : `${F.key}:${role || (F.closed ?? ["x"])[0]}`;
+  return !(HOST_ONLY[f] && HOST_ONLY[f][0] !== host) && (readers ?? []).every(rd => (rd.only?.[F.key] ? rd.only[F.key].length > 0 : !closedBy(rd, f, "+")));
+}
+const ROLE_IS = { user: "the user", target: "the target" };
+/** Why a reader never meets a fact, and what to write instead; "" when it can. neg: it stands under a `not`. points: where the rule is read. */
+function neverWhy(rd, f, neg, points) {
+  const by = closedBy(rd, f, neg ? "-" : "+");
+  if (!by) return "";
+  const p = parseFact(f), rest = f.slice(p.subject.length + 1), works = x => { const q = parseFact(x), F = q?.family; return !!F && !points.some(pt => termIssues(F.type === "number" ? { atLeast: [x, 2] } : x, { point: pt }).length) && !closedBy(rd, x, neg ? "-" : "+"); };
+  if (by === "me:is") return `"${f}" always holds here, so its "not" never does`;
+  if (by === "me") {
+    const other = rd.me === "user" ? "target" : "user", say = [works(`self:${rest}`) ? `"self:${rest}"` : "", works(`${other}:${rest}`) ? `"${other}:${rest}" for ${other === "user" ? "who acts" : "the creature it acts on"}` : ""].filter(Boolean);
+    return `"${f}" is never known here: ${ROLE_IS[rd.me]} is the creature with this rule${say.length ? `. Write ${say.join(", or ")}` : ""}`;
+  }
+  const why = rd.why?.[f] ?? rd.why?.[p.subject] ?? rd.why?.[""] ?? "", act = `action:${rest}`;
+  if (/^\+/.test(by) || rd.only?.[by]) return `"${f}" never holds here${why ? `: ${why}` : /^\+roll:/.test(by) ? ": this reads an Action's own roll" : p.subject === "source" && works(act) ? `: write "${act}"` : /:is:self$/.test(f) ? `: ${ROLE_IS[p.subject]} is always another creature` : ""}`;
+  if (/^-/.test(by)) return `not "${f}" never holds here`;
+  return `"${f}" is never known here${why ? `: ${why}` : p.subject === "source" && works(act) ? `: write "${act}"` : p.property === "becomes" ? ': only the moment "stateChange" says it' : ""}`;
+}
+/** A term's facts its readers never meet: { all: the term can never hold, bad: [why] }. Under an `or` the others can still hold. */
+function neverIn(rd, t, points, neg = false) {
+  if (typeof t === "string") { const w = neverWhy(rd, t, neg, points); return { all: !!w, bad: w ? [w] : [] }; }
+  if (!isObj(t)) return { all: false, bad: [] };
+  if (t.not !== undefined) return neverIn(rd, t.not, points, !neg);
+  const list = t.or ?? t.and;
+  if (!Array.isArray(list)) return neverIn(rd, Object.values(t)[0]?.[0], points, neg);
+  const xs = list.map(x => neverIn(rd, x, points, neg)), any = (t.or !== undefined) !== neg;
+  return { all: any ? xs.every(x => x.all) : xs.some(x => x.all), bad: xs.flatMap(x => x.bad) };
+}
+/** An issue said with its place ("chainStops: ..."), a warning's mark kept first. */
+const inPlace = at => x => (at ? x.replace(/^(warning: )?/, (m, w) => `${w ?? ""}${at}: `) : x);
+/** v0.1.FX (H10): a `when`'s terms that no event of these readers can ever meet: the first for each term; a warning when the term can still hold. */
+function neverIssues(when, rds, points) {
+  const out = new Set();
+  for (const t of Array.isArray(when) ? when : []) {
+    if (termIssues(t).length || points.some(pt => termIssues(t, { point: pt }).length)) continue;   // said already
+    for (const rd of rds) { const n = neverIn(rd, t, points); if (n.bad.length) out.add(`${n.all ? "" : "warning: "}${rd.at ? `${rd.at}: ` : ""}${n.bad[0]}`); }
+  }
+  return [...out];
+}
+
 /* ------------------------------------------------------------------ the check (2.5, 2.6: ruleIssues) */
 const OPEN_KNOWN = { "action:name": "name", "self:effect": "effect", "target:effect": "effect", "user:effect": "effect", "origin:effect": "effect", "target:tag": "tag", "user:tag": "tag" };
 const factsIn = (t, out = []) => { if (typeof t === "string") out.push(t); else if (t && typeof t === "object") { if (t.not !== undefined) factsIn(t.not, out); for (const k of ["or", "and"]) if (Array.isArray(t[k])) t[k].forEach(x => factsIn(x, out)); for (const k of ["atLeast", "atMost", "equals"]) if (Array.isArray(t[k])) out.push(t[k][0]); } return out; };
 /** A reading point in words (2.5), for the "split this rule" issue. */
 const POINT_WORDS = { R1: "when a roll is built", R2: "when a roll is resolved", D: "when damage is dealt", C: "when a creature goes Down or Bloodied", U1: "when an Action is chosen", U2: "after an Action", T: "at a turn's start or end", N: "at an encounter's start", A: "when it is applied", S: "all the time (the sheet's numbers, limits, senses)", Z: "on a creature inside an area", M: "when a creature moves", F: "at a Forced Movement", V: "at a Save", G: "when an Effect is applied" };
+/** v0.1.FX (H10): the facts about the item that has the rule (passives.mjs): which item. */
+const HOST_ONLY = { "weapon:is:host": ["weapon", "a weapon's own rule"], "action:chosen:host": ["feature", "a rule of a Feature that chooses on a Rest"] };
 /** The issues of one `when` read at these points. */
-function whenProblems(when, points, { host = "effect", known = null, where = "" } = {}) {
+function whenProblems(when, points, { host = "", known = null, where = "" } = {}) {   // host "": not said, so nothing about it is refused
   const out = [], at = where ? `${where}: ` : "";
   if (when === undefined) return out;
   if (!Array.isArray(when)) return [`${at}its when isn't a list of terms`];
@@ -1830,7 +1958,8 @@ function whenProblems(when, points, { host = "effect", known = null, where = "" 
     const bad = termIssues(t);
     if (bad.length) { out.push(`${at}${bad[0]}`); continue; }
     for (const pt of points) { const b = termIssues(t, { point: pt }); if (b.length) { out.push(`${at}split this rule: ${b[0].replace(/^"(.+)" can't be read here.*$/, `"$1" can't be read ${POINT_WORDS[pt] ?? `at ${pt}`}`)}`); break; } }
-    if (host !== "effect" && host !== "zone" && [...termSubjects(t)].some(s => HOST_SUBJECTS.includes(s))) out.push(`${at}${JSON.stringify(t)} names its origin, its cause or its aim: a ${host} has none`);
+    if (host && host !== "effect" && host !== "zone" && [...termSubjects(t)].some(s => HOST_SUBJECTS.includes(s))) out.push(`${at}${JSON.stringify(t)} names its origin, its cause or its aim: a ${host} has none`);
+    for (const f of factsIn(t)) if (HOST_ONLY[f] && host && HOST_ONLY[f][0] !== host) out.push(`${at}"${f}" is known only in ${HOST_ONLY[f][1]}`);
     for (const f of factsIn(t)) { const s = valOf(f), tb = parseFact(f)?.family?.values === "condition" ? slugTable("condition") : null; if (tb?.size && s && s !== "any" && !tb.toKey.has(s)) out.push(`warning: ${at}nothing answers to "${s}" (${f})${known?.effect?.has(s) ? `: a Condition you made is read as ${f.replace(":condition:", ":effect:")}` : ""}`); }   // v0.1.FX (H12)
     if (known) for (const f of factsIn(t)) { const fam = famOf(f), k = OPEN_KNOWN[fam]; if (k && known[k] && !known[k].has(valOf(f))) out.push(`warning: ${at}nothing answers to "${valOf(f)}" (${f})`); }
   }
@@ -1867,7 +1996,7 @@ function writtenIssues(w, n, at = "", skip = []) {
 }
 const isFormula = v => typeof v === "string" && !!v.trim() && !isNum(v);
 const saysWhy = (k, v, why) => (why ? [`"${k}": ${cantRead(v, why)}`] : []);
-const numIssue = (k, v) => (isFormula(v) ? saysWhy(k, v, formulaIssue(v)) : []), dieIssue = (k, v, marks) => (isFormula(v) ? saysWhy(k, v, diceIssue(v, marks)) : []);
+const numIssue = (k, v) => (isFormula(v) ? saysWhy(k, v, formulaIssue(v)) : []), dieIssue = (k, v, marks, names) => (isFormula(v) ? saysWhy(k, v, diceIssue(v, marks, names)) : []);
 /** The formulas of a rule that can't be read: each counts as 0, or fails the roll. Each is read the way its own reader reads it. */
 function formulaIssues(r) {
   const out = [], a = r.amount;
@@ -1885,14 +2014,15 @@ const offWhile = (t, no = false) => (typeof t === "string" ? (no || famOf(t).end
   : t.or || t.and ? (t.or ?? t.and).flatMap(x => offWhile(x, no)) : (t.equals || (no ? t.atLeast : t.atMost) || []).slice(0, 1));
 /**
  * v0.1.FX: a row that gives its origin an Effect only while the origin lacks what the Effect may bring ("while its origin has no Fire Resistance", and
- * the Effect is Fire Resistance): given, the row stops; taken away, it holds again, about four times a second. A fact an Effect can't change is no issue
+ * the Effect is Fire Resistance): given, the row stops; taken away, it holds again; the third time it is left off and the GM told (util.mjs givesInTurn).
+ * A fact an Effect can't change is no issue
  * (Bloodied, Engaged); an Effect or a condition of another name isn't either. when: the row's own (origin:…), or its Aura's (self:…).
  */
 function selfOffIssue(row, when, subject) {
   if (row?.row !== "givesEffect" || !row.alsoOrigin || !Array.isArray(when)) return [];
   const own = slugOf(row.effect?.name ?? "");
   const f = when.flatMap(t => offWhile(t)).find(x => { const m = new RegExp(`^${subject}:(effect|condition|resists|material|guard|negative-effect)(?::(.+))?$`).exec(x); return m && (!["effect", "condition"].includes(m[1]) || m[2] === "any" || m[2] === own); });
-  return f ? [`warning: it asks "${f}" and gives its origin ${row.effect?.name || "an Effect"}: if that changes the answer, it goes on and off without end. Leave its origin out, or ask something else`] : [];
+  return f ? [`warning: it asks "${f}" and gives its origin ${row.effect?.name || "an Effect"}: if that changes the answer, it is given and taken away in turn, then left off. Leave its origin out, or ask something else`] : [];
 }
 /** The issues of a row of an Aura or a Zone (list: all its rows; i: its place). at: how it is named ("row 2", or "" where its line shows it); auraWhen: its Aura's `when`. */
 function rowIssues(list, i, ctx, at, auraWhen = null) {
@@ -1901,17 +2031,43 @@ function rowIssues(list, i, ctx, at, auraWhen = null) {
   const isHt = x => x?.row === "hazardousTerrain", said = [...selfOffIssue(row, row.when, "origin"), ...selfOffIssue(row, auraWhen, "self")].slice(0, 1).map(x => x.replace(/^warning: /, `warning: ${pre}`));
   // areafx.mjs withRows: an area has one Hazard row, the first that works (a term about who placed it can choose between two; one about the creature can't)
   if (isHt(row) && list.slice(0, i).some(x => isHt(x) && (x.when ?? []).every(aboutTarget))) said.push(`${pre}only the first Hazardous Terrain row works: put this damage in it, or make another ${ctx.zone ? "Zone" : "Aura rule"}`);
-  const dice = ["heals", "gainsGuard"].includes(row.row) ? dieIssue("amount", row.amount) : (Array.isArray(row.damage) ? row.damage : []).flatMap(d => dieIssue("dice", d?.dice));
-  return [...writtenIssues(row, normRow(structuredClone(row)), at), ...dice.map(x => `${pre}${x}`), ...said, ...whenProblems(row.when, ["Z"], { ...ctx, host: "zone", where: at })];
+  const die = (k, v) => dieIssue(k, v, [], AREA_NAMES).map(x => (diceIssue(v) ? x : `${x}: an area reads @origin. and @target.`));   // v0.1.FX (H10)
+  const dice = ["heals", "gainsGuard"].includes(row.row) ? die("amount", row.amount) : (Array.isArray(row.damage) ? row.damage : []).flatMap(d => die("dice", d?.dice));
+  return [...writtenIssues(row, normRow(structuredClone(row)), at), ...dice.map(x => `${pre}${x}`), ...said, ...whenProblems(row.when, ["Z"], { ...ctx, host: "zone", where: at }), ...neverIssues(row.when, [ROW_READS], ["Z"]).map(inPlace(at))];
 }
 /** What a host is called in a message; "" for an Effect. */
 const HOST_W = { feature: "Feature", talent: "Talent", action: "Action", weapon: "weapon", armor: "armor", gear: "Gear", folk: "Folk" };
 const HAS_ACTIONS = ["feature", "talent", "weapon"];   // the items with a list of Actions they give (system.actions)
+const ONE_SIDE = ["empowered", "lessDamage", "ignoresGuard", "raisesOwnCover", "flanksWithAnyAlly"];   // read on the bearer's own Rolls alone (effects.mjs damageSteps, bonus.mjs, automation.mjs, flanking.mjs)
+const ONCE_ROUND = ["boonsAndBanes", "extraDamage", "lessDamage"], SPENDS = ["boonsAndBanes", "empowered", "extraDamage"];   // the parts that keep a "once a round" stamp; those whose use spends a "next Roll only"
+/** v0.1.FX (H10, R18): a `rolls` part nobody reads on that side, and a limit no part of the rule counts. */
+function rollIssues(r) {
+  if (r.ruleType !== "rolls") return [];
+  const out = [], mine = r.whoseRolls !== "againstThem", parts = Object.keys(TYPES.rolls.parts).filter(k => !blank(r[k]) || (k === "empowered" && isObj(r[k]))), ig = isObj(r.ignores) ? Object.keys(r.ignores).filter(k => !blank(r.ignores[k])) : [], said = l => l.map(k => `"${k}"`).join(" and ");
+  if (!mine) for (const k of parts) if (ONE_SIDE.includes(k)) out.push(`"${k}" is read only on the Rolls they make`);
+  if (!mine && ig.some(k => k !== "oneCoverLevel")) out.push('ignores: on Rolls against them only "oneCoverLevel" is read');
+  const loose = l => parts.filter(k => !l.includes(k));
+  if (r.oncePer === "round" && loose(ONCE_ROUND).length) out.push(`${loose(ONCE_ROUND).length < parts.length ? "warning: " : ""}"oncePer" isn't read for ${said(loose(ONCE_ROUND))}`);
+  if (r.nextRollOnly && parts.length && loose(SPENDS).length === parts.length) out.push(`nothing spends "nextRollOnly" with ${said(parts)} alone`);
+  return out;
+}
+const DOES_ALL = new Set(Object.values(MOMENT_PAIRS).flat());
+/** v0.1.FX (M7, M3a, R15, C19): a moment that never does what its rule says (MOMENT_PAIRS; automation.mjs messagesFor; triggers.mjs matchingTriggers). */
+function momentIssues(r) {
+  const out = [], ok = MOMENT_PAIRS[r.moment] ?? [], marks = whenNames(r.when ?? [], "target:mark");
+  if (r.ruleType === "atMoment" && ok.length && DOES_ALL.has(r.does) && !ok.includes(r.does)) return [`nothing happens at ${r.moment} with "${r.does}" (there: ${ok.join(", ")})`];
+  if (r.ruleType === "grants" && r.moment) {
+    if (r.effect && !r.action && r.moment === "stateChange") return ["an Effect is never given at stateChange: only an Action or a message is"];
+    if (!r.effect && r.moment === "damage") return ["only an Effect is given at damage"];
+  }
+  if (r.moment === "stateChange" && (r.does === "postsMessage" || r.ruleType === "grants") && !marks) out.push('it is asked only when the creature it marked goes Down: its when says which mark ("target:mark:marked")');
+  return out;
+}
 /**
  * v0.1.FX: a rule written right that does nothing where it is (R4, R13, R22, R27, R29, H4), each with what to do instead.
  * Read once, when an Effect is applied (effects.mjs createEffect): a grant with no moment, but "offer" (rulequery.mjs offeredActions), a Guard, a light.
  */
-function idleIssues(r, host) {
+function idleIssues(r, host, rung = false) {
   const out = [], on = HOST_W[host] ?? "", fromEffect = w => out.push(`${w} from an Effect: put this rule on an Effect the ${on} gives`), when = Array.isArray(r.when) && r.when.length > 0;
   if (r.ruleType === "grants" && !r.moment && (r.effect || r.action) && r.actionAs !== "offer") {
     if (!on) { if (when) out.push("its \"when\" isn't read: the grant is made once, when the Effect is applied"); }
@@ -1922,18 +2078,24 @@ function idleIssues(r, host) {
   }
   if (r.ruleType === "stats" && r.stat === "guard" && on) fromEffect("Guard comes");
   if (r.ruleType === "senses" && r.light && on) fromEffect("Light comes");
+  if (r.ruleType === "atMoment" && r.moment === "turnEnd" && r.does === "damage" && on) fromEffect("Damage at a turn's end comes");   // condrules.mjs turnEndDamageOf
+  if (r.ruleType === "coreBehavior" && r.behavior === "exhaustedSleep" && on) fromEffect("This behavior comes");   // data.mjs exhaustedNowOf
+  if (r.ruleType === "limits" && (r.cantReactToOrigin || !blank(r.movement)) && on) out.push(`a ${on} has no origin: put this rule on an Effect the ${on} gives`);
   if (r.ruleType === "stats" && isFormula(r.amount)) {
     if (r.stat === "attributes" && !formulaIssue(r.amount) && !resolve(r.amount, { value: 2 }, { missing: "fail" }).ok) out.push(`"amount": "${r.amount}" can't be read here: an Attribute's change is a number or @value`);   // attrmods.mjs
     if (r.stat === "overcastRank" && !formulaIssue(r.amount)) out.push(`"amount": "${r.amount}" can't be read here: a change of Overcast Rank is a number`);   // rulequery.mjs overcastRanks
   }
-  if (r.ruleType === "changesAction" && r.what === "apCost" && !when) out.push("it changes no Action until it says which: add a term (\"action:name:charge\", \"action:trait:spell\")");   // hooks.mjs effectiveAp: never every Action
+  if (r.ruleType === "actionPoints" && r.how === "losesNow") { if (on) fromEffect("AP lost now come"); else if (when) out.push("its \"when\" isn't read: the AP are lost once, when the Effect is applied"); }   // conditions.mjs dazeOnApply
+  out.push(...rollIssues(r), ...momentIssues(r));
+  if (r.ruleType === "changesAction" && ["apCost", "actionText"].includes(r.what) && !when && !rung) out.push("it changes no Action until it says which: add a term (\"action:name:charge\", \"action:trait:spell\")");   // hooks.mjs effectiveAp: never every Action; an Escalation Passive's rule has its rung for a term (passives.mjs)
   if (r.ruleType === "changesAction" && r.what === "actionLine" && Number(r.extraDice) > 0 && r.cardLine !== "strainedBefore") out.push(`"extraDice" works only on the line for a target ${TARGET_STATES.strainedBefore}`);   // actions.mjs strainedExtraD
   return out;
 }
 /**
  * The issues of a rule, [] when it has none (2.5, 2.6): an unknown type, a missing head, a key its type doesn't have, an invalid term, a term one of
  * its parts can't read at its point ("split this rule"), a `when` that can never hold, a term naming its origin on a passive host, a slug nothing
- * answers to (a warning: "warning: …"). ctx: host (the item type: effect, feature, action...), known ({ name, effect, tag }: Sets of slugs).
+ * answers to (a warning: "warning: …"). ctx: host (the item type: effect, feature, action...), known ({ name, effect, tag }: Sets of slugs), rung (the
+ * item is an Escalation Passive: each of its rules is read with its rung for a term).
  */
 export function ruleIssues(rIn, ctx = {}) {
   const out = [];
@@ -1948,7 +2110,7 @@ export function ruleIssues(rIn, ctx = {}) {
   if (rIn.ruleType === "stats" && rIn.stat !== "immunity" && rIn.stat !== "frequencyUses" && rIn.stat !== "attributes" && rIn.stat !== "material" && rIn.stat !== "coverGiven" && rIn.amount === undefined) out.push("its amount isn't written");
   const allowed = new Set(["id", "ruleType", "when", ...heads, ...Object.keys(t.parts), ...Object.keys(t.keys)]);
   for (const k of Object.keys(rIn)) if (!allowed.has(k)) out.push(`"${k}" isn't a key of ${rIn.ruleType}`);
-  out.push(...writtenIssues(rIn, normRule(rIn), "", ["inside", ...Object.keys(rIn).filter(k => !allowed.has(k))]), ...formulaIssues(rIn), ...idleIssues(rIn, ctx.host));   // v0.1.FX (C3, H12, R4)
+  out.push(...writtenIssues(rIn, normRule(rIn), "", ["inside", ...Object.keys(rIn).filter(k => !allowed.has(k))]), ...formulaIssues(rIn), ...idleIssues(rIn, ctx.host, !!ctx.rung));   // v0.1.FX (C3, H12, R4)
   if (rIn.ruleType === "senses" && !blank(rIn.givesSense?.needs) && !(rIn.givesSense.needs in SENSE_NEEDS)) out.push(`givesSense: "needs": ${written(rIn.givesSense.needs)} isn't a value here (${Object.keys(SENSE_NEEDS).join(", ")}): it perceives nothing`);
   if (Array.isArray(rIn.when) && !rIn.when.length) out.push("an empty when is never stored");
   if (rIn.ruleType === "limits" && rIn.ignoresDrawbacks !== undefined) {   // v0.0.772 (P2, X1)
@@ -1963,7 +2125,7 @@ export function ruleIssues(rIn, ctx = {}) {
   // v0.1.FX (M4): what another creature gains is put on with a value, never raised in place (effects.mjs applyEffects)
   if (["atMoment", "grants"].includes(rIn.ruleType) && (rIn.moment === "damage" || rIn.givesTo === "target") && rIn.effectValue?.how === "raiseBy") out.push("nothing raises the value another creature has: its effectValue says raiseTo, not raiseBy");
   const pts = [...new Set(rulePoints(rIn).map(x => x.point).filter(Boolean))];
-  out.push(...whenProblems(rIn.when, pts, ctx));
+  out.push(...whenProblems(rIn.when, pts, ctx), ...neverIssues(rIn.when, readersOf(rIn), pts));
   if (rIn.ruleType === "aura") (Array.isArray(rIn.inside) ? rIn.inside : []).forEach((_, i, all) => out.push(...rowIssues(all, i, ctx, `row ${i + 1}`, rIn.when)));
   return out;
 }
@@ -1973,6 +2135,7 @@ export function ruleIssues(rIn, ctx = {}) {
  * "zone:2" (one row). v0.1.FX: the sheet shows each where it is (fxsheet.mjs, fxreaction.mjs); itemIssues says them as text.
  */
 export function itemIssueList(sys, ctx = {}) {
+  ctx = { ...ctx, rung: ctx.rung ?? !!sys?.escalationPassive };
   const out = [], add = (at, list) => { for (const text of list) out.push({ at, text }); };
   (Array.isArray(sys?.rules) ? sys.rules : []).forEach((r, i) => add(`rule:${i}`, ruleIssues(r, ctx)));
   // v0.0.771 (stage 7b): a Reaction's trigger ({ moment, when }), who it is used on, what it does to the damage it holds
@@ -1991,9 +2154,12 @@ export function itemIssueList(sys, ctx = {}) {
   }
   if (sys?.heldEffects && !HELD_EFFECTS[sys.heldEffects]) add("heldEffects", [`"heldEffects": "${sys.heldEffects}" isn't a value here`]);
   const e = isObj(sys?.ends) ? sys.ends : {}, en = normEnds(e);
-  for (const [k, v] of Object.entries(e)) add(`ends:${k}`, isObj(v) && en[k] ? writtenIssues(v, en[k]) : writtenIssues({ [k]: v }, en));   // v0.1.FX (C3)
-  if (isObj(e.theyUseAction)) add("ends:theyUseAction", whenProblems(e.theyUseAction.when, ["U2"], ctx));
-  if (isObj(e.theyRoll)) add("ends:theyRoll", whenProblems(e.theyRoll.when, ["R2"], ctx));
+  const onMap = sys?.where === "onMap", able = (onMap ? ZONE_ENDS_LIST : ENDS_LIST).map(([k]) => k);
+  for (const [k, v] of Object.entries(e)) {
+    if (en[k] !== undefined && !able.includes(k)) { add(`ends:${k}`, [onMap ? "nothing ends an Effect on the map this way: no creature has it" : "only an Effect on the map ends this way"]); continue; }   // v0.1.FX (M7)
+    add(`ends:${k}`, isObj(v) && en[k] ? writtenIssues(v, en[k]) : writtenIssues({ [k]: v }, en));   // v0.1.FX (C3)
+    if (ENDS_WHEN[k] && isObj(v)) add(`ends:${k}`, [...whenProblems(v.when, [ENDS_WHEN[k]], ctx), ...neverIssues(v.when, readersAt(`ends.${k}`), [ENDS_WHEN[k]])]);
+  }
   if (isObj(sys?.ifAppliedAgain)) add("again", writtenIssues(sys.ifAppliedAgain, normIfAppliedAgain(sys.ifAppliedAgain)));
   if (isObj(sys?.zone)) {
     add("zone", [...writtenIssues(sys.zone, normZone(sys.zone), "", ["inside"]), ...numIssue("size", sys.zone.size)]);

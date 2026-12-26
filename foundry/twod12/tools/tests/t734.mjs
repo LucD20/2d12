@@ -62,6 +62,25 @@ said("while its origin is Bloodied", aura(row(["origin:bloodied"])), "effect", 0
 said("while its origin has Fire Resistance", aura(row(["origin:resists:fire"])), "effect", 0);
 said("while its origin has no other Effect", aura(row([{ not: "origin:effect:cold-ward" }])), "effect", 0);
 
+console.log("--- 6b. a changed AP cost on an Escalation Passive: its rung is its term (passives.mjs), so it works and nothing is said");
+{ const ap = { ruleType: "changesAction", what: "apCost", toAp: 0 }, list = sys => R.itemIssueList(sys, { host: "feature" }).map(x => x.text);
+  check("on a Feature: said", list({ rules: [ap] }).length === 1, list({ rules: [ap] }));
+  check("on an Escalation Passive: nothing", !list({ rules: [ap], escalationPassive: true, escalationRung: 2 }).length, list({ rules: [ap], escalationPassive: true, escalationRung: 2 }));
+  const tab = rung => S.fxTabHtml({ host: "feature", name: "HB", rules: R.normRules([ap]), raw: [ap], sel: "p1", names: {}, rung });
+  check("the sheet: said on a Feature, not on an Escalation Passive", /changes no Action/.test(tab(false)) && !/changes no Action/.test(tab(true))); }
+
+console.log("--- 6c. where the target is the creature with the rule, a property of the target is never known (facts.mjs testFact, 2.4)");
+for (const [l, mk] of [["a Resistance", w => ({ ruleType: "stats", stat: "resistance", subtype: "Fi", amount: 5, when: w })], ["a Defense", w => ({ ruleType: "stats", stat: "defense", defense: "armor", amount: 1, countsAs: "bonus", when: w })],
+  ["a Size Rank", w => ({ ruleType: "stats", stat: "sizeRank", amount: 1, when: w })], ["Rolls against them", w => ({ ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { boons: 1, banes: 0 }, when: w })]]) {
+  said(`${l}: if the target is Undead`, mk(["target:tag:undead"]), "effect");
+  said(`${l}: the same under an "or" (a warning)`, mk([{ or: ["target:tag:undead", "self:bloodied"] }]), "effect");
+  said(`${l}: who it is`, mk([{ not: "target:is:origin" }]), "effect", 0);
+  said(`${l}: asked of itself, of who acts`, mk(["self:bloodied", "user:tag:undead"]), "effect", 0);
+}
+said("their own Rolls: the target is another creature", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1, banes: 0 }, when: ["target:tag:undead"] }, "effect", 0);
+said("their own Rolls: the user is the creature with the rule", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1, banes: 0 }, when: ["user:tag:undead"] }, "effect");
+said("their own Rolls: who the user is", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1, banes: 0 }, when: ["user:is:origin"] }, "effect", 0);
+
 console.log("--- 7. nothing left of the old hooks");
 const src = f => fs.readFileSync(new URL(`../../module/${f}.mjs`, import.meta.url), "utf8");
 check("no reader of h.hook", !/h\?*\.hook\b/.test(src("actions")) && !/"bloodiedBefore"\)\)/.test(src("cardmodel")));

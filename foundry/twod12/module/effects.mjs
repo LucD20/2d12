@@ -2,7 +2,7 @@ import { turnEnder } from "./turnend.mjs";   // v0.0.984: whose turn ended
 import { allEffects } from "./passives.mjs";
 import { effectOff } from "./escalation.mjs";
 import { rollFacts, againstFacts, forTarget, testRule, ruleHolds, hasTerms, namesOf } from "./rulequery.mjs";   // v0.0.750 (the Effect redesign, stage 5): the readers on the stored `when`
-import { numberOf, rulesOfType, appliesOf, shadowed, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, shortName, flagOf, effectValue, effectNumbers, effectOriginActor, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
+import { numberOf, formulaScope, rulesOfType, appliesOf, shadowed, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, shortName, flagOf, effectValue, effectNumbers, effectOriginActor, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
 import { openEffectSheet } from "./fxopen.mjs";
 import { bumpExhausted, isExhaustedFx, exhaustedClick, heldModifiers } from "./sleep.mjs";
 import { hoverOf, perFrame, deleteEffects, unset, esc, condPicHtml } from "./util.mjs";   // v0.0.361: perFrame
@@ -11,7 +11,8 @@ import { combatantOf } from "./combat.mjs";
 import { onceKey, onceBlocked, ignoredBy, ignoreHolds } from "./automation.mjs";
 import { bbCount, bbKey, bbAmount, BB_NAMES, saveTurned } from "./calc.mjs";
 import { bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
-import { diceAvg, normRule, normEnds, normIfAppliedAgain, evalFormula, refValues, capValue, givenValue, grantedValue, chosenBlock, replaceWhole, endsSentence, sentence, plainText, whyNotWords, whenText } from "./fxrules.mjs";
+import { diceAvg, normRule, normEnds, normIfAppliedAgain, capValue, givenValue, grantedValue, chosenBlock, replaceWhole, endsSentence, sentence, plainText, whyNotWords, whenText } from "./fxrules.mjs";
+import { diceText } from "./formula.mjs";
 import { toSlug, slugOf, termClass } from "./facts.mjs";   // v0.0.426: Lingering keeps the higher average
 import { damageGuardEffects, higherGuardEndedIds } from "./guard.mjs";
 const SOCKET = "system.twod12";
@@ -255,7 +256,7 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
   for (const { r, e, i, naWhy, used } of dropped) out.push(lineOf(r, e, i, { match: false, naWhy, ...(used ? { used } : {}), dropped: true, predicate: "", text: ruleText(r, e), where: "on you", lasts: lastsOf(e) }));
   // Effects on the target that change rolls made against it (Prone, Vulnerable, etc.)
   for (const t of targetActors) {
-    const fAg = againstFacts(t, actor, traits, { ap });
+    const fAg = againstFacts(t, actor, traits, { ap, targets: tUuids });
     for (const { rule: r, effect: e, index: i, inactive, why } of rulesOfType(t, "rolls", { target: actor, withInactive: withDropped })) {
       const bb = r.boonsAndBanes;
       if (r.whoseRolls !== "againstThem" || !bb || !(bb.boons || bb.banes || bb.favored || bb.doomed)) continue;
@@ -478,7 +479,7 @@ export function gainView(item, over = null, extra = {}) {
   const rounds = inside || d?.until === "endOfEncounter" || (!d && ends.save) ? 99 : d?.until === "rounds" || d?.until === "fading" ? Math.max(1, Number(d.rounds) || 1) : 1;
   const slug = slugOf(item?.system?.slug || shortName(item?.name ?? "")), given = givenValue(s, over?.value), value = given ?? true;
   const cond = s.isCondition ? toSlug("condition", slug) : "";
-  return { name: given !== undefined ? `${item.name} ${given}` : item?.name ?? "", condition: c => (cond && c === cond ? value : false), effect: e => e === slug, rounds };
+  return { name: given !== undefined ? `${item.name} ${given}` : item?.name ?? "", condition: c => (cond && (c === cond || c === "any") ? value : false), effect: e => e === slug, rounds };
 }
 /** v0.0.772: the Interrupts of effectGain on these Effects (Push Through), before any is put on; the indices of those that aren't put on. */
 async function askGain(actor, list, origin) {
@@ -602,16 +603,16 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
     } else {
       let oActor = actor;
       if (origin?.actorUuid) { try { const d = fromUuidSync?.(origin.actorUuid); oActor = d?.documentName === "Actor" ? d : (d?.actor ?? actor); } catch (e) { /* use actor */ } }
-      const rawF = String(guardRule.amount ?? "0"), fCtx = { origin: refValues(oActor), target: refValues(actor) };
+      const rawF = String(guardRule.amount ?? "0"), names = { actor, origin: oActor, value: value ?? 1, cause: causeFrom(origin) };   // v0.1.FX (H5): the same names with dice and without
       if (/d\d+/i.test(rawF)) {
-        const ev = evalFormula(rawF, fCtx, { dice: true });
+        const ev = diceText(rawF, formulaScope(names));
         if (ev.ok && String(ev.value).trim()) {
           const { bookRoll } = await import("./explode.mjs");
           const r = await bookRoll(String(ev.value)).evaluate();
           guardLeft = Math.max(0, Math.floor(Number(r.total) || 0));
         } else guardLeft = 0;
       } else {
-        guardLeft = Math.max(0, Math.floor(numberOf(rawF, { actor, origin: oActor, value: value ?? 1, round: "none" })));
+        guardLeft = Math.max(0, Math.floor(numberOf(rawF, { ...names, round: "none" })));
       }
     }
   }

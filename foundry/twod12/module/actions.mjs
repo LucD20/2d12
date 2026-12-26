@@ -56,7 +56,7 @@ import { setupFor } from "./setup.mjs";
 import { coverBetween, coverWhy } from "./cover.mjs";
 import { whoKnows } from "./spellknow.mjs";   // v0.0.979: who knows the spell (the GM's fold on its card)
 import { reactionsOffWhy, useBlockedWhy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered
-import { hasCore, rulesOfType, shortName, useFacts, ruleHolds, momentFacts, itemIdMarks, weaponMarks } from "./rulequery.mjs";
+import { hasCore, rulesOfType, shortName, useFactsOf, ruleHolds, momentFacts, itemIdMarks, weaponMarks } from "./rulequery.mjs";
 import { consumeGrant, attachGrantCard, withGrantLine } from "./freeuse.mjs";
 import { zoneOf } from "./zone.mjs";   // v0.0.261 (Consecrated Ground): the zone a Version's effects describe goes on the placed area
 import { updateOdds, applyTalentMods, tierLines, liveAvg } from "./preview.mjs";
@@ -166,7 +166,7 @@ export function isOutOfTurn(actor) {
 export function talentModsFor(actor, item) {
   let f = null;
   return rulesOfType(actor, "changesAction")
-    .filter(({ rule: r, effect: e }) => r.what === "actionText" && (r.when ?? []).length && ruleHolds(r, f ??= useFacts(actor, item.system?.traits ?? [], { name: actionSlugOf(item), basicKey: item.getFlag?.("twod12", "basic") ?? "" }), e, ["roll", "target"]))
+    .filter(({ rule: r, effect: e }) => r.what === "actionText" && (r.when ?? []).length && ruleHolds(r, f ??= useFactsOf(actor, item), e, ["roll", "target"]))
     .map(({ rule: r, effect: e }) => ({ when: (r.when ?? []).some(t => t?.not === "self:own-turn") ? "outOfTurn" : "always", critical: r.criticalText || "", effects: r.effectsText || "", talent: e.name }));
 }
 
@@ -703,9 +703,9 @@ export async function useAction(actor, item, opts = {}) {
   const reqTarget = [...game.user.targets][0] ?? null, reqUser = actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null;
   const reqOpts = { skipHands: true };   // hands: checked above
   // v0.0.772 (P2, C5): the Speed for this use (a rule or a switch that names the Action: "Bulky doesn't apply when they Charge")
-  { const { speedFor } = await import("./speedmods.mjs"), { useFacts } = await import("./rulequery.mjs"); reqOpts.speed = speedFor(actor, useFacts(actor, it.traits ?? [], { basicKey: basicKey ?? "", name: actionSlugOf(item) })); }
+  { const { speedFor } = await import("./speedmods.mjs"); reqOpts.speed = speedFor(actor, useFactsOf(actor, item, { basicKey })); }
   if (reqTarget && reqUser) reqOpts.distance = squaresBetween(reqUser, reqTarget);   // Haul: "at least 2 squares away"
-  if (reqTarget?.actor) { const { sizeRankAgainst } = await import("./rulequery.mjs"); reqOpts.targetSize = sizeRankAgainst(reqTarget.actor, actor, [...(it.traits ?? [])], { basicKey: basicKey ?? "", name: item.name }); }   // v0.0.793 (P4): Foot Combat Harness
+  if (reqTarget?.actor) { const { sizeRankAgainst } = await import("./rulequery.mjs"); reqOpts.targetSize = sizeRankAgainst(reqTarget.actor, actor, [...(it.traits ?? [])], { basicKey: basicKey ?? "", item }); }   // v0.0.793 (P4): Foot Combat Harness
   const reqProblem = requirementProblem(it, actor, reqTarget?.actor ?? null, reqOpts);
   if ((reqProblem) && warnOnly(`${actor.name} can't use ${item.name}: it ${reqProblem}.`)) return;
   // v0.0.857 (the Picks, Raven's Beak): "The target is <Condition>": asked of the targeted creature through the facts (target:condition:<id>); only warns
@@ -1437,7 +1437,7 @@ export async function useAction(actor, item, opts = {}) {
       const tActors = heldToks.map(t => t.actor).filter(Boolean), mtraits = rollTraits(rollUse, src, actionSlugOf(item));
       const idsNow = () => new Set(modifierList(actor, mtraits, tActors, null, { ap: version.ap }).filter(m => m.match).map(m => String(m.id)));
       const before = idsNow();
-      await M.useMoment(actor, item, { heldTargets, use: { version, traits: mtraits, ap: version.ap, paid: apCost, moved: movesUser(useTraits, version, basicKey), weapon: it.traits.has("weapon") ? previewWeapon : null } });   // v0.1.FX (C8): what this use is
+      await M.useMoment(actor, item, { heldTargets, use: { version, traits: mtraits, ap: version.ap, paid: apCost, moved: movesUser(useTraits, version, basicKey), released: Number(bloodPv?.release) > 0, weapon: it.traits.has("weapon") ? previewWeapon : null } });   // v0.1.FX (C8): what this use is
       const gained = [...idsNow()].filter(id => !before.has(id) && !(data.fx ?? []).includes(id));
       if (gained.length) data.fx = [...(data.fx ?? []), ...gained];
     } catch (e) { console.warn("twod12 | the would-use moment", e); }
@@ -1580,7 +1580,8 @@ export async function useAction(actor, item, opts = {}) {
   const targetActorUuids = targetObjs.map(t => t?.actor?.uuid ?? t?.document?.actor?.uuid ?? "").filter(Boolean);
   // An effect whose Bonus Damage was unticked stays (it wasn't used).
   { const kept = new Set(); for (const t of [1, 2, 3]) for (const b of collectBonuses(actor, rt, t, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, targets: rolledAt, mod: src.mod })) if (bonusOff.has(bonusKey(b))) kept.add(b.effectId);
-    await expireOnUse(actor, rollTraits(rollUse, src, actionSlugOf(item)), kept, { rolled: !!(chk || mres), targetUuids: targetActorUuids, use: true }); }
+    const rolled = !!(chk || mres), used = { item, version, paid: apCost, reaction: !!(it.reaction || opts.asReaction), released: Number(bloodPv?.release) > 0, moved: movesUser(useTraits, version, basicKey), weapon: it.traits.has("weapon") ? previewWeapon : null, ...(rolled ? { tier, crit: mres ? mres.some(r => r.chk.crit) : !!chk.crit } : {}) };   // v0.1.FX (H10): what this use is, for "when they use an Action of 2 AP or more"
+    await expireOnUse(actor, rollTraits(rollUse, src, actionSlugOf(item)), kept, { rolled, targetUuids: targetActorUuids, use: true, ...used }); }
   const targets = targetObjs.map(t => ({ uuid: t.document?.uuid ?? t.uuid, name: t.name, disposition: t.document?.disposition ?? t.disposition }));   // v0.0.250: the side, for the Apply buttons
   // v0.0.731 (Lucas on v0.0.729: "I dont think 'target: you' actions should have a target", "Tumble is always targeting the user instead of the
   // target"): a card on its user names no target (its user isn't listed as one, no Retarget)

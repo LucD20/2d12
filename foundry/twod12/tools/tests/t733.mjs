@@ -16,7 +16,7 @@ const count = html => (html.match(/class="fl-issue/g) ?? []).length;
 const tab = o => S.fxTabHtml({ host: "effect", name: "HB Snare", rules: [], ends: {}, ifAppliedAgain: {}, ...o });
 
 console.log("--- 1. Ends and \"If it's applied again\"");
-const ends = { duration: { until: "rounds", rounds: 2 }, save: { attribute: "bod", dc: 13 }, theyRoll: { when: ["action:trait:spell", "action:tier"] }, untilRest: true, theyUseAction: { when: ["user:condition:chillz"] } };
+const ends = { duration: { until: "rounds", rounds: 2 }, save: { attribute: "bod", dc: 13 }, theyRoll: { when: ["action:trait:spell", "action:tier"] }, untilRest: true, theyUseAction: { when: ["self:condition:chillz"] } };
 const a = tab({ ends, ifAppliedAgain: { stacking: "add" } });
 for (const x of seen(a).filter(x => !/^Rules/.test(x))) console.log(x);
 check("each once, under its ending's line", count(a) === 5, count(a));

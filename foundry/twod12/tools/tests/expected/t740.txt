@@ -1,0 +1,122 @@
+--- 1. a moment and what it does (M7): each pair nothing runs, and every pair that runs
+ok   turnEnd gives an Effect
+       nothing happens at turnEnd with "givesEffect" (there: damage)
+ok   turnStart deals damage
+       nothing happens at turnStart with "damage" (there: givesEffect, postsMessage)
+ok   turnStart, givesEffect: nothing
+ok   turnStart, postsMessage: nothing
+ok   turnEnd, damage: nothing
+ok   encounterStart, givesEffect: nothing
+ok   encounterStart, postsMessage: nothing
+ok   damage, givesEffect: nothing
+ok   stateChange, raisesEscalation: nothing
+ok   stateChange, postsMessage: nothing
+ok   actionUse, givesEffect: nothing
+ok   actionUse, damage: nothing
+ok   actionRoll, raisesEscalation: nothing
+ok   actionRoll, givesEffect: nothing
+ok   effectGain, copiesApplied: nothing
+--- 2. a grant at a moment (M3a)
+ok   an Effect at a state change
+       an Effect is never given at stateChange: only an Action or a message is
+ok   an Action at damage
+       only an Effect is given at damage
+ok   the Uses of an Action at the start of a turn: nothing
+ok   an Effect at damage: nothing
+ok   the editor: with an Effect no state change, with an Action no damage; the one chosen stays
+--- 3. a Reaction's or a Feature's moment nothing opens (H6)
+ok   trigger at turnStart
+       nothing opens "turnStart" for a Reaction or a Feature
+ok   trigger at encounterStart
+       nothing opens "encounterStart" for a Reaction or a Feature
+ok   interrupt at turnStart
+       nothing opens "turnStart" for a Reaction or a Feature
+ok   interrupt at turnEnd
+       an Interrupt can't come before "turnEnd" (a Trigger only)
+ok   trigger at save
+       nothing comes after "save": only an Interrupt, before it
+ok   trigger at forcedMovement
+       nothing comes after "forcedMovement": only an Interrupt, before it
+ok   trigger at effectGain
+       nothing comes after "effectGain": only an Interrupt, before it
+ok   trigger at actionUse
+       nothing comes after "actionUse": only an Interrupt, before it
+ok   trigger at turnEnd: nothing
+ok   trigger at damage: nothing
+ok   interrupt at damage: nothing
+ok   interrupt at movement: nothing
+ok   trigger at movement: nothing
+ok   trigger at actionRoll: nothing
+ok   interrupt at actionUse: nothing
+ok   interrupt at save: nothing
+ok   interrupt at effectGain: nothing
+ok   trigger at stateChange: nothing
+ok   the editor's list leaves the two out; one already chosen stays
+--- 4. a state change (H18, R15, C19): which mark, and only that it goes Down
+ok   a message with no mark
+       it is asked only when the creature it marked goes Down: its when says which mark ("target:mark:marked")
+ok   a message when the marked creature becomes Bloodied
+       "target:becomes:bloodied" is never known here: only that the creature it marked goes Down is
+ok   a message by who did it
+       "user:ally" is never known here: only that the creature it marked goes Down is
+ok   a message when the marked creature goes Down: nothing
+ok   their Escalation rises when they themselves go Down
+       "target:is:self" never holds here: it is asked when another creature's state changes, never its own
+ok   their Escalation rises when an enemy within 5 goes Down: nothing
+--- 5. "once" and "the next roll" where nothing counts them (R18)
+ok   once a turn, at damage
+       nothing reads "once" at damage
+ok   Empowered once a round
+       "oncePer" isn't read for "empowered"
+ok   a Boon and Empowered once a round: a warning
+       warning: "oncePer" isn't read for "empowered"
+ok   ignores Low cover on the next roll
+       nothing spends "nextRollOnly" with "ignores" alone
+ok   a toll once an encounter
+       "oncePer": "encounter" isn't read here
+ok   a Boon once a round: nothing
+ok   less damage once a round: nothing
+ok   Empowered on the next roll: nothing
+ok   an Effect once a turn, after an Action: nothing
+ok   the editor: a toll's "once" is a turn's only
+--- 6. a part of a `rolls` rule nobody reads on that side
+ok   rolls against them are Empowered
+       "empowered" is read only on the Rolls they make
+ok   rolls against them ignore Low cover
+       ignores: on Rolls against them only "oneCoverLevel" is read
+ok   rolls against them count its Cover one level lower: nothing
+--- 7. a `when` nobody reads, and AP lost from a passive
+ok   AP lost now, with a when
+       its "when" isn't read: the AP are lost once, when the Effect is applied
+ok   AP lost now, on a Feature
+       AP lost now come from an Effect: put this rule on an Effect the Feature gives
+ok   AP lost now: nothing
+ok   damage at a turn's end, on a Feature
+       Damage at a turn's end comes from an Effect: put this rule on an Effect the Feature gives
+ok   damage at a turn's end, on an Effect: nothing
+ok   can't move away from its origin, on a Feature
+       a Feature has no origin: put this rule on an Effect the Feature gives
+ok   the same, on an Effect: nothing
+ok   a limit about its origin, on a Talent
+       a Talent has no origin: put this rule on an Effect the Talent gives
+ok   a limit about its origin, on an Effect: nothing
+ok   an Action's text changed, no Action named
+       it changes no Action until it says which: add a term ("action:name:charge", "action:trait:spell")
+--- 8. a fact about the item with the rule: on that item only
+ok   with this weapon, on an Effect
+       "weapon:is:host" is known only in a weapon's own rule
+ok   with this weapon, on a weapon: nothing
+ok   with the chosen Talent, on a Talent
+       "action:chosen:host" is known only in a rule of a Feature that chooses on a Rest
+ok   with the chosen Talent, on a Feature: nothing
+--- 9. an ending its host never reads
+ok   a Save, on the map: ending save: nothing ends an Effect on the map this way: no creature has it
+ok   placed again, on a creature: ending originPlacesAgain: only an Effect on the map ends this way
+ok   a Save, on a creature: nothing
+ok   placed again, on the map: nothing
+--- 10. "+ Only when…" leaves out what its reader never knows
+ok   after an Action: no target
+ok   a Resistance: who acts, not the target (it is the target)
+ok   a toll: no Path, no Reaction; the Action's name
+ok   with this weapon: on a weapon only
+VERDICT auto-pass (80 ok, 0 failed, 0 for Lucas's eyes)

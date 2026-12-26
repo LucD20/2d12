@@ -2,7 +2,7 @@
 // Queries rules via rulequery.mjs (changesAction: apCost, actionLine, evadeSquares) and keeps turn/move state tracking.
 import { actionSlugOf, termSubjects, toSlug, toKey } from "./facts.mjs";
 import { TWOD12 } from "./config.mjs";   // v0.0.771 (P1, C8 + C9): the name rules know an Action by
-import { effectEnds, effectRules, rulesOfType, turnNowKey, useFactsOf, basicActionOf, ruleHolds, numberOf, shortName, rollFacts, forTarget } from "./rulequery.mjs";
+import { effectEnds, effectRules, rulesOfType, turnNowKey, useFactsOf, basicActionOf, ruleHolds, numberOf, shortName, forTarget } from "./rulequery.mjs";
 import { rollSource, signatureInstead, signatureChoiceKey, listedDefenses, rollTraits } from "./rollsource.mjs";
 import { onceKey, afterOnceBlocked } from "./automation.mjs";
 /** v0.0.750 (stage 5): the card line a Basic Action line rule writes into (its `cardLine` key, decision 3). */
@@ -27,14 +27,16 @@ export function startSurgeOf(actor, base) {
 /** v0.0.873 (E12, Brutish Grip; Lucas, 2026-12-19, "Yes"): the Modifiers this Action may roll instead of its own, from the `changesAction`
  *  rollChoice rules its use answers (["signature"] or []). */
 export const rollChoicesFor = (actor, item) => [...new Set(useRules(actor, item, "rollChoice").filter(x => !x.rule.defense).map(x => x.rule.modifier || "signature"))];
+/** v0.1.FX (H10): the facts of this Action's own roll against these creatures, from the Action itself (useFactsOf). */
+const ownRoll = (actor, item, targets) => { const it = item?.system ?? {}; return useFactsOf(actor, item, { roll: true, traits: rollTraits(it.traits ?? [], rollSource(actor?.system ?? {}, it), actionSlugOf(item), it.ranks ?? ""), targets: targets.map(t => t?.uuid).filter(Boolean) }); };
 /** v0.0.939 (book, Chapter 19, the Weaponmaster's Basic Attack: "Bloodied: You may roll against the target's Instinct DC instead of its Armor
  *  Defense"): the other Defenses this Action may roll against, from its rollChoice rules with a `defense`, when they hold for every one of these
  *  creatures (their state before the roll). ["instinct"] or []; no creature: none. */
 export function rollAgainstFor(actor, item, targets = []) {
-  const list = (targets ?? []).filter(Boolean), it = item?.system ?? {};
+  const list = (targets ?? []).filter(Boolean);
   if (!list.length) return [];
   let f = null;
-  const facts = () => (f ??= rollFacts(actor, rollTraits(it.traits ?? [], rollSource(actor?.system ?? {}, it), actionSlugOf(item), it.ranks ?? "")));
+  const facts = () => (f ??= ownRoll(actor, item, list));
   return [...new Set(rulesOfType(actor, "changesAction").filter(({ rule: r, effect: e }) => r.what === "rollChoice" && r.defense && r.defense !== "lowest" && list.every(t => ruleHolds(r, forTarget(facts(), t), e, ["roll", "target"]))).map(x => x.rule.defense))];
 }
 /** v0.0.976 (Lucas: "Add lowest Defense"; Quick Study): does this Action roll against this creature's lowest Defense (a rollChoice rule with `lowest`)? */
@@ -42,7 +44,7 @@ export function rollsLowest(actor, item, target) {
   if (!target) return false;
   const rules = rulesOfType(actor, "changesAction").filter(({ rule: r }) => r.what === "rollChoice" && r.defense === "lowest");
   if (!rules.length) return false;
-  const it = item?.system ?? {}, f = forTarget(rollFacts(actor, rollTraits(it.traits ?? [], rollSource(actor?.system ?? {}, it), actionSlugOf(item), it.ranks ?? "")), target);
+  const f = forTarget(ownRoll(actor, item, [target]), target);
   return rules.some(({ rule: r, effect: e }) => ruleHolds(r, f, e, ["roll", "target"]));
 }
 /** The key of that choice on its Roll button ("defense:instinct"). */

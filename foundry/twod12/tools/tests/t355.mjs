@@ -31,7 +31,7 @@ console.log("--- 4. Sentences & labels across the ten types");
 const names = { FX1: "Blessed", FX2: "Consecrated", FX3: "Hindered", ACT1: "Weapon Attack" };
 const samples = [
   D("rolls", { when: ["action:trait:strike", "action:name:weapon-attack", "self:bloodied"], boonsAndBanes: { favored: true }, ignores: { conditions: ["daunted", "frightened"] } }),
-  D("stats", { stat: "defense", defense: "steadiness", amount: 2, countsAs: "increase", when: ["target:tag:giant"] }),
+  D("stats", { stat: "defense", defense: "steadiness", amount: 2, countsAs: "increase", when: ["user:tag:giant"] }),
   D("stats", { stat: "speed", amount: -1, timesValue: true, minimum: 1, countsAs: "increase" }),
   D("stats", { stat: "frequencyUses", frequency: "round" }),
   D("actionPoints", { how: "moreAtTurnStart", amount: 1, timesValue: true }),

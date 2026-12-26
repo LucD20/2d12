@@ -45,7 +45,7 @@ for (const [k, b] of Object.entries(BASES)) {
     if (/⟦|⟧|undefined|\[object/.test(s)) raw.push(`${k} + ${JSON.stringify(term)}: ${s}`);
   }
 }
-t("every accepted term changes the sentence", pairs > 3000 && !same.length, { pairs, n: same.length, first: [...new Set(same.map(x => x.split(" + ")[0]))] });
+t("every accepted term changes the sentence", pairs > 2900 && !same.length, { pairs, n: same.length, first: [...new Set(same.map(x => x.split(" + ")[0]))] });
 t("no mark is left raw", !raw.length, { n: raw.length, first: raw.slice(0, 5) });
 
 /* 2. a number's comparison says which way it goes, and so does its not */

@@ -5,7 +5,7 @@
 // A Signature Action uses Armor or Ward by the Modifier it rolls. An Action that faces none of these has DC 13.
 // Defense bonuses (v0.0.778, the new Stacking; book, Chapter 2): bonuses and penalties from different effects add up (the same effect counts once:
 // rulequery.mjs sameOnce), a name to +2 and -2, the whole to 4 either way (fxrules.mjs bonusTotal); an increase is part of the value, outside the limits.
-import { rulesOfType, shortName, numberOf, againstFacts, ruleHolds, hasTerms } from "./rulequery.mjs";
+import { rulesOfType, shortName, numberOf, againstFacts, againstUse, ruleHolds, hasTerms } from "./rulequery.mjs";
 import { bonusTotal } from "./fxrules.mjs";
 import { TWOD12 } from "./config.mjs";
 /** The actor an effect came from (its origin), or null. */
@@ -29,7 +29,7 @@ export function actionTags(item) {
  * Sources: `stats` rules of stat defense (every host: Features, Effects, equipment...). A bonus for "all" counts for every Defense.
  * v0.0.778 (the new Stacking): `bonus` rules add up through bonusTotal (a name to 2, the whole to 4; a last part says what a limit took);
  * `increase` rules (No armor's -2: part of the Armor Defense) add outside it.
- * opts.baseOnly: only the creature's base (Features and always-on passives), for the sheet's green and red. opts.user: who rolls, when known.
+ * opts.baseOnly: only the creature's base (Features and always-on passives), for the sheet's green and red. opts.user: who rolls, opts.item: the Action, when known.
  */
 export const defenseBonus = (actor, kind, tags, opts = {}) => ruleParts(actor, d => d === kind || d === "every", tags, opts);
 /** The `stats` rules of the Defenses `counts` accepts, as sumParts gives them (v0.1.FX: one loop for a Defense and Steadiness). */
@@ -39,7 +39,7 @@ function ruleParts(actor, counts, tags, opts) {
   for (const { rule: r, effect: e } of rulesOfType(actor, "stats", { baseOnly: opts.baseOnly })) {
     if (r.stat !== "defense" || !counts(r.defense)) continue;
     // v0.0.750 (stage 5): the roll's and its user's terms, over the roll against this creature (opts.user: who rolls, or who moves it, when known)
-    if (hasTerms(r, ["roll", "target"]) && !ruleHolds(r, f ??= againstFacts(actor, opts.user ?? null, tags ?? new Set()), e, ["roll", "target"])) continue;
+    if (hasTerms(r, ["roll", "target"]) && !ruleHolds(r, f ??= opts.item ? againstUse(actor, opts.user ?? null, opts.item, { traits: tags }) : againstFacts(actor, opts.user ?? null, tags ?? new Set()), e, ["roll", "target"])) continue;
     const mult = r.timesValue ? Math.max(1, Number(e.getFlag?.("twod12", "value")) || 1) : 1;
     const bonus = numberOf(r.amount, { actor, effect: e }) * mult;
     if (!bonus) continue;
@@ -117,7 +117,7 @@ export function computeDC(item, targetActor, rolledAttr = "", src = null, user =
       dc = TWOD12.defenseBase + value; bits = [`${TWOD12.defenseBase}`, `${sign(value)} (${what})`];
     }
   }
-  const bonus = defenseBonus(targetActor, def.type === "vs" ? def.key : def.type, tags, { user });
+  const bonus = defenseBonus(targetActor, def.type === "vs" ? def.key : def.type, tags, { user, item });
   dc += bonus.total;
   for (const p of bonus.parts) bits.push(`${sign(p.bonus)} ${p.name}`);
   // v0.0.648 (the roll dialog, option D, step 4): the parts as a list too, the Effects' apart (the dialog's Defense group draws them; they add up to dc)

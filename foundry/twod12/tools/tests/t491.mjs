@@ -72,9 +72,9 @@ console.log("pure match:", B.actionEndHolds(R.normEnds({ theyUseAction: true }),
 console.log("--- the callers");
 const ac = src("module/actions.mjs"), mv = src("module/move.mjs"), inl = src("module/inline.mjs"), cb = src("module/combat.mjs"), sh = src("module/fxsheet.mjs");
 const iEnd = (ac.includes("const newAction = !(opts.grant || opts.free);") ? ac.indexOf("if (newAction) { try { await endArmed(actor); }") : -1), iHold = ac.indexOf("await M.useMoment(actor, item,");
-console.log("a new Action ends the armed ones before the would-use moment:", iEnd > 0 && iEnd < iHold, "| its use arms:", ac.includes("targetUuids: targetActorUuids, use: true })"));
-console.log("a new Advance:", mv.includes("if (spent && !useEvade) { newMoveAction(c.id); endArmed(c.actor).catch(() => {}); }"), "| a move's use:", mv.includes('expireOnUse(c.actor, new Set(["move"]), new Set(), { use: true })'));
-console.log("the turn's end:", cb.includes('const { endArmed } = await import("./bonus.mjs"); await endArmed(a);'), "| Saves pass __save:", (inl.match(/expireOnUse\(actor, new Set\(\[[^\n]*?"__save"/g) ?? []).length);
+console.log("a new Action ends the armed ones before the would-use moment:", iEnd > 0 && iEnd < iHold, "| its use arms:", ac.includes("targetUuids: targetActorUuids, use: true, ...used })"));
+console.log("a new Advance:", mv.includes("if (spent && !useEvade) { newMoveAction(c.id); endArmed(c.actor).catch(() => {}); }"), "| a move's use:", mv.includes('expireOnUse(c.actor, new Set(["move"]), new Set(), { use: true, ...dragUse(c.actor, spent ? 1 : 0) })'));
+console.log("the turn's end:", cb.includes('const { endArmed } = await import("./bonus.mjs"); await endArmed(a);'), "| Saves pass __save:", (inl.match(/expireOnUse\(actor, (?:new Set\(\["__save"|chipTraits\("ShakeOff"|rollTr,)/g) ?? []).length);
 console.log("the sheet's switch:", sh.includes('"ends.theyUseAction.lastsThroughIt"'));
 const pk0 = JSON.parse(fs.readFileSync(ROOT + "packs/_source/effects/never-the-same-way-twice.effect.json", "utf8")), pk = { system: { ends: R.normEnds(pk0.system.ends) } };   // v0.0.738: stored sparse
 console.log("the compendium Effect:", JSON.stringify(pk.system.ends.theyUseAction), "| time:", pk.system.ends.duration?.until);

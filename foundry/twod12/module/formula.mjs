@@ -140,9 +140,9 @@ const DICE_FUNCS = ["floor", "ceil"];   // the functions that may hold dice: the
 /**
  * A damage formula ("1d6 + @origin.pow", "2d6!", "(@value)d4 + max(1, @self.body)"): each name, function and has( ) becomes its number (resolve, with
  * the same scope) and the dice stay, for the roller. A known name with no value, or of a creature the reader doesn't give, is 0. marks: the marks its
- * reader replaces ([Mod], [W], [D], [Boons]: bonus.mjs) stay as they are; without it they are no damage formula. Returns { ok, value (the text), error }.
+ * reader replaces ([Mod], [W], [D], [Boons]: bonus.mjs) stay as they are; without it they are no damage formula. missing: as resolve's. Returns { ok, value (the text), error }.
  */
-export function diceText(text, scope = {}, { marks = false } = {}) {
+export function diceText(text, scope = {}, { marks = false, missing = "zero" } = {}) {
   const src = String(text ?? "").trim();
   if (!src) return { ok: true, value: "", error: "" };
   const sc = { ...scope, origin: scope?.origin ?? {}, target: scope?.target ?? {} }, no = error => ({ ok: false, value: "0", error });
@@ -157,11 +157,11 @@ export function diceText(text, scope = {}, { marks = false } = {}) {
     const open = /^\s*\(/.test(rest.slice(piece.length)) ? src.indexOf("(", i) : -1, close = open < 0 ? -1 : closing(src, open);
     if (close >= 0 && (name === "has" || Object.hasOwn(FUNCS, name))) piece = src.slice(i, close + 1);
     if (name !== "has" && DICE_RE.test(piece)) {   // floor(1d6 / 2): the dice stay in it
-      const inner = DICE_FUNCS.includes(name) ? diceText(src.slice(open + 1, close), scope, { marks }) : no("not a damage formula");
+      const inner = DICE_FUNCS.includes(name) ? diceText(src.slice(open + 1, close), scope, { marks, missing }) : no("not a damage formula");
       if (!inner.ok) return inner;
       out += `${name}(${inner.value})`;
     } else {
-      const v = resolve(piece, name.startsWith("@self") ? { ...sc, self: scope?.self ?? {} } : sc);
+      const v = resolve(piece, name.startsWith("@self") ? { ...sc, self: scope?.self ?? {} } : sc, { missing });
       if (!v.ok) return no(/^[a-z]/.test(name) && !Object.hasOwn(FUNCS, name) && name !== "has" && !NAME_KEYS.includes(name) ? "not a damage formula" : v.error);
       out += v.value;
     }
@@ -175,20 +175,23 @@ export function diceText(text, scope = {}, { marks = false } = {}) {
 
 /* ------------------------------------------------------------------ is it written right? (v0.1.FX: C3, H12; fxrules.mjs ruleIssues, facts.mjs termIssues) */
 const ANY = Object.fromEntries(NAME_KEYS.map((k, i) => [k, 3 + i])), ANY_SCOPE = { self: ANY, origin: ANY, target: ANY, value: 2, cause: { tier: 2, ap: 2 }, has: () => true };
+/** The names an area's row reads (areafx.mjs: heals, Guard, a Hazard's damage): of who made it and of who is inside, nothing else. */
+export const AREA_NAMES = { origin: ANY, target: ANY };
 /** What is wrong with a formula's writing ("unknown name pwo"), "" when it reads: every name has a value here, so only the writing is judged. */
-export function formulaIssue(text) {
-  const r = resolve(text, ANY_SCOPE, { missing: "fail" });
+export function formulaIssue(text, names = ANY_SCOPE) {
+  const r = resolve(text, names, { missing: "fail" });
   return r.ok || r.error === "not a number" ? "" : r.error;
 }
 /** The words of a formula that can't be read: `"2 +" can't be read`, `"@self.pwo" can't be read (unknown name pwo)`; "" when why is "". */
 export const cantRead = (text, why) => (why ? `"${text}" can't be read${/doesn't read as/.test(why) ? "" : ` (${why})`}` : "");
-/** The same for damage dice. marks: what its reader fills in first ("mod" [Mod], "boons" [Boons], "d" [D]; bonus.mjs), and the names with a value there. */
-export function diceIssue(text, marks = []) {
+/** The same for damage dice. marks: what its reader fills in first ("mod" [Mod], "boons" [Boons], "d" [D]; bonus.mjs), and the names with a value there.
+ *  names: what its reader knows (AREA_NAMES), when that isn't every name. */
+export function diceIssue(text, marks = [], names = ANY_SCOPE) {
   let s = String(text ?? "");
   for (const m of marks) s = m === "d" ? s.replace(/\d*\s*\[d\]/gi, "1d6") : s.replace(new RegExp(`\\[${m}\\]`, "gi"), "2");
   if (marks.length) s = s.replace(/@value\b|@cause\.(?:tier|ap)\b/gi, "2");
-  const r = diceText(s, ANY_SCOPE);
-  return r.ok ? formulaIssue(r.value.replace(/(?:\d+|(\)))?\s*d\s*\d+!?/gi, (m, p) => (p ? ")" : "2"))) : r.error;
+  const r = diceText(s, names, { missing: "fail" });
+  return r.ok ? formulaIssue(r.value.replace(/(?:\d+|(\)))?\s*d\s*\d+!?/gi, (m, p) => (p ? ")" : "2")), names) : r.error;
 }
 
 /* ------------------------------------------------------------------ a formula in words (v0.1.FX: moved from fxrules.mjs) */

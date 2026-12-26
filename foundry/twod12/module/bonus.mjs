@@ -2,7 +2,7 @@
 
 import { hoverOf, deleteEffects } from "./util.mjs";
 import { onceKey, onceBlocked, markOnce, markSpent } from "./automation.mjs";
-import { rulesOfType, effectEnds, shortName, flagOf, rollFacts, againstFacts, forTarget, testRule, ruleHolds, hostFacts, namesOf, diceOf } from "./rulequery.mjs";
+import { rulesOfType, effectEnds, shortName, flagOf, rollFacts, useFactsOf, againstFacts, forTarget, testRule, ruleHolds, hostFacts, namesOf, diceOf } from "./rulequery.mjs";
 import { whyNotWords } from "./fxrules.mjs";
 import { testWhen } from "./facts.mjs";   // v0.0.750 (the Effect redesign, stage 5): the readers on the stored `when`
 
@@ -113,7 +113,7 @@ export function collectLessDamage(actor, traits, roll = {}) {
     if (!ruleHolds(r, facts ??= damageRollFacts(actor, traits, roll), e, ["roll", "target"])) continue;
     const once = r.oncePer === "round" ? onceKey(e, "l", i) : "";
     if (once && onceBlocked(actor, once) && !roll.kept?.includes(once)) continue;
-    out.push({ effect: shortName(e.name), dice: r.lessDamage.dice, ...(once ? { once } : {}) });
+    out.push({ effect: shortName(e.name), dice: diceOf(r.lessDamage.dice, { actor, effect: e }), ...(once ? { once } : {}) });
   }
   return out;
 }
@@ -221,14 +221,15 @@ export const withChosen = (r, chosen = []) => [...(r?.bonuses ?? []), ...(r?.hel
  * Save or a Check; an Ends "they use an Action" with no filter ("any Action") is met only by one. v0.0.736 (Lucas, Never the Same Way Twice):
  * an Ends with `after` lasts through that Action: the first match arms it (flags.twod12.ends.action.armed) instead, and endArmed deletes it
  * once that Action is over (its user starts another Action; its turn ending is its time Ends).
+ * v0.1.FX (H10): used: what the use is, as useFactsOf reads it ({ item, version, paid, reaction, weapon... }), and its roll's tier and crit.
  */
-export async function expireOnUse(actor, traits, keep = new Set(), { rolled = false, targetUuids = null, use = false } = {}) {
+export async function expireOnUse(actor, traits, keep = new Set(), { rolled = false, targetUuids = null, use = false, ...used } = {}) {
   const arm = [];
   let facts = null;   // v0.0.747: the use's facts, built once; each ending on its stored `when` (actionEndHolds)
   const gone = [...actor.effects].filter(e => !keep.has(e.id)).filter(e => {
     const en = effectEnds(e);
     if (!en.theyUseAction && !en.theyRoll) return false;
-    facts ??= rollFacts(actor, traits, { targets: targetUuids });
+    facts ??= endFacts(actor, traits, { ...used, targets: targetUuids });
     if (!actionEndHolds(en, facts, { rolled, use }, e)) return false;
     const u = en.theyUseAction;
     if (u && typeof u === "object" && u.lastsThroughIt && !en.theyRoll) { if (!u.inProgress) arm.push(e); return false; }
@@ -253,11 +254,14 @@ export function actionEndHolds(en, facts, { rolled = false, use = false } = {}, 
   if (r && typeof r === "object" && rolled && holds(r.when ?? [])) return true;
   return false;
 }
-/** v0.0.943: the ids of the Effects that one use of an Action with these traits ends (at once, or once it is over): they count for that use alone. */
-export function endedByUse(actor, traits) {
+/** The facts an ending is asked over: the whole of the Action when the caller has it (useFactsOf), else its traits (a Save, a Check). */
+const endFacts = (actor, traits, { item = null, ...o }) => (item ? useFactsOf(actor, item, { ...o, traits, roll: true }) : rollFacts(actor, traits, o));
+/** v0.0.943: the ids of the Effects that one use of an Action with these traits ends (at once, or once it is over): they count for that use alone.
+ *  used (v0.1.FX): what the use is, as expireOnUse's. */
+export function endedByUse(actor, traits, used = {}) {
   const mine = [...(actor?.effects ?? [])].filter(e => effectEnds(e).theyUseAction);
   if (!mine.length) return new Set();
-  const facts = rollFacts(actor, traits, {});
+  const facts = endFacts(actor, traits, used);
   return new Set(mine.filter(e => actionEndHolds({ theyUseAction: effectEnds(e).theyUseAction }, facts, { use: true }, e)).map(e => e.id));
 }
 /** v0.0.736: the start of a creature's new Action: its armed Effects (an Ends with `after` whose Action was used) end; how many. */

@@ -1,5 +1,5 @@
 --- the moments
-forcedMovement: {"point":"F","interrupt":true,"roles":["user","target","source"],"label":"Forced Movement","inter":"a creature would be moved by Forced Movement","trig":"a creature is moved by Forced Movement"} | save: {"point":"V","interrupt":true,"roles":["user","target","source"],"label":"A Save","inter":"a creature would make a Save","trig":"a creature makes a Save"}
+forcedMovement: {"point":"F","interrupt":true,"trigger":false,"roles":["user","target","source"],"label":"Forced Movement","inter":"a creature would be moved by Forced Movement","trig":"a creature is moved by Forced Movement"} | save: {"point":"V","interrupt":true,"trigger":false,"roles":["user","target","source"],"label":"A Save","inter":"a creature would make a Save","trig":"a creature makes a Save"}
 used on: You and each ally
 --- a Forced Movement: Rooted Line
 Durgan pushed by the Ogre: offered Rooted Line (Durgan); blocked none
