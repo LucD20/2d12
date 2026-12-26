@@ -17,6 +17,9 @@ import { damageGuardEffects, higherGuardEndedIds } from "./guard.mjs";
 const SOCKET = "system.twod12";
 const F = "twod12";
 let appliedSeq = 0;
+/** v0.1.FX (the Effects review): when an Effect is put on, for "only N at a time" (rulequery.mjs enforceExclusivity): the server's time, the same for
+ *  every client and after a reload; appliedSeq, this client's own count, orders those of one moment. */
+const appliedNow = () => ({ appliedAt: globalThis.game?.time?.serverTime ?? Date.now(), appliedSeq: ++appliedSeq });
 
 export const durationText = d => (d?.until === "endOfTurn" ? "EoT" : d?.until === "fading" ? "Fading" : (d?.until === "rounds" ? `${d.rounds} round${d.rounds === 1 ? "" : "s"}` : ""));
 
@@ -599,7 +602,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
       slotInit, originSlot: origin?.slot ?? null,
       originCombatantId: origin?.combatantId ?? "", anchorSlot: origin?.anchorSlot ?? null, anchorCombatantId: origin?.anchorCombatantId ?? "", appliedRound: origin?.round ?? null, appliedTurn: origin?.turn ?? null,
       rules, ends, ifAppliedAgain: again, ...(grants.length ? { grants } : {}), spent: [], hover, description: s.description ?? "", source: sourceCopy,
-      lightBackup, fromEscalation: !!origin?.escalation, appliedSeq: ++appliedSeq,
+      lightBackup, fromEscalation: !!origin?.escalation, ...appliedNow(),
       cause: causeFrom(origin),   // v0.0.742 (the Effects engine, Stage 6; v0.0.750: was context): what gave it, for its rules (cause:* facts, @cause.k)
       ...(srcNameOf(origin?.srcName) ? { srcName: srcNameOf(origin.srcName) } : {}),   // v0.0.621 (the Effect dock's hover card, "From Orc Shaman · Hex"): the Action that gave it
       ...(origin?.actorUuid && Number.isFinite(origin?.mod) ? { actionDc: 11 + origin.mod } : isImmob ? { actionDc: TWOD12.baseDC } : {})   // v0.1.0: on every Effect an Action gave, not only Immobilized (Rouse rolls against it)
@@ -669,7 +672,7 @@ export async function grantGuardEffect(actor, value, { name = "Guard", img = "ic
   const sourceCopy = { rules, ends, ifAppliedAgain: {}, description: "", hoverText: hover, autoHover: hover, hasValue: false, isCondition: false, appliedToUser: false, where: "onCreature", zone: {}, automation: "gold", automationNote: "" };
   if (keep) {
     await keep.update({ name: String(name || "Guard"), img, origin: originUuid ?? keep.origin ?? null, [`flags.${F}`]: { guardSource: srcKey, guardLeft: val, guardMax: val, duration: d, remaining: d.rounds,
-      rules, ends, hover, source: sourceCopy, spent: [], appliedSeq: ++appliedSeq } });
+      rules, ends, hover, source: sourceCopy, spent: [], ...appliedNow() } });
     await expireHigherGuard(actor, val, { excludeId: keep.id });
     await syncActorGuard(actor);
     return keep;
@@ -681,7 +684,7 @@ export async function grantGuardEffect(actor, value, { name = "Guard", img = "ic
       ...(effectUuid ? { effectUuid } : {}),
       duration: d, remaining: d.rounds,
       rules, ends, ifAppliedAgain: {}, spent: [], hover, description: "", source: sourceCopy,
-      appliedSeq: ++appliedSeq
+      ...appliedNow()
     } }
   }]))?.[0] ?? null;
   await expireHigherGuard(actor, val, { excludeId: made?.id ?? "" });

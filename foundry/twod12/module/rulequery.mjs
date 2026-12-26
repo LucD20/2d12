@@ -447,7 +447,8 @@ export function overcastRanks(actor, item, ranks) {
 }
 /**
  * Enforce `ifAppliedAgain.exclusiveGroup` + `exclusiveGroupMax` per origin before creating a new effect.
- * Deletes oldest matching active effects across `actors` (defaults to combat/scene actors + targetActor) when at/over the max.
+ * Deletes oldest matching active effects across `actors` (defaults to combat/scene actors + targetActor) when at/over the max; one on a creature
+ * this user doesn't own (v0.1.FX: a player's earlier spell on a foe) is deleted by the GM (damage.mjs deleteEffect).
  * use (v0.0.937, [Woven]): { action, slug, round, turn } of what is being put on: the Effects the same use of that Action gave to other
  * creatures are one spell, never ended (Borrowed Pace gives one to its target and one to its caster). v0.0.951: never one on targetActor itself: a
  * use gives a creature one Effect of a group, so that one is an earlier use's (Channel Elements twice in a turn: the first Gate ends).
@@ -470,16 +471,17 @@ export async function enforceExclusivity(targetActor, originUuid, againIn, { act
       if (String(e.origin ?? "") !== String(originUuid)) continue;
       if (effectIfAppliedAgain(e).exclusiveGroup !== lc.exclusiveGroup) continue;
       if (use?.action && a !== targetActor && flagOf(e, "cause")?.actionName === use.action && flagOf(e, "slug") !== use.slug && (flagOf(e, "appliedRound") ?? null) === (use.round ?? null) && (flagOf(e, "appliedTurn") ?? null) === (use.turn ?? null)) continue;
-      matches.push({ actor: a, effect: e, seq: Number(flagOf(e, "appliedSeq")) || 0 });
+      matches.push({ actor: a, effect: e, at: Number(flagOf(e, "appliedAt")) || 0, seq: Number(flagOf(e, "appliedSeq")) || 0 });
     }
   }
   const over = matches.length - (max - 1);
   if (over <= 0) return [];
-  matches.sort((a, b) => a.seq - b.seq);
+  matches.sort((a, b) => a.at - b.at || a.seq - b.seq);
   const removed = [];
   for (const m of matches.slice(0, over)) {
     try {
-      await deleteEffects(m.actor, [m.effect.id]);
+      if (m.actor.isOwner !== false) await deleteEffects(m.actor, [m.effect.id]);
+      else globalThis.game?.socket?.emit("system.twod12", { type: "deleteEffect", actorUuid: m.actor.uuid, effectId: m.effect.id });
       removed.push({ actor: m.actor, id: m.effect.id });
     } catch (err) { console.warn("twod12 | exclusivity", err); }
   }

@@ -83,7 +83,7 @@ Every rule, row and ending may hold `when`: a list of terms, all must hold. A te
 
 ### 4. If it's applied again (`ifAppliedAgain` in `fxrules.mjs`)
 - `stacking`: none (v0.0.779: each instance keeps its own time and the highest applies; one that another covers, a value at least as high ending no sooner, is never made or goes; an Aura's, a Zone's or a linked instance is never covered), `onePerSubtype` (Lingering), `stackSeparately`, `replace`
-- `exclusiveGroup` + `exclusiveGroupMax` (enforced via `rulequery.mjs enforceExclusivity`; the Effects one use gives to two creatures are one, v0.0.951: two on the same creature are two uses)
+- `exclusiveGroup` + `exclusiveGroupMax` (enforced via `rulequery.mjs enforceExclusivity`: the oldest by the server's time, flag `appliedAt`, goes; v0.1.FX; the Effects one use gives to two creatures are one, v0.0.951: two on the same creature are two uses)
 - `toggles` (v0.0.871; the book, Chapter 2, Toggle): applied again by the same origin, the one it has ends instead (`effects.mjs createEffect`); `useAction` switches it off first, at no cost (`effects.mjs toggleOff`)
 
 ### 5. Zones and Auras (`system.zone` on an Effect, an `aura` rule; `areafx.mjs` / `zone.mjs`)

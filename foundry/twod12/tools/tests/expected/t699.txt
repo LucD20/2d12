@@ -1,0 +1,13 @@
+--- 1. the most is 2: the third ends the first
+ok   given to Orc 1, Orc 2, Orc 3: still has it: ["Orc 2","Orc 3"]
+--- 2. a reload in between, or another client's count
+ok   Orc 1's (count 57), a reload, Orc 2's (count 1), Orc 3's: still has it: ["Orc 2","Orc 3"]
+ok   each carries its time: [6000,7000]
+--- 3. a player gives it: the GM ends the one on a creature the player doesn't own
+ok   the player's own delete isn't tried: 0
+ok   the GM is asked: [["system.twod12",{"type":"deleteEffect","actorUuid":"Actor.k0002xxxxxxxxxxx","effectId":"k0013xxxxxxxxxxx"}]]
+ok   then: still has it: ["Orc 3","Durgan"]
+--- 4. as before: within one moment the client's own count orders them, and the most 1
+ok   one moment, counts 5, 4: only 2 at a time ends count 4: ["n4"]
+ok   only 1 at a time: both go: ["early","late"]
+all ok
