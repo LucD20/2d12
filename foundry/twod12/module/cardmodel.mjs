@@ -12,6 +12,7 @@ import { rollSource } from "./rollsource.mjs";
 import { tierLabel } from "./cardview.mjs";
 import { tierOfLabel } from "./util.mjs";
 import { overcastRows } from "./magic.mjs";
+import { priceTail } from "./price.mjs";
 import { actionLineRules, lineState } from "./hooks.mjs";
 
 export const MODE_NAME = { weapon: "Weapon mode", power: "Power mode" };
@@ -86,7 +87,7 @@ export function rawCell(it, v, n) {
  */
 export function cardModel(item, { actor = null, weapon = null, fists = false } = {}) {
   const it = item.system ?? {}, versions = it.versions ?? [], save = !!it.traits?.has?.("save");
-  const costOf = v => (costsR(it) ? `${v.ap}R` : `${v.ap} AP`);
+  const costOf = v => `${costsR(it) ? `${v.ap}R` : `${v.ap} AP`}${priceTail(v, { surge: true })}`;   // v0.1.15: with its Surge and the Effect it spends, as the book writes a cost
   const vs = vsText(it, { src: actor?.system?.attributes ? rollSource(actor.system, it) : null, fists });
   const rl = rollLine(it, vs);
   // pack TALENTS-PT (Rime Strike): a [Split] Action writes its roll in each mode's block ("Attack: Arms vs. Armor Defense" / "Power vs. Ward Defense")
@@ -167,7 +168,7 @@ export function cardModel(item, { actor = null, weapon = null, fists = false } =
   const vms0 = versions.map(versionModel);
   // v0.0.520 (the cleanup audit, B2-038; book/cards.py structure()): Versions whose lines are all the same are printed once (Seek: the cost says
   // "1 / 2 AP", the Target line says what changes); each Version keeps its Use button (the faces read allVersions)
-  const sig = vm => JSON.stringify(vm.lines.map(l => (l.kind === "tier" ? [l.label, ...[1, 2, 3].map(n => rawCell(it, vm.source, n))] : [l.label, l.text])));
+  const sig = vm => priceTail(vm.source) + JSON.stringify(vm.lines.map(l => (l.kind === "tier" ? [l.label, ...[1, 2, 3].map(n => rawCell(it, vm.source, n))] : [l.label, l.text])));
   const merged = vms0.length > 1 && !modes && vms0.every(vm => !vm.mode && !vm.roll && !vm.own.traits.length && !vm.own.distance && !vm.own.target && sig(vm) === sig(vms0[0]));
   const vms = merged ? [{ ...vms0[0], heading: costWords([...new Set(vms0.map(vm => vm.cost))]), merged: true }] : vms0;
   // v0.0.429 (CARD-ONE step 6): one Version whose Effect the card writes above the roll (Rebuke, Reckoning, Hit and Run): it goes there

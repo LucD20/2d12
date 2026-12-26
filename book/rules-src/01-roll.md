@@ -249,7 +249,7 @@ Round up by default. When a rule divides or multiplies a number and the result i
 Actions are written as cards. Every card has the same structure, from top to bottom:
 
 1. **The name.**
-2. **Escalation, Frequency and cost**, at the right of the name: the [[Escalation]] the card needs (if any), its [[Frequency]] and its cost in Action Points. A card with no cost says **Passive**.
+2. **Escalation, Frequency and cost**, at the right of the name: the [[Escalation]] the card needs (if any), its [[Frequency]] and its cost in Action Points, with anything else it costs written after them ("2 AP · 1 Surge"; see [[A Cost in an Effect]]). A card with no cost says **Passive**.
 3. **The Flavor:** one sentence that describes what is done and seen (not a rule).
 4. **The traits.**
 5. **Distance and Area:** how far the Action reaches, and the area it affects.

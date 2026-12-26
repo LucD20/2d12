@@ -109,7 +109,7 @@ function apart(a, b) {
 /** " The nearest is ...": the word a misspelled one was meant to be, when one is close. */
 const nearest = (x, list) => { const g = list.map(a => [apart(a, x), a]).sort((a, b) => a[0] - b[0])[0]; return g && g[0] <= 2 ? ` The nearest is "${g[1]}".` : ""; };
 /** Where itemIssueList's place is in the text ("rule:0", "ends:theyRoll", "zone:2"). */
-const placeOf = at => { const [k, x] = String(at).split(":"); return { rule: `rules[${x}]`, chain: "chainStops", area: "areaCfg", again: "ifAppliedAgain", ends: x ? `ends.${x}` : "ends", zone: x ? `zone.inside[${x}]` : "zone" }[k] ?? k; };
+const placeOf = at => { const [k, x] = String(at).split(":"); return { rule: `rules[${x}]`, version: `versions[${x}]`, chain: "chainStops", area: "areaCfg", again: "ifAppliedAgain", ends: x ? `ends.${x}` : "ends", zone: x ? `zone.inside[${x}]` : "zone" }[k] ?? k; };
 /**
  * The check of the text as typed: { value (null when it can't be read), errors, warnings: [{ line, text }] }. An error keeps Save off.
  * ctx: known (fxsheet.mjs knownSlugs), name (the item's name: a rule on an Action is read for that Action only).

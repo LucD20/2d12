@@ -35,6 +35,7 @@ import { healthView, donutPoolAt } from "./healthview.mjs";
 import { applySpeedMods } from "./speedmods.mjs";
 import { unloadedWeapon, costText, frequencyText, costGroup, groupRows, GROUP_BY, SORT_BY, sortKeyOf } from "./actionrows.mjs";
 import { buildActionCard, buildFeatureCard, buildSoloCard } from "./actioncard.mjs";
+import { spendCant } from "./price.mjs";
 import { versionCant, dmgModsEdit, dmgModsText, cleanLevel, rallyAfterClick, fitList, fitName } from "./sheetmodel.mjs";
 import { forceSheetTheme } from "./theme.mjs";
 import { movedOnto } from "./outline.mjs";
@@ -616,7 +617,9 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // this turn put a red diamond before its name.
     const cbt = game.combat?.started ? combatantOf(a, game.combat) : null, apNow = cbt ? getAP(cbt) + (it.reaction ? getRAP(cbt) : 0) : null;   // v0.0.243: a Reaction can use the Reaction Point
     const minCost = Math.min(...(it.versions ?? []).map(v => effectiveAp(a, i, v)), 99);   // v0.0.428: the cost a passive lowers
-    const noAp = apNow !== null && minCost < 99 && !!versionCant(minCost, getAP(cbt), it.reaction ? getRAP(cbt) : 0, !!it.reaction), strikeCap = !!f.strikeCap;   // v0.0.297: the card's Version buttons use the same check
+    const canSpend = (it.versions ?? []).filter(v => !spendCant(a, v));   // v0.1.15: a Version whose Effect can't be paid isn't one it can use
+    const minNow = Math.min(...canSpend.map(v => effectiveAp(a, i, v)), 99);
+    const noAp = ((it.versions ?? []).length > 0 && !canSpend.length) || apNow !== null && minCost < 99 && !!versionCant(minNow, getAP(cbt), it.reaction ? getRAP(cbt) : 0, !!it.reaction), strikeCap = !!f.strikeCap;   // v0.0.297: the card's Version buttons use the same check
     // v0.0.182: a granted use waiting (Double Shot's Weapon Attacks): the use button turns blue and uses it.
     const g = activeGrants(a, i)[0];
     // v0.0.208 (W): a [Weapon] Action that picks its weapon gets a button per hand (2H, or M and O); one weapon that fits: its name on the tooltip.

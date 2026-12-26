@@ -272,6 +272,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const refs = new Set();
     for (const v of sys.versions ?? []) {
       for (const t of ["all", "t1", "t2", "t3"]) for (const x of v.fx?.[t] ?? []) refs.add(x.uuid);
+      if (v.spends?.uuid) refs.add(v.spends.uuid);
       for (const stp of parseAfter(v.after)) if (stp.kind === "Effect" && stp.head) refs.add(stp.head);
     }
     for (const u of refs) {

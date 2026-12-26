@@ -647,7 +647,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <p>Actions are written as cards. Every card has the same structure, from top to bottom:</p>
 <ol>
 <li><strong>The name.</strong></li>
-<li><strong>Escalation, Frequency and cost</strong>, at the right of the name: the <a class="xref" href="#escalation">Escalation</a> the card needs (if any), its <a class="xref" href="#frequency">Frequency</a> and its cost in Action Points. A card with no cost says <strong>Passive</strong>.</li>
+<li><strong>Escalation, Frequency and cost</strong>, at the right of the name: the <a class="xref" href="#escalation">Escalation</a> the card needs (if any), its <a class="xref" href="#frequency">Frequency</a> and its cost in Action Points, with anything else it costs written after them ("<span class="kw-ap">2 AP</span> · 1 Surge"; see <a class="xref" href="#a-cost-in-an-effect">A Cost in an Effect</a>). A card with no cost says <strong>Passive</strong>.</li>
 <li><strong>The Flavor:</strong> one sentence that describes what is done and seen (not a rule).</li>
 <li><strong>The traits.</strong></li>
 <li><strong>Distance and Area:</strong> how far the Action reaches, and the area it affects.</li>
@@ -1004,6 +1004,16 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <p>Some Actions have a <strong>Requirement</strong> line, the first of the card's labeled lines. To use the Action, you must meet it; otherwise you can't use it at all. It is checked when you start to use the Action, before you pay its cost and before any Setup. Charge requires at least Speed 3: with Speed 2, you can't Charge, and a Speed bonus that the Charge itself gives doesn't count toward it.</p>
 <h3 id="0-ap-actions">0 AP Actions</h3>
 <p>A <strong><span class="kw-ap">0 AP</span></strong> Action costs no AP, but it is still an Action: you can use it only on your turn, and its Frequency still limits it. An Action that costs no AP and is used in response to something is a Reaction, written <strong><span class="kw-ap">0R</span></strong> (see <a class="xref" href="#reactions">Reactions</a>). <a class="xref" href="#linked-actions">Linked Actions</a> cost no AP either, because they are part of another Action.</p>
+<h3 id="a-cost-in-an-effect">A Cost in an Effect</h3>
+<p>Some Actions also cost an effect's value, written after the AP: "<strong><span class="kw-ap">2 AP</span> · 3 Fury</strong>" costs <span class="kw-ap">2 AP</span> and 3 of the Fury you have.</p>
+<ul>
+<li><strong>You need all of it.</strong> With less, you can't use the Action.</li>
+<li><strong>You pay it with the AP</strong>, before the Action's roll. The effect's value goes down by that much, and at 0 the effect ends. Whatever the effect gives you counts only what is left, for this Action too.</li>
+<li><strong>An effect with no value counts as 1:</strong> paying it ends the effect.</li>
+<li><strong>A use that costs no AP still pays it.</strong> A <a class="xref" href="#linked-actions">Linked Action</a> costs no AP, but it costs its 3 Fury.</li>
+<li><strong>If you have the same effect more than once</strong> (see <a class="xref" href="#stacking">Stacking</a>), you pay from the highest value. Any of them still higher than what is left goes down to it.</li>
+</ul>
+<div class="callout example"><div class="ctitle">Example</div><p>Lana has Fury 5 and uses an Action that costs <span class="kw-ap">2 AP</span> · 3 Fury. She pays both, then rolls with Fury 2. She can't use it again until she has Fury 3.</p></div>
 <h3 id="linked-actions">Linked Actions</h3>
 <p>An Action that another Action lets you use as part of it is a <strong>Linked Action</strong>. When it has more than one Version, it is written with the AP of the Version you use, such as "Seek (<span class="kw-ap">1A</span>)", or "(1A/2A)" when you choose between two. An Action with one Version is written by its name alone: "you make a Basic Attack".</p>
 <ul>

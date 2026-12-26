@@ -180,11 +180,18 @@ function fxBlock(v, m) {
   const old = ["t1", "t2", "t3"].flatMap(t => (v.fx?.[t] ?? []).map((x, i) => `<div class="fr-dropped"><span class="fr-dk">Tier ${t[1]}</span><b data-as="openfx" data-v="${esc(x.uuid)}" role="button" tabindex="0">${esc(m.names[x.uuid] || "(missing)")}</b><button type="button" class="fr-x" data-as="fxdel" data-t="${t}" data-i="${i}" aria-label="Remove">×</button></div>`)).join("");
   return `${list}${old}<div class="fr-drop" data-as-drop="fx.all">${list ? "Drop another Effect here" : "Drop an Effect here"}</div>`;
 }
+/** v0.1.15: what a Version costs beside its AP: its Surge, and an Effect dropped here ("3 Fury"; price.mjs). */
+function spendRow(v, m) {
+  const x = v.spends ?? {}, has = !!(x.uuid || x.name), name = m.names[x.uuid] || x.name;
+  const fx = has ? `<div class="fr-dropped"><span class="fr-dk">Effect</span>${step("v.@spend", x.amount || 1, 1, 20)} <b data-as="openfx" data-v="${esc(x.uuid ?? "")}" role="button" tabindex="0">${esc(name)}</b><button type="button" class="fr-x" data-as="spenddel" aria-label="Remove">×</button></div>`
+    : '<div class="fr-drop" data-as-drop="spends">Drop an Effect here: its value pays for this Version</div>';
+  return `${step("v.surge", v.surge ?? 0, 0, 9)} <span class="fr-m">Surge</span>${fx}`;
+}
 function versionBody(v, vi, m) {
   const s = m.sys, a = s.areaCfg ?? {}, areaOn = (Number(a.size) || 0) > 0, calc = m.calc?.[vi];
   const tierRow = (t, i) => `<div class="as-tier ${t}" ${i === 0 ? 'data-as-anchor="tiers"' : ""}><span class="as-tl">Tier ${i + 1}</span><div class="as-tb"><input type="text" class="fr-in as-dmg" data-as-dmg="${t}" value="${esc(m.dmgText(v[t]))}" placeholder="${i ? "[V] 1[W] + [R] 1d6 Ho" : "[V] 1[W]"}" aria-label="Tier ${i + 1} damage">${dmgChips(v[t])}${calc?.tiers?.[i] ? `<span class="as-calc">Avg ${esc(calc.tiers[i].avg)}${calc.tiers[i].exp != null ? ` · Exp ${esc(calc.tiers[i].exp)}` : ""}</span>` : ""}${field(`v.x${i + 1}`, v[`x${i + 1}`], m.isSave && i === 2 ? "No effect." : "Tier text", "wide as-tx")}</div></div>`;
   const tiers = v.noTiers ? "" : `<div class="as-tiers">${TIERC.map(tierRow).join("")}<div class="as-tier crit"><span class="as-tl">Critical</span><div class="as-tb">${field("v.critical", v.critical, "Critical", "wide as-tx")}</div></div></div>${help("<code>[V]</code> Vigor, <code>[R]</code> Resolve, <code>1[W]</code> weapon, <code>[Mod]</code> Modifier, <code>Ho</code> a subtype's two letters")}`;
-  return `${grid([["Cost", `${step("v.ap", v.ap, 0, 5)} <span class="fr-m">AP</span> ${tog("v.@tiers", !v.noTiers, "It has Tiers")}${calc && !v.noTiers ? ` <span class="as-calc">${calc.hasExp ? `Exp ${esc(calc.total)} · ` : ""}Avg ${esc(calc.meanAvg)}</span>` : ""}${m.hasModes ? ` <span class="fr-m">Split</span> ${sel('data-as-in="v.mode"', v.mode ?? "", [["", "(not a Split Action)"], ["weapon", "Weapon mode"], ["power", "Power mode"]], "Mode")}` : ""}`]])}
+  return `${grid([["Cost", `${step("v.ap", v.ap, 0, 5)} <span class="fr-m">AP</span> ${tog("v.@tiers", !v.noTiers, "It has Tiers")}${calc && !v.noTiers ? ` <span class="as-calc">${calc.hasExp ? `Exp ${esc(calc.total)} · ` : ""}Avg ${esc(calc.meanAvg)}</span>` : ""}${m.hasModes ? ` <span class="fr-m">Split</span> ${sel('data-as-in="v.mode"', v.mode ?? "", [["", "(not a Split Action)"], ["weapon", "Weapon mode"], ["power", "Power mode"]], "Mode")}` : ""}`], ["Also spends", spendRow(v, m)]])}
     ${tiers}
     ${grid([["Effects", `<textarea class="fr-ta" rows="3" data-as-in="v.effects" placeholder="Effects line" aria-label="Effects">${esc(v.effects)}</textarea><a class="as-link" data-as="button" role="button" tabindex="0">+ a button in this text</a>`],
       areaOn ? ["Area", `<span class="fr-m">Size</span> ${step("v.@size", v.areaSize || a.size, 1, 30)}${a.keep ? ` <span class="fr-m">Rounds</span> ${step("v.@rounds", v.areaRounds || a.rounds || 0, 0, 20)}${Number(v.areaRounds || a.rounds || 0) ? "" : ' <span class="fr-m">until removed</span>'}` : ""}`] : null])}
@@ -275,6 +282,7 @@ export function wireActionTab(sheet, root) {
         if (k === "@tiers") { v.noTiers = !v.noTiers; return; }
         if (k === "@size") { const n = fn(v.areaSize || sys().areaCfg?.size || 1); if (vs.length === 1) { v.areaSize = 0; return { "system.areaCfg.size": n }; } v.areaSize = n; return vs.indexOf(v) === 0 ? { "system.areaCfg.size": n } : {}; }
         if (k === "@rounds") { const n = fn(v.areaRounds || sys().areaCfg?.rounds || 0); if (vs.length === 1) { v.areaRounds = 0; return { "system.areaCfg.rounds": n }; } v.areaRounds = n; return vs.indexOf(v) === 0 ? { "system.areaCfg.rounds": n } : {}; }
+        if (k === "@spend") { v.spends = { ...(v.spends ?? {}), amount: Math.max(1, Number(fn(v.spends?.amount || 1)) || 1) }; return; }   // v0.1.15
         v[k] = fn(v[k]);
         if (k === "ap") v.ap = Math.max(0, Math.min(5, Number(v.ap) || 0));
       });
@@ -321,6 +329,7 @@ export function wireActionTab(sheet, root) {
     if (a === "stepmove") { ev.stopPropagation(); const i = Number(d.i), to = i + Number(d.d); return mutSteps(steps => { if (to < 0 || to >= steps.length) return; [steps[i], steps[to]] = [steps[to], steps[i]]; st.step = to; }); }
     if (a === "ovadd") return mutOv(list => list.push({ surge: 1, text: "", tiers: [], gives: "" }));
     if (a === "ovdel") return mutOv(list => list.splice(Number(d.i), 1));
+    if (a === "spenddel") return mutV(v => { v.spends = { uuid: "", name: "", amount: 0 }; });
     if (a === "fxdel") return mutV(v => { v.fx ??= { all: [], t1: [], t2: [], t3: [] }; (v.fx[d.t] ?? []).splice(Number(d.i), 1); });
     if (a === "fill") return fillFromText();
     // v0.0.356: Create Button, opened from the Effects text: Copy puts the button at its end
@@ -350,6 +359,7 @@ export function wireActionTab(sheet, root) {
     const doc = data?.uuid ? await fromUuid(data.uuid) : null;
     if (!doc || doc.type !== "effect") return ui.notifications.warn("Drop an Effect here.");
     const z = zone.dataset.asDrop;
+    if (z === "spends") return mutV(v => { v.spends = { uuid: doc.uuid, name: doc.name, amount: Math.max(1, Number(v.spends?.amount) || 1) }; });
     if (z === "fx.all") return mutV(v => { v.fx ??= { all: [], t1: [], t2: [], t3: [] }; (v.fx.all ??= []).push({ uuid: doc.uuid, mode: "auto" }); });
     if (z.startsWith("step.")) return mutSteps(steps => { const s = steps[Number(z.split(".")[1])]; if (s) { s.head = doc.uuid; s.label = doc.name; } });
   }, true);

@@ -13,6 +13,7 @@ import { applyTalentMods } from "./preview.mjs";
 import { esc } from "./util.mjs";
 import { saveDcOf, spellMarks } from "./rollsource.mjs";
 import { cleanLabel, versionButtons } from "./cardview.mjs";
+import { spendCant, priceTail } from "./price.mjs";
 import { versionCardLines } from "./cardlines.mjs";   // Pack CARD-ONE step 3
 import { scopeOfId } from "./rolldlg.mjs";   // P1b: the scope of a modifier id
 import { mapGate, inEncounter, escalationOf } from "./escalation.mjs";   // v0.0.854: the target's side, for the willing chip
@@ -108,7 +109,7 @@ export async function rollDialogInput(c) {
     const v = c.talentMods ? applyTalentMods(v0, c.talentMods) : v0;
     const parts = await c.partsFor(v);
     // v0.0.874: the daily 1 AP less (Combat Hallmark) shows its cost
-    const vb = versionButtons([c.opts.useOption === "apLess" ? apLessOf(v.ap, !!it.reaction) : v.ap], { reaction: !!it.reaction, inCombat: !!cbt, ap: have, rap, free: !!c.opts.free })[0];   // v0.0.297: the sheet card's check
+    const vb = versionButtons([c.opts.useOption === "apLess" ? apLessOf(v.ap, !!it.reaction) : v.ap], { reaction: !!it.reaction, inCombat: !!cbt, ap: have, rap, free: !!c.opts.free, cant: [spendCant(actor, v)], tail: [priceTail(v)] })[0];   // v0.0.297: the sheet card's check
     // Pack CARD-ONE step 3: the card's lines of this Version, from the card model, in its order (the dialog places its Tier rows among them)
     let card = null;
     try { card = await versionCardLines(item, v0, { actor, weapon: c.previewWeapon ?? null, fists: item.getFlag?.("twod12", "weaponUse") === "fists", setupHtml: parts.setup || null }); } catch (e) { console.warn("twod12 | the card's lines", e); }

@@ -164,6 +164,11 @@ console.log("--- what they do in play");
   const n = me.effects.find(e => e.flags.twod12?.effectUuid === fury.uuid)?.flags.twod12.value; check("R32 two Bloodied targets: 2 Fury", n === 2, n);
   H.own(me, "feature", "HB Point Blank", sysOf(33)); (await K.mod("mapfacts")).registerMapFacts(); const boon = sq => { K.stage([me, 0, 0], [a, sq, 0]); return E.modifierList(me, new Set(["strike", "__action"]), [a]).some(m => /^HB Point Blank/.test(m.name)); }; check("R33 at 2 squares, not at 3", boon(2) && !boon(3), [boon(2), boon(3)]);
 }
+{ // v0.1.15: an Effect as a cost, through the real use (t754 plays its edges)
+  const [me, a] = await scene("Kaela (level 1)", "Orc Warrior"), fury = H.effect("Fury", [], { hasValue: true }); world["Item.fury"] = fury.uuid; aim(me, a);
+  const it = H.own(me, "action", "HB Rend", sysOf(34)), now = () => me.effects.find(e => /^Fury/.test(e.name))?.name ?? "none"; await H.put(me, fury, null, { value: 4 });
+  const press = w => { const x = K.rollButtons(w)[0]; if (x) K.press(w, x); }; await K.useWin(me, it, press); await pause(10); const first = now(); await K.useWin(me, it, press); await pause(10); check("R34 Fury 4: 1 left; then refused", first === "Fury 1" && now() === "Fury 1", [first, now()]);
+}
 const left = LIST.filter(r => !ran.has(r.n)).map(r => `R${r.n}`);
 check("every recipe was run", !left.length, left);
 done();

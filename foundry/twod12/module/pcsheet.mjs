@@ -2,6 +2,7 @@
 // pcModel(sheet, ctx) reads the actor and the context the sheet already built (_sheetModel: granted tickets, conditions, effects, gear) and returns
 // the template's `pc` object. The pure rules (sections, Defenses, Save DCs, Down state...) are in sheetmodel.mjs (tests t212).
 import { escUsed } from "./escalation.mjs";
+import { spendCant, spendLine } from "./price.mjs";
 import { assessLines } from "./assess.mjs";
 import { skillsModel, skillsHtml, skillEditLock, pointsSpent, skillPoints } from "./skillstab.mjs";
 const isFists = w => w?.getFlag?.("twod12", "basic") === "fists" || (w?.system?.traits?.has?.("barehanded") && String(w?.name ?? "").trim().toLowerCase() === "fists");
@@ -325,6 +326,7 @@ export async function pcModel(sheet, ctx) {
     if (npc && i.getFlag(F, "basic") === "opportunityAttack" && basicAtk) subs.push(`with ${basicAtk.name}`);
     // v0.0.303 (Lucas): no "back once at Escalation 3" on the row (the Elite Escalation strip says it)
     if (area) subs.push(`Area: ${area}`);
+    if (spendLine(it)) subs.push(`Spends ${spendLine(it)}`);   // v0.1.15: an Effect as a cost
     // v0.0.418 (Lucas, playtest 5, E2: a Reaction's row didn't show its Frequency): until the sheet's redesign, a row outside its Frequency's
     // section writes the Frequency word in its pill (v0.0.421: a Reaction only) ("Turn · 1R")
     const aps = (it.versions ?? []).map(v => v.ap), fq = effectiveFrequency(it), fqWord = reaction && FREQ_WORD[fq] ? FREQ_WORD[fq] : "";   // v0.0.421 (the audit): Reactions only (the Basic Actions' boxes and the granted rows read the same cost)
@@ -346,7 +348,7 @@ export async function pcModel(sheet, ctx) {
       // v0.0.370 (Lucas): every row carries its Frequency line (and a dim tint of it), also inside "Once per round"
       freqLine: rowLines({ frequency: effectiveFrequency(it), strike: !!it.traits?.has?.("strike") || i.getFlag(F, "basic") === "opportunityAttack" }),
       // v0.0.441 (pack SHEETS-HUD): the bar (the stamps are the Use buttons; "Distance · Vs."; the Frequency's square and word)
-      bar: barOf(actionBar({ aps, reaction, frequency: fq, escalation: esc, dist: area ? (String(it.areaDistance ?? "").trim() ? distanceShort(dist) : "") : distanceShort(dist), vs: vsShort(vsText(it, { fists })), inCombat, ap, rap }), handBtns)
+      bar: barOf(actionBar({ aps, reaction, frequency: fq, escalation: esc, dist: area ? (String(it.areaDistance ?? "").trim() ? distanceShort(dist) : "") : distanceShort(dist), vs: vsShort(vsText(it, { fists })), inCombat, ap, rap, cant: (it.versions ?? []).map(v => spendCant(a, v)) }), handBtns)
     };
   };
   // v0.0.441: with one fitting weapon in hand the stamps use it; v0.0.444 (group 2): with two, the roll dialog has a Roll button for each (the

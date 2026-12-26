@@ -19,6 +19,6 @@ export function recipes() {
 }
 export function saidOf(R, { sys }) {
   const plain = t => R.plainText(t);
-  return [...(sys.rules ?? []).map(x => plain(R.sentence(R.normRule(x)))), ...(sys.where === "onMap" ? [plain(R.zoneSentence(sys.zone))] : []),
+  return [...(sys.versions ?? []).filter(v => v.spends?.amount).map(v => `Costs ${v.ap} AP · ${v.spends.amount} ${v.spends.name}.`), ...(sys.rules ?? []).map(x => plain(R.sentence(R.normRule(x)))), ...(sys.where === "onMap" ? [plain(R.zoneSentence(sys.zone))] : []),
     ...(sys.ends && Object.keys(sys.ends).length ? [plain(R.endsSentence(sys.ends))] : []), ...(sys.trigger ? [plain(R.triggerSentence(sys.trigger, sys.reactionKind ?? "trigger"))] : [])];
 }

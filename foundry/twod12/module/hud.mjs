@@ -7,6 +7,7 @@ import { glanceRect } from "./hudtop.mjs";
 import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { emptyHudHtml, hudPanelHtml, HUD_SAVES } from "./hudmodel.mjs";
 import { hasSurge, inEncounter } from "./escalation.mjs";
+import { spendCant, spendLine } from "./price.mjs";
 import { partyStripHtml, tokenBarHtml, rightHtml, sideView, marksHtml, escHtml, condPopHtml, surgePopHtml, condPolarity, HUD_TABS_PC, HUD_TABS_NPC, FREQ_ORDER, FREQ_LABEL, rxLead, poolsOf } from "./hudview.mjs";
 // v0.0.941: the Order tab reads carousel.mjs (whose combat.mjs needs Foundry's Combat at load): loaded once Foundry is there, so the tests' stubs can import this file
 let CAR = null;
@@ -126,11 +127,11 @@ async function actionsOf(actor, token = null) {
   const one = (i, onlyAps = null) => {
     const it = i.system, freq = effectiveFrequency(it), row = rows.get(i.id), vs = it.versions ?? [];
     const lock = Number(it.escalation) > 0 && escNow < Number(it.escalation);
-    const btns = versionButtons(vs.map(v => effectiveAp(actor, i, v)), { reaction: costsR(it), free: costsR(it) && !it.reaction, inCombat: !!now, ap: now?.ap ?? 0, rap: now?.rap ?? 0 });   // v0.0.428: the cost a passive lowers
+    const btns = versionButtons(vs.map(v => effectiveAp(actor, i, v)), { reaction: costsR(it), free: costsR(it) && !it.reaction, inCombat: !!now, ap: now?.ap ?? 0, rap: now?.rap ?? 0, cant: vs.map(v => spendCant(actor, v)) });   // v0.0.428: the cost a passive lowers
     const why = lock ? `Needs Escalation ${it.escalation}` : row?.offWhy ?? "";
     const list = vs.map((v, k) => ({ ap: v.ap, label: costsR(it) ? `${v.ap}R` : `${v.ap} AP`, off: lock || !!row?.off || !!btns[k]?.off, lock, used: /used|spent/i.test(why), why: why || btns[k]?.why || "", fav: quick.has(`${i.id}:${v.ap}`) }))
       .filter(v => !onlyAps || onlyAps.includes(Number(v.ap)));
-    return { id: i.id, name: i.name, freq: freq || "none", fq: FREQ_COLORS[freq] ?? FREQ_COLORS.none, roll: rollLine(actor, i), pools: poolsOf(changedSys(i)?.versions ?? vs), dist: hudActionDistance(actor, i, changedSys(i)), band: hudDistanceState(actor, i, changedSys(i), aimAt), dim: lock || (list.length > 0 && list.every(v => v.off)),   /* playtest 7 (Quick Shots at 1 AP wasn't faded): faded when no Version can be paid, as when it is spent */ versions: list, pc: actor.type !== "npc",
+    return { id: i.id, name: i.name, freq: freq || "none", fq: FREQ_COLORS[freq] ?? FREQ_COLORS.none, roll: rollLine(actor, i), spends: spendLine(it), pools: poolsOf(changedSys(i)?.versions ?? vs), dist: hudActionDistance(actor, i, changedSys(i)), band: hudDistanceState(actor, i, changedSys(i), aimAt), dim: lock || (list.length > 0 && list.every(v => v.off)),   /* playtest 7 (Quick Shots at 1 AP wasn't faded): faded when no Version can be paid, as when it is spent */ versions: list, pc: actor.type !== "npc",
       offer: offerAsked(it) ? offerWord(offerOf(i)) : "", basic: !!i.getFlag(F, "basic"), bkey: i.getFlag(F, "basic") || "", basicAttack: !!it.basicAttack, reaction: !!it.reaction, grp: actionGroup({ basicKey: i.getFlag(F, "basic") || "", category: it.category, traits: it.traits }), escalation: Number(it.escalation) || 0, minAp: Math.min(99, ...vs.map(v => Number(v.ap) || 0)) };
   };
   // v0.0.418 (playtest 5, D6: Seizing Cut showed though Durgan lacked the Mastery): a Technique not unlocked is left out, as on the sheet
@@ -241,7 +242,7 @@ function colsOf(lines, { per = 99, maxCols = 6, grouped = false } = {}) {
   return shown;
 }
 const lineOf = a => ({
-  id: a.id, name: a.name, freq: a.freq, fqColor: a.fq, minAp: a.minAp, dist: a.dist ?? "", band: a.band ?? "", pools: a.pools ?? "", sub: a.versions.every(v => v.off) && a.versions.some(v => v.used) ? (a.versions.find(v => v.why)?.why ?? "used") : a.roll,
+  id: a.id, name: a.name, freq: a.freq, fqColor: a.fq, minAp: a.minAp, dist: a.dist ?? "", band: a.band ?? "", pools: a.pools ?? "", sub: a.versions.every(v => v.off) && a.versions.some(v => v.used) ? (a.versions.find(v => v.why)?.why ?? "used") : [a.roll, a.spends ? `spends ${a.spends}` : ""].filter(Boolean).join(" \u00b7 "),
   used: a.versions.length > 0 && a.versions.every(v => v.used),   // v0.0.393: "used" only when spent (not when short of AP)
   escTag: a.escalation ? `E${a.escalation}` : "",
   // v0.0.453 (Lucas, playtest 6: "Token hud shouldnt prevent clicking on used actions. Just give a warning, like using from the sheet"): only an

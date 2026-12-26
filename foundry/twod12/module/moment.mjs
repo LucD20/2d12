@@ -15,6 +15,7 @@ import { tokenDistance } from "./light.mjs";
 import { cantMoveWhy } from "./setup.mjs";
 import { reachWhy } from "./traitreach.mjs";
 import { hasCore } from "./rulequery.mjs";
+import { spendCant } from "./price.mjs";
 import { threatProfile } from "./flanking.mjs";   // v0.0.303: "a creature you threaten" (Opportunity Attack)
 import { isFaded } from "./usage.mjs";
 import { answererFor } from "./healwin.mjs";
@@ -322,10 +323,13 @@ export async function blockedWhy(actor, item, { downOk = false } = {}) {
   // v0.0.314 (book, Ch. 8, Staggered (Reactions)); v0.0.749: "Staggered: they can't use a Reaction"; E1: Staggered (Round) blocks a Round Reaction
   { const use = { item, reaction: true }, why = reactionsOffWhy(actor, use) || useBlockedWhy(actor, use); if (why) return why; }
   { const why = cantMoveWhy(item, { prone: hasCore(actor, "lowPosture"), immobilized: hasCore(actor, "forcedMoveLock") }); if (why) return why; }   // v0.1.7 (Slip Away while Prone)
+  // v0.1.15: a Version whose price in an Effect can't be paid isn't one it can use
+  const vs = item.system?.versions ?? [], can = vs.filter(v => !spendCant(actor, v));
+  if (vs.length && !can.length) return spendCant(actor, vs[0]).replace(/^N/, "n");
   try {
     const C = await import("./combat.mjs"), c = game.combat?.started ? C.combatantOf(actor, game.combat) : null;
     if (c) {
-      const min = Math.min(...(item.system.versions ?? []).map(v => Number(v.ap) || 0));
+      const min = Math.min(...can.map(v => Number(v.ap) || 0));
       // v0.0.938 (book, Chapter 2, A Turn With 0 AP): no Action in that turn, not even a 0R Reaction, but a Last Gasp that costs 0R
       if (C.zeroApTurn(c, game.combat) && !(isLastGasp(item) && !(min > 0))) return "its turn started with 0 AP";
       if (Number.isFinite(min) && min > 0 && C.getAP(c) + C.getRAP(c) < min) return `no AP left (it costs ${min}R)`;

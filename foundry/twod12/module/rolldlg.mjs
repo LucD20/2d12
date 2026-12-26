@@ -562,7 +562,7 @@ export function cardHtml(inp, st, v, { versHtml = "" } = {}) {   // exported for
   const C = v?.card;
   if (C) {
     const can = inp.canForce && !inp.save;
-    if (C.heading && !/^\d+(R| AP)$/.test(C.heading)) out.push(line("Mode", esc(C.heading)));
+    if (C.heading && !/^\d+(R| AP)( ·|$)/.test(C.heading)) out.push(line("Mode", esc(C.heading)));
     for (const l of C.top) out.push(line(esc(l.label), l.html));
     if (m.vs && C.roll) {
       const save = /save$/i.test(m.vs);

@@ -1,0 +1,56 @@
+// v0.1.15 (the Effects review, question 27; Lucas: approved): an Effect as a cost. A Version's `spends` ({ uuid, name, amount }: "3 Fury") is paid from
+// the value its user has in that Effect, with its AP. The book: Chapter 2, "A Cost in an Effect". The one place that reads and pays it:
+//   - which Effect: the item dropped on the sheet (its uuid), else its name (a card's, a class pack's copy), as `self:effect:` finds it;
+//   - how much: the highest value among its instances (the same effect doesn't stack); one with no value counts as 1;
+//   - paying: each instance goes down to what is left; at 0 it ends. Never by half: too little refuses the use.
+import { flagOf, effectValue, shortName, effectRules } from "./rulequery.mjs";
+import { slugOf } from "./facts.mjs";
+
+const whole = n => Math.max(0, Math.trunc(Number(n)) || 0);
+/** Pure: a Version's price in an Effect: { uuid, name, amount }, or null. */
+export function spendOf(v) {
+  const s = v?.spends, amount = whole(s?.amount), name = String(s?.name ?? "").trim(), uuid = String(s?.uuid ?? "").trim();
+  return amount > 0 && (name || uuid) ? { uuid, name: name || "?", amount } : null;
+}
+/** Pure: "3 Fury" ("" without one). */
+export const spendWords = v => { const s = spendOf(v); return s ? `${s.amount} ${s.name}` : ""; };
+/** Pure: a Version's whole price after its AP: " · 1 Surge · 3 Fury" ("" without one). */
+export const priceTail = (v, { surge = false } = {}) => [surge && whole(v?.surge) ? `${whole(v.surge)} Surge` : "", spendWords(v)].filter(Boolean).map(x => ` \u00b7 ${x}`).join("");
+/** Pure: an Action's prices for a line under its name: "3 Fury", or "2 AP: 3 Fury" where its Versions differ. */
+export function spendLine(sys) {
+  const vs = sys?.versions ?? [], said = vs.map(spendWords);
+  if (!said.some(Boolean)) return "";
+  if (new Set(said).size === 1) return said[0];
+  const unit = sys.reaction ? "R" : " AP";
+  return [...new Set(vs.map((v, i) => (said[i] ? `${v.mode || `${whole(v.ap)}${unit}`}: ${said[i]}` : "")).filter(Boolean))].join(", ");
+}
+/** The instances of the priced Effect on a creature. */
+export function spentFrom(actor, s) {
+  if (!s) return [];
+  const on = [...(actor?.effects ?? [])].filter(e => !e.disabled), slug = slugOf(s.name);
+  const byId = s.uuid ? on.filter(e => flagOf(e, "effectUuid") === s.uuid) : [];
+  const nameOf = e => slugOf(shortName(flagOf(e, "baseName") ?? String(e.name ?? "").replace(/\s+\d+\s*$/, "")));
+  return byId.length ? byId : on.filter(e => slug && (flagOf(e, "slug") === slug || nameOf(e) === slug));
+}
+/** What a creature has of it now. */
+export const heldOf = (actor, s) => Math.max(0, ...spentFrom(actor, s).map(effectValue));
+/** Why this Version's price can't be paid now ("" when it can, or it has none). */
+export function spendCant(actor, v) {
+  const s = spendOf(v);
+  if (!s) return "";
+  const n = heldOf(actor, s);
+  return n >= s.amount ? "" : `Not enough ${s.name}: needs ${s.amount}, has ${n}`;
+}
+/** Does what is spent give something by itself (a rule of its own)? Then the roll window says it is paid before the roll. */
+export const spendMatters = (actor, v) => spentFrom(actor, spendOf(v)).some(e => effectRules(e).length > 0);
+/** Pay it: true, or false when there isn't enough (nothing is changed). */
+export async function paySpend(actor, v) {
+  const s = spendOf(v);
+  if (!s) return true;
+  const list = spentFrom(actor, s), left = heldOf(actor, s) - s.amount;
+  if (left < 0) return false;
+  const { setValued, isValued } = await import("./effects.mjs"), { deleteEffects } = await import("./util.mjs");
+  if (left <= 0) await deleteEffects(actor, list.map(e => e.id));
+  else for (const e of list) if (isValued(e) && effectValue(e) > left) await setValued(e, left);
+  return true;
+}

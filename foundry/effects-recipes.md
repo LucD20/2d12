@@ -584,3 +584,21 @@ On a Feature.
 ```
 
 - Reads: Their Rolls: 1 Boon, within 2 squares.
+
+## An Effect as a cost
+
+### R34. A blow that spends 3 Fury
+
+On an Action.
+
+```json
+{
+  "traits": ["power"],
+  "versions": [
+    {"ap":2,"spends":{"uuid":"Item.fury","name":"Fury","amount":3}}
+  ]
+}
+```
+
+- Reads: Costs 2 AP · 3 Fury.
+- Note: On the sheet: drop the Effect on "Also spends". It is paid with the AP, before the roll; with too little, the Action can't be used. Two Versions of the same AP, one with a price, each need a `mode` (its name).

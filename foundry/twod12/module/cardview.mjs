@@ -14,10 +14,10 @@ export const tierLabel = k => TIER_LABELS[k] ?? "";
  * c: { reaction, inCombat, ap, rap, free }. Out of combat (or a free use) nothing is struck: AP are only counted in a started combat, as the row's Use.
  * Returns [{ ap, cost: "2 AP", label: "Use · 2 AP", off, why }].
  */
-export function versionButtons(aps = [], { reaction = false, inCombat = false, ap = 0, rap = 0, free = false } = {}) {
-  return aps.map(a0 => {
-    const n = Math.max(0, Math.trunc(Number(a0)) || 0), cost = reaction ? `${n}R` : `${n} AP`;
-    const why = inCombat && !free ? versionCant(n, ap, reaction ? rap : 0, reaction) : "";
+export function versionButtons(aps = [], { reaction = false, inCombat = false, ap = 0, rap = 0, free = false, cant = [], tail = [] } = {}) {   // v0.1.15: cant / tail: why each Version's price in an Effect can't be paid, and its words (price.mjs)
+  return aps.map((a0, i) => {
+    const n = Math.max(0, Math.trunc(Number(a0)) || 0), cost = `${reaction ? `${n}R` : `${n} AP`}${tail[i] ?? ""}`;
+    const why = (inCombat && !free ? versionCant(n, ap, reaction ? rap : 0, reaction) : "") || (cant[i] ?? "");
     return { ap: n, cost, label: `Use · ${cost}`, off: !!why, why };
   });
 }

@@ -4,8 +4,8 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
-| 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 30.0 | 332 |
-| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 47.9 | 448 |
+| 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 30.1 | 332 |
+| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 48.8 | 461 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 67.0 | 666 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 15.4 | 250 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 9.5 | 125 |
@@ -81,34 +81,35 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 - 219:   ### Willing and Unwilling
 - 225:   ### Requirements
 - 229:   ### 0 AP Actions
-- 233:   ### Linked Actions
-- 249:   ### Targets of Effects
-- 259:   ### Effect Timing
-- 268:   ### Negative Effects
-- 276:   ### Buffs
-- 284:     #### Stacking
-- 309:   ### Frequency
-- 315:     #### At-will
-- 323:     #### Turn
-- 327:     #### Round
-- 331:     #### Encounter
-- 335:     #### Daily
-- 339: ## Versus
-- 343:   ### Defenses
-- 358: ## Rounds and Durations
-- 362:   ### Until
-- 366:   ### Your Next Action
-- 372:   ### Rounds
-- 386:   ### Fading
-- 395:   ### End of Turn
-- 401:   ### End of Encounter
-- 407:   ### Toggle
-- 411:   ### When a Creature Dies
-- 415: ## Escalation
-- 430:     #### Escalation Die
-- 434:   ### Momentum
+- 233:   ### A Cost in an Effect
+- 246:   ### Linked Actions
+- 262:   ### Targets of Effects
+- 272:   ### Effect Timing
+- 281:   ### Negative Effects
+- 289:   ### Buffs
+- 297:     #### Stacking
+- 322:   ### Frequency
+- 328:     #### At-will
+- 336:     #### Turn
+- 340:     #### Round
+- 344:     #### Encounter
+- 348:     #### Daily
+- 352: ## Versus
+- 356:   ### Defenses
+- 371: ## Rounds and Durations
+- 375:   ### Until
+- 379:   ### Your Next Action
+- 385:   ### Rounds
+- 399:   ### Fading
+- 408:   ### End of Turn
+- 414:   ### End of Encounter
+- 420:   ### Toggle
+- 424:   ### When a Creature Dies
+- 428: ## Escalation
+- 443:     #### Escalation Die
+- 447:   ### Momentum
 
-Open (to be decided) boxes: 388: "A trial rule."
+Open (to be decided) boxes: 401: "A trial rule."
 
 ## 03-movement.md: Chapter 3: Movement and the Environment
 

@@ -2179,6 +2179,13 @@ export function itemIssueList(sys, ctx = {}) {
     else if (!(sys.reaction || sys.reactionUse) || !["movement", "entering"].includes(sys.trigger?.moment)) add("disruptsMove", ["only a Reaction at a movement (movement or entering) ends one"]);
   }
   if (sys?.heldEffects && !HELD_EFFECTS[sys.heldEffects]) add("heldEffects", [`"heldEffects": "${sys.heldEffects}" isn't a value here`]);
+  // v0.1.15: a Version's price in an Effect (price.mjs); two Versions of one AP can't be told apart without a Mode
+  (Array.isArray(sys?.versions) ? sys.versions : []).forEach((v, i, all) => {
+    const s = v?.spends ?? {}, named = !!(String(s.name ?? "").trim() || String(s.uuid ?? "").trim()), n = Number(s.amount) || 0;
+    if (n > 0 && !named) add(`version:${i}`, ['"spends" has an amount and no Effect']);
+    if (named && !(n > 0)) add(`version:${i}`, ['"spends" names an Effect and no amount: it costs nothing']);
+    if (n > 0 && named && all.some((o, j) => j !== i && (Number(o?.ap) || 0) === (Number(v.ap) || 0) && (!o?.mode || !v.mode || o.mode === v.mode))) add(`version:${i}`, [`two Versions cost ${Number(v.ap) || 0} AP: give each a "mode" (its name), or only the first is ever used`]);
+  });
   const e = isObj(sys?.ends) ? sys.ends : {}, en = normEnds(e);
   const onMap = sys?.where === "onMap", able = (onMap ? ZONE_ENDS_LIST : ENDS_LIST).map(([k]) => k);
   for (const [k, v] of Object.entries(e)) {
@@ -2196,7 +2203,7 @@ export function itemIssueList(sys, ctx = {}) {
 /** The same as text, each issue after the place it is about ("rule 2: ...", "ending theyRoll: ...", "zone row 1: ..."). */
 export const itemIssues = (sys, ctx = {}) => itemIssueList(sys, ctx).map(({ at, text }) => {
   const [k, n] = at.split(":");
-  return `${n === undefined ? (k === "again" ? "if it's applied again" : k) : k === "ends" ? `ending ${n}` : `${k === "rule" ? "rule" : "zone row"} ${Number(n) + 1}`}: ${text}`;
+  return `${n === undefined ? (k === "again" ? "if it's applied again" : k) : k === "ends" ? `ending ${n}` : `${k === "rule" ? "rule" : k === "version" ? "Version" : "zone row"} ${Number(n) + 1}`}: ${text}`;
 });
 
 /* ------------------------------------------------------------------ the hover card */

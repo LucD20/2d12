@@ -489,11 +489,12 @@ const BAR_FREQ = { atwill: "At-will", round: "Round", encounter: "Encounter", tu
  * vs (the row's short Vs.), inCombat, ap, rap }. Returns { stamps: [{ ap, label, off, why }] (one per cost: Versions of one cost, an Art's
  * Modes, show one), dist, vs, fq (the Frequency key), fqWord ("Round", "Escalation 3, Encounter") }.
  */
-export function actionBar({ aps = [], reaction = false, frequency = "", escalation = 0, dist = "", vs = "", inCombat = false, ap = 0, rap = 0 } = {}) {
+export function actionBar({ aps = [], reaction = false, frequency = "", escalation = 0, dist = "", vs = "", inCombat = false, ap = 0, rap = 0, cant = [] } = {}) {   // v0.1.15: cant: why each Version's price in an Effect can't be paid
   const costs = [...new Set((aps ?? []).map(v => Math.max(0, Math.trunc(Number(v)) || 0)))];
   const stamps = costs.map(n => {
-    const why = inCombat ? versionCant(n, ap, reaction ? rap : 0, reaction) : "";   // the one rule the card's Use buttons and the HUD read
-    return { ap: n, label: reaction ? `${n}R` : `${n} AP`, off: !!why, why };
+    const mine = (aps ?? []).flatMap((v, i) => ((Number(v) || 0) === n ? [cant[i] ?? ""] : []));
+    const hard = mine.every(Boolean) ? mine[0] ?? "" : "", why = hard || (inCombat ? versionCant(n, ap, reaction ? rap : 0, reaction) : "");   // the one rule the card's Use buttons and the HUD read
+    return { ap: n, label: reaction ? `${n}R` : `${n} AP`, off: !!why, why, ...(hard ? { hard: true } : {}) };
   });
   const fq = BAR_FREQ[frequency] ? frequency : "atwill", esc = Math.max(0, Math.trunc(Number(escalation)) || 0);
   return { stamps, dist: dist && dist !== "—" ? String(dist) : "", vs: String(vs ?? ""), fq, fqWord: `${esc ? `Escalation ${esc}, ` : ""}${BAR_FREQ[fq]}` };

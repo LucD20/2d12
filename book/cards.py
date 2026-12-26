@@ -84,11 +84,15 @@ def or_list(xs):
     xs = [str(x) for x in xs]
     return xs[0] if len(xs) == 1 else ', '.join(xs[:-1]) + ' or ' + xs[-1]
 
+def version_cost(c, v): return v.get('cost') or '%d%s' % (v['ap'], 'R' if reaction(c) else ' AP')
+
 def cost_text(c):
     """The bar's cost: "2 AP", "1 or 2 AP", "1, 2 or 3 AP", "1R"; "Passive" for a card with no cost and no Versions (not a placeholder)."""
     if c.get('structure') == 2: return c.get('cost', '')
     aps = sorted({v['ap'] for v in c.get('versions', [])})
-    if aps: return or_list(aps) + ('R' if reaction(c) else ' AP')
+    if any(v.get('cost') for v in c.get('versions', [])):   # A Cost in an Effect (Chapter 2): a Version's own cost, "1 AP or 2 AP · 3 Fury"
+        return ' or '.join(dict.fromkeys(version_cost(c, v) for v in c['versions']))
+    if aps: return or_list(aps) + ('R' if reaction(c) else ' AP') + ''.join(' · ' + x.strip() for x in c.get('cost', '').split('·')[1:])
     if c.get('cost'): return c['cost']   # a costed card with no table (Opportunity Attack: 1R and prose)
     return 'Passive' if c.get('text') and not c.get('placeholder') else ''
 
@@ -146,7 +150,7 @@ def structure(c):
     elif versions and all(_version_lines(c, v) == _version_lines(c, versions[0]) for v in versions): B += _version_lines(c, versions[0])
     else:
         for v in versions:
-            heading = cap(v['mode']) if v.get('mode') else '%d%s' % (v['ap'], 'R' if reaction(c) else ' AP')
+            heading = cap(v['mode']) if v.get('mode') else version_cost(c, v)
             s['blocks'].append({'heading': heading, 'body': _version_lines(c, v)})
     if c.get('text'):
         B.append(_line('' if c.get('placeholder') else 'Passive' if s['passive'] else 'Effect', c['text']))

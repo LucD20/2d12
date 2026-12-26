@@ -17,7 +17,6 @@ export const HIDDEN = {
     "noOffhandBane": ["no Bane for the off hand on this [Strike]"],
     "bloodRelease": ["readies the release of its user's bloodline stacks"],
     "areaCfg.ht": ["the Hazardous Terrain its area leaves: entering, turn"],
-    [V + "surge"]: ["the Surge this Version spends"],
     [V + "mode"]: ["the name of its Mode (the sheet offers Weapon and Power only)", "part"],
     [V + "modeTraits"]: ["the traits this Mode adds"],
     [V + "modeDistance"]: ["this Mode's Distance"],

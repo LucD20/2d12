@@ -220,6 +220,8 @@ export function cardSystem(c, resolve = s => s) {
   sys.versions = versionsOf(c).map((v, i) => { const d = versionData(c, v, resolve); if (area && i > 0 && area.sizes[i] && area.sizes[i] !== area.sizes[0]) d.areaSize = area.sizes[i]; return d; });
   // v0.0.862 (Party 1, Frays of Sleep): a cost that adds Surge ("2 AP · 1 Surge") is each Version's Surge (actions.mjs pays it on use)
   { const sg = Number(c.surgeCost ?? String(c.cost ?? "").match(/(\d+)\s*Surge\b/i)?.[1] ?? 0); if (sg > 0) for (const d of sys.versions) d.surge = sg; }
+  // v0.1.15: an Effect as a cost ("2 AP · 3 Fury"): the card's cost, or a Version's own `cost`; the Effect is found by its name (price.mjs)
+  versionsOf(c).forEach((v, i) => { const m = String(v.cost ?? c.cost ?? "").split("\u00b7").map(x => /^\s*(\d+)\s+(.+?)\s*$/.exec(x)).find(x => x && !/^(AP|Surge)$/i.test(x[2])); if (m) sys.versions[i].spends = { uuid: "", name: m[2], amount: Number(m[1]) }; });
   if (c.flavor) sys.flavor = c.flavor;
   // v0.0.411 (pack F2, the card's look): a Structure card's labeled lines and Special, for the card (its prose stays the description for the other surfaces)
   if (c.structure) { sys.structure = true; if (c.lines?.length) sys.lines = c.lines.map(l => ({ label: l.label, text: resolve(fxText(l.text)) })); if (c.notes) sys.special = resolve(fxText(c.notes)); }

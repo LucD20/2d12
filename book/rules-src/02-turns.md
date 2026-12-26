@@ -230,6 +230,19 @@ Some Actions have a **Requirement** line, the first of the card's labeled lines.
 
 A **0 AP** Action costs no AP, but it is still an Action: you can use it only on your turn, and its Frequency still limits it. An Action that costs no AP and is used in response to something is a Reaction, written **0R** (see [[Reactions]]). [[Linked Actions]] cost no AP either, because they are part of another Action.
 
+### A Cost in an Effect
+
+Some Actions also cost an effect's value, written after the AP: "**2 AP · 3 Fury**" costs 2 AP and 3 of the Fury you have.
+
+- **You need all of it.** With less, you can't use the Action.
+- **You pay it with the AP**, before the Action's roll. The effect's value goes down by that much, and at 0 the effect ends. Whatever the effect gives you counts only what is left, for this Action too.
+- **An effect with no value counts as 1:** paying it ends the effect.
+- **A use that costs no AP still pays it.** A [[Linked Actions|Linked Action]] costs no AP, but it costs its 3 Fury.
+- **If you have the same effect more than once** (see [[Stacking]]), you pay from the highest value. Any of them still higher than what is left goes down to it.
+
+> [!example]
+> Lana has Fury 5 and uses an Action that costs 2 AP · 3 Fury. She pays both, then rolls with Fury 2. She can't use it again until she has Fury 3.
+
 ### Linked Actions
 
 An Action that another Action lets you use as part of it is a **Linked Action**. When it has more than one Version, it is written with the AP of the Version you use, such as "Seek (1A)", or "(1A/2A)" when you choose between two. An Action with one Version is written by its name alone: "you make a Basic Attack".

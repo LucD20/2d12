@@ -3,7 +3,7 @@
       it, with a warning); two fitting weapons in hand keep a small button each after the stamps; then the name, "Distance · Vs.", the Frequency. --}}
 {{#*inline "stamps"}}
 {{#if unloaded}}<button type="button" class="ps2-st" data-action="reloadFor" data-tooltip="Unloaded: Reload first (1 AP)" aria-label="{{name}}: unloaded, Reload (1 AP)">Reload</button>
-{{else}}{{#each bar.stamps}}<button type="button" class="ps2-st{{#if (or ../off off)}} no{{/if}}" data-action="useStamp"{{#if ../bar.weaponId}} data-weapon-id="{{../bar.weaponId}}"{{/if}}{{#if (gt ../aps.length 1)}} data-ap="{{ap}}"{{/if}}{{#if ../grant.effectId}} data-grant-effect="{{../grant.effectId}}" data-grant-index="{{../grant.index}}"{{/if}}{{#if (or ../off off)}} data-off="{{#if ../off}}{{../offWhy}}{{else}}{{why}}{{/if}}" data-tooltip="{{#if ../off}}{{../offWhy}}{{else}}{{why}}{{/if}} (click to use it anyway)"{{/if}} aria-label="Use {{../name}}, {{label}}">{{label}}</button>{{/each}}
+{{else}}{{#each bar.stamps}}<button type="button" class="ps2-st{{#if (or ../off off)}} no{{/if}}" data-action="useStamp"{{#if ../bar.weaponId}} data-weapon-id="{{../bar.weaponId}}"{{/if}}{{#if (gt ../aps.length 1)}} data-ap="{{ap}}"{{/if}}{{#if ../grant.effectId}} data-grant-effect="{{../grant.effectId}}" data-grant-index="{{../grant.index}}"{{/if}}{{#if (or ../off off)}} data-off="{{#if ../off}}{{../offWhy}}{{else}}{{why}}{{/if}}" data-tooltip="{{#if ../off}}{{../offWhy}}{{else}}{{why}}{{/if}}{{#unless hard}} (click to use it anyway){{/unless}}"{{/if}} aria-label="Use {{../name}}, {{label}}">{{label}}</button>{{/each}}
 {{!-- v0.0.444 (group 2): no hand buttons: with two fitting weapons the roll dialog has a Roll for each --}}{{/if}}
 {{/inline}}
 {{#*inline "srow"}}

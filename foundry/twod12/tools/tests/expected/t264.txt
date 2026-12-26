@@ -23,7 +23,7 @@ hover texts left: 30
   module/rxreport.mjs: data-tooltip="${bk.start && bk.steps < bk.total ? `Move ${esc(bk.name)
   module/trackerview.mjs: data-tooltip="${esc(tip)}" aria-label="${esc(tip)}">${icon ? fa(icon) 
   templates/actor-sheet-pc.hbs: data-tooltip="Unloaded: Reload first (1 AP)" aria-label="{{name}}: unl
-  templates/actor-sheet-pc.hbs: data-tooltip="{{#if ../off}}{{../offWhy}}{{else}}{{why}}{{/if}} (click
+  templates/actor-sheet-pc.hbs: data-tooltip="{{#if ../off}}{{../offWhy}}{{else}}{{why}}{{/if}}{{#unle
   templates/actor-sheet-pc.hbs: data-tooltip="{{tip}}">{{#if ticks}}{{#each cells}}<i class="tc{{#if o
   templates/actor-sheet-pc.hbs: data-tooltip="{{keepOff}}"{{/if}}>Keep fighting</button>
   templates/actor-sheet-pc.hbs: data-tooltip="{{collapseOff}}"{{/if}}>{{collapseWord}}</button>

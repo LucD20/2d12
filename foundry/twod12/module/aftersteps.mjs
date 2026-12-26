@@ -7,6 +7,7 @@
 //   - the order of events (Lucas, 2026-11-11): when it is used, the cost, the target, the roll, the Effects applied, the damage, each step.
 
 import { areaWords } from "./linearea.mjs";
+import { priceTail } from "./price.mjs";
 
 /** Split at a separator outside brackets, braces and quotes. */
 function splitTop(str, sep) {
@@ -220,7 +221,7 @@ export function versionEvents(sys, v, { names = {}, moments = {}, frequencies = 
   const traits = [...(sys.traits ?? [])], isSave = traits.includes("save"), a = sys.areaCfg ?? {}, hasArea = (Number(a.size) || 0) > 0;
   if (sys.reaction) add("R", "esc", sys.reactionKind === "interrupt" ? "Interrupt" : "Trigger", String(moments[sys.trigger?.moment] ?? "used by hand"), "when");
   else add("T", "rule", "On your turn", sys.frequency && sys.frequency !== "none" && frequencies[sys.frequency] ? `Frequency: ${frequencies[sys.frequency]}` : "", "card");
-  add(String(v.ap), "ap", `Pay ${v.ap} AP${sys.reaction ? " (R)" : ""}`, Number(sys.escalation) > 0 ? `needs Escalation ${sys.escalation}` : "", "vers");
+  add(String(v.ap), "ap", `Pay ${v.ap} AP${sys.reaction ? " (R)" : ""}`, [Number(sys.escalation) > 0 ? `needs Escalation ${sys.escalation}` : "", priceTail(v, { surge: true }).replace(/^ · /, "")].filter(Boolean).join(" · "), "vers");
   if (hasArea) add("A", "au", "Place the area", `${areaWords(a.shape, v.areaSize || a.size)}${a.shape === "line" || a.shape === "cone" ? "" : a.withinRange ? `, the weapon's ${a.withinRange} range` : Number(a.within) > 0 ? `, within ${a.within} sq.` : ", around you"}`, "when");
   else add("◎", "rule", sys.targets || "A target", sys.marksTarget ? "it becomes your mark" : sys.distance ? `Distance: ${sys.distance}` : "", "card");
   if (!v.noTiers) add("2d", "bb", isSave ? "The target's Save" : "Your roll", isSave ? "a Tier for each target" : "Tier 1, 2 or 3", "tiers");
