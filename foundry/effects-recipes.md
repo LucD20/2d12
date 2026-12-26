@@ -1,6 +1,6 @@
 # Homebrew recipes for Effects
 
-Working examples of what the Effects' rules can do with no code, to copy from; `homebrew-guide.md` explains the sheets step by step. They come from the Effects review (`effects-review.md`).
+Working examples of what the Effects' rules can do with no code, to copy from; the [homebrew wiki](../wiki/README.md) explains the sheets step by step. They come from the Effects review (`effects-review.md`).
 
 - Each block is what goes under `system` on the item it names. `Item.goaded` and the like stand for your own Effect or Action.
 - In the editor: open a rule, press `{ }` and paste one object of `rules`. `ends`, `zone`, `trigger` and the item's own fields have their own controls.

@@ -2,9 +2,9 @@
 //   recipes(): [{ n, title, host, sys, also: [{ name, host, sys }], reads }]     reads: the line the file has after "- Reads: "
 //   saidOf(R, { host, sys }): what the sheet's sentences say of it
 import fs from "node:fs";
-export const FILE = new URL("../../../effects-recipes.md", import.meta.url), GUIDE = new URL("../../../homebrew-guide.md", import.meta.url);
+export const FILE = new URL("../../../effects-recipes.md", import.meta.url), GUIDE = new URL("../../../../wiki/kit-text.md", import.meta.url);
 const HOSTS = [[/^On an Effect/, "effect"], [/^On a Feature/, "feature"], [/^On a Talent/, "talent"], [/^On an Action/, "action"], [/^On a weapon/, "weapon"], [/^On Gear/, "gear"], [/^On a Folk/, "folk"]];
-/** letter: "R" the recipes, "G" the guide's kit (homebrew-guide.md, the same form; t760). */
+/** letter: "R" the recipes, "G" the guide's kit (wiki/kit-text.md, the same form; t760). */
 export function recipes(file = FILE, letter = "R") {
   const out = [];
   let r = null, host = "", name = "", code = null;

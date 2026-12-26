@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t760 (build the packs first)
-// v0.1.16: the homebrew guide (foundry/homebrew-guide.md), read from the file itself: every piece of its kit passes the check, its "Reads" line is what the
+// v0.1.16: the homebrew wiki (wiki/, one source, Lucas 2026-12-26), read from its pages: every piece of its kit passes the check, its "Reads" line is what the
 // sheet says today, it can be pasted into { }, and it does in play what the guide says; every recipe it names exists; the words it quotes in bold are on
 // the sheets. A guide that stops being true stops the release.
 import fs from "node:fs";
@@ -11,7 +11,8 @@ import { fight, pause } from "./checklist/_b-table.mjs";
 import { recipes, saidOf, GUIDE } from "./_recipes.mjs";
 const H = await homebrew(), { K, R, E } = H; await winKit(); (await K.mod("mapfacts")).registerMapFacts();
 const [A, C, IC, D, SP, M, AU, RQ, BO, CD] = await Promise.all(["aftersteps", "combat", "itemcode", "data", "speedmods", "moment", "aura", "rulequery", "bonus", "ccdamage"].map(m => K.mod(m)));
-const text = fs.readFileSync(GUIDE, "utf8"), KIT = recipes(GUIDE, "G"), F = foundry.data.fields;
+const WIKI = new URL("./", GUIDE), PAGES = Object.fromEntries(fs.readdirSync(WIKI).filter(f => f.endsWith(".md")).map(f => [f, fs.readFileSync(new URL(f, WIKI), "utf8")]));
+const text = Object.entries(PAGES).filter(([f]) => f !== "kit-text.md").map(([, t]) => t).join("\n"), KIT = recipes(GUIDE, "G"), F = foundry.data.fields;
 const root = t => IC.nodeOf(new F.SchemaField(D[{ action: "ActionData", feature: "FeatureData", effect: "EffectData" }[t]].defineSchema()), F);
 const said = x => [...saidOf(R, x), ...(x.sys.versions ?? []).flatMap(v => A.parseAfter(v.after ?? "").map(s => A.stepSentence(s, false)))].join(" / ");
 
@@ -60,10 +61,13 @@ const roll = w => { const b = K.rollButtons(w)[0]; if (b) K.press(w, b); };
 console.log("--- what the guide points at");
 {
   const have = new Set(recipes().map(r => `R${r.n}`)), named = [...new Set([...text.matchAll(/\bR(\d+)\b/g)].map(m => `R${m[1]}`))]; check("every recipe it names exists", named.length > 10 && named.every(n => have.has(n)), named.filter(n => !have.has(n)));
+  const slug = h => h.toLowerCase().replace(/[^\w\s-]/g, "").trim().replace(/\s/g, "-"), dead = [];
+  for (const [f, t] of Object.entries(PAGES)) for (const [, to, at] of t.matchAll(/\]\(([^)#]+)(?:#([^)]+))?\)/g)) { const u = new URL(to, WIKI); if (!fs.existsSync(u) || (at && ![...fs.readFileSync(u, "utf8").matchAll(/^#+ (.+)$/gm)].some(m => slug(m[1]) === at))) dead.push(`${f}: ${to}${at ? `#${at}` : ""}`); }
+  check("every link leads to a page and a heading; the home page lists every page", !dead.length && Object.keys(PAGES).every(f => f === "README.md" || PAGES["README.md"].includes(`(${f})`)), dead);
   const src = [...fs.readdirSync(new URL("../../module/", import.meta.url)).filter(f => /^(fx|actionsheet|aftersteps|facts|config|item-sheet)/.test(f)).map(f => fs.readFileSync(new URL(`../../module/${f}`, import.meta.url), "utf8")), fs.readFileSync(new URL("../../templates/item-sheet.hbs", import.meta.url), "utf8")].join("\n");
   // bold words that are Foundry's own, the item's kinds, or a sentence's stress; every other one is a label of the sheets
   const OWN = new Set(["Items", "Effect", "Action", "Feature", "Armor", "Weapon", "Gear", "GM:", "bold", "rule", "bonus", "origin", "Zone", "Aura", "Traits", "Damage", "Two Versions with the same AP"]);
-  const bold = [...new Set([...text.split("## The kit as text")[0].matchAll(/\*\*([^*`]+)\*\*/g)].map(m => m[1].trim()))].filter(b => !OWN.has(b) && !/[.?:]$/.test(b));
+  const bold = [...new Set([...text.matchAll(/\*\*([^*`]+)\*\*/g)].map(m => m[1].trim()))].filter(b => !OWN.has(b) && !/[.?:]$/.test(b));
   const miss = bold.filter(b => !src.toLowerCase().includes(b.toLowerCase())); check(`the ${bold.length > 40 ? "labels" : "few labels"} it quotes are on the sheets`, bold.length > 40 && !miss.length, miss);
 }
 done();

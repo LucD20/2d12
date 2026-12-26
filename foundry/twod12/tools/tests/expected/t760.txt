@@ -22,5 +22,6 @@ ok   Ice Shell: offered when a Melee attack hurts you, on you; not for a Ranged 
 ok   Freeze the Ground: its area takes Frozen Ground's Zone, Difficult Terrain for enemies only
 --- what the guide points at
 ok   every recipe it names exists
+ok   every link leads to a page and a heading; the home page lists every page
 ok   the labels it quotes are on the sheets
-VERDICT auto-pass (21 ok, 0 failed, 0 for Lucas's eyes)
+VERDICT auto-pass (22 ok, 0 failed, 0 for Lucas's eyes)

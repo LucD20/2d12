@@ -49,8 +49,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [ ] **Could be one Effect each, with a length on the Tier's chip:** Crooked Step and Frays of Sleep (each "(1 round)" and "(2 rounds)"). They are given by the Version's Effect lists, not a chip in the text, so a list entry would need a length too.
 - [x] **(v0.1.15: `price.mjs`; t755)** **27, an Effect as a cost** ("2 AP · 3 Fury"): one Effect and a fixed amount for each Version. "Spend any number" isn't built. The other proposals of `effects-review.md` need his yes.
 - **5: not built until a card needs it** (Lucas: yes).
-- [x] **(v0.1.16: `foundry/homebrew-guide.md`; t760 plays its kit)** **The guide for homebrew:** nine steps with one frost kit, which rule does what, what has no rule yet. Not tried in Foundry.
-- [ ] **Where the guide is read** (a journal in Foundry, or a page of the book): Lucas chooses.
+- [x] **(v0.1.16: `wiki/`; t760 plays its kit)** **The guide for homebrew:** nine steps with one frost kit, which rule does what, what has no rule yet. Not tried in Foundry.
+- [x] **Where the guide is read:** a wiki in the repository, `wiki/`, its only source; no journal in Foundry (Lucas, 2026-12-26: "the repo is best and no need for two sources").
 
 ## THE TURN BUTTONS, THE COMPACT REACTIONS, THE VERSION NUMBERS (Lucas, 2026-12-25; v0.0.998 built the mockup; not tried in Foundry)
 
