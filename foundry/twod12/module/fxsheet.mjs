@@ -178,6 +178,7 @@ export const FIELDS = {
   },
   senses: {
     sight: r => seg("sight", r.sight, [["obscured", "Sees all as Obscured"], ["cantSee", "Can't see (Blinded)"]], "w"),
+    hearing: r => seg("hearing", r.hearing, [["cantHear", "Can't hear (Deafened)"]], "w"),
     perceived: r => grid([["Perceived", seg("perceivedShift", r.perceivedShift, [[-1, "1 step harder"], [1, "1 step easier"]], "w")], ["By", seg("perceivedBy", r.perceivedBy ?? "enemies", WHO_OPTS, "w")], ["Origin", has("exceptOrigin", r.exceptOrigin, "Not its origin")]]),
     light: (r, m) => { const lt = r.light, an = lt.animation; return grid([
       ["Bright", `${step("light.bright", lt.bright, 0, 12)} <span class="fr-m">squares</span>`], ["Dim", `${step("light.dim", lt.dim, 0, 12)} <span class="fr-m">squares</span>`],
@@ -819,7 +820,7 @@ export function wireFxTab(sheet, root) {
     }
     let r = selected(w);
     if (r?.ruleType === "atMoment" && info.type === "effect") { r.does = "givesEffect"; r.effect = ref; return save(w); }
-    if (r?.ruleType === "atMoment" && info.type === "action") { r.does = "offersAction"; r.action = ref; return save(w); }   // v0.1.7
+    if (r?.ruleType === "atMoment" && info.type === "action") { r.does = "offersAction"; r.action = ref; return save(w); }   // v0.1.8
     if (!(r?.ruleType === "grants")) { r = R.defaultRule("grants"); w.rules.push(r); st.sel = r.id; }
     delete r.effect; delete r.action;
     if (info.type === "action") { r.action = ref; r.actionAs ??= "known"; delete r.effectValue; }

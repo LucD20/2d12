@@ -119,7 +119,7 @@ export function turnEndDamageOf(actor, effects) {
   return out;
 }
 
-/** v0.1.7 (Lucas, the Effects review, 6): the same from what isn't an Effect: a Feature, a worn or held item ("you take 1d6 at the end of each of your
+/** v0.1.8 (Lucas, the Effects review, 6): the same from what isn't an Effect: a Feature, a worn or held item ("you take 1d6 at the end of each of your
  *  turns"). It is no Lingering: nothing ends it but losing its item. [{ effect (the host), b: { dmg, pool, sub }, passive: true }]. */
 export const turnEndPassives = actor => rulesOfType(actor, "atMoment").filter(({ rule: r, effect: e }) => isBleedRule(r) && !!String(r.dice ?? "").trim() && String(e?.id ?? "").startsWith("passive-"))
   .map(({ rule: r, effect: e }) => ({ effect: e, passive: true, b: { dmg: diceOf(r.dice, { actor, effect: e }), pool: r.pool || "", sub: r.subtype || "", attrs: ["body", "instinct"] } }));

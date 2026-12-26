@@ -1,4 +1,4 @@
-// "Once a round, a turn, an encounter, a day" (v0.1.7, the Effects review, pack 2: five places kept it, in three formats). Every use a rule may make only
+// "Once a round, a turn, an encounter, a day" (v0.1.8, the Effects review, pack 2: five places kept it, in three formats). Every use a rule may make only
 // once is remembered in ONE place, the actor's flag twod12.once: { [key]: { at, vs?, msg? } }.
 //   key: onceKey(effect, kind, index), the rule's (kind: which part of it was used); or a fixed one ("esc~crit").
 //   at: when it was used: "<combat>:<round>:<turn>" in an encounter, "rest:<n>" for a daily use (n: the Rests taken: the actor's flag restCount).
@@ -12,7 +12,7 @@ const F = "twod12";
 export const onceKey = (e, kind, i) => `${String(sameKey(e) || e.id).replace(/\./g, "_")}~${kind}${i}`;
 export const ownIndex = (c, actor) => c.turns.findIndex(x => x.actor === actor || (actor?.isToken && x.tokenId === actor.token?.id));
 /** What the creature has used: { [key]: { at, vs, msg } }. */
-const sent = new Map();   // v0.1.7: what this client just asked the GM to stamp (writeOnce), until the GM's stamp arrives: a second quick Apply counts it
+const sent = new Map();   // v0.1.8: what this client just asked the GM to stamp (writeOnce), until the GM's stamp arrives: a second quick Apply counts it
 export const onceOf = actor => { const own = actor?.getFlag?.(F, "once") ?? actor?.flags?.[F]?.once ?? {}, s = actor && sent.get(actor.uuid); return s && Date.now() - s.t < 5000 ? { ...own, ...s.entries } : own; };
 const rests = actor => Number(actor?.getFlag?.(F, "restCount") ?? actor?.flags?.[F]?.restCount) || 0;
 /** Pure: now, as `at` says it; "": there is nothing to count in (no encounter). */

@@ -12,6 +12,9 @@ import { tokenPic, picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's pic
 import { triggerFor, triggerOptions } from "./fxrules.mjs";   // v0.0.868 (E14): a trigger's option at a moment (its own or one of its `also`)
 import { reactionsOffWhy, reactionsOffVs, useBlockedWhy, quietBy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered; v0.0.498: Feint Critical
 import { tokenDistance } from "./light.mjs";
+import { cantMoveWhy } from "./setup.mjs";
+import { reachWhy } from "./traitreach.mjs";
+import { hasCore } from "./rulequery.mjs";
 import { threatProfile } from "./flanking.mjs";   // v0.0.303: "a creature you threaten" (Opportunity Attack)
 import { isFaded } from "./usage.mjs";
 import { answererFor } from "./healwin.mjs";
@@ -312,6 +315,7 @@ export async function blockedWhy(actor, item, { downOk = false } = {}) {
   if (isDown(actor) && !downOk && !isLastGasp(item)) return "Down";
   // v0.0.314 (book, Ch. 8, Staggered (Reactions)); v0.0.749: "Staggered: they can't use a Reaction"; E1: Staggered (Round) blocks a Round Reaction
   { const use = { item, reaction: true }, why = reactionsOffWhy(actor, use) || useBlockedWhy(actor, use); if (why) return why; }
+  { const why = cantMoveWhy(item, { prone: hasCore(actor, "lowPosture"), immobilized: hasCore(actor, "forcedMoveLock") }); if (why) return why; }   // v0.1.7 (Slip Away while Prone)
   try {
     const C = await import("./combat.mjs"), c = game.combat?.started ? C.combatantOf(actor, game.combat) : null;
     if (c) {
@@ -392,7 +396,7 @@ export function distanceReach(item, actor, { threat = threatProfile } = {}) {
 /** Pure: a creature's side as seen from the reactor (dispositions): "ally", "enemy" or null (itself, a neutral one). */
 export const sideOf = (myDisp, theirDisp, same = false) => { if (same) return null; const o = Number(myDisp ?? 0), s = Number(theirDisp ?? 0); return o && s ? (o === s ? "ally" : o * s < 0 ? "enemy" : null) : null; };
 const dispOf = p => Number(p?.token?.document?.disposition ?? p?.token?.disposition ?? p?.disposition ?? 0);
-/** Pure (v0.1.7): does a trigger say it is about its own creature: what it does, or what is done to it? */
+/** Pure (v0.1.8): does a trigger say it is about its own creature: what it does, or what is done to it? */
 export const ownTrigger = when => (Array.isArray(when) ? when : []).some(t => t === "user:is:self" || t === "target:is:self" || (Array.isArray(t?.or) && ownTrigger(t.or)));
 /** Did one of its Features that go off by themselves bring the event? The card behind it says its Action (a damage card, its name). */
 const byAuto = (e, actor) => {
@@ -436,7 +440,7 @@ export async function collectTriggered(ev) {
         // Reaction: what stops Reactions (Staggered, its Frequency spent, its cost) stops it (blockedWhy below)
         const auto = isAutoFeature(item) || (!!item.system.reaction && isLastGasp(item));
         if (!auto && !(item.system.reaction || item.system.reactionUse)) continue;
-        // v0.1.7 (Lucas, the Effects review, 9): one that goes off by itself answers its own creature too, when its trigger says so ("you down an enemy",
+        // v0.1.8 (Lucas, the Effects review, 9): one that goes off by itself answers its own creature too, when its trigger says so ("you down an enemy",
         // "you go Down"); never what such a Feature did (two that deal damage when you deal damage would never stop)
         if (own && !(auto && ownTrigger(tr.when) && !byAuto(e, actor))) continue;
         if (down && !isLastGasp(item)) continue;
@@ -489,6 +493,7 @@ export async function collectTriggered(ev) {
           continue;
         }
         const why = (feintBy ? `Feinted: no Reactions vs. ${cleanName(feintBy.name)}` : "") || (quiet ? `${cleanName(quiet.name)}: triggers no Reactions` : "")
+          || (to === "pick" || to === "group" ? "" : await reachWhy(item.system.traits, tk, target.token ?? null))   // v0.1.7: a [Visual] or [Auditory] Reaction
           || (await reactionSight(tk, to === "pick" || to === "group" ? null : (target.token ?? null), ownFall ? null : userTok)) || await blockedWhy(actor, item);
         if (why) blocked.push({ ...row, why }); else rows.push(row);
       }
@@ -1516,7 +1521,7 @@ export async function endTurnMoment(actor) {
   const base = { kind: "turnend", label: "Ends its turn", face: faceOf(user) };
   await openMoment({ moment: "turnEnd", point: "trigger", user, targets: [], plain, lead: plain, base });
 }
-/** v0.1.7 (Lucas, the Effects review, 10; book, Chapter 2, What a Reaction Responds To): a creature started its turn, after everything at its start (combat.mjs
+/** v0.1.8 (Lucas, the Effects review, 10; book, Chapter 2, What a Reaction Responds To): a creature started its turn, after everything at its start (combat.mjs
  *  startTurn): the Triggers of the moment turnStart ("an enemy starts its turn next to you"). Nothing waits on it. */
 export async function startTurnMoment(actor) {
   const user = actor ? party(actor) : null;

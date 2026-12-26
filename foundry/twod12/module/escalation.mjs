@@ -173,7 +173,7 @@ export async function gainForRound(combat) {
  * A raise outside the rounds: "crit" (a Critical on one of the creature's Actions) or "hook" (its class's hook), each once an encounter; "gm" (the
  * GM's valve) as often as the GM wants. At 3 nothing happens and the once isn't used up. Says so in the chat (sysmsg.mjs). Returns the new level, or null.
  */
-/** Pure (v0.1.7): was this raise ("crit", "hook", an Elite's phase) used in this encounter? */
+/** Pure (v0.1.8): was this raise ("crit", "hook", an Elite's phase) used in this encounter? */
 export const escUsed = (actor, why, combat) => (combat?.id ? onceUsed(actor, `esc~${why}`, "encounter", { combat: { id: combat.id, round: combat.round, turn: combat.turn, started: true } }) : null);
 /** Pure: the Elite phases an Elite gains from these state words (["Bloodied", "Strained", "Down"]): "bloodied" and/or "strained". */
 export const elitePhases = words => ["Bloodied", "Strained"].filter(w => (words ?? []).includes(w)).map(w => w.toLowerCase());
@@ -233,7 +233,7 @@ export async function resetAfterCombat(combat) {
     const g = {};
     if (a.system?.guard > 0) g["system.guard"] = 0;
     if (Object.keys(g).length) await a.update(g);
-    const past = Object.entries(onceOf(a)).filter(([, x]) => x && !String(x.at ?? "").startsWith("rest:")).map(([k]) => k);   // v0.1.7: this encounter's uses; a daily one stays
+    const past = Object.entries(onceOf(a)).filter(([, x]) => x && !String(x.at ?? "").startsWith("rest:")).map(([k]) => k);   // v0.1.8: this encounter's uses; a daily one stays
     if (past.length) await a.update(Object.assign({}, ...past.map(k => unset(`flags.${F}.once.${k}`))));
     const ids = [...(a.effects ?? [])].filter(e => endsWithEncounter(e)).map(e => e.id);
     if (ids.length) await deleteEffects(a, ids);

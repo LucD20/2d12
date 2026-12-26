@@ -7,7 +7,7 @@ import { plainEnrichers } from "./sheetmodel.mjs";
 import { climbDoom } from "./move.mjs";
 import { setQuarry, markWords, markedWord, clearMarkNudge } from "./mark.mjs";
 import { ignoredBy, coverLoweredOn, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet, momentRules } from "./automation.mjs";
-import { onceOk, stampOnce, writeOnce, onceNow, onceUsed, onceOf } from "./once.mjs";   // v0.1.7
+import { onceOk, stampOnce, writeOnce, onceNow, onceUsed, onceOf } from "./once.mjs";   // v0.1.8
 import { splitModes, splitView, SPLIT_LABEL, artModes, modeView, noAreaView, changedView, distanceNums, viaView } from "./split.mjs";
 import { ruledDice, isProfaneFor, isJudgedBy } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
 import { rollAgainstW } from "./fxrules.mjs";   // v0.0.939
@@ -65,6 +65,9 @@ const { DialogV2 } = foundry.applications.api;
 import { ensureFreeHand } from "./hands.mjs";
 import * as CC from "./chatcards.mjs";   // v0.0.283 (pack chat-cards)
 import { attrFromTier } from "./rollsource.mjs";
+import { alliesNear, pickTrait, splitReach, traitChoiceOf } from "./traitreach.mjs";   // v0.1.7
+import { autoMoveChain } from "./setup.mjs";
+export { autoMoveChain };
 
 /** v0.0.181 (P1, Smite): a Weapon Action adds the Modifier it rolls to its damage on Tier 2 or 3: a Weapon roll, or a [Signature, Weapon] Action's Signature roll. */
 const modOnWeapon = (src, traits) => src?.kind === "weapon" || (src?.kind === "signature" && !!traits?.has?.("weapon"));
@@ -82,15 +85,6 @@ export function autoEffectEvadeTag(version) {
   return m ? m[1] : "";
 }
 
-/** Pure (v0.0.512, playtest 7: "Slip Away's Evade 1 then Advance 2 should run by themselves"): a no-roll Reaction whose Effect is only your own movements
- *  ("You @Move[evade|...], then @Move[advance|...]."): their tags in order, [] for anything else (a roll, another button, someone else moved). */
-export function autoMoveChain(version, reaction = false) {
-  if (!reaction || !version?.noTiers) return [];
-  const txt = String(version.effects ?? "").trim();
-  if (!/^You\s+@Move\[/i.test(txt) || /@(?!Move\[|Book\[)\w+\[/.test(txt)) return [];   // v0.0.535 (Slip Away): a book link (Interact) is no chip
-  const tags = [...txt.matchAll(/@Move\[([^\]]+)\]/g)].map(m => m[1]);
-  return tags.every(t => ["evade", "advance"].includes(t.split("|")[0].trim().toLowerCase())) ? tags : [];
-}
 /** Text form of a damage instance, e.g. "[V] 1[W] + 1d4 H" (v0.0.234: the pool B / M written [V] / [R]). */
 export function instanceText(i) {
   const parts = [];
@@ -863,7 +857,26 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.513: a card whose Target line says "(no Line of Effect needed)" (Hide, Seek) reaches creatures behind Total Cover; v0.0.514 (Lucas: "Targeting
   // through wall makes it Doomed because of LoE. Hide has to ignore it"): Hide's and Seek's rolls ignore Senses (their DC is the creature's Instinct DC)
   const noLoENeeded = /\(no Line of Effect needed\)/i.test(String(it.targets ?? "")), senseFree = basicKey === "seek" || basicKey === "hide";
-  const aimed = rollsAtOthers ? [...game.user.targets] : [];
+  // v0.1.7 (book, Demoralize and Point Out: "choose how you do it"): the trait this use gains, asked before its roll; it rides on opts through the restarts
+  const howTo = rollsAtOthers ? traitChoiceOf(it) : null;
+  if (howTo && opts.gainsTrait === undefined) {
+    const t = await pickTrait(item, selfToken, howTo.forAllies ? alliesNear(selfToken, 10) : [...game.user.targets], howTo);
+    if (!t) return;
+    opts = { ...opts, gainsTrait: t === "none" ? "" : t };
+    if (t === "none") { if (howTo.forAllies) earlyWarns.push("No ally within 10 squares can see or hear you"); else if (refuse(`${item.name}: ${[...game.user.targets].map(x => x.name).join(", ")} can neither see nor hear ${actor.name}.`)) return; }
+  }
+  // v0.1.7 (book, Chapter 7, Auditory and Visual; Lucas: "Ok"): a target that can't see ([Visual]) or hear ([Auditory]) the user is left out, an Area's
+  // too; with nobody left the Action isn't used. A trait that counts for the allies (Point Out) asks nothing of the target
+  let aimed = rollsAtOthers ? [...game.user.targets] : [];
+  if (aimed.length && !deferArea && !howTo?.forAllies && !(setupLater && hasSetupMove)) {   // a Setup that moves its user: asked after it
+    const asked = [...it.traits, ...(opts.gainsTrait ? [opts.gainsTrait] : [])], rch = await splitReach(asked, selfToken, aimed);
+    if (rch.missed.length && !(opts.override && !areaOutcome)) {
+      if (!rch.ok.length && !areaOutcome) return void refuse(`${item.name}: ${rch.why.join("; ")}.`);
+      for (const t of rch.missed) t.setTarget?.(false, { releaseOthers: false, groupSelection: true });
+      aimed = rch.ok;
+      ui.notifications.warn(`Not affected: ${rch.why.join("; ")}.`);
+    }
+  }
   const targetToken = rollsAtOthers ? (aimed[0] ?? null) : selfToken;
   const srcAt = a => (rollsAtOthers && !saveAct && rollsLowest(actor, item, a) ? { ...src, lowest: true } : src);   // v0.0.976 (Quick Study): this creature's lowest Defense
   let dcInfo = computeDC(item, rollsAtOthers ? (targetToken?.actor ?? null) : actor, preAttr, srcAt(targetToken?.actor), actor);
@@ -931,7 +944,7 @@ export async function useAction(actor, item, opts = {}) {
   const bandRange = bandNums && bandNums.length > 1 ? bandNums.join("/") : "";
   const wKey = previewWeapon ? `${previewWeapon.id}${wUse?.thrown && hasProp(previewWeapon, "thrown") && !hasProp(previewWeapon, "ranged") ? ":throw" : ""}` : undefined;   // a far target is thrown at by itself
   // v0.0.916: the traits of this use, by weapon (w, its weaponUse u), so the roll window's columns read each weapon as the roll itself does
-  const useTraitsOf = (w, u) => new Set([...it.traits, ...(opts.useOption === "unfailing" ? ["unfailing"] : []), ...(u?.mode ? [u.mode] : []), ...(u?.mode === "ranged" && !u.thrown && hasProp(w, "projectile") ? ["projectile"] : []), ...(u?.mode === "ranged" && !u.thrown && hasProp(w, "firearm") ? ["firearm"] : [])]);   // v0.0.208: with a Firearm weapon, a [Firearm] Action   // a Weapon Action with a Projectile weapon is a [Projectile] Action (v0.0.594: trait keys projectile, firearm; the same words as the weapon properties)
+  const useTraitsOf = (w, u) => new Set([...it.traits, ...(opts.gainsTrait ? [opts.gainsTrait] : []), ...(opts.useOption === "unfailing" ? ["unfailing"] : []), ...(u?.mode ? [u.mode] : []), ...(u?.mode === "ranged" && !u.thrown && hasProp(w, "projectile") ? ["projectile"] : []), ...(u?.mode === "ranged" && !u.thrown && hasProp(w, "firearm") ? ["firearm"] : [])]);   // v0.0.208: with a Firearm weapon, a [Firearm] Action   // a Weapon Action with a Projectile weapon is a [Projectile] Action (v0.0.594: trait keys projectile, firearm; the same words as the weapon properties)
   const useTraits = useTraitsOf(previewWeapon, wUse), keptTraits = [...useTraits, ...spellMarks(it.ranks)];   // v0.1.3 (C2): what the card, its damage and its Effects keep of them: the spell's Path and School too
   // v0.0.188: a Weapon Action with a Two-handed weapon also matches "Two-handed weapon" in settings (Heavy Blows); not shown as a trait.
   // v0.0.320 (pack AU part 2): "Attack" in settings = an Action that rolls against another creature (the Elite ladder's 1 Boon on its first attack each round)
@@ -1806,7 +1819,7 @@ export async function useAction(actor, item, opts = {}) {
   try { blood = await bloodOnUse(actor, item, apCost); } catch (e) { console.warn("twod12 | blood stacks", e); }
   // v0.0.612 (Sorcerer S31; fxrules.mjs, a `moment` rule's trigger "afterAction"): "after you use a [Fire, Spell] Action of 2 AP or more, once a turn"
   // v0.1.3 (C4, H10): all that is known of this use, for the rules that answer it (automation.mjs afterUseRules); moved (v0.0.788): action:moved-user
-  const used = { traits: rollTraits(rollUse, src, actionSlugOf(item)), ap: version.ap, weapon: isWeapon ? weapon ?? previewWeapon : null, reaction: asRx, released: Number(blood?.release) > 0, moved: movesUser(useTraits, version, basicKey), on: partiesOf(actor, shownTargets, targetObjs) };   // v0.1.7: on, its targets, each asked by itself
+  const used = { traits: rollTraits(rollUse, src, actionSlugOf(item)), ap: version.ap, weapon: isWeapon ? weapon ?? previewWeapon : null, reaction: asRx, released: Number(blood?.release) > 0, moved: movesUser(useTraits, version, basicKey), on: partiesOf(actor, shownTargets, targetObjs) };   // v0.1.8: on, its targets, each asked by itself
   try { await (await import("./automation.mjs")).applyAfterActionMoments(actor, item, apCost, used); } catch (e) { console.warn("twod12 | after an Action", e); }
   const logId = foundry.utils?.randomID?.() ?? "";   // v0.0.597: the Encounter Log's line of this use (a retarget renames its targets)
   const animModLabel = String(src?.chip ?? "").replace(/\s*[+\u2212-]\s*\d+$/, "") || "Modifier";
@@ -2183,8 +2196,10 @@ export async function useAction(actor, item, opts = {}) {
       else if (basicKey === "seek") await H.improve(rows.filter(r => r.tier >= 2).map(r => ({ hiderUuid: r.uuid, observerId: me })), `${actor.name}'s Seek`);
       else {
         // Point Out: Tier 2, one ally within 10 squares (picked); Tier 3, every ally within 10 squares
-        const r0 = rows[0], { tokenDistance } = await import("./light.mjs");
-        const allies = (canvas.tokens?.placeables ?? []).filter(t => t.actor && t.id !== me && Number(t.document.disposition) === Number(selfToken?.document?.disposition) && selfToken && tokenDistance(selfToken, t) <= 10);
+        const r0 = rows[0];
+        // v0.1.7 (its card: "an ally who can't see you ([Visual]) or can't hear you ([Auditory]) doesn't benefit")
+        const near = await splitReach(opts.gainsTrait ? [opts.gainsTrait] : [], selfToken, alliesNear(selfToken, 10)), allies = near.ok;
+        if (r0?.tier >= 2 && near.why.length) ui.notifications.info(`Point Out doesn't help: ${near.why.join("; ")}.`);
         let who = [];
         if (r0?.tier >= 3) who = allies;
         else if (r0?.tier === 2 && allies.length) {
@@ -2816,7 +2831,7 @@ export async function appliedOnCard(msg, name, word, fallback = "") {
   await msg.update({ content: CC.replaceCard(msg.content, old, m), "flags.twod12.cc": m });
 }
 
-/** v0.1.7: an Action's targets as the rules after it ask them (automation.mjs afterUseRules): [{ actor, uuid, name, side, distance }]. */
+/** v0.1.8: an Action's targets as the rules after it ask them (automation.mjs afterUseRules): [{ actor, uuid, name, side, distance }]. */
 const partiesOf = (actor, shown, objs) => (shown.length ? objs : []).map(t => ({ t, a: t?.actor ?? t?.document?.actor })).filter(x => x.a).map(({ t, a }) => ({ actor: a, uuid: t.document?.uuid ?? t.uuid, name: t.name ?? a.name, side: null, distance: a.uuid === actor.uuid ? 0 : null, ...(seenBy(actor, a) ?? {}) }));
 /**
  * v0.0.971 (Follow-Through; automation.mjs applyRollMoments): the Effects the roller's own rules give at this roll. tiers: [{ uuid, name, tier, crit }].

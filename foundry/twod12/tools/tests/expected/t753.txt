@@ -1,0 +1,29 @@
+--- 1. a rule that says it can't hear
+ok   kept by normRule; another value is dropped
+ok   no issue; a wrong value is one
+ok   its label
+ok   not empty, and a debuff
+ok   the editor has its line
+--- 2. a Reaction that begins with its user's own movement
+ok   an Evade: Prone and Immobilized stop it
+ok   an Advance: only Immobilized
+ok   a Setup's movement, a roll, or no Reaction: never
+--- 3. the sum line
+ok   Vulnerable 2 is written "Vulnerable 2", once
+ok   with another Bane
+--- 4. the Down window
+ok   the Slowed it gives: 1; 1 more than another, at most 3; its own rider doesn't count
+Durgan Dying Damage 49 / 46. Remove 4 and you are no longer Down. 34 15 You rolled 14 on the Dying Table: Moderate. Fighting Unconscious Your turn You act with 2 AP less (Slowed 2) No Actions; you are Prone and drop everything you hold End of turn / Body Check +3 Tier 1 : Dying Table Tier 1 : Dying Table / Tier 3 : you stabilize New damage Vigor: Body Check +3 / Resolve: Mind Check −1 / Tier 1 or 2 : Dying Table Dying Table, with no Check Enemies Attack you like anyone else Normally don't attack you Later You may collapse after a Check You can't wake while Down Keep fighting Collapse
+ok   the bar: Vigor, Resolve, a mark at the Health Pool
+ok   two buttons, fight and collapse
+Durgan Shattered Damage 49 / 46. Remove 4 and you are no longer Down. 34 15 Fighting Unconscious Your turn You act with 2 AP less (Slowed 2) No Actions; you are Prone and drop everything you hold End of turn / Mind Check −1 Tier 1 : Shattered Table Tier 1 : Shattered Table / Tier 3 : you stabilize New damage Vigor: Body Check +3 / Resolve: Mind Check −1 / Tier 1 or 2 : Shattered Table Shattered Table, with no Check Enemies Attack you like anyone else Normally don't attack you Later You may give up after a Check You can't wake while Down Keep fighting Give up
+Durgan Down Damage 49 / 46. Remove 4 and you are no longer Down. 34 15 A Nonlethal hit took you Down. Desperate Unconscious Your turn You act with 1 AP less (Slowed 1) No Actions; you are Prone and drop everything you hold End of turn No Check Nonlethal damage Unconscious at 23 (now 18) You become Dying or Shattered and roll on its Table Lethal damage You become Dying or Shattered and roll on its Table Enemies Attack you like anyone else Normally don't attack you Keep fighting Fall Unconscious
+Durgan Down Damage 49 / 46. Remove 4 and you are no longer Down. 34 15 Your Vigor and Resolve damage are tied at 34. Which do you become? End of turn Body Check +3 Mind Check −1 Table Dying Table, 2d12 − 3 Shattered Table, 2d12 + 1 Dying Shattered
+Durgan Dying Damage 49 / 46. Remove 4 and you are no longer Down. 34 15 The hit dealt 5 Vigor and 5 Resolve damage. Which Check do you make? Modifier +3 −1 Result Tier 1 or 2 : Dying Table. Tier 3 : no effect. Body Check Mind Check
+ok   a name is escaped
+You rolled 14 on the Dying Table: Moderate. | End of your turn: Body Check 17, Tier 2. No effect. | New damage: Mind Check 9, Tier 1. You rolled 9 on the Shattered Table: Minor.
+--- 5. it must be answered
+ok   the × does nothing
+ok   Escape and Enter do nothing, and Escape doesn't reach Foundry
+ok   a button answers and closes it
+all ok

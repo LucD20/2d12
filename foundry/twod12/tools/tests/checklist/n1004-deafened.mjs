@@ -9,6 +9,8 @@ const lines = r => r.lines.filter(l => /Deafened/.test(JSON.stringify(l)));
 const counts = r => RD.creatureCalc(r.inp, r.st, r.inp.creatures?.[0]?.uuid);
 const go = async (a, item) => { aim(a, orc); return use(K, a, item, { tier: 1 }); };
 
+globalThis.__twod12Pick = o => { o.pick("one", "visual"); return o.result(); };   // v0.1.7: Demoralize asks how; a look
+
 // ---- the Bane
 const net = r => { const t = counts(r); return (t.banes ?? 0) - (t.boons ?? 0); };
 const was = { bolt: await go(ka, bolt), basic: await go(ka, basic), word: await go(ka, word) };

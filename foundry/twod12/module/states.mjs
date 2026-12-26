@@ -1,5 +1,5 @@
 // Health states (v0.0.243, pack R; book, Chapter 4): a creature becomes Bloodied or Strained, or goes Down. The one reader of the moment stateChange
-// (v0.1.7, the Effects review, 4: mark.mjs had two more): every creature of the encounter answers it with its `atMoment` rules, its own change
+// (v0.1.8, the Effects review, 4: mark.mjs had two more): every creature of the encounter answers it with its `atMoment` rules, its own change
 // included: an Effect, a message, an Action offered, its Escalation raised (Kindled Wrath, Thrill of the Kill). The active GM's client does it.
 import { rulesOfType, shortName, momentFacts } from "./rulequery.mjs";
 import { momentRules, giveOwn, gainLine, valueFromRule, messageOf, postMessages } from "./automation.mjs";
@@ -48,7 +48,7 @@ export function seenBy(hooked, other) {
 }
 
 /**
- * v0.1.7: the rules that answer this change, read at once: who marked the creature, and who damaged it, are still known (its marks end when it goes
+ * v0.1.8: the rules that answer this change, read at once: who marked the creature, and who damaged it, are still known (its marks end when it goes
  * Down). words: ["Bloodied", "Strained", "Down"]. Outside an encounter only the creature's own rules are. [{ bearer, does, rule, effect, index }].
  */
 export function stateHits(actor, words, combat = globalThis.game?.combat) {

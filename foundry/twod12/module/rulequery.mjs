@@ -632,7 +632,7 @@ export function creatureView(actor, { bearer = null, turn = null } = {}) {
     },
     tag: slug => { const t = actor.system?.tags; return !!t && listOf(t).some(x => slugOf(x) === slug); },
     resists: slug => resistsOf(actor, slug),   // v0.0.887: X:resists
-    // v0.1.7 (Lucas, the Effects review, 8): the squares from the bearer, measured when first asked (mapfacts.mjs); a moment's party sets its own
+    // v0.1.8 (Lucas, the Effects review, 8): the squares from the bearer, measured when first asked (mapfacts.mjs); a moment's party sets its own
     get distance() { return dist !== undefined ? dist : (dist = bearer && bearer !== actor ? mapGate("distance", actor, bearer) : null); },
     set distance(v) { dist = v; }
   };

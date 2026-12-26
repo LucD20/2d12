@@ -1,4 +1,4 @@
-// What a creature's rules give it for as long as they hold (v0.1.7; Lucas, the Effects review, pack 2, answers 2 and 3): the Actions it knows (`grants`,
+// What a creature's rules give it for as long as they hold (v0.1.8; Lucas, the Effects review, pack 2, answers 2 and 3): the Actions it knows (`grants`,
 // actionAs "known") and the light its tokens shed (`senses`, light). An Effect, a Feature, a Talent, a worn or held item: whatever has the rule, with its
 // `when` read again each time something it can ask about changes. Before, an Effect's known Actions were given once, as it came, whatever its `when`.
 //   The Action is a copy on the creature: flags.twod12.inlineOf (its host's id: an Effect's, or "passive-<item id>"), inlineSpec, sourceName, sourceUuid.

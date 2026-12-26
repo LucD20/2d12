@@ -216,7 +216,8 @@ export async function rollCheck({ actor, label, mod = 0, boons = 0, banes = 0, d
   if (!content) content = `<div class="twod12 chat">${checkHtml(label, r, [...(chips ?? (mod ? [`Modifier ${sgn(mod)}`] : [])), `DC ${dc}`], { showTier: true })}</div>`;
   const modLabel = String(chips?.[0] ?? "").replace(/\s*[+\u2212-]\s*\d+$/, "") || "Modifier";
   const rollAnim = buildRollAnim(r, { title: label, modLabel, dc });
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: r.rolls, content, ...rollModeData(rollMode), ...(rollAnim ? { flags: { twod12: { rollAnim } } } : {}) });
+  const msg = await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: r.rolls, content, ...rollModeData(rollMode), ...(rollAnim ? { flags: { twod12: { rollAnim } } } : {}) });
+  if (msg?.id) r.messageId = msg.id;   // v0.1.7: what waits for its dice (down.mjs)
   return r;
 }
 
@@ -231,9 +232,10 @@ export async function rollTable(actor, kind, { rollMode = null } = {}) {
   const r = await new Roll(formula).evaluate();
   const band = BANDS.find(([max]) => r.total <= max)[1];
   await actor.update(kind === "dying" ? { "system.bodyWounds": s.bodyWounds + 1 } : { "system.mindWounds": s.mindWounds + 1 });
-  await ChatMessage.create({
+  const msg = await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }), rolls: [r], ...rollModeData(rollMode),
     // v0.0.415 (pack CL): a system card (was a plain block)
     content: (await import("./sysmsg.mjs")).sysCard({ title: `${kind === "dying" ? "Dying" : "Shattered"} Table`, lead: `${esc(actor.name)}: ${band}`, text: `${formula} = <b>${r.total}</b>; Wounds now ${w + 1}.` })
   });
+  return { total: r.total, band, messageId: msg?.id };   // v0.1.7: the Down window says it
 }

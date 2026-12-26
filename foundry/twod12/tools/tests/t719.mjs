@@ -33,7 +33,7 @@ console.log("--- its rules (R8)");
   const w = await scene([burn("2", "Fi", { when: ["self:bloodied"] }), burn("3", "Co")]); check("the first only while Bloodied (it isn't), the second always: the second", dealt(await ended(w)) === "3 Co");
   await K.hurt(w.orc, "bloodied"); await endTurn(w.c); check("... Bloodied: both", dealt(await ended(w)) === "2 Fi | 3 Co");
   const z = await scene([burn("@value - 3", "Fi"), burn("2", "Co")], { value: 3 }); check("one that comes to 0 deals nothing", dealt(await ended(z)) === "2 Co");
-  const f = await scene([burn("2", "Fi")], { feature: true }); check("on a Feature: it deals it too (v0.1.7; Lucas), from the creature itself", dealt(await ended(f)) === "2 Fi" && !CR.shakeOffsOf(f.orc.effects).lings.length);
+  const f = await scene([burn("2", "Fi")], { feature: true }); check("on a Feature: it deals it too (v0.1.8; Lucas), from the creature itself", dealt(await ended(f)) === "2 Fi" && !CR.shakeOffsOf(f.orc.effects).lings.length);
 }
 {
   const s = await scene(two); await s.e.setFlag("twod12", "shakeHalf", true); const d = await ended(s);

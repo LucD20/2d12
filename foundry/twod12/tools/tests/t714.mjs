@@ -37,7 +37,7 @@ console.log("--- where nothing keeps it");
 const at = (moment, o = {}) => H.rule("atMoment", { moment, does: "givesEffect", effect: { uuid: flow.uuid, name: flow.name }, oncePer: "turn", when: ["user:is:self"], ...o });
 const refused = r => R.ruleIssues(r, { host: "feature" }).some(x => /nothing reads "once"/.test(x));
 check("the check refuses it at a turn's start and an encounter's start", ["turnStart", "encounterStart"].every(m => refused(at(m))));
-check("not after an Action, at a roll, at damage (v0.1.7) nor at a state change", !refused(at("damage")) && !refused(at("stateChange", { when: ["target:enemy"] })) && !refused(at("actionUse")) && !refused(at("actionRoll")));
+check("not after an Action, at a roll, at damage (v0.1.8) nor at a state change", !refused(at("damage")) && !refused(at("stateChange", { when: ["target:enemy"] })) && !refused(at("actionUse")) && !refused(at("actionRoll")));
 check("nor for a rise of the Escalation, once an encounter by itself", !refused(H.rule("atMoment", { moment: "stateChange", does: "raisesEscalation", oncePer: "encounter", when: ["target:enemy", "target:becomes:down"] })));
 const line = L.lineOf("atMoment", "oncePer");
 check("the editor offers its line where it is counted", !!line && line.applies(at("actionUse")) && line.applies(at("actionRoll")) && line.applies(at("damage")) && !line.applies(at("turnStart")), line);

@@ -820,6 +820,41 @@
 .twod12-type .application.pickwin.pw-ask .pa-foot .cw-btn { min-width: 0; min-height: 28px; margin: 0; padding: 3px 14px; font-size: 13px; }
 .twod12-type .application.pickwin.pw-ask .pa-foot .cw-btn.pa-give { color: var(--ui-mute); font-weight: 400; }
 .twod12-type .application.pickwin.pw-ask .pa-note ul { margin: 4px 0; padding-left: 18px; }
+
+/* The Down window (v0.1.7, foundry/mockups/keep-fighting design A; module/downwin.mjs): the pick window's own .cw-head, then the two states side by
+   side, one line a moment (a row's own border-bottom, none on the last: the foot's rule closes the list). */
+.twod12-type .application.pickwin.pw-down .cw-head.kf-head { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 10px; align-items: center; padding: 8px 12px 9px; }
+.twod12-type .application.pickwin.pw-down .kf-port { width: 44px; height: 44px; margin: 0; border: 0; object-fit: cover; object-position: top; }
+.twod12-type .application.pickwin.pw-down .kf-l1 { display: flex; align-items: center; gap: 8px; }
+.twod12-type .application.pickwin.pw-down .kf-l1 h1 { flex: 1; min-width: 0; margin: 0; padding: 0; border: 0; font-size: 18px; line-height: 1.15; overflow-wrap: anywhere; }
+.twod12-type .application.pickwin.pw-down .kf-st { display: inline-flex; align-items: center; gap: 5px; font: 700 14px/1.2 var(--ui-font-body); color: var(--ui-ink); }
+.twod12-type .application.pickwin.pw-down .kf-st img { width: 20px; height: 20px; margin: 0; border: 0; }
+.twod12-type .application.pickwin.pw-down .kf-st.v { color: var(--ui-vig-ink); }
+.twod12-type .application.pickwin.pw-down .kf-st.r { color: var(--ui-res-ink); }
+.twod12-type .application.pickwin.pw-down .kf-dmg { display: flex; align-items: center; gap: 10px; margin: 1px 0 0; font: 400 12.5px/1.35 var(--ui-font-body); color: var(--ui-ink); }
+.twod12-type .application.pickwin.pw-down .kf-dmg > span:first-child { flex: 1; min-width: 0; }
+.twod12-type .application.pickwin.pw-down .kf-pn { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; }
+.twod12-type .application.pickwin.pw-down .kf-bar { position: relative; display: flex; height: 6px; margin-top: 5px; }
+.twod12-type .application.pickwin.pw-down .kf-bar i { display: block; height: 100%; }
+.twod12-type .application.pickwin.pw-down .kf-bar .v { background: var(--ui-vig); }
+.twod12-type .application.pickwin.pw-down .kf-bar .r { background: var(--ui-res); }
+.twod12-type .application.pickwin.pw-down .kf-bar .mk { position: absolute; top: -3px; width: 2px; height: 12px; background: var(--ui-ink); }
+.twod12-type .application.pickwin.pw-down .window-content { padding: 0; }
+.twod12-type .application.pickwin.pw-down .cw { display: flex; flex-direction: column; }
+.twod12-type .application.pickwin.pw-down .kf-body { padding: 9px 12px 6px; }
+.twod12-type .application.pickwin.pw-down .kf-q { margin: 0; font: 600 13.5px/1.35 var(--ui-font-body); color: var(--ui-ink); }
+.twod12-type .application.pickwin.pw-down .cw-btn { min-width: 0; min-height: 30px; margin: 0; padding: 3px 10px; border: 1px solid var(--ui-btn-secondary-border); border-radius: var(--ui-radius-sm); background: var(--ui-btn-secondary-bg); color: var(--ui-ink); font: 600 13.5px/1.2 var(--ui-font-body); }
+.twod12-type .application.pickwin.pw-down button:is(:hover, :focus-visible) { outline: 2px solid var(--ui-btn-primary-bg); outline-offset: -2px; }
+.twod12-type .application.pickwin.pw-down .kf-r { display: grid; grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; padding: 5px 0; border-bottom: 1px solid var(--ui-hairline); font: 400 13px/1.35 var(--ui-font-body); color: var(--ui-ink); }
+.twod12-type .application.pickwin.pw-down .kf-r:last-child { border-bottom: 0; }
+.twod12-type .application.pickwin.pw-down .kf-r .k { color: var(--ui-mute); }
+.twod12-type .application.pickwin.pw-down .kf-r .both { grid-column: 2 / -1; }
+.twod12-type .application.pickwin.pw-down .kf-r b { font-weight: 700; }
+.twod12-type .application.pickwin.pw-down .kf-r.h { padding: 7px 0 3px; font: 700 14px/1.2 var(--ui-font-body); }
+.twod12-type .application.pickwin.pw-down .kf-foot { display: grid; grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; padding: 9px 12px 10px; border-top: 1px solid var(--ui-border); }
+.twod12-type .application.pickwin.pw-down .kf-foot .cw-btn:first-of-type { grid-column: 2; }
+
+.twod12-type .application.pw-must .window-header button[data-action="close"] { display: none; }
 .twod12-type .application.pickwin.pw-warn .cw-head { border-bottom-color: var(--ui-bane) !important; }
 .twod12-type .application.pickwin.pw-warn .cw-icon { color: var(--ui-bane); border-color: var(--ui-bane); }
 .twod12-type .application.pickwin.pw-warn .cw-btn.primary { background: var(--ui-btn-danger-bg) !important; border-color: var(--ui-btn-danger-bg) !important; color: var(--ui-btn-ink-light) !important; font-weight: 700; }

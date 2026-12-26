@@ -17,8 +17,9 @@ import { hideStateOf, ALL as HIDE_ALL } from "./hide.mjs";   // v0.0.848: the hi
 const MODE_ID = "hearing";
 export const HEARING_RANGE = 10;   // squares, unless the creature's Senses say otherwise (0 is deaf)
 
-/** How far a creature hears, in squares. */
-export const hearingRange = actor => { const r = Number(actor?.system?.senses?.hearing); return Number.isFinite(r) && r >= 0 ? r : HEARING_RANGE; };
+/** How far a creature hears, in squares; v0.1.7: 0 while a rule says it can't hear (Deafened: `senses` hearing "cantHear"). */
+export const cantHear = actor => rulesOfType(actor, "senses").some(x => x.rule.hearing === "cantHear");
+export const hearingRange = actor => { if (cantHear(actor)) return 0; const r = Number(actor?.system?.senses?.hearing); return Number.isFinite(r) && r >= 0 ? r : HEARING_RANGE; };
 
 /** Does this token make noise? It is in the combat that has started (and not defeated), and it is not Unsensed (a hiding creature). */
 export function makesNoise(token) {
@@ -35,7 +36,17 @@ export function makesNoise(token) {
 export function hears(observer, target) {
   if (target?.actor?.statuses?.has?.("unsensed")) return false;
   if (!observer || !target) return true;
-  return makesNoise(target) && tokenDistance(observer, target) <= hearingRange(observer.actor) && !thickWallBetween(observer, target);
+  return makesNoise(target) && noiseReaches(observer, target);
+}
+/** v0.1.7: does a noise the target makes now reach the observer (its Hearing range, a thick wall)? It asks nothing about hiding: an [Auditory] Action is its own noise. */
+export function noiseReaches(observer, target) {
+  const far = hearingRange(observer?.actor);
+  return far > 0 && !observer?.actor?.statuses?.has?.("unconscious") && tokenDistance(observer, target) <= far && !thickWallBetween(observer, target);
+}
+/** v0.1.7 (book, Chapter 7, Visual): does the observer see the target: Sight gives something, and it is neither Hidden nor Unsensed to it. */
+export function seesNow(observer, target, { loe = true } = {}) {
+  const lv = perceive(observer, target, { loe }).level;
+  return (lv === "clear" || lv === "obscured") && !!sightOf(observer, target, { loe });
 }
 
 /* ---- v0.0.669 (book, Chapter 3, "Rules Every Sense Follows": "A creature is on your ground when it stands, crawls or lies on the same ground or
@@ -98,7 +109,7 @@ export function registerSenses() {
         if (actor?.statuses?.has?.("unsensed")) return false;   // nobody perceives it: not even by its noise
         // v0.0.514 (Lucas on v0.0.513: "Kaela unsensed vs the goblin still allow the goblin to see the ripples"): Unsensed to this viewer from Hide
         if (hideStateOf(actor?.getFlag?.("twod12", "hide"), visionSource?.object?.document?.id ?? visionSource?.object?.id) === "unsensed") return false;
-        if (actor?.statuses?.has?.("hidden")) return true;   // the GM's Hidden status
+        if (actor?.statuses?.has?.("hidden") && hearingRange(visionSource?.object?.actor) > 0) return true;   // the GM's Hidden status
         // v0.0.530 (Lucas on v0.0.529, ox-pointout: "Blinded in Foundry is not even showing the ripples so cant target tokens"): a creature an ally
         // pointed out is Hidden to this viewer (perceive), out of Hearing's range or not, so it shows as the ripple and can be targeted
         if (pointedOutHolds(actor?.getFlag?.("twod12", "pointedOut")?.[visionSource?.object?.document?.id ?? visionSource?.object?.id], pointedOutNow(visionSource?.object, target))) return true;
@@ -258,18 +269,9 @@ export function youGain(seen, mine) {
 }
 const CAP = { unsensed: "Unsensed", hidden: "Hidden", obscured: "Obscured", clear: "Clear" };
 
-/**
- * How the observer's token perceives the target's token, with its best sense (see Senses in the rules):
- * Sight (light at the target's brightest square, after Dim-light Sight / Dark Sight; needs Line of Effect),
- * Hearing (Hidden: the target is in combat, not Unsensed and within the Hearing range; the GM's Hidden status counts as heard too), and the observer's other senses within their range and condition.
- * The GM's Obscured / Hidden / Unsensed statuses on the target only ever make it worse.
- * Returns { level: "clear" | "obscured" | "hidden" | "unsensed", why }.
- */
-export function perceive(observer, target, { loe = true, noHide = false } = {}) {
-  const o = observer?.actor, t = target?.actor;
-  const os = o?.system?.senses ?? {};
-  if (o?.statuses?.has?.("unconscious")) return { level: "unsensed", why: "Unconscious: every creature is Unsensed to you", name: CAP.unsensed };   // the Unconscious rule
-  const options = [];
+/** v0.1.7: what Sight alone gives the observer: ["clear" | "obscured", why], or null (Blinded, Darkness, no Line of Effect). perceive reads it. */
+export function sightOf(observer, target, { loe = true } = {}) {
+  const o = observer?.actor, os = o?.system?.senses ?? {};
   const oSense = rulesOfType(o, "senses");
   const blind = oSense.some(x => x.rule.sight === "cantSee") || !!o?.statuses?.has?.(CONFIG.specialStatusEffects?.BLIND ?? "blind");   // v0.0.316: the system's Blinded
   const halfBlindRule = oSense.find(x => x.rule.sight === "obscured");
@@ -281,13 +283,28 @@ export function perceive(observer, target, { loe = true, noHide = false } = {}) 
       const how = light === raw ? `Sight, ${LIGHT_NAMES[raw]} light` : `Sight (${os.darksight ? "Dark Sight" : "Dim-light Sight"}), ${LIGHT_NAMES[raw]} light`;
       // v0.0.409 (pack F2; book, Chapter 8, Half-Blinded): its Sight perceives no creature better than Obscured
       if (light === "bright") {
-        if (ot?.level === "obscured") options.push(["obscured", `${how} (${ot.name} [OT])`]);
-        else options.push(halfBlind ? ["obscured", `${how} (${halfBlindRule ? shortName(halfBlindRule.effect.name) : "Half-Blinded"})`] : ["clear", how]);
-      } else if (light === "dim") options.push(["obscured", ot?.level === "obscured" ? `${how} (${ot.name} [OT])` : how]);
+        if (ot?.level === "obscured") return ["obscured", `${how} (${ot.name} [OT])`];
+        return halfBlind ? ["obscured", `${how} (${shortName(halfBlindRule.effect.name)})`] : ["clear", how];
+      } else if (light === "dim") return ["obscured", ot?.level === "obscured" ? `${how} (${ot.name} [OT])` : how];
     }
   }
+  return null;
+}
+
+/**
+ * How the observer's token perceives the target's token, with its best sense (see Senses in the rules):
+ * Sight (light at the target's brightest square, after Dim-light Sight / Dark Sight; needs Line of Effect),
+ * Hearing (Hidden: the target is in combat, not Unsensed and within the Hearing range; the GM's Hidden status counts as heard too), and the observer's other senses within their range and condition.
+ * The GM's Obscured / Hidden / Unsensed statuses on the target only ever make it worse.
+ * Returns { level: "clear" | "obscured" | "hidden" | "unsensed", why }.
+ */
+export function perceive(observer, target, { loe = true, noHide = false } = {}) {
+  const o = observer?.actor, t = target?.actor;
+  if (o?.statuses?.has?.("unconscious")) return { level: "unsensed", why: "Unconscious: every creature is Unsensed to you", name: CAP.unsensed };   // the Unconscious rule
+  const options = [];
+  const seen = sightOf(observer, target, { loe }); if (seen) options.push(seen);
   if (hears(observer, target)) options.push(["hidden", "Hearing"]);
-  else if (t?.statuses?.has?.("hidden")) options.push(["hidden", "the GM's Hidden status"]);   // the GM says it is heard
+  else if (t?.statuses?.has?.("hidden") && hearingRange(o) > 0) options.push(["hidden", "the GM's Hidden status"]);   // the GM says it is heard
   for (const s of sensesReaching(observer, target)) options.push([s.gives, `${s.name} (${s.range} sq.)`]);
   let best = options.reduce((a, c) => (!a || RANK[c[0]] > RANK[a[0]] ? c : a), null) ?? ["unsensed", "no sense reaches it"];
   // v0.0.525 (the cleanup audit, B2-030; book, Point Out: "Unsensed becomes Hidden, whatever the reason"): an ally's Point Out makes this observer

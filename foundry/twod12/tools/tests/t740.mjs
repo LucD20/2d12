@@ -19,7 +19,7 @@ const EXTRA = { givesEffect: { ...fx }, damage: { dice: "1d6", pool: "B" }, post
 const WHEN = { "stateChange postsMessage": marked, effectGain: { when: ["target:is:origin", "applied:condition:prone"] }, encounterStart: {}, stateChange: { when: ["target:becomes:down"] }, "actionRoll raisesEscalation": { when: ["user:enemy"] } };
 for (const [m, list] of Object.entries(R.MOMENT_PAIRS)) for (const d of list) ok(`${m}, ${d}`, at(m, d, { ...EXTRA[d], ...(WHEN[`${m} ${d}`] ?? WHEN[m] ?? own) }));
 
-console.log("--- 2. a grant has no moment (v0.1.7: \"atMoment\" gives, offers and posts)");
+console.log("--- 2. a grant has no moment (v0.1.8: \"atMoment\" gives, offers and posts)");
 isn2("an Effect at a moment", gr("turnStart", { ...fx }), 2); isn2("an Action at a moment", gr("encounterStart", { action: { name: "Leap" }, actionAs: "uses" }), 2);
 
 console.log("--- 3. a Reaction's or a Feature's moment nothing opens (H6)");
@@ -29,7 +29,7 @@ for (const [m, k] of [["turnStart", "trigger"], ["turnEnd", "trigger"], ["damage
 const offers = moment => { const h = String(RX.TRIGGER_FIELDS["trigger.moment"]?.({ reactionKind: "trigger", trigger: { moment } }) ?? RX.TRIGGER_FIELDS.moment({ reactionKind: "trigger", trigger: { moment } })); return ["turnStart", "encounterStart", "turnEnd", "save"].filter(k => h.includes(`"${k}"`)); };
 check("the editor's list leaves the encounter's start out; one already chosen stays", offers("damage").join() === "turnStart,turnEnd,save" && offers("encounterStart").includes("encounterStart"), [offers("damage"), offers("encounterStart")]);
 
-console.log("--- 4. a state change (v0.1.7: any creature's, its own included; one reader)");
+console.log("--- 4. a state change (v0.1.8: any creature's, its own included; one reader)");
 ok("a message with no mark", at("stateChange", "postsMessage", { message: { text: "Up" }, when: ["target:becomes:down"] }));
 ok("a message when the marked creature becomes Bloodied", at("stateChange", "postsMessage", { message: { text: "Up" }, when: ["target:mark:marked", "target:becomes:bloodied"] }));
 isn("a message by who did it", at("stateChange", "postsMessage", { message: { text: "Up" }, when: ["target:mark:marked", "user:ally"] }));
@@ -38,7 +38,7 @@ ok("their Escalation rises when they themselves go Down", at("stateChange", "rai
 ok("their Escalation rises when an enemy within 5 goes Down", at("stateChange", "raisesEscalation", { when: ["target:enemy", "target:becomes:down", { atMost: ["target:distance", 5] }] }));
 
 console.log("--- 5. \"once\" and \"the next roll\" where nothing counts them (R18)");
-ok("once a turn, at damage (v0.1.7)", at("damage", "givesEffect", { ...fx, oncePer: "turn", ...own }));
+ok("once a turn, at damage (v0.1.8)", at("damage", "givesEffect", { ...fx, oncePer: "turn", ...own }));
 isn("Empowered once a round", rolls("theirs", { empowered: {}, oncePer: "round" }));
 isn("a Boon and Empowered once a round: a warning", rolls("theirs", { boonsAndBanes: { boons: 1 }, empowered: {}, oncePer: "round" }));
 isn("ignores Low cover on the next roll", rolls("theirs", { ignores: { lowCover: true }, nextRollOnly: true }));
@@ -66,7 +66,7 @@ isn("AP lost now, with a when", { ruleType: "actionPoints", how: "losesNow", amo
 isn("AP lost now, on a Feature", { ruleType: "actionPoints", how: "losesNow", amount: 1 }, "feature");
 ok("AP lost now", { ruleType: "actionPoints", how: "losesNow", amount: 1 });
 const burn = at("turnEnd", "damage", { dice: "1d6", pool: "B", ...own }), leash = { ruleType: "limits", movement: { direction: "awayFromOrigin", is: "notAllowed" } };
-ok("damage at a turn's end, on a Feature (v0.1.7)", burn, "feature"); ok("damage at a turn's end, on an Effect", burn);
+ok("damage at a turn's end, on a Feature (v0.1.8)", burn, "feature"); ok("damage at a turn's end, on an Effect", burn);
 isn("can't move away from its origin, on a Feature", leash, "feature"); ok("the same, on an Effect", leash);
 isn("a limit about its origin, on a Talent", { ruleType: "limits", cantReactToOrigin: true }, "talent");
 ok("a limit about its origin, on an Effect", { ruleType: "limits", cantReactToOrigin: true });
@@ -84,7 +84,7 @@ for (const [l, e, where, n] of [["a Save, on the map", { save: { attribute: "bod
 console.log("--- 10. \"+ Only when…\" leaves out what its reader never knows");
 const fams = (r, host = "effect") => new Set(X.familiesFor(r, { host }).slots.flatMap(s => s.fams.map(f => f.key)));
 const use = fams(at("actionUse", "givesEffect", { ...fx, ...own })), res = fams({ ruleType: "stats", stat: "resistance", subtype: "Fi", amount: 5 }), toll = fams({ ruleType: "changesAction", what: "toll", ap: 1, orSquares: 1 });
-check("after an Action: its targets, each by itself (v0.1.7), and its AP", use.has("target:condition") && !use.has("target:becomes") && use.has("action:ap"), [...use].filter(k => k.startsWith("target:")));
+check("after an Action: its targets, each by itself (v0.1.8), and its AP", use.has("target:condition") && !use.has("target:becomes") && use.has("action:ap"), [...use].filter(k => k.startsWith("target:")));
 check("a Resistance: who acts, not the target (it is the target)", res.has("user:tag") && !res.has("target:tag"));
 check("a toll: no Path, no Reaction; the Action's name", !toll.has("action:path") && !toll.has("action:reaction") && toll.has("action:name"));
 check("with this weapon: on a weapon only", !fams(wpn).has("weapon:is") && fams(wpn, "weapon").has("weapon:is"));

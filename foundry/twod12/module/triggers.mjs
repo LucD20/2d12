@@ -8,7 +8,7 @@ import { mapGate } from "./escalation.mjs";
 import { esc, hoverOf } from "./util.mjs";
 import { isJudgedBy } from "./judge.mjs";
 import { flagOf, momentFacts } from "./rulequery.mjs";
-import { onceKey, onceOk, stampOnce, writeOnce } from "./once.mjs";   // v0.1.7: "once a turn"
+import { onceKey, onceOk, stampOnce, writeOnce } from "./once.mjs";   // v0.1.8: "once a turn"
 import { seenBy } from "./states.mjs";
 import { toKey, slugOf } from "./facts.mjs";
 /** The damage type a damage rule names first, for the words of the roll window's chip ("" : none). */

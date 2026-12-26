@@ -27,14 +27,19 @@ const mine = actor => handlerOf(actor)?.id === game.user.id;
 const has = (actor, s) => !!actor.statuses?.has?.(s);
 const setStatus = (actor, s, on) => (has(actor, s) === on ? null : actor.toggleStatusEffect(s, { active: on }));
 
-// v0.0.289 (PACK SHEET, the standing rule: no Foundry default windows): the choice in the system's pick window. Closed: the last option.
-async function ask(actor, text, buttons) {
-  const { pickOne } = await import("./pickwindow.mjs");
-  const k = await pickOne({
-    title: `${actor.name}: Down`, cancel: false, text,
-    options: buttons.map(([key, label]) => ({ k: key, l: label }))
-  });
-  return k ?? buttons[buttons.length - 1][0];
+/** v0.1.7: the Slowed value being Down gives: 1 more than the creature's other Slowed, at most 3 (its rider left out: syncDownSlowed). */
+export function downSlowed(actor) {
+  let base = 0;
+  for (const e of actor?.effects ?? []) if (e.getFlag?.(F, "rider") !== "down" && !e.disabled && e.statuses?.has?.("slowed")) base = Math.max(base, Math.max(1, Math.trunc(Number(e.getFlag(F, "value"))) || 1));
+  return Math.min(3, base + 1);
+}
+// v0.0.289 (PACK SHEET, the standing rule: no Foundry default windows): the choice in the system's pick window. v0.1.7 (Lucas: "Design A", and the
+// × "does nothing until the player answers"): the Down window (downwin.mjs); the last option only where no window can answer (a test).
+async function ask(actor, question) {
+  const { pickMust } = await import("./pickwindow.mjs"), W = await import("./downwin.mjs");
+  const p = W.downFacts(actor, downSlowed(actor)), q = question(W, p);
+  const k = await pickMust({ title: "Down", cls: "pw-down", width: 510, html: W.downWindowHtml(p, q), options: q.btns.map(([key, l]) => ({ k: key, l })) });
+  return k ?? q.btns[q.btns.length - 1][0];
 }
 
 /** v0.0.289 (PACK SHEET): the sheet's Keep fighting / Collapse (Give up) while Dying or Shattered. Collapsing asks first (it can't be undone while Down). */
@@ -61,7 +66,7 @@ async function dyingKind(actor) {
   const d = actor.system.dominant;
   if (d === "Body") return "dying";
   if (d === "Mind") return "shattered";
-  return ask(actor, "Vigor and Resolve damage are tied: which do you become?", [["dying", "Dying (Vigor)"], ["shattered", "Shattered (Resolve)"]]);
+  return ask(actor, (W, p) => W.tieQuestion(p));
 }
 
 /**
@@ -88,25 +93,35 @@ async function becomeDying(actor) {
   const cid = game.combat?.id ?? "none";
   // v0.0.176 (book, Dying and Shattered): the first time you become Dying in an encounter you roll on the Dying Table, and the first time you
   // become Shattered on the Shattered Table; again in the same encounter, no roll. Each condition counts on its own.
+  let lead = `${kind === "dying" ? "Dying" : "Shattered"} again this encounter: no roll on the Table.`;
   const flag = actor.getFlag(F, "downTableCombat");
   if (carriedTable(flag, cid, kind)) await actor.setFlag(F, "downTableCombat", { combat: cid, kinds: [...flag.kinds] });   // v0.0.520: rolled just before this encounter
-  else if (firstTimeThisEncounter(flag, cid, kind)) { await rollTable(actor, kind); await actor.setFlag(F, "downTableCombat", tableMark(flag, cid, kind)); }
-  await chooseFight(actor, kind);
+  else if (firstTimeThisEncounter(flag, cid, kind)) { lead = tableLead(await shown(rollTable(actor, kind)), kind); await actor.setFlag(F, "downTableCombat", tableMark(flag, cid, kind)); }
+  await chooseFight(actor, kind, lead);
 }
 
-async function chooseFight(actor, kind) {
-  const word = kind === "dying" ? "collapse" : "give up";
-  const c = await ask(actor, `You are ${kind === "dying" ? "Dying" : "Shattered"}. Keep fighting, or ${word} and fall Unconscious?`, [["fight", "Keep fighting"], ["collapse", word[0].toUpperCase() + word.slice(1)]]);
+/** Pure (v0.1.7): the window's first line: what the Table gave (rollTable's { total, band }), and the Check before it. */
+export const tableLead = (t, kind) => (t?.band ? `You rolled ${t.total} on the ${kind === "dying" ? "Dying" : "Shattered"} Table: ${t.band}.` : "");
+export const checkLead = (when, name, r, table = "") => [`${when}: ${name}${Number.isFinite(r?.total) ? ` ${r.total}` : ""}, Tier ${r?.tier}.`, table || "No effect."].join(" ");
+/** The roll, once its dice are shown in the chat: the window that says its result waits for them. */
+async function shown(roll) {
+  const r = await roll;
+  if (r?.messageId) try { await (await import("./rollanim.mjs")).whenRevealed(r.messageId); } catch (e) { /* no animation */ }
+  return r;
+}
+async function chooseFight(actor, kind, lead = "") {
+  const c = await ask(actor, (W, p) => W.fightQuestion(p, kind, lead));
+  if (!has(actor, kind) || has(actor, "unconscious")) return;   // healed, or already Unconscious, while the window waited
   await actor.setFlag(F, "downChoice", c === "fight" ? "fighting" : "collapsed");
   if (c !== "fight") await setStatus(actor, "unconscious", true);
 }
 
-/** A Body or Mind Check (never Doomed: these are the checks the rules exempt), posted to the chat. Returns the Tier. */
+/** A Body or Mind Check (never Doomed: these are the checks the rules exempt), posted to the chat. Returns rollCheck's { tier, total }. */
 async function downCheck(actor, attr, title) {
   // playtest 7 (Lucas: "the Dying save uses the old check card"): the Check card of an Action (roll.mjs rollCheck), as the HUD's Checks and Saves
   const mod = Number(actor.system.attributes?.[attr]) || 0, name = CONFIG.TWOD12?.attributes?.[attr] ?? (attr === "mind" ? "Mind" : "Body");
-  const r = await rollCheck({ actor, label: title, mod, dc: 13, chips: [`${name} ${mod >= 0 ? "+" : "\u2212"}${Math.abs(mod)}`] });   // its message carries the dice
-  return r.tier;
+  const r = await shown(rollCheck({ actor, label: title, mod, dc: 13, chips: [`${name} ${mod >= 0 ? "+" : "\u2212"}${Math.abs(mod)}`] }));   // its message carries the dice
+  return r;
 }
 
 /** Called after an update of a character's damage (old values from before the update). */
@@ -120,7 +135,8 @@ export async function afterDamage(actor, before) {
     if (s.nonlethal >= pool / 2) return setStatus(actor, "unconscious", true);
     const lethalHit = (s.lethal ?? 0) > (before.lethal ?? 0);
     if (s.nonlethal > 0 && !lethalHit) {
-      const c = await ask(actor, "You are Down with some Nonlethal damage. Keep fighting as Desperate, or fall Unconscious?", [["desperate", "Keep fighting (Desperate)"], ["unconscious", "Fall Unconscious"]]);
+      const c = await ask(actor, (W, p) => W.nonlethalQuestion(p));
+      if (!actor.system.atZero) return;   // healed while the window waited
       return setStatus(actor, c, true);
     }
     return becomeDying(actor);
@@ -147,10 +163,10 @@ export async function afterDamage(actor, before) {
     const bodyDelta = (s.bodyDamage ?? 0) - (before.body ?? 0);
     const mindDelta = (s.mindDamage ?? 0) - (before.mind ?? 0);
     // v0.0.938 (book, Dying: "one Check, for the higher damage; on a tie, you choose which")
-    const useBody = bodyDelta !== mindDelta ? bodyDelta > mindDelta : (await ask(actor, "The hit dealt as much Vigor as Resolve damage: which Check do you make?", [["body", "Body Check (Vigor)"], ["mind", "Mind Check (Resolve)"]])) === "body";
-    const tier = await downCheck(actor, useBody ? "body" : "mind", `${useBody ? "Body" : "Mind"} Check (${kind === "dying" ? "Dying" : "Shattered"}, damage)`);
-    if (tier <= 2) await rollTable(actor, kind);
-    await chooseFight(actor, kind);
+    const useBody = bodyDelta !== mindDelta ? bodyDelta > mindDelta : (await ask(actor, (W, p) => W.checkQuestion(p, kind, bodyDelta))) === "body";
+    const chk = await downCheck(actor, useBody ? "body" : "mind", `${useBody ? "Body" : "Mind"} Check (${kind === "dying" ? "Dying" : "Shattered"}, damage)`);
+    const table = chk.tier <= 2 ? tableLead(await shown(rollTable(actor, kind)), kind) : "";
+    await chooseFight(actor, kind, checkLead("New damage", useBody ? "Body Check" : "Mind Check", chk, table));
   }
 }
 
@@ -160,14 +176,14 @@ export async function endOfTurn(actor, { force = false } = {}) {
   const kind = has(actor, "dying") ? "dying" : (has(actor, "shattered") ? "shattered" : "");
   if (!kind) return;
   const attr = kind === "dying" ? "body" : "mind", collapsed = has(actor, "unconscious");
-  const tier = await downCheck(actor, attr, `${attr === "body" ? "Body" : "Mind"} Check (${kind === "dying" ? "Dying" : "Shattered"}, end of turn)`);
-  if (tier === 1) await rollTable(actor, kind);
-  if (collapsed && tier === 3) {
+  const chk = await downCheck(actor, attr, `${attr === "body" ? "Body" : "Mind"} Check (${kind === "dying" ? "Dying" : "Shattered"}, end of turn)`);
+  const table = chk.tier === 1 ? tableLead(await shown(rollTable(actor, kind)), kind) : "";
+  if (collapsed && chk.tier === 3) {
     await setStatus(actor, kind, false);   // v0.0.520 (the cleanup audit, B1-089; book, Dying, Tier 3): stabilizing rolls nothing   // stabilized: no longer Dying or Shattered, still Unconscious
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-heart-pulse", `<b>${esc(actor.name)}</b> stabilizes: no longer ${kind === "dying" ? "Dying" : "Shattered"}, still Unconscious.`) });
     return;
   }
-  if (!collapsed) await chooseFight(actor, kind);
+  if (!collapsed) await chooseFight(actor, kind, checkLead("End of your turn", attr === "body" ? "Body Check" : "Mind Check", chk, table));
 }
 
 /** Desperate, Dying and Shattered come with Slowed as a rider: Slowed 1, or 1 more than the creature's other Slowed (to at most 3).
@@ -177,9 +193,7 @@ export async function syncDownSlowed(actor) {
   const down = ["desperate", "dying", "shattered"].some(s => has(actor, s));
   const rider = actor.effects.find(e => e.getFlag?.(F, "rider") === "down");
   if (!down) { if (rider) await rider.delete(); return; }
-  let base = 0;
-  for (const e of actor.effects) if (e !== rider && !e.disabled && e.statuses?.has?.("slowed")) base = Math.max(base, Math.max(1, Math.trunc(Number(e.getFlag(F, "value"))) || 1));
-  const want = Math.min(3, base + 1), why = ["Desperate", "Dying", "Shattered"].find(w => has(actor, w.toLowerCase()));
+  const want = downSlowed(actor), why = ["Desperate", "Dying", "Shattered"].find(w => has(actor, w.toLowerCase()));
   const data = { name: `Slowed ${want} (${why})`, "flags.twod12.value": want };
   if (rider) {
     if (rider.img === "icons/svg/stoned.svg") data.img = "systems/twod12/icons/conditions/token/slowed.svg";

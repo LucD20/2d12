@@ -304,6 +304,12 @@ html.look-classic .application:is(.classwin, .pickwin) :is(.cw-btn, .cw-seg butt
 html.look-classic .application:is(.classwin, .pickwin) :is(.cw-btn.primary, .cw-seg button[aria-pressed="true"]) { background: var(--cl-lit), var(--cl-btn) !important; border-color: transparent !important; color: var(--cl-btn-ink) !important; box-shadow: var(--cl-raised); }
 /* v0.0.987: the compact window's rows stay flat lines, as the HUD's creature rows */
 html.look-classic .application.pickwin.pw-ask button.pa-opt { background: transparent; border-radius: 0; box-shadow: none; color: var(--ui-ink); }
+/* The Down window (v0.1.7): the words on the leather head, its two buttons */
+html.look-classic .application.pickwin.pw-down .kf-head :is(.kf-dmg, .kf-st) { color: var(--cl-name-2); }
+html.look-classic .application.pickwin.pw-down .kf-st.v { color: var(--clr-vig-ink); }
+html.look-classic .application.pickwin.pw-down .kf-st.r { color: var(--clr-res-ink); }
+html.look-classic .application.pickwin.pw-down .kf-bar .mk { background: var(--cl-name-2); }
+html.look-classic .application.pickwin.pw-down.pw-down .cw-btn { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--clr-up); }
 html.look-classic .application.pickwin.pw-warn .cw-btn.primary { background: var(--cl-lit), var(--clr-danger) !important; box-shadow: var(--clr-raised-danger); }
 html.look-classic .application:is(.classwin, .pickwin) :is(.cw-btn, .cw-seg button, .pw-opt):hover:not(:disabled) { filter: brightness(1.15); }
 html.look-classic .application:is(.classwin, .pickwin) .cw-btn:disabled { background: transparent !important; box-shadow: none; border-style: dashed; border-color: var(--ui-border) !important; color: var(--ui-mute) !important; }

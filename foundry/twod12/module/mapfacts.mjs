@@ -47,6 +47,6 @@ export function registerMapFacts() {
   Hooks.on("updateCombat", refreshEngaged);
   setMapGate("engaged", guarded(actor => { const t = tokenOf(actor); return t ? isEngaged(t) : null; }));
   setMapGate("flanks", guarded((roller, bearer) => { const a = tokenOf(roller), b = tokenOf(bearer); return a && b ? (flankingFor(a, b).boons ?? 0) > 0 : null; }));
-  setMapGate("distance", squaresTo);   // v0.1.7: target:distance, user:distance
+  setMapGate("distance", squaresTo);   // v0.1.8: target:distance, user:distance
   setMapGate("side", (actor, bearer) => { const a = tokenOf(actor), b = tokenOf(bearer); if (!a || !b) return null; return areEnemies(a, b) ? "enemy" : sideOf(a.document?.disposition, b.document?.disposition); });
 }

@@ -145,7 +145,8 @@ cond("Half-Blinded", CI("half-blinded"), "<p>Your Sight perceives no creature be
 // v0.1.4 (Lucas, 2026-12-26; book, Chapter 8): the Bane is a rule; that it hears nothing and that [Auditory] can't reach it wait for his yes
 // (foundry-backlog.md, VISUAL, AUDITORY, DEAFENED): until then the GM reads them here
 cond("Deafened", CI("deafened"), "<p>Your Hearing perceives nothing. A creature you can't see is Unsensed to you, unless another of your senses perceives it (see Senses). You are immune to [Auditory] Actions: they can't target or affect you. Your [Incanted] Actions take 1 Bane. Every spell is Incanted unless Subtle removes it.</p>", [
-  { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: ["action:trait:incanted"] }
+  { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: ["action:trait:incanted"] },
+  { ruleType: "senses", hearing: "cantHear" }
 ], { hoverText: "Hears nothing, [Auditory] Actions can't target or affect it, and its [Incanted] Actions take 1 Bane." });
 cond("Provoked", CI("provoked"), "<p>Provoked always has a value and is always <b>by</b> a creature, such as Provoked 2 by the goblin. Your Actions against any creature other than it take that many Banes. An Action whose targets include that creature takes no Bane from Provoked, whatever its other targets.</p>", [
   { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1, timesValue: true }, when: [{ not: "action:targets:origin" }] }

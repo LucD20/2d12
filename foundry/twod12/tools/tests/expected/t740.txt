@@ -20,7 +20,7 @@ ok   actionUse, damage: nothing
 ok   actionRoll, raisesEscalation: nothing
 ok   actionRoll, givesEffect: nothing
 ok   effectGain, copiesApplied: nothing
---- 2. a grant has no moment (v0.1.7: "atMoment" gives, offers and posts)
+--- 2. a grant has no moment (v0.1.8: "atMoment" gives, offers and posts)
 ok   an Effect at a moment
        "moment" isn't a key of grants
        a grant has no moment: write it as "atMoment", with "does": "givesEffect" (an Effect), "offersAction" (an Action) or "postsMessage"
@@ -54,7 +54,7 @@ ok   interrupt at save: nothing
 ok   interrupt at effectGain: nothing
 ok   trigger at stateChange: nothing
 ok   the editor's list leaves the encounter's start out; one already chosen stays
---- 4. a state change (v0.1.7: any creature's, its own included; one reader)
+--- 4. a state change (v0.1.8: any creature's, its own included; one reader)
 ok   a message with no mark: nothing
 ok   a message when the marked creature becomes Bloodied: nothing
 ok   a message by who did it
@@ -63,7 +63,7 @@ ok   a message when the marked creature goes Down: nothing
 ok   their Escalation rises when they themselves go Down: nothing
 ok   their Escalation rises when an enemy within 5 goes Down: nothing
 --- 5. "once" and "the next roll" where nothing counts them (R18)
-ok   once a turn, at damage (v0.1.7): nothing
+ok   once a turn, at damage (v0.1.8): nothing
 ok   Empowered once a round
        "oncePer" isn't read for "empowered"
 ok   a Boon and Empowered once a round: a warning
@@ -101,7 +101,7 @@ ok   AP lost now, with a when
 ok   AP lost now, on a Feature
        AP lost now come from an Effect: put this rule on an Effect the Feature gives
 ok   AP lost now: nothing
-ok   damage at a turn's end, on a Feature (v0.1.7): nothing
+ok   damage at a turn's end, on a Feature (v0.1.8): nothing
 ok   damage at a turn's end, on an Effect: nothing
 ok   can't move away from its origin, on a Feature
        a Feature has no origin: put this rule on an Effect the Feature gives
@@ -124,7 +124,7 @@ ok   placed again, on a creature: ending originPlacesAgain: only an Effect on th
 ok   a Save, on a creature: nothing
 ok   placed again, on the map: nothing
 --- 10. "+ Only when…" leaves out what its reader never knows
-ok   after an Action: its targets, each by itself (v0.1.7), and its AP
+ok   after an Action: its targets, each by itself (v0.1.8), and its AP
 ok   a Resistance: who acts, not the target (it is the target)
 ok   a toll: no Path, no Reaction; the Action's name
 ok   with this weapon: on a weapon only

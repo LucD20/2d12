@@ -324,7 +324,7 @@ export function registerMarkHooks() {
     if (!down(effect)) return;
     const a = effect.parent;
     if (a?.documentName !== "Actor") return;
-    // v0.1.7: the rules that answer "goes Down" run once its Health is at 0 (states.mjs); here, for a creature made Dead or Unconscious without it
+    // v0.1.8: the rules that answer "goes Down" run once its Health is at 0 (states.mjs); here, for a creature made Dead or Unconscious without it
     const hits = a.system?.atZero || [...(a.effects ?? [])].some(e => e !== effect && e.id !== effect.id && !e.disabled && down(e)) ? [] : stateHits(a, ["Down"]);
     const uuids = new Set((a.isToken ? [a.token] : (a.getActiveTokens?.() ?? []).map(t => t.document)).filter(Boolean).map(d => d.uuid));
     for (const marker of markers()) {

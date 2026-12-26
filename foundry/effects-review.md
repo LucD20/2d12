@@ -13,7 +13,9 @@ Four agents read the code. Two Fable reviewers checked every finding before it w
 
 ## The questions, and Lucas's answers (2026-12-26)
 
-Each question ends with Claude's advice, then his answer. "Yes" is his "Proposed": the advice stands and may be built; his other answers are in his words (typing slips corrected). **Built: 13, and in v0.1.5 (pack 1): 2's worn or held gear, 11, 12, 14 to 20.** 21 is in the book, not in Foundry. The build order: `foundry-backlog.md`, THE EFFECTS REVIEW. Until then the check refuses what doesn't work, with two exceptions it lets through: "Speed becomes N" above the creature's own Speed (question 19) and "a Defense becomes N" (question 11).
+**Built:** pack 1 (v0.1.5): 11 to 20. Pack 2 (v0.1.8): 1, 2, 3, 4, 6, 7, 8, 9, 10 and 21. Left: pack 3 (22 to 25), 26 with its card, 27 (an Effect as a cost). 5 waits for a card that needs it.
+
+Each question ends with Claude's advice, then his answer. "Yes" is his "Proposed": the advice stands and may be built; his other answers are in his words (typing slips corrected).13 needed no change.
 
 **What a rule can do:**
 1. Two rule types say "at this moment, gain this Effect" (`grants` with a moment, and `atMoment`). Keep one? Yes: `atMoment`. The old Archer and Paladin cards and the Escalation block would be rewritten with it.
@@ -98,12 +100,11 @@ Found by the review, not fixed. None breaks a shipped card, except where it says
 - `@target.` in extra damage is the creature with the rule, not the roll's target, as in every other formula.
 - "The next Roll" with less damage alone is never spent (the check says so); with a Boon in the same rule it is spent before the damage reads it.
 - The damage of a Save window (`inline.mjs dealDamageEx`) says no source: a Resistance about who deals it doesn't count there.
-- A roll's damage, a Defense and a Resistance can't ask how far the other creature is (question 8 is the same for Boons).
 - An Attribute Check or a Save rolled from the sheet never ends an "until they roll" Effect.
 - Dice text that isn't dice after the names are read (`3 / 2` gives 1.5): the book rounds up, the code cuts toward 0. One decision for every formula.
 
 **At a moment:**
-- "Once a turn" and "once an encounter" are kept in five places with three formats. To join before a moment can do more.
+- A creature outside an encounter answers only its own change of state, never another's.
 - An area "until the end of its origin's turn" stays when its origin is Defeated.
 - Escalation raised at a roll is once an encounter for each creature, whatever the rule says.
 - A chat card deleted by hand keeps what it gave. An Effect made by one roll and raised by another goes whole when the first is retargeted.

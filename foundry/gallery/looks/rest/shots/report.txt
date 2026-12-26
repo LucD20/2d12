@@ -1,2 +1,26 @@
-== map dark: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 0
-== map light: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 0
+== windows dark: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 71
+  box div.mk-box:1>div.application.twod12.rolldlg:0: 580x579 -> 580x588
+  box div.application.twod12.rolldlg:0>section.window-content:1: 578x541 -> 578x550
+  box section.window-content:1>div.rd:0: 546x509 -> 546x518
+  box div.rd:0>div.rd-body.rd-cardbody:0: 546x467 -> 546x476
+  box div.rd-body.rd-cardbody:0>div.rd-card:0: 522x264 -> 522x281
+  box div.rd-card:0>div.rdc-head.wh-encounter:0: 522x22 -> 522x35
+  box div.rdc-head.wh-encounter:0>h1.rd-name:0: 423x20 -> 409x20
+  box button.rd-gh:0>span.rd-gd:2: 453x17 -> 439x17
+  box button.rd-gh:0>span.rd-gd:2: 426x17 -> 412x17
+  box button.rd-gh:0>span.rd-gd:2: 309x0 -> 295x0
+  box div.mk-box:1>div.application.twod12.rolldlg:0: 580x561 -> 580x570
+  box div.application.twod12.rolldlg:0>section.window-content:1: 578x523 -> 578x532
+== windows light: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 71
+  box div.mk-box:1>div.application.twod12.rolldlg:0: 580x579 -> 580x588
+  box div.application.twod12.rolldlg:0>section.window-content:1: 578x541 -> 578x550
+  box section.window-content:1>div.rd:0: 546x509 -> 546x518
+  box div.rd:0>div.rd-body.rd-cardbody:0: 546x467 -> 546x476
+  box div.rd-body.rd-cardbody:0>div.rd-card:0: 522x264 -> 522x281
+  box div.rd-card:0>div.rdc-head.wh-encounter:0: 522x22 -> 522x35
+  box div.rdc-head.wh-encounter:0>h1.rd-name:0: 423x20 -> 409x20
+  box button.rd-gh:0>span.rd-gd:2: 453x17 -> 439x17
+  box button.rd-gh:0>span.rd-gd:2: 426x17 -> 412x17
+  box button.rd-gh:0>span.rd-gd:2: 309x0 -> 295x0
+  box div.mk-box:1>div.application.twod12.rolldlg:0: 580x561 -> 580x570
+  box div.application.twod12.rolldlg:0>section.window-content:1: 578x523 -> 578x532

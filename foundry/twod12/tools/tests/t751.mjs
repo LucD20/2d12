@@ -154,6 +154,16 @@ console.log("--- what they do in play");
   const blade = H.own(ally, "weapon", "HB Frost Blade 2", { ...structuredClone(K.item("Dirk", "weapons").system), ...sysOf(29), wielded: true }), gives = crit => BO.collectBonuses(ally, new Set(["strike", `__weapon:${blade.id}`]), 3, { target: gob, mod: 3, crit }).filter(x => /^HB Frost Blade 2/.test(x.effect)).map(x => x.fxUuid || x.dmg).join();
   check("R29 a Critical Hinders; a Tier 3 that is none doesn't", /hindered/.test(gives(true)) && !/hindered/.test(gives(false)), [gives(true), gives(false)]);
 }
+{ // v0.1.8: what a rule gives while it holds, the targets of an Action, the distance
+  const SD = await K.mod("standing"), AU = await K.mod("automation"), [me, a, b] = await scene("Kaela (level 1)", "Orc Warrior", "Orc Warrior"), knows = () => me.items.some(i => i.name === "HB Flame Lash" && i.getFlag("twod12", "inlineOf")), wait = () => new Promise(r => setTimeout(r, 40));
+  const lash = new K.MiniItem({ _id: "hbflamelash00002", name: "HB Flame Lash", type: "action", img: "x.svg", system: { traits: ["spell"], versions: [{ ap: 1 }] }, flags: {} }); lash.prepare(); game.items.set(lash.id, lash); world["Item.flame-lash"] = lash.uuid;
+  H.own(me, "feature", "HB Ember Blood", sysOf(30)); await SD.refreshKnown(me); const before = knows(); await K.hurt(me, "bloodied"); await SD.refreshKnown(me); check("R30 only while Bloodied", !before && knows(), [before, knows()]);
+  const lamp = H.own(me, "gear", "HB Lantern", { ...sysOf(31), quantity: 1 }), lit = () => RQ.rulesOfType(me, "senses").some(x => x.rule.light); lamp.system.inUse = true; const on = lit(); lamp.system.inUse = false; check("R31 lit while held, dark when put away", on && !lit(), [on, lit()]);
+  const fury = H.effect("HB Fury 2", [], { hasValue: true }); world["Item.fury"] = fury.uuid; H.own(me, "feature", "HB Wrath", sysOf(32)); await K.hurt(a, "bloodied"); await K.hurt(b, "bloodied"); await wait();
+  const bolt = { name: "HB Bolt", system: { traits: new Set(["spell"]), versions: [{ ap: 1 }] }, getFlag: () => undefined }; await AU.applyAfterActionMoments(me, bolt, 1, { traits: ["spell"], on: [a, b].map(x => ({ actor: x, uuid: x.token.uuid, name: x.name, side: "enemy", distance: 1 })) });
+  const n = me.effects.find(e => e.flags.twod12?.effectUuid === fury.uuid)?.flags.twod12.value; check("R32 two Bloodied targets: 2 Fury", n === 2, n);
+  H.own(me, "feature", "HB Point Blank", sysOf(33)); (await K.mod("mapfacts")).registerMapFacts(); const boon = sq => { K.stage([me, 0, 0], [a, sq, 0]); return E.modifierList(me, new Set(["strike", "__action"]), [a]).some(m => /^HB Point Blank/.test(m.name)); }; check("R33 at 2 squares, not at 3", boon(2) && !boon(3), [boon(2), boon(3)]);
+}
 const left = LIST.filter(r => !ran.has(r.n)).map(r => `R${r.n}`);
 check("every recipe was run", !left.length, left);
 done();

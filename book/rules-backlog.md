@@ -17,13 +17,16 @@ His "Proposed" to each unless his words are given. The number is the question's.
 - [x] **(book; Foundry v0.1.5)** **(17) Two effects change the AP cost of the same Action, or the same Rally:** the best for the creature counts.
 - [x] **(book; Foundry v0.1.5)** **(18) The same effect from two creatures, with a rule about its origin** ("can't use Reactions against its origin"): it counts for each of the two origins. Chapter 2, "The same effect doesn't stack", needs this exception.
 - [x] **(book; Foundry v0.1.5)** **(19) "Your Speed becomes N"** sets the Speed, up or down. **(20) Two limits on Speed:** the lower counts.
-- [x] **(book, Chapter 1, Several Targets; Foundry in pack 2)** **(21) A rule about an Action's target, when the Action has several:** asked of each target by itself; a rule that says "if one of the targets is..." is asked once (Lucas: "Per target [...] but some might say 'If one of the target is...'").
+- [x] **(book, Chapter 1, Several Targets; Foundry v0.1.8)** **(21) A rule about an Action's target, when the Action has several:** asked of each target by itself; a rule that says "if one of the targets is..." is asked once (Lucas: "Per target [...] but some might say 'If one of the target is...'").
 - [ ] **(26) Feed on Misery's "one such target":** the player picks which, when the card is next touched.
 
 ## AFTER FIGHT 2 (Lucas, 2026-12-26; Foundry v0.1.6)
 
 - [x] **A number of targets is a maximum** (Lucas, on dropping "up to" from the cards: "Yes"). "Two creatures" is one or two; an Action that needs all of them says "You must target two creatures". Chapter 1 (Up to), Chapter 2 (Targets), the cards Strafe, Pass Through, Cleaving Arc, Great Sweep, Sweep the Legs. The Ruler reads both spellings.
 - [x] **The Dwarf's Heavy armor line is a feature, Born to the Weight** (Lucas's name; the Flavor is Claude's). Every Dwarf has it beside the feature it chooses. The rule is the same.
+
+- [x] **(book, Chapter 7; Foundry v0.1.7)** **An [Auditory] Action can target a creature you are Hidden or Unsensed to,** if that creature could hear you: the Action is the noise (Lucas: "Yes").
+- [x] **(book, Chapter 2, A movement you can't make; Foundry v0.1.7)** **A Reaction that begins with your own movement can't be used if you can't make it:** Immobilized, or Prone when it is an Evade (Lucas: "Slip away shouldnt trigger if you are prone"). Immobilized is Claude's addition. A Setup's movement stays optional (Snap Shot).
 
 ## LUCAS'S NOTES AFTER THE KAELA FIGHT (2026-12-25; card changes wait until his four fights are in)
 

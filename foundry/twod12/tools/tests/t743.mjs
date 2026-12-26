@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t743
-// v0.1.7 (the Effects review, pack 2; Lucas's answers 2, 3 and 8): what a creature's rules give it for as long as they hold (module/standing.mjs: an
+// v0.1.8 (the Effects review, pack 2; Lucas's answers 2, 3 and 8): what a creature's rules give it for as long as they hold (module/standing.mjs: an
 // Action it knows, a light), from an Effect, a Feature and an item worn or held; and how far a roll's target, or a damage's dealer, is.
 import { check, done } from "./checklist/_kit.mjs";
 import { homebrew } from "./_homebrew.mjs";

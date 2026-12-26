@@ -194,7 +194,7 @@ const dealt = (who, whom) => (s, n) => hurts(s, n).flatMap(h => whom(s).map(t =>
 cell("atMoment: damage givesEffect (it deals)", gives("damage"), W3(dealt(s => s.me, s => [s.foe, s.third]), { all: true }), { ...M0, base: ["user:is:self"] });
 cell("atMoment: damage givesEffect (it takes)", gives("damage"), W3((s, n) => [...dealt(q => q.foe, q => [q.me])(s, n), ...dealt(q => q.third, q => [q.me])(s, n)], { all: true }), { ...M0, base: ["target:is:self"] });
 const become = n => new Set(n ? ["bloodied", "strained", "down"] : []);
-// v0.1.7: the one reader of a state change: each creature's, the bearer's own too; hurt: who damaged it
+// v0.1.8: the one reader of a state change: each creature's, the bearer's own too; hurt: who damaged it
 const states = does => W3((s, n) => [s.foe, s.third, s.me].flatMap(a => (n === 3 ? [["Down"]] : n ? [["Bloodied", "Strained"], ["Down"]] : [["Strained"], ["Bloodied"]]).map(words => {
   (a.flags.twod12 ??= {}).hurtBy = n ? { combat: s.c.id, by: [s.me.uuid] } : { combat: s.c.id, by: [] };
   const out = nums(ST.stateHits(a, words, s.c).filter(x => x.bearer === s.me && x.does === does).map(x => x.effect.name)); delete a.flags.twod12.hurtBy; return out; })), { all: true });

@@ -298,7 +298,7 @@ const ownW = (k, yes, ...x) => REGISTRY.get(k).words[yes ? "clause" : "not"](...
 const insideW = (s, how) => {
   const w = s.replace(/^against an? (.+) target$/, "that are $1").replace(/^(against a target|while the target) (that )?(is |in )/, (m, x, y, z) => `that are ${z === "in " ? z : ""}`).replace(/^(against a target|while the target) (that )?(isn't|not) /, "that aren't ")
     .replace(/^(against a target with|while the target has|that has) /, "that have ").replace(/^while the target doesn't have /, "that don't have ")
-    .replace(/^against an? (.+) creature$/, "that are $1").replace(/^against a creature that isn't /, "that aren't ").replace(/^against the creature they /, "that they ").replace(/^against a creature they didn't /, "that they didn't ")   // v0.1.7
+    .replace(/^against an? (.+) creature$/, "that are $1").replace(/^against a creature that isn't /, "that aren't ").replace(/^against the creature they /, "that they ").replace(/^against a creature they didn't /, "that they didn't ")   // v0.1.8
     .replace(/^an? (ally|enemy)$/, "that are $1").replace(/^not an? (ally|enemy)$/, "that aren't $1").replace(/^against any creature but /, "that aren't ").replace(/^against (?=them$|the )/, "that are ");
   const plural = x => x.replace(/^(that aren?'?t?) (ally|enemy)$/, (m, a, n) => (how === "one" ? `${a} an ${n}` : `${a} ${n === "ally" ? "allies" : "enemies"}`));
   return how === "one" ? plural(w).replace(/^that are\b/, "that is").replace(/^that aren't/, "that isn't").replace(/^that have\b/, "that has").replace(/^that don't/, "that doesn't") : plural(w);

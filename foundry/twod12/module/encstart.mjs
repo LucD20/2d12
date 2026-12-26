@@ -44,7 +44,7 @@ const asks = new Map();   // actorUuid -> { close(v) } of the questions open on 
 export const askedAtStart = item => item?.type === "action" && !!item.system?.marksTarget;
 
 /** v0.0.633 (I4 slice 2, Lucas's steps 5 and 6): the tag of a question at a moment: "<moment> · <cost>". Pure. */
-export function askTag(when, ap = 0, asR = false, why = "") {   // why (v0.1.7): what happened ("Orc Warrior is Bloodied")
+export function askTag(when, ap = 0, asR = false, why = "") {   // why (v0.1.8): what happened ("Orc Warrior is Bloodied")
   const cost = `${Number(ap) || 0}${asR ? "R" : " AP"}`;
   if (when === "down") return `Mark fell · ${cost}`;
   if (when === "state") return `${why} · ${cost}`;

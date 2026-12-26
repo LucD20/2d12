@@ -1,7 +1,7 @@
 --- the rule
 ok   its sentence, to the roller against the target
 ok   its sentence, to the target
-ok   given to the target, it has no Against; after a use the target can gain it too (v0.1.7), at a turn's start not
+ok   given to the target, it has no Against; after a use the target can gain it too (v0.1.8), at a turn's start not
 ok   no issue; without user:is:self, one
 ok   the editor offers To and Against there, only To once the target gains it; at a use To; anyTarget when it asks of a target
 --- Follow-Through

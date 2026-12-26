@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t742
-// v0.1.7 (the Effects review, pack 2; Lucas's answers 1, 4, 6, 7, 9, 10 and 21): what a rule can do at a moment, each in a fight, with rules written
+// v0.1.8 (the Effects review, pack 2; Lucas's answers 1, 4, 6, 7, 9, 10 and 21): what a rule can do at a moment, each in a fight, with rules written
 // for the test: a health state's Effect, message and offer (the creature's own change too), "once a turn" at damage, damage at a Feature's turn end, a
 // Feature that answers its own creature, a Trigger at a turn's start, and a rule after an Action that asks each of its targets.
 import { check, done } from "./checklist/_kit.mjs";

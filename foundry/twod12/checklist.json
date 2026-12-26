@@ -198,6 +198,37 @@
      "do": "No combat running. Make a world item, a piece of gear named Home Boots, and drop it on **Tobin (level 1)**. Open the one on his sheet. Set \"Gives its rules while\" to Worn. On its Effects tab add a rule: Speed, 1, an increase. Press the button and choose Wear it. Change it to Held and hold it, then look at the hands in his Inventory. Give an **Orc Warrior** Blinded for 2 rounds, then move the game's clock 10 seconds.",
      "expect": "The Inventory's Gear line has a button that says Carried. His Speed hasn't changed. It says Worn, and his Speed is 1 higher. The rule still counts. The hand tiles don't show the boots (a known gap). Its time shows 1 round left. 10 seconds more end it.",
      "rev": 1
+    },
+    {
+     "id": "fx12-while-it-holds",
+     "v": "v0.1.8",
+     "title": "Actions and lights that follow their rule",
+     "setup": "A fight with **Tobin (level 1)** and an **Orc Warrior**. Make two world items: a Feature named Home Rage and a piece of gear named Home Lantern, \"Gives its rules while\" on Held.",
+     "steps": [
+      {
+       "do": "On Home Rage add a rule: gives, drop the Action **Cinder Stride**, \"The Action\", only when Bloodied. Drop the Feature on Tobin.",
+       "expect": "The rule says \"Has the Action Cinder Stride, while they're Bloodied.\" Tobin doesn't have the Action."
+      },
+      {
+       "do": "Damage Tobin until he is Bloodied.",
+       "expect": "Cinder Stride is in the Granted area of his sheet, from Home Rage."
+      },
+      {
+       "do": "Heal him.",
+       "expect": "It is gone."
+      },
+      {
+       "do": "On Home Lantern add a rule: Senses, Token light. Drop it on Tobin and hold it.",
+       "expect": "His token sheds light."
+      },
+      {
+       "do": "Put the lantern away.",
+       "expect": "His token is dark again."
+      }
+     ],
+     "do": "A fight with **Tobin (level 1)** and an **Orc Warrior**. Make two world items: a Feature named Home Rage and a piece of gear named Home Lantern, \"Gives its rules while\" on Held. On Home Rage add a rule: gives, drop the Action **Cinder Stride**, \"The Action\", only when Bloodied. Drop the Feature on Tobin. Damage Tobin until he is Bloodied. Heal him. On Home Lantern add a rule: Senses, Token light. Drop it on Tobin and hold it. Put the lantern away.",
+     "expect": "The rule says \"Has the Action Cinder Stride, while they're Bloodied.\" Tobin doesn't have the Action. Cinder Stride is in the Granted area of his sheet, from Home Rage. It is gone. His token sheds light. His token is dark again.",
+     "rev": 1
     }
    ],
    "setup": "A new world of this version, Look on Modern, Dark. On the map: **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, **Tobin (level 1)**, **Ragde (level 1)**, an **Orc Warrior** and an **Ogre Chieftain**."
@@ -435,6 +466,48 @@
      ],
      "do": "A fight with **Durgan (level 1)** and two **Orc Warrior** within 5 squares. Do it in Modern, then look once in Classic. On Durgan's turn, look at the turn order over the HUD. Demoralize one orc, then target it again. Target the other orc instead.",
      "expect": "Each AP number stands upright on a blue diamond, like the AP pips. A small round Demoralize sign, struck through, stands on its token. No sign on either.",
+     "rev": 1
+    },
+    {
+     "id": "n1020-down-window",
+     "v": "v0.1.7",
+     "title": "The Down window",
+     "setup": "**Durgan (level 1)** in a fight, his damage 1 under his Health Pool. Do it in Modern, then once in Classic.",
+     "steps": [
+      {
+       "do": "Deal him 3 damage and wait for the Dying Table's dice.",
+       "expect": "The Down window opens after the dice stop, with the Table's result at the top and two columns."
+      },
+      {
+       "do": "Click ×, then press Escape.",
+       "expect": "The window stays."
+      },
+      {
+       "do": "Click Keep fighting.",
+       "expect": "It closes, and Durgan is Desperate and Slowed."
+      }
+     ],
+     "do": "**Durgan (level 1)** in a fight, his damage 1 under his Health Pool. Do it in Modern, then once in Classic. Deal him 3 damage and wait for the Dying Table's dice. Click ×, then press Escape. Click Keep fighting.",
+     "expect": "The Down window opens after the dice stop, with the Table's result at the top and two columns. The window stays. It closes, and Durgan is Desperate and Slowed.",
+     "rev": 1
+    },
+    {
+     "id": "n1021-how-demoralize",
+     "v": "v0.1.7",
+     "title": "How you Demoralize",
+     "setup": "A fight with **Tobin (level 1)** and two **Orc Warrior** 3 squares away.",
+     "steps": [
+      {
+       "do": "Use Demoralize on the orc.",
+       "expect": "A small window asks \"How do you do it?\": Look or gesture, Voice or noise. The roll window then shows the trait you picked."
+      },
+      {
+       "do": "Give the other orc Deafened and use Demoralize on it.",
+       "expect": "No question; the roll window says Visual."
+      }
+     ],
+     "do": "A fight with **Tobin (level 1)** and two **Orc Warrior** 3 squares away. Use Demoralize on the orc. Give the other orc Deafened and use Demoralize on it.",
+     "expect": "A small window asks \"How do you do it?\": Look or gesture, Voice or noise. The roll window then shows the trait you picked. No question; the roll window says Visual.",
      "rev": 1
     },
     {

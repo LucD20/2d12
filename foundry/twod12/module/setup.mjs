@@ -139,3 +139,23 @@ export async function runSetup(actor, item, token, deps = {}) {
   }
   return { ok: true, done };
 }
+
+/** Pure (v0.0.512, playtest 7: "Slip Away's Evade 1 then Advance 2 should run by themselves"): a no-roll Reaction whose Effect is only your own movements
+ *  ("You @Move[evade|...], then @Move[advance|...]."): their tags in order, [] for anything else (a roll, another button, someone else moved). */
+export function autoMoveChain(version, reaction = false) {
+  if (!reaction || !version?.noTiers) return [];
+  const txt = String(version.effects ?? "").trim();
+  if (!/^You\s+@Move\[/i.test(txt) || /@(?!Move\[|Book\[)\w+\[/.test(txt)) return [];   // v0.0.535 (Slip Away): a book link (Interact) is no chip
+  const tags = [...txt.matchAll(/@Move\[([^\]]+)\]/g)].map(m => m[1]);
+  return tags.every(t => ["evade", "advance"].includes(t.split("|")[0].trim().toLowerCase())) ? tags : [];
+}
+/**
+ * v0.1.7 (Lucas: "Slip away shouldnt trigger if you are prone"; book, Chapter 2, "A Reaction that moves you"): pure: why a Reaction that begins with
+ * its user's own movement can't be used, or "". prone: no Evade; immobilized: no movement of its own. A Setup's movement is optional, so it never counts.
+ */
+export function cantMoveWhy(item, { prone = false, immobilized = false } = {}) {
+  const vs = item?.system?.versions ?? [];
+  if (!vs.length || (!prone && !immobilized)) return "";
+  const stops = v => { const first = autoMoveChain(v, !!item.system.reaction)[0]?.split("|")[0].trim().toLowerCase(); return !!first && (immobilized || first === "evade"); };
+  return vs.every(stops) ? (immobilized ? "Immobilized: can't move" : "Prone: can't Evade") : "";
+}

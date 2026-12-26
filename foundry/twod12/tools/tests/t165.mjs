@@ -54,7 +54,7 @@ await lana.setFlag(F, "quarry", { uuid: "Scene.s.Token.Goblin", name: "Goblin" }
 const down = async (...a) => { for (const fn of hooks.createActiveEffect) await fn(...a); };   // v0.0.411: mark.mjs has two (the mark, and Thrill of the Kill's hook)
 await down({ statuses: new Set(["prone"]), parent: gob });
 console.log("Prone is not Down: nothing:", posted.length, "| still marked:", !!lana.getFlag(F, "quarry"));
-game.combat = { id: "c1", started: true, combatants: [{ actor: lana }, { actor: gob }] };   // v0.1.7: another creature's change is answered in an encounter
+game.combat = { id: "c1", started: true, combatants: [{ actor: lana }, { actor: gob }] };   // v0.1.8: another creature's change is answered in an encounter
 await down({ statuses: new Set(["unconscious"]), parent: gob });
 console.log("Unconscious: the mark ended:", lana.getFlag(F, "quarry") === undefined, "| messages:", posted.length);
 for (const p of posted) console.log(`  whisper ${JSON.stringify(p.whisper)} | ${p.content}`);

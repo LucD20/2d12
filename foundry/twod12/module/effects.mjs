@@ -391,7 +391,7 @@ const lightRuns = new Map();
  * v0.1.3 (the Effects review): a creature's tokens show the brightest light its rules shed now, or their own again when none does. The token's own
  * light is kept on the token (flags.twod12.ownLight), written when the first light comes and cleared when the last one goes, so the order in which
  * they end doesn't matter; the token's light changed by hand meanwhile is overwritten. Called when anything its rules ask changes
- * (standing.mjs, v0.1.7: an Effect's, a Feature's, a worn or held item's); one after another for a creature, each reading its Effects as they are then.
+ * (standing.mjs, v0.1.8: an Effect's, a Feature's, a worn or held item's); one after another for a creature, each reading its Effects as they are then.
  */
 export function refreshLight(actor) {
   if (!actor) return Promise.resolve();
@@ -646,7 +646,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   if (made && lightRuleOf(rules)) await refreshLight(actor);
   if (made) await createLinked(actor, item, made, origin, d, rules);
   if (made) await createRiders(actor, item, made, origin, d, rules);
-  if (made && writesFor(game.user?.id) && rules.some(r => r.ruleType === "grants" && r.action)) await refreshKnown(actor);   // v0.1.7: else the GM's client does, on its hook
+  if (made && writesFor(game.user?.id) && rules.some(r => r.ruleType === "grants" && r.action)) await refreshKnown(actor);   // v0.1.8: else the GM's client does, on its hook
   if (made && guardLeft > 0) {
     await expireHigherGuard(actor, guardLeft, { excludeId: made.id });
     await syncActorGuard(actor);
@@ -897,7 +897,7 @@ export function tickUpdate(fl, rem, round, baseName = "") {
 }
 
 export function registerEffectHooks() {
-  registerStandingHooks();   // v0.1.7: the Actions it knows and the light it sheds
+  registerStandingHooks();   // v0.1.8: the Actions it knows and the light it sheds
   // An effect that brought other conditions with it takes them away when it goes (removed by hand, from the HUD, or ended).
   Hooks.on("deleteActiveEffect", (fx, options, userId) => {
     try {

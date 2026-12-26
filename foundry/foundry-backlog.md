@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.1.5**. Tests: `node tools/tests/run.mjs` (694 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.1.8**. Tests: `node tools/tests/run.mjs` (697 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -17,7 +17,9 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.1.6)** **Quick Shots said Hindered on every Tier** of the roll dialog: it is written in the card's three Foundry tiers. It belongs on one Effect line, in the chat too.
 - [x] **(v0.1.6)** (not proven in Foundry; `game.twod12.rulerTrace()` if it comes back) **A Large creature paid 1 square too many on some moves:** R6 to N6 cost 5 for 4, R6 to O6 4 for 3, M7 to L6 3 for 2 (a second diagonal). `ownLeg` prices all three right in a headless run. Suspected: `legSquares` takes Foundry's price when ours finds no Difficult Terrain. Not proven.
 - [x] **(v0.1.6)** **Crushing Grip's Distance had no color:** `distance.mjs distanceState` reads "Reach" and "6", not "Reach (2)". Every Action written "Reach (N)" without a weapon has it.
-- [ ] **The Keep Fighting / Collapse window** needs a better design. Mockup made (2026-12-26): `foundry/mockups/keep-fighting/`; waits for Lucas's pick (A, B or C) and whether closing it with × may collapse the character, as today.
+- [x] **(v0.1.7)** **The Down window** (Lucas: "Design A, but run a AI Language filter before applying"; `downwin.mjs`, t753): all five of its questions, with the dice that led there. × and Escape do nothing until the player answers (his "Yes").
+- [x] **(v0.1.7)** **Slip Away was offered while Prone.** A Reaction that begins with its user's own movement isn't offered while they can't make it (`setup.mjs cantMoveWhy`).
+- [x] **(v0.1.7)** **"Vulnerable 2 2" in the roll window's sum:** the count was written after a name that has it (`rolldlg.mjs srcNames`).
 - [x] **(v0.1.6)** **A Large creature's Line** starts at the square of its space its user picks (Lucas, a screenshot of the Ogre's Crack the Ground: "this line should allow to hit Sylwen right?"); Foundry always took the nearest.
 - [x] **(v0.1.6)** **Found in the log:** a Push was written with its start as its end ("Pushed 2, from K6 to K6").
 
@@ -30,8 +32,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
   - Known gap: held gear counts in the hands and in Release, but the two hand tiles of the sheet and the HUD show weapons only, as with a creature you hold.
   - [x] **(v0.1.5: `data.mjs` `use` and `inUse`, `config.mjs gearInUse`)** **2: gear's rules count only while it is worn or held.** The item sheet says how it gives its rules; the Inventory's Where button wears, holds or puts it away.
   - [x] **(v0.1.5: `effects.mjs clockRounds`)** **14: moving the clock takes rounds off an Effect** (10 seconds each) outside an encounter.
-- [ ] **Pack 2, what a rule can do:** first join the five stores of "once"; then 1, 2 (a Feature, worn or held gear gives an Action or a light), 3, 4, 6, 7, 8, 9, 10.
-  - [ ] **21: a rule after an Action asks each target by itself**, with a second wording, "if one of the targets is...", asked once for the Action.
+- [x] **(v0.1.8: `once.mjs`, `standing.mjs`, `automation.mjs`, `states.mjs`, `moment.mjs`; t742, t743)** **Pack 2, what a rule can do:** first join the five stores of "once"; then 1, 2 (a Feature, worn or held gear gives an Action or a light), 3, 4, 6, 7, 8, 9, 10.
+  - [x] **(v0.1.8: `asksEach`, `anyTarget`)** **21: a rule after an Action asks each target by itself**, with a second wording, "if one of the targets is...", asked once for the Action.
 - [ ] **23 (in pack 3): a caster class's magic is written in the class item,** never found by its name (`magic.mjs classMagicPlan`). Lucas: "should be clear and the class-item-sheet should show 'how many paths/school ranks it starts, which are available (usually all), and if it already starts with any by default'". So the sheet has: Path ranks and School ranks at the start; which Paths and Schools it can choose (all, unless it says so); the ones it starts with.
 - [ ] **Pack 3, the editor and the data:** 22; 23 (above); 24 (the `{ }` view of the whole item first); 25 (show Lucas both lists before any word changes). 26 when Feed on Misery is next touched.
 - [ ] **After the packs: an Effect as a cost** ("spend 3 Fury"; 27, approved). The other proposals of `effects-review.md` need his yes.
@@ -50,10 +52,10 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.1.1; not tried in Foundry)** **Grabbed does what the book says** (Lucas: "create the automation for Grabbed"; `module/held.mjs`): it ends out of the holder's Reach (nothing did that); the holder's Relocate and Shove no longer roll against its own Grab; **Drag** in the Situational tab.
 - [x] **(v0.1.2; not tried in Foundry)** **Drag follows square by square** (Lucas: "Apply it in both"; `followSteps` in `held.mjs`).
 - [ ] **Known gap, Dragging:** with two creatures dragged, the holder chooses the second one's square only at the end (before that it stays while it can); one drag can't cross the square its creature started in (do it in two); a Deadly Hazard is by hand (nothing on the map marks one), and a card's straight-line Advance (a Follow) doesn't drag.
-- [x] **(v0.1.4; not tried in Foundry)** **Visual, Auditory, Deafened:** the traits on the cards, the condition with its icon, and its Bane on [Incanted] Actions (data only). Three gaps, each a new option, so each needs Lucas's yes:
-  - [ ] **1. "Hears nothing":** the `senses` rule type has `sight` and nothing for hearing. Add `hearing: "cantHear"` to it; `senses.mjs hearingRange` reads it as 0. A Deafened creature then finds unseen creatures Unsensed, gets no sound ripple, and Heckle isn't offered against it. By hand until then: Hearing 0 in its Senses window does the same.
-  - [ ] **2. The traits refuse a target:** nothing refuses a target by an Action's trait. Add one check beside the refusal of an Unsensed target (`actions.mjs`): [Auditory] asks `hears`, [Visual] asks sight, for each target, Areas too. It needs 1 for Deafened.
-  - [ ] **3. Choosing [Visual] or [Auditory] at use** (Demoralize, Point Out): a card's "gains one of these traits" asked before the roll, then Point Out drops the allies who can't see or hear the user (`hide.mjs pointOut`). It needs 2.
+- [x] **(v0.1.4; not tried in Foundry)** **Visual, Auditory, Deafened:** the traits on the cards, the condition with its icon, and its Bane on [Incanted] Actions (data only). Its three gaps, built with Lucas's "Ok":
+  - [x] **(v0.1.7)** **1. "Hears nothing":** the `senses` rule type has `sight` and nothing for hearing. Add `hearing: "cantHear"` to it; `senses.mjs hearingRange` reads it as 0. A Deafened creature then finds unseen creatures Unsensed, gets no sound ripple, and Heckle isn't offered against it. By hand until then: Hearing 0 in its Senses window does the same.
+  - [x] **(v0.1.7: `traitreach.mjs`)** **2. The traits refuse a target:** nothing refuses a target by an Action's trait. Add one check beside the refusal of an Unsensed target (`actions.mjs`): [Auditory] asks `hears`, [Visual] asks sight, for each target, Areas too. It needs 1 for Deafened.
+  - [x] **(v0.1.7)** **3. Choosing [Visual] or [Auditory] at use** (Demoralize, Point Out): a card's "gains one of these traits" asked before the roll, then Point Out drops the allies who can't see or hear the user (`hide.mjs pointOut`). It needs 2.
 
 ## THE ORDER GLANCE, THE CONDITION STRIP, WHEN A REACTION IS OFFERED (Lucas's picks, 2026-12-25; `pack-weapon-windows`; not tried in Foundry)
 
