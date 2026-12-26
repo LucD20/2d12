@@ -33,7 +33,7 @@ const GROUPS = (() => {
   try {
     const md = fs.readFileSync(path.join(root, "..", "..", "book", "rules-src", "15-gear.md"), "utf8");
     for (const line of md.split("\n")) { const m = line.match(/^\|\s*([^|]+?)\s*\|\s*(Swords|Knives|Shields|Picks|Axes|Hammers|Polearms|Bows|Crossbows|Firearms|Unarmed)\s*\|/); if (m) out[m[1]] = m[2]; }
-  } catch (e) { /* no book beside the system: no Group folders */ }
+  } catch (e) { throw new Error("book/rules-src/15-gear.md is missing: the weapon folders come from it. " + e.message); }
   return out;
 })();
 const catWord = d => String(d.system?.category ?? "").split(" ")[0];

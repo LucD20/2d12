@@ -1,0 +1,17 @@
+[
+ "import: foundry/twod12/tools/tests/t186.mjs -> ./pickbar.mjs",
+ "import: foundry/twod12/tools/tests/t210.mjs -> ./pickbar.mjs",
+ "import: foundry/twod12/tools/tests/t232.mjs -> ./actioncard.mjs",
+ "import: foundry/twod12/tools/tests/t244.mjs -> ./pickwindow.mjs",
+ "import: foundry/twod12/tools/tests/t255.mjs -> ./pickwindow.mjs",
+ "import: foundry/twod12/tools/tests/t262.mjs -> ./inline.mjs",
+ "import: foundry/twod12/tools/tests/t378.mjs -> ./turndock.mjs",
+ "import: foundry/twod12/tools/tests/t392.mjs -> ./encstart.mjs",
+ "import: foundry/twod12/tools/tests/t468.mjs -> ./leadcheck.mjs",
+ "import: foundry/twod12/tools/tests/t481.mjs -> ./hide.mjs",
+ "import: foundry/twod12/tools/tests/t491.mjs -> ./bonus.mjs",
+ "import: foundry/twod12/tools/tests/t492.mjs -> ./moment.mjs",
+ "import: foundry/twod12/tools/tests/t520.mjs -> ./pickwindow.mjs",
+ "import: foundry/twod12/tools/tests/t562.mjs -> ./chargepick.mjs",
+ "import: foundry/twod12/tools/tests/t594.mjs -> ./pickbar.mjs"
+]

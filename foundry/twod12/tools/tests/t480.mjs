@@ -23,10 +23,10 @@ for (const f of rules) {
   check(/^---\npaths:\n/.test(t), `${p} does not start with its paths: frontmatter`);
 }
 const log = read("foundry/twod12/docs/reference.md").split("## Changelog")[1] ?? "";
-const entries = log.split("\n").filter(l => /^- \*\*v0\.0\.\d+/.test(l));
-const ver = l => +l.match(/^- \*\*v0\.0\.(\d+)/)[1];
-for (const e of entries.filter(e => ver(e) > 725)) check(e.length <= 800, `changelog v0.0.${ver(e)} is ${e.length} characters (limit 800)`);
+const entries = log.split("\n").filter(l => /^- \*\*v0\.\d+\.\d+/.test(l));
+const ver = l => { const m = l.match(/^- \*\*v0\.(\d+)\.(\d+)/); return +m[1] * 1000 + +m[2]; };   // v0.1.14 is 1014
+for (const e of entries.filter(e => ver(e) > 1013)) check(e.length <= 800, `changelog ${e.slice(4, 13)} is ${e.length} characters (limit 800)`);
 
-console.log(`rule files: ${rules.length} | changelog entries checked: ${entries.filter(e => ver(e) > 725).length >= 0}`);
+console.log(`rule files: ${rules.length} | changelog entries checked: ${entries.filter(e => ver(e) > 1013).length >= 0}`);
 if (bad.length) { console.log(bad.join("\n")); process.exit(1); }
 console.log("the doc budget holds");

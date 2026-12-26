@@ -38,7 +38,7 @@ Every active UI surface has **one modular CSS owner** loaded after legacy `syste
 | **The damage window** (v0.0.764) | `module/dmgwindow.mjs`, `module/dmgdlg.mjs` (input: `actions.mjs damageInput`) | `styles/items-dialogs.css` (section 8, `.twod12.rolldlg.dmgwin`: the roll dialog's rules and its own few) |
 | **Check / Save / Shake Off Window** | `module/checkwindow.mjs` | `styles/items-dialogs.css` (`.twod12.rolldlg.ckd`: the roll dialog's `.rd-*` rules, section 2 its own few) |
 | **The Class sheet's Magic part; `{ }`, an item as text** (v0.1.13) | `module/classsheet.mjs` (`magicHtml`), `module/itemcode.mjs` | `styles/items-dialogs.css` (the two last blocks: `.mg-*`, `.cv-*`) |
-| **Pick, Confirm, Split, Hands, Class & Folk Windows** | `module/pickwindow.mjs`, `module/classwindow.mjs`, `module/classeditor.mjs`, `module/folkwindow.mjs`, `module/split.mjs`, `module/hands.mjs` | `styles/items-dialogs.css` (`.application.pickwin`, `.classwin`) |
+| **Pick, Confirm, Split, Hands, Class & Folk Windows** | `module/pickwindow.mjs`, `module/classwindow.mjs`, `module/folkwindow.mjs`, `module/split.mjs`, `module/hands.mjs` | `styles/items-dialogs.css` (`.application.pickwin`, `.classwin`) |
 | **The character creation window** (v0.0.664) | `module/createwin.mjs` | `styles/items-dialogs.css` (section 7, `.application.crwin`) |
 | **Item Sheets (9 Item Types)** | `templates/item-sheet.hbs`, `module/item-sheet.mjs`, `module/actionsheet.mjs`, `module/fxsheet.mjs`; the book-look sheets (v0.0.657: Folk; v0.0.659: Class): `module/itemview.mjs`, `module/folksheet.mjs`, `module/classsheet.mjs` (section 4b, `.is-*`) | `styles/items-dialogs.css` (+ structural grids in `system.css`) |
 | **A check's line in the rule editor** (v0.1.3) | `module/fxsheet.mjs issueHtml` (under a rule, an ending, a row, a Reaction's line, a Chain's stop) | `styles/items-dialogs.css` (`.fr-tab .fl-issue`; `.warn` for a warning) |
@@ -79,7 +79,7 @@ Follow these patterns whenever adding new game systems (e.g., **Talents**, **Mag
    - Every face — Actor Sheet expandable row, Item Sheet preview, Roll Dialog Option A card, Chat `Card` popup, Class/Pick Window, and Zone Hover Tooltip (`zonetip.mjs`) — updates from that single model.
 2. **Data-Driven Automation Only (Zero Hardcoded Card Names — guarded by `t164`):**
    - Never write `if (item.name === "Fireball")` in `module/`.
-   - Express new mechanics as general settings on Actions/Effects/Passives (`module/data.mjs`, `module/fxdetails.mjs`, `module/appliedflags.mjs`) or inline enrichers (`@Damage`, `@Save`, `@Check`, `@Condition`, `@Boon`, `@Guard`, `@Move`, `@Use`) in `module/inline.mjs`.
+   - Express new mechanics as general settings on Actions/Effects/Passives (`module/data.mjs`, a rule in `rules[]`: `docs/EFFECTS-PROTOCOL.md`) or inline enrichers (`@Damage`, `@Save`, `@Check`, `@Condition`, `@Boon`, `@Guard`, `@Move`, `@Use`) in `module/inline.mjs`.
 
 ### B. Opening Choices, Prompts, or New Windows
 1. **Never use Foundry's `Dialog` or `DialogV2`:**
