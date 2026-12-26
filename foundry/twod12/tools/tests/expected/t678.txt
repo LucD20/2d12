@@ -1,0 +1,16 @@
+ok   every fact a moment claims about its Action, roll, weapon, source or damage has a case here
+ok   the check accepts each of them, and its not
+ok   a Critical with a Fire spell of 2 AP: every term, and its not
+ok   a Tier 2 with a Light weapon, 1 AP: every term, and its not
+--- the damage of several creatures at once (one area's), and a damage that doesn't say its types
+ok   two creatures: it deals Fire damage
+ok   Fire all stopped by an Immunity, Piercing left: not Fire
+ok   no types said: neither
+--- a reader that doesn't say it (what momentFacts makes of it)
+ok   the Critical: unknown, and its not
+ok   a [Weapon] Action's weapon: unknown, and its not
+ok   the AP of an Action with two Versions: unknown, and its not
+ok   the roll's Attribute: unknown, and its not
+ok   an Action that uses no weapon: no, and its not holds
+ok   the weapon a caller names
+VERDICT auto-pass (13 ok, 0 failed, 0 for Lucas's eyes)

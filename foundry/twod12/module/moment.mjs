@@ -9,7 +9,6 @@
 // v0.0.275 (pack RX-2, Lucas's design): the message is a stack card (faces, "pick one" groups, slabs in their map colors), a map overlay shows
 // it while it is open (rxoverlay.mjs), and once resolved the same message is edited in place into one line that unfolds (a snapshot, the frozen stack).
 import { tokenPic, picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
-import { actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1, C8 + C9): the name rules know an Action by
 import { triggerFor, triggerOptions } from "./fxrules.mjs";   // v0.0.868 (E14): a trigger's option at a moment (its own or one of its `also`)
 import { reactionsOffWhy, reactionsOffVs, useBlockedWhy, quietBy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered; v0.0.498: Feint Critical
 import { tokenDistance } from "./light.mjs";
@@ -398,7 +397,7 @@ const placesOf = p => { const w = p?.at ?? p?.token; return Array.isArray(w) ? w
 /**
  * v0.0.770 (the Effect redesign, stage 7): the Reactions a moment triggers, each Action's `trigger` ({ moment, when }) read over the moment's facts
  * (rulequery.mjs momentFacts, triggerTest), seen by each creature of the combat. ev: { moment, point ("interrupt" | "trigger" | "any"), user (who
- * does it), targets (each creature it is done to), source { traits, direct, tier }, action { traits, frequency, reaction, name }, damage { pools },
+ * does it), targets (each creature it is done to), source { traits, direct, tier }, action, weapon (rulequery.mjs momentFacts), damage { pools, subtypes },
  * onlyBecomes (the damage once Guard is counted: only the Reactions that ask what it makes of the creature), noBecomes (the others), filter }; several moments at once:
  * ev.events. A party: { actor, token, at (a token, a place, a movement's squares), becomes, marks, tier }. What stays code (spec section 5): the
  * Distance line, Line of Effect, perceiving the target and the triggering creature, a Sneak's Hide, who may react at all.
@@ -443,7 +442,7 @@ export async function collectTriggered(ev) {
         const user = party(e.user), targets = e.targets.map(party).filter(Boolean).sort((x, y) => (x.distance ?? 99) - (y.distance ?? 99));
         const userTok = e.user?.token ?? null;
         const rel = { "user:hears:self": () => (userTok && SN?.hears ? !!SN.hears(userTok, tk) : null) };
-        const mf = RQ.momentFacts(e.moment, { self: actor, user, targets, action: e.action, source: e.source, damage: e.damage, applied: e.applied, rel, formula: raw => RQ.numberOf(raw, { actor }) });
+        const mf = RQ.momentFacts(e.moment, { self: actor, user, targets, action: e.action, weapon: e.weapon, source: e.source, damage: e.damage, applied: e.applied, rel, formula: raw => RQ.numberOf(raw, { actor }) });
         const hurt = t => ({ "self:damaged:target": () => { const h = t.actor?.getFlag?.("twod12", "hurtBy"); return !!h && (h.by ?? []).includes(actor.uuid); } });
         const res = RQ.triggerTest(when, mf, { rel: hurt });
         if (res.answer !== "holds") { misses.push({ actor, item, why: res.miss?.words ?? res.answer }); continue; }
@@ -1395,6 +1394,8 @@ export const protectionOf = actor => { const s = actor?.system ?? {}; return (Nu
 export const damageSource = (from, shared = false) => ({ traits: [...new Set([...(from?.traits ?? []), ...(from?.strike ? ["strike"] : [])])], direct: !!from && !shared && from.direct !== false, tier: Number(from?.tier) || 0 });
 /** Pure (v0.0.771): the pools a damage takes (B Vigor, M Resolve). */
 export const poolsOf = a => [...(a.B.l + a.B.n > 0 ? ["B"] : []), ...(a.M.l + a.M.n > 0 ? ["M"] : [])];
+/** Pure (v0.1.FX, C8): the damage types a damage deals, its Resistances counted ("Fi"; a.subs: chatcards.mjs afterResist), or null: it doesn't say them. */
+export const subtypesOf = a => (a?.subs ? [...new Set(["B", "M"].flatMap(p => Object.entries(a.subs[p] ?? {}).filter(([k, n]) => k && Number(n) > 0).map(([k]) => k)))] : null);
 /**
  * The damage is about to land (applyToActor): the Interrupts of the moment damage (stage 7b), held until answered. Q1 (Lucas, 2026-12-14): only when
  * some of it would reach the Health (the Guard and a reduction counted: reaches); the Reactions that ask what it would make of the creature are
@@ -1419,7 +1420,7 @@ export async function damageMoments(all) {
   const names = listNames(subs.map(p => `<b>${nameOf(p)}</b>`)), plain = user ? `<b>${nameOf(user)}</b>'s ${from?.strike ? "Strike" : "damage"} would damage ${names}` : `${names} would take damage`;
   const targets = subs.map((p, k) => ({ ...faceOf(p), held: bTotal(list[k].a) }));
   const base = { kind: from?.strike ? "strike" : "damage", label: from?.strike ? "Strike" : "Damage", face: faceOf(user ?? subs[0]), target: { name: `${list.length} creatures` }, targets, held: targets.reduce((n, t) => n + t.held, 0), ...cardOf(from) };
-  const events = list.map((x, k) => ({ moment: "damage", targets: [subs[k]], source: damageSource(x.from, x.shared), damage: { pools: poolsOf(x.a) }, held: x.a, ig: x.from?.ig ?? 0 }));
+  const events = list.map((x, k) => ({ moment: "damage", targets: [subs[k]], source: damageSource(x.from, x.shared), damage: { pools: poolsOf(x.a), subtypes: subtypesOf(x.a) }, held: x.a, ig: x.from?.ig ?? 0 }));
   const res = await openMoment({ each: true, moment: "damage", events, point: "interrupt", noBecomes: true, user, hold: true, plain, lead: plain, base });
   return all.map(x => (!list.includes(x) ? none : { ...res, used: (res.used ?? []).filter(u => u.subjectUuid === x.actor.uuid) }));
 }
@@ -1428,7 +1429,7 @@ async function oneDamage({ actor, a, from, shared }) {
   if (!subject) return { used: [] };
   const plain = user ? `<b>${nameOf(user)}</b>'s ${from?.strike ? "Strike" : "damage"} would damage <b>${nameOf(subject)}</b>` : `<b>${nameOf(subject)}</b> would take damage`;
   const base = { kind: from?.strike ? "strike" : "damage", label: from?.strike ? "Strike" : "Damage", face: faceOf(user ?? subject), target: faceOf(subject), held: bTotal(a), ...cardOf(from) };
-  return openMoment({ moment: "damage", point: "interrupt", noBecomes: true, user, targets: [subject], source: damageSource(from, shared), damage: { pools: poolsOf(a) }, hold: true, plain, lead: plain, base });
+  return openMoment({ moment: "damage", point: "interrupt", noBecomes: true, user, targets: [subject], source: damageSource(from, shared), damage: { pools: poolsOf(a), subtypes: subtypesOf(a) }, hold: true, plain, lead: plain, base });
 }
 /** What the used Interrupts do to the damage they hold (each Reaction's heldDamage; the first of each kind). */
 async function heldOf(res) {
@@ -1446,14 +1447,14 @@ async function heldOf(res) {
  * v0.0.771 (stage 7b): the damage, once the Guard is counted, would make the creature Bloodied, Strained or Down (becomes): the Interrupts of the
  * moment damage whose terms ask that (an ally's damage that would put it Down; v0.0.775: its own fall is a Last Gasp Trigger, after it). Nothing is saved by it (the old "would go Down" stop left with the old moments).
  */
-export async function becomesMoment(actor, a, from, becomes) {
+export async function becomesMoment(actor, a, from, becomes, subtypes = subtypesOf(a)) {
   if (!becomes?.size) return {};
   const user = await sourceOf(from), subject = party(actor);
   if (!subject) return {};
   const words = [...becomes].map(w => (w === "down" ? "go Down" : `become ${w[0].toUpperCase()}${w.slice(1)}`)).join(" and ");
   const plain = `<b>${nameOf(subject)}</b> would ${words}`;
   const base = { kind: "down", label: from?.strike ? "Strike" : "Damage", face: faceOf(user ?? subject), target: faceOf(subject), held: bTotal(a), ...cardOf(from) };
-  const res = await openMoment({ moment: "damage", point: "interrupt", onlyBecomes: true, user, targets: [{ ...subject, becomes }], source: damageSource(from), damage: { pools: poolsOf(a) }, hold: true, plain, lead: `${plain} (${bTotal(a)} damage)`, base });
+  const res = await openMoment({ moment: "damage", point: "interrupt", onlyBecomes: true, user, targets: [{ ...subject, becomes }], source: damageSource(from), damage: { pools: poolsOf(a), subtypes }, hold: true, plain, lead: `${plain} (${bTotal(a)} damage)`, base });
   return { id: res.id ?? "", never: !!res.never };
 }
 /** v0.0.347: the id of the latest of the last few messages that matches (the card a Trigger answers), or "". */
@@ -1472,7 +1473,7 @@ export function sourceLanded(actorUuid) {
 }
 /**
  * The damage landed (applyToActor): the Triggers of the moment damage (some of it reached the Health: dealt > 0; Q1) and of stateChange (it made
- * the creature Bloodied or Strained, or put it Down), one stack (v0.0.771, stage 7b: one event, its moments together). extra: { pools, state, before }.
+ * the creature Bloodied or Strained, or put it Down), one stack (v0.0.771, stage 7b: one event, its moments together). extra: { pools, subtypes, state, before }.
  */
 export function landedMoment(actor, dealt, from, wentDown, extra = {}) {
   (async () => { try { const s = await sourceOf(from); if (s?.actor?.uuid) sourceLanded(s.actor.uuid); } catch (e) { /* no source */ } })();   // v0.0.639: even 0 (all of it stopped)
@@ -1483,8 +1484,8 @@ export function landedMoment(actor, dealt, from, wentDown, extra = {}) {
     if (!subject) return;
     const dmgMsgId = from?.msgId || lastCardId(m => !!(m.getFlag?.(F, "ccDmg") || m.getFlag?.(F, "dmgCard")));
     const target = { ...subject, becomes };
-    const pools = Object.entries(extra.pools ?? {}).filter(([, n]) => Number(n) > 0).map(([k]) => k);
-    const events = [...(dealt > 0 ? [{ moment: "damage", damage: { pools } }] : []), ...(becomes.size ? [{ moment: "stateChange", damage: { pools } }] : [])];
+    const pools = Object.entries(extra.pools ?? {}).filter(([, n]) => Number(n) > 0).map(([k]) => k), damage = { pools, subtypes: extra.subtypes ?? null };
+    const events = [...(dealt > 0 ? [{ moment: "damage", damage }] : []), ...(becomes.size ? [{ moment: "stateChange", damage }] : [])];
     const plain = wentDown ? `<b>${nameOf(subject)}</b> goes Down` : `<b>${nameOf(subject)}</b> takes <b>${dealt}</b> damage${user ? ` from <b>${nameOf(user)}</b>` : ""}`;
     const base = { kind: "landed", label: wentDown ? "Down" : from?.strike ? "Strike" : "Damage", face: faceOf(user ?? subject), target: faceOf(subject), dealt, ...cardOf(from), msgId: dmgMsgId, ...(wentDown && !user ? { keepDown: true } : {}) };
     // v0.0.638 (Lucas, 2026-12-03, idea A: "one stack per event"): a Down's stack has its key (Judge's 0R on a fallen mark joins it: markedDownMoment)
@@ -1593,26 +1594,28 @@ export async function markedDownMoment(marker, fallen, { here = false, kind = ""
   if (!(res?.used ?? []).some(u => u.ok)) { try { (await import("./mark.mjs")).clearMarkNudge(marker.uuid); } catch (e) { /* no canvas */ } }
 }
 /** An Action's roll got its Tiers (useAction, after its card): the Triggers of the moment actionRoll (Slip Aside: a [Strike] gets a Tier 1 or 2
- *  against you). tiers: each target's Tier (by token or actor uuid); traits: the Action's. A Trigger: nothing waits. */
-export function strikeMoment(actor, targets, { traits = [], tiers = {}, name = "", slug = "", msgId = "" } = {}) {   // v0.0.781: slug, the rules' name (actionSlugOf)
+ *  against you). tiers, crits: each target's Tier and Critical (by token or actor uuid); use: the roll's Action (rulequery.mjs momentFacts: { item,
+ *  traits, ap, weapon }). A Trigger: nothing waits. */
+export function strikeMoment(actor, targets, { tiers = {}, crits = {}, name = "", slug = "", msgId = "", use = {} } = {}) {   // v0.0.781: slug, the rules' name (actionSlugOf)
   (async () => {
     const list = [];
     for (const t of targets ?? []) {
       let d = null; try { d = await fromUuid(t.uuid); } catch (e) { d = null; }
       const p = party(actorOf(d));
       if (!p || p.actor.uuid === actor.uuid) continue;
-      list.push({ ...p, tier: Number(tiers[t.uuid] ?? tiers[p.actor.uuid] ?? 0) || null });
+      list.push({ ...p, tier: Number(tiers[t.uuid] ?? tiers[p.actor.uuid] ?? 0) || null, crit: crits[t.uuid] ?? crits[p.actor.uuid] });
     }
     if (!list.length) return;
     const user = party(actor), plain = `<b>${nameOf(user)}</b> rolls ${esc(name || "an Action")} against <b>${list.map(nameOf).join(", ")}</b>`;
     const tf = faceOf(list[0]), base = { kind: "against", msgId: msgId || lastCardId(m => m.getFlag?.(F, "action")?.actorUuid === actor.uuid), label: name || "Strike", face: faceOf(user), target: list.length > 1 ? { ...tf, name: list.map(s => cleanName(s.token?.name ?? s.actor.name)).join(", ") } : tf };
-    await openMoment({ moment: "actionRoll", point: "trigger", user, targets: list, action: { traits: [...traits], name: slug || name }, plain, lead: plain, base });
+    await openMoment({ moment: "actionRoll", point: "trigger", user, targets: list, action: { ...use, name: slug || name }, weapon: use.weapon, plain, lead: plain, base });
   })().catch(e => console.warn("twod12 | Reactions", e));
 }
 /** v0.0.684 (E7, Heckle): an Action would be used (actions.mjs useAction, its AP paid, before its roll): the Interrupts of the moment actionUse
  *  (Heckle; v0.0.748 Shield Wall: a [Strike] against an ally), held until answered. heldTargets: its targets ({ uuid, actorUuid, name }), carried
- *  to the Reaction's use. Resolves to openMoment's result ({ used: [] } with none). */
-export async function useMoment(actor, item, { freq = "", heldTargets = [] } = {}) {
+ *  to the Reaction's use; use: what this use is (rulequery.mjs momentFacts: { version, traits, ap, paid, moved, weapon }), the rest from the item.
+ *  Resolves to openMoment's result ({ used: [] } with none). */
+export async function useMoment(actor, item, { heldTargets = [], use = {} } = {}) {
   const user = party(actor);
   if (!user) return { used: [] };
   const targets = [];
@@ -1621,9 +1624,7 @@ export async function useMoment(actor, item, { freq = "", heldTargets = [] } = {
   // v0.0.932: an earlier use of this Action that never got its card keeps its own line: this use's card is not its
   for (const F2 of finished.values()) if (F2.st.base?.itemId && F2.st.base.itemId === item?.id && F2.st.base.face?.actorUuid === actor.uuid) F2.st.base.itemId = "";
   const t0 = heldTargets[0], base = { kind: "use", label: item?.name ?? "Action", itemId: item?.id ?? "", face: faceOf(user), target: t0 ? { name: heldTargets.length > 1 ? heldTargets.map(t => cleanName(t.name)).join(", ") : cleanName(t0.name) } : null };
-  const s = item?.system ?? {};
-  const action = { traits: [...(s.traits ?? [])], name: (item ? actionSlugOf(item) : "") || (item?.name ?? ""), frequency: freq || s.frequency || "", reaction: !!s.reaction, ap: Math.min(...(s.versions ?? [{ ap: 0 }]).map(v => Number(v.ap) || 0)) };
-  return openMoment({ moment: "actionUse", point: "interrupt", hold: true, user, targets, action, heldTargets, plain, lead: plain, base });
+  return openMoment({ moment: "actionUse", point: "interrupt", hold: true, user, targets, action: { item, ...use }, weapon: use.weapon, heldTargets, plain, lead: plain, base });
 }
 /** Pure: did the mover come closer to any of these creatures (each { from, to }: its distance before and after)? */
 export const cameCloser = pairs => pairs.some(p => p.to < p.from);

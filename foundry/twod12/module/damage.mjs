@@ -52,6 +52,7 @@ export async function applyToActor(actor, a, opts = {}) {
   if (Number(actor.getFlag?.("twod12", "object")?.breakAt) > 0) { try { await (await import("./objects.mjs")).objectHit(actor, a.B.l + a.B.n + a.M.l + a.M.n); } catch (e) { console.warn("twod12 | a placed object", e); } for (const p of ["B", "M"]) for (const k of ["l", "n"]) a[p][k] = 0; return 0; }
   let M = null;
   try { M = await import("./moment.mjs"); } catch (e) { M = null; }
+  const subtypes = M?.subtypesOf(a) ?? null;   // v0.1.FX (C8): read here: a split between two creatures (share.mjs) forgets them
   // v0.0.272 (pack RX): before anything lands, the Interrupts of "a Strike would damage an ally" (from: a Strike's damage card) and "an ally takes
   // damage" (some of it would reach the Health) hold it until every row of the Reactions message is answered; what they did (a Guard, a reduction)
   // is read below, and a Tier 3's half halves it here.
@@ -119,7 +120,7 @@ export async function applyToActor(actor, a, opts = {}) {
     const will = s0.isMinion ? null : { bloodied: s0.bdt > 0 && sum("bodyLethal", "bodyNonlethal") + a.B.l + a.B.n >= s0.bdt, strained: s0.mdt > 0 && sum("mindLethal", "mindNonlethal") + a.M.l + a.M.n >= s0.mdt };
     const now = s0.isMinion ? null : { bloodied: s0.bdt > 0 && sum("bodyLethal", "bodyNonlethal") >= s0.bdt, strained: s0.mdt > 0 && sum("mindLethal", "mindNonlethal") >= s0.mdt };
     const becomes = M ? M.becameSet(now, will, downing) : new Set();
-    const dm = becomes.size ? await M.becomesMoment(actor, a, from, becomes) : null;
+    const dm = becomes.size ? await M.becomesMoment(actor, a, from, becomes, subtypes) : null;
     if (dm?.id) rxIds[1] = dm.id;
   } catch (e) { console.warn("twod12 | moment", e); }
   Object.assign(upd, tickUpd);   // the Bestiary's rebuild: a Minion's tickBy and the Actions that ticked it
@@ -150,7 +151,7 @@ export async function applyToActor(actor, a, opts = {}) {
   // v0.0.275: the result into the Reactions message(s): the final damage, and what the Reactions' protection took off (a reduction, a Guard)
   if (rxIds.some(Boolean)) { try { const final = a.B.l + a.B.n + a.M.l + a.M.n; await M.noteLanded(rxIds[0], { actorUuid: actor.uuid, final, blocked: Math.min(rxGained, (cuts.some(c => !c.how) ? 0 : Number(a.reduced) || 0) + (Number(g.taken) || 0)), cuts }); if (rxIds[1]) await M.noteLanded(rxIds[1], { final }); } catch (e) { console.warn("twod12 | moment", e); } }
   // v0.0.272: the damage landed: the Triggers of these moments are offered now (they hold nothing)
-  try { M?.landedMoment(actor, a.B.l + a.B.n + a.M.l + a.M.n, from, downing, { pools: poolsDealt, state: stateAfter, before: stateBefore }); } catch (e) { console.warn("twod12 | moment", e); }
+  try { M?.landedMoment(actor, a.B.l + a.B.n + a.M.l + a.M.n, from, downing, { pools: poolsDealt, subtypes, state: stateAfter, before: stateBefore }); } catch (e) { console.warn("twod12 | moment", e); }
   // v0.0.294 (brief section 13): a held damage landed: the Reactions' cards on this creature unlock their "After the damage" step (Bulwark of Faith's Slide)
   if (rxIds[0]) { try { const { afterLanded } = await import("./noroll.mjs"); await afterLanded(actor); } catch (e) { console.warn("twod12 | After the damage", e); } }
   return g.taken;

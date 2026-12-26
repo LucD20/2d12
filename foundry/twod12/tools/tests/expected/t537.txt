@@ -46,3 +46,4 @@ ok   a stray saveRoll on a row that isn't now does nothing
 ok   a Save link opens inline.mjs saveRoll, which runs saveInterrupts (saveMoment) before its window
 ok   the test card lives only here: no shipped item names it
 all ok
+twod12 | chainStops: a term can't be read after a link: the chain goes on [ 'roll:critical' ]

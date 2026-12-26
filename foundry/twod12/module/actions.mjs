@@ -1424,7 +1424,7 @@ export async function useAction(actor, item, opts = {}) {
       const tActors = heldToks.map(t => t.actor).filter(Boolean), mtraits = rollTraits(rollUse, src, actionSlugOf(item));
       const idsNow = () => new Set(modifierList(actor, mtraits, tActors).filter(m => m.match).map(m => String(m.id)));
       const before = idsNow();
-      await M.useMoment(actor, item, { freq: effectiveFrequency(it), heldTargets });
+      await M.useMoment(actor, item, { heldTargets, use: { version, traits: mtraits, ap: version.ap, paid: apCost, moved: movesUser(useTraits, version, basicKey), weapon: it.traits.has("weapon") ? previewWeapon : null } });   // v0.1.FX (C8): what this use is
       const gained = [...idsNow()].filter(id => !before.has(id) && !(data.fx ?? []).includes(id));
       if (gained.length) data.fx = [...(data.fx ?? []), ...gained];
     } catch (e) { console.warn("twod12 | the would-use moment", e); }
@@ -2253,10 +2253,11 @@ export async function useAction(actor, item, opts = {}) {
     const M = await import("./moment.mjs");
     // v0.0.771 (stage 7b): every Action that rolls against others opens the moment actionRoll (its Reactions' terms say which: a [Strike])
     if (targets.length && rollsAtOthers) {
-      const tiers = {};
-      if (mres) for (const r of mres) tiers[r.uuid] = Number(r.chk?.tier) || 0;
-      else if (targets[0]?.uuid) tiers[targets[0].uuid] = Number(tier) || 0;
-      M.strikeMoment(actor, targets, { traits: [...useTraits], tiers, name: item.name, slug: actionSlugOf(item), msgId: cmsg?.id ?? "" });   // v0.0.781: the trigger reads its Rules name
+      const tiers = {}, crits = {};
+      if (mres) for (const r of mres) { tiers[r.uuid] = Number(r.chk?.tier) || 0; crits[r.uuid] = !!r.chk?.crit; }
+      else if (targets[0]?.uuid) { tiers[targets[0].uuid] = Number(tier) || 0; crits[targets[0].uuid] = !!chk?.crit; }
+      const use = { item, traits: rollTraits(rollUse, src, actionSlugOf(item)), ap: version.ap, weapon: it.traits.has("weapon") ? weapon ?? previewWeapon : null };   // v0.1.FX (C8): what the roll itself read
+      M.strikeMoment(actor, targets, { tiers, crits, name: item.name, slug: actionSlugOf(item), msgId: cmsg?.id ?? "", use });   // v0.0.781: the trigger reads its Rules name
     }
     if (basicKey === "stand" && selfToken?.document) M.moveMoment(selfToken.document, null, null, { stand: true });
   } catch (e) { console.warn("twod12 | Reactions", e); }

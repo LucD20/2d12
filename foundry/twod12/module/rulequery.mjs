@@ -746,9 +746,9 @@ export function damageFacts(actor, src = null, opts = {}) {
  * v0.0.770 (the Effect redesign, stage 7): a moment's facts (fxrules.mjs MOMENT_LIST) seen by one creature, `self` (a Reaction's owner, a rule's
  * bearer). The caller measures (this layer stays pure): each party { actor, side ("ally" | "enemy" | null: itself or no side), distance (squares
  * from self; for a mover the square it leaves or enters), becomes (a Set: bloodied, strained, down; null: not known yet), marks (a Set of mark slugs:
- * a snapshot read before the mark ended; none: read live), tier (an Action's roll on that target) }. ctx: { self, user, targets: [party],
- * action { traits, name, frequency, reaction, ap, paid }, source { traits, direct, tier }, damage { pools }, applied, rel { fact: () => bool },
- * formula }. Returns { facts, targets: [view] } (a target term is tested once for each target: triggerTest).
+ * a snapshot read before the mark ended; none: read live), tier, crit (an Action's roll on that target) }. ctx: { self, user, targets: [party],
+ * action (v0.1.FX: what useFactsOf reads: { item, version, traits, name, ranks, ap, paid, frequency, reaction, released, moved }), weapon (the item it is
+ * used with; null: none; left out: unknown), roll, source { traits, direct, tier }, damage { pools, subtypes }, applied, rel { fact: () => bool }, formula }. Returns { facts, targets: [view] } (a target term is tested once for each target: triggerTest).
  */
 export function momentFacts(moment, ctx = {}) {
   const m = MOMENT_LIST[moment], me = ctx.self ? creatureView(ctx.self, { bearer: ctx.self }) : null;
@@ -767,16 +767,19 @@ export function momentFacts(moment, ctx = {}) {
     return v;
   };
   const roles = new Set(m?.roles ?? []);
+  // v0.1.FX (C8): the Action's facts are the ones every reader gets (useFactsOf: what isn't said is unknown); each target's own Tier and Critical: triggerTest
+  const a = ctx.action, who = (ctx.targets ?? []).map(t => t?.actor?.uuid).filter(Boolean);
+  const use = roles.has("action") && a ? useFactsOf(ctx.user?.actor ?? ctx.self ?? null, a.item ?? null, { ...a, freq: a.freq ?? a.frequency, targets: who.length ? who : null, weapon: ctx.weapon, roll: roles.has("roll") }) : null;
+  const action = use?.get("action") ?? null, rolled = use && roles.has("roll") ? use.get("roll") : null;
+  const said = !!rolled && new Set(listOf(a.traits)).has("__action");   // a roll's own set (rollTraits) says its Attribute, or that it has none; the Action's traits alone don't
+  const roll = ctx.roll ?? (rolled ? { ...rolled, attributes: said ? rolled.attributes : null } : null);
   const slugs = (list, fam) => new Set(listOf(list).filter(k => k && !String(k).startsWith("__")).map(k => toSlug(fam, String(k))));
-  const a = ctx.action;
-  const am = a ? extractSpellMeta(a.traits, a.ranks ?? "", a.paths ?? null, a.schools ?? null) : null;
-  const action = roles.has("action") && a ? { traits: addImpliedSpellTraits(slugs(a.traits, "trait")), paths: am.paths, schools: am.schools, name: a.name ? slugOf(a.name) : "", ap: a.ap ?? null, paid: a.paid ?? null, frequency: a.frequency ? toSlug("frequency", a.frequency) : "", reaction: !!a.reaction, withRelease: false, targets: null, tier: null, movedUser: a.moved === undefined ? null : a.moved } : null;   // v0.0.788
   const sc = ctx.source;
   const sm = sc ? extractSpellMeta(sc.traits, sc.ranks ?? "", sc.paths ?? null, sc.schools ?? null) : null;
   const source = roles.has("source") && sc ? { traits: addImpliedSpellTraits(slugs(sc.traits, "trait")), paths: sm.paths, schools: sm.schools, direct: !!sc.direct, tier: Number(sc.tier) > 0 ? Number(sc.tier) : null } : null;
-  const damage = roles.has("damage") && ctx.damage ? { pools: new Set(listOf(ctx.damage.pools).map(p => toSlug("pool", p))), subtypes: new Set(listOf(ctx.damage.subtypes).map(p => toSlug("subtype", p))) } : null;
+  const damage = roles.has("damage") && ctx.damage ? { pools: new Set(listOf(ctx.damage.pools).map(p => toSlug("pool", p))), subtypes: ctx.damage.subtypes ? new Set(listOf(ctx.damage.subtypes).map(p => toSlug("subtype", p))) : null } : null;   // v0.1.FX: null: the damage in hand doesn't say its types
   const subjects = { self: me, ...(roles.has("user") ? { user: view(ctx.user) } : {}), ...(roles.has("target") ? { target: null } : {}), ...(action ? { action } : roles.has("action") ? { action: null } : {}),
-    ...(roles.has("source") ? { source } : {}), ...(roles.has("damage") ? { damage } : {}), ...(roles.has("weapon") ? { weapon: null } : {}), ...(roles.has("roll") ? { roll: ctx.roll ?? null } : {}),
+    ...(roles.has("source") ? { source } : {}), ...(roles.has("damage") ? { damage } : {}), ...(roles.has("weapon") ? { weapon: use?.get("weapon") ?? null } : {}), ...(roles.has("roll") ? { roll } : {}),
     ...(roles.has("applied") ? { applied: ctx.applied ?? null } : {}) };
   const facts = new FactSet(m?.point ?? "S", subjects, { fills: Object.keys(subjects), rel: ctx.rel ?? {}, formula: ctx.formula ?? null, strict: !!ctx.strict });
   return { facts, targets: (ctx.targets ?? []).map(view).filter(Boolean) };
@@ -791,7 +794,8 @@ export function triggerTest(when, mf, { rel = null } = {}) {
   let last = null;
   for (const t of mf.targets) {
     const act = mf.facts.get("action");
-    const f = mf.facts.with({ target: t, ...(act && t.party?.tier ? { action: { ...act, tier: Number(t.party.tier) } } : {}) }, { rel: rel ? rel(t) : {} });
+    const crit = t.party?.crit, roll = crit === undefined ? null : mf.facts.get("roll");   // v0.1.FX (C8): a Critical is each target's own too
+    const f = mf.facts.with({ target: t, ...(act && t.party?.tier ? { action: { ...act, tier: Number(t.party.tier) } } : {}), ...(roll ? { roll: { ...roll, critical: !!crit } } : {}) }, { rel: rel ? rel(t) : {} });
     const r = testWhen(list, f);
     if (r.answer === "holds") return { ...r, target: t };
     last ??= { ...r, target: null };

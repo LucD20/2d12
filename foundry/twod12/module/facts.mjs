@@ -499,7 +499,7 @@ function testFact(s, facts) {
     case "source:school": return yes(has(v.schools, val));
     case "roll:save": return yes(!!v.save);
     case "roll:check": return yes(!!v.check);
-    case "roll:attribute": return yes(has(v.attributes, val));
+    case "roll:attribute": return yes(known(v.attributes, val));
     case "roll:skill": return yes(v.skill === val);
     case "roll:critical": return yes(v.critical);   // v0.0.784
     case "weapon:property": return yes(has(v.properties, val) || (v.unsaid ? null : false));   // v0.1.FX: unsaid: a [Weapon] Action, its weapon not said
@@ -507,7 +507,7 @@ function testFact(s, facts) {
     case "action:via": return yes(is(v.via, val));   // v0.0.877: "": not from a card (null: no use read)
     case "action:chosen": return yes(!v.ids?.size || !v.chosenId ? null : v.ids.has(v.chosenId));   // v0.0.874: val is "host"
     case "damage:pool": return yes(has(v.pools, val));
-    case "damage:subtype": return yes(has(v.subtypes, val));
+    case "damage:subtype": return yes(known(v.subtypes, val));
     case "cause:trait": return yes(has(v.traits, val));
     case "cause:path": return yes(has(v.paths, val));
     case "cause:school": return yes(has(v.schools, val));
