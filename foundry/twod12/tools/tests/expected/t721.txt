@@ -12,4 +12,6 @@ ok   an extra 1d6 and 3 Guard ignored with a [Thrown] weapon
 ok   two weapons held: under the [Thrown] one's column
 ok   the card's Your roll line: with the Dirk in hand, with the knife
 ok   the card's Retarget onto it: with the Dirk, not with the knife
-VERDICT auto-pass (12 ok, 0 failed, 0 for Lucas's eyes)
+--- after an Action (a use's facts, rulequery.mjs useFactsOf)
+ok   a Dirk is [Melee] and [Thrown], not [Two-handed]
+VERDICT auto-pass (13 ok, 0 failed, 0 for Lucas's eyes)

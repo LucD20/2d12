@@ -2502,7 +2502,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
   // v0.1.FX (C13): less: what lowers it (collectLessDamage), asked with the creature it is for, its Tier and its Critical
   const docAt = u => { try { const d = u ? fromUuidSync(u) : null; return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { return null; } };
   const hitAt = (f.results?.length ? f.results : f.targets ?? []).map(x => docAt(x.uuid)).filter(Boolean), lessUsed = new Set();
-  const lessFor = (uuid, tier, crit) => collectLessDamage(actor, new Set(f.igTraits ?? f.traits ?? []), { target: docAt(uuid), targets: hitAt, tier, crit, ap: f.ap, kept: again ? f.lessOnce ?? [] : [] });
+  const lessFor = (uuid, tier, crit) => collectLessDamage(actor, new Set(f.igTraits ?? f.traits ?? []), { target: docAt(uuid), targets: hitAt, tier, crit, ap: f.ap, kept: reuse ? f.lessOnce ?? [] : [] });
   // v0.1.FX (book, Chapter 1, Several Targets: "roll that Tier's damage once and apply it to every creature on that Tier"): a creature whose damage
   // differs (an extra or a lower damage for it alone) is a group of its own; what the groups of a Tier share is rolled once, and so is the Critical
   const rolledOnce = new Map(), rollOnce = (key, roll) => { if (!rolledOnce.has(key)) rolledOnce.set(key, roll()); return rolledOnce.get(key); };
@@ -2663,8 +2663,8 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups: [{ tier: f.tier, crit: !!f.crit, comps: d.comps, fx: d.fx, riders: d.riders, conds: d.conds, move: d.move }], targets: (f.targets ?? []).map(t => ({ ...t, tier: f.tier, crit: !!f.crit, g: 0 })), rolls: d.rolls, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: f.tier >= 2 ? chainOf(f, version) : "",   /* the after-chain holds Tier 2-3 riders (Club's Push): it keeps its gate */ areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), igTraits: f.igTraits ?? null, actLog: f.logId ?? "", traits: f.traits ?? [], ap: f.ap, echo: f.echo ?? 0, srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation, extras: [...chosenNames, ...byHandNames] });   // v0.0.272: a Strike's damage (the "would damage an ally" moment)
   }
   if (empUsed && !hadEmp) await markEmpoweredUsed(actor);
-  // v0.1.FX (R18): "once a round, less damage" is used by the damage it lowered; the card keeps its key for "Roll the damage again"
-  if (lessUsed.size && !again) {
+  // v0.1.FX (R18): "once a round, less damage" is used by the damage it lowered; the card keeps its key for "Roll the damage again" and a Retarget
+  if (lessUsed.size && !reuse) {
     try { await markOnce(actor, [...lessUsed]); await message.setFlag("twod12", "action.lessOnce", [...lessUsed]); } catch (e) { console.warn("twod12 | less damage once a round", e); }
   }
   // v0.0.710: the extras chosen are spent now (each kept with the creatures it was against, for Low Blow's second use), and kept on the card

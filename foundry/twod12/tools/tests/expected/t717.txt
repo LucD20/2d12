@@ -10,6 +10,7 @@ ok   it ignores 3 Guard: against its origin, with 2 AP; else 0
 ok   against a Bloodied target: 3 less; else not
 ok   on a Critical: 3 less; else not
 ok   with 2 AP or more: 3 less; else not
+ok   and so does a Retarget, which rolls it as new
 ok   once a round: the first damage, not the second; the next round again
 ok   the first damage rolled again keeps it
 --- the names in its dice (H5)
@@ -30,4 +31,4 @@ ok   1[D]: the weapon's own die; with no weapon, nothing
 ok   on a Critical
 ok   (@value)d4: the value it has
 ok   the Action's pool and subtype
-VERDICT auto-pass (28 ok, 0 failed, 0 for Lucas's eyes)
+VERDICT auto-pass (29 ok, 0 failed, 0 for Lucas's eyes)

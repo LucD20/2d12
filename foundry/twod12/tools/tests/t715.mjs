@@ -5,7 +5,7 @@ import { check, done } from "./checklist/_kit.mjs";
 import { homebrew } from "./_homebrew.mjs";
 import { winKit } from "./checklist/_d-window.mjs";
 import { aim } from "./checklist/_kit-chain.mjs";
-import { fight, pause, endTurn } from "./checklist/_b-table.mjs";
+import { fight, pause, until as waitFor, endTurn } from "./checklist/_b-table.mjs";
 const H = await homebrew(), { K, R } = H, A = await K.mod("actions"); await winKit();
 (await K.mod("mapfacts")).registerMapFacts();
 const log = console.log; console.log = (...a) => (/^\[twod12 Reactions\]/.test(String(a[0])) ? undefined : log(...a));
@@ -95,5 +95,13 @@ for (const [label, when, item, tier, want] of [
   const sent = [], emit = game.socket.emit; game.socket.emit = (ch, d) => { sent.push(d); };
   const n = await rise(["action:trait:strike", T(1), ...HIM], STRIKE, 1, { guest: true }); game.socket.emit = emit;
   check("rolled by a player who doesn't own it: the GM is asked to write it", n === 0 && sent.filter(d => d.type === "raiseEscalation" && d.why === "hook").length === 1, [n, sent.map(d => d.type)]);
+}
+{
+  // the GM's side of that message: only a roll's own (once an encounter). A typed one can't raise a creature's Escalation and Surge at will
+  const D = await K.mod("damage"), th = K.actor("Thaugrim (level 1)"), orc = K.actor("Orc Warrior"); K.stage([th, 0, 0], [orc, 1, 0]); await fight(K, [th, orc]);
+  let handler = null; const on = game.socket.on; game.socket.on = (ch, f) => { handler = f; }; D.registerSocket(); await waitFor(() => handler); game.socket.on = on; game.user.isActiveGM = true;
+  const ask = async (...whys) => { const was = esc(th); for (const why of whys) { await handler({ type: "raiseEscalation", actorUuid: th.uuid, why, label: "typed" }); await pause(10); } return esc(th) - was; };
+  const typed = await ask("gm", "gm", "crit", "bloodied", undefined), rolled = await ask("hook", "hook", "hook");
+  check("the GM's client: a roll's own raises it once an encounter, any other reason does nothing", typed === 0 && rolled === 1, [typed, rolled]);
 }
 done();

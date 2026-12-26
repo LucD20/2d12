@@ -67,4 +67,9 @@ console.log("--- the rest of the roll");
   };
   check("the card's Retarget onto it: with the Dirk, not with the knife", (await had(s.dirk)) && !(await had(s.plain)));
 }
+console.log("--- after an Action (a use's facts, rulequery.mjs useFactsOf)");
+{
+  const AU = await K.mod("automation"), s = await scene([]), after = w => { const f = H.own(s.me, "feature", "HB After", { rules: [H.rule("atMoment", { moment: "actionUse", does: "givesEffect", effect: { uuid: "Item.x", name: "X" }, when: ["user:is:self", w] })] }); const n = AU.afterUseRules(s.me, s.cut, "givesEffect", { weapon: s.dirk }).length; s.me.items.delete(f.id); return n; };
+  check("a Dirk is [Melee] and [Thrown], not [Two-handed]", after("weapon:property:melee") === 1 && after("weapon:property:thrown") === 1 && after("weapon:property:two-handed") === 0, ["melee", "thrown", "two-handed"].map(p => after(`weapon:property:${p}`)));
+}
 done();

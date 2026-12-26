@@ -64,6 +64,8 @@ for (const [label, when, prep, o] of [["against a Bloodied target", ["target:blo
   const s = await scene([less([], { oncePer: "round" })]), one = await roll(s.me, s.ember, s.orc, 2), a = await lowered(one), two = await roll(s.me, s.hex, s.orc, 2), b = await lowered(two);
   const fl = game.messages.get(one.id).flags.twod12; fl.action.lessOnce = fl["action.lessOnce"];   // the kit's message keeps a dotted flag as written; Foundry puts it in its place
   await A.rollDamage(game.messages.get(one.id), { again: true }); const again = game.messages.get(one.id).flags.twod12.ccDmg.groups[0].riders.some(x => /less damage/.test(x));
+  await A.rollDamage(game.messages.get(one.id), { fresh: true });
+  check("and so does a Retarget, which rolls it as new", game.messages.get(one.id).flags.twod12.ccDmg.groups[0].riders.some(x => /less damage/.test(x)));
   s.c.round = 2; const d = await lowered(await roll(s.me, s.ember, s.orc, 2));
   check("once a round: the first damage, not the second; the next round again", a && !b && d, [a, b, d]);
   check("the first damage rolled again keeps it", again);

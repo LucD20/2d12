@@ -24,4 +24,5 @@ ok   a [Strike]'s Tier 3: 1,0
 ok   a spell's Tier 1, no [Strike]: 1,0
 ok   ... of an ally: no: 0,0
 ok   rolled by a player who doesn't own it: the GM is asked to write it
-VERDICT auto-pass (23 ok, 0 failed, 0 for Lucas's eyes)
+ok   the GM's client: a roll's own raises it once an encounter, any other reason does nothing
+VERDICT auto-pass (24 ok, 0 failed, 0 for Lucas's eyes)
