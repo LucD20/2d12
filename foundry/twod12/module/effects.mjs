@@ -86,13 +86,13 @@ const testsTarget = r => hasTerms(r, ["target"]);
 const predText = r => whenText((r.when ?? []).filter(t => termClass(t) !== "now")) || "Any roll";
 
 /** The Empowered values that a creature's effects give to the damage of an Action with these traits: { empowered: [{ name, n }], enfeebled: [] }. */
-export function damageSteps(actor, traits, target = null, { newAction = false } = {}) {
+export function damageSteps(actor, traits, target = null, { newAction = false, targets = null } = {}) {
   const out = { empowered: [], enfeebled: [] };
   const empEffects = new Set();
   let facts = null;
   for (const { rule, effect } of rulesOfType(actor, "rolls", { target, newAction })) {
     if (rule.whoseRolls !== "theirs" || !rule.empowered) continue;
-    facts ??= forTarget(rollFacts(actor, traits), target);
+    facts ??= forTarget(rollFacts(actor, traits, { targets: targets?.map(t => t.uuid) ?? null }), target);   // v0.1.FX (C13): action:targets
     if (!ruleHolds(rule, facts, effect, ["roll", "target"])) continue;
     if (rule.empowered.amount > 0) {
       const sp = rule.nextRollOnly && rule.id ? { spend: `${effect.id}|${rule.id}` } : {};

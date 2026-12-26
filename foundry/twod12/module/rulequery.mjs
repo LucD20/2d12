@@ -5,7 +5,7 @@ import { TYPES, normRule, normEnds, normIfAppliedAgain, hoverCardText, plainText
 import { allEffects, isBaseSource, isGearSource, wornArmorOf } from "./passives.mjs";
 import { effectOff, escalationOf, seesOrigin, isSpent, onSolidGround, mapGate } from "./escalation.mjs";
 import { deleteEffects } from "./util.mjs";
-import { resolve, valuesOf } from "./formula.mjs";
+import { resolve, diceText, valuesOf } from "./formula.mjs";
 import { hasNamed } from "./refs.mjs";   // v0.0.614: only the effects still there
 import { FactSet, slugOf, toSlug, toKey, testWhen, causeOf, termClass, parseFact, actionSlugOf } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): the fact builders below
 import { TWOD12, parseSpellRanks, effectiveActionTraits, effectiveFrequency } from "./config.mjs";
@@ -101,11 +101,23 @@ export const causeFlagOf = e => { const c = flagOf(e, "cause"); return c && type
  * (default: the effect's origin, else the bearer); value: @value (default: the effect's value); cause: @cause.k (default: the effect's cause).
  * Rounded toward 0; `fallback` when the formula can't be read.
  */
-export function numberOf(formula, { actor = null, effect = null, origin, value, cause, round = "trunc", fallback = 0 } = {}) {
-  const me = valuesOf(actor), o = origin === undefined ? (effectOriginActor(effect) ?? actor) : (origin ?? actor);
-  const scope = { self: me, target: me, origin: o === actor ? me : valuesOf(o), value: value ?? (effect ? effectValue(effect) : 1), cause: cause ?? causeFlagOf(effect), has: name => hasNamed(actor, name) };
-  const r = resolve(String(formula ?? ""), scope, { round, missing: "zero" });
+export function numberOf(formula, { round = "trunc", fallback = 0, ...of } = {}) {
+  const r = resolve(String(formula ?? ""), scopeOf(of), { round, missing: "zero" });
   return r.ok ? r.value : fallback;
+}
+/** What a rule's formula reads (numberOf, diceOf): the bearer's values, the origin's, the Effect's value and its cause. */
+function scopeOf({ actor = null, effect = null, origin, value, cause } = {}) {
+  const me = valuesOf(actor), o = origin === undefined ? (effectOriginActor(effect) ?? actor) : (origin ?? actor);
+  return { self: me, target: me, origin: o === actor ? me : valuesOf(o), value: value ?? (effect ? effectValue(effect) : 1), cause: cause ?? causeFlagOf(effect), has: name => hasNamed(actor, name) };
+}
+/**
+ * v0.1.FX (H5): a rule's damage with its names as numbers, the dice kept ("(@value)d4" with Rage 3: "3d4"); what each name means is numberOf's, so
+ * @target. is the bearer. [Mod], [W], [D] and [Boons] stay for who rolls it. A name that can't be read makes it "0"; a text with no name that this
+ * reader doesn't know ("2d6kh1") goes to the roller as it is written.
+ */
+export function diceOf(dice, of = {}) {
+  const src = String(dice ?? "").trim(), r = diceText(src, scopeOf(of), { marks: true });
+  return r.ok ? r.value : src.includes("@") ? "0" : src;
 }
 
 /** Extract normalized rules from an Item's system data (an item without `rules` has none). */

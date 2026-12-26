@@ -167,7 +167,7 @@ export async function rollDialogInput(c) {
       // v0.0.679 (Lucas on Dirty Fighting: "I thought the player picked when to use it"): a once-a-round extra damage is off until ticked
     tip: b.hover ? String(b.hover).replace(/<[^>]+>/g, "").slice(0, 200) : (b.dmg ? `+${b.dmg}${b.sub ? ` ${TWOD12.subtypes[b.sub === "W" ? c.previewWeapon?.system?.subtype ?? "" : b.sub] ?? ""}` : ""} damage` : b.text ?? ""), rule: b.srcUuid ? { uuid: b.srcUuid, label: b.effect } : null });
   const seenNames = new Set([...c.bonusSeen.values()].map(x => x.b.effect));
-  for (const b of bonusesNotNow(actor, c.dlgTraits)) {
+  for (const b of bonusesNotNow(actor, c.dlgTraits, { targets: targetActors })) {
     if (seenNames.has(b.effect)) continue;
     seenNames.add(b.effect);
     chips.push({ id: `passna:${b.effect}`, scope: "shared", row: "passives", kind: "pass", n: 0, label: b.effect, tag: b.dmg ? `+${b.dmg}${b.sub ? ` ${b.sub}` : ""}` : "", tiers: b.tiers, pool: b.pool, start: "na", why: b.why, tip: "", rule: b.srcUuid ? { uuid: b.srcUuid, label: b.effect } : null });
@@ -177,7 +177,7 @@ export async function rollDialogInput(c) {
   if (c.rollsAtOthers && !c.saveAct) for (const cr of creatures) {
     if (!cr.uuid || cr.uuid === "none" || cr.uuid === "self") continue;
     let tgt = null; try { tgt = targetActors.find(a => a?.uuid === cr.uuid) ?? fromUuidSync(cr.uuid); } catch (e) { tgt = null; }
-    const ig = tgt ? guardIgnoredBy(actor, c.dlgTraits, tgt) : 0;
+    const ig = tgt ? guardIgnoredBy(actor, c.dlgTraits, tgt, { targets: targetActors }) : 0;
     if (!ig) continue;
     const g = Math.max(0, Number(tgt.system?.guard) || 0);
     chips.push({ id: `syn:ig|${cr.uuid}`, scope: c.multi ? cr.uuid : "shared", row: "passives", kind: "pass", n: 0, pinned: true, label: c.multi ? `Ignores Guard (${cr.name})` : "Ignores Guard",
