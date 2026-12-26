@@ -78,7 +78,7 @@ export function buildCommand(d) {
     if (d.mterrain) p.push("terrain:ignore");
     return `@Move[${[...p, ...lab].join("|")}]`;
   }
-  // v0.1.9: a condition's and an Effect's length, written the same way
+  // v0.1.10: a condition's and an Effect's length, written the same way
   const lengthOf = () => (d.cdur === "eot" ? ["eot"] : d.cdur === "rounds" ? [`rounds:${Math.max(1, num("crounds", 1))}`] : []);
   if (d.type === "condition") {
     const p = [String(d.cname || "prone").trim().toLowerCase()];

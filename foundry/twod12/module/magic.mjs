@@ -176,7 +176,7 @@ export function applyCarryDistance(distanceStr, carryOn = true) {
 }
 
 /**
- * Pure (v0.1.9; Lucas, the Effects review, 23: the class item says "how many paths/school ranks it starts, which are available (usually all), and if it
+ * Pure (v0.1.10; Lucas, the Effects review, 23: the class item says "how many paths/school ranks it starts, which are available (usually all), and if it
  * already starts with any by default"): the magic a class starts with, from its own data (system.magic), never from its name; null for a class with none.
  * cls: the class item or its system. pathBudget / schoolBudget: the Paths and Schools it opens at rank 1, the ones it always has counted in;
  * fixedPaths / fixedSchools: those; pathsFrom / schoolsFrom: which can be chosen (every one when the class names none); pathOnly: its spells need
@@ -255,7 +255,7 @@ export function eligibleSpells(allSpells, mst, plan) {
   });
 }
 
-/** Pure (v0.1.9): may this class open that Path or School? */
+/** Pure (v0.1.10): may this class open that Path or School? */
 const canOpen = (plan, kind, key) => { const from = kind === "path" ? plan?.pathsFrom : plan?.schoolsFrom; return !from || from.includes(key); };
 
 /** Pure: increment/decrement a Path or School rank within class budget, pruning newly ineligible spells. */
@@ -271,7 +271,7 @@ export function stepMagicRank(plan, mst, kind, key, delta, allSpells = null) {
   const spent = kind === "path" ? b.pathSpent : b.schoolSpent;
   const max = kind === "path" ? b.pathMax : b.schoolMax;
   if (delta > 0) {
-    if (spent >= max || map[key] >= 1 || !canOpen(plan, kind, key)) return n;   // v0.1.9: a class opens each at rank 1 (book, Getting Magic)
+    if (spent >= max || map[key] >= 1 || !canOpen(plan, kind, key)) return n;   // v0.1.10: a class opens each at rank 1 (book, Getting Magic)
     map[key] += 1;
   } else if (delta < 0) {
     if (map[key] <= min) return n;
@@ -302,7 +302,7 @@ export function toggleMagicSpell(plan, mst, uuid, allSpells = null) {
   return n;
 }
 
-/** Pure: Quick-build fill for the Magic step: the Paths and Schools its Quick build spells need (v0.1.9), then any it can open, then the spells. */
+/** Pure: Quick-build fill for the Magic step: the Paths and Schools its Quick build spells need (v0.1.10), then any it can open, then the spells. */
 export function quickMagicState(plan, mst, allSpells = []) {
   const n = initMagicState(plan, mst);
   if (!plan) return n;
@@ -345,7 +345,7 @@ export function magicPaneHtml(plan, mst, allSpells, cards = {}, { attr = "data-c
     const canDown = val > min, canUp = spent < max && val < 1 && canOpen(plan, kind, key);
     return `<div class="mg-rcell${val > 0 ? " on" : ""}${fixed ? " fixed" : ""}${kind === "path" && val > 0 ? wash(key) : ""}"><span class="mg-rn">${escHtml(label)}</span><span class="mg-step"><button type="button" ${attr}="mrank" data-v="${kind}" data-w="${key}" data-x="-1"${canDown ? "" : " disabled"} aria-label="1 less in ${escHtml(label)}">&minus;</button><b>${val || "&mdash;"}</b><button type="button" ${attr}="mrank" data-v="${kind}" data-w="${key}" data-x="1"${canUp ? "" : " disabled"} aria-label="1 more in ${escHtml(label)}">+</button></span></div>`;
   };
-  const shown = (kind, k) => canOpen(plan, kind, k) || clampRank(mst[`${kind}s`]?.[k]) > 0;   // v0.1.9: only what the class can open
+  const shown = (kind, k) => canOpen(plan, kind, k) || clampRank(mst[`${kind}s`]?.[k]) > 0;   // v0.1.10: only what the class can open
   const pathCells = PATH_KEYS.filter(k => shown("path", k)).map(k => rankCell("path", k, TWOD12.paths[k], clampRank(mst.paths?.[k]), (plan.fixedPaths ?? []).includes(k), b.pathSpent, b.pathMax)).join("");
   const schoolBlock = plan.pathOnly ? "" : `${olHead({ n: "Schools", as: `<b>${b.schoolSpent} / ${b.schoolMax}</b>`, flat: true })}<div class="mg-rgrid">${SCHOOL_KEYS.filter(k => shown("school", k)).map(k => rankCell("school", k, TWOD12.schools[k], clampRank(mst.schools?.[k]), (plan.fixedSchools ?? []).includes(k), b.schoolSpent, b.schoolMax)).join("")}</div>`;
   const spellRows = allowed.length ? allowed.map(sp => {

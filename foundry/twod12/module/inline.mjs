@@ -160,7 +160,7 @@ export function parseInline(kind, inner) {
   if (kind === "EndEffect") cfg.which = /^any$/i.test(segs[0].trim()) ? "any" : "eot1";   // v0.0.250: @EndEffect[eot1] / @EndEffect[any]
   if (kind === "Template") cfg.shape = segs[0].toLowerCase(); else if (kind === "Move") { const k = segs[0].toLowerCase(); cfg.kind = ["move", "walk"].includes(k) ? "advance" : k; } else if (kind === "Rally") cfg.n = Number(segs[0]) || 1; else if (kind === "Effect") cfg.uuid = segs[0].trim(); else if (kind === "Guard") cfg.formula = segs[0].trim().toLowerCase().replace(/\s+/g, "").replace(/\[mod\]/g, "mod"); else cfg.attr = segs[0].toLowerCase();
   for (const s of segs.slice(1)) {
-    // v0.1.9 (Lucas, the Effects review, 22): an @Effect chip carries its length, written as a condition's ("rounds:2", "eot"), so one Effect serves two Tiers
+    // v0.1.10 (Lucas, the Effects review, 22): an @Effect chip carries its length, written as a condition's ("rounds:2", "eot"), so one Effect serves two Tiers
     if (kind === "Effect") {
       const len = chipLength(s), f = s.trim().match(/^rounds?\s*:\s*(.*[a-z@(].*)$/i);
       if (len) { Object.assign(cfg, len); continue; }
@@ -267,7 +267,7 @@ export function parseInline(kind, inner) {
   if (kind === "ShakeOff" && !cfg.action) Object.assign(cfg, { action: actionSlugOf({ flags: { twod12: { basic: "shakeOff" } } }), actionOf: nonAttrTraits(BASIC_ACTIONS.shakeOff?.traits) });
   return cfg;
 }
-/** Pure (v0.1.9, one reader for @Condition and @Effect): a length written on a chip: "eot", "eoe", "fading", "2", "rounds:2" -> { dur, rounds }; null: not one. */
+/** Pure (v0.1.10, one reader for @Condition and @Effect): a length written on a chip: "eot", "eoe", "fading", "2", "rounds:2" -> { dur, rounds }; null: not one. */
 export function chipLength(seg) {
   const m = String(seg ?? "").trim().toLowerCase().match(/^(?:(?:rounds?|duration)\s*:\s*)?(eot|eoe|fading|\d+)$/);
   return !m ? null : /^\d/.test(m[1]) ? { dur: "rounds", rounds: Math.max(1, Number(m[1])) } : { dur: m[1] };
@@ -902,7 +902,7 @@ async function allyRecipients(cfg, ctx, what = "the effect") {
 /** The @Effect[uuid] button (v0.0.181): applies an Effect item to you or the targeted allies ("you or one ally gain +1 Defense"). */
 async function handleEffect(cfg, ctx) {
   let what = "the effect";
-  const len = chipDuration(cfg);   // v0.1.9: its own length, in place of the Effect's
+  const len = chipDuration(cfg);   // v0.1.10: its own length, in place of the Effect's
   let over = cfg.value || len ? { ...(cfg.value ? { value: cfg.value } : {}), ...(len ? { duration: len } : {}) } : null;   // v0.0.678 (Needling Word's Strained line): a valued Effect's value ("value:2")
   try { what = (await fromUuid(cfg.uuid))?.name ?? what; } catch (e) { /* not loaded */ }
   // v0.0.684 (E7, Heckle: "That Action is Doomed against one of its targets, your choice"): vs:held: the Effect's "vs. the target" rules are about

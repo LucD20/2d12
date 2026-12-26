@@ -25,7 +25,7 @@ const W = x => [...x].join(",") || "-";
 console.log("  became Bloodied:", W(M.becameSet(no, bl)), "| Strained:", W(M.becameSet(no, st)), "| already Bloodied, now Strained:", W(M.becameSet(bl, both)), "| already Bloodied, still:", W(M.becameSet(bl, bl)), "| nothing:", W(M.becameSet(no, no)), "| Down:", W(M.becameSet(no, no, true)), "| a Minion (no state):", W(M.becameSet(null, bl)));
 const has = (text, ...bits) => { let i = 0; for (const b of bits) { i = text.indexOf(b, i); if (i < 0) return false; i += b.length; } return true; };   // v0.0.686 (the audit, E1): key names in order, not exact lines
 const mo = src("module/moment.mjs"), dm = src("module/damage.mjs");
-console.log("  wiring: damage passes the state before", has(dm, "stateBefore", "landedMoment", "before: stateBefore"), "| the landed stack holds what it became", has(mo, "const becomes = becameSet(extra.before, extra.state, !!wentDown);", "const target = { ...subject, becomes };"),
+console.log("  wiring: damage passes the state before", has(dm, "const stateBefore", "before: stateBefore", "landedMoments([x])"), "| the landed stack holds what it became", has(mo, "becomes: becameSet(x.extra?.before, x.extra?.state, !!x.wentDown)", "targets: [{ ...x.subject, becomes: x.becomes }]"),
   "| the source's Tier rides along", has(mo, "export const damageSource", "tier"));
 const to = JSON.parse(src("packs/_source/actions/take-the-opening.action.json")).system;
 console.log("  the card:", JSON.stringify(to.trigger), to.reactsTo, "| its 1 Boon:", JSON.stringify(to.rules[0].when), to.rules[0].boonsAndBanes.boons, "| automation", to.automation);

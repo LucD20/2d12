@@ -22,7 +22,7 @@ import { sysLine } from "./sysmsg.mjs";
 import { UI_HEX, autoFeatureSys } from "./config.mjs";
 import { esc } from "./util.mjs";
 import { absorbGuard, absorbGuardIgnoring } from "./guard.mjs";
-import { choicesOf, waitText, listNames } from "./together.mjs";   // v0.0.995: one Action's damage on several creatures
+import { choicesOf, waitText, listNames, landedWords, keyParts, fightNumbers } from "./together.mjs";   // v0.0.995: one Action's damage on several creatures
 import { tokenNameShown } from "./sitnames.mjs";
 import { scaleUp, halveSubs } from "./share.mjs";   // v0.0.797-798: halving each subtype once
 import { moveActionOf } from "./moveseq.mjs";   // v0.0.274: once per Move Action
@@ -220,7 +220,7 @@ function manyHtml(g, ctl, tg) {
   return `<div class="rx-grp" data-actor="${esc(r.actorUuid)}">${g.map((x, k) => `<div class="rx-gh">${k ? "" : faceHtml(faceOfRow(r))}<span class="rx-nm">${nm(x)} <span class="rx-tg"><span class="rx-own">${esc(x.opts ? x.ask : `\u2192 ${x.targetName}`)}</span><span class="rx-oth">\u2192 ${open(x)}</span></span>${k ? "" : tg}</span>${ctl(x, `<button type="button" class="rx-ib rx-pass" data-twod12="rxPass" data-row="${x.i}" aria-label="Pass">${ICON.x()}</button>`)}</div><div class="rx-chs rx-crs" data-answerer="${esc(r.answerer)}">${opts(x)}</div>`).join("")}</div>`;
 }
 /** Pure (v0.0.995): the base slab's line for each creature the damage waits on. */
-const baseLines = st => (st.base?.targets ?? []).map(t => { const c = baseChip({ ...st, base: { ...st.base, targets: null, held: t.held, final: t.final } }); return `<span class="rx-bt" data-rx-tok="${esc(t.uuid ?? "")}">${faceHtml(t, "s")}<span class="rx-btn">${esc(t.name)}</span>${c ? pill(c.cls, c.html) : ""}</span>`; }).join("");
+const baseLines = st => (st.base?.targets ?? []).map(t => { const c = st.base.kind === "landed" ? { cls: "dmg", html: t.down ? "Down" : `${t.dealt} dealt` } : baseChip({ ...st, base: { ...st.base, targets: null, held: t.held, final: t.final } }); return `<span class="rx-bt" data-rx-tok="${esc(t.uuid ?? "")}">${faceHtml(t, "s")}<span class="rx-btn">${esc(t.name)}</span>${c ? pill(c.cls, c.html) : ""}</span>`; }).join("");
 function liveHtml(st) {
   const groups = waitingGroups(st.rows), waiting = groups.flat(), kinds = new Set(waiting.map(r => r.kind)), one = kinds.size === 1;
   const ctl = (r, inner) => `<span class="rx-ctl" data-answerer="${esc(r.answerer)}">${inner}<span class="rx-deciding">deciding…</span></span>`;
@@ -295,10 +295,16 @@ const actorOf = d => (d?.documentName === "Actor" ? d : d?.actor ?? null);
 const tokenOf = actor => actor?.token?.object ?? actor?.getActiveTokens?.()[0] ?? null;
 /** The creatures a moment is about: { actor, token, at (where it is measured from: a token, or a place) }. */
 const party = (actor, at = null) => (actor ? { actor, token: tokenOf(actor), at: at ?? tokenOf(actor) } : null);
+/** v0.1.9: its name in this fight: "Goblin Sneak 2" when another creature has the same name, numbered as the Encounter Report does (damagelog.mjs). */
+export const fightName = p => {
+  const n = cleanName(p?.token?.name ?? p?.actor?.name ?? ""), c = globalThis.game?.combat;
+  if (!c?.started || [...(c.combatants ?? [])].filter(x => cleanName(x.token?.name ?? x.name) === n).length < 2) return n;
+  return fightNumbers(c).get(p.actor?.uuid) ?? n;
+};
 /** v0.0.275: a face for the message: the token's name and image, its side (the face's color), the token's uuid (the map overlay). */
 export const faceOf = p => {
   if (!p?.actor && !p?.token) return null;
-  const t = p.token, d = t?.document, name = cleanName(t?.name ?? p.actor?.name ?? "");
+  const t = p.token, d = t?.document, name = fightName(p);
   return { name, ini: initials(name), img: tokenPic(d) || (p.actor?.img ?? ""), disp: Number(d?.disposition ?? 0), uuid: d?.uuid ?? p.actor?.uuid ?? "", actorUuid: p.actor?.uuid ?? "" };
 };
 const isDown = actor => !!(actor?.system?.atZero || actor?.statuses?.has?.("unconscious") || actor?.statuses?.has?.("dead"));
@@ -499,16 +505,34 @@ export async function collectTriggered(ev) {
       }
     }
   }
+  // v0.1.9 (book, Chapter 2: "You can react only once to the same Action"): one who reacted to this Action already isn't asked again
+  for (let k = rows.length - 1; k >= 0; k--) if (!rows[k].auto && reactedTo(ev.base?.msgId, rows[k].actor.uuid)) blocked.push({ ...rows.splice(k, 1)[0], why: REACTED });
   rows.sort((x, y) => (kindRank(x) - kindRank(y)) || (x.dist - y.dist));
   // v0.0.772 (stage 7c): several events of one moment (the Effects one Action gives: effectGain) offer a Reaction once
   const once = list => { const seen = new Set(); return list.filter(r => { const k = `${r.actor.uuid}|${r.item.id}|${r.moment}`; if (seen.has(k)) return false; seen.add(k); return true; }); };
   // v0.0.995: the creatures one Action's damage waits on (damageMoments): a Reaction whose trigger holds for several is one row, its user picks which
   if (ev.each) {
     const key = r => `${r.actor.uuid}|${r.item.id}`, tag = (r, why = "") => ({ ...r, key: key(r), at: events.findIndex(e => e.targets?.[0]?.actor?.uuid === r.subject?.actor?.uuid), why });
-    const picked = choicesOf(rows.map(r => tag(r)), [...blocked.map(b => tag(b, shortWhy(b.why))), ...misses.filter(m => m.far).map(m => tag({ ...m, ...m.far }, "Too far"))]);
-    return { rows: picked, blocked: once(blocked.filter(b => !picked.some(r => r.key === key(b)))), misses };
+    // v0.1.9: a Feature that goes off by itself is no question: it goes off for each creature
+    const autos = []; for (const r of rows.filter(x => x.auto)) if (!autos.some(o => o.actor === r.actor && o.item === r.item && o.moment === r.moment && o.subject?.actor === r.subject?.actor)) autos.push(r);
+    const picked = choicesOf(rows.filter(r => !r.auto).map(r => tag(r)), [...blocked.map(b => tag(b, shortWhy(b.why))), ...misses.filter(m => m.far).map(m => tag({ ...m, ...m.far }, "Too far"))]);
+    return { rows: [...autos, ...picked], blocked: once(blocked.filter(b => !picked.some(r => r.key === key(b)))), misses };
   }
   return { rows: once(rows), blocked: once(blocked), misses };
+}
+
+/** The turn a moment came in: a lasting area's damage rounds later is no more "the same Action". */
+const turnNow = () => { const c = globalThis.game?.combat; return c?.started ? `${c.id}:${c.round}:${c.turn}` : ""; };
+const REACTED = "already reacted to this Action";
+/** v0.1.9: did this creature react to the Action of this card already? Read from the moments of its cards (the Action's, its damage's): the live ones
+ *  here and the reports under them. but: the moment not to count (its own). A Last Gasp goes off by itself: it is never a row. */
+export function reactedTo(msgId, actorUuid, but = "") {
+  const rootOf = id => { const m = id ? globalThis.game?.messages?.get?.(id) : null; return m?.getFlag?.(F, "ccDmg")?.srcId || id || ""; };
+  const root = rootOf(msgId);
+  if (!root) return false;
+  const now = turnNow(), did = st => st && st.id !== but && !st.cancelled && (st.turn ?? "") === now && st.rows?.some(r => r.actorUuid === actorUuid && r.state === "use" && ["run", "done", "spent"].includes(r.result));
+  if ([...live.values(), ...finished.values()].some(L => rootOf(L.st.base?.msgId) === root && did(L.st))) return true;
+  return (game.messages?.contents ?? []).slice(-60).some(m => rootOf(m.id) === root && hostedOf(m).some(did));
 }
 
 /* ------------------------------------------------------------------ the message and the stack (the client that holds the moment) */
@@ -554,10 +578,10 @@ export async function openMoment(ev) {
   // and enemies' "goes Down" Triggers, Judge's 0R on the fallen mark) share ev.key: the later ones join the live stack instead of opening their own
   let release = null;
   if (ev.key) {
-    const prev = opening.get(ev.key);
+    const keys = keyParts(ev.key), prev = Promise.all(keys.map(k => opening.get(k)));   // v0.1.9: a moment about several creatures has a key each
     const mine = new Promise(r => { release = r; });
-    opening.set(ev.key, (prev ?? Promise.resolve()).then(() => mine));
-    if (prev) await prev;
+    for (const k of keys) opening.set(k, prev.then(() => mine));
+    await prev;
   }
   try {
     const found = await collectTriggered(ev), { rows, blocked } = found;
@@ -567,7 +591,7 @@ export async function openMoment(ev) {
     const autos = rows.filter(r => r.auto);
     if (autos.length) { rows.splice(0, rows.length, ...rows.filter(r => !r.auto)); for (const r of autos) await runAuto(r, ev); }
     if (!rows.length) { if (blocked.length) await postNobody(ev.plain ?? ev.lead, blocked); return { used: [] }; }
-    const into = ev.key ? [...live.values()].find(L => L.st.key === ev.key && !L.st.done && !L.st.resolving) : null;
+    const into = ev.key ? [...live.values()].find(L => keyParts(L.st.key).some(k => keyParts(ev.key).includes(k)) && !L.st.done && !L.st.resolving) : null;
     if (into) return joinMoment(into, ev, rows);
     const minutes = timerMinutes(), id = foundry.utils.randomID();
     // v0.0.638 (idea A: an Interrupt goes on top of the Reaction it answers): a moment brought by a Reaction that is resolving is that row's child
@@ -575,7 +599,7 @@ export async function openMoment(ev) {
     const here = srcU ? [...live.values()].map(L => ({ st: L.st, r: L.st.rows.find(x => x.result === "run" && x.actorUuid === srcU) })).find(x => x.r) : null;
     const parent = here ? { id: here.st.id, row: here.r.i, host: here.st.host } : srcU ? runningRowOf(srcU) : null;
     const st = {
-      v: 2, id, host: game.user.id, hold: !!ev.hold, lead: ev.lead, done: false, resolving: false, ready: false, paused: false, key: ev.key ?? "",
+      v: 2, id, host: game.user.id, hold: !!ev.hold, lead: ev.lead, turn: turnNow(), done: false, resolving: false, ready: false, paused: false, key: ev.key ?? "",
       parent: parent && parent.id !== id ? parent : null,
       base: { ...(ev.base ?? {}), back: ev.back ?? null }, deadline: minutes ? Date.now() + minutes * 60000 : 0,
       rows: rows.map((r, i) => rowState(r, i, ev))
@@ -623,7 +647,7 @@ function rowState(r, i, ev) {
     itemId: r.item.id, itemName: r.item.name, trigger: String(r.item.system.triggerText ?? ""), kind: r.kind, role: r.role ?? "other", fall: !!r.fall, noRoll: neverRolls(r.item), dealsNone: !mayDamage(r.item),
     ap: Math.min(...(r.item.system.versions ?? [{ ap: 0 }]).map(v => Number(v.ap) || 0)),
     sourceUuid: (r.ev ?? ev).user?.token?.document?.uuid ?? (r.ev ?? ev).user?.actor?.uuid ?? "",   // v0.0.409: the triggering creature (Shield of Faith's Provoked)
-    targetUuid: r.target.token?.document?.uuid ?? r.target.actor.uuid, targetActorUuid: r.target.actor?.uuid ?? "", targetName: cleanName(r.target.token?.name ?? r.target.actor.name), targetImg: tf.img ?? "", targetDisp: tf.disp ?? 0,
+    targetUuid: r.target.token?.document?.uuid ?? r.target.actor.uuid, targetActorUuid: r.target.actor?.uuid ?? "", targetName: fightName(r.target), targetImg: tf.img ?? "", targetDisp: tf.disp ?? 0,
     turn: turnIndex(globalThis.game?.combat?.turns, f.uuid ?? r.token?.document?.uuid, r.actor.uuid),   // v0.0.638: the turn order
     heldTargets: ev.heldTargets ?? [],   // v0.0.684 (E7): the held Action's targets ({ uuid, actorUuid, name }), for the Reaction's vs:held chip
     answerer: answererFor(r.actor)?.id ?? game.user.id, state: "wait", order: 0, result: "", color: "", out: null
@@ -653,8 +677,8 @@ export function stateWord(actor, a, ig = 0) {
 function optState(x, cut) {
   const t = faceOf(x.target) ?? {}, a = x.ev?.held ?? { B: { l: 0, n: 0 }, M: { l: 0, n: 0 } }, b = cloneHeld(a);
   if (cut) halveHeld(b, cut);
-  return { targetUuid: x.target.token?.document?.uuid ?? x.target.actor.uuid, targetActorUuid: x.target.actor.uuid, targetName: cleanName(x.target.token?.name ?? x.target.actor.name), targetImg: t.img ?? "", targetDisp: t.disp ?? 0,
-    subjectUuid: x.subject?.actor?.uuid ?? "", why: x.why || "", held: bTotal(a), ...(cut ? { after: bTotal(b) } : {}), state: x.why ? "" : stateWord(x.subject?.actor, b, x.ev?.ig) };
+  return { targetUuid: x.target.token?.document?.uuid ?? x.target.actor.uuid, targetActorUuid: x.target.actor.uuid, targetName: fightName(x.target), targetImg: t.img ?? "", targetDisp: t.disp ?? 0,
+    subjectUuid: x.subject?.actor?.uuid ?? "", why: x.why || "", held: bTotal(a), ...(x.ev?.landed ? { took: x.ev.landed.dealt } : {}), ...(cut ? { after: bTotal(b) } : {}), state: x.why ? "" : x.ev?.landed ? x.ev.landed.state : stateWord(x.subject?.actor, b, x.ev?.ig) };
 }
 /** Pure (v0.0.995): the creature picked for a waiting Reaction becomes its target. n: its place in opts (one that can be picked). False when it can't. */
 export function pickOption(r, n) {
@@ -800,6 +824,13 @@ async function resolveStack(L) {
       used.push({ moment: r.moment, actorUuid: r.actorUuid, itemId: r.itemId, ok: false, spent: true });
       continue;
     }
+    // v0.1.9: two moments open at once: what another one spent since this was offered, it can't use again (no AP is paid)
+    const late = await lateWhy(st, r);
+    if (late) {
+      r.result = "failed"; used.push({ moment: r.moment, actorUuid: r.actorUuid, itemId: r.itemId, ok: false });
+      try { await ChatMessage.create({ content: sysLine("fa-hourglass-end", nobodyLine([{ actor: { name: r.name }, item: { name: r.itemName }, why: late }]), "rxnote") }); } catch (e) { /* no chat */ }
+      continue;
+    }
     r.result = "run"; st.at = r.i; await redraw(L);
     let res = { ok: false };
     // v0.0.638 (idea A, default 5): the GM's Skip stops waiting on this row
@@ -847,6 +878,14 @@ async function resolveStack(L) {
   if (used.some(u => u.ok)) await new Promise(r => setTimeout(r, 500));
   L.resolve({ id: st.id, used, never: !!st.base?.never });
   if (st.base?.back?.resume) offerMoveResume(st);
+}
+/** v0.1.9: why a Reaction answered "Use" can't be used any more as it resolves ("" when it can): this Action was answered already, it is spent, no AP. */
+async function lateWhy(st, r) {
+  if (reactedTo(st.base?.msgId, r.actorUuid, st.id)) return REACTED;
+  const actor = actorOf(docSync(r.actorUuid)), item = actor?.items?.get?.(r.itemId);
+  if (!item?.system?.reaction) return "";
+  // its user going Down since (another Reaction's damage) is not asked here: the book decides them together
+  try { return await blockedWhy(actor, item, { downOk: true }); } catch (e) { return ""; }
 }
 /** v0.0.638: a row waits for the moments it brought (an Interrupt on its Strike), until each is resolved or the GM skips. A moment its run opened
  *  has said so before the run's answer comes (the same client, or the same client's socket, in order). */
@@ -1396,7 +1435,7 @@ export async function closeStale() {
 /** v0.0.930: the card a damage comes from (its message, the Action's name): from.msgId, from.name. */
 const cardOf = from => ({ ...(from?.msgId ? { msgId: from.msgId } : {}), ...(from?.name ? { action: from.name } : {}) });
 const bTotal = a => a.B.l + a.B.n + a.M.l + a.M.n;
-const nameOf = p => esc(cleanName(p?.token?.name ?? p?.actor?.name ?? ""));
+const nameOf = p => esc(fightName(p));
 async function sourceOf(from) {
   if (!from?.uuid) return null;
   let d = null; try { d = await fromUuid(from.uuid); } catch (e) { d = null; }
@@ -1492,21 +1531,29 @@ export function sourceLanded(actorUuid) {
  * The damage landed (applyToActor): the Triggers of the moment damage (some of it reached the Health: dealt > 0; Q1) and of stateChange (it made
  * the creature Bloodied or Strained, or put it Down), one stack (v0.0.771, stage 7b: one event, its moments together). extra: { pools, subtypes, state, before }.
  */
-export function landedMoment(actor, dealt, from, wentDown, extra = {}) {
-  (async () => { try { const s = await sourceOf(from); if (s?.actor?.uuid) sourceLanded(s.actor.uuid); } catch (e) { /* no source */ } })();   // v0.0.639: even 0 (all of it stopped)
-  const becomes = becameSet(extra.before, extra.state, !!wentDown);
-  if (!(dealt > 0) && !becomes.size) return;
+export function landedMoment(actor, dealt, from, wentDown, extra = {}) { landedMoments([{ actor, dealt, from, wentDown, extra }]); }
+/** v0.1.9 (Lucas: "two reaction windows appears at once since a few goblins died at the same time", "Build one window"): what one Action's damage did to
+ *  several creatures (ccdamage.mjs applyRows), once all of it landed: one moment, each creature its own events, so a Reaction is offered once. all: landedMoment's arguments. */
+export function landedMoments(all) {
+  for (const uuid of new Set(all.map(x => x.from?.uuid).filter(Boolean))) (async () => { try { const s = await sourceOf({ uuid }); if (s?.actor?.uuid) sourceLanded(s.actor.uuid); } catch (e) { /* no source */ } })();   // v0.0.639: even 0 (all of it stopped)
+  const list = all.map(x => ({ ...x, becomes: becameSet(x.extra?.before, x.extra?.state, !!x.wentDown), subject: party(x.actor) })).filter(x => x.subject && (x.dealt > 0 || x.becomes.size));
+  if (!list.length) return;
   (async () => {
-    const user = await sourceOf(from), subject = party(actor);
-    if (!subject) return;
+    const from = list[0].from, user = await sourceOf(from), subject = list[0].subject;
     const dmgMsgId = from?.msgId || lastCardId(m => !!(m.getFlag?.(F, "ccDmg") || m.getFlag?.(F, "dmgCard")));
-    const target = { ...subject, becomes };
-    const pools = Object.entries(extra.pools ?? {}).filter(([, n]) => Number(n) > 0).map(([k]) => k), damage = { pools, subtypes: extra.subtypes ?? null };
-    const events = [...(dealt > 0 ? [{ moment: "damage", damage }] : []), ...(becomes.size ? [{ moment: "stateChange", damage }] : [])];
-    const plain = wentDown ? `<b>${nameOf(subject)}</b> goes Down` : `<b>${nameOf(subject)}</b> takes <b>${dealt}</b> damage${user ? ` from <b>${nameOf(user)}</b>` : ""}`;
-    const base = { kind: "landed", label: wentDown ? "Down" : from?.strike ? "Strike" : "Damage", face: faceOf(user ?? subject), target: faceOf(subject), dealt, ...cardOf(from), msgId: dmgMsgId, ...(wentDown && !user ? { keepDown: true } : {}) };
+    // a creature hit twice is one line: what it took in all
+    const hit = []; for (const x of list) { const h = hit.find(o => o.actor === x.actor); if (h) { h.dealt += x.dealt; h.down ||= !!x.wentDown; for (const b of x.becomes) h.became.add(b); } else hit.push({ actor: x.actor, subject: x.subject, dealt: x.dealt, down: !!x.wentDown, became: new Set(x.becomes) }); }
+    const events = list.flatMap(x => {
+      const h = hit.find(o => o.actor === x.actor), pools = Object.entries(x.extra?.pools ?? {}).filter(([, n]) => Number(n) > 0).map(([k]) => k), damage = { pools, subtypes: x.extra?.subtypes ?? null };
+      const e = { targets: [{ ...x.subject, becomes: x.becomes }], source: damageSource(x.from), damage, landed: { dealt: h.dealt, state: h.down ? "Down" : [...h.became].map(b => b[0].toUpperCase() + b.slice(1)).join(" and ") } };
+      return [...(x.dealt > 0 ? [{ ...e, moment: "damage" }] : []), ...(x.becomes.size ? [{ ...e, moment: "stateChange" }] : [])];
+    });
+    const several = hit.length > 1, downs = hit.filter(h => h.down), all1 = downs.length === hit.length;
+    const plain = landedWords(hit.map(h => ({ name: `<b>${nameOf(h.subject)}</b>`, dealt: h.dealt, down: h.down }))) + (user && !all1 ? ` from <b>${nameOf(user)}</b>` : "");
+    const base = { kind: "landed", label: all1 ? "Down" : from?.strike ? "Strike" : "Damage", face: faceOf(user ?? subject), ...cardOf(from), msgId: dmgMsgId, ...(downs.length && !user ? { keepDown: true } : {}),
+      ...(several ? { target: { name: `${hit.length} creatures` }, targets: hit.map(h => ({ ...faceOf(h.subject), dealt: h.dealt, down: h.down })) } : { target: faceOf(subject), dealt: hit[0].dealt }) };
     // v0.0.638 (Lucas, 2026-12-03, idea A: "one stack per event"): a Down's stack has its key (Judge's 0R on a fallen mark joins it: markedDownMoment)
-    await openMoment({ events, point: "trigger", user, targets: [target], source: damageSource(from), plain, lead: plain, base, ...(wentDown ? { key: `down:${subject.actor?.uuid ?? ""}` } : {}) });
+    await openMoment({ each: several, events, point: "trigger", user, targets: [], source: damageSource(from), plain, lead: plain, base, ...(downs.length ? { key: downs.map(h => `down:${h.actor.uuid}`).join(" ") } : {}) });
   })().catch(e => console.warn("twod12 | Reactions", e));
 }
 /**

@@ -8,6 +8,7 @@ import { themePortals } from "./theme.mjs";
 import { hudTopAt } from "./hudtop.mjs";
 import { kindRank as KR, stackOrder } from "./stackorder.mjs";   // v0.0.638: one order for every reader
 import { tokenNameShown } from "./sitnames.mjs";
+import { landedWords, keyParts } from "./together.mjs";
 
 const PANEL_ID = "twod12-stack";
 const active = new Map();   // momentId -> { st, msgId }
@@ -93,6 +94,7 @@ export function eventText(st) {
   if (b.kind === "markdown") return `${who} goes Down`;
   if (b.kind === "turnend") return `${who} ends its turn`;
   if (b.kind === "turnstart") return `${who} starts its turn`;
+  if (b.kind === "landed" && b.targets) return landedWords(b.targets.map((t, n) => ({ ...t, name: nameFor(t, n) })));   // v0.1.9
   if (b.kind === "landed") return b.label === "Down" ? `${tgt || who} goes Down` : `${tgt || who} takes ${formatHeldDamage(`${b.dealt ?? 0} [V]`)}`;
   if (b.kind === "against") return `${who} strikes ${tgt}`;
   if (st?.hold && b.targets) return `${who} &rarr; ${b.targets.map((t, n) => `${nameFor(t, n)} ${t.held}`).join(", ")} held`;   // v0.0.995
@@ -214,7 +216,7 @@ export function runningRowOf(actorUuid) {
 /** v0.0.638: the live, unresolved stack of an event (its key), as this client shows it ({ id, host }), or null. */
 export function liveKeyed(key) {
   if (!key) return null;
-  for (const { st } of active.values()) if (st?.key === key && !st.done && !st.resolving) return { id: st.id, host: st.host ?? "" };
+  for (const { st } of active.values()) if (keyParts(st?.key).includes(key) && !st.done && !st.resolving) return { id: st.id, host: st.host ?? "" };
   return null;
 }
 

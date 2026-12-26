@@ -41,7 +41,7 @@ export function resultOf(r, cancelled = false) {
 export function endingOf(st) {
   const b = st?.base ?? {}, tgt = nm(b.target?.name ?? b.face?.name ?? ""), act = esc(b.action || b.label || "It"), used = reportRows(st);
   const dmg = n => `<span class="dmg">${n}</span>`;
-  if (st?.cancelled && b.targets) return { short: "Reactions cancelled", long: `${b.targets.map(t => `${nm(t.name)} takes ${dmg(t.held)}`).join(", ")}, as rolled` };
+  if (st?.cancelled && b.targets && st.hold) return { short: "Reactions cancelled", long: `${b.targets.map(t => `${nm(t.name)} takes ${dmg(t.held)}`).join(", ")}, as rolled` };
   if (st?.cancelled) return { short: "Reactions cancelled", long: b.held ? `${tgt} takes ${dmg(b.held)}, as rolled` : "It goes on as it was" };
   if (b.undone) return { short: "undone", long: "The damage was undone" };
   if (st?.closed) return { short: "closed", long: esc(st.closed) };
@@ -65,6 +65,7 @@ export function endingOf(st) {
     const n = atk.filter(r => r.out?.down || r.out.tier >= 2).length, down = atk.find(r => r.out?.down), hits = n ? `${n} hit${n === 1 ? "" : "s"}` : "no hit";
     return { short: `${hits}${down ? `, ${nm(down.targetName)} Down` : ""}`, long: atk.length === 1 ? `The Reaction ${n ? "hit" : "missed"}` : `${n} of ${atk.length} Reactions hit`, why: down ? `${nm(down.targetName)} is Down` : "" };
   }
+  if (b.kind === "landed" && b.targets) { const l = b.targets.map(t => `${nm(t.name)} ${t.undone ? "undone" : t.down ? "is Down" : `took ${dmg(t.dealt ?? 0)}`}`); return { short: "", long: l[0], more: l.slice(1) }; }   // v0.1.9
   if (b.kind === "landed") return b.label === "Down" ? { short: "", long: `${tgt} is Down` } : { short: "", long: `${tgt} took ${dmg(b.dealt ?? 0)}` };
   if (b.kind === "markdown") return { short: "", long: `${nm(b.face?.name)} is Down` };
   if (b.kind === "turnend") return { short: "", long: "The turn is over" };

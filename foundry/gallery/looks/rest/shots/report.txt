@@ -1,26 +1,26 @@
-== windows dark: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 71
-  box div.mk-box:1>div.application.twod12.rolldlg:0: 580x579 -> 580x588
-  box div.application.twod12.rolldlg:0>section.window-content:1: 578x541 -> 578x550
-  box section.window-content:1>div.rd:0: 546x509 -> 546x518
-  box div.rd:0>div.rd-body.rd-cardbody:0: 546x467 -> 546x476
-  box div.rd-body.rd-cardbody:0>div.rd-card:0: 522x264 -> 522x281
-  box div.rd-card:0>div.rdc-head.wh-encounter:0: 522x22 -> 522x35
-  box div.rdc-head.wh-encounter:0>h1.rd-name:0: 423x20 -> 409x20
-  box button.rd-gh:0>span.rd-gd:2: 453x17 -> 439x17
-  box button.rd-gh:0>span.rd-gd:2: 426x17 -> 412x17
-  box button.rd-gh:0>span.rd-gd:2: 309x0 -> 295x0
-  box div.mk-box:1>div.application.twod12.rolldlg:0: 580x561 -> 580x570
-  box div.application.twod12.rolldlg:0>section.window-content:1: 578x523 -> 578x532
-== windows light: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 71
-  box div.mk-box:1>div.application.twod12.rolldlg:0: 580x579 -> 580x588
-  box div.application.twod12.rolldlg:0>section.window-content:1: 578x541 -> 578x550
-  box section.window-content:1>div.rd:0: 546x509 -> 546x518
-  box div.rd:0>div.rd-body.rd-cardbody:0: 546x467 -> 546x476
-  box div.rd-body.rd-cardbody:0>div.rd-card:0: 522x264 -> 522x281
-  box div.rd-card:0>div.rdc-head.wh-encounter:0: 522x22 -> 522x35
-  box div.rdc-head.wh-encounter:0>h1.rd-name:0: 423x20 -> 409x20
-  box button.rd-gh:0>span.rd-gd:2: 453x17 -> 439x17
-  box button.rd-gh:0>span.rd-gd:2: 426x17 -> 412x17
-  box button.rd-gh:0>span.rd-gd:2: 309x0 -> 295x0
-  box div.mk-box:1>div.application.twod12.rolldlg:0: 580x561 -> 580x570
-  box div.application.twod12.rolldlg:0>section.window-content:1: 578x523 -> 578x532
+== stack dark: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 74
+  box div.mk-box:1>ol.mk-chat:0: 300x172 -> 300x188
+  box ol.mk-chat:0>li.chat-message.message.flexcol:0: 300x172 -> 300x188
+  box li.chat-message.message.flexcol:0>div.message-content:0: 300x172 -> 300x188
+  box div.message-content:0>div.twod12.chat.cc:0: 300x143 -> 300x159
+  box div.twod12.chat.cc:0>div.cc-card.cc-attack.cc-m-t2:0: 300x143 -> 292x151
+  box div.cc-card.cc-attack.cc-m-t2:0>div.cc-head.wh-encounter:0: 277x19 -> 287x28
+  box div.cc-head.wh-encounter:0>button.cc-name:0: 183x17 -> 175x17
+  box div.cc-card.cc-attack.cc-m-t2:0>div.cc-body:1: 277x79 -> 269x79
+  box div.cc-body:1>div.cc-res:0: 277x48 -> 269x48
+  box div.cc-res:0>button.cc-res-hd:0: 277x22 -> 269x22
+  box div.cc-res:0>button.cc-ladder:1: 277x16 -> 269x16
+  box button.cc-ladder:1>span.cc-bar:1: 277x16 -> 269x16
+== stack light: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 74
+  box div.mk-box:1>ol.mk-chat:0: 300x172 -> 300x188
+  box ol.mk-chat:0>li.chat-message.message.flexcol:0: 300x172 -> 300x188
+  box li.chat-message.message.flexcol:0>div.message-content:0: 300x172 -> 300x188
+  box div.message-content:0>div.twod12.chat.cc:0: 300x143 -> 300x159
+  box div.twod12.chat.cc:0>div.cc-card.cc-attack.cc-m-t2:0: 300x143 -> 292x151
+  box div.cc-card.cc-attack.cc-m-t2:0>div.cc-head.wh-encounter:0: 277x19 -> 287x28
+  box div.cc-head.wh-encounter:0>button.cc-name:0: 183x17 -> 175x17
+  box div.cc-card.cc-attack.cc-m-t2:0>div.cc-body:1: 277x79 -> 269x79
+  box div.cc-body:1>div.cc-res:0: 277x48 -> 269x48
+  box div.cc-res:0>button.cc-res-hd:0: 277x22 -> 269x22
+  box div.cc-res:0>button.cc-ladder:1: 277x16 -> 269x16
+  box button.cc-ladder:1>span.cc-bar:1: 277x16 -> 269x16

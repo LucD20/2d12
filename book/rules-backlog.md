@@ -5,6 +5,10 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## AFTER FIGHT 3 (Lucas, 2026-12-26; Foundry v0.1.9)
+
+- [x] **(book, Chapter 2, Several creatures at once; Foundry v0.1.9)** **One Action's damage on several creatures lands on all of them before any Trigger on it happens,** and each creature reacts to it once (Lucas, on two windows at once: "Maybe we should make this work better?", then "Build one window").
+
 ## THE EFFECTS REVIEW'S RULES (Lucas, 2026-12-26: his answers to `foundry/effects-review.md`; in the book since v0.1.5, except 26)
 
 His "Proposed" to each unless his words are given. The number is the question's.

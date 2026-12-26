@@ -72,8 +72,8 @@ console.log("lines:", [...rec.matchAll(/<li class="rxr-st( kid)?"[^>]*>([\s\S]*?
 
 console.log("--- 6. the wiring");
 const mo = src("module/moment.mjs");
-console.log("one stack per event (a key, the later ones join):", mo.includes("if (into) return joinMoment(into, ev, rows);") && mo.includes("key: `down:${subject.actor?.uuid ?? \"\"}`") && (mo.match(/key: `down:/g) ?? []).length === 2);
-console.log("the Down's moments open together (one landed stack: damage and stateChange):", mo.includes('const events = [...(dealt > 0 ? [{ moment: "damage", damage }] : []), ...(becomes.size ? [{ moment: "stateChange", damage }] : [])];'));
+console.log("one stack per event (a key, the later ones join):", mo.includes("if (into) return joinMoment(into, ev, rows);") && mo.includes("key: downs.map(h => `down:${h.actor.uuid}`).join(") && (mo.match(/key: `down:/g) ?? []).length === 1);
+console.log("the Down's moments open together (one landed stack: damage and stateChange):", mo.includes('return [...(x.dealt > 0 ? [{ ...e, moment: "damage" }] : []), ...(x.becomes.size ? [{ ...e, moment: "stateChange" }] : [])];'));
 console.log("the timer never resolves two or more:", mo.includes('if (stackOrder(st.rows).length > 1 && !st.ready && choice !== "resolve") {'));
 console.log("a row waits for its Interrupts:", mo.includes("if (!res.skipped) res = { ...res, ...(await waitKids(L, r, skipped)) };"), "| the socket:", mo.includes('if (data.type === "rxKid")') && mo.includes('if (data.type === "rxMarkDown")'));
 console.log("every reader uses one order:", ["module/moment.mjs", "module/stackpanel.mjs", "module/rxoverlay.mjs"].every(f => src(f).includes('from "./stackorder.mjs"')), "| no LIFO sort left:", !["module/moment.mjs", "module/stackpanel.mjs", "module/rxoverlay.mjs"].some(f => src(f).includes("(y.order - x.order)") || src(f).includes("(b.order || 0) - (a.order || 0)")));

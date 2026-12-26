@@ -1,6 +1,7 @@
 // Damage Report: who dealt how much damage in the current combat. Kept on the Combat (by the GM) and shown in a window
 // opened from the Token Controls (the chart icon). Columns: this turn, this round, total, average per turn and per round.
 const F = "twod12", SOCKET = "system.twod12";
+import { baseName, fightNumbers } from "./together.mjs";
 const { ApplicationV2 } = foundry.applications.api;
 
 /** Record damage dealt by an origin (an actor uuid) to a target. Players send it to the GM, who writes it on the Combat. */
@@ -74,15 +75,9 @@ export function reportRows(combat) {
   }
   return numberSameNames([...rows.values()], combat).sort((a, b) => b.total - a.total || b.allies - a.allies);
 }
-/** v0.0.418 (Lucas, playtest 5: two "Goblin Sneak" rows): creatures of the same name are numbered (1, 2...) in the combat's order. */
-// v0.0.472 (Lucas, checklist v0.0.471, log-allies: "Goblin Sneak: 2 / 1"; "Sylwen (Elf Archer, Quick Shots)"): names as the log writes them: the
-// sheet's parenthesis dropped, and numbered by the combat's creatures (two Goblin Sneaks in the fight: "Goblin Sneak 2" even when only one dealt damage)
-const baseName = n => String(n ?? "").replace(/\s*\([^()]*\)\s*$/, "").replace(/\s+\d+$/, "").trim();
+/** The rows with those names. */
 export function numberSameNames(rows, combat) {
-  const turns = combat?.turns ?? [...(combat?.combatants ?? [])];
-  const count = new Map(); for (const t of turns) { const b = baseName(t.token?.name ?? t.name); if (b) count.set(b, (count.get(b) ?? 0) + 1); }
-  const seen = new Map(), numbered = new Map();
-  for (const t of turns) { const b = baseName(t.token?.name ?? t.name); if (!b || (count.get(b) ?? 0) < 2) continue; const n = (seen.get(b) ?? 0) + 1; seen.set(b, n); for (const k of [t.actor?.uuid, t.actorId, t.tokenId, t.token?.actor?.uuid].filter(Boolean)) numbered.set(k, `${b} ${n}`); }
+  const numbered = fightNumbers(combat);
   // rows without a combatant to match (the tests' lists): numbered among themselves, as before
   const left = rows.filter(r => !numbered.has(r.key)), cnt = new Map(); for (const r of left) cnt.set(baseName(r.name), (cnt.get(baseName(r.name)) ?? 0) + 1);
   const seen2 = new Map();

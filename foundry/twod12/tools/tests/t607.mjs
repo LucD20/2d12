@@ -34,7 +34,7 @@ console.log("overcast unlocked at rank 2:", "extraSurge=" + ovOpen.extraSurge, "
 console.log("applyCarryDistance:", M.applyCarryDistance("8 / 12 / 16 sq."), "|", M.applyCarryDistance("5 sq."));
 
 // 2. Class magic plans (Kineticist is Path-only, no School!)
-const cls = f => JSON.parse(fs.readFileSync(new URL(`packs/_source/classes/${f}.class.json`, ROOT)));   // v0.1.9: from the class item, not its name
+const cls = f => JSON.parse(fs.readFileSync(new URL(`packs/_source/classes/${f}.class.json`, ROOT)));   // v0.1.10: from the class item, not its name
 const sorcPlan = M.classMagicPlan(cls("sorcerer-fire-bloodline"));
 const kinePlan = M.classMagicPlan({ magic: { paths: 2, pathOnly: true } });   // a Path-only class with no Gates
 const palPlan = M.classMagicPlan(cls("paladin"));

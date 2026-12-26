@@ -5,7 +5,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 29.8 | 332 |
-| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 47.3 | 447 |
+| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 47.7 | 448 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 66.5 | 666 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 15.4 | 250 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 9.5 | 125 |
@@ -67,48 +67,48 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 - 68:   ### A Turn With 0 AP
 - 72:   ### Losing and Gaining Action Points
 - 79: ## Reactions
-- 104:   ### What a Reaction Responds To
-- 129:   ### A Reaction's Target
-- 148:   ### Disrupting Actions
-- 158:   ### Entering a Square
-- 169:   ### Moving Closer
-- 173:   ### Moving Away
-- 186:   ### Moving Within N Squares
-- 194:   ### Ends Its Turn
-- 198: ## Actions
-- 204:   ### Setup
-- 214:   ### Targets
-- 218:   ### Willing and Unwilling
-- 224:   ### Requirements
-- 228:   ### 0 AP Actions
-- 232:   ### Linked Actions
-- 248:   ### Targets of Effects
-- 258:   ### Effect Timing
-- 267:   ### Negative Effects
-- 275:   ### Buffs
-- 283:     #### Stacking
-- 308:   ### Frequency
-- 314:     #### At-will
-- 322:     #### Turn
-- 326:     #### Round
-- 330:     #### Encounter
-- 334:     #### Daily
-- 338: ## Versus
-- 342:   ### Defenses
-- 357: ## Rounds and Durations
-- 361:   ### Until
-- 365:   ### Your Next Action
-- 371:   ### Rounds
-- 385:   ### Fading
-- 394:   ### End of Turn
-- 400:   ### End of Encounter
-- 406:   ### Toggle
-- 410:   ### When a Creature Dies
-- 414: ## Escalation
-- 429:     #### Escalation Die
-- 433:   ### Momentum
+- 105:   ### What a Reaction Responds To
+- 130:   ### A Reaction's Target
+- 149:   ### Disrupting Actions
+- 159:   ### Entering a Square
+- 170:   ### Moving Closer
+- 174:   ### Moving Away
+- 187:   ### Moving Within N Squares
+- 195:   ### Ends Its Turn
+- 199: ## Actions
+- 205:   ### Setup
+- 215:   ### Targets
+- 219:   ### Willing and Unwilling
+- 225:   ### Requirements
+- 229:   ### 0 AP Actions
+- 233:   ### Linked Actions
+- 249:   ### Targets of Effects
+- 259:   ### Effect Timing
+- 268:   ### Negative Effects
+- 276:   ### Buffs
+- 284:     #### Stacking
+- 309:   ### Frequency
+- 315:     #### At-will
+- 323:     #### Turn
+- 327:     #### Round
+- 331:     #### Encounter
+- 335:     #### Daily
+- 339: ## Versus
+- 343:   ### Defenses
+- 358: ## Rounds and Durations
+- 362:   ### Until
+- 366:   ### Your Next Action
+- 372:   ### Rounds
+- 386:   ### Fading
+- 395:   ### End of Turn
+- 401:   ### End of Encounter
+- 407:   ### Toggle
+- 411:   ### When a Creature Dies
+- 415: ## Escalation
+- 430:     #### Escalation Die
+- 434:   ### Momentum
 
-Open (to be decided) boxes: 387: "A trial rule."
+Open (to be decided) boxes: 388: "A trial rule."
 
 ## 03-movement.md: Chapter 3: Movement and the Environment
 

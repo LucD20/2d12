@@ -858,7 +858,7 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
   ), "Kineticist (Playtest)");
   track();
 
-  // v0.0.862: Stonebind Grit's Steadiness penalty, its value and its length on each Tier's chip (v0.1.9: one Effect for both)
+  // v0.0.862: Stonebind Grit's Steadiness penalty, its value and its length on each Tier's chip (v0.1.10: one Effect for both)
   add("effects", "effect", "Stonebind Grit", "icons/svg/net.svg", fxSys(
     "<p>Your Steadiness is reduced by this Effect's value.</p>",
     [{ ruleType: "stats", stat: "defense", defense: "steadiness", amount: -1, timesValue: true, countsAs: "bonus" }],

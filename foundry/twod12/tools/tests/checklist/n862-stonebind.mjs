@@ -1,6 +1,6 @@
 // foundry/to-test.md, n862-stonebind (v0.0.862): "Stonebind Grit's Hindered and Steadiness".
 // Do: With Ragde (level 1), use Stonebind Grit on an Orc Warrior until it fails the Save with a Tier 1, then on another with a Tier 2.
-// Expect (v0.1.9: one Effect, its length on the Tier's chip): Tier 1: Hindered (2 rounds) and Stonebind Grit (2 rounds) with value 2: the orc's Steadiness is 2 lower. Tier 2: Hindered (1 round) and
+// Expect (v0.1.10: one Effect, its length on the Tier's chip): Tier 1: Hindered (2 rounds) and Stonebind Grit (2 rounds) with value 2: the orc's Steadiness is 2 lower. Tier 2: Hindered (1 round) and
 // Steadiness 1 lower for 1 round.
 import { rag, check, needsEyes, done } from "./_rag.mjs";
 const K = await rag();

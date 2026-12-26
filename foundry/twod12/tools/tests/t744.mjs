@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t744
-// v0.1.9 (the Effects review, pack 3): a class's magic from its own data, never its name (23); an @Effect chip that carries its length (22).
+// v0.1.10 (the Effects review, pack 3): a class's magic from its own data, never its name (23); an @Effect chip that carries its length (22).
 import { check, done } from "./checklist/_kit.mjs";
 import { homebrew } from "./_homebrew.mjs";
 const H = await homebrew(), { K } = H, M = await K.mod("magic"), I = await K.mod("inline"), B = await K.mod("builder");

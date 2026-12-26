@@ -48,8 +48,8 @@ console.log("isLastGasp:", M.isLastGasp(flareIt), M.isLastGasp(spite), M.isLastG
 
 console.log("--- the damage lands first (damage.mjs): written, then the Triggers of the goes-Down moment");
 const dmg = src("module/damage.mjs");
-console.log("the write before the landed moment:", dmg.indexOf("if (Object.keys(upd).length) await writeDamage(actor, upd);") < dmg.indexOf("M?.landedMoment(actor,"),
-  "| the Down's stack (down:<actor>):", src("module/moment.mjs").includes("...(wentDown ? { key: `down:${subject.actor?.uuid ?? \"\"}` } : {})"));
+console.log("the write before the landed moment:", dmg.indexOf("if (Object.keys(upd).length) await writeDamage(actor, upd);") < dmg.indexOf("M?.landedMoments([x])"),
+  "| the Down's stack (down:<actor>):", src("module/moment.mjs").includes("...(downs.length ? { key: downs.map(h => `down:${h.actor.uuid}`).join("));
 
 console.log("--- Assess: the Last Gasp group");
 console.log("groups:", AS.GROUPS.map(g => g.l).join(", "));
