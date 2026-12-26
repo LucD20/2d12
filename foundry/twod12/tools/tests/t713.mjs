@@ -59,4 +59,11 @@ console.log("--- another creature's turn");
   K.stage([a, 0, 0], [orc, 5, 0]); H.own(a, "feature", "HB Rule", { rules: [r] });
   await START.turnStart(a); check("\"when an enemy's turn starts\" doesn't run at its own (the check refuses that rule)", !of(a, rage).length && R.ruleIssues(r, { host: "feature" }).length > 0);
 }
+console.log("--- in the editor");
+{
+  const L = await K.mod("fxlines"), r = H.rule("atMoment", { moment: "turnStart", does: "givesEffect", effect: ref(rage), effectValue: { how: "halfLevel" }, when: ["user:is:self"] }), line = L.lineOf("atMoment", "effectValue");
+  check("a value written in { } stays when the rule is changed there, with its words", L.tidyRule(structuredClone(r)).effectValue?.how === "halfLevel" && line.words(r) === "becomes half their level", [L.tidyRule(structuredClone(r)), line.words(r)]);
+  const { effectValue, ...bare } = r;
+  check("\"+ Add\" offers it after an Action only, as before", !L.partLines(bare).offered.includes(line) && L.partLines({ ...bare, moment: "actionUse" }).offered.includes(line));
+}
 done();

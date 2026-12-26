@@ -38,4 +38,7 @@ ok   reached: 3 at once
 ok   it has it: not again
 --- another creature's turn
 ok   "when an enemy's turn starts" doesn't run at its own (the check refuses that rule)
-VERDICT auto-pass (29 ok, 0 failed, 0 for Lucas's eyes)
+--- in the editor
+ok   a value written in { } stays when the rule is changed there, with its words
+ok   "+ Add" offers it after an Action only, as before
+VERDICT auto-pass (31 ok, 0 failed, 0 for Lucas's eyes)

@@ -114,10 +114,11 @@ export const TYPE_LINES = {
   atMoment: [
     L("moment", "on", "The moment", { pre: true, head: true, words: momentW }),
     L("does", "does", "What it does", { head: true, paths: ["does", "effect", "dice", "pool", "subtype", "message"], words: doesW }),
-    L("effectValue", "value", "Sets or raises its value", { applies: r => r.moment === "actionUse" && r.does === "givesEffect", words: r => `${r.effectValue.how === "raiseBy" ? "rises by" : "becomes at least"} ${r.effectValue.amount ?? 1}${r.effectValue.max ? `, ${r.effectValue.max} at most` : ""}` }),
+    // v0.1.FX: each moment reads it; "+ Add" offers it after an Action only, and one written in { } stays (tidyRule)
+    L("effectValue", "value", "Sets or raises its value", { applies: r => (r.moment === "actionUse" || !!r.effectValue) && r.does === "givesEffect", words: r => `${r.effectValue.how === "halfLevel" ? "becomes half their level" : `${r.effectValue.how === "raiseBy" ? "rises by" : "becomes at least"} ${r.effectValue.amount ?? 1}`}${r.effectValue.max ? `, ${r.effectValue.max} at most` : ""}` }),
     L("givesTo", "to", "The target gains it", { applies: r => r.moment === "actionRoll" && r.does === "givesEffect", seed: () => ({ givesTo: "target" }), words: () => "given to the target, not to them" }),
     L("against", "against", "Against the target", { applies: r => r.moment === "actionRoll" && r.does === "givesEffect" && !r.givesTo, seed: () => ({ against: "target" }), words: () => "against the creature the roll was against" }),
-    L("oncePer", "limit", "Once a turn or an encounter", { seed: () => ({ oncePer: "turn" }), words: r => `once per ${r.oncePer}` })
+    L("oncePer", "limit", "Once a turn or an encounter", { applies: r => ["actionUse", "actionRoll"].includes(r.moment), seed: () => ({ oncePer: "turn" }), words: r => `once per ${r.oncePer}` })
   ],
   grants: [
     L("moment", "on", "The moment", { pre: true, head: true, words: r => (r.moment ? momentW(r) : "while this lasts") }),
