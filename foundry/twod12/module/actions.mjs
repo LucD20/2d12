@@ -56,7 +56,7 @@ import { setupFor } from "./setup.mjs";
 import { coverBetween, coverWhy } from "./cover.mjs";
 import { whoKnows } from "./spellknow.mjs";   // v0.0.979: who knows the spell (the GM's fold on its card)
 import { reactionsOffWhy, useBlockedWhy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered
-import { hasCore, rulesOfType, shortName, useFacts, ruleHolds, momentFacts, itemIdMarks } from "./rulequery.mjs";
+import { hasCore, rulesOfType, shortName, useFacts, ruleHolds, momentFacts, itemIdMarks, weaponMarks } from "./rulequery.mjs";
 import { consumeGrant, attachGrantCard, withGrantLine } from "./freeuse.mjs";
 import { zoneOf } from "./zone.mjs";   // v0.0.261 (Consecrated Ground): the zone a Version's effects describe goes on the placed area
 import { updateOdds, applyTalentMods, tierLines, liveAvg } from "./preview.mjs";
@@ -943,7 +943,7 @@ export async function useAction(actor, item, opts = {}) {
   if (useTraits.has("strike") && it.traits.has("weapon") && previewWeapon && !it.noOffhandBane) {
     try { const hb = handBanes(actor.itemTypes?.weapon ?? [], previewWeapon, isFists(previewWeapon)); if (hb.banes) handMods.push({ id: "syn:hand", name: hb.banes === 3 ? "Strung, the other hand full" : hb.banes === 2 ? "Off hand" : hb.why.startsWith("Fists") ? "Fists, off hand" : "Off hand (Light)", boons: 0, banes: hb.banes, match: true, predicate: hb.why }); } catch (e) { console.warn("twod12 | hands", e); }
   }
-  const rollUseOf = (w, tr) => new Set([...tr, ...itemIdMarks(item), ...(it.traits.has("weapon") && hasProp(w, "twohanded") ? ["__twohanded"] : []), ...(it.traits.has("weapon") && hasProp(w, "light") ? ["__light"] : []), ...(it.traits.has("weapon") && w?.id ? [`__weapon:${w.id}`] : []), ...(rollsAtOthers && src.kind ? ["__attack"] : [])]);
+  const rollUseOf = (w, tr) => new Set([...tr, ...itemIdMarks(item), ...(it.traits.has("weapon") ? weaponMarks(w) : []), ...(rollsAtOthers && src.kind ? ["__attack"] : [])]);
   const rollUse = rollUseOf(previewWeapon, useTraits);
   const rollSetOf = (w, tr) => rollTraits(rollUseOf(w, tr), src, actionSlugOf(item)), rollSet = rollSetOf(previewWeapon, useTraits);   // v0.1.FX (R10): what a rule about this roll reads (its marks: the name, the Path, the weapon)
   // A ranged weapon: the distance to the target decides the banes (far range 1, maximum range 2).
@@ -2889,7 +2889,10 @@ async function retargetCc(msg, toks) {
   const label = info => (info?.defense === "armor" ? "AD" : info?.defense === "ward" ? "WD" : info?.defense === "vs" && VS2[info.vs] ? VS2[info.vs] : "DC");
   const specs = toks.map(t => {
     const info = computeDC(item, t.actor, roll.attrKey, roll.against && rollAgainstFor(actor, item, [t.actor]).includes(roll.against) ? { ...src, against: roll.against } : roll.lowest?.includes(t.document.uuid) || rollsLowest(actor, item, t.actor) ? { ...src, lowest: true } : src), own = [];   // v0.0.939: the other Defense, where its rule holds
-    for (const m of modifierList(actor, traits, [t.actor], null, { ap: f.ap ?? null })) { const id = String(m.id), owner = id.startsWith("syn:") ? (id.split("|")[1] ?? null) : (id.includes("|") ? id.split("|")[0] : null); if (m.match && owner === t.actor?.uuid) own.push(m); }
+    for (const m of modifierList(actor, new Set(f.igTraits ?? traits), [t.actor], null, { ap: f.ap ?? null })) {   // v0.1.FX: the roll's own set: its Action's name, its weapon
+      const id = String(m.id), owner = id.startsWith("syn:") ? (id.split("|")[1] ?? null) : (id.includes("|") ? id.split("|")[0] : null);
+      if (m.match && owner === t.actor?.uuid) own.push(m);
+    }
     if (traits.has("melee") && selfToken) { const fm = flankingMod(selfToken, t, { traits }); if (fm) own.push(fm); }
     const sources = [...(roll.general ?? []), ...own.map(m => ({ name: m.name, boons: m.boons ?? 0, banes: m.banes ?? 0, bb: m.bb ?? "" }))];   // v0.0.533: named for the written sum
     const n = bbCount(sources);   // v0.0.301 (PACK BB): the limit of 2 per name; the ones added by hand have no name

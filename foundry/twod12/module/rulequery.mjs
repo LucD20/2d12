@@ -637,6 +637,7 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, fromRan
     if (s.startsWith("__skill:")) { skill = toSlug("skill", s.slice(8)); continue; }
     if (s === "__light") { props.add("light"); continue; }
     if (s === "__twohanded") { props.add("two-handed"); continue; }
+    if (s.startsWith("__prop:")) { props.add(toSlug("property", s.slice(7))); continue; }   // v0.1.FX: weaponMarks
     if (s.startsWith("__weapon:")) { weaponId = s.slice(9); continue; }
     if (s.startsWith("__via:")) { via = slugOf(s.slice(6)); continue; }   // v0.0.877 (E11): the Action whose card it was used from (action:via)
     if (s.startsWith("__id:")) { ids.add(s.slice(5)); continue; }   // v0.0.874: the item used and the Talent that gives it (action:chosen:host)   // v0.0.856: the weapon the roll is made with (weapon:is:host)
@@ -838,6 +839,11 @@ export function areaTargetFits(when, actor, cause = null) {
   if (!list.length) return true;
   return !!actor && testWhen(list, rowFacts(cause, actor)).answer === "holds";
 }
+/**
+ * v0.1.FX: what a roll's set says of the weapon it is made with: which one (weapon:is) and each of its properties (weapon:property), its own Melee or
+ * Ranged too. They are marks, so none is read as a trait of the Action: a thrown Dirk is a Melee weapon in a [Ranged] Action (book, Chapter 15).
+ */
+export const weaponMarks = w => [...(w?.id ? [`__weapon:${w.id}`] : []), ...listOf(w?.system?.traits).map(k => (["light", "twohanded"].includes(k) ? `__${k}` : `__prop:${k}`))];
 /** v0.0.874 (E13): the item marks a use carries (eventOf "__id:"): the Action's own id and the Talent that gives it (action:chosen:host). */
 export const itemIdMarks = item => [...[item?.id, item?.getFlag?.("twod12", "talentId") ?? item?.flags?.twod12?.talentId].filter(Boolean).map(id => `__id:${id}`), ...(item?.viaAction ? [`__via:${item.viaAction}`] : [])];   // v0.0.877 (E11): and the Action whose card it was used from (split.mjs viaView)
 /**
