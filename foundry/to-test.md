@@ -99,6 +99,13 @@ Expect: The line is gone. Try it says the rule applies.
 Do: Make a Feature with a rule that gives Guard 3.
 Expect: Under the rule: Guard comes from an Effect, and to put the rule on an Effect the Feature gives.
 
+### n1016-sheet-theme · v0.1.5 · Sheets follow Foundry's theme
+Setup: Foundry's own theme on Dark.
+Do: Open **Durgan (level 1)**'s sheet.
+Expect: It is dark.
+Do: Open the sheet's settings window (Configure Sheet) and save it with nothing changed, then open another character's sheet.
+Expect: Both are still dark.
+
 ## Run 2: The HUD in a fight
 Setup: A fight in the Modern look: **Aveline (level 1)**, **Durgan (level 1)**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**. The first tests use this combat; a later test that names other creatures has its own Stage.
 
@@ -189,6 +196,22 @@ Do: Drop the Effect **Afterglow** (Effects compendium) on the orc, then play unt
 Expect: Its token sheds light while Afterglow lasts, then none.
 Do: Drop Afterglow on the orc again, then delete it from its sheet.
 Expect: The token is dark again at once.
+
+### n1014-fight-2-signs · v0.1.5 · The AP diamond and the Demoralize sign
+Setup: A fight with **Durgan (level 1)** and two **Orc Warrior** within 5 squares. Do it in Modern, then look once in Classic.
+Do: On Durgan's turn, look at the turn order over the HUD.
+Expect: Each AP number stands upright on a blue diamond, like the AP pips.
+Do: Demoralize one orc, then target it again.
+Expect: A small round Demoralize sign, struck through, stands on its token.
+Do: Target the other orc instead.
+Expect: No sign on either.
+
+### n1015-ogre-line · v0.1.5 · The Ogre's moves and its Line
+Setup: The **Ogre Chieftain** on open floor between pews; **Tobin (level 1)** beside its upper row, **Sylwen (level 1)** 3 squares away in its lower row.
+Do: Use Crack the Ground and aim at Sylwen, then press E or click Start on the bar.
+Expect: Start goes from 2/2 to 1/2, and the Line passes over Tobin and Sylwen.
+Do: Drag the ogre 4 squares straight.
+Expect: The ruler reads 4. If not, tell Claude and paste `game.twod12.rulerTrace()`: call it, drag, call it again.
 
 ## Run 3: The hex and the free square
 Setup: A scene with a Difficult Terrain region at least 2 squares deep. On it: **Tirza (level 1)**, **Sylwen (level 1)** and an **Ash Acolyte**. Start the combat.
@@ -370,6 +393,12 @@ Do: When damage meets Guard, click the "=" beside Undo.
 Expect: The Guard line is easy to find in the report.
 
 ## Watch: Kaela
+
+### n1004-deafened-look · v0.1.4 · Deafened's ear, and its Bane in the roll window
+Do: Give **Kaela (level 1)** Deafened from the condition window.
+Expect: A crossed-out ear on her token and her sheet, easy to tell from Blinded's eye.
+Do: Use Fire Bolt.
+Expect: Deafened's 1 Bane has its own line; a Basic Attack has none.
 
 ### n931-area-air · v0.0.931 · A lasting area in the air, and one around a flyer
 Do: With **Kaela (level 1)** place Burning Ground 1 square up.

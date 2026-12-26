@@ -1,5 +1,5 @@
-documents: 282
-references: 169 | broken: none
+documents: 284
+references: 170 | broken: none
 Paladin features:  | Divine Connection kept for testing (not in the class): false | its id is the old one: undefined
 Level 1: Attribute increases (attr: body or appeal, mind or instinct) | Features (items, granted): Judge, Smite, Sworn Blade, Drawing Light | Hallmark Action (items, choice, pick 1): Binding Light, Lay On Hands | Hallmark Reaction (items, choice, pick 1): Shield of Faith, Rebuke | Skill Talent (talent, pick 1)
 Level 2: 
@@ -34,7 +34,7 @@ Brace: rounds | onMap | For 1 round, the squares in a 1 Emanation around where y
 Courage: rounds | aura | For 1 round, an Aura 3 around you: you and your allies in it ignore the Daunted condition (Commandment, Courage).
 the old cards out of Foundry: all gone | old cards kept in their folder:  | in no level: true
 Aveline (level 1): Push Through, Judge, Smite, Sworn Blade, Drawing Light, Binding Light, Shield of Faith, Sworn Before the Gods, Thwart Cut | ids unique: true
-Durgan (level 1): Stone Blood, Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Rebuke, Strong Back, Seizing Cut | ids unique: true
+Durgan (level 1): Stone Blood, Born to the Weight, Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Rebuke, Strong Back, Seizing Cut | ids unique: true
 Sylwen (level 1): Light Step, Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Hidden Ways, Circling Shot | ids unique: true
 Kaela (level 1): Never the Same Way Twice, Fireblood, Stoke, Unburnt, Blood Bloom, Fire Bolt, Burning Ground, Look at Me, Gap Thrust | ids unique: true
 Ash Acolyte (minion, speed 5): Sickle Cut atwill, Ember Toss atwill, Anoint in Ash round, Ashfall round, Kindling encounter reaction

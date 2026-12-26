@@ -57,7 +57,7 @@ function dropped(m, f, ref, label = "Drop an Effect or an Action here", small = 
 
 /* ------------------------------------------------------------------ the fields under a line (v0.0.752: the listing; each line's controls) */
 // A line of the listing (fxlines.mjs TYPE_LINES) opens its fields under it. Each control writes a path of its line (t493 checks every one).
-const COMMON_CONDS = ["daunted", "hindered", "rattled", "pressed", "provoked", "riled", "slowed", "staggered", "vulnerable", "winded", "prone", "blinded", "half-blinded", "dazed", "grabbed", "immobilized", "exhausted", "empowered", "quickened"];
+const COMMON_CONDS = ["daunted", "hindered", "rattled", "pressed", "provoked", "riled", "slowed", "staggered", "vulnerable", "winded", "prone", "blinded", "half-blinded", "deafened", "dazed", "grabbed", "immobilized", "exhausted", "empowered", "quickened"];
 const chipRow = (f, list, opts, addLabel = "+ add") => {
   const used = new Set(list ?? []);
   const chips = (list ?? []).map(k => `<span class="fr-chip g-keywords">${esc(opts.find(([v]) => v === k)?.[1] ?? k)}<button type="button" data-fr="untrait" data-f="${f}" data-v="${esc(k)}" aria-label="Remove ${esc(k)}">×</button></span>`).join("");

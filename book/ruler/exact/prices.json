@@ -8,6 +8,7 @@
     "immobilized": { "flat": 2.5, "from": "Ch14", "why": "Immobilized 2½" },
     "staggered (reactions)": { "flat": 1, "from": "Ch14", "why": "Staggered (Reactions) 1" },
     "half-blinded": { "flat": 1, "from": "Ch14", "why": "Half-Blinded 1" },
+    "deafened": { "flat": 0.5, "from": "judgment", "why": "a guess, approved 2026-12-26: in a Normal fight its Bane costs 0.3 on a Sorcerer who casts all turn, 1.1 at the most, 0 on a PC with no spell; the unseen creatures it no longer hears are the rest" },
     "provoked": { "each": 1, "from": "Ch14", "why": "Provoked 1 is 1" },
     "dazed": { "each": 3, "from": "Ch14", "why": "3 a point" },
     "slowed": { "each": 3, "from": "Ch14", "why": "3 a point" },

@@ -20,6 +20,7 @@ ok   the sheet's own, its type's, Applications, the Interface, dark
 twod12 | theme: Durgan came drawn light; set to dark. Applications "dark", its own theme "", its type's "", the window's option "", classes [theme-light].
 ok   another system's Light default does not count
 ok   Configure Sheet shows the choice made in 2d12 (none)
+ok   a Save with nothing picked by hand keeps no theme (v0.1.5)
 twod12 | theme: Durgan came drawn dark; set to light. Applications "dark", its own theme "", its type's "light", the window's option "", classes [theme-dark].
 ok   its Save keeps Light for every character, and the open sheets follow
 ok   an NPC keeps the Applications scheme

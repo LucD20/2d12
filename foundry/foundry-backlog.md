@@ -6,25 +6,34 @@ Current version: **v0.1.3**. Tests: `node tools/tests/run.mjs` (693 tests; test 
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
-## LUCAS'S NOTES AFTER FIGHT 2 (2026-12-26, v0.1.2; discussed, nothing built)
+## LUCAS'S NOTES AFTER FIGHT 2 (2026-12-26, v0.1.2; built in v0.1.5, but the window)
 
-- [ ] **PC sheets show "Default Theme: Light" again.** The cause isn't known; `game.twod12.themeInfo()` was asked for.
-- [ ] **The AP number on the HUD's initiative pictures:** a diamond like the AP pips (`hud.css .gl-ap`, a square now).
-- [ ] **The Dwarf's Heavy armor feature** has no item in Foundry (only a sentence on the folk), and wants a better name than "Armor" (book, `11-folk.md`).
-- [ ] **An icon on a target you already used Demoralize on,** drawn only while you target it. The HUD's target box says it in words; `usage.mjs demoralizedTarget` knows it.
-- [ ] **"Up to X creatures" or "must target X":** Lucas asks if "up to" is still needed. The book still reads "Two creatures" as exactly two (`02-turns.md`, Targets).
-- [ ] **Heckle leaves the Reactions window waiting for Continue.** `moment.mjs roleOf` calls any Reaction on an enemy an attack, and its row then waits for damage that never comes.
-- [ ] **Quick Shots says Hindered on every Tier** of the roll dialog: it is written in the card's three Foundry tiers. It belongs on one Effect line, in the chat too.
-- [ ] **A Large creature pays 1 square too many on some moves:** R6 to N6 cost 5 for 4, R6 to O6 4 for 3, M7 to L6 3 for 2 (a second diagonal). `ownLeg` prices all three right in a headless run. Suspected: `legSquares` takes Foundry's price when ours finds no Difficult Terrain. Not proven.
-- [ ] **Crushing Grip's Distance has no color:** `distance.mjs distanceState` reads "Reach" and "6", not "Reach (2)". Every Action written "Reach (N)" without a weapon has it.
-- [ ] **The Keep Fighting / Collapse window** needs a better design (a mockup first).
-- [ ] **Found in the log:** a Push is written with its start as its end ("Pushed 2, from K6 to K6").
+- [x] **(v0.1.5)** **PC sheets showed "Default Theme: Light" again.** The browser kept "every character: light" from an old Save of the sheet's settings window. That choice is dropped, and a Save keeps a theme only when it was picked by hand.
+- [x] **(v0.1.5)** **The AP number on the HUD's initiative pictures:** a diamond like the AP pips (`hud.css .gl-ap`, a square now).
+- [x] **(v0.1.5)** **Born to the Weight** (Lucas's name): the Dwarf's Heavy armor feature, a card in the book and an item every Dwarf gets (`folk.always`, `grants.mjs grantFolkAlways`). Its picture is a stock icon until a painted one is drawn.
+- [x] **(v0.1.5)** **An icon on a target you already used Demoralize on** (`demoralmark.mjs`), drawn only while you target it. The HUD's target box says it in words; `usage.mjs demoralizedTarget` knows it.
+- [x] **(v0.1.5)** **"Up to X creatures" or "must target X"** (Lucas: "Yes"): "Two creatures" is one or two; an Action that needs all says "must target". The book, Chapters 1, 2 and 14, and the five cards.
+- [x] **(v0.1.5)** **Heckle left the Reactions window waiting for Continue.** `moment.mjs roleOf` calls any Reaction on an enemy an attack, and its row then waits for damage that never comes.
+- [x] **(v0.1.5)** **Quick Shots said Hindered on every Tier** of the roll dialog: it is written in the card's three Foundry tiers. It belongs on one Effect line, in the chat too.
+- [x] **(v0.1.5)** (not proven in Foundry; `game.twod12.rulerTrace()` if it comes back) **A Large creature paid 1 square too many on some moves:** R6 to N6 cost 5 for 4, R6 to O6 4 for 3, M7 to L6 3 for 2 (a second diagonal). `ownLeg` prices all three right in a headless run. Suspected: `legSquares` takes Foundry's price when ours finds no Difficult Terrain. Not proven.
+- [x] **(v0.1.5)** **Crushing Grip's Distance had no color:** `distance.mjs distanceState` reads "Reach" and "6", not "Reach (2)". Every Action written "Reach (N)" without a weapon has it.
+- [ ] **The Keep Fighting / Collapse window** needs a better design. Mockup made (2026-12-26): `foundry/mockups/keep-fighting/`; waits for Lucas's pick (A, B or C) and whether closing it with × may collapse the character, as today.
+- [x] **(v0.1.5)** **A Large creature's Line** starts at the square of its space its user picks (Lucas, a screenshot of the Ogre's Crack the Ground: "this line should allow to hit Sylwen right?"); Foundry always took the nearest.
+- [x] **(v0.1.5)** **Found in the log:** a Push was written with its start as its end ("Pushed 2, from K6 to K6").
 
 ## THE EFFECTS REVIEW (Lucas, 2026-12-26; v0.1.3, `pack-effects-review`; not tried in Foundry)
 
 - [x] **(v0.1.3)** **Four agents read the Effects code; two Fable reviewers checked each finding and each change.** What was built: the changelog. The answer on merging, the questions and the known gaps: `foundry/effects-review.md`.
 - [x] **(v0.1.3)** **The rule check knows what each reader can know:** `fxrules.mjs readersOf`, `readersAt`; t738 tries every fact on every reader.
-- [ ] **The questions in `effects-review.md`:** each waits for Lucas. Then the proposals there, in their order.
+- [x] **The questions in `effects-review.md`:** answered by Lucas on 2026-12-26, all but 5 and 23. His words are beside each question; the numbers below are the questions'. Nothing below is built yet.
+- [ ] **Pack 1, what a rule means (the book first: `book/rules-backlog.md`, THE EFFECTS REVIEW'S RULES):** 11, 12, 14, 15, 16, 17, 18, 19, 20.
+  - [ ] **2: gear's rules count only while it is worn or held** (Lucas: "it must be either worn or held (if it is a held item)"). `passives.mjs passiveSources` reads carried gear today, and a gear item has no worn or held field. `effects-recipes.md` has a recipe "On Gear (while carried)" to change.
+  - [ ] **14: moving the clock takes rounds off an Effect** (10 seconds each) outside an encounter; the count in an encounter stays by slots, and the clock's own 10 seconds a round must not count twice.
+- [ ] **Pack 2, what a rule can do:** first join the five stores of "once"; then 1, 2 (a Feature, worn or held gear gives an Action or a light), 3, 4, 6, 7, 8, 9, 10.
+  - [ ] **21: a rule after an Action asks each target by itself**, with a second wording, "if one of the targets is...", asked once for the Action.
+- [ ] **Pack 3, the editor and the data:** 22; 24 (the `{ }` view of the whole item first); 25 (show Lucas both lists before any word changes). 26 when Feed on Misery is next touched.
+- [ ] **After the packs: an Effect as a cost** ("spend 3 Fury"; 27, approved). The other proposals of `effects-review.md` need his yes.
+- [ ] **Waiting on Lucas:** 5 (nothing uses it; advice: not until a card needs it) and 23 (how many Paths, Schools and spells a caster class starts with: from its name today, advice: written in the class item).
 - [ ] **The guide for homebrew:** start from `foundry/effects-recipes.md` (29 recipes; t751 plays each).
 
 ## THE TURN BUTTONS, THE COMPACT REACTIONS, THE VERSION NUMBERS (Lucas, 2026-12-25; v0.0.998 built the mockup; not tried in Foundry)
@@ -39,7 +48,10 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.1.1; not tried in Foundry)** **Grabbed does what the book says** (Lucas: "create the automation for Grabbed"; `module/held.mjs`): it ends out of the holder's Reach (nothing did that); the holder's Relocate and Shove no longer roll against its own Grab; **Drag** in the Situational tab.
 - [x] **(v0.1.2; not tried in Foundry)** **Drag follows square by square** (Lucas: "Apply it in both"; `followSteps` in `held.mjs`).
 - [ ] **Known gap, Dragging:** with two creatures dragged, the holder chooses the second one's square only at the end (before that it stays while it can); one drag can't cross the square its creature started in (do it in two); a Deadly Hazard is by hand (nothing on the map marks one), and a card's straight-line Advance (a Follow) doesn't drag.
-- [ ] **Visual, Auditory, Deafened:** follow the book (`rules-backlog.md`); immunity by trait needs the effects audit first.
+- [x] **(v0.1.4; not tried in Foundry)** **Visual, Auditory, Deafened:** the traits on the cards, the condition with its icon, and its Bane on [Incanted] Actions (data only). Three gaps, each a new option, so each needs Lucas's yes:
+  - [ ] **1. "Hears nothing":** the `senses` rule type has `sight` and nothing for hearing. Add `hearing: "cantHear"` to it; `senses.mjs hearingRange` reads it as 0. A Deafened creature then finds unseen creatures Unsensed, gets no sound ripple, and Heckle isn't offered against it. By hand until then: Hearing 0 in its Senses window does the same.
+  - [ ] **2. The traits refuse a target:** nothing refuses a target by an Action's trait. Add one check beside the refusal of an Unsensed target (`actions.mjs`): [Auditory] asks `hears`, [Visual] asks sight, for each target, Areas too. It needs 1 for Deafened.
+  - [ ] **3. Choosing [Visual] or [Auditory] at use** (Demoralize, Point Out): a card's "gains one of these traits" asked before the roll, then Point Out drops the allies who can't see or hear the user (`hide.mjs pointOut`). It needs 2.
 
 ## THE ORDER GLANCE, THE CONDITION STRIP, WHEN A REACTION IS OFFERED (Lucas's picks, 2026-12-25; `pack-weapon-windows`; not tried in Foundry)
 

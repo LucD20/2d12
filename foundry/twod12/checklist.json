@@ -152,6 +152,25 @@
      "do": "Make a world item, an Effect named Home Burn, and open its Effects tab. Add a rule: their Rolls deal 1d6 + @origin.powr more Fire damage. Correct it to @origin.pow, press Try it, and pick **Kaela (level 1)**'s Fire Bolt. Make a Feature with a rule that gives Guard 3.",
      "expect": "Under the rule, a line says it can't be read, and names powr. The line is gone. Try it says the rule applies. Under the rule: Guard comes from an Effect, and to put the rule on an Effect the Feature gives.",
      "rev": 1
+    },
+    {
+     "id": "n1016-sheet-theme",
+     "v": "v0.1.5",
+     "title": "Sheets follow Foundry's theme",
+     "setup": "Foundry's own theme on Dark.",
+     "steps": [
+      {
+       "do": "Open **Durgan (level 1)**'s sheet.",
+       "expect": "It is dark."
+      },
+      {
+       "do": "Open the sheet's settings window (Configure Sheet) and save it with nothing changed, then open another character's sheet.",
+       "expect": "Both are still dark."
+      }
+     ],
+     "do": "Foundry's own theme on Dark. Open **Durgan (level 1)**'s sheet. Open the sheet's settings window (Configure Sheet) and save it with nothing changed, then open another character's sheet.",
+     "expect": "It is dark. Both are still dark.",
+     "rev": 1
     }
    ],
    "setup": "A new world of this version, Look on Modern, Dark. On the map: **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, **Tobin (level 1)**, **Ragde (level 1)**, an **Orc Warrior** and an **Ogre Chieftain**."
@@ -366,6 +385,48 @@
      ],
      "do": "A fight with **Kaela (level 1)** and an **Orc Warrior**. Drop the Action **Cinder Stride** (Actions compendium) on Kaela. Use Cinder Stride with Kaela and move 4 squares. Move the orc into the Trail, then to another of its squares. Drop the Effect **Afterglow** (Effects compendium) on the orc, then play until it runs out. Drop Afterglow on the orc again, then delete it from its sheet.",
      "expect": "The squares left behind burn, for 2 rounds. It takes 2 Fire damage, once a round. Its token sheds light while Afterglow lasts, then none. The token is dark again at once.",
+     "rev": 1
+    },
+    {
+     "id": "n1014-fight-2-signs",
+     "v": "v0.1.5",
+     "title": "The AP diamond and the Demoralize sign",
+     "setup": "A fight with **Durgan (level 1)** and two **Orc Warrior** within 5 squares. Do it in Modern, then look once in Classic.",
+     "steps": [
+      {
+       "do": "On Durgan's turn, look at the turn order over the HUD.",
+       "expect": "Each AP number stands upright on a blue diamond, like the AP pips."
+      },
+      {
+       "do": "Demoralize one orc, then target it again.",
+       "expect": "A small round Demoralize sign, struck through, stands on its token."
+      },
+      {
+       "do": "Target the other orc instead.",
+       "expect": "No sign on either."
+      }
+     ],
+     "do": "A fight with **Durgan (level 1)** and two **Orc Warrior** within 5 squares. Do it in Modern, then look once in Classic. On Durgan's turn, look at the turn order over the HUD. Demoralize one orc, then target it again. Target the other orc instead.",
+     "expect": "Each AP number stands upright on a blue diamond, like the AP pips. A small round Demoralize sign, struck through, stands on its token. No sign on either.",
+     "rev": 1
+    },
+    {
+     "id": "n1015-ogre-line",
+     "v": "v0.1.5",
+     "title": "The Ogre's moves and its Line",
+     "setup": "The **Ogre Chieftain** on open floor between pews; **Tobin (level 1)** beside its upper row, **Sylwen (level 1)** 3 squares away in its lower row.",
+     "steps": [
+      {
+       "do": "Use Crack the Ground and aim at Sylwen, then press E or click Start on the bar.",
+       "expect": "Start goes from 2/2 to 1/2, and the Line passes over Tobin and Sylwen."
+      },
+      {
+       "do": "Drag the ogre 4 squares straight.",
+       "expect": "The ruler reads 4. If not, tell Claude and paste `game.twod12.rulerTrace()`: call it, drag, call it again."
+      }
+     ],
+     "do": "The **Ogre Chieftain** on open floor between pews; **Tobin (level 1)** beside its upper row, **Sylwen (level 1)** 3 squares away in its lower row. Use Crack the Ground and aim at Sylwen, then press E or click Start on the bar. Drag the ogre 4 squares straight.",
+     "expect": "Start goes from 2/2 to 1/2, and the Line passes over Tobin and Sylwen. The ruler reads 4. If not, tell Claude and paste `game.twod12.rulerTrace()`: call it, drag, call it again.",
      "rev": 1
     }
    ],
@@ -836,6 +897,24 @@
   {
    "name": "Watch: Kaela",
    "items": [
+    {
+     "id": "n1004-deafened-look",
+     "v": "v0.1.4",
+     "title": "Deafened's ear, and its Bane in the roll window",
+     "steps": [
+      {
+       "do": "Give **Kaela (level 1)** Deafened from the condition window.",
+       "expect": "A crossed-out ear on her token and her sheet, easy to tell from Blinded's eye."
+      },
+      {
+       "do": "Use Fire Bolt.",
+       "expect": "Deafened's 1 Bane has its own line; a Basic Attack has none."
+      }
+     ],
+     "do": "Give **Kaela (level 1)** Deafened from the condition window. Use Fire Bolt.",
+     "expect": "A crossed-out ear on her token and her sheet, easy to tell from Blinded's eye. Deafened's 1 Bane has its own line; a Basic Attack has none.",
+     "rev": 1
+    },
     {
      "id": "n931-area-air",
      "v": "v0.0.931",

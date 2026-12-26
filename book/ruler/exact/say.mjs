@@ -84,7 +84,7 @@ export function sayWeapons({ target = TARGET, mod = 2 } = {}) {
 
 /* ------------------------------------------------------------------ Conditions and creatures */
 export const PRICED = [["Vulnerable 1", "vulnerable", {}, 3], ["Vulnerable 2", "vulnerable", { n: 2 }, 6], ["Pressed 1", "pressed", {}, null], ["Pressed 2", "pressed", { n: 2 }, null], ["Dazed 1 or Slowed 1", "dazed", {}, 3], ["Dazed 2 or Slowed 2", "dazed", { n: 2 }, 6], ["Grabbed", "grabbed", {}, 6], ["Prone", "prone", {}, 4], ["Immobilized", "immobilized", {}, 2.5],
-  ["Provoked 1", "provoked", {}, 1], ["Daunted", "daunted", {}, null], ["Half-Blinded", "half-blinded", {}, 1], ["Blinded", "blinded", {}, null], ["Exhausted 1", "exhausted", {}, null], ["Imperiled", "imperiled", {}, null], ["Staggered (Round)", "staggered (round)", {}, null],
+  ["Provoked 1", "provoked", {}, 1], ["Daunted", "daunted", {}, null], ["Half-Blinded", "half-blinded", {}, 1], ["Blinded", "blinded", {}, null], ["Deafened", "deafened", {}, 0.5], ["Exhausted 1", "exhausted", {}, null], ["Imperiled", "imperiled", {}, null], ["Staggered (Round)", "staggered (round)", {}, null],
   ["Lingering 1d10", "lingering", { dice: "1d10" }, 9], ["Lingering 1d4", "lingering", { dice: "1d4" }, null], ["Lingering 3", "lingering", { dice: "3" }, null]];
 const span = x => (n1(x.high) === n1(x.low) ? n1(x.high) : `${n1(x.low)} to ${n1(x.high)}`), n1 = x => (Math.round(x * 10 + Number.EPSILON) / 10).toFixed(1);
 export function sayConditions({ weapon = "Longsword", save = 1 } = {}) {

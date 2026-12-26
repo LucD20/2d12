@@ -369,6 +369,7 @@ Hooks.once("init", () => {
     ["lingering", CI("lingering")],   // v0.0.945: its id was bleed
     ["blinded", CI("blinded")],
     ["half-blinded", CI("half-blinded")],
+    ["deafened", CI("deafened")],   // v0.1.4 (Lucas, 2026-12-26; book, Chapter 8)
     ["daunted", CI("daunted")],   // the core rework E1 (Lucas, 2026-11-21): Frightened is Daunted (v0.0.527: the one-time pass that renamed a world's applied Frightened is gone)
     ["dazed", CI("dazed")],
     ["pressed", CI("pressed")],   // v0.0.412 (Thwart Cut)

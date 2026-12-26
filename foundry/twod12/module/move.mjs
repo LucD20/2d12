@@ -1,4 +1,4 @@
-import { creatureWay, evadeCanCross } from "./roundrules.mjs";   // the Bestiary's rebuild: Drifting; v0.0.582: an Evade crosses only an ally's space
+import { rulerStep } from "./rulertrace.mjs"; import { creatureWay, evadeCanCross } from "./roundrules.mjs";   // the Bestiary's rebuild: Drifting; v0.0.582: an Evade crosses only an ally's space
 import { homePos, leanOf } from "./lean.mjs";
 import { trace } from "./trace.mjs";
 import { tokenDistance, lightAt, seenLight, sightSenses, regionHasPoint } from "./light.mjs";
@@ -84,7 +84,6 @@ import { draggedBy, dragOfPiece, barredAreas, dragStarts, afterDragPiece, moveHe
 import { planMove } from "./moveplan.mjs";   // v0.0.830: the drag's checks and price
 export { planMove };
 export * from "./movepay.mjs";
-import { rulerStep } from "./rulertrace.mjs";
 export * from "./distance.mjs";
 import { reachableSpace, rangeStops, oneStepSpaces } from "./movearea.mjs";   // v0.0.835: the pure searches of the movement area
 export * from "./movearea.mjs";

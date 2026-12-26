@@ -6,6 +6,17 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n1004-deafened · v0.1.4 · Deafened, [Auditory] and [Visual]
+Setup: **Kaela (level 1)**, **Tirza (level 1)** and an **Orc Warrior** 3 squares away.
+Do: Deafen Kaela, then use Fire Bolt, a Basic Attack and Demoralize on the orc; then Fire Bolt with Subtle (I).
+Expect: 1 Bane on Fire Bolt, on its own line. None on the others, nor on her own Saves and Checks.
+Do: Deafen Tirza and use Hexing Stare.
+Expect: The orc's Save has 1 Boon.
+Do: Read the cards.
+Expect: Needling Word, Heckle, Rouse, Jeer, Howl, Roar and Word of Ash are [Auditory]; Feint is [Visual]; Hexing Stare is neither. Demoralize and Point Out say how each trait is gained.
+Do: Set the orc's Hearing to 0.
+Expect: It no longer hears Tirza.
+
 ### n1001-grabbed · v0.1.2 · Grabbed: out of Reach, the holder's own moves, Drag
 Setup: **Durgan (level 1)** beside an **Orc Warrior** he has Grabbed, in a combat.
 Do: Shove the orc out of his Reach, or walk him away without Drag.
@@ -672,3 +683,29 @@ Do: Put Cinder Mantle on a creature from two casters, with Power 1 and Power 4, 
 Expect: Resist Fire 6 each time, from the higher Power.
 Do: Thaugrim has Follow-Through about one orc and hits both with one Action, both on Tier 2.
 Expect: Its 1d4! is on that orc's damage alone.
+
+### n1010-ogre-line · v0.1.5 · A Large creature picks where its Line starts
+Setup: The **Ogre Chieftain**, with **Tobin (level 1)** beside its upper row and **Sylwen (level 1)** 3 squares away in its lower row.
+Do: Aim Crack the Ground at Sylwen from each square of that side.
+Expect: From the lower one it takes her row; from the upper one, Tobin's square and Sylwen's. The placed area keeps those squares.
+
+### n1011-ogre-steps · v0.1.5 · A Large creature pays its squares
+Setup: The **Ogre Chieftain** on open floor.
+Do: Move it 4 squares straight while Foundry prices each step 1 dearer.
+Expect: It pays 4. A Medium creature still takes Foundry's price.
+
+### n1012-after-fight-2 · v0.1.5 · Heckle, Reach (2), the Demoralize sign, Born to the Weight
+Setup: **Durgan (level 1)**, **Durnik Hearthguard (level 1)**, **Thaugrim (level 1)**, **Tobin (level 1)** and an **Orc Warrior**.
+Do: Use Heckle as a Reaction.
+Expect: Its row waits for no damage; a Reaction that hits still does.
+Do: Read "Reach (2)" at 2 and 3 squares.
+Expect: In reach, then out of it.
+Do: Demoralize the orc with Durgan, then target it.
+Expect: The sign shows for Durgan alone, only while the orc is targeted.
+Do: Give Thaugrim the Dwarf folk again, then the Human one.
+Expect: One Born to the Weight, then none, and Heavy armor lowers the Speed.
+
+### n1013-quick-shots · v0.1.5 · Quick Shots' Hindered
+Setup: **Sylwen (level 1)** and an **Orc Warrior** in a fight.
+Do: Use Quick Shots at 3 AP on each Tier.
+Expect: The damage card gives Hindered (EoT) once, every time.

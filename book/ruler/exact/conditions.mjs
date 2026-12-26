@@ -66,7 +66,8 @@ function parts(key, n, dice, dc) {
     case "daunted": return { lost: () => onRolls({ banes: 1 }), note: "its Bane; not the Difficult Terrain" };
     case "provoked": return { lost: () => onRolls({ banes: n }), choice: true, note: "nothing when it strikes the one who provoked it" };
     case "exhausted": return { lost: () => onRolls({ banes: n }), lasts: true, sure: 4 * n, note: "for the rest of the fight; not the Speed" };
-    case "blinded": return { lost: () => onRolls({ doomed: true }), taken: { favored: true }, note: "not the Difficult Terrain" };
+    case "blinded": return { lost: () => onRolls({ doomed: true }), taken: { favored: true }, note: "not the Difficult Terrain; [Visual] Actions can't reach it, which helps it" };
+    case "deafened": return { lost: () => onRolls({ banes: 1 }), choice: true, note: "the most is a caster whose every Action is [Incanted], the least a creature with none; not the unseen creatures it no longer hears, nor its immunity to [Auditory] Actions" };
     case "half-blinded": return { lost: () => onRolls({ banes: 1 }), taken: { boons: 1 }, note: "against a Clear victim's attackers, nothing else in the way" };
     case "imperiled": return { lost: () => onRolls({ doomed: true }), taken: { boons: 3 }, note: "for a round; not the way out" };
     case "vulnerable": return { taken: { boons: n } };

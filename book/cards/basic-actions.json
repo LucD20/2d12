@@ -446,15 +446,16 @@
     {
       "name": "Rouse",
       "category": "Basic Action",
-      "_note": "2026-11-22 (Lucas, the core rework batch 3; cards/basic-actions-redesign.md): the AP handed over (Quickened 1); Lucas added Focus, Instinct and the Check against Daunted's Action DC. 2026-12-25 (Lucas: \"Rouse and add your recommendations\"): renamed from Aid; the 2 AP Version, against Vulnerable (research/helping-with-conditions.md). The same day (Lucas): Mind instead of Instinct; the rolls automated.",
+      "_note": "2026-11-22 (Lucas, the core rework batch 3; cards/basic-actions-redesign.md): the AP handed over (Quickened 1); Lucas added Focus, Instinct and the Check against Daunted's Action DC. 2026-12-25 (Lucas: \"Rouse and add your recommendations\"): renamed from Aid; the 2 AP Version, against Vulnerable (research/helping-with-conditions.md). The same day (Lucas): Mind instead of Instinct; the rolls automated. 2026-12-26 (Lucas, \"Yes, build it all\"): [Auditory]; the trait says \"can hear you\" now.",
       "flavor": "You call the opening, and a friend takes it.",
       "traits": [
         "appeal",
-        "focus",
-        "mind"
+        "mind",
+        "auditory",
+        "focus"
       ],
       "frequency": "Round",
-      "target": "One ally that can hear you",
+      "target": "One ally",
       "distance": "5 sq.",
       "versions": [
         {
@@ -477,13 +478,13 @@
     {
       "name": "Demoralize",
       "category": "Basic Action",
-      "_note": "2026-11-24 (Lucas, Playtest 8 Pass 1): T2 Vulnerable 1 (EoT), T3 Vulnerable 1 (1 round), target immune to your Demoralize (EoE). 2026-12-01 (Lucas, after playtest 21, a trial with the Fading rule): Tier 2 Vulnerable 1 (1 round), Tier 3 Vulnerable 2 (Fading).",
+      "_note": "2026-11-24 (Lucas, Playtest 8 Pass 1): T2 Vulnerable 1 (EoT), T3 Vulnerable 1 (1 round), target immune to your Demoralize (EoE). 2026-12-01 (Lucas, after playtest 21, a trial with the Fading rule): Tier 2 Vulnerable 1 (1 round), Tier 3 Vulnerable 2 (Fading). 2026-12-26 (Lucas, \"Yes, build it all\"): [Visual] or [Auditory], by how you do it.",
       "flavor": "You fix them with a look and a promise, and their guard slips.",
       "traits": [
         "appeal"
       ],
       "frequency": "Round",
-      "target": "One creature that can see or hear you",
+      "target": "One creature",
       "distance": "5 sq.",
       "vs": "Appeal",
       "versions": [
@@ -496,7 +497,7 @@
           ]
         }
       ],
-      "notes": "After you use Demoralize on a creature, whatever the Tier, you can't use it on that creature again this encounter.",
+      "notes": "Before you roll, choose how you do it: with a look or a gesture, this Action gains [[Visual]]; with your voice or another noise, it gains [[Auditory]]. After you use Demoralize on a creature, whatever the Tier, you can't use it on that creature again this encounter.",
       "foundry": {
         "basic": "demoralize",
         "automation": "gold",
@@ -507,11 +508,12 @@
     {
       "name": "Feint",
       "category": "Basic Action",
-      "_note": "2026-11-22 (Lucas, the core rework batch 3; cards/basic-actions-redesign.md): Tier 2 gives 2 Boons on your next Strike against the target this turn, Tier 3 makes it Favored; the Critical stops its Reactions against you. 2026-11-26 (Lucas, after playtests 8 to 10: \"Likely make 2 Boons on Tier 3, not favored\"): Tier 2 gives 1 Boon, Tier 3 gives 2 Boons (the Tier 2's 1 Boon is Claude's split).",
+      "_note": "2026-11-22 (Lucas, the core rework batch 3; cards/basic-actions-redesign.md): Tier 2 gives 2 Boons on your next Strike against the target this turn, Tier 3 makes it Favored; the Critical stops its Reactions against you. 2026-11-26 (Lucas, after playtests 8 to 10: \"Likely make 2 Boons on Tier 3, not favored\"): Tier 2 gives 1 Boon, Tier 3 gives 2 Boons (the Tier 2's 1 Boon is Claude's split). 2026-12-26 (Lucas, \"Yes, build it all\"): [Visual].",
       "flavor": "You show one blow and land another.",
       "traits": [
+        "mind",
         "focus",
-        "mind"
+        "visual"
       ],
       "frequency": "Round",
       "target": "One creature",
@@ -643,7 +645,7 @@
     {
       "name": "Point Out",
       "category": "Basic Action",
-      "_note": "2026-11-24 (Lucas, the Hide package): renamed from Call Out (Spotter's Mode had that name); applied 2026-11-25.",
+      "_note": "2026-11-24 (Lucas, the Hide package): renamed from Call Out (Spotter's Mode had that name); applied 2026-11-25. 2026-12-26 (Lucas, \"Yes, build it all\"): [Visual] or [Auditory], by how you do it; the trait counts for the allies, not the target.",
       "flavor": "A sharp shout and a pointed glance, and now everyone knows where they are.",
       "traits": [
         "appeal",
@@ -658,15 +660,16 @@
           "ap": 1,
           "tiers": [
             "No effect.",
-            "One ally within 10 squares who can see or hear you perceives the target 1 step better: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what its own senses give. Never better than you perceive it.",
-            "Every ally within 10 squares who can see or hear you perceives the target 1 step better: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what its own senses give. Never better than you perceive it."
+            "One ally within 10 squares perceives the target 1 step better: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what its own senses give. Never better than you perceive it.",
+            "Every ally within 10 squares perceives the target 1 step better: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what its own senses give. Never better than you perceive it."
           ]
         }
       ],
+      "notes": "Before you roll, choose how you do it: with a gesture, this Action gains [[Visual]]; with a shout or another noise, it gains [[Auditory]]. The trait counts for your allies, not for the target: an ally who can't see you ([Visual]) or can't hear you ([Auditory]) doesn't benefit. An ally who hears you needs no Line of Effect to you. You can point out a Blinded or Deafened enemy.",
       "foundry": {
         "basic": "pointOut",
         "automation": "silver",
-        "automationNote": "the roll against the target's Instinct DC; Tier 2: pick one ally within 10 squares, Tier 3: every ally within 10 squares: it perceives the target 1 step better, Unsensed becoming Hidden whatever the reason (Hide, Darkness, a wall: kept while the target stays in its square), never better than you perceive it (hide.mjs pointOut); whether the ally can see or hear you: by hand.",
+        "automationNote": "the roll against the target's Instinct DC; Tier 2: pick one ally within 10 squares, Tier 3: every ally within 10 squares: it perceives the target 1 step better, Unsensed becoming Hidden whatever the reason (Hide, Darkness, a wall: kept while the target stays in its square), never better than you perceive it (hide.mjs pointOut); the trait chosen, and whether the ally can see or hear you: by hand.",
         "img": "icons/svg/eye.svg"
       }
     },

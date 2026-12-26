@@ -579,7 +579,7 @@ You perceive creatures through your **senses**. Each sense lets you perceive som
 | **Hidden** | **Doomed**. | **[[Favored and Doomed Rolls\|Favored]]**, if you are Clear or Obscured to it. |
 | **Unsensed** | You can't target it. | **[[Favored and Doomed Rolls\|Favored]]**, if you are Clear or Obscured to it. |
 
-Actions with the [[Area]] trait ignore Senses: they target the creatures in their area however well you perceive them. A [Save] Action with no area doesn't: what the table gives your roll changes the target's Save, turned around (see [[Save Actions]]).
+Actions with the [[Area]] trait ignore Senses: they target the creatures in their area however well you perceive them. An [[Auditory]] or a [[Visual]] one still affects only the creatures that can hear you or see you. A [Save] Action with no area doesn't: what the table gives your roll changes the target's Save, turned around (see [[Save Actions]]).
 
 When you use an Action against a creature, ask two questions, in this order:
 
@@ -596,6 +596,13 @@ Every creature has **Sight** and **Hearing**:
 - **Hearing:** You perceive creatures that make noise within **10 squares** as Hidden, around corners and through walls, unless a **thick wall** is between you. Creatures in combat make noise, even when they don't move. A creature can [[Hide]] to stop making noise.
 
 A **thick wall** is a wall at least **1 square** thick. A thick wall usually blocks Hearing and Tremorsense; the GM can rule otherwise for a wall that carries sound (a hollow wooden wall, a pipe through stone).
+
+> [!gm]
+> The 10 squares are for a fight, where everyone is loud and short of breath. Outside one, start from these:
+>
+> - **A quiet place** (a crypt, a forest at night): a shout is understood at about 20 squares and noticed much farther away. A normal voice carries about 10.
+> - **An open door** lets every sound through. **A closed door** or **a thin wall** lets a shout through; of a normal voice, only a murmur.
+> - **A thick wall** stops a shout. A blow on the wall itself, or a bell, can still be heard on the other side: you decide.
 
 So in Darkness you usually still hear a creature, and it is Hidden to you; an invisible creature that you only hear is Hidden too.
 
@@ -650,5 +657,5 @@ The GM decides how creatures perceive each other when it isn't obvious.
 - **A sense never ends [[Hiding|Hide]].** Only Sight does, as Hiding says. Against a creature Hidden or Unsensed to you from Hide, your senses give you nothing more: use [[Seek]].
 - **Your ground.** A creature is on your ground when it stands, crawls or lies on the same ground or floor as you. A creature that flies, climbs, swims or is carried by something else isn't on your ground, and a floor above or below you is another ground.
 - **Walls.** A sense that stops at a thick wall stops at it whatever the wall is made of, unless the GM rules that this wall carries it (see thick wall, above).
-- **Conditions that name Sight.** [[Blinded]], Darkness and anything else that stops Sight stop only Sight and the Sight Senses: every other sense keeps working.
+- **Conditions that name a sense.** [[Blinded]], Darkness and anything else that stops Sight stop only Sight and the Sight Senses: every other sense keeps working. In the same way, [[Deafened]] stops only Hearing.
 - **Asleep and Unconscious.** An [[Unconscious]] creature, a sleeping one included, perceives nothing: every creature is Unsensed to it.

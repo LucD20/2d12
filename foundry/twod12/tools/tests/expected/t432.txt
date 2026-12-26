@@ -1,8 +1,9 @@
 --- the cards
-structure 2: true | cards: 9
+structure 2: true | cards: 10
 Quick Study (Human Feature): Encounter · 0 AP | Foundry action encounter 0 AP | gold | rules: 0 | in the chapter once: true
 Push Through (Human Feature): Encounter · 0R | Foundry action encounter interrupt 0 AP | gold | rules: 0 | in the chapter once: true
 Never the Same Way Twice (Human Feature): Encounter · 0 AP | Foundry action encounter 0 AP | gold | rules: 0 | in the chapter once: true
+Born to the Weight (Dwarf Feature): - · Passive | Foundry feature  | gold | rules: 1 | in the chapter once: true
 Stone Blood (Dwarf Feature): Encounter · 0R | Foundry action encounter trigger 0 AP | gold | rules: 0 | in the chapter once: true
 Rooted Line (Dwarf Feature): Encounter · 0R | Foundry action encounter interrupt 0 AP | gold | rules: 0 | in the chapter once: true
 Stone-Sense (Dwarf Feature): - · Passive | Foundry feature  | gold | rules: 1 | in the chapter once: true
@@ -16,12 +17,12 @@ Dwarf: Stone Blood, Rooted Line, Stone-Sense | Flavor: true
 Elf: Light Step, Sharp Eyes, Unbound Mind | Flavor: true
 --- the PCs' folk feature
 Aveline (level 1): Push Through (action)
-Durgan (level 1): Stone Blood (action)
+Durgan (level 1): Stone Blood (action), Born to the Weight (feature)
 Sylwen (level 1): Light Step (action)
 Kaela (level 1): Never the Same Way Twice (action)
 Tobin (level 1): Quick Study (action)
 Tobin (level 1, Cheap Distraction): Quick Study (action)
-Durnik Hearthguard (level 1): Rooted Line (action)
-Thaugrim (level 1): Stone Blood (action)
+Durnik Hearthguard (level 1): Rooted Line (action), Born to the Weight (feature)
+Thaugrim (level 1): Stone Blood (action), Born to the Weight (feature)
 Tirza (level 1): Quick Study (action)
 Ragde (level 1): Push Through (action)

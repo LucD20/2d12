@@ -117,10 +117,11 @@
    "traits": [
     "power",
     "strike",
+    "auditory",
     "scoundrel"
    ],
    "distance": "5 sq.",
-   "target": "One creature that can hear you",
+   "target": "One creature",
    "body": [
     {
      "label": "Attack",
@@ -374,10 +375,11 @@
    "frequency": "Round",
    "cost": "2R",
    "traits": [
+    "auditory",
     "scoundrel"
    ],
    "distance": "5 sq.",
-   "target": "One enemy that can hear you",
+   "target": "One enemy",
    "body": [
     {
      "label": "Interrupt",
