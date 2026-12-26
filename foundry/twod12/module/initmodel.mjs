@@ -1,31 +1,33 @@
-// v0.0.310 (Lucas's design, the "FAB · GM window" mockup): the Initiative windows' pure model. No Foundry here: initwindow.mjs builds the
-// creatures from the combatants and draws what this returns; the tests load it.
+// v0.0.310 (Lucas's design); rebuilt in v0.1.12 as the short list (foundry/mockups/init-window, design A): the Initiative windows' pure model. No
+// Foundry here: initwindow.mjs builds the creatures from the combatants, initview.mjs draws them, initmap.mjs marks them on the map; the tests load it.
 //
-// A creature: { id, name (no build), img, actorId, pc, npc, ally (a Friendly NPC), owner (the player's name or ""), disp (token disposition),
-//   hidden, mods: { body, mind, appeal, instinct }, rolled (its initiative or null), rolledAttr, rolledBy, dying,
-//   fx: { boons, banes, fav, doom, favBy, doomBy, exh, chips: [text] } (its effects, which fill the row by themselves),
-//   set: { who: "gm" | "wait", attr, fav, doom, boons, banes, side, last } (the GM's settings: the combatant flag twod12.init) }.
-// call: { attr } (the Attribute the GM calls: Instinct by default). ui: { closed: { side }, open: { stackKey }, moving: { id } }.
+// A creature: { id, name ("Goblin Sneak 3"), root ("Goblin Sneak"), num ("3", or "" when no other shares its name), base (its actor's name), img, actorId, pc,
+//   npc, ally (a Friendly NPC), owner (the player's name or ""), disp (token disposition), hidden, nameHidden (a player who may not read its name), seen
+//   (false: a player whose map doesn't show it), x, y, size (in squares; x null off this scene), mods: { body, mind, appeal, instinct }, rolled (its
+//   initiative or null), rolledAttr, rolledBy, dying, role, minion (its kind, or ""),
+//   fx: { boons, banes, fav, doom, favBy, doomBy, exh, chips: [text] } (its effects, which are in the roll by themselves),
+//   set: { who: "gm" | "wait", attr, fav, doom, boons, banes, side, last, sqId, sqOrder, num } (the GM's settings: the combatant flag twod12.init) }.
+// call: { attr } (the Attribute the GM calls: Instinct by default). ui: { sel (the creature whose settings are open), scope: "one" | "all", shut: { side } }.
+// A unit: the creatures that make one roll and have one place: a squad (its members in their order) or a creature alone.
 
 import { minionGroupOf, MINION_SQUAD } from "./roundrules.mjs";   // v0.0.440: the Minions' squads (pure)
 
 export const ATTRS = ["body", "mind", "appeal", "instinct"];
 export const ATTR_NAMES = { body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct" };
-export const ATTR_COLORS = { body: "#8f1d1d", mind: "#1f4a8f", appeal: "#7a5a00", instinct: "#1d6338" };
 /** The sides, in their order (Fourth: one the GM makes by moving a creature). */
 export const SIDES = [
-  { key: "friendly", name: "Heroes", tag: "Friendly · wins ties", bg: "#dfe7f1", disp: 1 },
-  { key: "hostile", name: "Enemies", tag: "Hostile", bg: "#f1dfdb", disp: -1 },
-  { key: "neutral", name: "Third side", tag: "Neutral", bg: "#e9e4d3", disp: 0 },
-  { key: "fourth", name: "Fourth side", tag: "moved by the GM", bg: "#e4e0ea", disp: -3 }
+  { key: "friendly", name: "Heroes", disp: 1 },
+  { key: "hostile", name: "Enemies", disp: -1 },
+  { key: "neutral", name: "Third side", disp: 0 },
+  { key: "fourth", name: "Fourth side", disp: -3 }
 ];
 const SIDE_BY = Object.fromEntries(SIDES.map(s => [s.key, s]));
 /** The number the turn order sorts sides by (combat.mjs zipper: higher first on a tie); Secret counts as Hostile. */
 export const sideDisp = key => SIDE_BY[key]?.disp ?? -1;
-export const STACK_OVER = 5;   // stacks only with MORE than 5 enemies
 
-const sgn = n => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
-const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+export const sgn = n => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
+export const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+export const and = xs => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 
 /** The side of a creature: the GM's move, else its token's disposition (Secret and anything below Hostile count as Hostile). */
 export function sideOf(cr) {
@@ -40,8 +42,6 @@ export const whoOf = cr => (cr?.set?.who === "gm" || cr?.set?.who === "wait" ? c
 export const attrOf = (cr, call) => (ATTRS.includes(cr?.set?.attr) ? cr.set.attr : (ATTRS.includes(call?.attr) ? call.attr : "instinct"));
 export const isRolled = cr => cr?.rolled !== null && cr?.rolled !== undefined;
 export const goesLast = cr => !!cr?.set?.last;
-/** Anything the GM changed from a plain roll (the orange row): its own Check, Favored, Doomed, Boons, Banes. Effects are not the GM's. */
-export const changedOf = (cr, call) => !isRolled(cr) && ((ATTRS.includes(cr?.set?.attr) && cr.set.attr !== (call?.attr ?? "instinct")) || !!cr?.set?.fav || !!cr?.set?.doom || (Number(cr?.set?.boons) || 0) > 0 || (Number(cr?.set?.banes) || 0) > 0);
 /** What the roll is: the effects' and the GM's together. Favored and Doomed both: a normal roll (performCheck cancels them). */
 export function rollOf(cr, call) {
   const fx = cr?.fx ?? {}, set = cr?.set ?? {}, attr = attrOf(cr, call);
@@ -49,42 +49,17 @@ export function rollOf(cr, call) {
   return { attr, mod: Number(cr?.mods?.[attr]) || 0, boons, banes, manualBoons: Number(set.boons) || 0, manualBanes: Number(set.banes) || 0,
     favored: !!(fx.fav || set.fav), doomed: !!(fx.doom || set.doom), adj: -(Number(fx.exh) || 0), adjLabel: fx.exh ? `Exhausted ${fx.exh}` : "" };
 }
-/** Enemies: everyone not on the Heroes side (the Third and Fourth sides too). */
-export const enemyCount = list => (list ?? []).filter(c => sideOf(c) !== "friendly").length;
-export const stacking = list => enemyCount(list) > STACK_OVER;
-/** The stack a creature belongs to (identical NPCs: the same base actor, the same side, not Heroes), or "". */
-export function stackKeyOf(cr, list) {
-  if (!cr?.npc || !cr.actorId || !stacking(list)) return "";
-  const side = sideOf(cr);
-  if (side === "friendly") return "";
-  const k = `${side}|${cr.actorId}`;
-  return (list ?? []).filter(x => x.npc && x.actorId === cr.actorId && sideOf(x) === side).length > 1 ? k : "";
-}
-/** The base name of a stack ("Goblin Minion 3" -> "Goblin Minion"; the actor's name when the model has it). */
-export const baseName = cr => cr?.base || String(cr?.name ?? "").replace(/\s+\d+$/, "");
-
 /** The turn order of the creatures that go last: the tie rule (the higher Attribute Modifier for the called Check, then the Friendly side). */
 export function lastOrder(list, call) {
   return [...(list ?? [])].sort((a, b) => ((Number(b.mods?.[attrOf(b, call)]) || 0) - (Number(a.mods?.[attrOf(a, call)]) || 0)) || (sideDisp(sideOf(b)) - sideDisp(sideOf(a))));
 }
 
-/** Role display label for NPCs. */
-const ROLE_LABELS = { minion: "Minion", grunt: "Grunt", standard: "Standard", elite: "Elite" };
-const shortMemberName = (name, base) => {
-  const s = String(name ?? "").trim(), b = String(base ?? "").trim();
-  if (b && s.startsWith(b) && s.length > b.length) {
-    const tail = s.slice(b.length).trim();
-    if (/^\d+$/.test(tail)) return `#${tail}`;
-    if (tail) return tail;
-  }
-  return s;
-};
-
 /**
  * Pure (v0.0.489): resolve Initiative squads across all creatures.
  * - Explicit `set.sqId === "solo"`: always solo (even Minions).
- * - Explicit `set.sqId` (non-empty, not "solo"): grouped by `side|sqId` (kept as squad if >= 2 members).
+ * - Explicit `set.sqId` (non-empty, not "solo"): grouped by `side|sqId`, those that rolled apart from those that didn't (kept as squad if >= 2 members).
  * - Rolled legacy squad (`set.squad` = leaderId): grouped with leader if >= 2 members.
+ * - v0.1.12: a squad's members come in their order (`set.sqOrder`, which combat.mjs zipper reads too); the first one's settings are the roll's.
  * - Default (no `sqId`, unrolled, `c.minion`): auto-grouped via `minionGroupOf` (book's even split, kept as squad if >= 2 members).
  */
 export function resolveSquads(list) {
@@ -98,7 +73,7 @@ export function resolveSquads(list) {
     if (!sqId) continue;
     explicitIds.add(c.id);
     if (sqId === "solo") continue;
-    add(`${sideOf(c)}|${sqId}`, c);
+    add(`${sideOf(c)}|${sqId}${isRolled(c) ? "|rolled" : ""}`, c);
   }
 
   // 2. Already-rolled legacy squads (followers carry set.squad = leaderId)
@@ -132,7 +107,7 @@ export function resolveSquads(list) {
   // Only groups with >= 2 members are actual squads
   for (const [key, ms] of [...byKey.entries()]) {
     if (ms.length < 2) byKey.delete(key);
-    else for (const m of ms) ofId.set(m.id, key);
+    else { byKey.set(key, ms.map((m, i) => [m, i]).sort((a, b) => ((Number(a[0].set?.sqOrder) || 0) - (Number(b[0].set?.sqOrder) || 0)) || a[1] - b[1]).map(x => x[0])); for (const m of ms) ofId.set(m.id, key); }
   }
   return { byKey, ofId };
 }
@@ -143,180 +118,6 @@ export function squadGroupsForRoll(list) {
   const out = {};
   for (const ms of byKey.values()) if (ms.length >= 2) out[ms[0].id] = ms.map(x => x.id);
   return out;
-}
-
-/** Pure: describe a squad (title + soft book-rule warnings if more than MINION_SQUAD (2 since the Bestiary's rebuild), mixed creatures, or non-Minions). */
-export function squadMeta(ms, index) {
-  const bases = [...new Set(ms.map(baseName))];
-  const allMinions = ms.every(m => !!m.minion || m.role === "minion");
-  const title = bases.length === 1 ? `${bases[0]} · Squad ${index}` : `Mixed Squad ${index}`;
-  const warns = [];
-  if (ms.length > MINION_SQUAD) warns.push(`${ms.length} in squad (book: ≤${MINION_SQUAD})`);   // the Bestiary's rebuild (2026-11-25): squads of 2
-  if (bases.length > 1) warns.push("mixed creatures");
-  if (!allMinions) warns.push("non-Minion");
-  return { title, bases, allMinions, warns };
-}
-
-/* ---------------------------------------------------------------- the GM window */
-
-/** One row: a creature, a stack (several members, opts.stack), a squad card (opts.isSquad), or a stack member (opts.member). */
-export function rowView(ms, call, opts = {}) {
-  const r = ms[0], same = f => ms.every(x => f(x) === f(r));
-  const rolled = ms.every(isRolled), last = ms.every(goesLast);
-  const attr = same(x => attrOf(x, call)) ? attrOf(r, call) : "";
-  const overridden = ms.some(x => ATTRS.includes(x.set?.attr) && x.set.attr !== call.attr);
-  const who = same(whoOf) ? whoOf(r) : "mixed";
-  const fav = ms.every(x => x.set?.fav || x.fx?.fav), doom = ms.every(x => x.set?.doom || x.fx?.doom);
-  const favFx = ms.every(x => x.fx?.fav), doomFx = ms.every(x => x.fx?.doom);
-  const total = (x, k) => (Number(x.fx?.[k]) || 0) + (Number(x.set?.[k]) || 0);
-  const boons = same(x => total(x, "boons")) ? total(r, "boons") : "·", banes = same(x => total(x, "banes")) ? total(r, "banes") : "·";
-  const manB = ms.some(x => (Number(x.set?.boons) || 0) > 0), manN = ms.some(x => (Number(x.set?.banes) || 0) > 0);
-  const changed = !rolled && ms.some(x => changedOf(x, call));
-  const chips = [];
-  for (const x of ms) for (const t of [...(x.fx?.chips ?? []), ...(x.dying ? [x.dying] : [])]) { const s = opts.stack || opts.isSquad ? `${t} (${String(x.name).match(/(\d+)$/)?.[1] ?? x.name})` : t; if (!chips.includes(s)) chips.push(s); }
-  const ownerTxt = r.pc ? `Player: ${r.owner || "?"}` : (r.ally ? "GM · ally" : "GM");
-  const waiting = !rolled && who === "wait";
-  return {
-    ids: ms.map(x => x.id), id: opts.isSquad ? `sq:${opts.sqKey}` : opts.stack ? `stack:${opts.stack}` : r.id,
-    name: opts.isSquad ? opts.sqTitle : opts.stack ? baseName(r) : r.name, img: r.img, pc: !!r.pc,
-    roleLabel: !opts.isSquad && !opts.stack && r.role ? (ROLE_LABELS[r.role] ?? "") : "",
-    member: !!opts.member, stack: opts.stack || "", stackN: ms.length, expanded: !!opts.expanded, stackLabel: `×${ms.length} ${opts.expanded ? "▴ hide each" : "▾ show each"}`,
-    owner: ownerTxt, chips, last, moving: !!opts.moving, side: sideOf(r),
-    rolled, result: rolled ? r.rolled : null, rolledWith: `with ${ATTR_NAMES[r.rolledAttr] ?? ATTR_NAMES[attrOf(r, call)]}`, rolledBy: r.rolledBy && r.rolledBy !== "GM" ? `by ${r.rolledBy}` : "",
-    who, waitLabel: r.pc ? (r.owner || "Player") : "Wait", liveNote: r.pc && waiting ? (changed ? `Waiting · your settings go to ${r.owner || "the player"}` : `Waiting for ${r.owner || "the player"}'s roll`) : "",
-    attr, attrMixed: !attr, overridden, mods: Object.fromEntries(ATTRS.map(a => [a, sgn(Number(r.mods?.[a]) || 0)])),
-    fav, doom, favFx, doomFx, both: fav && doom, favBy: (r.fx?.favBy ?? []).join(", "), doomBy: (r.fx?.doomBy ?? []).join(", "),
-    boons, banes, boonsOn: boons !== 0, banesOn: banes !== 0, manB, manN,
-    squad: !rolled && opts.squad ? { n: opts.squad.n, of: opts.squad.of, next: opts.squad.next ?? ((opts.squad.n % opts.squad.of) + 1), ids: Object.keys(opts.squad.groups ?? {}) } : null,
-    // v0.0.489: Squad Card & solo squad-picker metadata
-    isSquad: !!opts.isSquad, sqKey: opts.sqKey || "", sqIndex: opts.sqIndex || 0, sqWarns: opts.sqWarns ?? [],
-    sqMembers: opts.sqMembers ?? [], sqExpanded: !!opts.sqExpanded, sqAddable: opts.sqAddable ?? [], sqPopOpen: !!opts.sqPopOpen,
-    canSquad: !!opts.canSquad, checked: !!opts.checked, sqJoinTargets: opts.sqJoinTargets ?? [], sqPairTargets: opts.sqPairTargets ?? [],
-    tint: changed ? "changed" : (rolled || waiting ? "quiet" : "plain")
-  };
-}
-
-/** The whole GM window. */
-export function gmModel(list, call, ui = {}, opts = {}) {
-  list = list ?? []; call = { attr: ATTRS.includes(call?.attr) ? call.attr : "instinct" };
-  const st = stacking(list), closed = ui.closed ?? {}, open = ui.open ?? {}, moving = ui.moving ?? {};
-  const sqOpen = ui.sqOpen ?? {}, sel = ui.sel ?? {}, pop = String(ui.pop ?? "");
-  const sqRes = resolveSquads(list);
-  const sqTitles = new Map();
-
-  const sides = SIDES.map(def => {
-    const inSide = list.filter(c => sideOf(c) === def.key), rows = [], done = new Set();
-    const isEnemySide = def.key !== "friendly";
-    // Collect squads on this side (in order of first member appearance)
-    const sideSqKeys = [], seenSq = new Set();
-    for (const c of inSide) {
-      const sk = sqRes.ofId.get(c.id);
-      if (sk && !seenSq.has(sk)) { seenSq.add(sk); sideSqKeys.push(sk); }
-    }
-    const sideSquads = sideSqKeys.map((sk, i) => {
-      const ms = sqRes.byKey.get(sk);
-      const meta = squadMeta(ms, i + 1);
-      sqTitles.set(sk, meta.title);
-      return { sk, index: i + 1, ms, meta };
-    });
-    const soloUnrolled = inSide.filter(c => !isRolled(c) && !goesLast(c) && !sqRes.ofId.has(c.id));
-    const unrolledSquads = sideSquads.filter(x => !x.ms.every(isRolled));
-
-    // 1. Squad Cards first (if any)
-    for (const { sk, index, ms, meta } of sideSquads) {
-      const sqMembers = ms.map((m, idx) => ({
-        id: m.id, name: m.name, shortName: shortMemberName(m.name, meta.bases.length === 1 ? meta.bases[0] : baseName(m)),
-        img: m.img, roleLabel: m.role ? (ROLE_LABELS[m.role] ?? "") : "", leader: idx === 0,
-        chips: [...(m.fx?.chips ?? []), ...(m.dying ? [m.dying] : [])]
-      }));
-      const sqAddable = soloUnrolled.map(c => ({ id: c.id, name: c.name, roleLabel: c.role ? (ROLE_LABELS[c.role] ?? "") : "" }));
-      rows.push(rowView(ms, call, {
-        isSquad: true, sqKey: sk, sqTitle: meta.title, sqIndex: index, sqWarns: meta.warns,
-        sqMembers, sqExpanded: !!sqOpen[sk], sqAddable, sqPopOpen: pop === `add:${sk}`,
-        moving: !!moving[`sq:${sk}`]
-      }));
-    }
-
-    // 2. Remaining creatures (stacks or solo rows)
-    const nonSquad = inSide.filter(c => !sqRes.ofId.has(c.id));
-    for (const c of nonSquad) {
-      const k = stackKeyOf(c, list);
-      if (k) {
-        if (done.has(k)) continue;
-        done.add(k);
-        const ms = nonSquad.filter(x => stackKeyOf(x, list) === k), ex = !!open[k];
-        rows.push(rowView(ms, call, { stack: k, expanded: ex, moving: !!moving[`stack:${k}`] }));
-        if (ex) ms.forEach(m => rows.push(rowView([m], call, {
-          member: true, moving: !!moving[m.id],
-          canSquad: isEnemySide && !isRolled(m) && !goesLast(m), checked: !!sel[m.id], sqPopOpen: pop === `solo:${m.id}`,
-          sqJoinTargets: unrolledSquads.map(x => ({ sk: x.sk, index: x.index, n: x.ms.length, label: x.meta.title })),
-          sqPairTargets: soloUnrolled.filter(o => o.id !== m.id).map(o => ({ id: o.id, name: o.name }))
-        })));
-      } else {
-        rows.push(rowView([c], call, {
-          moving: !!moving[c.id],
-          canSquad: isEnemySide && !isRolled(c) && !goesLast(c), checked: !!sel[c.id], sqPopOpen: pop === `solo:${c.id}`,
-          sqJoinTargets: unrolledSquads.map(x => ({ sk: x.sk, index: x.index, n: x.ms.length, label: x.meta.title })),
-          sqPairTargets: soloUnrolled.filter(o => o.id !== c.id).map(o => ({ id: o.id, name: o.name }))
-        }));
-      }
-    }
-
-    const selectedIds = isEnemySide ? soloUnrolled.filter(c => sel[c.id]).map(c => c.id) : [];
-    const hasSquadTools = isEnemySide && inSide.some(c => !isRolled(c) && !goesLast(c)) && (sideSquads.length > 0 || soloUnrolled.length >= 2);
-    return {
-      ...def, open: !closed[def.key], caret: closed[def.key] ? "▸" : "▾",
-      count: sideSquads.length ? `${plural(inSide.length, "creature")} · ${plural(sideSquads.length, "squad")}` : plural(inSide.length, "creature"),
-      hasSquadTools, squadCount: sideSquads.length, hasMinions: inSide.some(c => c.minion && !isRolled(c) && !goesLast(c)),
-      selectedIds, rows
-    };
-  }).filter(s => s.rows.length);
-
-  // The footer
-  const nameOf = c => `${c.name}${ATTRS.includes(c.set?.attr) && c.set.attr !== call.attr ? ` (${ATTR_NAMES[c.set.attr]})` : ""}`;
-  const listOf = xs => {
-    const out = [], seen = new Set();
-    for (const c of xs) {
-      const sk = sqRes.ofId.get(c.id);
-      if (sk) {
-        if (seen.has(`sq:${sk}`)) continue;
-        seen.add(`sq:${sk}`);
-        const n = xs.filter(x => sqRes.ofId.get(x.id) === sk).length;
-        out.push(`${sqTitles.get(sk) ?? baseName(c)} (×${n})`);
-        continue;
-      }
-      const k = stackKeyOf(c, list);
-      if (k) { if (seen.has(k)) continue; seen.add(k); out.push(`${baseName(c)} ×${xs.filter(x => stackKeyOf(x, list) === k).length}`); }
-      else out.push(nameOf(c));
-    }
-    return out.length ? out.join(", ") : "nobody";
-  };
-  const pend = list.filter(c => !isRolled(c) && !goesLast(c));
-  const rolling = pend.filter(c => whoOf(c) === "gm"), playerWait = pend.filter(c => whoOf(c) === "wait" && c.pc), npcWait = pend.filter(c => whoOf(c) === "wait" && !c.pc);
-  // Count actual rolls: each squad rolls once!
-  const rollUnits = (() => {
-    let n = 0; const seen = new Set();
-    for (const c of rolling) {
-      const sk = sqRes.ofId.get(c.id);
-      if (sk) { if (seen.has(sk)) continue; seen.add(sk); }
-      n++;
-    }
-    return n;
-  })();
-  const players = [...new Set(list.filter(c => c.pc).map(c => c.owner || "?"))];
-  const pState = p => { const mine = list.filter(c => c.pc && (c.owner || "?") === p); return mine.every(c => isRolled(c) || goesLast(c)) ? "rolled" : mine.some(c => !isRolled(c) && !goesLast(c) && whoOf(c) === "wait") ? "waiting" : "GM rolls"; };
-  const pending = new Set(playerWait.map(c => c.owner || "?")).size;
-  const totalSquads = sqRes.byKey.size;
-  return {
-    attr: call.attr, sub: `${ATTR_NAMES[call.attr]} Check · ${plural(list.length, "creature")} · ${totalSquads ? `${plural(totalSquads, "squad")} · ` : ""}${plural(sides.length, "side")} · ties: higher Modifier, then Friendly`,
-    attrBtns: ATTRS.map(a => ({ key: a, label: ATTR_NAMES[a], on: a === call.attr, color: ATTR_COLORS[a] })),
-    playersLine: `${opts.playersOpen === false ? "Not opened for the players (setting): they roll from their portraits" : "Open for the players too"}${players.length ? `: ${players.map(p => `${p} (${pState(p)})`).join(" · ")}` : ": no player creatures"} · ${st ? "stacks on: more than 5 enemies" : "no stacks: 5 enemies or fewer"}`,
-    stacking: st, sides, hasOpenPop: !!pop,
-    sumRoll: listOf(rolling), sumPlayer: listOf(playerWait), sumWait: listOf(npcWait),
-    sumKept: list.filter(isRolled).map(c => `${c.name} ${c.rolled}`).join(", ") || "nobody", sumLast: list.filter(goesLast).map(c => c.name).join(", ") || "nobody",
-    rollIds: rolling.map(c => c.id), rollN: rollUnits, pending,
-    rollLabel: `Roll ${rollUnits}${pending ? ` · ${plural(pending, "player")} pending` : ""}`
-  };
 }
 
 /** The settings a click changes, for these creatures: { id: { ...set } } (the combatant flag twod12.init, whole). */
@@ -335,172 +136,210 @@ export function applyClick(ms, call, act, value) {
     else if (act === "side") put(x, { side: SIDE_BY[value] ? value : "", ...(s.sqId && s.sqId !== "solo" ? { sqId: "solo" } : {}) });
     else if (act === "last") put(x, { last: !ms.every(goesLast) });
     else if (act === "gmAll") { if (!isRolled(x)) put(x, { who: "gm" }); }
-    else if (act === "squad") put(x, { group: Math.max(1, Math.trunc(Number(value)) || 1) });   // v0.0.440: legacy Minion squad click
   }
   return out;
 }
 
-/** v0.0.453 (playtest 6): legacy helper kept for tests (t283). */
-export function squadMove(all, id, value, groups = {}) {
-  const out = {};
-  for (const x of all ?? []) {
-    if (!(x.id in groups)) continue;
-    out[x.id] = { ...(x.set ?? {}), group: x.id === id ? Math.max(1, Math.trunc(Number(value)) || 1) : groups[x.id] };
-  }
-  return out;
+
+/* ---------------------------------------------------------------- units, names, what to say about them */
+
+/** The squads, each in its members' order. */
+export const squadsOf = list => [...resolveSquads(list).byKey.values()];
+/** What makes one roll and has one place, in the list's order. */
+export function unitsOf(list) {
+  const sq = new Map(squadsOf(list).flatMap(ms => ms.map(m => [m.id, ms]))), seen = new Set();
+  return (list ?? []).map(c => sq.get(c.id) ?? [c]).filter(u => !seen.has(u[0].id) && seen.add(u[0].id));
 }
-
-/* ---- v0.0.489: intuitive Squad mutations (pure, return { id: nextSet }) ---- */
-const copyRollCfg = (set, leader) => ({
-  ...set,
-  ...(leader?.set?.who ? { who: leader.set.who } : {}),
-  ...(leader?.set?.attr !== undefined ? { attr: leader.set.attr } : {}),
-  ...(leader?.set?.fav !== undefined ? { fav: leader.set.fav } : {}),
-  ...(leader?.set?.doom !== undefined ? { doom: leader.set.doom } : {}),
-  ...(leader?.set?.boons !== undefined ? { boons: leader.set.boons } : {}),
-  ...(leader?.set?.banes !== undefined ? { banes: leader.set.banes } : {})
-});
-
-/** Snapshot current resolved squads on `side` into explicit `sqId`s so edits never scramble untouched auto-squads, then normalize singletons to "solo". */
-function mutateSideSquads(all, side, mutate) {
-  const inSide = (all ?? []).filter(c => sideOf(c) === side && !isRolled(c));
-  const res = resolveSquads(inSide);
-  const sqMap = new Map(); // id -> explicit sqId ("solo" or "s1", "s2"...)
-  const keyToId = new Map();
-  let nextN = 1;
-  for (const c of inSide) {
-    const k = res.ofId.get(c.id);
-    if (!k) { sqMap.set(c.id, "solo"); continue; }
-    if (!keyToId.has(k)) keyToId.set(k, `s${nextN++}`);
-    sqMap.set(c.id, keyToId.get(k));
-  }
-  const leaderBySq = new Map();
-  for (const [k, ms] of res.byKey) leaderBySq.set(keyToId.get(k), ms[0]);
-
-  const targetSq = mutate({ sqMap, keyToId, nextId: () => `s${nextN++}`, leaderBySq, inSide });
-
-  // Clean up any squad that dropped below 2 members
-  const counts = new Map();
-  for (const v of sqMap.values()) if (v && v !== "solo") counts.set(v, (counts.get(v) ?? 0) + 1);
-  for (const [id, v] of sqMap) if (v !== "solo" && (counts.get(v) ?? 0) < 2) sqMap.set(id, "solo");
-
-  const out = {};
-  for (const c of inSide) {
-    const v = sqMap.get(c.id) ?? "solo";
-    let next = { ...(c.set ?? {}), sqId: v };
-    if (targetSq && v === targetSq.id && targetSq.leader && targetSq.moved.has(c.id)) next = copyRollCfg(next, targetSq.leader);
-    out[c.id] = next;
-  }
-  return out;
-}
-
-/** Add `ids` into an existing resolved squad key (`sqKey`). */
-export function squadJoin(all, ids, sqKey) {
-  const idSet = new Set(ids ?? []);
-  const first = (all ?? []).find(c => idSet.has(c.id));
-  if (!first) return {};
-  return mutateSideSquads(all, sideOf(first), ({ sqMap, keyToId, leaderBySq }) => {
-    const dest = keyToId.get(sqKey);
-    if (!dest) return null;
-    for (const id of idSet) if (sqMap.has(id)) sqMap.set(id, dest);
-    return { id: dest, leader: leaderBySq.get(dest), moved: idSet };
-  });
-}
-
-/** Create a new squad containing `ids` (all on the same side as `ids[0]`). */
-export function squadCreate(all, ids) {
-  const list = [...new Set(ids ?? [])];
-  if (list.length < 2) return {};
-  const first = (all ?? []).find(c => c.id === list[0]);
-  if (!first) return {};
-  const idSet = new Set(list);
-  return mutateSideSquads(all, sideOf(first), ({ sqMap, nextId }) => {
-    const dest = nextId();
-    for (const id of idSet) if (sqMap.has(id)) sqMap.set(id, dest);
-    return { id: dest, leader: first, moved: idSet };
-  });
-}
-
-/** Remove `ids` from whatever squad they belong to (set them Solo). */
-export function squadRemove(all, ids) {
-  const idSet = new Set(ids ?? []);
-  const first = (all ?? []).find(c => idSet.has(c.id));
-  if (!first) return {};
-  return mutateSideSquads(all, sideOf(first), ({ sqMap }) => {
-    for (const id of idSet) if (sqMap.has(id)) sqMap.set(id, "solo");
-    return null;
-  });
-}
-
-/** Dissolve an entire resolved squad (`sqKey`) back to Solo. */
-export function squadDissolve(all, sqKey) {
-  const side = String(sqKey ?? "").split("|")[0];
-  if (!side) return {};
-  return mutateSideSquads(all, side, ({ sqMap, keyToId }) => {
-    const dest = keyToId.get(sqKey);
-    if (!dest) return null;
-    for (const [id, v] of sqMap) if (v === dest) sqMap.set(id, "solo");
-    return null;
-  });
-}
-
-/** Reset `side` to automatic Minion squads (explicitly writes sqId: "" and group: 0 so Foundry's updateEmbeddedDocuments deep-merge clears "solo"). */
-export function squadAutoMinions(all, side) {
-  const out = {};
-  for (const c of (all ?? []).filter(x => sideOf(x) === side && !isRolled(x) && !goesLast(x))) {
-    out[c.id] = { ...(c.set ?? {}), sqId: "", group: 0 };
-  }
-  return out;
-}
-
-/** Ungroup all unrolled creatures on `side` to Solo. */
-export function squadUngroupSide(all, side) {
-  const out = {};
-  for (const c of (all ?? []).filter(x => sideOf(x) === side && !isRolled(x) && !goesLast(x))) {
-    out[c.id] = { ...(c.set ?? {}), sqId: "solo", group: 0 };
-  }
-  return out;
-}
-
-/* ---------------------------------------------------------------- the players' window */
+export const unitOf = (list, id) => unitsOf(list).find(u => u.some(c => c.id === id)) ?? [];
+/** The creatures alike that a setting can also go to: the same creature, on the same side, still to roll. */
+export const alike = (list, c) => list.filter(x => x.actorId === c.actorId && x.base === c.base && sideOf(x) === sideOf(c) && !isRolled(x) && !goesLast(x));
 
 /**
- * One player's window. me: the player's name (the owner the creatures carry); opts: { npcMode: "visible" | "afterStart", started }.
- * Their creatures (a card each, read-only), the other Heroes with a status, and the other sides: NPCs by name with "rolled" / "waiting" only,
- * never the number; hidden creatures are never listed; stacks as "<name> ×N" (never expanded).
+ * Pure (v0.1.12): the numbers of creatures that share a name, by id. items: [{ id, root, own (the number it has already: kept from before, or typed in its
+ * name; "" for none) }] in the combat's order. A name nobody shares has none. An own number is kept unless one before it has the same; the others take the
+ * lowest free ones.
  */
-export function playerModel(list, call, me, opts = {}) {
-  list = (list ?? []).filter(c => !c.hidden); call = { attr: ATTRS.includes(call?.attr) ? call.attr : "instinct" };
-  const status = c => (isRolled(c) ? "rolled" : goesLast(c) ? "goes last" : whoOf(c) === "gm" ? "the GM rolls" : "waiting");
-  const fromGm = c => {
-    const s = c.set ?? {}, out = [];
-    if (ATTRS.includes(s.attr) && s.attr !== call.attr) out.push(`${ATTR_NAMES[s.attr]} Check · from the GM`);
-    if (s.fav) out.push("Favored · from the GM");
-    if (s.doom) out.push("Doomed · from the GM");
-    if (Number(s.boons) > 0) out.push(`${plural(Number(s.boons), "Boon")} · from the GM`);
-    if (Number(s.banes) > 0) out.push(`${plural(Number(s.banes), "Bane")} · from the GM`);
-    return out;
-  };
-  const mine = list.filter(c => (typeof c.mine === "boolean" ? c.mine : (c.pc && c.owner === me)));   // c.mine: the player owns it (initwindow.mjs)
-  const yours = mine.map(c => {
-    const a = attrOf(c, call), gm = fromGm(c);
-    return { id: c.id, name: c.name, img: c.img, check: `${ATTR_NAMES[a]} ${sgn(Number(c.mods?.[a]) || 0)}`, attr: a, gmChips: gm, fxChips: [...(c.fx?.chips ?? []), ...(c.dying ? [c.dying] : [])],
-      rolled: isRolled(c), result: isRolled(c) ? c.rolled : null, gmRolls: !isRolled(c) && whoOf(c) === "gm", last: goesLast(c), canRoll: !isRolled(c) && !goesLast(c) && whoOf(c) === "wait",
-      note: gm.length ? "The GM set your Check and Boons. Your own effects are already in the roll." : "Your own effects are already in the roll." };
-  });
-  const heroes = list.filter(c => sideOf(c) === "friendly" && !mine.includes(c)).map(c => ({ name: c.name, img: c.img, status: status(c) }));
-  const others = SIDES.filter(s => s.key !== "friendly").map(def => {
-    const inSide = list.filter(c => sideOf(c) === def.key);
-    if (!inSide.length) return null;
-    const hold = opts.npcMode === "afterStart" && !opts.started;
-    const items = [], seen = new Set();
-    for (const c of inSide) {
-      if (hold) break;
-      const k = stackKeyOf(c, list);
-      if (k) { if (seen.has(k)) continue; seen.add(k); const ms = inSide.filter(x => stackKeyOf(x, list) === k); items.push({ name: `${baseName(c)} ×${ms.length}`, img: c.img, status: ms.every(isRolled) ? "rolled" : "waiting" }); }
-      else items.push({ name: c.name, img: c.img, status: isRolled(c) ? "rolled" : "waiting" });
+export function numbersOf(items) {
+  const by = new Map(), out = {};
+  for (const x of items ?? []) if (x.root) by.set(x.root, [...(by.get(x.root) ?? []), x]);
+  for (const xs of by.values()) {
+    if (xs.length < 2) continue;
+    const used = new Set(), left = [];
+    for (const x of xs) { const n = Number(x.own) || 0; if (n > 0 && !used.has(n)) { used.add(n); out[x.id] = String(n); } else left.push(x); }
+    let n = 1; for (const x of left) { while (used.has(n)) n++; used.add(n); out[x.id] = String(n); }
+  }
+  return out;
+}
+const rootOf = c => c.root ?? c.name;
+/** A unit's name: { root, nums: [{ id, n }] } or, for a squad of different names, { names: [{ id, n }] }. */
+export function nameOf(ms) {
+  const one = ms.every(m => rootOf(m) === rootOf(ms[0])) && (ms.length < 2 || ms.every(m => m.num));
+  return one ? { root: rootOf(ms[0]), nums: ms.filter(m => m.num).map(m => ({ id: m.id, n: m.num })) } : { names: ms.map(m => ({ id: m.id, n: m.name })) };
+}
+/** "Goblin Sneak 1 + 3", "Orc Warrior + Goblin Sneak 2", "Ogre Chieftain". */
+export const nameText = ms => { const n = nameOf(ms); return n.names ? n.names.map(x => x.n).join(" + ") : `${n.root}${n.nums.length ? ` ${n.nums.map(x => x.n).join(" + ")}` : ""}`; };
+
+/** Pure: what is unusual in a squad: { over (more members than the rule's MINION_SQUAD), mixed (two kinds), not: [its members that aren't Minions] }. */
+export const squadIssues = ms => (ms.length < 2 ? { over: false, mixed: false, not: [] } : { over: ms.length > MINION_SQUAD, mixed: ms.some(m => m.base !== ms[0].base), not: ms.filter(m => !m.minion && m.role !== "minion") });
+/** The same in sentences (without their period). */
+export function warnsOf(ms) {
+  const w = squadIssues(ms), out = [];
+  if (w.over) out.push(`${ms.length} in this squad: the rule is up to ${MINION_SQUAD}`);
+  if (w.mixed) out.push("Two kinds of creature in this squad");
+  if (w.not.length) out.push(`${and(w.not.map(m => m.name))} ${w.not.length > 1 ? "aren't Minions" : "isn't a Minion"}`);
+  return out;
+}
+/** Why a creature can't be in a squad, or "" (first: the squad's 1st member, when there is one). */
+export function cannot(c, first = null) {
+  if (sideOf(c) === "friendly") return `${c.name} is on the Heroes' side: squads are for the other sides`;
+  if (isRolled(c)) return `${c.name} already rolled (${c.rolled})`;
+  if (goesLast(c)) return `${c.name} goes last and doesn't roll`;
+  if (first && sideOf(first) !== sideOf(c)) return `${c.name} fights on another side`;
+  return "";
+}
+
+const ownerOf = c => c.owner || "Their player";
+export const ownCheck = (c, call) => !isRolled(c) && attrOf(c, call) !== call.attr;
+/** What differs from a plain roll, in words: [{ t, q (quiet: nothing to notice), w (a warning) }]. */
+export function marksOf(ms, call) {
+  const c = ms[0], r = rollOf(c, call), out = [], dying = ms.filter(m => m.dying).map(m => ({ t: m.dying }));
+  if (isRolled(c)) return [...dying, { t: c.rolledBy && c.rolledBy !== "GM" ? `${c.rolledBy} rolled` : "Rolled", q: 1 }];
+  if (goesLast(c)) return [...dying, { t: "Goes last" }];
+  if (r.favored && r.doomed) out.push({ t: "Favored and Doomed" }); else if (r.favored) out.push({ t: "Favored" }); else if (r.doomed) out.push({ t: "Doomed" });
+  if (r.boons) out.push({ t: count(r.boons, "Boon") });
+  if (r.banes) out.push({ t: count(r.banes, "Bane") });
+  for (const m of ms) for (const t of [...(m.fx?.chips ?? []), ...(m.dying ? [m.dying] : [])]) out.push({ t: ms.length > 1 ? `${m.num || m.name}: ${t}` : t });
+  if (c.pc) out.push(whoOf(c) === "gm" ? { t: "GM rolls" } : { t: `${ownerOf(c)} rolls`, q: 1 });
+  else if (whoOf(c) === "wait") out.push({ t: "Waits" });
+  if (c.hidden) out.push({ t: "Hidden", q: 1 });
+  const w = squadIssues(ms);
+  if (w.over) out.push({ t: `${ms.length} in squad`, w: 1 });
+  if (w.mixed) out.push({ t: "Mixed", w: 1 });
+  if (w.not.length) out.push({ t: "Not a Minion", w: 1 });
+  return out;
+}
+
+/** Who rolls when the GM presses Roll: units { mine, theirs (their players), wait (an NPC set to Wait) }, last: the creatures that go last, n: the GM's rolls,
+ *  ids: every creature the GM's roll covers. */
+export function planOf(list, call) {
+  const us = unitsOf(list).filter(u => !isRolled(u[0]) && !goesLast(u[0]));
+  const mine = us.filter(u => whoOf(u[0]) === "gm"), wait = us.filter(u => whoOf(u[0]) === "wait");
+  return { mine, theirs: wait.filter(u => u[0].pc), wait: wait.filter(u => !u[0].pc), last: (list ?? []).filter(c => goesLast(c) && !isRolled(c)), n: mine.length, ids: mine.flat().map(c => c.id), call };
+}
+/** The sentence on top of the GM's window: what will happen. */
+export function sayOf(list, call) {
+  const p = planOf(list, call), out = [], own = p.mine.filter(u => ownCheck(u[0], call)), by = {};
+  for (const u of own) (by[attrOf(u[0], call)] ??= []).push(nameText(u));
+  if (p.n) out.push(`You roll ${p.n === 1 ? "once" : `${p.n} times`}: ${[...(own.length < p.n ? [`${ATTR_NAMES[call.attr]} ${p.n - own.length === 1 ? "Check" : "Checks"}`] : []), ...Object.entries(by).map(([a, ns]) => `${ATTR_NAMES[a]} for ${ns.length > 3 ? `${ns.length} of them` : and(ns)}`)].join(", ")}.`);
+  if (p.theirs.length) out.push(p.theirs.length > 2 ? `${and([...new Set(p.theirs.map(u => ownerOf(u[0])))])} roll for their characters.` : `${p.theirs.map(u => `${ownerOf(u[0])} rolls for ${u[0].name}`).join(", ")}.`);
+  if (p.wait.length) out.push(`Left for later: ${and(p.wait.map(nameText))}.`);
+  if (p.last.length) out.push(`${and(p.last.map(c => c.name))} ${p.last.length > 1 ? "go" : "goes"} last.`);
+  return out.length ? out.join(" ") : (list ?? []).length ? "Everyone has rolled." : "No creature in this encounter.";
+}
+
+/* ---------------------------------------------------------------- squads: who pairs with whom, and what is written */
+
+const FAR = 1e5;
+const dist = (a, b) => (a.x == null || b.x == null ? FAR : Math.hypot(a.x + a.size / 2 - b.x - b.size / 2, a.y + a.size / 2 - b.y - b.size / 2));
+/** Pure: pairs of the same Minions, the pairs whose distances add up to the least (exact up to 14 of a kind, then the nearest two first); an odd one stays alone. */
+export function pairNearest(cs) {
+  const kinds = new Map(), out = [];
+  for (const c of cs) { const k = `${sideOf(c)}|${c.minion}`; kinds.set(k, [...(kinds.get(k) ?? []), c]); }
+  for (const xs of kinds.values()) {
+    if (xs.length > 14) {
+      const all = xs.flatMap((a, i) => xs.slice(i + 1).map(b => [a, b, dist(a, b)])).sort((p, q) => p[2] - q[2]), used = new Set();
+      for (const [a, b] of all) if (!used.has(a) && !used.has(b)) { used.add(a).add(b); out.push([a, b]); }
+      continue;
     }
-    return { key: def.key, name: def.name, bg: def.bg, hold, items };
-  }).filter(Boolean);
-  return { sub: `${ATTR_NAMES[call.attr]} Check, called by the GM`, yours, heroes, others };
+    const memo = new Map(), full = (1 << xs.length) - 1;
+    const best = (used, odd) => {
+      const key = used * 2 + (odd ? 1 : 0);
+      if (used === full) return { d: 0, ps: [] };
+      if (memo.has(key)) return memo.get(key);
+      let i = 0; while (used >> i & 1) i++;
+      let b = odd ? best(used | 1 << i, false) : { d: Infinity, ps: [] };
+      for (let j = i + 1; j < xs.length; j++) if (!(used >> j & 1)) { const r = best(used | 1 << i | 1 << j, odd), d = r.d + dist(xs[i], xs[j]); if (d < b.d) b = { d, ps: [[xs[i], xs[j]], ...r.ps] }; }
+      memo.set(key, b); return b;
+    };
+    out.push(...best(0, xs.length % 2 === 1).ps);
+  }
+  return out;
+}
+export const canPair = c => !!c.minion && !cannot(c);
+/** Auto-Squad: the nearest Minions in pairs, as arrays of ids. */
+export const autoSquads = list => pairNearest(list.filter(canPair)).map(p => p.map(c => c.id));
+/** The squads still to roll, as arrays of ids. */
+export const openSquads = list => squadsOf(list).filter(ms => !isRolled(ms[0])).map(ms => ms.map(m => m.id));
+const CFG = { who: "", attr: "", fav: false, doom: false, boons: 0, banes: 0 };
+/**
+ * Pure: what makes these the squads (sqs: arrays of ids, each in its order): { id: its whole twod12.init }. Every creature that can be in one is written, the
+ * others as alone; a squad's members take its 1st member's settings. only: a Set of ids, to touch no other.
+ */
+export function squadUpdates(list, sqs, only = null) {
+  const at = new Map(), taken = new Set(list.filter(c => cannot(c) || (only && !only.has(c.id))).map(c => c.set?.sqId)), out = {};
+  let n = 0;
+  for (const s of sqs) { if (s.length < 2) continue; do n++; while (taken.has(`s${n}`)); s.forEach((id, k) => at.set(id, { sqId: `s${n}`, sqOrder: k, first: s[0] })); }
+  for (const c of list) {
+    if (cannot(c) || (only && !only.has(c.id))) continue;
+    const a = at.get(c.id), f = a && a.first !== c.id ? list.find(x => x.id === a.first) : null;
+    out[c.id] = { ...(c.set ?? {}), sqId: a?.sqId ?? "solo", sqOrder: a?.sqOrder ?? 0, ...(f ? Object.fromEntries(Object.entries(CFG).map(([k, d]) => [k, f.set?.[k] ?? d])) : {}) };
+  }
+  return out;
+}
+/** Pure: what opening Initiative writes for the Minions whose squad nobody chose yet: the nearest in pairs. */
+export function firstSquads(list) {
+  const fresh = list.filter(c => canPair(c) && !c.set?.sqId);
+  return fresh.length ? squadUpdates(list, autoSquads(fresh), new Set(fresh.map(c => c.id))) : {};
+}
+
+/* ---------------------------------------------------------------- Build Squad: clicks on the map; nothing is written until Done */
+
+/** { sqs: [[ids]], open: the index of the squad waiting for a creature or -1, last: the one that was just filled, hist, msg, bad: the id it is about }.
+ *  open: a creature that starts a squad (Pick Partner); add: one whose squad takes another. */
+export function startBuild(list, { open = null, add = null } = {}) {
+  const b = { sqs: openSquads(list), open: -1, last: -1, hist: [], msg: "", bad: "" };
+  if (add) b.open = b.sqs.findIndex(s => s.includes(add));
+  if (open) { b.sqs.push([open]); b.open = b.sqs.length - 1; }
+  return b;
+}
+const keep = b => { b.hist.push(JSON.stringify([b.sqs, b.open, b.last])); b.msg = ""; b.bad = ""; };
+export function undoBuild(b) { const h = b.hist.pop(); if (h) [b.sqs, b.open, b.last] = JSON.parse(h); b.msg = ""; b.bad = ""; return b; }
+const drop = (b, i) => { b.sqs.splice(i, 1); for (const k of ["open", "last"]) b[k] = b[k] === i ? -1 : b[k] > i ? b[k] - 1 : b[k]; };
+const without = (s, id) => s.filter(x => x !== id);
+/** A click on a creature. more: with Shift, it joins the squad just filled. */
+export function clickBuild(b, list, id, more = false) {
+  const by = x => list.find(c => c.id === x), c = by(id);
+  if (!c) return b;
+  const at = b.sqs.findIndex(s => s.includes(id)), into = b.open >= 0 ? b.open : more && b.last >= 0 ? b.last : -1;
+  const why = cannot(c, into >= 0 ? by(b.sqs[into][0]) : null);
+  if (why) { b.msg = why; b.bad = id; return b; }
+  keep(b);
+  if (into >= 0 && at === into) { b.sqs[at] = without(b.sqs[at], id); if (!b.sqs[at].length) drop(b, at); else b.open = b.sqs[at].length < MINION_SQUAD ? at : -1; return b; }
+  if (into >= 0) {   // it joins the waiting squad and leaves its own (whose last member is then alone)
+    b.sqs[into].push(id); b.open = -1; b.last = into;
+    if (at >= 0) { b.sqs[at] = without(b.sqs[at], id); if (b.sqs[at].length < 2) drop(b, at); }
+    return b;
+  }
+  if (at >= 0) { b.sqs[at] = without(b.sqs[at], id); if (b.sqs[at].length < MINION_SQUAD) b.open = at; return b; }   // out; its partner waits for another
+  b.sqs.push([id]); b.open = b.sqs.length - 1;
+  return b;
+}
+/** The creatures Pair the Rest would pair. */
+export const restOf = (b, list) => { const taken = new Set(b.sqs.filter(s => s.length > 1).flat()); return list.filter(c => canPair(c) && !taken.has(c.id)); };
+export function pairRest(b, list) {
+  keep(b);
+  if (b.open >= 0 && b.sqs[b.open].length < 2) drop(b, b.open);
+  b.open = -1;
+  b.sqs.push(...pairNearest(restOf(b, list)).map(p => p.map(c => c.id)));
+  return b;
+}
+export function clearBuild(b) { keep(b); b.sqs = []; b.open = b.last = -1; return b; }
+/** The encounter changed under the bar: creatures that left it, rolled or can no longer be in a squad are out of it. */
+export function pruneBuild(b, list) {
+  const ok = new Set(list.filter(c => !cannot(c)).map(c => c.id));
+  if (b.sqs.every(s => s.every(id => ok.has(id)))) return b;
+  const cur = b.sqs[b.open]?.find(id => ok.has(id));
+  b.sqs = b.sqs.map(s => s.filter(id => ok.has(id))).filter(s => s.length > 1 || (cur && s[0] === cur));
+  b.open = cur ? b.sqs.findIndex(s => s.includes(cur)) : -1; b.last = -1; b.hist = [];
+  return b;
 }

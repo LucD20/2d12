@@ -1,13 +1,17 @@
-// v0.0.310 (Lucas's design, the "FAB · GM window" mockup; replaces the pick-window Initiative of v0.0.244 to v0.0.274): the Initiative windows.
-//   The GM's window: every creature of the encounter by side, who rolls (the GM or its player), each row's Check, Favored / Doomed, Boons / Banes,
-//   moving a creature to another side, Goes last; identical NPCs stacked when there are more than 5 enemies. The model is initmodel.mjs, the HTML
-//   initview.mjs. The GM's settings are the combatant flag twod12.init ({ who, attr, fav, doom, boons, banes, side, last, by, rolledAttr }) and
-//   the Attribute called is the combat flag twod12.initCall ({ attr }), so a player's client reads them and its roll uses them.
-//   The players' window: opened on each player who owns a creature (the socket, "initOpen"), read-only: their creatures' cards with a Roll button.
+// The Initiative windows (v0.0.310, Lucas's design; since v0.1.12 the short list: "useful but too big, and for new players might be confusing", mockup
+// foundry/mockups/init-window, design A).
+//   The GM's window: what Roll will do in a sentence, the Check for everyone, a row per creature or squad by side; a row's settings open under it. Build Squad
+//   puts the window away for a bar and clicks on the map. The model is initmodel.mjs, the HTML initview.mjs, the marks on the map initmap.mjs. The GM's
+//   settings are the combatant flag twod12.init ({ who, attr, fav, doom, boons, banes, side, last, sqId, sqOrder, num, by, rolledAttr, squad }) and the
+//   Attribute called is the combat flag twod12.initCall ({ attr }), so a player's client reads them and its roll uses them.
+//   The players' window: opened on each player who owns a creature (the socket, "initOpen"): their creatures with a Roll button, the party, who is in sight.
 //   Rolls go through performCheck like any Check: the creature's effects (Boons, Banes, Favored, Doomed, Exhausted) are in it.
 import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
-import { gmModel, playerModel, applyClick, squadMove, squadGroupsForRoll, squadJoin, squadCreate, squadRemove, squadDissolve, squadAutoMinions, squadUngroupSide, rollOf, whoOf, goesLast, isRolled, attrOf, sideOf, sideDisp } from "./initmodel.mjs";
+import { applyClick, autoSquads, firstSquads, goesLast, isRolled, attrOf, nameText, numbersOf, openSquads, planOf, rollOf, sideDisp, sideOf, squadGroupsForRoll, squadUpdates, startBuild, unitOf, whoOf } from "./initmodel.mjs";
 import { gmHtml, playerHtml } from "./initview.mjs";
+import { InitMap, buildSquads } from "./initmap.mjs";
+import { baseName } from "./together.mjs";
+import { nameKept } from "./sitnames.mjs";
 import { performCheck, combineRolls } from "./roll.mjs";
 import { buildRollAnim } from "./rollanim.mjs";
 import { modifierList, resolveModifiers } from "./effects.mjs";
@@ -15,7 +19,6 @@ import { TWOD12, unconsciousDoom, doomStatus } from "./config.mjs";
 import { initCardData, initCardHtml } from "./initcard.mjs";
 import { cleanName } from "./moment.mjs";
 import { logOnlyChange } from "./util.mjs";
-import { minionGroupOf } from "./roundrules.mjs";   // v0.0.440: legacy Minion squad click
 const F = "twod12", SOCKET = "system.twod12";
 const { ApplicationV2 } = foundry.applications?.api ?? {};
 
@@ -67,20 +70,33 @@ export function fxFor(actor, attr) {
   return out;
 }
 
+/** The number typed at the end of a name ("Goblin Sneak (3)", "Goblin Sneak 3"), or "". */
+const typedNumber = n => /(?:\((\d+)\)|\s(\d+))\s*$/.exec(String(n ?? ""))?.slice(1).find(Boolean) ?? "";
+/** Where a combatant stands, in squares; x null without a token. */
+function placeOf(c) { const t = c.token, gs = Number(t?.parent?.grid?.size) || 100; return Number.isFinite(t?.x) ? { x: t.x / gs, y: t.y / gs, size: Number(t.width) || 1 } : { x: null, y: null, size: 1 }; }
+/** Does this person's map show it? The GM's always; true for a creature of another scene. */
+function seenHere(c) { const cv = globalThis.canvas, t = !game.user?.isGM && cv?.ready && c.sceneId === cv.scene?.id ? cv.tokens?.get?.(c.tokenId) : null; return t ? !!t.visible : true; }
 /** One combatant as the model's creature. */
 export function creatureOf(c, call) {
   const a = c.actor, set = c.getFlag?.(F, "init") ?? {};
   const disp = c.token?.disposition ?? (a?.type === "character" ? 1 : -1);
   const pc = a?.type === "character" && !!c.hasPlayerOwner, npc = a?.type === "npc";
   const st = k => !!a?.statuses?.has?.(k);
-  const cr = { id: c.id, name: cleanName(c.name), base: cleanName(game.actors?.get(c.actorId)?.name ?? a?.name ?? c.name), img: tokenPic(c.token) || c.img || a?.img, actorId: c.actorId,
+  const cr = { id: c.id, tokenId: c.tokenId ?? "", sceneId: c.sceneId ?? c.token?.parent?.id ?? "", name: cleanName(c.token?.name ?? c.name), num: "", base: cleanName(game.actors?.get(c.actorId)?.name ?? a?.name ?? c.name), img: tokenPic(c.token) || c.img || a?.img, actorId: c.actorId,
     pc, npc, role: npc ? String(a?.system?.role ?? "") : "", ally: npc && disp === 1, minion: npc && a?.system?.role === "minion" ? `${c.actorId}|${a.name}` : "" /* v0.0.440: its kind, for the squads */, owner: pc ? ownerName(a) : "", disp, hidden: !!(c.hidden || c.token?.hidden), mine: !game.user?.isGM && !!c.isOwner && !!a,
+    nameHidden: !game.user?.isGM && !nameKept(c.token, a), seen: seenHere(c), ...placeOf(c),
     mods: { ...(a?.system?.attributes ?? {}) }, rolled: c.initiative ?? null, rolledAttr: set.rolledAttr || "", rolledBy: set.by || "",
     dying: st("dying") ? "Dying" : st("shattered") ? "Shattered" : "", set };
   cr.fx = fxFor(a, attrOf(cr, call));
   return cr;
 }
-export const creaturesOf = combat => [...(combat?.combatants ?? [])].filter(c => c.actor).map(c => creatureOf(c, callOf(combat)));
+/** Every creature of an encounter, those that share a name numbered ("Goblin Sneak 2"): the number kept from before (init.num, which the Encounter Log reads
+ *  too: together.mjs fightNumbers), else the one typed in its token's name, else the next free one. */
+export function creaturesOf(combat) {
+  const docs = [...(combat?.combatants ?? [])].filter(c => c.actor), call = callOf(combat), raw = c => c.token?.name ?? c.name;
+  const nums = numbersOf(docs.map(c => ({ id: c.id, root: baseName(raw(c)), own: c.getFlag?.(F, "init")?.num || typedNumber(raw(c)) })));
+  return docs.map(c => { const cr = creatureOf(c, call), num = nums[c.id] ?? ""; return num ? { ...cr, num, root: baseName(raw(c)), name: `${baseName(raw(c))} ${num}` } : { ...cr, root: cr.name }; });
+}
 
 /* ---------------------------------------------------------------- rolling */
 
@@ -89,22 +105,22 @@ export async function rollCreatures(combat, ids, by = "GM") {
   const call = callOf(combat), rows = [], rolls = [], updates = [];
   const curId = combat.started ? combat.combatant?.id : null;
   // v0.0.489: honor GM Squad Cards (custom squads, "solo" ungroups, and Minion auto-squads); each member still keeps its own turn
-  const todo = ids.map(id => combat.combatants.get(id)).filter(c => c?.actor && c.isOwner && !isRolled(creatureOf(c, call)) && !goesLast(creatureOf(c, call)));
-  const todoCrs = todo.map(c => creatureOf(c, call));
+  const crs = new Map(creaturesOf(combat).map(c => [c.id, c]));
+  const todoCrs = [...crs.values()].filter(c => ids.includes(c.id) && combat.combatants.get(c.id)?.isOwner && !isRolled(c) && !goesLast(c));
   const squads = squadGroupsForRoll(todoCrs);
   const follows = new Set(Object.values(squads).flatMap(m => m.slice(1)));
   for (const id of ids) {
     const c = combat.combatants.get(id);
     if (!c?.actor || !c.isOwner) continue;
-    const cr = creatureOf(c, call);
+    const cr = crs.get(c.id);
     if (isRolled(cr) || goesLast(cr) || follows.has(c.id)) continue;
     const ro = rollOf(cr, call);
     const r = await performCheck({ mod: ro.mod, boons: ro.boons, banes: ro.banes, manualBoons: ro.manualBoons, manualBanes: ro.manualBanes, favored: ro.favored, doomed: ro.doomed,
       adj: ro.adj, adjLabel: ro.adjLabel, sources: cr.fx.sources, noDoubles: true });
     rolls.push(...r.rolls);
     const sqMembers = squads[c.id] ?? [];
-    updates.push({ _id: c.id, initiative: r.total, [`flags.${F}.initAttr`]: ro.mod, [`flags.${F}.init.by`]: by, [`flags.${F}.init.rolledAttr`]: ro.attr });
-    rows.push({ id: c.id, name: sqMembers.length > 1 ? `${cr.base || cr.name} ×${sqMembers.length}` : cr.name, side: sideDisp(sideOf(cr)), attr: ro.attr, mod: ro.mod, r });
+    updates.push({ _id: c.id, initiative: r.total, [`flags.${F}.initAttr`]: ro.mod, [`flags.${F}.init.by`]: by, [`flags.${F}.init.rolledAttr`]: ro.attr, [`flags.${F}.init.squad`]: "" });
+    rows.push({ id: c.id, name: sqMembers.length > 1 ? nameText(sqMembers.map(id => crs.get(id))) : cr.name, side: sideDisp(sideOf(cr)), attr: ro.attr, mod: ro.mod, r });
     for (const m of sqMembers.slice(1)) updates.push({ _id: m, initiative: r.total, [`flags.${F}.initAttr`]: ro.mod, [`flags.${F}.init.by`]: by, [`flags.${F}.init.rolledAttr`]: ro.attr, [`flags.${F}.init.squad`]: c.id });   // its squad takes the leader's roll
   }
   if (!updates.length) return 0;
@@ -132,7 +148,8 @@ export async function playerRoll(combat, ids) {
   if (ok.length) await rollCreatures(combat, ok, game.user.name);
 }
 
-/** The GM opens Initiative: Goes last turned on for a Dying or Shattered creature (once: the GM can turn it off), the window, and the players' windows. */
+/** The GM opens Initiative: Goes last turned on for a Dying or Shattered creature (once: the GM can turn it off), the numbers of creatures that share a name
+ *  kept, the Minions nobody put in a squad yet paired with the nearest, the window, and the players' windows. */
 export async function openInitiative(combat) {
   if (!combat || !game.user.isGM) return;
   const ups = [];
@@ -141,6 +158,8 @@ export async function openInitiative(combat) {
     if ((c.initiative === null || c.initiative === undefined) && (st("dying") || st("shattered")) && set.last === undefined) ups.push({ _id: c.id, [`flags.${F}.init.last`]: true });
   }
   if (ups.length) await combat.updateEmbeddedDocuments("Combatant", ups);
+  const all = creaturesOf(combat), pairs = firstSquads(all), first = all.filter(c => pairs[c.id] || (c.num && String(c.set.num ?? "") !== c.num));
+  if (first.length) await combat.updateEmbeddedDocuments("Combatant", first.map(c => ({ _id: c.id, [`flags.${F}.init`]: { ...(pairs[c.id] ?? {}), ...(c.num ? { num: c.num } : {}) } })));
   if (!combat.getFlag(F, "initCall")) await combat.setFlag(F, "initCall", { attr: "instinct" });
   InitWindow.show(combat);
   if (setting("initPlayersOpen", true)) game.socket.emit(SOCKET, { type: "initOpen", combatId: combat.id });
@@ -150,10 +169,12 @@ export async function openInitiative(combat) {
 
 const LIVE = ["updateCombatant", "createCombatant", "deleteCombatant", "updateCombat", "updateActor", "createActiveEffect", "updateActiveEffect", "deleteActiveEffect", "updateToken"];
 
+const idsAt = el => String(el?.closest?.("[data-ids]")?.dataset.ids ?? "").split(",").filter(Boolean);
+
 class BaseInitWindow extends (ApplicationV2 ?? class {}) {
-  constructor(combat, options = {}) { super(options); this.combat = combat; this._hooks = []; }
+  constructor(combat, options = {}) { super(options); this.combat = combat; this._hooks = []; this.list = []; this.ui = {}; }
   _html() { return ""; }
-  async _renderHTML() { const div = document.createElement("div"); div.innerHTML = this._html(); return div.firstElementChild ?? div; }
+  async _renderHTML() { this.list = creaturesOf(this.combat); const div = document.createElement("div"); div.innerHTML = this._html(); return div.firstElementChild ?? div; }
   _replaceHTML(result, content) {
     const body = content.querySelector(".iw-body"), scroll = body?.scrollTop ?? 0, act = document.activeElement, key = act && content.contains(act) ? keyOf(act) : "";
     content.replaceChildren(result);
@@ -165,199 +186,143 @@ class BaseInitWindow extends (ApplicationV2 ?? class {}) {
     const soon = () => { clearTimeout(this._t); this._t = setTimeout(() => { if (this.rendered) this.render(); }, 60); };
     for (const h of LIVE) this._hooks.push([h, Hooks.on(h, (doc, ch) => { const cb = doc?.parent ?? doc; if (h === "updateCombat" && (doc?.id !== this.combat.id || logOnlyChange(ch))) return; if (h.endsWith("Combatant") && cb?.id !== this.combat.id) return; soon(); })]);
     this._hooks.push(["deleteCombat", Hooks.on("deleteCombat", doc => { if (doc?.id === this.combat.id) this.close(); })]);
-    this.element.addEventListener("click", ev => this._click(ev));
-    this.element.addEventListener("change", ev => this._change(ev));
-    this.element.addEventListener("keydown", ev => this._key(ev));
+    this._hooks.push(["hoverToken", Hooks.on("hoverToken", (token, on) => this._fromMap(on ? this.list.find(c => c.tokenId && c.tokenId === token?.id)?.id ?? "" : ""))]);
+    const el = this.element;
+    this.map = new InitMap(() => this.element);
+    el.addEventListener("click", ev => this._click(ev));
+    el.addEventListener("change", ev => this._change(ev));
+    el.addEventListener("keydown", ev => this._key(ev));
+    // the creature under the mouse, or with the keyboard's focus, on the map
+    el.addEventListener("pointerover", ev => this._light(idsAt(ev.target)));
+    el.addEventListener("pointerleave", () => this._light([]));
+    el.addEventListener("focusin", ev => { if (ev.target.matches?.(":focus-visible")) this._light(idsAt(ev.target)); });
+    el.addEventListener("focusout", ev => { if (!el.contains(ev.relatedTarget)) this._light([]); });
   }
-  async _onClose(options) { for (const [h, id] of this._hooks) Hooks.off(h, id); this._hooks = []; return super._onClose?.(options); }
+  _onRender(context, options) {
+    super._onRender?.(context, options);
+    this._mark(); this.map?.sync(this.list);
+    // a row's settings make the window taller: it stays on the screen
+    if (this.rendered && !this.element.hidden) try { this.setPosition({}); } catch (e) { /* closing */ }
+  }
+  /** The window lights these creatures on the map. */
+  _light(ids) { this._hot = ids; this._mark(); this.map?.light(ids); }
+  /** The map's token under the mouse marks its row here. */
+  _fromMap(id) { if (this.element?.hidden) return; this._hot = id ? [id] : []; this._mark(); if (id) this.element?.querySelector("[data-unit].hot")?.scrollIntoView({ block: "nearest" }); }
+  _mark() { const ids = this._hot ?? []; for (const el of this.element?.querySelectorAll("[data-unit], .ix-no, .ix-m") ?? []) el.classList.toggle("hot", ids.some(id => el.dataset.ids?.split(",").includes(id))); }
+  async _onClose(options) { clearTimeout(this._t); for (const [h, id] of this._hooks) Hooks.off(h, id); this._hooks = []; this.map?.close(); this.map = null; return super._onClose?.(options); }
   _click() {}
   _change() {}
   _key(ev) { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); this.close(); } }
 }
-const keyOf = el => (el?.dataset?.act ? `[data-act="${el.dataset.act}"]${el.dataset.row ? `[data-row="${CSS.escape(el.dataset.row)}"]` : ""}${el.dataset.v ? `[data-v="${CSS.escape(el.dataset.v)}"]` : ""}${el.dataset.id ? `[data-id="${CSS.escape(el.dataset.id)}"]` : ""}` : "");
+const keyOf = el => (el?.dataset?.act ? `[data-act="${el.dataset.act}"]${el.dataset.v ? `[data-v="${CSS.escape(el.dataset.v)}"]` : ""}` : "");
 
 /** The GM's window (one at a time). */
 export class InitWindow extends BaseInitWindow {
-  static DEFAULT_OPTIONS = { id: "twod12-initiative", classes: ["twod12", "iwin"], window: { title: "Initiative", resizable: true }, position: { width: 980, height: "auto" } };
+  // it opens at the left: the map, where the creatures light up, stays in view
+  static DEFAULT_OPTIONS = { id: "twod12-initiative", classes: ["twod12", "iwin", "iwx"], window: { title: "Initiative", resizable: true }, position: { width: 400, height: "auto", left: 120, top: 70 } };
+  static last = null;   // where it was closed, this session
   static show(combat) {
     const open = foundry.applications.instances?.get?.("twod12-initiative");
-    if (open) { open.combat = combat; open.render({ force: true }); open.bringToFront?.(); return open; }
-    return new InitWindow(combat).render({ force: true });
+    if (open) { if (open.combat !== combat) { open._endBuild(); open.combat = combat; } open.render({ force: true }); open.bringToFront?.(); return open; }
+    return new InitWindow(combat, InitWindow.last ? { position: { ...InitWindow.last } } : {}).render({ force: true });
   }
-  constructor(combat) { super(combat); this.ui = { closed: {}, open: {}, moving: {}, sqOpen: {}, sel: {}, pop: "" }; this._dragId = ""; }
+  constructor(combat, options = {}) { super(combat, options); this.ui = { sel: "", scope: "one", shut: {} }; }
+  _html() { return gmHtml(this.list, callOf(this.combat), this.ui); }
   _onFirstRender(context, options) {
     super._onFirstRender(context, options);
-    this.element.addEventListener("dragstart", ev => {
-      if (ev.target.closest("button, input, select, option, .iw-pop")) { ev.preventDefault(); return; }
-      const el = ev.target.closest("[data-drag-id]");
-      if (!el) return;
-      this._dragId = el.dataset.dragId || "";
-      try { ev.dataTransfer.effectAllowed = "move"; ev.dataTransfer.setData("text/plain", this._dragId); } catch (e) { /* synthetic */ }
-    });
-    this.element.addEventListener("dragover", ev => {
-      if (!this._dragId) return;
-      const box = ev.target.closest("[data-drop-squad]"), solo = !box ? ev.target.closest("[data-drop-solo]") : null, zone = !box && !solo ? ev.target.closest("[data-drop-zone]") : null;
-      if (solo && solo.dataset.dropSolo === this._dragId) return;
-      if (box || solo || zone) {
-        ev.preventDefault();
-        this.element.querySelectorAll(".iw-drag-over").forEach(x => { if (x !== (box || solo)) x.classList.remove("iw-drag-over"); });
-        if (box || solo) (box || solo).classList.add("iw-drag-over");
-      }
-    });
-    this.element.addEventListener("dragleave", ev => {
-      const t = ev.target.closest?.(".iw-drag-over");
-      if (t && !t.contains(ev.relatedTarget)) t.classList.remove("iw-drag-over");
-    });
-    this.element.addEventListener("drop", async ev => {
-      const id = this._dragId;
-      this._dragId = "";
-      this.element.querySelectorAll(".iw-drag-over").forEach(x => x.classList.remove("iw-drag-over"));
-      if (!id) return;
-      const box = ev.target.closest("[data-drop-squad]"), solo = !box ? ev.target.closest("[data-drop-solo]") : null, zone = !box && !solo ? ev.target.closest("[data-drop-zone]") : null;
-      const all = creaturesOf(this.combat);
-      if (box) { ev.preventDefault(); this.ui.pop = ""; delete this.ui.sel[id]; await this._save(squadJoin(all, [id], box.dataset.dropSquad)); }
-      else if (solo && solo.dataset.dropSolo !== id) { ev.preventDefault(); this.ui.pop = ""; delete this.ui.sel[id]; delete this.ui.sel[solo.dataset.dropSolo]; await this._save(squadCreate(all, [solo.dataset.dropSolo, id])); }
-      else if (zone) { ev.preventDefault(); this.ui.pop = ""; await this._save(squadRemove(all, [id])); }
-    });
+    // a creature selected on the map while the window is open: its settings
+    this._hooks.push(["controlToken", Hooks.on("controlToken", (token, on) => {
+      if (!on || this.building || Date.now() < (this._quiet ?? 0) || (globalThis.canvas?.tokens?.controlled?.length ?? 0) > 1) return;
+      const c = this.list.find(x => x.tokenId && x.tokenId === token?.id);
+      if (c && !unitOf(this.list, this.ui.sel).some(x => x.id === c.id)) this._select(c.id);
+    })]);
   }
-  _clearPop() {
-    this._popEl?.remove();
-    this._popEl = null;
-    if (this._popOutside) { window.removeEventListener("pointerdown", this._popOutside, true); this._popOutside = null; }
-    if (this._popKey) { window.removeEventListener("keydown", this._popKey, true); this._popKey = null; }
-  }
-  async _onClose(options) { this._clearPop(); return super._onClose?.(options); }
-  _replaceHTML(result, content) {
-    this._clearPop();
-    super._replaceHTML(result, content);
-    const pop = content.querySelector(".iw-pop");
-    const btn = pop?.closest(".iw-popwrap")?.querySelector('[data-act="sqPop"]');
-    if (pop && btn && typeof document !== "undefined" && document.body) {
-      const r = btn.getBoundingClientRect();
-      const host = document.createElement("div");
-      const themeCls = this.element?.classList?.contains("theme-light") ? " theme-light" : this.element?.classList?.contains("theme-dark") ? " theme-dark" : "";
-      host.className = `twod12 iwin iwin-pop-portal${themeCls}`;
-      pop.style.position = "fixed";
-      pop.style.right = "auto";
-      pop.style.bottom = "auto";
-      pop.style.left = `${Math.max(8, r.left)}px`;
-      pop.style.top = `${r.bottom + 4}px`;
-      host.appendChild(pop);
-      document.body.appendChild(host);
-      const pr = pop.getBoundingClientRect();
-      const left = Math.max(8, Math.min(r.left, window.innerWidth - pr.width - 8));
-      const fitsBelow = r.bottom + 4 + pr.height <= window.innerHeight - 10;
-      const top = fitsBelow ? (r.bottom + 4) : Math.max(8, r.top - pr.height - 4);
-      pop.style.left = `${left}px`;
-      pop.style.top = `${top}px`;
-      host.addEventListener("click", ev => this._click(ev));
-      this._popEl = host;
-      this._popOutside = ev => {
-        if (host.contains(ev.target) || ev.target.closest?.(".iw-popwrap")) return;
-        this.ui.pop = "";
-        this._clearPop();
-      };
-      this._popKey = ev => {
-        if (ev.key !== "Escape") return;
-        this.ui.pop = "";
-        this._clearPop();
-      };
-      window.addEventListener("pointerdown", this._popOutside, true);
-      window.addEventListener("keydown", this._popKey, true);
-      const body = content.querySelector(".iw-body");
-      body?.addEventListener("scroll", () => { if (this.ui.pop) { this.ui.pop = ""; this._clearPop(); } }, { once: true });
-    }
-  }
-  _model() { return gmModel(creaturesOf(this.combat), callOf(this.combat), this.ui, { playersOpen: setting("initPlayersOpen", true) }); }
-  _html() { return gmHtml(this._model()); }
-  _members(el) { const ids = new Set(String(el.dataset.ids ?? "").split(",").filter(Boolean)); return creaturesOf(this.combat).filter(c => ids.has(c.id)); }
+  _onRender(context, options) { super._onRender(context, options); this.building?.sync(this.list); if (this._into) { this._into = false; this.element.querySelector(".ix-row.open")?.scrollIntoView({ block: "nearest" }); } }
+  async _onClose(options) { this._endBuild(); const { left, top } = this.position ?? {}; if (Number.isFinite(left) && Number.isFinite(top)) InitWindow.last = { left, top }; return super._onClose(options); }
+  _select(id) { this.ui.sel = id; this.ui.scope = "one"; this.ui.shut = { ...this.ui.shut, ...(id ? { [sideOf(this.list.find(c => c.id === id))]: false } : {}) }; this._into = !!id; return this.render(); }
   async _save(byId) {
     const ups = Object.entries(byId).map(([id, set]) => ({ _id: id, [`flags.${F}.init`]: set }));
     if (ups.length) { await this.combat.updateEmbeddedDocuments("Combatant", ups); if (this.rendered) this.render(); }
   }
+  /** The creatures a settings control changes. */
+  _set(el) { const ids = String(el.closest("[data-set]")?.dataset.set ?? "").split(",").filter(Boolean), all = creaturesOf(this.combat); return ids.map(id => all.find(c => c.id === id)).filter(Boolean); }
+  /** The squads after f changed them (arrays of ids, in order). */
+  _squads(f) { const all = creaturesOf(this.combat); return this._save(squadUpdates(all, f(openSquads(all)))); }
   async _click(ev) {
-    if (this.ui.pop && !ev.target.closest(".iw-popwrap") && !ev.target.closest(".iwin-pop-portal")) { this.ui.pop = ""; this._clearPop(); }
     const b = ev.target.closest("button[data-act]");
     if (!b || b.disabled) return;
     ev.preventDefault();
-    const act = b.dataset.act, call = callOf(this.combat);
-    if (act === "sqPop") { ev.stopPropagation(); this.ui.pop = this.ui.pop === b.dataset.v ? "" : (b.dataset.v || ""); return this.render(); }
-    this.ui.pop = "";
-    this._clearPop();
-    if (act === "sqSel") {
-      const id = b.dataset.id;
-      if (this.ui.sel[id]) delete this.ui.sel[id];
-      else this.ui.sel[id] = true;
-      return this.render();
-    }
-    if (act === "call") return this.combat.setFlag(F, "initCall", { attr: b.dataset.v });
-    if (act === "fold") { this.ui.closed[b.dataset.key] = !this.ui.closed[b.dataset.key]; return this.render(); }
-    if (act === "stack") { this.ui.open[b.dataset.key] = !this.ui.open[b.dataset.key]; return this.render(); }
-    if (act === "sqExpand") { this.ui.sqOpen[b.dataset.sq] = !this.ui.sqOpen[b.dataset.sq]; return this.render(); }
-    if (act === "move") { this.ui.moving[b.dataset.row] = !this.ui.moving[b.dataset.row]; return this.render(); }
+    const act = b.dataset.act, v = b.dataset.v ?? "", call = callOf(this.combat);
     if (act === "cancel") return this.close();
     if (act === "roll") return this._roll();
-    if (act === "gmAll") return this._save(applyClick(creaturesOf(this.combat), call, "gmAll"));
-    if (act === "reroll") return this.combat.updateEmbeddedDocuments("Combatant", this._members(b).map(c => ({ _id: c.id, initiative: null, [`flags.${F}.init.who`]: "gm", [`flags.${F}.init.by`]: "", [`flags.${F}.init.rolledAttr`]: "", [`flags.${F}.init.squad`]: "" })));
-    if (act === "sqJoin") { delete this.ui.sel[b.dataset.id]; return this._save(squadJoin(creaturesOf(this.combat), [b.dataset.id], b.dataset.sq)); }
-    if (act === "sqNew") { delete this.ui.sel[b.dataset.a]; delete this.ui.sel[b.dataset.b]; return this._save(squadCreate(creaturesOf(this.combat), [b.dataset.a, b.dataset.b])); }
-    if (act === "sqRemove") return this._save(squadRemove(creaturesOf(this.combat), [b.dataset.id]));
-    if (act === "sqDissolve") return this._save(squadDissolve(creaturesOf(this.combat), b.dataset.sq));
-    if (act === "sqAuto") { this.ui.sel = {}; return this._save(squadAutoMinions(creaturesOf(this.combat), b.dataset.key)); }
-    if (act === "sqUngroup") { this.ui.sel = {}; return this._save(squadUngroupSide(creaturesOf(this.combat), b.dataset.key)); }
-    if (act === "sqGroupSel") {
-      const all = creaturesOf(this.combat), ids = all.filter(c => sideOf(c) === b.dataset.key && this.ui.sel[c.id] && !isRolled(c)).map(c => c.id);
-      for (const id of ids) delete this.ui.sel[id];
-      return this._save(squadCreate(all, ids));
+    if (act === "call") return this.combat.setFlag(F, "initCall", { attr: v });
+    if (act === "fold") { this.ui.shut = { ...this.ui.shut, [v]: !this.ui.shut[v] }; return this.render(); }
+    if (act === "sel") {
+      const open = unitOf(this.list, this.ui.sel).some(c => c.id === v);
+      if (!open) for (const c of unitOf(this.list, v).slice(0, 1)) this.map?.show(c);
+      return this._select(open ? "" : v);
     }
-    if (act === "sqClearSel") {
-      for (const c of creaturesOf(this.combat)) if (sideOf(c) === b.dataset.key) delete this.ui.sel[c.id];
-      return this.render();
-    }
-    const ms = this._members(b);
-    // v0.0.453 (playtest 6): legacy squad click fallback
-    if (act === "squad" && ms.length === 1) {
-      const all = creaturesOf(this.combat), me = ms[0];
-      const kind = all.filter(c => c.minion && c.minion === me.minion && !isRolled(c));
-      const sq = minionGroupOf(kind.map(c => ({ id: c.id, kind: c.minion, group: c.set?.group ?? 0 })))[me.id];
-      if (sq) return this._save(squadMove(kind, me.id, b.dataset.v, sq.groups));
-    }
-    if (ms.length) return this._save(applyClick(ms, call, act, b.dataset.v));
+    if (act === "scope") { this.ui.scope = v; return this.render(); }
+    if (act === "gmAll") return this._save(applyClick(creaturesOf(this.combat).filter(c => c.pc && !isRolled(c)), call, "gmAll"));
+    if (act === "build") return this._build();
+    if (act === "partner") return this._build({ open: v });
+    if (act === "add") return this._build({ add: v });
+    if (act === "auto") return this._squads(() => autoSquads(creaturesOf(this.combat)));
+    if (act === "ungroupAll") return this._squads(() => []);
+    if (act === "ungroup") return this._squads(sqs => sqs.filter(s => !s.includes(v)));
+    if (act === "swap") return this._squads(sqs => sqs.map(s => (s.includes(v) ? [...s.slice(1), s[0]] : s)));   // the next one acts first
+    if (act === "sqRemove") { const rest = unitOf(this.list, v).find(c => c.id !== v); if (this.ui.sel === v && rest) this.ui.sel = rest.id; return this._squads(sqs => sqs.map(s => s.filter(id => id !== v))); }
+    const ms = this._set(b);
+    if (!ms.length) return;
+    if (act === "reroll") return this.combat.updateEmbeddedDocuments("Combatant", ms.map(c => ({ _id: c.id, initiative: null, [`flags.${F}.init.who`]: "gm", [`flags.${F}.init.by`]: "", [`flags.${F}.init.rolledAttr`]: "", [`flags.${F}.init.squad`]: "" })));
+    return this._save(applyClick(ms, call, act, v));
   }
   async _change(ev) {
-    const s = ev.target.closest("select[data-act]");
-    if (!s) return;
-    const ms = this._members(s);
-    if (s.dataset.act === "side") this.ui.moving[s.dataset.row] = false;
-    if (ms.length) await this._save(applyClick(ms, callOf(this.combat), s.dataset.act, s.value));
+    const s = ev.target.closest("select[data-act]"), ms = s ? this._set(s) : [];
+    if (!ms.length) return;
+    const next = applyClick(ms, callOf(this.combat), s.dataset.act, s.value);
+    // a whole squad moved to another side stays a squad (the Heroes have none)
+    if (s.dataset.act === "side" && s.value !== "friendly") for (const sq of openSquads(creaturesOf(this.combat))) if (sq.every(id => next[id])) for (const id of sq) next[id].sqId = ms.find(c => c.id === id).set.sqId ?? "";
+    await this._save(next);
   }
   _key(ev) {
-    if (ev.key === "Escape" && this.ui.pop) { ev.preventDefault(); ev.stopPropagation(); this.ui.pop = ""; this.render(); return; }
-    if (ev.key === "Enter" && !ev.target.closest("select, textarea, input")) { ev.preventDefault(); this._roll(); return; }
+    if (ev.key === "Escape" && this.ui.sel) { ev.preventDefault(); ev.stopPropagation(); this._select(""); return; }
+    if (ev.key === "Enter" && !ev.target.closest('select, textarea, input, [data-act="cancel"], .window-header')) { ev.preventDefault(); this._roll(); return; }
     super._key(ev);
   }
+  /** Build Squad: the window makes way for the bar and the map. */
+  _build(o) {
+    if (this.building) return;
+    this._light([]); this.element.hidden = true; this.map?.pause(true);
+    const back = () => { this._endBuild(); this._quiet = Date.now() + 400;   // the selection the bar put aside comes back: no click of the GM's
+      if (!this.rendered) return; this.render(); this.element.querySelector('[data-act="build"]')?.focus({ preventScroll: true }); };
+    this.building = buildSquads(startBuild(this.list, o), this.list, { cancel: back, done: async b => { this.building = null; await this._save(squadUpdates(creaturesOf(this.combat), b.sqs)); back(); } });
+  }
+  _endBuild() { this.building?.close(); this.building = null; if (this.element) this.element.hidden = false; this.map?.pause(false); }
   async _roll() {
-    const m = this._model();
-    if (!m.rollN) return ui.notifications.info(m.pending ? "Nothing for the GM to roll: the players are rolling." : "Nobody left for the GM to roll.");
-    await rollCreatures(this.combat, m.rollIds, "GM");
-    if (!this._model().pending) this.close();
+    if (this._rolling || this.building) return;
+    const p = planOf(creaturesOf(this.combat), callOf(this.combat));
+    if (!p.n) return ui.notifications.info(p.theirs.length ? "Nothing for the GM to roll: the players are rolling." : "Nobody left for the GM to roll.");
+    this._rolling = true;
+    try { await rollCreatures(this.combat, p.ids, "GM"); } finally { this._rolling = false; }
+    if (!planOf(creaturesOf(this.combat), callOf(this.combat)).theirs.length) this.close();
   }
 }
 
-/** A player's window: their creatures (read-only, a Roll button each), the other Heroes, the other sides by name (never a number). */
+/** A player's window: their creatures (a Roll button each), the party, and who is in sight (never a number, nor whether an enemy has rolled). */
 export class PlayerInitWindow extends BaseInitWindow {
-  static DEFAULT_OPTIONS = { id: "twod12-initiative-player", classes: ["twod12", "iwin", "iwpl"], window: { title: "Initiative", resizable: true }, position: { width: 540, height: "auto" } };
+  static DEFAULT_OPTIONS = { id: "twod12-initiative-player", classes: ["twod12", "iwin", "iwx", "iwpl"], window: { title: "Initiative", resizable: true }, position: { width: 330, height: "auto" } };
   static show(combat) {
     const open = foundry.applications.instances?.get?.("twod12-initiative-player");
     if (open) { open.combat = combat; open.render({ force: true }); open.bringToFront?.(); return open; }
     return new PlayerInitWindow(combat).render({ force: true });
   }
-  _html() { return playerHtml(playerModel(creaturesOf(this.combat), callOf(this.combat), game.user.name, { npcMode: setting("initNpcsForPlayers", "visible"), started: !!this.combat.started })); }
+  _html() { return playerHtml(this.list, callOf(this.combat), { npcMode: setting("initNpcsForPlayers", "visible"), started: !!this.combat.started }, this.ui); }
   async _click(ev) {
     const b = ev.target.closest("button[data-act]");
     if (!b || b.disabled) return;
     ev.preventDefault();
-    if (b.dataset.act === "cancel") return this.close();
-    if (b.dataset.act === "proll") { b.disabled = true; await playerRoll(this.combat, [b.dataset.id]); }
+    if (b.dataset.act === "foes") { this.ui.foes = !this.ui.foes; return this.render(); }
+    if (b.dataset.act === "proll") { b.disabled = true; await playerRoll(this.combat, [b.dataset.v]); }
   }
 }

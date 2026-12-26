@@ -1287,7 +1287,6 @@
 .twod12-type .twod12-healwin :is(.hw2-seg button:is(.on, [aria-pressed="true"]), .hw2-b.go):is(:hover, :active) { background: var(--ui-btn-primary-hover); color: var(--ui-btn-primary-ink); border-color: var(--ui-btn-primary-hover); }
 .twod12-type .twod12-healwin :is(.hw2-seg button, .hw2-b):disabled { background: transparent; color: var(--ui-faint); border-color: var(--ui-hairline); cursor: default; }
 
-.twod12-type .twod12.iwin .iw-ttl h1,
 .twod12-type .twod12.enclog-app .el-round,
 .twod12-type .twod12.dmgreport-win th {
   font-family: var(--ui-font-display) !important;
@@ -2290,7 +2289,6 @@
 /* Initiative: the number of an unused Boons or Banes stepper, and a player's own Check, are text to read */
 .twod12-type .twod12.iwin .iw-step:not(.on) span { color: var(--ui-mute); }
 .twod12-type .twod12.iwin .iw-seg.tg button:not(.on) { color: var(--ui-mute); }
-.twod12-type .twod12.iwin .iw-you .iw-chk { color: var(--ui-ink); }
 
 /* The Assess window (v0.0.977, assess.mjs; foundry/mockups/assess/, layout A): one ruled row a group: mark, name, what it tells */
 .twod12-type .application.pickwin .cw-stats:has(> .as-tier) { align-items: center; gap: 4px 12px; }
@@ -2311,3 +2309,103 @@
 .twod12-type input.as-q { box-sizing: border-box; width: 100%; min-width: 0; height: 28px; margin: 0; padding: 0 8px; background: var(--ui-panel-2); border: 1px solid var(--ui-rule-gold); border-radius: var(--ui-radius-sm); box-shadow: none; color: var(--ui-ink); font: 400 13px/1.3 var(--ui-font-body); outline: 0; }
 .twod12-type input.as-q::placeholder { color: var(--ui-mute); }
 .twod12-type input.as-q:focus { outline: 2px solid var(--ui-gold); }
+
+/* ============================================================================
+   The Initiative windows (v0.1.12, the short list: foundry/mockups/init-window, design A; initview.mjs). The buttons, steppers, fields and the
+   sides' bands keep the paint of system.css and theme.css (iw-*); the sizes and everything new (ix-*) are here. .iwpl: the players' window.
+   ============================================================================ */
+/* ---- the frame ---- */
+.twod12-type .twod12.iwin.iwx { max-width: calc(100vw - 16px); max-height: calc(100vh - 24px); }
+.twod12-type .twod12.iwin.iwx[hidden] { display: none; }
+.twod12-type .twod12.iwin.iwx > .window-content { padding: 0; overflow: hidden; display: flex; flex-direction: column; min-height: 0; background: var(--ui-panel); color: var(--ui-ink); }
+.twod12.iwx .ix { display: flex; flex-direction: column; flex: 1; min-height: 0; font: 400 13px/1.35 var(--ui-font-body); color: var(--ui-ink); }
+.twod12-type .twod12.iwin.iwx .iw-body.ix-body { flex: 1 1 auto; overflow: hidden auto; min-height: 0; padding: 0; scrollbar-width: thin; }
+.twod12.iwx p { margin: 0; }
+.ix-ic { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: -2px; }
+.twod12.iwx .ix-t { font-size: 12.5px; line-height: 1.35; color: var(--ui-mute); }
+.twod12.iwx .ix-say { font-size: 13px; line-height: 18px; color: var(--ui-ink); }
+.twod12.iwx .ix-l { flex: none; font-size: 12.5px; color: var(--ui-mute); }
+.twod12.iwx .ix-warn { display: flex; align-items: flex-start; gap: 5px; font-size: 12.5px; line-height: 1.35; font-weight: 600; color: var(--ui-warn-ink); }
+.twod12.iwx .ix-warn .ix-ic { margin-top: 1px; }
+
+/* ---- the reused controls, one height ---- */
+.twod12-type .twod12.iwin.iwx :is(.iw-seg button, .iw-btn2, .iw-step button) { height: 24px; min-height: 0; margin: 0; padding: 0 8px; font: 600 12.5px/22px var(--ui-font-body); white-space: nowrap; cursor: pointer; }
+.twod12-type .twod12.iwin.iwx .iw-seg { flex: none; width: max-content; max-width: 100%; }
+.twod12-type .twod12.iwin.iwx .iw-seg button { max-width: none; overflow: visible; }
+.twod12-type .twod12.iwin.iwx .iw-btn2 { display: inline-flex; align-items: center; gap: 5px; flex: none; background: var(--ui-btn-secondary-bg); border: 1px solid var(--ui-btn-secondary-border); border-radius: var(--ui-radius-sm); color: var(--ui-ink); }
+.twod12-type .twod12.iwin.iwx .iw-btn2:hover:not(:disabled) { background: var(--ui-btn-secondary-hover); border-color: var(--ui-rule-gold); }
+.twod12-type .twod12.iwin.iwx .iw-btn2.ix-main { border-color: var(--ui-rule-gold); }
+.twod12-type .twod12.iwin.iwx .iw-btn2[aria-pressed="true"] { border-color: var(--ui-gold); color: var(--ui-gold); }
+.twod12-type .twod12.iwin.iwx :is(.iw-btn2, .iw-go, .iw-step button):disabled { opacity: 1; color: var(--ui-mute); background: transparent !important; border: 1px dashed var(--ui-border) !important; cursor: default; }
+.twod12-type .twod12.iwin.iwx .iw-step { gap: 0; flex: none; }
+.twod12-type .twod12.iwin.iwx .iw-step button { width: 24px; padding: 0; color: var(--ui-ink); }
+.twod12-type .twod12.iwin.iwx .iw-step span { min-width: 22px; font-size: 13.5px; }
+.twod12-type .twod12.iwin.iwx select.iw-sel { height: 24px; line-height: 22px; min-height: 0; width: auto; max-width: 100%; margin: 0; padding: 0 22px 0 7px; font: 600 12.5px/22px var(--ui-font-body); color: var(--ui-ink); background: linear-gradient(45deg, transparent 50%, var(--ui-mute) 50%) calc(100% - 12px) 9px / 5px 5px no-repeat, linear-gradient(135deg, var(--ui-mute) 50%, transparent 50%) calc(100% - 7px) 9px / 5px 5px no-repeat, var(--ui-bg); border: 1px solid var(--ui-btn-secondary-border); }
+.twod12-type .twod12.iwin.iwx .iw-res { min-width: 26px; padding: 0 5px; font-size: 14px; line-height: 20px; text-align: center; }
+.twod12-type .twod12.iwin.iwx :is(.iw-btn2.big, .iw-go) { height: 32px; padding: 0 14px; font: 600 14px/30px var(--ui-font-body); }
+.twod12-type .twod12.iwin.iwx .iw-go { min-width: 92px; }
+.twod12.iwx :is(button, select, [tabindex]):focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 1px; }
+
+/* ---- portraits, names, map numbers ---- */
+.twod12-type .twod12.iwin.iwx .iw-pic.ix-pic { width: 26px; height: 26px; border-width: 0; box-shadow: none; background: none; }
+.twod12.iwx .ix-pics { display: inline-flex; flex: none; }
+.twod12.iwx .ix-pics .ix-pic + .ix-pic { margin-left: -9px; }
+.twod12.iwx .ix-nm { font-weight: 600; font-size: 13.5px; overflow: visible; white-space: nowrap; }
+.twod12.iwx .ix-nos { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.twod12.iwx .ix-no { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; border: 1px solid var(--ui-rule-gold); border-radius: var(--ui-radius-sm); background: var(--ui-bg); color: var(--ui-ink); font: 700 12px/16px var(--ui-font-body); }
+.twod12.iwx .ix-then { margin: 0 2px; font-size: 12.5px; font-weight: 400; color: var(--ui-mute); }
+.twod12.iwx :is(.ix-no, .ix-m).hot { background: var(--ui-gold); color: var(--ui-bg); }
+
+/* ---- a creature's settings ---- */
+.twod12.iwx .ix-set { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; }
+.twod12.iwx .ix-f { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px 7px; min-width: 0; }
+.twod12.iwx .ix-row .ix-set { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; padding: 3px 10px 10px 10px; }
+.twod12.iwx .ix-row .ix-set > :is(.f-check, .f-squad, .f-scope, .f-res, .f-note, .ix-warn) { grid-column: 1 / -1; }
+.twod12.iwx .ix-row .ix-set .ix-l { min-width: 54px; } .twod12.iwx .ix-row .ix-set :is(.f-banes, .f-side) .ix-l { min-width: 34px; }
+.twod12.iwx .ix-set :is(.f-note, .ix-warn) { flex: 1 0 100%; }
+.twod12.iwx .ix-mem { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.twod12.iwx .ix-m { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding-left: 7px; border: 1px solid var(--ui-btn-secondary-border); border-radius: var(--ui-radius-sm); background: var(--ui-bg); font: 600 12.5px/22px var(--ui-font-body); }
+.twod12.iwx .ix-ord { font-weight: 400; color: var(--ui-mute); } .twod12.iwx .ix-m.hot .ix-ord { color: inherit; }
+.twod12-type .twod12.iwx .ix-m button { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; cursor: pointer; }
+.twod12-type .twod12.iwx .ix-m button:hover { background: var(--ui-hover); } .twod12-type .twod12.iwx .ix-m button:focus-visible { outline: 2px solid var(--ui-gold); }
+.twod12.iwx .ix-m .ix-ic { width: 11px; height: 11px; }
+
+/* ---- a side and its rows ---- */
+.twod12-type .twod12.iwin.iwx .iw-sec.ix-sec { margin: 0; border: 0; border-radius: 0; background: none; }
+.twod12-type .twod12.iwin.iwx .iw-sh.ix-sh { display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 8px; border-radius: 0; }
+.twod12.iwx .ix-sh b { font-size: 13.5px; } .twod12.iwx .ix-sh span { font-size: 12.5px; }
+.twod12-type .twod12.iwin.iwx .ix-sh .iw-shfold { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 5px; height: 30px; cursor: pointer; }
+.twod12-type .twod12.iwin.iwx .ix-sh .iw-shfold:focus-visible { outline: 2px solid var(--ui-gold); }
+.twod12.iwx [aria-expanded="false"] > .ix-ic:is(:first-child, :last-child) { transform: rotate(-90deg); }
+.twod12.iwx .ix-tools { display: inline-flex; gap: 4px; margin-left: auto; }
+.twod12.iwx .ix-row { border-bottom: 1px solid var(--ui-hairline); }
+.twod12.iwx .ix-sec .ix-row:last-child { border-bottom: 0; }
+.twod12-type .twod12.iwx .ix-line { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 2px 8px 2px 10px; cursor: pointer; }
+.twod12-type .twod12.iwx .ix-line:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: -2px; }
+.twod12.iwx .ix-line > .ix-ic { color: var(--ui-mute); }
+.twod12.iwx .ix-who { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 1px 7px; }
+.twod12.iwx .ix-marks { display: inline-flex; flex-wrap: wrap; gap: 0 8px; }
+.twod12.iwx .ix-mk { font-size: 12.5px; font-weight: 700; color: var(--ui-gold); white-space: nowrap; }
+.twod12.iwx .ix-mk.q { font-weight: 400; color: var(--ui-mute); }
+.twod12.iwx .ix-mk.w { color: var(--ui-warn-ink); } .twod12.iwx .ix-mk.w .ix-ic { width: 12px; height: 12px; margin-right: 3px; }
+.twod12.iwx .ix-ck { flex: none; font-size: 12.5px; color: var(--ui-mute); font-variant-numeric: tabular-nums; } .twod12.iwx .ix-ck.own { font-weight: 700; color: var(--ui-gold); }
+.twod12.iwx .ix-row.open { background: var(--ui-panel-2); }
+.twod12.iwx [data-unit].hot { background: var(--ui-band); box-shadow: inset 4px 0 0 var(--ui-gold); }
+.twod12.iwx [data-unit].hot :is(.ix-mk:not(.w), .ix-ck) { color: var(--ui-ink); }
+
+/* ---- the top and the foot ---- */
+.twod12.iwx .ix-top { flex: none; display: flex; flex-direction: column; gap: 7px; padding: 8px 10px 9px; }
+.twod12.iwx .ix-callrow { display: flex; align-items: center; gap: 8px; }
+.twod12-type .twod12.iwin.iwx .iw-foot.ix-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; background: var(--ui-panel-2); border-top: 1px solid var(--ui-border); }
+.twod12.iwx .ix-ties { flex: 1; min-width: 0; font-size: 12px; line-height: 15px; color: var(--ui-mute); }
+.twod12.iwx .ix-fb { display: flex; flex: none; gap: 6px; }
+
+/* ---- the players' window ---- */
+.twod12.iwx .ix-you { display: flex; flex-direction: column; gap: 9px; padding: 12px; }
+.twod12.iwx .ix-yh { display: flex; align-items: center; gap: 11px; } .twod12.iwx .ix-yn { display: block; font: 600 20px/24px var(--ui-font-display); } .twod12.iwx .ix-yc { font-size: 14px; }
+.twod12-type .twod12.iwin.iwx .iw-pic.ix-pic.xl { width: 52px; height: 52px; }
+.twod12.iwx .ix-why { margin: 0; padding: 0; list-style: none; font-size: 13.5px; } .twod12-type .twod12.iwin.iwx .iw-go.iw-go.ix-pgo { width: 100%; height: 42px; font-size: 17px; }
+.twod12.iwx :is(.ix-none, .ix-hold) { padding: 12px; } .twod12.iwx .ix-pm { font-size: 14.5px; font-weight: 600; } .twod12.iwx .ix-prs { display: flex; align-items: center; gap: 9px; } .twod12-type .twod12.iwin.iwx .ix-prs .iw-res { font-size: 22px; line-height: 32px; min-width: 42px; }
+.twod12.iwx .ix-party { border-top: 1px solid var(--ui-hairline); padding: 4px 0; } .twod12.iwx .ix-pl { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 1px 12px; list-style: none; } .twod12.iwx .ix-pl .ix-nm { flex: 1; min-width: 0; white-space: normal; }
+.twod12-type .twod12.iwx .ix-more { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 6px; width: 100%; padding: 7px 12px; border-top: 1px solid var(--ui-hairline); font-size: 13px; color: var(--ui-mute); cursor: pointer; } .twod12-type .twod12.iwx .ix-more:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: -2px; }
+.twod12.iwx .ix-more + .ix-party { border-top: 0; padding-top: 0; }

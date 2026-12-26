@@ -4,6 +4,41 @@
    "name": "Run 1: Windows and looks",
    "items": [
     {
+     "id": "n1029-init-map",
+     "v": "v0.1.12",
+     "title": "The short Initiative window and the map",
+     "setup": "Add four **Goblin Sneak**, one far off the screen. Start an encounter with every creature and open Initiative. Do it in Modern, then look once in Classic.",
+     "steps": [
+      {
+       "do": "Move the mouse over a goblin's row, then over a squad's.",
+       "expect": "Its token has a ring and its name, and the rest of the map is dimmed. A squad's two are joined and marked 1st and 2nd."
+      },
+      {
+       "do": "Move the mouse over the row of the goblin off the screen, then click it.",
+       "expect": "An arrow at the edge points to it. The click moves the map there and opens its settings under the row."
+      },
+      {
+       "do": "Click a token on the map.",
+       "expect": "Its settings open in the window."
+      },
+      {
+       "do": "Press Build Squad, click two goblins, then press Done.",
+       "expect": "The window makes way for a bar at the bottom. The two are joined on the map, and one row in the window."
+      },
+      {
+       "do": "Press Build Squad, click a goblin, then press Esc.",
+       "expect": "The window comes back and nothing changed."
+      },
+      {
+       "do": "Press Roll.",
+       "expect": "The window closes and the map has no marks left."
+      }
+     ],
+     "do": "Add four **Goblin Sneak**, one far off the screen. Start an encounter with every creature and open Initiative. Do it in Modern, then look once in Classic. Move the mouse over a goblin's row, then over a squad's. Move the mouse over the row of the goblin off the screen, then click it. Click a token on the map. Press Build Squad, click two goblins, then press Done. Press Build Squad, click a goblin, then press Esc. Press Roll.",
+     "expect": "Its token has a ring and its name, and the rest of the map is dimmed. A squad's two are joined and marked 1st and 2nd. An arrow at the edge points to it. The click moves the map there and opens its settings under the row. Its settings open in the window. The window makes way for a bar at the bottom. The two are joined on the map, and one row in the window. The window comes back and nothing changed. The window closes and the map has no marks left.",
+     "rev": 1
+    },
+    {
      "id": "n926-look-classic",
      "v": "v0.0.960",
      "title": "Classic's new tab pictures",
@@ -1842,6 +1877,25 @@
   {
    "name": "With players",
    "items": [
+    {
+     "id": "n1030-init-player",
+     "v": "v0.1.12",
+     "title": "The players' Initiative window",
+     "setup": "A player connected with **Aveline (level 1)**, and an encounter with her and two **Goblin Sneak**, one hidden.",
+     "steps": [
+      {
+       "do": "The GM opens Initiative and the player looks at their window.",
+       "expect": "It has one big Roll button and the party. \"In sight\" leaves out the hidden goblin and doesn't say who has rolled."
+      },
+      {
+       "do": "The player presses Roll.",
+       "expect": "Their result replaces the button, and the GM's row for Aveline shows it."
+      }
+     ],
+     "do": "A player connected with **Aveline (level 1)**, and an encounter with her and two **Goblin Sneak**, one hidden. The GM opens Initiative and the player looks at their window. The player presses Roll.",
+     "expect": "It has one big Roll button and the party. \"In sight\" leaves out the hidden goblin and doesn't say who has rolled. Their result replaces the button, and the GM's row for Aveline shows it.",
+     "rev": 1
+    },
     {
      "id": "chain-save",
      "v": "v0.0.785",

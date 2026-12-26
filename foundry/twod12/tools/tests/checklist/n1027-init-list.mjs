@@ -1,0 +1,32 @@
+// foundry/tested-by-code.md, n1027-init-list (v0.1.12): the Initiative window's list, on a real encounter: the numbers, the pairs, the sentence, the roll.
+import { check, done } from "./_kit.mjs";
+import { table, fight, pause } from "./_b-table.mjs";
+const K = await table(), W = await K.mod("initwindow"), M = await K.mod("initmodel"), V = await K.mod("initview"), T = await K.mod("together");
+const ave = K.actor("Aveline (level 1)"), orc = K.actor("Orc Warrior"), gobs = [1, 2, 3, 4, 5].map(() => K.actor("Goblin Sneak"));
+K.place(ave, 2, 2); K.place(orc, 8, 8);
+[[4, 4], [12, 4], [5, 4], [12, 5], [8, 9]].forEach(([x, y], i) => K.place(gobs[i], x, y));
+const c = await fight(K, [ave, orc, ...gobs]);
+c.updateEmbeddedDocuments = async (type, list) => { for (const { _id, ...u } of list) { const d = c.combatants.get(_id); for (const [k, v] of Object.entries(u)) await d.update({ [k]: k === "flags.twod12.init" ? { ...(d.getFlag("twod12", "init") ?? {}), ...v } : v }); } };
+for (const d of c.combatants) await d.update({ initiative: null });
+// one actor, five tokens, as on a real scene (the kit makes an actor for each)
+for (const d of c.combatants) if (gobs.includes(d.actor)) Object.defineProperty(d, "actorId", { configurable: true, value: gobs[0].id });
+globalThis.Roll.fromTerms ??= terms => ({ terms, total: 0 }); foundry.dice ??= {}; foundry.dice.terms ??= {}; foundry.dice.terms.OperatorTerm ??= class {};
+const list = () => W.creaturesOf(c), gob = () => list().filter(x => x.root === "Goblin Sneak"), sqs = () => M.squadsOf(list()).map(ms => ms.map(m => m.num).join("+")).sort();
+check("five goblins are numbered 1 to 5, the orc isn't", gob().map(x => x.num).join() === "1,2,3,4,5" && list().find(x => x.root === "Orc Warrior")?.num === "", list().map(x => x.name));
+await c.updateEmbeddedDocuments("Combatant", gob().map(x => ({ _id: x.id, "flags.twod12.init": { num: x.num } })));
+await c.updateEmbeddedDocuments("Combatant", Object.entries(M.firstSquads(list())).map(([id, set]) => ({ _id: id, "flags.twod12.init": set })));
+check("the nearest Minions are paired: 1 with 3, 2 with 4; the fifth is alone", sqs().join(" ") === "1+3 2+4", sqs());
+const call = { attr: "instinct" }, html = V.gmHtml(list(), call, {}), p = M.planOf(list(), call);
+check("a row for each squad: 1 hero, the orc, 2 squads, 1 goblin", (html.match(/data-act="sel"/g) ?? []).length === 5, html.length);
+check("the sentence counts the GM's rolls, and Roll says the same number", new RegExp(`You roll ${p.n} times: Instinct Checks`).test(html) && html.includes(`Roll ${p.n}`), M.sayOf(list(), call));
+const one = gob().find(x => x.num === "1"), three = gob().find(x => x.num === "3");
+await c.updateEmbeddedDocuments("Combatant", Object.entries(M.squadUpdates(list(), M.openSquads(list()).map(s => (s.includes(one.id) ? [three.id, one.id] : s)))).map(([id, set]) => ({ _id: id, "flags.twod12.init": set })));
+check("Swap: 3 then 1", sqs().join(" ") === "2+4 3+1", sqs());
+check("the roll takes the squad in that order", M.squadGroupsForRoll(list())[three.id]?.join() === [three.id, one.id].join(), M.squadGroupsForRoll(list()));
+await W.rollCreatures(c, p.ids, "GM"); await pause(50);
+const ini = id => c.combatants.get(id).initiative;
+check("both of a squad have the leader's result", Number.isFinite(ini(three.id)) && Number.isFinite(ini(one.id)), [ini(three.id), ini(one.id)]);
+check("nobody the GM rolls for is left", !M.planOf(list(), call).n, M.sayOf(list(), call));
+check("the numbers stay after the roll, whatever the order", gob().map(x => x.num).sort().join() === "1,2,3,4,5" && M.numbersOf(gob().reverse().map(x => ({ id: x.id, root: x.root, own: x.set.num })))[three.id] === "3", gob().map(x => x.name));
+check("the Encounter Log reads the same numbers", T.fightNumbers({ turns: [...c.combatants.contents].reverse() }).get(three.tokenId) === "Goblin Sneak 3", [...T.fightNumbers({ turns: [...c.combatants.contents].reverse() })]);
+done();

@@ -2,7 +2,9 @@
 
 **Lucas:** "Mockup in opus 5.6 (high) a few different initiative windows. The current one is useful but too big, and for new players might be confusing", with a hover that shows the creature on the map, and a "build squad" made by clicking creatures on the map.
 
-Nothing under `foundry/twod12/` is changed. The data, the map and the dice are made up. `compare.png` shows today's window beside the three.
+**Design A was built in v0.1.12** ("Build A short list"), with the picks I1 to I8. The source here read the system's modules as they were in v0.1.11, so `index.html`, `build.mjs` and `shoot.mjs` no longer run: open `standalone.html`.
+
+The data, the map and the dice are made up. `compare.png` shows today's window beside the three.
 
 ## How to open
 

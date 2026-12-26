@@ -1,4 +1,4 @@
-hover texts left: 31
+hover texts left: 30
   module/actioncard.mjs: data-tooltip="${esc(b.why)}"` : ""}><button type="button" class="ap-vb
   module/actions.mjs: data-tooltip="${esc(m.why ?? "")}"><i class="fa-solid ${esc(m.icon ?? 
   module/actions.mjs: data-tooltip="${esc(n.why ?? "")}"><i class="fa-solid ${esc(n.icon ?? 
@@ -16,7 +16,6 @@ hover texts left: 31
   module/hudview.mjs: title="${esc(s.why || "")}">${esc(shortLabel(l, s))}</button>`
   module/hudview.mjs: data-tooltip="Next turn" aria-label="Next turn">Next <i class="fa-soli
   module/hudview.mjs: data-tooltip="${esc(tip)}" aria-label="${esc(tip)}"><i class="fa-solid
-  module/initview.mjs: data-tooltip="From an effect: ${esc(by)}"` : ""}>${label}</button>`; 
   module/noroll.mjs: data-tooltip="${String(off).replace(/[&<>"]/g, c => ({ "&": "&amp;", "
   module/pickbar.mjs: data-tooltip="${esc(x.tip)}"` : ""}${x.off ? " disabled" : ""}>${esc(x
   module/pickwindow.mjs: data-tooltip="${esc(o.tip)}"` : ""}${o.style ? ` style="${esc(o.style)

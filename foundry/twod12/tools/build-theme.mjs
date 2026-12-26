@@ -589,11 +589,7 @@ const STYLE3 = `
 
 /* ==== STYLE-3 pass for Initiative Windows, World Clock, Chat Time Bar, Damage Report, and Light Popover ==== */
 .twod12-type .twod12.iwin .window-content, .twod12-type .twod12.iwin .iw { background: var(--s-pg); color: var(--s-ink); font-family: "Source Sans 3", sans-serif; }
-.twod12-type .twod12.iwin .iw-head, .twod12-type .twod12.iwin .iw-foot { background: var(--s-band); border-color: var(--s-rule); color: var(--s-ink); }
-.twod12-type .twod12.iwin .iw-ttl h1 { color: var(--s-ink); }
-.twod12-type .twod12.iwin .iw-ttl span, .twod12-type .twod12.iwin .iw-hl, .twod12-type .twod12.iwin .iw-cols, .twod12-type .twod12.iwin .iw-own, .twod12-type .twod12.iwin .iw-note, .twod12-type .twod12.iwin .iw-hint, .twod12-type .twod12.iwin .iw-sum { color: var(--s-mute); }
-.twod12-type .twod12.iwin .iw-sum b { color: var(--s-ink); }
-.twod12-type .twod12.iwin .iw-players { background: var(--s-pg-2); border-color: var(--s-hair); color: var(--s-ink); }
+.twod12-type .twod12.iwin .iw-foot { background: var(--s-band); border-color: var(--s-rule); color: var(--s-ink); }
 .twod12-type .twod12.iwin .iw-sec { background: var(--s-pg-2); border-color: var(--s-rule); border-radius: 0; }
 .twod12-type .twod12.iwin .iw-sh { color: var(--s-mute); }
 .twod12-type .twod12.iwin .iw-sh b { color: var(--s-ink); }
@@ -601,81 +597,18 @@ const STYLE3 = `
 .twod12-dark .twod12.iwin .iw-sh.iw-s-hostile { background: #3b201e; }
 .twod12-dark .twod12.iwin .iw-sh.iw-s-neutral { background: #2f2a21; }
 .twod12-dark .twod12.iwin .iw-sh.iw-s-fourth { background: #2c2438; }
-.twod12-type .twod12.iwin .iw-row, .twod12-type .twod12.iwin .iw-you, .twod12-type .twod12.iwin .iw-pl { background: var(--s-pg-2); border-color: var(--s-hair); color: var(--s-ink); border-radius: 0; }
-.twod12-type .twod12.iwin .iw-row.quiet { background: var(--s-pg); }
-.twod12-type .twod12.iwin .iw-row.changed { background: color-mix(in srgb, var(--s-gold) 12%, var(--s-pg-2)); }
 .twod12-type .twod12.iwin .iw-seg { border-color: var(--s-rule); border-radius: 0; }
-.twod12-type .twod12.iwin .iw-seg button, .twod12-type .twod12.iwin .iw-ib, .twod12-type .twod12.iwin .iw-step button, .twod12-type .twod12.iwin .iw-btn2, .twod12-type .twod12.iwin .iw-stackbtn { border-radius: 0; border-color: var(--s-rule); background: var(--s-pg); color: var(--s-ink); }
+.twod12-type .twod12.iwin .iw-seg button, .twod12-type .twod12.iwin .iw-step button, .twod12-type .twod12.iwin .iw-btn2 { border-radius: 0; border-color: var(--s-rule); background: var(--s-pg); color: var(--s-ink); }
 .twod12-type .twod12.iwin .iw-seg button + button { border-left-color: var(--s-hair); }
-.twod12-type .twod12.iwin .iw-seg button[aria-pressed="true"], .twod12-type .twod12.iwin .iw-ib.on, .twod12-type .twod12.iwin .iw-go, .twod12-type .twod12.iwin .iw-lastb, .twod12-type .twod12.iwin .iw-res { background: var(--s-stamp); border-color: var(--s-stamp); color: var(--s-stamp-ink); font-weight: 700; }
+.twod12-type .twod12.iwin .iw-seg button[aria-pressed="true"], .twod12-type .twod12.iwin .iw-go, .twod12-type .twod12.iwin .iw-res { background: var(--s-stamp); border-color: var(--s-stamp); color: var(--s-stamp-ink); font-weight: 700; }
 .twod12-type .twod12.iwin .iw-seg.tg button.fav.on { background: color-mix(in srgb, var(--s-boon) 24%, var(--s-pg)); color: var(--s-boon); }
 .twod12-type .twod12.iwin .iw-seg.tg button.doom.on { background: color-mix(in srgb, var(--s-bad) 24%, var(--s-pg)); color: var(--s-bad); }
-.twod12-type .twod12.iwin .iw-gmall { border-radius: 0; border-color: var(--s-rule); background: var(--s-pg); color: var(--s-ink); }
-.twod12-type .twod12.iwin .iw-attrs { border-color: var(--s-rule); border-radius: 0; }
-.twod12-type .twod12.iwin .iw-attrs button { background: var(--s-pg); color: var(--s-ink); }
-.twod12-type .twod12.iwin .iw-attrs button.a-body { color: #9c3028; }
-.twod12-type .twod12.iwin .iw-attrs button.a-mind { color: #28568c; }
-.twod12-type .twod12.iwin .iw-attrs button.a-appeal { color: #876010; }
-.twod12-type .twod12.iwin .iw-attrs button.a-instinct { color: #276e3f; }
-.twod12-dark .twod12.iwin .iw-attrs button.a-body { color: #f0b4b4; }
-.twod12-dark .twod12.iwin .iw-attrs button.a-mind { color: #b4c8f0; }
-.twod12-dark .twod12.iwin .iw-attrs button.a-appeal { color: #e8d39a; }
-.twod12-dark .twod12.iwin .iw-attrs button.a-instinct { color: #a8dcb8; }
-.twod12-type .twod12.iwin .iw-attrs button.on, .twod12-dark .twod12.iwin .iw-attrs button.on { background: var(--s-stamp); border-color: var(--s-stamp); color: var(--s-stamp-ink); font-weight: 700; }
 .twod12-type .twod12.iwin input:not([type="checkbox"]), .twod12-type .twod12.iwin select { background: var(--s-pg); color: var(--s-ink); border-color: var(--s-rule); border-radius: 0; }
 .twod12-type .twod12.iwin .iw-sel option { background: var(--s-pg); color: var(--s-ink); }
 .twod12-type .twod12.iwin .iw-sec { overflow: visible; }
 .twod12-type .twod12.iwin .iw-sh { align-items: center; }
-.twod12-type .twod12.iwin .iw-shbar { padding: 4px 10px; justify-content: space-between; gap: 8px; }
 .twod12-type .twod12.iwin .iw-shfold { display: inline-flex; align-items: center; gap: 8px; flex: 1; min-width: 0; background: transparent; border: 0; padding: 4px 0; color: inherit; text-align: left; cursor: pointer; box-shadow: none; }
 .twod12-type .twod12.iwin .iw-shfold:hover { background: transparent; box-shadow: none; }
-.twod12-type .twod12.iwin .iw-shfold .iw-cnt { margin-left: auto; }
-.twod12-type .twod12.iwin .iw-sqtools { display: inline-flex; align-items: center; gap: 6px; flex: none; }
-.twod12-type .twod12.iwin .iw-sqbtn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 22px; min-height: 0; padding: 0 7px; margin: 0; border: 1px solid var(--s-rule); border-radius: 0; background: var(--s-pg); color: var(--s-ink); font-size: 11.5px; font-weight: 600; line-height: 1; white-space: nowrap; width: auto; cursor: pointer; box-sizing: border-box; }
-.twod12-type .twod12.iwin .iw-sqbtn:hover:not([disabled]) { border-color: var(--s-gold); background: var(--s-band); }
-.twod12-type .twod12.iwin .iw-sqbtn.acc { background: color-mix(in srgb, var(--s-gold) 14%, var(--s-pg)); border-color: color-mix(in srgb, var(--s-gold) 55%, var(--s-rule)); color: var(--s-gold); }
-.twod12-type .twod12.iwin .iw-sqbtn.acc:hover:not([disabled]) { background: color-mix(in srgb, var(--s-gold) 24%, var(--s-pg)); border-color: var(--s-gold); }
-.twod12-type .twod12.iwin .iw-sqbtn.sub { background: transparent; border-color: transparent; color: var(--s-mute); padding: 0 6px; }
-.twod12-type .twod12.iwin .iw-sqbtn.sub:hover:not([disabled]) { background: var(--s-band); border-color: var(--s-hair); color: var(--s-ink); }
-.twod12-type .twod12.iwin .iw-sqbtn[disabled] { opacity: .45; cursor: default; }
-.twod12-type .twod12.iwin .iw-sqbtn i { margin: 0; font-size: 10.5px; line-height: 1; display: inline-flex; align-items: center; }
-.twod12-type .twod12.iwin .iw-selnote { font-size: 11.5px; font-weight: 700; color: var(--s-gold); white-space: nowrap; }
-.twod12-type .twod12.iwin .iw-sqbox { position: relative; margin: 6px 8px; border: 1px solid color-mix(in srgb, var(--s-gold) 52%, var(--s-rule)); border-left: 3px solid var(--s-gold); background: color-mix(in srgb, var(--s-gold) 8%, var(--s-pg-2)); transition: box-shadow .12s, background .12s; }
-.twod12-type .twod12.iwin .iw-sqbox .iw-sqrow { border-top: 0; background: transparent; padding: 6px 8px; }
-.twod12-type .twod12.iwin .iw-row.has-pop, .twod12-type .twod12.iwin .iw-sqbox.has-pop { position: relative; z-index: 45; }
-.twod12-type .twod12.iwin .iw-sqbox.iw-drag-over, .twod12-type .twod12.iwin .iw-row.iw-drag-over { outline: 2px dashed var(--s-gold); outline-offset: -2px; background: color-mix(in srgb, var(--s-gold) 18%, var(--s-pg-2)); }
-.twod12-type .twod12.iwin .iw-sqpics { display: inline-flex; align-items: center; flex: none; padding-right: 2px; }
-.twod12-type .twod12.iwin .iw-sqpics .iw-pic { margin-left: -10px; border-color: var(--s-pg-2); box-shadow: 0 0 0 1px var(--s-rule); }
-.twod12-type .twod12.iwin .iw-sqpics .iw-pic:first-child { margin-left: 0; }
-.twod12-type .twod12.iwin .iw-sqhd { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
-.twod12-type .twod12.iwin .iw-sqbadge { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; font-size: 11px; font-weight: 700; line-height: 1; border: 1px solid color-mix(in srgb, var(--s-gold) 55%, var(--s-rule)); background: color-mix(in srgb, var(--s-gold) 14%, var(--s-pg)); color: var(--s-gold); white-space: nowrap; box-sizing: border-box; }
-.twod12-type .twod12.iwin .iw-sqwarn { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; font-size: 11px; font-weight: 700; line-height: 1; border: 1px solid color-mix(in srgb, var(--s-bad) 65%, var(--s-rule)); background: color-mix(in srgb, var(--s-bad) 15%, var(--s-pg)); color: var(--s-bad); white-space: nowrap; box-sizing: border-box; }
-.twod12-type .twod12.iwin .iw-role { display: inline-flex; align-items: center; height: 22px; padding: 0 6px; font-size: 11px; font-weight: 600; line-height: 1; border: 1px solid var(--s-hair); background: var(--s-pg); color: var(--s-mute); white-space: nowrap; box-sizing: border-box; }
-.twod12-type .twod12.iwin .iw-mpill { display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 3px 0 7px; font-size: 11.5px; font-weight: 600; line-height: 1; border: 1px solid var(--s-hair); background: var(--s-pg); color: var(--s-ink); cursor: grab; box-sizing: border-box; }
-.twod12-type .twod12.iwin .iw-mpill:active { cursor: grabbing; }
-.twod12-type .twod12.iwin .iw-mx { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; min-height: 0; padding: 0; margin: 0; border: 0; background: transparent; color: var(--s-mute); font-size: 13px; font-weight: 700; line-height: 1; cursor: pointer; }
-.twod12-type .twod12.iwin .iw-mx:hover { background: var(--s-band); color: var(--s-bad); }
-.twod12-type .twod12.iwin .iw-sqchk { flex: none; width: 16px; height: 16px; min-height: 0; margin: 0; padding: 0; border: 1.5px solid color-mix(in srgb, var(--s-gold) 70%, var(--s-mute)); border-radius: 0; background: var(--s-pg); color: var(--s-stamp-ink); cursor: pointer; align-self: center; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; line-height: 1; }
-.twod12-type .twod12.iwin .iw-sqchk:hover { border-color: var(--s-gold); background: color-mix(in srgb, var(--s-gold) 18%, var(--s-pg)); }
-.twod12-type .twod12.iwin .iw-sqchk.on { background: var(--s-gold); border-color: var(--s-gold); color: var(--s-stamp-ink); }
-.twod12-type .twod12.iwin .iw-sqchk i { margin: 0; font-size: 10px; line-height: 1; }
-.twod12-type .twod12.iwin .iw-popwrap { position: relative; display: inline-flex; align-items: center; }
-.twod12-type .twod12.iwin-pop-portal { position: fixed; inset: 0; pointer-events: none; z-index: 10000; font-family: "Source Sans 3", sans-serif; }
-.twod12-type .twod12.iwin-pop-portal .iw-pop { pointer-events: auto; z-index: 10001; max-width: min(300px, calc(100vw - 16px)); }
-.twod12-type .twod12.iwin .iw-pop { position: absolute; top: calc(100% + 4px); left: 0; z-index: 120; min-width: 225px; max-height: 240px; overflow-y: auto; padding: 5px; background: var(--s-pg-2); border: 1px solid var(--s-rule); box-shadow: 0 10px 26px rgba(0,0,0,.65); display: flex; flex-direction: column; gap: 3px; }
-.twod12-type .twod12.iwin .iw-pop-ttl { font-size: 10.5px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--s-mute); padding: 3px 6px; border-bottom: 1px solid var(--s-hair); }
-.twod12-type .twod12.iwin .iw-pop-it { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: auto; min-height: 26px; padding: 4px 7px; margin: 0; border: 1px solid transparent; border-radius: 0; background: transparent; color: var(--s-ink); font-size: 12px; font-weight: 600; text-align: left; cursor: pointer; box-sizing: border-box; }
-.twod12-type .twod12.iwin .iw-pop-it:hover { background: var(--s-band); border-color: var(--s-hair); color: var(--s-gold); }
-.twod12-type .twod12.iwin .iw-pop-it small { color: var(--s-mute); font-size: 11px; font-weight: 500; }
-.twod12-type .twod12.iwin .iw-sqmem { border-top: 1px dashed color-mix(in srgb, var(--s-gold) 45%, var(--s-hair)); padding: 6px 8px 7px 36px; display: flex; flex-direction: column; gap: 4px; background: color-mix(in srgb, var(--s-pg) 65%, transparent); }
-.twod12-type .twod12.iwin .iw-sqmr { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px; border: 1px solid var(--s-hair); background: var(--s-pg); font-size: 12px; cursor: grab; }
-.twod12-type .twod12.iwin .iw-sqml { display: flex; align-items: center; gap: 7px; min-width: 0; flex-wrap: wrap; }
-.twod12-type .twod12.iwin .iw-grip { color: var(--s-faint); font-size: 12px; line-height: 1; user-select: none; }
-.twod12-type .twod12.iwin .iw-sqmn { font-weight: 600; color: var(--s-ink); }
-.twod12-type .twod12.iwin .iw-sqtag { display: inline-flex; align-items: center; height: 20px; padding: 0 5px; font-size: 10.5px; font-weight: 600; border: 1px solid var(--s-hair); background: var(--s-pg-2); color: var(--s-mute); box-sizing: border-box; }
-.twod12-type .twod12.iwin .iw-sqtag.lead { border-color: color-mix(in srgb, var(--s-gold) 55%, var(--s-rule)); color: var(--s-gold); }
-.twod12-type .twod12.iwin .iw-sqspan { grid-column: span 3; }
-.twod12-type .twod12.iwin .iw-sqnote { font-size: 11.5px; color: var(--s-mute); }
 
 /* ==== Polyhedral SVG Dice on Expanded Chat Cards (v0.0.489 STYLE-3) ==== */
 
@@ -791,19 +724,14 @@ const STYLE3 = `
 .twod12-type :is(.twod12, .twod12-pickbar) button > i { margin-right: 0; margin-inline-end: 0; line-height: 1; }
 .twod12-type .twod12-pickbar .lb-opt,
 .twod12-type .twod12.iwin .iw-seg button,
-.twod12-type .twod12.iwin .iw-ib,
 .twod12-type .twod12.iwin .iw-step button,
 .twod12-type .twod12.iwin .iw-btn2,
-.twod12-type .twod12.iwin .iw-stackbtn,
-.twod12-type .twod12.iwin .iw-attrs button,
-.twod12-type .twod12.iwin .iw-gmall,
 .twod12-type .twod12.iwin .iw-go,
 .twod12-type .twod12-height .hc-row button,
 .twod12-type .application.classwin .cw-btn,
 .twod12-type .application.classwin .cw-seg button,
 .twod12-type .twod12.chat .applyrow button,
 .twod12-type .twod12.chat .dbtns button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; line-height: 1; box-sizing: border-box; }
-.twod12-type .twod12.iwin .iw-ib,
 .twod12-type .twod12.iwin .iw-step button { padding: 0; }
 
 

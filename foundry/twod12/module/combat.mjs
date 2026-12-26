@@ -7,6 +7,7 @@ import { encounterScore } from "./roundrules.mjs";   // v0.0.600: the Encounter 
 import { sideDisp, lastOrder } from "./initmodel.mjs";   // v0.0.310: the Initiative windows (initwindow.mjs, loaded when used)
 // Combat: attribute-roll Initiative for everyone, "zipper" turn order between the two sides,
 // and an Action Points counter per combatant (shown and editable in the tracker, changes sent to the chat).
+import { baseName } from "./together.mjs";
 import { esc } from "./roll.mjs";
 import { TWOD12 } from "./config.mjs";
 import { refreshLight } from "./effects.mjs";
@@ -296,10 +297,10 @@ export class TwoD12Combat extends Combat {
     }
     const { pickBar } = await import("./pickbar.mjs");
     // v0.0.454 (Lucas, playtest 6, D5 "Proposed A"): the token pictures, each with its number; the name on a hover
-    const kinds = new Set(alive.map(c => c.name.replace(/\s*\d+$/, "")));
+    const kinds = new Set(alive.map(c => baseName(c.name)));
     // v0.0.592 (the Situational tab, step 4; G6 / P16 A): always in the HUD's middle panel (mid), the rows of pictures (R7)
     const pick = await pickBar({ hold: false, mid: true, icon: "fa-people-group", cls: "squadpick", text: `<b>${esc(kinds.size === 1 ? [...kinds][0] : "Minions")}</b> <span class="lb-tag">${alive.length} of the squad left</span><span class="lb-q">Which one goes now?</span>`,
-      options: alive.map(c => ({ id: c.id, label: c.name, token: c.token?.object ?? null, img: tokenPic(c.token) || c.img || c.actor?.img || "icons/svg/mystery-man.svg", num: /(\d+)\s*$/.exec(c.name)?.[1] ?? "" })) });
+      options: alive.map(c => ({ id: c.id, label: c.name, token: c.token?.object ?? null, img: tokenPic(c.token) || c.img || c.actor?.img || "icons/svg/mystery-man.svg", num: c.getFlag(F, "init")?.num || (/(\d+)\s*$/.exec(c.name)?.[1] ?? "") })) });
     if (!pick || pick === run[0].id) return;
     const order = squadOrderAfter(this.turns, i, pick);
     await this.updateEmbeddedDocuments("Combatant", order.map((id, k) => ({ _id: id, [`flags.${F}.init.sqOrder`]: k })));

@@ -7,7 +7,7 @@ const ROOTURL = new URL("../../", import.meta.url).href, ROOT = fileURLToPath(RO
 globalThis.Combat = class {}; globalThis.Hooks = { on() {}, once() {} }; globalThis.ui = { notifications: {} };
 globalThis.foundry = { applications: { api: {}, ux: { TextEditor: { implementation: {} } } }, utils: { deepClone: o => o } };
 globalThis.CONFIG = { statusEffects: [], TextEditor: { enrichers: [] }, time: {} }; globalThis.game = { settings: { get: () => false }, user: {} };
-const R = await import(ROOTURL + "module/roundrules.mjs"), IM = await import(ROOTURL + "module/initmodel.mjs"), M = await import(ROOTURL + "module/moment.mjs");
+const R = await import(ROOTURL + "module/roundrules.mjs"), M = await import(ROOTURL + "module/moment.mjs");
 const act = src("module/actions.mjs"), use = src("module/usage.mjs");
 console.log("--- Unfailing");
 console.log("a Keywords trait:", /key: "keywords"[^\n]*"unfailing"/.test(src("module/config.mjs")), "| on Smite in the book:", JSON.parse(src("../../book/cards/stage0/paladin.json")).cards?.find?.(c => c.name === "Smite")?.traits?.includes("unfailing") ?? src("../../book/cards/stage0/paladin.json").includes('"unfailing"'),
@@ -22,8 +22,6 @@ console.log("sizes for 1 to 7:", [1, 2, 3, 4, 5, 6, 7].map(n => Object.values(R.
 console.log("the GM's: all three in one:", Object.values(R.minionSquads(mk(3, { 0: 1, 1: 1, 2: 1 }))).map(x => x.length).join("+"), "| never four in one:", Object.values(R.minionSquads(mk(4, { 0: 1, 1: 1, 2: 1, 3: 1 }))).map(x => x.length).join("+"));
 const g3 = R.minionGroupOf(mk(3));
 console.log("three: a click moves the lone one into the first; one of the pair into a new squad:", g3.m1.next, g3.m0.next, "| two can be split:", R.minionGroupOf(mk(2)).m0.next);
-const moved = IM.squadMove([{ id: "m0", set: {} }, { id: "m1", set: {} }, { id: "m2", set: {} }], "m0", 3, g3.m0.groups);
-console.log("a click fixes the others where they stand:", JSON.stringify(Object.fromEntries(Object.entries(moved).map(([k, v]) => [k, v.group]))));
 console.log("--- the rewind");
 console.log("an Advance bought during the drag, 2 back:", JSON.stringify(M.backRefund({ freeMove: 0, moveLeft: 0, ap: 4 }, { freeMove: 0, moveLeft: 1, ap: 3 }, 2)), "| free squares, 2 back:", JSON.stringify(M.backRefund({ freeMove: 5, moveLeft: 0, ap: 4 }, { freeMove: 1, moveLeft: 0, ap: 4 }, 2)),
   "| all the way: the AP too:", (src("module/moment.mjs").includes("const flags = c ? moveBefore(c) : null;") && src("module/movestate.mjs").includes('ap: num(c?.getFlag?.(F, "ap")), diagPar:')));

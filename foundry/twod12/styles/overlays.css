@@ -1319,3 +1319,15 @@
 .twod12-linebar .lb-ht .lb-who { color: var(--ui-mute); }
 .twod12-linebar .lb-ht .lb-lbl { margin-right: 4px; }
 .twod12-linebar .lb-ht .lb-z { min-width: 62px; text-align: center; font-weight: 600; }
+
+/* ---- Build Squad's bar (initmap.mjs), over the HUD or at the bottom ---- */
+.twod12-linebar.ix-bar { display: flex; flex-direction: column; align-items: stretch; gap: 6px; box-sizing: border-box; width: min(560px, calc(100vw - 16px)); max-width: none; padding: 9px 12px; background: var(--ui-panel); }
+.twod12-linebar.ix-bar .ix-bl { display: flex; align-items: center; gap: 8px; min-height: 20px; } .twod12-linebar.ix-bar .ix-bl > .ix-ic { width: 17px; height: 17px; color: var(--ui-gold); } .twod12-linebar.ix-bar .lb-head { font-size: 13.5px; } .twod12-linebar.ix-bar .ix-bt { font-size: 13.5px; }
+.twod12-linebar.ix-bar .ix-bn { min-height: 18px; font-size: 12.5px; line-height: 18px; } .twod12-linebar.ix-bar .ix-t { color: var(--ui-mute); } .twod12-linebar.ix-bar .ix-warn { display: flex; gap: 5px; font-weight: 600; color: var(--ui-warn-ink); } .twod12-linebar.ix-bar .ix-warn .ix-ic { margin-top: 2px; }
+.twod12-linebar.ix-bar .ix-bb { display: flex; flex-wrap: wrap; gap: 6px; } .twod12-linebar.ix-bar .ix-sp { flex: 1; } .twod12-linebar.ix-bar button { display: inline-flex; align-items: center; gap: 5px; }
+.twod12-linebar.ix-bar button:disabled { border-style: dashed; color: var(--ui-mute); } .twod12-linebar.ix-bar button:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 1px; }
+/* the arrow to a lit creature that is off the screen or under the window */
+.twod12-initedge { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+.twod12-initedge .ed { position: absolute; display: flex; align-items: center; gap: 7px; } .twod12-initedge .ed.r { flex-direction: row-reverse; }
+.twod12-initedge .ed-a { position: relative; width: 40px; height: 40px; flex: none; } .twod12-initedge .ed-a svg { position: absolute; inset: -17px; width: 74px; height: 74px; } .twod12-initedge .ed-a path { fill: var(--ui-gold); stroke: var(--ui-bg); stroke-width: 1.5; } .twod12-initedge .ed-a img { position: relative; width: 40px; height: 40px; border-radius: 50%; }
+.twod12-initedge .ed-t { display: flex; flex-direction: column; margin: 0 14px; padding: 2px 9px 3px; background: var(--ui-bg); color: var(--ui-ink); border: 1px solid var(--ui-rule-gold); border-radius: var(--ui-radius-sm); font: 400 12.5px/16px var(--ui-font-body); white-space: nowrap; } .twod12-initedge .ed-t b { font-size: 13.5px; }
