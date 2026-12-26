@@ -31,7 +31,7 @@ Read first, in this order: **HANDOFF.md** (state), **MASTER-PLAN.md** (the order
 ## Commands
 
 - Book: `cd book && python3 build_rules.py` (goal: `unresolved refs: 0`; it also runs checks: names, pronouns, headings). Needs Python `markdown`. Edit only `book/rules-src/*.md`, never the built HTML.
-- Tests: `cd foundry/twod12 && node tools/tests/run.mjs --strict` (Node 18+; 702 tests, all must pass; `--update tNN` only for a change I meant). Test numbers have gaps: check before creating one.
+- Tests: `cd foundry/twod12 && node tools/tests/run.mjs --strict` (Node 18+; 703 tests, all must pass; `--update tNN` only for a change I meant). Test numbers have gaps: check before creating one.
 - Path alarm: `node tools/check-paths.mjs` (t754 runs it, and GitHub on every push): it finds a moved or misspelled path that would otherwise break without an error, in the manifest, the code, the rule files, imports and links. Red means a wrong path: fix the path.
 - Lint: `npx eslint@8 --no-eslintrc -c tools/eslint.json --ext .mjs module`.
 - Compendiums (first thing in a fresh clone): in `foundry/`, `npm install @foundryvtt/foundryvtt-cli`, then `node twod12/tools/build-packs.mjs`. **Never commit or ship node_modules or package files.**
@@ -62,6 +62,7 @@ Backlogs: `book/rules-backlog.md` (rules log), `foundry/foundry-backlog.md` (wha
 
 - Never read a backlog, the changelog or a design record whole. List its headings (`grep -n '^## ' FILE | cut -c1-150`), then read only the section you need (`sed -n 'A,Bp' FILE`).
 - Search a named folder (`foundry/twod12/module`, `book/rules-src`), never the repository's root: in a cloud session a root search also reads `archive/` and the mockups.
+- Which file does it: `grep -n -i 'WORD' foundry/module-map.md` (each file of `module/`) or `foundry/mockups/README.md` (what each mockup decided). A new file or mockup gets its line there.
 - When a search can hit a long line, cut it: `grep -n 'WORD' FILE | cut -c1-300`.
 - A new line in any document stays under 600 characters: one item, one short paragraph (a changelog entry: one paragraph, at most 800). The doc-budget test checks CLAUDE.md, HANDOFF.md, the rule files and new changelog entries.
 - The built books (`book/*.html`) are never read (blocked in `.claude/settings.json`); search `book/rules-src/` or pass `--include='*.md'`.
