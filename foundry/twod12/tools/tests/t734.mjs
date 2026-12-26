@@ -62,6 +62,13 @@ said("while its origin is Bloodied", aura(row(["origin:bloodied"])), "effect", 0
 said("while its origin has Fire Resistance", aura(row(["origin:resists:fire"])), "effect", 0);
 said("while its origin has no other Effect", aura(row([{ not: "origin:effect:cold-ward" }])), "effect", 0);
 
+console.log("--- 6b. a changed AP cost on an Escalation Passive: its rung is its term (passives.mjs), so it works and nothing is said");
+{ const ap = { ruleType: "changesAction", what: "apCost", toAp: 0 }, list = sys => R.itemIssueList(sys, { host: "feature" }).map(x => x.text);
+  check("on a Feature: said", list({ rules: [ap] }).length === 1, list({ rules: [ap] }));
+  check("on an Escalation Passive: nothing", !list({ rules: [ap], escalationPassive: true, escalationRung: 2 }).length, list({ rules: [ap], escalationPassive: true, escalationRung: 2 }));
+  const tab = rung => S.fxTabHtml({ host: "feature", name: "HB", rules: R.normRules([ap]), raw: [ap], sel: "p1", names: {}, rung });
+  check("the sheet: said on a Feature, not on an Escalation Passive", /changes no Action/.test(tab(false)) && !/changes no Action/.test(tab(true))); }
+
 console.log("--- 7. nothing left of the old hooks");
 const src = f => fs.readFileSync(new URL(`../../module/${f}.mjs`, import.meta.url), "utf8");
 check("no reader of h.hook", !/h\?*\.hook\b/.test(src("actions")) && !/"bloodiedBefore"\)\)/.test(src("cardmodel")));

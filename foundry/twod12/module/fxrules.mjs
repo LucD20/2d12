@@ -1911,7 +1911,7 @@ const HAS_ACTIONS = ["feature", "talent", "weapon"];   // the items with a list 
  * v0.1.FX: a rule written right that does nothing where it is (R4, R13, R22, R27, R29, H4), each with what to do instead.
  * Read once, when an Effect is applied (effects.mjs createEffect): a grant with no moment, but "offer" (rulequery.mjs offeredActions), a Guard, a light.
  */
-function idleIssues(r, host) {
+function idleIssues(r, host, rung = false) {
   const out = [], on = HOST_W[host] ?? "", fromEffect = w => out.push(`${w} from an Effect: put this rule on an Effect the ${on} gives`), when = Array.isArray(r.when) && r.when.length > 0;
   if (r.ruleType === "grants" && !r.moment && (r.effect || r.action) && r.actionAs !== "offer") {
     if (!on) { if (when) out.push("its \"when\" isn't read: the grant is made once, when the Effect is applied"); }
@@ -1926,14 +1926,15 @@ function idleIssues(r, host) {
     if (r.stat === "attributes" && !formulaIssue(r.amount) && !resolve(r.amount, { value: 2 }, { missing: "fail" }).ok) out.push(`"amount": "${r.amount}" can't be read here: an Attribute's change is a number or @value`);   // attrmods.mjs
     if (r.stat === "overcastRank" && !formulaIssue(r.amount)) out.push(`"amount": "${r.amount}" can't be read here: a change of Overcast Rank is a number`);   // rulequery.mjs overcastRanks
   }
-  if (r.ruleType === "changesAction" && r.what === "apCost" && !when) out.push("it changes no Action until it says which: add a term (\"action:name:charge\", \"action:trait:spell\")");   // hooks.mjs effectiveAp: never every Action
+  if (r.ruleType === "changesAction" && r.what === "apCost" && !when && !rung) out.push("it changes no Action until it says which: add a term (\"action:name:charge\", \"action:trait:spell\")");   // hooks.mjs effectiveAp: never every Action; an Escalation Passive's rule has its rung for a term (passives.mjs)
   if (r.ruleType === "changesAction" && r.what === "actionLine" && Number(r.extraDice) > 0 && r.cardLine !== "strainedBefore") out.push(`"extraDice" works only on the line for a target ${TARGET_STATES.strainedBefore}`);   // actions.mjs strainedExtraD
   return out;
 }
 /**
  * The issues of a rule, [] when it has none (2.5, 2.6): an unknown type, a missing head, a key its type doesn't have, an invalid term, a term one of
  * its parts can't read at its point ("split this rule"), a `when` that can never hold, a term naming its origin on a passive host, a slug nothing
- * answers to (a warning: "warning: …"). ctx: host (the item type: effect, feature, action...), known ({ name, effect, tag }: Sets of slugs).
+ * answers to (a warning: "warning: …"). ctx: host (the item type: effect, feature, action...), known ({ name, effect, tag }: Sets of slugs), rung (the
+ * item is an Escalation Passive: each of its rules is read with its rung for a term).
  */
 export function ruleIssues(rIn, ctx = {}) {
   const out = [];
@@ -1948,7 +1949,7 @@ export function ruleIssues(rIn, ctx = {}) {
   if (rIn.ruleType === "stats" && rIn.stat !== "immunity" && rIn.stat !== "frequencyUses" && rIn.stat !== "attributes" && rIn.stat !== "material" && rIn.stat !== "coverGiven" && rIn.amount === undefined) out.push("its amount isn't written");
   const allowed = new Set(["id", "ruleType", "when", ...heads, ...Object.keys(t.parts), ...Object.keys(t.keys)]);
   for (const k of Object.keys(rIn)) if (!allowed.has(k)) out.push(`"${k}" isn't a key of ${rIn.ruleType}`);
-  out.push(...writtenIssues(rIn, normRule(rIn), "", ["inside", ...Object.keys(rIn).filter(k => !allowed.has(k))]), ...formulaIssues(rIn), ...idleIssues(rIn, ctx.host));   // v0.1.FX (C3, H12, R4)
+  out.push(...writtenIssues(rIn, normRule(rIn), "", ["inside", ...Object.keys(rIn).filter(k => !allowed.has(k))]), ...formulaIssues(rIn), ...idleIssues(rIn, ctx.host, !!ctx.rung));   // v0.1.FX (C3, H12, R4)
   if (rIn.ruleType === "senses" && !blank(rIn.givesSense?.needs) && !(rIn.givesSense.needs in SENSE_NEEDS)) out.push(`givesSense: "needs": ${written(rIn.givesSense.needs)} isn't a value here (${Object.keys(SENSE_NEEDS).join(", ")}): it perceives nothing`);
   if (Array.isArray(rIn.when) && !rIn.when.length) out.push("an empty when is never stored");
   if (rIn.ruleType === "limits" && rIn.ignoresDrawbacks !== undefined) {   // v0.0.772 (P2, X1)
@@ -1973,6 +1974,7 @@ export function ruleIssues(rIn, ctx = {}) {
  * "zone:2" (one row). v0.1.FX: the sheet shows each where it is (fxsheet.mjs, fxreaction.mjs); itemIssues says them as text.
  */
 export function itemIssueList(sys, ctx = {}) {
+  ctx = { ...ctx, rung: ctx.rung ?? !!sys?.escalationPassive };
   const out = [], add = (at, list) => { for (const text of list) out.push({ at, text }); };
   (Array.isArray(sys?.rules) ? sys.rules : []).forEach((r, i) => add(`rule:${i}`, ruleIssues(r, ctx)));
   // v0.0.771 (stage 7b): a Reaction's trigger ({ moment, when }), who it is used on, what it does to the damage it holds

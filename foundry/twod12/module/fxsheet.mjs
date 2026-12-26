@@ -380,7 +380,7 @@ export function codeMsgsHtml(res) {
 export const codeSaid = res => (res.errors.length || res.changed ? "Not saved." : "No changes.");
 /** The code view of one rule (decisions 7 and 10 of the mockup): its stored text, editable, checked as typed; Listing, { }, Revert, Save. */
 function codeHtml(r, m, host) {
-  const stored = C.ruleToCode(r), text = m.codeText ?? stored, res = C.checkCode(text, { host, known: m.known ?? null, id: r.id, stored });
+  const stored = C.ruleToCode(r), text = m.codeText ?? stored, res = C.checkCode(text, { host, known: m.known ?? null, rung: !!m.rung, id: r.id, stored });
   const n = text.split("\n").length;
   return `<div class="fl-code" data-rid="${esc(r.id)}"><div class="fl-cw"><pre class="fl-gut" aria-hidden="true">${Array.from({ length: n }, (_, i) => i + 1).join("\n")}</pre><textarea class="fl-src" data-fl-code spellcheck="false" rows="${Math.max(6, n + 1)}" aria-label="The rule as it is stored">${esc(text)}</textarea></div><div class="fl-pop" hidden></div>
     <ul class="fl-msgs">${codeMsgsHtml(res)}</ul><div class="fl-foot-b"><span class="fl-cmsg">${esc(codeSaid(res))}</span><span class="fl-sp"></span>${btn("listing", "Listing", res.errors.length ? " disabled" : "")}${btn("code", "{ }", ` aria-pressed="true" aria-label="The rule as code" data-rid="${esc(r.id)}"`, "on")}${btn("revert", "Revert", res.changed ? "" : " disabled")}${btn("codesave", "Save", res.changed && !res.errors.length ? "" : " disabled", "prim")}</div></div>`;
@@ -415,7 +415,7 @@ function ruleHtml(r, i, m, ctx, host) {
   }).join("");
   const verdict = tried ? `<p class="fl-verdict ${MARK[tried.verdict.answer]?.[0] ?? "un"}"><i aria-hidden="true">${MARK[tried.verdict.answer]?.[1] ?? "–"}</i> <b>${esc(tried.verdict.head)}</b> ${esc(tried.verdict.words)}</p>` : "";
   if (m.code === r.id) return `<div class="fl-rule is-open${draft ? " draft" : ""}" data-rid="${esc(r.id)}">${said}<div class="fl-rb"><div class="fl-rh"><span>${esc(X.ruleHead(r, i))}</span><code class="fl-hint">the rule as it is stored</code></div>${codeHtml(r, m, host)}</div></div>`;
-  const issues = R.ruleIssues(draft ? R.sparseRule(r) : asStored(m.raw?.[i]) ?? R.sparseRule(r), { host, known: m.known ?? null }).map(x => issueHtml(x)).join("");   // v0.1.FX: as stored: what is read has only good values
+  const issues = R.ruleIssues(draft ? R.sparseRule(r) : asStored(m.raw?.[i]) ?? R.sparseRule(r), { host, known: m.known ?? null, rung: !!m.rung }).map(x => issueHtml(x)).join("");   // v0.1.FX: as stored: what is read has only good values
   const need = draft ? X.draftNeeds(r) : "";
   const menu = m.pick && !m.pick.ws ? pickerHtml(m.pick, m) : m.add === true ? addMenuHtml(r, m, host) : "";
   return `<div class="fl-rule is-open${draft ? " draft" : ""}" data-rid="${esc(r.id)}">${said}<div class="fl-rb"><div class="fl-rh"><span>${esc(X.ruleHead(r, i))}</span><code class="fl-hint">ruleType: ${esc(r.ruleType)}</code></div>
@@ -640,7 +640,7 @@ export function wireFxTab(sheet, root) {
     if (a === "codesave") {
       const w = work(), r = selected(w) ?? (w.draft?.id === st.code ? w.draft : w.rules.find(x => x.id === st.code));
       if (!r) return;
-      const res = C.checkCode(st.codeText ?? "", { host, known: st.known ?? null, id: r.id });
+      const res = C.checkCode(st.codeText ?? "", { host, known: st.known ?? null, rung: !!sys().escalationPassive, id: r.id });
       if (!res.rule) return;
       st.codeText = null;
       if (w.draft?.id === r.id) w.draft = res.rule; else w.rules = w.rules.map(x => (x.id === r.id ? res.rule : x));
@@ -705,7 +705,7 @@ export function wireFxTab(sheet, root) {
   const codeTyped = el => {
     st.codeText = el.value;
     const box = codeBox(el), w = work(), r = selected(w) ?? w.rules.find(x => x.id === st.code) ?? w.draft;
-    const res = C.checkCode(el.value, { host, known: st.known ?? null, id: r?.id, stored: r ? C.ruleToCode(r) : "" });
+    const res = C.checkCode(el.value, { host, known: st.known ?? null, rung: !!sys().escalationPassive, id: r?.id, stored: r ? C.ruleToCode(r) : "" });
     if (res.rule) lastGood = res.rule;
     const n = el.value.split("\n").length;
     box.querySelector(".fl-gut").textContent = Array.from({ length: n }, (_, i) => i + 1).join("\n");

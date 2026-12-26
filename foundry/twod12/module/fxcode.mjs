@@ -96,7 +96,7 @@ export function checkCode(text, ctx = {}) {
   try { v = JSON.parse(text); } catch (e) { out.errors.push({ line: parseLine(text, e), text: "Not a rule yet." }); return out; }
   if (!isObj(v)) { out.errors.push({ line: 1, text: "a rule is an object: { … }" }); return out; }
   if ("id" in v) { out.errors.push({ line: lineOf(text, `"id"`), text: "the editor keeps the rule's id: leave it out" }); }
-  for (const x of R.ruleIssues(v, { host: ctx.host ?? "effect", known: ctx.known ?? null })) {
+  for (const x of R.ruleIssues(v, { host: ctx.host ?? "effect", known: ctx.known ?? null, rung: !!ctx.rung })) {
     const warn = /^warning: /.test(x), t = x.replace(/^warning: /, "");
     (warn ? out.warnings : out.errors).push({ line: issueLine(text, t), text: warn ? `${t}. It saves as written and matches nothing until one does.` : t });
   }
