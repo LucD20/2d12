@@ -371,20 +371,40 @@ export function resolveModifiers(actor, ids, extra = []) {
 /** The radius (in squares, from the token's center) of a light of size N around a creature whose token is `half` squares wide from its center (lightradius.mjs draws it so). */
 export const lightRadius = (n, half = 0.5) => (Number(n) > 0 ? Number(n) + half : 0);
 
-async function applyLight(actor, light) {
-  const dist = canvas.scene?.grid?.distance ?? 1;
-  const backup = [];
-  const bright = Number(light.bright) || 0;
-  const dim = bright + (Number(light.dim) || 0);
-  const alpha = Number.isFinite(Number(light.alpha ?? light.lightAlpha)) ? Math.min(1, Math.max(0, Number(light.alpha ?? light.lightAlpha))) : 0.5;
-  const anim = light.animation?.type ?? null;
-  const speed = Number(light.animation?.speed) || 5;
-  const intensity = Number(light.animation?.intensity) || 5;
-  for (const td of actor.getActiveTokens(false, true)) {
-    backup.push({ uuid: td.uuid, bright: td.light.bright, dim: td.light.dim, color: td.light.color ?? null, alpha: td.light.alpha, animation: { type: td.light.animation?.type ?? null, speed: td.light.animation?.speed ?? 5, intensity: td.light.animation?.intensity ?? 5 } });
-    await td.update({ "light.bright": bright * dist, "light.dim": dim * dist, "light.color": light.color || null, "light.alpha": alpha, "light.animation.type": anim || null, "light.animation.speed": speed, "light.animation.intensity": intensity });
+const lightRuleOf = rules => (rules ?? []).find(r => r.ruleType === "senses" && r.light)?.light ?? null;
+/** Pure: the brightest of several lights ({ bright, dim }, dim the squares past the bright ones); null for none. The book, Chapter 3, Light: "Light never makes a square darker: where several lights reach, use the brightest one." */
+export const brightestLight = lights => [...(lights ?? [])].filter(l => Number(l?.bright) > 0 || Number(l?.dim) > 0)
+  .sort((a, b) => (Number(b.bright) || 0) - (Number(a.bright) || 0) || (Number(b.dim) || 0) - (Number(a.dim) || 0))[0] ?? null;
+const lightRuns = new Map();
+/**
+ * v0.1.FX (the Effects review): a creature's tokens show the brightest light its Effects shed now, or their own again when none does. The token's own
+ * light is kept on the token (flags.twod12.ownLight), written when the first light comes and cleared when the last one goes, so the order in which
+ * they end doesn't matter; the token's light changed by hand meanwhile is overwritten. Called when an Effect with a light comes, goes, is edited or
+ * switched off; one after another for a creature, each reading its Effects as they are then.
+ */
+export function refreshLight(actor) {
+  if (!actor) return Promise.resolve();
+  const key = actor.uuid ?? actor, run = (lightRuns.get(key) ?? Promise.resolve()).then(() => refreshLightNow(actor)).catch(e => console.warn("twod12 | token light", e));
+  lightRuns.set(key, run);
+  run.then(() => { if (lightRuns.get(key) === run) lightRuns.delete(key); });
+  return run;
+}
+async function refreshLightNow(actor) {
+  const here = actor.getActiveTokens?.(false, true) ?? [];   // the scene on view; a token lit on another scene is found by its flag
+  const away = (actor.getDependentTokens?.({ linked: true }) ?? []).filter(td => !here.includes(td) && td.getFlag?.(F, "ownLight"));
+  for (const td of [...here, ...away]) {
+    const own = td.getFlag?.(F, "ownLight") ?? null, dist = td.parent?.grid?.distance ?? canvas.scene?.grid?.distance ?? 1;
+    const light = brightestLight(rulesOfType(td.actor ?? actor, "senses").filter(x => !x.effect?.passive).map(x => x.rule.light));
+    if (light) {
+      const bright = Number(light.bright) || 0, alpha = Number.isFinite(Number(light.alpha)) ? Math.min(1, Math.max(0, Number(light.alpha))) : 0.5, l = td.light ?? {};
+      await td.update({ "light.bright": bright * dist, "light.dim": (bright + (Number(light.dim) || 0)) * dist, "light.color": light.color || null, "light.alpha": alpha,
+        "light.animation.type": light.animation?.type || null, "light.animation.speed": Number(light.animation?.speed) || 5, "light.animation.intensity": Number(light.animation?.intensity) || 5,
+        ...(own ? {} : { [`flags.${F}.ownLight`]: { bright: l.bright ?? 0, dim: l.dim ?? 0, color: l.color ?? null, alpha: l.alpha ?? 0.5, animation: { type: l.animation?.type ?? null, speed: l.animation?.speed ?? 5, intensity: l.animation?.intensity ?? 5 } } }) });
+    } else if (own) {
+      await td.update({ "light.bright": own.bright, "light.dim": own.dim, "light.color": own.color, "light.alpha": own.alpha,
+        "light.animation.type": own.animation?.type ?? null, "light.animation.speed": own.animation?.speed ?? 5, "light.animation.intensity": own.animation?.intensity ?? 5, ...unset(`flags.${F}.ownLight`) });
+    }
   }
-  return backup;
 }
 
 /** v0.0.317 (Lucas): an effect that needs an origin is named with it, "Daunted (Ogre)": the HUD's card, the sheet and the chips say of whom. */
@@ -554,8 +574,6 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   const statuses = (CONFIG.statusEffects ?? []).some(e => e.id === sid) ? [sid] : ((CONFIG.statusEffects ?? []).some(e => e.id === baseId) ? [baseId] : []);
   const statusIcon = statuses.length ? (CONFIG.statusEffects ?? []).find(e => e.id === statuses[0])?.img : "";
   const effectImg = (statusIcon?.startsWith("systems/twod12/icons/conditions/") && (!item.img || /^(icons\/svg|systems\/twod12\/icons\/cards)\//.test(String(item.img)))) ? statusIcon : item.img;
-  const light = rules.find(r => r.ruleType === "senses" && r.light)?.light ?? null;
-  const lightBackup = light ? await applyLight(actor, light) : null;
   const own = combatantOf(actor);
   const slotInit = own?.initiative ?? null;
   const grants = grantsFromRules(rules);
@@ -602,12 +620,13 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
       slotInit, originSlot: origin?.slot ?? null,
       originCombatantId: origin?.combatantId ?? "", anchorSlot: origin?.anchorSlot ?? null, anchorCombatantId: origin?.anchorCombatantId ?? "", appliedRound: origin?.round ?? null, appliedTurn: origin?.turn ?? null,
       rules, ends, ifAppliedAgain: again, ...(grants.length ? { grants } : {}), spent: [], hover, description: s.description ?? "", source: sourceCopy,
-      lightBackup, fromEscalation: !!origin?.escalation, ...appliedNow(),
+      fromEscalation: !!origin?.escalation, ...appliedNow(),
       cause: causeFrom(origin),   // v0.0.742 (the Effects engine, Stage 6; v0.0.750: was context): what gave it, for its rules (cause:* facts, @cause.k)
       ...(srcNameOf(origin?.srcName) ? { srcName: srcNameOf(origin.srcName) } : {}),   // v0.0.621 (the Effect dock's hover card, "From Orc Shaman · Hex"): the Action that gave it
       ...(origin?.actorUuid && Number.isFinite(origin?.mod) ? { actionDc: 11 + origin.mod } : isImmob ? { actionDc: TWOD12.baseDC } : {})   // v0.1.0: on every Effect an Action gave, not only Immobilized (Rouse rolls against it)
     } }
   }]))?.[0];
+  if (made && lightRuleOf(rules)) await refreshLight(actor);
   if (made) await createLinked(actor, item, made, origin, d, rules);
   if (made) await createRiders(actor, item, made, origin, d, rules);
   if (made) await createInlineActions(actor, item, made, rules);
@@ -805,41 +824,6 @@ export async function applyEffects(effectUuids, targetUuids, origin, over = null
   }
 }
 
-const restored = new Set();
-export const forgetRestored = id => restored.delete(id);
-async function restoreLight(effect) {
-  const b = effect.getFlag(F, "lightBackup");
-  if (!Array.isArray(b) || restored.has(effect.id)) return;
-  restored.add(effect.id);
-  for (const v of b) {
-    try {
-      const td = await fromUuid(v.uuid);
-      if (td) await td.update({ "light.bright": v.bright, "light.dim": v.dim, "light.color": v.color, ...(v.alpha !== undefined ? { "light.alpha": v.alpha } : {}), ...(v.animation ? { "light.animation.type": v.animation.type, "light.animation.speed": v.animation.speed, "light.animation.intensity": v.animation.intensity } : {}) });
-    } catch (err) { console.warn("twod12 | could not restore token light", v.uuid, err); }
-  }
-}
-/** Pack 4: live-sync token lighting when an applied effect's sense.light rule is added, edited, or removed. */
-export async function syncAppliedLight(actor, fx, light) {
-  if (!actor || !fx) return false;
-  const hadBackup = Array.isArray(fx.getFlag?.(F, "lightBackup"));
-  if (light?.on) {
-    const backup = await applyLight(actor, light);
-    if (!hadBackup && backup.length) {
-      forgetRestored(fx.id);
-      await fx.setFlag?.(F, "lightBackup", backup);
-    }
-    return true;
-  }
-  if (hadBackup) {
-    forgetRestored(fx.id);
-    await restoreLight(fx);
-    await fx.unsetFlag?.(F, "lightBackup");
-    forgetRestored(fx.id);
-    return true;
-  }
-  return false;
-}
-
 /**
  * Pure (v0.0.343): what the end of a turn does to one effect's duration. flags: the effect's twod12 flags; ended: the combatant whose turn ended
  * { id, initiative, tokenId, actorUuid } (null: none); prior: { round, turn }; me: the affected creature { uuid, tokenId, combatantId }.
@@ -934,13 +918,13 @@ export function registerEffectHooks() {
     applyEffects([item.uuid], [token.document.uuid], originInfo(src.uuid)).then(() => ui.notifications.info(`${item.name} applied to ${token.name}.`));
     return false;
   });
-  // Restore on the client that removes the effect; the GM also restores as a fallback.
-  Hooks.on("preDeleteActiveEffect", effect => { restoreLight(effect); });
-  Hooks.on("deleteActiveEffect", effect => {
-    if (game.user.isActiveGM) restoreLight(effect);
+  Hooks.on("deleteActiveEffect", (effect, options, userId) => {
+    // v0.1.FX: on the client that removes it (its user may change the creature, so its token); a second client's answer could land after a new light's
+    if (userId === game.user?.id && effect.parent?.documentName === "Actor" && lightRuleOf(effectRules(effect))) refreshLight(effect.parent);
     if (effect.parent?.documentName === "Actor" && effect.parent.isOwner && (Number(effect.getFlag?.(F, "guardLeft")) > 0 || guardRuleOf(effect))) syncActorGuard(effect.parent).catch(() => {});
   });
-  Hooks.on("updateActiveEffect", (effect, change) => {
+  Hooks.on("updateActiveEffect", (effect, change, options, userId) => {
+    if (userId === game.user?.id && change?.disabled !== undefined && effect.parent?.documentName === "Actor" && lightRuleOf(effectRules(effect))) refreshLight(effect.parent);
     if (effect.parent?.documentName === "Actor" && effect.parent.isOwner && (change?.disabled !== undefined || change?.flags?.[F]?.guardLeft !== undefined) && (Number(effect.getFlag?.(F, "guardLeft")) > 0 || guardRuleOf(effect))) {
       syncActorGuard(effect.parent).catch(() => {});
     }

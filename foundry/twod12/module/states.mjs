@@ -118,7 +118,7 @@ export function registerStateHooks() {
   Hooks.on("updateActor", async (actor, changes, options) => {
     if (!game.user.isActiveGM || !options.twod12States) return;
     const was = options.twod12States, now = { bloodied: !!actor.system?.bloodied, strained: !!actor.system?.strained, down: !!actor.system?.atZero };
-    if (was.bloodied !== now.bloodied || was.strained !== now.strained) refreshAreas();
+    if (was.bloodied !== now.bloodied || was.strained !== now.strained) { refreshAreas(); import("./effects.mjs").then(m => m.refreshLight(actor)).catch(() => {}); }   // and a light "while they're Bloodied"
     if (options.twod12Reset) return;
     const words = stateChanges(was, now);
     try { await onStateChange(actor, words); } catch (e) { console.warn("twod12 | health states", e); }
