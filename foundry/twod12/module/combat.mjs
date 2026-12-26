@@ -172,13 +172,13 @@ export async function spendAP(actor, cost, label = "", { quiet = false, reaction
   if (!c) {
     // v0.0.588: never pay silently for a creature that is in the combat (an ambiguous actor no longer costs nothing without a word)
     const inIt = (game.combat.combatants ?? []).some(x => x.actorId === actor?.id);
-    if (inIt) { console.warn(`twod12 | ${actor?.name}: its combatant couldn't be told apart (several copies, none taking its turn or selected): ${cost} AP not spent for ${label}`); ui.notifications?.warn?.(`${actor?.name}: select the token that acts, so its AP are spent.`); }
+    if (inIt) { console.warn(`twod12 | ${actor?.name}: its combatant couldn't be told apart (several copies, none taking its turn or selected): ${cost} AP not spent for ${label}`); ui.notifications?.warn?.(`${actor?.name}: select the token that acts, so their AP are spent.`); }
     return true;
   }
   // v0.0.243 (book, Reactions): a Reaction is paid with the Reaction Point first, then with AP (kept from the turn, or the turn's own on its own turn).
   const have = getAP(c), rap = reaction ? getRAP(c) : 0, pay = payReaction(cost, have, rap);
   if (c.getFlag(F, "frozen") && pay.fromAp > 0) {
-    const ok = await (await import("./pickwindow.mjs")).pickConfirm({ title: `${label}: AP frozen`, tone: "warn", confirm: "Use it anyway", text: `<b>${esc(c.name)}</b> swapped Initiative: its AP are frozen until its turn.` });   // v0.0.415 (pack CL): was a DialogV2
+    const ok = await (await import("./pickwindow.mjs")).pickConfirm({ title: `${label}: AP frozen`, tone: "warn", confirm: "Use it anyway", text: `<b>${esc(c.name)}</b> swapped Initiative: their AP are frozen until their turn.` });   // v0.0.415 (pack CL): was a DialogV2
     if (!ok) return false;
   }
   if (have < pay.fromAp && !force) {

@@ -39,7 +39,7 @@ Choose how you train with weapons (see [[Mastery]]; shields count, Unarmed doesn
 
 ### Basic Attacks
 
-Your [[Basic Attack]] gains, above its Attack line: **Bloodied:** You may roll against the target's **Instinct DC** instead of its Armor Defense.
+Your [[Basic Attack]] gains, above its Attack line: **Bloodied:** You may roll against the target's **Instinct DC** instead of their Armor Defense.
 
 ### Fundamentals
 

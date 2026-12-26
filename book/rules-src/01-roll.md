@@ -104,7 +104,7 @@ A **Roll** is anything you roll. There are six kinds, and every roll is exactly 
 | **Signature roll** | An Action with the Signature trait, and not the Save trait. It rolls your Signature Modifier. |
 | **Attribute Action** | Any other Action that rolls: it rolls the Attribute Modifier named by its Body, Mind, Appeal or Instinct trait. A roll a card makes with an Attribute inside an Action (Break Free, Tumble, Rouse) is one too, unless the card names a skill ("Medicine Check"). |
 
-**A Check, a Save or a DC.** A **Check** is something you try: you choose to act, and roll to see how it goes. A **Save** is something that happens to you: an effect, a hazard or another creature's Action reaches you, and you roll to resist it. When another creature acts against you with a roll of its own (a Shove), you don't roll: it rolls against your [[Attribute DCs|Attribute DC]]. What each Attribute's Saves resist: [[The Four Attributes]].
+**A Check, a Save or a DC.** A **Check** is something you try: you choose to act, and roll to see how it goes. A **Save** is something that happens to you: an effect, a hazard or another creature's Action reaches you, and you roll to resist it. When another creature acts against you with a roll of their own (a Shove), you don't roll: they roll against your [[Attribute DCs|Attribute DC]]. What each Attribute's Saves resist: [[The Four Attributes]].
 
 Damage dice and the [[Dying]] and [[Shattered]] Tables are **not Rolls**: nothing that changes a Roll (a Boon, Doomed, Unconscious) changes them.
 
@@ -136,7 +136,7 @@ When a rule asks you to beat what an Action did to you or to another creature (t
 
 ### Attribute DCs
 
-Every Attribute DC is **11 + the Attribute that sets it**, and is named by it. A creature's **Body DC** is 11 + its Body, and so are its **Mind DC**, **Appeal DC** and **Instinct DC**. When you roll an Attribute against a creature, you roll against its DC of the same Attribute, unless the card names another DC: [[Shove]] rolls Body against the target's Body DC. When a card lets you roll one of two Attributes, use the DC of the one you rolled (see [[Defenses]]).
+Every Attribute DC is **11 + the Attribute that sets it**, and is named by it. A creature's **Body DC** is 11 + their Body, and so are their **Mind DC**, **Appeal DC** and **Instinct DC**. When you roll an Attribute against a creature, you roll against their DC of the same Attribute, unless the card names another DC: [[Shove]] rolls Body against the target's Body DC. When a card lets you roll one of two Attributes, use the DC of the one you rolled (see [[Defenses]]).
 
 ## Saves
 
@@ -144,7 +144,7 @@ Some effects make a creature roll a **Save**, written like "Appeal Save: [R] 1d6
 
 A Save Action's DC is 11 + the Modifier or the Attribute its traits name (see [[Save Actions]]). Any other Save rolls against the DC its effect writes; if it writes none, the DC is 13.
 
-The three values are what happens on its Tier 1 / Tier 2 / Tier 3 result: here 1d6 Holy Resolve damage on a Tier 1, 1d4 on a Tier 2 and nothing on a Tier 3. Boons, Banes, Doubles, Favored and Doomed work on Saves like on any roll. **A Save can be a Critical** for the creature that rolls it, as any roll can (see [[Critical]]): its result is a Tier 3, the best for it, and a rule that names a Critical Save (a [[Chain]] Action's stop, for one) reads it.
+The three values are what happens on its Tier 1 / Tier 2 / Tier 3 result: here 1d6 Holy Resolve damage on a Tier 1, 1d4 on a Tier 2 and nothing on a Tier 3. Boons, Banes, Doubles, Favored and Doomed work on Saves like on any roll. **A Save can be a Critical** for the creature that rolls it, as any roll can (see [[Critical]]): its result is a Tier 3, the best for the creature, and a rule that names a Critical Save (a [[Chain]] Action's stop, for one) reads it.
 
 ### Save Actions
 
@@ -154,10 +154,10 @@ The tiers are the target's result: **Tier 1 is the worst for them**. A line for 
 
 A [Save] Action has no Critical for you (a target's own Save can be one: see [[Saves]]). What would change your roll changes the target's Save instead, turned around:
 
-- **Your side.** Your own Boons and your own Favored don't apply, except to cancel Banes and Doomed. After cancelling your Boons and Banes as for a roll, each Bane you have left gives every target **1 Boon** on its Save (no name; at most 4, as always), and if your roll would be Doomed, their Saves are Favored.
-- **The target's side.** Effects on the target's Saves apply as usual. Effects on rolls against the target apply turned around: each Boon is 1 Bane on its Save and each Bane 1 Boon; Favored against it is Doomed on its Save, and Doomed is Favored. **Cover** gives it Field Boons (1 for Low cover, 2 for Medium), and **High cover makes its Save Favored**. For an Action with an area, count it from the center of the area's Point of Origin to the target; what stands between you and the area doesn't matter. With no area, only a [Ranged] Action counts Cover, from your square: a wall or a creature in the way of any other [Save] Action gives nothing.
+- **Your side.** Your own Boons and your own Favored don't apply, except to cancel Banes and Doomed. After cancelling your Boons and Banes as for a roll, each Bane you have left gives every target **1 Boon** on their Save (no name; at most 4, as always), and if your roll would be Doomed, their Saves are Favored.
+- **The target's side.** Effects on the target's Saves apply as usual. Effects on rolls against the target apply turned around: each Boon is 1 Bane on the target's Save and each Bane 1 Boon; Favored against them is Doomed on their Save, and Doomed is Favored. **Cover** gives them Field Boons (1 for Low cover, 2 for Medium), and **High cover makes their Save Favored**. For an Action with an area, count it from the center of the area's Point of Origin to the target; what stands between you and the area doesn't matter. With no area, only a [Ranged] Action counts Cover, from your square: a wall or a creature in the way of any other [Save] Action gives nothing.
 
-How you perceive a target counts on **your side** (see [[Senses]]). If it is Obscured to you, your 1 Bane (Field) becomes 1 Boon on its Save, unless a Boon of yours cancels it. If it is Hidden to you, its Save is Favored. You can't target it if it is Unsensed. An Action with an [[Area]] ignores Senses, so none of this changes the Saves against it.
+How you perceive a target counts on **your side** (see [[Senses]]). If they are Obscured to you, your 1 Bane (Field) becomes 1 Boon on their Save, unless a Boon of yours cancels it. If they are Hidden to you, their Save is Favored. You can't target them if they are Unsensed. An Action with an [[Area]] ignores Senses, so none of this changes the Saves against it.
 
 While you are [[Blinded]], the Saves against your [Save] Actions are Favored, with or without an area, unless the Action is [[Unsighted]]: Blinded is a condition on you, not a matter of how you perceive one target.
 
@@ -216,21 +216,21 @@ On a Tier line, what follows the damage is a **rider**: "[V] 2d8 Pi; Prone" knoc
 
 ## Several Targets
 
-When one Action affects several creatures (an Area, a Strike on "Three creatures", or one that says "all creatures"), you **roll once**, after the targets are chosen (for an Area, after you place it). The dice are shared, but every target is calculated on its own:
+When one Action affects several creatures (an Area, a Strike on "Three creatures", or one that says "all creatures"), you **roll once**, after the targets are chosen (for an Area, after you place it). The dice are shared, but each target is calculated separately:
 
 - The **DC** is [[Versus|calculated against each creature]].
-- Each creature has its own Boons, Banes, Favored and Doomed: cover, Prone, Vulnerable, range and so on can apply to one target and not to another.
+- Each creature has their own Boons, Banes, Favored and Doomed: cover, Prone, Vulnerable, range and so on can apply to one target and not to another.
 - The **Tier**, Doubles and Critical are decided separately for each creature.
-- A rule that asks something about the Action's target ("when you Strike a Bloodied creature") **asks it of each creature by itself**, and does what it says for each one that fits. A rule that says "if one of the targets is Bloodied" is asked once for the whole Action.
+- A rule that asks something about the Action's target ("when you Strike a Bloodied creature") **is asked of each creature separately**, and does what it says for each one that fits. A rule that says "if one of the targets is Bloodied" is asked once for the whole Action.
 - **Damage is rolled per Tier:** once the Action is rolled and you see which creatures landed on which Tier, roll that Tier's damage once and apply it to every creature on that Tier.
 
 For instance, if the Action deals 1d4 / 1d6 / 1d8, and two creatures get Tier 1 and one gets Tier 2, you roll 1d4 once and apply it to the two creatures on Tier 1.
 
 A [[Chain]] Action is the exception: it makes one roll for each target, in order (see Chapter 7).
 
-If the creature that makes the roll or causes the Save is Empowered, its 1d6! goes to the one creature it chooses, for a [Save] Action before the Saves (see [[Empowered]]).
+If the creature that makes the roll or causes the Save is Empowered, their 1d6! goes to the one creature they choose, for a [Save] Action before the Saves (see [[Empowered]]).
 
-You roll every die that any of the targets needs, and each target uses only the ones that apply to it. If any target has Favored or Doomed, roll 3d12: a Favored target keeps the two highest and has Doubles if any two of the three dice match, a Doomed target keeps the two lowest, and any other target uses the first two d12 you rolled.
+You roll every die that any of the targets needs, and each target uses only the ones that apply to that target. If any target has Favored or Doomed, roll 3d12: a Favored target keeps the two highest and has Doubles if any two of the three dice match, a Doomed target keeps the two lowest, and any other target uses the first two d12 you rolled.
 
 > [!example]
 > You attack Peter and Will with one Action. You have 1 Boon against Will but not against Peter. You roll 2d12 once: Will's total gets +1 and Peter's doesn't.
@@ -242,7 +242,7 @@ You roll every die that any of the targets needs, and each target uses only the 
 
 Round up by default. When a rule divides or multiplies a number and the result isn't a whole number, round it up, unless the rule says otherwise.
 
-**Halving and splitting damage.** Halving damage halves each subtype on its own, and so does splitting it between creatures: 7 Slash and 3 Fire split between two creatures is 4 Slash and 2 Fire for the one the card names first, 3 Slash and 1 Fire for the other. A split never makes more damage than there was: the one named first takes the rounded-up half of each subtype (halved as below when it hits both Vigor and Resolve), the other the rest. A creature that **takes half** of some damage takes the rounded-up half of each subtype (7 Slash and 3 Fire become 4 Slash and 2 Fire; a subtype that hits both Vigor and Resolve is halved once, as one amount, and the odd point stays in the pool that had more of it, Vigor on a tie: 3 Slash to each becomes 2 Vigor and 1 Resolve), after its Resistance and Weakness and before damage reductions and Guard (see [[Guard]]): halved, 1 damage is still 1.
+**Halving and splitting damage.** Halving damage halves each subtype on its own, and so does splitting it between creatures: 7 Slash and 3 Fire split between two creatures is 4 Slash and 2 Fire for the one the card names first, 3 Slash and 1 Fire for the other. A split never makes more damage than there was: the one named first takes the rounded-up half of each subtype (halved as below when it hits both Vigor and Resolve), the other the rest. A creature that **takes half** of some damage takes the rounded-up half of each subtype (7 Slash and 3 Fire become 4 Slash and 2 Fire; a subtype that hits both Vigor and Resolve is halved once, as one amount, and the odd point stays in the pool that had more of it, Vigor on a tie: 3 Slash to each becomes 2 Vigor and 1 Resolve), after the creature's Resistance and Weakness and before damage reductions and Guard (see [[Guard]]): halved, 1 damage is still 1.
 
 ## Reading an Action
 
@@ -310,7 +310,7 @@ The numbers on the two cards below are the numbers of the list. The first card n
 
 ### Rules Language
 
-A single creature can be called "they": in "the creature is Hindered until they use a Move Action", "they" is that creature.
+A creature is always called "they", even a single one: in "the creature is Hindered until they use a Move Action", "they" is that creature. "It" is never a creature: it is the effect, the Action, the weapon or whatever else the sentence is about.
 
 **Allies and enemies.** Your **allies** are the creatures on your side; you are never your own ally. Your **enemies** are the creatures that are neither you nor your allies.
 

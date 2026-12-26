@@ -178,7 +178,7 @@
     },
     {
      "label": "Tier 1",
-     "text": "The first [Move] Action the target uses on its turn costs 1 extra AP, or it falls Prone after its first square and the Action ends (2 rounds)."
+     "text": "The first [Move] Action the target uses on their turn costs 1 extra AP, or they fall Prone after their first square and the Action ends (2 rounds)."
     },
     {
      "label": "Tier 2",
@@ -186,7 +186,7 @@
     },
     {
      "label": "Tier 3",
-     "text": "Its next [Move] Action costs 1 extra square to start (EoT)."
+     "text": "The target's next [Move] Action costs 1 extra square to start (EoT)."
     }
    ],
    "overcast": {
@@ -197,7 +197,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "Before it falls Prone from this curse, you can Slide it 1."
+      "text": "Before the target falls Prone from this curse, you can Slide them 1."
      }
     ]
    }
@@ -276,7 +276,7 @@
     },
     {
      "label": "Tier 1",
-     "text": "[R] 2d6! Ps; the target's [Strike] Actions deal 3 less damage (min 0) and it is Exhausted 1 (2 rounds)."
+     "text": "[R] 2d6! Ps; the target's [Strike] Actions deal 3 less damage (min 0) and the target is Exhausted 1 (2 rounds)."
     },
     {
      "label": "Tier 2",

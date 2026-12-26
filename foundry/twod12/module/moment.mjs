@@ -209,7 +209,7 @@ export function baseChip(st) {
 }
 /** The base slab's words: "Strike → Krysta", "Moves 4 sq.", "Stands up". */
 const baseWords = b => (b.kind === "move" ? `<b>Moves</b> ${Number(b.squares) || 0} sq.` : b.kind === "stand" ? "<b>Stands up</b>" : `<b>${esc(b.label || "Strike")}</b>${b.target?.name ? ` → ${esc(b.target.name)}` : ""}`);
-const backBtn = b => (b?.back && !b.back.used ? backButton(b.back, "rx-hb rx-backbtn", ICON.back()) : b?.back?.used ? `<span class="rx-backed" aria-label="${esc(b.back.name)} went back to where its movement started; its movement is refunded">${ICON.back()}</span>` : "");
+const backBtn = b => (b?.back && !b.back.used ? backButton(b.back, "rx-hb rx-backbtn", ICON.back()) : b?.back?.used ? `<span class="rx-backed" aria-label="${esc(b.back.name)} went back to where their movement started; their movement is refunded">${ICON.back()}</span>` : "");
 
 /** Pure (v0.0.995; mockup reaction-one-window, A): a creature's waiting Reactions when one of them can be used for several creatures: each Reaction's
  *  name and question, then a button a creature (what waits on it, or why it can't be picked). Who doesn't answer it reads "→ one of 2". */
@@ -1564,7 +1564,7 @@ export async function endTurnMoment(actor) {
   if (!actor) return;
   const user = party(actor);
   if (!user?.token) return;
-  const plain = `<b>${nameOf(user)}</b> ends its turn`;
+  const plain = `<b>${nameOf(user)}</b> ends their turn`;
   const base = { kind: "turnend", label: "Ends its turn", face: faceOf(user) };
   await openMoment({ moment: "turnEnd", point: "trigger", user, targets: [], plain, lead: plain, base });
 }
@@ -1573,7 +1573,7 @@ export async function endTurnMoment(actor) {
 export async function startTurnMoment(actor) {
   const user = actor ? party(actor) : null;
   if (!user?.token) return;
-  const plain = `<b>${nameOf(user)}</b> starts its turn`;
+  const plain = `<b>${nameOf(user)}</b> starts their turn`;
   await openMoment({ moment: "turnStart", point: "trigger", user, targets: [], plain, lead: plain, base: { kind: "turnstart", label: "Starts its turn", face: faceOf(user) } });
 }
 /**

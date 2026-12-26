@@ -707,7 +707,7 @@ function chainRowHtml(r, n, ch, view, canOrder, total) {
   }
   if (r.state === "now") {
     const save = ch.kind === "save", mayRoll = chainCanOrder(ch, view) || (save && !!view.owns?.(r.actorUuid || r.uuid));   // v0.0.784: a Save's own creature's owner too
-    const who = save ? `<b>${esc(r.name)}</b> makes its Save.` : `<b>${esc(ch.userName || "The user")}</b> rolls against the <b>${esc(r.name)}</b>.`;
+    const who = save ? `<b>${esc(r.name)}</b> makes their Save.` : `<b>${esc(ch.userName || "The user")}</b> rolls against the <b>${esc(r.name)}</b>.`;
     const roll = mayRoll ? `<button type="button" class="cc-btn small primary" data-chn="roll">Roll</button>` : '<span class="cc-muted">Rolling…</span>';
     const skip = view.gm ? chainIconBtn("fa-forward", `Skip ${r.name}`, "skip") : "";
     return `<div class="cc-crow chn-it now" ${attrs}>${num}<span class="cc-pill">&ndash;</span>${face}${name}<span class="cc-cdef">${roll}${skip}</span><div class="chn-who">${fai("fa-dice")}<span>${who}</span></div></div>`;

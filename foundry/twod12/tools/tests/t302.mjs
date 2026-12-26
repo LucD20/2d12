@@ -124,7 +124,7 @@ const traitsMd = src("../../book/rules-src/07-traits.md");
 console.log("Book rules synced:",
   turnsMd.includes("every Interrupt resolves before any Trigger")
   && moveMd.includes("Cover Banes apply to [Strike] and [Area] Actions")
-  && moveMd.includes("check each square it occupies and use the one with the least cover")
+  && moveMd.includes("check each square they occupy and use the one with the least cover")
   && traitsMd.includes("### Divine, Fear, Focus and Magical")   /* v0.0.520: the cleanup audit merged the headings */
   && traitsMd.includes("All At-will [Strike] Actions share one At-will count")
 );

@@ -93,9 +93,9 @@ console.log("--- a Feature that goes off by itself, a Trigger at a turn's start 
   check("the check: \"user:is:self\" on the Feature, not on the Reaction", !R.itemIssues(sys(down), { host: "action" }).length && R.itemIssues(sys(down, { reaction: true, reactionKind: "trigger" }), { host: "action" }).length === 1, [R.itemIssues(sys(down), { host: "action" }), R.itemIssues(sys(down, { reaction: true, reactionKind: "trigger" }), { host: "action" })]);
   const near = { moment: "turnStart", when: ["user:enemy", { atMost: ["user:distance", 1] }] };
   H.own(me, "action", "HB Greet", sys(near, { reaction: true, reactionKind: "trigger" }));
-  check(`"${R.triggerSentence(near)}"`, R.triggerSentence(near) === "An enemy adjacent to them starts its turn." || /^An enemy .* starts its turn\.$/.test(R.triggerSentence(near)), R.triggerSentence(near));
+  check(`"${R.triggerSentence(near)}"`, R.triggerSentence(near) === "An enemy adjacent to them starts their turn." || /^An enemy .* starts their turn\.$/.test(R.triggerSentence(near)), R.triggerSentence(near));
   const starts = a => MM.collectTriggered({ moment: "turnStart", point: "trigger", user: P(a), targets: [] });
-  check("an enemy next to it starts its turn: offered; its own turn: not", /HB Greet/.test(names(await starts(orc))) && !/HB Greet/.test(names(await starts(me))), [names(await starts(orc)), names(await starts(me))]);
+  check("an enemy next to it starts their turn: offered; its own turn: not", /HB Greet/.test(names(await starts(orc))) && !/HB Greet/.test(names(await starts(me))), [names(await starts(orc)), names(await starts(me))]);
   const own = { moment: "damage", when: ["user:is:self"] }; console.log(`  ${R.triggerSentence(own)}`);
 }
 done();

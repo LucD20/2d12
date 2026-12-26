@@ -521,7 +521,7 @@ async function pushOne(origin, target, N0, mode = "push", opts = {}) {
   const stoppedAtOnce = mode !== "reposition" && result.done === 0 && result.block && result.block.type !== "loe";
   if (stoppedAtOnce && target.actor && (game.user.isGM || target.actor.isOwner)) { try { const { endLeaveEffects } = await import("./hooks.mjs"); await endLeaveEffects(target.actor); } catch (e) { console.warn("twod12 | stopped at once", e); } }
   const lines = [stoppedAtOnce ? `<b>${esc(target.name)}</b> was ${label} by <b>${byName}</b> but stopped at once (0 squares; it still counts as moved).` : `<b>${esc(target.name)}</b> was ${mode === "reposition" ? "Repositioned" : label} ${result.done} by <b>${byName}</b>.`];
-  if (result.block?.type === "loe") lines.push(`It stops: <b>${esc(origin.name)}</b> would lose Line of Effect to it (no damage).`);
+  if (result.block?.type === "loe") lines.push(`They stop: <b>${esc(origin.name)}</b> would lose Line of Effect to them (no damage).`);
   else if (result.block && mode === "reposition") lines.push(`It stops short: ${result.block.type === "wall" ? (result.block.corner ? "a solid corner" : "a wall") : `<b>${esc(result.block.token.name)}</b>`} is in the way.`);
   else if (result.block) {
     const d = result.damage;
@@ -533,7 +533,7 @@ async function pushOne(origin, target, N0, mode = "push", opts = {}) {
     } else {
       const o = result.block.token;
       try { (await import("./impactfx.mjs")).emitImpact({ kind: "creature", tokenId: target.id, otherId: o?.id ?? "", dx, dy }); } catch (e) { /* no canvas */ }
-      lines.push(`It hits <b>${esc(o.name)}</b>${result.block.corner ? " (it can't pass diagonally between two creatures)" : ""} with ${result.unused} unused: both take <b>${d.self} Vigor</b> damage.`);
+      lines.push(`They hit <b>${esc(o.name)}</b>${result.block.corner ? " (they can't pass diagonally between two creatures)" : ""} with ${result.unused} unused: both take <b>${d.self} Vigor</b> damage.`);
       if (target.actor && d.self) await collisionDamage(target.actor, d.self, origin);
       if (o.actor && d.other) await collisionDamage(o.actor, d.other, origin);
     }
@@ -564,7 +564,7 @@ async function checkImmobilizedPush(origin, t, mode, f, state) {
   const res = f?.results?.find?.(r => r.uuid === (t.document?.uuid ?? t.uuid));
   const out = heldMoveOutcome({ rolls: !!f && (Number.isFinite(f.total) || Number.isFinite(res?.total)), total: res?.total ?? f?.total, save, saveTotal: state.saveTotal, dc });
   if (!out.moved) { await post(`<b>${esc(t.name)}</b> is Immobilized and isn't moved: ${out.why}.`); return false; }
-  await post(`<b>${esc(t.name)}</b> is Immobilized, but ${out.why}: it can be moved.`);
+  await post(`<b>${esc(t.name)}</b> is Immobilized, but ${out.why}: they can be moved.`);
   return true;
 }
 
@@ -726,7 +726,7 @@ export async function forcedDrag(doc, dest) {
   if (r.done > 0) await doc.update({ x: end.x, y: end.y }, moveOpts("forced", { animate: true, animation: { movementSpeed: TWOD12.pushSpeed, easing: "easeOutCubic" } }));
   const lines = [`<b>${esc(doc.name)}</b> is Force Moved ${r.done} square${r.done === 1 ? "" : "s"} (GM, Alt-drag).`];
   if (r.block?.type === "wall") { lines.push(`It hits a wall with ${r.unused} unused: <b>${r.damage.self} Vigor</b> damage.`); if (doc.actor && r.damage.self) await collisionDamage(doc.actor, r.damage.self); }
-  else if (r.block) { lines.push(`It hits <b>${esc(r.block.token.name)}</b> with ${r.unused} unused: both take <b>${r.damage.self} Vigor</b> damage.`); if (doc.actor && r.damage.self) await collisionDamage(doc.actor, r.damage.self); if (r.block.token.actor && r.damage.other) await collisionDamage(r.block.token.actor, r.damage.other); }
+  else if (r.block) { lines.push(`They hit <b>${esc(r.block.token.name)}</b> with ${r.unused} unused: both take <b>${r.damage.self} Vigor</b> damage.`); if (doc.actor && r.damage.self) await collisionDamage(doc.actor, r.damage.self); if (r.block.token.actor && r.damage.other) await collisionDamage(r.block.token.actor, r.damage.other); }
   await ChatMessage.create({ content: sysLine("fa-hand", lines.join(" "), "pushmsg") });
 }
 

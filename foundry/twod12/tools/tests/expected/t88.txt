@@ -1,5 +1,5 @@
 --- outside combat, setting off
-Advance button                                             | granted: false | areas on the map: 0 | warn: Kai is not in a combat that has started, so its free movement can't be tracked. (The GM can allow it outside combat in the system settings.)
+Advance button                                             | granted: false | areas on the map: 0 | warn: Kai is not in a combat that has started, so their free movement can't be tracked. (The GM can allow it outside combat in the system settings.)
 --- outside combat, setting on
 Advance 3                                                  | granted: true | areas on the map: 1 | Kai can Advance up to 3 squares. Outside combat the movement is not tracked. Clear [Clear button]
 a second button replaces the area                          | granted: true | areas on the map: 1 | Kai can Advance up to 2 squares. Outside combat the movement is not tracked. Clear [Clear button]

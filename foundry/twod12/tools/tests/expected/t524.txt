@@ -22,8 +22,8 @@ Shield of Faith: The creature they Judged would deal damage with a [Strike] Acti
    [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] with a [Strike] Action | from the Action itself | the creature is the creature they Judged | the target is an ally | [used on] the creature it is done to | [holds] the creature takes half (rounded up) | [card] The creature you Judged would damage the target with a [Strike] Action.
 Shield Wall: A creature would use a [Strike] Action, against an ally, while they have Raised Shield.
    [is] an Interrupt (before it happens) | [on] a creature would use an Action | [if] with a [Strike] Action | the target is an ally | they have Raised Shield | [used on] the creature it is done to | [card] A creature uses a [Strike] Action against the target while your shield is raised.
-Slip Away: An enemy adjacent to them ends its turn.
-   [is] a Trigger (after it happens) | [on] a creature ends its turn | [if] the creature is an enemy | the creature is adjacent to them | [used on] the triggering creature | [card] An enemy ends its turn adjacent to you.
+Slip Away: An enemy adjacent to them ends their turn.
+   [is] a Trigger (after it happens) | [on] a creature ends their turn | [if] the creature is an enemy | the creature is adjacent to them | [used on] the triggering creature | [card] An enemy ends their turn adjacent to you.
 Snap Shot: An enemy would enter a square adjacent to them.
    [is] an Interrupt (before it happens) | [on] a creature would enter a square | [if] the creature is an enemy | the creature is adjacent to them | [used on] the triggering creature | [card] The target would enter a square adjacent to you.
 Stone Blood: A creature deals damage with a [Melee, Strike] Action, from the Action itself, against them.

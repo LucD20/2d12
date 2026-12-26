@@ -44,7 +44,7 @@ export async function checkUnthreatenedEffects(overrides = null, removedIds = nu
         try {
           const ename = String(e.name ?? "Effect"), oname = ot?.name ?? oa?.name ?? "its source";
           await e.delete();
-          await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: a }), content: sysLine("fa-shield-halved", `<b>${esc(ename)}</b> ends on <b>${esc(t.name)}</b> (${esc(oname)} no longer threatens it).`, "fxm") });
+          await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: a }), content: sysLine("fa-shield-halved", `<b>${esc(ename)}</b> ends on <b>${esc(t.name)}</b> (${esc(oname)} no longer threatens them).`, "fxm") });
         } catch (err) {
           if (!/does not exist/i.test(String(err?.message ?? err))) console.warn("twod12 | unthreatened check", err);
         } finally { endingUnthreatened.delete(key); }

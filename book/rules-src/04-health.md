@@ -37,11 +37,11 @@ When you have Vigor damage **equal to or more than** your Vigor, you are **[[Blo
 
 ### Instances of Damage
 
-An Action's damage can come in several **instances**: each part with its own pool and subtype is one instance. "[V] 1[W] + [Mod] + [R] 2d8 Ho" deals two: the weapon's damage with your Modifier (Vigor, the weapon's subtype), and 2d8 Holy (Resolve). Each [W] is its own instance (2[W] is two, see the [[Gear]] document), and extra damage from another effect is its own instance. Each target takes its own instances.
+An Action's damage can come in several **instances**: each part with its own pool and subtype is one instance. "[V] 1[W] + [Mod] + [R] 2d8 Ho" deals two: the weapon's damage with your Modifier (Vigor, the weapon's subtype), and 2d8 Holy (Resolve). Each [W] is its own instance (2[W] is two, see the [[Gear]] document), and extra damage from another effect is its own instance. Each target takes their own instances.
 
 ### Lethal and Nonlethal
 
-A [Nonlethal] Action can deal Lethal damage by taking a Bane, and any other Action can deal Nonlethal damage by taking a Bane as well. A [[Save Actions|Save Action]] doesn't roll, so it switches the other way: every creature that makes its Save gains **1 Boon** on it.
+A [Nonlethal] Action can deal Lethal damage by taking a Bane, and any other Action can deal Nonlethal damage by taking a Bane as well. A [[Save Actions|Save Action]] doesn't roll, so it switches the other way: every creature that makes their Save gains **1 Boon** on it.
 
 ## Going Down
 
@@ -97,7 +97,7 @@ Each character begins with Rally Points equal to **your class's Rally value + 1*
 
 When a Rally Point is used, normally with Steel Yourself, the target removes **⌈their Health Pool ÷ 3⌉** damage. You choose which damage to remove.
 
-**Heal.** When a feature says a creature **heals** a number, it removes that much damage. The creature chooses which damage, as with a Rally Point. A heal to several creatures is rolled once: each of them heals that much.
+**Heal.** When a feature says a creature **heals** a number, they remove that much damage. The creature chooses which damage, as with a Rally Point. A heal to several creatures is rolled once: each of them heals that much.
 
 If you are [[Exhausted]], use your Health Pool as if you weren't: Exhausted doesn't lower your Rally Points or the damage each one removes.
 
@@ -178,7 +178,7 @@ Far from anywhere safe, the party can take a **rough Rest** instead: a day (24 h
 You are Bloodied while your Vigor damage is equal to or more than your Vigor. While you are Bloodied, your body falters:
 
 - Your **[[Steadiness]]** is lowered by 1 (it can go below 0: a Forced Movement then moves you farther).
-- **Any creature can pass through your space**, an enemy's movement included: your space is [[Difficult Terrain]] for it, and it can't end its movement there.
+- **Any creature can pass through your space**, an enemy's movement included: your space is [[Difficult Terrain]] for them, and they can't end their movement there.
 
 ### Strained
 
@@ -186,7 +186,7 @@ You are Strained while your Resolve damage is equal to or more than your Resolve
 
 Bloodied and Strained end as soon as healing brings that damage below the threshold: your Speed, your Steadiness and your space come back at once. Actions and features use them too: a card's **Bloodied** and **Strained** lines (see [[Effect Timing]]), or "when an ally becomes Bloodied".
 
-Every creature knows whether a creature it perceives is Bloodied or Strained: the GM says so when an NPC becomes either.
+Every creature knows whether a creature they perceive is Bloodied or Strained: the GM says so when an NPC becomes either.
 
 ### Desperate
 
@@ -242,7 +242,7 @@ Shattered works as [[Dying]], with three changes: you roll on the Shattered Tabl
 - While Unconscious, every creature is [[Senses|Unsensed]] to you.
 - All your [[Rolls]] are **Doomed**, whatever the Attribute. The only exceptions are the Checks you roll each turn while Dying (Body) or Shattered (Mind); those are not Doomed.
 - Unless you are Down, a creature can wake you with the Interact Action.
-- **A sleeping creature is Unconscious** (keeping a quiet watch isn't sleeping). It also wakes when it takes damage, or at a noise the GM judges loud enough. A creature that is Down doesn't wake this way.
+- **A sleeping creature is Unconscious** (keeping a quiet watch isn't sleeping). They also wake when they take damage, or at a noise the GM judges loud enough. A creature that is Down doesn't wake this way.
 - While Unconscious and not Dying nor Shattered, every hour you remove damage equal to what one of your Rally Points removes.
 - If you take damage while you are both Unconscious and Down, you roll on the Dying or Shattered Table. If you weren't Dying or Shattered yet, check your Dominant Damage first and become one of them. An NPC doesn't roll: [[NPCs Going Down]] decides again.
 

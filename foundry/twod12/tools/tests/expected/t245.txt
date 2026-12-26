@@ -10,7 +10,7 @@ the encounter's start: 4 at the start of the encounter | Slowed 1: 3 regained at
 --- Kaela's Turn, the Advance under way (Orc Warrior's Rebuke in its place)
 full: 4 | started: 3 | rows: Mark Quarry | Advance 2.5 of 6 sq (live) | Orc Warrior: Rebuke (other)
 folded by default: true | unfolded: true | the header: Kaela's Turn Round 2 1 /4 ▲ | its pips: ●···
-the body: ◆ Started with 3 AP | 4 regained at the end of round 1; Overwatch (1R) in Orc Warrior's turn ✦ Mark Quarry −1 ➤ Advance 2.5 of 6 sq −1 ↺ Orc Warrior: Rebuke (its 1R) At the end of this turn ⏳ Frightened on Kaela 2 → 1 rd ⏳ Hindered on Goblin Sneak 1 ends On Kaela ● Frightened 2 rd ● Hunter's Focus Guard 3
+the body: ◆ Started with 3 AP | 4 regained at the end of round 1; Overwatch (1R) in Orc Warrior's turn ✦ Mark Quarry −1 ➤ Advance 2.5 of 6 sq −1 ↺ Orc Warrior: Rebuke (their 1R) At the end of this turn ⏳ Frightened on Kaela 2 → 1 rd ⏳ Hindered on Goblin Sneak 1 ends On Kaela ● Frightened 2 rd ● Hunter's Focus Guard 3
 T1 the pips of each line (● left, ○ spent on it, · faded): ●●●·  ●●○·  ●○··
 no 'Turn start', no diamond, no unused AP: true | sentence-case heads, plain badges (T7): true
 --- T3: Quickened 1, its own line and a 5th pip
@@ -18,7 +18,7 @@ no 'Turn start', no diamond, no unused AP: true | sentence-case heads, plain bad
 a Minion: 3 pips: 3
 --- the End of Turn line
 one line that unfolds: true | T5 its line: End of Kaela's Turn 3 of 3 AP spent ▶
-unfolded: ◆ Started with 3 AP | 4 regained at the end of round 1; Overwatch (1R) in Orc Warrior's turn ✦ Mark Quarry −1 ➤ Advance 4 sq −1 ↺ Orc Warrior: Rebuke (its 1R) ↺ Overwatch −1R When the turn ended ⏳ Frightened on Kaela 1 rd left ⏳ Hindered on Goblin Sneak 1 ended On Kaela ● Frightened 2 rd ● Hunter's Focus Guard 3 After the turn ◆ Regained 4 AP for the next turn
+unfolded: ◆ Started with 3 AP | 4 regained at the end of round 1; Overwatch (1R) in Orc Warrior's turn ✦ Mark Quarry −1 ➤ Advance 4 sq −1 ↺ Orc Warrior: Rebuke (their 1R) ↺ Overwatch −1R When the turn ended ⏳ Frightened on Kaela 1 rd left ⏳ Hindered on Goblin Sneak 1 ended On Kaela ● Frightened 2 rd ● Hunter's Focus Guard 3 After the turn ◆ Regained 4 AP for the next turn
 Durgan, Slowed 1: End of Durgan's Turn 3 of 4 AP spent · 1 lost ▶ | T6: After the turn ◆ Regained 3 AP for the next turn (Slowed 1)
 --- the End line reads the log the regain kept
 kept for this turn: ["AP regained","Turn start","Mark Quarry"] | ap = the AP lost: 2 | an older one (a swap, no regain): the Turn Log: ["Turn start","Mark Quarry"]

@@ -253,7 +253,7 @@
       "vs": "The better of the [[Lingering]]'s two Attributes, against DC 13 or the DC the Lingering writes Save",
       "versions": [
         { "ap": 1, "tiers": ["No effect.", "The target takes half the Lingering at the end of the current turn (whoever's turn it is), then the Lingering ends.", "The Lingering ends."],
-          "foundry": { "byChip": true, "chip": "@ShakeOff[save]{The target's Save}", "text": "The target makes a Save against its [[Lingering]], with the better of the Lingering's two Attributes, against DC 13 or the DC the Lingering writes. **Tier 1:** no effect. **Tier 2:** it takes half the Lingering at the end of the current turn (whoever's turn it is), then the Lingering ends. **Tier 3:** the Lingering ends.", "sub": [["makes a Save", "makes a @ShakeOff[save|onuse]{Save}"]] } }
+          "foundry": { "byChip": true, "chip": "@ShakeOff[save]{The target's Save}", "text": "The target makes a Save against their [[Lingering]], with the better of the Lingering's two Attributes, against DC 13 or the DC the Lingering writes. **Tier 1:** no effect. **Tier 2:** the target takes half the Lingering at the end of the current turn (whoever's turn it is), then the Lingering ends. **Tier 3:** the Lingering ends.", "sub": [["makes a Save", "makes a @ShakeOff[save|onuse]{Save}"]] } }
       ],
       "foundry": { "basic": "shakeOff", "vs": "", "automation": "silver", "img": "icons/svg/regen.svg" }
     },
@@ -307,7 +307,7 @@
       "frequency": "At-will",
       "target": "You, or one Prone ally within your Reach that isn't Unconscious", "distance": "Reach",
       "versions": [
-        { "ap": 1, "effects": "The target stands up: it is no longer Prone." }
+        { "ap": 1, "effects": "The target stands up: they are no longer Prone." }
       ],
       "foundry": { "basic": "stand", "automation": "gold", "img": "icons/svg/up.svg" }
     },
@@ -352,7 +352,7 @@
         { "ap": 1, "tiers": ["No effect.", "No effect.", "Grabbed by you (1 round)."], "foundry": { "sub": [["Grabbed by you (1 round)", "@Condition[grabbed|rounds:1]{Grabbed by you (1 round)}"]] } },
         { "ap": 2, "tiers": ["No effect.", "Grabbed by you (1 round).", "[V] 1d8! Bl; Grabbed by you (1 round)."], "foundry": { "sub": [["Grabbed by you (1 round)", "@Condition[grabbed|rounds:1]{Grabbed by you (1 round)}"]] } }
       ],
-      "foundry": { "basic": "grab", "automation": "gold", "img": "icons/svg/net.svg", "automationNote": "its Tiers make the target Grabbed by you for 1 round (Break Free offered to it; the held creature takes one of your hands); its Requirement is checked." },
+      "foundry": { "basic": "grab", "automation": "gold", "img": "icons/svg/net.svg", "automationNote": "its Tiers make the target Grabbed by you for 1 round (Break Free offered to them; the held creature takes one of your hands); its Requirement is checked." },
       "_note": "Decided 2026-11-20 (rules-backlog.md, THE BASIC GRAB); Body or Appeal, applied with the armor pass (Lucas, 2026-12-14). No [Strike], as Trip since the core rework's batch 3 (Claude's assumption). Foundry: the card only (Bronze) until its armor pass."
     },
     {
@@ -439,7 +439,7 @@
       "rollLabel": "Roll",
       "vs": "Action DC",
       "versions": [
-        { "ap": 1, "tiers": ["No effect: the target stays Immobilized."], "effects": "The target is no longer Immobilized, and no longer Grabbed if it was.", "foundry": { "x1": "No effect: the target stays Immobilized." } }
+        { "ap": 1, "tiers": ["No effect: the target stays Immobilized."], "effects": "The target is no longer Immobilized, and no longer Grabbed if they were.", "foundry": { "x1": "No effect: the target stays Immobilized." } }
       ],
       "foundry": { "basic": "breakFree", "automation": "gold", "automationNote": "the core rework B11: using it rolls Body or Instinct (an Attribute Action roll; you choose: the roll dialog has a Roll button for each, the higher first) against the Action DC of what holds you (the highest on your Immobilized conditions; 13 with no Action behind it); a Tier 2 or 3 (Doubles count) ends Immobilized and Grabbed. An Immobilized ally targeted within Reach is the one freed; with none targeted, the user.", "img": "icons/svg/net.svg" }
     },
@@ -460,14 +460,14 @@
       "versions": [
         {
           "ap": 1,
-          "effects": "The target is Quickened 1 on its next turn.", "foundry": { "text": "The target is @Condition[quickened|value:1|eot|onuse]{Quickened 1} on its next turn." }
+          "effects": "The target is Quickened 1 on their next turn.", "foundry": { "text": "The target is @Condition[quickened|value:1|eot|onuse]{Quickened 1} on their next turn." }
         },
         {
           "ap": 2,
-          "effects": "The target is Quickened 1 on its next turn. If it is [[Vulnerable]], you also make an Appeal or Mind roll against the Action DC of the Action that made it Vulnerable: on a Tier 2, its Vulnerable is 1 lower; on a Tier 3, it is no longer Vulnerable.", "foundry": { "text": "The target is @Condition[quickened|value:1|eot|onuse]{Quickened 1} on its next turn. If it is Vulnerable, you also make an Appeal or Mind roll against the Action DC of the Action that made it Vulnerable: on a Tier 2, its Vulnerable is 1 lower; on a Tier 3, it is no longer Vulnerable." }
+          "effects": "The target is Quickened 1 on their next turn. If they are [[Vulnerable]], you also make an Appeal or Mind roll against the Action DC of the Action that made them Vulnerable: on a Tier 2, their Vulnerable is 1 lower; on a Tier 3, they are no longer Vulnerable.", "foundry": { "text": "The target is @Condition[quickened|value:1|eot|onuse]{Quickened 1} on their next turn. If they are Vulnerable, you also make an Appeal or Mind roll against the Action DC of the Action that made them Vulnerable: on a Tier 2, their Vulnerable is 1 lower; on a Tier 3, they are no longer Vulnerable." }
         }
       ],
-      "notes": "If the target is Daunted, you also make an Appeal or Mind roll against the Action DC of the Action that Daunted it: on a Tier 2 or 3, the target is no longer Daunted.",
+      "notes": "If the target is Daunted, you also make an Appeal or Mind roll against the Action DC of the Action that Daunted them: on a Tier 2 or 3, the target is no longer Daunted.",
       "foundry": {
         "basic": "rouse",
         "automation": "gold",
@@ -562,7 +562,7 @@
           "tiers": [
             "The target can use 1 Rally Point.",
             "The target can use 2 Rally Points.",
-            "The target can use 2 Rally Points, and if it is Prone it can Stand."
+            "The target can use 2 Rally Points, and if they are Prone they can Stand."
           ]
         }
       ],
@@ -587,7 +587,7 @@
       "frequency": "At-will",
       "target": "You",
       "requirements": "Your Speed is at least 4.",
-      "rules": "You can move through enemies' spaces (never ending in one). An enemy's space you pass this way counts as a normal square for you (its terrain still counts, and diagonals count as usual). Before you move, choose Appeal or Instinct, then roll it against that Attribute's DC of each creature whose space your path crosses, one at a time, in the order you reach them: on a Tier 1 you stop in the last square before that creature, your movement ends and the chain stops; on a Tier 2 or 3 you pass it and roll against the next. Passing diagonally between two enemies corner to corner counts as crossing one creature: one roll, against the higher of their DCs.",
+      "rules": "You can move through enemies' spaces (never ending in one). An enemy's space you pass this way counts as a normal square for you (its terrain still counts, and diagonals count as usual). Before you move, choose Appeal or Instinct, then roll it against that Attribute's DC of each creature whose space your path crosses, one at a time, in the order you reach them: on a Tier 1 you stop in the last square before that creature, your movement ends and the chain stops; on a Tier 2 or 3 you pass them and roll against the next. Passing diagonally between two enemies corner to corner counts as crossing one creature: one roll, against the higher of their DCs.",
       "versions": [
         {
           "ap": 1,
@@ -627,8 +627,8 @@
           "ap": 1,
           "tiers": [
             "No effect against that creature.",
-            "If the creature can't see you, you are Unsensed to it; otherwise you are Hidden to it (see [[Hiding]]).",
-            "If the creature can't see you, you are Unsensed to it; otherwise you are Hidden to it. It takes 1 Bane on Seek and Point Out against you (1 round)."
+            "If the creature can't see you, you are Unsensed to them; otherwise you are Hidden to them (see [[Hiding]]).",
+            "If the creature can't see you, you are Unsensed to them; otherwise you are Hidden to them. They take 1 Bane on Seek and Point Out against you (1 round)."
           ],
           "foundry": {
             "append": { "x3": "@Condition[hide (tier 3)|label:Hide (Tier 3)]" }
@@ -638,7 +638,7 @@
       "foundry": {
         "basic": "hide",
         "automation": "gold",
-        "automationNote": "the roll against each targeted creature's Instinct DC (target them first); Tier 2 or 3 makes you Unsensed (it can't see you) or Hidden (your High Cover) to that creature from Hide (senses.mjs, per creature); Tier 3's Bane on its Seek and Point Out: the Effect Hide (Tier 3) on each of those creatures (v0.0.631, the Tier's chip).",
+        "automationNote": "the roll against each targeted creature's Instinct DC (target them first); Tier 2 or 3 makes you Unsensed (they can't see you) or Hidden (your High Cover) to that creature from Hide (senses.mjs, per creature); Tier 3's Bane on its Seek and Point Out: the Effect Hide (Tier 3) on each of those creatures (v0.0.631, the Tier's chip).",
         "img": "icons/svg/mystery-man.svg"
       }
     },
@@ -660,8 +660,8 @@
           "ap": 1,
           "tiers": [
             "No effect.",
-            "One ally within 10 squares perceives the target 1 step better: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what its own senses give. Never better than you perceive it.",
-            "Every ally within 10 squares perceives the target 1 step better: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what its own senses give. Never better than you perceive it."
+            "One ally within 10 squares perceives the target 1 step better: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what the ally's own senses give. Never better than you perceive the target.",
+            "Every ally within 10 squares perceives the target 1 step better: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what each ally's own senses give. Never better than you perceive the target."
           ]
         }
       ],
@@ -669,7 +669,7 @@
       "foundry": {
         "basic": "pointOut",
         "automation": "silver",
-        "automationNote": "the roll against the target's Instinct DC; Tier 2: pick one ally within 10 squares, Tier 3: every ally within 10 squares: it perceives the target 1 step better, Unsensed becoming Hidden whatever the reason (Hide, Darkness, a wall: kept while the target stays in its square), never better than you perceive it (hide.mjs pointOut); the trait chosen, and whether the ally can see or hear you: by hand.",
+        "automationNote": "the roll against the target's Instinct DC; Tier 2: pick one ally within 10 squares, Tier 3: every ally within 10 squares: they perceive the target 1 step better, Unsensed becoming Hidden whatever the reason (Hide, Darkness, a wall: kept while the target stays in its square), never better than you perceive them (hide.mjs pointOut); the trait chosen, and whether the ally can see or hear you: by hand.",
         "img": "icons/svg/eye.svg"
       }
     },
@@ -687,7 +687,7 @@
       "target": "One creature you perceive",
       "rollLabel": "Check",
       "vs": "Assess DC",
-      "rules": "The Check is the skill on the creature's Assess line, with Mind or Instinct: a plain Mind or Instinct Check if it has none, or your Knowledge instead if one of your subjects covers it. Its DC is the one the Assess line gives that skill (13, or 16 where it is rare); with no skill, 13, or 16 if it is marked rare. With several skills, you choose one.",
+      "rules": "The Check is the skill on the creature's Assess line, with Mind or Instinct: a plain Mind or Instinct Check if it has none, or your Knowledge instead if one of your subjects covers it. Its DC is the one the Assess line gives that skill (13, or 16 where it is rare); with no skill, 13, or 16 if the creature is marked rare. With several skills, you choose one.",
       "versions": [
         {
           "ap": 1,
@@ -698,11 +698,11 @@
           ]
         }
       ],
-      "notes": "The groups: Hurts (its Resistances, Weaknesses and Immunities), Guard (its Armor Defense and Ward Defense), Weak spot (its lowest Attribute DC, which one and its number), Danger (one Action or Reaction it hasn't used yet: its strongest, an Encounter Action first, then the highest AP cost), Last Gasp (its Last Gasp Reaction, or that it has none), Other (you ask the GM one question about it, and the GM answers). A group already known can't be picked again (Danger gives the next card; Other can be picked again, but only once in the same Assess). What you learn holds for every creature of the same name in the encounter, and you tell the whole table.",
+      "notes": "The groups: Hurts (their Resistances, Weaknesses and Immunities), Guard (their Armor Defense and Ward Defense), Weak spot (their lowest Attribute DC, which one and its number), Danger (one Action or Reaction they haven't used yet: their strongest, an Encounter Action first, then the highest AP cost), Last Gasp (their Last Gasp Reaction, or that they have none), Other (you ask the GM one question about them, and the GM answers). A group already known can't be picked again (Danger gives the next card; Other can be picked again, but only once in the same Assess). What you learn holds for every creature of the same name in the encounter, and you tell the whole table.",
       "foundry": {
         "basic": "assess",
         "automation": "silver",
-        "automationNote": "the Check with your best points among the target's Assess skills and the higher of Mind and Instinct (the roll dialog's other Roll button rolls the other) against its Assess DC; on a Tier 2 or 3 one window picks the groups and the Action's card tells the whole table, the encounter keeping what is known for every creature of that name (Danger skips the Actions it has used, from the Encounter Log); the GM answers Other in the card. By hand: your Knowledge instead of the skill (the roll dialog's +1 / −1).",
+        "automationNote": "the Check with your best points among the target's Assess skills and the higher of Mind and Instinct (the roll dialog's other Roll button rolls the other) against their Assess DC; on a Tier 2 or 3 one window picks the groups and the Action's card tells the whole table, the encounter keeping what is known for every creature of that name (Danger skips the Actions they have used, from the Encounter Log); the GM answers Other in the card. By hand: your Knowledge instead of the skill (the roll dialog's +1 / −1).",
         "img": "icons/svg/eye.svg"
       }
     },
@@ -726,7 +726,7 @@
           "tiers": [
             "No effect.",
             "You perceive the target 1 step better (Unsensed to Hidden, or Hidden from Hide back to your own senses), up to what your senses allow.",
-            "You perceive the target 1 step better (Unsensed to Hidden, or Hidden from Hide back to your own senses), up to what your senses allow, and you gain 1 Boon on Point Out against it (EoT)."
+            "You perceive the target 1 step better (Unsensed to Hidden, or Hidden from Hide back to your own senses), up to what your senses allow, and you gain 1 Boon on Point Out against them (EoT)."
           ]
         },
         {
@@ -734,7 +734,7 @@
           "tiers": [
             "No effect.",
             "You perceive the target 1 step better (Unsensed to Hidden, or Hidden from Hide back to your own senses), up to what your senses allow.",
-            "You perceive the target 1 step better (Unsensed to Hidden, or Hidden from Hide back to your own senses), up to what your senses allow, and you gain 1 Boon on Point Out against it (EoT)."
+            "You perceive the target 1 step better (Unsensed to Hidden, or Hidden from Hide back to your own senses), up to what your senses allow, and you gain 1 Boon on Point Out against them (EoT)."
           ]
         }
       ],
@@ -757,7 +757,7 @@
       "frequency": "Round",
       "target": "You",
       "requirements": "You are Hidden or Unsensed to at least one creature from Hide.",
-      "rules": "This movement doesn't trigger Reactions from creatures to which you are Hidden from Hide. Against a creature to which you are Unsensed from Hide, you stay Unsensed only if it can't see you at any point of the movement; otherwise you are Hidden to it. Against a creature to which you are Hidden from Hide, you stay Hidden during the movement; if you end it without High Cover against that creature and it can see you, Hide ends against it at the end of your turn (or sooner, if something else ends it).",
+      "rules": "This movement doesn't trigger Reactions from creatures to which you are Hidden from Hide. Against a creature to which you are Unsensed from Hide, you stay Unsensed only if they can't see you at any point of the movement; otherwise you are Hidden to them. Against a creature to which you are Hidden from Hide, you stay Hidden during the movement; if you end it without High Cover against that creature and they can see you, Hide ends against them at the end of your turn (or sooner, if something else ends it).",
       "versions": [
         {
           "ap": 1,

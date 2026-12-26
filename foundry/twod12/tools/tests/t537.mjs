@@ -96,7 +96,7 @@ await m1.update({ "flags.twod12.chainRun": ch });
 const rolls = v => (v.match(/data-chn="roll"|data-twod12="saveRoll"/g) ?? []).length;
 const p3 = cardOf(ch, CC.viewOf({ owns: u => u === pcs[2].uuid || u === pcs[2].actor.uuid })), p1 = cardOf(ch, CC.viewOf({ owns: u => u === pcs[0].uuid || u === pcs[0].actor.uuid })), gm = cardOf(ch, CC.viewOf({ gm: true, owns: () => true }));
 console.log("Roll buttons: Sylwen's player", rolls(p3), "| Aveline's player", rolls(p1), "| the GM", rolls(gm), "|", gm.match(/chn-who">[\s\S]*?<\/span><\/div>/)?.[0].replace(/<[^>]+>/g, "").trim());
-check("running: one Roll, on the row now (Sylwen's), for her player and the GM; Aveline's player waits", rolls(p3) === 1 && rolls(p1) === 0 && rolls(gm) === 1 && gm.includes("Sylwen</b> makes its Save."));
+check("running: one Roll, on the row now (Sylwen's), for her player and the GM; Aveline's player waits", rolls(p3) === 1 && rolls(p1) === 0 && rolls(gm) === 1 && gm.includes("Sylwen</b> makes their Save."));
 
 console.log("--- the walk: each creature's answerer, in the chain's order");
 answers.push({ tier: 2, total: 15, dc: 14, crit: false, attr: "body" }, { tier: 3, total: 21, dc: 14, crit: false, attr: "body" }, { tier: 3, total: 26, dc: 14, crit: true, attr: "body" });

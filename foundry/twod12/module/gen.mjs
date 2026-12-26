@@ -103,7 +103,7 @@ export function convertEffects(text) {
   // v0.0.670 (book, Chapter 1, Rolls: a roll a card makes with an Attribute is an Attribute Action roll; Tumble, Rouse): "make an A or B roll" is a
   // button for each, rolled as an Attribute Action (roll:action: its label "Appeal roll"; it will count Stage increases)
   // v0.1.0 (Rouse; Lucas: "Automate Rouse's roll against daunted and vulnerable"): a roll against the Action DC of what gave a condition eases it
-  s = s.replace(new RegExp(`\\b(make an?)\\s+(${ATTRS})\\s+or\\s+(${ATTRS})\\s+roll against the Action DC of the Action that (Daunted it|made it Vulnerable)`, "g"),
+  s = s.replace(new RegExp(`\\b(make an?)\\s+(${ATTRS})\\s+or\\s+(${ATTRS})\\s+roll against the Action DC of the Action that (Daunted (?:it|them)|made (?:it|them) Vulnerable)`, "g"),
     (m, w, a, b, by) => { const c = /Daunted/.test(by) ? "daunted" : "vulnerable"; return `${w} @Check[${a.toLowerCase()}|roll:action|eases:${c}]{${a} roll} or @Check[${b.toLowerCase()}|roll:action|eases:${c}]{${b} roll} against the Action DC of the Action that ${by}`; });
   s = s.replace(new RegExp(`\\b(make an?)\\s+(${ATTRS})\\s+or\\s+(${ATTRS})\\s+roll\\b(?![\\w\\[])`, "g"), (m, w, a, b) => `${w} @Check[${a.toLowerCase()}|roll:action]{${a} roll} or @Check[${b.toLowerCase()}|roll:action]{${b} roll}`);
   // v0.0.783 (Lucas, 2026-12-15, [Chain] Q5: Tumble's Attribute "chosen once at Begin"): "choose A or B, then roll it" is a button for each, as above
@@ -164,7 +164,7 @@ export function convertEffects(text) {
     s = s.replace(new RegExp(`(?:@Book\\[Half-Blinded\\]\\{Half-Blinded\\}|\\{\\{link:Half-Blinded\\|Half-Blinded\\}\\}|\\bHalf-Blinded)${DUR}${END}`, "g"), (m, n, p) => `@Condition[half-blinded${durOf(n, p)}]{Half-Blinded${p ? ` (${p})` : ""}}`);
     s = s.replace(new RegExp(`${NOT}(?<!Half-)\\b(Blinded|Deafened|Grabbed)${DUR}${END}`, "g"), (m, c, n, p) => { const lab = p ? m.match(/^\w+\s*\([^)]*\)/)[0] : c; return `@Condition[${c.toLowerCase()}${durOf(n, p)}]{${lab}}${m.slice(lab.length)}`; });
     // core rework batch 3 (Rouse): "Quickened 1 on its next turn" applies Quickened 1 (EoT) to the ally
-    s = s.replace(new RegExp(`${NOT}\\bQuickened\\s+(\\d+)\\s+on\\s+its\\s+next\\s+turn${END}`, "g"), (m, v) => `@Condition[quickened|value:${v}|eot]{Quickened ${v}} on its next turn`);
+    s = s.replace(new RegExp(`${NOT}\\bQuickened\\s+(\\d+)\\s+on\\s+(its|their)\\s+next\\s+turn${END}`, "g"), (m, v, w) => `@Condition[quickened|value:${v}|eot]{Quickened ${v}} on ${w} next turn`);
     // v0.0.412: Pressed N (Thwart Cut) is a valued condition button too; core rework batch 3: Quickened N
     s = s.replace(new RegExp(`${NOT}\\b(Dazed|Riled|Winded|Pressed|Quickened|Hindered)\\s+(\\d+)${DUR}${END}`, "g"), (m, c, v, n, p) => { const nm = m.match(/^\w+\s+\d+/)[0]; return `@Condition[${c.toLowerCase()}|value:${v}${durOf(n, p)}]{${nm}}${m.slice(nm.length)}`; });
     // "Bleed [R] 1d6 Ho (Mi/Ap)", "Bleed 2 (Bo/In; DC 15)": the card's own dice, pool, type, Attributes and DC

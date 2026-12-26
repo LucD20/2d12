@@ -12,7 +12,7 @@
    "body": [
     {
      "label": "Judged",
-     "text": "Judged is not a condition: it ends only when the creature goes Down, when you Judge another creature, or with the encounter. A creature Judged by you counts as Profane for you. Multiple Paladins can Judge the same creature: it is Judged by each of them."
+     "text": "Judged is not a condition: it ends only when the creature goes Down, when you Judge another creature, or with the encounter. A creature Judged by you counts as Profane for you. Multiple Paladins can Judge the same creature: the creature is Judged by each of them."
     }
    ],
    "traits": [
@@ -39,7 +39,7 @@
      "body": [
       {
        "label": "Effect",
-       "text": "The target is Judged by you (EoE). If another creature was Judged by you, it no longer is."
+       "text": "The target is Judged by you (EoE). If another creature was Judged by you, they no longer are."
       }
      ]
     }
@@ -298,8 +298,8 @@
      "foundry": {
       "tiers": [
        "[R] 1d6 Ho",
-       "[V] 1[W] + [Mod] + [R] 1d6 Ho; Immobilized (until it Breaks Free)",
-       "[V] 1[W] + [Mod] + [R] 1d8 Ho; Immobilized (until it Breaks Free)"
+       "[V] 1[W] + [Mod] + [R] 1d6 Ho; Immobilized (until they Break Free)",
+       "[V] 1[W] + [Mod] + [R] 1d8 Ho; Immobilized (until they Break Free)"
       ]
      }
     }
@@ -389,7 +389,7 @@
     "trigger": {"moment":"damage","when":["source:trait:strike","source:direct","user:mark:judge","target:ally"]},
     "reactsTo": "target",
     "heldDamage": "halve",
-    "automationNote": "offered by itself in the Reactions message when the creature you Judged would damage an ally within 5 squares with a Strike (the damage waits); Use: the ally takes half of it, rounded up (after its Resistance, before reductions and Guard), and the attacker is Taunted by you (1 round).",
+    "automationNote": "offered by itself in the Reactions message when the creature you Judged would damage an ally within 5 squares with a Strike (the damage waits); Use: the ally takes half of it, rounded up (after their Resistance, before reductions and Guard), and the attacker is Taunted by you (1 round).",
     "version": {
      "after": "@Condition[provoked|value:1|rounds:1|to:trigger]",
      "sub": [
@@ -430,7 +430,7 @@
     "automation": "gold",
     "trigger": {"moment":"movement","when":["user:enemy",{"atMost":["user:distance",2]}]},
     "reactsTo": "user",
-    "automationNote": "offered by itself in the Reactions message when an enemy within 2 squares moves (it leaves a square within 2 with its own Move Action; standing up doesn't count); Use: [R] 2 + 1d6! Holy on it and Pressed 1 (EoT).",
+    "automationNote": "offered by itself in the Reactions message when an enemy within 2 squares moves (they leave a square within 2 with their own Move Action; standing up doesn't count); Use: [R] 2 + 1d6! Holy on them and Pressed 1 (EoT).",
     "version": {
      "after": "@Damage[2+1d6![mind,holy]] @Condition[pressed|value:1|eot]",
      "sub": [
@@ -870,7 +870,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "A creature Judged by you has its Speed reduced by 2 (to a minimum of 1)."
+     "text": "A creature Judged by you has their Speed reduced by 2 (to a minimum of 1)."
     }
    ],
    "foundry": {

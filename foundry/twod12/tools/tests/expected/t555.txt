@@ -3,9 +3,9 @@ a plain Advance of 3 squares: 3 squares, diagonals 0
 no combatant's movement (out of combat, or not its turn with no squares): let through, nobody pays
 a piece of no squares: let through, nobody pays
 --- can't start a move
-Immobilized in a combat: REFUSED (Aveline is Immobilized and can't move: Break Free (1 AP) first. (Alt-drag moves it as Forced Movement.))
+Immobilized in a combat: REFUSED (Aveline is Immobilized and can't move: Break Free (1 AP) first. (Alt-drag moves them as Forced Movement.))
    it read only: forcedMoveLock, holdsToken
-a limit rule that says cantWillinglyMove: REFUSED (Aveline is Immobilized and can't move: Break Free (1 AP) first. (Alt-drag moves it as Forced Movement.))
+a limit rule that says cantWillinglyMove: REFUSED (Aveline is Immobilized and can't move: Break Free (1 AP) first. (Alt-drag moves them as Forced Movement.))
 Immobilized, the combat not started: let through, nobody pays
 Immobilized, the token not in the combat: let through, nobody pays
 --- where it may go
@@ -49,7 +49,7 @@ the same, the piece's price holds terrain already: 5 squares, diagonals 0
 the same, Foundry's ruler took this system's cost: 3 squares, diagonals 0
 an ally's space on an Evade's path: nothing more: 3 squares, diagonals 0
 --- off its turn
-2 free squares from a Reaction, dragged 3: REFUSED (Aveline has 2 free squares left (it isn't its turn). Choose a shorter path, or use End movement.)
+2 free squares from a Reaction, dragged 3: REFUSED (Aveline has 2 free squares left (it isn't their turn). Choose a shorter path, or use End movement.)
 3 free squares, dragged 3: 3 squares, diagonals 0
 --- a Charge is aimed, not dragged
 a drag while a Charge is open: REFUSED (Charge: click the destination with the Charge picker (it is open), or give up the Charge.) [the Charge picker opens]

@@ -122,4 +122,9 @@ console.log("--- a rule on an Action that names another Action");
   const r = FC.checkCode('{\n  "ruleType": "stats",\n  "stat": "sizeRank",\n  "amount": 1,\n  "when": ["action:name:assess"]\n}', { host: "action", self: "gap-thrust" });
   check("the rule's { } says it too, and saves", r.rule && r.warnings.length === 1 && r.warnings[0].line === 5, [r.errors, r.warnings]);
 }
+console.log("--- the Class sheet's Escalation line speaks to you (v0.1.14)");
+{
+  const L = n => S.hookLine([K.rawItem(n, "features").system]);
+  check("a Strike misses you; an enemy you damaged", L("Swing and a Miss") === "An enemy misses you with a Strike" && L("Thrill of the Kill") === "An enemy you damaged goes Down", [L("Swing and a Miss"), L("Thrill of the Kill")]);
+}
 done();

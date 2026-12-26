@@ -3,7 +3,7 @@
 
 ## Encounters
 
-An **encounter** is a fight or a similar scene: it starts when Initiative is rolled and ends when the GM says it's over. It can't end while a creature is Dying or Shattered: each one must first stabilize, have its damage brought back below its Health Pool, or die. If a creature becomes Dying or Shattered outside of an encounter, it rolls on the Dying or Shattered Table (this is its roll for the encounter that follows), then Initiative is rolled and that creature goes last.
+An **encounter** is a fight or a similar scene: it starts when Initiative is rolled and ends when the GM says it's over. It can't end while a creature is Dying or Shattered: each one must first stabilize, have their damage brought back below their Health Pool, or die. If a creature becomes Dying or Shattered outside of an encounter, they roll on the Dying or Shattered Table (this is their roll for the encounter that follows), then Initiative is rolled and that creature goes last.
 
 > [!tip]
 > Sometimes, rolling Initiative when a single creature becomes Dying or Shattered and there is no obvious danger around, and an ally can easily get them back up, is just going to slow down the game. In these non-threatening situations, feel free to roll on the Dying or Shattered Table once, and then the creature stabilizes.
@@ -21,23 +21,23 @@ Initiative is a **zipper**. The creatures are split into however many different 
 
 **Ties** are broken by the higher Attribute Modifier used for the Initiative roll. If they are still tied, the Friendly creature (a PC or an ally of the PCs) goes first.
 
-**Places.** Every group has as many places in the turn order as the largest group has creatures when Initiative is rolled (a [[Squads|squad]] counts as one). A place with no creature is **empty**, and it is skipped. When an NPC goes Down, or any creature dies or leaves the fight, its place becomes empty: its group doesn't send another creature in its place. Effects still count down on an empty place (see [[Rounds and Durations]]).
+**Places.** Every group has as many places in the turn order as the largest group has creatures when Initiative is rolled (a [[Squads|squad]] counts as one). A place with no creature is **empty**, and it is skipped. When an NPC goes Down, or any creature dies or leaves the fight, their place becomes empty: their group doesn't send another creature in their place. Effects still count down on an empty place (see [[Rounds and Durations]]).
 
 > [!example]
-> Three NPCs fight four PCs, and an NPC goes first: NPC1, PC1, NPC2, PC2, NPC3, PC3, empty, PC4. The NPCs have four places, like the PCs, and their fourth is empty. If NPC2 dies, its place is empty too: PC2 takes his turn right after PC1.
+> Three NPCs fight four PCs, and an NPC goes first: NPC1, PC1, NPC2, PC2, NPC3, PC3, empty, PC4. The NPCs have four places, like the PCs, and their fourth is empty. If NPC2 dies, their place is empty too: PC2 takes his turn right after PC1.
 
 ### The Start of the Encounter
 
 Some abilities happen **at the start of an encounter**. After Initiative is rolled and before the first turn, each of them waits in a **stack**, in the turn order. The GM can change that order: an ally can go later, for example to act after another ally's ability. Then they resolve one at a time, in the stack's order, and the first turn begins.
 
-**The start of the encounter lasts** until the first creature uses an Action or ends its turn, whichever comes first. An ability of the start that isn't used by then is lost for this encounter.
+**The start of the encounter lasts** until the first creature uses an Action or ends their turn, whichever comes first. An ability of the start that isn't used by then is lost for this encounter.
 
 > [!example]
 > Chris and Krysta each have an ability that marks an enemy at the start of an encounter. Chris rolls 15 and Krysta 13, so the stack is Chris's ability, then Krysta's. Chris wants to know which enemy Krysta marks before choosing his own, so the GM puts Krysta's first.
 
 ### Swapping Initiative
 
-On your turn, if you haven't taken any Actions yet and aren't Down, you can spend **1 AP** to swap places in the turn order with an ally who hasn't had a turn this round, or with one of your group's empty places later in the round. An ally takes the turn now, at your old place, with the AP it has, and regains AP at the end of it as usual. If the place is empty, yours becomes empty and the next creature in the order takes its turn now.
+On your turn, if you haven't taken any Actions yet and aren't Down, you can spend **1 AP** to swap places in the turn order with an ally who hasn't had a turn this round, or with one of your group's empty places later in the round. An ally takes the turn now, at your old place, with the AP they have, and regains AP at the end of it as usual. If the place is empty, yours becomes empty and the next creature in the order takes their turn now.
 
 You then act at your new place, and you keep it in the rounds that follow. Your turn is paused until it comes. The AP you have left are **frozen**: they pay for nothing, not even a Reaction. Your EoT effects wait too. When it comes, you finish your turn with those AP; at its end, your EoT effects end and you regain AP as usual. You can't swap again that round.
 
@@ -82,22 +82,22 @@ A **Reaction** is an Action you use in response to something another creature do
 
 - **Paying:** A Reaction is paid with your **AP**: on your own turn with that turn's AP, on another creature's turn with the AP you regained at the end of your last turn (see [[Action Points]]). No rule limits how many Reactions you use: each card's Frequency and its Interrupt or Trigger limit it.
 - **Only in an encounter:** Reactions are used during an encounter, and only by the creatures taking part in it. Outside an encounter, and for a creature that isn't part of it, no Reaction triggers.
-- **No Reaction by default:** No creature has a Reaction of its own: every Reaction comes from a class, a folk, a Talent, a spell, an item or a creature's entry. Moving away from an enemy doesn't let it attack you, unless it has a Reaction that says so.
+- **No Reaction by default:** No creature has a Reaction of its own: every Reaction comes from a class, a folk, a Talent, a spell, an item or a creature's entry. Moving away from an enemy doesn't let them attack you, unless they have a Reaction that says so.
 - **Interrupt:** An Interrupt happens **before** the moment it names: "Interrupt: The target would enter a square adjacent to you" happens before the creature enters that square (see [[Entering a Square]]). An Interrupt can say that part of its effect happens after the triggering Action ("after the damage, they are Slid 1"): that part waits for it. An Interrupt on a creature that **would damage** someone happens once the triggering Action's roll is made and its damage is known, before that damage is dealt: the Reaction can't change that roll.
-- **Trigger:** A Trigger happens **after** the moment it names, which can be in the middle of an Action: "Trigger: The target moves away from you" happens after the first square that takes it farther, while it is still moving; "Trigger: A creature deals damage to you" happens after you take that damage.
+- **Trigger:** A Trigger happens **after** the moment it names, which can be in the middle of an Action: "Trigger: The target moves away from you" happens after the first square that takes them farther, while they are still moving; "Trigger: A creature deals damage to you" happens after you take that damage.
 - **Interrupts before Triggers:** When an Interrupt and a Trigger respond to the same Action, every Interrupt resolves before any Trigger.
 - **At its moment:** An Interrupt or a Trigger happens at the moment it names, as above, not at the end of the triggering Action. When that moment comes in the middle of an Action (its damage, with an Effect still to come), the Reaction is resolved there, whole, and everything the Action hasn't done yet waits for it: what follows the damage in the Tier's line, an Effect line written after the Tiers, a later target. Then the Action goes on with what it has left, if it still can.
 - **Several creatures at once:** when an Action damages several creatures at the same time (an Area, or one roll against two targets), all of that damage lands before any Trigger on it happens, a creature going Down included. You can react once, whichever of those creatures your Reaction is about: two goblins going Down from the same Area let each of their allies react once, not twice.
 - **Once per triggering Action:** You can react only once to the same Action, but several creatures can react to it. Some Actions, mainly Move Actions, can happen throughout different squares. It is still a single Action, and you decide when you take the Reaction: for instance, you can wait for the creature to move into a more advantageous position before taking your Reaction, instead of taking it as soon as the creature moves.
 - **Multiple creatures reacting to the same trigger, at the same time:** You must decide to react before making the rolls: when a creature triggers a Reaction from several creatures, they all decide whether they will react before making any rolls. The creatures taking the Reactions decide the order; if they are opposed, the GM decides or asks for a simple Check to decide who goes first, similar to how Initiative is rolled. If the triggering creature becomes an invalid target after a creature reacts (such as being killed), the remaining creatures still lose the AP as if they had used the Reaction.
 - **On any turn:** A Reaction can happen during any turn, including your own: if another creature's Action moves them away from you during your turn, you can react to that.
-- **In the middle of your own Action:** a Reaction you use during your own Action resolves at its moment like any other, whole; then your Action goes on with what it has left (it isn't disrupted). An orc hit mid-Advance can use its Reaction, then keep moving with the squares it has left.
+- **In the middle of your own Action:** a Reaction you use during your own Action resolves at its moment like any other, whole; then your Action goes on with what it has left (it isn't disrupted). An orc hit mid-Advance can use their Reaction, then keep moving with the squares they have left.
 - **Reactions to Reactions:** a Reaction can trigger another Reaction. **The newest resolves first, whole;** then the one it interrupted goes on, then the Action under both (the last one in is the first one out). Every Reaction has a Frequency and costs AP, so a chain always ends.
 - You can't use an Action outside your turn unless it is a Reaction.
 - **Your own fall:** a creature that is dead or Unconscious can't use Actions, Reactions included, except a [[Last Gasp]] Reaction ("You go Down"), which happens by itself. It happens after the damage lands, as you go Down, at the same moment as every other creature's Trigger on your fall (several at once: see above).
 
 > [!example]
-> Lonny stabs a wisp with an Action whose Effect line, written after its Tiers, says "You Evade 2". The damage puts the wisp Down, and the wisp has Dying Flare, a [[Last Gasp]] Reaction: "Trigger: the wisp goes Down", a 1 Emanation around it. The damage lands and the wisp goes Down; the Flare happens there, whole, and the Effect line of Lonny's Action waits for it: Lonny is still next to the wisp, so he is in the Area and makes the Save. Only then does Lonny Evade 2.
+> Lonny stabs a wisp with an Action whose Effect line, written after its Tiers, says "You Evade 2". The damage puts the wisp Down, and the wisp has Dying Flare, a [[Last Gasp]] Reaction: "Trigger: the wisp goes Down", a 1 Emanation around them. The damage lands and the wisp goes Down; the Flare happens there, whole, and the Effect line of Lonny's Action waits for it: Lonny is still next to the wisp, so he is in the Area and makes the Save. Only then does Lonny Evade 2.
 
 > [!tip]
 > You don't need to move one square at a time: make the full movement and let the reacting creature say where along it the Reaction happens. If the Reaction disrupts the movement, move the token back to that square.
@@ -113,14 +113,14 @@ Each moment has two points: an Interrupt happens at the first, before it; a Trig
 | The moment | An Interrupt, before it | A Trigger, after it |
 |---|---|---|
 | A turn starts | none | after everything at the start of that turn |
-| A turn ends | none | after everything at its end (see [[Ends Its Turn]]) |
+| A turn ends | none | after everything at its end (see [[Ends Their Turn]]) |
 | An Action is used ("would use", "uses a [Strike] Action against") | once its AP are paid, before its roll | once it has resolved |
 | An Action's roll ("gets a Tier 1 or Tier 2") | none: a Reaction can't change that roll | once its Tier against a target is known, for each target |
 | Damage ("would damage", "damages", "deals Vigor damage") | once the roll is made and the damage is known, before it is dealt | after it is dealt |
-| A creature becomes Bloodied or Strained, or goes Down | none: an Interrupt answers the damage ("would reach its Health Pool") | after the damage that does it (a creature's own fall: [[Last Gasp]]) |
+| A creature becomes Bloodied or Strained, or goes Down | none: an Interrupt answers the damage ("would reach their Health Pool") | after the damage that does it (a creature's own fall: [[Last Gasp]]) |
 | Movement ("moves", "moves within N squares") | before a step leaves a square | after a step leaves a square (see [[Moving Within N Squares]]) |
-| Entering a square | before it enters the square (see [[Entering a Square]]) | after it enters it |
-| Forced Movement ("would be moved by Forced Movement") | before it is moved, before its Steadiness is read | after it is moved |
+| Entering a square | before they enter the square (see [[Entering a Square]]) | after they enter it |
+| Forced Movement ("would be moved by Forced Movement") | before they are moved, before their Steadiness is read | after they are moved |
 | A Save ("would make a Save") | before the roll | after its result |
 | Gaining a condition ("would gain Dazed") | once the result that gives it is known, before it is applied: the target never has it | after it is applied |
 
@@ -129,11 +129,11 @@ Each moment has two points: an Interrupt happens at the first, before it; a Trig
 
 ### A Reaction's Target
 
-Every Reaction has a Target line, and its Interrupt or Trigger is written about **the target**. The creature whose Action sets the Reaction off is the **triggering creature**. When no creature's Action did (an ally goes Down from its Lingering or from a hazard), there is none, and a Reaction that targets it can't be used.
+Every Reaction has a Target line, and its Interrupt or Trigger is written about **the target**. The creature whose Action sets the Reaction off is the **triggering creature**. When no creature's Action did (an ally goes Down from their Lingering or from a hazard), there is none, and a Reaction that targets the triggering creature can't be used.
 
-**To use a Reaction** you need [[Line of Effect]] to its target, as for every Action. You must also **perceive** the target and the triggering creature (see [[Senses]]): Hidden is enough; Unsensed is not. A [[Last Gasp]] Reaction is the exception: its user needn't perceive the creature that took it Down. Another creature the Interrupt or Trigger names needs neither: for "A Goblin ally goes Down" you perceive the creature that put it Down, not the fallen goblin.
+**To use a Reaction** you need [[Line of Effect]] to its target, as for every Action. You must also **perceive** the target and the triggering creature (see [[Senses]]): Hidden is enough; Unsensed is not. A [[Last Gasp]] Reaction is the exception: its user needn't perceive the creature that took them Down. Another creature the Interrupt or Trigger names needs neither: for "A Goblin ally goes Down" you perceive the creature that put them Down, not the fallen goblin.
 
-A Reaction can also do something to the triggering creature when it isn't the target: for example, its target is an ally, and it makes the attacker [[Provoked]]. That needs Line of Effect to the triggering creature too, like anything a card does to a creature (see [[Targets of Effects]]); without it, that part doesn't happen and the rest does.
+A Reaction can also do something to the triggering creature when they aren't the target: for example, its target is an ally, and it makes the attacker [[Provoked]]. That needs Line of Effect to the triggering creature too, like anything a card does to a creature (see [[Targets of Effects]]); without it, that part doesn't happen and the rest does.
 
 A feature that says "when..." waits for a moment: you must perceive the creatures it names. What it then does to a creature needs Line of Effect like anything else.
 
@@ -141,7 +141,7 @@ A feature that says "when..." waits for a moment: you must perceive the creature
 > Zack has a Reaction that halves the damage and makes the attacker Provoked: "Target: One ally. Interrupt: An enemy would damage the target with a [Strike] Action." An orc, around a corner from him, shoots Nari, who stands 3 squares from Zack in the open. Zack has Line of Effect to Nari and hears the orc: he uses the Reaction, and Nari takes half of the damage. He has no Line of Effect to the orc, so the orc isn't Provoked. Had Nari been the one behind the wall, Zack couldn't have used it at all.
 
 > [!example]
-> Zack has another Reaction: "Trigger: An enemy within 3 squares of you moves. Target: The triggering creature." A goblin 2 squares from him, on the other side of a wall, runs off. Zack hears it, but the Reaction targets the goblin and he has no Line of Effect to it: he can't use it.
+> Zack has another Reaction: "Trigger: An enemy within 3 squares of you moves. Target: The triggering creature." A goblin 2 squares from him, on the other side of a wall, runs off. Zack hears it, but the Reaction targets the goblin and he has no Line of Effect to them: he can't use it.
 
 > [!example]
 > Zack has a Feature: "when an ally becomes Bloodied or goes Down, you gain 1 Boon on your next roll". Nari becomes Bloodied behind a wall, 6 squares from Zack. Zack hears him (within 10 squares), and the Feature does nothing to Nari, so it needs no Line of Effect: Zack gains the Boon. At 12 squares behind that wall, out of sight and hearing, he wouldn't.
@@ -158,27 +158,27 @@ When the disrupted Action is only a Linked Action, the Action stops only if that
 
 ### Entering a Square
 
-A creature **enters a square** when its own movement brings it into that square. A moment about movement is always about the creature it names: "an enemy enters a square adjacent to you" happens when that enemy moves into such a square, never when you move next to it. **When you are the one who moves, the other creature has entered nothing**, has not moved closer to you and has not moved away from you, and nothing that waits for one of those happens.
+A creature **enters a square** when their own movement brings them into that square. A moment about movement is always about the creature it names: "an enemy enters a square adjacent to you" happens when that enemy moves into such a square, never when you move next to them. **When you are the one who moves, the other creature has entered nothing**, has not moved closer to you and has not moved away from you, and nothing that waits for one of those happens.
 
 - Only the creature's own Move Action counts: Evade, Forced Movement and Reposition don't trigger Reactions from movement (see [[Moving Closer]]).
 - A creature already adjacent to you that moves to another square adjacent to you enters a square adjacent to you.
-- For a creature larger than one square, a square is adjacent to it when it is adjacent to any square of its space.
+- For a creature larger than one square, a square is adjacent to them when it is adjacent to any square of their space.
 
 > [!example]
 > Steven has a Reaction: "Interrupt: The target would enter a square adjacent to you." Jared, an enemy, stands 3 squares from him. On his turn Steven Advances and stops next to Jared: Jared entered no square, so Steven can't use the Reaction. On Jared's turn he Advances from one square beside Steven to another square beside him: he would enter a square adjacent to Steven, and Steven can use it.
 
 ### Moving Closer
 
-A creature **moves closer to a creature** (to you, to an ally: whoever the card names) when it enters a square that is nearer to that creature than the square it came from, counted in squares (every second diagonal counts as 2, as always). An Interrupt checks this before the creature enters the square; a Trigger checks it if the creature entered any square nearer to you during the movement. A step to the side that leaves the distance the same is not closer. Evade, Forced Movement and Reposition don't trigger Reactions from movement, so they are never moving closer or moving away. The rest of this section, and [[Moving Away]], say "you" for that creature.
+A creature **moves closer to a creature** (to you, to an ally: whoever the card names) when they enter a square that is nearer to that creature than the square they came from, counted in squares (every second diagonal counts as 2, as always). An Interrupt checks this before the creature enters the square; a Trigger checks it if the creature entered any square nearer to you during the movement. A step to the side that leaves the distance the same is not closer. Evade, Forced Movement and Reposition don't trigger Reactions from movement, so they are never moving closer or moving away. The rest of this section, and [[Moving Away]], say "you" for that creature.
 
 ### Moving Away
 
-A creature **moves away from you** when it enters a square that is farther from you than the square it came from, counted in squares (every second diagonal counts as 2, as always). Everything else mirrors [[Moving Closer]]:
+A creature **moves away from you** when they enter a square that is farther from you than the square they came from, counted in squares (every second diagonal counts as 2, as always). Everything else mirrors [[Moving Closer]]:
 
-- An Interrupt checks before the creature enters the farther square; a Trigger checks whether it entered any square farther from you during the movement.
+- An Interrupt checks before the creature enters the farther square; a Trigger checks whether they entered any square farther from you during the movement.
 - A step that leaves the distance the same is neither closer nor away.
 - A movement that comes closer and then goes away (a creature running past you) moves away from its first farther square.
-- For a creature larger than one square, count from its nearest square to your nearest square.
+- For a creature larger than one square, count from their nearest square to your nearest square.
 - "Within 3 squares of you" on such a Reaction is checked in the square the creature is in when you take the Reaction.
 - If the movement is disrupted, it ends in the square the creature was in when the Reaction was taken.
 
@@ -186,15 +186,15 @@ A creature **moves away from you** when it enters a square that is farther from 
 
 ### Moving Within N Squares
 
-A creature **moves within N squares of you** when, with its own Move Action, it leaves a square that is within N squares of you. So a step that starts inside the N squares counts, wherever it goes (closer, away or to the side), and a step from farther away into them doesn't: 4 squares to 3 doesn't count for "within 3", 3 to 2 does, 3 to 4 does.
+A creature **moves within N squares of you** when, with their own Move Action, they leave a square that is within N squares of you. So a step that starts inside the N squares counts, wherever it goes (closer, away or to the side), and a step from farther away into them doesn't: 4 squares to 3 doesn't count for "within 3", 3 to 2 does, 3 to 4 does.
 
 - Standing up from Prone leaves no square, so it isn't moving. Neither Break Free, Evade, Forced Movement nor Reposition counts (they don't trigger Reactions from movement).
 - It is a single trigger for each Move Action, as for any Move Action: the reacting creature chooses the square along it where the Reaction happens.
-- Count the squares as always; for a creature larger than one square, from its nearest square to your nearest square.
+- Count the squares as always; for a creature larger than one square, from their nearest square to your nearest square.
 
-### Ends Its Turn
+### Ends Their Turn
 
-A moment that a creature **ends its turn** ("Trigger: An enemy ends its turn adjacent to you") happens **after everything at the end of that turn**: its [[Lingering]], its effects that end (EoT), and its AP regained. It comes just before the next creature's turn starts, so it is outside every creature's turn. Where the creature stands then is what counts. Several Reactions to it are resolved as for any trigger (see [[Reactions]]).
+A moment that a creature **ends their turn** ("Trigger: An enemy ends their turn adjacent to you") happens **after everything at the end of that turn**: their [[Lingering]], their effects that end (EoT), and their AP regained. It comes just before the next creature's turn starts, so it is outside every creature's turn. Where the creature stands then is what counts. Several Reactions to it are resolved as for any trigger (see [[Reactions]]).
 
 ## Actions
 
@@ -218,7 +218,7 @@ An Action that targets something can only be used if it has a valid target. An A
 
 ### Willing and Unwilling
 
-Some Actions target a **willing** creature, and some rules change for an **unwilling** one (passing through its square, for example). A creature is **willing** when it accepts the effect: you choose for yourself, and each creature chooses for itself when the effect would happen. An **Unconscious** creature counts as willing. Any other creature that doesn't accept is **unwilling**. A creature doesn't have to know what the effect does to accept it.
+Some Actions target a **willing** creature, and some rules change for an **unwilling** one (passing through their square, for example). A creature is **willing** when they accept the effect: you choose for yourself, and each creature chooses for themselves when the effect would happen. An **Unconscious** creature counts as willing. Any other creature that doesn't accept is **unwilling**. A creature doesn't have to know what the effect does to accept it.
 
 **A roll and a willing creature.** Being willing never makes a roll succeed by itself. An Action that rolls against a willing creature is **Favored**; a Save or a Check that you want to fail is **Doomed** (see [[Favored and Doomed Rolls]]). Whether you are willing is chosen once, when the roll is made, before the dice are rolled.
 
@@ -252,7 +252,7 @@ Unless something says otherwise, the effects of an Action, and the Actions it le
 
 **A named Action means that Action.** When a card or a feature names an Action ("a Grab against you", "your Shake Off"), it means that Action only, not another card that does something similar: a creature's own card that grabs isn't a Grab. A renamed Action keeps its original name for these rules.
 
-**Line of Effect, always.** Whatever a card or a feature does to a creature (damages it, moves it, heals it, gives it a condition, Guard, a Boon or a Bane, or lets it act), you need [[Line of Effect]] to that creature at that moment, whether the creature is on the Target line or named in the text. In an Area, the line is from the Point of Origin. A creature you have no Line of Effect to isn't affected; the rest of the card still happens. A card that works without it says so: "(no Line of Effect needed)".
+**Line of Effect, always.** Whatever a card or a feature does to a creature (damages them, moves them, heals them, gives them a condition, Guard, a Boon or a Bane, or lets them act), you need [[Line of Effect]] to that creature at that moment, whether the creature is on the Target line or named in the text. In an Area, the line is from the Point of Origin. A creature you have no Line of Effect to isn't affected; the rest of the card still happens. A card that works without it says so: "(no Line of Effect needed)".
 
 An effect on one creature that others gain or lose from (Vulnerable, Provoked, a creature made easier to perceive) is done to that creature alone: you need no Line of Effect to the others.
 
@@ -267,7 +267,7 @@ Inside a Tier's line, the damage is written first and applied first; what follow
 
 ### Negative Effects
 
-An effect on a creature is **negative** when what it does is bad for that creature: it deals damage to it, lowers its numbers or its rolls, limits what it can do or how it moves, or helps others against it.
+An effect on a creature is **negative** when what it does is bad for that creature: it deals damage to them, lowers their numbers or their rolls, limits what they can do or how they move, or helps others against them.
 
 **Read what the effect says, not what it is doing right now.** [[Hindered]] is negative on a creature that doesn't want to move, and a [[Lingering]] is negative on a creature immune to its damage.
 
@@ -286,7 +286,7 @@ A **Buff** is an effect that modifies another Action, such as the 2 Boons that F
 **The same effect doesn't stack.** A condition, a Resistance or a Weakness of one subtype, and the effect of one card are each one effect, whatever gives them: the same spell from two casters, the same aura from two allies or two of the same item count once. While a creature has the same effect more than once, only the **highest value** applies. Each one keeps its own duration: when the higher one ends, the lower one is still there, its time still running; with equal values, the effect lasts until the last one ends. When the results differ in kind (one gives Slowed 1, the other Slowed 1 and Prone), compare each part on its own: each condition and each bonus is its own effect. This comes first: the same card used twice gives its unnamed Boon once, before Boons and Banes add up. Lingerings of different subtypes are different effects (see [[Lingering]]). A condition with a source, such as Daunted of a creature, comes from one source at a time (see [[Chapter 8: Conditions]]). An effect that names its origin counts **once for each origin**: with "you can't use Reactions against its origin" from two creatures, you can't use them against either. It still counts only once on one roll or one value.
 
 > [!example]
-> Krysta has Resistance Slash 1 for 1 minute, and a spell gives her Resistance Slash 2 for 1 round. For that round she has Resistance Slash 2; when it ends, she has Resistance Slash 1, with 1 round less on it. Two Actions that make an Orc Vulnerable 1 leave it Vulnerable 1. Two Actions that make it Hindered halve its Speed once.
+> Krysta has Resistance Slash 1 for 1 minute, and a spell gives her Resistance Slash 2 for 1 round. For that round she has Resistance Slash 2; when it ends, she has Resistance Slash 1, with 1 round less on it. Two Actions that make an Orc Vulnerable 1 leave the Orc Vulnerable 1. Two Actions that make the Orc Hindered halve their Speed once.
 
 **Different effects add up.** Bonuses and penalties to a value (a Defense, your Speed...) from different effects all count. An effect that says it **increases** a value adds to it too: "increase your Slowed value by 1" adds to the Slowed you have. Two things don't add up: when several effects change the AP cost of the same Action, or make the same Rally Point heal more, only the best one for the creature counts.
 
@@ -302,7 +302,7 @@ For example, Jacob has +1 to every Defense (Support) and +1 AD (Field): his Armo
 > [!example]
 > Nick has +2 AD from a spell, +2 AD (Support) from two allies' different cards and +1 from a Talent: +5, so his Armor Defense rises by 4. The +1 AD (Item) of his raised shield isn't counted in the 4: his Armor Defense rises by 5 in all.
 
-**A card can say otherwise.** For example, a card that marks a creature can let several of its users mark the same one. Chris and Krysta both mark the same orc: it is marked by Chris and marked by Krysta, and each mark counts for its own user.
+**A card can say otherwise.** For example, a card that marks a creature can let several of its users mark the same one. Chris and Krysta both mark the same orc: the orc is marked by Chris and marked by Krysta, and each mark counts for its own user.
 
 **Item bonuses.** Your [[Defense Points|Defense points]] raise your Armor Defense and your Ward Defense, and your charm gives your Ward value. A bonus an item gives (a shield, a ring, an armor's passive) is named **Item**: +1 AD (Item). Item bonuses add up to +2 on one value, as any name does, and don't count in the 4. With a shield's +1 AD (Item) and a ring's +1 to every Defense (Item), your Armor Defense rises by 2 and every other Defense by 1; a third item's +1 AD adds nothing.
 
@@ -322,7 +322,7 @@ An At-will Action with no roll has no Bane to take: use it as often as you can p
 
 #### Turn
 
-A **Turn** Action can be used once per turn: once on your turn, and once on each other creature's turn, as long as you have the AP. A Reaction with the Turn Frequency can answer one creature on its turn and another on theirs.
+A **Turn** Action can be used once per turn: once on your turn, and once on each other creature's turn, as long as you have the AP. A Reaction with the Turn Frequency can answer one creature on their turn and another on theirs.
 
 #### Round
 
@@ -342,13 +342,13 @@ An Action that rolls uses a **Modifier** and, if it targets a creature, rolls ag
 
 ### Defenses
 
-An Action against a creature rolls against one of its three **Defenses**; some Actions roll against a set DC instead:
+An Action against a creature rolls against one of their three **Defenses**; some Actions roll against a set DC instead:
 
 | Defense | DC |
 |---|---|
 | **Armor Defense (AD)** | the creature's Armor Defense |
 | **Ward Defense (WD)** | the creature's Ward Defense |
-| **An Attribute DC** | 11 + the target's Attribute: its Body DC, Mind DC, Appeal DC or Instinct DC (see [[Attribute DCs]]) |
+| **An Attribute DC** | 11 + the target's Attribute: their Body DC, Mind DC, Appeal DC or Instinct DC (see [[Attribute DCs]]) |
 | **Vs. DC** | A set DC, such as "Vs. DC 13": some Actions have a set DC, and others target something that has no Defenses, such as a stationary object. |
 
 - **Armor Defense (AD)** is 11 + the [[Defense Points|Defense points]] you put in it (or a creature's printed Armor Defense) + items + bonuses − penalties. While you wear no [[Armor|armor]], it is lowered by 2; armor gives a passive rather than Armor Defense.
@@ -357,7 +357,7 @@ An Action against a creature rolls against one of its three **Defenses**; some A
 
 ## Rounds and Durations
 
-Each place in the turn order, empty or not, is an **initiative slot**. Round-duration effects count down at the end of the initiative slot they were applied in, not of a creature; if a creature swaps initiative, its own EoT effects wait until its paused turn ends (see [[Swapping Initiative]]).
+Each place in the turn order, empty or not, is an **initiative slot**. Round-duration effects count down at the end of the initiative slot they were applied in, not of a creature; if a creature swaps initiative, their own EoT effects wait until their paused turn ends (see [[Swapping Initiative]]).
 
 ### Until
 
@@ -367,13 +367,13 @@ When an effect says it lasts **until** something happens, it lasts through that 
 
 When an Action says an effect happens on your **next Action** and gives no duration (unlike "For 1 round"), you must make that Action before the end of your current turn. If you don't, the effect is wasted.
 
-When an effect gives **another creature** its next roll or its next Action ("its next roll has 1 Boon"), it lasts until that creature makes one. It is wasted if the creature hasn't made one by the end of its next turn (given during that creature's own turn, by the end of that turn).
+When an effect gives **another creature** their next roll or their next Action ("their next roll has 1 Boon"), it lasts until that creature makes one. It is wasted if the creature hasn't made one by the end of their next turn (given during that creature's own turn, by the end of that turn).
 
 ### Rounds
 
 A **round** is one full cycle of turns. It starts with the first creature's turn and ends when the last creature ends their turn. It takes **10 seconds** of game time.
 
-An effect that lasts a number of rounds counts down by 1 at the end of the initiative slot in which it was applied (the origin's own slot when it was applied on its turn, the current slot when it was applied as a Reaction or out of turn), starting with that slot's next turn: the end of the turn in which it was applied doesn't count. A duration is not a [[Turns and Rounds|turn-cycle]]: a [[Round]] Action comes back at the start of your turn, but an effect you apply for 1 round on your turn lasts until the end of your next turn, so it still holds while you use that Action again. An effect that lasts 2 rounds is written "for 2 rounds", or with the rounds in parentheses after it: "Provoked 1 by you (1 round)". A duration is one of these: [[End of Turn|EoT]]; a number of rounds; [[End of Encounter|EoE]] (until the encounter ends); a [[Toggle]]; or a condition's own end (Prone lasts until you Stand). Nothing else lasts until the start of your next turn.
+An effect that lasts a number of rounds counts down by 1 at the end of the initiative slot in which it was applied (the origin's own slot when it was applied on their turn, the current slot when it was applied as a Reaction or out of turn), starting with that slot's next turn: the end of the turn in which it was applied doesn't count. A duration is not a [[Turns and Rounds|turn-cycle]]: a [[Round]] Action comes back at the start of your turn, but an effect you apply for 1 round on your turn lasts until the end of your next turn, so it still holds while you use that Action again. An effect that lasts 2 rounds is written "for 2 rounds", or with the rounds in parentheses after it: "Provoked 1 by you (1 round)". A duration is one of these: [[End of Turn|EoT]]; a number of rounds; [[End of Encounter|EoE]] (until the encounter ends); a [[Toggle]]; or a condition's own end (Prone lasts until you Stand). Nothing else lasts until the start of your next turn.
 
 > [!example]
 > On the first round of combat, Victor (the first creature in the turn order) causes an effect on Wes that lasts 2 rounds. The effect ends at the end of Victor's turn on the third round.
@@ -390,7 +390,7 @@ An effect that lasts a number of rounds counts down by 1 at the end of the initi
 
 A condition with a value can last **Fading**: it counts down like an effect that lasts as many rounds as its value (see [[Rounds]]), and **its value goes down by 1 at each count.** At 0, the condition ends. Vulnerable 2 (Fading) gives 2 Boons for a round, then 1 for a round.
 
-If a creature gets a condition it already has, each keeps its own countdown and only the higher value applies at any moment (see [[Stacking]]).
+If a creature gets a condition they already have, each keeps its own countdown and only the higher value applies at any moment (see [[Stacking]]).
 
 ### End of Turn
 
@@ -410,7 +410,7 @@ An effect marked **Toggle** lasts until you switch it off. Using its Action agai
 
 ### When a Creature Dies
 
-**An effect on a creature that dies continues**, for its duration as written, unless the effect says otherwise. Light shed by an effect on a slain creature still lights the squares around its body.
+**An effect on a creature that dies continues**, for its duration as written, unless the effect says otherwise. Light shed by an effect on a slain creature still lights the squares around their body.
 
 ## Escalation
 
@@ -429,7 +429,7 @@ An Action whose card says **Escalation N** can be used only while your Escalatio
 
 #### Escalation Die
 
-**dE**, the **Escalation die**, is a die with twice your Escalation's sides, **at least a d4**: a d4 at Escalation 1 and 2, a d6 at 3, a d8 at 4, a d10 at 5 and a d12 at 6. It never explodes. A card writes how many to roll: "2dE" at Escalation 3 is 2d6. It is the Escalation of the creature using the card, when it rolls.
+**dE**, the **Escalation die**, is a die with twice your Escalation's sides, **at least a d4**: a d4 at Escalation 1 and 2, a d6 at 3, a d8 at 4, a d10 at 5 and a d12 at 6. It never explodes. A card writes how many to roll: "2dE" at Escalation 3 is 2d6. It is the Escalation of the creature using the card, when they roll.
 
 ### Momentum
 

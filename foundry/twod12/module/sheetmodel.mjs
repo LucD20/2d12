@@ -456,7 +456,7 @@ export function damageLineTip(l) {
   const from = l.source.type === "actor" ? "its own line" : `${l.source.name} (${SRC_TYPE[l.source.type] ?? l.source.type})`;
   const left = l.temporary ? (l.remaining === "eot" ? " · until the end of the turn" : l.remaining ? ` · ${l.remaining} round${l.remaining === 1 ? "" : "s"} left` : " · until removed") : "";
   const rule = l.kind === "immune" ? `its ${l.subtype} damage is 0.` : `each Action's ${l.subtype} damage, both pools together, is ${l.kind === "weak" ? "increased" : "reduced"} by ${l.value} once.`;
-  const also = (l.overridden ?? []).map(o => `${damageLineName(o)} from ${o.source.type === "actor" ? "its own line" : o.source.name}`);
+  const also = (l.overridden ?? []).map(o => `${damageLineName(o)} from ${o.source.type === "actor" ? "their own line" : o.source.name}`);
   return `${damageLineName(l)}, from ${from}${left}: ${rule}${also.length ? ` Also: ${also.join("; ")} (the highest applies).` : ""}`;
 }
 /** The lines as the damage message reads them: { resist: { code: n }, weak: { code: n }, immune: [codes] }. */

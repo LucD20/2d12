@@ -46,7 +46,7 @@
    },
    {
     "label": "Tier 1",
-    "text": "Weakness Fire 3 (EoT); the first time the target takes Fire damage while it has this Weakness, the ash catches and it also gains Lingering [V] 1d4 Fi (Bo/In)."
+    "text": "Weakness Fire 3 (EoT); the first time the target takes Fire damage while they have this Weakness, the ash catches and they also gain Lingering [V] 1d4 Fi (Bo/In)."
    },
    {
     "label": "Tier 2",
@@ -130,7 +130,7 @@
   "body": [
    {
     "label": "Special",
-    "text": "The Check is the skill on the creature's Assess line, with Mind or Instinct: a plain Mind or Instinct Check if it has none, or your Knowledge instead if one of your subjects covers it. Its DC is the one the Assess line gives that skill (13, or 16 where it is rare); with no skill, 13, or 16 if it is marked rare. With several skills, you choose one."
+    "text": "The Check is the skill on the creature's Assess line, with Mind or Instinct: a plain Mind or Instinct Check if it has none, or your Knowledge instead if one of your subjects covers it. Its DC is the one the Assess line gives that skill (13, or 16 where it is rare); with no skill, 13, or 16 if the creature is marked rare. With several skills, you choose one."
    },
    {
     "label": "Check",
@@ -150,7 +150,7 @@
    },
    {
     "label": "Special",
-    "text": "The groups: Hurts (its Resistances, Weaknesses and Immunities), Guard (its Armor Defense and Ward Defense), Weak spot (its lowest Attribute DC, which one and its number), Danger (one Action or Reaction it hasn't used yet: its strongest, an Encounter Action first, then the highest AP cost), Last Gasp (its Last Gasp Reaction, or that it has none), Other (you ask the GM one question about it, and the GM answers). A group already known can't be picked again (Danger gives the next card; Other can be picked again, but only once in the same Assess). What you learn holds for every creature of the same name in the encounter, and you tell the whole table."
+    "text": "The groups: Hurts (their Resistances, Weaknesses and Immunities), Guard (their Armor Defense and Ward Defense), Weak spot (their lowest Attribute DC, which one and its number), Danger (one Action or Reaction they haven't used yet: their strongest, an Encounter Action first, then the highest AP cost), Last Gasp (their Last Gasp Reaction, or that they have none), Other (you ask the GM one question about them, and the GM answers). A group already known can't be picked again (Danger gives the next card; Other can be picked again, but only once in the same Assess). What you learn holds for every creature of the same name in the encounter, and you tell the whole table."
    }
   ],
   "blocks": [],
@@ -216,7 +216,7 @@
   "body": [
    {
     "label": "Trigger",
-    "text": "An enemy ends its turn adjacent to the ogre."
+    "text": "An enemy ends their turn adjacent to the ogre."
    },
    {
     "label": "Effect",
@@ -419,8 +419,8 @@
     "foundry": {
      "tiers": [
       "[R] 1d6 Ho",
-      "[V] 1[W] + [Mod] + [R] 1d6 Ho; Immobilized (until it Breaks Free)",
-      "[V] 1[W] + [Mod] + [R] 1d8 Ho; Immobilized (until it Breaks Free)"
+      "[V] 1[W] + [Mod] + [R] 1d6 Ho; Immobilized (until they Break Free)",
+      "[V] 1[W] + [Mod] + [R] 1d8 Ho; Immobilized (until they Break Free)"
      ]
     }
    }
@@ -549,11 +549,11 @@
    },
    {
     "label": "Trigger",
-    "text": "The target deals Vigor damage to the orc (the blow that makes it Bloodied counts)."
+    "text": "The target deals Vigor damage to the orc (the blow that makes the orc Bloodied counts)."
    },
    {
     "label": "Effect",
-    "text": "The orc Advances up to 2 toward the target, then makes a [Melee] Basic attack against it with 1 Bane."
+    "text": "The orc Advances up to 2 toward the target, then makes a [Melee] Basic attack against them with 1 Bane."
    }
   ],
   "blocks": [],
@@ -735,7 +735,7 @@
    },
    {
     "label": "Tier 2 or 3",
-    "text": "The target is no longer Immobilized, and no longer Grabbed if it was."
+    "text": "The target is no longer Immobilized, and no longer Grabbed if they were."
    }
   ],
   "blocks": [],
@@ -1081,7 +1081,7 @@
   "body": [
    {
     "label": "Bloodied",
-    "text": "On a Tier 2, it is Dazed 1 too."
+    "text": "On a Tier 2, the target is Dazed 1 too."
    },
    {
     "label": "Attack",
@@ -1569,7 +1569,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "While the orc is Bloodied, its [[Shove]] gains 1 Boon."
+    "text": "While the orc is Bloodied, their [[Shove]] gains 1 Boon."
    }
   ],
   "blocks": [],
@@ -1745,7 +1745,7 @@
    },
    {
     "label": "Tier 1",
-    "text": "The first [Move] Action the target uses on its turn costs 1 extra AP, or it falls Prone after its first square and the Action ends (2 rounds)."
+    "text": "The first [Move] Action the target uses on their turn costs 1 extra AP, or they fall Prone after their first square and the Action ends (2 rounds)."
    },
    {
     "label": "Tier 2",
@@ -1753,11 +1753,11 @@
    },
    {
     "label": "Tier 3",
-    "text": "Its next [Move] Action costs 1 extra square to start (EoT)."
+    "text": "The target's next [Move] Action costs 1 extra square to start (EoT)."
    },
    {
     "label": "Overcast",
-    "text": "Carry, Echo. **+1 Surge:** Before it falls Prone from this curse, you can Slide it 1."
+    "text": "Carry, Echo. **+1 Surge:** Before the target falls Prone from this curse, you can Slide them 1."
    }
   ],
   "blocks": [],
@@ -2289,7 +2289,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "The wisp's own movement can pass through creatures' spaces (it can't end in one), and a creature's space is never Difficult Terrain for it."
+    "text": "The wisp's own movement can pass through creatures' spaces (the wisp can't end in one), and a creature's space is never Difficult Terrain for the wisp."
    }
   ],
   "blocks": [],
@@ -2989,7 +2989,7 @@
    },
    {
     "label": "Tier 1",
-    "text": "[R] 2d6! Ps; the target's [Strike] Actions deal 3 less damage (min 0) and it is Exhausted 1 (2 rounds)."
+    "text": "[R] 2d6! Ps; the target's [Strike] Actions deal 3 less damage (min 0) and the target is Exhausted 1 (2 rounds)."
    },
    {
     "label": "Tier 2",
@@ -3043,7 +3043,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "You [[Flanking|flank]] a creature with any ally who threatens it, wherever the ally stands. Only you gain the Boon (the ally gains it only if the two of you also stand on opposite sides), and you must threaten the creature too."
+    "text": "You [[Flanking|flank]] a creature with any ally who threatens them, wherever the ally stands. Only you gain the Boon (the ally gains it only if the two of you also stand on opposite sides), and you must threaten the creature too."
    }
   ],
   "blocks": [],
@@ -3780,7 +3780,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "For 1 round, the Area is **[OT: Obscured]**, and whenever a creature inside it uses an Action that doesn't move it, it takes **[V] 2 Fi** after the Action resolves."
+    "text": "For 1 round, the Area is **[OT: Obscured]**, and whenever a creature inside it uses an Action that doesn't move them, they take **[V] 2 Fi** after the Action resolves."
    },
    {
     "label": "Overcast",
@@ -3921,11 +3921,11 @@
    },
    {
     "label": "Tier 2",
-    "text": "If the creature can't see you, you are Unsensed to it; otherwise you are Hidden to it (see [[Hiding]])."
+    "text": "If the creature can't see you, you are Unsensed to them; otherwise you are Hidden to them (see [[Hiding]])."
    },
    {
     "label": "Tier 3",
-    "text": "If the creature can't see you, you are Unsensed to it; otherwise you are Hidden to it. It takes 1 Bane on Seek and Point Out against you (1 round)."
+    "text": "If the creature can't see you, you are Unsensed to them; otherwise you are Hidden to them. They take 1 Bane on Seek and Point Out against you (1 round)."
    }
   ],
   "blocks": [],
@@ -3946,7 +3946,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "After the wolf uses Bite, it can Evade 1."
+    "text": "After the wolf uses Bite, they can Evade 1."
    }
   ],
   "blocks": [],
@@ -4210,7 +4210,7 @@
    },
    {
     "label": "Effect",
-    "text": "The ogre places the Minion in an empty square adjacent to the target (hit or miss); it takes no damage and triggers no Reactions."
+    "text": "The ogre places the Minion in an empty square adjacent to the target (hit or miss); the Minion takes no damage and triggers no Reactions."
    }
   ],
   "blocks": [],
@@ -4299,7 +4299,7 @@
   "body": [
    {
     "label": "Judged",
-    "text": "Judged is not a condition: it ends only when the creature goes Down, when you Judge another creature, or with the encounter. A creature Judged by you counts as Profane for you. Multiple Paladins can Judge the same creature: it is Judged by each of them."
+    "text": "Judged is not a condition: it ends only when the creature goes Down, when you Judge another creature, or with the encounter. A creature Judged by you counts as Profane for you. Multiple Paladins can Judge the same creature: the creature is Judged by each of them."
    }
   ],
   "blocks": [
@@ -4321,7 +4321,7 @@
     "body": [
      {
       "label": "Effect",
-      "text": "The target is Judged by you (EoE). If another creature was Judged by you, it no longer is."
+      "text": "The target is Judged by you (EoE). If another creature was Judged by you, they no longer are."
      }
     ]
    }
@@ -4391,7 +4391,7 @@
    },
    {
     "label": "Effect",
-    "text": "The square it occupied becomes Hazardous Terrain for 2 rounds [HT: Entering]: [V] 2 Fi."
+    "text": "The square they occupied becomes Hazardous Terrain for 2 rounds [HT: Entering]: [V] 2 Fi."
    }
   ],
   "blocks": [],
@@ -5140,7 +5140,7 @@
    },
    {
     "label": "Effect",
-    "text": "The guard uses Spear Thrust against the target. On a Tier 3, the target's movement is disrupted: it ends in the square it was in."
+    "text": "The guard uses Spear Thrust against the target. On a Tier 3, the target's movement is disrupted: it ends in the square they were in."
    }
   ],
   "blocks": [],
@@ -5163,7 +5163,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "The target is your **Bound Ally** (EoE). If another creature was your Bound Ally, it no longer is. While you have a Bound Ally, you have the Reaction [[Bear the Blow]]."
+    "text": "The target is your **Bound Ally** (EoE). If another creature was your Bound Ally, they no longer are. While you have a Bound Ally, you have the Reaction [[Bear the Blow]]."
    }
   ],
   "blocks": [],
@@ -5232,7 +5232,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "Once a round, when you get a Tier 3 with a [Ranged, Strike] Action against a creature, one ally who threatens it can spend 1R to make a Basic Attack against it."
+    "text": "Once a round, when you get a Tier 3 with a [Ranged, Strike] Action against a creature, one ally who threatens them can spend 1R to make a Basic Attack against them."
    }
   ],
   "blocks": [],
@@ -5358,7 +5358,7 @@
   "body": [
    {
     "label": "Setup",
-    "text": "The wisp Advances in a straight line; the targets are enemies whose space it passed through."
+    "text": "The wisp Advances in a straight line; the targets are enemies whose space the wisp passed through."
    },
    {
     "label": "Attack",
@@ -5469,11 +5469,11 @@
    },
    {
     "label": "Tier 2",
-    "text": "One ally within 10 squares perceives the target 1 step better: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what its own senses give. Never better than you perceive it."
+    "text": "One ally within 10 squares perceives the target 1 step better: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what the ally's own senses give. Never better than you perceive the target."
    },
    {
     "label": "Tier 3",
-    "text": "Every ally within 10 squares perceives the target 1 step better: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what its own senses give. Never better than you perceive it."
+    "text": "Every ally within 10 squares perceives the target 1 step better: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what each ally's own senses give. Never better than you perceive the target."
    },
    {
     "label": "Special",
@@ -5503,7 +5503,7 @@
   "body": [
    {
     "label": "Setup",
-    "text": "The wolf Advances up to its Speed and ends adjacent to the target."
+    "text": "The wolf Advances up to their Speed and ends adjacent to the target."
    },
    {
     "label": "Attack",
@@ -5536,7 +5536,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "Your [[Basic Attack]] gains, after its Tiers: **Tier 2:** you can Push the target 1. **Tier 3:** you can Push it 2. When you Push a creature this way, you can Advance up to the number of squares it was Pushed (after Steadiness), in a straight line toward the last square of the Push."
+    "text": "Your [[Basic Attack]] gains, after its Tiers: **Tier 2:** you can Push the target 1. **Tier 3:** you can Push them 2. When you Push a creature this way, you can Advance up to the number of squares the creature was Pushed (after Steadiness), in a straight line toward the last square of the Push."
    }
   ],
   "blocks": [],
@@ -5697,7 +5697,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "You [[Assess]] one creature. On a Tier 2 or 3, your next Action this turn that rolls against that creature rolls against the lowest of its [[Defense|Defenses]] instead (its Armor Defense, its Ward Defense and its four [[Attribute DCs]])."
+    "text": "You [[Assess]] one creature. On a Tier 2 or 3, your next Action this turn that rolls against that creature rolls against the lowest of their [[Defense|Defenses]] instead (their Armor Defense, their Ward Defense and their four [[Attribute DCs]])."
    }
   ],
   "blocks": [],
@@ -6128,7 +6128,7 @@
    },
    {
     "label": "Ricochet",
-    "text": "The arrow can bounce to a second creature within 2 squares of the target that the target has Line of Effect to (you don't need Line of Effect to it). It takes half of the damage dealt to the target, before the target's Resistance, Weakness, Immunity and Guard (Chapter 1, Halving and splitting damage), then applies its own; none of the riders. No roll is made against it, and it isn't hit on a Tier: another card's Tier effects don't apply to it."
+    "text": "The arrow can bounce to a second creature within 2 squares of the target that the target has Line of Effect to (you don't need Line of Effect to them). The second creature takes half of the damage dealt to the target, before the target's Resistance, Weakness, Immunity and Guard (Chapter 1, Halving and splitting damage), then applies their own; none of the riders. No roll is made against them, and they aren't hit on a Tier: another card's Tier effects don't apply to them."
    },
    {
     "label": "Attack",
@@ -6364,7 +6364,7 @@
     "body": [
      {
       "label": "Effect",
-      "text": "The target is Quickened 1 on its next turn."
+      "text": "The target is Quickened 1 on their next turn."
      }
     ]
    },
@@ -6373,7 +6373,7 @@
     "body": [
      {
       "label": "Effect",
-      "text": "The target is Quickened 1 on its next turn. If it is [[Vulnerable]], you also make an Appeal or Mind roll against the Action DC of the Action that made it Vulnerable: on a Tier 2, its Vulnerable is 1 lower; on a Tier 3, it is no longer Vulnerable."
+      "text": "The target is Quickened 1 on their next turn. If they are [[Vulnerable]], you also make an Appeal or Mind roll against the Action DC of the Action that made them Vulnerable: on a Tier 2, their Vulnerable is 1 lower; on a Tier 3, they are no longer Vulnerable."
      }
     ]
    }
@@ -6381,7 +6381,7 @@
   "after": [
    {
     "label": "Special",
-    "text": "If the target is Daunted, you also make an Appeal or Mind roll against the Action DC of the Action that Daunted it: on a Tier 2 or 3, the target is no longer Daunted."
+    "text": "If the target is Daunted, you also make an Appeal or Mind roll against the Action DC of the Action that Daunted them: on a Tier 2 or 3, the target is no longer Daunted."
    }
   ],
   "passive": false
@@ -6558,7 +6558,7 @@
    },
    {
     "label": "Tier 3",
-    "text": "You perceive the target 1 step better (Unsensed to Hidden, or Hidden from Hide back to your own senses), up to what your senses allow, and you gain 1 Boon on Point Out against it (EoT)."
+    "text": "You perceive the target 1 step better (Unsensed to Hidden, or Hidden from Hide back to your own senses), up to what your senses allow, and you gain 1 Boon on Point Out against them (EoT)."
    }
   ],
   "blocks": [],
@@ -6621,7 +6621,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "The priest has an Aura 2: it and its allies in the Aura gain 1 Boon on Saves."
+    "text": "The priest has an Aura 2: they and their allies in the Aura gain 1 Boon on Saves."
    }
   ],
   "blocks": [],
@@ -6748,7 +6748,7 @@
    },
    {
     "label": "Effect",
-    "text": "The target gains your shield's [[Shield (property)|Shield]] bonus to Armor Defense against that Strike, and reduces that Strike's Vigor damage to it by 8 + your Arms Modifier."
+    "text": "The target gains your shield's [[Shield (property)|Shield]] bonus to Armor Defense against that Strike, and reduces that Strike's Vigor damage to them by 8 + your Arms Modifier."
    }
   ],
   "blocks": [],
@@ -6998,7 +6998,7 @@
   "body": [
    {
     "label": "Trigger",
-    "text": "An enemy ends its turn adjacent to you."
+    "text": "An enemy ends their turn adjacent to you."
    },
    {
     "label": "Effect",
@@ -7203,7 +7203,7 @@
    },
    {
     "label": "Special",
-    "text": "This movement doesn't trigger Reactions from creatures to which you are Hidden from Hide. Against a creature to which you are Unsensed from Hide, you stay Unsensed only if it can't see you at any point of the movement; otherwise you are Hidden to it. Against a creature to which you are Hidden from Hide, you stay Hidden during the movement; if you end it without High Cover against that creature and it can see you, Hide ends against it at the end of your turn (or sooner, if something else ends it)."
+    "text": "This movement doesn't trigger Reactions from creatures to which you are Hidden from Hide. Against a creature to which you are Unsensed from Hide, you stay Unsensed only if they can't see you at any point of the movement; otherwise you are Hidden to them. Against a creature to which you are Hidden from Hide, you stay Hidden during the movement; if you end it without High Cover against that creature and they can see you, Hide ends against them at the end of your turn (or sooner, if something else ends it)."
    },
    {
     "label": "Effect",
@@ -7358,7 +7358,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "The target stands up: it is no longer Prone."
+    "text": "The target stands up: they are no longer Prone."
    }
   ],
   "blocks": [],
@@ -7850,7 +7850,7 @@
    },
    {
     "label": "Tier 3",
-    "text": "The target can use 2 Rally Points, and if it is Prone it can Stand."
+    "text": "The target can use 2 Rally Points, and if they are Prone they can Stand."
    }
   ],
   "blocks": [],
@@ -7892,7 +7892,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "Your Charge requires only **2 squares** and **Speed 2** (instead of 3 for both) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter the space of an enemy that isn't Bloodied, or end in another creature's space). On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on Tier 3 if it is Bloodied)."
+    "text": "Your Charge requires only **2 squares** and **Speed 2** (instead of 3 for both) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter the space of an enemy that isn't Bloodied, or end in another creature's space). On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on Tier 3 if they are Bloodied)."
    }
   ],
   "blocks": [],
@@ -8116,7 +8116,7 @@
    },
    {
     "label": "Special",
-    "text": "You can move through enemies' spaces (never ending in one). An enemy's space you pass this way counts as a normal square for you (its terrain still counts, and diagonals count as usual). Before you move, choose Appeal or Instinct, then roll it against that Attribute's DC of each creature whose space your path crosses, one at a time, in the order you reach them: on a Tier 1 you stop in the last square before that creature, your movement ends and the chain stops; on a Tier 2 or 3 you pass it and roll against the next. Passing diagonally between two enemies corner to corner counts as crossing one creature: one roll, against the higher of their DCs."
+    "text": "You can move through enemies' spaces (never ending in one). An enemy's space you pass this way counts as a normal square for you (its terrain still counts, and diagonals count as usual). Before you move, choose Appeal or Instinct, then roll it against that Attribute's DC of each creature whose space your path crosses, one at a time, in the order you reach them: on a Tier 1 you stop in the last square before that creature, your movement ends and the chain stops; on a Tier 2 or 3 you pass them and roll against the next. Passing diagonally between two enemies corner to corner counts as crossing one creature: one roll, against the higher of their DCs."
    }
   ],
   "blocks": [
@@ -8377,7 +8377,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "A creature Judged by you has its Speed reduced by 2 (to a minimum of 1)."
+    "text": "A creature Judged by you has their Speed reduced by 2 (to a minimum of 1)."
    }
   ],
   "blocks": [],

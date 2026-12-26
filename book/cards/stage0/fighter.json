@@ -52,7 +52,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "Your Charge requires only **2 squares** and **Speed 2** (instead of 3 for both) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter the space of an enemy that isn't Bloodied, or end in another creature's space). On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on Tier 3 if it is Bloodied)."
+     "text": "Your Charge requires only **2 squares** and **Speed 2** (instead of 3 for both) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter the space of an enemy that isn't Bloodied, or end in another creature's space). On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on Tier 3 if they are Bloodied)."
     }
    ]
   },
@@ -78,7 +78,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "Your [[Basic Attack]] gains, after its Tiers: **Tier 2:** you can Push the target 1. **Tier 3:** you can Push it 2. When you Push a creature this way, you can Advance up to the number of squares it was Pushed (after Steadiness), in a straight line toward the last square of the Push."
+     "text": "Your [[Basic Attack]] gains, after its Tiers: **Tier 2:** you can Push the target 1. **Tier 3:** you can Push them 2. When you Push a creature this way, you can Advance up to the number of squares the creature was Pushed (after Steadiness), in a straight line toward the last square of the Push."
     }
    ]
   },

@@ -11,7 +11,7 @@ ok   the links are the Save card's creatures, in its order; no chip (one Begin)
 --- the card
 before Begin: 4 Saves, top first | Begin: 1
 ok   before Begin: no Save Roll, no Roll all, no retarget of the Save card's own; one Begin
-Roll buttons: Sylwen's player 1 | Aveline's player 0 | the GM 1 | chn-who">Sylwen makes its Save.
+Roll buttons: Sylwen's player 1 | Aveline's player 0 | the GM 1 | chn-who">Sylwen makes their Save.
 ok   running: one Roll, on the row now (Sylwen's), for her player and the GM; Aveline's player waits
 --- the walk: each creature's answerer, in the chain's order
 asked: p3:save, p1:save, p2:save | states: Aveline:done T3 Durgan:stop T3! Sylwen:done T2 Kaela:left | cur -2

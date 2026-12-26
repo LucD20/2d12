@@ -5,6 +5,12 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## A CREATURE IS ALWAYS "THEY" (Lucas, 2026-12-26; Foundry v0.1.14)
+
+- [x] **(book and cards, v0.1.14)** Lucas: "They yes, the book says so. If we have used It, it needs to change", then "Yes" to: every creature is "they", monsters too; "it" is only a thing (an effect, an Action, a weapon, a square); where "they" could be two creatures or a group, the noun is said again; Flavor lines stay. Chapter 1, Rules Language, says it. No rule changed.
+- [x] Two sentences could be read two ways and now say who: several held creatures (Chapter 8, Grabbed: each of the others must end within the holder's Reach), and Flanking in the Glossary (none if an ally of the enemy threatens that flanker, as Chapter 3).
+- Left as "it": the source of Daunted (a creature or an object), a Squad or a party as a unit.
+
 ## AFTER FIGHT 3 (Lucas, 2026-12-26; Foundry v0.1.9)
 
 - [x] **(book, Chapter 2, Several creatures at once; Foundry v0.1.9)** **One Action's damage on several creatures lands on all of them before any Trigger on it happens,** and each creature reacts to it once (Lucas, on two windows at once: "Maybe we should make this work better?", then "Build one window").

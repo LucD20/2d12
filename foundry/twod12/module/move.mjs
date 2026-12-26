@@ -670,8 +670,8 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
   const actor = token?.actor ?? contextActor(ctx), combat = game.combat;
   const c = token ? (combat?.combatants.find(x => x.tokenId === token.id) ?? combatantOf(actor, combat)) : combatantOf(actor, combat);
   const inCombat = !!c && !!combat?.started;
-  if (!inCombat && !movesOutsideCombat()) return refuse(`${token?.name ?? actor?.name ?? "That creature"} is not in a combat that has started, so its free movement can't be tracked. (The GM can allow it outside combat in the system settings.)`);
-  if (!inCombat && !token) return refuse("Select a token to show where it can move.");
+  if (!inCombat && !movesOutsideCombat()) return refuse(`${token?.name ?? actor?.name ?? "That creature"} is not in a combat that has started, so their free movement can't be tracked. (The GM can allow it outside combat in the system settings.)`);
+  if (!inCombat && !token) return refuse("Select a token to show where they can move.");
   if (hasCore(actor, "forcedMoveLock") || rulesOfType(actor, "limits").some(x => x.rule.cantWillinglyMove)) return refuse(`${actor.name} is Immobilized and can't move.`);
   if (kind === "evade" && hasCore(actor, "lowPosture")) return refuse(`${actor.name} is Prone and can't Evade.`);
   // v0.0.411 (pack F3, Fleet: hooks.mjs evadeMore): each Evade of the creature moves it 1 more square (beyond its Speed: the ability says so)

@@ -29,6 +29,6 @@ createEffect keeps another subtype's: true | each deals its own damage at the en
 --- 4. no "Special Actions" for an NPC's other Actions
 freqMore: {"round":"their own Round Actions (not the Basic Actions) can be used twice per turn-cycle","encounter":"their own Encounter Actions can be used a second time"}
 the four creatures' card categories: Basic Action | Basic attack | Encounter Action | Other Action | Reaction | Spell
-Hurled Goblin: The ogre places the Minion in an empty square adjacent to the target (hit or miss); it takes no damage and triggers no Reactions.
+Hurled Goblin: The ogre places the Minion in an empty square adjacent to the target (hit or miss); the Minion takes no damage and triggers no Reactions.
 --- 5. Lay On Hands
 Setup: You @Move[advance|distance:5|line:target] squares in a straight line toward the target.

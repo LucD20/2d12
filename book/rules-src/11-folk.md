@@ -27,7 +27,7 @@ You choose the two Attributes and the Health split when you build your character
 
 **Choose one feature.**
 
-- **Quick Study** (Encounter, 0 AP): you Assess a creature for no AP; on a Tier 2 or 3, your next Action this turn that rolls against it uses its lowest Defense.
+- **Quick Study** (Encounter, 0 AP): you Assess a creature for no AP; on a Tier 2 or 3, your next Action this turn that rolls against them uses their lowest Defense.
 - **Push Through** (Encounter, 0R): a short Daunted, Dazed 1, Exhausted 1 or Slowed 1 doesn't land on you.
 - **Never the Same Way Twice** (Encounter, 0 AP): your next Action this turn triggers no enemy's Reaction.
 

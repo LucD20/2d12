@@ -342,7 +342,7 @@ export async function removePointedOut(actor, ids = []) {
   if (!names.length) return;
   await actor.unsetFlag(F, "pointedOut").catch(() => {});
   if (Object.keys(floors).length) await actor.setFlag(F, "pointedOut", floors);
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-eye", `<b>${esc(actor.name)}</b>: <b>${names.map(esc).join(", ")}</b> no longer perceive${names.length === 1 ? "s" : ""} it by Point Out (set by hand).`, "fxm") });
+  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-eye", `<b>${esc(actor.name)}</b>: <b>${names.map(esc).join(", ")}</b> no longer perceive${names.length === 1 ? "s" : ""} them by Point Out (set by hand).`, "fxm") });
 }
 /** The turn a creature used Hide or Sneak (the entry shows during it). */
 export const turnStamp = () => (game.combat?.started ? `${game.combat.id}:${game.combat.round}:${game.combat.turn}` : "");

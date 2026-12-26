@@ -176,8 +176,8 @@ Hooks.once("init", () => {
     onDown: () => { import("./actions.mjs").then(m => m.quickBasic("safeMovement")); return true; } });
   // v0.0.221 (Lucas, pack K): shortcuts for common Actions of the selected token, and End turn. Configure Controls can change them.
   const quick = (key, name, hint, code) => game.keybindings.register("twod12", key, { name, hint, editable: [{ key: code, modifiers: ["Shift"] }], onDown: () => { import("./actions.mjs").then(m => m.quickBasic(key === "quickAttack" ? "basicWeaponAttack" : key === "quickRally" ? "rally" : "advance")); return true; } });
-  quick("quickAdvance", "Advance", "Uses Advance with your selected token: its movement starts at once.", "KeyA");
-  quick("quickAttack", "Basic Attack", "Uses Basic Attack with your selected token (an NPC: its Basic attack).", "KeyW");
+  quick("quickAdvance", "Advance", "Uses Advance with your selected token: their movement starts at once.", "KeyA");
+  quick("quickAttack", "Basic Attack", "Uses Basic Attack with your selected token (an NPC: their Basic attack).", "KeyW");
   quick("quickRally", "Steel Yourself", "Uses Steel Yourself with your selected token (choose its version).", "KeyR");
   game.keybindings.register("twod12", "quickEndTurn", { name: "End turn", hint: "Ends the current turn when it is yours (the combat strip's Next turn).", editable: [{ key: "KeyQ", modifiers: ["Shift"] }],
     onDown: () => {
@@ -187,7 +187,7 @@ Hooks.once("init", () => {
       import("./combat.mjs").then(m => m.endTurnFor(cb));
       return true;
     } });
-  for (let n = 1; n <= 9; n++) game.keybindings.register("twod12", `favorite${n}`, { name: `Favorite ${n}`, hint: `Uses Favorite ${n} of your selected token (the Favorites' order on its sheet).`, editable: [{ key: `Digit${n}`, modifiers: ["Alt"] }],
+  for (let n = 1; n <= 9; n++) game.keybindings.register("twod12", `favorite${n}`, { name: `Favorite ${n}`, hint: `Uses Favorite ${n} of your selected token (the Favorites' order on their sheet).`, editable: [{ key: `Digit${n}`, modifiers: ["Alt"] }],
     onDown: () => { import("./actions.mjs").then(m => m.quickFavorite(n)); return true; } });
   // v0.0.215 (Lucas, playtest 2): the two buttons (the token controls since v0.0.302) as shortcuts, for speed in play.
   game.keybindings.register("twod12", "lineOfEffect", { name: "Line of Effect", hint: "Shows or hides the Line of Effect lines of your selected token (the token controls' button).", editable: [{ key: "KeyL", modifiers: ["Shift"] }],

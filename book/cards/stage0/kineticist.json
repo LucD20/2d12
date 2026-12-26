@@ -348,7 +348,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "For 1 round, the Area is **[OT: Obscured]**, and whenever a creature inside it uses an Action that doesn't move it, it takes **[V] 2 Fi** after the Action resolves."
+     "text": "For 1 round, the Area is **[OT: Obscured]**, and whenever a creature inside it uses an Action that doesn't move them, they take **[V] 2 Fi** after the Action resolves."
     }
    ],
    "overcast": {

@@ -182,7 +182,7 @@ export async function healAtTurnStart(combatant) {
     const roll = await (await import("./explode.mjs")).bookRoll(String(f.value)).evaluate();   // v0.0.407: a die written with ! explodes
     try { const { showDice } = await import("./roll.mjs"); await showDice([roll]); } catch (e) { /* no dice */ }
     const { sysLine } = await import("./sysmsg.mjs");
-    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-hand-holding-medical", `<b>${esc(a.name)}</b>: <b>${esc(actor.name)}</b> heals <b>${roll.total}</b> (${esc(heal.amount)}) at the start of its turn.`, "zoneheal") });
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-hand-holding-medical", `<b>${esc(a.name)}</b>: <b>${esc(actor.name)}</b> heals <b>${roll.total}</b> (${esc(heal.amount)}) at the start of their turn.`, "zoneheal") });
     const { promptHeal } = await import("./healwin.mjs");
     await promptHeal(actor, roll.total, { source: a.name, lead: `${a.name}: ${roll.total} healing` });
     n++;

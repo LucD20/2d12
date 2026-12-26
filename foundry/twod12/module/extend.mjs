@@ -110,7 +110,7 @@ export async function checkExtensions() {
       try {
         const r = dropExtension(e.flags?.[F]);
         if (r.end) await e.delete(); else await e.update(r.update);
-        await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: a }), content: sysLine("fa-hourglass-end", `The extension of <b>${esc(e.name)}</b> on <b>${esc(t.name)}</b> ends (${esc(oa?.name ?? "its creature")} has no Line of Effect to it)${r.end ? ": it ends" : ""}.`, "fxm") });
+        await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: a }), content: sysLine("fa-hourglass-end", `The extension of <b>${esc(e.name)}</b> on <b>${esc(t.name)}</b> ends (${esc(oa?.name ?? "its creature")} has no Line of Effect to them)${r.end ? ": it ends" : ""}.`, "fxm") });
       } catch (err) { if (!/does not exist/i.test(String(err?.message ?? err))) console.warn("twod12 | extension check", err); }
       finally { dropping.delete(key); }
     }

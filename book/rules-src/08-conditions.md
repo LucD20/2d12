@@ -1,7 +1,7 @@
 <!-- part: Part III: Reference -->
 # Chapter 8: Conditions
 
-Unless a card says otherwise, the same condition doesn't stack: if a creature gains a condition it already has, each keeps its own duration, and only the highest value applies (for a condition with a value, such as Vulnerable 3); when one ends, the other is still there (see [[Stacking]]). **A condition with a source**, such as Daunted of a creature, Provoked by one or Grabbed by one, comes from one source at a time: if you gain it from a different source, the new one replaces the old one, with its own duration. **It ends when its source goes Down or is Unconscious** (an object that is a source: when it is destroyed). The effect that gives a condition says how long it lasts (EoT or a number of rounds: see [[Rounds and Durations]]); a condition written with no duration lasts until the encounter ends (EoE), unless its entry says how it ends. **Ignoring a condition.** A creature that ignores a condition keeps it, but the condition does nothing to it; its duration still runs, and it works again when the creature stops ignoring it. The conditions that come from damage (Bloodied, Strained, Desperate, Dying, Shattered and Unconscious) are in [[Health States]].
+Unless a card says otherwise, the same condition doesn't stack: if a creature gains a condition they already have, each keeps its own duration, and only the highest value applies (for a condition with a value, such as Vulnerable 3); when one ends, the other is still there (see [[Stacking]]). **A condition with a source**, such as Daunted of a creature, Provoked by one or Grabbed by one, comes from one source at a time: if you gain it from a different source, the new one replaces the old one, with its own duration. **It ends when its source goes Down or is Unconscious** (an object that is a source: when it is destroyed). The effect that gives a condition says how long it lasts (EoT or a number of rounds: see [[Rounds and Durations]]); a condition written with no duration lasts until the encounter ends (EoE), unless its entry says how it ends. **Ignoring a condition.** A creature that ignores a condition keeps it, but the condition does nothing to them; its duration still runs, and it works again when the creature stops ignoring it. The conditions that come from damage (Bloodied, Strained, Desperate, Dying, Shattered and Unconscious) are in [[Health States]].
 
 ### Blinded
 
@@ -48,16 +48,16 @@ If your Resolve reaches 0, you must make a **Mind Save DC 13**. Resolve cannot g
 
 ### Grabbed
 
-A creature within its Reach holds you: you are [[Immobilized]] and [[Vulnerable]] 1. The holder's own [[Forced Movement]] or [[Reposition]] of you ignores your Immobilized; any other creature's needs a roll that beats the [[Action DC]] of the Action that grabbed you, as for any Immobilized creature. Grabbed ends when the holder lets go (no Action), when you are no longer within the holder's Reach (an ally's Shove can free you this way), or when you [[Break Free]] (or an ally frees you with it). The Immobilized and the Vulnerable 1 that Grabbed gives end with it; while held, a higher Vulnerable from another effect applies instead (see [[Stacking]]). The holder can't use the hand or limb that holds you for anything else.
+A creature holds you, within their Reach: you are [[Immobilized]] and [[Vulnerable]] 1. The holder's own [[Forced Movement]] or [[Reposition]] of you ignores your Immobilized; any other creature's needs a roll that beats the [[Action DC]] of the Action that grabbed you, as for any Immobilized creature. Grabbed ends when the holder lets go (no Action), when you are no longer within the holder's Reach (an ally's Shove can free you this way), or when you [[Break Free]] (or an ally frees you with it). The Immobilized and the Vulnerable 1 that Grabbed gives end with it; while held, a higher Vulnerable from another effect applies instead (see [[Stacking]]). The holder can't use the hand or limb that holds you for anything else.
 
-**Dragging.** When a creature Advances, it can drag a creature it holds. It says so before it moves.
+**Dragging.** When a creature Advances, they can drag a creature they hold. They say so before they move.
 
-- **Where it goes.** Each time the holder enters a square, the dragged creature moves into the square the holder just left. When the Advance ends, it stays there.
-- **Cost.** Each square of the Advance costs the holder 1 extra square of movement for each creature it drags.
+- **Where it goes.** Each time the holder enters a square, the dragged creature moves into the square the holder just left. When the Advance ends, the dragged creature stays there.
+- **Cost.** Each square of the Advance costs the holder 1 extra square of movement for each creature they drag.
 - **No room.** If something stops the creature from moving into that square, such as another creature, the holder can't enter the new square while dragging.
 - **Larger creatures.** When either of them occupies more than one square, the creature's new space includes a square the holder just left. If several spaces do, the holder chooses.
-- **Several held creatures.** Each time the holder enters a square, the creature closest to the square it just left moves into that square; if several are as close, the holder chooses which. Each of the others stays, or moves 1 square into a free square; the holder chooses. It must end within the holder's Reach: if it can't, that Grab ends.
-- **Moving without dragging.** The holder can also Advance without dragging: the creature stays where it is, and the Grab ends if it is no longer within the holder's Reach.
+- **Several held creatures.** Each time the holder enters a square, the creature closest to the square the holder just left moves into that square; if several are as close, the holder chooses which. Each of the others stays, or moves 1 square into a free square; the holder chooses. That creature must end within the holder's Reach: if they can't, that Grab ends.
+- **Moving without dragging.** The holder can also Advance without dragging: the creature stays where they are, and the Grab ends if the creature is no longer within the holder's Reach.
 - It is a [[Reposition]] without a value: it needs no roll, Steadiness doesn't reduce it, and it triggers no Reactions. The holder's own Advance still does.
 - While dragging, neither of them can enter [[Hazardous Terrain]] or a [[Deadly Hazards|Deadly Hazard]], unless the dragged creature was already inside that same area.
 
@@ -66,7 +66,7 @@ A creature within its Reach holds you: you are [[Immobilized]] and [[Vulnerable]
 @@DIAGRAM:dragging-two@@
 
 > [!example]
-> Wes has Speed 5 and holds a goblin on his left. He Advances to the right and drags it: each square costs him 2, so he moves 2 squares, and the goblin ends in the first square he entered. The straight way crosses a burning square, so he has to go around it.
+> Wes has Speed 5 and holds a goblin on his left. He Advances to the right and drags them: each square costs him 2, so he moves 2 squares, and the goblin ends in the first square he entered. The straight way crosses a burning square, so he has to go around it.
 
 ### Half-Blinded
 
@@ -86,14 +86,14 @@ You can have both at once: work out your Speed with each, and the lower applies 
 
 ### Immobilized
 
-You can't use Move Actions or Evade. If you become Immobilized while you are moving, your movement ends. Unless otherwise specified, you can remove Immobilized with [[Break Free]], the one Move Action you can use while Immobilized. An ally that has you within its Reach can use its Break Free on you.
+You can't use Move Actions or Evade. If you become Immobilized while you are moving, your movement ends. Unless otherwise specified, you can remove Immobilized with [[Break Free]], the one Move Action you can use while Immobilized. An ally that has you within their Reach can use their Break Free on you.
 
 An Immobilized creature is also hard to move. A Forced Movement or a Reposition that comes with no roll doesn't move you; the rest of the Action or effect happens.
 
 > [!example]
 > Lana is Immobilized and her ally, Jared, has a feature that says "At the start of your turn, you can Reposition 3 an ally within Reach." If Jared attempts to use this on Lana, she isn't moved.
 
-If the Action rolls, the movement also needs the roll to beat the [[Action DC]] of the Action that Immobilized you. A [Save] Action doesn't roll, but it always has a Modifier: the origin rolls 2d12 + that Modifier against that Action DC, once for all the Immobilized creatures it would move. If the result is below it, you aren't moved. The rest of the Action works as usual. Steadiness applies after this check.
+If the Action rolls, the movement also needs the roll to beat the [[Action DC]] of the Action that Immobilized you. A [Save] Action doesn't roll, but it always has a Modifier: the origin rolls 2d12 + that Modifier against that Action DC, once for all the Immobilized creatures the origin would move. If the result is below it, you aren't moved. The rest of the Action works as usual. Steadiness applies after this check.
 
 
 ### Imperiled
@@ -121,7 +121,7 @@ Pressed always has a value, such as **Pressed 1**. Your [Strike] Actions take th
 
 ### Provoked
 
-Provoked always has a value and is always **by** a creature, such as **Provoked 2** by the goblin. Your Actions against any creature other than it take that many **Banes**. An Action whose targets include that creature takes no Bane from Provoked, whatever its other targets.
+Provoked always has a value and is always **by** a creature, such as **Provoked 2** by the goblin. Your Actions against any creature other than that creature take that many **Banes**. An Action whose targets include that creature takes no Bane from Provoked, whatever its other targets.
 
 ### Prone
 
@@ -129,7 +129,7 @@ Provoked always has a value and is always **by** a creature, such as **Provoked 
 - [Melee] Actions against you gain 1 Boon (Field), and [Ranged] Actions against you suffer 1 Bane (Field).
 - You can't [[Evade]].
 - The only [Move] Actions you can use are [[Crawl|Crawl]], [[Stand|Stand]] and [[Break Free]].
-- Prone lasts until you [[Stand]], or an ally that has you within its Reach uses Stand on you.
+- Prone lasts until you [[Stand]], or an ally that has you within their Reach uses Stand on you.
 - You give no cover to other creatures (see [[Cover]]).
 
 ### Quickened

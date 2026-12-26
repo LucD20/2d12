@@ -114,7 +114,7 @@ export function noThreatWhy(actor) {
 export function flankingWhyNot(attacker, target, tokens = canvas.tokens?.placeables ?? [], tm = threatMap(tokens), traits = null) {
   const f = flankingFor(attacker, target, tokens, tm, traits);
   if (!f.attackerThreatens) return tm.profile(attacker).max <= 0 ? `you threaten no one: ${noThreatWhy(attacker?.actor)}` : !tm.sees(attacker, target) ? `you have no Line of Effect to ${target.name}` : `you don't threaten ${target.name} from where you stand`;
-  if (!f.flankers.length && f.others.length) return `${f.others.join(", ")} also threaten${f.others.length === 1 ? "s" : ""} ${target.name}, but not from its opposite side (within 45° of the line from you through it)`;
+  if (!f.flankers.length && f.others.length) return `${f.others.join(", ")} also threaten${f.others.length === 1 ? "s" : ""} ${target.name}, but not from their opposite side (within 45° of the line from you through them)`;
   if (!f.flankers.length) {
     const near = tm.live.filter(t => t.id !== attacker.id && t.id !== target.id && tm.enemies(t, target) && tokenDistance(t, target) <= 1);
     const why = near.map(t => `${t.name}: ${tm.profile(t).max <= 0 ? noThreatWhy(t.actor) : !tm.sees(t, target) ? "no Line of Effect to it" : "doesn't reach it"}`);
@@ -149,5 +149,5 @@ export function flankingMod(attacker, target, { tag = "", na = false, drawn = nu
   const n = f.boons, c = f.cancelledBy;
   return { id: tag ? `syn:flanking|${tag}` : "syn:flanking", name: `Flanking${tag ? ` (${target.name})` : ""}`, boons: n,   // batch 4: a flat 1 (was "Flanking 2"); the chip's Field tag says the rest
     banes: 0, bb: "field", match: true,
-    predicate: `${f.flankers.join(", ")} threaten${f.flankers.length === 1 ? "s" : ""} ${target.name} from its opposite side: 1 Boon (Field) (more flankers add nothing)${c.length ? `; ${c.join(", ")} (${target.name}'s side) threaten${c.length === 1 ? "s" : ""} you` : ""}` };
+    predicate: `${f.flankers.join(", ")} threaten${f.flankers.length === 1 ? "s" : ""} ${target.name} from their opposite side: 1 Boon (Field) (more flankers add nothing)${c.length ? `; ${c.join(", ")} (${target.name}'s side) threaten${c.length === 1 ? "s" : ""} you` : ""}` };
 }

@@ -7,7 +7,7 @@ a tie keeps the lasting one: Resistance Fire 3 [Fi] from actor:Krag over Resista
 --- the chips and tooltips
 Psychic  ⟶  Immunity Psychic, from its own line: its Psychic damage is 0.
 Blunt 1  ⟶  Resistance Blunt 1, from Thick Skin (Feature): each Action's Blunt damage, both pools together, is reduced by 1 once.
-Fire 3 · 2 rd  ⟶  Resistance Fire 3, from Fire Ward (effect) · 2 rounds left: each Action's Fire damage, both pools together, is reduced by 3 once. Also: Resistance Fire 1 from its own line (the highest applies).
+Fire 3 · 2 rd  ⟶  Resistance Fire 3, from Fire Ward (effect) · 2 rounds left: each Action's Fire damage, both pools together, is reduced by 3 once. Also: Resistance Fire 1 from their own line (the highest applies).
 Cold 1  ⟶  Weakness Cold 1, from Cursed (effect) · until removed: each Action's Cold damage, both pools together, is increased by 1 once.
 Fire 5  ⟶  Weakness Fire 5, from its own line: each Action's Fire damage, both pools together, is increased by 5 once.
 Holy 2 · EoT  ⟶  Weakness Holy 2, from Hex (effect) · until the end of the turn: each Action's Holy damage, both pools together, is increased by 2 once.

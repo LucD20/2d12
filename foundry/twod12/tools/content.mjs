@@ -101,7 +101,7 @@ add("effects", "effect", "Feint (Boon)", "icons/svg/daze.svg", fxSys(
 // v0.0.686 (the audit, B1): Feint's Critical as an Effect item (was built in code, effects.mjs applyFeintNoReactions): on the target, a `limit` rule
 // "no Reactions against its origin" (the feinter), until the end of the feinter's turn. EFFECTS-PROTOCOL step 1: an existing kind and option.
 add("effects", "effect", "Feinted (Critical)", "icons/svg/daze.svg", fxSys(
-  "<p>Until the end of its turn, you can't use a Reaction for which the creature that feinted you is the triggering creature.</p>",
+  "<p>Until the end of their turn, you can't use a Reaction for which the creature that feinted you is the triggering creature.</p>",
   [{ ruleType: "limits", cantReactToOrigin: true }],
   { negative: true, ends: { duration: { until: "endOfTurn" } }, hoverText: "No Reactions against the creature that feinted you, until the end of that creature's turn." }
 ), "Basic Action Effects");
@@ -148,7 +148,7 @@ cond("Deafened", CI("deafened"), "<p>Your Hearing perceives nothing. A creature 
   { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: ["action:trait:incanted"] },
   { ruleType: "senses", hearing: "cantHear" }
 ], { hoverText: "You hear nothing, [Auditory] Actions can't target or affect you, and your [Incanted] Actions take 1 Bane." });
-cond("Provoked", CI("provoked"), "<p>Provoked always has a value and is always <b>by</b> a creature, such as Provoked 2 by the goblin. Your Actions against any creature other than it take that many Banes. An Action whose targets include that creature takes no Bane from Provoked, whatever its other targets.</p>", [
+cond("Provoked", CI("provoked"), "<p>Provoked always has a value and is always <b>by</b> a creature, such as Provoked 2 by the goblin. Your Actions against any creature other than them take that many Banes. An Action whose targets include that creature takes no Bane from Provoked, whatever its other targets.</p>", [
   { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1, timesValue: true }, when: [{ not: "action:targets:origin" }] }
 ], { ends: { originBecomes: ["down"] }, hoverText: "Banes equal to its value on your Actions against anyone but the creature that provoked you.", hasValue: true, userIsOrigin: true });   // the Scoundrel's Foundry pass (Chapter 8): was Taunted (1 Bane)
 // the Scoundrel's Foundry pass (Chapter 8, Riled and Winded): an Attribute pair lower by the value, for everything it sets (E2, value stat "attribute")
@@ -160,7 +160,7 @@ cond("Staggered", CI("staggered"), "<p>Staggered always names what you can't use
 // and duration; data.mjs exhaustedNowOf applies the highest of it and a PC's Sleep counter (sleep.mjs): Speed, Banes on all Rolls, Resolve
 cond("Exhausted", CI("exhausted"), "<p>Exhausted always has a value, such as Exhausted 2. While you are Exhausted, your Speed is reduced by the value (to a minimum of 1), all your Rolls take as many Banes as the value, and your Resolve is reduced by 4 times the value. If your Resolve reaches 0, you make a Mind Save DC 13 (Chapter 8).</p>", [{ ruleType: "coreBehavior", behavior: "exhaustedSleep" }], { hasValue: true, hoverText: "Speed lowered by the value (minimum 1), as many Banes on all your Rolls, and Resolve lowered by 4 times the value." });
 cond("Dazed", CI("dazed"), "<p>Dazed always has a value, such as Dazed 1. When you become Dazed, you lose that many AP right away (on another creature's turn, from the AP you regained for your next turn). If you have fewer AP than the value, you lose the AP you have, and the rest is taken from the AP you regain at the end of your turn; then Dazed ends.</p>", [{ ruleType: "actionPoints", how: "losesNow", amount: 1, timesValue: true, restFromNextRegain: true }], { hasValue: true });
-cond("Grabbed", CI("grabbed"), "<p>A creature within its Reach holds you (the one that applied it): you are Immobilized and Vulnerable 1 (a higher Vulnerable applies instead). The holder's own Forced Movement or Reposition of you ignores your Immobilized; anyone else's needs a roll that beats the Action DC of the Action that grabbed you. When the holder Advances, it can drag you along: each square costs it 1 extra square of movement, and you move into the square it just left, never into Hazardous Terrain. Grabbed ends when the holder lets go (no Action), when you are no longer within its Reach, when it goes Down or is Unconscious, or when you end Immobilized (1 AP [Move]: Break Free, a Body or Instinct Check against the Action DC of the Action that grabbed you). The holder can't use the hand or limb that holds you for anything else.</p>", [
+cond("Grabbed", CI("grabbed"), "<p>A creature holds you, within their Reach (the one that applied it): you are Immobilized and Vulnerable 1 (a higher Vulnerable applies instead). The holder's own Forced Movement or Reposition of you ignores your Immobilized; anyone else's needs a roll that beats the Action DC of the Action that grabbed you. When the holder Advances, they can drag you along: each square costs them 1 extra square of movement, and you move into the square they just left, never into Hazardous Terrain. Grabbed ends when the holder lets go (no Action), when you are no longer within their Reach, when they go Down or are Unconscious, or when you end Immobilized (1 AP [Move]: Break Free, a Body or Instinct Check against the Action DC of the Action that grabbed you). The holder can't use the hand or limb that holds you for anything else.</p>", [
   { ruleType: "grants", effect: { uuid: uuidOf("conditions", "Immobilized"), name: "Immobilized" } },
   { ruleType: "grants", action: { uuid: uuidOf("actions", "Break Free"), name: "Break Free" }, actionAs: "offer" },
   { ruleType: "grants", effect: { uuid: uuidOf("conditions", "Vulnerable"), name: "Vulnerable" }, effectValue: { how: "raiseTo", amount: 1 } },
@@ -205,7 +205,7 @@ add("effects", "effect", "Hallowed Dawn (Bright light 1)", "icons/svg/light.svg"
   { ends: { duration: { until: "rounds", rounds: 1 } } }
 ), "Paladin");
 for (const n of [1, 2]) add("effects", "effect", `Smite (Bright light ${n})`, "icons/svg/light.svg", fxSys(
-  `<p>The creature sheds Bright light in a ${n} Emanation (Dim light ${n} more) and takes 1 Bane when it tries to Hide, for 1 round (Smite).</p>`,
+  `<p>The creature sheds Bright light in a ${n} Emanation (Dim light ${n} more) and takes 1 Bane when they try to Hide, for 1 round (Smite).</p>`,
   // v0.0.653 (the mockup of the Check window found the note stale: Hide is written since v0.0.513): its Hide rolls take the Bane (by the Action's name)
   [{ ruleType: "senses", light: { bright: n, dim: n, color: "#ffd27a", alpha: 0.2, animation: { type: "sunburst", speed: 2, intensity: 3 } } }, { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: ["action:name:hide"] }],
   { ends: { duration: { until: "rounds", rounds: 1 } } }
@@ -224,7 +224,7 @@ add("effects", "effect", "Afterglow", "icons/svg/light.svg", fxSys(
 // against the target this turn. Self-applied, valued (the Strained line's chip gives it value 2; the higher value is kept), "vs. the target" (E10: the
 // Action's target fills it in). EFFECTS-PROTOCOL step 1: an `act` rule with byValue, nothing new.
 add("effects", "effect", "Needling Word (Boon)", "icons/svg/sound.svg", fxSys(
-  "<p>Your next [Weapon] Action against the creature you needled this turn has 1 Boon (2 Boons if it was Strained: the value).</p>",
+  "<p>Your next [Weapon] Action against the creature you needled this turn has 1 Boon (2 Boons if they were Strained: the value).</p>",
   [
     { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1, timesValue: true }, when: ["action:trait:weapon", "target:is:aim"] }
   ],
@@ -291,7 +291,7 @@ add("effects", "effect", "Covering Shot (Weapon Attack, 1 Boon)", "icons/svg/tar
   { ends: { duration: { until: "endOfTurn" } }, appliedToUser: true }
 ), "Archer");
 add("effects", "effect", "Overwatch (Weapon Attack)", "icons/svg/target.svg", fxSys(
-  "<p>One [Ranged, Projectile] Weapon Attack (1A) against the triggering creature (Overwatch): on a Tier 2 or 3 it is Hindered (EoT), on a Critical also Pushed 2 (the chips on the attack's rows).</p>",
+  "<p>One [Ranged, Projectile] Weapon Attack (1A) against the triggering creature (Overwatch): on a Tier 2 or 3 they are Hindered (EoT), on a Critical also Pushed 2 (the chips on the attack's rows).</p>",
   [
     { ruleType: "grants", action: { name: "Weapon Attack" }, actionAs: "uses", tierRiders: [{ tiers: [2, 3], text: "The target is @Condition[hindered|rounds:eot]{Hindered (EoT)}." }, { tiers: [], text: "The target is also @Move[pushed|distance:2]{Pushed 2}.", onCritical: true }] }
   ],
@@ -333,7 +333,7 @@ add("effects", "effect", "Covering Fire (+1 Defense)", "icons/svg/shield.svg", f
 add("effects", "effect", "Covering Fire", "icons/svg/target.svg", { description: "<p>The covered ground (2 rounds): Difficult Terrain and Hazardous Terrain for enemies (Entering, Turn, Movement): [V] 2 + the origin's Weapon Modifier.</p>", where: "onMap", zone: { area: "fromAction", shape: "emanation", size: 2, inside: [{ row: "hazardousTerrain", affects: "enemies", patterns: ["entering", "turn", "movement"], damage: [{ dice: "2 + @origin.wpn", pool: "B", subtype: "W" }] }, { row: "difficultTerrain", affects: "enemies" }], outlineColor: "#c0603a", fillColor: "#c0603a" }, ends: { duration: { until: "rounds", rounds: 2 } } }, "Archer");
 // Leftover Spotter effects (moved to DEPRECATED in Pack 2; kept in deprecatedDocs for machinery tests, authored with canonical rules)
 add("effects", "effect", "Called-Out", "icons/svg/eye.svg", fxSys(
-  "<p>For 1 round, this creature's enemies perceive it one step better: Hidden as Obscured, Obscured as Clear (Spotter, Call Out).</p>",
+  "<p>For 1 round, this creature's enemies perceive them one step better: Hidden as Obscured, Obscured as Clear (Spotter, Call Out).</p>",
   [{ ruleType: "senses", perceivedShift: -1, perceivedBy: "enemies", exceptOrigin: true }],
   { ends: { duration: { until: "rounds", rounds: 1 } } }
 ), "Archer");
@@ -557,7 +557,7 @@ add("classes", "class", "Archer", "icons/svg/target.svg", {
 // a Miss (the Escalation hook, Bronze) and a Talent (its Encounter Pick is not written yet). Starting Mastery 5 with a Light weapon: Dirty Fighting's
 // modact mastery rule (the Archer's Shifting Aim precedent), so pc() takes start: "Dirty Fighting".
 add("classes", "class", "Scoundrel", "icons/svg/daze.svg", {
-  description: "<p>You don't fight fair, and you don't fight quiet. A frontline rogue with a quick blade and a quicker mouth: you stand in the foe's face, mock it until it swings wild, and cut it wherever it isn't looking. (A playtest trial: only level 1 is written.)</p>", category: "Class", flavor: "Every edge your friends give you becomes another wound.",
+  description: "<p>You don't fight fair, and you don't fight quiet. A frontline rogue with a quick blade and a quicker mouth: you stand in the foe's face, mock them until they swing wild, and cut them wherever they aren't looking. (A playtest trial: only level 1 is written.)</p>", category: "Class", flavor: "Every edge your friends give you becomes another wound.",
   choiceA: ["appeal", "instinct"], choiceB: ["body", "mind"], healthHigh: 28, healthLow: 14, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 6,
   modHigh: 2, modLow: 1, modOrder: "either", defensePoints: 2, speedMod: 0, features: [],
   repertoire: [], escPassives: [], escActives: [],
@@ -652,7 +652,7 @@ const npc = ({ name, img, role, extra = [], npcRole = "", size = 3, sys = {} }) 
 {
   const n = "Ogre Chieftain", club = gearWeapon(n, "Mace");   // its Natural Armor (Leather): added with the Features, below
   npc({ name: n, img: "systems/twod12/art/npcs/ogre-chieftain.png", role: "elite", size: 4,
-    sys: { attributes: { body: 3, mind: -1, appeal: 1, instinct: 1 }, vigor: 61, resolve: 38, armorDef: 14, wardDef: 12, reachBase: 2, steadiness: 1, tags: ["ogre"], assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>An ogre throws anything it can lift, its own goblins included.</p>" }, extra: [club] });
+    sys: { attributes: { body: 3, mind: -1, appeal: 1, instinct: 1 }, vigor: 61, resolve: 38, armorDef: 14, wardDef: 12, reachBase: 2, steadiness: 1, tags: ["ogre"], assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>An ogre throws anything they can lift, their own goblins included.</p>" }, extra: [club] });
 }
 // v0.0.831 (the second playtest set, 2026-12-18; Lucas: "lets create new NPCs and playtest maps"; book, Chapter 14, "The second playtest set";
 // the record: book/bestiary-design.md, "The Ash Cult"): the Ash Cult (Acolyte, Priest, Pyre Guard, Templar) and the Wolf of Chapter 14's guide.
@@ -670,7 +670,7 @@ const npc = ({ name, img, role, extra = [], npcRole = "", size = 3, sys = {} }) 
 {
   const n = "Pyre Guard", spear = gearWeapon(n, "Spear"), brig = gearArmor(n, "Brigandine");
   npc({ name: n, img: "systems/twod12/art/npcs/pyre-guard.png", role: "standard", npcRole: "soldier",
-    sys: { attributes: { body: 2, mind: 0, appeal: 0, instinct: 1 }, vigor: 41, resolve: 22, armorDef: 14, damageRating: "low", reachBase: 2, steadiness: 1, dmgMods: "Resistance Fire 2", tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>A pyre guard doesn't chase you; it waits for you to walk past.</p>" }, extra: [spear, brig] });
+    sys: { attributes: { body: 2, mind: 0, appeal: 0, instinct: 1 }, vigor: 41, resolve: 22, armorDef: 14, damageRating: "low", reachBase: 2, steadiness: 1, dmgMods: "Resistance Fire 2", tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>A pyre guard doesn't chase you; they wait for you to walk past.</p>" }, extra: [spear, brig] });
 }
 {
   const n = "Ash Templar", sword = gearWeapon(n, "Arming Sword"), plate = gearArmor(n, "Field Harness");
@@ -904,12 +904,12 @@ add("effects", "effect", "Never the Same Way Twice", "icons/svg/daze.svg", fxSys
 ), "Folk");
 // v0.0.976 (Lucas: "Add lowest Defense"): Quick Study's free Assess, and what a Tier 2 or 3 on it gives against that creature
 add("effects", "effect", "Quick Study (Lowest Defense)", "icons/svg/book.svg", fxSys(
-  "<p>Your next Action this turn that rolls against the creature you assessed rolls against its lowest Defense: its Armor Defense, its Ward Defense or one of its four Attribute DCs.</p>",
+  "<p>Your next Action this turn that rolls against the creature you assessed rolls against their lowest Defense: their Armor Defense, their Ward Defense or one of their four Attribute DCs.</p>",
   [{ ruleType: "changesAction", what: "rollChoice", defense: "lowest", when: ["target:is:aim"] }],
   { ends: { duration: { until: "endOfTurn" }, theyRoll: { when: [{ not: "action:name:assess" }, { not: "action:name:break-free" }, "action:targets:aim"] } }, appliedToUser: true }
 ), "Folk");
 add("effects", "effect", "Quick Study", "icons/svg/book.svg", fxSys(
-  "<p>On a Tier 2 or 3 on your Assess, your next Action this turn that rolls against that creature rolls against its lowest Defense.</p>",
+  "<p>On a Tier 2 or 3 on your Assess, your next Action this turn that rolls against that creature rolls against their lowest Defense.</p>",
   [{ ruleType: "atMoment", moment: "actionRoll", does: "givesEffect", effect: { uuid: uuidOf("effects", "Quick Study (Lowest Defense)"), name: "Quick Study (Lowest Defense)" }, against: "target", when: ["action:name:assess", { atLeast: ["action:tier", 2] }, "user:is:self"] }],
   { ends: { duration: { until: "endOfTurn" }, theyUseAction: { when: ["action:name:assess"], lastsThroughIt: true } }, appliedToUser: true }
 ), "Folk");

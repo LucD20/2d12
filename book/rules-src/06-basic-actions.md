@@ -1,7 +1,7 @@
 <!-- part: Part III: Reference -->
 # Chapter 6: Basic Actions
 
-Every creature can use these Actions, except that an NPC has no Basic Attack card (its own Basic attacks take its place) and no Steel Yourself (it has no Rally Points): see [[An NPC's Basic attacks|Basic attacks]].
+Every creature can use these Actions, except that an NPC has no Basic Attack card (their own Basic attacks take its place) and no Steel Yourself (they have no Rally Points): see [[An NPC's Basic attacks|Basic attacks]].
 
 @@CARD:Advance@@
 

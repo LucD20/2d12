@@ -40,7 +40,7 @@ console.log("the same as a one-square creature's:", show(MV.pushShifts(big, [{ i
 console.log("Pushed 2, a Large origin above it:", show(MV.pushShifts(big, [{ i: -2, j: 0 }, { i: -2, j: 1 }, { i: -1, j: 0 }, { i: -1, j: 1 }], 2)));
 console.log("Pulled 2 from 3 squares to its left:", show(MV.pullShifts(big, [{ i: 0, j: -4 }], 2)));
 const book = fs.readFileSync(`${ROOT}../../book/rules-src/03-movement.md`, "utf8");
-console.log("the book's rule:", book.includes("**A larger creature being moved is measured from its squares nearest the origin.**"));
+console.log("the book's rule:", book.includes("**A larger creature being moved is measured from their squares nearest the origin.**"));
 
 console.log("--- v0.0.504: the HUD's boxes plain (Lucas: \"just two plain boxes, with the outline red and blue, with the number\")");
 const H = await import(ROOTURL + "module/hudhp.mjs"), hh = H.hudHpHtml({ vigorLeft: 9, bdt: 14, resolveLeft: 4, mdt: 10 });

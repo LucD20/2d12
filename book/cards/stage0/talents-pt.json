@@ -183,7 +183,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "The target is your **Bound Ally** (EoE). If another creature was your Bound Ally, it no longer is. While you have a Bound Ally, you have the Reaction [[Bear the Blow]]."
+     "text": "The target is your **Bound Ally** (EoE). If another creature was your Bound Ally, they no longer are. While you have a Bound Ally, you have the Reaction [[Bear the Blow]]."
     }
    ],
    "foundry": {
@@ -236,7 +236,7 @@
     "reactsTo": "target",
     "heldDamage": "shareHalf",
     "automation": "gold",
-    "automationNote": "offered by itself in the Reactions message when an Action's damage would land on your Bound Ally while it is adjacent to you (the damage waits); Use gives you 1 Guard, then the damage is split by subtype (yours rounded up): your part takes your Weakness and Guard but not your Resistance or Immunity, the rest goes to the ally with all of its own. Damage with no Action behind it (a Collision, Lingering) doesn't offer it.",
+    "automationNote": "offered by itself in the Reactions message when an Action's damage would land on your Bound Ally while they are adjacent to you (the damage waits); Use gives you 1 Guard, then the damage is split by subtype (yours rounded up): your part takes your Weakness and Guard but not your Resistance or Immunity, the rest goes to the ally with all of their own. Damage with no Action behind it (a Collision, Lingering) doesn't offer it.",
     "version": {
      "after": "@Guard[1|self:yes]"
     }
@@ -265,7 +265,7 @@
     },
     {
      "label": "Ricochet",
-     "text": "The arrow can bounce to a second creature within 2 squares of the target that the target has Line of Effect to (you don't need Line of Effect to it). It takes half of the damage dealt to the target, before the target's Resistance, Weakness, Immunity and Guard (Chapter 1, Halving and splitting damage), then applies its own; none of the riders. No roll is made against it, and it isn't hit on a Tier: another card's Tier effects don't apply to it."
+     "text": "The arrow can bounce to a second creature within 2 squares of the target that the target has Line of Effect to (you don't need Line of Effect to them). The second creature takes half of the damage dealt to the target, before the target's Resistance, Weakness, Immunity and Guard (Chapter 1, Halving and splitting damage), then applies their own; none of the riders. No roll is made against them, and they aren't hit on a Tier: another card's Tier effects don't apply to them."
     },
     {
      "label": "Attack",
@@ -294,7 +294,7 @@
     "folder": "Talents (playtest)",
     "setup": "You must @Move[advance|distance:2|must:yes|still:yes]{Advance 2}. This Advance doesn't count as leaving your square for other cards.",
     "automation": "gold",
-    "automationNote": "the Setup's Advance 2 before the roll (a warning if you Continue with squares left; it doesn't end Take Aim), the shot, then on a Tier 2 or 3 after the damage the bounce: a pick of the creatures within 2 squares of the target that it has Line of Effect to, and half of each damage type the target was dealt (rounded up) as a plain damage card on the one you pick, which applies its own Resistance, Weakness, Immunity and Guard (no riders, no Tier).",
+    "automationNote": "the Setup's Advance 2 before the roll (a warning if you Continue with squares left; it doesn't end Take Aim), the shot, then on a Tier 2 or 3 after the damage the bounce: a pick of the creatures within 2 squares of the target that they have Line of Effect to, and half of each damage type the target was dealt (rounded up) as a plain damage card on the one you pick, which applies its own Resistance, Weakness, Immunity and Guard (no riders, no Tier).",
     "version": {
      "after": "@Bounce[2|half|tier:2]{Ricochet}"
     }

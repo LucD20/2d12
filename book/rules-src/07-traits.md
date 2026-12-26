@@ -23,9 +23,9 @@ When an Action has more than one of these traits, you choose which of them to ro
 
 ### Chain
 
-You resolve a **[Chain] Action**'s targets **one at a time, in an order you choose** before the first roll. Each target is a **link**: one roll of yours against it, or its own Save for a [Chain, Save] Action. A link is resolved whole (its Tier, its damage, its effects, the Reactions to it) before the next begins.
+You resolve a **[Chain] Action**'s targets **one at a time, in an order you choose** before the first roll. Each target is a **link**: one roll of yours against that target, or the target's own Save for a [Chain, Save] Action. A link is resolved whole (its Tier, its damage, its effects, the Reactions to it) before the next begins.
 
-**The card says what stops the chain.** The link that stops it still happens; the targets after it are not affected. You pay the Action once, and it counts as one use, however many links are resolved. A target that is no longer a legal target when its link comes is skipped: the chain goes on.
+**The card says what stops the chain.** The link that stops it still happens; the targets after it are not affected. You pay the Action once, and it counts as one use, however many links are resolved. A target that is no longer a legal target when their link comes is skipped: the chain goes on.
 
 ### Class Traits
 
@@ -49,7 +49,7 @@ To use an Action with the Incanted trait, you must be able to speak.
 
 ### Last Gasp
 
-A Reaction with this trait answers its user's own fall ("You go Down"). It happens by itself as you go Down, even if you die or fall Unconscious: no one chooses to use it, and it is the one Action a dead or Unconscious creature can use. It is still a Reaction: it doesn't happen if you can't use it then ([[Staggered]] (Reactions), a Staggered that names its trait or its Frequency, a Frequency already spent, or a cost you can't pay). You don't need to perceive the creature that took you Down (see [[A Reaction's Target]]). An [[Assess]] of a creature reveals its Last Gasp.
+A Reaction with this trait answers its user's own fall ("You go Down"). It happens by itself as you go Down, even if you die or fall Unconscious: no one chooses to use it, and it is the one Action a dead or Unconscious creature can use. It is still a Reaction: it doesn't happen if you can't use it then ([[Staggered]] (Reactions), a Staggered that names its trait or its Frequency, a Frequency already spent, or a cost you can't pay). You don't need to perceive the creature that took you Down (see [[A Reaction's Target]]). An [[Assess]] of a creature reveals their Last Gasp.
 
 ### Melee
 
@@ -61,7 +61,7 @@ A **Move** is an Action with the Move trait.
 
 To use an Action with the Move trait, you must have a Speed of at least 1.
 
-You can't end your movement in another creature's space, and you can't enter an unwilling creature's space, unless it is [[Bloodied]] or a rule says otherwise; a willing creature's space is Difficult Terrain (see [[Movement]]).
+You can't end your movement in another creature's space, and you can't enter an unwilling creature's space, unless they are [[Bloodied]] or a rule says otherwise; a willing creature's space is Difficult Terrain (see [[Movement]]).
 
 ### Nonlethal
 
@@ -131,7 +131,7 @@ You can hold one [Woven] spell at a time (see [[Held Magic]]).
 
 ### Tags
 
-Creatures have **Tags** instead of traits: words that other rules refer to, such as **Profane**. A creature's Tags are listed in its stat block. Like traits with no rule of their own, a Tag does nothing by itself.
+Creatures have **Tags** instead of traits: words that other rules refer to, such as **Profane**. A creature's Tags are listed in their stat block. Like traits with no rule of their own, a Tag does nothing by itself.
 
 > [!tbd]
 > The list of Tags (Profane, Beast, Undead...) and what each one covers is not written yet.

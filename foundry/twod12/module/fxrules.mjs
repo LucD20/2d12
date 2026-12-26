@@ -60,8 +60,8 @@ export const CORE_BEHAVIORS = {
  */
 export const MOMENT_LIST = {
   encounterStart: { point: "N", interrupt: false, trigger: false, roles: [], label: "An encounter starts", trig: "an encounter starts" },
-  turnStart: { point: "T", interrupt: false, roles: ["user"], label: "A turn starts", trig: "a creature starts its turn" },
-  turnEnd: { point: "T", interrupt: false, roles: ["user"], label: "A turn ends", trig: "a creature ends its turn" },
+  turnStart: { point: "T", interrupt: false, roles: ["user"], label: "A turn starts", trig: "a creature starts their turn" },
+  turnEnd: { point: "T", interrupt: false, roles: ["user"], label: "A turn ends", trig: "a creature ends their turn" },
   actionUse: { point: "U2", interrupt: true, trigger: false, roles: ["user", "target", "action", "weapon"], label: "An Action is used", inter: "a creature would use an Action", trig: "a creature uses an Action" },
   actionRoll: { point: "R2", interrupt: false, roles: ["user", "target", "action", "roll", "weapon"], label: "An Action's roll", trig: "an Action's roll gets its Tier" },
   damage: { point: "D", interrupt: true, roles: ["user", "target", "source", "damage"], label: "Damage", inter: "a creature would deal damage", trig: "a creature deals damage" },
@@ -2139,7 +2139,7 @@ export function ruleIssues(rIn, ctx = {}) {
   }
   // v0.0.771 (stage 7b): a moment that names who does it is the bearer's own only when the rule says so (no hidden default; its readers run on the bearer's)
   if (rIn.ruleType === "atMoment" && rIn.moment === "actionRoll" && rIn.does === "givesEffect" && !(rIn.when ?? []).includes?.("user:is:self")) out.push('an Effect given at actionRoll is after the bearer\'s own roll: its when says "user:is:self"');
-  if (asksWhose(rIn)) out.push(`at ${rIn.moment} its when says whose: "user:is:self" (the bearer's own; at damage, "target:is:self": the damage it takes)`);   // v0.0.887
+  if (asksWhose(rIn)) out.push(`at ${rIn.moment} its when says whose: "user:is:self" (the bearer's own; at damage, "target:is:self": the damage they take)`);   // v0.0.887
   // v0.1.3 (M6): "once" is kept after an Action and at a roll (automation.mjs onceOk); a rise of the Escalation is once an encounter by itself
   if (rIn.ruleType === "atMoment" && rIn.oncePer && !countsOnce(rIn) && !(rIn.does === "raisesEscalation" && rIn.oncePer === "encounter")) out.push(`nothing reads "once" at ${rIn.moment}`);
   // v0.1.3 (M4): what another creature gains is put on with a value, never raised in place (effects.mjs applyEffects)

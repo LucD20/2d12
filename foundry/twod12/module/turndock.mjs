@@ -132,7 +132,7 @@ export function bodyHtml(m, { done = false } = {}) {
   const first = `<div class="tt-r tt-first"><span class="tt-ic ap">${ICON.start}</span><span class="tt-nm">Started with ${m.started} AP${m.why ? `<small>${esc(m.why)}</small>` : ""}</span>${pipRow(m.full, m.started)}</div>`;
   const quick = m.q ? `<div class="tt-r"><span class="tt-ic ap">${ICON.start}</span><span class="tt-nm">Quickened ${m.q}, +${m.gained}</span>${pipRow(m.full, m.started + m.gained)}</div>` : "";
   const row = r => {
-    if (r.other) return `<div class="tt-r tt-oth"><span class="tt-ic rx">${ICON.react}</span><span class="tt-nm">${esc(r.name)} <span class="tt-on">(its ${r.cost}R)</span></span><span></span></div>`;
+    if (r.other) return `<div class="tt-r tt-oth"><span class="tt-ic rx">${ICON.react}</span><span class="tt-nm">${esc(r.name)} <span class="tt-on">(their ${r.cost}R)</span></span><span></span></div>`;
     const live = r.live && !done;
     const cls = r.kind === "move" ? "mv" : (r.react ? "rx" : "ap");
     const cost = r.cost || r.kind !== "move" ? ` <span class="tt-cst">−${r.cost}${r.react ? "R" : ""}</span>` : "";

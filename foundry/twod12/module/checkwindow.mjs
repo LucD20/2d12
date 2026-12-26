@@ -124,7 +124,7 @@ function splitRowHtml(inp, rst, c) {
 export function splitListHtml(inp, rst) {
   const live = RD.liveCreatures(inp, rst);
   const rows = live.length ? live.map(c => splitRowHtml(inp, rst, c)).join("") : `<div class="rd-lnone">No creature left: Target them again.</div>`;
-  return `<div class="ckm"><div class="ckm-head"><b>Each creature</b><span>its own DC, lines and Tier</span></div>${rows}</div>`;
+  return `<div class="ckm"><div class="ckm-head"><b>Each creature</b><span>their own DC, lines and Tier</span></div>${rows}</div>`;
 }
 /** Pure: the window's HTML. */
 export function checkRollHtml(st, rst = checkState(st)) {

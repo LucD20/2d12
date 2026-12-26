@@ -47,7 +47,7 @@
       "masteryValue": 5
      }
     ],
-    "automationNote": "after the roll of a [Weapon] Action with a Light weapon, a \"+ Dirty Fighting\" button just left of the card's Damage button, once a round (it rolls the damage with it): [R] 1d4! Ps for each Boon that counts against each target (its own Boons less its Banes); off with no Boon that counts. Starting Mastery 5 with one Light Melee weapon or shield (the class's, on this Feature)."
+    "automationNote": "after the roll of a [Weapon] Action with a Light weapon, a \"+ Dirty Fighting\" button just left of the card's Damage button, once a round (it rolls the damage with it): [R] 1d4! Ps for each Boon that counts against each target (their own Boons less their Banes); off with no Boon that counts. Starting Mastery 5 with one Light Melee weapon or shield (the class's, on this Feature)."
    }
   },
   {
@@ -59,7 +59,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "You [[Flanking|flank]] a creature with any ally who threatens it, wherever the ally stands. Only you gain the Boon (the ally gains it only if the two of you also stand on opposite sides), and you must threaten the creature too."
+     "text": "You [[Flanking|flank]] a creature with any ally who threatens them, wherever the ally stands. Only you gain the Boon (the ally gains it only if the two of you also stand on opposite sides), and you must threaten the creature too."
     }
    ],
    "foundry": {
@@ -72,7 +72,7 @@
       "flanksWithAnyAlly": true
      }
     ],
-    "automationNote": "you flank a creature with any ally who threatens it, wherever the ally stands, while you threaten it too (the Flanking Boon on your roll only)."
+    "automationNote": "you flank a creature with any ally who threatens it, wherever the ally stands, while you threaten them too (the Flanking Boon on your roll only)."
    }
   },
   {
@@ -230,7 +230,7 @@
      "strained": "The Provoked's value is @Condition[provoked|add:1|max:3]{1 higher} (at most 3)."
     },
     "automation": "gold",
-    "automationNote": "the damage and Provoked by you (1 round, or Fading on a Tier 3), the 3 AP Version's Fading Provoked one higher; on a Strained target, once the damage lands, its Provoked by you is raised 1 (at most 3), its duration kept."
+    "automationNote": "the damage and Provoked by you (1 round, or Fading on a Tier 3), the 3 AP Version's Fading Provoked one higher; on a Strained target, once the damage lands, their Provoked by you is raised 1 (at most 3), its duration kept."
    }
   },
   {
@@ -252,7 +252,7 @@
    "body": [
     {
      "label": "Bloodied",
-     "text": "On a Tier 2, it is Dazed 1 too."
+     "text": "On a Tier 2, the target is Dazed 1 too."
     },
     {
      "label": "Attack",
@@ -299,7 +299,7 @@
     "folder": "Scoundrel",
     "automation": "gold",
     "stateLines": {
-     "bloodiedBefore": "On a Tier 2, it is @Condition[dazed|value:1|rounds:1]{Dazed 1} too."
+     "bloodiedBefore": "On a Tier 2, the target is @Condition[dazed|value:1|rounds:1]{Dazed 1} too."
     },
     "automationNote": "the damage, Staggered (Reactions) and Dazed 1 by Tier (1 round), the Bloodied line's Dazed 1 on a Tier 2; the 3 AP Version's Vulnerable 1 (1 round)."
    }
@@ -399,7 +399,7 @@
      "after": "@Effect[{{fx:Heckle (Doomed)}}|who:targets|vs:held] @Condition[riled|value:1|rounds:1]"
     },
     "automation": "gold",
-    "automationNote": "offered as an Interrupt when an enemy within 5 squares that can hear you would use a Round or Encounter Action (held after its AP are paid, before its roll); used, you pick one of that Action's targets: the Action is Doomed against it (the Effect Heckle (Doomed)), and the creature is Riled 1 (1 round). Riled lowers its Mind and Appeal from its next roll: the held Action's Modifier is already set."
+    "automationNote": "offered as an Interrupt when an enemy within 5 squares that can hear you would use a Round or Encounter Action (held after its AP are paid, before its roll); used, you pick one of that Action's targets: the Action is Doomed against them (the Effect Heckle (Doomed)), and the creature is Riled 1 (1 round). Riled lowers its Mind and Appeal from its next roll: the held Action's Modifier is already set."
    }
   },
   {

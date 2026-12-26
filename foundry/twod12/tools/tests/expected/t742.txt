@@ -44,7 +44,7 @@ ok   "one is enough" on a rule that asks nothing of a target: the check says so
 ok   "when you down an enemy": the Feature, not a Reaction, nor a Feature that doesn't say "you"
 ok   not when the fall is the doing of such a Feature
 ok   the check: "user:is:self" on the Feature, not on the Reaction
-ok   "An enemy adjacent to them starts its turn."
-ok   an enemy next to it starts its turn: offered; its own turn: not
+ok   "An enemy adjacent to them starts their turn."
+ok   an enemy next to it starts their turn: offered; its own turn: not
   This creature deals damage.
 VERDICT auto-pass (29 ok, 0 failed, 0 for Lucas's eyes)

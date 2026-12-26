@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.1.13**. Tests: `node tools/tests/run.mjs` (699 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.1.14**. Tests: `node tools/tests/run.mjs` (699 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -43,8 +43,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.1.10: `inline.mjs chipLength`, `chipDuration`; Create Button writes it; Stonebind Grit is one Effect; t744)** **22:** an `@Effect` chip carries its length.
 - [x] **(v0.1.13: `itemcode.mjs`, `itemkeys.mjs`; t745)** **24, the `{ }` view of a whole item:** layout B, the GM only (Lucas).
 - [x] **(v0.1.13: `fxrules.mjs`; `effects-words.md`)** **25:** the creature is always "they" in the rule sentences (Lucas: "They yes, the book says so. If we have used It, it needs to change"), and the warning for a rule on an Action that names another.
-- [ ] **The book and the cards call a creature "it" in about 190 places and "they" in about 15** (found on 2026-12-26). Only Foundry's own sentences changed. Lucas says if the book's and the cards' text changes too.
-- [ ] **A Gates editor on the class sheet** (add a Gate, its cards, how many open): today a section of groups is edited in `{ }` only. A mockup first, if Lucas wants it.
+- [x] **(v0.1.14)** **The book, the cards and every message call a creature "they"** (`book/rules-backlog.md`, A CREATURE IS ALWAYS "THEY").
+- **No Gates editor on the class sheet** (Lucas, 2026-12-26): "Paths only" in the Magic part is enough. Groups that also give cards are edited in `{ }`; an editor only when a second class needs it.
 - [ ] 26 when Feed on Misery is next touched. **27, an Effect as a cost** ("spend 3 Fury"), is next.
 - [ ] **Could be one Effect each, with a length on the Tier's chip:** Crooked Step and Frays of Sleep (each "(1 round)" and "(2 rounds)"). They are given by the Version's Effect lists, not a chip in the text, so a list entry would need a length too.
 - [ ] **After the packs: an Effect as a cost** ("spend 3 Fury"; 27, approved). The other proposals of `effects-review.md` need his yes.

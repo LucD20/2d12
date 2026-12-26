@@ -12,7 +12,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "You [[Assess]] one creature. On a Tier 2 or 3, your next Action this turn that rolls against that creature rolls against the lowest of its [[Defense|Defenses]] instead (its Armor Defense, its Ward Defense and its four [[Attribute DCs]])."
+     "text": "You [[Assess]] one creature. On a Tier 2 or 3, your next Action this turn that rolls against that creature rolls against the lowest of their [[Defense|Defenses]] instead (their Armor Defense, their Ward Defense and their four [[Attribute DCs]])."
     }
    ],
    "foundry": {
@@ -176,7 +176,7 @@
     },
     "trigger": {"moment":"forcedMovement","when":[{"or":["target:is:self",{"and":["target:ally",{"atMost":["target:distance","reach"]}]}]}]},
     "reactsTo": "group",
-    "automationNote": "0R Interrupt offered when you or an ally within your Reach would be Pushed, Pulled or Slid (held before its Steadiness); used, the Effect Rooted Line (Steadiness +2, 1 round) goes on you and each ally within your Reach."
+    "automationNote": "0R Interrupt offered when you or an ally within your Reach would be Pushed, Pulled or Slid (held before their Steadiness); used, the Effect Rooted Line (Steadiness +2, 1 round) goes on you and each ally within your Reach."
    }
   },
   {

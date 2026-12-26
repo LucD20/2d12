@@ -575,7 +575,7 @@ export async function useAction(actor, item, opts = {}) {
   const warnOnly = msg => { earlyWarns.push(`${msg} Used anyway.`); return false; };
   // v0.0.412 (book, Wounding Shot): "You haven't left your square this turn": its Requirement, checked on its turn in a combat (hooks.mjs leftThisTurn)
   const H0 = await import("./hooks.mjs");
-  if (H0.needsStayed(item.system?.requirements)) { const H = H0; if ((await H.leftThisTurn(actor)) === true && warnOnly(`${item.name}: ${actor.name} has left its square this turn (its Requirement).`)) return; }
+  if (H0.needsStayed(item.system?.requirements)) { const H = H0; if ((await H.leftThisTurn(actor)) === true && warnOnly(`${item.name}: ${actor.name} has left their square this turn (its Requirement).`)) return; }
   // the Bestiary's rebuild (2026-11-25; Knife in the Back: "Requirement: the goblin flanks the target"): a setting on the Action (reqFlank), checked
   // against the targeted creature with the flanking rules (flanking.mjs flankingFor); a Requirement only warns
   if (item.system?.reqFlank) {
@@ -1056,7 +1056,7 @@ export async function useAction(actor, item, opts = {}) {
           banes: 1,
           bb: "field",
           match: true,
-          predicate: `${tk.name} is Engaged with a creature other than you: shooting at it is harder`
+          predicate: `${tk.name} is Engaged with a creature other than you: shooting at them is harder`
         });
       perT.push(row);
     }
@@ -1087,7 +1087,7 @@ export async function useAction(actor, item, opts = {}) {
     if (!it.area && !senseFree) { const pv = perceive(selfToken, targetToken, { loe: !cov?.noLoE }); seen = pv.level === "clear" ? "" : pv.level; seenWhy = pv.why; }
     else { const pv = perceive(selfToken, targetToken, { loe: !cov?.noLoE }), lv = pv.level === "clear" ? "" : pv.level;   // v0.0.292: an Area ignores Senses (n/a)
       if (lv && lv !== "clear") extraMods.push({ id: `syn:${lv === "obscured" ? "obscured" : "hidden"}-na`, name: lv === "hidden" ? "Hidden" : lv === "unsensed" ? "Unsensed" : "Obscured", boons: 0, banes: 1, ...(lv === "obscured" ? { bb: "field" } : {}), match: false, naWhy: senseFree ? `${basicKey === "hide" ? "Hide" : "Seek"} ignores Senses` : "an Area ignores Senses", predicate: `You perceive ${targetToken.name} as ${lv}` }); }
-    if (seen === "unsensed") dlgWarns.push(`${targetToken.name} is Unsensed: it can't be targeted (${saveAct ? "its Save is Favored" : "the roll is Doomed"})`);   // v0.0.453 (R3)
+    if (seen === "unsensed") dlgWarns.push(`${targetToken.name} is Unsensed: they can't be targeted (${saveAct ? "their Save is Favored" : "the roll is Doomed"})`);   // v0.0.453 (R3)
     if (seen === "obscured") extraMods.push({ id: "syn:obscured", name: "Target is Obscured", full: true, boons: 0, banes: 1, bb: "field", match: true, predicate: `You perceive the target as Obscured: ${seenWhy}` });
     if (aimed.length > 1 && !noLoENeeded) {
       for (const tk of aimed.slice(1)) {
@@ -1152,7 +1152,7 @@ export async function useAction(actor, item, opts = {}) {
           banes: 1,
           bb: "field",
           match: true,
-          predicate: `${targetToken.name} is Engaged with a creature other than you: shooting at it is harder`
+          predicate: `${targetToken.name} is Engaged with a creature other than you: shooting at them is harder`
         });
     }
     return out;

@@ -86,7 +86,7 @@ Every PC has **Surge**, but only spells spend it.
 - **Spending:** spending Surge doesn't lower your Escalation. A spell that costs Surge writes the cost beside its AP ("2 AP · 1 Surge"), and each stretch has its own (see [[Overcast]]).
 - **The end:** your Surge is gone when the encounter ends.
 
-**An NPC that casts spells** has no Escalation. Unless its entry says otherwise, it starts an encounter with 1 Surge and gains 1 at the start of every round after the first.
+**An NPC that casts spells** has no Escalation. Unless their entry says otherwise, they start an encounter with 1 Surge and gain 1 at the start of every round after the first.
 
 ## Overcast
 
@@ -99,7 +99,7 @@ With ranks above the ones a spell writes, you can cast a stronger version of it.
 
 **Each stretch needs a rank of its own above the spell's:** in its School for Carry, Echo and Safe, in its Path for the spell's own stretches. When the spell writes several Paths or Schools, a rank above in any of them will do. You can buy Carry or Echo more than once, with a rank and 1 Surge each time.
 
-**The most you can spend.** In one casting, you can spend Surge on stretches up to your **Escalation minus 1**. The cost printed beside the spell's AP doesn't count. An NPC uses the number of the round in place of its Escalation.
+**The most you can spend.** In one casting, you can spend Surge on stretches up to your **Escalation minus 1**. The cost printed beside the spell's AP doesn't count. An NPC uses the number of the round in place of their Escalation.
 
 > [!example]
 > Lana has Fire 2 and Evocation 2 and casts [[Fire Bolt]] (Fire 1 • Evocation 1). She has one rank to spare in each: one for Carry, and one for the bolt's own stretch, a second target. Each costs 1 Surge. At Escalation 3 she can spend 2 on stretches, so she buys both. At Escalation 2 she would have to choose.
@@ -127,15 +127,15 @@ You pay after the casting and every Reaction to it are resolved, even if the spe
 
 ## Summons
 
-A **summon** is a creature that one of your spells brings to fight for you. Its spell is [Sustained], and you can have one summon at a time: casting another ends the first.
+A **summon** is a creature that one of your spells brings to fight for you. The summon's spell is [Sustained], and you can have one summon at a time: casting another ends the first.
 
-- **What it is:** a [[Minions|Minion]] of your Stage, with 3 AP and no Reactions. When you complete a [[Rest]], you choose what it is like from its Path's options.
-- **Its turn:** it takes its own turn right after yours, and rolls no Initiative.
-- **What it can't do:** Flank, summon, be healed or use Rally Points. It can have [[Guard]].
-- **It fights beside you like any ally.** It never counts for Escalation, Mastery, Momentum, or any rule that counts creatures going Down or becoming Bloodied or Strained.
+- **What they are:** a [[Minions|Minion]] of your Stage, with 3 AP and no Reactions. When you complete a [[Rest]], you choose what they are like from the spell's Path's options.
+- **Their turn:** they take their own turn right after yours, and roll no Initiative.
+- **What they can't do:** Flank, summon, be healed or use Rally Points. They can have [[Guard]].
+- **They fight beside you like any ally.** They never count for Escalation, Mastery, Momentum, or any rule that counts creatures going Down or becoming Bloodied or Strained.
 
 > [!tbd]
-> No summon is written yet: not the spells, the options or the Minions of the later Stages. Two points are open: whether it acts on the turn you cast it, and what happens to its turn when you swap Initiative.
+> No summon is written yet: not the spells, the options or the Minions of the later Stages. Two points are open: whether the summon acts on the turn you cast the spell, and what happens to the summon's turn when you swap Initiative.
 
 ## Magic Outside an Encounter
 

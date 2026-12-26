@@ -24,13 +24,13 @@ export async function handleBounce(cfg, ctx = {}) {
     const comps = halveComps(t.comps ?? [], Number(t.factor) || 1);
     if (!tok || !comps.length) continue;
     const list = bounceCandidates(tok, canvas.tokens?.placeables ?? [], { range, userId: me?.id ?? "", dist: tokenDistance, loe: (a, b) => !coverBetween(a, b)?.noLoE });
-    if (!list.length) { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: user }), content: sysLine("fa-share", `<b>${esc(source)}</b>: no creature within ${range} squares of <b>${esc(tok.name)}</b> that it has Line of Effect to: no ricochet.`, "fxm") }); continue; }
+    if (!list.length) { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: user }), content: sysLine("fa-share", `<b>${esc(source)}</b>: no creature within ${range} squares of <b>${esc(tok.name)}</b> that they have Line of Effect to: no ricochet.`, "fxm") }); continue; }
     const { pickBar } = await import("./pickbar.mjs");
     const id = await pickBar({ icon: "fa-share", text: `<b>${esc(source)}</b>: The arrow bounces off <b>${esc(tok.name)}</b>. Which creature does it hit (half of the damage)?`, options: [...list.map(x => ({ id: x.id, label: x.name, token: x })), { id: "no", label: "No ricochet" }], cancel: false });   // v0.0.591 (the Situational tab, R6, R11 / P7 C): no how-to; "No ricochet" is the no
     const hit = list.find(x => x.id === id);
     if (!hit) continue;
     const { postCcDamage } = await import("./ccdamage.mjs");
     await postCcDamage({ actor: user, title: `${source}: the ricochet`, groups: [{ tier: 0, crit: false, comps, fx: [], riders: [] }], targets: [{ uuid: hit.document.uuid, name: hit.name, tier: 0, g: 0 }],
-      originUuid: user?.uuid ?? "", strike: false, note: `Half of the damage dealt to ${tok.name}, before its Resistance, Weakness, Immunity and Guard; no riders.` });
+      originUuid: user?.uuid ?? "", strike: false, note: `Half of the damage dealt to ${tok.name}, before their Resistance, Weakness, Immunity and Guard; no riders.` });
   }
 }

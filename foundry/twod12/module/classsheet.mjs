@@ -81,7 +81,7 @@ export function railRows(sys = {}) {
 
 /** Pure: the Escalation hook's line: the trigger of a granted card's moment rule that raises the Escalation. cards: [{ rules }] of the class's levels. */
 export function hookLine(cards = []) {
-  for (const c of cards) for (const r of c?.rules ?? []) if (r?.ruleType === "atMoment" && r.does === "raisesEscalation") return momentTrigText(r).replace(/^When an?\b/, m => (m === "When a" ? "A" : "An")).replace(/ it has damaged/, " you damaged").replace(/ misses it\b/, " misses you");
+  for (const c of cards) for (const r of c?.rules ?? []) if (r?.ruleType === "atMoment" && r.does === "raisesEscalation") return momentTrigText(r).replace(/^When an?\b/, m => (m === "When a" ? "A" : "An")).replace(/ they damaged/, " you damaged").replace(/ misses them\b/, " misses you");
   return "";
 }
 
@@ -273,7 +273,7 @@ function levelHtml(m) {
     return rowHtml(info, { index: i, sel: open, list }).replace('data-action="pickRow"', `data-action="openCard" data-uuid="${esc(u)}"`) + (open ? `<li class="is-open">${m.card}</li>` : ""); };
   const opens = openGroupsAt(m.sys, n).map(s => `<p class="is-grp"><b>${esc(s.title)}</b> <span class="is-mu">${esc((s.modes ?? []).map(x => `${x.name} opens ${x.groups}`).join(", "))}${s.pick ? ` &middot; choose ${pickText(s)} ${esc((s.pickTitle || "cards").toLowerCase())}` : ""}</span></p>`
     + (s.groups ?? []).map(g => `<p class="is-grp sub"><b>${esc(g.name)}</b></p><ul class="is-list">${[...(g.grants ?? []), ...(g.items ?? [])].map((u, i) => cardRow(u, i, `level:${n}:${s.id}:${g.id}`)).join("")}</ul>`).join("")
-    + (m.edit ? '<p class="is-mu">Groups are written in the content file.</p>' : "")).join("");
+    + (m.edit ? '<p class="is-mu">Groups are edited in { }.</p>' : "")).join("");
   if (m.edit) {
     return `<div class="is-lvpane"><div class="is-dh"><h3>Level ${n}</h3><span class="is-mu">Stage ${stageOf(n)}</span></div>`
       + (gs.length ? gs.map(g => groupEditHtml(m, g)).join("") : `<p class="is-none">The ${esc(m.name || "class")} gives no card at this level.</p><div class="drop-zone is-drop" data-lv="${n}" data-grp="">Drop an Action or a Feature here to start a group</div>`)

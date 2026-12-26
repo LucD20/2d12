@@ -330,7 +330,7 @@
    "body": [
     {
      "label": "Trigger",
-     "text": "An enemy ends its turn adjacent to you."
+     "text": "An enemy ends their turn adjacent to you."
     },
     {
      "label": "Effect",
@@ -343,7 +343,7 @@
     "folder": "Archer",
     "trigger": {"moment":"turnEnd","when":["user:enemy",{"atMost":["user:distance",1]}]},
     "reactsTo": "user",
-    "automationNote": "offered by itself in the Reactions message when an enemy ends its turn adjacent to you (after everything at the end of its turn); Use: the Evade 1 starts by itself, and the Interact to swap weapons waits on your HUD as a granted use (free; Cancel skips it).",
+    "automationNote": "offered by itself in the Reactions message when an enemy ends their turn adjacent to you (after everything at the end of its turn); Use: the Evade 1 starts by itself, and the Interact to swap weapons waits on your HUD as a granted use (free; Cancel skips it).",
     "automation": "gold",
     "version": {
      "fx": {
@@ -820,7 +820,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "Once a round, when you get a Tier 3 with a [Ranged, Strike] Action against a creature, one ally who threatens it can spend 1R to make a Basic Attack against it."
+     "text": "Once a round, when you get a Tier 3 with a [Ranged, Strike] Action against a creature, one ally who threatens them can spend 1R to make a Basic Attack against them."
     }
    ],
    "foundry": {

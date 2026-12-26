@@ -106,7 +106,7 @@ export function moreRecipes3(h) {
         const sw = techOf(dk, /^shield wall$/i);
         const swText = String(sw?.system?.versions?.[0]?.effects ?? sw?.system?.effects ?? "");
         a.check("Durnik has Shield Wall", Boolean(sw));
-        a.check('Shield Wall reads "by 8 + your Arms Modifier"', /Vigor damage to it by 8 \+ your Arms Modifier\./.test(swText), swText.slice(0, 220));
+        a.check('Shield Wall reads "by 8 + your Arms Modifier"', /Vigor damage to them by 8 \+ your Arms Modifier\./.test(swText), swText.slice(0, 220));
       }
     },
 

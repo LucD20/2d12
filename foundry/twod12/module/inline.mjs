@@ -578,7 +578,7 @@ async function prerollTiers(cfg, targets = [], { roll = true } = {}) {
     if (who) { try { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: empUser }), content: sysLine("fa-burst", `<b>${esc(empUser?.name ?? "")}</b>'s Empowered 1d6! goes to <b>${esc(who)}</b> (chosen before the Saves).`) }); } catch (e) { /* no chat */ } }
   } else if (cfg.saveAction && cfg.actorUuid) {
     // a diagnostic: Empowered on the user, but its die isn't rolled now (already used this turn, or not the user's turn)
-    try { const u = fromUuidSync(cfg.actorUuid); if (u && damageSteps(u, new Set([...(cfg.actionTraits ?? []), "__action"])).empowered.length) console.info(`twod12 | Empowered on a Save Action: ${u.name}'s die is not rolled now (${empoweredNow(u) ? "no damage on this Action's Tiers" : "already used this turn, or not its turn"})`); } catch (e) { /* none */ }
+    try { const u = fromUuidSync(cfg.actorUuid); if (u && damageSteps(u, new Set([...(cfg.actionTraits ?? []), "__action"])).empowered.length) console.info(`twod12 | Empowered on a Save Action: ${u.name}'s die is not rolled now (${empoweredNow(u) ? "no damage on this Action's Tiers" : "already used this turn, or not their turn"})`); } catch (e) { /* none */ }
   }
   return out;
 }

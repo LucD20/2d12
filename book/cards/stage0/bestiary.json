@@ -151,11 +151,11 @@
     },
     {
      "label": "Trigger",
-     "text": "The target deals Vigor damage to the orc (the blow that makes it Bloodied counts)."
+     "text": "The target deals Vigor damage to the orc (the blow that makes the orc Bloodied counts)."
     },
     {
      "label": "Effect",
-     "text": "The orc Advances up to 2 toward the target, then makes a [Melee] Basic attack against it with 1 Bane."
+     "text": "The orc Advances up to 2 toward the target, then makes a [Melee] Basic attack against them with 1 Bane."
     }
    ],
    "foundry": {
@@ -169,8 +169,8 @@
        "@Move[advance|distance:2]{Advances up to 2} toward the target"
       ],
       [
-       "makes a [Melee] Basic attack against it with 1 Bane",
-       "makes a [Melee] Basic attack against it: @Use[Hamstringing Axe|banes:1|label:Hamstringing Axe (1 Bane)]"
+       "makes a [Melee] Basic attack against them with 1 Bane",
+       "makes a [Melee] Basic attack against them: @Use[Hamstringing Axe|banes:1|label:Hamstringing Axe (1 Bane)]"
       ]
      ]
     },
@@ -196,13 +196,13 @@
    "body": [
     {
      "label": "Passive",
-     "text": "While the orc is Bloodied, its [[Shove]] gains 1 Boon."
+     "text": "While the orc is Bloodied, their [[Shove]] gains 1 Boon."
     }
    ],
    "foundry": {
     "img": "icons/svg/hazard.svg",
     "automation": "gold",
-    "automationNote": "the roll dialog adds the Boon to the orc's Shove while it is Bloodied (editable in the Feature's Details tab).",
+    "automationNote": "the roll dialog adds the Boon to the orc's Shove while they are Bloodied (editable in the Feature's Details tab).",
     "rules": [
      {
       "ruleType": "rolls",
@@ -341,7 +341,7 @@
     "npcWeapon": "Dirk",
     "reqFlank": true,
     "automation": "gold",
-    "automationNote": "its Requirement is checked against the target (flanking): the roll dialog warns when the goblin doesn't flank it."
+    "automationNote": "its Requirement is checked against the target (flanking): the roll dialog warns when the goblin doesn't flank them."
    }
   },
   {
@@ -378,7 +378,7 @@
     },
     "reactsTo": "user",
     "automation": "gold",
-    "automationNote": "offered by itself when an ally with the Goblin Tag within 6 squares goes Down; used on the creature whose Action put it Down; Jeer is rolled at once against that creature (v0.0.613).",
+    "automationNote": "offered by itself when an ally with the Goblin Tag within 6 squares goes Down; used on the creature whose Action put them Down; Jeer is rolled at once against that creature (v0.0.613).",
     "version": {
      "sub": [
       [
@@ -400,7 +400,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "The wisp's own movement can pass through creatures' spaces (it can't end in one), and a creature's space is never Difficult Terrain for it."
+     "text": "The wisp's own movement can pass through creatures' spaces (the wisp can't end in one), and a creature's space is never Difficult Terrain for the wisp."
     }
    ],
    "foundry": {
@@ -518,7 +518,7 @@
    "body": [
     {
      "label": "Setup",
-     "text": "The wisp Advances in a straight line; the targets are enemies whose space it passed through."
+     "text": "The wisp Advances in a straight line; the targets are enemies whose space the wisp passed through."
     },
     {
      "label": "Attack",
@@ -536,8 +536,8 @@
    "foundry": {
     "img": "icons/svg/wing.svg",
     "automation": "silver",
-    "setup": "The wisp @Move[advance|distance:speed]{Advances} in a straight line; the targets are enemies whose space it passed through.",
-    "automationNote": "the Setup's Advance is a button (Drifting lets it through creatures); the straight line and the targets (up to two enemies whose space it passed) are the GM's: target them before the roll."
+    "setup": "The wisp @Move[advance|distance:speed]{Advances} in a straight line; the targets are enemies whose space the wisp passed through.",
+    "automationNote": "the Setup's Advance is a button (Drifting lets it through creatures); the straight line and the targets (up to two enemies whose space they passed) are the GM's: target them before the roll."
    }
   },
   {
@@ -594,7 +594,7 @@
      "center": false
     },
     "automation": "gold",
-    "automationNote": "goes off by itself once the wisp goes Down (Lucas, 2026-12-20: \"an auto trigger thing\", then \"Option 2\": a Last Gasp Reaction, nothing asked, but Staggered (Reactions) or its spent Encounter stops it, and the chat says why); 0R; the 1 Emanation around it, each creature's Instinct Save against its Power DC, the damage, Hindered (EoT) on a Tier 1."
+    "automationNote": "goes off by itself once the wisp goes Down (Lucas, 2026-12-20: \"an auto trigger thing\", then \"Option 2\": a Last Gasp Reaction, nothing asked, but Staggered (Reactions) or its spent Encounter stops it, and the chat says why); 0R; the 1 Emanation around them, each creature's Instinct Save against their Power DC, the damage, Hindered (EoT) on a Tier 1."
    }
   },
   {
@@ -756,13 +756,13 @@
     },
     {
      "label": "Effect",
-     "text": "The ogre places the Minion in an empty square adjacent to the target (hit or miss); it takes no damage and triggers no Reactions."
+     "text": "The ogre places the Minion in an empty square adjacent to the target (hit or miss); the Minion takes no damage and triggers no Reactions."
     }
    ],
    "foundry": {
     "img": "icons/svg/falling.svg",
     "automation": "silver",
-    "automationNote": "the attack runs by itself. By hand: the Requirement (a willing Minion ally within its Reach) and the landing: the GM moves the Minion to an empty square adjacent to the target (Alt-drag)."
+    "automationNote": "the attack runs by itself. By hand: the Requirement (a willing Minion ally within their Reach) and the landing: the GM moves the Minion to an empty square adjacent to the target (Alt-drag)."
    }
   },
   {
@@ -811,7 +811,7 @@
      "keep": true
     },
     "automation": "gold",
-    "automationNote": "the Line 3 from the ogre's space, each creature's Instinct Save against its Arms DC and its damage; the Line stays on the map as a Zone that is Difficult Terrain for every creature, the ogre too, until the encounter ends.",
+    "automationNote": "the Line 3 from the ogre's space, each creature's Instinct Save against their Arms DC and its damage; the Line stays on the map as a Zone that is Difficult Terrain for every creature, the ogre too, until the encounter ends.",
     "version": {
      "fx": {
       "all": [
@@ -835,7 +835,7 @@
    "body": [
     {
      "label": "Trigger",
-     "text": "An enemy ends its turn adjacent to the ogre."
+     "text": "An enemy ends their turn adjacent to the ogre."
     },
     {
      "label": "Effect",
@@ -858,7 +858,7 @@
     },
     "reactsTo": "user",
     "automation": "gold",
-    "automationNote": "offered by itself when an enemy ends its turn adjacent to the ogre (after everything at the end of its turn); Use: the 1d6 Blunt damage button and the Pushed 2 button.",
+    "automationNote": "offered by itself when an enemy ends their turn adjacent to the ogre (after everything at the end of its turn); Use: the 1d6 Blunt damage button and the Pushed 2 button.",
     "version": {
      "sub": [
       [
@@ -880,14 +880,14 @@
    "body": [
     {
      "label": "Passive",
-     "text": "It climbs at 1 square per square (not Difficult Terrain), can Evade while climbing, and climbing doesn't make its Actions Doomed. Its Climb Checks are Favored."
+     "text": "The creature climbs at 1 square per square (not Difficult Terrain), can Evade while climbing, and climbing doesn't make their Actions Doomed. Their Climb Checks are Favored."
     }
    ],
    "foundry": {
     "img": "icons/svg/up.svg",
     "folder": "Creature Features",
     "automation": "silver",
-    "automationNote": "climbing (Foundry's Climb movement) costs 1 square a square and Climb's Check is Favored (two rules on the Feature); holding its place on a Tier 1 is by hand.",
+    "automationNote": "climbing (Foundry's Climb movement) costs 1 square a square and Climb's Check is Favored (two rules on the Feature); holding their place on a Tier 1 is by hand.",
     "rules": [
      {
       "ruleType": "limits",
@@ -1158,7 +1158,7 @@
     },
     {
      "label": "Tier 1",
-     "text": "Weakness Fire 3 (EoT); the first time the target takes Fire damage while it has this Weakness, the ash catches and it also gains Lingering [V] 1d4 Fi (Bo/In)."
+     "text": "Weakness Fire 3 (EoT); the first time the target takes Fire damage while they have this Weakness, the ash catches and they also gain Lingering [V] 1d4 Fi (Bo/In)."
     },
     {
      "label": "Tier 2",
@@ -1181,13 +1181,13 @@
       ]
      },
      "tiers": [
-      "Weakness (Fire) 3 (EoT); the first time the target takes Fire damage while it has this Weakness, the ash catches and it also gains Ash Catches (a Lingering of 1d4 Fire, Bo/In).",
+      "Weakness (Fire) 3 (EoT); the first time the target takes Fire damage while they have this Weakness, the ash catches and they also gain Ash Catches (a Lingering of 1d4 Fire, Bo/In).",
       "Weakness (Fire) 2 (EoT).",
       "No effect."
      ]
     },
     "automation": "gold",
-    "automationNote": "the Instinct Save against its Power DC; Anointed in Ash on a Tier 1 (Weakness (Fire) 3, EoT; when it takes Fire damage, it gains Ash Catches, a Lingering 1d4 Fi), Weakness (Fire) 2 (EoT) on a Tier 2. Two Fire Lingerings don't stack, so the catch happens once while the Weakness lasts."
+    "automationNote": "the Instinct Save against their Power DC; Anointed in Ash on a Tier 1 (Weakness (Fire) 3, EoT; when they take Fire damage, they gain Ash Catches, a Lingering 1d4 Fi), Weakness (Fire) 2 (EoT) on a Tier 2. Two Fire Lingerings don't stack, so the catch happens once while the Weakness lasts."
    }
   },
   {
@@ -1258,7 +1258,7 @@
     },
     {
      "label": "Effect",
-     "text": "The square it occupied becomes Hazardous Terrain for 2 rounds [HT: Entering]: [V] 2 Fi."
+     "text": "The square they occupied becomes Hazardous Terrain for 2 rounds [HT: Entering]: [V] 2 Fi."
     }
    ],
    "foundry": {
@@ -1412,7 +1412,7 @@
      ]
     },
     "automation": "gold",
-    "automationNote": "the 1 Burst within 6 squares; only the creatures with no Fire Resistance or Immunity in it make the Save (its Area reads target:resists:fire for each, v0.0.891): a Body Save against its Power DC (14), Dazed 1 and Half-Blinded (EoT) on a Tier 1, Half-Blinded (EoT) on a Tier 2."
+    "automationNote": "the 1 Burst within 6 squares; only the creatures with no Fire Resistance or Immunity in it make the Save (its Area reads target:resists:fire for each, v0.0.891): a Body Save against their Power DC (14), Dazed 1 and Half-Blinded (EoT) on a Tier 1, Half-Blinded (EoT) on a Tier 2."
    }
   },
   {
@@ -1426,13 +1426,13 @@
    "body": [
     {
      "label": "Passive",
-     "text": "The priest has an Aura 2: it and its allies in the Aura gain 1 Boon on Saves."
+     "text": "The priest has an Aura 2: they and their allies in the Aura gain 1 Boon on Saves."
     }
    ],
    "foundry": {
     "img": "icons/svg/aura.svg",
     "automation": "gold",
-    "automationNote": "an Aura 2 around the priest gives it and its allies inside the Effect Sermon of Ash (1 Boon on Saves); the roll dialog adds the Boon.",
+    "automationNote": "an Aura 2 around the priest gives them and their allies inside the Effect Sermon of Ash (1 Boon on Saves); the roll dialog adds the Boon.",
     "rules": [
      {
       "ruleType": "aura",
@@ -1488,7 +1488,7 @@
     },
     "reactsTo": "user",
     "automation": "gold",
-    "automationNote": "offered by itself when an ally with the Ashbound Tag within 6 squares goes Down; used on the creature whose Action put it Down: Daunted of the priest (1 round), no roll.",
+    "automationNote": "offered by itself when an ally with the Ashbound Tag within 6 squares goes Down; used on the creature whose Action put them Down: Daunted of the priest (1 round), no roll.",
     "version": {
      "sub": [
       [
@@ -1621,7 +1621,7 @@
     "img": "icons/svg/thrust.svg",
     "npcWeapon": "Spear",
     "automation": "gold",
-    "automationNote": "a trip with the spear (v0.0.894): up to two targets within its Reach, one roll against each one's Instinct DC; Prone on a Tier 2 or 3."
+    "automationNote": "a trip with the spear (v0.0.894): up to two targets within their Reach, one roll against each one's Instinct DC; Prone on a Tier 2 or 3."
    }
   },
   {
@@ -1643,7 +1643,7 @@
     },
     {
      "label": "Effect",
-     "text": "The guard uses Spear Thrust against the target. On a Tier 3, the target's movement is disrupted: it ends in the square it was in."
+     "text": "The guard uses Spear Thrust against the target. On a Tier 3, the target's movement is disrupted: it ends in the square they were in."
     }
    ],
    "foundry": {
@@ -1662,7 +1662,7 @@
     },
     "reactsTo": "user",
     "automation": "gold",
-    "automationNote": "offered by itself when an enemy within 2 squares moves (it leaves a square within 2 with its own Move Action, as Rebuke); Spear Thrust is rolled against it. On a Tier 3 the movement is disrupted (disruptsMove, v0.0.899): the mover goes back to the square where the Reaction came, no square refunded, and its movement ends.",
+    "automationNote": "offered by itself when an enemy within 2 squares moves (they leave a square within 2 with their own Move Action, as Rebuke); Spear Thrust is rolled against them. On a Tier 3 the movement is disrupted (disruptsMove, v0.0.899): the mover goes back to the square where the Reaction came, no square refunded, and its movement ends.",
     "version": {
      "sub": [
       [
@@ -1847,7 +1847,7 @@
      "center": false
     },
     "automation": "gold",
-    "automationNote": "the 1 Emanation around the templar, each creature's Instinct Save against its Power DC and its damage; then the same squares become the Hazardous Terrain Zone [HT: Turn], [V] 2 Fi, 2 rounds (the Ashbound's Resistance Fire 2 takes it all).",
+    "automationNote": "the 1 Emanation around the templar, each creature's Instinct Save against their Power DC and its damage; then the same squares become the Hazardous Terrain Zone [HT: Turn], [V] 2 Fi, 2 rounds (the Ashbound's Resistance Fire 2 takes it all).",
     "version": {
      "after": "@Template[emanation|distance:1|at:self|self:yes|ht:turn|htdamage:[V] 2 Fi|rounds:2|quick:yes]{[HT: Turn]: [V] 2 Fi (2 rounds)}"
     }
@@ -2012,7 +2012,7 @@
    "body": [
     {
      "label": "Setup",
-     "text": "The wolf Advances up to its Speed and ends adjacent to the target."
+     "text": "The wolf Advances up to their Speed and ends adjacent to the target."
     },
     {
      "label": "Attack",
@@ -2030,7 +2030,7 @@
    "foundry": {
     "img": "icons/svg/pawprint.svg",
     "automation": "silver",
-    "setup": "The wolf @Move[advance|distance:speed]{Advances} up to its Speed and ends adjacent to the target.",
+    "setup": "The wolf @Move[advance|distance:speed]{Advances} up to their Speed and ends adjacent to the target.",
     "automationNote": "the Setup's Advance is a button, on any path (v0.0.881); ending adjacent to the target is the GM's."
    }
   },
@@ -2045,7 +2045,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "After the wolf uses Bite, it can Evade 1."
+     "text": "After the wolf uses Bite, they can Evade 1."
     }
    ],
    "foundry": {

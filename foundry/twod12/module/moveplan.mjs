@@ -43,7 +43,7 @@ export function planMove(facts) {
   // itself, so its token isn't dragged during a combat, on its turn or not (v0.0.478: v0.0.477 checked only on its turn); Forced Movement and
   // the GM's Alt-drag still move it; Break Free first
   if (facts.started && (facts.forcedMoveLock() || facts.limitRules().some(x => x.rule.cantWillinglyMove)) && facts.holdsToken())
-    return no(`${name} is Immobilized and can't move: Break Free (1 AP) first. (Alt-drag moves it as Forced Movement.)`);
+    return no(`${name} is Immobilized and can't move: Break Free (1 AP) first. (Alt-drag moves them as Forced Movement.)`);
   // v0.0.616 (Lucas, checklist v0.0.615 fx-cond-unify: Prone "still allows you to drag your token to move"): a drag with no squares left to
   // move (a Crawl's, an Evade's, an Advance's) starts an Advance; a creature whose limit rules block the Advance (Prone: only Crawl and Stand)
   // can't start one by dragging. Its Crawl's squares still move it.
@@ -54,7 +54,7 @@ export function planMove(facts) {
   const tm = terrainMode(f.ignoreTerrain);   // v0.0.831: one reading of the terrain flag (movestate.mjs)
   const crawlLeft = !!c && tm === "dt" && num(f.freeMove) > 0;
   const blockedBy = dragBlockedBy(facts.limitRules(), facts.actor, { inFight, crawlLeft });
-  if (blockedBy) return no(`${name} can't move (${blockedBy}). (Alt-drag moves it as Forced Movement.)`);
+  if (blockedBy) return no(`${name} can't move (${blockedBy}). (Alt-drag moves them as Forced Movement.)`);
   if (!c) return { ok: true, charge: false };
   // Cut Through (the flag true): through creatures, and terrain costs nothing extra; v0.0.528 ("dt", a Crawl): Difficult Terrain costs nothing
   // extra, and creatures are in the way as for any movement
@@ -140,6 +140,6 @@ export function planMove(facts) {
   }
   // v0.0.418 (G6): off its turn a creature moves only the squares a Reaction gave it (no AP spent for more)
   const offFree = num(f.evadeMove) + num(f.freeMove);
-  if (c.offTurn && squares > offFree + 1e-6) return no(`${c.name} has ${offFree} free square${offFree === 1 ? "" : "s"} left (it isn't its turn). Choose a shorter path, or use End movement.`, { setTerrain });
+  if (c.offTurn && squares > offFree + 1e-6) return no(`${c.name} has ${offFree} free square${offFree === 1 ? "" : "s"} left (it isn't their turn). Choose a shorter path, or use End movement.`, { setTerrain });
   return { ok: true, charge: true, squares, par, setTerrain };
 }

@@ -163,7 +163,7 @@ export function heldRows(actor, combat, c) {
   const st = c.getFlag(F, "dragging"), n = draggedBy(c).length, off = dragOff(c, combat);
   return grabbedBy(actor).map(g => {
     const on = !!st?.ids?.includes(g.token.id);
-    return { lead: `Holding ${g.token.name}`, tag: "Grabbed", text: on ? `Dragging: each square of your Advance costs ${1 + Math.max(1, n)}.${n > 1 && st.ids[0] === g.token.id ? " It goes behind you." : ""}` : "",
+    return { lead: `Holding ${g.token.name}`, tag: "Grabbed", text: on ? `Dragging: each square of your Advance costs ${1 + Math.max(1, n)}.${n > 1 && st.ids[0] === g.token.id ? " They go behind you." : ""}` : "",
       btns: [{ label: on ? (st.moved ? "End the drag" : "Don't drag") : "Drag", hud: "helddrag", data: { token: g.token.id }, off: !on && !!off, why: off },
         ...(on && n > 1 && st.ids[0] !== g.token.id ? [{ label: "Behind you", hud: "helddrag", data: { token: g.token.id, first: "1" }, ol: true, why: "" }] : [])] };
   });
@@ -200,7 +200,7 @@ export async function checkHeld({ at = null, skip = () => false } = {}) {
       ending.add(key);
       try {
         await g.effect.delete();
-        await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: g.actor }), content: sysLine("fa-hand", `<b>Grabbed</b> ends on <b>${esc(g.token.name)}</b>: it is out of ${esc(h.name)}'s Reach.`, "fxm") });
+        await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: g.actor }), content: sysLine("fa-hand", `<b>Grabbed</b> ends on <b>${esc(g.token.name)}</b>: they are out of ${esc(h.name)}'s Reach.`, "fxm") });
       } catch (e) { if (!/does not exist/i.test(String(e?.message ?? e))) console.warn("twod12 | Grabbed, out of Reach", e); } finally { ending.delete(key); }
     }
   }
