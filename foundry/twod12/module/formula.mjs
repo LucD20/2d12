@@ -39,6 +39,11 @@ export function valuesOf(actor) {
   return out;
 }
 
+/** The place of the ")" that closes the "(" at `open`; -1: none. */
+function closing(src, open) {
+  for (let i = open, deep = 0; i < src.length; i++) { if (src[i] === "(") deep++; else if (src[i] === ")" && --deep === 0) return i; }
+  return -1;
+}
 /** "2 + @origin.pow" -> tokens. Throws a reader's message when a character can't be read. */
 function tokenize(src) {
   const out = [];
@@ -59,8 +64,8 @@ function tokenize(src) {
     if (id) {
       const name = id[0].toLowerCase();
       i += id[0].length;
-      if (name === "has" && src.slice(i).trimStart().startsWith("(")) {   // has(Battering Charge): the name is plain text up to ")"
-        const open = src.indexOf("(", i), close = src.indexOf(")", open);
+      if (name === "has" && src.slice(i).trimStart().startsWith("(")) {   // has(Battering Charge): the name is plain text up to its ")" (v0.1.FX: has(Weapon Infusion (Thrown)) too)
+        const open = src.indexOf("(", i), close = closing(src, open);
         if (close < 0) throw new Error("has( ) is not closed");
         out.push({ t: "has", name: src.slice(open + 1, close).trim() }); i = close + 1; continue;
       }
@@ -132,23 +137,41 @@ export function resolve(text, scope = {}, { round = "none", min = null, missing 
   return { ok: true, value: v, error: "" };
 }
 
+const DICE_FUNCS = ["floor", "ceil"];   // the functions that may hold dice: the roller reads them
 /**
- * A damage formula ("1d6 + @origin.pow", "2d6!"): the @ names become numbers and the dice stay, for the roller. Returns { ok, value (the text), error }.
- * scope: as resolve (origin, target, self); a known name with no value is 0.
+ * A damage formula ("1d6 + @origin.pow", "2d6!", "(@value)d4 + max(1, @self.body)"): each name, function and has( ) becomes its number (resolve, with
+ * the same scope) and the dice stay, for the roller. A known name with no value, or of a creature the reader doesn't give, is 0. marks: the marks its
+ * reader replaces ([Mod], [W], [D], [Boons]: bonus.mjs) stay as they are; without it they are no damage formula. Returns { ok, value (the text), error }.
  */
-export function diceText(text, scope = {}) {
+export function diceText(text, scope = {}, { marks = false } = {}) {
   const src = String(text ?? "").trim();
   if (!src) return { ok: true, value: "", error: "" };
-  let bad = "";
-  const subst = src.replace(/@(origin|target|self)\.(\w+)/gi, (m, w, k0) => {
-    const k = k0.toLowerCase();
-    if (!NAME_KEYS.includes(k)) { bad = `unknown name ${k0}`; return "0"; }
-    const v = Number(scope?.[w.toLowerCase()]?.[k]); return String(Number.isFinite(v) ? v : 0);
-  });
-  if (bad) return { ok: false, value: "0", error: bad };
-  const norm = subst.replace(/[×x](?=\s*[\d(@])/g, "*").replace(/÷/g, "/").replace(/−/g, "-");
-  if (!/^[\d\s+\-*/().d!]*$/i.test(norm.replace(/floor|ceil/g, "")) || /d\s*d/i.test(norm) || /(?<!\d)!/.test(norm)) return { ok: false, value: "0", error: "not a damage formula" };
-  return { ok: true, value: norm.replace(/\s+/g, " "), error: "" };
+  const sc = { ...scope, origin: scope?.origin ?? {}, target: scope?.target ?? {} }, no = error => ({ ok: false, value: "0", error });
+  let out = "", i = 0;
+  while (i < src.length) {
+    const rest = src.slice(i), before = out.trimEnd().slice(-1);
+    const die = /[\d)\]]/.test(before) || !before ? /^d\s*\d+/i.exec(rest) : null, mark = marks ? /^\[(?:mod|w|d|boons)\]/i.exec(rest) : null;
+    const word = die || mark ? null : /^(?:@[a-z]+(?:\.[a-z_]\w*)?|[a-z_]\w*)/i.exec(rest);
+    if (word && /^[x×]/i.test(rest) && /^\s*[\d(@]/.test(rest.slice(1))) { out += "*"; i++; continue; }   // 2 x 3
+    if (!word) { const t = (die ?? mark)?.[0] ?? { "×": "*", "÷": "/", "−": "-" }[src[i]] ?? src[i]; out += t; i += t.length; continue; }
+    let piece = word[0], name = piece.toLowerCase();
+    const open = /^\s*\(/.test(rest.slice(piece.length)) ? src.indexOf("(", i) : -1, close = open < 0 ? -1 : closing(src, open);
+    if (close >= 0 && (name === "has" || Object.hasOwn(FUNCS, name))) piece = src.slice(i, close + 1);
+    if (name !== "has" && DICE_RE.test(piece)) {   // floor(1d6 / 2): the dice stay in it
+      const inner = DICE_FUNCS.includes(name) ? diceText(src.slice(open + 1, close), scope, { marks }) : no("not a damage formula");
+      if (!inner.ok) return inner;
+      out += `${name}(${inner.value})`;
+    } else {
+      const v = resolve(piece, name.startsWith("@self") ? { ...sc, self: scope?.self ?? {} } : sc);
+      if (!v.ok) return no(/^[a-z]/.test(name) && !Object.hasOwn(FUNCS, name) && name !== "has" && !NAME_KEYS.includes(name) ? "not a damage formula" : v.error);
+      out += v.value;
+    }
+    i += piece.length;
+  }
+  out = out.replace(/\(([\d\s+\-*/.]+)\)(?=\s*d\s*\d)/gi, (m, n) => { const v = resolve(n, {}, { round: "trunc", min: 0 }); return v.ok ? String(v.value) : m; });   // (2)d4, (2 + 1)d4: a number of dice
+  const read = out.replace(/\[\w+\]/g, "1").replace(/floor|ceil/g, "");
+  if (!/^[\d\s+\-*/().d!]*$/i.test(read) || /d\s*d/i.test(read) || /(?<!\d)!/.test(read)) return no("not a damage formula");
+  return { ok: true, value: out.replace(/\s+/g, " "), error: "" };
 }
 
 /* ------------------------------------------------------------------ a formula in words (v0.1.FX: moved from fxrules.mjs) */
