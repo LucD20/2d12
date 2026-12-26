@@ -1,0 +1,24 @@
+--- an Action known while something holds (3), from an Effect and from a Feature (2)
+ok   "Has the Action HB Lash, while they're Bloodied."
+ok   on an Effect, always: "Has the Action HB Lash while this effect lasts."
+ok   an Effect: healthy, Bloodied, healed, Bloodied
+ok   an Effect: the same Action comes back (its uses are kept by id)
+ok   an Effect: a Granted ticket, from HB Rage
+ok   a Feature: healthy, Bloodied, healed, Bloodied
+ok   a Feature: the same Action comes back (its uses are kept by id)
+ok   a Feature: a Granted ticket, from HB Rage
+ok   an Effect's Action: there as it comes, gone as it ends
+ok   a Feature's: one copy however often it is read, gone with the Feature
+ok   a wand: put away, held, put away
+ok   an Action nobody has: said once
+--- a light from a Feature and from a held item (2)
+ok   its own 0/1; the lamp held 3/6; with the Halo 5/6; the lamp away 5/5; healed, its own
+ok   no issue on a Feature or gear
+--- how far the target is (8)
+ok   "Their Rolls: 1 Boon, within 2 squares."
+ok   "Their Rolls: +1d6 [V] damage, within 2 squares."
+ok   1 and 2 squares away: yes; 3: no
+ok   a neutral creature too
+ok   "Rolls against them 3 or more squares away: 1 Bane.": at 2 no, at 4 yes
+ok   "Has Resist 2 Fire, from a creature 3 or more squares away.": at 2 no, at 4 yes
+VERDICT auto-pass (20 ok, 0 failed, 0 for Lucas's eyes)

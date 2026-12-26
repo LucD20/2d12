@@ -1,12 +1,8 @@
 --- 1. a grant with no moment
-ok   The Action (feature)
-       a Feature gives an Action from its Actions list, not from a rule: add it there
-ok   The Action (weapon)
-       a weapon gives an Action from its Actions list, not from a rule: add it there
-ok   The Action (armor)
-       An Action comes from an Effect: put this rule on an Effect the armor gives
-ok   The Action (folk)
-       An Action comes from an Effect: put this rule on an Effect the Folk gives
+ok   The Action, works (v0.1.7) (feature): nothing
+ok   The Action, works (v0.1.7) (weapon): nothing
+ok   The Action, works (v0.1.7) (armor): nothing
+ok   The Action, works (v0.1.7) (folk): nothing
 ok   uses of it (talent)
        Uses of an Action come from an Effect: put this rule on an Effect the Talent gives
 ok   an Effect (gear)
@@ -28,8 +24,7 @@ ok   Guard (feature)
        Guard comes from an Effect: put this rule on an Effect the Feature gives
 ok   Guard (armor)
        Guard comes from an Effect: put this rule on an Effect the armor gives
-ok   light (gear)
-       Light comes from an Effect: put this rule on an Effect the Gear gives
+ok   light, works (v0.1.7) (gear): nothing
 ok   Guard, works (effect): nothing
 ok   light, works (effect): nothing
 ok   a sense, works (feature): nothing

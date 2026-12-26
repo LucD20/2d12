@@ -175,7 +175,7 @@ fam("action", "targets", { type: "relation", values: "roles", only: ["origin", "
 for (const X of ["target", "user"]) {
   fam(X, "mark", { values: "mark", points: ["R1", "R2", "D", "C", ...MOMENT_PTS], marks: "W R", words: W(v => `against the creature they ${v === "marked" ? "marked" : `${cap(v)}${v.endsWith("e") ? "d" : ""}`}`, v => `against a creature they didn't ${v === "marked" ? "mark" : cap(v)}`) });
   fam(X, "tag", { values: "open", points: ["R1", "R2", "D", "C", ...MOMENT_PTS], marks: "W E R", words: W(v => `against ${a(slugLabel("", v))} ${slugLabel("", v)} creature`, v => `against a creature that isn't ${slugLabel("", v)}`) });
-  fam(X, "distance", { type: "number", points: ["C", ...MOMENT_PTS], marks: "W E R", words: W((op, n) => distanceW(op, n), (op, n) => distanceW(op, n, false)) });
+  fam(X, "distance", { type: "number", points: [...new Set(["R1", "R2", "D", "C", ...MOMENT_PTS])], marks: "W E R", words: W((op, n) => distanceW(op, n), (op, n) => distanceW(op, n, false)) });
   // v0.0.793 (Foot Combat Harness, "when you are willing"): an ally's or an enemy's roll against the bearer too (R1, R2)
   fam(X, "ally", { points: X === "user" ? [...new Set(["R1", "R2", ...MOMENT_PTS])] : MOMENT_PTS, marks: "R", words: X === "user" ? W(() => "made by an ally", () => "not made by an ally") : W(() => "an ally", () => "not an ally") });
   fam(X, "enemy", { points: X === "user" ? [...new Set(["R1", "R2", ...MOMENT_PTS])] : MOMENT_PTS, marks: "R", words: X === "user" ? W(() => "made by an enemy", () => "not made by an enemy") : W(() => "an enemy", () => "not an enemy") });

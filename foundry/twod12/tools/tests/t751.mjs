@@ -139,7 +139,7 @@ console.log("--- what they do in play");
   const [orc, , c] = await scene("Orc Warrior", "Kaela (level 1)"), cb = c.combatants.find(x => x.actor === orc); H.own(orc, "feature", "HB Shell 2", sysOf(3)); const well = C.apMax(cb); await K.hurt(orc, "bloodied");
   check("R3 Bloodied: 1 more AP", C.apMax(cb) === well + 1, [well, C.apMax(cb)]);
   const [th, foe] = await scene("Thaugrim (level 1)", "Orc Warrior"), size = () => RQ.sizeRankAgainst(th, foe, ["strike"]), was = size(), bear = fx(9, "HB Bear Form 2"), maul = () => th.items.some(i => i.type === "action" && /Maul/.test(i.name)); await H.put(th, bear, th); th.prepare();
-  const inForm = [size(), maul()]; await H.put(th, bear, th); th.prepare();
+  const inForm = [size(), maul()]; await H.put(th, bear, th); await new Promise(r => setTimeout(r, 40)); th.prepare();
   check("R9 one Size Rank bigger, with the Maul; both leave with the form", inForm[0] === was + 1 && inForm[1] && size() === was && !maul(), [was, inForm, size(), maul()]);
   const [me, ally, o2, gob] = await scene("Kaela (level 1)", "Durgan (level 1)", "Orc Warrior", "Goblin Sneak"), hex = fx(15, "HB Hex 2"), has = a => /HB Hex 2/.test(names(a));
   await H.put(o2, fx(14, "HB Taunt 2"), me); const way = (await K.mod("fearline")).fearSources(o2.token.object ?? o2.token);

@@ -2,6 +2,7 @@
 // user:ally / user:enemy (facts.mjs), given to the pure layers through escalation.mjs setMapGate. A creature with no token on the canvas: unknown.
 import { setMapGate } from "./escalation.mjs";
 import { isEngaged, areEnemies } from "./engaged.mjs";
+import { tokenDistance } from "./light.mjs";
 import { flankingFor } from "./flanking.mjs";
 import { rulesOfType } from "./rulequery.mjs";
 
@@ -32,6 +33,13 @@ function refreshEngaged() {
   }, 0);
 }
 
+const tokensOf = a => (a?.isToken && a.token ? [a.token.object ?? a.token] : (a?.getActiveTokens?.() ?? []));
+/** The squares between two creatures' nearest tokens (adjacent: 1), whatever their sides; null: one has no token here. */
+export function squaresTo(a, b) {
+  const all = tokensOf(a).flatMap(x => tokensOf(b).map(y => Number(tokenDistance(x, y)))).filter(Number.isFinite);
+  return all.length ? Math.min(...all) : null;
+}
+
 export function registerMapFacts() {
   Hooks.on("updateToken", (doc, ch) => { if (ch && ("x" in ch || "y" in ch || "disposition" in ch || "hidden" in ch)) refreshEngaged(); });
   Hooks.on("createToken", refreshEngaged);
@@ -39,5 +47,6 @@ export function registerMapFacts() {
   Hooks.on("updateCombat", refreshEngaged);
   setMapGate("engaged", guarded(actor => { const t = tokenOf(actor); return t ? isEngaged(t) : null; }));
   setMapGate("flanks", guarded((roller, bearer) => { const a = tokenOf(roller), b = tokenOf(bearer); return a && b ? (flankingFor(a, b).boons ?? 0) > 0 : null; }));
+  setMapGate("distance", squaresTo);   // v0.1.7: target:distance, user:distance
   setMapGate("side", (actor, bearer) => { const a = tokenOf(actor), b = tokenOf(bearer); if (!a || !b) return null; return areEnemies(a, b) ? "enemy" : sideOf(a.document?.disposition, b.document?.disposition); });
 }

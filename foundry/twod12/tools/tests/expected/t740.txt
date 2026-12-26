@@ -92,8 +92,7 @@ ok   a note on Body or Mind rolls: nothing
 ok   in play: none on a Body or a Mind roll; with Body named, on the Body roll alone
 ok   a note, not on Body rolls
        not "roll:attribute:body" never holds here: a note is shown on the Attributes it names
-ok   extra damage to a target within 2 squares
-       "target:distance" is never known here: nothing here says how far the target is
+ok   extra damage to a target within 2 squares: nothing
 ok   it ignores the range Bane with Actions of 2 AP or more
        "action:ap" is never known here: nothing here says the AP
 --- 7. a `when` nobody reads, and AP lost from a passive

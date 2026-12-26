@@ -1615,16 +1615,17 @@ export const TYPES = {
   },
   grants: {
     heads: ["effect", "action"],
-    parts: { effect: p("", "effects"), action: p("", "rulequery effects") },
-    keys: { effectValue: "effects", actionAs: "rulequery effects", useCount: "rulequery", apCost: "rulequery", boonsAndBanes: "rulequery", distinctTargets: "rulequery", askOnHud: "rulequery", withCauseWeapon: "rulequery", damageSubtype: "rulequery", tierRiders: "rulequery" },
+    parts: { effect: p("", "effects"), action: p("", "rulequery standing") },
+    keys: { effectValue: "effects", actionAs: "rulequery standing", useCount: "rulequery", apCost: "rulequery", boonsAndBanes: "rulequery", distinctTargets: "rulequery", askOnHud: "rulequery", withCauseWeapon: "rulequery", damageSubtype: "rulequery", tierRiders: "rulequery" },
     point: () => "S",
     sentence(r, ctx, { esc0, gc }) {
       const isAct = !!r.action, x = r.action ?? r.effect ?? {}, name = refName(x, ctx, "") || (x.uuid ? (isAct ? "an Action" : "an Effect") : "");
       if (!name) return "Drop an Effect or an Action below.";
       let s = "";
+      const lasts = gc || (ctx.host && ctx.host !== "effect") ? "" : " while this effect lasts";   // v0.1.7: a Feature's or an item's, or while something else holds
       if (isAct) {
-        if (r.actionAs === "known") s = `Has the Action ⟦a:${name}⟧ while this effect lasts`;
-        else if (r.actionAs === "offer") s = `Offers ⟦a:${name}⟧ in the Situational tab while this effect lasts (an Action the creature has)`;
+        if (r.actionAs === "known") s = `Has the Action ⟦a:${name}⟧${lasts}`;
+        else if (r.actionAs === "offer") s = `Offers ⟦a:${name}⟧ in the Situational tab${lasts} (an Action the creature has)`;
         else {
           const n = r.useCount ?? 1;
           s = `Can use ⟦a:${name}⟧ ${n === 1 ? "once" : `${n} times`} for ${r.apCost ? `${r.apCost} AP` : "0 AP"}`;
@@ -1867,11 +1868,11 @@ const ONLY_MOVES = { "action:name": ["advance", "charge"], "action:trait": ["mov
  */
 const AT_ROLL = { me: "target", no: [...OWN_ROLL, "action:targets"] };
 const ROLL_READS = {
-  theirs: { boonsAndBanes: [], empowered: OWN_ROLL, extraDamage: [...OWN_ROLL, "target:distance"], lessDamage: [...OWN_ROLL, "target:distance"], ignoresGuard: [...OWN_ROLL, "target:distance"],
+  theirs: { boonsAndBanes: [], empowered: OWN_ROLL, extraDamage: OWN_ROLL, lessDamage: OWN_ROLL, ignoresGuard: OWN_ROLL,
     ignores: [...OWN_ROLL, "action:ap"], ignoresConditions: ["source:*"], flanksWithAnyAlly: [...OWN_ROLL, "action:ap"], raisesOwnCover: [], showsNote: { no: ["target:*", "user:is:origin", "user:is:aim", "source:*", "weapon:*", "-action:trait", "action:*", "roll:save", "roll:check", "roll:skill", "roll:critical", "-roll:attribute"], only: { "action:trait": ["body", "mind", "appeal", "instinct"] }, why: { "": 'a note asks only the Attribute ("roll:attribute:body")' } } },
-  againstThem: { boonsAndBanes: ["+source:*", "+roll:save"], extraDamage: [...OWN_ROLL, "user:distance", "user:hears"], ignores: [...OWN_ROLL, "action:ap", "action:targets"] }
+  againstThem: { boonsAndBanes: ["+source:*", "+roll:save"], extraDamage: [...OWN_ROLL, "user:hears"], ignores: [...OWN_ROLL, "action:ap", "action:targets"] }
 };
-const TAKEN = { me: "target", no: ["user:distance", "user:hears", "source:direct", "self:damaged", "target:becomes"] };
+const TAKEN = { me: "target", no: ["user:hears", "source:direct", "self:damaged", "target:becomes"] };
 const STAT_READS = {
   defense: AT_ROLL, sizeRank: AT_ROLL, steadiness: { me: "target", no: ["action:*", "weapon:*", "roll:*", "source:*"], why: { "": "a Forced Movement doesn't say its Action" } },
   speed: { me: "user", no: ["action:via"] }, resistance: TAKEN, weakness: TAKEN, immunity: TAKEN
@@ -2066,7 +2067,6 @@ function rowIssues(list, i, ctx, at, auraWhen = null) {
 }
 /** What a host is called in a message; "" for an Effect. */
 const HOST_W = { feature: "Feature", talent: "Talent", action: "Action", weapon: "weapon", armor: "armor", gear: "Gear", folk: "Folk" };
-const HAS_ACTIONS = ["feature", "talent", "weapon"];   // the items with a list of Actions they give (system.actions)
 const ONE_SIDE = ["empowered", "lessDamage", "ignoresGuard", "raisesOwnCover", "flanksWithAnyAlly"];   // read on the bearer's own Rolls alone (effects.mjs damageSteps, bonus.mjs, automation.mjs, flanking.mjs)
 const ONCE_ROUND = ["boonsAndBanes", "extraDamage", "lessDamage"], SPENDS = ["boonsAndBanes", "empowered", "extraDamage"];   // the parts that keep a "once a round" stamp; those whose use spends a "next Roll only"
 /** v0.1.3 (H10, R18): a `rolls` part nobody reads on that side, and a limit no part of the rule counts. */
@@ -2094,19 +2094,16 @@ function momentIssues(r) {
 }
 /**
  * v0.1.3: a rule written right that does nothing where it is (R4, R13, R22, R27, R29, H4), each with what to do instead.
- * Read once, when an Effect is applied (effects.mjs createEffect): a grant with no moment, but "offer" (rulequery.mjs offeredActions), a Guard, a light.
+ * Read once, when an Effect is applied (effects.mjs createEffect): an Effect or uses of an Action granted, a Guard.
  */
 function idleIssues(r, host, rung = false) {
   const out = [], on = HOST_W[host] ?? "", fromEffect = w => out.push(`${w} from an Effect: put this rule on an Effect the ${on} gives`), when = Array.isArray(r.when) && r.when.length > 0;
-  if (r.ruleType === "grants" && !r.moment && (r.effect || r.action) && r.actionAs !== "offer") {
+  if (r.ruleType === "grants" && !r.moment && (r.effect || (r.action && r.actionAs === "uses"))) {   // v0.1.7: a known Action and a light follow their rule on any host (standing.mjs)
     if (!on) { if (when) out.push("its \"when\" isn't read: the grant is made once, when the Effect is applied"); }
     else if (r.effect) out.push(`with no moment, only an Effect gives an Effect: pick a moment, or write that Effect's rules on this ${on}`);
-    else if (r.actionAs === "uses") fromEffect("Uses of an Action come");
-    else if (HAS_ACTIONS.includes(host)) out.push(`a ${on} gives an Action from its Actions list, not from a rule: add it there`);
-    else fromEffect("An Action comes");
+    else fromEffect("Uses of an Action come");
   }
   if (r.ruleType === "stats" && r.stat === "guard" && on) fromEffect("Guard comes");
-  if (r.ruleType === "senses" && r.light && on) fromEffect("Light comes");
   if (r.ruleType === "coreBehavior" && r.behavior === "exhaustedSleep" && on) fromEffect("This behavior comes");   // data.mjs exhaustedNowOf
   if (r.ruleType === "limits" && (r.cantReactToOrigin || !blank(r.movement)) && on) out.push(`a ${on} has no origin: put this rule on an Effect the ${on} gives`);
   if (r.ruleType === "stats" && r.stat === "defense" && r.countsAs === "setTo") out.push("a Defense can't be set to a number, only raised or lowered: use \"bonus\" or \"increase\"");   // v0.1.5: defense.mjs ruleParts

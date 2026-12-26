@@ -59,7 +59,7 @@ ok("rolls against them count its Cover one level lower", rolls("againstThem", { 
   check("in play: none on a Body or a Mind roll; with Body named, on the Body roll alone", await shown(note({})) === "0,0" && await shown(note({ when: ["roll:attribute:body"] })) === "1,0", [await shown(note({})), await shown(note({ when: ["roll:attribute:body"] }))]);
 }
 isn("a note, not on Body rolls", rolls("theirs", { showsNote: { title: "Mind your step", text: "x" }, when: ["roll:attribute:mind", { not: "roll:attribute:body" }] }));
-isn("extra damage to a target within 2 squares", rolls("theirs", { extraDamage: [{ dice: "1d6", pool: "B", tiers: [1, 2, 3] }], when: [{ atMost: ["target:distance", 2] }] }));
+ok("extra damage to a target within 2 squares", rolls("theirs", { extraDamage: [{ dice: "1d6", pool: "B", tiers: [1, 2, 3] }], when: [{ atMost: ["target:distance", 2] }] }));
 isn("it ignores the range Bane with Actions of 2 AP or more", rolls("theirs", { ignores: { rangeBanes: "all" }, when: [{ atLeast: ["action:ap", 2] }] }));
 console.log("--- 7. a `when` nobody reads, and AP lost from a passive");
 isn("AP lost now, with a when", { ruleType: "actionPoints", how: "losesNow", amount: 1, when: ["self:bloodied"] });
