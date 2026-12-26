@@ -14,7 +14,7 @@ import { actionLineRules, lineState, spendDeCount, effectiveAp, rollChoicesFor, 
 import { sysLine } from "./sysmsg.mjs";
 import { canPayEscalation, raiseEscalation, hasSurge } from "./escalation.mjs";
 import { weaponUse, weaponRanges, rangeEnds, npcBasics } from "./weaponrange.mjs";
-import { rollTraits, saveDcOf, listedDefenses, signatureChoiceKey } from "./rollsource.mjs";
+import { rollTraits, saveDcOf, listedDefenses, signatureChoiceKey, spellMarks } from "./rollsource.mjs";
 import { perceptionOf, perceive, youGain } from "./senses.mjs";
 import { HELPS, helpedAlly, endCore, easeAfterUse } from "./helpally.mjs";
 import { parseArea, actsOnUser, costsR, TWOD12, poolTag, expandAsText, areaButton, areaConfigOf, autoChip } from "./config.mjs";
@@ -934,7 +934,7 @@ export async function useAction(actor, item, opts = {}) {
   const wKey = previewWeapon ? `${previewWeapon.id}${wUse?.thrown && hasProp(previewWeapon, "thrown") && !hasProp(previewWeapon, "ranged") ? ":throw" : ""}` : undefined;   // a far target is thrown at by itself
   // v0.0.916: the traits of this use, by weapon (w, its weaponUse u), so the roll window's columns read each weapon as the roll itself does
   const useTraitsOf = (w, u) => new Set([...it.traits, ...(opts.useOption === "unfailing" ? ["unfailing"] : []), ...(u?.mode ? [u.mode] : []), ...(u?.mode === "ranged" && !u.thrown && hasProp(w, "projectile") ? ["projectile"] : []), ...(u?.mode === "ranged" && !u.thrown && hasProp(w, "firearm") ? ["firearm"] : [])]);   // v0.0.208: with a Firearm weapon, a [Firearm] Action   // a Weapon Action with a Projectile weapon is a [Projectile] Action (v0.0.594: trait keys projectile, firearm; the same words as the weapon properties)
-  const useTraits = useTraitsOf(previewWeapon, wUse);
+  const useTraits = useTraitsOf(previewWeapon, wUse), keptTraits = [...useTraits, ...spellMarks(it.ranks)];   // v0.1.FX (C2): what the card, its damage and its Effects keep of them: the spell's Path and School too
   // v0.0.188: a Weapon Action with a Two-handed weapon also matches "Two-handed weapon" in settings (Heavy Blows); not shown as a trait.
   // v0.0.320 (pack AU part 2): "Attack" in settings = an Action that rolls against another creature (the Elite ladder's 1 Boon on its first attack each round)
   // v0.0.410 (pack F2; book, Setup): with a Setup (its own, or Hallowed Stance's), the Distance and the targets are checked after it: out of range now is a note
@@ -1811,7 +1811,7 @@ export async function useAction(actor, item, opts = {}) {
         ...(data.rd ? { rd: data.rd } : {}),   // v0.0.292 (PACK ROLL-DIALOG): the roll dialog's named sources (on chips only), per creature and shared
         action: {
           self: isSelf,
-          traits: [...useTraits],
+          traits: keptTraits,
           color,
           bonuses,
           held,   // v0.0.710: the once-a-round bonuses chosen after the roll (the card's extra damage buttons)
@@ -1934,7 +1934,7 @@ export async function useAction(actor, item, opts = {}) {
       }
     }
     const auto = version.fx.all.filter(x => x.mode === "auto" && !zoneSkip.has(x.uuid)).map(x => x.uuid);
-    if (auto.length) await applyEffects(auto, isSelf ? [actor.uuid] : targets.map(t => t.uuid), { ...originInfo(actor.uuid), srcName: item.name, escalation: escCost > 0, ...echoRounds(ovData?.echo), ...(src.kind ? { mod: Number(src.mod) || 0 } : {}), cause: { actionName: item.name, ap: version.ap, traits: [...useTraits] } });   // v0.0.742: its context (no Tier)
+    if (auto.length) await applyEffects(auto, isSelf ? [actor.uuid] : targets.map(t => t.uuid), { ...originInfo(actor.uuid), srcName: item.name, escalation: escCost > 0, ...echoRounds(ovData?.echo), ...(src.kind ? { mod: Number(src.mod) || 0 } : {}), cause: { actionName: item.name, ap: version.ap, traits: keptTraits } });   // v0.0.742: its context (no Tier)
     // v0.0.260 (Lucas, Double Shot): the granted uses an applied effect brings are buttons on the card, one per use (freeuse.mjs)
     if (auto.length && cmsg) await attachGrantCard(cmsg, actor, auto);
   }
@@ -2075,7 +2075,7 @@ export async function useAction(actor, item, opts = {}) {
     const autoFor = (t, bon) => [...(t >= 2 ? (version.fx?.all ?? []) : []), ...(ridesOn(t) ? [] : (version.fx?.[`t${t}`] ?? [])), ...(bon ?? []).filter(b => b.fxUuid).map(b => ({ uuid: b.fxUuid, mode: "auto" }))]
       .filter(x => x.mode === "auto").map(x => x.uuid);
     const how0 = { ...originInfo(actor.uuid), ...echoRounds(ovData?.echo), srcName: item.name, escalation: escCost > 0, ...(src.kind ? { mod: Number(src.mod) || 0 } : {}) };   // mod: the Action DC (11 + mod) of what it applies
-    const how = t => ({ ...how0, cause: { actionName: item.name, tier: t, ap: version.ap, traits: [...useTraits] } });   // v0.0.742: its context, the Tier each creature got
+    const how = t => ({ ...how0, cause: { actionName: item.name, tier: t, ap: version.ap, traits: keptTraits } });   // v0.0.742: its context, the Tier each creature got
     // v0.0.748 (Lucas on v0.0.747: "Effects are being placed before Dice so Nice animations finish"): the Effects and conditions a Tier gives
     // wait for the dice, as its squares do (v0.0.728)
     try { await (await import("./rollanim.mjs")).whenRevealed(cmsg?.id); } catch (e) { /* no animation */ }
@@ -2116,7 +2116,7 @@ export async function useAction(actor, item, opts = {}) {
               const rolls = [], comps = [];
               for (const d of dice) comps.push(await C.critComponent(d, rolls));
               const { postCcDamage } = await import("./ccdamage.mjs");
-              await postCcDamage({ actor, title: `${item.name}: Critical`, groups: [{ tier: 3, crit: true, comps, fx: [], riders: [] }], targets: uuids.map(u => ({ uuid: u, name: targets.find(x => x.uuid === u)?.name ?? "", tier: 3, g: 0 })), rolls, originUuid: actor.uuid, strike: !!item.system.traits?.has?.("strike"), traits: [...useTraits], note: "The Critical row's damage." });
+              await postCcDamage({ actor, title: `${item.name}: Critical`, groups: [{ tier: 3, crit: true, comps, fx: [], riders: [] }], targets: uuids.map(u => ({ uuid: u, name: targets.find(x => x.uuid === u)?.name ?? "", tier: 3, g: 0 })), rolls, originUuid: actor.uuid, strike: !!item.system.traits?.has?.("strike"), traits: keptTraits, note: "The Critical row's damage." });
             }
             // v0.0.686 (the audit, B1): Feint's Critical is its row's @Effect (Feinted (Critical)), applied with the row's other chips above
           }

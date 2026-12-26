@@ -6,7 +6,7 @@ import { BASIC_ACTIONS } from "./basic-data.mjs";
 // @Check[body|dc:14|adj:2|boon:1|bane:2|traits:divine]   @Damage[(1d4+1)[body,slash],1d6[mind,holy]]
 // @Save[appeal|dc:13|t1:1d6[mind,holy]|t2:"text"|t3:0]   @Template[emanation|distance:2|targets:enemies|self:no|places:yes]
 import { releaseOptions, regripPrompt } from "./hands.mjs";
-import { saveDcOf, chipTraits } from "./rollsource.mjs";
+import { saveDcOf, chipTraits, spellMarks } from "./rollsource.mjs";
 import { rollSourceFor } from "./hooks.mjs";   // v0.0.874: the DC and Modifier of an always-Signature Action (Combat Hallmark)
 import { coverFromPoint, coverBetween } from "./cover.mjs";
 import { TWOD12, unconsciousDoom, doomStatus, cardVars, cardHead, prettyDamage, poolIcon, dtypeIcon } from "./config.mjs";
@@ -1565,7 +1565,7 @@ export function saveActionCfg(actor, item, version, src) {
     if (x && !/^no effect\.?$/i.test(x)) parts.push(`"${x.replace(/"/g, "'")}"`);
     return parts.join(", ") || "0";
   };
-  return { attr: it.vs && it.vs !== "roll" ? it.vs : "body", dc: saveDcOf(src, actor.system?.attributes), adj: 0, boon: 0, bane: 0, traits: [], tiers: { t1: tier(1), t2: tier(2), t3: tier(3) }, saveAction: true, source: item.name, ap: version.ap ?? null, actorUuid: actor.uuid, diceRule: version.diceRule ?? "", actionTraits: [...(it.traits ?? [])],   /* v0.0.428: Word of Radiance's d8s (saveDamage) */
+  return { attr: it.vs && it.vs !== "roll" ? it.vs : "body", dc: saveDcOf(src, actor.system?.attributes), adj: 0, boon: 0, bane: 0, traits: [], tiers: { t1: tier(1), t2: tier(2), t3: tier(3) }, saveAction: true, source: item.name, ap: version.ap ?? null, actorUuid: actor.uuid, diceRule: version.diceRule ?? "", actionTraits: [...(it.traits ?? []), ...spellMarks(it.ranks)],   /* v0.0.428: Word of Radiance's d8s (saveDamage) */
     // v0.0.334 (Lucas, Rebuke): the Version's Effects by Tier (applied when the damage is applied and lands) and its "After the damage" chain
     fx: Object.fromEntries([1, 2, 3].map(n => [`t${n}`, [...(version.fx?.all ?? []), ...(version.fx?.[`t${n}`] ?? [])].filter(x => x?.uuid && (x.mode ?? "auto") === "auto").map(x => x.uuid)])), after: String(version.after ?? "").trim() };
 }

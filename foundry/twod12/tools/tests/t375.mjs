@@ -100,7 +100,7 @@ console.log("the row: own [Fire, Spell] (6 Fi + 2 Pi)", JSON.stringify(CCD.rowPr
 console.log("wired: the card's state carries the source and its traits:", src("module/ccdamage.mjs").includes("modsOf(actor, { originUuid: s.originUuid ?? \"\", traits: s.traits ?? [] })"),
   "| the effects it gives keep them:", src("module/ccdamage.mjs").includes("traits: [...(s.traits ?? [])] }") && src("module/effects.mjs").includes("cause: causeFrom(origin)"),
   "| a Lingering's own damage reads them:", src("module/conditions.mjs").includes('traits: e.getFlag?.("twod12", "cause")?.traits ?? []'),
-  "| a Zone's Hazardous Terrain reads the placing Action's:", src("module/areafx.mjs").includes("traits: area.zone?.cause?.traits ?? []") && src("module/template.mjs").includes("traits: [...(srcItem?.system?.traits ?? [])] }"));
+  "| a Zone's Hazardous Terrain reads the placing Action's:", src("module/areafx.mjs").includes("traits: area.zone?.cause?.traits ?? []") && src("module/template.mjs").includes("traits: [...(srcItem?.system?.traits ?? []), ...spellMarks(srcItem?.system?.ranks)] }"));
 
 console.log("--- 6. the editor: fxsheet.mjs renders and saves both");
 const tab = (rules, line = "") => FS.fxTabHtml({ host: "feature", name: "Kindling", rules, ends: {}, sel: rules[0].id, line, names: {}, items: { "Item.heat": { name: "Heat", type: "effect" } } });

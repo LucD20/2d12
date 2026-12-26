@@ -120,10 +120,9 @@ export function moreRecipes2(h) {
   async function placeZone(ctx, effectItem, originKey, cells, action = null) {
     const { zoneFromItem } = await import("./zone.mjs");
     const { shapesForCells } = await import("./regionshape.mjs");
-    const { parseSpellRanks } = await import("./config.mjs");
+    const { spellMarks } = await import("./rollsource.mjs");
     const origin = ctx.tokens.get(originKey), oa = ctx.actors.get(originKey);
-    const traits = [...(action?.system?.traits ?? [])];
-    if (action?.system?.ranks) { const r = parseSpellRanks(action.system.ranks); traits.push(...r.paths.map(p => `__path:${p}`), ...r.schools.map(s => `__school:${s}`)); }
+    const traits = [...(action?.system?.traits ?? []), ...spellMarks(action?.system?.ranks)];
     const zone = { ...zoneFromItem(effectItem), cells: cells.map(c => `${c.i},${c.j}`), originUuid: oa?.uuid ?? "", originDisposition: Number(origin?.disposition ?? 1),
       cause: { originUuid: oa?.uuid ?? "", actionName: action?.name ?? "", ap: null, traits }, srcName: action?.name ?? "" };
     const shapes = shapesForCells(cells, (i, j) => canvas.grid.getTopLeftPoint({ i, j }), canvas.grid.size);

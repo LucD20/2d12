@@ -61,18 +61,20 @@ export function signatureInstead(s, it, choice) {
 /** The lowest Tier on which the Attribute is added to the damage (Infinity: never). Old cards and callers pass isWeapon. */
 export const attrFromTier = ctx => (ctx?.attrMode === "all" ? 1 : ctx?.attrMode === "t2" ? 2 : ctx?.attrMode === "none" ? Infinity : (ctx?.isWeapon ? 2 : Infinity));
 
+/** v0.1.FX: a spell's Path and School as marks beside its traits ("__path:Fire", "__school:Evocation"), from its ranks ("Fire 1 • Evocation 1"). The traits
+ *  kept for later (a card's flag, its damage, an Effect's cause, a Save's Action) carry them, so a rule about a Path reads them there too (Unburnt). */
+export function spellMarks(ranks = "") {
+  if (!ranks) return [];
+  const { paths, schools } = parseSpellRanks(ranks);
+  return [...paths.map(p => `__path:${p}`), ...schools.map(s => `__school:${s}`)];
+}
 /** The traits effects see for a roll: the Action's traits, the Attribute it rolls ("Body Rolls": Checks, Saves and Attribute Actions; pack MOD: not a Weapon,
  *  Power or Signature roll, which has no attrKey), and what kind of roll it is. */
 export const nameKey = name => `__name:${String(name ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`;
 export function rollTraits(useTraits, src, name = "", ranks = "") {
   const out = new Set([...useTraits, "__action"]);
   if (name) out.add(nameKey(name));   // effects can ask for an Action by name ("your next Smite")
-  const rk = ranks || src?.ranks || "";
-  if (rk) {
-    const { paths, schools } = parseSpellRanks(rk);
-    for (const p of paths) out.add(`__path:${p}`);
-    for (const sc of schools) out.add(`__school:${sc}`);
-  }
+  for (const m of spellMarks(ranks || src?.ranks || "")) out.add(m);
   if (src?.attrKey) out.add(src.attrKey);
   if (src?.kind === "attribute") out.add(src.check ? "__check" : "__attr");
   if (src?.skill) out.add(`__skill:${src.skill}`);   // v0.0.792: roll:skill (Stiff's Bane on Athletics)

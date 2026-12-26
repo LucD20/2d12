@@ -1,0 +1,21 @@
+--- Blood Bloom, a Save Action
+ok   her own: Kaela is immune to its Fire damage
+  her row's marks: immune N
+ok   another caster's: Kaela is not immune
+  her row's marks: none
+--- Fire Bolt, a roll
+ok   her own: Kaela is immune to its Fire damage
+ok   another caster's: Kaela is not immune
+--- the Lingering a spell leaves, at the end of her turn; and a weapon's Fire
+ok   her own Fire spell's: immune
+ok   the Effect knows the Path and the School it came from
+ok   another caster's: not immune
+ok   her own Fire Strike's, that is no spell: not immune
+ok   her own Water spell's: not immune
+--- rolls against a Save Action, by its Path
+ok   a Boon on Fire spells against them is a Bane on their Save against Blood Bloom
+ok   and not against a Save Action of no Path
+ok   actions.mjs: the card, its Effects (with no Tier, by Tier) and its Critical row's damage keep them
+--- nothing prints the marks
+ok   the cards' HTML and the traits' words
+VERDICT auto-pass (13 ok, 0 failed, 0 for Lucas's eyes)

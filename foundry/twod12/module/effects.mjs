@@ -161,7 +161,7 @@ const kOf = (byValue, e) => (byValue ? effectValue(e) : 1);
  */
 export function saveTurnAround(saver, user, actionTraits = []) {
   if (!saver) return [];
-  const traits = new Set([...(actionTraits ?? [])].filter(t => !String(t).startsWith("__")));
+  const traits = new Set([...(actionTraits ?? [])].filter(t => !/^__(?!path:|school:)/.test(String(t))));
   const f = againstFacts(saver, user ?? null, traits);
   const out = [];
   for (const { rule: r, effect: e, index: i } of rulesOfType(saver, "rolls", { target: user ?? null })) {
