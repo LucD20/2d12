@@ -1,0 +1,18 @@
+--- an Aura that switches itself off: its row asks about its origin
+ok   given twice to each of the two, then left off: [4,4]
+ok   the GM is told once for each creature: [2,true]
+--- an Aura that switches itself off: the Aura asks about its bearer
+ok   given twice to each of the two, then left off: [4,4]
+ok   the GM is told once for each creature: [2,true]
+--- an Aura that works is never held back
+ok   given once, and it stays: [2,0,true]
+ok   a creature that walks out and in five times gets it each time: [7,5,true,0]
+--- the same for a Zone
+ok   given twice to each, then left off: [4,4,2]
+all ok
+twod12 | Lab Gift is given and taken away in turn: its area's row reads something the Effect changes; left off
+twod12 | Lab Gift is given and taken away in turn: its area's row reads something the Effect changes; left off
+twod12 | Lab Gift is given and taken away in turn: its area's row reads something the Effect changes; left off
+twod12 | Lab Gift is given and taken away in turn: its area's row reads something the Effect changes; left off
+twod12 | Lab Gift is given and taken away in turn: its area's row reads something the Effect changes; left off
+twod12 | Lab Gift is given and taken away in turn: its area's row reads something the Effect changes; left off

@@ -4,7 +4,7 @@
 // the creatures inside get the Effect (flag zoneFrom), lose it when they leave or the area ends; the region's rounds count down like an effect's.
 import { tokenCells } from "./template.mjs";
 import { TWOD12, costsR } from "./config.mjs";
-import { logOnlyChange, deleteEffects } from "./util.mjs";
+import { logOnlyChange, deleteEffects, givesInTurn, outOfReach } from "./util.mjs";
 import { normZone, normEnds, rowReaches, rowTargetTerms, givesFor } from "./fxrules.mjs";
 import { areaTargetFits } from "./rulequery.mjs";
 const F = "twod12";
@@ -131,9 +131,11 @@ export async function refreshZones() {
       const have = actor.effects.filter(e => e.getFlag(F, "zoneFrom"));
       const stale = have.filter(e => !still.has(e.getFlag(F, "zoneFrom"))).map(e => e.id);
       if (stale.length) { console.log(`twod12 | zones: ${actor.name} leaves ${stale.length} zone effect(s)`); await deleteEffects(actor, stale); }
+      outOfReach(actor.uuid, still);
       for (const [k, w] of mine) {
         if (have.some(e => e.getFlag(F, "zoneFrom") === k)) continue;
         let item = null; try { item = await fromUuid(w.rule.fxUuid); } catch (e) { item = null; }
+        if (item && givesInTurn(actor.uuid, k, item.name, `${t.doc.x},${t.doc.y}`)) continue;
         if (item) { console.log(`twod12 | zones: ${actor.name} gains ${item.name} (${w.zone.name})`); await createEffect(actor, item, { ...originInfo(w.zone.originUuid || actor.uuid), ...(w.zone.cause ? { cause: w.zone.cause } : {}) }, null, { zoneFrom: k }); }   // v0.0.742: the placing Action's cause
       }
     }

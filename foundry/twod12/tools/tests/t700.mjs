@@ -32,9 +32,9 @@ for (const [label, first, second] of [["the Glow first", 1, 0], ["the Torch firs
   say("the brighter one comes second", [dim, now(), t.light.color], [[1, 2], [4, 8], "#ff8800"]);
 }
 
-console.log("--- 2. the brightest: the most Bright squares, then the farthest");
+console.log("--- 2. the brightest: the most Bright squares, and Dim as far as any of them reaches");
 const L = (bright, dim) => ({ bright, dim });
-say("4/0 and 1/9", E.brightestLight([L(1, 9), L(4, 0)]), L(4, 0));
+say("4/0 and 1/9: squares 5 to 10 stay Dim", E.brightestLight([L(1, 9), L(4, 0)]), L(4, 6));
 say("1/1 and 1/6", E.brightestLight([L(1, 1), L(1, 6)]), L(1, 6));
 say("0/2 alone; 0/0; none", [E.brightestLight([L(0, 2)]), E.brightestLight([L(0, 0)]), E.brightestLight([])], [L(0, 2), null, null]);
 { const { a, now } = creature(); await put(a, GLOW, { origin: a }); await put(a, HAZE, { origin: a }); say("Glow 1/1 and Haze 1/6 on one creature", now(), [1, 7]); }

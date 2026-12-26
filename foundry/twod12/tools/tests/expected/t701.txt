@@ -9,4 +9,5 @@ ok   a GM is, and doesn't answer in 5 seconds: {"left":3,"there":true,"order":[]
 ok   0 AP left: it stays: [0,true,"Durgan (level 1) has 0 AP: ending it costs 1."]
 --- 3. the GM's client answers only for a Zone that says somebody can end it
 ok   a Zone with no 'End it': true
+ok   a document with the flag that is no Region: true
 all ok

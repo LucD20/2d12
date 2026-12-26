@@ -4,8 +4,8 @@ ok   its own light is back, whole, and no longer kept: ["#112233",null]
 ok   Torch 4/4, then Glow 1/1; the Torch first: [[4,8],[4,8],[1,2],[0,1]]
 ok   its own light is back, whole, and no longer kept: ["#112233",null]
 ok   the brighter one comes second: [[1,2],[4,8],"#ff8800"]
---- 2. the brightest: the most Bright squares, then the farthest
-ok   4/0 and 1/9: {"bright":4,"dim":0}
+--- 2. the brightest: the most Bright squares, and Dim as far as any of them reaches
+ok   4/0 and 1/9: squares 5 to 10 stay Dim: {"bright":4,"dim":6}
 ok   1/1 and 1/6: {"bright":1,"dim":6}
 ok   0/2 alone; 0/0; none: [{"bright":0,"dim":2},null,null]
 ok   Glow 1/1 and Haze 1/6 on one creature: [1,7]

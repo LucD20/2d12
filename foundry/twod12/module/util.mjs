@@ -192,3 +192,25 @@ export const WASHES = ["atwill", "turn", "round", "encounter", "daily", "reactio
   "air", "astral", "death", "earth", "fire", "nature", "veil", "water"];
 /** Pure: the class of a heading's wash, with its space (" wh-round"); "" for what has no hue. */
 export const wash = key => (WASHES.includes(key) ? ` wh-${key}` : "");
+
+/**
+ * v0.1.FX (the Effects review): an Aura or a Zone whose row reads what its own Effect changes ("while its origin has no Fire Resistance", giving its
+ * origin Fire Resistance; the same through two Auras) would give it and take it at every refresh, for ever. givesInTurn: true when this give is the
+ * third of one Effect to one creature within 3 seconds with nothing moved (where: the places of the creature and of the area): it is left off, the GM
+ * told once. outOfReach: a creature no such row reaches now (keys: the rows that do) may be given it again.
+ */
+const givenAt = new Map(), leftOff = new Set();
+export function givesInTurn(actorUuid, key, name = "", where = "") {
+  const k = `${actorUuid}|${key}`, now = Date.now();
+  if (leftOff.has(k)) return true;
+  const was = givenAt.get(k), times = (was?.where === where ? was.times : []).filter(t => now - t < 3000);
+  times.push(now); givenAt.set(k, { where, times });
+  if (times.length < 3) return false;
+  leftOff.add(k);
+  console.warn(`twod12 | ${name || "an Effect"} is given and taken away in turn: its area's row reads something the Effect changes; left off`);
+  globalThis.ui?.notifications?.warn?.(`${name || "An Effect"} is given and taken away in turn: its area's row reads something the Effect changes. It is left off.`);
+  return true;
+}
+export function outOfReach(actorUuid, keys) {
+  for (const k of [...leftOff]) if (k.startsWith(`${actorUuid}|`) && !keys.has(k.slice(actorUuid.length + 1))) { leftOff.delete(k); givenAt.delete(k); }
+}

@@ -22,7 +22,7 @@ let nr = 0, order = [];
 /** A Zone Durgan can end for 1 AP; may: what Foundry answers when a player deletes it. */
 function zone({ may, ends = { someoneEndsIt: { who: "origin", ap: 1 } } }) {
   const id = `z${++nr}`, uuid = `Scene.kitScene.Region.${id}`;
-  const r = { id, uuid, name: "Lab Fog", flags: { [F]: { zone: { name: "Lab Fog", inside: [], cells: ["0,0"], originUuid: du.uuid, ends } } }, getFlag(s, k) { return this.flags[s]?.[k]; },
+  const r = { id, uuid, documentName: "Region", name: "Lab Fog", flags: { [F]: { zone: { name: "Lab Fog", inside: [], cells: ["0,0"], originUuid: du.uuid, ends } } }, getFlag(s, k) { return this.flags[s]?.[k]; },
     canUserModify: u => u.isGM || may, async delete() { if (!game.user.isGM && may !== true) throw new Error("User Player lacks permission to delete Region"); order.push("gone"); K.scene.regions.delete(id); K.world.byUuid.delete(uuid); Hooks.callAll("deleteRegion", r, {}, game.user.id); } };
   K.scene.regions.set(id, r); K.world.byUuid.set(uuid, r); return r;
 }
@@ -44,4 +44,6 @@ gmIsThere = true;
 
 console.log("--- 3. the GM's client answers only for a Zone that says somebody can end it");
 { const other = zone({ may: false, ends: {} }); game.user = player; game.socket.emit("system.twod12", { type: "deleteRegion", regionUuid: other.uuid }); await pause(60); say("a Zone with no 'End it'", K.scene.regions.has(other.id), true); }
+// Reviewer A: the flag alone isn't enough, a player can write it on anything they own
+{ const fake = zone({ may: false }); fake.documentName = "Item"; game.user = player; game.socket.emit("system.twod12", { type: "deleteRegion", regionUuid: fake.uuid }); await pause(60); say("a document with the flag that is no Region", K.scene.regions.has(fake.id), true); }
 done();

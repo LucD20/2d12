@@ -5,7 +5,7 @@
 import { insideFor, givesFor, rowTargetTerms } from "./fxrules.mjs";
 import { homePos } from "./lean.mjs";
 import { TWOD12 } from "./config.mjs";
-import { perFrame, logOnlyChange, deleteEffects } from "./util.mjs";
+import { perFrame, logOnlyChange, deleteEffects, givesInTurn, outOfReach } from "./util.mjs";
 import { tokenDistance } from "./light.mjs";
 import { sameLevel } from "./levels.mjs";
 import { rulesOfType, flagOf, numberOf, areaTargetFits } from "./rulequery.mjs";
@@ -98,9 +98,11 @@ export async function refreshAuras() {
       const have = actor.effects.filter(e => e.getFlag(F, "auraFrom"));
       const stale = have.filter(e => !still.has(e.getFlag(F, "auraFrom"))).map(e => e.id);
       if (stale.length) await deleteEffects(actor, stale);
+      outOfReach(actor.uuid, still);
       for (const [key, src] of mine) {
         if (have.some(e => e.getFlag(F, "auraFrom") === key)) continue;
         const item = await itemOf(src.aura.fxUuid);
+        if (item && givesInTurn(actor.uuid, key, item.name, [t, src.token].map(x => `${x.document?.x},${x.document?.y}`).join("|"))) continue;
         if (item) await createEffect(actor, item, { ...originInfo(src.token.actor.uuid), ...(src.aura.cause ? { cause: src.aura.cause } : {}) }, null, { auraFrom: key });   // v0.1.FX: with what gave the Aura, as a Zone's
       }
     }

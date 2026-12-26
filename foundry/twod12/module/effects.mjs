@@ -372,9 +372,16 @@ export function resolveModifiers(actor, ids, extra = []) {
 export const lightRadius = (n, half = 0.5) => (Number(n) > 0 ? Number(n) + half : 0);
 
 const lightRuleOf = rules => (rules ?? []).find(r => r.ruleType === "senses" && r.light)?.light ?? null;
-/** Pure: the brightest of several lights ({ bright, dim }, dim the squares past the bright ones); null for none. The book, Chapter 3, Light: "Light never makes a square darker: where several lights reach, use the brightest one." */
-export const brightestLight = lights => [...(lights ?? [])].filter(l => Number(l?.bright) > 0 || Number(l?.dim) > 0)
-  .sort((a, b) => (Number(b.bright) || 0) - (Number(a.bright) || 0) || (Number(b.dim) || 0) - (Number(a.dim) || 0))[0] ?? null;
+/**
+ * Pure: several lights ({ bright, dim }, dim the squares past the bright ones) as the one a token can shed; null for none. The book, Chapter 3, Light:
+ * "Light never makes a square darker: where several lights reach, use the brightest one.": the most Bright, its Dim out to the farthest reach of any.
+ */
+export function brightestLight(lights) {
+  const on = [...(lights ?? [])].filter(l => Number(l?.bright) > 0 || Number(l?.dim) > 0), bright = l => Number(l.bright) || 0, reach = l => bright(l) + (Number(l.dim) || 0);
+  if (!on.length) return null;
+  const best = on.sort((a, b) => bright(b) - bright(a) || reach(b) - reach(a))[0];
+  return { ...best, dim: Math.max(...on.map(reach)) - bright(best) };
+}
 const lightRuns = new Map();
 /**
  * v0.1.FX (the Effects review): a creature's tokens show the brightest light its Effects shed now, or their own again when none does. The token's own
