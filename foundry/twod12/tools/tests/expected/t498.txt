@@ -31,7 +31,7 @@ ok   Slowed 3 + Slowed 1: slowed 3 quickened 0 | doom "" bodyCheck false mindSav
 ok   Unconscious + Dying: slowed 0 quickened 0 | doom "Unconscious" bodyCheck false mindSave true lead true | blind false collide pass heldDc 13 | bb []
 ok   Grabbed + Immobilized: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 15 | bb []
 ok   Prone + Leaning: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide pass heldDc 13 | bb [field,field,field]
-ok   the same creatures as frozen
+ok   the same creatures as frozen, and the Conditions made since
 --- 2. each status check dropped is answered by the Condition's rule
 ok   Blinded: limit allTerrainDifficult, sense sight cantSee
 ok   Squeezing: limit allTerrainDifficult, Doomed on every Roll

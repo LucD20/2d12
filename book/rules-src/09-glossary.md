@@ -23,12 +23,13 @@
 | [[At-will\|**At-will**]] | A Frequency: any number of uses, 1 Bane for each use after the first in a turn; an At-will [Strike] used again in a turn is Doomed instead (At-will [Strike] Actions share one count). |
 | [[Rolls\|**Attribute Action**]] | An Action that rolls the Attribute Modifier named by its Body, Mind, Appeal or Instinct trait (not an Arms, Power or Signature roll), with its Stage increases. |
 | [[Attribute DCs\|**Attribute DC**]] | 11 + an Attribute with its Stage increases, named by it: Body DC, Mind DC, Appeal DC, Instinct DC. What an Attribute Action rolls against, and the DC of a Save set by an Attribute. |
+| [[Auditory\|**Auditory**]] | A trait: the Action works by being heard. It can't target or affect a creature that can't hear you. |
 | [[Areas\|**Aura**]] | An area that follows its origin, written like Aura 2. You gain its effect when you enter it. |
 | [[Boons and Banes\|**Bane, Boon**]] | Subtract or add 1 to a roll; they cancel each other. Named ones count up to 2 of each name; after cancelling, at most 4 count. They never make a roll Favored or Doomed. |
 | [[Basic Attack\|**Basic Attack**]] | The Basic Action every PC has: a Strike with the weapon you wield ([V] 1d4! / 1[W] + [Mod] / 1[W] + 1[D] + [Mod]; Critical: [V] 1d10!). Your class adds a line to it; an NPC has its own Basic attacks. |
 | [[Barehanded\|**Barehanded**]] | A weapon property: it can't be disarmed and uses no hand, but needs a free hand. |
 | [[An NPC's Basic attacks\|**Basic attack**]] | An NPC's own attack: 1 AP, At-will. Every NPC has two by default (a melee and a ranged one, or one against each Defense), sharing one At-will count; its Tier 1 deals nothing unless its card says so. |
-| [[Blinded\|**Blinded**]] | You can't see: heard creatures are Hidden to you; your Rolls are Doomed, except Saves and [Unsighted] Actions; the Saves against your [Save] Actions are Favored. |
+| [[Blinded\|**Blinded**]] | You can't see: heard creatures are Hidden to you; your Rolls are Doomed, except Saves and [Unsighted] Actions; the Saves against your [Save] Actions are Favored. [Visual] Actions can't target or affect you. |
 | [[Bloodied\|**Bloodied, Strained**]] | You have Vigor damage at least equal to your Vigor (Bloodied), or Resolve damage at least equal to your Resolve (Strained). Bloodied: Steadiness −1, and any creature can pass through your space (Difficult Terrain for it; it can't end there). Strained: Speed −1 (minimum 1). Actions and features use them too. |
 | [[Body, Mind, Appeal and Instinct\|**[Body] Action, [Mind] Action**]] | An Action with the Body or the Mind trait, even when it rolls another Attribute Modifier. |
 | [[Buffs\|**Buff**]] | An effect that modifies another Action, such as the 2 Boons that Feint's Tier 3 gives your next [Strike] Action against its target. |
@@ -55,6 +56,7 @@
 | [[Dazed\|**Dazed**]] | A condition with a value: you lose that many AP right away; the rest, if any, from the AP you regain next. |
 | [[Escalation die\|**dE**]] | The Escalation die: twice your Escalation's sides, at least a d4 (d4, d4, d6, d8, d10, d12 at Escalation 1 to 6); it never explodes. |
 | [[Deadly Hazards\|**Deadly Hazard**]] | A hazard that kills Minor enemies at once and leaves anyone else Imperiled. |
+| [[Deafened\|**Deafened**]] | You can't hear: a creature you can't see is Unsensed to you, unless another sense perceives it; [Auditory] Actions can't target or affect you; your [Incanted] Actions take 1 Bane. |
 | [[Buffs\|**Debuff**]] | A Buff that harms the Action it modifies. |
 | [[Defenses\|**Defense**]] | Armor Defense (11 + Defense points + items + bonuses − penalties), Ward Defense (12 + Defense points + Ward value + items + bonuses − penalties), or an Attribute DC (11 + the Attribute with its Stage increases). "+1 Defense" raises all of them. |
 | [[Defense Points\|**Defense points**]] | Points your class and your Stages give; each raises your Armor Defense or your Ward Defense by 1, or your Vigor or your Resolve by 4 (more from Stage 1). |
@@ -166,7 +168,7 @@
 | [[Overreach\|**Overreach**]] | A line on some spells: something more, once a casting, for the price it writes (usually Nonlethal Resolve damage that nothing reduces). |
 | [[Paths\|**Path**]] | What a spell's magic is made of (Fire, Air, Water, Earth, Astral, Death, Nature, Veil): a trait on every spell, with a rank you need. |
 | [[Areas\|**Point of Origin**]] | The place an area spreads from: an Emanation's target, your square for a Line (or the square you choose when it has a Distance), a Burst's corner, your square for a Cone. Line of Effect and Cover for the area are checked from it. |
-| [[Point Out\|**Point Out**]] | A Basic Action (At-will, 1 AP): an ally (Tier 2) or every ally within 10 squares (Tier 3) perceives a creature you perceive 1 step better. |
+| [[Point Out\|**Point Out**]] | A Basic Action (At-will, 1 AP): an ally (Tier 2) or every ally within 10 squares (Tier 3) perceives a creature you perceive 1 step better, if it can see you or hear you, as you choose. |
 | [[Arms, Power and Signature Modifiers\|**Power Modifier**]] | One of your class's two Modifier values (+2 or +1 at level 1; it grows at Stages 1 and 3). [Power] Actions roll it. |
 | [[Rolls\|**Power roll**]] | An Action with the Power trait and not the Signature or Save trait. It rolls your Power Modifier. |
 | [[Pressed\|**Pressed**]] | A condition with a value: your [Strike] Actions take that many Banes (Pressure) (at most 2 count). |
@@ -280,6 +282,7 @@
 | [[Defenses\|**Vs.**]] | What an Action rolls against: a Defense (Armor Defense, Ward Defense), an Attribute DC of the target ("Body vs. Body DC") or a set DC. |
 | [[Forced Movement and Height\|**Vertical**]] | Before a Forced Movement ("Vertical Pushed 2"): it can move the creature up or down as well. Without it, Forced Movement and Reposition move a creature along what it stands on, measured on the map. |
 | [[Vicious\|**Vicious**]] | A weapon property: on a Critical, a Strike with the weapon adds 1[D]. |
+| [[Visual\|**Visual**]] | A trait: the Action works by being seen. It can't target or affect a creature that can't see you, or one you are Hidden or Unsensed to. |
 | [[Vulnerable\|**Vulnerable**]] | A condition with a value: Actions against you gain that many Boons. Rouse (2 AP) can lower or end it. |
 | [[Defenses\|**Ward**]] | Ward Defense (WD): 12 + Defense points in it + Ward value + other items + bonuses − penalties. The Defense a [Power] Action usually attacks. |
 | [[Resistance, Weakness and Immunity\|**Weakness**]] | Weakness (subtype) N: each Action's damage of that subtype, both pools together, is increased by N once. |

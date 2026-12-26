@@ -22,7 +22,7 @@ createEffect uses it: true | Fading without a value is 1 round: true
 the button reads (Fading): true | applies { type: fading, rounds: its value }: true
 --- 4. Demoralize
 Tier 1: No effect. | Tier 2: @Condition[vulnerable|value:1|rounds:1] | Tier 3: @Condition[vulnerable|value:2|fading] | automation: gold
-the book's card: ["No effect.","Vulnerable 1 (1 round).","Vulnerable 2 (Fading)."] | once per target (Special): After you use Demoralize on a creature, whatever the Tier, you can't use it on that creature again this encounter.
+the book's card: ["No effect.","Vulnerable 1 (1 round).","Vulnerable 2 (Fading)."] | once per target (Special): Before you roll, choose how you do it: with a look or a gesture, this Action gains @Book[Visual]{Visual}; with your voice or another noise, it gains @Book[Auditory]{Auditory}. After you use Demoralize on a creature, whatever the Tier, you can't use it on that creature again this encounter.
 the immunity kept: warned: true | marked: true
 --- 5. The token HUD's range to the target (Chapter 3: adjacent is 1, even diagonally)
 adjacent: 1 | diagonal: 1 | two away: 2 | two diagonals: 3 | a Large orc to the left, adjacent: 1

@@ -837,6 +837,24 @@
    "name": "Watch: Kaela",
    "items": [
     {
+     "id": "n1004-deafened-look",
+     "v": "v0.1.4",
+     "title": "Deafened's ear, and its Bane in the roll window",
+     "steps": [
+      {
+       "do": "Give **Kaela (level 1)** Deafened from the condition window.",
+       "expect": "A crossed-out ear on her token and her sheet, easy to tell from Blinded's eye."
+      },
+      {
+       "do": "Use Fire Bolt.",
+       "expect": "Deafened's 1 Bane has its own line; a Basic Attack has none."
+      }
+     ],
+     "do": "Give **Kaela (level 1)** Deafened from the condition window. Use Fire Bolt.",
+     "expect": "A crossed-out ear on her token and her sheet, easy to tell from Blinded's eye. Deafened's 1 Bane has its own line; a Basic Attack has none.",
+     "rev": 1
+    },
+    {
      "id": "n931-area-air",
      "v": "v0.0.931",
      "title": "A lasting area in the air, and one around a flyer",

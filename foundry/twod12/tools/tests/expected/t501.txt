@@ -1,6 +1,6 @@
 --- lists
-corpus: 232 hosts and shapes, 294 rules, 68 endings, 14 row sets, 0 Reactions | 26 roll contexts | 44867 answers, 179 distinct
-shipped: 125 hosts with 180 rules; 79 ending parts on 57 hosts; 13 rows on 9 Zones
+corpus: 233 hosts and shapes, 295 rules, 68 endings, 14 row sets, 0 Reactions | 26 roll contexts | 45390 answers, 181 distinct
+shipped: 126 hosts with 181 rules; 79 ending parts on 57 hosts; 13 rows on 9 Zones
 --- parity with v0.0.744's readers (frozen)
 --   gateWhyNot: the old matcher is gone; its frozen answers are asked again in the new shapes (t504)
 --   gateClause: replaced by the words table (t506; 4.6 row 9)
@@ -41,10 +41,14 @@ ok   effectiveAp: 38 keys x 12 contexts answer as frozen
   modifierList: 4.6 row 8: a rule aimed at a creature the roll isn't against (Feint (Boon) with another target) shows an n/a chip with its reason
   modifierList: 4.6 row 9 (decision 8c, v0.0.749; v0.0.750: the chip's predicate too): the n/a reasons, the predicates and the sentences are the `when`'s words (t506)
   modifierList: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule
+  modifierList: v0.1.4 (the book, Chapter 8): a new Condition
   modifierList:against: 4.6 row 8 (decision 8b): a rule whose `when` doesn't hold shows an n/a chip with its reason (the old list left out what its origin, its mark or its move state ruled out: Provoked with no target, Mark Quarry, Shifting Aim)
   modifierList:against: 4.6 row 9 (decision 8c, v0.0.749; v0.0.750: the chip's predicate too): the n/a reasons, the predicates and the sentences are the `when`'s words (t506)
   modifierList:against: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule
+  modifierList:against: v0.1.4 (the book, Chapter 8): a new Condition
   offersOf: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule
   offersOf: v0.0.936 (the book's class pages): the card is Through the Press now
+  offersOf: v0.1.4 (the book, Chapter 8): a new Condition
   saveRowMods: 4.6 row 7 (decision 5b): the Save's row reads the saver's "rolls against them" rules turned around (Vulnerable from its rule, no longer its status): the same numbers, the entry is the rule's
+  saveRowMods: v0.1.4 (the book, Chapter 8): a new Condition
 all ok

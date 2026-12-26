@@ -6,6 +6,17 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n1004-deafened · v0.1.4 · Deafened, [Auditory] and [Visual]
+Setup: **Kaela (level 1)**, **Tirza (level 1)** and an **Orc Warrior** 3 squares away.
+Do: Deafen Kaela, then use Fire Bolt, a Basic Attack and Demoralize on the orc; then Fire Bolt with Subtle (I).
+Expect: 1 Bane on Fire Bolt, on its own line. None on the others, nor on her own Saves and Checks.
+Do: Deafen Tirza and use Hexing Stare.
+Expect: The orc's Save has 1 Boon.
+Do: Read the cards.
+Expect: Needling Word, Heckle, Rouse, Jeer, Howl, Roar and Word of Ash are [Auditory]; Feint is [Visual]; Hexing Stare is neither. Demoralize and Point Out say how each trait is gained.
+Do: Set the orc's Hearing to 0.
+Expect: It no longer hears Tirza.
+
 ### n1001-grabbed · v0.1.2 · Grabbed: out of Reach, the holder's own moves, Drag
 Setup: **Durgan (level 1)** beside an **Orc Warrior** he has Grabbed, in a combat.
 Do: Shove the orc out of his Reach, or walk him away without Drag.

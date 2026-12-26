@@ -78,7 +78,8 @@ const MEANT = { "Squeezing + Imperiled": s => s.replace('doom "Squeezing"', 'doo
   // v0.0.815: Blinded Dooms every Roll but Saves and [Unsighted] Actions (one rolls rule, read by the rule engine, not by doomStatus)
   "Blinded": s => s.replace("bb [-]", "bb []") };
 for (const [n, want] of Object.entries(frozen)) check(`${n}: ${now[n]}`, (MEANT[n] ? MEANT[n](now[n] ?? "") : now[n]) === want, want);
-check("the same creatures as frozen", Object.keys(now).length === Object.keys(frozen).length);
+const NEW = ["Deafened"];   // v0.1.4: a Condition made after the freeze: it never had an old reader
+check("the same creatures as frozen, and the Conditions made since", Object.keys(now).filter(n => !NEW.includes(n)).length === Object.keys(frozen).length && NEW.every(n => n in now && !(n in frozen)));
 
 console.log("--- 2. each status check dropped is answered by the Condition's rule");
 const limit = (a, k) => RQ.rulesOfType(a, "limits").some(x => x.rule[k]);

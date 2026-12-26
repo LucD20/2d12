@@ -5,7 +5,7 @@ kind ""              -> Trigger: A creature within 3 squares leaves a square dur
 kind undefined       -> Trigger: A creature within 3 squares leaves a square during a Move Action
 no trigger, no line: false
 --- the Fear trait
-in the trait list: Fear | sorted among the others: Appeal, Archer, Area, Arms, Body, Chain, Divine | help: No rules of its own: other features refer to it.
+in the trait list: Fear | sorted among the others: Appeal, Archer, Area, Arms, Auditory, Body, Chain | help: No rules of its own: other features refer to it.
 --- the fields and the sheets
 reaction kind (data): true | Tags (data): true | Empowered as a switch (a rolls rule's part, v0.1.3; Enfeebled is gone): true
 reaction kind select (item sheet): true | no number field for Empowered (v0.1.3): true | no old checkbox: true

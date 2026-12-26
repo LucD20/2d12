@@ -371,6 +371,12 @@ Expect: The Guard line is easy to find in the report.
 
 ## Watch: Kaela
 
+### n1004-deafened-look · v0.1.4 · Deafened's ear, and its Bane in the roll window
+Do: Give **Kaela (level 1)** Deafened from the condition window.
+Expect: A crossed-out ear on her token and her sheet, easy to tell from Blinded's eye.
+Do: Use Fire Bolt.
+Expect: Deafened's 1 Bane has its own line; a Basic Attack has none.
+
 ### n931-area-air · v0.0.931 · A lasting area in the air, and one around a flyer
 Do: With **Kaela (level 1)** place Burning Ground 1 square up.
 Expect: The fire covers its 4 squares.

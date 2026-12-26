@@ -11,6 +11,10 @@ These Actions have an Area: they affect every creature in it and ignore Senses (
 
 These Actions roll your **Arms Modifier** (see [[Arms, Power and Signature Modifiers]]): a blow, a shot, a throw, a grip, whatever the creature uses to do it. Arms says which Modifier the Action rolls; whether it needs a weapon is the [[Weapon]] trait's.
 
+### Auditory
+
+An [Auditory] Action works by being heard. It can't target or affect a creature that can't hear you, such as one that is [[Deafened]] or [[Unconscious]] (see [[Senses|Hearing]]). It still needs [[Line of Effect]], unless the Action says otherwise.
+
 ### Body, Mind, Appeal and Instinct
 
 An Action with one of these traits rolls that Attribute Modifier. A [Body] Action rolls Body, and so on. Some effects care about them, for example "your [Body] Actions gain 1 Boon".
@@ -108,6 +112,10 @@ When the roll of an Unfailing Action gets a Tier 1, that use doesn't count towar
 ### Unsighted
 
 An Unsighted Action doesn't need sight: while you are [[Blinded]], its Rolls aren't Doomed by Blinded. It is still Doomed against a creature that is Hidden to you (see [[Senses]]). Your own Saves need no trait: Blinded never Dooms them. [[Break Free]] is Unsighted.
+
+### Visual
+
+A [Visual] Action works by being seen. It can't target or affect a creature that can't see you, such as one that is [[Blinded]], or one you are Hidden or Unsensed to (see [[Senses]]). It still needs [[Line of Effect]], unless the Action says otherwise.
 
 ### Weapon
 
