@@ -8,7 +8,7 @@ Four agents read the code. Two Fable reviewers checked every finding before it w
 
 - **The ten rule types: keep them.** Each has its own readers and its own words, and merging two would only move the choice into a longer list. One overlap is left, question 1.
 - **The Effects we ship: no.** The best case found (Borrowed Pace with its Bound twin, Anointed in Ash with its Tier 2 twin) saves 2 items, loses "(Bound)" on the token and makes both harder to read.
-- **The code: yes, and it is done.** What an Action knows about itself (its name, Traits, AP, Path, weapon) was put together in 19 places, each with something missing. It is one function now (`rulequery.mjs useFactsOf`). The rules at a moment share one runner (`automation.mjs momentRules`, `onceOk`, `giveFromRule`), and the Speed, the lights and an encounter's end have one reader each.
+- **The code: yes, and it is done.** What an Action knows about itself (its name, Traits, AP, Path, weapon) was put together again in each reader, and each forgot something: "your Fire spells cost 1 AP" never held. It is one function now (`rulequery.mjs useFactsOf`). The rules at a moment share one runner (`automation.mjs momentRules`, `onceOk`, `giveFromRule`), and the Speed, the lights and an encounter's end have one reader each.
 - **Splitting `fxrules.mjs`: not now.** It is long, but its parts read each other; a split would move lines and fix nothing.
 
 ## Questions for Lucas
@@ -45,7 +45,8 @@ Each has Claude's advice. Until he answers, the check refuses what doesn't work,
 23. A caster class is found by its name ("Witch Hunter" would get the Witch's spells). Move it into the class item.
 24. The keys the item sheets don't show (about thirty): add controls, or a `{ }` view of the whole item. The view first.
 25. Words on shipped cards ("Ignores Difficult Terrain" or "They ignore Difficult Terrain"), and a last sentence for any term the sentence left out. Show both lists first.
-26. "The stacks" of a class with two counters. Settled by the second proposal below, if you want it.
+26. Feed on Misery says "to one such target". With two targets that have a negative Effect, both now take its 1d4! (before: all of them or none, by who was aimed first). Let the player pick the one? Yes, when that card is next touched.
+27. "The stacks" of a class with two counters. Settled by the second proposal below, if you want it.
 
 ## What could come next, in this order
 
@@ -61,3 +62,26 @@ Left out: a reroll (the game has Favored) and a swap (the `@Swap[]` chip does it
 
 ## Known gaps
 
+Found by the review, not fixed. None breaks a shipped card, except where it says so.
+
+**At a roll or its damage:**
+- A Bane the whole roll has (you are Engaged) goes only when the rule that ignores it holds for every target.
+- A rule that ignores a Bane of the map (range, Engaged, Cover) isn't told the AP: a term about it never holds there.
+- A Retarget rolls the damage again but keeps the first target's extra damage for the new one.
+- `@target.` in extra damage is the creature with the rule, not the roll's target, as in every other formula.
+- "The next Roll" with less damage alone is never spent; with a Boon in the same rule it is spent before the damage reads it.
+- The damage of a Save window (`inline.mjs dealDamageEx`) says no source: a Resistance about who deals it doesn't count there.
+- Dice text that isn't dice after the names are read (`3 / 2` gives 1.5): the book rounds up, `numberOf` cuts toward 0. One decision for every formula.
+
+**At a moment:**
+- "Once a turn" and "once an encounter" are kept in five places with three formats. To join before a moment can do more.
+- Escalation raised at a roll is once an encounter for each creature, whatever the rule says.
+- A chat card deleted by hand keeps what it gave. An Effect made by one roll and raised by another goes whole when the first is retargeted.
+
+**Standing rules:**
+- A Speed 0 creature that is Strained or Exhausted reads Speed 1; since v0.0.957 a minimum shouldn't raise a Speed already under it.
+- An Exhausted Effect with its own Speed rule also drops Strained's -1.
+- With Foundry's Skip Defeated off, the place of a Defeated creature counts one turn early.
+- An Effect given with a duration before Initiative is rolled: question 14.
+
+**For the guide:** a Feature that goes off by itself (an Action with a trigger that isn't a Reaction) is used by no shipped card yet: try one in Foundry before showing it. Adding a Trait or a damage type from a module (`CONFIG.TWOD12`) passes the check in a script, and saving an item that uses one was never tried: don't promise it.
