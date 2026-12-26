@@ -79,7 +79,7 @@ Lucas: "This fight is extremely on Kaela side since its lots of enemies and she 
 
 **Played again the same day, on v0.1.7:** 43.6% (Normal), 3 rounds, nobody Down, 2 Rally Points (28 healed). The guess was 43, the range 26 to 59. The two plays average 39. Kaela went third again, this time by a Swap.
 
-Two things made the party weaker: Stoke's 2d8! was not added to her Blood Bloom (Foundry left it by hand; fixed in v0.1.10), and her round 3 turn was skipped by accident. One roll made it look worse: a Critical Jeer from a Goblin Shriek dealt her 32 Resolve (both of its dice exploded), 18% of the party's 179 Health. No number changes from it.
+Two things made the party weaker: Stoke's 2d8! was not added to her Blood Bloom (Foundry left it by hand; fixed in v0.1.11), and her round 3 turn was skipped by accident. One roll made it look worse: a Critical Jeer from a Goblin Shriek dealt her 32 Resolve (both of its dice exploded), 18% of the party's 179 Health. No number changes from it.
 
 - **Fight 1 against fight 4:** the same enemies on the same map. The second party's last three fights took less than the lowest count. If fight 4 is again far under fight 1, the party is a likelier reason than its enemies.
 - **Fight 2:** is an Elite worth two Standards? It should cost about as much as fight 1.

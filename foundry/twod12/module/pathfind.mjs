@@ -102,13 +102,13 @@ export function straightCells(a, b) {
 }
 
 /**
- * Pure (v0.1.10, Lucas: an orc's 5 squares drawn as 6 over a pew): a line that passes exactly between two squares has two sides, and Foundry walks
+ * Pure (v0.1.11, Lucas: an orc's 5 squares drawn as 6 over a pew): a line that passes exactly between two squares has two sides, and Foundry walks
  * the one it likes. [side, other side]; both the same when no step is a tie.
  */
 export const lineSides = (a, b) => [straightCells(a, b), straightCells(b, a).reverse()];
 
 /**
- * Pure (v0.1.10): the squares a leg takes: your straight line when it costs no more than the route. free: true when Foundry may draw it as it
+ * Pure (v0.1.11): the squares a leg takes: your straight line when it costs no more than the route. free: true when Foundry may draw it as it
  * likes (both sides of the line cost the same); else its turns are given as waypoints.
  */
 export function legCells(a, b, routed, opts) {
@@ -239,7 +239,7 @@ function solve(token, waypoints) {
     if (!routed) return null;
     // v0.0.691 (Lucas, v0.0.690: "Cinder Stride too, i went diagonally down"): the line you drag is kept when it is legal and costs no more than
     // the route (a route only where the straight line is blocked or dearer); a tie keeps your line
-    const { cells, free } = legCells(off(a), off(b), routed, { w, h, par0: par, blocked, enterCost, avoidDt: true });   // v0.1.10: both sides of a tie
+    const { cells, free } = legCells(off(a), off(b), routed, { w, h, par0: par, blocked, enterCost, avoidDt: true });   // v0.1.11: both sides of a tie
     if (!free) for (const c of simplifyRoute(cells).slice(1, -1)) { const p = canvas.grid.getTopLeftPoint(c); out.push({ ...a, x: p.x, y: p.y, snapped: true, explicit: false, checkpoint: true }); }
     out.push({ ...b, ...waypoints[k] });
     par = (par + routeDiagonals(cells)) % 2;

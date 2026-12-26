@@ -1,4 +1,4 @@
-// foundry/tested-by-code.md, n1026-stoke-save (v0.1.10): Stoke's dice on Blood Bloom: one creature, chosen before the Saves, on its own Tier's damage.
+// foundry/tested-by-code.md, n1026-stoke-save (v0.1.11): Stoke's dice on Blood Bloom: one creature, chosen before the Saves, on its own Tier's damage.
 import { check, done } from "./_kit.mjs";
 import { table, fight, pause } from "./_b-table.mjs";
 const K = await table(), I = await K.mod("inline"), { rollSourceFor } = await K.mod("hooks");

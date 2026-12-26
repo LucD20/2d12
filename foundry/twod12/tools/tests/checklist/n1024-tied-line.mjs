@@ -1,4 +1,4 @@
-// foundry/tested-by-code.md, n1024-tied-line (v0.1.10): a drag that passes exactly between two squares takes the cheaper one (Lucas, fight 3's second
+// foundry/tested-by-code.md, n1024-tied-line (v0.1.11): a drag that passes exactly between two squares takes the cheaper one (Lucas, fight 3's second
 // play: the Orc Warrior from N8 to J7, 5 squares drawn as 6 through a pew).
 import { mapKit, check, done } from "./_a-map.mjs";
 const K = await mapKit(), P = await K.mod("pathfind");

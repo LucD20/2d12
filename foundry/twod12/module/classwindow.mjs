@@ -67,13 +67,13 @@ export async function spellPool() {
 }
 
 /** The documents a level can offer, loaded once: its sections' items, the Repertoire and (for Talent sections) the Talent pool. */
-export async function gather(cls, level, name = "") {
+export async function gather(cls, level) {
   const docs = new Map();
   const uuids = new Set([...(cls.repertoire ?? []), ...sectionsAt(cls, level).flatMap(sectionUuids)]);
   for (const u of uuids) { const d = await load(u); if (d) docs.set(u, d); }
   const talents = sectionsAt(cls, level).some(s => s.kind === "talent") ? await talentPool(level) : [];
   for (const d of talents) docs.set(d.uuid, d);
-  const rawSpells = level === 1 && magicStepPlan(name, cls) ? await spellPool() : [];
+  const rawSpells = level === 1 && magicStepPlan(cls) ? await spellPool() : [];
   const spells = rawSpells.map(d => {
     docs.set(d.uuid, d);
     const s = d.system ?? {}, aps = [...new Set((s.versions ?? []).map(v => v.ap))].sort((a, b) => a - b), fq = effectiveFrequency(s);
@@ -97,7 +97,7 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
   constructor(o) {
     super({ window: { title: `Class: ${o.name}` } });
     Object.assign(this, { o, picks: {}, attrs: {}, view: null, cards: new Map(), done: false, priority: o.cls.modPriority === "power" ? "power" : "weapon", stage2: o.cls.modStage2 || "", tab: "choices", magicView: "" });
-    this.magicPlan = o.level === 1 ? magicStepPlan(o.name, o.cls) : null;   // v0.0.908: only level 1 opens Paths and Schools and gives spells so far
+    this.magicPlan = o.level === 1 ? magicStepPlan(o.cls) : null;   // v0.0.908: only level 1 opens Paths and Schools and gives spells so far
     this.magic = this.magicPlan ? initMagicState(this.magicPlan, { ...actorMagicRanks(o.actor), spells: (o.actor?.itemTypes?.action ?? []).filter(isSpellAction).map(i => i.getFlag?.(F, "sourceUuid")).filter(Boolean) }) : null;
     this.healthHigh = "vigor";
     // v0.0.800 (book, Chapter 5, Defense Points): where each Defense point this level gives goes (Armor Defense unless placed)
@@ -345,7 +345,7 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
 
 /** Opens the window for one level and waits: the confirmed choices, or null (Cancel or closed). */
 export async function chooseLevel({ name, img, cls, level, adding = false, owned = [], priorAttrs = [], actor = null }) {
-  const data = await gather(cls, level, name);
+  const data = await gather(cls, level);
   return new Promise(resolve => new ClassWindow({ name, img, cls, level, adding, owned, priorAttrs, data, resolve, actor }).render({ force: true }));
 }
 

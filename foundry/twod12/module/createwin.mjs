@@ -20,7 +20,7 @@ const { ApplicationV2 } = foundry.applications?.api ?? {};
 
 export const STEPS = ["Folk", "Class", "Level 1", "Skills", "Summary"];
 // v0.0.905: a caster has a Magic step after Level 1 (Paths, Schools, then their spells); the Kineticist's Paths are its Gates, in Level 1 (magic.mjs magicStepPlan)
-const planOf = c => (c ? magicStepPlan(c.name, c.sys) : null);
+const planOf = c => (c ? magicStepPlan(c.sys) : null);
 export const stepsFor = cls => (planOf(cls) ? ["Folk", "Class", "Level 1", "Magic", "Skills", "Summary"] : STEPS);
 /** The window's steps: the creation window's follow the class; the Choices window's are its view's. */
 const stepsOf = (c, v) => (v?.kind === "choices" ? v.steps : stepsFor(c));

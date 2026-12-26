@@ -55,7 +55,7 @@ const IN = await import(ROOTURL + "module/inline.mjs");
 const c = IN.parseInline("Condition", "vulnerable|value:2|fading");
 console.log("@Condition[vulnerable|value:2|fading]:", c.cond, c.value, c.dur, "| rounds:fading too:", IN.parseInline("Condition", "vulnerable|value:2|rounds:fading").dur);
 const inl = src("module/inline.mjs");
-console.log("the button reads (Fading):", inl.includes('cfg.dur === "fading" ? " (Fading)"'), "| applies { type: fading, rounds: its value }:", inl.includes('cfg.dur === "fading" ? { until: "fading", rounds: cfg.value ?? 1 }'));
+console.log("the button reads (Fading):", inl.includes('cfg.dur === "fading" ? " (Fading)"'), "| applies { type: fading, rounds: its value }:", inl.includes('cfg?.dur === "fading" ? { until: "fading", rounds: cfg.value ?? 1 }'));
 
 console.log("--- 4. Demoralize");
 const { BASIC_ACTIONS } = await import(ROOTURL + "module/basic-data.mjs");

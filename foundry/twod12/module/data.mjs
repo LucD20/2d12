@@ -17,6 +17,7 @@ const str = (initial = "") => new StringField({ required: true, blank: true, ini
 const choice = (choices, initial = "") => new StringField({ required: true, blank: true, initial, choices });
 const bool = (initial = false) => new BooleanField({ initial });
 const traitsField = choices => new SetField(new StringField({ required: true, blank: false, choices }));
+const keySet = choices => new SetField(new StringField({ required: true, blank: false, choices }));
 const attrSet = () => new SetField(new StringField({ required: true, blank: false, choices: TWOD12.attributes }));
 /** Unified Details rules host fields: canonical rules[], stored flag, and auto-built hover text (v0.0.605, Pack 1). */
 const rulesFields = () => ({ rules: new ArrayField(new ObjectField()), autoHover: str() });
@@ -409,6 +410,9 @@ export class ClassData extends foundry.abstract.TypeDataModel {
       // to 3; v0.0.408: all 0 until the book writes them, Lucas 2026-11-17).
       healthHigh: int(0, 0), healthLow: int(0, 0), stepHigh1: int(0, 0), stepLow1: int(0, 0), stepHigh2: int(0, 0), stepLow2: int(0, 0), stepHigh3: int(0, 0), stepLow3: int(0, 0),
       weaponAttrs: attrSet(), magicAttrs: attrSet(),
+      // v0.1.10 (Lucas, the Effects review, 23): the magic it starts with (magic.mjs classMagicPlan): how many Paths and Schools it opens at rank 1; which can
+      // be chosen (none named: all); the ones it always has, counted in the number; pathOnly: its spells need only their Path
+      magic: new SchemaField({ paths: int(0, 0), schools: int(0, 0), pathsFrom: keySet(TWOD12.paths), schoolsFrom: keySet(TWOD12.schools), startPaths: keySet(TWOD12.paths), startSchools: keySet(TWOD12.schools), pathOnly: bool() }),
       features: new ArrayField(new SchemaField({ uuid: str(), level: int(1, 0) })),
       chosenA: str(), chosenB: str(), chosenWeapon: str(), chosenMagic: str(),   // chosenWeapon / chosenMagic: only for classes from before v0.0.117
       modPriority: choice({ weapon: "Arms Modifier", power: "Power Modifier" }, "weapon"),   // pack MOD: which Modifier leads (an "either" class) and takes a Signature tie; before: which kept an Attribute both would use

@@ -441,7 +441,7 @@ Expect: The Guard line is easy to find in the report.
 
 ## Watch: Kaela
 
-### n1026-stoke-pick · v0.1.10 · Stoke on Blood Bloom: choosing the creature
+### n1026-stoke-pick · v0.1.11 · Stoke on Blood Bloom: choosing the creature
 Do: With **Kaela (level 1)**, use Stoke, then Blood Bloom on two or more creatures.
 Expect: The map asks which creature takes the dice, before any Save. Its damage has them; the others' hasn't.
 

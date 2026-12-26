@@ -584,7 +584,7 @@ export const PARTY1_CARDS = [
       { label: "Effect", text: "The square the target occupies becomes Difficult Terrain (2 rounds)." }
     ],
     overcast: { school: ["carry"], stretches: [{ surge: 1, text: "Also affects one adjacent enemy." }] },
-    foundry: { img: "icons/svg/net.svg", folder: "Spells", version: { sub: [["Hindered and Steadiness −2 (2 rounds)", "@Condition[hindered|rounds:2]{Hindered} and @Effect[{{fx:Stonebind Grit (2 rounds)}}|who:targets|value:2]{Steadiness −2} (2 rounds)"], ["Hindered and Steadiness −1 (1 round)", "@Condition[hindered|rounds:1]{Hindered} and @Effect[{{fx:Stonebind Grit (1 round)}}|who:targets|value:1]{Steadiness −1} (1 round)"], ["The square the target occupies becomes Difficult Terrain (2 rounds).", "The square the target occupies becomes @Template[emanation|distance:0|at:target|one:yes|difficult:yes|rounds:2|quick:yes]{Difficult Terrain} (2 rounds)."]] }, automation: "gold", automationNote: "the Body Save, then Hindered and Steadiness −2 (2 rounds) on a Tier 1, Hindered and Steadiness −1 (1 round) on a Tier 2; v0.0.864: the button on its Effect makes the target's square Difficult Terrain (2 rounds). Its Overcast (not usable at rank 1)." }
+    foundry: { img: "icons/svg/net.svg", folder: "Spells", version: { sub: [["Hindered and Steadiness −2 (2 rounds)", "@Condition[hindered|rounds:2]{Hindered} and @Effect[{{fx:Stonebind Grit}}|who:targets|value:2|rounds:2]{Steadiness −2} (2 rounds)"], ["Hindered and Steadiness −1 (1 round)", "@Condition[hindered|rounds:1]{Hindered} and @Effect[{{fx:Stonebind Grit}}|who:targets|value:1|rounds:1]{Steadiness −1} (1 round)"], ["The square the target occupies becomes Difficult Terrain (2 rounds).", "The square the target occupies becomes @Template[emanation|distance:0|at:target|one:yes|difficult:yes|rounds:2|quick:yes]{Difficult Terrain} (2 rounds)."]] }, automation: "gold", automationNote: "the Body Save, then Hindered and Steadiness −2 (2 rounds) on a Tier 1, Hindered and Steadiness −1 (1 round) on a Tier 2; v0.0.864: the button on its Effect makes the target's square Difficult Terrain (2 rounds). Its Overcast (not usable at rank 1)." }
   },
   {
     name: "Heat Shimmer",
@@ -655,6 +655,7 @@ export function registerParty1Classes({ add, sec, U }) {
     choiceA: ["mind", "appeal"], choiceB: ["body", "instinct"],
     healthHigh: 24, healthLow: 12, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 5,
     modHigh: 2, modLow: 1, modOrder: "power", defensePoints: 1, speedMod: 0, features: [],
+    magic: { paths: 1, schools: 2 },   // book: one Path and two Schools at rank 1
     repertoire: [], escPassives: [], escActives: [],
     levels: [
       {
@@ -676,6 +677,7 @@ export function registerParty1Classes({ add, sec, U }) {
     choiceA: ["body", "instinct"], choiceB: ["mind", "appeal"],
     healthHigh: 30, healthLow: 15, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 7,
     modHigh: 2, modLow: 1, modOrder: "either", defensePoints: 2, speedMod: 0, features: [],
+    magic: { pathOnly: true },   // book: its Gates open its Paths (the "groups" section); no Schools
     repertoire: [], escPassives: [], escActives: [],
     levels: [
       {
@@ -856,15 +858,13 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
   ), "Kineticist (Playtest)");
   track();
 
-  // v0.0.862: Stonebind Grit's Steadiness penalty, its value (2 on a Tier 1, 1 on a Tier 2); one Effect for each duration the Tiers write
-  for (const [name, rounds] of [["Stonebind Grit (2 rounds)", 2], ["Stonebind Grit (1 round)", 1]]) {
-    add("effects", "effect", name, "icons/svg/net.svg", fxSys(
-      `<p>Your Steadiness is reduced by this Effect's value (${rounds} round${rounds === 1 ? "" : "s"}).</p>`,
-      [{ ruleType: "stats", stat: "defense", defense: "steadiness", amount: -1, timesValue: true, countsAs: "bonus" }],
-      { negative: true, ends: { duration: { until: "rounds", rounds } }, hasValue: true, maxValue: 2 }
-    ), "Spells");
-    track();
-  }
+  // v0.0.862: Stonebind Grit's Steadiness penalty, its value and its length on each Tier's chip (v0.1.10: one Effect for both)
+  add("effects", "effect", "Stonebind Grit", "icons/svg/net.svg", fxSys(
+    "<p>Your Steadiness is reduced by this Effect's value.</p>",
+    [{ ruleType: "stats", stat: "defense", defense: "steadiness", amount: -1, timesValue: true, countsAs: "bonus" }],
+    { negative: true, ends: { duration: { until: "rounds", rounds: 1 } }, hasValue: true, maxValue: 2 }
+  ), "Spells");
+  track();
   // v0.0.876 (E9): Crooked Step's curse (Tier 1: 2 rounds; Tier 2: 1 round) and its Tier 3 ("costs 1 extra square to start": 1 less Speed for it)
   const TOLL = { ruleType: "changesAction", what: "toll", ap: 1, orSquares: 1, orEffect: { uuid: uuidOf("conditions", "Prone"), name: "Prone" }, oncePer: "turn", when: ["action:trait:move", "self:own-turn"] };
   for (const [name, rounds] of [["Crooked Step (2 rounds)", 2], ["Crooked Step (1 round)", 1]]) {

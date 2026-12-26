@@ -146,7 +146,7 @@ export function lineText(e, nm = r => r?.name ?? "?", an = n => n) {
       const igNote = d.ig === "all" ? " (ignored all Guard)" : Number(d.ig) > 0 ? ` (ignored ${d.ig} Guard)` : "";   // v0.0.859
       return `${tgt} takes ${d.text}${red}${d.ally ? " (ally)" : ""}${extraNote}${exNote}${igNote}`;
     }
-    case "swap": return `${nm(e.who)} swaps initiative with ${nm(d.with)}${d.ap ? ` (${d.ap}A)` : ""}${d.slot ? `, now number ${d.slot}` : ""}`;   // v0.1.10
+    case "swap": return `${nm(e.who)} swaps initiative with ${nm(d.with)}${d.ap ? ` (${d.ap}A)` : ""}${d.slot ? `, now number ${d.slot}` : ""}`;   // v0.1.11
     case "heal": return `${nm(d.target ?? e.who)} heals ${d.n}${d.rp ? ` (${d.rp} RP)` : ""}`;
     case "cond": return d.end ? `${nm(e.who)}: ${cleanEffectName(d.name)} ends` : d.zone ? `${nm(e.who)} is in ${cleanEffectName(d.name)} (a Zone)` : `${nm(e.who)}: ${cleanEffectName(d.name)}`;
     case "state": return d.line ? `${nm(e.who)}, ${d.state}: ${d.cardLine}` : `${nm(e.who)} becomes ${d.state}${d.by ? ` (${d.by})` : ""}${d.cardLine ? ` · ${d.cardLine}` : ""}`;   // v0.0.582: a card's line
@@ -666,7 +666,7 @@ export function logAction(actor, item, { ap = 0, targets = [], save = "", free =
 export const logMove = (actor, mode, n, setup = "", vs = "", ap = 0, at = null) => { if (!(n > 0)) return ""; const id = newId(); logLine("move", refOf(actor), { mode, n: wholeSquares(n), ...(setup ? { setup } : {}), ...(vs ? { vs } : {}), ...(ap > 0 ? { ap } : {}), ...(at?.from ? { from: at.from } : {}), ...(at?.to ? { to: at.to } : {}) }, id); return id; };   // v0.0.712: at, its squares   // v0.0.617: vs, the Charge's enemy
 /** v0.0.601: a distance the log writes, in whole squares (a piece measured with a fraction is still at least 1 square). Pure. */
 export const wholeSquares = n => (Number(n) > 0 ? Math.max(1, Math.round(Number(n))) : 0);
-/** v0.1.10 (Lucas: "You should add swap on the log"): an initiative Swap: a's place to b, for ap. It opens b's turn (a's own turn comes later: one block a round for each creature).
+/** v0.1.11 (Lucas: "You should add swap on the log"): an initiative Swap: a's place to b, for ap. It opens b's turn (a's own turn comes later: one block a round for each creature).
  *  slot: where a acts now, from 1; t: the place in the order that b takes. */
 export const logSwap = (a, b, { ap = 1, slot = 0, t = 0 } = {}) => { const to = refOf(b); return logLine("swap", refOf(a), { with: to, ap, ...(slot ? { slot } : {}) }, null, { t, own: { id: to.id, name: to.name } }); };
 export const logPush = (origin, target, mode, n, note = "", at = null) => logLine("push", refOf(origin), { target: refOf(target), mode, n, note, ...(at?.from ? { from: at.from } : {}), ...(at?.to ? { to: at.to } : {}) });   // v0.0.712: at, its squares

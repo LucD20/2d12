@@ -1,4 +1,4 @@
-// foundry/tested-by-code.md, n1025-swap-line (v0.1.10): an initiative Swap is in the Encounter Log, at the head of the turn it gives, and costs 1 AP.
+// foundry/tested-by-code.md, n1025-swap-line (v0.1.11): an initiative Swap is in the Encounter Log, at the head of the turn it gives, and costs 1 AP.
 import { check, done } from "./_kit.mjs";
 import { table, fight, pause } from "./_b-table.mjs";
 const K = await table(), C = await K.mod("combat"), E = await K.mod("enclog");
