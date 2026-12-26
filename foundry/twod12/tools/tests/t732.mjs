@@ -73,7 +73,7 @@ const RULES = {
   coreBehavior: () => ({ behavior: pick(Object.keys(R.CORE_BEHAVIORS)) })
 };
 const alarms = new Map();
-for (const [t, make] of Object.entries(RULES)) for (let i = 0; i < 2000; i++) { const r = { ruleType: t, ...make(), ...some(.3, { when: ["self:bloodied", { atLeast: ["self:guard", "body + 1"] }] }) }; for (const x of R.ruleIssues(r, { host: "effect" })) if (/isn't a value|isn't read|is read as|can't be read \(|can't be read$|is a list|are read|nothing answers/.test(x) && !/split this rule/.test(x)) alarms.set(`${t} ${x}`, r); }
+for (const [t, make] of Object.entries(RULES)) for (let i = 0; i < 2000; i++) { const r = { ruleType: t, ...make(), ...some(.3, { when: ["self:bloodied", { atLeast: ["self:guard", "body + 1"] }] }) }; for (const x of R.ruleIssues(r, { host: "effect" })) if (/isn't a value|isn't read here|is read as|can't be read \(|can't be read$|is a list|are read|nothing answers/.test(x) && !/split this rule/.test(x)) alarms.set(`${t} ${x}`, r); }
 check("20,000 rules written right, as a person writes them (not the stored form)", !alarms.size, [...alarms].slice(0, 6));
 console.log(fails ? `${fails} FAILED` : "all ok");
 process.exit(fails ? 1 : 0);

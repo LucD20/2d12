@@ -109,7 +109,7 @@ export const FIELDS = {
     fromRank: r => `<span class="fr-m">once its rank is</span> ${step("fromRank", r.fromRank ?? 2, 1, 10)} <span class="fr-m">or higher</span>`,   // v0.0.939
     coverLevel: r => seg("coverLevel", r.coverLevel ?? "medium", Object.entries(R.COVER_GIVEN), "w"),   // v0.0.869 (E15)
     frequency: r => seg("frequency", r.frequency, [["round", "Own Round Actions twice"], ["encounter", "Own Encounter Actions again"]], "w"),
-    amount: r => (r.stat === "rally" || r.stat === "guard" ? text("amount", r.amount, "2 + @origin.pow", "wide") : amount("amount", r.amount, r.stat === "speed" ? -20 : -4, r.stat === "speed" ? 20 : ["resistance", "weakness"].includes(r.stat) ? 20 : 4)) + help("Formulas: <code>@origin.pow</code>, <code>@value</code>"),
+    amount: r => (r.stat === "rally" || r.stat === "guard" ? text("amount", r.amount, "2 + @origin.pow", "wide") : amount("amount", r.amount, r.stat === "speed" ? -20 : -4, r.stat === "speed" ? 20 : ["resistance", "weakness"].includes(r.stat) ? 20 : 4)) + (r.stat === "overcastRank" ? "" : help(`Formulas: ${r.stat === "attributes" ? "" : "<code>@origin.pow</code>, "}<code>@value</code>`)),   // v0.1.FX (R13): what each reads
     countsAs: r => seg("countsAs", r.countsAs, COUNTS, "w"),
     named: r => seg("named", r.named ?? "field", NAMES.slice(1), "w"),
     minimum: r => step("minimum", r.minimum ?? 1, 0, 30),
@@ -339,7 +339,7 @@ export function termFields(l, m) {
 const valueButtons = (opts, cur, fr, attrs) => `<span class="fl-vals">${opts.map(([v, l]) => `<button type="button" class="fl-b${v === cur ? " on" : ""}" data-fr="${fr}" data-v="${esc(v)}"${attrs} aria-pressed="${v === cur}">${esc(l)}</button>`).join("")}</span>`;
 /** The "+ Add" menu: the parts this rule can have, then "Only when…" by slot (decision 5: the full list), then what isn't offered here. */
 function addMenuHtml(r, m, host) {
-  const { offered } = X.partLines(r, { valued: m.valuedHost });
+  const { offered } = X.partLines(r, { valued: m.valuedHost, host });
   const parts = offered.length ? `<div class="fl-ag"><div class="fl-agh"><b>Add to this rule</b></div>${offered.map(l => `<div class="fl-al" data-fr="addpart" data-part="${l.key}" role="button" tabindex="0"><span>${esc(l.title)}</span><i></i><code class="fl-hint">${esc(l.paths[0])}</code></div>`).join("")}</div>` : "";
   return `<div class="fl-add"><input type="text" class="fl-srch" data-fl-q placeholder="Search: a part, a trait, Bloodied, a Condition…" aria-label="Search what to add">${parts}${famsHtml(X.familiesFor(r, { host }), "")}</div>`;
 }

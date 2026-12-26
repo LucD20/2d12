@@ -1,0 +1,73 @@
+--- 1. a grant with no moment
+ok   The Action (feature)
+       a Feature gives an Action from its Actions list, not from a rule: add it there
+ok   The Action (weapon)
+       a weapon gives an Action from its Actions list, not from a rule: add it there
+ok   The Action (armor)
+       An Action comes from an Effect: put this rule on an Effect the armor gives
+ok   The Action (folk)
+       An Action comes from an Effect: put this rule on an Effect the Folk gives
+ok   uses of it (talent)
+       Uses of an Action come from an Effect: put this rule on an Effect the Talent gives
+ok   an Effect (gear)
+       with no moment, only an Effect gives an Effect: pick a moment, or write that Effect's rules on this Gear
+ok   works (effect): nothing
+ok   works (effect): nothing
+ok   works (effect): nothing
+ok   offered, works (feature): nothing
+ok   an Effect at a moment, works (feature): nothing
+ok   only while Bloodied (effect)
+       its "when" isn't read: the grant is made once, when the Effect is applied
+ok   "+ Add" on an Effect: boonsAndBanes, distinctTargets, askOnHud, withCauseWeapon, damageSubtype, tierRiders
+ok   on a Feature, none of a use's lines: none
+--- 2. a Guard, a light
+ok   Guard (feature)
+       Guard comes from an Effect: put this rule on an Effect the Feature gives
+ok   Guard (armor)
+       Guard comes from an Effect: put this rule on an Effect the armor gives
+ok   light (gear)
+       Light comes from an Effect: put this rule on an Effect the Gear gives
+ok   Guard, works (effect): nothing
+ok   light, works (effect): nothing
+ok   a sense, works (feature): nothing
+--- 3. an amount only some stats can read
+ok   Body by its Power Modifier (effect)
+       "amount": "@origin.pow" can't be read here: an Attribute's change is a number or @value
+ok   Body by its value (effect): nothing
+ok   Body by 1 (effect): nothing
+ok   Overcast Rank by its value (effect)
+       "amount": "@value" can't be read here: a change of Overcast Rank is a number
+ok   Overcast Rank by 1 (effect): nothing
+     the help under the amount: Speed: @origin.pow, @value | an Attribute: @value | an Overcast Rank: no formula
+--- 4. a second Hazardous Terrain row
+     zone row 2: only the first Hazardous Terrain row works: put this damage in it, or make another Zone
+ok   in a Zone
+ok   in an Aura (effect)
+       row 3: only the first Hazardous Terrain row works: put this damage in it, or make another Aura rule
+ok   two that never hold together: nothing
+--- 5. an extra [D], a changed AP cost
+ok   Bloodied before the roll (feature)
+       "extraDice" works only on the line for a target Strained before the roll
+ok   no line (feature)
+       "extraDice" works only on the line for a target Strained before the roll
+ok   Strained before the roll, works (feature): nothing
+ok   and the roll adds it for no other line
+ok   1 AP, of no Action (feature)
+       it changes no Action until it says which: add a term ("action:name:charge", "action:trait:spell")
+ok   1 AP, a Spell, works (feature): nothing
+--- 6. a row that switches itself off
+ok   while its origin has no Fire Resistance (effect)
+       warning: row 1: it asks "origin:resists:fire" and gives its origin Fire Ward: if that changes the answer, it goes on and off without end. Leave its origin out, or ask something else
+ok   while its origin doesn't have it (effect)
+       warning: row 1: it asks "origin:effect:fire-ward" and gives its origin Fire Ward: if that changes the answer, it goes on and off without end. Leave its origin out, or ask something else
+ok   while its origin has 3 Guard or less (effect)
+       warning: row 1: it asks "origin:guard" and gives its origin Fire Ward: if that changes the answer, it goes on and off without end. Leave its origin out, or ask something else
+ok   the Aura's own when (effect)
+       warning: row 1: it asks "self:resists:fire" and gives its origin Fire Ward: if that changes the answer, it goes on and off without end. Leave its origin out, or ask something else
+ok   not given to its origin (effect): nothing
+ok   while its origin is Bloodied (effect): nothing
+ok   while its origin has Fire Resistance (effect): nothing
+ok   while its origin has no other Effect (effect): nothing
+--- 7. nothing left of the old hooks
+ok   no reader of h.hook
+all ok

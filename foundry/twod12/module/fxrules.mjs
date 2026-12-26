@@ -1859,14 +1859,55 @@ function formulaIssues(r) {
   (Array.isArray(r.extraDamage) ? r.extraDamage : []).forEach((d, i) => out.push(...dieIssue("dice", d?.dice, r.whoseRolls === "againstThem" ? ["mod"] : ["mod", "boons", "d"]).map(x => `extraDamage ${i + 1}: ${x}`)));   // bonus.mjs: the marks each side fills
   return out;
 }
-/** The issues of the rows of an Aura or a Zone. label(i): how a row is named. */
-function rowIssues(inside, ctx, label) {
-  return (Array.isArray(inside) ? inside : []).flatMap((row, i) => {
-    const at = label(i), pre = at ? `${at}: ` : "";
-    if (!isObj(row)) return [`${pre}a row is an object`];
-    const dice = ["heals", "gainsGuard"].includes(row.row) ? dieIssue("amount", row.amount) : (Array.isArray(row.damage) ? row.damage : []).flatMap(d => dieIssue("dice", d?.dice));
-    return [...writtenIssues(row, normRow(structuredClone(row)), at), ...dice.map(x => `${pre}${x}`), ...whenProblems(row.when, ["Z"], { ...ctx, host: "zone", where: at })];
-  });
+/** What a term asks when a rule or a row is off while it holds: [fact], for a flag or a condition under `not`, a number at most or equal to it, any material. */
+const offWhile = (t, no = false) => (typeof t === "string" ? (no || famOf(t).endsWith(":material") ? [t] : []) : !isObj(t) ? [] : t.not !== undefined ? offWhile(t.not, !no)
+  : t.or || t.and ? (t.or ?? t.and).flatMap(x => offWhile(x, no)) : (t.equals || (no ? t.atLeast : t.atMost) || []).slice(0, 1));
+/**
+ * v0.1.FX: a row that gives its origin an Effect only while the origin lacks what the Effect may bring ("while its origin has no Fire Resistance", and
+ * the Effect is Fire Resistance): given, the row stops; taken away, it holds again, about four times a second. A fact an Effect can't change is no issue
+ * (Bloodied, Engaged); an Effect or a condition of another name isn't either. when: the row's own (origin:…), or its Aura's (self:…).
+ */
+function selfOffIssue(row, when, subject) {
+  if (row?.row !== "givesEffect" || !row.alsoOrigin || !Array.isArray(when)) return [];
+  const own = slugOf(row.effect?.name ?? "");
+  const f = when.flatMap(t => offWhile(t)).find(x => { const m = new RegExp(`^${subject}:(effect|condition|resists|material|guard|negative-effect)(?::(.+))?$`).exec(x); return m && (!["effect", "condition"].includes(m[1]) || m[2] === "any" || m[2] === own); });
+  return f ? [`warning: it asks "${f}" and gives its origin ${row.effect?.name || "an Effect"}: if that changes the answer, it goes on and off without end. Leave its origin out, or ask something else`] : [];
+}
+/** The issues of a row of an Aura or a Zone (list: all its rows; i: its place). at: how it is named ("row 2", or "" where its line shows it); auraWhen: its Aura's `when`. */
+function rowIssues(list, i, ctx, at, auraWhen = null) {
+  const row = list[i], pre = at ? `${at}: ` : "";
+  if (!isObj(row)) return [`${pre}a row is an object`];
+  const isHt = x => x?.row === "hazardousTerrain", said = [...selfOffIssue(row, row.when, "origin"), ...selfOffIssue(row, auraWhen, "self")].slice(0, 1).map(x => x.replace(/^warning: /, `warning: ${pre}`));
+  // areafx.mjs withRows: an area has one Hazard row, the first that works (a term about who placed it can choose between two; one about the creature can't)
+  if (isHt(row) && list.slice(0, i).some(x => isHt(x) && (x.when ?? []).every(aboutTarget))) said.push(`${pre}only the first Hazardous Terrain row works: put this damage in it, or make another ${ctx.zone ? "Zone" : "Aura rule"}`);
+  const dice = ["heals", "gainsGuard"].includes(row.row) ? dieIssue("amount", row.amount) : (Array.isArray(row.damage) ? row.damage : []).flatMap(d => dieIssue("dice", d?.dice));
+  return [...writtenIssues(row, normRow(structuredClone(row)), at), ...dice.map(x => `${pre}${x}`), ...said, ...whenProblems(row.when, ["Z"], { ...ctx, host: "zone", where: at })];
+}
+/** What a host is called in a message; "" for an Effect. */
+const HOST_W = { feature: "Feature", talent: "Talent", action: "Action", weapon: "weapon", armor: "armor", gear: "Gear", folk: "Folk" };
+const HAS_ACTIONS = ["feature", "talent", "weapon"];   // the items with a list of Actions they give (system.actions)
+/**
+ * v0.1.FX: a rule written right that does nothing where it is (R4, R13, R22, R27, R29, H4), each with what to do instead.
+ * Read once, when an Effect is applied (effects.mjs createEffect): a grant with no moment, but "offer" (rulequery.mjs offeredActions), a Guard, a light.
+ */
+function idleIssues(r, host) {
+  const out = [], on = HOST_W[host] ?? "", fromEffect = w => out.push(`${w} from an Effect: put this rule on an Effect the ${on} gives`), when = Array.isArray(r.when) && r.when.length > 0;
+  if (r.ruleType === "grants" && !r.moment && (r.effect || r.action) && r.actionAs !== "offer") {
+    if (!on) { if (when) out.push("its \"when\" isn't read: the grant is made once, when the Effect is applied"); }
+    else if (r.effect) out.push(`with no moment, only an Effect gives an Effect: pick a moment, or write that Effect's rules on this ${on}`);
+    else if (r.actionAs === "uses") fromEffect("Uses of an Action come");
+    else if (HAS_ACTIONS.includes(host)) out.push(`a ${on} gives an Action from its Actions list, not from a rule: add it there`);
+    else fromEffect("An Action comes");
+  }
+  if (r.ruleType === "stats" && r.stat === "guard" && on) fromEffect("Guard comes");
+  if (r.ruleType === "senses" && r.light && on) fromEffect("Light comes");
+  if (r.ruleType === "stats" && isFormula(r.amount)) {
+    if (r.stat === "attributes" && !formulaIssue(r.amount) && !resolve(r.amount, { value: 2 }, { missing: "fail" }).ok) out.push(`"amount": "${r.amount}" can't be read here: an Attribute's change is a number or @value`);   // attrmods.mjs
+    if (r.stat === "overcastRank" && !formulaIssue(r.amount)) out.push(`"amount": "${r.amount}" can't be read here: a change of Overcast Rank is a number`);   // rulequery.mjs overcastRanks
+  }
+  if (r.ruleType === "changesAction" && r.what === "apCost" && !when) out.push("it changes no Action until it says which: add a term (\"action:name:charge\", \"action:trait:spell\")");   // hooks.mjs effectiveAp: never every Action
+  if (r.ruleType === "changesAction" && r.what === "actionLine" && Number(r.extraDice) > 0 && r.cardLine !== "strainedBefore") out.push(`"extraDice" works only on the line for a target ${TARGET_STATES.strainedBefore}`);   // actions.mjs strainedExtraD
+  return out;
 }
 /**
  * The issues of a rule, [] when it has none (2.5, 2.6): an unknown type, a missing head, a key its type doesn't have, an invalid term, a term one of
@@ -1886,7 +1927,7 @@ export function ruleIssues(rIn, ctx = {}) {
   if (rIn.ruleType === "stats" && rIn.stat !== "immunity" && rIn.stat !== "frequencyUses" && rIn.stat !== "attributes" && rIn.stat !== "material" && rIn.stat !== "coverGiven" && rIn.amount === undefined) out.push("its amount isn't written");
   const allowed = new Set(["id", "ruleType", "when", ...heads, ...Object.keys(t.parts), ...Object.keys(t.keys)]);
   for (const k of Object.keys(rIn)) if (!allowed.has(k)) out.push(`"${k}" isn't a key of ${rIn.ruleType}`);
-  out.push(...writtenIssues(rIn, normRule(rIn), "", ["inside", ...Object.keys(rIn).filter(k => !allowed.has(k))]), ...formulaIssues(rIn));   // v0.1.FX (C3, H12)
+  out.push(...writtenIssues(rIn, normRule(rIn), "", ["inside", ...Object.keys(rIn).filter(k => !allowed.has(k))]), ...formulaIssues(rIn), ...idleIssues(rIn, ctx.host));   // v0.1.FX (C3, H12, R4)
   if (rIn.ruleType === "senses" && !blank(rIn.givesSense?.needs) && !(rIn.givesSense.needs in SENSE_NEEDS)) out.push(`givesSense: "needs": ${written(rIn.givesSense.needs)} isn't a value here (${Object.keys(SENSE_NEEDS).join(", ")}): it perceives nothing`);
   if (Array.isArray(rIn.when) && !rIn.when.length) out.push("an empty when is never stored");
   if (rIn.ruleType === "limits" && rIn.ignoresDrawbacks !== undefined) {   // v0.0.772 (P2, X1)
@@ -1898,7 +1939,7 @@ export function ruleIssues(rIn, ctx = {}) {
   if (rIn.ruleType === "atMoment" && OWN_MOMENTS.includes(rIn.moment) && !(Array.isArray(rIn.when) && (rIn.when.includes("user:is:self") || (rIn.moment === "damage" && rIn.when.includes("target:is:self"))))) out.push(`at ${rIn.moment} its when says whose: "user:is:self" (the bearer's own; at damage, "target:is:self": the damage it takes)`);   // v0.0.887
   const pts = [...new Set(rulePoints(rIn).map(x => x.point).filter(Boolean))];
   out.push(...whenProblems(rIn.when, pts, ctx));
-  if (rIn.ruleType === "aura") out.push(...rowIssues(rIn.inside, ctx, i => `row ${i + 1}`));
+  if (rIn.ruleType === "aura") (Array.isArray(rIn.inside) ? rIn.inside : []).forEach((_, i, all) => out.push(...rowIssues(all, i, ctx, `row ${i + 1}`, rIn.when)));
   return out;
 }
 /**
@@ -1931,7 +1972,7 @@ export function itemIssueList(sys, ctx = {}) {
   if (isObj(sys?.ifAppliedAgain)) add("again", writtenIssues(sys.ifAppliedAgain, normIfAppliedAgain(sys.ifAppliedAgain)));
   if (isObj(sys?.zone)) {
     add("zone", [...writtenIssues(sys.zone, normZone(sys.zone), "", ["inside"]), ...numIssue("size", sys.zone.size)]);
-    (Array.isArray(sys.zone.inside) ? sys.zone.inside : []).forEach((row, i) => add(`zone:${i}`, rowIssues([row], ctx, () => "")));
+    (Array.isArray(sys.zone.inside) ? sys.zone.inside : []).forEach((_, i, all) => add(`zone:${i}`, rowIssues(all, i, { ...ctx, zone: true }, "")));
   }
   return out;
 }
