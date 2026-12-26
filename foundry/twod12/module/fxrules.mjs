@@ -1061,7 +1061,8 @@ export function whyNotWords(rIn, miss, ctx = {}) {
   if (inList(c.filter) || inList(c.from)) {
     const o = sortTerms(c.filter);
     if (o.withs.some(x => J(x) === J(t))) return `only ${factWords(t, false, nmz)}`;
-    return plainText(`only ${rollHead(o, { why: true })}${sourceW(c.from)}`).replace(/^only {2,}/, "only ");
+    const more = o.other.some(x => J(x) === J(t)) ? ` ${factWords(t, false, nmz)}` : "";   // v0.1.FX: the term that misses, when the head doesn't say it ("only their Rolls of 2 AP or more")
+    return plainText(`only ${rollHead(o, { why: true })}${more}${sourceW(c.from)}`).replace(/^only {2,}/, "only ");
   }
   return whyWords(t, nmz);
 }

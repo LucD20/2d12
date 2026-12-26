@@ -109,14 +109,15 @@ const ignoreFacts = (actor, traits, target, opts = {}) => rollFacts(actor, trait
  *  of the roll they share, so the rule must hold for each); none: a term about the target closes the rule. */
 export const ignoreHolds = (r, e, facts, target = null) => { const ts = listOfTargets(target); return (ts.length ? ts : [null]).every(t => ruleHolds(r, t ? forTarget(facts, t) : facts, e, ["roll", "target"])); };
 
-/** The names of what lets this creature ignore a Bane rule for an Action with these traits ([] when nothing does). target: ignoreHolds'. */
-export function ignoredBy(actor, rule, traits, target = null) {
+/** The names of what lets this creature ignore a Bane rule for an Action with these traits ([] when nothing does). target: ignoreHolds'; roll: what else
+ *  the reader knows of it (eventOf: ap). */
+export function ignoredBy(actor, rule, traits, target = null, roll = {}) {
   const out = [], seen = new Set();
   out.all = false;   // v0.0.323 (PACK EFFECT-SHEET): one of them ignores ALL the range Banes
   let facts = null;
   for (const { rule: r, effect: e } of rulesOfType(actor, "rolls")) {
     if (r.whoseRolls !== "theirs" || !ignMatchesRule(r, rule)) continue;
-    if (!ignoreHolds(r, e, facts ??= ignoreFacts(actor, traits, target), target)) continue;
+    if (!ignoreHolds(r, e, facts ??= ignoreFacts(actor, traits, target, roll), target)) continue;
     if (!seen.has(e)) { seen.add(e); out.push(shortName(e.name)); }
     if (rule === "rangeBane" && r.ignores.rangeBanes === "all") out.all = true;
   }

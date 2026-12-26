@@ -1158,8 +1158,12 @@ export async function useAction(actor, item, opts = {}) {
   // Empowered and Enfeebled: what gives them, and the one value that counts (the highest of each; the Enfeebled value is taken from the Empowered one).
   const newAction = !(opts.grant || opts.free);   // v0.0.951: endArmed ends the last Action's Effects once this use is paid: the window leaves them out
   const rolledNow = () => (rollsAtOthers ? aimed.map(t => t.actor).filter(Boolean) : []);   // v0.1.FX (C13): for a rule that asks who the Action targets (action:targets)
-  const steps = damageSteps(actor, rollTraits(rollUse, src, actionSlugOf(item)), rollsAtOthers ? (aimed[0]?.actor ?? null) : null, { newAction, targets: rolledNow() });   // v0.0.186: the target, for "only against my marked target"
-  if (opts.empowered) steps.empowered.push({ name: opts.label ?? "this Action", n: stepOf(opts.empowered) });
+  const stepsAt = ap => {   // v0.0.186: the target, for "only against my marked target"; v0.1.FX: the AP, for "Actions of 2 AP or more"
+    const x = damageSteps(actor, rollTraits(rollUse, src, actionSlugOf(item)), rollsAtOthers ? (aimed[0]?.actor ?? null) : null, { newAction, targets: rolledNow(), ap });
+    if (opts.empowered) x.empowered.push({ name: opts.label ?? "this Action", n: stepOf(opts.empowered) });
+    return x;
+  };
+  let steps = stepsAt(versions.length === 1 ? versions[0].ap : null);
   const stepSources = [...steps.empowered.map(x => `${x.name}: Empowered ${x.n}`), ...steps.enfeebled.map(x => `${x.name}: Enfeebled ${x.n}`)];
   // What will add to this roll's damage or trigger when it lands, shown in the dialog so the player knows: effects with bonus damage ("Divine Surge: +1d8 Holy") and abilities that trigger ("Profane Judgment").
   // core rework batch 3: class lines on Basic Attack (Sworn Blade, Steady Draw)
@@ -1170,12 +1174,17 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.686 (the audit, A4): the target's state each rule asks (its gate's target state: Low Blow's "Bloodied or Strained before"), not a fixed one
   const againState = new Map(basicLineHooks.filter(h => h.rule.secondUseOf).map(h => [String(h.rule.secondUseOf).toLowerCase(), lineState(h.rule)]));
   const againFor = ta => (againNames.size && ta ? (once, name) => againAllowed({ againNames, name, targetUuid: ta.uuid, targetHurt: stateMet(againState.get(String(name ?? "").toLowerCase()), ta.system ?? {}), firstTargets: onceTargets(actor, once), secondUsed: onceBlocked(actor, `${once}#2`) }) : null);
-  const dlgTraits = rollTraits(rollUse, src, actionSlugOf(item)), bonusSeen = new Map();
-  for (const t of [1, 2, 3]) for (const b of collectBonuses(actor, dlgTraits, t, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, targets: rolledNow(), mod: src.mod, newAction, again: againFor(rollsAtOthers ? aimed[0]?.actor : null) })) { const bk = `${b.effect}|${b.dmgKey ?? b.dmg}|${b.sub}|${b.text}`; if (!bonusSeen.has(bk)) bonusSeen.set(bk, { b, tiers: [] }); bonusSeen.get(bk).tiers.push(t); }
+  const dlgTraits = rollTraits(rollUse, src, actionSlugOf(item));
+  // the extra damage a Version of this AP may deal: { key: { b, tiers } }
+  const bonusSeenAt = ap => {
+    const seenB = new Map();
+    for (const t of [1, 2, 3]) for (const b of collectBonuses(actor, dlgTraits, t, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, targets: rolledNow(), mod: src.mod, newAction, ap, again: againFor(rollsAtOthers ? aimed[0]?.actor : null) })) { const bk = `${b.effect}|${b.dmgKey ?? b.dmg}|${b.sub}|${b.text}`; if (!seenB.has(bk)) seenB.set(bk, { b, tiers: [] }); seenB.get(bk).tiers.push(t); }
+    return seenB;
+  };
   const dmgSubs = new Set();
   for (const v of versions) for (const tk of ["t1", "t2", "t3"]) for (const inst of v[tk] ?? []) { if ((inst.useW || inst.useD) && previewWeapon?.system?.subtype) dmgSubs.add(previewWeapon.system.subtype); if (inst.subtype) dmgSubs.add(inst.subtype); }
-  for (const { b } of bonusSeen.values()) if (b.sub && b.sub !== "W") dmgSubs.add(b.sub);
-  const bonusChips = [...bonusSeen.entries()].filter(([, { b }]) => !b.once).map(   // v0.0.710: a once-a-round extra is chosen after the roll, on the card
+  for (const v of versions) for (const { b } of bonusSeenAt(v.ap).values()) if (b.sub && b.sub !== "W") dmgSubs.add(b.sub);
+  const bonusChipsAt = ap => [...bonusSeenAt(ap).entries()].filter(([, { b }]) => !b.once).map(   // v0.0.710: a once-a-round extra is chosen after the roll, on the card
     ([key, { b, tiers }]) => ({ key, text: `${b.effect}: ${b.dmg ? `+${b.dmg}${b.sub ? ` ${TWOD12.subtypes[b.sub === "W" ? previewWeapon?.system?.subtype ?? "" : b.sub] ?? ""}` : ""}` : b.text}${tiers.length < 3 ? ` (Tier ${tiers.join(", ")})` : ""}`, why: `${b.hover || "This effect adds to the damage of this roll."} Untick it to leave it out (its effect isn't used up).`, once: !!b.once }));   // v0.0.679: a once-a-round one starts unticked
   const aimedStrained = aimed.some(t => t.actor?.system?.strained);
   // playtest 24 (heartfire-heat): the stacks' heat dice this Action will take (blood.mjs bloodOnUse runs after the card), for the Tier lines
@@ -1210,7 +1219,7 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.460: with no dialog to show them (a quick 0-cost use, the HUD's Skip roll dialog), the warnings are Foundry's notifications as before
   if ((!rdUse || (!!opts.skipDialog && !opts.restart)) && dlgWarns.length && !opts.restart) for (const w of dlgWarns) ui.notifications.warn(w);
   if (rdUse) {
-    const { rollDialogInput, modChips, markTheirs } = await import("./rollinput.mjs"), { askAction } = await import("./rollwindow.mjs"), { splitMods } = await import("./rolldlg.mjs");
+    const { rollDialogInput, modChips, markTheirs } = await import("./rollinput.mjs"), { askAction } = await import("./rollwindow.mjs"), { splitMods, showVersion } = await import("./rolldlg.mjs");
     const partsFor = async (v, pw = previewWeapon, thrown = !!wUse?.thrown) => {   // v0.0.444: pw, a weapon of the dual columns
       const fxNameOf = async k => Promise.all((v.fx?.[k] ?? []).map(async x => ({ name: (await fromUuid(x.uuid))?.name ?? "?" })));
       const fxn = { all: await fxNameOf("all"), t1: await fxNameOf("t1"), t2: await fxNameOf("t2"), t3: await fxNameOf("t3") };
@@ -1230,7 +1239,7 @@ export async function useAction(actor, item, opts = {}) {
     };
     const { effectiveSurge: preEffSurge } = await import("./hooks.mjs");
     const preSurge = preEffSurge(actor, item, versions[0], { basicKey: basicKey ?? "" }).cost;
-    const inp = await rollDialogInput({ actor, item, versions, src, useTraits, dlgTraits, previewWeapon, multi, perT, aimed, targetToken, rollsAtOthers, isSelf, areaSet, areaOutcome, extraMods, steps, newAction, bonusSeen, usesReload,
+    let inp = await rollDialogInput({ actor, item, versions, src, useTraits, dlgTraits, previewWeapon, multi, perT, aimed, targetToken, rollsAtOthers, isSelf, areaSet, areaOutcome, extraMods, forVersion: ap => ({ steps: stepsAt(ap), bonusSeen: bonusSeenAt(ap) }), newAction, usesReload,
       saveAct, setupPending: setupLater && hasSetupMove, notices: [...extraNotices], warns: dlgWarns, opts, dcInfo, seen, seenWhy, mine, unseenYou, outOfRange, talentMods: talentModsFor(actor, item), partsFor, surgeCost: preSurge });
     // v0.0.444 (group 2; Lucas: "it shows buttons for each weapon to use"): two held weapons fit: a column for each (its Distance, its Tiers, its
     // hand's Banes) and a Roll button for each; the dialog is the main hand's, the other's Roll runs the Action again with that weapon at once
@@ -1248,13 +1257,12 @@ export async function useAction(actor, item, opts = {}) {
     if (others.length) inp.against = { current: src.against ? againstKey(src.against) : "", list: others.map(d => ({ key: againstKey(d), label: rollAgainstW(d) })) };
     // v0.0.916 (Lucas: "Build C and 1"): each column's own Boons and Banes: what counts with some of the weapons and not with all of them sits under
     // its weapon and leaves the ledger (rolldlg.mjs dualHtml, splitMods); with several targets, a creature's own stay in its block
-    const splitColumns = cols => {
+    const splitColumns = (cols, ap) => {
       const tActors = !multi && rollsAtOthers && targetToken?.actor ? [targetToken.actor] : [];
-      const lists = cols.map(({ w, u }) => { const tr = useTraitsOf(w, u); return modChips([...modifierList(actor, rollTraits(rollUseOf(w, tr), src, actionSlugOf(item)), tActors, null, { withDropped: true, newAction }), ...fieldModsOf(w, u, tr)], inp.creatures, !!multi); });
+      const lists = cols.map(({ w, u }) => { const tr = useTraitsOf(w, u); return modChips([...modifierList(actor, rollTraits(rollUseOf(w, tr), src, actionSlugOf(item)), tActors, null, { withDropped: true, newAction, ap }), ...fieldModsOf(w, u, tr)], inp.creatures, !!multi); });
       if (saveAct) for (const l of lists) markTheirs(actor, l);
       const { apart, own } = splitMods(lists);
-      cols.forEach((c, i) => { c.col.mods = own[i]; });
-      return apart;
+      return { apart, mods: own };
     };
     // why a use can't reach the target, or ""
     const outOfUse = u => { const max = u.range ? rangeEnds(String(u.range)).max : 0; return Number.isFinite(wpnSquares) && rollsAtOthers && !isAreaAction && max && wpnSquares > max ? `${targetToken?.name ?? "the target"} out of range (${String(u.range).split("/").join(" / ")})` : ""; };
@@ -1278,7 +1286,11 @@ export async function useAction(actor, item, opts = {}) {
           cols.push({ id: w.id, name: w.name, hand: (HAND_LABEL[handOf(all, w.id)] ?? "").toLowerCase(), mode: u.mode, thrown: !!u.thrown, dist: u.range ? `${u.thrown ? "thrown " : ""}${u.range}` : "", ...(useOut ? { useOut } : {}), out, banes, tiers });
           uses.push({ w, u, col: cols.at(-1) });
         }
-        if (cols.length > 1) inp.dual = { current: previewWeapon?.id ?? cols[0].id, weapons: cols, apart: splitColumns(uses) };
+        if (cols.length > 1) {
+          inp.dual = { current: previewWeapon?.id ?? cols[0].id, weapons: cols };
+          for (const [ap, x] of Object.entries(inp.byVersion)) x.dual = splitColumns(uses, Number(ap));
+          inp = showVersion(inp, inp.ap);
+        }
       } catch (e) { console.warn("twod12 | the dual columns", e); }
     }
     // v0.0.986 (Lucas, 2026-12-25; book, Chapter 15, Thrown and Fists): one held weapon: its use in hand, thrown (a Thrown weapon that isn't Ranged),
@@ -1349,11 +1361,12 @@ export async function useAction(actor, item, opts = {}) {
     notices: [...(opts.grant ? [{ text: `Granted use: ${String(opts.grant.effect?.name ?? opts.label ?? "").replace(/\s*\(.*\)\s*$/, "")}, ${opts.grant.grant?.ap ? `${opts.grant.grant.ap} AP` : "free"}${opts.grant.grant?.boons ? `, ${opts.grant.grant.boons} Boon${opts.grant.grant.boons === 1 ? "" : "s"}` : ""}${opts.grant.grant?.banes ? `, ${opts.grant.grant.banes} Bane${opts.grant.grant.banes === 1 ? "" : "s"}` : ""} (${Math.max(0, (opts.grant.grant?.left ?? 1) - 1)} left after this)`, icon: "fa-gift", why: "A use another Action gave you: it doesn't count toward this Action's Frequency or the 3 Strikes of your turn. For a normal use, close this and Shift-click the use button." }] : []), ...extraNotices, ...(opts.splitMode ? [SPLIT_LABEL[opts.splitMode] ? { text: `Split: ${SPLIT_LABEL[opts.splitMode]}`, icon: "fa-code-branch", why: "A Split Action is used as an Action of the mode you chose (Weapon or Power)." } : { text: `Mode: ${opts.splitMode}`, icon: "fa-shapes", why: "An Art is used in the Mode you chose." }] : []), ...(wUse?.thrown && wUse.mode === "ranged" ? [{ text: `Thrown: Ranged, Range ${wUse.range.split("/").join(" / ")}`, icon: "fa-person-rifle", why: `${previewWeapon?.name} is thrown: a Ranged Action with its Thrown Range (the target is beyond its melee Range, or the Action is Ranged). It leaves your hand.` }] : [])],
     withDamage: true,
     withReload: usesReload,
-    bonusChips
+    bonusChips: bonusChipsAt(versions.length === 1 ? versions[0].ap : null)
   });
   const bonusKey = b => `${b.effect}|${b.dmgKey ?? b.dmg}|${b.sub}|${b.text}`;   // v0.0.678 (E3): a [Boons] damage keyed by its written dice
-  const bonusOff = new Set(bonusChips.map(c => c.key).filter(k => !(data?.bonusOn ?? []).includes(k)));
   if (!data) return;
+  steps = stepsAt(Number(data.ap));   // v0.1.FX: what the Version chosen gives
+  const bonusOff = new Set(bonusChipsAt(Number(data.ap)).map(c => c.key).filter(k => !(data.bonusOn ?? []).includes(k)));
   // v0.0.215: targets removed in the dialog are left out (and untargeted).
   if (multi && data.removed?.length) {
     const gone = new Set(data.removed);
@@ -1422,7 +1435,7 @@ export async function useAction(actor, item, opts = {}) {
       const by = (actor.token ?? actor.getActiveTokens?.()[0]?.document)?.uuid ?? actor.uuid;   // v0.0.987: what is held and whose, for the question of a vs:held Effect
       const heldTargets = heldToks.map(t => ({ uuid: t.document?.uuid ?? t.uuid, actorUuid: t.actor?.uuid ?? "", name: t.name, action: item.name, user: by }));
       const tActors = heldToks.map(t => t.actor).filter(Boolean), mtraits = rollTraits(rollUse, src, actionSlugOf(item));
-      const idsNow = () => new Set(modifierList(actor, mtraits, tActors).filter(m => m.match).map(m => String(m.id)));
+      const idsNow = () => new Set(modifierList(actor, mtraits, tActors, null, { ap: version.ap }).filter(m => m.match).map(m => String(m.id)));
       const before = idsNow();
       await M.useMoment(actor, item, { heldTargets, use: { version, traits: mtraits, ap: version.ap, paid: apCost, moved: movesUser(useTraits, version, basicKey), weapon: it.traits.has("weapon") ? previewWeapon : null } });   // v0.1.FX (C8): what this use is
       const gained = [...idsNow()].filter(id => !before.has(id) && !(data.fx ?? []).includes(id));
@@ -2876,7 +2889,7 @@ async function retargetCc(msg, toks) {
   const label = info => (info?.defense === "armor" ? "AD" : info?.defense === "ward" ? "WD" : info?.defense === "vs" && VS2[info.vs] ? VS2[info.vs] : "DC");
   const specs = toks.map(t => {
     const info = computeDC(item, t.actor, roll.attrKey, roll.against && rollAgainstFor(actor, item, [t.actor]).includes(roll.against) ? { ...src, against: roll.against } : roll.lowest?.includes(t.document.uuid) || rollsLowest(actor, item, t.actor) ? { ...src, lowest: true } : src), own = [];   // v0.0.939: the other Defense, where its rule holds
-    for (const m of modifierList(actor, traits, [t.actor])) { const id = String(m.id), owner = id.startsWith("syn:") ? (id.split("|")[1] ?? null) : (id.includes("|") ? id.split("|")[0] : null); if (m.match && owner === t.actor?.uuid) own.push(m); }
+    for (const m of modifierList(actor, traits, [t.actor], null, { ap: f.ap ?? null })) { const id = String(m.id), owner = id.startsWith("syn:") ? (id.split("|")[1] ?? null) : (id.includes("|") ? id.split("|")[0] : null); if (m.match && owner === t.actor?.uuid) own.push(m); }
     if (traits.has("melee") && selfToken) { const fm = flankingMod(selfToken, t, { traits }); if (fm) own.push(fm); }
     const sources = [...(roll.general ?? []), ...own.map(m => ({ name: m.name, boons: m.boons ?? 0, banes: m.banes ?? 0, bb: m.bb ?? "" }))];   // v0.0.533: named for the written sum
     const n = bbCount(sources);   // v0.0.301 (PACK BB): the limit of 2 per name; the ones added by hand have no name

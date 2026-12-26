@@ -86,13 +86,13 @@ const testsTarget = r => hasTerms(r, ["target"]);
 const predText = r => whenText((r.when ?? []).filter(t => termClass(t) !== "now")) || "Any roll";
 
 /** The Empowered values that a creature's effects give to the damage of an Action with these traits: { empowered: [{ name, n }], enfeebled: [] }. */
-export function damageSteps(actor, traits, target = null, { newAction = false, targets = null } = {}) {
+export function damageSteps(actor, traits, target = null, { newAction = false, targets = null, ap = null } = {}) {
   const out = { empowered: [], enfeebled: [] };
   const empEffects = new Set();
   let facts = null;
   for (const { rule, effect } of rulesOfType(actor, "rolls", { target, newAction })) {
     if (rule.whoseRolls !== "theirs" || !rule.empowered) continue;
-    facts ??= forTarget(rollFacts(actor, traits, { targets: targets?.map(t => t.uuid) ?? null }), target);   // v0.1.FX (C13): action:targets
+    facts ??= forTarget(rollFacts(actor, traits, { targets: targets?.map(t => t.uuid) ?? null, ap }), target);   // v0.1.FX (C13): action:targets, action:ap
     if (!ruleHolds(rule, facts, effect, ["roll", "target"])) continue;
     if (rule.empowered.amount > 0) {
       const sp = rule.nextRollOnly && rule.id ? { spend: `${effect.id}|${rule.id}` } : {};
@@ -198,18 +198,19 @@ const ruleText = (r, e) => { try { return plainText(sentence(r, { host: "effect"
 // v0.0.649 (the roll dialog, option D, step 5): opt-in { withDropped }: what the list skips today comes back with match: false and naWhy (a rule
 // whose gate is closed, once a round and used, a Condition another rule ignores, one aimed at another creature); only the roll dialog asks
 // (rollinput.mjs), with newAction (v0.0.951: the window of a new Action leaves out what ends when it starts, rulequery.mjs activeEntries); resolveModifiers, the cards and the Save card keep today's list, so a dropped rule is drawn and counted only when the player switches it on by hand (v0.0.652, the chip's force)
-export function modifierList(actor, traits, targetActors = [], from = null, { withDropped = false, newAction = false } = {}) {
+export function modifierList(actor, traits, targetActors = [], from = null, { withDropped = false, newAction = false, ap = null } = {}) {
   const out = [];
   // v0.0.750 (the Effect redesign, stage 5): the roll's facts, built once (rulequery.mjs rollFacts); each rule's `when` read at its point: its now
   // terms by rulesOfType, its roll's terms over the roll, its target's terms once for each target (decision 6: Hide (Tier 3)'s Bane goes on the
   // line of the target that is its origin). A rule that names an Action (Cornered) or a creature (Feint (Boon)) the roll misses shows an n/a chip
   // with its reason (4.6 row 8). Shifting Aim's "moved since its last Strike" and Cornered's Shove are read here too (no hooks.mjs chips).
   const tUuids = (targetActors ?? []).map(t => t?.uuid).filter(Boolean);
-  const fBy = rollFacts(actor, traits, { from, targets: tUuids }), fNoFrom = rollFacts(actor, traits, { targets: tUuids });
+  // v0.1.FX: ap, the printed AP of the Version the roll is for ("1 Boon with Actions of 2 AP or more"); a Save or a Check has none
+  const fBy = rollFacts(actor, traits, { from, targets: tUuids, ap }), fNoFrom = rollFacts(actor, traits, { targets: tUuids, ap });
   for (const m of derivedMods(actor)) out.push({ id: m.id, name: m.name, boons: m.boons, banes: m.banes, bb: bbKey(m.bb), match: matches(m, traits), predicate: "", where: "on you" });
   // The conditions a rule ignores for this roll (rolls: ignores.conditions)
   const ignoredConds = new Set();
-  if (ignoredBy(actor, "daunted", traits, targetActors).length > 0) ignoredConds.add("daunted");
+  if (ignoredBy(actor, "daunted", traits, targetActors, { ap }).length > 0) ignoredConds.add("daunted");
   for (const { rule, effect } of rulesOfType(actor, "rolls")) {
     if (rule.whoseRolls === "theirs" && rule.ignores?.conditions?.length && ignoreHolds(rule, effect, fNoFrom, targetActors)) {   // v0.1.FX (R10): against these creatures
       for (const c of rule.ignores.conditions) ignoredConds.add(String(c).toLowerCase());
@@ -251,7 +252,7 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
   for (const { r, e, i, naWhy, used } of dropped) out.push(lineOf(r, e, i, { match: false, naWhy, ...(used ? { used } : {}), dropped: true, predicate: "", text: ruleText(r, e), where: "on you", lasts: lastsOf(e) }));
   // Effects on the target that change rolls made against it (Prone, Vulnerable, etc.)
   for (const t of targetActors) {
-    const fAg = againstFacts(t, actor, traits);
+    const fAg = againstFacts(t, actor, traits, { ap });
     for (const { rule: r, effect: e, index: i, inactive, why } of rulesOfType(t, "rolls", { target: actor, withInactive: withDropped })) {
       const bb = r.boonsAndBanes;
       if (r.whoseRolls !== "againstThem" || !bb || !(bb.boons || bb.banes || bb.favored || bb.doomed)) continue;
