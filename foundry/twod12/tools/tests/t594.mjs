@@ -39,8 +39,8 @@ const combat = (ownId) => { const A = actor(); return { id: "C", started: true, 
 globalThis.game = { ...(globalThis.game ?? {}), combat: combat("cA") };
 const due = HK.tollFor(actor(), { traits: ["move"], basicKey: "advance" });
 check("its turn, a [Move] Action: owed, with its once-a-turn key", due?.rule?.what === "toll" && !!due.key && due.now === "C:1:0" && due.name === "Crooked Step (2 rounds)", due);
-check("asked this turn already (stamped): not owed", HK.tollFor(actor({ afterOnce: { [due.key]: "C:1:0" } }), { traits: ["move"] }) === null);
-check("stamped on an earlier turn: owed again", !!HK.tollFor(actor({ afterOnce: { [due.key]: "C:0:3" } }), { traits: ["move"] }));
+check("asked this turn already (stamped): not owed", HK.tollFor(actor({ once: { [due.key]: { at: "C:1:0" } } }), { traits: ["move"] }) === null);
+check("stamped on an earlier turn: owed again", !!HK.tollFor(actor({ once: { [due.key]: { at: "C:0:3" } } }), { traits: ["move"] }));
 globalThis.game.combat = combat("cT");
 check("another creature's turn: not owed", HK.tollFor(actor(), { traits: ["move"] }) === null);
 globalThis.game.combat = { started: false };
@@ -51,7 +51,7 @@ check("a drag that starts a Move Action while owed is refused; within one, not",
 check("after a refused toll: a drag past its squares is refused; an Evade never", MV.tollRefusesDrag({ spent: 1, useEvade: false, falling: true }) && !MV.tollRefusesDrag({ spent: 1, useEvade: true, falling: true }));
 check("the flag tollFall is a movement flag, dropped by every end but the banner's", MS.MOVE_FLAGS.includes("tollFall") && ["ended", "givenUp", "action", "turn"].every(w => `flags.twod12.-=tollFall` in MS.endUpdate(w) || Object.keys(MS.endUpdate(w)).some(k => /tollFall/.test(k))));
 const mv = src("module/move.mjs");
-check("move.mjs: asked when a granted Move Action's movement starts (not an Evade), capped, stamped", /if \(kind !== "evade" && n > 0\) \{\s*const tl = await tollAsk\(/.test(mv) && mv.includes("n = Math.min(n, tl.cap)") && mv.includes("afterOnce.${t.key}`]: t.now"));
+check("move.mjs: asked when a granted Move Action's movement starts (not an Evade), capped, stamped", /if \(kind !== "evade" && n > 0\) \{\s*const tl = await tollAsk\(/.test(mv) && mv.includes("n = Math.min(n, tl.cap)") && mv.includes("writeOnce(actor, { [t.key]: { at: t.now } })"));
 check("move.mjs: the bottom bar, no question without the AP", mv.includes('const { pickBar } = await import("./pickbar.mjs");') && mv.includes("if (ap >= need) {"));
 check("move.mjs: it falls once its squares are moved; the drag check", mv.includes('if (rem <= 0 && !useEvade && c.getFlag(F, "tollFall")) await tollFall(c);') && mv.includes("if (tollRefusesDrag({ spent: paidNow.spent"));
 

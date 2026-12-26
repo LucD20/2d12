@@ -1554,7 +1554,7 @@ export const TYPES = {
   atMoment: {
     heads: ["moment", "does"],
     parts: { dice: p("", "condrules automation"), pool: p("", "condrules automation"), subtype: p("", "condrules automation"), effect: p("", "automation triggers"), effectValue: p("", "automation blood"), message: p("", "automation") },
-    keys: { oncePer: "automation", givesTo: "automation", against: "automation" },
+    keys: { oncePer: "once", givesTo: "automation", against: "automation" },
     point: r => MOMENT_POINT[r.moment] ?? "T",
     pairs: MOMENT_PAIRS,
     sentence(r, ctx, { esc0, gc, g }) {

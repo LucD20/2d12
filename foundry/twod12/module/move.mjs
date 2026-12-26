@@ -650,7 +650,7 @@ async function tollAsk(c, actor, a) {
     if (!k) return null;
     pay = k === "pay";
   }
-  if (t.key) await actor.update({ [`flags.${F}.afterOnce.${t.key}`]: t.now });
+  if (t.key) await (await import("./once.mjs")).writeOnce(actor, { [t.key]: { at: t.now } });
   if (pay) { await setAP(c, Math.max(0, ap - need), `${t.name}: ${need} more AP`); return { cap: null }; }
   await c.update({ [`flags.${F}.tollFall`]: { effect: t.rule.orEffect ?? null, name: t.name } });
   return { cap: sq };

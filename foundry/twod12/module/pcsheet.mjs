@@ -1,6 +1,7 @@
 // PACK SHEET (v0.0.289, Lucas's approved design: archive/mockups/sheet-prototype.html): the data of the character sheet's new layout.
 // pcModel(sheet, ctx) reads the actor and the context the sheet already built (_sheetModel: granted tickets, conditions, effects, gear) and returns
 // the template's `pc` object. The pure rules (sections, Defenses, Save DCs, Down state...) are in sheetmodel.mjs (tests t212).
+import { escUsed } from "./escalation.mjs";
 import { assessLines } from "./assess.mjs";
 import { skillsModel, skillsHtml, skillEditLock, pointsSpent, skillPoints } from "./skillstab.mjs";
 const isFists = w => w?.getFlag?.("twod12", "basic") === "fists" || (w?.system?.traits?.has?.("barehanded") && String(w?.name ?? "").trim().toLowerCase() === "fists");
@@ -166,7 +167,7 @@ export async function pcModel(sheet, ctx) {
   const rungNames = {};   // v0.0.407: by the Passive's own Escalation (2 / 4 / 6 on the book's ladder; 1 / 2 / 3 on a card from before)
   for (const p of passives) { const r = Number(passiveRung(p, cls)) || 0; if (r > 0) (rungNames[r] ??= []).push(p.name); }
   const apexAt = Math.max(0, ...a.itemTypes.action.map(i => Number(i.system?.escalation) || 0)), apex = apexAt > 0;
-  const used = a.getFlag(F, "escUsed") ?? {};
+  const used = { crit: !!escUsed(a, "crit", combat), hook: !!escUsed(a, "hook", combat) };   // v0.1.7: once.mjs
   const hookNames = [...new Set(escHooksOf(a).map(h => h.source))];
   const strip = {
     inCombat,
@@ -175,9 +176,9 @@ export async function pcModel(sheet, ctx) {
       tip: `${ap} AP: the ones regained at the end of the last turn (${baseAP(a)}${took ? ` − Slowed ${took}` : ""}${quickenedOf(a) ? `, + Quickened ${quickenedOf(a)} when the turn starts` : ""}), less what Reactions spent since. Click a pip to correct the AP (the chat says so).` },
     guard: { total: Number(s.guard) || 0,
       tip: `Guard ${Number(s.guard) || 0}. It takes damage before your Health, can't be healed and ends with the encounter. Click +1, right-click −1, Ctrl: 5.` },
-    esc: { n: escNow, pips: Array.from({ length: Math.max(1, Number(TWOD12.escalation?.max) || 6) }, (_, k) => k < escNow), rungs: escRungs(escNow, rungNames, apex, apexAt), hooks: hooksLeft(hookNames, { crit: !!combat && used.crit === combat.id, hook: !!combat && used.hook === combat.id }).join(" · "),
+    esc: { n: escNow, pips: Array.from({ length: Math.max(1, Number(TWOD12.escalation?.max) || 6) }, (_, k) => k < escNow), rungs: escRungs(escNow, rungNames, apex, apexAt), hooks: hooksLeft(hookNames, { crit: used.crit, hook: used.hook }).join(" · "),
       // v0.0.442 (Lucas on the fixes mockup, round 4): the hooks as a list (their own cell), the Escalation pips with the rungs ringed (the marks cell)
-      hookList: hooksLeft(hookNames, { crit: !!combat && used.crit === combat.id, hook: !!combat && used.hook === combat.id }),
+      hookList: hooksLeft(hookNames, { crit: used.crit, hook: used.hook }),
       marks: escMarks(escNow, Math.max(1, Number(TWOD12.escalation?.max) || 6), npc ? [] : escRungs(escNow, rungNames, apex, apexAt).map(r => Number(r.n))),
       momentum: Number(combat?.getFlag?.(F, "momentumStart")) || 0 },   // v0.0.407: the Momentum the encounter started with (0 to 4)
     strikes: strikesLine(strikesUsed(a)),
@@ -186,7 +187,7 @@ export async function pcModel(sheet, ctx) {
     nextBane: basicAtk && combat?.started ? nextBanes(atWillUses(a, basicAtk)).replace(/^next: /, "Basic attack: next ") : "",
     elite,   // the cleanup audit (2026-11-26): an NPC with Escalation on shows its level; the default ladder's rungs (eliteRungs) are gone
     // v0.0.443 (group 1): the combat line's two lists (hooks, the ladder with its shields); none for a Standard NPC
-    lists: combatLists({ npc, elite, hookNames, used: { crit: !!combat && used.crit === combat.id, hook: !!combat && used.hook === combat.id },
+    lists: combatLists({ npc, elite, hookNames, used: { crit: used.crit, hook: used.hook },
       rungs: npc ? [] : escRungs(escNow, rungNames, apex, apexAt), bloodied: s.bloodied, strained: s.strained,
       info: (() => {   // v0.0.447: the cards a hook or a rung click shows
         const rungs = {};

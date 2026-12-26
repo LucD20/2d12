@@ -80,7 +80,7 @@ console.log("@Condition[lingering|...] parsed:", JSON.stringify(parsed.bleed), "
 console.log("--- the Elite's Escalation (escalation.mjs)");
 console.log("phases from the state words:", JSON.stringify(ESC.elitePhases(["Bloodied"])), JSON.stringify(ESC.elitePhases(["Bloodied", "Strained"])), JSON.stringify(ESC.elitePhases(["Down"])));
 const ups = [];
-const elite = { type: "npc", name: "Ogre Chieftain", system: { useEscalation: true, escalation: 2 }, flags: {}, getFlag(s, k) { return this.flags[k]; }, async update(u) { ups.push(JSON.stringify(u)); if (u["system.escalation"] !== undefined) this.system.escalation = u["system.escalation"]; for (const [k, v] of Object.entries(u)) if (k.startsWith("flags.twod12.escUsed.")) (this.flags.escUsed ??= {})[k.split(".").pop()] = v; } };
+const elite = { type: "npc", name: "Ogre Chieftain", system: { useEscalation: true, escalation: 2 }, flags: {}, getFlag(s, k) { return this.flags[k]; }, async update(u) { ups.push(JSON.stringify(u)); if (u["system.escalation"] !== undefined) this.system.escalation = u["system.escalation"]; if (u["flags.twod12.once"]) this.flags.once = u["flags.twod12.once"]; } };
 globalThis.ChatMessage = { create: async m => ups.push(m.content.replace(/<[^>]+>/g, "")), getSpeaker: () => ({}) };
 const cmb = { id: "c1" };
 console.log("an Elite's Critical (no Critical hook):", await ESC.raiseEscalation(elite, "crit", { combat: cmb }));

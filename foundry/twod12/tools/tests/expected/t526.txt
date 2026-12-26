@@ -7,7 +7,7 @@ ok   Light full, Medium and Heavy -1, min 0
 a switch "Draining doesn't apply" (Steady Breath) in a Brigandine: 2 (Encounter start)
 ok   the switch lifts both Surge rules
 --- X3: surgeCost (Heavy's Draining: the first spell on each of the caster's turns)
-Kaela's turn, Fire Bolt (1 Surge): 2 (+1 Draining) | stamps: {"bi:passive-drawback-draining~s1":"c1:1:0"}
+Kaela's turn, Fire Bolt (1 Surge): 2 (+1 Draining) | stamps: {"bi:passive-drawback-draining~s1":{"at":"c1:1:0"}}
 refused (not paid): asked again, still the first: 2 (+1 Draining)
 paid; a second Fire Bolt this turn: 1 | a Strike: 0
 next round, her turn: Fire Bolt 2 (+1 Draining) | a 0-Surge spell first: 1 (+1 Draining) | a Strike: 0

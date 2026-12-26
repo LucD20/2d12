@@ -17,6 +17,7 @@ export function inEncounter(actor) {
   const all = [...(globalThis.game?.combats ?? [])], list = all.length ? all : [globalThis.game?.combat].filter(Boolean);
   return !!actor && list.some(c => c.started && [...(c.combatants ?? [])].some(x => x.actor === actor || (!!x.actor?.uuid && x.actor.uuid === actor.uuid)));
 }
+import { onceNow, onceUsed, onceOf } from "./once.mjs";
 import { unset, deleteEffects } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
 const F = "twod12";
 export const ESC_MAX = TWOD12.escalation.max, ESC_MIN = TWOD12.escalation.min;
@@ -172,6 +173,8 @@ export async function gainForRound(combat) {
  * A raise outside the rounds: "crit" (a Critical on one of the creature's Actions) or "hook" (its class's hook), each once an encounter; "gm" (the
  * GM's valve) as often as the GM wants. At 3 nothing happens and the once isn't used up. Says so in the chat (sysmsg.mjs). Returns the new level, or null.
  */
+/** Pure (v0.1.7): was this raise ("crit", "hook", an Elite's phase) used in this encounter? */
+export const escUsed = (actor, why, combat) => (combat?.id ? onceUsed(actor, `esc~${why}`, "encounter", { combat: { id: combat.id, round: combat.round, turn: combat.turn, started: true } }) : null);
 /** Pure: the Elite phases an Elite gains from these state words (["Bloodied", "Strained", "Down"]): "bloodied" and/or "strained". */
 export const elitePhases = words => ["Bloodied", "Strained"].filter(w => (words ?? []).includes(w)).map(w => w.toLowerCase());
 
@@ -181,8 +184,7 @@ export async function raiseEscalation(actor, why = "gm", { combat = globalThis.g
   if (why === "crit" && actor?.type === "npc") return null;   // v0.0.314 (book, Elite Escalation): an Elite has no Critical hook
   // v0.0.314 (pack AU): an Elite's phases, once each an encounter: it becomes Bloodied, it becomes Strained
   const once = why === "crit" || why === "hook" || why === "bloodied" || why === "strained";
-  const used = actor.getFlag?.(F, "escUsed") ?? {};
-  if (once && combat?.id && used[why] === combat.id) return null;   // already this encounter
+  if (once && escUsed(actor, why, combat)) return null;   // already this encounter
   if (now >= ESC_MAX) return null;   // does nothing and isn't used up
   // v0.1.3 (R16): a player's roll against a creature whose own rule answers it: the GM writes it (damage.mjs), as markOnce
   if (actor.isOwner === false) { globalThis.game?.socket?.emit("system.twod12", { type: "raiseEscalation", actorUuid: actor.uuid, why, label }); return null; }
@@ -194,7 +196,7 @@ export async function raiseEscalation(actor, why = "gm", { combat = globalThis.g
     upd["system.surge"] = sTo;   // v0.0.604: a raise gives 1 Surge
     upd[`flags.${F}.surgeLog`] = pushSurgeLog(actor.getFlag?.(F, "surgeLog"), { from: sFrom, to: sTo, why: sWhy, round: combat?.round ?? 0 });
   }
-  if (once && combat?.id) upd[`flags.${F}.escUsed.${why}`] = combat.id;
+  if (once && combat?.id) upd[`flags.${F}.once`] = { ...onceOf(actor), [`esc~${why}`]: { at: onceNow("encounter", { id: combat.id, round: combat.round, turn: combat.turn, started: true }) } };
   await actor.update(upd);
   try { await Hooks.callAll?.("twod12.escalationChanged", actor); } catch (e) { console.warn("twod12 | the rung's effects", e); }   // v0.0.249: the rung's effects (twod12.mjs listens)
   try {
@@ -231,6 +233,8 @@ export async function resetAfterCombat(combat) {
     const g = {};
     if (a.system?.guard > 0) g["system.guard"] = 0;
     if (Object.keys(g).length) await a.update(g);
+    const past = Object.entries(onceOf(a)).filter(([, x]) => x && !String(x.at ?? "").startsWith("rest:")).map(([k]) => k);   // v0.1.7: this encounter's uses; a daily one stays
+    if (past.length) await a.update(Object.assign({}, ...past.map(k => unset(`flags.${F}.once.${k}`))));
     const ids = [...(a.effects ?? [])].filter(e => endsWithEncounter(e)).map(e => e.id);
     if (ids.length) await deleteEffects(a, ids);
     // v0.0.604: Surge is gone at the end; v0.0.937 (book, Magic Outside an Encounter): a PC's is the party's Momentum from then on
@@ -238,7 +242,6 @@ export async function resetAfterCombat(combat) {
     if (hasSurge(a) && ((Number(a.system?.surge) || 0) !== rest || a.getFlag?.(F, "surgeLog"))) await a.update({ "system.surge": rest, ...unset(`flags.${F}.surgeLog`) });
     if (escalationOf(a) === null) continue;
     if (escalationOf(a) !== ESC_MIN) await a.update({ "system.escalation": ESC_MIN });
-    if (a.getFlag?.(F, "escUsed")) await a.unsetFlag(F, "escUsed");
   }
 }
 
@@ -257,7 +260,6 @@ export async function startAtOne(combat, { momentum = momentumNow() } = {}) {
       upd["system.surge"] = st.surge;
       upd[`flags.${F}.surgeLog`] = pushSurgeLog([], { from: 0, to: st.surge, why: st.why, round: combat?.round ?? 1 });
     }
-    if (a.getFlag?.(F, "escUsed")) Object.assign(upd, unset(`flags.${F}.escUsed`));
     if (Object.keys(upd).length) await a.update(upd);
     try { await Hooks.callAll?.("twod12.escalationChanged", a); } catch (e) { console.warn("twod12 | the rung's effects", e); }   // v0.0.249: Radiant Zeal at Escalation 1 from the start (twod12.mjs listens)
   }

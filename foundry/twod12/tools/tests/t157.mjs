@@ -27,7 +27,7 @@ const opts = (used = []) => ({ actionRow: row, isFaded: (a, i) => (used.includes
 console.log("thresholds:", ["Killer's Focus", "Vanish", "Hallowed Stance", "Armor of Faith", "Tireless Vigil"].map(n => `${n} ${X.passiveThreshold(item(n, "feature"))}`).join(", "));
 console.log("out of combat, Escalation 0 (collapsed):", show(X.escalationModel(archer(0), opts())), "| open:", X.escalationModel(archer(0), opts()).open, "| shown:", X.escalationModel(archer(0), opts()).show);
 const a3 = archer(3);
-game.combat = { started: true, round: 3, turn: 1, turns: [{ actor: {} }, { actor: a3 }] };
+game.combat = { id: "C", started: true, round: 3, turn: 1, turns: [{ actor: {} }, { actor: a3 }] };
 console.log("Escalation 3, its turn, nothing given yet:", show(X.escalationModel(a3, opts())));
 a3.effects = [{ disabled: false, getFlag: (s, k) => (k === "effectUuid" ? uuidOf("effects", "Killer's Focus") : undefined) }];
 await a3.setFlag(F, "tsGiven", { [uuidOf("effects", "Killer's Focus").replace(/\./g, "_")]: [3, 1] });
@@ -37,7 +37,7 @@ console.log("then used, Pinning Shot used this round:", show(X.escalationModel(a
 a3.system.escalation = 1;
 console.log("Escalation spent to 1:", show(X.escalationModel(a3, opts())));
 const elu = a3.items.find(i => i.name === "Vanish"), key = `passive-${elu.id}-1~m0`;
-await a3.setFlag(F, "fxOnce", { [key]: [3, 1] });
+await a3.setFlag(F, "once", { [key]: { at: "C:3:1" } });
 console.log("Vanish used this round:", X.passiveState(a3, elu, 1), "| next round after its turn:", (game.combat.round = 4, game.combat.turn = 1, X.passiveState(a3, elu, 1)));
 game.combat = null;
 console.log("--- Granted ticket badges");

@@ -14,21 +14,21 @@ globalThis.ui = { notifications: { warn() {}, info() {} } };
 const E = await import(ROOTURL + "module/escalation.mjs"), RQ = await import(ROOTURL + "module/rulequery.mjs"), ST = await import(ROOTURL + "module/states.mjs"), FX = await import(ROOTURL + "module/fxrules.mjs");
 const S = a => new Set(a);
 const pc = (name, esc, statuses = []) => { const a = { name, type: "character", system: { escalation: esc, guard: 0, apGuard: 0 }, statuses: S(statuses), effects: [], flags: {}, getFlag: (s, k) => a.flags[k], unsetFlag: async (s, k) => { delete a.flags[k]; }, itemTypes: { feature: [], talent: [] },
-  update: async u => { for (const [k, v] of Object.entries(u)) { if (k === "system.escalation") a.system.escalation = v; else if (k.startsWith("system.")) a.system[k.slice(7)] = v; else if (k.startsWith("flags.twod12.escUsed.")) { a.flags.escUsed = { ...(a.flags.escUsed ?? {}), [k.split(".").at(-1)]: v }; } else if (k === "flags.twod12.-=escUsed") delete a.flags.escUsed; } }, deleteEmbeddedDocuments: async () => {} }; return a; };
+  update: async u => { for (const [k, v] of Object.entries(u)) { if (k === "system.escalation") a.system.escalation = v; else if (k.startsWith("system.")) a.system[k.slice(7)] = v; else if (k === "flags.twod12.once") a.flags.once = v; else if (k.startsWith("flags.twod12.once.-=")) { delete a.flags.once[k.slice(20)]; if (!Object.keys(a.flags.once).length) delete a.flags.once; } } }, deleteEmbeddedDocuments: async () => {} }; return a; };
 // v0.0.407 (Stage 0 in Foundry): the 1-to-6 ladder; Momentum a number from 0 to 4 (1 + Momentum at the start), no longer used up
 console.log("--- the constants:", JSON.stringify({ min: E.ESC_MIN, max: E.ESC_MAX }), "| start level: Momentum 0", E.startLevel(0), "/ 1", E.startLevel(1), "/ 4", E.startLevel(4), "/ 9 (kept to 4)", E.startLevel(9), "| raised:", [E.raised(1), E.raised(5), E.raised(6), E.raised(2, -1)].join(" "));
 const nari = pc("Nari", 1), combat = { id: "enc1", started: true, combatants: [{ actor: nari, defeated: false }] };
 console.log("--- a Critical raises it once an encounter");
 console.log("1 -> ", await E.raiseEscalation(nari, "crit", { combat }), "| again:", await E.raiseEscalation(nari, "crit", { combat }), "(used up) | the hook still works:", await E.raiseEscalation(nari, "hook", { combat, label: "Kindled Wrath" }), "| line:", chat.at(-1));
 nari.system.escalation = 6;   // v0.0.407: the top of the ladder is 6
-console.log("at 6 the GM's valve does nothing:", await E.raiseEscalation(nari, "gm", { combat }), "| a new encounter clears the once:", (await E.startAtOne({ combatants: [{ actor: nari }] }, { momentum: false }), JSON.stringify({ esc: nari.system.escalation, used: nari.flags.escUsed ?? null })));
+console.log("at 6 the GM's valve does nothing:", await E.raiseEscalation(nari, "gm", { combat }), "| a new encounter clears the once:", (await E.startAtOne({ combatants: [{ actor: nari }] }, { momentum: false }), JSON.stringify({ esc: nari.system.escalation, used: E.escUsed(nari, "crit", { id: "enc2" }) })));
 const kai = pc("Kai", 6);
-console.log("a hook at 6 does nothing and isn't used up:", await E.raiseEscalation(kai, "hook", { combat }), JSON.stringify(kai.flags.escUsed ?? null));
+console.log("a hook at 6 does nothing and isn't used up:", await E.raiseEscalation(kai, "hook", { combat }), JSON.stringify(kai.flags.once ?? null));
 console.log("--- Momentum: the party starts at 2 and it is used up");
 momentum = 1; await E.startAtOne({ combatants: [{ actor: nari }, { actor: kai }] }); console.log("Nari", nari.system.escalation, "Kai", kai.system.escalation, "| Momentum now", momentum, "| line:", chat.at(-1));
 console.log("--- the end of the encounter: back to 1, the Guards end");
-nari.system.guard = 5; kai.flags.escUsed = { crit: "enc1" };
-await E.resetAfterCombat({ combatants: [{ actor: nari }, { actor: kai }] }); console.log("Nari", nari.system.escalation, "Guard", nari.system.guard, "| no AP Guard (v0.0.616):", nari.system.apGuard ?? "none", "| Kai", kai.system.escalation, "used cleared:", kai.flags.escUsed ?? null);
+nari.system.guard = 5; kai.flags.once = { "esc~crit": { at: "enc1:1:0" } };
+await E.resetAfterCombat({ combatants: [{ actor: nari }, { actor: kai }] }); console.log("Nari", nari.system.escalation, "Guard", nari.system.guard, "| no AP Guard (v0.0.616):", nari.system.apGuard ?? "none", "| Kai", kai.system.escalation, "used cleared:", kai.flags.once ?? null);
 console.log("--- the requirement: the Apex needs 3, nothing is spent");
 console.log(JSON.stringify([E.canPayEscalation(kai, 3), E.canPayEscalation(nari, 3).why, E.canPayEscalation({ name: "Goblin", type: "npc", system: {} }, 1).why]));
 console.log("--- the hook setting");

@@ -47,14 +47,14 @@ const scoundrel = {
     id: "sw1", type: "feature", name: "Swing and a Miss",
     system: { rules: [{ ruleType: "atMoment", moment: "actionRoll", when: ["action:trait:strike", "user:enemy", { equals: ["action:tier", 1] }, "target:is:self"], does: "raisesEscalation", oncePer: "encounter" }] }
   }],
-  getFlag: (_ns, k) => (k === "onceUsed" ? {} : null)
+  getFlag: (_ns, k) => (k === "once" ? {} : null)
 };
 const C1 = { id: "c1", started: true }, ROLL = { user: { uuid: "Actor.orc", name: "Orc" }, side: "enemy", use: { traits: ["strike", "melee"] }, tier: 1 };   // v0.0.771: the roll's facts
 assert.equal(escalationAtRoll(scoundrel, C1, { ...ROLL, side: "ally" }).length, 0);   // an ally's miss: not the hook
 assert.equal(escalationAtRoll(scoundrel, C1, { ...ROLL, tier: 2 }).length, 0);   // a Tier 2: not a miss
 const hooks = escalationAtRoll(scoundrel, C1, ROLL);
 assert.equal(hooks.length, 1);
-scoundrel.getFlag = (_ns, k) => (k === "onceUsed" ? { [hooks[0].key]: "c1" } : null);
+scoundrel.getFlag = (_ns, k) => (k === "once" ? { [hooks[0].key]: { at: "c1:1:0" } } : null);
 assert.equal(escalationAtRoll(scoundrel, C1, ROLL).length, 0);
 
 // 4. Surge spending check
