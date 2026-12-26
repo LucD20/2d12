@@ -86,7 +86,7 @@ console.log("--- 1. rulequery.mjs across all 8 hosts & host gating");
 console.log("--- 2. enforceExclusivity (group cap + oldest removal)");
 {
   const deleted = [];
-  const mkG = (id, name, group, seq, max = 1) => ({ id, name, origin: "Actor.src", disabled: false, flags: { twod12: { appliedSeq: seq, ifAppliedAgain: { exclusiveGroup: group, exclusiveGroupMax: max } } }, getFlag(s, k) { return s === "twod12" ? this.flags.twod12[k] : undefined; } });
+  const mkG = (id, name, group, seq, max = 1) => ({ id, name, origin: "Actor.src", disabled: false, flags: { twod12: { appliedAt: 1000 + seq, appliedSeq: seq, ifAppliedAgain: { exclusiveGroup: group, exclusiveGroupMax: max } } }, getFlag(s, k) { return s === "twod12" ? this.flags.twod12[k] : undefined; } });
   const a = { effects: [mkG("a1", "Stance A", "stance", 1, 1), mkG("a2", "Stance B", "stance", 2, 1), mkG("x1", "Other", "aura", 3, 1)], deleteEmbeddedDocuments: async (t, ids) => deleted.push(...ids) };
   await RQ.enforceExclusivity(a, "Actor.src", { exclusiveGroup: "stance", exclusiveGroupMax: 1 }, { actors: [a], excludeIds: new Set(["a2"]) });
   console.log("dropped oldest in group:", JSON.stringify(deleted));

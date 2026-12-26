@@ -5,8 +5,8 @@
 import { tokenCells } from "./template.mjs";
 import { TWOD12, costsR } from "./config.mjs";
 import { logOnlyChange, deleteEffects } from "./util.mjs";
-import { normZone, normEnds, rowReaches } from "./fxrules.mjs";
-import { zoneRows } from "./fxrules.mjs";
+import { normZone, normEnds, rowReaches, rowTargetTerms, givesFor } from "./fxrules.mjs";
+import { areaTargetFits } from "./rulequery.mjs";
 const F = "twod12";
 const key = c => `${c.i},${c.j}`;
 let timer = null, running = false, again = false;
@@ -87,14 +87,15 @@ export const inZone = (zone, cells) => { const set = new Set(zone?.cells ?? []);
 /** Pure: the side of a creature for a zone: the zone's origin side is "allies"; everyone else "enemies" (a neutral creature counts as an enemy). */
 export const zoneSide = (zone, disposition) => (Number(disposition ?? 0) === Number(zone?.originDisposition ?? 1) ? "allies" : "enemies");
 export const ruleWants = (rule, side) => rule.affects === "everyone" || rule.affects === side;
-/** Pure: what each creature should carry: Map(tokenId -> Map(key -> { regionId, rule, zone })). tokens: [{ id, disposition, cells }]; regions: [{ id, zone }]. */
-export function zonePlan(regions, tokens) {
+/** Pure: what each creature should carry: Map(tokenId -> Map(key -> { regionId, rule, zone })). tokens: [{ id, disposition, cells }]; regions: [{ id, zone }];
+ *  fits(row, zone, token): the row's terms about the creature (v0.1.FX; none: only who is inside, on a side the row reaches). */
+export function zonePlan(regions, tokens, fits = null) {
   const want = new Map();
   for (const r of regions) for (const t of tokens) {
     if (!inZone(r.zone, t.cells)) continue;
-    const carries = zoneRows(r.zone).filter(x => x.row === "givesEffect");
-    carries.forEach((carry, n) => {
+    givesFor(r.zone.inside, r.zone.cause, r.zone.originUuid).forEach(({ row: carry, n }) => {
       if (!carry.effect?.uuid || !rowReaches(carry, { originDisposition: r.zone.originDisposition ?? 1, disposition: t.disposition, isOrigin: !!t.actorUuid && t.actorUuid === r.zone.originUuid })) return;
+      if (fits && !fits(carry, r.zone, t)) return;
       if (!want.has(t.id)) want.set(t.id, new Map());
       want.get(t.id).set(`${r.id}|${n}`, { regionId: r.id, rule: { fxUuid: carry.effect.uuid }, zone: r.zone });
     });
@@ -111,8 +112,10 @@ export async function refreshZones() {
     const regions = zonesOf(canvas.scene).map(r => ({ id: r.id, doc: r, zone: r.getFlag(F, "zone") }));
     const toks = (canvas.scene.tokens ?? []).filter(td => td.actor && !td.actor.statuses?.has?.("dead") && !td.combatant?.isDefeated).map(td => ({ id: td.id, doc: td, actorUuid: td.actor.uuid, disposition: td.disposition, cells: tokenCells(landing.get(td.id) ?? td) }));
     landing.clear();
-    const want = zonePlan(regions, toks);
-    for (const [tid, map] of want) {
+    // v0.1.FX (the Effects review): inside, who is in a Zone on a side its row reaches; want, those the row's terms about the creature (target:...) also
+    // let in. An Effect is given by want and taken away by inside: one that changes its own term would else be given and taken in turn for ever
+    const inside = zonePlan(regions, toks), want = zonePlan(regions, toks, (row, zone, t) => areaTargetFits(rowTargetTerms(row), t.doc.actor, zone.cause ?? null, zone.originUuid));
+    for (const plan of [inside, want]) for (const [tid, map] of plan) {
       const td = toks.find(x => x.id === tid)?.doc;
       for (const [k, v] of map) {
         const reg = regions.find(r => r.id === v.regionId)?.doc;
@@ -124,9 +127,9 @@ export async function refreshZones() {
       const actor = t.doc.actor;
       if (done.has(actor.uuid)) continue;
       done.add(actor.uuid);
-      const mine = want.get(t.id) ?? new Map();
+      const mine = want.get(t.id) ?? new Map(), still = inside.get(t.id) ?? new Map();
       const have = actor.effects.filter(e => e.getFlag(F, "zoneFrom"));
-      const stale = have.filter(e => !mine.has(e.getFlag(F, "zoneFrom"))).map(e => e.id);
+      const stale = have.filter(e => !still.has(e.getFlag(F, "zoneFrom"))).map(e => e.id);
       if (stale.length) { console.log(`twod12 | zones: ${actor.name} leaves ${stale.length} zone effect(s)`); await deleteEffects(actor, stale); }
       for (const [k, w] of mine) {
         if (have.some(e => e.getFlag(F, "zoneFrom") === k)) continue;

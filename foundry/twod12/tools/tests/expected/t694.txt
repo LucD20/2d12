@@ -1,0 +1,20 @@
+--- 1. the shipped Cinder Mantle (Guard and Fire Resistance of 2 + the caster's Power) from Power 1 and Power 4
+ok   the weaker first: Fire Resistance: 6
+ok     Guard: 6
+ok   the stronger first: Fire Resistance: 6
+ok     Guard: 6
+ok   the stronger one's Guard is used up, the weaker caster gives theirs: the Guard counts, and the higher Guard ends the first, as the card says: [["weak"],3]
+--- 2. a homebrew one with no Guard: each keeps its own duration
+ok   the stronger for 1 round, then the weaker for 2: both stay: ["strong","weak"]
+ok   the stronger one's number counts: 6
+ok   the dock draws the weaker one off: ["weak"]
+ok   a round later the stronger one is over: the weaker one's number: [["weak"],3]
+ok   in the other order: the same: [6,["weak"]]
+ok   the same caster twice: one, renewed: ["strong"]
+ok   a penalty: the bigger one counts (−4, not −1): -4
+ok   covers: a stronger number isn't covered by a longer weaker one; plain values as before: [false,true,true]
+--- 3. two identical weapons, two choices
+ok   the first Keen Dagger, the second, a sword: Boons: [1,1,0]
+ok   '+1 Ward Defense while wielded' on two identical weapons counts once: 1
+ok   a Feature taken twice with two chosen Actions: both; the same choice twice: once: [2,1]
+all ok

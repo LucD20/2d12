@@ -6,7 +6,7 @@ ok   it lasts 2 rounds
 ok   no warning
 --- an area Action with no rounds of its own takes its Zone's
 ok   the Zone is on the map for 3 rounds
---- the light of an applied Effect, edited (fxsync.mjs gives syncAppliedLight the rule's own light)
+--- the light of an applied Effect, edited (fxapplied.mjs writes its rules, then calls refreshLight)
 ok   put on: 2 bright, 4 with its dim
 ok   edited to 1 and 4: still lit
 ok   the rule taken out: its own light again

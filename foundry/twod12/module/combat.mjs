@@ -9,7 +9,7 @@ import { sideDisp, lastOrder } from "./initmodel.mjs";   // v0.0.310: the Initia
 // and an Action Points counter per combatant (shown and editable in the tracker, changes sent to the chat).
 import { esc } from "./roll.mjs";
 import { TWOD12 } from "./config.mjs";
-import { forgetRestored } from "./effects.mjs";
+import { refreshLight } from "./effects.mjs";
 import { unset, deleteEffects } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
 import { endUpdate, endMoveState } from "./movestate.mjs";   // v0.0.831: how a movement ends, in one place
 import { payReaction } from "./sheetmodel.mjs";
@@ -531,8 +531,8 @@ export async function resetTurn(combat, { confirm = null } = {}) {   // confirm 
     await actor.update({ "system.damage": a.damage, "system.bodyWounds": a.bodyWounds ?? 0, "system.mindWounds": a.mindWounds ?? 0, ...(a.guard !== undefined ? { "system.guard": a.guard, "system.escalation": a.escalation ?? 0 } : {}) }, { twod12Reset: true });   // the Encounter Log ignores it
     const have = [...actor.effects].map(e => e.id);
     if (have.length) await deleteEffects(actor, have);
-    for (const e of a.effects) forgetRestored(e._id);
     if (a.effects.length) await actor.createEmbeddedDocuments("ActiveEffect", a.effects, { keepId: true, twod12Reset: true });
+    await refreshLight(actor);   // v0.1.FX: after the ones the deletes above asked for, over the Effects it has now
   }
   if (scene) {
     await scene.updateEmbeddedDocuments("Token", snap.tokens.filter(t => scene.tokens.get(t._id)).map(t => ({ ...t })), { twod12Move: "forced", animate: true });

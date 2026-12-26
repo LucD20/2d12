@@ -60,7 +60,7 @@ foundry.applications.apps = { DocumentSheetConfig: { getSheetThemeForDocument: d
 check("Foundry's own reader is asked first", TH.ownSheetTheme(app) === "light" && TH.sheetSchemeOf({ docTheme: TH.ownSheetTheme(app), applications: "dark" }) === "light");
 check("no choice there: \"\"", TH.ownSheetTheme({ options: {}, document: { uuid: "Actor.y", getFlag: () => undefined } }) === "");
 foundry.applications.apps = had;
-check("Strained is −1 in the breakdown, as in the Speed", /label: "Strained", val: -1/.test(src("module/statbreak.mjs")));
+check("Strained is −1 in the breakdown, as in the Speed", /name: "Strained", delta: -1/.test(src("module/speedmods.mjs")) && /strained: !!s.strained/.test(src("module/statbreak.mjs")));
 
 console.log("--- a Mode's stamp opens the roll window (v0.0.903)");
 const get = game.settings.get, skipOn = on => { game.settings.get = (s, k) => (k === "hudSkipDialog" ? on : get.call(game.settings, s, k)); };

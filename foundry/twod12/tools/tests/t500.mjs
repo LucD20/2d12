@@ -59,7 +59,7 @@ console.log("  template.mjs: the Zone's cause takes the caller's AP, else the ca
 console.log("  actions.mjs: an Action's area passes its Version's AP (one Version, or the dialog's), the self Zone its own:",
   /startTemplate\([^\n]*ap: placeAp,/.test(src("module/actions.mjs")), /startTemplate\([^\n]*ap: version\.ap /.test(src("module/actions.mjs")));
 console.log("  zoneRows reads the cause; areafx.mjs and aura.mjs read an Aura's rows through insideFor (no normInside left):",
-  has("module/fxrules.mjs", "insideFor(zone?.inside, zone?.cause)"), has("module/areafx.mjs", "insideFor(r.inside, cause)") && !has("module/areafx.mjs", "normInside("),
-  has("module/aura.mjs", "insideFor(r.inside, cause)") && !has("module/aura.mjs", "normInside("));
+  has("module/fxrules.mjs", "insideFor(zone?.inside, zone?.cause, zone?.originUuid)"), has("module/areafx.mjs", "insideFor(r.inside, cause, t.actor.uuid)") && !has("module/areafx.mjs", "normInside("),
+  has("module/aura.mjs", "insideFor(r.inside, cause, t.actor.uuid)") && !has("module/aura.mjs", "normInside("));
 console.log("  the editor: each row's When (v0.0.753: as lines, editable):", src("module/fxlines.mjs").includes("whenLines(row.when"));
 console.log("  no card-name check in module/ (a quoted name):", !/["'`]Burning Ground/.test(["fxrules.mjs", "areafx.mjs", "aura.mjs", "zone.mjs", "fxsheet.mjs"].map(f => src("module/" + f)).join("\n").replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "")));

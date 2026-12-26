@@ -123,11 +123,6 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     }
     this.mdt = Math.max(0, mdtFull - 4 * (this.exhaustedNow ?? 0));   // Exhausted: - 4 x value
     deriveHealth(this);
-    // the core rework batch 2 (book, Chapter 4, Bloodied): Speed −2 (minimum 1, with Exhausted's, before halving); Steadiness −1 (it can go below 0: defense.mjs steadinessOf)
-    // v0.0.535 (Lucas, 2026-11-27): the Speed −2 moved from Bloodied to Strained (minimum 1); Bloodied keeps its Steadiness −1 and opens its space (roundrules.mjs creatureWay)
-    // v0.0.886 (Lucas, 2026-12-19: "lets just change the strained to -1"): Speed −1
-    this.moveSpeed = applySpeedMods(this.parent, this.speed, { minus: (this.exhaustedNow ?? 0) + (this.strained ? 1 : 0) });
-    this.speedMinus = (this.exhaustedNow ?? 0) + (this.strained ? 1 : 0);   // v0.0.772 (P2): kept for the Speed of one use (speedmods.mjs speedFor)
 
     this.rallyHeal = Math.ceil((this.bdt + mdtFull) / 3);   // Rally Points use the Health Pool before Exhausted lowers Resolve; v0.0.583 (Lucas, 2026-11-30): a third (was a quarter)
     // v0.0.243 (pack R; book, Rally Points): the class's Rally value + 1 / 2 / 3 / 4 by Stage (v0.0.407: Stages 0 to 3).
@@ -146,6 +141,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       this.modConflict = false;
       deriveDefenses(this, this.defensePts);
       this.magicAttribute = ""; this.magicAttrValue = 0; this.magicMod = this.powerMod;
+      deriveSpeed(this);
       return;
     }
     // Before pack MOD (a class copy not yet updated from the compendium): the higher of the class's two Attributes each, never the same one (modifiers.mjs).
@@ -164,7 +160,20 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     // v0.0.800: the Defenses from the Defense points (deriveDefenses).
     deriveDefenses(this, this.defensePts);
     this.magicAttribute = this.powerAttribute; this.magicAttrValue = this.powerAttrValue; this.magicMod = this.powerMod;   // the old names (Magic is Power now)
+    deriveSpeed(this);
   }
+}
+
+/**
+ * The Speed after the creature's effects (v0.1.FX: last, since a Speed rule's formula can read the Modifiers), and the reductions it counts.
+ * the core rework batch 2 (book, Chapter 4, Bloodied): Speed −2 (minimum 1, with Exhausted's, before halving); Steadiness −1 (it can go below 0: defense.mjs steadinessOf)
+ * v0.0.535 (Lucas, 2026-11-27): the Speed −2 moved from Bloodied to Strained (minimum 1); Bloodied keeps its Steadiness −1 and opens its space (roundrules.mjs creatureWay)
+ * v0.0.886 (Lucas, 2026-12-19: "lets just change the strained to -1"): Speed −1
+ * v0.0.881: Exhausted for every creature.
+ */
+function deriveSpeed(m) {
+  m.speedMinus = (m.exhaustedNow ?? 0) + (m.strained ? 1 : 0);   // v0.0.772 (P2): kept for the Speed of one use (speedmods.mjs speedFor)
+  m.moveSpeed = applySpeedMods(m.parent, m.speed, { minus: m.speedMinus });
 }
 
 /** v0.0.800 (book, Chapter 5, Defense Points): the places a Defense point can go. */
@@ -340,8 +349,6 @@ export class NpcData extends CharacterData {
     this.reach = Math.max(1, Number(this.reachBase) || 1);   // the stat block's Reach (edited in the sidebar)
     this.steadiness = Math.max(0, Number(this.steadiness) || 0);
     this.attributesBase = { ...(this.attributes ?? {}) }; this.attributes = applyAttrDeltas(this.attributesBase, attrMods(this.parent));   // E2: Riled, Winded (the typed numbers stay in attributesBase: the Builder)
-    this.moveSpeed = applySpeedMods(this.parent, this.speed, { minus: (this.strained ? 1 : 0) + this.exhaustedNow });   // v0.0.535: Strained (v0.0.886: Speed −1, minimum 1); Bloodied no longer; v0.0.881: Exhausted
-    this.speedMinus = (this.strained ? 1 : 0) + this.exhaustedNow;   // v0.0.772 (P2): speedmods.mjs speedFor (Strained: Speed −1)
     // NPCs do not use the Dying and Shattered tables: at 0 HP they die with more lethal damage, or fall unconscious with more nonlethal.
     if (this.atZero) this.zeroState = this.lethal > this.nonlethal ? "Dead (more Lethal damage)" : (this.nonlethal > this.lethal ? "Unconscious (more Nonlethal damage)" : "Dead or Unconscious (the GM chooses)");
     // v0.0.527 (Lucas, 2026-11-26: "Lets remove this rule"; book, Rally Points: "NPCs have no Rally Points"): none, and none an Action can let it
@@ -356,6 +363,7 @@ export class NpcData extends CharacterData {
     this.modConflict = false;
     deriveDefenses(this);
     this.magicAttribute = this.powerAttribute; this.magicAttrValue = this.powerAttrValue; this.magicMod = this.powerMod;
+    deriveSpeed(this);
   }
 }
 

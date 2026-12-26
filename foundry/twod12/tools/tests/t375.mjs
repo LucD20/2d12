@@ -97,7 +97,7 @@ const comps = [{ pool: "B", sub: "Fi", total: 6 }, { pool: "B", sub: "Pi", total
 const im = (a, s) => CCD.dmgModsOf(a, s).immune.join(",") || "none";
 console.log("dmgModsOf: own", im(pyra, mine(pyra)), "| another's", im(pyra, { originUuid: "Actor.Orc", traits: ["spell"], ranks: "Fire 1 • Evocation 1" }), "| the sheet's lines:", CCD.creatureDamageLines(pyra).length, "| with the damage in hand:", CCD.creatureDamageLines(pyra, mine(pyra)).map(l => `${l.kind} ${l.code}`).join(", "));
 console.log("the row: own [Fire, Spell] (6 Fi + 2 Pi)", JSON.stringify(CCD.rowPreview(comps, pyra, mine(pyra)).mods.map(m => [m.kind, m.sub, m.v])), "| only its Fire is spared; another's:", JSON.stringify(CCD.rowPreview(comps, pyra, { originUuid: "Actor.Orc", traits: ["spell"], ranks: "Fire 1 • Evocation 1" }).mods));
-console.log("wired: the card's state carries the source and its traits:", src("module/ccdamage.mjs").includes("modsOf(actor, { originUuid: s.originUuid ?? \"\", traits: s.traits ?? [] })"),
+console.log("wired: the card's state carries the source and its traits:", src("module/ccdamage.mjs").includes("modsOf(actor, damageSrc({ ...s, tier: r.tier }, comps))"),
   "| the effects it gives keep them:", src("module/ccdamage.mjs").includes("traits: [...(s.traits ?? [])] }") && src("module/effects.mjs").includes("cause: causeFrom(origin)"),
   "| a Lingering's own damage reads them:", src("module/conditions.mjs").includes('traits: e.getFlag?.("twod12", "cause")?.traits ?? []'),
   "| a Zone's Hazardous Terrain reads the placing Action's:", src("module/areafx.mjs").includes("traits: area.zone?.cause?.traits ?? []") && src("module/template.mjs").includes("traits: [...(srcItem?.system?.traits ?? []), ...spellMarks(srcItem?.system?.ranks)] }"));

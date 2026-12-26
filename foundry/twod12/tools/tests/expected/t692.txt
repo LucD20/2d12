@@ -1,0 +1,9 @@
+ok   'Body +@value', an Effect of value 2: 2
+ok   'Body −@value', value 3: -3
+ok   'Body +@value + 1', no value (it counts as 1): 2
+ok   a plain number, times the value (Riled's way): -2
+ok   a number typed as text: 2
+ok   'Body +@origin.pow' reads nothing: 0
+ok   'Body +body' reads nothing: 0
+ok   its Body when none is left: 2
+all ok

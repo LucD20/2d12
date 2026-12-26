@@ -105,14 +105,22 @@ export async function onStateChange(actor, words) {
   }
 }
 
+/** v0.1.FX (the Effects review): a creature became, or stopped being, Bloodied or Strained (an undo included): the Zones and Auras whose rows ask it are read again. */
+async function refreshAreas() {
+  try { (await import("./areafx.mjs")).forgetAreas(); (await import("./zone.mjs")).scheduleZoneRefresh(); (await import("./aura.mjs")).scheduleAuraRefresh(); } catch (e) { console.warn("twod12 | Zones and Auras", e); }
+}
+
 export function registerStateHooks() {
   Hooks.on("preUpdateActor", (actor, changes, options) => {
     if (!["character", "npc"].includes(actor.type) || !foundry.utils.hasProperty(changes, "system.damage")) return;
     options.twod12States = { bloodied: !!actor.system?.bloodied, strained: !!actor.system?.strained, down: !!actor.system?.atZero };
   });
   Hooks.on("updateActor", async (actor, changes, options) => {
-    if (!game.user.isActiveGM || !options.twod12States || options.twod12Reset) return;
-    const words = stateChanges(options.twod12States, { bloodied: !!actor.system?.bloodied, strained: !!actor.system?.strained, down: !!actor.system?.atZero });
+    if (!game.user.isActiveGM || !options.twod12States) return;
+    const was = options.twod12States, now = { bloodied: !!actor.system?.bloodied, strained: !!actor.system?.strained, down: !!actor.system?.atZero };
+    if (was.bloodied !== now.bloodied || was.strained !== now.strained) { refreshAreas(); import("./effects.mjs").then(m => m.refreshLight(actor)).catch(() => {}); }   // and a light "while they're Bloodied"
+    if (options.twod12Reset) return;
+    const words = stateChanges(was, now);
     try { await onStateChange(actor, words); } catch (e) { console.warn("twod12 | health states", e); }
   });
 }

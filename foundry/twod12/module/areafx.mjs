@@ -12,8 +12,7 @@ import { auraCells } from "./aura.mjs";
 import { tokenDistance } from "./light.mjs";
 import { segmentHitsRect } from "./cover.mjs";
 import { isLeanMove } from "./lean.mjs";
-import { rulesOfType, flagOf, numberOf, rowFacts } from "./rulequery.mjs";
-import { testWhen } from "./facts.mjs";
+import { rulesOfType, flagOf, numberOf, areaTargetFits } from "./rulequery.mjs";
 import { setGroundGate } from "./escalation.mjs";
 import { moveKind } from "./moveops.mjs";   // v0.0.834: the kind of a move
 const F = "twod12";
@@ -42,7 +41,7 @@ export function areasNow(scene = globalThis.canvas?.scene, { fresh = false } = {
       if (!t.actor) continue;
       for (const { rule: r, effect: e, index: i, cause } of rulesOfType(t.actor, "aura")) {
         if (flagOf(e, "auraFrom")) continue;
-        const rows = insideFor(r.inside, cause).filter(x => x.row !== "givesEffect");   // v0.0.744: a row's `when` against its Effect's cause
+        const rows = insideFor(r.inside, cause, t.actor.uuid).filter(x => x.row !== "givesEffect");   // v0.0.744: a row's `when` against its Effect's cause
         if (!rows.length) continue;
         const o = actorOf(e.origin) ?? t.actor;
         const size = Math.max(1, numberOf(r.size || "1", { actor: t.actor, effect: e, origin: o, fallback: 1 }));
@@ -60,12 +59,7 @@ export const isIn = (area, cells) => (cells ?? []).some(c => area.cells.has(key(
 /** Pure: does a row of this area reach this creature? (its side from the origin's; the origin itself only through "self") */
 export const reaches = (area, row, tokenDoc) => rowReaches(row, { originDisposition: area.od, disposition: tokenDoc?.disposition ?? 0, isOrigin: !!tokenDoc?.actor && (tokenDoc.actor.uuid === area.originUuid || tokenDoc.id === area.bearerId) }) && rowFits(area, row, tokenDoc);
 /** v0.0.887 (Ashfall: "[OT: Obscured] for every creature that has no Fire Resistance or Fire Immunity"): a row's terms about the creature (target:…), read for it. */
-function rowFits(area, row, tokenDoc) {
-  const terms = rowTargetTerms(row);
-  if (!terms.length) return true;
-  const actor = tokenDoc?.actor;
-  return !!actor && testWhen(terms, rowFacts(area.zone?.cause ?? area.cause ?? null, actor)).answer === "holds";
-}
+const rowFits = (area, row, tokenDoc) => areaTargetFits(rowTargetTerms(row), tokenDoc?.actor ?? null, area.zone?.cause ?? area.cause ?? null, area.originUuid);
 
 export const HT_PATTERNS = { entering: "Entering", turn: "Turn", movement: "Movement" };
 /** "entering+turn", "Entering, Turn", "yes"... -> ["entering", "turn"]. Empty or "yes": the default, Entering and Turn. */
@@ -368,6 +362,16 @@ export async function postZoneCard(region) {
   const { sysCard } = await import("./sysmsg.mjs");
   await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: origin ?? undefined }), content: sysCard({ title: `${esc(z.name ?? "Zone")} is placed`, lead: esc(origin?.name ?? ""), text: `${text}${btn}` }) });
 }
+/** v0.1.FX: deletes a Zone's Region; a player who may not delete one asks the GM's client (damage.mjs, the message deleteRegion). True once it is gone. */
+async function endZoneRegion(region) {
+  if (region.canUserModify?.(game.user, "delete") !== false) try { await region.delete(); return true; } catch (e) { /* refused: the GM does it */ }
+  const { emitSocket } = await import("./socket.mjs");
+  return new Promise(resolve => {
+    const done = ok => { clearTimeout(timer); Hooks.off("deleteRegion", id); resolve(ok); };
+    const id = Hooks.on("deleteRegion", r => { if (r?.uuid === region.uuid) done(true); }), timer = setTimeout(() => done(false), 5000);
+    if (!emitSocket("deleteRegion", { regionUuid: region.uuid }, { requireGm: true })) done(false);
+  });
+}
 /** "End it": the origin (or, with "Anyone within Reach of it", a creature within its Reach of a Zone square) pays the AP and ends the Zone. */
 export async function zoneEndClick(button) {
   const region = await fromUuid(button?.dataset?.region ?? "");
@@ -383,13 +387,10 @@ export async function zoneEndClick(button) {
       if (!near && tok.actor.uuid !== z.originUuid) return ui.notifications.warn("Your creature must be within Reach of the Zone.");
     }
   }
-  const c = game.combat?.started ? game.combat.combatants.find(x => x.tokenId === tok?.id) : null;
-  if (c && ap) {
-    const C = await import("./combat.mjs"), have = C.getAP(c);
-    if (have < ap) return ui.notifications.warn(`${c.name} has ${have} AP: ending it costs ${ap}.`);
-    await C.setAP(c, have - ap, `${z.name ?? "Zone"}: ended`, { kind: "spend" });
-  }
-  try { await region.delete(); } catch (e) { return ui.notifications.warn("Only the GM can remove it (ask the GM)."); }
+  const c = game.combat?.started ? game.combat.combatants.find(x => x.tokenId === tok?.id) : null, C = await import("./combat.mjs");
+  if (c && ap && C.getAP(c) < ap) return ui.notifications.warn(`${c.name} has ${C.getAP(c)} AP: ending it costs ${ap}.`);
+  if (!(await endZoneRegion(region))) return ui.notifications.warn(`${z.name ?? "The Zone"} is still there: only the GM can remove it (ask the GM).${c && ap ? " No AP spent." : ""}`);
+  if (c && ap) await C.setAP(c, C.getAP(c) - ap, `${z.name ?? "Zone"}: ended`, { kind: "spend" });   // v0.1.FX: once it is gone (it was before, and a refused delete kept the AP)
   const { sysLine } = await import("./sysmsg.mjs");
   await ChatMessage.create({ content: sysLine("fa-hand", `<b>${esc(tok?.name ?? game.user.name)}</b> ends <b>${esc(z.name ?? "the Zone")}</b>${ap && c ? ` (${ap} AP)` : ""}.`) });
 }

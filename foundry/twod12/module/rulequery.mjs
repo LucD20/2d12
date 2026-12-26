@@ -1,7 +1,7 @@
 // Pack 2 (v0.0.606, Effects Unification): single pure runtime query layer over the ten rule types (`rules[]`, by `ruleType`),
 // `ends` and `ifAppliedAgain`. Replaces legacy `appliedflags.mjs` fan-out across all runtime readers.
 // Pure module (no Foundry globals required; tests load it directly).
-import { TYPES, normRule, normEnds, normIfAppliedAgain, hoverCardText, plainText, whyNotWords, MOMENT_LIST, COVER_GIVEN_LEVEL } from "./fxrules.mjs";
+import { TYPES, normRule, normEnds, normIfAppliedAgain, hoverCardText, plainText, whyNotWords, MOMENT_LIST, COVER_GIVEN_LEVEL, setOriginView } from "./fxrules.mjs";
 import { allEffects, isBaseSource, isGearSource, wornArmorOf } from "./passives.mjs";
 import { effectOff, escalationOf, seesOrigin, isSpent, onSolidGround, mapGate } from "./escalation.mjs";
 import { deleteEffects } from "./util.mjs";
@@ -44,10 +44,26 @@ const endsAt = e => {
   if (d.until === "endOfTurn") return 0.5;
   return Infinity;
 };
-/** v0.0.779 (the new Stacking): is instance a of an effect the one that applies over b? Its value is higher, or equal and it ends later. Pure. */
-const applies = (a, b) => effectValue(a) > effectValue(b) || (effectValue(a) === effectValue(b) && endsAt(a) > endsAt(b));
-/** v0.0.779 (C14): of several instances of one effect, the one that applies (the first on a tie); null for none. Pure. */
-export const appliesOf = list => (list ?? []).reduce((b, e) => (!b || applies(e, b) ? e : b), null);
+/**
+ * v0.1.FX (book, Chapter 2, Stacking: "only the highest value applies"): the size of the number each rule of an effect gives where its amount is a
+ * formula with a name ("2 + @origin.pow": two casters give two numbers); null for a rule with a plain number (its copies differ by their value
+ * only), for dice, and for a Speed that is set or capped (a higher number isn't more of it). names: numberOf's.
+ */
+export const effectNumbers = (rules, { value = 1, ...names } = {}) => (rules ?? []).map(r => {
+  if (typeof r?.amount !== "string" || !/[a-z]/i.test(r.amount) || r.countsAs === "setTo" || r.countsAs === "atMost") return null;
+  const n = numberOf(r.amount, { ...names, value, fallback: NaN });
+  return Number.isFinite(n) ? Math.abs(n) * (r.timesValue ? value : 1) : null;
+});
+/** v0.0.779 (the new Stacking): is instance a of an effect the one that applies over b? Its number is higher (effectNumbers; `index`: one rule's), else
+ *  its value is, or it is equal and it ends later. actor: the bearer. */
+function applies(a, b, actor = null, index = null) {
+  const nums = e => { const rs = effectRules(e); return effectNumbers(index === null ? rs : [rs[index]], { actor, effect: e, value: effectValue(e) }); };
+  const na = nums(a), nb = nums(b), i = na.findIndex((n, j) => n !== null && (nb[j] ?? null) !== null && n !== nb[j]);
+  if (i >= 0) return na[i] > nb[i];
+  return effectValue(a) > effectValue(b) || (effectValue(a) === effectValue(b) && endsAt(a) > endsAt(b));
+}
+/** v0.0.779 (C14): of several instances of one effect, the one that applies (the first on a tie); null for none. */
+export const appliesOf = (list, actor = null) => (list ?? []).reduce((b, e) => (!b || applies(e, b, actor) ? e : b), null);
 /**
  * v0.0.779 (C15; Lucas, Q6): the applied Effects of a creature that don't apply because another instance of the same effect does: Map(id -> the
  * reason, "Vulnerable 2 applies"). The dock draws them off, the token shows one icon, the end-of-turn Save is rolled for the one that applies. Pure.
@@ -61,25 +77,27 @@ export function shadowed(actor) {
   }
   for (const list of groups.values()) {
     if (list.length < 2) continue;
-    const b = appliesOf(list);
+    const b = appliesOf(list, actor);
     for (const e of list) if (e !== b) out.set(e.id, b.name === e.name ? `the other ${b.name} applies` : `${b.name} applies`);
   }
   return out;
 }
 /**
  * v0.0.778 (the new Stacking): "the same effect counts once". Among the active entries of one effect (sameKey) and one rule (its index on its
- * card: the copies share it), the instance with the highest value counts (a tie: the one that ends last, then the first); the others are dropped,
- * or marked inactive with the reason (withInactive). A rule that holds on one instance only stays from it (only entries whose now terms hold are
- * compared). Pure; one Map pass.
+ * card: the copies share it), the instance with the highest number or value counts (applies; a tie: the one that ends last, then the first); the
+ * others are dropped, or marked inactive with the reason (withInactive). A rule that holds on one instance only stays from it (only entries whose now
+ * terms hold are compared). v0.1.FX: a rule about its own weapon or its chosen Action (weapon:is:host, action:chosen:host) is one rule for each: a
+ * roll is made with one of two identical daggers, so only one of the two holds. One Map pass.
  */
-export function sameOnce(out, withInactive = false) {
+export function sameOnce(out, withInactive = false, actor = null) {
   const best = new Map();
+  const hostOf = ({ rule, effect: e }) => { const h = e.hostWeaponId || e.hostChosenId; return h && /"(weapon:is|action:chosen):host"/.test(JSON.stringify(rule?.when ?? [])) ? h : ""; };
   out.forEach((x, i) => {
     const key = x.inactive ? "" : sameKey(x.effect);
     if (!key) { best.set(i, i); return; }
-    const k = `${key}#${x.index}`, b = best.get(k);
+    const k = `${key}#${x.index}#${hostOf(x)}`, b = best.get(k);
     if (b === undefined) { best.set(k, i); return; }
-    if (applies(x.effect, out[b].effect)) best.set(k, i);
+    if (applies(x.effect, out[b].effect, actor, x.index)) best.set(k, i);
   });
   if (best.size === out.length) return out;
   const keep = new Set(best.values()), res = [];
@@ -97,14 +115,16 @@ export function effectOriginActor(e) {
 /** v0.0.750 (the Effect redesign, stage 5): what gave an applied Effect (effects.mjs createEffect, flags.twod12.cause): { originUuid, actionName, tier, ap, traits }; {} for a passive. */
 export const causeFlagOf = e => { const c = flagOf(e, "cause"); return c && typeof c === "object" ? c : {}; };
 /**
- * The number a rule's formula gives (formula.mjs resolve). actor: the bearer (@target., @self. and bare names); origin: the creature that gave it
- * (default: the effect's origin, else the bearer); value: @value (default: the effect's value); cause: @cause.k (default: the effect's cause).
- * Rounded toward 0; `fallback` when the formula can't be read.
+ * The names a rule's formula reads (formula.mjs resolve's scope). actor: the bearer (@target., @self. and bare names); origin: the creature that gave
+ * it (default: the effect's origin, else the bearer); value: @value (default: the effect's value); cause: @cause.k (default: the effect's cause).
  */
-export function numberOf(formula, { actor = null, effect = null, origin, value, cause, round = "trunc", fallback = 0 } = {}) {
+export function formulaScope({ actor = null, effect = null, origin, value, cause } = {}) {
   const me = valuesOf(actor), o = origin === undefined ? (effectOriginActor(effect) ?? actor) : (origin ?? actor);
-  const scope = { self: me, target: me, origin: o === actor ? me : valuesOf(o), value: value ?? (effect ? effectValue(effect) : 1), cause: cause ?? causeFlagOf(effect), has: name => hasNamed(actor, name) };
-  const r = resolve(String(formula ?? ""), scope, { round, missing: "zero" });
+  return { self: me, target: me, origin: o === actor ? me : valuesOf(o), value: value ?? (effect ? effectValue(effect) : 1), cause: cause ?? causeFlagOf(effect), has: name => hasNamed(actor, name) };
+}
+/** The number a rule's formula gives (formulaScope's names), rounded toward 0; `fallback` when the formula can't be read. */
+export function numberOf(formula, { round = "trunc", fallback = 0, ...names } = {}) {
+  const r = resolve(String(formula ?? ""), formulaScope(names), { round, missing: "zero" });
   return r.ok ? r.value : fallback;
 }
 
@@ -255,7 +275,7 @@ export function rulesOfType(actor, type, opts = {}) {
       out.push({ rule, effect: e, source: e, value: val, origin, isBase: base && !anyNow, index, cause });
     });
   }
-  return sameOnce(out, !!opts.withInactive);   // v0.0.778: the same effect counts once (its highest instance)
+  return sameOnce(out, !!opts.withInactive, actor);   // v0.0.778: the same effect counts once (its highest instance)
 }
 /**
  * v0.0.772 (P2, C4; Lucas: "a rule can be off 'when ...'"): the armor drawbacks the active `limits` ignoresDrawbacks rules switch off: Map(key ->
@@ -334,7 +354,7 @@ export function afterActionRules(actor, use = {}) {
 const RW = { resistance: 1, weakness: 1, immunity: 1 };
 /**
  * v0.0.612 (Sorcerer S31, Unburnt): the active Resistance / Weakness / Immunity rules of a creature. src: the damage in hand, { originUuid (its source
- * creature), traits (its source Action's) }: a rule whose `when` asks the damage (D) counts only for that damage; with no damage in hand it is left out.
+ * creature), traits (its source Action's), tier, pools, subtypes }: a rule whose `when` asks the damage (D) counts only for that damage; with no damage in hand it is left out.
  */
 /** v0.0.887 (Ashfall): does the creature have a Resistance or an Immunity of this subtype (its slug: "fire"): its own line or a stats rule. */
 export function resistsOf(actor, slug) {
@@ -444,7 +464,8 @@ export function overcastRanks(actor, item, ranks) {
 }
 /**
  * Enforce `ifAppliedAgain.exclusiveGroup` + `exclusiveGroupMax` per origin before creating a new effect.
- * Deletes oldest matching active effects across `actors` (defaults to combat/scene actors + targetActor) when at/over the max.
+ * Deletes oldest matching active effects across `actors` (defaults to combat/scene actors + targetActor) when at/over the max; one on a creature
+ * this user doesn't own (v0.1.FX: a player's earlier spell on a foe) is deleted by the GM (damage.mjs deleteEffect).
  * use (v0.0.937, [Woven]): { action, slug, round, turn } of what is being put on: the Effects the same use of that Action gave to other
  * creatures are one spell, never ended (Borrowed Pace gives one to its target and one to its caster). v0.0.951: never one on targetActor itself: a
  * use gives a creature one Effect of a group, so that one is an earlier use's (Channel Elements twice in a turn: the first Gate ends).
@@ -467,16 +488,17 @@ export async function enforceExclusivity(targetActor, originUuid, againIn, { act
       if (String(e.origin ?? "") !== String(originUuid)) continue;
       if (effectIfAppliedAgain(e).exclusiveGroup !== lc.exclusiveGroup) continue;
       if (use?.action && a !== targetActor && flagOf(e, "cause")?.actionName === use.action && flagOf(e, "slug") !== use.slug && (flagOf(e, "appliedRound") ?? null) === (use.round ?? null) && (flagOf(e, "appliedTurn") ?? null) === (use.turn ?? null)) continue;
-      matches.push({ actor: a, effect: e, seq: Number(flagOf(e, "appliedSeq")) || 0 });
+      matches.push({ actor: a, effect: e, at: Number(flagOf(e, "appliedAt")) || 0, seq: Number(flagOf(e, "appliedSeq")) || 0 });
     }
   }
   const over = matches.length - (max - 1);
   if (over <= 0) return [];
-  matches.sort((a, b) => a.seq - b.seq);
+  matches.sort((a, b) => a.at - b.at || a.seq - b.seq);
   const removed = [];
   for (const m of matches.slice(0, over)) {
     try {
-      await deleteEffects(m.actor, [m.effect.id]);
+      if (m.actor.isOwner !== false) await deleteEffects(m.actor, [m.effect.id]);
+      else globalThis.game?.socket?.emit("system.twod12", { type: "deleteEffect", actorUuid: m.actor.uuid, effectId: m.effect.id });
       removed.push({ actor: m.actor, id: m.effect.id });
     } catch (err) { console.warn("twod12 | exclusivity", err); }
   }
@@ -729,15 +751,16 @@ export function useFactsOf(actor, item, o = {}) {
 /** v0.1.FX: a Basic Action by its key: the creature's own item, else the book's (basic-data.mjs), for the facts of a use that has no item at hand. */
 export const basicActionOf = (actor, key) => listOf(actor?.items).find(i => i.type === "action" && (i.getFlag?.(F, "basic") ?? i.flags?.[F]?.basic) === key)
   ?? (BASIC_ACTIONS[key] ? { name: BASIC_ACTIONS[key].name, type: "action", system: BASIC_ACTIONS[key], flags: { [F]: { basic: key } } } : null);
-/** D (and C, with point "C": a state change damage caused): damage the bearer takes. src: { originUuid (who deals it), traits (the Action behind it), pools, subtypes }. */
+/** D (and C, with point "C": a state change damage caused): damage the bearer takes. src: { originUuid (who deals it: its whole view since v0.1.FX,
+ *  built when first asked), traits (the Action behind it), tier (on this creature), pools, subtypes }. */
 export function damageFacts(actor, src = null, opts = {}) {
   const me = creatureView(actor, { bearer: actor });
-  const user = src?.originUuid ? (src.originUuid === actor?.uuid ? me : { uuid: src.originUuid }) : null;
+  const user = src?.originUuid ? (src.originUuid === actor?.uuid ? me : () => viewByUuid(src.originUuid, { bearer: actor })) : null;
   let source = null;
   if (src) {
     const str = addImpliedSpellTraits(new Set(listOf(src.traits).filter(k => !String(k).startsWith("__")).map(k => toSlug("trait", String(k).toLowerCase()))));
     const sm = extractSpellMeta(src.traits, src.ranks ?? "", src.paths ?? null, src.schools ?? null);
-    source = { traits: str, paths: sm.paths, schools: sm.schools };
+    source = { traits: str, paths: sm.paths, schools: sm.schools, tier: Number(src.tier) || null };
   }
   const damage = src && (src.pools || src.subtypes) ? { pools: new Set(listOf(src.pools).map(p => toSlug("pool", p))), subtypes: new Set(listOf(src.subtypes).map(p => toSlug("subtype", p))) } : null;
   return new FactSet(opts.point ?? "D", { self: me, target: src ? me : null, user, source, damage }, { fills: ["self", "target", "user", "source", "damage"], strict: !!opts.strict });
@@ -823,13 +846,17 @@ export function chainStopHolds(stops, mf) {
 // v0.0.770: at T (a turn's start or end) the user is whose turn it is: a rule's bearer's own (its readers run on that turn)
 export const standingFacts = (actor, point = "S", opts = {}) => { const me = creatureView(actor, { bearer: actor, turn: opts.turn ?? null }); return new FactSet(point, { self: me, ...(point === "T" ? { user: me } : {}) }, { fills: ["self", ...(point === "T" ? ["user"] : [])], strict: !!opts.strict }); };
 export { causeOf };   // v0.0.747: moved to facts.mjs (insideFor, pure, reads it)
-/** Z: a Zone's or an Aura's row: the creature it would affect (target) and what placed it (cause: zone.ctx or the Effect's context). */
-export const rowFacts = (cause, target = null, opts = {}) => new FactSet("Z", { target: target ? creatureView(target) : null, cause: causeOf(cause), origin: opts.origin ? { uuid: opts.origin } : null, aim: null }, { fills: ["target", "cause", "origin", "aim"], strict: !!opts.strict });
+/** v0.1.FX: a creature by its uuid as the facts see it (only its uuid when it is gone): a row's origin, who deals damage. */
+const viewByUuid = (uuid, opts = {}) => creatureView(effectOriginActor({ origin: uuid }), opts) ?? { uuid };
+setOriginView(viewByUuid);
+/** Z: a Zone's or an Aura's row: the creature it would affect (target), what placed it (cause: zone.ctx or the Effect's context) and its origin
+ *  (opts.origin, a uuid: who placed the Zone, the creature the Aura belongs to). */
+export const rowFacts = (cause, target = null, opts = {}) => new FactSet("Z", { target: target ? creatureView(target) : null, cause: causeOf(cause), origin: opts.origin ? () => viewByUuid(opts.origin) : null, aim: null }, { fills: ["target", "cause", "origin", "aim"], strict: !!opts.strict });
 /** v0.0.891 (Censer Smoke): does an Area's `when` (areaCfg.when, terms about the creature) let this creature in? Empty: yes; a term it can't read: no. */
-export function areaTargetFits(when, actor, cause = null) {
+export function areaTargetFits(when, actor, cause = null, origin = "") {
   const list = Array.isArray(when) ? when : [];
   if (!list.length) return true;
-  return !!actor && testWhen(list, rowFacts(cause, actor)).answer === "holds";
+  return !!actor && testWhen(list, rowFacts(cause, actor, { origin })).answer === "holds";
 }
 /** v0.0.874 (E13): the item marks a use carries (eventOf "__id:"): the Action's own id and the Talent that gives it (action:chosen:host). */
 export const itemIdMarks = item => [...[item?.id, item?.getFlag?.("twod12", "talentId") ?? item?.flags?.twod12?.talentId].filter(Boolean).map(id => `__id:${id}`), ...(item?.viaAction ? [`__via:${item.viaAction}`] : [])];   // v0.0.877 (E11): and the Action whose card it was used from (split.mjs viaView)

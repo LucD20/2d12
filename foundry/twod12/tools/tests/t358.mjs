@@ -82,18 +82,19 @@ const removedLightSys = { ...editedSys, rules: [editedSys.rules[0]] };
 const res2 = FS.appliedUpdate(parentFx, removedLightSys, removedLightSys, "Radiant Grip", "x.svg");
 console.log("appliedUpdate detects light removal:", res2.lightChanged, "light:", res2.light);
 
-// Live token light sync test: add -> edit (preserves original backup) -> remove (restores original)
-const td = { uuid: "Scene.s.Token.t1", light: { bright: 0, dim: 0, color: null, alpha: 0.5, animation: { type: null, speed: 5, intensity: 5 } }, updates: [], async update(u) { this.updates.push(u); this.light.bright = u["light.bright"]; this.light.dim = u["light.dim"]; } };
-globalThis.fromUuid = async u => (u === td.uuid ? td : null);
-const fxFlags = {};
-const liveFx = { id: "aeL", getFlag: (s, k) => fxFlags[k], setFlag: async (s, k, v) => { fxFlags[k] = v; }, unsetFlag: async (s, k) => { delete fxFlags[k]; } };
-const lightOf = light => FR.normRule({ ruleType: "senses", light }).light;   // v0.1.FX: the shape a rule stores (no `on`, no `anim`)
-const lightActor = { getActiveTokens: () => [td] };
-await EF.syncAppliedLight(lightActor, liveFx, lightOf({ bright: 2, dim: 2, color: "#ffd27a", alpha: 0.5 }));
-const afterAdd = { bright: td.light.bright, dim: td.light.dim, backupBright: fxFlags.lightBackup?.[0]?.bright };
-await EF.syncAppliedLight(lightActor, liveFx, lightOf({ bright: 5, dim: 3, color: "#ffd27a", alpha: 0.5 }));
-const afterEdit = { bright: td.light.bright, dim: td.light.dim, backupBright: fxFlags.lightBackup?.[0]?.bright };
-await EF.syncAppliedLight(lightActor, liveFx, null);
-const afterRemove = { bright: td.light.bright, dim: td.light.dim, hasBackup: "lightBackup" in fxFlags };
-console.log("syncAppliedLight add:", JSON.stringify(afterAdd), "| edit (backup kept):", JSON.stringify(afterEdit), "| remove (restored):", JSON.stringify(afterRemove));
-console.log("fxapplied.mjs wires syncAppliedLight & child setValued:", src("module/fxapplied.mjs").includes("if (lightChanged) await syncAppliedLight(actor, fx, light);") && src("module/fxapplied.mjs").includes("await setValued(child, val);"));
+// Live token light sync test: add -> edit (preserves original backup) -> remove (restores original). v0.1.FX: refreshLight reads the light the
+// Effect's rules hold (as fxrules.mjs normRule writes it) and keeps the token's own light on the token (flag ownLight), not on the Effect
+const tdFlags = {};
+const td = { uuid: "Scene.s.Token.t1", light: { bright: 0, dim: 0, color: null, alpha: 0.5, animation: { type: null, speed: 5, intensity: 5 } }, updates: [], getFlag: (s, k) => tdFlags[k],
+  async update(u) { this.updates.push(u); this.light.bright = u["light.bright"]; this.light.dim = u["light.dim"]; const k = "flags.twod12.ownLight"; if (k in u) { if ("bright" in u[k]) tdFlags.ownLight = u[k]; else delete tdFlags.ownLight; } } };   // else: Foundry's ForcedDeletion (util.mjs unset)
+const lit = (bright, dim) => [FR.normRule({ id: "r2", ruleType: "senses", light: { bright, dim, color: "#ffd27a", alpha: 0.5 } })];
+const liveFx = { ...parentFx, id: "aeL", name: "Glow", flags: { twod12: { rules: lit(2, 2) } } };
+const lightActor = { uuid: "Actor.lit", system: {}, statuses: new Set(), items: [], itemTypes: {}, effects: [liveFx], getActiveTokens: () => [td] };
+await EF.refreshLight(lightActor);
+const afterAdd = { bright: td.light.bright, dim: td.light.dim, backupBright: tdFlags.ownLight?.bright };
+liveFx.flags.twod12.rules = lit(5, 3); await EF.refreshLight(lightActor);
+const afterEdit = { bright: td.light.bright, dim: td.light.dim, backupBright: tdFlags.ownLight?.bright };
+liveFx.flags.twod12.rules = []; await EF.refreshLight(lightActor);
+const afterRemove = { bright: td.light.bright, dim: td.light.dim, hasBackup: "ownLight" in tdFlags };
+console.log("refreshLight add:", JSON.stringify(afterAdd), "| edit (backup kept):", JSON.stringify(afterEdit), "| remove (restored):", JSON.stringify(afterRemove));
+console.log("fxapplied.mjs wires refreshLight & child setValued:", src("module/fxapplied.mjs").includes("if (lightChanged) await refreshLight(actor);") && src("module/fxapplied.mjs").includes("await setValued(child, val);"));

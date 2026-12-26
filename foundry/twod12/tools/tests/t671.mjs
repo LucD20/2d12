@@ -47,15 +47,15 @@ console.log("--- an area Action with no rounds of its own takes its Zone's");
   check("the Zone is on the map for 3 rounds", f?.zone?.name === "HB Smoke" && f?.duration?.rounds === 3, { threw, made: made.length, dur: f?.duration, zone: f?.zone?.name });
 }
 
-console.log("--- the light of an applied Effect, edited (fxsync.mjs gives syncAppliedLight the rule's own light)");
+console.log("--- the light of an applied Effect, edited (fxapplied.mjs writes its rules, then calls refreshLight)");
 {
   const c = K.actor("Kaela (level 1)"), t = K.place(c, 1, 1), lit = (bright, dim) => [rule("senses", { light: { bright, dim } })];
   c.getActiveTokens = (linked, asDocs) => [asDocs ? t : t.object];   // as Foundry's: the documents when they are asked for
   const fx = await H.put(c, H.effect("HB Glow", lit(2, 2), { ends: { duration: { until: "endOfEncounter" } } }), c), now = () => [t.light.bright, t.light.dim];
   check("put on: 2 bright, 4 with its dim", now().join() === "2,4", now());
-  await H.E.syncAppliedLight(c, fx, R.normRule(lit(1, 4)[0]).light);
+  await fx.update({ "flags.twod12.rules": lit(1, 4).map(R.normRule) }); await H.E.refreshLight(c);
   check("edited to 1 and 4: still lit", now().join() === "1,5", now());
-  await H.E.syncAppliedLight(c, fx, null);
+  await fx.update({ "flags.twod12.rules": [] }); await H.E.refreshLight(c);
   check("the rule taken out: its own light again", now().join() === "0,0", now());
 }
 

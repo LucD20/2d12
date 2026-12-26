@@ -117,10 +117,10 @@ export async function applySplit(subject, a, split, opts = {}) {
   if (!user || user.uuid === subject.uuid) return null;
   let mine, theirs, how = "";
   if (opts.comps?.length) {
-    const CC = await import("./chatcards.mjs"), { dmgModsOf } = await import("./ccdamage.mjs");
-    const { first, rest } = splitComps(opts.comps, opts.factor ?? 1);
-    theirs = toBuckets(rest, CC.afterResist(rest, dmgModsOf(subject)), !!opts.nl);
-    mine = toBuckets(first, CC.afterResist(first, weakOnly(dmgModsOf(user))), !!opts.nl);
+    const CC = await import("./chatcards.mjs"), { dmgModsOf, damageSrc } = await import("./ccdamage.mjs");
+    const { first, rest } = splitComps(opts.comps, opts.factor ?? 1), src = damageSrc({ ...opts.from, originUuid: opts.from?.uuid }, opts.comps);
+    theirs = toBuckets(rest, CC.afterResist(rest, dmgModsOf(subject, src)), !!opts.nl);
+    mine = toBuckets(first, CC.afterResist(first, weakOnly(dmgModsOf(user, src))), !!opts.nl);
   } else {   // a damage with no components (an old card's Apply): the held buckets, already past the subject's Resistance
     const s = splitBuckets(a); mine = s.first; theirs = s.rest; how = " (split after the ally's Resistance: this damage has no types)";
   }

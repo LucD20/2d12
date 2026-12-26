@@ -1,0 +1,15 @@
+--- 1. who deals it
+ok   Resist 5 Fire 'from undead': the Grave Wisp's hit, Durgan's: [5,0]
+ok   its 'not': [0,5]
+ok   'from its origin' (Durgan gave it): Durgan's, Aveline's: [5,0]
+ok   'from a Bloodied creature': Durgan is, Aveline isn't: [5,0]
+ok   its own damage: 'from itself': [5,0]
+--- 2. the Tier, the pool, the Action's traits
+ok   'on Tier 3': Tier 3, Tier 1, no Tier (a Zone's): [5,0,0]
+ok   'to Resolve': Resolve, Vigor: [5,0]
+ok   'from a [Spell]' as before: [5,0]
+ok   standing on the sheet, with no damage in hand, it isn't a line: [0,0]
+--- 3. the card's Apply and a shared hit read the same
+ok   8 Fire by the Grave Wisp, by Durgan: Vigor lost: [3,8]
+ok   the hit is shared with Aveline: the orc's half of 4 is Resisted too: {"mine":4,"theirs":0}
+all ok

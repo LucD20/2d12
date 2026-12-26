@@ -1,5 +1,5 @@
 // Speed changes from `stats` rules of stat speed: "set: floor(speed/2)" replaces Speed, "inc"/"bonus" adds to it.
-import { rulesOfType, shortName, hasTerms, ruleHolds, useFacts, effectOriginActor, setOutpacedReader, effectRules } from "./rulequery.mjs";
+import { rulesOfType, shortName, hasTerms, ruleHolds, useFacts, effectOriginActor, setOutpacedReader, effectRules, formulaScope } from "./rulequery.mjs";
 import { BASIC_ACTIONS } from "./basic-data.mjs";
 import { actionSlugOf } from "./facts.mjs";
 import { bonusTotal } from "./fxrules.mjs";
@@ -12,84 +12,82 @@ export function evalSpeed(formula, speed, scope = {}) {
   const r = resolve(formula, { vars: { speed, walk: speed, move: speed }, ...scope }, { missing: "fail" });
   return r.ok && Number.isFinite(Number(r.value)) ? r.value : null;   // v0.0.879: an origin that isn't there reads nothing (no cap)
 }
-/** v0.0.879 (E10, Borrowed Pace): the scope of a Speed rule's formula: its Effect's origin (@origin.speed, read now). */
-const scopeOf = (r, e) => (/@origin\./.test(String(r.amount ?? "")) ? { origin: valuesOf(effectOriginActor(e)) } : {});
+/**
+ * v0.1.FX (the Effects review): the names a Speed rule's formula reads, those of every other number (rulequery.mjs formulaScope: the bearer's, @origin.,
+ * @value, @cause., has( )), its own Speed being the one worked out here. v0.0.879 (E10, Borrowed Pace): an origin that isn't there reads nothing.
+ */
+function scopeOf(actor, e, amount, speed) {
+  if (!/[a-z]/i.test(String(amount ?? ""))) return {};
+  const s = formulaScope({ actor, effect: e });
+  Object.assign(s.self, { speed, walk: speed, move: speed });
+  if (e?.origin && !effectOriginActor(e)) s.origin = valuesOf(null);
+  return s;
+}
 /** v0.0.879: a cap (countsAs atMost) is an override: the lower of the Speed and the cap. */
 const capFormula = r => (r.countsAs === "atMost" ? `min(speed, ${r.amount})` : r.amount);
 
 /** v0.0.772 (P2, C12): a Speed rule that names an Action ("+2 Speed when action:name:charge") counts only for that use (opts.event: its facts); standing, never. */
 const forUse = (r, e, event) => !hasTerms(r, ["roll", "target"]) || (!!event && ruleHolds(r, event, e, ["roll", "target"]));
 
-/** Named Speed modifiers active on `actor`, for Option A stat breakdown popovers: [{ name, delta, set }]. */
-export function speedModParts(actor, base, opts = {}) {
-  const base0 = Number(base) || 0, out = [], bon = [];
-  let hasExhSpeedRule = false;
-  // v0.0.778 (the new Stacking): the same effect counts once (rulesOfType); bonuses and penalties add up, a name to 2, the whole to 4 (a last part
-  // says what a limit took)
-  for (const { rule: r, effect: e, value } of rulesOfType(actor, "stats", { baseOnly: opts.baseOnly, event: opts.event })) {
-    if (r.stat !== "speed" || !forUse(r, e, opts.event)) continue;
-    const mode = r.countsAs === "setTo" || r.countsAs === "atMost" ? "override" : "add";
-    if (isExhaustedFx(e)) hasExhSpeedRule = true;
-    const nm = shortName(e?.name ?? "Effect").replace(/\s*\(.*\)\s*$/, "");
-    const v = evalSpeed(capFormula(r), base0, scopeOf(r, e));
-    if (v === null) continue;
-    if (mode === "override") out.push({ name: nm, set: Math.max(0, Math.ceil(v - 1e-9)) });
-    else { const d = Math.trunc(v * (r.timesValue ? value : 1)); if (d) { out.push({ name: nm, delta: d }); if (r.countsAs === "bonus") bon.push({ name: r.named || "", n: d }); } }
-  }
-  for (const c of bonusTotal(bon).cut) out.push({ name: c.name, delta: c.n });
-  if (Number(opts.minus) > 0 && !hasExhSpeedRule) out.push({ name: "Exhausted", delta: -Number(opts.minus) });
-  return out;
-}
-
-/** The Speed after the actor's effects: increases first; then the lower of the Speed with its reductions (Exhausted, Strained: opts.minus) and the
- *  Speed halved (overrides) — they don't stack (v0.0.631); never below 0 (rounded up).
- *  opts.newAction (v0.0.942): the Speed of an Action about to start, without the Effects that end when it does (lastsThroughIt, in progress).
- *  opts.baseOnly: only always-on passives. opts.event (v0.0.772, P2): the facts of one Action's use (speedFor). */
-export function applySpeedMods(actor, base, opts = {}) {
-  let speed = Number(base) || 0;
-  const mods = [];
-  let hasExhSpeedRule = false;
-  // v0.0.778 (the new Stacking): the same effect counts once (rulesOfType keeps its highest instance; the old skip of rules of the same shape is gone)
+const hasMin = m => m !== "" && m !== undefined && m !== null;
+/**
+ * The Speed rules of a creature read once (v0.1.FX: the number and its breakdown were two readings that disagreed): { speed, parts: [{ name, delta, set }] };
+ * the parts add up to the Speed (a `set` is a halving or a cap: the lower of the two counts). The book, Chapter 3, Changes to your Speed: increases
+ * first; then the lower of the Speed with its reductions (Exhausted, Strained: opts.minus) and the Speed halved (overrides): they don't stack
+ * (v0.0.631); never below 0 (rounded up). opts.strained: 1 of opts.minus is Strained's (the part's name).
+ */
+function readSpeed(actor, base, opts = {}) {
+  const base0 = Number(base) || 0, parts = [], downs = [], bon = [], sets = [];
+  let up = base0, hasExhSpeedRule = false;
+  // v0.0.778 (the new Stacking): the same effect counts once (rulesOfType keeps its highest instance)
   for (const { rule: r, effect: e, value } of rulesOfType(actor, "stats", { baseOnly: opts.baseOnly, event: opts.event, newAction: !!opts.newAction })) {
     if (r.stat !== "speed" || !forUse(r, e, opts.event)) continue;
     if (r.countsAs === "atMost" && opts.free) continue;   // v0.0.879 (E10): a creature's Speed before any cap (freeSpeed)
     if (e && opts.without?.has(e.id)) continue;   // v0.0.943: the Effects an earlier Advance of the same move ends (bonus.mjs endedByUse)
-    const mode = r.countsAs === "setTo" || r.countsAs === "atMost" ? "override" : "add";
     if (isExhaustedFx(e)) hasExhSpeedRule = true;
-    mods.push({ mode, kind: r.countsAs === "bonus" ? "bonus" : "inc", name: r.named || "", formula: capFormula(r), scope: scopeOf(r, e), mult: r.timesValue ? value : 1, min: r.minimum ?? "" });
+    const part = { name: shortName(e?.name ?? "Effect").replace(/\s*\(.*\)\s*$/, "") };
+    if (r.countsAs === "setTo" || r.countsAs === "atMost") { sets.push({ formula: capFormula(r), e, part }); parts.push(part); continue; }
+    const n = evalSpeed(r.amount, base0, scopeOf(actor, e, r.amount, base0)), v = (n ?? 0) * (r.timesValue ? value : 1), bonus = r.countsAs === "bonus";
+    const d = bonus ? Math.trunc(v) : Math.ceil(v - 1e-9);
+    if (!d) continue;
+    parts.push(Object.assign(part, { delta: d }));
+    if (bonus) bon.push({ name: r.named || "", n: d, min: r.minimum });
+    else if (d > 0) up += d; else downs.push({ v: d, min: r.minimum });
   }
-  // v0.0.631 (Lucas, playtest 25: "1sq movement is too big", then "A"; the book, Chapter 3, Changes to your Speed): increases first; halving and a
-  // reduction don't stack: the Speed with its reductions and the Speed halved (after the increases only) are both worked out, the lower applies.
-  // (v0.0.431 halved after every change: Speed 5, Strained and Hindered gave 1; now 2.)
-  const base0 = speed;
-  let up = speed;
-  const downs = [];
-  for (const m of mods.filter(x => x.mode !== "override" && x.kind !== "bonus")) {
-    const v = evalSpeed(m.formula, base0, m.scope);
-    if (v === null) continue;
-    if (v * m.mult >= 0) up += v * m.mult; else downs.push({ v: v * m.mult, min: m.min });
-  }
-  const bon = mods.filter(x => x.mode !== "override" && x.kind === "bonus").map(m => ({ name: m.name || "", n: (evalSpeed(m.formula, base0, m.scope) ?? 0) * m.mult }));
-  if (bon.length) {
-    // v0.0.778: a name to 2, the whole to 4. v0.0.781 (book, Chapter 3: "Add every increase first"): the bonuses go before the halving, the
-    // penalties with the reductions (Durgan, Speed 6, +2 and Bulky, Hindered: 8 halved is 4, not 7 halved)
-    let pos = bonusTotal(bon.filter(b => b.n > 0)).total, neg = bonusTotal(bon.filter(b => b.n < 0)).total;
-    if (pos + neg > 4) pos = 4 - neg; else if (pos + neg < -4) neg = -4 - pos;
-    up += pos; if (neg) downs.push({ v: neg });
-  }
+  // v0.0.778 (book, Chapter 2, Stacking): bonuses and penalties add up, a name to 2, the whole to 4, an Item's outside the 4 (bonusTotal: one total,
+  // v0.1.FX). v0.0.781 (book, Chapter 3: "Add every increase to your Speed first"): the total is split, its bonuses before the halving and its
+  // penalties with the reductions (Durgan, Speed 6, +2 and Bulky, Hindered: 8 halved is 4, not 7 halved); a limit takes from the side it cuts
+  const all = bonusTotal(bon), side = f => bonusTotal(bon.filter(f), Infinity).total;
+  const pos = Math.min(all.total - side(b => b.n < 0), side(b => b.n > 0));
+  let neg = all.total - pos;
+  up += pos;
+  for (const b of bon) if (b.n < 0 && neg < 0) { const v = Math.max(b.n, neg); neg -= v; downs.push({ v, min: b.min }); }
+  for (const c of all.cut) parts.push({ name: c.name, delta: c.n });
   let reduced = up;
-  for (const d of downs) { const was = reduced; reduced += d.v; if (d.min !== "" && d.min !== undefined && d.min !== null) reduced = Math.max(Math.min(Number(d.min), was), reduced); }   // v0.0.957: a minimum never raises a Speed already under it
-  if (Number(opts.minus) > 0 && !hasExhSpeedRule) reduced = Math.max(1, reduced - Number(opts.minus));
-  speed = Math.max(0, reduced);
-  const overrides = mods.filter(x => x.mode === "override");
-  if (overrides.length) {
-    // v0.0.778 (book, Chapter 3: "several effects that halve your Speed halve it once"): each is worked out from the Speed after its increases, the
-    // lowest counts (never one halving of another)
-    const from = Math.max(0, Math.ceil(up - 1e-9));
-    for (const m of overrides) { const v = evalSpeed(m.formula, from, m.scope); if (v !== null) speed = Math.min(speed, v); }
-  }
-  return Math.max(0, Math.ceil(speed - 1e-9));
+  const lower = (v, min, name) => {   // by v, but not under `min`: a part says what the minimum gave back
+    const to = Math.max(min, reduced + v);
+    if (to > reduced + v) parts.push({ name: `minimum ${name}`, delta: to - reduced - v });
+    reduced = to;
+  };
+  for (const d of downs) lower(d.v, hasMin(d.min) ? Math.min(Number(d.min), reduced) : -Infinity, d.min);   // v0.0.957: a minimum never raises a Speed already under it
+  const minus = hasExhSpeedRule ? 0 : Math.max(0, Number(opts.minus) || 0), strained = minus && opts.strained ? 1 : 0;
+  if (minus > strained) parts.push({ name: "Exhausted", delta: strained - minus });
+  if (strained) parts.push({ name: "Strained", delta: -1 });
+  if (minus) lower(-minus, 1, 1);
+  lower(0, 0, 0);
+  let speed = reduced;
+  // v0.0.778 (book, Chapter 3: "several effects that halve your Speed halve it once"): each is worked out from the Speed after its increases, the
+  // lowest counts (never one halving of another)
+  const from = Math.max(0, up);
+  for (const m of sets) { const v = evalSpeed(m.formula, from, scopeOf(actor, m.e, m.formula, from)); if (v !== null) { m.part.set = Math.max(0, Math.ceil(v - 1e-9)); speed = Math.min(speed, v); } }
+  return { speed: Math.max(0, Math.ceil(speed - 1e-9)), parts: parts.filter(p => p.delta !== undefined || p.set !== undefined) };
 }
+/** Named Speed modifiers active on `actor`, for Option A stat breakdown popovers: [{ name, delta, set }] (readSpeed; opts as applySpeedMods). */
+export const speedModParts = (actor, base, opts = {}) => readSpeed(actor, base, opts).parts;
+/** The Speed after the actor's effects (readSpeed).
+ *  opts.newAction (v0.0.942): the Speed of an Action about to start, without the Effects that end when it does (lastsThroughIt, in progress).
+ *  opts.baseOnly: only always-on passives. opts.event (v0.0.772, P2): the facts of one Action's use (speedFor). */
+export const applySpeedMods = (actor, base, opts = {}) => readSpeed(actor, base, opts).speed;
 
 /**
  * v0.0.879 (E10, Borrowed Pace's Special): is `other` faster than `me`? Its Speed before any cap (atMost) against mine; while it is read, the fact

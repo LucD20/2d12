@@ -133,8 +133,8 @@ export async function askSustain(ended, due, steps, prior, apply) {
     await C.setAP(ended, C.getAP(ended) - g.ap, `${g.name}: held 1 more round`, { kind: "spend" });
     const key = sustainKey(prior.round, ended.id);
     for (const d of g.docs) {
-      const counted = mine.some(x => x.doc === d);
-      try { await d.update({ [`flags.${F}.remaining`]: roundsLeft(d) + (counted ? 0 : 1), [`flags.${F}.sustained`]: key, ...(counted ? { [`flags.${F}.lastTick`]: prior.round } : {}) }); }
+      const counted = mine.find(x => x.doc === d);
+      try { await d.update({ [`flags.${F}.remaining`]: roundsLeft(d) + (counted ? 0 : 1), [`flags.${F}.sustained`]: key, ...(counted ? { [`flags.${F}.lastTick`]: counted.round ?? prior.round } : {}) }); }
       catch (e) { if (!/does not exist/i.test(String(e?.message ?? e))) console.warn("twod12 | Sustained", e); }
     }
   }

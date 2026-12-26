@@ -2,7 +2,7 @@ import { turnEnder } from "./turnend.mjs";   // v0.0.984: whose turn ended
 import { allEffects } from "./passives.mjs";
 import { effectOff } from "./escalation.mjs";
 import { rollFacts, againstFacts, forTarget, testRule, ruleHolds, hasTerms, namesOf } from "./rulequery.mjs";   // v0.0.750 (the Effect redesign, stage 5): the readers on the stored `when`
-import { numberOf, rulesOfType, appliesOf, shadowed, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, effectWhat, flagOf, effectValue, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
+import { numberOf, rulesOfType, appliesOf, shadowed, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, effectWhat, flagOf, effectValue, effectNumbers, effectOriginActor, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
 import { openEffectSheet } from "./fxopen.mjs";
 import { bumpExhausted, isExhaustedFx, exhaustedClick, heldModifiers } from "./sleep.mjs";
 import { fxTipHtml, hoverOf, perFrame, deleteEffects, unset, esc, condPicHtml } from "./util.mjs";   // v0.0.254: the HUD's hover cards; v0.0.361: perFrame
@@ -17,19 +17,23 @@ import { damageGuardEffects, higherGuardEndedIds } from "./guard.mjs";
 const SOCKET = "system.twod12";
 const F = "twod12";
 let appliedSeq = 0;
+/** v0.1.FX (the Effects review): when an Effect is put on, for "only N at a time" (rulequery.mjs enforceExclusivity): the server's time, the same for
+ *  every client and after a reload; appliedSeq, this client's own count, orders those of one moment. */
+const appliedNow = () => ({ appliedAt: globalThis.game?.time?.serverTime ?? Date.now(), appliedSeq: ++appliedSeq });
 
 export const durationText = d => (d?.until === "endOfTurn" ? "EoT" : d?.until === "fading" ? "Fading" : (d?.until === "rounds" ? `${d.rounds} round${d.rounds === 1 ? "" : "s"}` : ""));
 
 /** v0.0.779 (the new Stacking, C10): how long an instance lasts, to compare two: the end of a turn, its rounds, else (an encounter, a Save, none) the longest. */
 const endRank = x => (x?.until === "endOfTurn" ? 0.5 : x?.until === "rounds" || x?.until === "fading" ? Math.max(1, Number(x.rounds) || 1) : Infinity);
 /**
- * Pure (v0.0.779, C10): does instance a cover b ({ value, until, rounds })? Its value is at least b's and it ends no sooner: b would never apply.
+ * Pure (v0.0.779, C10): does instance a cover b ({ value, until, rounds, nums })? Its value is at least b's and it ends no sooner: b would never apply.
+ * v0.1.FX: nor does it where one of b's numbers is higher (nums: rulequery.mjs effectNumbers; "2 + @origin.pow" by a stronger caster).
  * v0.0.938 (book, Chapter 2, Fading: "each keeps its own countdown and only the higher value applies at any moment"): a Fading one lasts as many
  * rounds as its value and loses 1 a round, so it covers a steady one only if it is still as high in that one's last round.
  */
 export function covers(a, b) {
   const val = x => Number(x?.value) || 1, fades = x => x?.until === "fading", rank = x => (fades(x) ? val(x) : endRank(x));
-  if (rank(a) < rank(b)) return false;
+  if (rank(a) < rank(b) || (b?.nums ?? []).some((n, i) => n !== null && (a?.nums?.[i] ?? n) < n)) return false;
   return (fades(a) && !fades(b) ? val(a) - (Math.ceil(rank(b)) - 1) : val(a)) >= val(b);
 }
 
@@ -367,20 +371,40 @@ export function resolveModifiers(actor, ids, extra = []) {
 /** The radius (in squares, from the token's center) of a light of size N around a creature whose token is `half` squares wide from its center (lightradius.mjs draws it so). */
 export const lightRadius = (n, half = 0.5) => (Number(n) > 0 ? Number(n) + half : 0);
 
-async function applyLight(actor, light) {
-  const dist = canvas.scene?.grid?.distance ?? 1;
-  const backup = [];
-  const bright = Number(light.bright) || 0;
-  const dim = bright + (Number(light.dim) || 0);
-  const alpha = Number.isFinite(Number(light.alpha ?? light.lightAlpha)) ? Math.min(1, Math.max(0, Number(light.alpha ?? light.lightAlpha))) : 0.5;
-  const anim = light.animation?.type ?? null;
-  const speed = Number(light.animation?.speed) || 5;
-  const intensity = Number(light.animation?.intensity) || 5;
-  for (const td of actor.getActiveTokens(false, true)) {
-    backup.push({ uuid: td.uuid, bright: td.light.bright, dim: td.light.dim, color: td.light.color ?? null, alpha: td.light.alpha, animation: { type: td.light.animation?.type ?? null, speed: td.light.animation?.speed ?? 5, intensity: td.light.animation?.intensity ?? 5 } });
-    await td.update({ "light.bright": bright * dist, "light.dim": dim * dist, "light.color": light.color || null, "light.alpha": alpha, "light.animation.type": anim || null, "light.animation.speed": speed, "light.animation.intensity": intensity });
+const lightRuleOf = rules => (rules ?? []).find(r => r.ruleType === "senses" && r.light)?.light ?? null;
+/** Pure: the brightest of several lights ({ bright, dim }, dim the squares past the bright ones); null for none. The book, Chapter 3, Light: "Light never makes a square darker: where several lights reach, use the brightest one." */
+export const brightestLight = lights => [...(lights ?? [])].filter(l => Number(l?.bright) > 0 || Number(l?.dim) > 0)
+  .sort((a, b) => (Number(b.bright) || 0) - (Number(a.bright) || 0) || (Number(b.dim) || 0) - (Number(a.dim) || 0))[0] ?? null;
+const lightRuns = new Map();
+/**
+ * v0.1.FX (the Effects review): a creature's tokens show the brightest light its Effects shed now, or their own again when none does. The token's own
+ * light is kept on the token (flags.twod12.ownLight), written when the first light comes and cleared when the last one goes, so the order in which
+ * they end doesn't matter; the token's light changed by hand meanwhile is overwritten. Called when an Effect with a light comes, goes, is edited or
+ * switched off; one after another for a creature, each reading its Effects as they are then.
+ */
+export function refreshLight(actor) {
+  if (!actor) return Promise.resolve();
+  const key = actor.uuid ?? actor, run = (lightRuns.get(key) ?? Promise.resolve()).then(() => refreshLightNow(actor)).catch(e => console.warn("twod12 | token light", e));
+  lightRuns.set(key, run);
+  run.then(() => { if (lightRuns.get(key) === run) lightRuns.delete(key); });
+  return run;
+}
+async function refreshLightNow(actor) {
+  const here = actor.getActiveTokens?.(false, true) ?? [];   // the scene on view; a token lit on another scene is found by its flag
+  const away = (actor.getDependentTokens?.({ linked: true }) ?? []).filter(td => !here.includes(td) && td.getFlag?.(F, "ownLight"));
+  for (const td of [...here, ...away]) {
+    const own = td.getFlag?.(F, "ownLight") ?? null, dist = td.parent?.grid?.distance ?? canvas.scene?.grid?.distance ?? 1;
+    const light = brightestLight(rulesOfType(td.actor ?? actor, "senses").filter(x => !x.effect?.passive).map(x => x.rule.light));
+    if (light) {
+      const bright = Number(light.bright) || 0, alpha = Number.isFinite(Number(light.alpha)) ? Math.min(1, Math.max(0, Number(light.alpha))) : 0.5, l = td.light ?? {};
+      await td.update({ "light.bright": bright * dist, "light.dim": (bright + (Number(light.dim) || 0)) * dist, "light.color": light.color || null, "light.alpha": alpha,
+        "light.animation.type": light.animation?.type || null, "light.animation.speed": Number(light.animation?.speed) || 5, "light.animation.intensity": Number(light.animation?.intensity) || 5,
+        ...(own ? {} : { [`flags.${F}.ownLight`]: { bright: l.bright ?? 0, dim: l.dim ?? 0, color: l.color ?? null, alpha: l.alpha ?? 0.5, animation: { type: l.animation?.type ?? null, speed: l.animation?.speed ?? 5, intensity: l.animation?.intensity ?? 5 } } }) });
+    } else if (own) {
+      await td.update({ "light.bright": own.bright, "light.dim": own.dim, "light.color": own.color, "light.alpha": own.alpha,
+        "light.animation.type": own.animation?.type ?? null, "light.animation.speed": own.animation?.speed ?? 5, "light.animation.intensity": own.animation?.intensity ?? 5, ...unset(`flags.${F}.ownLight`) });
+    }
   }
-  return backup;
 }
 
 /** v0.0.317 (Lucas): an effect that needs an origin is named with it, "Daunted (Ogre)": the HUD's card, the sheet and the chips say of whom. */
@@ -518,7 +542,9 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   if (d.until === "fading" && value === undefined) Object.assign(d, { until: "rounds", rounds: 1 });   // v0.0.601: Fading needs a value to fade; without one, 1 round
   if (Number(origin?.extraRounds) > 0 && d.until === "rounds") d.rounds = (Number(d.rounds) || 1) + Math.trunc(Number(origin.extraRounds));
   const keeps = e => again.stacking !== "replace" && sameSourceKeeps(s, e, origin?.actorUuid);
-  const instOf = e => ({ value: Number(e.getFlag(F, "value")) || 1, until: e.getFlag(F, "duration")?.until ?? "", rounds: Number(e.getFlag(F, "remaining")) || 1 });
+  // v0.1.FX: with its formulas' numbers (a Guard's is what is left of it: a weaker caster's new Guard still helps once the stronger one's is used)
+  const numsOf = e => { const rs = effectRules(e); return effectNumbers(rs, { actor, effect: e, value: effectValue(e) }).map((n, i) => (n !== null && rs[i].stat === "guard" ? effectGuardLeft(e) : n)); };
+  const instOf = e => ({ value: Number(e.getFlag(F, "value")) || 1, until: e.getFlag(F, "duration")?.until ?? "", rounds: Number(e.getFlag(F, "remaining")) || 1, nums: numsOf(e) });
 
   if (value !== undefined) value = capValue(value, s.maxValue);   // v0.0.616: its cap
   let old = olds.map(e => e.id);
@@ -533,7 +559,8 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
     // v0.0.779 (the new Stacking, C10; book, Chapter 2: each keeps its own duration, the highest applies): an instance it has that covers the new one
     // (a value at least as high, ending no sooner): nothing is made; the ones the new one covers go; the others stay, each with its own clock. A
     // condition with a source from another source, or "Always replace": the new one replaces them.
-    const now = { value: value ?? 1, until: d.until, rounds: d.rounds, ...(over?.duration?.lasts ?? {}) }, same = olds.filter(keeps);
+    const from = origin?.actorUuid ? effectOriginActor({ origin: origin.actorUuid }) : null;
+    const now = { value: value ?? 1, until: d.until, rounds: d.rounds, nums: effectNumbers(rules, { actor, origin: from, value: value ?? 1, cause: causeFrom(origin) }), ...(over?.duration?.lasts ?? {}) }, same = olds.filter(keeps);
     // v0.0.781: a tie renews (the new one replaces it, Guard and all), except a new linked one: an own instance as strong keeps it (t84)
     if (same.some(e => covers(instOf(e), now) && (extra.linkedTo || !covers(now, instOf(e))))) return;
     old = olds.filter(e => !keeps(e) || covers(now, instOf(e))).map(e => e.id);
@@ -547,8 +574,6 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   const statuses = (CONFIG.statusEffects ?? []).some(e => e.id === sid) ? [sid] : ((CONFIG.statusEffects ?? []).some(e => e.id === baseId) ? [baseId] : []);
   const statusIcon = statuses.length ? (CONFIG.statusEffects ?? []).find(e => e.id === statuses[0])?.img : "";
   const effectImg = (statusIcon?.startsWith("systems/twod12/icons/conditions/") && (!item.img || /^(icons\/svg|systems\/twod12\/icons\/cards)\//.test(String(item.img)))) ? statusIcon : item.img;
-  const light = rules.find(r => r.ruleType === "senses" && r.light)?.light ?? null;
-  const lightBackup = light ? await applyLight(actor, light) : null;
   const own = combatantOf(actor);
   const slotInit = own?.initiative ?? null;
   const grants = grantsFromRules(rules);
@@ -595,12 +620,13 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
       slotInit, originSlot: origin?.slot ?? null,
       originCombatantId: origin?.combatantId ?? "", anchorSlot: origin?.anchorSlot ?? null, anchorCombatantId: origin?.anchorCombatantId ?? "", appliedRound: origin?.round ?? null, appliedTurn: origin?.turn ?? null,
       rules, ends, ifAppliedAgain: again, ...(grants.length ? { grants } : {}), spent: [], hover, description: s.description ?? "", source: sourceCopy,
-      lightBackup, fromEscalation: !!origin?.escalation, appliedSeq: ++appliedSeq,
+      fromEscalation: !!origin?.escalation, ...appliedNow(),
       cause: causeFrom(origin),   // v0.0.742 (the Effects engine, Stage 6; v0.0.750: was context): what gave it, for its rules (cause:* facts, @cause.k)
       ...(srcNameOf(origin?.srcName) ? { srcName: srcNameOf(origin.srcName) } : {}),   // v0.0.621 (the Effect dock's hover card, "From Orc Shaman · Hex"): the Action that gave it
       ...(origin?.actorUuid && Number.isFinite(origin?.mod) ? { actionDc: 11 + origin.mod } : isImmob ? { actionDc: TWOD12.baseDC } : {})   // v0.1.0: on every Effect an Action gave, not only Immobilized (Rouse rolls against it)
     } }
   }]))?.[0];
+  if (made && lightRuleOf(rules)) await refreshLight(actor);
   if (made) await createLinked(actor, item, made, origin, d, rules);
   if (made) await createRiders(actor, item, made, origin, d, rules);
   if (made) await createInlineActions(actor, item, made, rules);
@@ -665,7 +691,7 @@ export async function grantGuardEffect(actor, value, { name = "Guard", img = "ic
   const sourceCopy = { rules, ends, ifAppliedAgain: {}, description: "", hoverText: hover, autoHover: hover, hasValue: false, isCondition: false, appliedToUser: false, where: "onCreature", zone: {}, automation: "gold", automationNote: "" };
   if (keep) {
     await keep.update({ name: String(name || "Guard"), img, origin: originUuid ?? keep.origin ?? null, [`flags.${F}`]: { guardSource: srcKey, guardLeft: val, guardMax: val, duration: d, remaining: d.rounds,
-      rules, ends, hover, source: sourceCopy, spent: [], appliedSeq: ++appliedSeq } });
+      rules, ends, hover, source: sourceCopy, spent: [], ...appliedNow() } });
     await expireHigherGuard(actor, val, { excludeId: keep.id });
     await syncActorGuard(actor);
     return keep;
@@ -677,7 +703,7 @@ export async function grantGuardEffect(actor, value, { name = "Guard", img = "ic
       ...(effectUuid ? { effectUuid } : {}),
       duration: d, remaining: d.rounds,
       rules, ends, ifAppliedAgain: {}, spent: [], hover, description: "", source: sourceCopy,
-      appliedSeq: ++appliedSeq
+      ...appliedNow()
     } }
   }]))?.[0] ?? null;
   await expireHigherGuard(actor, val, { excludeId: made?.id ?? "" });
@@ -804,41 +830,6 @@ export async function applyEffects(effectUuids, targetUuids, origin, over = null
   }
 }
 
-const restored = new Set();
-export const forgetRestored = id => restored.delete(id);
-async function restoreLight(effect) {
-  const b = effect.getFlag(F, "lightBackup");
-  if (!Array.isArray(b) || restored.has(effect.id)) return;
-  restored.add(effect.id);
-  for (const v of b) {
-    try {
-      const td = await fromUuid(v.uuid);
-      if (td) await td.update({ "light.bright": v.bright, "light.dim": v.dim, "light.color": v.color, ...(v.alpha !== undefined ? { "light.alpha": v.alpha } : {}), ...(v.animation ? { "light.animation.type": v.animation.type, "light.animation.speed": v.animation.speed, "light.animation.intensity": v.animation.intensity } : {}) });
-    } catch (err) { console.warn("twod12 | could not restore token light", v.uuid, err); }
-  }
-}
-/** Pack 4: live-sync token lighting when an applied effect's sense.light rule is added, edited, or removed. */
-export async function syncAppliedLight(actor, fx, light) {
-  if (!actor || !fx) return false;
-  const hadBackup = Array.isArray(fx.getFlag?.(F, "lightBackup"));
-  if (Number(light?.bright) > 0 || Number(light?.dim) > 0) {   // v0.1.FX: a rule's light has no switch (fxrules.mjs lightOf): it is on when it has a size
-    const backup = await applyLight(actor, light);
-    if (!hadBackup && backup.length) {
-      forgetRestored(fx.id);
-      await fx.setFlag?.(F, "lightBackup", backup);
-    }
-    return true;
-  }
-  if (hadBackup) {
-    forgetRestored(fx.id);
-    await restoreLight(fx);
-    await fx.unsetFlag?.(F, "lightBackup");
-    forgetRestored(fx.id);
-    return true;
-  }
-  return false;
-}
-
 /**
  * Pure (v0.0.343): what the end of a turn does to one effect's duration. flags: the effect's twod12 flags; ended: the combatant whose turn ended
  * { id, initiative, tokenId, actorUuid } (null: none); prior: { round, turn }; me: the affected creature { uuid, tokenId, combatantId }.
@@ -846,6 +837,7 @@ export async function syncAppliedLight(actor, fx, light) {
  * the slot in which it was applied (older effects: the origin's), skipping that first turn. Returns "end", "tick" or null.
  */
 const DUR_KEYS = ["duration", "remaining", "value", "slotInit", "originSlot", "originCombatantId", "anchorSlot", "anchorCombatantId", "appliedRound", "appliedTurn", "lastTick"];
+const REGION_DUR_KEYS = ["remaining", "anchorSlot", "anchorCombatantId", "appliedRound", "appliedTurn", "lastTick"];
 export function durationStep(flags, ended, prior, me) {
   const dur = flags?.duration?.until ? flags.duration : (/\(EoT\)\s*$/i.test(String(flags?.effectName ?? "")) ? { until: "endOfTurn" } : null);
   if (!dur?.until || !ended) return null;
@@ -875,6 +867,26 @@ export function durationStep(flags, ended, prior, me) {
   if (flags.lastTick === prior?.round) return null;
   const rem = (dur.until === "fading" ? Number(flags.value ?? flags.remaining ?? dur.rounds) : (flags.remaining ?? dur.rounds)) - 1;
   return rem <= 0 ? "end" : "tick";
+}
+const takesTurns = c => !(c.isDefeated || c.defeated);
+const numbered = v => v !== null && v !== undefined && v !== "";
+/**
+ * v0.1.FX (the Effects review; Chapter 2: "Each place in the turn order, empty or not, is an initiative slot"): the slots nobody acts in (their
+ * creature is Defeated, or it left the combat) that are over once this turn ends. Pure. Returns slot => the last round in which it was over, null
+ * when somebody acts in it or it is still to come. prior: { round, combatantId } of the turn that ends; while the combat is still on it (the Turn
+ * Breakdown asks before), the next creature that acts is the one that will follow.
+ */
+export function emptySlotsOver(combat, prior) {
+  const turns = [...(combat?.turns ?? [])], acting = turns.filter(takesTurns);
+  let next = combat?.combatant ?? null, round = Number(combat?.round);
+  if (next && next.id === prior?.combatantId && round === Number(prior.round)) {
+    next = turns.slice(turns.findIndex(c => c.id === next.id) + 1).find(takesTurns);
+    if (!next) { next = acting[0]; round++; }
+  }
+  if (!next || !prior || !(round >= Number(prior.round))) return () => null;   // no turn ended, or the GM went back a round
+  const from = numbered(next.initiative) ? Number(next.initiative) : -Infinity;
+  return slot => (!numbered(slot) || acting.some(c => numbered(c.initiative) && Number(c.initiative) === Number(slot)) ? null
+    : Number(slot) > from ? round : round > Number(prior.round) ? round - 1 : null);
 }
 /** v0.0.601: the rounds (Fading: the value) an effect has left after this count. Pure. */
 export const leftAfterTick = fl => (fl?.duration?.until === "fading" ? Number(fl.value ?? fl.remaining ?? fl.duration.rounds) : Number(fl?.remaining ?? fl?.duration?.rounds)) - 1;
@@ -912,13 +924,13 @@ export function registerEffectHooks() {
     applyEffects([item.uuid], [token.document.uuid], originInfo(src.uuid)).then(() => ui.notifications.info(`${item.name} applied to ${token.name}.`));
     return false;
   });
-  // Restore on the client that removes the effect; the GM also restores as a fallback.
-  Hooks.on("preDeleteActiveEffect", effect => { restoreLight(effect); });
-  Hooks.on("deleteActiveEffect", effect => {
-    if (game.user.isActiveGM) restoreLight(effect);
+  Hooks.on("deleteActiveEffect", (effect, options, userId) => {
+    // v0.1.FX: on the client that removes it (its user may change the creature, so its token); a second client's answer could land after a new light's
+    if (userId === game.user?.id && effect.parent?.documentName === "Actor" && lightRuleOf(effectRules(effect))) refreshLight(effect.parent);
     if (effect.parent?.documentName === "Actor" && effect.parent.isOwner && (Number(effect.getFlag?.(F, "guardLeft")) > 0 || guardRuleOf(effect))) syncActorGuard(effect.parent).catch(() => {});
   });
-  Hooks.on("updateActiveEffect", (effect, change) => {
+  Hooks.on("updateActiveEffect", (effect, change, options, userId) => {
+    if (userId === game.user?.id && change?.disabled !== undefined && effect.parent?.documentName === "Actor" && lightRuleOf(effectRules(effect))) refreshLight(effect.parent);
     if (effect.parent?.documentName === "Actor" && effect.parent.isOwner && (change?.disabled !== undefined || change?.flags?.[F]?.guardLeft !== undefined) && (Number(effect.getFlag?.(F, "guardLeft")) > 0 || guardRuleOf(effect))) {
       syncActorGuard(effect.parent).catch(() => {});
     }
@@ -946,8 +958,8 @@ export function registerEffectHooks() {
       try {
         if (x.step === "end") await x.doc.delete();
         // v0.0.361 (PACK PERF, D31): one write with both flags (it was two, each firing every effect hook and a sheet redraw)
-        else if (x.fading) await x.doc.update(tickUpdate({ duration: { until: "fading" } }, x.rem, prior.round, baseNameOf(x.doc)));   // v0.0.601: its value too
-        else await x.doc.update({ [`flags.${F}.remaining`]: x.rem, [`flags.${F}.lastTick`]: prior.round });
+        else if (x.fading) await x.doc.update(tickUpdate({ duration: { until: "fading" } }, x.rem, x.round ?? prior.round, baseNameOf(x.doc)));   // v0.0.601: its value too
+        else await x.doc.update({ [`flags.${F}.remaining`]: x.rem, [`flags.${F}.lastTick`]: x.round ?? prior.round });
         done.push(x);
       } catch (err) { console.warn(`twod12 | the duration of ${x.doc?.name} on ${x.on}`, err); }
     };
@@ -962,13 +974,13 @@ export function registerEffectHooks() {
 /** v0.0.616: is this document no longer in its parent's collection (deleted)? Pure on a Document. */
 export const gone = doc => !!doc?.id && typeof doc?.collection?.has === "function" && !doc.collection.has(doc.id);
 /**
- * v0.0.362: what ticks or ends when this combatant's turn ends: [{ doc, name, on, step: "tick" | "end", rem }] (effects on every creature of the
+ * v0.0.362: what ticks or ends when this combatant's turn ends: [{ doc, name, on, step: "tick" | "end", rem, round? }] (effects on every creature of the
  * combat and the scene, then the kept areas with a duration). Read only: the durations hook applies them; the Turn Breakdown shows them before.
  * prior: { round, turn, combatantId } of the turn that ends.
  */
 export function pendingSteps(combat, ended, prior) {
   const out = [];
-  if (!combat || !ended) return out;
+  if (!combat) return out;
   // v0.0.343: one actor per uuid (an unlinked token's combatant and its scene token can be two objects for the same creature: the second one
   // deleted an effect the first had already ended, and that error stopped the loop)
   const actors = new Map();
@@ -976,21 +988,32 @@ export function pendingSteps(combat, ended, prior) {
   for (const td of canvas?.scene?.tokens ?? []) if (td.actor && !actors.has(td.actor.uuid)) actors.set(td.actor.uuid, td.actor);
   // v0.0.433 (the Bestiary audit: a Minions' squad shares one Initiative): shared = another combatant has the same Initiative; lastOfSlot = no
   // combatant after this one in the turn order has it (the slot ends with its last creature)
-  const turns = combat.turns ?? [], at = turns.findIndex(c => c.id === ended.id), same = c => c.initiative !== null && c.initiative !== undefined && c.initiative === ended.initiative;
-  const endInfo = { id: ended.id, initiative: ended.initiative ?? null, tokenId: ended.tokenId ?? "", actorUuid: ended.actor?.uuid ?? "", ref: ended.actor ?? null,
-    shared: turns.some(c => c.id !== ended.id && same(c)), lastOfSlot: at < 0 || !turns.slice(at + 1).some(same), frozen: !!ended.getFlag?.(F, "frozen") };
+  // v0.1.FX: a Defeated one takes no turn, so the slot ends with its last creature that does
+  const turns = combat.turns ?? [], at = turns.findIndex(c => c.id === ended?.id), same = c => c.initiative !== null && c.initiative !== undefined && c.initiative === ended.initiative;
+  const endInfo = ended && { id: ended.id, initiative: ended.initiative ?? null, tokenId: ended.tokenId ?? "", actorUuid: ended.actor?.uuid ?? "", ref: ended.actor ?? null,
+    shared: turns.some(c => c.id !== ended.id && same(c)), lastOfSlot: at < 0 || !turns.slice(at + 1).some(c => same(c) && takesTurns(c)), frozen: !!ended.getFlag?.(F, "frozen") };
   const short = n => String(n ?? "").replace(/\s*\(.*\)\s*$/, "");
+  // v0.1.FX: a count at the end of the turn that ended, or at the end of a slot nobody acts in, passed over on the way to the next turn: { step, round (when it is not
+  // the ended turn's: the first slots of the next round) }. Its first end (the slot it was applied in) and a second count of one round are left out as for any slot
+  const over = emptySlotsOver(combat, prior);
+  const count = (fl, me) => {
+    const step = durationStep(fl, endInfo, prior, me);
+    if (step || !["rounds", "fading"].includes(fl.duration?.until)) return step ? { step } : null;
+    const slot = numbered(fl.anchorSlot) ? fl.anchorSlot : fl.originSlot, round = over(slot);
+    const late = round === null ? null : durationStep(fl, { id: "", initiative: slot, shared: true, lastOfSlot: true }, { round }, null);
+    return late ? { step: late, ...(round !== prior.round ? { round } : {}) } : null;
+  };
   for (const actor of actors.values()) {
     for (const e of [...actor.effects]) {
       if (typeof actor.effects.has === "function" && !actor.effects.has(e.id)) continue;   // gone with its parent (a linked condition)
       try {
         const fl = { ...Object.fromEntries(DUR_KEYS.map(k => [k, e.getFlag(F, k)])), effectName: e.name };
         let cid = ""; try { cid = combatantOf(actor, combat)?.id ?? ""; } catch (err) { /* no combatant */ }
-        const step = durationStep(fl, endInfo, prior, { uuid: actor.uuid ?? "", tokenId: actor.isToken ? actor.token?.id ?? "" : "", combatantId: cid, ref: actor });
-        if (step) out.push({ doc: e, name: e.name, on: short(actor.name), step, rem: step === "tick" ? leftAfterTick(fl) : 0, ...(fl.duration?.until === "fading" ? { fading: true } : {}) });
+        const at = count(fl, { uuid: actor.uuid ?? "", tokenId: actor.isToken ? actor.token?.id ?? "" : "", combatantId: cid, ref: actor });
+        if (at) out.push({ doc: e, name: e.name, on: short(actor.name), ...at, rem: at.step === "tick" ? leftAfterTick(fl) : 0, ...(fl.duration?.until === "fading" ? { fading: true } : {}) });
         // v0.0.688 (playtest 26: OW3's Hindered (EoT) outlived its turns): an EoT effect on the creature whose turn ended that doesn't end says why
-        else if (fl.duration?.until === "endOfTurn" && (actor === endInfo.ref || (actor.isToken && actor.token?.id === endInfo.tokenId))) console.warn(`[twod12 EoT] ${e.name} on ${actor.name} did not end: its combatant ${cid || "(none)"}, the turn ${endInfo.id}${endInfo.frozen ? " (frozen)" : ""}, slotInit ${fl.slotInit ?? "-"}`);
-        else if (!fl.duration?.until && /\(EoT\)/.test(e.name ?? "") && actor === endInfo.ref) console.warn(`[twod12 EoT] ${e.name} on ${actor.name} has no duration flag`);
+        else if (fl.duration?.until === "endOfTurn" && endInfo && (actor === endInfo.ref || (actor.isToken && actor.token?.id === endInfo.tokenId))) console.warn(`[twod12 EoT] ${e.name} on ${actor.name} did not end: its combatant ${cid || "(none)"}, the turn ${endInfo.id}${endInfo.frozen ? " (frozen)" : ""}, slotInit ${fl.slotInit ?? "-"}`);
+        else if (!fl.duration?.until && /\(EoT\)/.test(e.name ?? "") && endInfo && actor === endInfo.ref) console.warn(`[twod12 EoT] ${e.name} on ${actor.name} has no duration flag`);
       } catch (err) { console.warn(`twod12 | the duration of ${e?.name} on ${actor?.name}`, err); }
     }
   }
@@ -1000,15 +1023,11 @@ export function pendingSteps(combat, ended, prior) {
   for (const reg of [...(canvas?.scene?.regions ?? [])]) {
     const dur = reg.getFlag(F, "duration");
     if (!dur?.type) continue;
-    // v0.0.613 (B7): the combatant first (its id), the initiative number only for an area that kept none
-    const isSlot = (slotKey, idKey) => { const id = reg.getFlag(F, idKey); if (id) return id === ended.id; const sl = reg.getFlag(F, slotKey); return sl !== null && sl !== undefined ? ended.initiative === sl : false; };
     const name = short(reg.name || reg.getFlag(F, "zone")?.name || "Area");
-    if (dur.expire === "eot") { if (isSlot("originSlot", "originCombatantId")) out.push({ doc: reg, name, on: "", step: "end", rem: 0 }); continue; }
-    if (!isSlot("anchorSlot", "anchorCombatantId")) continue;
-    if (reg.getFlag(F, "appliedRound") === prior?.round && reg.getFlag(F, "appliedTurn") === prior?.turn) continue;
-    if (reg.getFlag(F, "lastTick") === prior?.round) continue;
-    const rem = (reg.getFlag(F, "remaining") ?? dur.rounds) - 1;
-    out.push({ doc: reg, name, on: "", step: rem <= 0 ? "end" : "tick", rem: Math.max(0, rem) });
+    // v0.1.FX (the Effects review): the same clock as an Effect's (durationStep). Its rounds count at the slot it was placed in, never at its origin's
+    const eot = dur.expire === "eot", fl = { ...Object.fromEntries((eot ? ["originCombatantId"] : REGION_DUR_KEYS).map(k => [k, reg.getFlag(F, k)])), duration: eot ? { until: "endOfTurn" } : { until: "rounds", rounds: dur.rounds } };
+    const at = count(fl, { combatantId: fl.originCombatantId });
+    if (at) out.push({ doc: reg, name, on: "", ...at, rem: at.step === "tick" ? leftAfterTick(fl) : 0 });
   }
   return out;
 }

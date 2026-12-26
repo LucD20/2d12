@@ -29,15 +29,16 @@ export function actionTags(item) {
  * Sources: `stats` rules of stat defense (every host: Features, Effects, equipment...). A bonus for "all" counts for every Defense.
  * v0.0.778 (the new Stacking): `bonus` rules add up through bonusTotal (a name to 2, the whole to 4; a last part says what a limit took);
  * `increase` rules (No armor's -2: part of the Armor Defense) add outside it.
- * opts.baseOnly: only the creature's base (Features and always-on passives), for the sheet's green and red.
+ * opts.baseOnly: only the creature's base (Features and always-on passives), for the sheet's green and red. opts.user: who rolls, when known.
  */
-export function defenseBonus(actor, kind, tags, opts = {}) {
+export const defenseBonus = (actor, kind, tags, opts = {}) => ruleParts(actor, d => d === kind || d === "every", tags, opts);
+/** The `stats` rules of the Defenses `counts` accepts, as sumParts gives them (v0.1.FX: one loop for a Defense and Steadiness). */
+function ruleParts(actor, counts, tags, opts) {
   const found = [];
   let f = null;
   for (const { rule: r, effect: e } of rulesOfType(actor, "stats", { baseOnly: opts.baseOnly })) {
-    if (r.stat !== "defense") continue;
-    if (r.defense !== kind && r.defense !== "every") continue;
-    // v0.0.750 (stage 5): the roll's and its user's terms, over the roll against this creature (opts.user: who rolls, when known)
+    if (r.stat !== "defense" || !counts(r.defense)) continue;
+    // v0.0.750 (stage 5): the roll's and its user's terms, over the roll against this creature (opts.user: who rolls, or who moves it, when known)
     if (hasTerms(r, ["roll", "target"]) && !ruleHolds(r, f ??= againstFacts(actor, opts.user ?? null, tags ?? new Set()), e, ["roll", "target"])) continue;
     const mult = r.timesValue ? Math.max(1, Number(e.getFlag?.("twod12", "value")) || 1) : 1;
     const bonus = numberOf(r.amount, { actor, effect: e }) * mult;
@@ -57,17 +58,11 @@ function sumParts(found) {
 /**
  * A creature's Steadiness (v0.0.174): its own (folk, NPC) plus `stats` rules (defense steadiness), summed as a Defense (v0.0.778).
  * Bloodied lowers it by 1. v0.0.885 (Lucas, Ash Cult playtest: Stonebind Grit's −2 did nothing on a Steadiness 1 creature; book, Chapter 3, Below 0):
- * any penalty can take it below 0, not only Bloodied's. Returns { base, total, parts }.
+ * any penalty can take it below 0, not only Bloodied's. opts.user (v0.1.FX): who moves it, when known. Returns { base, total, parts }.
  */
 export function steadinessOf(actor, opts = {}) {
-  const base = Number(actor?.system?.steadiness) || 0, found = [];
-  for (const { rule: r, effect: e } of rulesOfType(actor, "stats", { baseOnly: opts.baseOnly })) {
-    if (r.stat !== "defense" || r.defense !== "steadiness") continue;
-    const mult = r.timesValue ? Math.max(1, Number(e.getFlag?.("twod12", "value")) || 1) : 1;
-    const bonus = numberOf(r.amount, { actor, effect: e }) * mult;
-    if (bonus) found.push({ name: shortName(e.name).replace(/\s*\(.*\)\s*$/, ""), bonus, inc: r.countsAs === "increase", bb: r.countsAs === "bonus" ? (r.named || "") : "" });
-  }
-  const parts = sumParts(found).parts;   // v0.0.778: as a Defense (bonuses add, a name to 2, at most 4; increases outside)
+  const base = Number(actor?.system?.steadiness) || 0;
+  const { parts } = ruleParts(actor, d => d === "steadiness", new Set(), opts);   // v0.0.778: as a Defense (bonuses add, a name to 2, at most 4; increases outside), but "every Defense" isn't Steadiness
   if (!opts.baseOnly && actor?.system?.bloodied) parts.push({ name: "Bloodied", bonus: -1 });
   const sum = base + parts.reduce((s, p) => s + p.bonus, 0);
   return { base, total: sum, parts };
@@ -97,13 +92,13 @@ export function defenseOf(item, src = null, rolledAttr = "") {
 
 const sign = n => `${n >= 0 ? "+" : "\u2212"} ${Math.abs(n)}`;
 
-/** DC for an action against a target actor: { dc, vs, defense, note }. */
-export function computeDC(item, targetActor, rolledAttr = "", src = null) {
+/** DC for an action against a target actor: { dc, vs, defense, note }. user (v0.1.FX): the actor who rolls, for a Defense that asks about them. */
+export function computeDC(item, targetActor, rolledAttr = "", src = null, user = null) {
   const base = TWOD12.baseDC, def = defenseOf(item, src, rolledAttr);
   if (!def) return { dc: base, vs: "", defense: "", note: "" };
   if (src?.lowest && targetActor) {   // v0.0.976 (hooks.mjs rollsLowest): each of its six Defenses as this roll would meet it; on a tie, the Action's own
     const own = def.type === "vs" ? def.key : def.type;
-    const low = [own, "armor", "ward", ...Object.keys(TWOD12.attributes)].map(k => computeDC(item, targetActor, rolledAttr, { ...src, lowest: false, against: k })).reduce((a, b) => (b.dc < a.dc ? b : a));
+    const low = [own, "armor", "ward", ...Object.keys(TWOD12.attributes)].map(k => computeDC(item, targetActor, rolledAttr, { ...src, lowest: false, against: k }, user)).reduce((a, b) => (b.dc < a.dc ? b : a));
     return { ...low, lowest: true };
   }
   const label = def.type === "vs" ? `${TWOD12.attributes[def.key]} DC` : def.type === "armor" ? "AD" : "WD";   // the core rework A7: "Body DC" (was "Vs. Body")
@@ -122,7 +117,7 @@ export function computeDC(item, targetActor, rolledAttr = "", src = null) {
       dc = TWOD12.defenseBase + value; bits = [`${TWOD12.defenseBase}`, `${sign(value)} (${what})`];
     }
   }
-  const bonus = defenseBonus(targetActor, def.type === "vs" ? def.key : def.type, tags);
+  const bonus = defenseBonus(targetActor, def.type === "vs" ? def.key : def.type, tags, { user });
   dc += bonus.total;
   for (const p of bonus.parts) bits.push(`${sign(p.bonus)} ${p.name}`);
   // v0.0.648 (the roll dialog, option D, step 4): the parts as a list too, the Effects' apart (the dialog's Defense group draws them; they add up to dc)

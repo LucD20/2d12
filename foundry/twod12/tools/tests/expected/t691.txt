@@ -1,0 +1,48 @@
+ok   the orc's Speed: 6
+--- 1. a formula's names
+ok   'Speed +@value', an Effect of value 2: 8
+     Base 6, Haste 2 2
+ok   'Speed +@origin.pow', given by Kaela: 8
+     Base 6, Gift 2
+ok   'Speed +body' reads the bearer's Body: 8
+     Base 6, Stride 2
+ok   'Speed +arms' on a PC reads its Arms Modifier: 5
+     Base 4, Drill 1
+ok   the same on an NPC: 8
+     Base 6, Drill 2
+ok   'Speed +2 * has(Buff Coat)', without one: 6
+     Base 6
+ok   'Speed becomes half', written with the bearer's own Speed: 3
+     Base 6, Slow = 3
+--- 2. a penalty's minimum
+ok   '−5 Speed (minimum 3)' as a penalty: 3
+     Base 6, Mud -5, at most 4 1, minimum 3 1
+ok   the same as a reduction: 3
+     Base 6, Mud -5, minimum 3 2
+ok   two penalties, each with its own minimum: −2 (minimum 5) and −2 (minimum 3): 3
+     Base 6, Mud -2, Tar -2, minimum 5 1
+--- 3. at most 4 on one value; an Item bonus isn't counted in it
+ok   +4 and +2 (Item): 12
+     Base 6, Wind 4, Boots 2
+ok   +6 alone: 10
+     Base 6, Wind 6, at most 4 -2
+ok   +6 and −3: one total, +3: 9
+     Base 6, Wind 6, Weight -3
+ok   +2 and −8: one total, at most −4: 2
+     Base 6, Wind 2, Weight -8, at most 4 2
+ok   −2 (Support) twice: a name to 2: 4
+     Base 6, A -2, B -2, limit of 2 (Support) 2
+ok   an increase isn't counted: increase 5 and +4: 15
+     Base 6, Beast form 5, Wind 4
+--- 4. the order stays: increases and bonuses first, then the lower of the reduced and the halved
+ok   +2, −1 and halved: 8 halved is 4, 8 − 1 is 7: 4
+     Base 6, Wind 2, Bulk -1, Hindered lab = 4
+ok   −4 and halved: 6 − 4 is 2, 6 halved is 3: 2
+     Base 6, Weight -4, Hindered lab = 3
+--- 5. Exhausted and Strained stand in the breakdown
+ok   the orc is Strained: true
+ok   Strained: −1: 5
+     Base 6, Strained -1
+ok   Strained, 'at most 1': the minimum of 1: 1
+     Base 6, Net -5, Strained -1, minimum 1 1
+all ok
