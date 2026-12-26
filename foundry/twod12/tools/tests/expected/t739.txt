@@ -1,0 +1,26 @@
+--- an ending that asks which Action
+ok   the check takes it: until they use an Action of 2 AP or more
+ok   until they use an Action of 2 AP or more: it stays after another one, and ends then
+ok   the check takes it: until they use a Reaction
+ok   until they use a Reaction: it stays after another one, and ends then
+ok   the check takes it: until they roll a Critical
+ok   until they roll a Critical: it stays after another one, and ends then
+ok   until they make a Save against a Spell: a Spell's Save ends it, a Strike's doesn't
+--- the target's numbers: against which Action
+ok   +1 Defense against Actions of 2 AP or more
+ok   a Size Rank against Actions of 2 AP or more
+ok   an Action of 2 AP or more may roll against another Defense
+ok   an Action of 2 AP or more has more text
+--- the names in dice
+ok   less damage "(@value)d4" with the value 3: 3d4
+ok   a rolled Guard "1d4 + @value" with the value 4 rolls 1d4 + 4
+ok   an area's row reads who made it and who is inside
+ok   an area's row can't read (@value)d4: said
+   zone row 1: "amount": "(@value)d4" can't be read (no @value here): an area reads @origin. and @target.
+ok   an area's row can't read 1d6 + @cause.tier: said
+   zone row 1: "amount": "1d6 + @cause.tier" can't be read (no value for @cause.tier): an area reads @origin. and @target.
+ok   an area's row can't read @self.pow: said
+   zone row 1: "amount": "@self.pow" can't be read (no value for @self.pow): an area reads @origin. and @target.
+ok   an area's row can't read 1d6 + body: said
+   zone row 1: "amount": "1d6 + body" can't be read (unknown name body): an area reads @origin. and @target.
+VERDICT auto-pass (18 ok, 0 failed, 0 for Lucas's eyes)

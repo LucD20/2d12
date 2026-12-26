@@ -33,7 +33,8 @@ import { unset, wentTo } from "./util.mjs";   // v0.0.277: removing a key withou
 import { moveLimitBreaks, hasEventTerms } from "./fxrules.mjs";
 import { areaDifficult } from "./areafx.mjs";
 import { ignoredBy } from "./automation.mjs";
-import { rulesOfType, effectRules, hasCore, useFacts, useFactsOf, ruleHolds } from "./rulequery.mjs";
+import { rulesOfType, effectRules, hasCore, useFactsOf, basicActionOf, ruleHolds } from "./rulequery.mjs";
+import { actionSlugOf } from "./facts.mjs";
 import { tollFor, chargeLineFor } from "./hooks.mjs";   // v0.0.876 (E9, Crooked Step); v0.0.877 (E11, Battering Charge)
 import { askHtml, freeMoveText, swapState } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A)
 /** The Movement limits of a creature that work now, each with its origin's token: [{ dir, name, token }] (Frightened: can't move closer to its source). */
@@ -167,7 +168,8 @@ const advanceSpeed = c => num(c?.actor ? basicSpeed(c.actor, "advance") : 0);   
 const newAdvanceSpeed = c => num(c?.actor ? basicSpeed(c.actor, "advance", { newAction: true }) : 0);
 /** v0.0.943 (Lucas: "fix the crooked step tier 3 drag"): the Speeds that pay one move (movepay.mjs payMove): the Advance in progress (whole), the
  *  next one (walk), and each one after it in the same drag (later: without the Effects that first one ends). */
-const advanceSpeeds = c => ({ walk: newAdvanceSpeed(c), whole: advanceSpeed(c), later: num(c?.actor ? basicSpeed(c.actor, "advance", { newAction: true, without: endedByUse(c.actor, new Set(["move"])) }) : 0) });
+const dragUse = (actor, paid = 1) => ({ item: basicActionOf(actor, "advance"), paid, reaction: false, released: false, moved: true, weapon: null });   // v0.1.FX (H10): what a dragged Advance is, for an Effect's ending
+const advanceSpeeds = c => ({ walk: newAdvanceSpeed(c), whole: advanceSpeed(c), later: num(c?.actor ? basicSpeed(c.actor, "advance", { newAction: true, without: endedByUse(c.actor, new Set(["move"]), dragUse(c.actor)) }) : 0) });
 
 /** Charge a move of `cost` squares: free movement first, then Walk allotments (1 AP each: a drag that pays AP is an Advance Action, v0.0.414).
  *  v0.0.832: in the creature's queue (queueMove), after the payments started before it. */
@@ -203,7 +205,7 @@ async function payMovement(c, cost, dest = null, { par = null, logMode = "", und
   if (evadeEnded) runThenMove(c).catch(e => console.warn("twod12 | the next movement", e));   // v0.0.512: Slip Away's Advance 2 after its Evade 1
   clearRange();
   // "Until it uses a Move Action": the effect lasts through this move and ends once it is resolved (an Evade is not a Move Action).
-  if (!useEvade) await expireOnUse(c.actor, new Set(["move"]), new Set(), { use: true }).catch(() => {});
+  if (!useEvade) await expireOnUse(c.actor, new Set(["move"]), new Set(), { use: true, ...dragUse(c.actor, spent ? 1 : 0) }).catch(() => {});
   const rem = free + evade + left;
   if (rem <= 0 && !useEvade && c.getFlag(F, "tollFall")) await tollFall(c);   // v0.0.876 (E9): a refused toll's squares are moved: it falls
   if (rem > 0 && dest) showRange(c, rem, dest, num(par) % 2);   // v0.0.532: the next diagonal's cost carries over
@@ -222,7 +224,7 @@ async function payMovement(c, cost, dest = null, { par = null, logMode = "", und
 /** The distance of a @Move button: a number, or an expression such as walk/2 (rounded up). */
 export function moveDistance(cfg, actor) {
   // v0.0.772 (P2, C5): the Speed is the one for the chip's Action (its stamp: cfg.action, cfg.actionOf), so a rule or a switch that names it counts
-  const sp = cfg.action ? speedFor(actor, useFacts(actor, cfg.actionOf ?? [], { name: cfg.action })) : null, vars = sp === null ? null : { speed: sp, walk: sp, move: sp };
+  const sp = cfg.action ? speedFor(actor, useFactsOf(actor, [...(actor?.items ?? [])].find(i => i.type === "action" && actionSlugOf(i) === cfg.action) ?? null, { traits: cfg.actionOf ?? [], name: cfg.action })) : null, vars = sp === null ? null : { speed: sp, walk: sp, move: sp };
   const raw = cfg.distanceExpr ? evalExpr(cfg.distanceExpr, actor, vars) : (num(cfg.distance) || 1);
   // When you move with an Action you can't move more than your current Speed, unless an ability says otherwise (a tag with |uncapped:yes). Forced Movement doesn't use your Speed.
   if (cfg.uncapped || !raw || !["advance", "evade", "charge"].includes(cfg.kind)) return raw;

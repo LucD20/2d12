@@ -1,7 +1,6 @@
 // Speed changes from `stats` rules of stat speed: "set: floor(speed/2)" replaces Speed, "inc"/"bonus" adds to it.
-import { rulesOfType, shortName, hasTerms, ruleHolds, useFacts, effectOriginActor, setOutpacedReader, effectRules, formulaScope } from "./rulequery.mjs";
+import { rulesOfType, shortName, hasTerms, ruleHolds, useFactsOf, basicActionOf, effectOriginActor, setOutpacedReader, effectRules, formulaScope } from "./rulequery.mjs";
 import { BASIC_ACTIONS } from "./basic-data.mjs";
-import { actionSlugOf } from "./facts.mjs";
 import { bonusTotal } from "./fxrules.mjs";
 import { resolve, valuesOf } from "./formula.mjs";
 import { isExhaustedFx } from "./sleep.mjs";
@@ -131,7 +130,7 @@ export function registerSpeedLinks() {
  *  Advance, Evade's label, Crawl's warning), so a rule that names it counts. */
 export function basicSpeed(actor, key, opts = {}) {
   const b = BASIC_ACTIONS[key];
-  return speedFor(actor, b ? useFacts(actor, b.traits ?? [], { basicKey: key, name: actionSlugOf({ flags: { twod12: { basic: key } } }) }) : null, opts);
+  return speedFor(actor, b ? useFactsOf(actor, basicActionOf(actor, key), { basicKey: key }) : null, opts);
 }
 export function speedFor(actor, event = null, opts = {}) {
   const s = actor?.system ?? {}, standing = Number(s.moveSpeed ?? s.speed) || 0;

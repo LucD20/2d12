@@ -23,11 +23,12 @@ const F = "twod12";
 
 /**
  * The chain at a use. links: [{ uuid (the token's), actorUuid, name, img }] in the order targeted; chips: [{ attr, label, src }] (the card's
- * dc:targets Check chips: one Begin each). kind "roll" (the user rolls against each) or "save" (each creature saves: v0.0.784).
+ * dc:targets Check chips: one Begin each). kind "roll" (the user rolls against each) or "save" (each creature saves: v0.0.784). ap, via (v0.1.FX): the
+ * AP of the Version used and the Action whose card it was used from, for what stops it.
  */
-export function newChain({ id = "", kind = "roll", actorUuid = "", userName = "", itemId = "", logId = "", move = false, stops = [], chips = [], links = [] } = {}) {
+export function newChain({ id = "", kind = "roll", actorUuid = "", userName = "", itemId = "", logId = "", move = false, stops = [], chips = [], links = [], ap = null, via = "" } = {}) {
   const st = Array.isArray(stops) ? stops : [];
-  return { v: 1, id, kind, actorUuid, userName, itemId, logId, move: !!move, stops: st, rule: chainSentence(st), chips, attr: "", label: "", src: "", holder: "", rev: 0, stoppedBy: "", cur: -1,
+  return { v: 1, id, kind, actorUuid, userName, itemId, logId, move: !!move, ap, via, stops: st, rule: chainSentence(st), chips, attr: "", label: "", src: "", holder: "", rev: 0, stoppedBy: "", cur: -1,
     order: links.map((l, i) => i), rows: links.map((l, i) => ({ i, uuid: l.uuid ?? "", actorUuid: l.actorUuid ?? "", name: l.name ?? "?", img: l.img ?? "", state: "wait", tier: null, total: null, dc: null, crit: false })) };
 }
 /** Before Begin: the creatures targeted now; the kept ones keep their place, the new ones go last. After Begin: unchanged. */
@@ -111,7 +112,7 @@ export function chainAtUse({ actor, item, version, selfToken = null, traits = nu
   const sys = item?.system ?? {}, isSave = tr.has?.("save") || (Array.isArray(tr) && tr.includes("save"));
   const chips = isSave ? [] : chainChipsIn([...(sys.lines ?? []).map(l => l?.text), sys.special, version?.effects], TWOD12.attributes);
   return newChain({ id: foundry.utils?.randomID?.() ?? String(Date.now()), kind: isSave ? "save" : "roll", actorUuid: actor?.uuid ?? "", userName: String(actor?.name ?? "").replace(/\s*\([^()]*\)\s*$/, ""),
-    itemId: item?.id ?? "", move: tr.has?.("move") || (Array.isArray(tr) && tr.includes("move")), stops: sys.chainStops ?? [], chips, links });
+    itemId: item?.id ?? "", ap: version?.ap ?? null, via: item?.viaAction ?? "", move: tr.has?.("move") || (Array.isArray(tr) && tr.includes("move")), stops: sys.chainStops ?? [], chips, links });
 }
 
 /* ---------------------------------------------------------------- Foundry: the card's state */
@@ -241,7 +242,7 @@ export async function driveChain(id, { roll = rollLink, saveRoll = null } = {}) 
       if (!now || now.cur !== r.i) return;   // the GM skipped or stopped it meanwhile
       const { chainLinkFacts, chainStopHolds } = await import("./rulequery.mjs");
       const user = await actorOfUuid(ch.actorUuid), item = user?.items?.get?.(ch.itemId);
-      const facts = chainLinkFacts({ user, target, tier: res.tier, action: { traits: [...(item?.system?.traits ?? [])], name: item?.name ?? "", ap: null }, roll: { kind: ch.kind === "save" ? "save" : "check", attr: res.attr ?? ch.attr ?? "", crit: !!res.crit } });
+      const facts = chainLinkFacts({ user, target, tier: res.tier, action: { item, ap: ch.ap ?? null, traits: [...(item?.system?.traits ?? []), ...(ch.via ? [`__via:${ch.via}`] : [])] }, roll: { kind: ch.kind === "save" ? "save" : "check", attr: res.attr ?? ch.attr ?? "", crit: !!res.crit } });
       ch = await saveChain(linkDone(now, r.i, res, chainStopHolds(ch.stops, facts)), { bottom: true });
     }
     if (ch?.cur === -2) await logEnd(ch);

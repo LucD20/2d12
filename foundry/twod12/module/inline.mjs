@@ -741,7 +741,7 @@ export async function doCheck(kind, cfg, ctx = {}) {
     if (ctx.out) Object.assign(ctx.out, { total: Number(chk.total) || 0, dc, crit: !!chk.crit });
     // v0.0.793 (P1b plan C7; Lucas 2026-12-15, yes): a chip's Check uses up the once-a-round and next-roll rules that were in it, as an Action's roll does
     useOnceModifiers(actor, rollTr, chipRollTargets(cfg, live), fromSet, data.fx).catch(e => console.warn("twod12 | once per round", e));
-    expireOnUse(actor, new Set([kind === "Save" ? "__save" : "__check"]), new Set(), { rolled: true }).catch(() => {});   // v0.0.458: a Bane "on its next roll" is spent by a Save or a Check too   // v0.0.736: a Save meets an Ends "they make a Save" (Unbound Mind)
+    expireOnUse(actor, rollTr, new Set(), { rolled: true, from: fromSet, tier: lastTier, crit: !!chk.crit }).catch(() => {});   // v0.0.458: a Bane "on its next roll" is spent by a Save or a Check too   // v0.0.736: a Save meets an Ends "they make a Save" (Unbound Mind)
     // v0.0.511 (core rework section R: Tumbles and their Checks): a card's Check goes to the Encounter Log (a Save is logged by its own card)
     // v0.0.751 (vs:): one roll, each creature's own DC and Tier (Chapter 1, Several Targets); one creature: the DC of the window (it can be changed)
     const each = splitRes ?? (vsT?.each?.length ? vsT.each.map(e => ({ ...e, dc: vsT.each.length === 1 ? dc : e.dc })) : null);
@@ -1139,7 +1139,7 @@ async function handleShakeOff(cfg, ctx) {
       wentTo(ctx, actor);
       const fxm = resolveModifiers(actor, data.fx), manB = Number(data.boons) || 0, manN = Number(data.banes) || 0, dcUsed = Number(data.dc) || dc;
       const chk = await performCheck({ mod: actor.system.attributes?.[key] ?? 0, boons: fxm.boons + manB, banes: fxm.banes + manN, dc: dcUsed, adj: Number(data.mod) || 0, adjLabel: adjLabelOf(data), favored: data.favored === "on", doomed: data.doomed === "on", sources: fxm.sources, manualBoons: manB, manualBanes: manN });
-      expireOnUse(actor, new Set(["__save"]), new Set(), { rolled: true }).catch(() => {});   // v0.0.458: a Bane "on its next roll" is spent by a Save or a Check too
+      expireOnUse(actor, chipTraits("ShakeOff", cfg, key), new Set(), { rolled: true, tier: Number(chk.tier) || null, crit: !!chk.crit }).catch(() => {});   // v0.0.458: a Bane "on its next roll" is spent by a Save or a Check too
       const what = shakeOffResult(chk.tier);
       // v0.0.426 (the audit: Shake Off on another player's creature failed for lack of permission): the GM ends or flags it when you don't own it
       if (what !== "none") {
@@ -1873,7 +1873,7 @@ export async function saveRollAll(msg) {
     const isDoom = !!(doomed || fxm.doomed);
     const stSrc = stateSources(fxm.favored ? (fxm.favBy ?? []) : [], isDoom ? [...(fxm.doomBy ?? []), ...(doomed ? [doomStatus(actor) || "Unconscious"] : [])] : []);
     const chk = await performCheck({ mod, boons: fxm.boons, banes: fxm.banes, dc: cfg.dc, adj: Number(cfg.adj) || 0, adjLabel: "", favored: !!fxm.favored, doomed: isDoom, sources: [...fxm.sources, ...stSrc], manualBoons: 0, manualBanes: 0 });
-    expireOnUse(actor, new Set(["__save"]), new Set(), { rolled: true }).catch(() => {});
+    expireOnUse(actor, new Set(["__save", ...(cfg.traits ?? []), key]), new Set(), { rolled: true, from: fromSet, tier: Number(chk.tier) || null, crit: !!chk.crit }).catch(() => {});
     try { const { logSave } = await import("./enclog.mjs"), LF = await import("./logfacts.mjs"); const fa = msg.getFlag?.("twod12", "action"); logSave(actor, { label: `${TWOD12.attributes[key]} Save`, src: LF.sourcesOf(chk), total: chk.total, dc: cfg.dc, tier: chk.tier, action: (() => { try { const a0 = fa?.actorUuid ? fromUuidSync(fa.actorUuid) : null; return (a0?.actor ?? a0)?.items?.get?.(fa.itemId)?.name ?? ""; } catch (e) { return ""; } })() }); } catch (e) { /* ok */ }
     const parts = parseParts(cfg.tiers[`t${chk.tier}`]);
     const shared = st.tierDmg?.[`t${chk.tier}`] ?? null;
@@ -1940,7 +1940,7 @@ async function saveRollInner(msg, idx) {
   // v0.0.533: the sources that made the Save Favored or Doomed, by name, for the card's written sum (actions.mjs stateSources)
   const stSrc = stateSources(data.favored === "on" || fxm.favored ? [...(fxm.favBy ?? []), ...(data.rd?.shared?.favored ?? [])] : [], data.doomed === "on" || fxm.doomed ? [...(fxm.doomBy ?? []), ...(data.rd?.shared?.doomed ?? [])] : []);
   const chk = await performCheck({ mod, boons: fxm.boons + manB, banes: fxm.banes + manN, dc, adj: Number(data.mod) || 0, adjLabel: adjLabelOf(data), favored: data.favored === "on" || fxm.favored, doomed: data.doomed === "on" || fxm.doomed, sources: [...fxm.sources, ...stSrc], manualBoons: manB, manualBanes: manN });
-  expireOnUse(actor, new Set(["__save"]), new Set(), { rolled: true }).catch(() => {});   // v0.0.458: a Bane "on its next roll" is spent by a Save or a Check too
+  expireOnUse(actor, new Set(["__save", ...(cfg.traits ?? []), key]), new Set(), { rolled: true, from: fromList.length ? new Set(fromList) : null, tier: Number(chk.tier) || null, crit: !!chk.crit }).catch(() => {});   // v0.0.458: a Bane "on its next roll" is spent by a Save or a Check too
   // v0.0.532 (playtest 11: a Save Action that hurts nobody wrote no line): each creature's Save and its Tier go to the Encounter Log
   try { const { logSave } = await import("./enclog.mjs"), LF = await import("./logfacts.mjs"); const fa = msg.getFlag?.("twod12", "action"); logSave(actor, { label: `${TWOD12.attributes[key]} Save`, src: LF.sourcesOf(chk), total: chk.total, dc, tier: chk.tier, action: (() => { try { const a0 = fa?.actorUuid ? fromUuidSync(fa.actorUuid) : null; return (a0?.actor ?? a0)?.items?.get?.(fa.itemId)?.name ?? ""; } catch (e) { return ""; } })() }); } catch (e) { console.warn("twod12 | the Save's log line", e); }
   // The damage of the tier rolled is calculated right away and every die (check and damage) is thrown at once.

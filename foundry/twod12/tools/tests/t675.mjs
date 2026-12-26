@@ -99,8 +99,8 @@ if (Q.useFactsOf) for (const [point, opts] of [["U1", {}], ["U2", {}], ["R1", { 
 
 console.log("--- who builds an Action's facts by hand: each has a reason (a new one: call useFactsOf)");
 const ALLOW = { "rulequery.mjs": "the builders themselves; targetMeets takes a set of traits", "effects.mjs": "a roll, from its trait set", "actionrows.mjs": "the roll row of a card, from its trait set", "bonus.mjs": "a roll's damage, from its trait set and what its reader says of the roll (damageRollFacts)",
-  "automation.mjs": "a roll, from its trait set (batches 2 and 4)", "hooks.mjs": "the roll of a choice, from its trait set", "move.mjs": "the Speed of a movement, from its Action's name", "movepay.mjs": "whether a [Move] Action can start, from its traits", "speedmods.mjs": "the Speed of a Basic Action",
-  "blood.mjs": "only the Action terms of a stack rule", "actions.mjs": "the Action's text, and the Speed its Requirement asks", "checkrecipes.mjs": "a check in the world" };
+  "automation.mjs": "a roll, from its trait set (batches 2 and 4)", "movepay.mjs": "whether a [Move] Action can start, from its traits",
+  "blood.mjs": "only the Action terms of a stack rule", "checkrecipes.mjs": "a check in the world" };
 const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[\s;{}(),])\/\/[^\n]*/g, "$1"), seen = new Map();
 for (const f of fs.readdirSync(`${ROOT}/module`).filter(f => f.endsWith(".mjs")).sort()) { const n = (strip(fs.readFileSync(`${ROOT}/module/${f}`, "utf8")).match(/\b(?:useFacts|rollFacts)\(/g) ?? []).length; if (n) seen.set(f, n); }
 check("no module outside the list", [...seen.keys()].every(f => ALLOW[f]), [...seen.keys()].filter(f => !ALLOW[f]));

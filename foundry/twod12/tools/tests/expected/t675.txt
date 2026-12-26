@@ -45,5 +45,5 @@ R2, no Action known: action:trait ?/?, action:path ?/?, action:school ?/?, actio
 ok   no module outside the list
 ok   the list has no dead line
 ok   the standing facts have one builder too (standingFacts)
-calls: actionrows.mjs 1, actions.mjs 2, automation.mjs 1, blood.mjs 1, bonus.mjs 3, checkrecipes.mjs 1, effects.mjs 3, hooks.mjs 2, move.mjs 1, movepay.mjs 1, rulequery.mjs 4, speedmods.mjs 1
+calls: actionrows.mjs 1, automation.mjs 1, blood.mjs 1, bonus.mjs 2, checkrecipes.mjs 1, effects.mjs 3, movepay.mjs 1, rulequery.mjs 3
 VERDICT auto-pass (22 ok, 0 failed, 0 for Lucas's eyes)

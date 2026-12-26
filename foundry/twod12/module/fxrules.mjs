@@ -9,7 +9,7 @@ import { areaWords, lineCost } from "./linearea.mjs";
 import { bbAmount, bbTag, BB_NAMES } from "./calc.mjs";   // v0.0.780: the name after the amount ("1 Bane (Pressure)")
 import { SUBS as SUB_INK } from "./chatcards.mjs";
 import { SENSE_NEEDS } from "./senseneeds.mjs";
-import { resolve, diceText, valuesOf, formulaWords, numberWords, formulaIssue, diceIssue, cantRead } from "./formula.mjs";
+import { resolve, diceText, valuesOf, formulaWords, numberWords, formulaIssue, diceIssue, cantRead, AREA_NAMES } from "./formula.mjs";
 import { toSlug, slugOf, FactSet, testWhen, causeOf, parseFact, slugTable, slugLabel, termWords as factWords, whyWords, termIssues, termSubjects, distanceW, HOST_SUBJECTS } from "./facts.mjs";
 
 const T = () => TWOD12;
@@ -1867,7 +1867,7 @@ function writtenIssues(w, n, at = "", skip = []) {
 }
 const isFormula = v => typeof v === "string" && !!v.trim() && !isNum(v);
 const saysWhy = (k, v, why) => (why ? [`"${k}": ${cantRead(v, why)}`] : []);
-const numIssue = (k, v) => (isFormula(v) ? saysWhy(k, v, formulaIssue(v)) : []), dieIssue = (k, v, marks) => (isFormula(v) ? saysWhy(k, v, diceIssue(v, marks)) : []);
+const numIssue = (k, v) => (isFormula(v) ? saysWhy(k, v, formulaIssue(v)) : []), dieIssue = (k, v, marks, names) => (isFormula(v) ? saysWhy(k, v, diceIssue(v, marks, names)) : []);
 /** The formulas of a rule that can't be read: each counts as 0, or fails the roll. Each is read the way its own reader reads it. */
 function formulaIssues(r) {
   const out = [], a = r.amount;
@@ -1902,7 +1902,8 @@ function rowIssues(list, i, ctx, at, auraWhen = null) {
   const isHt = x => x?.row === "hazardousTerrain", said = [...selfOffIssue(row, row.when, "origin"), ...selfOffIssue(row, auraWhen, "self")].slice(0, 1).map(x => x.replace(/^warning: /, `warning: ${pre}`));
   // areafx.mjs withRows: an area has one Hazard row, the first that works (a term about who placed it can choose between two; one about the creature can't)
   if (isHt(row) && list.slice(0, i).some(x => isHt(x) && (x.when ?? []).every(aboutTarget))) said.push(`${pre}only the first Hazardous Terrain row works: put this damage in it, or make another ${ctx.zone ? "Zone" : "Aura rule"}`);
-  const dice = ["heals", "gainsGuard"].includes(row.row) ? dieIssue("amount", row.amount) : (Array.isArray(row.damage) ? row.damage : []).flatMap(d => dieIssue("dice", d?.dice));
+  const die = (k, v) => dieIssue(k, v, [], AREA_NAMES).map(x => (diceIssue(v) ? x : `${x}: an area reads @origin. and @target.`));   // v0.1.FX (H10)
+  const dice = ["heals", "gainsGuard"].includes(row.row) ? die("amount", row.amount) : (Array.isArray(row.damage) ? row.damage : []).flatMap(d => die("dice", d?.dice));
   return [...writtenIssues(row, normRow(structuredClone(row)), at), ...dice.map(x => `${pre}${x}`), ...said, ...whenProblems(row.when, ["Z"], { ...ctx, host: "zone", where: at })];
 }
 /** What a host is called in a message; "" for an Effect. */

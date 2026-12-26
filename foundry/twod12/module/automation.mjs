@@ -9,7 +9,7 @@ import { turnCycleBlocked } from "./usage.mjs";
 import { oneAtATime, deleteEffects } from "./util.mjs";
 import { MOMENT_PAIRS, grantedValue, capValue } from "./fxrules.mjs";
 import { resolve, valuesOf } from "./formula.mjs";
-import { effectRules, spendableIds, rulesOfType, shortName, flagOf, rollFacts, forTarget, againstFacts, ruleHolds, sameKey, effectOriginActor, momentFacts, triggerTest, hostFacts } from "./rulequery.mjs";
+import { effectRules, spendableIds, rulesOfType, shortName, flagOf, rollFacts, forTarget, againstFacts, ruleHolds, sameKey, effectOriginActor, momentFacts, triggerTest, hostFacts, diceOf } from "./rulequery.mjs";
 import { whenNames } from "./facts.mjs";
 const F = "twod12";
 
@@ -439,7 +439,7 @@ export async function applyAfterActionDamage(actor, item, ap = 0, { released = f
     stampOnce(r, once, key, combat);
     try {
       const { parseParts, rollParts } = await import("./inline.mjs"), { postCcDamage } = await import("./ccdamage.mjs");
-      const parts = parseParts(`[${r.pool === "M" ? "R" : "V"}] ${r.dice}${r.subtype ? ` ${r.subtype}` : ""}`);
+      const parts = parseParts(`[${r.pool === "M" ? "R" : "V"}] ${diceOf(r.dice, { actor, effect: e })}${r.subtype ? ` ${r.subtype}` : ""}`);
       if (!parts.damage.length) continue;
       const { comps, rolls } = await rollParts(parts.damage, false);
       const src = shortName(e.name);
