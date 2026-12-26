@@ -7,6 +7,7 @@ const ROOT = new URL("../../", import.meta.url).pathname;
 const OWN = new Set(["fxrules.mjs", "rulequery.mjs", "passives.mjs"]);
 // "file: a piece of the line": why the read is safe
 const ALLOW = {
+  "item-sheet.mjs: raw: s.rules": "v0.1.FX: the rules as written, only for their issues (fxsheet.mjs asStored): what itemRules gives has only good values",
   "fxsheet.mjs: w.rules": "the editor's working copy (normalized when it is made: fxsheet.mjs work())",
   "classsheet.mjs: c?.rules": "the hook cards item-sheet.mjs builds with itemRules",
   "effects.mjs: chosen.rules": "chosenBlock's output, from normalized rules",

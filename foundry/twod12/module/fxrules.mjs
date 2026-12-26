@@ -1914,16 +1914,16 @@ export function itemIssueList(sys, ctx = {}) {
     add("trigger", triggerIssues(sys.trigger, { kind: sys.reactionKind === "interrupt" ? "interrupt" : "trigger", host: ctx.host ?? "action", known: ctx.known ?? null }));
     // v0.0.887: a trigger on an Action that is no Reaction is a Feature that goes off by itself (moment.mjs isAutoFeature), after the event
     if (!(sys.reaction || sys.reactionUse) && sys.reactionKind === "interrupt") add("trigger", ["a Feature that goes off by itself comes after the event: it can't be an Interrupt"]);
-    if (sys.reactsTo !== undefined && !REACTS_TO[sys.reactsTo]) add("trigger", [`"${sys.reactsTo}" isn't a reactsTo`]);
+    if (sys.reactsTo !== undefined && !REACTS_TO[sys.reactsTo]) add("trigger", [`"reactsTo": "${sys.reactsTo}" isn't a value here`]);
   }
   add("chain", chainIssues(sys, { host: ctx.host ?? "action" }));   // v0.0.783 ([Chain])
   add("area", areaWhenIssues(sys, { host: ctx.host ?? "action" }));   // v0.0.891 (Censer Smoke)
-  if (sys?.heldDamage && !HELD_DAMAGE[sys.heldDamage]) add("heldDamage", [`"${sys.heldDamage}" isn't one`]);
+  if (sys?.heldDamage && !HELD_DAMAGE[sys.heldDamage]) add("heldDamage", [`"heldDamage": "${sys.heldDamage}" isn't a value here`]);
   if (sys?.disruptsMove) {   // v0.0.899 (Not One Step)
-    if (!DISRUPTS_MOVE[sys.disruptsMove]) add("disruptsMove", [`"${sys.disruptsMove}" isn't one`]);
+    if (!DISRUPTS_MOVE[sys.disruptsMove]) add("disruptsMove", [`"disruptsMove": "${sys.disruptsMove}" isn't a value here`]);
     else if (!(sys.reaction || sys.reactionUse) || !["movement", "entering"].includes(sys.trigger?.moment)) add("disruptsMove", ["only a Reaction at a movement (movement or entering) ends one"]);
   }
-  if (sys?.heldEffects && !HELD_EFFECTS[sys.heldEffects]) add("heldEffects", [`"${sys.heldEffects}" isn't one`]);
+  if (sys?.heldEffects && !HELD_EFFECTS[sys.heldEffects]) add("heldEffects", [`"heldEffects": "${sys.heldEffects}" isn't a value here`]);
   const e = isObj(sys?.ends) ? sys.ends : {}, en = normEnds(e);
   for (const [k, v] of Object.entries(e)) add(`ends:${k}`, isObj(v) && en[k] ? writtenIssues(v, en[k]) : writtenIssues({ [k]: v }, en));   // v0.1.FX (C3)
   if (isObj(e.theyUseAction)) add("ends:theyUseAction", whenProblems(e.theyUseAction.when, ["U2"], ctx));

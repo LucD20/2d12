@@ -200,6 +200,15 @@ export const FIELDS = {
 
 const ASW = [["Gold", "#e8a33a"], ["Holy", "#ffd27a"], ["Ally", "#4a8fd8"], ["Enemy", "#c0392b"], ["Arcane", "#9b6bd8"], ["Nature", "#4caf6a"]];
 const colorRow = (f, v, sw) => `<span class="fr-colors"><input type="color" data-fr-in="${f}" value="${esc(/^#[0-9a-f]{6}$/i.test(v) ? v : "#e8a33a")}" aria-label="Color">${sw.map(([n, c]) => `<button type="button" class="fr-sw${v === c ? " on" : ""}" style="--c:${c}" data-fr="set" data-f="${f}" data-v="${c}">${n}</button>`).join("")}</span>`;
+/** v0.1.FX: an issue's line, under the rule, the ending, the row or the trigger it is about: "Off" (it doesn't work), "Not as written" (it works as the
+ *  line says), "Warning". pre: what it names when its line isn't there. */
+const AS_READ = /is read as|isn't read here|isn't a value here|is a list, like|are read$/;
+export const issueHtml = (x, pre = "") => { const warn = /^warning: /.test(x); return `<p class="fl-issue${warn ? " warn" : ""}"><b>${warn ? "Warning" : AS_READ.test(x) ? "Not as written" : "Off"}</b> ${esc(pre)}${esc(x.replace(/^warning: /, ""))}</p>`; };
+/** Lines with their issues under them: each after the last line of its key (at(line)); one with no line goes last, after its name. */
+function withIssues(lines, html, issues, at) {
+  const last = new Map(lines.map((l, i) => [String(at(l)), i])), out = lines.map((l, i) => html[i] + issues.filter(x => last.get(x.key) === i).map(x => issueHtml(x.text)).join(""));
+  return out.join("") + issues.filter(x => !last.has(x.key)).map(x => issueHtml(x.text, x.key ? `${x.key}: ` : "")).join("");
+}
 /* v0.0.327 (PACK ZONE; v0.0.750: a list of rows, 2.10; v0.0.753: a listing): what an area does inside, the Aura's and the Zone's one block: each row a line
    ("for" who, its kind and words), its own `when` lines under it; a click opens its fields (Who, "And the origin", what it does). p: "inside", "zone.inside". */
 function rowFields(p, i, row, m, selfLabel) {
@@ -221,12 +230,12 @@ function rowFields(p, i, row, m, selfLabel) {
 }
 function rowsHtml(p, list, m, selfLabel) {
   const rows = R.normInside(list), ctx = { names: m.names ?? {}, originName: m.originName };
-  const lines = X.rowLines(p, rows, ctx).map(l => {
+  const list0 = X.rowLines(p, rows, ctx), lines = withIssues(list0, list0.map(l => {
     const open = m.line === l.id;
     const fields = !open ? "" : l.ws ? termFields(l, m) : rowFields(p, l.i, rows[l.i], m, selfLabel);
     const menu = m.add === `${p}.${l.i}` && !l.ws ? whenMenuHtml(`${p}.${l.i}`, rows[l.i], m) : "";
     return ln(l, open) + (open ? `<div class="fl-open">${fields}</div>` : "") + menu;
-  }).join("");
+  }), p === "zone.inside" ? issuesAt(m, "zone") : [], l => (l.ws ? l.ws.split(".").pop() : l.i));
   const pick = m.pick?.ws?.startsWith(`${p}.`) ? pickerHtml(m.pick, m) : "";
   const orMenu = typeof m.add === "string" && m.add.startsWith(`${p}.`) && !lines.includes("fl-add") ? whenMenuHtml(m.add, rows[Number(m.add.split(".").pop())] ?? {}, m) : "";
   const kinds = m.add === `@rows:${p}` ? `<div class="fl-add"><div class="fl-agh"><b>What it does inside</b></div>${Object.entries(R.ROW_KINDS).map(([k, t]) => `<div class="fl-al" data-fr="addrow" data-p="${p}" data-v="${k}" role="button" tabindex="0"><span>${esc(t)}</span><i></i><code class="fl-hint">row: ${k}</code></div>`).join("")}</div>` : "";
@@ -252,18 +261,21 @@ const END_FIELDS = {
   originSustains: e => grid([["Cost", `${step("ends.originSustains.ap", e.originSustains.ap, 1, 4)} <span class="fr-m">AP on its origin's turn, for 1 more round</span>`]]),   // v0.0.939
   someoneEndsIt: e => { const so = e.someoneEndsIt; return grid([["Who", seg("ends.someoneEndsIt.who", so.who, [["origin", "The origin"], ["originOrCreatureInReach", "Anyone within Reach of it"]], "w")], ["Cost", `${step("ends.someoneEndsIt.ap", so.ap, 0, 3)} <span class="fr-m">AP, an Interact</span>`]]); }
 };
+/** The issues (R.itemIssueList) of one part of the item: [{ key, text }], the key after its ":" (an ending's name, a row's place), "" the part itself. */
+const issuesAt = (m, part) => (m.issues ?? []).filter(x => x.at.startsWith(`${part}:`)).map(x => ({ key: x.at.slice(part.length + 1), text: x.text }));
+const partIssues = (m, part) => (m.issues ?? []).filter(x => x.at === part).map(x => issueHtml(x.text)).join("");
 function endsListHtml(eIn, m) {
   const e = R.normEnds(eIn), zone = !!m.zoneMode, ctx = { names: m.names ?? {}, originName: m.originName || "its origin" };
   const lines = X.endsLines(e, ctx, { zone });
   if (!zone && m.adv?.keepsAfterEncounter) lines.push({ id: "e:@keeps", key: "@keeps", kw: "stays", showKw: true, words: "after the encounter ends", stored: "keepsAfterEncounter" });
-  const html = lines.map(l => {
+  const html = withIssues(lines, lines.map(l => {
     const open = m.line === l.id;
     let fields = "";
     if (open) fields = l.ws ? termFields(l, m) : l.key === "@keeps" ? `<div class="fl-orow">${btn("tog", "remove", ' data-f="@keepsAfterEncounter"')}</div>`
       : `<div class="fl-orow fl-fields">${END_FIELDS[l.key]?.(e, m) ?? ""}</div><div class="fl-orow">${btn("has", "remove", ` data-f="ends.${l.key}"`)}</div>`;
     const menu = !l.ws && m.add === `ends.${l.key}` ? whenMenuHtml(`ends.${l.key}`, e[l.key], m) : "";
     return ln(l, open) + (open ? `<div class="fl-open">${fields}</div>` : "") + menu;
-  }).join("");
+  }), issuesAt(m, "ends"), l => (l.ws ? l.ws.slice(5) : l.key));
   const pick = m.pick?.ws?.startsWith("ends.") ? pickerHtml(m.pick, m) : "";
   const orMenu = typeof m.add === "string" && m.add.startsWith("ends.") && !html.includes("fl-add") ? whenMenuHtml(m.add, e[m.add.slice(5)], m) : "";
   const left = (zone ? X.ZONE_ENDS_LIST : X.ENDS_LIST).filter(([k]) => e[k] === undefined);
@@ -285,7 +297,7 @@ function zoneHtml(zIn, m) {
       + `<div class="fr-zpv" style="--o:${esc(z.outlineColor || "#e8a33a")};--f:${esc(z.fillColor || "#e8a33a")};grid-template-columns:repeat(${N},12px)">${Array.from({ length: N * N }, (_, i) => `<i class="${pv.cells.has(`${i % N},${Math.floor(i / N)}`) ? "in" : ""}${i === Math.floor(N * N / 2) ? " c" : ""}"></i>`).join("")}</div>`
       + place;
   }
-  return `<section class="fr-sec"><h3>The area</h3>${area}</section>
+  return `<section class="fr-sec"><h3>The area</h3>${area}${partIssues(m, "zone")}</section>
     <section class="fr-sec"><h3>Inside the area</h3>${rowsHtml("zone.inside", z.inside, m, `And the origin${m.originName ? ` (${esc(m.originName)})` : ""}`)}</section>
     <section class="fr-sec"><h3>On the map</h3>${mapRow("zone.", z, z.size)}</section>`;
 }
@@ -378,6 +390,12 @@ function tryStrip(t, o, needs) {
   const sel2 = (k, list, cur, ph) => `<select class="fr-sel" data-fl-try="${k}" aria-label="${esc(ph)}"><option value="">${esc(ph)}</option>${list.map(([v, l]) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
   return `<div class="fl-try"><b>Try it</b><span class="fl-tp"><i>Who has it</i>${sel2("who", o.who ?? [], t.who, "pick a creature")}</span>${needs.action ? `<span class="fl-tp"><i>They use</i>${sel2("use", o.use ?? [], t.use, "pick an Action")}</span>` : ""}${needs.other ? `<span class="fl-tp"><i>The creature</i>${sel2("other", o.other ?? [], t.other, "pick a creature")}<em>${t.other ? (o.otherIsToken ? "a token on the scene" : "no token") : ""}</em></span>` : ""}<span class="fl-sp"></span><button type="button" class="fl-x" data-fr="tryx" aria-label="Close Try it">×</button></div>${t.err ? `<p class="fl-issue"><b>Try it</b> couldn't read the creatures: ${esc(t.err)}</p>` : ""}`;
 }
+/** A stored rule as it was written, for its issues; an empty `when` is none (null: nothing stored). */
+function asStored(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const { when, ...r } = typeof raw.toObject === "function" ? raw.toObject() : raw;
+  return Array.isArray(when) && !when.length || when === undefined ? r : { ...r, when };
+}
 /** One rule: closed, its sentence; opened, its listing. */
 function ruleHtml(r, i, m, ctx, host) {
   const open = m.sel === r.id, spent = (m.applied?.spent ?? []).includes(r.id), draft = m.draft?.id === r.id;
@@ -397,7 +415,7 @@ function ruleHtml(r, i, m, ctx, host) {
   }).join("");
   const verdict = tried ? `<p class="fl-verdict ${MARK[tried.verdict.answer]?.[0] ?? "un"}"><i aria-hidden="true">${MARK[tried.verdict.answer]?.[1] ?? "–"}</i> <b>${esc(tried.verdict.head)}</b> ${esc(tried.verdict.words)}</p>` : "";
   if (m.code === r.id) return `<div class="fl-rule is-open${draft ? " draft" : ""}" data-rid="${esc(r.id)}">${said}<div class="fl-rb"><div class="fl-rh"><span>${esc(X.ruleHead(r, i))}</span><code class="fl-hint">the rule as it is stored</code></div>${codeHtml(r, m, host)}</div></div>`;
-  const issues = R.ruleIssues(R.sparseRule(r), { host, known: m.known ?? null }).map(x => /^warning: /.test(x) ? `<p class="fl-issue warn"><b>Warning</b> ${esc(x.replace(/^warning: /, ""))}</p>` : `<p class="fl-issue"><b>Off</b> ${esc(x)}</p>`).join("");
+  const issues = R.ruleIssues(draft ? R.sparseRule(r) : asStored(m.raw?.[i]) ?? R.sparseRule(r), { host, known: m.known ?? null }).map(x => issueHtml(x)).join("");   // v0.1.FX: as stored: what is read has only good values
   const need = draft ? X.draftNeeds(r) : "";
   const menu = m.pick && !m.pick.ws ? pickerHtml(m.pick, m) : m.add === true ? addMenuHtml(r, m, host) : "";
   return `<div class="fl-rule is-open${draft ? " draft" : ""}" data-rid="${esc(r.id)}">${said}<div class="fl-rb"><div class="fl-rh"><span>${esc(X.ruleHead(r, i))}</span><code class="fl-hint">ruleType: ${esc(r.ruleType)}</code></div>
@@ -415,6 +433,7 @@ function whatHtml(rules, m, ctx, host) {
 /* ------------------------------------------------------------------ the tab */
 /**
  * m: { host ("effect" | "feature" | "talent" | "action" | "weapon" | "armor" | "gear" | "folk"), name, rules, ends, ifAppliedAgain, sel (a rule id),
+ *   raw (the rules as stored, for their issues),
  *   names { ref: name }, items { ref: { name, type, valued, src, cost, freq, line } }, originName, bearerName, applied (null, or { spent: [ids] }),
  *   hover (the "Write it yourself" text), own (its field open), help (the ? on), auto { rank, note, ranks: [[key, label]] },
  *   adv { isCondition, hasValue, valueOptional, maxValue, appliedToUser, keepsAfterEncounter }, where ("onCreature" | "onMap"), zone, lightAnims, valuedHost }
@@ -425,6 +444,7 @@ export function fxTabHtml(m) {
   const onMap = host === "effect" && m.where === "onMap";   // v0.0.327 (PACK ZONE)
   const built = onMap ? `${R.plainText(R.zoneSentence(m.zone, { ...ctx, action: m.zoneAction }))} ${R.zoneEndsSentence(ends, ctx)}`
     : host === "effect" ? R.hoverCardText(rules, ends, ctx) : R.hoverCardText(rules, {}, ctx).replace(/\s*Lasts until removed\.$/, "");
+  if (host === "effect") m = { ...m, issues: R.itemIssueList({ ends: m.ends, ifAppliedAgain: m.ifAppliedAgain, ...(onMap ? { zone: m.zone } : {}) }, { host, known: m.known ?? null }) };   // v0.1.FX: each under what it is about
   const own = String(m.hover ?? "").trim(), hoverKey = host === "effect" ? "@hoverText" : "@hover";
   const tip = `<div class="fr-tip" aria-live="polite"><b>${esc(m.name || "Effect")}</b> ${esc(own || built || "Does nothing yet.")}</div>
     <p class="fr-own">Hover text <a data-fr="own" role="button" tabindex="0">${own ? "Your own" : "Write your own"}</a>${m.own || own ? text(hoverKey, own, "Empty: built from the rules", "wide fr-ownin") : ""}</p>`;
@@ -433,13 +453,13 @@ export function fxTabHtml(m) {
   const endsSec = `<section class="fr-sec"><h3>Ends at the first of:</h3><div data-scope="ends">${endsListHtml(ends, { ...m, names: ctx.names, originName: ctx.originName, zoneMode: onMap })}</div></section>`;
   const whereSec = `<section class="fr-sec"><h3>Where</h3>${seg("@where", onMap ? "onMap" : "onCreature", [["onCreature", "On a creature"], ["onMap", "On the map (a Zone)"]], "w")}</section>`;
   const body = onMap ? zoneHtml(m.zone, { ...m, names: ctx.names, originName: m.originName }) : what;
-  const againOpen = !!again.stacking || !!again.exclusiveGroup || !!again.toggles;
+  const againOpen = !!again.stacking || !!again.exclusiveGroup || !!again.toggles || m.issues.some(x => x.at === "again");
   const againSec = `<details class="fr-adv"${againOpen ? " open" : ""}><summary>If it's applied again <span class="fr-psum">${esc(R.ifAppliedAgainSummary(again))}</span></summary>${grid([
     ["Stacking", sel("ifAppliedAgain.stacking", again.stacking ?? NONE, [[NONE, "Each keeps its own time; the highest applies"], ...Object.entries(R.STACKING_MODES)], "Stacking")],
     ["Exclusive group", text("ifAppliedAgain.exclusiveGroup", again.exclusiveGroup ?? "", "grab, woven, summon", "wide")],
     again.exclusiveGroup ? ["Max active", `${step("ifAppliedAgain.exclusiveGroupMax", again.exclusiveGroupMax ?? 1, 1, 10)} <span class="fr-m">per origin</span>`] : null,
     ["Toggle", tog("ifAppliedAgain.toggles", again.toggles, "Applied again by its origin: it is switched off")]   // v0.0.871 (the book, Chapter 2, Toggle)
-  ])}</details>`;
+  ])}${partIssues(m, "again")}</details>`;
   const a = m.auto ?? {}, dia = a.note ? "half" : "full";
   const autoSec = `<details class="fr-auto"><summary><span class="fr-dia ${dia}" aria-hidden="true"></span>${a.note ? "Partly automated" : "Automated"}</summary>
     ${grid([["Rank", sel("@automation", a.rank ?? "", a.ranks ?? [["", "(not set)"]], "Automation rank")], ["Done by hand", `<textarea class="fr-ta" data-fr-in="@automationNote" placeholder="What Foundry leaves to the players" aria-label="Done by hand">${esc(a.note ?? "")}</textarea>`]])}</details>`;
