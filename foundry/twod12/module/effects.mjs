@@ -875,6 +875,26 @@ export function durationStep(flags, ended, prior, me) {
   const rem = (dur.until === "fading" ? Number(flags.value ?? flags.remaining ?? dur.rounds) : (flags.remaining ?? dur.rounds)) - 1;
   return rem <= 0 ? "end" : "tick";
 }
+const takesTurns = c => !(c.isDefeated || c.defeated);
+const numbered = v => v !== null && v !== undefined && v !== "";
+/**
+ * v0.1.FX (the Effects review; Chapter 2: "Each place in the turn order, empty or not, is an initiative slot"): the slots nobody acts in (their
+ * creature is Defeated, or it left the combat) that are over once this turn ends. Pure. Returns slot => the last round in which it was over, null
+ * when somebody acts in it or it is still to come. prior: { round, combatantId } of the turn that ends; while the combat is still on it (the Turn
+ * Breakdown asks before), the next creature that acts is the one that will follow.
+ */
+export function emptySlotsOver(combat, prior) {
+  const turns = [...(combat?.turns ?? [])], acting = turns.filter(takesTurns);
+  let next = combat?.combatant ?? null, round = Number(combat?.round);
+  if (next && next.id === prior?.combatantId && round === Number(prior.round)) {
+    next = turns.slice(turns.findIndex(c => c.id === next.id) + 1).find(takesTurns);
+    if (!next) { next = acting[0]; round++; }
+  }
+  if (!next || !prior || !(round >= Number(prior.round))) return () => null;   // no turn ended, or the GM went back a round
+  const from = numbered(next.initiative) ? Number(next.initiative) : -Infinity;
+  return slot => (!numbered(slot) || acting.some(c => numbered(c.initiative) && Number(c.initiative) === Number(slot)) ? null
+    : Number(slot) > from ? round : round > Number(prior.round) ? round - 1 : null);
+}
 /** v0.0.601: the rounds (Fading: the value) an effect has left after this count. Pure. */
 export const leftAfterTick = fl => (fl?.duration?.until === "fading" ? Number(fl.value ?? fl.remaining ?? fl.duration.rounds) : Number(fl?.remaining ?? fl?.duration?.rounds)) - 1;
 /** v0.0.601: the write of one count: Fading lowers the value too, and the name with it ("Vulnerable 2" becomes "Vulnerable 1"). Pure. */
@@ -945,8 +965,8 @@ export function registerEffectHooks() {
       try {
         if (x.step === "end") await x.doc.delete();
         // v0.0.361 (PACK PERF, D31): one write with both flags (it was two, each firing every effect hook and a sheet redraw)
-        else if (x.fading) await x.doc.update(tickUpdate({ duration: { until: "fading" } }, x.rem, prior.round, baseNameOf(x.doc)));   // v0.0.601: its value too
-        else await x.doc.update({ [`flags.${F}.remaining`]: x.rem, [`flags.${F}.lastTick`]: prior.round });
+        else if (x.fading) await x.doc.update(tickUpdate({ duration: { until: "fading" } }, x.rem, x.round ?? prior.round, baseNameOf(x.doc)));   // v0.0.601: its value too
+        else await x.doc.update({ [`flags.${F}.remaining`]: x.rem, [`flags.${F}.lastTick`]: x.round ?? prior.round });
         done.push(x);
       } catch (err) { console.warn(`twod12 | the duration of ${x.doc?.name} on ${x.on}`, err); }
     };
@@ -961,13 +981,13 @@ export function registerEffectHooks() {
 /** v0.0.616: is this document no longer in its parent's collection (deleted)? Pure on a Document. */
 export const gone = doc => !!doc?.id && typeof doc?.collection?.has === "function" && !doc.collection.has(doc.id);
 /**
- * v0.0.362: what ticks or ends when this combatant's turn ends: [{ doc, name, on, step: "tick" | "end", rem }] (effects on every creature of the
+ * v0.0.362: what ticks or ends when this combatant's turn ends: [{ doc, name, on, step: "tick" | "end", rem, round? }] (effects on every creature of the
  * combat and the scene, then the kept areas with a duration). Read only: the durations hook applies them; the Turn Breakdown shows them before.
  * prior: { round, turn, combatantId } of the turn that ends.
  */
 export function pendingSteps(combat, ended, prior) {
   const out = [];
-  if (!combat || !ended) return out;
+  if (!combat) return out;
   // v0.0.343: one actor per uuid (an unlinked token's combatant and its scene token can be two objects for the same creature: the second one
   // deleted an effect the first had already ended, and that error stopped the loop)
   const actors = new Map();
@@ -975,21 +995,32 @@ export function pendingSteps(combat, ended, prior) {
   for (const td of canvas?.scene?.tokens ?? []) if (td.actor && !actors.has(td.actor.uuid)) actors.set(td.actor.uuid, td.actor);
   // v0.0.433 (the Bestiary audit: a Minions' squad shares one Initiative): shared = another combatant has the same Initiative; lastOfSlot = no
   // combatant after this one in the turn order has it (the slot ends with its last creature)
-  const turns = combat.turns ?? [], at = turns.findIndex(c => c.id === ended.id), same = c => c.initiative !== null && c.initiative !== undefined && c.initiative === ended.initiative;
-  const endInfo = { id: ended.id, initiative: ended.initiative ?? null, tokenId: ended.tokenId ?? "", actorUuid: ended.actor?.uuid ?? "", ref: ended.actor ?? null,
-    shared: turns.some(c => c.id !== ended.id && same(c)), lastOfSlot: at < 0 || !turns.slice(at + 1).some(same), frozen: !!ended.getFlag?.(F, "frozen") };
+  // v0.1.FX: a Defeated one takes no turn, so the slot ends with its last creature that does
+  const turns = combat.turns ?? [], at = turns.findIndex(c => c.id === ended?.id), same = c => c.initiative !== null && c.initiative !== undefined && c.initiative === ended.initiative;
+  const endInfo = ended && { id: ended.id, initiative: ended.initiative ?? null, tokenId: ended.tokenId ?? "", actorUuid: ended.actor?.uuid ?? "", ref: ended.actor ?? null,
+    shared: turns.some(c => c.id !== ended.id && same(c)), lastOfSlot: at < 0 || !turns.slice(at + 1).some(c => same(c) && takesTurns(c)), frozen: !!ended.getFlag?.(F, "frozen") };
   const short = n => String(n ?? "").replace(/\s*\(.*\)\s*$/, "");
+  // v0.1.FX: a count at the end of the turn that ended, or at the end of a slot nobody acts in, passed over on the way to the next turn: { step, round (when it is not
+  // the ended turn's: the first slots of the next round) }. Its first end (the slot it was applied in) and a second count of one round are left out as for any slot
+  const over = emptySlotsOver(combat, prior);
+  const count = (fl, me) => {
+    const step = durationStep(fl, endInfo, prior, me);
+    if (step || !["rounds", "fading"].includes(fl.duration?.until)) return step ? { step } : null;
+    const slot = numbered(fl.anchorSlot) ? fl.anchorSlot : fl.originSlot, round = over(slot);
+    const late = round === null ? null : durationStep(fl, { id: "", initiative: slot, shared: true, lastOfSlot: true }, { round }, null);
+    return late ? { step: late, ...(round !== prior.round ? { round } : {}) } : null;
+  };
   for (const actor of actors.values()) {
     for (const e of [...actor.effects]) {
       if (typeof actor.effects.has === "function" && !actor.effects.has(e.id)) continue;   // gone with its parent (a linked condition)
       try {
         const fl = { ...Object.fromEntries(DUR_KEYS.map(k => [k, e.getFlag(F, k)])), effectName: e.name };
         let cid = ""; try { cid = combatantOf(actor, combat)?.id ?? ""; } catch (err) { /* no combatant */ }
-        const step = durationStep(fl, endInfo, prior, { uuid: actor.uuid ?? "", tokenId: actor.isToken ? actor.token?.id ?? "" : "", combatantId: cid, ref: actor });
-        if (step) out.push({ doc: e, name: e.name, on: short(actor.name), step, rem: step === "tick" ? leftAfterTick(fl) : 0, ...(fl.duration?.until === "fading" ? { fading: true } : {}) });
+        const at = count(fl, { uuid: actor.uuid ?? "", tokenId: actor.isToken ? actor.token?.id ?? "" : "", combatantId: cid, ref: actor });
+        if (at) out.push({ doc: e, name: e.name, on: short(actor.name), ...at, rem: at.step === "tick" ? leftAfterTick(fl) : 0, ...(fl.duration?.until === "fading" ? { fading: true } : {}) });
         // v0.0.688 (playtest 26: OW3's Hindered (EoT) outlived its turns): an EoT effect on the creature whose turn ended that doesn't end says why
-        else if (fl.duration?.until === "endOfTurn" && (actor === endInfo.ref || (actor.isToken && actor.token?.id === endInfo.tokenId))) console.warn(`[twod12 EoT] ${e.name} on ${actor.name} did not end: its combatant ${cid || "(none)"}, the turn ${endInfo.id}${endInfo.frozen ? " (frozen)" : ""}, slotInit ${fl.slotInit ?? "-"}`);
-        else if (!fl.duration?.until && /\(EoT\)/.test(e.name ?? "") && actor === endInfo.ref) console.warn(`[twod12 EoT] ${e.name} on ${actor.name} has no duration flag`);
+        else if (fl.duration?.until === "endOfTurn" && endInfo && (actor === endInfo.ref || (actor.isToken && actor.token?.id === endInfo.tokenId))) console.warn(`[twod12 EoT] ${e.name} on ${actor.name} did not end: its combatant ${cid || "(none)"}, the turn ${endInfo.id}${endInfo.frozen ? " (frozen)" : ""}, slotInit ${fl.slotInit ?? "-"}`);
+        else if (!fl.duration?.until && /\(EoT\)/.test(e.name ?? "") && endInfo && actor === endInfo.ref) console.warn(`[twod12 EoT] ${e.name} on ${actor.name} has no duration flag`);
       } catch (err) { console.warn(`twod12 | the duration of ${e?.name} on ${actor?.name}`, err); }
     }
   }
@@ -1002,8 +1033,8 @@ export function pendingSteps(combat, ended, prior) {
     const name = short(reg.name || reg.getFlag(F, "zone")?.name || "Area");
     // v0.1.FX (the Effects review): the same clock as an Effect's (durationStep). Its rounds count at the slot it was placed in, never at its origin's
     const eot = dur.expire === "eot", fl = { ...Object.fromEntries((eot ? ["originCombatantId"] : REGION_DUR_KEYS).map(k => [k, reg.getFlag(F, k)])), duration: eot ? { until: "endOfTurn" } : { until: "rounds", rounds: dur.rounds } };
-    const step = durationStep(fl, endInfo, prior, { combatantId: fl.originCombatantId });
-    if (step) out.push({ doc: reg, name, on: "", step, rem: step === "tick" ? leftAfterTick(fl) : 0 });
+    const at = count(fl, { combatantId: fl.originCombatantId });
+    if (at) out.push({ doc: reg, name, on: "", ...at, rem: at.step === "tick" ? leftAfterTick(fl) : 0 });
   }
   return out;
 }

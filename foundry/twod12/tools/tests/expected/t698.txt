@@ -1,0 +1,25 @@
+--- 1. the orc gives 2 rounds on its turn in round 1; the slot ends between Durgan's turn and the goblin's
+ok   the orc lives: ["1 left at round 2, gob's turn","ends at round 3, gob's turn"]
+ok   the orc is Defeated on the goblin's turn: the same: ["1 left at round 2, gob's turn","ends at round 3, gob's turn"]
+ok   its combatant is removed: the same: ["round 1, gob's turn",["1 left at round 2, gob's turn","ends at round 3, gob's turn"]]
+ok   'An effect on a creature that dies continues, for its duration as written': ended too: false
+ok   removed in its own turn of round 2: that turn counts: ["round 2, gob's turn",1]
+ok   and it ends in round 3: ["ends at round 3, gob's turn"]
+--- 2. the empty slot is the first or the last of the round
+ok   the first: over as the next round begins: ["1 left at round 2, hero's turn","ends at round 3, hero's turn"]
+ok   the last: over when the last creature that acts is done: ["1 left at round 3, hero's turn","ends at round 4, hero's turn"]
+ok   Durgan alone is left: ["1 left at round 3, hero's turn","ends at round 4, hero's turn"]
+--- 3. two on one Initiative: the slot ends with the last one that acts
+ok   the last of them is Defeated: counts after the orc: ["1 left at round 2, hero's turn","ends at round 3, hero's turn"]
+--- 4. Fading, and a Zone
+ok   each round takes 1 from both: ["Lab Weak 2, zone 2","Lab Weak 1, zone 1","gone, zone gone"]
+--- 5. nothing counts twice, or early
+ok   one count a round: ["1 gob: 5","2 hero: 5","2 wolf: 4","2 gob: 4","3 hero: 4","3 wolf: 3","3 gob: 3","4 hero: 3","4 wolf: 2"]
+ok   the GM goes back a round: no count: 2
+ok   the Turn Breakdown says what the turn's end will do: nothing (counted already): []
+ok   in round 5: the count of the slot after it: [["Lab Slow 5","tick",1]]
+ok   slots 30, 20, 12, 5, none (30 and 5 are empty): from 20 to 12: [1,null,null,null,null]
+ok   from 12 to 20, a new round: [2,null,null,1,null]
+ok   on 12's turn, before it ends: the same: [2,null,null,1,null]
+ok   back from 20 to 12 of the round before: [null,null,null,null,null]
+all ok
