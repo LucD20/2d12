@@ -9,7 +9,7 @@ Ends at the first of:
    (warn) *Warning* nothing answers to "chillz" (user:condition:chillz)
  until they roll theyRoll 
  if with a [Spell] Action action:trait:spell 
-   on a Tier [object Object] action:tier 
+   action:tier action:tier 
    *Off* "action:tier" is a number: write it in a comparison
    *Not as written* untilRest: "untilRest": true isn't read here
 If it's applied again Default 

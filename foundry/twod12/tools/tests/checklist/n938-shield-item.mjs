@@ -1,6 +1,6 @@
 // foundry/to-test.md, n938-shield-item (v0.0.938): "Raise Shield is an Item bonus".
 // Do: Have Durgan (level 1) use Raise Shield, then hover or open his Armor Defense on the sheet.  Expect: It is higher by his shield's value.
-// Do: Open the Raised Shield Effect.  Expect: It reads "+1 bonus to Armor Defense (Item)".
+// Do: Open the Raised Shield Effect.  Expect: It reads "+1 bonus to Armor Defense (Item), times its value".
 import { table, fight, use, arm, sheetOf, check, needsEyes, note, done } from "./_b-table.mjs";
 const K = await table();
 const SB = await K.mod("statbreak"), P = await K.mod("pcsheet"), FS = await K.mod("fxsheet"), D = await K.mod("defense");
@@ -24,7 +24,7 @@ check("an attack against his AD meets it", D.computeDC(K.own(orc, "Basic Attack"
 // the Effect opened (fxapplied.mjs openApplied draws the applied effect's own settings, flags.twod12.source, with fxsheet.mjs fxTabHtml)
 const s = fx.flags.twod12.source, opened = html => [...html.matchAll(/<div class="fl-rs"[\s\S]*?<p>([\s\S]*?)<\/p>/g)].map(m => K.text(m[1]).replace(/\s+/g, " "));
 const rules = opened(FS.fxTabHtml({ host: "effect", name: "Raised Shield", rules: s.rules, ends: s.ends, ifAppliedAgain: s.ifAppliedAgain, hover: s.hoverText, applied: { spent: [] }, valuedHost: s.hasValue }));
-check('opened, the Effect\'s rule reads "+1 bonus to Armor Defense (Item)"', rules.length === 1 && rules[0].replace(/\.$/, "") === "+1 bonus to Armor Defense (Item)", rules);
+check('opened, the Effect\'s rule reads "+1 bonus to Armor Defense (Item), times its value"', rules.length === 1 && rules[0].replace(/\.$/, "") === "+1 bonus to Armor Defense (Item), times its value", rules);
 const comp = K.item("Raised Shield", "effects").system;
 check("and so does the compendium's", opened(FS.fxTabHtml({ host: "effect", name: "Raised Shield", rules: comp.toObject().rules, ends: comp.ends, hover: comp.hoverText, valuedHost: true }))[0]?.startsWith("+1 bonus to Armor Defense (Item)"));
 needsEyes("The Armor Defense box and its breakdown open on the sheet, and the Raised Shield Effect's window (their words are checked).");

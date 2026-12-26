@@ -27,6 +27,6 @@ ok   a Speed rule that names an Action counts only for its use
 ["bulky"] ["action:name:charge"] -> Bulky doesn't apply to them when they use Charge. | Bulky off | points U1 | issues [] | polarity "buff"
 ["noisy"] [] -> Noisy doesn't apply to them. | Noisy off | points S | issues [] | polarity "buff"
 ["noisy","loud"] [] -> Noisy doesn't apply to them. | Noisy off | points S | issues ["\"loud\" isn't an armor drawback (bulky, noisy, stiff, draining, no-armor)"] | polarity "buff"
-["draining"] ["action:path:fire"] -> Draining doesn't apply to them. | Draining off | points N,U1 | issues ["split this rule: \"action:path:fire\" can't be read at an encounter's start"] | polarity "buff"
+["draining"] ["action:path:fire"] -> Draining doesn't apply to them, with a Fire spell. | Draining off | points N,U1 | issues ["split this rule: \"action:path:fire\" can't be read at an encounter's start"] | polarity "buff"
 ["no-armor"] [] -> No armor doesn't apply to them. | No armor off | points S | issues [] | polarity "buff"
 normRule keeps known keys only: ["noisy"] | none left: removed true

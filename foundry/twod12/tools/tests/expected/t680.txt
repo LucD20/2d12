@@ -21,12 +21,12 @@ ok   level +
 --- the sheet's numbers
 ok   a Feature's stat rule is counted as the test says
 --- the words
-{"atLeast":["self:guard","level"]}: while they have Guard of their Level or more | while they have not Guard of their Level or more | they have not Guard of their Level or more
-{"atLeast":["self:guard","body + 1"]}: while they have Guard of their Body + 1 or more | while they have not Guard of their Body + 1 or more | they have not Guard of their Body + 1 or more
-{"atLeast":["self:guard","@value"]}: while they have Guard of the value or more | while they have not Guard of the value or more | they have not Guard of the value or more
-{"atLeast":["self:guard",3]}: while they have 3 Guard or more | while they have not 3 Guard or more | they have not 3 Guard or more
+{"atLeast":["self:guard","level"]}: while they have Guard of their Level or more | while they have Guard of less than their Level | they have Guard of less than their Level
+{"atLeast":["self:guard","body + 1"]}: while they have Guard of their Body + 1 or more | while they have Guard of less than their Body + 1 | they have Guard of less than their Body + 1
+{"atLeast":["self:guard","@value"]}: while they have Guard of the value or more | while they have Guard of less than the value | they have Guard of less than the value
+{"atLeast":["self:guard",3]}: while they have 3 Guard or more | while they have less than 3 Guard | they have less than 3 Guard
 {"atLeast":["self:guard",1]}: while they have Guard | while they have no Guard | they have no Guard
-{"atMost":["target:guard","@self.pow"]}: against a target with Guard of its Power Modifier or less | against a target with not Guard of its Power Modifier or less | against a target with not Guard of its Power Modifier or less
+{"atMost":["target:guard","@self.pow"]}: against a target with Guard of its Power Modifier or less | against a target with Guard of more than its Power Modifier | against a target with Guard of more than its Power Modifier
 {"atLeast":["self:escalation","stage"]}: while their Escalation is their Stage or more | unless their Escalation is their Stage or more | their Escalation is under their Stage
 {"atLeast":["self:condition:dazed","@value"]}: while they're Dazed the value or more | while they aren't Dazed the value or more | they aren't Dazed the value or more
 Their Rolls: ⟦o:1 Boon⟧, while they have Guard of their Level or more.

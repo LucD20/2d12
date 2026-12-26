@@ -110,7 +110,7 @@ export const FIELDS = {
     coverLevel: r => seg("coverLevel", r.coverLevel ?? "medium", Object.entries(R.COVER_GIVEN), "w"),   // v0.0.869 (E15)
     frequency: r => seg("frequency", r.frequency, [["round", "Own Round Actions twice"], ["encounter", "Own Encounter Actions again"]], "w"),
     amount: r => (r.stat === "rally" || r.stat === "guard" ? text("amount", r.amount, "2 + @origin.pow", "wide") : amount("amount", r.amount, r.stat === "speed" ? -20 : -4, r.stat === "speed" ? 20 : ["resistance", "weakness"].includes(r.stat) ? 20 : 4)) + (r.stat === "overcastRank" ? "" : help(`Formulas: ${r.stat === "attributes" ? "" : "<code>@origin.pow</code>, "}<code>@value</code>`)),   // v0.1.FX (R13): what each reads
-    countsAs: r => seg("countsAs", r.countsAs, COUNTS, "w"),
+    countsAs: r => seg("countsAs", r.countsAs, r.stat === "speed" ? [...COUNTS, ["atMost", "At most"]] : COUNTS, "w"),   // v0.1.FX (M16): a Speed's cap, read since v0.0.879
     named: r => seg("named", r.named ?? "field", NAMES.slice(1), "w"),
     minimum: r => step("minimum", r.minimum ?? 1, 0, 30),
     alliesWithin: r => step("alliesWithin", r.alliesWithin ?? 2, 1, 99)

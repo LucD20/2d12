@@ -30,8 +30,8 @@ ok   the goblin has it, the Fire-proof orc doesn't: [true,false]
 --- 5. the sentence: the terms are the creatures', not the Effect's
 Creatures inside that have no Fire Resistance or Immunity gain Lab Burn.
 Creatures inside that have Fire Resistance or Immunity gain Lab Burn.
-Creatures inside, and Kaela, that have no Fire Resistance or Immunity gain Lab Burn.
-Creatures inside gain Lab Burn, against a Bloodied target.
+Creatures inside and Kaela that have no Fire Resistance or Immunity gain Lab Burn.
+Creatures inside that are Bloodied gain Lab Burn.
 Creatures inside that have no Fire Resistance or Immunity gain Lab Burn, from a Version of 3 AP or more.
 Creatures inside gain Lab Burn.
 all ok

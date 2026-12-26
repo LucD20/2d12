@@ -1,0 +1,49 @@
+ok every accepted term changes the sentence
+ok no mark is left raw
+target:distance atLeast 2: 2 or more squares away | not: less than 2 squares away
+target:distance atMost 2: within 2 squares | not: farther than 2 squares
+target:distance equals 2: exactly 2 squares away | not: not exactly 2 squares away
+action:ap atLeast 2: of 2 AP or more | not: of less than 2 AP
+action:ap atMost 2: of 2 AP or less | not: of more than 2 AP
+action:ap equals 2: its 2 AP Version | not: not its 2 AP Version
+action:paid atLeast 2: that costs 2 AP or more | not: that costs less than 2 AP
+action:paid atMost 2: that costs 2 AP or less | not: that costs more than 2 AP
+action:paid equals 2: that costs 2 AP | not: that doesn't cost 2 AP
+action:tier atLeast 2: on a Tier 2 or higher | not: not on a Tier 2 or higher
+action:tier atMost 2: on a Tier 2 or lower | not: not on a Tier 2 or lower
+action:tier equals 2: on a Tier 2 | not: not on a Tier 2
+source:tier atLeast 2: from a Tier 2 or higher | not: not from a Tier 2 or higher
+source:tier atMost 2: from a Tier 2 or lower | not: not from a Tier 2 or lower
+source:tier equals 2: from a Tier 2 | not: not from a Tier 2
+self:guard atLeast 2: while they have 2 Guard or more | not: while they have less than 2 Guard
+self:guard atMost 2: while they have 2 Guard or less | not: while they have more than 2 Guard
+self:guard equals 2: while they have 2 Guard | not: while they don't have exactly 2 Guard
+applied:rounds atLeast 2: that would last 2 rounds or more | not: that would last less than 2 rounds
+applied:rounds atMost 2: that would last 2 rounds at most | not: that would last more than 2 rounds
+applied:rounds equals 2: that would last 2 rounds | not: that wouldn't last 2 rounds
+target:distance atMost 1: adjacent to them | the Reach: within their Reach | a formula: within their Power Modifier + 2 in squares
+ok a trigger's distance with a formula is in words
+Has Resist 5 Fire, from an Undead creature.
+Resist 5 Fire damage from [Spell] Actions, from any creature but Oren.
+An Action costs 1 AP, with a Fire spell.
+An Action costs 1 more Surge, on their own turn.
+The first [Spell] Action on each of their turns costs 1 more Surge.
++2 bonus to every Speed, not with a [Spell] Action.
+Their Rolls against Actions that aren't [Spell]: 1 Boon.
+When a creature becomes Bloodied or Strained, or goes Down, it gains Flow, if that creature is Undead and if that creature is within 5 squares.
+Their Rolls: the target gains Flow on T2/T3.
+Their [Strike] Actions, while they're Bloodied: the target gains Flow on T2/T3.
+The next Roll against them with [Spell] Actions is Favored (on their Save against a [Spell, Save] Action: Doomed).
+-1 penalty to Armor Defense (times its value).
+Bulky doesn't apply to them. They can't willingly move.
+Aura 3: Allies inside gain Flow, while they're Bloodied.
+Every Speed can't exceed 4.
+ok a part with an Effect and no dice isn't empty
+Allies inside that are Bloodied heal 5 at the start of each of their turns.
+Creatures inside that have no Fire Resistance or Immunity gain Guard equal to 3 at the start of each of their turns.
+[HT: Entering, Turn] Enemies inside that have no Fire Resistance or Immunity take 1d6 [V] Fire damage.
+Creatures inside that have no Fire Resistance or Immunity gain Flow.
+Its squares are Difficult Terrain for every creature but Oren that has no Fire Resistance or Immunity.
+[OT: Obscured] Sight is Obscured for enemies that have no Fire Resistance or Immunity.
+Allies inside and Oren that are Bloodied heal 5 at the start of each of their turns, from a Version of 3 AP or more.
+all ok
