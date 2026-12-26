@@ -7,8 +7,8 @@ const M = await K.mod("magic"), R = await K.mod("roundrules"), E = await K.mod("
 
 // 1. Paths and spells known
 check("the Path is Veil, not Glamour", C.TWOD12.paths.veil === "Veil" && !C.TWOD12.paths.glamour);
-check("spells known: Sorcerer 2, Witch 3, Kineticist 2 at most", ["Sorcerer: Fire Bloodline", "Witch", "Kineticist"].map(n => M.classMagicPlan(n).spellBudget).join() === "2,3,2");
-check("as many as the ranks", ["Sorcerer", "Witch", "Kineticist"].every(n => { const p = M.classMagicPlan(n); return p.pathBudget + p.schoolBudget === p.spellBudget; }));
+check("spells known: Sorcerer 2, Witch 3, as many as the ranks and as their Spells section says", ["Sorcerer: Fire Bloodline", "Witch"].map(n => { const c = K.rawItem(n); return M.classMagicPlan(c).spellBudget === M.magicStepPlan(c).spellBudget && M.classMagicPlan(c).spellBudget; }).join() === "2,3");
+check("the Kineticist: Path only, its Paths from its Gates (no Magic step)", M.classMagicPlan(K.rawItem("Kineticist")).pathOnly === true && M.magicStepPlan(K.rawItem("Kineticist")) === null);
 const kin = K.rawItem("Kineticist").system.levels[0].sections.find(s => s.kind === "groups");
 const pick = (mode, groups) => CL.groupState(kin, { [CL.modeKey(kin.id)]: [mode], [CL.groupsKey(kin.id)]: groups });
 check("Dual Gate asks for 2 spells, Single Gate for 1, and gives its Gate's Single Gate Feature", pick("dual", ["earth", "fire"]).need === 2 && pick("single", ["earth"]).need === 1 && pick("single", ["earth"]).grants.length === pick("dual", ["earth"]).grants.length + 1);

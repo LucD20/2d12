@@ -579,6 +579,7 @@ add("classes", "class", "Sorcerer: Fire Bloodline", "icons/svg/fire.svg", {
   description: "<p>You didn't learn magic: you were born with it. A dragon's fire runs in your veins; every flame you cast leaves its heat in you, and you choose when to let it all out. Your own fire can't burn you. (A playtest trial: only level 1 is written.)</p>", category: "Class", flavor: "The heat in your blood is yours to spend.",
   choiceA: ["appeal", "mind"], choiceB: ["body", "instinct"], healthHigh: 24, healthLow: 12, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 5,
   modHigh: 2, modLow: 1, modOrder: "power", defensePoints: 1, speedMod: 0, features: [],
+  magic: { paths: 1, schools: 1, startPaths: ["fire"] },   // book: Fire rank 1 and one School of your choice at rank 1
   repertoire: [], escPassives: [], escActives: [],
   levels: [
     { sections: [sec("sor1attr", "Attribute increases", "attr", { pairs: [["appeal", "mind"], ["body", "instinct"]] }), sec("sor1core", "Features", "items", { mode: "granted", items: U(["Fireblood", "Stoke", "Unburnt"]) }),

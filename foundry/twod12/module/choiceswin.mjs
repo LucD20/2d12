@@ -105,7 +105,7 @@ export async function gatherChoices(actor, { level = 1, cls = null, owned = [] }
   const folk = actor.itemTypes?.folk?.[0] ?? null, own = actor.itemTypes?.class?.[0] ?? null, c = cls ?? own, built = !cls && !!own;
   const L = built ? Math.max(1, Math.min(Number(level) || 1, Math.max(1, Number(actor.system?.level) || 1))) : 1;
   const mine = actor.items.filter(i => ["action", "feature", "talent"].includes(i.type));
-  const plan = !built && c ? magicStepPlan(c.name, c.system) : null;
+  const plan = !built && c ? magicStepPlan(c) : null;
   const src = await gatherSrc({ folkDocs: folk ? [folk] : [], classDocs: c ? [c] : [], levels: [...new Set([1, L])],
     talentDocs: built || !c ? [] : await docsOfType("talent", e => e.system?.group === "skill"), spellDocs: plan ? (await docsOfType("action")).filter(isLearnable) : [], more: built ? mine.map(i => [sourceOf(i), i]) : [] });
   src.owned = owned;

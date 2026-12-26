@@ -120,8 +120,7 @@ Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's
 | Climb r2 | Their Climb is Favored. | (same card) | n/a chip: only their Climb | as today (v0.0.791: added after the freeze, Lucas 2026-12-16) | as today |
 | Natural Armor (Cloth) r1 | Counts as wearing Cloth. | Counts as wearing Cloth. Lasts until removed. | none (it works or does nothing, silently) | as today (v0.0.851: added after the freeze, Lucas 2026-12-18) | as today |
 | Natural Armor (Leather) r1 | Counts as wearing Leather. | Counts as wearing Leather. Lasts until removed. | none (it works or does nothing, silently) | as today (v0.0.851: added after the freeze, Lucas 2026-12-18) | as today |
-| Stonebind Grit (2 rounds) r1 | -1 penalty to Steadiness (times its value). | -1 penalty to Steadiness (times its value). Lasts 2 rounds. | none (it works or does nothing, silently) | as today (v0.1.3: "times its value" is said) | as today |
-| Stonebind Grit (1 round) r1 | -1 penalty to Steadiness (times its value). | -1 penalty to Steadiness (times its value). Lasts 1 round. | none (it works or does nothing, silently) | as today (v0.1.3: "times its value" is said) | as today |
+| Stonebind Grit r1 | -1 penalty to Steadiness (times its value). | -1 penalty to Steadiness (times its value). Lasts 1 round. | none (it works or does nothing, silently) | as today (v0.1.3: "times its value" is said) | as today |
 | Natural Armor (Mail) r1 | Counts as wearing Mail. | Counts as wearing Mail. Lasts until removed. | none (it works or does nothing, silently) | as today (v0.0.851: added after the freeze, Lucas 2026-12-18) | as today |
 | Natural Armor (Scale) r1 | Counts as wearing Scale. | Counts as wearing Scale. Lasts until removed. | none (it works or does nothing, silently) | as today (v0.0.851: added after the freeze, Lucas 2026-12-18) | as today |
 | Natural Armor (Plate) r1 | Counts as wearing Plate. | Counts as wearing Plate. Lasts until removed. | none (it works or does nothing, silently) | as today (v0.0.851: added after the freeze, Lucas 2026-12-18) | as today |
@@ -244,8 +243,7 @@ Today's sentence is the part alone (`endsSentence`); today's hover is its Ends r
 | Heat Shimmer · time | Lasts 1 round. | 1 round | as today (v0.0.786: added after the freeze, Lucas 2026-12-15) |
 | Living Stone (Earth Gate) · time | Lasts until EoE. | EoE | as today (v0.0.786: added after the freeze, Lucas 2026-12-15) |
 | Fire Gate · time | Lasts until EoE. | EoE | as today (v0.0.862: added after the freeze, Party 1's automation) |
-| Stonebind Grit (2 rounds) · time | Lasts 2 rounds. | 2 rounds | as today (v0.0.862: added after the freeze, Party 1's automation) |
-| Stonebind Grit (1 round) · time | Lasts 1 round. | 1 round | as today (v0.0.862: added after the freeze, Party 1's automation) |
+| Stonebind Grit · time | Lasts 1 round. | 1 round | as today (v0.0.862: added after the freeze, Party 1's automation) |
 | Mind Needle (Exposed) · time | Lasts until the end of their turn. | EoT | as today (v0.0.863: added after the freeze, E1 to E3) |
 | Reach Spell · time | Lasts until the end of their turn. | EoT | as today (v0.0.875: added after the freeze, E7) |
 | Weapon Infusion (Reach) · time | Lasts until the end of their turn. | EoT | as today (v0.0.875: added after the freeze, E7) |

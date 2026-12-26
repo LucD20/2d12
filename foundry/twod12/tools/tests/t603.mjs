@@ -25,7 +25,7 @@ const run = async (caster, action, target, dc, gate = "") => {
 const a1 = await run("Ash Acolyte", "Anoint in Ash", "Thaugrim (level 1)", 60);
 check("Anoint in Ash, a Tier 1: Anointed in Ash", a1.tier === 1 && a1.fx.join() === "Anointed in Ash", a1);
 const s1 = await run("Ragde (level 1)", "Stonebind Grit", "Ash Templar", 60, "Living Stone (Earth Gate)");
-check("Stonebind Grit, a Tier 1: Hindered and its Steadiness −2, 2 rounds each", s1.tier === 1 && s1.fx.length === 2 && s1.fx[0] === "Hindered" && /^Stonebind Grit \(2 rounds\)/.test(s1.fx[1]) && s1.rounds.every(r => r === 2), s1);
+check("Stonebind Grit, a Tier 1: Hindered and its Steadiness −2, 2 rounds each", s1.tier === 1 && s1.fx.length === 2 && s1.fx[0] === "Hindered" && /^Stonebind Grit( |$)/.test(s1.fx[1]) && s1.rounds.every(r => r === 2), s1);
 low = 9;
 const s3 = await run("Ragde (level 1)", "Stonebind Grit", "Ash Templar", 1, "Living Stone (Earth Gate)");
 low = 1;

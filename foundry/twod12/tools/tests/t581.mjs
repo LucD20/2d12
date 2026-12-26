@@ -62,7 +62,7 @@ for (const n of ["Opportunity Attack", "Living Stone"]) {
 }
 
 console.log("--- 6. Stonebind Grit's Steadiness");
-const sg = read("effects", "Stonebind Grit (2 rounds)", "effect");
+const sg = read("effects", "Stonebind Grit", "effect");
 const grit = v => ({ id: `fx${++seq}`, name: sg.name, origin: "Actor.Ragde", disabled: false, statuses: new Set(), flags: { twod12: { rules: RQ.itemRules(sg.system), value: v, slug: FA.slugOf(sg.name) } }, getFlag });
 const orc = fx => ({ id: "Orc", name: "Orc", uuid: "Actor.Orc", type: "npc", effects: fx, items: [], itemTypes: {}, statuses: new Set(), system: { steadiness: 3, escalation: 0 }, flags: { twod12: {} }, getFlag, getActiveTokens: () => [] });
 const s0 = DF.steadinessOf(orc([])).total, s2 = DF.steadinessOf(orc([grit(2)])).total, s1 = DF.steadinessOf(orc([grit(1)])).total;

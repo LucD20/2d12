@@ -78,13 +78,15 @@ export function buildCommand(d) {
     if (d.mterrain) p.push("terrain:ignore");
     return `@Move[${[...p, ...lab].join("|")}]`;
   }
+  // v0.1.9: a condition's and an Effect's length, written the same way
+  const lengthOf = () => (d.cdur === "eot" ? ["eot"] : d.cdur === "rounds" ? [`rounds:${Math.max(1, num("crounds", 1))}`] : []);
   if (d.type === "condition") {
     const p = [String(d.cname || "prone").trim().toLowerCase()];
     if (num("cvalue")) p.push(`value:${num("cvalue")}`);
-    if (d.cdur === "eot") p.push("eot"); else if (d.cdur === "rounds") p.push(`rounds:${Math.max(1, num("crounds", 1))}`);
+    p.push(...lengthOf());
     return `@Condition[${[...p, ...lab].join("|")}]`;
   }
-  if (d.type === "effect") return `@Effect[${d.fxUuid || ""}]${cleanLabel(d.label || d.fxName) ? `{${cleanLabel(d.label || d.fxName)}}` : ""}`;
+  if (d.type === "effect") return `@Effect[${[d.fxUuid || "", ...lengthOf()].join("|")}]${cleanLabel(d.label || d.fxName) ? `{${cleanLabel(d.label || d.fxName)}}` : ""}`;
   if (["guard", "heal", "reduce"].includes(d.type)) {
     const p = [String(d.aformula || "1d6").replace(/\s+/g, "").toLowerCase()];
     if (d.awho) p.push(`who:${d.awho}`);
@@ -198,9 +200,9 @@ function fieldsHtml(s) {
     s.more ? ["Terrain", tog("mterrain", s.mterrain, "Through creatures and Difficult Terrain")] : null]);
   if (s.type === "template") return grid([["Shape", seg("shape", s.shape, [["emanation", "Emanation"], ["burst", "Burst"], ["line", "Line (from you)"], ["cone", "Cone (from you)"]], "w")], ["Size", step("distance", s.distance, 1, 30)],
     ["Targets", `${seg("targets", s.targets, [["all", "Everyone"], ["allies", "Allies"], ["enemies", "Enemies"]], "w")}${["line", "cone"].includes(s.shape) ? "" : tog("self", s.self, "and the creature it is around")}`], ["Rounds", `${step("rounds", s.rounds, 0, 20)}${Number(s.rounds) ? "" : ' <span class="fr-m">removed by hand</span>'}`]]);
-  if (s.type === "condition") return grid([["Condition", `${text("cname", s.cname, "prone")}`], ["Value", `${step("cvalue", s.cvalue, 0, 9)}`],
-    ["Lasts", `${seg("cdur", s.cdur, [["", "As the condition says"], ["eot", "EoT"], ["rounds", "Rounds"]], "w")}${s.cdur === "rounds" ? step("crounds", s.crounds, 1, 20) : ""}`]]);
-  if (s.type === "effect") return `${s.fxUuid ? `<div class="fr-dropped"><span class="fr-dk">Effect</span><b>${esc(s.fxName)}</b><button type="button" class="fr-x" data-bb="clrfx" aria-label="Remove">×</button></div>` : `<div class="fr-drop" data-bb-drop>Drop an Effect here</div>`}`;
+  const lasts = own => ["Lasts", `${seg("cdur", s.cdur, [["", own], ["eot", "EoT"], ["rounds", "Rounds"]], "w")}${s.cdur === "rounds" ? step("crounds", s.crounds, 1, 20) : ""}`];
+  if (s.type === "condition") return grid([["Condition", `${text("cname", s.cname, "prone")}`], ["Value", `${step("cvalue", s.cvalue, 0, 9)}`], lasts("As the condition says")]);
+  if (s.type === "effect") return `${s.fxUuid ? `<div class="fr-dropped"><span class="fr-dk">Effect</span><b>${esc(s.fxName)}</b><button type="button" class="fr-x" data-bb="clrfx" aria-label="Remove">×</button></div>` : `<div class="fr-drop" data-bb-drop>Drop an Effect here</div>`}${grid([lasts("As the Effect says")])}`;
   if (["guard", "heal", "reduce"].includes(s.type)) return grid([["Amount", `${text("aformula", s.aformula, "1d8+mod", "amt")} <span class="fr-m">mod, pow, wpn, rally, rp</span>`],
     ["Who", seg("awho", s.awho, s.type === "guard" ? [["", "You"], ["pick", "You or one ally (a pick)"], ["all", "You and every ally"]] : [["", "The target"], ["pick", "You or one ally (a pick)"], ["all", "Every ally"]], "w")],
     s.awho ? ["Within", `${step("anear", s.anear, 0, 30)} <span class="fr-m">${Number(s.anear) ? "squares of you" : "anywhere"}</span>`] : null]);

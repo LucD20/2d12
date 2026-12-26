@@ -1,6 +1,6 @@
 ok   the Path is Veil, not Glamour
-ok   spells known: Sorcerer 2, Witch 3, Kineticist 2 at most
-ok   as many as the ranks
+ok   spells known: Sorcerer 2, Witch 3, as many as the ranks and as their Spells section says
+ok   the Kineticist: Path only, its Paths from its Gates (no Magic step)
 ok   Dual Gate asks for 2 spells, Single Gate for 1, and gives its Gate's Single Gate Feature
 ok   Mastery 0, 9, 10, 20, 30, 45, 60: ranks 1, 1, 2, 3, 4, 5, 6
 ok   Kaela: Fire 1, Evocation 1

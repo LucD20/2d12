@@ -34,9 +34,10 @@ console.log("overcast unlocked at rank 2:", "extraSurge=" + ovOpen.extraSurge, "
 console.log("applyCarryDistance:", M.applyCarryDistance("8 / 12 / 16 sq."), "|", M.applyCarryDistance("5 sq."));
 
 // 2. Class magic plans (Kineticist is Path-only, no School!)
-const sorcPlan = M.classMagicPlan("Sorcerer: Fire Bloodline");
-const kinePlan = M.classMagicPlan("Kineticist");
-const palPlan = M.classMagicPlan("Paladin");
+const cls = f => JSON.parse(fs.readFileSync(new URL(`packs/_source/classes/${f}.class.json`, ROOT)));   // v0.1.9: from the class item, not its name
+const sorcPlan = M.classMagicPlan(cls("sorcerer-fire-bloodline"));
+const kinePlan = M.classMagicPlan({ magic: { paths: 2, pathOnly: true } });   // a Path-only class with no Gates
+const palPlan = M.classMagicPlan(cls("paladin"));
 console.log("plans:", "sorc=" + sorcPlan.pathBudget + "/" + sorcPlan.schoolBudget + "/fixed:" + sorcPlan.fixedPaths.join(","), "| kine=" + kinePlan.pathBudget + "/" + kinePlan.schoolBudget + "/pathOnly:" + kinePlan.pathOnly, "| pal=" + palPlan);
 
 const fakeSpells = [
@@ -91,14 +92,14 @@ console.log("--- UI wiring");
 console.log("chat overcast line:", ccHtml.includes("cc-ov") && ccHtml.includes("Carry (+2 sq)"));
 console.log("PC Spells tab read-only (no steppers):", pcTpl.includes('data-tab="spells"') && !/data-action=".*rank/i.test(pcTpl));
 console.log("ClassWindow Magic tab:", cwSrc.includes('data-cwtab="magic"') && cwSrc.includes("magicPaneHtml"));
-console.log("Creation stepsFor:", CW.stepsFor({ name: "Sorcerer: Fire Bloodline" }).join(","), "|", CW.stepsFor({ name: "Paladin" }).join(","));
+console.log("Creation stepsFor:", CW.stepsFor({ sys: cls("sorcerer-fire-bloodline").system }).join(","), "|", CW.stepsFor({ sys: cls("paladin").system }).join(","));
 
 // 5. v0.0.907: the Magic step beside the Gates (v0.0.904) and in the Choices window, clicked through and written on a character
 console.log("--- v0.0.907: the Magic step's clicks, the Gates' Paths");
 const CH = await import(ROOT + "module/choiceswin.mjs"), CL = await import(ROOT + "module/classlevels.mjs"), CLW = await import(ROOT + "module/classwindow.mjs");
-const lv = sections => [{ sections }], spellSec = { id: "ws", kind: "magic", title: "Spells", pick: 2, items: [], quick: [] }, witch = { uuid: "c:witch", name: "Witch", sys: { levels: lv([spellSec]), defensePoints: 1 } };
+const lv = sections => [{ sections }], spellSec = { id: "ws", kind: "magic", title: "Spells", pick: 2, items: [], quick: [] }, witch = { uuid: "c:witch", name: "Witch", sys: { magic: { paths: 1, schools: 2 }, levels: lv([spellSec]), defensePoints: 1 } };
 const gates = { id: "g", kind: "groups", title: "Gates", modes: [{ id: "dual", name: "Dual", groups: 2, pick: 0 }], groups: [{ id: "earth", name: "Earth", grants: [], items: [] }, { id: "fire", name: "Fire", grants: [], items: [] }] };
-const kin = { uuid: "c:kin", name: "Kineticist", sys: { levels: lv([gates]) } };
+const kin = { uuid: "c:kin", name: "Kineticist", sys: { magic: { pathOnly: true }, levels: lv([gates]) } };
 console.log("steps:", CW.stepsFor(witch).join(","), "| with Gates:", CW.stepsFor(kin).join(","));
 const csrc = { folks: [], classes: [witch, kin], talents: [], spells: fakeSpells, rows: Object.fromEntries(fakeSpells.map(s => [s.uuid, s])), cards: {} };
 let cst = CW.crAct(csrc, CW.crState(csrc), "cls", "c:witch");
@@ -129,7 +130,7 @@ for (const p of ["actions", "features", "classes"]) for (const f of fs.readdirSy
 const nameOf = u => docs[u]?.name ?? u, real = Object.entries(docs).filter(([, d]) => M.isLearnable(d)).map(([uuid, d]) => ({ uuid, name: d.name, parsed: M.parseSpellRanksFull(d.system.ranks) })).sort((a, b) => a.name.localeCompare(b.name));
 console.log("spells to learn:", real.map(s => s.name).join(", "));
 for (const [cn, ranks] of [["Sorcerer: Fire Bloodline", [["school", "alteration"]]], ["Witch", [["path", "fire"], ["school", "abjuration"], ["school", "evocation"]]]]) {
-  const c = Object.values(docs).find(d => d.type === "class" && d.name === cn), plan = M.magicStepPlan(cn, c.system), lm = CL.levelModel(c.system, 1, { info: () => null });
+  const c = Object.values(docs).find(d => d.type === "class" && d.name === cn), plan = M.magicStepPlan(c), lm = CL.levelModel(c.system, 1, { info: () => null });
   console.log(`${cn}: Level 1 asks for`, lm.sections.filter(x => x.need).map(x => x.s.title).join(", ") || "nothing", "| knows", plan.spellBudget, "| Schools", plan.schoolBudget, "| its own Innate:", plan.own.map(nameOf).join(", ") || "none");
   const say = (label, m) => { const b = M.magicBudget(plan, m, real); console.log(`  ${label}: ${M.magicSummaryText(m)} | ${b.spellSpent} / ${b.spellMax} | short: ${b.short} | done: ${b.done} | ${m.spells.map(nameOf).join(", ") || "none"}`); };
   say("Quick build", M.quickMagicState(plan, null, real));

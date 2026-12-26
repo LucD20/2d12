@@ -60,7 +60,7 @@ Chapter 14 prices an extra ability against 42 for a Standard, 21 for a Grunt, 85
 |---|---|---|---|---|---|---|---|
 | 1 | Durgan, Tobin, Kaela, Sylwen | 3 Orc Warriors | 38 | 42 | 32 | 19 to 44 | 43 |
 | 2 | The same | Ogre Chieftain, Orc Warrior | 44 | 38 | 29 | 17 to 40 | 16, 77, 46 |
-| 3 | The same | Orc Warrior, 8 Goblin Sneaks | 42 | 57 | 43 | 26 to 59 | |
+| 3 | The same | Orc Warrior, 8 Goblin Sneaks | 42 | 57 | 43 | 26 to 59 | 35 |
 | 4 | Durnik, Thaugrim, Tirza, Ragde | 3 Orc Warriors | 38 | 40 | 30 | 18 to 42 | |
 
 **Fight 1 is played again** (Lucas, 2026-12-24): in the first try, on v0.0.982, NPCs charged with their Fists and Lingering ticked twice. All four are played on v0.0.984 or later. The cards these fights use stay as they are until all four are in.
@@ -72,6 +72,10 @@ Chapter 14 prices an extra ability against 42 for a Standard, 21 for a Grunt, 85
 **Fight 2, played three times on 2026-12-26 on v0.1.2** (`logs/four-fights-2.json`). First: 15.6% (Easy), 3 rounds, nobody Down; the Orc Warrior died in round 1 and the enemies rolled 5 / 1 / 1 (Tier 1 / 2 / 3). Second: 77.1% (Deadly), 3 rounds, Tobin Down and brought back, 3 Rally Points; the enemies rolled 2 / 10 / 2. Lucas: "I ran two playtest 2 because I think the first one had too much luck". One is just under the range, the other far over.
 
 Third, the same day: 45.8% (Hard), 3 rounds, nobody Down, 2 Rally Points; the enemies rolled 4 / 6 / 2. Tobin took 38 Vigor from one Crack the Ground. The three average 46: over the forecast (29) and its range (17 to 40), and two points over the guess (44).
+
+**Fight 3, played 2026-12-26 on v0.1.7** (`logs/four-fights-3.json`): 35.2% (Normal), 2 rounds, nobody Down, no Rally Point. Inside its range, under the guess. Kaela ended at 73% taken. A bug gave one goblin its Encounter Reaction twice in one Action (4 of the 63 damage).
+
+Lucas: "This fight is extremely on Kaela side since its lots of enemies and she has a strong AoE." Her first turn, third in the order, killed 3 goblins that never acted: Blood Bloom removed 8 ticks and dealt 8 to the orc. Her second Bloom removed 1 tick and hit Tobin for 7. In all, Bloom removed 9 of the 24 ticks for 4 AP; the party's Strikes removed 15 for 7. If a turn without an Area kills one goblin, hers was worth two more: the count with 6 goblins is 42, so a guess of 32, not 43. One fight; no change from it alone.
 
 - **Fight 1 against fight 4:** the same enemies on the same map. The second party's last three fights took less than the lowest count. If fight 4 is again far under fight 1, the party is a likelier reason than its enemies.
 - **Fight 2:** is an Elite worth two Standards? It should cost about as much as fight 1.

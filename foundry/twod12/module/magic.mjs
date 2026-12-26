@@ -175,28 +175,34 @@ export function applyCarryDistance(distanceStr, carryOn = true) {
   return s;
 }
 
-/** Pure: returns the magic rank & spell allowance for a class name/object (null for non-casters). spellBudget (v0.0.937; book, Getting Magic): one spell for each rank, Paths and Schools together. */
-export function classMagicPlan(clsOrName) {
-  const name = String(typeof clsOrName === "string" ? clsOrName : (clsOrName?.name ?? "")).toLowerCase();
-  if (/sorcerer/.test(name)) {
-    return { pathBudget: 1, schoolBudget: 1, spellBudget: 2, pathOnly: false, fixedPaths: ["fire"], fixedSchools: [], defaultPaths: ["fire"], defaultSchools: ["evocation"] };
-  }
-  if (/witch/.test(name)) {
-    return { pathBudget: 1, schoolBudget: 2, spellBudget: 3, pathOnly: false, fixedPaths: [], fixedSchools: [], defaultPaths: ["astral"], defaultSchools: ["thaumaturgy", "enchantment"] };   // two Schools (the book, The Witch)
-  }
-  if (/kineticist/.test(name)) {
-    return { pathBudget: 2, schoolBudget: 0, spellBudget: 2, pathOnly: true, fixedPaths: [], fixedSchools: [], defaultPaths: ["earth", "fire"], defaultSchools: [] };
-  }
-  return null;
+/**
+ * Pure (v0.1.9; Lucas, the Effects review, 23: the class item says "how many paths/school ranks it starts, which are available (usually all), and if it
+ * already starts with any by default"): the magic a class starts with, from its own data (system.magic), never from its name; null for a class with none.
+ * cls: the class item or its system. pathBudget / schoolBudget: the Paths and Schools it opens at rank 1, the ones it always has counted in;
+ * fixedPaths / fixedSchools: those; pathsFrom / schoolsFrom: which can be chosen (every one when the class names none); pathOnly: its spells need
+ * only their Path. spellBudget: one spell for each rank (book, Getting Magic).
+ */
+export function classMagicPlan(cls) {
+  const sys = cls?.system ?? cls, m = sys?.magic;
+  if (!m) return null;
+  const list = (v, keys) => { const has = new Set(v ?? []); return keys.filter(k => has.has(k)); };
+  const pathOnly = !!m.pathOnly, fixedPaths = list(m.startPaths, PATH_KEYS), fixedSchools = pathOnly ? [] : list(m.startSchools, SCHOOL_KEYS);
+  const from = (v, keys, fixed) => { const l = list(v, keys); return l.length ? keys.filter(k => l.includes(k) || fixed.includes(k)) : [...keys]; };
+  const pathsFrom = from(m.pathsFrom, PATH_KEYS, fixedPaths), schoolsFrom = from(m.schoolsFrom, SCHOOL_KEYS, fixedSchools);
+  const count = (n, fixed, list) => Math.min(Math.max(Math.trunc(Number(n)) || 0, fixed.length), list.length);   // each opens once, at rank 1: never more than it can choose
+  const pathBudget = count(m.paths, fixedPaths, pathsFrom), schoolBudget = pathOnly ? 0 : count(m.schools, fixedSchools, schoolsFrom);
+  if (!pathOnly && !pathBudget && !schoolBudget) return null;
+  return { pathBudget, schoolBudget, spellBudget: pathBudget + schoolBudget, pathOnly, fixedPaths, fixedSchools, pathsFrom, schoolsFrom };
 }
 
 /** Pure: the plan of the Magic step (creation, the Choices window, the class window's Magic tab), or null: a class whose own level data opens Paths (a "groups" section: the Kineticist's Gates) has chosen them there. */
-export function magicStepPlan(name, sys) {
-  const secs = (sys?.levels ?? []).flatMap(l => l?.sections ?? []);
+export function magicStepPlan(cls) {
+  const sys = cls?.system ?? cls, secs = (sys?.levels ?? []).flatMap(l => l?.sections ?? []);
   if (secs.some(s => s.kind === "groups")) return null;
-  const plan = classMagicPlan(name), sec = (sys?.levels?.[0]?.sections ?? []).find(s => s.kind === "magic");
+  const plan = classMagicPlan(sys), sec = (sys?.levels?.[0]?.sections ?? []).find(s => s.kind === "magic");
+  if (!plan || !(plan.pathBudget || plan.schoolBudget)) return null;
   // v0.0.908: the class's "magic" section says how many spells it knows, its own Innate ones (offered whatever the ranks) and its Quick build
-  return plan && sec ? { ...plan, spellBudget: Math.max(0, Number(sec.pick) || 0), own: [...(sec.items ?? [])], quick: [...(sec.quick ?? [])] } : plan;
+  return sec ? { ...plan, spellBudget: Math.max(0, Number(sec.pick) || 0), own: [...(sec.items ?? [])], quick: [...(sec.quick ?? [])] } : plan;
 }
 
 /** Pure: returns true if an item is a [Spell] Action (has the "spell" trait or non-empty system.ranks). */
@@ -249,6 +255,9 @@ export function eligibleSpells(allSpells, mst, plan) {
   });
 }
 
+/** Pure (v0.1.9): may this class open that Path or School? */
+const canOpen = (plan, kind, key) => { const from = kind === "path" ? plan?.pathsFrom : plan?.schoolsFrom; return !from || from.includes(key); };
+
 /** Pure: increment/decrement a Path or School rank within class budget, pruning newly ineligible spells. */
 export function stepMagicRank(plan, mst, kind, key, delta, allSpells = null) {
   const n = initMagicState(plan, mst);
@@ -262,7 +271,7 @@ export function stepMagicRank(plan, mst, kind, key, delta, allSpells = null) {
   const spent = kind === "path" ? b.pathSpent : b.schoolSpent;
   const max = kind === "path" ? b.pathMax : b.schoolMax;
   if (delta > 0) {
-    if (spent >= max || map[key] >= 6) return n;
+    if (spent >= max || map[key] >= 1 || !canOpen(plan, kind, key)) return n;   // v0.1.9: a class opens each at rank 1 (book, Getting Magic)
     map[key] += 1;
   } else if (delta < 0) {
     if (map[key] <= min) return n;
@@ -293,17 +302,18 @@ export function toggleMagicSpell(plan, mst, uuid, allSpells = null) {
   return n;
 }
 
-/** Pure: Quick-build fill for Magic step (applies class defaults + first eligible spells). */
+/** Pure: Quick-build fill for the Magic step: the Paths and Schools its Quick build spells need (v0.1.9), then any it can open, then the spells. */
 export function quickMagicState(plan, mst, allSpells = []) {
   const n = initMagicState(plan, mst);
   if (!plan) return n;
   let b = magicBudget(plan, n);
-  for (const k of [...(plan.defaultPaths ?? []), ...PATH_KEYS]) {
+  const want = (plan.quick ?? []).map(u => allSpells.find(s => s.uuid === u)).filter(Boolean).map(s => s.parsed ?? parseSpellRanksFull(s.ranks ?? ""));
+  for (const k of [...want.flatMap(p => p.paths.map(x => x.key)), ...PATH_KEYS].filter(k => canOpen(plan, "path", k))) {
     if (b.pathSpent >= b.pathMax) break;
     if (n.paths[k] === 0) { n.paths[k] = 1; b = magicBudget(plan, n); }
   }
   if (!plan.pathOnly) {
-    for (const k of [...(plan.defaultSchools ?? []), ...SCHOOL_KEYS]) {
+    for (const k of [...want.flatMap(p => p.schools.map(x => x.key)), ...SCHOOL_KEYS].filter(k => canOpen(plan, "school", k))) {
       if (b.schoolSpent >= b.schoolMax) break;
       if (n.schools[k] === 0) { n.schools[k] = 1; b = magicBudget(plan, n); }
     }
@@ -332,11 +342,12 @@ export function magicPaneHtml(plan, mst, allSpells, cards = {}, { attr = "data-c
   const view = openUuid && (allowed.some(s => s.uuid === openUuid) || cards[openUuid]) ? openUuid : (mst.spells[0] ?? allowed[0]?.uuid ?? "");
   const rankCell = (kind, key, label, val, fixed, spent, max) => {
     const min = fixed ? 1 : 0;
-    const canDown = val > min, canUp = spent < max && val < 6;
+    const canDown = val > min, canUp = spent < max && val < 1 && canOpen(plan, kind, key);
     return `<div class="mg-rcell${val > 0 ? " on" : ""}${fixed ? " fixed" : ""}${kind === "path" && val > 0 ? wash(key) : ""}"><span class="mg-rn">${escHtml(label)}</span><span class="mg-step"><button type="button" ${attr}="mrank" data-v="${kind}" data-w="${key}" data-x="-1"${canDown ? "" : " disabled"} aria-label="1 less in ${escHtml(label)}">&minus;</button><b>${val || "&mdash;"}</b><button type="button" ${attr}="mrank" data-v="${kind}" data-w="${key}" data-x="1"${canUp ? "" : " disabled"} aria-label="1 more in ${escHtml(label)}">+</button></span></div>`;
   };
-  const pathCells = PATH_KEYS.map(k => rankCell("path", k, TWOD12.paths[k], clampRank(mst.paths?.[k]), (plan.fixedPaths ?? []).includes(k), b.pathSpent, b.pathMax)).join("");
-  const schoolBlock = plan.pathOnly ? "" : `${olHead({ n: "Schools", as: `<b>${b.schoolSpent} / ${b.schoolMax}</b>`, flat: true })}<div class="mg-rgrid">${SCHOOL_KEYS.map(k => rankCell("school", k, TWOD12.schools[k], clampRank(mst.schools?.[k]), (plan.fixedSchools ?? []).includes(k), b.schoolSpent, b.schoolMax)).join("")}</div>`;
+  const shown = (kind, k) => canOpen(plan, kind, k) || clampRank(mst[`${kind}s`]?.[k]) > 0;   // v0.1.9: only what the class can open
+  const pathCells = PATH_KEYS.filter(k => shown("path", k)).map(k => rankCell("path", k, TWOD12.paths[k], clampRank(mst.paths?.[k]), (plan.fixedPaths ?? []).includes(k), b.pathSpent, b.pathMax)).join("");
+  const schoolBlock = plan.pathOnly ? "" : `${olHead({ n: "Schools", as: `<b>${b.schoolSpent} / ${b.schoolMax}</b>`, flat: true })}<div class="mg-rgrid">${SCHOOL_KEYS.filter(k => shown("school", k)).map(k => rankCell("school", k, TWOD12.schools[k], clampRank(mst.schools?.[k]), (plan.fixedSchools ?? []).includes(k), b.schoolSpent, b.schoolMax)).join("")}</div>`;
   const spellRows = allowed.length ? allowed.map(sp => {
     const on = mst.spells.includes(sp.uuid);
     // the outline's row (its picture, its name, its Frequency), as every list of cards to choose; the click chooses or drops it and shows its card

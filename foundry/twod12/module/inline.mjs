@@ -120,9 +120,8 @@ export function parseInline(kind, inner) {
   if (kind === "Condition") {
     cfg.cond = segs[0].trim().toLowerCase();
     for (const s of segs.slice(1)) {
-      const m = s.trim().toLowerCase().match(/^(?:(?:rounds?|duration)\s*:\s*)?(eot|\d+)$/);
-      if (m) { if (m[1] === "eot") cfg.dur = "eot"; else { cfg.dur = "rounds"; cfg.rounds = Number(m[1]); } }
-      else if (/^(?:(?:rounds?|duration)\s*:\s*)?fading$/i.test(s.trim())) cfg.dur = "fading";   // v0.0.601 (Chapter 2, Fading): its value counts down on the rounds clock
+      const len = chipLength(s);   // v0.0.601 (Chapter 2, Fading): its value counts down on the rounds clock
+      if (len) Object.assign(cfg, len);
       else if (/^label\s*:/i.test(s)) cfg.label = s.replace(/^label\s*:\s*/i, "");
       else if (/^crit\s*:/i.test(s)) cfg.crit = yes(s.replace(/^crit\s*:\s*/i, ""));   // v0.0.249: only the targets that rolled a Critical
       else if (/^tier\s*:/i.test(s)) cfg.tier = Math.max(0, Number(s.replace(/^tier\s*:\s*/i, "")) || 0);   // v0.0.267: only the targets that rolled that Tier or more
@@ -161,6 +160,12 @@ export function parseInline(kind, inner) {
   if (kind === "EndEffect") cfg.which = /^any$/i.test(segs[0].trim()) ? "any" : "eot1";   // v0.0.250: @EndEffect[eot1] / @EndEffect[any]
   if (kind === "Template") cfg.shape = segs[0].toLowerCase(); else if (kind === "Move") { const k = segs[0].toLowerCase(); cfg.kind = ["move", "walk"].includes(k) ? "advance" : k; } else if (kind === "Rally") cfg.n = Number(segs[0]) || 1; else if (kind === "Effect") cfg.uuid = segs[0].trim(); else if (kind === "Guard") cfg.formula = segs[0].trim().toLowerCase().replace(/\s+/g, "").replace(/\[mod\]/g, "mod"); else cfg.attr = segs[0].toLowerCase();
   for (const s of segs.slice(1)) {
+    // v0.1.9 (Lucas, the Effects review, 22): an @Effect chip carries its length, written as a condition's ("rounds:2", "eot"), so one Effect serves two Tiers
+    if (kind === "Effect") {
+      const len = chipLength(s), f = s.trim().match(/^rounds?\s*:\s*(.*[a-z@(].*)$/i);
+      if (len) { Object.assign(cfg, len); continue; }
+      if (f) { (cfg.exprs ??= {}).rounds = f[1].toLowerCase().replace(/\s+/g, ""); continue; }
+    }
     const k = s.indexOf(":");
     if (k < 0) continue;
     const key = s.slice(0, k).trim().toLowerCase(), val = s.slice(k + 1).trim();
@@ -262,6 +267,13 @@ export function parseInline(kind, inner) {
   if (kind === "ShakeOff" && !cfg.action) Object.assign(cfg, { action: actionSlugOf({ flags: { twod12: { basic: "shakeOff" } } }), actionOf: nonAttrTraits(BASIC_ACTIONS.shakeOff?.traits) });
   return cfg;
 }
+/** Pure (v0.1.9, one reader for @Condition and @Effect): a length written on a chip: "eot", "eoe", "fading", "2", "rounds:2" -> { dur, rounds }; null: not one. */
+export function chipLength(seg) {
+  const m = String(seg ?? "").trim().toLowerCase().match(/^(?:(?:rounds?|duration)\s*:\s*)?(eot|eoe|fading|\d+)$/);
+  return !m ? null : /^\d/.test(m[1]) ? { dur: "rounds", rounds: Math.max(1, Number(m[1])) } : { dur: m[1] };
+}
+/** Pure: a chip's length as an applied duration ({ until, rounds }), or null: what the Effect or condition says itself. value: a Fading one lasts as many rounds. */
+export const chipDuration = cfg => (cfg?.dur === "eot" ? { until: "endOfTurn" } : cfg?.dur === "eoe" ? { until: "endOfEncounter" } : cfg?.dur === "fading" ? { until: "fading", rounds: cfg.value ?? 1 } : cfg?.dur === "rounds" ? { until: "rounds", rounds: cfg.rounds } : null);
 /** The traits of an Action that aren't one of the four Attributes (a chip's roll keeps its own Attribute only). */
 const nonAttrTraits = traits => [...(traits ?? [])].map(t => String(t).toLowerCase()).filter(t => !(t in (TWOD12.attributes ?? {})));
 /**
@@ -890,7 +902,8 @@ async function allyRecipients(cfg, ctx, what = "the effect") {
 /** The @Effect[uuid] button (v0.0.181): applies an Effect item to you or the targeted allies ("you or one ally gain +1 Defense"). */
 async function handleEffect(cfg, ctx) {
   let what = "the effect";
-  let over = cfg.value ? { value: cfg.value } : null;   // v0.0.678 (Needling Word's Strained line): a valued Effect's value ("value:2")
+  const len = chipDuration(cfg);   // v0.1.9: its own length, in place of the Effect's
+  let over = cfg.value || len ? { ...(cfg.value ? { value: cfg.value } : {}), ...(len ? { duration: len } : {}) } : null;   // v0.0.678 (Needling Word's Strained line): a valued Effect's value ("value:2")
   try { what = (await fromUuid(cfg.uuid))?.name ?? what; } catch (e) { /* not loaded */ }
   // v0.0.684 (E7, Heckle: "That Action is Doomed against one of its targets, your choice"): vs:held: the Effect's "vs. the target" rules are about
   // one of the held Action's targets (the Reaction's use carries them: moment.mjs heldTargets), picked when there are several; none: not applied
@@ -1481,7 +1494,7 @@ async function handleCondition(cfg, ctx = {}) {
     }
   }
   if (cfg.add) { const up = await raiseCondition(cfg, actors, src); if (up.length) wentTo(ctx, up); return; }
-  const dur = cfg.dur === "eot" ? { until: "endOfTurn" } : cfg.dur === "fading" ? { until: "fading", rounds: cfg.value ?? 1 } : (cfg.dur === "rounds" ? { until: "rounds", rounds: cfg.rounds } : null);
+  const dur = chipDuration(cfg);
   const extra = { ...(cfg.bleed ? { bleed: cfg.bleed } : {}), ...(cfg.threaten ? { endWhenUnthreatened: true } : {}), ...(cfg.x ? { x: cfg.x } : {}) };
   const found = await applyCondition(cfg.cond, actors, dur, { ...originInfo(src?.uuid ?? ""), ...echoRounds(chipEcho(ctx)), ...(Number.isFinite(ctx.attrVal) ? { mod: ctx.attrVal } : Number.isFinite(f?.attrVal ?? f?.originMod) ? { mod: f.attrVal ?? f.originMod } : {}), cause: chipCause(ctx, src) }, cfg.value ?? null, extra);
   wentTo(ctx, actors);

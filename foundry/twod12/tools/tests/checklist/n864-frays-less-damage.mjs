@@ -18,7 +18,7 @@ for (const [label, then] of [["a Tier 2 after a Tier 1", f2], ["another Tier 1",
 }
 { const o2 = K.actor("Orc Warrior"); await K.put(o2, f2, t); await K.put(o2, f1, t); const n = B.collectLessDamage(o2, [...strike.system.traits]);
   check("a Tier 1 after a Tier 2: 3 less, for the Tier 1's 2 rounds", n.length === 1 && /2 rounds/.test(n[0].effect), n); }
-for (const name of ["Crooked Step", "Stonebind Grit"]) { const Q = await K.mod("rulequery"), k = r => Q.sameKey({ name: `${name} (${r})`, flags: {} });
+for (const name of ["Crooked Step"]) { const Q = await K.mod("rulequery"), k = r => Q.sameKey({ name: `${name} (${r})`, flags: {} });
   check(`${name}'s two lengths are one effect`, k("1 round") === k("2 rounds"), [k("1 round"), k("2 rounds")]); }
 check("never below 0 (bonus.mjs lowerDamage: 3 damage, 5 less, leaves 0)", B.lowerDamage([{ total: 3 }], 5)[0].total === 0);
 check("Exhausted 1 on the NPC: its Speed is 1 lower", orc.system.exhaustedNow === 1 && orc.system.moveSpeed === sp - 1, { exhausted: orc.system.exhaustedNow, before: sp, now: orc.system.moveSpeed });

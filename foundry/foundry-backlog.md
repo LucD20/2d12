@@ -2,9 +2,13 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.1.8**. Tests: `node tools/tests/run.mjs` (697 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.1.9**. Tests: `node tools/tests/run.mjs` (698 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+
+## FOUND IN FIGHT 3'S LOG (2026-12-26, v0.1.7)
+
+- [ ] **One creature used an Encounter Reaction twice on one Action.** Blood Bloom put two goblins Down; each fall asked its own Reactions question, and Goblin Sneak 1 answered both with Goblin Shriek. The book: once per triggering Action, and once an encounter. Likely cause: both questions were open before the first use was spent, and `moment.mjs` checks `blockedWhy` when it offers, not when it resolves. Not reproduced in a test yet.
 
 ## LUCAS'S NOTES AFTER FIGHT 2 (2026-12-26, v0.1.2; built in v0.1.6, but the window)
 
@@ -34,8 +38,10 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
   - [x] **(v0.1.5: `effects.mjs clockRounds`)** **14: moving the clock takes rounds off an Effect** (10 seconds each) outside an encounter.
 - [x] **(v0.1.8: `once.mjs`, `standing.mjs`, `automation.mjs`, `states.mjs`, `moment.mjs`; t742, t743)** **Pack 2, what a rule can do:** first join the five stores of "once"; then 1, 2 (a Feature, worn or held gear gives an Action or a light), 3, 4, 6, 7, 8, 9, 10.
   - [x] **(v0.1.8: `asksEach`, `anyTarget`)** **21: a rule after an Action asks each target by itself**, with a second wording, "if one of the targets is...", asked once for the Action.
-- [ ] **23 (in pack 3): a caster class's magic is written in the class item,** never found by its name (`magic.mjs classMagicPlan`). Lucas: "should be clear and the class-item-sheet should show 'how many paths/school ranks it starts, which are available (usually all), and if it already starts with any by default'". So the sheet has: Path ranks and School ranks at the start; which Paths and Schools it can choose (all, unless it says so); the ones it starts with.
-- [ ] **Pack 3, the editor and the data:** 22; 23 (above); 24 (the `{ }` view of the whole item first); 25 (show Lucas both lists before any word changes). 26 when Feed on Misery is next touched.
+- [ ] **23: a caster class's magic is written in the class item,** never found by its name. Lucas: "should be clear and the class-item-sheet should show 'how many paths/school ranks it starts, which are available (usually all), and if it already starts with any by default'". **Built in v0.1.9:** the data (`system.magic`), the three caster classes, every reader (t744). **Left:** the class sheet's part; a mockup waits for him (`foundry/mockups/class-magic-and-code/`).
+- [x] **(v0.1.9: `inline.mjs chipLength`, `chipDuration`; Create Button writes it; Stonebind Grit is one Effect; t744)** **22:** an `@Effect` chip carries its length.
+- [ ] **24, the `{ }` view of a whole item:** a mockup waits for Lucas (`foundry/mockups/class-magic-and-code/`). **25:** both lists wait for his answer (`foundry/effects-words.md`); no word changes before. 26 when Feed on Misery is next touched.
+- [ ] **Could be one Effect each, with a length on the Tier's chip:** Crooked Step and Frays of Sleep (each "(1 round)" and "(2 rounds)"). They are given by the Version's Effect lists, not a chip in the text, so a list entry would need a length too.
 - [ ] **After the packs: an Effect as a cost** ("spend 3 Fury"; 27, approved). The other proposals of `effects-review.md` need his yes.
 - **5: not built until a card needs it** (Lucas: yes).
 - [ ] **The guide for homebrew:** start from `foundry/effects-recipes.md` (29 recipes; t751 plays each).

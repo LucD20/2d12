@@ -1,0 +1,36 @@
+--- a class's magic (23)
+ok   a homebrew Warlock has a Magic step: 2 Paths, 1 School, 2 spells
+ok   it starts with Veil, and can't give it up
+ok   Fire isn't one it can open
+ok   each opens at rank 1: Veil doesn't go to 2
+ok   Astral and Enchantment open
+ok   the step lists only what it can open
+ok   Quick build opens what its Quick build spells need
+ok   none named: every Path and every School
+ok   one spell for each rank when the class has no Spells section
+ok   a class told to open 3 of the 2 it can: 2
+ok   a Witch Hunter with no magic gets none
+ok   more it always has than its number: the number grows
+ok   Sorcerer: Fire Bloodline: 1/1 fire
+ok   Witch: 1/2 
+ok   Kineticist: 0/0 
+ok   Paladin: null
+ok   Archer: null
+ok   Scoundrel: null
+ok   Weaponmaster: null
+  Quick build: Sorcerer: Fire Bloodline: fire 1; evocation 1 | Witch: astral 1; enchantment 1, thaumaturgy 1
+--- an @Effect chip's length (22)
+ok   "as the Effect says": rounds 1
+ok   "|rounds:2": rounds 2
+ok   "|3": rounds 3
+ok   "|eot": endOfTurn
+ok   "|rounds:eot": endOfTurn
+ok   "|eoe": endOfEncounter
+ok   "|value:2|fading": fading 2
+ok   "|value:2": rounds 1
+ok   "|rounds:0": rounds 1
+ok   "|rounds:stage+2": rounds 2
+ok   Echo adds its round to the chip's length
+ok   a condition's length reads as before
+ok   Create Button writes it
+VERDICT auto-pass (32 ok, 0 failed, 0 for Lucas's eyes)
