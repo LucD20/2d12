@@ -64,4 +64,14 @@ for (const r0 of RULES) for (const t of TERMS) {
   }
 }
 check(`${pairs} pairs: none throws`, pairs > 150 && !loops.length, loops);
+console.log("--- a Resistance that asks about another one (Reviewer B: the guard is by subtype, not by creature)");
+{
+  const c = K.actor("Orc Warrior"), res = (name, subtype, when) => H.put(c, H.effect(name, [rule("stats", { stat: "resistance", subtype, amount: 2, ...(when ? { when } : {}) })], { ends: { duration: { until: "endOfEncounter" } } }), c);
+  K.place(c, 9, 9);
+  const base = D.defenseBonus(c, "ward", new Set()).total;
+  await res("HB Cold Skin", "Co"); await res("HB Fire From Cold", "Fi", ["self:resists:cold"]);
+  await H.put(c, H.effect("HB Ember Ward", [rule("stats", { stat: "defense", defense: "ward", amount: 1, countsAs: "bonus", when: ["self:resists:fire"] })], { ends: { duration: { until: "endOfEncounter" } } }), c);
+  const got = [RQ.resistsOf(c, "cold"), RQ.resistsOf(c, "fire"), D.defenseBonus(c, "ward", new Set()).total - base];
+  check("Resistance Cold gives Resistance Fire, which gives +1 Ward", got.join() === "true,true,1", got);
+}
 done();

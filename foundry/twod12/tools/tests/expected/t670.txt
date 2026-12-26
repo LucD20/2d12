@@ -13,4 +13,6 @@ ok   neither is Bloodied: no penalty
 ok   the origin is Bloodied: -1
 --- every rule and now term the check accepts, read by every reader of it
 ok   198 pairs: none throws
-VERDICT auto-pass (11 ok, 0 failed, 0 for Lucas's eyes)
+--- a Resistance that asks about another one (Reviewer B: the guard is by subtype, not by creature)
+ok   Resistance Cold gives Resistance Fire, which gives +1 Ward
+VERDICT auto-pass (12 ok, 0 failed, 0 for Lucas's eyes)

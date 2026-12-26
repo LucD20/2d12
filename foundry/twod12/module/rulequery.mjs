@@ -211,7 +211,7 @@ const namesOrigin = t => JSON.stringify(t ?? null).includes("origin");
 /** v0.1.FX: a `stats` rule may ask the very fact its reader answers ("+1 Speed while it wears no armor" is read to find the material): the creatures
  *  whose material or Resistances are being read now. Asked again inside, the answer is their armor or their own line only, so it ends: the rules
  *  that ask the fact don't count toward it. */
-const materialBusy = new Set(), resistBusy = new Set();
+const materialBusy = new Set(), resistBusy = new Map();
 /**
  * v0.0.851 (Lucas, 2026-12-18, M2 and M3; book, Chapter 15, Armor Materials; Chapter 14, Natural Armor): the material a creature wears: its worn
  * armor's (PC or NPC), else a `stats` material rule's (Natural Armor: "a creature that wears no armor"), else "none". Read by the fact X:material.
@@ -359,10 +359,11 @@ const RW = { resistance: 1, weakness: 1, immunity: 1 };
 /** v0.0.887 (Ashfall): does the creature have a Resistance or an Immunity of this subtype (its slug: "fire"): its own line or a stats rule. */
 export function resistsOf(actor, slug) {
   for (const m of String(actor?.system?.dmgMods ?? "").matchAll(/\b(?:Resistance|Resist|Immunity|Immune)\s+([A-Za-z]+)/gi)) if (slugOf(m[1]) === slug || toSlug("subtype", m[1]) === slug) return true;
-  if (resistBusy.has(actor)) return false;   // materialBusy
-  resistBusy.add(actor);
+  const busy = resistBusy.get(actor) ?? new Set();
+  if (busy.has(slug)) return false;   // materialBusy: asked again for the same subtype while it is being answered
+  resistBusy.set(actor, busy.add(slug));
   try { return resistRulesFor(actor).some(x => (x.rule.stat === "resistance" || x.rule.stat === "immunity") && toSlug("subtype", x.rule.subtype) === slug); }
-  finally { resistBusy.delete(actor); }
+  finally { busy.delete(slug); if (!busy.size) resistBusy.delete(actor); }
 }
 export function resistRulesFor(actor, src = null) {
   let f = null;
@@ -736,7 +737,9 @@ export function useFactsOf(actor, item, o = {}) {
   const s = item?.system ?? {}, versions = listOf(s.versions), version = o.version ?? (versions.length === 1 ? versions[0] : null);
   const given = (v, own) => (v === undefined ? own : v), num = v => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
   const traits = o.traits ?? (item ? s.traits ?? [] : null), weapon = o.weapon ?? null;
-  const set = new Set([...listOf(traits), ...itemIdMarks(item), ...listOf(weapon?.system?.traits), ...(weapon?.id ? [`__weapon:${weapon.id}`] : [])]);
+  // the use's own set already says its mode ([Melee] or [Ranged], [Projectile], [Firearm]: actions.mjs useTraitsOf): the weapon adds its properties only
+  const own = listOf(weapon?.system?.traits).filter(k => o.traits == null || !(k in (TWOD12.actionTraits ?? {})));
+  const set = new Set([...listOf(traits), ...itemIdMarks(item), ...own, ...(weapon?.id ? [`__weapon:${weapon.id}`] : [])]);
   const facts = (o.roll ? rollFacts : useFacts)(actor, set, {
     ...o, basicKey: o.basicKey || (item?.getFlag?.(F, "basic") ?? item?.flags?.[F]?.basic ?? ""), name: o.name || (item ? actionSlugOf(item) : ""),
     ranks: given(o.ranks, s.ranks ?? ""), ap: num(given(o.ap, version?.ap)), freq: given(o.freq, item ? effectiveFrequency(s) : null), reaction: given(o.reaction, item ? !!s.reaction : null)

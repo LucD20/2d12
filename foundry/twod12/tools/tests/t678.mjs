@@ -87,4 +87,13 @@ for (const [label, action, t, more] of [["the Critical", { traits: ["strike"], n
   check(`${label}: unknown, and its not`, ask(action, t, more) === "unknown" && ask(action, { not: t }, more) === "unknown", [ask(action, t, more), ask(action, { not: t }, more)]);
 check("an Action that uses no weapon: no, and its not holds", ask({ traits: ["spell"], name: "x" }, "weapon:property:light") === "fails" && ask({ traits: ["spell"], name: "x" }, { not: "weapon:property:light" }) === "holds");
 check("the weapon a caller names", ask({ traits: ["strike", "weapon"] }, "weapon:property:light", { weapon: dirk }) === "holds" && ask({ traits: ["strike", "weapon"] }, "weapon:property:light", { weapon: null }) === "fails");
+console.log("--- a thrown melee weapon: the use says its mode, the weapon adds its properties only (Reviewer B: \"a [Melee] Strike\" held on a thrown Dirk)");
+{
+  // what actions.mjs useTraitsOf hands over for a Dirk used [Ranged]
+  const traits = new Set(["strike", "weapon", "ranged"]), at = (m, t) => Q.triggerTest([t], Q.momentFacts(m, { self: wit, user: { actor: kaela, side: "enemy" }, targets: [{ actor: orc, tier: 2, crit: false }], action: { item: cut, traits, ap: 1, weapon: dirk }, weapon: dirk })).answer;
+  for (const m of ["actionUse", "actionRoll"]) {
+    const got = ["action:trait:melee", { not: "action:trait:melee" }, "action:trait:ranged", "weapon:property:light"].map(t => at(m, t));
+    check(`${m}: not [Melee], [Ranged], still a Light weapon`, got.join() === "fails,holds,holds,holds", got);
+  }
+}
 done();

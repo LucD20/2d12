@@ -13,4 +13,7 @@ ok   the AP of an Action with two Versions: unknown, and its not
 ok   the roll's Attribute: unknown, and its not
 ok   an Action that uses no weapon: no, and its not holds
 ok   the weapon a caller names
-VERDICT auto-pass (13 ok, 0 failed, 0 for Lucas's eyes)
+--- a thrown melee weapon: the use says its mode, the weapon adds its properties only (Reviewer B: "a [Melee] Strike" held on a thrown Dirk)
+ok   actionUse: not [Melee], [Ranged], still a Light weapon
+ok   actionRoll: not [Melee], [Ranged], still a Light weapon
+VERDICT auto-pass (15 ok, 0 failed, 0 for Lucas's eyes)
