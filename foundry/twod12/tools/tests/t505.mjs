@@ -81,9 +81,9 @@ check("afterAction [Ranged], 2 AP: the item's traits alone, not", AU.afterUseRul
 console.log("--- 4. Lingering's turn-end damage, read with its test (row 11)");
 const ling = fx("Lingering", [{ ruleType: "atMoment", moment: "turnEnd", does: "damage", dice: "1d6", pool: "B" }]);
 const lingGated = fx("Lingering", [{ ruleType: "atMoment", moment: "turnEnd", does: "damage", dice: "1d6", pool: "B", when: ["self:bloodied"] }]);
-check("a Lingering with no test: on", CR.bleedLive(actor("k5", "Kaela", [ling]), ling));
-check("a Lingering whose test fails: off", !CR.bleedLive(actor("k6", "Kaela", [lingGated]), lingGated));
-check("a Lingering whose test holds: on", CR.bleedLive(actor("k7", "Kaela", [lingGated], { bloodied: true }), lingGated));
+check("a Lingering with no test: on", CR.turnEndDamageOf(actor("k5", "Kaela", [ling]), [ling]).length === 1);
+check("a Lingering whose test fails: off", CR.turnEndDamageOf(actor("k6", "Kaela", [lingGated]), [lingGated]).length === 0);
+check("a Lingering whose test holds: on", CR.turnEndDamageOf(actor("k7", "Kaela", [lingGated], { bloodied: true }), [lingGated]).length === 1);
 
 console.log("--- 5. a rule naming an Action (row 8: Cornered)");
 const cornered = K.ruleHosts().find(h => /Cornered/.test(h.name));

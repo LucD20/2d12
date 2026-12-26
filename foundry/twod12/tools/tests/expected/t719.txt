@@ -1,0 +1,15 @@
+--- its rules (R8)
+ok   two rules: each deals its own, the origin's Power Modifier a number
+ok   its value: 3
+ok   the first only while Bloodied (it isn't), the second always: the second
+ok   ... Bloodied: both
+ok   one that comes to 0 deals nothing
+ok   on a Feature: nothing, as before (Lucas's to decide)
+ok   Shake Off's Tier 2: both halved, then the Effect ends
+ok   it is one Lingering for Shake Off
+ok   the Lingering condition with the damage chosen for it
+--- its origin's DC (R6b)
+ok   the label's DC is the Save's
+ok   ... in Shake Off's words
+ok   a DC written as a number stays
+VERDICT auto-pass (12 ok, 0 failed, 0 for Lucas's eyes)

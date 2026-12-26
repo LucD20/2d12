@@ -117,7 +117,9 @@ function scopeOf({ actor = null, effect = null, origin, value, cause } = {}) {
  */
 export function diceOf(dice, of = {}) {
   const src = String(dice ?? "").trim(), r = diceText(src, scopeOf(of), { marks: true });
-  return r.ok ? r.value : src.includes("@") ? "0" : src;
+  if (!r.ok) return src.includes("@") ? "0" : src;
+  const n = resolve(r.value);   // no dice left in it ("1 + 3"): one number
+  return src && n.ok ? String(n.value) : r.value;
 }
 
 /** Extract normalized rules from an Item's system data (an item without `rules` has none). */

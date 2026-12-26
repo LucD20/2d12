@@ -1,5 +1,5 @@
 import { firstName } from "./util.mjs";   // v0.0.530: Shake Off's result card
-import { rulesOfType, effectRules, effectEnds, itemRules, itemEnds, flagOf, useFactsOf, ruleHolds, shortName } from "./rulequery.mjs";
+import { rulesOfType, effectRules, effectEnds, itemRules, itemEnds, flagOf, useFactsOf, ruleHolds, shortName, effectOriginActor, diceOf } from "./rulequery.mjs";
 import { blockWhy } from "./fxrules.mjs";
 import { whenNames } from "./facts.mjs";
 // Pack 2 (v0.0.606, Effects Unification): pure condition & rule helpers reading canonical `rules[]` and `ends` directly.
@@ -75,13 +75,11 @@ export const attrsToSaveAttr = attrs => {
 };
 const isBleedRule = r => r.ruleType === "atMoment" && r.moment === "turnEnd" && r.does === "damage";
 
-/**
- * v0.0.747 (final-spec 4.6 row 11): is this Lingering's turn-end damage on now? Its `atMoment` rule is read with its test (rulesOfType: its `when`, the
- * Effect on); a Lingering written only as a flag (no rule) is on. None ships a test today, so nothing changes.
- */
-export function bleedLive(actor, e) {
-  const has = effectRules(e).some(r => isBleedRule(r) && String(r.dice ?? "").trim());
-  return !has || rulesOfType(actor, "atMoment").some(x => (x.effect === e || (!!e?.id && x.effect?.id === e.id)) && isBleedRule(x.rule));
+/** v0.1.FX (R6b): the DC of a Save against "its origin's": one number for Shake Off's label and the Save at the turn's end. 11 + the origin's highest
+ *  Modifier, as the turn's end always asked. */
+export function originDc(e, origin = effectOriginActor(e)) {
+  const s = origin?.system ?? {};
+  return 11 + Math.max(Number(s.powerMod ?? s.magicMod) || 0, Number(s.weaponMod) || 0, Number(s.signatureMod) || 0);
 }
 /** The Lingering (turn-end damage moment) of an applied effect, read directly from its canonical `moment` rule + `ends.save`. */
 export function bleedOf(e) {
@@ -96,10 +94,27 @@ export function bleedOf(e) {
     pool: mom?.pool || "",
     sub: mom?.subtype || "",
     attrs: sv ? saveAttrToList(sv.attribute) : ["body", "instinct"],
-    dc: sv && typeof sv.dc === "number" ? (Number(sv.dc) || 13) : 13
+    dc: sv?.dc === "origin" ? originDc(e) : sv && typeof sv.dc === "number" ? (Number(sv.dc) || 13) : 13
   };
   for (const [k, v] of Object.entries(over ?? {})) if (v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && !v.length)) base[k] = v;
   return base;
+}
+
+/**
+ * v0.1.FX (R8): the damage this creature's Effects deal at the end of its turn: [{ effect, b }], one for each turn-end rule that is on now, b as bleedOf
+ * gives it (one Effect stays one Lingering for Shake Off, its Save and "Several Lingerings"). The names in the dice are numbers (diceOf: "@value",
+ * "1d4 + @origin.pow"). What was chosen when it was put on (flags.twod12.bleed) is its first rule's; a Lingering written only as that flag (no rule)
+ * is on. v0.0.747 (final-spec 4.6 row 11): each rule is read with its test (rulesOfType: its `when`, the Effect on).
+ */
+export function turnEndDamageOf(actor, effects) {
+  const written = r => isBleedRule(r) && !!String(r.dice ?? "").trim(), on = rulesOfType(actor, "atMoment").filter(x => written(x.rule)), out = [];
+  for (const e of effects ?? []) {
+    const b = bleedOf(e), first = effectRules(e).findIndex(written);
+    if (!b) continue;
+    const list = first < 0 ? [b] : on.filter(x => x.effect === e || (!!e?.id && x.effect?.id === e.id)).map(x => (x.index === first ? b : { ...b, dmg: x.rule.dice, pool: x.rule.pool || "", sub: x.rule.subtype || "" }));
+    out.push(...list.map(one => ({ effect: e, b: { ...one, dmg: diceOf(one.dmg, { actor, effect: e }) } })));
+  }
+  return out;
 }
 
 /** v0.1.FX: what Shake Off is written for among these Effects: `lings` [{ b (bleedOf), id }], the Lingerings; `others` [name], an Effect whose Ends is a
