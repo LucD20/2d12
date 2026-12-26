@@ -202,6 +202,7 @@ export function registerSocket() {
     if (data?.type === "clearMark") return (await import("./marks.mjs")).clearMarkAsGM(data);   // v0.0.534: a mark removed from the carrier's "Marked by"
     if (data?.type === "easeCondition") { const a = await fromUuid(data.actorUuid), act = a?.documentName === "Actor" ? a : a?.actor; if (act) await (await import("./helpally.mjs")).easeAll(act, String(data.cond), Number(data.tier) || 0); return; }   // v0.1.0: Rouse on an ally its user doesn't own
     if (data?.type === "deleteEffect") { const a = await fromUuid(data.actorUuid); const act = a?.documentName === "Actor" ? a : a?.actor; const e = act?.effects?.get?.(data.effectId); if (e) await e.delete(); return; }
+    if (data?.type === "deleteRegion") { const r = await fromUuid(data.regionUuid); if (r?.getFlag?.("twod12", "zone")?.ends?.someoneEndsIt) await r.delete(); return; }   // v0.1.FX: "End it" on a Zone (areafx.mjs), from a player who may not delete a Region
     if (data?.type === "applyBoon") { const a = await fromUuid(data.actorUuid); if (a) await applyBoonEffect(a, data.cfg, data.origin); return; }
     if (data?.type === "applyCondition") { const a = await fromUuid(data.actorUuid); if (a) await applyCondition(data.cond, [a], data.dur, data.origin); return; }
     if (data?.type === "markSpent") { const a = await fromUuid(data.actorUuid); const act = a?.documentName === "Actor" ? a : a?.actor; if (act) await (await import("./automation.mjs")).markSpent(act, data.keys); return; }   // v0.0.323

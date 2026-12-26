@@ -1,0 +1,12 @@
+--- 1. the Zone goes, then the AP
+ok   the GM, with the creature selected: {"left":2,"there":false,"order":["gone","AP"],"asked":[]}
+ok   a player Foundry lets delete it: {"left":2,"there":false,"order":["gone","AP"],"asked":[]}
+ok   a player it doesn't: the GM's client is asked: {"left":2,"there":false,"order":["gone","AP"],"asked":["deleteRegion"]}
+--- 2. it can't go: no AP is spent
+ok   no GM is connected: {"left":3,"there":true,"order":[],"asked":[]}
+ok   the player is told: "Lab Fog is still there: only the GM can remove it (ask the GM). No AP spent."
+ok   a GM is, and doesn't answer in 5 seconds: {"left":3,"there":true,"order":[],"asked":["deleteRegion"]}
+ok   0 AP left: it stays: [0,true,"Durgan (level 1) has 0 AP: ending it costs 1."]
+--- 3. the GM's client answers only for a Zone that says somebody can end it
+ok   a Zone with no 'End it': true
+all ok
