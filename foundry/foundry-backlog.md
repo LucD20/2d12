@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.1.15**. Tests: `node tools/tests/run.mjs` (700 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.1.15**. Tests: `node tools/tests/run.mjs` (701 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -47,7 +47,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - **No Gates editor on the class sheet** (Lucas, 2026-12-26): "Paths only" in the Magic part is enough. Groups that also give cards are edited in `{ }`; an editor only when a second class needs it.
 - [ ] 26 when Feed on Misery is next touched.
 - [ ] **Could be one Effect each, with a length on the Tier's chip:** Crooked Step and Frays of Sleep (each "(1 round)" and "(2 rounds)"). They are given by the Version's Effect lists, not a chip in the text, so a list entry would need a length too.
-- [x] **(v0.1.15: `price.mjs`; t754)** **27, an Effect as a cost** ("2 AP · 3 Fury"): one Effect and a fixed amount for each Version. "Spend any number" isn't built. The other proposals of `effects-review.md` need his yes.
+- [x] **(v0.1.15: `price.mjs`; t755)** **27, an Effect as a cost** ("2 AP · 3 Fury"): one Effect and a fixed amount for each Version. "Spend any number" isn't built. The other proposals of `effects-review.md` need his yes.
 - **5: not built until a card needs it** (Lucas: yes).
 - [ ] **The guide for homebrew:** start from `foundry/effects-recipes.md` (34 recipes; t751 plays each).
 

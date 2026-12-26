@@ -1,0 +1,22 @@
+# The path alarm on every push (2026-12-26): a push that changes only book/ or archive/ starts no release, so nothing else checks it.
+name: Check the paths
+
+on:
+  push:
+    branches: [main, "pack-*", "claude/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  paths:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Every path that would break without an error
+        run: node tools/check-paths.mjs .
