@@ -6,6 +6,7 @@
 //   - the three-answer test (holds, fails, unknown) with its miss (the term, its class, its words), over a FactSet built by one point.
 import { TWOD12 } from "./config.mjs";
 import { BASIC_ACTIONS } from "./basic-data.mjs";
+import { numberWords } from "./formula.mjs";
 
 /* ------------------------------------------------------------------ slugs */
 /** The slug of a name: lowercase, every run of other characters one "-" ("Two-handed" -> "two-handed", "Break Free" -> "break-free"). */
@@ -94,7 +95,7 @@ const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 const who = s => ({ self: "they", target: "the target", user: "the creature", origin: "its origin" }[s] ?? s);
 /** v0.0.863: a Guard comparison's words ("against a target with Guard", "while they have 3 Guard or more"). */
 function guardW(X, op, n, yes) {
-  const amt = op === "atLeast" && Number(n) === 1 ? "Guard" : `${n} Guard${op === "atLeast" ? " or more" : op === "atMost" ? " or less" : ""}`;
+  const amt = op === "atLeast" && Number(n) === 1 ? "Guard" : `${/[a-z]/i.test(n) ? `Guard of ${n}` : `${n} Guard`}${op === "atLeast" ? " or more" : op === "atMost" ? " or less" : ""}`;
   const none = op === "atLeast" && Number(n) === 1 ? "no Guard" : `not ${amt}`;
   const what = yes ? amt : none;
   return X === "target" ? `against a target with ${what}` : `while ${who(X)} ${X === "self" ? "have" : "has"} ${what}`;
@@ -549,10 +550,10 @@ export function termWords(t, neg = false, names = null) {
   if (Array.isArray(t.or)) return neg ? j(t.or.map(x => termWords(x, true, names)), "and") : j(t.or.map(x => termWords(x, false, names)), "or");
   if (Array.isArray(t.and)) return neg ? j(t.and.map(x => termWords(x, true, names)), "or") : j(t.and.map(x => termWords(x, false, names)), "and");
   for (const op of NUM_OPS) if (Array.isArray(t[op])) {
-    const f = parseFact(t[op][0]), w = f?.family?.words;
+    const f = parseFact(t[op][0]), w = f?.family?.words, n = numberWords(t[op][1]);
     // v0.0.772: a valued Condition compared (Dazed 1): its words and the number ("that would give them Dazed 1")
-    if (w && f.family.numeric && f.family.type !== "number") return `${(neg ? w.not : w.clause)(f.value, names)} ${op === "atLeast" ? `${t[op][1]} or more` : op === "atMost" ? `${t[op][1]} or less` : t[op][1]}`;
-    return w ? (neg ? w.not : w.clause)(op, t[op][1], names) : `${t[op][0]} ${op} ${t[op][1]}`;
+    if (w && f.family.numeric && f.family.type !== "number") return `${(neg ? w.not : w.clause)(f.value, names)} ${op === "atLeast" ? `${n} or more` : op === "atMost" ? `${n} or less` : n}`;
+    return w ? (neg ? w.not : w.clause)(op, n, names) : `${t[op][0]} ${op} ${n}`;
   }
   return "";
 }
@@ -563,7 +564,7 @@ export function termWords(t, neg = false, names = null) {
 export function whyWords(t, names = null) {
   const bare = s => String(s).replace(/^(while|unless|once|after) /, "").replace(/^whose /, "its ");
   if (t && typeof t === "object" && t.not !== undefined) return bare(termWords(t.not, false, names));
-  if (t && typeof t === "object") for (const op of NUM_OPS) if (Array.isArray(t[op]) && t[op][0] === "self:escalation") return `their Escalation is ${op === "atLeast" ? "under" : op === "atMost" ? "over" : "not"} ${t[op][1]}`;
+  if (t && typeof t === "object") for (const op of NUM_OPS) if (Array.isArray(t[op]) && t[op][0] === "self:escalation") return `their Escalation is ${op === "atLeast" ? "under" : op === "atMost" ? "over" : "not"} ${numberWords(t[op][1])}`;
   if (t && typeof t === "object" && Array.isArray(t.or)) return bare(termWords(t, true, names)).replace(/ and (while|unless) /g, " and ");
   return bare(termWords(t, true, names));
 }

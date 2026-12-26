@@ -1,0 +1,29 @@
+ok   the creature is ready
+--- 9 Guard against a formula
+ok   its Level, 4: on
+ok   its not: off
+ok   its Level, 12: off
+ok   its not: on
+ok   the Effect's value, 5: on
+ok   the Effect's value, 10: off
+ok   body + 1: on
+ok   body + 9: as the number says
+ok   a plain number, as before
+ok   on a Feature
+ok   the target's Guard, 3, against their Level, 4: off, then on at level 3
+--- a formula that can't be read closes the rule, its not too
+ok   @self.pwo
+ok   level +
+--- the sheet's numbers
+ok   a Feature's stat rule is counted as the test says
+--- the words
+{"atLeast":["self:guard","level"]}: while they have Guard of their Level or more | while they have not Guard of their Level or more | they have not Guard of their Level or more
+{"atLeast":["self:guard","body + 1"]}: while they have Guard of their Body + 1 or more | while they have not Guard of their Body + 1 or more | they have not Guard of their Body + 1 or more
+{"atLeast":["self:guard","@value"]}: while they have Guard of the value or more | while they have not Guard of the value or more | they have not Guard of the value or more
+{"atLeast":["self:guard",3]}: while they have 3 Guard or more | while they have not 3 Guard or more | they have not 3 Guard or more
+{"atLeast":["self:guard",1]}: while they have Guard | while they have no Guard | they have no Guard
+{"atMost":["target:guard","@self.pow"]}: against a target with Guard of its Power Modifier or less | against a target with not Guard of its Power Modifier or less | against a target with not Guard of its Power Modifier or less
+{"atLeast":["self:escalation","stage"]}: while their Escalation is their Stage or more | unless their Escalation is their Stage or more | their Escalation is under their Stage
+{"atLeast":["self:condition:dazed","@value"]}: while they're Dazed the value or more | while they aren't Dazed the value or more | they aren't Dazed the value or more
+Their Rolls: ⟦o:1 Boon⟧, while they have Guard of their Level or more.
+VERDICT auto-pass (15 ok, 0 failed, 0 for Lucas's eyes)

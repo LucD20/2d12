@@ -855,6 +855,8 @@ export function hostFacts(facts, e, rule = null) {
     aim: aimUuid ? { uuid: aimUuid } : null
   }, { rel: { "self:sees:origin": () => (self?.actor ? seesOrigin(self.actor, e) : null),
     "self:outpaced:aim": () => { const a = aimUuid ? effectOriginActor({ origin: aimUuid }) : null; return self?.actor && a && outpacedFn ? outpacedFn(self.actor, a) : null; } } });   // v0.0.879 (E10)
+  // v0.1.FX (H13): a number test against a formula ("their Guard is at least their level", "@value") is counted for the bearer and this Effect; one that can't be read stays unknown
+  out.formula = facts.formula ?? (raw => (self?.actor ? numberOf(raw, { actor: self.actor, effect: e.passive ? null : e, fallback: null }) : null));
   cache.set(key, out);
   return out;
 }

@@ -9,7 +9,7 @@ import { areaWords, lineCost } from "./linearea.mjs";
 import { bbAmount, bbTag, BB_NAMES } from "./calc.mjs";   // v0.0.780: the name after the amount ("1 Bane (Pressure)")
 import { SUBS as SUB_INK } from "./chatcards.mjs";
 import { SENSE_NEEDS } from "./senseneeds.mjs";
-import { REFERENCES, resolve, diceText, valuesOf } from "./formula.mjs";
+import { resolve, diceText, valuesOf, formulaWords } from "./formula.mjs";
 import { toSlug, slugOf, FactSet, testWhen, causeOf, parseFact, slugLabel, termWords as factWords, whyWords, termIssues, termSubjects, REGISTRY } from "./facts.mjs";
 
 const T = () => TWOD12;
@@ -263,12 +263,7 @@ export function grantedValue(rIn, now = 0) {
 }
 
 /* ------------------------------------------------------------------ formulas (v0.0.739: read by formula.mjs, the one resolver) */
-const REF_NAMES = { pow: "Power Modifier", wpn: "Arms Modifier", sig: "Signature Modifier", body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct", stage: "Stage" };
-const refWord = k => REF_NAMES[k] ?? (REFERENCES[k] ? REFERENCES[k].label.replace(/\s*\(.*\)\s*$/, "") : k);
-const CAUSE_WORDS = { tier: "Tier", ap: "AP spent" };
-/** "@origin.pow + 2" -> "the origin's Power Modifier + 2" (sentences); @self.k "its ...", @value "the value", @cause.tier "the Tier". */
-export const formulaWords = t => String(t ?? "").replace(/@(origin|target)\.(\w+)/g, (m, w, k) => `the ${w}'s ${refWord(k)}`).replace(/@self\.(\w+)/g, (m, k) => `its ${refWord(k)}`)
-  .replace(/@value\b/g, "the value").replace(/@cause\.(\w+)/g, (m, k) => `the ${CAUSE_WORDS[k] ?? k}`).replace(/\*/g, "×").replace(/\//g, "÷");
+export { formulaWords };   // v0.1.FX: in formula.mjs, so the words of a term (facts.mjs) read it too
 /**
  * Check and evaluate a formula. vals: { origin: { pow, ... }, target: { ... }, self?, value?, cause? }. dice: true keeps dice ("1d6 + 3" after the refs
  * are numbers). Returns { ok, value (a number, or the text with numbers when dice), error }. An invalid formula counts as 0. (formula.mjs resolve / diceText)

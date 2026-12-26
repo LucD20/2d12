@@ -150,3 +150,14 @@ export function diceText(text, scope = {}) {
   if (!/^[\d\s+\-*/().d!]*$/i.test(norm.replace(/floor|ceil/g, "")) || /d\s*d/i.test(norm) || /(?<!\d)!/.test(norm)) return { ok: false, value: "0", error: "not a damage formula" };
   return { ok: true, value: norm.replace(/\s+/g, " "), error: "" };
 }
+
+/* ------------------------------------------------------------------ a formula in words (v0.1.FX: moved from fxrules.mjs) */
+const REF_NAMES = { pow: "Power Modifier", wpn: "Arms Modifier", sig: "Signature Modifier", body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct", stage: "Stage" };
+const refWord = k => REF_NAMES[k] ?? (REFERENCES[k] ? REFERENCES[k].label.replace(/\s*\(.*\)\s*$/, "") : k);
+const CAUSE_WORDS = { tier: "Tier", ap: "AP spent" };
+/** "@origin.pow + 2" -> "the origin's Power Modifier + 2" (sentences); @self.k "its ...", @value "the value", @cause.tier "the Tier". */
+export const formulaWords = t => String(t ?? "").replace(/@(origin|target)\.(\w+)/g, (m, w, k) => `the ${w}'s ${refWord(k)}`).replace(/@self\.(\w+)/g, (m, k) => `its ${refWord(k)}`)
+  .replace(/@value\b/g, "the value").replace(/@cause\.(\w+)/g, (m, k) => `the ${CAUSE_WORDS[k] ?? k}`).replace(/\*/g, "×").replace(/\//g, "÷");
+const BARE_RE = new RegExp(`(?<![.@\\w])(${NAME_KEYS.join("|")})\\b`, "g");
+/** v0.1.FX (H13): the number a term compares with, in words: 3 as it is, "body + 1" as "their Body + 1" (a bare name is the bearer's). */
+export const numberWords = n => (typeof n === "number" ? n : formulaWords(String(n ?? "").replace(BARE_RE, (m, k) => `their ${refWord(k)}`)));
