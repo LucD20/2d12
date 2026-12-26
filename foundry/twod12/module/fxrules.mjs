@@ -9,8 +9,8 @@ import { areaWords, lineCost } from "./linearea.mjs";
 import { bbAmount, bbTag, BB_NAMES } from "./calc.mjs";   // v0.0.780: the name after the amount ("1 Bane (Pressure)")
 import { SUBS as SUB_INK } from "./chatcards.mjs";
 import { SENSE_NEEDS } from "./senseneeds.mjs";
-import { resolve, diceText, valuesOf, formulaWords } from "./formula.mjs";
-import { toSlug, slugOf, FactSet, testWhen, causeOf, parseFact, slugLabel, termWords as factWords, whyWords, termIssues, termSubjects, REGISTRY } from "./facts.mjs";
+import { resolve, diceText, valuesOf, formulaWords, formulaIssue, diceIssue, cantRead } from "./formula.mjs";
+import { toSlug, slugOf, FactSet, testWhen, causeOf, parseFact, slugTable, slugLabel, termWords as factWords, whyWords, termIssues, termSubjects, REGISTRY } from "./facts.mjs";
 
 const T = () => TWOD12;
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.trunc(Number(n)) || 0));
@@ -369,7 +369,7 @@ const NORMALIZE = {
     part(x, "ignores", i => {
       const o = Object.fromEntries(IGNORES.map(k => [k, !!i[k]]));
       o.rangeBanes = oneOf(i.rangeBanes, ["one", "all"], "");
-      o.conditions = [...new Set((i.conditions ?? []).map(s => String(s).trim().toLowerCase()).filter(Boolean))];
+      o.conditions = [...new Set((Array.isArray(i.conditions) ? i.conditions : []).map(s => String(s).trim().toLowerCase()).filter(Boolean))];
       return o;
     });
     flag(x, "raisesOwnCover"); flag(x, "flanksWithAnyAlly");
@@ -395,7 +395,7 @@ const NORMALIZE = {
     flag(x, "timesValue");
     if (x.minimum !== undefined) { if (x.minimum === "" || x.minimum === null) delete x.minimum; else x.minimum = clamp(x.minimum, 0, 30); }
     if (["resistance", "weakness", "immunity"].includes(x.stat)) x.subtype = subOk(x.subtype); else if (x.subtype !== undefined && !subOk(x.subtype)) delete x.subtype;
-    if (x.stat === "attributes") x.attributes = [...new Set((x.attributes ?? []).filter(a => a in (T().attributes ?? {})))];
+    if (x.stat === "attributes") x.attributes = [...new Set((Array.isArray(x.attributes) ? x.attributes : []).filter(a => a in (T().attributes ?? {})))];
     if (x.stat === "frequencyUses") x.frequency = x.frequency === "encounter" ? "encounter" : "round";
     if (x.alliesWithin !== undefined) { const n = clamp(x.alliesWithin, 0, 99); if (n) x.alliesWithin = n; else delete x.alliesWithin; }
   },
@@ -1810,10 +1810,63 @@ function whenProblems(when, points, { host = "effect", known = null, where = "" 
     if (bad.length) { out.push(`${at}${bad[0]}`); continue; }
     for (const pt of points) { const b = termIssues(t, { point: pt }); if (b.length) { out.push(`${at}split this rule: ${b[0].replace(/^"(.+)" can't be read here.*$/, `"$1" can't be read ${POINT_WORDS[pt] ?? `at ${pt}`}`)}`); break; } }
     if (host !== "effect" && host !== "zone" && [...termSubjects(t)].some(s => HOST_SUBJECTS.includes(s))) out.push(`${at}${JSON.stringify(t)} names its origin, its cause or its aim: a ${host} has none`);
+    for (const f of factsIn(t)) { const s = valOf(f), tb = parseFact(f)?.family?.values === "condition" ? slugTable("condition") : null; if (tb?.size && s && s !== "any" && !tb.toKey.has(s)) out.push(`warning: ${at}nothing answers to "${s}" (${f})${known?.effect?.has(s) ? `: a Condition you made is read as ${f.replace(":condition:", ":effect:")}` : ""}`); }   // v0.1.FX (H12)
     if (known) for (const f of factsIn(t)) { const fam = famOf(f), k = OPEN_KNOWN[fam]; if (k && known[k] && !known[k].has(valOf(f))) out.push(`warning: ${at}nothing answers to "${valOf(f)}" (${f})`); }
   }
   // v0.0.771 (P1, C5): a Save can carry its Action (Shake Off's Save is `action:name:shake-off`), so roll:save beside an action term is no issue
   return out;
+}
+/* v0.1.FX (Effects review C3, H12): the values. A normalizer drops what it doesn't know and puts the first valid value in the place of a wrong one, so a
+   typo did something else without a word. What was written is compared with what is read; a key left out, or one with nothing in it, is never an issue. */
+const blank = v => v === undefined || v === null || v === false || v === "" || v === 0 || v === "none" || (Array.isArray(v) ? !v.length : isObj(v) && !Object.keys(v).length);
+const NEVER_STORED = { drawn: true, exclusiveGroupMax: 1, masteryCount: 1 };   // written as the default, dropped as it is
+const OWN_CHECK = ["id", "when", "ignoresDrawbacks"];
+const COMMA_LISTS = ["gains", "loses", "options"];
+const written = v => (typeof v === "string" ? `"${v}"` : JSON.stringify(v));
+const readsAs = (v, n) => { const f = x => String(x).toLowerCase().replace(/\s+/g, "").replace(/(sq\.?|squares?)$/, ""); return f(v) === f(n) || (v === true && !!n) || (n === true && !!v); };
+/** A subtype written by its name: its key ("Fire" is "Fi"). */
+const keyNamed = (k, v) => { const [key] = ["subtype", "damageSubtype"].includes(k) ? Object.entries(T().subtypes ?? {}).find(([a, l]) => a && String(l).toLowerCase() === String(v).trim().toLowerCase()) ?? [] : []; return key ? `: write "${key}"` : ""; };
+/** What was written (w) and isn't read (n: the same, normalized): the issues, each with the place it is in ("extraDamage 2: ..."). */
+function writtenIssues(w, n, at = "", skip = []) {
+  const out = [], pre = at ? `${at}: ` : "";
+  for (const [k, v] of Object.entries(w)) {
+    const r = isObj(n) ? n[k] : undefined;
+    if (OWN_CHECK.includes(k) || skip.includes(k) || blank(v) && !(v === 0 && typeof r === "number")) continue;
+    if (r === undefined) { if (NEVER_STORED[k] !== v && !(k === "amount" && w.how === "halfLevel")) out.push(`${pre}"${k}"${isObj(v) || Array.isArray(v) ? "" : `: ${written(v)}`} isn't read here${keyNamed(k, v)}`); }
+    else if (Array.isArray(r)) {
+      if (Array.isArray(v) && v.some(isObj)) v.forEach((x, i) => { if (r[i] === undefined) out.push(`${pre}only the first ${r.length} of "${k}" are read`); else if (isObj(x)) out.push(...writtenIssues(x, r[i], `${pre}${k === "inside" ? "row" : k} ${i + 1}`)); });
+      else if (!Array.isArray(v) && !COMMA_LISTS.includes(k)) out.push(`${pre}"${k}" is a list, like [${written(v)}]`);
+      else for (const x of Array.isArray(v) ? v : String(v).split(",").map(s => s.trim()).filter(Boolean)) if (!r.some(y => readsAs(x, y))) out.push(`${pre}"${k}": ${written(x)} isn't a value here`);
+    }
+    else if (isObj(v)) out.push(...(isObj(r) || r === true ? writtenIssues(v, r, `${pre}${k}`) : [`${pre}"${k}" isn't read here`]));
+    else if (isObj(r)) out.push(`${pre}"${k}": ${written(v)} isn't read here${typeof v === "string" && ["effect", "action", "orEffect"].includes(k) ? `: write { "name": ${written(v)} }` : ""}`);
+    else if (!readsAs(v, r)) out.push(`${pre}"${k}": ${written(v)} ${typeof v === "number" && typeof r === "number" ? `is read as ${r}` : `isn't a value here${keyNamed(k, v) || (r === "" ? "" : ` (it is read as ${written(r)})`)}`}`);
+  }
+  return out;
+}
+const isFormula = v => typeof v === "string" && !!v.trim() && !isNum(v);
+const saysWhy = (k, v, why) => (why ? [`"${k}": ${cantRead(v, why)}`] : []);
+const numIssue = (k, v) => (isFormula(v) ? saysWhy(k, v, formulaIssue(v)) : []), dieIssue = (k, v, marks) => (isFormula(v) ? saysWhy(k, v, diceIssue(v, marks)) : []);
+/** The formulas of a rule that can't be read: each counts as 0, or fails the roll. Each is read the way its own reader reads it. */
+function formulaIssues(r) {
+  const out = [], a = r.amount;
+  if (r.ruleType === "stats" && r.stat === "guard" && /d\d/i.test(String(a))) out.push(...dieIssue("amount", a));
+  else if (r.ruleType === "stats" && r.stat === "rally") out.push(...(isFormula(a) ? saysWhy("amount", a, formulaIssue(a.replace(/\s*modifier\b/gi, "").replace(/\[mod\]/gi, "signature"))) : []));   // automation.mjs evalStat
+  else if (["stats", "actionPoints"].includes(r.ruleType)) out.push(...numIssue("amount", a));
+  if (r.ruleType === "aura") out.push(...numIssue("size", r.size));
+  if (r.ruleType === "atMoment" && r.does === "damage") out.push(...dieIssue("dice", r.dice));
+  if (isObj(r.lessDamage)) out.push(...dieIssue("dice", r.lessDamage.dice).map(x => `lessDamage: ${x}`));
+  (Array.isArray(r.extraDamage) ? r.extraDamage : []).forEach((d, i) => out.push(...dieIssue("dice", d?.dice, r.whoseRolls === "againstThem" ? ["mod"] : ["mod", "boons", "d"]).map(x => `extraDamage ${i + 1}: ${x}`)));   // bonus.mjs: the marks each side fills
+  return out;
+}
+/** The issues of the rows of an Aura or a Zone. label(i): how a row is named. */
+function rowIssues(inside, ctx, label) {
+  return (Array.isArray(inside) ? inside : []).flatMap((row, i) => {
+    const at = label(i), pre = at ? `${at}: ` : "";
+    if (!isObj(row)) return [`${pre}a row is an object`];
+    const dice = ["heals", "gainsGuard"].includes(row.row) ? dieIssue("amount", row.amount) : (Array.isArray(row.damage) ? row.damage : []).flatMap(d => dieIssue("dice", d?.dice));
+    return [...writtenIssues(row, normRow(structuredClone(row)), at), ...dice.map(x => `${pre}${x}`), ...whenProblems(row.when, ["Z"], { ...ctx, host: "zone", where: at })];
+  });
 }
 /**
  * The issues of a rule, [] when it has none (2.5, 2.6): an unknown type, a missing head, a key its type doesn't have, an invalid term, a term one of
@@ -1833,6 +1886,8 @@ export function ruleIssues(rIn, ctx = {}) {
   if (rIn.ruleType === "stats" && rIn.stat !== "immunity" && rIn.stat !== "frequencyUses" && rIn.stat !== "attributes" && rIn.stat !== "material" && rIn.stat !== "coverGiven" && rIn.amount === undefined) out.push("its amount isn't written");
   const allowed = new Set(["id", "ruleType", "when", ...heads, ...Object.keys(t.parts), ...Object.keys(t.keys)]);
   for (const k of Object.keys(rIn)) if (!allowed.has(k)) out.push(`"${k}" isn't a key of ${rIn.ruleType}`);
+  out.push(...writtenIssues(rIn, normRule(rIn), "", ["inside", ...Object.keys(rIn).filter(k => !allowed.has(k))]), ...formulaIssues(rIn));   // v0.1.FX (C3, H12)
+  if (rIn.ruleType === "senses" && !blank(rIn.givesSense?.needs) && !(rIn.givesSense.needs in SENSE_NEEDS)) out.push(`givesSense: "needs": ${written(rIn.givesSense.needs)} isn't a value here (${Object.keys(SENSE_NEEDS).join(", ")}): it perceives nothing`);
   if (Array.isArray(rIn.when) && !rIn.when.length) out.push("an empty when is never stored");
   if (rIn.ruleType === "limits" && rIn.ignoresDrawbacks !== undefined) {   // v0.0.772 (P2, X1)
     if (!Array.isArray(rIn.ignoresDrawbacks) || !rIn.ignoresDrawbacks.length) out.push("its ignoresDrawbacks isn't a list of drawbacks");
@@ -1843,34 +1898,48 @@ export function ruleIssues(rIn, ctx = {}) {
   if (rIn.ruleType === "atMoment" && OWN_MOMENTS.includes(rIn.moment) && !(Array.isArray(rIn.when) && (rIn.when.includes("user:is:self") || (rIn.moment === "damage" && rIn.when.includes("target:is:self"))))) out.push(`at ${rIn.moment} its when says whose: "user:is:self" (the bearer's own; at damage, "target:is:self": the damage it takes)`);   // v0.0.887
   const pts = [...new Set(rulePoints(rIn).map(x => x.point).filter(Boolean))];
   out.push(...whenProblems(rIn.when, pts, ctx));
-  if (rIn.ruleType === "aura") for (const [i, row] of (Array.isArray(rIn.inside) ? rIn.inside : []).entries()) out.push(...whenProblems(row?.when, ["Z"], { ...ctx, host: "zone", where: `row ${i + 1}` }));
+  if (rIn.ruleType === "aura") out.push(...rowIssues(rIn.inside, ctx, i => `row ${i + 1}`));
   return out;
 }
-/** The issues of an item's Ends (the endings that hold a `when`: theyUseAction at U2, theyRoll at R2), of its Zone's rows, and of its rules. */
-export function itemIssues(sys, ctx = {}) {
-  const out = [];
-  (Array.isArray(sys?.rules) ? sys.rules : []).forEach((r, i) => { for (const x of ruleIssues(r, ctx)) out.push(`rule ${i + 1}: ${x}`); });
+/**
+ * The issues of a whole item, each with the place it is about: [{ at, text }]. at: "rule:0" (its place in rules[]), "trigger", "chain", "area" (an
+ * Area's `when`), "heldDamage", "disruptsMove", "heldEffects", "ends" or "ends:theyRoll" (one ending), "again" (if it's applied again), "zone" or
+ * "zone:2" (one row). v0.1.FX: the sheet shows each where it is (fxsheet.mjs, fxreaction.mjs); itemIssues says them as text.
+ */
+export function itemIssueList(sys, ctx = {}) {
+  const out = [], add = (at, list) => { for (const text of list) out.push({ at, text }); };
+  (Array.isArray(sys?.rules) ? sys.rules : []).forEach((r, i) => add(`rule:${i}`, ruleIssues(r, ctx)));
   // v0.0.771 (stage 7b): a Reaction's trigger ({ moment, when }), who it is used on, what it does to the damage it holds
   if (isObj(sys?.trigger) && Object.keys(sys.trigger).length) {
-    for (const x of triggerIssues(sys.trigger, { kind: sys.reactionKind === "interrupt" ? "interrupt" : "trigger", host: ctx.host ?? "action", known: ctx.known ?? null })) out.push(`trigger: ${x}`);
+    add("trigger", triggerIssues(sys.trigger, { kind: sys.reactionKind === "interrupt" ? "interrupt" : "trigger", host: ctx.host ?? "action", known: ctx.known ?? null }));
     // v0.0.887: a trigger on an Action that is no Reaction is a Feature that goes off by itself (moment.mjs isAutoFeature), after the event
-    if (!(sys.reaction || sys.reactionUse) && sys.reactionKind === "interrupt") out.push("trigger: a Feature that goes off by itself comes after the event: it can't be an Interrupt");
-    if (sys.reactsTo !== undefined && !REACTS_TO[sys.reactsTo]) out.push(`trigger: "${sys.reactsTo}" isn't a reactsTo`);
+    if (!(sys.reaction || sys.reactionUse) && sys.reactionKind === "interrupt") add("trigger", ["a Feature that goes off by itself comes after the event: it can't be an Interrupt"]);
+    if (sys.reactsTo !== undefined && !REACTS_TO[sys.reactsTo]) add("trigger", [`"${sys.reactsTo}" isn't a reactsTo`]);
   }
-  for (const x of chainIssues(sys, { host: ctx.host ?? "action" })) out.push(`chain: ${x}`);   // v0.0.783 ([Chain])
-  for (const x of areaWhenIssues(sys, { host: ctx.host ?? "action" })) out.push(`area: ${x}`);   // v0.0.891 (Censer Smoke)
-  if (sys?.heldDamage && !HELD_DAMAGE[sys.heldDamage]) out.push(`heldDamage: "${sys.heldDamage}" isn't one`);
+  add("chain", chainIssues(sys, { host: ctx.host ?? "action" }));   // v0.0.783 ([Chain])
+  add("area", areaWhenIssues(sys, { host: ctx.host ?? "action" }));   // v0.0.891 (Censer Smoke)
+  if (sys?.heldDamage && !HELD_DAMAGE[sys.heldDamage]) add("heldDamage", [`"${sys.heldDamage}" isn't one`]);
   if (sys?.disruptsMove) {   // v0.0.899 (Not One Step)
-    if (!DISRUPTS_MOVE[sys.disruptsMove]) out.push(`disruptsMove: "${sys.disruptsMove}" isn't one`);
-    else if (!(sys.reaction || sys.reactionUse) || !["movement", "entering"].includes(sys.trigger?.moment)) out.push("disruptsMove: only a Reaction at a movement (movement or entering) ends one");
+    if (!DISRUPTS_MOVE[sys.disruptsMove]) add("disruptsMove", [`"${sys.disruptsMove}" isn't one`]);
+    else if (!(sys.reaction || sys.reactionUse) || !["movement", "entering"].includes(sys.trigger?.moment)) add("disruptsMove", ["only a Reaction at a movement (movement or entering) ends one"]);
   }
-  if (sys?.heldEffects && !HELD_EFFECTS[sys.heldEffects]) out.push(`heldEffects: "${sys.heldEffects}" isn't one`);
-  const e = sys?.ends ?? {};
-  if (isObj(e.theyUseAction)) out.push(...whenProblems(e.theyUseAction.when, ["U2"], { ...ctx, where: "ending theyUseAction" }));
-  if (isObj(e.theyRoll)) out.push(...whenProblems(e.theyRoll.when, ["R2"], { ...ctx, where: "ending theyRoll" }));
-  for (const [i, row] of (Array.isArray(sys?.zone?.inside) ? sys.zone.inside : []).entries()) out.push(...whenProblems(row?.when, ["Z"], { ...ctx, host: "zone", where: `zone row ${i + 1}` }));
+  if (sys?.heldEffects && !HELD_EFFECTS[sys.heldEffects]) add("heldEffects", [`"${sys.heldEffects}" isn't one`]);
+  const e = isObj(sys?.ends) ? sys.ends : {}, en = normEnds(e);
+  for (const [k, v] of Object.entries(e)) add(`ends:${k}`, isObj(v) && en[k] ? writtenIssues(v, en[k]) : writtenIssues({ [k]: v }, en));   // v0.1.FX (C3)
+  if (isObj(e.theyUseAction)) add("ends:theyUseAction", whenProblems(e.theyUseAction.when, ["U2"], ctx));
+  if (isObj(e.theyRoll)) add("ends:theyRoll", whenProblems(e.theyRoll.when, ["R2"], ctx));
+  if (isObj(sys?.ifAppliedAgain)) add("again", writtenIssues(sys.ifAppliedAgain, normIfAppliedAgain(sys.ifAppliedAgain)));
+  if (isObj(sys?.zone)) {
+    add("zone", [...writtenIssues(sys.zone, normZone(sys.zone), "", ["inside"]), ...numIssue("size", sys.zone.size)]);
+    (Array.isArray(sys.zone.inside) ? sys.zone.inside : []).forEach((row, i) => add(`zone:${i}`, rowIssues([row], ctx, () => "")));
+  }
   return out;
 }
+/** The same as text, each issue after the place it is about ("rule 2: ...", "ending theyRoll: ...", "zone row 1: ..."). */
+export const itemIssues = (sys, ctx = {}) => itemIssueList(sys, ctx).map(({ at, text }) => {
+  const [k, n] = at.split(":");
+  return `${n === undefined ? (k === "again" ? "if it's applied again" : k) : k === "ends" ? `ending ${n}` : `${k === "rule" ? "rule" : "zone row"} ${Number(n) + 1}`}: ${text}`;
+});
 
 /* ------------------------------------------------------------------ the hover card */
 /** A rule that does nothing yet (a new one): left out of the hover card. */

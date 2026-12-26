@@ -12,7 +12,11 @@ ok   a plain number, as before
 ok   on a Feature
 ok   the target's Guard, 3, against their Level, 4: off, then on at level 3
 --- a formula that can't be read closes the rule, its not too
+ISSUES {"atLeast":["self:guard","@self.pwo"]} ["rule 1: \"@self.pwo\" can't be read (unknown name pwo)"]
+ISSUES {"not":{"atLeast":["self:guard","@self.pwo"]}} ["rule 1: \"@self.pwo\" can't be read (unknown name pwo)"]
 ok   @self.pwo
+ISSUES {"atLeast":["self:guard","level +"]} ["rule 1: \"level +\" can't be read"]
+ISSUES {"not":{"atLeast":["self:guard","level +"]}} ["rule 1: \"level +\" can't be read"]
 ok   level +
 --- the sheet's numbers
 ok   a Feature's stat rule is counted as the test says

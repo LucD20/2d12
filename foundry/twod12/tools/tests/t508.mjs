@@ -13,8 +13,8 @@ show("split: blocksActions alone", { ruleType: "limits", blocksActions: true, wh
 show("split: passesThroughCreatures alone", { ruleType: "limits", passesThroughCreatures: true });
 show("both, with a standing term only", { ruleType: "limits", blocksActions: true, passesThroughCreatures: true, when: ["self:bloodied"] });
 console.log("--- a roll rule: boonsAndBanes when the roll is built (R1), extraDamage when it is resolved (R2)");
-show("both, with a Tier term", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, extraDamage: [{ dice: "1d4", pool: "vigor" }], when: [{ equals: ["action:tier", 3] }] });
-show("both, with a trait term", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, extraDamage: [{ dice: "1d4", pool: "vigor" }], when: ["action:trait:strike"] });
+show("both, with a Tier term", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, extraDamage: [{ dice: "1d4", pool: "B" }], when: [{ equals: ["action:tier", 3] }] });
+show("both, with a trait term", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, extraDamage: [{ dice: "1d4", pool: "B" }], when: ["action:trait:strike"] });
 console.log("--- a stat: the sheet's number never counts a roll term; a Defense against one roll does");
 show("speed with a roll term", { ruleType: "stats", stat: "speed", amount: 1, countsAs: "increase", when: ["action:trait:strike"] });
 show("a Defense with a roller term", { ruleType: "stats", stat: "defense", defense: "armor", amount: 1, countsAs: "bonus", when: ["user:tag:profane"] });

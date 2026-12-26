@@ -6,7 +6,7 @@
 //   - the three-answer test (holds, fails, unknown) with its miss (the term, its class, its words), over a FactSet built by one point.
 import { TWOD12 } from "./config.mjs";
 import { BASIC_ACTIONS } from "./basic-data.mjs";
-import { numberWords } from "./formula.mjs";
+import { numberWords, formulaIssue, cantRead } from "./formula.mjs";
 
 /* ------------------------------------------------------------------ slugs */
 /** The slug of a name: lowercase, every run of other characters one "-" ("Two-handed" -> "two-handed", "Break Free" -> "break-free"). */
@@ -330,6 +330,7 @@ export function termIssues(t, { point = "", depth = 0, inOr = false } = {}) {
     const f = parseFact(v[0]);
     if (f.family?.numeric && k === "atLeast" && Number(v[1]) === 1) return [`{ atLeast: ["${v[0]}", 1] } is refused: write the flag`];
     if (typeof v[1] === "number" ? !Number.isFinite(v[1]) : typeof v[1] !== "string" || !v[1].trim()) return [`${k}: the second value is a number or a formula`];
+    if (typeof v[1] === "string") { const why = cantRead(v[1], formulaIssue(v[1])); if (why) return [why]; }   // v0.1.FX (H13): it answered "unknown", with no word why
     return [];
   }
   return [`"${k}" isn't a term (a fact, not, or, and, atLeast, atMost, equals)`];

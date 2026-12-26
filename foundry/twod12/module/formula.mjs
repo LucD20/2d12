@@ -151,6 +151,24 @@ export function diceText(text, scope = {}) {
   return { ok: true, value: norm.replace(/\s+/g, " "), error: "" };
 }
 
+/* ------------------------------------------------------------------ is it written right? (v0.1.FX: C3, H12; fxrules.mjs ruleIssues, facts.mjs termIssues) */
+const ANY = Object.fromEntries(NAME_KEYS.map((k, i) => [k, 3 + i])), ANY_SCOPE = { self: ANY, origin: ANY, target: ANY, value: 2, cause: { tier: 2, ap: 2 }, has: () => true };
+/** What is wrong with a formula's writing ("unknown name pwo"), "" when it reads: every name has a value here, so only the writing is judged. */
+export function formulaIssue(text) {
+  const r = resolve(text, ANY_SCOPE, { missing: "fail" });
+  return r.ok || r.error === "not a number" ? "" : r.error;
+}
+/** The words of a formula that can't be read: `"2 +" can't be read`, `"@self.pwo" can't be read (unknown name pwo)`; "" when why is "". */
+export const cantRead = (text, why) => (why ? `"${text}" can't be read${/doesn't read as/.test(why) ? "" : ` (${why})`}` : "");
+/** The same for damage dice. marks: what its reader fills in first ("mod" [Mod], "boons" [Boons], "d" [D]; bonus.mjs), and the names with a value there. */
+export function diceIssue(text, marks = []) {
+  let s = String(text ?? "");
+  for (const m of marks) s = m === "d" ? s.replace(/\d*\s*\[d\]/gi, "1d6") : s.replace(new RegExp(`\\[${m}\\]`, "gi"), "2");
+  if (marks.length) s = s.replace(/@value\b|@cause\.(?:tier|ap)\b/gi, "2");
+  const r = diceText(s, ANY_SCOPE);
+  return r.ok ? formulaIssue(r.value.replace(/(?:\d+|(\)))?\s*d\s*\d+!?/gi, (m, p) => (p ? ")" : "2"))) : r.error;
+}
+
 /* ------------------------------------------------------------------ a formula in words (v0.1.FX: moved from fxrules.mjs) */
 const REF_NAMES = { pow: "Power Modifier", wpn: "Arms Modifier", sig: "Signature Modifier", body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct", stage: "Stage" };
 const refWord = k => REF_NAMES[k] ?? (REFERENCES[k] ? REFERENCES[k].label.replace(/\s*\(.*\)\s*$/, "") : k);
