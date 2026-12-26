@@ -265,20 +265,20 @@ export async function giveFromRule(rule, fx, to, origin, { renew = false, over =
 /* ------------------------------------------------------------------ v0.0.187: an Effect each turn */
 /** v0.0.750 (stage 5): does a rule ask for an Escalation (a passive's rung: passives.mjs adds the term when it reads it)? */
 export const escalationRung = r => Math.max(0, ...(r?.when ?? []).map(t => (Array.isArray(t?.atLeast) && t.atLeast[0] === "self:escalation" ? Number(t.atLeast[1]) || 0 : 0)));
-const turnStartEffectUuids = (actor, { gatedOnly = false } = {}) => {
-  const out = [];
-  for (const { rule: r } of rulesOfType(actor, "atMoment")) {
-    if (r.moment !== "turnStart" || r.does !== "givesEffect" || !r.effect?.uuid) continue;
-    if (gatedOnly && !(escalationRung(r) > 0)) continue;
-    out.push(r.effect.uuid);
+/** The creature's rules that give an Effect when its turn starts, or when an encounter does. */
+const startRules = (actor, moment) => momentRules(actor, moment, "givesEffect", momentFacts(moment, { self: actor, user: { actor } }));
+/** Gives the creature the Effect of each of those rules, its duration started again (giveFromRule). Returns the uuids of what it gave. */
+async function giveAtStart(actor, rules, { origin = {}, extra = {} } = {}) {
+  const { originInfo } = await import("./effects.mjs"), given = [];
+  for (const { rule } of rules) {
+    const fx = await fromUuid(rule.effect.uuid);
+    if (fx?.type !== "effect") continue;
+    await giveFromRule(rule, fx, actor, { ...originInfo(actor.uuid), ...origin }, { renew: true, extra });
+    given.push(rule.effect.uuid);
   }
-  for (const { rule: r } of rulesOfType(actor, "grants")) {
-    if (!r.effect?.uuid || r.moment !== "turnStart") continue;
-    if (gatedOnly && !(escalationRung(r) > 0)) continue;
-    out.push(r.effect.uuid);
-  }
-  return out;
-};
+  return given;
+}
+const TURN_START = { origin: { escalation: true }, extra: { turnStart: true } };
 
 /**
  * The start of a creature's turn (the active GM): each "Effect each turn" setting of its Features, Talents and effects that works now
@@ -291,16 +291,7 @@ const turnStartEffectUuids = (actor, { gatedOnly = false } = {}) => {
 export async function applyTurnStartEffects(actor) { return oneAtATime(actor, () => turnStartEffects(actor)); }
 async function turnStartEffects(actor) {
   if (!actor) return 0;
-  const { createEffect, originInfo } = await import("./effects.mjs");
-  let n = 0;
-  const given = [];
-  for (const fxUuid of turnStartEffectUuids(actor)) {
-    const item = await fromUuid(fxUuid);
-    if (item?.type !== "effect") continue;
-    await createEffect(actor, item, { ...originInfo(actor.uuid), escalation: true }, null, { turnStart: true });
-    given.push(fxUuid);
-    n++;
-  }
+  const given = await giveAtStart(actor, startRules(actor, "turnStart"), TURN_START);
   // v0.0.194: when each was given (the Escalation block reads it: given this turn-cycle and gone = "Used"; still there = "Ready").
   const c = globalThis.game?.combat;
   if (given.length && c?.started && actor.isOwner) {
@@ -308,7 +299,7 @@ async function turnStartEffects(actor) {
     for (const u of given) at[tsKey(u)] = [c.round, c.turn];
     await actor.setFlag(F, "tsGiven", at);
   }
-  return n;
+  return given.length;
 }
 /**
  * v0.0.249 (Lucas): a rung Passive's effect comes as soon as the Escalation reaches its rung, not only at the start of the creature's turn:
@@ -317,35 +308,14 @@ async function turnStartEffects(actor) {
 export async function applyReachedEffects(actor) { return oneAtATime(actor, () => reachedEffects(actor)); }
 async function reachedEffects(actor) {
   if (!actor || !globalThis.game?.combat?.started) return 0;
-  const { createEffect, originInfo } = await import("./effects.mjs");
-  const has = u => actor.effects.some(x => x.getFlag(F, "effectUuid") === u);
+  const lacks = u => !actor.effects.some(x => x.getFlag(F, "effectUuid") === u), rules = startRules(actor, "turnStart").filter(x => escalationRung(x.rule) > 0);
   let n = 0;
-  for (const fxUuid of turnStartEffectUuids(actor, { gatedOnly: true })) {
-    if (has(fxUuid)) continue;
-    const item = await fromUuid(fxUuid);
-    if (item?.type !== "effect") continue;
-    await createEffect(actor, item, { ...originInfo(actor.uuid), escalation: true }, null, { turnStart: true });
-    n++;
-  }
+  for (const x of rules) if (lacks(x.rule.effect.uuid)) n += (await giveAtStart(actor, [x], TURN_START)).length;   // one at a time: two rules may give one Effect
   return n;
 }
 export const tsKey = uuid => String(uuid).replace(/\./g, "_");
 /** v0.0.323 (PACK EFFECT-SHEET): "Grants: an Effect, at the start of each encounter": given when the encounter starts (the active GM). */
-export async function applyEncounterStartEffects(actor) {
-  if (!actor) return 0;
-  const { createEffect, originInfo } = await import("./effects.mjs");
-  const uuids = [];
-  for (const { rule: r } of rulesOfType(actor, "atMoment")) if (r.moment === "encounterStart" && r.does === "givesEffect" && r.effect?.uuid) uuids.push(r.effect.uuid);
-  for (const { rule: r } of rulesOfType(actor, "grants")) if (r.effect?.uuid && r.moment === "encounterStart") uuids.push(r.effect.uuid);
-  let n = 0;
-  for (const fxUuid of uuids) {
-    const item = await fromUuid(fxUuid);
-    if (item?.type !== "effect") continue;
-    await createEffect(actor, item, originInfo(actor.uuid));
-    n++;
-  }
-  return n;
-}
+export async function applyEncounterStartEffects(actor) { return actor ? (await giveAtStart(actor, startRules(actor, "encounterStart"))).length : 0; }
 /* ------------------------------------------------------------------ v0.0.612: "After it uses an Action" (Sorcerer S31) */
 /** Pure: was a "once a turn" rule already answered in the turn in progress? at: what the actor's flag afterOnce holds for the rule. */
 export const afterOnceBlocked = (at, turnKey) => !!turnKey && at === turnKey;

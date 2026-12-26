@@ -694,6 +694,8 @@ const actScope = (r, lower = false) => {
   return sc;
 };
 /** A moment's trigger in words. g: the rule's `when` groups (whenGroups), whose damage, Tag and distance terms the trigger says. */
+/** The value an `atMoment` rule gives, after its Effect's name. */
+const valueWords = ev => (!ev ? "" : `${ev.how === "raiseBy" ? `, its value raised by ${ev.amount}` : ev.how === "halfLevel" ? " (half its level, rounded up)" : ev.amount > 1 ? ` ${ev.amount}` : ""}${ev.max > 0 ? ` (at most ${ev.max})` : ""}`);
 const MOMENT_TRIG = (r, g = whenGroups(whenOf(r))) => {
   const d = momentTerms(r);
   return {
@@ -1498,7 +1500,7 @@ export const TYPES = {
   },
   atMoment: {
     heads: ["moment", "does"],
-    parts: { dice: p("", "condrules automation"), pool: p("", "condrules automation"), subtype: p("", "condrules automation"), effect: p("", "automation triggers"), effectValue: p("", "blood"), message: p("", "automation") },
+    parts: { dice: p("", "condrules automation"), pool: p("", "condrules automation"), subtype: p("", "condrules automation"), effect: p("", "automation triggers"), effectValue: p("", "automation blood"), message: p("", "automation") },
     keys: { oncePer: "automation", givesTo: "automation", against: "automation" },
     point: r => MOMENT_POINT[r.moment] ?? "T",
     pairs: MOMENT_PAIRS,
@@ -1507,18 +1509,14 @@ export const TYPES = {
       let act = "";
       if (r.does === "damage") { const pl = r.pool || "B"; act = `takes ⟦d:${POOL(pl)}:${formulaWords(r.dice)}${r.pool ? ` [${POOL(pl)}]` : ""}⟧${r.subtype ? ` ⟦s:${r.subtype}⟧` : ""} damage`; }
       else if (r.does === "givesEffect") {
-        act = `${r.givesTo === "target" || (r.moment === "damage" && !whenOf(r).includes("target:is:self")) ? "that creature" : "it"} gains ⟦a:${refName(r.effect, ctx, "an Effect")}⟧${r.against ? " against that target" : ""}${r.moment === "actionRoll" && r.oncePer ? `, once ${r.oncePer === "turn" ? "a turn" : "an encounter"}` : ""}`;
-        if (r.moment === "actionUse" && ev) {
-          if (ev.how === "raiseBy") act += `, its value raised by ${ev.amount}`; else if (ev.amount > 1) act += ` ${ev.amount}`;
-          if (ev.max > 0) act += ` (at most ${ev.max})`;
-        }
+        act = `${r.givesTo === "target" || (r.moment === "damage" && !whenOf(r).includes("target:is:self")) ? "that creature" : "it"} gains ⟦a:${refName(r.effect, ctx, "an Effect")}⟧${valueWords(ev)}${r.against ? " against that target" : ""}${r.moment === "actionRoll" && r.oncePer ? `, once ${r.oncePer === "turn" ? "a turn" : "an encounter"}` : ""}`;
       } else if (r.does === "postsMessage") act = `posts “${r.message?.text || "…"}” to ${r.message?.to === "everyone" ? "everyone" : "its owners and the GM"}`;
       else if (r.does === "raisesEscalation") act = "once an encounter, its Escalation rises by 1";
       else if (r.does === "copiesApplied") act = "it gains the same, for as long";   // v0.0.879 (E10)
       return `${trig}${gc}: ${act}${esc0}.`;
     },
     label(r, ctx) {
-      const ev = r.effectValue, up = r.moment === "actionUse" && r.does === "givesEffect" && ev ? (ev.how === "raiseBy" ? ` +${ev.amount}` : ev.amount > 1 ? ` ${ev.amount}` : "") : "";
+      const ev = r.effectValue, up = r.does === "givesEffect" && ev ? (ev.how === "raiseBy" ? ` +${ev.amount}` : ev.amount > 1 ? ` ${ev.amount}` : "") : "";
       const act = r.does === "damage" ? `${r.dice ?? ""}${r.subtype ? ` ${SUB(r.subtype)}` : ""}` : r.does === "givesEffect" ? `${refName(r.effect, ctx, "(empty)")}${up}` : r.does === "raisesEscalation" ? "Escalation +1" : r.does === "copiesApplied" ? "the same" : "Message";
       return `${momentTerms(r).label || (MOMENT_LABEL[r.moment] ?? r.moment)}: ${act}`;
     },
@@ -1528,7 +1526,7 @@ export const TYPES = {
   grants: {
     heads: ["effect", "action"],
     parts: { effect: p("", "automation rulequery effects"), action: p("", "automation rulequery") },
-    keys: { effectValue: "effects", moment: "automation triggers", actionAs: "automation rulequery", useCount: "rulequery", apCost: "automation rulequery", boonsAndBanes: "rulequery", distinctTargets: "rulequery", askOnHud: "rulequery", withCauseWeapon: "rulequery", damageSubtype: "rulequery", asReaction: "automation", tierRiders: "rulequery", message: "automation" },
+    keys: { effectValue: "effects automation", moment: "automation triggers", actionAs: "automation rulequery", useCount: "rulequery", apCost: "automation rulequery", boonsAndBanes: "rulequery", distinctTargets: "rulequery", askOnHud: "rulequery", withCauseWeapon: "rulequery", damageSubtype: "rulequery", asReaction: "automation", tierRiders: "rulequery", message: "automation" },
     point: r => (r.moment ? MOMENT_POINT[r.moment] : "S"),
     sentence(r, ctx, { esc0, gc }) {
       const isAct = !!r.action, x = r.action ?? r.effect ?? {}, name = refName(x, ctx, "") || (x.uuid ? (isAct ? "an Action" : "an Effect") : "");
@@ -1555,7 +1553,7 @@ export const TYPES = {
         if (r.moment === "damage") { const d = momentTerms(r); s = `When it deals ${d.pool ? `⟦d:${POOL(d.pool)}:[${POOL(d.pool)}]⟧ ` : ""}${d.sub ? `⟦s:${d.sub}⟧ ` : ""}damage to ${d.tag ? `a creature with the Tag ${d.tag}` : "a creature"}, that creature gains ${label}`; }
         else if (W) s = `${W}it gains ${label}`;
         else s = `Is ${label}`;
-        if (ev?.how === "raiseBy" && !r.moment) s += " (raising the value it has)";
+        if (ev?.how === "raiseBy" && r.moment !== "damage") s += " (raising the value it has)";
         if (ev?.how === "halfLevel") s += " (half its level, rounded up)";
       }
       if (r.message && r.moment) s += `; posts “${r.message.text || "…"}” to ${r.message.to === "everyone" ? "everyone" : "its owners and the GM"}`;
@@ -1817,8 +1815,8 @@ export function ruleIssues(rIn, ctx = {}) {
   // v0.0.771 (stage 7b): a moment that names who does it is the bearer's own only when the rule says so (no hidden default; its readers run on the bearer's)
   if (rIn.ruleType === "atMoment" && rIn.moment === "actionRoll" && rIn.does === "givesEffect" && !(rIn.when ?? []).includes?.("user:is:self")) out.push('an Effect given at actionRoll is after the bearer\'s own roll: its when says "user:is:self"');
   if (asksWhose(rIn)) out.push(`at ${rIn.moment} its when says whose: "user:is:self" (the bearer's own; at damage, "target:is:self": the damage it takes)`);   // v0.0.887
-  // v0.1.FX (M4): the damaged creature is another's: its Effect is put on with a value, never raised in place (triggers.mjs runDamageTriggers)
-  if (["atMoment", "grants"].includes(rIn.ruleType) && rIn.moment === "damage" && rIn.effectValue?.how === "raiseBy") out.push("at damage nothing raises the value the creature has: its effectValue says raiseTo, not raiseBy");
+  // v0.1.FX (M4): what another creature gains is put on with a value, never raised in place (effects.mjs applyEffects)
+  if (["atMoment", "grants"].includes(rIn.ruleType) && (rIn.moment === "damage" || rIn.givesTo === "target") && rIn.effectValue?.how === "raiseBy") out.push("nothing raises the value another creature has: its effectValue says raiseTo, not raiseBy");
   const pts = [...new Set(rulePoints(rIn).map(x => x.point).filter(Boolean))];
   out.push(...whenProblems(rIn.when, pts, ctx));
   if (rIn.ruleType === "aura") for (const [i, row] of (Array.isArray(rIn.inside) ? rIn.inside : []).entries()) out.push(...whenProblems(row?.when, ["Z"], { ...ctx, host: "zone", where: `row ${i + 1}` }));
