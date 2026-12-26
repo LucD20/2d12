@@ -10,7 +10,15 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 - [x] **(v0.1.3)** **Four agents read the Effects code; two Fable reviewers checked each finding and each change.** What was built: the changelog. The answer on merging, the questions and the known gaps: `foundry/effects-review.md`.
 - [x] **(v0.1.3)** **The rule check knows what each reader can know:** `fxrules.mjs readersOf`, `readersAt`; t738 tries every fact on every reader.
-- [ ] **The questions in `effects-review.md`:** each waits for Lucas. Then the proposals there, in their order.
+- [x] **The questions in `effects-review.md`:** answered by Lucas on 2026-12-26, all but 5 and 23. His words are beside each question; the numbers below are the questions'. Nothing below is built yet.
+- [ ] **Pack 1, what a rule means (the book first: `book/rules-backlog.md`, THE EFFECTS REVIEW'S RULES):** 11, 12, 14, 15, 16, 17, 18, 19, 20.
+  - [ ] **2: gear's rules count only while it is worn or held** (Lucas: "it must be either worn or held (if it is a held item)"). `passives.mjs passiveSources` reads carried gear today, and a gear item has no worn or held field. `effects-recipes.md` has a recipe "On Gear (while carried)" to change.
+  - [ ] **14: moving the clock takes rounds off an Effect** (10 seconds each) outside an encounter; the count in an encounter stays by slots, and the clock's own 10 seconds a round must not count twice.
+- [ ] **Pack 2, what a rule can do:** first join the five stores of "once"; then 1, 2 (a Feature, worn or held gear gives an Action or a light), 3, 4, 6, 7, 8, 9, 10.
+  - [ ] **21: a rule after an Action asks each target by itself**, with a second wording, "if one of the targets is...", asked once for the Action.
+- [ ] **Pack 3, the editor and the data:** 22; 24 (the `{ }` view of the whole item first); 25 (show Lucas both lists before any word changes). 26 when Feed on Misery is next touched.
+- [ ] **After the packs: an Effect as a cost** ("spend 3 Fury"; 27, approved). The other proposals of `effects-review.md` need his yes.
+- [ ] **Waiting on Lucas:** 5 (nothing uses it; advice: not until a card needs it) and 23 (how many Paths, Schools and spells a caster class starts with: from its name today, advice: written in the class item).
 - [ ] **The guide for homebrew:** start from `foundry/effects-recipes.md` (29 recipes; t751 plays each).
 
 ## THE TURN BUTTONS, THE COMPACT REACTIONS, THE VERSION NUMBERS (Lucas, 2026-12-25; v0.0.998 built the mockup; not tried in Foundry)
