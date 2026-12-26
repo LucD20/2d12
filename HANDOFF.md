@@ -43,7 +43,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 | Talents | `book/talents-design.md` | the current cards: `book/cards/talents-playtest.md` |
 | Skills | `book/skills-design.md` | |
 | The look | `foundry/mockups/style-book.md`, `foundry/mockups/style-audit.md` | `foundry/twod12/styles/STYLE-MAP.md` |
-| Playtests | `book/playtests/playtest-NN.md` (2 to 6, 8 to 29) | the screenshots: `book/playtests/playtest-NN/` |
+| Playtests | `book/playtests/playtest-NN.md` (2 to 6, 8 to 29) | the screenshots: beside it |
 | Research outside the project | `book/research/README.md` (the index) | |
 | The numbers and tools | `book/ruler/README.md` | `foundry/twod12/tools/release-check.mjs` |
 

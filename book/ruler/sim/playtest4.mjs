@@ -18,7 +18,7 @@ const WHO = ["Aveline (Paladin, Smite)", "Durgan (Paladin, Lay On Hands)", "Sylw
 const npcs = () => [S.npcOf("elite", "medium", 1, { name: "Ogre Chieftain", speed: 4, drating: "high" }), S.npcOf("standard", "medium", 1, { name: "Orc Warrior" }), S.npcOf("grunt", "medium", 1, { name: "Bandit Thug" }),
   ...[1, 2, 3].map(() => S.npcOf("minion", "medium", 1, { name: "Goblin Sneak", speed: 7, hrating: "low" }))];
 // The table (book/playtests/playtest-4.md).
-const text = fs.readFileSync(BOOK + "playtest-4.md", "utf8");
+const text = fs.readFileSync(BOOK + "playtests/playtest-4.md", "utf8");
 const dealt = Object.fromEntries([...text.matchAll(/^\| (\w+)[^|]*\| (\d+) \|/gm)].map(m => [m[1], Number(m[2])]));
 const TABLE = { dealt: KEY.map(k => dealt[k] ?? 0), ogre: dealt.Ogre ?? 31, goblin: 3, tiers: [0, 0, 0], npcTiers: [0, 0, 0],
   reactions: { Sylwen: 4, Kaela: 2, Aveline: 3, Durgan: 2 }, outByRound4: ["Goblin Sneak (1 of 3)", "Bandit Thug"], pcDown: 0, heals: 2 };
