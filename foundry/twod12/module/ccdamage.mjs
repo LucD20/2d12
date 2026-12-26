@@ -226,7 +226,7 @@ const POOLS = [{ id: "B", label: "Vigor first" }, { id: "M", label: "Resolve fir
 
 /* ---- Apply, Undo, Full / Half / Double ---- */
 /** Apply one row with a factor; ask = false: a row with a choice is skipped (Apply all). Returns true when it was applied. */
-async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "", gate = null } = {}) {
+async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "", gate = null, landed: all = null } = {}) {
   const r = s.rows[i], g = s.groups[r?.g];
   if (!r || !g || (r.applied && !rerun)) return false;
   const actor = actorOf(r.uuid);
@@ -273,7 +273,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "
   // the Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks): a Minion's ticks by this row's Tier (a Save card's: its own Save, turned over; Tier 0:
   // damage with no Tier, a zone's, a Lingering's), once for this Action (its card: srcId)
   const tick = { tier: Number(r.tier) || 0, save: !!s.save, action: s.srcId || "" };
-  if (a.B + a.M > 0) await D.applyToActor(actor, buckets, { announce: false, from: { uuid: s.originUuid ?? "", strike: !!s.strike, tier: Number(r.tier) || 0, traits: [...(s.traits ?? [])], direct: !s.indirect, msgId, name: s.name ?? "", ig }, guardFirst, ignoresGuard: ig, report, comps, factor, nl: !!s.nl, tick, crit: !!r.crit, gate: wait });   // pack TALENTS-PT: the components (a split, share.mjs)
+  if (a.B + a.M > 0) await D.applyToActor(actor, buckets, { announce: false, from: { uuid: s.originUuid ?? "", strike: !!s.strike, tier: Number(r.tier) || 0, traits: [...(s.traits ?? [])], direct: !s.indirect, msgId, name: s.name ?? "", ig }, guardFirst, ignoresGuard: ig, report, comps, factor, nl: !!s.nl, tick, crit: !!r.crit, gate: wait, landed: all });   // pack TALENTS-PT: the components (a split, share.mjs)
   else if (wait) await wait(null);   // no damage: its Effects still land in the card's order
   const took = { B: buckets.B.l + buckets.B.n, M: buckets.M.l + buckets.M.n, ...(Number.isFinite(buckets.ticks) ? { ticks: buckets.ticks } : {}) };
   const bd = (Number(undo["system.damage.bodyLethal"]) || 0) + (Number(undo["system.damage.bodyNonlethal"]) || 0) + took.B, md = (Number(undo["system.damage.mindLethal"]) || 0) + (Number(undo["system.damage.mindNonlethal"]) || 0) + took.M;
@@ -357,11 +357,13 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "
 /** v0.0.995: several rows of one card applied: their damage waits together, so a Reaction to it is asked once, for whichever creature its user picks
  *  (together.mjs). Returns the rows applied, in the card's order. */
 export async function applyRows(s, keys, msgId = "") {
-  const { landTogether, groupsOnce } = await import("./together.mjs"), { damageMoments } = await import("./moment.mjs"), done = [];
-  for (const g of groupsOnce(keys, k => s.rows[k]?.uuid)) {
-    const ok = await landTogether(g.map(k => gate => applyRow(s, k, 1, { ask: false, msgId, gate })), damageMoments);
-    done.push(...g.filter((k, n) => ok[n]));
-  }
+  const { landTogether, groupsOnce } = await import("./together.mjs"), { damageMoments, landedMoments } = await import("./moment.mjs"), done = [], landed = [];
+  try {
+    for (const g of groupsOnce(keys, k => s.rows[k]?.uuid)) {
+      const ok = await landTogether(g.map(k => gate => applyRow(s, k, 1, { ask: false, msgId, gate, landed })), damageMoments);
+      done.push(...g.filter((k, n) => ok[n]));
+    }
+  } finally { if (landed.length) landedMoments(landed); }   // v0.1.9 (book, Chapter 2, At its moment): the Triggers, once all of it has landed
   return done.sort((a, b) => a - b);
 }
 /** The "After the damage" chain, once, for the rows just applied whose damage landed (s.lines on any landed Tier, gated by stateLinesFor; s.after on any landed

@@ -8,7 +8,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 ## FOUND IN FIGHT 3'S LOG (2026-12-26, v0.1.7)
 
-- [ ] **One creature used an Encounter Reaction twice on one Action.** Blood Bloom put two goblins Down; each fall asked its own Reactions question, and Goblin Sneak 1 answered both with Goblin Shriek. The book: once per triggering Action, and once an encounter. Likely cause: both questions were open before the first use was spent, and `moment.mjs` checks `blockedWhy` when it offers, not when it resolves. Not reproduced in a test yet.
+- [x] **(v0.1.9)** **One creature used an Encounter Reaction twice on one Action** (Goblin Shriek, on Blood Bloom). Each of the two falls opened its own window, and every goblin read "Goblin Sneak". Now one window opens for all the damage of an Action, once it has landed; creatures of the same name are numbered as in the Encounter Report; a Reaction already spent, or a second one to the same Action, is refused and costs no AP. Test: n1022-one-fall-window.
 
 ## LUCAS'S NOTES AFTER FIGHT 2 (2026-12-26, v0.1.2; built in v0.1.6, but the window)
 

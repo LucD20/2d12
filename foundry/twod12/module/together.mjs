@@ -41,13 +41,32 @@ export function choicesOf(rows, struck = []) {
   const by = new Map();
   for (const r of rows) { if (!by.has(r.key)) by.set(r.key, []); by.get(r.key).push(r); }
   return [...by.values()].map(list => {
-    const ok = [...list].sort((a, b) => a.at - b.at), first = ok[0];
+    const ok = [...list].sort((a, b) => a.at - b.at).filter((r, k, l) => l.findIndex(x => x.at === r.at) === k), first = ok[0];   // v0.1.9: a creature once (its damage and its fall are two events)
     const no = first.choice ? struck.filter(s => s.key === first.key && !ok.some(o => o.at === s.at)) : [];
     if (!first.choice || ok.length + no.length < 2) return first;
     return { ...first, among: [...ok, ...no].sort((a, b) => a.at - b.at) };
   });
 }
 /** Pure: what waits on one of the creatures: "15 → 8, Bloodied" (halved), "15", or why it can't be picked. o: { why, held, after, state }. */
-export const waitText = o => (o?.why ? String(o.why) : `${o?.held ?? 0}${Number.isFinite(o?.after) ? ` \u2192 ${o.after}` : ""}${o?.state ? `, ${o.state}` : ""}`);
+export const waitText = o => (o?.why ? String(o.why) : Number.isFinite(o?.took) ? `took ${o.took}${o.state ? `, ${o.state}` : ""}` : `${o?.held ?? 0}${Number.isFinite(o?.after) ? ` \u2192 ${o.after}` : ""}${o?.state ? `, ${o.state}` : ""}`);
 /** Pure: "Durgan and Kaela", "Durgan, Kaela and Sylwen". */
 export const listNames = names => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
+/** Pure (v0.1.9): what damage did: "A and B go Down", "A goes Down, C takes 5 damage"; with more than four, a count. list: [{ name, dealt, down }]. */
+export function landedWords(list) {
+  const down = list.filter(x => x.down), up = list.filter(x => !x.down), who = l => (l.length > 4 ? `${l.length} creatures` : listNames(l.map(x => x.name)));
+  const took = up.length > 4 ? [`${up.length} creatures take damage`] : up.map(x => `${x.name} takes <b>${x.dealt}</b>`);
+  return [down.length ? `${who(down)} go${down.length > 1 ? "" : "es"} Down` : "", ...took].filter(Boolean).join(", ") + (up.length && up.length <= 4 ? " damage" : "");
+}
+/** Pure (v0.1.9): a moment's key, a part for each creature it is about ("down:<uuid> down:<uuid>"). */
+export const keyParts = key => String(key ?? "").split(" ").filter(Boolean);
+/** v0.0.418 (Lucas, playtest 5: two "Goblin Sneak" rows): creatures of the same name are numbered (1, 2...) in the combat's order. */
+// v0.0.472 (Lucas, checklist v0.0.471, log-allies: "Goblin Sneak: 2 / 1"; "Sylwen (Elf Archer, Quick Shots)"): names as the log writes them: the
+// sheet's parenthesis dropped, and numbered by the combat's creatures (two Goblin Sneaks in the fight: "Goblin Sneak 2" even when only one dealt damage)
+export const baseName = n => String(n ?? "").replace(/\s*\([^()]*\)\s*$/, "").replace(/\s+\d+$/, "").trim();
+export function fightNumbers(combat) {
+  const turns = combat?.turns ?? [...(combat?.combatants ?? [])];
+  const count = new Map(); for (const t of turns) { const b = baseName(t.token?.name ?? t.name); if (b) count.set(b, (count.get(b) ?? 0) + 1); }
+  const seen = new Map(), numbered = new Map();
+  for (const t of turns) { const b = baseName(t.token?.name ?? t.name); if (!b || (count.get(b) ?? 0) < 2) continue; const n = (seen.get(b) ?? 0) + 1; seen.set(b, n); for (const k of [t.actor?.uuid, t.actorId, t.tokenId, t.token?.actor?.uuid].filter(Boolean)) numbered.set(k, `${b} ${n}`); }
+  return numbered;
+}

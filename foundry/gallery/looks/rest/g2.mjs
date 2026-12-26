@@ -17,6 +17,8 @@ const run = { v: 2, id: "s3", host: "gm", resolving: true, base: { kind: "move",
 const kid = { v: 2, id: "k1", host: "p1", hold: true, parent: { id: "s3", row: 1, host: "gm" }, base: { kind: "damage", face: { name: "Durgan" }, target: { name: "Orc Warrior" }, held: 8 }, rows: [R(0, "Orc Warrior", "Iron Hide", { kind: "interrupt", answerer: "gm", img: IMG.orc, disp: -1 })] };
 const panel = (ms, gm = true) => `<div id="twod12-stack" class="mk-stack">${SP.stackPanelHtml(ms, { userId: gm ? "gm" : "p9", isGM: gm, now })}</div>`;
 surface("stack-open", "Reaction stack, open: one Reaction to answer (Use / Pass), one used, one passed; the damage is held and the clock runs", panel([{ st: open, msgId: "m1" }]));
+const falls = { ...open, id: "falls", hold: false, base: { ...open.base, kind: "landed", label: "Damage", held: 0, targets: [1, 2, 3].map(n => ({ name: `Goblin Sneak ${n}`, ini: "GS", img: "", disp: -1, uuid: "", dealt: 8, down: n < 3 })) }, rows: open.rows.map((r, k) => ({ ...r, state: "wait", name: `Goblin Sneak ${k + 4}`, itemName: "Goblin Shriek" })) };
+surface("stack-falls", "Reaction stack, one Area on three creatures: two went Down (v0.1.9)", panel([{ st: falls, msgId: "m9" }]));
 surface("stack-set", "Reaction stack, everyone answered: the order numbered, the GM's grips, Begin; the clock paused", panel([{ st: set, msgId: "m2" }]));
 surface("stack-run", "Reaction stack, resolving: the first resolved, the second running with an Interrupt under it, the third next", panel([{ st: run, msgId: "m3" }, { st: kid, msgId: "k" }]));
 surface("stack-pl", "Reaction stack, another player's view of the open one (no buttons)", panel([{ st: open, msgId: "m1" }], false));

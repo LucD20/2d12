@@ -246,6 +246,13 @@ Expect: A small window asks "How do you do it?": Look or gesture, Voice or noise
 Do: Give the other orc Deafened and use Demoralize on it.
 Expect: No question; the roll window says Visual.
 
+### n1023-one-window-look · v0.1.9 · One Reactions window when several creatures fall
+Setup: A fight with **Kaela (level 1)** and four **Goblin Sneak**, two of them next to each other and 1 tick from Down.
+Do: Put both Down with one Blood Bloom.
+Expect: One Reactions window names both and asks each other goblin once, by its number. An arrow goes to each fallen goblin.
+Do: Hover each row of the window.
+Expect: The goblin with that number lights up on the map.
+
 ### n1015-ogre-line · v0.1.6 · The Ogre's moves and its Line
 Setup: The **Ogre Chieftain** on open floor between pews; **Tobin (level 1)** beside its upper row, **Sylwen (level 1)** 3 squares away in its lower row.
 Do: Use Crack the Ground and aim at Sylwen, then press E or click Start on the bar.

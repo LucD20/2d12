@@ -511,6 +511,25 @@
      "rev": 1
     },
     {
+     "id": "n1023-one-window-look",
+     "v": "v0.1.9",
+     "title": "One Reactions window when several creatures fall",
+     "setup": "A fight with **Kaela (level 1)** and four **Goblin Sneak**, two of them next to each other and 1 tick from Down.",
+     "steps": [
+      {
+       "do": "Put both Down with one Blood Bloom.",
+       "expect": "One Reactions window names both and asks each other goblin once, by its number. An arrow goes to each fallen goblin."
+      },
+      {
+       "do": "Hover each row of the window.",
+       "expect": "The goblin with that number lights up on the map."
+      }
+     ],
+     "do": "A fight with **Kaela (level 1)** and four **Goblin Sneak**, two of them next to each other and 1 tick from Down. Put both Down with one Blood Bloom. Hover each row of the window.",
+     "expect": "One Reactions window names both and asks each other goblin once, by its number. An arrow goes to each fallen goblin. The goblin with that number lights up on the map.",
+     "rev": 1
+    },
+    {
      "id": "n1015-ogre-line",
      "v": "v0.1.6",
      "title": "The Ogre's moves and its Line",

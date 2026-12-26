@@ -6,6 +6,15 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n1022-one-fall-window · v0.1.9 · One window when several creatures fall
+Setup: A fight with **Kaela (level 1)**, **Durgan (level 1)** and four **Goblin Sneak**, two of them 1 tick from Down.
+Do: Put both Down with one Blood Bloom.
+Expect: One Reactions window, "Goblin Sneak 1 and Goblin Sneak 2 go Down". Each of the two others is asked once, by its number.
+Do: Use Goblin Shriek with one of them.
+Expect: It is used once. The report names both falls.
+Do: Open two moments of one Action at once, and answer both with the same goblin.
+Expect: The second is refused, the chat says why, and no AP is paid.
+
 ### n1004-deafened · v0.1.4 · Deafened, [Auditory] and [Visual]
 Setup: **Kaela (level 1)**, **Tirza (level 1)** and an **Orc Warrior** 3 squares away.
 Do: Deafen Kaela, then use Fire Bolt, a Basic Attack and Demoralize on the orc; then Fire Bolt with Subtle (I).
