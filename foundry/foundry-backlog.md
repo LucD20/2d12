@@ -6,6 +6,10 @@ Current version: **v0.1.7**. Tests: `node tools/tests/run.mjs` (695 tests; test 
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## FOUND IN FIGHT 3'S LOG (2026-12-26, v0.1.7)
+
+- [ ] **One creature used an Encounter Reaction twice on one Action.** Blood Bloom put two goblins Down; each fall asked its own Reactions question, and Goblin Sneak 1 answered both with Goblin Shriek. The book: once per triggering Action, and once an encounter. Likely cause: both questions were open before the first use was spent, and `moment.mjs` checks `blockedWhy` when it offers, not when it resolves. Not reproduced in a test yet.
+
 ## LUCAS'S NOTES AFTER FIGHT 2 (2026-12-26, v0.1.2; built in v0.1.6, but the window)
 
 - [x] **(v0.1.6)** **PC sheets showed "Default Theme: Light" again.** The browser kept "every character: light" from an old Save of the sheet's settings window. That choice is dropped, and a Save keeps a theme only when it was picked by hand.

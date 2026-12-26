@@ -14,7 +14,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 ## Waiting on Lucas
 
-- Fights 3 and 4 of `book/ruler/stop-1.md`, on v0.1.7 (fight 2: 16, 77, 46%).
+- Fight 4 of `book/ruler/stop-1.md` (fight 2: 16, 77, 46%; fight 3: 35%).
 - His checklist's 3 runs; rules on a stretch (backlog).
 - The Kineticist's Air Gate: drafts paused until he works on them (`book/cards/kineticist-air-gate.md`).
 - The shared Encounter and Daily uses (Zenith): his open answers (`book/rules-backlog.md`, "SHARED ENCOUNTER AND DAILY USES").
