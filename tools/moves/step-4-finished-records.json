@@ -1,0 +1,41 @@
+{
+ "name": "Restructure, step 4: the finished audits, reviews and records go to archive/",
+ "moves": [
+  [
+   "book/audit-deprecated",
+   "archive/audits/audit-deprecated-2026-12-03"
+  ],
+  [
+   "book/cards/review-2026-11-27",
+   "archive/audits/cards-review-2026-11-27"
+  ],
+  [
+   "book/folk-review.md",
+   "archive/book-drafts/folk-review.md"
+  ],
+  [
+   "book/skills-math.md",
+   "archive/book-drafts/skills-math.md"
+  ],
+  [
+   "docs/ui-redesign",
+   "archive/ui-redesign-2026-11"
+  ],
+  [
+   "token-trim-plan.md",
+   "archive/old-notes/token-trim-plan.md"
+  ],
+  [
+   "dark.png",
+   "archive/mockups/page-v0.0.637-dark.png"
+  ],
+  [
+   "light.png",
+   "archive/mockups/page-v0.0.637-light.png"
+  ]
+ ],
+ "empty": [
+  "^docs/",
+  "^(dark|light)\\.png$"
+ ]
+}
