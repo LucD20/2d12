@@ -172,6 +172,7 @@ export const TYPE_LINES = {
   ],
   senses: [
     L("sight", "sight", "Their sight", { words: r => (r.sight === "cantSee" ? "can't see" : "sees everything as Obscured") }),
+    L("hearing", "hearing", "Their hearing", { seed: () => ({ hearing: "cantHear" }), words: () => "can't hear" }),
     L("perceived", "seen", "How others perceive them", { paths: ["perceivedShift", "perceivedBy", "exceptOrigin"], seed: () => ({ perceivedShift: -1, perceivedBy: "enemies" }), words: r => `${R.AFFECTS[r.perceivedBy] ?? "Enemies"} perceive them 1 step ${r.perceivedShift > 0 ? "better" : "worse"}${r.exceptOrigin ? " (not its origin)" : ""}` }),
     L("light", "light", "Token light", { words: r => `Bright ${r.light.bright}, Dim ${r.light.dim}` }),
     L("givesSense", "sense", "Gives a sense", { words: r => `${r.givesSense.name || "a sense"} ${r.givesSense.range ?? ""}` })

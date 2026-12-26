@@ -25,6 +25,9 @@ His "Proposed" to each unless his words are given. The number is the question's.
 - [x] **A number of targets is a maximum** (Lucas, on dropping "up to" from the cards: "Yes"). "Two creatures" is one or two; an Action that needs all of them says "You must target two creatures". Chapter 1 (Up to), Chapter 2 (Targets), the cards Strafe, Pass Through, Cleaving Arc, Great Sweep, Sweep the Legs. The Ruler reads both spellings.
 - [x] **The Dwarf's Heavy armor line is a feature, Born to the Weight** (Lucas's name; the Flavor is Claude's). Every Dwarf has it beside the feature it chooses. The rule is the same.
 
+- [x] **(book, Chapter 7; Foundry v0.1.7)** **An [Auditory] Action can target a creature you are Hidden or Unsensed to,** if that creature could hear you: the Action is the noise (Lucas: "Yes").
+- [x] **(book, Chapter 2, A movement you can't make; Foundry v0.1.7)** **A Reaction that begins with your own movement can't be used if you can't make it:** Immobilized, or Prone when it is an Evade (Lucas: "Slip away shouldnt trigger if you are prone"). Immobilized is Claude's addition. A Setup's movement stays optional (Snap Shot).
+
 ## LUCAS'S NOTES AFTER THE KAELA FIGHT (2026-12-25; card changes wait until his four fights are in)
 
 - [x] **(the book, Chapter 14; Foundry v0.0.991)** **Blood for Blood** makes a **[Melee]** Basic attack (Lucas: "should be a [melee] basic attack"): the javelin can't answer.

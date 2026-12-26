@@ -217,6 +217,22 @@ Expect: A small round Demoralize sign, struck through, stands on its token.
 Do: Target the other orc instead.
 Expect: No sign on either.
 
+### n1020-down-window · v0.1.7 · The Down window
+Setup: **Durgan (level 1)** in a fight, his damage 1 under his Health Pool. Do it in Modern, then once in Classic.
+Do: Deal him 3 damage and wait for the Dying Table's dice.
+Expect: The Down window opens after the dice stop, with the Table's result at the top and two columns.
+Do: Click ×, then press Escape.
+Expect: The window stays.
+Do: Click Keep fighting.
+Expect: It closes, and Durgan is Desperate and Slowed.
+
+### n1021-how-demoralize · v0.1.7 · How you Demoralize
+Setup: A fight with **Tobin (level 1)** and two **Orc Warrior** 3 squares away.
+Do: Use Demoralize on the orc.
+Expect: A small window asks "How do you do it?": Look or gesture, Voice or noise. The roll window then shows the trait you picked.
+Do: Give the other orc Deafened and use Demoralize on it.
+Expect: No question; the roll window says Visual.
+
 ### n1015-ogre-line · v0.1.6 · The Ogre's moves and its Line
 Setup: The **Ogre Chieftain** on open floor between pews; **Tobin (level 1)** beside its upper row, **Sylwen (level 1)** 3 squares away in its lower row.
 Do: Use Crack the Ground and aim at Sylwen, then press E or click Start on the bar.

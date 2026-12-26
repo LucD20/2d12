@@ -31,6 +31,6 @@ for (const [k, name] of [["body", "Body"], ["mind", "Mind"]]) {
   which = k; r = await hit(3, 3);
   check(`3 and 3: a window asks which one, then one Check (${name} chosen)`, r.ties.length === 1 && r.ties[0].opts.join() === "body,mind" && r.checks.join() === name, r);
 }
-check('the window asks "The hit dealt as much Vigor as Resolve damage: which Check do you make?", with Body Check (Vigor) and Mind Check (Resolve)', ["The hit dealt as much Vigor as Resolve damage: which Check do you make?", "Body Check (Vigor)", "Mind Check (Resolve)"].every(x => r.ties[0]?.text.includes(x)), r.ties[0]?.text);
+check('the window asks "The hit dealt 3 Vigor and 3 Resolve damage. Which Check do you make?", with Body Check and Mind Check', ["The hit dealt 3 Vigor and 3 Resolve damage. Which Check do you make?", "Body Check", "Mind Check"].every(x => r.ties[0]?.text.includes(x)), r.ties[0]?.text);
 needsEyes("The \"which Check\" window opening on the screen of the player who owns Thaugrim (its words and what follows are checked).");
 done();

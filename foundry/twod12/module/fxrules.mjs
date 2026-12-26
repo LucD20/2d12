@@ -502,6 +502,7 @@ const NORMALIZE = {
   },
   senses(x) {
     if (x.sight !== undefined) { if (["cantSee", "obscured"].includes(x.sight)) x.sight = String(x.sight); else delete x.sight; }
+    if (x.hearing !== undefined && x.hearing !== "cantHear") delete x.hearing;   // v0.1.7 (Lucas: "Ok"): Deafened
     if (x.perceivedShift !== undefined) {
       const n = clamp(x.perceivedShift, -1, 1);
       if (n) { x.perceivedShift = n; x.perceivedBy = oneOf(x.perceivedBy, ["enemies", "allies", "everyone"], "enemies"); } else { delete x.perceivedShift; delete x.perceivedBy; }
@@ -1734,12 +1735,13 @@ export const TYPES = {
   },
   senses: {
     heads: [],
-    parts: { sight: p("S", "senses sightgate"), perceivedShift: p("S", "senses"), light: p("S", "effects"), givesSense: p("S", "senses") },
+    parts: { sight: p("S", "senses sightgate"), hearing: p("S", "senses pcsheet"), perceivedShift: p("S", "senses"), light: p("S", "effects"), givesSense: p("S", "senses") },
     keys: { perceivedBy: "senses", exceptOrigin: "senses" },
     sentence(r, ctx, { who, esc0, gc }) {
       const parts = [];
       if (r.sight === "cantSee") parts.push("Can't see (all creatures are Unsensed by sight)");
       else if (r.sight === "obscured") parts.push("All creatures are at least Obscured to its sight");
+      if (r.hearing === "cantHear") parts.push("Can't hear (its Hearing perceives nothing)");
       if (r.perceivedShift) parts.push(`${AFFECTS[r.perceivedBy] || "Enemies"}${r.exceptOrigin ? ` (except ⟦a:${who}⟧)` : ""} perceive it ${r.perceivedShift > 0 ? "1 step better" : "1 step worse"}`);
       const gs = r.givesSense;
       if (gs?.name) parts.push(`Has ⟦a:${gs.name}⟧ (${gs.range} sq.): perceives creatures as ${cap(gs.perceivesAs)}${gs.needs ? ` (${String(SENSE_NEEDS[gs.needs]?.short ?? gs.needs).toLowerCase()})` : ""}`);
@@ -1751,15 +1753,16 @@ export const TYPES = {
       const bits = [];
       if (r.sight === "cantSee") bits.push("Blinded (no sight)");
       else if (r.sight === "obscured") bits.push("Sight Obscured");
+      if (r.hearing === "cantHear") bits.push("Deafened (no hearing)");
       if (r.perceivedShift) bits.push(`Perceived ${r.perceivedShift > 0 ? "+1" : "-1"} step`);
       if (r.light) bits.push(`Light ${r.light.bright} / ${r.light.dim}`);
       if (r.givesSense?.name) bits.push(`${r.givesSense.name}${r.givesSense.range ? ` ${r.givesSense.range} sq` : ""}`);
       return bits.join(", ") || "(empty)";
     },
-    isEmpty: r => !(r.sight || r.perceivedShift || r.light || r.givesSense?.name),
+    isEmpty: r => !(r.sight || r.hearing || r.perceivedShift || r.light || r.givesSense?.name),
     polarity(r) {
       let buff = 0, debuff = 0;
-      if (r.sight || r.perceivedShift > 0) debuff++;
+      if (r.sight || r.hearing || r.perceivedShift > 0) debuff++;
       if (r.perceivedShift < 0 || r.light || r.givesSense?.name) buff++;
       return { buff, debuff };
     }

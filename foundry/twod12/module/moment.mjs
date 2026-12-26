@@ -12,6 +12,9 @@ import { tokenPic, picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's pic
 import { triggerFor, triggerOptions } from "./fxrules.mjs";   // v0.0.868 (E14): a trigger's option at a moment (its own or one of its `also`)
 import { reactionsOffWhy, reactionsOffVs, useBlockedWhy, quietBy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered; v0.0.498: Feint Critical
 import { tokenDistance } from "./light.mjs";
+import { cantMoveWhy } from "./setup.mjs";
+import { reachWhy } from "./traitreach.mjs";
+import { hasCore } from "./rulequery.mjs";
 import { threatProfile } from "./flanking.mjs";   // v0.0.303: "a creature you threaten" (Opportunity Attack)
 import { isFaded } from "./usage.mjs";
 import { answererFor } from "./healwin.mjs";
@@ -312,6 +315,7 @@ export async function blockedWhy(actor, item, { downOk = false } = {}) {
   if (isDown(actor) && !downOk && !isLastGasp(item)) return "Down";
   // v0.0.314 (book, Ch. 8, Staggered (Reactions)); v0.0.749: "Staggered: they can't use a Reaction"; E1: Staggered (Round) blocks a Round Reaction
   { const use = { item, reaction: true }, why = reactionsOffWhy(actor, use) || useBlockedWhy(actor, use); if (why) return why; }
+  { const why = cantMoveWhy(item, { prone: hasCore(actor, "lowPosture"), immobilized: hasCore(actor, "forcedMoveLock") }); if (why) return why; }   // v0.1.7 (Slip Away while Prone)
   try {
     const C = await import("./combat.mjs"), c = game.combat?.started ? C.combatantOf(actor, game.combat) : null;
     if (c) {
@@ -479,6 +483,7 @@ export async function collectTriggered(ev) {
           continue;
         }
         const why = (feintBy ? `Feinted: no Reactions vs. ${cleanName(feintBy.name)}` : "") || (quiet ? `${cleanName(quiet.name)}: triggers no Reactions` : "")
+          || (to === "pick" || to === "group" ? "" : await reachWhy(item.system.traits, tk, target.token ?? null))   // v0.1.7: a [Visual] or [Auditory] Reaction
           || (await reactionSight(tk, to === "pick" || to === "group" ? null : (target.token ?? null), ownFall ? null : userTok)) || await blockedWhy(actor, item);
         if (why) blocked.push({ ...row, why }); else rows.push(row);
       }

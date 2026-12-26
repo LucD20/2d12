@@ -59,7 +59,7 @@ Chapter 14 prices an extra ability against 42 for a Standard, 21 for a Grunt, 85
 | Fight | Party | Line-up | Score | The count | Best guess | Range | Took |
 |---|---|---|---|---|---|---|---|
 | 1 | Durgan, Tobin, Kaela, Sylwen | 3 Orc Warriors | 38 | 42 | 32 | 19 to 44 | 43 |
-| 2 | The same | Ogre Chieftain, Orc Warrior | 44 | 38 | 29 | 17 to 40 | 16, then 77 |
+| 2 | The same | Ogre Chieftain, Orc Warrior | 44 | 38 | 29 | 17 to 40 | 16, 77, 46 |
 | 3 | The same | Orc Warrior, 8 Goblin Sneaks | 42 | 57 | 43 | 26 to 59 | |
 | 4 | Durnik, Thaugrim, Tirza, Ragde | 3 Orc Warriors | 38 | 40 | 30 | 18 to 42 | |
 
@@ -69,7 +69,9 @@ Chapter 14 prices an extra ability against 42 for a Standard, 21 for a Grunt, 85
 
 **Fight 1, played 2026-12-25 on v0.0.984 with Kaela:** 43.0% (Normal), 3 rounds, nobody Down, 2 Rally Points (31 healed). Inside its range, near the top. A drag over a pew's edge was charged too much in it (fixed in v0.0.989): the log has 2 AP too many for Tobin and 1 for Kaela in round 2, and both still acted with their full 4, so the AP was given back at the table. An orc's diagonal was refused and it went around for 5 squares, inside the Advance it had.
 
-**Fight 2, played twice on 2026-12-26 on v0.1.2** (`logs/four-fights-2.json`). First: 15.6% (Easy), 3 rounds, nobody Down; the Orc Warrior died in round 1 and the enemies rolled 5 / 1 / 1 (Tier 1 / 2 / 3). Second: 77.1% (Deadly), 3 rounds, Tobin Down and brought back, 3 Rally Points; the enemies rolled 2 / 10 / 2. Lucas: "I ran two playtest 2 because I think the first one had too much luck". One is just under the range, the other far over; their middle is 46.
+**Fight 2, played three times on 2026-12-26 on v0.1.2** (`logs/four-fights-2.json`). First: 15.6% (Easy), 3 rounds, nobody Down; the Orc Warrior died in round 1 and the enemies rolled 5 / 1 / 1 (Tier 1 / 2 / 3). Second: 77.1% (Deadly), 3 rounds, Tobin Down and brought back, 3 Rally Points; the enemies rolled 2 / 10 / 2. Lucas: "I ran two playtest 2 because I think the first one had too much luck". One is just under the range, the other far over.
+
+Third, the same day: 45.8% (Hard), 3 rounds, nobody Down, 2 Rally Points; the enemies rolled 4 / 6 / 2. Tobin took 38 Vigor from one Crack the Ground. The three average 46: over the forecast (29) and its range (17 to 40), and two points over the guess (44).
 
 - **Fight 1 against fight 4:** the same enemies on the same map. The second party's last three fights took less than the lowest count. If fight 4 is again far under fight 1, the party is a likelier reason than its enemies.
 - **Fight 2:** is an Elite worth two Standards? It should cost about as much as fight 1.

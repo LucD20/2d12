@@ -709,3 +709,18 @@ Expect: One Born to the Weight, then none, and Heavy armor lowers the Speed.
 Setup: **Sylwen (level 1)** and an **Orc Warrior** in a fight.
 Do: Use Quick Shots at 3 AP on each Tier.
 Expect: The damage card gives Hindered (EoT) once, every time.
+
+### n1017-see-and-hear · v0.1.7 · [Visual] and [Auditory] refuse who can't see or hear you
+Setup: **Tobin (level 1)**, **Sylwen (level 1)**, an **Orc Warrior**, a **Goblin Sneak** and a **Wolf** in a fight.
+Do: Give the orc Deafened and use Demoralize on it.
+Expect: Its Hearing is 0. Only the look is left, so nothing is asked.
+Do: Use Demoralize on the goblin, then again and close the question.
+Expect: Asked once, and the roll has the trait picked. Closed, the Action isn't used.
+Do: Give the orc Blinded too and use Demoralize on it.
+Expect: Refused: it can neither see nor hear Tobin.
+Do: Make Tobin Unsensed to the goblin.
+Expect: An [Auditory] Action reaches it, a [Visual] one doesn't.
+Do: Give Sylwen Deafened; Rouse her with Tobin, then use the wolf's Howl on both.
+Expect: Rouse is refused. Howl leaves her out and says so.
+Do: Give Sylwen Prone.
+Expect: Slip Away can't be used, Snap Shot can.

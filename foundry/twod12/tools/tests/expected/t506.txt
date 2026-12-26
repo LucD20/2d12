@@ -1,5 +1,5 @@
 --- sentences (the table's rules)
-ok   181 rules say the table's words
+ok   182 rules say the table's words
   of them said from their terms: 62 (the table's proposals: 27)
 --- endings (44 parts on 32 hosts)
 ok   79 ending parts say the table's words

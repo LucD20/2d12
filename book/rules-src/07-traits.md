@@ -13,7 +13,7 @@ These Actions roll your **Arms Modifier** (see [[Arms, Power and Signature Modif
 
 ### Auditory
 
-An [Auditory] Action works by being heard. It can't target or affect a creature that can't hear you, such as one that is [[Deafened]] or [[Unconscious]] (see [[Senses|Hearing]]). It still needs [[Line of Effect]], unless the Action says otherwise.
+An [Auditory] Action works by being heard. It can't target or affect a creature that can't hear you, such as one that is [[Deafened]] or [[Unconscious]] (see [[Senses|Hearing]]). The Action itself is the noise: it can target a creature you are Hidden or Unsensed to, if that creature could hear you. It still needs [[Line of Effect]], unless the Action says otherwise.
 
 ### Body, Mind, Appeal and Instinct
 

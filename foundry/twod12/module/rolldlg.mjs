@@ -450,7 +450,8 @@ function creaturesHtml(inp, st, v) {
  * { terms: [{ big, small, cls, give }], total, vs, dc, def }
  */
 const byHand = n => (n === "Situational" ? "by hand" : n);
-const srcNames = list => { const m = new Map(); for (const x of list) m.set(byHand(x.name), (m.get(byHand(x.name)) ?? 0) + (Number(x.n) || 0)); return [...m].map(([k, n]) => (n > 1 ? `${k} ${n}` : k)).join(", "); };
+// v0.1.7 (Lucas: "it is still saying \"Vulnerable 2 2\""): a source whose name ends in its own count loses it before the sum is written (nameLessCount)
+const srcNames = list => { const m = new Map(); for (const x of list) { const k = nameLessCount(byHand(x.name), x.n); m.set(k, (m.get(k) ?? 0) + (Number(x.n) || 0)); } return [...m].map(([k, n]) => (n > 1 ? `${k} ${n}` : k)).join(", "); };
 export function sumTerms(inp, st, uuid) {
   const k = creatureCalc(inp, st, uuid), three = !!inp.multi && anyThree(inp, st), base = Number(inp.roll?.mod) || 0;
   const dice = k.cancel || !k.state ? (three && !k.cancel ? "First 2d12" : "2d12") : "3d12";

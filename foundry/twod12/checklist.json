@@ -438,6 +438,48 @@
      "rev": 1
     },
     {
+     "id": "n1020-down-window",
+     "v": "v0.1.7",
+     "title": "The Down window",
+     "setup": "**Durgan (level 1)** in a fight, his damage 1 under his Health Pool. Do it in Modern, then once in Classic.",
+     "steps": [
+      {
+       "do": "Deal him 3 damage and wait for the Dying Table's dice.",
+       "expect": "The Down window opens after the dice stop, with the Table's result at the top and two columns."
+      },
+      {
+       "do": "Click ×, then press Escape.",
+       "expect": "The window stays."
+      },
+      {
+       "do": "Click Keep fighting.",
+       "expect": "It closes, and Durgan is Desperate and Slowed."
+      }
+     ],
+     "do": "**Durgan (level 1)** in a fight, his damage 1 under his Health Pool. Do it in Modern, then once in Classic. Deal him 3 damage and wait for the Dying Table's dice. Click ×, then press Escape. Click Keep fighting.",
+     "expect": "The Down window opens after the dice stop, with the Table's result at the top and two columns. The window stays. It closes, and Durgan is Desperate and Slowed.",
+     "rev": 1
+    },
+    {
+     "id": "n1021-how-demoralize",
+     "v": "v0.1.7",
+     "title": "How you Demoralize",
+     "setup": "A fight with **Tobin (level 1)** and two **Orc Warrior** 3 squares away.",
+     "steps": [
+      {
+       "do": "Use Demoralize on the orc.",
+       "expect": "A small window asks \"How do you do it?\": Look or gesture, Voice or noise. The roll window then shows the trait you picked."
+      },
+      {
+       "do": "Give the other orc Deafened and use Demoralize on it.",
+       "expect": "No question; the roll window says Visual."
+      }
+     ],
+     "do": "A fight with **Tobin (level 1)** and two **Orc Warrior** 3 squares away. Use Demoralize on the orc. Give the other orc Deafened and use Demoralize on it.",
+     "expect": "A small window asks \"How do you do it?\": Look or gesture, Voice or noise. The roll window then shows the trait you picked. No question; the roll window says Visual.",
+     "rev": 1
+    },
+    {
      "id": "n1015-ogre-line",
      "v": "v0.1.6",
      "title": "The Ogre's moves and its Line",

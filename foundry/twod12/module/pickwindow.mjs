@@ -46,6 +46,7 @@ export const askCols = opts => ((opts ?? []).length > 4 && opts.every(o => Strin
 
 /** Pure: the whole window's HTML from a model. */
 export function pickWindowHtml(m) {
+  if (m.wholeHtml) return m.wholeHtml;   // v0.1.7: the Down window writes its own inside (downwin.mjs)
   if (m.ask) return askWindowHtml(m);
   // v0.0.369 (STYLE-1, Lucas): a section with no title and no pill draws no heading (the empty one left a bar and a line); the text is highlighted
   const head = x => (x.title || x.pill !== undefined ? `<h2>${esc(x.title)} ${x.pill !== undefined ? `<span class="cw-pill${x.done ? " done" : ""}">${esc(x.pill)}</span>` : ""}</h2>` : "");
@@ -71,7 +72,9 @@ export class PickWindow extends (ApplicationV2 ?? class {}) {
     if (o.compact) classes.push("pw-compact");
     if (o.ask) classes.push("pw-ask");   // v0.0.987
     if (o.tone === "warn") classes.push("pw-warn");
-    super({ classes, window: { title: o.title, ...(o.ask ? { resizable: false } : {}) }, position: { width: o.width ?? (o.compact ? 420 : 640), height: "auto" } });
+    if (o.cls) classes.push(o.cls);
+    if (o.must) classes.push("pw-must");   // v0.1.7: no × (items-dialogs.css)
+    super({ classes, window: { title: o.title, ...(o.ask || o.must ? { resizable: false } : {}) }, position: { width: o.width ?? (o.compact ? 420 : 640), height: "auto" } });
     this.o = o; this.done = false;
   }
 
@@ -104,6 +107,7 @@ export class PickWindow extends (ApplicationV2 ?? class {}) {
     });
     this.element.addEventListener("keydown", ev => {
       if (ev.key === "Escape") {
+        if (this.o.must) { ev.preventDefault(); ev.stopPropagation(); return; }
         if (this.o.model?.().cancel === false) return;
         ev.preventDefault();
         return this.close();
@@ -145,6 +149,8 @@ export class PickWindow extends (ApplicationV2 ?? class {}) {
   }
 
   async close(options) {
+    // v0.1.7 (Lucas: the × and Escape "do nothing until the player answers"): a question that must be answered (o.must) closes only by its buttons
+    if (this.o.must && !this.done) return this;
     if (!this.done) { this.done = true; this.o.resolve(null); }
     return super.close(options);
   }
@@ -184,6 +190,14 @@ export function pickOne(o) {
     action: o.action,
     result: () => chosen
   });
+}
+
+/** v0.1.7: a question that writes its own inside and must be answered. o: { title, cls, width, html, options: [{ k, l }] }. Resolves the chosen key. */
+export function pickMust(o) {
+  let chosen = null;
+  return pickWith({ title: o.title, name: o.title, cls: o.cls, width: o.width, must: true, instant: true, options: o.options,
+    model: () => ({ name: o.title, wholeHtml: o.html, cancel: false, confirm: false, complete: false, sections: [{ title: "", rows: [{ key: "one", label: "", opts: o.options }] }] }),
+    pick: (row, k) => { chosen = k; }, result: () => chosen });
 }
 
 /** Several rows with Keep / Remove each (the Build tab's Review). rows: [{ key, label }]. Resolves the keys set to Remove ([]: none), or null. */

@@ -69,4 +69,8 @@ try { surface("asks", "The compact windows of one question: lists, two columns, 
 // v0.0.992: Lingering's window, every choice a button
 { const CN = await import("../../../twod12/module/conditions.mjs"), m = CN.bleedModel({ dmg: "1d6", pool: "", sub: "Fi", attrs: ["body", "instinct"], dc: 13 }, "Sylwen");
   surface("lingering", "Lingering's window: what it does as the sentence, every choice a button", win(m.name, "twod12 classwin pickwin pw-ask", `<div class="cw">${PW.pickWindowHtml(m)}</div>`, { w: 380 })); }
+// v0.1.7: the Down window (downwin.mjs): Dying, and the Nonlethal question
+try { const DW = await import("../../../twod12/module/downwin.mjs"), who = (name, img, x) => DW.downFacts({ name, img, system: { pool: 46, ...x } }, 1);
+  const a = who("Durgan", IMG.durgan, { bodyDamage: 34, mindDamage: 15, totalDamage: 49, attributes: { body: 3, mind: 0 } }), b = who("Aveline", IMG.aveline, { bodyDamage: 26, mindDamage: 20, totalDamage: 46, nonlethal: 18, attributes: { body: 3, mind: 0 } });
+  surface("down", "The Down window: Dying after the Table, a Nonlethal hit", [[a, DW.fightQuestion(a, "dying", "You rolled 14 on the Dying Table: Moderate.")], [b, DW.nonlethalQuestion(b)]].map(([p, q]) => win("Down", "twod12 classwin pickwin pw-down pw-must", `<div class="cw">${DW.downWindowHtml(p, q)}</div>`, { w: 510 })).join('<div style="height:12px"></div>')); } catch (e) { console.error(e); surface("down", "the Down window: did not draw", `<pre class="mk-err">${e.stack}</pre>`); }
 await ready();

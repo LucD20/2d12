@@ -30,7 +30,9 @@ import { parseDmgMods, SUBS } from "./chatcards.mjs";
 import { creatureDamageLines } from "./ccdamage.mjs";
 import { damageBlockModel, damageBlockHtml } from "./dmglines.mjs";
 import { damageLineName } from "./sheetmodel.mjs";
-import { effectPolarity, effectWhat, hasCore, shadowed } from "./rulequery.mjs";
+import { effectPolarity, effectWhat, hasCore, shadowed, rulesOfType } from "./rulequery.mjs";
+/** The Senses the sheet writes: its own, with no Hearing while a rule says it can't hear (v0.1.7, Deafened). */
+const sensesNow = a => ({ ...(a?.system?.senses ?? {}), ...(rulesOfType(a, "senses").some(x => x.rule.hearing === "cantHear") ? { hearing: 0 } : {}) });
 import { allyToHelp, HELPS } from "./helpally.mjs";   // v0.0.999: Break Free on an ally; v0.1.0: Stand too
 import { PATH_KEYS, SCHOOL_KEYS, actorMagicRanks, spellFloor, formatSpellRanks, parseSpellRanksFull, spellEligibility, classMagicPlan, isSpellAction } from "./magic.mjs";
 
@@ -151,7 +153,7 @@ export async function pcModel(sheet, ctx) {
   const head = {
     npc, role: role?.label ?? "", roleKey: s.role ?? "", cv: npc ? (s.cv ?? role.cv[0]) : "", isGM: !!game.user?.isGM,
     folk: sp ? { id: sp.id, name: sp.name } : null, cls: cls ? { id: cls.id, name: cls.name } : null, size: SIZE_NAMES[s.size ?? 3] ?? "",
-    senseWords: senseChips(s.senses ?? {}).map(x => x.label).join(", "),   // v0.0.441: the Senses as words in the plate's line
+    senseWords: senseChips(sensesNow(a)).map(x => x.label).join(", "),   // v0.0.441: the Senses as words in the plate's line
     round: combat?.started ? `Round ${combat.round}` : "Not started",
     combat: !combat ? { mode: "none" } : (!cbt || cbt.initiative === null || cbt.initiative === undefined) ? { mode: "roll" } : { mode: "status", text: combat.started ? `In combat · Round ${combat.round}` : "In combat · not started" }
   };
@@ -182,7 +184,7 @@ export async function pcModel(sheet, ctx) {
       momentum: Number(combat?.getFlag?.(F, "momentumStart")) || 0 },   // v0.0.407: the Momentum the encounter started with (0 to 4)
     strikes: strikesLine(strikesUsed(a)),
     // v0.0.291: the Senses cell (both sheets), the NPC's Strikes diamonds and next Bane, the Elite's ladder
-    senses: senseChips(s.senses ?? {}), strikePips: strikePips(strikesUsed(a)), strikesLeft: Math.max(0, 3 - strikesUsed(a)),
+    senses: senseChips(sensesNow(a)), strikePips: strikePips(strikesUsed(a)), strikesLeft: Math.max(0, 3 - strikesUsed(a)),
     nextBane: basicAtk && combat?.started ? nextBanes(atWillUses(a, basicAtk)).replace(/^next: /, "Basic attack: next ") : "",
     elite,   // the cleanup audit (2026-11-26): an NPC with Escalation on shows its level; the default ladder's rungs (eliteRungs) are gone
     // v0.0.443 (group 1): the combat line's two lists (hooks, the ladder with its shields); none for a Standard NPC
@@ -688,7 +690,7 @@ export function lootRows(a) {
 
 /** The "Post stat block" card (GM): name, role, CV, Stage, Health, Defenses, Speed, Senses, each Action in one line. */
 export function statBlockHtml(a, sysCard) {
-  const s = a.system, chips = senseChips(s.senses ?? {}).map(c => c.label).join(", ");
+  const s = a.system, chips = senseChips(sensesNow(a)).map(c => c.label).join(", ");
   let dl = []; try { dl = creatureDamageLines(a); } catch (e) { dl = []; }   // v0.0.333: "Immune Psychic · Resist 3 Blunt · Weak 5 Fire"
   const acts = a.itemTypes.action.filter(i => !i.getFlag(F, "basic") || i.getFlag(F, "basic") === "opportunityAttack").map(i => {
     const f = effectiveFrequency(i.system), cost = costPill((i.system.versions ?? []).map(v => v.ap), costsR(i.system));
