@@ -59,7 +59,7 @@ Chapter 14 prices an extra ability against 42 for a Standard, 21 for a Grunt, 85
 | Fight | Party | Line-up | Score | The count | Best guess | Range | Took |
 |---|---|---|---|---|---|---|---|
 | 1 | Durgan, Tobin, Kaela, Sylwen | 3 Orc Warriors | 38 | 42 | 32 | 19 to 44 | 43 |
-| 2 | The same | Ogre Chieftain, Orc Warrior | 44 | 38 | 29 | 17 to 40 | |
+| 2 | The same | Ogre Chieftain, Orc Warrior | 44 | 38 | 29 | 17 to 40 | 16, then 77 |
 | 3 | The same | Orc Warrior, 8 Goblin Sneaks | 42 | 57 | 43 | 26 to 59 | |
 | 4 | Durnik, Thaugrim, Tirza, Ragde | 3 Orc Warriors | 38 | 40 | 30 | 18 to 42 | |
 
@@ -68,6 +68,8 @@ Chapter 14 prices an extra ability against 42 for a Standard, 21 for a Grunt, 85
 **Played 2026-12-25 on v0.0.984, with Aveline where the forecast has Kaela:** 27.7% (Normal), 3 rounds, nobody Down (`logs/four-fights-1.json`). The same sum for this party (Health 188, count 40) is 30, range 18 to 42, worked out after the fight. Lucas played it again with Kaela, so this one doesn't count.
 
 **Fight 1, played 2026-12-25 on v0.0.984 with Kaela:** 43.0% (Normal), 3 rounds, nobody Down, 2 Rally Points (31 healed). Inside its range, near the top. A drag over a pew's edge was charged too much in it (fixed in v0.0.989): the log has 2 AP too many for Tobin and 1 for Kaela in round 2, and both still acted with their full 4, so the AP was given back at the table. An orc's diagonal was refused and it went around for 5 squares, inside the Advance it had.
+
+**Fight 2, played twice on 2026-12-26 on v0.1.2** (`logs/four-fights-2.json`). First: 15.6% (Easy), 3 rounds, nobody Down; the Orc Warrior died in round 1 and the enemies rolled 5 / 1 / 1 (Tier 1 / 2 / 3). Second: 77.1% (Deadly), 3 rounds, Tobin Down and brought back, 3 Rally Points; the enemies rolled 2 / 10 / 2. Lucas: "I ran two playtest 2 because I think the first one had too much luck". One is just under the range, the other far over; their middle is 46.
 
 - **Fight 1 against fight 4:** the same enemies on the same map. The second party's last three fights took less than the lowest count. If fight 4 is again far under fight 1, the party is a likelier reason than its enemies.
 - **Fight 2:** is an Elite worth two Standards? It should cost about as much as fight 1.

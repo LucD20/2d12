@@ -22,7 +22,7 @@ Read first, in this order: **HANDOFF.md** (state), **MASTER-PLAN.md** (the order
 - Corrections apply going forward, not retroactively, unless asked.
 - Lucas writes **b/b** for "Boons and Banes" and **r/w** for "Resist and Weak" (chat and notes only; the book writes the words).
 - Ability and item text: concise and direct. **Lucas doesn't write Flavor: write the Flavor line of every new Action, Talent or Feature.**
-- **Mockups are made by Fable (Lucas, 2026-11-19):** every mockup is delegated to an agent on the Fable model at medium effort; Claude reviews it before showing it. Mockups first; nothing is applied until Lucas approves.
+- **Mockups are made by Opus 5.6 at high effort (Lucas, 2026-12-26; Fable before):** every mockup is delegated to an agent on that model; Claude reviews it before showing it. Mockups first; nothing is applied until Lucas approves.
 - **Two looks, one layout (Lucas, 2026-12-22):** a layout change serves Modern and Classic at once; `look-classic.css` only paints; run `foundry/gallery/looks/shoot.mjs` and look at both before a release (STYLE-MAP.md section 7).
 - You cannot run Foundry. Say plainly what could not be tried and give a diagnostic when possible (a browser smoke test never replaces his test).
 - **Old worlds don't matter (Lucas, 2026-11-28):** no migrations; rename freely; say when a version breaks an old world (report, changelog).

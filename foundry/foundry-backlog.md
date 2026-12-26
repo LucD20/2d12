@@ -6,6 +6,20 @@ Current version: **v0.1.3**. Tests: `node tools/tests/run.mjs` (693 tests; test 
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## LUCAS'S NOTES AFTER FIGHT 2 (2026-12-26, v0.1.2; discussed, nothing built)
+
+- [ ] **PC sheets show "Default Theme: Light" again.** The cause isn't known; `game.twod12.themeInfo()` was asked for.
+- [ ] **The AP number on the HUD's initiative pictures:** a diamond like the AP pips (`hud.css .gl-ap`, a square now).
+- [ ] **The Dwarf's Heavy armor feature** has no item in Foundry (only a sentence on the folk), and wants a better name than "Armor" (book, `11-folk.md`).
+- [ ] **An icon on a target you already used Demoralize on,** drawn only while you target it. The HUD's target box says it in words; `usage.mjs demoralizedTarget` knows it.
+- [ ] **"Up to X creatures" or "must target X":** Lucas asks if "up to" is still needed. The book still reads "Two creatures" as exactly two (`02-turns.md`, Targets).
+- [ ] **Heckle leaves the Reactions window waiting for Continue.** `moment.mjs roleOf` calls any Reaction on an enemy an attack, and its row then waits for damage that never comes.
+- [ ] **Quick Shots says Hindered on every Tier** of the roll dialog: it is written in the card's three Foundry tiers. It belongs on one Effect line, in the chat too.
+- [ ] **A Large creature pays 1 square too many on some moves:** R6 to N6 cost 5 for 4, R6 to O6 4 for 3, M7 to L6 3 for 2 (a second diagonal). `ownLeg` prices all three right in a headless run. Suspected: `legSquares` takes Foundry's price when ours finds no Difficult Terrain. Not proven.
+- [ ] **Crushing Grip's Distance has no color:** `distance.mjs distanceState` reads "Reach" and "6", not "Reach (2)". Every Action written "Reach (N)" without a weapon has it.
+- [ ] **The Keep Fighting / Collapse window** needs a better design (a mockup first).
+- [ ] **Found in the log:** a Push is written with its start as its end ("Pushed 2, from K6 to K6").
+
 ## THE EFFECTS REVIEW (Lucas, 2026-12-26; v0.1.3, `pack-effects-review`; not tried in Foundry)
 
 - [x] **(v0.1.3)** **Four agents read the Effects code; two Fable reviewers checked each finding and each change.** What was built: the changelog. The answer on merging, the questions and the known gaps: `foundry/effects-review.md`.
@@ -1364,4 +1378,4 @@ World Clock and the quick time bar (the date can be set since v0.0.94); Exhauste
 - [x] **(v0.0.477: `cover.mjs liesLow`)** **Dead tokens give Low cover** (waits for the rule: a dead or Prone creature gives no Cover; `cover.mjs` crowd filter).
 - [x] **(v0.0.477: the Dying / Shattered check; the Wounds roll and the inline Check chip still old)** **The Dying save uses the old check card** (`down.mjs` line 97; also `rest.mjs` the Wounds roll and the inline Check chip in `inline.mjs`).
 - [x] **(+ / − AP on the combat strip and the current turn: built in v0.0.486, the merge of `ui-strip-dialogs-polish`, `carousel.mjs`; ticked 2026-11-25 on Lucas's word)** **Design asks:** + / - AP buttons on the combat strip; the current turn more visible in the combat strip.
-- [ ] **Design ask left:** hover tips on the effect icons beside the token and on the effects in the roll dialog (Lucas asked: allowed under the tooltip rule; t264's list; a Fable mockup first).
+- [ ] **Design ask left:** hover tips on the effect icons beside the token and on the effects in the roll dialog (Lucas asked: allowed under the tooltip rule; t264's list; a mockup first).
