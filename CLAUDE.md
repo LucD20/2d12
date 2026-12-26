@@ -56,7 +56,7 @@ Read the file for the area before you work there. In Claude Code these load by t
 | Research outside the project | `.claude/rules/research.md`, then `book/research/README.md` |
 | The ruler and the SIM | `.claude/rules/ruler.md`, then `book/ruler/README.md` |
 
-Backlogs: `book/rules-backlog.md` (rules log), `foundry/foundry-backlog.md` (what Foundry must follow; its known gaps and unverified items). `archive/` = applied change logs, old notes (`old-notes/`), old drafts (`book-drafts/`), finished Foundry plans (`foundry-plans/`), the retired card builders (`card-builder/`) and old mockups (`mockups/`). `book/ideas/` = ideas for much later (base building, the expedition loop). `book/cards/set-aside/` = the cards the book doesn't show (Techniques, Talents, Opportunity Attack). Which file is current, by topic: the table in HANDOFF.md.
+Backlogs: `book/rules-backlog.md` (rules log), `foundry/foundry-backlog.md` (what Foundry must follow; its known gaps and unverified items). `archive/` = applied change logs, old notes (`old-notes/`), old drafts (`book-drafts/`), finished Foundry plans and audits (`foundry-plans/`, `audits/`), the retired card builders (`card-builder/`) and old mockups (`mockups/`). `book/ideas/` = ideas for much later (base building, the expedition loop). `book/cards/set-aside/` = the cards the book doesn't show (Techniques, Talents, Opportunity Attack). Which file is current, by topic: the table in HANDOFF.md.
 
 ## Read little
 

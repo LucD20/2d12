@@ -2,7 +2,7 @@
 
 **The question (Lucas, 2026-12-09):** Claude Code sessions in this repository use a lot of the weekly usage.
 Which techniques cut token use on a large repository, and which of them are stated by Anthropic's own
-documentation rather than by blogs? The plan that applies this note: `token-trim-plan.md` (repository root).
+documentation rather than by blogs? The plan that applies this note: `archive/old-notes/token-trim-plan.md`.
 
 **Sources, how far to trust them.** Read 2026-12-09.
 

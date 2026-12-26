@@ -45,5 +45,6 @@ Lucas, 2026-12-03: level 1 first, completely set, before anything that starts at
 
 ## 5. Standing work, done when a file is touched
 
+- To check once, by Lucas (from the token trim, 2026-12-09): that the `.claude/rules` files load when a matching file is read.
 - An old Foundry dialog becomes a pick window or the bottom bar; an old plain chat line becomes a `sysCard` or `sysLine` (the lists: `foundry/foundry-backlog.md`).
 - **A card is automated with general settings Lucas can see and edit on the item, never with code that looks for the card's name** (Lucas, 2026-10-30; test t164 fails on a card name in `module/`). A card too specific to automate stays text.

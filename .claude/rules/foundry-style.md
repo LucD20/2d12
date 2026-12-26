@@ -4,7 +4,6 @@ paths:
   - "foundry/twod12/templates/**"
   - "foundry/mockups/**"
   - "foundry/twod12/tools/build-theme.mjs"
-  - "archive/ui-redesign-2026-11/**"
 ---
 
 # The look: CSS, templates, mockups
