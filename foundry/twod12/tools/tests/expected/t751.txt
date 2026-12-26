@@ -1,0 +1,65 @@
+--- every recipe: no issue, and its sentence is the one in the file
+ok   R1 A warlord's aura reaches farther once Bloodied (2, then 4)
+ok   R2 A charge on a creature that goes off at the end of its next turn
+ok   R3 Phase two: its shell cracks when Bloodied (Fire Immunity gone, Cold Weakness 5, 1 more AP)
+ok   R4 Blood magic: each spell costs its caster 1d4 Vigor
+ok   R5 Cleave costs 1 AP while you're Bloodied
+ok   R6 A penalty that grows with its value: -1 Mind Defense for each
+ok   R7 A bodyguard takes half of an ally's damage
+ok   R8 Thorns: a creature that hurts it with a Melee Action takes 1d4
+ok   R9 Bear Form: bigger, +1 Body, a Maul Action, no spells or weapons; used again, it ends
+ok   R10 Light feet: ignores Difficult Terrain
+ok   R11 A cursed ring: 1 Boon on Strikes, 1 Bane on Saves
+ok   R12 Silence: no spells; a Mind Save at each turn's end
+ok   R13 Stunned: no Actions at all
+ok   R14 Taunt: 2 Banes against anyone else, and leaving costs double
+ok   R15 A homebrew class's own mark: only its owner deals more to it, one at a time, gone when its owner falls
+ok   R16 When you become Bloodied, you gain an Effect
+ok   R17 When you take damage, you and each ally within 3 gain 1 Boon
+ok   R18 The next Strike against it is Favored
+ok   R19 Turn undead: 1d8 Holy more against the Undead
+ok   R20 Riposte: an enemy's Melee Strike misses you
+ok   R21 Fury: each Strike adds 1 (at most 5); Reckless Blow takes 1 Boon for each and spends them all
+ok   R22 Tremorsense 6, only of creatures on its own ground
+ok   R23 A ward that absorbs 5 + the caster's Power
+ok   R24 Fire Resistance while it has Guard
+ok   R25 A toggle stance, one stance at a time: +1 Armor, 1 less Speed
+ok   R26 The ground around a mire troll is Difficult Terrain for its enemies, wider each Stage
+ok   R27 A trail of fire: the squares its user crossed burn whoever enters or starts there
+ok   R28 A sanctuary: allies inside heal each turn, enemies see them worse; its caster pays 1 AP a turn to keep it
+ok   R29 A frost blade: 1d4 Cold more, and a Critical Hinders
+--- what they do in play
+ok   R1 healthy: Aura 2; Bloodied: Aura 4
+ok   R26 1 + its Stage: 1 at level 1, 2 at level 5
+ok   R3 healthy: immune to Fire; Bloodied: Cold Weakness 5 instead
+ok   R24 no Guard: none; with Guard: 2 + Power
+ok   R4 a spell costs its caster 1d4; a Strike doesn't
+ok   R21 seven Strikes: Fury 5; 5 Boons on Reckless Blow, none on another Strike
+ok   R5 Cleave costs 2 AP; Bloodied: 1
+ok   R6 at 3: -3 to its Mind Defense
+ok   R25 +1 Armor, 1 less Speed
+ok   R25 the second stance ends the first
+ok   R25 used again: over
+ok   R7 offered for an ally, not for yourself
+ok   R8 a Melee hit: on the attacker; a Ranged one: nothing
+ok   R16 you become Bloodied: on you; Strained, or an ally: nothing
+ok   R17 you take damage: it goes off
+ok   R20 a Tier 1 Melee Strike: offered; Tier 2: not
+ok   R9 Body 1 higher, no spells or weapons, unarmed is free
+ok   R9 used again: over
+ok   R10 Difficult Terrain costs nothing more
+ok   R22 Tremorsense 6
+ok   R11 1 Boon on Strikes, 1 Bane on Saves
+ok   R12 no spells, Strikes are free, a Mind Save at its turn's end
+ok   R13 no Action at all
+ok   R14 2 Banes against another creature, none against the taunter
+ok   R15 1d6 Psychic from its owner alone, on Tier 2 or 3
+ok   R18 Favored for a Strike, not for a spell
+ok   R19 1d8 Holy more against the Undead
+ok   R29 1d4 Cold with the blade, nothing with another weapon
+ok   R23 Guard 5 + its caster's Power
+ok   R27 a Trail that burns others, not its user
+ok   R28 allies and its caster heal, enemies don't; enemies see it Obscured
+ok   R2 at the end of the orc's turn, 4d6 Fire, once
+ok   every recipe was run
+VERDICT auto-pass (62 ok, 0 failed, 0 for Lucas's eyes)
