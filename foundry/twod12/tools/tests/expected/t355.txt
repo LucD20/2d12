@@ -7,7 +7,7 @@ all pass: holds | low esc: fails | not bloodied: fails | missing cond: fails | f
 in words: while their Escalation is 2 or more, while they're Bloodied, while they're Hindered, while they aren't Prone
 --- 4. Sentences & labels across the ten types
 [rolls] Favored, ignore the Daunted condition and the Frightened condition => Their Weapon Attack ([Strike]): Favored and ignore the Daunted condition and the Frightened condition, while they're Bloodied.
-[stats] Increase Steadiness by 2, against a Giant creature => Increase Steadiness by 2, against a Giant creature.
+[stats] Increase Steadiness by 2 against Giant creatures => Increase Steadiness by 2 against Giant creatures.
 [stats] Decrease every Speed by 1 (times its value, minimum 1) => Decrease every Speed by 1 (times its value, minimum 1).
 [stats] Own Round Actions twice per turn-cycle => Its own Round Actions (not the Basic Actions) can be used twice per turn-cycle.
 [actionPoints] Turn start +1 AP × value => Starts each turn with +1 AP (times its value) (changes Max AP).

@@ -24,7 +24,7 @@ const cut = H.own(kaela, "action", "HB Cut", { ...base, traits: ["melee", "strik
 const T = { // term: [Ember, Cut]
   "action:trait": ["action:trait:spell", true, false], "action:path": ["action:path:fire", true, false], "action:school": ["action:school:evocation", true, false], "action:name": ["action:name:hb-ember", true, false],
   "action:ap": [{ atLeast: ["action:ap", 2] }, true, false], "action:paid": [{ atLeast: ["action:paid", 2] }, true, false], "action:frequency": ["action:frequency:round", true, false], "action:reaction": ["action:reaction", false, false],
-  "action:moved-user": ["action:moved-user", false, false], "action:with-release": ["action:with-release", null, null], "action:tier": [{ atLeast: ["action:tier", 3] }, true, false], "action:via": ["action:via:hb-card", false, false],
+  "action:moved-user": ["action:moved-user", false, false], "action:with-release": ["action:with-release", false, false], "action:tier": [{ atLeast: ["action:tier", 3] }, true, false], "action:via": ["action:via:hb-card", false, false],
   "weapon:property": ["weapon:property:light", false, true], "roll:critical": ["roll:critical", true, false], "roll:save": ["roll:save", false, false], "roll:check": ["roll:check", false, false], "roll:skill": ["roll:skill:stealth", false, false],
   "roll:attribute": ["roll:attribute:body", false, false],   // a [Power] and a [Weapon] roll are no Attribute's (rollsource.mjs rollTraits)
   "source:trait": ["source:trait:spell", true, false], "source:path": ["source:path:fire", true, false], "source:school": ["source:school:evocation", true, false], "source:tier": [{ atLeast: ["source:tier", 3] }, true, false], "source:direct": ["source:direct", true, true],
@@ -37,15 +37,17 @@ const none = [];
 for (const [m] of MOMENTS) for (const f of claims(m)) if (!T[f.key] && !HOSTED.includes(f.key)) none.push(`${m}: ${f.key}`);
 check("every fact a moment claims about its Action, roll, weapon, source or damage has a case here", !none.length, none);
 
+// v0.1.FX (H10): what no such event can be is refused, its `not` isn't: a Reaction is never held, and an Action's own roll is no Save and no Check
+const REFUSED = { actionUse: ["action:reaction"], actionRoll: ["source:trait", "source:path", "source:school", "roll:save", "roll:check", "roll:skill"] };
 for (const [m, kind] of MOMENTS) for (const f of claims(m)) {
   if (!T[f.key]) continue;
   for (const no of [false, true]) {
     const when = [no ? { not: T[f.key][0] } : T[f.key][0]];
-    if (R.triggerIssues({ moment: m, when }, { kind }).length) none.push(`${m}: ${J(when)}: ${R.triggerIssues({ moment: m, when }, { kind })}`);
+    if ((R.triggerIssues({ moment: m, when }, { kind }).length > 0) !== (!no && !!REFUSED[m]?.includes(f.key))) none.push(`${m}: ${J(when)}: ${R.triggerIssues({ moment: m, when }, { kind })}`);
     H.own(wit, "action", `${no ? "not" : "is"} ${m} ${kind} ${f.key}`, { ...base, distance: "30", traits: ["skill"], reaction: true, reactionKind: kind, reactsTo: "user", trigger: { moment: m, when }, versions: [{ ap: 9, noTiers: true }] });
   }
 }
-check("the check accepts each of them, and its not", !none.length, none);
+check("the check accepts each of them, and its not, but what such an event never is", !none.length, none);
 
 /** What the moments of one use heard: "is actionRoll trigger roll:critical" -> true (it holds: blocked by its cost), false (left out). */
 const heard = async act => {

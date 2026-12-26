@@ -71,7 +71,8 @@ const COUNTS = [["bonus", "A bonus"], ["increase", "An increase"], ["setTo", "Se
 const MOMENT_LABELS = { turnStart: "Start of each of their turns", turnEnd: "End of each of their turns", encounterStart: "Start of each encounter", damage: "When they deal damage", stateChange: "When a creature becomes Bloodied or Strained, or goes Down", actionUse: "After they use an Action", actionRoll: "When an Action's roll gets its Tier", effectGain: "When a creature gains an Effect" };   // v0.0.771 (stage 7b): the one list
 const DOES_LABELS = { damage: "Damage", givesEffect: "Gives an Effect", postsMessage: "Message", raisesEscalation: "+1 Escalation", copiesApplied: "Gains the same" };
 const TO_OPTS = [["ownersAndGm", "Owners and GM"], ["everyone", "Everyone"]];
-const GRANT_WHEN = [[NONE, "While this effect lasts"], ...R.GRANT_MOMENTS.map(k => [k, MOMENT_LABELS[k] ?? k])];
+/** When a grant is given: only the moments something gives it at (v0.1.FX, M3a: an Effect never at a state change, an Action or a message never at damage); the one chosen stays. */
+const GRANT_WHEN = r => [[NONE, "While this effect lasts"], ...R.GRANT_MOMENTS.filter(k => k === r.moment || k !== (r.effect && !r.action ? "stateChange" : "damage")).map(k => [k, MOMENT_LABELS[k] ?? k])];
 const ALL_WPROPS = () => Object.entries({ ...(TWOD12.removableProps ?? {}), ...(TWOD12.gainableProps ?? {}), ...(TWOD12.weaponTraits ?? {}) });   // v0.0.793 (P5): gainableProps
 const WHAT = [["surgeCost", "Surge cost"], ["actionLine", "Action card line"], ["apCost", "AP cost"], ["evadeSquares", "Evade distance"], ["weaponProperty", "Weapon property"], ["startingMastery", "Starting Mastery"], ["actionText", "Action text"], ["rollChoice", "Roll choice"], ["useOption", "Daily choice"], ["distance", "Distance"], ["traits", "Traits"], ["toll", "Move toll"], ["chargeLine", "Charge line"]];
 const SWL = [["Torch", "#ff9b3d"], ["Holy", "#ffd27a"], ["Moon", "#b8c8ff"], ["Fire", "#ff5a1f"], ["Arcane", "#b07cff"], ["Fey", "#7dffb0"]];
@@ -136,7 +137,7 @@ export const FIELDS = {
     oncePer: r => seg("oncePer", r.oncePer, [["turn", "Once a turn"], ["encounter", "Once an encounter"]], "w")
   },
   grants: {
-    moment: r => seg("moment", r.moment ?? NONE, GRANT_WHEN, "g"),
+    moment: r => seg("moment", r.moment ?? NONE, GRANT_WHEN(r), "g"),
     grant: (r, m) => (r.action ? dropped(m, "action", r.action) + (r.moment ? "" : seg("actionAs", r.actionAs ?? "known", [["known", "The Action"], ["uses", "Uses of it"], ["offer", "Offers it"]], "w")) : dropped(m, "effect", r.effect)),
     effectValue: r => { const v = r.effectValue; return `${seg("effectValue.how", v.how, [["raiseTo", "The highest counts"], ["raiseBy", "Raise the value"], ["halfLevel", "Half its level"]], "w")}${v.how !== "halfLevel" ? step("effectValue.amount", v.amount ?? 1, 1, 20) : ""}`; },
     uses: r => `${step("useCount", r.useCount ?? 1, 1, 9)} <span class="fr-m">uses for</span> ${step("apCost", r.apCost ?? 0, 0, 4)} <span class="fr-m">AP</span>`,
@@ -159,7 +160,7 @@ export const FIELDS = {
     against: r => `<span class="fr-m">may roll against</span> ${sel("defense", r.defense ?? "instinct", R.ROLL_AGAINST.map(k => [k, R.rollAgainstW(k)]), "Defense")} <span class="fr-m">instead</span>`,   // v0.0.939
     modifier: r => `<span class="fr-m">may roll</span> ${sel("modifier", r.modifier ?? "signature", [["signature", "Signature Modifier"]], "Modifier")} <span class="fr-m">instead</span>`,   // v0.0.873 (E12)
     amount: r => `${amount("amount", r.amount ?? 1, -4, 4)} <span class="fr-m">Surge</span>`,   // v0.0.772 (P2, X3)
-    oncePer: r => seg("oncePer", r.oncePer, [["turn", "First each turn"], ["encounter", "First each encounter"]], "w"),
+    oncePer: r => seg("oncePer", r.oncePer, [["turn", "First each turn"], ...(r.what === "toll" ? [] : [["encounter", "First each encounter"]])], "w"),
     weaponProperty: r => `${sel("weapons", r.weapons ?? "fists", [["fists", "Fists"], ["all", "All its weapons"]], "Weapon")} ${seg("gainsOrLoses", r.gainsOrLoses ?? "loses", [["loses", "Loses"], ["gains", "Gains"]])} ${sel("property", r.property ?? "", ALL_WPROPS(), "Property")}`,
     startingMastery: r => `${step("masteryCount", r.masteryCount ?? 1, 1, 5)} ${sel("masteryProperty", r.masteryProperty, [["any", "Any weapon or shield"], ...Object.entries(TWOD12.weaponTraits ?? {})], "Property")}${r.masteryProperty === "any" ? "" : ` <span class="fr-m">and</span> ${sel("masteryAlso", r.masteryAlso ?? "", [["", "(nothing more)"], ...Object.entries(TWOD12.weaponTraits ?? {})], "Second property")}`} <span class="fr-m">at</span> ${step("masteryValue", r.masteryValue ?? 3, 0, 15)} <span class="fr-m">Mastery</span>`,
     cardLine: r => sel("cardLine", r.cardLine ?? "bloodied", Object.entries(R.TARGET_STATES), "Card line"),
@@ -352,7 +353,7 @@ export function famsHtml(fam, ws) {
 /** The "Only when…" menu of an ending's or an area row's own `when` (ws: "ends.theyUseAction", "inside.2", "zone.inside.2"). */
 function whenMenuHtml(ws, holder, m) {
   const wr = X.whereReads(ws, m.host || "effect");
-  const fam = X.familiesFor({ when: holder?.when }, { host: wr.host, points: wr.points });
+  const fam = X.familiesFor({ when: holder?.when }, wr);
   return `<div class="fl-add"><input type="text" class="fl-srch" data-fl-q placeholder="Search: a trait, Bloodied, a Condition…" aria-label="Search what to add">${famsHtml(fam, ws)}</div>`;
 }
 /** The picker of one family (after "+ Add › …"): a list, a search, a typed name, a number. pick: { fam, mode, i, j, op, n, roles }. */
@@ -444,7 +445,7 @@ export function fxTabHtml(m) {
   const onMap = host === "effect" && m.where === "onMap";   // v0.0.327 (PACK ZONE)
   const built = onMap ? `${R.plainText(R.zoneSentence(m.zone, { ...ctx, action: m.zoneAction }))} ${R.zoneEndsSentence(ends, ctx)}`
     : host === "effect" ? R.hoverCardText(rules, ends, ctx) : R.hoverCardText(rules, {}, ctx).replace(/\s*Lasts until removed\.$/, "");
-  if (host === "effect") m = { ...m, issues: R.itemIssueList({ ends: m.ends, ifAppliedAgain: m.ifAppliedAgain, ...(onMap ? { zone: m.zone } : {}) }, { host, known: m.known ?? null }) };   // v0.1.FX: each under what it is about
+  if (host === "effect") m = { ...m, issues: R.itemIssueList({ where: onMap ? "onMap" : "onCreature", ends: m.ends, ifAppliedAgain: m.ifAppliedAgain, ...(onMap ? { zone: m.zone } : {}) }, { host, known: m.known ?? null }) };   // v0.1.FX: each under what it is about
   const own = String(m.hover ?? "").trim(), hoverKey = host === "effect" ? "@hoverText" : "@hover";
   const tip = `<div class="fr-tip" aria-live="polite"><b>${esc(m.name || "Effect")}</b> ${esc(own || built || "Does nothing yet.")}</div>
     <p class="fr-own">Hover text <a data-fr="own" role="button" tabindex="0">${own ? "Your own" : "Write your own"}</a>${m.own || own ? text(hoverKey, own, "Empty: built from the rules", "wide fr-ownin") : ""}</p>`;
@@ -602,7 +603,7 @@ export function wireFxTab(sheet, root) {
     if (F.picker === "flag") { closeMenus(); return setWhen(when => (or ? X.addAlt(when, or.i, X.termFor(fam)) : X.addTerm(when, X.termFor(fam))), ws); }
     let fams = [];
     if (!ws) { const r = selected(w); if (r) fams = X.familiesFor(r, { host }).slots.flatMap(s => s.fams); }
-    else { const [o, p] = scope(w, ws), h = o ? get(o, p) : null, wr = X.whereReads(ws, host); fams = X.familiesFor({ when: h?.when }, { host: wr.host, points: wr.points }).slots.flatMap(s => s.fams); }
+    else { const [o, p] = scope(w, ws), h = o ? get(o, p) : null, wr = X.whereReads(ws, host); fams = X.familiesFor({ when: h?.when }, wr).slots.flatMap(s => s.fams); }
     st.add = false; st.searchRes = null;
     st.pick = { fam, ws, mode: or ? "or" : "", i: or?.i ?? -1, op: "atLeast", n: 2, roles: fams.find(x => x.key === fam)?.roles ?? F.only ?? null };
     return sheet.render();
@@ -823,7 +824,7 @@ export function wireFxTab(sheet, root) {
     if (!(r?.ruleType === "grants")) { r = R.defaultRule("grants"); w.rules.push(r); st.sel = r.id; }
     delete r.effect; delete r.action;
     if (info.type === "action") { r.action = ref; r.actionAs ??= "known"; if (r.moment === "damage") delete r.moment; delete r.effectValue; }
-    else { r.effect = ref; delete r.actionAs; }
+    else { r.effect = ref; delete r.actionAs; if (r.moment === "stateChange") delete r.moment; }   // v0.1.FX (M3a): no Effect is given there
     return save(w);
   });
 }

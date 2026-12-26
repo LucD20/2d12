@@ -5,8 +5,8 @@ Ends at the first of:
  until a Body Save (DC 13) at the end of their turn ends it save: attribute body, dc 13, rolled endOfTurn, onTier2 ends 
    *Not as written* "attribute": "bod" isn't a value here (it is read as "body")
    they use an Action theyUseAction 
- if the creature is Chillz user:condition:chillz 
-   (warn) *Warning* nothing answers to "chillz" (user:condition:chillz)
+ if they're Chillz self:condition:chillz 
+   (warn) *Warning* nothing answers to "chillz" (self:condition:chillz)
  until they roll theyRoll 
  if with a [Spell] Action action:trait:spell 
    action:tier action:tier 

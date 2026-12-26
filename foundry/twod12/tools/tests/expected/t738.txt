@@ -1,0 +1,30 @@
+ok   every term the check accepts can hold where it is read
+ok   no term it refuses there ever holds (no false alarm)
+ok   each pair left has a reason, and each reason is needed
+--- accepted, never met
+  changesAction: toll: {"not":{"atMost":["action:ap",2]}}: the number, not the fact: an Advance costs 1 AP and a Charge 2
+--- a `not` that is refused, though it would hold
+  an Effect is no weapon and chose nothing: only a weapon's or a Feature's own rule asks it
+  a Forced Movement doesn't say its Action
+  a movement doesn't say the card it was used from
+  the damage behind a state change isn't told
+  what gave the Effect isn't told
+  what a Save is made against isn't told there
+  a card's line is written before the roll
+--- a rule refused whole
+  actionPoints: lost now: its "when" isn't read: the AP are lost once, when the Effect is applied
+  grants: an Effect at stateChange: an Effect is never given at stateChange: only an Action or a message is
+  grants: an Action at damage: only an Effect is given at damage
+  a Reaction (interrupt) at turnEnd: an Interrupt can't come before "turnEnd" (a Trigger only)
+  a Reaction (interrupt) at actionRoll: an Interrupt can't come before "actionRoll" (a Trigger only)
+  a Reaction (trigger) at actionUse: nothing comes after "actionUse": only an Interrupt, before it
+  a Reaction (interrupt) at stateChange: an Interrupt can't come before "stateChange" (a Trigger only)
+  a Reaction (trigger) at forcedMovement: nothing comes after "forcedMovement": only an Interrupt, before it
+  a Reaction (trigger) at save: nothing comes after "save": only an Interrupt, before it
+  a Reaction (trigger) at effectGain: nothing comes after "effectGain": only an Interrupt, before it
+  a Reaction (interrupt) at turnStart: nothing opens "turnStart" for a Reaction or a Feature
+  a Reaction (trigger) at turnStart: nothing opens "turnStart" for a Reaction or a Feature
+  a Reaction (interrupt) at encounterStart: nothing opens "encounterStart" for a Reaction or a Feature
+  a Reaction (trigger) at encounterStart: nothing opens "encounterStart" for a Reaction or a Feature
+VERDICT auto-pass (3 ok, 0 failed, 0 for Lucas's eyes)
+twod12 | chainStops: a term can't be read after a link: the chain goes on [ 'user:bloodied' ]

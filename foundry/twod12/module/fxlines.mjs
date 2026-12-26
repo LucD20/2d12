@@ -316,12 +316,12 @@ export function termFor(famKey, value = "", { op = "atLeast", n = 2 } = {}) {
 /* ------------------------------------------------------------------ what a rule can read (the "+ Add › Only when…" menu, completion) */
 /** The points a rule is read at (2.5); a rule with no part yet: standing (S). */
 export const pointsOf = r => { const p = [...new Set(R.rulePoints(r).map(x => x.point).filter(Boolean))]; return p.length ? p : ["S"]; };
-/** Can a family (with one role, for a relation) be read at every one of these points, on this host? */
-export function familyReads(F, points, { host = "effect", role = "" } = {}) {
+/** Can a family (with one role, for a relation) be read at every one of these points, on this host, by these readers (fxrules.mjs readersOf, v0.1.FX)? */
+export function familyReads(F, points, { host = "effect", role = "", readers = [] } = {}) {
   if (Array.isArray(F.points) && !F.points.length) return false;   // stage 7: no reader yet
   const subs = F.type === "relation" ? [F.subject, role || (F.only ?? [])[0]] : [F.subject];
   if (host !== "effect" && host !== "zone" && subs.some(s => HOST_SUBJECTS.includes(s))) return false;
-  return points.every(pt => subs.every(s => (POINTS[pt] ?? []).includes(s)) && (!F.points || F.points.includes(pt)));
+  return points.every(pt => subs.every(s => (POINTS[pt] ?? []).includes(s)) && (!F.points || F.points.includes(pt))) && R.canAsk(readers, F, role, host);
 }
 /** The roles a relation family offers here. */
 export const rolesFor = (F, points, o = {}) => (F.only ?? []).filter(role => familyReads(F, points, { ...o, role }));
@@ -331,12 +331,12 @@ const onceFams = when => new Set(copy(when).flatMap(t => (isObj(t) && Array.isAr
  * The families a rule can read, by slot in the sentence's order (final-spec 2.10, decision 25: a family is offered only on the parts that read it):
  * [{ slot, title, sub, fams: [{ key, menu, picker, roles }] }], and `left`: the families this rule can't read (the "Not offered" footer).
  */
-export function familiesFor(rIn, { host = "effect", points = null } = {}) {
-  const r = isObj(rIn) && rIn.ruleType ? R.normRule(rIn) : rIn ?? {}, pts = points ?? pointsOf(r), once = onceFams(r.when);
+export function familiesFor(rIn, { host = "effect", points = null, readers = null } = {}) {
+  const r = isObj(rIn) && rIn.ruleType ? R.normRule(rIn) : rIn ?? {}, o = { host, readers: readers ?? R.readersOf(r) }, pts = points ?? pointsOf(r), once = onceFams(r.when);
   const slots = SLOTS.map(([slot, title, sub]) => ({ slot, title, sub, fams: [] })), left = [];
   for (const F of REGISTRY.values()) {
-    const roles = F.type === "relation" ? rolesFor(F, pts, { host }) : null;
-    const ok = F.type === "relation" ? roles.length > 0 : familyReads(F, pts, { host });
+    const roles = F.type === "relation" ? rolesFor(F, pts, o) : null;
+    const ok = F.type === "relation" ? roles.length > 0 : familyReads(F, pts, o);
     if (!ok) { if (!(Array.isArray(F.points) && !F.points.length)) left.push(F); continue; }
     if (once.has(F.key) || (roles && roles.every(ro => once.has(`${F.key}:${ro}`)))) continue;
     slots.find(s => s.slot === F.slot)?.fams.push({ key: F.key, menu: F.menu, picker: F.picker, roles: roles?.filter(ro => !once.has(`${F.key}:${ro}`)) ?? null });
@@ -370,31 +370,26 @@ export const familyOf = k => REGISTRY.get(k) ?? null;
 export const slotTitle = s => SLOTS.find(x => x[0] === s)?.[1] ?? s;
 
 /* ------------------------------------------------------------------ the Ends and an area's rows as listings (v0.0.753) */
-/** The endings, in the order they are listed and offered: [key, "+ Add" words]. A Zone has its own four (no bearer: no Save, no Action of its own). */
-export const ENDS_LIST = [["duration", "After a time"], ["save", "A Save / Shake Off"], ["originBecomes", "Its origin goes Down (or another state)"], ["theyUseAction", "They use an Action"],
-  ["theyRoll", "They roll"], ["theyLeaveSquare", "They leave their square"], ["originStopsThreatening", "Its origin stops threatening them"], ["theyGainHigherGuard", "They gain a higher Guard"], ["originSustains", "Its origin can pay AP to hold it (Sustained)"]];
-export const ZONE_ENDS_LIST = [["duration", "After a time"], ["originBecomes", "Its origin goes Down (or another state)"], ["someoneEndsIt", "Someone ends it with an Action"], ["originPlacesAgain", "Its origin places it again"], ["originSustains", "Its origin can pay AP to hold it (Sustained)"]];
-/** The endings that have a `when` of their own, and the point it is read at (fxrules itemIssues). */
-export const ENDS_WHEN = { theyUseAction: "U2", theyRoll: "R2" };
+export { ENDS_LIST, ZONE_ENDS_LIST, ENDS_WHEN } from "./fxrules.mjs";   // v0.1.FX (M7): the check reads them too
 /** Where a `when` is held: "" the opened rule; "ends.theyUseAction" an ending; "inside.2" / "zone.inside.2" an area's row. Its points and host. */
 export function whereReads(ws, host = "effect") {
   if (!ws) return null;
   const k = ws.split(".")[1];
-  if (ws.startsWith("ends.")) return { points: [ENDS_WHEN[k] ?? "S"], host };
-  return { points: ["Z"], host: ws.startsWith("zone.") ? "zone" : host };
+  if (ws.startsWith("ends.")) return { points: [R.ENDS_WHEN[k] ?? "S"], host, readers: R.readersAt(ws) };
+  return { points: ["Z"], host: ws.startsWith("zone.") ? "zone" : host, readers: R.readersAt("inside") };
 }
 const endWords = (k, e, ctx, zone) => {
-  const one = { [k]: k in ENDS_WHEN ? true : e[k] };
+  const one = { [k]: k in R.ENDS_WHEN ? true : e[k] };
   return (zone ? R.zoneEndsSentence(one, ctx) : R.endsSentence(one, ctx)).replace(/^Lasts /, "").replace(/\.$/, "").replace(/^until /, "");
 };
 /** An Effect's endings as lines ("until", their words, the stored name), an ending's own `when` lines under it. zone: a Zone's. */
 export function endsLines(eIn, ctx = {}, { zone = false } = {}) {
-  const e = R.normEnds(eIn), out = [], list = zone ? ZONE_ENDS_LIST : ENDS_LIST;
+  const e = R.normEnds(eIn), out = [], list = zone ? R.ZONE_ENDS_LIST : R.ENDS_LIST;
   for (const [k] of list) {
     if (e[k] === undefined) continue;
     const v = isObj(e[k]) && e[k].when ? Object.fromEntries(Object.entries(e[k]).filter(([x]) => x !== "when")) : e[k];
     out.push({ id: `e:${k}`, key: k, kw: k === "duration" ? "lasts" : "until", words: endWords(k, e, ctx, zone), stored: isObj(v) && !Object.keys(v).length ? k : storedOf(k, v) });
-    if (ENDS_WHEN[k] && isObj(e[k])) for (const l of whenLines(e[k].when, ctx.names ?? null, `w@ends.${k}`)) out.push({ ...l, ws: `ends.${k}`, sub: true });
+    if (R.ENDS_WHEN[k] && isObj(e[k])) for (const l of whenLines(e[k].when, ctx.names ?? null, `w@ends.${k}`)) out.push({ ...l, ws: `ends.${k}`, sub: true });
   }
   return collapseKeywords(out);
 }
@@ -439,7 +434,7 @@ export function triggerParts(s = {}) {
   return { shown, offered };
 }
 /** Where a trigger's `when` is read: its moment's point, on an Action (null: no moment, nothing to read). */
-export const triggerReads = s => (momentOf(s) ? { points: [R.MOMENT_LIST[momentOf(s)].point], host: "action" } : null);
+export const triggerReads = s => (momentOf(s) ? { points: [R.MOMENT_LIST[momentOf(s)].point], host: "action", readers: R.readersAt("trigger", momentOf(s)) } : null);
 /** The families "+ Add › Only when…" offers a trigger: only those its moment can read (a role its moment lacks is never offered). */
 export function triggerFamilies(s = {}) {
   const wr = triggerReads(s);

@@ -1437,7 +1437,7 @@ export async function useAction(actor, item, opts = {}) {
       const tActors = heldToks.map(t => t.actor).filter(Boolean), mtraits = rollTraits(rollUse, src, actionSlugOf(item));
       const idsNow = () => new Set(modifierList(actor, mtraits, tActors, null, { ap: version.ap }).filter(m => m.match).map(m => String(m.id)));
       const before = idsNow();
-      await M.useMoment(actor, item, { heldTargets, use: { version, traits: mtraits, ap: version.ap, paid: apCost, moved: movesUser(useTraits, version, basicKey), weapon: it.traits.has("weapon") ? previewWeapon : null } });   // v0.1.FX (C8): what this use is
+      await M.useMoment(actor, item, { heldTargets, use: { version, traits: mtraits, ap: version.ap, paid: apCost, moved: movesUser(useTraits, version, basicKey), released: Number(bloodPv?.release) > 0, weapon: it.traits.has("weapon") ? previewWeapon : null } });   // v0.1.FX (C8): what this use is
       const gained = [...idsNow()].filter(id => !before.has(id) && !(data.fx ?? []).includes(id));
       if (gained.length) data.fx = [...(data.fx ?? []), ...gained];
     } catch (e) { console.warn("twod12 | the would-use moment", e); }

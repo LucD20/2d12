@@ -72,6 +72,35 @@ ok   while its origin has no other Effect (effect): nothing
 ok   on a Feature: said
 ok   on an Escalation Passive: nothing
 ok   the sheet: said on a Feature, not on an Escalation Passive
+--- 6c. where the target is the creature with the rule, a property of the target is never known (facts.mjs testFact, 2.4)
+ok   a Resistance: if the target is Undead (effect)
+       "target:tag:undead" is never known here: the target is the creature with this rule. Write "user:tag:undead" for who acts
+ok   a Resistance: the same under an "or" (a warning) (effect)
+       warning: "target:tag:undead" is never known here: the target is the creature with this rule. Write "user:tag:undead" for who acts
+ok   a Resistance: who it is (effect): nothing
+ok   a Resistance: asked of itself, of who acts (effect): nothing
+ok   a Defense: if the target is Undead (effect)
+       "target:tag:undead" is never known here: the target is the creature with this rule. Write "user:tag:undead" for who acts
+ok   a Defense: the same under an "or" (a warning) (effect)
+       warning: "target:tag:undead" is never known here: the target is the creature with this rule. Write "user:tag:undead" for who acts
+ok   a Defense: who it is (effect): nothing
+ok   a Defense: asked of itself, of who acts (effect): nothing
+ok   a Size Rank: if the target is Undead (effect)
+       "target:tag:undead" is never known here: the target is the creature with this rule. Write "user:tag:undead" for who acts
+ok   a Size Rank: the same under an "or" (a warning) (effect)
+       warning: "target:tag:undead" is never known here: the target is the creature with this rule. Write "user:tag:undead" for who acts
+ok   a Size Rank: who it is (effect): nothing
+ok   a Size Rank: asked of itself, of who acts (effect): nothing
+ok   Rolls against them: if the target is Undead (effect)
+       "target:tag:undead" is never known here: the target is the creature with this rule. Write "user:tag:undead" for who acts
+ok   Rolls against them: the same under an "or" (a warning) (effect)
+       warning: "target:tag:undead" is never known here: the target is the creature with this rule. Write "user:tag:undead" for who acts
+ok   Rolls against them: who it is (effect): nothing
+ok   Rolls against them: asked of itself, of who acts (effect): nothing
+ok   their own Rolls: the target is another creature (effect): nothing
+ok   their own Rolls: the user is the creature with the rule (effect)
+       "user:tag:undead" is never known here: the user is the creature with this rule. Write "target:tag:undead" for the creature it acts on
+ok   their own Rolls: who the user is (effect): nothing
 --- 7. nothing left of the old hooks
 ok   no reader of h.hook
 all ok

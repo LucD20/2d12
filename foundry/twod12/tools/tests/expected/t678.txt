@@ -1,5 +1,5 @@
 ok   every fact a moment claims about its Action, roll, weapon, source or damage has a case here
-ok   the check accepts each of them, and its not
+ok   the check accepts each of them, and its not, but what such an event never is
 ok   a Critical with a Fire spell of 2 AP: every term, and its not
 ok   a Tier 2 with a Light weapon, 1 AP: every term, and its not
 --- the damage of several creatures at once (one area's), and a damage that doesn't say its types

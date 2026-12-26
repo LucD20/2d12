@@ -56,7 +56,7 @@ check("Mind Needle ignores Low Cover, only on its own roll, not Medium", own.len
 
 console.log("--- 5. Opportunity Attack and Living Stone are offered");
 for (const n of ["Opportunity Attack", "Living Stone"]) {
-  const a = read("actions", n, "action"), iss = FR.triggerIssues(a.system.trigger);
+  const a = read("actions", n, "action"), iss = FR.triggerIssues(a.system.trigger, { kind: a.system.reactionKind });
   console.log(`  ${n}: ${a.system.reactionKind} on ${a.system.trigger?.moment}, used on ${a.system.reactsTo} | issues: ${JSON.stringify(iss)}`);
   check(`${n}: an Interrupt whose trigger reads`, a.system.reaction && a.system.reactionKind === "interrupt" && !!a.system.trigger?.moment && !iss.length);
 }

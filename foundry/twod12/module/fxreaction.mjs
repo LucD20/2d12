@@ -23,9 +23,9 @@ const seg = (f, cur, opts, cls = "") => `<span class="fr-seg ${cls}">${opts.map(
 /** TRIGGER_FIELDS[line key](sys): the controls a line of the Reaction's listing opens (fxlines.mjs TRIGGER_LINES). */
 export const TRIGGER_FIELDS = {
   kind: s => seg("reactionKind", kindOf(s), [["interrupt", "Interrupt (before it)"], ["trigger", "Trigger (after it)"]], "w"),
-  moment: s => sel("trigger.moment", momentOf(s) || NONE, [[NONE, "None (used by hand)"], ...Object.entries(R.MOMENT_LIST).map(([k, x]) => {
-    const only = kindOf(s) === "interrupt" && !x.interrupt;
-    return [k, `${x.label}${only ? " (a Trigger only)" : ""}`, only && k !== momentOf(s)];
+  moment: s => sel("trigger.moment", momentOf(s) || NONE, [[NONE, "None (used by hand)"], ...Object.entries(R.MOMENT_LIST).filter(([k, x]) => x.interrupt || x.trigger !== false || k === momentOf(s)).map(([k, x]) => {   // v0.1.FX (H6): a moment nothing opens isn't offered
+    const only = kindOf(s) === "interrupt" ? !x.interrupt : x.trigger === false;
+    return [k, `${x.label}${only ? (x.interrupt ? " (an Interrupt only)" : x.trigger === false ? " (nothing opens it)" : " (a Trigger only)") : ""}`, only && k !== momentOf(s)];
   })], "The moment"),
   reactsTo: s => seg("reactsTo", s.reactsTo ?? "user", Object.entries(R.REACTS_TO), "w"),
   heldDamage: s => sel("heldDamage", s.heldDamage ?? "", Object.entries(R.HELD_DAMAGE), "What it does to the damage"),

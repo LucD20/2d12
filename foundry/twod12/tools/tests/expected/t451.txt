@@ -1,5 +1,5 @@
 --- the moment
-  actionUse: {"point":"U2","interrupt":true,"roles":["user","target","action","weapon"],"label":"An Action is used","inter":"a creature would use an Action","trig":"a creature uses an Action"}
+  actionUse: {"point":"U2","interrupt":true,"trigger":false,"roles":["user","target","action","weapon"],"label":"An Action is used","inter":"a creature would use an Action","trig":"a creature uses an Action"}
   the Reaction filters on its trigger: true | hears you: true | an Interrupt held: true
   the targets carried: the row true | the run true | the use true | the card's flag true | the chain true
   useAction holds after the AP and before the roll: true | not a Reaction: true | what it gained joins the roll: true
