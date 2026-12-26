@@ -2,7 +2,7 @@
 
 Lucas, 2026-12-18: "Lets prepare the next playtests. We have a few new classes, lets create new NPCs and playtest maps." His answers: for Party 1 (Durnik, Thaugrim, Tirza, Ragde) **and** the earlier four (Durgan, Kaela, Sylwen, Tobin); maps as Foundry Scenes; three fights, one per test; the NPCs built straight away (revert what doesn't work after the playtest).
 
-**In Foundry:** the compendium **Playtest Scenes** (import a scene, then drag the NPCs from **NPCs** onto its numbered squares, the PCs onto **P**). The creatures: Chapter 14, "The second playtest set"; their cards: `cards/stage0/bestiary.json`; the record: `bestiary-design.md`, "The Ash Cult". Every number is a playtest value.
+**In Foundry:** the compendium **Playtest Scenes** (import a scene, then drag the NPCs from **NPCs** onto its numbered squares, the PCs onto **P**). The creatures: Chapter 14, "The second playtest set"; their cards: `book/cards/stage0/bestiary.json`; the record: `bestiary-design.md`, "The Ash Cult". Every number is a playtest value.
 
 Each fight is built for **4 PCs, fresh** (full Health and Rally Points, Momentum 0), and works for either party: nothing in it is aimed at a class.
 

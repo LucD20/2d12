@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t283.mjs)
-// v0.0.453 (playtest 6; Lucas, 2026-11-19, book/playtest-6.md): the Unfailing trait (Smite), an Effect line whatever the roll, the Minion squads'
+// v0.0.453 (playtest 6; Lucas, 2026-11-19, book/playtests/playtest-6.md): the Unfailing trait (Smite), an Effect line whatever the roll, the Minion squads'
 // recommendation and the GM's clicks, the rewind's refund, Charge (another target, never on a creature), the HUD's stamps, the cover lines.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";

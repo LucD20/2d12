@@ -64,7 +64,7 @@ HP 41 (10.3), BT 38 (9.5), Goblin Sneaks 15 and 4.
    so they got two Bane-free attacks a turn (OC rolled 5 attacks in round 4). **Lucas: NPCs have no weapons, so no Weapon Attack** (a mistake
    of the playtest; it likely did a lot). Fixed in pack L; playtest 3 is the baseline without it.
 4. **Reactions barely existed.** 2 of 4 PCs had none (DP, HA); the fight had two SoF, one Marked Quarry swap and Hold the Line never
-   triggered (OW saved 1 AP for it in round 1). The ruler already said it (ruler/README.md, Positions: "Opportunity Attack is worth 0: the
+   triggered (OW saved 1 AP for it in round 1). The ruler already said it (book/ruler/README.md, Positions: "Opportunity Attack is worth 0: the
    Paladin spends all 5 AP every turn"): nobody keeps a sure attack for a maybe.
 5. **Escalation: every PC's Active turned off their own Passive.** Aura of Protection (spend 1) vs Radiant Zeal (1+); SoF (spend 1, used on
    OC's turn) vs Mending Light (1+: it didn't fire on HP's round 3); Pinning Shot (spend 2) vs Killer's Focus (2+: never used); Twin Shot

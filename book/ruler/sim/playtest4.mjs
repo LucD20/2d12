@@ -1,4 +1,4 @@
-// SIM-4 (2026-11-12): Playtest 4 replayed. The table's encounter (book/playtest-4.md: the four level 1 PCs against an Ogre Chieftain, an Orc Warrior,
+// SIM-4 (2026-11-12): Playtest 4 replayed. The table's encounter (book/playtests/playtest-4.md: the four level 1 PCs against an Ogre Chieftain, an Orc Warrior,
 // a Bandit Thug and three Goblin Sneaks; 4 rounds played) run many times in SIM, and what happened at the table set beside it.
 // Writes book/ruler/playtest-4-sim.md.   node book/ruler/sim/playtest4.mjs   (about 3 minutes)
 import fs from "node:fs";
@@ -17,7 +17,7 @@ const WHO = ["Aveline (Paladin, Smite)", "Durgan (Paladin, Lay On Hands)", "Sylw
 // The enemies as the compendium has them (foundry/twod12/tools/content.mjs; the Bestiary's example NPCs).
 const npcs = () => [S.npcOf("elite", "medium", 1, { name: "Ogre Chieftain", speed: 4, drating: "high" }), S.npcOf("standard", "medium", 1, { name: "Orc Warrior" }), S.npcOf("grunt", "medium", 1, { name: "Bandit Thug" }),
   ...[1, 2, 3].map(() => S.npcOf("minion", "medium", 1, { name: "Goblin Sneak", speed: 7, hrating: "low" }))];
-// The table (book/playtest-4.md).
+// The table (book/playtests/playtest-4.md).
 const text = fs.readFileSync(BOOK + "playtest-4.md", "utf8");
 const dealt = Object.fromEntries([...text.matchAll(/^\| (\w+)[^|]*\| (\d+) \|/gm)].map(m => [m[1], Number(m[2])]));
 const TABLE = { dealt: KEY.map(k => dealt[k] ?? 0), ogre: dealt.Ogre ?? 31, goblin: 3, tiers: [0, 0, 0], npcTiers: [0, 0, 0],
@@ -28,7 +28,7 @@ for (const line of text.split("\n").filter(l => /^- \w+:/.test(l))) {
 }
 const share = a => { const s = a.reduce((x, y) => x + y, 0) || 1; return a.map(x => pc(x / s)).join(" / "); };
 
-const L = ["# Playtest 4 replayed in SIM", "", "Written by `node book/ruler/sim/playtest4.mjs`; don't edit, run it again. The table: `book/playtest-4.md` (Foundry v0.0.342, 4 rounds played, not finished).", "",
+const L = ["# Playtest 4 replayed in SIM", "", "Written by `node book/ruler/sim/playtest4.mjs`; don't edit, run it again. The table: `book/playtests/playtest-4.md` (Foundry v0.0.342, 4 rounds played, not finished).", "",
   `**The encounter:** the four level 1 PCs against an Ogre Chieftain (Elite, Speed 4, a High Basic attack), an Orc Warrior (Standard), a Bandit Thug (Grunt) and three Goblin Sneaks (Minions, Low Health, Speed 7): CV 425, a little over a normal fight. **In SIM:** ${RUNS} fights a cell, stopped after round 4. **The table stopped in the middle of round 4** (only Sylwen and Kaela acted in it: 3 turns for the Paladins and for every enemy), so section 1 compares damage **a turn** and section 2 the state **after round 3**. **What is approximated:** the PCs are the ruler's four R builds, all Human (the table: Sylwen an Elf, Durgan a Dwarf), Kaela with her sheet's Shortbow and Skirmish Shot, and they follow their files' plans (the table also used Marksman's Shot, Skirmish Shot, Heartseeker, Covering Fire, Open Season, Beacon and a Shove); the NPCs use the Bestiary's Specials, not their own cards (Ground Slam, Rally the Tribe, Dirty Trick); the table's map isn't recorded (it had walls: a Push hit one), so three maps are shown.`, ""];
 const CELLS = [["open field", "open", "plan"], ["pillars", "pillars", "plan"], ["close quarters", "closequarters", "plan"], ["pillars, the bigger enemies first", "pillars", "minionsLast"], ["pillars, a casual party", "pillars", "casual"]];
 const res3 = {};

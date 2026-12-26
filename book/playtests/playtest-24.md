@@ -97,7 +97,7 @@ same classes without its own bold override, and add the roll dialog to the galle
 | I7 | Cards now show a button for an Action ("Judge (0R)", "Jeer"); a card has either "Apply Effect" or the button in its text, never an extra one | No: a rule for every card; the list of cards that show one comes with the fix |
 | I8 | Burning Ground's damage comes before its Action card; it goes after | No |
 
-**Five need a mockup (I1 to I5), plus the sound audition (I6).** Lucas's images are in `book/playtest-24/` (section 6).
+**Five need a mockup (I1 to I5), plus the sound audition (I6).** Lucas's images are in `book/playtests/playtest-24/` (section 6).
 
 ## 4. Lucas's design notes (the playtest)
 
@@ -108,7 +108,7 @@ same classes without its own bold override, and add the roll dialog to the galle
 
 1. **Variable AP Actions: a change to the class charter's rule 10** ("a second Version only when it does a different thing, never a
    bigger one"). The new direction: a costlier Version still does a different thing first; it may also be slightly bigger (a die step,
-   [Mod] added, a square of area), never enough to make it the default. The research behind rule 10 (`research/versions-criticals.md`)
+   [Mod] added, a square of area), never enough to make it the default. The research behind rule 10 (`book/research/versions-criticals.md`)
    found the failure was Versions that differ *only* in size; Lucas's direction keeps that guard. **Open:** whether an Action may now
    have three Versions (1, 2 and 3 AP; the charter says at most two), and how much "slightly" is (a number to price, like Talents' +6).
 2. **Terrain control** goes on the list for Talents (`talents-design.md`) and for the spell list (`magic-design.md`): it worked at the
@@ -135,7 +135,7 @@ Passed and deleted from `foundry/to-test.md`: 34 tests. The 9 failures stay unti
 
 Open: log-band, log-ex-bonus.
 
-## 6. Lucas's screenshots (`book/playtest-24/`)
+## 6. Lucas's screenshots (`book/playtests/playtest-24/`)
 
 1. **`1-critical-breakdown.png`, Sylwen's Basic Attack, a Critical (I4).** No die says where it came from: the header reads "Hunting
    Bow ×2, Reload Shot 1d4!+2", and four dice follow in two shapes. The Critical's [V] 1d10! sits under the damage box, so you can't tell

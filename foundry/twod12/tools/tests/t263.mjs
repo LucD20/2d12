@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t263.mjs)
-// v0.0.419 (playtest 5, Version 2: the rules; book/playtest-5.md section 3). (1) Chapter 2, Stacking: an effect tied to the creature that gave it
+// v0.0.419 (playtest 5, Version 2: the rules; book/playtests/playtest-5.md section 3). (1) Chapter 2, Stacking: an effect tied to the creature that gave it
 // is a different effect for each (two Judges); Judge's reduction was the Paladin's choice ("you can reduce", asked; v0.0.527: no reduction). (2) Chapter 3: the creatures
 // inside an area never give Cover against it. (3) The card Structure: a Special about the roll goes above the Attack line (Darting Blade, Hit and
 // Run). (4) The Bestiary: a Tier 2 or 3 rider written in Tiers 2 and 3 ("Pushed N"); an NPC's melee Distance "Reach (X)".

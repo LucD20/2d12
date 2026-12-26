@@ -2,7 +2,7 @@
 
 **Asked 2026-11-19 (Lucas, playtest 6):** a corner line from Sylwen to the Ogre passed through Kaela, and Foundry gave no Cover. Should a
 creature on any line give Cover, or only one on the center line (2d12 today)? **What was read:** search summaries only, with the pages not
-opened, so everything below is a **[lead]** until checked. The playtest's record is `book/playtest-6.md` (R1).
+opened, so everything below is a **[lead]** until checked. The playtest's record is `book/playtests/playtest-6.md` (R1).
 
 ## Takeaways
 

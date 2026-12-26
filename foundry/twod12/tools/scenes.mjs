@@ -90,7 +90,7 @@ export function sceneDocs(stats) {
       environment: { darknessLevel: sc.darkness ?? 0, globalLight: { enabled: !(sc.darkness > 0.5) } },
       levels: [{ _id: lv, _key: `!scenes.levels!${_id}.${lv}`, name: "Ground", sort: 0, flags: {}, _stats: stats, background: { src: `systems/twod12/art/scenes/${sc.slug}.webp` } }],
       walls, lights, regions, drawings: [], tokens: [], notes: [], sounds: [], tiles: [],
-      flags: { twod12: { playtest: { fight: sc.fight, starts: sc.starts, kit: "book/playtest-kit-ash-cult.md" } } }, _stats: stats
+      flags: { twod12: { playtest: { fight: sc.fight, starts: sc.starts, kit: "book/playtests/playtest-kit-ash-cult.md" } } }, _stats: stats
     };
   });
 }

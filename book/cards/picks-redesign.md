@@ -23,7 +23,7 @@
 - **Properties a pick can use, in the book:** **Puncture X (material)** (damage from a [Strike, Weapon] Action ignores X Guard of a target that wears that material), **Vicious** (1[D] more on a Critical), **Trip** and **Shove** (the Basic Action without a free hand, at the weapon's Reach), **Long**, **Two-handed**, **Tool**, **Concealable**. **Approved as a concept, not written:** **Hooked** (1 Boon on Trip against a creature you hit with this weapon this turn; knives decision 2).
 - **Armor materials** (Chapter 15): Cloth, Leather, Mail, Scale, Plate. An NPC's armor is a Gear item that gives only its material; **Natural Armor (material)** is a Feature. **No armor gives Guard** (it comes from Stone Blood, Bulwark of Faith, Second Wind and the like), so Puncture matters only when something else gave the target Guard.
 - **A Technique** is a Round card in the Structure, one roll (more only when the card says so: decision 3), the weapon's own thing seen on most uses, a choice attached to using it; it writes `1[W]`; a Tier 3 adds something; no second Version that is only bigger; no copy of a class card or its name.
-- **Today's placeholder:** the **Greatpick** (Hammers, Basic placeholder): `Melee, Puncture 3 (Mail), Two-handed, Vicious`, Pierce, `[V] 0 / 5 + 1d6! / 9 + 1d8!`; its draft Technique **Raven's Beak** (1[D] / 2[D] more against a Prone target) lives in `playtest-drafts/party-1.md` only. Thaugrim (Dwarf, draft Fighter, Stone Blood) carries it. Placeholders are not design: they are a margin, never the measure.
+- **Today's placeholder:** the **Greatpick** (Hammers, Basic placeholder): `Melee, Puncture 3 (Mail), Two-handed, Vicious`, Pierce, `[V] 0 / 5 + 1d6! / 9 + 1d8!`; its draft Technique **Raven's Beak** (1[D] / 2[D] more against a Prone target) lives in `playtests/playtest-drafts/party-1.md` only. Thaugrim (Dwarf, draft Fighter, Stone Blood) carries it. Placeholders are not design: they are a margin, never the measure.
 - **Hammers** (Mace, Maul, Greatpick) is still a placeholder group; this pass is its first written piece.
 
 ## Research
@@ -268,7 +268,7 @@ Way 2 as first written was about +0.7 on a 1 AP card; the knives' and swords' Te
 - **Puncture 3 (Mail):** the placeholder's, one more than the Nadziak's 2 (two hands drive harder).
 - **Vicious:** kept from the placeholder: the big Tier 3 grows again on a Critical. Option: drop it and keep the row.
 - **Tool:** a mattock is a digging tool, so the Tool property fits (its Checks: "chopping, clearing brush, dressing game, and similar activities": digging is one). New to it; the placeholder didn't have it.
-- **Two-handed, Melee, Range 1, Basic.** The name **Mattock** replaces "Greatpick" in Chapter 15 and in `playtest-drafts/party-1.md` (Thaugrim's "Matilda").
+- **Two-handed, Melee, Range 1, Basic.** The name **Mattock** replaces "Greatpick" in Chapter 15 and in `playtests/playtest-drafts/party-1.md` (Thaugrim's "Matilda").
 
 **For Lucas:** the damage (1, 2 or 3); Pierce / Slash or Pierce; Vicious, yes or no; Tool, yes or no.
 
@@ -385,7 +385,7 @@ Way 2 as first written was about +0.7 on a 1 AP card; the knives' and swords' Te
 
 **Decided along the way:** Hammer Then Beak is 3 AP with no extra [D] (the ruler's check, below); a Technique is worth 10% to 35% more than today's Basic Attack (a 2 AP one, than two); a Technique may make more than one roll when its card says so.
 
-**What applying would touch** (when he says so): `rules-src/15-gear.md` (eleven groups; Picks in the Melee table, the Greatpick's row gone; the two properties; the two Techniques and a line on the group; Puncture's example names the Mattock), `rules-src/09-glossary.md` (Picks, Unassuming, Relocate (property)), `cards/stage0/gear.json` (the two cards), `playtest-drafts/party-1.md` (Thaugrim's Greatpick "Matilda" becomes a Mattock, its row and Raven's Beak), `rules-backlog.md`, `foundry/foundry-backlog.md` (the Foundry follow-up: the two weapons, two properties, two Techniques, Hammer Then Beak's two Basic Attacks), the book build. The Foundry pass is a separate version.
+**What applying would touch** (when he says so): `rules-src/15-gear.md` (eleven groups; Picks in the Melee table, the Greatpick's row gone; the two properties; the two Techniques and a line on the group; Puncture's example names the Mattock), `rules-src/09-glossary.md` (Picks, Unassuming, Relocate (property)), `cards/stage0/gear.json` (the two cards), `playtests/playtest-drafts/party-1.md` (Thaugrim's Greatpick "Matilda" becomes a Mattock, its row and Raven's Beak), `rules-backlog.md`, `foundry/foundry-backlog.md` (the Foundry follow-up: the two weapons, two properties, two Techniques, Hammer Then Beak's two Basic Attacks), the book build. The Foundry pass is a separate version.
 
 ## The ruler's check (Lucas, 2026-12-18: "Run a ruler in each property and damage, including how many hands it takes, see if there is balanced")
 
@@ -473,6 +473,6 @@ Run on the ruler's own functions (`book/ruler/core/dice.mjs`: its exploding-die 
 
 ## APPLIED TO THE BOOK (2026-12-18, `pack-picks`)
 
-Lucas: "Apply to the book". Chapter 15 (the Melee table: the Nadziak and the Mattock rows, the Greatpick row gone; the two Techniques; the properties Unassuming and Relocate; eleven Weapon Groups), the glossary (the group list, Relocate (property), Unassuming), `cards/stage0/gear.json` (Hammer Then Beak, Raven's Beak), Thaugrim's Mattock in `playtest-drafts/party-1.md`. Logged: `rules-backlog.md` and `foundry-backlog.md`, THE PICKS. Foundry: not built.
+Lucas: "Apply to the book". Chapter 15 (the Melee table: the Nadziak and the Mattock rows, the Greatpick row gone; the two Techniques; the properties Unassuming and Relocate; eleven Weapon Groups), the glossary (the group list, Relocate (property), Unassuming), `cards/stage0/gear.json` (Hammer Then Beak, Raven's Beak), Thaugrim's Mattock in `playtests/playtest-drafts/party-1.md`. Logged: `rules-backlog.md` and `foundry-backlog.md`, THE PICKS. Foundry: not built.
 
 Built in Foundry v0.0.857 (Lucas: "Build Picks in Foundry"): `foundry-backlog.md`, THE PICKS.

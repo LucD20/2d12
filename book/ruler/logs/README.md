@@ -1,6 +1,6 @@
 # The fights' logs
 
-Foundry's Encounter Log archives, exported from Lucas's worlds and added with his yes (2026-12-24). The write-ups are `book/playtest-NN.md`. Read one with `node book/ruler/sim/logreader.mjs book/ruler/logs/playtest-28.json`.
+Foundry's Encounter Log archives, exported from Lucas's worlds and added with his yes (2026-12-24). The write-ups are `book/playtests/playtest-NN.md`. Read one with `node book/ruler/sim/logreader.mjs book/ruler/logs/playtest-28.json`.
 
 | File | Played on | Squares | Notes |
 |---|---|---|---|

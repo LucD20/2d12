@@ -11,7 +11,7 @@ Find the root cause of `$ARGUMENTS` and fix it. If no bug was given, ask for it 
 
 Each phase has a gate: don't start the next one until the gate is met. Don't guess a fix before Phase 3.
 
-**Where the evidence is:** the playtest's record (`book/playtest-NN.md`, its screenshots in `book/playtest-NN/`), the Encounter Log Lucas pastes (`module/enclog.mjs` writes it), the open bug lists in `foundry/foundry-backlog.md` (the `## PLAYTEST NN` sections), and the changelog `foundry/twod12/docs/reference.md` and `archive/backlogs/changelog-to-v0.0.999.md` (search both for the feature: a bug often has an earlier version that touched it). Read these before Phase 1.
+**Where the evidence is:** the playtest's record (`book/playtests/playtest-NN.md`, its screenshots in `book/playtests/playtest-NN/`), the Encounter Log Lucas pastes (`module/enclog.mjs` writes it), the open bug lists in `foundry/foundry-backlog.md` (the `## PLAYTEST NN` sections), and the changelog `foundry/twod12/docs/reference.md` and `archive/backlogs/changelog-to-v0.0.999.md` (search both for the feature: a bug often has an earlier version that touched it). Read these before Phase 1.
 
 ## Phase 1: a feedback loop that can go red
 

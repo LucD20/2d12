@@ -178,5 +178,5 @@
    ]
   }
  ],
- "_about": "PAUSED DRAFTS of the Kineticist's Air Gate, not approved. Read book/cards/kineticist-air-gate.md first. Not in the book or Foundry. Price them: node book/ruler/cli.mjs cards --draft book/playtest-drafts/air-gate.json"
+ "_about": "PAUSED DRAFTS of the Kineticist's Air Gate, not approved. Read book/cards/kineticist-air-gate.md first. Not in the book or Foundry. Price them: node book/ruler/cli.mjs cards --draft book/playtests/playtest-drafts/air-gate.json"
 }

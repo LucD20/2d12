@@ -7,7 +7,7 @@
 1. Go over the cards below with Lucas, one at a time. The ideas he liked: Thunderhead, Gale Road, Pinwheel, the blast. The words are Claude's.
 2. He hasn't chosen the second Air spell (Eye of the Storm is Claude's pick; two others are below).
 3. Once he approves: the Line's width goes in Chapter 3 (it replaces the "Lines wider than 1 square" note), the cards in `cards/stage0/kineticist.json` and Chapter 20, then Foundry.
-4. The same cards as data, for the Ruler: `book/playtest-drafts/air-gate.json`. Change both together.
+4. The same cards as data, for the Ruler: `book/playtests/playtest-drafts/air-gate.json`. Change both together.
 
 **The Gate in a line:** stand in the crowd, turn it, then blow it away.
 

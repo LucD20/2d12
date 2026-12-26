@@ -1,4 +1,4 @@
-// Playtest Party 1 (2026-12-15; book/playtest-drafts/party-1.md):
+// Playtest Party 1 (2026-12-15; book/playtests/playtest-drafts/party-1.md):
 // Draft classes (Weaponmaster, Witch, Kineticist), their features/spells/talents in Structure v2,
 // and the 4 converted Level-1 PCs (Durnik Hearthguard, Thaugrim, Tirza, Ragde) — armor since v0.0.893 (Lucas, 2026-12-21: "assign the best for each").
 import { readFileSync } from "node:fs";

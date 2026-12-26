@@ -1,6 +1,6 @@
 # Playtest 6, section 6: the five redesigns (D1 to D5)
 
-Lucas's notes: `book/playtest-6.md`, section 6. **Mockups only: nothing in `foundry/twod12/` or `book/` changed.** Each part draws **today**
+Lucas's notes: `book/playtests/playtest-6.md`, section 6. **Mockups only: nothing in `foundry/twod12/` or `book/` changed.** Each part draws **today**
 (the system's own code and CSS on example data, as the code stood on 2026-11-19) beside the **proposal**, dark and light. Where a choice is
 real there are two options, A and B, with the one recommended and why.
 

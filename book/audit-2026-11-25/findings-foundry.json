@@ -750,7 +750,7 @@
    "book/rework-r.md",
    "book/weapon-trees.md",
    "book/weapons-flat.md",
-   "book/playtest-2.md to playtest-6.md and book/playtest-5/"
+   "book/playtests/playtest-2.md to playtest-6.md and book/playtests/playtest-5/"
   ],
   "evidence": "Each opens with its own status: APPROVED / APPLIED / DECIDED / SUPERSEDED (e.g. weapon-trees.md: 'SUPERSEDED (2026-11-16) by the Bow remake'; line-area-prompt.md: 'APPLIED 2026-11-02 in pack L'), or is a playtest's report. None is named by CLAUDE.md or HANDOFF.md except playtest-2.md and playtest-6.md; each is cited by 3 to 15 other .md files (grep), so a move needs those links rewritten. archive/book-drafts/ already holds this kind of file.",
   "size": "22 files and 1 folder, about 5,000 lines",

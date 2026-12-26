@@ -14,7 +14,7 @@
 ## How it applies to 2d12 (Claude's reading)
 - 2d12 already alternates sides (the zipper) and sells a little choice for 1 AP (Swapping Initiative). Side initiative with chosen order is that choice made free and constant.
 - Chapter 2's EoT rule is written on initiative slots; alternating sides keep the slots, full popcorn doesn't.
-- The analysis and Claude's view: `book/playtest-19.md`, section 4.
+- The analysis and Claude's view: `book/playtests/playtest-19.md`, section 4.
 
 ## Sources (not opened in this pass)
 - The Angry GM, "Popcorn Initiative": https://theangrygm.com/popcorn-initiative-a-great-way-to-adjust-dd-and-pathfinder-initiative-with-a-stupid-name/

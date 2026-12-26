@@ -1,6 +1,6 @@
 # The HUD, round 3 (playtest 5, group D): the mockup
 
-Lucas (playtest 5, `book/playtest-5.md` sections D and 1g): the Basic tab needs refitting (D1); both Modifiers, no Vigor / Resolve words and
+Lucas (playtest 5, `book/playtests/playtest-5.md` sections D and 1g): the Basic tab needs refitting (D1); both Modifiers, no Vigor / Resolve words and
 a readable weight in the identity area, "mostly good so it's small" (D2); the macro bar at the bottom, the Hands above it, the empty space
 the **Situational section** for every "act now" control, the triggers included (D3); a condition as an icon under AP / Esc, the HUD must not
 grow (D4); Strafe's Advance in the HUD's place, not the old floating bar (D7).

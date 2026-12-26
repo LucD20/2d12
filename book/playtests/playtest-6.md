@@ -71,7 +71,7 @@ see their use; the flavor is right.
 ## 3. Decided (Lucas, 2026-11-19)
 
 1. **Tier 1: a trait, not a frequency rule** (Lucas: "Instead of tying it to Encounter, maybe we can just make it a trait and apply to Actions
-   where it would make sense"; option (a)'s idea, 4e's "Reliable"; `research/nova-burst.md`). **No SIM** (Lucas: the SIM is outdated; the focus
+   where it would make sense"; option (a)'s idea, 4e's "Reliable"; `book/research/nova-burst.md`). **No SIM** (Lucas: the SIM is outdated; the focus
    is hands-on playtests). As a trait it needs no exceptions: it goes only on Actions where it makes sense, so a Save Action or an area never
    gets it ("Saves likely won't ever get it"). **The name wants a better word than Reliable** (section 7). Claude's draft (a Keywords trait):
    > **Persistent.** When this Action's roll gets a Tier 1, the Action isn't spent: you can use it again. You still spend its AP.
@@ -89,7 +89,7 @@ see their use; the flavor is right.
    from that split and the GM changes it there (it needs a "new squad" choice: F6).
 6. **Warn, don't block (R3): nothing stays blocked** beyond true impossibilities (Lucas: "Not that I have noticed").
 7. **The chat card's Full / Half / Double move to a right-click on Apply** (Lucas); the sliders button opens the damage breakdown (D2).
-8. **Cover from creatures (R1): Claude's recommendation, keep the center line** (the research: `research/cover-from-creatures.md`), and make the map
+8. **Cover from creatures (R1): Claude's recommendation, keep the center line** (the research: `book/research/cover-from-creatures.md`), and make the map
    show it (F7). Waiting for Lucas's word.
 
 ## 4. Rules questions and Claude's answers

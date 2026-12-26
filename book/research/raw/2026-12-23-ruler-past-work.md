@@ -141,7 +141,7 @@ Origin: **L** decided by Lucas; **D** derived by arithmetic from a decision; **F
 
 **F10. Flat prices for things that compound.** Rider prices held "for riders spread over the party, not stacked on one PC" (`rules-backlog.md:853`): a 2 AP Encounter Action with half its points in riders on one PC was as bad as double damage. Three Standards on one PC, and War Howl on 2.5 PCs, are the same shape.
 
-**F11. A measure that reports 0 for what it cannot see.** The old SIM priced an Escalation 6 Passive at 0, the Opportunity Attack at 0, Speed at 0 on an open field. Today the analyzer prints "0% (Easy)" for a playtest file it cannot parse [computed: `cli.mjs analyze book/playtest-20.md book/playtest-16.md`]. `armor-pricing.md` already has the right rule: "[not priced] a blind spot (never a 0)".
+**F11. A measure that reports 0 for what it cannot see.** The old SIM priced an Escalation 6 Passive at 0, the Opportunity Attack at 0, Speed at 0 on an open field. Today the analyzer prints "0% (Easy)" for a playtest file it cannot parse [computed: `cli.mjs analyze book/playtests/playtest-20.md book/playtests/playtest-16.md`]. `armor-pricing.md` already has the right rule: "[not priced] a blind spot (never a 0)".
 
 **F12. Arguing from today's roster.** Raised to the top of CLAUDE.md on 2026-12-05 because it "keeps happening". The wisp's Holy Weakness against two Paladins, Strafe sweeping 2-tick goblins and the Mind Saves on War Howl are all in the record as reasons for a number.
 
@@ -214,7 +214,7 @@ All: four PCs, level 1, Momentum 0, fresh party, Lucas alone on both sides. "Sco
 | Ash 1 | 0.0.880 | Party 1 (188) | Templar, Priest, Wolf, 2 Acolytes | 4 | 66 | 64% | ? | ? | 0 | No armor: Armor Defense 2 lower; new classes; Pyre Burst showed 0 in the report (bug) |
 | Ash 2 | before 0.0.894 | Party 1, armored | Priest, Pyre Guard, Wolf, 2 Acolytes | 4 | 35 | 22% | 24% | ? | 0 | Two card rules changed in 0.0.894; Acolytes never acted |
 
-Sources: the "numbers" table of each `book/playtest-NN.md` and the Log lines quoted there (for example `playtest-16.md:37`); `playtest-ash-cult-1.md`, `playtest-ash-cult-2.md` [read].
+Sources: the "numbers" table of each `book/playtests/playtest-NN.md` and the Log lines quoted there (for example `playtest-16.md:37`); `playtest-ash-cult-1.md`, `playtest-ash-cult-2.md` [read].
 
 **What the table says** [computed]:
 
@@ -234,7 +234,7 @@ Sources: the "numbers" table of each `book/playtest-NN.md` and the Log lines quo
 - **E4. `book/rules-src/14-bestiary.md:65`** says the normal fight "lasts 3 to 4 rounds". Lucas, 2026-11-30: "no need to increase to 3.5", decided as about 3 rounds (`bestiary-design.md:786`). The measured fights at score 38 lasted 2.0, 2.1 and 4.0.
 - **E5. `book/ruler/encounter-score/pt.py:1`** scores the formula against attempted damage ("raw"), while Chapter 14 defines the score as the share of Health the fight takes. Playtest 18: 45% attempted, 36% taken.
 - **E6. `book/rules-src/14-bestiary.md:268`.** "A creature's damage in a fight is about [...] a Standard 42." The score's own normal fight gives three Standards 37.5% of 182, about 23 each; four Standards 31 each [computed]. 42 is 17 × 2.5 turns with no source. Every √(1 + X ÷ D) price rests on it.
-- **E7. `book/playtest-27.md:22`, `playtest-28.md:23`, `playtest-29.md:21`.** "The builder's 'Normal' held" for the Ogre, two Wisps and three Goblins. By Chapter 14 that line-up scores 65, Deadly [computed]. Either the Foundry builder disagrees with the book or the review misread it; not settled here.
+- **E7. `book/playtests/playtest-27.md:22`, `playtest-28.md:23`, `playtest-29.md:21`.** "The builder's 'Normal' held" for the Ogre, two Wisps and three Goblins. By Chapter 14 that line-up scores 65, Deadly [computed]. Either the Foundry builder disagrees with the book or the review misread it; not settled here.
 - **E8. `book/ruler/README.md:8`** describes the CV as "×1.12 / ×1.045 / ×1.065"; the book and `core/bestiary.mjs:21` add percentages.
 - **E9. `book/ruler/core/bestiary.mjs:44-56`.** The rider list lacks Hindered X (½) and names Provoked "taunted"; `riderValue` defaults the chance to 0.65 where Chapter 14 says a Tier 3 rider lands about 1 in 5 (`:156`).
 - **E10. `book/ruler/cli.mjs analyze`** on `playtest-20.md` and `playtest-16.md` prints "1 rounds · 0% party Health taken", "No log anomalies detected" [computed]. A parse failure reads as an easy fight.

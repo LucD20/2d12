@@ -567,7 +567,7 @@ The difficulties are wide on purpose: dice swing, and a fight often costs more o
 - **After it:** the retune, then the Boss, the roles as offsets, the budget's bands, the pricing.
 - **What is left of the Bestiary, besides the Boss and the numbers (2026-11-25):** more creatures (four exist, one a rank); the budget (the CV of the easy, hard and deadly bands, the caps, the party's size, the fights a day); the roles; whether the ratings (Terrible to Extreme) come back at all; a simple pricing for an NPC's Actions (ready lines by rank and AP cost); how a level 2 or 3 creature is written (options, never numbers); the later Stages; the list of Tags (Chapter 7's open box; Goblin and Ogre are in use); in Foundry, the NPC Builder tab (still on the old tables) and the SIM (frozen on the old Bestiary).
 
-## Playtest 8 against the decisions (2026-11-26; `book/playtest-8.md`; one fight: nothing here changes a number)
+## Playtest 8 against the decisions (2026-11-26; `book/playtests/playtest-8.md`; one fight: nothing here changes a number)
 
 The first fight on the rebuilt numbers: the four pregens against the Ogre Chieftain, the Orc Warrior, the Grave Wisp and two Goblin Sneaks (CV 410, 102 a PC), measured by the Encounter Log.
 
@@ -1051,7 +1051,7 @@ From Stage 1 a PC adds +1 to two Attributes' Saves, Attribute Actions and Attrib
 
 ## The Ash Cult (2026-12-18; Lucas: "Lets prepare the next playtests [...] lets create new NPCs and playtest maps", "Build straight away")
 
-Four creatures at level 1 for the second playtest set, with the Wolf of Chapter 14's guide. Their stat blocks: Chapter 14, "The second playtest set"; their cards: `book/cards/stage0/bestiary.json`; the fights: `book/playtest-kit-ash-cult.md`.
+Four creatures at level 1 for the second playtest set, with the Wolf of Chapter 14's guide. Their stat blocks: Chapter 14, "The second playtest set"; their cards: `book/cards/stage0/bestiary.json`; the fights: `book/playtests/playtest-kit-ash-cult.md`.
 
 - Ash Acolyte (Minion, 3 ticks): a sickle and a thrown ember. Comes in squads. Its Ember Toss deals Resolve damage (Lucas, 2026-12-19, his notes on v0.0.880).
 - Ash Priest (Standard controller, CV 90): Low damage; Sermon of Ash (an Aura 2, 1 Boon on Saves), Censer Smoke (was Choking Smoke, 2026-12-20), and Feed the Pyre when an Ashbound ally goes Down.

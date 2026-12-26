@@ -1,6 +1,6 @@
 # Playtest 3 (2026-11-03): the baseline (no NPC Weapon Attack, v0.0.222 + the Encounter Log)
 
-Same party and foes as playtest 2 (book/playtest-2.md): Dwarf Paladin, Human Paladin, Elf Archer, Human Archer against the Ogre Chieftain,
+Same party and foes as playtest 2 (book/playtests/playtest-2.md): Dwarf Paladin, Human Paladin, Elf Archer, Human Archer against the Ogre Chieftain,
 the Orc Warrior, the Bandit Thug and two Goblin Sneaks. The log below is the Encounter Log's copy (v0.0.223), as Lucas pasted it.
 
 ## The log

@@ -32,7 +32,7 @@ All of them are in `foundry/foundry-backlog.md`, "PLAYTEST 19", not built (Lucas
 
 ## 4. Popcorn initiative for 2d12 (Lucas's question; Claude's analysis, nothing decided)
 
-**What 2d12 has now (Chapter 2):** a rolled **zipper** (the sides alternate, each side's creatures from the highest roll), **Swapping Initiative** for 1 AP, and **EoT effects that end at an initiative slot**. The notes behind this answer: `research/initiative.md`.
+**What 2d12 has now (Chapter 2):** a rolled **zipper** (the sides alternate, each side's creatures from the highest roll), **Swapping Initiative** for 1 AP, and **EoT effects that end at an initiative slot**. The notes behind this answer: `book/research/initiative.md`.
 
 **Popcorn (the Angry GM's name):** no fixed order; the creature that just acted picks who goes next, either side, from those who haven't acted this round. Close kin: **Draw Steel** and **Lancer** alternate the sides, and **the players choose which of their characters goes** each time (side initiative with chosen order).
 

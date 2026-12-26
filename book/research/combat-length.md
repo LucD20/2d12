@@ -59,7 +59,7 @@ Not found or not searched: ICON, Fabula Ultima, Trespasser, Strike!, Beacon, War
 - Zupancic's 1-round "flash" fight: players may barely act and set-up features go to waste [checked, his sense, not his words].
 - Mearls on 5e: "A party that unloads with their best powers simply breaks the system" (`nova-burst.md`) [checked].
 - Bilsland: monsters dying "so fast that the monsters were not challenging the characters" [checked].
-- Lucas, playtest 8: "It felt almost brainless, doing attack after attack most of the time"; "Demoralize didnt have a chance of shining"; "It also felt easy until the ogre did his turn" (`book/playtest-8.md`).
+- Lucas, playtest 8: "It felt almost brainless, doing attack after attack most of the time"; "Demoralize didnt have a chance of shining"; "It also felt easy until the ogre did his turn" (`book/playtests/playtest-8.md`).
 
 **Too long (the slog, the grind, padded sumo).**
 - Zupancic: 5 rounds "the 'long' combat", 6 or more "the 'slog' combat" unless it is a planned special fight [checked].
@@ -188,4 +188,4 @@ The options combine: the commonest pattern in the games read is a moderate rise 
 - Lancer fan sitreps: Delivery (round 6), https://professorcoldheart.itch.io/fly-from-montgomery-a-lancer-scenario/devlog/709218/map-3-introducing-the-delivery-sitrep ; Lancer: Enhanced Combat (round 8), https://interpoint-station.itch.io/lancer-enhanced-combat/devlog/648745/lancer-enhanced-combat-release ; "The GM's Guide To Building Lancer Encounters": https://owacsender.substack.com/p/the-gms-guide-to-building-lancer ; Holdout write-up: https://knowledgeandknicknacks.blogspot.com/2024/01/sitrep-showdown-outpost-assault.html
 - Kill Team review, GamesRadar: https://gamesradar.com/warhammer-40000-kill-team-starter-set-review ; Goonhammer core rules review: https://goonhammer.com/kill-team-2024-review-the-core-rules
 - Marvel Crisis Protocol review, Meeple Mountain: https://www.meeplemountain.com/reviews/marvel-crisis-protocol ; Green Stuff World guide: https://www.greenstuffworld.com/en/module-blog?id=151
-- In the project: `book/bestiary-design.md` (decisions 3, 13, 14; playtest 8 against the decisions), `book/playtest-8.md`, `book/rules-src/02-turns.md`, `book/core-rework.md` (F2), `book/ruler/fight-identity.mjs` (the count in section 5), and the research files of section 1.
+- In the project: `book/bestiary-design.md` (decisions 3, 13, 14; playtest 8 against the decisions), `book/playtests/playtest-8.md`, `book/rules-src/02-turns.md`, `book/core-rework.md` (F2), `book/ruler/fight-identity.mjs` (the count in section 5), and the research files of section 1.

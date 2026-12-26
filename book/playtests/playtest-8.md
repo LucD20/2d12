@@ -30,7 +30,7 @@ number (Lucas on Trip: "Keep as is, we need more playtests"). The HUD's fixed bu
 
 ## 2. The full report (Claude, 2026-11-26)
 
-Everything here is counted from the Encounter Log's report (section 5) and the cards as they are in `cards/stage0/` and `cards/basic-actions.json`.
+Everything here is counted from the Encounter Log's report (section 5) and the cards as they are in `book/cards/stage0/` and `book/cards/basic-actions.json`.
 **One fight is one sample: nothing here is a reason to change a number yet.** Where the log doesn't say something (an Escalation, which Boons
 and Banes a roll had, a Save's Tier), it is marked as not known, not guessed.
 

@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t581.mjs; build the packs first)
-// v0.0.862 (automating Party 1, book/playtest-drafts/party-1.md): Channel Elements' two Modes give the Gates (one at a time: their exclusiveGroup;
+// v0.0.862 (automating Party 1, book/playtests/playtest-drafts/party-1.md): Channel Elements' two Modes give the Gates (one at a time: their exclusiveGroup;
 // its 0 AP use at the start of an encounter: Judge's grant); Elemental Blast's Gates are Modes with their own Distance; a cost that adds Surge is
 // each Version's Surge (Frays of Sleep); an Action's own rule holds on the Cover check (coverIgnored's name: Mind Needle ignores Low Cover);
 // Opportunity Attack and Living Stone are offered (their triggers read); Stonebind Grit's Steadiness penalty is its value.

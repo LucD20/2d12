@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t262.mjs)
-// v0.0.418 (playtest 5, Version 1: the fixes; book/playtest-5.md section 3). V1.1: a click uses an action button, a right-click opens its rule.
+// v0.0.418 (playtest 5, Version 1: the fixes; book/playtests/playtest-5.md section 3). V1.1: a click uses an action button, a right-click opens its rule.
 // V1.2: a condition written in a Tier applies when its Tier lands (G1-G3), a condition or effect chip dragged onto a token (G1), Rebuke's Hindered
 // (G8: a Save Action with no damage runs its chain on use), Slip Away's Evade off its turn (G6), Judge with no target (G4: asks, else Apply Effect),
 // Steadiness asked only when an ally moves you (H1), the HUD without the Techniques not unlocked (D6).

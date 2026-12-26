@@ -161,7 +161,7 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Heckle | Gold | v0.0.687: 2R. v0.0.684 (E7): offered as an Interrupt when an enemy within 5 squares that can hear you would use a Round or Encounter Action (held before its roll); you pick one of its targets: the Action is Doomed against it (Heckle (Doomed)), and Riled 1. Riled counts from the creature's next roll (the held Action's Modifier is already set) |
 | Swing and a Miss (Feature, level 2) | Bronze | the Escalation +1 (deferred, plan section 3) |
 
-## Party 1's draft classes (v0.0.862; `tools/party1-playtest.mjs`, `book/playtest-drafts/party-1.md`; what waits: `foundry/party1-auto-plan.md`)
+## Party 1's draft classes (v0.0.862; `tools/party1-playtest.mjs`, `book/playtests/playtest-drafts/party-1.md`; what waits: `foundry/party1-auto-plan.md`)
 | Card | Rating | What is by hand |
 |---|---|---|
 | Combat Hallmark (Weaponmaster, level 2: switched off in v0.0.936) | Gold | v0.0.874: the chosen Talent, its Signature Modifier, the daily Unfailing or −1 AP |

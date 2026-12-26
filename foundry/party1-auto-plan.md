@@ -1,6 +1,6 @@
 # Automating Party 1's draft classes (2026-12-18)
 
-Lucas, 2026-12-18: "We need to automate the new classes. It is hard to playtest without the automation." The classes: the Fighter, the Witch and the Kineticist of `book/playtest-drafts/party-1.md` (Thaugrim, Tirza, Ragde; Durnik is a Paladin with Shared Burden, already Gold). The cards: `foundry/twod12/tools/party1-playtest.mjs`.
+Lucas, 2026-12-18: "We need to automate the new classes. It is hard to playtest without the automation." The classes: the Fighter, the Witch and the Kineticist of `book/playtests/playtest-drafts/party-1.md` (Thaugrim, Tirza, Ragde; Durnik is a Paladin with Shared Burden, already Gold). The cards: `foundry/twod12/tools/party1-playtest.mjs`.
 
 ## 1. Built in v0.0.862 (data, and two small readers)
 

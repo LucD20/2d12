@@ -1,5 +1,5 @@
 {
- "_about": "The playtest maps (v0.0.836, 2026-12-18): one character a square, 24 x 16 squares, 100 px each. tools/scenes/draw-scenes.py draws art/scenes/<slug>.webp from them; tools/scenes.mjs builds the Playtest Scenes compendium (walls, Regions, lights) from them. Change a map here, then run both. The book: book/playtest-kit-ash-cult.md.",
+ "_about": "The playtest maps (v0.0.836, 2026-12-18): one character a square, 24 x 16 squares, 100 px each. tools/scenes/draw-scenes.py draws art/scenes/<slug>.webp from them; tools/scenes.mjs builds the Playtest Scenes compendium (walls, Regions, lights) from them. Change a map here, then run both. The book: book/playtests/playtest-kit-ash-cult.md.",
  "legend": {
   ".": "open ground",
   "#": "wall (solid)",
