@@ -50,7 +50,7 @@ await E.applyEffects(["Item.Rage"], ["Actor.kai"], origin, { duration: { until: 
 await E.applyEffects(["Item.Rage"], ["Actor.kai"], origin, { duration: { until: "endOfTurn", rounds: 1 } }); console.log("applied again until the end of the turn (v0.0.779: its 5 rounds cover it, nothing is made):", remainingOf());
 console.log("--- Empowered and Enfeebled values on an effect");
 const mod = e => { const r = e.flags.twod12.rules[0]; return `empowered ${JSON.stringify(r?.empowered?.amount ?? 0)}`; };   // v0.0.750: Enfeebled is gone (v0.0.407), and so is a rule's emp.enf
-kai = mkActor(); await E.applyEffects(["Item.Rage"], ["Actor.kai"], origin); console.log("Rage (Empowered 2):", mod(kai.effects[0]));
+kai = mkActor(); await E.applyEffects(["Item.Rage"], ["Actor.kai"], origin); console.log("Rage (written 2; v0.1.FX: Empowered is a switch):", mod(kai.effects[0]));
 const dread = mkItem("Dread", { rules: [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 } }] }); items.push(dread);
 kai = mkActor(); await E.applyEffects(["Item.Dread"], ["Actor.kai"], origin); console.log("Dread (no Empowered):", mod(kai.effects[0]));
 const oldFx = mkItem("Old Bloodlust", { rules: [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, empowered: { amount: 1 }, when: ["action:trait:melee", "action:trait:weapon"] }] }); items.push(oldFx);
@@ -117,11 +117,6 @@ const a2 = act2([]); await a2.toggleStatusEffect("empowered", { active: true });
 applied.length = 0; await a2.toggleStatusEffect("empowered", { overlay: true, active: true }); console.log("not on: a right-click does nothing:", applied.length, "applied,", hudCalls.length, "own toggles");
 const plain = { name: "Prone", statuses: new Set(["prone"]), getFlag: () => undefined }; const a3 = act2([plain]); hudCalls.length = 0;
 await a3.toggleStatusEffect("prone", { active: false }); console.log("a condition without a value: Foundry's own toggle:", hudCalls.join(", "));
-const mkEl = id => ({ dataset: { statusId: id } }); const els = [mkEl("empowered"), mkEl("prone"), mkEl("enfeebled")];
-const hudRoot = { querySelectorAll: () => els };
-const fxE = mkValued("empowered", 2); const count = E.valuedHud({ document: { actor: act2([fxE]) } }, hudRoot);
-console.log("the HUD's statuses the creature has:", count, "| hover texts written (none since v0.0.420):", els.filter(e => e.dataset.tooltip).length);
-console.log("no HUD root or no creature:", E.valuedHud({ document: { actor: act2([]) } }, null), E.valuedHud({}, hudRoot));
 
 // ---------------------------------------------------------------- "increase your value by N": a rider can stack
 console.log("\n--- a rider that increases the value");

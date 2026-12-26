@@ -44,7 +44,7 @@ const TERMS = ["self:material:none", "self:resists:fire", "self:armor:none", "se
   "self:own-turn", "self:bloodied", "origin:material:none", "origin:resists:fire", "origin:engaged", "origin:bloodied", "origin:negative-effect", "self:sees:origin"];
 const RULES = [{ ruleType: "stats", stat: "speed", amount: 1, countsAs: "bonus" }, { ruleType: "stats", stat: "defense", defense: "ward", amount: 1, countsAs: "bonus" }, { ruleType: "stats", stat: "resistance", subtype: "Fi", amount: 2 },
   { ruleType: "stats", stat: "material", material: "plate" }, { ruleType: "stats", stat: "coverGiven", coverLevel: "high" }, { ruleType: "limits", allTerrainDifficult: true }, { ruleType: "senses", sight: "cantSee" },
-  { ruleType: "changesAction", what: "weaponProperty", weapons: "all", gainsOrLoses: "gains", property: "reach" }, { ruleType: "aura", size: "2", inside: [{ row: "difficultTerrain", affects: "everyone" }] },
+  { ruleType: "changesAction", what: "weaponProperty", weapons: "all", gainsOrLoses: "gains", property: "long" }, { ruleType: "aura", size: "2", inside: [{ row: "difficultTerrain", affects: "everyone" }] },
   { ruleType: "coreBehavior", behavior: "lowPosture" }, { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 } }];
 const read = c => {
   S.applySpeedMods(c, 6); D.defenseBonus(c, "ward", new Set()); RQ.materialOf(c); RQ.resistsOf(c, "fire");

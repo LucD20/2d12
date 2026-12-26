@@ -1,6 +1,6 @@
 --- 5.1 On matching Actions (the brief's examples)
 Their Rolls: 1 Bane, while they see Ogre Chieftain.
-Their [Strike] Actions against the creature they marked: 1 Boon and Empowered 1, on their next roll only.
+Their [Strike] Actions against the creature they marked: 1 Boon and Empowered, on their next roll only.
 Their [Strike] Actions: +1d6 [V] Holy damage on T2/T3 and +1d4 [R] Psychic damage on T3, once a round; the target gains Frightened on T3.
 Their [Projectile] Actions ignore Low cover and one range Bane.
 Their Body rolls show the note Brute Force.
@@ -59,7 +59,7 @@ one of [Body] or [Mind], not [Strike] Body Check: yes | Body Save: yes | Body Ac
 "1d6 + 2"                      {"ok":false,"value":0,"error":"dice are only for damage"}
 dice in damage: {"ok":true,"value":"1d6 + 3","error":""} | words: the origin's Power Modifier + 2 | oldFormula is gone (v0.0.739, formula.mjs reads @origin. itself): true
 --- Next one only: spent rules; the effect ends when every spendable rule is spent
-none spent: false | a: false | a and b (the Movement limit is passive): true | only passive rules: false
+none spent: stays (none) | a: stays (a) | a and b (the Movement limit is passive): ends (a) | only passive rules: stays (c)
 spendableIds: ["a","b"]
 --- named bonuses (the book's Stacking, v0.0.778): all add up, a name to +2 and -2, the whole to 4 (the 4 cases: t531)
 Support 1 + Field 1: 2 | Support 1 + Support 2: 2 (limit of 2 (Support) -1) | unnamed 2 + unnamed 1: 3 | unnamed 2 + Support 1: 3 | unnamed 1 + Support 1 + Field 1: 3 | with a -1 penalty: 0

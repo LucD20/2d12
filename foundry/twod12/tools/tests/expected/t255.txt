@@ -16,7 +16,6 @@ Smite dice by Escalation: 1d6! 2d6! 4d6! 4d6! | Profane: 3d8! | Tier 3 (1d6! -> 
 Word of Radiance against a Profane creature: 3d8 | not: 3d6 | another die stays: 1d4
 the Profane Tag: true false true | once each round: c:2:0 ""
 --- the passives' hooks (hooks.mjs)
-works at its rung: false true false true | the traits: true false
 --- Rebuke: moves away (moment.mjs)
 the trigger: {"moment":"movement","when":["user:enemy",{"atMost":["user:distance",2]}]} | used on: user
 the squares a Reaction could come back to (within 3 of 0): [2,1,0] | entering, by contrast: [0]

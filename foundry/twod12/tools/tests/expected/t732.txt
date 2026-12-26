@@ -1,0 +1,72 @@
+--- 1. one wrong value, one issue
+ok   {"ruleType":"stats","stat":"sped","amount":1,"countsAs":"bonus"}
+       "stat": "sped" isn't a value here (it is read as "defense")
+ok   {"ruleType":"atMoment","moment":"movement","does":"damage","dice":"1d6","when":["user:is:self"]}
+       "moment": "movement" isn't a value here (it is read as "turnEnd")
+ok   {"ruleType":"atMoment","moment":"turnEnd","does":"heals","dice":"1d4","when":["user:is:self"]}
+       "does": "heals" isn't a value here (it is read as "damage")
+ok   {"ruleType":"aura","size":2,"inside":[{"row":"difficultTerrain","affects":"enemies"},{"row":"dificultTerrain","affects":"enemies"}]}
+       row 2: "row": "dificultTerrain" isn't a value here (it is read as "givesEffect")
+ok   {"ruleType":"aura","size":2,"inside":[{"row":"difficultTerrain","affect":"enemies"}]}
+       row 1: "affect": "enemies" isn't read here
+ok   {"ruleType":"rolls","whoseRolls":"theirs","boonsAndBanes":{"boon":1}}
+       boonsAndBanes: "boon": 1 isn't read here
+ok   {"ruleType":"rolls","whoseRolls":"theirs","boonsAndBanes":{"boons":9}}
+       boonsAndBanes: "boons": 9 is read as 5
+ok   {"ruleType":"rolls","whoseRolls":"theirs","empowered":{"amount":3}}
+       empowered: "amount": 3 is read as 1
+ok   {"ruleType":"rolls","whoseRolls":"theirs","extraDamage":[{"dice":"1d6","tier":3}]}
+       extraDamage 1: "tier": 3 isn't read here
+ok   {"ruleType":"rolls","whoseRolls":"theirs","extraDamage":[{"dice":"1d6","tiers":3}]}
+       extraDamage 1: "tiers" is a list, like [3]
+ok   {"ruleType":"rolls","whoseRolls":"theirs","extraDamage":[{"dice":"1d6","tiers":[3,4]}]}
+       extraDamage 1: "tiers": 4 isn't a value here
+ok   {"ruleType":"rolls","whoseRolls":"theirs","extraDamage":[{"dice":"banana + 2x"}]}
+       extraDamage 1: "dice": "banana + 2x" can't be read (not a damage formula)
+ok   {"ruleType":"rolls","whoseRolls":"theirs","extraDamage":[{"dice":"1d4 + @origin.powr"}]}
+       extraDamage 1: "dice": "1d4 + @origin.powr" can't be read (unknown name powr)
+ok   {"ruleType":"rolls","whoseRolls":"theirs","lessDamage":{"dice":"1d6 +"}}
+       lessDamage: "dice": "1d6 +" can't be read
+ok   {"ruleType":"rolls","whoseRolls":"againstThem","extraDamage":[{"dice":"[Boons]d4"}]}
+       extraDamage 1: "dice": "[Boons]d4" can't be read (not a damage formula)
+ok   {"ruleType":"rolls","whoseRolls":"theirs","ignores":{"conditions":"dazed"}}
+       ignores: "conditions" is a list, like ["dazed"]
+ok   {"ruleType":"stats","stat":"guard","amount":"@origin.powr"}
+       "amount": "@origin.powr" can't be read (unknown name powr)
+ok   {"ruleType":"stats","stat":"guard","amount":"2 +"}
+       "amount": "2 +" can't be read
+ok   {"ruleType":"stats","stat":"speed","amount":"1d4","countsAs":"bonus"}
+       "amount": "1d4" can't be read (dice are only for damage)
+ok   {"ruleType":"stats","stat":"resistance","subtype":"Fire","amount":3}
+       "subtype": "Fire" isn't a value here: write "Fi"
+ok   {"ruleType":"stats","stat":"frequencyUses","frequency":"daily"}
+       "frequency": "daily" isn't a value here (it is read as "round")
+ok   {"ruleType":"stats","stat":"defense","defense":"armour","amount":1,"countsAs":"bonus"}
+       "defense": "armour" isn't a value here (it is read as "every")
+ok   {"ruleType":"grants","effect":"Goaded"}
+       "effect": "Goaded" isn't read here: write { "name": "Goaded" }
+ok   {"ruleType":"limits","movement":"notAllowed"}
+       "movement": "notAllowed" isn't read here
+ok   {"ruleType":"changesAction","what":"traits","gains":"strike, spel"}
+       "gains": "spel" isn't a value here
+ok   {"ruleType":"senses","givesSense":{"name":"Smell","range":6,"perceivesAs":"clear","needs":"scent"}}
+       givesSense: "needs": "scent" isn't a value here (none, heat, ground): it perceives nothing
+ok   {"ruleType":"limits","cantWillinglyMove":true,"when":[{"atLeast":["self:guard","@self.pwo"]}]}
+       "@self.pwo" can't be read (unknown name pwo)
+ok   {"ruleType":"limits","cantWillinglyMove":true,"when":["self:condition:chillz"]}
+       warning: nothing answers to "chillz" (self:condition:chillz)
+ok   the code view: an error on its line, so it can't be saved
+--- 2. Ends, if it's applied again, a Zone
+     ending duration: "duration": "endOfTurn" isn't read here
+     ending save: "attribute": "bod" isn't a value here (it is read as "body")
+     ending untilRest: "untilRest": true isn't read here
+     ending theyUseAction: "lastThroughIt": true isn't read here
+     if it's applied again: "stacking": "add" isn't read here
+     zone: "shape": "circle" isn't a value here (it is read as "emanation")
+     zone: "size": "@origin.pwo" can't be read (unknown name pwo)
+     zone row 1: "amount": "1d4 + x" can't be read (not a damage formula)
+ok   one each
+--- 3. no false alarm
+ok   every shipped item (more than 200 places with rules or Ends)
+ok   20,000 rules written right, as a person writes them (not the stored form)
+all ok

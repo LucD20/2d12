@@ -1,7 +1,7 @@
 // Pack 2 (v0.0.606, Effects Unification): single pure runtime query layer over the ten rule types (`rules[]`, by `ruleType`),
 // `ends` and `ifAppliedAgain`. Replaces legacy `appliedflags.mjs` fan-out across all runtime readers.
 // Pure module (no Foundry globals required; tests load it directly).
-import { TYPES, normRule, normEnds, normIfAppliedAgain, hoverCardText, plainText, whyNotWords, MOMENT_LIST, COVER_GIVEN_LEVEL, setOriginView } from "./fxrules.mjs";
+import { TYPES, normRule, normRules, normEnds, normIfAppliedAgain, hoverCardText, plainText, whyNotWords, MOMENT_LIST, COVER_GIVEN_LEVEL, setOriginView } from "./fxrules.mjs";
 import { allEffects, isBaseSource, isGearSource, wornArmorOf } from "./passives.mjs";
 import { effectOff, escalationOf, seesOrigin, isSpent, onSolidGround, mapGate } from "./escalation.mjs";
 import { deleteEffects } from "./util.mjs";
@@ -130,8 +130,7 @@ export function numberOf(formula, { round = "trunc", fallback = 0, ...names } = 
 
 /** Extract normalized rules from an Item's system data (an item without `rules` has none). */
 export function itemRules(sys) {   // callers may pass the host type: every host reads the same `rules[]`
-  if (!Array.isArray(sys?.rules)) return [];
-  return sys.rules.map(r => normRule(typeof r?.toObject === "function" ? r.toObject() : r));
+  return normRules(sys?.rules);
 }
 
 /** Extract normalized Ends from an Item's system data (none: nothing ends it). */
@@ -146,7 +145,7 @@ export function effectRules(e) {
   if (!Array.isArray(r)) return [];
   const hit = NORMED.get(r);
   if (hit && hit.n === r.length && hit.src.every((x, i) => x === r[i])) return hit.rules;
-  const rules = r.map(normRule);
+  const rules = normRules(r);
   NORMED.set(r, { n: r.length, src: [...r], rules });
   return rules;
 }

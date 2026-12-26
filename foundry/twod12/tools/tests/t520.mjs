@@ -16,7 +16,7 @@ const E = await import(ROOTURL + "module/effects.mjs"), M = await import(ROOTURL
 
 console.log("--- 1. the facts");
 check("applied:condition, applied:effect, applied:rounds read at G only", ["applied:condition", "applied:effect", "applied:rounds"].every(k => FA.REGISTRY.get(k)?.points?.join() === "G"));
-console.log("   words:", ["applied:condition:dazed", { atMost: ["applied:rounds", 1] }, { equals: ["applied:condition:slowed", 1] }].map(t => R.factWordsOf(t)).join(" | "));
+console.log("   words:", ["applied:condition:dazed", { atMost: ["applied:rounds", 1] }, { equals: ["applied:condition:slowed", 1] }].map(t => FA.termWords(t)).join(" | "));
 const pt = C.docs.find(d => d.name === "Push Through" && d.type === "action").system;
 console.log("Push Through:", pt.reactionKind, pt.frequency, pt.reactsTo, pt.heldEffects, pt.automation, "| its trigger has no issue:", JSON.stringify(R.triggerIssues(pt.trigger, "interrupt")), "| the item:", JSON.stringify(R.itemIssues({ type: "action", system: pt })));
 

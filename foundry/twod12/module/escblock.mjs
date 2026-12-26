@@ -7,7 +7,7 @@
 //     nothing is spent since pack R, v0.0.243).
 import { passiveSources } from "./passives.mjs";
 import { escalationOf } from "./escalation.mjs";
-import { onceKey, onceBlocked, tsKey, escalationRung } from "./automation.mjs";
+import { onceKey, onceBlocked, tsKey, escalationRung, ownIndex } from "./automation.mjs";
 import { turnCycleBlocked } from "./usage.mjs";
 import { TWOD12 } from "./config.mjs";
 import { itemRules, effectRules } from "./rulequery.mjs";
@@ -33,7 +33,6 @@ export function passiveThreshold(it, cls = null) {
   const m = String(it?.system?.description ?? "").match(/Escalation is (\d) or more/i);
   return m ? Math.min(6, Math.max(1, Number(m[1]))) : 1;
 }
-const ownIndex = (c, actor) => c.turns.findIndex(x => x.actor === actor || (actor?.isToken && x.tokenId === actor.token?.id));
 
 /**
  * A passive's tag: "off" (below its threshold), "ready" (its once-a-round effect is waiting: Killer's Focus' Effect is on the creature,

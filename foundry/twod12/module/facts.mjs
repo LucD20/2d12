@@ -6,7 +6,7 @@
 //   - the three-answer test (holds, fails, unknown) with its miss (the term, its class, its words), over a FactSet built by one point.
 import { TWOD12 } from "./config.mjs";
 import { BASIC_ACTIONS } from "./basic-data.mjs";
-import { numberWords } from "./formula.mjs";
+import { numberWords, formulaIssue, cantRead } from "./formula.mjs";
 
 /* ------------------------------------------------------------------ slugs */
 /** The slug of a name: lowercase, every run of other characters one "-" ("Two-handed" -> "two-handed", "Break Free" -> "break-free"). */
@@ -70,21 +70,22 @@ export const slugLabel = (family, slug) => slugTable(family)?.label.get(slug) ??
 export const SUBJECTS = ["self", "target", "user", "origin", "action", "source", "roll", "weapon", "damage", "cause", "applied"];   // v0.0.772: applied, the Effect being put on
 export const CREATURES = new Set(["self", "target", "user", "origin"]);
 export const ROLES = ["self", "origin", "target", "user", "aim"];
-const HOST = ["origin", "cause", "aim"];
+/** What only an applied Effect (or a placed Zone) has: its origin, what caused it, the creature it is aimed at. */
+export const HOST_SUBJECTS = ["origin", "cause", "aim"];
 /** The reading points (2.5) and the subjects each can fill (2.4). A row (Z) has no `self`. */
 export const POINTS = {
-  R1: ["self", "target", "user", "action", "source", "roll", "weapon", ...HOST],
-  R2: ["self", "target", "user", "action", "source", "roll", "weapon", ...HOST],
-  D: ["self", "target", "user", "source", "damage", ...HOST],
-  C: ["self", "target", "user", "source", "damage", ...HOST],
-  U1: ["self", "user", "action", "weapon", ...HOST],
-  U2: ["self", "user", "target", "action", "weapon", ...HOST],   // v0.0.770 (stage 7): an Action's use names its targets (Shield Wall)
-  T: ["self", "user", ...HOST], N: ["self", ...HOST], S: ["self", ...HOST], A: ["self", ...HOST],   // v0.0.770: a turn names whose it is
-  Z: ["target", ...HOST],
+  R1: ["self", "target", "user", "action", "source", "roll", "weapon", ...HOST_SUBJECTS],
+  R2: ["self", "target", "user", "action", "source", "roll", "weapon", ...HOST_SUBJECTS],
+  D: ["self", "target", "user", "source", "damage", ...HOST_SUBJECTS],
+  C: ["self", "target", "user", "source", "damage", ...HOST_SUBJECTS],
+  U1: ["self", "user", "action", "weapon", ...HOST_SUBJECTS],
+  U2: ["self", "user", "target", "action", "weapon", ...HOST_SUBJECTS],   // v0.0.770 (stage 7): an Action's use names its targets (Shield Wall)
+  T: ["self", "user", ...HOST_SUBJECTS], N: ["self", ...HOST_SUBJECTS], S: ["self", ...HOST_SUBJECTS], A: ["self", ...HOST_SUBJECTS],   // v0.0.770: a turn names whose it is
+  Z: ["target", ...HOST_SUBJECTS],
   // v0.0.770 (stage 7, the moments: fxrules.mjs MOMENT_LIST): a movement or the square it enters (M), a Forced Movement (F), a Save (V), an Effect
   // being applied (G)
-  M: ["self", "user", ...HOST], F: ["self", "user", "target", "source", ...HOST], V: ["self", "user", "target", "source", ...HOST],
-  G: ["self", "user", "target", "source", "applied", ...HOST]   // v0.0.772 (stage 7c): the Effect being put on (applied)
+  M: ["self", "user", ...HOST_SUBJECTS], F: ["self", "user", "target", "source", ...HOST_SUBJECTS], V: ["self", "user", "target", "source", ...HOST_SUBJECTS],
+  G: ["self", "user", "target", "source", "applied", ...HOST_SUBJECTS]   // v0.0.772 (stage 7c): the Effect being put on (applied)
 };
 /** v0.0.770: the points of the moments that name another creature (a Reaction's trigger reads its R facts there). */
 const MOMENT_PTS = ["T", "U2", "R2", "D", "C", "M", "F", "V", "G"];
@@ -93,11 +94,26 @@ const classOfSubject = s => (s === "self" || s === "origin" || s === "cause" ? "
 
 const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 const who = s => ({ self: "they", target: "the target", user: "the creature", origin: "its origin" }[s] ?? s);
-/** v0.0.863: a Guard comparison's words ("against a target with Guard", "while they have 3 Guard or more"). */
+const a = w => (/^[AEIOU]/i.test(w) ? "an" : "a");
+/* v0.1.FX (C17): a number family says its comparison and its not: "within 3 squares", "3 or more squares away", "less than 3 squares away" (each said
+   "at most" or "at least" whichever was meant, and a not said "not 3 or more"). n: a number, or a formula's words ("their Level"). */
+const inWords = n => /[a-z]/i.test(n);
+/** "3 AP or more", "3 AP"; its not: "less than 3 AP" (an exact number's not is the family's to say). */
+const cmpW = (op, n, unit, yes = true) => (yes ? `${n}${unit}${op === "atLeast" ? " or more" : op === "atMost" ? " or less" : ""}` : `${op === "atLeast" ? "less" : "more"} than ${n}${unit}`);
+/** "Tier 2 or higher", "Tier 3", "Tier 1": there are three. */
+const tierW = (op, n) => `Tier ${n}${op === "atLeast" && !(Number(n) >= 3) ? " or higher" : op === "atMost" && !(Number(n) <= 1) ? " or lower" : ""}`;
+/** A distance from them: "adjacent to them", "within 3 squares", "5 or more squares away", "within their Reach"; its not. */
+export function distanceW(op, n, yes = true) {
+  const next = Number(n) === 1, sq = /Reach$/.test(n) ? n : inWords(n) ? `${n} in squares` : next ? "1 square" : `${n} squares`;
+  if (op === "atMost") return yes ? (next ? "adjacent to them" : `within ${sq}`) : next ? "not adjacent to them" : `farther than ${sq}`;
+  if (op === "atLeast") return /Reach$/.test(n) ? (yes ? `outside ${n}` : `within ${n}`) : yes ? (inWords(n) ? `${sq} or more away` : `${n} or more squares away`) : `less than ${sq} away`;
+  return `${yes ? "exactly" : "not exactly"} ${sq} away`;
+}
+/** v0.0.863: a Guard comparison's words ("against a target with Guard", "while they have 3 Guard or more"); its not: "less than 3 Guard" (v0.1.FX). */
 function guardW(X, op, n, yes) {
-  const amt = op === "atLeast" && Number(n) === 1 ? "Guard" : `${/[a-z]/i.test(n) ? `Guard of ${n}` : `${n} Guard`}${op === "atLeast" ? " or more" : op === "atMost" ? " or less" : ""}`;
-  const none = op === "atLeast" && Number(n) === 1 ? "no Guard" : `not ${amt}`;
-  const what = yes ? amt : none;
+  const some = op === "atLeast" && Number(n) === 1, none = op === "atMost" && Number(n) === 0 && !inWords(n), of = inWords(n);
+  if (op === "equals" && !yes) return X === "target" ? `against a target without exactly ${of ? `${n} in Guard` : `${n} Guard`}` : `while ${who(X)} ${X === "self" ? "don't" : "doesn't"} have exactly ${of ? `${n} in Guard` : `${n} Guard`}`;
+  const what = some || none ? (yes === some ? "Guard" : "no Guard") : of ? `Guard of ${cmpW(op, n, "", yes)}` : cmpW(op, n, " Guard", yes);
   return X === "target" ? `against a target with ${what}` : `while ${who(X)} ${X === "self" ? "have" : "has"} ${what}`;
 }
 const theirs = s => ({ self: "they're", target: "the target is", user: "the creature is", origin: "its origin is" }[s] ?? `${s} is`);
@@ -115,7 +131,7 @@ const R = [];
 const fam = (subject, property, o) => R.push({ subject, property, key: `${subject}:${property}`, type: "flag", values: null, points: null, marks: "", ...o });
 for (const X of ["self", "target", "user", "origin"]) {
   // v0.0.749 (stage 4, section 3's words): a target's state is said of the target ("against a Bloodied target")
-  const st = w => (X === "target" ? W(() => `against a ${w} target`, () => `against a target that isn't ${w}`) : W(() => `while ${theirs(X)} ${w}`, () => `while ${isnt(X)} ${w}`));
+  const st = w => (X === "target" ? W(() => `against ${a(w)} ${w} target`, () => `against a target that isn't ${w}`) : W(() => `while ${theirs(X)} ${w}`, () => `while ${isnt(X)} ${w}`));
   fam(X, "bloodied", { marks: X === "self" ? "S" : "E", words: st("Bloodied") });
   fam(X, "strained", { marks: "E", words: st("Strained") });
   // v0.0.863 (Lucas, 2026-12-18, "Build E1 to E3"; Feed on Misery: "a creature that already has a condition"): the value "any" is any of Chapter 8's
@@ -158,8 +174,8 @@ fam("user", "is", { type: "relation", values: "roles", only: ["origin", "aim", "
 fam("action", "targets", { type: "relation", values: "roles", only: ["origin", "aim"], points: ["R1", "R2", "U2"], class: "roll", marks: "S", words: W((v, nm) => `whose targets include ${roleW(v, nm)}`, (v, nm) => `unless the Action's targets include ${roleW(v, nm)}`) });   // v0.0.749: the table's "unless" (Provoked)
 for (const X of ["target", "user"]) {
   fam(X, "mark", { values: "mark", points: ["R1", "R2", "D", "C", ...MOMENT_PTS], marks: "W R", words: W(v => `against the creature they ${v === "marked" ? "marked" : `${cap(v)}${v.endsWith("e") ? "d" : ""}`}`, v => `against a creature they didn't ${v === "marked" ? "mark" : cap(v)}`) });
-  fam(X, "tag", { values: "open", points: ["R1", "R2", "D", "C", ...MOMENT_PTS], marks: "W E R", words: W(v => `against a ${slugLabel("", v)} creature`, v => `against a creature that isn't ${slugLabel("", v)}`) });
-  fam(X, "distance", { type: "number", points: ["C", ...MOMENT_PTS], marks: "W E R", words: W((op, n) => (op === "atMost" && n === 1 ? "adjacent to them" : `within ${n} squares`), (op, n) => `farther than ${n} squares`) });
+  fam(X, "tag", { values: "open", points: ["R1", "R2", "D", "C", ...MOMENT_PTS], marks: "W E R", words: W(v => `against ${a(slugLabel("", v))} ${slugLabel("", v)} creature`, v => `against a creature that isn't ${slugLabel("", v)}`) });
+  fam(X, "distance", { type: "number", points: ["C", ...MOMENT_PTS], marks: "W E R", words: W((op, n) => distanceW(op, n), (op, n) => distanceW(op, n, false)) });
   // v0.0.793 (Foot Combat Harness, "when you are willing"): an ally's or an enemy's roll against the bearer too (R1, R2)
   fam(X, "ally", { points: X === "user" ? [...new Set(["R1", "R2", ...MOMENT_PTS])] : MOMENT_PTS, marks: "R", words: X === "user" ? W(() => "made by an ally", () => "not made by an ally") : W(() => "an ally", () => "not an ally") });
   fam(X, "enemy", { points: X === "user" ? [...new Set(["R1", "R2", ...MOMENT_PTS])] : MOMENT_PTS, marks: "R", words: X === "user" ? W(() => "made by an enemy", () => "not made by an enemy") : W(() => "an enemy", () => "not an enemy") });
@@ -174,19 +190,19 @@ fam("action", "trait", { values: "trait", points: ["R1", "R2", "U1", "U2"], mark
 fam("action", "path", { values: "path", points: ["R1", "R2", "U1", "U2"], marks: "S", words: W(v => `with a ${slugLabel("path", v)} spell`, v => `, not ${slugLabel("path", v)}`) });
 fam("action", "school", { values: "school", points: ["R1", "R2", "U1", "U2"], marks: "S", words: W(v => `with ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("school", v)} spell`, v => `, not ${slugLabel("school", v)}`) });
 fam("action", "name", { values: "open", points: ["R1", "R2", "U1", "U2"], marks: "S W", words: W(v => `their ${slugLabel("name", v)}`, v => `any Action but ${slugLabel("name", v)}`) });
-fam("action", "ap", { type: "number", points: ["R1", "R2", "U1", "U2"], marks: "W", words: W((op, n) => (op === "equals" ? `its ${n} AP Version` : `of ${n} AP or more`), (op, n) => `not of ${n} AP`) });
-fam("action", "paid", { type: "number", points: ["U2"], marks: "S", words: W((op, n) => `that costs ${n} AP or more`, (op, n) => `that costs less than ${n} AP`) });
+fam("action", "ap", { type: "number", points: ["R1", "R2", "U1", "U2"], marks: "W", words: W((op, n) => (op === "equals" ? `its ${n} AP Version` : `of ${cmpW(op, n, " AP")}`), (op, n) => (op === "equals" ? `not its ${n} AP Version` : `of ${cmpW(op, n, " AP", false)}`)) });
+fam("action", "paid", { type: "number", points: ["U2"], marks: "S", words: W((op, n) => `that costs ${cmpW(op, n, " AP")}`, (op, n) => (op === "equals" ? `that doesn't cost ${n} AP` : `that costs ${cmpW(op, n, " AP", false)}`)) });
 fam("action", "frequency", { values: "frequency", points: ["U1", "U2"], marks: "S R", words: W(v => `${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("frequency", v)} Action`, v => `not ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("frequency", v)} Action`) });
 fam("action", "reaction", { points: ["U1", "U2"], marks: "S R", words: W(() => "a Reaction", () => "that isn't a Reaction") });
 // v0.0.788 (Lucas, "Approve all"; Heat Shimmer's "an Action that doesn't move it"): the use moved its user: a [Move] trait, a movement it starts by
 // itself (Advance, Evade, a Charge, a Trail, a Reaction's moves) or a Move chip of its card that moves the user (actions.mjs movesUser). Given at U2
 fam("action", "moved-user", { points: ["U2"], marks: "S", words: W(() => "that moved them", () => "that didn't move them") });
 fam("action", "with-release", { points: ["U2"], marks: "S", words: W(() => "that a release went into", () => "unless a release went into it") });
-fam("action", "tier", { type: "number", points: ["R2"], class: "target", marks: "R", words: W((op, n) => `on a Tier ${n}${op === "atLeast" ? " or higher" : ""}`, (op, n) => `not on a Tier ${n}`) });
+fam("action", "tier", { type: "number", points: ["R2"], class: "target", marks: "R", words: W((op, n) => `on a ${tierW(op, n)}`, (op, n) => `not on a ${tierW(op, n)}`) });
 fam("source", "trait", { values: "trait", points: ["R1", "R2", "D", "C", "F", "V", "G"], marks: "S R", words: W(v => `against [${slugLabel("trait", v)}] Actions`, v => `, not from [${slugLabel("trait", v)}] Actions`) });
 fam("source", "path", { values: "path", points: ["R1", "R2", "D", "C", "F", "V", "G"], marks: "S R", words: W(v => `against ${slugLabel("path", v)} spells`, v => `, not from ${slugLabel("path", v)} spells`) });
 fam("source", "school", { values: "school", points: ["R1", "R2", "D", "C", "F", "V", "G"], marks: "S R", words: W(v => `against ${slugLabel("school", v)} spells`, v => `, not from ${slugLabel("school", v)} spells`) });
-fam("source", "tier", { type: "number", points: ["D", "C"], class: "target", marks: "R", words: W((op, n) => `from a Tier ${n}`, (op, n) => `not from a Tier ${n}`) });
+fam("source", "tier", { type: "number", points: ["D", "C"], class: "target", marks: "R", words: W((op, n) => `from a ${tierW(op, n)}`, (op, n) => `not from a ${tierW(op, n)}`) });
 // v0.0.770 (stage 7, proposal section 4): the Action itself deals it or gives it (its Tier lines, its Effect line), not a Zone, an Aura or a
 // Lingering it left (Q2: "an Action damages" is the Action's own use); and "they damaged it this encounter" (Thrill of the Kill; mark.mjs hurtBy)
 fam("source", "direct", { points: ["D", "C", "G"], class: "target", marks: "R", words: W(() => "from the Action itself", () => "not from the Action itself") });
@@ -194,7 +210,7 @@ fam("source", "direct", { points: ["D", "C", "G"], class: "target", marks: "R", 
 // one: "Dazed 1"), its Effect, and how long it lasts (until the end of a turn, 1 round or none of its own: 1; a Zone's or an Aura's: while inside, Q6)
 fam("applied", "condition", { values: "condition", numeric: true, points: ["G"], marks: "R", words: W(v => `that would give them ${slugLabel("condition", v)}`, v => `that wouldn't give them ${slugLabel("condition", v)}`) });
 fam("applied", "effect", { values: "open", points: ["G"], marks: "R", words: W(v => `that would give them ${slugLabel("", v)}`, v => `that wouldn't give them ${slugLabel("", v)}`) });
-fam("applied", "rounds", { type: "number", points: ["G"], marks: "R", words: W((op, n) => (op === "atMost" ? `that would last ${n} round${n === 1 ? "" : "s"} at most` : `that would last ${n} round${n === 1 ? "" : "s"}${op === "atLeast" ? " or more" : ""}`), (op, n) => `that wouldn't last ${n} round${n === 1 ? "" : "s"}`) });
+fam("applied", "rounds", { type: "number", points: ["G"], marks: "R", words: W((op, n) => (op === "atMost" ? `that would last ${n} round${n === 1 ? "" : "s"} at most` : `that would last ${n} round${n === 1 ? "" : "s"}${op === "atLeast" ? " or more" : ""}`), (op, n) => (op === "equals" ? `that wouldn't last ${n} round${n === 1 ? "" : "s"}` : `that would last ${op === "atLeast" ? "less" : "more"} than ${n} round${n === 1 ? "" : "s"}`)) });
 fam("self", "damaged", { type: "relation", values: "roles", only: ["target"], points: ["D", "C"], marks: "R", words: W(() => "they have damaged", () => "they haven't damaged") });
 fam("roll", "save", { points: ["R1", "R2"], marks: "S", words: W(() => "their Saves", () => "rolls that aren't Saves") });
 fam("roll", "check", { points: ["R1", "R2"], marks: "E", words: W(() => "their Checks", () => "rolls that aren't Checks") });
@@ -218,7 +234,7 @@ fam("damage", "subtype", { values: "subtype", points: ["D", "C"], marks: "W E", 
 fam("cause", "ap", { type: "number", marks: "S", words: W((op, n) => (op === "equals" ? `from the ${n} AP Version` : `from a Version of ${n} AP or ${op === "atLeast" ? "more" : "less"}`), (op, n) => (op === "equals" ? `not from the ${n} AP Version` : `unless from a Version of ${n} AP or ${op === "atLeast" ? "more" : "less"}`)) });
 // v0.0.957 (Lucas: "Build Hindered X"): the Effect was put on with a value (Hindered 2) or without one (Hindered), for one whose value can be left out
 fam("cause", "valued", { marks: "S", words: W(() => "while it has a value", () => "while it has no value") });
-fam("cause", "tier", { type: "number", marks: "E", words: W((op, n) => `from a Tier ${n}`, (op, n) => `not from a Tier ${n}`) });
+fam("cause", "tier", { type: "number", marks: "E", words: W((op, n) => `from a ${tierW(op, n)}`, (op, n) => `not from a ${tierW(op, n)}`) });
 fam("cause", "trait", { values: "trait", marks: "E", words: W(v => `from a [${slugLabel("trait", v)}] Action`, v => `not from a [${slugLabel("trait", v)}] Action`) });
 fam("cause", "path", { values: "path", marks: "E", words: W(v => `from a ${slugLabel("path", v)} spell`, v => `not from a ${slugLabel("path", v)} spell`) });
 fam("cause", "school", { values: "school", marks: "E", words: W(v => `from ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("school", v)} spell`, v => `not from ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("school", v)} spell`) });
@@ -256,11 +272,39 @@ for (const f of R) {
   f.picker = f.type === "number" ? "number" : f.values === null ? "flag" : f.values === "roles" ? "roles" : f.values === "closed" ? "closed" : SEARCH[f.key] ? "search" : f.values === "open" ? "text" : "list";
 }
 export const REGISTRY = new Map(R.map(f => [f.key, f]));
+/**
+ * v0.1.FX (C17): the words of a family at a sentence's end, where its clause or its not can't stand ("a Reaction", ", not [Spell]"): (yes, value or
+ * op, n, late, names). late: dealt, the source is what dealt the damage; changed, the target is the creature whose state changed; mine, the target is the
+ * creature with the rule (a Resistance: "from an Undead creature" is its user).
+ */
+const withW = (yes, w) => `${yes ? "" : "not "}with ${w}`;
+const LATE = {
+  "action:trait": (yes, v) => withW(yes, `${a(slugLabel("trait", v))} [${slugLabel("trait", v)}] Action`), "action:name": (yes, v) => withW(yes, `their ${slugLabel("name", v)}`),
+  "action:path": (yes, v) => withW(yes, `${a(slugLabel("path", v))} ${slugLabel("path", v)} spell`), "action:school": (yes, v) => withW(yes, `${a(slugLabel("school", v))} ${slugLabel("school", v)} spell`),
+  "action:frequency": (yes, v) => withW(yes, `${a(slugLabel("frequency", v))} ${slugLabel("frequency", v)} Action`), "action:reaction": yes => withW(yes, "a Reaction"),
+  "action:ap": (yes, op, n) => (op === "equals" ? withW(yes, `an Action's ${n} AP Version`) : `with an Action of ${cmpW(op, n, " AP", yes)}`), "action:paid": (yes, op, n) => `with an Action ${REGISTRY.get("action:paid").words[yes ? "clause" : "not"](op, n)}`,
+  "roll:save": yes => `${yes ? "" : "not "}on a Save`, "roll:check": yes => `${yes ? "" : "not "}on a Check`,
+  "roll:attribute": (yes, v) => `${yes ? "" : "not "}on ${a(slugLabel("attribute", v))} ${slugLabel("attribute", v)} roll`, "roll:skill": (yes, v) => `${yes ? "" : "not "}on ${a(slugLabel("skill", v))} ${slugLabel("skill", v)} Check`,
+  "source:trait": (yes, v, n, l) => `${yes ? "" : "not "}${l.dealt ? "from" : "against"} [${slugLabel("trait", v)}] Actions`,
+  "source:path": (yes, v, n, l) => `${yes ? "" : "not "}${l.dealt ? "from" : "against"} ${slugLabel("path", v)} spells`, "source:school": (yes, v, n, l) => `${yes ? "" : "not "}${l.dealt ? "from" : "against"} ${slugLabel("school", v)} spells`,
+  "user:is": (yes, v, n, l, names) => ownW("user:is", yes, v, names).replace(/^made by/, byW(l)), "user:mark": (yes, v, n, l) => ownW("user:mark", yes, v).replace(/^against/, byW(l)),
+  "user:tag": (yes, v, n, l) => ownW("user:tag", yes, v).replace(/^against/, byW(l)), "user:distance": (yes, op, n, l) => `${byW(l)} a creature ${distanceW(op, n, yes)}`,
+  "target:is": (yes, v, n, l, names) => thatW(l, yes, roleW(v, names)) || ownW("target:is", yes, v, names), "target:mark": (yes, v, n, l) => thatW(l, true, ownW("target:mark", yes, v).replace(/^against /, "")) || ownW("target:mark", yes, v),
+  "target:tag": (yes, v, n, l) => thatW(l, yes, slugLabel("", v)) || ownW("target:tag", yes, v), "target:distance": (yes, op, n, l) => thatW(l, true, distanceW(op, n, yes)) || distanceW(op, n, yes)
+};
+const byW = l => (l.resist ? "from" : "by"), thatW = (l, yes, w) => (l.mine ? `if they, the target, ${yes ? "are" : "aren't"} ${w}` : l.changed ? `if that creature ${yes ? "is" : "isn't"} ${w}` : "");
+const ownW = (k, yes, ...x) => REGISTRY.get(k).words[yes ? "clause" : "not"](...x);
+/** v0.1.FX (M1): a target term's words beside the creatures inside an area: "that are Bloodied", "that have no Guard"; one: "every creature that is Bloodied". */
+const insideW = (s, how) => {
+  const w = s.replace(/^against an? (.+) target$/, "that are $1").replace(/^(against a target|while the target) (that )?(is |in )/, (m, x, y, z) => `that are ${z === "in " ? z : ""}`).replace(/^(against a target|while the target) (that )?(isn't|not) /, "that aren't ")
+    .replace(/^(against a target with|while the target has|that has) /, "that have ").replace(/^while the target doesn't have /, "that don't have ");
+  return how === "one" ? w.replace(/^that are\b/, "that is").replace(/^that aren't/, "that isn't").replace(/^that have\b/, "that has").replace(/^that don't/, "that doesn't") : w;
+};
 /** The words of each slug family that has no table (an Effect's or a Tag's name): its words capitalized. */
 
 /* ------------------------------------------------------------------ the grammar (2.3) */
 const PART = /^[a-z0-9-]+$/;
-const NUM_OPS = ["atLeast", "atMost", "equals"];
+export const NUM_OPS = ["atLeast", "atMost", "equals"];
 /** A fact string's parts, or null: { subject, property, value, family }. */
 const parsed = new Map();
 export function parseFact(s) {
@@ -330,6 +374,7 @@ export function termIssues(t, { point = "", depth = 0, inOr = false } = {}) {
     const f = parseFact(v[0]);
     if (f.family?.numeric && k === "atLeast" && Number(v[1]) === 1) return [`{ atLeast: ["${v[0]}", 1] } is refused: write the flag`];
     if (typeof v[1] === "number" ? !Number.isFinite(v[1]) : typeof v[1] !== "string" || !v[1].trim()) return [`${k}: the second value is a number or a formula`];
+    if (typeof v[1] === "string") { const why = cantRead(v[1], formulaIssue(v[1])); if (why) return [why]; }   // v0.1.FX (H13): it answered "unknown", with no word why
     return [];
   }
   return [`"${k}" isn't a term (a fact, not, or, and, atLeast, atMost, equals)`];
@@ -362,14 +407,6 @@ export function whenNames(when, famKey) {
   const hit = t => (typeof t === "string" ? parseFact(t)?.family?.key === famKey : !t || typeof t !== "object" ? false : t.not !== undefined ? hit(t.not)
     : Array.isArray(t.or) ? t.or.some(hit) : Array.isArray(t.and) ? t.and.some(hit) : NUM_OPS.some(k => Array.isArray(t[k]) && hit(t[k][0])));
   return (Array.isArray(when) ? when : []).some(hit);
-}
-/** Does a term name this subject (or role)? */
-export const termNames = (t, subject) => termSubjects(t).has(subject);
-/** Every top-level term of a list split by class (now, roll, target). */
-export function byClass(when) {
-  const out = { now: [], roll: [], target: [] };
-  for (const t of when ?? []) out[termClass(t)].push(t);
-  return out;
 }
 
 /* ------------------------------------------------------------------ the fact sets (one point's facts) */
@@ -537,23 +574,25 @@ export function testTerm(t, facts) {
 /**
  * The words of a term: its clause ("while they're Bloodied"), or its not ("while they aren't Bloodied") when it is negated. names (v0.0.749): the
  * creatures the reader knows ({ origin: "Nari", aim: "Goblin A" }); without them a role is said ("the origin", "the creature it is aimed at").
+ * late (v0.1.FX): the words at a sentence's end ("with a [Spell] Action"); late: see LATE.
  */
-export function termWords(t, neg = false, names = null) {
+export function termWords(t, neg = false, names = null, late = null) {
+  const lateOf = f => (late?.inside ? (f?.family?.subject === "target" ? (yes, ...x) => insideW(ownW(f.family.key, yes, ...x), late.inside) : null) : late ? LATE[f?.family?.key] : null);
   if (typeof t === "string") {
     const f = parseFact(t), w = f?.family?.words;
-    if (!w) return neg ? `not ${t}` : t;
-    return (neg ? w.not : w.clause)(f.value, names);
+    if (!w || f.family.type === "number") return neg ? `not ${t}` : t;   // a number family with no comparison: ruleIssues says it
+    return lateOf(f)?.(!neg, f.value, null, late, names) ?? (neg ? w.not : w.clause)(f.value, names);
   }
   if (!t || typeof t !== "object" || t.invalid !== undefined) return "a term that can't be read";
-  if (t.not !== undefined) return termWords(t.not, !neg, names);
+  if (t.not !== undefined) return termWords(t.not, !neg, names, late);
   const j = (l, w) => (l.length < 2 ? l[0] ?? "" : `${l.slice(0, -1).join(", ")} ${w} ${l.at(-1)}`);
-  if (Array.isArray(t.or)) return neg ? j(t.or.map(x => termWords(x, true, names)), "and") : j(t.or.map(x => termWords(x, false, names)), "or");
-  if (Array.isArray(t.and)) return neg ? j(t.and.map(x => termWords(x, true, names)), "or") : j(t.and.map(x => termWords(x, false, names)), "and");
+  if (Array.isArray(t.or)) return neg ? j(t.or.map(x => termWords(x, true, names, late)), "and") : j(t.or.map(x => termWords(x, false, names, late)), "or");
+  if (Array.isArray(t.and)) return neg ? j(t.and.map(x => termWords(x, true, names, late)), "or") : j(t.and.map(x => termWords(x, false, names, late)), "and");
   for (const op of NUM_OPS) if (Array.isArray(t[op])) {
     const f = parseFact(t[op][0]), w = f?.family?.words, n = numberWords(t[op][1]);
     // v0.0.772: a valued Condition compared (Dazed 1): its words and the number ("that would give them Dazed 1")
     if (w && f.family.numeric && f.family.type !== "number") return `${(neg ? w.not : w.clause)(f.value, names)} ${op === "atLeast" ? `${n} or more` : op === "atMost" ? `${n} or less` : n}`;
-    return w ? (neg ? w.not : w.clause)(op, n, names) : `${t[op][0]} ${op} ${n}`;
+    return w ? lateOf(f)?.(!neg, op, n, late) ?? (neg ? w.not : w.clause)(op, n, names) : `${t[op][0]} ${op} ${n}`;
   }
   return "";
 }

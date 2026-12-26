@@ -2381,10 +2381,6 @@ export function mergeBasicStateLines(base, hooks = []) {
     if (h?.rule) {
       const r = h.rule;
       const st = lineState(r); if (st && r.line && !r.spendForDice) out[st] = out[st] ? `${out[st]} ${r.line}` : r.line;
-    } else if (h?.hook) {
-      for (const k of ["bloodied", "strained", "bloodiedBefore", "strainedBefore", "either", "eitherBefore"]) {
-        if (h.hook[k]) out[k] = out[k] ? `${out[k]} ${h.hook[k]}` : h.hook[k];
-      }
     }
   }
   return Object.values(out).some(v => String(v ?? "").trim()) ? out : null;
@@ -2425,8 +2421,6 @@ export function strainedExtraD(hooks = [], tier = 0, targets = [], preStrained =
       if (d > 0 && lineState(h.rule) === "strainedBefore" && tier === wantTier) {
         out.push({ pool: p, useW: false, wCount: 1, useD: true, dCount: Math.max(1, d), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" });
       }
-    } else if (Number(h?.hook?.strainedBeforeD) > 0 && tier === 3) {
-      out.push({ pool: p, useW: false, wCount: 1, useD: true, dCount: Math.max(1, Number(h.hook.strainedBeforeD) || 1), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" });
     }
   }
   return out;

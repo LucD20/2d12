@@ -1,0 +1,53 @@
+--- 1. Ends and "If it's applied again"
+Where
+Ends at the first of:
+ lasts 2 rounds duration: until rounds, rounds 2 
+ until a Body Save (DC 13) at the end of their turn ends it save: attribute body, dc 13, rolled endOfTurn, onTier2 ends 
+   *Not as written* "attribute": "bod" isn't a value here (it is read as "body")
+   they use an Action theyUseAction 
+ if the creature is Chillz user:condition:chillz 
+   (warn) *Warning* nothing answers to "chillz" (user:condition:chillz)
+ until they roll theyRoll 
+ if with a [Spell] Action action:trait:spell 
+   action:tier action:tier 
+   *Off* "action:tier" is a number: write it in a comparison
+   *Not as written* untilRest: "untilRest": true isn't read here
+If it's applied again Default 
+   *Not as written* "stacking": "add" isn't read here
+  Automated
+Advanced
+ok   each once, under its ending's line
+ok   none: no line of it
+--- 2. a Zone and its rows
+Where
+The area
+   *Not as written* "shape": "circle" isn't a value here (it is read as "emanation")
+   *Off* "size": "@origin.pwo" can't be read (unknown name pwo)
+Inside the area
+ for enemies: Difficult Terrain row: difficultTerrain, affects: enemies 
+   allies: Heals, 1d4 + x a turn row: heals, affects: allies 
+ if from a [Spell] Action cause:trait:spell 
+   *Off* "amount": "1d4 + x" can't be read (not a damage formula)
+ for enemies: Gives an Effect, (none dropped) row: givesEffect, affects: enemies 
+   *Not as written* "row": "dificultTerrain" isn't a value here (it is read as "givesEffect")
+On the map
+Ends at the first of:
+If it's applied again Default 
+  Automated
+Advanced
+ok   each once
+ok   a Zone left behind on an Effect that is on a creature says nothing
+--- 3. a rule stored with a wrong value: the listing shows what is read, its issue what was written
+   *Not as written* "stat": "sped" isn't a value here (it is read as "defense")
+ok   the wrong value is said, on the open rule
+ok   an empty when is none: the other rule, open, says nothing
+--- 4. a Reaction: what it holds, too
+   *Not as written* "heldDamage": "halved" isn't a value here
+   *Not as written* "disruptsMove": "stops" isn't a value here
+   *Not as written* "heldEffects": "gone" isn't a value here
+ok   three
+   *Off* a Feature that goes off by itself comes after the event: it can't be an Interrupt
+ok   a Feature that goes off by itself can't be an Interrupt: said
+ok   a good Reaction and an Action with none: nothing
+ok   no hover text and no color of its own
+all ok

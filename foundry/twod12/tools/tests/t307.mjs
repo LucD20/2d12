@@ -20,7 +20,6 @@ const ids = ["bloodied", "prone", "vulnerable", "empowered", "blinded", "dead", 
 console.log(JSON.stringify(S.groupStatuses(ids)));
 const all = S.STATUS_GROUPS.flatMap(g => g.ids), cfg = src("module/twod12.mjs").match(/CONFIG\.statusEffects = \[([\s\S]*?)\]\.map/)[1].match(/\["([a-z-]+)"/g).map(x => x.slice(2, -1));
 console.log("every status in one group:", cfg.length, "statuses,", cfg.every(id => all.filter(x => x === id).length === 1), "| no group names a status that isn't one:", all.every(id => cfg.includes(id)));
-console.log("the map's numbers:", [{ name: "Vulnerable 1" }, { name: "Slowed", flags: { twod12: { value: 2 } } }, { name: "Prone" }, { name: "Exhausted 3" }].map(S.effectNumber).join(" "));
 
 console.log("--- the Save dialog's Tier words");
 for (const t of ["3d6[mind,holy]", '2d6+3[body,slash], "Pushed 1."', '"No effect (Lingering continues)."', "0", "1d6![body]"]) console.log(JSON.stringify(t), "->", CW.saveTierWords(t));

@@ -1138,12 +1138,16 @@ for (const d of docs) if (d.type === "feature" && (/escalation/i.test(d.system.c
   const names = Object.fromEntries(docs.map(d => [uuidOf(d.pack, d.name), d.name]));
   // the Area line as the data model writes it (data.mjs: "2 / 3 Emanation", the Versions' own sizes)
   const areaOfCfg = sy => { const c = sy?.areaCfg; if (!c?.size) return String(sy?.area ?? ""); const sizes = [...new Set([...(sy.versions ?? [])].sort((a, b) => a.ap - b.ap).map(v => v.areaSize || c.size))], sz = sizes.length > 1 ? sizes.join(" / ") : c.size; return areaWords(c.shape, sz); };
+  const ruled = list => (list ?? []).map((r, i) => FX.sparseRule({ ...r, id: r.id || `r${i + 1}` }));   // an id for each (the editor's selection, spent and once-a keys)
   const withRules = d => {
-    if (!["effect", "feature", "talent"].includes(d.type) && !(d.type === "action" && d.system?.rules?.length)) return;   // v0.0.360: an Action that holds rules
+    if (!["effect", "feature", "talent"].includes(d.type) && !(d.type === "action" && d.system?.rules?.length)) {   // v0.0.360: an Action that holds rules
+      if (d.system?.rules?.length) d.system.rules = ruled(d.system.rules);   // v0.1.FX (H9): armor, weapons, gear and Folk too: a rule with no id couldn't be opened or removed on its sheet
+      return;
+    }
     const sys = (d.system ??= {});
     const ends0 = sys.ends;
     // v0.0.735 (the Effects cleanup): every item is written in canonical rules; v0.0.750 (stage 5, final-spec 2.9): stored sparse
-    sys.rules = (sys.rules ?? []).map((r, i) => FX.sparseRule({ ...r, id: r.id || `r${i + 1}` }));   // an id for each (the editor's selection, spent and once-a keys)
+    sys.rules = ruled(sys.rules);
     if (d.type === "effect") {
       sys.ends = FX.sparseEnds(ends0 ?? {});
       sys.ifAppliedAgain = FX.sparseIfAppliedAgain(sys.ifAppliedAgain ?? {});

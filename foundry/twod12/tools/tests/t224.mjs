@@ -72,7 +72,16 @@ console.log("dice in damage:", JSON.stringify(R.evalFormula("1d6 + @origin.pow",
 
 console.log("--- Next one only: spent rules; the effect ends when every spendable rule is spent");
 const r1 = D("rolls", { id: "a", whoseRolls: "theirs", nextRollOnly: true, boonsAndBanes: { boons: 1 } }), r2 = D("rolls", { id: "b", whoseRolls: "theirs", nextRollOnly: true, empowered: { amount: 1 } }), r3 = D("limits", { id: "c", movement: { direction: "closerToOrigin", is: "notAllowed" } });
-console.log("none spent:", R.allSpent([r1, r2, r3], []), "| a:", R.allSpent([r1, r2, r3], ["a"]), "| a and b (the Movement limit is passive):", R.allSpent([r1, r2, r3], ["a", "b"]), "| only passive rules:", R.allSpent([r3], []));
+// v0.1.FX: automation.mjs markSpent itself (its own copy of the question is gone)
+const { markSpent } = await import(ROOTURL + "module/automation.mjs");
+const spend = async (rules, ...ids) => {
+  let gone = false;
+  const fl = { rules }, e = { id: "fx", name: "Feint", flags: { twod12: fl }, getFlag: (s, k) => fl[k], setFlag: async (s, k, v) => { fl[k] = v; }, delete: async () => { gone = true; } };
+  const actor = { uuid: "Actor.s", isOwner: true, effects: Object.assign([e], { get: id => (id === "fx" ? e : undefined) }) };
+  for (const id of ids) await markSpent(actor, [`fx|${id}`]);
+  return `${gone ? "ends" : "stays"} (${(fl.spent ?? []).join(", ") || "none"})`;
+};
+console.log("none spent:", await spend([r1, r2, r3]), "| a:", await spend([r1, r2, r3], "a"), "| a and b (the Movement limit is passive):", await spend([r1, r2, r3], "a", "b"), "| only passive rules:", await spend([r3], "c"));
 console.log("spendableIds:", JSON.stringify(spendableIds([r1, r2, r3])));
 
 console.log("--- named bonuses (the book's Stacking, v0.0.778): all add up, a name to +2 and -2, the whole to 4 (the 4 cases: t531)");

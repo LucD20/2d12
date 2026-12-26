@@ -416,7 +416,7 @@ Expect: No such chip.
 Do: Give **Durgan (level 1)** a **Round Shield** in his off hand, use Raise Shield, then hover or open his Armor Defense on the sheet.
 Expect: It is higher by his shield's value.
 Do: Open the Raised Shield Effect.
-Expect: It reads "+1 bonus to Armor Defense (Item)".
+Expect: It reads "+1 bonus to Armor Defense (Item), times its value".
 
 ### n938-fading-twice · v0.0.938 · A Fading condition that comes twice
 Setup: A combat, on the turn of **Kaela (level 1)**.

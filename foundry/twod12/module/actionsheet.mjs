@@ -11,6 +11,7 @@ import { areaWords } from "./linearea.mjs";
 import * as R from "./fxrules.mjs";
 import * as A from "./aftersteps.mjs";
 import { reactionHtml } from "./fxreaction.mjs";
+import { issueHtml } from "./fxsheet.mjs";
 import { SCHOOL_STRETCHES } from "./magic.mjs";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -46,12 +47,12 @@ function traitsRow(traits) {
  */
 /** v0.0.891 (Censer Smoke): an Area's `when`, terms about each creature it holds (fxrules.mjs areaWhenIssues); saved whole (system.areaCfg.when). */
 function areaWhenRow(s) {
-  const w = Array.isArray(s.areaCfg?.when) ? s.areaCfg.when : [], bad = R.areaWhenIssues({ ...s, areaCfg: { ...(s.areaCfg ?? {}), when: w } }).filter(x => !/^warning: /.test(x));
-  return `${w.length ? `<span class="fr-m">${esc(R.areaWhenSentence(w))}</span> ` : ""}${field("@areaWhen", JSON.stringify(w), '[{"not":"target:resists:fire"}]', "wide")}${bad.map(x => `<p class="fl-issue">${esc(x)}</p>`).join("")}`;
+  const w = Array.isArray(s.areaCfg?.when) ? s.areaCfg.when : [], bad = R.areaWhenIssues({ ...s, areaCfg: { ...(s.areaCfg ?? {}), when: w } });
+  return `${w.length ? `<span class="fr-m">${esc(R.areaWhenSentence(w))}</span> ` : ""}${field("@areaWhen", JSON.stringify(w), '[{"not":"target:resists:fire"}]', "wide")}${bad.map(x => issueHtml(x)).join("")}`;
 }
 function chainRow(s) {
-  const stops = Array.isArray(s.chainStops) ? s.chainStops : [], bad = R.chainIssues({ ...s, traits: [...(s.traits ?? [])], chainStops: stops }).filter(x => !/^warning: /.test(x));
-  return `<span class="fr-m">${esc(R.chainSentence(stops))}</span> ${field("@chainStops", JSON.stringify(stops), '[{"atMost":["action:tier",1]}]', "wide")}${bad.map(x => `<p class="fl-issue">${esc(x)}</p>`).join("")}`;
+  const stops = Array.isArray(s.chainStops) ? s.chainStops : [], bad = R.chainIssues({ ...s, traits: [...(s.traits ?? [])], chainStops: stops });
+  return `<span class="fr-m">${esc(R.chainSentence(stops))}</span> ${field("@chainStops", JSON.stringify(stops), '[{"atMost":["action:tier",1]}]', "wide")}${bad.map(x => issueHtml(x)).join("")}`;
 }
 /** v0.0.952 (Lucas): a spell's Overcast: the School's stretches it may buy, then its own, each with its Surge, its words, the Tiers it adds to and what it gives them. */
 function overcastRow(s) {

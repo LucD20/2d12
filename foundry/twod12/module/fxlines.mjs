@@ -5,14 +5,13 @@
 //   - the lines' parts: the key paths each owns (t493: every key of a type is in one line; every control writes a path of its line);
 //   - the `when` edits (add in the sentence's order, an "or", "unless", a value, a number, remove);
 //   - the families a rule can read (the "+ Add › Only when…" menu, and the code view's completion): only those every part of the rule reads.
-import { REGISTRY, POINTS, SLOTS, parseFact, termWords, slugTable, slugLabel, termIssues, toSlug } from "./facts.mjs";
+import { REGISTRY, POINTS, SLOTS, NUM_OPS, HOST_SUBJECTS, parseFact, termWords, slugTable, slugLabel, termIssues, toSlug } from "./facts.mjs";
 import * as R from "./fxrules.mjs";
 
 const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
 const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 const plain = t => R.plainText(t ?? "");
 const refN = (x, ctx, d) => ctx?.names?.[x?.uuid] || x?.name || d;
-const NUM_OPS = ["atLeast", "atMost", "equals"];
 
 /* ------------------------------------------------------------------ the ten types, in words (the new rule's list, the rule's head line) */
 export const TYPE_LIST = [
@@ -59,7 +58,7 @@ const theirs = r => r.whoseRolls !== "againstThem";
 const amountW = a => R.formulaWords(String(a ?? ""));
 const STAT_W = { material: "Material worn (Natural Armor)", coverGiven: "Cover given (in the way)", sizeRank: "Size Rank (for Requirements)", surgeStart: "Starting Surge", overcastRank: "Rank for Overcast", defense: "Defense", speed: "Speed", guard: "Guard", rally: "Rally Points", attributes: "Attributes", frequencyUses: "Frequency uses", resistance: "Resistance", weakness: "Weakness", immunity: "Immunity" };
 const DEF_W = { every: "every Defense", armor: "Armor Defense", ward: "Ward Defense", body: "the Body Defense", mind: "the Mind Defense", appeal: "the Appeal Defense", instinct: "the Instinct Defense", steadiness: "Steadiness" };
-const COUNT_W = { bonus: "a bonus", increase: "an increase", setTo: "set to the number" };
+const COUNT_W = { bonus: "a bonus", increase: "an increase", setTo: "set to the number", atMost: "at most the number" };
 const HOW_W = { moreAtTurnStart: "at the start of each of their turns", regainsLess: "when they regain AP at the end of their turn", losesNow: "now, once" };
 export const MOMENT_W = { turnStart: "at the start of each of their turns", turnEnd: "at the end of each of their turns", encounterStart: "at the start of each encounter", actionUse: "after they use an Action", damage: "when they deal damage", stateChange: "when a creature becomes Bloodied or Strained, or goes Down", actionRoll: "when an Action's roll gets its Tier", effectGain: "when a creature gains an Effect" };
 // v0.0.771 (stage 7b): a stateChange or actionRoll rule's moment in its old words, from its terms (fxrules.mjs momentTerms' label)
@@ -67,8 +66,9 @@ const SAID_W = { "Mark Down": "when the creature they marked goes Down", "Damage
 const momentW = r => SAID_W[R.momentLabel(r)] ?? MOMENT_W[r.moment] ?? r.moment;
 const WHAT_W = { chargeLine: "a Charge's straight line", toll: "a price on an Action, or it is cut short", distance: "an Action's Distance", traits: "an Action's traits", useOption: "a choice before the roll, once a day", rollChoice: "the Modifier an Action rolls", surgeCost: "an Action's Surge cost", actionLine: "an Action's card line", apCost: "an Action's AP cost", evadeSquares: "the Evade distance", weaponProperty: "a weapon's property", startingMastery: "a starting Mastery", actionText: "an Action's text" };
 const needsAmount = r => !["immunity", "frequencyUses", "material", "coverGiven"].includes(r.stat);
-const usesLine = r => !!r.action && (r.actionAs === "uses" || !!r.moment);
-const usesNoMoment = r => !!r.action && r.actionAs === "uses" && !r.moment;
+const onEffect = m => !m?.host || m.host === "effect";   // v0.1.FX (H4): with no moment, only an Effect gives uses (fxrules.mjs idleIssues)
+const usesNoMoment = (r, m) => !!r.action && r.actionAs === "uses" && !r.moment && onEffect(m);
+const usesLine = (r, m) => usesNoMoment(r, m) || (!!r.action && !!r.moment);
 const doesW = (r, ctx) => (r.does === "damage" ? `deals ${r.dice || "…"}${r.pool ? ` [${r.pool === "M" ? "R" : "V"}]` : ""}${r.subtype ? ` ${slugLabel("subtype", r.subtype) || r.subtype}` : ""} damage`
   : r.does === "givesEffect" ? `gives ${refN(r.effect, ctx, "an Effect (drop one)")}` : r.does === "postsMessage" ? `posts “${r.message?.text || "…"}”` : r.does === "copiesApplied" ? "gains the same, for as long" : "raises their Escalation by 1");
 const LIMIT_W = { blocksActions: "blocks the Actions its “if” lines name", cantReactToOrigin: "can't use Reactions its origin triggers", cantWillinglyMove: "can't willingly move", allTerrainDifficult: "all terrain is Difficult Terrain", ignoresDifficultTerrain: "ignores Difficult Terrain", passesThroughCreatures: "passes through creatures without Collision", creaturesNotDifficultTerrain: "creatures aren't Difficult Terrain", movementTriggersNoReactions: "its movement triggers no enemy Reactions", actionsTriggerNoReactions: "its Actions trigger no enemy Reactions", cantUseConsumables: "can't use consumables", chosenWhenApplied: "blocks what is chosen when it is applied" , firstSquareOnly: "Difficult Terrain: only its first square a movement is free (with Ignores Difficult Terrain)", spaceBlocksEnemies: "no enemy moves through its space, even Bloodied"};
@@ -313,7 +313,6 @@ export function termFor(famKey, value = "", { op = "atLeast", n = 2 } = {}) {
 }
 
 /* ------------------------------------------------------------------ what a rule can read (the "+ Add › Only when…" menu, completion) */
-const HOST_SUBJECTS = ["origin", "cause", "aim"];
 /** The points a rule is read at (2.5); a rule with no part yet: standing (S). */
 export const pointsOf = r => { const p = [...new Set(R.rulePoints(r).map(x => x.point).filter(Boolean))]; return p.length ? p : ["S"]; };
 /** Can a family (with one role, for a relation) be read at every one of these points, on this host? */
@@ -414,8 +413,8 @@ export function rowLines(p, rowsIn, ctx = {}) {
 // "used on" (reactsTo), "holds" (heldDamage, heldEffects: an Interrupt's, at its moment), "card" (triggerText). Each line owns its paths in the
 // Action's system (t493); fxreaction.mjs draws it and its fields (TRIGGER_FIELDS).
 const sysGet = (s, p) => String(p).split(".").reduce((a, k) => (a == null ? a : a[k]), s);
-const kindOf = s => (s?.reactionKind === "interrupt" ? "interrupt" : "trigger");
-const momentOf = s => (R.MOMENT_LIST[s?.trigger?.moment] ? s.trigger.moment : "");
+export const kindOf = s => (s?.reactionKind === "interrupt" ? "interrupt" : "trigger");
+export const momentOf = s => (R.MOMENT_LIST[s?.trigger?.moment] ? s.trigger.moment : "");
 /** The words of a moment, as an Interrupt ("a creature would leave a square") or a Trigger. */
 export const momentWords = (k, kind = "trigger") => { const m = R.MOMENT_LIST[k]; return !m ? "used by hand (no moment)" : kind === "interrupt" && m.interrupt ? m.inter : m.trig; };
 export const KIND_W = { interrupt: "an Interrupt (before it happens)", trigger: "a Trigger (after it happens)" };

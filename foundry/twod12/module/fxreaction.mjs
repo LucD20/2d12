@@ -9,20 +9,17 @@
 // (fxlines.mjs triggerFamilies: a role its moment lacks is never offered, as triggerIssues refuses it).
 import * as R from "./fxrules.mjs";
 import * as X from "./fxlines.mjs";
+import { kindOf, momentOf } from "./fxlines.mjs";
 import * as C from "./fxcode.mjs";
-import { ln, btn, termFields, famsHtml, pickerHtml, codeMsgsHtml, codeSaid, searchNames, nameIndex, knownSlugs } from "./fxsheet.mjs";
+import { ln, btn, sel, text, termFields, famsHtml, pickerHtml, codeMsgsHtml, codeSaid, issueHtml, searchNames, nameIndex, knownSlugs } from "./fxsheet.mjs";
 import { slugOf } from "./facts.mjs";
 import { unset } from "./util.mjs";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const NONE = "__none";
-const kindOf = s => (s?.reactionKind === "interrupt" ? "interrupt" : "trigger");
-const momentOf = s => (R.MOMENT_LIST[s?.trigger?.moment] ? s.trigger.moment : "");
 
 /* ------------------------------------------------------------------ the fields under a line (each writes only its line's paths: t493) */
 const seg = (f, cur, opts, cls = "") => `<span class="fr-seg ${cls}">${opts.map(([v, l]) => `<button type="button" data-fr="set" data-f="${f}" data-v="${esc(v)}" class="${String(cur) === String(v) ? "on" : ""}" aria-pressed="${String(cur) === String(v)}">${esc(l)}</button>`).join("")}</span>`;
-const sel = (f, cur, opts, label = "") => `<select class="fr-sel" data-fr-in="${f}" aria-label="${esc(label || f)}">${opts.map(([v, l, dis]) => `<option value="${esc(v)}"${String(cur) === String(v) ? " selected" : ""}${dis ? " disabled" : ""}>${esc(l)}</option>`).join("")}</select>`;
-const text = (f, v, ph = "", cls = "") => `<input type="text" class="fr-in ${cls}" data-fr-in="${f}" value="${esc(v)}" placeholder="${esc(ph)}" aria-label="${esc(ph || f)}">`;
 /** TRIGGER_FIELDS[line key](sys): the controls a line of the Reaction's listing opens (fxlines.mjs TRIGGER_LINES). */
 export const TRIGGER_FIELDS = {
   kind: s => seg("reactionKind", kindOf(s), [["interrupt", "Interrupt (before it)"], ["trigger", "Trigger (after it)"]], "w"),
@@ -73,7 +70,9 @@ export function reactionHtml(s = {}, m = {}) {
     }
     return ln(l, open) + (open ? `<div class="fl-open">${fields}</div>` : "");
   }).join("");
-  const issues = momentOf(s) || s.trigger?.moment ? R.triggerIssues(s.trigger, { kind, host: "action", known: m.known ?? null }).map(x => /^warning: /.test(x) ? `<p class="fl-issue warn"><b>Warning</b> ${esc(x.replace(/^warning: /, ""))}</p>` : `<p class="fl-issue"><b>Off</b> ${esc(x)}</p>`).join("") : "";
+  // v0.1.FX: with its "used on", "holds" and "ends the movement" lines (only the trigger's own were shown)
+  const { trigger, reactionKind, reaction, reactionUse, reactsTo, heldDamage, disruptsMove, heldEffects } = s;
+  const issues = R.itemIssueList({ ...(trigger?.moment ? { trigger } : {}), reactionKind, reaction, reactionUse, reactsTo, heldDamage, disruptsMove, heldEffects }, { host: "action", known: m.known ?? null }).map(x => issueHtml(x.text)).join("");
   const menu = m.pick ? pickerHtml(m.pick, m) : m.add ? addMenuHtml(s) : "";
   const adding = !!(m.add || m.pick);
   return `<div class="rx" data-rx>${tip}<div class="fl-rule is-open rx-rule">${said}<div class="fl-rb">${rh}<div class="fl-lst">${lines}</div>${issues}${menu}

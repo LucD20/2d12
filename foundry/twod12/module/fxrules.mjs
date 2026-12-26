@@ -9,8 +9,8 @@ import { areaWords, lineCost } from "./linearea.mjs";
 import { bbAmount, bbTag, BB_NAMES } from "./calc.mjs";   // v0.0.780: the name after the amount ("1 Bane (Pressure)")
 import { SUBS as SUB_INK } from "./chatcards.mjs";
 import { SENSE_NEEDS } from "./senseneeds.mjs";
-import { resolve, diceText, valuesOf, formulaWords } from "./formula.mjs";
-import { toSlug, slugOf, FactSet, testWhen, causeOf, parseFact, slugLabel, termWords as factWords, whyWords, termIssues, termSubjects, REGISTRY } from "./facts.mjs";
+import { resolve, diceText, valuesOf, formulaWords, numberWords, formulaIssue, diceIssue, cantRead } from "./formula.mjs";
+import { toSlug, slugOf, FactSet, testWhen, causeOf, parseFact, slugTable, slugLabel, termWords as factWords, whyWords, termIssues, termSubjects, distanceW, HOST_SUBJECTS } from "./facts.mjs";
 
 const T = () => TWOD12;
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.trunc(Number(n)) || 0));
@@ -87,14 +87,11 @@ export const HELD_EFFECTS = { preventOne: "One of them isn't put on (you choose)
 /** v0.0.899 (Not One Step): what a movement Reaction's roll does to the movement it answers (system.disruptsMove; moment.mjs disruptsAt). */
 export const DISRUPTS_MOVE = { t2: "On a Tier 2 or 3, its movement ends", t3: "On a Tier 3, its movement ends" };
 export const HELD_DAMAGE = { halve: "The creature takes half (rounded up)", halveVigor: "The creature takes half of the Vigor part (rounded up)", shareHalf: "Half to you (rounded up)" };   // v0.0.775: "lands" (Dying Flare's, v0.0.640) left: its own fall is a Last Gasp Trigger, after the damage
-/** A term in the dictionary's words (facts.mjs termWords), for the sheets. */
-export const factWordsOf = t => factWords(t);
 /* v0.0.774 (stage 7d): a Reaction's trigger in words. A term on the creature (`user`) or the target says whose it is ("the creature is an enemy"),
    since its family's words ("an enemy") don't; a trait of the Action behind it reads "with a [Strike] Action". mode "line" (the listing's line)
    or "said" (the sentence's tail). The words are frozen by t524. */
 const ROLE_N = { user: "the creature", target: "the target" };
-const distW = (op, n) => (n === "reach" ? (op === "atLeast" ? "outside their Reach" : "within their Reach") : op === "atMost" && Number(n) === 1 ? "adjacent to them"
-  : op === "atMost" ? `within ${n} squares` : op === "atLeast" ? `${n} or more squares away` : `exactly ${n} squares away`);
+const distW = (op, n, yes = true) => distanceW(op, numberWords(n), yes);   // v0.1.FX: a formula in words ("within their Level in squares")
 const joinW = (l, w) => (l.length < 2 ? l[0] ?? "" : `${l.slice(0, -1).join(", ")} ${w} ${l.at(-1)}`);
 const leafOf = t => (typeof t === "string" ? { fact: t, op: "", n: null } : isObj(t) ? (k => (k ? { fact: t[k][0], op: k, n: t[k][1] } : null))(["atLeast", "atMost", "equals"].find(k => Array.isArray(t[k]))) : null);
 /** One term of a trigger in words (an `or`, an `and` and a `not` included). */
@@ -109,7 +106,7 @@ export function triggerTermWords(t, { names = null, neg = false, mode = "line" }
   if (!who) return factWords(t, neg, names);
   const is = neg ? "isn't" : "is";
   if (prop === "ally" || prop === "enemy") return line ? `${who} ${is} an ${prop}` : sub === "target" ? `against ${neg ? "a creature that isn't " : ""}an ${prop}` : `by ${neg ? "a creature that isn't " : ""}an ${prop}`;
-  if (prop === "distance") { const d = neg ? `not ${distW(lf.op, lf.n)}` : distW(lf.op, lf.n); return line ? `${who} is ${d}` : d; }
+  if (prop === "distance") { const d = distW(lf.op, lf.n, !neg); return line ? `${who} is ${d}` : d; }
   if (prop === "hears") return line ? `${who} can${neg ? "'t" : ""} hear them` : `that can${neg ? "'t" : ""} hear them`;
   if (prop === "mark") { const m = p.value === "marked" ? "marked" : `${cap(p.value)}${String(p.value).endsWith("e") ? "d" : ""}`; return line ? `${who} ${is} the creature they ${m}` : `${sub === "target" ? "against" : "by"} ${neg ? "a creature they didn't mark" : `the creature they ${m}`}`; }
   if (prop === "tag") return line ? `${who} ${is} a ${slugLabel("", p.value)}` : `${sub === "target" ? "against" : "by"} ${neg ? "a creature that isn't" : "a"} ${slugLabel("", p.value)}`;
@@ -361,7 +358,7 @@ const NORMALIZE = {
     if (x.oncePer !== "round") delete x.oncePer;
     flag(x, "nextRollOnly");
     part(x, "boonsAndBanes", bbOf);
-    part(x, "empowered", e => ({ amount: clamp(e.amount ?? 1, 1, 5) || 1 }));
+    part(x, "empowered", () => ({ amount: 1 }));   // v0.1.FX (R24; book, Chapter 8, Empowered): a switch, one 1d6! whatever number was written
     if (Array.isArray(x.extraDamage)) x.extraDamage = x.extraDamage.map(dmgOf); else delete x.extraDamage;
     // v0.0.864 (Lucas, 2026-12-19, "Build E4 and E6"; E6, Frays of Sleep: "the target's [Strike] Actions deal 1d6 less damage (min 0)"): the damage of
     // the roll is lower by these dice (rolled once, the whole damage at least 0: actions.mjs rollDamage, bonus.mjs collectLessDamage)
@@ -369,7 +366,7 @@ const NORMALIZE = {
     part(x, "ignores", i => {
       const o = Object.fromEntries(IGNORES.map(k => [k, !!i[k]]));
       o.rangeBanes = oneOf(i.rangeBanes, ["one", "all"], "");
-      o.conditions = [...new Set((i.conditions ?? []).map(s => String(s).trim().toLowerCase()).filter(Boolean))];
+      o.conditions = [...new Set((Array.isArray(i.conditions) ? i.conditions : []).map(s => String(s).trim().toLowerCase()).filter(Boolean))];
       return o;
     });
     flag(x, "raisesOwnCover"); flag(x, "flanksWithAnyAlly");
@@ -395,7 +392,7 @@ const NORMALIZE = {
     flag(x, "timesValue");
     if (x.minimum !== undefined) { if (x.minimum === "" || x.minimum === null) delete x.minimum; else x.minimum = clamp(x.minimum, 0, 30); }
     if (["resistance", "weakness", "immunity"].includes(x.stat)) x.subtype = subOk(x.subtype); else if (x.subtype !== undefined && !subOk(x.subtype)) delete x.subtype;
-    if (x.stat === "attributes") x.attributes = [...new Set((x.attributes ?? []).filter(a => a in (T().attributes ?? {})))];
+    if (x.stat === "attributes") x.attributes = [...new Set((Array.isArray(x.attributes) ? x.attributes : []).filter(a => a in (T().attributes ?? {})))];
     if (x.stat === "frequencyUses") x.frequency = x.frequency === "encounter" ? "encounter" : "round";
     if (x.alliesWithin !== undefined) { const n = clamp(x.alliesWithin, 0, 99); if (n) x.alliesWithin = n; else delete x.alliesWithin; }
   },
@@ -536,6 +533,18 @@ export function normRule(r) {
   if (Array.isArray(x.when) && !x.when.length) delete x.when;
   return x;
 }
+/**
+ * v0.1.FX (H9): a stored list as the readers see it, each rule with an id. One written without (a macro, an imported card) is named by its place:
+ * a new id at every read, and the sheet never found the rule it had just drawn.
+ */
+export function normRules(list) {
+  const raw = (Array.isArray(list) ? list : []).map(r => (typeof r?.toObject === "function" ? r.toObject() : r)), taken = new Set(raw.map(r => String(r?.id || "")));
+  return raw.map((r, i) => {
+    let id = String(r?.id || "");
+    if (!id) { id = `p${i + 1}`; while (taken.has(id)) id += "x"; taken.add(id); }
+    return normRule({ ...(isObj(r) ? r : {}), id });
+  });
+}
 /** A new rule of a type, with its head (the editor's "+ Add"). */
 export const defaultRule = (ruleType, o = {}) => normRule({ id: newRuleId(), ruleType, ...(TYPE_DEFAULTS[ruleType]?.() ?? {}), ...o });
 const TYPE_DEFAULTS = {
@@ -640,7 +649,7 @@ export const replaceWhole = v => {
 };
 
 /* ------------------------------------------------------------------ the sentences */
-// The sentence is built with marks the pane colors and the hover card strips: ⟦b:1 Bane⟧ ⟦o:2 Boons⟧ ⟦e:Empowered 1⟧ ⟦t:Strike⟧ ⟦x:Divine⟧ (a "not"
+// The sentence is built with marks the pane colors and the hover card strips: ⟦b:1 Bane⟧ ⟦o:2 Boons⟧ ⟦e:Empowered⟧ ⟦t:Strike⟧ ⟦x:Divine⟧ (a "not"
 // trait) ⟦d:V:1d6 [V]⟧ ⟦s:Ho⟧ ⟦a:a name⟧ ⟦h:HT: Entering, Turn⟧. The words are the table Lucas approved in stage 4 (words-table.md).
 const SUB = s => (s === "W" ? "(the weapon's subtype)" : T().subtypes?.[s] ?? s);
 const POOL = p => (p === "M" ? "R" : "V");
@@ -650,7 +659,7 @@ const ORIGIN = o => o?.originName || "the origin";
 const an = w => (/^[AEIOU]/i.test(String(w).replace(/^\[/, "")) ? "an" : "a");
 const dmgPhrase = d => (!String(d.dice).trim() ? "" : d.asAction ? `${formulaWords(d.dice)} damage (the same pool and subtype as the Action's)${tiersT(d.tiers)}` : `⟦d:${POOL(d.pool)}:${formulaWords(d.dice)} [${POOL(d.pool)}]⟧${d.subtype && d.subtype !== "W" ? ` ⟦s:${d.subtype}⟧` : ""} damage${d.subtype === "W" ? " (the same subtype as the weapon)" : ""}${tiersT(d.tiers)}`);
 const COVER_W = { lowCover: "Low", mediumCover: "Medium", highCover: "High" };
-/** The payload of a `rolls` rule: ["1 Boon", "Empowered 1", "ignore Low cover", ...]. */
+/** The payload of a `rolls` rule: ["1 Boon", "Empowered", "ignore Low cover", ...]. */
 function payload(r, withDmg = true) {
   const p = [], b = r.boonsAndBanes, theirs = r.whoseRolls !== "againstThem";
   if (b) {
@@ -662,7 +671,7 @@ function payload(r, withDmg = true) {
     if (!b.favored && b.boons - b.banes >= 5) p.push("(⟦o:Favored⟧)");
     if (!b.doomed && b.banes - b.boons >= 5) p.push("(⟦b:Doomed⟧)");
   }
-  if (theirs && r.empowered) p.push(`⟦e:Empowered ${r.empowered.amount}⟧`);
+  if (theirs && r.empowered) p.push("⟦e:Empowered⟧");
   if (theirs) {
     const i = r.ignores;
     if (i) {
@@ -769,12 +778,21 @@ function escOf(r, terms, ctx) {
  * (sentenceHtml), the hover card strips it (plainText).
  */
 export function sentence(rIn, ctx = {}) {
-  const r = normRule(rIn), who = ORIGIN(ctx);
-  const nm = u => ctx.names?.[u] || "";
-  const said = saidFromTerms(r, ctx, who);
+  const r = normRule(rIn), w = whenOf(r), fromTerms = saidFromTermsOk(r), s = typeSentence(r, ctx, fromTerms);
+  if (!w.length || isEmptyRule(r)) return s;
+  // v0.1.FX (C17): a term its type's words leave out is one whose sentence is the same without it; it is said after the others ("+2 bonus to every
+  // Speed, not with a [Spell] Action"). Two are said already by what is around them: whose moment it is, and a spell by its Path or School
+  const silent = t => (t === "user:is:self" && OWN_MOMENTS.includes(r.moment)) || (ctx.host === "action" && famOf(t) === "action:name") || (t === "action:trait:spell" && w.some(x => /^action:(path|school):/.test(String(x))));
+  const left = w.filter((t, i) => !silent(t) && typeSentence({ ...r, when: w.filter((x, j) => j !== i) }, ctx, fromTerms) === s);
+  return left.length ? typeSentence(r, { ...ctx, left }, fromTerms) : s;
+}
+/** A rule's sentence in its type's words. fromTerms: said from its terms (saidFromTermsOk of the whole rule); ctx.left: the terms to say after the others. */
+function typeSentence(r, ctx, fromTerms) {
+  const who = ORIGIN(ctx), nm = u => ctx.names?.[u] || "";
+  const said = fromTerms ? saidFromTerms(r, ctx, who) : "";
   if (said) return said;
   const g = whenGroups(whenOf(r)), used = momentTerms(r).used, { esc0, rest } = escOf(r, g.gate.filter(t => !used.has(t)), ctx);
-  const gc = nowClauses(rest, wordNames(ctx, r, who));
+  const gc = nowClauses(rest, wordNames(ctx, r, who), r, ctx);
   return TYPES[r.ruleType]?.sentence(r, ctx, { who, nm, esc0, gc, g }) ?? "";
 }
 const refName = (x, ctx, fallback) => ctx.names?.[x?.uuid] || x?.name || fallback;
@@ -835,8 +853,13 @@ function rollHead(o, { why = false } = {}) {
   if (o.anyOf.length) return `${why ? "their" : "Their"} ${o.anyOf.map(orJoin).join(" and ")}${not}`;
   return `${why ? "their" : "Their"} Rolls${not}`;
 }
-const sourceW = from => (from.length ? ` against ${orJoin(from.flatMap(listOf).map(t => traitBr([valOf(t)])))} Actions` : "");
+const sourceW = from => {
+  const no = from.filter(t => t?.not !== undefined), yes = from.filter(t => t?.not === undefined);   // v0.1.FX (C17): a not was an empty chip
+  return (yes.length ? ` against ${orJoin(yes.flatMap(listOf).map(t => traitBr([valOf(t)])))} Actions` : "") + (no.length ? ` against Actions that aren't ${orJoin(no.flatMap(t => listOf(t.not)).map(t => traitBr([valOf(t)], true)))}` : "");
+};
 const withsW = (o, nmz) => o.withs.map(t => ` ${factWords(t, false, nmz)}`).join("") + o.other.map(t => ` ${factWords(t, false, nmz)}`).join("");
+/** What an extra damage part gives besides its dice: an Effect, a line (v0.1.FX, H8: with no dice too, where the rule said it did nothing). */
+const gainsSaid = (r, ctx) => (r.extraDamage ?? []).flatMap(d => [d.effect ? `the target gains ⟦a:${refName(d.effect, ctx, "an Effect")}⟧${tiersT(d.tiers)}` : "", d.text ? `${tiersT(d.tiers).trim() || "on any tier"}: ${d.text}` : ""]).filter(Boolean);
 /** The new payload of a roll rule: "1 Bane (Pressure) times its value", "+[Boons]d4! [R] Psychic damage" (one entry a part). */
 function payloadSaid(r) {
   const p = [], b = r.boonsAndBanes;
@@ -870,12 +893,18 @@ function headAndPayload(head, p, one = false) {   // v0.0.791: one: the head is 
   if (p.length && p.every(x => VERBS.test(x))) return `${head} ${andJoin(one ? p.map(x => x.replace(/^(\w+)/, v => (v.endsWith("s") ? v : `${v}s`))) : p)}`;   // v0.0.852: one Action, one verb ("This Action's roll deals")
   return `${head}: ${andJoin(p)}`;
 }
-const nowClauses = (terms, nmz) => (terms.length ? `, ${andJoin(terms.map(t => factWords(t, false, nmz)))}` : "");
+/** The clauses after a sentence's head: its `while` terms, then the ones its type doesn't say (ctx.left). */
+const nowClauses = (terms, nmz, r = null, ctx = {}) => {
+  const changed = r?.moment === "stateChange", resist = ["resistance", "weakness", "immunity"].includes(r?.stat), late = { resist, changed, dealt: changed || resist || r?.moment === "damage", mine: resist || r?.stat === "sizeRank" };
+  const l = [...terms.map(t => factWords(t, false, nmz, resist ? late : null)), ...(ctx.left ?? []).map(t => factWords(t, false, nmz, late))].filter(Boolean);
+  return l.length ? `, ${andJoin(l)}` : "";
+};
 const isTargetIs = (t, role) => t === `target:is:${role}`;
 /** A `rolls` rule from its terms. */
 function rollsSaid(r, ctx, who) {
   const c = whenGroups(whenOf(r)), nmz = wordNames(ctx, r, who), p = payloadSaid(r);
-  if (!p.length) return "";
+  const gains = gainsSaid(r, ctx);
+  if (!p.length && !gains.length) return "";
   const own = ctx.host === "action";   // a rule on an Action is read only for its own roll (section 5)
   const o = sortTerms(own ? c.filter.filter(t => famOf(t) !== "action:name") : c.filter);
   let head, after = "";
@@ -900,10 +929,9 @@ function rollsSaid(r, ctx, who) {
   }
   if (r.nextRollOnly && r.whoseRolls !== "againstThem") after += ", on their next roll only";
   if (r.oncePer === "round") after += ", once a round";
-  const one = r.whoseRolls !== "againstThem" && (own || (o.names.length === 1 && head === `Their ⟦a:${nameW(o.names[0])}⟧`));
-  let s = `${headAndPayload(head, p, one)}${after}${nowClauses([...c.gate, ...c.minAp, ...c.release], nmz)}`;
-  for (const d of r.extraDamage ?? []) { if (d.effect) s += `; the target gains ⟦a:${refName(d.effect, ctx, "an Effect")}⟧${tiersT(d.tiers)}`; if (d.text) s += `; ${tiersT(d.tiers).trim() || "on any tier"}: ${d.text}`; }
-  return `${s}.`;
+  const one = r.whoseRolls === "againstThem" ? !!r.nextRollOnly : own || (o.names.length === 1 && head === `Their ⟦a:${nameW(o.names[0])}⟧`);
+  const now = nowClauses([...c.gate, ...c.minAp, ...c.release], nmz, r, ctx);
+  return `${p.length ? [`${headAndPayload(head, p, one)}${after}${now}`, ...gains].join("; ") : `${head}${after}${now}: ${gains.join("; ")}`}.`;
 }
 /** What a block names: "[Move] Actions or Evade", "Round Actions", "a Reaction". */
 /** The terms a block says: a Path or a School already says it is a spell. */
@@ -933,6 +961,11 @@ function blockedW(pos) {
   return `${!named ? "Reactions" : /\bActions\b/.test(named) ? named.replace(/\bActions\b/g, "Reactions") : `${named} as a Reaction`}${of}`;
 }
 const movementW = (m, who) => (m.is === "difficultTerrain" ? `Moving ${m.direction === "closerToOrigin" ? "closer to" : "away from"} ${who} is Difficult Terrain` : `Can't willingly move ${m.direction === "closerToOrigin" ? "closer to" : "away from"} ${who}`);
+/** "Bulky doesn't apply to them when they use Evade on Saves": the armor drawbacks a rule takes off, with its Action and roll terms. */
+const drawbacksW = r => {
+  const nms = whenGroups(whenOf(r)).filter.filter(t => famOf(t) === "action:name").map(t => `⟦a:${nameW(valOf(t))}⟧`), rl = whenOf(r).filter(t => [...termSubjects(t)].includes("roll")).map(t => factWords(t));
+  return `${andJoin(r.ignoresDrawbacks.map(k => drawbackLabel(k)))} ${r.ignoresDrawbacks.length > 1 ? "don't" : "doesn't"} apply to them${nms.length ? ` when they use ${orJoin(nms)}` : ""}${rl.length ? ` on ${orJoin(rl)}` : ""}`;
+};
 /** A `limits` rule from its terms: one sentence a part ("They can't use [Move] Actions or Evade, except Break Free."). */
 function limitsSaid(r, ctx, who) {
   const nmz = wordNames(ctx, r, who), parts = [], b = blockTerms(r);
@@ -942,6 +975,7 @@ function limitsSaid(r, ctx, who) {
   else if (r.cantReactToOrigin) parts.push(`They can't use Reactions triggered by ⟦a:${who}⟧`);
   // v0.1.FX: with no Action named it blocks every one ("They can't use Actions"; it said "Does nothing yet")
   if (r.blocksActions && !reactions) parts.push(`They can't use ${blockedW(b.pos)}${b.ex.length ? `, except ${andJoin(b.ex.flatMap(t => listOf(t.not)).map(x => (x === "action:reaction" ? "Reactions" : blockWords(x))))}` : ""}`);
+  if (r.ignoresDrawbacks?.length) parts.push(drawbacksW(r));   // v0.1.FX (M11): left out beside another part
   if (r.cantWillinglyMove) parts.push("They can't willingly move");
   if (r.movement) parts.push(r.movement.is === "difficultTerrain" ? `Moving ${r.movement.direction === "closerToOrigin" ? "closer to" : "away from"} ⟦a:${who}⟧ is Difficult Terrain for them` : `They can't willingly move ${r.movement.direction === "closerToOrigin" ? "closer to" : "away from"} ⟦a:${who}⟧`);
   if (r.movementMode) parts.push(movementModeW(r.movementMode));
@@ -957,7 +991,7 @@ function limitsSaid(r, ctx, who) {
   if (r.movementTriggersNoReactions) parts.push("Their movement doesn't trigger enemies' Reactions");
   if (r.actionsTriggerNoReactions) parts.push("Their Actions don't trigger enemies' Reactions");
   if (!parts.length) return "";
-  const gc = nowClauses(b.rest, nmz);
+  const gc = nowClauses(b.rest, nmz, r, ctx);
   return parts.map(x => `${x}${gc}.`).join(" ");
 }
 /** "a [Fire, Spell] Action", "Shove", "an Action" (an Action's use: its filter's terms). */
@@ -984,7 +1018,7 @@ function afterSaid(r, ctx, who) {
   } else if (r.does === "damage") act = `they take ⟦d:${POOL(r.pool || "B")}:${formulaWords(r.dice)}${r.pool ? ` [${POOL(r.pool)}]` : ""}⟧${r.subtype ? ` ⟦s:${r.subtype}⟧` : ""} damage`;
   else if (r.does === "postsMessage") act = `it posts “${r.message?.text || "…"}”`;
   else if (r.does === "raisesEscalation") act = "their Escalation rises by 1, once an encounter";
-  return `${head}: ${act}${r.oncePer === "turn" ? ", once a turn" : ""}${nowClauses([...c.vs, ...c.from, ...c.gate], nmz)}.`;
+  return `${head}: ${act}${r.oncePer === "turn" ? ", once a turn" : ""}${nowClauses([...c.vs, ...c.from, ...c.gate], nmz, r, ctx)}.`;
 }
 const LINE_W = { bloodied: "Bloodied", strained: "Strained", bloodiedBefore: "Bloodied-before", strainedBefore: "Strained-before", either: "Bloodied-or-Strained", eitherBefore: "Bloodied-or-Strained-before" };
 // v0.0.763: any Action's card; no name: all of them (v0.0.875: or the Actions of its traits, Weapon Infusion's "[Power] [Strike] Actions")
@@ -1006,7 +1040,7 @@ function lineSaid(r, ctx, who) {
   const body = r.secondUseOf ? `a second use of ⟦a:${r.secondUseOf}⟧`
     : r.extraDice || r.spendAp ? [r.extraDice ? `+${r.extraDice} ${Number(r.extraDice) === 1 ? "die" : "dice"}` : "", r.spendAp ? `spend ${r.spendAp} AP for ${r.spendForDice || "more dice"}` : ""].filter(Boolean).join(", or ") : line || "…";
   const g = whenGroups(whenOf(r));
-  return `Their ${lineTraits(r)}⟦a:${lineName(r)}⟧${nowClauses([...g.vs, ...g.gate], nmz)}${st ? `, on its ${LINE_W[st] ?? cap(st)} line` : ""}: ${body}.`;   // v0.0.877: the clauses next to the Action ("used from their Charge")
+  return `Their ${lineTraits(r)}⟦a:${lineName(r)}⟧${nowClauses([...g.vs, ...g.gate], nmz, r, ctx)}${st ? `, on its ${LINE_W[st] ?? cap(st)} line` : ""}: ${body}.`;   // v0.0.877: the clauses next to the Action ("used from their Charge")
 }
 const SOURCE_TAG_FAM = { "source:trait": "trait", "source:path": "path", "source:school": "school" };
 /** A Resistance with its own Actions (Unburnt): "Immune to Fire damage from their own [Fire, Spell] Actions." */
@@ -1016,7 +1050,7 @@ function resistSaid(r, ctx, who) {
   const own = c.vs.includes("user:is:self");
   const from = own ? ` from their own ${srcs.length ? `${traitBr(srcs)} ` : ""}Actions` : srcs.length ? ` from ${traitBr(srcs)} Actions` : "";
   const amt = r.stat === "immunity" ? "Immune to" : `${r.stat === "weakness" ? "Weak" : "Resist"} ${typeof r.amount === "number" ? r.amount : "N"}`;
-  return `⟦a:${amt} ⟦s:${r.subtype}⟧ damage⟧${from}${nowClauses([...c.vs.filter(t => t !== "user:is:self"), ...c.gate], nmz)}${typeof r.amount === "number" || r.stat === "immunity" ? "" : `, N equal to ${formulaWords(r.amount)}`}.`;
+  return `⟦a:${amt} ⟦s:${r.subtype}⟧ damage⟧${from}${nowClauses([...c.vs.filter(t => t !== "user:is:self"), ...c.gate], nmz, r, ctx)}${typeof r.amount === "number" || r.stat === "immunity" ? "" : `, N equal to ${formulaWords(r.amount)}`}.`;
 }
 /** Is a rule said from its terms (a rule with a test; a block; a card line)? */
 export function saidFromTermsOk(r) {
@@ -1030,7 +1064,6 @@ export function saidFromTermsOk(r) {
   return false;
 }
 function saidFromTerms(r, ctx, who) {
-  if (!saidFromTermsOk(r)) return "";
   if (r.ruleType === "rolls") return rollsSaid(r, ctx, who);
   if (r.ruleType === "limits") return limitsSaid(r, ctx, who);
   if (r.ruleType === "atMoment") return afterSaid(r, ctx, who);
@@ -1078,12 +1111,12 @@ export function sentenceHtml(t) {
   return h;
 }
 const traitGroupByLabel = label => { for (const g of T().traitGroups ?? []) for (const k of g.traits) if (traitLabel(k) === label) return g.key; return "keywords"; };
-/** The list's short label: "1 Bane", "1 Boon, Empowered 1", "+1d6 Holy, +1d4 Psychic", "Has Beacon's Step", "Aura 2: Beacon's Ward". */
+/** The list's short label: "1 Bane", "1 Boon, Empowered", "+1d6 Holy, +1d4 Psychic", "Has Beacon's Step", "Aura 2: Beacon's Ward". */
 export function ruleLabel(rIn, ctx = {}) {
   const r = normRule(rIn);
   return cap(TYPES[r.ruleType]?.label(r, ctx) ?? "");
 }
-/** A part row's summary (a `rolls` rule): "1 Boon", "Empowered 1", "+1d6 Holy, +1d4 Psychic", "Low cover and one range Bane", the note's title. */
+/** A part row's summary (a `rolls` rule): "1 Boon", "Empowered", "+1d6 Holy, +1d4 Psychic", "Low cover and one range Bane", the note's title. */
 export function partSummary(rIn, key) {
   const r = normRule(rIn);
   if (r[key] === undefined) return "off";
@@ -1214,7 +1247,10 @@ const aboutTarget = t => JSON.stringify(t ?? "").includes('"target:');
 export const rowTargetTerms = row => (Array.isArray(row?.when) ? row.when : []).filter(aboutTarget);
 /** A row's `when` in words (", from the 3 AP Version"); "" with none. */
 // v0.0.887: a term about the creature ("that has no Fire Resistance or Immunity") follows "every creature" with no comma.
-const rowWhen = row => { const ws = (row?.when ?? []).map(t => factWords(t)); if (!ws.length) return ""; const s = andJoin(ws); return s.startsWith("that ") ? ` ${s}` : `, ${s}`; };
+const hasTarget = t => [...termSubjects(t)].includes("target");
+const rowWhen = row => { const ws = (row?.when ?? []).filter(t => !hasTarget(t)).map(t => factWords(t)); return ws.length ? `, ${andJoin(ws)}` : ""; };
+/** v0.1.FX (M1): a row's terms about the creatures inside stand beside them ("Creatures inside that have no Fire Resistance"), not at its end. */
+const rowThat = (row, how) => { const ws = (row?.when ?? []).filter(hasTarget).map(t => factWords(t, false, null, { inside: how })); return ws.length ? ` ${andJoin(ws)}` : ""; };
 /** Does a row list do anything (an Effect it gives, or any other row)? */
 export const insideActive = list => normInside(list).some(r => r.row !== "givesEffect" || r.effect?.uuid || r.effect?.name);
 /** The patterns of a Hazard row (Chapter 3). */
@@ -1231,15 +1267,12 @@ export function diceAvg(f) {
   }
   return Math.round(t * 10) / 10;
 }
-/** "Allies inside, and Nari," / "Creatures inside" (selfName: the origin's name, or "this creature" on an Aura). */
-const whoInside = (row, selfName) => `${{ allies: "Allies", enemies: "Enemies", everyone: "Creatures" }[row.affects]} inside${row.alsoOrigin ? `, and ${selfName},` : ""}`;
+/** "Allies inside, and Nari," / "Allies inside and Nari that are Bloodied" / "Creatures inside" (selfName: the origin's name, or "this creature" on an Aura). */
+const whoInside = (row, selfName) => `${{ allies: "Allies", enemies: "Enemies", everyone: "Creatures" }[row.affects]} inside${row.alsoOrigin && !rowThat(row, "all") ? `, and ${selfName},` : `${row.alsoOrigin ? ` and ${selfName}` : ""}${rowThat(row, "all")}`}`;
 /** One row's sentence. */
 export function rowSentence(rowIn, ctx = {}) {
   const x = normRow(rowIn), me = ctx.selfName || ctx.originName || "the origin";
-  if (x.row === "givesEffect") {   // v0.1.FX: a term about the creatures ("that have no Fire Resistance") stands beside them, not beside the Effect
-    const of = (x.when ?? []).filter(t => factWords(t).startsWith("that ")), who = of.length ? ` ${andJoin(of.map(t => factWords(t))).replace(/\bthat has\b/g, "that have")}` : "";
-    return `${whoInside(x, me)}${who} gain ⟦a:${refName(x.effect, ctx, "…")}⟧${rowWhen({ when: (x.when ?? []).filter(t => !of.includes(t)) })}.`;
-  }
+  if (x.row === "givesEffect") return `${whoInside(x, me)} gain ⟦a:${refName(x.effect, ctx, "…")}⟧${rowWhen(x)}.`;
   if (x.row === "heals") return `${whoInside(x, me)} heal ${formulaWords(String(x.amount))} at the start of each of their turns${rowWhen(x)}.`;
   if (x.row === "gainsGuard") return `${whoInside(x, me)} gain Guard equal to ${formulaWords(String(x.amount))} at the start of each of their turns${rowWhen(x)}.`;
   if (x.row === "hazardousTerrain") {
@@ -1248,7 +1281,7 @@ export function rowSentence(rowIn, ctx = {}) {
     const what = [d.length ? `take ${andJoin(d)} damage` : "", gives ? `gain ⟦a:${gives}⟧` : ""].filter(Boolean);
     return `⟦h:HT: ${htPatterns(x).map(k => PAT[k]).join(", ")}⟧ ${whoInside(x, me)} ${andJoin(what) || "…"}${rowWhen(x)}.`;
   }
-  const w = x.affects === "everyone" ? (x.alsoOrigin ? "every creature" : `every creature but ${me}`) : `${x.affects}${x.alsoOrigin ? ` and ${me}` : ""}`;
+  const w = `${x.affects === "everyone" ? (x.alsoOrigin ? "every creature" : `every creature but ${me}`) : `${x.affects}${x.alsoOrigin ? ` and ${me}` : ""}`}${rowThat(x, x.affects === "everyone" ? "one" : "all")}`;
   if (x.row === "obscuringTerrain") return `⟦h:${otTag(x)}⟧ Sight is ${x.level === "hidden" ? "blocked (Hidden)" : "Obscured"} for ${w}${rowWhen(x)}.`;
   if (x.row === "notSolidGround") return `Its squares aren't solid ground for ${w}${rowWhen(x)}.`;
   return `Its squares are Difficult Terrain for ${w}${rowWhen(x)}.`;
@@ -1384,19 +1417,18 @@ export const TYPES = {
     keys: { oncePer: "effects bonus", nextRollOnly: "rulequery effects" },
     sentence(r, ctx, { nm, esc0, gc }) {
       const pl = payload(r);
-      if (!pl.length) return "Does nothing yet: switch on a part below.";
+      const gains = gainsSaid(r, ctx);
+      if (!pl.length && !gains.length) return "Does nothing yet: switch on a part below.";
       let sc = actScope(r);
       if (r.oncePer === "round") sc += ", once a round";
-      let s = `${sc}${gc}${esc0}: ${andJoin(pl)}`;
-      for (const d of r.extraDamage ?? []) { if (d.effect) s += `; the target gains ⟦a:${refName(d.effect, ctx, "an Effect")}⟧${tiersT(d.tiers)}`; if (d.text) s += `; ${tiersT(d.tiers).trim() || "on any tier"}: ${d.text}`; }
-      return `${s}.`;
+      return `${sc}${gc}${esc0}: ${[...(pl.length ? [andJoin(pl)] : []), ...gains].join("; ")}.`;
     },
     label(r) {
       const pl = payload(r, false).map(plainText);
       for (const d of r.extraDamage ?? []) pl.push(`+${formulaWords(d.dice).replace(/the origin's /g, "")}${d.asAction ? " (the Action's)" : d.subtype ? ` ${SUB(d.subtype)}` : ""}`);
       return pl.join(", ") || "(empty)";
     },
-    isEmpty: r => !payload(r).length,
+    isEmpty: r => !payload(r).length && !gainsSaid(r, {}).length,
     polarity(r) {
       let buff = 0, debuff = 0;
       const b = r.boonsAndBanes, theirs = r.whoseRolls !== "againstThem";
@@ -1448,7 +1480,7 @@ export const TYPES = {
         : numeric ? `⟦o:${n >= 0 ? "+" : ""}${amt} bonus⟧ to ${what}${named}` : `⟦o:A bonus⟧ to ${what}${named} equal to ${formulaWords(amount)}`;
       if (r.countsAs === "bonus" && numeric && n < 0) s = `⟦b:${amt} penalty⟧ to ${what}${named}`;
       // v0.0.781: one parenthesis after a name's ("penalty to every Speed (Pressure), times its value, minimum 0")
-      { const more = [r.stat === "speed" && r.timesValue ? "times its value" : "", r.stat === "speed" && r.minimum !== undefined ? `minimum ${r.minimum}` : ""].filter(Boolean);
+      { const more = [r.timesValue ? "times its value" : "", r.stat === "speed" && r.minimum !== undefined ? `minimum ${r.minimum}` : ""].filter(Boolean);
         if (more.length) s += named ? `, ${more.join(", ")}` : ` (${more.join(", ")})`; }
       if (r.stat === "speed") {
         const nms = g.filter.filter(t => famOf(t) === "action:name").map(t => `⟦a:${nameW(valOf(t))}⟧`), trs = g.filter.filter(t => famOf(t) === "action:trait").map(t => `[${T().actionTraits?.[valOf(t)] ?? cap(valOf(t))}]`);
@@ -1475,7 +1507,7 @@ export const TYPES = {
       if (r.stat === "material") return `Counts as wearing ${T().armorMaterials?.[r.material] ?? r.material}`;
       if (r.stat === "coverGiven") return `Gives ${COVER_GIVEN[r.coverLevel] ?? r.coverLevel}`;
       if (r.stat === "surgeStart") return `Starting Surge ${Number(r.amount) >= 0 ? "+" : "\u2212"}${Math.abs(Number(r.amount) || 0)}`;
-      return plainText(sentence(r, ctx)).replace(/\.$/, "").replace(/, while.*/, "").replace(/ damage from their own (.*)$/, " (own $1)").replace(/^Immune to /, "Immune ").replace(/^Has /, "");
+      return plainText(typeSentence(r, ctx, saidFromTermsOk(r))).replace(/\.$/, "").replace(/, while.*/, "").replace(/ damage from their own (.*)$/, " (own $1)").replace(/^Immune to /, "Immune ").replace(/^Has /, "");
     },
     isEmpty: r => (["resistance", "weakness", "immunity"].includes(r.stat) && !r.subtype) || (r.stat === "guard" && !String(r.amount ?? "").trim()),
     polarity(r) {
@@ -1605,14 +1637,14 @@ export const TYPES = {
         const tr = g.filter.filter(t => famOf(t) === "action:trait").map(t => `[${T().actionTraits?.[valOf(t)] ?? cap(valOf(t))}]`), ownT = whenOf(r).includes("self:own-turn");
         const what = name ? `⟦a:${name}⟧` : `${tr.length ? `${tr.join(" ")} ` : ""}Action`, fx = r.orEffect?.uuid || r.orEffect?.name ? refName(r.orEffect, ctx ?? {}, "…") : "";
         s = `${r.oncePer ? `The first ${what} ${ownT ? "on each of their turns" : "each turn"}` : name ? what : `Each ${what}`} costs ${r.ap} more AP, or it moves only ${plural(r.orSquares, "square")}${fx ? `, then they gain ⟦a:${fx}⟧` : ""} and it ends (their choice)`;
-        return `${s}${gc.replace(/,? ?on their own turn/, "")}${esc0}.`;
+        return `${s}${r.oncePer ? gc.replace(/,? ?on their own turn/, "") : gc}${esc0}.`;
       }
       else if (r.what === "surgeCost") {   // v0.0.772 (P2, X3): "The first [Spell] Action on each of their turns costs 1 more Surge"
         const tr = g.filter.filter(t => famOf(t) === "action:trait").map(t => `[${T().actionTraits?.[valOf(t)] ?? cap(valOf(t))}]`), n = Number(r.amount) || 0;
         const what = name ? `⟦a:${name}⟧` : `${tr.length ? `${tr.join(" ")} ` : ""}Action`, ownT = whenOf(r).includes("self:own-turn");
-        s = `${r.oncePer ? `The first ${what} ${r.oncePer === "turn" ? (ownT ? "on each of their turns" : "each turn") : "each encounter"}` : `${name ? what : `A ${what}`}`} costs ${Math.abs(n)} ${n < 0 ? "less" : "more"} ⟦a:Surge⟧${n < 0 ? " (minimum 0)" : ""}`;
-        return `${s}${gc.replace(/,? ?on their own turn/, "")}${esc0}.`;
-      } else if (r.what === "apCost") { const from = g.filter.find(t => t?.equals?.[0] === "action:ap"); s = `⟦a:${name || "an Action"}⟧ costs ${r.toAp} AP${from ? ` instead of ${from.equals[1]} AP` : ""}`; }
+        s = `${r.oncePer ? `The first ${what} ${r.oncePer === "turn" ? (ownT ? "on each of their turns" : "each turn") : "each encounter"}` : `${name ? what : `${/^\[?[AEIOU]/i.test(what) ? "An" : "A"} ${what}`}`} costs ${Math.abs(n)} ${n < 0 ? "less" : "more"} ⟦a:Surge⟧${n < 0 ? " (minimum 0)" : ""}`;
+        return `${s}${r.oncePer === "turn" ? gc.replace(/,? ?on their own turn/, "") : gc}${esc0}.`;
+      } else if (r.what === "apCost") { const from = g.filter.find(t => t?.equals?.[0] === "action:ap"); s = `⟦a:${name || "An Action"}⟧ costs ${r.toAp} AP${from ? ` instead of ${from.equals[1]} AP` : ""}`; }
       else if (r.what === "actionLine") {
         const line = plainLine(r);
         const bits = [line, r.secondUseOf && !line ? `${r.secondUseOf} a second time this round, against another target` : "", r.extraDice ? `+${r.extraDice}[D] on T${r.extraDiceTier}` : "", r.spendAp ? `spend ${r.spendAp} AP (1/encounter) for +${r.spendForDice || "dice"}` : ""].filter(Boolean);
@@ -1652,10 +1684,7 @@ export const TYPES = {
     keys: {},
     sentence(r, ctx, { who, esc0, gc, g }) {
       const parts = [];
-      if (r.ignoresDrawbacks?.length) {
-        const nms = g.filter.filter(t => famOf(t) === "action:name").map(t => `⟦a:${nameW(valOf(t))}⟧`), rl = whenOf(r).filter(t => [...termSubjects(t)].includes("roll")).map(t => factWords(t));
-        parts.push(`${andJoin(r.ignoresDrawbacks.map(k => drawbackLabel(k)))} ${r.ignoresDrawbacks.length > 1 ? "don't" : "doesn't"} apply to them${nms.length ? ` when they use ${orJoin(nms)}` : ""}${rl.length ? ` on ${orJoin(rl)}` : ""}`);
-      }
+      if (r.ignoresDrawbacks?.length) parts.push(drawbacksW(r));
       if (r.cantReactToOrigin) parts.push(`Can't use Reactions triggered by ⟦a:${who}⟧`);
       if (r.movement) parts.push(movementW(r.movement, `⟦a:${who}⟧`));
       if (r.movementMode) parts.push(movementModeW(r.movementMode));
@@ -1735,7 +1764,7 @@ export const TYPES = {
     sentence(r, ctx, { esc0, gc }) {
       const sz = typeof r.size === "number" ? String(r.size) : `(equal to ${formulaWords(r.size)})`;
       const x = insideSentences(r.inside, { ...ctx, selfName: "this creature" });
-      return `Aura ${sz}: ${x.join(" ") || "…"}${gc}${esc0}`.replace(/\.?$/, ".");
+      return `Aura ${sz}: ${(x.join(" ") || "…").replace(gc || esc0 ? /\.$/ : /$^/, "")}${gc}${esc0}`.replace(/\.?$/, ".");
     },
     label(r, ctx) {
       const rows = normInside(r.inside), bits = [];
@@ -1783,7 +1812,6 @@ export function rulePoints(rIn) {
 }
 
 /* ------------------------------------------------------------------ the check (2.5, 2.6: ruleIssues) */
-const HOST_SUBJECTS = ["origin", "cause", "aim"];
 const OPEN_KNOWN = { "action:name": "name", "self:effect": "effect", "target:effect": "effect", "user:effect": "effect", "origin:effect": "effect", "target:tag": "tag", "user:tag": "tag" };
 const factsIn = (t, out = []) => { if (typeof t === "string") out.push(t); else if (t && typeof t === "object") { if (t.not !== undefined) factsIn(t.not, out); for (const k of ["or", "and"]) if (Array.isArray(t[k])) t[k].forEach(x => factsIn(x, out)); for (const k of ["atLeast", "atMost", "equals"]) if (Array.isArray(t[k])) out.push(t[k][0]); } return out; };
 /** A reading point in words (2.5), for the "split this rule" issue. */
@@ -1798,9 +1826,103 @@ function whenProblems(when, points, { host = "effect", known = null, where = "" 
     if (bad.length) { out.push(`${at}${bad[0]}`); continue; }
     for (const pt of points) { const b = termIssues(t, { point: pt }); if (b.length) { out.push(`${at}split this rule: ${b[0].replace(/^"(.+)" can't be read here.*$/, `"$1" can't be read ${POINT_WORDS[pt] ?? `at ${pt}`}`)}`); break; } }
     if (host !== "effect" && host !== "zone" && [...termSubjects(t)].some(s => HOST_SUBJECTS.includes(s))) out.push(`${at}${JSON.stringify(t)} names its origin, its cause or its aim: a ${host} has none`);
+    for (const f of factsIn(t)) { const s = valOf(f), tb = parseFact(f)?.family?.values === "condition" ? slugTable("condition") : null; if (tb?.size && s && s !== "any" && !tb.toKey.has(s)) out.push(`warning: ${at}nothing answers to "${s}" (${f})${known?.effect?.has(s) ? `: a Condition you made is read as ${f.replace(":condition:", ":effect:")}` : ""}`); }   // v0.1.FX (H12)
     if (known) for (const f of factsIn(t)) { const fam = famOf(f), k = OPEN_KNOWN[fam]; if (k && known[k] && !known[k].has(valOf(f))) out.push(`warning: ${at}nothing answers to "${valOf(f)}" (${f})`); }
   }
   // v0.0.771 (P1, C5): a Save can carry its Action (Shake Off's Save is `action:name:shake-off`), so roll:save beside an action term is no issue
+  return out;
+}
+/* v0.1.FX (Effects review C3, H12): the values. A normalizer drops what it doesn't know and puts the first valid value in the place of a wrong one, so a
+   typo did something else without a word. What was written is compared with what is read; a key left out, or one with nothing in it, is never an issue. */
+const blank = v => v === undefined || v === null || v === false || v === "" || v === 0 || v === "none" || (Array.isArray(v) ? !v.length : isObj(v) && !Object.keys(v).length);
+const NEVER_STORED = { drawn: true, exclusiveGroupMax: 1, masteryCount: 1 };   // written as the default, dropped as it is
+const OWN_CHECK = ["id", "when", "ignoresDrawbacks"];
+const COMMA_LISTS = ["gains", "loses", "options"];
+const written = v => (typeof v === "string" ? `"${v}"` : JSON.stringify(v));
+const readsAs = (v, n) => { const f = x => String(x).toLowerCase().replace(/\s+/g, "").replace(/(sq\.?|squares?)$/, ""); return f(v) === f(n) || (v === true && !!n) || (n === true && !!v); };
+/** A subtype written by its name: its key ("Fire" is "Fi"). */
+const keyNamed = (k, v) => { const [key] = ["subtype", "damageSubtype"].includes(k) ? Object.entries(T().subtypes ?? {}).find(([a, l]) => a && String(l).toLowerCase() === String(v).trim().toLowerCase()) ?? [] : []; return key ? `: write "${key}"` : ""; };
+/** What was written (w) and isn't read (n: the same, normalized): the issues, each with the place it is in ("extraDamage 2: ..."). */
+function writtenIssues(w, n, at = "", skip = []) {
+  const out = [], pre = at ? `${at}: ` : "";
+  for (const [k, v] of Object.entries(w)) {
+    const r = isObj(n) ? n[k] : undefined;
+    if (OWN_CHECK.includes(k) || skip.includes(k) || blank(v) && !(v === 0 && typeof r === "number")) continue;
+    if (r === undefined) { if (NEVER_STORED[k] !== v && !(k === "amount" && w.how === "halfLevel")) out.push(`${pre}"${k}"${isObj(v) || Array.isArray(v) ? "" : `: ${written(v)}`} isn't read here${keyNamed(k, v)}`); }
+    else if (Array.isArray(r)) {
+      if (Array.isArray(v) && v.some(isObj)) v.forEach((x, i) => { if (r[i] === undefined) out.push(`${pre}only the first ${r.length} of "${k}" are read`); else if (isObj(x)) out.push(...writtenIssues(x, r[i], `${pre}${k === "inside" ? "row" : k} ${i + 1}`)); });
+      else if (!Array.isArray(v) && !COMMA_LISTS.includes(k)) out.push(`${pre}"${k}" is a list, like [${written(v)}]`);
+      else for (const x of Array.isArray(v) ? v : String(v).split(",").map(s => s.trim()).filter(Boolean)) if (!r.some(y => readsAs(x, y))) out.push(`${pre}"${k}": ${written(x)} isn't a value here`);
+    }
+    else if (isObj(v)) out.push(...(isObj(r) || r === true ? writtenIssues(v, r, `${pre}${k}`) : [`${pre}"${k}" isn't read here`]));
+    else if (isObj(r)) out.push(`${pre}"${k}": ${written(v)} isn't read here${typeof v === "string" && ["effect", "action", "orEffect"].includes(k) ? `: write { "name": ${written(v)} }` : ""}`);
+    else if (!readsAs(v, r)) out.push(`${pre}"${k}": ${written(v)} ${typeof v === "number" && typeof r === "number" ? `is read as ${r}` : `isn't a value here${keyNamed(k, v) || (r === "" ? "" : ` (it is read as ${written(r)})`)}`}`);
+  }
+  return out;
+}
+const isFormula = v => typeof v === "string" && !!v.trim() && !isNum(v);
+const saysWhy = (k, v, why) => (why ? [`"${k}": ${cantRead(v, why)}`] : []);
+const numIssue = (k, v) => (isFormula(v) ? saysWhy(k, v, formulaIssue(v)) : []), dieIssue = (k, v, marks) => (isFormula(v) ? saysWhy(k, v, diceIssue(v, marks)) : []);
+/** The formulas of a rule that can't be read: each counts as 0, or fails the roll. Each is read the way its own reader reads it. */
+function formulaIssues(r) {
+  const out = [], a = r.amount;
+  if (r.ruleType === "stats" && r.stat === "guard" && /d\d/i.test(String(a))) out.push(...dieIssue("amount", a));
+  else if (r.ruleType === "stats" && r.stat === "rally") out.push(...(isFormula(a) ? saysWhy("amount", a, formulaIssue(a.replace(/\s*modifier\b/gi, "").replace(/\[mod\]/gi, "signature"))) : []));   // automation.mjs evalStat
+  else if (["stats", "actionPoints"].includes(r.ruleType)) out.push(...numIssue("amount", a));
+  if (r.ruleType === "aura") out.push(...numIssue("size", r.size));
+  if (r.ruleType === "atMoment" && r.does === "damage") out.push(...dieIssue("dice", r.dice));
+  if (isObj(r.lessDamage)) out.push(...dieIssue("dice", r.lessDamage.dice).map(x => `lessDamage: ${x}`));
+  (Array.isArray(r.extraDamage) ? r.extraDamage : []).forEach((d, i) => out.push(...dieIssue("dice", d?.dice, r.whoseRolls === "againstThem" ? ["mod"] : ["mod", "boons", "d"]).map(x => `extraDamage ${i + 1}: ${x}`)));   // bonus.mjs: the marks each side fills
+  return out;
+}
+/** What a term asks when a rule or a row is off while it holds: [fact], for a flag or a condition under `not`, a number at most or equal to it, any material. */
+const offWhile = (t, no = false) => (typeof t === "string" ? (no || famOf(t).endsWith(":material") ? [t] : []) : !isObj(t) ? [] : t.not !== undefined ? offWhile(t.not, !no)
+  : t.or || t.and ? (t.or ?? t.and).flatMap(x => offWhile(x, no)) : (t.equals || (no ? t.atLeast : t.atMost) || []).slice(0, 1));
+/**
+ * v0.1.FX: a row that gives its origin an Effect only while the origin lacks what the Effect may bring ("while its origin has no Fire Resistance", and
+ * the Effect is Fire Resistance): given, the row stops; taken away, it holds again, about four times a second. A fact an Effect can't change is no issue
+ * (Bloodied, Engaged); an Effect or a condition of another name isn't either. when: the row's own (origin:…), or its Aura's (self:…).
+ */
+function selfOffIssue(row, when, subject) {
+  if (row?.row !== "givesEffect" || !row.alsoOrigin || !Array.isArray(when)) return [];
+  const own = slugOf(row.effect?.name ?? "");
+  const f = when.flatMap(t => offWhile(t)).find(x => { const m = new RegExp(`^${subject}:(effect|condition|resists|material|guard|negative-effect)(?::(.+))?$`).exec(x); return m && (!["effect", "condition"].includes(m[1]) || m[2] === "any" || m[2] === own); });
+  return f ? [`warning: it asks "${f}" and gives its origin ${row.effect?.name || "an Effect"}: if that changes the answer, it goes on and off without end. Leave its origin out, or ask something else`] : [];
+}
+/** The issues of a row of an Aura or a Zone (list: all its rows; i: its place). at: how it is named ("row 2", or "" where its line shows it); auraWhen: its Aura's `when`. */
+function rowIssues(list, i, ctx, at, auraWhen = null) {
+  const row = list[i], pre = at ? `${at}: ` : "";
+  if (!isObj(row)) return [`${pre}a row is an object`];
+  const isHt = x => x?.row === "hazardousTerrain", said = [...selfOffIssue(row, row.when, "origin"), ...selfOffIssue(row, auraWhen, "self")].slice(0, 1).map(x => x.replace(/^warning: /, `warning: ${pre}`));
+  // areafx.mjs withRows: an area has one Hazard row, the first that works (a term about who placed it can choose between two; one about the creature can't)
+  if (isHt(row) && list.slice(0, i).some(x => isHt(x) && (x.when ?? []).every(aboutTarget))) said.push(`${pre}only the first Hazardous Terrain row works: put this damage in it, or make another ${ctx.zone ? "Zone" : "Aura rule"}`);
+  const dice = ["heals", "gainsGuard"].includes(row.row) ? dieIssue("amount", row.amount) : (Array.isArray(row.damage) ? row.damage : []).flatMap(d => dieIssue("dice", d?.dice));
+  return [...writtenIssues(row, normRow(structuredClone(row)), at), ...dice.map(x => `${pre}${x}`), ...said, ...whenProblems(row.when, ["Z"], { ...ctx, host: "zone", where: at })];
+}
+/** What a host is called in a message; "" for an Effect. */
+const HOST_W = { feature: "Feature", talent: "Talent", action: "Action", weapon: "weapon", armor: "armor", gear: "Gear", folk: "Folk" };
+const HAS_ACTIONS = ["feature", "talent", "weapon"];   // the items with a list of Actions they give (system.actions)
+/**
+ * v0.1.FX: a rule written right that does nothing where it is (R4, R13, R22, R27, R29, H4), each with what to do instead.
+ * Read once, when an Effect is applied (effects.mjs createEffect): a grant with no moment, but "offer" (rulequery.mjs offeredActions), a Guard, a light.
+ */
+function idleIssues(r, host) {
+  const out = [], on = HOST_W[host] ?? "", fromEffect = w => out.push(`${w} from an Effect: put this rule on an Effect the ${on} gives`), when = Array.isArray(r.when) && r.when.length > 0;
+  if (r.ruleType === "grants" && !r.moment && (r.effect || r.action) && r.actionAs !== "offer") {
+    if (!on) { if (when) out.push("its \"when\" isn't read: the grant is made once, when the Effect is applied"); }
+    else if (r.effect) out.push(`with no moment, only an Effect gives an Effect: pick a moment, or write that Effect's rules on this ${on}`);
+    else if (r.actionAs === "uses") fromEffect("Uses of an Action come");
+    else if (HAS_ACTIONS.includes(host)) out.push(`a ${on} gives an Action from its Actions list, not from a rule: add it there`);
+    else fromEffect("An Action comes");
+  }
+  if (r.ruleType === "stats" && r.stat === "guard" && on) fromEffect("Guard comes");
+  if (r.ruleType === "senses" && r.light && on) fromEffect("Light comes");
+  if (r.ruleType === "stats" && isFormula(r.amount)) {
+    if (r.stat === "attributes" && !formulaIssue(r.amount) && !resolve(r.amount, { value: 2 }, { missing: "fail" }).ok) out.push(`"amount": "${r.amount}" can't be read here: an Attribute's change is a number or @value`);   // attrmods.mjs
+    if (r.stat === "overcastRank" && !formulaIssue(r.amount)) out.push(`"amount": "${r.amount}" can't be read here: a change of Overcast Rank is a number`);   // rulequery.mjs overcastRanks
+  }
+  if (r.ruleType === "changesAction" && r.what === "apCost" && !when) out.push("it changes no Action until it says which: add a term (\"action:name:charge\", \"action:trait:spell\")");   // hooks.mjs effectiveAp: never every Action
+  if (r.ruleType === "changesAction" && r.what === "actionLine" && Number(r.extraDice) > 0 && r.cardLine !== "strainedBefore") out.push(`"extraDice" works only on the line for a target ${TARGET_STATES.strainedBefore}`);   // actions.mjs strainedExtraD
   return out;
 }
 /**
@@ -1821,6 +1943,8 @@ export function ruleIssues(rIn, ctx = {}) {
   if (rIn.ruleType === "stats" && rIn.stat !== "immunity" && rIn.stat !== "frequencyUses" && rIn.stat !== "attributes" && rIn.stat !== "material" && rIn.stat !== "coverGiven" && rIn.amount === undefined) out.push("its amount isn't written");
   const allowed = new Set(["id", "ruleType", "when", ...heads, ...Object.keys(t.parts), ...Object.keys(t.keys)]);
   for (const k of Object.keys(rIn)) if (!allowed.has(k)) out.push(`"${k}" isn't a key of ${rIn.ruleType}`);
+  out.push(...writtenIssues(rIn, normRule(rIn), "", ["inside", ...Object.keys(rIn).filter(k => !allowed.has(k))]), ...formulaIssues(rIn), ...idleIssues(rIn, ctx.host));   // v0.1.FX (C3, H12, R4)
+  if (rIn.ruleType === "senses" && !blank(rIn.givesSense?.needs) && !(rIn.givesSense.needs in SENSE_NEEDS)) out.push(`givesSense: "needs": ${written(rIn.givesSense.needs)} isn't a value here (${Object.keys(SENSE_NEEDS).join(", ")}): it perceives nothing`);
   if (Array.isArray(rIn.when) && !rIn.when.length) out.push("an empty when is never stored");
   if (rIn.ruleType === "limits" && rIn.ignoresDrawbacks !== undefined) {   // v0.0.772 (P2, X1)
     if (!Array.isArray(rIn.ignoresDrawbacks) || !rIn.ignoresDrawbacks.length) out.push("its ignoresDrawbacks isn't a list of drawbacks");
@@ -1831,34 +1955,48 @@ export function ruleIssues(rIn, ctx = {}) {
   if (rIn.ruleType === "atMoment" && OWN_MOMENTS.includes(rIn.moment) && !(Array.isArray(rIn.when) && (rIn.when.includes("user:is:self") || (rIn.moment === "damage" && rIn.when.includes("target:is:self"))))) out.push(`at ${rIn.moment} its when says whose: "user:is:self" (the bearer's own; at damage, "target:is:self": the damage it takes)`);   // v0.0.887
   const pts = [...new Set(rulePoints(rIn).map(x => x.point).filter(Boolean))];
   out.push(...whenProblems(rIn.when, pts, ctx));
-  if (rIn.ruleType === "aura") for (const [i, row] of (Array.isArray(rIn.inside) ? rIn.inside : []).entries()) out.push(...whenProblems(row?.when, ["Z"], { ...ctx, host: "zone", where: `row ${i + 1}` }));
+  if (rIn.ruleType === "aura") (Array.isArray(rIn.inside) ? rIn.inside : []).forEach((_, i, all) => out.push(...rowIssues(all, i, ctx, `row ${i + 1}`, rIn.when)));
   return out;
 }
-/** The issues of an item's Ends (the endings that hold a `when`: theyUseAction at U2, theyRoll at R2), of its Zone's rows, and of its rules. */
-export function itemIssues(sys, ctx = {}) {
-  const out = [];
-  (Array.isArray(sys?.rules) ? sys.rules : []).forEach((r, i) => { for (const x of ruleIssues(r, ctx)) out.push(`rule ${i + 1}: ${x}`); });
+/**
+ * The issues of a whole item, each with the place it is about: [{ at, text }]. at: "rule:0" (its place in rules[]), "trigger", "chain", "area" (an
+ * Area's `when`), "heldDamage", "disruptsMove", "heldEffects", "ends" or "ends:theyRoll" (one ending), "again" (if it's applied again), "zone" or
+ * "zone:2" (one row). v0.1.FX: the sheet shows each where it is (fxsheet.mjs, fxreaction.mjs); itemIssues says them as text.
+ */
+export function itemIssueList(sys, ctx = {}) {
+  const out = [], add = (at, list) => { for (const text of list) out.push({ at, text }); };
+  (Array.isArray(sys?.rules) ? sys.rules : []).forEach((r, i) => add(`rule:${i}`, ruleIssues(r, ctx)));
   // v0.0.771 (stage 7b): a Reaction's trigger ({ moment, when }), who it is used on, what it does to the damage it holds
   if (isObj(sys?.trigger) && Object.keys(sys.trigger).length) {
-    for (const x of triggerIssues(sys.trigger, { kind: sys.reactionKind === "interrupt" ? "interrupt" : "trigger", host: ctx.host ?? "action", known: ctx.known ?? null })) out.push(`trigger: ${x}`);
+    add("trigger", triggerIssues(sys.trigger, { kind: sys.reactionKind === "interrupt" ? "interrupt" : "trigger", host: ctx.host ?? "action", known: ctx.known ?? null }));
     // v0.0.887: a trigger on an Action that is no Reaction is a Feature that goes off by itself (moment.mjs isAutoFeature), after the event
-    if (!(sys.reaction || sys.reactionUse) && sys.reactionKind === "interrupt") out.push("trigger: a Feature that goes off by itself comes after the event: it can't be an Interrupt");
-    if (sys.reactsTo !== undefined && !REACTS_TO[sys.reactsTo]) out.push(`trigger: "${sys.reactsTo}" isn't a reactsTo`);
+    if (!(sys.reaction || sys.reactionUse) && sys.reactionKind === "interrupt") add("trigger", ["a Feature that goes off by itself comes after the event: it can't be an Interrupt"]);
+    if (sys.reactsTo !== undefined && !REACTS_TO[sys.reactsTo]) add("trigger", [`"reactsTo": "${sys.reactsTo}" isn't a value here`]);
   }
-  for (const x of chainIssues(sys, { host: ctx.host ?? "action" })) out.push(`chain: ${x}`);   // v0.0.783 ([Chain])
-  for (const x of areaWhenIssues(sys, { host: ctx.host ?? "action" })) out.push(`area: ${x}`);   // v0.0.891 (Censer Smoke)
-  if (sys?.heldDamage && !HELD_DAMAGE[sys.heldDamage]) out.push(`heldDamage: "${sys.heldDamage}" isn't one`);
+  add("chain", chainIssues(sys, { host: ctx.host ?? "action" }));   // v0.0.783 ([Chain])
+  add("area", areaWhenIssues(sys, { host: ctx.host ?? "action" }));   // v0.0.891 (Censer Smoke)
+  if (sys?.heldDamage && !HELD_DAMAGE[sys.heldDamage]) add("heldDamage", [`"heldDamage": "${sys.heldDamage}" isn't a value here`]);
   if (sys?.disruptsMove) {   // v0.0.899 (Not One Step)
-    if (!DISRUPTS_MOVE[sys.disruptsMove]) out.push(`disruptsMove: "${sys.disruptsMove}" isn't one`);
-    else if (!(sys.reaction || sys.reactionUse) || !["movement", "entering"].includes(sys.trigger?.moment)) out.push("disruptsMove: only a Reaction at a movement (movement or entering) ends one");
+    if (!DISRUPTS_MOVE[sys.disruptsMove]) add("disruptsMove", [`"disruptsMove": "${sys.disruptsMove}" isn't a value here`]);
+    else if (!(sys.reaction || sys.reactionUse) || !["movement", "entering"].includes(sys.trigger?.moment)) add("disruptsMove", ["only a Reaction at a movement (movement or entering) ends one"]);
   }
-  if (sys?.heldEffects && !HELD_EFFECTS[sys.heldEffects]) out.push(`heldEffects: "${sys.heldEffects}" isn't one`);
-  const e = sys?.ends ?? {};
-  if (isObj(e.theyUseAction)) out.push(...whenProblems(e.theyUseAction.when, ["U2"], { ...ctx, where: "ending theyUseAction" }));
-  if (isObj(e.theyRoll)) out.push(...whenProblems(e.theyRoll.when, ["R2"], { ...ctx, where: "ending theyRoll" }));
-  for (const [i, row] of (Array.isArray(sys?.zone?.inside) ? sys.zone.inside : []).entries()) out.push(...whenProblems(row?.when, ["Z"], { ...ctx, host: "zone", where: `zone row ${i + 1}` }));
+  if (sys?.heldEffects && !HELD_EFFECTS[sys.heldEffects]) add("heldEffects", [`"heldEffects": "${sys.heldEffects}" isn't a value here`]);
+  const e = isObj(sys?.ends) ? sys.ends : {}, en = normEnds(e);
+  for (const [k, v] of Object.entries(e)) add(`ends:${k}`, isObj(v) && en[k] ? writtenIssues(v, en[k]) : writtenIssues({ [k]: v }, en));   // v0.1.FX (C3)
+  if (isObj(e.theyUseAction)) add("ends:theyUseAction", whenProblems(e.theyUseAction.when, ["U2"], ctx));
+  if (isObj(e.theyRoll)) add("ends:theyRoll", whenProblems(e.theyRoll.when, ["R2"], ctx));
+  if (isObj(sys?.ifAppliedAgain)) add("again", writtenIssues(sys.ifAppliedAgain, normIfAppliedAgain(sys.ifAppliedAgain)));
+  if (isObj(sys?.zone)) {
+    add("zone", [...writtenIssues(sys.zone, normZone(sys.zone), "", ["inside"]), ...numIssue("size", sys.zone.size)]);
+    (Array.isArray(sys.zone.inside) ? sys.zone.inside : []).forEach((_, i, all) => add(`zone:${i}`, rowIssues(all, i, { ...ctx, zone: true }, "")));
+  }
   return out;
 }
+/** The same as text, each issue after the place it is about ("rule 2: ...", "ending theyRoll: ...", "zone row 1: ..."). */
+export const itemIssues = (sys, ctx = {}) => itemIssueList(sys, ctx).map(({ at, text }) => {
+  const [k, n] = at.split(":");
+  return `${n === undefined ? (k === "again" ? "if it's applied again" : k) : k === "ends" ? `ending ${n}` : `${k === "rule" ? "rule" : "zone row"} ${Number(n) + 1}`}: ${text}`;
+});
 
 /* ------------------------------------------------------------------ the hover card */
 /** A rule that does nothing yet (a new one): left out of the hover card. */
@@ -1872,11 +2010,7 @@ export function hoverCardText(rulesIn, endsIn, ctx = {}) {
   return `${body}${body ? " " : ""}${endsSentence(endsIn, ctx)}`.trim();
 }
 
-/* ------------------------------------------------------------------ spent rules ("Next one only") */
-/** Rules that can be spent ("Next one only"); the others are passive. */
-export const spendable = r => { const n = normRule(r); return n.ruleType === "rolls" && !!n.nextRollOnly; };
-/** The Effect ends when every spendable rule is spent (an Effect with no spendable rule never ends this way). */
-export const allSpent = (rules, spent = []) => { const s = (rules ?? []).filter(spendable); return s.length > 0 && s.every(r => (spent ?? []).includes(normRule(r).id)); };
+/* ------------------------------------------------------------------ the Movement limit */
 /** The Movement limit (move.mjs): does a willing move from `before` to `after` squares away from the origin break it? */
 export const moveLimitBreaks = (dir, before, after) => (dir === "awayFromOrigin" ? after > before : after < before);
 

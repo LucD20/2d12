@@ -29,8 +29,6 @@ export function reactionsOffWhy(actor, use = null) {
   const x = blockOf(actor, { ...(use ?? {}), reaction: true }, r => whenNames(r.when ?? [], "action:reaction"));
   return x ? blockWhy(x.rule, shortName(x.effect?.name ?? "")) : "";
 }
-/** Can this creature use Reactions (this one: use)? */
-export const reactionsOff = (actor, use = null) => !!reactionsOffWhy(actor, use);
 /** v0.0.749 (stage 4): why this use is blocked ("Immobilized: they can't use [Move] Actions or Evade"), or "": by one of its traits, its name, its
  *  Frequency (Staggered (Round): a Round Reaction too), its AP... unless the rule excepts it. use: as blockOf's. */
 export function useBlockedWhy(actor, use = {}) {
