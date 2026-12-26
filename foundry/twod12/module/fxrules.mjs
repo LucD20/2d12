@@ -77,6 +77,8 @@ export const MOMENT_LIST = {
 export const MOMENTS = ["turnStart", "turnEnd", "encounterStart", "actionUse", "actionRoll", "damage", "stateChange", "effectGain"];   // v0.0.879 (E10, Borrowed Pace): effectGain (its origin gains an Effect: effectcopy.mjs)
 export const GRANT_MOMENTS = ["turnStart", "encounterStart", "damage", "stateChange"];
 export const OWN_MOMENTS = ["turnStart", "turnEnd", "actionUse", "damage"];
+/** Must a rule at one of them still say whose it is ("user:is:self")? At damage, "target:is:self" says it too: the damage its bearer takes (v0.0.887). */
+export const asksWhose = r => r?.ruleType === "atMoment" && OWN_MOMENTS.includes(r.moment) && !whenOf(r).includes("user:is:self") && !(r.moment === "damage" && whenOf(r).includes("target:is:self"));
 /** The point each moment is read at (2.5). */
 export const MOMENT_POINT = Object.fromEntries(Object.entries(MOMENT_LIST).map(([k, m]) => [k, m.point]));
 /** v0.0.771: who a Reaction is used on (`reactsTo`): the creature that does it, the one it is done to, yourself, one you pick, you and your allies. */
@@ -253,11 +255,12 @@ export const givenValue = (s, v) => (!s?.hasValue || (s.valueOptional && !(Math.
 /** v0.0.616: a valued Effect's value under its own cap (`maxValue`, 0: no cap). Pure. */
 export const capValue = (v, max) => { const n = Math.trunc(Number(v)) || 0, c = Math.max(0, Math.trunc(Number(max)) || 0); return c > 0 ? Math.min(n, c) : n; };
 /**
- * The value a valued Effect has after a rule gives it (its `effectValue`: raiseTo, the higher of the two; raiseBy, raised by `amount`; `max`, 0:
- * no cap, is the most the rule gives: a value already above it stays). now: the value the creature has (0: it doesn't have the Effect). Pure.
+ * The value a valued Effect has after a rule gives it (its `effectValue`: raiseTo, the higher of the two; raiseBy, raised by `amount`; halfLevel, as
+ * raiseTo with half the level, rounded up; `max`, 0: no cap, is the most the rule gives: a value already above it stays). now: the value the creature
+ * has (0: it doesn't have the Effect); level: the level of the creature that gets it. Pure.
  */
-export function grantedValue(rIn, now = 0) {
-  const ev = rIn?.effectValue ?? rIn ?? {}, have = Math.max(0, Math.trunc(Number(now)) || 0), n = Math.max(1, Math.trunc(Number(ev.amount)) || 1), c = Math.max(0, Math.trunc(Number(ev.max)) || 0);
+export function grantedValue(rIn, now = 0, { level = 1 } = {}) {
+  const ev = rIn?.effectValue ?? rIn ?? {}, have = Math.max(0, Math.trunc(Number(now)) || 0), n = ev.how === "halfLevel" ? Math.max(1, Math.ceil((Number(level) || 1) / 2)) : Math.max(1, Math.trunc(Number(ev.amount)) || 1), c = Math.max(0, Math.trunc(Number(ev.max)) || 0);
   const v = ev.how === "raiseBy" ? have + n : Math.max(have, n);
   return c > 0 ? Math.min(v, Math.max(have, c)) : v;
 }
@@ -1813,7 +1816,9 @@ export function ruleIssues(rIn, ctx = {}) {
   }
   // v0.0.771 (stage 7b): a moment that names who does it is the bearer's own only when the rule says so (no hidden default; its readers run on the bearer's)
   if (rIn.ruleType === "atMoment" && rIn.moment === "actionRoll" && rIn.does === "givesEffect" && !(rIn.when ?? []).includes?.("user:is:self")) out.push('an Effect given at actionRoll is after the bearer\'s own roll: its when says "user:is:self"');
-  if (rIn.ruleType === "atMoment" && OWN_MOMENTS.includes(rIn.moment) && !(Array.isArray(rIn.when) && (rIn.when.includes("user:is:self") || (rIn.moment === "damage" && rIn.when.includes("target:is:self"))))) out.push(`at ${rIn.moment} its when says whose: "user:is:self" (the bearer's own; at damage, "target:is:self": the damage it takes)`);   // v0.0.887
+  if (asksWhose(rIn)) out.push(`at ${rIn.moment} its when says whose: "user:is:self" (the bearer's own; at damage, "target:is:self": the damage it takes)`);   // v0.0.887
+  // v0.1.FX (M4): the damaged creature is another's: its Effect is put on with a value, never raised in place (triggers.mjs runDamageTriggers)
+  if (["atMoment", "grants"].includes(rIn.ruleType) && rIn.moment === "damage" && rIn.effectValue?.how === "raiseBy") out.push("at damage nothing raises the value the creature has: its effectValue says raiseTo, not raiseBy");
   const pts = [...new Set(rulePoints(rIn).map(x => x.point).filter(Boolean))];
   out.push(...whenProblems(rIn.when, pts, ctx));
   if (rIn.ruleType === "aura") for (const [i, row] of (Array.isArray(rIn.inside) ? rIn.inside : []).entries()) out.push(...whenProblems(row?.when, ["Z"], { ...ctx, host: "zone", where: `row ${i + 1}` }));

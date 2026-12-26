@@ -507,7 +507,7 @@ function testFact(s, facts) {
     case "weapon:is": return yes(!v.id || !v.hostId ? null : v.id === v.hostId);   // v0.0.856: val is "host"
     case "action:via": return yes(is(v.via, val));   // v0.0.877: "": not from a card (null: no use read)
     case "action:chosen": return yes(!v.ids?.size || !v.chosenId ? null : v.ids.has(v.chosenId));   // v0.0.874: val is "host"
-    case "damage:pool": return yes(has(v.pools, val));
+    case "damage:pool": return yes(known(v.pools, val));
     case "damage:subtype": return yes(known(v.subtypes, val));
     case "cause:trait": return yes(has(v.traits, val));
     case "cause:path": return yes(has(v.paths, val));

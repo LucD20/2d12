@@ -42,7 +42,7 @@ export const hookSite = h => (whenNames(h.when, "target:mark") ? "mark" : whenNa
 
 const tokensOf = a => (a?.isToken && a.token ? [a.token.object ?? a.token] : (a?.getActiveTokens?.() ?? []));
 /** How the hooked creature sees the other: its side (token dispositions) and the nearest of their tokens' distance; null without tokens. */
-function seenBy(hooked, other) {
+export function seenBy(hooked, other) {
   if (hooked === other) return null;
   const A = tokensOf(hooked), B = tokensOf(other);
   if (!A.length || !B.length) return null;

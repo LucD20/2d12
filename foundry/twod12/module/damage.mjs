@@ -311,7 +311,7 @@ async function apply(msg, button, factor) {
           logDamageCard({ origin: src, target: actor, v: mine.B.l + mine.B.n, r: mine.M.l + mine.M.n, raw: before, reducedBy: Math.max(0, before - dealt), reducedNote: redParts.join(", "), collision: /collision/i.test(String(f.name ?? "")) });
         } catch (e) { /* no log */ }
         await applyDownEffects(f, actor, t.uuid);   // v0.0.266 (Deathmark): the effects that come when the target goes Down
-        if (dealt > 0) await runDamageTriggers(src, actor, t.uuid, f.comps ?? []);   // "When you deal Holy damage to a Profane creature..." (triggers.mjs)
+        if (dealt > 0) await runDamageTriggers(src, actor, t.uuid, f.comps ?? [], dealtBy(f, tierOf(f, t.uuid)));   // "When you deal Holy damage to a Profane creature..." (triggers.mjs)
       }
       // v0.0.183: the result goes on the damage card itself, under its target line (a new message only when this user can't change the card).
       const result = `${lines.join("<br>")} damage${factor === 1 ? "" : (factor === 2 ? " (double)" : " (half)")}.`;
@@ -346,6 +346,8 @@ const cardOrigin = (f, tier) => ({ ...originInfo(f.originUuid), ...echoRounds(f.
   cause: { actionName: f.name ?? "", tier: Number(tier) || 0, ap: f.ap ?? null, traits: [...(f.traits ?? [])] } });
 const oneTier = list => { const ts = [...new Set((list ?? []).map(t => Number(t?.tier) || 0))]; return ts.length === 1 ? ts[0] : 0; };
 const tierOf = (f, uuid) => Number((f?.rows ?? []).find(r => r.uuid === uuid)?.tier ?? (f?.targets ?? []).find(t => t.uuid === uuid)?.tier) || 0;
+/** v0.1.FX: what a damage card says of the damage, for the rules it sets off (triggers.mjs runDamageTriggers). */
+const dealtBy = (f, tier) => ({ from: { strike: !!f.strike, tier: Number(tier) || 0, traits: f.traits ?? [] }, cause: cardOrigin(f, tier).cause });
 /** v0.0.266 (Lucas, Deathmark): a Version's effects with the mode "when the target is Down" come by themselves once the damage put it at its Pool (the Effects button stays, for a miss-click). */
 export async function applyDownEffects(f, actor, targetUuid) {
   const uuids = (f?.fx ?? []).filter(x => x.mode === "down").map(x => x.uuid);
@@ -389,7 +391,7 @@ async function applyRow(f, row, factor, selNl, msgId = "") {
       logDamageCard({ origin: src, target: actor, v: a.B.l + a.B.n, r: a.M.l + a.M.n, raw: before, reducedBy: Math.max(0, before - dealt), reducedNote: redParts.join(", "), collision: /collision/i.test(String(f.name ?? "")) });
     } catch (e) { /* no log */ }
     await applyDownEffects({ ...f, fx: row.fx }, actor, row.uuid);   // v0.0.266 (Deathmark)
-    await runDamageTriggers(src, actor, row.uuid, row.comps ?? []);   // "When you deal Holy damage to a Profane creature..." (triggers.mjs)
+    await runDamageTriggers(src, actor, row.uuid, row.comps ?? [], dealtBy(f, row.tier));   // "When you deal Holy damage to a Profane creature..." (triggers.mjs)
   }
   const auto = (row.fx ?? []).filter(x => x.mode === "auto").map(x => x.uuid);
   if (auto.length) await applyEffects(auto, [row.uuid], cardOrigin(f, row.tier));

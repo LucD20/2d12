@@ -11,7 +11,7 @@ import { combatantOf } from "./combat.mjs";
 import { onceKey, onceBlocked, ignoredBy, ignoreHolds } from "./automation.mjs";
 import { bbCount, bbKey, bbAmount, BB_NAMES, saveTurned } from "./calc.mjs";
 import { bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
-import { diceAvg, normRule, normEnds, normIfAppliedAgain, evalFormula, refValues, capValue, givenValue, chosenBlock, replaceWhole, endsSentence, sentence, plainText, whyNotWords, whenText } from "./fxrules.mjs";
+import { diceAvg, normRule, normEnds, normIfAppliedAgain, evalFormula, refValues, capValue, givenValue, grantedValue, chosenBlock, replaceWhole, endsSentence, sentence, plainText, whyNotWords, whenText } from "./fxrules.mjs";
 import { toSlug, slugOf, termClass } from "./facts.mjs";   // v0.0.426: Lingering keeps the higher average
 import { damageGuardEffects, higherGuardEndedIds } from "./guard.mjs";
 const SOCKET = "system.twod12";
@@ -737,8 +737,8 @@ async function createInlineActions(actor, item, effect, rulesIn = null) {
   if (data.length) await actor.createEmbeddedDocuments("Item", data);
 }
 
-/** The value a `grants` rule gives its Effect (effectValue: raiseTo / raiseBy an amount, or half the creature's level); undefined: none. */
-const grantValue = (r, actor) => (!r.effectValue ? undefined : r.effectValue.how === "halfLevel" ? Math.max(1, Math.ceil((Number(actor.system?.level) || 1) / 2)) : Math.max(1, Number(r.effectValue.amount) || 1));
+/** The value a `grants` rule gives its Effect on a creature that has `now` of it (fxrules.mjs grantedValue); undefined: none. */
+const grantValue = (r, actor, now = 0) => (!r.effectValue ? undefined : grantedValue(r, now, { level: actor.system?.level }));
 /**
  * v0.1.FX: how long an Effect another one brings lasts: as long as it. The same rounds; under a Fading one no clock of its own (its value would run
  * down first and end it early): it leaves with it. `lasts`: that time in rounds, for createEffect to compare it with an instance the creature has.
@@ -756,7 +756,7 @@ async function createChildren(actor, item, parent, origin, duration, list, { rai
     const value = grantValue(rule, actor);
     const have = raise && value !== undefined && rule.effectValue?.how === "raiseBy" ? appliesOf(actor.effects.filter(x => x.getFlag(F, "effectUuid") === cond.uuid && !x.disabled && (!cond.system?.valueOptional || isValued(x)))) : null;
     if (have && sameSourceKeeps(cond.system, have, origin?.actorUuid)) {
-      await setValued(have, (Number(have.getFlag(F, "value")) || 0) + value);
+      await setValued(have, grantValue(rule, actor, have.getFlag(F, "value")));
       continue;
     }
     await createEffect(actor, cond, from, { duration: linkedTime(duration), ...(value !== undefined ? { value } : {}) }, { linkedTo: parent.id });

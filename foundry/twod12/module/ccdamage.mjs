@@ -307,7 +307,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "
     if (netTot > 0) {
       try { await (await import("./damagelog.mjs")).logDamage({ originUuid: s.originUuid ?? "", originName: src?.name ?? s.name ?? "", targetName: r.name, targetUuid: r.uuid ?? "", amount: netTot }); } catch (e) { console.warn("twod12 | damage log", e); }
       try { await D.applyDownEffects({ ...s, fx: g.fx }, actor, r.uuid); } catch (e) { console.warn("twod12 | Down effects", e); }
-      try { await (await import("./triggers.mjs")).runDamageTriggers(src, actor, r.uuid, comps); } catch (e) { console.warn("twod12 | triggers", e); }
+      try { await (await import("./triggers.mjs")).runDamageTriggers(src, actor, r.uuid, comps, { from: { strike: !!s.strike, tier: Number(r.tier) || 0, traits: [...(s.traits ?? [])], direct: !s.indirect }, cause: origin.cause }); } catch (e) { console.warn("twod12 | triggers", e); }
     }
   }
   if (firstTime) {

@@ -8,7 +8,7 @@
 import { actionSlugOf } from "./facts.mjs";   // v0.0.781: an "after they use" rule reads the Action's Rules name
 import { turnCycleBlocked } from "./usage.mjs";
 import { oneAtATime, deleteEffects } from "./util.mjs";
-import { grantedValue, capValue } from "./fxrules.mjs";
+import { MOMENT_PAIRS, grantedValue, capValue } from "./fxrules.mjs";
 import { resolve, valuesOf } from "./formula.mjs";
 import { effectRules, spendableIds, rulesOfType, shortName, flagOf, afterActionRules, rollFacts, forTarget, againstFacts, ruleHolds, sameKey, effectOriginActor, momentFacts, triggerTest, hostFacts } from "./rulequery.mjs";
 import { whenNames } from "./facts.mjs";
@@ -210,6 +210,58 @@ export async function rallyBonusFor(actor) {
   return best;
 }
 
+/* ------------------------------------------------------------------ v0.1.FX (the Effects review, R31): "at a moment, do this" */
+/**
+ * THE CONTRACT of a moment's reader: the function that runs a creature's rules when something happens (an `atMoment` rule, or a `grants` rule with a
+ * moment). It has these parts, and does the rest itself (the chat line, the flag its stamps are kept in):
+ *   1. it says what happened: rulequery.mjs momentFacts(moment, { who, the targets, the Action, the damage... }). A fact it doesn't say is unknown,
+ *      and closes the rule that asks for it: say all you have in hand;
+ *   2. momentRules: the creature's rules that run now;
+ *   3. onceOk, stampOnce: "once a turn", "once an encounter";
+ *   4. giveFromRule: the rule's Effect, with its value.
+ * Only the pairs of fxrules.mjs MOMENT_PAIRS (a moment and what is done at it) run: a new one is a line there and its reader.
+ */
+/** What a rule does at its moment ("": nothing to run: no Effect picked, or a grant of an Action, which is asked: messagesFor). */
+const doesOf = r => { const does = r.ruleType === "grants" ? "givesEffect" : r.does; return does === "givesEffect" && !r.effect?.uuid ? "" : does; };
+/**
+ * Pure: the rules of `bearer` that do `does` at `moment` and whose whole `when` holds over mf (momentFacts), read once for each target. Each is
+ * rulesOfType's entry, with `targets`: the ones it holds for, as the reader gave them ([] when the moment names none). mayFire: what isn't known yet
+ * counts as holding (the roll window, before the roll).
+ */
+export function momentRules(bearer, moment, does, mf, { mayFire = false } = {}) {
+  if (!bearer || !MOMENT_PAIRS[moment]?.includes(does)) return [];
+  const runs = (x, targets) => { const a = triggerTest(x.rule.when, { facts: hostFacts(mf.facts, x.effect, x.rule), targets }).answer; return a === "holds" || (mayFire && a === "unknown"); };
+  return ["atMoment", "grants"].flatMap(type => rulesOfType(bearer, type)).filter(x => x.rule.moment === moment && doesOf(x.rule) === does)
+    .map(x => ({ ...x, targets: mf.targets.filter(t => runs(x, [t])).map(t => t.party ?? { actor: t.actor }) }))
+    .filter(x => (mf.targets.length ? x.targets.length : runs(x, [])));
+}
+const turnNow = c => (c?.started && c?.id ? `${c.id}:${c.round}:${c.turn ?? 0}` : "");
+/** Pure: what a rule's "once" is counted in now: the encounter ("once an encounter") or the turn in progress; "": there is none. */
+const onceNow = (rule, combat) => (rule.oncePer === "encounter" ? (combat?.started ? String(combat.id ?? "") : "") : turnNow(combat));
+/** Pure: may a rule run now? kept: its reader's stamps, { key: stamp, or { at: stamp } }. With no turn or encounter to count in, a "once" waits. */
+export function onceOk(rule, kept, key, combat) {
+  if (!rule.oncePer) return true;
+  const now = onceNow(rule, combat), was = kept?.[key];
+  return !!now && (was?.at ?? was) !== now;
+}
+/** Pure: writes in `kept` that a rule with a "once" ran now (extra: what the reader keeps beside the stamp). */
+export const stampOnce = (rule, kept, key, combat, extra = null) => { if (rule.oncePer) kept[key] = extra ? { at: onceNow(rule, combat), ...extra } : onceNow(rule, combat); };
+/** Pure: the value a rule gives its Effect on a creature that has `now` of it (0: it doesn't have it); undefined: the rule says none, or the Effect has none. */
+export const valueFromRule = (rule, fx, to, now = 0) => (rule.effectValue && fx?.system?.hasValue ? capValue(grantedValue(rule, now, { level: to?.system?.level }), fx.system.maxValue) : undefined);   // v0.0.616: the Effect's own cap too
+/**
+ * Gives a rule's Effect to a creature its user owns (another's: effects.mjs applyEffects, with valueFromRule). A rule that says a value: the one it
+ * has is set to it, and keeps its duration; renew: it is put on again with it, and its duration starts again. A rule that says none: put on again,
+ * as any Effect. over, extra: createEffect's. Returns { changed, value }.
+ */
+export async function giveFromRule(rule, fx, to, origin, { renew = false, over = null, extra = {} } = {}) {
+  const { createEffect, setValued } = await import("./effects.mjs");
+  const have = [...(to.effects ?? [])].find(x => !x.disabled && flagOf(x, "effectUuid") === fx.uuid) ?? null;
+  const now = have ? Math.max(0, Math.trunc(Number(flagOf(have, "value"))) || 0) : 0, value = valueFromRule(rule, fx, to, now), changed = !have || (value !== undefined && value !== now);
+  if (have && value !== undefined && !renew) { if (changed) await setValued(have, value); }
+  else await createEffect(to, fx, origin, value === undefined ? over : { ...over, value }, extra);
+  return { changed, value };
+}
+
 /* ------------------------------------------------------------------ v0.0.187: an Effect each turn */
 /** v0.0.750 (stage 5): does a rule ask for an Escalation (a passive's rung: passives.mjs adds the term when it reads it)? */
 export const escalationRung = r => Math.max(0, ...(r?.when ?? []).map(t => (Array.isArray(t?.atLeast) && t.atLeast[0] === "self:escalation" ? Number(t.atLeast[1]) || 0 : 0)));
@@ -295,7 +347,6 @@ export async function applyEncounterStartEffects(actor) {
   return n;
 }
 /* ------------------------------------------------------------------ v0.0.612: "After it uses an Action" (Sorcerer S31) */
-const turnNow = c => (c?.started && c?.id ? `${c.id}:${c.round}:${c.turn ?? 0}` : "");
 /** Pure: was a "once a turn" rule already answered in the turn in progress? at: what the actor's flag afterOnce holds for the rule. */
 export const afterOnceBlocked = (at, turnKey) => !!turnKey && at === turnKey;
 /**

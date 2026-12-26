@@ -2,55 +2,55 @@
 // (Profane Judgment). A setting of an Effect or of a passive; the trigger runs when the damage is applied to the target. The roll dialog says
 // beforehand that it can trigger, and a chat line says when it did.
 import { applyEffects, originInfo } from "./effects.mjs";
+import { momentRules, valueFromRule } from "./automation.mjs";
 import { tagChoices, TWOD12 } from "./config.mjs";
+import { mapGate } from "./escalation.mjs";
 import { esc, hoverOf } from "./util.mjs";
 import { isJudgedBy } from "./judge.mjs";
-import { rulesOfType, flagOf } from "./rulequery.mjs";
+import { flagOf, momentFacts } from "./rulequery.mjs";
+import { seenBy } from "./states.mjs";
 import { toKey, slugOf } from "./facts.mjs";
-/** v0.0.750 (stage 5): a damage moment's filters, read from its `when`: { sub (the subtype key), tag (a creature tag's slug), pool ("B" / "M") }. */
-const dmgFilter = r => {
-  const w = (r.when ?? []).filter(t => typeof t === "string"), pick = p => w.find(t => t.startsWith(p))?.slice(p.length) ?? "";
-  const sub = pick("damage:subtype:"), pool = pick("damage:pool:");
-  return { sub: sub ? (toKey("subtype", sub) || sub) : "", tag: pick("target:tag:"), pool: pool === "vigor" ? "B" : pool === "resolve" ? "M" : "" };
-};
-const norm = s => String(s ?? "").trim().toLowerCase();
+/** The damage type a damage rule names first, for the words of the roll window's chip ("" : none). */
+const subNamed = r => { const t = (r.when ?? []).find(x => typeof x === "string" && x.startsWith("damage:subtype:"))?.slice(15) ?? ""; return t && (toKey("subtype", t) || t); };
 /** v0.0.887: a damage rule about the damage its bearer takes (its `when` holds target:is:self). */
 const takenBy = r => (r.when ?? []).includes("target:is:self");
 const fxName = uuid => { try { return (typeof fromUuidSync === "function" && fromUuidSync(uuid)?.name) || "an effect"; } catch (e) { return "an effect"; } };
-
-/** The triggers of a creature (effects and passives that are on) that this damage sets off: [{ sub, tag, fxUuid, source }]. comps: [{ sub, total }]. */
-export function matchingTriggers(source, target, comps) {
-  const subs = new Set((comps ?? []).filter(c => (Number(c.total) || 0) > 0 && c.sub).map(c => c.sub));
+/** The Tags a damage rule reads on the damaged creature: each by its key and its label, and Profane for one Judged by who damages it (v0.0.409, Judge). */
+function tagsOf(source, target) {
   let labels = {};
   try { labels = tagChoices() ?? {}; } catch (e) { /* no world tags */ }
-  const tags = new Set([...(target?.system?.tags ?? [])].flatMap(k => [norm(k), norm(labels[k])]).filter(Boolean));
-  if (isJudgedBy(source, target)) tags.add("profane");   // v0.0.409 (Judge): a creature Judged by you counts as Profane for you
-  const out = new Map();
-  const check = (fxUuid, sub, tag, pool, e) => {
-    if (!fxUuid || (sub && !subs.has(sub)) || (tag && ![...tags].some(t => slugOf(t) === tag))) return;
-    const p = pool && pool !== "any" ? pool : "";
-    if (p && !(comps ?? []).some(c => (Number(c.total) || 0) > 0 && (c.pool === "M" ? "M" : "B") === p)) return;   // v0.0.323: "[V]" or "[R]" damage only
-    out.set(fxUuid, { fxUuid, sub: sub || "", tag: tag || "", pool: p, source: String(e.name ?? ""), hover: hoverOf(flagOf(e, "hover") ?? flagOf(e, "source")?.hoverText, flagOf(e, "description")) });
+  const tags = new Set([...(target?.system?.tags ?? [])].flatMap(k => [slugOf(k), slugOf(labels[k])]).filter(Boolean));
+  if (isJudgedBy(source, target)) tags.add("profane");
+  return tags;
+}
+
+/**
+ * The damage moment's rules that this damage sets off: [{ fxUuid, rule, sub, source, hover }], one an Effect. v0.1.FX (the Effects review, R3): the
+ * whole `when` of each (automation.mjs momentRules). comps: [{ sub, total, pool }]; from: moment.mjs damageSource, what dealt it ({ traits, direct,
+ * tier }; none: a rule that asks is closed). mayFire: before the roll (triggerNotices): the pools and the Tier aren't known.
+ */
+export function matchingTriggers(source, target, comps, { from = null, mayFire = false } = {}) {
+  const hurt = (comps ?? []).filter(c => (Number(c.total) || 0) > 0), out = new Map();
+  const damage = { pools: mayFire ? null : hurt.map(c => (c.pool === "M" ? "M" : "B")), subtypes: hurt.map(c => c.sub).filter(Boolean) };
+  // v0.0.887 (Lucas, 2026-12-20, Anoint in Ash: "the first time the target takes Fire damage [...] it also gains Lingering"): the damaged creature's
+  // own rules are the ones whose `when` holds target:is:self; the others are about the damage their bearer deals
+  const run = (bearer, taken) => {
+    const party = a => ({ actor: a, side: mapGate("side", a, bearer), distance: seenBy(bearer, a)?.distance ?? null });
+    const mf = momentFacts("damage", { self: bearer, user: party(source), targets: target ? [{ ...party(target), tags: tagsOf(source, target) }] : [], source: from, damage });
+    for (const { rule: r, effect: e } of momentRules(bearer, "damage", "givesEffect", mf, { mayFire })) {
+      if (takenBy(r) === taken) out.set(r.effect.uuid, { fxUuid: r.effect.uuid, rule: r, sub: subNamed(r), source: String(e.name ?? ""), hover: hoverOf(flagOf(e, "hover") ?? flagOf(e, "source")?.hoverText, flagOf(e, "description")) });
+    }
   };
-  for (const { rule: r, effect: e } of rulesOfType(source, "atMoment", { target })) {
-    if (r.moment === "damage" && r.does === "givesEffect" && !takenBy(r)) { const f = dmgFilter(r); check(r.effect?.uuid, f.sub, f.tag, f.pool, e); }
-  }
-  // v0.0.887 (Lucas, 2026-12-20, Anoint in Ash: "the first time the target takes Fire damage [...] it also gains Lingering"): a damage rule whose
-  // `when` holds target:is:self is the damaged creature's own: "when it takes [subtype] damage, it gains [Effect]"
-  if (target && target !== source) for (const { rule: r, effect: e } of rulesOfType(target, "atMoment")) {
-    if (r.moment === "damage" && r.does === "givesEffect" && takenBy(r)) { const f = dmgFilter(r); check(r.effect?.uuid, f.sub, "", f.pool, e); }
-  }
-  for (const { rule: r, effect: e } of rulesOfType(source, "grants", { target })) {
-    if (r.effect && r.moment === "damage") { const f = dmgFilter(r); check(r.effect?.uuid, f.sub, f.tag, f.pool, e); }
-  }
+  if (source) run(source, false);
+  if (target && target !== source) run(target, true);
   return [...out.values()];
 }
 
-/** For the roll dialog: the triggers that this roll could set off on its targets, given the damage types it can deal. [{ text, icon, why }]. */
-export function triggerNotices(source, targets, subs) {
+/** For the roll dialog: the triggers that this roll could set off on its targets, given the damage types it can deal and the Action's traits. [{ text, icon, why }]. */
+export function triggerNotices(source, targets, subs, traits = []) {
   const out = [], seen = new Set();
   for (const t of targets ?? []) {
-    for (const tr of matchingTriggers(source, t, [...(subs ?? [])].map(sub => ({ sub, total: 1 })))) {
+    for (const tr of matchingTriggers(source, t, [...(subs ?? [])].map(sub => ({ sub, total: 1 })), { from: { traits: [...traits], direct: true }, mayFire: true })) {
       const text = tr.source;   // the chip is just the name; the hover says what it does (the item's own hover text or description)
       const key = `${t.uuid}|${text}`;
       if (seen.has(key)) continue;
@@ -61,14 +61,19 @@ export function triggerNotices(source, targets, subs) {
   return out;
 }
 
-export async function runDamageTriggers(source, target, targetUuid, comps) {
+/** The damage landed on the target (its card's Apply): its rules give their Effects. from: what the caller gave damage.mjs applyToActor; cause: the
+ *  context the card gives with its own Effects (the Action, the Tier, the traits). */
+export async function runDamageTriggers(source, target, targetUuid, comps, { from = null, cause = null } = {}) {
   if (!source || !target) return;
-  const hits = matchingTriggers(source, target, comps);
+  const { damageSource } = await import("./moment.mjs"), hits = matchingTriggers(source, target, comps, { from: from ? damageSource(from) : null });
   if (!hits.length) return;
-  await applyEffects(hits.map(h => h.fxUuid), [targetUuid], originInfo(source.uuid));
+  // given together (effects.mjs applyEffects: what holds one of them asks about all), apart only when their rules say other values
+  const byValue = new Map();
+  for (const h of hits) { h.value = valueFromRule(h.rule, await fromUuid(h.fxUuid).catch(() => null), target); byValue.set(h.value, [...(byValue.get(h.value) ?? []), h.fxUuid]); }
+  for (const [value, uuids] of byValue) await applyEffects(uuids, [targetUuid], { ...originInfo(source.uuid), ...(cause ? { cause } : {}) }, value === undefined ? null : { value });
   if (typeof ChatMessage === "undefined") return;
   // v0.0.415 (pack CL): a sysLine each (was a plain block)
   const { sysLine } = await import("./sysmsg.mjs");
-  const lines = hits.map(h => sysLine("fa-bolt", `<b>${esc(h.source)}</b> triggers: ${esc(target.name)} gains <b>${esc(fxName(h.fxUuid))}</b>.`));
+  const lines = hits.map(h => sysLine("fa-bolt", `<b>${esc(h.source)}</b> triggers: ${esc(target.name)} gains <b>${esc(fxName(h.fxUuid))}${h.value === undefined ? "" : ` ${h.value}`}</b>.`));
   await ChatMessage.create({ speaker: ChatMessage.getSpeaker?.({ actor: source }), content: lines.join("") });
 }

@@ -746,7 +746,7 @@ export function damageFacts(actor, src = null, opts = {}) {
  * v0.0.770 (the Effect redesign, stage 7): a moment's facts (fxrules.mjs MOMENT_LIST) seen by one creature, `self` (a Reaction's owner, a rule's
  * bearer). The caller measures (this layer stays pure): each party { actor, side ("ally" | "enemy" | null: itself or no side), distance (squares
  * from self; for a mover the square it leaves or enters), becomes (a Set: bloodied, strained, down; null: not known yet), marks (a Set of mark slugs:
- * a snapshot read before the mark ended; none: read live), tier, crit (an Action's roll on that target) }. ctx: { self, user, targets: [party],
+ * a snapshot read before the mark ended; none: read live), tags (a Set of tag slugs: as this moment counts them; none: read live), tier, crit (an Action's roll on that target) }. ctx: { self, user, targets: [party],
  * action (v0.1.FX: what useFactsOf reads: { item, version, traits, name, ranks, ap, paid, frequency, reaction, released, moved }), weapon (the item it is
  * used with; null: none; left out: unknown), roll, source { traits, direct, tier }, damage { pools, subtypes }, applied, rel { fact: () => bool }, formula }. Returns { facts, targets: [view] } (a target term is tested once for each target: triggerTest).
  */
@@ -756,13 +756,14 @@ export function momentFacts(moment, ctx = {}) {
   const view = p => {
     if (!p?.actor) return null;
     const mine = !!ctx.self && p.actor.uuid === ctx.self.uuid;
-    if (mine && !p.becomes && !p.tier && !p.marks) return me;
+    if (mine && !p.becomes && !p.tier && !p.marks && !p.tags) return me;
     const v = mine ? Object.create(me) : creatureView(p.actor, { bearer: ctx.self ?? null });
     v.ally = p.side === "ally" ? true : p.side === "enemy" ? false : null;
     v.enemy = p.side === "enemy" ? true : p.side === "ally" ? false : null;
     v.distance = Number.isFinite(Number(p.distance)) && p.distance !== null ? Number(p.distance) : null;
     v.becomes = p.becomes instanceof Set ? p.becomes : null;
     if (p.marks instanceof Set) v.mark = slug => p.marks.has(slug);
+    if (p.tags instanceof Set) v.tag = slug => p.tags.has(slug);
     v.party = p;
     return v;
   };
@@ -777,7 +778,7 @@ export function momentFacts(moment, ctx = {}) {
   const sc = ctx.source;
   const sm = sc ? extractSpellMeta(sc.traits, sc.ranks ?? "", sc.paths ?? null, sc.schools ?? null) : null;
   const source = roles.has("source") && sc ? { traits: addImpliedSpellTraits(slugs(sc.traits, "trait")), paths: sm.paths, schools: sm.schools, direct: !!sc.direct, tier: Number(sc.tier) > 0 ? Number(sc.tier) : null } : null;
-  const damage = roles.has("damage") && ctx.damage ? { pools: new Set(listOf(ctx.damage.pools).map(p => toSlug("pool", p))), subtypes: ctx.damage.subtypes ? new Set(listOf(ctx.damage.subtypes).map(p => toSlug("subtype", p))) : null } : null;   // v0.1.FX: null: the damage in hand doesn't say its types
+  const damage = roles.has("damage") && ctx.damage ? { pools: ctx.damage.pools ? new Set(listOf(ctx.damage.pools).map(p => toSlug("pool", p))) : null, subtypes: ctx.damage.subtypes ? new Set(listOf(ctx.damage.subtypes).map(p => toSlug("subtype", p))) : null } : null;   // v0.1.FX: null: the damage in hand doesn't say its pools, or its types
   const subjects = { self: me, ...(roles.has("user") ? { user: view(ctx.user) } : {}), ...(roles.has("target") ? { target: null } : {}), ...(action ? { action } : roles.has("action") ? { action: null } : {}),
     ...(roles.has("source") ? { source } : {}), ...(roles.has("damage") ? { damage } : {}), ...(roles.has("weapon") ? { weapon: use?.get("weapon") ?? null } : {}), ...(roles.has("roll") ? { roll } : {}),
     ...(roles.has("applied") ? { applied: ctx.applied ?? null } : {}) };

@@ -1,0 +1,31 @@
+--- damage: Anointed in Ash
+ok   a Slash hit gives no Ash Catches
+ok   a Fire hit gives Ash Catches, from the Templar
+ok   and the chat says so
+--- a state change: Kindled Wrath, Thrill of the Kill
+ok   an enemy Bloodied: nothing
+ok   an ally Strained: nothing
+ok   an ally Bloodied: its Escalation rises by 1
+ok   an enemy it never damaged goes Down: nothing
+ok   an enemy it damaged goes Down: its Escalation rises by 1
+--- a roll: Quick Study, Follow-Through, Swing and a Miss
+ok   an Assess's Tier 1 gives nothing
+ok   its Tier 2 gives it against the orc
+ok   a Trip's Tier 1 gives nothing
+ok   its Tier 2 gives it against the orc
+ok   once a turn
+ok   an enemy's Strike on Tier 2: nothing
+ok   on Tier 1: its Escalation rises by 1
+ok   once an encounter
+--- after an Action and at an encounter's start: Fireblood, Shimmering Heat
+ok   (before the encounter starts, none)
+ok   an encounter's start gives Fireblood 1
+ok   Fire Bolt (1 AP) gives no more
+ok   a Fire spell of 2 AP: 2
+ok   once a turn
+ok   a use a release went into: no
+ok   the next turn: 3
+ok   never more than 3
+ok   an Action that didn't move it: 2 Fire, from Kaela
+ok   one that moved it: none
+VERDICT auto-pass (26 ok, 0 failed, 0 for Lucas's eyes)

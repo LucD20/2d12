@@ -1194,7 +1194,7 @@ export async function useAction(actor, item, opts = {}) {
     }
   }
   const extraNotices = [...setupNotices,
-    ...triggerNotices(actor, multi ? perT.map(p => p.actor) : rollsAtOthers && targetToken?.actor ? [targetToken.actor] : [], dmgSubs),
+    ...triggerNotices(actor, multi ? perT.map(p => p.actor) : rollsAtOthers && targetToken?.actor ? [targetToken.actor] : [], dmgSubs, dlgTraits),
     ...coverNotices
   ];
   // v0.0.196: a shortcut (the Evade key) uses a no-roll version at once, without the dialog.

@@ -12,7 +12,7 @@
   actions.mjs, a no-damage Tier's chips name the Tier: true
   actions.mjs, Raise Shield: true
   ccdamage.mjs, a row's Tier: true
-  damage.mjs, the card's (5 senders): 5
+  damage.mjs, the card's (6 senders, v0.1.FX: the damage moment's): 6
   inline.mjs, an @Effect chip (2 senders): 2
   inline.mjs, an @Condition chip: true
   ccdamage.mjs, a row's Conditions take its cause: true
