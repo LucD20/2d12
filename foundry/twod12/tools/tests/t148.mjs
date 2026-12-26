@@ -54,7 +54,7 @@ console.log("damage goes through the Guard first:", dmg.includes("const g = abso
 
 console.log("--- the Archer (A1) and the Paladin (P1) in code");
 // v0.0.186: Marked Quarry's Tier 1 and Sharpshooter are settings on their cards now (automation.mjs; tested in t151).
-console.log("Engaged Banes read the Ignore a Bane settings:", (src("module/actions.mjs").match(/!noEngagedTarget\.length|!\[\.\.\.ignoredBy\(actor, "engagedTarget", tr\)\]\.length/g) ?? []).length);
+console.log("Engaged Banes read the Ignore a Bane settings:", (src("module/actions.mjs").match(/!noEngagedTarget\.length|!ignoredBy\(actor, "engagedTarget", set, against\)\.length/g) ?? []).length);
 const item = traits => ({ system: { vs: "", traits: new Set(traits) } });
 console.log("Defense: [Signature, Weapon] (Smite) from power:", D.defenseOf(item(["signature", "weapon", "strike"]), { kind: "signature", from: "power" }).type, "| [Power, Signature]:", D.defenseOf(item(["signature", "power"]), { kind: "signature", from: "weapon" }).type, "| Signature alone:", D.defenseOf(item(["signature"]), { kind: "signature", from: "power" }).type);
 console.log("card: Smite Vs.", cf.vsText({ traits: new Set(["divine", "signature", "strike", "weapon"]), versions: [{ noTiers: false }] }));

@@ -590,7 +590,7 @@ export async function useAction(actor, item, opts = {}) {
     try {
       const self = actor.getActiveTokens?.()[0], tgt = [...(game.user?.targets ?? [])][0];
       const F0 = await import("./flanking.mjs");
-      if (self && tgt && !(F0.flankingFor(self, tgt).flankers ?? []).length && warnOnly(`${item.name}: ${actor.name} doesn't flank ${tgt.name} (its Requirement).`)) return;
+      if (self && tgt && !(F0.flankingFor(self, tgt, undefined, null, it.traits).flankers ?? []).length && warnOnly(`${item.name}: ${actor.name} doesn't flank ${tgt.name} (its Requirement).`)) return;
     } catch (e) { console.warn("twod12 | flanking requirement", e); }
   }
   if (lock.locked && warnOnly(`${item.name} is locked: ${TECHNIQUE_AT} ${lock.group} Mastery unlocks it (${actor.name} has ${lock.value}).`)) return;
@@ -948,13 +948,12 @@ export async function useAction(actor, item, opts = {}) {
   }
   const rollUseOf = (w, tr) => new Set([...tr, ...itemIdMarks(item), ...(it.traits.has("weapon") && hasProp(w, "twohanded") ? ["__twohanded"] : []), ...(it.traits.has("weapon") && hasProp(w, "light") ? ["__light"] : []), ...(it.traits.has("weapon") && w?.id ? [`__weapon:${w.id}`] : []), ...(rollsAtOthers && src.kind ? ["__attack"] : [])]);
   const rollUse = rollUseOf(previewWeapon, useTraits);
+  const rollSetOf = (w, tr) => rollTraits(rollUseOf(w, tr), src, actionSlugOf(item)), rollSet = rollSetOf(previewWeapon, useTraits);   // v0.1.FX (R10): what a rule about this roll reads (its marks: the name, the Path, the weapon)
   // A ranged weapon: the distance to the target decides the banes (far range 1, maximum range 2).
   let extraMods = [...handMods];
   // v0.0.961 (book, Chapter 3, Over heads and under feet; In empty air): 1 Bane, once, with no name (it adds to Field Banes); on a Save Action it turns around like any Bane of yours
   if (areaOutcome?.bane) extraMods.push({ id: "syn:areaplace", name: areaOutcome.bane, boons: 0, banes: 1, match: true, predicate: "An area over creatures' heads, under their feet or in empty air" });
   const coverNotices = [];   // v0.0.267 (Lucas): a cover level the Action ignores is a notice (the small chip), not a chip to untick
-  // v0.0.186, the "Ignore a Bane" rules of the creature's effects and passives (Long Draw, Steady Nerves, Sharpshooter): the names of what ignores each rule.
-  const lessRange = ignoredBy(actor, "rangeBane", useTraits), noEngagedTarget = [...ignoredBy(actor, "engagedTarget", useTraits)];
   const rw = previewWeapon?.system;
   const usesReload = it.traits.has("weapon") && rw?.traits?.has?.("reload") && basicKey !== "reload";   // Reload itself is what loads it (v0.0.221)
   // v0.0.453 (Lucas, playtest 6: "dont prevent it. Shows a warning on the Roll dialog"; the warning audit, R3): a rule broken is a warning there
@@ -1001,10 +1000,12 @@ export async function useAction(actor, item, opts = {}) {
       const row = { token: tk, uuid: tk.document?.uuid ?? tk.uuid, name: tk.name, actor: a, actorUuid: a.uuid, dcInfo: computeDC(item, a, preAttr, srcAt(a)), favored: false, doomed: false, note: [] };
       const cov0 = areaOutcome?.cover?.[tk.id] ?? (selfToken && String(it.targets ?? "").trim() ? coverBetween(selfToken, tk) : null);   // an area: cover from its Point of Origin
       if (cov0?.noLoE && !noLoENeeded) { skipped.push(`${tk.name}: no Line of Effect`); continue; }
-      const covLow = [...ignoredBy(actor, "coverLower", useTraits), ...coverLoweredOn(a, actor, useTraits)], covHi = ignoredBy(a, "coverHigher", new Set());   // v0.0.863 (E3): and the target's own
+      // v0.0.186, the "Ignore a Bane" rules of the creature's effects and passives (Long Draw, Steady Nerves, Sharpshooter): the names of what ignores each rule; v0.1.FX (R10): against this creature
+      const lessRange = ignoredBy(actor, "rangeBane", rollSet, a), noEngagedTarget = ignoredBy(actor, "engagedTarget", rollSet, a);
+      const covLow = [...ignoredBy(actor, "coverLower", rollSet, a), ...coverLoweredOn(a, actor, rollSet)], covHi = ignoredBy(a, "coverHigher", new Set());   // v0.0.863 (E3): and the target's own
       const cov = covBanesOn ? adjustCover(cov0, { lower: covLow.length, higher: covHi.length }) : { ...(cov0 ?? {}), banes: 0 };
       if (covBanesOn) pushCoverChanges(cov0, cov, covLow, covHi, tk.name, a.uuid);
-      const covIgn = cov?.banes ? coverIgnored(actor, ["", "low", "medium", "high"][cov.banes] ?? "", useTraits, opts.grant?.effect?.id ?? null, actionSlugOf(item)) : [];   // v0.0.266 (Aim): a cover level the Action ignores; v0.0.270: a grant's own use only
+      const covIgn = cov?.banes ? coverIgnored(actor, ["", "low", "medium", "high"][cov.banes] ?? "", rollSet, opts.grant?.effect?.id ?? null, actionSlugOf(item), a) : [];   // v0.0.266 (Aim): a cover level the Action ignores; v0.0.270: a grant's own use only
       if (cov?.banes && covIgn.length) coverNotices.push({ text: `${cov.label} ignored`, icon: "fa-shield-halved", active: true, tone: "boon", why: `${covIgn.join(", ")}: ${cov.label} gives no Bane against ${tk.name}`, for: a.uuid, showInDialog: true });
       // v0.0.301 (PACK BB; Ch. 3 Cover): Low 1 and Medium 2 Field Banes; High cover makes the roll Doomed (and gives no Field Banes)
       else if (cov?.banes >= 3) { row.doomed = true; row.note.push({ text: "High cover", cls: "bane" }); }
@@ -1035,7 +1036,7 @@ export async function useAction(actor, item, opts = {}) {
         if (rb) extraMods.push({ id: `syn:range|${a.uuid}`, name: `${band.label} (${tk.name})${rb < band.banes ? `, ${lessRange[0]}` : ""}`, boons: 0, banes: rb, match: true, predicate: `${previewWeapon.name}: Range ${wUse.range}` });
         if (wUse.long && band?.squares <= 1) extraMods.push({ id: `syn:long|${a.uuid}`, name: `Long weapon, adjacent (${tk.name})`, boons: 0, banes: 1, bb: "field", match: true, predicate: `${previewWeapon.name} is Long: 1 Bane (Field) against adjacent creatures` });
       }
-      if (useTraits.has("melee") && selfToken) { const fm = flankingMod(selfToken, tk, { tag: a.uuid, na: true, drawn: setupDraw }); if (fm) extraMods.push(fm); }   // v0.0.302: no Flanking shows why (n/a)
+      if (useTraits.has("melee") && selfToken) { const fm = flankingMod(selfToken, tk, { tag: a.uuid, na: true, drawn: setupDraw, traits: rollSet }); if (fm) extraMods.push(fm); }   // v0.0.302: no Flanking shows why (n/a)
       if (useTraits.has("ranged") && !isAreaAction && !noEngagedTarget.length && engagedWithOther(tk, selfToken))   // v0.0.584 (Lucas): an Area Action takes no Bane for a target Engaged with another
         extraMods.push({
           id: `syn:engaged-target|${a.uuid}`,
@@ -1058,14 +1059,14 @@ export async function useAction(actor, item, opts = {}) {
   let seen = "", seenWhy = "", outOfRange = "";   // how you perceive the target (the GM's Obscured / Hidden / Unsensed statuses); [Area] Actions ignore Senses
   if (!multi && rollsAtOthers && targetToken && selfToken && String(it.targets ?? "").trim()) {
     const cov0 = areaOutcome?.cover?.[targetToken?.id] ?? coverBetween(selfToken, targetToken);
-    const covLow = [...ignoredBy(actor, "coverLower", useTraits), ...coverLoweredOn(targetToken.actor, actor, useTraits)], covHi = targetToken.actor ? ignoredBy(targetToken.actor, "coverHigher", new Set()) : [];
+    const covLow = [...ignoredBy(actor, "coverLower", rollSet, targetToken.actor), ...coverLoweredOn(targetToken.actor, actor, rollSet)], covHi = targetToken.actor ? ignoredBy(targetToken.actor, "coverHigher", new Set()) : [];
     const cov = covBanesOn ? adjustCover(cov0, { lower: covLow.length, higher: covHi.length }) : { ...(cov0 ?? {}), banes: 0 };
     if (cov?.noLoE && !noLoENeeded) {
       dlgWarns.push(`No Line of Effect to ${targetToken.name}: all four corners are blocked`);   // v0.0.453 (R3): a warning in the dialog (it was a stop, or the GM's window)
     } else if (covBanesOn) {
       pushCoverChanges(cov0, cov, covLow, covHi, targetToken.name);
       if (cov?.banes) {
-        const covIgn = coverIgnored(actor, ["", "low", "medium", "high"][cov.banes] ?? "", useTraits, opts.grant?.effect?.id ?? null, actionSlugOf(item));   // v0.0.266 (Aim); v0.0.270: a grant's own use only
+        const covIgn = coverIgnored(actor, ["", "low", "medium", "high"][cov.banes] ?? "", rollSet, opts.grant?.effect?.id ?? null, actionSlugOf(item), targetToken.actor);   // v0.0.266 (Aim); v0.0.270: a grant's own use only
         if (covIgn.length) coverNotices.push({ text: `${cov.label} ignored`, icon: "fa-shield-halved", active: true, tone: "boon", why: `${covIgn.join(", ")}: ${cov.label} gives no Bane` });
         // v0.0.301 (PACK BB): High cover is Doomed and no Field Banes; Low 1, Medium 2 Field Banes
         else if (cov.banes >= 3) extraMods.push({ id: "syn:cover", name: "High cover (Doomed)", boons: 0, banes: 0, doomed: true, bb: "field", match: true, predicate: `${coverWhy(cov)}${covHi.length && cov.banes > (cov0?.banes ?? 0) ? ` (${covHi.join(", ")})` : ""}: High cover makes the roll Doomed (and gives no Field Banes)` });
@@ -1114,23 +1115,24 @@ export async function useAction(actor, item, opts = {}) {
   // target (its Range, Long, Flanking, Engaged), asked for the roll's weapon here and for each column of the roll window
   const fieldModsOf = (w, u, tr) => {
     const out = [], one = !multi && rollsAtOthers && !!selfToken && !!targetToken;
+    const set = rollSetOf(w, tr), against = multi ? perT.map(p => p.actor) : targetToken?.actor ?? null;   // v0.1.FX (R10): whom an "ignore" rule is asked about
     if (u?.range && one && !isAreaAction) {
-      const band = rangeBand(squaresBetween(selfToken, targetToken), u.range), less = ignoredBy(actor, "rangeBane", tr);
+      const band = rangeBand(squaresBetween(selfToken, targetToken), u.range), less = ignoredBy(actor, "rangeBane", set, against);
       if (band?.banes && !band.out) { const rb = Math.max(0, band.banes - (less.all ? band.banes : less.length ? 1 : 0)); if (rb) out.push({ id: "syn:range", name: `${band.label}${rb < band.banes ? `, ${less[0]}` : ""}`, boons: 0, banes: rb, match: true, predicate: `${w.name}: Range ${u.range}` }); }
       if (u.long && band && band.squares <= 1) out.push({ id: "syn:long", name: "Long weapon, adjacent", boons: 0, banes: 1, bb: "field", match: true, predicate: `${w.name} is Long: 1 Bane (Field) against adjacent creatures` });
     }
     // Ranged Combat While Engaged: a [Ranged] Action (a ranged Weapon Action, or any Action with the Ranged trait) while you are Engaged has 2 banes; against an Engaged creature, 1 bane (v0.0.169).
     // v0.0.407 (Stage 0 in Foundry; book, Chapter 3): while you are Engaged it is Doomed (roundrules.mjs ENGAGED_RANGED_DOOMED); "Ignore a Bane" (the Engaged Banes) still takes it away.
     // Flanking: [Melee] Actions gain a Field Boon for each other ally that flanks the target (the cancels first, then up to 2).
-    if (tr.has("melee") && !multi && rollsAtOthers && selfToken && targetToken) { const fm = flankingMod(selfToken, targetToken, { na: true, drawn: w === setupDraw ? setupDraw : null }); if (fm) out.push(fm); }   // v0.0.302: no Flanking shows why (n/a)
+    if (tr.has("melee") && !multi && rollsAtOthers && selfToken && targetToken) { const fm = flankingMod(selfToken, targetToken, { na: true, drawn: w === setupDraw ? setupDraw : null, traits: set }); if (fm) out.push(fm); }   // v0.0.302: no Flanking shows why (n/a)
     if (tr.has("ranged") && selfToken) {
       // v0.0.428: an Interrupt on "would enter a square adjacent to you" (Snap Shot) is rolled before the mover enters: it doesn't Engage you
       const engagedNow = opts.notEngagedBy ? engagedWith(selfToken).some(t => (t.document?.uuid ?? t.uuid) !== opts.notEngagedBy) : isEngaged(selfToken);
       // v0.0.520 (the cleanup audit, B3-025): a card that says it isn't Doomed for being Engaged (the setting engagedOk: Drawing Light)
-      if (engagedNow && !it.engagedOk && !ignoredBy(actor, "engagedSelf", tr).length) out.push(ENGAGED_RANGED_DOOMED
+      if (engagedNow && !it.engagedOk && !ignoredBy(actor, "engagedSelf", set, against).length) out.push(ENGAGED_RANGED_DOOMED
         ? { id: "syn:engaged", name: "You are Engaged (Doomed)", boons: 0, banes: 0, doomed: true, match: true, predicate: "A [Ranged] Action while you are Engaged is Doomed" }
         : { id: "syn:engaged", name: `You are Engaged (${ENGAGED_RANGED_BANES} Banes)`, boons: 0, banes: ENGAGED_RANGED_BANES, match: true, predicate: "Using a [Ranged] Action while you are Engaged is hard" });
-      if (!multi && rollsAtOthers && targetToken && !isAreaAction && ![...ignoredBy(actor, "engagedTarget", tr)].length && engagedWithOther(targetToken, selfToken))   // "Ignore a Bane" (Sharpshooter: [Projectile] Actions); v0.0.584: not for an Area Action
+      if (!multi && rollsAtOthers && targetToken && !isAreaAction && !ignoredBy(actor, "engagedTarget", set, against).length && engagedWithOther(targetToken, selfToken))   // "Ignore a Bane" (Sharpshooter: [Projectile] Actions); v0.0.584: not for an Area Action
         out.push({
           id: "syn:engaged-target",
           // v0.0.478 (Lucas's checklist, doomed-counts-five: it read as a second "Engaged" beside "You are Engaged"): it names whom the target is Engaged with
@@ -1902,7 +1904,7 @@ export async function useAction(actor, item, opts = {}) {
       if (useTraits.has("melee") && selfToken && canvas?.ready) {
         try {
           const { flankingFor } = await import("./flanking.mjs");
-          for (const t of tgs) { const tok = canvas.tokens?.placeables?.find(x => x.document?.uuid === t.uuid || x.actor?.uuid === t.uuid); if (!tok || t.flank) continue; const fl = flankingFor(selfToken, tok); if (fl.raw > 0 && !fl.boons) t.flankCancel = true; }
+          for (const t of tgs) { const tok = canvas.tokens?.placeables?.find(x => x.document?.uuid === t.uuid || x.actor?.uuid === t.uuid); if (!tok || t.flank) continue; const fl = flankingFor(selfToken, tok, undefined, null, rollSet); if (fl.raw > 0 && !fl.boons) t.flankCancel = true; }
         } catch (e) { /* no flanking info */ }
       }
       // v0.0.597 (playtest 20: "Pass Through vs GW2"): the user is never written as its own target (a Grave Wisp that had itself targeted); an area's
@@ -2869,7 +2871,7 @@ async function retargetCc(msg, toks) {
   const specs = toks.map(t => {
     const info = computeDC(item, t.actor, roll.attrKey, roll.against && rollAgainstFor(actor, item, [t.actor]).includes(roll.against) ? { ...src, against: roll.against } : roll.lowest?.includes(t.document.uuid) || rollsLowest(actor, item, t.actor) ? { ...src, lowest: true } : src), own = [];   // v0.0.939: the other Defense, where its rule holds
     for (const m of modifierList(actor, traits, [t.actor])) { const id = String(m.id), owner = id.startsWith("syn:") ? (id.split("|")[1] ?? null) : (id.includes("|") ? id.split("|")[0] : null); if (m.match && owner === t.actor?.uuid) own.push(m); }
-    if (traits.has("melee") && selfToken) { const fm = flankingMod(selfToken, t); if (fm) own.push(fm); }
+    if (traits.has("melee") && selfToken) { const fm = flankingMod(selfToken, t, { traits }); if (fm) own.push(fm); }
     const sources = [...(roll.general ?? []), ...own.map(m => ({ name: m.name, boons: m.boons ?? 0, banes: m.banes ?? 0, bb: m.bb ?? "" }))];   // v0.0.533: named for the written sum
     const n = bbCount(sources);   // v0.0.301 (PACK BB): the limit of 2 per name; the ones added by hand have no name
     return { name: t.name, uuid: t.document.uuid, dc: info.dc, dcLabel: label(info), boons: n.boons + (roll.manualBoons || 0), banes: n.banes + (roll.manualBanes || 0), sources, favored: false, doomed: false };

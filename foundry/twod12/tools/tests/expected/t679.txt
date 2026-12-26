@@ -1,0 +1,27 @@
+ok   one orc is Bloodied, the other isn't
+--- one target
+ok   their Rolls ignore Low cover, against a Bloodied target
+ok   their target's Cover counts one level lower, against a Bloodied target
+ok   their Rolls ignore the Range Banes, against a Bloodied target
+ok   their Rolls ignore the Bane of an Engaged target, against a Bloodied target
+--- two targets of one roll: each its own
+ok   Low cover: off the Bloodied orc's line, on the other's
+ok   the Range Banes: off the Bloodied orc's line, on the other's
+ok   the Engaged target's Bane: off the Bloodied orc's line, on the other's
+--- the Action's name, Path and weapon
+ok   with their HB Bolt
+ok   with a Fire spell
+ok   with this weapon (a rule on the bow)
+--- a Bane of the whole roll (you are Engaged, a Condition): the rule must hold for each target
+ok   You are Engaged (Doomed)
+[twod12 Reactions] effectGain: offered none; left out: Push Through (Aveline (level 1): that would give them Daunted, that would give them Dazed 1, that would give them Exhausted 1 or that would give them Slowed 1)
+ok   their Pressed: only against the Bloodied orc
+--- a Save Action's own Cover (its target's Save)
+ok   Low cover gives no Boon to the Bloodied orc's Save
+--- flanks with any ally
+ok   no rule: no Flanking
+ok   Gang Up's own rule, no term: always
+ok   against a Bloodied target
+ok   with a [Spell] Action
+ok   with no roll in hand (the map's overlay) a term about the Action closes it, its not too
+VERDICT auto-pass (19 ok, 0 failed, 0 for Lucas's eyes)

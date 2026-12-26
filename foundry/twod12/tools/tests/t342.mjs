@@ -20,7 +20,7 @@ console.log("wired: used only when the prior state names the creature whose turn
 console.log("--- (2) an Area Action and a target Engaged with another");
 const ac = src("module/actions.mjs");
 console.log("each target's row (Area Actions):", ac.includes('useTraits.has("ranged") && !isAreaAction && !noEngagedTarget.length && engagedWithOther(tk, selfToken)'));
-console.log("one target:", ac.includes("rollsAtOthers && targetToken && !isAreaAction && ![...ignoredBy(actor, \"engagedTarget\", tr)].length && engagedWithOther(targetToken, selfToken)"));
+console.log("one target:", ac.includes("rollsAtOthers && targetToken && !isAreaAction && !ignoredBy(actor, \"engagedTarget\", set, against).length && engagedWithOther(targetToken, selfToken)"));
 console.log("the book says it:", fs.readFileSync(ROOT + "../../book/rules-src/03-movement.md", "utf8").includes("An Action with an Area doesn't take this Bane"));
 
 console.log("--- (3) the Reactions message with no message left");

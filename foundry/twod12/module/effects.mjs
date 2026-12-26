@@ -8,7 +8,7 @@ import { bumpExhausted, isExhaustedFx, exhaustedClick, heldModifiers } from "./s
 import { fxTipHtml, hoverOf, perFrame, deleteEffects, unset, esc, condPicHtml } from "./util.mjs";   // v0.0.254: the HUD's hover cards; v0.0.361: perFrame
 import { TWOD12 } from "./config.mjs";
 import { combatantOf } from "./combat.mjs";
-import { onceKey, onceBlocked, ignoredBy } from "./automation.mjs";
+import { onceKey, onceBlocked, ignoredBy, ignoreHolds } from "./automation.mjs";
 import { bbCount, bbKey, bbAmount, BB_NAMES, saveTurned } from "./calc.mjs";
 import { bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
 import { diceAvg, normRule, normEnds, normIfAppliedAgain, evalFormula, refValues, capValue, givenValue, chosenBlock, replaceWhole, endsSentence, sentence, plainText, whyNotWords, whenText } from "./fxrules.mjs";
@@ -209,9 +209,9 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
   for (const m of derivedMods(actor)) out.push({ id: m.id, name: m.name, boons: m.boons, banes: m.banes, bb: bbKey(m.bb), match: matches(m, traits), predicate: "", where: "on you" });
   // The conditions a rule ignores for this roll (rolls: ignores.conditions)
   const ignoredConds = new Set();
-  if (ignoredBy(actor, "daunted", traits).length > 0) ignoredConds.add("daunted");
+  if (ignoredBy(actor, "daunted", traits, targetActors).length > 0) ignoredConds.add("daunted");
   for (const { rule, effect } of rulesOfType(actor, "rolls")) {
-    if (rule.whoseRolls === "theirs" && rule.ignores?.conditions?.length && rollPartHolds(rule, effect, fNoFrom)) {
+    if (rule.whoseRolls === "theirs" && rule.ignores?.conditions?.length && ignoreHolds(rule, effect, fNoFrom, targetActors)) {   // v0.1.FX (R10): against these creatures
       for (const c of rule.ignores.conditions) ignoredConds.add(String(c).toLowerCase());
     }
   }

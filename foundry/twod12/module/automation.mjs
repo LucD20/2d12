@@ -10,7 +10,7 @@ import { turnCycleBlocked } from "./usage.mjs";
 import { oneAtATime, deleteEffects } from "./util.mjs";
 import { grantedValue, capValue } from "./fxrules.mjs";
 import { resolve, valuesOf } from "./formula.mjs";
-import { effectRules, spendableIds, rulesOfType, shortName, flagOf, afterActionRules, rollFacts, againstFacts, ruleHolds, sameKey, effectOriginActor, momentFacts, triggerTest, hostFacts } from "./rulequery.mjs";
+import { effectRules, spendableIds, rulesOfType, shortName, flagOf, afterActionRules, rollFacts, forTarget, againstFacts, ruleHolds, sameKey, effectOriginActor, momentFacts, triggerTest, hostFacts } from "./rulequery.mjs";
 import { whenNames } from "./facts.mjs";
 const F = "twod12";
 
@@ -103,17 +103,21 @@ const ignMatchesRule = (r, rule) => {
   if (rule === "coverHigher") return !!r.raisesOwnCover;
   return (ign.conditions ?? []).includes(rule);
 };
-/** A rule's roll terms (no Basic Action: today's ignore and Cover never read one) over the roll's facts. */
-const ignFilterHolds = (r, e, facts) => ruleHolds(r, facts, e, ["roll"]);
+const listOfTargets = t => (Array.isArray(t) ? t : [t]).filter(Boolean);
+/** The facts an "ignore" rule is read over: the roll's set (rollsource.mjs rollTraits, or the Action's traits) and whom it is against. */
+const ignoreFacts = (actor, traits, target, opts = {}) => rollFacts(actor, traits, { ...opts, targets: listOfTargets(target).map(t => t.uuid).filter(Boolean) });
+/** A rule's roll and target terms over the roll's facts. v0.1.FX (R10, C6): target: the creature the roll is against, or several (what is ignored is one Bane
+ *  of the roll they share, so the rule must hold for each); none: a term about the target closes the rule. */
+export const ignoreHolds = (r, e, facts, target = null) => { const ts = listOfTargets(target); return (ts.length ? ts : [null]).every(t => ruleHolds(r, t ? forTarget(facts, t) : facts, e, ["roll", "target"])); };
 
-/** The names of what lets this creature ignore a Bane rule for an Action with these traits ([] when nothing does). */
-export function ignoredBy(actor, rule, traits) {
+/** The names of what lets this creature ignore a Bane rule for an Action with these traits ([] when nothing does). target: ignoreHolds'. */
+export function ignoredBy(actor, rule, traits, target = null) {
   const out = [], seen = new Set();
   out.all = false;   // v0.0.323 (PACK EFFECT-SHEET): one of them ignores ALL the range Banes
   let facts = null;
   for (const { rule: r, effect: e } of rulesOfType(actor, "rolls")) {
     if (r.whoseRolls !== "theirs" || !ignMatchesRule(r, rule)) continue;
-    if (!ignFilterHolds(r, e, facts ??= rollFacts(actor, traits))) continue;
+    if (!ignoreHolds(r, e, facts ??= ignoreFacts(actor, traits, target), target)) continue;
     if (!seen.has(e)) { seen.add(e); out.push(shortName(e.name)); }
     if (rule === "rangeBane" && r.ignores.rangeBanes === "all") out.all = true;
   }
@@ -139,15 +143,15 @@ export function coverLoweredOn(bearer, roller, traits) {
 
 const COVER_KEY = { low: "lowCover", medium: "mediumCover", high: "highCover" };
 /** v0.0.266 (Lucas, Aim): the names of what lets the creature's matching Actions ignore this cover level ("low", "medium", "high"). */
-/** v0.0.862 (Mind Needle: an Action's own rule, `action:name:<its slug>`): `name`, the Action's name, so its own rules can hold. */
-export function coverIgnored(actor, level, traits, grantEffectId = null, name = "") {
+/** v0.0.862 (Mind Needle: an Action's own rule, `action:name:<its slug>`): `name`, the Action's name, so its own rules can hold. target: ignoreHolds'. */
+export function coverIgnored(actor, level, traits, grantEffectId = null, name = "", target = null) {
   const out = [], seen = new Set();
   let facts = null;
   for (const { rule: r, effect: e } of rulesOfType(actor, "rolls")) {
     if (r.whoseRolls !== "theirs" || !r.ignores?.[COVER_KEY[level]]) continue;
     // v0.0.270 (Lucas, Aim): an effect that grants a use keeps its other settings for that use: on another roll they don't count
     if ((flagOf(e, "grants") ?? []).some(g => g.left > 0) && e.id !== grantEffectId) continue;
-    if (!ignFilterHolds(r, e, facts ??= rollFacts(actor, traits, { name }))) continue;
+    if (!ignoreHolds(r, e, facts ??= ignoreFacts(actor, traits, target, { name }), target)) continue;
     if (!seen.has(e)) { seen.add(e); out.push(shortName(e.name)); }
   }
   return out;

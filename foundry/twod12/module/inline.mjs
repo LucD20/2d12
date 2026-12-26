@@ -1599,8 +1599,8 @@ export function saveRowMods(tokenDoc, point, exclude = [], use = {}) {
     if ((point || from) && tokenDoc?.object && canvas?.grid) {
       // v0.0.419 (book, Chapter 3, Cover against an area): the creatures inside the area (the Save's creatures) never give Cover against it
       const c0 = from ? coverBetween(from, tokenDoc.object) : coverFromPoint(point, tokenDoc.object, { exclude });   // counted from the center of the area (its Point of Origin)
-      const c1 = adjustCover(c0, { ...(from ? { lower: ignoredBy(use.user, "coverLower", tr).length + coverLoweredOn(a, use.user, tr).length } : {}), higher: a ? ignoredBy(a, "coverHigher", new Set()).length : 0 });
-      const c = from && c1?.banes && coverIgnored(use.user, ["", "low", "medium", "high"][c1.banes] ?? "", tr).length ? null : c1;
+      const c1 = adjustCover(c0, { ...(from ? { lower: ignoredBy(use.user, "coverLower", tr, a).length + coverLoweredOn(a, use.user, tr).length } : {}), higher: a ? ignoredBy(a, "coverHigher", new Set()).length : 0 });
+      const c = from && c1?.banes && coverIgnored(use.user, ["", "low", "medium", "high"][c1.banes] ?? "", tr, null, "", a).length ? null : c1;
       if (c?.level >= 3 && !c.noLoE) { out.favored = true; out.why.push(`${c.label}: Favored`); out.mods.push({ id: "syn:save:cover", name: c.label, boons: 0, banes: 0, favored: true, match: true }); }
       else if (c?.level > 0 && !c.noLoE) { const n = Math.min(2, c.level); out.boon += n; out.why.push(`${c.label}: ${bbAmount(n, "field", "Boon")}`); out.mods.push({ id: "syn:save:cover", name: c.label, boons: n, banes: 0, bb: "field", match: true }); }
     }

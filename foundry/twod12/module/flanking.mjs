@@ -10,11 +10,16 @@ import { hasLoE } from "./cover.mjs";
 import { flankBoon, flankPartners } from "./roundrules.mjs";
 import { activeWeapons, hasProp, weaponThreatens } from "./fists.mjs";
 import { weaponRanges, rangeEnds } from "./weaponrange.mjs";
-import { rulesOfType } from "./rulequery.mjs";
+import { rulesOfType, ruleHolds, useFactsOf, forTarget } from "./rulequery.mjs";
 
 const num = v => Number(v) || 0;
-/** v0.0.678 (E5): does this creature flank with any ally that threatens the creature (an act rule's ign.flankAny, its Ignore part on: Gang Up; v0.0.686)? */
-export const flanksWithAny = actor => { try { return !!actor && rulesOfType(actor, "rolls").some(x => x.rule.whoseRolls === "theirs" && x.rule.flanksWithAnyAlly); } catch (e) { return false; } };
+/** v0.0.678 (E5): does this creature flank with any ally that threatens the creature (a `rolls` rule's flanksWithAnyAlly: Gang Up)? v0.1.FX (R10, C6): its
+ *  `when` is asked of the roll: traits (the roll's set; null: no roll in hand, the overlay's) and target (its actor); a term nobody can say closes it. */
+export const flanksWithAny = (actor, traits = null, target = null) => {
+  let facts = null;
+  const holds = x => ruleHolds(x.rule, facts ??= forTarget(useFactsOf(actor, null, { roll: true, traits, targets: target?.uuid ? [target.uuid] : null }), target), x.effect, ["roll", "target"]);
+  try { return !!actor && rulesOfType(actor, "rolls").some(x => x.rule.whoseRolls === "theirs" && x.rule.flanksWithAnyAlly && holds(x)); } catch (e) { return false; }
+};
 /** A token's squares ({ i, j }), from its position and size (no canvas needed: the tests' tokens work). */
 export function cellsOf(t) {
   const d = t?.document ?? t, gs = globalThis.canvas?.grid?.size ?? 100, i0 = Math.round((Number(d?.y) || 0) / gs), j0 = Math.round((Number(d?.x) || 0) / gs);
@@ -76,14 +81,15 @@ export function threatMap(tokens = canvas.tokens?.placeables ?? [], draw = null)
  * threatens it stands opposite the attacker; none when an ally of the target threatens the attacker. The attacker must threaten the target.
  * Returns { boons, raw (before the cancel), flankers (the partners opposite), cancelledBy (the target's allies that threaten the attacker), threatenedBy
  * (every creature that threatens the target), others (the other creatures that threaten it, opposite or not), and as tokens: flankerTokens, cancelTokens }.
+ * traits: the roll's set, for a rule that names the Action (flanksWithAny).
  */
-export function flankingFor(attacker, target, tokens = canvas.tokens?.placeables ?? [], tm = null) {
+export function flankingFor(attacker, target, tokens = canvas.tokens?.placeables ?? [], tm = null, traits = null) {
   const { live, threatens } = tm ?? threatMap(tokens);
   const all = live.filter(a => threatens(a, target));
   if (!attacker || !threatens(attacker, target)) return { boons: 0, raw: 0, flankers: [], cancelledBy: [], threatenedBy: all.map(t => t.name), flankerTokens: [], cancelTokens: [], attackerThreatens: false };
   const others = all.filter(a => a.id !== attacker.id);
   // v0.0.678 (E5, Gang Up): an attacker whose rule says so flanks with any ally that threatens the target (roundrules.mjs flankPartners)
-  const ac = cellsOf(attacker), tc = cellsOf(target), anyAlly = flanksWithAny(attacker.actor);
+  const ac = cellsOf(attacker), tc = cellsOf(target), anyAlly = flanksWithAny(attacker.actor, traits, target.actor);
   const partners = flankPartners(ac, tc, others.map(o => ({ o, cells: cellsOf(o) })), anyAlly).map(x => x.o);
   const cancelledBy = live.filter(y => y.id !== target.id && threatens(y, attacker));
   const { raw, boons } = flankBoon(partners.length > 0, cancelledBy.length);   // the rule itself is in roundrules.mjs
@@ -105,8 +111,8 @@ export function noThreatWhy(actor) {
  * you don't threaten the target, nobody else threatens it (and who stands next to it without threatening), or the target's allies cancel every Boon.
  * Returns the reason ("" never: there is always one).
  */
-export function flankingWhyNot(attacker, target, tokens = canvas.tokens?.placeables ?? [], tm = threatMap(tokens)) {
-  const f = flankingFor(attacker, target, tokens, tm);
+export function flankingWhyNot(attacker, target, tokens = canvas.tokens?.placeables ?? [], tm = threatMap(tokens), traits = null) {
+  const f = flankingFor(attacker, target, tokens, tm, traits);
   if (!f.attackerThreatens) return tm.profile(attacker).max <= 0 ? `you threaten no one: ${noThreatWhy(attacker?.actor)}` : !tm.sees(attacker, target) ? `you have no Line of Effect to ${target.name}` : `you don't threaten ${target.name} from where you stand`;
   if (!f.flankers.length && f.others.length) return `${f.others.join(", ")} also threaten${f.others.length === 1 ? "s" : ""} ${target.name}, but not from its opposite side (within 45° of the line from you through it)`;
   if (!f.flankers.length) {
@@ -136,9 +142,9 @@ export function flankPicture(tokens = canvas.tokens?.placeables ?? []) {
  * The roll modifier for it (null when there is none). `tag` makes the id and the name specific to one target of a roll made at several.
  * v0.0.302: na: true gives, when there is no Flanking, an n/a chip that says why (the roll dialog folds it into "1 n/a").
  */
-export function flankingMod(attacker, target, { tag = "", na = false, drawn = null } = {}) {
-  const tm = threatMap(undefined, drawn && attacker ? { id: attacker.id, weapon: drawn } : null), f = flankingFor(attacker, target, undefined, tm);
-  if (!f.boons && na) { const why = flankingWhyNot(attacker, target, undefined, tm); return { id: tag ? `syn:flanking|${tag}` : "syn:flanking", name: tag ? `Flanking (${target.name})` : "Flanking", boons: 1, banes: 0, bb: "field", match: false, naWhy: why, predicate: `No Flanking: ${why}` }; }
+export function flankingMod(attacker, target, { tag = "", na = false, drawn = null, traits = null } = {}) {
+  const tm = threatMap(undefined, drawn && attacker ? { id: attacker.id, weapon: drawn } : null), f = flankingFor(attacker, target, undefined, tm, traits);
+  if (!f.boons && na) { const why = flankingWhyNot(attacker, target, undefined, tm, traits); return { id: tag ? `syn:flanking|${tag}` : "syn:flanking", name: tag ? `Flanking (${target.name})` : "Flanking", boons: 1, banes: 0, bb: "field", match: false, naWhy: why, predicate: `No Flanking: ${why}` }; }
   if (!f.boons) return null;
   const n = f.boons, c = f.cancelledBy;
   return { id: tag ? `syn:flanking|${tag}` : "syn:flanking", name: `Flanking${tag ? ` (${target.name})` : ""}`, boons: n,   // batch 4: a flat 1 (was "Flanking 2"); the chip's Field tag says the rest
