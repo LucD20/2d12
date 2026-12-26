@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" class="twod12-type">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Initiative windows</title>
+<meta name="claude:search" content="Interactive mockup of a smaller Initiative window for a tabletop RPG on a virtual tabletop: three designs (a short list, portraits, guided questions) beside a battle map. Hover a creature to highlight its token, click tokens to build squads, switch look, theme and number of creatures.">
+<!-- The system's own stylesheets, then the mockup's: init-window.css (the layout, tokens only), init-window-classic.css (Classic's paint), page.css (the map and Foundry's frame). -->
+<link rel="stylesheet" href="../../twod12/styles/system.css">
+<link rel="stylesheet" href="../../twod12/styles/theme.css">
+<link rel="stylesheet" href="../../twod12/styles/tokens.css">
+<link rel="stylesheet" href="../../twod12/styles/primitives.css">
+<link rel="stylesheet" href="../../twod12/styles/items-dialogs.css">
+<link rel="stylesheet" href="../../twod12/styles/overlays.css">
+<link rel="stylesheet" href="init-window.css">
+<link rel="stylesheet" href="../../twod12/styles/look-classic-tokens.css">
+<link rel="stylesheet" href="../../twod12/styles/look-classic.css">
+<link rel="stylesheet" href="init-window-classic.css">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<nav id="mk" aria-label="Mockup"></nav>
+<main id="stage" tabindex="-1">
+  <div id="world" class="theme-dark"><div id="ground"></div><div id="shade"></div><svg id="links" aria-hidden="true"></svg><div id="toks"></div></div>
+  <div id="edge" class="theme-dark"></div>
+  <div id="win"></div>
+  <div id="bar" class="twod12-linebar ix-bar" hidden></div>
+  <button type="button" id="reopen" hidden>Open Initiative</button>
+</main>
+<script type="module" src="init-window.mjs"></script>
+</body>
+</html>

@@ -6,6 +6,10 @@ Current version: **v0.0.982**. Tests: `node tools/tests/run.mjs` (641 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## A SMALLER INITIATIVE WINDOW (Lucas, 2026-12-26: "useful but too big, and for new players might be confusing"; mockup only)
+
+- [ ] **Three designs mocked, waiting for Lucas** (`foundry/mockups/init-window/`, decisions I1 to I8 in its README): A short list (the pick), B portraits, C guided. All three: a hover shows the creature on the map and the reverse; Build Squad by clicking tokens; a simpler players' window. Drawn by Opus 5.6, as he asked. What the build needs: the README's last section.
+
 ## THE ORDER GLANCE, THE CONDITION STRIP, WHEN A REACTION IS OFFERED (Lucas's picks, 2026-12-25; `pack-weapon-windows`; not tried in Foundry)
 
 - [x] **(v0.0.990: `hud-order-area` A, with each creature's AP on its picture)** The turn order at a glance over the HUD.

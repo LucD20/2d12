@@ -1,0 +1,26 @@
+/* Classic's paint for the new Initiative windows (MOCKUP): colors, backgrounds, border colors, radii, shadows only (t618's rule). The buttons, the
+   fields, the side bands and the frame already take look-classic.css section 28. */
+html.look-classic.twod12-type .application.twod12.iwin.iwx .iw-foot.ix-foot { background: var(--clr-strap-win); border-top-color: var(--cl-brz); }
+html.look-classic .twod12.iwx .ix-foot :is(.ix-say, .ix-say b) { color: var(--cl-strap-ink); }
+html.look-classic .twod12.iwx .ix-foot .ix-ties { color: var(--cl-strap-ink-2); }
+html.look-classic.twod12-type .application.twod12.iwin.iwx :is(.iw-btn2, .ix-m) { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--clr-up); }
+html.look-classic.twod12-type .application.twod12.iwin.iwx .iw-btn2.ix-main { border-color: var(--cl-brz-hi); }
+html.look-classic.twod12-type .application.twod12.iwin.iwx :is(.iw-btn2, .iw-go, .iw-step button):disabled { box-shadow: none !important; color: var(--cl-quiet) !important; }
+html.look-classic .twod12.iwx .ix-m .ix-ord { color: var(--cl-plate-ink); }
+html.look-classic .twod12.iwx :is(.ix-row, .ix-part + .ix-part, .ix-strip, .ix-party, .ix-more) { border-color: var(--clr-page-edge); }
+html.look-classic.twod12-type .twod12.iwin.iwx .iw-sec.ix-group + .ix-group { border-left-color: var(--clr-page-edge); }
+html.look-classic .twod12.iwx .ix-row.open { background: var(--clr-row-on); }
+html.look-classic .twod12.iwx .ix-no { background: var(--clr-well); border-color: var(--cl-brz); border-radius: 1px; box-shadow: var(--clr-down); }
+html.look-classic .twod12.iwx :is(.ix-mk:not(.q, .w), .ix-ck.own, .ix-c1.own, .ix-c2:not(.w)) { color: var(--cl-lab); }
+html.look-classic .twod12.iwx [data-unit].hot :is(.ix-mk:not(.q, .w), .ix-ck.own, .ix-c1.own, .ix-c2:not(.w)) { color: var(--ui-ink); }
+html.look-classic .twod12.iwx .ix-n { color: var(--cl-lab); }
+html.look-classic .twod12.iwx .ix-yn { color: var(--cl-lab); }
+html.look-classic .twod12.iwx :is(.ix-no, .ix-m).hot { background: var(--ui-gold); color: var(--ui-bg); }
+html.look-classic.twod12-type .twod12.iwx .ix-cell.sq .ix-faces { background: var(--clr-well); box-shadow: inset 0 0 0 1px var(--cl-brz), var(--clr-down); }
+html.look-classic.twod12-type .twod12.iwx .ix-cell.open { border-color: var(--cl-brz-hi); border-radius: 1px; background: var(--clr-row-on); }
+html.look-classic .twod12-linebar.ix-bar { border-color: var(--cl-brz); border-radius: 0; box-shadow: 0 0 0 1px var(--cl-edge), var(--clr-win-sh); }
+html.look-classic .twod12-linebar.ix-bar button { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--clr-up); }
+html.look-classic .twod12-linebar.ix-bar button.lb-go { background: var(--cl-lit), var(--cl-btn); border-color: transparent; color: var(--cl-btn-ink); box-shadow: var(--cl-raised); }
+html.look-classic .twod12-linebar.ix-bar button:disabled { background: transparent; border-color: var(--ui-border); color: var(--cl-quiet); box-shadow: none; }
+html.look-classic :is(.tok .tk-n, .tok .tk-o, .tok .tk-name, .ed .ed-t) { border-radius: 1px; box-shadow: 0 0 0 1px var(--cl-edge); }
+html.look-classic.twod12-type .application.twod12.iwin.iwx select.iw-sel { background: linear-gradient(45deg, transparent 50%, var(--ui-mute) 50%) calc(100% - 12px) 9px / 5px 5px no-repeat, linear-gradient(135deg, var(--ui-mute) 50%, transparent 50%) calc(100% - 7px) 9px / 5px 5px no-repeat, var(--clr-well); }
