@@ -38,6 +38,21 @@ differ):
 ## Run 1: Windows and looks
 Setup: A new world of this version, Look on Modern, Dark. On the map: **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, **Tobin (level 1)**, **Ragde (level 1)**, an **Orc Warrior** and an **Ogre Chieftain**.
 
+### n1029-init-map · v0.1.12 · The short Initiative window and the map
+Setup: Add four **Goblin Sneak**, one far off the screen. Start an encounter with every creature and open Initiative. Do it in Modern, then look once in Classic.
+Do: Move the mouse over a goblin's row, then over a squad's.
+Expect: Its token has a ring and its name, and the rest of the map is dimmed. A squad's two are joined and marked 1st and 2nd.
+Do: Move the mouse over the row of the goblin off the screen, then click it.
+Expect: An arrow at the edge points to it. The click moves the map there and opens its settings under the row.
+Do: Click a token on the map.
+Expect: Its settings open in the window.
+Do: Press Build Squad, click two goblins, then press Done.
+Expect: The window makes way for a bar at the bottom. The two are joined on the map, and one row in the window.
+Do: Press Build Squad, click a goblin, then press Esc.
+Expect: The window comes back and nothing changed.
+Do: Press Roll.
+Expect: The window closes and the map has no marks left.
+
 ### n926-look-classic · v0.0.960 · Classic's new tab pictures
 Setup: Look on Classic. Open **Aveline (level 1)**'s sheet and an **Orc Warrior**'s sheet, in Dark, then in Light.
 Do: Open each tab of both sheets.
@@ -778,6 +793,13 @@ Do: After a fight, press JSON in the Encounter Log.
 Expect: It copies, with the map in it and no console error.
 
 ## With players
+
+### n1030-init-player · v0.1.12 · The players' Initiative window
+Setup: A player connected with **Aveline (level 1)**, and an encounter with her and two **Goblin Sneak**, one hidden.
+Do: The GM opens Initiative and the player looks at their window.
+Expect: It has one big Roll button and the party. "In sight" leaves out the hidden goblin and doesn't say who has rolled.
+Do: The player presses Roll.
+Expect: Their result replaces the button, and the GM's row for Aveline shows it.
 
 ### chain-save · v0.0.785 · A Save chain: one list, one Save at a time, in order
 Setup: A fight with **Aveline**, **Durgan**, **Sylwen** and **Kaela** in it (Kaela's player logged out). On the **Ogre Chieftain** make a test Action (Traits Chain, Save, Power; a Body Save; Tier 1 2d6, Tier 2 1d6; the Chain field `["roll:critical"]`).

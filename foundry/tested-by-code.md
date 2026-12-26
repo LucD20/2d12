@@ -6,6 +6,20 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n1027-init-list · v0.1.12 · The Initiative window's list
+Setup: An encounter with **Aveline (level 1)**, an **Orc Warrior** and five **Goblin Sneak**.
+Do: Open Initiative.
+Expect: The goblins are numbered 1 to 5 and the nearest ones are paired. The sentence on top and the Roll button give the same number of rolls.
+Do: Press Swap in a squad, then Roll.
+Expect: The one now first leads, and both have its result. Every goblin keeps its number after the roll.
+
+### n1028-build-squad · v0.1.12 · Build Squad's clicks
+Setup: An encounter with four **Goblin Sneak**, an **Orc Warrior** and **Aveline (level 1)**.
+Do: Click two goblins, Aveline, then one of the two again.
+Expect: The two are a squad and the first one clicked acts first. Aveline is refused with the reason. The one clicked again is out and its partner waits.
+Do: Click the orc, Undo, then a goblin, then another with Shift.
+Expect: The orc joins with a warning. Undo takes it out. Shift adds a third.
+
 ### n1026-stoke-save · v0.1.11 · Stoke's dice on Blood Bloom
 Setup: A fight with **Kaela (level 1)**, an **Orc Warrior** and two **Goblin Sneak**.
 Do: Release 2 stacks into a Blood Bloom on all three.

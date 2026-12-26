@@ -47,20 +47,11 @@ const iOpts = html.indexOf("pw-choices");
 console.log("3. PickWindow leadHtml order: lead < sub < choices:", iLead > 0 && iLead < iSub && iSub < iOpts, "| askEncounterEnd uses leadHtml:", escSrc.includes("leadHtml: `<div class=\"pw-mombar\""));
 
 const IV = await import(ROOTURL + "module/initview.mjs");
-const ivHtml = IV.gmHtml({
-  sub: "Encounter",
-  playersLine: "Waiting on players",
-  attrBtns: [{ key: "instinct", label: "Instinct", color: "#2d7344", on: true }],
-  sides: [
-    { key: "friendly", name: "Heroes", tag: "Allies", count: "1", caret: "▾", open: true, rows: [] },
-    { key: "hostile", name: "Enemies", tag: "Hostile", count: "1", caret: "▾", open: true, rows: [] }
-  ],
-  sumRoll: "1", sumPlayer: "1", sumWait: "0", sumKept: "0", sumLast: "0",
-  rollN: 1, rollLabel: "Roll Initiative"
-});
-console.log("4. Initiative theme: iw-s-friendly & iw-s-hostile:", ivHtml.includes("iw-sh iw-s-friendly") && ivHtml.includes("iw-sh iw-s-hostile"),
+const cr = (id, disp) => ({ id, name: id, base: id, root: id, num: "", img: "", disp, pc: disp > 0, npc: disp < 0, rolled: null, set: {}, mods: { body: 0, mind: 0, appeal: 0, instinct: 0 }, fx: { boons: 0, banes: 0, favBy: [], doomBy: [], exh: 0, chips: [] } });
+const ivHtml = IV.gmHtml([cr("Aveline", 1), cr("Orc", -1)], { attr: "instinct" }, {});
+console.log("4. Initiative theme: iw-s-friendly & iw-s-hostile:", /iw-sh [^"]*iw-s-friendly/.test(ivHtml) && /iw-sh [^"]*iw-s-hostile/.test(ivHtml),
   "| no inline pastel bg on iw-sh:", !/class="iw-sh"[^>]*style="background:/.test(ivHtml),
-  "| dark iwin rules in theme.css:", css.includes(".twod12.iwin .iw-sh.iw-s-friendly") && css.includes(".twod12.iwin .iw-lastb"));
+  "| dark iwin rules in theme.css:", css.includes(".twod12.iwin .iw-sh.iw-s-friendly") && css.includes(".twod12.iwin .iw-sh.iw-s-hostile"));
 
 const AH = await import(ROOTURL + "module/areaheight.mjs");
 const mkTok = (id, name, { deadStatus = false, docDead = false, defeated = false, isDefeated = false, hidden = false, x = 0, y = 0, elev = 0 } = {}) => ({

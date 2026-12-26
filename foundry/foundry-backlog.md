@@ -67,6 +67,9 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
   - [x] **(v0.1.7)** **1. "Hears nothing":** the `senses` rule type has `sight` and nothing for hearing. Add `hearing: "cantHear"` to it; `senses.mjs hearingRange` reads it as 0. A Deafened creature then finds unseen creatures Unsensed, gets no sound ripple, and Heckle isn't offered against it. By hand until then: Hearing 0 in its Senses window does the same.
   - [x] **(v0.1.7: `traitreach.mjs`)** **2. The traits refuse a target:** nothing refuses a target by an Action's trait. Add one check beside the refusal of an Unsensed target (`actions.mjs`): [Auditory] asks `hears`, [Visual] asks sight, for each target, Areas too. It needs 1 for Deafened.
   - [x] **(v0.1.7)** **3. Choosing [Visual] or [Auditory] at use** (Demoralize, Point Out): a card's "gains one of these traits" asked before the roll, then Point Out drops the allies who can't see or hear the user (`hide.mjs pointOut`). It needs 2.
+## A SMALLER INITIATIVE WINDOW (Lucas, 2026-12-26: "useful but too big, and for new players might be confusing")
+
+- [x] **(v0.1.12: design A, "Build A short list"; `initmodel.mjs`, `initview.mjs`, `initwindow.mjs`, the new `initmap.mjs`; not tried in Foundry)** The mockup's three designs and its decisions I1 to I8 (Claude's picks, none changed): `foundry/mockups/init-window/`. A row under the mouse lights its token on the map and the reverse; Build Squad by clicking tokens; the simpler players' window. Tests: t219, t300, n1027 to n1030.
 
 ## THE ORDER GLANCE, THE CONDITION STRIP, WHEN A REACTION IS OFFERED (Lucas's picks, 2026-12-25; `pack-weapon-windows`; not tried in Foundry)
 

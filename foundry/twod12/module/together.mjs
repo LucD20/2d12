@@ -1,7 +1,8 @@
 // v0.0.995 (Lucas, 2026-12-25: "we should likely make it trigger once and you choose who you are using it on", "Build design A"; the mockup
 // foundry/mockups/reaction-one-window): one Action's damage on several creatures waits together. Each creature's damage is worked out in turn and
 // stops at the gate; once every one is there, one Reactions moment asks about them all; then they land one after the other, in their order.
-// No imports: moment.mjs damageMoment is what stops at the gate, moment.mjs damageMoments what is asked.
+import { numbersOf } from "./initmodel.mjs";
+// Pure: moment.mjs damageMoment is what stops at the gate, moment.mjs damageMoments what is asked.
 
 /**
  * Pure: runs the jobs so that what they hold is asked about once. jobs: [gate => Promise]; a job calls `await gate(entry, mark)` at most once, with what
@@ -65,8 +66,8 @@ export const keyParts = key => String(key ?? "").split(" ").filter(Boolean);
 export const baseName = n => String(n ?? "").replace(/\s*\([^()]*\)\s*$/, "").replace(/\s+\d+$/, "").trim();
 export function fightNumbers(combat) {
   const turns = combat?.turns ?? [...(combat?.combatants ?? [])];
-  const count = new Map(); for (const t of turns) { const b = baseName(t.token?.name ?? t.name); if (b) count.set(b, (count.get(b) ?? 0) + 1); }
-  const seen = new Map(), numbered = new Map();
-  for (const t of turns) { const b = baseName(t.token?.name ?? t.name); if (!b || (count.get(b) ?? 0) < 2) continue; const n = (seen.get(b) ?? 0) + 1; seen.set(b, n); for (const k of [t.actor?.uuid, t.actorId, t.tokenId, t.token?.actor?.uuid].filter(Boolean)) numbered.set(k, `${b} ${n}`); }
+  // v0.1.12: the number the Initiative window showed (init.num) is kept, so a creature has one number before and after the roll and through a Swap
+  const root = t => baseName(t.token?.name ?? t.name), nums = numbersOf(turns.map((t, i) => ({ id: i, root: root(t), own: (t.getFlag?.("twod12", "init") ?? t.flags?.twod12?.init)?.num ?? "" }))), numbered = new Map();
+  for (const [i, t] of turns.entries()) { const b = root(t), n = nums[i]; if (!n) continue; for (const k of [t.actor?.uuid, t.actorId, t.tokenId, t.token?.actor?.uuid].filter(Boolean)) numbered.set(k, `${b} ${n}`); }
   return numbered;
 }

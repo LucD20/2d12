@@ -1,6 +1,6 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t219.mjs)
-// v0.0.310 (Lucas's design, the "FAB · GM window" mockup): the Initiative windows. The pure model (initmodel.mjs) and HTML (initview.mjs) with the
-// mockup's two encounters (9 enemies: stacks; 5 enemies: none), the GM's clicks, the players' window, the roll's pieces, Goes last's order,
+// v0.0.310, rewritten in v0.1.12 (the short list): the Initiative windows. The pure model (initmodel.mjs) and HTML (initview.mjs) with an encounter of
+// 9 enemies: the sentence, the numbers, the GM's clicks, the players' window, the roll's pieces, Goes last's order,
 // and the wiring (combat.mjs, the socket, the settings, the old window gone).
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -24,65 +24,58 @@ const big = () => [...heroes(),
   mk({ id: "ogr", name: "Ogre Chieftain", actorId: "O", mods: { body: 4, mind: 0, appeal: 1, instinct: 1 }, rolled: 15, rolledAttr: "instinct", rolledBy: "GM" }),
   mk({ id: "hid", name: "Lurking Shade", actorId: "H", disp: -2, hidden: true, mods: gob })
 ];
-const small = () => [...heroes(), ...[1, 2, 3].map(i => mk({ id: `gob${i}`, name: `Goblin Minion ${i}`, base: "Goblin Minion", actorId: "GOB", mods: gob })), ...[1, 2].map(i => mk({ id: `thg${i}`, name: `Bandit Thug ${i}`, base: "Bandit Thug", actorId: "T", mods: thug }))];
-const rowLine = r => `${r.member ? "  └ " : ""}${r.name}${r.stack ? ` [${r.stackLabel}]` : ""} | ${r.owner}${r.chips.length ? ` | ${r.chips.join(", ")}` : ""}${r.last ? " | Goes last" : ""} | who ${r.who}${r.liveNote ? ` (${r.liveNote})` : ""} | ${r.rolled ? `rolled ${r.result} ${r.rolledWith} ${r.rolledBy}` : `${r.attr || "·"}${r.overridden ? "*" : ""} fav ${r.fav} doom ${r.doom}${r.both ? " (both: a normal roll)" : ""} boons ${r.boons} banes ${r.banes}`} | ${r.tint}`;
-const show = m => { console.log(m.sub); console.log(m.playersLine); for (const s of m.sides) { console.log(`== ${s.caret} ${s.name} (${s.tag}) ${s.count}`); for (const r of s.rows) console.log(rowLine(r)); }
-  console.log(`GM rolls now: ${m.sumRoll}\nTheir player rolls: ${m.sumPlayer} · Wait: ${m.sumWait}\nKept: ${m.sumKept} · Goes last: ${m.sumLast}\n[${m.rollLabel}]`); };
 
-console.log("--- 9 enemies (one hidden, Secret): stacks on");
-let list = big();
-show(M.gmModel(list, call));
-console.log("--- the Goblin stack expanded, the Bandit Thug's side folded? (Enemies stays open), Heroes folded");
-show(M.gmModel(list, call, { open: { "hostile|GOB": true }, closed: { friendly: true } }));
-console.log("--- exactly 5 enemies: no stacks");
-show(M.gmModel(small(), call));
-console.log("6 enemies stack, 5 don't:", M.stacking([...small(), mk({ id: "x", name: "Extra", actorId: "X", mods: gob })]), M.stacking(small()), "| Secret is Hostile:", M.sideOf({ disp: -2 }), "| Neutral:", M.sideOf({ disp: 0 }));
+const sq = (c, id, o) => ({ ...c, set: { ...c.set, sqId: id, sqOrder: o } });
+const named = xs => { const n = M.numbersOf(xs.map(c => ({ id: c.id, root: c.base ?? c.name, own: "" }))); return xs.map((c, i) => ({ ...c, base: c.base ?? c.name, root: c.base ?? c.name, num: n[c.id] ?? "", x: i, y: 0, size: 1 })); };
+const minions = xs => xs.map(c => (c.actorId === "GOB" ? { ...c, minion: "GOB|Goblin Minion", role: "minion" } : c));
+
+console.log("--- the GM's window: the sentence, the rows");
+let list = named(minions(big()));
+console.log(M.sayOf(list, call));
+for (const u of M.unitsOf(list)) console.log(`  ${M.sideOf(u[0])}: ${M.nameText(u)} | ${M.marksOf(u, call).map(x => (typeof x === "string" ? x : x.t ?? x.text ?? JSON.stringify(x))).join(", ")}`);
+console.log("once everyone has rolled:", M.sayOf(list.map(c => ({ ...c, rolled: 9, set: {} })), call), "| an empty encounter:", M.sayOf([], call));
+console.log("a side: Secret is Hostile:", M.sideOf({ disp: -2 }), "| Neutral:", M.sideOf({ disp: 0 }), "| the Fourth side by the flag:", M.sideOf({ disp: -1, set: { side: "fourth" } }));
+
+console.log("--- the numbers of creatures that share a name");
+console.log(JSON.stringify(M.numbersOf([{ id: "a", root: "Goblin", own: "" }, { id: "b", root: "Goblin", own: "3" }, { id: "c", root: "Goblin", own: "3" }, { id: "d", root: "Ogre", own: "" }, { id: "e", root: "Goblin", own: "1" }])));
 
 console.log("--- the GM's clicks (the combatant flags they write)");
 const goblins = list.filter(c => c.actorId === "GOB");
-console.log("stack Boons +:", JSON.stringify(M.applyClick(goblins, call, "boons+")));
-const g2 = goblins.map(c => (c.id === "gob2" ? { ...c, set: { boons: 2 } } : c));
-console.log("a member differs: the stack shows ·:", M.rowView(g2, call, { stack: "hostile|GOB" }).boons, "| its Check is mixed when one member changes it:", M.rowView(goblins.map(c => (c.id === "gob1" ? { ...c, set: { attr: "body" } } : c)), call, { stack: "hostile|GOB" }).attrMixed);
+console.log("Boons + on all six:", JSON.stringify(M.applyClick(goblins, call, "boons+")));
 console.log("the Check back to the called one clears it:", JSON.stringify(M.applyClick([list[0]], call, "attr", "instinct")), "| another one is kept:", JSON.stringify(M.applyClick([list[0]], call, "attr", "body")));
 console.log("Favored and Doomed toggle:", JSON.stringify(M.applyClick([list[0]], call, "fav")), JSON.stringify(M.applyClick([{ ...list[0], set: { fav: true } }], call, "fav")));
-console.log("to a Fourth side:", JSON.stringify(M.applyClick([list[3]], call, "side", "fourth")), "| Goes last:", JSON.stringify(M.applyClick([list[3]], call, "last")), "| GM rolls all (the rolled Ogre untouched):", Object.keys(M.applyClick(list, call, "gmAll")).length, "of", list.length);
-const moved = list.map(c => (c.id === "thg" ? { ...c, set: { side: "fourth" } } : c));
-console.log("a Fourth side appears:", M.gmModel(moved, call).sides.map(s => `${s.name} (${s.tag})`).join(" | "));
+console.log("to a Fourth side:", JSON.stringify(M.applyClick([list[3]], call, "side", "fourth")), "| Goes last:", JSON.stringify(M.applyClick([list[3]], call, "last")));
 console.log("Boons can't go under the GM's own (an effect's stay):", JSON.stringify(M.applyClick([{ ...list[0], set: {} }], call, "boons-")));
 
 console.log("--- the roll's pieces (performCheck)");
-const both = { ...list[0], set: { fav: true, doom: true } };
-console.log("Favored and Doomed:", JSON.stringify(M.rollOf(both, call)), "| the row says:", M.rowView([both], call).both);
+console.log("Favored and Doomed:", JSON.stringify(M.rollOf({ ...list[0], set: { fav: true, doom: true } }, call)));
 console.log("Exhausted 1 and an effect's Boon with the GM's:", JSON.stringify(M.rollOf({ ...list[3], fx: { ...fx0, exh: 1, boons: 1 }, set: { boons: 1 } }, call)));
-console.log("an effect's Favored lights the toggle (locked):", JSON.stringify((({ fav, favFx, favBy }) => ({ fav, favFx, favBy }))(M.rowView([{ ...list[3], fx: { ...fx0, fav: true, favBy: ["Bless"] } }], call))));
 console.log("the Wisp rolls Mind:", JSON.stringify(M.rollOf(list.find(c => c.id === "wsp"), call)));
-console.log("the header changes: rows without their own follow it:", M.attrOf(list[0], { attr: "body" }), "| the Wisp keeps Mind:", M.attrOf(list.find(c => c.id === "wsp"), { attr: "body" }));
+console.log("the Check for everyone changes: a creature without its own follows it:", M.attrOf(list[0], { attr: "body" }), "| the Wisp keeps Mind:", M.attrOf(list.find(c => c.id === "wsp"), { attr: "body" }));
 
 console.log("--- Goes last: no roll, after everyone, by the tie rule");
 const lasts = [mk({ id: "a", mods: { instinct: 1 }, disp: -1 }), mk({ id: "b", mods: { instinct: 3 }, disp: -1 }), mk({ id: "c", mods: { instinct: 1 }, disp: 1 })];
-console.log(M.lastOrder(lasts, call).map(x => x.id).join(" > "), "| not in the GM's roll:", !M.gmModel(list, call).rollIds.includes("grd"));
-
-console.log("--- the players' window (Krysta)");
-const pm = M.playerModel(big().map(c => ({ ...c, mine: c.id === "pal" })), call, "Krysta");
-console.log(pm.sub);
-for (const y of pm.yours) console.log(`YOUR ROLL: ${y.name} | ${y.check} | ${[...y.gmChips, ...y.fxChips].join(", ")} | ${y.canRoll ? "Roll" : y.gmRolls ? "The GM rolls for you" : "-"} | ${y.note}`);
-console.log("Heroes:", pm.heroes.map(h => `${h.name} (${h.status})`).join(", "));
-for (const s of pm.others) console.log(`${s.name}:`, s.hold ? "Shown when combat starts" : s.items.map(i => `${i.name} (${i.status})`).join(", "));
-const pm2 = M.playerModel(big(), call, "Krysta", { npcMode: "afterStart", started: false }), pm3 = M.playerModel(big(), call, "Krysta", { npcMode: "afterStart", started: true });
-console.log("NPCs until combat starts:", pm2.others.map(s => `${s.name}: ${s.hold ? "Shown when combat starts" : s.items.length}`).join(" | "), "| after:", pm3.others.map(s => `${s.name}: ${s.items.length} lines`).join(" | "));
-console.log("no number for NPCs, the hidden Shade never listed:", !JSON.stringify(pm.others).includes("15"), !JSON.stringify(pm).includes("Lurking"));
-const gmSet = M.playerModel(big().map(c => (c.id === "pal" ? { ...c, mine: true, set: { who: "gm" } } : c)), call, "Krysta");
-console.log("the GM rolls this one:", gmSet.yours[0].gmRolls, gmSet.yours[0].canRoll);
+console.log(M.lastOrder(lasts, call).map(x => x.id).join(" > "), "| not in the GM's roll:", !M.planOf(list, call).ids.includes("grd"));
 
 console.log("--- the HTML (pure)");
-const gh = V.gmHtml(M.gmModel(list, call, { open: { "hostile|GOB": true } }));
-console.log("header Check buttons:", (gh.match(/data-act="call"/g) ?? []).length, "| Instinct pressed:", /data-v="instinct" aria-pressed="true"/.test(gh), "| GM rolls all:", gh.includes('data-act="gmAll"'), "| column labels:", gh.includes("<span>Who rolls</span><span>Check</span><span>Roll</span><span>Boons</span><span>Banes</span>"));
-console.log("the stack button and 6 member rows:", gh.includes("×6 ▴ hide each"), (gh.match(/iw-row [a-z]+ member/g) ?? []).length, "| ⇄ and ⤓ buttons:", (gh.match(/data-act="move"/g) ?? []).length, (gh.match(/data-act="last"/g) ?? []).length);
-console.log("the orange row (Paladin: 1 Boon) and the overridden Check border:", gh.includes('class="iw-row changed"'), gh.includes("iw-check over"), "| Reroll on the Ogre:", gh.includes('data-act="reroll"'), "| Roll is the only iw-go:", (gh.match(/class="iw-go"/g) ?? []).length);
-console.log("no old pieces (This roll, Same, Rolls/Skips):", !/This roll|>Same<|Skips/.test(gh), "| footer hint:", gh.includes("Enter rolls · Esc cancels"));
-const ph = V.playerHtml(pm);
-console.log("player window: Roll button, the GM's chip, the tracker line:", ph.includes('data-act="proll" data-id="pal"'), ph.includes("1 Boon · from the GM"), ph.includes("The order appears in the Combat Tracker."), "| no setting controls:", !/data-act="(fav|doom|attr|boons\+|who)"/.test(ph));
-console.log("text:", strip(ph).slice(0, 260));
+const gh = V.gmHtml(list, call, {});
+const acts = h => { const out = {}; for (const [, a] of h.matchAll(/data-act="([^"]+)"/g)) out[a] = (out[a] ?? 0) + 1; return JSON.stringify(out); };
+console.log("closed:", acts(gh));
+console.log("a creature open:", acts(V.gmHtml(list, call, { sel: "thg", scope: "one" })));
+console.log("Instinct pressed:", /data-act="call"[^>]*data-v="instinct"[^>]*aria-pressed="true"|data-v="instinct" aria-pressed="true"/.test(gh), "| Roll is the only iw-go:", (gh.match(/iw-go/g) ?? []).length, "| no settings until a row is open:", !gh.includes("ix-set"));
+const mine = named(minions(big())).map(c => ({ ...c, mine: c.id === "pal" }));
+const ph = V.playerHtml(mine, call, {}, {}), open = V.playerHtml(mine, call, {}, { foes: true });
+console.log("player:", strip(ph)); console.log("player, who is in sight:", strip(open).slice(strip(ph).length - 60));
+console.log("the player's buttons:", acts(ph), "| never an enemy's number, that it rolled, or the hidden Shade:", !/\b15\b|Lurking/.test(open), !/Ogre Chieftain rolled/i.test(strip(open)));
+console.log("NPCs hidden until combat starts:", strip(V.playerHtml(mine, call, { npcMode: "afterStart", started: false }, { foes: true })).includes("Ogre"), "| after:", strip(V.playerHtml(mine, call, { npcMode: "afterStart", started: true }, { foes: true })).includes("Ogre"));
+console.log("the GM rolls this one:", !V.playerHtml(mine.map(c => (c.id === "pal" ? { ...c, set: { who: "gm" } } : c)), call, {}, {}).includes('data-act="proll"'));
+
+console.log("--- on the map: the free area, the arrow's place");
+globalThis.Hooks ??= { on() {}, once() {}, off() {} };
+const IMAP = await import(ROOTURL + "module/initmap.mjs");
+const win = { l: 120, t: 70, r: 520, b: 600 }, side = { l: 1200, t: 0, r: 1500, b: 900 }, f = IMAP.freeArea(1500, 900, [win, side]), rnd = o => JSON.stringify(o, (k, v) => (typeof v === "number" ? Math.round(v) : v));
+console.log("beside the window and the sidebar:", rnd(f), "| off the screen, under the window, seen:", ["-5,40", "300,300", "800,400"].map(p => { const [x, y] = p.split(",").map(Number); return IMAP.hiddenAt({ x, y }, 1500, 900, [win, side]) || "seen"; }).join(", "));
+console.log("the arrow stays inside the free area:", rnd(IMAP.edgeSpot({ x: 2400, y: 1500 }, f)), rnd(IMAP.edgeSpot({ x: 860, y: -300 }, f)), "| touching tokens have no line:", IMAP.between({ x: 0, y: 0, r: 35 }, { x: 70, y: 0, r: 35 }), "| the line:", rnd(IMAP.between({ x: 0, y: 0, r: 35 }, { x: 200, y: 0, r: 35 })));
 
 console.log("--- wiring");
 const cb = src("module/combat.mjs"), iw = src("module/initwindow.mjs"), sj = JSON.parse(src("system.json"));

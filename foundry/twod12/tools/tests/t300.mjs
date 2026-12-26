@@ -1,6 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t300.mjs)
-// v0.0.489: Redesigned Initiative Squads (visual Squad Cards, + Squad / + Add popovers, multi-select bulk bar,
-// Auto-Squad Minions / Ungroup All, drag-and-drop), conditional Bloodied/Strained chat card lines,
+// v0.0.489: Initiative Squads (since v0.1.12 the short list: Auto-Squad by distance, Swap, Ungroup All), conditional Bloodied/Strained chat card lines,
 // polyhedral SVG dice shapes (d4-d12), and Encounter Log fixes (ccUndo damage voiding, off-turn actor prefix,
 // Reaction dedup, cleanEffectName, HP Bar header).
 import fs from "node:fs";
@@ -34,38 +33,20 @@ const enc = () => [
   ...[1, 2, 3, 4].map(i => mk({ id: `g${i}`, name: `Goblin Sneak ${i}`, base: "Goblin Sneak", role: "minion", minion: "G|Goblin Sneak", actorId: "G" }))
 ];
 
-const list0 = enc();
-const m0 = IM.gmModel(list0, call);
-const enemies0 = m0.sides.find(s => s.key === "hostile");
-const sqRows0 = enemies0.rows.filter(r => r.isSquad);
-console.log("1. Auto-squad 4 Minions:", sqRows0.map(r => `${r.name}(×${r.sqMembers.length})`).join(" + "), "| rollN:", m0.rollN, "| rollLabel:", m0.rollLabel);
-
-// Join Orc Warrior + g2 (from Squad 2) into Squad 1 -> 4 members (mixed + non-Minion + >3 warnings) and g4 dissolves to solo!
-const applySets = (xs, upd) => xs.map(c => (upd[c.id] ? { ...c, set: upd[c.id] } : c));
-const sq2Ids = sqRows0[1].ids;
-const listMixed = applySets(list0, IM.squadJoin(list0, ["ow", sq2Ids[0]], sqRows0[0].sqKey));
-const mMixed = IM.gmModel(listMixed, call);
-const sqMixed = mMixed.sides.find(s => s.key === "hostile").rows.find(r => r.isSquad);
-console.log("2. Mixed/over-cap squad:", sqMixed.name, "| warns:", sqMixed.sqWarns.join(", "), "| leftover dissolved to solo:", !IM.resolveSquads(listMixed).ofId.has(sq2Ids[1]));
-
-// Remove a member from a 2-member squad -> both become solo; squadGroupsForRoll respects solo
-const listRem = applySets(list0, IM.squadRemove(list0, [sqRows0[0].ids[0]]));
-const rollGroupsRem = IM.squadGroupsForRoll(listRem);
-console.log("3. Remove Sq1 member dissolves Sq1:", Object.keys(rollGroupsRem).length === 1 && !rollGroupsRem[sqRows0[0].ids[0]] && rollGroupsRem[sq2Ids[0]]?.join(",") === sq2Ids.join(","));
-
-// Ungroup all -> 0 squads, rollN = 6; then Auto-Squad using Foundry deep-merge ({ ...old, ...upd }) -> back to 2 squads, rollN = 4
-const mergeSets = (xs, upd) => xs.map(c => (upd[c.id] ? { ...c, set: { ...(c.set ?? {}), ...upd[c.id] } } : c));
-const listSolo = mergeSets(list0, IM.squadUngroupSide(list0, "hostile"));
-const listAuto = mergeSets(listSolo, IM.squadAutoMinions(listSolo, "hostile"));
-console.log("4. Ungroup & Auto-Squad (deep-merge):", IM.gmModel(listSolo, call).rollN, "->", IM.gmModel(listAuto, call).rollN, "| sqId cleared:", listAuto.find(c => c.id === "g1").set.sqId === "");
-
-// Custom squad via checkboxes + Squad Card HTML check + has-pop + goesLast excluded from squad controls
-const listCustom = applySets(listSolo, IM.squadCreate(listSolo, ["oc", "ow"]));
-const listWithLast = listCustom.map(c => (c.id === "g4" ? { ...c, set: { ...(c.set ?? {}), last: true } } : c));
-const mPop = IM.gmModel(listWithLast, call, { open: { "hostile|G": true }, sel: { g1: true, g2: true }, pop: `solo:g1` });
-const htmlPop = IV.gmHtml(mPop);
-const g4Row = mPop.sides.find(s => s.key === "hostile").rows.find(r => r.id === "g4");
-console.log("5. Squad HTML pieces:", htmlPop.includes("iw-sqbox") && htmlPop.includes("iw-mpill") && htmlPop.includes("Group Selected (2)") && !htmlPop.includes("iw-bulkbar") && htmlPop.includes('role="checkbox"') && htmlPop.includes("iw-pop") && !htmlPop.includes("iw-body has-pop") && !g4Row.canSquad);
+const at = (xs, ps) => xs.map(c => ({ ...c, x: ps[c.id]?.[0] ?? null, y: ps[c.id]?.[1] ?? null, size: 1 }));
+const merge = (xs, upd) => xs.map(c => (upd[c.id] ? { ...c, set: { ...c.set, ...upd[c.id] } } : c));
+const sqs = xs => IM.squadsOf(xs).map(ms => ms.map(m => m.id).join("+")).join(" ") || "none";
+const list0 = at(enc(), { g1: [0, 0], g2: [9, 0], g3: [1, 0], g4: [9, 1] });
+const auto = merge(list0, IM.squadUpdates(list0, IM.autoSquads(list0)));
+console.log("1. Auto-Squad pairs the nearest Minions:", sqs(auto), "| the GM's rolls:", IM.planOf(list0.map(c => ({ ...c, set: { sqId: "solo" } })), call).n, "->", IM.planOf(auto, call).n);
+const swap = merge(auto, IM.squadUpdates(auto, [["g3", "g1"], ["g2", "g4"]]));
+console.log("2. Swap: the order kept to the roll:", sqs(swap), "|", JSON.stringify(IM.squadGroupsForRoll(swap)));
+const mixed = merge(auto, IM.squadUpdates(auto, [["g1", "g3", "g2", "ow"]]));
+console.log("3. Mixed and over the cap:", sqs(mixed), "| warns:", IM.warnsOf(IM.squadsOf(mixed)[0]).join(" "));
+const solo = merge(auto, IM.squadUpdates(auto, []));
+console.log("4. Ungroup All:", sqs(solo), "| a new Minion doesn't pull them back:", sqs([...solo, { ...list0[3], id: "g9", set: { sqId: "solo" } }]));
+const html = IV.gmHtml(auto.map(c => ({ ...c, root: c.base ?? c.name, num: /\d$/.exec(c.name)?.[0] ?? "" })), call, { sel: "g1", scope: "one" });
+console.log("5. A squad's settings:", ["swap", "add", "ungroup", "sqRemove", "scope"].map(a => `${a} ${(html.match(new RegExp(`data-act="${a}"`, "g")) ?? []).length}`).join(", "), "| no drag, no popovers:", !/draggable|iw-pop|iw-mpill/.test(html));
 
 // 2. Conditional Bloodied / Strained on chat damage cards
 const baseAtk = {
@@ -121,5 +102,5 @@ const css = fs.readFileSync(ROOT + "styles/theme.css", "utf8");
 const defined = new Set([...css.matchAll(/(--s-[a-z0-9-]+)\s*:/g)].map(m => m[1]));
 const undef = [...new Set([...css.matchAll(/var\((--s-[a-z0-9-]+)\)/g)].map(m => m[1]))].filter(u => !defined.has(u));
 console.log("12. CSS health:", `undef=${undef.length}`,
-  "| squadCss=" + (css.includes(".iw-sqbox") && css.includes(".iw-pop") && css.includes(".iw-sec { overflow: visible")),
+  "| the old rows are gone=" + !/\.iw-(sqbox|pop|row|cr|stackbtn)\b/.test(css),
   "| diceCss=" + css.includes(":is(.cc-die, .cc-ddie) :is(polygon, rect)"));
