@@ -256,7 +256,7 @@ ending("ends: they roll", "theyRoll", async (s, n) => { const a = acts(s, n), ou
 
 /* ---- the sweep */
 /** What a check says of a term: "" (accepted), "never" (its reader can't meet it), "point" (not a term of this reading point), "whole" (the rule itself). */
-const verdict = (c, t) => { const l = c.issues([...c.base0, t]).filter(x => !x.startsWith("warning")); return !l.length ? "" : l.some(x => /can't be read|isn't a/.test(x)) ? "point" : l.some(x => /(is never known|never holds|never does|is known only)/.test(x)) ? "never" : "whole"; };
+const verdict = (c, t) => { const l = c.issues([...c.base0, t]).filter(x => !x.startsWith("warning")); return !l.length ? "" : l.some(x => /can't be read|isn't an? /.test(x)) ? "point" : l.some(x => /(is never known|never holds|never does|is known only)/.test(x)) ? "never" : "whole"; };
 /** The pairs that are accepted and never met, with why the check says nothing. */
 const LEFT = { 'changesAction: toll: {"not":{"atMost":["action:ap",2]}}': "the number, not the fact: an Advance costs 1 AP and a Charge 2" };
 /** A refused `not` that holds only because nobody told the reader: it would hold against the very thing it leaves out ("not from a Spell", from one). */

@@ -10,7 +10,7 @@ import { bbAmount, bbTag, BB_NAMES } from "./calc.mjs";   // v0.0.780: the name 
 import { SUBS as SUB_INK } from "./chatcards.mjs";
 import { SENSE_NEEDS } from "./senseneeds.mjs";
 import { resolve, diceText, valuesOf, formulaWords, numberWords, formulaIssue, diceIssue, cantRead, AREA_NAMES } from "./formula.mjs";
-import { toSlug, slugOf, FactSet, testWhen, causeOf, parseFact, slugTable, slugLabel, termWords as factWords, whyWords, termIssues, whenNames, termSubjects, distanceW, HOST_SUBJECTS } from "./facts.mjs";
+import { toSlug, slugOf, FactSet, testWhen, causeOf, parseFact, slugTable, slugLabel, termWords as factWords, whyWords, unlessLast, termIssues, whenNames, termSubjects, distanceW, HOST_SUBJECTS } from "./facts.mjs";
 
 const T = () => TWOD12;
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.trunc(Number(n)) || 0));
@@ -750,7 +750,7 @@ function momentTerms(r) {
   // v0.0.879 (E10, Borrowed Pace): "When its origin gains Prone or Hindered" (target:is:origin and the applied:condition terms)
   if (m === "effectGain" && w.includes("target:is:origin")) {
     const conds = [];
-    for (const t of w) { const l = t?.or ? t.or : [t]; if (l.length && l.every(x => famOf(x) === "applied:condition")) { conds.push(...l.map(x => slugLabel("condition", valOf(x)))); out.used.add(t); } }
+    for (const t of w) { const l = listOf(t); if (l.length && l.every(x => famOf(x) === "applied:condition")) { conds.push(...l.map(x => slugLabel("condition", valOf(x)))); out.used.add(t); } }
     out.used.add("target:is:origin");
     out.said = `When its origin gains ${conds.length ? orJoin(conds) : "an Effect"}`; out.label = `Origin gains ${conds.length ? conds.join("/") : "an Effect"}`;
     return out;
@@ -907,7 +907,7 @@ function headAndPayload(head, p, one = false) {   // v0.0.791: one: the head is 
 const nowClauses = (terms, nmz, r = null, ctx = {}) => {
   const changed = r?.moment === "stateChange", resist = ["resistance", "weakness", "immunity"].includes(r?.stat), late = { resist, changed, dealt: changed || resist || r?.moment === "damage", mine: resist || r?.stat === "sizeRank" };
   const l = [...terms.map(t => factWords(t, false, nmz, resist ? late : null)), ...(ctx.left ?? []).map(t => factWords(t, false, nmz, late))].filter(Boolean);
-  return l.length ? `, ${andJoin(l)}` : "";
+  return l.length ? `, ${andJoin(unlessLast(l))}` : "";
 };
 const isTargetIs = (t, role) => t === `target:is:${role}`;
 /** A `rolls` rule from its terms. */

@@ -26,7 +26,7 @@ The area
 Inside the area
  for enemies: Difficult Terrain row: difficultTerrain, affects: enemies 
    allies: Heals, 1d4 + x a turn row: heals, affects: allies 
- if from a [Spell] Action cause:trait:spell 
+ if given by a [Spell] Action cause:trait:spell 
    *Off* "amount": "1d4 + x" can't be read (not a damage formula)
  for enemies: Gives an Effect, (none dropped) row: givesEffect, affects: enemies 
    *Not as written* "row": "dificultTerrain" isn't a value here (it is read as "givesEffect")

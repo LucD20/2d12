@@ -190,7 +190,7 @@ fam("action", "trait", { values: "trait", points: ["R1", "R2", "U1", "U2"], mark
 fam("action", "path", { values: "path", points: ["R1", "R2", "U1", "U2"], marks: "S", words: W(v => `with a ${slugLabel("path", v)} spell`, v => `, not ${slugLabel("path", v)}`) });
 fam("action", "school", { values: "school", points: ["R1", "R2", "U1", "U2"], marks: "S", words: W(v => `with ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("school", v)} spell`, v => `, not ${slugLabel("school", v)}`) });
 fam("action", "name", { values: "open", points: ["R1", "R2", "U1", "U2"], marks: "S W", words: W(v => `their ${slugLabel("name", v)}`, v => `any Action but ${slugLabel("name", v)}`) });
-fam("action", "ap", { type: "number", points: ["R1", "R2", "U1", "U2"], marks: "W", words: W((op, n) => (op === "equals" ? `its ${n} AP Version` : `of ${cmpW(op, n, " AP")}`), (op, n) => (op === "equals" ? `not its ${n} AP Version` : `of ${cmpW(op, n, " AP", false)}`)) });
+fam("action", "ap", { type: "number", points: ["R1", "R2", "U1", "U2"], marks: "W", words: W((op, n) => `of ${cmpW(op, n, " AP")}`, (op, n) => (op === "equals" ? `not of ${n} AP` : `of ${cmpW(op, n, " AP", false)}`)) });
 fam("action", "paid", { type: "number", points: ["U2"], marks: "S", words: W((op, n) => `that costs ${cmpW(op, n, " AP")}`, (op, n) => (op === "equals" ? `that doesn't cost ${n} AP` : `that costs ${cmpW(op, n, " AP", false)}`)) });
 fam("action", "frequency", { values: "frequency", points: ["U1", "U2"], marks: "S R", words: W(v => `${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("frequency", v)} Action`, v => `not ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("frequency", v)} Action`) });
 fam("action", "reaction", { points: ["U1", "U2"], marks: "S R", words: W(() => "a Reaction", () => "that isn't a Reaction") });
@@ -231,13 +231,13 @@ fam("action", "chosen", { values: "closed", closed: ["host"], points: ["R1", "R2
 fam("weapon", "is", { values: "closed", closed: ["host"], points: ["R1", "R2", "U1", "U2"], marks: "S W", words: W(() => "with this weapon", () => "not with this weapon") });
 fam("damage", "pool", { values: "pool", points: ["D", "C"], marks: "E R", words: W(v => `that deals ${slugLabel("pool", v)} damage`, v => `that deals no ${slugLabel("pool", v)} damage`) });
 fam("damage", "subtype", { values: "subtype", points: ["D", "C"], marks: "W E", words: W(v => `that deals ${slugLabel("subtype", v)} damage`, v => `that deals no ${slugLabel("subtype", v)} damage`) });
-fam("cause", "ap", { type: "number", marks: "S", words: W((op, n) => (op === "equals" ? `from the ${n} AP Version` : `from a Version of ${n} AP or ${op === "atLeast" ? "more" : "less"}`), (op, n) => (op === "equals" ? `not from the ${n} AP Version` : `unless from a Version of ${n} AP or ${op === "atLeast" ? "more" : "less"}`)) });
+fam("cause", "ap", { type: "number", marks: "S", words: W((op, n) => (op === "equals" ? `from the ${n} AP Version` : `from a Version of ${n} AP or ${op === "atLeast" ? "more" : "less"}`), (op, n) => (op === "equals" ? `not from the ${n} AP Version` : `from a Version of ${cmpW(op, n, " AP", false)}`)) });
 // v0.0.957 (Lucas: "Build Hindered X"): the Effect was put on with a value (Hindered 2) or without one (Hindered), for one whose value can be left out
 fam("cause", "valued", { marks: "S", words: W(() => "while it has a value", () => "while it has no value") });
-fam("cause", "tier", { type: "number", marks: "E", words: W((op, n) => `from a ${tierW(op, n)}`, (op, n) => `not from a ${tierW(op, n)}`) });
-fam("cause", "trait", { values: "trait", marks: "E", words: W(v => `from a [${slugLabel("trait", v)}] Action`, v => `not from a [${slugLabel("trait", v)}] Action`) });
-fam("cause", "path", { values: "path", marks: "E", words: W(v => `from a ${slugLabel("path", v)} spell`, v => `not from a ${slugLabel("path", v)} spell`) });
-fam("cause", "school", { values: "school", marks: "E", words: W(v => `from ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("school", v)} spell`, v => `not from ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("school", v)} spell`) });
+fam("cause", "tier", { type: "number", marks: "E", words: W((op, n) => `given on a ${tierW(op, n)}`, (op, n) => `not given on a ${tierW(op, n)}`) });   // v0.1.FX: "given": the roll that put the Effect on, never the damage's (source:, "from")
+fam("cause", "trait", { values: "trait", marks: "E", words: W(v => `given by ${a(slugLabel("trait", v))} [${slugLabel("trait", v)}] Action`, v => `not given by ${a(slugLabel("trait", v))} [${slugLabel("trait", v)}] Action`) });
+fam("cause", "path", { values: "path", marks: "E", words: W(v => `given by ${a(slugLabel("path", v))} ${slugLabel("path", v)} spell`, v => `not given by ${a(slugLabel("path", v))} ${slugLabel("path", v)} spell`) });
+fam("cause", "school", { values: "school", marks: "E", words: W(v => `given by ${a(slugLabel("school", v))} ${slugLabel("school", v)} spell`, v => `not given by ${a(slugLabel("school", v))} ${slugLabel("school", v)} spell`) });
 /*
  * v0.0.752 (stage 6, final-spec 2.10: each family declared once beside its words): the editor's slot (a part of the sentence: which Action, the
  * roll, the weapon, against whom, the damage, while they..., its origin, what gave it), the words its "+ Add › Only when…" line says, and its
@@ -282,7 +282,7 @@ const LATE = {
   "action:trait": (yes, v) => withW(yes, `${a(slugLabel("trait", v))} [${slugLabel("trait", v)}] Action`), "action:name": (yes, v) => withW(yes, `their ${slugLabel("name", v)}`),
   "action:path": (yes, v) => withW(yes, `${a(slugLabel("path", v))} ${slugLabel("path", v)} spell`), "action:school": (yes, v) => withW(yes, `${a(slugLabel("school", v))} ${slugLabel("school", v)} spell`),
   "action:frequency": (yes, v) => withW(yes, `${a(slugLabel("frequency", v))} ${slugLabel("frequency", v)} Action`), "action:reaction": yes => withW(yes, "a Reaction"),
-  "action:ap": (yes, op, n) => (op === "equals" ? withW(yes, `an Action's ${n} AP Version`) : `with an Action of ${cmpW(op, n, " AP", yes)}`), "action:paid": (yes, op, n) => `with an Action ${REGISTRY.get("action:paid").words[yes ? "clause" : "not"](op, n)}`,
+  "action:ap": (yes, op, n) => (op === "equals" ? withW(yes, `an Action of ${n} AP`) : `with an Action of ${cmpW(op, n, " AP", yes)}`), "action:paid": (yes, op, n) => `with an Action ${REGISTRY.get("action:paid").words[yes ? "clause" : "not"](op, n)}`,
   "roll:save": yes => `${yes ? "" : "not "}on a Save`, "roll:check": yes => `${yes ? "" : "not "}on a Check`,
   "roll:attribute": (yes, v) => `${yes ? "" : "not "}on ${a(slugLabel("attribute", v))} ${slugLabel("attribute", v)} roll`, "roll:skill": (yes, v) => `${yes ? "" : "not "}on ${a(slugLabel("skill", v))} ${slugLabel("skill", v)} Check`,
   "source:trait": (yes, v, n, l) => `${yes ? "" : "not "}${l.dealt ? "from" : "against"} [${slugLabel("trait", v)}] Actions`,
@@ -585,7 +585,7 @@ export function termWords(t, neg = false, names = null, late = null) {
   }
   if (!t || typeof t !== "object" || t.invalid !== undefined) return "a term that can't be read";
   if (t.not !== undefined) return termWords(t.not, !neg, names, late);
-  const j = (l, w) => (l.length < 2 ? l[0] ?? "" : `${l.slice(0, -1).join(", ")} ${w} ${l.at(-1)}`);
+  const j = (l, w) => joinW(unlessLast(l), w);
   if (Array.isArray(t.or)) return neg ? j(t.or.map(x => termWords(x, true, names, late)), "and") : j(t.or.map(x => termWords(x, false, names, late)), "or");
   if (Array.isArray(t.and)) return neg ? j(t.and.map(x => termWords(x, true, names, late)), "or") : j(t.and.map(x => termWords(x, false, names, late)), "and");
   for (const op of NUM_OPS) if (Array.isArray(t[op])) {
@@ -596,6 +596,11 @@ export function termWords(t, neg = false, names = null, late = null) {
   }
   return "";
 }
+const joinW = (l, w) => (l.length < 2 ? l[0] ?? "" : `${l.slice(0, -1).join(", ")} ${w} ${l.at(-1)}`);
+/** v0.1.FX: the clauses that begin with "unless" come last: "unless A and while B" reads as if "unless" covered both. */
+export const unlessLast = l => [...l].sort((x, y) => /^unless /.test(x) - /^unless /.test(y));
+/** v0.1.FX: why a fact doesn't hold, where its `not` begins with "unless" (without it, the words said the opposite). */
+const WHY_NOT = { "action:targets": (v, names) => `its targets don't include ${roleW(v, names)}`, "action:with-release": () => "no release went into it" };
 /**
  * v0.0.749 (stage 4): why a term doesn't hold, as an n/a chip or an "off" says it ("they aren't Bloodied", "they don't see Nari"): a fact that fails
  * is its not without "while"; a not whose fact holds is that fact ("its targets include Nari"); a number below its mark says so.
@@ -604,7 +609,9 @@ export function whyWords(t, names = null) {
   const bare = s => String(s).replace(/^(while|unless|once|after) /, "").replace(/^whose /, "its ");
   if (t && typeof t === "object" && t.not !== undefined) return bare(termWords(t.not, false, names));
   if (t && typeof t === "object") for (const op of NUM_OPS) if (Array.isArray(t[op]) && t[op][0] === "self:escalation") return `their Escalation is ${op === "atLeast" ? "under" : op === "atMost" ? "over" : "not"} ${numberWords(t[op][1])}`;
-  if (t && typeof t === "object" && Array.isArray(t.or)) return bare(termWords(t, true, names)).replace(/ and (while|unless) /g, " and ");
+  const f = typeof t === "string" ? parseFact(t) : null, no = WHY_NOT[f?.family?.key];
+  if (no) return no(f.value, names);
+  if (Array.isArray(t?.or) || Array.isArray(t?.and)) return joinW((t.or ?? t.and).map(x => whyWords(x, names)), t.or ? "and" : "or");   // each one's own reason
   return bare(termWords(t, true, names));
 }
 /**

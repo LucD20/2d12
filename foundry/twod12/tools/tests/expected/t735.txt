@@ -5,7 +5,7 @@ target:distance atMost 2: within 2 squares | not: farther than 2 squares
 target:distance equals 2: exactly 2 squares away | not: not exactly 2 squares away
 action:ap atLeast 2: of 2 AP or more | not: of less than 2 AP
 action:ap atMost 2: of 2 AP or less | not: of more than 2 AP
-action:ap equals 2: its 2 AP Version | not: not its 2 AP Version
+action:ap equals 2: of 2 AP | not: not of 2 AP
 action:paid atLeast 2: that costs 2 AP or more | not: that costs less than 2 AP
 action:paid atMost 2: that costs 2 AP or less | not: that costs more than 2 AP
 action:paid equals 2: that costs 2 AP | not: that doesn't cost 2 AP
