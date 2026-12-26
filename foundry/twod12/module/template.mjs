@@ -147,18 +147,18 @@ function solidCell(c) {
  * A Line from the user's space toward a square (book: Areas > Line). Its squares are cut at the first square it can't enter (a wall between it and the
  * previous square, or a solid Tile). Returns { cells, passed (tie squares not taken, among the kept ones), hasTie, origin: null, point, line, user }.
  */
-export function lineCompute(user, n, pos, side = "left") {
+export function lineCompute(user, n, pos, side = "left", from = null) {
   if (!user) return null;
   const s = size(), aimC = cellAt(pos), tl = cTL(aimC.i, aimC.j);
   const space = tokenCells(user).map(c => ({ x: c.j, y: c.i })), aim = { x: aimC.j, y: aimC.i };
   const point = { x: aim.x + (pos.x - tl.x) / s, y: aim.y + (pos.y - tl.y) / s };
-  const { start, cells } = lineFromSpace(space, aim, n, side, point);
+  const { start, cells, starts } = lineFromSpace(space, aim, n, side, point, from);
   if (!start) return null;
   const toIJ = c => ({ i: c.y, j: c.x });
   const kept = cutLine(cells, start, (a, b) => wallBlocks(cellCenter(a.y, a.x), cellCenter(b.y, b.x)) || solidCell(toIJ(b)));
   return {
     cells: kept.map(toIJ), passed: kept.filter(c => c.other).map(c => toIJ(c.other)), hasTie: cells.some(c => c.tie), cut: kept.length < cells.length,
-    origin: null, point: cellCenter(start.y, start.x), line: { origin: start, target: aim, value: n, side }, user
+    origin: null, point: cellCenter(start.y, start.x), line: { origin: start, target: aim, value: n, side }, starts, user
   };
 }
 
@@ -195,7 +195,7 @@ export function lineCellsFromFlag(flag, user) {
   if (flag.atPoint) { const tl = cTL(flag.target.y, flag.target.x), s = size(); return lineComputeAt({ i: flag.origin.y, j: flag.origin.x }, flag.value, { x: tl.x + s / 2, y: tl.y + s / 2 }, flag.side)?.cells ?? []; }   // v0.0.878 (E5)
   const tl = cTL(flag.target.y, flag.target.x), s = size();
   const tk = user ?? { document: { x: cTL(flag.origin.y, flag.origin.x).x, y: cTL(flag.origin.y, flag.origin.x).y, width: 1, height: 1 } };
-  return lineCompute(tk, flag.value, { x: tl.x + s / 2, y: tl.y + s / 2 }, flag.side)?.cells ?? [];
+  return lineCompute(tk, flag.value, { x: tl.x + s / 2, y: tl.y + s / 2 }, flag.side, flag.origin)?.cells ?? [];
 }
 
 /**
@@ -310,8 +310,8 @@ export function tokensInEmanation(tokens, n) {
 }
 
 /** The area at a spot (map pixels). known: the creatures it may snap to (the Area height window: those its viewer sees). */
-export function compute(shape, n, pos, { user = null, side = "left", known = knownTo } = {}) {
-  if (shape === "line") return lineCompute(user, n, pos, side);
+export function compute(shape, n, pos, { user = null, side = "left", from = null, known = knownTo } = {}) {
+  if (shape === "line") return lineCompute(user, n, pos, side, from);
   if (shape === "cone") return coneCompute(user, n, pos);
   if (shape === "emanation") {
     const c = cellAt(pos), tk = tokensAt(c).filter(known)[0] ?? null;   // v0.0.931: an unseen creature isn't snapped to (a hint)
@@ -354,7 +354,8 @@ async function place(shape, n, { within = 0, user = null, act = "", you: you0 = 
     // v0.0.878 (E5, book Chapter 3, Line: With a Distance): two clicks: the Point of Origin (a square within the Distance you have Line of Effect to),
     // then the aim from it; at least half of the Line's squares (rounded up) must be within the Distance. Esc goes back to the first click.
     const atPoint = isLine && within > 0 && !!user;
-    let start = null, hover = null;
+    let start = null, hover = null, from = null;   // from (v0.1.5): the square of a larger creature its Line starts at, once chosen
+    const wide = isLine && !atPoint && !!user && tokenCells(user).length > 1;
     // v0.0.931 (Lucas: the live placement, side view A): the Point of Origin's height in squares; Q and E, or the bar's buttons. It starts on the
     // ground; around a creature it is that creature's height, a Line or a Cone is at its user's: neither changes.
     const ground = AP.groundLevel(levelOf(user) ?? null);
@@ -369,13 +370,14 @@ async function place(shape, n, { within = 0, user = null, act = "", you: you0 = 
     const stateNow = () => (current?.cells?.length ? heightState(shape, n, current, { z, user, height, over }) : null);
     const airNow = () => { if (bane === undefined || !spot || !current || current.origin) return false; const st = stateNow(); return !!st && AP.inEmptyAir(st, { ground, creatures: refs, solid: solidBy(st) }); };
     const noAir = () => bane === false && !said && airNow();
-    const comp = pos => { const c = atPoint ? (start ? lineComputeAt(start, n, pos, side, user) : null) : compute(shape, n, pos, { user, side }); return !c || (isCone && !c.cells.length) ? null : { ...c, z: isCone ? AP.zOf(user) : z }; };
+    const comp = pos => { const c = atPoint ? (start ? lineComputeAt(start, n, pos, side, user) : null) : compute(shape, n, pos, { user, side, from }); return !c || (isCone && !c.cells.length) ? null : { ...c, z: isCone ? AP.zOf(user) : z }; };
     const bar = document.createElement("div");
     bar.className = "twod12-linebar twod12-areabar";
     // v0.0.593 (the Situational tab's build, step 6; decisions.md G4 / P20, P12 C; sitframe.mjs areaBarModel): the title (the Action, its shape at the
     // right), the count or Too far on the sentence's line, a Line's Ties as one button that flips, an Emanation's "You too" toggle (around a
     // creature: the book's "the origin decides whether that creature is affected too"; off by default), Place (a click on the map still places it)
     // and Cancel. No apply window after it.
+    const startAt = () => (current?.starts ?? []).findIndex(c => c.x === current.line?.origin?.x && c.y === current.line?.origin?.y);
     const model = (hits = null, far = false) => {
       const od = user?.document?.disposition ?? 1, aff = hits?.affected ?? [];
       const en = aff.filter(t => t.document?.disposition !== 0 && t.document?.disposition !== od).length, al = aff.filter(t => t.document?.disposition === od).length;
@@ -384,7 +386,7 @@ async function place(shape, n, { within = 0, user = null, act = "", you: you0 = 
       const lock = locked(), zNow = fromUser ? AP.zOf(user) : current?.origin ? AP.zOf(current.origin) : z, whose = fromUser ? user : current?.origin;
       const around = isEm && !!current?.origin && !over;   // over heads, under feet: never the creature it is around
       return areaBarModel({ shape, n, within, act, placed: !!current, far, noOrg: !!hits?.noOrg, dist: current ? placementDistance(user, current) : 0, count, cut: !!current?.cut,
-        tie: isLine && !!current?.hasTie, side, around, self: !current?.origin || current.origin.id === user?.id, on: !!current?.origin, you, ...(bane ? { over } : {}), ...(bane !== undefined && spot ? { air: { is: !far && !hits?.noOrg && airNow(), said } } : {}), pays: bane, atPoint, started: !!start,
+        tie: isLine && !!current?.hasTie, ...(wide ? { starts: current?.starts?.length ?? 0, startAt: startAt() } : {}), side, around, self: !current?.origin || current.origin.id === user?.id, on: !!current?.origin, you, ...(bane ? { over } : {}), ...(bane !== undefined && spot ? { air: { is: !far && !hits?.noOrg && airNow(), said } } : {}), pays: bane, atPoint, started: !!start,
         inside: atPoint && current ? current.cells.filter(inReach).length : 0, total: current?.cells?.length ?? 0,
         ht: { text: AP.heightWord(zNow, ground), down: !lock && z > lim.min, up: !lock && z < lim.max, ...(atPoint && bane !== undefined ? { fixed: true } : {}), who: lock && whose ? `${esc(nameOf(whose))}'s` : "" } });
     };
@@ -394,10 +396,12 @@ async function place(shape, n, { within = 0, user = null, act = "", you: you0 = 
     const sideView = AP.sideViewEl(bar);
     const raise = d => { const to = Math.max(lim.min, Math.min(lim.max, z + d)); if (locked() || to === z) return; z = to; reLimit(); if (lastPos) current = comp(lastPos); draw(); };
     const flip = () => { side = side === "left" ? "right" : "left"; if (lastPos) current = comp(lastPos); draw(); };
+    const nextStart = (d = 1) => { const S = current?.starts ?? []; if (S.length < 2) return; from = S[(startAt() + d + S.length) % S.length]; if (lastPos) current = comp(lastPos); draw(); };
     const setOver = v => { if (!bane || v === over) return; over = v; draw(); };
     const toggleYou = () => { if (!isEm || !current?.origin || over) return; you = !you; draw(); };
     const stop = ev => { ev.preventDefault(); ev.stopPropagation(); };
     bar.querySelector(".lb-tie")?.addEventListener("click", ev => { stop(ev); if (current?.hasTie) flip(); });
+    bar.querySelector(".lb-start")?.addEventListener("click", ev => { stop(ev); nextStart(); });
     bar.querySelector(".lb-you:not(.lb-air)")?.addEventListener("click", ev => { stop(ev); toggleYou(); });
     for (const b of bar.querySelectorAll(".lb-ov")) b.addEventListener("click", ev => { stop(ev); setOver(Number(b.dataset.over)); });
     bar.querySelector(".lb-air")?.addEventListener("click", ev => { stop(ev); said = !said; draw(); });
@@ -516,7 +520,7 @@ async function place(shape, n, { within = 0, user = null, act = "", you: you0 = 
       if ((isLine || isEm) && ev.key === "Tab") { ev.preventDefault(); ev.stopImmediatePropagation(); if (isLine) { if (current?.hasTie) flip(); } else toggleYou(); }   // before Foundry's own Tab
       // v0.0.931: Q lowers and E raises the Point of Origin (not while typing, nor with Shift: End turn and Evade)
       const el = ev.target, k = String(ev.key ?? "").toLowerCase();
-      if ((k === "q" || k === "e") && !ev.shiftKey && !ev.ctrlKey && !ev.altKey && !ev.metaKey && !/^(input|textarea|select)$/i.test(el?.tagName ?? "") && !el?.isContentEditable) { ev.preventDefault(); ev.stopImmediatePropagation(); raise(k === "e" ? 1 : -1); }
+      if ((k === "q" || k === "e") && !ev.shiftKey && !ev.ctrlKey && !ev.altKey && !ev.metaKey && !/^(input|textarea|select)$/i.test(el?.tagName ?? "") && !el?.isContentEditable) { ev.preventDefault(); ev.stopImmediatePropagation(); if (wide) nextStart(k === "e" ? 1 : -1); else raise(k === "e" ? 1 : -1); }   // v0.1.5: a larger creature's Line has no height to raise: its start
       if (bane && plainKey(ev, "r")) { ev.preventDefault(); ev.stopImmediatePropagation(); setOver(nextOver(over)); }
     };
     canvas.stage.on("pointermove", move);

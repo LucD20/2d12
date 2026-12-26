@@ -2103,7 +2103,9 @@ export async function useAction(actor, item, opts = {}) {
     // that deals no damage applies now, to each creature that got that Tier (a damaging Tier's conditions wait for its damage to land: ccdamage.mjs)
     const { tierConditionChips, tierEffectChips } = await import("./inline.mjs");
     // v0.0.683 (Feint's Boon an Effect item, Lucas): an Effect written in a no-damage Tier applies the same way (@Effect[...|who:targets])
-    const tierConds = t => { if (ridesOn(t)) return []; const x = expandAsText(version[`x${t}`], item.system.versions, version, t); return [...tierConditionChips(x), ...tierEffectChips(x)]; };
+    // v0.1.5 (Quick Shots: "Effect: The target is Hindered (EoT)"): the Effect line of an Action that rolls gives its conditions on every Tier
+    const lineChips = tierConditionChips(version.effects);
+    const tierConds = t => { if (ridesOn(t)) return []; const x = expandAsText(version[`x${t}`], item.system.versions, version, t); return [...tierConditionChips(x), ...tierEffectChips(x), ...lineChips]; };
     const giveConds = async (t, uuids, crit) => {
       const chips = t >= 1 ? [...tierConds(t)] : [];
       // the core rework batch 2: a Critical on a Tier with no damage (Shove's Prone, Trip's 1 AP [V] 1d6! Bl): its row is asked here (optional); its
@@ -2589,7 +2591,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     // v0.0.418 (Lucas, playtest 5, G1-G3): the conditions written in the Tier's text are applied when its damage lands (a rule of the system,
     // read from the card's text, so a homebrew card gets it too): the chips, kept for the damage card (ccdamage.mjs applyRow)
     // v0.0.880 (Lucas, Boss Punch: "It didn't apply automatically"): a damaging Tier's @Effect chips land with its damage too, aimed at that target
-    const conds = [...(await import("./inline.mjs")).tierConditionChips(xt), ...(await import("./inline.mjs")).tierEffectChips(xt), ...critRow.conds];   // v0.0.421: not one written after a movement; the core rework: a Critical row's
+    const conds = [...(await import("./inline.mjs")).tierConditionChips(xt), ...(await import("./inline.mjs")).tierConditionChips(version.effects), ...(await import("./inline.mjs")).tierEffectChips(xt), ...critRow.conds];   // v0.0.421: not one written after a movement; the core rework: a Critical row's
     // v0.0.440 (Seizing Cut): a forced movement in the Tier runs when its damage lands, then the conditions written after it (ccdamage.mjs)
     const move = (await import("./inline.mjs")).tierMoveThen(xt) ? String(xt) : "";
     // v0.0.864 (E6, Frays of Sleep): the damage made lower by the user's own Effects (each rolled once, never below 0)

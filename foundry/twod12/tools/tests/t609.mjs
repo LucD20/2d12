@@ -19,7 +19,7 @@ for (const pc of pcs.sort((a, b) => a.name.localeCompare(b.name))) {
     else if (got.length > s.pick) bad.push(`${s.title} ${got.length} of ${s.pick}`); else if (got.length < s.pick) open.push(`${s.title} ${got.length} of ${s.pick}`);
   }
   const ff = pc.items.filter(i => fl(i).grantedBy === "folk"), sk = Object.values(pc.system.skills), c = cls.system;
-  if (ff.length !== 1 || !folk.system.features.some(u => nm(u) === ff[0].name)) bad.push("folk feature");
+  if (ff.filter(i => !i.flags?.twod12?.folkAlways).length !== 1 || !folk.system.features.some(u => nm(u) === ff[0].name)) bad.push("folk feature");
   if (sk.reduce((n, v) => n + v, 0) !== 3 || sk.some(v => v > 2)) bad.push("skill points");
   if (c.modOrder !== "either" && c.modOrder !== c.modPriority) bad.push("Modifiers");
   if (pc.items.some(i => i.type === "talent" && i.system.group === "combat")) bad.push("a Combat Talent");

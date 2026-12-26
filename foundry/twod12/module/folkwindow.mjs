@@ -109,7 +109,7 @@ export async function folkFeatureInfos(item) {
 }
 
 /** v0.0.661: the uuid of the folk feature a character has (the copy flagged grantedBy "folk"), or "". */
-export const folkFeatureOf = actor => (actor?.items ?? []).find(i => i.getFlag?.("twod12", "grantedBy") === "folk")?.getFlag("twod12", "sourceUuid") ?? "";
+export const folkFeatureOf = actor => (actor?.items ?? []).find(i => i.getFlag?.("twod12", "grantedBy") === "folk" && !i.getFlag?.("twod12", "folkAlways"))?.getFlag("twod12", "sourceUuid") ?? "";
 
 /**
  * Pure (v0.0.902; Lucas, 2026-12-21: "No changing after picking"; book, Folk): why a player can't change the folk feature now, or "". Free before the

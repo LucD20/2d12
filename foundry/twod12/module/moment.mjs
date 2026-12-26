@@ -599,11 +599,13 @@ export function turnIndex(turns, tokenUuid, actorUuid) {
 /** A row of the stack from a Reaction found by collectTriggered. */
 /** Pure (v0.0.991): a Reaction that rolls nothing and gives no attack to make (Rebuke): no later card is its result. */
 export const neverRolls = item => { const vs = item?.system?.versions ?? []; return vs.length > 0 && vs.every(v => v.noTiers && !(v.fx?.all ?? []).length && !/@(?:Use|Effect)\[/.test(`${v.effects ?? ""} ${v.after ?? ""}`)); };
+/** Pure (v0.1.5; Lucas: "After Heckle is resolved, one must click Continue"): could this Reaction deal damage, itself or by an attack it lets you make? Without it, its row waits for none. */
+export const mayDamage = item => !item?.system?.versions?.length || item.system.versions.some(v => (!v.noTiers && v.t1 === undefined) || [v.t1, v.t2, v.t3].some(t => t?.length) || /@(?:Use|Damage|Save|Roll)\[|\[[VR]\]/.test(`${v.effects ?? ""} ${v.after ?? ""} ${v.x1 ?? ""} ${v.x2 ?? ""} ${v.x3 ?? ""}`));
 function rowState(r, i, ev) {
   const f = faceOf({ actor: r.actor, token: r.token }) ?? {}, tf = faceOf(r.target) ?? {};
   const row = {
     i, moment: r.moment, actorUuid: r.actor.uuid, name: f.name ?? r.actor.name, img: f.img ?? "", ini: f.ini ?? initials(r.actor.name), disp: f.disp ?? 0, tokenUuid: f.uuid ?? "",
-    itemId: r.item.id, itemName: r.item.name, trigger: String(r.item.system.triggerText ?? ""), kind: r.kind, role: r.role ?? "other", fall: !!r.fall, noRoll: neverRolls(r.item),
+    itemId: r.item.id, itemName: r.item.name, trigger: String(r.item.system.triggerText ?? ""), kind: r.kind, role: r.role ?? "other", fall: !!r.fall, noRoll: neverRolls(r.item), dealsNone: !mayDamage(r.item),
     ap: Math.min(...(r.item.system.versions ?? [{ ap: 0 }]).map(v => Number(v.ap) || 0)),
     sourceUuid: (r.ev ?? ev).user?.token?.document?.uuid ?? (r.ev ?? ev).user?.actor?.uuid ?? "",   // v0.0.409: the triggering creature (Shield of Faith's Provoked)
     targetUuid: r.target.token?.document?.uuid ?? r.target.actor.uuid, targetActorUuid: r.target.actor?.uuid ?? "", targetName: cleanName(r.target.token?.name ?? r.target.actor.name), targetImg: tf.img ?? "", targetDisp: tf.disp ?? 0,
@@ -792,7 +794,7 @@ async function resolveStack(L) {
     // v0.0.638: an attack whose damage is still to come (its card waits on a roll or on Apply) keeps its row until that damage lands or the GM
     // clicks Continue, so an Interrupt on it ("Shield of Faith on Blood for Blood's Strike") goes under it
     // v0.0.639 (Lucas, checklist on v0.0.638, stack-interrupt-under: "the reactions window closes [...] it could be prettier"): also the last one
-    if (!res.skipped && r.role === "attack" && res.ok && Number(res.tier) !== 1 && !r.landed) { r.waitLand = true; await redraw(L); }
+    if (!res.skipped && r.role === "attack" && !r.dealsNone && res.ok && Number(res.tier) !== 1 && !r.landed) { r.waitLand = true; await redraw(L); }
     // (the GM's Continue on a row that ran only stops the waiting: it was used)
     if (!res.skipped) { const w = await waitKids(L, r, skipped); if (w.skipped && !res.ok) res = { ...res, skipped: true }; }
     r.waitLand = false;

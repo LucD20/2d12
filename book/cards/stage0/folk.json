@@ -91,6 +91,33 @@
    }
   },
   {
+   "name": "Born to the Weight",
+   "category": "Dwarf Feature",
+   "level": 1,
+   "flavor": "Your people learned to walk with a mountain on their backs.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "[[Armor Categories and Drawbacks|Bulky]] doesn't apply to you: Heavy armor doesn't lower your Speed. Its other drawbacks still apply."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/shield.svg",
+    "folder": "Folk",
+    "automation": "gold",
+    "rules": [
+     {
+      "ruleType": "limits",
+      "ignoresDrawbacks": [
+       "bulky"
+      ]
+     }
+    ],
+    "automationNote": "every Dwarf has it, beside the feature it chooses: Bulky's Speed −1 isn't counted."
+   }
+  },
+  {
    "name": "Stone Blood",
    "category": "Dwarf Feature",
    "level": 1,

@@ -263,9 +263,9 @@
      "foundry": {
       "critical": "You make a [Projectile, Ranged] @Use[Basic Attack|ap:0|label:Basic Attack].",
       "tiers": [
-       "[V] 1d6! + [Mod]; Hindered (EoT)",
-       "[V] 3[W] + [Mod]; Hindered (EoT)",
-       "[V] 4[W] + [Mod]; Hindered (EoT)"
+       "[V] 1d6! + [Mod]",
+       "[V] 3[W] + [Mod]",
+       "[V] 4[W] + [Mod]"
       ]
      }
     }
@@ -309,7 +309,7 @@
     "archer"
    ],
    "distance": "Weapon",
-   "target": "Up to three creatures",
+   "target": "Three creatures",
    "foundry": {
     "img": "icons/svg/target.svg",
     "folder": "Archer",

@@ -213,7 +213,7 @@ Some Actions have a **Setup** line. It says what happens before the rest of the 
 
 ### Targets
 
-An Action that targets something can only be used if it has a valid target. An Action with no valid target can't be used. An Action that names a number of targets needs that many: "Two creatures" can't be used against one. "Up to" means any number from one to that many. When an Action targets a creature, you can target an object instead, such as a barrel, a crate or a door. Usually the Action rolls against DC 13 for the object, but the GM can set a different DC depending on the circumstances (the rest of targeting objects is not written yet: see [[Line of Effect]]).
+An Action that targets something can only be used if it has a valid target. An Action with no valid target can't be used. A number of targets is the most you can choose: "Two creatures" is one or two. When an Action needs all of them, its Target says so ("You must target two creatures"), and it can't be used against fewer. When an Action targets a creature, you can target an object instead, such as a barrel, a crate or a door. Usually the Action rolls against DC 13 for the object, but the GM can set a different DC depending on the circumstances (the rest of targeting objects is not written yet: see [[Line of Effect]]).
 
 ### Willing and Unwilling
 

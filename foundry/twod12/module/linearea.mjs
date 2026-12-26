@@ -82,13 +82,19 @@ export function lineStart(space, aim, point = null) {
   return { x: best.x, y: best.y };
 }
 
-/** The Line's squares for a creature's space: the start square, then its squares (none inside its own space). */
-export function lineFromSpace(space, aim, value, side = "left", point = null) {
-  const start = lineStart(space, aim, point);
-  if (!start) return { start: null, cells: [] };
-  const own = new Set(space.map(c => `${c.x},${c.y}`));
-  if (own.has(`${aim.x},${aim.y}`)) return { start, cells: [] };
-  return { start, cells: lineSquares(start, aim, value, side).filter(c => !own.has(`${c.x},${c.y}`)) };
+/**
+ * The Line's squares for a creature's space: the start square, then its squares (none inside its own space). v0.1.5 (Lucas: the Ogre's Line, book,
+ * Chapter 3, Line, Larger creatures: "from one of the squares of its space on the side it aims toward"): starts: every square it may start from (its
+ * first step leaves the space); from: the one chosen, kept while the aim allows it; else the nearest.
+ */
+export function lineFromSpace(space, aim, value, side = "left", point = null, from = null) {
+  const near = lineStart(space, aim, point);
+  if (!near) return { start: null, cells: [], starts: [] };
+  const own = new Set(space.map(c => `${c.x},${c.y}`)), out = c => !own.has(`${c.x},${c.y}`);
+  if (!out(aim)) return { start: near, cells: [], starts: [] };
+  const starts = space.filter(c => { const f = lineSquares(c, aim, value, side)[0]; return !!f && out(f); }).map(c => ({ x: c.x, y: c.y }));
+  const start = starts.find(c => from && c.x === from.x && c.y === from.y) ?? near;
+  return { start, cells: lineSquares(start, aim, value, side).filter(out), starts };
 }
 
 /** Does a creature reach into a Line's height? The Line is `height` squares high from the user's elevation (squares); a creature is as tall as it is wide. */

@@ -487,8 +487,7 @@ armorDoc("Maximilian Harness", "heavy", "Fluted plate down to heavy gauntlets th
 const sp = (name, attrs, pickTwo, vigor, resolve, speed, steadiness = 0, pickHealth = false, flavor = "", description = "") => add("classes", "folk", name, "icons/svg/mystery-man.svg", { attributes: attrs, pickTwo, vigor, resolve, pickHealth, speed, reach: 1, steadiness, flavor, description });   // no Ward value since v0.0.162 (Ward Defense = 11 + Power Modifier)
 sp("Human", { body: 0, mind: 0, appeal: 0, instinct: 0 }, true, 3, 2, 5, 0, true, "The most varied of the folk: no two are built alike, and they are hard to wear down and harder to predict.",
   "<p>You choose the two Attributes and the Health split when you build your character. They can't be changed later.</p>");
-sp("Dwarf", { body: 1, mind: 1, appeal: -1, instinct: 1 }, false, 4, 1, 4, 1, false, "Broad, dense and close to the ground: slow to move, and slower to be moved.", "<p>A Dwarf is slow but hard to move. Bulky doesn't apply to a Dwarf: Heavy armor doesn't lower its Speed.</p>");
-docs[docs.length - 1].system.rules = [{ id: "bulky", ruleType: "limits", ignoresDrawbacks: ["bulky"] }];   // v0.0.978 (Lucas: "You dont take the penalty from the Heavy armor property", then "Only Bulky")
+sp("Dwarf", { body: 1, mind: 1, appeal: -1, instinct: 1 }, false, 4, 1, 4, 1, false, "Broad, dense and close to the ground: slow to move, and slower to be moved.", "<p>A Dwarf is slow but hard to move.</p>");
 sp("Elf", { body: -1, mind: 1, appeal: 1, instinct: 1 }, false, 1, 4, 6, 0, false, "Light, quick and keen-eyed, with old magic in the blood: the body gives before the mind does.", "<p>An Elf is fast but frail.</p>");
 // v0.0.185 (pack C2): the classes' levels as sections (module/classlevels.mjs), from the book's "by Level" tables; the class window reads them.
 // v0.0.409 (pack F2): the Paladin's Stage 0 Features (book/cards/stage0/paladin.json); Reckoning is an Action now (its Escalation 6 Action)
@@ -986,6 +985,9 @@ registerParty1Classes({ add, sec, U: names => names.map(n => uuidOf(docs.find(d 
 // v0.0.658 (the sheets pass, item 2, phase 3; book, Chapter 11): each folk's three features (book/cards/stage0/folk.json, the order of the chapter)
 const FOLK_FEATURES = { Human: ["Quick Study", "Push Through", "Never the Same Way Twice"], Dwarf: ["Stone Blood", "Rooted Line", "Stone-Sense"], Elf: ["Light Step", "Sharp Eyes", "Unbound Mind"] };
 for (const [folk, names] of Object.entries(FOLK_FEATURES)) docs.find(d => d.type === "folk" && d.name === folk).system.features = names.map(n => { const c = CARDS.find(x => x.name === n); if (!c) throw new Error(`${folk}: no card ${n}`); return uuidOf(isAction(c) ? "actions" : "features", n); });
+// v0.1.5 (Lucas: "The Dwarf in Foundry doesn't show the heavy armor feature"): what every member of a folk has, beside its one choice
+const FOLK_ALWAYS = { Dwarf: ["Born to the Weight"] };
+for (const [folk, names] of Object.entries(FOLK_ALWAYS)) docs.find(d => d.type === "folk" && d.name === folk).system.always = names.map(n => uuidOf("features", n));
 // v0.0.411 (pack F3): pack R's Paladin and Archer cards (book/cards/paladin.json, archer.json, which the ruler keeps), built as before but kept out
 // of the packs: the tests of the machinery they exercised read them (OLD_CLASS_DOCS; the same shape as docs).
 const { loadCards: loadOldFiles } = await import(new URL("../../../book/cards/load.mjs", import.meta.url).href);
@@ -1040,6 +1042,7 @@ const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowle
     if (attrs.length !== 2 || ps.length !== 2 || x === y || !(fits(x, y) || fits(y, x))) throw new Error(`${name}: ${cls} doesn't offer ${attrs.join(" and ")} (${ps.map(p => p.join(" or ")).join("; ")})`); }
   // v0.0.658 (Lucas's answer 14): the one folk feature the character has (Chapter 11), as the Folk window grants it
   if (folkFeature) { const t = lv1Type(folkFeature); if (!docOf("folk", folk).system.features.includes(uuidOf(PACK_OF[t], folkFeature))) throw new Error(`${folkFeature} is not a ${folk} feature`); items.push(copyDoc(name, t, folkFeature, { grantedBy: "folk" })); }
+  for (const n of FOLK_ALWAYS[folk] ?? []) items.push(copyDoc(name, "feature", n, { grantedBy: "folk", folkAlways: true }));
   const give = (n, section, kind, L, group = "") => {
     const type = lv1Type(n), it = copyDoc(name, type, n, { classLevel: L, classSection: section, ...(group ? { classGroup: group } : {}), ...(type === "feature" ? { grantedBy: "class", level: L } : {}), ...(kind === "talent" ? { slot: `class:${L}:${section}:0` } : {}) });
     items.push(it);

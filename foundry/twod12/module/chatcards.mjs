@@ -401,7 +401,7 @@ export function attackCardHtml(m, view = FULL_VIEW) {
   const topLines = m.card ? (m.card.top ?? []).filter(l => l.label === "Effect" || l.worn || (!settled && l.label === "Setup") || (isStateLine(l) && showStateLine(m, l.label, l.html))) : [];
   const beforeLines = m.card ? (m.card.before ?? []).filter(l => isStateLine(l) && showStateLine(m, l.label, l.html)) : [];
   const stateAfter = m.card ? cardLinesHtml((m.card.after ?? []).filter(l => isStateLine(l) && showStateLine(m, l.label, l.html))) : "";
-  const effects = m.effectsHtml && rows.some(r => r.tier >= (m.effectsFrom ?? 1)) && !topLines.some(l => l.label === "Effect") ? `<div class="cc-effect">${m.effectsHtml}</div>` : "";
+  const effects = m.effectsHtml && rows.some(r => r.tier >= (m.effectsFrom ?? 1)) && !topLines.some(l => l.label === "Effect") ? `<div class="cc-effect"><b>Effect:</b> ${m.effectsHtml}</div>` : "";
   const special = "";
   const des = designerFoot([...(m.designer?.odds ?? []).map(o => `Odds${o.name ? ` (${esc(o.name)})` : ""}: ${esc(o.text)}`), m.designer?.mithril ? `Automation: ${esc(m.designer.mithril)}` : ""], view);
   const pf = hide ? playerFoot("Enemy Defenses hidden by the GM") : "";

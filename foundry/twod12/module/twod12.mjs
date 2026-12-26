@@ -15,6 +15,7 @@ import { renderFollow, renderDamageUsed, registerDamageUsed, addHealButton } fro
 import { registerChecklist, startChecklist } from "./checklist.mjs";   // v0.0.425
 import { registerZoneTip } from "./zonetip.mjs";   // v0.0.350   // v0.0.347
 import { registerMarkHooks } from "./mark.mjs";
+import { registerDemoralizedMark } from "./demoralmark.mjs";
 import { registerObjects } from "./objects.mjs";
 import { registerEvadeAfter } from "./evadeafter.mjs";   // v0.0.880: an Action's own Evade waits for its damage and the stacks it opens
 import { registerSpeedLinks } from "./speedmods.mjs";   // v0.0.879 (E10, Borrowed Pace): a Speed that reads another creature's   // pack TALENTS-PT: a placed object's walls
@@ -144,6 +145,7 @@ Hooks.once("init", () => {
   registerZoneTip();   // v0.0.350: hovering a placed area shows what it does
   try { registerChecklist(); } catch (e) { console.warn("twod12 | test checklist", e); }   // v0.0.425: the Test checklist (GM, a world setting)
   registerMarkHooks();
+  registerDemoralizedMark();
   registerObjects();
   registerSpeedLinks();
   registerEvadeAfter();
@@ -203,6 +205,7 @@ Hooks.once("init", () => {
   game.twod12 = {
     settingsWindow: () => openSettingsWindow(),   // v0.0.801: the 2d12 Settings window
     dockInfo: () => import("./turndock.mjs").then(m => m.dockInfo()),   // v0.0.363: where the Turn Breakdown and its button went
+    rulerTrace: () => import("./rulertrace.mjs").then(m => m.rulerTrace()),   // v0.1.5: what each square of a drag was priced, and why
     themeInfo: () => import("./theme.mjs").then(m => m.themeInfo()),   // v0.0.597: which color scheme each surface follows
     perfInfo: () => import("./perf.mjs").then(m => m.perfInfo()),   // v0.0.894 (Lucas, Fight 2's notes): what keeps running when the table slows down
     catalog,
@@ -274,7 +277,7 @@ Hooks.once("init", () => {
   game.settings.register("twod12", "hideTargetDetails", { name: "Hide targets' damage details from players", hint: "Hides Weak, Resist, Immune, Guard and damage taken on players' damage cards. Bloodied and Strained stay visible.", scope: "world", config: true, type: Boolean, default: false });
   game.settings.register("twod12", "look", { name: "Look", hint: "Classic: painted icons, leather and bronze on the sheets, the HUD and the chat cards.", scope: "client", config: true, type: String, choices: LOOKS, default: "modern", onChange: v => lookChanged(v) });   // v0.0.926
   applyLook();
-  game.settings.register("twod12", "typeThemes", { scope: "client", config: false, type: Object, default: {} });   // v0.0.946: the theme of a type, chosen in a 2d12 world (theme.mjs watchSheetConfig)
+  game.settings.register("twod12", "typeThemePicks", { scope: "client", config: false, type: Object, default: {} });   // v0.0.946: the theme of a type, chosen in a 2d12 world (theme.mjs watchSheetConfig)
   // v0.0.941 (the order as a HUD tab; Lucas, 2026-12-23: "it keeps the top part free for people who prefer this way")
   game.settings.register("twod12", "turnOrder", { name: "Turn order", hint: "At the top of the screen: the Combat Strip. In the HUD: an Order tab beside Situational and Target; the top of the screen stays free.", scope: "client", config: true, type: String, choices: { strip: "At the top of the screen", tab: "In the HUD" }, default: "strip", onChange: () => { renderCarousel(); HUD.renderHud?.(); } });
   game.settings.register("twod12", "highlightTraits", { name: "Color game words in cards", hint: "Attributes, Modifiers, Boons and Banes, traits and damage subtypes.", scope: "client", config: true, type: Boolean, default: true });

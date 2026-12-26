@@ -15,6 +15,6 @@ check("Spear Thrust reaches 2 (its Distance is its weapon's reach: the Spear; mo
 const sw = K.own(pg, "Sweep the Legs", "action");
 check("Sweep the Legs: a Strike at Reach, Prone on its Tier 3", sw?.system.distance === "reach" && /@Condition\[prone\]/.test(sw.system.versions[0].x3), sw?.system.versions[0].x3);
 const card = sw ? K.text(await (await K.mod("actioncard")).buildSoloCard(sw, { actor: pg })) : "";
-check("its card's Target says up to two creatures", /two/i.test(card), card.slice(0, 400));
+check("its card's Target says two creatures", /two/i.test(card), card.slice(0, 400));
 needsEyes("That the Reactions message offers Not One Step when a PC moves within 2 squares, and that its button opens Spear Thrust at that PC.");
 done();

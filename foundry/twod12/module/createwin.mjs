@@ -229,7 +229,7 @@ function folkPane(src, st, n, v) {
   const top = v.folkSee ? olStats([["Vigor", `+${hv[0]}`, "v"], ["Resolve", `+${hv[1]}`, "r"], ...fixed]) : `${rl([["Attributes", attrs], ["Health", health]])}${olStats(fixed)}`;
   const feats = f.feats.map(r => (v.featSee ? seeRow(r, "fopen", r.uuid, open === r.uuid, r.uuid === st.feat ? "on" : "pad") : oneRow(r, "feat", r.uuid, "", r.uuid === st.feat, open === r.uuid))).join("");
   return two(`<div><div class="hd"><h2>${esc(f.name)}${v.folkSee && got ? ` <small class="at">${esc(got)}</small>` : ""}</h2>${s.flavor ? `<p class="lead">${esc(s.flavor)}</p>` : ""}</div>${top}
-    ${olHead({ n: "Folk feature", as: v.featSee ? "" : "choose one", flat: true })}<div class="cols"><div class="left">${feats || '<p class="mu">No features.</p>'}</div>${card(src.cards[open])}</div></div>`);
+    ${olHead({ n: "Folk feature", as: v.featSee ? "" : "choose one", flat: true })}${f.always?.length ? `<p class="mu">Every ${esc(f.name)} also has ${esc(f.always.map(a => a.name).join(", "))}.</p>` : ""}<div class="cols"><div class="left">${feats || '<p class="mu">No features.</p>'}</div>${card(src.cards[open])}</div></div>`);
 }
 
 function classPane(src, st, n, v) {
@@ -374,7 +374,7 @@ export async function gatherSrc({ folkDocs = [], classDocs = [], talentDocs = []
   const put = async (u, d) => { rows[u] = { ...rowOf(d), uuid: u }; cards[u] = await buildSoloCard(d).catch(() => ""); return rows[u]; };
   const add = async u => { if (!u || rows[u]) return rows[u]; const d = await fromUuid(u).catch(() => null); return d ? put(u, d) : null; };
   const folks = [];
-  for (const d of folkDocs) folks.push({ uuid: d.uuid, name: d.name, sys: d.toObject().system, feats: (await Promise.all((d.system.features ?? []).map(add))).filter(Boolean) });
+  for (const d of folkDocs) folks.push({ uuid: d.uuid, name: d.name, sys: d.toObject().system, feats: (await Promise.all((d.system.features ?? []).map(add))).filter(Boolean), always: (await Promise.all((d.system.always ?? []).map(add))).filter(Boolean) });
   const classes = [];
   for (const d of classDocs) {
     const sys = d.toObject().system;
@@ -400,13 +400,14 @@ export async function gatherCreate() {
 
 /** Create: the actor, then its folk and its class as the Folk and class windows give them. Returns the actor. */
 export async function createFromWindow(src, st) {
-  const { grantFolkFeature } = await import("./grants.mjs");
+  const { grantFolkFeature, grantFolkAlways } = await import("./grants.mjs");
   const { applyLevel } = await import("./classwindow.mjs");
   const f = folkOf(src, st), c = clsOf(src, st);
   const actor = await Actor.create({ name: String(st.name).trim(), type: "character", system: { level: 1, skills: Object.fromEntries(Object.entries(st.skills).filter(([, v]) => v > 0)), knowledge: { value: KNOWLEDGE_START, subjects: st.subjects.map(x => String(x).trim()) }, healthHigh: st.healthHigh || "vigor", folkHigh: f?.sys.pickHealth ? (st.hSide || "") : "", mainHand: st.hand } });
   if (!actor) return null;
   const copy = async (u, sys = {}) => { const d = (await fromUuid(u)).toObject(); delete d._id; foundry.utils.setProperty(d, "flags.twod12.sourceUuid", u); Object.assign(d.system, sys); return (await actor.createEmbeddedDocuments("Item", [d]))[0]; };
   await copy(f.uuid, { chosen: f.sys.pickTwo ? [...st.hPicks] : [] });
+  await grantFolkAlways(actor, await fromUuid(f.uuid));
   if (st.feat) await grantFolkFeature(actor, st.feat);
   await copy(c.uuid, { chosenA: "", chosenB: "", chosenAttrs: [], chosenWeapon: "", chosenMagic: "" });
   await applyLevel(actor, 1, crClassResult(src, st));

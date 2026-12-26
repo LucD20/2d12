@@ -560,6 +560,27 @@
   "after": [],
   "passive": false
  },
+ "Born to the Weight": {
+  "name": "Born to the Weight",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "Your people learned to walk with a mountain on their backs.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "[[Armor Categories and Drawbacks|Bulky]] doesn't apply to you: Heavy armor doesn't lower your Speed. Its other drawbacks still apply."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
  "Borrowed Pace": {
   "name": "Borrowed Pace",
   "ranks": "Astral 1 • Enchantment 1",
@@ -1281,7 +1302,7 @@
   "flavor": "The axe goes through the first and doesn't stop.",
   "distance": "Reach (1)",
   "area": null,
-  "target": "Up to two creatures",
+  "target": "Two creatures",
   "traits": [
    "arms",
    "weapon",
@@ -3231,7 +3252,7 @@
   "flavor": "The club goes round at chest height.",
   "distance": "Reach (2)",
   "area": null,
-  "target": "Up to two creatures",
+  "target": "Two creatures",
   "traits": [
    "arms",
    "weapon",
@@ -5322,7 +5343,7 @@
   "flavor": "It drifts straight through you, and the cold stays.",
   "distance": null,
   "area": null,
-  "target": "Up to two enemies",
+  "target": "Two enemies",
   "traits": [
    "power",
    "move",
@@ -5643,9 +5664,9 @@
     "foundry": {
      "critical": "You make a [Projectile, Ranged] @Use[Basic Attack|ap:0|label:Basic Attack].",
      "tiers": [
-      "[V] 1d6! + [Mod]; Hindered (EoT)",
-      "[V] 3[W] + [Mod]; Hindered (EoT)",
-      "[V] 4[W] + [Mod]; Hindered (EoT)"
+      "[V] 1d6! + [Mod]",
+      "[V] 3[W] + [Mod]",
+      "[V] 4[W] + [Mod]"
      ]
     }
    }
@@ -7521,7 +7542,7 @@
   "flavor": "You run to a better angle and put an arrow into each of up to three foes.",
   "distance": "Weapon",
   "area": null,
-  "target": "Up to three creatures",
+  "target": "Three creatures",
   "traits": [
    "arms",
    "weapon",
@@ -7611,7 +7632,7 @@
   "flavor": "The shaft comes round low, and the ground comes up to meet you.",
   "distance": "Reach (2)",
   "area": null,
-  "target": "Up to two creatures",
+  "target": "Two creatures",
   "traits": [
    "arms",
    "weapon",

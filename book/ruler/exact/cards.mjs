@@ -154,7 +154,7 @@ export function rollOf(s, v = {}) {
 /** The most creatures one use can reach (Infinity for an Area). */
 export function reachOf(s, v = {}) {
   if (s.areaCfg?.size && !v.noArea) return Infinity;
-  const m = /^Up to (\w+)\b/i.exec(String(v.modeTargets || s.targets || "")), n = { two: 2, three: 3 }[m?.[1].toLowerCase()];
+  const m = /^(?:Up to )?(\w+)(?: different)? (?:creatures|enemies|allies)\b/i.exec(String(v.modeTargets || s.targets || "").replace(/^(?:all|each)\b.*/i, "")), n = { two: 2, three: 3 }[m?.[1].toLowerCase()];
   if (m && !n) throw new Error(`it reaches "${m[0]}" creatures, which the Ruler doesn't know`);
   return n ?? 1;
 }

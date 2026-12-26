@@ -13,8 +13,8 @@ const item = (type, name, over = {}) => {
   return { id, uuid: `Item.${id}`, name, type, system: { ...structuredClone(d.system), ...over }, flags: { twod12: {} }, getFlag(s, k) { return this.flags.twod12[k]; } };
 };
 const pc = (folk, armor) => {
-  const f = item("folk", folk), a = armor ? item("armor", armor, { worn: true }) : null;
-  return { id: folk + armor, uuid: `Actor.${folk}${armor}`, name: folk, type: "character", effects: [], statuses: new Set(), items: [f, ...(a ? [a] : [])], itemTypes: { folk: [f], armor: a ? [a] : [] }, system: { escalation: 0, attributes: {} }, flags: {}, getFlag() {} };
+  const f = item("folk", folk), own = folk === "Dwarf" ? [item("feature", "Born to the Weight")] : [], a = armor ? item("armor", armor, { worn: true }) : null;
+  return { id: folk + armor, uuid: `Actor.${folk}${armor}`, name: folk, type: "character", effects: [], statuses: new Set(), items: [f, ...own, ...(a ? [a] : [])], itemTypes: { folk: [f], feature: own, armor: a ? [a] : [] }, system: { escalation: 0, attributes: {} }, flags: {}, getFlag() {} };
 };
 const speed = a => SM.applySpeedMods(a, a.itemTypes.folk[0].system.speed);
 const drawbacks = a => [...new Set(["stats", "rolls", "changesAction"].flatMap(t => RQ.rulesOfType(a, t, { classes: [] })).map(x => x.effect).filter(e => e.drawback).map(e => e.name))].sort().join(", ");

@@ -129,5 +129,5 @@ row("Cuir Bouilli's Evade, after it", { evading: true, first: true, firstFree: f
 console.log("--- wired");
 import fs from "node:fs";
 const mv = fs.readFileSync(ROOT + "module/move.mjs", "utf8") + fs.readFileSync(ROOT + "module/chargepick.mjs", "utf8");   // v0.0.835: the Charge's line is chargepick.mjs
-console.log("the ruler, the area and the Charge's line ask the one rule:", mv.includes("return stepCostOf(m, sq, step,"), mv.includes("enterCostOf(m, facts(cell, from))"), mv.includes("squareHard(m, squaresFor(m, foot(cur), { from: prev, at: cur, limits }))"));
+console.log("the ruler, the area and the Charge's line ask the one rule:", mv.includes("const out = stepCostOf(m, sq, step,"), mv.includes("enterCostOf(m, facts(cell, from))"), mv.includes("squareHard(m, squaresFor(m, foot(cur), { from: prev, at: cur, limits }))"));
 console.log("the cost function is put on the actions only (v0.0.841, after Lucas's rulerInfo line):", mv.includes('try { cfg.getCostFunction = wrapped; if (took()) return "assigned"; }') && !mv.includes("wrapCost") && !mv.includes("replaced the action") && !mv.includes("COST_METHOD"), "| rulerCountsDifficult and bigMode kept:", mv.includes("rulerCountsDifficult") && mv.includes("const bigMode = new Map()"));

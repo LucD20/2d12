@@ -94,7 +94,7 @@ async function grantWeapon(actor, weapon) {
 
 /** v0.0.661 (the sheets pass, item 2, phase 6): the character's folk feature: the one it had goes (with what it granted), the chosen one is added. */
 export async function grantFolkFeature(actor, uuid) {
-  const old = actor.items.filter(i => i.getFlag(F, "grantedBy") === "folk");
+  const old = actor.items.filter(i => i.getFlag(F, "grantedBy") === "folk" && !i.getFlag(F, "folkAlways"));
   const gone = new Set(old.map(i => i.id));
   for (const i of actor.items) if (["featureId", "talentId"].some(k => gone.has(i.getFlag(F, k)))) gone.add(i.id);
   if (gone.size) await actor.deleteEmbeddedDocuments("Item", [...gone]);
@@ -102,6 +102,14 @@ export async function grantFolkFeature(actor, uuid) {
   if (!doc) return;
   if (doc.type === "feature") return grantFeature(actor, doc, "folk");
   await actor.createEmbeddedDocuments("Item", [copyData(doc, { sourceUuid: doc.uuid, grantedBy: "folk" })]);
+}
+
+/** v0.1.5: the features every member of a folk has (its `always` list): the old folk's go, this one's are added. */
+export async function grantFolkAlways(actor, folk) {
+  const old = actor.items.filter(i => i.getFlag(F, "folkAlways")).map(i => i.id);
+  if (old.length) await actor.deleteEmbeddedDocuments("Item", old);
+  const docs = (await Promise.all((folk?.system?.always ?? []).map(u => fromUuid(u).catch(() => null)))).filter(Boolean);
+  if (docs.length) await actor.createEmbeddedDocuments("Item", docs.map(d => copyData(d, { sourceUuid: d.uuid, grantedBy: "folk", folkAlways: true })));
 }
 
 async function dropFolk(actor, item) {
@@ -113,6 +121,7 @@ async function dropFolk(actor, item) {
   const d = copyData(item, { sourceUuid: item.uuid });
   d.system.chosen = res.chosen;
   await actor.createEmbeddedDocuments("Item", [d]);
+  if (actor.type === "character") await grantFolkAlways(actor, item);
   if (actor.type === "character") await grantFolkFeature(actor, res.feature);   // v0.0.661: one of its three (none chosen: the old one still goes)
   if (actor.type === "character" && (actor.system.folkHigh ?? "") !== res.side) await actor.update({ "system.folkHigh": res.side });
 }

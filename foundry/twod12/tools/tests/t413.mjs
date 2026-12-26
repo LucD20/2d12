@@ -82,7 +82,7 @@ console.log("--- 7. an attack whose damage is still to come keeps its row (so an
 down.rows[0].waitLand = true; down.rows[0].role = "attack";
 h = SP.stackPanelHtml([{ st: down, msgId: "m" }], { userId: "gm", isGM: true });
 console.log("the row says nothing of it:", !h.includes("Its damage next"), "| the title bar:", txt((h.match(/class="st-head[\s\S]*?<\/div>/)?.[0] ?? "").replace(/^[\s\S]*?class="st-ev">[\s\S]*?<\/span>/, "")));
-console.log("the wiring:", mo.includes('if (!res.skipped && r.role === "attack" && res.ok && Number(res.tier) !== 1 && !r.landed) { r.waitLand = true;') && mo.includes("sourceLanded(s.actor.uuid)") && mo.includes('if (kid.op === "landed") { r.landed = true;'));
+console.log("the wiring:", mo.includes('if (!res.skipped && r.role === "attack" && !r.dealsNone && res.ok && Number(res.tier) !== 1 && !r.landed) { r.waitLand = true;') && mo.includes("sourceLanded(s.actor.uuid)") && mo.includes('if (kid.op === "landed") { r.landed = true;'));
 
 console.log("--- 8. v0.0.639: the last Reaction waits too; a failed attack (Tier 1) lets it go on; Dying Flare (v0.0.775: a Trigger)");
 console.log("missedOn:", M.missedOn({ results: [{ uuid: "T.a", tier: 1 }] }, "T.a"), M.missedOn({ results: [{ uuid: "T.a", tier: 2 }] }, "T.a"), M.missedOn({ tier: 1 }, "T.x"), M.missedOn({ results: [{ uuid: "T.b", tier: 1 }] }, "T.a"));

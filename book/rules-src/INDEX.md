@@ -5,7 +5,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 29.4 | 331 |
-| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 46.0 | 442 |
+| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 46.1 | 442 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 65.5 | 655 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 15.1 | 248 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 9.5 | 125 |
@@ -14,7 +14,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 13.7 | 157 |
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 47.1 | 292 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 9.6 | 167 |
-| 11-folk.md | Folk | folk |  | 4.2 | 97 |
+| 11-folk.md | Folk | folk |  | 4.1 | 100 |
 | 12-paladin.md | Paladin | paladin |  | 1.7 | 62 |
 | 13-archer.md | Archer | archer |  | 2.3 | 68 |
 | 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 44.2 | 454 |
@@ -310,12 +310,12 @@ Open (to be decided) boxes: 49: "There is no way yet to replace a spell you know
 
 - 15: ## Human
 - 43: ## Dwarf
-- 70: ## Elf
-- 93: ## Folk Arts
+- 73: ## Elf
+- 96: ## Folk Arts
 
-Action cards: Quick Study (34, Human Feature 1, Encounter); Push Through (36, Human Feature 1, Encounter); Never the Same Way Twice (41, Human Feature 1, Encounter); Stone Blood (61, Dwarf Feature 1, Encounter); Rooted Line (63, Dwarf Feature 1, Encounter); Stone-Sense (68, Dwarf Feature 1); Light Step (87, Elf Feature 1, Encounter); Sharp Eyes (89, Elf Feature 1, Encounter); Unbound Mind (91, Elf Feature 1, Encounter)
+Action cards: Quick Study (34, Human Feature 1, Encounter); Push Through (36, Human Feature 1, Encounter); Never the Same Way Twice (41, Human Feature 1, Encounter); Born to the Weight (56, Dwarf Feature 1); Stone Blood (64, Dwarf Feature 1, Encounter); Rooted Line (66, Dwarf Feature 1, Encounter); Stone-Sense (71, Dwarf Feature 1); Light Step (90, Elf Feature 1, Encounter); Sharp Eyes (92, Elf Feature 1, Encounter); Unbound Mind (94, Elf Feature 1, Encounter)
 
-Open (to be decided) boxes: 95: "The folk Art lists are not written yet. Each folk will have three or f"
+Open (to be decided) boxes: 98: "The folk Art lists are not written yet. Each folk will have three or f"
 
 ## 12-paladin.md: Paladin
 

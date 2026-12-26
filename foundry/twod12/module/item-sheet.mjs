@@ -201,10 +201,10 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const canEdit = !!this.isEditable;
     if (!canEdit) this._edit = false;
     const infos = async list => Promise.all([...(list ?? [])].map(async u => { const d = await fromUuid(u).catch(() => null); return { info: barInfo(d, u), doc: d }; }));
-    const feats = await infos(s.features), arts = await infos(s.arts);
-    const m0 = folkModel(s, { name: this.item.name, edit: this._edit, canEdit, tab: this._tab ?? "features", sel: this._sel ?? 0, feats: feats.map(f => f.info), arts: arts.map(a => a.info) });
+    const feats = await infos(s.features), arts = await infos(s.arts), always = (await infos(s.always)).map(a => a.info);
+    const m0 = folkModel(s, { name: this.item.name, edit: this._edit, canEdit, tab: this._tab ?? "features", sel: this._sel ?? 0, feats: feats.map(f => f.info), always, arts: arts.map(a => a.info) });
     const open = m0.sel >= 0 ? feats[m0.sel]?.doc : null;
-    const m = folkModel(s, { name: m0.name, feats: m0.feats, arts: m0.arts, tab: m0.tab, sel: m0.sel, edit: m0.edit, canEdit,
+    const m = folkModel(s, { name: m0.name, feats: m0.feats, always, arts: m0.arts, tab: m0.tab, sel: m0.sel, edit: m0.edit, canEdit,
       card: m0.tab === "features" && open ? await buildSoloCard(open) : "", rules: m0.edit && m0.tab === "rules" ? await this._fxTab() : "" });
     return { bookSheet: folkHtml(m), bookDesc: m.tab === "description", bookEdit: m.edit };
   }

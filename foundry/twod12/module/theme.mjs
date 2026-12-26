@@ -143,7 +143,7 @@ export function ownSheetTheme(app) {
  * kept here when Configure Sheet is saved in this world (watchSheetConfig), and only that one counts.
  */
 export const typeKey = doc => (doc?.documentName ? `${doc.documentName}.${doc.type ?? "base"}` : "");
-const typeThemes = () => { try { return game.settings.get("twod12", "typeThemes") ?? {}; } catch (e) { return {}; } };
+const typeThemes = () => { try { return game.settings.get("twod12", "typeThemePicks") ?? {}; } catch (e) { return {}; } };
 export const typeTheme = app => { const v = typeThemes()[typeKey(app?.document)]; return v === "light" || v === "dark" ? v : ""; };
 
 /** Pure: the one order for every window of the system: the sheet's own theme, its type's (chosen in 2d12), Foundry's Applications scheme, the Interface's. */
@@ -187,10 +187,15 @@ export function watchSheetConfig(app, el, after = () => {}) {
   if (!sel.dataset.twod12) {
     sel.dataset.twod12 = "1"; sel.value = mine;
     const form = sel.closest("form") ?? el;
+    // v0.1.5 (Lucas: "PCs' sheets are back to Default Theme Light"): only a theme picked by hand in this window counts. A Save that touched another
+    // field kept whatever Foundry had put in this one, and turned every character Light
+    let picked = false;
+    sel.addEventListener?.("change", () => { picked = true; });
     form.addEventListener("submit", () => {
+      if (!picked) return;
       const v = sel.value === "light" || sel.value === "dark" ? sel.value : "", now = { ...typeThemes() };
       if (v) now[k] = v; else delete now[k];
-      Promise.resolve(game.settings.set("twod12", "typeThemes", now)).then(after).catch(e => console.warn("twod12 | theme", e));
+      Promise.resolve(game.settings.set("twod12", "typeThemePicks", now)).then(after).catch(e => console.warn("twod12 | theme", e));
     }, { capture: true });
   }
   return true;

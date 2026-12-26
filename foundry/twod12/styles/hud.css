@@ -2398,8 +2398,11 @@ body.twod12-hot-docked #hotbar { display: none !important; }
 /* the AP that creature has left; a waiting Reaction above it */
 .twod12-hud .h3-glance :is(.gl-ap, .gl-rx) { position: absolute; right: -3px; min-width: 12px; height: 12px; padding: 0 2px; box-sizing: border-box; border-radius: var(--ui-radius-sm); font: 800 10px/12px var(--ui-font-body); font-style: normal; text-align: center; }
 /* v0.0.998 (Lucas): the AP left in the AP pip's own colors (an empty pip's at 0) */
-.twod12-hud .h3-glance .gl-ap { bottom: -4px; background: var(--ui-ap); color: var(--ui-btn-ink-light); box-shadow: 0 0 0 1px var(--ui-ap-ink); }
-.twod12-hud .h3-glance .gl-ap.none { background: var(--ui-pip-empty-bg); color: var(--ui-mute); box-shadow: 0 0 0 1px var(--ui-pip-empty-border); }
+/* v0.1.5 (Lucas): a diamond, as the AP pip is; the number stays upright on it */
+.twod12-hud .h3-glance .gl-ap { bottom: -4px; width: 13px; min-width: 13px; height: 13px; padding: 0; line-height: 13px; isolation: isolate; background: none; color: var(--ui-btn-ink-light); }
+.twod12-hud .h3-glance .gl-ap::before { content: ""; position: absolute; inset: var(--look-glance-ap); z-index: -1; box-sizing: border-box; transform: rotate(var(--look-pip-turn)); background: var(--ui-ap); border: 1.5px solid var(--ui-ap-ink); }
+.twod12-hud .h3-glance .gl-ap.none { color: var(--ui-mute); }
+.twod12-hud .h3-glance .gl-ap.none::before { background: var(--ui-pip-empty-bg); border-color: var(--ui-pip-empty-border); }
 .twod12-hud .h3-glance .gl-rx { top: -4px; font-size: 9px; background: var(--ui-btn-rx-bg); color: var(--ui-btn-ink-light); box-shadow: 0 0 0 1px var(--ui-bg); }
 /* the acting creature's line opens the Order tab */
 .twod12-hud .h3-glance .gl-now { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; height: 100%; padding: 0 2px; border-radius: var(--ui-radius-sm); }

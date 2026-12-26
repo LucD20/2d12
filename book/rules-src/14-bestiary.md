@@ -368,7 +368,7 @@ Four creatures, one for each rank. **Their numbers are playtest values.** The Fl
 - **Drifting** (Feature). *Nothing in its way is quite solid to it.* The wisp's own movement can pass through creatures' spaces (it can't end in one), and a creature's space is never Difficult Terrain for it.
 - **Slipping Touch** (Basic attack; At-will, 1 AP; [Power, Melee, Strike]; Reach (1); one creature; Power vs. Ward Defense). *It reaches for you and is already somewhere else.* Tier 1: the wisp can Evade 1. Tier 2: [R] 1d10 Co. Tier 3: [R] 1 + 1d12 Co. Critical: [R] 1d10! Co.
 - **Guttering Glance** (Basic attack; At-will, 1 AP; [Power, Ranged, Strike]; 6 sq.; one creature; Power vs. Ward Defense). *The light goes out behind your eyes.* Tier 2: [R] 1d10 Ps. Tier 3: [R] 1d10 Ps; Half-Blinded (EoT). Critical: [R] 1d10! Ps.
-- **Pass Through** (Round, 2 AP; [Power, Move, Strike]; up to two enemies; Power vs. Ward Defense). *It drifts straight through you, and the cold stays.* Setup: the wisp Advances in a straight line; the targets are enemies whose space it passed through. Tier 2: [R] 1d10 Co. Tier 3: [R] 3 + 1d12 Co.
+- **Pass Through** (Round, 2 AP; [Power, Move, Strike]; two enemies; Power vs. Ward Defense). *It drifts straight through you, and the cold stays.* Setup: the wisp Advances in a straight line; the targets are enemies whose space it passed through. Tier 2: [R] 1d10 Co. Tier 3: [R] 3 + 1d12 Co.
 - **Dying Flare** (Reaction; Encounter, 0R; [Power, Save, Area, Last Gasp]; Area: 1 Emanation; all creatures in the Area; Instinct Save against its Power DC, 13). *It goes out the way a lamp does when it is dropped.* Trigger: the wisp goes Down. Tier 1: [R] 1d10 Co; Hindered (EoT). Tier 2: [R] 1d10 Co. Tier 3: no effect.
 
 ### Orc Warrior
@@ -377,7 +377,7 @@ Four creatures, one for each rank. **Their numbers are playtest values.** The Fl
 
 - **Hamstringing Axe** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *The orc cuts low, at the leg that would carry you away.* Tier 2: [V] 1 + 1d10! Sl. Tier 3: [V] 7 + 1d12! Sl; Hindered (EoT). Critical: [V] 1d10! Sl.
 - **Barbed Javelin** (Basic attack; At-will, 1 AP; [Arms, Weapon, Ranged, Strike]; 6 sq.; one creature; Arms vs. Armor Defense). *The orc throws a short spear that stays in the wound.* Setup: the orc draws a javelin. Tier 2: [V] 1 + 1d10! Pi. Tier 3: [V] 1 + 1d10! Pi; Lingering 1d10 Pi (Bo/In). Critical: [V] 1d10! Pi.
-- **Cleaving Arc** (Round, 2 AP; [Arms, Weapon, Melee, Strike]; Reach (1); up to two creatures; Arms vs. Armor Defense). *The axe goes through the first and doesn't stop.* Requirement: the second target is adjacent to the first. Tier 2: [V] 5 + 1d12 Sl. Tier 3: [V] 11 + 1d12 Sl; Hindered (EoT).
+- **Cleaving Arc** (Round, 2 AP; [Arms, Weapon, Melee, Strike]; Reach (1); two creatures; Arms vs. Armor Defense). *The axe goes through the first and doesn't stop.* Requirement: the second target is adjacent to the first. Tier 2: [V] 5 + 1d12 Sl. Tier 3: [V] 11 + 1d12 Sl; Hindered (EoT).
 - **Blood for Blood** (Reaction; Round, 1R; 2 sq.; the triggering creature). *The wound only makes it angrier.* Requirement: the orc is Bloodied. Trigger: the target deals Vigor damage to the orc (the blow that makes it Bloodied counts). Effect: the orc Advances up to 2 toward the target, then makes a [Melee] Basic attack against it with 1 Bane.
 - **Cornered** (Feature). *Hurt, it stops fencing and starts throwing its weight around.* While the orc is Bloodied, its [[Shove]] gains 1 Boon.
 
@@ -387,7 +387,7 @@ Four creatures, one for each rank. **Their numbers are playtest values.** The Fl
 
 - **Crushing Grip** (Basic attack; At-will, 1 AP; [Arms, Melee, Strike]; Reach (2); one creature; Arms vs. Armor Defense). *A hand closes round you like a door shutting.* Tier 2: [V] 1 + 1d10! Bl. Tier 3: [V] 7 + 1d12! Bl; Grabbed. Critical: [V] 1d10! Bl. The ogre holds one creature at a time: a new Grab lets the first go.
 - **Roar** (Basic attack; At-will, 1 AP; [Power, Ranged, Strike, Fear]; 6 sq.; one creature; Power vs. Ward Defense). *It turns its whole face toward you and bellows.* Tier 2: [R] 1 + 1d10! Ps. Tier 3: [R] 1 + 1d10! Ps; Staggered (Reactions) (EoT). Critical: [R] 1d10! Ps.
-- **Great Sweep** (Round, 2 AP; [Arms, Weapon, Melee, Strike]; Reach (2); up to two creatures; Arms vs. Armor Defense). *The club goes round at chest height.* Tier 2: [V] 5 + 1d12 Bl. Tier 3: [V] 11 + 1d12 Bl.
+- **Great Sweep** (Round, 2 AP; [Arms, Weapon, Melee, Strike]; Reach (2); two creatures; Arms vs. Armor Defense). *The club goes round at chest height.* Tier 2: [V] 5 + 1d12 Bl. Tier 3: [V] 11 + 1d12 Bl.
 - **Hurled Goblin** (Round, 2 AP; [Arms, Ranged, Strike]; 6 sq.; one creature; Arms vs. Armor Defense). *The goblin has time to look surprised.* Requirement: a willing Minion ally is within the ogre's Reach. Tier 2: [V] 1 + 1d10! Bl. Tier 3: [V] 4 + 1d12! Bl. Effect: the ogre places the Minion in an empty square adjacent to the target (hit or miss); it takes no damage and triggers no Reactions.
 - **Crack the Ground** (its Encounter Action; Encounter, 2 AP; [Arms, Weapon, Save, Area]; Area: Line 3; all creatures in the Area; Instinct Save against its Arms DC, 13). *It brings the club down two-handed, and the floor gives.* Tier 1: [V] 17 + 2d12 Bl. Tier 2: [V] 9 + 1d12 Bl. Tier 3: no effect. Effect: the squares of the Line are Difficult Terrain for every creature (EoE).
 - **Natural Armor (Leather)** (Feature). *Its hide turns a blade as well as a smith's work.* The ogre counts as wearing Leather.
@@ -437,7 +437,7 @@ Its spell is at rank 1 in its Path and School, so it can't Overcast it.
 
 - **Spear Thrust** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (2); one creature; Arms vs. Armor Defense). *It keeps you at the end of the spear, where it wants you.* Tier 2: [V] 1d10! Pi. Tier 3: [V] 4 + 1d12! Pi. Critical: [V] 1d10! Pi.
 - **Pitch Pot** (Basic attack; At-will, 1 AP; [Arms, Ranged, Strike]; 6 sq.; one creature; Arms vs. Armor Defense). *A clay pot of burning pitch, thrown underhand.* Tier 2: [V] 1d10! Fi. Tier 3: [V] 4 + 1d12! Fi; Lingering [V] 1d4 Fi (Bo/In). Critical: [V] 1d10! Fi.
-- **Sweep the Legs** (Round, 2 AP; [Arms, Weapon, Melee, Strike]; Reach (2); up to two creatures; Requirement: each target's SR is at most 1 higher than the guard's; Arms vs. Instinct). *The shaft comes round low, and the ground comes up to meet you.* Tier 2: [V] 1d6! Bl; Prone. Tier 3: [V] 2d6! Bl; Prone.
+- **Sweep the Legs** (Round, 2 AP; [Arms, Weapon, Melee, Strike]; Reach (2); two creatures; Requirement: each target's SR is at most 1 higher than the guard's; Arms vs. Instinct). *The shaft comes round low, and the ground comes up to meet you.* Tier 2: [V] 1d6! Bl; Prone. Tier 3: [V] 2d6! Bl; Prone.
 - **Not One Step** (Reaction; Turn, 1R; Reach (2); the triggering creature). *You move, and the spear is already there.* Trigger: an enemy within 2 squares of the guard moves. Effect: the guard uses Spear Thrust against the target. On a Tier 3, the target's movement is disrupted: it ends in the square it was in.
 
 ### Ash Templar

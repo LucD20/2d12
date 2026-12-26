@@ -37,12 +37,12 @@ export const sizeText = n => { const s = Math.trunc(Number(n) || 3); return `${S
  * Pure: the sheet's model. sys: the folk's system data; opts: { name, edit, canEdit, tab, sel, feats: [info], arts: [info], card (the open feature's
  * card, HTML), rules (the Rules tab's editor, HTML), hint }. A tab that isn't offered falls back to Features; sel is kept inside the list.
  */
-export function folkModel(sys = {}, { name = "", edit = false, canEdit = false, tab = "features", sel = 0, feats = [], arts = [], card = "", rules = "", hint = "" } = {}) {
+export function folkModel(sys = {}, { name = "", edit = false, canEdit = false, tab = "features", sel = 0, feats = [], always = [], arts = [], card = "", rules = "", hint = "" } = {}) {
   edit = !!(edit && canEdit);
   const tabs = [{ k: "features", l: "Features" }, { k: "arts", l: "Folk Arts" }, { k: "description", l: "Description" }, ...(edit ? [{ k: "rules", l: "Rules" }] : [])];
   if (!tabs.some(t => t.k === tab)) tab = "features";
   sel = feats.length ? Math.min(Math.max(0, Math.trunc(Number(sel) || 0)), feats.length - 1) : -1;
-  return { name, edit, canEdit, tab, tabs, sel, feats, arts, card, rules, hint, flavor: String(sys.flavor ?? ""), sys, full: feats.length >= FOLK_FEATURES };
+  return { name, edit, canEdit, tab, tabs, sel, feats, always, arts, card, rules, hint, flavor: String(sys.flavor ?? ""), sys, full: feats.length >= FOLK_FEATURES };
 }
 
 function numbersHtml(m) {
@@ -65,8 +65,9 @@ function numbersHtml(m) {
 }
 
 function featuresPane(m) {
+  const every = (m.always ?? []).length ? `<p class="is-every">Every ${esc(m.name)} has ${m.always.map(a => `<button type="button" class="is-btn quiet" data-action="openLinked" data-uuid="${esc(a.uuid)}">${esc(a.name)}</button>`).join(", ")}.</p>` : "";   // v0.1.5
   const rows = m.feats.map((f, i) => rowHtml(f, { index: i, sel: i === m.sel, edit: m.edit, list: "features" })).join("");
-  const list = `<ul class="is-list">${rows}</ul>${m.edit ? (m.full ? "" : dropHtml("features", "action,feature", `Drop a Feature or an Action here (${FOLK_FEATURES} in all)`, FOLK_FEATURES)) : ""}`;
+  const list = `${every}<ul class="is-list">${rows}</ul>${m.edit ? (m.full ? "" : dropHtml("features", "action,feature", `Drop a Feature or an Action here (${FOLK_FEATURES} in all)`, FOLK_FEATURES)) : ""}`;
   if (!m.feats.length && !m.edit) return `<div class="is-pane"><p class="is-none">No feature yet.</p></div>`;
   const open = m.sel >= 0 ? m.feats[m.sel] : null;
   const head = m.edit && open && !open.missing ? `<div class="is-dh"><button type="button" class="is-btn quiet" data-action="openLinked" data-uuid="${esc(open.uuid)}">Open its sheet</button></div>` : "";

@@ -34,6 +34,6 @@ export function distanceState(squares, { text = "", traits = null, weapons = [],
   if (!Number.isFinite(squares)) return "";
   const of = (range, long) => { const b = rangeBand(squares, range); return !b ? "" : b.out ? "out" : b.banes || (long && squares <= 1) ? "long" : "in"; };
   const all = weapons.length ? weapons.map(w => { const u = weaponUse(w, traits, reach, squares); return of(u.range, u.long); })
-    : [/^reach$/i.test(String(text).trim()) ? of(String(reach)) : /^\s*\d/.test(String(text)) ? of(String(text).replace(/[^\d/]/g, "")) : ""];
+    : [/^reach$/i.test(String(text).trim()) ? of(String(reach)) : /^reach\s*\(\s*\d+\s*\)$/i.test(String(text).trim()) ? of(String(text).replace(/\D/g, "")) : /^\s*\d/.test(String(text)) ? of(String(text).replace(/[^\d/]/g, "")) : ""];
   return ["in", "long", "out"].find(k => all.includes(k)) ?? "";
 }

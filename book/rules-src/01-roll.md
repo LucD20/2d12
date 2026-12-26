@@ -216,7 +216,7 @@ On a Tier line, what follows the damage is a **rider**: "[V] 2d8 Pi; Prone" knoc
 
 ## Several Targets
 
-When one Action affects several creatures (an Area, a Strike on "up to three creatures", or one that says "all creatures"), you **roll once**, after the targets are chosen (for an Area, after you place it). The dice are shared, but every target is calculated on its own:
+When one Action affects several creatures (an Area, a Strike on "Three creatures", or one that says "all creatures"), you **roll once**, after the targets are chosen (for an Area, after you place it). The dice are shared, but every target is calculated on its own:
 
 - The **DC** is [[Versus|calculated against each creature]].
 - Each creature has its own Boons, Banes, Favored and Doomed: cover, Prone, Vulnerable, range and so on can apply to one target and not to another.
@@ -317,7 +317,7 @@ A single creature can be called "they": in "the creature is Hindered until they 
 
 **This turn.** "This turn" is the turn in progress, whoever's it is: on your turn, it counts from the start of your turn; on another creature's turn (a Reaction), from the start of that turn.
 
-**Up to.** A number of things you can use, gain or move is a maximum: you can use fewer, or none, unless the rule says you must. Targets are the exception: "up to three creatures" is one, two or three (see [[Targets]]). Damage is never "up to": you deal all of it.
+**Up to.** A number of things you can use, gain or move is a maximum: you can use fewer, or none, unless the rule says you must. Targets need at least one, and don't write "up to": "Three creatures" is one, two or three (see [[Targets]]). Damage is never "up to": you deal all of it.
 
 **Specific beats general.** When a card or a feature says something different from a general rule, the card or feature wins for that case. The Evade Action, for example, doesn't trigger Reactions although movement normally does.
 

@@ -80,6 +80,10 @@ export function setTieFlip(el, tie, side = "left") {
   el.disabled = !tie; el.dataset.side = side === "right" ? "right" : "left"; el.textContent = tieLabel(side);
 }
 
+/** v0.1.5: which square of a larger creature its Line starts at (E takes the next, Q the one before); off while the aim leaves one. */
+export const startLabel = s => `Start: ${s.of > 1 ? `${s.at + 1}/${s.of}` : "1/1"}`;
+export const lineStartHtml = s => `<button type="button" class="lb-tie lb-start"${s.of > 1 ? "" : " disabled"}>${startLabel(s)}</button>`;
+
 /** P11 B: why an enemy can't be Charged (its reason under its picture), "" when it can. need: the squares to move before it is in Range; line:
  *  a straight line reaches it (on either tie side) moving at least the minimum. */
 export function chargeReason({ need = 0, min = 3, max = 6, line = true } = {}) {
@@ -230,6 +234,7 @@ export function areaBarModel(a = {}) {
   return {
     head, tag, text, warn, note,
     tie: { show: line, on: line && !!a.tie, side: a.side === "right" ? "right" : "left" },
+    ...(a.starts === undefined ? {} : { start: { at: Math.max(0, Number(a.startAt) || 0), of: Number(a.starts) || 0 } }),
     you: { show: youShow, on: youShow && !!a.you && !!a.around, off: youShow && !a.around, label: a.self === false ? "Target too" : "You too", ...(onSquare ? { hide: true } : {}) },
     main: { label: a.confirm ? "Apply" : a.atPoint && !a.started ? "Set origin" : "Place", off: !a.confirm && !(a.atPoint && !a.started) && (!a.placed || !!a.far || !!a.noOrg || noAir) },
     ...(a.over === undefined ? {} : { over: a.over }), ...(a.air ? { air: { on: air, off: !a.air.is, hide: emanation && !onSquare, row: line } } : {}),
@@ -262,7 +267,7 @@ const airHtml = a => `<button type="button" class="lb-you lb-air${a.on ? " on" :
 /** G4: the area bar's HTML from areaBarModel: the title, the sentence (the count, Too far, or the targets), the note, then the Ties (a Line),
  *  "You too" (an Emanation), the main button (Place, Apply) and Cancel. */
 export function areaBarHtml(m, icon = "fa-burst") {
-  const left = (m.tie.show ? tieFlipHtml(m.tie.on, m.tie.side) : "") + (m.you.show ? youTooHtml(m.you.on, m.you.label, m.you.off).replace(">", m.you.hide ? " hidden>" : ">") : "") + (m.air && !m.air.row ? airHtml(m.air) : "")
+  const left = (m.tie.show ? tieFlipHtml(m.tie.on, m.tie.side) : "") + (m.start ? lineStartHtml(m.start) : "") + (m.you.show ? youTooHtml(m.you.on, m.you.label, m.you.off).replace(">", m.you.hide ? " hidden>" : ">") : "") + (m.air && !m.air.row ? airHtml(m.air) : "")
     + `<button type="button" class="lb-main fill"${m.main.off ? " disabled" : ""}>${m.main.label}</button>`;
   return askHtml({ icon, head: m.head, tag: m.tag, text: m.warn ? `<span class="lb-warn">${m.text}</span>` : m.text, note: m.note, lines: 2, ...(m.ht || m.over !== undefined ? { optsCls: "lb-ht",
     opts: (m.ht ? `<span class="lb-hr">${heightRowHtml(m.ht)}${m.air?.row ? airHtml(m.air) : ""}</span>` : "") + (m.over === undefined ? "" : `<span class="lb-hr lb-pr">${placeRowHtml(m.over)}</span>`) } : {}),
@@ -279,6 +284,7 @@ export function setAreaBar(bar, m) {
   if (m.over !== undefined) for (const b of bar.querySelectorAll(".lb-ov")) { const on = Number(b.dataset.over) === m.over; b.classList.toggle("fill", on); b.setAttribute("aria-pressed", String(on)); }
   if (m.air) { const b = bar.querySelector(".lb-air"); setYouToo(b, m.air.on, "In empty air", m.air.off); b.hidden = !!m.air.hide; }
   if (m.tie.show) setTieFlip(bar.querySelector(".lb-tie"), m.tie.on, m.tie.side);
+  if (m.start) { const b = bar.querySelector(".lb-start"); if (b) { b.disabled = m.start.of < 2; b.textContent = startLabel(m.start); } }
   if (m.you.show) { const b = bar.querySelector(".lb-you:not(.lb-air)"); setYouToo(b, m.you.on, m.you.label, m.you.off); if (b) b.hidden = !!m.you.hide; }
   const mb = bar.querySelector(".lb-main");
   if (mb) { mb.disabled = !!m.main.off; mb.textContent = m.main.label; }

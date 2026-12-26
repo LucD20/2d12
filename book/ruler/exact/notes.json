@@ -84,6 +84,7 @@
   "Quick Study": {"print":"8cdec95135","needs":["turn"],"why":"A free Assess, then your next roll uses the target's lowest Defense."},
   "Push Through": {"print":"45c3d124f4","needs":["condition"],"why":"Stops one short condition."},
   "Never the Same Way Twice": {"print":"f15b8703ad","needs":["turn"],"why":"Your next Action triggers no Reactions."},
+  "Born to the Weight (Feature)": {"print":"5858b1c492","needs":["map"],"why":"Heavy armor without the Speed -1. Every Dwarf has it, so it is part of the folk's price, not a choice."},
   "Stone Blood": {"blow":{"guard":6,"only":"the next one"},"print":"1e1c2d4a8e","needs":["blow"],"why":"Guard 6 after a melee Strike hurt you."},
   "Rooted Line": {"print":"3ac41c7ad4","needs":["map"],"why":"Steadiness 2 more."},
   "Stone-Sense (Feature)": {"print":"512cd9ee1c","needs":["map"],"why":"A sense."},
