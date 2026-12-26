@@ -1,0 +1,19 @@
+Home Strike: a Reaction fails (it isn't a Reaction); not one holds; 1 AP or less fails (printed 2 AP); cost 1 AP or less fails
+ok a Reaction only when it is one
+ok its AP, or unknown
+Home Riposte: a Reaction holds (it is a Reaction); not one fails; 1 AP or less holds (printed 1 AP); cost 1 AP or less holds
+ok a Reaction only when it is one
+ok its AP, or unknown
+Home Draft: a Reaction fails (it isn't a Reaction); not one holds; 1 AP or less unknown (it can't be known here); cost 1 AP or less unknown
+ok a Reaction only when it is one
+ok its AP, or unknown
+Home Blank: a Reaction fails (it isn't a Reaction); not one holds; 1 AP or less unknown (it can't be known here); cost 1 AP or less unknown
+ok a Reaction only when it is one
+ok its AP, or unknown
+Home Free: a Reaction fails (it isn't a Reaction); not one holds; 1 AP or less holds (printed 0 AP); cost 1 AP or less holds
+ok a Reaction only when it is one
+ok its AP, or unknown
+ok a line on a Reaction starts with a Reaction picked
+the list: Home Strike · 2 AP | Home Riposte · 1 AP | Home Draft | Home Blank | Home Free · 0 AP
+ok no 0 AP for an Action with no AP written
+all ok
