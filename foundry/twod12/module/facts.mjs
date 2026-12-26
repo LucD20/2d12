@@ -130,7 +130,7 @@ const R = [];
 const fam = (subject, property, o) => R.push({ subject, property, key: `${subject}:${property}`, type: "flag", values: null, points: null, marks: "", ...o });
 for (const X of ["self", "target", "user", "origin"]) {
   // v0.0.749 (stage 4, section 3's words): a target's state is said of the target ("against a Bloodied target")
-  const st = w => (X === "target" ? W(() => `against a ${w} target`, () => `against a target that isn't ${w}`) : W(() => `while ${theirs(X)} ${w}`, () => `while ${isnt(X)} ${w}`));
+  const st = w => (X === "target" ? W(() => `against ${a(w)} ${w} target`, () => `against a target that isn't ${w}`) : W(() => `while ${theirs(X)} ${w}`, () => `while ${isnt(X)} ${w}`));
   fam(X, "bloodied", { marks: X === "self" ? "S" : "E", words: st("Bloodied") });
   fam(X, "strained", { marks: "E", words: st("Strained") });
   // v0.0.863 (Lucas, 2026-12-18, "Build E1 to E3"; Feed on Misery: "a creature that already has a condition"): the value "any" is any of Chapter 8's

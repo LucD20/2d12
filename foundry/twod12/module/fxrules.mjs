@@ -898,7 +898,7 @@ function headAndPayload(head, p, one = false) {   // v0.0.791: one: the head is 
 /** The clauses after a sentence's head: its `while` terms, then the ones its type doesn't say (ctx.left). */
 const nowClauses = (terms, nmz, r = null, ctx = {}) => {
   const changed = r?.moment === "stateChange", resist = ["resistance", "weakness", "immunity"].includes(r?.stat), late = { resist, changed, dealt: changed || resist || r?.moment === "damage", mine: resist || r?.stat === "sizeRank" };
-  const l = [...terms.map(t => factWords(t, false, nmz, resist ? late : null)), ...(ctx.left ?? []).map(t => factWords(t, false, nmz, late))];
+  const l = [...terms.map(t => factWords(t, false, nmz, resist ? late : null)), ...(ctx.left ?? []).map(t => factWords(t, false, nmz, late))].filter(Boolean);
   return l.length ? `, ${andJoin(l)}` : "";
 };
 const isTargetIs = (t, role) => t === `target:is:${role}`;

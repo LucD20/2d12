@@ -23,6 +23,7 @@ applied:rounds atMost 2: that would last 2 rounds at most | not: that would last
 applied:rounds equals 2: that would last 2 rounds | not: that wouldn't last 2 rounds
 target:distance atMost 1: adjacent to them | the Reach: within their Reach | a formula: within their Power Modifier + 2 in squares
 ok a trigger's distance with a formula is in words
+ok an Engaged target, an Undead creature
 Has Resist 5 Fire, from an Undead creature.
 Resist 5 Fire damage from [Spell] Actions, from any creature but Oren.
 An Action costs 1 AP, with a Fire spell.

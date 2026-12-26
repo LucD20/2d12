@@ -54,6 +54,7 @@ console.log(`target:distance atMost 1: ${F.termWords({ atMost: ["target:distance
 const trig = R.triggerSentence({ moment: "damage", when: ["target:ally", { atMost: ["target:distance", "pow + 2"] }] });
 t("a trigger's distance with a formula is in words", /within their Power Modifier \+ 2 in squares/.test(trig) && !/\bpow\b/.test(trig), trig);
 
+t("an Engaged target, an Undead creature", F.termWords("target:engaged") === "against an Engaged target" && F.termWords("target:tag:undead") === "against an Undead creature" && F.termWords("target:bloodied") === "against a Bloodied target");
 /* 3. the sentences, read */
 const SAY = [
   st("resistance", { subtype: "Fi", amount: 5, when: ["user:tag:undead"] }), st("resistance", { subtype: "Fi", amount: 5, when: ["source:trait:spell", { not: "user:is:origin" }] }), ch("apCost", { toAp: 1 }, ["action:path:fire"]), ch("surgeCost", { amount: 1 }, ["self:own-turn"]), ch("surgeCost", { amount: 1, oncePer: "turn" }, ["action:trait:spell", "self:own-turn"]),
