@@ -117,11 +117,6 @@ const a2 = act2([]); await a2.toggleStatusEffect("empowered", { active: true });
 applied.length = 0; await a2.toggleStatusEffect("empowered", { overlay: true, active: true }); console.log("not on: a right-click does nothing:", applied.length, "applied,", hudCalls.length, "own toggles");
 const plain = { name: "Prone", statuses: new Set(["prone"]), getFlag: () => undefined }; const a3 = act2([plain]); hudCalls.length = 0;
 await a3.toggleStatusEffect("prone", { active: false }); console.log("a condition without a value: Foundry's own toggle:", hudCalls.join(", "));
-const mkEl = id => ({ dataset: { statusId: id } }); const els = [mkEl("empowered"), mkEl("prone"), mkEl("enfeebled")];
-const hudRoot = { querySelectorAll: () => els };
-const fxE = mkValued("empowered", 2); const count = E.valuedHud({ document: { actor: act2([fxE]) } }, hudRoot);
-console.log("the HUD's statuses the creature has:", count, "| hover texts written (none since v0.0.420):", els.filter(e => e.dataset.tooltip).length);
-console.log("no HUD root or no creature:", E.valuedHud({ document: { actor: act2([]) } }, null), E.valuedHud({}, hudRoot));
 
 // ---------------------------------------------------------------- "increase your value by N": a rider can stack
 console.log("\n--- a rider that increases the value");

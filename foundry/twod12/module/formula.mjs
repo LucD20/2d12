@@ -27,7 +27,6 @@ export const REFERENCES = {
 
 /** The functions a formula may call, with how many arguments each takes ([min, max]). */
 const FUNCS = { floor: [Math.floor, 1, 1], ceil: [Math.ceil, 1, 1], round: [Math.round, 1, 1], abs: [Math.abs, 1, 1], min: [Math.min, 1, 9], max: [Math.max, 1, 9] };
-export const FORMULA_FUNCS = Object.keys(FUNCS);
 /** The names a formula reads from a creature (@origin.pow, @self.speed, or bare `speed` where the reader allows it). */
 export const NAME_KEYS = Object.keys(REFERENCES);
 const DICE_RE = /\d\s*d\s*\d/i;

@@ -179,7 +179,7 @@ byUuid.set(goblin.uuid, goblin);
   console.log("Quickened 2 apMax/regain:", CB.apMax({ actor: aQ }), CB.apPerTurn({ actor: aQ }));
   console.log("Slowed 2 apMax/regain:", CB.apMax({ actor: aS }), CB.apPerTurn({ actor: aS }));
   console.log("Dazed 2 split(4)/(1):", JSON.stringify(CR.dazeSplit(4, 2)), JSON.stringify(CR.dazeSplit(1, 2)));
-  console.log("Staggered reactionsOff:", CR.reactionsOff(aStg));
+  console.log("Staggered reactionsOff:", !!CR.reactionsOffWhy(aStg));
   console.log("Imperiled doom/slowed:", CF.doomStatus(aImp), CB.slowedOf(aImp));
   console.log("Exhausted 2 mods/speed(5):", sumMods(aExh, ["strike"]), "|", SP.applySpeedMods(aExh, 5, { minus: 2 }));
 }

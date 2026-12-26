@@ -2,10 +2,10 @@ import { turnEnder } from "./turnend.mjs";   // v0.0.984: whose turn ended
 import { allEffects } from "./passives.mjs";
 import { effectOff } from "./escalation.mjs";
 import { rollFacts, againstFacts, forTarget, testRule, ruleHolds, hasTerms, namesOf } from "./rulequery.mjs";   // v0.0.750 (the Effect redesign, stage 5): the readers on the stored `when`
-import { numberOf, rulesOfType, appliesOf, shadowed, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, effectWhat, flagOf, effectValue, effectNumbers, effectOriginActor, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
+import { numberOf, rulesOfType, appliesOf, shadowed, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, shortName, flagOf, effectValue, effectNumbers, effectOriginActor, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
 import { openEffectSheet } from "./fxopen.mjs";
 import { bumpExhausted, isExhaustedFx, exhaustedClick, heldModifiers } from "./sleep.mjs";
-import { fxTipHtml, hoverOf, perFrame, deleteEffects, unset, esc, condPicHtml } from "./util.mjs";   // v0.0.254: the HUD's hover cards; v0.0.361: perFrame
+import { hoverOf, perFrame, deleteEffects, unset, esc, condPicHtml } from "./util.mjs";   // v0.0.361: perFrame
 import { TWOD12 } from "./config.mjs";
 import { combatantOf } from "./combat.mjs";
 import { onceKey, onceBlocked, ignoredBy, ignoreHolds } from "./automation.mjs";
@@ -138,8 +138,7 @@ export async function applyBoonEffect(actor, cfg, origin) {
 }
 
 
-/** Effects are often named "Effect: Name" in the world; cards and dialogs show just "Name". */
-export const shortName = n => String(n ?? "").replace(/^\s*Effect:\s*/i, "");
+export { shortName };   // rulequery.mjs's: other modules read it from here
 
 /**
  * Banes from the creature's own state. Exhausted N emits Banes via its own canonical ActiveEffect rule when present;
@@ -898,7 +897,6 @@ export function tickUpdate(fl, rem, round, baseName = "") {
 }
 
 export function registerEffectHooks() {
-  Hooks.on("renderTokenHUD", (app, html) => { try { valuedHud(app, html); } catch (e) { console.warn("twod12 | token HUD", e); } });
   // An effect that brought other conditions with it takes them away when it goes (removed by hand, from the HUD, or ended).
   Hooks.on("deleteActiveEffect", (fx, options, userId) => {
     try {
@@ -1044,15 +1042,6 @@ function positionPanel() {
   const r = sb.getBoundingClientRect();
   panel.style.right = `${Math.max(8, window.innerWidth - r.left + 8)}px`;
   panel.style.top = `${Math.max(8, r.top + 8)}px`;
-}
-/** v0.0.257 (Lucas): the hover card of an icon of the panel beside the chat (the sheet's and the HUD's card, with the panel's own controls). */
-export function panelCardHtml(e, actor, { dur = "", note = "" } = {}) {
-  const counter = isExhaustedFx(e) && actor?.type === "character", valued = isValued(e);
-  const name = valued ? `${baseNameOf(e)} ${Number(e.getFlag(F, "value")) || 1}` : counter && actor.system.exhausted > 0 ? `${e.name} ${actor.system.exhausted}` : e.name;
-  const text = hoverOf(e.getFlag(F, "hover"), e.getFlag(F, "description") ?? e.description);
-  const by = e.origin && e.origin !== actor?.uuid ? (fromUuidSync(e.origin)?.name ?? "") : "";
-  return fxTipHtml({ name, dur: dur || "until removed", text: [text, note].filter(Boolean).join(" "), what: effectWhat(e), source: by ? `From ${by}` : "",
-    controls: valued || counter ? "Click: +1 · Right-click: −1 · Shift+click: settings · Ctrl+click: remove" : "Click: open · Right-click: remove" });
 }
 /**
  * Pure (v0.0.621, Lucas picked mockup effect-dock-tip B; he asked for this hover text): the Effect dock's hover card, a small stat block.
@@ -1262,17 +1251,6 @@ function valuedClick(fx, { shift, ctrl }) {
   if (ctrl) return fx.delete();
   if (shift) return openEffectSheet(fx);
   return bumpValued(fx, 1);
-}
-
-/** The token HUD's condition grid: the tooltip of a condition with a value says its value and the clicks. (The clicks go through the status toggle, wrapped below.) */
-export function valuedHud(app, html) {
-  const root = typeof HTMLElement !== "undefined" && html instanceof HTMLElement ? html : (html?.[0] ?? html ?? app?.element);
-  const actor = (app?.document ?? app?.object)?.actor;
-  if (!root?.querySelectorAll || !actor) return 0;
-  let n = 0;
-  // v0.0.421 (the audit): the hover cards went in v0.0.420 (the tooltip review); this counts the statuses the creature has (no card is built)
-  for (const el of root.querySelectorAll("[data-status-id]")) if (actor.effects.some(x => x.statuses?.has?.(el.dataset.statusId))) n++;
-  return n;
 }
 
 /** Bare statuses that are NOT Condition items (health states, stealth markers). All other Conditions MUST apply a Condition item. */

@@ -70,21 +70,22 @@ export const slugLabel = (family, slug) => slugTable(family)?.label.get(slug) ??
 export const SUBJECTS = ["self", "target", "user", "origin", "action", "source", "roll", "weapon", "damage", "cause", "applied"];   // v0.0.772: applied, the Effect being put on
 export const CREATURES = new Set(["self", "target", "user", "origin"]);
 export const ROLES = ["self", "origin", "target", "user", "aim"];
-const HOST = ["origin", "cause", "aim"];
+/** What only an applied Effect (or a placed Zone) has: its origin, what caused it, the creature it is aimed at. */
+export const HOST_SUBJECTS = ["origin", "cause", "aim"];
 /** The reading points (2.5) and the subjects each can fill (2.4). A row (Z) has no `self`. */
 export const POINTS = {
-  R1: ["self", "target", "user", "action", "source", "roll", "weapon", ...HOST],
-  R2: ["self", "target", "user", "action", "source", "roll", "weapon", ...HOST],
-  D: ["self", "target", "user", "source", "damage", ...HOST],
-  C: ["self", "target", "user", "source", "damage", ...HOST],
-  U1: ["self", "user", "action", "weapon", ...HOST],
-  U2: ["self", "user", "target", "action", "weapon", ...HOST],   // v0.0.770 (stage 7): an Action's use names its targets (Shield Wall)
-  T: ["self", "user", ...HOST], N: ["self", ...HOST], S: ["self", ...HOST], A: ["self", ...HOST],   // v0.0.770: a turn names whose it is
-  Z: ["target", ...HOST],
+  R1: ["self", "target", "user", "action", "source", "roll", "weapon", ...HOST_SUBJECTS],
+  R2: ["self", "target", "user", "action", "source", "roll", "weapon", ...HOST_SUBJECTS],
+  D: ["self", "target", "user", "source", "damage", ...HOST_SUBJECTS],
+  C: ["self", "target", "user", "source", "damage", ...HOST_SUBJECTS],
+  U1: ["self", "user", "action", "weapon", ...HOST_SUBJECTS],
+  U2: ["self", "user", "target", "action", "weapon", ...HOST_SUBJECTS],   // v0.0.770 (stage 7): an Action's use names its targets (Shield Wall)
+  T: ["self", "user", ...HOST_SUBJECTS], N: ["self", ...HOST_SUBJECTS], S: ["self", ...HOST_SUBJECTS], A: ["self", ...HOST_SUBJECTS],   // v0.0.770: a turn names whose it is
+  Z: ["target", ...HOST_SUBJECTS],
   // v0.0.770 (stage 7, the moments: fxrules.mjs MOMENT_LIST): a movement or the square it enters (M), a Forced Movement (F), a Save (V), an Effect
   // being applied (G)
-  M: ["self", "user", ...HOST], F: ["self", "user", "target", "source", ...HOST], V: ["self", "user", "target", "source", ...HOST],
-  G: ["self", "user", "target", "source", "applied", ...HOST]   // v0.0.772 (stage 7c): the Effect being put on (applied)
+  M: ["self", "user", ...HOST_SUBJECTS], F: ["self", "user", "target", "source", ...HOST_SUBJECTS], V: ["self", "user", "target", "source", ...HOST_SUBJECTS],
+  G: ["self", "user", "target", "source", "applied", ...HOST_SUBJECTS]   // v0.0.772 (stage 7c): the Effect being put on (applied)
 };
 /** v0.0.770: the points of the moments that name another creature (a Reaction's trigger reads its R facts there). */
 const MOMENT_PTS = ["T", "U2", "R2", "D", "C", "M", "F", "V", "G"];
@@ -303,7 +304,7 @@ const insideW = (s, how) => {
 
 /* ------------------------------------------------------------------ the grammar (2.3) */
 const PART = /^[a-z0-9-]+$/;
-const NUM_OPS = ["atLeast", "atMost", "equals"];
+export const NUM_OPS = ["atLeast", "atMost", "equals"];
 /** A fact string's parts, or null: { subject, property, value, family }. */
 const parsed = new Map();
 export function parseFact(s) {
@@ -406,14 +407,6 @@ export function whenNames(when, famKey) {
   const hit = t => (typeof t === "string" ? parseFact(t)?.family?.key === famKey : !t || typeof t !== "object" ? false : t.not !== undefined ? hit(t.not)
     : Array.isArray(t.or) ? t.or.some(hit) : Array.isArray(t.and) ? t.and.some(hit) : NUM_OPS.some(k => Array.isArray(t[k]) && hit(t[k][0])));
   return (Array.isArray(when) ? when : []).some(hit);
-}
-/** Does a term name this subject (or role)? */
-export const termNames = (t, subject) => termSubjects(t).has(subject);
-/** Every top-level term of a list split by class (now, roll, target). */
-export function byClass(when) {
-  const out = { now: [], roll: [], target: [] };
-  for (const t of when ?? []) out[termClass(t)].push(t);
-  return out;
 }
 
 /* ------------------------------------------------------------------ the fact sets (one point's facts) */

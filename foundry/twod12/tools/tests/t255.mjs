@@ -40,7 +40,6 @@ console.log("the Profane Tag:", J.hasProfaneTag({ system: { tags: new Set(["prof
 
 console.log("--- the passives' hooks (hooks.mjs)");
 const H = await import(ROOTURL + "module/hooks.mjs");
-console.log("works at its rung:", H.hookOn(2, 1), H.hookOn(2, 2), H.hookOn(6, 5), H.hookOn(0, 0), "| the traits:", H.hasTraits(new Set(["divine", "focus"]), ["divine"]), H.hasTraits(new Set(["focus"]), ["divine"]));
 
 console.log("--- Rebuke: moves away (moment.mjs)");
 const M = await import(ROOTURL + "module/moment.mjs");

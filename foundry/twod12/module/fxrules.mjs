@@ -10,7 +10,7 @@ import { bbAmount, bbTag, BB_NAMES } from "./calc.mjs";   // v0.0.780: the name 
 import { SUBS as SUB_INK } from "./chatcards.mjs";
 import { SENSE_NEEDS } from "./senseneeds.mjs";
 import { resolve, diceText, valuesOf, formulaWords, numberWords, formulaIssue, diceIssue, cantRead } from "./formula.mjs";
-import { toSlug, slugOf, FactSet, testWhen, causeOf, parseFact, slugTable, slugLabel, termWords as factWords, whyWords, termIssues, termSubjects, distanceW } from "./facts.mjs";
+import { toSlug, slugOf, FactSet, testWhen, causeOf, parseFact, slugTable, slugLabel, termWords as factWords, whyWords, termIssues, termSubjects, distanceW, HOST_SUBJECTS } from "./facts.mjs";
 
 const T = () => TWOD12;
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.trunc(Number(n)) || 0));
@@ -87,8 +87,6 @@ export const HELD_EFFECTS = { preventOne: "One of them isn't put on (you choose)
 /** v0.0.899 (Not One Step): what a movement Reaction's roll does to the movement it answers (system.disruptsMove; moment.mjs disruptsAt). */
 export const DISRUPTS_MOVE = { t2: "On a Tier 2 or 3, its movement ends", t3: "On a Tier 3, its movement ends" };
 export const HELD_DAMAGE = { halve: "The creature takes half (rounded up)", halveVigor: "The creature takes half of the Vigor part (rounded up)", shareHalf: "Half to you (rounded up)" };   // v0.0.775: "lands" (Dying Flare's, v0.0.640) left: its own fall is a Last Gasp Trigger, after the damage
-/** A term in the dictionary's words (facts.mjs termWords), for the sheets. */
-export const factWordsOf = t => factWords(t);
 /* v0.0.774 (stage 7d): a Reaction's trigger in words. A term on the creature (`user`) or the target says whose it is ("the creature is an enemy"),
    since its family's words ("an enemy") don't; a trait of the Action behind it reads "with a [Strike] Action". mode "line" (the listing's line)
    or "said" (the sentence's tail). The words are frozen by t524. */
@@ -1814,7 +1812,6 @@ export function rulePoints(rIn) {
 }
 
 /* ------------------------------------------------------------------ the check (2.5, 2.6: ruleIssues) */
-const HOST_SUBJECTS = ["origin", "cause", "aim"];
 const OPEN_KNOWN = { "action:name": "name", "self:effect": "effect", "target:effect": "effect", "user:effect": "effect", "origin:effect": "effect", "target:tag": "tag", "user:tag": "tag" };
 const factsIn = (t, out = []) => { if (typeof t === "string") out.push(t); else if (t && typeof t === "object") { if (t.not !== undefined) factsIn(t.not, out); for (const k of ["or", "and"]) if (Array.isArray(t[k])) t[k].forEach(x => factsIn(x, out)); for (const k of ["atLeast", "atMost", "equals"]) if (Array.isArray(t[k])) out.push(t[k][0]); } return out; };
 /** A reading point in words (2.5), for the "split this rule" issue. */
@@ -2013,11 +2010,7 @@ export function hoverCardText(rulesIn, endsIn, ctx = {}) {
   return `${body}${body ? " " : ""}${endsSentence(endsIn, ctx)}`.trim();
 }
 
-/* ------------------------------------------------------------------ spent rules ("Next one only") */
-/** Rules that can be spent ("Next one only"); the others are passive. */
-export const spendable = r => { const n = normRule(r); return n.ruleType === "rolls" && !!n.nextRollOnly; };
-/** The Effect ends when every spendable rule is spent (an Effect with no spendable rule never ends this way). */
-export const allSpent = (rules, spent = []) => { const s = (rules ?? []).filter(spendable); return s.length > 0 && s.every(r => (spent ?? []).includes(normRule(r).id)); };
+/* ------------------------------------------------------------------ the Movement limit */
 /** The Movement limit (move.mjs): does a willing move from `before` to `after` squares away from the origin break it? */
 export const moveLimitBreaks = (dir, before, after) => (dir === "awayFromOrigin" ? after > before : after < before);
 

@@ -3,7 +3,7 @@
 //     Token HUD's status palette is grouped (Health, Movement, Senses, Harmful, Helpful; the book has no groups: Claude's) and each icon has its
 //     name beside it. Foundry's own icons are kept (moved into the groups); v0.0.503: the whole row is the button (groupPalette).
 //   - (v0.0.501: the numbers on the map's icons are the numbered icons of condnum.mjs; v0.0.500's drawing over Foundry's effect sprites showed
-//     nothing and is gone. effectNumber stays for the tests.)
+//     nothing and is gone.)
 import { condPic } from "./util.mjs";
 // Pure helpers first (the tests load them).
 
@@ -30,14 +30,6 @@ export function groupStatuses(ids = []) {
   const rest = ids.filter(id => !placed.has(id));
   if (rest.length) out.push({ key: "other", label: "Other", ids: rest });
   return out;
-}
-
-/** Pure: the number an effect shows on the map: its value flag, else the number its name ends with ("Vulnerable 1"); 0 for none. */
-export function effectNumber(e) {
-  const v = Math.trunc(Number(e?.flags?.twod12?.value ?? e?.getFlag?.("twod12", "value")));
-  if (Number.isFinite(v) && v > 0) return v;
-  const m = String(e?.name ?? "").trim().match(/\s(\d+)$/);
-  return m ? Number(m[1]) : 0;
 }
 
 const nameOf = id => (CONFIG.statusEffects ?? []).find(s => s.id === id)?.name ?? id;

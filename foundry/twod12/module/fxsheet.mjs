@@ -34,8 +34,8 @@ const amount = (f, cur, min, max, ph = "1") => `<span class="fr-step fr-amt"><bu
 const tog = (f, on, label) => `<span class="fr-tog${on ? " on" : ""}" data-fr="tog" data-f="${f}" role="switch" aria-checked="${!!on}" tabindex="0"><span class="box"></span>${label}</span>`;
 /** A key that is there or not (a part, an ending, a flag): data-fr="has" adds its default or removes it. */
 const has = (f, on, label) => `<span class="fr-tog${on ? " on" : ""}" data-fr="has" data-f="${f}" role="switch" aria-checked="${!!on}" tabindex="0"><span class="box"></span>${label}</span>`;
-const text = (f, v, ph = "", cls = "") => `<input type="text" class="fr-in ${cls}" data-fr-in="${f}" value="${esc(v)}" placeholder="${esc(ph)}" aria-label="${esc(ph || f)}">`;
-const sel = (f, cur, opts, label = "") => `<select class="fr-sel" data-fr-in="${f}" aria-label="${esc(label || f)}">${opts.map(([v, l, dis]) => `<option value="${esc(v)}"${String(cur) === String(v) ? " selected" : ""}${dis ? " disabled" : ""}>${esc(l)}</option>`).join("")}</select>`;
+export const text = (f, v, ph = "", cls = "") => `<input type="text" class="fr-in ${cls}" data-fr-in="${f}" value="${esc(v)}" placeholder="${esc(ph)}" aria-label="${esc(ph || f)}">`;
+export const sel = (f, cur, opts, label = "") => `<select class="fr-sel" data-fr-in="${f}" aria-label="${esc(label || f)}">${opts.map(([v, l, dis]) => `<option value="${esc(v)}"${String(cur) === String(v) ? " selected" : ""}${dis ? " disabled" : ""}>${esc(l)}</option>`).join("")}</select>`;
 const grid = rows => `<div class="fr-pgrid">${rows.filter(Boolean).map(([l, c]) => `<span class="fr-pl">${l}</span><div class="fr-pc">${c}</div>`).join("")}</div>`;
 const help = t => `<p class="fr-help">${t}</p>`;
 const tiersRow = (f, list) => [1, 2, 3].map(t => `<span class="fr-tog${(list ?? []).includes(t) ? " on" : ""}" data-fr="tier" data-f="${f}" data-v="${t}" role="switch" aria-checked="${(list ?? []).includes(t)}" tabindex="0"><span class="box"></span>T${t}</span>`).join("");

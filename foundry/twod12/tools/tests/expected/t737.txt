@@ -1,0 +1,30 @@
+ok byClass is gone
+ok termNames is gone
+ok FORMULA_FUNCS is gone
+ok reactionsOff is gone
+ok hookOn is gone
+ok hasTraits is gone
+ok allSpent is gone
+ok spendable is gone
+ok factWordsOf is gone
+ok valuedHud is gone
+ok panelCardHtml is gone
+ok one effectNumber: the map's (tokenfx.mjs)
+ok ADD_MENU stays (fxrules.mjs)
+ok zoneDefault stays (fxrules.mjs)
+ok sparseEnds stays (fxrules.mjs)
+ok sparseIfAppliedAgain stays (fxrules.mjs)
+ok sparseZone stays (fxrules.mjs)
+ok whenIssues stays (facts.mjs)
+ok standingFacts stays (rulequery.mjs)
+ok extraChoices stays (bonus.mjs)
+ok the subjects only an Effect has: once, in facts.mjs
+ok the number tests: once, in facts.mjs
+ok a Reaction's kind: once, in fxlines.mjs
+ok a Reaction's moment: once, in fxlines.mjs
+ok the rule editor's select: once, in fxsheet.mjs
+ok the rule editor's text box: once, in fxsheet.mjs
+ok whose turn is this creature's: once, in automation.mjs
+ok a name without "Effect: ": once, in rulequery.mjs
+ok effects.mjs still gives shortName to the files that read it there
+all ok

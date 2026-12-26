@@ -9,8 +9,6 @@ import { onceKey, afterOnceBlocked } from "./automation.mjs";
 export const lineState = r => r?.cardLine ?? "";
 import { deleteEffects } from "./util.mjs";   // v0.0.614: only the effects still there
 
-/** Pure: does a gated rule work at this Escalation (rung 0: always)? */
-export const hookOn = (rung, escalation) => !rung || (Number(escalation) || 0) >= rung;
 /** Effective AP cost of an Action Version after `changesAction` (what: apCost) rules: their `when` (the Action's name, its printed AP) over its use. */
 export function effectiveAp(actor, item, v) {
   const ap = Number(v?.ap ?? v) || 0;
@@ -162,8 +160,6 @@ export function evadeBonus(actor) {
     .filter(({ rule: r, effect: e }) => r.what === "evadeSquares" && (!r.when?.length || ruleHolds(r, f ??= useFactsOf(actor, basicActionOf(actor, "safeMovement")), e, ["roll", "target"])))
     .reduce((t, { rule: r }) => t + Math.max(1, Number(r.squares) || 1), 0);
 }
-/** Pure: does an Action's trait set have every trait of a list? */
-export const hasTraits = (traits, need = []) => (need ?? []).every(t => traits?.has?.(t) ?? (traits ?? []).includes?.(t));
 
 /* ---- turn movement & Strike state tracking (actor flags moveState / strikeState), read by the roll dialog's chips ---- */
 const F = "twod12";

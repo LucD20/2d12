@@ -66,7 +66,7 @@ console.log("Challenged keeps its [Strike] and counts only against others:", JSO
 console.log("--- the pure rules (condrules.mjs)");
 console.log("Dazed 1 with 3 AP:", JSON.stringify(R.dazeSplit(3, 1)), "| Dazed 2 with 1 AP:", JSON.stringify(R.dazeSplit(1, 2)), "| Dazed 1 with 0 AP:", JSON.stringify(R.dazeSplit(0, 1)));
 const stag = { effects: [applied("g1", "Staggered (Reactions)", flagsOf("Staggered", "reactions"))] };
-console.log("Staggered: Reactions off:", R.reactionsOff(stag), "| nothing on:", R.reactionsOff({ effects: [] }), "| a disabled one:", R.reactionsOff({ effects: [{ ...stag.effects[0], disabled: true }] }));
+console.log("Staggered: Reactions off:", !!R.reactionsOffWhy(stag), "| nothing on:", !!R.reactionsOffWhy({ effects: [] }), "| a disabled one:", !!R.reactionsOffWhy({ effects: [{ ...stag.effects[0], disabled: true }] }));
 console.log("Bleed's pool: Bo/In", R.bleedPool("", ["body", "instinct"]), "| Mi/Ap", R.bleedPool("", ["mind", "appeal"]), "| [V] (Ap)", R.bleedPool("B", ["appeal"]), "| attrs 'mi/ap':", R.parseAttrs("mi/ap").join(","));
 const bl = applied("b1", "Bleed", { ...flagsOf("Lingering"), bleed: { dmg: "1d6", pool: "M", sub: "Ho", attrs: ["mind", "appeal"] } });
 console.log("a card's Bleed over the condition's:", JSON.stringify(R.bleedOf(bl)), "->", R.bleedText(R.bleedOf(bl)), "| the bare condition:", R.bleedText(R.bleedOf(applied("b2", "Bleed", flagsOf("Lingering")))), "| DC 15:", R.bleedText({ dmg: "2", attrs: ["body", "instinct"], dc: 15 }));

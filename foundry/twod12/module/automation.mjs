@@ -15,7 +15,7 @@ import { whenNames } from "./facts.mjs";
 const F = "twod12";
 
 /* ------------------------------------------------------------------ once per round */
-const ownIndex = (c, actor) => c.turns.findIndex(x => x.actor === actor || (actor?.isToken && x.tokenId === actor.token?.id));
+export const ownIndex = (c, actor) => c.turns.findIndex(x => x.actor === actor || (actor?.isToken && x.tokenId === actor.token?.id));
 /** The key a setting's use is remembered under: the effect (or passive) id, the kind (m: modifier, b: bonus) and its index. */
 // v0.0.779 (the new Stacking, C13): the key is the effect's (sameKey), not the instance's: two instances of one card are used once a round together
 export const onceKey = (e, kind, i) => `${String(sameKey(e) || e.id).replace(/\./g, "_")}~${kind}${i}`;
@@ -57,7 +57,7 @@ export async function markOnce(actor, keys, vs = {}) {
 
 /**
  * v0.0.323 (PACK EFFECT-SHEET, "Next one only"): these rules ("effectId|ruleId") were used: each is spent on its effect (greyed in the editor, never offered
- * again), and the effect ends when every rule that can be spent is spent (fxrules.mjs allSpent). Only an owner writes it (else the GM, damage.mjs).
+ * again), and the effect ends when every rule that can be spent is spent (rulequery.mjs spendableIds). Only an owner writes it (else the GM, damage.mjs).
  */
 export async function markSpent(actor, keys) {
   const list = [...new Set(keys ?? [])].filter(Boolean);

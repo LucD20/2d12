@@ -5,14 +5,13 @@
 //   - the lines' parts: the key paths each owns (t493: every key of a type is in one line; every control writes a path of its line);
 //   - the `when` edits (add in the sentence's order, an "or", "unless", a value, a number, remove);
 //   - the families a rule can read (the "+ Add › Only when…" menu, and the code view's completion): only those every part of the rule reads.
-import { REGISTRY, POINTS, SLOTS, parseFact, termWords, slugTable, slugLabel, termIssues, toSlug } from "./facts.mjs";
+import { REGISTRY, POINTS, SLOTS, NUM_OPS, HOST_SUBJECTS, parseFact, termWords, slugTable, slugLabel, termIssues, toSlug } from "./facts.mjs";
 import * as R from "./fxrules.mjs";
 
 const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
 const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 const plain = t => R.plainText(t ?? "");
 const refN = (x, ctx, d) => ctx?.names?.[x?.uuid] || x?.name || d;
-const NUM_OPS = ["atLeast", "atMost", "equals"];
 
 /* ------------------------------------------------------------------ the ten types, in words (the new rule's list, the rule's head line) */
 export const TYPE_LIST = [
@@ -314,7 +313,6 @@ export function termFor(famKey, value = "", { op = "atLeast", n = 2 } = {}) {
 }
 
 /* ------------------------------------------------------------------ what a rule can read (the "+ Add › Only when…" menu, completion) */
-const HOST_SUBJECTS = ["origin", "cause", "aim"];
 /** The points a rule is read at (2.5); a rule with no part yet: standing (S). */
 export const pointsOf = r => { const p = [...new Set(R.rulePoints(r).map(x => x.point).filter(Boolean))]; return p.length ? p : ["S"]; };
 /** Can a family (with one role, for a relation) be read at every one of these points, on this host? */
@@ -415,8 +413,8 @@ export function rowLines(p, rowsIn, ctx = {}) {
 // "used on" (reactsTo), "holds" (heldDamage, heldEffects: an Interrupt's, at its moment), "card" (triggerText). Each line owns its paths in the
 // Action's system (t493); fxreaction.mjs draws it and its fields (TRIGGER_FIELDS).
 const sysGet = (s, p) => String(p).split(".").reduce((a, k) => (a == null ? a : a[k]), s);
-const kindOf = s => (s?.reactionKind === "interrupt" ? "interrupt" : "trigger");
-const momentOf = s => (R.MOMENT_LIST[s?.trigger?.moment] ? s.trigger.moment : "");
+export const kindOf = s => (s?.reactionKind === "interrupt" ? "interrupt" : "trigger");
+export const momentOf = s => (R.MOMENT_LIST[s?.trigger?.moment] ? s.trigger.moment : "");
 /** The words of a moment, as an Interrupt ("a creature would leave a square") or a Trigger. */
 export const momentWords = (k, kind = "trigger") => { const m = R.MOMENT_LIST[k]; return !m ? "used by hand (no moment)" : kind === "interrupt" && m.interrupt ? m.inter : m.trig; };
 export const KIND_W = { interrupt: "an Interrupt (before it happens)", trigger: "a Trigger (after it happens)" };
