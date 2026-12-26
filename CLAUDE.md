@@ -65,7 +65,7 @@ Backlogs: `book/rules-backlog.md` (rules log), `foundry/foundry-backlog.md` (wha
 - When a search can hit a long line, cut it: `grep -n 'WORD' FILE | cut -c1-300`.
 - A new line in any document stays under 600 characters: one item, one short paragraph (a changelog entry: one paragraph, at most 800). The doc-budget test checks CLAUDE.md, HANDOFF.md, the rule files and new changelog entries.
 - The built books (`book/*.html`) are never read (blocked in `.claude/settings.json`); search `book/rules-src/` or pass `--include='*.md'`.
-- Finished backlog sections and old notes are in `archive/` (`archive/backlogs/`, `archive/old-notes/`): grep there when a backlog doesn't have it.
+- Finished backlog sections, the changelog to v0.0.999 and old notes are in `archive/` (`archive/backlogs/`, `archive/old-notes/`): grep there when a backlog doesn't have it.
 - A long read whose text you will not need again (a playtest log, a whole record, a wide search) goes to a subagent that returns a short summary.
 
 ## Compact instructions
