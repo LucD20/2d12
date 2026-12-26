@@ -96,14 +96,16 @@ export function effectOriginActor(e) {
 /** v0.0.750 (the Effect redesign, stage 5): what gave an applied Effect (effects.mjs createEffect, flags.twod12.cause): { originUuid, actionName, tier, ap, traits }; {} for a passive. */
 export const causeFlagOf = e => { const c = flagOf(e, "cause"); return c && typeof c === "object" ? c : {}; };
 /**
- * The number a rule's formula gives (formula.mjs resolve). actor: the bearer (@target., @self. and bare names); origin: the creature that gave it
- * (default: the effect's origin, else the bearer); value: @value (default: the effect's value); cause: @cause.k (default: the effect's cause).
- * Rounded toward 0; `fallback` when the formula can't be read.
+ * The names a rule's formula reads (formula.mjs resolve's scope). actor: the bearer (@target., @self. and bare names); origin: the creature that gave
+ * it (default: the effect's origin, else the bearer); value: @value (default: the effect's value); cause: @cause.k (default: the effect's cause).
  */
-export function numberOf(formula, { actor = null, effect = null, origin, value, cause, round = "trunc", fallback = 0 } = {}) {
+export function formulaScope({ actor = null, effect = null, origin, value, cause } = {}) {
   const me = valuesOf(actor), o = origin === undefined ? (effectOriginActor(effect) ?? actor) : (origin ?? actor);
-  const scope = { self: me, target: me, origin: o === actor ? me : valuesOf(o), value: value ?? (effect ? effectValue(effect) : 1), cause: cause ?? causeFlagOf(effect), has: name => hasNamed(actor, name) };
-  const r = resolve(String(formula ?? ""), scope, { round, missing: "zero" });
+  return { self: me, target: me, origin: o === actor ? me : valuesOf(o), value: value ?? (effect ? effectValue(effect) : 1), cause: cause ?? causeFlagOf(effect), has: name => hasNamed(actor, name) };
+}
+/** The number a rule's formula gives (formulaScope's names), rounded toward 0; `fallback` when the formula can't be read. */
+export function numberOf(formula, { round = "trunc", fallback = 0, ...names } = {}) {
+  const r = resolve(String(formula ?? ""), formulaScope(names), { round, missing: "zero" });
   return r.ok ? r.value : fallback;
 }
 
