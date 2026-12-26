@@ -581,10 +581,6 @@ export async function useAction(actor, item, opts = {}) {
   // warnings (dlgWarns), not a Foundry notification; a use that skips the dialog still gets the notification (below)
   const earlyWarns = opts._earlyWarns ?? [];
   const warnOnly = msg => { earlyWarns.push(`${msg} Used anyway.`); return false; };
-  // v0.0.314 (pack AU; book, Ch. 8): a Staggered (Reactions) creature can't use Reactions until Staggered ends
-  // v0.0.525 (B3-022): a use made as a Reaction (opts.asReaction: Judge's 0R from its "went Down" message) too
-  { const why = (item.system?.reaction || opts.asReaction) ? reactionsOffWhy(actor) : "";   // v0.0.749 (stage 4): "Staggered: they can't use a Reaction"
-    if (why && warnOnly(`${actor.name} can't use ${item.name}. ${why}.`)) return; }
   // v0.0.412 (book, Wounding Shot): "You haven't left your square this turn": its Requirement, checked on its turn in a combat (hooks.mjs leftThisTurn)
   const H0 = await import("./hooks.mjs");
   if (H0.needsStayed(item.system?.requirements)) { const H = H0; if ((await H.leftThisTurn(actor)) === true && warnOnly(`${item.name}: ${actor.name} has left its square this turn (its Requirement).`)) return; }
@@ -745,8 +741,14 @@ export async function useAction(actor, item, opts = {}) {
   }
   // v0.0.747 (final-spec 4.6 row 12): a block sees the use's traits, the weapon's mode too (its linked or first held weapon, as the card shows it)
   const blockTraits = (() => { if (!it.traits.has("weapon")) return it.traits; const w = (linkedWeaponId(item) && actor.items.get(linkedWeaponId(item))) || heldFirst(weaponsFor(actor, item)).find(x => x.system?.wielded) || null; const u = w ? weaponUse(w, it.traits, s.reach ?? 1, null) : null; return u?.mode ? new Set([...it.traits, u.mode]) : it.traits; })();
-  { const why = useBlockedWhy(actor, { traits: blockTraits, basicKey, name: actionSlugOf(item), freq: it.frequency, ranks: item.system?.ranks ?? "" });   // E1: a trait, a Basic Action or a Frequency; v0.0.936: and a spell's Path or School (action:path)
-    if (why && refuse(`${actor.name} can't use ${item.name}. ${why}.`)) return; }   // v0.0.749 (stage 4): "Immobilized: they can't use [Move] Actions or Evade"
+  // v0.0.314 (book, Ch. 8, Staggered (Reactions)): a block about Reactions only warns (v0.0.460); v0.0.525 (B3-022): a use made as a Reaction
+  // (opts.asReaction: Judge's 0R) too. v0.1.FX (M9): it is asked of this Reaction ("[Melee] Reactions"), and the block that refuses isn't told it is one
+  const blockUse = { item, traits: blockTraits, basicKey }, asRx = !!(it.reaction || opts.asReaction);
+  { const why = asRx ? reactionsOffWhy(actor, blockUse) : "";   // v0.0.749 (stage 4): "Staggered: they can't use a Reaction"
+    if (why && warnOnly(`${actor.name} can't use ${item.name}. ${why}.`)) return; }
+  const blockedNow = version => useBlockedWhy(actor, { ...blockUse, version, reaction: asRx ? null : false });   // E1; v0.0.936: by a spell's Path or School too
+  const blockSaid = blockedNow(null);
+  if (blockSaid && refuse(`${actor.name} can't use ${item.name}. ${blockSaid}.`)) return;   // v0.0.749 (stage 4): "Immobilized: they can't use [Move] Actions or Evade"
   if ((basicKey === "rally" && (s.atZero || actor.statuses?.has?.("unconscious"))) && refuse(`${actor.name} can't use Steel Yourself while Down or Unconscious.`)) return;
   if (basicKey === "interact") await offerWake(actor, [...game.user.targets]);   // v0.0.176: waking an Unconscious creature (not one that is Down)
   // Setup: what happens before the dice are rolled. Its movement is made first, so the range, cover and Engaged of the roll come from where the creature ends.
@@ -1370,6 +1372,8 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.264 (Lucas): a Grant's "On [a result], the card says [line]" goes on the granted use's card rows (freeuse.mjs withGrantLine)
   if (opts.grant?.grant) version = withGrantLine(version, opts.grant.grant);
   if (basicKey === "crawl" && version.ap >= 2 && (await import("./speedmods.mjs")).basicSpeed(actor, "crawl") < 5) ui.notifications.warn(`${actor.name}'s Speed is under 5: Crawl moves 3 squares only with Speed 5 or higher (use the 1 AP version).`);
+  // v0.1.FX (C5): a block by the AP ("They can't use Actions of 3 AP or more") knows it once the Version is chosen
+  if (!blockSaid) { const why = blockedNow(version); if (why && refuse(`${actor.name} can't use ${item.name}. ${why}.`)) return; }
   const apCost = opts.free ? (opts.ap ?? 0) : opts.useOption === "apLess" ? apLessOf(effectiveAp(actor, item, version), !!(it.reaction || opts.asReaction)) : effectiveAp(actor, item, version);   // v0.0.874: Combat Hallmark's 1 AP less   // Pack 3: canonical modact apCost rule
   // An Escalation Action (the Apex): its Escalation is a requirement, checked before the AP is spent; nothing is spent (pack R, v0.0.243).
   const escCost = opts.free ? 0 : Math.max(0, Number(it.escalation) || 0);

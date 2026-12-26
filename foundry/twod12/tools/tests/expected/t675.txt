@@ -1,0 +1,48 @@
+ok   every fact about an Action or its weapon has a case here
+ok   the terms are read as written
+--- the readers of a use, one rule at a time: each fact, and its not
+ok   What it costs (AP): 66 questions
+ok   What it costs (Surge): 66 questions
+ok   Its distance (before a Version is chosen): 66 questions
+ok   One more use of its Frequency: 66 questions
+ok   They can't use it: 66 questions
+ok   They can't use it, its Version chosen: 66 questions
+ok   The HUD leaves it out: 66 questions
+ok   It crosses Difficult Terrain: 66 questions
+ok   a movement hands its Action to that reader
+--- the readers of one Basic Action: the Advance's toll, the Evade's squares
+ok   The Advance's toll: 22 questions
+ok   The Evade's squares: 22 questions
+--- a Reaction: the block names it, and the rest of the rule is asked too
+ok   Reactions: a [Melee, Strike] one, a [Ranged] one, a [Move] one, any
+ok   [Melee] Reactions: a [Melee, Strike] one, a [Ranged] one, a [Move] one, any
+ok   Reactions or [Move] Actions: a [Melee, Strike] one, a [Ranged] one, a [Move] one, any
+ok   Round Reactions: a [Melee, Strike] one, a [Ranged] one, a [Move] one, any
+ok   Reactions, except [Ranged]: a [Melee, Strike] one, a [Ranged] one, a [Move] one, any
+ok   [Move] Actions: a [Melee, Strike] one, a [Ranged] one, a [Move] one, any
+the Reactions prompt (moment.mjs blockedWhy):
+  HB Rule: they can't use [Melee] Reactions | free | free
+  free | free | HB Rule: they can't use [Move] Actions of 1 AP or more
+  free | free | free
+--- useFactsOf at each point: what the caller gives, what the item says, what stays unknown
+U1, Ember, nothing said: action:trait yes/no, action:path yes/no, action:school yes/no, action:name yes/no, action:ap yes/no, action:frequency yes/no, action:reaction yes/no, weapon:property no/yes, action:via yes/no, action:chosen yes/no, weapon:is no/yes
+U1, Ember, all said: action:trait yes/no, action:path yes/no, action:school yes/no, action:name yes/no, action:ap yes/no, action:frequency yes/no, action:reaction yes/no, weapon:property yes/no, action:via yes/no, action:chosen yes/no, weapon:is yes/no
+U1, Plain, said no (0, "", false), with a weapon that isn't Light: action:trait no/yes, action:path no/yes, action:school no/yes, action:name no/yes, action:ap no/yes, action:frequency no/yes, action:reaction no/yes, weapon:property no/yes, action:via no/yes, action:chosen no/yes, weapon:is no/yes
+U1, no Action known: action:trait ?/?, action:path ?/?, action:school ?/?, action:name ?/?, action:ap ?/?, action:frequency ?/?, action:reaction ?/?, weapon:property ?/?, action:via ?/?, action:chosen ?/?, weapon:is ?/?
+U2, Ember, nothing said: action:trait yes/no, action:path yes/no, action:school yes/no, action:name yes/no, action:ap yes/no, action:paid ?/?, action:frequency yes/no, action:reaction yes/no, action:moved-user ?/?, action:with-release ?/?, weapon:property no/yes, action:via yes/no, action:chosen yes/no, weapon:is no/yes
+U2, Ember, all said: action:trait yes/no, action:path yes/no, action:school yes/no, action:name yes/no, action:ap yes/no, action:paid yes/no, action:frequency yes/no, action:reaction yes/no, action:moved-user yes/no, action:with-release yes/no, weapon:property yes/no, action:via yes/no, action:chosen yes/no, weapon:is yes/no
+U2, Plain, said no (0, "", false), with a weapon that isn't Light: action:trait no/yes, action:path no/yes, action:school no/yes, action:name no/yes, action:ap no/yes, action:paid no/yes, action:frequency no/yes, action:reaction no/yes, action:moved-user no/yes, action:with-release no/yes, weapon:property no/yes, action:via no/yes, action:chosen no/yes, weapon:is no/yes
+U2, no Action known: action:trait ?/?, action:path ?/?, action:school ?/?, action:name ?/?, action:ap ?/?, action:paid ?/?, action:frequency ?/?, action:reaction ?/?, action:moved-user ?/?, action:with-release ?/?, weapon:property ?/?, action:via ?/?, action:chosen ?/?, weapon:is ?/?
+R1, Ember, nothing said: action:trait yes/no, action:path yes/no, action:school yes/no, action:name yes/no, action:ap yes/no, weapon:property no/yes, action:via yes/no, action:chosen yes/no, weapon:is no/yes
+R1, Ember, all said: action:trait yes/no, action:path yes/no, action:school yes/no, action:name yes/no, action:ap yes/no, weapon:property yes/no, action:via yes/no, action:chosen yes/no, weapon:is yes/no
+R1, Plain, said no (0, "", false), with a weapon that isn't Light: action:trait no/yes, action:path no/yes, action:school no/yes, action:name no/yes, action:ap no/yes, weapon:property no/yes, action:via no/yes, action:chosen no/yes, weapon:is no/yes
+R1, no Action known: action:trait ?/?, action:path ?/?, action:school ?/?, action:name ?/?, action:ap ?/?, weapon:property ?/?, action:via ?/?, action:chosen ?/?, weapon:is ?/?
+R2, Ember, nothing said: action:trait yes/no, action:path yes/no, action:school yes/no, action:name yes/no, action:ap yes/no, action:tier ?/?, weapon:property no/yes, action:via yes/no, action:chosen yes/no, weapon:is no/yes, roll:critical ?/?
+R2, Ember, all said: action:trait yes/no, action:path yes/no, action:school yes/no, action:name yes/no, action:ap yes/no, action:tier yes/no, weapon:property yes/no, action:via yes/no, action:chosen yes/no, weapon:is yes/no, roll:critical yes/no
+R2, Plain, said no (0, "", false), with a weapon that isn't Light: action:trait no/yes, action:path no/yes, action:school no/yes, action:name no/yes, action:ap no/yes, action:tier no/yes, weapon:property no/yes, action:via no/yes, action:chosen no/yes, weapon:is no/yes, roll:critical no/yes
+R2, no Action known: action:trait ?/?, action:path ?/?, action:school ?/?, action:name ?/?, action:ap ?/?, action:tier ?/?, weapon:property ?/?, action:via ?/?, action:chosen ?/?, weapon:is ?/?, roll:critical ?/?
+--- who builds an Action's facts by hand: each has a reason (a new one: call useFactsOf)
+ok   no module outside the list
+ok   the list has no dead line
+calls: actionrows.mjs 1, actions.mjs 2, automation.mjs 2, blood.mjs 1, bonus.mjs 6, checkrecipes.mjs 1, effects.mjs 3, hooks.mjs 2, move.mjs 1, movepay.mjs 1, rulequery.mjs 5, speedmods.mjs 1
+VERDICT auto-pass (21 ok, 0 failed, 0 for Lucas's eyes)

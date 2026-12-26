@@ -3,7 +3,7 @@
 // and the Strikes of its turn (three Strikes is the limit). The sheets show used actions faded.
 import { techniqueLock, techniqueState, TECHNIQUE_AT } from "./mastery.mjs";
 import { effectiveFrequency } from "./config.mjs";
-import { rulesOfType, ruleHolds, hasTerms, useFacts, itemRules } from "./rulequery.mjs";
+import { rulesOfType, ruleHolds, hasTerms, useFactsOf, itemRules } from "./rulequery.mjs";
 import { actionSlugOf } from "./facts.mjs";
 const F = "twod12";
 
@@ -76,7 +76,7 @@ export function freqMoreOf(actor, item = null) {
   let f = null;
   for (const { rule: r, effect: e } of rulesOfType(actor, "stats")) {
     if (r.stat !== "frequencyUses" || !r.frequency) continue;
-    if (hasTerms(r, ["roll", "target"]) && !(item && ruleHolds(r, f ??= useFacts(actor, item.system?.traits ?? [], { basicKey: item.getFlag?.(F, "basic") ?? item.flags?.[F]?.basic ?? "", name: actionSlugOf(item), ranks: item.system?.ranks ?? "" }), e, ["roll", "target"]))) continue;
+    if (hasTerms(r, ["roll", "target"]) && !(item && ruleHolds(r, f ??= useFactsOf(actor, item), e, ["roll", "target"]))) continue;
     out.add(r.frequency);
   }
   return out;
@@ -113,7 +113,7 @@ export function gateHidden(actor, item) {
   if (item?.type !== "action") return false;
   const rows = rulesOfType(actor, "limits").filter(({ rule: r }) => r.blocksActions && (r.when ?? []).some(needsEffect));
   if (!rows.length) return false;
-  const f = useFacts(actor, item.system?.traits ?? new Set(), { basicKey: item.getFlag?.(F, "basic") ?? "", name: actionSlugOf(item), ranks: item.system?.ranks ?? "" });
+  const f = useFactsOf(actor, item);
   return rows.some(({ rule, effect }) => ruleHolds(rule, f, effect));
 }
 /** What the Actions, Reactions and Spells lists of the sheet and the HUD leave out. */

@@ -838,7 +838,7 @@ export async function tryContext(item, t, rule, { bearer = null } = {}) {
   // v0.0.757 (Lucas: "Sworn Blade 'try it' fails"): a rule that names its Action (Sworn Blade, Low Blow: action:name:basic-attack) starts with it picked
   // v0.0.915: the Action as its use reads it, its Path and School ranks too (Cinder Stride read "Path none")
   const apOf = i => Number(i.system?.versions?.[0]?.ap ?? i.system?.ap) || 0;
-  const evOf = i => RQ.eventOf(i.system?.traits ?? [], { name: actionSlugOf(i), basicKey: i.getFlag?.("twod12", "basic") ?? "", ranks: i.system?.ranks ?? "", ap: apOf(i), freq: i.system?.frequency ?? "", reaction: !!i.system?.reactionKind, use: true });
+  const evOf = i => RQ.eventOf(i.system?.traits ?? [], { name: actionSlugOf(i), basicKey: i.getFlag?.("twod12", "basic") ?? "", ranks: i.system?.ranks ?? "", ap: apOf(i), freq: i.system?.frequency ?? "", reaction: !!i.system?.reactionKind, released: false, use: true });   // released (v0.1.FX): a plain use, no release in it
   const slugOfAct = i => evOf(i).action?.name ?? "";
   if (!t.use) for (const slug of namedActions(rule)) { const hit = acts.find(i => slugOfAct(i) === slug); if (hit) { t.use = hit.uuid; break; } }
   if (!t.use) t.use = acts.find(i => fitsAction(rule, evOf(i)))?.uuid ?? "";   // v0.0.915: else the first Action every line on the Action holds for

@@ -33,7 +33,7 @@ import { unset, wentTo } from "./util.mjs";   // v0.0.277: removing a key withou
 import { moveLimitBreaks, hasEventTerms } from "./fxrules.mjs";
 import { areaDifficult } from "./areafx.mjs";
 import { ignoredBy } from "./automation.mjs";
-import { rulesOfType, effectRules, hasCore, useFacts, ruleHolds } from "./rulequery.mjs";
+import { rulesOfType, effectRules, hasCore, useFacts, useFactsOf, ruleHolds } from "./rulequery.mjs";
 import { tollFor, chargeLineFor } from "./hooks.mjs";   // v0.0.876 (E9, Crooked Step); v0.0.877 (E11, Battering Charge)
 import { askHtml, freeMoveText, swapState } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A)
 /** The Movement limits of a creature that work now, each with its origin's token: [{ dir, name, token }] (Frightened: can't move closer to its source). */
@@ -537,23 +537,17 @@ async function looseMove(token, n, kind, cfg) {
 /** Take the movement area off the canvas. */
 export function clearLooseMove() { clearRange(); looseId = null; }
 
+/** v0.1.FX: the Action a card's button or a movement belongs to (its chat card's Action), or null when unknown: actionUuidOf and actionNameOf read it. */
+export function actionItemOf(ctx, actor = null) {
+  if (ctx?.item?.uuid || ctx?.item?.name) return ctx.item;
+  const f = ctx?.message?.getFlag?.(F, "action");
+  if (!f?.itemId) return null;
+  try { const a = (f.actorUuid ? fromUuidSync(f.actorUuid) : null) ?? actor; return (a?.actor ?? a)?.items?.get?.(f.itemId) ?? null; } catch (e) { return null; }
+}
 /** v0.0.592 (R8): the uuid of the Action a card's button belongs to (its name opens its card); "" when unknown. */
-export function actionUuidOf(ctx, actor = null) {
-  if (ctx?.item?.uuid) return String(ctx.item.uuid);
-  const f = ctx?.message?.getFlag?.(F, "action");
-  if (!f?.itemId) return "";
-  try { const a = (f.actorUuid ? fromUuidSync(f.actorUuid) : null) ?? actor; return String((a?.actor ?? a)?.items?.get?.(f.itemId)?.uuid ?? ""); } catch (e) { return ""; }
-}
+export const actionUuidOf = (ctx, actor = null) => String(actionItemOf(ctx, actor)?.uuid ?? "");
 /** v0.0.591 (the Situational tab, R1 / P29 A): the name of the Action a movement comes from (its chat card's Action), "" when none is known. */
-export function actionNameOf(ctx, actor = null) {
-  const f = ctx?.message?.getFlag?.(F, "action");
-  if (ctx?.item?.name) return String(ctx.item.name);
-  if (!f?.itemId) return "";
-  try {
-    const a = (f.actorUuid ? fromUuidSync(f.actorUuid) : null) ?? actor;
-    return String((a?.actor ?? a)?.items?.get?.(f.itemId)?.name ?? "");
-  } catch (e) { return ""; }
-}
+export const actionNameOf = (ctx, actor = null) => String(actionItemOf(ctx, actor)?.name ?? "");
 
 /**
  * v0.0.602 (playtest 22: "stow after Evade Error: The Actor ... does not exist in actors"): the actor a stow prompt is for, or null when it is gone.
@@ -622,13 +616,13 @@ async function chargeStopRange(actor) {
  * `when` tested with that Action's use, U1): "dt" (Difficult Terrain costs nothing extra), "dt1" (the first square only; then "dt0": it can still
  * enter Difficult Terrain at its cost), "" none. A rule with no Action term is read standing (ignoresDtAlways).
  */
-export function actionTerrain(actor, name) {
+export function actionTerrain(actor, name, item = null) {   // item (v0.1.FX): the Action, for a rule about its traits, its Path... (none: only its name is known)
   if (!actor || !name) return "";
   let f = null, out = "";
   try {
     for (const { rule: r, effect: e } of rulesOfType(actor, "limits")) {
       if (!r.ignoresDifficultTerrain || !hasEventTerms(r)) continue;
-      if (!ruleHolds(r, f ??= useFacts(actor, [], { name }), e)) continue;
+      if (!ruleHolds(r, f ??= useFactsOf(actor, item, { name }), e)) continue;
       if (!r.firstSquareOnly) return "dt";
       out = "dt1";
     }
@@ -724,7 +718,7 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
   // weapon to stow after; the "no farther" target; the straight line's target
   const offTurn = combat?.combatant?.id !== c.id;
   await c.update(grantUpdate({ kind, had: c.getFlag(F, key), n, offTurn, stamp: offTurn ? turnStamp(combat) : null,
-    terrain: cfg.ignoreTerrain ? (cfg.ignoreTerrain === "dt" ? "dt" : true) : actionTerrain(actor, actName),
+    terrain: cfg.ignoreTerrain ? (cfg.ignoreTerrain === "dt" ? "dt" : true) : actionTerrain(actor, actName, actionItemOf(ctx, actor)),
     passEnemies: !!cfg.passEnemies, sneak: !!cfg.sneak, wasSneaking: !!c.getFlag(F, "sneaking"),
     stowAfter: cfg.stow && fAct?.drawnWeaponId ? { weaponId: fAct.drawnWeaponId, source: actName } : null, noFarther: noFarFlag, lineTo: lineFlag }));
   // v0.0.613 (book, Chapter 3, Trail; Cinder Stride): @Move[advance|...|trail:<Effect>]: the squares this movement leaves become that Effect's Zone

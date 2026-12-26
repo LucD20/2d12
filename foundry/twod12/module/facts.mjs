@@ -376,7 +376,8 @@ export function byClass(when) {
  * What one point knows: each subject a value, null (this event has none) or a function (resolved once, on the first ask: lazy). A creature is a
  * view { uuid, bloodied, strained, condition(slug) -> number|true|0, effect(slug), escalation (null: none), movedSinceStrike, leftSquare, ownTurn
  * (null outside a turn), mark(slug), tag(slug), distance }; action { traits: Set, name, ap, paid, frequency, reaction, withRelease, targets: Set
- * (uuids) }; source { traits: Set }; roll { save, check, attributes: Set, skill }; weapon { properties: Set }; damage { pools: Set, subtypes: Set };
+ * (uuids) }, each null when the reader didn't say (rulequery.mjs useFactsOf fills them from the Action); source { traits: Set }; roll { save, check,
+ * attributes: Set, skill, critical }; weapon { properties: Set, unsaid }; damage { pools: Set, subtypes: Set };
  * cause { ap, tier, traits: Set }; aim: { uuid }. rel: lazy relations by fact ("self:sees:origin" -> () => boolean).
  * fills: the subjects the builder declares; asking one it left out (undefined) throws (strict) or answers unknown and logs once.
  */
@@ -414,6 +415,8 @@ const and3 = list => (list.includes(FA) ? FA : list.includes(U) ? U : list.inclu
 const or3 = list => (list.includes(H) ? H : list.includes(U) ? U : list.includes("invalid") ? "invalid" : FA);
 const has = (set, v) => !!set && (set instanceof Set ? set.has(v) : Array.isArray(set) ? set.includes(v) : false);
 const yes = b => (b === null || b === undefined ? U : b ? H : FA);
+/** A set's or a word's answer; null when the reader didn't say it (unknown), never "no". */
+const known = (set, v) => (set === null || set === undefined ? null : has(set, v)), is = (a, b) => (a === null || a === undefined ? null : a === b);
 const THING_FLAG = { action: 1, source: 1, roll: 1, weapon: 1, damage: 1, cause: 1, applied: 1 };
 /** A role's creature uuid, or null (none in this event). */
 function roleUuid(role, facts) {
@@ -482,14 +485,15 @@ function testFact(s, facts) {
     case "X:ally": return yes(v.ally);
     case "X:enemy": return yes(v.enemy);
     case "X:becomes": return yes(v.becomes ? has(v.becomes, val) : null);
-    case "action:trait": return yes(has(v.traits, val));
-    case "action:path": return yes(has(v.paths, val));
-    case "action:school": return yes(has(v.schools, val));
-    case "action:name": return yes(v.name === val);
-    case "action:frequency": return yes(v.frequency === val);
-    case "action:reaction": return yes(!!v.reaction);
-    case "action:with-release": return yes(!!v.withRelease);
-    case "action:moved-user": return yes(v.movedUser === undefined ? null : v.movedUser);   // v0.0.788: a reader that doesn't say answers unknown
+    // v0.1.FX (the Effects review, C4): what the reader didn't say of the Action (null) is unknown, so its rule is closed, through a `not` too
+    case "action:trait": return yes(known(v.traits, val));
+    case "action:path": return yes(known(v.paths, val));
+    case "action:school": return yes(known(v.schools, val));
+    case "action:name": return yes(is(v.name, val));
+    case "action:frequency": return yes(is(v.frequency, val));
+    case "action:reaction": return yes(v.reaction);
+    case "action:with-release": return yes(v.withRelease);
+    case "action:moved-user": return yes(v.movedUser);   // v0.0.788
     case "source:trait": return yes(has(v.traits, val));
     case "source:path": return yes(has(v.paths, val));
     case "source:school": return yes(has(v.schools, val));
@@ -497,10 +501,10 @@ function testFact(s, facts) {
     case "roll:check": return yes(!!v.check);
     case "roll:attribute": return yes(has(v.attributes, val));
     case "roll:skill": return yes(v.skill === val);
-    case "roll:critical": return yes(v.critical === undefined ? null : !!v.critical);   // v0.0.784
-    case "weapon:property": return yes(has(v.properties, val));
+    case "roll:critical": return yes(v.critical);   // v0.0.784
+    case "weapon:property": return yes(has(v.properties, val) || (v.unsaid ? null : false));   // v0.1.FX: unsaid: a [Weapon] Action, its weapon not said
     case "weapon:is": return yes(!v.id || !v.hostId ? null : v.id === v.hostId);   // v0.0.856: val is "host"
-    case "action:via": return yes(v.via === undefined ? null : v.via === val);   // v0.0.877: no mark, not from a card (null: no use read)
+    case "action:via": return yes(is(v.via, val));   // v0.0.877: "": not from a card (null: no use read)
     case "action:chosen": return yes(!v.ids?.size || !v.chosenId ? null : v.ids.has(v.chosenId));   // v0.0.874: val is "host"
     case "damage:pool": return yes(has(v.pools, val));
     case "damage:subtype": return yes(has(v.subtypes, val));

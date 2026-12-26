@@ -21,12 +21,12 @@ console.log("sentence:", plain(FX.sentence(st, {})));
 const fx = (name, rules, value = 1) => ({ name, flags: { twod12: { rules: rules.map(FX.normRule), value } }, statuses: new Set() });
 const actor = effects => ({ name: "Brakka", effects, items: [], statuses: new Set(), system: {}, itemTypes: {} });
 const a1 = actor([fx("Staggered (Round)", [{ ruleType: "limits", blocksActions: true, when: ["action:frequency:round"] }])]);
-const use = (freq, traits = []) => CR.blockingEffect(a1, { traits: new Set(traits), freq })?.name ?? "free";
+const use = (freq, traits = []) => CR.useBlockedWhy(a1, { traits: new Set(traits), freq }) || "free";
 console.log("a Round Action:", use("round"), "| a Round Reaction (Take the Opening):", use("round", ["weapon"]), "| an At-will Action:", use("atwill"), "| an Encounter Action:", use("encounter"));
 const a2 = actor([fx("Staggered ([Spell])", [{ ruleType: "limits", blocksActions: true, when: ["action:trait:spell"] }])]);
-console.log("Staggered ([Spell]): a [Spell] Action:", CR.blockingEffect(a2, { traits: new Set(["spell"]) })?.name ?? "free", "| a [Weapon] Action:", CR.blockingEffect(a2, { traits: new Set(["weapon"]) })?.name ?? "free");
+console.log("Staggered ([Spell]): a [Spell] Action:", CR.useBlockedWhy(a2, { traits: new Set(["spell"]) }) || "free", "| a [Weapon] Action:", CR.useBlockedWhy(a2, { traits: new Set(["weapon"]) }) || "free");
 console.log("its polarity:", Q.effectPolarity?.({ rules: [st] }) ?? "(n/a)");
-console.log("the readers: on use", has(src("module/actions.mjs"), "useBlockedWhy(actor,", "freq: it.frequency"), "| the Reactions prompt", src("module/moment.mjs").includes("useBlockedWhy(actor,"));
+console.log("the readers: on use", has(src("module/actions.mjs"), "useBlockedWhy(actor, { ...blockUse"), "| the Reactions prompt", src("module/moment.mjs").includes("useBlockedWhy(actor,"));
 console.log("the editor says its When (v0.0.753: as lines, editable):", src("module/fxlines.mjs").includes("export function endsLines(") && src("module/fxsheet.mjs").includes('data-ws="ends.theyUseAction"'));
 
 console.log("--- E2: a value rule changes Attributes");

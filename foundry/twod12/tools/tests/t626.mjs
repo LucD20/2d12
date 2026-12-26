@@ -38,7 +38,8 @@ check("no Gate active: every Gate's spell is refused", ["Fault Line", "Stonebind
 check("the Earth Gate: its spells, not Fire's", !why(EARTH, "Fault Line") && !why(EARTH, "Stonebind Grit") && !!why(EARTH, "Heat Shimmer"));
 check("the Fire Gate: its spells, not Earth's", !why(FIRE, "Heat Shimmer") && !!why(FIRE, "Fault Line"));
 check("an Action that is no spell isn't touched", !why("", "Channel Elements") && !why("", "Living Stone"));
-check("both readers of a use give its ranks", /freq: it\.frequency, ranks: item\.system\?\.ranks/.test(src("module/actions.mjs")) && /ranks: item\.system\?\.ranks/.test(src("module/moment.mjs")));
+const byItem = (on, n) => { const s = doc("action", n).system; return CR.useBlockedWhy(ragde(on), { item: { name: n, type: "action", system: { ...s, traits: new Set(s.traits) }, flags: {}, getFlag } }); };
+check("both readers of a use give the Action, and its ranks are read from it (v0.1.FX)", !!byItem("", "Fault Line") && !byItem(EARTH, "Fault Line") && src("module/actions.mjs").includes("blockUse = { item, traits: blockTraits, basicKey }") && src("module/moment.mjs").includes("use = { item, reaction: true }"));
 
 console.log("--- 3. The Weaponmaster's lines");
 const pc = JSON.parse(src("packs/_source/pcs/thaugrim-level-1.pc.json"));

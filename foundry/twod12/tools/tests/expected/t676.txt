@@ -1,0 +1,35 @@
+--- what each block says (its sentence | why a use is refused)
+[]: They can't use Actions. | Stunned: they can't use it
+["self:bloodied"]: They can't use Actions, while they're Bloodied. | Stunned: they can't use it
+["action:reaction"]: They can't use Reactions. | Stunned: they can't use a Reaction
+["action:reaction","action:trait:melee"]: They can't use [Melee] Reactions. | Stunned: they can't use [Melee] Reactions
+["action:reaction","action:path:fire"]: They can't use Fire spells as a Reaction. | Stunned: they can't use Fire spells as a Reaction
+["action:reaction","action:name:riposte"]: They can't use Riposte as a Reaction. | Stunned: they can't use Riposte as a Reaction
+["action:frequency:round","action:reaction"]: They can't use Round Reactions. | Stunned: they can't use Round Reactions
+["action:trait:strike",{"not":"action:reaction"}]: They can't use [Strike] Actions, except Reactions. | Stunned: they can't use [Strike] Actions
+["action:trait:move",{"not":"action:name:evade"}]: They can't use [Move] Actions, except Evade. | Stunned: they can't use [Move] Actions
+[{"not":"action:name:rally"}]: They can't use Actions, except Rally. | Stunned: they can't use it
+[{"atLeast":["action:ap",3]}]: They can't use Actions of 3 AP or more. | Stunned: they can't use Actions of 3 AP or more
+["action:trait:spell",{"atLeast":["action:ap",2]}]: They can't use [Spell] Actions of 2 AP or more. | Stunned: they can't use [Spell] Actions of 2 AP or more
+--- used
+[twod12 Reactions] effectGain: offered none; left out: Push Through (Ragde (level 1): that would give them Daunted, that would give them Dazed 1, that would give them Exhausted 1 or that would give them Slowed 1)
+ok   Actions: HB Shout refused
+[twod12 Reactions] effectGain: offered none; left out: Push Through (Ragde (level 1): that would give them Daunted, that would give them Dazed 1, that would give them Exhausted 1 or that would give them Slowed 1)
+ok   Actions of 3 AP or more: HB Shout used
+[twod12 Reactions] effectGain: offered none; left out: Push Through (Ragde (level 1): that would give them Daunted, that would give them Dazed 1, that would give them Exhausted 1 or that would give them Slowed 1)
+ok   Actions of 3 AP or more: HB Shout (3 AP) refused
+[twod12 Reactions] effectGain: offered none; left out: Push Through (Ragde (level 1): that would give them Daunted, that would give them Dazed 1, that would give them Exhausted 1 or that would give them Slowed 1)
+ok   Reactions: HB Dodge used with a warning
+[twod12 Reactions] effectGain: offered none; left out: Push Through (Ragde (level 1): that would give them Daunted, that would give them Dazed 1, that would give them Exhausted 1 or that would give them Slowed 1)
+ok   Reactions: HB Shout used
+[twod12 Reactions] effectGain: offered none; left out: Push Through (Ragde (level 1): that would give them Daunted, that would give them Dazed 1, that would give them Exhausted 1 or that would give them Slowed 1)
+ok   [Melee] Reactions: HB Parry used with a warning
+[twod12 Reactions] effectGain: offered none; left out: Push Through (Ragde (level 1): that would give them Daunted, that would give them Dazed 1, that would give them Exhausted 1 or that would give them Slowed 1)
+ok   [Melee] Reactions: HB Dodge used
+[twod12 Reactions] effectGain: offered none; left out: Push Through (Ragde (level 1): that would give them Daunted, that would give them Dazed 1, that would give them Exhausted 1 or that would give them Slowed 1)
+ok   [Melee] Actions that aren't Reactions: HB Jab refused
+[twod12 Reactions] effectGain: offered none; left out: Push Through (Ragde (level 1): that would give them Daunted, that would give them Dazed 1, that would give them Exhausted 1 or that would give them Slowed 1)
+ok   [Melee] Actions that aren't Reactions: HB Parry used
+[twod12 Reactions] effectGain: offered none; left out: Push Through (Ragde (level 1): that would give them Daunted, that would give them Dazed 1, that would give them Exhausted 1 or that would give them Slowed 1)
+ok   [Melee] Actions: HB Parry refused
+VERDICT auto-pass (10 ok, 0 failed, 0 for Lucas's eyes)

@@ -3,7 +3,7 @@
 // v0.0.745 (the Effect redesign, stage 1: the freeze; foundry/mockups/fx-redesign/final-spec.md section 6, "Frozen before any reader changes"):
 // what today's readers answer for every corpus pair (t501-corpus.mjs: every shipped rule, ending, Zone row and Reaction field, the book's card
 // rules, synthetic shapes, the contexts of facts/engine-map.md section 4). Answers: filterMatches (both copies; bonus.mjs's through collectBonuses),
-// matches, afterActionMatches, resistApplies, actionEndMatches, originOk, blockingEffect, insideFor, gateWhyNot, saveRowMods. Lists: modifierList
+// matches, afterActionMatches, resistApplies, actionEndMatches, originOk, useBlockedWhy, insideFor, gateWhyNot, saveRowMods. Lists: modifierList
 // (with and without the dropped ones), collectBonuses for each Tier, bonusesNotNow, ignoredBy, basicLineRules, effectiveAp, offersOf. Words:
 // sentence, endsSentence, gateClause, hoverCardText (v0.0.749, stage 4: replaced by the words table Lucas approved; t506 compares every shipped
 // rule, ending and row with it, 4.6 row 9). Every later difference must be a named
@@ -87,11 +87,11 @@ for (const h of CONDS) for (const v of VALUED.has(h.name) ? [1, 3] : [2]) {
   put("saveRowMods", h.key, `v${v}`, IN.saveRowMods({ actor: a }, null));
 }
 const has = (u, f) => u.rules.some(r => r && f(FR.normRule(r)));
-// blockingEffect: a creature with each limits rule, for each use
+// useBlockedWhy (v0.1.FX: was blockingEffect, the same loop): a creature with each limits rule, for each use: the Effect that blocks it
 for (const u of UNITS) {
   if (!has(u, r => r.ruleType === "limits")) continue;
-  const a = bearer([asEffect(u)]);
-  for (const [rk, c] of ROLLS) put("blockingEffect", u.key, rk, CR.blockingEffect(a, { traits: c.set, basicKey: c.basicKey ?? "", name: c.name ?? "", freq: c.freq ?? "" })?.name ?? null);
+  const fx = asEffect(u), a = bearer([fx]);
+  for (const [rk, c] of ROLLS) put("blockingEffect", u.key, rk, CR.useBlockedWhy(a, { traits: c.set, basicKey: c.basicKey ?? "", name: c.name ?? "", freq: c.freq ?? "" }) ? fx.name : null);
 }
 
 console.log("--- lists");

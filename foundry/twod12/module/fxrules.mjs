@@ -930,6 +930,13 @@ function blockTerms(r) {
   const pos = g.filter.filter(t => !(t && typeof t === "object" && t.not !== undefined)), ex = g.filter.filter(t => t && typeof t === "object" && t.not !== undefined);
   return { pos, ex, rest: [...g.vs, ...g.from, ...g.minAp, ...g.release, ...g.gate] };
 }
+/** v0.1.FX: what a block stops, from its terms: "[Move] Actions or Evade", "[Melee] Reactions", "Actions of 3 AP or more"; none named: "Actions". */
+function blockedW(pos) {
+  const isNum = t => !!t && typeof t === "object" && ["atLeast", "atMost", "equals"].some(k => t[k]);
+  const named = saidBlocks(pos.filter(t => t !== "action:reaction" && !isNum(t))).map(blockWords).join(" and "), of = pos.filter(isNum).map(t => ` ${factWords(t)}`).join("");
+  if (!pos.includes("action:reaction")) return `${named || "Actions"}${of}`;
+  return `${!named ? "Reactions" : /\bActions\b/.test(named) ? named.replace(/\bActions\b/g, "Reactions") : `${named} as a Reaction`}${of}`;
+}
 const movementW = (m, who) => (m.is === "difficultTerrain" ? `Moving ${m.direction === "closerToOrigin" ? "closer to" : "away from"} ${who} is Difficult Terrain` : `Can't willingly move ${m.direction === "closerToOrigin" ? "closer to" : "away from"} ${who}`);
 /** A `limits` rule from its terms: one sentence a part ("They can't use [Move] Actions or Evade, except Break Free."). */
 function limitsSaid(r, ctx, who) {
@@ -938,7 +945,8 @@ function limitsSaid(r, ctx, who) {
   const reactions = r.blocksActions && b.pos.length === 1 && b.pos[0] === "action:reaction" && !b.ex.length;
   if (reactions) parts.push("They can't use Reactions");
   else if (r.cantReactToOrigin) parts.push(`They can't use Reactions triggered by ⟦a:${who}⟧`);
-  if (r.blocksActions && !reactions && b.pos.length) parts.push(`They can't use ${saidBlocks(b.pos).map(blockWords).join(" and ")}${b.ex.length ? `, except ${andJoin(b.ex.flatMap(t => listOf(t.not)).map(x => `⟦a:${nameW(valOf(x))}⟧`))}` : ""}`);
+  // v0.1.FX: with no Action named it blocks every one ("They can't use Actions"; it said "Does nothing yet")
+  if (r.blocksActions && !reactions) parts.push(`They can't use ${blockedW(b.pos)}${b.ex.length ? `, except ${andJoin(b.ex.flatMap(t => listOf(t.not)).map(x => (x === "action:reaction" ? "Reactions" : blockWords(x))))}` : ""}`);
   if (r.cantWillinglyMove) parts.push("They can't willingly move");
   if (r.movement) parts.push(r.movement.is === "difficultTerrain" ? `Moving ${r.movement.direction === "closerToOrigin" ? "closer to" : "away from"} ⟦a:${who}⟧ is Difficult Terrain for them` : `They can't willingly move ${r.movement.direction === "closerToOrigin" ? "closer to" : "away from"} ⟦a:${who}⟧`);
   if (r.movementMode) parts.push(movementModeW(r.movementMode));
@@ -1055,9 +1063,9 @@ export function whyNotWords(rIn, miss, ctx = {}) {
   return whyWords(t, nmz);
 }
 /** v0.0.749 (stage 4): a block's reason ("Immobilized: they can't use [Move] Actions or Evade"): the Effect's name and what the rule blocks. */
-export function blockWhy(rIn, name, { reaction = false } = {}) {
+export function blockWhy(rIn, name) {
   const b = blockTerms(normRule(rIn));
-  const what = reaction || (b.pos.length === 1 && b.pos[0] === "action:reaction") ? "a Reaction" : b.pos.length ? saidBlocks(b.pos).map(blockWords).join(" and ") : "it";
+  const what = b.pos.length === 1 && b.pos[0] === "action:reaction" ? "a Reaction" : b.pos.length ? blockedW(b.pos) : "it";
   return plainText(`${name}: they can't use ${what}`);
 }
 /** The plain text (the hover card, the list labels): the marks stripped. */

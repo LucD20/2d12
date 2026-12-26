@@ -1,6 +1,7 @@
 import { firstName } from "./util.mjs";   // v0.0.530: Shake Off's result card
-import { rulesOfType, effectRules, effectEnds, itemRules, itemEnds, flagOf, useFacts, ruleHolds, shortName } from "./rulequery.mjs";
+import { rulesOfType, effectRules, effectEnds, itemRules, itemEnds, flagOf, useFactsOf, ruleHolds, shortName } from "./rulequery.mjs";
 import { blockWhy } from "./fxrules.mjs";
+import { whenNames } from "./facts.mjs";
 // Pack 2 (v0.0.606, Effects Unification): pure condition & rule helpers reading canonical `rules[]` and `ends` directly.
 // No Foundry globals required: tests load it directly.
 
@@ -11,25 +12,30 @@ export function dazeSplit(have, value) {
   return { now, rest: v - now };
 }
 
-/** Does a `limits` rule block every Reaction (blocksActions, its `when` naming action:reaction)? */
-const blocksReactions = r => !!r.blocksActions && (r.when ?? []).includes("action:reaction");
-/** Can this creature use Reactions? true while an active `limits` rule blocks every Reaction. */
-export function reactionsOff(actor) {
-  return rulesOfType(actor, "limits").some(x => blocksReactions(x.rule));
-}
-/** v0.0.749 (stage 4, the words table): why this creature can't use a Reaction ("Staggered: they can't use a Reaction"), or "". */
-export function reactionsOffWhy(actor) {
-  const x = rulesOfType(actor, "limits").find(y => blocksReactions(y.rule));
-  return x ? blockWhy(x.rule, shortName(x.effect?.name ?? ""), { reaction: true }) : "";
-}
-/** v0.0.749 (stage 4): why this use is blocked ("Immobilized: they can't use [Move] Actions or Evade"), or "". A use: as blockingEffect's. */
-export function useBlockedWhy(actor, use = {}) {
+/**
+ * The first active `limits` rule that stops this use ({ rule, effect }), or null: its whole `when` over the use's facts (U1). v0.1.FX (the Effects
+ * review, C5, R33): one loop for Actions and Reactions. use: { item (the Action), and what useFactsOf takes: traits (the weapon's mode among them),
+ * version, ap, reaction ... }. test: which blocks to read.
+ */
+function blockOf(actor, use, test = () => true) {
   let f = null;
-  for (const { rule: r, effect: fx } of rulesOfType(actor, "limits")) {
-    if (!r.blocksActions) continue;
-    if (ruleHolds(r, f ??= useFacts(actor, use.traits ?? new Set(), { basicKey: use.basicKey ?? "", name: use.name ?? "", freq: use.freq ?? "", ranks: use.ranks ?? "" }), fx, ["roll", "target"])) return blockWhy(r, shortName(fx.name));
-  }
-  return "";
+  return rulesOfType(actor, "limits").find(({ rule: r, effect: e }) => r.blocksActions && test(r) && ruleHolds(r, f ??= useFactsOf(actor, use.item ?? null, use), e, ["roll", "target"])) ?? null;
+}
+/**
+ * v0.0.749 (stage 4, the words table): why this creature can't use a Reaction ("Staggered: they can't use a Reaction"), or "": a block that names
+ * Reactions. use: the Reaction (as blockOf's); none: a block of every Reaction (nothing else is known of it, so any other term closes the rule).
+ */
+export function reactionsOffWhy(actor, use = null) {
+  const x = blockOf(actor, { ...(use ?? {}), reaction: true }, r => whenNames(r.when ?? [], "action:reaction"));
+  return x ? blockWhy(x.rule, shortName(x.effect?.name ?? "")) : "";
+}
+/** Can this creature use Reactions (this one: use)? */
+export const reactionsOff = (actor, use = null) => !!reactionsOffWhy(actor, use);
+/** v0.0.749 (stage 4): why this use is blocked ("Immobilized: they can't use [Move] Actions or Evade"), or "": by one of its traits, its name, its
+ *  Frequency (Staggered (Round): a Round Reaction too), its AP... unless the rule excepts it. use: as blockOf's. */
+export function useBlockedWhy(actor, use = {}) {
+  const x = blockOf(actor, use);
+  return x ? blockWhy(x.rule, shortName(x.effect?.name ?? "")) : "";
 }
 /** v0.0.734 (the Effects audit; Light Step, Never the Same Way Twice): the active Effect that makes this creature trigger no enemy Reactions for this
  *  moment, or null: `noActionReactions` silences every moment its Actions cause (an Advance is an Action, so its movement too), `noMoveReactions`
@@ -42,20 +48,6 @@ export function quietBy(actor, move = false) {
 export function reactionsOffVs(actor, targetUuid) {
   if (!targetUuid) return false;
   return rulesOfType(actor, "limits").some(x => x.rule.cantReactToOrigin && x.origin === targetUuid);
-}
-
-/**
- * The Scoundrel's Foundry pass (E1): the Effect whose `limit` rule blocks this use, or null. A use is { traits (a Set), basicKey, name, freq }:
- * blocked by one of its traits, its Basic Action or its Frequency (Staggered (Round): a Round Reaction too), unless the rule excepts it.
- */
-export function blockingEffect(actor, { traits = new Set(), basicKey = "", name = "", freq = "", ranks = "" } = {}) {
-  // v0.0.747 (the Effect redesign, stage 3): the rule's compiled block (a trait, a Basic Action or a Frequency, less its exceptions) over the use's facts
-  let f = null;
-  for (const { rule: r, effect: fx } of rulesOfType(actor, "limits")) {
-    if (!r.blocksActions) continue;
-    if (ruleHolds(r, f ??= useFacts(actor, traits, { basicKey, name, freq, ranks }), fx, ["roll", "target"])) return fx;
-  }
-  return null;
 }
 
 /** Bleed's pool: the one it writes, else Vigor for Body / Instinct and Resolve for Mind / Appeal (both kinds: Vigor). */

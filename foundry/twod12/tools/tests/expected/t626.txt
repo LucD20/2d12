@@ -11,7 +11,7 @@ ok   no Gate active: every Gate's spell is refused
 ok   the Earth Gate: its spells, not Fire's
 ok   the Fire Gate: its spells, not Earth's
 ok   an Action that is no spell isn't touched
-ok   both readers of a use give its ranks
+ok   both readers of a use give the Action, and its ranks are read from it (v0.1.FX)
 --- 3. The Weaponmaster's lines
   Feint: Follow-Through
   Grab: Follow-Through

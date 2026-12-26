@@ -51,7 +51,7 @@ const originTerms = l => l.filter(t => JSON.stringify(t).includes("origin"));
 const ASK = {
   filterMatches: (r, c) => { const x = ROLLS[c]; return H(G(r).filter, (r.ruleType === "atMoment" ? RQ.useFacts : RQ.rollFacts)(kaela, x.set, { basicKey: x.basicKey ?? "", name: x.name ?? "" })); },
   matches: (r, c) => { const x = ROLLS[c], g = G(r); return H([...g.filter, ...g.from], RQ.rollFacts(kaela, x.set, { from: x.from, basicKey: x.basicKey ?? "", name: x.name ?? "" })); },
-  afterActionMatches: (r, c) => { const [rk, ap] = c.split("@"), x = ROLLS[rk], g = G(r); return H([...g.filter, ...g.minAp, ...g.release], RQ.useFacts(kaela, x.set, { basicKey: x.basicKey ?? "", name: x.name ?? "", paid: Number(ap), point: "U2" })); },
+  afterActionMatches: (r, c) => { const [rk, ap] = c.split("@"), x = ROLLS[rk], g = G(r); return H([...g.filter, ...g.minAp, ...g.release], RQ.useFacts(kaela, x.set, { basicKey: x.basicKey ?? "", name: x.name ?? "", paid: Number(ap), released: false, point: "U2" })); },
   resistApplies: (r, c) => { const s = RESIST[c], g = G(r); return H([...g.from, ...g.vs], RQ.damageFacts(kaela, s ? { originUuid: s.own ? kaela.uuid : "Actor.ogre", traits: s.traits } : null)); },
   originOk: (r, c) => {
     const [o, tk] = c.split("|"), ts = TGT[tk].map(n => BY[n]), vs = originTerms(G(r).vs);

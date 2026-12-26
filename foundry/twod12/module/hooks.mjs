@@ -2,7 +2,7 @@
 // Queries rules via rulequery.mjs (changesAction: apCost, actionLine, evadeSquares) and keeps turn/move state tracking.
 import { actionSlugOf, termSubjects, toSlug, toKey } from "./facts.mjs";
 import { TWOD12 } from "./config.mjs";   // v0.0.771 (P1, C8 + C9): the name rules know an Action by
-import { effectEnds, effectRules, rulesOfType, turnNowKey, useFacts, ruleHolds, numberOf, shortName, itemIdMarks, rollFacts, forTarget } from "./rulequery.mjs";
+import { effectEnds, effectRules, rulesOfType, turnNowKey, useFactsOf, basicActionOf, ruleHolds, numberOf, shortName, rollFacts, forTarget } from "./rulequery.mjs";
 import { rollSource, signatureInstead, signatureChoiceKey, listedDefenses, rollTraits } from "./rollsource.mjs";
 import { onceKey, afterOnceBlocked } from "./automation.mjs";
 /** v0.0.750 (stage 5): the card line a Basic Action line rule writes into (its `cardLine` key, decision 3). */
@@ -14,10 +14,9 @@ export const hookOn = (rung, escalation) => !rung || (Number(escalation) || 0) >
 /** Effective AP cost of an Action Version after `changesAction` (what: apCost) rules: their `when` (the Action's name, its printed AP) over its use. */
 export function effectiveAp(actor, item, v) {
   const ap = Number(v?.ap ?? v) || 0;
-  const basic = item?.getFlag?.("twod12", "basic") ?? item?.flags?.twod12?.basic ?? "";
   let f = null;
   const hit = rulesOfType(actor, "changesAction").find(({ rule: r, effect: e }) => r.what === "apCost" && (r.when ?? []).length
-    && ruleHolds(r, f ??= useFacts(actor, item?.system?.traits ?? [], { basicKey: basic, name: actionSlugOf(item), ap }), e, ["roll", "target"]));
+    && ruleHolds(r, f ??= useFactsOf(actor, item, { ap }), e, ["roll", "target"]));
   return hit ? Math.max(0, Number(hit.rule.toAp) || 0) : ap;
 }
 /** v0.0.772 (P2, X2): the Surge a creature starts an encounter with: `base` changed by its `stats` surgeStart rules (Draining), never below 0, and the
@@ -50,10 +49,10 @@ export function rollsLowest(actor, item, target) {
 }
 /** The key of that choice on its Roll button ("defense:instinct"). */
 export const againstKey = defense => `defense:${defense}`;
-/** v0.0.873/874: the `changesAction` rules of one `what` a use of this item answers (its traits, name and ids: action:chosen:host). [{ rule, effect, index }] */
+/** v0.0.873/874: the `changesAction` rules of one `what` a use of this item answers (useFactsOf; its AP only when it has one Version: these are read
+ *  before a Version is chosen). [{ rule, effect, index }] */
 function useRules(actor, item, what, { newAction = false } = {}) {
-  const basicKey = item?.getFlag?.("twod12", "basic") ?? item?.flags?.twod12?.basic ?? "";
-  const f = useFacts(actor, [...(item?.system?.traits ?? []), ...itemIdMarks(item)], { basicKey, name: actionSlugOf(item), ranks: item?.system?.ranks ?? "", ap: 0 });
+  const f = useFactsOf(actor, item);
   return rulesOfType(actor, "changesAction", { event: f, newAction }).filter(({ rule: r, effect: e }) => r.what === what && ruleHolds(r, f, e, ["roll", "target"]));
 }
 /** v0.0.874 (E13, Combat Hallmark: "You use your Signature Modifier for its rolls and DCs"): what a use of this item rolls. An `always` rollChoice rule:
@@ -101,7 +100,7 @@ export function effectiveSurge(actor, item, version, { basicKey = item?.getFlag?
   const once = actor?.getFlag?.("twod12", "afterOnce") ?? actor?.flags?.twod12?.afterOnce ?? {};
   const turn = turnNowKey(combat), enc = combat?.started ? String(combat.id ?? "") : "";
   const out = { cost: base, base, changes: [], stamps: {} };
-  const f = useFacts(actor, item?.system?.traits ?? [], { basicKey, name: actionSlugOf(item), ranks: item?.system?.ranks ?? "", ap: Number(version?.ap ?? 0) || 0 });
+  const f = useFactsOf(actor, item, { version, basicKey });
   for (const { rule: r, effect: e, index } of rulesOfType(actor, "changesAction", { event: f })) {
     if (r.what !== "surgeCost" || !ruleHolds(r, f, e, ["roll", "target"])) continue;
     if (r.oncePer) {
@@ -125,11 +124,12 @@ export function chargeLineFor(actor, item) {
 }
 /** v0.0.876 (E9, Crooked Step; Lucas, 2026-12-19: "The first Move action on their turn, they must use 1 extra AP or they fall prone after the first
  *  square and their Action ends"): the `changesAction` toll a movement of this Move Action owes now (asked once: a oncePer "turn" rule stamped this turn
- *  is paid). a = { traits, basicKey, name } of the Action the movement comes from (a drag: the Advance). Returns { rule, effect, key, now, name } or null. */
+ *  is paid). a = { traits, basicKey, name } of the Action the movement comes from (a drag: the Advance); its other facts are that Basic Action's.
+ *  Returns { rule, effect, key, now, name } or null. */
 export function tollFor(actor, a = {}, { combat = globalThis.game?.combat } = {}) {
   if (!actor) return null;
   const once = actor.getFlag?.("twod12", "afterOnce") ?? actor.flags?.twod12?.afterOnce ?? {}, turn = turnNowKey(combat);
-  const f = useFacts(actor, a.traits ?? ["move"], { basicKey: a.basicKey ?? "advance", name: a.name ?? "", ap: 0 });
+  const basicKey = a.basicKey ?? "advance", f = useFactsOf(actor, basicActionOf(actor, basicKey), { traits: a.traits ?? ["move"], basicKey, name: a.name ?? "" });
   for (const { rule: r, effect: e, index } of rulesOfType(actor, "changesAction", { event: f })) {
     if (r.what !== "toll" || !ruleHolds(r, f, e, ["roll", "target"])) continue;
     const key = onceKey(e, "t", index);
@@ -142,8 +142,7 @@ export function tollFor(actor, a = {}, { combat = globalThis.game?.combat } = {}
  *  `when` names it (its name, its Basic Action, its traits); a rule with no `when` is on every Action's card. */
 export function actionLineRules(actor, item, weapon = undefined) {   // weapon (v0.0.939, Steady Draw: a [Projectile, Ranged] Basic Attack): the one it uses (null: none); not given: unknown, a rule's weapon terms aren't asked (the card)
   if (!actor || !item) return [];
-  const basicKey = item.getFlag?.("twod12", "basic") ?? item.flags?.twod12?.basic ?? "";
-  const f = useFacts(actor, [...(item.system?.traits ?? []), ...(weapon?.system?.traits ?? []), ...itemIdMarks(item)], { basicKey, name: actionSlugOf(item) });   // v0.0.877: and its marks (action:via)
+  const f = useFactsOf(actor, item, { weapon });
   // a trait the weapon would bring ([Projectile, Ranged]) reaches the Action with it
   const ofWeapon = t => termSubjects(t).has("weapon") || (typeof t === "string" && t.startsWith("action:trait:") && Object.keys(TWOD12.weaponTraits ?? {}).some(k => toSlug("trait", k) === t.slice(13)) && !item.system?.traits?.has?.(toKey("trait", t.slice(13)) || t.slice(13)));
   const asked = r => (weapon === undefined && (r.when ?? []).some(ofWeapon) ? { ...r, when: r.when.filter(t => !ofWeapon(t)) } : r);
@@ -156,10 +155,11 @@ export const spendDeCount = rule => {
   const m = String(rule?.spendForDice ?? "").match(/^\s*(\d+)\s*dE\b/i);
   return m ? Math.max(1, Number(m[1]) || 0) : 0;
 };
-/** Total extra Evade squares from `changesAction` (what: evadeSquares) rules. */
+/** Total extra Evade squares from `changesAction` (what: evadeSquares) rules whose `when` holds for the creature's Evade (v0.1.FX: it wasn't asked). */
 export function evadeBonus(actor) {
+  let f = null;
   return rulesOfType(actor, "changesAction")
-    .filter(({ rule: r }) => r.what === "evadeSquares")
+    .filter(({ rule: r, effect: e }) => r.what === "evadeSquares" && (!r.when?.length || ruleHolds(r, f ??= useFactsOf(actor, basicActionOf(actor, "safeMovement")), e, ["roll", "target"])))
     .reduce((t, { rule: r }) => t + Math.max(1, Number(r.squares) || 1), 0);
 }
 /** Pure: does an Action's trait set have every trait of a list? */

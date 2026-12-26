@@ -1,8 +1,8 @@
 --- E1: a limit rule blocks a Frequency
 stored: the Frequency is a term of its when: {"ruleType":"limits","blocksActions":true,"when":["action:frequency:round"],"id":"x"}
 sentence: They can't use Round Actions.
-a Round Action: Staggered (Round) | a Round Reaction (Take the Opening): Staggered (Round) | an At-will Action: free | an Encounter Action: free
-Staggered ([Spell]): a [Spell] Action: Staggered ([Spell]) | a [Weapon] Action: free
+a Round Action: Staggered (Round): they can't use Round Actions | a Round Reaction (Take the Opening): Staggered (Round): they can't use Round Actions | an At-will Action: free | an Encounter Action: free
+Staggered ([Spell]): a [Spell] Action: Staggered ([Spell]): they can't use [Spell] Actions | a [Weapon] Action: free
 its polarity: debuff
 the readers: on use true | the Reactions prompt true
 the editor says its When (v0.0.753: as lines, editable): true

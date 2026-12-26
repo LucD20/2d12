@@ -7,8 +7,9 @@ import { effectOff, escalationOf, seesOrigin, isSpent, onSolidGround, mapGate } 
 import { deleteEffects } from "./util.mjs";
 import { resolve, valuesOf } from "./formula.mjs";
 import { hasNamed } from "./refs.mjs";   // v0.0.614: only the effects still there
-import { FactSet, slugOf, toSlug, toKey, testWhen, causeOf, termClass, parseFact } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): the fact builders below
-import { TWOD12, parseSpellRanks, effectiveActionTraits } from "./config.mjs";
+import { FactSet, slugOf, toSlug, toKey, testWhen, causeOf, termClass, parseFact, actionSlugOf } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): the fact builders below
+import { TWOD12, parseSpellRanks, effectiveActionTraits, effectiveFrequency } from "./config.mjs";
+import { BASIC_ACTIONS } from "./basic-data.mjs";
 
 const F = "twod12";
 
@@ -592,7 +593,8 @@ export function creatureView(actor, { bearer = null, turn = null } = {}) {
  * The event's things from a roll's or a use's trait set (rollsource.mjs rollTraits, a Save's or a Check's markers): { action, roll, weapon, source }.
  * A Save or a Check that names no Action has no `action`; v0.0.771 (P1, C4): one that names its Action (a chip's roll: `__name:` and the card's
  * traits, rollsource.mjs chipTraits) has one (its name and traits; no weapon, no AP). A use with no roll (use: true) has no `roll`. opts: basicKey, name (the Action's),
- * from (the traits of the Action a Save comes from), ap (printed), paid, freq, reaction, released, targets (uuids).
+ * from (the traits of the Action a Save comes from), ap (printed), paid, freq, reaction, released, targets (uuids), tier, crit; one not given is
+ * unknown (v0.1.FX). A reader that has the Action itself calls useFactsOf, which fills them.
  */
 function extractSpellMeta(list, ranks = "", extraPaths = null, extraSchools = null) {
   const paths = new Set(), schools = new Set();
@@ -614,7 +616,7 @@ function addImpliedSpellTraits(set) {
   for (const t of effectiveActionTraits(set)) set.add(toSlug("trait", t));
   return set;
 }
-export function eventOf(traits, { basicKey = "", name = "", from = null, fromRanks = "", ranks = "", paths = null, schools = null, ap = null, paid = null, freq = "", reaction = false, released = false, targets = null, use = false, moved = null } = {}) {
+export function eventOf(traits, { basicKey = "", name = "", from = null, fromRanks = "", ranks = "", paths = null, schools = null, ap = null, paid = null, freq = null, reaction = null, released = null, targets = null, use = false, moved = null, tier = null, crit = null } = {}) {
   const set = traits instanceof Set ? traits : new Set(listOf(traits));
   const save = set.has("__save"), check = set.has("__check"), chip = (save || check) && !set.has("__action") && [...set].some(k => String(k).startsWith("__name:"));
   const isAction = set.has("__action") || (!save && !check) || chip;
@@ -640,9 +642,10 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, fromRan
   }
   addImpliedSpellTraits(atr);
   const am = extractSpellMeta(set, ranks, paths, schools);
-  const action = isAction ? { traits: atr, paths: am.paths, schools: am.schools, name: nm, ap, paid, frequency: freq ? toSlug("frequency", freq) : "", reaction: !!reaction, withRelease: !!released, targets: targets ? new Set(listOf(targets)) : null, movedUser: moved === null ? null : !!moved, ids, via } : null;   // v0.0.788: moved (action:moved-user), given at U2
+  const said = b => (b === null || b === undefined ? null : !!b);   // v0.1.FX (C4): what the reader doesn't say is unknown (null), never "no"
+  const action = isAction ? { traits: atr, paths: am.paths, schools: am.schools, name: nm, ap, paid, frequency: freq === null || freq === undefined ? null : freq ? toSlug("frequency", freq) : "", reaction: said(reaction), withRelease: said(released), targets: targets ? new Set(listOf(targets)) : null, tier, movedUser: said(moved), ids, via: via || (ids.size ? "" : null) } : null;   // v0.0.788: moved (action:moved-user), given at U2
   const weapon = isAction && !chip && (set.has("weapon") || props.size || weaponId) ? { properties: props, id: weaponId } : null;
-  const roll = use ? null : { save, check, attributes, skill };
+  const roll = use ? null : { save, check, attributes, skill, critical: said(crit) };
   let source = null;
   if (from) {
     const str = addImpliedSpellTraits(new Set(listOf(from).filter(k => !String(k).startsWith("__")).map(k => toSlug("trait", k))));
@@ -690,6 +693,42 @@ export function useFacts(actor, traits, opts = {}) {
   const u2 = opts.point === "U2";   // v0.0.770: U2 names the use's targets (a Reaction's trigger); a rule of the bearer's own use reads none
   return new FactSet(opts.point ?? "U1", { self: me, user: me, action: ev.action, weapon: ev.weapon, ...(u2 ? { target: null } : {}) }, { fills: ["self", "user", "action", "weapon", ...(u2 ? ["target"] : [])], strict: !!opts.strict });
 }
+/**
+ * v0.1.FX (the Effects review, C4): the facts of one Action, from the Action itself: of its use (U1, U2), or of its roll with o.roll (R1, R2). Every
+ * reader that has the Action (or knows what is used) calls this one, so none forgets a fact. What useFacts / rollFacts answer: ruleHolds, forTarget.
+ *
+ * THE CONTRACT. Each fact is what `o` gives, else what the item says, else unknown:
+ *   traits, weapon properties  o.traits (a use's or a roll's set, its marks included), else the item's
+ *   path, school               o.ranks, else the item's, and the set's `__path:` / `__school:` marks
+ *   name                       o.basicKey or o.name, else the item's (actionSlugOf)
+ *   ap (printed)               o.ap, else o.version's, else the item's when it has one Version; several and none said: unknown
+ *   frequency                  o.freq, else the item's (effectiveFrequency; "": it has none)
+ *   reaction                   o.reaction, else is the item a Reaction
+ *   chosen, via                the item's marks (itemIdMarks)
+ *   weapon                     o.weapon (the item; null: none); a [Weapon] Action whose weapon isn't given: unknown (its own traits are still read)
+ *   paid, released, moved, targets, tier, crit   the use's own: only the reader can say them
+ * Unknown is null, never 0, "" or false: those are answers (0 AP, no Frequency, not a Reaction). A term nobody can answer closes its rule, and so does
+ * its `not` (facts.mjs testFact). item null: only what `o` says is known.
+ */
+export function useFactsOf(actor, item, o = {}) {
+  const s = item?.system ?? {}, versions = listOf(s.versions), version = o.version ?? (versions.length === 1 ? versions[0] : null);
+  const given = (v, own) => (v === undefined ? own : v), num = v => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
+  const traits = o.traits ?? (item ? s.traits ?? [] : null), weapon = o.weapon ?? null;
+  const set = new Set([...listOf(traits), ...itemIdMarks(item), ...listOf(weapon?.system?.traits), ...(weapon?.id ? [`__weapon:${weapon.id}`] : [])]);
+  const facts = (o.roll ? rollFacts : useFacts)(actor, set, {
+    ...o, basicKey: o.basicKey || (item?.getFlag?.(F, "basic") ?? item?.flags?.[F]?.basic ?? ""), name: o.name || (item ? actionSlugOf(item) : ""),
+    ranks: given(o.ranks, s.ranks ?? ""), ap: num(given(o.ap, version?.ap)), freq: given(o.freq, item ? effectiveFrequency(s) : null), reaction: given(o.reaction, item ? !!s.reaction : null)
+  });
+  const a = facts.get("action"), w = facts.get("weapon");
+  if (!a) return facts;   // a Save or a Check that names no Action
+  // what the two builders can't tell from an empty set or name: nobody said it
+  const action = { ...a, name: a.name || null, ...(traits === null ? { traits: null, paths: null, schools: null } : {}) };
+  const unsaid = o.weapon === undefined && !w?.id && (traits === null || a.traits.has("weapon"));
+  return facts.with({ action, ...(unsaid ? { weapon: { properties: new Set(), id: "", ...w, unsaid: true } } : {}) });
+}
+/** v0.1.FX: a Basic Action by its key: the creature's own item, else the book's (basic-data.mjs), for the facts of a use that has no item at hand. */
+export const basicActionOf = (actor, key) => listOf(actor?.items).find(i => i.type === "action" && (i.getFlag?.(F, "basic") ?? i.flags?.[F]?.basic) === key)
+  ?? (BASIC_ACTIONS[key] ? { name: BASIC_ACTIONS[key].name, type: "action", system: BASIC_ACTIONS[key], flags: { [F]: { basic: key } } } : null);
 /** D (and C, with point "C": a state change damage caused): damage the bearer takes. src: { originUuid (who deals it), traits (the Action behind it), pools, subtypes }. */
 export function damageFacts(actor, src = null, opts = {}) {
   const me = creatureView(actor, { bearer: actor });
