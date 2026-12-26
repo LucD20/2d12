@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t529.mjs)
-// v0.0.772 (P2, foundry/p2-plan.md section 4): the armor's category drawbacks as built-in named rules (config.mjs armorDrawbacks / armorCategories,
+// v0.0.772 (P2, archive/foundry-plans/p2-plan.md section 4): the armor's category drawbacks as built-in named rules (config.mjs armorDrawbacks / armorCategories,
 // passives.mjs categorySources), with an off-switch (limits ignoresDrawbacks). (a) A PC in each shipped armor and in none: Speed, the Stealth, Hide
 // and Athletics lines, the Resistances, the Armor Defense rules (frozen on v0.0.771 first: only Noisy on Brigandine, Stiff, Slash 2 and Hide's Bane
 // on Gothic Harness, Speed nowhere else and -2 with none moved).

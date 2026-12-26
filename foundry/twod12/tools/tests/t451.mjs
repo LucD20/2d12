@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t451.mjs)
-// v0.0.684, the Scoundrel's Foundry pass, version 3 (foundry/scoundrel-foundry-plan.md): E7, Heckle's Interrupt. The moment wouldUse (an enemy within
+// v0.0.684, the Scoundrel's Foundry pass, version 3 (archive/foundry-plans/scoundrel-foundry-plan.md): E7, Heckle's Interrupt. The moment wouldUse (an enemy within
 // N would use an Action; momentFreq: which Frequencies, momentHears: its target must hear you), held in useAction after the AP and before the roll;
 // the Effect "Heckle (Doomed)" put on the user against one of the held Action's targets (an @Effect chip's vs:held); and an @Effect chip's value:
 // (Feint's and Needling Word's Tier 3 had lost it: only @Condition read it).

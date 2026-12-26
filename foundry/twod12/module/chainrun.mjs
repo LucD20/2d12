@@ -1,6 +1,6 @@
 // v0.0.783 ([Chain]; Lucas, 2026-12-15: "You target X amount, click to use the Action. It send to the chat, with all targets. GM or player can
 // organize the order. Then click Begin and the player (or GM if player isnt on) get the roll dialog, in order. For this one, Tier 1 stops
-// the chain."; the book, Chapter 7, Chain; the plan foundry/chain-plan.md 4.1, 4.2, 4.5 and its "Decided" list).
+// the chain."; the book, Chapter 7, Chain; the plan archive/foundry-plans/chain-plan.md 4.1, 4.2, 4.5 and its "Decided" list).
 // A [Chain] Action used against 2 or more creatures stores its links on its own card (flags.twod12.chainRun); chatcards.mjs chainBlockHtml draws
 // them for each viewer. Before Begin the card's author, an owner of its creature or the GM reorders them (drag or arrows), removes one or targets
 // again; Begin locks the order and walks the links one at a time, top first: each link is the user's roll against that creature (the roll kind:

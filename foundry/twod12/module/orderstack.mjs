@@ -1,4 +1,4 @@
-// v0.0.783 ([Chain], foundry/chain-plan.md 1.1 and 3): an ordered list of rows walked one at a time, top first. Moved out of startstack.mjs (the Start
+// v0.0.783 ([Chain], archive/foundry-plans/chain-plan.md 1.1 and 3): an ordered list of rows walked one at a time, top first. Moved out of startstack.mjs (the Start
 // of the Encounter card, v0.0.345) so a [Chain] Action's card (chainrun.mjs) walks its links the same way. Pure but dragOrder (it binds a list's rows).
 // A stack is { rows: [{ i, state }], order: [i...], cur }: cur -1 before Begin, a row's i while it runs, -2 once over.
 

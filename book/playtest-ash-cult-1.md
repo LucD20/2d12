@@ -1,6 +1,6 @@
 # Playtest: the Ash Cult, Party 1 (2026-12-19, Foundry v0.0.880)
 
-Lucas's encounter report: "vs Ash Acolyte, Wolf, Ash Priest, Ash Templar (4 rounds)". Party 1: Thaugrim (Fighter), Tirza (Witch), Ragde (Kineticist), Durnik (Paladin). One fight: nothing here changes a number. The bugs it showed are in `foundry/fix-plan-880-notes.md` (built in v0.0.881).
+Lucas's encounter report: "vs Ash Acolyte, Wolf, Ash Priest, Ash Templar (4 rounds)". Party 1: Thaugrim (Fighter), Tirza (Witch), Ragde (Kineticist), Durnik (Paladin). One fight: nothing here changes a number. The bugs it showed are in `archive/foundry-plans/fix-plan-880-notes.md` (built in v0.0.881).
 
 ## The budget
 

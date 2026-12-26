@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t450.mjs)
-// v0.0.683, the Scoundrel's Foundry pass, version 3 (foundry/scoundrel-foundry-plan.md): E6, Take the Opening's trigger (the moment allyStrikeState:
+// v0.0.683, the Scoundrel's Foundry pass, version 3 (archive/foundry-plans/scoundrel-foundry-plan.md): E6, Take the Opening's trigger (the moment allyStrikeState:
 // an ally's [Strike] makes the target Bloodied or Strained, this blow and not before); Feint's Boon as the Effect item "Feint (Boon)" (Lucas
 // approved), applied from its Tier text as a no-damage Tier's Effect; a "vs. the target" Effect ends only on an Action against that creature.
 import fs from "node:fs";

@@ -1,4 +1,4 @@
-// Mockup (P1b, foundry/p1b-plan.md 2.1; Lucas, 2026-12-15: "two mockups at least"): the Check window when a chip's Check
+// Mockup (P1b, archive/foundry-plans/p1b-plan.md 2.1; Lucas, 2026-12-15: "two mockups at least"): the Check window when a chip's Check
 // (@Check[appeal|vs:mind]) is made against several creatures. Nothing in foundry/twod12 changes.   node build.mjs  ->  A.html, B.html
 // A is drawn by the system's own rolldlg.mjs (ledger, lineHtml, addRowHtml, resultHtml) from a several-targets input, so its lines, sums and
 // Tier bars are the roll dialog's code. B takes its numbers from the same model (creatureCalc, sumTerms, ladderHtml) and draws its rows by hand.

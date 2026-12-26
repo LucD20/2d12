@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t535.mjs)
-// v0.0.783 ([Chain], Lucas 2026-12-15; foundry/chain-plan.md section 6): the pure half. The order and the walk (orderstack.mjs, moved out of
+// v0.0.783 ([Chain], Lucas 2026-12-15; archive/foundry-plans/chain-plan.md section 6): the pure half. The order and the walk (orderstack.mjs, moved out of
 // startstack.mjs: the start stack's own tests t234 / t235 / t390-392 still pass through its re-export), the stop as `when` terms (fxrules.mjs
 // chainIssues, chainSentence; rulequery.mjs chainStopHolds over chainLinkFacts), Tumble's data, and no card name in the code.
 import * as K from "./t501-corpus.mjs";

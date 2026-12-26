@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t530.mjs)
-// The new Stacking (foundry/stacking-plan.md step 1; book, Chapter 2, Stacking): the numbers frozen on v0.0.777 before any change. (a) Each pregen's
+// The new Stacking (archive/foundry-plans/stacking-plan.md step 1; book, Chapter 2, Stacking): the numbers frozen on v0.0.777 before any change. (a) Each pregen's
 // and the four NPCs' Speed, Armor Defense, Ward Defense, Body DC and Steadiness, as the data model and the readers compute them (they must not move).
 // (b) Hand-made cases: Bulky and a -1 Speed Effect, two unnamed +1 AD, Support 1 twice, five +1 AD, two copies of one Gear, Vulnerable 1 and 2,
 // Hindered twice and two halvings, Steadiness from two cards. v0.0.778 changes only the lines the new rule names (the sums, the same effect once).

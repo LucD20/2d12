@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t550.mjs)
-// P1b (foundry/p1b-plan.md, C1 to C8; Lucas 2026-12-15, "All recommended"): a vs: Check against two creatures or more is split by creature
+// P1b (archive/foundry-plans/p1b-plan.md, C1 to C8; Lucas 2026-12-15, "All recommended"): a vs: Check against two creatures or more is split by creature
 // (Chapter 1, Several Targets): one roll, the dice shared; each creature's DC, its "rolls against them" rules, its Boons and Banes by hand and its
 // Favored / Doomed are its own; yours count for all. dc:targets (one DC, one Tier) and a vs: Check against one are unchanged (t549).
 import * as K from "./t501-corpus.mjs";

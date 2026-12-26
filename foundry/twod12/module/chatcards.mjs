@@ -678,7 +678,7 @@ export function nonRollCardHtml(m, view = FULL_VIEW) {
   return `<div class="cc-card cc-noroll ${mCls}${ch ? " chn" : ""}">${headHtml(m)}${metaLineHtml(m)}${ch ? unchainChips(lines) : lines}${effect}${results}${nextHtml(m, view)}${ch ? unchainChips(special) : special}${ch ? chainBlockHtml(ch, view) : ""}${hasFoot ? footHtml(m, view, { hasDamage: false }) : ""}${des}</div>`;
 }
 
-/* ------------------------------------------------------------------ v0.0.783: a [Chain] Action's links (foundry/chain-plan.md 4.1, 4.2; the mockups in foundry/mockups/chain/) */
+/* ------------------------------------------------------------------ v0.0.783: a [Chain] Action's links (archive/foundry-plans/chain-plan.md 4.1, 4.2; the mockups in foundry/mockups/chain/) */
 // Lucas, 2026-12-15: "You target X amount, click to use the Action. It send to the chat, with all targets. GM or player can organize the order. Then
 // click [Begin] and the player (or GM if player isnt on) get the roll dialog, in order." The state is the message's flags.twod12.chainRun
 // (chainrun.mjs, which writes it); this draws it for one viewer. Row states: wait, now, done, stop (the link that stopped it), skip (by the GM),

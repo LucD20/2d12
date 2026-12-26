@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t453.mjs)
-// v0.0.686, the audit of v0.0.672 to v0.0.685 (foundry/audit-686-plan.md), tested by behaviour: A1 a "vs. the target" Effect kept per target;
+// v0.0.686, the audit of v0.0.672 to v0.0.685 (archive/foundry-plans/audit-686-plan.md), tested by behaviour: A1 a "vs. the target" Effect kept per target;
 // A2 Gang Up's flanking only with its Ignore part on; A3 a Critical row's Effect; A4 Low Blow's state from its rule; B1 Feint's Critical as the
 // Effect item "Feinted (Critical)"; C1 the editor's Chosen switch.
 import fs from "node:fs";

@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t533.mjs)
-// v0.0.780 (Lucas, 2026-12-14, "Yes, adopt it"; book, Chapter 1, Named Boons and Banes; foundry/names-plan.md): a name goes in parentheses after
+// v0.0.780 (Lucas, 2026-12-14, "Yes, adopt it"; book, Chapter 1, Named Boons and Banes; archive/foundry-plans/names-plan.md): a name goes in parentheses after
 // the amount it limits ("1 Boon (Support)", "2 Banes (Field)", "+1 bonus to every Defense (Support)"); unnamed stays bare. calc.mjs bbAmount, a
 // `stats` rule's sentence, gen.mjs reading the new form (and the old one), cardview.mjs cleanLabel on both, and the guard: no shipped rule
 // sentence, pack text or card text writes the old order ("1 Field Bane") again.

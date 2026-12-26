@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t598.mjs; build the packs first)
-// v0.0.880 (Lucas's report of 2026-12-19 on v0.0.863; foundry/fix-plan-863-report.md): the fixes that can be checked without Foundry. Hide counts
+// v0.0.880 (Lucas's report of 2026-12-19 on v0.0.863; archive/foundry-plans/fix-plan-863-report.md): the fixes that can be checked without Foundry. Hide counts
 // only the combat's tokens; two @Use of one Action with other settings both stay; a card's warnings are its ⚠ (the reason on hover); the Evade of
 // an Action waits for its damage and the Down stacks; a sheet's own theme is read where Foundry keeps it; a Weapon Action's Distance is
 // "Weapon (1 sq.)"; the grants rule's damageSubtype and withCauseWeapon (Hammer Then Beak); a damaging Tier's @Effect chips land with it.

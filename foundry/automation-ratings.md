@@ -148,7 +148,7 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Strong Back (Athletics, Survival; Durgan) | Bronze | the ally's cost taken by hand (a Condition, an item, the damage) |
 | Sworn Before the Gods (Religion; Aveline) | Bronze | the Religion Check from the Skills tab; the oath ruled by the GM |
 
-## The Scoundrel (v0.0.678, a playtest trial; `book/cards/stage0/scoundrel.json`; foundry/scoundrel-foundry-plan.md)
+## The Scoundrel (v0.0.678, a playtest trial; `book/cards/stage0/scoundrel.json`; archive/foundry-plans/scoundrel-foundry-plan.md)
 | Card | Rating | What is by hand |
 |---|---|---|
 | Dirty Fighting (Feature) | Gold | (v0.0.711: chosen after the roll, a "+ Dirty Fighting" button left of the card's Damage (v0.0.710 put it on a line under it), once a round, [R] 1d4! Ps per Boon that counts on each target; off with none; Starting Mastery 5 with the Light weapon) |

@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t536.mjs)
-// v0.0.783 ([Chain], Lucas 2026-12-15; foundry/chain-plan.md section 6): the run, roll kind, with a stubbed roll (chainrun.mjs driveChain's
+// v0.0.783 ([Chain], Lucas 2026-12-15; archive/foundry-plans/chain-plan.md section 6): the run, roll kind, with a stubbed roll (chainrun.mjs driveChain's
 // `roll`). Three creatures: the links in order, a Tier 1 stopping it (the rows after it never reached), the card posted again at the bottom, the
 // Encounter Log's line patched. A deleted token is skipped (gone), a closed window leaves the row current, Begin twice is one run, the order and
 // the targets are locked after Begin, the GM's Stop and Skip. Who may change it (the card's view), one target makes no chain, the card's face.

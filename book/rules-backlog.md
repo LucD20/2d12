@@ -298,7 +298,7 @@ Lucas: "cone isnt there" (the Area height window). The four shapes are his (`res
 - [x] **(book: `rules-src/19-fighter.md`, `20-kineticist.md`, `21-witch.md`, `cards/stage0/fighter.json`, `kineticist.json`, `witch.json`)** The Fighter, the Kineticist and the Witch have their own documents, level 1 only, marked as draft classes. Their cards are Foundry's (`tools/party1-playtest.mjs`) without the foundry block. Press the Advantage and Second Wind are book-only. The Talents stay off the class pages, as on the others.
 - [x] **(book pages and Foundry v0.0.882) The record vs Foundry (Lucas, 2026-12-19: "Withc: Mind fixed, other is a choice, Kine body fixed, other is a choice"; Rally: "Rally 7"):** the Witch gets Mind +1 and Body or Instinct +1, the Kineticist Body +1 and Mind or Appeal +1; the Kineticist's Rally stays 7 (8 Rally Points at the start). The playtest sheets in `party-1.md` stay as played.
 
-## LUCAS'S NOTES ON v0.0.880 (Lucas, 2026-12-19, answers to `foundry/fix-plan-880-notes.md`)
+## LUCAS'S NOTES ON v0.0.880 (Lucas, 2026-12-19, answers to `archive/foundry-plans/fix-plan-880-notes.md`)
 
 - [x] **(the playtest draft `party-1.md` and Foundry v0.0.881: `changesAction` distance `times`, an `actionLine` on the changed card, ends once the spell is rolled) Reach Spell** doubles the next [Spell] Action's Distance; with range bands, only the first band doubles ("Double the Distance"). It ends when that Action resolves (Weapon Infusion too). The changed spell shows a static card line. "Metamagic" gets no new word: the category stays "Talents That Modify Actions".
 - [x] **(Chapter 14, `bestiary.json` and Foundry v0.0.881) Pounce** (Wolf): it Advances up to its Speed on any path and ends adjacent to the target ("Any path, ends adjacent"; was "in a straight line").
@@ -450,7 +450,7 @@ Lucas: "cone isnt there" (the Area height window). The four shapes are his (`res
 - [x] **Spell cards, Option A:** a spell's Path and School sit on the card's bar, not in its traits (Fire and Evocation left the trait list); a [Spell] implies Handle and Incanted. Foundry reads them as the `path` / `school` fact families (action, source, cause).
 - [x] **Obscuring Terrain [OT]** (Chapters 3 and 9): a Zone row `obscuringTerrain`, read by what a creature perceives.
 
-## [CHAIN]: TARGETS ONE AT A TIME (Lucas, 2026-12-15: "sequential effects ... like the famous Chain Lightning", "For this one, Tier 1 stops the chain"; decided in `foundry/chain-plan.md`; applied)
+## [CHAIN]: TARGETS ONE AT A TIME (Lucas, 2026-12-15: "sequential effects ... like the famous Chain Lightning", "For this one, Tier 1 stops the chain"; decided in `archive/foundry-plans/chain-plan.md`; applied)
 
 - [x] **(book + v0.0.783)** A trait **Chain** in Kind (Chapter 7): the targets resolved one at a time, in an order you choose; each a link resolved whole; the card says what stops it; the link that stops it still happens; paid and used once; a target no longer legal is skipped. Chapter 1, Several Targets: a Chain Action is the exception to "roll once". Glossary row; README and `build_rules.py` GROUPS.
 - [x] **(book + v0.0.783)** Tumble gains [Chain]: "choose Appeal or Instinct, then roll it against that Attribute's DC of each creature..." (Q5: the Attribute chosen once); a Tier 1 stops the chain.
@@ -484,7 +484,7 @@ Lucas: "I feel like action bloat at level 1 is coming back with one from folk, o
 
 **Not priced:** how long PCs themselves spend Bloodied or Strained. **Seen in passing:** the Ruler's card price prints implausible numbers for Cheap Distraction (41.64), Quick Shots (102.52) and Volley (203.27): check before the next pricing.
 
-## NAMED AMOUNTS IN PARENTHESES (Lucas, 2026-12-14: "Should we just do parenthesis for all?", then "Yes, adopt it" and "Apply as recommended"; plan `foundry/names-plan.md`)
+## NAMED AMOUNTS IN PARENTHESES (Lucas, 2026-12-14: "Should we just do parenthesis for all?", then "Yes, adopt it" and "Apply as recommended"; plan `archive/foundry-plans/names-plan.md`)
 
 - [x] **(the chapters)** The name goes in parentheses after the amount it limits: 1 Boon (Support), 2 Banes (Field), +1 Speed (Field), −1 AD (Pressure); "that many Banes (Pressure)"; unnamed stays bare. Prose about the kind keeps the noun ("Field Banes add up to 2", "no Field Banes"). Chapters 1, 2, 3, 8, 15, the glossary and the conventions file.
 - [x] **(v0.0.780: built; new t533 guards the old order) The cards and Foundry (one version):** the 7 card amounts, Foundry's 9 word generators and 12 strings, the card parser that makes Boon buttons, the frozen tests; names carry no amount ("Prone: 1 Bane (Field)").

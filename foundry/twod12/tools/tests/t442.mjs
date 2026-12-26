@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t442.mjs)
-// The Scoundrel's Foundry pass, version 1 (foundry/scoundrel-foundry-plan.md; book, Chapter 8, Staggered (X), Riled, Winded; Chapter 2, Effect Timing):
+// The Scoundrel's Foundry pass, version 1 (archive/foundry-plans/scoundrel-foundry-plan.md; book, Chapter 8, Staggered (X), Riled, Winded; Chapter 2, Effect Timing):
 // E1, a `limit` rule that blocks a Frequency (a Round Reaction too); E2, a `value` rule that changes Attributes (read where they are worked out);
 // a card's Effect after the roll runs on every landed Tier (the old Tier 2+ gate gone; a chip names its Tiers with tier:N).
 import fs from "node:fs";

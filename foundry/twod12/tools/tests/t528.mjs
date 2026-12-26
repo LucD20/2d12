@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t528.mjs; `--freeze` writes t528-frozen.json again, `--diffs` prints every difference)
-// v0.0.771 (P1, foundry/p1-plan.md section 4: "every roll knows its Action"): the no-change test. Written on v0.0.770's code before P1 was built:
+// v0.0.771 (P1, archive/foundry-plans/p1-plan.md section 4: "every roll knows its Action"): the no-change test. Written on v0.0.770's code before P1 was built:
 // every shipped `rolls` rule (packs/_source and book/cards, t501-corpus.mjs) is asked over a fixed corpus of rolls (each Basic Action's card roll,
 // the chips' rolls of Tumble, Rouse, Assess and Shake Off, a Body Save, a Mind Check, a Save from a Spell), on its own side (theirs: the roller's
 // facts, with and without a target; againstThem: the target's facts). The answers are frozen in t528-frozen.json; P1 may change only the MEANT

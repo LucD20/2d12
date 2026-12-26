@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t532.mjs)
-// v0.0.779 (the new Stacking, second half; book, Chapter 2, Stacking: "each one keeps its own duration"; foundry/stacking-plan.md C10 to C16):
+// v0.0.779 (the new Stacking, second half; book, Chapter 2, Stacking: "each one keeps its own duration"; archive/foundry-plans/stacking-plan.md C10 to C16):
 // effects.mjs covers and createEffect (a covered instance is never made, a covered old one goes, the others keep their own clocks), Krysta's
 // Resistances, Vulnerable twice, a source's condition, a Lingering, two allies' same aura (each its own instance, one counts: the old flip is gone),
 // a linked condition, the instance that applies (rulequery.mjs appliesOf, shadowed), a next-roll rule spent on every instance, Stand and Prone.

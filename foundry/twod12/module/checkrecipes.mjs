@@ -836,7 +836,7 @@ export function moreRecipes(h) {
       }
     },
 
-    // v0.0.807 (Lucas: "Write the recipes"; foundry/checklist-triage.md, AUTOMATE "easy*"): the roll and Save windows are opened as the selected token
+    // v0.0.807 (Lucas: "Write the recipes"; archive/foundry-plans/checklist-triage.md, AUTOMATE "easy*"): the roll and Save windows are opened as the selected token
     // (an Action's use, a chip, a sheet's button), read from their own model (openRoll below) and closed without rolling
     "armor-almain": {
       mode: "auto",

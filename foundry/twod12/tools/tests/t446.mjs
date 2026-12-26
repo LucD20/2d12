@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t446.mjs)
-// v0.0.678, the Scoundrel's Foundry pass, version 2 (foundry/scoundrel-foundry-plan.md section 4; Lucas: "1. Yes 2. Now 3. First one"): the extensions
+// v0.0.678, the Scoundrel's Foundry pass, version 2 (archive/foundry-plans/scoundrel-foundry-plan.md section 4; Lucas: "1. Yes 2. Now 3. First one"): the extensions
 // E3 ([Boons] in a Bonus Damage: Dirty Fighting), E4 (__light: "with a Light weapon"), E5 (ign.flankAny: Gang Up), E8 (againOf: Low Blow's second use),
 // E9 (the Bloodied/Strained target state and card line), E10 (a self-applied "vs. the target" rule takes the Action's target: Needling Word).
 const ROOTURL = new URL("../../", import.meta.url).href;

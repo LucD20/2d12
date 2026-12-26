@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t527.mjs)
-// v0.0.771 (P1, foundry/p1-plan.md section 4: "every roll knows its Action"): a chip's roll carries its card's Action. (a) The parse (action:<name>),
+// v0.0.771 (P1, archive/foundry-plans/p1-plan.md section 4: "every roll knows its Action"): a chip's roll carries its card's Action. (a) The parse (action:<name>),
 // the enricher's stamp (inline.mjs stampChip: the card's Action and its traits but the Attributes; @ShakeOff is Shake Off's), the roll's traits
 // (rollsource.mjs chipTraits), the event (rulequery.mjs eventOf: a named Check or Save has an `action`), no issue for roll:save beside an action
 // term. (b) The rules: the roller's own (`theirs`) and the target's (`againstThem`: one line on each creature whose rule holds, Lucas's Q2), a

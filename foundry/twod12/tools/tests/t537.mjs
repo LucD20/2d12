@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t537.mjs)
-// v0.0.784 ([Chain]'s Save kind; foundry/chain-plan.md 4.2 step 4 and section 6; Lucas, Q4: "Add that Save can be critical yes", Q12: the damage
+// v0.0.784 ([Chain]'s Save kind; archive/foundry-plans/chain-plan.md 4.2 step 4 and section 6; Lucas, Q4: "Add that Save can be critical yes", Q12: the damage
 // rolled per Tier as the book says, Q16: no shipped card uses it). A test-only [Chain, Save] Action (here only, never in the compendium) on four
 // creatures: the fact roll:critical through its layers (registry, menu, picker, words, the check, chainLinkFacts); the card (only the row now has
 // Roll; no Roll all); each creature's answerer asked in order (a player offline: the GM's window); the saver's Critical stops it; the Save card's

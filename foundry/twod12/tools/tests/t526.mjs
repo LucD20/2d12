@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t526.mjs)
-// v0.0.772 (P2, foundry/p2-plan.md section 4; the book: Draining): the armor's Surge costs as data. X2, `stats` surgeStart (the encounter's starting
+// v0.0.772 (P2, archive/foundry-plans/p2-plan.md section 4; the book: Draining): the armor's Surge costs as data. X2, `stats` surgeStart (the encounter's starting
 // Surge: hooks.mjs startSurgeOf, read by escalation.mjs startAtOne); X3, `changesAction` surgeCost with oncePer (hooks.mjs effectiveSurge, paid and
 // stamped by actions.mjs). Lucas's Q7: Heavy's tax only on the caster's own turns, and a spell off its turn doesn't use up the turn's "first".
 import * as K from "./t501-corpus.mjs";

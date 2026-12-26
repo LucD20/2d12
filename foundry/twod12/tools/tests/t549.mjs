@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t549.mjs)
-// P1b (foundry/p1b-plan.md, step 1; Lucas 2026-12-15, "All recommended"): the freeze of today's chip Check before the split. The Check window's
+// P1b (archive/foundry-plans/p1b-plan.md, step 1; Lucas 2026-12-15, "All recommended"): the freeze of today's chip Check before the split. The Check window's
 // input, answer and HTML for a Check with no creature, a dc:targets Check against two (one DC, the "second creature" Bane, both creatures' rule lines
 // on the one roll) and a vs: Check against one; chipRollTargets for those three. P1b changes only a vs: Check against two or more: these stay equal.
 import * as K from "./t501-corpus.mjs";

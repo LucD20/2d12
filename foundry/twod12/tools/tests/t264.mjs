@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t264.mjs)
-// v0.0.420 (Lucas, 2026-11-18, the tooltip review: foundry/tooltips-inventory.md; "tooltips are too much... remove all", B and H too): the only
+// v0.0.420 (Lucas, 2026-11-18, the tooltip review: archive/foundry-plans/tooltips-inventory.md; "tooltips are too much... remove all", B and H too): the only
 // hover texts left are the HP bars (A) and the reasons a button is off (C, until the mockups show them on screen). This test lists every hover
 // text the system still writes: a new one changes its output (add it only if Lucas asks for it). A screen-reader name is aria-label, not here.
 import fs from "node:fs";

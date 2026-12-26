@@ -1,6 +1,6 @@
 # P1b: the Check window against several creatures (mockups, 2026-12-16)
 
-Nothing is built. Plan: `foundry/p1b-plan.md` (2.1; Lucas, 2026-12-15: "two mockups at least"). The state: a chip's Check (`@Check[appeal|vs:mind]`) with 2 or more creatures targeted. One roll; each creature its own DC, lines, Favored / Doomed and Tier.
+Nothing is built. Plan: `archive/foundry-plans/p1b-plan.md` (2.1; Lucas, 2026-12-15: "two mockups at least"). The state: a chip's Check (`@Check[appeal|vs:mind]`) with 2 or more creatures targeted. One roll; each creature its own DC, lines, Favored / Doomed and Tier.
 
 The example (both pages): Tobin (level 1, Appeal +2, Exhausted 1: 1 Bane, shared) against the Orc Warrior (Mind DC 13, 2 Banes on rolls against it), the Goblin Sneak (Mind DC 12, Vulnerable 1: 1 Boon) and the Ogre Chieftain (Mind DC 15, rolls against it Doomed). The Effects' names (Stone Mind, Dread Mantle) and Tobin's +2 are invented for the picture.
 

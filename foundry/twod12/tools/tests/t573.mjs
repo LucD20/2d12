@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t573.mjs)
-// v0.0.850 (the armor pass's last step, foundry/armor-materials-plan.md section 3): Drop Prone's Version gives Prone by itself (fx.all, the
+// v0.0.850 (the armor pass's last step, archive/foundry-plans/armor-materials-plan.md section 3): Drop Prone's Version gives Prone by itself (fx.all, the
 // Conditions compendium's Prone); Grab's Tiers make the target Grabbed by you for 1 round (1 AP: Tier 3; 2 AP: Tiers 2 and 3); both Gold.
 // An NPC's worn armor brings no passive (book, Chapter 14, An NPC's armor: the material only); a PC's still does.
 import * as K from "./t501-corpus.mjs";

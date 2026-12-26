@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t599.mjs; build the packs first)
-// v0.0.881 (Lucas's notes of 2026-12-19 on v0.0.880 and the Ash Cult report; foundry/fix-plan-880-notes.md): the fixes that can be checked without
+// v0.0.881 (Lucas's notes of 2026-12-19 on v0.0.880 and the Ash Cult report; archive/foundry-plans/fix-plan-880-notes.md): the fixes that can be checked without
 // Foundry. Fault Line's Line keeps its Distance; Reach Spell doubles the Distance (times) and ends when the spell is rolled; Mind Needle's "On
 // Tier 3" line counts only on a Tier 3; a Minion shows its lost ticks; Exhausted is a Condition on every creature; Save damage names its Action;
 // Move back takes its move's log line back; the HUD has a Features tab; short chip labels.

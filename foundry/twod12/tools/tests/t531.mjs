@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t531.mjs)
-// v0.0.778 (the new Stacking; book, Chapter 2, Stacking; foundry/stacking-plan.md C1 to C8): (a) fxrules.mjs bonusTotal on the book's examples
+// v0.0.778 (the new Stacking; book, Chapter 2, Stacking; archive/foundry-plans/stacking-plan.md C1 to C8): (a) fxrules.mjs bonusTotal on the book's examples
 // (Drak, Jacob, Nick), named penalties, a name's two sides, the 4; (b) rulequery.mjs sameKey for each host; (c) rulesOfType keeps one instance of
 // each effect and rule (the highest value; a tie: the one that ends last), part by part, never across aims or stackSeparately; (d) Speed (Bulky and
 // a penalty, halvings) and Steadiness; (e) the shipped slugs two items share (they count as one effect: read before shipping).

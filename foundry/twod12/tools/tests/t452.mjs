@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t452.mjs)
-// v0.0.685, the Scoundrel's Foundry pass, the last open card (foundry/scoundrel-foundry-plan.md): Get Under Its Skin's Strained line, "The Provoked's
+// v0.0.685, the Scoundrel's Foundry pass, the last open card (archive/foundry-plans/scoundrel-foundry-plan.md): Get Under Its Skin's Strained line, "The Provoked's
 // value is 1 higher (at most 3)": a @Condition chip's add:N|max:M raises the value of that condition the creature has from you, its duration kept.
 import fs from "node:fs";
 const ROOTURL = new URL("../../", import.meta.url).href;
