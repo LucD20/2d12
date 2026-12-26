@@ -57,17 +57,21 @@ ok   1 AP, of no Action (feature)
 ok   1 AP, a Spell, works (feature): nothing
 --- 6. a row that switches itself off
 ok   while its origin has no Fire Resistance (effect)
-       warning: row 1: it asks "origin:resists:fire" and gives its origin Fire Ward: if that changes the answer, it goes on and off without end. Leave its origin out, or ask something else
+       warning: row 1: it asks "origin:resists:fire" and gives its origin Fire Ward: if that changes the answer, it is given and taken away in turn, then left off. Leave its origin out, or ask something else
 ok   while its origin doesn't have it (effect)
-       warning: row 1: it asks "origin:effect:fire-ward" and gives its origin Fire Ward: if that changes the answer, it goes on and off without end. Leave its origin out, or ask something else
+       warning: row 1: it asks "origin:effect:fire-ward" and gives its origin Fire Ward: if that changes the answer, it is given and taken away in turn, then left off. Leave its origin out, or ask something else
 ok   while its origin has 3 Guard or less (effect)
-       warning: row 1: it asks "origin:guard" and gives its origin Fire Ward: if that changes the answer, it goes on and off without end. Leave its origin out, or ask something else
+       warning: row 1: it asks "origin:guard" and gives its origin Fire Ward: if that changes the answer, it is given and taken away in turn, then left off. Leave its origin out, or ask something else
 ok   the Aura's own when (effect)
-       warning: row 1: it asks "self:resists:fire" and gives its origin Fire Ward: if that changes the answer, it goes on and off without end. Leave its origin out, or ask something else
+       warning: row 1: it asks "self:resists:fire" and gives its origin Fire Ward: if that changes the answer, it is given and taken away in turn, then left off. Leave its origin out, or ask something else
 ok   not given to its origin (effect): nothing
 ok   while its origin is Bloodied (effect): nothing
 ok   while its origin has Fire Resistance (effect): nothing
 ok   while its origin has no other Effect (effect): nothing
+--- 6b. a changed AP cost on an Escalation Passive: its rung is its term (passives.mjs), so it works and nothing is said
+ok   on a Feature: said
+ok   on an Escalation Passive: nothing
+ok   the sheet: said on a Feature, not on an Escalation Passive
 --- 7. nothing left of the old hooks
 ok   no reader of h.hook
 all ok

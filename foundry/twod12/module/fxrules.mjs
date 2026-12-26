@@ -1885,14 +1885,15 @@ const offWhile = (t, no = false) => (typeof t === "string" ? (no || famOf(t).end
   : t.or || t.and ? (t.or ?? t.and).flatMap(x => offWhile(x, no)) : (t.equals || (no ? t.atLeast : t.atMost) || []).slice(0, 1));
 /**
  * v0.1.FX: a row that gives its origin an Effect only while the origin lacks what the Effect may bring ("while its origin has no Fire Resistance", and
- * the Effect is Fire Resistance): given, the row stops; taken away, it holds again, about four times a second. A fact an Effect can't change is no issue
+ * the Effect is Fire Resistance): given, the row stops; taken away, it holds again; the third time it is left off and the GM told (util.mjs givesInTurn).
+ * A fact an Effect can't change is no issue
  * (Bloodied, Engaged); an Effect or a condition of another name isn't either. when: the row's own (origin:…), or its Aura's (self:…).
  */
 function selfOffIssue(row, when, subject) {
   if (row?.row !== "givesEffect" || !row.alsoOrigin || !Array.isArray(when)) return [];
   const own = slugOf(row.effect?.name ?? "");
   const f = when.flatMap(t => offWhile(t)).find(x => { const m = new RegExp(`^${subject}:(effect|condition|resists|material|guard|negative-effect)(?::(.+))?$`).exec(x); return m && (!["effect", "condition"].includes(m[1]) || m[2] === "any" || m[2] === own); });
-  return f ? [`warning: it asks "${f}" and gives its origin ${row.effect?.name || "an Effect"}: if that changes the answer, it goes on and off without end. Leave its origin out, or ask something else`] : [];
+  return f ? [`warning: it asks "${f}" and gives its origin ${row.effect?.name || "an Effect"}: if that changes the answer, it is given and taken away in turn, then left off. Leave its origin out, or ask something else`] : [];
 }
 /** The issues of a row of an Aura or a Zone (list: all its rows; i: its place). at: how it is named ("row 2", or "" where its line shows it); auraWhen: its Aura's `when`. */
 function rowIssues(list, i, ctx, at, auraWhen = null) {
