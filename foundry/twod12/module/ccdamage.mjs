@@ -28,13 +28,21 @@ function resistLineOf(a, r, e) {
  * v0.0.320 (pack AU part 2): the creature's Resist / Weak / Immune: its own line (system.dmgMods, the Builder's chips) and canonical `value` (`resist`)
  * rules across its active effects and item passives; the highest of each counts.
  */
-export function dmgModsOf(a, src = null) {   // v0.0.612: src { originUuid, traits }: the damage in hand (a rule limited to the creature's own Actions: Unburnt)
+export function dmgModsOf(a, src = null) {   // v0.0.612: src (damageSrc): the damage in hand (a rule limited to the creature's own Actions: Unburnt)
   try { return damageLinesMods(creatureDamageLines(a, src)); } catch (e) { console.warn("twod12 | damage lines", e); }   // v0.0.333: one source for the sheet and the card
   const extra = [];
   for (const { rule: r, effect: e } of resistRulesFor(a, src)) extra.push(resistLineOf(a, r, e));
   return CC.mergeDmgMods(CC.parseDmgMods(a?.system?.dmgMods ?? ""), extra);
 }
 const modsOf = dmgModsOf;
+/**
+ * v0.1.FX: what a Resistance can ask about the damage in hand (rulequery.mjs damageFacts): who deals it, its Action's traits, its Tier on this
+ * creature, the pools and the subtypes of its components (a [C] one's pool isn't chosen yet: none).
+ */
+export function damageSrc({ originUuid = "", traits = [], tier = 0 } = {}, comps = []) {
+  const some = k => [...new Set((comps ?? []).filter(c => c.total !== 0).map(c => c[k]).filter(v => v && v !== "C"))];
+  return { originUuid: originUuid ?? "", traits: traits ?? [], tier: Number(tier) || 0, pools: some("pool"), subtypes: some("sub") };
+}
 
 /**
  * v0.0.333 (PACK RWI; book, Chapter 1, Resist, Weak and Immune): every Immune / Resist / Weak line of a creature with its source, the highest of
@@ -96,7 +104,7 @@ export async function postCcDamage({ actor = null, title, groups, targets = [], 
     const g = Number.isInteger(t.g) ? t.g : Math.max(0, groups.findIndex(x => x.tier === t.tier));
     // v0.0.852 (M4): the Guard this row's damage ignores: given (t.ig), all (ignoresGuard), else the user's ignoresGuard rules for this target
     const ig = t.ig ?? (ignoresGuard ? "all" : igTraits && actor ? guardIgnoredBy(actor, igTraits, actorOf(t.uuid), { crit: !!t.crit }) : 0);
-    const p = rowPreview(groups[g]?.comps ?? [], actorOf(t.uuid), { originUuid, traits, ig });   // v0.0.612: the source and its Action's traits (Unburnt)
+    const p = rowPreview(groups[g]?.comps ?? [], actorOf(t.uuid), { ...damageSrc({ originUuid, traits, tier: t.tier ?? groups[g]?.tier }, groups[g]?.comps), ig });   // v0.0.612: the source and its Action's traits (Unburnt)
     // the core rework batch 2: the target's Bloodied / Strained before this Action's damage (a card's "Bloodied" line written above the roll reads it)
     const ta = actorOf(t.uuid), pre = { b: !!ta?.system?.bloodied, s: !!ta?.system?.strained };
     return { uuid: t.uuid, name: t.name, tier: t.tier ?? groups[g]?.tier ?? 0, crit: !!t.crit, g, mods: p.mods, choice: p.choice, applied: null, pre, ...(ig ? { ig } : {}) };
@@ -232,7 +240,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "
   }
   // v0.0.612 (the book, Sorcerer: Fire Bloodline, Unburnt; S31): the damage's source and its Action's traits go with the question, so an Immunity
   // limited to the creature's own [Fire, Spell] Actions (a `value` rule's `own`) counts for this damage only
-  const dm = modsOf(actor, { originUuid: s.originUuid ?? "", traits: s.traits ?? [] });
+  const dm = modsOf(actor, damageSrc({ ...s, tier: r.tier }, comps));
   const guard0 = Number(actor?.system?.guard) || 0;   // v0.0.859: the Guard before the hit (the log notes an ignore only when there was one)
   const ig = r.ig ?? (s.ignoresGuard ? "all" : 0), effGuard = guardSeen(actor?.system?.guard, ig) + (Number(actor?.system?.reduceNext) || 0);   // v0.0.852 (M4)
   const choice = CC.choiceOf(comps, dm, effGuard, factor);
@@ -441,7 +449,7 @@ export async function ccDamageClick(kind, button, msg) {
       const toks = game.user.targets.size ? [...game.user.targets] : (canvas.tokens?.controlled ?? []);
       if (!toks.length) return ui.notifications.warn("Target or select a token first.");
       const user = actorOf(s.originUuid ?? "");   // v0.0.852 (M4): each new row's ignored Guard, from the user's rules for that target
-      s.rows = toks.map(t => { const ig = s.ignoresGuard ? "all" : s.igTraits && user ? guardIgnoredBy(user, s.igTraits, t.actor, { crit: !!s.groups[0]?.crit }) : 0; const p = rowPreview(s.groups[0]?.comps ?? [], t.actor, { originUuid: s.originUuid ?? "", traits: s.traits ?? [], ig }); return { ...(ig ? { ig } : {}), uuid: t.document.uuid, name: t.name, tier: s.groups[0]?.tier ?? 0, crit: !!s.groups[0]?.crit, g: 0, mods: p.mods, choice: p.choice, applied: null }; });
+      s.rows = toks.map(t => { const ig = s.ignoresGuard ? "all" : s.igTraits && user ? guardIgnoredBy(user, s.igTraits, t.actor, { crit: !!s.groups[0]?.crit }) : 0; const p = rowPreview(s.groups[0]?.comps ?? [], t.actor, { ...damageSrc({ ...s, tier: s.groups[0]?.tier }, s.groups[0]?.comps), ig }); return { ...(ig ? { ig } : {}), uuid: t.document.uuid, name: t.name, tier: s.groups[0]?.tier ?? 0, crit: !!s.groups[0]?.crit, g: 0, mods: p.mods, choice: p.choice, applied: null }; });
       s.groups.forEach((g, gi) => { g.rows = gi === 0 ? s.rows.map((r, k) => k) : []; });
       await save(msg, s);
     } else if (kind === "ccApply") { if (await applyRow(s, i, f, { msgId: msg.id })) { await save(msg, s); await lockSource(s); busy.delete(msg.id); await runChain(s, [i], msg); await save(msg, s); } }

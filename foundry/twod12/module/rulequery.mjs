@@ -345,7 +345,7 @@ export function afterActionRules(actor, use = {}) {
 const RW = { resistance: 1, weakness: 1, immunity: 1 };
 /**
  * v0.0.612 (Sorcerer S31, Unburnt): the active Resistance / Weakness / Immunity rules of a creature. src: the damage in hand, { originUuid (its source
- * creature), traits (its source Action's) }: a rule whose `when` asks the damage (D) counts only for that damage; with no damage in hand it is left out.
+ * creature), traits (its source Action's), tier, pools, subtypes }: a rule whose `when` asks the damage (D) counts only for that damage; with no damage in hand it is left out.
  */
 /** v0.0.887 (Ashfall): does the creature have a Resistance or an Immunity of this subtype (its slug: "fire"): its own line or a stats rule. */
 export function resistsOf(actor, slug) {
@@ -694,15 +694,16 @@ export function useFacts(actor, traits, opts = {}) {
   const u2 = opts.point === "U2";   // v0.0.770: U2 names the use's targets (a Reaction's trigger); a rule of the bearer's own use reads none
   return new FactSet(opts.point ?? "U1", { self: me, user: me, action: ev.action, weapon: ev.weapon, ...(u2 ? { target: null } : {}) }, { fills: ["self", "user", "action", "weapon", ...(u2 ? ["target"] : [])], strict: !!opts.strict });
 }
-/** D (and C, with point "C": a state change damage caused): damage the bearer takes. src: { originUuid (who deals it), traits (the Action behind it), pools, subtypes }. */
+/** D (and C, with point "C": a state change damage caused): damage the bearer takes. src: { originUuid (who deals it: its whole view since v0.1.FX,
+ *  built when first asked), traits (the Action behind it), tier (on this creature), pools, subtypes }. */
 export function damageFacts(actor, src = null, opts = {}) {
   const me = creatureView(actor, { bearer: actor });
-  const user = src?.originUuid ? (src.originUuid === actor?.uuid ? me : { uuid: src.originUuid }) : null;
+  const user = src?.originUuid ? (src.originUuid === actor?.uuid ? me : () => creatureView(effectOriginActor({ origin: src.originUuid }), { bearer: actor }) ?? { uuid: src.originUuid }) : null;
   let source = null;
   if (src) {
     const str = addImpliedSpellTraits(new Set(listOf(src.traits).filter(k => !String(k).startsWith("__")).map(k => toSlug("trait", String(k).toLowerCase()))));
     const sm = extractSpellMeta(src.traits, src.ranks ?? "", src.paths ?? null, src.schools ?? null);
-    source = { traits: str, paths: sm.paths, schools: sm.schools };
+    source = { traits: str, paths: sm.paths, schools: sm.schools, tier: Number(src.tier) || null };
   }
   const damage = src && (src.pools || src.subtypes) ? { pools: new Set(listOf(src.pools).map(p => toSlug("pool", p))), subtypes: new Set(listOf(src.subtypes).map(p => toSlug("subtype", p))) } : null;
   return new FactSet(opts.point ?? "D", { self: me, target: src ? me : null, user, source, damage }, { fills: ["self", "target", "user", "source", "damage"], strict: !!opts.strict });

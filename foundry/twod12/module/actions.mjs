@@ -2710,11 +2710,11 @@ export async function damageInput(message, actor = null) {
   const notes = {};
   let hide = false; try { hide = !game.user.isGM && game.settings.get("twod12", "hideEnemyDefenses") === true; } catch (e) { hide = false; }
   try {
-    const { dmgModsOf } = await import("./ccdamage.mjs");
+    const { dmgModsOf, damageSrc } = await import("./ccdamage.mjs");
     for (const r of rows) {
       const d = docOf(r.uuid), a = d?.actor ?? (d?.documentName === "Actor" ? d : null);
       if (!a || (hide && !a.isOwner)) continue;
-      const dm = dmgModsOf(a, { originUuid: f.actorUuid, traits: f.traits ?? [] }), subs = [...new Set((parts[r.uuid] ?? []).map(p => p.sub).filter(Boolean))];
+      const dm = dmgModsOf(a, damageSrc({ originUuid: f.actorUuid, traits: f.traits, tier: r.tier }, parts[r.uuid])), subs = [...new Set((parts[r.uuid] ?? []).map(p => p.sub).filter(Boolean))];
       notes[r.uuid] = subs.flatMap(sb => [
         ...((dm.immune ?? []).includes(sb) ? [{ name: `Immune to ${CC.subName(sb)}`, t: "0" }] : []),
         ...(dm.resist?.[sb] ? [{ name: `Resistance ${CC.subName(sb)} ${dm.resist[sb]}`, t: `−${dm.resist[sb]}` }] : []),
