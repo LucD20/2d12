@@ -280,7 +280,7 @@ function drawbacksOff(entries, factsNow, event) {
 /** The facts the now terms are tested against: the bearer (its turn: opts.movedSinceStrike / stayedThisTurn win) and opts.target. */
 function gateFacts(actor, opts = {}) {
   const turn = opts.movedSinceStrike !== undefined || opts.stayedThisTurn !== undefined ? turnOf(actor, opts) : null;
-  return new FactSet("S", { self: creatureView(actor, { bearer: actor, turn }), target: opts.target ? creatureView(opts.target, { bearer: actor }) : null }, { fills: ["self", "target"] });
+  return standingFacts(actor, "S", { turn }).with({ target: opts.target ? creatureView(opts.target, { bearer: actor }) : null });
 }
 /** The test of a rule's `when` at a reader's point (its classes, default all) over that point's facts, with its own Effect's (hostFacts). */
 export function testRule(rule, facts, e = null, classes = null) {

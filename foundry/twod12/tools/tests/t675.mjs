@@ -105,5 +105,6 @@ const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[\s;{}(),])\/\
 for (const f of fs.readdirSync(`${ROOT}/module`).filter(f => f.endsWith(".mjs")).sort()) { const n = (strip(fs.readFileSync(`${ROOT}/module/${f}`, "utf8")).match(/\b(?:useFacts|rollFacts)\(/g) ?? []).length; if (n) seen.set(f, n); }
 check("no module outside the list", [...seen.keys()].every(f => ALLOW[f]), [...seen.keys()].filter(f => !ALLOW[f]));
 check("the list has no dead line", Object.keys(ALLOW).every(f => seen.has(f)), Object.keys(ALLOW).filter(f => !seen.has(f)));
+check("the standing facts have one builder too (standingFacts)", !/new FactSet\("S"/.test(strip(fs.readFileSync(`${ROOT}/module/rulequery.mjs`, "utf8"))));
 console.log("calls:", [...seen].map(([f, n]) => `${f} ${n}`).join(", "));
 done();

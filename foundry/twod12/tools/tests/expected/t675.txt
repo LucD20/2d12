@@ -44,5 +44,6 @@ R2, no Action known: action:trait ?/?, action:path ?/?, action:school ?/?, actio
 --- who builds an Action's facts by hand: each has a reason (a new one: call useFactsOf)
 ok   no module outside the list
 ok   the list has no dead line
+ok   the standing facts have one builder too (standingFacts)
 calls: actionrows.mjs 1, actions.mjs 2, automation.mjs 1, blood.mjs 1, bonus.mjs 6, checkrecipes.mjs 1, effects.mjs 3, hooks.mjs 2, move.mjs 1, movepay.mjs 1, rulequery.mjs 5, speedmods.mjs 1
-VERDICT auto-pass (21 ok, 0 failed, 0 for Lucas's eyes)
+VERDICT auto-pass (22 ok, 0 failed, 0 for Lucas's eyes)
