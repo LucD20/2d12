@@ -19,11 +19,12 @@ const deal = async (rules, them = false, swap = false, { dice = "4", crit = fals
   const fan = H.own(me, "action", "HB Fan", { targets: "Up to 2 creatures", vs: "armor", distance: "6", frequency: "atwill", traits: ["power", "ranged", "spell"], versions: [{ ap: 1, t1: [], t2: [{ pool: "B", useW: false, wCount: 1, useD: false, dCount: 1, dice, useAt: false, subtype: "Fi" }], t3: crit ? [{ pool: "B", useW: false, wCount: 1, useD: false, dCount: 1, dice, useAt: false, subtype: "Fi" }] : [], ...(crit ? { critical: "[V] 1d8! Fi. You gain 1 AP." } : {}) }] });
   const c = await fight(K, [me, orc, two]), mine = c.combatants.contents[0]; aim(me, ...(swap ? [two, orc] : [orc, two]));
   const { msgs } = await K.useWin(me, fan, w => { w.st.forceTier = crit ? 4 : 2; K.press(w, K.rollButtons(w)[0]); }); await pause(20);
-  const msg = msgs.find(m => m.flags.twod12?.cc); const ap = mine.getFlag("twod12", "ap"), P = globalThis.Roll.prototype, ev = P.evaluate, rolled = [];
+  const msg = msgs.find(m => m.flags.twod12?.cc); const line = (await A.damageInput(msg)).extras.find(x => x.kind === "once"), nameOf = u => (globalThis.fromUuidSync(u)?.actor === orc || globalThis.fromUuidSync(u) === orc ? "orc" : "two");
+  const ap = mine.getFlag("twod12", "ap"), P = globalThis.Roll.prototype, ev = P.evaluate, rolled = [];
   P.evaluate = function (...a) { rolled.push(this.formula ?? this._formula ?? ""); return ev.apply(this, a); };
   try { await A.rollDamage(msg, crit ? { win: { crit: { apply: true }, extras: [], off: [], hand: [] } } : {}); } finally { P.evaluate = ev; }
   const cc = game.messages.get(msg.id).flags.twod12.ccDmg, of = a => { const r = cc.rows.find(x => x.uuid === a.token?.document?.uuid || x.uuid === a.token?.uuid || (globalThis.fromUuidSync(x.uuid)?.actor ?? null) === a), g = cc.groups[r.g]; return `${g.comps.filter(c => !c.hidden && c.kind !== "A").map(c => c.formula).join(" + ")}${g.riders.some(x => /less damage/.test(x)) ? ", 3 less" : ""}`; };
-  return { orc: of(orc), two: of(two), groups: cc.groups.length, rolled, ap: mine.getFlag("twod12", "ap") - ap };
+  return { orc: of(orc), two: of(two), groups: cc.groups.length, rolled, ap: mine.getFlag("twod12", "ap") - ap, line: line ? { name: line.name, per: Object.fromEntries(Object.entries(line.per ?? {}).map(([u, d]) => [nameOf(u), d])) } : null };
 };
 const extra = (o = {}, when = null) => H.rule("rolls", { whoseRolls: "theirs", extraDamage: [{ dice: "1d6", pool: "B", tiers: [1, 2, 3] }], ...(when ? { when } : {}), ...o });
 for (const [label, rules, them, orc, two] of [
@@ -36,6 +37,10 @@ for (const [label, rules, them, orc, two] of [
 }
 const all = await deal([extra()]);
 check("for every creature: one damage for the Tier, as before", all.orc === "4 + 1d6" && all.two === "4 + 1d6" && all.groups === 1, all);
+{
+  const d = await deal([extra({ oncePer: "round" }, ["target:is:origin"])]);
+  check("one's own once a round: a line in the damage window, with each creature's amount", d.line?.per.orc === "1d6" && d.line.per.two === "" && d.orc === "4", d);
+}
 {
   // the Tier's own damage is one roll for every creature on it (book, Chapter 1, Several Targets), and its Critical is one Critical
   const d = await deal([extra({}, ["target:is:origin"])], false, false, { dice: "2d6" }), n = f => d.rolled.filter(x => x.startsWith(f)).length;

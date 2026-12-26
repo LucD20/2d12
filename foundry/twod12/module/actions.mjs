@@ -30,7 +30,7 @@ import { buildRollAnim, buildSharedRollAnim } from "./rollanim.mjs";
 import { fxTipHtml, hoverOf, tipAttrs, unset, deleteEffects } from "./util.mjs";   // v0.0.253: the effects' hover cards
 import { effectWhat, itemEnds } from "./rulequery.mjs";
 import { cardVars, cardHead, flavorHtml, apIcon, traitChevrons, categoryText, highlightText, metaRowHtml, effectiveFrequency, distanceText, distanceNote, areaText, cardColorFor, vsText, targetsRowHtml, targetEntries, requirementProblem, requirementTargetCondition, doomStatus } from "./config.mjs";
-import { collectBonuses, collectLessDamage, useTheirs, lowerDamage, expireOnUse, endArmed, countedBoons, splitOnce, withChosen } from "./bonus.mjs";
+import { collectBonuses, collectLessDamage, useTheirs, extraChoices, lowerDamage, expireOnUse, endArmed, countedBoons, splitOnce, withChosen } from "./bonus.mjs";
 import { notesFor, useOnceModifiers, resolveModifiers, saveUserSide, applyEffects, originInfo, echoRounds, damageSteps, modifierList } from "./effects.mjs";
 import { spendAP, combatantOf, getAP } from "./combat.mjs";
 import { computeDC } from "./defense.mjs";
@@ -2760,14 +2760,7 @@ export async function damageInput(message, actor = null) {
   }
   // the once-a-round extras the roll held apart, one line each (every target's own amount); one already used stays tickable, with its warning
   const second = lines.filter(h => h.rule?.secondUseOf).map(h => [String(h.rule.secondUseOf).toLowerCase(), h.item?.name ?? ""]);
-  const byKey = new Map();
-  for (const r of rows) for (const b of r.held) {
-    if (!b?.once) continue;
-    if (!byKey.has(b.once)) byKey.set(b.once, { b, per: {} });
-    byKey.get(b.once).per[r.uuid] = b.dmg ?? "";
-  }
-  for (const [key, { b, per }] of byKey) {
-    for (const r of rows) if (!(r.uuid in per)) per[r.uuid] = "";
+  for (const { once: key, bonus: b, per } of extraChoices(rows)) {
     const by = String(key).endsWith("#2") ? second.find(([n]) => n === String(b.effect).toLowerCase())?.[1] : "";
     extras.push({ id: `x:${key}`, kind: "once", key, name: b.effect, src: String(key).endsWith("#2") ? `second use${by ? ` (${by})` : ""}` : "", pool: b.pool === "M" ? "M" : "B", sub: b.sub === "W" ? wSub : b.sub ?? "",
       t: b.dmg ?? "", per: multi ? per : null, cost: "once a round", warn: b.used ? "used this round already" : "", text: b.text ?? "" });

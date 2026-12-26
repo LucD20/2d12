@@ -1,10 +1,10 @@
 split: now Radiant Zeal | held Dirty Fighting
-no held bonus: buttons []
-one target, unspent: [{"once":"fx1~b0","effect":"Dirty Fighting","label":"+ Dirty Fighting"}]
-spent this round: []
-Low Blow's second use (its own key) while the first is spent: [{"once":"fx1~b0#2","effect":"Dirty Fighting","label":"+ Dirty Fighting"}]
-two targets with the same extra: one button: 1
-two extras: + Dirty Fighting | + Never the Same Way Twice
+no held bonus: lines []
+one target, unspent: [{"once":"fx1~b0","effect":"Dirty Fighting","per":{"orc":"2d4!"}}]
+spent this round: it stays, marked (the window warns, v0.0.764): [{"once":"fx1~b0","effect":"Dirty Fighting","per":{"orc":"2d4!"},"used":true}]
+Low Blow's second use (its own key) while the first is spent: [{"once":"fx1~b0","effect":"Dirty Fighting","per":{"orc":"2d4!"},"used":true},{"once":"fx1~b0#2","effect":"Dirty Fighting","per":{"orc":"2d4!"}}]
+two targets with the same extra, a third with none: one line, each its own amount: [{"once":"fx1~b0","effect":"Dirty Fighting","per":{"orc":"2d4!","goblin":"1d4!","ogre":""}}]
+two extras: Dirty Fighting | Never the Same Way Twice
 damage, nothing chosen: Radiant Zeal | with it: Radiant Zeal,Dirty Fighting
 the button's damage = the ticked chip's: true
 plain Damage = the unticked chip's: true

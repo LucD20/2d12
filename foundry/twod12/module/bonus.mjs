@@ -198,12 +198,17 @@ export function splitOnce(list) {
   return { now, held };
 }
 /**
- * Pure: the card's extra damage buttons, one per once-a-round bonus held on any target and still unspent (spent(onceKey) says it is),
- * in the order first seen; its label is the rule's source name ("+ Dirty Fighting"). results: [{ held: [bonus] }].
+ * Pure: the once-a-round extras the roll held apart, as the damage window offers them (actions.mjs damageInput): one for each once key, in the
+ * order first seen, with each target's own amount ("": none for it). One used already stays (bonus.used): the window warns, it never prevents
+ * (v0.0.764). rows: [{ uuid, held: [bonus] }] -> [{ once, bonus, per: { uuid: dmg } }].
  */
-export function extraChoices(results, spent = () => false) {
+export function extraChoices(rows) {
   const out = new Map();
-  for (const r of results ?? []) for (const b of r?.held ?? []) if (b?.once && !b.used && !out.has(b.once) && !spent(b.once)) out.set(b.once, { once: b.once, effect: b.effect, label: `+ ${b.effect}` });
+  for (const r of rows ?? []) for (const b of r?.held ?? []) {
+    if (!b?.once) continue;
+    if (!out.has(b.once)) out.set(b.once, { once: b.once, bonus: b, per: Object.fromEntries(rows.map(x => [x.uuid, ""])) });
+    out.get(b.once).per[r.uuid] = b.dmg ?? "";
+  }
   return [...out.values()];
 }
 /** Pure: one target's bonuses for a damage roll made with the extras chosen (the once keys picked). */
