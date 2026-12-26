@@ -14,7 +14,6 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 ## Waiting on Lucas
 
-- The Effects review: questions 5 and 23 (`foundry/effects-review.md`); the other 25 are answered and not built (three packs: `foundry/foundry-backlog.md`, THE EFFECTS REVIEW).
 - His checklist's 3 runs; rules on a stretch (backlog).
 - The Kineticist's Air Gate: drafts paused until he works on them (`book/cards/kineticist-air-gate.md`).
 - The shared Encounter and Daily uses (Zenith): his open answers (`book/rules-backlog.md`, "SHARED ENCOUNTER AND DAILY USES").
