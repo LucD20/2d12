@@ -479,7 +479,7 @@ export const asksSteadiness = (origin, target) => {
  * (a willing creature: the dialog asks when the target has Steadiness). Returns { N: the value to use, steady, applied }.
  */
 async function applySteadiness(target, N, label, origin = null, mode = "push") {
-  const st = steadinessOf(target.actor), steady = st.total;   // v0.0.174: with the bonuses of Features, Talents and effects
+  const st = steadinessOf(target.actor, { user: origin?.actor ?? null }), steady = st.total;   // v0.0.174: with the bonuses of Features, Talents and effects; v0.1.FX: those against who moves it too
   if (!steady) return { N, steady: 0, applied: false };
   // the core rework batch 2: a negative Steadiness (Bloodied) adds to a Forced Movement, never to a Reposition, and is never asked
   if (steady < 0) return { N: steadyValue(N, steady, mode), steady, applied: mode !== "reposition" };

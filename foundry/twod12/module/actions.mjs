@@ -866,7 +866,7 @@ export async function useAction(actor, item, opts = {}) {
   const aimed = rollsAtOthers ? [...game.user.targets] : [];
   const targetToken = rollsAtOthers ? (aimed[0] ?? null) : selfToken;
   const srcAt = a => (rollsAtOthers && !saveAct && rollsLowest(actor, item, a) ? { ...src, lowest: true } : src);   // v0.0.976 (Quick Study): this creature's lowest Defense
-  let dcInfo = computeDC(item, rollsAtOthers ? (targetToken?.actor ?? null) : actor, preAttr, srcAt(targetToken?.actor));
+  let dcInfo = computeDC(item, rollsAtOthers ? (targetToken?.actor ?? null) : actor, preAttr, srcAt(targetToken?.actor), actor);
   // the core rework B11 (book, Chapter 6, Break Free): its Check rolls against the Action DC of what holds the creature (the highest; 13 with none)
   if (basicKey === "breakFree") { const { breakFreeCheck } = await import("./move.mjs"); const bf = breakFreeCheck(actor, freed ?? actor); dcInfo = { dc: bf.dc, vs: "", defense: "", note: `Action DC of what holds ${freed && freed !== actor ? freed.name : "you"}: ${bf.dc}` }; }
   // v0.0.655 (the sheets pass; book, Chapter 6, Assess): a skill Check with Mind or Instinct against the creature's Assess DC (13; 16 rare), adding
@@ -996,7 +996,7 @@ export async function useAction(actor, item, opts = {}) {
     for (const tk of aimed) {
       const a = tk.actor;
       if (!a || tk.id === selfToken?.id && !areaSet?.self) continue;
-      const row = { token: tk, uuid: tk.document?.uuid ?? tk.uuid, name: tk.name, actor: a, actorUuid: a.uuid, dcInfo: computeDC(item, a, preAttr, srcAt(a)), favored: false, doomed: false, note: [] };
+      const row = { token: tk, uuid: tk.document?.uuid ?? tk.uuid, name: tk.name, actor: a, actorUuid: a.uuid, dcInfo: computeDC(item, a, preAttr, srcAt(a), actor), favored: false, doomed: false, note: [] };
       const cov0 = areaOutcome?.cover?.[tk.id] ?? (selfToken && String(it.targets ?? "").trim() ? coverBetween(selfToken, tk) : null);   // an area: cover from its Point of Origin
       if (cov0?.noLoE && !noLoENeeded) { skipped.push(`${tk.name}: no Line of Effect`); continue; }
       const covLow = [...ignoredBy(actor, "coverLower", useTraits), ...coverLoweredOn(a, actor, useTraits)], covHi = ignoredBy(a, "coverHigher", new Set());   // v0.0.863 (E3): and the target's own
@@ -2862,7 +2862,7 @@ async function retargetCc(msg, toks) {
   const VS2 = { body: "Bo", mind: "Mi", appeal: "Ap", instinct: "In" };
   const label = info => (info?.defense === "armor" ? "AD" : info?.defense === "ward" ? "WD" : info?.defense === "vs" && VS2[info.vs] ? VS2[info.vs] : "DC");
   const specs = toks.map(t => {
-    const info = computeDC(item, t.actor, roll.attrKey, roll.against && rollAgainstFor(actor, item, [t.actor]).includes(roll.against) ? { ...src, against: roll.against } : roll.lowest?.includes(t.document.uuid) || rollsLowest(actor, item, t.actor) ? { ...src, lowest: true } : src), own = [];   // v0.0.939: the other Defense, where its rule holds
+    const info = computeDC(item, t.actor, roll.attrKey, roll.against && rollAgainstFor(actor, item, [t.actor]).includes(roll.against) ? { ...src, against: roll.against } : roll.lowest?.includes(t.document.uuid) || rollsLowest(actor, item, t.actor) ? { ...src, lowest: true } : src, actor), own = [];   // v0.0.939: the other Defense, where its rule holds
     for (const m of modifierList(actor, traits, [t.actor])) { const id = String(m.id), owner = id.startsWith("syn:") ? (id.split("|")[1] ?? null) : (id.includes("|") ? id.split("|")[0] : null); if (m.match && owner === t.actor?.uuid) own.push(m); }
     if (traits.has("melee") && selfToken) { const fm = flankingMod(selfToken, t); if (fm) own.push(fm); }
     const sources = [...(roll.general ?? []), ...own.map(m => ({ name: m.name, boons: m.boons ?? 0, banes: m.banes ?? 0, bb: m.bb ?? "" }))];   // v0.0.533: named for the written sum

@@ -1,0 +1,16 @@
+--- 1. the roll's Defense
+ok   '+2 Armor Defense against its origin': the origin rolls, another creature rolls, nobody yet (the sheet): [2,0,0,0]
+ok   the DC's note names it: true
+ok   '−3 to every Defense against its origin', rolls against its lowest Defense: the origin's, another's: [-3,0]
+ok   'unless the attacker is Bloodied', by a healthy attacker: 1
+ok   by a Bloodied one: [true,0]
+ok   the three rolls pass their roller: 3
+--- 2. Steadiness
+ok   '+1 to every Defense' and '+1 Steadiness': only the second counts: [1,["Rooted"]]
+ok   a Defense counts the first: 1
+ok   '+1 Steadiness against its origin': moved by the origin, by another creature, standing: [1,0,0]
+ok   Pushed 3 by its origin, and by another (Steadiness counted): [2,3]
+ok   a Forced Movement passes the mover: true
+ok   a penalty of the value (2) still takes it below 0: -2
+ok   Bloodied: −1: [-1,["Bloodied"]]
+all ok
