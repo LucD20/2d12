@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t736.mjs)
-// v0.1.FX (the Effects review; Builder 1's note): the rule editor's "Try it" reads the picked Action as it is: a Reaction only when it is one (it
+// v0.1.3 (the Effects review; Builder 1's note): the rule editor's "Try it" reads the picked Action as it is: a Reaction only when it is one (it
 // asked `reactionKind`, whose default is "trigger": every Action was one), and an AP nobody wrote is unknown, never 0.
 const ROOTURL = new URL("../../", import.meta.url).href;
 globalThis.Hooks = { on() {}, once() {}, callAll() {} }; globalThis.CONFIG ??= {}; globalThis.Combat ??= class {};

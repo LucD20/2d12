@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t678 (build the packs first)
-// v0.1.FX (the Effects review, C8): a Reaction's trigger reads what happened: the Critical, the weapon, the spell's Path, the AP, the damage types.
+// v0.1.3 (the Effects review, C8): a Reaction's trigger reads what happened: the Critical, the weapon, the spell's Path, the AP, the damage types.
 // momentFacts wrote its own Action (no weapon, no Critical, no type), so "on a Critical", "with a Light weapon" or "that deals Fire damage" never went
 // off, and each one's `not` always did. Real uses here (actions.mjs useAction, its damage card applied), and a creature that watches them with one homebrew
 // Reaction for each term and one for its `not`; each costs 9R, so a trigger that holds is listed as blocked and nothing waits for an answer.
@@ -37,7 +37,7 @@ const none = [];
 for (const [m] of MOMENTS) for (const f of claims(m)) if (!T[f.key] && !HOSTED.includes(f.key)) none.push(`${m}: ${f.key}`);
 check("every fact a moment claims about its Action, roll, weapon, source or damage has a case here", !none.length, none);
 
-// v0.1.FX (H10): what no such event can be is refused, its `not` isn't: a Reaction is never held, and an Action's own roll is no Save and no Check
+// v0.1.3 (H10): what no such event can be is refused, its `not` isn't: a Reaction is never held, and an Action's own roll is no Save and no Check
 const REFUSED = { actionUse: ["action:reaction"], actionRoll: ["source:trait", "source:path", "source:school", "roll:save", "roll:check", "roll:skill"] };
 for (const [m, kind] of MOMENTS) for (const f of claims(m)) {
   if (!T[f.key]) continue;

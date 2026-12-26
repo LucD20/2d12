@@ -52,7 +52,7 @@ export async function applyToActor(actor, a, opts = {}) {
   if (Number(actor.getFlag?.("twod12", "object")?.breakAt) > 0) { try { await (await import("./objects.mjs")).objectHit(actor, a.B.l + a.B.n + a.M.l + a.M.n); } catch (e) { console.warn("twod12 | a placed object", e); } for (const p of ["B", "M"]) for (const k of ["l", "n"]) a[p][k] = 0; return 0; }
   let M = null;
   try { M = await import("./moment.mjs"); } catch (e) { M = null; }
-  const subtypes = M?.subtypesOf(a) ?? null;   // v0.1.FX (C8): read here: a split between two creatures (share.mjs) forgets them
+  const subtypes = M?.subtypesOf(a) ?? null;   // v0.1.3 (C8): read here: a split between two creatures (share.mjs) forgets them
   // v0.0.272 (pack RX): before anything lands, the Interrupts of "a Strike would damage an ally" (from: a Strike's damage card) and "an ally takes
   // damage" (some of it would reach the Health) hold it until every row of the Reactions message is answered; what they did (a Guard, a reduction)
   // is read below, and a Tier 3's half halves it here.
@@ -203,12 +203,12 @@ export function registerSocket() {
     if (data?.type === "clearMark") return (await import("./marks.mjs")).clearMarkAsGM(data);   // v0.0.534: a mark removed from the carrier's "Marked by"
     if (data?.type === "easeCondition") { const a = await fromUuid(data.actorUuid), act = a?.documentName === "Actor" ? a : a?.actor; if (act) await (await import("./helpally.mjs")).easeAll(act, String(data.cond), Number(data.tier) || 0); return; }   // v0.1.0: Rouse on an ally its user doesn't own
     if (data?.type === "deleteEffect") { const a = await fromUuid(data.actorUuid); const act = a?.documentName === "Actor" ? a : a?.actor; const e = act?.effects?.get?.(data.effectId); if (e) await e.delete(); return; }
-    if (data?.type === "deleteRegion") { const r = await fromUuid(data.regionUuid); if (r?.documentName === "Region" && r.getFlag("twod12", "zone")?.ends?.someoneEndsIt) await r.delete(); return; }   // v0.1.FX: "End it" on a Zone (areafx.mjs), from a player who may not delete a Region
+    if (data?.type === "deleteRegion") { const r = await fromUuid(data.regionUuid); if (r?.documentName === "Region" && r.getFlag("twod12", "zone")?.ends?.someoneEndsIt) await r.delete(); return; }   // v0.1.3: "End it" on a Zone (areafx.mjs), from a player who may not delete a Region
     if (data?.type === "applyBoon") { const a = await fromUuid(data.actorUuid); if (a) await applyBoonEffect(a, data.cfg, data.origin); return; }
     if (data?.type === "applyCondition") { const a = await fromUuid(data.actorUuid); if (a) await applyCondition(data.cond, [a], data.dur, data.origin); return; }
     if (data?.type === "markSpent") { const a = await fromUuid(data.actorUuid); const act = a?.documentName === "Actor" ? a : a?.actor; if (act) await (await import("./automation.mjs")).markSpent(act, data.keys); return; }   // v0.0.323
     if (data?.type === "markOnce") { const a = await fromUuid(data.actorUuid); if (a) await (await import("./automation.mjs")).markOnce(a, data.keys, data.vs ?? {}); return; }   // v0.0.186
-    if (data?.type === "raiseEscalation") { const a = await fromUuid(data.actorUuid), act = a?.documentName === "Actor" ? a : a?.actor; if (act && data.why === "hook") await (await import("./escalation.mjs")).raiseEscalation(act, "hook", { label: String(data.label ?? "") }); return; }   // v0.1.FX: only a roll's own (actions.mjs), once an encounter: a typed message can't raise it at will
+    if (data?.type === "raiseEscalation") { const a = await fromUuid(data.actorUuid), act = a?.documentName === "Actor" ? a : a?.actor; if (act && data.why === "hook") await (await import("./escalation.mjs")).raiseEscalation(act, "hook", { label: String(data.label ?? "") }); return; }   // v0.1.3: only a roll's own (actions.mjs), once an encounter: a typed message can't raise it at will
     if (data?.type === "applyGuard") {
       const a = await fromUuid(data.actorUuid);
       if (a) {
@@ -348,7 +348,7 @@ const cardOrigin = (f, tier) => ({ ...originInfo(f.originUuid), ...echoRounds(f.
   cause: { actionName: f.name ?? "", tier: Number(tier) || 0, ap: f.ap ?? null, traits: [...(f.traits ?? [])] } });
 const oneTier = list => { const ts = [...new Set((list ?? []).map(t => Number(t?.tier) || 0))]; return ts.length === 1 ? ts[0] : 0; };
 const tierOf = (f, uuid) => Number((f?.rows ?? []).find(r => r.uuid === uuid)?.tier ?? (f?.targets ?? []).find(t => t.uuid === uuid)?.tier) || 0;
-/** v0.1.FX: what a damage card says of the damage, for the rules it sets off (triggers.mjs runDamageTriggers). */
+/** v0.1.3: what a damage card says of the damage, for the rules it sets off (triggers.mjs runDamageTriggers). */
 const dealtBy = (f, tier) => ({ from: { strike: !!f.strike, tier: Number(tier) || 0, traits: f.traits ?? [] }, cause: cardOrigin(f, tier).cause });
 /** v0.0.266 (Lucas, Deathmark): a Version's effects with the mode "when the target is Down" come by themselves once the damage put it at its Pool (the Effects button stays, for a miss-click). */
 export async function applyDownEffects(f, actor, targetUuid) {

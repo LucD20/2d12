@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t739 (build the packs first)
-// v0.1.FX (Effects review H10): what a use is reaches every reader that asks it. An Effect that lasts "until they use an Action of 2 AP or more" never
+// v0.1.3 (Effects review H10): what a use is reaches every reader that asks it. An Effect that lasts "until they use an Action of 2 AP or more" never
 // ended (the ending wasn't told the AP), a Defense "against Actions of 2 AP or more" never counted, "[V] 1d6 less damage" with @value took nothing off.
 // Each case beside its neighbour that says no.
 import { homebrew } from "./_homebrew.mjs";

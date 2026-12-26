@@ -1,4 +1,4 @@
-rules checked: true | items: true | items whose rules have no id (v0.1.FX, H9: every type gets them): none
+rules checked: true | items: true | items whose rules have no id (v0.1.3, H9: every type gets them): none
 every rule reads back the same: true 
 every stored rule is already sparse: true 
 every Ends reads back the same: true 

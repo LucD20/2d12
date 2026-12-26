@@ -71,7 +71,7 @@ const COUNTS = [["bonus", "A bonus"], ["increase", "An increase"], ["setTo", "Se
 const MOMENT_LABELS = { turnStart: "Start of each of their turns", turnEnd: "End of each of their turns", encounterStart: "Start of each encounter", damage: "When they deal damage", stateChange: "When a creature becomes Bloodied or Strained, or goes Down", actionUse: "After they use an Action", actionRoll: "When an Action's roll gets its Tier", effectGain: "When a creature gains an Effect" };   // v0.0.771 (stage 7b): the one list
 const DOES_LABELS = { damage: "Damage", givesEffect: "Gives an Effect", postsMessage: "Message", raisesEscalation: "+1 Escalation", copiesApplied: "Gains the same" };
 const TO_OPTS = [["ownersAndGm", "Owners and GM"], ["everyone", "Everyone"]];
-/** When a grant is given: only the moments something gives it at (v0.1.FX, M3a: an Effect never at a state change, an Action or a message never at damage); the one chosen stays. */
+/** When a grant is given: only the moments something gives it at (v0.1.3, M3a: an Effect never at a state change, an Action or a message never at damage); the one chosen stays. */
 const GRANT_WHEN = r => [[NONE, "While this effect lasts"], ...R.GRANT_MOMENTS.filter(k => k === r.moment || k !== (r.effect && !r.action ? "stateChange" : "damage")).map(k => [k, MOMENT_LABELS[k] ?? k])];
 const ALL_WPROPS = () => Object.entries({ ...(TWOD12.removableProps ?? {}), ...(TWOD12.gainableProps ?? {}), ...(TWOD12.weaponTraits ?? {}) });   // v0.0.793 (P5): gainableProps
 const WHAT = [["surgeCost", "Surge cost"], ["actionLine", "Action card line"], ["apCost", "AP cost"], ["evadeSquares", "Evade distance"], ["weaponProperty", "Weapon property"], ["startingMastery", "Starting Mastery"], ["actionText", "Action text"], ["rollChoice", "Roll choice"], ["useOption", "Daily choice"], ["distance", "Distance"], ["traits", "Traits"], ["toll", "Move toll"], ["chargeLine", "Charge line"]];
@@ -110,8 +110,8 @@ export const FIELDS = {
     fromRank: r => `<span class="fr-m">once its rank is</span> ${step("fromRank", r.fromRank ?? 2, 1, 10)} <span class="fr-m">or higher</span>`,   // v0.0.939
     coverLevel: r => seg("coverLevel", r.coverLevel ?? "medium", Object.entries(R.COVER_GIVEN), "w"),   // v0.0.869 (E15)
     frequency: r => seg("frequency", r.frequency, [["round", "Own Round Actions twice"], ["encounter", "Own Encounter Actions again"]], "w"),
-    amount: r => (r.stat === "rally" || r.stat === "guard" ? text("amount", r.amount, "2 + @origin.pow", "wide") : amount("amount", r.amount, r.stat === "speed" ? -20 : -4, r.stat === "speed" ? 20 : ["resistance", "weakness"].includes(r.stat) ? 20 : 4)) + (r.stat === "overcastRank" ? "" : help(`Formulas: ${r.stat === "attributes" ? "" : "<code>@origin.pow</code>, "}<code>@value</code>`)),   // v0.1.FX (R13): what each reads
-    countsAs: r => seg("countsAs", r.countsAs, r.stat === "speed" ? [...COUNTS, ["atMost", "At most"]] : COUNTS, "w"),   // v0.1.FX (M16): a Speed's cap, read since v0.0.879
+    amount: r => (r.stat === "rally" || r.stat === "guard" ? text("amount", r.amount, "2 + @origin.pow", "wide") : amount("amount", r.amount, r.stat === "speed" ? -20 : -4, r.stat === "speed" ? 20 : ["resistance", "weakness"].includes(r.stat) ? 20 : 4)) + (r.stat === "overcastRank" ? "" : help(`Formulas: ${r.stat === "attributes" ? "" : "<code>@origin.pow</code>, "}<code>@value</code>`)),   // v0.1.3 (R13): what each reads
+    countsAs: r => seg("countsAs", r.countsAs, r.stat === "speed" ? [...COUNTS, ["atMost", "At most"]] : COUNTS, "w"),   // v0.1.3 (M16): a Speed's cap, read since v0.0.879
     named: r => seg("named", r.named ?? "field", NAMES.slice(1), "w"),
     minimum: r => step("minimum", r.minimum ?? 1, 0, 30),
     alliesWithin: r => step("alliesWithin", r.alliesWithin ?? 2, 1, 99)
@@ -201,7 +201,7 @@ export const FIELDS = {
 
 const ASW = [["Gold", "#e8a33a"], ["Holy", "#ffd27a"], ["Ally", "#4a8fd8"], ["Enemy", "#c0392b"], ["Arcane", "#9b6bd8"], ["Nature", "#4caf6a"]];
 const colorRow = (f, v, sw) => `<span class="fr-colors"><input type="color" data-fr-in="${f}" value="${esc(/^#[0-9a-f]{6}$/i.test(v) ? v : "#e8a33a")}" aria-label="Color">${sw.map(([n, c]) => `<button type="button" class="fr-sw${v === c ? " on" : ""}" style="--c:${c}" data-fr="set" data-f="${f}" data-v="${c}">${n}</button>`).join("")}</span>`;
-/** v0.1.FX: an issue's line, under the rule, the ending, the row or the trigger it is about: "Off" (it doesn't work), "Not as written" (it works as the
+/** v0.1.3: an issue's line, under the rule, the ending, the row or the trigger it is about: "Off" (it doesn't work), "Not as written" (it works as the
  *  line says), "Warning". pre: what it names when its line isn't there. */
 const AS_READ = /is read as|isn't read here|isn't a value here|is a list, like|are read$/;
 export const issueHtml = (x, pre = "") => { const warn = /^warning: /.test(x); return `<p class="fl-issue${warn ? " warn" : ""}"><b>${warn ? "Warning" : AS_READ.test(x) ? "Not as written" : "Off"}</b> ${esc(pre)}${esc(x.replace(/^warning: /, ""))}</p>`; };
@@ -416,7 +416,7 @@ function ruleHtml(r, i, m, ctx, host) {
   }).join("");
   const verdict = tried ? `<p class="fl-verdict ${MARK[tried.verdict.answer]?.[0] ?? "un"}"><i aria-hidden="true">${MARK[tried.verdict.answer]?.[1] ?? "–"}</i> <b>${esc(tried.verdict.head)}</b> ${esc(tried.verdict.words)}</p>` : "";
   if (m.code === r.id) return `<div class="fl-rule is-open${draft ? " draft" : ""}" data-rid="${esc(r.id)}">${said}<div class="fl-rb"><div class="fl-rh"><span>${esc(X.ruleHead(r, i))}</span><code class="fl-hint">the rule as it is stored</code></div>${codeHtml(r, m, host)}</div></div>`;
-  const issues = R.ruleIssues(draft ? R.sparseRule(r) : asStored(m.raw?.[i]) ?? R.sparseRule(r), { host, known: m.known ?? null, rung: !!m.rung }).map(x => issueHtml(x)).join("");   // v0.1.FX: as stored: what is read has only good values
+  const issues = R.ruleIssues(draft ? R.sparseRule(r) : asStored(m.raw?.[i]) ?? R.sparseRule(r), { host, known: m.known ?? null, rung: !!m.rung }).map(x => issueHtml(x)).join("");   // v0.1.3: as stored: what is read has only good values
   const need = draft ? X.draftNeeds(r) : "";
   const menu = m.pick && !m.pick.ws ? pickerHtml(m.pick, m) : m.add === true ? addMenuHtml(r, m, host) : "";
   return `<div class="fl-rule is-open${draft ? " draft" : ""}" data-rid="${esc(r.id)}">${said}<div class="fl-rb"><div class="fl-rh"><span>${esc(X.ruleHead(r, i))}</span><code class="fl-hint">ruleType: ${esc(r.ruleType)}</code></div>
@@ -445,7 +445,7 @@ export function fxTabHtml(m) {
   const onMap = host === "effect" && m.where === "onMap";   // v0.0.327 (PACK ZONE)
   const built = onMap ? `${R.plainText(R.zoneSentence(m.zone, { ...ctx, action: m.zoneAction }))} ${R.zoneEndsSentence(ends, ctx)}`
     : host === "effect" ? R.hoverCardText(rules, ends, ctx) : R.hoverCardText(rules, {}, ctx).replace(/\s*Lasts until removed\.$/, "");
-  if (host === "effect") m = { ...m, issues: R.itemIssueList({ where: onMap ? "onMap" : "onCreature", ends: m.ends, ifAppliedAgain: m.ifAppliedAgain, ...(onMap ? { zone: m.zone } : {}) }, { host, known: m.known ?? null }) };   // v0.1.FX: each under what it is about
+  if (host === "effect") m = { ...m, issues: R.itemIssueList({ where: onMap ? "onMap" : "onCreature", ends: m.ends, ifAppliedAgain: m.ifAppliedAgain, ...(onMap ? { zone: m.zone } : {}) }, { host, known: m.known ?? null }) };   // v0.1.3: each under what it is about
   const own = String(m.hover ?? "").trim(), hoverKey = host === "effect" ? "@hoverText" : "@hover";
   const tip = `<div class="fr-tip" aria-live="polite"><b>${esc(m.name || "Effect")}</b> ${esc(own || built || "Does nothing yet.")}</div>
     <p class="fr-own">Hover text <a data-fr="own" role="button" tabindex="0">${own ? "Your own" : "Write your own"}</a>${m.own || own ? text(hoverKey, own, "Empty: built from the rules", "wide fr-ownin") : ""}</p>`;
@@ -824,7 +824,7 @@ export function wireFxTab(sheet, root) {
     if (!(r?.ruleType === "grants")) { r = R.defaultRule("grants"); w.rules.push(r); st.sel = r.id; }
     delete r.effect; delete r.action;
     if (info.type === "action") { r.action = ref; r.actionAs ??= "known"; if (r.moment === "damage") delete r.moment; delete r.effectValue; }
-    else { r.effect = ref; delete r.actionAs; if (r.moment === "stateChange") delete r.moment; }   // v0.1.FX (M3a): no Effect is given there
+    else { r.effect = ref; delete r.actionAs; if (r.moment === "stateChange") delete r.moment; }   // v0.1.3 (M3a): no Effect is given there
     return save(w);
   });
 }
@@ -854,12 +854,12 @@ export async function tryContext(item, t, rule, { bearer = null } = {}) {
   if (!t.who && who.length) t.who = (owner ?? actors.find(a => [...(a.items ?? [])].some(i => i.type === item?.type && i.name === item?.name)))?.uuid ?? who[0][0];
   const me = t.who ? await fromUuid(t.who) : null;
   const acts = [...(me?.items ?? [])].filter(i => i.type === "action");
-  // v0.1.FX (the Effects review): an AP nobody wrote is unknown (null), never 0 AP; and an Action is a Reaction by its own switch (every one was)
+  // v0.1.3 (the Effects review): an AP nobody wrote is unknown (null), never 0 AP; and an Action is a Reaction by its own switch (every one was)
   const apOf = i => { const v = i.system?.versions?.[0]?.ap ?? i.system?.ap; return v === "" || v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Number(v); };
   const use = acts.map(i => [i.uuid, `${i.name}${apOf(i) === null ? "" : ` · ${apOf(i)} AP`}`]);
   // v0.0.757 (Lucas: "Sworn Blade 'try it' fails"): a rule that names its Action (Sworn Blade, Low Blow: action:name:basic-attack) starts with it picked
   // v0.0.915: the Action as its use reads it, its Path and School ranks too (Cinder Stride read "Path none")
-  const evOf = i => RQ.eventOf(i.system?.traits ?? [], { name: actionSlugOf(i), basicKey: i.getFlag?.("twod12", "basic") ?? "", ranks: i.system?.ranks ?? "", ap: apOf(i), freq: i.system?.frequency ?? "", reaction: !!i.system?.reaction, released: false, use: true });   // released (v0.1.FX): a plain use, no release in it
+  const evOf = i => RQ.eventOf(i.system?.traits ?? [], { name: actionSlugOf(i), basicKey: i.getFlag?.("twod12", "basic") ?? "", ranks: i.system?.ranks ?? "", ap: apOf(i), freq: i.system?.frequency ?? "", reaction: !!i.system?.reaction, released: false, use: true });   // released (v0.1.3): a plain use, no release in it
   const slugOfAct = i => evOf(i).action?.name ?? "";
   if (!t.use) for (const slug of namedActions(rule)) { const hit = acts.find(i => slugOfAct(i) === slug); if (hit) { t.use = hit.uuid; break; } }
   if (!t.use) t.use = acts.find(i => fitsAction(rule, evOf(i)))?.uuid ?? "";   // v0.0.915: else the first Action every line on the Action holds for

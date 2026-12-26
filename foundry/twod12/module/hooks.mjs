@@ -27,7 +27,7 @@ export function startSurgeOf(actor, base) {
 /** v0.0.873 (E12, Brutish Grip; Lucas, 2026-12-19, "Yes"): the Modifiers this Action may roll instead of its own, from the `changesAction`
  *  rollChoice rules its use answers (["signature"] or []). */
 export const rollChoicesFor = (actor, item) => [...new Set(useRules(actor, item, "rollChoice").filter(x => !x.rule.defense).map(x => x.rule.modifier || "signature"))];
-/** v0.1.FX (H10): the facts of this Action's own roll against these creatures, from the Action itself (useFactsOf). */
+/** v0.1.3 (H10): the facts of this Action's own roll against these creatures, from the Action itself (useFactsOf). */
 const ownRoll = (actor, item, targets) => { const it = item?.system ?? {}; return useFactsOf(actor, item, { roll: true, traits: rollTraits(it.traits ?? [], rollSource(actor?.system ?? {}, it), actionSlugOf(item), it.ranks ?? ""), targets: targets.map(t => t?.uuid).filter(Boolean) }); };
 /** v0.0.939 (book, Chapter 19, the Weaponmaster's Basic Attack: "Bloodied: You may roll against the target's Instinct DC instead of its Armor
  *  Defense"): the other Defenses this Action may roll against, from its rollChoice rules with a `defense`, when they hold for every one of these
@@ -155,7 +155,7 @@ export const spendDeCount = rule => {
   const m = String(rule?.spendForDice ?? "").match(/^\s*(\d+)\s*dE\b/i);
   return m ? Math.max(1, Number(m[1]) || 0) : 0;
 };
-/** Total extra Evade squares from `changesAction` (what: evadeSquares) rules whose `when` holds for the creature's Evade (v0.1.FX: it wasn't asked). */
+/** Total extra Evade squares from `changesAction` (what: evadeSquares) rules whose `when` holds for the creature's Evade (v0.1.3: it wasn't asked). */
 export function evadeBonus(actor) {
   let f = null;
   return rulesOfType(actor, "changesAction")

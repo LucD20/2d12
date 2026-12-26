@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t716.mjs)
-// v0.1.FX (C20): damage written with names. A damage formula reads what a number formula reads (@value, @cause., @self., bare names, the functions,
+// v0.1.3 (C20): damage written with names. A damage formula reads what a number formula reads (@value, @cause., @self., bare names, the functions,
 // has( )) and keeps its dice for the roller. Before: "not a damage formula", so 0, with no word to who wrote it.
 import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL("../../", import.meta.url).href; rootPath(ROOTURL);
 globalThis.CONFIG = { time: {}, TextEditor: { enrichers: [] }, statusEffects: [] };

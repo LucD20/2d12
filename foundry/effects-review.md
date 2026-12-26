@@ -1,8 +1,8 @@
-# The Effects review (2026-12-26, v0.1.FX)
+# The Effects review (2026-12-26, v0.1.3)
 
 Lucas: "Place a few agents to review the effects code, see if there is any 'effects merge' that would be worth it, see if there are ways to simplify it and error on the code. Keep note this is for people to homebrew their own things in the future [...] it needs to allow most automations, similar to pf2, but better since pf2 locks you out of some features."
 
-Four agents read the code. Two Fable reviewers checked every finding before it was built, and every change after. What was built is in the changelog (v0.1.FX). **Nothing was tried in Foundry.** This file keeps what is still open; the recipes that work today are in `effects-recipes.md`.
+Four agents read the code. Two Fable reviewers checked every finding before it was built, and every change after. What was built is in the changelog (v0.1.3). **Nothing was tried in Foundry.** This file keeps what is still open; the recipes that work today are in `effects-recipes.md`.
 
 ## Is a merge worth it?
 

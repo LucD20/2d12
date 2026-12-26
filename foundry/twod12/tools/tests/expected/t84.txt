@@ -15,7 +15,7 @@ applied again for 1 round (shorter than the 2 left): rounds 2 | effects: 1
 applied again for 5 rounds: rounds 5 | effects: 1
 applied again until the end of the turn (v0.0.779: its 5 rounds cover it, nothing is made): rounds 5
 --- Empowered and Enfeebled values on an effect
-Rage (written 2; v0.1.FX: Empowered is a switch): empowered 1
+Rage (written 2; v0.1.3: Empowered is a switch): empowered 1
 Dread (no Empowered): empowered 0
 an older effect that stored true: empowered 1
 negative and garbage values are cleaned: empowered 1

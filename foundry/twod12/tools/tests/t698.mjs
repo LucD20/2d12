@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t698 (build the packs first)
-// v0.1.FX (Effects review R5): a duration in rounds counts down at the end of its slot though nobody acts in it any more. The book, Chapter 2, Rounds and
+// v0.1.3 (Effects review R5): a duration in rounds counts down at the end of its slot though nobody acts in it any more. The book, Chapter 2, Rounds and
 // Durations: "Each place in the turn order, empty or not, is an initiative slot. Round-duration effects count down at the end of the initiative slot they
 // were applied in, not of a creature". Its example: 2 rounds given on the first turn of round 1 end "at the end of Victor's turn on the third round".
 import { lab } from "./fxlab.mjs";

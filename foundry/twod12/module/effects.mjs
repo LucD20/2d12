@@ -18,7 +18,7 @@ import { damageGuardEffects, higherGuardEndedIds } from "./guard.mjs";
 const SOCKET = "system.twod12";
 const F = "twod12";
 let appliedSeq = 0;
-/** v0.1.FX (the Effects review): when an Effect is put on, for "only N at a time" (rulequery.mjs enforceExclusivity): the server's time, the same for
+/** v0.1.3 (the Effects review): when an Effect is put on, for "only N at a time" (rulequery.mjs enforceExclusivity): the server's time, the same for
  *  every client and after a reload; appliedSeq, this client's own count, orders those of one moment. */
 const appliedNow = () => ({ appliedAt: globalThis.game?.time?.serverTime ?? Date.now(), appliedSeq: ++appliedSeq });
 
@@ -28,7 +28,7 @@ export const durationText = d => (d?.until === "endOfTurn" ? "EoT" : d?.until ==
 const endRank = x => (x?.until === "endOfTurn" ? 0.5 : x?.until === "rounds" || x?.until === "fading" ? Math.max(1, Number(x.rounds) || 1) : Infinity);
 /**
  * Pure (v0.0.779, C10): does instance a cover b ({ value, until, rounds, nums })? Its value is at least b's and it ends no sooner: b would never apply.
- * v0.1.FX: nor does it where one of b's numbers is higher (nums: rulequery.mjs effectNumbers; "2 + @origin.pow" by a stronger caster).
+ * v0.1.3: nor does it where one of b's numbers is higher (nums: rulequery.mjs effectNumbers; "2 + @origin.pow" by a stronger caster).
  * v0.0.938 (book, Chapter 2, Fading: "each keeps its own countdown and only the higher value applies at any moment"): a Fading one lasts as many
  * rounds as its value and loses 1 a round, so it covers a steady one only if it is still as high in that one's last round.
  */
@@ -97,7 +97,7 @@ export function damageSteps(actor, traits, target = null, { newAction = false, t
   let facts = null;
   for (const { rule, effect } of rulesOfType(actor, "rolls", { target, newAction })) {
     if (rule.whoseRolls !== "theirs" || !rule.empowered) continue;
-    facts ??= forTarget(rollFacts(actor, traits, { targets: targets?.map(t => t.uuid) ?? null, ap }), target);   // v0.1.FX (C13): action:targets, action:ap
+    facts ??= forTarget(rollFacts(actor, traits, { targets: targets?.map(t => t.uuid) ?? null, ap }), target);   // v0.1.3 (C13): action:targets, action:ap
     if (!ruleHolds(rule, facts, effect, ["roll", "target"])) continue;
     if (rule.empowered.amount > 0) {
       const sp = rule.nextRollOnly && rule.id ? { spend: `${effect.id}|${rule.id}` } : {};
@@ -209,14 +209,14 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
   // line of the target that is its origin). A rule that names an Action (Cornered) or a creature (Feint (Boon)) the roll misses shows an n/a chip
   // with its reason (4.6 row 8). Shifting Aim's "moved since its last Strike" and Cornered's Shove are read here too (no hooks.mjs chips).
   const tUuids = (targetActors ?? []).map(t => t?.uuid).filter(Boolean);
-  // v0.1.FX: ap, the printed AP of the Version the roll is for ("1 Boon with Actions of 2 AP or more"); a Save or a Check has none
+  // v0.1.3: ap, the printed AP of the Version the roll is for ("1 Boon with Actions of 2 AP or more"); a Save or a Check has none
   const fBy = rollFacts(actor, traits, { from, targets: tUuids, ap }), fNoFrom = rollFacts(actor, traits, { targets: tUuids, ap });
   for (const m of derivedMods(actor)) out.push({ id: m.id, name: m.name, boons: m.boons, banes: m.banes, bb: bbKey(m.bb), match: matches(m, traits), predicate: "", where: "on you" });
   // The conditions a rule ignores for this roll (rolls: ignores.conditions)
   const ignoredConds = new Set();
   if (ignoredBy(actor, "daunted", traits, targetActors, { ap }).length > 0) ignoredConds.add("daunted");
   for (const { rule, effect } of rulesOfType(actor, "rolls")) {
-    if (rule.whoseRolls === "theirs" && rule.ignores?.conditions?.length && ignoreHolds(rule, effect, fNoFrom, targetActors)) {   // v0.1.FX (R10): against these creatures
+    if (rule.whoseRolls === "theirs" && rule.ignores?.conditions?.length && ignoreHolds(rule, effect, fNoFrom, targetActors)) {   // v0.1.3 (R10): against these creatures
       for (const c of rule.ignores.conditions) ignoredConds.add(String(c).toLowerCase());
     }
   }
@@ -385,7 +385,7 @@ export function brightestLight(lights) {
 }
 const lightRuns = new Map();
 /**
- * v0.1.FX (the Effects review): a creature's tokens show the brightest light its Effects shed now, or their own again when none does. The token's own
+ * v0.1.3 (the Effects review): a creature's tokens show the brightest light its Effects shed now, or their own again when none does. The token's own
  * light is kept on the token (flags.twod12.ownLight), written when the first light comes and cleared when the last one goes, so the order in which
  * they end doesn't matter; the token's light changed by hand meanwhile is overwritten. Called when an Effect with a light comes, goes, is edited or
  * switched off; one after another for a creature, each reading its Effects as they are then.
@@ -550,7 +550,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   if (d.until === "fading" && value === undefined) Object.assign(d, { until: "rounds", rounds: 1 });   // v0.0.601: Fading needs a value to fade; without one, 1 round
   if (Number(origin?.extraRounds) > 0 && d.until === "rounds") d.rounds = (Number(d.rounds) || 1) + Math.trunc(Number(origin.extraRounds));
   const keeps = e => again.stacking !== "replace" && sameSourceKeeps(s, e, origin?.actorUuid);
-  // v0.1.FX: with its formulas' numbers (a Guard's is what is left of it: a weaker caster's new Guard still helps once the stronger one's is used)
+  // v0.1.3: with its formulas' numbers (a Guard's is what is left of it: a weaker caster's new Guard still helps once the stronger one's is used)
   const numsOf = e => { const rs = effectRules(e); return effectNumbers(rs, { actor, effect: e, value: effectValue(e) }).map((n, i) => (n !== null && rs[i].stat === "guard" ? effectGuardLeft(e) : n)); };
   const instOf = e => ({ value: Number(e.getFlag(F, "value")) || 1, until: e.getFlag(F, "duration")?.until ?? "", rounds: Number(e.getFlag(F, "remaining")) || 1, nums: numsOf(e) });
 
@@ -603,7 +603,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
     } else {
       let oActor = actor;
       if (origin?.actorUuid) { try { const d = fromUuidSync?.(origin.actorUuid); oActor = d?.documentName === "Actor" ? d : (d?.actor ?? actor); } catch (e) { /* use actor */ } }
-      const rawF = String(guardRule.amount ?? "0"), names = { actor, origin: oActor, value: value ?? 1, cause: causeFrom(origin) };   // v0.1.FX (H5): the same names with dice and without
+      const rawF = String(guardRule.amount ?? "0"), names = { actor, origin: oActor, value: value ?? 1, cause: causeFrom(origin) };   // v0.1.3 (H5): the same names with dice and without
       if (/d\d+/i.test(rawF)) {
         const ev = diceText(rawF, formulaScope(names));
         if (ev.ok && String(ev.value).trim()) {
@@ -774,14 +774,14 @@ async function createInlineActions(actor, item, effect, rulesIn = null) {
 /** The value a `grants` rule gives its Effect on a creature that has `now` of it (fxrules.mjs grantedValue); undefined: none. */
 const grantValue = (r, actor, now = 0) => (!r.effectValue ? undefined : grantedValue(r, now, { level: actor.system?.level }));
 /**
- * v0.1.FX: how long an Effect another one brings lasts: as long as it. The same rounds; under a Fading one no clock of its own (its value would run
+ * v0.1.3: how long an Effect another one brings lasts: as long as it. The same rounds; under a Fading one no clock of its own (its value would run
  * down first and end it early): it leaves with it. `lasts`: that time in rounds, for createEffect to compare it with an instance the creature has.
  */
 const linkedTime = d => (d?.until === "fading" ? { until: "", rounds: 1, lasts: { until: "rounds", rounds: d.rounds } } : d);
 /**
  * The Effects an Effect brings ([{ rule, cond }]: a `grants` rule with no moment and what it names), which end with it. v0.0.779 (the new Stacking,
  * C12): each parent brings its own (it was skipped when the creature had one: it lost it when the first parent ended); `raise`: "increase your
- * Slowed value by 1" raises the instance that applies instead of making one. v0.1.FX: the extra round of an Echo is already in the parent's rounds.
+ * Slowed value by 1" raises the instance that applies instead of making one. v0.1.3: the extra round of an Echo is already in the parent's rounds.
  */
 async function createChildren(actor, item, parent, origin, duration, list, { raise = false } = {}) {
   const from = origin?.extraRounds ? { ...origin, extraRounds: 0 } : origin;
@@ -879,7 +879,7 @@ export function durationStep(flags, ended, prior, me) {
 const takesTurns = c => !(c.isDefeated || c.defeated);
 const numbered = v => v !== null && v !== undefined && v !== "";
 /**
- * v0.1.FX (the Effects review; Chapter 2: "Each place in the turn order, empty or not, is an initiative slot"): the slots nobody acts in (their
+ * v0.1.3 (the Effects review; Chapter 2: "Each place in the turn order, empty or not, is an initiative slot"): the slots nobody acts in (their
  * creature is Defeated, or it left the combat) that are over once this turn ends. Pure. Returns slot => the last round in which it was over, null
  * when somebody acts in it or it is still to come. prior: { round, combatantId } of the turn that ends; while the combat is still on it (the Turn
  * Breakdown asks before), the next creature that acts is the one that will follow.
@@ -932,7 +932,7 @@ export function registerEffectHooks() {
     return false;
   });
   Hooks.on("deleteActiveEffect", (effect, options, userId) => {
-    // v0.1.FX: on the client that removes it (its user may change the creature, so its token); a second client's answer could land after a new light's
+    // v0.1.3: on the client that removes it (its user may change the creature, so its token); a second client's answer could land after a new light's
     if (userId === game.user?.id && effect.parent?.documentName === "Actor" && lightRuleOf(effectRules(effect))) refreshLight(effect.parent);
     if (effect.parent?.documentName === "Actor" && effect.parent.isOwner && (Number(effect.getFlag?.(F, "guardLeft")) > 0 || guardRuleOf(effect))) syncActorGuard(effect.parent).catch(() => {});
   });
@@ -995,12 +995,12 @@ export function pendingSteps(combat, ended, prior) {
   for (const td of canvas?.scene?.tokens ?? []) if (td.actor && !actors.has(td.actor.uuid)) actors.set(td.actor.uuid, td.actor);
   // v0.0.433 (the Bestiary audit: a Minions' squad shares one Initiative): shared = another combatant has the same Initiative; lastOfSlot = no
   // combatant after this one in the turn order has it (the slot ends with its last creature)
-  // v0.1.FX: a Defeated one takes no turn, so the slot ends with its last creature that does
+  // v0.1.3: a Defeated one takes no turn, so the slot ends with its last creature that does
   const turns = combat.turns ?? [], at = turns.findIndex(c => c.id === ended?.id), same = c => c.initiative !== null && c.initiative !== undefined && c.initiative === ended.initiative;
   const endInfo = ended && { id: ended.id, initiative: ended.initiative ?? null, tokenId: ended.tokenId ?? "", actorUuid: ended.actor?.uuid ?? "", ref: ended.actor ?? null,
     shared: turns.some(c => c.id !== ended.id && same(c)), lastOfSlot: at < 0 || !turns.slice(at + 1).some(c => same(c) && takesTurns(c)), frozen: !!ended.getFlag?.(F, "frozen") };
   const short = n => String(n ?? "").replace(/\s*\(.*\)\s*$/, "");
-  // v0.1.FX: a count at the end of the turn that ended, or at the end of a slot nobody acts in, passed over on the way to the next turn: { step, round (when it is not
+  // v0.1.3: a count at the end of the turn that ended, or at the end of a slot nobody acts in, passed over on the way to the next turn: { step, round (when it is not
   // the ended turn's: the first slots of the next round) }. Its first end (the slot it was applied in) and a second count of one round are left out as for any slot
   const over = emptySlotsOver(combat, prior);
   const count = (fl, me) => {
@@ -1031,7 +1031,7 @@ export function pendingSteps(combat, ended, prior) {
     const dur = reg.getFlag(F, "duration");
     if (!dur?.type) continue;
     const name = short(reg.name || reg.getFlag(F, "zone")?.name || "Area");
-    // v0.1.FX (the Effects review): the same clock as an Effect's (durationStep). Its rounds count at the slot it was placed in, never at its origin's
+    // v0.1.3 (the Effects review): the same clock as an Effect's (durationStep). Its rounds count at the slot it was placed in, never at its origin's
     const eot = dur.expire === "eot", fl = { ...Object.fromEntries((eot ? ["originCombatantId"] : REGION_DUR_KEYS).map(k => [k, reg.getFlag(F, k)])), duration: eot ? { until: "endOfTurn" } : { until: "rounds", rounds: dur.rounds } };
     const at = count(fl, { combatantId: fl.originCombatantId });
     if (at) out.push({ doc: reg, name, on: "", ...at, rem: at.step === "tick" ? leftAfterTick(fl) : 0 });
@@ -1233,7 +1233,7 @@ export function amendData(item, fx, over = {}) {
     [k("duration")]: { ...d }, [k("remaining")]: d.rounds, [k("ends")]: replaceWhole(ends), [k("rules")]: chosen.rules,
     [k("source.rules")]: chosen.rules, [k("source.ends")]: replaceWhole(ends), [k("hover")]: resolveHoverText({ ...s, rules: chosen.rules, ends }, origin)
   };
-  const ld = linkedTime(d);   // v0.1.FX: as createChildren gives it
+  const ld = linkedTime(d);   // v0.1.3: as createChildren gives it
   return { own, linked: e => ({ [k("duration")]: { until: ld.until, rounds: ld.rounds }, [k("remaining")]: ld.rounds, [k("ends")]: replaceWhole(timed(effectEnds(e), ld)) }) };
 }
 export async function amendEffect(fx, item, over = {}) {

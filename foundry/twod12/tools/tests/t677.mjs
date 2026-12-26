@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t677 (build the packs first)
-// v0.1.FX (the Effects review, C2): what a card keeps of its Action's traits (for its damage, the Effects it gives, the Save it asks) keeps the
+// v0.1.3 (the Effects review, C2): what a card keeps of its Action's traits (for its damage, the Effects it gives, the Save it asks) keeps the
 // spell's Path and School too (rollsource.mjs spellMarks), so a rule about a Path reads them after the roll as it does at the roll. The shipped
 // Unburnt ("You have Immunity to the Fire damage of your own [Fire, Spell] Actions, their Lingering and Hazardous Terrain included") worked in her
 // own Burning Ground only. Real casts: Blood Bloom (a Save Action), Fire Bolt (a roll) and a homebrew spell that leaves a Lingering.

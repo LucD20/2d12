@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t738 (build the packs first). The table of every reader: SWEEP=table node tools/tests/t738.mjs [name]
-// v0.1.FX (Effects review H10, M7, M3a, H6, H18, R15, R18): "accepted, but does nothing" is over. Every term of the vocabulary (facts.mjs REGISTRY: one
+// v0.1.3 (Effects review H10, M7, M3a, H6, H18, R15, R18): "accepted, but does nothing" is over. Every term of the vocabulary (facts.mjs REGISTRY: one
 // value for each fact, the three comparisons with 2, and the `not` of each) is written on a rule of each type and moment, on a trigger, an ending, an
 // area's row and a Chain's stop, and the real reader is run in five worlds (2 of everything, none of it, 3 with a Critical, 3 far away, a roll against
 // oneself). (1) What the check accepts, the reader can meet, or it is in LEFT with its reason. (2) What the check refuses (fxrules.mjs readersOf), the

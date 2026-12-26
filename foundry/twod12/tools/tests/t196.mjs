@@ -1,6 +1,6 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t196.mjs)
 // v0.0.257 (Lucas's test of v0.0.256): the hover card on the icons of the effect panel beside the chat (both tooltip attributes, direction LEFT,
-// and the card handed to the tooltip manager on hover; its card itself went in v0.1.FX, nothing called it); the card's target name centered in a tag with the retarget button at the right edge.
+// and the card handed to the tooltip manager on hover; its card itself went in v0.1.3, nothing called it); the card's target name centered in a tag with the retarget button at the right edge.
 import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL("../../", import.meta.url).href, ROOT = rootPath(ROOTURL);
 import fs from "node:fs";
 globalThis.Combat = class {}; globalThis.CONFIG = {};

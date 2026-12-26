@@ -95,7 +95,7 @@ const classOfSubject = s => (s === "self" || s === "origin" || s === "cause" ? "
 const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 const who = s => ({ self: "they", target: "the target", user: "the creature", origin: "its origin" }[s] ?? s);
 const a = w => (/^[AEIOU]/i.test(w) ? "an" : "a");
-/* v0.1.FX (C17): a number family says its comparison and its not: "within 3 squares", "3 or more squares away", "less than 3 squares away" (each said
+/* v0.1.3 (C17): a number family says its comparison and its not: "within 3 squares", "3 or more squares away", "less than 3 squares away" (each said
    "at most" or "at least" whichever was meant, and a not said "not 3 or more"). n: a number, or a formula's words ("their Level"). */
 const inWords = n => /[a-z]/i.test(n);
 /** "3 AP or more", "3 AP"; its not: "less than 3 AP" (an exact number's not is the family's to say). */
@@ -109,7 +109,7 @@ export function distanceW(op, n, yes = true) {
   if (op === "atLeast") return /Reach$/.test(n) ? (yes ? `outside ${n}` : `within ${n}`) : yes ? (inWords(n) ? `${sq} or more away` : `${n} or more squares away`) : `less than ${sq} away`;
   return `${yes ? "exactly" : "not exactly"} ${sq} away`;
 }
-/** v0.0.863: a Guard comparison's words ("against a target with Guard", "while they have 3 Guard or more"); its not: "less than 3 Guard" (v0.1.FX). */
+/** v0.0.863: a Guard comparison's words ("against a target with Guard", "while they have 3 Guard or more"); its not: "less than 3 Guard" (v0.1.3). */
 function guardW(X, op, n, yes) {
   const some = op === "atLeast" && Number(n) === 1, none = op === "atMost" && Number(n) === 0 && !inWords(n), of = inWords(n);
   if (op === "equals" && !yes) return X === "target" ? `against a target without exactly ${of ? `${n} in Guard` : `${n} Guard`}` : `while ${who(X)} ${X === "self" ? "don't" : "doesn't"} have exactly ${of ? `${n} in Guard` : `${n} Guard`}`;
@@ -234,7 +234,7 @@ fam("damage", "subtype", { values: "subtype", points: ["D", "C"], marks: "W E", 
 fam("cause", "ap", { type: "number", marks: "S", words: W((op, n) => (op === "equals" ? `from the ${n} AP Version` : `from a Version of ${n} AP or ${op === "atLeast" ? "more" : "less"}`), (op, n) => (op === "equals" ? `not from the ${n} AP Version` : `from a Version of ${cmpW(op, n, " AP", false)}`)) });
 // v0.0.957 (Lucas: "Build Hindered X"): the Effect was put on with a value (Hindered 2) or without one (Hindered), for one whose value can be left out
 fam("cause", "valued", { marks: "S", words: W(() => "while it has a value", () => "while it has no value") });
-fam("cause", "tier", { type: "number", marks: "E", words: W((op, n) => `given on a ${tierW(op, n)}`, (op, n) => `not given on a ${tierW(op, n)}`) });   // v0.1.FX: "given": the roll that put the Effect on, never the damage's (source:, "from")
+fam("cause", "tier", { type: "number", marks: "E", words: W((op, n) => `given on a ${tierW(op, n)}`, (op, n) => `not given on a ${tierW(op, n)}`) });   // v0.1.3: "given": the roll that put the Effect on, never the damage's (source:, "from")
 fam("cause", "trait", { values: "trait", marks: "E", words: W(v => `given by ${a(slugLabel("trait", v))} [${slugLabel("trait", v)}] Action`, v => `not given by ${a(slugLabel("trait", v))} [${slugLabel("trait", v)}] Action`) });
 fam("cause", "path", { values: "path", marks: "E", words: W(v => `given by ${a(slugLabel("path", v))} ${slugLabel("path", v)} spell`, v => `not given by ${a(slugLabel("path", v))} ${slugLabel("path", v)} spell`) });
 fam("cause", "school", { values: "school", marks: "E", words: W(v => `given by ${a(slugLabel("school", v))} ${slugLabel("school", v)} spell`, v => `not given by ${a(slugLabel("school", v))} ${slugLabel("school", v)} spell`) });
@@ -273,7 +273,7 @@ for (const f of R) {
 }
 export const REGISTRY = new Map(R.map(f => [f.key, f]));
 /**
- * v0.1.FX (C17): the words of a family at a sentence's end, where its clause or its not can't stand ("a Reaction", ", not [Spell]"): (yes, value or
+ * v0.1.3 (C17): the words of a family at a sentence's end, where its clause or its not can't stand ("a Reaction", ", not [Spell]"): (yes, value or
  * op, n, late, names). late: dealt, the source is what dealt the damage; changed, the target is the creature whose state changed; mine, the target is the
  * creature with the rule (a Resistance: "from an Undead creature" is its user).
  */
@@ -294,7 +294,7 @@ const LATE = {
 };
 const byW = l => (l.resist ? "from" : "by"), thatW = (l, yes, w) => (l.mine ? `if they, the target, ${yes ? "are" : "aren't"} ${w}` : l.changed ? `if that creature ${yes ? "is" : "isn't"} ${w}` : "");
 const ownW = (k, yes, ...x) => REGISTRY.get(k).words[yes ? "clause" : "not"](...x);
-/** v0.1.FX (M1): a target term's words beside the creatures inside an area: "that are Bloodied", "that have no Guard"; one: "every creature that is Bloodied". */
+/** v0.1.3 (M1): a target term's words beside the creatures inside an area: "that are Bloodied", "that have no Guard"; one: "every creature that is Bloodied". */
 const insideW = (s, how) => {
   const w = s.replace(/^against an? (.+) target$/, "that are $1").replace(/^(against a target|while the target) (that )?(is |in )/, (m, x, y, z) => `that are ${z === "in " ? z : ""}`).replace(/^(against a target|while the target) (that )?(isn't|not) /, "that aren't ")
     .replace(/^(against a target with|while the target has|that has) /, "that have ").replace(/^while the target doesn't have /, "that don't have ");
@@ -374,7 +374,7 @@ export function termIssues(t, { point = "", depth = 0, inOr = false } = {}) {
     const f = parseFact(v[0]);
     if (f.family?.numeric && k === "atLeast" && Number(v[1]) === 1) return [`{ atLeast: ["${v[0]}", 1] } is refused: write the flag`];
     if (typeof v[1] === "number" ? !Number.isFinite(v[1]) : typeof v[1] !== "string" || !v[1].trim()) return [`${k}: the second value is a number or a formula`];
-    if (typeof v[1] === "string") { const why = cantRead(v[1], formulaIssue(v[1])); if (why) return [why]; }   // v0.1.FX (H13): it answered "unknown", with no word why
+    if (typeof v[1] === "string") { const why = cantRead(v[1], formulaIssue(v[1])); if (why) return [why]; }   // v0.1.3 (H13): it answered "unknown", with no word why
     return [];
   }
   return [`"${k}" isn't a term (a fact, not, or, and, atLeast, atMost, equals)`];
@@ -523,7 +523,7 @@ function testFact(s, facts) {
     case "X:ally": return yes(v.ally);
     case "X:enemy": return yes(v.enemy);
     case "X:becomes": return yes(v.becomes ? has(v.becomes, val) : null);
-    // v0.1.FX (the Effects review, C4): what the reader didn't say of the Action (null) is unknown, so its rule is closed, through a `not` too
+    // v0.1.3 (the Effects review, C4): what the reader didn't say of the Action (null) is unknown, so its rule is closed, through a `not` too
     case "action:trait": return yes(known(v.traits, val));
     case "action:path": return yes(known(v.paths, val));
     case "action:school": return yes(known(v.schools, val));
@@ -540,7 +540,7 @@ function testFact(s, facts) {
     case "roll:attribute": return yes(known(v.attributes, val));
     case "roll:skill": return yes(v.skill === val);
     case "roll:critical": return yes(v.critical);   // v0.0.784
-    case "weapon:property": return yes(has(v.properties, val) || (v.unsaid ? null : false));   // v0.1.FX: unsaid: a [Weapon] Action, its weapon not said
+    case "weapon:property": return yes(has(v.properties, val) || (v.unsaid ? null : false));   // v0.1.3: unsaid: a [Weapon] Action, its weapon not said
     case "weapon:is": return yes(!v.id || !v.hostId ? null : v.id === v.hostId);   // v0.0.856: val is "host"
     case "action:via": return yes(is(v.via, val));   // v0.0.877: "": not from a card (null: no use read)
     case "action:chosen": return yes(!v.ids?.size || !v.chosenId ? null : v.ids.has(v.chosenId));   // v0.0.874: val is "host"
@@ -574,7 +574,7 @@ export function testTerm(t, facts) {
 /**
  * The words of a term: its clause ("while they're Bloodied"), or its not ("while they aren't Bloodied") when it is negated. names (v0.0.749): the
  * creatures the reader knows ({ origin: "Nari", aim: "Goblin A" }); without them a role is said ("the origin", "the creature it is aimed at").
- * late (v0.1.FX): the words at a sentence's end ("with a [Spell] Action"); late: see LATE.
+ * late (v0.1.3): the words at a sentence's end ("with a [Spell] Action"); late: see LATE.
  */
 export function termWords(t, neg = false, names = null, late = null) {
   const lateOf = f => (late?.inside ? (f?.family?.subject === "target" ? (yes, ...x) => insideW(ownW(f.family.key, yes, ...x), late.inside) : null) : late ? LATE[f?.family?.key] : null);
@@ -597,9 +597,9 @@ export function termWords(t, neg = false, names = null, late = null) {
   return "";
 }
 const joinW = (l, w) => (l.length < 2 ? l[0] ?? "" : `${l.slice(0, -1).join(", ")} ${w} ${l.at(-1)}`);
-/** v0.1.FX: the clauses that begin with "unless" come last: "unless A and while B" reads as if "unless" covered both. */
+/** v0.1.3: the clauses that begin with "unless" come last: "unless A and while B" reads as if "unless" covered both. */
 export const unlessLast = l => [...l].sort((x, y) => /^unless /.test(x) - /^unless /.test(y));
-/** v0.1.FX: why a fact doesn't hold, where its `not` begins with "unless" (without it, the words said the opposite). */
+/** v0.1.3: why a fact doesn't hold, where its `not` begins with "unless" (without it, the words said the opposite). */
 const WHY_NOT = { "action:targets": (v, names) => `its targets don't include ${roleW(v, names)}`, "action:with-release": () => "no release went into it" };
 /**
  * v0.0.749 (stage 4): why a term doesn't hold, as an n/a chip or an "off" says it ("they aren't Bloodied", "they don't see Nari"): a fact that fails

@@ -168,7 +168,7 @@ const advanceSpeed = c => num(c?.actor ? basicSpeed(c.actor, "advance") : 0);   
 const newAdvanceSpeed = c => num(c?.actor ? basicSpeed(c.actor, "advance", { newAction: true }) : 0);
 /** v0.0.943 (Lucas: "fix the crooked step tier 3 drag"): the Speeds that pay one move (movepay.mjs payMove): the Advance in progress (whole), the
  *  next one (walk), and each one after it in the same drag (later: without the Effects that first one ends). */
-const dragUse = (actor, paid = 1) => ({ item: basicActionOf(actor, "advance"), paid, reaction: false, released: false, moved: true, weapon: null });   // v0.1.FX (H10): what a dragged Advance is, for an Effect's ending
+const dragUse = (actor, paid = 1) => ({ item: basicActionOf(actor, "advance"), paid, reaction: false, released: false, moved: true, weapon: null });   // v0.1.3 (H10): what a dragged Advance is, for an Effect's ending
 const advanceSpeeds = c => ({ walk: newAdvanceSpeed(c), whole: advanceSpeed(c), later: num(c?.actor ? basicSpeed(c.actor, "advance", { newAction: true, without: endedByUse(c.actor, new Set(["move"]), dragUse(c.actor)) }) : 0) });
 
 /** Charge a move of `cost` squares: free movement first, then Walk allotments (1 AP each: a drag that pays AP is an Advance Action, v0.0.414).
@@ -539,7 +539,7 @@ async function looseMove(token, n, kind, cfg) {
 /** Take the movement area off the canvas. */
 export function clearLooseMove() { clearRange(); looseId = null; }
 
-/** v0.1.FX: the Action a card's button or a movement belongs to (its chat card's Action), or null when unknown: actionUuidOf and actionNameOf read it. */
+/** v0.1.3: the Action a card's button or a movement belongs to (its chat card's Action), or null when unknown: actionUuidOf and actionNameOf read it. */
 export function actionItemOf(ctx, actor = null) {
   if (ctx?.item?.uuid || ctx?.item?.name) return ctx.item;
   const f = ctx?.message?.getFlag?.(F, "action");
@@ -618,7 +618,7 @@ async function chargeStopRange(actor) {
  * `when` tested with that Action's use, U1): "dt" (Difficult Terrain costs nothing extra), "dt1" (the first square only; then "dt0": it can still
  * enter Difficult Terrain at its cost), "" none. A rule with no Action term is read standing (ignoresDtAlways).
  */
-export function actionTerrain(actor, name, item = null) {   // item (v0.1.FX): the Action, for a rule about its traits, its Path... (none: only its name is known)
+export function actionTerrain(actor, name, item = null) {   // item (v0.1.3): the Action, for a rule about its traits, its Path... (none: only its name is known)
   if (!actor || !name) return "";
   let f = null, out = "";
   try {

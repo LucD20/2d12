@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t713
-// v0.1.FX (the Effects review, R17, M4, H3): "at the start of each of its turns / of each encounter, it gains Rage 3" gives 3. Only the Effect's name
+// v0.1.3 (the Effects review, R17, M4, H3): "at the start of each of its turns / of each encounter, it gains Rage 3" gives 3. Only the Effect's name
 // reached the giver, so it gave 1, "raised by 1" and "half its level" too. Through the readers combat.mjs and mark.mjs call.
 import { check, done } from "./checklist/_kit.mjs";
 import { homebrew } from "./_homebrew.mjs";

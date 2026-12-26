@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t715
-// v0.1.FX (the Effects review, R17, H3, H10, R16): what a rule at a roll gives and knows. "It gains Rage 3" gave 1; "on a Critical", "with a Light
+// v0.1.3 (the Effects review, R17, H3, H10, R16): what a rule at a roll gives and knows. "It gains Rage 3" gave 1; "on a Critical", "with a Light
 // weapon" passed the check and never held; "its Escalation rises" ran for a [Strike]'s Tier 1 against it only. Homebrew Actions used in the roll window.
 import { check, done } from "./checklist/_kit.mjs";
 import { homebrew } from "./_homebrew.mjs";

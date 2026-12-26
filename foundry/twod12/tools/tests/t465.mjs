@@ -1,7 +1,7 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t465.mjs)
 // Lucas, 2026-12-07 (playtest 28, "After the roll, proceed"; book, Dirty Fighting, record S14): a once-a-round extra damage is chosen after the
 // roll, before its damage: the roll holds it apart (splitOnce), the damage window offers a line per one (extraChoices), the damage adds the
-// ones picked (withChosen). Pure, in bonus.mjs. v0.1.FX (C21): extraChoices is what the window calls; it made the card's buttons, gone since v0.0.764.
+// ones picked (withChosen). Pure, in bonus.mjs. v0.1.3 (C21): extraChoices is what the window calls; it made the card's buttons, gone since v0.0.764.
 const ROOTURL = new URL("../../", import.meta.url).href;
 const deep = () => new Proxy(class {}, { get: (t, k) => (k in t ? t[k] : k === "then" ? undefined : deep()) });
 globalThis.foundry = deep(); globalThis.foundry.utils = { deepClone: o => JSON.parse(JSON.stringify(o ?? null)) };

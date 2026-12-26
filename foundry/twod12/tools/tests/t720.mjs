@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t720
-// v0.1.FX (the Effects review; Builder 1 found it): a Boon, a Bane, Empowered or extra damage "with Actions of 2 AP or more" (action:ap in a roll's
+// v0.1.3 (the Effects review; Builder 1 found it): a Boon, a Bane, Empowered or extra damage "with Actions of 2 AP or more" (action:ap in a roll's
 // rule). The roll window never knew the AP, so the check accepted the rule and it never counted. Now each Version has its own lines, and choosing
 // another Version shows that one's. Homebrew Actions with a 1 AP and a 2 AP Version, used in the real window.
 import { check, done } from "./checklist/_kit.mjs";

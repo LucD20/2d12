@@ -92,7 +92,7 @@ export function modChips(mods, creatures = [], multi = false) {
 
 /**
  * c: { actor, item, versions, src, useTraits, dlgTraits, previewWeapon, multi, perT, targetToken, rollsAtOthers, isSelf, areaSet, areaOutcome, extraMods,
- *   forVersion(ap) → { steps, bonusSeen (Map) } (v0.1.FX), newAction (v0.0.951: not a granted or free use: the Effects that end when a new Action starts are left out), usesReload, notices, opts, dcInfo, seen, seenWhy, mine, unseenYou, outOfRange, partsFor(version) → { tiers, crit, effects } }
+ *   forVersion(ap) → { steps, bonusSeen (Map) } (v0.1.3), newAction (v0.0.951: not a granted or free use: the Effects that end when a new Action starts are left out), usesReload, notices, opts, dcInfo, seen, seenWhy, mine, unseenYou, outOfRange, partsFor(version) → { tiers, crit, effects } }
  */
 export async function rollDialogInput(c) {
   const { actor, item, src } = c, it = item.system;
@@ -129,7 +129,7 @@ export async function rollDialogInput(c) {
   else creatures = [{ uuid: c.rollsAtOthers ? "none" : "self", name: c.rollsAtOthers ? "No target" : (c.isSelf ? "Your roll" : "No target"), def: "DC", dc: c.opts.noTargetDc ?? c.dcInfo.dc, owned: true }];
   const single = !c.multi ? creatures[0]?.uuid : null;
   const targetActors = c.multi ? c.perT.map(p => p.actor) : c.rollsAtOthers && c.targetToken?.actor ? [c.targetToken.actor] : [];
-  // v0.1.FX: the lines of the Version of this AP (a rule may ask the AP: "1 Boon with Actions of 2 AP or more"); the window shows the chosen one's
+  // v0.1.3: the lines of the Version of this AP (a rule may ask the AP: "1 Boon with Actions of 2 AP or more"); the window shows the chosen one's
   const chipsAt = ap => {
     const chips = [], { steps, bonusSeen } = c.forVersion(ap);
     // Boons and Banes: your effects, the effects on the targets, and what the map gives (Flanking, Cover, range, Engaged, Obscured...)

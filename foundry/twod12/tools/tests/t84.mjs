@@ -50,7 +50,7 @@ await E.applyEffects(["Item.Rage"], ["Actor.kai"], origin, { duration: { until: 
 await E.applyEffects(["Item.Rage"], ["Actor.kai"], origin, { duration: { until: "endOfTurn", rounds: 1 } }); console.log("applied again until the end of the turn (v0.0.779: its 5 rounds cover it, nothing is made):", remainingOf());
 console.log("--- Empowered and Enfeebled values on an effect");
 const mod = e => { const r = e.flags.twod12.rules[0]; return `empowered ${JSON.stringify(r?.empowered?.amount ?? 0)}`; };   // v0.0.750: Enfeebled is gone (v0.0.407), and so is a rule's emp.enf
-kai = mkActor(); await E.applyEffects(["Item.Rage"], ["Actor.kai"], origin); console.log("Rage (written 2; v0.1.FX: Empowered is a switch):", mod(kai.effects[0]));
+kai = mkActor(); await E.applyEffects(["Item.Rage"], ["Actor.kai"], origin); console.log("Rage (written 2; v0.1.3: Empowered is a switch):", mod(kai.effects[0]));
 const dread = mkItem("Dread", { rules: [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 } }] }); items.push(dread);
 kai = mkActor(); await E.applyEffects(["Item.Dread"], ["Actor.kai"], origin); console.log("Dread (no Empowered):", mod(kai.effects[0]));
 const oldFx = mkItem("Old Bloodlust", { rules: [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, empowered: { amount: 1 }, when: ["action:trait:melee", "action:trait:weapon"] }] }); items.push(oldFx);

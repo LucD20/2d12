@@ -36,7 +36,7 @@ export function dmgModsOf(a, src = null) {   // v0.0.612: src (damageSrc): the d
 }
 const modsOf = dmgModsOf;
 /**
- * v0.1.FX: what a Resistance can ask about the damage in hand (rulequery.mjs damageFacts): who deals it, its Action's traits, its Tier on this
+ * v0.1.3: what a Resistance can ask about the damage in hand (rulequery.mjs damageFacts): who deals it, its Action's traits, its Tier on this
  * creature, the pools and the subtypes of its components (a [C] one's pool isn't chosen yet: none).
  */
 export function damageSrc({ originUuid = "", traits = [], tier = 0 } = {}, comps = []) {
@@ -104,7 +104,7 @@ export async function postCcDamage({ actor = null, title, groups, targets = [], 
   const rows = targets.map(t => {
     const g = Number.isInteger(t.g) ? t.g : Math.max(0, groups.findIndex(x => x.tier === t.tier));
     // v0.0.852 (M4): the Guard this row's damage ignores: given (t.ig), all (ignoresGuard), else the user's ignoresGuard rules for this target
-    const ig = t.ig ?? (ignoresGuard ? "all" : igTraits && actor ? guardIgnoredBy(actor, igTraits, actorOf(t.uuid), { crit: !!t.crit, tier: t.tier ?? groups[g]?.tier, ap, targets: hitAt }) : 0);   // v0.1.FX (C13): its Tier, the AP
+    const ig = t.ig ?? (ignoresGuard ? "all" : igTraits && actor ? guardIgnoredBy(actor, igTraits, actorOf(t.uuid), { crit: !!t.crit, tier: t.tier ?? groups[g]?.tier, ap, targets: hitAt }) : 0);   // v0.1.3 (C13): its Tier, the AP
     const p = rowPreview(groups[g]?.comps ?? [], actorOf(t.uuid), { ...damageSrc({ originUuid, traits, tier: t.tier ?? groups[g]?.tier }, groups[g]?.comps), ig });   // v0.0.612: the source and its Action's traits (Unburnt)
     // the core rework batch 2: the target's Bloodied / Strained before this Action's damage (a card's "Bloodied" line written above the roll reads it)
     const ta = actorOf(t.uuid), pre = { b: !!ta?.system?.bloodied, s: !!ta?.system?.strained };

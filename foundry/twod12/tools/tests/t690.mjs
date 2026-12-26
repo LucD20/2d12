@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t690 (build the packs first)
-// v0.1.FX (Effects review M1, R11, H2): a Zone's or an Aura's "gives an Effect" row asks its terms about the creature, as its other rows do. An Effect
+// v0.1.3 (Effects review M1, R11, H2): a Zone's or an Aura's "gives an Effect" row asks its terms about the creature, as its other rows do. An Effect
 // it gave stays until the creature leaves (an Effect that changes its own term is never given and taken in turn), and a creature that becomes (or
 // stops being) Bloodied or Strained is read again at once.
 import { lab } from "./fxlab.mjs";

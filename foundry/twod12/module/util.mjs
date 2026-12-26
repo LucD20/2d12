@@ -194,7 +194,7 @@ export const WASHES = ["atwill", "turn", "round", "encounter", "daily", "reactio
 export const wash = key => (WASHES.includes(key) ? ` wh-${key}` : "");
 
 /**
- * v0.1.FX (the Effects review): an Aura or a Zone whose row reads what its own Effect changes ("while its origin has no Fire Resistance", giving its
+ * v0.1.3 (the Effects review): an Aura or a Zone whose row reads what its own Effect changes ("while its origin has no Fire Resistance", giving its
  * origin Fire Resistance; the same through two Auras) would give it and take it at every refresh, for ever. givesInTurn: true when this give is the
  * third of one Effect to one creature within 3 seconds with nothing moved (where: the places of the creature and of the area): it is left off, the GM
  * told once. outOfReach: a creature no such row reaches now (keys: the rows that do) may be given it again.

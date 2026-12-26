@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t671 (build the packs first)
-// v0.1.FX (the Effects review, R30, R1, R23, R6a, R2a, R29): five readers still asked keys that v0.0.750 renamed, so they did nothing and said
+// v0.1.3 (the Effects review, R30, R1, R23, R6a, R2a, R29): five readers still asked keys that v0.0.750 renamed, so they did nothing and said
 // nothing: a Trail was never placed (Cinder Stride), an area never took its Zone's rounds, an edited light went dark, "with Shake Off" was not found,
 // a Zone's damage lost its cause's AP. First the source: no module reads a retired key; then what each reader does now.
 import fs from "node:fs";

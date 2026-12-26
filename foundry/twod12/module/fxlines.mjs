@@ -66,7 +66,7 @@ const SAID_W = { "Mark Down": "when the creature they marked goes Down", "Damage
 const momentW = r => SAID_W[R.momentLabel(r)] ?? MOMENT_W[r.moment] ?? r.moment;
 const WHAT_W = { chargeLine: "a Charge's straight line", toll: "a price on an Action, or it is cut short", distance: "an Action's Distance", traits: "an Action's traits", useOption: "a choice before the roll, once a day", rollChoice: "the Modifier an Action rolls", surgeCost: "an Action's Surge cost", actionLine: "an Action's card line", apCost: "an Action's AP cost", evadeSquares: "the Evade distance", weaponProperty: "a weapon's property", startingMastery: "a starting Mastery", actionText: "an Action's text" };
 const needsAmount = r => !["immunity", "frequencyUses", "material", "coverGiven"].includes(r.stat);
-const onEffect = m => !m?.host || m.host === "effect";   // v0.1.FX (H4): with no moment, only an Effect gives uses (fxrules.mjs idleIssues)
+const onEffect = m => !m?.host || m.host === "effect";   // v0.1.3 (H4): with no moment, only an Effect gives uses (fxrules.mjs idleIssues)
 const usesNoMoment = (r, m) => !!r.action && r.actionAs === "uses" && !r.moment && onEffect(m);
 const usesLine = (r, m) => usesNoMoment(r, m) || (!!r.action && !!r.moment);
 const doesW = (r, ctx) => (r.does === "damage" ? `deals ${r.dice || "…"}${r.pool ? ` [${r.pool === "M" ? "R" : "V"}]` : ""}${r.subtype ? ` ${slugLabel("subtype", r.subtype) || r.subtype}` : ""} damage`
@@ -114,7 +114,7 @@ export const TYPE_LINES = {
   atMoment: [
     L("moment", "on", "The moment", { pre: true, head: true, words: momentW }),
     L("does", "does", "What it does", { head: true, paths: ["does", "effect", "dice", "pool", "subtype", "message"], words: doesW }),
-    // v0.1.FX: each moment reads it; "+ Add" offers it after an Action only, and one written in { } stays (tidyRule)
+    // v0.1.3: each moment reads it; "+ Add" offers it after an Action only, and one written in { } stays (tidyRule)
     L("effectValue", "value", "Sets or raises its value", { applies: r => (r.moment === "actionUse" || !!r.effectValue) && r.does === "givesEffect", words: r => `${r.effectValue.how === "halfLevel" ? "becomes half their level" : `${r.effectValue.how === "raiseBy" ? "rises by" : "becomes at least"} ${r.effectValue.amount ?? 1}`}${r.effectValue.max ? `, ${r.effectValue.max} at most` : ""}` }),
     L("givesTo", "to", "The target gains it", { applies: r => r.moment === "actionRoll" && r.does === "givesEffect", seed: () => ({ givesTo: "target" }), words: () => "given to the target, not to them" }),
     L("against", "against", "Against the target", { applies: r => r.moment === "actionRoll" && r.does === "givesEffect" && !r.givesTo, seed: () => ({ against: "target" }), words: () => "against the creature the roll was against" }),
@@ -316,7 +316,7 @@ export function termFor(famKey, value = "", { op = "atLeast", n = 2 } = {}) {
 /* ------------------------------------------------------------------ what a rule can read (the "+ Add › Only when…" menu, completion) */
 /** The points a rule is read at (2.5); a rule with no part yet: standing (S). */
 export const pointsOf = r => { const p = [...new Set(R.rulePoints(r).map(x => x.point).filter(Boolean))]; return p.length ? p : ["S"]; };
-/** Can a family (with one role, for a relation) be read at every one of these points, on this host, by these readers (fxrules.mjs readersOf, v0.1.FX)? */
+/** Can a family (with one role, for a relation) be read at every one of these points, on this host, by these readers (fxrules.mjs readersOf, v0.1.3)? */
 export function familyReads(F, points, { host = "effect", role = "", readers = [] } = {}) {
   if (Array.isArray(F.points) && !F.points.length) return false;   // stage 7: no reader yet
   const subs = F.type === "relation" ? [F.subject, role || (F.only ?? [])[0]] : [F.subject];
@@ -370,7 +370,7 @@ export const familyOf = k => REGISTRY.get(k) ?? null;
 export const slotTitle = s => SLOTS.find(x => x[0] === s)?.[1] ?? s;
 
 /* ------------------------------------------------------------------ the Ends and an area's rows as listings (v0.0.753) */
-export { ENDS_LIST, ZONE_ENDS_LIST, ENDS_WHEN } from "./fxrules.mjs";   // v0.1.FX (M7): the check reads them too
+export { ENDS_LIST, ZONE_ENDS_LIST, ENDS_WHEN } from "./fxrules.mjs";   // v0.1.3 (M7): the check reads them too
 /** Where a `when` is held: "" the opened rule; "ends.theyUseAction" an ending; "inside.2" / "zone.inside.2" an area's row. Its points and host. */
 export function whereReads(ws, host = "effect") {
   if (!ws) return null;

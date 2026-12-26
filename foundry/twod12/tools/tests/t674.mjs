@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t674 (build the packs first)
-// v0.1.FX (the Effects review, R21): at the end of a turn the Effects with "regain less, ends once it took its AP" end (combat.mjs regainAtTurnEnd):
+// v0.1.3 (the Effects review, R21): at the end of a turn the Effects with "regain less, ends once it took its AP" end (combat.mjs regainAtTurnEnd):
 // only the ones that took AP this turn. A homebrew "regain 1 less while Bloodied" on a healthy creature that is also Slowed took nothing and was
 // deleted with the Slowed. Two Slowed from two creatures (one counts, the other is covered) still both end.
 import { homebrew } from "./_homebrew.mjs";

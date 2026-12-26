@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t717
-// v0.1.FX (the Effects review, C13, C14, H5, R18): the damage a rule adds to a roll. Its own rules and "rolls against them" read the same things: the
+// v0.1.3 (the Effects review, C13, C14, H5, R18): the damage a rule adds to a roll. Its own rules and "rolls against them" read the same things: the
 // targets, the Tier, the AP, the Critical, the names in the dice, [D], once a round, the next one only. Homebrew Actions used in the roll window, and
 // their damage rolled. Before: "against its origin" and "of 2 AP or more" never held, "(@value)d4" went to the roller as written, and every Roll got
 // what "the next Roll against them" adds.

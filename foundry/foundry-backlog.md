@@ -2,14 +2,14 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.1.FX**. Tests: `node tools/tests/run.mjs` (TESTCOUNT tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.1.3**. Tests: `node tools/tests/run.mjs` (693 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
-## THE EFFECTS REVIEW (Lucas, 2026-12-26; v0.1.FX, `pack-effects-review`; not tried in Foundry)
+## THE EFFECTS REVIEW (Lucas, 2026-12-26; v0.1.3, `pack-effects-review`; not tried in Foundry)
 
-- [x] **(v0.1.FX)** **Four agents read the Effects code; two Fable reviewers checked each finding and each change.** What was built: the changelog. The answer on merging, the questions and the known gaps: `foundry/effects-review.md`.
-- [x] **(v0.1.FX)** **The rule check knows what each reader can know:** `fxrules.mjs readersOf`, `readersAt`; t738 tries every fact on every reader.
+- [x] **(v0.1.3)** **Four agents read the Effects code; two Fable reviewers checked each finding and each change.** What was built: the changelog. The answer on merging, the questions and the known gaps: `foundry/effects-review.md`.
+- [x] **(v0.1.3)** **The rule check knows what each reader can know:** `fxrules.mjs readersOf`, `readersAt`; t738 tries every fact on every reader.
 - [ ] **The questions in `effects-review.md`:** each waits for Lucas. Then the proposals there, in their order.
 - [ ] **The guide for homebrew:** start from `foundry/effects-recipes.md` (29 recipes; t751 plays each).
 
@@ -74,7 +74,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 - [ ] **Fixed places:** set when Initiative is rolled, as many for each group as the largest has (a squad counts as one). Today `combat.mjs setupTurns` runs `zipper` on who is left each time, so deleting a dead creature from the tracker lets its side send the next one.
 - [ ] **Swap with an empty place:** `performSwap` trades two creatures' Initiative values, so it has nothing to trade with an empty place. `swapCandidates` offers allies only; the strip's Swap needs the empty places to click. The next creature's turn then starts.
-- [x] **(v0.1.FX: `effects.mjs durationStep`; t698)** **Durations count down on an empty place too** (a round's effect applied in the slot of a creature now dead or swapped away). With Foundry's Skip Defeated off, a Defeated creature's place counts one turn early.
+- [x] **(v0.1.3: `effects.mjs durationStep`; t698)** **Durations count down on an empty place too** (a round's effect applied in the slot of a creature now dead or swapped away). With Foundry's Skip Defeated off, a Defeated creature's place counts one turn early.
 
 ## FOUND BY THE RULER AUDIT (2026-12-23; nothing built; each with its lines in `book/research/raw/2026-12-23-audit-foundry-math.md`)
 
@@ -488,7 +488,7 @@ The order Lucas approved ("plan step 1 with fable, then start with opus"): step 
 - [x] **(v0.0.736: `ends.action.after`, `bonus.mjs endArmed`; t491; Lucas: "Yes")** Never the Same Way Twice ended by hand: now the first Action arms it and it ends when Kaela starts another Action or her turn ends.
 - [x] **(v0.0.736: moments `wouldForcedMove` (move.mjs pushOne) and `wouldSave` (the Save card); `momentTarget: "group"`, the range word `reach`; t492)** Rooted Line and Unbound Mind are offered as Reactions.
 - [ ] **Left open by v0.0.736:** a Save rolled from the character sheet offers no Interrupt and doesn't end a Save-ending Effect; after Rooted Line, the user's targets stay on the group; the Advance's end of an armed Effect is not awaited before the move's Reactions (to check in Foundry).
-- [x] **(found done in the Effects review, v0.1.FX: `fxsheet.mjs` senses, givesSense: the Name and the Range)** **No editor control for `sense.grant`** (Stone-Sense's Tremorsense): data only.
+- [x] **(found done in the Effects review, v0.1.3: `fxsheet.mjs` senses, givesSense: the Name and the Range)** **No editor control for `sense.grant`** (Stone-Sense's Tremorsense): data only.
 - [x] **(v0.0.737: spendTiers read, `originFromUser` in EffectData, `maxDelta` / `spendPer` / `moment.formula` marked dead and hidden in the editor, the moment pane offers only handled pairs; v0.0.740: `turnMove` read by every kind, `stayedThisTurn` opens)** Still wrong (the audit): the options with no reader.
 - [x] **(v0.0.743: the book's default removed; Lucas: "Quickened will always have a duration, so this rule isn't right")** Quickened's `endAfterSpend` for `turnStart` needs no reader: a card always gives Quickened a duration.
 - [x] **(v0.0.744: one Burning Ground Effect, its Difficult Terrain row with `when: ["context:ap:3"]` (an inside row's `when`, `insideFor`); an Action's area passes its Version's AP to the Zone's context; the (3 AP) Effect removed; t500; Lucas: "Merge")** should Burning Ground (3 AP) fold into Burning Ground (one Effect whose Difficult Terrain turns on from the 3 AP cast)?

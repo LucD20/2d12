@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t701 (build the packs first)
-// v0.1.FX (Effects review R28): "End it (1 AP)" on a Zone: the Zone goes first, the AP after. A player who may not delete a Region asks the GM's client
+// v0.1.3 (Effects review R28): "End it (1 AP)" on a Zone: the Zone goes first, the AP after. A player who may not delete a Region asks the GM's client
 // (the socket message deleteRegion). Before, the AP was spent first, and a refused delete left the player with neither. Whether Foundry lets a player
 // delete a Region can't be tried here: both answers are.
 import { lab } from "./fxlab.mjs";

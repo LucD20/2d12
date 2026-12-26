@@ -105,7 +105,7 @@ const ignMatchesRule = (r, rule) => {
 const listOfTargets = t => (Array.isArray(t) ? t : [t]).filter(Boolean);
 /** The facts an "ignore" rule is read over: the roll's set (rollsource.mjs rollTraits, or the Action's traits) and whom it is against. */
 const ignoreFacts = (actor, traits, target, opts = {}) => rollFacts(actor, traits, { ...opts, targets: listOfTargets(target).map(t => t.uuid).filter(Boolean) });
-/** A rule's roll and target terms over the roll's facts. v0.1.FX (R10, C6): target: the creature the roll is against, or several (what is ignored is one Bane
+/** A rule's roll and target terms over the roll's facts. v0.1.3 (R10, C6): target: the creature the roll is against, or several (what is ignored is one Bane
  *  of the roll they share, so the rule must hold for each); none: a term about the target closes the rule. */
 export const ignoreHolds = (r, e, facts, target = null) => { const ts = listOfTargets(target); return (ts.length ? ts : [null]).every(t => ruleHolds(r, t ? forTarget(facts, t) : facts, e, ["roll", "target"])); };
 
@@ -210,7 +210,7 @@ export async function rallyBonusFor(actor) {
   return best;
 }
 
-/* ------------------------------------------------------------------ v0.1.FX (the Effects review, R31): "at a moment, do this" */
+/* ------------------------------------------------------------------ v0.1.3 (the Effects review, R31): "at a moment, do this" */
 /**
  * THE CONTRACT of a moment's reader: the function that runs a creature's rules when something happens (an `atMoment` rule, or a `grants` rule with a
  * moment). It has these parts, and does the rest itself (the chat line, the flag its stamps are kept in):
@@ -451,7 +451,7 @@ export async function applyAfterActionDamage(actor, item, ap = 0, { released = f
   return n;
 }
 
-export { endsWithEncounter } from "./rulequery.mjs";   // v0.1.FX: one answer (this file had its own, which never read "stays after the encounter")
+export { endsWithEncounter } from "./rulequery.mjs";   // v0.1.3: one answer (this file had its own, which never read "stays after the encounter")
 /* ------------------------------------------------------------------ v0.0.207: Chat message */
 const MSG_MOMENT = { encounter: "encounterStart", enc: "encounterStart", turn: "turnStart", markDown: "stateChange" };
 // v0.0.771 (stage 7b): "the creature it marked goes Down" is the stateChange moment with a mark term (fxrules.mjs momentTerms)

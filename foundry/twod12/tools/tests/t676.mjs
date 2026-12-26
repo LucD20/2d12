@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t676 (build the packs first)
-// v0.1.FX (the Effects review, C5, R19, M9): a rule that blocks Actions, used. With no Action named it stops every one, and its sentence says so (it
+// v0.1.3 (the Effects review, C5, R19, M9): a rule that blocks Actions, used. With no Action named it stops every one, and its sentence says so (it
 // said "Does nothing yet"); by the AP it is asked again once the Version is chosen; one about Reactions stops only the Reactions it names, and only
 // warns (v0.0.460), while a block that isn't about Reactions still refuses.
 import { homebrew } from "./_homebrew.mjs";

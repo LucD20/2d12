@@ -63,7 +63,7 @@ function tokenize(src) {
     if (id) {
       const name = id[0].toLowerCase();
       i += id[0].length;
-      if (name === "has" && src.slice(i).trimStart().startsWith("(")) {   // has(Battering Charge): the name is plain text up to its ")" (v0.1.FX: has(Weapon Infusion (Thrown)) too)
+      if (name === "has" && src.slice(i).trimStart().startsWith("(")) {   // has(Battering Charge): the name is plain text up to its ")" (v0.1.3: has(Weapon Infusion (Thrown)) too)
         const open = src.indexOf("(", i), close = closing(src, open);
         if (close < 0) throw new Error("has( ) is not closed");
         out.push({ t: "has", name: src.slice(open + 1, close).trim() }); i = close + 1; continue;
@@ -173,7 +173,7 @@ export function diceText(text, scope = {}, { marks = false, missing = "zero" } =
   return { ok: true, value: out.replace(/\s+/g, " "), error: "" };
 }
 
-/* ------------------------------------------------------------------ is it written right? (v0.1.FX: C3, H12; fxrules.mjs ruleIssues, facts.mjs termIssues) */
+/* ------------------------------------------------------------------ is it written right? (v0.1.3: C3, H12; fxrules.mjs ruleIssues, facts.mjs termIssues) */
 const ANY = Object.fromEntries(NAME_KEYS.map((k, i) => [k, 3 + i])), ANY_SCOPE = { self: ANY, origin: ANY, target: ANY, value: 2, cause: { tier: 2, ap: 2 }, has: () => true };
 /** The names an area's row reads (areafx.mjs: heals, Guard, a Hazard's damage): of who made it and of who is inside, nothing else. */
 export const AREA_NAMES = { origin: ANY, target: ANY };
@@ -194,7 +194,7 @@ export function diceIssue(text, marks = [], names = ANY_SCOPE) {
   return r.ok ? formulaIssue(r.value.replace(/(?:\d+|(\)))?\s*d\s*\d+!?/gi, (m, p) => (p ? ")" : "2")), names) : r.error;
 }
 
-/* ------------------------------------------------------------------ a formula in words (v0.1.FX: moved from fxrules.mjs) */
+/* ------------------------------------------------------------------ a formula in words (v0.1.3: moved from fxrules.mjs) */
 const REF_NAMES = { pow: "Power Modifier", wpn: "Arms Modifier", sig: "Signature Modifier", body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct", stage: "Stage" };
 const refWord = k => REF_NAMES[k] ?? (REFERENCES[k] ? REFERENCES[k].label.replace(/\s*\(.*\)\s*$/, "") : k);
 const CAUSE_WORDS = { tier: "Tier", ap: "AP spent" };
@@ -202,5 +202,5 @@ const CAUSE_WORDS = { tier: "Tier", ap: "AP spent" };
 export const formulaWords = t => String(t ?? "").replace(/@(origin|target)\.(\w+)/g, (m, w, k) => `the ${w}'s ${refWord(k)}`).replace(/@self\.(\w+)/g, (m, k) => `its ${refWord(k)}`)
   .replace(/@value\b/g, "the value").replace(/@cause\.(\w+)/g, (m, k) => `the ${CAUSE_WORDS[k] ?? k}`).replace(/\*/g, "×").replace(/\//g, "÷");
 const BARE_RE = new RegExp(`(?<![.@\\w])(${NAME_KEYS.join("|")})\\b`, "g");
-/** v0.1.FX (H13): the number a term compares with, in words: 3 as it is, "body + 1" as "their Body + 1" (a bare name is the bearer's). */
+/** v0.1.3 (H13): the number a term compares with, in words: 3 as it is, "body + 1" as "their Body + 1" (a bare name is the bearer's). */
 export const numberWords = n => (typeof n === "number" ? n : formulaWords(String(n ?? "").replace(BARE_RE, (m, k) => `their ${refWord(k)}`)));

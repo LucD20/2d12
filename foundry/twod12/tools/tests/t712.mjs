@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t712
-// v0.1.FX (the Effects review, C4, H10): an "after they use an Action" rule knows the whole use: the Version's AP, the Frequency, a Reaction or not,
+// v0.1.3 (the Effects review, C4, H10): an "after they use an Action" rule knows the whole use: the Version's AP, the Frequency, a Reaction or not,
 // the weapon. Those terms passed the check and never held ("after an Action with a Light weapon"), and so did their `not` ("after an Action that isn't
 // a Reaction"). Two homebrew Actions used in the roll window, and one rule for each term and for its `not`, with an Effect of its own.
 import { check, done } from "./checklist/_kit.mjs";

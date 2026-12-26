@@ -32,7 +32,7 @@ export function actionTags(item) {
  * opts.baseOnly: only the creature's base (Features and always-on passives), for the sheet's green and red. opts.user: who rolls, opts.item: the Action, when known.
  */
 export const defenseBonus = (actor, kind, tags, opts = {}) => ruleParts(actor, d => d === kind || d === "every", tags, opts);
-/** The `stats` rules of the Defenses `counts` accepts, as sumParts gives them (v0.1.FX: one loop for a Defense and Steadiness). */
+/** The `stats` rules of the Defenses `counts` accepts, as sumParts gives them (v0.1.3: one loop for a Defense and Steadiness). */
 function ruleParts(actor, counts, tags, opts) {
   const found = [];
   let f = null;
@@ -58,7 +58,7 @@ function sumParts(found) {
 /**
  * A creature's Steadiness (v0.0.174): its own (folk, NPC) plus `stats` rules (defense steadiness), summed as a Defense (v0.0.778).
  * Bloodied lowers it by 1. v0.0.885 (Lucas, Ash Cult playtest: Stonebind Grit's −2 did nothing on a Steadiness 1 creature; book, Chapter 3, Below 0):
- * any penalty can take it below 0, not only Bloodied's. opts.user (v0.1.FX): who moves it, when known. Returns { base, total, parts }.
+ * any penalty can take it below 0, not only Bloodied's. opts.user (v0.1.3): who moves it, when known. Returns { base, total, parts }.
  */
 export function steadinessOf(actor, opts = {}) {
   const base = Number(actor?.system?.steadiness) || 0;
@@ -92,7 +92,7 @@ export function defenseOf(item, src = null, rolledAttr = "") {
 
 const sign = n => `${n >= 0 ? "+" : "\u2212"} ${Math.abs(n)}`;
 
-/** DC for an action against a target actor: { dc, vs, defense, note }. user (v0.1.FX): the actor who rolls, for a Defense that asks about them. */
+/** DC for an action against a target actor: { dc, vs, defense, note }. user (v0.1.3): the actor who rolls, for a Defense that asks about them. */
 export function computeDC(item, targetActor, rolledAttr = "", src = null, user = null) {
   const base = TWOD12.baseDC, def = defenseOf(item, src, rolledAttr);
   if (!def) return { dc: base, vs: "", defense: "", note: "" };

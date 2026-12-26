@@ -59,7 +59,7 @@ export function rollStripSources(actor, item) {
   const w = item.system?.traits?.has?.("weapon") ? actor.items?.get?.(item.getFlag?.("twod12", "weaponId")) ?? mainHandFirst(actor.itemTypes?.weapon ?? [], heldFirst(weaponsFor(actor, item)))[0] ?? null : null;
   const traits = new Set([...traitsFor(actor, item), ...weaponMarks(w)]), src = rollSourceFor(actor, item);
   const safe = (f, d) => { try { return f(); } catch (e) { console.warn("twod12 | Your roll", e); return d; } };
-  const vs = item.system?.versions ?? [], ap = vs.length === 1 ? vs[0].ap : null;   // v0.1.FX: one line for the card: with several Versions no AP is known
+  const vs = item.system?.versions ?? [], ap = vs.length === 1 ? vs[0].ap : null;   // v0.1.3: one line for the card: with several Versions no AP is known
   const bonuses = [];
   for (const t of [1, 2, 3]) bonuses.push(...safe(() => collectBonuses(actor, traits, t, { target: null, mod: src.mod, ap }), []));
   return {

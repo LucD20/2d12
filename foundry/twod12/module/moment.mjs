@@ -1394,7 +1394,7 @@ export const protectionOf = actor => { const s = actor?.system ?? {}; return (Nu
 export const damageSource = (from, shared = false) => ({ traits: [...new Set([...(from?.traits ?? []), ...(from?.strike ? ["strike"] : [])])], direct: !!from && !shared && from.direct !== false, tier: Number(from?.tier) || 0 });
 /** Pure (v0.0.771): the pools a damage takes (B Vigor, M Resolve). */
 export const poolsOf = a => [...(a.B.l + a.B.n > 0 ? ["B"] : []), ...(a.M.l + a.M.n > 0 ? ["M"] : [])];
-/** Pure (v0.1.FX, C8): the damage types a damage deals, its Resistances counted ("Fi"; a.subs: chatcards.mjs afterResist), or null: it doesn't say them. */
+/** Pure (v0.1.3, C8): the damage types a damage deals, its Resistances counted ("Fi"; a.subs: chatcards.mjs afterResist), or null: it doesn't say them. */
 export const subtypesOf = a => (a?.subs ? [...new Set(["B", "M"].flatMap(p => Object.entries(a.subs[p] ?? {}).filter(([k, n]) => k && Number(n) > 0).map(([k]) => k)))] : null);
 /**
  * The damage is about to land (applyToActor): the Interrupts of the moment damage (stage 7b), held until answered. Q1 (Lucas, 2026-12-14): only when

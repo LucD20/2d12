@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t679 (build the packs first)
-// v0.1.FX (the Effects review, R10, C6): what a creature's Rolls ignore (Cover, the Range and Engaged Banes, a Condition) and "flanks with any ally" ask
+// v0.1.3 (the Effects review, R10, C6): what a creature's Rolls ignore (Cover, the Range and Engaged Banes, a Condition) and "flanks with any ally" ask
 // their terms about the target too, and about the Action's name, Path and weapon. Before, "Their Rolls ignore Low cover, against a Bloodied target" ignored
 // it against every target, and Gang Up with a term flanked always. The roll window of real uses: its Banes, each rule on a homebrew Feature.
 import { homebrew } from "./_homebrew.mjs";

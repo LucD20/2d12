@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t670 (build the packs first)
-// v0.1.FX (the Effects review, C1): a `stats` rule gated by the fact its own reader answers ("+1 Speed while it wears no armor") called itself until it
+// v0.1.3 (the Effects review, C1): a `stats` rule gated by the fact its own reader answers ("+1 Speed while it wears no armor") called itself until it
 // threw, on every creature with no armor: the Effect couldn't even be applied. Homebrew only: no shipped card has the shape. Two parts: what the
 // three cases answer, and every rule the check accepts with a now term, on one creature and on two under each other's.
 import { homebrew } from "./_homebrew.mjs";

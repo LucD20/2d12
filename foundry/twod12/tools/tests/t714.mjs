@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t714
-// v0.1.FX (the Effects review, R18, M6, H14): "once an encounter" after an Action. The editor offers it beside "once a turn" and the sentence left it
+// v0.1.3 (the Effects review, R18, M6, H14): "once an encounter" after an Action. The editor offers it beside "once a turn" and the sentence left it
 // out; the reader asked "turn" only, so the rule ran after every Action. Where nothing keeps a "once", the editor doesn't offer it and the check says so.
 import { check, done } from "./checklist/_kit.mjs";
 import { homebrew } from "./_homebrew.mjs";

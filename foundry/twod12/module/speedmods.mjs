@@ -12,7 +12,7 @@ export function evalSpeed(formula, speed, scope = {}) {
   return r.ok && Number.isFinite(Number(r.value)) ? r.value : null;   // v0.0.879: an origin that isn't there reads nothing (no cap)
 }
 /**
- * v0.1.FX (the Effects review): the names a Speed rule's formula reads, those of every other number (rulequery.mjs formulaScope: the bearer's, @origin.,
+ * v0.1.3 (the Effects review): the names a Speed rule's formula reads, those of every other number (rulequery.mjs formulaScope: the bearer's, @origin.,
  * @value, @cause., has( )), its own Speed being the one worked out here. v0.0.879 (E10, Borrowed Pace): an origin that isn't there reads nothing.
  */
 function scopeOf(actor, e, amount, speed) {
@@ -30,7 +30,7 @@ const forUse = (r, e, event) => !hasTerms(r, ["roll", "target"]) || (!!event && 
 
 const hasMin = m => m !== "" && m !== undefined && m !== null;
 /**
- * The Speed rules of a creature read once (v0.1.FX: the number and its breakdown were two readings that disagreed): { speed, parts: [{ name, delta, set }] };
+ * The Speed rules of a creature read once (v0.1.3: the number and its breakdown were two readings that disagreed): { speed, parts: [{ name, delta, set }] };
  * the parts add up to the Speed (a `set` is a halving or a cap: the lower of the two counts). The book, Chapter 3, Changes to your Speed: increases
  * first; then the lower of the Speed with its reductions (Exhausted, Strained: opts.minus) and the Speed halved (overrides): they don't stack
  * (v0.0.631); never below 0 (rounded up). opts.strained: 1 of opts.minus is Strained's (the part's name).
@@ -54,7 +54,7 @@ function readSpeed(actor, base, opts = {}) {
     else if (d > 0) up += d; else downs.push({ v: d, min: r.minimum });
   }
   // v0.0.778 (book, Chapter 2, Stacking): bonuses and penalties add up, a name to 2, the whole to 4, an Item's outside the 4 (bonusTotal: one total,
-  // v0.1.FX). v0.0.781 (book, Chapter 3: "Add every increase to your Speed first"): the total is split, its bonuses before the halving and its
+  // v0.1.3). v0.0.781 (book, Chapter 3: "Add every increase to your Speed first"): the total is split, its bonuses before the halving and its
   // penalties with the reductions (Durgan, Speed 6, +2 and Bulky, Hindered: 8 halved is 4, not 7 halved); a limit takes from the side it cuts
   const all = bonusTotal(bon), side = f => bonusTotal(bon.filter(f), Infinity).total;
   const pos = Math.min(all.total - side(b => b.n < 0), side(b => b.n > 0));

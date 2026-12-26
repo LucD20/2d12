@@ -94,7 +94,7 @@ console.log("the released dice (3 stacks at Escalation 3):", JSON.stringify(B.re
 console.log("Heartfire's heat dice: Tier 1", B.heatDice(2, 1).length, "| Tier 2", B.heatDice(2, 2, "Fi")[0].dice, B.heatDice(2, 2, "Fi")[0].subtype, "| none held", B.heatDice(0, 3).length, "| the subtype is the Tier's own:", B.tierSubtype(doc("action", "Heartfire").system.versions[0].t2), JSON.stringify(B.tierSubtype([])));
 
 console.log("--- Unburnt (Immunity to your own [Fire, Spell] damage)");
-const { spellMarks } = await import(ROOTURL + "module/rollsource.mjs"), FIRE = spellMarks("Fire 1 • Evocation 1");   // v0.1.FX: what a card keeps: its traits and these marks (t677 casts them)
+const { spellMarks } = await import(ROOTURL + "module/rollsource.mjs"), FIRE = spellMarks("Fire 1 • Evocation 1");   // v0.1.3: what a card keeps: its traits and these marks (t677 casts them)
 const imm = src => CCD.dmgModsOf(kaela, src).immune.join(",") || "none";
 console.log("own Fire spell:", imm({ originUuid: kaela.uuid, traits: [...FS, ...FIRE] }), "| another's Fire spell:", imm({ originUuid: "Actor.Orc", traits: [...FS, ...FIRE] }), "| own weapon:", imm({ originUuid: kaela.uuid, traits: ["arms", "weapon"] }), "| no damage in hand (the sheet's lines):", imm(null), "| without the Feature:", CCD.dmgModsOf(durgan, { originUuid: durgan.uuid, traits: [...FS, ...FIRE] }).immune.length);
 const comps = [{ pool: "B", sub: "Fi", total: 7 }];

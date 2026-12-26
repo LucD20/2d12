@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t750 (build the packs first)
-// v0.1.FX (the Effects review, Reviewer A on C16): an Aura or a Zone whose row reads what its own Effect changes ("while its origin has no Fire
+// v0.1.3 (the Effects review, Reviewer A on C16): an Aura or a Zone whose row reads what its own Effect changes ("while its origin has no Fire
 // Resistance", giving its origin Fire Resistance). Each refresh would give it, then take it, for ever: a document made and deleted every 250 ms. The
 // third give of one Effect to one creature within 3 seconds, with nothing moved, is left off and the GM is told once (util.mjs givesInTurn).
 import { lab } from "./fxlab.mjs";

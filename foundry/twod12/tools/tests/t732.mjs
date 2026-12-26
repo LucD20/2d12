@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t732 (build the packs first)
-// v0.1.FX (Effects review C3, H12, H13): the check reads the values. It read a rule's keys and conditions only, so "stat": "sped" passed and gave
+// v0.1.3 (Effects review C3, H12, H13): the check reads the values. It read a rule's keys and conditions only, so "stat": "sped" passed and gave
 // "+1 to every Defense", { "boon": 1 } gave nothing, "@origin.powr" counted 0, with no word. (1) Each wrong value is one issue, with its reason. (2) The
 // same for Ends, "if it's applied again" and a Zone. (3) No false alarm: every shipped item (the packs and book/cards) and 20,000 rules written right.
 import fs from "node:fs";

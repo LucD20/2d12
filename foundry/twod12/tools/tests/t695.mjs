@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t695 (build the packs first)
-// v0.1.FX (Effects review C15): a Resistance, Weakness or Immunity can ask who deals the damage ("Resist 5 Fire from undead"), the Tier it came on and
+// v0.1.3 (Effects review C15): a Resistance, Weakness or Immunity can ask who deals the damage ("Resist 5 Fire from undead"), the Tier it came on and
 // the pool it goes to. Before, another creature was only its uuid there, and a term about it never held, nor its "not".
 import { lab } from "./fxlab.mjs";
 const { K, RQ, rule, item, put, say, done } = await lab();

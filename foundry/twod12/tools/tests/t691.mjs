@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t691 (build the packs first)
-// v0.1.FX (Effects review C11, R13, R34): Speed is worked out once, for the number and for its breakdown (the parts add up to it), and a Speed rule's
+// v0.1.3 (Effects review C11, R13, R34): Speed is worked out once, for the number and for its breakdown (the parts add up to it), and a Speed rule's
 // formula reads the names every other number reads. The book, Chapter 2, Stacking: "**At most 4 on one value.** After the name limits, bonuses and
 // penalties to a Defense, your Speed or your Steadiness change it by at most 4 either way"; "Item bonuses add up to +2 on one value, as any name
 // does, and don't count in the 4." Chapter 3, Changes to your Speed: "Add every increase to your Speed first."

@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t675 (build the packs first)
-// v0.1.FX (the Effects review, C4, C5, R9, R19, R33): one builder of an Action's facts (rulequery.mjs useFactsOf). The registry (facts.mjs REGISTRY)
+// v0.1.3 (the Effects review, C4, C5, R9, R19, R33): one builder of an Action's facts (rulequery.mjs useFactsOf). The registry (facts.mjs REGISTRY)
 // says at which reading points a fact about the Action or its weapon can be asked; this test asks each of them through every real reader of a use:
 // where the term holds, where it fails, and its `not`. A fact a reader can't know closes both. Before, each reader built its own set, and forgot some
 // ("your Fire spells cost 1 AP" never held; "Actions that aren't Reactions cost 0 AP" made every Reaction free).

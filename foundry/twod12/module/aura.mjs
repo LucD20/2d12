@@ -13,7 +13,7 @@ import { addOnTop, Z } from "./mapmark.mjs";
 const F = "twod12";
 
 /** Pure: which creatures are inside which Auras. sources: [{ key, token, aura: { size, who, self } }]; dist(a, b): squares (adjacent: 1); side(t): the disposition;
- *  fits(source, t): the row's terms about the creature (v0.1.FX; none: only who is inside, on a side the row reaches). Returns Map(token id -> Map(key -> source)). */
+ *  fits(source, t): the row's terms about the creature (v0.1.3; none: only who is inside, on a side the row reaches). Returns Map(token id -> Map(key -> source)). */
 export function auraPlan(sources, tokens, dist, side, fits = null) {
   const want = new Map();
   for (const src of sources) {
@@ -83,7 +83,7 @@ export async function refreshAuras() {
     const tokens = (canvas.tokens?.placeables ?? []).filter(t => t.actor && !t.actor.statuses?.has?.("dead") && !t.combatant?.isDefeated);
     for (const [id, dest] of landing) { const d = canvas.scene.tokens?.get?.(id); if (!d || (d.x === dest.x && d.y === dest.y)) landing.delete(id); }
     const at = t => atLanding(t, landing.get(t.id));
-    // v0.1.FX (the Effects review): given by want (the row's terms about the creature too), taken away by inside: zone.mjs refreshZones says why
+    // v0.1.3 (the Effects review): given by want (the row's terms about the creature too), taken away by inside: zone.mjs refreshZones says why
     // the sources with an Effect only: one that is drawn (its row is off now: givesFor) keeps nothing on a creature
     const srcs = sourcesOf(tokens).filter(s => s.aura.fxUuid), dist = (a, b) => (sameLevel(a, b) ? tokenDistance(at(a), at(b)) : Infinity), side = t => Number(t.document?.disposition ?? 0);
     const inside = auraPlan(srcs, tokens, dist, side), want = auraPlan(srcs, tokens, dist, side, (src, t) => areaTargetFits(src.aura.when, t.actor, src.aura.cause ?? null, src.token.actor.uuid));
@@ -103,7 +103,7 @@ export async function refreshAuras() {
         if (have.some(e => e.getFlag(F, "auraFrom") === key)) continue;
         const item = await itemOf(src.aura.fxUuid);
         if (item && givesInTurn(actor.uuid, key, item.name, [t, src.token].map(x => `${x.document?.x},${x.document?.y}`).join("|"))) continue;
-        if (item) await createEffect(actor, item, { ...originInfo(src.token.actor.uuid), ...(src.aura.cause ? { cause: src.aura.cause } : {}) }, null, { auraFrom: key });   // v0.1.FX: with what gave the Aura, as a Zone's
+        if (item) await createEffect(actor, item, { ...originInfo(src.token.actor.uuid), ...(src.aura.cause ? { cause: src.aura.cause } : {}) }, null, { auraFrom: key });   // v0.1.3: with what gave the Aura, as a Zone's
       }
     }
   } catch (e) { console.warn("twod12 | auras", e); }

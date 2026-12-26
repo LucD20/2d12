@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t731
-// v0.1.FX (Effects review R24, C18, H16): Empowered is a switch. The book (Chapter 8, Empowered) gives one 1d6! on the first damage of a turn, with no
+// v0.1.3 (Effects review R24, C18, H16): Empowered is a switch. The book (Chapter 8, Empowered) gives one 1d6! on the first damage of a turn, with no
 // value; the editor offered 1 to 5 and the sentence said "Empowered 3", while the roll read 1 whatever was written.
 import { homebrew } from "./_homebrew.mjs";
 const H = await homebrew(), { K, R, E } = H, X = await K.mod("fxlines"), V = await K.mod("fxsheet");

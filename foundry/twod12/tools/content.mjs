@@ -1141,7 +1141,7 @@ for (const d of docs) if (d.type === "feature" && (/escalation/i.test(d.system.c
   const ruled = list => (list ?? []).map((r, i) => FX.sparseRule({ ...r, id: r.id || `r${i + 1}` }));   // an id for each (the editor's selection, spent and once-a keys)
   const withRules = d => {
     if (!["effect", "feature", "talent"].includes(d.type) && !(d.type === "action" && d.system?.rules?.length)) {   // v0.0.360: an Action that holds rules
-      if (d.system?.rules?.length) d.system.rules = ruled(d.system.rules);   // v0.1.FX (H9): armor, weapons, gear and Folk too: a rule with no id couldn't be opened or removed on its sheet
+      if (d.system?.rules?.length) d.system.rules = ruled(d.system.rules);   // v0.1.3 (H9): armor, weapons, gear and Folk too: a rule with no id couldn't be opened or removed on its sheet
       return;
     }
     const sys = (d.system ??= {});

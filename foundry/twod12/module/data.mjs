@@ -165,7 +165,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
 }
 
 /**
- * The Speed after the creature's effects (v0.1.FX: last, since a Speed rule's formula can read the Modifiers), and the reductions it counts.
+ * The Speed after the creature's effects (v0.1.3: last, since a Speed rule's formula can read the Modifiers), and the reductions it counts.
  * the core rework batch 2 (book, Chapter 4, Bloodied): Speed −2 (minimum 1, with Exhausted's, before halving); Steadiness −1 (it can go below 0: defense.mjs steadinessOf)
  * v0.0.535 (Lucas, 2026-11-27): the Speed −2 moved from Bloodied to Strained (minimum 1); Bloodied keeps its Steadiness −1 and opens its space (roundrules.mjs creatureWay)
  * v0.0.886 (Lucas, 2026-12-19: "lets just change the strained to -1"): Speed −1

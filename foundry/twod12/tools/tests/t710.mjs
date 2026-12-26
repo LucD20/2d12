@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t710
-// v0.1.FX (the Effects review, batch 3): every shipped rule at a moment, played through the path a use of it takes (its hook, the roll window, the
+// v0.1.3 (the Effects review, batch 3): every shipped rule at a moment, played through the path a use of it takes (its hook, the roll window, the
 // damage card's Apply), so the moments' readers can change and these answers can't.
 import { check, done } from "./checklist/_kit.mjs";
 import { homebrew } from "./_homebrew.mjs";

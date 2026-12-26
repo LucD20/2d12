@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t718
-// v0.1.FX (the Effects review, C13, C14): one Action against several creatures. An extra damage (or a lower one) that a rule gives for one of them is
+// v0.1.3 (the Effects review, C13, C14): one Action against several creatures. An extra damage (or a lower one) that a rule gives for one of them is
 // dealt to that one alone. Before: the damage was rolled once a Tier with what the first creature of the Tier had, so it went to every creature on
 // it, or to none, while the damage window showed each its own.
 import { check, done } from "./checklist/_kit.mjs";

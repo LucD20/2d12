@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t721
-// v0.1.FX (the Effects review; Reviewer B found it): "with a [Thrown] weapon" (weapon:property) in a roll's rule. The check takes any property, but the
+// v0.1.3 (the Effects review; Reviewer B found it): "with a [Thrown] weapon" (weapon:property) in a roll's rule. The check takes any property, but the
 // roll's set told only Light and Two-handed, so the others never counted at a roll while they did at a use. The roll now says all its weapon's
 // properties, and none of them is taken for a trait of the Action (a thrown Dirk is a Melee weapon in a [Ranged] Action). Real roll window.
 import { check, done } from "./checklist/_kit.mjs";

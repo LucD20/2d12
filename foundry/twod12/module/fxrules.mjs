@@ -55,7 +55,7 @@ export const CORE_BEHAVIORS = {
 };
 /**
  * v0.0.770 (the Effect redesign, stage 7: one list of moments; stage7-proposal.md section 2). Each moment: its reading point (facts.mjs POINTS),
- * whether a Reaction can be an Interrupt at it (before it), `trigger: false` when none is offered after it (v0.1.FX, H6: moment.mjs opens none), the roles its event names, its label, and its words as an
+ * whether a Reaction can be an Interrupt at it (before it), `trigger: false` when none is offered after it (v0.1.3, H6: moment.mjs opens none), the roles its event names, its label, and its words as an
  * Interrupt ("would …") and as a Trigger. A Reaction's trigger ({ moment, when }), an atMoment rule and a grant's moment use this one list (7b).
  */
 export const MOMENT_LIST = {
@@ -93,7 +93,7 @@ export const HELD_DAMAGE = { halve: "The creature takes half (rounded up)", halv
    since its family's words ("an enemy") don't; a trait of the Action behind it reads "with a [Strike] Action". mode "line" (the listing's line)
    or "said" (the sentence's tail). The words are frozen by t524. */
 const ROLE_N = { user: "the creature", target: "the target" };
-const distW = (op, n, yes = true) => distanceW(op, numberWords(n), yes);   // v0.1.FX: a formula in words ("within their Level in squares")
+const distW = (op, n, yes = true) => distanceW(op, numberWords(n), yes);   // v0.1.3: a formula in words ("within their Level in squares")
 const joinW = (l, w) => (l.length < 2 ? l[0] ?? "" : `${l.slice(0, -1).join(", ")} ${w} ${l.at(-1)}`);
 const leafOf = t => (typeof t === "string" ? { fact: t, op: "", n: null } : isObj(t) ? (k => (k ? { fact: t[k][0], op: k, n: t[k][1] } : null))(["atLeast", "atMost", "equals"].find(k => Array.isArray(t[k]))) : null);
 /** One term of a trigger in words (an `or`, an `and` and a `not` included). */
@@ -165,7 +165,7 @@ export function triggerIssues(tr, { kind = "trigger", host = "action", known = n
   if (!m) return [`"${tr.moment}" isn't a moment`];
   const out = [];
   for (const k of Object.keys(tr)) if (k !== "moment" && k !== "when" && k !== "also") out.push(`"${k}" isn't a key of a trigger`);
-  if (!m.interrupt && m.trigger === false) out.push(`nothing opens "${tr.moment}" for a Reaction or a Feature`);   // v0.1.FX (H6)
+  if (!m.interrupt && m.trigger === false) out.push(`nothing opens "${tr.moment}" for a Reaction or a Feature`);   // v0.1.3 (H6)
   else if (kind === "interrupt" && !m.interrupt) out.push(`an Interrupt can't come before "${tr.moment}" (a Trigger only)`);
   else if (kind !== "interrupt" && m.trigger === false) out.push(`nothing comes after "${tr.moment}": only an Interrupt, before it`);
   if (Array.isArray(tr.when) && !tr.when.length) out.push("an empty when is never stored");
@@ -267,7 +267,7 @@ export function grantedValue(rIn, now = 0, { level = 1 } = {}) {
 }
 
 /* ------------------------------------------------------------------ formulas (v0.0.739: read by formula.mjs, the one resolver) */
-export { formulaWords };   // v0.1.FX: in formula.mjs, so the words of a term (facts.mjs) read it too
+export { formulaWords };   // v0.1.3: in formula.mjs, so the words of a term (facts.mjs) read it too
 /**
  * Check and evaluate a formula. vals: { origin: { pow, ... }, target: { ... }, self?, value?, cause? }. dice: true keeps dice ("1d6 + 3" after the refs
  * are numbers). Returns { ok, value (a number, or the text with numbers when dice), error }. An invalid formula counts as 0. (formula.mjs resolve / diceText)
@@ -365,7 +365,7 @@ const NORMALIZE = {
     if (x.oncePer !== "round") delete x.oncePer;
     flag(x, "nextRollOnly");
     part(x, "boonsAndBanes", bbOf);
-    part(x, "empowered", () => ({ amount: 1 }));   // v0.1.FX (R24; book, Chapter 8, Empowered): a switch, one 1d6! whatever number was written
+    part(x, "empowered", () => ({ amount: 1 }));   // v0.1.3 (R24; book, Chapter 8, Empowered): a switch, one 1d6! whatever number was written
     if (Array.isArray(x.extraDamage)) x.extraDamage = x.extraDamage.map(dmgOf); else delete x.extraDamage;
     // v0.0.864 (Lucas, 2026-12-19, "Build E4 and E6"; E6, Frays of Sleep: "the target's [Strike] Actions deal 1d6 less damage (min 0)"): the damage of
     // the roll is lower by these dice (rolled once, the whole damage at least 0: actions.mjs rollDamage, bonus.mjs collectLessDamage)
@@ -541,7 +541,7 @@ export function normRule(r) {
   return x;
 }
 /**
- * v0.1.FX (H9): a stored list as the readers see it, each rule with an id. One written without (a macro, an imported card) is named by its place:
+ * v0.1.3 (H9): a stored list as the readers see it, each rule with an id. One written without (a macro, an imported card) is named by its place:
  * a new id at every read, and the sheet never found the rule it had just drawn.
  */
 export function normRules(list) {
@@ -790,7 +790,7 @@ function escOf(r, terms, ctx) {
 export function sentence(rIn, ctx = {}) {
   const r = normRule(rIn), w = whenOf(r), fromTerms = saidFromTermsOk(r), s = typeSentence(r, ctx, fromTerms);
   if (!w.length || isEmptyRule(r)) return s;
-  // v0.1.FX (C17): a term its type's words leave out is one whose sentence is the same without it; it is said after the others ("+2 bonus to every
+  // v0.1.3 (C17): a term its type's words leave out is one whose sentence is the same without it; it is said after the others ("+2 bonus to every
   // Speed, not with a [Spell] Action"). Two are said already by what is around them: whose moment it is, and a spell by its Path or School
   const silent = t => (t === "user:is:self" && OWN_MOMENTS.includes(r.moment)) || (ctx.host === "action" && famOf(t) === "action:name") || (t === "action:trait:spell" && w.some(x => /^action:(path|school):/.test(String(x))));
   const left = w.filter((t, i) => !silent(t) && typeSentence({ ...r, when: w.filter((x, j) => j !== i) }, ctx, fromTerms) === s);
@@ -864,11 +864,11 @@ function rollHead(o, { why = false } = {}) {
   return `${why ? "their" : "Their"} Rolls${not}`;
 }
 const sourceW = from => {
-  const no = from.filter(t => t?.not !== undefined), yes = from.filter(t => t?.not === undefined);   // v0.1.FX (C17): a not was an empty chip
+  const no = from.filter(t => t?.not !== undefined), yes = from.filter(t => t?.not === undefined);   // v0.1.3 (C17): a not was an empty chip
   return (yes.length ? ` against ${orJoin(yes.flatMap(listOf).map(t => traitBr([valOf(t)])))} Actions` : "") + (no.length ? ` against Actions that aren't ${orJoin(no.flatMap(t => listOf(t.not)).map(t => traitBr([valOf(t)], true)))}` : "");
 };
 const withsW = (o, nmz) => o.withs.map(t => ` ${factWords(t, false, nmz)}`).join("") + o.other.map(t => ` ${factWords(t, false, nmz)}`).join("");
-/** What an extra damage part gives besides its dice: an Effect, a line (v0.1.FX, H8: with no dice too, where the rule said it did nothing). */
+/** What an extra damage part gives besides its dice: an Effect, a line (v0.1.3, H8: with no dice too, where the rule said it did nothing). */
 const gainsSaid = (r, ctx) => (r.extraDamage ?? []).flatMap(d => [d.effect ? `the target gains ⟦a:${refName(d.effect, ctx, "an Effect")}⟧${tiersT(d.tiers)}` : "", d.text ? `${tiersT(d.tiers).trim() || "on any tier"}: ${d.text}` : ""]).filter(Boolean);
 /** The new payload of a roll rule: "1 Bane (Pressure) times its value", "+[Boons]d4! [R] Psychic damage" (one entry a part). */
 function payloadSaid(r) {
@@ -963,7 +963,7 @@ function blockTerms(r) {
   const pos = g.filter.filter(t => !(t && typeof t === "object" && t.not !== undefined)), ex = g.filter.filter(t => t && typeof t === "object" && t.not !== undefined);
   return { pos, ex, rest: [...g.vs, ...g.from, ...g.minAp, ...g.release, ...g.gate] };
 }
-/** v0.1.FX: what a block stops, from its terms: "[Move] Actions or Evade", "[Melee] Reactions", "Actions of 3 AP or more"; none named: "Actions". */
+/** v0.1.3: what a block stops, from its terms: "[Move] Actions or Evade", "[Melee] Reactions", "Actions of 3 AP or more"; none named: "Actions". */
 function blockedW(pos) {
   const isNum = t => !!t && typeof t === "object" && ["atLeast", "atMost", "equals"].some(k => t[k]);
   const named = saidBlocks(pos.filter(t => t !== "action:reaction" && !isNum(t))).map(blockWords).join(" and "), of = pos.filter(isNum).map(t => ` ${factWords(t)}`).join("");
@@ -983,9 +983,9 @@ function limitsSaid(r, ctx, who) {
   const reactions = r.blocksActions && b.pos.length === 1 && b.pos[0] === "action:reaction" && !b.ex.length;
   if (reactions) parts.push("They can't use Reactions");
   else if (r.cantReactToOrigin) parts.push(`They can't use Reactions triggered by ⟦a:${who}⟧`);
-  // v0.1.FX: with no Action named it blocks every one ("They can't use Actions"; it said "Does nothing yet")
+  // v0.1.3: with no Action named it blocks every one ("They can't use Actions"; it said "Does nothing yet")
   if (r.blocksActions && !reactions) parts.push(`They can't use ${blockedW(b.pos)}${b.ex.length ? `, except ${andJoin(b.ex.flatMap(t => listOf(t.not)).map(x => (x === "action:reaction" ? "Reactions" : blockWords(x))))}` : ""}`);
-  if (r.ignoresDrawbacks?.length) parts.push(drawbacksW(r));   // v0.1.FX (M11): left out beside another part
+  if (r.ignoresDrawbacks?.length) parts.push(drawbacksW(r));   // v0.1.3 (M11): left out beside another part
   if (r.cantWillinglyMove) parts.push("They can't willingly move");
   if (r.movement) parts.push(r.movement.is === "difficultTerrain" ? `Moving ${r.movement.direction === "closerToOrigin" ? "closer to" : "away from"} ⟦a:${who}⟧ is Difficult Terrain for them` : `They can't willingly move ${r.movement.direction === "closerToOrigin" ? "closer to" : "away from"} ⟦a:${who}⟧`);
   if (r.movementMode) parts.push(movementModeW(r.movementMode));
@@ -1096,7 +1096,7 @@ export function whyNotWords(rIn, miss, ctx = {}) {
   if (inList(c.filter) || inList(c.from)) {
     const o = sortTerms(c.filter);
     if (o.withs.some(x => J(x) === J(t))) return `only ${factWords(t, false, nmz)}`;
-    const more = o.other.some(x => J(x) === J(t)) ? ` ${factWords(t, false, nmz)}` : "";   // v0.1.FX: the term that misses, when the head doesn't say it ("only their Rolls of 2 AP or more")
+    const more = o.other.some(x => J(x) === J(t)) ? ` ${factWords(t, false, nmz)}` : "";   // v0.1.3: the term that misses, when the head doesn't say it ("only their Rolls of 2 AP or more")
     return plainText(`only ${rollHead(o, { why: true })}${more}${sourceW(c.from)}`).replace(/^only {2,}/, "only ");
   }
   return whyWords(t, nmz);
@@ -1235,7 +1235,7 @@ export function normRow(row) {
 /** The rows of an Aura or a Zone (a list; anything else: none). */
 export const normInside = list => (Array.isArray(list) ? list : []).map(normRow);
 const sparseRow = row => normRow(row);
-/** v0.1.FX: reads a creature (its uuid) as the facts see it, for a row about its origin ("while its origin is Bloodied"); set by rulequery.mjs (this file reads no creature). */
+/** v0.1.3: reads a creature (its uuid) as the facts see it, for a row about its origin ("while its origin is Bloodied"); set by rulequery.mjs (this file reads no creature). */
 let originView = () => null;
 export const setOriginView = f => { originView = f; };
 /** Does a row's `when` hold for this cause and this origin? (cause, originUuid: insideFor's) */
@@ -1247,7 +1247,7 @@ function rowOn(cause, originUuid) {
 /** The rows as they work now for this cause (what placed the Zone or gave the Aura's Effect: zone.cause, the Effect's cause) and this origin (who placed
  *  the Zone; the creature the Aura belongs to): a row whose `when` doesn't hold is left out. */
 export const insideFor = (list, cause = null, originUuid = "") => normInside(list).filter(rowOn(cause, originUuid));
-/** v0.1.FX: the "gives an Effect" rows that work now, each with its place among all of them ({ row, n }): the key of the Effect it gives, the same
+/** v0.1.3: the "gives an Effect" rows that work now, each with its place among all of them ({ row, n }): the key of the Effect it gives, the same
  *  whichever rows before it are off. */
 export function givesFor(list, cause = null, originUuid = "") {
   const on = rowOn(cause, originUuid);
@@ -1260,7 +1260,7 @@ export const rowTargetTerms = row => (Array.isArray(row?.when) ? row.when : []).
 // v0.0.887: a term about the creature ("that has no Fire Resistance or Immunity") follows "every creature" with no comma.
 const hasTarget = t => [...termSubjects(t)].includes("target");
 const rowWhen = row => { const ws = (row?.when ?? []).filter(t => !hasTarget(t)).map(t => factWords(t)); return ws.length ? `, ${andJoin(ws)}` : ""; };
-/** v0.1.FX (M1): a row's terms about the creatures inside stand beside them ("Creatures inside that have no Fire Resistance"), not at its end. */
+/** v0.1.3 (M1): a row's terms about the creatures inside stand beside them ("Creatures inside that have no Fire Resistance"), not at its end. */
 const rowThat = (row, how) => { const ws = (row?.when ?? []).filter(hasTarget).map(t => factWords(t, false, null, { inside: how })); return ws.length ? ` ${andJoin(ws)}` : ""; };
 /** Does a row list do anything (an Effect it gives, or any other row)? */
 export const insideActive = list => normInside(list).some(r => r.row !== "givesEffect" || r.effect?.uuid || r.effect?.name);
@@ -1825,7 +1825,7 @@ export const ZONE_ENDS_LIST = [["duration", "After a time"], ["originBecomes", "
 /** The endings that have a `when` of their own, and the point it is read at (fxrules itemIssues). */
 export const ENDS_WHEN = { theyUseAction: "U2", theyRoll: "R2" };
 
-/* ------------------------------------------------------------------ what each reader can know (v0.1.FX, H10) */
+/* ------------------------------------------------------------------ what each reader can know (v0.1.3, H10) */
 const OWN_ROLL = ["+source:*", "+roll:save", "+roll:check", "+roll:skill"];   // an Action's own roll: no Save, no Check, and its Action is action:
 const PER_TARGET = ["target:*", "action:targets"];   // an Action's use can have several targets: until a rule says any or all, none is asked
 const ONLY_MOVES = { "action:name": ["advance", "charge"], "action:trait": ["move"], "action:frequency": ["at-will", "round"] }, NO_CARD = ["+action:path", "+action:school", "+action:via", "+action:reaction", "+weapon:property"];
@@ -1932,7 +1932,7 @@ function neverIn(rd, t, points, neg = false) {
 }
 /** An issue said with its place ("chainStops: ..."), a warning's mark kept first. */
 const inPlace = at => x => (at ? x.replace(/^(warning: )?/, (m, w) => `${w ?? ""}${at}: `) : x);
-/** v0.1.FX (H10): a `when`'s terms that no event of these readers can ever meet: the first for each term; a warning when the term can still hold. */
+/** v0.1.3 (H10): a `when`'s terms that no event of these readers can ever meet: the first for each term; a warning when the term can still hold. */
 function neverIssues(when, rds, points) {
   const out = new Set();
   for (const t of Array.isArray(when) ? when : []) {
@@ -1947,7 +1947,7 @@ const OPEN_KNOWN = { "action:name": "name", "self:effect": "effect", "target:eff
 const factsIn = (t, out = []) => { if (typeof t === "string") out.push(t); else if (t && typeof t === "object") { if (t.not !== undefined) factsIn(t.not, out); for (const k of ["or", "and"]) if (Array.isArray(t[k])) t[k].forEach(x => factsIn(x, out)); for (const k of ["atLeast", "atMost", "equals"]) if (Array.isArray(t[k])) out.push(t[k][0]); } return out; };
 /** A reading point in words (2.5), for the "split this rule" issue. */
 const POINT_WORDS = { R1: "when a roll is built", R2: "when a roll is resolved", D: "when damage is dealt", C: "when a creature goes Down or Bloodied", U1: "when an Action is chosen", U2: "after an Action", T: "at a turn's start or end", N: "at an encounter's start", A: "when it is applied", S: "all the time (the sheet's numbers, limits, senses)", Z: "on a creature inside an area", M: "when a creature moves", F: "at a Forced Movement", V: "at a Save", G: "when an Effect is applied" };
-/** v0.1.FX (H10): the facts about the item that has the rule (passives.mjs): which item. */
+/** v0.1.3 (H10): the facts about the item that has the rule (passives.mjs): which item. */
 const HOST_ONLY = { "weapon:is:host": ["weapon", "a weapon's own rule"], "action:chosen:host": ["feature", "a rule of a Feature that chooses on a Rest"] };
 /** The issues of one `when` read at these points. */
 function whenProblems(when, points, { host = "", known = null, where = "" } = {}) {   // host "": not said, so nothing about it is refused
@@ -1960,13 +1960,13 @@ function whenProblems(when, points, { host = "", known = null, where = "" } = {}
     for (const pt of points) { const b = termIssues(t, { point: pt }); if (b.length) { out.push(`${at}split this rule: ${b[0].replace(/^"(.+)" can't be read here.*$/, `"$1" can't be read ${POINT_WORDS[pt] ?? `at ${pt}`}`)}`); break; } }
     if (host && host !== "effect" && host !== "zone" && [...termSubjects(t)].some(s => HOST_SUBJECTS.includes(s))) out.push(`${at}${JSON.stringify(t)} names its origin, its cause or its aim: a ${host} has none`);
     for (const f of factsIn(t)) if (HOST_ONLY[f] && host && HOST_ONLY[f][0] !== host) out.push(`${at}"${f}" is known only in ${HOST_ONLY[f][1]}`);
-    for (const f of factsIn(t)) { const s = valOf(f), tb = parseFact(f)?.family?.values === "condition" ? slugTable("condition") : null; if (tb?.size && s && s !== "any" && !tb.toKey.has(s)) out.push(`warning: ${at}nothing answers to "${s}" (${f})${known?.effect?.has(s) ? `: a Condition you made is read as ${f.replace(":condition:", ":effect:")}` : ""}`); }   // v0.1.FX (H12)
+    for (const f of factsIn(t)) { const s = valOf(f), tb = parseFact(f)?.family?.values === "condition" ? slugTable("condition") : null; if (tb?.size && s && s !== "any" && !tb.toKey.has(s)) out.push(`warning: ${at}nothing answers to "${s}" (${f})${known?.effect?.has(s) ? `: a Condition you made is read as ${f.replace(":condition:", ":effect:")}` : ""}`); }   // v0.1.3 (H12)
     if (known) for (const f of factsIn(t)) { const fam = famOf(f), k = OPEN_KNOWN[fam]; if (k && known[k] && !known[k].has(valOf(f))) out.push(`warning: ${at}nothing answers to "${valOf(f)}" (${f})`); }
   }
   // v0.0.771 (P1, C5): a Save can carry its Action (Shake Off's Save is `action:name:shake-off`), so roll:save beside an action term is no issue
   return out;
 }
-/* v0.1.FX (Effects review C3, H12): the values. A normalizer drops what it doesn't know and puts the first valid value in the place of a wrong one, so a
+/* v0.1.3 (Effects review C3, H12): the values. A normalizer drops what it doesn't know and puts the first valid value in the place of a wrong one, so a
    typo did something else without a word. What was written is compared with what is read; a key left out, or one with nothing in it, is never an issue. */
 const blank = v => v === undefined || v === null || v === false || v === "" || v === 0 || v === "none" || (Array.isArray(v) ? !v.length : isObj(v) && !Object.keys(v).length);
 const NEVER_STORED = { drawn: true, exclusiveGroupMax: 1, masteryCount: 1 };   // written as the default, dropped as it is
@@ -2013,7 +2013,7 @@ function formulaIssues(r) {
 const offWhile = (t, no = false) => (typeof t === "string" ? (no || famOf(t).endsWith(":material") ? [t] : []) : !isObj(t) ? [] : t.not !== undefined ? offWhile(t.not, !no)
   : t.or || t.and ? (t.or ?? t.and).flatMap(x => offWhile(x, no)) : (t.equals || (no ? t.atLeast : t.atMost) || []).slice(0, 1));
 /**
- * v0.1.FX: a row that gives its origin an Effect only while the origin lacks what the Effect may bring ("while its origin has no Fire Resistance", and
+ * v0.1.3: a row that gives its origin an Effect only while the origin lacks what the Effect may bring ("while its origin has no Fire Resistance", and
  * the Effect is Fire Resistance): given, the row stops; taken away, it holds again; the third time it is left off and the GM told (util.mjs givesInTurn).
  * A fact an Effect can't change is no issue
  * (Bloodied, Engaged); an Effect or a condition of another name isn't either. when: the row's own (origin:…), or its Aura's (self:…).
@@ -2031,7 +2031,7 @@ function rowIssues(list, i, ctx, at, auraWhen = null) {
   const isHt = x => x?.row === "hazardousTerrain", said = [...selfOffIssue(row, row.when, "origin"), ...selfOffIssue(row, auraWhen, "self")].slice(0, 1).map(x => x.replace(/^warning: /, `warning: ${pre}`));
   // areafx.mjs withRows: an area has one Hazard row, the first that works (a term about who placed it can choose between two; one about the creature can't)
   if (isHt(row) && list.slice(0, i).some(x => isHt(x) && (x.when ?? []).every(aboutTarget))) said.push(`${pre}only the first Hazardous Terrain row works: put this damage in it, or make another ${ctx.zone ? "Zone" : "Aura rule"}`);
-  const die = (k, v) => dieIssue(k, v, [], AREA_NAMES).map(x => (diceIssue(v) ? x : `${x}: an area reads @origin. and @target.`));   // v0.1.FX (H10)
+  const die = (k, v) => dieIssue(k, v, [], AREA_NAMES).map(x => (diceIssue(v) ? x : `${x}: an area reads @origin. and @target.`));   // v0.1.3 (H10)
   const dice = ["heals", "gainsGuard"].includes(row.row) ? die("amount", row.amount) : (Array.isArray(row.damage) ? row.damage : []).flatMap(d => die("dice", d?.dice));
   return [...writtenIssues(row, normRow(structuredClone(row)), at), ...dice.map(x => `${pre}${x}`), ...said, ...whenProblems(row.when, ["Z"], { ...ctx, host: "zone", where: at }), ...neverIssues(row.when, [ROW_READS], ["Z"]).map(inPlace(at))];
 }
@@ -2040,7 +2040,7 @@ const HOST_W = { feature: "Feature", talent: "Talent", action: "Action", weapon:
 const HAS_ACTIONS = ["feature", "talent", "weapon"];   // the items with a list of Actions they give (system.actions)
 const ONE_SIDE = ["empowered", "lessDamage", "ignoresGuard", "raisesOwnCover", "flanksWithAnyAlly"];   // read on the bearer's own Rolls alone (effects.mjs damageSteps, bonus.mjs, automation.mjs, flanking.mjs)
 const ONCE_ROUND = ["boonsAndBanes", "extraDamage", "lessDamage"], SPENDS = ["boonsAndBanes", "empowered", "extraDamage"];   // the parts that keep a "once a round" stamp; those whose use spends a "next Roll only"
-/** v0.1.FX (H10, R18): a `rolls` part nobody reads on that side, and a limit no part of the rule counts. */
+/** v0.1.3 (H10, R18): a `rolls` part nobody reads on that side, and a limit no part of the rule counts. */
 function rollIssues(r) {
   if (r.ruleType !== "rolls") return [];
   const out = [], mine = r.whoseRolls !== "againstThem", parts = Object.keys(TYPES.rolls.parts).filter(k => !blank(r[k]) || (k === "empowered" && isObj(r[k]))), ig = isObj(r.ignores) ? Object.keys(r.ignores).filter(k => !blank(r.ignores[k])) : [], said = l => l.map(k => `"${k}"`).join(" and ");
@@ -2055,7 +2055,7 @@ function rollIssues(r) {
 /** effects.mjs notesFor (namedSlugs): the Attributes a note is shown on are the ones its `when` names: a term, or one inside an or / and. */
 const namesAttribute = when => (Array.isArray(when) ? when : []).some(t => (typeof t === "string" ? /^(?:action:trait|roll:attribute):./.test(t) : isObj(t) && (namesAttribute(t.or) || namesAttribute(t.and))));
 const DOES_ALL = new Set(Object.values(MOMENT_PAIRS).flat());
-/** v0.1.FX (M7, M3a, R15, C19): a moment that never does what its rule says (MOMENT_PAIRS; automation.mjs messagesFor; triggers.mjs matchingTriggers). */
+/** v0.1.3 (M7, M3a, R15, C19): a moment that never does what its rule says (MOMENT_PAIRS; automation.mjs messagesFor; triggers.mjs matchingTriggers). */
 function momentIssues(r) {
   const out = [], ok = MOMENT_PAIRS[r.moment] ?? [], marks = whenNames(r.when ?? [], "target:mark");
   if (r.ruleType === "atMoment" && ok.length && DOES_ALL.has(r.does) && !ok.includes(r.does)) return [`nothing happens at ${r.moment} with "${r.does}" (there: ${ok.join(", ")})`];
@@ -2067,7 +2067,7 @@ function momentIssues(r) {
   return out;
 }
 /**
- * v0.1.FX: a rule written right that does nothing where it is (R4, R13, R22, R27, R29, H4), each with what to do instead.
+ * v0.1.3: a rule written right that does nothing where it is (R4, R13, R22, R27, R29, H4), each with what to do instead.
  * Read once, when an Effect is applied (effects.mjs createEffect): a grant with no moment, but "offer" (rulequery.mjs offeredActions), a Guard, a light.
  */
 function idleIssues(r, host, rung = false) {
@@ -2113,7 +2113,7 @@ export function ruleIssues(rIn, ctx = {}) {
   if (rIn.ruleType === "stats" && rIn.stat !== "immunity" && rIn.stat !== "frequencyUses" && rIn.stat !== "attributes" && rIn.stat !== "material" && rIn.stat !== "coverGiven" && rIn.amount === undefined) out.push("its amount isn't written");
   const allowed = new Set(["id", "ruleType", "when", ...heads, ...Object.keys(t.parts), ...Object.keys(t.keys)]);
   for (const k of Object.keys(rIn)) if (!allowed.has(k)) out.push(`"${k}" isn't a key of ${rIn.ruleType}`);
-  out.push(...writtenIssues(rIn, normRule(rIn), "", ["inside", ...Object.keys(rIn).filter(k => !allowed.has(k))]), ...formulaIssues(rIn), ...idleIssues(rIn, ctx.host, !!ctx.rung));   // v0.1.FX (C3, H12, R4)
+  out.push(...writtenIssues(rIn, normRule(rIn), "", ["inside", ...Object.keys(rIn).filter(k => !allowed.has(k))]), ...formulaIssues(rIn), ...idleIssues(rIn, ctx.host, !!ctx.rung));   // v0.1.3 (C3, H12, R4)
   if (rIn.ruleType === "senses" && !blank(rIn.givesSense?.needs) && !(rIn.givesSense.needs in SENSE_NEEDS)) out.push(`givesSense: "needs": ${written(rIn.givesSense.needs)} isn't a value here (${Object.keys(SENSE_NEEDS).join(", ")}): it perceives nothing`);
   if (Array.isArray(rIn.when) && !rIn.when.length) out.push("an empty when is never stored");
   if (rIn.ruleType === "limits" && rIn.ignoresDrawbacks !== undefined) {   // v0.0.772 (P2, X1)
@@ -2123,9 +2123,9 @@ export function ruleIssues(rIn, ctx = {}) {
   // v0.0.771 (stage 7b): a moment that names who does it is the bearer's own only when the rule says so (no hidden default; its readers run on the bearer's)
   if (rIn.ruleType === "atMoment" && rIn.moment === "actionRoll" && rIn.does === "givesEffect" && !(rIn.when ?? []).includes?.("user:is:self")) out.push('an Effect given at actionRoll is after the bearer\'s own roll: its when says "user:is:self"');
   if (asksWhose(rIn)) out.push(`at ${rIn.moment} its when says whose: "user:is:self" (the bearer's own; at damage, "target:is:self": the damage it takes)`);   // v0.0.887
-  // v0.1.FX (M6): "once" is kept after an Action and at a roll (automation.mjs onceOk); a rise of the Escalation is once an encounter by itself
+  // v0.1.3 (M6): "once" is kept after an Action and at a roll (automation.mjs onceOk); a rise of the Escalation is once an encounter by itself
   if (rIn.ruleType === "atMoment" && rIn.oncePer && !["actionUse", "actionRoll"].includes(rIn.moment) && !(rIn.does === "raisesEscalation" && rIn.oncePer === "encounter")) out.push(`nothing reads "once" at ${rIn.moment}`);
-  // v0.1.FX (M4): what another creature gains is put on with a value, never raised in place (effects.mjs applyEffects)
+  // v0.1.3 (M4): what another creature gains is put on with a value, never raised in place (effects.mjs applyEffects)
   if (["atMoment", "grants"].includes(rIn.ruleType) && (rIn.moment === "damage" || rIn.givesTo === "target") && rIn.effectValue?.how === "raiseBy") out.push("nothing raises the value another creature has: its effectValue says raiseTo, not raiseBy");
   const pts = [...new Set(rulePoints(rIn).map(x => x.point).filter(Boolean))];
   out.push(...whenProblems(rIn.when, pts, ctx), ...neverIssues(rIn.when, readersOf(rIn), pts));
@@ -2135,7 +2135,7 @@ export function ruleIssues(rIn, ctx = {}) {
 /**
  * The issues of a whole item, each with the place it is about: [{ at, text }]. at: "rule:0" (its place in rules[]), "trigger", "chain", "area" (an
  * Area's `when`), "heldDamage", "disruptsMove", "heldEffects", "ends" or "ends:theyRoll" (one ending), "again" (if it's applied again), "zone" or
- * "zone:2" (one row). v0.1.FX: the sheet shows each where it is (fxsheet.mjs, fxreaction.mjs); itemIssues says them as text.
+ * "zone:2" (one row). v0.1.3: the sheet shows each where it is (fxsheet.mjs, fxreaction.mjs); itemIssues says them as text.
  */
 export function itemIssueList(sys, ctx = {}) {
   ctx = { ...ctx, rung: ctx.rung ?? !!sys?.escalationPassive };
@@ -2159,8 +2159,8 @@ export function itemIssueList(sys, ctx = {}) {
   const e = isObj(sys?.ends) ? sys.ends : {}, en = normEnds(e);
   const onMap = sys?.where === "onMap", able = (onMap ? ZONE_ENDS_LIST : ENDS_LIST).map(([k]) => k);
   for (const [k, v] of Object.entries(e)) {
-    if (en[k] !== undefined && !able.includes(k)) { add(`ends:${k}`, [onMap ? "nothing ends an Effect on the map this way: no creature has it" : "only an Effect on the map ends this way"]); continue; }   // v0.1.FX (M7)
-    add(`ends:${k}`, isObj(v) && en[k] ? writtenIssues(v, en[k]) : writtenIssues({ [k]: v }, en));   // v0.1.FX (C3)
+    if (en[k] !== undefined && !able.includes(k)) { add(`ends:${k}`, [onMap ? "nothing ends an Effect on the map this way: no creature has it" : "only an Effect on the map ends this way"]); continue; }   // v0.1.3 (M7)
+    add(`ends:${k}`, isObj(v) && en[k] ? writtenIssues(v, en[k]) : writtenIssues({ [k]: v }, en));   // v0.1.3 (C3)
     if (ENDS_WHEN[k] && isObj(v)) add(`ends:${k}`, [...whenProblems(v.when, [ENDS_WHEN[k]], ctx), ...neverIssues(v.when, readersAt(`ends.${k}`), [ENDS_WHEN[k]])]);
   }
   if (isObj(sys?.ifAppliedAgain)) add("again", writtenIssues(sys.ifAppliedAgain, normIfAppliedAgain(sys.ifAppliedAgain)));

@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t734
-// v0.1.FX (Effects review H4, R4, R13, R20, R22, R27, R29): a rule written right that does nothing where it is, is said, with what to do instead:
+// v0.1.3 (Effects review H4, R4, R13, R20, R22, R27, R29): a rule written right that does nothing where it is, is said, with what to do instead:
 // a grant, a Guard or a light on a Feature or a piece of gear (only createEffect reads them), a grant's `when` with no moment, an Attribute worked out
 // from an Attribute, a second Hazardous Terrain row, an extra [D] on another card line, a changed AP cost that names no Action, and a row that
 // switches itself off. Each beside its neighbour that works, which says nothing.

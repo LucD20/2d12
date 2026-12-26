@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t673 (build the packs first)
-// v0.1.FX (the Effects review, R26 and R35): the Conditions an Effect brings last as long as it. One brought by an Effect lengthened by an Echo showed
+// v0.1.3 (the Effects review, R26 and R35): the Conditions an Effect brings last as long as it. One brought by an Effect lengthened by an Echo showed
 // a round more than it, and one brought by a Fading Effect faded by itself, by its own value: it ended rounds before the Effect that brings it. The two
 // twins that bring them (by uuid, by name) are one now (effects.mjs createChildren).
 import { homebrew } from "./_homebrew.mjs";

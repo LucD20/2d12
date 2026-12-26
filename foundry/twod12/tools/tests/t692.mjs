@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t692 (build the packs first)
-// v0.1.FX (Effects review R13): an Attribute changed by "@value" (the Effect's own value) reads it, as a Defense or a Speed does. No other name
+// v0.1.3 (Effects review R13): an Attribute changed by "@value" (the Effect's own value) reads it, as a Defense or a Speed does. No other name
 // reads there: an Attribute worked out from an Attribute could loop.
 import { lab } from "./fxlab.mjs";
 const { K, rule, item, put, say, done } = await lab();

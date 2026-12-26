@@ -23,7 +23,7 @@ const F = "twod12";
 
 /**
  * The chain at a use. links: [{ uuid (the token's), actorUuid, name, img }] in the order targeted; chips: [{ attr, label, src }] (the card's
- * dc:targets Check chips: one Begin each). kind "roll" (the user rolls against each) or "save" (each creature saves: v0.0.784). ap, via (v0.1.FX): the
+ * dc:targets Check chips: one Begin each). kind "roll" (the user rolls against each) or "save" (each creature saves: v0.0.784). ap, via (v0.1.3): the
  * AP of the Version used and the Action whose card it was used from, for what stops it.
  */
 export function newChain({ id = "", kind = "roll", actorUuid = "", userName = "", itemId = "", logId = "", move = false, stops = [], chips = [], links = [], ap = null, via = "" } = {}) {

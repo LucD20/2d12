@@ -45,7 +45,7 @@ const endsAt = e => {
   return Infinity;
 };
 /**
- * v0.1.FX (book, Chapter 2, Stacking: "only the highest value applies"): the size of the number each rule of an effect gives where its amount is a
+ * v0.1.3 (book, Chapter 2, Stacking: "only the highest value applies"): the size of the number each rule of an effect gives where its amount is a
  * formula with a name ("2 + @origin.pow": two casters give two numbers); null for a rule with a plain number (its copies differ by their value
  * only), for dice, and for a Speed that is set or capped (a higher number isn't more of it). names: numberOf's.
  */
@@ -86,7 +86,7 @@ export function shadowed(actor) {
  * v0.0.778 (the new Stacking): "the same effect counts once". Among the active entries of one effect (sameKey) and one rule (its index on its
  * card: the copies share it), the instance with the highest number or value counts (applies; a tie: the one that ends last, then the first); the
  * others are dropped, or marked inactive with the reason (withInactive). A rule that holds on one instance only stays from it (only entries whose now
- * terms hold are compared). v0.1.FX: a rule about its own weapon or its chosen Action (weapon:is:host, action:chosen:host) is one rule for each: a
+ * terms hold are compared). v0.1.3: a rule about its own weapon or its chosen Action (weapon:is:host, action:chosen:host) is one rule for each: a
  * roll is made with one of two identical daggers, so only one of the two holds. One Map pass.
  */
 export function sameOnce(out, withInactive = false, actor = null) {
@@ -128,7 +128,7 @@ export function numberOf(formula, { round = "trunc", fallback = 0, ...names } = 
   return r.ok ? r.value : fallback;
 }
 /**
- * v0.1.FX (H5): a rule's damage with its names as numbers, the dice kept ("(@value)d4" with Rage 3: "3d4"); what each name means is numberOf's, so
+ * v0.1.3 (H5): a rule's damage with its names as numbers, the dice kept ("(@value)d4" with Rage 3: "3d4"); what each name means is numberOf's, so
  * @target. is the bearer. [Mod], [W], [D] and [Boons] stay for who rolls it. A name that can't be read makes it "0"; a text with no name that this
  * reader doesn't know ("2d6kh1") goes to the roller as it is written.
  */
@@ -218,7 +218,7 @@ const originNameOf = uuid => { try { const d = uuid && globalThis.fromUuidSync?.
 export const namesOf = e => ({ originName: originNameOf(e?.origin) || "its origin", aimName: originNameOf(flagOf(e, "aimUuid")) });
 /** Does a term (or a list) name its origin? */
 const namesOrigin = t => JSON.stringify(t ?? null).includes("origin");
-/** v0.1.FX: a `stats` rule may ask the very fact its reader answers ("+1 Speed while it wears no armor" is read to find the material): the creatures
+/** v0.1.3: a `stats` rule may ask the very fact its reader answers ("+1 Speed while it wears no armor" is read to find the material): the creatures
  *  whose material or Resistances are being read now. Asked again inside, the answer is their armor or their own line only, so it ends: the rules
  *  that ask the fact don't count toward it. */
 const materialBusy = new Set(), resistBusy = new Map();
@@ -407,7 +407,7 @@ const bareConditionEnds = (e, en = effectEnds(e)) => { const st = [...(e?.status
 /**
  * Pure (v0.0.611): does an ActiveEffect end when an encounter ends? Every effect measured in combat time (end of turn, rounds, Fading, end of
  * encounter), a Condition with no duration, Guard, Lingering, or `fromEscalation` ends with the encounter, UNLESS it keeps after the encounter (flag
- * keepsAfterEncounter, from its item: asked first, v0.1.FX) or it is a Wound / the Sleep counter of Exhausted. Effects measured outside combat stay.
+ * keepsAfterEncounter, from its item: asked first, v0.1.3) or it is a Wound / the Sleep counter of Exhausted. Effects measured outside combat stay.
  */
 export function endsWithEncounter(effect) {
   if (!effect || flagOf(effect, "keepsAfterEncounter")) return false;
@@ -468,7 +468,7 @@ export function overcastRanks(actor, item, ranks) {
 /**
  * Enforce `ifAppliedAgain.exclusiveGroup` + `exclusiveGroupMax` per origin before creating a new effect.
  * Deletes oldest matching active effects across `actors` (defaults to combat/scene actors + targetActor) when at/over the max; one on a creature
- * this user doesn't own (v0.1.FX: a player's earlier spell on a foe) is deleted by the GM (damage.mjs deleteEffect).
+ * this user doesn't own (v0.1.3: a player's earlier spell on a foe) is deleted by the GM (damage.mjs deleteEffect).
  * use (v0.0.937, [Woven]): { action, slug, round, turn } of what is being put on: the Effects the same use of that Action gave to other
  * creatures are one spell, never ended (Borrowed Pace gives one to its target and one to its caster). v0.0.951: never one on targetActor itself: a
  * use gives a creature one Effect of a group, so that one is an earlier use's (Channel Elements twice in a turn: the first Gate ends).
@@ -619,7 +619,7 @@ export function creatureView(actor, { bearer = null, turn = null } = {}) {
  * A Save or a Check that names no Action has no `action`; v0.0.771 (P1, C4): one that names its Action (a chip's roll: `__name:` and the card's
  * traits, rollsource.mjs chipTraits) has one (its name and traits; no weapon, no AP). A use with no roll (use: true) has no `roll`. opts: basicKey, name (the Action's),
  * from (the traits of the Action a Save comes from), ap (printed), paid, freq, reaction, released, targets (uuids), tier, crit; one not given is
- * unknown (v0.1.FX). A reader that has the Action itself calls useFactsOf, which fills them.
+ * unknown (v0.1.3). A reader that has the Action itself calls useFactsOf, which fills them.
  */
 function extractSpellMeta(list, ranks = "", extraPaths = null, extraSchools = null) {
   const paths = new Set(), schools = new Set();
@@ -656,7 +656,7 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, fromRan
     if (s.startsWith("__skill:")) { skill = toSlug("skill", s.slice(8)); continue; }
     if (s === "__light") { props.add("light"); continue; }
     if (s === "__twohanded") { props.add("two-handed"); continue; }
-    if (s.startsWith("__prop:")) { props.add(toSlug("property", s.slice(7))); continue; }   // v0.1.FX: weaponMarks
+    if (s.startsWith("__prop:")) { props.add(toSlug("property", s.slice(7))); continue; }   // v0.1.3: weaponMarks
     if (s.startsWith("__weapon:")) { weaponId = s.slice(9); continue; }
     if (s.startsWith("__via:")) { via = slugOf(s.slice(6)); continue; }   // v0.0.877 (E11): the Action whose card it was used from (action:via)
     if (s.startsWith("__id:")) { ids.add(s.slice(5)); continue; }   // v0.0.874: the item used and the Talent that gives it (action:chosen:host)   // v0.0.856: the weapon the roll is made with (weapon:is:host)
@@ -668,7 +668,7 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, fromRan
   }
   addImpliedSpellTraits(atr);
   const am = extractSpellMeta(set, ranks, paths, schools);
-  const said = b => (b === null || b === undefined ? null : !!b);   // v0.1.FX (C4): what the reader doesn't say is unknown (null), never "no"
+  const said = b => (b === null || b === undefined ? null : !!b);   // v0.1.3 (C4): what the reader doesn't say is unknown (null), never "no"
   const action = isAction ? { traits: atr, paths: am.paths, schools: am.schools, name: nm, ap, paid, frequency: freq === null || freq === undefined ? null : freq ? toSlug("frequency", freq) : "", reaction: said(reaction), withRelease: said(released), targets: targets ? new Set(listOf(targets)) : null, tier, movedUser: said(moved), ids, via: via || (ids.size ? "" : null) } : null;   // v0.0.788: moved (action:moved-user), given at U2
   const weapon = isAction && !chip && (set.has("weapon") || props.size || weaponId) ? { properties: props, id: weaponId } : null;
   const roll = use ? null : { save, check, attributes, skill, critical: said(crit) };
@@ -698,7 +698,7 @@ export function againstFacts(bearer, roller, traits, opts = {}) {
   const ev = eventOf(traits, opts), me = creatureView(bearer, { bearer });
   return new FactSet(opts.point ?? "R1", { self: me, user: roller ? creatureView(roller, { bearer }) : null, target: me, ...ev }, { fills: ["self", "user", "target", "action", "roll", "weapon", "source"], strict: !!opts.strict });
 }
-/** v0.1.FX (H10): the same for one Action, from the Action itself: its name, Path, School, AP and the card it was used from (useFactsOf). */
+/** v0.1.3 (H10): the same for one Action, from the Action itself: its name, Path, School, AP and the card it was used from (useFactsOf). */
 export function againstUse(bearer, user, item, o = {}) {
   const f = useFactsOf(user, item, { ...o, roll: true });
   return againstFacts(bearer, user, o.traits ?? []).with({ action: f.get("action"), weapon: f.get("weapon"), roll: f.get("roll") });
@@ -725,7 +725,7 @@ export function useFacts(actor, traits, opts = {}) {
   return new FactSet(opts.point ?? "U1", { self: me, user: me, action: ev.action, weapon: ev.weapon, ...(u2 ? { target: null } : {}) }, { fills: ["self", "user", "action", "weapon", ...(u2 ? ["target"] : [])], strict: !!opts.strict });
 }
 /**
- * v0.1.FX (the Effects review, C4): the facts of one Action, from the Action itself: of its use (U1, U2), or of its roll with o.roll (R1, R2). Every
+ * v0.1.3 (the Effects review, C4): the facts of one Action, from the Action itself: of its use (U1, U2), or of its roll with o.roll (R1, R2). Every
  * reader that has the Action (or knows what is used) calls this one, so none forgets a fact. What useFacts / rollFacts answer: ruleHolds, forTarget.
  *
  * THE CONTRACT. Each fact is what `o` gives, else what the item says, else unknown:
@@ -758,10 +758,10 @@ export function useFactsOf(actor, item, o = {}) {
   const unsaid = o.weapon === undefined && !w?.id && (traits === null || a.traits.has("weapon"));
   return facts.with({ action, ...(unsaid ? { weapon: { properties: new Set(), id: "", ...w, unsaid: true } } : {}) });
 }
-/** v0.1.FX: a Basic Action by its key: the creature's own item, else the book's (basic-data.mjs), for the facts of a use that has no item at hand. */
+/** v0.1.3: a Basic Action by its key: the creature's own item, else the book's (basic-data.mjs), for the facts of a use that has no item at hand. */
 export const basicActionOf = (actor, key) => listOf(actor?.items).find(i => i.type === "action" && (i.getFlag?.(F, "basic") ?? i.flags?.[F]?.basic) === key)
   ?? (BASIC_ACTIONS[key] ? { name: BASIC_ACTIONS[key].name, type: "action", system: BASIC_ACTIONS[key], flags: { [F]: { basic: key } } } : null);
-/** D (and C, with point "C": a state change damage caused): damage the bearer takes. src: { originUuid (who deals it: its whole view since v0.1.FX,
+/** D (and C, with point "C": a state change damage caused): damage the bearer takes. src: { originUuid (who deals it: its whole view since v0.1.3,
  *  built when first asked), traits (the Action behind it), tier (on this creature), pools, subtypes }. */
 export function damageFacts(actor, src = null, opts = {}) {
   const me = creatureView(actor, { bearer: actor });
@@ -780,7 +780,7 @@ export function damageFacts(actor, src = null, opts = {}) {
  * bearer). The caller measures (this layer stays pure): each party { actor, side ("ally" | "enemy" | null: itself or no side), distance (squares
  * from self; for a mover the square it leaves or enters), becomes (a Set: bloodied, strained, down; null: not known yet), marks (a Set of mark slugs:
  * a snapshot read before the mark ended; none: read live), tags (a Set of tag slugs: as this moment counts them; none: read live), tier, crit (an Action's roll on that target) }. ctx: { self, user, targets: [party],
- * action (v0.1.FX: what useFactsOf reads: { item, version, traits, name, ranks, ap, paid, frequency, reaction, released, moved }), weapon (the item it is
+ * action (v0.1.3: what useFactsOf reads: { item, version, traits, name, ranks, ap, paid, frequency, reaction, released, moved }), weapon (the item it is
  * used with; null: none; left out: unknown), roll, source { traits, direct, tier }, damage { pools, subtypes }, applied, rel { fact: () => bool }, formula }. Returns { facts, targets: [view] } (a target term is tested once for each target: triggerTest).
  */
 export function momentFacts(moment, ctx = {}) {
@@ -801,7 +801,7 @@ export function momentFacts(moment, ctx = {}) {
     return v;
   };
   const roles = new Set(m?.roles ?? []);
-  // v0.1.FX (C8): the Action's facts are the ones every reader gets (useFactsOf: what isn't said is unknown); each target's own Tier and Critical: triggerTest
+  // v0.1.3 (C8): the Action's facts are the ones every reader gets (useFactsOf: what isn't said is unknown); each target's own Tier and Critical: triggerTest
   const a = ctx.action, who = (ctx.targets ?? []).map(t => t?.actor?.uuid).filter(Boolean);
   const use = roles.has("action") && a ? useFactsOf(ctx.user?.actor ?? ctx.self ?? null, a.item ?? null, { ...a, freq: a.freq ?? a.frequency, targets: who.length ? who : null, weapon: ctx.weapon, roll: roles.has("roll") }) : null;
   const action = use?.get("action") ?? null, rolled = use && roles.has("roll") ? use.get("roll") : null;
@@ -811,7 +811,7 @@ export function momentFacts(moment, ctx = {}) {
   const sc = ctx.source;
   const sm = sc ? extractSpellMeta(sc.traits, sc.ranks ?? "", sc.paths ?? null, sc.schools ?? null) : null;
   const source = roles.has("source") && sc ? { traits: addImpliedSpellTraits(slugs(sc.traits, "trait")), paths: sm.paths, schools: sm.schools, direct: !!sc.direct, tier: Number(sc.tier) > 0 ? Number(sc.tier) : null } : null;
-  const damage = roles.has("damage") && ctx.damage ? { pools: ctx.damage.pools ? new Set(listOf(ctx.damage.pools).map(p => toSlug("pool", p))) : null, subtypes: ctx.damage.subtypes ? new Set(listOf(ctx.damage.subtypes).map(p => toSlug("subtype", p))) : null } : null;   // v0.1.FX: null: the damage in hand doesn't say its pools, or its types
+  const damage = roles.has("damage") && ctx.damage ? { pools: ctx.damage.pools ? new Set(listOf(ctx.damage.pools).map(p => toSlug("pool", p))) : null, subtypes: ctx.damage.subtypes ? new Set(listOf(ctx.damage.subtypes).map(p => toSlug("subtype", p))) : null } : null;   // v0.1.3: null: the damage in hand doesn't say its pools, or its types
   const subjects = { self: me, ...(roles.has("user") ? { user: view(ctx.user) } : {}), ...(roles.has("target") ? { target: null } : {}), ...(action ? { action } : roles.has("action") ? { action: null } : {}),
     ...(roles.has("source") ? { source } : {}), ...(roles.has("damage") ? { damage } : {}), ...(roles.has("weapon") ? { weapon: use?.get("weapon") ?? null } : {}), ...(roles.has("roll") ? { roll } : {}),
     ...(roles.has("applied") ? { applied: ctx.applied ?? null } : {}) };
@@ -828,7 +828,7 @@ export function triggerTest(when, mf, { rel = null } = {}) {
   let last = null;
   for (const t of mf.targets) {
     const act = mf.facts.get("action");
-    const crit = t.party?.crit, roll = crit === undefined ? null : mf.facts.get("roll");   // v0.1.FX (C8): a Critical is each target's own too
+    const crit = t.party?.crit, roll = crit === undefined ? null : mf.facts.get("roll");   // v0.1.3 (C8): a Critical is each target's own too
     const f = mf.facts.with({ target: t, ...(act && t.party?.tier ? { action: { ...act, tier: Number(t.party.tier) } } : {}), ...(roll ? { roll: { ...roll, critical: !!crit } } : {}) }, { rel: rel ? rel(t) : {} });
     const r = testWhen(list, f);
     if (r.answer === "holds") return { ...r, target: t };
@@ -857,7 +857,7 @@ export function chainStopHolds(stops, mf) {
 // v0.0.770: at T (a turn's start or end) the user is whose turn it is: a rule's bearer's own (its readers run on that turn)
 export const standingFacts = (actor, point = "S", opts = {}) => { const me = creatureView(actor, { bearer: actor, turn: opts.turn ?? null }); return new FactSet(point, { self: me, ...(point === "T" ? { user: me } : {}) }, { fills: ["self", ...(point === "T" ? ["user"] : [])], strict: !!opts.strict }); };
 export { causeOf };   // v0.0.747: moved to facts.mjs (insideFor, pure, reads it)
-/** v0.1.FX: a creature by its uuid as the facts see it (only its uuid when it is gone): a row's origin, who deals damage. */
+/** v0.1.3: a creature by its uuid as the facts see it (only its uuid when it is gone): a row's origin, who deals damage. */
 const viewByUuid = (uuid, opts = {}) => creatureView(effectOriginActor({ origin: uuid }), opts) ?? { uuid };
 setOriginView(viewByUuid);
 /** Z: a Zone's or an Aura's row: the creature it would affect (target), what placed it (cause: zone.ctx or the Effect's context) and its origin
@@ -870,7 +870,7 @@ export function areaTargetFits(when, actor, cause = null, origin = "") {
   return !!actor && testWhen(list, rowFacts(cause, actor, { origin })).answer === "holds";
 }
 /**
- * v0.1.FX: what a roll's set says of the weapon it is made with: which one (weapon:is) and each of its properties (weapon:property), its own Melee or
+ * v0.1.3: what a roll's set says of the weapon it is made with: which one (weapon:is) and each of its properties (weapon:property), its own Melee or
  * Ranged too. They are marks, so none is read as a trait of the Action: a thrown Dirk is a Melee weapon in a [Ranged] Action (book, Chapter 15).
  */
 export const weaponMarks = w => [...(w?.id ? [`__weapon:${w.id}`] : []), ...listOf(w?.system?.traits).map(k => (["light", "twohanded"].includes(k) ? `__${k}` : `__prop:${k}`))];
@@ -893,12 +893,12 @@ export function hostFacts(facts, e, rule = null) {
   const out = facts.with({
     ...(w && e.hostWeaponId ? { weapon: { ...w, hostId: e.hostWeaponId } } : {}),   // v0.0.856: weapon:is:host
     ...(act ? { action: { ...act, chosenId: e.hostChosenId } } : {}),   // v0.0.874: action:chosen:host
-    origin: e.passive ? null : () => (originUuid ? (originUuid === self?.uuid ? self : (() => { const a = effectOriginActor({ origin: originUuid }); return a ? Object.defineProperty(Object.create(creatureView(a)), "uuid", { value: originUuid, enumerable: true }) : { uuid: originUuid }; })()) : null),   // v0.1.FX: its view as it is (a spread read all of it each time, the material too)
+    origin: e.passive ? null : () => (originUuid ? (originUuid === self?.uuid ? self : (() => { const a = effectOriginActor({ origin: originUuid }); return a ? Object.defineProperty(Object.create(creatureView(a)), "uuid", { value: originUuid, enumerable: true }) : { uuid: originUuid }; })()) : null),   // v0.1.3: its view as it is (a spread read all of it each time, the material too)
     cause: e.passive ? null : () => ({ ...(causeOf(causeFlagOf(e)) ?? {}), valued: flagOf(e, "value") != null }),   // v0.0.957: cause:valued
     aim: aimUuid ? { uuid: aimUuid } : null
   }, { rel: { "self:sees:origin": () => (self?.actor ? seesOrigin(self.actor, e) : null),
     "self:outpaced:aim": () => { const a = aimUuid ? effectOriginActor({ origin: aimUuid }) : null; return self?.actor && a && outpacedFn ? outpacedFn(self.actor, a) : null; } } });   // v0.0.879 (E10)
-  // v0.1.FX (H13): a number test against a formula ("their Guard is at least their level", "@value") is counted for the bearer and this Effect; one that can't be read stays unknown
+  // v0.1.3 (H13): a number test against a formula ("their Guard is at least their level", "@value") is counted for the bearer and this Effect; one that can't be read stays unknown
   out.formula = facts.formula ?? (raw => (self?.actor ? numberOf(raw, { actor: self.actor, effect: e.passive ? null : e, fallback: null }) : null));
   cache.set(key, out);
   return out;

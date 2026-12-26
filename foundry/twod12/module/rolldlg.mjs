@@ -50,7 +50,7 @@ export const quickKinds = multi => (multi ? ["boon", "bane", "plus", "minus", "e
 export const QUICK_LABEL = { boon: "Boon", bane: "Bane", fav: "Favored", doom: "Doomed", plus: "+1", minus: "−1", emp: "Empowered", enf: "Enfeebled" };
 
 /**
- * v0.1.FX: the window on the Version of this AP: the lines and the weapon columns that count with it (inp.byVersion, rollinput.mjs: "1 Boon with Actions
+ * v0.1.3: the window on the Version of this AP: the lines and the weapon columns that count with it (inp.byVersion, rollinput.mjs: "1 Boon with Actions
  * of 2 AP or more"). What the player switched stays (the state goes by a line's id).
  */
 export function showVersion(inp, ap) {

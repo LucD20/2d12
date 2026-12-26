@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t696 (build the packs first)
-// v0.1.FX (Effects review C16): a row of a Zone or an Aura can ask about its origin ("while its origin is Bloodied"): who placed the Zone, and the
+// v0.1.3 (Effects review C16): a row of a Zone or an Aura can ask about its origin ("while its origin is Bloodied"): who placed the Zone, and the
 // creature an Aura belongs to (the book, Chapter 3: "its Point of Origin is always the creature it belongs to"). Before, such a row never worked.
 import { lab } from "./fxlab.mjs";
 const { K, R, RQ, rule, item, put, say, done, names, pause } = await lab();

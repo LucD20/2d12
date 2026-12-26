@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t741
-// v0.1.FX (Effects review, Reviewer B's list and Builder 3's): the words of a term. "Why not" said the opposite for a fact whose `not` begins with
+// v0.1.3 (Effects review, Reviewer B's list and Builder 3's): the words of a term. "Why not" said the opposite for a fact whose `not` begins with
 // "unless"; what gave the Effect and what deals the damage had the same words; "unless A and while B" read two ways; "Their Rolls not its 2 AP
 // Version"; `{ or: "x" }` made a sentence throw.
 import { homebrew } from "./_homebrew.mjs";

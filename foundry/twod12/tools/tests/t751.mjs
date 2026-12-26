@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t751 (build the packs first)
-// v0.1.FX (the Effects review): the homebrew recipes of foundry/effects-recipes.md, the seed of the guide Lucas wants later. Read from the file itself:
+// v0.1.3 (the Effects review): the homebrew recipes of foundry/effects-recipes.md, the seed of the guide Lucas wants later. Read from the file itself:
 // each passes the check with no issue, its "Reads" line is what the sheet says today, and it does in play what its title promises (the real readers,
 // on the compendium's creatures). A recipe that stops working stops the release.
 import { check, done } from "./checklist/_kit.mjs";

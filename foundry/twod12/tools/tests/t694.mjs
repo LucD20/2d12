@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t694 (build the packs first)
-// v0.1.FX (Effects review C9, C10; the book, Chapter 2, Stacking): "While a creature has the same effect more than once, only the **highest value**
+// v0.1.3 (Effects review C9, C10; the book, Chapter 2, Stacking): "While a creature has the same effect more than once, only the **highest value**
 // applies. Each one keeps its own duration: when the higher one ends, the lower one is still there". C10: a number worked out from who gave it
 // ("2 + @origin.pow") is that value. "two of the same item count once": C9: a rule about its own weapon is one for each weapon (a roll is made with
 // one of them), a rule that isn't still counts once.

@@ -61,7 +61,7 @@ export function signatureInstead(s, it, choice) {
 /** The lowest Tier on which the Attribute is added to the damage (Infinity: never). Old cards and callers pass isWeapon. */
 export const attrFromTier = ctx => (ctx?.attrMode === "all" ? 1 : ctx?.attrMode === "t2" ? 2 : ctx?.attrMode === "none" ? Infinity : (ctx?.isWeapon ? 2 : Infinity));
 
-/** v0.1.FX: a spell's Path and School as marks beside its traits ("__path:Fire", "__school:Evocation"), from its ranks ("Fire 1 • Evocation 1"). The traits
+/** v0.1.3: a spell's Path and School as marks beside its traits ("__path:Fire", "__school:Evocation"), from its ranks ("Fire 1 • Evocation 1"). The traits
  *  kept for later (a card's flag, its damage, an Effect's cause, a Save's Action) carry them, so a rule about a Path reads them there too (Unburnt). */
 export function spellMarks(ranks = "") {
   if (!ranks) return [];

@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t740 (build the packs first)
-// v0.1.FX (Effects review M7, M3a, H6, H18, R15, C19, R18): a rule, a trigger or an ending written right that nothing ever runs is said, with what to do
+// v0.1.3 (Effects review M7, M3a, H6, H18, R15, C19, R18): a rule, a trigger or an ending written right that nothing ever runs is said, with what to do
 // instead; its neighbour that works has no issue; the editor doesn't offer it. (That a fact can be known where it is read: t738.)
 import { homebrew } from "./_homebrew.mjs";
 import { check, done } from "./checklist/_kit.mjs";

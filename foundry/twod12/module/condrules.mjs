@@ -13,7 +13,7 @@ export function dazeSplit(have, value) {
 }
 
 /**
- * The first active `limits` rule that stops this use ({ rule, effect }), or null: its whole `when` over the use's facts (U1). v0.1.FX (the Effects
+ * The first active `limits` rule that stops this use ({ rule, effect }), or null: its whole `when` over the use's facts (U1). v0.1.3 (the Effects
  * review, C5, R33): one loop for Actions and Reactions. use: { item (the Action), and what useFactsOf takes: traits (the weapon's mode among them),
  * version, ap, reaction ... }. test: which blocks to read.
  */
@@ -73,7 +73,7 @@ export const attrsToSaveAttr = attrs => {
 };
 const isBleedRule = r => r.ruleType === "atMoment" && r.moment === "turnEnd" && r.does === "damage";
 
-/** v0.1.FX (R6b): the DC of a Save against "its origin's": one number for Shake Off's label and the Save at the turn's end. 11 + the origin's highest
+/** v0.1.3 (R6b): the DC of a Save against "its origin's": one number for Shake Off's label and the Save at the turn's end. 11 + the origin's highest
  *  Modifier, as the turn's end always asked. */
 export function originDc(e, origin = effectOriginActor(e)) {
   const s = origin?.system ?? {};
@@ -99,7 +99,7 @@ export function bleedOf(e) {
 }
 
 /**
- * v0.1.FX (R8): the damage this creature's Effects deal at the end of its turn: [{ effect, b }], one for each turn-end rule that is on now, b as bleedOf
+ * v0.1.3 (R8): the damage this creature's Effects deal at the end of its turn: [{ effect, b }], one for each turn-end rule that is on now, b as bleedOf
  * gives it (one Effect stays one Lingering for Shake Off, its Save and "Several Lingerings"). The names in the dice are numbers (diceOf: "@value",
  * "1d4 + @origin.pow"). What was chosen when it was put on (flags.twod12.bleed) is its first rule's; a Lingering written only as that flag (no rule)
  * is on. v0.0.747 (final-spec 4.6 row 11): each rule is read with its test (rulesOfType: its `when`, the Effect on).
@@ -115,7 +115,7 @@ export function turnEndDamageOf(actor, effects) {
   return out;
 }
 
-/** v0.1.FX: what Shake Off is written for among these Effects: `lings` [{ b (bleedOf), id }], the Lingerings; `others` [name], an Effect whose Ends is a
+/** v0.1.3: what Shake Off is written for among these Effects: `lings` [{ b (bleedOf), id }], the Lingerings; `others` [name], an Effect whose Ends is a
  *  Save rolled with Shake Off and that is no Lingering (offersOf reads the same key). Pure. */
 export function shakeOffsOf(effects) {
   const lings = [], others = [];

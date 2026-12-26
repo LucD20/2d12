@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t693 (build the packs first)
-// v0.1.FX (Effects review R7, R32): a Defense rule about the attacker ("+2 Armor Defense against its origin") is asked with the creature that rolls,
+// v0.1.3 (Effects review R7, R32): a Defense rule about the attacker ("+2 Armor Defense against its origin") is asked with the creature that rolls,
 // and a Steadiness rule with the creature that moves it. Steadiness is worked out by the Defenses' loop, but "+1 to every Defense" isn't Steadiness.
 import { lab } from "./fxlab.mjs";
 const { K, rule, item, put, say, done } = await lab();

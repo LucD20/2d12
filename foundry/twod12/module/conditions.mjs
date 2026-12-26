@@ -83,12 +83,12 @@ export async function dazeAtTurnStart(c) {
 export const halveComps = comps => halveInPlace(comps);
 /** Lingering (v0.0.414 the book's name; v0.0.945 its key too, was bleed): at the end of each of the creature's turns, its damage is rolled on a damage card targeting it. */
 export async function bleedAtTurnEnd(actor, { onlyHalf = false, logAt = null } = {}) {
-  const list = turnEndDamageOf(actor, fxList(actor).filter(e => !e.disabled && (!onlyHalf || e.getFlag?.("twod12", "shakeHalf"))));   // v0.1.FX (R8): every turn-end rule of each
+  const list = turnEndDamageOf(actor, fxList(actor).filter(e => !e.disabled && (!onlyHalf || e.getFlag?.("twod12", "shakeHalf"))));   // v0.1.3 (R8): every turn-end rule of each
   if (!list.length) return;
   const { parseParts, rollParts } = await import("./inline.mjs");
   const tok = tokenOf(actor);
   for (const { effect: e, b } of list) {
-    if (Number(b.dmg) <= 0) continue;   // v0.1.FX: its names came to nothing ("@origin.pow" of 0)
+    if (Number(b.dmg) <= 0) continue;   // v0.1.3: its names came to nothing ("@origin.pow" of 0)
     const pool = bleedPool(b.pool, b.attrs);
     const parts = parseParts(`[${pool === "M" ? "R" : "V"}] ${b.dmg}${b.sub ? ` ${b.sub}` : ""}`);
     if (!parts.damage.length) continue;

@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t737.mjs)
-// v0.1.FX (the Effects review; C21, R36, R37, M13, M14): what nothing called is gone everywhere (a function only its test called reads as a way to
+// v0.1.3 (the Effects review; C21, R36, R37, M13, M14): what nothing called is gone everywhere (a function only its test called reads as a way to
 // do something), what was kept on purpose is still there, and a table written in two files is written once.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";

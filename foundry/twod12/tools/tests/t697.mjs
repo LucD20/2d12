@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t697 (build the packs first)
-// v0.1.FX (Effects review M10): a Zone's rounds are counted on the Effects' clock (effects.mjs durationStep). The book, Chapter 2, Rounds and Durations:
+// v0.1.3 (Effects review M10): a Zone's rounds are counted on the Effects' clock (effects.mjs durationStep). The book, Chapter 2, Rounds and Durations:
 // "Round-duration effects count down at the end of the initiative slot they were applied in, not of a creature". Before, an area counted at the end of
 // the turn of the creature whose turn it was, so in a squad, or after a swap, it ended on another turn than an Effect given with it.
 import { lab } from "./fxlab.mjs";

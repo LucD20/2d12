@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t733
-// v0.1.FX (Effects review, "a homebrewer sees the issues"): the issues of an Ends, of "if it's applied again", of a Zone and its rows, of what a
+// v0.1.3 (Effects review, "a homebrewer sees the issues"): the issues of an Ends, of "if it's applied again", of a Zone and its rows, of what a
 // Reaction holds, and of a rule stored with a wrong value were read by the tests only. The sheet shows each under the line it is about, in the look a
 // rule's issues have: "Off" (it doesn't work), "Not as written" (it is read as something else), "Warning" (nothing answers to it yet).
 import * as K from "./t501-corpus.mjs";

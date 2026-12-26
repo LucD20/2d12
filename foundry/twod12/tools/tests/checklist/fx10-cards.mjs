@@ -1,4 +1,4 @@
-// foundry/tested-by-code.md, fx10-cards (v0.1.FX, the Effects review): the cards whose behaviour the review changed. (Do / Expect: see foundry/tested-by-code.md.)
+// foundry/tested-by-code.md, fx10-cards (v0.1.3, the Effects review): the cards whose behaviour the review changed. (Do / Expect: see foundry/tested-by-code.md.)
 import { check, note, done } from "./_kit.mjs";
 import { homebrew } from "../_homebrew.mjs";
 import { winKit } from "./_d-window.mjs";

@@ -400,7 +400,7 @@ export async function regainAtTurnEnd(combat, c, prior = null) {
   // v0.0.736 (Never the Same Way Twice): its turn ending is the end of its last Action: the Effects that lasted through it end (bonus.mjs endArmed)
   if (a?.isOwner) { try { const { endArmed } = await import("./bonus.mjs"); await endArmed(a); } catch (e) { console.warn("twod12 | end an armed Effect", e); } }
   if (slowed && a?.isOwner) {
-    // v0.1.FX: only the ones that cost their AP now: a rule whose `when` doesn't hold took nothing, so its Effect stays; two of the same (`same`: one
+    // v0.1.3: only the ones that cost their AP now: a rule whose `when` doesn't hold took nothing, so its Effect stays; two of the same (`same`: one
     // counts, the other is covered by it) both end
     const cost = rulesOfType(a, "actionPoints", { withInactive: true }).filter(x => (!x.inactive || x.same) && x.rule.how === "regainsLess" && x.rule.endsAtTurnEnd && x.effect.getFlag?.(F, "rider") !== "down");
     const cardSlowed = [...(a.effects ?? [])].filter(e => cost.some(x => x.effect.id === e.id)).map(e => e.id);
@@ -532,7 +532,7 @@ export async function resetTurn(combat, { confirm = null } = {}) {   // confirm 
     const have = [...actor.effects].map(e => e.id);
     if (have.length) await deleteEffects(actor, have);
     if (a.effects.length) await actor.createEmbeddedDocuments("ActiveEffect", a.effects, { keepId: true, twod12Reset: true });
-    await refreshLight(actor);   // v0.1.FX: after the ones the deletes above asked for, over the Effects it has now
+    await refreshLight(actor);   // v0.1.3: after the ones the deletes above asked for, over the Effects it has now
   }
   if (scene) {
     await scene.updateEmbeddedDocuments("Token", snap.tokens.filter(t => scene.tokens.get(t._id)).map(t => ({ ...t })), { twod12Move: "forced", animate: true });

@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t730 (build the packs first)
-// v0.1.FX (Effects review H9): a rule stored without an id (every shipped armor's, a macro's) can be opened and removed on its sheet. normRule gave it
+// v0.1.3 (Effects review H9): a rule stored without an id (every shipped armor's, a macro's) can be opened and removed on its sheet. normRule gave it
 // a new id at every read, so the id the sheet drew was never the id a click found. Now fxrules.mjs normRules names it by its place, the same at every
 // read, and tools/content.mjs writes an id for the rules of every item type.
 import fs from "node:fs";

@@ -25,7 +25,7 @@ function tagsOf(source, target) {
 }
 
 /**
- * The damage moment's rules that this damage sets off: [{ fxUuid, rule, sub, source, hover }], one an Effect. v0.1.FX (the Effects review, R3): the
+ * The damage moment's rules that this damage sets off: [{ fxUuid, rule, sub, source, hover }], one an Effect. v0.1.3 (the Effects review, R3): the
  * whole `when` of each (automation.mjs momentRules). comps: [{ sub, total, pool }]; from: moment.mjs damageSource, what dealt it ({ traits, direct,
  * tier }; none: a rule that asks is closed). mayFire: before the roll (triggerNotices): the pools and the Tier aren't known.
  */

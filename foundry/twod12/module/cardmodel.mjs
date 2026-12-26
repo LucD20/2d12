@@ -109,7 +109,7 @@ export function cardModel(item, { actor = null, weapon = null, fists = false } =
   for (const { rule: r } of bLines) {
     const st = lineState(r), to = /Before$/.test(st) ? SL : RL;
     if (st && r.line && !r.spendForDice) to[st] = to[st] ? `${to[st]} ${r.line}` : r.line;
-    if (Number(r.extraDice) > 0 && st === "strainedBefore") {   // v0.1.FX (R22): the one line the roll reads it on (actions.mjs strainedExtraD)
+    if (Number(r.extraDice) > 0 && st === "strainedBefore") {   // v0.1.3 (R22): the one line the roll reads it on (actions.mjs strainedExtraD)
       const txt = `On a Tier ${Number(r.extraDiceTier) || 3}, this Action deals ${Math.max(1, Number(r.extraDice) || 1)}[D] more.`;
       SL[st] = SL[st] ? `${SL[st]} ${txt}` : txt;
     }

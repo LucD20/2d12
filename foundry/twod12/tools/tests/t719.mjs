@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t719
-// v0.1.FX (the Effects review, R8, R6b): damage at the end of a creature's turn. Every turn-end rule of an Effect deals its own, only while its test
+// v0.1.3 (the Effects review, R8, R6b): damage at the end of a creature's turn. Every turn-end rule of an Effect deals its own, only while its test
 // holds, with the names in its dice as numbers. Before: the Effect's first rule alone, whatever its test, and "@origin.pow" went to the roller as
 // written. And "a Save against its origin's DC" is one number: Shake Off's label said 13 while the turn's end asked another.
 import { check, done } from "./checklist/_kit.mjs";

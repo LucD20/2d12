@@ -82,7 +82,7 @@ const removedLightSys = { ...editedSys, rules: [editedSys.rules[0]] };
 const res2 = FS.appliedUpdate(parentFx, removedLightSys, removedLightSys, "Radiant Grip", "x.svg");
 console.log("appliedUpdate detects light removal:", res2.lightChanged, "light:", res2.light);
 
-// Live token light sync test: add -> edit (preserves original backup) -> remove (restores original). v0.1.FX: refreshLight reads the light the
+// Live token light sync test: add -> edit (preserves original backup) -> remove (restores original). v0.1.3: refreshLight reads the light the
 // Effect's rules hold (as fxrules.mjs normRule writes it) and keeps the token's own light on the token (flag ownLight), not on the Effect
 const tdFlags = {};
 const td = { uuid: "Scene.s.Token.t1", light: { bright: 0, dim: 0, color: null, alpha: 0.5, animation: { type: null, speed: 5, intensity: 5 } }, updates: [], getFlag: (s, k) => tdFlags[k],

@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t711
-// v0.1.FX (the Effects review, R3, C7, M2, H1): "when it deals damage, that creature gains..." and "when it takes damage, it gains..." read the whole
+// v0.1.3 (the Effects review, R3, C7, M2, H1): "when it deals damage, that creature gains..." and "when it takes damage, it gains..." read the whole
 // `when`. Before, only a damage type, a pool and a Tag were read: "only from a [Strike]", "against a Bloodied creature", an "or" or a "not" gave the
 // Effect whatever happened. The Effect also comes with its value and with the Action that dealt the damage. Played as an Action's card deals it.
 import { check, done } from "./checklist/_kit.mjs";

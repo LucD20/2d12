@@ -105,7 +105,7 @@ export async function onStateChange(actor, words) {
   }
 }
 
-/** v0.1.FX (the Effects review): a creature became, or stopped being, Bloodied or Strained (an undo included): the Zones and Auras whose rows ask it are read again. */
+/** v0.1.3 (the Effects review): a creature became, or stopped being, Bloodied or Strained (an undo included): the Zones and Auras whose rows ask it are read again. */
 async function refreshAreas() {
   try { (await import("./areafx.mjs")).forgetAreas(); (await import("./zone.mjs")).scheduleZoneRefresh(); (await import("./aura.mjs")).scheduleAuraRefresh(); } catch (e) { console.warn("twod12 | Zones and Auras", e); }
 }

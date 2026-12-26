@@ -13,7 +13,7 @@ import { weaponRanges, rangeEnds } from "./weaponrange.mjs";
 import { rulesOfType, ruleHolds, useFactsOf, forTarget } from "./rulequery.mjs";
 
 const num = v => Number(v) || 0;
-/** v0.0.678 (E5): does this creature flank with any ally that threatens the creature (a `rolls` rule's flanksWithAnyAlly: Gang Up)? v0.1.FX (R10, C6): its
+/** v0.0.678 (E5): does this creature flank with any ally that threatens the creature (a `rolls` rule's flanksWithAnyAlly: Gang Up)? v0.1.3 (R10, C6): its
  *  `when` is asked of the roll: traits (the roll's set; null: no roll in hand, the overlay's) and target (its actor); a term nobody can say closes it. */
 export const flanksWithAny = (actor, traits = null, target = null) => {
   let facts = null;

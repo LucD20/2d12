@@ -407,7 +407,7 @@ async function barModel(actor, token = null) {
   // v0.0.597: a Lingering shows Shake Off in Situational
   try {
     const { shakeOffsOf, bleedText, lingeringTag } = await import("./condrules.mjs");
-    const { lings } = shakeOffsOf(activeFx);   // v0.1.FX: the Lingerings alone: the Action ends nothing else yet (inline.mjs handleShakeOff), so its `others` get no button
+    const { lings } = shakeOffsOf(activeFx);   // v0.1.3: the Lingerings alone: the Action ends nothing else yet (inline.mjs handleShakeOff), so its `others` get no button
     if (lings.length) {
       const btns = basicBtns(["shakeOff"]);
       const lead = lings.length > 1 ? `Lingering ×${lings.length}` : "Lingering";

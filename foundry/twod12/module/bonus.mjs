@@ -9,7 +9,7 @@ import { testWhen } from "./facts.mjs";   // v0.0.750 (the Effect redesign, stag
 const tierList = ts => (ts?.length ? ts : [1, 2, 3]).map(t => Number(String(t).replace(/^t/, ""))).filter(n => [1, 2, 3].includes(n));
 
 /**
- * v0.1.FX (C13): what a rule about a roll's damage knows of that roll, for one target. o is the reader's to give: target, targets (every creature the
+ * v0.1.3 (C13): what a rule about a roll's damage knows of that roll, for one target. o is the reader's to give: target, targets (every creature the
  * roll is against), tier, ap (printed; else its version's), crit; what the reader can't say yet is unknown. against: the facts of the target's own rules
  * ("rolls against them"); without it, the roller's.
  */
@@ -51,7 +51,7 @@ export function collectBonuses(actor, traits, tier, opts = {}) {
     ...(t ? extraDamageOf(t, true, rulesOfType(t, "rolls", { target: actor }), () => damageRollFacts(actor, traits, o, { against: true }), o) : [])];
 }
 /**
- * v0.1.FX (C14): the extra damage of one creature's rules on a roll: the roller's own ("theirs"), or with `against` the target's ("againstThem"). Both
+ * v0.1.3 (C14): the extra damage of one creature's rules on a roll: the roller's own ("theirs"), or with `against` the target's ("againstThem"). Both
  * read the same: the names in its dice, [Mod], [Boons], [D], the Action's own pool and subtype, "the next one only" (spend) and "once a round". The
  * one difference is once a round: the roller's own is chosen after the roll (once: splitOnce holds it apart); one a target's rule adds comes by itself
  * the first time (onceOn), and useTheirs marks it on that target.
@@ -90,7 +90,7 @@ function extraDamageOf(bearer, against, rules, factsOf, opts) {
   return out;
 }
 /**
- * v0.1.FX (C14): a roll against this creature took the damage its own rules add: "the next one only" is spent and "once a round" is used, on it (the GM
+ * v0.1.3 (C14): a roll against this creature took the damage its own rules add: "the next one only" is spent and "once a round" is used, on it (the GM
  * writes it when the roller doesn't own it: markSpent, markOnce). Two rolls in the same instant can both read it as not used yet.
  */
 export async function useTheirs(target, bonuses) {
@@ -102,7 +102,7 @@ export async function useTheirs(target, bonuses) {
 /**
  * v0.0.864 (Lucas, 2026-12-19, "Build E4 and E6"; E6, Frays of Sleep): what makes this creature's damage lower on this roll: its `rolls` rules
  * (whoseRolls "theirs") with lessDamage whose roll terms hold. [{ effect, dice }]; actions.mjs rollDamage rolls each once and takes it off the damage.
- * v0.1.FX: roll: what the roll is (damageRollFacts); "once a round" gives its key (once), and roll.kept are the keys this same damage used already
+ * v0.1.3: roll: what the roll is (damageRollFacts); "once a round" gives its key (once), and roll.kept are the keys this same damage used already
  * (it is rolled again).
  */
 export function collectLessDamage(actor, traits, roll = {}) {
@@ -158,7 +158,7 @@ export function bonusesNotNow(actor, traits, roll = {}) {
  * on this target's roll (its Boons left after the Banes cancel them). "[Boons]d4!" with 2 is "2d4!"; with 0 (or less) it is null (not dealt, and a
  * once-a-round use isn't spent). boons undefined (the dialog, before the roll): the words "1d4! a Boon".
  */
-const hasDieToken = dmg => /\[d\]/i.test(String(dmg ?? ""));   // v0.1.FX: "1[D]" before the roll is "1d8!" after it: its key stays the written one
+const hasDieToken = dmg => /\[d\]/i.test(String(dmg ?? ""));   // v0.1.3: "1[D]" before the roll is "1d8!" after it: its key stays the written one
 export const hasBoonsToken = dmg => /\[boons\]/i.test(String(dmg ?? ""));
 export function boonsDamage(dmg, boons) {
   if (dmg === null) return null;
@@ -221,7 +221,7 @@ export const withChosen = (r, chosen = []) => [...(r?.bonuses ?? []), ...(r?.hel
  * Save or a Check; an Ends "they use an Action" with no filter ("any Action") is met only by one. v0.0.736 (Lucas, Never the Same Way Twice):
  * an Ends with `after` lasts through that Action: the first match arms it (flags.twod12.ends.action.armed) instead, and endArmed deletes it
  * once that Action is over (its user starts another Action; its turn ending is its time Ends).
- * v0.1.FX (H10): used: what the use is, as useFactsOf reads it ({ item, version, paid, reaction, weapon... }), and its roll's tier and crit.
+ * v0.1.3 (H10): used: what the use is, as useFactsOf reads it ({ item, version, paid, reaction, weapon... }), and its roll's tier and crit.
  * rollOnly: a roll that is no use of an Action (a Save, a Check, the Check of a card's chip, which carries its Action's name and traits): only
  * "their next roll" is asked, so the chip of an Action already used doesn't count as a second use of it.
  */
@@ -259,7 +259,7 @@ export function actionEndHolds(en, facts, { rolled = false, use = false } = {}, 
 /** The facts an ending is asked over: the whole of the Action when the caller has it (useFactsOf), else its traits (a Save, a Check). */
 const endFacts = (actor, traits, { item = null, ...o }) => (item ? useFactsOf(actor, item, { ...o, traits, roll: true }) : rollFacts(actor, traits, o));
 /** v0.0.943: the ids of the Effects that one use of an Action with these traits ends (at once, or once it is over): they count for that use alone.
- *  used (v0.1.FX): what the use is, as expireOnUse's. */
+ *  used (v0.1.3): what the use is, as expireOnUse's. */
 export function endedByUse(actor, traits, used = {}) {
   const mine = [...(actor?.effects ?? [])].filter(e => effectEnds(e).theyUseAction);
   if (!mine.length) return new Set();

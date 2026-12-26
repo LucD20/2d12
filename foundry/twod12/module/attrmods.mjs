@@ -11,7 +11,7 @@ export function applyAttrDeltas(base, mods = []) {
 }
 
 /** The changes this actor's rules make: [{ attrs, delta, name }]. An amount is a whole number (Riled: -1, times its value) or a formula over @value
- *  (v0.1.FX); no other name reads here (an Attribute worked out from an Attribute could loop). */
+ *  (v0.1.3); no other name reads here (an Attribute worked out from an Attribute could loop). */
 export function attrMods(actor) {
   const out = [];
   let list = [];

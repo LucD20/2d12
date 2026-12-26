@@ -67,7 +67,7 @@ const rxWild = [], rxNoLine = [];
 for (const [key, fn] of Object.entries(RX.TRIGGER_FIELDS)) { const l = X.triggerLineOf(key); if (!l) { rxNoLine.push(key); continue; } for (const p of pathsIn(fn.toString())) if (!l.paths.includes(p)) rxWild.push(`${key}: ${p}`); }
 check("a Reaction: every key on one line, none on two", !rxUnowned.length && !rxStray.length, [...rxUnowned, ...rxStray]);
 check("a Reaction: every control is a line's and writes its paths", !rxNoLine.length && !rxWild.length && X.TRIGGER_LINES.every(l => RX.TRIGGER_FIELDS[l.key]), [...rxNoLine, ...rxWild]);
-// v0.1.FX (H10): and the check accepts one of its terms there: a fact this reader can never meet isn't offered
+// v0.1.3 (H10): and the check accepts one of its terms there: a fact this reader can never meet isn't offered
 const valuesOf = fam => (fam.type === "number" ? [2] : fam.values === null ? [""] : fam.type === "relation" ? fam.only ?? [] : [...X.valuesFor(fam.key).map(v => v[0]), "x", "advance", "evade"]);
 // (a term it has already isn't offered again; a grant with no moment yet takes terms for the moment to come)
 const asked = (fam, issues, was, has = []) => valuesOf(fam).map(v => X.termFor(fam.key, v)).filter(t => !has.includes(t)).some(t => !issues(t).some(i => !was.includes(i) && !/^warning|the grant is made once/.test(i)));

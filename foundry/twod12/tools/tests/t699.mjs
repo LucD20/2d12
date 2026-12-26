@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t699 (build the packs first)
-// v0.1.FX (Effects review R12): "only N at a time" (ifAppliedAgain.exclusiveGroup) ends the oldest one, whichever client gave them and after a reload:
+// v0.1.3 (Effects review R12): "only N at a time" (ifAppliedAgain.exclusiveGroup) ends the oldest one, whichever client gave them and after a reload:
 // the order is the server's time of each (flag appliedAt), not a count each client keeps from its own start. One on a creature the user doesn't own is
 // deleted by the GM (the socket message deleteEffect), where the user's own delete was refused.
 import { lab } from "./fxlab.mjs";

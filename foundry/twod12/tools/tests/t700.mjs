@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t700 (build the packs first)
-// v0.1.FX (Effects review R2): the light a creature's Effects shed. The book, Chapter 3, Light: "Light never makes a square darker: where several lights
+// v0.1.3 (Effects review R2): the light a creature's Effects shed. The book, Chapter 3, Light: "Light never makes a square darker: where several lights
 // reach, use the brightest one." The token shows the brightest one its Effects shed now, and its own light again when none does, in whatever order they
 // end. Before, each Effect kept "the light before me": the last one put on won, and ending them out of order left a light nothing shed.
 import { lab } from "./fxlab.mjs";

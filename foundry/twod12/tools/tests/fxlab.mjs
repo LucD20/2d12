@@ -1,4 +1,4 @@
-// v0.1.FX (the Effects review): a homebrew item on a table. The checklist kit (its creatures, map, fights and turns) with a short way to write an
+// v0.1.3 (the Effects review): a homebrew item on a table. The checklist kit (its creatures, map, fights and turns) with a short way to write an
 // Effect or a Feature by hand, put it on a creature through effects.mjs createEffect, and end turns as Foundry does. Not a test by itself:
 //   const L = await lab();  const ward = L.item("Ward", { rules: [L.rule("stats", { stat: "speed", amount: 1 })] });  await L.put(orc, ward, { origin: kaela });
 import { table, fight, pause, until } from "./checklist/_b-table.mjs";

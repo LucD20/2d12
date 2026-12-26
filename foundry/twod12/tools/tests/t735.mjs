@@ -1,4 +1,4 @@
-// v0.1.FX (the Effects review: C17, H8, M1, M11, M16): a rule's sentence says every term of its `when` and every part it has. Pure.
+// v0.1.3 (the Effects review: C17, H8, M1, M11, M16): a rule's sentence says every term of its `when` and every part it has. Pure.
 import * as K from "./t501-corpus.mjs";
 K.stubs();
 globalThis.CONFIG.statusEffects = K.statusEffects();

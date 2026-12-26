@@ -362,7 +362,7 @@ export async function postZoneCard(region) {
   const { sysCard } = await import("./sysmsg.mjs");
   await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: origin ?? undefined }), content: sysCard({ title: `${esc(z.name ?? "Zone")} is placed`, lead: esc(origin?.name ?? ""), text: `${text}${btn}` }) });
 }
-/** v0.1.FX: deletes a Zone's Region; a player who may not delete one asks the GM's client (damage.mjs, the message deleteRegion). True once it is gone. */
+/** v0.1.3: deletes a Zone's Region; a player who may not delete one asks the GM's client (damage.mjs, the message deleteRegion). True once it is gone. */
 async function endZoneRegion(region) {
   if (region.canUserModify?.(game.user, "delete") !== false) try { await region.delete(); return true; } catch (e) { /* refused: the GM does it */ }
   const { emitSocket } = await import("./socket.mjs");
@@ -390,7 +390,7 @@ export async function zoneEndClick(button) {
   const c = game.combat?.started ? game.combat.combatants.find(x => x.tokenId === tok?.id) : null, C = await import("./combat.mjs");
   if (c && ap && C.getAP(c) < ap) return ui.notifications.warn(`${c.name} has ${C.getAP(c)} AP: ending it costs ${ap}.`);
   if (!(await endZoneRegion(region))) return ui.notifications.warn(`${z.name ?? "The Zone"} is still there: only the GM can remove it (ask the GM).${c && ap ? " No AP spent." : ""}`);
-  if (c && ap) await C.setAP(c, C.getAP(c) - ap, `${z.name ?? "Zone"}: ended`, { kind: "spend" });   // v0.1.FX: once it is gone (it was before, and a refused delete kept the AP)
+  if (c && ap) await C.setAP(c, C.getAP(c) - ap, `${z.name ?? "Zone"}: ended`, { kind: "spend" });   // v0.1.3: once it is gone (it was before, and a refused delete kept the AP)
   const { sysLine } = await import("./sysmsg.mjs");
   await ChatMessage.create({ content: sysLine("fa-hand", `<b>${esc(tok?.name ?? game.user.name)}</b> ends <b>${esc(z.name ?? "the Zone")}</b>${ap && c ? ` (${ap} AP)` : ""}.`) });
 }

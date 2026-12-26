@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t672 (build the packs first)
-// v0.1.FX (the Effects review, R25): one endsWithEncounter (rulequery.mjs). There were two, joined by "or" where an encounter ends (escalation.mjs
+// v0.1.3 (the Effects review, R25): one endsWithEncounter (rulequery.mjs). There were two, joined by "or" where an encounter ends (escalation.mjs
 // resetAfterCombat), and the second never read "Doesn't end at the end of the encounter": a homebrew curse with no duration, with that switch on,
 // was deleted after each fight. The switch is asked first now. Everything else ends as it did.
 import { homebrew } from "./_homebrew.mjs";

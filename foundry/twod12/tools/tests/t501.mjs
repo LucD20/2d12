@@ -87,7 +87,7 @@ for (const h of CONDS) for (const v of VALUED.has(h.name) ? [1, 3] : [2]) {
   put("saveRowMods", h.key, `v${v}`, IN.saveRowMods({ actor: a }, null));
 }
 const has = (u, f) => u.rules.some(r => r && f(FR.normRule(r)));
-// useBlockedWhy (v0.1.FX: was blockingEffect, the same loop): a creature with each limits rule, for each use: the Effect that blocks it
+// useBlockedWhy (v0.1.3: was blockingEffect, the same loop): a creature with each limits rule, for each use: the Effect that blocks it
 for (const u of UNITS) {
   if (!has(u, r => r.ruleType === "limits")) continue;
   const fx = asEffect(u), a = bearer([fx]);
