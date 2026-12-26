@@ -1,3 +1,5 @@
+**BUILT in v0.0.778 and v0.0.779. The text below is the plan as it stood before it was built, so its "nothing built" is out of date.**
+
 # Stacking: Foundry follows the book's new rule (plan only, nothing built)
 
 Written 2026-12-14 on `pack-armor-passives`, at v0.0.777. The rule: `book/rules-src/02-turns.md` "#### Stacking" (applied 2026-12-14), `book/rules-backlog.md` "STACKING: SAME EFFECTS ONLY", `book/research/stacking.md`. Lucas: "Same effects dont stack, and we already have named effects (field, support etc), so we can just focus on same effects stacking." "We dont need to name all. Unnamed effects simply add up." Paths are under `foundry/twod12/`. Everything here was read in the code, nothing was run: step 1 of the build is the test that freezes today's numbers.

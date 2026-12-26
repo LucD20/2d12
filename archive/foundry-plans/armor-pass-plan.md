@@ -1,3 +1,5 @@
+**BUILT in v0.0.793 to v0.0.854. The text below is the plan as it stood before it was built, so its "nothing built" is out of date.**
+
 # Foundry's armor pass: the plan (2026-12-14; nothing built)
 
 Lucas: "Plan the foundry changes, making sure to remove deprecated features, bring the new ones. Give the best armor for each PC." Branch `pack-armor-passives`, system at v0.0.770. The book: `book/rules-src/15-gear.md` "## Armor" (lines 222 to 316), Chapter 6 (Drop Prone, Grab), Chapter 2 (`02-turns.md:211-215`, willing). The record: `book/cards/armor-redesign.md` Pass 2; pricing: `book/cards/armor-pricing.md`. Paths below are under `foundry/twod12/` unless they start with `book/`.

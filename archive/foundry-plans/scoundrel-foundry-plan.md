@@ -1,3 +1,5 @@
+**BUILT in v0.0.672 to v0.0.685. The text below is the plan as it stood before it was built, so its "nothing built" is out of date.**
+
 # The Scoundrel and the new conditions in Foundry: the plan
 
 Written 2026-12-05, after the book pass (`book/rules-src/16-scoundrel.md`, `book/cards/stage0/scoundrel.json`, Chapter 8). Nothing here is built yet.

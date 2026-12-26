@@ -1,3 +1,5 @@
+**BUILT in v0.0.780. The text below is the plan as it stood before it was built, so its "nothing built" is out of date.**
+
 # The name after the amount: "1 Boon (Support)", "+1 Speed (Field)" (plan only, nothing built)
 
 Written 2026-12-14 on `pack-armor-passives`, at v0.0.778 (commit 74fc2b0a; the working tree was clean when this was read). Lucas decided: "Yes, adopt it". This file plans the wording change alone. Paths in the Foundry sections are under `foundry/twod12/`.

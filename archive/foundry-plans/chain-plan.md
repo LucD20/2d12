@@ -1,3 +1,5 @@
+**BUILT in v0.0.783 and v0.0.784. The text below is the plan as it stood before it was built, so its "nothing built" is out of date.**
+
 # [Chain]: targets resolved one at a time, in a chosen order, until the card's stop (plan only, nothing built)
 
 Written 2026-12-15 on `pack-armor-passives`, at v0.0.782. Lucas, 2026-12-15: "sequential effects ... like the famous Chain Lightning: You target X amount, click to use the Action. It send to the chat, with all targets. GM or player can organize the order. Then click Resolve and the player (or GM if player isnt on) get the roll dialog, in order. For this one [Tumble], Tier 1 stops the chain. For future Chain Lightning, Critical on the save (it wouldnt be player vs each creature, but each creature rolls a save) stops the chain."

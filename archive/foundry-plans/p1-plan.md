@@ -1,3 +1,5 @@
+**BUILT in v0.0.771. The text below is the plan as it stood before it was built, so its "nothing built" is out of date.**
+
 # P1: every roll knows its Action (plan only, nothing built)
 
 > Renumbered at v0.0.777 (the merge of pack-loh-distance): t523 here is now t527, t524 is t528, t525 is t529; t526 kept.

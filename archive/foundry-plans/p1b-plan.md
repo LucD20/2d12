@@ -1,3 +1,5 @@
+**BUILT in v0.0.794. The text below is the plan as it stood before it was built, so its "nothing built" is out of date.**
+
 # P1b: a chip's Check against several creatures, split by target (plan only, nothing built)
 
 Written 2026-12-15 on `pack-armor-passives`, at v0.0.781. The open line: `foundry/foundry-backlog.md`, THE ARMOR PASS, "P1b" (Lucas, 2026-12-14, Q3 of `foundry/p1-plan.md`: "after P1"). This file plans P1b alone. Paths are under `foundry/twod12/`. Everything here was read in the code and the book, nothing was run: step 1 of the build is the test that freezes today's answers.
