@@ -1,0 +1,24 @@
+/* The page round the mockups: the ground, the captions, the two switches, and what Foundry's own CSS gives a window. Not part of the build. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #24272a; color: #dcd8d0; font: 14px/1.45 "Source Sans 3", sans-serif; padding: 20px 24px 40px; }
+body.theme-light { background: #b9bcb4; color: #1c1c1c; }
+.pg-top { display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; position: sticky; top: 0; z-index: 9; background: inherit; padding: 6px 0; }
+.pg-top h1 { margin: 0; font: 700 24px/1.2 "Source Serif 4", serif; flex: 1; }
+.pg-sw { display: inline-flex; gap: 10px; }
+.pg-sw a { color: inherit; opacity: .6; cursor: pointer; } .pg-sw a.on { opacity: 1; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.pg h2 { margin: 34px 0 4px; font: 700 21px/1.2 "Source Serif 4", serif; } .pg h3 { margin: 22px 0 2px; font: 700 16px/1.3 "Source Sans 3", sans-serif; }
+.pg p.pg-n { margin: 0 0 10px; max-width: 95ch; }
+.pg-row { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+.mk-cap { margin: 0 0 6px; font: 600 13px/1.3 "Source Sans 3", sans-serif; }
+.application { position: relative; display: flex; flex-direction: column; border: 1px solid #000; border-radius: 6px; background: var(--ui-bg); color: var(--ui-ink); overflow: hidden; box-shadow: 0 0 10px rgba(0,0,0,.5); font-family: "Source Sans 3", sans-serif; font-size: 14px; }
+.application > .window-header { display: flex; align-items: center; gap: 8px; flex: 0 0 36px; padding: 0 10px; background: rgba(0,0,0,.5); color: #f0f0e0; }
+.application > .window-header .window-title { flex: 1; margin: 0; font: 400 14px/1 "Source Sans 3", sans-serif; border: 0; color: inherit; }
+.application > .window-header .mk-x { all: unset; opacity: .8; font-size: 16px; padding: 0 4px; }
+.application > .window-content { flex: 1; min-height: 0; overflow: hidden auto; padding: 16px; display: flex; flex-direction: column; scrollbar-width: thin; }
+i.mk-fa { display: inline-flex; width: 1.1em; height: 1em; align-items: center; justify-content: center; vertical-align: -.125em; }
+i.mk-fa svg { width: 1em; height: 1em; fill: currentColor; } i.mk-fa svg.ln { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mk-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+/* Foundry's own: fields and buttons take the page's font; the tab bar's `?` centered on its line */
+button, input, select, textarea { font-family: inherit; }
+.twod12.sheet nav.tabs .fr-q { display: inline-flex; align-items: center; justify-content: center; }

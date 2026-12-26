@@ -1,0 +1,52 @@
+/* The mockup's own rules: what the build adds to styles/items-dialogs.css. Every color is a token of the system. */
+
+/* 1. Magic on the Class sheet (alternative B; A adds nothing) */
+.twod12-type .is-sheet table.is-st td.mg-w { white-space: normal; width: 50%; }
+.twod12-type .is-sheet .mg-kind { padding: 4px 0 2px; }
+.twod12-type .is-sheet .mg-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.twod12-type .is-sheet .mg-hd { display: flex; align-items: center; gap: 8px; padding: 6px 0 2px; }
+.twod12-type .is-sheet .mg-col table.is-st :is(th, td) { padding-block: 2px; vertical-align: middle; }
+.twod12-type .is-sheet .mg-col table.is-st tbody th { font-weight: 400; }
+.twod12-type .is-sheet .mg-col table.is-st tr.mg-no th { color: var(--ui-faint); }
+.twod12-type .is-sheet .mg-col .is-chk { display: flex; }
+
+/* 2. The code view of an item */
+.twod12-type .twod12.sheet nav.tabs .cv-tab { white-space: nowrap; }
+.twod12-type .is-sheet a.cv-brace { align-self: center; padding: 2px 8px; color: var(--ui-mute); font-weight: 700; line-height: 1.4; cursor: pointer; border-bottom: 2px solid transparent; text-decoration: none; }
+.twod12-type .is-sheet a.cv-brace:hover { color: var(--ui-ink); }
+.twod12-type .is-sheet a.cv-brace.on { color: var(--ui-gold); border-bottom-color: var(--ui-gold); }
+/* the plate is dark in Classic, light theme too: the plate's own second color, as its kind has (belongs in look-classic.css) */
+html.look-classic.twod12-type .is-sheet .is-plate a.cv-brace { color: var(--cl-name-2); }
+html.look-classic.twod12-type .is-sheet .is-plate a.cv-brace.on { border-bottom-color: var(--cl-name-2); }
+.twod12-type .fr-tab .cv-key { display: inline-flex; align-items: baseline; gap: 6px; min-height: 1.4em; }
+.twod12-type .fr-tab .cv-key i { width: 3px; height: 12px; align-self: center; background: var(--ui-gold); }
+.twod12-type .fr-tab .cv-w { display: grid; border: 1px solid var(--ui-border); background: var(--ui-bg); }
+.twod12-type .fr-tab :is(.cv-back, textarea.cv-src) { grid-area: 1 / 1; box-sizing: border-box; min-width: 0; margin: 0; padding: 6px 0; font: 12.5px/21px ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
+.twod12-type .fr-tab .cv-back { color: var(--ui-ink); }
+.twod12-type .application.twod12-styled .fr-tab textarea.cv-src { width: 100%; height: 100%; min-height: 0; padding: 6px 8px 6px 42px; border: 0; border-radius: 0; background: transparent; color: transparent; caret-color: var(--ui-ink); resize: none; overflow: hidden; box-shadow: none; outline: none; }
+.twod12-type .fr-tab .cv-w:focus-within { border-color: var(--ui-rule-gold); }
+.twod12-type .fr-tab .cv-l { position: relative; padding: 0 8px 0 42px; }
+.twod12-type .fr-tab .cv-l > i { position: absolute; left: 0; width: 28px; text-align: right; font-style: normal; color: var(--ui-faint); }
+.twod12-type .fr-tab .cv-l > b { font-weight: 400; color: var(--ui-gold); }
+.twod12-type .fr-tab .cv-l.h { box-shadow: inset 3px 0 0 var(--ui-gold); }
+.twod12-type .fr-tab .cv-l.err { box-shadow: inset 3px 0 0 var(--ui-bane); background: var(--ui-hover); }
+.twod12-type .fr-tab .cv-l.err > i { color: var(--ui-bane); }
+.twod12-type .fr-tab .cv-l.warn { box-shadow: inset 3px 0 0 var(--ui-warn-border); background: var(--ui-hover); }
+.twod12-type .fr-tab .cv-l.warn > i { color: var(--ui-warn-ink); }
+.twod12-type .fr-tab .cv .fl-pop { position: absolute; left: 41px; right: 8px; margin: 0; }
+.twod12-type .fr-tab .cv-list { max-height: 252px; overflow: hidden auto; scrollbar-width: thin; }
+.twod12-type .fr-tab .cv-list .fl-pr { cursor: pointer; grid-template-columns: 130px minmax(0, 1fr) auto; white-space: normal; }
+.twod12-type .fr-tab .cv-foot { position: sticky; bottom: 0; z-index: 3; background: var(--ui-panel); padding: 1px 0 10px; }
+.twod12-type .fr-tab .cv-foot .fl-msgs li { cursor: pointer; grid-template-columns: 62px minmax(0, 1fr); }
+.twod12-type .fr-tab .cv-sp { flex: 1; }
+/* alternative B's list */
+.twod12-type .fr-tab .cv-two { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 14px; align-items: start; }
+.twod12-type .fr-tab .cv-side { font-size: 13px; border-top: 1px solid var(--ui-rule-gold); }
+.twod12-type .fr-tab .cv-side h4 { margin: 0; padding: 6px 0 3px; border-bottom: 1px solid var(--ui-hairline); font: 700 13px/1.3 var(--ui-font-body); color: var(--ui-ink); }
+.twod12-type .fr-tab .cv-side a + h4 { margin-top: 10px; }
+.twod12-type .fr-tab .cv-side a { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; padding: 3px 0; border-bottom: 1px solid var(--ui-hairline); color: var(--ui-ink); text-decoration: none; cursor: pointer; }
+.twod12-type .fr-tab .cv-side a:hover { background: var(--ui-hover); }
+.twod12-type .fr-tab .cv-side a b { font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--ui-gold); }
+.twod12-type .fr-tab .cv-side a span { color: var(--ui-mute); }
+.twod12-type .fr-tab .cv-side a em { flex: 1 0 100%; font-style: normal; color: var(--ui-mute); line-height: 1.35; }
+@container (max-width: 560px) { .twod12-type .fr-tab .cv-two { grid-template-columns: minmax(0, 1fr); } }
