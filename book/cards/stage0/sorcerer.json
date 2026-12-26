@@ -93,7 +93,7 @@
       ]
      }
     },
-    "automationNote": "Use readies the release (1 AP, once a turn): the Stoked Effect on you shows it, and the chat says so; your next [Fire, Spell] Action this turn adds 1d8! Fi for each stack to its first target's damage on every Tier that deals damage, and the Fireblood Effect ends; unused by the end of your turn, 1 stack is lost (said in the chat). By hand: on a Save spell (Blood Bloom) or one with no Tiers (Burning Ground), add the dice to one creature yourself (the chat line gives the number)."
+    "automationNote": "Use readies the release (1 AP, once a turn): the Stoked Effect on you shows it, and the chat says so; your next [Fire, Spell] Action this turn adds 1d8! Fi for each stack to its first target's damage on every Tier that deals damage, and the Fireblood Effect ends; unused by the end of your turn, 1 stack is lost (said in the chat). On a Save spell (Blood Bloom) you choose the creature on the map before the Saves, and its damage has the dice. By hand: on a spell with no Tiers (Burning Ground), add the dice to one creature yourself (the chat line gives the number)."
    }
   },
   {
@@ -258,7 +258,7 @@
     "areaCfg": {
      "targets": "all"
     },
-    "automationNote": "the 2 Burst placed within 8, every creature in it saves (Instinct against your Power DC), its damage by Tier with your Power Modifier. By hand: Stoke's dice on it (one creature). Its Overcast, once chosen, is on Tier 1."
+    "automationNote": "the 2 Burst placed within 8, every creature in it saves (Instinct against your Power DC), its damage by Tier with your Power Modifier. Stoke's dice go to the creature you choose before the Saves. Its Overcast, once chosen, is on Tier 1."
    }
   }
  ]

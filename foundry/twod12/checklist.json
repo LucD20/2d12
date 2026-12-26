@@ -1017,6 +1017,20 @@
    "name": "Watch: Kaela",
    "items": [
     {
+     "id": "n1026-stoke-pick",
+     "v": "v0.1.11",
+     "title": "Stoke on Blood Bloom: choosing the creature",
+     "steps": [
+      {
+       "do": "With **Kaela (level 1)**, use Stoke, then Blood Bloom on two or more creatures.",
+       "expect": "The map asks which creature takes the dice, before any Save. Its damage has them; the others' hasn't."
+      }
+     ],
+     "do": "With **Kaela (level 1)**, use Stoke, then Blood Bloom on two or more creatures.",
+     "expect": "The map asks which creature takes the dice, before any Save. Its damage has them; the others' hasn't.",
+     "rev": 1
+    },
+    {
      "id": "n1004-deafened-look",
      "v": "v0.1.4",
      "title": "Deafened's ear, and its Bane in the roll window",

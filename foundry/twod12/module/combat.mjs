@@ -586,11 +586,14 @@ export async function performSwap(combat, aId, bId, userId = null) {
   if (!swapCandidates(combat, A).some(b => b.id === B.id)) return warn(`${B.name} cannot be swapped with.`);
   const left = getAP(A);
   if (left < 1) return warn(`${A.name} has no AP left to swap.`);
+  const turnWas = combat.turn;
   let ia = A.initiative ?? 0; const ib = B.initiative ?? 0;
   const aNew = ia === ib ? ib - 0.01 : ib;
   // v0.0.984: A is frozen in the same write that changes the order (it came after it), so nothing that write sets off takes A's turn for ended
   await combat.updateEmbeddedDocuments("Combatant", [{ _id: A.id, initiative: aNew, [`flags.${F}.frozen`]: true }, { _id: B.id, initiative: ia }]);
   await setAP(A, left - 1, `swap with ${B.name}`, { kind: "act" });
+  // v0.1.11: its Encounter Log line, at the head of B's turn
+  try { (await import("./enclog.mjs")).logSwap(A.token ?? A.actor, B.token ?? B.actor, { ap: 1, slot: combat.turns.findIndex(c => c.id === A.id) + 1, t: turnWas }); } catch (e) { console.warn("twod12 | the Swap's log line", e); }
   const idx = combat.turns.findIndex(c => c.id === B.id);
   // v0.0.701: let startTurn(combat) own B's turn start once (no duplicate Quickened AP or skipped turn-start effects/snapshot).
   if (idx >= 0 && idx !== combat.turn) await combat.update({ turn: idx });

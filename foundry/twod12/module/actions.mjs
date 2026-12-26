@@ -1979,6 +1979,7 @@ export async function useAction(actor, item, opts = {}) {
       const { postSaveFor, saveActionCfg } = await import("./inline.mjs");
       const cfg = saveActionCfg(actor, item, version, src);
       if (ovData?.echo) cfg.echo = Number(ovData.echo);   // v0.0.952
+      if (Number(blood?.release) > 0) cfg.release = { n: Number(blood.release), source: blood.source };   // v0.1.11 (Stoke on a Save spell)
       cfg.logId = logId;   // v0.0.881 (the Ash Cult report: Save Actions showed "0 (0)"): its damage lines name this use's log line
       if (!it.area && it.traits.has("ranged")) cfg.fromYou = true;   // v0.0.981: its Cover is counted from the user's square (saveRowMods)
       cfg.empOn = stepOf(data.empowered) > 0;   // v0.0.468 (Lucas, checklist v0.0.467: "if I click on empowered on the roll dialog, it doesnt ask"): the dialog's Empowered (the condition's chip or one added by hand)

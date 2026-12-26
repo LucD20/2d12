@@ -441,6 +441,10 @@ Expect: The Guard line is easy to find in the report.
 
 ## Watch: Kaela
 
+### n1026-stoke-pick · v0.1.11 · Stoke on Blood Bloom: choosing the creature
+Do: With **Kaela (level 1)**, use Stoke, then Blood Bloom on two or more creatures.
+Expect: The map asks which creature takes the dice, before any Save. Its damage has them; the others' hasn't.
+
 ### n1004-deafened-look · v0.1.4 · Deafened's ear, and its Bane in the roll window
 Do: Give **Kaela (level 1)** Deafened from the condition window.
 Expect: A crossed-out ear on her token and her sheet, easy to tell from Blinded's eye.

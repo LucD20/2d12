@@ -6,6 +6,26 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
+### n1026-stoke-save · v0.1.11 · Stoke's dice on Blood Bloom
+Setup: A fight with **Kaela (level 1)**, an **Orc Warrior** and two **Goblin Sneak**.
+Do: Release 2 stacks into a Blood Bloom on all three.
+Expect: One creature is chosen before the Saves, and the chat says which.
+Do: Roll the Saves and the damage, the orc and a goblin on the same Tier.
+Expect: The orc's damage has 2d8! Fire more. The goblin's hasn't.
+Do: Roll the damage before the chosen creature has saved.
+Expect: The dice wait for it.
+
+### n1025-swap-line · v0.1.11 · The initiative Swap in the Encounter Log
+Setup: A fight with **Sylwen (level 1)**, an **Orc Warrior** and **Kaela (level 1)**, in that order.
+Do: On Sylwen's turn, swap with Kaela.
+Expect: Kaela's turn opens with "Sylwen swaps initiative with Kaela (1A), now number 3". Sylwen has 1 AP less.
+
+### n1024-tied-line · v0.1.11 · A straight line between two squares takes the cheaper one
+Do: Drag from N8 to J7 with a pew on K8 and L8, then back.
+Expect: 4 squares around the pew (5 when a diagonal was already walked this turn), never 1 more.
+Do: The same on open ground, then with the pew's squares blocked.
+Expect: Open: the ruler keeps your straight line. Blocked: it goes by the other side.
+
 ### n1022-one-fall-window · v0.1.9 · One window when several creatures fall
 Setup: A fight with **Kaela (level 1)**, **Durgan (level 1)** and four **Goblin Sneak**, two of them 1 tick from Down.
 Do: Put both Down with one Blood Bloom.
