@@ -661,3 +661,14 @@ Do: Open the cards of Basic Attack, Heckle and Hide on his sheet.
 Expect: Your roll shows Dirty Fighting on Basic Attack, neither on Heckle, and Noisy on Hide.
 Do: Put the Dirk away and open Basic Attack again.
 Expect: Dirty Fighting is gone.
+
+### fx10-cards · v0.1.3 · The cards whose behavior the Effects review changed
+Setup: A fight with **Ragde (level 1)**, **Tirza (level 1)**, **Thaugrim (level 1)** and two **Orc Warrior**. Drop **Cinder Stride** (Actions compendium) on Ragde.
+Do: Use Cinder Stride with Ragde and move.
+Expect: One Trail on the squares left behind, for 2 rounds.
+Do: Tirza gives an orc Crooked Step (2 rounds), then is Defeated.
+Expect: It ends when it would have ended with Tirza standing.
+Do: Put Cinder Mantle on a creature from two casters, with Power 1 and Power 4, in both orders.
+Expect: Resist Fire 6 each time, from the higher Power.
+Do: Thaugrim has Follow-Through about one orc and hits both with one Action, both on Tier 2.
+Expect: Its 1d4! is on that orc's damage alone.

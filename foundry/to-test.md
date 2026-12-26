@@ -90,6 +90,15 @@ Expect: The panel closes. Rebuke is offered for the picked orc only.
 Do: End the fight and look at Rebuke's line.
 Expect: It says Always again.
 
+### fx10-editor · v0.1.3 · The Effect editor says what doesn't work
+Setup: Make a world item, an Effect named Home Burn, and open its Effects tab.
+Do: Add a rule: their Rolls deal 1d6 + @origin.powr more Fire damage.
+Expect: Under the rule, a line says it can't be read, and names powr.
+Do: Correct it to @origin.pow, press Try it, and pick **Kaela (level 1)**'s Fire Bolt.
+Expect: The line is gone. Try it says the rule applies.
+Do: Make a Feature with a rule that gives Guard 3.
+Expect: Under the rule: Guard comes from an Effect, and to put the rule on an Effect the Feature gives.
+
 ## Run 2: The HUD in a fight
 Setup: A fight in the Modern look: **Aveline (level 1)**, **Durgan (level 1)**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**. The first tests use this combat; a later test that names other creatures has its own Stage.
 
@@ -169,6 +178,17 @@ Do: Delete the Gate's Effect.
 Expect: All four are gone again.
 Do: With the Earth Gate active, let an **Orc Warrior** hit him with a Strike.
 Expect: The Strike still offers Living Stone.
+
+### fx10-trail-light · v0.1.3 · Cinder Stride's Trail, and a light that ends
+Setup: A fight with **Kaela (level 1)** and an **Orc Warrior**. Drop the Action **Cinder Stride** (Actions compendium) on Kaela.
+Do: Use Cinder Stride with Kaela and move 4 squares.
+Expect: The squares left behind burn, for 2 rounds.
+Do: Move the orc into the Trail, then to another of its squares.
+Expect: It takes 2 Fire damage, once a round.
+Do: Drop the Effect **Afterglow** (Effects compendium) on the orc, then play until it runs out.
+Expect: Its token sheds light while Afterglow lasts, then none.
+Do: Drop Afterglow on the orc again, then delete it from its sheet.
+Expect: The token is dark again at once.
 
 ## Run 3: The hex and the free square
 Setup: A scene with a Difficult Terrain region at least 2 squares deep. On it: **Tirza (level 1)**, **Sylwen (level 1)** and an **Ash Acolyte**. Start the combat.
@@ -381,6 +401,10 @@ Expect: The area takes the new row at once (its squares, origin and rounds stay)
 Do: Once, while **Aveline (level 1)**'s Smite light is on: open the Effect from her dock, Bright 1 → 3, save.
 Expect: The token's light grows to 3 squares of Bright light.
 Rev: 2
+
+### fx10-own-fire · v0.1.3 · Kaela's own Fire doesn't hurt her
+Do: When **Kaela (level 1)** stands in her own Blood Bloom.
+Expect: Its damage card shows Fire as Immune on her row, and Apply deals her nothing.
 
 ## Watch: Sylwen
 
@@ -728,3 +752,10 @@ Expect: Only the Save's dice roll, and its Effects appear after they land. The S
 Do: Press the card's Damage button.
 Expect: Only now do the damage dice roll.
 Rev: 2
+
+### fx10-players · v0.1.3 · What a player's screen asks the GM's to do
+Setup: Drop **Swing and a Miss** (Features compendium) on an **Orc Warrior** and switch its Escalation on in its sheet. Drop **Cinder Stride** on **Kaela (level 1)**. One player has **Thaugrim (level 1)**, another has Kaela.
+Do: Attack the orc with Thaugrim, from the player's screen, until a Tier 1.
+Expect: The orc's Escalation goes up by 1, once in the fight.
+Do: Use Cinder Stride from the other player's screen.
+Expect: The Trail is on the map for everyone.

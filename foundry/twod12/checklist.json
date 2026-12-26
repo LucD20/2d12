@@ -129,6 +129,29 @@
      "do": "A started fight: **Durgan (level 1)** and two **Orc Warrior**s, all adjacent. Durgan selected, the HUD's Reactions tab open. Look once in Classic too. Left click the word Always on Rebuke's line. Press Never, then drag an orc one square. Press Only against, then click one orc's token on the map. Click the empty map, then drag each orc one square. End the fight and look at Rebuke's line.",
      "expect": "The panel opens over the line. A right-click on the line still opens the card. The panel stays open after Never. The drag offers no Rebuke, and its line says Never. Both orcs wear the numbers of the panel's pictures. The picked one's ring stands out, and no token is selected. The panel closes. Rebuke is offered for the picked orc only. It says Always again.",
      "rev": 1
+    },
+    {
+     "id": "fx10-editor",
+     "v": "v0.1.3",
+     "title": "The Effect editor says what doesn't work",
+     "setup": "Make a world item, an Effect named Home Burn, and open its Effects tab.",
+     "steps": [
+      {
+       "do": "Add a rule: their Rolls deal 1d6 + @origin.powr more Fire damage.",
+       "expect": "Under the rule, a line says it can't be read, and names powr."
+      },
+      {
+       "do": "Correct it to @origin.pow, press Try it, and pick **Kaela (level 1)**'s Fire Bolt.",
+       "expect": "The line is gone. Try it says the rule applies."
+      },
+      {
+       "do": "Make a Feature with a rule that gives Guard 3.",
+       "expect": "Under the rule: Guard comes from an Effect, and to put the rule on an Effect the Feature gives."
+      }
+     ],
+     "do": "Make a world item, an Effect named Home Burn, and open its Effects tab. Add a rule: their Rolls deal 1d6 + @origin.powr more Fire damage. Correct it to @origin.pow, press Try it, and pick **Kaela (level 1)**'s Fire Bolt. Make a Feature with a rule that gives Guard 3.",
+     "expect": "Under the rule, a line says it can't be read, and names powr. The line is gone. Try it says the rule applies. Under the rule: Guard comes from an Effect, and to put the rule on an Effect the Feature gives.",
+     "rev": 1
     }
    ],
    "setup": "A new world of this version, Look on Modern, Dark. On the map: **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, **Tobin (level 1)**, **Ragde (level 1)**, an **Orc Warrior** and an **Ogre Chieftain**."
@@ -316,6 +339,33 @@
      ],
      "do": "Import a new **Ragde (level 1)**. In each step look at his sheet's Actions tab and at his Token HUD's Actions and Reactions. Look with no Gate active. Use Channel Elements for the Earth Gate. On his next turn, switch to the Fire Gate. Delete the Gate's Effect. With the Earth Gate active, let an **Orc Warrior** hit him with a Strike.",
      "expect": "Channel Elements is there. Elemental Blast (Earth) and (Fire), Living Stone and Heat Haze are not, though the Build tab lists them. The sheet and the HUD change by themselves: they show Elemental Blast (Earth) and Living Stone. They show Elemental Blast (Fire) and Heat Haze instead. All four are gone again. The Strike still offers Living Stone.",
+     "rev": 1
+    },
+    {
+     "id": "fx10-trail-light",
+     "v": "v0.1.3",
+     "title": "Cinder Stride's Trail, and a light that ends",
+     "setup": "A fight with **Kaela (level 1)** and an **Orc Warrior**. Drop the Action **Cinder Stride** (Actions compendium) on Kaela.",
+     "steps": [
+      {
+       "do": "Use Cinder Stride with Kaela and move 4 squares.",
+       "expect": "The squares left behind burn, for 2 rounds."
+      },
+      {
+       "do": "Move the orc into the Trail, then to another of its squares.",
+       "expect": "It takes 2 Fire damage, once a round."
+      },
+      {
+       "do": "Drop the Effect **Afterglow** (Effects compendium) on the orc, then play until it runs out.",
+       "expect": "Its token sheds light while Afterglow lasts, then none."
+      },
+      {
+       "do": "Drop Afterglow on the orc again, then delete it from its sheet.",
+       "expect": "The token is dark again at once."
+      }
+     ],
+     "do": "A fight with **Kaela (level 1)** and an **Orc Warrior**. Drop the Action **Cinder Stride** (Actions compendium) on Kaela. Use Cinder Stride with Kaela and move 4 squares. Move the orc into the Trail, then to another of its squares. Drop the Effect **Afterglow** (Effects compendium) on the orc, then play until it runs out. Drop Afterglow on the orc again, then delete it from its sheet.",
+     "expect": "The squares left behind burn, for 2 rounds. It takes 2 Fire damage, once a round. Its token sheds light while Afterglow lasts, then none. The token is dark again at once.",
      "rev": 1
     }
    ],
@@ -867,6 +917,20 @@
      "do": "Once, while **Kaela (level 1)**'s Burning Ground is on the map: double-click it, add a Difficult Terrain row, save. Once, while **Aveline (level 1)**'s Smite light is on: open the Effect from her dock, Bright 1 → 3, save.",
      "expect": "The area takes the new row at once (its squares, origin and rounds stay). The token's light grows to 3 squares of Bright light.",
      "rev": 2
+    },
+    {
+     "id": "fx10-own-fire",
+     "v": "v0.1.3",
+     "title": "Kaela's own Fire doesn't hurt her",
+     "steps": [
+      {
+       "do": "When **Kaela (level 1)** stands in her own Blood Bloom.",
+       "expect": "Its damage card shows Fire as Immune on her row, and Apply deals her nothing."
+      }
+     ],
+     "do": "When **Kaela (level 1)** stands in her own Blood Bloom.",
+     "expect": "Its damage card shows Fire as Immune on her row, and Apply deals her nothing.",
+     "rev": 1
     }
    ]
   },
@@ -1729,6 +1793,25 @@
      "do": "Dice So Nice on (it starts off: its settings, \"Enable 3D dice\"). A Vulnerable target if there is one. When **Kaela (level 1)** uses Blood Bloom. Roll the target's Save. Press the card's Damage button.",
      "expect": "No dice roll on use. A Vulnerable target's \"Their Saves\" reads \"Vulnerable ▼N\" once. Only the Save's dice roll, and its Effects appear after they land. The Save card's sum reads \"Vulnerable ▼N\" once. Only now do the damage dice roll.",
      "rev": 2
+    },
+    {
+     "id": "fx10-players",
+     "v": "v0.1.3",
+     "title": "What a player's screen asks the GM's to do",
+     "setup": "Drop **Swing and a Miss** (Features compendium) on an **Orc Warrior** and switch its Escalation on in its sheet. Drop **Cinder Stride** on **Kaela (level 1)**. One player has **Thaugrim (level 1)**, another has Kaela.",
+     "steps": [
+      {
+       "do": "Attack the orc with Thaugrim, from the player's screen, until a Tier 1.",
+       "expect": "The orc's Escalation goes up by 1, once in the fight."
+      },
+      {
+       "do": "Use Cinder Stride from the other player's screen.",
+       "expect": "The Trail is on the map for everyone."
+      }
+     ],
+     "do": "Drop **Swing and a Miss** (Features compendium) on an **Orc Warrior** and switch its Escalation on in its sheet. Drop **Cinder Stride** on **Kaela (level 1)**. One player has **Thaugrim (level 1)**, another has Kaela. Attack the orc with Thaugrim, from the player's screen, until a Tier 1. Use Cinder Stride from the other player's screen.",
+     "expect": "The orc's Escalation goes up by 1, once in the fight. The Trail is on the map for everyone.",
+     "rev": 1
     }
    ]
   }
