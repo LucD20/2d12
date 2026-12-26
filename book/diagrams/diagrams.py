@@ -695,7 +695,7 @@ def book_diagram(name):
     if name == 'dragging':
         figs, _ = drag_diagrams(); return wrap(figs[:2]) + wrap(figs[2:], 'You (Y) drag G. The pale tokens show where you both started. The numbers are the squares you enter, in order: when you enter 1, G moves into your starting square (the short arrow); when you enter 2, G moves into 1.')
     if name == 'dragging-two':
-        figs, _ = drag_two_diagrams(); return wrap(figs, 'You (Y) drag G and H, with Reach 1. G moves into each square you leave. H (dashed line) moves up to 1 square, wherever you choose within your Reach.')
+        figs, _ = drag_two_diagrams(); return wrap(figs, 'You (Y) drag G and H, with Reach 1. Both are always 1 square from the square you leave, so you choose which one moves into it: here, G. H (dashed line) moves up to 1 square, wherever you choose within your Reach.')
     if name == 'corners':
         figs, _ = corners_diagram(); return wrap(figs, 'You (Y) move diagonally. A red X is a solid corner: you must go around. A green dot is an open corner.')
     if name == 'squeeze':

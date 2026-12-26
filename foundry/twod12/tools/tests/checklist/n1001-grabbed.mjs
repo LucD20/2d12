@@ -17,7 +17,7 @@ const d = K.place(dur, 10, 10), k = K.place(kae, 14, 14), o = K.place(orc, 11, 1
 for (const x of [d, k, o]) x.isOwner = true;
 d.disposition = k.disposition = 1; o.disposition = -1;
 const c = await fight(K, [dur, orc, kae]); M.registerMovement(); H.registerHeld();
-globalThis.document = undefined;   // no page: the pick bar takes its first square (the one the creature followed to)
+globalThis.document = undefined;   // no page: the pick bar takes its first square
 const co = [...c.combatants].find(x => x.actor === dur), f = n => co.getFlag("twod12", n), speed = Number(dur.system.speed?.value ?? dur.system.speed) || 5;
 const held = () => RQ.hasCore(orc, "heldInReach"), at = t => `${t.x / 100},${t.y / 100}`;
 const grab = () => FX.applyCondition("grabbed", [orc], { until: "endOfEncounter", rounds: 1 }, { actorUuid: dur.uuid, mod: 3 });
@@ -53,7 +53,7 @@ check("the ruler and the area price a square 2, Difficult Terrain 3, a second di
 let why = await drag(10 - Math.floor(speed / 2) - 1, 10);
 check("farther than this Advance reaches: refused, with the price", /each square costs 2/.test(why) && f("ap") === 4, why);
 why = await drag(9, 10);
-check("1 square: 2 of his Speed, 1 AP; the orc follows beside him, still held", why === "" && f("ap") === 3 && Number(f("moveLeft")) === speed - 2 && at(o) === "10,10" && held(), [why, f("ap"), f("moveLeft"), at(o)]);
+check("1 square: 2 of his Speed, 1 AP; the orc follows into the square he left, still held", why === "" && f("ap") === 3 && Number(f("moveLeft")) === speed - 2 && at(o) === "10,10" && held(), [why, f("ap"), f("moveLeft"), at(o)]);
 check("the rest of the Advance still drags", f("dragging")?.moved === true && H.heldRows(dur, game.combat, co)[0].btns[0].label === "End the drag");
 let last = 9; while (f("dragging") && last > 0) { last--; if (await drag(last, 10)) break; }
 check(`with too few squares for another (Speed ${speed}), the Advance ends, the drag is off and he still holds the orc`, 10 - last === Math.floor(speed / 2) && !f("dragging") && !(Number(f("moveLeft")) > 0) && held() && f("ap") === 3, [last, f("dragging"), f("moveLeft"), at(o), f("ap")]);
@@ -61,20 +61,51 @@ await M.undoLastMove(d.id); await pause(120);
 check("Ctrl+Z takes back the last piece: both go back, the drag is on again", d.x === (last + 1) * 100 && at(o) !== "" && Math.abs(o.x - d.x) <= 100 && f("dragging")?.moved === true && held(), [at(d), at(o), f("dragging")]);
 await co.update({ "flags.twod12.moveLeft": 0 }); await pause(100);
 check("End movement ends the drag too", !f("dragging") && held(), f("dragging"));
-// ---- the placing
-put(d, 10, 10); put(o, 11, 10); await state(); await H.dragClick(dur, o.id); await state({ moveLeft: 2 }); await co.setFlag("twod12", "dragging", { ids: [o.id], moved: true });
+// ---- square by square (v0.1.2): one path of several squares
+const px = (...l) => l.map(([x, y]) => ({ x: x * 100, y: y * 100 })), way = (list, path) => H.followSteps(d.object, list, px(...path)), show = (r, t) => r.ways.get(t.id).map(q => `${q.j},${q.i}`).join(" ");
+put(d, 10, 10); put(o, 9, 10); put(k, 14, 14);
+check("straight: it follows in line", show(way([o.object], [[10, 10], [13, 10]]), o) === "9,10 10,10 11,10 12,10", show(way([o.object], [[10, 10], [13, 10]]), o));
+check("diagonally: into the starting square, then along the diagonal", show(way([o.object], [[10, 10], [12, 8]]), o) === "9,10 10,10 11,9");
+check("move, turn, move: it turns where he turned", show(way([o.object], [[10, 10], [11, 10], [11, 8]]), o) === "9,10 10,10 11,10 11,9");
+put(o, 11, 10);
+check("past it: behind him after the first square", show(way([o.object], [[10, 10], [11, 9], [12, 10], [13, 10]]), o) === "11,10 10,10 11,9 12,10");
+check("only the turns are moves of its token", JSON.stringify(H.turnsOf([[0, 0], [0, 1], [0, 2], [1, 2]].map(([i, j]) => ({ i, j })))) === JSON.stringify([{ i: 0, j: 2 }, { i: 1, j: 2 }]));
+put(o, 9, 10); put(k, 10, 9); // Kaela's token stands in for a second held creature
+let two = way([o.object, k.object], [[10, 10], [12, 10]]);
+check("two, both as close: the first in the list goes behind, the other moves 1 square only when it must", show(two, o) === "9,10 10,10 11,10" && show(two, k) === "10,9 11,9" && !two.lost.length, [show(two, o), show(two, k)]);
+two = way([k.object, o.object], [[10, 10], [11, 10]]);
+check("the other order: Kaela's goes behind; the orc, 2 squares away, has to move 1 within Reach", show(two, k) === "10,9 10,10" && ["9,10 10,9", "9,10 10,11"].includes(show(two, o)), [show(two, k), show(two, o)]);
+const reach0 = dur.system.reach; dur.system.reach = 2; put(o, 8, 10); put(k, 10, 9);
+two = way([o.object, k.object], [[10, 10], [11, 10]]);
+check("Reach 2: the closest goes behind, whatever the order", show(two, k) === "10,9 10,10" && show(two, o) === "8,10 9,10" && !two.lost.length, [show(two, k), show(two, o)]);
+dur.system.reach = reach0;
+put(o, 9, 10); put(k, 10, 10);
+check("a square another creature stands in (he passed through an ally): the drag can't go that way", way([o.object], [[10, 10], [11, 10]]).stuck !== "" );
+check("and it is refused with the reason", /doesn't fit/.test(PAY.dragRefusal({ name: "a", names: "b", count: 1, steps: 1, squares: 2, left: 0, speed: 5, stuck: "b" })));
+// a second creature that can't stay within Reach is left behind: walls close every way it has but the one the orc takes
+put(o, 9, 10); put(k, 10, 11); K.wall(9, 11, 13, 11);
+two = way([o.object, k.object], [[10, 10], [12, 10]]);
+check("the one that can't stay within Reach is left behind: its Grab ends", two.lost.join() === k.id && show(two, o) === "9,10 10,10 11,10", [two.lost, show(two, k), show(two, o)]);
+K.map.walls.length = 0;
+put(k, 14, 14); o.width = o.height = 2; put(o, 8, 10);
+two = way([o.object], [[10, 10], [11, 10]]);
+check("a Large one: its space covers the square he left, the nearest that does", show(two, o) === "8,10 9,10", show(two, o));
+// the last square's choice
+await state(); await H.dragClick(dur, o.id); await state({ moveLeft: 2 }); put(d, 11, 10); put(o, 9, 10);
+await co.setFlag("twod12", "dragging", { ids: [o.id], moved: true, last: two.last });
 let offered = []; await H.endDrag(co, { pick: async l => { offered = l; return "9,9"; } }); await pause(60);
-check("the holder places it: 8 squares around him, the one chosen is taken", offered.length === 8 && at(o) === "9,9" && held(), [offered.length, at(o)]);
-K.wall(9, 8, 9, 13); offered = H.placesFor(d.object, o.object);
-K.map.walls.length = 0; put(k, 11, 11);
-check("not another creature's square", !H.placesFor(d.object, o.object).some(s => s.i === 11 && s.j === 11) && H.placesFor(d.object, o.object).length === 7);
+check("the holder chooses between the spaces that cover it", offered.length === 2 && at(o) === "9,9" && held(), [offered.map(x => `${x.j},${x.i}`), at(o)]);
+o.width = o.height = 1; put(d, 11, 10); put(o, 10, 10); await state(); await H.dragClick(dur, o.id); await state({ moveLeft: 2 });
+await co.setFlag("twod12", "dragging", { ids: [o.id], moved: true, last: { [o.id]: { from: { i: 10, j: 9 }, left: ["10,10"] } } });
+offered = []; await H.endDrag(co, { pick: async l => { offered = l; return ""; } }); await pause(60);
+check("one of 1 square behind him: nothing to choose", !offered.length && at(o) === "10,10" && !f("dragging") && held());
 // ---- Hazardous Terrain: a real drag over an [HT] area's square
 put(d, 10, 10); put(o, 11, 10); put(k, 14, 14); await state(); await H.dragClick(dur, o.id);
 const fire = (...cells) => { const z = { name: "Fire", cells, originDisposition: 1, inside: [{ row: "hazardousTerrain", patterns: ["entering"] }] }; canvas.scene.regions.set("z1", { id: "z1", name: "Fire", parent: canvas.scene, flags: { twod12: { zone: z } }, getFlag: (s, n) => (n === "zone" ? z : undefined) }); AR.forgetAreas(); };
 fire("10,9"); check("(the test's fire is an [HT] area)", AR.areasNow().some(x => x.ht && x.name === "Fire"), AR.areasNow());
 why = await drag(9, 10);
 check("a square of an [HT] area on the way refuses the drag, by its name", /Hazardous Terrain \(Fire\)/.test(why) && f("ap") === 4 && at(o) === "11,10", why);
-check("he can't place it in the fire either", !H.placesFor(d.object, o.object).some(x => x.i === 10 && x.j === 9));
+check("nor does the creature follow into the fire he starts in", (fire("10,10"), way([o.object], [[10, 10], [9, 10]]).area === "Fire"));
 fire("10,9", "10,11"); why = await drag(9, 10);
 check("unless the creature is already inside that same area", why === "" && held(), why);
 canvas.scene.regions.delete("z1"); AR.forgetAreas();

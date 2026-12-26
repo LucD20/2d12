@@ -1564,7 +1564,7 @@ export function registerMovement() {
         if (trailOn) await (await import("./trail.mjs")).trailPiece(c, path);
         await payMovement(c, squares, to, { par, undoCtx });
         if (trailOn) await (await import("./trail.mjs")).trailAfterPiece(c);
-        if (dragged.length) await afterDragPiece(c, undoCtx.to);
+        if (dragged.length) await afterDragPiece(c, [...path.slice(0, -1), undoCtx.to]);
       }, after).catch(e => console.error("twod12 | could not charge movement", e));
     } catch (e) {
       console.error("twod12 | the move could not be checked: refused", e);

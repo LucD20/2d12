@@ -169,7 +169,7 @@
     },
     {
      "id": "n1001-drag",
-     "v": "v0.1.1",
+     "v": "v0.1.2",
      "title": "Dragging a held creature",
      "setup": "The **Ogre Chieftain** beside **Durgan (level 1)**, in a combat, on the Ogre's turn. Give Durgan Grabbed with the Ogre as its source.",
      "steps": [
@@ -182,16 +182,16 @@
        "expect": "The area is about half as wide, and the ruler counts 2 a square."
       },
       {
-       "do": "Drop it a square or two away.",
-       "expect": "Durgan slides after it and stays held."
+       "do": "Drop it 2 squares away, with a turn.",
+       "expect": "Durgan follows its path and ends beside it, still held."
       },
       {
        "do": "Use up the Advance, or press End movement.",
-       "expect": "Durgan's possible squares light up. A click puts him there."
+       "expect": "If the Ogre just left more than one square, Durgan's possible squares light up and a click puts him there. Drag goes off and he is still held."
       }
      ],
-     "do": "The **Ogre Chieftain** beside **Durgan (level 1)**, in a combat, on the Ogre's turn. Give Durgan Grabbed with the Ogre as its source. On the Ogre's HUD, open the Situational tab. Click Drag and start to drag the Ogre's token. Drop it a square or two away. Use up the Advance, or press End movement.",
-     "expect": "\"Holding Durgan\", with a Drag button. The area is about half as wide, and the ruler counts 2 a square. Durgan slides after it and stays held. Durgan's possible squares light up. A click puts him there.",
+     "do": "The **Ogre Chieftain** beside **Durgan (level 1)**, in a combat, on the Ogre's turn. Give Durgan Grabbed with the Ogre as its source. On the Ogre's HUD, open the Situational tab. Click Drag and start to drag the Ogre's token. Drop it 2 squares away, with a turn. Use up the Advance, or press End movement.",
+     "expect": "\"Holding Durgan\", with a Drag button. The area is about half as wide, and the ruler counts 2 a square. Durgan follows its path and ends beside it, still held. If the Ogre just left more than one square, Durgan's possible squares light up and a click puts him there. Drag goes off and he is still held.",
      "rev": 1
     },
     {
