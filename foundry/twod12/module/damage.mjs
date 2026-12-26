@@ -207,6 +207,7 @@ export function registerSocket() {
     if (data?.type === "applyCondition") { const a = await fromUuid(data.actorUuid); if (a) await applyCondition(data.cond, [a], data.dur, data.origin); return; }
     if (data?.type === "markSpent") { const a = await fromUuid(data.actorUuid); const act = a?.documentName === "Actor" ? a : a?.actor; if (act) await (await import("./automation.mjs")).markSpent(act, data.keys); return; }   // v0.0.323
     if (data?.type === "markOnce") { const a = await fromUuid(data.actorUuid); if (a) await (await import("./automation.mjs")).markOnce(a, data.keys, data.vs ?? {}); return; }   // v0.0.186
+    if (data?.type === "raiseEscalation") { const a = await fromUuid(data.actorUuid), act = a?.documentName === "Actor" ? a : a?.actor; if (act) await (await import("./escalation.mjs")).raiseEscalation(act, data.why, { label: data.label }); return; }   // v0.1.FX
     if (data?.type === "applyGuard") {
       const a = await fromUuid(data.actorUuid);
       if (a) {

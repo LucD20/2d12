@@ -223,7 +223,9 @@ export function areaWhenIssues(sys, { host = "action" } = {}) {
 export const areaWhenSentence = (w, names = null) => (Array.isArray(w) && w.length ? `Only a creature ${whenText(w, names)}.` : "");
 /** v0.0.783: the stop's sentence on the card ("The chain stops on a Tier 1."); none: "The chain goes to the last target." */
 export const chainSentence = (stops, names = null) => (Array.isArray(stops) && stops.length ? `The chain stops ${whenText(stops, names)}.` : "The chain goes to the last target.");
-/** Which Do each moment runs (the readers: automation, states, triggers, condrules). A pair not here does nothing. */
+/** Which Do each moment runs (automation.mjs momentRules asks this list; the other readers: states, mark, condrules, effectcopy). A pair not here does
+ *  nothing. Two run for one case only: at stateChange a message, for the creature the bearer marked (mark.mjs); at actionRoll the Escalation, for a roll
+ *  against the bearer (actions.mjs escalationAtRoll). */
 export const MOMENT_PAIRS = {
   turnStart: ["givesEffect", "postsMessage"], turnEnd: ["damage"], encounterStart: ["givesEffect", "postsMessage"], damage: ["givesEffect"], stateChange: ["raisesEscalation", "postsMessage"],
   actionUse: ["givesEffect", "damage"], actionRoll: ["raisesEscalation", "givesEffect"], effectGain: ["copiesApplied"]   // v0.0.788 (Lucas, "Approve all"; Heat Shimmer): actionUse deals damage (automation.mjs applyAfterActionDamage)

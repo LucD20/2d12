@@ -6,7 +6,7 @@ import { stretchCount, withStretches } from "./magic.mjs";
 import { plainEnrichers } from "./sheetmodel.mjs";
 import { climbDoom } from "./move.mjs";
 import { setQuarry, markWords, markedWord, clearMarkNudge } from "./mark.mjs";
-import { ignoredBy, coverLoweredOn, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet } from "./automation.mjs";
+import { ignoredBy, coverLoweredOn, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet, momentRules, onceOk, stampOnce } from "./automation.mjs";
 import { splitModes, splitView, SPLIT_LABEL, artModes, modeView, noAreaView, changedView, distanceNums, viaView } from "./split.mjs";
 import { ruledDice, isProfaneFor, isJudgedBy } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
 import { rollAgainstW } from "./fxrules.mjs";   // v0.0.939
@@ -41,16 +41,13 @@ import { bloodOnUse, bloodSpend, bloodPreview, bloodStacks, releaseDice, heatDic
 /**
  * Pure (v0.0.703): the `atMoment` rules of the target that raise the Escalation at this roll, not yet used this combat. v0.0.771 (stage 7b): the
  * moment actionRoll, each rule's `when` over the roll's facts (Swing and a Miss: an enemy's [Strike] gets a Tier 1 against it). roll: { user (the
- * Action's user), side (the user seen from the target: "ally" | "enemy" | null), traits, tier }.
+ * Action's user), side, distance (the user seen from the target: states.mjs seenBy), tier, crit, use (the Action: rulequery.mjs useFactsOf's) }.
  */
-export function enemyStrikeMissHooks(targetActor, combatId = "", roll = {}) {
+export function escalationAtRoll(targetActor, combat, { user = null, side = null, distance = null, tier = 0, crit, use = {} } = {}) {
   if (!targetActor) return [];
   const used = targetActor.getFlag?.("twod12", "onceUsed") ?? {};
-  const mf = momentFacts("actionRoll", { self: targetActor, user: roll.user ? { actor: roll.user, side: roll.side ?? null } : null, targets: [{ actor: targetActor, tier: Number(roll.tier) || null }], action: { traits: [...(roll.traits ?? [])], name: roll.name ?? "" } });
-  return rulesOfType(targetActor, "atMoment")
-    .filter(x => x.rule?.moment === "actionRoll" && x.rule?.does === "raisesEscalation" && triggerTest(x.rule.when ?? [], mf).answer === "holds")
-    .map(x => ({ ...x, key: `missEsc:${x.effect?.id ?? x.rule?.id ?? "hook"}` }))
-    .filter(x => !(x.rule.oncePer === "encounter" && combatId && used[x.key] === combatId));
+  const mf = momentFacts("actionRoll", { self: targetActor, user: user ? { actor: user, side, distance } : null, targets: [{ actor: targetActor, tier: Number(tier) || null, crit }], action: use, weapon: use.weapon });
+  return momentRules(targetActor, "actionRoll", "raisesEscalation", mf).map(x => ({ ...x, key: `missEsc:${x.effect?.id ?? x.rule?.id ?? "hook"}` })).filter(x => onceOk(x.rule, used, x.key, combat));
 }
 import { weaponDiceFormula, weaponDieOnlyFormula, bookRoll, diceOfRoll, empoweredNow, markEmpoweredUsed, empoweredComponent, chooseEmpowered } from "./explode.mjs";   // v0.0.407: exploding dice, the Empowered die; core rework batch 3: [D]
 import { areaWords } from "./linearea.mjs";
@@ -59,7 +56,7 @@ import { setupFor } from "./setup.mjs";
 import { coverBetween, coverWhy } from "./cover.mjs";
 import { whoKnows } from "./spellknow.mjs";   // v0.0.979: who knows the spell (the GM's fold on its card)
 import { reactionsOffWhy, useBlockedWhy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered
-import { hasCore, rulesOfType, shortName, useFacts, ruleHolds, momentFacts, triggerTest, itemIdMarks } from "./rulequery.mjs";
+import { hasCore, rulesOfType, shortName, useFacts, ruleHolds, momentFacts, itemIdMarks } from "./rulequery.mjs";
 import { consumeGrant, attachGrantCard, withGrantLine } from "./freeuse.mjs";
 import { zoneOf } from "./zone.mjs";   // v0.0.261 (Consecrated Ground): the zone a Version's effects describe goes on the placed area
 import { updateOdds, applyTalentMods, tierLines, liveAvg } from "./preview.mjs";
@@ -1858,25 +1855,21 @@ export async function useAction(actor, item, opts = {}) {
       }
     }
   });
-  // v0.0.703: canonical enemyStrikeMiss escalation hooks (e.g. Scoundrel's Swing and a Miss) when an enemy's [Strike] gets Tier 1
-  if (useTraits.has("strike") && game.combat?.started) {
+  // v0.0.703: a creature's own rules that raise its Escalation when an Action rolls against it (the Scoundrel's Swing and a Miss: an enemy's [Strike] gets
+  // a Tier 1). v0.1.FX (R16): any Action's roll, each target with its own Tier; only a [Strike]'s Tier 1 was asked
+  if (rollsAtOthers && !saveAct && !version.noTiers && (mres || chk) && game.combat?.started) {
     try {
-      const missUuids = mres ? mres.filter(r => r.chk?.tier === 1).map(r => r.uuid) : (tier === 1 ? targets.map(t => t.uuid) : []);
-      if (missUuids.length) {
-        const { raiseEscalation } = await import("./escalation.mjs");
-        for (const u of missUuids) {
-          const doc = await fromUuid(u).catch(() => null);
-          const tActor = doc?.documentName === "Actor" ? doc : doc?.actor;
-          if (!tActor || tActor.uuid === actor.uuid) continue;
-          const dT = Number((doc?.documentName === "Token" ? doc : tActor.getActiveTokens?.()[0]?.document)?.disposition ?? 0), dU = Number((actor.isToken ? actor.token : actor.getActiveTokens?.()[0]?.document)?.disposition ?? 0);
-          const hooks = enemyStrikeMissHooks(tActor, game.combat.id, { user: actor, side: dT && dU ? (dT === dU ? "ally" : dT * dU < 0 ? "enemy" : null) : null, traits: [...useTraits], tier: 1, name: actionSlugOf(item) });
-          for (const h of hooks) {
-            if (h.rule?.oncePer === "encounter") await tActor.setFlag("twod12", "onceUsed", { ...(tActor.getFlag("twod12", "onceUsed") ?? {}), [h.key]: game.combat.id });
-            await raiseEscalation(tActor, "hook", { combat: game.combat, label: `${tActor.name}: ${h.effect?.name ?? "Miss hook"}` });
-          }
+      const { raiseEscalation } = await import("./escalation.mjs"), { seenBy } = await import("./states.mjs");
+      for (const t of mres ? mres.map(r => ({ uuid: r.uuid, chk: r.chk })) : targets.map(t => ({ uuid: t.uuid, chk }))) {
+        const doc = await fromUuid(t.uuid).catch(() => null), tActor = doc?.documentName === "Actor" ? doc : doc?.actor;
+        if (!tActor || tActor.uuid === actor.uuid) continue;
+        for (const h of escalationAtRoll(tActor, game.combat, { user: actor, ...(seenBy(tActor, actor) ?? {}), tier: t.chk?.tier, crit: !!t.chk?.crit, use: { item, ...used } })) {
+          const kept = { ...(tActor.getFlag("twod12", "onceUsed") ?? {}) }; stampOnce(h.rule, kept, h.key, game.combat);
+          if (h.rule.oncePer && tActor.isOwner) await tActor.setFlag("twod12", "onceUsed", kept);   // another's: raiseEscalation counts it too (once an encounter)
+          await raiseEscalation(tActor, "hook", { combat: game.combat, label: `${tActor.name}: ${h.effect?.name ?? "a roll against it"}` });
         }
       }
-    } catch (e) { console.warn("twod12 | enemyStrikeMiss hook", e); }
+    } catch (e) { console.warn("twod12 | Escalation at a roll", e); }
   }
   // v0.0.613 (playtest 24, B14: "OC: Vulnerable 1; Demoralize vs OC"): written as soon as the card is posted, before the effects it applies
   // (the log keeps the order lines arrive in). v0.0.223: the Encounter Log (enclog.mjs): the Action, its AP, each target with its tier (a Save: who saves). A movement-only Action logs its movement instead.
@@ -2248,7 +2241,7 @@ export async function useAction(actor, item, opts = {}) {
   if (blood?.spend) { try { await bloodSpend(actor, blood); } catch (e) { console.warn("twod12 | blood release", e); } }   // v0.0.938 (book, Stoke): the stacks go once the Action resolves
   // v0.0.971 (Lucas; Follow-Through): the Effects the user's own rules give at this roll, once this use has ended what it ends (expireOnUse, above)
   if (rollsAtOthers && !saveAct && !version.noTiers && (mres || chk)) {
-    try { await rollMoments(actor, item, mres ? mres.map(r => ({ uuid: r.uuid, name: r.label ?? r.name, tier: r.chk?.tier })) : targets.slice(0, 1).map(t => ({ uuid: t.uuid, name: t.name, tier })), { msg: cmsg, traits: useTraits, ap: apCost, echo: ovData?.echo }); }
+    try { await rollMoments(actor, item, mres ? mres.map(r => ({ uuid: r.uuid, name: r.label ?? r.name, tier: r.chk?.tier, crit: !!r.chk?.crit })) : targets.slice(0, 1).map(t => ({ uuid: t.uuid, name: t.name, tier, crit: !!chk?.crit })), { msg: cmsg, use: { ...used, paid: apCost }, causeTraits: keptTraits, echo: ovData?.echo }); }
     catch (e) { console.warn("twod12 | Effects given at a roll", e); }
   }
   // v0.0.272 (pack RX): the moments an Action brings: "a Strike is made against an ally", "an enemy stands up"
@@ -2799,20 +2792,19 @@ export async function appliedOnCard(msg, name, word, fallback = "") {
 }
 
 /**
- * v0.0.971 (Follow-Through; automation.mjs applyRollMoments): the Effects the roller's own rules give at this roll. tiers: [{ uuid, name, tier }]. What
- * they gave is a word beside its target on the card (appliedOnCard). again: the card was retargeted.
+ * v0.0.971 (Follow-Through; automation.mjs applyRollMoments): the Effects the roller's own rules give at this roll. tiers: [{ uuid, name, tier, crit }].
+ * use, causeTraits: applyRollMoments'. What they gave is a word beside its target on the card (appliedOnCard). again: the card was retargeted.
  */
-async function rollMoments(actor, item, tiers, { msg = null, traits = [], ap = 0, echo = 0, again = false } = {}) {
-  const AU = await import("./automation.mjs"), mine = Number((actor.isToken ? actor.token : actor.getActiveTokens?.()[0]?.document)?.disposition ?? 0), targets = [];
+async function rollMoments(actor, item, tiers, { msg = null, use = {}, causeTraits = [], echo = 0, again = false } = {}) {
+  const AU = await import("./automation.mjs"), { seenBy } = await import("./states.mjs"), targets = [];
   for (const t of tiers) {
     const doc = await fromUuid(t.uuid).catch(() => null), a = doc?.documentName === "Actor" ? doc : doc?.actor;
     if (!a || a.uuid === actor.uuid) continue;
-    const d = Number((doc.documentName === "Actor" ? a.getActiveTokens?.()[0]?.document : doc)?.disposition ?? 0);
-    targets.push({ actor: a, uuid: t.uuid, name: t.name || a.name, tier: Number(t.tier) || 0, side: mine && d ? (mine === d ? "ally" : mine * d < 0 ? "enemy" : null) : null });
+    targets.push({ actor: a, uuid: t.uuid, name: t.name || a.name, tier: Number(t.tier) || 0, crit: !!t.crit, side: null, distance: null, ...(seenBy(actor, a) ?? {}) });
   }
-  const gave = await AU.applyRollMoments(actor, item, targets, { traits: [...traits], ap, msg, extraRounds: echoRounds(echo), again });
+  const gave = await AU.applyRollMoments(actor, item, targets, { ...use, causeTraits, msg, extraRounds: echoRounds(echo), again });
   const words = new Map();
-  for (const g of gave) { const on = g.to || g.against || targets[0]?.name; if (on) words.set(on, [...(words.get(on) ?? []), shortName(g.name).replace(/\s*\([^)]*\)$/, "")]); }
+  for (const g of gave) { const on = g.to || g.against || targets[0]?.name; if (on) words.set(on, [...(words.get(on) ?? []), `${shortName(g.name).replace(/\s*\([^)]*\)$/, "")}${g.value > 1 ? ` ${g.value}` : ""}`]); }
   if (words.size || again) await msg?.setFlag?.("twod12", "gaveWords", [...words.keys()]);
   for (const [name, w] of words) await appliedOnCard(globalThis.game?.messages?.get?.(msg?.id) ?? msg, name, w.join(", "));
 }
@@ -2904,7 +2896,9 @@ async function retargetCc(msg, toks) {
   // v0.0.597 (playtest 20: the new card listed the old target and the new one, had no target button and a stray name at its bottom): the damage
   // rolled for the new rows replaces the old (fresh), it isn't added to it
   if (hadDmg) { try { await rollDamage(game.messages?.get?.(msg.id) ?? msg, { fresh: true }); } catch (e) { console.warn("twod12 | the damage again after a retarget", e); } }
-  try { await rollMoments(actor, item, res.map(r => ({ uuid: r.uuid, name: r.name, tier: r.chk.tier })), { msg, traits, ap: Number(f.apPaid) || 0, echo: f.echo, again: true }); } catch (e) { console.warn("twod12 | Effects given at a roll", e); }   // v0.0.971
+  // v0.1.FX (H10): the roll as the card kept it
+  const use = { traits: f.igTraits ?? [...traits], ap: f.ap, paid: f.apPaid, weapon: actor.items.get(f.weaponId) ?? (traits.has("weapon") ? undefined : null) };
+  try { await rollMoments(actor, item, res.map(r => ({ uuid: r.uuid, name: r.name, tier: r.chk.tier, crit: !!r.chk.crit })), { msg, use, causeTraits: [...traits], echo: f.echo, again: true }); } catch (e) { console.warn("twod12 | Effects given at a roll", e); }   // v0.0.971
   // the Encounter Log's line of this Action names the new targets (it kept the first: "Barbed Javelin vs OW1 ... Aveline takes 6 Vigor")
   if (f?.logId) { try {
     const E = await import("./enclog.mjs"), LF = await import("./logfacts.mjs"), a0 = f.actorUuid ? fromUuidSync(f.actorUuid) : null, me = a0?.token?.object ?? a0?.getActiveTokens?.()[0] ?? null;

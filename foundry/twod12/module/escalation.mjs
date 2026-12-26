@@ -184,6 +184,8 @@ export async function raiseEscalation(actor, why = "gm", { combat = globalThis.g
   const used = actor.getFlag?.(F, "escUsed") ?? {};
   if (once && combat?.id && used[why] === combat.id) return null;   // already this encounter
   if (now >= ESC_MAX) return null;   // does nothing and isn't used up
+  // v0.1.FX (R16): a player's roll against a creature whose own rule answers it: the GM writes it (damage.mjs), as markOnce
+  if (actor.isOwner === false) { globalThis.game?.socket?.emit("system.twod12", { type: "raiseEscalation", actorUuid: actor.uuid, why, label }); return null; }
   const to = raised(now, 1);
   const upd = { "system.escalation": to };
   if (actor.type === "character") {   // an NPC caster's Surge has no Escalation behind it
