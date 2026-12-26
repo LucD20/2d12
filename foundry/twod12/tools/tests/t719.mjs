@@ -48,7 +48,7 @@ console.log("--- its rules (R8)");
 
 console.log("--- its origin's DC (R6b)");
 {
-  const s = await scene(two, { ends: { save: { attribute: "body", dc: "origin", rolled: "endOfTurn" } } }), out = await ended(s);
+  const s = await scene(two, { ends: { save: { attribute: "body", dc: "origin", rolled: "endOfTurn" } } }); await s.e.setFlag("twod12", "cause", { actionName: "Hex" }); const out = await ended(s);
   const asked = Number(/Save, DC (\d+)/.exec(out.map(m => m.content).join(" "))?.[1]), label = Number(CR.bleedOf(s.e).dc), best = 11 + Math.max(s.me.system.powerMod, s.me.system.weaponMod ?? 0, s.me.system.signatureMod ?? 0);
   check("the label's DC is the Save's", asked === label && label === best, { asked, label, best });
   check("... in Shake Off's words", new RegExp(`; DC ${best}\\)`).test(CR.bleedText(CR.bleedOf(s.e))), CR.bleedText(CR.bleedOf(s.e)));

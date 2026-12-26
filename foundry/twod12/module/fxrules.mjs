@@ -2084,6 +2084,7 @@ function idleIssues(r, host, rung = false) {
   if (r.ruleType === "atMoment" && r.moment === "turnEnd" && r.does === "damage" && on) fromEffect("Damage at a turn's end comes");   // condrules.mjs turnEndDamageOf
   if (r.ruleType === "coreBehavior" && r.behavior === "exhaustedSleep" && on) fromEffect("This behavior comes");   // data.mjs exhaustedNowOf
   if (r.ruleType === "limits" && (r.cantReactToOrigin || !blank(r.movement)) && on) out.push(`a ${on} has no origin: put this rule on an Effect the ${on} gives`);
+  if (r.ruleType === "stats" && r.stat === "defense" && r.countsAs === "setTo") out.push("a Defense can't be set to a number, only raised or lowered: use \"bonus\" or \"increase\"");   // v0.1.5: defense.mjs ruleParts
   if (r.ruleType === "stats" && isFormula(r.amount)) {
     if (r.stat === "attributes" && !formulaIssue(r.amount) && !resolve(r.amount, { value: 2 }, { missing: "fail" }).ok) out.push(`"amount": "${r.amount}" can't be read here: an Attribute's change is a number or @value`);   // attrmods.mjs
     if (r.stat === "overcastRank" && !formulaIssue(r.amount)) out.push(`"amount": "${r.amount}" can't be read here: a change of Overcast Rank is a number`);   // rulequery.mjs overcastRanks
@@ -2141,6 +2142,7 @@ export function itemIssueList(sys, ctx = {}) {
   ctx = { ...ctx, rung: ctx.rung ?? !!sys?.escalationPassive };
   const out = [], add = (at, list) => { for (const text of list) out.push({ at, text }); };
   (Array.isArray(sys?.rules) ? sys.rules : []).forEach((r, i) => add(`rule:${i}`, ruleIssues(r, ctx)));
+  if (ctx.host === "gear" && sys?.rules?.length && !sys.use) add("rule:0", ['gear gives nothing while it is only carried: say if it is worn or held ("use")']);   // v0.1.5: config.mjs gearInUse
   // v0.0.771 (stage 7b): a Reaction's trigger ({ moment, when }), who it is used on, what it does to the damage it holds
   if (isObj(sys?.trigger) && Object.keys(sys.trigger).length) {
     add("trigger", triggerIssues(sys.trigger, { kind: sys.reactionKind === "interrupt" ? "interrupt" : "trigger", host: ctx.host ?? "action", known: ctx.known ?? null }));

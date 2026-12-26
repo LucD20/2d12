@@ -1,6 +1,6 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t356.mjs)
 // v0.0.606 (Pack 2 — Effects Unification Runtime Cutover & Conditions Unification):
-//   1. rulequery.mjs: rulesOfKind across all 8 hosts (incl. host gating: wielded weapon, worn armor, carried gear, owned folk),
+//   1. rulequery.mjs: rulesOfKind across all 8 hosts (incl. host gating: wielded weapon, worn armor, worn or held gear, owned folk),
 //      hasCore, effectPolarity, enforceExclusivity, ruleActive gate filtering, spendableIds, grantsFromRules
 //   2. All 20 canonical Conditions in tools/content.mjs (rulesOn: true, canonical rules[], zero legacy settings)
 //   3. "called-out" removed from CONFIG.statusEffects & statuspal.mjs; 3 Spotter effects moved to DEPRECATED
@@ -52,8 +52,8 @@ console.log("--- 1. rulequery.mjs across all 8 hosts & host gating");
     mkItem("w2", "weapon", "Sheathed Dagger", [actRule(1)], { wielded: false }),
     mkItem("ar1", "armor", "Worn Plate", [actRule(1)], { worn: true }),
     mkItem("ar2", "armor", "Packed Mail", [actRule(1)], { worn: false }),
-    mkItem("g1", "gear", "Carried Charm", [actRule(1)], { carried: true }),
-    mkItem("g2", "gear", "Stashed Charm", [actRule(1)], { carried: false }),
+    mkItem("g1", "gear", "Worn Charm", [actRule(1)], { use: "worn", inUse: true }),
+    mkItem("g2", "gear", "Stashed Charm", [actRule(1)], { use: "worn", inUse: false }),
     mkItem("sp1", "folk", "Elf", [{ ruleType: "coreBehavior", behavior: "cornerPeek" }])
   ];
   const byType = t => items.filter(i => i.type === t);

@@ -14,7 +14,7 @@ export const KEEP = {
   folk: ["chosen"],
   weapon: ["wielded", "dropped", "unloaded", "hands"],
   armor: ["worn", "dropped"],
-  gear: ["quantity"]
+  gear: ["quantity", "inUse"]
 };
 
 /** Pure: the new system data of a copy: the source's, with the copy's own fields kept. */

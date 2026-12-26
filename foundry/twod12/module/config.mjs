@@ -393,6 +393,7 @@ export const TWOD12 = {
     "no-armor": { label: "No armor", rules: [{ id: "no-armor", ruleType: "stats", stat: "defense", defense: "armor", amount: -2, countsAs: "increase" }] }
   },
   // v0.0.851 (book, Chapter 15, Armor Materials): what stops the blow; a material does nothing by itself, other rules name it (Puncture)
+  gearUse: { worn: "Worn", held: "Held (in one hand)" },   // v0.1.5: how gear gives what its rules give (book, Gear, Worn and Held Gear)
   armorMaterials: { cloth: "Cloth", leather: "Leather", mail: "Mail", scale: "Scale", plate: "Plate" },
   armorCategories: {
     none: { label: "No armor", drawbacks: ["no-armor"], rules: [] },
@@ -728,8 +729,12 @@ export function grabbedBy(actor) {
   }
   return out;
 }
-/** Hands in use: every wielded weapon uses its hands, except Barehanded weapons (they use no hand), plus one hand per creature currently Grabbed by this actor. */
-export const handsUsed = actor => (actor?.itemTypes?.weapon ?? []).filter(w => w.system.wielded && !w.system.traits?.has?.("barehanded")).reduce((n, w) => n + (w.system.hands ?? 1), 0) + grabbedBy(actor).length;
+/** v0.1.5 (book, Gear, Worn and Held Gear): is this gear worn, or held if it is a held item? Only then its rules count. */
+export const gearInUse = g => !!g?.system?.use && !!g.system.inUse && (g.system.quantity ?? 1) > 0;
+/** v0.1.5: the held gear in a creature's hands: one hand each. */
+export const heldGear = actor => (actor?.itemTypes?.gear ?? []).filter(g => g.system?.use === "held" && gearInUse(g));
+/** Hands in use: every wielded weapon uses its hands, except Barehanded weapons (they use no hand), plus one hand per creature currently Grabbed by this actor, and one per held gear (v0.1.5). */
+export const handsUsed = actor => (actor?.itemTypes?.weapon ?? []).filter(w => w.system.wielded && !w.system.traits?.has?.("barehanded")).reduce((n, w) => n + (w.system.hands ?? 1), 0) + grabbedBy(actor).length + heldGear(actor).length;
 
 /** v0.0.728 (Lucas, 2026-12-10: "Target: You" on every Action that affects only you; book, Chapter 1): an Action on its user has no Area and its
  *  Target is You (or, as before, its Distance is Self with no Target). One check for every place that asks. */

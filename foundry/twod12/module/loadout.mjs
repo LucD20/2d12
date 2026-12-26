@@ -1,10 +1,13 @@
 // The Items tab's loadout (v0.0.139): where each weapon and armor is, and the hand and armor slots shown above the lists.
 //   Weapons: Dropped, Worn (on you, ready to draw), In one hand (1H), In both hands (2H). A Barehanded weapon (Fists) uses no hand.
+//   Gear (v0.1.5): Carried, and Worn or Held (its `use`).
 //   Armor: Dropped, Carried (in the pack), Worn. One armor is worn at a time.
 // Pure, so the tests can check it; the sheet (actor-sheets.mjs) builds its rows and slots from it.
 import { weaponTierText } from "./explode.mjs";   // v0.0.407
+import { gearInUse } from "./config.mjs";
 
 export const WEAPON_WHERE = { dropped: "Dropped", worn: "On you", "1h": "One hand", "2h": "Both hands" };   // v0.0.289: "Worn" reads "On you"
+export const GEAR_WHERE = { carried: "Carried", worn: "Worn", held: "Held" };
 export const ARMOR_WHERE = { dropped: "Dropped", carried: "Carried", worn: "Worn" };
 
 const traitsOf = it => it?.system?.traits ?? new Set();
@@ -26,6 +29,8 @@ export function armorWhere(a) {
   return s.dropped ? "dropped" : "carried";
 }
 
+/** Where a piece of gear is: "worn", "held" or "carried". */
+export const gearWhere = g => (gearInUse(g) ? g.system.use : "carried");
 /** The item update that puts a weapon there. */
 export function weaponMove(where, hand = "") {
   if (where === "dropped") return { "system.wielded": false, "system.dropped": true };

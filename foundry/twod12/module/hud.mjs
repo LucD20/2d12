@@ -407,7 +407,7 @@ async function barModel(actor, token = null) {
   // v0.0.597: a Lingering shows Shake Off in Situational
   try {
     const { shakeOffsOf, bleedText, lingeringTag } = await import("./condrules.mjs");
-    const { lings } = shakeOffsOf(activeFx);   // v0.1.3: the Lingerings alone: the Action ends nothing else yet (inline.mjs handleShakeOff), so its `others` get no button
+    const { lings, others } = shakeOffsOf(activeFx);
     if (lings.length) {
       const btns = basicBtns(["shakeOff"]);
       const lead = lings.length > 1 ? `Lingering ×${lings.length}` : "Lingering";
@@ -417,6 +417,8 @@ async function barModel(actor, token = null) {
       if (gm) btns.push({ label: "Add", q: true, hud: "lingadd", aria: "Add another Lingering" });
       extras.push({ lead, tag: "Condition", text: "", rows, btns });
     }
+    // v0.1.5: another Effect that says Shake Off ends it; the button once, on the Lingering's row when there is one
+    for (const [i, o] of others.entries()) extras.push({ lead: o.name, tag: "Effect", text: "Shake Off can end it", btns: lings.length || i ? [] : basicBtns(["shakeOff"]) });
   } catch (e) { console.warn("twod12 | Lingering in the HUD", e); }
   try {
     if (actor.itemTypes.weapon?.length) {

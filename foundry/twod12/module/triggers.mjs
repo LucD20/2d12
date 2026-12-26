@@ -35,14 +35,16 @@ export function matchingTriggers(source, target, comps, { from = null, mayFire =
   // v0.0.887 (Lucas, 2026-12-20, Anoint in Ash: "the first time the target takes Fire damage [...] it also gains Lingering"): the damaged creature's
   // own rules are the ones whose `when` holds target:is:self; the others are about the damage their bearer deals
   const run = (bearer, taken) => {
-    const party = a => ({ actor: a, side: mapGate("side", a, bearer), distance: seenBy(bearer, a)?.distance ?? null });
+    const party = a => (a ? { actor: a, side: mapGate("side", a, bearer), distance: seenBy(bearer, a)?.distance ?? null } : { actor: null });
     const mf = momentFacts("damage", { self: bearer, user: party(source), targets: target ? [{ ...party(target), tags: tagsOf(source, target) }] : [], source: from, damage });
     for (const { rule: r, effect: e } of momentRules(bearer, "damage", "givesEffect", mf, { mayFire })) {
       if (takenBy(r) === taken) out.set(r.effect.uuid, { fxUuid: r.effect.uuid, rule: r, sub: subNamed(r), source: String(e.name ?? ""), hover: hoverOf(flagOf(e, "hover") ?? flagOf(e, "source")?.hoverText, flagOf(e, "description")) });
     }
   };
-  if (source) run(source, false);
-  if (target && target !== source) run(target, true);
+  // v0.1.5 (Lucas, the Effects review, 12; book, Chapter 4, Dealing and taking damage): "deals" is damage to another creature; "takes" is any damage,
+  // one's own and one with no creature behind it too
+  if (source && target && source !== target && !(source.uuid && source.uuid === target.uuid)) run(source, false);
+  if (target) run(target, true);
   return [...out.values()];
 }
 
@@ -64,16 +66,16 @@ export function triggerNotices(source, targets, subs, traits = []) {
 /** The damage landed on the target (its card's Apply): its rules give their Effects. from: what the caller gave damage.mjs applyToActor; cause: the
  *  context the card gives with its own Effects (the Action, the Tier, the traits). */
 export async function runDamageTriggers(source, target, targetUuid, comps, { from = null, cause = null } = {}) {
-  if (!source || !target) return;
+  if (!target) return;
   const { damageSource } = await import("./moment.mjs"), hits = matchingTriggers(source, target, comps, { from: from ? damageSource(from) : null });
   if (!hits.length) return;
   // given together (effects.mjs applyEffects: what holds one of them asks about all), apart only when their rules say other values
   const byValue = new Map();
   for (const h of hits) { h.value = valueFromRule(h.rule, await fromUuid(h.fxUuid).catch(() => null), target); byValue.set(h.value, [...(byValue.get(h.value) ?? []), h.fxUuid]); }
-  for (const [value, uuids] of byValue) await applyEffects(uuids, [targetUuid], { ...originInfo(source.uuid), ...(cause ? { cause } : {}) }, value === undefined ? null : { value });
+  for (const [value, uuids] of byValue) await applyEffects(uuids, [targetUuid], { ...originInfo(source?.uuid ?? ""), ...(cause ? { cause } : {}) }, value === undefined ? null : { value });
   if (typeof ChatMessage === "undefined") return;
   // v0.0.415 (pack CL): a sysLine each (was a plain block)
   const { sysLine } = await import("./sysmsg.mjs");
   const lines = hits.map(h => sysLine("fa-bolt", `<b>${esc(h.source)}</b> triggers: ${esc(target.name)} gains <b>${esc(fxName(h.fxUuid))}${h.value === undefined ? "" : ` ${h.value}`}</b>.`));
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker?.({ actor: source }), content: lines.join("") });
+  await ChatMessage.create({ speaker: ChatMessage.getSpeaker?.({ actor: source ?? target }), content: lines.join("") });
 }

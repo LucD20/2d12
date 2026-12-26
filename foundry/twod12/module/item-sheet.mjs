@@ -157,7 +157,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       isAction: t === "action",
       isWeapon: t === "weapon",
       isArmor: t === "armor",
-      isGear: t === "gear",
+      isGear: t === "gear", gearUseChoices: { "": "Never (only carried)", ...TWOD12.gearUse },   // v0.1.5
       weaponThrown: t === "weapon" && !!it.system.traits?.has?.("thrown"),
       weaponPuncture: t === "weapon" && !!it.system.traits?.has?.("puncture"),   // v0.0.853 (M5): Puncture X (material)
       armorCategories: { light: "Light", medium: "Medium", heavy: "Heavy" },

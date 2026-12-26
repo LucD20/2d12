@@ -2,7 +2,7 @@
 
 import { hoverOf, deleteEffects } from "./util.mjs";
 import { onceKey, onceBlocked, markOnce, markSpent } from "./automation.mjs";
-import { rulesOfType, effectEnds, shortName, flagOf, rollFacts, useFactsOf, againstFacts, forTarget, testRule, ruleHolds, hostFacts, namesOf, diceOf } from "./rulequery.mjs";
+import { rulesOfType, effectEnds, shortName, flagOf, rollFacts, useFactsOf, againstFacts, forTarget, testRule, ruleHolds, hostFacts, namesOf, diceOf, twinSeen } from "./rulequery.mjs";
 import { whyNotWords } from "./fxrules.mjs";
 import { testWhen } from "./facts.mjs";   // v0.0.750 (the Effect redesign, stage 5): the readers on the stored `when`
 
@@ -57,11 +57,12 @@ export function collectBonuses(actor, traits, tier, opts = {}) {
  * the first time (onceOn), and useTheirs marks it on that target.
  */
 function extraDamageOf(bearer, against, rules, factsOf, opts) {
-  const out = [], { tier } = opts, weapon = opts.weapon === null ? {} : opts.weapon;   // null: a roll with no weapon, so [D] adds nothing (not given: a preview, its words)
+  const out = [], again = twinSeen(), { tier } = opts, weapon = opts.weapon === null ? {} : opts.weapon;   // null: a roll with no weapon, so [D] adds nothing (not given: a preview, its words)
   let facts = null;   // v0.0.747: the roll's facts for this target, built once (its `when`: the roll's terms and the target's)
-  for (const { rule: r, effect: e, index: i } of rules) {
+  for (const { rule: r, effect: e, index: i, twin } of rules) {
     if (r.whoseRolls !== (against ? "againstThem" : "theirs") || !r.extraDamage) continue;
     if (!ruleHolds(r, facts ??= factsOf(), e, ["roll", "target"])) continue;   // against: made by its origin or not (a rule naming its origin with none is off: 4.6 row 1)
+    if (again({ twin })) continue;
     let once = r.oncePer === "round" ? onceKey(e, "b", i) : "";
     // v0.0.678 (E8, Low Blow): a once-a-round bonus already used may be used a second time when opts.again(once, name) says so (its own key, #2)
     // v0.0.764 (Lucas, the damage window: "never prevent a toggle, just a warning"): opts.keepUsed keeps one already used, marked used (held apart)

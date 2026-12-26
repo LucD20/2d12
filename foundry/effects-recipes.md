@@ -192,10 +192,11 @@ On a Folk.
 
 ### R11. A cursed ring: 1 Boon on Strikes, 1 Bane on Saves
 
-On Gear (while carried).
+On Gear, worn (its rules count while the ring is worn, never while it is only carried).
 
 ```json
 {
+  "use": "worn",
   "rules": [
     {"ruleType":"rolls","whoseRolls":"theirs","when":["action:trait:strike"],"boonsAndBanes":{"boons":1}},
     {"ruleType":"rolls","whoseRolls":"theirs","when":["roll:save"],"boonsAndBanes":{"banes":1}}

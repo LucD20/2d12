@@ -39,7 +39,7 @@ const fx = (name, rules, { value, card = name, aim = "", chosen = "", stacking =
     ...(value ? { value, baseName: name } : {}), ...(aim ? { aimUuid: aim } : {}), ...(chosen ? { chosenLabel: chosen } : {}), ...(stacking ? { ifAppliedAgain: { stacking } } : {}), ...(cause ? { cause } : {}) };
   return { id: `fx${++seq}`, name: value ? `${name} ${value}` : name, origin: "", disabled: false, statuses: new Set(), flags: { twod12: fl }, getFlag };
 };
-const item = (type, name, rules, slug = "") => ({ id: `it${++seq}`, uuid: `Item.it${seq}`, name, type, system: { carried: true, quantity: 1, worn: true, rules, ...(slug ? { slug } : {}) }, flags: { twod12: {} }, getFlag });
+const item = (type, name, rules, slug = "") => ({ id: `it${++seq}`, uuid: `Item.it${seq}`, name, type, system: { use: "worn", inUse: true, quantity: 1, worn: true, rules, ...(slug ? { slug } : {}) }, flags: { twod12: {} }, getFlag });
 const bleedR = sub => ({ id: "r1", ruleType: "atMoment", moment: "turnEnd", does: "damage", dice: "1d4", subtype: sub });
 const keys = [
   ["Hex", fx("Hex", [])], ["Hex aimed at the Orc", fx("Hex", [], { aim: "Actor.orc" })], ["Staggered (Moves)", fx("Staggered", [], { chosen: "Moves" })],

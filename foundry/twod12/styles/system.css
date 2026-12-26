@@ -3879,6 +3879,8 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 .twod12-actor .twod12.sheet.pcs.ps2 .inv-band.g .inv-c:nth-of-type(1) { text-align: center; }
 .twod12-actor .twod12.sheet.pcs.ps2 .inv-r { position: relative; border-bottom: 1px solid var(--s-hair); }
 .twod12-actor .twod12.sheet.pcs.ps2 .inv-row { display: grid; grid-template-columns: minmax(0, 1fr) 128px 46px 104px; gap: 0 10px; align-items: center; min-height: 29px; padding: 1px 4px 1px 2px; background: none; border: 0; border-radius: 0; color: var(--s-ink); }
+.twod12-actor .twod12.sheet.pcs.ps2 .inv-row.g.u { grid-template-columns: minmax(0, 1fr) 104px 84px 50px; }   /* v0.1.5: gear that is worn or held has its Where button */
+.twod12-actor .twod12.sheet.pcs.ps2 .inv-row.l.u { grid-template-columns: minmax(0, 1fr) 104px 84px 64px; }
 .twod12-actor .twod12.sheet.pcs.ps2 .inv-r.open > .inv-row { background: var(--s-band); }
 .twod12-actor .twod12.sheet.pcs.ps2 .inv-r.dropped > .inv-row > :not(.inv-wc) { opacity: .55; }
 .twod12-actor .twod12.sheet.pcs.ps2 .inv-n { display: flex; align-items: baseline; gap: 7px; min-width: 0; white-space: nowrap; }

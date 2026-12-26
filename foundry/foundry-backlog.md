@@ -10,10 +10,11 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 - [x] **(v0.1.3)** **Four agents read the Effects code; two Fable reviewers checked each finding and each change.** What was built: the changelog. The answer on merging, the questions and the known gaps: `foundry/effects-review.md`.
 - [x] **(v0.1.3)** **The rule check knows what each reader can know:** `fxrules.mjs readersOf`, `readersAt`; t738 tries every fact on every reader.
-- [x] **The questions in `effects-review.md`:** all answered by Lucas on 2026-12-26. His words are beside each question; the numbers below are the questions'. Nothing below is built yet.
-- [ ] **Pack 1, what a rule means (the book first: `book/rules-backlog.md`, THE EFFECTS REVIEW'S RULES):** 11, 12, 14, 15, 16, 17, 18, 19, 20.
-  - [ ] **2: gear's rules count only while it is worn or held** (Lucas: "it must be either worn or held (if it is a held item)"). `passives.mjs passiveSources` reads carried gear today, and a gear item has no worn or held field. `effects-recipes.md` has a recipe "On Gear (while carried)" to change.
-  - [ ] **14: moving the clock takes rounds off an Effect** (10 seconds each) outside an encounter; the count in an encounter stays by slots, and the clock's own 10 seconds a round must not count twice.
+- [x] **The questions in `effects-review.md`:** all answered by Lucas on 2026-12-26. His words are beside each question; the numbers below are the questions'.
+- [x] **(v0.1.5; t752)** **Pack 1, what a rule means:** 2, 11, 12, 14, 15, 16, 17, 18, 19, 20. The book has them too (`book/rules-backlog.md`, THE EFFECTS REVIEW'S RULES).
+  - Known gap: held gear counts in the hands and in Release, but the two hand tiles of the sheet and the HUD show weapons only, as with a creature you hold.
+  - [x] **(v0.1.5: `data.mjs` `use` and `inUse`, `config.mjs gearInUse`)** **2: gear's rules count only while it is worn or held.** The item sheet says how it gives its rules; the Inventory's Where button wears, holds or puts it away.
+  - [x] **(v0.1.5: `effects.mjs clockRounds`)** **14: moving the clock takes rounds off an Effect** (10 seconds each) outside an encounter.
 - [ ] **Pack 2, what a rule can do:** first join the five stores of "once"; then 1, 2 (a Feature, worn or held gear gives an Action or a light), 3, 4, 6, 7, 8, 9, 10.
   - [ ] **21: a rule after an Action asks each target by itself**, with a second wording, "if one of the targets is...", asked once for the Action.
 - [ ] **23 (in pack 3): a caster class's magic is written in the class item,** never found by its name (`magic.mjs classMagicPlan`). Lucas: "should be clear and the class-item-sheet should show 'how many paths/school ranks it starts, which are available (usually all), and if it already starts with any by default'". So the sheet has: Path ranks and School ranks at the start; which Paths and Schools it can choose (all, unless it says so); the ones it starts with.

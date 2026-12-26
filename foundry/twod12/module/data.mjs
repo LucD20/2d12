@@ -654,7 +654,9 @@ export class ArmorData extends foundry.abstract.TypeDataModel {
 export class GearData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     const num = () => new NumberField({ required: true, nullable: false, initial: 0, min: 0 });
-    return { description: new HTMLField(), quantity: int(1, 0), weight: num(), cost: num(), ...rulesFields() };
+    // v0.1.5 (Lucas, the Effects review, 2: "it must be either worn or held (if it is a held item)"): `use`, how it gives what its rules give ("": it is only
+    // carried); `inUse`, whether it is worn or held now (loadout.mjs gearInUse)
+    return { description: new HTMLField(), quantity: int(1, 0), weight: num(), cost: num(), use: choice({ "": "Only carried", ...TWOD12.gearUse }, ""), inUse: bool(), ...rulesFields() };
   }
 }
 

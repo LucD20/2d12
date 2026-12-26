@@ -1,6 +1,6 @@
 // Free hands (v0.0.138): an Action that needs a free hand (the Handle trait, or "free hand" in its Requirements, such as Reload)
 // asks to use Release first when both hands are full. With the world setting "Enforce hand requirement" off, it only warns.
-import { handsUsed, grabbedBy } from "./config.mjs";
+import { handsUsed, grabbedBy, heldGear } from "./config.mjs";
 import { handSlots } from "./loadout.mjs";
 import { esc } from "./util.mjs";
 import { gainedProps } from "./fists.mjs";
@@ -15,7 +15,7 @@ export function releaseOptions(actor) {
   return [...held.flatMap(w => [
     ...(w.system.hands >= 2 ? [{ action: `one:${w.id}`, label: `Hold ${w.name} with one hand`, icon: "fa-solid fa-hand" }] : []),
     { action: `drop:${w.id}`, label: `Drop ${w.name}`, icon: "fa-solid fa-arrow-down" }
-  ]), ...grabs];
+  ]), ...heldGear(actor).map(g => ({ action: `drop:${g.id}`, label: `Put away ${g.name}`, icon: "fa-solid fa-hand", sub: "Frees your hand" })), ...grabs];
 }
 
 /** Apply a Release choice ("one:<id>", "drop:<id>", or "ungrab:<tokenId>:<effectId>") and say it in the chat. */
@@ -31,7 +31,8 @@ export async function applyRelease(actor, pick) {
   }
   const w = actor.items.get(id);
   if (!w) return false;
-  if (kind === "one") await w.update({ "system.hands": 1 }); else await w.update({ "system.wielded": false, "system.dropped": true });   // dropped on the ground (v0.0.139)
+  if (w.type === "gear") await w.update({ "system.inUse": false });   // v0.1.5
+  else if (kind === "one") await w.update({ "system.hands": 1 }); else await w.update({ "system.wielded": false, "system.dropped": true });   // dropped on the ground (v0.0.139)
   // v0.0.732 (Lucas: "Keep 'Skips' only"): no narration line
   return true;
 }
@@ -64,13 +65,14 @@ export async function pickButtons(o) {
 
 export async function ensureHandsFor(actor, weapon, need) {
   const others = (actor?.itemTypes?.weapon ?? []).filter(w => w.id !== weapon.id && w.system.wielded && !w.system.traits?.has?.("barehanded"));
-  const used = others.reduce((n, w) => n + ((Number(w.system.hands) || 1) >= 2 ? 2 : 1), 0) + grabbedBy(actor).length;
+  const gear = () => heldGear(actor).filter(g => g.id !== weapon.id);
+  const used = others.reduce((n, w) => n + ((Number(w.system.hands) || 1) >= 2 ? 2 : 1), 0) + grabbedBy(actor).length + gear().length;
   if (used + need <= 2) return true;
   if (!enforce()) { ui.notifications.warn(`${actor.name} has no free hand for ${weapon.name} (the hand requirement isn't enforced: it is taken anyway).`); return true; }
-  const pick = await pickButtons({ title: `${weapon.name}: no free hand`, text: `${actor.name} needs ${need === 2 ? "both hands" : "a free hand"} for ${weapon.name}. What do you let go of first?`, buttons: releaseOptions({ uuid: actor.uuid, itemTypes: { weapon: others } }) });
+  const pick = await pickButtons({ title: `${weapon.name}: no free hand`, text: `${actor.name} needs ${need === 2 ? "both hands" : "a free hand"} for ${weapon.name}. What do you let go of first?`, buttons: releaseOptions({ uuid: actor.uuid, itemTypes: { weapon: others, gear: gear() } }) });
   if (!pick || pick === "cancel") return false;
   await applyRelease(actor, pick);
-  const after = (actor.itemTypes?.weapon ?? []).filter(w => w.id !== weapon.id && w.system.wielded && !w.system.traits?.has?.("barehanded")).reduce((n, w) => n + ((Number(w.system.hands) || 1) >= 2 ? 2 : 1), 0) + grabbedBy(actor).length;
+  const after = (actor.itemTypes?.weapon ?? []).filter(w => w.id !== weapon.id && w.system.wielded && !w.system.traits?.has?.("barehanded")).reduce((n, w) => n + ((Number(w.system.hands) || 1) >= 2 ? 2 : 1), 0) + grabbedBy(actor).length + gear().length;
   if (after + need > 2) { ui.notifications.warn(`${actor.name} still has no room for ${weapon.name}.`); return false; }
   return true;
 }

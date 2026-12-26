@@ -1,4 +1,4 @@
-// Speed changes from `stats` rules of stat speed: "set: floor(speed/2)" replaces Speed, "inc"/"bonus" adds to it.
+// Speed changes from `stats` rules of stat speed: "set to" halves it (floor(speed/2)) or sets it (8), "at most" limits it, an increase or a bonus adds to it.
 import { rulesOfType, shortName, hasTerms, ruleHolds, useFactsOf, basicActionOf, effectOriginActor, setOutpacedReader, effectRules, formulaScope } from "./rulequery.mjs";
 import { BASIC_ACTIONS } from "./basic-data.mjs";
 import { bonusTotal } from "./fxrules.mjs";
@@ -22,8 +22,8 @@ function scopeOf(actor, e, amount, speed) {
   if (e?.origin && !effectOriginActor(e)) s.origin = valuesOf(null);
   return s;
 }
-/** v0.0.879: a cap (countsAs atMost) is an override: the lower of the Speed and the cap. */
-const capFormula = r => (r.countsAs === "atMost" ? `min(speed, ${r.amount})` : r.amount);
+/** v0.1.5: does a "set to" formula read the creature's own Speed ("floor(speed/2)": a halving)? Without it, it sets the Speed ("8", "@origin.speed"). */
+const readsSpeed = f => /(^|[^.\w]|@self\.|@target\.)(speed|walk|move)\b/i.test(String(f ?? ""));
 
 /** v0.0.772 (P2, C12): a Speed rule that names an Action ("+2 Speed when action:name:charge") counts only for that use (opts.event: its facts); standing, never. */
 const forUse = (r, e, event) => !hasTerms(r, ["roll", "target"]) || (!!event && ruleHolds(r, event, e, ["roll", "target"]));
@@ -36,8 +36,8 @@ const hasMin = m => m !== "" && m !== undefined && m !== null;
  * (v0.0.631); never below 0 (rounded up). opts.strained: 1 of opts.minus is Strained's (the part's name).
  */
 function readSpeed(actor, base, opts = {}) {
-  const base0 = Number(base) || 0, parts = [], downs = [], bon = [], sets = [];
-  let up = base0, hasExhSpeedRule = false;
+  const base0 = Number(base) || 0, downs = [], caps = [], sets = [], ups = [];
+  let parts = [], bon = [], inc = 0, hasExhSpeedRule = false;
   // v0.0.778 (the new Stacking): the same effect counts once (rulesOfType keeps its highest instance)
   for (const { rule: r, effect: e, value } of rulesOfType(actor, "stats", { baseOnly: opts.baseOnly, event: opts.event, newAction: !!opts.newAction })) {
     if (r.stat !== "speed" || !forUse(r, e, opts.event)) continue;
@@ -45,13 +45,23 @@ function readSpeed(actor, base, opts = {}) {
     if (e && opts.without?.has(e.id)) continue;   // v0.0.943: the Effects an earlier Advance of the same move ends (bonus.mjs endedByUse)
     if (isExhaustedFx(e)) hasExhSpeedRule = true;
     const part = { name: shortName(e?.name ?? "Effect").replace(/\s*\(.*\)\s*$/, "") };
-    if (r.countsAs === "setTo" || r.countsAs === "atMost") { sets.push({ formula: capFormula(r), e, part }); parts.push(part); continue; }
+    if (r.countsAs === "setTo") { (readsSpeed(r.amount) ? caps : sets).push({ formula: r.amount, e, part }); continue; }
+    if (r.countsAs === "atMost") { caps.push({ formula: `min(speed, ${r.amount})`, e, part }); continue; }
     const n = evalSpeed(r.amount, base0, scopeOf(actor, e, r.amount, base0)), v = (n ?? 0) * (r.timesValue ? value : 1), bonus = r.countsAs === "bonus";
     const d = bonus ? Math.trunc(v) : Math.ceil(v - 1e-9);
     if (!d) continue;
     parts.push(Object.assign(part, { delta: d }));
+    if (d > 0) ups.push(part);
     if (bonus) bon.push({ name: r.named || "", n: d, min: r.minimum });
-    else if (d > 0) up += d; else downs.push({ v: d, min: r.minimum });
+    else if (d > 0) inc += d; else downs.push({ v: d, min: r.minimum });
+  }
+  // v0.1.5 (Lucas, the Effects review, 19; book, Chapter 3): "your Speed becomes 8" takes the place of the Speed and its increases, up or down; reductions,
+  // halving and limits still apply to it. Of two, the lower
+  let start = base0;
+  const set = sets.map(m => ({ m, v: evalSpeed(m.formula, base0, scopeOf(actor, m.e, m.formula, base0)) })).filter(x => x.v !== null).sort((x, y) => x.v - y.v)[0];
+  if (set) {
+    start = Math.max(0, Math.ceil(set.v - 1e-9)); inc = 0; bon = bon.filter(b => b.n < 0);
+    parts = [Object.assign(set.m.part, { set: start }), ...parts.filter(p => !ups.includes(p))];
   }
   // v0.0.778 (book, Chapter 2, Stacking): bonuses and penalties add up, a name to 2, the whole to 4, an Item's outside the 4 (bonusTotal: one total,
   // v0.1.3). v0.0.781 (book, Chapter 3: "Add every increase to your Speed first"): the total is split, its bonuses before the halving and its
@@ -59,7 +69,7 @@ function readSpeed(actor, base, opts = {}) {
   const all = bonusTotal(bon), side = f => bonusTotal(bon.filter(f), Infinity).total;
   const pos = Math.min(all.total - side(b => b.n < 0), side(b => b.n > 0));
   let neg = all.total - pos;
-  up += pos;
+  const up = start + inc + pos;
   for (const b of bon) if (b.n < 0 && neg < 0) { const v = Math.max(b.n, neg); neg -= v; downs.push({ v, min: b.min }); }
   for (const c of all.cut) parts.push({ name: c.name, delta: c.n });
   let reduced = up;
@@ -72,14 +82,14 @@ function readSpeed(actor, base, opts = {}) {
   const minus = hasExhSpeedRule ? 0 : Math.max(0, Number(opts.minus) || 0), strained = minus && opts.strained ? 1 : 0;
   if (minus > strained) parts.push({ name: "Exhausted", delta: strained - minus });
   if (strained) parts.push({ name: "Strained", delta: -1 });
-  if (minus) lower(-minus, 1, 1);
+  if (minus) lower(-minus, Math.min(1, reduced), 1);   // v0.1.5: a Speed set to 0 stays 0
   lower(0, 0, 0);
   let speed = reduced;
   // v0.0.778 (book, Chapter 3: "several effects that halve your Speed halve it once"): each is worked out from the Speed after its increases, the
-  // lowest counts (never one halving of another)
+  // lowest counts (never one halving of another), as of two limits (v0.1.5)
   const from = Math.max(0, up);
-  for (const m of sets) { const v = evalSpeed(m.formula, from, scopeOf(actor, m.e, m.formula, from)); if (v !== null) { m.part.set = Math.max(0, Math.ceil(v - 1e-9)); speed = Math.min(speed, v); } }
-  return { speed: Math.max(0, Math.ceil(speed - 1e-9)), parts: parts.filter(p => p.delta !== undefined || p.set !== undefined) };
+  for (const m of caps) { const v = evalSpeed(m.formula, from, scopeOf(actor, m.e, m.formula, from)); if (v !== null) { m.part.set = Math.max(0, Math.ceil(v - 1e-9)); parts.push(m.part); speed = Math.min(speed, v); } }
+  return { speed: Math.max(0, Math.ceil(speed - 1e-9)), parts };
 }
 /** Named Speed modifiers active on `actor`, for Option A stat breakdown popovers: [{ name, delta, set }] (readSpeed; opts as applySpeedMods). */
 export const speedModParts = (actor, base, opts = {}) => readSpeed(actor, base, opts).parts;

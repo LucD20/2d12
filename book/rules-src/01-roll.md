@@ -132,7 +132,7 @@ A **Check** is a roll of one Attribute Modifier against a DC, written "Body Chec
 
 ### Action DC
 
-When a rule asks you to beat what an Action did to you or to another creature (to [[Break Free]] of it, to free or [[Rouse]] an ally from it, or to move a creature it Immobilized), the DC is that Action's **Action DC**: **11 + the Modifier the Action used** (the Arms Modifier for an [Arms] Action, the Power Modifier for a [Power] Action, the Attribute Modifier for an Attribute Action, and so on). With no Action behind the effect, it is 13; with several, the highest. A Save Action's own DC is written under [[Save Actions]].
+When a rule asks you to beat what an Action did to you or to another creature (to [[Break Free]] of it, to free or [[Rouse]] an ally from it, or to move a creature it Immobilized), the DC is that Action's **Action DC**: **11 + the Modifier the Action used** (the Arms Modifier for an [Arms] Action, the Power Modifier for a [Power] Action, the Attribute Modifier for an Attribute Action, and so on). With no Action behind the effect, it is 13; with several, the highest. An effect that asks for a Save against **its origin's DC** uses the Action DC of the Action that gave it. A Save Action's own DC is written under [[Save Actions]].
 
 ### Attribute DCs
 
@@ -221,6 +221,7 @@ When one Action affects several creatures (an Area, a Strike on "up to three cre
 - The **DC** is [[Versus|calculated against each creature]].
 - Each creature has its own Boons, Banes, Favored and Doomed: cover, Prone, Vulnerable, range and so on can apply to one target and not to another.
 - The **Tier**, Doubles and Critical are decided separately for each creature.
+- A rule that asks something about the Action's target ("when you Strike a Bloodied creature") **asks it of each creature by itself**, and does what it says for each one that fits. A rule that says "if one of the targets is Bloodied" is asked once for the whole Action.
 - **Damage is rolled per Tier:** once the Action is rolled and you see which creatures landed on which Tier, roll that Tier's damage once and apply it to every creature on that Tier.
 
 For instance, if the Action deals 1d4 / 1d6 / 1d8, and two creatures get Tier 1 and one gets Tier 2, you roll 1d4 once and apply it to the two creatures on Tier 1.

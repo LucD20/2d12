@@ -5,19 +5,19 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
-## THE EFFECTS REVIEW'S RULES (Lucas, 2026-12-26: his answers to `foundry/effects-review.md`; approved, NOT written in the book or Foundry yet)
+## THE EFFECTS REVIEW'S RULES (Lucas, 2026-12-26: his answers to `foundry/effects-review.md`; in the book since v0.1.5, except 26)
 
 His "Proposed" to each unless his words are given. The number is the question's.
 
-- [ ] **(14) A round is 10 seconds of game time** (Lucas: "if I pass in-game time, it goes away. 1 round is 10 seconds right?"). The book never says how long a round is. Chapter 2, Rounds: an Effect in rounds gained outside an encounter lasts that long; when Initiative is rolled, what is left counts from its origin's place in the turn order.
-- [ ] **(2) Gear gives what it gives only while it is worn, or held if it is a held item** (Lucas: "it must be either worn or held (if it is a held item)"), never while it is only carried. Chapter 15.
-- [ ] **(12) Damage a creature deals to itself, or with no creature behind it (a fall):** "when it takes damage" happens, "when it deals damage" doesn't.
-- [ ] **(15) Shake Off can end an effect that isn't a Lingering,** when that effect says so. One line in Chapter 6 or 8.
-- [ ] **(16) "Its origin's DC"** is the Action DC of the Action that gave the effect, in every place that asks it (Shake Off's label and the Save).
-- [ ] **(17) Two effects change the AP cost of the same Action, or the same Rally:** the best for the creature counts.
-- [ ] **(18) The same effect from two creatures, with a rule about its origin** ("can't use Reactions against its origin"): it counts for each of the two origins. Chapter 2, "The same effect doesn't stack", needs this exception.
-- [ ] **(19) "Your Speed becomes N"** sets the Speed, up or down. **(20) Two limits on Speed:** the lower counts.
-- [ ] **(21) A rule about an Action's target, when the Action has several:** asked of each target by itself; a rule that says "if one of the targets is..." is asked once (Lucas: "Per target [...] but some might say 'If one of the target is...'").
+- [x] **(book; Foundry v0.1.5)** **(14) A round is 10 seconds of game time** (Lucas: "if I pass in-game time, it goes away. 1 round is 10 seconds right?"). The book never says how long a round is. Chapter 2, Rounds: an Effect in rounds gained outside an encounter lasts that long; when Initiative is rolled, what is left counts from its origin's place in the turn order.
+- [x] **(book; Foundry v0.1.5)** **(2) Gear gives what it gives only while it is worn, or held if it is a held item** (Lucas: "it must be either worn or held (if it is a held item)"), never while it is only carried. Chapter 15.
+- [x] **(book; Foundry v0.1.5)** **(12) Damage a creature deals to itself, or with no creature behind it (a fall):** "when it takes damage" happens, "when it deals damage" doesn't.
+- [x] **(book; Foundry v0.1.5)** **(15) Shake Off can end an effect that isn't a Lingering,** when that effect says so. One line in Chapter 6 or 8.
+- [x] **(book; Foundry v0.1.5)** **(16) "Its origin's DC"** is the Action DC of the Action that gave the effect, in every place that asks it (Shake Off's label and the Save).
+- [x] **(book; Foundry v0.1.5)** **(17) Two effects change the AP cost of the same Action, or the same Rally:** the best for the creature counts.
+- [x] **(book; Foundry v0.1.5)** **(18) The same effect from two creatures, with a rule about its origin** ("can't use Reactions against its origin"): it counts for each of the two origins. Chapter 2, "The same effect doesn't stack", needs this exception.
+- [x] **(book; Foundry v0.1.5)** **(19) "Your Speed becomes N"** sets the Speed, up or down. **(20) Two limits on Speed:** the lower counts.
+- [x] **(book, Chapter 1, Several Targets; Foundry in pack 2)** **(21) A rule about an Action's target, when the Action has several:** asked of each target by itself; a rule that says "if one of the targets is..." is asked once (Lucas: "Per target [...] but some might say 'If one of the target is...'").
 - [ ] **(26) Feed on Misery's "one such target":** the player picks which, when the card is next touched.
 
 ## LUCAS'S NOTES AFTER THE KAELA FIGHT (2026-12-25; card changes wait until his four fights are in)

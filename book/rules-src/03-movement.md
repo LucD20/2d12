@@ -53,6 +53,10 @@ An Action that lets you move gives a distance, written "Advance 5" or "Evade 2".
 
 **Changes to your Speed.** A Speed that depends on where you are (while you aren't Engaged, while you're in a Zone) is read when your movement starts, and stays for that whole movement. Add every increase to your Speed first. **Halving and a reduction don't stack:** work out your Speed with its reductions, and your Speed halved, and use **whichever is lower**. Halving rounds down, and several effects that halve your Speed halve it once. With Speed 6, a −2 to your Speed and Hindered: 6 − 2 is 4, 6 halved is 3, so your Speed is 3. With Speed 4, Strained and Hindered: 4 − 1 is 3, 4 halved is 2, so your Speed is 2. [[Hindered]] with a value (Hindered 2) is a reduction, not a halving.
 
+- **"Your Speed becomes 8"** sets it, up or down: 8 takes the place of your Speed and its increases. Reductions, halving and limits still apply to it.
+- **"Your Speed can't be higher than 3"** is a limit: it counts last, and never raises your Speed.
+- With two effects that set your Speed, or two limits, **the lower one** counts.
+
 ### Advance
 
 Advance is the normal movement, and the Action every creature uses to move. **You only move with an Action that moves you**: Advance, Evade, or another Action that says so (someone else moving you, with Forced Movement or Reposition, is not you moving). An Advance can trigger Reactions.

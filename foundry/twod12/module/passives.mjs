@@ -2,7 +2,7 @@
 // expose their canonical `rules[]` directly with automatic host gating (wielded / worn / carried / owned) and WeakMap caching.
 // Each rule's `when` (its Escalation term too) is tested per rule by `rulequery.mjs`.
 import { normRule, normRules } from "./fxrules.mjs";
-import { TWOD12 } from "./config.mjs";
+import { TWOD12, gearInUse } from "./config.mjs";
 /** A rule's Escalation term: the N of "their Escalation is at least N", or 0. */
 export const rungOf = r => Math.max(0, ...(r?.when ?? []).map(t => (Array.isArray(t?.atLeast) && t.atLeast[0] === "self:escalation" ? Number(t.atLeast[1]) || 0 : 0)));
 const F = "twod12";
@@ -76,7 +76,7 @@ export function passiveSources(actor) {
     ...(t.weapon ?? []).filter(w => w.system?.wielded && w.system?.rules?.length),
     // v0.0.850 (book, Chapter 14, An NPC's armor: "it gives the material and nothing else"): an NPC's worn armor brings no passive
     ...(actor?.type === "character" ? (t.armor ?? []).filter(a => a.system?.worn && a.system?.rules?.length) : []),
-    ...(t.gear ?? []).filter(g => g.system?.carried !== false && (g.system?.quantity ?? 1) > 0 && g.system?.rules?.length),
+    ...(t.gear ?? []).filter(g => gearInUse(g) && g.system?.rules?.length),
     ...(t.folk ?? []).filter(sp => sp.system?.rules?.length)
   ];
   for (const it of list) {

@@ -99,7 +99,7 @@ console.log("--- what they do in play");
   H.own(me, "folk", "HB Mole", sysOf(22)); check("R22 Tremorsense 6", SN.actorOtherSenses(me).some(s => /Tremorsense/.test(s.name) && s.range === 6), SN.actorOtherSenses(me));
 }
 { // R11, R12, R13: a ring, silence, a stun
-  const [me, orc] = await scene("Kaela (level 1)", "Orc Warrior"); const ring = H.own(me, "gear", "HB Ring", { ...sysOf(11), carried: true });
+  const [me, orc] = await scene("Kaela (level 1)", "Orc Warrior"); const ring = H.own(me, "gear", "HB Ring", { ...sysOf(11), inUse: true });
   check("R11 1 Boon on Strikes, 1 Bane on Saves", boons(me, ["strike"], orc) === "1" && boons(me, ["__save"], orc) === "-1", [boons(me, ["strike"], orc), boons(me, ["__save"], orc)]); me.items.delete(ring.id);
   await H.put(orc, fx(12, "HB Silence"), me); const why = t => !!CR.useBlockedWhy(orc, { traits: new Set(t) }), e = orc.effects.find(x => x.name === "HB Silence");
   check("R12 no spells, Strikes are free, a Mind Save at its turn's end", why(["spell"]) && !why(["strike"]) && e.flags.twod12.ends.save.attribute === "mind", e.flags.twod12.ends); await e.delete();

@@ -769,7 +769,7 @@ export async function startTemplate(cfg, ctx = {}) {
       duration: { type: data.expire === "eot" ? "eot" : "rounds", rounds: data.rounds, expire: data.expire === "eot" ? "eot" : "" },
       remaining: data.rounds, originCombatantId: comb?.id ?? "", anchorCombatantId: cur?.id ?? comb?.id ?? "",
       originSlot: comb?.initiative ?? null, anchorSlot: (cur ?? comb)?.initiative ?? null,
-      appliedRound: game.combat?.round ?? null, appliedTurn: game.combat?.turn ?? null
+      appliedRound: game.combat?.round ?? null, appliedTurn: game.combat?.turn ?? null, appliedTime: Number(game.time?.worldTime) || 0   // v0.1.5: its rounds outside an encounter
     });
     const difficulties = Object.fromEntries(data.dtypes.map(a => [a, 2]));
     const ownerUser = origin ? game.users?.find?.(u => !u.isGM && origin.testUserPermission?.(u, "OWNER")) : null;

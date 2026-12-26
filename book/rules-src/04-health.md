@@ -31,6 +31,8 @@ Damage is **Lethal** unless an Action or effect says it is Nonlethal. Lethal and
 
 **Damage reduced to 0.** Damage that a Resistance, an Immunity or another reduction takes to 0 is not taken: nothing that happens when you take damage happens. Its riders still happen (see [[Riders]]).
 
+**Dealing and taking damage.** "When you **take** damage" happens with any damage you take: another creature's, your own, or damage with no creature behind it, such as a hazard's. "When you **deal** damage" happens only with damage you deal to another creature.
+
 When you have Vigor damage **equal to or more than** your Vigor, you are **[[Bloodied]]**. When you have Resolve damage **equal to or more than** your Resolve, you are **[[Strained]]**.
 
 ### Instances of Damage

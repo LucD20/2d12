@@ -13,9 +13,10 @@ import { deleteEffects } from "./util.mjs";   // v0.0.614: only the effects stil
 export function effectiveAp(actor, item, v) {
   const ap = Number(v?.ap ?? v) || 0;
   let f = null;
-  const hit = rulesOfType(actor, "changesAction").find(({ rule: r, effect: e }) => r.what === "apCost" && (r.when ?? []).length
+  // v0.1.5 (Lucas, the Effects review, 17; book, Chapter 2, Stacking): of several, the best for the creature: the lowest cost
+  const hits = rulesOfType(actor, "changesAction").filter(({ rule: r, effect: e }) => r.what === "apCost" && (r.when ?? []).length
     && ruleHolds(r, f ??= useFactsOf(actor, item, { ap }), e, ["roll", "target"]));
-  return hit ? Math.max(0, Number(hit.rule.toAp) || 0) : ap;
+  return hits.length ? Math.max(0, Math.min(...hits.map(x => Number(x.rule.toAp) || 0))) : ap;
 }
 /** v0.0.772 (P2, X2): the Surge a creature starts an encounter with: `base` changed by its `stats` surgeStart rules (Draining), never below 0, and the
  *  Surge log's words ("Encounter start (−1 Draining)"). Returns { surge, why }. */

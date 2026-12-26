@@ -73,9 +73,13 @@ export const attrsToSaveAttr = attrs => {
 };
 const isBleedRule = r => r.ruleType === "atMoment" && r.moment === "turnEnd" && r.does === "damage";
 
-/** v0.1.3 (R6b): the DC of a Save against "its origin's": one number for Shake Off's label and the Save at the turn's end. 11 + the origin's highest
- *  Modifier, as the turn's end always asked. */
+/** The DC of a Save against "its origin's", for Shake Off and the turn's end (v0.1.3: one number). v0.1.5 (Lucas, the Effects review, 16; book, Chapter 1,
+ *  Action DC): the Action DC of the Action that gave the Effect (flags.twod12.actionDc: 11 + the Modifier it used); 13 with no Action behind it. An Action
+ *  whose Modifier wasn't passed on (an Effect a rule gave after it): 11 + the origin's highest Modifier. */
 export function originDc(e, origin = effectOriginActor(e)) {
+  const given = Number(flagOf(e, "actionDc"));
+  if (given > 0) return given;
+  if (!origin || !flagOf(e, "cause")?.actionName) return 13;
   const s = origin?.system ?? {};
   return 11 + Math.max(Number(s.powerMod ?? s.magicMod) || 0, Number(s.weaponMod) || 0, Number(s.signatureMod) || 0);
 }
@@ -115,14 +119,22 @@ export function turnEndDamageOf(actor, effects) {
   return out;
 }
 
-/** v0.1.3: what Shake Off is written for among these Effects: `lings` [{ b (bleedOf), id }], the Lingerings; `others` [name], an Effect whose Ends is a
- *  Save rolled with Shake Off and that is no Lingering (offersOf reads the same key). Pure. */
+/** v0.1.5 (Lucas, the Effects review, 15; book, Chapter 8, Lingering: "Shake Off can also end an effect that isn't a Lingering, when the effect says so"): what
+ *  Shake Off rolls against this Effect: { attrs, dc, onTier2, label, lingering }; null when it can't end it. A Lingering: its own (bleedOf). */
+export function shakenOf(e) {
+  const b = bleedOf(e), sv = effectEnds(e).save;
+  if (b) return { attrs: b.attrs, dc: Number(b.dc) || 13, onTier2: "halvedAndEnds", label: bleedText(b), lingering: true };
+  if (sv?.rolled !== "withShakeOff") return null;
+  return { attrs: saveAttrToList(sv.attribute), dc: sv.dc === "origin" ? originDc(e) : Number(sv.dc) || 13, onTier2: sv.onTier2, label: shortName(e.name ?? "Effect"), lingering: false };
+}
+/** v0.1.3: what Shake Off is written for among these Effects: `lings` [{ b (bleedOf), id }], the Lingerings; `others` [{ id, name, b }], an Effect
+ *  whose Ends is a Save rolled with Shake Off and that is no Lingering (offersOf reads the same key). Pure. */
 export function shakeOffsOf(effects) {
   const lings = [], others = [];
   for (const e of effects ?? []) {
     const b = bleedOf(e);
     if (b) lings.push({ b, id: e.id });
-    else if (effectEnds(e).save?.rolled === "withShakeOff") others.push(shortName(e.name ?? "Condition").replace(/\s*\([^)]*\)\s*$/, ""));
+    else if (effectEnds(e).save?.rolled === "withShakeOff") others.push({ id: e.id, name: shortName(e.name ?? "Condition").replace(/\s*\([^)]*\)\s*$/, ""), b: shakenOf(e) });
   }
   return { lings, others };
 }

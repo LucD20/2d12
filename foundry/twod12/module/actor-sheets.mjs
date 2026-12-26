@@ -1169,6 +1169,10 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       if (where === "2h" && item.system.wielded && (Number(item.system.hands) || 1) < 2 && !(await spendAP(this.actor, 1, "Regrip"))) return this.render();
       return item.update(weaponMove(where, where === "1h" ? (hand || freeHandFor(this._weaponsInOrder(), item.id)) : ""));
     }
+    if (item.type === "gear") {   // v0.1.5: worn, held (it needs a hand) or carried
+      if (where === "held" && !(await ensureHandsFor(this.actor, item, 1))) return;
+      return item.update({ "system.inUse": where !== "carried" });
+    }
     if (item.type === "armor") {
       if (where === "worn") { await setWorn(item, true); return item.system.dropped ? item.update({ "system.dropped": false }) : null; }
       return item.update(armorMove(where));
@@ -1362,12 +1366,12 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (Date.now() - (Number(target.dataset.closedAt) || 0) < 500) return;
     const box = this.element.querySelector(".twod12.sheet") ?? this.element;
     box.querySelector(".inv-menu")?.remove();
-    const { placeMenuModel, armorMenuModel, whereMenuHtml } = await import("./inventory.mjs");
+    const { placeMenuModel, armorMenuModel, gearMenuModel, whereMenuHtml } = await import("./inventory.mjs");
     const { handMenuModel } = await import("./pcsheet.mjs");
     const L = await import("./loadout.mjs");
     const weapons = this._weaponsInOrder(), c = combatantOf(this.actor), inCombat = !!c && !!game.combat?.started, ap = inCombat ? (Number(c.getFlag("twod12", "ap")) || 0) : 99;
     const where = item.type === "weapon" ? L.weaponWhere(item) : "";
-    const m = item.type === "armor" ? armorMenuModel(item) : (where === "1h" || where === "2h") ? handMenuModel(weapons, L.handOf(weapons, item.id), { inCombat, ap }) : placeMenuModel(weapons, item, { inCombat, ap });
+    const m = item.type === "armor" ? armorMenuModel(item) : item.type === "gear" ? gearMenuModel(item) : (where === "1h" || where === "2h") ? handMenuModel(weapons, L.handOf(weapons, item.id), { inCombat, ap }) : placeMenuModel(weapons, item, { inCombat, ap });
     const menu = document.createElement("div");
     menu.className = "inv-menu"; menu.setAttribute("role", "menu");
     menu.innerHTML = whereMenuHtml(m);
@@ -1865,7 +1869,7 @@ export class NpcSheet extends CharacterSheet {
     if (!pc) return;
     const n = max > 1 ? st.n : 1, left = max - n;
     const data = item.toObject(); delete data._id;
-    if (data.system) { if ("wielded" in data.system) data.system.wielded = false; if ("worn" in data.system) data.system.worn = false; if (item.type === "gear") data.system.quantity = n; }
+    if (data.system) { if ("wielded" in data.system) data.system.wielded = false; if ("worn" in data.system) data.system.worn = false; if ("inUse" in data.system) data.system.inUse = false; if (item.type === "gear") data.system.quantity = n; }
     await pc.createEmbeddedDocuments("Item", [data]);
     if (left > 0) await item.update({ "system.quantity": left }); else await item.delete();
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this.actor }), content: sysLine("fa-hand-holding", `<b>${esc(pc.name)}</b> takes <b>${n > 1 || max > 1 ? `${n} ` : ""}${esc(item.name)}</b> from ${esc(this.actor.name)}${left > 0 ? ` (${left} left)` : ""}.`) });

@@ -1,7 +1,7 @@
 import { turnEnder } from "./turnend.mjs";   // v0.0.984: whose turn ended
 import { allEffects } from "./passives.mjs";
 import { effectOff } from "./escalation.mjs";
-import { rollFacts, againstFacts, forTarget, testRule, ruleHolds, hasTerms, namesOf } from "./rulequery.mjs";   // v0.0.750 (the Effect redesign, stage 5): the readers on the stored `when`
+import { rollFacts, againstFacts, forTarget, testRule, ruleHolds, hasTerms, namesOf, twinSeen } from "./rulequery.mjs";   // v0.0.750 (the Effect redesign, stage 5): the readers on the stored `when`
 import { numberOf, formulaScope, rulesOfType, appliesOf, shadowed, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, shortName, flagOf, effectValue, effectNumbers, effectOriginActor, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
 import { openEffectSheet } from "./fxopen.mjs";
 import { bumpExhausted, isExhaustedFx, exhaustedClick, heldModifiers } from "./sleep.mjs";
@@ -20,7 +20,7 @@ const F = "twod12";
 let appliedSeq = 0;
 /** v0.1.3 (the Effects review): when an Effect is put on, for "only N at a time" (rulequery.mjs enforceExclusivity): the server's time, the same for
  *  every client and after a reload; appliedSeq, this client's own count, orders those of one moment. */
-const appliedNow = () => ({ appliedAt: globalThis.game?.time?.serverTime ?? Date.now(), appliedSeq: ++appliedSeq });
+const appliedNow = () => ({ appliedAt: globalThis.game?.time?.serverTime ?? Date.now(), appliedSeq: ++appliedSeq, appliedTime: appliedTimeNow() });
 
 export const durationText = d => (d?.until === "endOfTurn" ? "EoT" : d?.until === "fading" ? "Fading" : (d?.until === "rounds" ? `${d.rounds} round${d.rounds === 1 ? "" : "s"}` : ""));
 
@@ -203,7 +203,7 @@ const ruleText = (r, e) => { try { return plainText(sentence(r, { host: "effect"
 // whose gate is closed, once a round and used, a Condition another rule ignores, one aimed at another creature); only the roll dialog asks
 // (rollinput.mjs), with newAction (v0.0.951: the window of a new Action leaves out what ends when it starts, rulequery.mjs activeEntries); resolveModifiers, the cards and the Save card keep today's list, so a dropped rule is drawn and counted only when the player switches it on by hand (v0.0.652, the chip's force)
 export function modifierList(actor, traits, targetActors = [], from = null, { withDropped = false, newAction = false, ap = null } = {}) {
-  const out = [];
+  const out = [], again = twinSeen();   // v0.1.5: the same effect from two origins, once on one roll
   // v0.0.750 (the Effect redesign, stage 5): the roll's facts, built once (rulequery.mjs rollFacts); each rule's `when` read at its point: its now
   // terms by rulesOfType, its roll's terms over the roll, its target's terms once for each target (decision 6: Hide (Tier 3)'s Bane goes on the
   // line of the target that is its origin). A rule that names an Action (Cornered) or a creature (Feint (Boon)) the roll misses shows an n/a chip
@@ -226,7 +226,7 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
     return { id: `${e.id}:${i}`, name: shortName(e.name), boons: (Number(bb.boons) || 0) * k, banes: (Number(bb.banes) || 0) * k,
       ...(bb.favored ? { favored: true } : {}), ...(bb.doomed ? { doomed: true } : {}), bb: bbOf(r, e), ...extra };
   };
-  for (const { rule: r, effect: e, index: i, inactive, why } of rulesOfType(actor, "rolls", { withInactive: withDropped, event: fBy, newAction })) {   // v0.0.772 (P2, C6): the roll's facts, for a drawback switch limited to it
+  for (const { rule: r, effect: e, index: i, inactive, why, twin } of rulesOfType(actor, "rolls", { withInactive: withDropped, event: fBy, newAction })) {   // v0.0.772 (P2, C6): the roll's facts, for a drawback switch limited to it
     const bb = r.boonsAndBanes;
     if (r.whoseRolls !== "theirs" || !bb || !(bb.boons || bb.banes || bb.favored || bb.doomed)) continue;
     const drop = (naWhy, used = false) => { if (withDropped) dropped.push({ r, e, i, naWhy, used }); };
@@ -235,6 +235,7 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
     const once = r.oncePer === "round" ? onceKey(e, "m", i) : "";
     if (once && onceBlocked(actor, once)) { drop("used once this round already", true); continue; }
     const match = rollPartHolds(r, e, fBy);
+    if (match && !testsTarget(r) && again({ twin })) continue;
     const base = lineOf(r, e, i, {
       match, predicate: predText(r) + onceText(r) + bbText(r, e),
       text: ruleText(r, e), where: "on you", lasts: lastsOf(e),
@@ -246,7 +247,7 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
     // decision 6: the target's terms once for each target; none holds: an n/a line with the first target's reason
     let miss = null;
     const hit = targetActors.filter(t => { if (!t) return false; const x = testRule(r, forTarget(fBy, t), e, ["target"]); if (x.answer !== "holds") miss ??= x; return x.answer === "holds"; });
-    for (const t of hit) out.push({ ...base, id: `${t.uuid}|${e.id}:${i}`, name: base.name.includes(`(${t.name})`) ? base.name : `${base.name} (${t.name})`, predicate: `Against ${t.name}: ${base.predicate}` });
+    for (const t of hit) if (!match || !again({ twin }, t.uuid)) out.push({ ...base, id: `${t.uuid}|${e.id}:${i}`, name: base.name.includes(`(${t.name})`) ? base.name : `${base.name} (${t.name})`, predicate: `Against ${t.name}: ${base.predicate}` });
     if (!hit.length) {
       const m = miss ?? testRule(r, forTarget(fBy, null), e, ["target"]);
       const naWhy = m.answer !== "invalid" && JSON.stringify(m.miss?.term ?? "").includes("origin") && !e.origin ? "it names its origin and has none" : whyNotWords(r, m.miss, namesOf(e));
@@ -257,7 +258,7 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
   // Effects on the target that change rolls made against it (Prone, Vulnerable, etc.)
   for (const t of targetActors) {
     const fAg = againstFacts(t, actor, traits, { ap, targets: tUuids });
-    for (const { rule: r, effect: e, index: i, inactive, why } of rulesOfType(t, "rolls", { target: actor, withInactive: withDropped })) {
+    for (const { rule: r, effect: e, index: i, inactive, why, twin } of rulesOfType(t, "rolls", { target: actor, withInactive: withDropped })) {
       const bb = r.boonsAndBanes;
       if (r.whoseRolls !== "againstThem" || !bb || !(bb.boons || bb.banes || bb.favored || bb.doomed)) continue;
       if (inactive) {
@@ -273,6 +274,7 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
         continue;
       }
       const match = rollPartHolds(r, e, fAg);
+      if (match && again({ twin }, t.uuid)) continue;
       out.push(lineOf(r, e, i, {
         ...(r.nextRollOnly && r.id ? { spend: `${e.id}|${r.id}`, spendActor: t.uuid } : {}),
         id: `${t.uuid}|${e.id}:${i}`,
@@ -537,6 +539,9 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   const newBleed = isBleed ? bleedOf({ flags: { [F]: { rules, ends } } }) : null;
   if (newBleed && (again.stacking === "onePerSubtype" || isBleed)) olds = olds.filter(e => sameLingeringKind(bleedOf(e), newBleed));
   if (again.stacking === "stackSeparately") olds = [];
+  // v0.1.5 (Lucas, the Effects review, 18): an Effect about its origin is one for each creature that gives it, each with its own time. A Condition with a
+  // source comes from one source at a time (Chapter 8: the new one replaces it, `keeps` below)
+  if (!s.isCondition && again.stacking !== "replace" && needsOrigin(s)) olds = olds.filter(e => sameSourceKeeps(s, e, origin?.actorUuid));
   // v0.0.779 (the new Stacking, C11, C12): an instance tied to its source (an Aura's or a Zone's, while inside; a linked one, while its parent lasts)
   // is never covered and covers nothing: each source keeps its own, rulesOfType counts one (two allies' same aura no longer delete each other's,
   // and a second parent's linked condition no longer leaves with the first parent). A new linked one is still covered by an untied one.
@@ -942,6 +947,7 @@ export function registerEffectHooks() {
       syncActorGuard(effect.parent).catch(() => {});
     }
   });
+  Hooks.on("updateWorldTime", (worldTime, dt) => { if (game.user?.isActiveGM) clockRounds(worldTime, dt); });   // v0.1.5
   // EoT ends with the affected creature's turn; Rounds count down at the end of the origin's turn.
   Hooks.on("combatTurnChange", async (combat, prior) => {
     if (!game.user.isActiveGM) return;
@@ -988,6 +994,15 @@ export const gone = doc => !!doc?.id && typeof doc?.collection?.has === "functio
 export function pendingSteps(combat, ended, prior) {
   const out = [];
   if (!combat) return out;
+  const acting = uuid => (uuid ? combat.combatants.find?.(c => (c.actor?.uuid === uuid) && numbered(c.initiative)) ?? null : null);
+  // v0.1.5 (Lucas, the Effects review, 14; book, Chapter 2, Rounds): one gained outside an encounter has no slot: its rounds count at its origin's, the
+  // bearer's own when its origin isn't in the encounter
+  const placed = (fl, origin, bearer) => {
+    if (!["rounds", "fading"].includes(fl.duration?.until) || numbered(fl.anchorSlot) || numbered(fl.originSlot)) return fl;
+    if ([fl.anchorCombatantId, fl.originCombatantId].some(id => id && combat.combatants.find?.(c => c.id === id))) return fl;
+    const at = acting(origin) ?? acting(bearer);
+    return at ? { ...fl, anchorSlot: at.initiative, appliedRound: null, appliedTurn: null } : fl;
+  };
   // v0.0.343: one actor per uuid (an unlinked token's combatant and its scene token can be two objects for the same creature: the second one
   // deleted an effect the first had already ended, and that error stopped the loop)
   const actors = new Map();
@@ -1016,7 +1031,7 @@ export function pendingSteps(combat, ended, prior) {
       try {
         const fl = { ...Object.fromEntries(DUR_KEYS.map(k => [k, e.getFlag(F, k)])), effectName: e.name };
         let cid = ""; try { cid = combatantOf(actor, combat)?.id ?? ""; } catch (err) { /* no combatant */ }
-        const at = count(fl, { uuid: actor.uuid ?? "", tokenId: actor.isToken ? actor.token?.id ?? "" : "", combatantId: cid, ref: actor });
+        const at = count(placed(fl, e.origin, actor.uuid), { uuid: actor.uuid ?? "", tokenId: actor.isToken ? actor.token?.id ?? "" : "", combatantId: cid, ref: actor });
         if (at) out.push({ doc: e, name: e.name, on: short(actor.name), ...at, rem: at.step === "tick" ? leftAfterTick(fl) : 0, ...(fl.duration?.until === "fading" ? { fading: true } : {}) });
         // v0.0.688 (playtest 26: OW3's Hindered (EoT) outlived its turns): an EoT effect on the creature whose turn ended that doesn't end says why
         else if (fl.duration?.until === "endOfTurn" && endInfo && (actor === endInfo.ref || (actor.isToken && actor.token?.id === endInfo.tokenId))) console.warn(`[twod12 EoT] ${e.name} on ${actor.name} did not end: its combatant ${cid || "(none)"}, the turn ${endInfo.id}${endInfo.frozen ? " (frozen)" : ""}, slotInit ${fl.slotInit ?? "-"}`);
@@ -1033,10 +1048,45 @@ export function pendingSteps(combat, ended, prior) {
     const name = short(reg.name || reg.getFlag(F, "zone")?.name || "Area");
     // v0.1.3 (the Effects review): the same clock as an Effect's (durationStep). Its rounds count at the slot it was placed in, never at its origin's
     const eot = dur.expire === "eot", fl = { ...Object.fromEntries((eot ? ["originCombatantId"] : REGION_DUR_KEYS).map(k => [k, reg.getFlag(F, k)])), duration: eot ? { until: "endOfTurn" } : { until: "rounds", rounds: dur.rounds } };
-    const at = count(fl, { combatantId: fl.originCombatantId });
+    const at = count(placed(fl, reg.getFlag(F, "zone")?.originUuid, ""), { combatantId: fl.originCombatantId });
     if (at) out.push({ doc: reg, name, on: "", ...at, rem: at.step === "tick" ? leftAfterTick(fl) : 0 });
   }
   return out;
+}
+
+/* ------------------------------------------------------------------ v0.1.5: rounds outside an encounter (book, Chapter 2, Rounds: 10 seconds each) */
+const appliedTimeNow = () => Number(globalThis.game?.time?.worldTime) || 0;
+/** Pure: how many rounds pass when the world's clock moves dt seconds to `now`, for what began at `from`: each full 10 seconds of its own time. */
+export function roundsPassed(now, dt, from = 0, seconds = Number(globalThis.CONFIG?.time?.roundTime) || 10) {
+  const t = Number(now) || 0, d = Number(dt) || 0, a = Number(from) || 0;
+  return d > 0 ? Math.max(0, Math.floor((t - a) / seconds) - Math.floor(Math.max(0, t - d - a) / seconds)) : 0;
+}
+/** Pure: what `n` rounds do to an effect that lasts `fl.duration`: { step: "end" }, { step: "tick", rem }, or null (it has another end). */
+export function passRounds(fl, n) {
+  const until = fl?.duration?.until;
+  if (!(n > 0) || !["rounds", "fading", "endOfTurn"].includes(until)) return null;
+  if (until === "endOfTurn") return { step: "end" };
+  const rem = leftAfterTick(fl) + 1 - n;
+  return rem > 0 ? { step: "tick", rem } : { step: "end" };
+}
+/** The clock moved outside an encounter: every creature's effects in rounds, and the areas', lose the rounds that passed. While an encounter runs, its
+ *  turns count them (its own 10 seconds a round move this clock too). One move at a time: each reads what the last one left. */
+let clockQueue = Promise.resolve();
+export function clockRounds(worldTime, dt) {
+  if (!(Number(dt) > 0) || game.combat?.started) return clockQueue;
+  return (clockQueue = clockQueue.then(() => takeRounds(Number(worldTime), Number(dt))).catch(err => console.warn("twod12 | rounds on the clock", err)));
+}
+async function takeRounds(worldTime, dt) {
+  const actors = new Map([...(game.actors ?? [])].map(a => [a.uuid, a])), scenes = new Set([...(game.scenes ?? []), canvas?.scene].filter(Boolean));
+  for (const sc of scenes) for (const td of sc.tokens ?? []) if (td.actor && !actors.has(td.actor.uuid)) actors.set(td.actor.uuid, td.actor);
+  const docs = [...[...actors.values()].flatMap(a => [...(a.effects ?? [])].map(e => ({ doc: e, fl: Object.fromEntries(DUR_KEYS.map(k => [k, e.getFlag?.(F, k)])) }))),
+    ...[...scenes].flatMap(sc => [...(sc.regions ?? [])]).map(r => { const d = r.getFlag?.(F, "duration"); return { doc: r, fl: { remaining: r.getFlag?.(F, "remaining"), duration: d?.type ? { until: d.expire === "eot" ? "endOfTurn" : "rounds", rounds: d.rounds } : null } }; })];
+  for (const { doc, fl } of docs) {
+    const p = passRounds(fl, roundsPassed(worldTime, dt, doc.getFlag?.(F, "appliedTime")));
+    if (!p || gone(doc)) continue;
+    try { await (p.step === "end" ? doc.delete() : doc.update(tickUpdate(fl, p.rem, null, fl.duration.until === "fading" ? baseNameOf(doc) : ""))); }
+    catch (err) { console.warn(`twod12 | the duration of ${doc?.name}`, err); }
+  }
 }
 
 /* Effects panel next to the sidebar: hover for info, click for details, right-click to remove. */
