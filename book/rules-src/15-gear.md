@@ -369,3 +369,9 @@ You **wear** a material while you wear an armor of it. With no armor, you wear n
 
 **Maximilian Harness.** *Fluted plate down to heavy gauntlets that can close on a blade or a face.*
 - **Passive:** your [[Fists]] need no free hand: you can use them with both hands full, and they take no Bane for your hands. Your Fists lose the [[Non-threatening]] property. Your Fists don't free a hand for anything else (a [Handle] Action still needs one).
+
+## Other Gear
+
+### Worn and Held Gear
+
+A piece of gear that gives you something (a bonus, an effect) says if it is **worn** or **held**. It gives it only **while you wear it, or while you hold it**. Gear you only carry, in a pack or at your belt, gives you nothing. A held item takes one of your [[Hands|hands]].

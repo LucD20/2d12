@@ -171,6 +171,33 @@
      "do": "Foundry's own theme on Dark. Open **Durgan (level 1)**'s sheet. Open the sheet's settings window (Configure Sheet) and save it with nothing changed, then open another character's sheet.",
      "expect": "It is dark. Both are still dark.",
      "rev": 1
+    },
+    {
+     "id": "fx11-worn-clock",
+     "v": "v0.1.5",
+     "title": "Worn gear, and rounds by the clock",
+     "setup": "No combat running. Make a world item, a piece of gear named Home Boots, and drop it on **Tobin (level 1)**. Open the one on his sheet.",
+     "steps": [
+      {
+       "do": "Set \"Gives its rules while\" to Worn. On its Effects tab add a rule: Speed, 1, an increase.",
+       "expect": "The Inventory's Gear line has a button that says Carried. His Speed hasn't changed."
+      },
+      {
+       "do": "Press the button and choose Wear it.",
+       "expect": "It says Worn, and his Speed is 1 higher."
+      },
+      {
+       "do": "Change it to Held and hold it, then look at the hands in his Inventory.",
+       "expect": "The rule still counts. The hand tiles don't show the boots (a known gap)."
+      },
+      {
+       "do": "Give an **Orc Warrior** Blinded for 2 rounds, then move the game's clock 10 seconds.",
+       "expect": "Its time shows 1 round left. 10 seconds more end it."
+      }
+     ],
+     "do": "No combat running. Make a world item, a piece of gear named Home Boots, and drop it on **Tobin (level 1)**. Open the one on his sheet. Set \"Gives its rules while\" to Worn. On its Effects tab add a rule: Speed, 1, an increase. Press the button and choose Wear it. Change it to Held and hold it, then look at the hands in his Inventory. Give an **Orc Warrior** Blinded for 2 rounds, then move the game's clock 10 seconds.",
+     "expect": "The Inventory's Gear line has a button that says Carried. His Speed hasn't changed. It says Worn, and his Speed is 1 higher. The rule still counts. The hand tiles don't show the boots (a known gap). Its time shows 1 round left. 10 seconds more end it.",
+     "rev": 1
     }
    ],
    "setup": "A new world of this version, Look on Modern, Dark. On the map: **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, **Tobin (level 1)**, **Ragde (level 1)**, an **Orc Warrior** and an **Ogre Chieftain**."

@@ -1094,26 +1094,27 @@ async function handleEndEffect(cfg, ctx) {
  * v0.0.414 (book, Chapter 6, Shake Off; Chapter 8, Lingering): the @ShakeOff chip: the targeted creature (none targeted: the Action's user) makes a
  * Save with the better of its Lingering's two Attributes against its DC (13 unless it writes one), one Save for each Lingering it has. Tier 3: it
  * ends. Tier 2: it ends after half its damage at the end of the current turn, whoever's it is (v0.0.427; conditions.mjs bleedAtTurnEnd reads the flag shakeHalf). Tier 1: no effect.
+ * v0.1.5: or against another Effect that says Shake Off ends it (condrules.mjs shakenOf): its own Attribute, DC and Tier 2.
  */
 async function handleShakeOff(cfg, ctx) {
   const origin = originActor(ctx);
-  const { bleedOf, bleedText, shakeOffCardParts } = await import("./condrules.mjs");
+  const { shakenOf, shakeOffCardParts } = await import("./condrules.mjs");
   // v0.0.462 (Lucas, checklist v0.0.459: "When I use shake off, it doesnt roll against the target, it says I dont have Lingering"): the lookup took
   // the selected token (Kaela) before the targeted one (Durgan). The candidates now come in order: the card's targets, your targets, the selected
   // tokens, yourself; the first group with a Lingering is the one (none has one: the first group, to say so)
-  const lingering = a => [...(a?.effects ?? [])].some(e => !e.disabled && bleedOf(e));
+  const lingering = a => [...(a?.effects ?? [])].some(e => !e.disabled && shakenOf(e));
   const toActors = async list => { const out = []; for (const t of list) { try { const d = t.actor ? t : await fromUuid(t.uuid ?? t.document?.uuid); const a = d?.documentName === "Actor" ? d : d?.actor; if (a && !out.includes(a)) out.push(a); } catch (e) { /* gone */ } } return out; };
   const groups = [await toActors(ctx.targets ?? []), await toActors([...(game.user?.targets ?? [])].map(t => t.actor).filter(Boolean)), await toActors((canvas?.tokens?.controlled ?? []).map(t => t.actor).filter(Boolean)), origin ? [origin] : []].filter(g => g.length);
   let actors = groups.find(g => g.some(lingering))?.filter(lingering) ?? groups[0] ?? [];
-  if (!actors.length) { wentTo(ctx, []); return ui.notifications.warn("Target the Lingering creature (or none, for yourself)."); }
+  if (!actors.length) { wentTo(ctx, []); return ui.notifications.warn("Target a creature with a Lingering (or none, for yourself)."); }
   for (const actor of actors) {
-    let list = [...(actor.effects ?? [])].filter(e => !e.disabled).map(e => [e, bleedOf(e)]).filter(([, b]) => b);
-    if (!list.length) { ui.notifications.info(`${actor.name} has no Lingering.`); continue; }
+    let list = [...(actor.effects ?? [])].filter(e => !e.disabled).map(e => [e, shakenOf(e)]).filter(([, b]) => b);
+    if (!list.length) { ui.notifications.info(`${actor.name} has nothing Shake Off can end.`); continue; }
     // v0.0.521 (the cleanup audit, B2-066; book, Chapter 8, Several Lingerings): one Shake Off ends one Lingering, chosen by the creature that uses
     // it (the pick bar), with that Lingering's Attributes and DC
     if (list.length > 1) {
       const { pickBar } = await import("./pickbar.mjs");
-      const id = await pickBar({ icon: "fa-hand", text: `<b>Shake Off</b>: <b>${esc(actor.name)}</b> has ${list.length} Lingerings. Which one?`, options: list.map(([e, b]) => ({ id: e.id, label: bleedText(b) })), cancel: "Cancel" }).catch(() => "");
+      const id = await pickBar({ icon: "fa-hand", text: `<b>Shake Off</b>: <b>${esc(actor.name)}</b> has ${list.length} ${list.every(([, b]) => b.lingering) ? "Lingerings" : "effects Shake Off can end"}. Which one?`, options: list.map(([e, b]) => ({ id: e.id, label: b.label })), cancel: "Cancel" }).catch(() => "");
       list = list.filter(([e]) => e.id === id);
       if (!list.length) continue;
     }
@@ -1127,7 +1128,7 @@ async function handleShakeOff(cfg, ctx) {
         heading: label, noRollMode: onCard,   // v0.0.654: its result goes on the Shake Off card: no roll mode
         attrKey: key,
         traits: chipTraits("ShakeOff", cfg, key),   // v0.0.771 (P1, C3): Shake Off's Save names Shake Off
-        tiers: { t1: "No effect (Lingering continues).", t2: "Half damage at end of turn, then ends.", t3: "Lingering ends immediately." },
+        tiers: b.lingering ? { t1: "No effect (Lingering continues).", t2: "Half damage at end of turn, then ends.", t3: "Lingering ends immediately." } : { t1: "No effect.", t2: shakeOffResult(2, b) === "ends" ? "It ends." : "No effect.", t3: "It ends." },
         defaults: {
           dc,
           doomed: unconsciousDoom(actor, key, "Save"),
@@ -1140,16 +1141,16 @@ async function handleShakeOff(cfg, ctx) {
       const fxm = resolveModifiers(actor, data.fx), manB = Number(data.boons) || 0, manN = Number(data.banes) || 0, dcUsed = Number(data.dc) || dc;
       const chk = await performCheck({ mod: actor.system.attributes?.[key] ?? 0, boons: fxm.boons + manB, banes: fxm.banes + manN, dc: dcUsed, adj: Number(data.mod) || 0, adjLabel: adjLabelOf(data), favored: data.favored === "on", doomed: data.doomed === "on", sources: fxm.sources, manualBoons: manB, manualBanes: manN });
       expireOnUse(actor, chipTraits("ShakeOff", cfg, key), new Set(), { rolled: true, rollOnly: true, tier: Number(chk.tier) || null, crit: !!chk.crit }).catch(() => {});   // v0.0.458: a Bane "on its next roll" is spent by a Save or a Check too
-      const what = shakeOffResult(chk.tier);
+      const what = shakeOffResult(chk.tier, b);
       // v0.0.426 (the audit: Shake Off on another player's creature failed for lack of permission): the GM ends or flags it when you don't own it
       if (what !== "none") {
         if (e.isOwner) await (what === "ends" ? e.delete() : e.setFlag("twod12", "shakeHalf", true));
         else if (game.users?.activeGM) game.socket.emit("system.twod12", { type: "shakeOff", effectUuid: e.uuid, what });
-        else ui.notifications.warn("A GM must be connected to end another player's Lingering.");
+        else ui.notifications.warn("A GM must be connected to end an effect on another player's creature.");
       }
       // v0.0.465 (Lucas, checklist v0.0.464, shake-off-other: "the save on the chat is using a very old style"): one card in the system's look: the Save
       // and its result as the lead, what happens to the Lingering under it (was the old roll card, then a line)
-      const parts = shakeOffCardParts({ name: actor.name, attr: TWOD12.attributes[key], total: chk.total, dc: dcUsed, tier: chk.tier, lingering: bleedText(b), what });
+      const parts = shakeOffCardParts({ name: actor.name, attr: TWOD12.attributes[key], total: chk.total, dc: dcUsed, tier: chk.tier, lingering: b.label, what });
       // v0.0.654 (Lucas on v0.0.653: "delete the 'shake off X: body save lingering etc' chat message, make the result inside the Shake Off
       // message"): the Save's result is written on the card its button sits on (a card with no roll: its model's results); a card that can't take
       // it (none, or not yours to change) gets the old card as before
@@ -1176,8 +1177,9 @@ async function writeOnCard(msg, row, rolls = []) {
     return true;
   } catch (e) { console.warn("twod12 | Shake Off on its card", e); return false; }
 }
-/** Pure (v0.0.414): Shake Off's Tiers: 3 ends the Lingering, 2 ends it after half this turn's damage, 1 nothing. */
-export const shakeOffResult = tier => (tier >= 3 ? "ends" : tier === 2 ? "half" : "none");
+/** Pure (v0.0.414): Shake Off's Tiers: 3 ends the Lingering, 2 ends it after half this turn's damage, 1 nothing. v0.1.5: b (condrules.mjs shakenOf): an
+ *  Effect that is no Lingering has nothing to halve: its Tier 2 ends it, or does nothing. */
+export const shakeOffResult = (tier, b = null) => (tier >= 3 ? "ends" : tier !== 2 ? "none" : !b || b.lingering ? "half" : b.onTier2 === "nothing" ? "none" : "ends");
 
 /** v0.0.246: a book link. A Journal page named like the heading opens it (the Journal import comes later); until then, a note. */
 export async function openBook(cfg) {

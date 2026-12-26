@@ -282,12 +282,12 @@ A **Buff** is an effect that modifies another Action, such as the 2 Boons that F
 
 #### Stacking
 
-**The same effect doesn't stack.** A condition, a Resistance or a Weakness of one subtype, and the effect of one card are each one effect, whatever gives them: the same spell from two casters, the same aura from two allies or two of the same item count once. While a creature has the same effect more than once, only the **highest value** applies. Each one keeps its own duration: when the higher one ends, the lower one is still there, its time still running; with equal values, the effect lasts until the last one ends. When the results differ in kind (one gives Slowed 1, the other Slowed 1 and Prone), compare each part on its own: each condition and each bonus is its own effect. This comes first: the same card used twice gives its unnamed Boon once, before Boons and Banes add up. Lingerings of different subtypes are different effects (see [[Lingering]]). A condition with a source, such as Daunted of a creature, comes from one source at a time (see [[Chapter 8: Conditions]]).
+**The same effect doesn't stack.** A condition, a Resistance or a Weakness of one subtype, and the effect of one card are each one effect, whatever gives them: the same spell from two casters, the same aura from two allies or two of the same item count once. While a creature has the same effect more than once, only the **highest value** applies. Each one keeps its own duration: when the higher one ends, the lower one is still there, its time still running; with equal values, the effect lasts until the last one ends. When the results differ in kind (one gives Slowed 1, the other Slowed 1 and Prone), compare each part on its own: each condition and each bonus is its own effect. This comes first: the same card used twice gives its unnamed Boon once, before Boons and Banes add up. Lingerings of different subtypes are different effects (see [[Lingering]]). A condition with a source, such as Daunted of a creature, comes from one source at a time (see [[Chapter 8: Conditions]]). An effect that names its origin counts **once for each origin**: with "you can't use Reactions against its origin" from two creatures, you can't use them against either. It still counts only once on one roll or one value.
 
 > [!example]
 > Krysta has Resistance Slash 1 for 1 minute, and a spell gives her Resistance Slash 2 for 1 round. For that round she has Resistance Slash 2; when it ends, she has Resistance Slash 1, with 1 round less on it. Two Actions that make an Orc Vulnerable 1 leave it Vulnerable 1. Two Actions that make it Hindered halve its Speed once.
 
-**Different effects add up.** Bonuses and penalties to a value (a Defense, your Speed...) from different effects all count. An effect that says it **increases** a value adds to it too: "increase your Slowed value by 1" adds to the Slowed you have.
+**Different effects add up.** Bonuses and penalties to a value (a Defense, your Speed...) from different effects all count. An effect that says it **increases** a value adds to it too: "increase your Slowed value by 1" adds to the Slowed you have. Two things don't add up: when several effects change the AP cost of the same Action, or make the same Rally Point heal more, only the best one for the creature counts.
 
 > [!example]
 > Wes wears Heavy armor, which is Bulky (Speed −1), and a spell lowers his Speed by 1: his Speed is 2 lower. A shield's +1 AD and a spell's +1 AD raise his Armor Defense by 2.
@@ -351,7 +351,7 @@ An Action against a creature rolls against one of its three **Defenses**; some A
 | **Vs. DC** | A set DC, such as "Vs. DC 13": some Actions have a set DC, and others target something that has no Defenses, such as a stationary object. |
 
 - **Armor Defense (AD)** is 11 + the [[Defense Points|Defense points]] you put in it (or a creature's printed Armor Defense) + items + bonuses − penalties. While you wear no [[Armor|armor]], it is lowered by 2; armor gives a passive rather than Armor Defense.
-- **Ward value** is the value provided by the ward a creature carries or is, such as a holy symbol, a charm, a ring or a feature. **Ward Defense (WD)** is 12 + the Defense points you put in it (or a creature's printed Ward Defense) + Ward value + other items + bonuses − penalties. A creature without a ward normally has Ward value 0; items and features can increase this value.
+- **Ward value** is the value provided by the ward a creature wears, holds or is, such as a holy symbol, a charm, a ring or a feature. **Ward Defense (WD)** is 12 + the Defense points you put in it (or a creature's printed Ward Defense) + Ward value + other items + bonuses − penalties. A creature without a ward normally has Ward value 0; items and features can increase this value.
 
 
 ## Rounds and Durations
@@ -370,12 +370,17 @@ When an effect gives **another creature** its next roll or its next Action ("its
 
 ### Rounds
 
-A **round** is one full cycle of turns. It starts with the first creature's turn and ends when the last creature ends their turn.
+A **round** is one full cycle of turns. It starts with the first creature's turn and ends when the last creature ends their turn. It takes **10 seconds** of game time.
 
 An effect that lasts a number of rounds counts down by 1 at the end of the initiative slot in which it was applied (the origin's own slot when it was applied on its turn, the current slot when it was applied as a Reaction or out of turn), starting with that slot's next turn: the end of the turn in which it was applied doesn't count. A duration is not a [[Turns and Rounds|turn-cycle]]: a [[Round]] Action comes back at the start of your turn, but an effect you apply for 1 round on your turn lasts until the end of your next turn, so it still holds while you use that Action again. An effect that lasts 2 rounds is written "for 2 rounds", or with the rounds in parentheses after it: "Provoked 1 by you (1 round)". A duration is one of these: [[End of Turn|EoT]]; a number of rounds; [[End of Encounter|EoE]] (until the encounter ends); a [[Toggle]]; or a condition's own end (Prone lasts until you Stand). Nothing else lasts until the start of your next turn.
 
 > [!example]
 > On the first round of combat, Victor (the first creature in the turn order) causes an effect on Wes that lasts 2 rounds. The effect ends at the end of Victor's turn on the third round.
+
+**Outside an encounter,** an effect that lasts a number of rounds loses 1 round for every 10 seconds that pass, and an EoT effect ends after 10 seconds. If Initiative is rolled first, the rounds left count down at the end of its origin's initiative slot, starting in the first round (the affected creature's slot, if the origin isn't in the encounter), and an EoT effect ends at the end of the affected creature's first turn.
+
+> [!example]
+> Paul gives Lonny an effect for 3 rounds before they open a door. They wait 10 seconds, so it has 2 rounds left, and then Initiative is rolled. The effect ends at the end of Paul's turn in the second round.
 
 ### Fading
 

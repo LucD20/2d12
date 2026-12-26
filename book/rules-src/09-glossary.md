@@ -10,7 +10,7 @@
 | [[Rules Language\|**[Trait]**]] | An Action with that trait: "a [Strike] Action". Several traits mean all of them: "[Ranged, Weapon] Actions". |
 | [[0 AP Actions\|**0 AP**]] | An Action that costs no AP and can be used only on your turn. |
 | [[Reactions\|**0R**]] | A Reaction that costs no AP. |
-| [[Action DC\|**Action DC**]] | 11 + the Modifier an Action used (13 with no Action behind the effect): what a roll rolls against to beat what that Action did, such as Break Free. |
+| [[Action DC\|**Action DC**]] | 11 + the Modifier an Action used (13 with no Action behind the effect): what a roll rolls against to beat what that Action did, such as Break Free. An effect's "its origin's DC" is this number. |
 | [[Action Points\|**Action Points (AP)**]] | You start an encounter with 4 and regain 4 at the end of your turn (the AP left are lost). They pay for your next turn and, until it starts, for your Reactions. A turn begun with 0 AP still starts and ends, but takes no Action. |
 | [[Advance\|**Advance**]] | Normal movement, up to the given distance, in one piece: the movement left is lost; one Interact can fit inside the Advance Action. |
 | [[Rules Language\|**Ally**]] | A creature on your side. You are never your own ally. |
@@ -206,7 +206,7 @@
 | [[Roles\|**Role**]] | An NPC's job in a fight, written into its Actions: Striker, Soldier, Skirmisher, Artillery, Controller, Leader. A label, not numbers. |
 | [[Rolls\|**Roll**]] | Anything you roll: a Check, a Save, an Arms, Power or Signature roll, or an Attribute Action. |
 | [[Rough Rest\|**Rough Rest**]] | A day anywhere the party stays undisturbed, far from safety: all damage removed, Rally Points back up to half, no Wounds removed, Momentum cleared; disturbed, it gives nothing. |
-| [[Rounds\|**Round**]] | One full cycle of turns. |
+| [[Rounds\|**Round**]] | One full cycle of turns: 10 seconds of game time. |
 | [[Round\|**Round**]] | A Frequency: once per turn-cycle, not once per round number. |
 | [[Routine\|**Routine**]] | When 11 + your total meets the DC, with no threat and no time pressure: no roll, a Tier 2, never a Tier 3. |
 | [[Saves\|**Save**]] | A roll a creature makes against an effect; its three values are for Tier 1 / 2 / 3. |
@@ -217,7 +217,7 @@
 | [[Senses\|**Sense**]] | A way to perceive creatures: Sight, Hearing, Heatsight... Your best sense decides if a creature is Clear, Obscured, Hidden or Unsensed to you. |
 | [[Setup\|**Setup**]] | What an Action does before the rest of it; optional unless it says you must. |
 | [[Several Targets\|**Several Targets**]] | One roll for every target of an Action, each calculated separately. |
-| [[Shake Off\|**Shake Off**]] | The Basic Action (1 AP, Handle) that ends Lingering: on yourself or a Lingering creature within your Reach, it makes a Save. |
+| [[Shake Off\|**Shake Off**]] | The Basic Action (1 AP, Handle) that ends Lingering, or another effect that says so: on yourself or a Lingering creature within your Reach, it makes a Save. |
 | [[Shattered\|**Shattered**]] | Down with Resolve as your Dominant Damage: Slowed 1, or your Slowed value + 1 (at most 3); the first time in an encounter, roll on the Shattered Table, then give up or keep fighting. |
 | [[Shield (property)\|**Shield**]] | A weapon property with a value (Shield 1): while you wield it, you can use the Raise Shield Basic Action to add that value to your Armor Defense for 1 round. |
 | [[Shove (property)\|**Shove (property)**]] | A weapon property: you can use the Shove Basic Action while wielding this weapon without needing a free hand. |
@@ -241,7 +241,7 @@
 | [[Squads\|**Squad**]] | Up to 2 Minions that share one place in the turn order (one Initiative roll); each takes its own whole turn. |
 | [[Squeezing\|**Squeezing**]] | Moving through a gap one square narrower than you: Difficult Terrain, and Doomed and Vulnerable if you stop there. |
 | [[Size\|**SR**]] | Size Rank: a creature's Size as a number from 1 (Tiny) to 7 (Titanic). Medium is SR 3. |
-| [[Stacking\|**Stacking**]] | The same effect doesn't stack: only its highest value applies, and each one keeps its own duration. Bonuses and penalties from different effects add up; named bonuses (Field, Pressure, Support), written +1 Speed (Field), add up to +2 per name; at most 4 either way count on one value; an item's bonus is named Item (to +2, outside the 4); Boons and Banes follow their own limits. |
+| [[Stacking\|**Stacking**]] | The same effect doesn't stack: only its highest value applies, and each one keeps its own duration; an effect that names its origin counts once for each origin. Bonuses and penalties from different effects add up; named bonuses (Field, Pressure, Support), written +1 Speed (Field), add up to +2 per name; at most 4 either way count on one value; an item's bonus is named Item (to +2, outside the 4); Boons and Banes follow their own limits. |
 | [[Stages\|**Stage**]] | A group of levels: Stage 0 is levels 1-3, Stage 1 levels 4-7, Stage 2 levels 8-11, Stage 3 levels 12-15. Your numbers change only at a new Stage (Modifiers, Health, Rally Points, Stage increases; never your Attributes). |
 | [[Stage Increases\|**Stage increase**]] | +1 to an Attribute for its Saves, Attribute Actions and Attribute DC only (never its Checks); two at Stage 1 and two at Stage 3, on different Attributes each time, the same one allowed at both. |
 | [[Staggered\|**Staggered**]] | A condition that names what you can't use: Reactions, a trait or a Frequency (Staggered (Reactions)). |
@@ -291,4 +291,5 @@
 | [[Willing and Unwilling\|**Willing, Unwilling**]] | Willing: a creature that accepts the effect (an Unconscious creature counts as willing). Unwilling: one that doesn't. An Action that rolls against a willing creature is Favored; a Save or Check you want to fail is Doomed. |
 | [[Winded\|**Winded**]] | A condition with a value: your Body and Instinct are that much lower, for everything they set. |
 | [[Wounds and the Tables\|**Wound**]] | A result of the Dying or Shattered Table (Body or Mind). |
+| [[Worn and Held Gear\|**Worn / held gear**]] | Gear gives what it gives only while you wear it, or hold it if it is a held item; gear you only carry gives nothing. |
 | [[Held Magic\|**Woven**]] | A trait: you can hold one [Woven] spell at a time. |

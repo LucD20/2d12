@@ -40,7 +40,7 @@ const fx = (name, rules, { value, card = name, origin = "" } = {}) => {
   const fl = { rules: rules.map(r => FR.normRule(r)), effectUuid: `Item.${card}`, slug: card.toLowerCase().replace(/\W+/g, "-"), duration: { until: "", rounds: 1 }, ...(value ? { value, baseName: name } : {}) };
   return { id: `fx${++seq}`, name: value ? `${name} ${value}` : name, origin, disabled: false, statuses: new Set(), flags: { twod12: fl }, getFlag };
 };
-const gear = (id, name, rules) => ({ id, uuid: `Item.${id}`, name, type: "gear", system: { carried: true, quantity: 1, rules }, flags: { twod12: {} }, getFlag });
+const gear = (id, name, rules) => ({ id, uuid: `Item.${id}`, name, type: "gear", system: { use: "worn", inUse: true, quantity: 1, rules }, flags: { twod12: {} }, getFlag });
 const armorItem = name => { const d = C.docs.find(x => x.type === "armor" && x.name === name); return { id: "arm", uuid: "Item.arm", name, type: "armor", system: { ...structuredClone(d.system), worn: true }, flags: { twod12: {} }, getFlag }; };
 const pc = (name, effects = [], items = []) => ({ id: name, name, uuid: `Actor.${name}`, type: "character", effects, items, itemTypes: Object.groupBy(items, i => i.type), statuses: new Set(), system: { escalation: 0, steadiness: 1, attributes: { body: 2, mind: 1, appeal: 0, instinct: 1 } }, flags: { twod12: {} }, getFlag, getActiveTokens: () => [] });
 const npc = (name, effects = []) => ({ ...pc(name, effects), type: "npc" });

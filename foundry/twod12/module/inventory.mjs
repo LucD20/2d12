@@ -6,7 +6,7 @@
 // actor (the sheet wires the clicks: actor-sheets.mjs).
 import { esc } from "./util.mjs";
 import { TWOD12, weaponSubtypes } from "./config.mjs";
-import { weaponWhere, armorWhere, handSlots, handOf, HAND_LABEL, ARMOR_WHERE, oneHandedTwoHander, handBanes } from "./loadout.mjs";
+import { weaponWhere, armorWhere, handSlots, handOf, HAND_LABEL, ARMOR_WHERE, GEAR_WHERE, gearWhere, oneHandedTwoHander, handBanes } from "./loadout.mjs";
 import { masteryValue, groupOf, weaponGroupOf, TECHNIQUE_AT } from "./mastery.mjs";
 import { weaponTierText } from "./explode.mjs";
 
@@ -43,6 +43,13 @@ export function armorMenuModel(ar) {
   const where = armorWhere(ar), all = [["worn", "Wear it"], ["carried", "Take it off, carry it"], ["dropped", "Drop"]];
   return { title: ar.name, sub: String(ARMOR_WHERE[where] ?? "").toLowerCase(), warn: "", groups: [all.filter(([k]) => k !== where).map(([k, l]) => ({ key: `place:${ar.id}:${k}`, label: l, act: "", cost: "", off: false, why: "" }))] };
 }
+/** v0.1.5: the Where menu of gear that is worn or held (no AP, as an armor's). */
+export function gearMenuModel(g) {
+  const where = gearWhere(g), held = g.system?.use === "held";
+  const row = where === "carried" ? [`place:${g.id}:${g.system?.use}`, held ? "Hold it" : "Wear it"] : [`place:${g.id}:carried`, held ? "Put it away" : "Take it off, carry it"];
+  return { title: g.name, sub: GEAR_WHERE[where].toLowerCase(), warn: "", groups: [[{ key: row[0], label: row[1], act: "", cost: "", off: false, why: "" }]] };
+}
+const gearWhereBtn = g => (g.system?.use ? `<span class="inv-wc"><button type="button" class="inv-where" data-action="whereMenu" aria-haspopup="menu" aria-expanded="false">${esc(GEAR_WHERE[gearWhere(g)])}<i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button></span>` : "");
 /** A Where menu's HTML (the HUD hand menu's rows). */
 export const whereMenuHtml = m => {
   const rowHtml = r => `<button type="button" role="menuitem" class="hm-row${r.off ? " off" : ""}"${r.key && !r.off ? ` data-k="${esc(r.key)}"` : " disabled"}><span class="hm-l">${esc(r.label)}${r.off && r.why ? `<small>${esc(r.why)}</small>` : ""}</span><span class="hm-c">${esc(r.act ?? "")} <b>${esc(r.cost ?? "")}</b></span></button>`;
@@ -99,9 +106,9 @@ function gearRow(g, open) {
   const detail = `<div class="inv-detail">${plain(g.system?.description) ? `<div class="inv-dl inv-desc">${esc(plain(g.system.description))}</div>` : ""}
     <div class="inv-dl"><b>Each</b> weight ${w ? fmtN(w) : "—"}, cost ${c ? fmtN(c) : "—"} <i>·</i> <b>All ${qn}</b> weight ${w ? fmtN(w * qn) : "—"}, cost ${c ? fmtN(c * qn) : "—"}</div>
     <div class="inv-dlinks">${links}</div></div>`;
-  return `<div class="inv-r${open ? " open" : ""}" data-item-id="${g.id}"><div class="inv-row g lrow" data-item-id="${g.id}">
+  return `<div class="inv-r${open ? " open" : ""}" data-item-id="${g.id}"><div class="inv-row g${g.system?.use ? " u" : ""} lrow" data-item-id="${g.id}">
     <span class="inv-n">${nameLink(g, open)}<span class="inv-sub">${esc(plain(g.system?.description))}</span></span>
-    ${qtyHtml(g, qn)}<span class="inv-wt">${w ? fmtN(w * qn) : "—"}</span></div>${detail}</div>`;
+    ${gearWhereBtn(g)}${qtyHtml(g, qn)}<span class="inv-wt">${w ? fmtN(w * qn) : "—"}</span></div>${detail}</div>`;
 }
 const band = (title, cols, cls) => `<div class="ps2-band inv-band ${cls}"><b>${title}</b>${cols.map(c => `<span class="inv-c">${c}</span>`).join("")}</div>`;
 const LINK = {
@@ -131,8 +138,8 @@ export function lootHtml(a, { weapons = null, open = new Set() } = {}) {
   const row = i => {
     const op = open.has(i.id), cost = Number(i.system?.cost) || 0;
     const detail = `<div class="inv-detail">${plain(i.system?.description) ? `<div class="inv-dl inv-desc">${esc(plain(i.system.description))}</div>` : ""}<div class="inv-dlinks">${links}</div></div>`;
-    return `<div class="inv-r${op ? " open" : ""}" data-item-id="${i.id}"><div class="inv-row l lrow" data-item-id="${i.id}"><span class="inv-n">${nameLink(i, op)}<span class="inv-sub">${cost ? `${fmtN(cost)} each` : ""}</span></span>
-      <span class="inv-lq">${qtyHtml(i, Number(i.system?.quantity) || 1)}</span>${giveBtn}</div>${detail}</div>`;
+    return `<div class="inv-r${op ? " open" : ""}" data-item-id="${i.id}"><div class="inv-row l${i.system?.use ? " u" : ""} lrow" data-item-id="${i.id}"><span class="inv-n">${nameLink(i, op)}<span class="inv-sub">${cost ? `${fmtN(cost)} each` : ""}</span></span>
+      ${gearWhereBtn(i)}<span class="inv-lq">${qtyHtml(i, Number(i.system?.quantity) || 1)}</span>${giveBtn}</div>${detail}</div>`;
   };
   return `<div class="inv inv-loot"><div class="inv-top"><span></span><span class="ps2-links">${LINK.browse}${LINK.add}</span></div>
     <div class="ps2-sec inv-sec">${band("Weapons", ["Damage", "Where", ""], "w n")}<div class="olist" data-order-flag="itemOrder">${ws.map(w => weaponRow(a, all, w, open.has(w.id), true)).join("") || '<div class="inv-empty">No weapons.</div>'}</div></div>

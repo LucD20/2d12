@@ -1,5 +1,5 @@
 --- 1. rulequery.mjs across all 8 hosts & host gating
-active act hosts (7 expected, excluding unwielded/unworn/uncarried/minEsc4): Act, Blessing, Carried Charm, Feat, Tal, Wielded Sword, Worn Plate
+active act hosts (7 expected, excluding unwielded/unworn/uncarried/minEsc4): Act, Blessing, Feat, Tal, Wielded Sword, Worn Charm, Worn Plate
 hasCore cornerPeek (from Folk): true | lowPosture (from AE): true | heldInReach: false
 effectPolarity buff/debuff/neutral: buff debuff neutral
 spendableIds: ["s1"]

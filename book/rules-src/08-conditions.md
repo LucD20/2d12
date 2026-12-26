@@ -111,6 +111,8 @@ You are Imperiled until you are no longer in a Deadly Hazard. Leaving one usuall
 
 The [[Shake Off]] Action can end it; its Save is against DC 13, or the DC the Lingering writes (**Lingering 1d6 (Bo/In; DC 15)**). Healing doesn't end a Lingering; the end of the encounter does (see [[End of Encounter]]).
 
+**Other effects.** Shake Off can also end an effect that isn't a Lingering, when the effect says so. The effect then writes the Attribute and the DC of the Save, and what Tier 2 does.
+
 **Several Lingerings.** Lingerings of different subtypes run together: each deals its damage at the end of your turn, as its own instance. If you would gain a Lingering of a subtype you already have a Lingering of (or one with no subtype while you have one with no subtype), keep the one with the higher average (see [[Stacking]]). A Shake Off ends one Lingering, chosen by the creature that uses it, with that Lingering's Attributes and DC.
 
 ### Pressed

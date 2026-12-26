@@ -124,6 +124,7 @@
       <label>Quantity <input type="number" min="0" name="system.quantity" value="{{system.quantity}}"></label>
       <label>Weight (each) <input type="number" min="0" step="any" name="system.weight" value="{{system.weight}}"></label>
       <label>Cost (each, coins) <input type="number" min="0" step="any" name="system.cost" value="{{system.cost}}"></label>
+      <label>Gives its rules while <select name="system.use">{{selectOptions gearUseChoices selected=system.use}}</select></label>
     </div>
     {{/if}}
 

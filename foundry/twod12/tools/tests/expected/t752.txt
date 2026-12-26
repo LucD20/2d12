@@ -1,0 +1,46 @@
+--- 19, 20: a Speed that is set, and limits
+ok   Speed 6 becomes 10, and 3
+ok   it takes the place of the increases; reductions, halving and limits still apply
+ok   of two set, and of two limits, the lower
+ok   set to 0, nothing raises it
+ok   Hindered twice halves once; with +2: 4
+ok   the breakdown: only what counts
+--- 17: two costs of one Action
+ok   the lowest
+--- 18: the same effect from two creatures, about its origin
+ok   both are kept, and neither is drawn off
+ok   no Reactions against either; against a third, yes
+ok   a roll against one of them: 1 Bane for it, 1 for the other's "not against me"
+ok   a roll against neither: the same rule once
+ok   its other rule (-1 AD) counts once
+ok   again from the same one: still one of its
+ok   a Condition with a source: one source at a time
+--- 12: dealing and taking damage
+ok   to the orc: deals
+ok   from the orc: takes
+ok   to herself: takes only
+ok   with no creature behind it: takes
+ok   ... and the Effect comes
+--- 15, 16: Shake Off, and the origin's DC
+ok   an Action with Modifier 5: 16
+ok   no Action behind it: 13
+ok   what Shake Off rolls against it
+ok   its Tiers: 1 nothing, 2 what it says, 3 ends
+ok   an Effect that doesn't say so: not
+--- 11: a Defense isn't set to a number
+ok   the check refuses it, and it does nothing
+--- 2: gear counts while it is worn or held
+ok   carried: no; worn: yes; none left: no
+ok   the check asks how it is used
+ok   a held one takes a hand
+ok   Release offers it, and puts it away
+ok   its Where menu
+ok   the row has the button only when it can be used
+--- 14: rounds outside an encounter, 10 seconds each
+ok   the rounds that pass, from when it began
+ok   Fading: its value goes down by 1 a round, then it ends
+ok   6 seconds: nothing
+ok   10 seconds: 1 round; the EoT one ends; the encounter's stays
+ok   in an encounter the clock takes nothing
+ok   when Initiative is rolled, what is left counts at its origin's turns: Kaela's first, then her second
+VERDICT auto-pass (37 ok, 0 failed, 0 for Lucas's eyes)

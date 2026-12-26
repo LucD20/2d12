@@ -106,6 +106,17 @@ Expect: It is dark.
 Do: Open the sheet's settings window (Configure Sheet) and save it with nothing changed, then open another character's sheet.
 Expect: Both are still dark.
 
+### fx11-worn-clock · v0.1.5 · Worn gear, and rounds by the clock
+Setup: No combat running. Make a world item, a piece of gear named Home Boots, and drop it on **Tobin (level 1)**. Open the one on his sheet.
+Do: Set "Gives its rules while" to Worn. On its Effects tab add a rule: Speed, 1, an increase.
+Expect: The Inventory's Gear line has a button that says Carried. His Speed hasn't changed.
+Do: Press the button and choose Wear it.
+Expect: It says Worn, and his Speed is 1 higher.
+Do: Change it to Held and hold it, then look at the hands in his Inventory.
+Expect: The rule still counts. The hand tiles don't show the boots (a known gap).
+Do: Give an **Orc Warrior** Blinded for 2 rounds, then move the game's clock 10 seconds.
+Expect: Its time shows 1 round left. 10 seconds more end it.
+
 ## Run 2: The HUD in a fight
 Setup: A fight in the Modern look: **Aveline (level 1)**, **Durgan (level 1)**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**. The first tests use this combat; a later test that names other creatures has its own Stage.
 

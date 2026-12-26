@@ -65,6 +65,6 @@ console.log("--- an Effect a Save with Shake Off ends (condrules.mjs shakeOffsOf
   await H.put(c, H.effect("HB Webbed (Thick)", [], { ends: { save: { attribute: "body", dc: 15, rolled: "withShakeOff" } } }), c);
   await K.give(c, "Lingering", { origin: c });
   const l = C.shakeOffsOf?.(c.effects) ?? { lings: [], others: [] };
-  check("the Lingering, and the other Effect by its name", l.lings.length === 1 && l.others.join() === "HB Webbed", l);
+  check("the Lingering, and the other Effect by its name", l.lings.length === 1 && l.others.map(o => o.name).join() === "HB Webbed", l);
 }
 done();

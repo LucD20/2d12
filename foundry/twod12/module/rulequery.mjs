@@ -62,6 +62,19 @@ function applies(a, b, actor = null, index = null) {
   if (i >= 0) return na[i] > nb[i];
   return effectValue(a) > effectValue(b) || (effectValue(a) === effectValue(b) && endsAt(a) > endsAt(b));
 }
+/**
+ * v0.1.5 (Lucas, the Effects review, 18; book, Chapter 2, Stacking: "an effect that names its origin counts once for each origin"): is this rule about
+ * the creature that gave it, so that two origins' instances both hold ("no Reactions against its origin", "1 Bane against its origin")? A now term
+ * ("while they see its origin") is already answered when the instances are compared, and a number (@origin.pow) is one number: those count once.
+ */
+export const aboutOrigin = r => (r?.ruleType === "limits" && (!!r.cantReactToOrigin || !!r.movement)) || (r?.ruleType === "coreBehavior" && r.behavior === "heldInReach")
+  || (r?.when ?? []).some(t => termClass(t) !== "now" && /:origin"/.test(JSON.stringify(t)));
+/** v0.1.5: for a reader that adds rules up: has this rule's effect already counted from another origin on this roll (`scope`: against this target)?
+ *  `twin` (sameOnce) names the rules two origins' instances share. */
+export function twinSeen() {
+  const seen = new Set();
+  return (x, scope = "") => { if (!x?.twin) return false; const k = `${x.twin}|${scope}`; if (seen.has(k)) return true; seen.add(k); return false; };
+}
 /** v0.0.779 (C14): of several instances of one effect, the one that applies (the first on a tie); null for none. */
 export const appliesOf = (list, actor = null) => (list ?? []).reduce((b, e) => (!b || applies(e, b, actor) ? e : b), null);
 /**
@@ -72,8 +85,8 @@ export function shadowed(actor) {
   const out = new Map(), groups = new Map();
   for (const e of activeEntries(actor)) {
     if (e.passive) continue;
-    const k = sameKey(e);
-    if (k) groups.set(k, [...(groups.get(k) ?? []), e]);
+    const k = sameKey(e), at = k && effectRules(e).some(aboutOrigin) ? `${k}@${e.origin ?? ""}` : k;   // v0.1.5: one a creature
+    if (k) groups.set(at, [...(groups.get(at) ?? []), e]);
   }
   for (const list of groups.values()) {
     if (list.length < 2) continue;
@@ -87,18 +100,25 @@ export function shadowed(actor) {
  * card: the copies share it), the instance with the highest number or value counts (applies; a tie: the one that ends last, then the first); the
  * others are dropped, or marked inactive with the reason (withInactive). A rule that holds on one instance only stays from it (only entries whose now
  * terms hold are compared). v0.1.3: a rule about its own weapon or its chosen Action (weapon:is:host, action:chosen:host) is one rule for each: a
- * roll is made with one of two identical daggers, so only one of the two holds. One Map pass.
+ * roll is made with one of two identical daggers, so only one of the two holds. v0.1.5: a rule about its origin (aboutOrigin) is one for each origin:
+ * both stay, marked `twin` with the higher first, and what adds rules up counts one of them on one roll (twinSeen). One Map pass.
  */
 export function sameOnce(out, withInactive = false, actor = null) {
-  const best = new Map();
+  const best = new Map(), twins = new Map();
   const hostOf = ({ rule, effect: e }) => { const h = e.hostWeaponId || e.hostChosenId; return h && /"(weapon:is|action:chosen):host"/.test(JSON.stringify(rule?.when ?? [])) ? h : ""; };
   out.forEach((x, i) => {
     const key = x.inactive ? "" : sameKey(x.effect);
     if (!key) { best.set(i, i); return; }
-    const k = `${key}#${x.index}#${hostOf(x)}`, b = best.get(k);
+    const rule = `${key}#${x.index}#${hostOf(x)}`, k = !x.effect.passive && aboutOrigin(x.rule) ? `${rule}@${x.origin ?? ""}` : rule, b = best.get(k);
+    if (k !== rule) twins.set(rule, (twins.get(rule) ?? new Set()).add(k));
     if (b === undefined) { best.set(k, i); return; }
     if (applies(x.effect, out[b].effect, actor, x.index)) best.set(k, i);
   });
+  for (const [rule, ks] of twins) {
+    if (ks.size < 2) continue;
+    const at = [...ks].map(k => best.get(k)).sort((a, b) => a - b), byRank = at.map(i => out[i]).sort((a, b) => (applies(a.effect, b.effect, actor, a.index) ? -1 : applies(b.effect, a.effect, actor, a.index) ? 1 : 0));
+    at.forEach((i, n) => { out[i] = { ...byRank[n], twin: rule }; });
+  }
   if (best.size === out.length) return out;
   const keep = new Set(best.values()), res = [];
   out.forEach((x, i) => {
@@ -369,7 +389,8 @@ export function resistsOf(actor, slug) {
 }
 export function resistRulesFor(actor, src = null) {
   let f = null;
-  return rulesOfType(actor, "stats").filter(x => RW[x.rule.stat] && x.rule.subtype && (!hasTerms(x.rule, ["roll", "target"]) || (!!src && ruleHolds(x.rule, f ??= damageFacts(actor, src), x.effect, ["roll", "target"]))));
+  const again = twinSeen();
+  return rulesOfType(actor, "stats").filter(x => RW[x.rule.stat] && x.rule.subtype && (!hasTerms(x.rule, ["roll", "target"]) || (!!src && ruleHolds(x.rule, f ??= damageFacts(actor, src), x.effect, ["roll", "target"]))) && !again(x));
 }
 
 /** Does `actor` have an active `coreBehavior` (e.g. "heldInReach", "forcedMoveLock", "lowPosture", "cornerPeek", "exhaustedSleep")? */

@@ -13,7 +13,7 @@ Four agents read the code. Two Fable reviewers checked every finding before it w
 
 ## The questions, and Lucas's answers (2026-12-26)
 
-Each question ends with Claude's advice, then his answer. "Yes" is his "Proposed": the advice stands and may be built; his other answers are in his words (typing slips corrected). **Built so far: only 13, which stays as it is.** The build order: `foundry-backlog.md`, THE EFFECTS REVIEW. Until then the check refuses what doesn't work, with two exceptions it lets through: "Speed becomes N" above the creature's own Speed (question 19) and "a Defense becomes N" (question 11).
+Each question ends with Claude's advice, then his answer. "Yes" is his "Proposed": the advice stands and may be built; his other answers are in his words (typing slips corrected). **Built: 13, and in v0.1.5 (pack 1): 2's worn or held gear, 11, 12, 14 to 20.** 21 is in the book, not in Foundry. The build order: `foundry-backlog.md`, THE EFFECTS REVIEW. Until then the check refuses what doesn't work, with two exceptions it lets through: "Speed becomes N" above the creature's own Speed (question 19) and "a Defense becomes N" (question 11).
 
 **What a rule can do:**
 1. Two rule types say "at this moment, gain this Effect" (`grants` with a moment, and `atMoment`). Keep one? Yes: `atMoment`. The old Archer and Paladin cards and the Escalation block would be rewritten with it.
@@ -25,7 +25,7 @@ Each question ends with Claude's advice, then his answer. "Yes" is his "Proposed
 4. Three things at "becomes Bloodied, Strained or Down": give an Effect, post a message, and answer the creature's own change. Build all three.
    - **Lucas:** Yes.
 5. "When it rolls a Tier 3, its Escalation rises": only a roll against the creature counts today. Build the roller's own side.
-   - **Lucas:** "Does anything use this?" **Open.** No: the three class hooks (Kindled Wrath, Thrill of the Kill, Swing and a Miss) are about other creatures, and a Critical's raise is a rule of its own. New advice: don't build it until a card needs it.
+   - **Lucas:** "Does anything use this?" No: the three class hooks (Kindled Wrath, Thrill of the Kill, Swing and a Miss) are about other creatures, and a Critical's raise is a rule of its own. So: not built until a card needs it (Lucas: "yes").
 6. Turn-end damage on a Feature ("you take 1d6 at the end of each of your turns"). Build it.
    - **Lucas:** Yes.
 7. "Once a turn" when it deals damage. Build it.
@@ -65,7 +65,7 @@ Each question ends with Claude's advice, then his answer. "Yes" is his "Proposed
 22. An `@Effect` chip carries its length ("2 rounds"), so one Effect serves two Tiers. Yes.
    - **Lucas:** Yes.
 23. A caster class is found by its name ("Witch Hunter" would get the Witch's spells). Move it into the class item.
-   - **Lucas:** "Didn't understand this one." **Open**, explained again to him on 2026-12-26: `magic.mjs classMagicPlan` looks for "sorcerer", "witch" or "kineticist" in the class's name to know how many Paths, Schools and spells it starts with. A homebrew "Warlock" gets none.
+   - **Lucas:** "Didn't understand this one." Explained again to him on 2026-12-26: `magic.mjs classMagicPlan` looks for "sorcerer", "witch" or "kineticist" in the class's name to know how many Paths, Schools and spells it starts with. A homebrew "Warlock" gets none. **Then: yes,** "should be clear and the class-item-sheet should show 'how many paths/school ranks it starts, which are available (usually all), and if it already starts with any by default'."
 24. The keys the item sheets don't show (about thirty): add controls, or a `{ }` view of the whole item. The view first.
    - **Lucas:** Yes.
 25. Words on shipped cards ("Ignores Difficult Terrain" or "They ignore Difficult Terrain"), and a last sentence for any term the sentence left out. Show both lists first.

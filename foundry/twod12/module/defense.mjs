@@ -5,7 +5,7 @@
 // A Signature Action uses Armor or Ward by the Modifier it rolls. An Action that faces none of these has DC 13.
 // Defense bonuses (v0.0.778, the new Stacking; book, Chapter 2): bonuses and penalties from different effects add up (the same effect counts once:
 // rulequery.mjs sameOnce), a name to +2 and -2, the whole to 4 either way (fxrules.mjs bonusTotal); an increase is part of the value, outside the limits.
-import { rulesOfType, shortName, numberOf, againstFacts, againstUse, ruleHolds, hasTerms } from "./rulequery.mjs";
+import { rulesOfType, shortName, numberOf, againstFacts, againstUse, ruleHolds, hasTerms, twinSeen } from "./rulequery.mjs";
 import { bonusTotal } from "./fxrules.mjs";
 import { TWOD12 } from "./config.mjs";
 /** The actor an effect came from (its origin), or null. */
@@ -34,12 +34,12 @@ export function actionTags(item) {
 export const defenseBonus = (actor, kind, tags, opts = {}) => ruleParts(actor, d => d === kind || d === "every", tags, opts);
 /** The `stats` rules of the Defenses `counts` accepts, as sumParts gives them (v0.1.3: one loop for a Defense and Steadiness). */
 function ruleParts(actor, counts, tags, opts) {
-  const found = [];
+  const found = [], again = twinSeen();
   let f = null;
-  for (const { rule: r, effect: e } of rulesOfType(actor, "stats", { baseOnly: opts.baseOnly })) {
-    if (r.stat !== "defense" || !counts(r.defense)) continue;
+  for (const { rule: r, effect: e, twin } of rulesOfType(actor, "stats", { baseOnly: opts.baseOnly })) {
+    if (r.stat !== "defense" || !counts(r.defense) || r.countsAs === "setTo") continue;   // v0.1.5 (Lucas, the Effects review, 11): a Defense isn't set to a number (the check refuses it)
     // v0.0.750 (stage 5): the roll's and its user's terms, over the roll against this creature (opts.user: who rolls, or who moves it, when known)
-    if (hasTerms(r, ["roll", "target"]) && !ruleHolds(r, f ??= opts.item ? againstUse(actor, opts.user ?? null, opts.item, { traits: tags }) : againstFacts(actor, opts.user ?? null, tags ?? new Set()), e, ["roll", "target"])) continue;
+    if (hasTerms(r, ["roll", "target"]) && !ruleHolds(r, f ??= opts.item ? againstUse(actor, opts.user ?? null, opts.item, { traits: tags }) : againstFacts(actor, opts.user ?? null, tags ?? new Set()), e, ["roll", "target"]) || again({ twin })) continue;
     const mult = r.timesValue ? Math.max(1, Number(e.getFlag?.("twod12", "value")) || 1) : 1;
     const bonus = numberOf(r.amount, { actor, effect: e }) * mult;
     if (!bonus) continue;
