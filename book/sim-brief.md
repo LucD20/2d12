@@ -23,7 +23,7 @@ Stage 0 does not need to be in the book first: SIM runs Stage 0 builds as data, 
 
 ## 3. Before SIM: the ruler catch-up, rules part: DONE (2026-11-12, branch `pack-ruler-catchup`)
 
-What was asked, and where it is now (the detail and the before / after numbers: `book/ruler/README.md`, "The catch-up"):
+What was asked, and where it is now (the detail and the before / after numbers: `archive/ruler-old/ruler-README-history.md`, "The catch-up"):
 
 - ~~`calc.mjs` as Foundry has it: flat Boons and Banes and the new Favored.~~ The ruler has no copy: it imports the system's `calc.mjs`. Its reports were older than the change; all re-run. `spec.mjs rollDice` rolls one roll die by die with the system's `bbFive`, `keepThree` and `tierOf`.
 - ~~`map.mjs`: Flanking's cancels then the limit of 2, High cover Doomed, the Field limit.~~ Done, with the system's `bbCount` for the limit.
