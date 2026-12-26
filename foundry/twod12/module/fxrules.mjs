@@ -1188,11 +1188,23 @@ export function normRow(row) {
 /** The rows of an Aura or a Zone (a list; anything else: none). */
 export const normInside = list => (Array.isArray(list) ? list : []).map(normRow);
 const sparseRow = row => normRow(row);
-/** The rows as they work for this cause (what placed the Zone or gave the Aura's Effect: zone.cause, the Effect's cause): a row whose `when` doesn't hold is left out. Pure. */
-export function insideFor(list, cause = null) {
-  const facts = new FactSet("Z", { cause: causeOf(cause), target: null, origin: null, aim: null }, { fills: ["cause", "target", "origin", "aim"] });
+/** v0.1.FX: reads a creature (its uuid) as the facts see it, for a row about its origin ("while its origin is Bloodied"); set by rulequery.mjs (this file reads no creature). */
+let originView = () => null;
+export const setOriginView = f => { originView = f; };
+/** Does a row's `when` hold for this cause and this origin? (cause, originUuid: insideFor's) */
+function rowOn(cause, originUuid) {
+  const facts = new FactSet("Z", { cause: causeOf(cause), target: null, origin: originUuid ? () => originView(originUuid) : null, aim: null }, { fills: ["cause", "target", "origin", "aim"] });
   // v0.0.887 (Ashfall): a term about the creature the row affects (target:…) is read for each creature (areafx.mjs reaches), not here
-  return normInside(list).filter(row => { const own = (row.when ?? []).filter(t => !aboutTarget(t)); return !own.length || testWhen(own, facts).answer === "holds"; });
+  return row => { const own = (row.when ?? []).filter(t => !aboutTarget(t)); return !own.length || testWhen(own, facts).answer === "holds"; };
+}
+/** The rows as they work now for this cause (what placed the Zone or gave the Aura's Effect: zone.cause, the Effect's cause) and this origin (who placed
+ *  the Zone; the creature the Aura belongs to): a row whose `when` doesn't hold is left out. */
+export const insideFor = (list, cause = null, originUuid = "") => normInside(list).filter(rowOn(cause, originUuid));
+/** v0.1.FX: the "gives an Effect" rows that work now, each with its place among all of them ({ row, n }): the key of the Effect it gives, the same
+ *  whichever rows before it are off. */
+export function givesFor(list, cause = null, originUuid = "") {
+  const on = rowOn(cause, originUuid);
+  return normInside(list).filter(r => r.row === "givesEffect").map((row, n) => ({ row, n })).filter(x => on(x.row));
 }
 const aboutTarget = t => JSON.stringify(t ?? "").includes('"target:');
 /** v0.0.887: a row's terms about the creature it affects (target:…), read for each creature it would reach. */
@@ -1260,7 +1272,7 @@ export function rowReaches(row, { originDisposition = 1, disposition = 0, isOrig
   return row.affects === "everyone" || (row.affects === "allies" && ally) || (row.affects === "enemies" && !ally);
 }
 /** A placed Zone's rows (flags.twod12.zone: its `inside`), as they work for what placed it (its `cause`). */
-export const zoneRows = zone => insideFor(zone?.inside, zone?.cause);
+export const zoneRows = zone => insideFor(zone?.inside, zone?.cause, zone?.originUuid);
 /** v0.0.619 (the book, Chapter 3, "Once per turn-cycle, counted from the hit"): an [HT] area that affected a creature at (round r, turn t) can't affect
  *  it again until (r + 1, t). A hit recorded after now (the round moved back) is stale. Pure. */
 export function htMayHit(pattern, at, { round, turn } = {}) {

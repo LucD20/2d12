@@ -41,7 +41,7 @@ export function areasNow(scene = globalThis.canvas?.scene, { fresh = false } = {
       if (!t.actor) continue;
       for (const { rule: r, effect: e, index: i, cause } of rulesOfType(t.actor, "aura")) {
         if (flagOf(e, "auraFrom")) continue;
-        const rows = insideFor(r.inside, cause).filter(x => x.row !== "givesEffect");   // v0.0.744: a row's `when` against its Effect's cause
+        const rows = insideFor(r.inside, cause, t.actor.uuid).filter(x => x.row !== "givesEffect");   // v0.0.744: a row's `when` against its Effect's cause
         if (!rows.length) continue;
         const o = actorOf(e.origin) ?? t.actor;
         const size = Math.max(1, numberOf(r.size || "1", { actor: t.actor, effect: e, origin: o, fallback: 1 }));
@@ -59,7 +59,7 @@ export const isIn = (area, cells) => (cells ?? []).some(c => area.cells.has(key(
 /** Pure: does a row of this area reach this creature? (its side from the origin's; the origin itself only through "self") */
 export const reaches = (area, row, tokenDoc) => rowReaches(row, { originDisposition: area.od, disposition: tokenDoc?.disposition ?? 0, isOrigin: !!tokenDoc?.actor && (tokenDoc.actor.uuid === area.originUuid || tokenDoc.id === area.bearerId) }) && rowFits(area, row, tokenDoc);
 /** v0.0.887 (Ashfall: "[OT: Obscured] for every creature that has no Fire Resistance or Fire Immunity"): a row's terms about the creature (target:…), read for it. */
-const rowFits = (area, row, tokenDoc) => areaTargetFits(rowTargetTerms(row), tokenDoc?.actor ?? null, area.zone?.cause ?? area.cause ?? null);
+const rowFits = (area, row, tokenDoc) => areaTargetFits(rowTargetTerms(row), tokenDoc?.actor ?? null, area.zone?.cause ?? area.cause ?? null, area.originUuid);
 
 export const HT_PATTERNS = { entering: "Entering", turn: "Turn", movement: "Movement" };
 /** "entering+turn", "Entering, Turn", "yes"... -> ["entering", "turn"]. Empty or "yes": the default, Entering and Turn. */

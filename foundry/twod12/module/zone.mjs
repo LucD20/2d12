@@ -5,8 +5,7 @@
 import { tokenCells } from "./template.mjs";
 import { TWOD12, costsR } from "./config.mjs";
 import { logOnlyChange, deleteEffects } from "./util.mjs";
-import { normZone, normEnds, rowReaches, rowTargetTerms } from "./fxrules.mjs";
-import { zoneRows } from "./fxrules.mjs";
+import { normZone, normEnds, rowReaches, rowTargetTerms, givesFor } from "./fxrules.mjs";
 import { areaTargetFits } from "./rulequery.mjs";
 const F = "twod12";
 const key = c => `${c.i},${c.j}`;
@@ -94,8 +93,7 @@ export function zonePlan(regions, tokens, fits = null) {
   const want = new Map();
   for (const r of regions) for (const t of tokens) {
     if (!inZone(r.zone, t.cells)) continue;
-    const carries = zoneRows(r.zone).filter(x => x.row === "givesEffect");
-    carries.forEach((carry, n) => {
+    givesFor(r.zone.inside, r.zone.cause, r.zone.originUuid).forEach(({ row: carry, n }) => {
       if (!carry.effect?.uuid || !rowReaches(carry, { originDisposition: r.zone.originDisposition ?? 1, disposition: t.disposition, isOrigin: !!t.actorUuid && t.actorUuid === r.zone.originUuid })) return;
       if (fits && !fits(carry, r.zone, t)) return;
       if (!want.has(t.id)) want.set(t.id, new Map());
@@ -116,7 +114,7 @@ export async function refreshZones() {
     landing.clear();
     // v0.1.FX (the Effects review): inside, who is in a Zone on a side its row reaches; want, those the row's terms about the creature (target:...) also
     // let in. An Effect is given by want and taken away by inside: one that changes its own term would else be given and taken in turn for ever
-    const inside = zonePlan(regions, toks), want = zonePlan(regions, toks, (row, zone, t) => areaTargetFits(rowTargetTerms(row), t.doc.actor, zone.cause ?? null));
+    const inside = zonePlan(regions, toks), want = zonePlan(regions, toks, (row, zone, t) => areaTargetFits(rowTargetTerms(row), t.doc.actor, zone.cause ?? null, zone.originUuid));
     for (const plan of [inside, want]) for (const [tid, map] of plan) {
       const td = toks.find(x => x.id === tid)?.doc;
       for (const [k, v] of map) {

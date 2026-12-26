@@ -1,7 +1,7 @@
 // Pack 2 (v0.0.606, Effects Unification): single pure runtime query layer over the ten rule types (`rules[]`, by `ruleType`),
 // `ends` and `ifAppliedAgain`. Replaces legacy `appliedflags.mjs` fan-out across all runtime readers.
 // Pure module (no Foundry globals required; tests load it directly).
-import { TYPES, normRule, normEnds, normIfAppliedAgain, hoverCardText, plainText, whyNotWords, MOMENT_LIST, COVER_GIVEN_LEVEL } from "./fxrules.mjs";
+import { TYPES, normRule, normEnds, normIfAppliedAgain, hoverCardText, plainText, whyNotWords, MOMENT_LIST, COVER_GIVEN_LEVEL, setOriginView } from "./fxrules.mjs";
 import { allEffects, isBaseSource, isGearSource, wornArmorOf } from "./passives.mjs";
 import { effectOff, escalationOf, seesOrigin, isSpent, onSolidGround, mapGate } from "./escalation.mjs";
 import { deleteEffects } from "./util.mjs";
@@ -698,7 +698,7 @@ export function useFacts(actor, traits, opts = {}) {
  *  built when first asked), traits (the Action behind it), tier (on this creature), pools, subtypes }. */
 export function damageFacts(actor, src = null, opts = {}) {
   const me = creatureView(actor, { bearer: actor });
-  const user = src?.originUuid ? (src.originUuid === actor?.uuid ? me : () => creatureView(effectOriginActor({ origin: src.originUuid }), { bearer: actor }) ?? { uuid: src.originUuid }) : null;
+  const user = src?.originUuid ? (src.originUuid === actor?.uuid ? me : () => viewByUuid(src.originUuid, { bearer: actor })) : null;
   let source = null;
   if (src) {
     const str = addImpliedSpellTraits(new Set(listOf(src.traits).filter(k => !String(k).startsWith("__")).map(k => toSlug("trait", String(k).toLowerCase()))));
@@ -785,13 +785,17 @@ export function chainStopHolds(stops, mf) {
 // v0.0.770: at T (a turn's start or end) the user is whose turn it is: a rule's bearer's own (its readers run on that turn)
 export const standingFacts = (actor, point = "S", opts = {}) => { const me = creatureView(actor, { bearer: actor, turn: opts.turn ?? null }); return new FactSet(point, { self: me, ...(point === "T" ? { user: me } : {}) }, { fills: ["self", ...(point === "T" ? ["user"] : [])], strict: !!opts.strict }); };
 export { causeOf };   // v0.0.747: moved to facts.mjs (insideFor, pure, reads it)
-/** Z: a Zone's or an Aura's row: the creature it would affect (target) and what placed it (cause: zone.ctx or the Effect's context). */
-export const rowFacts = (cause, target = null, opts = {}) => new FactSet("Z", { target: target ? creatureView(target) : null, cause: causeOf(cause), origin: opts.origin ? { uuid: opts.origin } : null, aim: null }, { fills: ["target", "cause", "origin", "aim"], strict: !!opts.strict });
+/** v0.1.FX: a creature by its uuid as the facts see it (only its uuid when it is gone): a row's origin, who deals damage. */
+const viewByUuid = (uuid, opts = {}) => creatureView(effectOriginActor({ origin: uuid }), opts) ?? { uuid };
+setOriginView(viewByUuid);
+/** Z: a Zone's or an Aura's row: the creature it would affect (target), what placed it (cause: zone.ctx or the Effect's context) and its origin
+ *  (opts.origin, a uuid: who placed the Zone, the creature the Aura belongs to). */
+export const rowFacts = (cause, target = null, opts = {}) => new FactSet("Z", { target: target ? creatureView(target) : null, cause: causeOf(cause), origin: opts.origin ? () => viewByUuid(opts.origin) : null, aim: null }, { fills: ["target", "cause", "origin", "aim"], strict: !!opts.strict });
 /** v0.0.891 (Censer Smoke): does an Area's `when` (areaCfg.when, terms about the creature) let this creature in? Empty: yes; a term it can't read: no. */
-export function areaTargetFits(when, actor, cause = null) {
+export function areaTargetFits(when, actor, cause = null, origin = "") {
   const list = Array.isArray(when) ? when : [];
   if (!list.length) return true;
-  return !!actor && testWhen(list, rowFacts(cause, actor)).answer === "holds";
+  return !!actor && testWhen(list, rowFacts(cause, actor, { origin })).answer === "holds";
 }
 /** v0.0.874 (E13): the item marks a use carries (eventOf "__id:"): the Action's own id and the Talent that gives it (action:chosen:host). */
 export const itemIdMarks = item => [...[item?.id, item?.getFlag?.("twod12", "talentId") ?? item?.flags?.twod12?.talentId].filter(Boolean).map(id => `__id:${id}`), ...(item?.viaAction ? [`__via:${item.viaAction}`] : [])];   // v0.0.877 (E11): and the Action whose card it was used from (split.mjs viaView)

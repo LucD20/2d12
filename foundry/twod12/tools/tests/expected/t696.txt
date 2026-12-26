@@ -1,0 +1,28 @@
+--- 1. the rows that work (pure over the origin's state)
+ok   its origin is healthy: ["obscuringTerrain","heals"]
+ok   its origin is Bloodied: [true,["difficultTerrain","heals"]]
+ok   its origin is gone, or it has none: a row about it is off, its 'not' too: [["heals"],["heals"]]
+ok   'Bloodied, or its origin is': asked for each creature, with the origin: [true,false]
+ok   'but not its origin': [true,false]
+--- 2. a Zone on the table: two Effects, the first only while its origin is Bloodied
+twod12 | zones: Orc Warrior gains Lab Mist (Lab)
+twod12 | zones: Goblin Sneak gains Lab Mist (Lab)
+ok   Durgan is healthy: Fury, Mist on: [[],["Orc","Goblin"]]
+twod12 | zones: Orc Warrior gains Lab Fury (Lab)
+twod12 | zones: Goblin Sneak gains Lab Fury (Lab)
+ok   he becomes Bloodied, with no movement: [["Orc","Goblin"],["Orc","Goblin"]]
+twod12 | zones: Orc Warrior leaves 1 zone effect(s)
+twod12 | zones: Goblin Sneak leaves 1 zone effect(s)
+ok   he is healed: Fury ends for all, and only Fury: [[],["Orc","Goblin"]]
+ok   Mist was never taken away and given again: true
+twod12 | zones: Orc Warrior leaves 1 zone effect(s)
+twod12 | zones: Goblin Sneak leaves 1 zone effect(s)
+--- 3. an Aura: its origin is the creature it belongs to, whoever gave the Effect
+ok   Durgan is healthy: Dread on, Difficult Terrain: [[],false]
+ok   he becomes Bloodied: [["Orc","Goblin"],true]
+ok   he is healed: [[],false]
+--- 4. an Effect an Aura gives knows what gave the Aura, as a Zone's does (R29)
+ok   its cause: the Action, its Tier, its AP, its traits: ["Lab Song",3,2,["spell"]]
+ok   its origin is the creature the Aura belongs to: [true,true]
+ok   'Speed +@cause.tier': 3
+all ok
