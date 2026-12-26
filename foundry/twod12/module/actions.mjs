@@ -2492,11 +2492,42 @@ export async function rollDamage(message, { again = false, fresh = false, extras
   const preStrained = new Set(f.preStrained ?? []);
   let empUsed = false, empLater = false;   // v0.0.426: with several targets the Empowered die is rolled once, after the Tiers, for one creature
   let releaseDone = !!again;   // v0.0.604 (Stoke): the released dice go to one creature (the first target), once; a re-roll doesn't spend them again
-  // One creature's damage: its tier, its bonuses, and only that creature as the target of the damage and its effects.
   // v0.1.FX (C13): less: what lowers it (collectLessDamage), asked with the creature it is for, its Tier and its Critical
   const docAt = u => { try { const d = u ? fromUuidSync(u) : null; return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { return null; } };
   const hitAt = (f.results?.length ? f.results : f.targets ?? []).map(x => docAt(x.uuid)).filter(Boolean), lessUsed = new Set();
   const lessFor = (uuid, tier, crit) => collectLessDamage(actor, new Set(f.igTraits ?? f.traits ?? []), { target: docAt(uuid), targets: hitAt, tier, crit, ap: f.ap, kept: again ? f.lessOnce ?? [] : [] });
+  // v0.1.FX (book, Chapter 1, Several Targets: "roll that Tier's damage once and apply it to every creature on that Tier"): a creature whose damage
+  // differs (an extra or a lower damage for it alone) is a group of its own; what the groups of a Tier share is rolled once, and so is the Critical
+  const rolledOnce = new Map(), rollOnce = (key, roll) => { if (!rolledOnce.has(key)) rolledOnce.set(key, roll()); return rolledOnce.get(key); };
+  // the core rework batch 2 (book, Chapter 1, Critical; critical.mjs): the card's own Critical row (its dice rolled here, a die with no subtype
+  // of a type the Action deals; its conditions applied with the Tier's); always optional: the pick bar asks before the die is rolled
+  const critOf = async (comps, rolls) => {
+    const out = { comps: [], conds: [], applied: false };
+    try {
+      const C = await import("./critical.mjs"), rowText = String(version.critical ?? "").trim();
+      // v0.0.521 (the cleanup audit, B1-003): the extra is only the card's Critical row; its dice with no subtype take the type chosen (ans.kind)
+      // v0.0.764: the damage window's Critical line (ticked by default; its type picked there); a straight roll asks with the pick bar
+      const ans = win?.crit && !reuse ? (win.crit.apply && rowText ? { apply: true, row: true, ...(win.crit.kind ? { kind: { pool: win.crit.kind.pool === "M" ? "M" : "B", sub: win.crit.kind.sub ?? "" } } : {}) } : { apply: false }) : await C.askCritical({ actor, item, comps, rowText });
+      if (ans.apply && ans.row) {
+        for (const d of C.critRowDice(rowText)) out.comps.push(await C.critComponent(C.critDieFor(d, ans.kind), rolls));
+        { const I = await import("./inline.mjs"); out.conds = [...I.tierConditionChips(rowText), ...I.tierEffectChips(rowText)]; }   // v0.0.880: its Effects too
+        C.runCritUses(rowText, actor);   // v0.0.539: a Linked Action in the row (Quick Shots' Basic Attack (1A))
+        const gainAp = C.critRowAp(rowText);
+        if (gainAp > 0 && game.combat?.started) {
+          try {
+            const CB = await import("./combat.mjs"), cb = CB.combatantOf(actor);
+            if (cb) {
+              await CB.setAP(cb, CB.getAP(cb) + gainAp, `${item.name} (Critical)`, { quiet: true });
+              // v0.0.732 (Lucas: "Keep 'Skips' only"): no narration line
+            }
+          } catch (e) { console.warn("twod12 | Critical AP", e); }
+        }
+      }
+      out.applied = !!ans.apply;
+    } catch (e) { console.warn("twod12 | the Critical", e); }
+    return out;
+  };
+  // One creature's damage: its tier, its bonuses, and only that creature as the target of the damage and its effects.
   const rollFor = async (tier, bonus, targets, who, crit = false, less = []) => {
     const wPool = weapon?.system?.damage?.[`t${tier}`]?.pool || "B";
     const extraD = [...reloadExtraD(!!f.reloadShot, version[`t${tier}`] ?? []), ...strainedExtraD(basicLines, tier, targets, preStrained, wPool), ...steadyDice(steadyN, tier, actor.system?.escalation, basicLines.find(h => spendDeCount(h.rule) > 0)?.item?.name ?? "", wPool, basicLines.find(h => spendDeCount(h.rule) > 0)?.rule?.spendTiers)];
@@ -2519,8 +2550,8 @@ export async function rollDamage(message, { again = false, fresh = false, extras
       ctx.diceRule = version.diceRule;
       ctx.ruleCtx = { escalation: Number(actor.system?.escalation) || 0, profane: !!(tDoc && isProfaneFor(actor, tDoc?.object ?? tDoc)), more: !!f.smiteMore };
     }
-    const resolved = [];
-    for (const inst of insts) resolved.push(await resolveInstance(inst, ctx));
+    const resolved = [], nth = {};
+    for (const inst of insts) { const k = JSON.stringify([tier, inst, ctx.ruleCtx ?? null]); nth[k] = (nth[k] ?? 0) + 1; resolved.push(await rollOnce(`${k}${nth[k]}`, () => resolveInstance(inst, ctx))); }
     const comps = [];
     for (const r of resolved) for (const c of r.comps) comps.push({ pool: r.inst.pool || "B", sub: c.sub, kind: c.kind, formula: c.formula, total: c.total, dice: c.dice, emp: c.emp ?? 0, ...(c.label ? { label: c.label } : {}), ...(c.src ? { src: c.src } : {}), ...(r.inst.source ? { src: r.inst.source, srcUuid: r.inst.srcUuid, label: r.inst.source } : {}), ...(c.term ? { term: c.term } : {}), ...(c.at ? { at: c.at } : {}), name: r.inst.source || (c.own ? item.name : c.label || c.src || item.name) });   // v0.0.189: bonus damage names its source; I4 (playtest 24): each source its own name (the Action's own dice take the Action's)
     let chip = "";
@@ -2537,33 +2568,8 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     }
     // v0.0.407 (Stage 0 in Foundry; book, Chapter 8, Empowered): the first damage the creature deals on each of its turns adds 1d6! of the Action's pool and type
     if (empOn && (!again || hadEmp) && !empLater && !empUsed) { const first = empKind ?? await chooseEmpowered(comps); const ec = first ? await empoweredComponent(first, rolls) : null;   /* v0.0.525 (B2-061): its damage chosen */ if (ec) { comps.push(ec); empUsed = true; } }
-    // the core rework batch 2 (book, Chapter 1, Critical; critical.mjs): the card's own Critical row (its dice rolled here, a die with no subtype
-    // of a type the Action deals; its conditions applied with the Tier's); always optional: the pick bar asks before the die is rolled
-    let critConds = [], critApplied = false;
-    if (crit && !again) {
-      try {
-        const C = await import("./critical.mjs"), rowText = String(version.critical ?? "").trim();
-        // v0.0.521 (the cleanup audit, B1-003): the extra is only the card's Critical row; its dice with no subtype take the type chosen (ans.kind)
-        // v0.0.764: the damage window's Critical line (ticked by default; its type picked there); a straight roll asks with the pick bar
-        const ans = win?.crit && !reuse ? (win.crit.apply && rowText ? { apply: true, row: true, ...(win.crit.kind ? { kind: { pool: win.crit.kind.pool === "M" ? "M" : "B", sub: win.crit.kind.sub ?? "" } } : {}) } : { apply: false }) : await C.askCritical({ actor, item, comps, rowText });
-        if (ans.apply && ans.row) {
-          for (const d of C.critRowDice(rowText)) comps.push(await C.critComponent(C.critDieFor(d, ans.kind), rolls));
-          { const I = await import("./inline.mjs"); critConds = [...I.tierConditionChips(rowText), ...I.tierEffectChips(rowText)]; }   // v0.0.880: its Effects too
-          C.runCritUses(rowText, actor);   // v0.0.539: a Linked Action in the row (Quick Shots' Basic Attack (1A))
-          const gainAp = C.critRowAp(rowText);
-          if (gainAp > 0 && game.combat?.started) {
-            try {
-              const CB = await import("./combat.mjs"), cb = CB.combatantOf(actor);
-              if (cb) {
-                await CB.setAP(cb, CB.getAP(cb) + gainAp, `${item.name} (Critical)`, { quiet: true });
-                // v0.0.732 (Lucas: "Keep 'Skips' only"): no narration line
-              }
-            } catch (e) { console.warn("twod12 | Critical AP", e); }
-          }
-        }
-        critApplied = !!ans.apply;
-      } catch (e) { console.warn("twod12 | the Critical", e); }
-    }
+    const critRow = crit && !again ? await rollOnce("critical", () => critOf(comps, rolls)) : { comps: [], conds: [], applied: false };
+    comps.push(...critRow.comps.map(c => ({ ...c })));
     // v0.0.283: the Tier's riders as the card shows them (its text after the damage, its effects' names)
     const riderHtml = [];
     const xt = expandAsText(version[`x${tier}`], item.system.versions, version, tier);
@@ -2571,11 +2577,11 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     for (const b of bonus) if (b.text) riderHtml.push(esc(b.text));
     for (const x of version.fx?.[`t${tier}`] ?? []) { try { const e = await fromUuid(x.uuid); if (e) riderHtml.push(`<span class="fxname">${esc(e.name)}</span>`); } catch (e) { /* gone */ } }
     // v0.0.338 (Lucas: "the Critical should show on the damage chat card too"): a Critical's line under the Tier's
-    if (crit && critApplied && String(version.critical ?? "").trim()) riderHtml.push(`<b class="cc-critl">Critical:</b> ${await enrich(String(version.critical).trim(), item)}`);
+    if (critRow.applied && String(version.critical ?? "").trim()) riderHtml.push(`<b class="cc-critl">Critical:</b> ${await enrich(String(version.critical).trim(), item)}`);
     // v0.0.418 (Lucas, playtest 5, G1-G3): the conditions written in the Tier's text are applied when its damage lands (a rule of the system,
     // read from the card's text, so a homebrew card gets it too): the chips, kept for the damage card (ccdamage.mjs applyRow)
     // v0.0.880 (Lucas, Boss Punch: "It didn't apply automatically"): a damaging Tier's @Effect chips land with its damage too, aimed at that target
-    const conds = [...(await import("./inline.mjs")).tierConditionChips(xt), ...(await import("./inline.mjs")).tierEffectChips(xt), ...critConds];   // v0.0.421: not one written after a movement; the core rework: a Critical row's
+    const conds = [...(await import("./inline.mjs")).tierConditionChips(xt), ...(await import("./inline.mjs")).tierEffectChips(xt), ...critRow.conds];   // v0.0.421: not one written after a movement; the core rework: a Critical row's
     // v0.0.440 (Seizing Cut): a forced movement in the Tier runs when its damage lands, then the conditions written after it (ccdamage.mjs)
     const move = (await import("./inline.mjs")).tierMoveThen(xt) ? String(xt) : "";
     // v0.0.864 (E6, Frays of Sleep): the damage made lower by the user's own Effects (each rolled once, never below 0)
@@ -2583,7 +2589,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     for (const l of less) {
       try {
         if (l.once) lessUsed.add(l.once);
-        const roll = await new Roll(String(l.dice)).evaluate(); if (/\dd\d/i.test(String(l.dice))) rolls.push(roll);   // v0.0.982: a flat number (3) shows no dice
+        const roll = await rollOnce(`less ${tier} ${l.effect} ${l.dice}`, async () => { const x = await new Roll(String(l.dice)).evaluate(); if (/\dd\d/i.test(String(l.dice))) rolls.push(x); return x; });   // v0.0.982: a flat number (3) shows no dice
         lessComps = lowerDamage(lessComps, roll.total);
         riderHtml.push(`<span class="fxname">${esc(l.effect)}</span>: ${esc(String(roll.total))} less damage`);
       } catch (e) { console.warn("twod12 | less damage", e); }
@@ -2599,10 +2605,11 @@ export async function rollDamage(message, { again = false, fresh = false, extras
       if (!(r.tier >= 1)) continue;
       const hasExtra = strainedExtraD(basicLines, r.tier, [r], preStrained).length > 0 || (Number(f.blood?.release) > 0 && r.uuid === f.targets?.[0]?.uuid);   // v0.0.604: Stoke's dice are the first target's own
       // v0.0.678 (E3, Dirty Fighting): a damage counted from each target's own Boons ([Boons]) differs per target: its own group when it does
-      const rb = kept(withChosen(r, chosen));   // v0.0.710: and the extras chosen on the card
-      const bsig = rb.filter(b => b.perBoon).map(b => b.dmg).join(",");
-      const tk = hasExtra ? `${r.tier}:s` : bsig ? `${r.tier}:b${bsig}` : String(r.tier);
-      if (!byKey.has(tk)) { const d = await rollFor(r.tier, rb, [{ uuid: r.uuid, name: r.name }], r.name, r.tier === 3 && f.results.filter(x => x.tier === 3).every(x => x.crit), lessFor(r.uuid, r.tier, !!r.crit)); byKey.set(tk, { t: r.tier, d }); all.push(...d.rolls); }
+      // v0.1.FX (C13, C14): and so does any extra or lower damage that is for one of them ("against its origin", "the next Roll against them")
+      const rb = kept(withChosen(r, chosen)), less = lessFor(r.uuid, r.tier, !!r.crit);   // v0.0.710: and the extras chosen on the card
+      const own = [...rb.map(b => [b.effect, b.dmg, b.pool, b.sub, b.text]), ...less.map(l => [l.effect, l.dice])];
+      const tk = `${r.tier}${hasExtra ? ":s" : ""}${own.length ? `:${JSON.stringify(own)}` : ""}`;
+      if (!byKey.has(tk)) { const d = await rollFor(r.tier, rb, [{ uuid: r.uuid, name: r.name }], r.name, r.tier === 3 && f.results.filter(x => x.tier === 3).every(x => x.crit), less); byKey.set(tk, { t: r.tier, d }); all.push(...d.rolls); }
       const d = byKey.get(tk).d;
       rows.push({ uuid: r.uuid, name: r.name, tier: r.tier, crit: !!r.crit, comps: d.comps.map(c => ({ ...c })), fx: d.fx, tk });
     }

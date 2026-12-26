@@ -84,7 +84,7 @@ const v = card?.system?.versions?.[0] ?? {};
 check("the card applies it, no buttons in its text", (v.fx?.all ?? []).length === 1 && !/@Use\[/.test(JSON.stringify(v)), { fx: v.fx, effects: v.effects });
 
 console.log("--- 8. A damaging Tier's @Effect chips (Boss Punch)");
-check("they land with its damage, and the Critical row's", /\.tierEffectChips\(xt\), \.\.\.critConds\]/.test(src("module/actions.mjs")) && /I\.tierEffectChips\(rowText\)\]/.test(src("module/actions.mjs")));
+check("they land with its damage, and the Critical row's", /\.tierEffectChips\(xt\), \.\.\.critRow\.conds\]/.test(src("module/actions.mjs")) && /I\.tierEffectChips\(rowText\)\]/.test(src("module/actions.mjs")));
 check("a clicked who:targets chip takes its card's targets", /cfg\.who === "targets" && !ctx\.targets\?\.length/.test(src("module/inline.mjs")));
 
 console.log(fails ? `${fails} failed` : "all ok");
