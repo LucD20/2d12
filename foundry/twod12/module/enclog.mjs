@@ -146,6 +146,7 @@ export function lineText(e, nm = r => r?.name ?? "?", an = n => n) {
       const igNote = d.ig === "all" ? " (ignored all Guard)" : Number(d.ig) > 0 ? ` (ignored ${d.ig} Guard)` : "";   // v0.0.859
       return `${tgt} takes ${d.text}${red}${d.ally ? " (ally)" : ""}${extraNote}${exNote}${igNote}`;
     }
+    case "swap": return `${nm(e.who)} swaps initiative with ${nm(d.with)}${d.ap ? ` (${d.ap}A)` : ""}${d.slot ? `, now number ${d.slot}` : ""}`;   // v0.1.10
     case "heal": return `${nm(d.target ?? e.who)} heals ${d.n}${d.rp ? ` (${d.rp} RP)` : ""}`;
     case "cond": return d.end ? `${nm(e.who)}: ${cleanEffectName(d.name)} ends` : d.zone ? `${nm(e.who)} is in ${cleanEffectName(d.name)} (a Zone)` : `${nm(e.who)}: ${cleanEffectName(d.name)}`;
     case "state": return d.line ? `${nm(e.who)}, ${d.state}: ${d.cardLine}` : `${nm(e.who)} becomes ${d.state}${d.by ? ` (${d.by})` : ""}${d.cardLine ? ` · ${d.cardLine}` : ""}`;   // v0.0.582: a card's line
@@ -181,10 +182,10 @@ export function turnText(turn, nm, an, { details = false } = {}) {
     if (e.k === "turn") continue;
     if (["heal", "down", "up", "note", "save"].includes(e.k) || (details && ["dmg", "cond", "state"].includes(e.k))) { tail.push(lineText(e, nm, an)); continue; }
     if (e.k === "rx") { if (details || e.d?.outcome === "used") tail.push(lineText(e, nm, an)); continue; }
-    if (!["act", "move", "push"].includes(e.k)) continue;
+    if (!["act", "move", "push", "swap"].includes(e.k)) continue;
     const mine = !e.who?.id || e.who.id === ownId;
     let txt = lineText(e, nm, an);
-    if (!mine) txt = `${nm(e.who)} ${txt}`;
+    if (!mine && e.k !== "swap") txt = `${nm(e.who)} ${txt}`;
     const last = parts[parts.length - 1];
     if (e.k === "move" && last && last.k === "move" && last.mode === e.d.mode && last.mine === mine && !e.txt && (last.setup ?? "") === (e.d.setup ?? "")) { last.n += wholeSquares(e.d.n); last.ap = (last.ap ?? 0) + (Number(e.d.ap) || 0); if (e.d.to) last.to = e.d.to; last.txt = `${mine ? "" : `${nm(e.who)} `}${e.d.mode} ${last.n}${last.ap > 1 ? ` (${last.ap}A)` : ""}${fromTo({ from: last.from, to: last.to })}`; continue; }
     if (e.k === "move" && e.d.mode === "Charge" && last?.k === "act" && last.name === "Charge" && last.mine === mine) { last.txt = `${last.txt.replace(/Charge( 2A)?$/, "Charge")} ${e.d.n}${e.d.vs ? ` vs ${e.d.vs}` : ""}`; last.k = "charge"; continue; }
@@ -665,6 +666,9 @@ export function logAction(actor, item, { ap = 0, targets = [], save = "", free =
 export const logMove = (actor, mode, n, setup = "", vs = "", ap = 0, at = null) => { if (!(n > 0)) return ""; const id = newId(); logLine("move", refOf(actor), { mode, n: wholeSquares(n), ...(setup ? { setup } : {}), ...(vs ? { vs } : {}), ...(ap > 0 ? { ap } : {}), ...(at?.from ? { from: at.from } : {}), ...(at?.to ? { to: at.to } : {}) }, id); return id; };   // v0.0.712: at, its squares   // v0.0.617: vs, the Charge's enemy
 /** v0.0.601: a distance the log writes, in whole squares (a piece measured with a fraction is still at least 1 square). Pure. */
 export const wholeSquares = n => (Number(n) > 0 ? Math.max(1, Math.round(Number(n))) : 0);
+/** v0.1.10 (Lucas: "You should add swap on the log"): an initiative Swap: a's place to b, for ap. It opens b's turn (a's own turn comes later: one block a round for each creature).
+ *  slot: where a acts now, from 1; t: the place in the order that b takes. */
+export const logSwap = (a, b, { ap = 1, slot = 0, t = 0 } = {}) => { const to = refOf(b); return logLine("swap", refOf(a), { with: to, ap, ...(slot ? { slot } : {}) }, null, { t, own: { id: to.id, name: to.name } }); };
 export const logPush = (origin, target, mode, n, note = "", at = null) => logLine("push", refOf(origin), { target: refOf(target), mode, n, note, ...(at?.from ? { from: at.from } : {}), ...(at?.to ? { to: at.to } : {}) });   // v0.0.712: at, its squares
 /** v0.0.712: the "turn" that holds a round's positions, before the round's first turn. */
 export const ROUND_TURN = { t: -1, own: { id: "round", name: "Start of the round" } };
@@ -1044,7 +1048,7 @@ export function registerEncLogHooks() {
 
 /* ------------------------------------------------------------------ the STYLE-3 window */
 const { ApplicationV2 } = foundry.applications?.api ?? {};
-const ICON = { save: "fa-shield-halved", act: "fa-dice", move: "fa-shoe-prints", push: "fa-hand", dmg: "fa-heart-crack", heal: "fa-heart-pulse", cond: "fa-triangle-exclamation", state: "fa-bolt", rx: "fa-shield", turn: "fa-flag-checkered", down: "fa-skull", up: "fa-person-rays", note: "fa-note-sticky", pos: "fa-location-dot" };
+const ICON = { save: "fa-shield-halved", act: "fa-dice", swap: "fa-right-left", move: "fa-shoe-prints", push: "fa-hand", dmg: "fa-heart-crack", heal: "fa-heart-pulse", cond: "fa-triangle-exclamation", state: "fa-bolt", rx: "fa-shield", turn: "fa-flag-checkered", down: "fa-skull", up: "fa-person-rays", note: "fa-note-sticky", pos: "fa-location-dot" };
 
 export class EncounterLog extends (ApplicationV2 ?? class {}) {
   static DEFAULT_OPTIONS = { id: "twod12-encounter-log", window: { title: "Encounter Log", icon: "fa-solid fa-book-open", resizable: true }, position: { width: 860, height: 680 }, classes: ["twod12", "enclog-app"] };
@@ -1227,7 +1231,7 @@ export class EncounterLog extends (ApplicationV2 ?? class {}) {
         const turnMeta = turn.items.find(x => x.k === "turn")?.d;
         const apChip = turnMeta ? `<span class="el-apchip">AP ${turnMeta.apSpent}/${turnMeta.apMax}${turnMeta.apKept ? ` · kept ${turnMeta.apKept}` : ""}</span>` : "";
         const lines = items.map(e => {
-          const who = e.who?.id && e.who.id !== turn.own?.id && !["dmg", "heal", "cond", "down", "up", "note", "state", "rx"].includes(e.k) ? `<b>${nm(e.who)}</b> ` : "";
+          const who = e.who?.id && e.who.id !== turn.own?.id && !["dmg", "heal", "cond", "down", "up", "note", "state", "rx", "swap"].includes(e.k) ? `<b>${nm(e.who)}</b> ` : "";
           const rollSub = this.show.rollMath && e.k === "act" && e.d?.roll?.dice?.length
             ? `<div class="el-sub">[${e.d.roll.dice.join(", ")}] ${e.d.roll.mod >= 0 ? `+${e.d.roll.mod}` : e.d.roll.mod}${e.d.roll.netBB ? ` · ${esc(e.d.roll.netBB)}` : ""} = <b>${e.d.roll.total}</b> vs ${e.d.roll.dc}${e.d.roll.def ? ` ${esc(e.d.roll.def)}` : ""}${e.d.roll.critDie ? ` · <b class="gold">Crit ${esc(e.d.roll.critDie)} ${esc(e.d.roll.critType ?? "")}</b>` : ""}</div>`
             : "";

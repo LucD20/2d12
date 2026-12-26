@@ -77,6 +77,10 @@ Third, the same day: 45.8% (Hard), 3 rounds, nobody Down, 2 Rally Points; the en
 
 Lucas: "This fight is extremely on Kaela side since its lots of enemies and she has a strong AoE." Her first turn, third in the order, killed 3 goblins that never acted: Blood Bloom removed 8 ticks and dealt 8 to the orc. Her second Bloom removed 1 tick and hit Tobin for 7. In all, Bloom removed 9 of the 24 ticks for 4 AP; the party's Strikes removed 15 for 7. If a turn without an Area kills one goblin, hers was worth two more: the count with 6 goblins is 42, so a guess of 32, not 43. One fight; no change from it alone.
 
+**Played again the same day, on v0.1.7:** 43.6% (Normal), 3 rounds, nobody Down, 2 Rally Points (28 healed). The guess was 43, the range 26 to 59. The two plays average 39. Kaela went third again, this time by a Swap.
+
+Two things made the party weaker: Stoke's 2d8! was not added to her Blood Bloom (Foundry left it by hand; fixed in v0.1.10), and her round 3 turn was skipped by accident. One roll made it look worse: a Critical Jeer from a Goblin Shriek dealt her 32 Resolve (both of its dice exploded), 18% of the party's 179 Health. No number changes from it.
+
 - **Fight 1 against fight 4:** the same enemies on the same map. The second party's last three fights took less than the lowest count. If fight 4 is again far under fight 1, the party is a likelier reason than its enemies.
 - **Fight 2:** is an Elite worth two Standards? It should cost about as much as fight 1.
 - **Fight 3:** the new Minion rule. Under the old one the score was 29. Kaela's Areas may bring it down; the count has none.

@@ -117,10 +117,10 @@ on the card shows it; editable on the item). Not checked in Foundry itself: Luca
 | Card | Rating | What is by hand |
 |---|---|---|
 | Fireblood (Feature; v0.0.612: its stacks are the Effect "Fireblood N", Gold, given and raised by the Feature's two rules) | Gold | |
-| Stoke | Silver | its dice on a Save spell (Blood Bloom) or one with no Tiers (Burning Ground): add them to one creature by hand (the chat line gives the number) |
+| Stoke | Silver | its dice on a spell with no Tiers (Burning Ground): add them to one creature by hand (the chat line gives the number) |
 | Unburnt (Feature; v0.0.612: an Immunity to Fire limited to her own [Fire, Spell] Actions) | Gold | (a [Fire, Spell] Action of hers that dealt another damage type would not be spared: none is written) |
 | Heartfire | Gold | its Overcast (not usable at rank 1) |
-| Blood Bloom | Silver | Stoke's dice on it; its Overcast (not usable at rank 1) |
+| Blood Bloom | Silver | its Overcast (not usable at rank 1) |
 | Fire Bolt | Gold | its Overcast (not usable at rank 1) |
 | Burning Ground | Gold | its Overcast, Safe included (not usable at rank 1); v0.0.613: its 3 AP Version (a 2 Burst, Difficult Terrain while it burns) runs by itself |
 | Cinder Stride | Silver | v0.0.613: the Trail's Hazardous Terrain and Cinder Mantle run by themselves; its Overcast (Echo, Safe; not usable at rank 1) by hand |

@@ -1662,6 +1662,27 @@ export async function ccSaveOnCard(msg, cfg, targets, { model, point = null, cha
   const { content, m, st } = await ccSaveParts(cfg, targets, { model, point, chain });
   await msg.update({ content, "flags.twod12.cc": m, "flags.twod12.saveCard": st });
 }
+/**
+ * v0.1.10 (Lucas: "stoke didnt seem to work on blood boom"; book, Stoke: "one of its targets of your choice (chosen before any roll or Save)"): the
+ * stacks released into a Save Action (cfg.release: { n, source }, blood.mjs): the creature that takes them, chosen on the map bar before the Saves
+ * (one creature: that one). The dice are rolled with its damage (saveDamage). { n, source, for } or null.
+ */
+async function chooseRelease(cfg, rows) {
+  const n = Math.trunc(Number(cfg.release?.n)) || 0, list = (rows ?? []).filter(r => r?.uuid);
+  if (!(n > 0) || !list.length) return null;
+  const source = cfg.release.source || "Release", by = cfg.actorUuid ? fromUuidSync(cfg.actorUuid) : null, tokOf = u => { try { const d = fromUuidSync(u); return d?.object ?? d?.getActiveTokens?.()[0] ?? null; } catch (e) { return null; } };
+  let got = list[0];
+  if (list.length > 1 && typeof document !== "undefined") {
+    try {
+      const { pickBar } = await import("./pickbar.mjs");
+      const pick = await pickBar({ icon: "fa-fire", cancel: false, text: `<b>${esc(source)}</b>: which creature takes ${n}d8! more from ${esc(cfg.source || "the Action")}? Choose before the Saves.`,
+        options: list.map((t, k) => { const tk = tokOf(t.uuid); return { id: String(k), label: t.name ?? tk?.name ?? "?", token: tk ?? undefined, img: tokenPic(tk) }; }) });
+      got = list[Number(pick ?? 0)] ?? got;
+    } catch (e) { console.warn("twod12 | the release's creature", e); }
+  }
+  try { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: by?.actor ?? by }), content: sysLine("fa-fire", `<b>${esc(source)}</b>: <b>${esc(got.name)}</b> takes ${n}d8! more (chosen before the Saves).`) }); } catch (e) { /* no chat */ }
+  return { n, source, for: got.uuid };
+}
 /** v0.0.748: the Save card's content, model and state (ccSaveOnCard writes them on an Action's card, postSaveFor on a card of its own). */
 async function ccSaveParts(cfg, targets, { model, point = null, chain = null }) {
   targets = [].concat(targets);   // v0.0.286: one creature or several, a row each
@@ -1669,6 +1690,8 @@ async function ccSaveParts(cfg, targets, { model, point = null, chain = null }) 
   for (const t of targets) { const doc = await fromUuid(t.uuid).catch(() => null), mods = saveRowMods(doc, point, ex, saveUse(cfg)); rows.push({ uuid: t.uuid, name: t.name, result: null, boon: mods.boon, bane: mods.bane, favored: mods.favored, doomed: mods.doomed, why: mods.why.join(", "), mods: mods.mods }); }
   // v0.0.748: the area's center and the creatures that give no Cover are kept, so each Save reads its row again when it is rolled (liveRow)
   const st = { cfg, color: "", cc: true, rows, point: point ? { x: point.x, y: point.y } : null, ex, tierDmg: await prerollTiers(cfg, rows, { roll: false }), ...(chain ? { chain } : {}) };   // v0.0.426: a damage-free Save Action's use-time chain (retargetSave)
+  const rel = await chooseRelease(cfg, rows);
+  if (rel) st.release = rel;
   const m = { ...model, kind: "save", saveName: `${TWOD12.attributes[cfg.attr] ?? cfg.attr} Save`, dc: cfg.dc, tiers: await saveTierOutcomes(cfg), creatures: rows.map(r => ({ uuid: r.uuid, name: r.name, result: null, damageDone: false, hasDamage: false })) };
   m.tline = { ...m.tline, names: rows.map(r => r.name), retargetKind: "retargetSave" };
   return { content: CC.cardContent(m), m, st };
@@ -1747,6 +1770,16 @@ export async function saveDamage(msg) {
     }
     }
   }
+  // v0.1.10 (book, Stoke): the released stacks' dice, on the Tier of the creature chosen before the Saves; its own group, so the others don't take them
+  if (st.release && !st.releaseDone) {
+    const k = ready.findIndex(x => x.r.uuid === st.release.for), g0 = k >= 0 ? groups[gOf[k]] : null;
+    if (g0?.comps?.length) {
+      const { comps, rolls } = await rollParts([{ formula: `${st.release.n}d8!`, pool: "B", sub: g0.comps.find(c => c.sub)?.sub ?? "" }], cfg.nonlethal);
+      dmgRolls.push(...rolls);
+      groups.push({ ...g0, comps: [...g0.comps, ...comps] }); gOf[k] = groups.length - 1;
+      st.releaseDone = true;
+    }
+  }
   // v0.0.463 (Lucas, checklist v0.0.462, consecrated: "it shows both 1d6 and 1d8, but apply only applies the 1d8"): a Tier's group left with no
   // creature (its only one took its own d8 roll above) is not shown
   { const used = [...new Set(gOf)].sort((x, y) => x - y), map = new Map(used.map((g, n) => [g, n])); if (used.length < groups.length) { const kept = used.map(g => groups[g]); groups.length = 0; groups.push(...kept); for (let j = 0; j < gOf.length; j++) gOf[j] = map.get(gOf[j]); } }
@@ -1756,6 +1789,7 @@ export async function saveDamage(msg) {
   const liveMsg = globalThis.game?.messages?.get?.(msg.id) ?? msg;
   const stNow = foundry.utils.deepClone(liveMsg.getFlag("twod12", "saveCard")) ?? st;
   if (st.empDone) stNow.empDone = true;
+  if (st.releaseDone) stNow.releaseDone = true;
   stNow.tierDmg = { ...(stNow.tierDmg ?? {}), ...rolledNow, ...(st.tierDmg?.emp ? { emp: st.tierDmg.emp } : {}) };   // v0.0.756: kept for the Tier's next creature
   for (const { i } of ready) if (stNow.rows?.[i]) stNow.rows[i].damageDone = true;
   await writeSaveCard(liveMsg, stNow);
