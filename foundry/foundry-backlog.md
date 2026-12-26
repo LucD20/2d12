@@ -6,6 +6,7 @@ Current version: **v0.1.10**. Tests: `node tools/tests/run.mjs` (698 tests; test
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+<<<<<<< HEAD
 ## FOUND IN FIGHT 3'S LOG (2026-12-26, v0.1.7)
 
 - [x] **(v0.1.11)** **The notes after fight 3's second play.** A drag whose straight line passes exactly between two squares takes the cheaper one (the Orc Warrior's N8 to J7 went over a pew: 6 squares, not 5). The initiative Swap is a line of the Encounter Log. Stoke's dice on a Save spell: the creature is chosen before the Saves, and its damage has them. Tests: n1024-tied-line, n1025-swap-line, n1026-stoke-save. Charge was already Melee only, on the card, in the Glossary and in Foundry.
@@ -63,6 +64,11 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
   - [x] **(v0.1.7)** **1. "Hears nothing":** the `senses` rule type has `sight` and nothing for hearing. Add `hearing: "cantHear"` to it; `senses.mjs hearingRange` reads it as 0. A Deafened creature then finds unseen creatures Unsensed, gets no sound ripple, and Heckle isn't offered against it. By hand until then: Hearing 0 in its Senses window does the same.
   - [x] **(v0.1.7: `traitreach.mjs`)** **2. The traits refuse a target:** nothing refuses a target by an Action's trait. Add one check beside the refusal of an Unsensed target (`actions.mjs`): [Auditory] asks `hears`, [Visual] asks sight, for each target, Areas too. It needs 1 for Deafened.
   - [x] **(v0.1.7)** **3. Choosing [Visual] or [Auditory] at use** (Demoralize, Point Out): a card's "gains one of these traits" asked before the roll, then Point Out drops the allies who can't see or hear the user (`hide.mjs pointOut`). It needs 2.
+=======
+## A SMALLER INITIATIVE WINDOW (Lucas, 2026-12-26: "useful but too big, and for new players might be confusing"; mockup only)
+
+- [ ] **Three designs mocked, waiting for Lucas** (`foundry/mockups/init-window/`, decisions I1 to I8 in its README): A short list (the pick), B portraits, C guided. All three: a hover shows the creature on the map and the reverse; Build Squad by clicking tokens; a simpler players' window. Drawn by Opus 5.6, as he asked. What the build needs: the README's last section.
+>>>>>>> f427c295 (Mockup: three smaller Initiative windows, with the map highlight and Build Squad)
 
 ## THE ORDER GLANCE, THE CONDITION STRIP, WHEN A REACTION IS OFFERED (Lucas's picks, 2026-12-25; `pack-weapon-windows`; not tried in Foundry)
 
