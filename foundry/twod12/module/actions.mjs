@@ -6,7 +6,7 @@ import { stretchCount, withStretches } from "./magic.mjs";
 import { plainEnrichers } from "./sheetmodel.mjs";
 import { climbDoom } from "./move.mjs";
 import { setQuarry, markWords, markedWord, clearMarkNudge } from "./mark.mjs";
-import { ignoredBy, coverLoweredOn, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet } from "./automation.mjs";
+import { ignoredBy, coverLoweredOn, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet, momentRules, onceOk, stampOnce } from "./automation.mjs";
 import { splitModes, splitView, SPLIT_LABEL, artModes, modeView, noAreaView, changedView, distanceNums, viaView } from "./split.mjs";
 import { ruledDice, isProfaneFor, isJudgedBy } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
 import { rollAgainstW } from "./fxrules.mjs";   // v0.0.939
@@ -30,7 +30,7 @@ import { buildRollAnim, buildSharedRollAnim } from "./rollanim.mjs";
 import { fxTipHtml, hoverOf, tipAttrs, unset, deleteEffects } from "./util.mjs";   // v0.0.253: the effects' hover cards
 import { effectWhat, itemEnds } from "./rulequery.mjs";
 import { cardVars, cardHead, flavorHtml, apIcon, traitChevrons, categoryText, highlightText, metaRowHtml, effectiveFrequency, distanceText, distanceNote, areaText, cardColorFor, vsText, targetsRowHtml, targetEntries, requirementProblem, requirementTargetCondition, doomStatus } from "./config.mjs";
-import { collectBonuses, collectLessDamage, lowerDamage, expireOnUse, endArmed, countedBoons, splitOnce, withChosen } from "./bonus.mjs";
+import { collectBonuses, collectLessDamage, useTheirs, extraChoices, lowerDamage, expireOnUse, endArmed, countedBoons, splitOnce, withChosen } from "./bonus.mjs";
 import { notesFor, useOnceModifiers, resolveModifiers, saveUserSide, applyEffects, originInfo, echoRounds, damageSteps, modifierList } from "./effects.mjs";
 import { spendAP, combatantOf, getAP } from "./combat.mjs";
 import { computeDC } from "./defense.mjs";
@@ -41,16 +41,13 @@ import { bloodOnUse, bloodSpend, bloodPreview, bloodStacks, releaseDice, heatDic
 /**
  * Pure (v0.0.703): the `atMoment` rules of the target that raise the Escalation at this roll, not yet used this combat. v0.0.771 (stage 7b): the
  * moment actionRoll, each rule's `when` over the roll's facts (Swing and a Miss: an enemy's [Strike] gets a Tier 1 against it). roll: { user (the
- * Action's user), side (the user seen from the target: "ally" | "enemy" | null), traits, tier }.
+ * Action's user), side, distance (the user seen from the target: states.mjs seenBy), tier, crit, use (the Action: rulequery.mjs useFactsOf's) }.
  */
-export function enemyStrikeMissHooks(targetActor, combatId = "", roll = {}) {
+export function escalationAtRoll(targetActor, combat, { user = null, side = null, distance = null, tier = 0, crit, use = {} } = {}) {
   if (!targetActor) return [];
   const used = targetActor.getFlag?.("twod12", "onceUsed") ?? {};
-  const mf = momentFacts("actionRoll", { self: targetActor, user: roll.user ? { actor: roll.user, side: roll.side ?? null } : null, targets: [{ actor: targetActor, tier: Number(roll.tier) || null }], action: { traits: [...(roll.traits ?? [])], name: roll.name ?? "" } });
-  return rulesOfType(targetActor, "atMoment")
-    .filter(x => x.rule?.moment === "actionRoll" && x.rule?.does === "raisesEscalation" && triggerTest(x.rule.when ?? [], mf).answer === "holds")
-    .map(x => ({ ...x, key: `missEsc:${x.effect?.id ?? x.rule?.id ?? "hook"}` }))
-    .filter(x => !(x.rule.oncePer === "encounter" && combatId && used[x.key] === combatId));
+  const mf = momentFacts("actionRoll", { self: targetActor, user: user ? { actor: user, side, distance } : null, targets: [{ actor: targetActor, tier: Number(tier) || null, crit }], action: use, weapon: use.weapon });
+  return momentRules(targetActor, "actionRoll", "raisesEscalation", mf).map(x => ({ ...x, key: `missEsc:${x.effect?.id ?? x.rule?.id ?? "hook"}` })).filter(x => onceOk(x.rule, used, x.key, combat));
 }
 import { weaponDiceFormula, weaponDieOnlyFormula, bookRoll, diceOfRoll, empoweredNow, markEmpoweredUsed, empoweredComponent, chooseEmpowered } from "./explode.mjs";   // v0.0.407: exploding dice, the Empowered die; core rework batch 3: [D]
 import { areaWords } from "./linearea.mjs";
@@ -59,7 +56,7 @@ import { setupFor } from "./setup.mjs";
 import { coverBetween, coverWhy } from "./cover.mjs";
 import { whoKnows } from "./spellknow.mjs";   // v0.0.979: who knows the spell (the GM's fold on its card)
 import { reactionsOffWhy, useBlockedWhy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered
-import { hasCore, rulesOfType, shortName, useFacts, ruleHolds, momentFacts, triggerTest, itemIdMarks } from "./rulequery.mjs";
+import { hasCore, rulesOfType, shortName, useFacts, ruleHolds, momentFacts, itemIdMarks, weaponMarks } from "./rulequery.mjs";
 import { consumeGrant, attachGrantCard, withGrantLine } from "./freeuse.mjs";
 import { zoneOf } from "./zone.mjs";   // v0.0.261 (Consecrated Ground): the zone a Version's effects describe goes on the placed area
 import { updateOdds, applyTalentMods, tierLines, liveAvg } from "./preview.mjs";
@@ -946,7 +943,7 @@ export async function useAction(actor, item, opts = {}) {
   if (useTraits.has("strike") && it.traits.has("weapon") && previewWeapon && !it.noOffhandBane) {
     try { const hb = handBanes(actor.itemTypes?.weapon ?? [], previewWeapon, isFists(previewWeapon)); if (hb.banes) handMods.push({ id: "syn:hand", name: hb.banes === 3 ? "Strung, the other hand full" : hb.banes === 2 ? "Off hand" : hb.why.startsWith("Fists") ? "Fists, off hand" : "Off hand (Light)", boons: 0, banes: hb.banes, match: true, predicate: hb.why }); } catch (e) { console.warn("twod12 | hands", e); }
   }
-  const rollUseOf = (w, tr) => new Set([...tr, ...itemIdMarks(item), ...(it.traits.has("weapon") && hasProp(w, "twohanded") ? ["__twohanded"] : []), ...(it.traits.has("weapon") && hasProp(w, "light") ? ["__light"] : []), ...(it.traits.has("weapon") && w?.id ? [`__weapon:${w.id}`] : []), ...(rollsAtOthers && src.kind ? ["__attack"] : [])]);
+  const rollUseOf = (w, tr) => new Set([...tr, ...itemIdMarks(item), ...(it.traits.has("weapon") ? weaponMarks(w) : []), ...(rollsAtOthers && src.kind ? ["__attack"] : [])]);
   const rollUse = rollUseOf(previewWeapon, useTraits);
   const rollSetOf = (w, tr) => rollTraits(rollUseOf(w, tr), src, actionSlugOf(item)), rollSet = rollSetOf(previewWeapon, useTraits);   // v0.1.FX (R10): what a rule about this roll reads (its marks: the name, the Path, the weapon)
   // A ranged weapon: the distance to the target decides the banes (far range 1, maximum range 2).
@@ -1160,8 +1157,13 @@ export async function useAction(actor, item, opts = {}) {
   const doomReason = doomStatus(actor) || (seen === "hidden" ? "Target is Hidden" : seen === "unsensed" ? "Target is Unsensed" : "");
   // Empowered and Enfeebled: what gives them, and the one value that counts (the highest of each; the Enfeebled value is taken from the Empowered one).
   const newAction = !(opts.grant || opts.free);   // v0.0.951: endArmed ends the last Action's Effects once this use is paid: the window leaves them out
-  const steps = damageSteps(actor, rollTraits(rollUse, src, actionSlugOf(item)), rollsAtOthers ? (aimed[0]?.actor ?? null) : null, { newAction });   // v0.0.186: the target, for "only against my marked target"
-  if (opts.empowered) steps.empowered.push({ name: opts.label ?? "this Action", n: stepOf(opts.empowered) });
+  const rolledNow = () => (rollsAtOthers ? aimed.map(t => t.actor).filter(Boolean) : []);   // v0.1.FX (C13): for a rule that asks who the Action targets (action:targets)
+  const stepsAt = ap => {   // v0.0.186: the target, for "only against my marked target"; v0.1.FX: the AP, for "Actions of 2 AP or more"
+    const x = damageSteps(actor, rollTraits(rollUse, src, actionSlugOf(item)), rollsAtOthers ? (aimed[0]?.actor ?? null) : null, { newAction, targets: rolledNow(), ap });
+    if (opts.empowered) x.empowered.push({ name: opts.label ?? "this Action", n: stepOf(opts.empowered) });
+    return x;
+  };
+  let steps = stepsAt(versions.length === 1 ? versions[0].ap : null);
   const stepSources = [...steps.empowered.map(x => `${x.name}: Empowered ${x.n}`), ...steps.enfeebled.map(x => `${x.name}: Enfeebled ${x.n}`)];
   // What will add to this roll's damage or trigger when it lands, shown in the dialog so the player knows: effects with bonus damage ("Divine Surge: +1d8 Holy") and abilities that trigger ("Profane Judgment").
   // core rework batch 3: class lines on Basic Attack (Sworn Blade, Steady Draw)
@@ -1172,12 +1174,17 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.686 (the audit, A4): the target's state each rule asks (its gate's target state: Low Blow's "Bloodied or Strained before"), not a fixed one
   const againState = new Map(basicLineHooks.filter(h => h.rule.secondUseOf).map(h => [String(h.rule.secondUseOf).toLowerCase(), lineState(h.rule)]));
   const againFor = ta => (againNames.size && ta ? (once, name) => againAllowed({ againNames, name, targetUuid: ta.uuid, targetHurt: stateMet(againState.get(String(name ?? "").toLowerCase()), ta.system ?? {}), firstTargets: onceTargets(actor, once), secondUsed: onceBlocked(actor, `${once}#2`) }) : null);
-  const dlgTraits = rollTraits(rollUse, src, actionSlugOf(item)), bonusSeen = new Map();
-  for (const t of [1, 2, 3]) for (const b of collectBonuses(actor, dlgTraits, t, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, mod: src.mod, newAction, again: againFor(rollsAtOthers ? aimed[0]?.actor : null) })) { const bk = `${b.effect}|${b.dmgKey ?? b.dmg}|${b.sub}|${b.text}`; if (!bonusSeen.has(bk)) bonusSeen.set(bk, { b, tiers: [] }); bonusSeen.get(bk).tiers.push(t); }
+  const dlgTraits = rollTraits(rollUse, src, actionSlugOf(item));
+  // the extra damage a Version of this AP may deal: { key: { b, tiers } }
+  const bonusSeenAt = ap => {
+    const seenB = new Map();
+    for (const t of [1, 2, 3]) for (const b of collectBonuses(actor, dlgTraits, t, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, targets: rolledNow(), mod: src.mod, newAction, ap, again: againFor(rollsAtOthers ? aimed[0]?.actor : null) })) { const bk = `${b.effect}|${b.dmgKey ?? b.dmg}|${b.sub}|${b.text}`; if (!seenB.has(bk)) seenB.set(bk, { b, tiers: [] }); seenB.get(bk).tiers.push(t); }
+    return seenB;
+  };
   const dmgSubs = new Set();
   for (const v of versions) for (const tk of ["t1", "t2", "t3"]) for (const inst of v[tk] ?? []) { if ((inst.useW || inst.useD) && previewWeapon?.system?.subtype) dmgSubs.add(previewWeapon.system.subtype); if (inst.subtype) dmgSubs.add(inst.subtype); }
-  for (const { b } of bonusSeen.values()) if (b.sub && b.sub !== "W") dmgSubs.add(b.sub);
-  const bonusChips = [...bonusSeen.entries()].filter(([, { b }]) => !b.once).map(   // v0.0.710: a once-a-round extra is chosen after the roll, on the card
+  for (const v of versions) for (const { b } of bonusSeenAt(v.ap).values()) if (b.sub && b.sub !== "W") dmgSubs.add(b.sub);
+  const bonusChipsAt = ap => [...bonusSeenAt(ap).entries()].filter(([, { b }]) => !b.once).map(   // v0.0.710: a once-a-round extra is chosen after the roll, on the card
     ([key, { b, tiers }]) => ({ key, text: `${b.effect}: ${b.dmg ? `+${b.dmg}${b.sub ? ` ${TWOD12.subtypes[b.sub === "W" ? previewWeapon?.system?.subtype ?? "" : b.sub] ?? ""}` : ""}` : b.text}${tiers.length < 3 ? ` (Tier ${tiers.join(", ")})` : ""}`, why: `${b.hover || "This effect adds to the damage of this roll."} Untick it to leave it out (its effect isn't used up).`, once: !!b.once }));   // v0.0.679: a once-a-round one starts unticked
   const aimedStrained = aimed.some(t => t.actor?.system?.strained);
   // playtest 24 (heartfire-heat): the stacks' heat dice this Action will take (blood.mjs bloodOnUse runs after the card), for the Tier lines
@@ -1194,7 +1201,7 @@ export async function useAction(actor, item, opts = {}) {
     }
   }
   const extraNotices = [...setupNotices,
-    ...triggerNotices(actor, multi ? perT.map(p => p.actor) : rollsAtOthers && targetToken?.actor ? [targetToken.actor] : [], dmgSubs),
+    ...triggerNotices(actor, multi ? perT.map(p => p.actor) : rollsAtOthers && targetToken?.actor ? [targetToken.actor] : [], dmgSubs, dlgTraits),
     ...coverNotices
   ];
   // v0.0.196: a shortcut (the Evade key) uses a no-roll version at once, without the dialog.
@@ -1212,7 +1219,7 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.460: with no dialog to show them (a quick 0-cost use, the HUD's Skip roll dialog), the warnings are Foundry's notifications as before
   if ((!rdUse || (!!opts.skipDialog && !opts.restart)) && dlgWarns.length && !opts.restart) for (const w of dlgWarns) ui.notifications.warn(w);
   if (rdUse) {
-    const { rollDialogInput, modChips, markTheirs } = await import("./rollinput.mjs"), { askAction } = await import("./rollwindow.mjs"), { splitMods } = await import("./rolldlg.mjs");
+    const { rollDialogInput, modChips, markTheirs } = await import("./rollinput.mjs"), { askAction } = await import("./rollwindow.mjs"), { splitMods, showVersion } = await import("./rolldlg.mjs");
     const partsFor = async (v, pw = previewWeapon, thrown = !!wUse?.thrown) => {   // v0.0.444: pw, a weapon of the dual columns
       const fxNameOf = async k => Promise.all((v.fx?.[k] ?? []).map(async x => ({ name: (await fromUuid(x.uuid))?.name ?? "?" })));
       const fxn = { all: await fxNameOf("all"), t1: await fxNameOf("t1"), t2: await fxNameOf("t2"), t3: await fxNameOf("t3") };
@@ -1232,7 +1239,7 @@ export async function useAction(actor, item, opts = {}) {
     };
     const { effectiveSurge: preEffSurge } = await import("./hooks.mjs");
     const preSurge = preEffSurge(actor, item, versions[0], { basicKey: basicKey ?? "" }).cost;
-    const inp = await rollDialogInput({ actor, item, versions, src, useTraits, dlgTraits, previewWeapon, multi, perT, aimed, targetToken, rollsAtOthers, isSelf, areaSet, areaOutcome, extraMods, steps, newAction, bonusSeen, usesReload,
+    let inp = await rollDialogInput({ actor, item, versions, src, useTraits, dlgTraits, previewWeapon, multi, perT, aimed, targetToken, rollsAtOthers, isSelf, areaSet, areaOutcome, extraMods, forVersion: ap => ({ steps: stepsAt(ap), bonusSeen: bonusSeenAt(ap) }), newAction, usesReload,
       saveAct, setupPending: setupLater && hasSetupMove, notices: [...extraNotices], warns: dlgWarns, opts, dcInfo, seen, seenWhy, mine, unseenYou, outOfRange, talentMods: talentModsFor(actor, item), partsFor, surgeCost: preSurge });
     // v0.0.444 (group 2; Lucas: "it shows buttons for each weapon to use"): two held weapons fit: a column for each (its Distance, its Tiers, its
     // hand's Banes) and a Roll button for each; the dialog is the main hand's, the other's Roll runs the Action again with that weapon at once
@@ -1250,13 +1257,12 @@ export async function useAction(actor, item, opts = {}) {
     if (others.length) inp.against = { current: src.against ? againstKey(src.against) : "", list: others.map(d => ({ key: againstKey(d), label: rollAgainstW(d) })) };
     // v0.0.916 (Lucas: "Build C and 1"): each column's own Boons and Banes: what counts with some of the weapons and not with all of them sits under
     // its weapon and leaves the ledger (rolldlg.mjs dualHtml, splitMods); with several targets, a creature's own stay in its block
-    const splitColumns = cols => {
+    const splitColumns = (cols, ap) => {
       const tActors = !multi && rollsAtOthers && targetToken?.actor ? [targetToken.actor] : [];
-      const lists = cols.map(({ w, u }) => { const tr = useTraitsOf(w, u); return modChips([...modifierList(actor, rollTraits(rollUseOf(w, tr), src, actionSlugOf(item)), tActors, null, { withDropped: true, newAction }), ...fieldModsOf(w, u, tr)], inp.creatures, !!multi); });
+      const lists = cols.map(({ w, u }) => { const tr = useTraitsOf(w, u); return modChips([...modifierList(actor, rollTraits(rollUseOf(w, tr), src, actionSlugOf(item)), tActors, null, { withDropped: true, newAction, ap }), ...fieldModsOf(w, u, tr)], inp.creatures, !!multi); });
       if (saveAct) for (const l of lists) markTheirs(actor, l);
       const { apart, own } = splitMods(lists);
-      cols.forEach((c, i) => { c.col.mods = own[i]; });
-      return apart;
+      return { apart, mods: own };
     };
     // why a use can't reach the target, or ""
     const outOfUse = u => { const max = u.range ? rangeEnds(String(u.range)).max : 0; return Number.isFinite(wpnSquares) && rollsAtOthers && !isAreaAction && max && wpnSquares > max ? `${targetToken?.name ?? "the target"} out of range (${String(u.range).split("/").join(" / ")})` : ""; };
@@ -1280,7 +1286,11 @@ export async function useAction(actor, item, opts = {}) {
           cols.push({ id: w.id, name: w.name, hand: (HAND_LABEL[handOf(all, w.id)] ?? "").toLowerCase(), mode: u.mode, thrown: !!u.thrown, dist: u.range ? `${u.thrown ? "thrown " : ""}${u.range}` : "", ...(useOut ? { useOut } : {}), out, banes, tiers });
           uses.push({ w, u, col: cols.at(-1) });
         }
-        if (cols.length > 1) inp.dual = { current: previewWeapon?.id ?? cols[0].id, weapons: cols, apart: splitColumns(uses) };
+        if (cols.length > 1) {
+          inp.dual = { current: previewWeapon?.id ?? cols[0].id, weapons: cols };
+          for (const [ap, x] of Object.entries(inp.byVersion)) x.dual = splitColumns(uses, Number(ap));
+          inp = showVersion(inp, inp.ap);
+        }
       } catch (e) { console.warn("twod12 | the dual columns", e); }
     }
     // v0.0.986 (Lucas, 2026-12-25; book, Chapter 15, Thrown and Fists): one held weapon: its use in hand, thrown (a Thrown weapon that isn't Ranged),
@@ -1351,11 +1361,12 @@ export async function useAction(actor, item, opts = {}) {
     notices: [...(opts.grant ? [{ text: `Granted use: ${String(opts.grant.effect?.name ?? opts.label ?? "").replace(/\s*\(.*\)\s*$/, "")}, ${opts.grant.grant?.ap ? `${opts.grant.grant.ap} AP` : "free"}${opts.grant.grant?.boons ? `, ${opts.grant.grant.boons} Boon${opts.grant.grant.boons === 1 ? "" : "s"}` : ""}${opts.grant.grant?.banes ? `, ${opts.grant.grant.banes} Bane${opts.grant.grant.banes === 1 ? "" : "s"}` : ""} (${Math.max(0, (opts.grant.grant?.left ?? 1) - 1)} left after this)`, icon: "fa-gift", why: "A use another Action gave you: it doesn't count toward this Action's Frequency or the 3 Strikes of your turn. For a normal use, close this and Shift-click the use button." }] : []), ...extraNotices, ...(opts.splitMode ? [SPLIT_LABEL[opts.splitMode] ? { text: `Split: ${SPLIT_LABEL[opts.splitMode]}`, icon: "fa-code-branch", why: "A Split Action is used as an Action of the mode you chose (Weapon or Power)." } : { text: `Mode: ${opts.splitMode}`, icon: "fa-shapes", why: "An Art is used in the Mode you chose." }] : []), ...(wUse?.thrown && wUse.mode === "ranged" ? [{ text: `Thrown: Ranged, Range ${wUse.range.split("/").join(" / ")}`, icon: "fa-person-rifle", why: `${previewWeapon?.name} is thrown: a Ranged Action with its Thrown Range (the target is beyond its melee Range, or the Action is Ranged). It leaves your hand.` }] : [])],
     withDamage: true,
     withReload: usesReload,
-    bonusChips
+    bonusChips: bonusChipsAt(versions.length === 1 ? versions[0].ap : null)
   });
   const bonusKey = b => `${b.effect}|${b.dmgKey ?? b.dmg}|${b.sub}|${b.text}`;   // v0.0.678 (E3): a [Boons] damage keyed by its written dice
-  const bonusOff = new Set(bonusChips.map(c => c.key).filter(k => !(data?.bonusOn ?? []).includes(k)));
   if (!data) return;
+  steps = stepsAt(Number(data.ap));   // v0.1.FX: what the Version chosen gives
+  const bonusOff = new Set(bonusChipsAt(Number(data.ap)).map(c => c.key).filter(k => !(data.bonusOn ?? []).includes(k)));
   // v0.0.215: targets removed in the dialog are left out (and untargeted).
   if (multi && data.removed?.length) {
     const gone = new Set(data.removed);
@@ -1424,7 +1435,7 @@ export async function useAction(actor, item, opts = {}) {
       const by = (actor.token ?? actor.getActiveTokens?.()[0]?.document)?.uuid ?? actor.uuid;   // v0.0.987: what is held and whose, for the question of a vs:held Effect
       const heldTargets = heldToks.map(t => ({ uuid: t.document?.uuid ?? t.uuid, actorUuid: t.actor?.uuid ?? "", name: t.name, action: item.name, user: by }));
       const tActors = heldToks.map(t => t.actor).filter(Boolean), mtraits = rollTraits(rollUse, src, actionSlugOf(item));
-      const idsNow = () => new Set(modifierList(actor, mtraits, tActors).filter(m => m.match).map(m => String(m.id)));
+      const idsNow = () => new Set(modifierList(actor, mtraits, tActors, null, { ap: version.ap }).filter(m => m.match).map(m => String(m.id)));
       const before = idsNow();
       await M.useMoment(actor, item, { heldTargets, use: { version, traits: mtraits, ap: version.ap, paid: apCost, moved: movesUser(useTraits, version, basicKey), weapon: it.traits.has("weapon") ? previewWeapon : null } });   // v0.1.FX (C8): what this use is
       const gained = [...idsNow()].filter(id => !before.has(id) && !(data.fx ?? []).includes(id));
@@ -1550,8 +1561,9 @@ export async function useAction(actor, item, opts = {}) {
   // extraChoices); its use is spent when that button rolls the damage (rollDamage). It lands on any landed Tier (v0.0.678, S12a).
   const keepNow = list => splitOnce(list).now.filter(b => !bonusOff.has(bonusKey(b)));   // v0.0.187: and not unticked in the dialog
   const keepHeld = (list, t) => (t > 0 && !version.noTiers ? splitOnce(list).held : []);
-  if (mres) for (const r of mres) { const all = collectBonuses(actor, rt, r.chk.tier, { target: r.token?.actor ?? null, mod: src.mod, crit: !!r.chk.crit, weapon: it.traits.has("weapon") ? previewWeapon : null, boons: countedBoons(r.chk), again: againFor(r.token?.actor), keepUsed: true, version }); r.bonuses = keepNow(all); r.held = keepHeld(all, r.chk.tier); }   // v0.0.678 (E3): each target's own Boons
-  const allOne = !mres && tier && !version.noTiers ? collectBonuses(actor, rt, tier, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, mod: src.mod, crit: !!chk?.crit, weapon: it.traits.has("weapon") ? previewWeapon : null, boons: countedBoons(chk), again: againFor(rollsAtOthers ? aimed[0]?.actor : null), keepUsed: true, version }) : [];
+  const rolledAt = mres ? mres.map(r => r.token?.actor).filter(Boolean) : rolledNow();   // v0.1.FX (C13): what the roll is against
+  if (mres) for (const r of mres) { const all = collectBonuses(actor, rt, r.chk.tier, { target: r.token?.actor ?? null, mod: src.mod, crit: !!r.chk.crit, weapon: it.traits.has("weapon") ? previewWeapon : null, boons: countedBoons(r.chk), again: againFor(r.token?.actor), keepUsed: true, version, targets: rolledAt }); r.bonuses = keepNow(all); r.held = keepHeld(all, r.chk.tier); }   // v0.0.678 (E3): each target's own Boons
+  const allOne = !mres && tier && !version.noTiers ? collectBonuses(actor, rt, tier, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, mod: src.mod, crit: !!chk?.crit, weapon: it.traits.has("weapon") ? previewWeapon : null, boons: countedBoons(chk), again: againFor(rollsAtOthers ? aimed[0]?.actor : null), keepUsed: true, version, targets: rolledAt }) : [];
   const bonuses = mres ? [...new Map(mres.flatMap(r => r.bonuses).map(b => [`${b.effect}|${b.dmg}|${b.text}`, b])).values()] : keepNow(allOne);
   const held = mres ? [] : keepHeld(allOne, tier);
   // v0.0.678 (E8): each use keeps the creatures it was against (Low Blow's "a target that isn't the creature you used it on first")
@@ -1559,13 +1571,15 @@ export async function useAction(actor, item, opts = {}) {
     for (const [list, ta] of mres ? mres.map(r => [r.bonuses ?? [], r.token?.actor]) : [[bonuses, rollsAtOthers ? aimed[0]?.actor : null]]) for (const b of list) if (b.once && ta?.uuid) (vs[b.once] ??= []).push(ta.uuid);
     if (used.length && (chk || mres)) await markOnce(actor, used, vs); }
   // v0.0.323 (PACK EFFECT-SHEET, "Next one only"): the bonus damage and the Empowered / Enfeebled it used are spent
-  if (chk || mres) { const sp = [...bonuses.filter(b => b.spend).map(b => b.spend), ...[...steps.empowered, ...steps.enfeebled].filter(x => x.spend).map(x => x.spend)]; if (sp.length) { try { await markSpent(actor, sp); } catch (e) { console.warn("twod12 | spent", e); } } }
+  if (chk || mres) { const sp = [...bonuses.filter(b => b.spend && !b.against).map(b => b.spend), ...[...steps.empowered, ...steps.enfeebled].filter(x => x.spend).map(x => x.spend)]; if (sp.length) { try { await markSpent(actor, sp); } catch (e) { console.warn("twod12 | spent", e); } } }
+  // v0.1.FX (C14): and what each target's own rules added ("the next Roll against them: an extra 1d6"), on that target
+  if (chk || mres) { try { for (const [list, ta] of mres ? mres.map(r => [r.bonuses, r.token?.actor]) : [[bonuses, aimed[0]?.actor]]) await useTheirs(ta, list); } catch (e) { console.warn("twod12 | a target's bonus used", e); } }
   // The "once per round" Boons and Banes that were in the roll (Elusive on the target) are used too.
   if (chk || mres) { try { await useOnceModifiers(actor, rt, multi ? perT.map(p => p.actor) : rollsAtOthers && targetToken?.actor ? [targetToken.actor] : [], null, data.fx); } catch (e) { console.warn("twod12 | once per round", e); } }
   const targetObjs = multi ? perT.map(p => p.token) : (!rollsAtOthers ? (selfToken ? [selfToken] : []) : aimed);
   const targetActorUuids = targetObjs.map(t => t?.actor?.uuid ?? t?.document?.actor?.uuid ?? "").filter(Boolean);
   // An effect whose Bonus Damage was unticked stays (it wasn't used).
-  { const kept = new Set(); for (const t of [1, 2, 3]) for (const b of collectBonuses(actor, rt, t, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, mod: src.mod })) if (bonusOff.has(bonusKey(b))) kept.add(b.effectId);
+  { const kept = new Set(); for (const t of [1, 2, 3]) for (const b of collectBonuses(actor, rt, t, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, targets: rolledAt, mod: src.mod })) if (bonusOff.has(bonusKey(b))) kept.add(b.effectId);
     await expireOnUse(actor, rollTraits(rollUse, src, actionSlugOf(item)), kept, { rolled: !!(chk || mres), targetUuids: targetActorUuids, use: true }); }
   const targets = targetObjs.map(t => ({ uuid: t.document?.uuid ?? t.uuid, name: t.name, disposition: t.document?.disposition ?? t.disposition }));   // v0.0.250: the side, for the Apply buttons
   // v0.0.731 (Lucas on v0.0.729: "I dont think 'target: you' actions should have a target", "Tumble is always targeting the user instead of the
@@ -1789,8 +1803,9 @@ export async function useAction(actor, item, opts = {}) {
   let blood = null;
   try { blood = await bloodOnUse(actor, item, apCost); } catch (e) { console.warn("twod12 | blood stacks", e); }
   // v0.0.612 (Sorcerer S31; fxrules.mjs, a `moment` rule's trigger "afterAction"): "after you use a [Fire, Spell] Action of 2 AP or more, once a turn"
-  const movedUser = movesUser(useTraits, version, basicKey);   // v0.0.788: action:moved-user
-  try { await (await import("./automation.mjs")).applyAfterActionMoments(actor, item, apCost, { released: Number(blood?.release) > 0, traits: useTraits, moved: movedUser }); } catch (e) { console.warn("twod12 | after an Action", e); }
+  // v0.1.FX (C4, H10): all that is known of this use, for the rules that answer it (automation.mjs afterUseRules); moved (v0.0.788): action:moved-user
+  const used = { traits: rollTraits(rollUse, src, actionSlugOf(item)), ap: version.ap, weapon: isWeapon ? weapon ?? previewWeapon : null, reaction: asRx, released: Number(blood?.release) > 0, moved: movesUser(useTraits, version, basicKey) };
+  try { await (await import("./automation.mjs")).applyAfterActionMoments(actor, item, apCost, used); } catch (e) { console.warn("twod12 | after an Action", e); }
   const logId = foundry.utils?.randomID?.() ?? "";   // v0.0.597: the Encounter Log's line of this use (a retarget renames its targets)
   const animModLabel = String(src?.chip ?? "").replace(/\s*[+\u2212-]\s*\d+$/, "") || "Modifier";
   const rollAnim = mres
@@ -1857,25 +1872,21 @@ export async function useAction(actor, item, opts = {}) {
       }
     }
   });
-  // v0.0.703: canonical enemyStrikeMiss escalation hooks (e.g. Scoundrel's Swing and a Miss) when an enemy's [Strike] gets Tier 1
-  if (useTraits.has("strike") && game.combat?.started) {
+  // v0.0.703: a creature's own rules that raise its Escalation when an Action rolls against it (the Scoundrel's Swing and a Miss: an enemy's [Strike] gets
+  // a Tier 1). v0.1.FX (R16): any Action's roll, each target with its own Tier; only a [Strike]'s Tier 1 was asked
+  if (rollsAtOthers && !saveAct && !version.noTiers && (mres || chk) && game.combat?.started) {
     try {
-      const missUuids = mres ? mres.filter(r => r.chk?.tier === 1).map(r => r.uuid) : (tier === 1 ? targets.map(t => t.uuid) : []);
-      if (missUuids.length) {
-        const { raiseEscalation } = await import("./escalation.mjs");
-        for (const u of missUuids) {
-          const doc = await fromUuid(u).catch(() => null);
-          const tActor = doc?.documentName === "Actor" ? doc : doc?.actor;
-          if (!tActor || tActor.uuid === actor.uuid) continue;
-          const dT = Number((doc?.documentName === "Token" ? doc : tActor.getActiveTokens?.()[0]?.document)?.disposition ?? 0), dU = Number((actor.isToken ? actor.token : actor.getActiveTokens?.()[0]?.document)?.disposition ?? 0);
-          const hooks = enemyStrikeMissHooks(tActor, game.combat.id, { user: actor, side: dT && dU ? (dT === dU ? "ally" : dT * dU < 0 ? "enemy" : null) : null, traits: [...useTraits], tier: 1, name: actionSlugOf(item) });
-          for (const h of hooks) {
-            if (h.rule?.oncePer === "encounter") await tActor.setFlag("twod12", "onceUsed", { ...(tActor.getFlag("twod12", "onceUsed") ?? {}), [h.key]: game.combat.id });
-            await raiseEscalation(tActor, "hook", { combat: game.combat, label: `${tActor.name}: ${h.effect?.name ?? "Miss hook"}` });
-          }
+      const { raiseEscalation } = await import("./escalation.mjs"), { seenBy } = await import("./states.mjs");
+      for (const t of mres ? mres.map(r => ({ uuid: r.uuid, chk: r.chk })) : targets.map(t => ({ uuid: t.uuid, chk }))) {
+        const doc = await fromUuid(t.uuid).catch(() => null), tActor = doc?.documentName === "Actor" ? doc : doc?.actor;
+        if (!tActor || tActor.uuid === actor.uuid) continue;
+        for (const h of escalationAtRoll(tActor, game.combat, { user: actor, ...(seenBy(tActor, actor) ?? {}), tier: t.chk?.tier, crit: !!t.chk?.crit, use: { item, ...used } })) {
+          const kept = { ...(tActor.getFlag("twod12", "onceUsed") ?? {}) }; stampOnce(h.rule, kept, h.key, game.combat);
+          if (h.rule.oncePer && tActor.isOwner) await tActor.setFlag("twod12", "onceUsed", kept);   // another's: raiseEscalation counts it too (once an encounter)
+          await raiseEscalation(tActor, "hook", { combat: game.combat, label: `${tActor.name}: ${h.effect?.name ?? "a roll against it"}` });
         }
       }
-    } catch (e) { console.warn("twod12 | enemyStrikeMiss hook", e); }
+    } catch (e) { console.warn("twod12 | Escalation at a roll", e); }
   }
   // v0.0.613 (playtest 24, B14: "OC: Vulnerable 1; Demoralize vs OC"): written as soon as the card is posted, before the effects it applies
   // (the log keeps the order lines arrive in). v0.0.223: the Encounter Log (enclog.mjs): the Action, its AP, each target with its tier (a Save: who saves). A movement-only Action logs its movement instead.
@@ -2243,11 +2254,11 @@ export async function useAction(actor, item, opts = {}) {
   if (basicKey === "release" || basicKey === "regrip") { try { await (await import("./inline.mjs")).runHandAction(basicKey, { message: cmsg }); } catch (e) { console.warn("twod12 | Release / Regrip", e); } }
   opts.onUsed?.({ targets });
   // v0.0.788 (Heat Shimmer): the actionUse moment's damage, once the Action's card is out (automation.mjs applyAfterActionDamage)
-  try { await (await import("./automation.mjs")).applyAfterActionDamage(actor, item, apCost, { released: Number(blood?.release) > 0, traits: useTraits, moved: movedUser }); } catch (e) { console.warn("twod12 | damage after an Action", e); }
+  try { await (await import("./automation.mjs")).applyAfterActionDamage(actor, item, apCost, used); } catch (e) { console.warn("twod12 | damage after an Action", e); }
   if (blood?.spend) { try { await bloodSpend(actor, blood); } catch (e) { console.warn("twod12 | blood release", e); } }   // v0.0.938 (book, Stoke): the stacks go once the Action resolves
   // v0.0.971 (Lucas; Follow-Through): the Effects the user's own rules give at this roll, once this use has ended what it ends (expireOnUse, above)
   if (rollsAtOthers && !saveAct && !version.noTiers && (mres || chk)) {
-    try { await rollMoments(actor, item, mres ? mres.map(r => ({ uuid: r.uuid, name: r.label ?? r.name, tier: r.chk?.tier })) : targets.slice(0, 1).map(t => ({ uuid: t.uuid, name: t.name, tier })), { msg: cmsg, traits: useTraits, ap: apCost, echo: ovData?.echo }); }
+    try { await rollMoments(actor, item, mres ? mres.map(r => ({ uuid: r.uuid, name: r.label ?? r.name, tier: r.chk?.tier, crit: !!r.chk?.crit })) : targets.slice(0, 1).map(t => ({ uuid: t.uuid, name: t.name, tier, crit: !!chk?.crit })), { msg: cmsg, use: { ...used, paid: apCost }, causeTraits: keptTraits, echo: ovData?.echo }); }
     catch (e) { console.warn("twod12 | Effects given at a roll", e); }
   }
   // v0.0.272 (pack RX): the moments an Action brings: "a Strike is made against an ally", "an enemy stands up"
@@ -2488,8 +2499,43 @@ export async function rollDamage(message, { again = false, fresh = false, extras
   const preStrained = new Set(f.preStrained ?? []);
   let empUsed = false, empLater = false;   // v0.0.426: with several targets the Empowered die is rolled once, after the Tiers, for one creature
   let releaseDone = !!again;   // v0.0.604 (Stoke): the released dice go to one creature (the first target), once; a re-roll doesn't spend them again
+  // v0.1.FX (C13): less: what lowers it (collectLessDamage), asked with the creature it is for, its Tier and its Critical
+  const docAt = u => { try { const d = u ? fromUuidSync(u) : null; return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { return null; } };
+  const hitAt = (f.results?.length ? f.results : f.targets ?? []).map(x => docAt(x.uuid)).filter(Boolean), lessUsed = new Set();
+  const lessFor = (uuid, tier, crit) => collectLessDamage(actor, new Set(f.igTraits ?? f.traits ?? []), { target: docAt(uuid), targets: hitAt, tier, crit, ap: f.ap, kept: again ? f.lessOnce ?? [] : [] });
+  // v0.1.FX (book, Chapter 1, Several Targets: "roll that Tier's damage once and apply it to every creature on that Tier"): a creature whose damage
+  // differs (an extra or a lower damage for it alone) is a group of its own; what the groups of a Tier share is rolled once, and so is the Critical
+  const rolledOnce = new Map(), rollOnce = (key, roll) => { if (!rolledOnce.has(key)) rolledOnce.set(key, roll()); return rolledOnce.get(key); };
+  // the core rework batch 2 (book, Chapter 1, Critical; critical.mjs): the card's own Critical row (its dice rolled here, a die with no subtype
+  // of a type the Action deals; its conditions applied with the Tier's); always optional: the pick bar asks before the die is rolled
+  const critOf = async (comps, rolls) => {
+    const out = { comps: [], conds: [], applied: false };
+    try {
+      const C = await import("./critical.mjs"), rowText = String(version.critical ?? "").trim();
+      // v0.0.521 (the cleanup audit, B1-003): the extra is only the card's Critical row; its dice with no subtype take the type chosen (ans.kind)
+      // v0.0.764: the damage window's Critical line (ticked by default; its type picked there); a straight roll asks with the pick bar
+      const ans = win?.crit && !reuse ? (win.crit.apply && rowText ? { apply: true, row: true, ...(win.crit.kind ? { kind: { pool: win.crit.kind.pool === "M" ? "M" : "B", sub: win.crit.kind.sub ?? "" } } : {}) } : { apply: false }) : await C.askCritical({ actor, item, comps, rowText });
+      if (ans.apply && ans.row) {
+        for (const d of C.critRowDice(rowText)) out.comps.push(await C.critComponent(C.critDieFor(d, ans.kind), rolls));
+        { const I = await import("./inline.mjs"); out.conds = [...I.tierConditionChips(rowText), ...I.tierEffectChips(rowText)]; }   // v0.0.880: its Effects too
+        C.runCritUses(rowText, actor);   // v0.0.539: a Linked Action in the row (Quick Shots' Basic Attack (1A))
+        const gainAp = C.critRowAp(rowText);
+        if (gainAp > 0 && game.combat?.started) {
+          try {
+            const CB = await import("./combat.mjs"), cb = CB.combatantOf(actor);
+            if (cb) {
+              await CB.setAP(cb, CB.getAP(cb) + gainAp, `${item.name} (Critical)`, { quiet: true });
+              // v0.0.732 (Lucas: "Keep 'Skips' only"): no narration line
+            }
+          } catch (e) { console.warn("twod12 | Critical AP", e); }
+        }
+      }
+      out.applied = !!ans.apply;
+    } catch (e) { console.warn("twod12 | the Critical", e); }
+    return out;
+  };
   // One creature's damage: its tier, its bonuses, and only that creature as the target of the damage and its effects.
-  const rollFor = async (tier, bonus, targets, who, crit = false) => {
+  const rollFor = async (tier, bonus, targets, who, crit = false, less = []) => {
     const wPool = weapon?.system?.damage?.[`t${tier}`]?.pool || "B";
     const extraD = [...reloadExtraD(!!f.reloadShot, version[`t${tier}`] ?? []), ...strainedExtraD(basicLines, tier, targets, preStrained, wPool), ...steadyDice(steadyN, tier, actor.system?.escalation, basicLines.find(h => spendDeCount(h.rule) > 0)?.item?.name ?? "", wPool, basicLines.find(h => spendDeCount(h.rule) > 0)?.rule?.spendTiers)];
     // v0.0.604 (the Sorcerer: Fire Bloodline): Heartfire's heat dice on Tiers 2 and 3; Stoke's released dice to the first target, on a Tier that deals damage
@@ -2511,8 +2557,8 @@ export async function rollDamage(message, { again = false, fresh = false, extras
       ctx.diceRule = version.diceRule;
       ctx.ruleCtx = { escalation: Number(actor.system?.escalation) || 0, profane: !!(tDoc && isProfaneFor(actor, tDoc?.object ?? tDoc)), more: !!f.smiteMore };
     }
-    const resolved = [];
-    for (const inst of insts) resolved.push(await resolveInstance(inst, ctx));
+    const resolved = [], nth = {};
+    for (const inst of insts) { const k = JSON.stringify([tier, inst, ctx.ruleCtx ?? null]); nth[k] = (nth[k] ?? 0) + 1; resolved.push(await rollOnce(`${k}${nth[k]}`, () => resolveInstance(inst, ctx))); }
     const comps = [];
     for (const r of resolved) for (const c of r.comps) comps.push({ pool: r.inst.pool || "B", sub: c.sub, kind: c.kind, formula: c.formula, total: c.total, dice: c.dice, emp: c.emp ?? 0, ...(c.label ? { label: c.label } : {}), ...(c.src ? { src: c.src } : {}), ...(r.inst.source ? { src: r.inst.source, srcUuid: r.inst.srcUuid, label: r.inst.source } : {}), ...(c.term ? { term: c.term } : {}), ...(c.at ? { at: c.at } : {}), name: r.inst.source || (c.own ? item.name : c.label || c.src || item.name) });   // v0.0.189: bonus damage names its source; I4 (playtest 24): each source its own name (the Action's own dice take the Action's)
     let chip = "";
@@ -2529,33 +2575,8 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     }
     // v0.0.407 (Stage 0 in Foundry; book, Chapter 8, Empowered): the first damage the creature deals on each of its turns adds 1d6! of the Action's pool and type
     if (empOn && (!again || hadEmp) && !empLater && !empUsed) { const first = empKind ?? await chooseEmpowered(comps); const ec = first ? await empoweredComponent(first, rolls) : null;   /* v0.0.525 (B2-061): its damage chosen */ if (ec) { comps.push(ec); empUsed = true; } }
-    // the core rework batch 2 (book, Chapter 1, Critical; critical.mjs): the card's own Critical row (its dice rolled here, a die with no subtype
-    // of a type the Action deals; its conditions applied with the Tier's); always optional: the pick bar asks before the die is rolled
-    let critConds = [], critApplied = false;
-    if (crit && !again) {
-      try {
-        const C = await import("./critical.mjs"), rowText = String(version.critical ?? "").trim();
-        // v0.0.521 (the cleanup audit, B1-003): the extra is only the card's Critical row; its dice with no subtype take the type chosen (ans.kind)
-        // v0.0.764: the damage window's Critical line (ticked by default; its type picked there); a straight roll asks with the pick bar
-        const ans = win?.crit && !reuse ? (win.crit.apply && rowText ? { apply: true, row: true, ...(win.crit.kind ? { kind: { pool: win.crit.kind.pool === "M" ? "M" : "B", sub: win.crit.kind.sub ?? "" } } : {}) } : { apply: false }) : await C.askCritical({ actor, item, comps, rowText });
-        if (ans.apply && ans.row) {
-          for (const d of C.critRowDice(rowText)) comps.push(await C.critComponent(C.critDieFor(d, ans.kind), rolls));
-          { const I = await import("./inline.mjs"); critConds = [...I.tierConditionChips(rowText), ...I.tierEffectChips(rowText)]; }   // v0.0.880: its Effects too
-          C.runCritUses(rowText, actor);   // v0.0.539: a Linked Action in the row (Quick Shots' Basic Attack (1A))
-          const gainAp = C.critRowAp(rowText);
-          if (gainAp > 0 && game.combat?.started) {
-            try {
-              const CB = await import("./combat.mjs"), cb = CB.combatantOf(actor);
-              if (cb) {
-                await CB.setAP(cb, CB.getAP(cb) + gainAp, `${item.name} (Critical)`, { quiet: true });
-                // v0.0.732 (Lucas: "Keep 'Skips' only"): no narration line
-              }
-            } catch (e) { console.warn("twod12 | Critical AP", e); }
-          }
-        }
-        critApplied = !!ans.apply;
-      } catch (e) { console.warn("twod12 | the Critical", e); }
-    }
+    const critRow = crit && !again ? await rollOnce("critical", () => critOf(comps, rolls)) : { comps: [], conds: [], applied: false };
+    comps.push(...critRow.comps.map(c => ({ ...c })));
     // v0.0.283: the Tier's riders as the card shows them (its text after the damage, its effects' names)
     const riderHtml = [];
     const xt = expandAsText(version[`x${tier}`], item.system.versions, version, tier);
@@ -2563,18 +2584,19 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     for (const b of bonus) if (b.text) riderHtml.push(esc(b.text));
     for (const x of version.fx?.[`t${tier}`] ?? []) { try { const e = await fromUuid(x.uuid); if (e) riderHtml.push(`<span class="fxname">${esc(e.name)}</span>`); } catch (e) { /* gone */ } }
     // v0.0.338 (Lucas: "the Critical should show on the damage chat card too"): a Critical's line under the Tier's
-    if (crit && critApplied && String(version.critical ?? "").trim()) riderHtml.push(`<b class="cc-critl">Critical:</b> ${await enrich(String(version.critical).trim(), item)}`);
+    if (critRow.applied && String(version.critical ?? "").trim()) riderHtml.push(`<b class="cc-critl">Critical:</b> ${await enrich(String(version.critical).trim(), item)}`);
     // v0.0.418 (Lucas, playtest 5, G1-G3): the conditions written in the Tier's text are applied when its damage lands (a rule of the system,
     // read from the card's text, so a homebrew card gets it too): the chips, kept for the damage card (ccdamage.mjs applyRow)
     // v0.0.880 (Lucas, Boss Punch: "It didn't apply automatically"): a damaging Tier's @Effect chips land with its damage too, aimed at that target
-    const conds = [...(await import("./inline.mjs")).tierConditionChips(xt), ...(await import("./inline.mjs")).tierEffectChips(xt), ...critConds];   // v0.0.421: not one written after a movement; the core rework: a Critical row's
+    const conds = [...(await import("./inline.mjs")).tierConditionChips(xt), ...(await import("./inline.mjs")).tierEffectChips(xt), ...critRow.conds];   // v0.0.421: not one written after a movement; the core rework: a Critical row's
     // v0.0.440 (Seizing Cut): a forced movement in the Tier runs when its damage lands, then the conditions written after it (ccdamage.mjs)
     const move = (await import("./inline.mjs")).tierMoveThen(xt) ? String(xt) : "";
     // v0.0.864 (E6, Frays of Sleep): the damage made lower by the user's own Effects (each rolled once, never below 0)
     let lessComps = comps;
-    for (const l of collectLessDamage(actor, new Set(f.igTraits ?? f.traits ?? []), null)) {
+    for (const l of less) {
       try {
-        const roll = await new Roll(String(l.dice)).evaluate(); if (/\dd\d/i.test(String(l.dice))) rolls.push(roll);   // v0.0.982: a flat number (3) shows no dice
+        if (l.once) lessUsed.add(l.once);
+        const roll = await rollOnce(`less ${tier} ${l.effect} ${l.dice}`, async () => { const x = await new Roll(String(l.dice)).evaluate(); if (/\dd\d/i.test(String(l.dice))) rolls.push(x); return x; });   // v0.0.982: a flat number (3) shows no dice
         lessComps = lowerDamage(lessComps, roll.total);
         riderHtml.push(`<span class="fxname">${esc(l.effect)}</span>: ${esc(String(roll.total))} less damage`);
       } catch (e) { console.warn("twod12 | less damage", e); }
@@ -2590,10 +2612,11 @@ export async function rollDamage(message, { again = false, fresh = false, extras
       if (!(r.tier >= 1)) continue;
       const hasExtra = strainedExtraD(basicLines, r.tier, [r], preStrained).length > 0 || (Number(f.blood?.release) > 0 && r.uuid === f.targets?.[0]?.uuid);   // v0.0.604: Stoke's dice are the first target's own
       // v0.0.678 (E3, Dirty Fighting): a damage counted from each target's own Boons ([Boons]) differs per target: its own group when it does
-      const rb = kept(withChosen(r, chosen));   // v0.0.710: and the extras chosen on the card
-      const bsig = rb.filter(b => b.perBoon).map(b => b.dmg).join(",");
-      const tk = hasExtra ? `${r.tier}:s` : bsig ? `${r.tier}:b${bsig}` : String(r.tier);
-      if (!byKey.has(tk)) { const d = await rollFor(r.tier, rb, [{ uuid: r.uuid, name: r.name }], r.name, r.tier === 3 && f.results.filter(x => x.tier === 3).every(x => x.crit)); byKey.set(tk, { t: r.tier, d }); all.push(...d.rolls); }
+      // v0.1.FX (C13, C14): and so does any extra or lower damage that is for one of them ("against its origin", "the next Roll against them")
+      const rb = kept(withChosen(r, chosen)), less = lessFor(r.uuid, r.tier, !!r.crit);   // v0.0.710: and the extras chosen on the card
+      const own = [...rb.map(b => [b.effect, b.dmg, b.pool, b.sub, b.text]), ...less.map(l => [l.effect, l.dice])];
+      const tk = `${r.tier}${hasExtra ? ":s" : ""}${own.length ? `:${JSON.stringify(own)}` : ""}`;
+      if (!byKey.has(tk)) { const d = await rollFor(r.tier, rb, [{ uuid: r.uuid, name: r.name }], r.name, r.tier === 3 && f.results.filter(x => x.tier === 3).every(x => x.crit), less); byKey.set(tk, { t: r.tier, d }); all.push(...d.rolls); }
       const d = byKey.get(tk).d;
       rows.push({ uuid: r.uuid, name: r.name, tier: r.tier, crit: !!r.crit, comps: d.comps.map(c => ({ ...c })), fx: d.fx, tk });
     }
@@ -2633,13 +2656,17 @@ export async function rollDamage(message, { again = false, fresh = false, extras
       await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups, targets: rows.map((r, i) => ({ uuid: r.uuid, name: r.name, tier: r.tier, crit: r.crit, g: gOf[i] })), rolls: all, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: rows.some(r => r.tier >= 2) ? chainOf(f, version) : "", areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), igTraits: f.igTraits ?? null, actLog: f.logId ?? "", traits: f.traits ?? [], ap: f.ap, echo: f.echo ?? 0, srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation, extras: [...chosenNames, ...byHandNames] });
     }
   } else {
-    const d = await rollFor(f.tier, kept(withChosen(oneR, chosen)), f.targets ?? [], "", !!f.crit);
+    const d = await rollFor(f.tier, kept(withChosen(oneR, chosen)), f.targets ?? [], "", !!f.crit, lessFor(f.targets?.length === 1 ? f.targets[0].uuid : "", f.tier, !!f.crit));
     const chosenNames = chosen.length ? [...new Set((f.held ?? []).filter(b => chosen.includes(b.once)).map(b => b.effect || b.label || b.name).filter(Boolean))] : [];
     // v0.0.246: the Version's "After the damage" chips run once the damage is applied (an Effects row: on Tier 2 or 3)
     const { postCcDamage } = await import("./ccdamage.mjs");   // v0.0.283 (pack chat-cards): the new damage message
     await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups: [{ tier: f.tier, crit: !!f.crit, comps: d.comps, fx: d.fx, riders: d.riders, conds: d.conds, move: d.move }], targets: (f.targets ?? []).map(t => ({ ...t, tier: f.tier, crit: !!f.crit, g: 0 })), rolls: d.rolls, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: f.tier >= 2 ? chainOf(f, version) : "",   /* the after-chain holds Tier 2-3 riders (Club's Push): it keeps its gate */ areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), igTraits: f.igTraits ?? null, actLog: f.logId ?? "", traits: f.traits ?? [], ap: f.ap, echo: f.echo ?? 0, srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation, extras: [...chosenNames, ...byHandNames] });   // v0.0.272: a Strike's damage (the "would damage an ally" moment)
   }
   if (empUsed && !hadEmp) await markEmpoweredUsed(actor);
+  // v0.1.FX (R18): "once a round, less damage" is used by the damage it lowered; the card keeps its key for "Roll the damage again"
+  if (lessUsed.size && !again) {
+    try { await markOnce(actor, [...lessUsed]); await message.setFlag("twod12", "action.lessOnce", [...lessUsed]); } catch (e) { console.warn("twod12 | less damage once a round", e); }
+  }
   // v0.0.710: the extras chosen are spent now (each kept with the creatures it was against, for Low Blow's second use), and kept on the card
   if (!reuse && chosen.length) {
     const vs = {};
@@ -2740,14 +2767,7 @@ export async function damageInput(message, actor = null) {
   }
   // the once-a-round extras the roll held apart, one line each (every target's own amount); one already used stays tickable, with its warning
   const second = lines.filter(h => h.rule?.secondUseOf).map(h => [String(h.rule.secondUseOf).toLowerCase(), h.item?.name ?? ""]);
-  const byKey = new Map();
-  for (const r of rows) for (const b of r.held) {
-    if (!b?.once) continue;
-    if (!byKey.has(b.once)) byKey.set(b.once, { b, per: {} });
-    byKey.get(b.once).per[r.uuid] = b.dmg ?? "";
-  }
-  for (const [key, { b, per }] of byKey) {
-    for (const r of rows) if (!(r.uuid in per)) per[r.uuid] = "";
+  for (const { once: key, bonus: b, per } of extraChoices(rows)) {
     const by = String(key).endsWith("#2") ? second.find(([n]) => n === String(b.effect).toLowerCase())?.[1] : "";
     extras.push({ id: `x:${key}`, kind: "once", key, name: b.effect, src: String(key).endsWith("#2") ? `second use${by ? ` (${by})` : ""}` : "", pool: b.pool === "M" ? "M" : "B", sub: b.sub === "W" ? wSub : b.sub ?? "",
       t: b.dmg ?? "", per: multi ? per : null, cost: "once a round", warn: b.used ? "used this round already" : "", text: b.text ?? "" });
@@ -2792,20 +2812,19 @@ export async function appliedOnCard(msg, name, word, fallback = "") {
 }
 
 /**
- * v0.0.971 (Follow-Through; automation.mjs applyRollMoments): the Effects the roller's own rules give at this roll. tiers: [{ uuid, name, tier }]. What
- * they gave is a word beside its target on the card (appliedOnCard). again: the card was retargeted.
+ * v0.0.971 (Follow-Through; automation.mjs applyRollMoments): the Effects the roller's own rules give at this roll. tiers: [{ uuid, name, tier, crit }].
+ * use, causeTraits: applyRollMoments'. What they gave is a word beside its target on the card (appliedOnCard). again: the card was retargeted.
  */
-async function rollMoments(actor, item, tiers, { msg = null, traits = [], ap = 0, echo = 0, again = false } = {}) {
-  const AU = await import("./automation.mjs"), mine = Number((actor.isToken ? actor.token : actor.getActiveTokens?.()[0]?.document)?.disposition ?? 0), targets = [];
+async function rollMoments(actor, item, tiers, { msg = null, use = {}, causeTraits = [], echo = 0, again = false } = {}) {
+  const AU = await import("./automation.mjs"), { seenBy } = await import("./states.mjs"), targets = [];
   for (const t of tiers) {
     const doc = await fromUuid(t.uuid).catch(() => null), a = doc?.documentName === "Actor" ? doc : doc?.actor;
     if (!a || a.uuid === actor.uuid) continue;
-    const d = Number((doc.documentName === "Actor" ? a.getActiveTokens?.()[0]?.document : doc)?.disposition ?? 0);
-    targets.push({ actor: a, uuid: t.uuid, name: t.name || a.name, tier: Number(t.tier) || 0, side: mine && d ? (mine === d ? "ally" : mine * d < 0 ? "enemy" : null) : null });
+    targets.push({ actor: a, uuid: t.uuid, name: t.name || a.name, tier: Number(t.tier) || 0, crit: !!t.crit, side: null, distance: null, ...(seenBy(actor, a) ?? {}) });
   }
-  const gave = await AU.applyRollMoments(actor, item, targets, { traits: [...traits], ap, msg, extraRounds: echoRounds(echo), again });
+  const gave = await AU.applyRollMoments(actor, item, targets, { ...use, causeTraits, msg, extraRounds: echoRounds(echo), again });
   const words = new Map();
-  for (const g of gave) { const on = g.to || g.against || targets[0]?.name; if (on) words.set(on, [...(words.get(on) ?? []), shortName(g.name).replace(/\s*\([^)]*\)$/, "")]); }
+  for (const g of gave) { const on = g.to || g.against || targets[0]?.name; if (on) words.set(on, [...(words.get(on) ?? []), `${shortName(g.name).replace(/\s*\([^)]*\)$/, "")}${g.value > 1 ? ` ${g.value}` : ""}`]); }
   if (words.size || again) await msg?.setFlag?.("twod12", "gaveWords", [...words.keys()]);
   for (const [name, w] of words) await appliedOnCard(globalThis.game?.messages?.get?.(msg?.id) ?? msg, name, w.join(", "));
 }
@@ -2864,7 +2883,10 @@ async function retargetCc(msg, toks) {
   const label = info => (info?.defense === "armor" ? "AD" : info?.defense === "ward" ? "WD" : info?.defense === "vs" && VS2[info.vs] ? VS2[info.vs] : "DC");
   const specs = toks.map(t => {
     const info = computeDC(item, t.actor, roll.attrKey, roll.against && rollAgainstFor(actor, item, [t.actor]).includes(roll.against) ? { ...src, against: roll.against } : roll.lowest?.includes(t.document.uuid) || rollsLowest(actor, item, t.actor) ? { ...src, lowest: true } : src, actor), own = [];   // v0.0.939: the other Defense, where its rule holds
-    for (const m of modifierList(actor, traits, [t.actor])) { const id = String(m.id), owner = id.startsWith("syn:") ? (id.split("|")[1] ?? null) : (id.includes("|") ? id.split("|")[0] : null); if (m.match && owner === t.actor?.uuid) own.push(m); }
+    for (const m of modifierList(actor, new Set(f.igTraits ?? traits), [t.actor], null, { ap: f.ap ?? null })) {   // v0.1.FX: the roll's own set: its Action's name, its weapon
+      const id = String(m.id), owner = id.startsWith("syn:") ? (id.split("|")[1] ?? null) : (id.includes("|") ? id.split("|")[0] : null);
+      if (m.match && owner === t.actor?.uuid) own.push(m);
+    }
     if (traits.has("melee") && selfToken) { const fm = flankingMod(selfToken, t, { traits }); if (fm) own.push(fm); }
     const sources = [...(roll.general ?? []), ...own.map(m => ({ name: m.name, boons: m.boons ?? 0, banes: m.banes ?? 0, bb: m.bb ?? "" }))];   // v0.0.533: named for the written sum
     const n = bbCount(sources);   // v0.0.301 (PACK BB): the limit of 2 per name; the ones added by hand have no name
@@ -2897,7 +2919,9 @@ async function retargetCc(msg, toks) {
   // v0.0.597 (playtest 20: the new card listed the old target and the new one, had no target button and a stray name at its bottom): the damage
   // rolled for the new rows replaces the old (fresh), it isn't added to it
   if (hadDmg) { try { await rollDamage(game.messages?.get?.(msg.id) ?? msg, { fresh: true }); } catch (e) { console.warn("twod12 | the damage again after a retarget", e); } }
-  try { await rollMoments(actor, item, res.map(r => ({ uuid: r.uuid, name: r.name, tier: r.chk.tier })), { msg, traits, ap: Number(f.apPaid) || 0, echo: f.echo, again: true }); } catch (e) { console.warn("twod12 | Effects given at a roll", e); }   // v0.0.971
+  // v0.1.FX (H10): the roll as the card kept it
+  const use = { traits: f.igTraits ?? [...traits], ap: f.ap, paid: f.apPaid, weapon: actor.items.get(f.weaponId) ?? (traits.has("weapon") ? undefined : null) };
+  try { await rollMoments(actor, item, res.map(r => ({ uuid: r.uuid, name: r.name, tier: r.chk.tier, crit: !!r.chk.crit })), { msg, use, causeTraits: [...traits], echo: f.echo, again: true }); } catch (e) { console.warn("twod12 | Effects given at a roll", e); }   // v0.0.971
   // the Encounter Log's line of this Action names the new targets (it kept the first: "Barbed Javelin vs OW1 ... Aveline takes 6 Vigor")
   if (f?.logId) { try {
     const E = await import("./enclog.mjs"), LF = await import("./logfacts.mjs"), a0 = f.actorUuid ? fromUuidSync(f.actorUuid) : null, me = a0?.token?.object ?? a0?.getActiveTokens?.()[0] ?? null;

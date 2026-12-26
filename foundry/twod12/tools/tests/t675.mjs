@@ -98,7 +98,7 @@ if (Q.useFactsOf) for (const [point, opts] of [["U1", {}], ["U2", {}], ["R1", { 
 } else check("useFactsOf", false, "not there");
 
 console.log("--- who builds an Action's facts by hand: each has a reason (a new one: call useFactsOf)");
-const ALLOW = { "rulequery.mjs": "the builders themselves; targetMeets and afterActionRules take a set of traits", "effects.mjs": "a roll, from its trait set", "actionrows.mjs": "the roll row of a card, from its trait set", "bonus.mjs": "a roll's damage, from its trait set (batch 4)",
+const ALLOW = { "rulequery.mjs": "the builders themselves; targetMeets takes a set of traits", "effects.mjs": "a roll, from its trait set", "actionrows.mjs": "the roll row of a card, from its trait set", "bonus.mjs": "a roll's damage, from its trait set and what its reader says of the roll (damageRollFacts)",
   "automation.mjs": "a roll, from its trait set (batches 2 and 4)", "hooks.mjs": "the roll of a choice, from its trait set", "move.mjs": "the Speed of a movement, from its Action's name", "movepay.mjs": "whether a [Move] Action can start, from its traits", "speedmods.mjs": "the Speed of a Basic Action",
   "blood.mjs": "only the Action terms of a stack rule", "actions.mjs": "the Action's text, and the Speed its Requirement asks", "checkrecipes.mjs": "a check in the world" };
 const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[\s;{}(),])\/\/[^\n]*/g, "$1"), seen = new Map();

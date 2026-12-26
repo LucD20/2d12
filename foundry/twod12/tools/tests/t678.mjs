@@ -92,8 +92,8 @@ console.log("--- a thrown melee weapon: the use says its mode, the weapon adds i
   // what actions.mjs useTraitsOf hands over for a Dirk used [Ranged]
   const traits = new Set(["strike", "weapon", "ranged"]), at = (m, t) => Q.triggerTest([t], Q.momentFacts(m, { self: wit, user: { actor: kaela, side: "enemy" }, targets: [{ actor: orc, tier: 2, crit: false }], action: { item: cut, traits, ap: 1, weapon: dirk }, weapon: dirk })).answer;
   for (const m of ["actionUse", "actionRoll"]) {
-    const got = ["action:trait:melee", { not: "action:trait:melee" }, "action:trait:ranged", "weapon:property:light"].map(t => at(m, t));
-    check(`${m}: not [Melee], [Ranged], still a Light weapon`, got.join() === "fails,holds,holds,holds", got);
+    const got = ["action:trait:melee", { not: "action:trait:melee" }, "action:trait:ranged", "weapon:property:light", "weapon:property:melee", "weapon:property:thrown"].map(t => at(m, t));
+    check(`${m}: not [Melee], [Ranged], still a Light, Thrown, Melee weapon`, got.join() === "fails,holds,holds,holds,holds,holds", got);
   }
 }
 done();

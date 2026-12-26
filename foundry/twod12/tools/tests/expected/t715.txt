@@ -1,0 +1,27 @@
+--- its value
+ok   a value of 3 arrives as 3, with its cause and its Path
+ok   the card says it
+ok   to the target: 3 too
+ok   no value said: 1, as before
+ok   raised by 1, at most 3, four rolls: 1, 2, 3, 3
+ok   the third only raised the one it had
+ok   its card retargeted, a Tier 1 there: back to 2
+ok   ... then a Tier 3: 3 again
+--- what it knows
+ok   on a Critical: yes; else no
+ok   not on a Critical: yes; else no
+ok   with a Light weapon: yes; else no
+ok   of 2 AP or more: yes; else no
+ok   not of 2 AP or more: yes; else no
+ok   with a Fire spell: yes; else no
+ok   against a Bloodied creature: yes; else no
+ok   against an adjacent creature: yes
+ok   the card's own retarget button knows the same of the roll
+--- its Escalation, at a roll against it
+ok   a [Strike]'s Tier 1 (Swing and a Miss): 1,0
+ok   ... its Tier 2: no: 0,0
+ok   a [Strike]'s Tier 3: 1,0
+ok   a spell's Tier 1, no [Strike]: 1,0
+ok   ... of an ally: no: 0,0
+ok   rolled by a player who doesn't own it: the GM is asked to write it
+VERDICT auto-pass (23 ok, 0 failed, 0 for Lucas's eyes)

@@ -11,7 +11,7 @@ import { combatantOf } from "./combat.mjs";
 import { onceKey, onceBlocked, ignoredBy, ignoreHolds } from "./automation.mjs";
 import { bbCount, bbKey, bbAmount, BB_NAMES, saveTurned } from "./calc.mjs";
 import { bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
-import { diceAvg, normRule, normEnds, normIfAppliedAgain, evalFormula, refValues, capValue, givenValue, chosenBlock, replaceWhole, endsSentence, sentence, plainText, whyNotWords, whenText } from "./fxrules.mjs";
+import { diceAvg, normRule, normEnds, normIfAppliedAgain, evalFormula, refValues, capValue, givenValue, grantedValue, chosenBlock, replaceWhole, endsSentence, sentence, plainText, whyNotWords, whenText } from "./fxrules.mjs";
 import { toSlug, slugOf, termClass } from "./facts.mjs";   // v0.0.426: Lingering keeps the higher average
 import { damageGuardEffects, higherGuardEndedIds } from "./guard.mjs";
 const SOCKET = "system.twod12";
@@ -90,13 +90,13 @@ const testsTarget = r => hasTerms(r, ["target"]);
 const predText = r => whenText((r.when ?? []).filter(t => termClass(t) !== "now")) || "Any roll";
 
 /** The Empowered values that a creature's effects give to the damage of an Action with these traits: { empowered: [{ name, n }], enfeebled: [] }. */
-export function damageSteps(actor, traits, target = null, { newAction = false } = {}) {
+export function damageSteps(actor, traits, target = null, { newAction = false, targets = null, ap = null } = {}) {
   const out = { empowered: [], enfeebled: [] };
   const empEffects = new Set();
   let facts = null;
   for (const { rule, effect } of rulesOfType(actor, "rolls", { target, newAction })) {
     if (rule.whoseRolls !== "theirs" || !rule.empowered) continue;
-    facts ??= forTarget(rollFacts(actor, traits), target);
+    facts ??= forTarget(rollFacts(actor, traits, { targets: targets?.map(t => t.uuid) ?? null, ap }), target);   // v0.1.FX (C13): action:targets, action:ap
     if (!ruleHolds(rule, facts, effect, ["roll", "target"])) continue;
     if (rule.empowered.amount > 0) {
       const sp = rule.nextRollOnly && rule.id ? { spend: `${effect.id}|${rule.id}` } : {};
@@ -201,18 +201,19 @@ const ruleText = (r, e) => { try { return plainText(sentence(r, { host: "effect"
 // v0.0.649 (the roll dialog, option D, step 5): opt-in { withDropped }: what the list skips today comes back with match: false and naWhy (a rule
 // whose gate is closed, once a round and used, a Condition another rule ignores, one aimed at another creature); only the roll dialog asks
 // (rollinput.mjs), with newAction (v0.0.951: the window of a new Action leaves out what ends when it starts, rulequery.mjs activeEntries); resolveModifiers, the cards and the Save card keep today's list, so a dropped rule is drawn and counted only when the player switches it on by hand (v0.0.652, the chip's force)
-export function modifierList(actor, traits, targetActors = [], from = null, { withDropped = false, newAction = false } = {}) {
+export function modifierList(actor, traits, targetActors = [], from = null, { withDropped = false, newAction = false, ap = null } = {}) {
   const out = [];
   // v0.0.750 (the Effect redesign, stage 5): the roll's facts, built once (rulequery.mjs rollFacts); each rule's `when` read at its point: its now
   // terms by rulesOfType, its roll's terms over the roll, its target's terms once for each target (decision 6: Hide (Tier 3)'s Bane goes on the
   // line of the target that is its origin). A rule that names an Action (Cornered) or a creature (Feint (Boon)) the roll misses shows an n/a chip
   // with its reason (4.6 row 8). Shifting Aim's "moved since its last Strike" and Cornered's Shove are read here too (no hooks.mjs chips).
   const tUuids = (targetActors ?? []).map(t => t?.uuid).filter(Boolean);
-  const fBy = rollFacts(actor, traits, { from, targets: tUuids }), fNoFrom = rollFacts(actor, traits, { targets: tUuids });
+  // v0.1.FX: ap, the printed AP of the Version the roll is for ("1 Boon with Actions of 2 AP or more"); a Save or a Check has none
+  const fBy = rollFacts(actor, traits, { from, targets: tUuids, ap }), fNoFrom = rollFacts(actor, traits, { targets: tUuids, ap });
   for (const m of derivedMods(actor)) out.push({ id: m.id, name: m.name, boons: m.boons, banes: m.banes, bb: bbKey(m.bb), match: matches(m, traits), predicate: "", where: "on you" });
   // The conditions a rule ignores for this roll (rolls: ignores.conditions)
   const ignoredConds = new Set();
-  if (ignoredBy(actor, "daunted", traits, targetActors).length > 0) ignoredConds.add("daunted");
+  if (ignoredBy(actor, "daunted", traits, targetActors, { ap }).length > 0) ignoredConds.add("daunted");
   for (const { rule, effect } of rulesOfType(actor, "rolls")) {
     if (rule.whoseRolls === "theirs" && rule.ignores?.conditions?.length && ignoreHolds(rule, effect, fNoFrom, targetActors)) {   // v0.1.FX (R10): against these creatures
       for (const c of rule.ignores.conditions) ignoredConds.add(String(c).toLowerCase());
@@ -254,7 +255,7 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
   for (const { r, e, i, naWhy, used } of dropped) out.push(lineOf(r, e, i, { match: false, naWhy, ...(used ? { used } : {}), dropped: true, predicate: "", text: ruleText(r, e), where: "on you", lasts: lastsOf(e) }));
   // Effects on the target that change rolls made against it (Prone, Vulnerable, etc.)
   for (const t of targetActors) {
-    const fAg = againstFacts(t, actor, traits);
+    const fAg = againstFacts(t, actor, traits, { ap });
     for (const { rule: r, effect: e, index: i, inactive, why } of rulesOfType(t, "rolls", { target: actor, withInactive: withDropped })) {
       const bb = r.boonsAndBanes;
       if (r.whoseRolls !== "againstThem" || !bb || !(bb.boons || bb.banes || bb.favored || bb.doomed)) continue;
@@ -769,8 +770,8 @@ async function createInlineActions(actor, item, effect, rulesIn = null) {
   if (data.length) await actor.createEmbeddedDocuments("Item", data);
 }
 
-/** The value a `grants` rule gives its Effect (effectValue: raiseTo / raiseBy an amount, or half the creature's level); undefined: none. */
-const grantValue = (r, actor) => (!r.effectValue ? undefined : r.effectValue.how === "halfLevel" ? Math.max(1, Math.ceil((Number(actor.system?.level) || 1) / 2)) : Math.max(1, Number(r.effectValue.amount) || 1));
+/** The value a `grants` rule gives its Effect on a creature that has `now` of it (fxrules.mjs grantedValue); undefined: none. */
+const grantValue = (r, actor, now = 0) => (!r.effectValue ? undefined : grantedValue(r, now, { level: actor.system?.level }));
 /**
  * v0.1.FX: how long an Effect another one brings lasts: as long as it. The same rounds; under a Fading one no clock of its own (its value would run
  * down first and end it early): it leaves with it. `lasts`: that time in rounds, for createEffect to compare it with an instance the creature has.
@@ -788,7 +789,7 @@ async function createChildren(actor, item, parent, origin, duration, list, { rai
     const value = grantValue(rule, actor);
     const have = raise && value !== undefined && rule.effectValue?.how === "raiseBy" ? appliesOf(actor.effects.filter(x => x.getFlag(F, "effectUuid") === cond.uuid && !x.disabled && (!cond.system?.valueOptional || isValued(x)))) : null;
     if (have && sameSourceKeeps(cond.system, have, origin?.actorUuid)) {
-      await setValued(have, (Number(have.getFlag(F, "value")) || 0) + value);
+      await setValued(have, grantValue(rule, actor, have.getFlag(F, "value")));
       continue;
     }
     await createEffect(actor, cond, from, { duration: linkedTime(duration), ...(value !== undefined ? { value } : {}) }, { linkedTo: parent.id });

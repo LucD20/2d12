@@ -38,7 +38,7 @@ const hit = (src, tgt, comps) => T.matchingTriggers(src, tgt, comps).map(t => t.
 console.log("Holy damage to a Profane creature:", hit(paladin(0), target(["profane", "undead"]), [{ sub: "Ho", total: 4 }]), "| Fire damage:", hit(paladin(0), target(["profane"]), [{ sub: "Fi", total: 4 }]), "| not Profane:", hit(paladin(0), target(["beast"]), [{ sub: "Ho", total: 4 }]), "| no damage dealt:", hit(paladin(0), target(["profane"]), [{ sub: "Ho", total: 0 }]), "| mixed damage:", hit(paladin(0), target(["profane"]), [{ sub: "Sl", total: 5 }, { sub: "Ho", total: 3 }]));
 console.log("an Escalation passive trigger (from 2): at 1:", hit(paladin(1, 2), target(["profane"]), [{ sub: "Ho", total: 4 }]), "| at 2:", hit(paladin(2, 2), target(["profane"]), [{ sub: "Ho", total: 4 }]));
 const dmg = fs.readFileSync(ROOT + "module/damage.mjs", "utf8");
-console.log("applied when the damage is applied:", dmg.includes("await runDamageTriggers(src, actor, row.uuid, row.comps ?? []);"));
+console.log("applied when the damage is applied:", dmg.includes("await runDamageTriggers(src, actor, row.uuid, row.comps ?? [], dealtBy(f, row.tier));"));
 const FX = await import(ROOTURL + "module/fxrules.mjs"), RQ = await import(ROOTURL + "module/rulequery.mjs");
 const st = [{ ruleType: "aura", size: 3, inside: [{ row: "givesEffect", affects: "allies", alsoOrigin: true, effect: { uuid: "Compendium.x.Item.vigil" } }] }, { ruleType: "grants", effect: { uuid: "Compendium.x.Item.enf" }, moment: "damage", when: ["target:tag:profane", "damage:subtype:holy"] }];
 const stRules = RQ.itemRules({ rules: st });
@@ -50,7 +50,7 @@ const tn = (src, tgts, subs) => T.triggerNotices(src, tgts, S(subs)).map(n => n.
 console.log("Smite (Holy) against a Profane creature:", tn(paladin(0), [target(["profane"])], ["Ho"]), "| a Fire-only Action:", tn(paladin(0), [target(["profane"])], ["Fi"]), "| a creature that isn't Profane:", tn(paladin(0), [target(["beast"])], ["Ho"]), "| no target:", tn(paladin(0), [], ["Ho"]));
 console.log("the trigger knows the ability that fired:", T.matchingTriggers(paladin(0), target(["profane"]), [{ sub: "Ho", total: 3 }])[0]?.source);
 const dmg2 = fs.readFileSync(ROOT + "module/damage.mjs", "utf8"), acts2 = fs.readFileSync(ROOT + "module/actions.mjs", "utf8"), trg = fs.readFileSync(ROOT + "module/triggers.mjs", "utf8");
-console.log("the single-target Apply runs triggers:", dmg2.includes("if (dealt > 0) await runDamageTriggers(src, actor, t.uuid, f.comps ?? []);"), "| so does a merged card row:", dmg2.includes("await runDamageTriggers(src, actor, row.uuid, row.comps ?? []);"), "| a chat line says it fired:", trg.includes("triggers: ${esc(target.name)} gains"));
+console.log("the single-target Apply runs triggers:", dmg2.includes("if (dealt > 0) await runDamageTriggers(src, actor, t.uuid, f.comps ?? [], dealtBy(f, tierOf(f, t.uuid)));"), "| so does a merged card row:", dmg2.includes("await runDamageTriggers(src, actor, row.uuid, row.comps ?? [], dealtBy(f, row.tier));"), "| a chat line says it fired:", trg.includes("triggers: ${esc(target.name)} gains"));
 console.log("the dialog lists bonus damage effects and triggers:", acts2.includes("const extraNotices = [") && acts2.includes('...triggerNotices(actor,') && acts2.includes("...extraNotices,"), "| bonus damage text, e.g.:", "Divine Surge: +1d8 Holy");
 
 console.log("--- v0.0.128: hover texts live on the items; chips are short; per creature; the Aura's squares");

@@ -540,7 +540,7 @@ export function wireFxTab(sheet, root) {
   /** Save. A new rule (the draft) is kept out of the item until it holds what its type needs (the mockup's choice 10). */
   const save = async (w, extra = {}) => {
     // v0.0.771 (stage 7b): a rule at a moment that names who does it is about the bearer's own (its readers run on the bearer's): the term says so
-    for (const r of [...w.rules, ...(w.draft ? [w.draft] : [])]) if (r?.ruleType === "atMoment" && R.OWN_MOMENTS.includes(r.moment) && !(r.when ?? []).includes("user:is:self")) r.when = ownFirst(r.when ?? []);
+    for (const r of [...w.rules, ...(w.draft ? [w.draft] : [])]) if (R.asksWhose(r)) r.when = ownFirst(r.when ?? []);
     if (w.draft) {
       if (X.draftNeeds(w.draft)) { st.draft = w.draft; if (!Object.keys(extra).length) return sheet.render(); }
       else { w.rules.push(X.tidyRule(w.draft)); st.draft = null; }

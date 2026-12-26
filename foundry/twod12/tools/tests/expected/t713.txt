@@ -1,0 +1,44 @@
+--- atMoment, turnStart
+  At the start of each of its turns: it gains HB Rage 3. | At the start of each of its turns: it gains HB Rage, its value raised by 1 (at most 3). | At the start of each of its turns: it gains HB Rage (half its level, rounded up).
+ok   a value of 3 is 3
+ok   again: one Effect, still 3
+ok   raised by 1, at most 3, four times: 1, 2, 3, 3
+ok   half its level, at level 5: 3
+ok   no value said: 1, as before; an Effect with none has none
+ok   while Bloodied, and it isn't: nothing
+--- grants, turnStart
+  At the start of each of its turns, it gains HB Rage 3. | At the start of each of its turns, it gains HB Rage 1 (raising the value it has). | At the start of each of its turns, it gains HB Rage 1 (half its level, rounded up).
+ok   a value of 3 is 3
+ok   again: one Effect, still 3
+ok   raised by 1, at most 3, four times: 1, 2, 3, 3
+ok   half its level, at level 5: 3
+ok   no value said: 1, as before; an Effect with none has none
+ok   while Bloodied, and it isn't: nothing
+--- atMoment, encounterStart
+  At the start of each encounter: it gains HB Rage 3. | At the start of each encounter: it gains HB Rage, its value raised by 1 (at most 3). | At the start of each encounter: it gains HB Rage (half its level, rounded up).
+ok   a value of 3 is 3
+ok   again: one Effect, still 3
+ok   raised by 1, at most 3, four times: 1, 2, 3, 3
+ok   half its level, at level 5: 3
+ok   no value said: 1, as before; an Effect with none has none
+ok   while Bloodied, and it isn't: nothing
+--- grants, encounterStart
+  At the start of each encounter, it gains HB Rage 3. | At the start of each encounter, it gains HB Rage 1 (raising the value it has). | At the start of each encounter, it gains HB Rage 1 (half its level, rounded up).
+ok   a value of 3 is 3
+ok   again: one Effect, still 3
+ok   raised by 1, at most 3, four times: 1, 2, 3, 3
+ok   half its level, at level 5: 3
+ok   no value said: 1, as before; an Effect with none has none
+ok   while Bloodied, and it isn't: nothing
+--- a turn's start renews it
+ok   the next turn: a new one, 3, for 2 rounds
+--- the Escalation reaches a rung
+ok   not yet
+ok   reached: 3 at once
+ok   it has it: not again
+--- another creature's turn
+ok   "when an enemy's turn starts" doesn't run at its own (the check refuses that rule)
+--- in the editor
+ok   a value written in { } stays when the rule is changed there, with its words
+ok   "+ Add" offers it after an Action only, as before
+VERDICT auto-pass (31 ok, 0 failed, 0 for Lucas's eyes)

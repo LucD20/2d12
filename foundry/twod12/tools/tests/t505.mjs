@@ -10,6 +10,7 @@ globalThis.CONFIG.statusEffects = K.statusEffects();
 const ROOTURL = new URL("../../", import.meta.url).href;
 const FR = await import(ROOTURL + "module/fxrules.mjs");
 const RQ = await import(ROOTURL + "module/rulequery.mjs");
+const AU = await import(ROOTURL + "module/automation.mjs");
 const FX = await import(ROOTURL + "module/effects.mjs");
 const CR = await import(ROOTURL + "module/condrules.mjs");
 const IN = await import(ROOTURL + "module/inline.mjs");
@@ -73,16 +74,16 @@ const dazedMelee = actor("k3", "Kaela", [fx("Locked", [{ ruleType: "limits", blo
 check("a block of [Melee]: a Strike whose weapon's mode is Melee is blocked", !!CR.useBlockedWhy(dazedMelee, { traits: new Set(["strike", "weapon", "melee"]) }));
 check("a block of [Melee]: the same Strike's item traits alone are not", !CR.useBlockedWhy(dazedMelee, { traits: new Set(["strike", "weapon"]) }));
 const after = actor("k4", "Kaela", [fx("Momentum", [{ ruleType: "atMoment", moment: "actionUse", does: "damage", dice: "1d6", pool: "B", when: ["action:trait:ranged", { atLeast: ["action:paid", 2] }] }])]);
-check("afterAction [Ranged], 2 AP: a ranged use for 2 AP", RQ.afterActionRules(after, { traits: ["strike", "weapon", "ranged"], ap: 2 }).length === 1);
-check("afterAction [Ranged], 2 AP: for 1 AP, not", RQ.afterActionRules(after, { traits: ["strike", "weapon", "ranged"], ap: 1 }).length === 0);
-check("afterAction [Ranged], 2 AP: the item's traits alone, not", RQ.afterActionRules(after, { traits: ["strike", "weapon"], ap: 2 }).length === 0);
+check("afterAction [Ranged], 2 AP: a ranged use for 2 AP", AU.afterUseRules(after, null, "damage", { traits: ["strike", "weapon", "ranged"], paid: 2 }).length === 1);
+check("afterAction [Ranged], 2 AP: for 1 AP, not", AU.afterUseRules(after, null, "damage", { traits: ["strike", "weapon", "ranged"], paid: 1 }).length === 0);
+check("afterAction [Ranged], 2 AP: the item's traits alone, not", AU.afterUseRules(after, null, "damage", { traits: ["strike", "weapon"], paid: 2 }).length === 0);
 
 console.log("--- 4. Lingering's turn-end damage, read with its test (row 11)");
 const ling = fx("Lingering", [{ ruleType: "atMoment", moment: "turnEnd", does: "damage", dice: "1d6", pool: "B" }]);
 const lingGated = fx("Lingering", [{ ruleType: "atMoment", moment: "turnEnd", does: "damage", dice: "1d6", pool: "B", when: ["self:bloodied"] }]);
-check("a Lingering with no test: on", CR.bleedLive(actor("k5", "Kaela", [ling]), ling));
-check("a Lingering whose test fails: off", !CR.bleedLive(actor("k6", "Kaela", [lingGated]), lingGated));
-check("a Lingering whose test holds: on", CR.bleedLive(actor("k7", "Kaela", [lingGated], { bloodied: true }), lingGated));
+check("a Lingering with no test: on", CR.turnEndDamageOf(actor("k5", "Kaela", [ling]), [ling]).length === 1);
+check("a Lingering whose test fails: off", CR.turnEndDamageOf(actor("k6", "Kaela", [lingGated]), [lingGated]).length === 0);
+check("a Lingering whose test holds: on", CR.turnEndDamageOf(actor("k7", "Kaela", [lingGated], { bloodied: true }), [lingGated]).length === 1);
 
 console.log("--- 5. a rule naming an Action (row 8: Cornered)");
 const cornered = K.ruleHosts().find(h => /Cornered/.test(h.name));

@@ -105,7 +105,7 @@ console.log("the builder offers Pulled:", src("module/builder.mjs").includes('["
 
 console.log("--- Squeezing");
 const content = src("tools/content.mjs");
-console.log("a condition with Vulnerable = half the level:", /cond\("Squeezing"[\s\S]{0,800}effectValue: \{ how: "halfLevel" \}/.test(content), "| the effect sets it:", src("module/effects.mjs").includes('r.effectValue.how === "halfLevel" ? Math.max(1, Math.ceil((Number(actor.system?.level) || 1) / 2))'), "| a status:", src("module/twod12.mjs").includes('["squeezing", CI("squeezing")]'));
+console.log("a condition with Vulnerable = half the level:", /cond\("Squeezing"[\s\S]{0,800}effectValue: \{ how: "halfLevel" \}/.test(content), "| the effect sets it:", src("module/effects.mjs").includes('grantedValue(r, now, { level: actor.system?.level })') && src("module/fxrules.mjs").includes('ev.how === "halfLevel" ? Math.max(1, Math.ceil((Number(level) || 1) / 2))'), "| a status:", src("module/twod12.mjs").includes('["squeezing", CI("squeezing")]'));
 const C = await (await import("./condfx.mjs")).condKit();   // v0.0.741: the applied Condition carries its rules (read by rule, not by status)
 const st = (...ids) => ({ statuses: new Set(ids), effects: C.effects(ids) });
 console.log("Doomed:", cf.unconsciousDoom(st("squeezing"), "body"), cf.doomStatus(st("squeezing")), "| levels 1-5:", [1, 2, 3, 4, 5].map(l => Math.max(1, Math.ceil(l / 2))).join(" "), "| nothing:", JSON.stringify(cf.doomStatus(st())));

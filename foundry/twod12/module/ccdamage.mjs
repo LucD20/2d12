@@ -100,10 +100,11 @@ export async function postCcDamage({ actor = null, title, groups, targets = [], 
   // v0.0.613 (playtest 24, B14: "? 0/1" in the Encounter Log's exploding dice, a damage line with no creature): a card posted for a creature
   // with no origin uuid of its own (a Save card whose chip named no actor, a Lingering or a Zone whose origin was not kept) takes that creature's
   if (!originUuid && actor?.uuid) originUuid = actor.uuid;   // v0.0.604: traits, the source Action's (Unburnt; v0.0.612: a `value` rule's `own`, rulequery.mjs resistRulesFor)   // v0.0.315: note (a short line, no ↳ box: Bleed's Save), noNl (no Lethal tag)
+  const hitAt = targets.map(t => actorOf(t.uuid)).filter(Boolean);
   const rows = targets.map(t => {
     const g = Number.isInteger(t.g) ? t.g : Math.max(0, groups.findIndex(x => x.tier === t.tier));
     // v0.0.852 (M4): the Guard this row's damage ignores: given (t.ig), all (ignoresGuard), else the user's ignoresGuard rules for this target
-    const ig = t.ig ?? (ignoresGuard ? "all" : igTraits && actor ? guardIgnoredBy(actor, igTraits, actorOf(t.uuid), { crit: !!t.crit }) : 0);
+    const ig = t.ig ?? (ignoresGuard ? "all" : igTraits && actor ? guardIgnoredBy(actor, igTraits, actorOf(t.uuid), { crit: !!t.crit, tier: t.tier ?? groups[g]?.tier, ap, targets: hitAt }) : 0);   // v0.1.FX (C13): its Tier, the AP
     const p = rowPreview(groups[g]?.comps ?? [], actorOf(t.uuid), { ...damageSrc({ originUuid, traits, tier: t.tier ?? groups[g]?.tier }, groups[g]?.comps), ig });   // v0.0.612: the source and its Action's traits (Unburnt)
     // the core rework batch 2: the target's Bloodied / Strained before this Action's damage (a card's "Bloodied" line written above the roll reads it)
     const ta = actorOf(t.uuid), pre = { b: !!ta?.system?.bloodied, s: !!ta?.system?.strained };
@@ -315,7 +316,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "
     if (netTot > 0) {
       try { await (await import("./damagelog.mjs")).logDamage({ originUuid: s.originUuid ?? "", originName: src?.name ?? s.name ?? "", targetName: r.name, targetUuid: r.uuid ?? "", amount: netTot }); } catch (e) { console.warn("twod12 | damage log", e); }
       try { await D.applyDownEffects({ ...s, fx: g.fx }, actor, r.uuid); } catch (e) { console.warn("twod12 | Down effects", e); }
-      try { await (await import("./triggers.mjs")).runDamageTriggers(src, actor, r.uuid, comps); } catch (e) { console.warn("twod12 | triggers", e); }
+      try { await (await import("./triggers.mjs")).runDamageTriggers(src, actor, r.uuid, comps, { from: { strike: !!s.strike, tier: Number(r.tier) || 0, traits: [...(s.traits ?? [])], direct: !s.indirect }, cause: origin.cause }); } catch (e) { console.warn("twod12 | triggers", e); }
     }
   }
   if (firstTime) {
@@ -449,7 +450,7 @@ export async function ccDamageClick(kind, button, msg) {
       const toks = game.user.targets.size ? [...game.user.targets] : (canvas.tokens?.controlled ?? []);
       if (!toks.length) return ui.notifications.warn("Target or select a token first.");
       const user = actorOf(s.originUuid ?? "");   // v0.0.852 (M4): each new row's ignored Guard, from the user's rules for that target
-      s.rows = toks.map(t => { const ig = s.ignoresGuard ? "all" : s.igTraits && user ? guardIgnoredBy(user, s.igTraits, t.actor, { crit: !!s.groups[0]?.crit }) : 0; const p = rowPreview(s.groups[0]?.comps ?? [], t.actor, { ...damageSrc({ ...s, tier: s.groups[0]?.tier }, s.groups[0]?.comps), ig }); return { ...(ig ? { ig } : {}), uuid: t.document.uuid, name: t.name, tier: s.groups[0]?.tier ?? 0, crit: !!s.groups[0]?.crit, g: 0, mods: p.mods, choice: p.choice, applied: null }; });
+      s.rows = toks.map(t => { const ig = s.ignoresGuard ? "all" : s.igTraits && user ? guardIgnoredBy(user, s.igTraits, t.actor, { crit: !!s.groups[0]?.crit, tier: s.groups[0]?.tier, ap: s.ap, targets: toks.map(x => x.actor).filter(Boolean) }) : 0; const p = rowPreview(s.groups[0]?.comps ?? [], t.actor, { ...damageSrc({ ...s, tier: s.groups[0]?.tier }, s.groups[0]?.comps), ig }); return { ...(ig ? { ig } : {}), uuid: t.document.uuid, name: t.name, tier: s.groups[0]?.tier ?? 0, crit: !!s.groups[0]?.crit, g: 0, mods: p.mods, choice: p.choice, applied: null }; });
       s.groups.forEach((g, gi) => { g.rows = gi === 0 ? s.rows.map((r, k) => k) : []; });
       await save(msg, s);
     } else if (kind === "ccApply") { if (await applyRow(s, i, f, { msgId: msg.id })) { await save(msg, s); await lockSource(s); busy.delete(msg.id); await runChain(s, [i], msg); await save(msg, s); } }

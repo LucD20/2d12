@@ -27,8 +27,8 @@ ok   {"ruleType":"rolls","whoseRolls":"theirs","extraDamage":[{"dice":"1d4 + @or
        extraDamage 1: "dice": "1d4 + @origin.powr" can't be read (unknown name powr)
 ok   {"ruleType":"rolls","whoseRolls":"theirs","lessDamage":{"dice":"1d6 +"}}
        lessDamage: "dice": "1d6 +" can't be read
-ok   {"ruleType":"rolls","whoseRolls":"againstThem","extraDamage":[{"dice":"[Boons]d4"}]}
-       extraDamage 1: "dice": "[Boons]d4" can't be read (not a damage formula)
+ok   {"ruleType":"rolls","whoseRolls":"againstThem","extraDamage":[{"dice":"[Boon]d4"}]}
+       extraDamage 1: "dice": "[Boon]d4" can't be read (not a damage formula)
 ok   {"ruleType":"rolls","whoseRolls":"theirs","ignores":{"conditions":"dazed"}}
        ignores: "conditions" is a list, like ["dazed"]
 ok   {"ruleType":"stats","stat":"guard","amount":"@origin.powr"}

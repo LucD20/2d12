@@ -10,6 +10,7 @@ const ROOTURL = new URL("../../", import.meta.url).href;
 const FA = await import(ROOTURL + "module/facts.mjs");
 const FR = await import(ROOTURL + "module/fxrules.mjs");
 const RQ = await import(ROOTURL + "module/rulequery.mjs");
+const AUT = await import(ROOTURL + "module/automation.mjs");
 const E = await import(ROOTURL + "module/escalation.mjs");
 const AF = await import(ROOTURL + "module/areafx.mjs");
 const Z = await import(ROOTURL + "module/zonetip.mjs");
@@ -79,7 +80,7 @@ const shR = RQ.itemRules(sh.system);
 console.log(`  Shimmering Heat: ${shR.map(r => FR.sentence(r)).join(" ")}`);
 check("its rule has no issues", shR.every(r => !FR.ruleIssues(r).length), shR.map(r => FR.ruleIssues(r)));
 const gob = creature("Goblin", "npc", [applied(sh)]);
-const hits = moved => RQ.afterActionRules(gob, { traits: ["strike", "melee"], ap: 1, name: "basic-attack", moved }).filter(x => x.rule.does === "damage").length;
+const hits = moved => AUT.afterUseRules(gob, null, "damage", { traits: ["strike", "melee"], paid: 1, name: "basic-attack", moved }).length;
 console.log(`  a Strike that didn't move it: ${hits(false)} | an Action that moved it: ${hits(true)} | not told: ${hits(null)}`);
 check("it deals its damage after a non-moving Action only", hits(false) === 1 && hits(true) === 0 && hits(null) === 0);
 
@@ -95,6 +96,6 @@ console.log(`  ${Object.entries(cases).map(([k, v]) => `${k}: ${v}`).join(" | ")
 check("moves: [Move], Evade, the user's chips; not a target's push or a spell", Object.values(cases).slice(0, 5).every(Boolean) && !cases["Pushed (a target)"] && !cases["a spell"]);
 const fn = AU.slice(AU.indexOf("export async function applyAfterActionDamage"), AU.indexOf("/** v0.0.426"));
 check("the damage takes the Lingering's path (rollParts, postCcDamage), from its origin, with its cause's traits", /rollParts/.test(fn) && /postCcDamage\(\{ indirect: true/.test(fn) && /effectOriginActor\(e\)/.test(fn) && /flagOf\(e, "cause"\)\?\.traits/.test(fn));
-check("useAction gives the moved fact to both readers", (A.match(/moved: movedUser/g) ?? []).length === 2 && A.includes("applyAfterActionDamage"));
+check("useAction gives the moved fact to both readers", A.includes("moved: movesUser(useTraits, version, basicKey) };") && A.includes("applyAfterActionMoments(actor, item, apCost, used)") && A.includes("applyAfterActionDamage(actor, item, apCost, used)"));
 
 console.log(fails ? `${fails} FAILED` : "all ok");

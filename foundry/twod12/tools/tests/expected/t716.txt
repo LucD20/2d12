@@ -1,0 +1,40 @@
+--- the names, the functions, has( )
+ok   @value + 1d6
+ok   1d6 + @cause.tier
+ok   1d6 + max(1, @origin.pow)
+ok   1d6 + has(Weapon Infusion (Thrown))
+ok   1d6 + has(Gloves)
+ok   (@value)d4
+ok   (@value + 1)d6!
+ok   min(@value, 5)d6
+ok   1d6 + round(@self.level / 2)
+ok   1d6 + body
+ok   floor((1d6 + @origin.pow) / 2)
+ok   the same through evalFormula
+ok   a number formula: has( ) of a name with parentheses
+--- what it read before, the same
+ok   1d6 + @origin.pow
+ok   2d6! + @target.body
+ok   3d6 × 2
+ok   1d6 x 2
+ok   2x3
+ok   6 ÷ 2
+ok   1d8 − 1
+ok   (nothing)
+ok   a creature the reader doesn't give counts 0
+--- the marks its reader replaces
+ok   1d4 + [Mod], kept for the roll
+ok   [Boons]d4! + @value, kept for the roll
+ok   2[D] + @origin.pow, kept for the roll
+ok   [W], kept for the roll
+ok   [foo], kept for the roll
+ok   no reader to replace one: no damage
+--- what it can't read says why, and counts 0
+ok   1d6 + @origin.powr
+ok   1d6 + bodyy
+ok   max(1d6, 2)
+ok   1dd6
+ok   !1d8
+ok   ... 0
+ok   @value where there is none
+all 35 ok

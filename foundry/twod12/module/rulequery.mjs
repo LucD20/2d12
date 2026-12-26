@@ -5,7 +5,7 @@ import { TYPES, normRule, normRules, normEnds, normIfAppliedAgain, hoverCardText
 import { allEffects, isBaseSource, isGearSource, wornArmorOf } from "./passives.mjs";
 import { effectOff, escalationOf, seesOrigin, isSpent, onSolidGround, mapGate } from "./escalation.mjs";
 import { deleteEffects } from "./util.mjs";
-import { resolve, valuesOf } from "./formula.mjs";
+import { resolve, diceText, valuesOf } from "./formula.mjs";
 import { hasNamed } from "./refs.mjs";   // v0.0.614: only the effects still there
 import { FactSet, slugOf, toSlug, toKey, testWhen, causeOf, termClass, parseFact, actionSlugOf } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): the fact builders below
 import { TWOD12, parseSpellRanks, effectiveActionTraits, effectiveFrequency } from "./config.mjs";
@@ -126,6 +126,17 @@ export function formulaScope({ actor = null, effect = null, origin, value, cause
 export function numberOf(formula, { round = "trunc", fallback = 0, ...names } = {}) {
   const r = resolve(String(formula ?? ""), formulaScope(names), { round, missing: "zero" });
   return r.ok ? r.value : fallback;
+}
+/**
+ * v0.1.FX (H5): a rule's damage with its names as numbers, the dice kept ("(@value)d4" with Rage 3: "3d4"); what each name means is numberOf's, so
+ * @target. is the bearer. [Mod], [W], [D] and [Boons] stay for who rolls it. A name that can't be read makes it "0"; a text with no name that this
+ * reader doesn't know ("2d6kh1") goes to the roller as it is written.
+ */
+export function diceOf(dice, of = {}) {
+  const src = String(dice ?? "").trim(), r = diceText(src, formulaScope(of), { marks: true });
+  if (!r.ok) return src.includes("@") ? "0" : src;
+  const n = resolve(r.value);   // no dice left in it ("1 + 3"): one number
+  return src && n.ok ? String(n.value) : r.value;
 }
 
 /** Extract normalized rules from an Item's system data (an item without `rules` has none). */
@@ -342,14 +353,6 @@ export function offersOf(actor, opts = {}) {
   return [...out.values()];
 }
 
-/**
- * v0.0.612 (Sorcerer S31): the active `atMoment` rules of the moment actionUse (v0.0.771; was afterAction) that answer this use of an Action (use: { traits, ap (paid),
- * basicKey, released, moved (v0.0.788: action:moved-user) }), their `when` over the use's facts (U2: what it paid). Returns rulesOfType's entries.
- */
-export function afterActionRules(actor, use = {}) {
-  let f = null;
-  return rulesOfType(actor, "atMoment").filter(x => x.rule.moment === "actionUse" && ruleHolds(x.rule, f ??= useFacts(actor, use.traits ?? [], { name: use.name ?? "", basicKey: use.basicKey ?? "", ranks: use.ranks ?? "", paths: use.paths ?? null, schools: use.schools ?? null, paid: Number(use.ap) || 0, released: !!use.released, moved: use.moved ?? null, point: "U2" }), x.effect, ["roll", "target"]));
-}
 const RW = { resistance: 1, weakness: 1, immunity: 1 };
 /**
  * v0.0.612 (Sorcerer S31, Unburnt): the active Resistance / Weakness / Immunity rules of a creature. src: the damage in hand, { originUuid (its source
@@ -653,6 +656,7 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, fromRan
     if (s.startsWith("__skill:")) { skill = toSlug("skill", s.slice(8)); continue; }
     if (s === "__light") { props.add("light"); continue; }
     if (s === "__twohanded") { props.add("two-handed"); continue; }
+    if (s.startsWith("__prop:")) { props.add(toSlug("property", s.slice(7))); continue; }   // v0.1.FX: weaponMarks
     if (s.startsWith("__weapon:")) { weaponId = s.slice(9); continue; }
     if (s.startsWith("__via:")) { via = slugOf(s.slice(6)); continue; }   // v0.0.877 (E11): the Action whose card it was used from (action:via)
     if (s.startsWith("__id:")) { ids.add(s.slice(5)); continue; }   // v0.0.874: the item used and the Talent that gives it (action:chosen:host)   // v0.0.856: the weapon the roll is made with (weapon:is:host)
@@ -736,9 +740,8 @@ export function useFactsOf(actor, item, o = {}) {
   const s = item?.system ?? {}, versions = listOf(s.versions), version = o.version ?? (versions.length === 1 ? versions[0] : null);
   const given = (v, own) => (v === undefined ? own : v), num = v => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
   const traits = o.traits ?? (item ? s.traits ?? [] : null), weapon = o.weapon ?? null;
-  // the use's own set already says its mode ([Melee] or [Ranged], [Projectile], [Firearm]: actions.mjs useTraitsOf): the weapon adds its properties only
-  const own = listOf(weapon?.system?.traits).filter(k => o.traits == null || !(k in (TWOD12.actionTraits ?? {})));
-  const set = new Set([...listOf(traits), ...itemIdMarks(item), ...own, ...(weapon?.id ? [`__weapon:${weapon.id}`] : [])]);
+  // the use's own set says its mode ([Melee] or [Ranged]: actions.mjs useTraitsOf); with none given, the weapon's stands for it. Its properties are marks
+  const set = new Set([...listOf(traits), ...itemIdMarks(item), ...(o.traits == null ? listOf(weapon?.system?.traits) : []), ...weaponMarks(weapon)]);
   const facts = (o.roll ? rollFacts : useFacts)(actor, set, {
     ...o, basicKey: o.basicKey || (item?.getFlag?.(F, "basic") ?? item?.flags?.[F]?.basic ?? ""), name: o.name || (item ? actionSlugOf(item) : ""),
     ranks: given(o.ranks, s.ranks ?? ""), ap: num(given(o.ap, version?.ap)), freq: given(o.freq, item ? effectiveFrequency(s) : null), reaction: given(o.reaction, item ? !!s.reaction : null)
@@ -771,7 +774,7 @@ export function damageFacts(actor, src = null, opts = {}) {
  * v0.0.770 (the Effect redesign, stage 7): a moment's facts (fxrules.mjs MOMENT_LIST) seen by one creature, `self` (a Reaction's owner, a rule's
  * bearer). The caller measures (this layer stays pure): each party { actor, side ("ally" | "enemy" | null: itself or no side), distance (squares
  * from self; for a mover the square it leaves or enters), becomes (a Set: bloodied, strained, down; null: not known yet), marks (a Set of mark slugs:
- * a snapshot read before the mark ended; none: read live), tier, crit (an Action's roll on that target) }. ctx: { self, user, targets: [party],
+ * a snapshot read before the mark ended; none: read live), tags (a Set of tag slugs: as this moment counts them; none: read live), tier, crit (an Action's roll on that target) }. ctx: { self, user, targets: [party],
  * action (v0.1.FX: what useFactsOf reads: { item, version, traits, name, ranks, ap, paid, frequency, reaction, released, moved }), weapon (the item it is
  * used with; null: none; left out: unknown), roll, source { traits, direct, tier }, damage { pools, subtypes }, applied, rel { fact: () => bool }, formula }. Returns { facts, targets: [view] } (a target term is tested once for each target: triggerTest).
  */
@@ -781,13 +784,14 @@ export function momentFacts(moment, ctx = {}) {
   const view = p => {
     if (!p?.actor) return null;
     const mine = !!ctx.self && p.actor.uuid === ctx.self.uuid;
-    if (mine && !p.becomes && !p.tier && !p.marks) return me;
+    if (mine && !p.becomes && !p.tier && !p.marks && !p.tags) return me;
     const v = mine ? Object.create(me) : creatureView(p.actor, { bearer: ctx.self ?? null });
     v.ally = p.side === "ally" ? true : p.side === "enemy" ? false : null;
     v.enemy = p.side === "enemy" ? true : p.side === "ally" ? false : null;
     v.distance = Number.isFinite(Number(p.distance)) && p.distance !== null ? Number(p.distance) : null;
     v.becomes = p.becomes instanceof Set ? p.becomes : null;
     if (p.marks instanceof Set) v.mark = slug => p.marks.has(slug);
+    if (p.tags instanceof Set) v.tag = slug => p.tags.has(slug);
     v.party = p;
     return v;
   };
@@ -802,7 +806,7 @@ export function momentFacts(moment, ctx = {}) {
   const sc = ctx.source;
   const sm = sc ? extractSpellMeta(sc.traits, sc.ranks ?? "", sc.paths ?? null, sc.schools ?? null) : null;
   const source = roles.has("source") && sc ? { traits: addImpliedSpellTraits(slugs(sc.traits, "trait")), paths: sm.paths, schools: sm.schools, direct: !!sc.direct, tier: Number(sc.tier) > 0 ? Number(sc.tier) : null } : null;
-  const damage = roles.has("damage") && ctx.damage ? { pools: new Set(listOf(ctx.damage.pools).map(p => toSlug("pool", p))), subtypes: ctx.damage.subtypes ? new Set(listOf(ctx.damage.subtypes).map(p => toSlug("subtype", p))) : null } : null;   // v0.1.FX: null: the damage in hand doesn't say its types
+  const damage = roles.has("damage") && ctx.damage ? { pools: ctx.damage.pools ? new Set(listOf(ctx.damage.pools).map(p => toSlug("pool", p))) : null, subtypes: ctx.damage.subtypes ? new Set(listOf(ctx.damage.subtypes).map(p => toSlug("subtype", p))) : null } : null;   // v0.1.FX: null: the damage in hand doesn't say its pools, or its types
   const subjects = { self: me, ...(roles.has("user") ? { user: view(ctx.user) } : {}), ...(roles.has("target") ? { target: null } : {}), ...(action ? { action } : roles.has("action") ? { action: null } : {}),
     ...(roles.has("source") ? { source } : {}), ...(roles.has("damage") ? { damage } : {}), ...(roles.has("weapon") ? { weapon: use?.get("weapon") ?? null } : {}), ...(roles.has("roll") ? { roll } : {}),
     ...(roles.has("applied") ? { applied: ctx.applied ?? null } : {}) };
@@ -860,6 +864,11 @@ export function areaTargetFits(when, actor, cause = null, origin = "") {
   if (!list.length) return true;
   return !!actor && testWhen(list, rowFacts(cause, actor, { origin })).answer === "holds";
 }
+/**
+ * v0.1.FX: what a roll's set says of the weapon it is made with: which one (weapon:is) and each of its properties (weapon:property), its own Melee or
+ * Ranged too. They are marks, so none is read as a trait of the Action: a thrown Dirk is a Melee weapon in a [Ranged] Action (book, Chapter 15).
+ */
+export const weaponMarks = w => [...(w?.id ? [`__weapon:${w.id}`] : []), ...listOf(w?.system?.traits).map(k => (["light", "twohanded"].includes(k) ? `__${k}` : `__prop:${k}`))];
 /** v0.0.874 (E13): the item marks a use carries (eventOf "__id:"): the Action's own id and the Talent that gives it (action:chosen:host). */
 export const itemIdMarks = item => [...[item?.id, item?.getFlag?.("twod12", "talentId") ?? item?.flags?.twod12?.talentId].filter(Boolean).map(id => `__id:${id}`), ...(item?.viaAction ? [`__via:${item.viaAction}`] : [])];   // v0.0.877 (E11): and the Action whose card it was used from (split.mjs viaView)
 /**

@@ -1,0 +1,17 @@
+ok   once an encounter: 1 1 1 1 2
+ok   once a turn: 1 1 2 2 3
+ok   every time: 1 2 3 4 5
+ok   outside an encounter, a "once" waits
+ok   the damage it deals after an Action too: 1, 0, 0
+--- the words
+  After they use a [Strike] Action: they gain HB Flow (raised by 1), once an encounter.
+  After they use a [Strike] Action: they gain HB Flow (raised by 1), once an encounter. Lasts until removed.
+  After they use a [Strike] Action: they gain HB Flow (raised by 1), once a turn.
+  After they use a [Strike] Action: they gain HB Flow (raised by 1), once a turn. Lasts until removed.
+ok   both sentences say it
+--- where nothing keeps it
+ok   the check refuses it at damage, a turn's start and an encounter's start
+ok   not after an Action, nor at a roll
+ok   nor for a rise of the Escalation, once an encounter by itself
+ok   the editor offers its line at those two moments only
+VERDICT auto-pass (10 ok, 0 failed, 0 for Lucas's eyes)

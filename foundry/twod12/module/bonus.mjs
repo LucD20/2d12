@@ -1,24 +1,34 @@
 // Effects that add to the next matching action: Bonus Damage settings and "expires after an action with trait X is used".
 
 import { hoverOf, deleteEffects } from "./util.mjs";
-import { onceKey, onceBlocked } from "./automation.mjs";
-import { rulesOfType, effectEnds, shortName, flagOf, rollFacts, againstFacts, forTarget, testRule, ruleHolds, hostFacts, namesOf } from "./rulequery.mjs";
+import { onceKey, onceBlocked, markOnce, markSpent } from "./automation.mjs";
+import { rulesOfType, effectEnds, shortName, flagOf, rollFacts, againstFacts, forTarget, testRule, ruleHolds, hostFacts, namesOf, diceOf } from "./rulequery.mjs";
 import { whyNotWords } from "./fxrules.mjs";
 import { testWhen } from "./facts.mjs";   // v0.0.750 (the Effect redesign, stage 5): the readers on the stored `when`
 
 const tierList = ts => (ts?.length ? ts : [1, 2, 3]).map(t => Number(String(t).replace(/^t/, ""))).filter(n => [1, 2, 3].includes(n));
 
 /**
+ * v0.1.FX (C13): what a rule about a roll's damage knows of that roll, for one target. o is the reader's to give: target, targets (every creature the
+ * roll is against), tier, ap (printed; else its version's), crit; what the reader can't say yet is unknown. against: the facts of the target's own rules
+ * ("rolls against them"); without it, the roller's.
+ */
+function damageRollFacts(actor, traits, o = {}, { against = false, point = "R1" } = {}) {
+  const at = o.targets ?? (o.target ? [o.target] : null), roll = { point, targets: at ? at.map(t => t?.uuid).filter(Boolean) : null, tier: o.tier ?? null, ap: o.ap ?? o.version?.ap ?? null, crit: o.crit };
+  return against ? againstFacts(o.target, actor, traits, roll) : forTarget(rollFacts(actor, traits, roll), o.target ?? null);
+}
+
+/**
  * v0.0.852 (Lucas, 2026-12-18, M4; book, Chapter 4, Ignoring Guard): the Guard one target's damage from this roll ignores: the highest of the
  * roller's `rolls` rules with `ignoresGuard` that hold for that target ("all" beats any number; 0 when none). traits: the roll's (rollTraits, with
- * the Action's name); crit: the roll's Critical (roll:critical). Read by ccdamage.mjs for each row.
+ * the Action's name); roll: { crit, tier, ap, targets } (damageRollFacts). Read by ccdamage.mjs for each row.
  */
-export function guardIgnoredBy(actor, traits, target, { crit = false } = {}) {
+export function guardIgnoredBy(actor, traits, target, roll = {}) {
   if (!actor || !target) return 0;
   let best = 0, facts = null;
   for (const { rule: r, effect: e } of rulesOfType(actor, "rolls", { target })) {
     if (r.whoseRolls !== "theirs" || r.ignoresGuard === undefined) continue;
-    if (!facts) { const f = forTarget(rollFacts(actor, traits, { point: "R2" }), target); facts = f.with({ roll: { ...(f.get("roll") ?? {}), critical: !!crit } }); }
+    facts ??= damageRollFacts(actor, traits, { ...roll, target, crit: !!roll.crit }, { point: "R2" });
     if (!ruleHolds(r, facts, e, ["roll", "target"])) continue;
     if (r.ignoresGuard === "all") return "all";
     best = Math.max(best, Number(r.ignoresGuard) || 0);
@@ -31,24 +41,35 @@ export function guardIgnoredBy(actor, traits, target, { crit = false } = {}) {
  * v0.0.186: a passive's Bonus Damage works on every matching Action (an applied effect's is used up by its "Ends" traits);
  * "once per round" ones only while unused this turn-cycle (they carry `once`), "only against my marked target" ones only with that target,
  * and "[Mod]" in the damage is the Action's Modifier (opts.mod; nothing when it is 0 or less). opts.newAction (v0.0.951): the roll window of a new
- * Action, without the Effects that end when it starts.
+ * Action, without the Effects that end when it starts. opts also says what the roll is (damageRollFacts: target, targets, ap, crit).
+ * v0.0.343 (Open Season): and the target's Effects that add damage to Rolls made against it ("[Strike] Actions your allies make against them deal an
+ * extra [V] 1d6 Pi"); "anyone but the origin": not the creature that put it there. Those say `against` and onActor (whose rule it is).
  */
 export function collectBonuses(actor, traits, tier, opts = {}) {
-  const out = [];
+  const t = opts.target ?? null, o = { ...opts, tier };
+  return [...extraDamageOf(actor, false, rulesOfType(actor, "rolls", { target: opts.target, newAction: !!opts.newAction }), () => damageRollFacts(actor, traits, o), o),
+    ...(t ? extraDamageOf(t, true, rulesOfType(t, "rolls", { target: actor }), () => damageRollFacts(actor, traits, o, { against: true }), o) : [])];
+}
+/**
+ * v0.1.FX (C14): the extra damage of one creature's rules on a roll: the roller's own ("theirs"), or with `against` the target's ("againstThem"). Both
+ * read the same: the names in its dice, [Mod], [Boons], [D], the Action's own pool and subtype, "the next one only" (spend) and "once a round". The
+ * one difference is once a round: the roller's own is chosen after the roll (once: splitOnce holds it apart); one a target's rule adds comes by itself
+ * the first time (onceOn), and useTheirs marks it on that target.
+ */
+function extraDamageOf(bearer, against, rules, factsOf, opts) {
+  const out = [], { tier } = opts, weapon = opts.weapon === null ? {} : opts.weapon;   // null: a roll with no weapon, so [D] adds nothing (not given: a preview, its words)
   let facts = null;   // v0.0.747: the roll's facts for this target, built once (its `when`: the roll's terms and the target's)
-  for (const { rule: r, effect: e, index: i } of rulesOfType(actor, "rolls", { target: opts.target, newAction: !!opts.newAction })) {
-    if (r.whoseRolls !== "theirs" || !r.extraDamage) continue;
-    if (!facts) { facts = forTarget(rollFacts(actor, traits), opts.target ?? null); if (opts.crit !== undefined) facts = facts.with({ roll: { ...(facts.get("roll") ?? {}), critical: !!opts.crit } }); }   // v0.0.853: after the roll, its Critical (Vicious)
-    if (!ruleHolds(r, facts, e, ["roll", "target"])) continue;
+  for (const { rule: r, effect: e, index: i } of rules) {
+    if (r.whoseRolls !== (against ? "againstThem" : "theirs") || !r.extraDamage) continue;
+    if (!ruleHolds(r, facts ??= factsOf(), e, ["roll", "target"])) continue;   // against: made by its origin or not (a rule naming its origin with none is off: 4.6 row 1)
     let once = r.oncePer === "round" ? onceKey(e, "b", i) : "";
     // v0.0.678 (E8, Low Blow): a once-a-round bonus already used may be used a second time when opts.again(once, name) says so (its own key, #2)
     // v0.0.764 (Lucas, the damage window: "never prevent a toggle, just a warning"): opts.keepUsed keeps one already used, marked used (held apart)
     let used = false;
-    if (once && onceBlocked(actor, once)) { if (opts.again?.(once, shortName(e.name))) once = `${once}#2`; else if (opts.keepUsed) used = true; else continue; }
+    if (once && onceBlocked(bearer, once)) { if (against) continue; if (opts.again?.(once, shortName(e.name))) once = `${once}#2`; else if (opts.keepUsed) used = true; else continue; }
     for (const d of r.extraDamage) {
       if (!tierList(d.tiers).includes(tier)) continue;
-      const perBoon = hasBoonsToken(d.dice);
-      const dmg = dieDamage(boonsDamage(modDamage(d.dice || "", opts.mod), opts.boons), opts.weapon, tier);
+      const dmg = dieDamage(boonsDamage(modDamage(diceOf(d.dice, { actor: bearer, effect: e }), opts.mod), opts.boons), weapon, tier);
       if (dmg === null) continue;
       // v0.0.863 (E2, Feed on Misery: "deals damage on the Tier rolled ... same pool and subtype as the spell"): asAction takes the first damage
       // of the Version's Tier (opts.version); with none on that Tier it adds nothing; without a Version (a preview) it shows as it is
@@ -59,42 +80,40 @@ export function collectBonuses(actor, traits, tier, opts = {}) {
         pool = inst.pool === "M" ? "M" : "B"; sub = inst.subtype || (inst.useW ? "W" : "");
       }
       out.push({
-        ...(r.nextRollOnly && r.id ? { spend: `${e.id}|${r.id}` } : {}), ...(perBoon ? { perBoon: true, dmgKey: d.dice } : {}),
+        ...(r.nextRollOnly && r.id ? { spend: `${e.id}|${r.id}` } : {}), ...(hasBoonsToken(d.dice) ? { perBoon: true, dmgKey: d.dice } : hasDieToken(d.dice) ? { dmgKey: d.dice } : {}),
         effectId: e.id, effect: shortName(e.name), dmg, pool, sub, text: d.text || "", fxUuid: d.effect?.uuid || "",
         hover: hoverOf(flagOf(e, "hover"), flagOf(e, "description")), srcUuid: e.srcUuid || flagOf(e, "effectUuid") || e.uuid || "",
-        ...(once ? { once } : {}), ...(used ? { used: true } : {})
+        ...(against ? { against: true, onActor: bearer.uuid, ...(once ? { onceOn: once } : {}) } : { ...(once ? { once } : {}), ...(used ? { used: true } : {}) })
       });
-    }
-  }
-  // v0.0.343 (Open Season): the target's effects that add damage to Rolls made against it ("[Strike] Actions your allies make against them deal an
-  // extra [V] 1d6 Pi"); "anyone but the origin": not the creature that put it there
-  const t = opts.target ?? null;
-  let fAg = null;
-  for (const { rule: r, effect: e } of t ? rulesOfType(t, "rolls", { target: actor }) : []) {
-    if (r.whoseRolls !== "againstThem" || !r.extraDamage) continue;
-    fAg ??= againstFacts(t, actor, traits);
-    if (!ruleHolds(r, fAg, e, ["roll", "target"])) continue;   // made by its origin or not (a rule naming its origin with none is off: 4.6 row 1)
-    for (const d of r.extraDamage) {
-      if (!tierList(d.tiers).includes(tier)) continue;
-      const dmg = modDamage(d.dice || "", opts.mod);
-      if (dmg === null) continue;
-      out.push({ effectId: e.id, effect: shortName(e.name), dmg, pool: d.pool || "B", sub: d.subtype || "", text: d.text || "", fxUuid: d.effect?.uuid || "", against: true, onActor: t.uuid });
     }
   }
   return out;
 }
 /**
+ * v0.1.FX (C14): a roll against this creature took the damage its own rules add: "the next one only" is spent and "once a round" is used, on it (the GM
+ * writes it when the roller doesn't own it: markSpent, markOnce). Two rolls in the same instant can both read it as not used yet.
+ */
+export async function useTheirs(target, bonuses) {
+  const theirs = (bonuses ?? []).filter(b => b.against);
+  if (!target || !theirs.length) return;
+  await markOnce(target, theirs.map(b => b.onceOn).filter(Boolean));
+  await markSpent(target, theirs.map(b => b.spend).filter(Boolean));
+}
+/**
  * v0.0.864 (Lucas, 2026-12-19, "Build E4 and E6"; E6, Frays of Sleep): what makes this creature's damage lower on this roll: its `rolls` rules
  * (whoseRolls "theirs") with lessDamage whose roll terms hold. [{ effect, dice }]; actions.mjs rollDamage rolls each once and takes it off the damage.
+ * v0.1.FX: roll: what the roll is (damageRollFacts); "once a round" gives its key (once), and roll.kept are the keys this same damage used already
+ * (it is rolled again).
  */
-export function collectLessDamage(actor, traits, target = null) {
+export function collectLessDamage(actor, traits, roll = {}) {
   const out = [];
   let facts = null;
-  for (const { rule: r, effect: e } of rulesOfType(actor, "rolls", { target })) {
+  for (const { rule: r, effect: e, index: i } of rulesOfType(actor, "rolls", { target: roll.target ?? null })) {
     if (r.whoseRolls !== "theirs" || !r.lessDamage?.dice) continue;
-    facts ??= forTarget(rollFacts(actor, traits), target);
-    if (!ruleHolds(r, facts, e, ["roll", "target"])) continue;
-    out.push({ effect: shortName(e.name), dice: r.lessDamage.dice });
+    if (!ruleHolds(r, facts ??= damageRollFacts(actor, traits, roll), e, ["roll", "target"])) continue;
+    const once = r.oncePer === "round" ? onceKey(e, "l", i) : "";
+    if (once && onceBlocked(actor, once) && !roll.kept?.includes(once)) continue;
+    out.push({ effect: shortName(e.name), dice: r.lessDamage.dice, ...(once ? { once } : {}) });
   }
   return out;
 }
@@ -113,15 +132,15 @@ export function lowerDamage(comps, amount) {
 /**
  * v0.0.292 (PACK ROLL-DIALOG): the Bonus Damage of the creature's effects and Passives that does NOT apply to this roll, with the reason, for the
  * roll dialog's "n/a" chips ("Not this time: Word of Radiance is not a Strike") and its "already used this round" chips (off).
- * label(k): a trait's name. [{ effect, why, used, dmg, sub, pool, tiers, srcUuid }]
+ * label(k): a trait's name. roll: what is known of it (damageRollFacts). [{ effect, why, used, dmg, sub, pool, tiers, srcUuid }]
  */
-export function bonusesNotNow(actor, traits) {
+export function bonusesNotNow(actor, traits, roll = {}) {
   // v0.0.749 (stage 4): the reason in the dictionary's words ("only with a Light weapon", "only [Strike] Actions"), from the term that misses
   const out = [];
   let facts = null;
   for (const { rule: r, effect: e, index: i } of rulesOfType(actor, "rolls")) {
     if (r.whoseRolls !== "theirs" || !r.extraDamage) continue;
-    facts ??= rollFacts(actor, traits);
+    facts ??= damageRollFacts(actor, traits, roll);
     const t = testRule(r, facts, e, ["roll"]), off = t.answer !== "holds";   // v0.0.750: the rule's roll terms
     const once = r.oncePer === "round" ? onceKey(e, "b", i) : "";
     for (const d of r.extraDamage) {
@@ -139,6 +158,7 @@ export function bonusesNotNow(actor, traits) {
  * on this target's roll (its Boons left after the Banes cancel them). "[Boons]d4!" with 2 is "2d4!"; with 0 (or less) it is null (not dealt, and a
  * once-a-round use isn't spent). boons undefined (the dialog, before the roll): the words "1d4! a Boon".
  */
+const hasDieToken = dmg => /\[d\]/i.test(String(dmg ?? ""));   // v0.1.FX: "1[D]" before the roll is "1d8!" after it: its key stays the written one
 export const hasBoonsToken = dmg => /\[boons\]/i.test(String(dmg ?? ""));
 export function boonsDamage(dmg, boons) {
   if (dmg === null) return null;
@@ -178,12 +198,17 @@ export function splitOnce(list) {
   return { now, held };
 }
 /**
- * Pure: the card's extra damage buttons, one per once-a-round bonus held on any target and still unspent (spent(onceKey) says it is),
- * in the order first seen; its label is the rule's source name ("+ Dirty Fighting"). results: [{ held: [bonus] }].
+ * Pure: the once-a-round extras the roll held apart, as the damage window offers them (actions.mjs damageInput): one for each once key, in the
+ * order first seen, with each target's own amount ("": none for it). One used already stays (bonus.used): the window warns, it never prevents
+ * (v0.0.764). rows: [{ uuid, held: [bonus] }] -> [{ once, bonus, per: { uuid: dmg } }].
  */
-export function extraChoices(results, spent = () => false) {
+export function extraChoices(rows) {
   const out = new Map();
-  for (const r of results ?? []) for (const b of r?.held ?? []) if (b?.once && !b.used && !out.has(b.once) && !spent(b.once)) out.set(b.once, { once: b.once, effect: b.effect, label: `+ ${b.effect}` });
+  for (const r of rows ?? []) for (const b of r?.held ?? []) {
+    if (!b?.once) continue;
+    if (!out.has(b.once)) out.set(b.once, { once: b.once, bonus: b, per: Object.fromEntries(rows.map(x => [x.uuid, ""])) });
+    out.get(b.once).per[r.uuid] = b.dmg ?? "";
+  }
   return [...out.values()];
 }
 /** Pure: one target's bonuses for a damage roll made with the extras chosen (the once keys picked). */

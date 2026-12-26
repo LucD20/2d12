@@ -49,6 +49,16 @@ const MANUAL = {
 export const quickKinds = multi => (multi ? ["boon", "bane", "plus", "minus", "emp"] : ["boon", "bane", "fav", "doom", "plus", "minus", "emp"]);
 export const QUICK_LABEL = { boon: "Boon", bane: "Bane", fav: "Favored", doom: "Doomed", plus: "+1", minus: "−1", emp: "Empowered", enf: "Enfeebled" };
 
+/**
+ * v0.1.FX: the window on the Version of this AP: the lines and the weapon columns that count with it (inp.byVersion, rollinput.mjs: "1 Boon with Actions
+ * of 2 AP or more"). What the player switched stays (the state goes by a line's id).
+ */
+export function showVersion(inp, ap) {
+  const x = inp.byVersion?.[ap];
+  if (!x) return inp;
+  const dual = inp.dual && x.dual ? { ...inp.dual, apart: x.dual.apart, weapons: inp.dual.weapons.map((w, i) => ({ ...w, mods: x.dual.mods[i] })) } : inp.dual;
+  return { ...inp, chips: x.chips, ...(dual ? { dual } : {}) };
+}
 /** A new, empty state. */
 export const newState = (inp, old = null) => ({ ap: old?.ap ?? inp.ap ?? inp.versions?.[0]?.ap, toggled: { ...(old?.toggled ?? {}) }, manual: JSON.parse(JSON.stringify(old?.manual ?? {})),
   fold: { ...(old?.fold ?? {}) }, more: { ...(old?.more ?? {}) }, removed: [...(old?.removed ?? [])], rollMode: old?.rollMode ?? inp.rollMode ?? "publicroll", forceTier: old?.forceTier ?? 0,

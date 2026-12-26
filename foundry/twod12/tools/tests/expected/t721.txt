@@ -1,0 +1,15 @@
+--- 1 Boon: the Dirk in hand, the Dirk thrown, a knife without Thrown, a spell
+ok   with a [Thrown] weapon
+ok   with a [Concealable] weapon
+ok   with a [Melee] weapon (thrown, it still is one)
+ok   with a [Melee] Action (thrown, it isn't one)
+ok   with a [Light] weapon, as before
+ok   with a weapon that isn't [Thrown]
+ok   with a [Two-handed] weapon
+ok   Rolls against them with a [Thrown] weapon
+--- the rest of the roll
+ok   an extra 1d6 and 3 Guard ignored with a [Thrown] weapon
+ok   two weapons held: under the [Thrown] one's column
+ok   the card's Your roll line: with the Dirk in hand, with the knife
+ok   the card's Retarget onto it: with the Dirk, not with the knife
+VERDICT auto-pass (12 ok, 0 failed, 0 for Lucas's eyes)

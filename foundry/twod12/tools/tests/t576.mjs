@@ -51,7 +51,7 @@ const withDagger = new Set(["strike", "weapon", "melee", "__weapon:dagger1", "__
 const ig = (t, tr) => BN.guardIgnoredBy(mark, tr, t);
 console.log(`  the pick vs Mail ${ig(soldier, withPick)}, vs Plate ${ig(knight, withPick)}; a dagger in the other hand vs Mail ${ig(soldier, withDagger)}`);
 check("3 against Mail, 0 against Plate, 0 with another weapon", ig(soldier, withPick) === 3 && ig(knight, withPick) === 0 && ig(soldier, withDagger) === 0);
-check("the roll marks its weapon (actions.mjs __weapon, rulequery eventOf)", src("module/actions.mjs").includes("`__weapon:${w.id}`") && src("module/rulequery.mjs").includes('s.startsWith("__weapon:")'));
+check("the roll marks its weapon (actions.mjs __weapon, rulequery eventOf)", src("module/actions.mjs").includes('(it.traits.has("weapon") ? weaponMarks(w) : [])') && src("module/rulequery.mjs").includes("`__weapon:${w.id}`") && src("module/rulequery.mjs").includes('s.startsWith("__weapon:")'));
 
 console.log("--- 3b. v0.0.856: two weapons, each its own Puncture (weapon:is:host)");
 const pickA = weapon("Greatpick", ["melee", "puncture"]), pickB = weapon("Plate Pick", ["melee", "puncture"], { puncture: { amount: 1, material: "plate" } });

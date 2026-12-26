@@ -13,7 +13,7 @@ globalThis.CONFIG = { Canvas: {} };
 globalThis.game = { system: { version: "0.0.703" }, version: "14", settings: { get: () => false }, user: { isGM: true, isActiveGM: true } };
 
 const { actorOtherSenses } = await import("../../module/senses.mjs");
-const { enemyStrikeMissHooks } = await import("../../module/actions.mjs");
+const { escalationAtRoll } = await import("../../module/actions.mjs");
 
 // 1. Centralized socket router & gmOnly guard
 let seen = 0;
@@ -49,13 +49,13 @@ const scoundrel = {
   }],
   getFlag: (_ns, k) => (k === "onceUsed" ? {} : null)
 };
-const ROLL = { user: { uuid: "Actor.orc", name: "Orc" }, side: "enemy", traits: ["strike", "melee"], tier: 1 };   // v0.0.771: the roll's facts
-assert.equal(enemyStrikeMissHooks(scoundrel, "c1", { ...ROLL, side: "ally" }).length, 0);   // an ally's miss: not the hook
-assert.equal(enemyStrikeMissHooks(scoundrel, "c1", { ...ROLL, tier: 2 }).length, 0);   // a Tier 2: not a miss
-const hooks = enemyStrikeMissHooks(scoundrel, "c1", ROLL);
+const C1 = { id: "c1", started: true }, ROLL = { user: { uuid: "Actor.orc", name: "Orc" }, side: "enemy", use: { traits: ["strike", "melee"] }, tier: 1 };   // v0.0.771: the roll's facts
+assert.equal(escalationAtRoll(scoundrel, C1, { ...ROLL, side: "ally" }).length, 0);   // an ally's miss: not the hook
+assert.equal(escalationAtRoll(scoundrel, C1, { ...ROLL, tier: 2 }).length, 0);   // a Tier 2: not a miss
+const hooks = escalationAtRoll(scoundrel, C1, ROLL);
 assert.equal(hooks.length, 1);
 scoundrel.getFlag = (_ns, k) => (k === "onceUsed" ? { [hooks[0].key]: "c1" } : null);
-assert.equal(enemyStrikeMissHooks(scoundrel, "c1", ROLL).length, 0);
+assert.equal(escalationAtRoll(scoundrel, C1, ROLL).length, 0);
 
 // 4. Surge spending check
 assert.equal(surgeSpend(2, 1), 1);

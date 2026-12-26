@@ -1,0 +1,11 @@
+ok   its own, against its origin: that creature alone
+ok   its own, against its origin, the other aimed at first: that creature alone
+ok   the next Roll against them: that creature alone
+ok   the next Roll against them, the other aimed at first: that creature alone
+ok   less damage against its origin: that creature alone
+ok   less damage against its origin, the other aimed at first: that creature alone
+ok   for every creature: one damage for the Tier, as before
+ok   one's own once a round: a line in the damage window, with each creature's amount
+ok   the Tier's 2d6 is rolled once for both, the extra 1d6 once
+ok   a Critical against both: its 1d8 for each, rolled once, and 1 AP once
+VERDICT auto-pass (10 ok, 0 failed, 0 for Lucas's eyes)

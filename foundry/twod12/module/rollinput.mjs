@@ -91,8 +91,8 @@ export function modChips(mods, creatures = [], multi = false) {
 }
 
 /**
- * c: { actor, item, versions, src, useTraits, dlgTraits, previewWeapon, multi, perT, targetToken, rollsAtOthers, isSelf, areaSet, areaOutcome, extraMods, steps,
- *   newAction (v0.0.951: not a granted or free use: the Effects that end when a new Action starts are left out), bonusSeen (Map), usesReload, notices, opts, dcInfo, seen, seenWhy, mine, unseenYou, outOfRange, partsFor(version) → { tiers, crit, effects } }
+ * c: { actor, item, versions, src, useTraits, dlgTraits, previewWeapon, multi, perT, targetToken, rollsAtOthers, isSelf, areaSet, areaOutcome, extraMods,
+ *   forVersion(ap) → { steps, bonusSeen (Map) } (v0.1.FX), newAction (v0.0.951: not a granted or free use: the Effects that end when a new Action starts are left out), usesReload, notices, opts, dcInfo, seen, seenWhy, mine, unseenYou, outOfRange, partsFor(version) → { tiers, crit, effects } }
  */
 export async function rollDialogInput(c) {
   const { actor, item, src } = c, it = item.system;
@@ -128,61 +128,66 @@ export async function rollDialogInput(c) {
   else if (c.rollsAtOthers && c.areaSet) creatures = [{ uuid: "none", name: c.areaOutcome?.ok ? "No creature in the area" : "No target", def: "DC", dc: c.opts.noTargetDc ?? 13, owned: true, area: true }];
   else creatures = [{ uuid: c.rollsAtOthers ? "none" : "self", name: c.rollsAtOthers ? "No target" : (c.isSelf ? "Your roll" : "No target"), def: "DC", dc: c.opts.noTargetDc ?? c.dcInfo.dc, owned: true }];
   const single = !c.multi ? creatures[0]?.uuid : null;
-  const chips = [];
   const targetActors = c.multi ? c.perT.map(p => p.actor) : c.rollsAtOthers && c.targetToken?.actor ? [c.targetToken.actor] : [];
-  // Boons and Banes: your effects, the effects on the targets, and what the map gives (Flanking, Cover, range, Engaged, Obscured...)
-  // the core rework A4: a Save Action shows the user's Boons and Banes too: its Banes left after cancelling give every target 1 Boon on its Save
-  chips.push(...modChips([...modifierList(actor, c.dlgTraits, targetActors, null, { withDropped: true, newAction: c.newAction }), ...c.extraMods], creatures, !!c.multi));   // v0.0.649: and what it drops, with why
-  if (c.saveAct) markTheirs(actor, chips);
-  // Favored and Doomed the roll already knows: your own (Unconscious) and the target's (Hidden, Hidden to it)
-  const doom = doomStatus(actor);
-  if (doom) chips.push({ id: "syn:doom", scope: "shared", row: "banes", kind: "doom", n: 1, label: doom, start: "on", tip: "" });
-  if (!c.multi && single && c.rollsAtOthers && !c.saveAct) {
-    const hidden = c.seen === "hidden" || c.seen === "unsensed";
-    if (hidden) chips.push({ id: "syn:tdoom", scope: single, row: "banes", kind: "doom", n: 1, label: c.seen === "hidden" ? "Hidden" : "Unsensed", start: "on", tip: c.seen === "hidden" ? `By ${c.seenWhy} only` : "" });
-    if (c.unseenYou) chips.push({ id: "syn:tfav", scope: single, row: "boons", kind: "fav", n: 1, label: c.mine === "hidden" ? "Hidden to it" : "Unsensed to it", start: "on", tip: "" });
-  }
-  if (c.multi && !c.saveAct) for (const p of c.perT) (p.note ?? []).forEach((nt, k) => chips.push({ id: `syn:pnote|${p.actorUuid}|${k}`, scope: p.actorUuid, row: nt.cls === "boon" ? "boons" : "banes", kind: nt.cls === "boon" ? "fav" : "doom", n: 1, label: nt.text, start: "on",
-    tip: "" }));
-  // v0.0.854 (book, Chapter 2, Willing and Unwilling: "An Action that rolls against a willing creature is Favored", chosen before the dice): a
-  // target on the roller's side (or the roller) offers "Willing target", off; an Unconscious target counts as willing, so it starts on
-  if (c.rollsAtOthers && !c.saveAct) for (const w of willingChips(actor, creatures, c)) chips.push(w);
-  // the core rework A5: Exhausted N is N Banes on all your Rolls (Ch. 8): a modifier of its own (effects.mjs derivedMods), drawn with the others above
-  // Damage: each Empowered source by name. v0.0.407 (book, Chapter 8; Lucas, 2026-11-13): Empowered has no value (the first damage on each of your
-  // turns adds 1d6!), and Enfeebled is gone (an old effect's Enfeebled is no longer offered)
-  c.steps.empowered.forEach((x, k) => chips.push({ id: `syn:emp:${k}`, scope: "shared", row: "damage", kind: "emp", n: 1, inc: false, ...(x.spend ? { spend: x.spend } : {}), label: "Empowered", srcName: x.name, start: "on", tip: "" }));
-  // Nonlethal (Ch. 4): switching costs 1 Bane; an Action with the Nonlethal trait switches to Lethal
-  if (!c.saveAct) { const nl = it.traits.has("nonlethal"); chips.push({ id: "syn:nl", scope: "shared", row: "banes", kind: "bane", n: 1, special: "nl", label: nl ? "Lethal" : "Nonlethal", start: "off", tip: "" }); }
-  // v0.0.458 (Lucas, 2026-11-19; book Ch. 4): a Save Action doesn't roll, so switching it gives every creature 1 Boon on its Save (actions.mjs adds it to the Save card)
-  else { const nl = it.traits.has("nonlethal"); chips.push({ id: "syn:nl", scope: "shared", row: "damage", kind: "boon", n: 1, special: "nl", label: `${nl ? "Lethal" : "Nonlethal"}: +1 Boon on each Save`, start: "off", tip: "" }); }
-  // v0.0.747 (the Effect redesign, stage 3): Cornered's Boon on its Shove is modifierList's chip (a rule naming a Basic Action: final-spec 4.6 row 8)
-  // v0.0.409 (pack F2; book, Smite): "you can spend your Reaction Point to roll 1 more Smite die" (off until ticked; paid when the Action is used)
-  // v0.0.440 (Lucas, checklist: "the Reaction Point toggle is hidden"; the dice "need to grow"): always shown (pinned), and on, its die joins the Tiers
-  // v0.0.613 (Smite's 3 AP Version, paladin-redesign decision 3b): the "1 AP: 1 more Smite die" chip is gone; the extra die is the 3 AP Version's
-  // v0.0.748 (Lucas on v0.0.747, steady-draw-tiers: "lets do the functionality like the Dirty Fighting from rogue"): Steady Draw's 2dE is no
-  // longer a chip here: it is chosen after the roll, once its Tier is known, in the damage window (actions.mjs steadyOffer)
-  if (c.usesReload) chips.push({ id: "syn:reload", scope: "shared", row: "boons", kind: "fav", n: 1, special: "reload", pinned: true, label: "Reload shot", start: "off", tip: "Reload the weapon after." });
-  // Passives: the Bonus Damage of your Features, Talents and effects, shown in the Tiers they add to (Radiant Zeal "+1d6 Ho" on T1-T3, Heavy Blows "+2" on T3)
-  for (const [key, { b, tiers }] of c.bonusSeen.entries()) chips.push({ id: `pass:${key}`, ...(b.once ? { why: "chosen in the damage window" } : { bonusKey: key }), scope: "shared", row: "passives", kind: "pass", n: 0, label: b.effect, tag: b.dmg ? `+${b.dmg}${b.sub ? ` ${b.sub}` : ""}` : "", tiers, pool: b.pool, start: b.once ? "na" : "on",   // v0.0.710 (book, Dirty Fighting, S14): a once-a-round extra is chosen after the roll, on the card (was ticked here, v0.0.679)
-      // v0.0.679 (Lucas on Dirty Fighting: "I thought the player picked when to use it"): a once-a-round extra damage is off until ticked
-    tip: b.hover ? String(b.hover).replace(/<[^>]+>/g, "").slice(0, 200) : (b.dmg ? `+${b.dmg}${b.sub ? ` ${TWOD12.subtypes[b.sub === "W" ? c.previewWeapon?.system?.subtype ?? "" : b.sub] ?? ""}` : ""} damage` : b.text ?? ""), rule: b.srcUuid ? { uuid: b.srcUuid, label: b.effect } : null });
-  const seenNames = new Set([...c.bonusSeen.values()].map(x => x.b.effect));
-  for (const b of bonusesNotNow(actor, c.dlgTraits)) {
-    if (seenNames.has(b.effect)) continue;
-    seenNames.add(b.effect);
-    chips.push({ id: `passna:${b.effect}`, scope: "shared", row: "passives", kind: "pass", n: 0, label: b.effect, tag: b.dmg ? `+${b.dmg}${b.sub ? ` ${b.sub}` : ""}` : "", tiers: b.tiers, pool: b.pool, start: "na", why: b.why, tip: "", rule: b.srcUuid ? { uuid: b.srcUuid, label: b.effect } : null });
-  }
-  // v0.0.880 (Lucas, 2026-12-19: "It should show how much guard it ignored in the roll dialog"): each target's Guard that this roll's damage
-  // ignores (the roller's ignoresGuard rules, bonus.mjs guardIgnoredBy, as the damage reads them), shown only, never a switch
-  if (c.rollsAtOthers && !c.saveAct) for (const cr of creatures) {
-    if (!cr.uuid || cr.uuid === "none" || cr.uuid === "self") continue;
-    let tgt = null; try { tgt = targetActors.find(a => a?.uuid === cr.uuid) ?? fromUuidSync(cr.uuid); } catch (e) { tgt = null; }
-    const ig = tgt ? guardIgnoredBy(actor, c.dlgTraits, tgt) : 0;
-    if (!ig) continue;
-    const g = Math.max(0, Number(tgt.system?.guard) || 0);
-    chips.push({ id: `syn:ig|${cr.uuid}`, scope: c.multi ? cr.uuid : "shared", row: "passives", kind: "pass", n: 0, pinned: true, label: c.multi ? `Ignores Guard (${cr.name})` : "Ignores Guard",
-      tag: ig === "all" ? (g ? `all ${g}` : "all") : g ? `${Math.min(ig, g)} of ${g}` : `${ig}`, start: "on", tip: "" });
-  }
+  // v0.1.FX: the lines of the Version of this AP (a rule may ask the AP: "1 Boon with Actions of 2 AP or more"); the window shows the chosen one's
+  const chipsAt = ap => {
+    const chips = [], { steps, bonusSeen } = c.forVersion(ap);
+    // Boons and Banes: your effects, the effects on the targets, and what the map gives (Flanking, Cover, range, Engaged, Obscured...)
+    // the core rework A4: a Save Action shows the user's Boons and Banes too: its Banes left after cancelling give every target 1 Boon on its Save
+    chips.push(...modChips([...modifierList(actor, c.dlgTraits, targetActors, null, { withDropped: true, newAction: c.newAction, ap }), ...c.extraMods], creatures, !!c.multi));   // v0.0.649: and what it drops, with why
+    if (c.saveAct) markTheirs(actor, chips);
+    // Favored and Doomed the roll already knows: your own (Unconscious) and the target's (Hidden, Hidden to it)
+    const doom = doomStatus(actor);
+    if (doom) chips.push({ id: "syn:doom", scope: "shared", row: "banes", kind: "doom", n: 1, label: doom, start: "on", tip: "" });
+    if (!c.multi && single && c.rollsAtOthers && !c.saveAct) {
+      const hidden = c.seen === "hidden" || c.seen === "unsensed";
+      if (hidden) chips.push({ id: "syn:tdoom", scope: single, row: "banes", kind: "doom", n: 1, label: c.seen === "hidden" ? "Hidden" : "Unsensed", start: "on", tip: c.seen === "hidden" ? `By ${c.seenWhy} only` : "" });
+      if (c.unseenYou) chips.push({ id: "syn:tfav", scope: single, row: "boons", kind: "fav", n: 1, label: c.mine === "hidden" ? "Hidden to it" : "Unsensed to it", start: "on", tip: "" });
+    }
+    if (c.multi && !c.saveAct) for (const p of c.perT) (p.note ?? []).forEach((nt, k) => chips.push({ id: `syn:pnote|${p.actorUuid}|${k}`, scope: p.actorUuid, row: nt.cls === "boon" ? "boons" : "banes", kind: nt.cls === "boon" ? "fav" : "doom", n: 1, label: nt.text, start: "on",
+      tip: "" }));
+    // v0.0.854 (book, Chapter 2, Willing and Unwilling: "An Action that rolls against a willing creature is Favored", chosen before the dice): a
+    // target on the roller's side (or the roller) offers "Willing target", off; an Unconscious target counts as willing, so it starts on
+    if (c.rollsAtOthers && !c.saveAct) for (const w of willingChips(actor, creatures, c)) chips.push(w);
+    // the core rework A5: Exhausted N is N Banes on all your Rolls (Ch. 8): a modifier of its own (effects.mjs derivedMods), drawn with the others above
+    // Damage: each Empowered source by name. v0.0.407 (book, Chapter 8; Lucas, 2026-11-13): Empowered has no value (the first damage on each of your
+    // turns adds 1d6!), and Enfeebled is gone (an old effect's Enfeebled is no longer offered)
+    steps.empowered.forEach((x, k) => chips.push({ id: `syn:emp:${k}`, scope: "shared", row: "damage", kind: "emp", n: 1, inc: false, ...(x.spend ? { spend: x.spend } : {}), label: "Empowered", srcName: x.name, start: "on", tip: "" }));
+    // Nonlethal (Ch. 4): switching costs 1 Bane; an Action with the Nonlethal trait switches to Lethal
+    if (!c.saveAct) { const nl = it.traits.has("nonlethal"); chips.push({ id: "syn:nl", scope: "shared", row: "banes", kind: "bane", n: 1, special: "nl", label: nl ? "Lethal" : "Nonlethal", start: "off", tip: "" }); }
+    // v0.0.458 (Lucas, 2026-11-19; book Ch. 4): a Save Action doesn't roll, so switching it gives every creature 1 Boon on its Save (actions.mjs adds it to the Save card)
+    else { const nl = it.traits.has("nonlethal"); chips.push({ id: "syn:nl", scope: "shared", row: "damage", kind: "boon", n: 1, special: "nl", label: `${nl ? "Lethal" : "Nonlethal"}: +1 Boon on each Save`, start: "off", tip: "" }); }
+    // v0.0.747 (the Effect redesign, stage 3): Cornered's Boon on its Shove is modifierList's chip (a rule naming a Basic Action: final-spec 4.6 row 8)
+    // v0.0.409 (pack F2; book, Smite): "you can spend your Reaction Point to roll 1 more Smite die" (off until ticked; paid when the Action is used)
+    // v0.0.440 (Lucas, checklist: "the Reaction Point toggle is hidden"; the dice "need to grow"): always shown (pinned), and on, its die joins the Tiers
+    // v0.0.613 (Smite's 3 AP Version, paladin-redesign decision 3b): the "1 AP: 1 more Smite die" chip is gone; the extra die is the 3 AP Version's
+    // v0.0.748 (Lucas on v0.0.747, steady-draw-tiers: "lets do the functionality like the Dirty Fighting from rogue"): Steady Draw's 2dE is no
+    // longer a chip here: it is chosen after the roll, once its Tier is known, in the damage window (actions.mjs steadyOffer)
+    if (c.usesReload) chips.push({ id: "syn:reload", scope: "shared", row: "boons", kind: "fav", n: 1, special: "reload", pinned: true, label: "Reload shot", start: "off", tip: "Reload the weapon after." });
+    // Passives: the Bonus Damage of your Features, Talents and effects, shown in the Tiers they add to (Radiant Zeal "+1d6 Ho" on T1-T3, Heavy Blows "+2" on T3)
+    for (const [key, { b, tiers }] of bonusSeen.entries()) chips.push({ id: `pass:${key}`, ...(b.once ? { why: "chosen in the damage window" } : { bonusKey: key }), scope: "shared", row: "passives", kind: "pass", n: 0, label: b.effect, tag: b.dmg ? `+${b.dmg}${b.sub ? ` ${b.sub}` : ""}` : "", tiers, pool: b.pool, start: b.once ? "na" : "on",   // v0.0.710 (book, Dirty Fighting, S14): a once-a-round extra is chosen after the roll, on the card (was ticked here, v0.0.679)
+        // v0.0.679 (Lucas on Dirty Fighting: "I thought the player picked when to use it"): a once-a-round extra damage is off until ticked
+      tip: b.hover ? String(b.hover).replace(/<[^>]+>/g, "").slice(0, 200) : (b.dmg ? `+${b.dmg}${b.sub ? ` ${TWOD12.subtypes[b.sub === "W" ? c.previewWeapon?.system?.subtype ?? "" : b.sub] ?? ""}` : ""} damage` : b.text ?? ""), rule: b.srcUuid ? { uuid: b.srcUuid, label: b.effect } : null });
+    const seenNames = new Set([...bonusSeen.values()].map(x => x.b.effect));
+    for (const b of bonusesNotNow(actor, c.dlgTraits, { targets: targetActors, ap })) {
+      if (seenNames.has(b.effect)) continue;
+      seenNames.add(b.effect);
+      chips.push({ id: `passna:${b.effect}`, scope: "shared", row: "passives", kind: "pass", n: 0, label: b.effect, tag: b.dmg ? `+${b.dmg}${b.sub ? ` ${b.sub}` : ""}` : "", tiers: b.tiers, pool: b.pool, start: "na", why: b.why, tip: "", rule: b.srcUuid ? { uuid: b.srcUuid, label: b.effect } : null });
+    }
+    // v0.0.880 (Lucas, 2026-12-19: "It should show how much guard it ignored in the roll dialog"): each target's Guard that this roll's damage
+    // ignores (the roller's ignoresGuard rules, bonus.mjs guardIgnoredBy, as the damage reads them), shown only, never a switch
+    if (c.rollsAtOthers && !c.saveAct) for (const cr of creatures) {
+      if (!cr.uuid || cr.uuid === "none" || cr.uuid === "self") continue;
+      let tgt = null; try { tgt = targetActors.find(a => a?.uuid === cr.uuid) ?? fromUuidSync(cr.uuid); } catch (e) { tgt = null; }
+      const ig = tgt ? guardIgnoredBy(actor, c.dlgTraits, tgt, { targets: targetActors, ap }) : 0;
+      if (!ig) continue;
+      const g = Math.max(0, Number(tgt.system?.guard) || 0);
+      chips.push({ id: `syn:ig|${cr.uuid}`, scope: c.multi ? cr.uuid : "shared", row: "passives", kind: "pass", n: 0, pinned: true, label: c.multi ? `Ignores Guard (${cr.name})` : "Ignores Guard",
+        tag: ig === "all" ? (g ? `all ${g}` : "all") : g ? `${Math.min(ig, g)} of ${g}` : `${ig}`, start: "on", tip: "" });
+    }
+    return chips;
+  };
+  const openAp = c.opts.rdState?.ap ?? versions.find(v => !v.disabled)?.ap ?? versions[0]?.ap, byVersion = Object.fromEntries(versions.map(v => [v.ap, { chips: chipsAt(v.ap) }]));
   // what blocks the Roll: a spent Frequency (a granted use is free), a target out of range
   const blocked = [];
   const fd = c.opts.free ? null : isFaded(actor, item);
@@ -231,13 +236,13 @@ export async function rollDialogInput(c) {
   }
   return {
     name: item.name, flavor: it.flavor ?? "", reaction: !!it.reaction, freq, freqLabel: freq && !["none", ""].includes(freq) ? fl : "", freqColor: FREQ_COLORS[freq] ?? FREQ_COLORS[""],
-    versions, ap: c.opts.rdState?.ap ?? versions.find(v => !v.disabled)?.ap ?? versions[0]?.ap,
+    versions, ap: openAp,
     roll: { mod: Number(src.mod) || 0, name: String(src.chip ?? "").replace(/\s*Modifier$/i, "") || "Modifier" },
     multi: !!c.multi, self: !c.rollsAtOthers, area: c.areaSet ? { off: versions.filter(v => v.noArea).map(v => Number(v.ap)), label: areaWords(c.areaSet.shape, c.areaSet.distance), placed: !!c.areaOutcome?.ok,
       // v0.0.397: the size of each Version (the dialog's Version buttons choose it before the area is placed); no square grid: nothing to place
       labels: Object.fromEntries(versions.map(v => [v.ap, areaWords(c.areaSet.shape, v.areaSize || c.areaSet.distance)])),
       noPlace: !(globalThis.canvas?.ready && globalThis.canvas?.grid?.isSquare) } : null,
-    nonlethalAction: it.traits.has("nonlethal"), chips, creatures, hideDef, designer, canForce: !!game.user?.isGM, blocked, freqWhy, rollMode: rm.cur, rollModes: rm.list, showAvg: showStats, showOdds: showStats,
+    nonlethalAction: it.traits.has("nonlethal"), chips: (byVersion[openAp] ?? byVersion[versions[0]?.ap])?.chips ?? [], byVersion, creatures, hideDef, designer, canForce: !!game.user?.isGM, blocked, freqWhy, rollMode: rm.cur, rollModes: rm.list, showAvg: showStats, showOdds: showStats,
     // v0.0.293: a Save Action: the targets roll the Save named on its Vs. line against your DC (11 + your Modifier)
     save: c.saveAct ? { label: vsText(it, { src, rolls: true }) || "Save", dc: saveDcOf(src, actor.system?.attributes), targets: saveTargets } : null,
     setupPending: !!c.setupPending,

@@ -1,0 +1,21 @@
+--- the lines of each Version
+ok   1 Boon with Actions of 2 AP or more: at 1 AP, at 2 AP
+ok   ... and the rolls count it so
+ok   1 Boon with Actions of not 2 AP or more: at 1 AP, at 2 AP
+ok   ... and the rolls count it so
+ok   1 Boon with Actions of 1 AP: at 1 AP, at 2 AP
+ok   ... and the rolls count it so
+ok   the line that doesn't count says why, and one switched on by hand stays on
+ok   opened on its 2 AP Version (the HUD's button): it counts; with no window too
+--- the target's rule, several targets
+ok   Rolls against them, Actions of 2 AP or more: at 2 AP
+ok   ... at 1 AP: none
+ok   ... two targets: against that one
+--- Empowered and the extra damage
+ok   Empowered: at 2 AP, not at 1
+ok   an extra 1d6: off, then on at 2 AP, dealt; unticked there, left out
+--- two weapons held, the card, another target
+ok   two weapons, with a Light one of 2 AP or more: under the Light one's column, at 2 AP alone
+ok   the card's Your roll line: a card with one Version, 2 AP: it counts
+ok   the card's Retarget onto it: a 2 AP roll counts its rule, a 1 AP roll doesn't
+VERDICT auto-pass (16 ok, 0 failed, 0 for Lucas's eyes)

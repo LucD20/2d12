@@ -7,7 +7,7 @@
 // The pure parts are in condrules.mjs & rulequery.mjs.
 import { turnEnder } from "./turnend.mjs";   // v0.0.984: whose turn ended
 import { setSeenGate } from "./escalation.mjs";
-import { dazeSplit, bleedOf, bleedLive, bleedPool, bleedText, hasBleed } from "./condrules.mjs";
+import { dazeSplit, turnEndDamageOf, originDc, bleedPool, bleedText, hasBleed } from "./condrules.mjs";
 import { effectRules, effectEnds, itemRules, itemEnds, numberOf, shadowed } from "./rulequery.mjs";
 import { chosenOptions } from "./fxrules.mjs";
 import { sysLine, sysCard } from "./sysmsg.mjs";
@@ -83,11 +83,12 @@ export async function dazeAtTurnStart(c) {
 export const halveComps = comps => halveInPlace(comps);
 /** Lingering (v0.0.414 the book's name; v0.0.945 its key too, was bleed): at the end of each of the creature's turns, its damage is rolled on a damage card targeting it. */
 export async function bleedAtTurnEnd(actor, { onlyHalf = false, logAt = null } = {}) {
-  const list = fxList(actor).filter(e => !e.disabled && (!onlyHalf || e.getFlag?.("twod12", "shakeHalf")) && bleedLive(actor, e)).map(e => [e, bleedOf(e)]).filter(([, b]) => b);
+  const list = turnEndDamageOf(actor, fxList(actor).filter(e => !e.disabled && (!onlyHalf || e.getFlag?.("twod12", "shakeHalf"))));   // v0.1.FX (R8): every turn-end rule of each
   if (!list.length) return;
   const { parseParts, rollParts } = await import("./inline.mjs");
   const tok = tokenOf(actor);
-  for (const [e, b] of list) {
+  for (const { effect: e, b } of list) {
+    if (Number(b.dmg) <= 0) continue;   // v0.1.FX: its names came to nothing ("@origin.pow" of 0)
     const pool = bleedPool(b.pool, b.attrs);
     const parts = parseParts(`[${pool === "M" ? "R" : "V"}] ${b.dmg}${b.sub ? ` ${b.sub}` : ""}`);
     if (!parts.damage.length) continue;
@@ -97,8 +98,8 @@ export async function bleedAtTurnEnd(actor, { onlyHalf = false, logAt = null } =
     const note = half ? `<i class="fa-solid fa-droplet-slash" aria-hidden="true"></i> Halved (Shake Off, Tier 2): it ends now.` : "";   // v0.0.613 (playtest 24, M2: Lucas, remove "Ends with Shake Off ... Save, DC 13.")
     const { postCcDamage } = await import("./ccdamage.mjs");
     await postCcDamage({ indirect: true, actor: originActor(e), title: bleedText(b), groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: tok ? [{ uuid: tok.document.uuid, name: tok.name, tier: 0, g: 0 }] : [], rolls, originUuid: e.origin ?? "", note, noNl: true, traits: e.getFlag?.("twod12", "cause")?.traits ?? [], logAt });   // v0.0.612: the traits of the Action that gave it (Unburnt: your own [Fire, Spell] Lingering)
-    if (half) await e.delete();
   }
+  for (const e of new Set(list.map(x => x.effect))) if (e.getFlag?.("twod12", "shakeHalf")) await e.delete();
 }
 
 /**
@@ -111,7 +112,7 @@ export async function saveEndAtTurnEnd(actor) {
     const s = effectEnds(e).save;
     if (!s || s.rolled !== "endOfTurn") continue;
     let dc = Number(s.dc) || 13;
-    if (s.dc === "origin") { const o = originActor(e); const os = o?.system ?? {}; dc = 11 + Math.max(Number(os.powerMod ?? os.magicMod) || 0, Number(os.weaponMod) || 0, Number(os.signatureMod) || 0); }
+    if (s.dc === "origin") dc = originDc(e);
     const t2 = s.onTier2 === "ends" ? "Tier 2: it ends." : s.onTier2 === "halvedAndEnds" ? "Tier 2: halved and ends this turn." : "Tier 2: nothing.";
     const lead = `${esc(ATTR[s.attribute] ?? "Body")} Save, DC ${dc}`;
     const text = `Roll it: Tier 3 ends <b>${esc(e.name)}</b>. ${t2} Tier 1: nothing. <button type="button" data-twod12="fxEnd" data-fx="${esc(e.uuid)}">It ends</button>`;

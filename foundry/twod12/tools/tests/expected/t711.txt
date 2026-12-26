@@ -1,0 +1,44 @@
+--- each term counts
+ok   only from a [Strike]: a Strike, yes
+ok   ... a spell, no
+ok   not from a [Strike]: a Strike, no
+ok   from a Fire spell, by its Path: yes
+ok   ... a Strike, no
+ok   to a Bloodied creature: it is, yes
+ok   ... it isn't, no
+ok   Fire or Cold: Fire, yes
+ok   ... Slashing, no
+ok   anything but Fire: Fire, no
+ok   to a creature that isn't undead: an undead, no
+ok   ... the orc, yes
+ok   on a Tier 3: a Tier 3, yes
+ok   ... a Tier 2, no
+ok   Resolve damage: Vigor, no
+ok   ... Resolve, yes
+ok   an enemy: yes
+ok   an ally: no
+ok   adjacent: yes
+ok   ... 4 squares away, no
+--- the damage it takes
+ok   its own rule, from a [Strike]: yes
+ok   ... a spell, no
+ok   while it is Bloodied: it isn't, no
+ok   a rule about the damage it deals doesn't answer the damage it takes
+ok   nor the other way around
+--- the value and the cause
+ok   a value of 3 arrives as 3
+ok   with the Action, its Tier, AP and traits
+ok   from who dealt it
+ok   the chat says the value
+ok   a grant of it too
+ok   no value said: 1, as before
+--- before the roll: what may happen (triggers.mjs triggerNotices, as actions.mjs asks it for a Fire Bolt)
+ok   Fire damage: said
+ok   Cold damage: not
+ok   on a Tier 3, not rolled yet: said
+ok   only from a [Melee] Action: not
+ok   Resolve damage, not known yet: said
+--- the editor's save
+ok   a rule about the damage it takes stays so (Anointed in Ash)
+ok   one that doesn't say whose is its own
+VERDICT auto-pass (38 ok, 0 failed, 0 for Lucas's eyes)

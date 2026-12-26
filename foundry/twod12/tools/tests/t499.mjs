@@ -51,7 +51,7 @@ const senders = [
   ["actions.mjs, a no-damage Tier's chips name the Tier", "module/actions.mjs", /applyConditionChip\(chip, \{ targets: uuids\.map[^\n]*message: cmsg, tier: t \}/],
   ["actions.mjs, Raise Shield", "module/actions.mjs", /createEffect\(actor, fxItem, \{ \.\.\.originInfo\(actor\.uuid\), srcName: item\.name, cause: \{/],
   ["ccdamage.mjs, a row's Tier", "module/ccdamage.mjs", /cause: \{ actionName: s\.name \?\? "", tier: Number\(r\.tier\) \|\| 0, ap: s\.ap/],
-  ["damage.mjs, the card's (5 senders)", "module/damage.mjs", /cardOrigin\(f, /g],
+  ["damage.mjs, the card's (6 senders, v0.1.FX: the damage moment's)", "module/damage.mjs", /cardOrigin\(f, /g],
   ["inline.mjs, an @Effect chip (2 senders)", "module/inline.mjs", /cause: chipCause\(ctx, origin\)/g],
   ["inline.mjs, an @Condition chip", "module/inline.mjs", /cause: chipCause\(ctx, src\)/],
   ["ccdamage.mjs, a row's Conditions take its cause", "module/ccdamage.mjs", /applyConditionChip\(chip, \{[^\n]*cause: origin\.cause, echo: s\.echo \?\? 0 \}/],

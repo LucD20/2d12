@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t534.mjs)
-// v0.0.781 (the audit of v0.0.771-780): (a) an "after they use an Action" rule reads its Rules name (rulequery.mjs afterActionRules, name);
+// v0.0.781 (the audit of v0.0.771-780): (a) an "after they use an Action" rule reads its Rules name (automation.mjs afterUseRules, name);
 // (b) a Basic Action's own Speed (speedmods.mjs basicSpeed: a dragged Advance, Evade's label, Crawl's warning); (c) the readers fixed by reading
 // their source: the moments' Rules name, the auto-started moves' stamp, a token's number kept, a faint instance's disc, a Boon's card slug.
 import * as K from "./t501-corpus.mjs";
@@ -9,6 +9,7 @@ const ROOTURL = new URL("../../", import.meta.url).href;
 const FR = await import(ROOTURL + "module/fxrules.mjs");
 const RQ = await import(ROOTURL + "module/rulequery.mjs");
 const SM = await import(ROOTURL + "module/speedmods.mjs");
+const AU = await import(ROOTURL + "module/automation.mjs");
 const { slugOf } = await import(ROOTURL + "module/facts.mjs");
 
 let fails = 0, seq = 0;
@@ -22,7 +23,7 @@ const pc = (name, effects = [], speed = 5) => ({ id: name, name, uuid: `Actor.${
 console.log("--- (a) Aveline: \"after she uses Smite\"");
 const smiteRule = { id: "r1", ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: { uuid: "Item.zeal" }, when: ["user:is:self", "action:name:smite"] };
 const aveline = pc("Aveline", [fx("Zeal of Smite", [smiteRule])]);
-const by = n => RQ.afterActionRules(aveline, { traits: ["strike"], ap: 1, ...(n ? { name: n } : {}) }).length;
+const by = n => AU.afterUseRules(aveline, null, "givesEffect", { traits: ["strike"], paid: 1, ...(n ? { name: n } : {}) }).length;
 console.log(`her use of Smite: ${by("smite")} | of Judge: ${by("judge")} | no name: ${by("")}`);
 check("the rule answers its Action by name", by("smite") === 1 && by("judge") === 0 && by("") === 0);
 
@@ -40,7 +41,7 @@ console.log(`"Obscured by Goblin (2)" -> "${strip("Obscured by Goblin (2)")}" | 
 check("a token's number stays, a tag goes (chatcards.mjs, the chips)", strip("Obscured by Goblin (2)") === "Obscured by Goblin (2)" && strip("High cover (Doomed)") === "High cover"
   && (src("chatcards.mjs").match(/\(\?!\\d\+\\\)\)/g) ?? []).length === 2 && A.includes("(?!\\d+\\))"));
 check("the moments read the Rules name (useMoment, strikeMoment, the miss hooks)", M.includes("action: { item, ...use }") && M.includes("name: slug || name")
-  && A.includes("slug: actionSlugOf(item), msgId: cmsg?.id") && A.includes("tier: 1, name: actionSlugOf(item) });") && A.includes("name: roll.name ?? \"\""));
+  && A.includes("slug: actionSlugOf(item), msgId: cmsg?.id") && A.includes("crit: !!t.chk?.crit, use: { item, ...used } }))") && A.includes("action: use, weapon: use.weapon });"));   // v0.1.FX: the item says its own (useFactsOf)
 check("the auto-started moves carry their Action (Charge, Trail, Evade, the banner, a chain)", (A.match(/stampChip\("Move", parseInline\("Move", /g) ?? []).length === 5 && A.includes("|action:${own}"));
 check("a dragged move is an Advance", (MV.match(/basicSpeed\(c\.actor, "advance"\)/g) ?? []).length === 2);
 check("a faint instance gets no disc", src("tokenhalo.mjs").includes("return { sprite: sp, drop: true }") && src("tokenhalo.mjs").includes("all.filter(i => !i.drop)"));

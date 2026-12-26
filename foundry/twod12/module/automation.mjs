@@ -5,12 +5,11 @@
 //   Only against my marked target: the creature an Action with "Marks the target" marked (Mark Quarry). The mark is the actor flag twod12.quarry.
 //   Ignore a Bane: a Bane rule that matching Actions don't take (one range Bane less; the Engaged Banes).
 //   Rally Points: each Rally Point heals more, for the creature and its allies within N squares.
-import { actionSlugOf } from "./facts.mjs";   // v0.0.781: an "after they use" rule reads the Action's Rules name
 import { turnCycleBlocked } from "./usage.mjs";
 import { oneAtATime, deleteEffects } from "./util.mjs";
-import { grantedValue, capValue } from "./fxrules.mjs";
+import { MOMENT_PAIRS, grantedValue, capValue } from "./fxrules.mjs";
 import { resolve, valuesOf } from "./formula.mjs";
-import { effectRules, spendableIds, rulesOfType, shortName, flagOf, afterActionRules, rollFacts, forTarget, againstFacts, ruleHolds, sameKey, effectOriginActor, momentFacts, triggerTest, hostFacts } from "./rulequery.mjs";
+import { effectRules, spendableIds, rulesOfType, shortName, flagOf, rollFacts, forTarget, againstFacts, ruleHolds, sameKey, effectOriginActor, momentFacts, triggerTest, hostFacts } from "./rulequery.mjs";
 import { whenNames } from "./facts.mjs";
 const F = "twod12";
 
@@ -110,14 +109,15 @@ const ignoreFacts = (actor, traits, target, opts = {}) => rollFacts(actor, trait
  *  of the roll they share, so the rule must hold for each); none: a term about the target closes the rule. */
 export const ignoreHolds = (r, e, facts, target = null) => { const ts = listOfTargets(target); return (ts.length ? ts : [null]).every(t => ruleHolds(r, t ? forTarget(facts, t) : facts, e, ["roll", "target"])); };
 
-/** The names of what lets this creature ignore a Bane rule for an Action with these traits ([] when nothing does). target: ignoreHolds'. */
-export function ignoredBy(actor, rule, traits, target = null) {
+/** The names of what lets this creature ignore a Bane rule for an Action with these traits ([] when nothing does). target: ignoreHolds'; roll: what else
+ *  the reader knows of it (eventOf: ap). */
+export function ignoredBy(actor, rule, traits, target = null, roll = {}) {
   const out = [], seen = new Set();
   out.all = false;   // v0.0.323 (PACK EFFECT-SHEET): one of them ignores ALL the range Banes
   let facts = null;
   for (const { rule: r, effect: e } of rulesOfType(actor, "rolls")) {
     if (r.whoseRolls !== "theirs" || !ignMatchesRule(r, rule)) continue;
-    if (!ignoreHolds(r, e, facts ??= ignoreFacts(actor, traits, target), target)) continue;
+    if (!ignoreHolds(r, e, facts ??= ignoreFacts(actor, traits, target, roll), target)) continue;
     if (!seen.has(e)) { seen.add(e); out.push(shortName(e.name)); }
     if (rule === "rangeBane" && r.ignores.rangeBanes === "all") out.all = true;
   }
@@ -210,23 +210,77 @@ export async function rallyBonusFor(actor) {
   return best;
 }
 
+/* ------------------------------------------------------------------ v0.1.FX (the Effects review, R31): "at a moment, do this" */
+/**
+ * THE CONTRACT of a moment's reader: the function that runs a creature's rules when something happens (an `atMoment` rule, or a `grants` rule with a
+ * moment). It has these parts, and does the rest itself (the chat line, the flag its stamps are kept in):
+ *   1. it says what happened: rulequery.mjs momentFacts(moment, { who, the targets, the Action, the damage... }). A fact it doesn't say is unknown,
+ *      and closes the rule that asks for it: say all you have in hand;
+ *   2. momentRules: the creature's rules that run now;
+ *   3. onceOk, stampOnce: "once a turn", "once an encounter";
+ *   4. giveFromRule: the rule's Effect, with its value.
+ * Only the pairs of fxrules.mjs MOMENT_PAIRS (a moment and what is done at it) run: a new one is a line there and its reader.
+ */
+/** What a rule does at its moment ("": nothing to run: no Effect picked, or a grant of an Action, which is asked: messagesFor). */
+const doesOf = r => { const does = r.ruleType === "grants" ? "givesEffect" : r.does; return does === "givesEffect" && !r.effect?.uuid ? "" : does; };
+/**
+ * Pure: the rules of `bearer` that do `does` at `moment` and whose whole `when` holds over mf (momentFacts), read once for each target. Each is
+ * rulesOfType's entry, with `targets`: the ones it holds for, as the reader gave them ([] when the moment names none). mayFire: what isn't known yet
+ * counts as holding (the roll window, before the roll).
+ */
+export function momentRules(bearer, moment, does, mf, { mayFire = false } = {}) {
+  if (!bearer || !MOMENT_PAIRS[moment]?.includes(does)) return [];
+  const runs = (x, targets) => { const a = triggerTest(x.rule.when, { facts: hostFacts(mf.facts, x.effect, x.rule), targets }).answer; return a === "holds" || (mayFire && a === "unknown"); };
+  return ["atMoment", "grants"].flatMap(type => rulesOfType(bearer, type)).filter(x => x.rule.moment === moment && doesOf(x.rule) === does)
+    .map(x => ({ ...x, targets: mf.targets.filter(t => runs(x, [t])).map(t => t.party ?? { actor: t.actor }) }))
+    .filter(x => (mf.targets.length ? x.targets.length : runs(x, [])));
+}
+const turnNow = c => (c?.started && c?.id ? `${c.id}:${c.round}:${c.turn ?? 0}` : "");
+/** Pure: what a rule's "once" is counted in now: the encounter ("once an encounter") or the turn in progress; "": there is none. */
+const onceNow = (rule, combat) => (rule.oncePer === "encounter" ? (combat?.started ? String(combat.id ?? "") : "") : turnNow(combat));
+/** Pure: may a rule run now? kept: its reader's stamps, { key: stamp, or { at: stamp } }. With no turn or encounter to count in, a "once" waits. */
+export function onceOk(rule, kept, key, combat) {
+  if (!rule.oncePer) return true;
+  const now = onceNow(rule, combat), was = kept?.[key];
+  return !!now && (was && typeof was === "object" ? was.at : was) !== now;
+}
+/** Pure: writes in `kept` that a rule with a "once" ran now (extra: what the reader keeps beside the stamp). */
+export const stampOnce = (rule, kept, key, combat, extra = null) => { if (rule.oncePer) kept[key] = extra ? { at: onceNow(rule, combat), ...extra } : onceNow(rule, combat); };
+/** Pure: the value a rule gives its Effect on a creature that has `now` of it (0: it doesn't have it); undefined: the rule says none, or the Effect has none. */
+export const valueFromRule = (rule, fx, to, now = 0) => (rule.effectValue && fx?.system?.hasValue ? capValue(grantedValue(rule, now, { level: to?.system?.level }), fx.system.maxValue) : undefined);   // v0.0.616: the Effect's own cap too
+/**
+ * Gives a rule's Effect to a creature its user owns (another's: effects.mjs applyEffects, with valueFromRule). A rule that says a value: the one it
+ * has is set to it, and keeps its duration; renew: it is put on again with it, and its duration starts again. A rule that says none: put on again,
+ * as any Effect. over, extra: createEffect's (over.aim: the one it has against that creature). Returns { changed, value, raised, was }: raised, the
+ * Effect it had, when only its value was set, from `was`.
+ */
+export async function giveFromRule(rule, fx, to, origin, { renew = false, over = null, extra = {} } = {}) {
+  const { createEffect, setValued } = await import("./effects.mjs");
+  const have = [...(to.effects ?? [])].find(x => !x.disabled && flagOf(x, "effectUuid") === fx.uuid && (!over?.aim || ["", over.aim].includes(flagOf(x, "aimUuid") ?? ""))) ?? null;
+  const now = have ? Math.max(0, Math.trunc(Number(flagOf(have, "value"))) || 0) : 0, value = valueFromRule(rule, fx, to, now), changed = !have || (value !== undefined && value !== now);
+  const set = !!have && value !== undefined && !renew;
+  if (!set) await createEffect(to, fx, origin, value === undefined ? over : { ...over, value }, extra);
+  else if (changed) await setValued(have, value);
+  return { changed, value, raised: set && changed ? have : null, was: now };
+}
+
 /* ------------------------------------------------------------------ v0.0.187: an Effect each turn */
 /** v0.0.750 (stage 5): does a rule ask for an Escalation (a passive's rung: passives.mjs adds the term when it reads it)? */
 export const escalationRung = r => Math.max(0, ...(r?.when ?? []).map(t => (Array.isArray(t?.atLeast) && t.atLeast[0] === "self:escalation" ? Number(t.atLeast[1]) || 0 : 0)));
-const turnStartEffectUuids = (actor, { gatedOnly = false } = {}) => {
-  const out = [];
-  for (const { rule: r } of rulesOfType(actor, "atMoment")) {
-    if (r.moment !== "turnStart" || r.does !== "givesEffect" || !r.effect?.uuid) continue;
-    if (gatedOnly && !(escalationRung(r) > 0)) continue;
-    out.push(r.effect.uuid);
+/** The creature's rules that give an Effect when its turn starts, or when an encounter does. */
+const startRules = (actor, moment) => momentRules(actor, moment, "givesEffect", momentFacts(moment, { self: actor, user: { actor } }));
+/** Gives the creature the Effect of each of those rules, its duration started again (giveFromRule). Returns the uuids of what it gave. */
+async function giveAtStart(actor, rules, { origin = {}, extra = {} } = {}) {
+  const { originInfo } = await import("./effects.mjs"), given = [];
+  for (const { rule } of rules) {
+    const fx = await fromUuid(rule.effect.uuid);
+    if (fx?.type !== "effect") continue;
+    await giveFromRule(rule, fx, actor, { ...originInfo(actor.uuid), ...origin }, { renew: true, extra });
+    given.push(rule.effect.uuid);
   }
-  for (const { rule: r } of rulesOfType(actor, "grants")) {
-    if (!r.effect?.uuid || r.moment !== "turnStart") continue;
-    if (gatedOnly && !(escalationRung(r) > 0)) continue;
-    out.push(r.effect.uuid);
-  }
-  return out;
-};
+  return given;
+}
+const TURN_START = { origin: { escalation: true }, extra: { turnStart: true } };
 
 /**
  * The start of a creature's turn (the active GM): each "Effect each turn" setting of its Features, Talents and effects that works now
@@ -239,16 +293,7 @@ const turnStartEffectUuids = (actor, { gatedOnly = false } = {}) => {
 export async function applyTurnStartEffects(actor) { return oneAtATime(actor, () => turnStartEffects(actor)); }
 async function turnStartEffects(actor) {
   if (!actor) return 0;
-  const { createEffect, originInfo } = await import("./effects.mjs");
-  let n = 0;
-  const given = [];
-  for (const fxUuid of turnStartEffectUuids(actor)) {
-    const item = await fromUuid(fxUuid);
-    if (item?.type !== "effect") continue;
-    await createEffect(actor, item, { ...originInfo(actor.uuid), escalation: true }, null, { turnStart: true });
-    given.push(fxUuid);
-    n++;
-  }
+  const given = await giveAtStart(actor, startRules(actor, "turnStart"), TURN_START);
   // v0.0.194: when each was given (the Escalation block reads it: given this turn-cycle and gone = "Used"; still there = "Ready").
   const c = globalThis.game?.combat;
   if (given.length && c?.started && actor.isOwner) {
@@ -256,7 +301,7 @@ async function turnStartEffects(actor) {
     for (const u of given) at[tsKey(u)] = [c.round, c.turn];
     await actor.setFlag(F, "tsGiven", at);
   }
-  return n;
+  return given.length;
 }
 /**
  * v0.0.249 (Lucas): a rung Passive's effect comes as soon as the Escalation reaches its rung, not only at the start of the creature's turn:
@@ -265,73 +310,42 @@ async function turnStartEffects(actor) {
 export async function applyReachedEffects(actor) { return oneAtATime(actor, () => reachedEffects(actor)); }
 async function reachedEffects(actor) {
   if (!actor || !globalThis.game?.combat?.started) return 0;
-  const { createEffect, originInfo } = await import("./effects.mjs");
-  const has = u => actor.effects.some(x => x.getFlag(F, "effectUuid") === u);
+  const lacks = u => !actor.effects.some(x => x.getFlag(F, "effectUuid") === u), rules = startRules(actor, "turnStart").filter(x => escalationRung(x.rule) > 0);
   let n = 0;
-  for (const fxUuid of turnStartEffectUuids(actor, { gatedOnly: true })) {
-    if (has(fxUuid)) continue;
-    const item = await fromUuid(fxUuid);
-    if (item?.type !== "effect") continue;
-    await createEffect(actor, item, { ...originInfo(actor.uuid), escalation: true }, null, { turnStart: true });
-    n++;
-  }
+  for (const x of rules) if (lacks(x.rule.effect.uuid)) n += (await giveAtStart(actor, [x], TURN_START)).length;   // one at a time: two rules may give one Effect
   return n;
 }
 export const tsKey = uuid => String(uuid).replace(/\./g, "_");
 /** v0.0.323 (PACK EFFECT-SHEET): "Grants: an Effect, at the start of each encounter": given when the encounter starts (the active GM). */
-export async function applyEncounterStartEffects(actor) {
-  if (!actor) return 0;
-  const { createEffect, originInfo } = await import("./effects.mjs");
-  const uuids = [];
-  for (const { rule: r } of rulesOfType(actor, "atMoment")) if (r.moment === "encounterStart" && r.does === "givesEffect" && r.effect?.uuid) uuids.push(r.effect.uuid);
-  for (const { rule: r } of rulesOfType(actor, "grants")) if (r.effect?.uuid && r.moment === "encounterStart") uuids.push(r.effect.uuid);
-  let n = 0;
-  for (const fxUuid of uuids) {
-    const item = await fromUuid(fxUuid);
-    if (item?.type !== "effect") continue;
-    await createEffect(actor, item, originInfo(actor.uuid));
-    n++;
-  }
-  return n;
-}
+export async function applyEncounterStartEffects(actor) { return actor ? (await giveAtStart(actor, startRules(actor, "encounterStart"))).length : 0; }
 /* ------------------------------------------------------------------ v0.0.612: "After it uses an Action" (Sorcerer S31) */
-const turnNow = c => (c?.started && c?.id ? `${c.id}:${c.round}:${c.turn ?? 0}` : "");
 /** Pure: was a "once a turn" rule already answered in the turn in progress? at: what the actor's flag afterOnce holds for the rule. */
 export const afterOnceBlocked = (at, turnKey) => !!turnKey && at === turnKey;
 /**
- * An Action was used (actions.mjs useAction; the user who used it): every active `moment` rule "after it uses an Action" that the use answers (its
- * traits, the AP it cost: the rule's `when`, read by rulequery.mjs ruleHolds) runs its "Grant Effect": the creature gains the Effect; one with a value is set or raised
- * (fxrules.mjs grantedValue: by `val`, at most `valMax`). "Once a turn": the first answering use of the turn in progress counts, even when the value
- * is already at its most; outside an encounter such a rule waits (there is no turn). released: a release went into this Action (blood.mjs): a rule
- * with "not when a release went into it" doesn't answer, and its once-a-turn isn't spent. Returns [{ name, value }] for what changed.
+ * The creature's own rules that do `does` after it uses an Action. item: the Action; use: what else is known of the use, as rulequery.mjs useFactsOf
+ * reads it ({ traits, paid, released, moved, ap, weapon, reaction... }). A term about a target is unknown here: a use may have several.
  */
-export async function applyAfterActionMoments(actor, item, ap = 0, { released = false, combat = globalThis.game?.combat, traits = null, moved = null } = {}) {
+export const afterUseRules = (actor, item, does, use = {}) => momentRules(actor, "actionUse", does, momentFacts("actionUse", { self: actor, user: { actor }, action: { item, ...use }, weapon: use.weapon }));
+/**
+ * An Action was used (actions.mjs useAction; the user who used it): every active `moment` rule "after it uses an Action" that the use answers
+ * (afterUseRules) runs its "Grant Effect": the creature gains the Effect; one with a value is set or raised (giveFromRule), at most its cap.
+ * "Once a turn": the first answering use of the turn in progress counts, even when the value is already at its most; outside an encounter such a
+ * rule waits (there is no turn). ap: what the use cost. released: a release went into this Action (blood.mjs): a rule with "not when a release went
+ * into it" doesn't answer, and its once-a-turn isn't spent. Returns [{ name, value }] for what changed.
+ */
+export async function applyAfterActionMoments(actor, item, ap = 0, { released = false, combat = globalThis.game?.combat, ...use } = {}) {
   if (!actor || !item) return [];
-  const basicKey = item.getFlag?.(F, "basic") ?? item.flags?.[F]?.basic ?? "";
-  // v0.0.747 (final-spec 4.6 row 12): the use's traits (the weapon's mode too) when the caller has them, else the item's
-  const hits = afterActionRules(actor, { traits: traits ?? item.system?.traits ?? [], ap, basicKey, released, moved, name: actionSlugOf(item), ranks: item.system?.ranks ?? "" }).filter(x => x.rule.does === "givesEffect" && x.rule.effect?.uuid);   // the "Gives an Effect" is what this trigger runs
+  const hits = afterUseRules(actor, item, "givesEffect", { ...use, released, paid: ap });
   if (!hits.length) return [];
-  const now = turnNow(combat), out = [];
-  let once = null;
+  const { originInfo } = await import("./effects.mjs"), once = { ...(actor.getFlag?.(F, "afterOnce") ?? {}) }, out = [];
   for (const { rule: r, effect: e, index } of hits) {
-    if (r.oncePer === "turn") {
-      if (!now) continue;
-      once ??= { ...(actor.getFlag?.(F, "afterOnce") ?? {}) };
-      const key = onceKey(e, "a", index);
-      if (afterOnceBlocked(once[key], now)) continue;
-      once[key] = now;
-    }
+    const key = onceKey(e, "a", index);
+    if (!onceOk(r, once, key, combat)) continue;
+    stampOnce(r, once, key, combat);
     let fx = null; try { fx = await fromUuid(r.effect.uuid); } catch (err) { fx = null; }
     if (fx?.type !== "effect") continue;
-    const { createEffect, originInfo, setValued } = await import("./effects.mjs");
-    const have = [...(actor.effects ?? [])].find(x => !x.disabled && flagOf(x, "effectUuid") === fx.uuid) ?? null;
-    let value, changed = false;
-    if (fx.system?.hasValue && !(fx.system.valueOptional && !r.effectValue)) {
-      const cur = have ? Math.max(0, Math.trunc(Number(flagOf(have, "value"))) || 0) : 0;
-      value = capValue(grantedValue(r, cur), fx.system?.maxValue);   // v0.0.616: the Effect's own cap too
-      if (have && value !== cur) { await setValued(have, value); changed = true; }
-      else if (!have) { await createEffect(actor, fx, originInfo(actor.uuid), { value }); changed = true; }
-    } else { await createEffect(actor, fx, originInfo(actor.uuid)); changed = !have; }
+    // a rule that says no value: an Effect that always has one is at least 1; one that may have none is put on again
+    const { changed, value } = await giveFromRule(r.effectValue || fx.system?.valueOptional ? r : { ...r, effectValue: { how: "raiseTo", amount: 1 } }, fx, actor, originInfo(actor.uuid));
     if (!changed) continue;
     out.push({ name: fx.name, value });
     try {
@@ -340,62 +354,68 @@ export async function applyAfterActionMoments(actor, item, ap = 0, { released = 
       await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-circle-plus", `${src && src !== fx.name ? `<b>${escHtml(src)}</b>: ` : ""}<b>${escHtml(actor.name)}</b> has ${what} (after ${escHtml(item.name)}).`, "fxm") });
     } catch (err) { console.warn("twod12 | after an Action", err); }
   }
-  if (once && actor.isOwner) await actor.setFlag(F, "afterOnce", once);
+  if (hits.some(x => x.rule.oncePer) && actor.isOwner) await actor.setFlag(F, "afterOnce", once);
   return out;
 }
 
 /**
  * v0.0.971 (Lucas, 2026-12-24: "When this Action rolls: Tier 1 or 2: Give -> Effect to Target: tokenid"; Follow-Through): the roller's own `atMoment`
- * actionRoll rules that give an Effect. Pure: each rule with the targets it holds for, its `when` read once for each (its own Tier: action:tier).
- * targets: [{ actor, side, tier, ... }]; action: { traits, name, paid }.
+ * actionRoll rules that give an Effect. Pure: each rule with the targets it holds for, its `when` read once for each (its own Tier and Critical).
+ * targets: [{ actor, side, distance, tier, crit, ... }]; use: the Action, as rulequery.mjs useFactsOf reads it ({ item, traits, ap, weapon... }).
  */
-export function rollMomentHits(actor, targets, action = {}) {
+export function rollMomentHits(actor, targets, use = {}) {
   const list = (targets ?? []).filter(t => t?.actor && Number(t.tier) > 0);
   if (!actor || !list.length) return [];
-  let mf = null;
-  return rulesOfType(actor, "atMoment").filter(x => x.rule.moment === "actionRoll" && x.rule.does === "givesEffect" && x.rule.effect?.uuid && (x.rule.when ?? []).includes("user:is:self")).map(x => {
-    mf ??= momentFacts("actionRoll", { self: actor, user: { actor }, targets: list, action });
-    const facts = hostFacts(mf.facts, x.effect, x.rule);
-    return { ...x, targets: list.filter((t, i) => triggerTest(x.rule.when, { facts, targets: [mf.targets[i]] }).answer === "holds") };
-  }).filter(x => x.targets.length);
+  return momentRules(actor, "actionRoll", "givesEffect", momentFacts("actionRoll", { self: actor, user: { actor }, targets: list, action: use, weapon: use.weapon })).filter(x => (x.rule.when ?? []).includes("user:is:self"));
+}
+/** What a roll gave is taken back when its card is retargeted: the Effects it put on go, the ones it only raised get their value back. */
+async function takeBackRoll(actor, msgId) {
+  const { setValued } = await import("./effects.mjs");
+  const holders = new Map([[actor.uuid, actor], ...(globalThis.canvas?.tokens?.placeables ?? []).filter(t => t.actor).map(t => [t.actor.uuid, t.actor])]);
+  for (const a of holders.values()) {
+    if (!a.isOwner) continue;
+    const list = [...(a.effects ?? [])], ids = list.filter(e => flagOf(e, "fromRoll") === msgId).map(e => e.id);
+    if (ids.length) await deleteEffects(a, ids);
+    for (const e of list.filter(e => flagOf(e, "raisedAtRoll")?.msg === msgId && !ids.includes(e.id))) { await setValued(e, flagOf(e, "raisedAtRoll").was); await e.unsetFlag(F, "raisedAtRoll"); }
+  }
 }
 /**
  * Gives what those rules give, once the Action's card is out and its own use has ended what it ends (actions.mjs useAction). givesTo "target": each
  * creature the rule holds for; none: the roller, once, `against` "target" storing the creature (aimUuid; several: the player picks one). Once a turn
- * is kept with the card (flags.twod12.rollOnce), so a retarget of that card (again) takes back what it gave and reads the new Tiers. Returns what it
- * gave: [{ name, to, against }].
+ * is kept with the card (flags.twod12.rollOnce), so a retarget of that card (again) takes back what it gave and reads the new Tiers. use: what is
+ * known of the roll beside the item (useFactsOf's), causeTraits: the traits the Effect's cause keeps (else the use's). Returns what it gave:
+ * [{ name, value, to, against }].
  */
-export async function applyRollMoments(actor, item, targets, { traits = [], ap = 0, msg = null, extraRounds = {}, again = false, combat = globalThis.game?.combat } = {}) {
+export async function applyRollMoments(actor, item, targets, { msg = null, extraRounds = {}, again = false, combat = globalThis.game?.combat, causeTraits = null, ...use } = {}) {
   if (!actor || !item) return [];
-  const { applyEffects, createEffect, originInfo } = await import("./effects.mjs");
+  const { applyEffects, originInfo } = await import("./effects.mjs");
   const msgId = msg?.id ?? "";
   let once = actor.getFlag?.(F, "rollOnce") ?? {};
   if (again && msgId) {
-    const holders = new Map([[actor.uuid, actor], ...(globalThis.canvas?.tokens?.placeables ?? []).filter(t => t.actor).map(t => [t.actor.uuid, t.actor])]);
-    for (const a of holders.values()) { const ids = [...(a.effects ?? [])].filter(e => flagOf(e, "fromRoll") === msgId).map(e => e.id); if (ids.length && a.isOwner) await deleteEffects(a, ids); }
+    await takeBackRoll(actor, msgId);
     once = Object.fromEntries(Object.entries(once).map(([k, v]) => [k, v?.msg === msgId ? null : v]));   // null, not gone: a flag's update merges
   }
-  const hits = rollMomentHits(actor, targets, { traits: [...traits], name: actionSlugOf(item), ranks: item.system?.ranks ?? "", paid: ap });
-  const out = [], now = turnNow(combat), kept = { ...once };
-  for (const { rule: r, effect: e, index, targets: on } of hits) {
-    const at = r.oncePer === "encounter" ? (combat?.started ? combat.id : "") : now, key = onceKey(e, "r", index);
-    if (r.oncePer && (!at || kept[key]?.at === at)) continue;   // as an actionUse rule: with no turn, "once a turn" waits
+  const out = [], kept = { ...once };
+  for (const { rule: r, effect: e, index, targets: on } of rollMomentHits(actor, targets, { item, ...use })) {
+    const key = onceKey(e, "r", index);
+    if (!onceOk(r, kept, key, combat)) continue;   // as an actionUse rule: with no turn, "once a turn" waits
     let fx = null; try { fx = await fromUuid(r.effect.uuid); } catch (err) { fx = null; }
     if (fx?.type !== "effect") continue;
-    const cause = tier => ({ actionName: item.name, ap, traits: [...traits], tier }), extra = { fromRoll: msgId };
+    const from = t => ({ ...originInfo(actor.uuid), ...extraRounds, cause: { actionName: item.name, ap: use.ap ?? use.paid ?? 0, traits: [...(causeTraits ?? use.traits ?? [])], tier: t.tier } });
     if (r.givesTo === "target") {
-      for (const t of on) { await applyEffects([fx.uuid], [t.uuid ?? t.actor.uuid], { ...originInfo(actor.uuid), ...extraRounds, cause: cause(t.tier) }, { toTarget: true, fromRoll: msgId }); out.push({ name: fx.name, to: t.name, against: "" }); }
+      for (const t of on) { const value = valueFromRule(r, fx, t.actor); await applyEffects([fx.uuid], [t.uuid ?? t.actor.uuid], from(t), { toTarget: true, fromRoll: msgId, ...(value === undefined ? {} : { value }) }); out.push({ name: fx.name, value, to: t.name, against: "" }); }
     } else {
       let one = on[0];
       if (r.against && on.length > 1) {
-        const { pickTarget } = await import("./pickbar.mjs"), gives = shortName(fx.name), from = shortName(e.name);   // v0.0.987: in the HUD
-        one = await pickTarget(on.map(t => ({ ...t, uuid: t.uuid ?? t.actor.uuid, actorUuid: t.actor.uuid })), { name: from, text: gives === from ? "Against which target?" : `${gives} against which target?` });
+        const { pickTarget } = await import("./pickbar.mjs"), gives = shortName(fx.name), by = shortName(e.name);   // v0.0.987: in the HUD
+        one = await pickTarget(on.map(t => ({ ...t, uuid: t.uuid ?? t.actor.uuid, actorUuid: t.actor.uuid })), { name: by, text: gives === by ? "Against which target?" : `${gives} against which target?` });
         if (!one) continue;
       }
-      await createEffect(actor, fx, { ...originInfo(actor.uuid), ...extraRounds, cause: cause(one.tier) }, { ...(r.against ? { aim: one.actor.uuid } : {}), ...extra });
-      out.push({ name: fx.name, to: "", against: r.against ? one.name : "" });
+      const got = await giveFromRule(r, fx, actor, from(one), { over: { ...(r.against ? { aim: one.actor.uuid } : {}), fromRoll: msgId } });
+      if (got.raised && msgId && flagOf(got.raised, "raisedAtRoll")?.msg !== msgId) await got.raised.setFlag(F, "raisedAtRoll", { msg: msgId, was: got.was });
+      if (got.changed || got.value === undefined) out.push({ name: fx.name, value: got.value, to: "", against: r.against ? one.name : "" });
     }
-    if (r.oncePer) kept[key] = { at, msg: msgId };
+    stampOnce(r, kept, key, combat, { msg: msgId });
   }
   if (actor.isOwner && (again || Object.keys(kept).some(k => kept[k] !== once[k]))) await actor.setFlag(F, "rollOnce", kept);
   return out;
@@ -403,25 +423,20 @@ export async function applyRollMoments(actor, item, targets, { traits = [], ap =
 
 /**
  * v0.0.788 (Lucas, "Approve all"; Heat Shimmer): the actionUse moment's damage. Once the Action is used (actions.mjs useAction, after its card),
- * each active `atMoment` actionUse rule with does "damage" that answers the use (afterActionRules: its `when`, action:moved-user given by
+ * each active `atMoment` actionUse rule with does "damage" that answers the use (afterUseRules: its `when`, action:moved-user given by
  * actions.mjs movesUser) deals its damage to the user on the damage path every indirect damage takes (a Lingering's: inline.mjs rollParts and
  * ccdamage.mjs postCcDamage), from its Effect's origin with the traits of what gave it (its cause). "Once a turn" as the Effect's gain. Returns how many.
  */
-export async function applyAfterActionDamage(actor, item, ap = 0, { released = false, combat = globalThis.game?.combat, traits = null, moved = null } = {}) {
+export async function applyAfterActionDamage(actor, item, ap = 0, { released = false, combat = globalThis.game?.combat, ...use } = {}) {
   if (!actor || !item) return 0;
-  const basicKey = item.getFlag?.(F, "basic") ?? item.flags?.[F]?.basic ?? "";
-  const hits = afterActionRules(actor, { traits: traits ?? item.system?.traits ?? [], ap, basicKey, released, moved, name: actionSlugOf(item), ranks: item.system?.ranks ?? "" }).filter(x => x.rule.does === "damage" && String(x.rule.dice ?? "").trim());
+  const hits = afterUseRules(actor, item, "damage", { ...use, released, paid: ap }).filter(x => String(x.rule.dice ?? "").trim());
   if (!hits.length) return 0;
-  const now = turnNow(combat), tok = actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null;
-  let once = null, n = 0;
+  const tok = actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null, once = { ...(actor.getFlag?.(F, "afterOnce") ?? {}) };
+  let n = 0;
   for (const { rule: r, effect: e, index } of hits) {
-    if (r.oncePer === "turn") {
-      if (!now) continue;
-      once ??= { ...(actor.getFlag?.(F, "afterOnce") ?? {}) };
-      const key = onceKey(e, "d", index);
-      if (afterOnceBlocked(once[key], now)) continue;
-      once[key] = now;
-    }
+    const key = onceKey(e, "d", index);
+    if (!onceOk(r, once, key, combat)) continue;
+    stampOnce(r, once, key, combat);
     try {
       const { parseParts, rollParts } = await import("./inline.mjs"), { postCcDamage } = await import("./ccdamage.mjs");
       const parts = parseParts(`[${r.pool === "M" ? "R" : "V"}] ${r.dice}${r.subtype ? ` ${r.subtype}` : ""}`);
@@ -432,7 +447,7 @@ export async function applyAfterActionDamage(actor, item, ap = 0, { released = f
       n++;
     } catch (err) { console.warn("twod12 | damage after an Action", err); }
   }
-  if (once && actor.isOwner) await actor.setFlag(F, "afterOnce", once);
+  if (hits.some(x => x.rule.oncePer) && actor.isOwner) await actor.setFlag(F, "afterOnce", once);
   return n;
 }
 
