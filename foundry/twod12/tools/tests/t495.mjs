@@ -8,7 +8,7 @@ const OWN = new Set(["fxrules.mjs", "rulequery.mjs", "passives.mjs"]);
 // "file: a piece of the line": why the read is safe
 const ALLOW = {
   "item-sheet.mjs: raw: s.rules": "v0.1.3: the rules as written, only for their issues (fxsheet.mjs asStored): what itemRules gives has only good values",
-  "itemcode.mjs: v.rules": "v0.1.12: { } shows an item's rules as they are written",
+  "itemcode.mjs: v.rules": "v0.1.13: { } shows an item's rules as they are written",
   "fxsheet.mjs: w.rules": "the editor's working copy (normalized when it is made: fxsheet.mjs work())",
   "classsheet.mjs: c?.rules": "the hook cards item-sheet.mjs builds with itemRules",
   "effects.mjs: chosen.rules": "chosenBlock's output, from normalized rules",

@@ -130,7 +130,7 @@ Expect: His token sheds light.
 Do: Put the lantern away.
 Expect: His token is dark again.
 
-### fx13-item-text · v0.1.12 · A class's magic, and an item as text
+### fx13-item-text · v0.1.13 · A class's magic, and an item as text
 Setup: Copy the **Witch** class and the Action **Gap Thrust** into the world (Import), and open both.
 Do: Read the Witch's Magic part, then press Edit and set her Paths to 2 and Veil to Always has.
 Expect: The numbers and ticks change at once. Done shows 2 Paths, always Veil, and 1 to choose.

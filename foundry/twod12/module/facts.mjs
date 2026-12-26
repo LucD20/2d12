@@ -64,7 +64,7 @@ export const actionSlugOf = item => {
 /** A slug back to the config's key, or "" when the family has none. */
 export const toKey = (family, slug) => slugTable(family)?.toKey.get(slug) ?? "";
 /** The book's name of a slug ("two-handed" -> "Two-handed"); an unknown slug: its words capitalized. */
-/** v0.1.12: names a slug alone can't give back ("Living Stone (Earth Gate)"), by slug: twod12.mjs fills it from the compendiums and the world. */
+/** v0.1.13: names a slug alone can't give back ("Living Stone (Earth Gate)"), by slug: twod12.mjs fills it from the compendiums and the world. */
 const NAMES = new Map();
 export const noteNames = names => { for (const n of names) if (/[^\w ]/.test(n ?? "")) NAMES.set(slugOf(n), n); };
 export const slugLabel = (family, slug) => slugTable(family)?.label.get(slug) ?? NAMES.get(slug) ?? String(slug ?? "").split("-").map(w => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(" ").replace(/ S(?= |$)/g, "'s");   // v0.0.971: "raven-s-beak" is Raven's Beak

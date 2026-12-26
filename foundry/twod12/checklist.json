@@ -232,7 +232,7 @@
     },
     {
      "id": "fx13-item-text",
-     "v": "v0.1.12",
+     "v": "v0.1.13",
      "title": "A class's magic, and an item as text",
      "setup": "Copy the **Witch** class and the Action **Gap Thrust** into the world (Import), and open both.",
      "steps": [

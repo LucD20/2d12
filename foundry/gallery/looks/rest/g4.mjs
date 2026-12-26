@@ -54,7 +54,7 @@ try {
   surface("class", "Item sheet in the book look, a Class (Paladin): the plate, the glance, the levels' rail, level 1 with a card open", itemWin("Paladin", html, 760, 900));
 } catch (e) { console.error(e); surface("class", "the Class sheet did not draw", `<pre class="mk-err">${esc(e.stack)}</pre>`); }
 
-// 3b. v0.1.12: magic on the Class sheet (the Witch, Read and Edit; the Kineticist's Gates), and { }, an item as text (Gap Thrust, the Witch), typed and clicked by check-code.mjs
+// 3b. v0.1.13: magic on the Class sheet (the Witch, Read and Edit; the Kineticist's Gates), and { }, an item as text (Gap Thrust, the Witch), typed and clicked by check-code.mjs
 export const codes = {};
 try {
   const { schemaOf } = await import("./fields.mjs"), cls = n => data.cards.find(x => x.type === "class" && x.name === n), plain = v => JSON.parse(JSON.stringify(v, (k, x) => (x instanceof Set ? [...x] : x)));

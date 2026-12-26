@@ -2312,7 +2312,7 @@
 .twod12-type input.as-q::placeholder { color: var(--ui-mute); }
 .twod12-type input.as-q:focus { outline: 2px solid var(--ui-gold); }
 
-/* ---- v0.1.12: magic on the Class sheet (classsheet.mjs magicHtml) */
+/* ---- v0.1.13: magic on the Class sheet (classsheet.mjs magicHtml) */
 .twod12-type .is-sheet table.is-st td.mg-w { white-space: normal; width: 50%; }
 .twod12-type .is-sheet .mg-kind { padding: 4px 0 2px; }
 .twod12-type .is-sheet .mg-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
@@ -2322,7 +2322,7 @@
 .twod12-type .is-sheet .mg-col table.is-st tr.mg-no th { color: var(--ui-faint); }
 .twod12-type .is-sheet .mg-col .is-chk { display: flex; }
 
-/* ---- v0.1.12: { }, an item as text (itemcode.mjs) */
+/* ---- v0.1.13: { }, an item as text (itemcode.mjs) */
 .twod12-type .twod12.sheet nav.tabs .fr-q { display: flex; align-items: center; justify-content: center; white-space: nowrap; }
 .twod12-type .is-sheet a.cv-brace { align-self: center; padding: 2px 8px; color: var(--ui-mute); font-weight: 700; line-height: 1.4; cursor: pointer; border-bottom: 2px solid transparent; text-decoration: none; }
 .twod12-type .is-sheet a.cv-brace:hover { color: var(--ui-ink); }

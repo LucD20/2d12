@@ -121,7 +121,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       // Pack 3 (v0.0.607): unified canonical Details rules editor across all 8 item hosts
       fxHost: t === "effect" || t === "action" || isPassive,
       frQ: ["effect", ...PASSIVE_HOSTS, "action", "class"].includes(t),
-      codeTab: this._seesCode() && !["class", "folk"].includes(t),   // v0.1.12: { } (itemcode.mjs)
+      codeTab: this._seesCode() && !["class", "folk"].includes(t),   // v0.1.13: { } (itemcode.mjs)
       fxTab: (t === "effect" || isPassive) ? await this._fxTab() : "",
       // v0.0.355 (PACK ACTION-SHEET): the Action's Details tab (actionsheet.mjs; Lucas's mockup A2)
       actionTab: t === "action" ? await this._actionTab() : "",
@@ -182,7 +182,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     });
   }
 
-  /** v0.1.12 (Lucas: "GM"): who sees { }, the item as text (itemcode.mjs). An effect on a creature has its own copy: not there. */
+  /** v0.1.13 (Lucas: "GM"): who sees { }, the item as text (itemcode.mjs). An effect on a creature has its own copy: not there. */
   _seesCode() { return !!game.user?.isGM && !this.fx; }
 
   /** v0.0.659: the Class sheet's context (classsheet.mjs): the rows of the cards its levels hold, the open one's card, the Escalation hook. */
@@ -528,10 +528,10 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     applyTab(this);
     this._drawCode();
   }
-  /** v0.1.12: the { } view is drawn when it is looked at. */
+  /** v0.1.13: the { } view is drawn when it is looked at. */
   _drawCode() { if (this.element.querySelector(".tab.active [data-itemcode], .is-sheet [data-itemcode]")) import("./itemcode.mjs").then(m => m.drawItemCode(this)); }
   static toggleCode() { this._codeOpen = !this._codeOpen; this.render(); }
-  /** v0.1.12: a click in the Class sheet's Magic part (classsheet.mjs magicClick). */
+  /** v0.1.13: a click in the Class sheet's Magic part (classsheet.mjs magicClick). */
   static async magicClick(event, target) {
     if (!this.isEditable) return;
     const { act, set, value, d } = target.dataset, { magic, levels } = magicClick(this.item.toObject().system, { act, set, value, d });

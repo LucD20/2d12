@@ -1146,7 +1146,7 @@ for (const d of docs) if (d.type === "feature" && (/escalation/i.test(d.system.c
 {
   const FX = await import("../module/fxrules.mjs");
   const names = Object.fromEntries(docs.map(d => [uuidOf(d.pack, d.name), d.name]));
-  (await import("../module/facts.mjs")).noteNames(docs.filter(d => ["action", "effect"].includes(d.type)).map(d => d.name));   // v0.1.12
+  (await import("../module/facts.mjs")).noteNames(docs.filter(d => ["action", "effect"].includes(d.type)).map(d => d.name));   // v0.1.13
   // the Area line as the data model writes it (data.mjs: "2 / 3 Emanation", the Versions' own sizes)
   const areaOfCfg = sy => { const c = sy?.areaCfg; if (!c?.size) return String(sy?.area ?? ""); const sizes = [...new Set([...(sy.versions ?? [])].sort((a, b) => a.ap - b.ap).map(v => v.areaSize || c.size))], sz = sizes.length > 1 ? sizes.join(" / ") : c.size; return areaWords(c.shape, sz); };
   const ruled = list => (list ?? []).map((r, i) => FX.sparseRule({ ...r, id: r.id || `r${i + 1}` }));   // an id for each (the editor's selection, spent and once-a keys)

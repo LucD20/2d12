@@ -10,7 +10,7 @@ export const signed = n => { const v = Math.trunc(Number(n) || 0); return v > 0 
 /** Pure: the name plate. Read: the name, its kind, the lead line (italic) and an Edit button (only when the sheet can be edited). Edit: the name and
  *  the lead as fields, Done. */
 export function plateHtml({ name = "", kind = "", lead = "", edit = false, canEdit = false, code = null, leadField = "system.flavor", leadLabel = "Flavor" } = {}) {
-  // v0.1.12: { } (the GM's: itemcode.mjs); a link, as a locked compendium disables every button. code: null (not shown), false, true (open)
+  // v0.1.13: { } (the GM's: itemcode.mjs); a link, as a locked compendium disables every button. code: null (not shown), false, true (open)
   const brace = code === null ? "" : `<a class="cv-brace${code ? " on" : ""}" role="button" tabindex="0" data-action="toggleCode" aria-pressed="${code}" aria-label="Code">{ }</a>`;
   const btn = brace + (canEdit ? `<button type="button" class="is-btn${edit ? " on" : ""}" data-action="toggleEdit" aria-pressed="${edit}">${edit ? "Done" : "Edit"}</button>` : "");
   if (edit) return `<header class="is-plate edit"><div class="is-plate-top"><input class="is-in is-name" type="text" name="name" value="${esc(name)}" aria-label="Name"><span class="is-kind">${esc(kind)}</span><span class="is-act">${btn}</span></div>`
@@ -18,7 +18,7 @@ export function plateHtml({ name = "", kind = "", lead = "", edit = false, canEd
   return `<header class="is-plate"><div class="is-plate-top"><h1>${esc(name)}</h1><span class="is-kind">${esc(kind)}</span><span class="is-act">${btn}</span></div>${lead ? `<p class="is-lead">${esc(lead)}</p>` : ""}</header>`;
 }
 
-/** v0.1.12: where itemcode.mjs draws the { } view, on every item sheet. */
+/** v0.1.13: where itemcode.mjs draws the { } view, on every item sheet. */
 export const CODE_PANE = '<div class="is-pg fr-tab" data-itemcode></div>';
 
 /** Pure: ruled lines of text. rows: [{ k, html, wide }] (html is already escaped by its caller). two: two columns, a wide row across both. wide: a

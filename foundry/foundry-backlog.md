@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.1.12**. Tests: `node tools/tests/run.mjs` (699 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.1.13**. Tests: `node tools/tests/run.mjs` (699 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -39,10 +39,10 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
   - [x] **(v0.1.5: `effects.mjs clockRounds`)** **14: moving the clock takes rounds off an Effect** (10 seconds each) outside an encounter.
 - [x] **(v0.1.8: `once.mjs`, `standing.mjs`, `automation.mjs`, `states.mjs`, `moment.mjs`; t742, t743)** **Pack 2, what a rule can do:** first join the five stores of "once"; then 1, 2 (a Feature, worn or held gear gives an Action or a light), 3, 4, 6, 7, 8, 9, 10.
   - [x] **(v0.1.8: `asksEach`, `anyTarget`)** **21: a rule after an Action asks each target by itself**, with a second wording, "if one of the targets is...", asked once for the Action.
-- [x] **(v0.1.10 the data, v0.1.12 the class sheet's Magic part)** **23: a caster class's magic is written in the class item,** never found by its name. Lucas: "should be clear and the class-item-sheet should show 'how many paths/school ranks it starts, which are available (usually all), and if it already starts with any by default'". **Built in v0.1.10:** the data (`system.magic`), the three caster classes, every reader (t744). Lucas chose layout B of the mockup.
+- [x] **(v0.1.10 the data, v0.1.13 the class sheet's Magic part)** **23: a caster class's magic is written in the class item,** never found by its name. Lucas: "should be clear and the class-item-sheet should show 'how many paths/school ranks it starts, which are available (usually all), and if it already starts with any by default'". **Built in v0.1.10:** the data (`system.magic`), the three caster classes, every reader (t744). Lucas chose layout B of the mockup.
 - [x] **(v0.1.10: `inline.mjs chipLength`, `chipDuration`; Create Button writes it; Stonebind Grit is one Effect; t744)** **22:** an `@Effect` chip carries its length.
-- [x] **(v0.1.12: `itemcode.mjs`, `itemkeys.mjs`; t745)** **24, the `{ }` view of a whole item:** layout B, the GM only (Lucas).
-- [x] **(v0.1.12: `fxrules.mjs`; `effects-words.md`)** **25:** the creature is always "they" in the rule sentences (Lucas: "They yes, the book says so. If we have used It, it needs to change"), and the warning for a rule on an Action that names another.
+- [x] **(v0.1.13: `itemcode.mjs`, `itemkeys.mjs`; t745)** **24, the `{ }` view of a whole item:** layout B, the GM only (Lucas).
+- [x] **(v0.1.13: `fxrules.mjs`; `effects-words.md`)** **25:** the creature is always "they" in the rule sentences (Lucas: "They yes, the book says so. If we have used It, it needs to change"), and the warning for a rule on an Action that names another.
 - [ ] **The book and the cards call a creature "it" in about 190 places and "they" in about 15** (found on 2026-12-26). Only Foundry's own sentences changed. Lucas says if the book's and the cards' text changes too.
 - [ ] **A Gates editor on the class sheet** (add a Gate, its cards, how many open): today a section of groups is edited in `{ }` only. A mockup first, if Lucas wants it.
 - [ ] 26 when Feed on Misery is next touched. **27, an Effect as a cost** ("spend 3 Fury"), is next.

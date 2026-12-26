@@ -1,4 +1,4 @@
-// v0.1.12 (the Effects review, question 24; Lucas: "B", "GM"; the mockup: foundry/mockups/class-magic-and-code/): the { } view of a whole item. Its
+// v0.1.13 (the Effects review, question 24; Lucas: "B", "GM"; the mockup: foundry/mockups/class-magic-and-code/): the { } view of a whole item. Its
 // `system` as text, beside a list of the keys its sheet has no field for: what is written (a click goes to its line) and what can be added (a click
 // writes it). The GM sees it, on every item sheet. The keys come from the live schema (data.mjs), their words from itemkeys.mjs.
 //   - the text: the sheet's order; a key at its default and what the system keeps by itself are left out;

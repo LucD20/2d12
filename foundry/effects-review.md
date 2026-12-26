@@ -13,7 +13,7 @@ Four agents read the code. Two Fable reviewers checked every finding before it w
 
 ## The questions, and Lucas's answers (2026-12-26)
 
-**Built:** pack 1 (v0.1.5): 11 to 20. Pack 2 (v0.1.8): 1, 2, 3, 4, 6, 7, 8, 9, 10 and 21. Pack 3 (v0.1.10, v0.1.12): 22, 23, 24 and 25. Left: 26 with its card, 27 (an Effect as a cost). 5 waits for a card that needs it.
+**Built:** pack 1 (v0.1.5): 11 to 20. Pack 2 (v0.1.8): 1, 2, 3, 4, 6, 7, 8, 9, 10 and 21. Pack 3 (v0.1.10, v0.1.13): 22, 23, 24 and 25. Left: 26 with its card, 27 (an Effect as a cost). 5 waits for a card that needs it.
 
 Each question ends with Claude's advice, then his answer. "Yes" is his "Proposed": the advice stands and may be built; his other answers are in his words (typing slips corrected).13 needed no change.
 

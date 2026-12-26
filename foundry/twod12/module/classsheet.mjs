@@ -130,7 +130,7 @@ export function moveGroup(levels, n, fromId, toId) {
 }
 
 /*
- * v0.1.12 (question 23; Lucas: "the class-item-sheet should show 'how many paths/school ranks it starts, which are available (usually all), and if it
+ * v0.1.13 (question 23; Lucas: "the class-item-sheet should show 'how many paths/school ranks it starts, which are available (usually all), and if it
  * already starts with any by default'"; the mockup's B): the Magic part, after the glance. Read: a row for the Paths, the Schools and the Spells, a column
  * for each question. Edit: how many, and two ticks for each Path and School. A class whose groups open its Paths (the Gates) says so in words: the groups
  * are what decides, so there is no number or tick to set here.

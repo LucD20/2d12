@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t745
-// v0.1.12 (the Effects review, pack 3): { }, an item as text (24; itemcode.mjs, itemkeys.mjs); the Magic part of the Class sheet (23; classsheet.mjs);
+// v0.1.13 (the Effects review, pack 3): { }, an item as text (24; itemcode.mjs, itemkeys.mjs); the Magic part of the Class sheet (23; classsheet.mjs);
 // the warning of a rule on an Action that names another Action (25).
 import { check, done } from "./checklist/_kit.mjs";
 import { homebrew } from "./_homebrew.mjs";

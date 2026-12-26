@@ -1,6 +1,6 @@
 # The words of the rule sentences: two lists for Lucas (question 25 of the Effects review)
 
-Written on 2026-12-26, pack 3. **Applied in v0.1.12.** Lucas, on the first question: "They yes, the book says so. If we have used It, it needs to change"; on the second: "Yes". These are the sentences Foundry writes by itself from a rule (the hover card, the Effect editor). The text on the cards, which you wrote, stays as it is.
+Written on 2026-12-26, pack 3. **Applied in v0.1.13.** Lucas, on the first question: "They yes, the book says so. If we have used It, it needs to change"; on the second: "Yes". These are the sentences Foundry writes by itself from a rule (the hover card, the Effect editor). The text on the cards, which you wrote, stays as it is.
 
 ## List 1: who the sentence is about
 

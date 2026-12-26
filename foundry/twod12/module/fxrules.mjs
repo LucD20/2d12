@@ -736,7 +736,7 @@ const MOMENT_TRIG = (r, g = whenGroups(whenOf(r))) => {
 /** The terms a moment's trigger says itself (a damage's pool, subtype and Tag; an ally's distance), and the rest. */
 // v0.0.771 (stage 7b): the moments of the one list say the old hooks' words from their terms (the sentences don't change: t506)
 const J = t => JSON.stringify(t);
-/** v0.1.8: a stateChange's trigger from its terms: whose change it is, and what it becomes. v0.1.12: the creature is always "they". */
+/** v0.1.8: a stateChange's trigger from its terms: whose change it is, and what it becomes. v0.1.13: the creature is always "they". */
 const STATE_WHO = [
   { terms: ["target:is:self"], label: "Itself", who: "they", own: true },
   { mark: true, label: "Mark", who: "the creature they marked" },
@@ -929,7 +929,7 @@ function turnedBb(r) {
 const VERBS = /^(ignore|raise|flank|show|deal)/;
 /** "<head>: <payload>", "<head> are Favored", "<head> ignore one range Bane". */
 function headAndPayload(head, p, one = false) {
-  if (p.length === 1 && p[0].startsWith("flank ") && head === "Their Rolls") return `They ${p[0]}`;   // v0.1.12   // v0.0.791: one: the head is one Action's name ("Their Climb is Favored")
+  if (p.length === 1 && p[0].startsWith("flank ") && head === "Their Rolls") return `They ${p[0]}`;   // v0.1.13   // v0.0.791: one: the head is one Action's name ("Their Climb is Favored")
   if (p.length === 1 && /^⟦[ob]:(Favored|Doomed)⟧$/.test(p[0])) return `${head} ${one ? "is" : "are"} ${p[0]}`;
   if (p.length && p.every(x => VERBS.test(x))) return `${head} ${andJoin(one ? p.map(x => x.replace(/^(\w+)/, v => (v.endsWith("s") ? v : `${v}s`))) : p)}`;   // v0.0.852: one Action, one verb ("This Action's roll deals")
   return `${head}: ${andJoin(p)}`;
@@ -953,7 +953,7 @@ function rollsSaid(r, ctx, who) {
     const tp = traitsPhrase(o);
     const rolls = o.kinds.length ? `${cap(kindsW(o.kinds))} against them` : "Rolls against them";
     head = `${r.nextRollOnly ? `The next ${o.kinds.length ? kindsW(o.kinds).replace(/s$/, "") : "Roll"} against them` : rolls}${o.names.length ? ` with ${orJoin(o.names.map(v => `⟦a:${nameW(v)}⟧`))}` : tp ? ` with ${tp}` : ""}${sourceW(c.from)}`;
-    // v0.1.12 (Mind Needle's Exposed): "made by their enemies, except Tirza,"
+    // v0.1.13 (Mind Needle's Exposed): "made by their enemies, except Tirza,"
     const no = c.vs.find(t => typeof t?.not === "string" && t.not.startsWith("user:is:") && t.not !== "user:is:self"), foes = no && c.gate.includes("user:enemy");
     if (foes) c.gate = c.gate.filter(t => t !== "user:enemy");
     for (const t of c.vs) head += foes && t === no ? ` ${factWords(no.not, false, nmz).replace("made by ", "made by their enemies, except ")},` : ` ${factWords(t, false, nmz)}`;
@@ -1009,7 +1009,7 @@ const drawbacksW = r => {
   const nms = whenGroups(whenOf(r)).filter.filter(t => famOf(t) === "action:name").map(t => `⟦a:${nameW(valOf(t))}⟧`), rl = whenOf(r).filter(t => [...termSubjects(t)].includes("roll")).map(t => factWords(t));
   return `${andJoin(r.ignoresDrawbacks.map(k => drawbackLabel(k)))} ${r.ignoresDrawbacks.length > 1 ? "don't" : "doesn't"} apply to them${nms.length ? ` when they use ${orJoin(nms)}` : ""}${rl.length ? ` on ${orJoin(rl)}` : ""}`;
 };
-/** v0.1.12: what a rule says of them, one thing or two in a sentence ("They ignore Difficult Terrain, and their movement doesn't trigger enemies' Reactions."), more each in its own. tail: its clauses. */
+/** v0.1.13: what a rule says of them, one thing or two in a sentence ("They ignore Difficult Terrain, and their movement doesn't trigger enemies' Reactions."), more each in its own. tail: its clauses. */
 const joinSaid = (parts, tail = "") => {
   const two = parts.length === 2 && parts.every(p => /^(They|Their) /.test(p) && !/, (and|except) /.test(p));
   return (two ? [`${parts[0]}, and ${parts[1].replace(/^T/, "t")}`] : parts).map(p => `${p}${tail}.`).join(" ");
@@ -2144,7 +2144,7 @@ export function ruleIssues(rIn, ctx = {}) {
   if (rIn.ruleType === "atMoment" && rIn.oncePer && !countsOnce(rIn) && !(rIn.does === "raisesEscalation" && rIn.oncePer === "encounter")) out.push(`nothing reads "once" at ${rIn.moment}`);
   // v0.1.3 (M4): what another creature gains is put on with a value, never raised in place (effects.mjs applyEffects)
   if (rIn.ruleType === "atMoment" && (rIn.moment === "damage" || rIn.givesTo === "target") && rIn.effectValue?.how === "raiseBy") out.push("nothing raises the value another creature has: its effectValue says raiseTo, not raiseBy");
-  // v0.1.12 (the Effects review, question 25; Lucas: "Yes"): a rule on an Action is read for that Action alone (rulequery.mjs), so "only with" another never holds. ctx.self: its slug
+  // v0.1.13 (the Effects review, question 25; Lucas: "Yes"): a rule on an Action is read for that Action alone (rulequery.mjs), so "only with" another never holds. ctx.self: its slug
   if (ctx.host === "action" && ctx.self) for (const t of Array.isArray(rIn.when) ? rIn.when : []) {
     const l = (isObj(t) && Array.isArray(t.or) ? t.or : [t]).filter(x => typeof x === "string");
     if (l.length && l.every(x => famOf(x) === "action:name" && valOf(x) !== ctx.self)) out.push(`warning: it is on an Action and read only for that Action, never for ${l.map(x => `${nameW(valOf(x))} ("${x}")`).join(" or ")}`);

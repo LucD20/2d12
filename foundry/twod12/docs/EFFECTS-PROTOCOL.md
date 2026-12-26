@@ -187,7 +187,7 @@ Execute these steps **in order** so no layer is missed or left half-wired:
 
 ---
 
-**v0.1.12, two more places a change reaches:**
+**v0.1.13, two more places a change reaches:**
 - **A new schema key** (`data.mjs`): give it a field on its sheet, or its words in `itemkeys.mjs` (`{ }`, an item as text, lists it). t745 fails until one is done.
 - **A new sentence** (`fxrules.mjs`): the creature is always "they" (Lucas); "it" is the Effect, an Action or a weapon. A sentence starts with who it is about.
 

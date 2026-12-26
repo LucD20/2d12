@@ -1,4 +1,4 @@
-// v0.1.12 (the Effects review, question 24): what the { } view of an item says about its keys, by type (itemcode.mjs draws it).
+// v0.1.13 (the Effects review, question 24): what the { } view of an item says about its keys, by type (itemcode.mjs draws it).
 //   HIDDEN  a setting the sheet has no field for (or only part of one: "part"), with its words
 //   KEPT    what the system or the play writes: never in the text, and Save leaves it as it is
 //   OLD     from an earlier version, no card ships it: the same
