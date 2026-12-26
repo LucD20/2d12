@@ -1137,7 +1137,7 @@ async function onClick(ev) {
     return renderHud();
   }
   if (kind === "woven") { const { wovenEnd } = await import("./sustain.mjs"); await wovenEnd(actor, b.dataset.name ?? ""); return renderHud(); }   // v0.0.974
-  if (kind === "helddrag") { const { dragClick } = await import("./held.mjs"); await dragClick(actor, b.dataset.token ?? ""); return renderHud(); }   // v0.1.1
+  if (kind === "helddrag") { const { dragClick } = await import("./held.mjs"); await dragClick(actor, b.dataset.token ?? "", { first: !!b.dataset.first }); return renderHud(); }   // v0.1.1
   if (kind === "sustain") { const { sustainClick } = await import("./sustain.mjs"); await sustainClick(actor, b.dataset.name ?? "", b.dataset.what ?? ""); return renderHud(); }   // v0.0.939
   if (kind === "chargecancel") { try { const C = await import("./combat.mjs"), cb = C.combatantOf(actor); await cb?.unsetFlag?.(F, "chargeUse"); } catch (e) { /* gone */ } return renderHud(); }   // v0.0.514: the Charge's Basic Attack given up
   if (kind === "chargeuse") { const msg = game.messages.get(b.dataset.msg); if (msg) { const { chargeUseFromCard } = await import("./freeuse.mjs"); await chargeUseFromCard(actor, msg); } return renderHud(); }   // v0.0.512

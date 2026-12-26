@@ -6,14 +6,16 @@ the text here and its test together. What only a screen can show about them is i
 
 ## Tested by code
 
-### n1001-grabbed · v0.1.1 · Grabbed: out of Reach, the holder's own moves, Drag
+### n1001-grabbed · v0.1.2 · Grabbed: out of Reach, the holder's own moves, Drag
 Setup: **Durgan (level 1)** beside an **Orc Warrior** he has Grabbed, in a combat.
 Do: Shove the orc out of his Reach, or walk him away without Drag.
 Expect: Grabbed ends, with its Immobilized and Vulnerable.
 Do: Turn on Drag, then move him.
 Expect: Each square costs 2. The orc follows and is still held. A path too long, or over an [HT] area, is refused.
 Do: Finish the Advance, then press Ctrl+Z.
-Expect: The orc is placed within his Reach and Drag goes off; the undo takes both back.
+Expect: The orc stays on the last square he left and Drag goes off; the undo takes both back.
+Do: Drag it diagonally, around a turn, and with a second held creature.
+Expect: The closest moves into each square he leaves. The other stays, or moves 1 square within his Reach.
 
 ### n999-help-an-ally · v0.1.0 · Break Free, Stand and Rouse on an ally
 Setup: A fight with **Durgan (level 1)** Immobilized and **Kaela (level 1)** beside him, and an **Orc Warrior**.

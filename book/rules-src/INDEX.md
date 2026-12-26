@@ -11,7 +11,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 9.5 | 125 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 0.9 | 72 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 8.3 | 131 |
-| 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 13.0 | 149 |
+| 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 13.7 | 157 |
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 47.1 | 292 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 9.6 | 167 |
 | 11-folk.md | Folk | folk |  | 4.2 | 97 |
@@ -262,20 +262,20 @@ Open (to be decided) boxes: 128: "The list of Tags (Profane, Beast, Undead...) a
 - 19:   ### Empowered
 - 26:   ### Exhausted
 - 46:   ### Grabbed
-- 60:   ### Half-Blinded
-- 64:   ### Hindered
-- 76:   ### Immobilized
-- 88:   ### Imperiled
-- 97:   ### Lingering
-- 105:   ### Pressed
-- 109:   ### Provoked
-- 113:   ### Prone
-- 122:   ### Quickened
-- 126:   ### Riled
-- 130:   ### Slowed
-- 136:   ### Staggered
-- 140:   ### Vulnerable
-- 146:   ### Winded
+- 68:   ### Half-Blinded
+- 72:   ### Hindered
+- 84:   ### Immobilized
+- 96:   ### Imperiled
+- 105:   ### Lingering
+- 113:   ### Pressed
+- 117:   ### Provoked
+- 121:   ### Prone
+- 130:   ### Quickened
+- 134:   ### Riled
+- 138:   ### Slowed
+- 144:   ### Staggered
+- 148:   ### Vulnerable
+- 154:   ### Winded
 
 Open (to be decided) boxes: 23: "How the die grows at later Stages is not written yet."
 

@@ -16,7 +16,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.998)** **Version numbers:** 0.0.999 is followed by 0.1.0, 0.1.1 and so on; 0.1.999 by 0.2.0. Write it in CLAUDE.md; check the release script and the tests.
 - [x] **(v0.0.998)** **His checklist:** delete the 8 tests he passed on v0.0.997: n995-one-window-look, n963-combat-tab, n941-order-rows, n992-condition-strip, n966-order-list, n946-spells, n948-wheel, n969-distance-colors.
 - [x] **(v0.1.1; not tried in Foundry)** **Grabbed does what the book says** (Lucas: "create the automation for Grabbed"; `module/held.mjs`): it ends out of the holder's Reach (nothing did that); the holder's Relocate and Shove no longer roll against its own Grab; **Drag** in the Situational tab.
-- [ ] **Known gap, Dragging:** a Deadly Hazard is by hand (nothing on the map marks one), and a card's straight-line Advance (a Follow) doesn't drag.
+- [x] **(v0.1.2; not tried in Foundry)** **Drag follows square by square** (Lucas: "Apply it in both"; `followSteps` in `held.mjs`).
+- [ ] **Known gap, Dragging:** with two creatures dragged, the holder chooses the second one's square only at the end (before that it stays while it can); one drag can't cross the square its creature started in (do it in two); a Deadly Hazard is by hand (nothing on the map marks one), and a card's straight-line Advance (a Follow) doesn't drag.
 - [ ] **Visual, Auditory, Deafened:** follow the book (`rules-backlog.md`); immunity by trait needs the effects audit first.
 
 ## THE ORDER GLANCE, THE CONDITION STRIP, WHEN A REACTION IS OFFERED (Lucas's picks, 2026-12-25; `pack-weapon-windows`; not tried in Foundry)

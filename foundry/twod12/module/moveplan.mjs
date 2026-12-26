@@ -135,7 +135,7 @@ export function planMove(facts) {
   if (!ch && !evading && !ignoring) squares += extraCostOf(way, priced.terrain > 1e-6, facts.rulerCountsDifficult);
   if (drag) {
     squares += dragSquares;
-    const why = dragRefusal({ name, names: drag.names, count: drag.count, steps: drag.steps, squares, left: num(f.freeMove) + num(f.moveLeft), speed: drag.speed, area: drag.area });
+    const why = dragRefusal({ name, names: drag.names, count: drag.count, steps: drag.steps, squares, left: num(f.freeMove) + num(f.moveLeft), speed: drag.speed, area: drag.area, stuck: drag.stuck });
     if (why) return no(why, { setTerrain });
   }
   // v0.0.418 (G6): off its turn a creature moves only the squares a Reaction gave it (no AP spent for more)
