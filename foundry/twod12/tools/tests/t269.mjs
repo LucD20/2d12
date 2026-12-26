@@ -45,13 +45,13 @@ console.log("a retarget keeps the hands' Banes, the At-will Bane and the hooks:"
 console.log("the weapon settled before the dialog (a Shot from a bow):", A.includes('const fit = it.traits.has("projectile") ? candidates.filter(w => hasProp(w, "projectile"))'));
 console.log("dead One More Arrow hook retired:", !A.includes("takeMoreW("));
 console.log("perceiveShift excludes origin when shiftExcludeOrigin is set:", src("module/senses.mjs").includes("if (r.exceptOrigin && by)"));
-console.log("Thrill of the Kill: the author noted before the damage, enemies only:", src("module/damage.mjs").indexOf("noteHurtBy(actor, by)") < src("module/damage.mjs").indexOf("if (Object.keys(upd).length) await writeDamage(actor, upd,") && src("module/mark.mjs").includes("!(dw * da < 0)"));
+console.log("Thrill of the Kill: the author noted before the damage, enemies only:", src("module/damage.mjs").indexOf("noteHurtBy(actor, by)") < src("module/damage.mjs").indexOf("if (Object.keys(upd).length) await writeDamage(actor, upd,") && src("module/states.mjs").includes('"self:damaged:target": () => by.includes(a.uuid)'));
 console.log("Volley's Burst within the weapon's range:", card("Volley").system.areaCfg?.withinRange);
 
 console.log("--- the Paladin");
 console.log("Rebuke measured on the squares the enemy left; Shield of Faith not against an ally's Strike:", src("module/moment.mjs").includes('{ moment: "movement", user: { actor, token: tok, at: left } }') && src("module/moment.mjs").includes("const tDist = target.actor.uuid === actor.uuid ? 0 : (to === \"user\" && user ? user.distance : dist(target));")   /* v0.0.771: the mover's distance on the squares it left; Shield of Faith's user:mark:judge (an enemy) is a term */);
 const S = src("module/states.mjs");
-console.log("Kindled Wrath: Bloodied or Down, the ally's name:", S.includes("const named = words.filter(w => JSON.stringify(h.when).includes(`target:becomes:${w.toLowerCase()}`));") && S.includes("(${actor.name} is ${(named.length ? named : words).join"));
+console.log("Kindled Wrath: Bloodied or Down, the ally's name:", S.includes("words.filter(w => JSON.stringify(r.when ?? []).includes(`target:becomes:${w.toLowerCase()}`))"));
 const rescue = JSON.stringify(card("Hold the Line").system.versions), relocate = JSON.stringify(card("Relocate")?.system?.versions ?? []);
 // v0.0.520 (the cleanup audit, B2-021; book, Chapter 3, Reposition: every Reposition stays within your Reach): move.mjs holds every one (choosePath)
 console.log("every Reposition held within Reach (move.mjs), Relocate's card writes nothing more:", (src("module/move.mjs") + src("module/forcedmove.mjs")).includes("if (repo && globalThis.canvas?.tokens?.get?.(origin?.id)) withinReach = true;") && !relocate.includes("reach:yes") && !rescue.includes("reach:yes"));

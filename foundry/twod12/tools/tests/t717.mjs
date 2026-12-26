@@ -83,7 +83,7 @@ const against = async (rule, uses, o = {}) => { const s = await scene([rule], { 
   const r = await against(xd({ ...them, oncePer: "round" }), [["ember", 2], ["hex", 2]]);
   check("once a round: two Actions, one extra 1d6", r.out === "1d6 -", r.out);
   r.s.c.round = 2; check("the next round: again", extra(await roll(r.s.me, r.s.ember, r.s.orc, 2)) === "1d6");
-  const own = r.s.me.getFlag("twod12", "fxOnce") ?? {}; check("it is used up on the target, not on who rolls", !Object.keys(own).length && Object.keys(r.s.orc.getFlag("twod12", "fxOnce") ?? {}).length === 1, own);
+  const own = r.s.me.getFlag("twod12", "once") ?? {}; check("it is used up on the target, not on who rolls", !Object.keys(own).length && Object.keys(r.s.orc.getFlag("twod12", "once") ?? {}).length === 1, own);
 }
 {
   const r = await against(xd({ ...them, nextRollOnly: true }), [["ember", 2], ["hex", 2]]);

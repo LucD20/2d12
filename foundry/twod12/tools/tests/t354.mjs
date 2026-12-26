@@ -83,9 +83,9 @@ console.log("--- 3. useOnceModifiers marks both oncePerRound and spend in one pa
     ]
   });
   const a = mkActor("A", [bothFx]);
-  globalThis.game.combat = { started: true, round: 1, turn: 0, turns: [{ actor: a }] };
+  globalThis.game.combat = { id: "C", started: true, round: 1, turn: 0, turns: [{ actor: a }] };
   await FX.useOnceModifiers(a, new Set(["strike"]), [], null, ["b1:0", "b1:1"]);
-  console.log("fxOnce recorded:", Object.keys(a.getFlag("twod12", "fxOnce") ?? {}).length === 1, "| spend deleted effect:", !!bothFx._deleted);
+  console.log("once recorded:", Object.keys(a.getFlag("twod12", "once") ?? {}).length === 1, "| spend deleted effect:", !!bothFx._deleted);
   globalThis.game.combat = null;
 }
 

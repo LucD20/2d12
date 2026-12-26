@@ -73,7 +73,7 @@ const valuesOf = fam => (fam.type === "number" ? [2] : fam.values === null ? [""
 const asked = (fam, issues, was, has = []) => valuesOf(fam).map(v => X.termFor(fam.key, v)).filter(t => !has.includes(t)).some(t => !issues(t).some(i => !was.includes(i) && !/^warning|the grant is made once/.test(i)));
 const rxWrong = [];
 for (const [mk, mm] of Object.entries(R.MOMENT_LIST)) {
-  const offered = new Set(X.triggerFamilies({ reactionKind: "trigger", trigger: { moment: mk } }).slots.flatMap(x => x.fams.map(f => f.key)));
+  const offered = new Set(X.triggerFamilies({ reaction: true, reactionKind: "trigger", trigger: { moment: mk } }).slots.flatMap(x => x.fams.map(f => f.key)));
   for (const fam of F.REGISTRY.values()) {
     const ok = role => [fam.subject, ...(role ? [role] : [])].every(sub => (F.POINTS[mm.point] ?? []).includes(sub) && !["origin", "cause", "aim"].includes(sub)) && (!fam.points || fam.points.includes(mm.point));
     const reads = !(Array.isArray(fam.points) && !fam.points.length) && (fam.type === "relation" ? (fam.only ?? []).some(ok) : ok(""));

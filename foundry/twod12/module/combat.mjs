@@ -481,6 +481,7 @@ async function startTurn(combat) {
     try { const { applyTurnStartEffects } = await import("./automation.mjs"); await applyTurnStartEffects(c.actor); } catch (e) { console.warn("twod12 | Effect each turn", e); }
     // v0.0.207: its "At the start of each of its turns" Chat message settings.
     try { const { postMessages } = await import("./automation.mjs"); await postMessages(c.actor, "turn"); } catch (e) { console.warn("twod12 | turn messages", e); }
+    import("./moment.mjs").then(M => M.startTurnMoment(c.actor)).catch(e => console.warn("twod12 | starts its turn", e));   // v0.1.8 (book, Chapter 2, What a Reaction Responds To): nothing waits on it
     // v0.0.261 (Consecrated Ground): the heals of the Zones it stands in
     try { const { healAtTurnStart } = await import("./areafx.mjs"); await healAtTurnStart(c); } catch (e) { console.warn("twod12 | area heals", e); }   // v0.0.327 (PACK ZONE): Zones and Auras, each row's Who
   }

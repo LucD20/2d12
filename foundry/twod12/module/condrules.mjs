@@ -119,6 +119,10 @@ export function turnEndDamageOf(actor, effects) {
   return out;
 }
 
+/** v0.1.8 (Lucas, the Effects review, 6): the same from what isn't an Effect: a Feature, a worn or held item ("you take 1d6 at the end of each of your
+ *  turns"). It is no Lingering: nothing ends it but losing its item. [{ effect (the host), b: { dmg, pool, sub }, passive: true }]. */
+export const turnEndPassives = actor => rulesOfType(actor, "atMoment").filter(({ rule: r, effect: e }) => isBleedRule(r) && !!String(r.dice ?? "").trim() && String(e?.id ?? "").startsWith("passive-"))
+  .map(({ rule: r, effect: e }) => ({ effect: e, passive: true, b: { dmg: diceOf(r.dice, { actor, effect: e }), pool: r.pool || "", sub: r.subtype || "", attrs: ["body", "instinct"] } }));
 /** v0.1.5 (Lucas, the Effects review, 15; book, Chapter 8, Lingering: "Shake Off can also end an effect that isn't a Lingering, when the effect says so"): what
  *  Shake Off rolls against this Effect: { attrs, dc, onTier2, label, lingering }; null when it can't end it. A Lingering: its own (bleedOf). */
 export function shakenOf(e) {

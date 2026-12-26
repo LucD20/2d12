@@ -4,7 +4,7 @@ the scan itself: a name in code is caught, in a comment or a migration it isn't:
 no name list of cards (an array of card names) left: true
 archer.mjs and paladin.mjs are gone (the mark is module/mark.mjs): true true true
 --- the cards whose rules were hidden carry them on the item
-Marked Quarry  rolls, rolls, grants+message/encounterStart/Mark Quarry, grants+message/stateChange/Mark Quarry
+Marked Quarry  rolls, rolls, offersAction/encounterStart/Mark Quarry, offersAction/stateChange/Mark Quarry
 Sharpshooter   rolls, startingmastery
 Bow Mastery    startingmastery
 Brawler        weaponproperty

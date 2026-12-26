@@ -6,7 +6,8 @@ import { stretchCount, withStretches } from "./magic.mjs";
 import { plainEnrichers } from "./sheetmodel.mjs";
 import { climbDoom } from "./move.mjs";
 import { setQuarry, markWords, markedWord, clearMarkNudge } from "./mark.mjs";
-import { ignoredBy, coverLoweredOn, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet, momentRules, onceOk, stampOnce } from "./automation.mjs";
+import { ignoredBy, coverLoweredOn, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet, momentRules } from "./automation.mjs";
+import { onceOk, stampOnce, writeOnce, onceNow, onceUsed, onceOf } from "./once.mjs";   // v0.1.8
 import { splitModes, splitView, SPLIT_LABEL, artModes, modeView, noAreaView, changedView, distanceNums, viaView } from "./split.mjs";
 import { ruledDice, isProfaneFor, isJudgedBy } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
 import { rollAgainstW } from "./fxrules.mjs";   // v0.0.939
@@ -45,9 +46,8 @@ import { bloodOnUse, bloodSpend, bloodPreview, bloodStacks, releaseDice, heatDic
  */
 export function escalationAtRoll(targetActor, combat, { user = null, side = null, distance = null, tier = 0, crit, use = {} } = {}) {
   if (!targetActor) return [];
-  const used = targetActor.getFlag?.("twod12", "onceUsed") ?? {};
   const mf = momentFacts("actionRoll", { self: targetActor, user: user ? { actor: user, side, distance } : null, targets: [{ actor: targetActor, tier: Number(tier) || null, crit }], action: use, weapon: use.weapon });
-  return momentRules(targetActor, "actionRoll", "raisesEscalation", mf).map(x => ({ ...x, key: `missEsc:${x.effect?.id ?? x.rule?.id ?? "hook"}` })).filter(x => onceOk(x.rule, used, x.key, combat));
+  return momentRules(targetActor, "actionRoll", "raisesEscalation", mf).map(x => ({ ...x, key: `missEsc:${x.effect?.id ?? x.rule?.id ?? "hook"}` })).filter(x => onceOk(x.rule, targetActor, x.key, { combat }));
 }
 import { weaponDiceFormula, weaponDieOnlyFormula, bookRoll, diceOfRoll, empoweredNow, markEmpoweredUsed, empoweredComponent, chooseEmpowered } from "./explode.mjs";   // v0.0.407: exploding dice, the Empowered die; core rework batch 3: [D]
 import { areaWords } from "./linearea.mjs";
@@ -56,6 +56,7 @@ import { setupFor } from "./setup.mjs";
 import { coverBetween, coverWhy } from "./cover.mjs";
 import { whoKnows } from "./spellknow.mjs";   // v0.0.979: who knows the spell (the GM's fold on its card)
 import { reactionsOffWhy, useBlockedWhy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered
+import { seenBy } from "./states.mjs";
 import { hasCore, rulesOfType, shortName, useFactsOf, ruleHolds, momentFacts, itemIdMarks, weaponMarks } from "./rulequery.mjs";
 import { consumeGrant, attachGrantCard, withGrantLine } from "./freeuse.mjs";
 import { zoneOf } from "./zone.mjs";   // v0.0.261 (Consecrated Ground): the zone a Version's effects describe goes on the placed area
@@ -661,7 +662,7 @@ export async function useAction(actor, item, opts = {}) {
       const k = await pickOne({ title: `${uo.name}: ${item.name}`, text: `What does this use of ${item.name} gain?`, note: "Once a day, before rolling.",
         options: [...offers.map(o => ({ k: o, l: o === "unfailing" ? "It gains Unfailing" : "It costs 1 AP less" })), { k: "none", l: "Not now", sub: "Keep it for later" }] });
       if (!k) return;
-      opts = { ...opts, useOption: k === "none" ? "" : k, useOptionKey: uo.key, useOptionNow: uo.now };
+      opts = { ...opts, useOption: k === "none" ? "" : k, useOptionKey: uo.key };
     }
   }
   // v0.0.873 (E12, Brutish Grip): a rule lets it roll the Signature Modifier instead (the dialog's Roll buttons; a choice key "signature:body")
@@ -1420,7 +1421,7 @@ export async function useAction(actor, item, opts = {}) {
   }
   if (it.traits.has("lastgasp") && Number(version?.ap) > 0 && (await zeroTurn())) return;   // the Version picked in the window isn't its 0R one
   // v0.0.772 (P2, X3): the cost after the `changesAction` surgeCost rules (Heavy armor's Draining: the first spell on each of the caster's own turns,
-  // +1; a refused use spends no "first"); the once-a-turn rules are stamped in the flag afterOnce once it is paid
+  // +1; a refused use spends no "first"); the once-a-turn rules are stamped (once.mjs) once it is paid
   const { effectiveSurge } = await import("./hooks.mjs");
   const sc = effectiveSurge(actor, item, version, { basicKey: basicKey ?? "" });
   const ovData = data.overcast ?? null;
@@ -1429,11 +1430,11 @@ export async function useAction(actor, item, opts = {}) {
   if (surgeCost > 0 && hasSurge(actor)) {   // v0.0.937: outside an encounter too (its Surge is the party's Momentum)
     const leftSurge = surgeSpend(actor.system?.surge, surgeCost);
     if (leftSurge === null) return ui.notifications.warn(`${actor.name} needs ${surgeCost} Surge${surgeWhy ? ` (${surgeWhy})` : ""} (has ${Number(actor.system?.surge) || 0}).`);
-    const once = Object.keys(sc.stamps).length ? { "flags.twod12.afterOnce": { ...(actor.getFlag?.("twod12", "afterOnce") ?? {}), ...sc.stamps } } : {};
+    const once = Object.keys(sc.stamps).length ? { "flags.twod12.once": { ...onceOf(actor), ...sc.stamps } } : {};
     await actor.update({ "system.surge": leftSurge, ...once });
   }
-  // v0.0.874 (E13): the daily choice is spent with the use (afterOnce, until the next Rest's restCount)
-  if (opts.useOption && opts.useOptionKey) { try { await actor.update({ "flags.twod12.afterOnce": { ...(actor.getFlag?.("twod12", "afterOnce") ?? {}), [opts.useOptionKey]: opts.useOptionNow } }); } catch (e) { console.warn("twod12 | daily choice", e); } }
+  // v0.0.874 (E13): the daily choice is spent with the use (once.mjs, until the next Rest)
+  if (opts.useOption && opts.useOptionKey) { try { await writeOnce(actor, { [opts.useOptionKey]: { at: onceNow("day", game.combat, actor) } }); } catch (e) { console.warn("twod12 | daily choice", e); } }
   if (apCost > 0 && !(await spendAP(actor, apCost, item.name, { quiet: moveQuiet, reaction: !!(it.reaction || opts.asReaction), force: !!rdData, kind: basicKey ?? "" }))) return;   // v0.0.293: the roll dialog already warned about the AP
   // v0.0.736 (Lucas, Never the Same Way Twice: an Action is over once its user starts another): a new Action (not a use its card grants) ends the
   // Effects that lasted through the last one (bonus.mjs endArmed), before the would-use Reactions see it
@@ -1818,7 +1819,7 @@ export async function useAction(actor, item, opts = {}) {
   try { blood = await bloodOnUse(actor, item, apCost); } catch (e) { console.warn("twod12 | blood stacks", e); }
   // v0.0.612 (Sorcerer S31; fxrules.mjs, a `moment` rule's trigger "afterAction"): "after you use a [Fire, Spell] Action of 2 AP or more, once a turn"
   // v0.1.3 (C4, H10): all that is known of this use, for the rules that answer it (automation.mjs afterUseRules); moved (v0.0.788): action:moved-user
-  const used = { traits: rollTraits(rollUse, src, actionSlugOf(item)), ap: version.ap, weapon: isWeapon ? weapon ?? previewWeapon : null, reaction: asRx, released: Number(blood?.release) > 0, moved: movesUser(useTraits, version, basicKey) };
+  const used = { traits: rollTraits(rollUse, src, actionSlugOf(item)), ap: version.ap, weapon: isWeapon ? weapon ?? previewWeapon : null, reaction: asRx, released: Number(blood?.release) > 0, moved: movesUser(useTraits, version, basicKey), on: partiesOf(actor, shownTargets, targetObjs) };   // v0.1.8: on, its targets, each asked by itself
   try { await (await import("./automation.mjs")).applyAfterActionMoments(actor, item, apCost, used); } catch (e) { console.warn("twod12 | after an Action", e); }
   const logId = foundry.utils?.randomID?.() ?? "";   // v0.0.597: the Encounter Log's line of this use (a retarget renames its targets)
   const animModLabel = String(src?.chip ?? "").replace(/\s*[+\u2212-]\s*\d+$/, "") || "Modifier";
@@ -1890,13 +1891,13 @@ export async function useAction(actor, item, opts = {}) {
   // a Tier 1). v0.1.3 (R16): any Action's roll, each target with its own Tier; only a [Strike]'s Tier 1 was asked
   if (rollsAtOthers && !saveAct && !version.noTiers && (mres || chk) && game.combat?.started) {
     try {
-      const { raiseEscalation } = await import("./escalation.mjs"), { seenBy } = await import("./states.mjs");
+      const { raiseEscalation } = await import("./escalation.mjs");
       for (const t of mres ? mres.map(r => ({ uuid: r.uuid, chk: r.chk })) : targets.map(t => ({ uuid: t.uuid, chk }))) {
         const doc = await fromUuid(t.uuid).catch(() => null), tActor = doc?.documentName === "Actor" ? doc : doc?.actor;
         if (!tActor || tActor.uuid === actor.uuid) continue;
         for (const h of escalationAtRoll(tActor, game.combat, { user: actor, ...(seenBy(tActor, actor) ?? {}), tier: t.chk?.tier, crit: !!t.chk?.crit, use: { item, ...used } })) {
-          const kept = { ...(tActor.getFlag("twod12", "onceUsed") ?? {}) }; stampOnce(h.rule, kept, h.key, game.combat);
-          if (h.rule.oncePer && tActor.isOwner) await tActor.setFlag("twod12", "onceUsed", kept);   // another's: raiseEscalation counts it too (once an encounter)
+          const kept = {}; stampOnce(h.rule, tActor, kept, h.key);
+          await writeOnce(tActor, kept);
           await raiseEscalation(tActor, "hook", { combat: game.combat, label: `${tActor.name}: ${h.effect?.name ?? "a roll against it"}` });
         }
       }
@@ -2419,12 +2420,13 @@ export function mergeBasicStateLines(base, hooks = []) {
  * spend-dE class line when the roll got one of its Spend tiers: { key, name, n, cost, used (this encounter), noAp }, or null. Never off (Lucas,
  * 2026-12-14: "never prevent a toggle, just a warning"): used and noAp are its warnings. Its AP are paid when Roll damage rolls it (rollDamage).
  */
+const steadyKey = name => `steady~${String(name).replace(/\./g, "_")}`;
 export function steadyOffer(actor, tiers = [], item = null, weapon = null) {
   try {
     const h = actionLineRules(actor, item, weapon).find(x => spendDeCount(x.rule) > 0);
     if (!h || !steadyPays(tiers, h.rule.spendTiers)) return null;
     const key = h.item?.name ?? "deMore", n = spendDeCount(h.rule), cost = Number(h.rule.spendAp) || 1;
-    const used = !!game.combat?.started && (actor.getFlag?.("twod12", "onceUsed") ?? {})[key] === game.combat.id;
+    const used = !!onceUsed(actor, steadyKey(key), "encounter");
     const cb = game.combat?.started ? combatantOf(actor) : null;
     return { key, name: key, n, cost, used, noAp: !!cb && !(getAP(cb) >= cost), spendTiers: h.rule.spendTiers };
   } catch (e) { return null; }
@@ -2489,7 +2491,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     if (h && n) {
       const C = await import("./combat.mjs"), cb = game.combat?.started ? C.combatantOf(actor) : null;
       if (cb && C.getAP(cb) >= cost) await C.setAP(cb, C.getAP(cb) - cost, `${key}: ${n}dE more`);
-      if (game.combat?.started) await actor.setFlag("twod12", "onceUsed", { ...(actor.getFlag("twod12", "onceUsed") ?? {}), [key]: game.combat.id });
+      if (game.combat?.started) await writeOnce(actor, { [steadyKey(key)]: { at: onceNow("encounter", game.combat) } });
       steadyN = n; steadyName = key;
       try { await message.setFlag("twod12", "action.steadyDE", n); } catch (e) { /* not the author: a re-roll won't add them */ }
     }
@@ -2829,12 +2831,14 @@ export async function appliedOnCard(msg, name, word, fallback = "") {
   await msg.update({ content: CC.replaceCard(msg.content, old, m), "flags.twod12.cc": m });
 }
 
+/** v0.1.8: an Action's targets as the rules after it ask them (automation.mjs afterUseRules): [{ actor, uuid, name, side, distance }]. */
+const partiesOf = (actor, shown, objs) => (shown.length ? objs : []).map(t => ({ t, a: t?.actor ?? t?.document?.actor })).filter(x => x.a).map(({ t, a }) => ({ actor: a, uuid: t.document?.uuid ?? t.uuid, name: t.name ?? a.name, side: null, distance: a.uuid === actor.uuid ? 0 : null, ...(seenBy(actor, a) ?? {}) }));
 /**
  * v0.0.971 (Follow-Through; automation.mjs applyRollMoments): the Effects the roller's own rules give at this roll. tiers: [{ uuid, name, tier, crit }].
  * use, causeTraits: applyRollMoments'. What they gave is a word beside its target on the card (appliedOnCard). again: the card was retargeted.
  */
 async function rollMoments(actor, item, tiers, { msg = null, use = {}, causeTraits = [], echo = 0, again = false } = {}) {
-  const AU = await import("./automation.mjs"), { seenBy } = await import("./states.mjs"), targets = [];
+  const AU = await import("./automation.mjs"), targets = [];
   for (const t of tiers) {
     const doc = await fromUuid(t.uuid).catch(() => null), a = doc?.documentName === "Actor" ? doc : doc?.actor;
     if (!a || a.uuid === actor.uuid) continue;

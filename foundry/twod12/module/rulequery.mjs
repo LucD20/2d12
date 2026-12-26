@@ -597,7 +597,7 @@ export function creatureView(actor, { bearer = null, turn = null } = {}) {
     return fx;
   };
   const turnNow = () => (tr ??= turnOf(actor));
-  const sideSet = {}; let side;
+  const sideSet = {}; let side, dist;
   const sideNow = () => (side !== undefined ? side : (side = bearer && bearer !== actor ? mapGate("side", actor, bearer) : null));
   const uuids = () => tokenUuidsOf(actor);
   return {
@@ -632,7 +632,9 @@ export function creatureView(actor, { bearer = null, turn = null } = {}) {
     },
     tag: slug => { const t = actor.system?.tags; return !!t && listOf(t).some(x => slugOf(x) === slug); },
     resists: slug => resistsOf(actor, slug),   // v0.0.887: X:resists
-    distance: null
+    // v0.1.8 (Lucas, the Effects review, 8): the squares from the bearer, measured when first asked (mapfacts.mjs); a moment's party sets its own
+    get distance() { return dist !== undefined ? dist : (dist = bearer && bearer !== actor ? mapGate("distance", actor, bearer) : null); },
+    set distance(v) { dist = v; }
   };
 }
 /**

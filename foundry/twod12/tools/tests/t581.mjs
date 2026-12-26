@@ -25,7 +25,7 @@ const modes = ce.system.versions.map(v => [v.mode, v.fx?.all?.[0]?.uuid]);
 console.log(`  Modes: ${modes.map(m => m[0]).join(", ")} | grant: ${JSON.stringify(RQ.itemRules(ce.system))}`);
 check("its Modes give the Earth Gate and the Fire Gate", modes[0][0] === "Earth Gate" && modes[0][1] === uuidOf("effects", earth) && modes[1][0] === "Fire Gate" && modes[1][1] === uuidOf("effects", fire));
 const g = RQ.itemRules(ce.system)[0];
-check("Judge's grant: itself at encounterStart, 0 AP", g?.ruleType === "grants" && g.moment === "encounterStart" && g.apCost === 0 && g.action?.name === "Channel Elements");
+check("Judge's grant: itself at encounterStart, 0 AP", g?.does === "offersAction" && g.moment === "encounterStart" && g.apCost === 0 && g.action?.name === "Channel Elements");
 const again = e => FR.normIfAppliedAgain(e.system.ifAppliedAgain ?? {});
 check("the two Gates share one exclusiveGroup, at most 1", again(earth).exclusiveGroup === "kineticist-gate" && again(fire).exclusiveGroup === "kineticist-gate" && (again(earth).exclusiveGroupMax ?? 1) === 1 && (again(fire).exclusiveGroupMax ?? 1) === 1);
 check("the Earth Gate no longer ends on any use of Channel Elements", !FR.normEnds(earth.system.ends).theyUseAction);

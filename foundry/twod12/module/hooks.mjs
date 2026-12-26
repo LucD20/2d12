@@ -4,7 +4,7 @@ import { actionSlugOf, termSubjects, toSlug, toKey } from "./facts.mjs";
 import { TWOD12 } from "./config.mjs";   // v0.0.771 (P1, C8 + C9): the name rules know an Action by
 import { effectEnds, effectRules, rulesOfType, turnNowKey, useFactsOf, basicActionOf, ruleHolds, numberOf, shortName, forTarget } from "./rulequery.mjs";
 import { rollSource, signatureInstead, signatureChoiceKey, listedDefenses, rollTraits } from "./rollsource.mjs";
-import { onceKey, afterOnceBlocked } from "./automation.mjs";
+import { onceKey, onceNow, onceUsed } from "./once.mjs";
 /** v0.0.750 (stage 5): the card line a Basic Action line rule writes into (its `cardLine` key, decision 3). */
 export const lineState = r => r?.cardLine ?? "";
 import { deleteEffects } from "./util.mjs";   // v0.0.614: only the effects still there
@@ -68,17 +68,15 @@ export function rollSourceFor(actor, item, pref = "", targets = null) {   // tar
   if (hits.length) { const x = signatureInstead(s, it, pref); if (x) return x; }
   return rollSource(s, it, pref);
 }
-/** v0.0.874 (E13, Combat Hallmark's Daily): the once-a-day choice a use of this item may make before rolling: { options, name, key, now } (key and now:
- *  the actor's flag afterOnce, renewed by a Rest's restCount), or null (no rule, or already used since the last Rest). */
+/** v0.0.874 (E13, Combat Hallmark's Daily): the once-a-day choice a use of this item may make before rolling: { options, name, key } (once.mjs, "day":
+ *  renewed by a Rest's restCount), or null (no rule, or already used since the last Rest). */
 export function useOptionFor(actor, item) {
   let hits = [];
   try { hits = useRules(actor, item, "useOption"); } catch (e) { console.warn("twod12 | useOption", e); return null; }
-  const once = actor?.getFlag?.("twod12", "afterOnce") ?? actor?.flags?.twod12?.afterOnce ?? {};
-  const now = `rest-${Number(actor?.getFlag?.("twod12", "restCount") ?? actor?.flags?.twod12?.restCount) || 0}`;
   for (const { rule: r, effect: e, index } of hits) {
     const key = onceKey(e, "d", index);
-    if (afterOnceBlocked(once[key], now)) continue;
-    return { options: r.options ?? ["unfailing", "apLess"], name: shortName(e?.name ?? ""), key, now };
+    if (onceUsed(actor, key, "day")) continue;
+    return { options: r.options ?? ["unfailing", "apLess"], name: shortName(e?.name ?? ""), key };
   }
   return null;
 }
@@ -95,19 +93,17 @@ export const apLessOf = (ap, reaction = false) => { const n = Math.max(0, Number
 /** v0.0.772 (P2, X3): the Surge a use of an Action Version costs: its printed cost changed by the `changesAction` surgeCost rules its use answers
  *  (Heavy armor's Draining: the first [Spell] Action on each of the caster's turns, +1), never below 0. A once-a-turn (or -encounter) rule counts only
  *  if not yet used in the turn (or encounter) in progress, and never outside one. opts: basicKey, combat. Returns { cost, base, changes: [{ name, n }],
- *  stamps: { [onceKey]: key } (actions.mjs writes them to the flag afterOnce once the cost is paid). */
+ *  stamps: { [onceKey]: { at } } (actions.mjs writes them, once.mjs, once the cost is paid). */
 export function effectiveSurge(actor, item, version, { basicKey = item?.getFlag?.("twod12", "basic") ?? item?.flags?.twod12?.basic ?? "", combat = globalThis.game?.combat } = {}) {
   const base = Math.max(0, Math.trunc(Number(version?.surge ?? item?.system?.surgeCost ?? 0)) || 0);
-  const once = actor?.getFlag?.("twod12", "afterOnce") ?? actor?.flags?.twod12?.afterOnce ?? {};
-  const turn = turnNowKey(combat), enc = combat?.started ? String(combat.id ?? "") : "";
   const out = { cost: base, base, changes: [], stamps: {} };
   const f = useFactsOf(actor, item, { version, basicKey });
   for (const { rule: r, effect: e, index } of rulesOfType(actor, "changesAction", { event: f })) {
     if (r.what !== "surgeCost" || !ruleHolds(r, f, e, ["roll", "target"])) continue;
     if (r.oncePer) {
-      const now = r.oncePer === "turn" ? turn : enc, key = onceKey(e, "s", index);
-      if (!now || afterOnceBlocked(once[key], now)) continue;
-      out.stamps[key] = now;
+      const key = onceKey(e, "s", index), at = onceNow(r.oncePer, combat, actor);
+      if (!at || onceUsed(actor, key, r.oncePer, { combat })) continue;
+      out.stamps[key] = { at };
     }
     const n = Math.trunc(Number(r.amount)) || 0;
     out.cost += n; out.changes.push({ name: shortName(e?.name ?? ""), n });
@@ -129,13 +125,12 @@ export function chargeLineFor(actor, item) {
  *  Returns { rule, effect, key, now, name } or null. */
 export function tollFor(actor, a = {}, { combat = globalThis.game?.combat } = {}) {
   if (!actor) return null;
-  const once = actor.getFlag?.("twod12", "afterOnce") ?? actor.flags?.twod12?.afterOnce ?? {}, turn = turnNowKey(combat);
   const basicKey = a.basicKey ?? "advance", f = useFactsOf(actor, basicActionOf(actor, basicKey), { traits: a.traits ?? ["move"], basicKey, name: a.name ?? "" });
   for (const { rule: r, effect: e, index } of rulesOfType(actor, "changesAction", { event: f })) {
     if (r.what !== "toll" || !ruleHolds(r, f, e, ["roll", "target"])) continue;
     const key = onceKey(e, "t", index);
-    if (r.oncePer === "turn" && (!turn || afterOnceBlocked(once[key], turn))) continue;
-    return { rule: r, effect: e, key: r.oncePer === "turn" ? key : "", now: turn, name: shortName(e?.name ?? "") };
+    if (r.oncePer === "turn" && (!onceNow("turn", combat) || onceUsed(actor, key, "turn", { combat }))) continue;
+    return { rule: r, effect: e, key: r.oncePer === "turn" ? key : "", now: onceNow("turn", combat), name: shortName(e?.name ?? "") };
   }
   return null;
 }

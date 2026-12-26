@@ -24,7 +24,7 @@ ok a Reaction's kind: once, in fxlines.mjs
 ok a Reaction's moment: once, in fxlines.mjs
 ok the rule editor's select: once, in fxsheet.mjs
 ok the rule editor's text box: once, in fxsheet.mjs
-ok whose turn is this creature's: once, in automation.mjs
+ok whose turn is this creature's: once, in once.mjs
 ok a name without "Effect: ": once, in rulequery.mjs
 ok effects.mjs still gives shortName to the files that read it there
 all ok

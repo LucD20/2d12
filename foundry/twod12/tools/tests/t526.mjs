@@ -36,7 +36,7 @@ globalThis.game.combat = combat;
 const first = cost(kaela, fireBolt);
 console.log("Kaela's turn, Fire Bolt (1 Surge):", say(first), "| stamps:", JSON.stringify(first.stamps));
 console.log("refused (not paid): asked again, still the first:", say(cost(kaela, fireBolt)));
-kaela.flags.twod12.afterOnce = { ...first.stamps };   // actions.mjs writes them once the cost is paid
+kaela.flags.twod12.once = { ...first.stamps };   // actions.mjs writes them once the cost is paid
 const second = cost(kaela, fireBolt);
 console.log("paid; a second Fire Bolt this turn:", say(second), "| a Strike:", say(cost(kaela, strike)));
 const next = { ...combat, round: 2 };

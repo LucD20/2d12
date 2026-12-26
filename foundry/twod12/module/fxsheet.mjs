@@ -69,10 +69,8 @@ const DEF = () => [["every", "every Defense"], ["armor", "Armor (AD)"], ["ward",
 const STATS = [["material", "Material"], ["coverGiven", "Cover Given"], ["sizeRank", "Size Rank"], ["surgeStart", "Starting Surge"], ["overcastRank", "Overcast Rank"], ["defense", "Defense"], ["speed", "Speed"], ["guard", "Guard"], ["rally", "Rally Points"], ["resistance", "Resistance"], ["weakness", "Weakness"], ["immunity", "Immunity"], ["frequencyUses", "Frequency Uses"], ["attributes", "Attributes"]];
 const COUNTS = [["bonus", "A bonus"], ["increase", "An increase"]];
 const MOMENT_LABELS = { turnStart: "Start of each of their turns", turnEnd: "End of each of their turns", encounterStart: "Start of each encounter", damage: "When they deal damage", stateChange: "When a creature becomes Bloodied or Strained, or goes Down", actionUse: "After they use an Action", actionRoll: "When an Action's roll gets its Tier", effectGain: "When a creature gains an Effect" };   // v0.0.771 (stage 7b): the one list
-const DOES_LABELS = { damage: "Damage", givesEffect: "Gives an Effect", postsMessage: "Message", raisesEscalation: "+1 Escalation", copiesApplied: "Gains the same" };
+const DOES_LABELS = { damage: "Damage", givesEffect: "Gives an Effect", postsMessage: "Message", offersAction: "Offers an Action", raisesEscalation: "+1 Escalation", copiesApplied: "Gains the same" };
 const TO_OPTS = [["ownersAndGm", "Owners and GM"], ["everyone", "Everyone"]];
-/** When a grant is given: only the moments something gives it at (v0.1.3, M3a: an Effect never at a state change, an Action or a message never at damage); the one chosen stays. */
-const GRANT_WHEN = r => [[NONE, "While this effect lasts"], ...R.GRANT_MOMENTS.filter(k => k === r.moment || k !== (r.effect && !r.action ? "stateChange" : "damage")).map(k => [k, MOMENT_LABELS[k] ?? k])];
 const ALL_WPROPS = () => Object.entries({ ...(TWOD12.removableProps ?? {}), ...(TWOD12.gainableProps ?? {}), ...(TWOD12.weaponTraits ?? {}) });   // v0.0.793 (P5): gainableProps
 const WHAT = [["surgeCost", "Surge cost"], ["actionLine", "Action card line"], ["apCost", "AP cost"], ["evadeSquares", "Evade distance"], ["weaponProperty", "Weapon property"], ["startingMastery", "Starting Mastery"], ["actionText", "Action text"], ["rollChoice", "Roll choice"], ["useOption", "Daily choice"], ["distance", "Distance"], ["traits", "Traits"], ["toll", "Move toll"], ["chargeLine", "Charge line"]];
 const SWL = [["Torch", "#ff9b3d"], ["Holy", "#ffd27a"], ["Moon", "#b8c8ff"], ["Fire", "#ff5a1f"], ["Arcane", "#b07cff"], ["Fey", "#7dffb0"]];
@@ -129,24 +127,24 @@ export const FIELDS = {
       if (r.does === "damage") x += grid([["Damage", `${text("dice", r.dice ?? "", "1d6", "dice")}${seg("pool", r.pool ?? NONE, [[NONE, "By Attr"], ["B", "[V]"], ["M", "[R]"]])}${sel("subtype", r.subtype ?? "", SUBS(), "Subtype")}`]]);
       else if (r.does === "givesEffect") x += dropped(m, "effect", r.effect, "Drop the Effect it gives");
       else if (r.does === "postsMessage") x += grid([["Post to", seg("message.to", r.message?.to ?? "ownersAndGm", TO_OPTS, "w")], ["Text", text("message.text", r.message?.text ?? "", "What the chat message says", "wide")]]);
+      else if (r.does === "offersAction") x += dropped(m, "action", r.action, "Drop the Action it can use") + grid([["For", `${step("apCost", r.apCost ?? 0, 0, 4)} <span class="fr-m">AP</span> ${tog("asReaction", r.asReaction, "As a Reaction")}`]]);
       return x;
     },
     effectValue: r => { const v = r.effectValue; return `${seg("effectValue.how", v.how, [["raiseTo", "Set to"], ["raiseBy", "Raised by"]], "w")} ${step("effectValue.amount", v.amount ?? 1, 1, 20)} <span class="fr-m">at most</span> ${step("effectValue.max", v.max ?? 0, 0, 20)}`; },
-    givesTo: () => `<span class="fr-m">Each target that got the Tier</span>`,
+    givesTo: r => `<span class="fr-m">${r.moment === "stateChange" ? "The creature that changed" : r.anyTarget ? "Each target of the Action" : r.moment === "actionRoll" ? "Each target that got the Tier" : "Each target that fits"}</span>`,
+    anyTarget: () => `<span class="fr-m">Off: asked of each target by itself</span>`,
     against: () => `<span class="fr-m">Its “aimed at” creature</span>`,
     oncePer: r => seg("oncePer", r.oncePer, [["turn", "Once a turn"], ["encounter", "Once an encounter"]], "w")
   },
   grants: {
-    moment: r => seg("moment", r.moment ?? NONE, GRANT_WHEN(r), "g"),
-    grant: (r, m) => (r.action ? dropped(m, "action", r.action) + (r.moment ? "" : seg("actionAs", r.actionAs ?? "known", [["known", "The Action"], ["uses", "Uses of it"], ["offer", "Offers it"]], "w")) : dropped(m, "effect", r.effect)),
+    grant: (r, m) => (r.action ? dropped(m, "action", r.action) + seg("actionAs", r.actionAs ?? "known", [["known", "The Action"], ["uses", "Uses of it"], ["offer", "Offers it"]], "w") : dropped(m, "effect", r.effect)),
     effectValue: r => { const v = r.effectValue; return `${seg("effectValue.how", v.how, [["raiseTo", "The highest counts"], ["raiseBy", "Raise the value"], ["halfLevel", "Half its level"]], "w")}${v.how !== "halfLevel" ? step("effectValue.amount", v.amount ?? 1, 1, 20) : ""}`; },
     uses: r => `${step("useCount", r.useCount ?? 1, 1, 9)} <span class="fr-m">uses for</span> ${step("apCost", r.apCost ?? 0, 0, 4)} <span class="fr-m">AP</span>`,
     boonsAndBanes: r => { const bb = r.boonsAndBanes ?? {}, k = bb.banes ? "banes" : "boons"; return step(`boonsAndBanes.${k}`, bb[k] ?? 0, 0, 5, k === "boons" ? "boon" : "bane"); },
     tierRiders: r => { const list = r.tierRiders ?? []; return list.map((rd, i) => `<div class="fr-dent">${grid([
       ["On", tiersRow(`tierRiders.${i}.tiers`, rd.tiers) + tog(`tierRiders.${i}.onCritical`, rd.onCritical, "Critical")],
       ["Then", `${text(`tierRiders.${i}.text`, rd.text ?? "", "What happens", "wide")}<button type="button" class="fr-rm" data-fr="splice" data-f="tierRiders" data-i="${i}">Remove</button>`]])}</div>`).join("")
-      + (list.length < 2 ? `<button type="button" class="fr-addd" data-fr="push" data-f="tierRiders">+ On a tier</button>` : ""); },
-    message: r => `${seg("message.to", r.message?.to ?? "ownersAndGm", TO_OPTS)} ${text("message.text", r.message?.text ?? "", "What the message says", "wide")}`
+      + (list.length < 2 ? `<button type="button" class="fr-addd" data-fr="push" data-f="tierRiders">+ On a tier</button>` : ""); }
   },
   changesAction: {
     what: r => seg("what", r.what, WHAT, "g"),
@@ -822,10 +820,11 @@ export function wireFxTab(sheet, root) {
     }
     let r = selected(w);
     if (r?.ruleType === "atMoment" && info.type === "effect") { r.does = "givesEffect"; r.effect = ref; return save(w); }
+    if (r?.ruleType === "atMoment" && info.type === "action") { r.does = "offersAction"; r.action = ref; return save(w); }   // v0.1.8
     if (!(r?.ruleType === "grants")) { r = R.defaultRule("grants"); w.rules.push(r); st.sel = r.id; }
     delete r.effect; delete r.action;
-    if (info.type === "action") { r.action = ref; r.actionAs ??= "known"; if (r.moment === "damage") delete r.moment; delete r.effectValue; }
-    else { r.effect = ref; delete r.actionAs; if (r.moment === "stateChange") delete r.moment; }   // v0.1.3 (M3a): no Effect is given there
+    if (info.type === "action") { r.action = ref; r.actionAs ??= "known"; delete r.effectValue; }
+    else { r.effect = ref; delete r.actionAs; }
     return save(w);
   });
 }

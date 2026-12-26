@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const slug = n => String(n).toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const aboutItself = (a, r) => (r.ruleType === "rolls" && (r.when ?? []).includes(`action:name:${slug(a.name)}`))   // v0.0.750: the stage-5 names
-  || (r.ruleType === "grants" && r.action?.name === a.name && !!r.moment)
+  || (r.does === "offersAction" && r.action?.name === a.name)
   || (r.ruleType === "limits" && r.blocksActions && (r.when ?? []).includes(`action:name:${slug(a.name)}`));   // v0.0.885: a block of its own use (Heat Haze without the Fire Gate)
 const files = [];
 const walk = d => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) walk(p); else if (f.name.endsWith(".json")) files.push(p); } };

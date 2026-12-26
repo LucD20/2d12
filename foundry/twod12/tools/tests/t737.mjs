@@ -25,7 +25,7 @@ once("a Reaction's kind", /reactionKind === "interrupt" \? "interrupt" : "trigge
 once("a Reaction's moment", /momentOf = s =>/, "fxlines.mjs");
 once("the rule editor's select", /const sel = [^\n]*data-fr-in/, "fxsheet.mjs");
 once("the rule editor's text box", /const text = [^\n]*data-fr-in/, "fxsheet.mjs");
-once("whose turn is this creature's", /ownIndex = \(/, "automation.mjs");
+once("whose turn is this creature's", /ownIndex = \(/, "once.mjs");
 once("a name without \"Effect: \"", /shortName = n =>/, "rulequery.mjs");
 globalThis.Hooks = { on() {}, once() {}, callAll() {} }; globalThis.CONFIG ??= {}; globalThis.Combat ??= class {};
 globalThis.foundry = { applications: { api: { ApplicationV2: class {}, HandlebarsApplicationMixin: c => c, DialogV2: {} } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };

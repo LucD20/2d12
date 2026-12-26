@@ -16,11 +16,11 @@ const act = { name: "Bite" }, fx = { name: "Quickened" };
 
 console.log("--- 1. a grant with no moment");
 const known = { ruleType: "grants", action: act, actionAs: "known" }, uses = { ruleType: "grants", action: act, actionAs: "uses", useCount: 2, apCost: 0 }, gives = { ruleType: "grants", effect: fx };
-for (const h of ["feature", "weapon", "armor", "folk"]) said("The Action", known, h);
+for (const h of ["feature", "weapon", "armor", "folk"]) said("The Action, works (v0.1.8)", known, h, 0);
 said("uses of it", uses, "talent"); said("an Effect", gives, "gear");
 for (const r of [known, uses, gives]) said("works", r, "effect", 0);
 said("offered, works", { ...known, actionAs: "offer", when: ["self:bloodied"] }, "feature", 0);
-said("an Effect at a moment, works", { ...gives, moment: "encounterStart" }, "feature", 0);
+said("an Effect at a moment, works", { ...gives, ruleType: "atMoment", does: "givesEffect", moment: "encounterStart" }, "feature", 0); said("a grant with a moment (v0.1.8)", { ...gives, moment: "encounterStart" }, "feature", 2);
 said("only while Bloodied", { ...gives, when: ["self:bloodied"] }, "effect");
 const adds = host => X.partLines(uses, { host }).offered.map(l => l.key);
 check(`"+ Add" on an Effect: ${adds("effect").join(", ")}`, adds("effect").includes("boonsAndBanes"));
@@ -28,7 +28,7 @@ check(`on a Feature, none of a use's lines: ${adds("feature").join(", ") || "non
 
 console.log("--- 2. a Guard, a light");
 const guard = { ruleType: "stats", stat: "guard", amount: 5 }, light = { ruleType: "senses", light: { bright: 2, dim: 2, color: "#ffd27a", alpha: 0.5 } };
-said("Guard", guard, "feature"); said("Guard", guard, "armor"); said("light", light, "gear");
+said("Guard", guard, "feature"); said("Guard", guard, "armor"); said("light, works (v0.1.8)", light, "gear", 0);
 said("Guard, works", guard, "effect", 0); said("light, works", light, "effect", 0); said("a sense, works", { ruleType: "senses", givesSense: { name: "Tremorsense", range: 6, perceivesAs: "clear" } }, "feature", 0);
 
 console.log("--- 3. an amount only some stats can read");

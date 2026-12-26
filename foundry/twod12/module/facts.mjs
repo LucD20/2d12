@@ -175,7 +175,7 @@ fam("action", "targets", { type: "relation", values: "roles", only: ["origin", "
 for (const X of ["target", "user"]) {
   fam(X, "mark", { values: "mark", points: ["R1", "R2", "D", "C", ...MOMENT_PTS], marks: "W R", words: W(v => `against the creature they ${v === "marked" ? "marked" : `${cap(v)}${v.endsWith("e") ? "d" : ""}`}`, v => `against a creature they didn't ${v === "marked" ? "mark" : cap(v)}`) });
   fam(X, "tag", { values: "open", points: ["R1", "R2", "D", "C", ...MOMENT_PTS], marks: "W E R", words: W(v => `against ${a(slugLabel("", v))} ${slugLabel("", v)} creature`, v => `against a creature that isn't ${slugLabel("", v)}`) });
-  fam(X, "distance", { type: "number", points: ["C", ...MOMENT_PTS], marks: "W E R", words: W((op, n) => distanceW(op, n), (op, n) => distanceW(op, n, false)) });
+  fam(X, "distance", { type: "number", points: [...new Set(["R1", "R2", "D", "C", ...MOMENT_PTS])], marks: "W E R", words: W((op, n) => distanceW(op, n), (op, n) => distanceW(op, n, false)) });
   // v0.0.793 (Foot Combat Harness, "when you are willing"): an ally's or an enemy's roll against the bearer too (R1, R2)
   fam(X, "ally", { points: X === "user" ? [...new Set(["R1", "R2", ...MOMENT_PTS])] : MOMENT_PTS, marks: "R", words: X === "user" ? W(() => "made by an ally", () => "not made by an ally") : W(() => "an ally", () => "not an ally") });
   fam(X, "enemy", { points: X === "user" ? [...new Set(["R1", "R2", ...MOMENT_PTS])] : MOMENT_PTS, marks: "R", words: X === "user" ? W(() => "made by an enemy", () => "not made by an enemy") : W(() => "an enemy", () => "not an enemy") });
@@ -297,8 +297,11 @@ const ownW = (k, yes, ...x) => REGISTRY.get(k).words[yes ? "clause" : "not"](...
 /** v0.1.3 (M1): a target term's words beside the creatures inside an area: "that are Bloodied", "that have no Guard"; one: "every creature that is Bloodied". */
 const insideW = (s, how) => {
   const w = s.replace(/^against an? (.+) target$/, "that are $1").replace(/^(against a target|while the target) (that )?(is |in )/, (m, x, y, z) => `that are ${z === "in " ? z : ""}`).replace(/^(against a target|while the target) (that )?(isn't|not) /, "that aren't ")
-    .replace(/^(against a target with|while the target has|that has) /, "that have ").replace(/^while the target doesn't have /, "that don't have ");
-  return how === "one" ? w.replace(/^that are\b/, "that is").replace(/^that aren't/, "that isn't").replace(/^that have\b/, "that has").replace(/^that don't/, "that doesn't") : w;
+    .replace(/^(against a target with|while the target has|that has) /, "that have ").replace(/^while the target doesn't have /, "that don't have ")
+    .replace(/^against an? (.+) creature$/, "that are $1").replace(/^against a creature that isn't /, "that aren't ").replace(/^against the creature they /, "that they ").replace(/^against a creature they didn't /, "that they didn't ")   // v0.1.8
+    .replace(/^an? (ally|enemy)$/, "that are $1").replace(/^not an? (ally|enemy)$/, "that aren't $1").replace(/^against any creature but /, "that aren't ").replace(/^against (?=them$|the )/, "that are ");
+  const plural = x => x.replace(/^(that aren?'?t?) (ally|enemy)$/, (m, a, n) => (how === "one" ? `${a} an ${n}` : `${a} ${n === "ally" ? "allies" : "enemies"}`));
+  return how === "one" ? plural(w).replace(/^that are\b/, "that is").replace(/^that aren't/, "that isn't").replace(/^that have\b/, "that has").replace(/^that don't/, "that doesn't") : plural(w);
 };
 /** The words of each slug family that has no table (an Effect's or a Tag's name): its words capitalized. */
 
@@ -402,9 +405,10 @@ export function termClass(t) {
   for (const k of NUM_OPS) if (Array.isArray(t[k])) { const f = parseFact(t[k][0]); return f ? factClass(f) : "now"; }
   return "now";
 }
-/** v0.0.770 (stage 7): does a `when` hold a fact of this family ("target:becomes") anywhere, a compound's inside included? */
+/** v0.0.770 (stage 7): does a `when` hold a fact of this family ("target:becomes"; "target:*": any fact of that creature) anywhere, a compound's inside included? */
 export function whenNames(when, famKey) {
-  const hit = t => (typeof t === "string" ? parseFact(t)?.family?.key === famKey : !t || typeof t !== "object" ? false : t.not !== undefined ? hit(t.not)
+  const any = famKey.endsWith(":*") ? famKey.slice(0, -2) : "";
+  const hit = t => (typeof t === "string" ? (any ? parseFact(t)?.subject === any : parseFact(t)?.family?.key === famKey) : !t || typeof t !== "object" ? false : t.not !== undefined ? hit(t.not)
     : Array.isArray(t.or) ? t.or.some(hit) : Array.isArray(t.and) ? t.and.some(hit) : NUM_OPS.some(k => Array.isArray(t[k]) && hit(t[k][0])));
   return (Array.isArray(when) ? when : []).some(hit);
 }

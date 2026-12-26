@@ -1,13 +1,15 @@
-// Health states (v0.0.243, pack R; book, Chapter 4): Bloodied and Strained (v0.0.535: Bloodied lowers Steadiness by 1 and opens its space, Strained lowers Speed by 2; the book, Chapter 4) are also hooks: every creature knows when a
-// creature it perceives becomes one, so the system says so in the chat (a system line), and the class's Escalation hooks read them: an "Escalation hook"
-// setting on a Feature (Kindled Wrath: an ally within 5 squares becomes Bloodied or goes Down; Thrill of the Kill: the mark goes Down, mark.mjs).
-// The active GM's client does it after a damage update.
-import { rulesOfType, shortName, momentFacts, triggerTest, hostFacts } from "./rulequery.mjs";
-import { whenNames } from "./facts.mjs";
+// Health states (v0.0.243, pack R; book, Chapter 4): a creature becomes Bloodied or Strained, or goes Down. The one reader of the moment stateChange
+// (v0.1.8, the Effects review, 4: mark.mjs had two more): every creature of the encounter answers it with its `atMoment` rules, its own change
+// included: an Effect, a message, an Action offered, its Escalation raised (Kindled Wrath, Thrill of the Kill). The active GM's client does it.
+import { rulesOfType, shortName, momentFacts } from "./rulequery.mjs";
+import { momentRules, giveOwn, gainLine, valueFromRule, messageOf, postMessages } from "./automation.mjs";
+import { onceKey, onceOk, stampOnce, writeOnce } from "./once.mjs";
+import { MOMENT_PAIRS } from "./fxrules.mjs";
 import { raiseEscalation, escalationOf, elitePhases } from "./escalation.mjs";
 import { tokenDistance } from "./light.mjs";
 import { areEnemies } from "./engaged.mjs";
 const F = "twod12";
+export const DOWN_STATUSES = ["dead", "unconscious", "desperate", "dying", "shattered"];
 
 /** Pure: what changed between two states { bloodied, strained, down }: the words to announce ([] when nothing new). */
 export function stateChanges(before, after) {
@@ -28,18 +30,6 @@ export function escHooksOf(actor) {
   }
   return out;
 }
-/**
- * v0.0.771 (stage 7b): does a hook hold for a creature's state change, seen by the hook's bearer (rulequery.mjs momentFacts, triggerTest)? target:
- * { actor, side ("ally" | "enemy" | null), distance, becomes (a Set: bloodied, strained, down), marks (a Set of mark slugs, when the caller knows
- * them) }; rel: the relations the caller knows ({ "self:damaged:target": () => bool }). Pure over its arguments.
- */
-export function hookHolds(hook, bearer, target, rel = {}) {
-  const mf = momentFacts("stateChange", { self: bearer, targets: [target] });
-  return triggerTest(hook.when, { facts: hostFacts(mf.facts, hook.effect, hook.rule), targets: mf.targets }, { rel: () => rel }).answer === "holds";
-}
-/** v0.0.771: where a hook is asked: the creature it marked (mark.mjs, when the mark ends), an enemy it damaged (mark.mjs, the hurtBy record), any other (here). */
-export const hookSite = h => (whenNames(h.when, "target:mark") ? "mark" : whenNames(h.when, "self:damaged") ? "damaged" : "state");
-
 const tokensOf = a => (a?.isToken && a.token ? [a.token.object ?? a.token] : (a?.getActiveTokens?.() ?? []));
 /** How the hooked creature sees the other: its side (token dispositions) and the nearest of their tokens' distance; null without tokens. */
 export function seenBy(hooked, other) {
@@ -57,8 +47,48 @@ export function seenBy(hooked, other) {
   return side ? { side, distance: Number.isFinite(distance) ? distance : null } : null;
 }
 
-/** A creature became Bloodied or Strained, or went Down: run origin-state expiries and Escalation hooks. */
-export async function onStateChange(actor, words) {
+/**
+ * v0.1.8: the rules that answer this change, read at once: who marked the creature, and who damaged it, are still known (its marks end when it goes
+ * Down). words: ["Bloodied", "Strained", "Down"]. Outside an encounter only the creature's own rules are. [{ bearer, does, rule, effect, index }].
+ */
+export function stateHits(actor, words, combat = globalThis.game?.combat) {
+  const becomes = new Set((words ?? []).map(w => w.toLowerCase())), out = [], h = actor?.getFlag?.(F, "hurtBy");
+  if (!becomes.size) return out;
+  const by = h && (!h.combat || h.combat === combat?.id) ? h.by ?? [] : [], all = [actor, ...(combat?.started ? [...combat.combatants].map(c => c.actor) : [])].filter(Boolean);
+  for (const a of new Map(all.map(x => [x.uuid ?? x, x])).values()) {
+    const seen = a === actor ? { side: null, distance: 0 } : seenBy(a, actor) ?? { side: null, distance: null };
+    const mf = momentFacts("stateChange", { self: a, targets: [{ actor, ...seen, becomes }], rel: { "self:damaged:target": () => by.includes(a.uuid) } });
+    for (const does of MOMENT_PAIRS.stateChange) for (const x of momentRules(a, "stateChange", does, mf)) out.push({ bearer: a, does, ...x });
+  }
+  return out;
+}
+/** Runs them (the active GM). "Once a turn", "once an encounter" count for each rule; the Escalation is once an encounter by itself. */
+export async function runStateHits(actor, words, hits, combat = globalThis.game?.combat) {
+  const said = r => { const n = words.filter(w => JSON.stringify(r.when ?? []).includes(`target:becomes:${w.toLowerCase()}`)); return `${actor.name} is ${(n.length ? n : words).join(" and ")}`; };   // the words its trigger names
+  for (const { bearer, does, rule: r, effect: e, index } of hits) {
+    try {
+      if (does === "raisesEscalation") { if (combat?.started) await raiseEscalation(bearer, "hook", { combat, label: `${shortName(e.name)} (${said(r)})` }); continue; }
+      const key = onceKey(e, "c", index), once = {};
+      if (!onceOk(r, bearer, key, { combat })) continue;
+      stampOnce(r, bearer, once, key, { combat });
+      await writeOnce(bearer, once);
+      if (does !== "givesEffect") { await postMessages(bearer, "state", { list: [messageOf({ rule: r, effect: e }, "state")], said: said(r), mark: actor.name }); continue; }
+      const { applyEffects, originInfo } = await import("./effects.mjs"), fx = await fromUuid(r.effect.uuid);
+      if (fx?.type !== "effect") continue;
+      if (r.givesTo === "target" && bearer !== actor) {
+        const value = valueFromRule(r, fx, actor);
+        await applyEffects([fx.uuid], [actor.uuid], originInfo(bearer.uuid), { toTarget: true, ...(value === undefined ? {} : { value }) });
+        await gainLine(bearer, e, fx, value, said(r), actor.name);
+        continue;
+      }
+      const got = await giveOwn(r, fx, bearer, originInfo(bearer.uuid));
+      if (got.changed) await gainLine(bearer, e, fx, got.value, said(r));
+    } catch (err) { console.warn("twod12 | a health state's rule", err); }
+  }
+}
+
+/** A creature became Bloodied or Strained, or went Down: run origin-state expiries and the rules that answer it. */
+export async function onStateChange(actor, words, hits = stateHits(actor, words)) {
   if (!words.length) return;
   try {
     const { emitTriggerCallout } = await import("./triggerfx.mjs");
@@ -86,23 +116,9 @@ export async function onStateChange(actor, words) {
   }
   for (const w of words.filter(x => ["Down", "Bloodied", "Strained"].includes(x))) { try { await (await import("./areafx.mjs")).endZonesOfOrigin(actor, w.toLowerCase()); } catch (e) { console.warn("twod12 | Zones", e); } }   // v0.0.327: a Zone's "Origin goes Down"
   const combat = game.combat;
-  if (!combat?.started) return;
   // v0.0.314 (pack AU; book, Elite Escalation): an Elite's phases, +1 Escalation when it becomes Bloodied and when it becomes Strained (once each)
-  if (actor.type === "npc" && escalationOf(actor) !== null) for (const ph of elitePhases(words)) await raiseEscalation(actor, ph, { combat, label: `${actor.name} becomes ${ph === "bloodied" ? "Bloodied" : "Strained"} (Elite phase)` });
-  // v0.0.426 (the audit): "An ally within N squares becomes Bloodied or goes Down" (Kindled Wrath): not Strained; the name is the ally's
-  // v0.0.771 (stage 7b): each hook's `when` over the state change's facts (the creature it marked and an enemy it damaged: mark.mjs)
-  const becomes = new Set(words.map(w => w.toLowerCase()));
-  for (const c of combat.combatants) {
-    const a = c.actor;
-    if (!a || a === actor) continue;
-    for (const h of escHooksOf(a)) {
-      if (hookSite(h) !== "state") continue;
-      const seen = seenBy(a, actor);
-      if (!seen || !hookHolds(h, a, { actor, ...seen, becomes }, { "self:damaged:target": () => false })) continue;
-      const named = words.filter(w => JSON.stringify(h.when).includes(`target:becomes:${w.toLowerCase()}`));   // the words its trigger names (Bloodied or Down)
-      await raiseEscalation(a, "hook", { combat, label: `${h.source} (${actor.name} is ${(named.length ? named : words).join(" and ")})` });
-    }
-  }
+  if (combat?.started && actor.type === "npc" && escalationOf(actor) !== null) for (const ph of elitePhases(words)) await raiseEscalation(actor, ph, { combat, label: `${actor.name} becomes ${ph === "bloodied" ? "Bloodied" : "Strained"} (Elite phase)` });
+  await runStateHits(actor, words, hits, combat);
 }
 
 /** v0.1.3 (the Effects review): a creature became, or stopped being, Bloodied or Strained (an undo included): the Zones and Auras whose rows ask it are read again. */
@@ -118,7 +134,7 @@ export function registerStateHooks() {
   Hooks.on("updateActor", async (actor, changes, options) => {
     if (!game.user.isActiveGM || !options.twod12States) return;
     const was = options.twod12States, now = { bloodied: !!actor.system?.bloodied, strained: !!actor.system?.strained, down: !!actor.system?.atZero };
-    if (was.bloodied !== now.bloodied || was.strained !== now.strained) { refreshAreas(); import("./effects.mjs").then(m => m.refreshLight(actor)).catch(() => {}); }   // and a light "while they're Bloodied"
+    if (was.bloodied !== now.bloodied || was.strained !== now.strained) refreshAreas();
     if (options.twod12Reset) return;
     const words = stateChanges(was, now);
     try { await onStateChange(actor, words); } catch (e) { console.warn("twod12 | health states", e); }

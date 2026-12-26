@@ -68,7 +68,7 @@ const sample = k => { const v = X.valuesFor(k)[0]?.[0] ?? "x"; return X.termFor(
 const wrong = [];
 for (const [mk, m] of Object.entries(R.MOMENT_LIST)) {
   if (!m.interrupt && m.trigger === false) { console.log(`   ${mk}: not offered (nothing opens it)`); continue; }   // v0.1.3 (H6)
-  const fams = X.triggerFamilies({ trigger: { moment: mk } }).slots.flatMap(s => s.fams);
+  const fams = X.triggerFamilies({ reaction: true, trigger: { moment: mk } }).slots.flatMap(s => s.fams);
   for (const f of fams) { const t = f.roles ? `${f.key}:${f.roles[0]}` : sample(f.key); const is = R.triggerIssues({ moment: mk, when: [t] }, { kind: m.interrupt ? "interrupt" : "trigger" }); if (is.length) wrong.push(`${mk} ${JSON.stringify(t)}: ${is[0]}`); }
   console.log(`   ${mk}: ${fams.length} families`);
 }

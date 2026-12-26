@@ -10,8 +10,8 @@ ok   the damage it deals after an Action too: 1, 0, 0
   After they use a [Strike] Action: they gain HB Flow (raised by 1), once a turn. Lasts until removed.
 ok   both sentences say it
 --- where nothing keeps it
-ok   the check refuses it at damage, a turn's start and an encounter's start
-ok   not after an Action, nor at a roll
+ok   the check refuses it at a turn's start and an encounter's start
+ok   not after an Action, at a roll, at damage (v0.1.8) nor at a state change
 ok   nor for a rise of the Escalation, once an encounter by itself
-ok   the editor offers its line at those two moments only
+ok   the editor offers its line where it is counted
 VERDICT auto-pass (10 ok, 0 failed, 0 for Lucas's eyes)

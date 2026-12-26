@@ -16,10 +16,10 @@ const V = await import(ROOTURL + "module/fxsheet.mjs");
 const ok = (c, m) => { if (!c) throw new Error(m); };
 
 const o = R.normRule({ ruleType: "grants", action: { name: "Stand" }, actionAs: "offer" });
-const t = R.normRule({ ruleType: "grants", action: { name: "Stand" }, moment: "turnStart", actionAs: "known" });
+const t = R.normRule({ ruleType: "atMoment", moment: "turnStart", when: ["user:is:self"], does: "offersAction", action: { name: "Stand" }, apCost: 1 });
 const fx = R.normRule({ ruleType: "grants", effect: { name: "Hindered" } });
-console.log("model: offers kept:", o.actionAs, "| at a moment:", t.actionAs, "| on an Effect:", fx.actionAs ?? "none");
-ok(o.actionAs === "offer" && t.actionAs === "known" && !fx.actionAs, "model");
+console.log("model: offers kept:", o.actionAs, "| at a moment:", t.does, t.apCost, "| on an Effect:", fx.actionAs ?? "none");
+ok(o.actionAs === "offer" && t.does === "offersAction" && !fx.actionAs, "model");
 console.log("sentence:", R.plainText(R.sentence(o, { originName: "Aveline" })));
 console.log("label:", R.ruleLabel ? R.plainText(R.ruleLabel(o)) : "(no ruleLabel export)");
 

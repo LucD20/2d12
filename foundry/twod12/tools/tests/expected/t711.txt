@@ -30,7 +30,6 @@ ok   a value of 3 arrives as 3
 ok   with the Action, its Tier, AP and traits
 ok   from who dealt it
 ok   the chat says the value
-ok   a grant of it too
 ok   no value said: 1, as before
 --- before the roll: what may happen (triggers.mjs triggerNotices, as actions.mjs asks it for a Fire Bolt)
 ok   Fire damage: said
@@ -41,4 +40,4 @@ ok   Resolve damage, not known yet: said
 --- the editor's save
 ok   a rule about the damage it takes stays so (Anointed in Ash)
 ok   one that doesn't say whose is its own
-VERDICT auto-pass (38 ok, 0 failed, 0 for Lucas's eyes)
+VERDICT auto-pass (37 ok, 0 failed, 0 for Lucas's eyes)

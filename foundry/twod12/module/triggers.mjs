@@ -8,6 +8,7 @@ import { mapGate } from "./escalation.mjs";
 import { esc, hoverOf } from "./util.mjs";
 import { isJudgedBy } from "./judge.mjs";
 import { flagOf, momentFacts } from "./rulequery.mjs";
+import { onceKey, onceOk, stampOnce, writeOnce } from "./once.mjs";   // v0.1.8: "once a turn"
 import { seenBy } from "./states.mjs";
 import { toKey, slugOf } from "./facts.mjs";
 /** The damage type a damage rule names first, for the words of the roll window's chip ("" : none). */
@@ -37,8 +38,9 @@ export function matchingTriggers(source, target, comps, { from = null, mayFire =
   const run = (bearer, taken) => {
     const party = a => (a ? { actor: a, side: mapGate("side", a, bearer), distance: seenBy(bearer, a)?.distance ?? null } : { actor: null });
     const mf = momentFacts("damage", { self: bearer, user: party(source), targets: target ? [{ ...party(target), tags: tagsOf(source, target) }] : [], source: from, damage });
-    for (const { rule: r, effect: e } of momentRules(bearer, "damage", "givesEffect", mf, { mayFire })) {
-      if (takenBy(r) === taken) out.set(r.effect.uuid, { fxUuid: r.effect.uuid, rule: r, sub: subNamed(r), source: String(e.name ?? ""), hover: hoverOf(flagOf(e, "hover") ?? flagOf(e, "source")?.hoverText, flagOf(e, "description")) });
+    for (const { rule: r, effect: e, index } of momentRules(bearer, "damage", "givesEffect", mf, { mayFire })) {
+      const key = onceKey(e, "h", index);
+      if (takenBy(r) === taken && !out.has(r.effect.uuid) && onceOk(r, bearer, key)) out.set(r.effect.uuid, { bearer, key, fxUuid: r.effect.uuid, rule: r, sub: subNamed(r), source: String(e.name ?? ""), hover: hoverOf(flagOf(e, "hover") ?? flagOf(e, "source")?.hoverText, flagOf(e, "description")) });
     }
   };
   // v0.1.5 (Lucas, the Effects review, 12; book, Chapter 4, Dealing and taking damage): "deals" is damage to another creature; "takes" is any damage,
@@ -69,6 +71,7 @@ export async function runDamageTriggers(source, target, targetUuid, comps, { fro
   if (!target) return;
   const { damageSource } = await import("./moment.mjs"), hits = matchingTriggers(source, target, comps, { from: from ? damageSource(from) : null });
   if (!hits.length) return;
+  for (const h of hits) { const kept = {}; stampOnce(h.rule, h.bearer, kept, h.key); await writeOnce(h.bearer, kept); }
   // given together (effects.mjs applyEffects: what holds one of them asks about all), apart only when their rules say other values
   const byValue = new Map();
   for (const h of hits) { h.value = valueFromRule(h.rule, await fromUuid(h.fxUuid).catch(() => null), target); byValue.set(h.value, [...(byValue.get(h.value) ?? []), h.fxUuid]); }

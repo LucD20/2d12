@@ -292,7 +292,7 @@ On an Action.
 ```
 
 - Reads: A creature becomes Bloodied, against them.
-- Note: It goes off by itself. It doesn't when your own damage makes you Bloodied (an open question, `effects-review.md`).
+- Note: It goes off by itself. Your own damage counts too (v0.1.8). It doesn't answer what another Feature that goes off by itself did.
 
 ### R17. When you take damage, you and each ally within 3 gain 1 Boon
 
@@ -521,3 +521,66 @@ On a weapon (while wielded).
 ```
 
 - Reads: Their [Strike] Actions: +1d4 [V] Cold damage on T2/T3, with this weapon. / Their [Strike] Actions, with this weapon and on a Critical: the target gains Hindered on T3.
+
+## While it holds
+
+### R30. You know Flame Lash while Bloodied
+
+On a Feature.
+
+```json
+{
+  "rules": [
+    {"ruleType":"grants","action":{"uuid":"Item.flame-lash","name":"Flame Lash"},"actionAs":"known","when":["self:bloodied"]}
+  ]
+}
+```
+
+- Reads: Has the Action Flame Lash, while they're Bloodied.
+- Note: The Action comes and goes with the state. What it has used stays used.
+
+### R31. A lantern: light while it is held
+
+On Gear (held).
+
+```json
+{
+  "use": "held",
+  "rules": [
+    {"ruleType":"senses","light":{"bright":3,"dim":3,"color":"#ffd27a","alpha":0.5}}
+  ]
+}
+```
+
+- Reads: Sheds Bright light in a 3 Emanation and Dim light 3 squares further.
+
+## Several targets and distance
+
+### R32. After a spell, 1 Fury for each Bloodied target
+
+On a Feature.
+
+```json
+{
+  "rules": [
+    {"ruleType":"atMoment","moment":"actionUse","does":"givesEffect","effect":{"uuid":"Item.fury","name":"Fury"},"effectValue":{"how":"raiseBy","amount":1},"when":["user:is:self","action:trait:spell","target:bloodied"]}
+  ]
+}
+```
+
+- Reads: After they use a [Spell] Action, for each target that is Bloodied: they gain Fury (raised by 1).
+- Note: With `"anyTarget": true` it reads "if one of the targets is Bloodied" and happens once for the Action.
+
+### R33. Point blank: 1 Boon within 2 squares
+
+On a Feature.
+
+```json
+{
+  "rules": [
+    {"ruleType":"rolls","whoseRolls":"theirs","boonsAndBanes":{"boons":1},"when":[{"atMost":["target:distance",2]}]}
+  ]
+}
+```
+
+- Reads: Their Rolls: 1 Boon, within 2 squares.

@@ -117,6 +117,19 @@ Expect: The rule still counts. The hand tiles don't show the boots (a known gap)
 Do: Give an **Orc Warrior** Blinded for 2 rounds, then move the game's clock 10 seconds.
 Expect: Its time shows 1 round left. 10 seconds more end it.
 
+### fx12-while-it-holds · v0.1.8 · Actions and lights that follow their rule
+Setup: A fight with **Tobin (level 1)** and an **Orc Warrior**. Make two world items: a Feature named Home Rage and a piece of gear named Home Lantern, "Gives its rules while" on Held.
+Do: On Home Rage add a rule: gives, drop the Action **Cinder Stride**, "The Action", only when Bloodied. Drop the Feature on Tobin.
+Expect: The rule says "Has the Action Cinder Stride, while they're Bloodied." Tobin doesn't have the Action.
+Do: Damage Tobin until he is Bloodied.
+Expect: Cinder Stride is in the Granted area of his sheet, from Home Rage.
+Do: Heal him.
+Expect: It is gone.
+Do: On Home Lantern add a rule: Senses, Token light. Drop it on Tobin and hold it.
+Expect: His token sheds light.
+Do: Put the lantern away.
+Expect: His token is dark again.
+
 ## Run 2: The HUD in a fight
 Setup: A fight in the Modern look: **Aveline (level 1)**, **Durgan (level 1)**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**. The first tests use this combat; a later test that names other creatures has its own Stage.
 

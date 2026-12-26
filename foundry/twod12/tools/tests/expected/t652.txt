@@ -1,9 +1,9 @@
 --- the rule
 ok   its sentence, to the roller against the target
 ok   its sentence, to the target
-ok   given to the target, it has no Against; at another moment, neither
+ok   given to the target, it has no Against; after a use the target can gain it too (v0.1.8), at a turn's start not
 ok   no issue; without user:is:self, one
-ok   the editor offers To and Against there, only To once the target gains it, neither at a use
+ok   the editor offers To and Against there, only To once the target gains it; at a use To; anyTarget when it asks of a target
 --- Follow-Through
 ok   a Tier 1 gives nothing
 ok   a Tier 2 gives it, against that orc, with its cause

@@ -56,12 +56,12 @@
     "reactsTo": "pick",
     "rules": [
      {
-      "ruleType": "grants",
+      "ruleType": "atMoment",
+      "moment": "encounterStart",
+      "does": "offersAction",
       "action": {
        "name": "Judge"
-      },
-      "moment": "encounterStart",
-      "actionAs": "known"
+      }
      }
     ]
    }

@@ -5,32 +5,15 @@
 //   Only against my marked target: the creature an Action with "Marks the target" marked (Mark Quarry). The mark is the actor flag twod12.quarry.
 //   Ignore a Bane: a Bane rule that matching Actions don't take (one range Bane less; the Engaged Banes).
 //   Rally Points: each Rally Point heals more, for the creature and its allies within N squares.
-import { turnCycleBlocked } from "./usage.mjs";
+import { onceKey, onceOf, onceOk, stampOnce, writeOnce } from "./once.mjs";   // v0.1.8: one place for every "once"
+export { onceKey, onceBlocked, onceTargets, markOnce, ownIndex } from "./once.mjs";
 import { oneAtATime, deleteEffects } from "./util.mjs";
-import { MOMENT_PAIRS, grantedValue, capValue } from "./fxrules.mjs";
+import { MOMENT_PAIRS, asksEach, grantedValue, capValue } from "./fxrules.mjs";
 import { resolve, valuesOf } from "./formula.mjs";
 import { effectRules, spendableIds, rulesOfType, shortName, flagOf, rollFacts, forTarget, againstFacts, ruleHolds, sameKey, effectOriginActor, momentFacts, triggerTest, hostFacts, diceOf } from "./rulequery.mjs";
-import { whenNames } from "./facts.mjs";
 const F = "twod12";
 
 /* ------------------------------------------------------------------ once per round */
-export const ownIndex = (c, actor) => c.turns.findIndex(x => x.actor === actor || (actor?.isToken && x.tokenId === actor.token?.id));
-/** The key a setting's use is remembered under: the effect (or passive) id, the kind (m: modifier, b: bonus) and its index. */
-// v0.0.779 (the new Stacking, C13): the key is the effect's (sameKey), not the instance's: two instances of one card are used once a round together
-export const onceKey = (e, kind, i) => `${String(sameKey(e) || e.id).replace(/\./g, "_")}~${kind}${i}`;
-/** Was this setting already used in the creature's current turn-cycle? (Out of combat: never.) */
-export function onceBlocked(actor, key) {
-  const c = globalThis.game?.combat;
-  if (!c?.started || !actor) return false;
-  const at = (actor.getFlag?.(F, "fxOnce") ?? {})[key];
-  return turnCycleBlocked(c.round, c.turn, ownIndex(c, actor), at);
-}
-/** v0.0.678 (E8): the creatures a once-a-round use was against this turn-cycle ([] when unused or unknown). */
-export function onceTargets(actor, key) {
-  if (!onceBlocked(actor, key)) return [];
-  const at = (actor.getFlag?.(F, "fxOnce") ?? {})[key];
-  return Array.isArray(at) ? at.slice(2).filter(Boolean) : [];
-}
 /**
  * Pure (v0.0.678, E8; the Scoundrel's Low Blow: "You can use Dirty Fighting a second time this round on this Action, if its target isn't the creature
  * you used it on first", on a Bloodied/Strained target): may a once-a-round bonus already used be used again on this target? againNames: the
@@ -42,18 +25,6 @@ export function onceTargets(actor, key) {
 export const stateMet = (state, st = {}) => { const g = String(state ?? ""); return /^bloodied/.test(g) ? !!st.bloodied : /^strained/.test(g) ? !!st.strained : /^either/.test(g) ? !!(st.bloodied || st.strained) : true; };
 export const againAllowed = ({ againNames, name, targetUuid, targetHurt, firstTargets = [], secondUsed = false }) =>
   !!againNames?.has?.(String(name ?? "").toLowerCase()) && !!targetUuid && !!targetHurt && !secondUsed && !(firstTargets ?? []).includes(targetUuid);
-/** Remember that these settings were used now (only in combat; only an owner can write it). */
-// v0.0.678 (E8, Low Blow): vs { key: [target uuids] }: the creatures each use was against, kept after the round and turn ([round, turn, ...uuids])
-export async function markOnce(actor, keys, vs = {}) {
-  const c = globalThis.game?.combat;
-  const list = [...new Set(keys ?? [])];
-  if (!c?.started || !actor || !list.length) return;
-  if (!actor.isOwner) return game.socket?.emit("system.twod12", { type: "markOnce", actorUuid: actor.uuid, keys: list, vs });   // the GM writes it (damage.mjs)
-  const now = foundry.utils.deepClone(actor.getFlag(F, "fxOnce") ?? {});
-  for (const k of list) now[k] = [c.round, c.turn, ...((vs ?? {})[k] ?? [])];
-  await actor.setFlag(F, "fxOnce", now);
-}
-
 /**
  * v0.0.323 (PACK EFFECT-SHEET, "Next one only"): these rules ("effectId|ruleId") were used: each is spent on its effect (greyed in the editor, never offered
  * again), and the effect ends when every rule that can be spent is spent (rulequery.mjs spendableIds). Only an owner writes it (else the GM, damage.mjs).
@@ -212,40 +183,33 @@ export async function rallyBonusFor(actor) {
 
 /* ------------------------------------------------------------------ v0.1.3 (the Effects review, R31): "at a moment, do this" */
 /**
- * THE CONTRACT of a moment's reader: the function that runs a creature's rules when something happens (an `atMoment` rule, or a `grants` rule with a
- * moment). It has these parts, and does the rest itself (the chat line, the flag its stamps are kept in):
+ * THE CONTRACT of a moment's reader: the function that runs a creature's rules when something happens (an `atMoment` rule).
+ * It has these parts, and does the rest itself (the chat line):
  *   1. it says what happened: rulequery.mjs momentFacts(moment, { who, the targets, the Action, the damage... }). A fact it doesn't say is unknown,
  *      and closes the rule that asks for it: say all you have in hand;
  *   2. momentRules: the creature's rules that run now;
- *   3. onceOk, stampOnce: "once a turn", "once an encounter";
+ *   3. once.mjs onceOk, stampOnce, writeOnce: "once a turn", "once an encounter";
  *   4. giveFromRule: the rule's Effect, with its value.
  * Only the pairs of fxrules.mjs MOMENT_PAIRS (a moment and what is done at it) run: a new one is a line there and its reader.
  */
-/** What a rule does at its moment ("": nothing to run: no Effect picked, or a grant of an Action, which is asked: messagesFor). */
-const doesOf = r => { const does = r.ruleType === "grants" ? "givesEffect" : r.does; return does === "givesEffect" && !r.effect?.uuid ? "" : does; };
+/** What a rule does at its moment ("": nothing to run yet: no Effect or Action picked, a message with no text). */
+const doesOf = r => ((r.does === "givesEffect" && !r.effect?.uuid) || (r.does === "offersAction" && !r.action?.name) || (r.does === "postsMessage" && !String(r.message?.text ?? "").trim()) ? "" : r.does);
 /**
  * Pure: the rules of `bearer` that do `does` at `moment` and whose whole `when` holds over mf (momentFacts), read once for each target. Each is
  * rulesOfType's entry, with `targets`: the ones it holds for, as the reader gave them ([] when the moment names none). mayFire: what isn't known yet
- * counts as holding (the roll window, before the roll).
+ * counts as holding (the roll window, before the roll). A rule with `anyTarget` ("if one of the targets is...") that holds for one is about them all.
  */
 export function momentRules(bearer, moment, does, mf, { mayFire = false } = {}) {
   if (!bearer || !MOMENT_PAIRS[moment]?.includes(does)) return [];
   const runs = (x, targets) => { const a = triggerTest(x.rule.when, { facts: hostFacts(mf.facts, x.effect, x.rule), targets }).answer; return a === "holds" || (mayFire && a === "unknown"); };
-  return ["atMoment", "grants"].flatMap(type => rulesOfType(bearer, type)).filter(x => x.rule.moment === moment && doesOf(x.rule) === does)
-    .map(x => ({ ...x, targets: mf.targets.filter(t => runs(x, [t])).map(t => t.party ?? { actor: t.actor }) }))
-    .filter(x => (mf.targets.length ? x.targets.length : runs(x, [])));
+  return rulesOfType(bearer, "atMoment").filter(x => x.rule.moment === moment && doesOf(x.rule) === does)
+    .map(x => ({ ...x, targets: mf.targets.filter(t => runs(x, [t])).map(partyOfView) }))
+    .filter(x => (mf.targets.length ? x.targets.length : runs(x, []))).map(x => (x.rule.anyTarget ? { ...x, targets: mf.targets.map(partyOfView) } : x));
 }
-const turnNow = c => (c?.started && c?.id ? `${c.id}:${c.round}:${c.turn ?? 0}` : "");
-/** Pure: what a rule's "once" is counted in now: the encounter ("once an encounter") or the turn in progress; "": there is none. */
-const onceNow = (rule, combat) => (rule.oncePer === "encounter" ? (combat?.started ? String(combat.id ?? "") : "") : turnNow(combat));
-/** Pure: may a rule run now? kept: its reader's stamps, { key: stamp, or { at: stamp } }. With no turn or encounter to count in, a "once" waits. */
-export function onceOk(rule, kept, key, combat) {
-  if (!rule.oncePer) return true;
-  const now = onceNow(rule, combat), was = kept?.[key];
-  return !!now && (was && typeof was === "object" ? was.at : was) !== now;
-}
-/** Pure: writes in `kept` that a rule with a "once" ran now (extra: what the reader keeps beside the stamp). */
-export const stampOnce = (rule, kept, key, combat, extra = null) => { if (rule.oncePer) kept[key] = extra ? { at: onceNow(rule, combat), ...extra } : onceNow(rule, combat); };
+const partyOfView = t => t.party ?? { actor: t.actor };
+/** Pure (v0.1.8; Lucas, the Effects review, 21; book, Chapter 1, Several Targets): how many times a rule does what it says: once for each target that
+ *  fits when it asks something of its targets, else once. x: a momentRules entry. */
+export const timesOf = x => (asksEach(x.rule) && !x.rule.anyTarget ? Math.max(1, x.targets.length) : 1);
 /** Pure: the value a rule gives its Effect on a creature that has `now` of it (0: it doesn't have it); undefined: the rule says none, or the Effect has none. */
 export const valueFromRule = (rule, fx, to, now = 0) => (rule.effectValue && fx?.system?.hasValue ? capValue(grantedValue(rule, now, { level: to?.system?.level }), fx.system.maxValue) : undefined);   // v0.0.616: the Effect's own cap too
 /**
@@ -264,11 +228,26 @@ export async function giveFromRule(rule, fx, to, origin, { renew = false, over =
   return { changed, value, raised: set && changed ? have : null, was: now };
 }
 
+/** A creature gives itself a rule's Effect, `times` times (a raise adds up). A rule that says no value: an Effect that always has one is at least 1. */
+export async function giveOwn(rule, fx, to, origin, times = 1) {
+  const r = rule.effectValue || fx.system?.valueOptional ? rule : { ...rule, effectValue: { how: "raiseTo", amount: 1 } };
+  let out = null;
+  for (let k = 0; k < Math.max(1, times); k++) { const got = await giveFromRule(r, fx, to, origin); out = out ? { ...got, changed: out.changed || got.changed } : got; }
+  return out;
+}
+/** The chat's line of an Effect a rule gave: "<b>Source</b>: <b>Name</b> has <b>Effect 1</b> (after Fire Bolt)." */
+export async function gainLine(actor, e, fx, value, why, name = actor.name) {
+  try {
+    const { sysLine } = await import("./sysmsg.mjs"), src = shortName(e.name);
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-circle-plus", `${src && src !== fx.name ? `<b>${escHtml(src)}</b>: ` : ""}<b>${escHtml(name)}</b> has <b>${escHtml(fx.name)}${value !== undefined ? ` ${value}` : ""}</b> (${escHtml(why)}).`, "fxm") });
+  } catch (err) { console.warn("twod12 | an Effect's line", err); }
+}
+
 /* ------------------------------------------------------------------ v0.0.187: an Effect each turn */
 /** v0.0.750 (stage 5): does a rule ask for an Escalation (a passive's rung: passives.mjs adds the term when it reads it)? */
 export const escalationRung = r => Math.max(0, ...(r?.when ?? []).map(t => (Array.isArray(t?.atLeast) && t.atLeast[0] === "self:escalation" ? Number(t.atLeast[1]) || 0 : 0)));
 /** The creature's rules that give an Effect when its turn starts, or when an encounter does. */
-const startRules = (actor, moment) => momentRules(actor, moment, "givesEffect", momentFacts(moment, { self: actor, user: { actor } }));
+const startRules = (actor, moment, does = "givesEffect") => momentRules(actor, moment, does, momentFacts(moment, { self: actor, user: { actor } }));
 /** Gives the creature the Effect of each of those rules, its duration started again (giveFromRule). Returns the uuids of what it gave. */
 async function giveAtStart(actor, rules, { origin = {}, extra = {} } = {}) {
   const { originInfo } = await import("./effects.mjs"), given = [];
@@ -319,13 +298,11 @@ export const tsKey = uuid => String(uuid).replace(/\./g, "_");
 /** v0.0.323 (PACK EFFECT-SHEET): "Grants: an Effect, at the start of each encounter": given when the encounter starts (the active GM). */
 export async function applyEncounterStartEffects(actor) { return actor ? (await giveAtStart(actor, startRules(actor, "encounterStart"))).length : 0; }
 /* ------------------------------------------------------------------ v0.0.612: "After it uses an Action" (Sorcerer S31) */
-/** Pure: was a "once a turn" rule already answered in the turn in progress? at: what the actor's flag afterOnce holds for the rule. */
-export const afterOnceBlocked = (at, turnKey) => !!turnKey && at === turnKey;
 /**
  * The creature's own rules that do `does` after it uses an Action. item: the Action; use: what else is known of the use, as rulequery.mjs useFactsOf
- * reads it ({ traits, paid, released, moved, ap, weapon, reaction... }). A term about a target is unknown here: a use may have several.
+ * reads it ({ traits, paid, released, moved, ap, weapon, reaction... }). on (v0.1.8): its targets, [{ actor, uuid, name, side, distance }], each asked by itself.
  */
-export const afterUseRules = (actor, item, does, use = {}) => momentRules(actor, "actionUse", does, momentFacts("actionUse", { self: actor, user: { actor }, action: { item, ...use }, weapon: use.weapon }));
+export const afterUseRules = (actor, item, does, { on = [], ...use } = {}) => momentRules(actor, "actionUse", does, momentFacts("actionUse", { self: actor, user: { actor }, targets: on, action: { item, ...use }, weapon: use.weapon }));
 /**
  * An Action was used (actions.mjs useAction; the user who used it): every active `moment` rule "after it uses an Action" that the use answers
  * (afterUseRules) runs its "Grant Effect": the creature gains the Effect; one with a value is set or raised (giveFromRule), at most its cap.
@@ -337,24 +314,24 @@ export async function applyAfterActionMoments(actor, item, ap = 0, { released = 
   if (!actor || !item) return [];
   const hits = afterUseRules(actor, item, "givesEffect", { ...use, released, paid: ap });
   if (!hits.length) return [];
-  const { originInfo } = await import("./effects.mjs"), once = { ...(actor.getFlag?.(F, "afterOnce") ?? {}) }, out = [];
-  for (const { rule: r, effect: e, index } of hits) {
+  const { originInfo, applyEffects } = await import("./effects.mjs"), once = {}, out = [];
+  for (const x of hits) {
+    const { rule: r, effect: e, index } = x;
     const key = onceKey(e, "a", index);
-    if (!onceOk(r, once, key, combat)) continue;
-    stampOnce(r, once, key, combat);
+    if (once[key] || !onceOk(r, actor, key, { combat })) continue;
+    stampOnce(r, actor, once, key, { combat });
     let fx = null; try { fx = await fromUuid(r.effect.uuid); } catch (err) { fx = null; }
     if (fx?.type !== "effect") continue;
-    // a rule that says no value: an Effect that always has one is at least 1; one that may have none is put on again
-    const { changed, value } = await giveFromRule(r.effectValue || fx.system?.valueOptional ? r : { ...r, effectValue: { how: "raiseTo", amount: 1 } }, fx, actor, originInfo(actor.uuid));
-    if (!changed) continue;
-    out.push({ name: fx.name, value });
-    try {
-      const { sysLine } = await import("./sysmsg.mjs"), src = shortName(e.name);
-      const what = `<b>${escHtml(fx.name)}${value !== undefined ? ` ${value}` : ""}</b>`;
-      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-circle-plus", `${src && src !== fx.name ? `<b>${escHtml(src)}</b>: ` : ""}<b>${escHtml(actor.name)}</b> has ${what} (after ${escHtml(item.name)}).`, "fxm") });
-    } catch (err) { console.warn("twod12 | after an Action", err); }
+    if (r.givesTo === "target") {   // v0.1.8: each target it holds for gains it
+      for (const t of x.targets) { const value = valueFromRule(r, fx, t.actor); await applyEffects([fx.uuid], [t.uuid ?? t.actor.uuid], originInfo(actor.uuid), { toTarget: true, ...(value === undefined ? {} : { value }) }); out.push({ name: fx.name, value, to: t.name ?? t.actor.name }); await gainLine(actor, e, fx, value, `after ${item.name}`, t.name ?? t.actor.name); }
+      continue;
+    }
+    const got = await giveOwn(r, fx, actor, originInfo(actor.uuid), r.effectValue?.how === "raiseBy" ? timesOf(x) : 1);
+    if (!got.changed) continue;
+    out.push({ name: fx.name, value: got.value });
+    await gainLine(actor, e, fx, got.value, `after ${item.name}`);
   }
-  if (hits.some(x => x.rule.oncePer) && actor.isOwner) await actor.setFlag(F, "afterOnce", once);
+  if (actor.isOwner) await writeOnce(actor, once);
   return out;
 }
 
@@ -382,7 +359,7 @@ async function takeBackRoll(actor, msgId) {
 /**
  * Gives what those rules give, once the Action's card is out and its own use has ended what it ends (actions.mjs useAction). givesTo "target": each
  * creature the rule holds for; none: the roller, once, `against` "target" storing the creature (aimUuid; several: the player picks one). Once a turn
- * is kept with the card (flags.twod12.rollOnce), so a retarget of that card (again) takes back what it gave and reads the new Tiers. use: what is
+ * is kept with the card (once.mjs, its msg), so a retarget of that card (again) takes back what it gave and reads the new Tiers. use: what is
  * known of the roll beside the item (useFactsOf's), causeTraits: the traits the Effect's cause keeps (else the use's). Returns what it gave:
  * [{ name, value, to, against }].
  */
@@ -390,15 +367,16 @@ export async function applyRollMoments(actor, item, targets, { msg = null, extra
   if (!actor || !item) return [];
   const { applyEffects, originInfo } = await import("./effects.mjs");
   const msgId = msg?.id ?? "";
-  let once = actor.getFlag?.(F, "rollOnce") ?? {};
+  const back = {};   // v0.1.8: what this card's roll had used, given back
   if (again && msgId) {
     await takeBackRoll(actor, msgId);
-    once = Object.fromEntries(Object.entries(once).map(([k, v]) => [k, v?.msg === msgId ? null : v]));   // null, not gone: a flag's update merges
+    for (const [k, v] of Object.entries(onceOf(actor))) if (v?.msg === msgId) back[k] = null;   // null, not gone: a flag's update merges
   }
-  const out = [], kept = { ...once };
-  for (const { rule: r, effect: e, index, targets: on } of rollMomentHits(actor, targets, { item, ...use })) {
+  const out = [], kept = { ...onceOf(actor), ...back }, now = {};
+  for (const x of rollMomentHits(actor, targets, { item, ...use })) {
+    const { rule: r, effect: e, index, targets: on } = x;
     const key = onceKey(e, "r", index);
-    if (!onceOk(r, kept, key, combat)) continue;   // as an actionUse rule: with no turn, "once a turn" waits
+    if (!onceOk(r, actor, key, { combat, kept: { ...kept, ...now } })) continue;   // as an actionUse rule: with no turn, "once a turn" waits
     let fx = null; try { fx = await fromUuid(r.effect.uuid); } catch (err) { fx = null; }
     if (fx?.type !== "effect") continue;
     const from = t => ({ ...originInfo(actor.uuid), ...extraRounds, cause: { actionName: item.name, ap: use.ap ?? use.paid ?? 0, traits: [...(causeTraits ?? use.traits ?? [])], tier: t.tier } });
@@ -411,13 +389,17 @@ export async function applyRollMoments(actor, item, targets, { msg = null, extra
         one = await pickTarget(on.map(t => ({ ...t, uuid: t.uuid ?? t.actor.uuid, actorUuid: t.actor.uuid })), { name: by, text: gives === by ? "Against which target?" : `${gives} against which target?` });
         if (!one) continue;
       }
-      const got = await giveFromRule(r, fx, actor, from(one), { over: { ...(r.against ? { aim: one.actor.uuid } : {}), fromRoll: msgId } });
-      if (got.raised && msgId && flagOf(got.raised, "raisedAtRoll")?.msg !== msgId) await got.raised.setFlag(F, "raisedAtRoll", { msg: msgId, was: got.was });
+      let got = null;
+      for (let k = 0; k < (!r.against && r.effectValue?.how === "raiseBy" ? timesOf(x) : 1); k++) {   // v0.1.8: a raise adds up, once for each target that fits
+        const g = await giveFromRule(r, fx, actor, from(one), { over: { ...(r.against ? { aim: one.actor.uuid } : {}), fromRoll: msgId } });
+        if (g.raised && msgId && flagOf(g.raised, "raisedAtRoll")?.msg !== msgId) await g.raised.setFlag(F, "raisedAtRoll", { msg: msgId, was: g.was });
+        got = { ...g, changed: g.changed || !!got?.changed };
+      }
       if (got.changed || got.value === undefined) out.push({ name: fx.name, value: got.value, to: "", against: r.against ? one.name : "" });
     }
-    stampOnce(r, kept, key, combat, { msg: msgId });
+    stampOnce(r, actor, now, key, { combat, msg: msgId });
   }
-  if (actor.isOwner && (again || Object.keys(kept).some(k => kept[k] !== once[k]))) await actor.setFlag(F, "rollOnce", kept);
+  if (actor.isOwner) await writeOnce(actor, { ...back, ...now });
   return out;
 }
 
@@ -431,12 +413,12 @@ export async function applyAfterActionDamage(actor, item, ap = 0, { released = f
   if (!actor || !item) return 0;
   const hits = afterUseRules(actor, item, "damage", { ...use, released, paid: ap }).filter(x => String(x.rule.dice ?? "").trim());
   if (!hits.length) return 0;
-  const tok = actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null, once = { ...(actor.getFlag?.(F, "afterOnce") ?? {}) };
+  const tok = actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null, once = {};
   let n = 0;
-  for (const { rule: r, effect: e, index } of hits) {
-    const key = onceKey(e, "d", index);
-    if (!onceOk(r, once, key, combat)) continue;
-    stampOnce(r, once, key, combat);
+  for (const x of hits) for (let k = 0; k < timesOf(x); k++) {   // v0.1.8: once for each target that fits
+    const { rule: r, effect: e, index } = x, key = onceKey(e, "d", index);
+    if (once[key] || !onceOk(r, actor, key, { combat })) continue;
+    stampOnce(r, actor, once, key, { combat });
     try {
       const { parseParts, rollParts } = await import("./inline.mjs"), { postCcDamage } = await import("./ccdamage.mjs");
       const parts = parseParts(`[${r.pool === "M" ? "R" : "V"}] ${diceOf(r.dice, { actor, effect: e })}${r.subtype ? ` ${r.subtype}` : ""}`);
@@ -447,37 +429,20 @@ export async function applyAfterActionDamage(actor, item, ap = 0, { released = f
       n++;
     } catch (err) { console.warn("twod12 | damage after an Action", err); }
   }
-  if (hits.some(x => x.rule.oncePer) && actor.isOwner) await actor.setFlag(F, "afterOnce", once);
+  if (actor.isOwner) await writeOnce(actor, once);
   return n;
 }
 
 export { endsWithEncounter } from "./rulequery.mjs";   // v0.1.3: one answer (this file had its own, which never read "stays after the encounter")
 /* ------------------------------------------------------------------ v0.0.207: Chat message */
-const MSG_MOMENT = { encounter: "encounterStart", enc: "encounterStart", turn: "turnStart", markDown: "stateChange" };
-// v0.0.771 (stage 7b): "the creature it marked goes Down" is the stateChange moment with a mark term (fxrules.mjs momentTerms)
-const atMsgMoment = (r, when, mom) => r.moment === mom && (when !== "markDown" || whenNames(r.when ?? [], "target:mark"));
+const START = { encounter: "encounterStart", enc: "encounterStart", turn: "turnStart" };
 const TO_OLD = { ownersAndGm: "owners", everyone: "all" };   // the chat's recipients (messageHtml's callers)
-/**
- * The "Chat message" settings of a creature's Features, Talents and effects that work now, for one moment (TWOD12.messageMoments; was messageWhen until v0.0.745):
- * [{ source, text, action, ap, to }]. Marked Quarry: "At the start of an encounter" and "When the creature it marked goes Down".
- */
-export function messagesFor(actor, when) {
-  const out = [], mom = MSG_MOMENT[when] ?? when;
-  for (const { rule: r, effect: e } of rulesOfType(actor, "atMoment")) {
-    if (r.does !== "postsMessage" || !atMsgMoment(r, when, mom)) continue;
-    if (!String(r.message?.text ?? "").trim()) continue;   // v0.0.634 (I4 slice 3): a message is text only
-    out.push({ when, to: TO_OLD[r.message.to] ?? "owners", text: r.message.text || "", action: "", ap: 0, reaction: false, source: shortName(e.name) });
-  }
-  for (const { rule: r, effect: e } of rulesOfType(actor, "grants")) {
-    if (!atMsgMoment(r, when, mom)) continue;
-    // v0.0.633 (I4 slice 2, Lucas's step 5): a grant of an Action at a moment asks its question in the creature's Situational tab, at the cost of its
-    // Uses fields (apCost, asReaction), with or without a message
-    if (r.action?.name && r.actionAs !== "offer") { out.push({ when, to: "owners", text: r.message?.text || "", action: r.action.name, ap: Number(r.apCost) || 0, reaction: !!r.asReaction, source: shortName(e.name), ask: true }); continue; }
-    if (!String(r.message?.text ?? "").trim()) continue;
-    out.push({ when, to: TO_OLD[r.message.to] ?? "owners", text: r.message.text || "", action: "", ap: 0, reaction: false, source: shortName(e.name) });
-  }
-  return out;
-}
+/** One rule's message or offer (a momentRules entry), as postMessages and the start stack read it: { when, source, text, action, ap, reaction, to, ask }. */
+export const messageOf = ({ rule: r, effect: e }, when) => (r.does === "offersAction"
+  ? { when, to: "owners", text: "", action: r.action.name, ap: Number(r.apCost) || 0, reaction: !!r.asReaction, source: shortName(e.name), ask: true }
+  : { when, to: TO_OLD[r.message.to] ?? "owners", text: r.message.text, action: "", ap: 0, reaction: false, source: shortName(e.name) });
+/** What a creature's rules say at its turn's start ("turn") or the encounter's ("encounter"): their messages, then the Actions they offer (v0.1.8: `atMoment`). */
+export const messagesFor = (actor, when) => (START[when] ? ["postsMessage", "offersAction"].flatMap(does => startRules(actor, START[when], does)).map(x => messageOf(x, when)) : []);
 const escHtml = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 /** One message as HTML before the buttons are made: "<b>Name</b>: text" ({name}, {mark} filled in) and a @Use button for the Action it offers. */
 export function messageHtml(actor, m, { mark = "", withActor = false } = {}) {   // withActor (v0.0.345): the @Use names its creature
@@ -491,7 +456,7 @@ export function messageHtml(actor, m, { mark = "", withActor = false } = {}) {  
 /** Pure: human-readable trigger line for a Direction 3 trigger chat card. */
 export function triggerWhenLabel(when, { mark = "" } = {}) {
   if (when === "encounter") return "Start of encounter";
-  if (when === "markDown") return mark ? `${mark} went Down` : "Marked creature went Down";
+  if (when === "state") return mark;   // v0.1.8: states.mjs says it ("Orc Warrior is Bloodied")
   if (when === "turn") return "Start of turn";
   return "Triggered";
 }
@@ -544,21 +509,21 @@ function actionDescFor(actor, m, opts = {}) {
 }
 
 /** Post a creature's messages for this moment (the active GM calls it): Direction 3 Editorial trigger card, whispered to its owners unless "everyone". */
-export async function postMessages(actor, when, opts = {}) {
-  let list = actor ? messagesFor(actor, when) : [];
+export async function postMessages(actor, when, opts = {}) {   // opts.list: the messages, when the caller has them (states.mjs)
+  let list = opts.list ?? (actor ? messagesFor(actor, when) : []);
   if (!list.length) return 0;
   // v0.0.631 (playtest 25, I3: "Re-judge should also be in the situational tab"): as at the start of the encounter (startstack.mjs), an Action that
   // marks a creature offered when the creature it marked goes Down (Judge's 0R) is asked in its creature's Situational tab, not a chat card
   // v0.0.633 (I4 slice 2): a grant's Action (m.ask) is a question in the creature's Situational tab, at the start of its turn or when the creature it
   // marked goes Down (the start of the encounter's go through the start stack, startstack.mjs)
-  if (when === "markDown" || when === "turn") {
+  if (when === "state" || when === "turn") {
     const { askAtStart } = await import("./encstart.mjs"), asked = [];
     list = list.filter(m => {
       const item = m.action ? actor.items?.find?.(i => i.type === "action" && i.name.toLowerCase() === String(m.action).trim().toLowerCase()) : null;
       if (item && m.ask) { if (!asked.some(x => x.item === item)) asked.push({ actor, item, ap: Number(m.ap) || 0, asR: m.ask ? !!m.reaction : null }); return false; }
       return true;
     });
-    if (asked.length) { try { await askAtStart(game.combat, asked, { when: when === "turn" ? "turn" : "down" }); } catch (e) { console.warn("twod12 | a moment's question", e); } }
+    if (asked.length) { try { await askAtStart(game.combat, asked, { when: when === "turn" ? "turn" : "state", why: opts.said ?? "" }); } catch (e) { console.warn("twod12 | a moment's question", e); } }
     if (!list.length) return asked.length;
   }
   const TE = foundry.applications?.ux?.TextEditor?.implementation;
@@ -573,7 +538,7 @@ export async function postMessages(actor, when, opts = {}) {
     // v0.0.613 (I7): the text already has the button: no second one in the foot (Skip stays)
     const inText = !!m.action && textHasButton(descHtml, m.action);
     const title = m.action || m.source || "Triggered";
-    const triggerLine = triggerWhenLabel(when, opts);
+    const triggerLine = triggerWhenLabel(when, { mark: opts.said ?? opts.mark ?? "" });
     const meta = { actorUuid: actor.uuid, actorName: actor.name, title, cost, isRx, triggerLine, when, mark: opts.mark ?? "", status: "open" };
     const content = triggerCardHtml({ actorName: actor.name, title, cost, isRx, triggerLine, descHtml, useHtml: inText ? "" : useHtml, inText, status: "open" });
     const whisper = m.to === "all" ? [] : game.users.filter(u => actor.testUserPermission?.(u, "OWNER")).map(u => u.id);

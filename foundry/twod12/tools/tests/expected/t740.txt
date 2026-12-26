@@ -2,35 +2,36 @@
 ok   turnEnd gives an Effect
        nothing happens at turnEnd with "givesEffect" (there: damage)
 ok   turnStart deals damage
-       nothing happens at turnStart with "damage" (there: givesEffect, postsMessage)
+       nothing happens at turnStart with "damage" (there: givesEffect, postsMessage, offersAction)
 ok   turnStart, givesEffect: nothing
 ok   turnStart, postsMessage: nothing
+ok   turnStart, offersAction: nothing
 ok   turnEnd, damage: nothing
 ok   encounterStart, givesEffect: nothing
 ok   encounterStart, postsMessage: nothing
+ok   encounterStart, offersAction: nothing
 ok   damage, givesEffect: nothing
 ok   stateChange, raisesEscalation: nothing
+ok   stateChange, givesEffect: nothing
 ok   stateChange, postsMessage: nothing
+ok   stateChange, offersAction: nothing
 ok   actionUse, givesEffect: nothing
 ok   actionUse, damage: nothing
 ok   actionRoll, raisesEscalation: nothing
 ok   actionRoll, givesEffect: nothing
 ok   effectGain, copiesApplied: nothing
---- 2. a grant at a moment (M3a)
-ok   an Effect at a state change
-       an Effect is never given at stateChange: only an Action or a message is
-ok   an Action at damage
-       only an Effect is given at damage
-ok   the Uses of an Action at the start of a turn: nothing
-ok   an Effect at damage: nothing
-ok   the editor: with an Effect no state change, with an Action no damage; the one chosen stays
+--- 2. a grant has no moment (v0.1.8: "atMoment" gives, offers and posts)
+ok   an Effect at a moment
+       "moment" isn't a key of grants
+       a grant has no moment: write it as "atMoment", with "does": "givesEffect" (an Effect), "offersAction" (an Action) or "postsMessage"
+ok   an Action at a moment
+       "moment" isn't a key of grants
+       a grant has no moment: write it as "atMoment", with "does": "givesEffect" (an Effect), "offersAction" (an Action) or "postsMessage"
 --- 3. a Reaction's or a Feature's moment nothing opens (H6)
-ok   trigger at turnStart
-       nothing opens "turnStart" for a Reaction or a Feature
 ok   trigger at encounterStart
        nothing opens "encounterStart" for a Reaction or a Feature
 ok   interrupt at turnStart
-       nothing opens "turnStart" for a Reaction or a Feature
+       an Interrupt can't come before "turnStart" (a Trigger only)
 ok   interrupt at turnEnd
        an Interrupt can't come before "turnEnd" (a Trigger only)
 ok   trigger at save
@@ -41,6 +42,7 @@ ok   trigger at effectGain
        nothing comes after "effectGain": only an Interrupt, before it
 ok   trigger at actionUse
        nothing comes after "actionUse": only an Interrupt, before it
+ok   trigger at turnStart: nothing
 ok   trigger at turnEnd: nothing
 ok   trigger at damage: nothing
 ok   interrupt at damage: nothing
@@ -51,21 +53,17 @@ ok   interrupt at actionUse: nothing
 ok   interrupt at save: nothing
 ok   interrupt at effectGain: nothing
 ok   trigger at stateChange: nothing
-ok   the editor's list leaves the two out; one already chosen stays
---- 4. a state change (H18, R15, C19): which mark, and only that it goes Down
-ok   a message with no mark
-       it is asked only when the creature it marked goes Down: its when says which mark ("target:mark:marked")
-ok   a message when the marked creature becomes Bloodied
-       "target:becomes:bloodied" is never known here: only that the creature it marked goes Down is
+ok   the editor's list leaves the encounter's start out; one already chosen stays
+--- 4. a state change (v0.1.8: any creature's, its own included; one reader)
+ok   a message with no mark: nothing
+ok   a message when the marked creature becomes Bloodied: nothing
 ok   a message by who did it
-       "user:ally" is never known here: only that the creature it marked goes Down is
+       "user:ally" is never known here: who did it isn't asked ("self:damaged:target": it damaged that creature)
 ok   a message when the marked creature goes Down: nothing
-ok   their Escalation rises when they themselves go Down
-       "target:is:self" never holds here: it is asked when another creature's state changes, never its own
+ok   their Escalation rises when they themselves go Down: nothing
 ok   their Escalation rises when an enemy within 5 goes Down: nothing
 --- 5. "once" and "the next roll" where nothing counts them (R18)
-ok   once a turn, at damage
-       nothing reads "once" at damage
+ok   once a turn, at damage (v0.1.8): nothing
 ok   Empowered once a round
        "oncePer" isn't read for "empowered"
 ok   a Boon and Empowered once a round: a warning
@@ -94,8 +92,7 @@ ok   a note on Body or Mind rolls: nothing
 ok   in play: none on a Body or a Mind roll; with Body named, on the Body roll alone
 ok   a note, not on Body rolls
        not "roll:attribute:body" never holds here: a note is shown on the Attributes it names
-ok   extra damage to a target within 2 squares
-       "target:distance" is never known here: nothing here says how far the target is
+ok   extra damage to a target within 2 squares: nothing
 ok   it ignores the range Bane with Actions of 2 AP or more
        "action:ap" is never known here: nothing here says the AP
 --- 7. a `when` nobody reads, and AP lost from a passive
@@ -104,8 +101,7 @@ ok   AP lost now, with a when
 ok   AP lost now, on a Feature
        AP lost now come from an Effect: put this rule on an Effect the Feature gives
 ok   AP lost now: nothing
-ok   damage at a turn's end, on a Feature
-       Damage at a turn's end comes from an Effect: put this rule on an Effect the Feature gives
+ok   damage at a turn's end, on a Feature (v0.1.8): nothing
 ok   damage at a turn's end, on an Effect: nothing
 ok   can't move away from its origin, on a Feature
        a Feature has no origin: put this rule on an Effect the Feature gives
@@ -128,8 +124,8 @@ ok   placed again, on a creature: ending originPlacesAgain: only an Effect on th
 ok   a Save, on a creature: nothing
 ok   placed again, on the map: nothing
 --- 10. "+ Only when…" leaves out what its reader never knows
-ok   after an Action: no target
+ok   after an Action: its targets, each by itself (v0.1.8), and its AP
 ok   a Resistance: who acts, not the target (it is the target)
 ok   a toll: no Path, no Reaction; the Action's name
 ok   with this weapon: on a weapon only
-VERDICT auto-pass (88 ok, 0 failed, 0 for Lucas's eyes)
+VERDICT auto-pass (89 ok, 0 failed, 0 for Lucas's eyes)

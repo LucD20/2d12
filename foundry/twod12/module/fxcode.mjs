@@ -62,7 +62,7 @@ export function checkTrigger(text, ctx = {}) {
   let v;
   try { v = JSON.parse(text); } catch (e) { out.errors.push({ line: parseLine(text, e), text: "Not a trigger yet." }); return out; }
   if (!isObj(v)) { out.errors.push({ line: 1, text: "a trigger is an object: { moment, when }" }); return out; }
-  for (const x of R.triggerIssues(v, { kind: ctx.kind ?? "trigger", host: "action", known: ctx.known ?? null })) {
+  for (const x of R.triggerIssues(v, { kind: ctx.kind ?? "trigger", host: "action", known: ctx.known ?? null, auto: !!ctx.auto })) {
     const warn = /^warning: /.test(x), t = x.replace(/^warning: /, "");
     (warn ? out.warnings : out.errors).push({ line: issueLine(text, t), text: warn ? `${t}. It saves as written and matches nothing until one does.` : t });
   }

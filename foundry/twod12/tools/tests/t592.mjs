@@ -54,12 +54,12 @@ check("no choice made: unknown, so the rule doesn't hold", HK.rollSourceFor(crea
 
 console.log("--- 4. Once a day");
 const uo = HK.useOptionFor(T, vs);
-check("offered for the chosen Talent, not the other", uo && JSON.stringify(uo.options) === '["unfailing","apLess"]' && uo.now === "rest-0" && HK.useOptionFor(T, oa) === null, uo);
-const spent = creature([hall, vsT, oaT, vs, oa], { afterOnce: { [uo.key]: "rest-0" } }), rested = creature([hall, vsT, oaT, vs, oa], { afterOnce: { [uo.key]: "rest-0" }, restCount: 1 });
-check("used since the last Rest: none; after a Rest: again", HK.useOptionFor(spent, vs) === null && HK.useOptionFor(rested, vs)?.now === "rest-1");
+check("offered for the chosen Talent, not the other", uo && JSON.stringify(uo.options) === '["unfailing","apLess"]' && !!uo.key && HK.useOptionFor(T, oa) === null, uo);
+const spent = creature([hall, vsT, oaT, vs, oa], { once: { [uo.key]: { at: "rest:0" } } }), rested = creature([hall, vsT, oaT, vs, oa], { once: { [uo.key]: { at: "rest:0" } }, restCount: 1 });
+check("used since the last Rest: none; after a Rest: again", HK.useOptionFor(spent, vs) === null && !!HK.useOptionFor(rested, vs));
 check("1 AP less: 2 AP to 1, 1 AP stays, a 1R Reaction to 0R", HK.apLessOf(2) === 1 && HK.apLessOf(1) === 1 && HK.apLessOf(1, true) === 0 && HK.apLessOf(0, true) === 0);
 const act = src("module/actions.mjs");
-check("actions.mjs: asked once before the roll, Unfailing in the use's traits, the AP paid, stamped when paid", act.includes("const uo = useOptionFor(actor, item);") && act.includes('...(opts.useOption === "unfailing" ? ["unfailing"] : [])') && act.includes('opts.useOption === "apLess" ? apLessOf(effectiveAp(actor, item, version)') && act.includes("[opts.useOptionKey]: opts.useOptionNow"));
+check("actions.mjs: asked once before the roll, Unfailing in the use's traits, the AP paid, stamped when paid", act.includes("const uo = useOptionFor(actor, item);") && act.includes('...(opts.useOption === "unfailing" ? ["unfailing"] : [])') && act.includes('opts.useOption === "apLess" ? apLessOf(effectiveAp(actor, item, version)') && act.includes("[opts.useOptionKey]: { at: onceNow(\"day\""));
 check("a Rest and a Rough Rest count (restCount); a Rest asks the choice", (src("module/rest.mjs").match(/restCount/g) ?? []).length >= 3 && src("module/rest.mjs").includes("await chooseOnRest(actor);"));
 
 console.log("--- 5. Combat Hallmark");

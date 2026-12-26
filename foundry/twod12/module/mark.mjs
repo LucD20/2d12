@@ -1,9 +1,9 @@
 // The mark (v0.0.161 as the Archer's Marked Quarry; v0.0.186 general; v0.0.207 the messages are settings): an Action with "Marks the target"
 // (Mark Quarry) marks a creature (actor flag twod12.quarry = { uuid, name } of its token). Settings "only against the creature it marked" read it
 // (automation.mjs). The mark ends when an encounter starts and when the marked creature dies or goes Down. What the marker is told then is
-// not code: the "Chat message" settings of its items (Marked Quarry: "At the start of an encounter", "When the creature it marked goes Down").
+// not code: its `atMoment` rules (at encounterStart; at stateChange, states.mjs).
 import { tokenPic, splitPic, fadeMask } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
-import { postMessages } from "./automation.mjs";
+import { DOWN_STATUSES, stateHits, runStateHits } from "./states.mjs";
 import * as MK from "./mapmark.mjs";
 import { wovenBy } from "./sustain.mjs";   // v0.0.974
 const F = "twod12";
@@ -317,51 +317,25 @@ export function registerMarkHooks() {
   Hooks.on("updateActor", (actor, change) => { const f = change?.flags?.twod12; if (f && ("quarry" in f || "-=quarry" in f || "marks" in f || "-=marks" in f)) redrawQuarryMarks(); });
   // v0.0.898: a hex comes and goes with its Effect
   for (const h of ["createActiveEffect", "deleteActiveEffect", "updateActiveEffect"]) Hooks.on(h, effect => { if (effect?.parent?.documentName === "Actor" && (isHexEffect(effect.flags?.[F]) || wovenBy(effect.flags?.[F]))) redrawQuarryMarks(); });
-  // The marked creature dies or goes Down: the mark ends, and the marker's "When the creature it marked goes Down" messages are posted (the active GM).
+  // The marked creature dies or goes Down: the mark ends (the active GM).
   Hooks.on("createActiveEffect", async effect => {
     if (!game.user.isActiveGM) return;
-    if (!["dead", "unconscious", "desperate", "dying", "shattered"].some(s => effect.statuses?.has?.(s))) return;
+    const down = e => DOWN_STATUSES.some(s => e.statuses?.has?.(s));
+    if (!down(effect)) return;
     const a = effect.parent;
     if (a?.documentName !== "Actor") return;
+    // v0.1.8: the rules that answer "goes Down" run once its Health is at 0 (states.mjs); here, for a creature made Dead or Unconscious without it
+    const hits = a.system?.atZero || [...(a.effects ?? [])].some(e => e !== effect && e.id !== effect.id && !e.disabled && down(e)) ? [] : stateHits(a, ["Down"]);
     const uuids = new Set((a.isToken ? [a.token] : (a.getActiveTokens?.() ?? []).map(t => t.document)).filter(Boolean).map(d => d.uuid));
     for (const marker of markers()) {
       const q = quarryOf(marker);
       if (!q || !uuids.has(q.uuid)) continue;
       await marker.unsetFlag(F, "quarry");
-      await postMessages(marker, "markDown", { mark: q.name });
       // v0.0.633 (I4 slice 2, Lucas's step 4): its Reactions to "the creature you marked goes Down" (Judge's 0R: the Reaction prompt, timer, stack)
       try { const { markedDownMoment } = await import("./moment.mjs"); markedDownMoment(marker, a, { kind: q.kind ?? "" }).catch(e => console.warn("twod12 | mark fell", e)); } catch (e) { console.warn("twod12 | mark fell", e); }
       showMarkNudge(marker.uuid, { title: q.kind === "judge" ? "Mark fell · Judge (0R)?" : "Mark fell · Re-Mark?", subtitle: `${q.name} went Down`, fromTokenUuid: q.uuid });
-      // v0.0.243 (pack R): the class hook "the creature it marked goes Down" (Thrill of the Kill): once an encounter, +1 Escalation.
-      try {
-        const { escHooksOf, hookHolds, hookSite } = await import("./states.mjs"), { raiseEscalation } = await import("./escalation.mjs");
-        // v0.0.771 (stage 7b): the hooks whose `when` names the creature it marked, over this one (the mark just ended: its kinds are given)
-        const marks = new Set(["marked", ...(q.kind ? [String(q.kind)] : [])]);
-        for (const h of escHooksOf(marker)) if (hookSite(h) === "mark" && game.combat?.started && hookHolds(h, marker, { actor: a, side: null, distance: null, becomes: new Set(["down"]), marks })) await raiseEscalation(marker, "hook", { label: `${h.source} (${q.name} goes Down)` });
-      } catch (e) { console.warn("twod12 | Escalation hook (mark)", e); }
     }
-  });
-  // v0.0.411 (pack F3, Thrill of the Kill): a creature goes Down: each creature that damaged it in this combat and has the hook "an enemy it
-  // has damaged goes Down" raises its Escalation (once an encounter: raiseEscalation's hook)
-  Hooks.on("createActiveEffect", async effect => {
-    if (!game.user.isActiveGM || !game.combat?.started) return;
-    if (!["dead", "unconscious", "desperate", "dying", "shattered"].some(s => effect.statuses?.has?.(s))) return;
-    const a = effect.parent;
-    if (a?.documentName !== "Actor") return;
-    const h = a.getFlag?.(F, "hurtBy");
-    if (!h || h.combat !== game.combat.id) return;
-    try {
-      const { escHooksOf, hookHolds, hookSite } = await import("./states.mjs"), { raiseEscalation } = await import("./escalation.mjs");
-      for (const u of h.by ?? []) {
-        let who = null; try { who = await fromUuid(u); } catch (e) { who = null; }
-        if (!who) continue;
-        // v0.0.426 (the audit): an enemy of the one who damaged it (an ally hit by a Volley that later goes Down doesn't count)
-        const wa = who.documentName === "Actor" ? who : who.actor, dw = Number(wa?.getActiveTokens?.()[0]?.document?.disposition ?? wa?.prototypeToken?.disposition), da = Number(a.getActiveTokens?.()[0]?.document?.disposition ?? a.prototypeToken?.disposition);
-        if (Number.isFinite(dw) && Number.isFinite(da) && !(dw * da < 0)) continue;
-        // v0.0.771 (stage 7b): the hooks whose `when` names an enemy it damaged, over this one (an enemy: the dispositions above)
-        for (const x of escHooksOf(wa)) if (hookSite(x) === "damaged" && hookHolds(x, wa, { actor: a, side: "enemy", distance: null, becomes: new Set(["down"]) }, { "self:damaged:target": () => true })) await raiseEscalation(wa, "hook", { label: `${x.source} (${a.name} goes Down)` });
-      }
-    } catch (e) { console.warn("twod12 | Escalation hook (damaged)", e); }
+    if (hits.length) await runStateHits(a, ["Down"], hits);
   });
   // v0.0.224 (Lucas: the mark stayed after the combat): the combat ends (deleted): every mark of its creatures ends.
   Hooks.on("deleteCombat", async combat => {

@@ -2,6 +2,7 @@ import { turnEnder } from "./turnend.mjs";   // v0.0.984: whose turn ended
 import { allEffects } from "./passives.mjs";
 import { effectOff } from "./escalation.mjs";
 import { rollFacts, againstFacts, forTarget, testRule, ruleHolds, hasTerms, namesOf, twinSeen } from "./rulequery.mjs";   // v0.0.750 (the Effect redesign, stage 5): the readers on the stored `when`
+import { refreshKnown, registerStandingHooks, writesFor } from "./standing.mjs";
 import { numberOf, formulaScope, rulesOfType, appliesOf, shadowed, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, shortName, flagOf, effectValue, effectNumbers, effectOriginActor, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
 import { openEffectSheet } from "./fxopen.mjs";
 import { bumpExhausted, isExhaustedFx, exhaustedClick, heldModifiers } from "./sleep.mjs";
@@ -387,10 +388,10 @@ export function brightestLight(lights) {
 }
 const lightRuns = new Map();
 /**
- * v0.1.3 (the Effects review): a creature's tokens show the brightest light its Effects shed now, or their own again when none does. The token's own
+ * v0.1.3 (the Effects review): a creature's tokens show the brightest light its rules shed now, or their own again when none does. The token's own
  * light is kept on the token (flags.twod12.ownLight), written when the first light comes and cleared when the last one goes, so the order in which
- * they end doesn't matter; the token's light changed by hand meanwhile is overwritten. Called when an Effect with a light comes, goes, is edited or
- * switched off; one after another for a creature, each reading its Effects as they are then.
+ * they end doesn't matter; the token's light changed by hand meanwhile is overwritten. Called when anything its rules ask changes
+ * (standing.mjs, v0.1.8: an Effect's, a Feature's, a worn or held item's); one after another for a creature, each reading its Effects as they are then.
  */
 export function refreshLight(actor) {
   if (!actor) return Promise.resolve();
@@ -399,12 +400,15 @@ export function refreshLight(actor) {
   run.then(() => { if (lightRuns.get(key) === run) lightRuns.delete(key); });
   return run;
 }
+/** The tokens whose light follows its rules: the scene on view, and one lit on another scene (found by its flag). */
+export function lightTokens(actor) {
+  const here = actor.getActiveTokens?.(false, true) ?? [];
+  return [...here, ...(actor.getDependentTokens?.({ linked: true }) ?? []).filter(td => !here.includes(td) && td.getFlag?.(F, "ownLight"))];
+}
 async function refreshLightNow(actor) {
-  const here = actor.getActiveTokens?.(false, true) ?? [];   // the scene on view; a token lit on another scene is found by its flag
-  const away = (actor.getDependentTokens?.({ linked: true }) ?? []).filter(td => !here.includes(td) && td.getFlag?.(F, "ownLight"));
-  for (const td of [...here, ...away]) {
+  for (const td of lightTokens(actor)) {
     const own = td.getFlag?.(F, "ownLight") ?? null, dist = td.parent?.grid?.distance ?? canvas.scene?.grid?.distance ?? 1;
-    const light = brightestLight(rulesOfType(td.actor ?? actor, "senses").filter(x => !x.effect?.passive).map(x => x.rule.light));
+    const light = brightestLight(rulesOfType(td.actor ?? actor, "senses").map(x => x.rule.light));
     if (light) {
       const bright = Number(light.bright) || 0, alpha = Number.isFinite(Number(light.alpha)) ? Math.min(1, Math.max(0, Number(light.alpha))) : 0.5, l = td.light ?? {};
       await td.update({ "light.bright": bright * dist, "light.dim": (bright + (Number(light.dim) || 0)) * dist, "light.color": light.color || null, "light.alpha": alpha,
@@ -642,7 +646,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   if (made && lightRuleOf(rules)) await refreshLight(actor);
   if (made) await createLinked(actor, item, made, origin, d, rules);
   if (made) await createRiders(actor, item, made, origin, d, rules);
-  if (made) await createInlineActions(actor, item, made, rules);
+  if (made && writesFor(game.user?.id) && rules.some(r => r.ruleType === "grants" && r.action)) await refreshKnown(actor);   // v0.1.8: else the GM's client does, on its hook
   if (made && guardLeft > 0) {
     await expireHigherGuard(actor, guardLeft, { excludeId: made.id });
     await syncActorGuard(actor);
@@ -758,24 +762,6 @@ export async function findAction(spec, actor = null) {
   }
   return null;
 }
-/** The effect's inline Actions (`grant` rule with `itemType: "action"`, `when: "lasts"`, `amode: "has"`) go on the creature and leave with it. */
-async function createInlineActions(actor, item, effect, rulesIn = null) {
-  const rules = rulesIn ?? itemRules(item.system, "effect");
-  const specs = rules.filter(r => r.ruleType === "grants" && r.action && !r.moment && r.actionAs === "known").map(r => String(r.action.uuid || r.action.name || "").trim()).filter(Boolean);
-  if (!specs.length) return;
-  const data = [];
-  for (const spec of specs) {
-    const act = await findAction(spec, actor);
-    if (!act) { ui.notifications?.warn?.(`${item.name}: no Action called ${spec}.`); continue; }
-    const d = act.toObject(); delete d._id;
-    foundry.utils.setProperty(d, `flags.${F}.inlineOf`, effect.id);
-    foundry.utils.setProperty(d, `flags.${F}.sourceName`, item.name);
-    foundry.utils.setProperty(d, `flags.${F}.sourceUuid`, act.uuid);
-    data.push(d);
-  }
-  if (data.length) await actor.createEmbeddedDocuments("Item", data);
-}
-
 /** The value a `grants` rule gives its Effect on a creature that has `now` of it (fxrules.mjs grantedValue); undefined: none. */
 const grantValue = (r, actor, now = 0) => (!r.effectValue ? undefined : grantedValue(r, now, { level: actor.system?.level }));
 /**
@@ -911,15 +897,13 @@ export function tickUpdate(fl, rem, round, baseName = "") {
 }
 
 export function registerEffectHooks() {
+  registerStandingHooks();   // v0.1.8: the Actions it knows and the light it sheds
   // An effect that brought other conditions with it takes them away when it goes (removed by hand, from the HUD, or ended).
   Hooks.on("deleteActiveEffect", (fx, options, userId) => {
     try {
       if (userId !== game.user?.id || !fx.parent?.effects) return;
       const ids = fx.parent.effects.filter(x => x.getFlag?.(F, "linkedTo") === fx.id).map(x => x.id);
       if (ids.length) deleteEffects(fx.parent, ids, { twod12Cascade: true }).catch(() => {});
-      // v0.0.249: its inline Actions leave with it
-      const acts = (fx.parent.items ?? []).filter(i => i.getFlag?.(F, "inlineOf") === fx.id).map(i => i.id);
-      if (acts.length) fx.parent.deleteEmbeddedDocuments("Item", acts).catch(() => {});
     } catch (err) { console.warn("twod12 | linked conditions", err); }
   });
   // Drag an Effect item from the sidebar onto a token to apply it.
@@ -937,12 +921,9 @@ export function registerEffectHooks() {
     return false;
   });
   Hooks.on("deleteActiveEffect", (effect, options, userId) => {
-    // v0.1.3: on the client that removes it (its user may change the creature, so its token); a second client's answer could land after a new light's
-    if (userId === game.user?.id && effect.parent?.documentName === "Actor" && lightRuleOf(effectRules(effect))) refreshLight(effect.parent);
     if (effect.parent?.documentName === "Actor" && effect.parent.isOwner && (Number(effect.getFlag?.(F, "guardLeft")) > 0 || guardRuleOf(effect))) syncActorGuard(effect.parent).catch(() => {});
   });
   Hooks.on("updateActiveEffect", (effect, change, options, userId) => {
-    if (userId === game.user?.id && change?.disabled !== undefined && effect.parent?.documentName === "Actor" && lightRuleOf(effectRules(effect))) refreshLight(effect.parent);
     if (effect.parent?.documentName === "Actor" && effect.parent.isOwner && (change?.disabled !== undefined || change?.flags?.[F]?.guardLeft !== undefined) && (Number(effect.getFlag?.(F, "guardLeft")) > 0 || guardRuleOf(effect))) {
       syncActorGuard(effect.parent).catch(() => {});
     }

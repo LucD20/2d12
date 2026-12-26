@@ -18,7 +18,7 @@ export const WHEN = {
   "damage:interrupt": "before the damage", "damage:trigger": "after the damage", "stateChange:interrupt": "before it goes Down", "stateChange:trigger": "after the damage",
   "actionUse:interrupt": "before the Action", "actionRoll:trigger": "after the attack roll", "movement:interrupt": "as it left the Square", "movement:trigger": "as it left the Square",
   "entering:interrupt": "before it entered the Square", "entering:trigger": "as it entered the Square", "forcedMovement:interrupt": "before the Forced Movement",
-  "save:interrupt": "before the Save", "effectGain:interrupt": "before the Effect", "turnEnd:trigger": "at the end of the turn"
+  "save:interrupt": "before the Save", "effectGain:interrupt": "before the Effect", "turnEnd:trigger": "at the end of the turn", "turnStart:trigger": "at the start of the turn"
 };
 const whenOf = r => (r.fall ? "as it went Down" : WHEN[`${r.moment}:${r.kind}`] ?? (r.kind === "interrupt" ? "before it" : "after it"));
 const HOW = { half: "half", halfVigor: "half the Vigor", share: "shared" };
@@ -68,6 +68,7 @@ export function endingOf(st) {
   if (b.kind === "landed") return b.label === "Down" ? { short: "", long: `${tgt} is Down` } : { short: "", long: `${tgt} took ${dmg(b.dealt ?? 0)}` };
   if (b.kind === "markdown") return { short: "", long: `${nm(b.face?.name)} is Down` };
   if (b.kind === "turnend") return { short: "", long: "The turn is over" };
+  if (b.kind === "turnstart") return { short: "", long: "The turn goes on" };
   return { short: "", long: ["move", "stand"].includes(b.kind) ? `${nm(b.face?.name)} moves on` : `${act} goes on` };
 }
 /** Pure: the "Move back" button of a movement's moment (the live card's and the report's): one step back, Shift+click to its start. */

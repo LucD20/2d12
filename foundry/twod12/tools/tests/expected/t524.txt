@@ -55,7 +55,7 @@ held lines: an Interrupt's, at its moment; a movement Reaction is offered disrup
    add / remove: {"system.heldDamage":"halve"} {"system.heldDamage":""}
 --- 4. "+ Add › Only when…": what each moment offers has no issue there
    encounterStart: not offered (nothing opens it)
-   turnStart: not offered (nothing opens it)
+   turnStart: 30 families
    turnEnd: 30 families
    actionUse: 56 families
    actionRoll: 56 families

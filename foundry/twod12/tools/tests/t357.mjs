@@ -71,7 +71,7 @@ console.log("evadeBonus Fleet:", HK.evadeBonus(mkActor([fl])), "| isDrifting:", 
 // v0.0.750 (stage 5): Cornered is a rule with a `when` (stateBoonChips is gone; modifierList reads it)
 { const RQ = await import(ROOTURL + "module/rulequery.mjs"); const cr = (co.system.rules ?? [])[0]; const h = b => RQ.ruleHolds(cr, RQ.rollFacts(mkActor([co], { bloodied: b }), new Set(["body", "__action"]), { name: "Shove" }));
   console.log("Cornered's when (bloodied Shove / healthy):", h(true), "/", h(false)); }
-console.log("startMasteryOf Shifting Aim:", MS.startMasteryOf(mkActor([sa])).map(m => `${m.from}:${m.trait}:${m.value}`).join(","), "| escHooksOf Kindled Wrath + Thrill:", ST.escHooksOf(mkActor([kw, tk])).map(h => `${ST.hookSite(h)}:${h.source}`).join(","));
+console.log("startMasteryOf Shifting Aim:", MS.startMasteryOf(mkActor([sa])).map(m => `${m.from}:${m.trait}:${m.value}`).join(","), "| escHooksOf Kindled Wrath + Thrill:", ST.escHooksOf(mkActor([kw, tk])).map(h => h.source).join(","));
 
 console.log("--- 2. Unified Details tab across all 8 item hosts & clean data.mjs / saveUpdate");
 const dt = src("module/data.mjs");

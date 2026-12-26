@@ -66,8 +66,6 @@ console.log("--- the value and the cause");
   check("with the Action, its Tier, AP and traits", c?.cause?.actionName === "HB Hit" && c.cause.tier === 3 && c.cause.ap === 2 && c.cause.traits.includes("strike"), c?.cause);
   check("from who dealt it", got[0]?.origin === me.uuid, got[0]?.origin);
   check("the chat says the value", K.messages.some(m => /gains <b>HB Rage 3</.test(m.content)));
-  const g = await played(["damage:subtype:holy"], [["Ho", 5]], STRIKE, { type: "grants", fx: rage, keys: { effectValue: three } });
-  check("a grant of it too", g.got[0]?.flags.twod12.value === 3, g.got[0]?.flags.twod12.value);
   const none = await played([ME], SL, STRIKE, { fx: rage });
   check("no value said: 1, as before", none.got[0]?.flags.twod12.value === 1, none.got[0]?.flags.twod12.value);
 }

@@ -42,4 +42,4 @@ console.log("Called Out:", ["hidden", "obscured", "clear", "unsensed"].map(l => 
 console.log("--- the wiring");
 const ac = src("module/actions.mjs"), cv = src("module/cover.mjs"), mv = src("module/move.mjs"), mk = src("module/mark.mjs"), dm = src("module/damage.mjs"), ri = src("module/rollinput.mjs");
 console.log("the roll dialog's chips, the Strike noted:", !ri.includes("strikeHookChipsFor") && ac.includes("noteStrike(actor, useTraits)"), "| Fleet:", mv.includes("evadeBonus(actor)"));
-console.log("Thrill of the Kill (who damaged it):", dm.includes("noteHurtBy(actor, by)") && mk.includes('hookSite(x) === "damaged"'), "| Lean and Loose:", ac.includes("effectiveAp(actor, item, version)") && src("module/hooks.mjs").includes("export function effectiveAp("));
+console.log("Thrill of the Kill (who damaged it):", dm.includes("noteHurtBy(actor, by)") && src("module/states.mjs").includes("by.includes(a.uuid)"), "| Lean and Loose:", ac.includes("effectiveAp(actor, item, version)") && src("module/hooks.mjs").includes("export function effectiveAp("));

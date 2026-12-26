@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.1.7**. Tests: `node tools/tests/run.mjs` (695 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.1.8**. Tests: `node tools/tests/run.mjs` (697 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -36,8 +36,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
   - Known gap: held gear counts in the hands and in Release, but the two hand tiles of the sheet and the HUD show weapons only, as with a creature you hold.
   - [x] **(v0.1.5: `data.mjs` `use` and `inUse`, `config.mjs gearInUse`)** **2: gear's rules count only while it is worn or held.** The item sheet says how it gives its rules; the Inventory's Where button wears, holds or puts it away.
   - [x] **(v0.1.5: `effects.mjs clockRounds`)** **14: moving the clock takes rounds off an Effect** (10 seconds each) outside an encounter.
-- [ ] **Pack 2, what a rule can do:** first join the five stores of "once"; then 1, 2 (a Feature, worn or held gear gives an Action or a light), 3, 4, 6, 7, 8, 9, 10.
-  - [ ] **21: a rule after an Action asks each target by itself**, with a second wording, "if one of the targets is...", asked once for the Action.
+- [x] **(v0.1.8: `once.mjs`, `standing.mjs`, `automation.mjs`, `states.mjs`, `moment.mjs`; t742, t743)** **Pack 2, what a rule can do:** first join the five stores of "once"; then 1, 2 (a Feature, worn or held gear gives an Action or a light), 3, 4, 6, 7, 8, 9, 10.
+  - [x] **(v0.1.8: `asksEach`, `anyTarget`)** **21: a rule after an Action asks each target by itself**, with a second wording, "if one of the targets is...", asked once for the Action.
 - [ ] **23 (in pack 3): a caster class's magic is written in the class item,** never found by its name (`magic.mjs classMagicPlan`). Lucas: "should be clear and the class-item-sheet should show 'how many paths/school ranks it starts, which are available (usually all), and if it already starts with any by default'". So the sheet has: Path ranks and School ranks at the start; which Paths and Schools it can choose (all, unless it says so); the ones it starts with.
 - [ ] **Pack 3, the editor and the data:** 22; 23 (above); 24 (the `{ }` view of the whole item first); 25 (show Lucas both lists before any word changes). 26 when Feed on Misery is next touched.
 - [ ] **After the packs: an Effect as a cost** ("spend 3 Fury"; 27, approved). The other proposals of `effects-review.md` need his yes.

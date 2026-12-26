@@ -198,6 +198,37 @@
      "do": "No combat running. Make a world item, a piece of gear named Home Boots, and drop it on **Tobin (level 1)**. Open the one on his sheet. Set \"Gives its rules while\" to Worn. On its Effects tab add a rule: Speed, 1, an increase. Press the button and choose Wear it. Change it to Held and hold it, then look at the hands in his Inventory. Give an **Orc Warrior** Blinded for 2 rounds, then move the game's clock 10 seconds.",
      "expect": "The Inventory's Gear line has a button that says Carried. His Speed hasn't changed. It says Worn, and his Speed is 1 higher. The rule still counts. The hand tiles don't show the boots (a known gap). Its time shows 1 round left. 10 seconds more end it.",
      "rev": 1
+    },
+    {
+     "id": "fx12-while-it-holds",
+     "v": "v0.1.8",
+     "title": "Actions and lights that follow their rule",
+     "setup": "A fight with **Tobin (level 1)** and an **Orc Warrior**. Make two world items: a Feature named Home Rage and a piece of gear named Home Lantern, \"Gives its rules while\" on Held.",
+     "steps": [
+      {
+       "do": "On Home Rage add a rule: gives, drop the Action **Cinder Stride**, \"The Action\", only when Bloodied. Drop the Feature on Tobin.",
+       "expect": "The rule says \"Has the Action Cinder Stride, while they're Bloodied.\" Tobin doesn't have the Action."
+      },
+      {
+       "do": "Damage Tobin until he is Bloodied.",
+       "expect": "Cinder Stride is in the Granted area of his sheet, from Home Rage."
+      },
+      {
+       "do": "Heal him.",
+       "expect": "It is gone."
+      },
+      {
+       "do": "On Home Lantern add a rule: Senses, Token light. Drop it on Tobin and hold it.",
+       "expect": "His token sheds light."
+      },
+      {
+       "do": "Put the lantern away.",
+       "expect": "His token is dark again."
+      }
+     ],
+     "do": "A fight with **Tobin (level 1)** and an **Orc Warrior**. Make two world items: a Feature named Home Rage and a piece of gear named Home Lantern, \"Gives its rules while\" on Held. On Home Rage add a rule: gives, drop the Action **Cinder Stride**, \"The Action\", only when Bloodied. Drop the Feature on Tobin. Damage Tobin until he is Bloodied. Heal him. On Home Lantern add a rule: Senses, Token light. Drop it on Tobin and hold it. Put the lantern away.",
+     "expect": "The rule says \"Has the Action Cinder Stride, while they're Bloodied.\" Tobin doesn't have the Action. Cinder Stride is in the Granted area of his sheet, from Home Rage. It is gone. His token sheds light. His token is dark again.",
+     "rev": 1
     }
    ],
    "setup": "A new world of this version, Look on Modern, Dark. On the map: **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, **Tobin (level 1)**, **Ragde (level 1)**, an **Orc Warrior** and an **Ogre Chieftain**."

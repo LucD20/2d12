@@ -54,7 +54,7 @@ console.log("no hasFeature(name) left:", !/hasFeature\(/.test(code), "| paladin.
 console.log("--- once per round (the engine; no compendium card uses it on its own bonus now)");
 const onceFx = { id: "fxonce", name: "Test Focus", disabled: false, statuses: new Set(), flags: {}, getFlag: (s, k) => ({ rules: [{ ruleType: "rolls", whoseRolls: "theirs", oncePer: "round", extraDamage: [{ dice: "1d6", pool: "B", subtype: "Pi", tiers: [1, 2, 3] }], when: ["action:trait:projectile"] }] })[k] };
 const arc = creature("Lana", [], { escalation: 2 }); arc.effects = [onceFx];
-game.combat = { started: true, round: 2, turn: 1, turns: [{ actor: {} }, { actor: arc }] };
+game.combat = { id: "C", started: true, round: 2, turn: 1, turns: [{ actor: {} }, { actor: arc }] };
 const kf = B.collectBonuses(arc, shot, 2)[0];
 console.log("first:", show(B.collectBonuses(arc, shot, 2)));
 await AU.markOnce(arc, [kf.once]);

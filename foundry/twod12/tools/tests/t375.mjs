@@ -85,7 +85,7 @@ console.log("again the same turn:", await run(pyra, act("Flame Lash", ["spell"],
 fight.round = 2;
 console.log("a release went into it:", await run(pyra, act("Flame Lash", ["spell"], "Fire 1 • Evocation 1"), 2, { released: true }), "| then a second use that turn (the gain wasn't spent):", await run(pyra, act("Flame Lash", ["spell"], "Fire 1 • Evocation 1"), 2));
 for (const r of [3, 4, 5]) { fight.round = r; await run(pyra, act("Flame Lash", ["spell"], "Fire 1 • Evocation 1"), 2); }
-console.log("at the cap:", fx(pyra), "| once-a-turn is spent at the cap too:", JSON.stringify(Object.values(pyra.getFlag("twod12", "afterOnce"))));
+console.log("at the cap:", fx(pyra), "| once-a-turn is spent at the cap too:", JSON.stringify(Object.values(pyra.getFlag("twod12", "once")).map(x => x.at)));
 pyra.system.escalation = 2; fight.round = 6;
 const twice = await run(pyra, act("Flame Lash", ["spell"], "Fire 1 • Evocation 1"), 2);
 console.log("two rules for one Effect (the Talent's gate open), each once a turn, never past the cap:", twice, "|", fx(pyra));

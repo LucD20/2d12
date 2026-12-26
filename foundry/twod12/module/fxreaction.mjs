@@ -45,7 +45,7 @@ function addMenuHtml(s) {
 }
 /** The code view of the trigger: its stored text, editable, checked as typed; Listing, { }, Revert, Save. */
 function codeHtml(s, m) {
-  const stored = C.triggerToCode(s.trigger), src = m.codeText ?? stored, res = C.checkTrigger(src, { kind: kindOf(s), known: m.known ?? null, stored });
+  const stored = C.triggerToCode(s.trigger), src = m.codeText ?? stored, res = C.checkTrigger(src, { kind: kindOf(s), auto: !(s.reaction || s.reactionUse), known: m.known ?? null, stored });
   const n = src.split("\n").length;
   return `<div class="fl-code"><div class="fl-cw"><pre class="fl-gut" aria-hidden="true">${Array.from({ length: n }, (_, i) => i + 1).join("\n")}</pre><textarea class="fl-src" data-fl-code spellcheck="false" rows="${Math.max(6, n + 1)}" aria-label="The trigger as it is stored">${esc(src)}</textarea></div>
     <ul class="fl-msgs">${codeMsgsHtml(res)}</ul><div class="fl-foot-b"><span class="fl-cmsg">${esc(codeSaid(res))}</span><span class="fl-sp"></span>${btn("listing", "Listing", res.errors.length ? " disabled" : "")}${btn("code", "{ }", ' aria-pressed="true" aria-label="The trigger as code"', "on")}${btn("revert", "Revert", res.changed ? "" : " disabled")}${btn("codesave", "Save", res.changed && !res.errors.length ? "" : " disabled", "prim")}</div></div>`;
@@ -101,7 +101,7 @@ export function reactionEdit(s = {}, d = {}, st = {}) {
     case "code": st.code = true; st.codeText = null; st.line = ""; closeMenus(st); return null;
     case "listing": st.code = false; st.codeText = null; return null;
     case "revert": st.codeText = null; return null;
-    case "codesave": { const res = C.checkTrigger(st.codeText ?? C.triggerToCode(tr), { kind: kindOf(s), known: st.known ?? null }); if (!res.trigger) return null; st.codeText = null; return triggerUpdate(res.trigger); }
+    case "codesave": { const res = C.checkTrigger(st.codeText ?? C.triggerToCode(tr), { kind: kindOf(s), auto: !(s.reaction || s.reactionUse), known: st.known ?? null }); if (!res.trigger) return null; st.codeText = null; return triggerUpdate(res.trigger); }
     case "set": {
       const f = d.f, v = d.v;
       if (f === "trigger.moment") return triggerUpdate(v === NONE || !v ? null : { moment: v, ...(Array.isArray(tr.when) && tr.when.length ? { when: tr.when } : {}), ...(tr.also ? { also: tr.also } : {}) });   // its terms stay (an issue names one its new moment can't read)
@@ -169,7 +169,7 @@ export function wireReaction(sheet, root) {
     const el = ev.target;
     if (el.matches("[data-fl-code]")) {
       st.codeText = el.value;
-      const s = sysNow(), res = C.checkTrigger(el.value, { kind: kindOf(s), known: st.known ?? null, stored: C.triggerToCode(s.trigger) }), n = el.value.split("\n").length;
+      const s = sysNow(), res = C.checkTrigger(el.value, { kind: kindOf(s), auto: !(s.reaction || s.reactionUse), known: st.known ?? null, stored: C.triggerToCode(s.trigger) }), n = el.value.split("\n").length;
       box.querySelector(".fl-gut").textContent = Array.from({ length: n }, (_, i) => i + 1).join("\n");
       el.rows = Math.max(6, n + 1);
       box.querySelector(".fl-msgs").innerHTML = codeMsgsHtml(res);

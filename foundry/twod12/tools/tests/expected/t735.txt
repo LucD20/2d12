@@ -31,7 +31,7 @@ An Action costs 1 more Surge, on their own turn.
 The first [Spell] Action on each of their turns costs 1 more Surge.
 +2 bonus to every Speed, not with a [Spell] Action.
 Their Rolls against Actions that aren't [Spell]: 1 Boon.
-When a creature becomes Bloodied or Strained, or goes Down, it gains Flow, if that creature is Undead and if that creature is within 5 squares.
+When a creature becomes Bloodied or Strained, or goes Down, if that creature is Undead and if that creature is within 5 squares: it gains Flow.
 Their Rolls: the target gains Flow on T2/T3.
 Their [Strike] Actions, while they're Bloodied: the target gains Flow on T2/T3.
 The next Roll against them with [Spell] Actions is Favored (on their Save against a [Spell, Save] Action: Doomed).

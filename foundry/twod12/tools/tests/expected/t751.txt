@@ -28,6 +28,10 @@ ok   R26 The ground around a mire troll is Difficult Terrain for its enemies, wi
 ok   R27 A trail of fire: the squares its user crossed burn whoever enters or starts there
 ok   R28 A sanctuary: allies inside heal each turn, enemies see them worse; its caster pays 1 AP a turn to keep it
 ok   R29 A frost blade: 1d4 Cold more, and a Critical Hinders
+ok   R30 You know Flame Lash while Bloodied
+ok   R31 A lantern: light while it is held
+ok   R32 After a spell, 1 Fury for each Bloodied target
+ok   R33 Point blank: 1 Boon within 2 squares
 --- what they do in play
 ok   R1 healthy: Aura 2; Bloodied: Aura 4
 ok   R26 1 + its Stage: 1 at level 1, 2 at level 5
@@ -69,5 +73,9 @@ ok   R15 its owner goes Down: its mark ends, the other owner's stays
 ok   R18 the next Strike only: once used, none
 ok   R22 only on its own ground
 ok   R29 a Critical Hinders; a Tier 3 that is none doesn't
+ok   R30 only while Bloodied
+ok   R31 lit while held, dark when put away
+ok   R32 two Bloodied targets: 2 Fury
+ok   R33 at 2 squares, not at 3
 ok   every recipe was run
-VERDICT auto-pass (70 ok, 0 failed, 0 for Lucas's eyes)
+VERDICT auto-pass (78 ok, 0 failed, 0 for Lucas's eyes)

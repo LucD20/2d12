@@ -13,8 +13,6 @@ ok   each pair left has a reason, and each reason is needed
   a card's line is written before the roll
 --- a rule refused whole
   actionPoints: lost now: its "when" isn't read: the AP are lost once, when the Effect is applied
-  grants: an Effect at stateChange: an Effect is never given at stateChange: only an Action or a message is
-  grants: an Action at damage: only an Effect is given at damage
   a Reaction (interrupt) at turnEnd: an Interrupt can't come before "turnEnd" (a Trigger only)
   a Reaction (interrupt) at actionRoll: an Interrupt can't come before "actionRoll" (a Trigger only)
   a Reaction (trigger) at actionUse: nothing comes after "actionUse": only an Interrupt, before it
@@ -22,8 +20,7 @@ ok   each pair left has a reason, and each reason is needed
   a Reaction (trigger) at forcedMovement: nothing comes after "forcedMovement": only an Interrupt, before it
   a Reaction (trigger) at save: nothing comes after "save": only an Interrupt, before it
   a Reaction (trigger) at effectGain: nothing comes after "effectGain": only an Interrupt, before it
-  a Reaction (interrupt) at turnStart: nothing opens "turnStart" for a Reaction or a Feature
-  a Reaction (trigger) at turnStart: nothing opens "turnStart" for a Reaction or a Feature
+  a Reaction (interrupt) at turnStart: an Interrupt can't come before "turnStart" (a Trigger only)
   a Reaction (interrupt) at encounterStart: nothing opens "encounterStart" for a Reaction or a Feature
   a Reaction (trigger) at encounterStart: nothing opens "encounterStart" for a Reaction or a Feature
 VERDICT auto-pass (3 ok, 0 failed, 0 for Lucas's eyes)
