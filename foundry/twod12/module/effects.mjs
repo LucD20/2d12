@@ -844,6 +844,7 @@ export async function syncAppliedLight(actor, fx, light) {
  * the slot in which it was applied (older effects: the origin's), skipping that first turn. Returns "end", "tick" or null.
  */
 const DUR_KEYS = ["duration", "remaining", "value", "slotInit", "originSlot", "originCombatantId", "anchorSlot", "anchorCombatantId", "appliedRound", "appliedTurn", "lastTick"];
+const REGION_DUR_KEYS = ["remaining", "anchorSlot", "anchorCombatantId", "appliedRound", "appliedTurn", "lastTick"];
 export function durationStep(flags, ended, prior, me) {
   const dur = flags?.duration?.until ? flags.duration : (/\(EoT\)\s*$/i.test(String(flags?.effectName ?? "")) ? { until: "endOfTurn" } : null);
   if (!dur?.until || !ended) return null;
@@ -998,15 +999,11 @@ export function pendingSteps(combat, ended, prior) {
   for (const reg of [...(canvas?.scene?.regions ?? [])]) {
     const dur = reg.getFlag(F, "duration");
     if (!dur?.type) continue;
-    // v0.0.613 (B7): the combatant first (its id), the initiative number only for an area that kept none
-    const isSlot = (slotKey, idKey) => { const id = reg.getFlag(F, idKey); if (id) return id === ended.id; const sl = reg.getFlag(F, slotKey); return sl !== null && sl !== undefined ? ended.initiative === sl : false; };
     const name = short(reg.name || reg.getFlag(F, "zone")?.name || "Area");
-    if (dur.expire === "eot") { if (isSlot("originSlot", "originCombatantId")) out.push({ doc: reg, name, on: "", step: "end", rem: 0 }); continue; }
-    if (!isSlot("anchorSlot", "anchorCombatantId")) continue;
-    if (reg.getFlag(F, "appliedRound") === prior?.round && reg.getFlag(F, "appliedTurn") === prior?.turn) continue;
-    if (reg.getFlag(F, "lastTick") === prior?.round) continue;
-    const rem = (reg.getFlag(F, "remaining") ?? dur.rounds) - 1;
-    out.push({ doc: reg, name, on: "", step: rem <= 0 ? "end" : "tick", rem: Math.max(0, rem) });
+    // v0.1.FX (the Effects review): the same clock as an Effect's (durationStep). Its rounds count at the slot it was placed in, never at its origin's
+    const eot = dur.expire === "eot", fl = { ...Object.fromEntries((eot ? ["originCombatantId"] : REGION_DUR_KEYS).map(k => [k, reg.getFlag(F, k)])), duration: eot ? { until: "endOfTurn" } : { until: "rounds", rounds: dur.rounds } };
+    const step = durationStep(fl, endInfo, prior, { combatantId: fl.originCombatantId });
+    if (step) out.push({ doc: reg, name, on: "", step, rem: step === "tick" ? leftAfterTick(fl) : 0 });
   }
   return out;
 }

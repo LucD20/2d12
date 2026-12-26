@@ -1,0 +1,10 @@
+--- 1. a squad of three on Initiative 12: the first one gives an Effect and places a Zone, 2 rounds each
+ok   the Effect counts at the end of the slot (its last creature), and ends in round 3: ["round 2, after Goblin 3","round 3, after Goblin 3"]
+ok   the Zone does the same: ["round 2, after Goblin 3","round 3, after Goblin 3"]
+--- 2. the caster swaps Initiative after casting: the slot counts, not the creature
+ok   the Effect ends at the end of Initiative 12, now the wolf's: ["round 2, after Wolf","round 3, after Wolf"]
+ok   the Zone does the same: ["round 2, after Wolf","round 3, after Wolf"]
+--- 3. as before: placed out of turn, and until the end of its origin's turn (EoT)
+ok   1 round, given as a Reaction in Durgan's slot: at the end of his next turn: ["round 2, after Durgan (level 1)","round 2, after Durgan (level 1)"]
+ok   EoT: at the end of its origin's own turn, not of the wolf's on the same Initiative: "round 2, after Orc Warrior"
+all ok
