@@ -1,0 +1,26 @@
+--- the kit: no issue, its sentence is the sheet's, and it can be pasted into { }
+ok   G1 Frostbite
+ok   G2 Ice Spike
+ok   G3 Frost
+ok   G4 Cold Blood
+ok   G5 Ice Burst
+ok   G6 Ice Shell
+ok   G7 Frozen Ground
+ok   G8 Freeze the Ground
+ok   G9 Biting Cold
+--- the kit in play
+ok   Frostbite: Speed 2 lower, Weak 2 Cold, 2 rounds or a Body Save
+ok   three Ice Spikes: Frost 1, 2, 3
+ok   Ice Burst: spends the 3, and gives none back
+ok   Ice Burst: 1d8 Cold more against Frostbite
+ok   without Frostbite: no more
+ok   with no Frost: refused
+ok   Biting Cold: an Aura only while Bloodied
+[twod12 Reactions] damage + stateChange: offered none; left out: Blood for Blood (Orc Warrior: while they're Bloodied)
+ok   Chilled: a Bane on a Save, none on a Strike
+ok   Ice Shell: offered when a Melee attack hurts you, on you; not for a Ranged one, nor for another
+ok   Freeze the Ground: its area takes Frozen Ground's Zone, Difficult Terrain for enemies only
+--- what the guide points at
+ok   every recipe it names exists
+ok   the labels it quotes are on the sheets
+VERDICT auto-pass (21 ok, 0 failed, 0 for Lucas's eyes)

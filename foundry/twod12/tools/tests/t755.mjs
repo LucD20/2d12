@@ -98,6 +98,16 @@ console.log("--- the sheet's row: a drop, the steps, the x");
   check("dropped: 1 Fury; + + : 3; 1 Surge; x: the Effect gone", [a, b, c, d].join(" | ") === " · 1 Fury |  · 3 Fury |  · 1 Surge · 3 Fury |  · 1 Surge", [a, b, c, d]);
 }
 
+console.log("--- a Version's Mode (v0.1.16): its name on the sheet, its price on the card, the issue where it is missing");
+{
+  const AS = await K.mod("actionsheet"), me = K.actor("Kaela (level 1)"), html = vs => AS.actionTabHtml({ sys: { ...act(vs), type: "action" }, v: 0 }), field = vs => html(vs).includes("Its name on the card");
+  const two = [{ ap: 1 }, { ap: 1, spends: price(fury, 3) }], named = [{ ap: 1, mode: "Calm" }, { ap: 1, mode: "Furious", spends: price(fury, 3) }];
+  check("two Versions of one AP, or a named one: the field; 1 and 2 AP, or Split: none", field(two) && field(named) && !field([{ ap: 1 }, { ap: 2 }]) && !field([{ ap: 2, mode: "weapon" }, { ap: 2, mode: "power" }]));
+  check("two of one AP: the sheet says it, under the Version", /two Versions cost 1 AP/.test(html([...two].reverse()) + AS.actionTabHtml({ sys: { ...act(two), type: "action" }, v: 1 })));
+  const one = H.issues({ versions: [{ ap: 1, mode: "Calm" }, { ap: 2 }] }, "action"); check("a Mode and a Version without one: it can't be chosen", one.length === 1 && /can't be chosen/.test(one[0]), one);
+  const c = (await K.mod("cardmodel")).cardModel(H.own(me, "action", "HB Two Modes", act(named)), { actor: me }).versions.map(v => v.heading).join("; "); check("the card's headings say what a Mode spends", c === "Calm; Furious · 3 Fury", c);
+}
+
 console.log("--- a card's price (tools/cardgen.mjs)");
 {
   const G = await import("../cardgen.mjs"), of = c => G.cardSystem({ name: "HB", traits: ["power"], targets: "You", frequency: "at-will", ...c }).versions.map(v => `${v.ap} AP${P.priceTail(v, { surge: true })}`).join("; ");

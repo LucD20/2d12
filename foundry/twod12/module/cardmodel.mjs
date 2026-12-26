@@ -159,7 +159,8 @@ export function cardModel(item, { actor = null, weapon = null, fists = false } =
     const baseV = face ? versions.find(o => o !== v && Number(o.ap) === Number(v.base)) : null;
     const added = baseV ? Object.fromEntries([1, 2, 3].map(n => [n, addedPart(rawCell(it, baseV, n), rawCell(it, v, n))]).filter(([, a]) => a)) : {};
     return {
-      ap: v.ap, cost: costOf(v), mode: v.mode ?? "", heading: v.mode ? (MODE_NAME[v.mode] ?? v.mode) : costOf(v),
+      ap: v.ap, cost: costOf(v), mode: v.mode ?? "", heading: v.mode ? `${MODE_NAME[v.mode] ?? v.mode}${priceTail(v, { surge: true })}` : costOf(v),   // v0.1.16: a Mode says what it spends too
+     
       own: { traits: v.modeTraits ?? [], distance: v.modeDistance ? distanceShort(({ weapon: "Weapon", reach: "Reach", self: "Self" })[v.modeDistance] ?? v.modeDistance) : "",   /* pack TALENTS-PT: a mode's "weapon" / "reach" key as the book writes it */ target: v.modeTargets ?? "" },
       roll: v.modeVs ? L("Save", TWOD12.attributes[v.modeVs] ?? v.modeVs, "esc") : split && !v.noTiers ? splitRoll(v) : null, lines: face ?? lines, source: v,
       ...(face ? { resolved: lines, adds: v.adds, base: Number(v.base) || 0, added } : {})

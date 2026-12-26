@@ -35,6 +35,11 @@ ok   two of one AP
 ok   two of one AP, each a Mode
 --- the sheet's row: a drop, the steps, the x
 ok   dropped: 1 Fury; + + : 3; 1 Surge; x: the Effect gone
+--- a Version's Mode (v0.1.16): its name on the sheet, its price on the card, the issue where it is missing
+ok   two Versions of one AP, or a named one: the field; 1 and 2 AP, or Split: none
+ok   two of one AP: the sheet says it, under the Version
+ok   a Mode and a Version without one: it can't be chosen
+ok   the card's headings say what a Mode spends
 --- a card's price (tools/cardgen.mjs)
 ok   the card's cost, with a Surge, without one, and one Version's own
-VERDICT auto-pass (31 ok, 0 failed, 0 for Lucas's eyes)
+VERDICT auto-pass (35 ok, 0 failed, 0 for Lucas's eyes)

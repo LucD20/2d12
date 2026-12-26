@@ -2181,6 +2181,8 @@ export function itemIssueList(sys, ctx = {}) {
   if (sys?.heldEffects && !HELD_EFFECTS[sys.heldEffects]) add("heldEffects", [`"heldEffects": "${sys.heldEffects}" isn't a value here`]);
   // v0.1.15: a Version's price in an Effect (price.mjs); two Versions of one AP can't be told apart without a Mode
   (Array.isArray(sys?.versions) ? sys.versions : []).forEach((v, i, all) => {
+    // v0.1.16: with one Mode named, the Modes are what is offered (split.mjs artModes): a Version without one can't be chosen
+    if (!v?.mode && all.some(o => o?.mode && !["weapon", "power"].includes(o.mode))) return add(`version:${i}`, ['another Version has a Mode and this one has none: it can\'t be chosen. Give it a "mode" (its name)']);
     const s = v?.spends ?? {}, named = !!(String(s.name ?? "").trim() || String(s.uuid ?? "").trim()), n = Number(s.amount) || 0;
     if (n > 0 && !named) add(`version:${i}`, ['"spends" has an amount and no Effect']);
     if (named && !(n > 0)) add(`version:${i}`, ['"spends" names an Effect and no amount: it costs nothing']);
