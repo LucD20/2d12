@@ -135,6 +135,25 @@ console.log("--- what they do in play");
   const card = K.messages.slice(n).find(m => /cc-dmg/.test(m.content ?? "")), comp = card?.flags.twod12.ccDmg.groups[0].comps[0];
   check("R2 at the end of the orc's turn, 4d6 Fire, once", said(n, /cc-dmg/) === 1 && comp.sub === "Fi" && /4d6/.test(comp.formula), comp ?? K.messages.slice(n).map(m => String(m.content).slice(0, 200)));
 }
+{ // the other half of a title (Reviewer B): R3's AP, R9's size and Maul, R14's way out, R15's one at a time and its owner's fall, R18's "next", R22's ground, R29's Critical
+  const [orc, , c] = await scene("Orc Warrior", "Kaela (level 1)"), cb = c.combatants.find(x => x.actor === orc); H.own(orc, "feature", "HB Shell 2", sysOf(3)); const well = C.apMax(cb); await K.hurt(orc, "bloodied");
+  check("R3 Bloodied: 1 more AP", C.apMax(cb) === well + 1, [well, C.apMax(cb)]);
+  const [th, foe] = await scene("Thaugrim (level 1)", "Orc Warrior"), size = () => RQ.sizeRankAgainst(th, foe, ["strike"]), was = size(), bear = fx(9, "HB Bear Form 2"), maul = () => th.items.some(i => i.type === "action" && /Maul/.test(i.name)); await H.put(th, bear, th); th.prepare();
+  const inForm = [size(), maul()]; await H.put(th, bear, th); th.prepare();
+  check("R9 one Size Rank bigger, with the Maul; both leave with the form", inForm[0] === was + 1 && inForm[1] && size() === was && !maul(), [was, inForm, size(), maul()]);
+  const [me, ally, o2, gob] = await scene("Kaela (level 1)", "Durgan (level 1)", "Orc Warrior", "Goblin Sneak"), hex = fx(15, "HB Hex 2"), has = a => /HB Hex 2/.test(names(a));
+  await H.put(o2, fx(14, "HB Taunt 2"), me); const way = (await K.mod("fearline")).fearSources(o2.token.object ?? o2.token);
+  check("R14 moving away from the taunter is Difficult Terrain", way.some(x => x.how === "difficult" && x.dir === "away"), way.map(x => [x.how, x.dir]));
+  await H.put(o2, hex, me); await H.put(gob, hex, me); const one = [has(o2), has(gob)]; await H.put(o2, hex, ally);
+  check("R15 its owner's second mark ends the first; another owner's stays beside it", !one[0] && one[1] && has(o2) && has(gob), [one, names(o2), names(gob)]);
+  await (await K.mod("conditions")).endHeldBy(me, "down"); await pause(20);
+  check("R15 its owner goes Down: its mark ends, the other owner's stays", !has(gob) && has(o2), [names(o2), names(gob)]);
+  await H.put(gob, fx(18, "HB Opening 2"), me); const next = () => E.modifierList(ally, new Set(["strike", "__action"]), [gob]).filter(m => /^HB Opening 2/.test(m.name)), m = next()[0]; if (m?.spend) await AT.markSpent(gob, [m.spend]);
+  check("R18 the next Strike only: once used, none", !!m?.spend && !next().length, [m, next()]);
+  H.own(me, "folk", "HB Mole 2", sysOf(22)); check("R22 only on its own ground", SN.actorOtherSenses(me).find(x => /Tremorsense/.test(x.name))?.needs === "ground", SN.actorOtherSenses(me));
+  const blade = H.own(ally, "weapon", "HB Frost Blade 2", { ...structuredClone(K.item("Dirk", "weapons").system), ...sysOf(29), wielded: true }), gives = crit => BO.collectBonuses(ally, new Set(["strike", `__weapon:${blade.id}`]), 3, { target: gob, mod: 3, crit }).filter(x => /^HB Frost Blade 2/.test(x.effect)).map(x => x.fxUuid || x.dmg).join();
+  check("R29 a Critical Hinders; a Tier 3 that is none doesn't", /hindered/.test(gives(true)) && !/hindered/.test(gives(false)), [gives(true), gives(false)]);
+}
 const left = LIST.filter(r => !ran.has(r.n)).map(r => `R${r.n}`);
 check("every recipe was run", !left.length, left);
 done();

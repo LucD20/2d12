@@ -61,5 +61,13 @@ ok   R23 Guard 5 + its caster's Power
 ok   R27 a Trail that burns others, not its user
 ok   R28 allies and its caster heal, enemies don't; enemies see it Obscured
 ok   R2 at the end of the orc's turn, 4d6 Fire, once
+ok   R3 Bloodied: 1 more AP
+ok   R9 one Size Rank bigger, with the Maul; both leave with the form
+ok   R14 moving away from the taunter is Difficult Terrain
+ok   R15 its owner's second mark ends the first; another owner's stays beside it
+ok   R15 its owner goes Down: its mark ends, the other owner's stays
+ok   R18 the next Strike only: once used, none
+ok   R22 only on its own ground
+ok   R29 a Critical Hinders; a Tier 3 that is none doesn't
 ok   every recipe was run
-VERDICT auto-pass (62 ok, 0 failed, 0 for Lucas's eyes)
+VERDICT auto-pass (70 ok, 0 failed, 0 for Lucas's eyes)
