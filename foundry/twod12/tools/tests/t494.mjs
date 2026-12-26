@@ -26,7 +26,7 @@ for (const d of items) {
   const x = F.sparseSystem(s), part = o => JSON.stringify([o.rules, o.ends, o.ifAppliedAgain]).length;
   before += part(s); after += part(x);
 }
-console.log("rules checked:", rules > 100, "| items:", items.length > 300, "| items whose rules have no id (they keep none):", [...noId].sort().join(", "));
+console.log("rules checked:", rules > 100, "| items:", items.length > 300, "| items whose rules have no id (v0.1.FX, H9: every type gets them):", [...noId].sort().join(", ") || "none");
 check("every rule reads back the same", !notBack.length, notBack);
 check("every stored rule is already sparse", !notSparse.length, notSparse);
 check("every Ends reads back the same", !endsBad.length, endsBad);

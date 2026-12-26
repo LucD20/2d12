@@ -421,7 +421,7 @@ function whatHtml(rules, m, ctx, host) {
  *   adv { isCondition, hasValue, valueOptional, maxValue, appliedToUser, keepsAfterEncounter }, where ("onCreature" | "onMap"), zone, lightAnims, valuedHost }
  */
 export function fxTabHtml(m) {
-  const host = m.host || "effect", rules = (m.rules ?? []).map(R.normRule), ends = R.normEnds(m.ends), again = R.normIfAppliedAgain(m.ifAppliedAgain);
+  const host = m.host || "effect", rules = R.normRules(m.rules), ends = R.normEnds(m.ends), again = R.normIfAppliedAgain(m.ifAppliedAgain);
   const ctx = { originName: m.originName || (m.applied ? "" : "its origin"), names: { ...(m.names ?? {}), ...Object.fromEntries(Object.entries(m.items ?? {}).map(([k, v]) => [k, v.name])) }, host };
   const onMap = host === "effect" && m.where === "onMap";   // v0.0.327 (PACK ZONE)
   const built = onMap ? `${R.plainText(R.zoneSentence(m.zone, { ...ctx, action: m.zoneAction }))} ${R.zoneEndsSentence(ends, ctx)}`
@@ -512,7 +512,7 @@ export function wireFxTab(sheet, root) {
   const sys = () => sheet.item.system;
   const plain = v => foundry.utils.deepClone(typeof v?.toObject === "function" ? v.toObject() : v);
   const work = () => ({
-    rules: (plain(sys().rules) ?? []).map(R.normRule),
+    rules: R.normRules(plain(sys().rules)),
     ends: R.normEnds(plain(sys().ends ?? {})),
     zone: R.normZone(plain(sys().zone ?? {})),
     ifAppliedAgain: R.normIfAppliedAgain(plain(sys().ifAppliedAgain ?? {})),

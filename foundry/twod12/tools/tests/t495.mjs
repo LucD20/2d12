@@ -33,5 +33,5 @@ for (const r of raw) console.log("  ", r);
 const stale = Object.keys(ALLOW).filter(k => !used.has(k));
 console.log("allowed reads:", Object.keys(ALLOW).length, "| each still in the code:", !stale.length, stale.join("; "));
 const pq = fs.readFileSync(`${ROOT}module/passives.mjs`, "utf8");
-console.log("passives.mjs normalizes what it extracts:", /s\.rules\.map\(r => normRule\(/.test(pq));
+console.log("passives.mjs normalizes what it extracts:", /normRules\(rulesRaw\)\.map\(/.test(pq));
 if (raw.length || stale.length) throw new Error("t495: a raw read of an item's rules");

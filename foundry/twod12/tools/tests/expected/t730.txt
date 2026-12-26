@@ -1,0 +1,11 @@
+--- 1. the same id at every read
+ok   an item's rules, read twice
+     its ids: p1, p3, p3x, mine
+ok   no two are the same
+ok   an applied Effect's too
+--- 2. on the sheet: the row drawn is the row a click opens
+ok   armor: opened, with its Delete
+ok   feature: opened, with its Delete
+--- 3. the shipped items
+ok   every rule in the packs has an id (more than 200 read)
+all ok

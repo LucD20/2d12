@@ -536,6 +536,18 @@ export function normRule(r) {
   if (Array.isArray(x.when) && !x.when.length) delete x.when;
   return x;
 }
+/**
+ * v0.1.FX (H9): a stored list as the readers see it, each rule with an id. One written without (a macro, an imported card) is named by its place:
+ * a new id at every read, and the sheet never found the rule it had just drawn.
+ */
+export function normRules(list) {
+  const raw = (Array.isArray(list) ? list : []).map(r => (typeof r?.toObject === "function" ? r.toObject() : r)), taken = new Set(raw.map(r => String(r?.id || "")));
+  return raw.map((r, i) => {
+    let id = String(r?.id || "");
+    if (!id) { id = `p${i + 1}`; while (taken.has(id)) id += "x"; taken.add(id); }
+    return normRule({ ...(isObj(r) ? r : {}), id });
+  });
+}
 /** A new rule of a type, with its head (the editor's "+ Add"). */
 export const defaultRule = (ruleType, o = {}) => normRule({ id: newRuleId(), ruleType, ...(TYPE_DEFAULTS[ruleType]?.() ?? {}), ...o });
 const TYPE_DEFAULTS = {

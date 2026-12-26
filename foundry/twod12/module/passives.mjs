@@ -1,7 +1,7 @@
 // Passives (Pack 2, v0.0.606): all passive Item hosts (Feature, Talent, Action, Weapon, Armor, Gear, Folk)
 // expose their canonical `rules[]` directly with automatic host gating (wielded / worn / carried / owned) and WeakMap caching.
 // Each rule's `when` (its Escalation term too) is tested per rule by `rulequery.mjs`.
-import { normRule } from "./fxrules.mjs";
+import { normRule, normRules } from "./fxrules.mjs";
 import { TWOD12 } from "./config.mjs";
 /** A rule's Escalation term: the N of "their Escalation is at least N", or 0. */
 export const rungOf = r => Math.max(0, ...(r?.when ?? []).map(t => (Array.isArray(t?.atLeast) && t.atLeast[0] === "self:escalation" ? Number(t.atLeast[1]) || 0 : 0)));
@@ -19,11 +19,6 @@ function escRungOf(it) {
 }
 
 const itemCache = new WeakMap();
-function extractRules(it) {
-  const s = it?.system ?? {};
-  return Array.isArray(s.rules) ? s.rules.map(r => normRule(typeof r?.toObject === "function" ? r.toObject() : r)) : [];
-}
-
 function itemSources(it) {
   const s = it.system ?? {};
   const rulesRaw = s.rules ?? null;
@@ -34,7 +29,7 @@ function itemSources(it) {
   // v0.0.750 (the Effect redesign, stage 5): an Escalation Passive's rung is a term of each rule's `when` ("while their Escalation is at least N"),
   // its own higher term kept; one passive per item (the old per-rung layer is gone)
   const rung = escRungOf(it);
-  const rules = extractRules(it).map(r => (rung > rungOf(r) ? { ...r, when: [...(r.when ?? []).filter(t => t?.atLeast?.[0] !== "self:escalation"), { atLeast: ["self:escalation", rung] }] } : r));
+  const rules = normRules(rulesRaw).map(r => (rung > rungOf(r) ? { ...r, when: [...(r.when ?? []).filter(t => t?.atLeast?.[0] !== "self:escalation"), { atLeast: ["self:escalation", rung] }] } : r));
   const flags = { passive: true, rules, description, hover };
   const out = rules.length ? [{
     id: `passive-${it.id}`,
