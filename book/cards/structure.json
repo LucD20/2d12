@@ -1968,7 +1968,7 @@
   "flavor": "You fix them with a look and a promise, and their guard slips.",
   "distance": "5 sq.",
   "area": null,
-  "target": "One creature that can see or hear you",
+  "target": "One creature",
   "traits": [
    "appeal"
   ],
@@ -1992,7 +1992,7 @@
    },
    {
     "label": "Special",
-    "text": "After you use Demoralize on a creature, whatever the Tier, you can't use it on that creature again this encounter."
+    "text": "Before you roll, choose how you do it: with a look or a gesture, this Action gains [[Visual]]; with your voice or another noise, it gains [[Auditory]]. After you use Demoralize on a creature, whatever the Tier, you can't use it on that creature again this encounter."
    }
   ],
   "blocks": [],
@@ -2644,8 +2644,9 @@
   "area": null,
   "target": "One creature",
   "traits": [
+   "mind",
    "focus",
-   "mind"
+   "visual"
   ],
   "cost": "1 AP",
   "body": [
@@ -3777,8 +3778,9 @@
   "flavor": "You call out its mother, its master and its aim, just as it swings.",
   "distance": "5 sq.",
   "area": null,
-  "target": "One enemy that can hear you",
+  "target": "One enemy",
   "traits": [
+   "auditory",
    "scoundrel"
   ],
   "cost": "2R",
@@ -4083,6 +4085,7 @@
    "power",
    "ranged",
    "strike",
+   "auditory",
    "fear"
   ],
   "cost": "1 AP",
@@ -4232,7 +4235,8 @@
   "traits": [
    "power",
    "ranged",
-   "strike"
+   "strike",
+   "auditory"
   ],
   "cost": "1 AP",
   "body": [
@@ -5038,10 +5042,11 @@
   "flavor": "You find the sore spot (a debt, a dead brother, a bad knee) and lean on it.",
   "distance": "5 sq.",
   "area": null,
-  "target": "One creature that can hear you",
+  "target": "One creature",
   "traits": [
    "power",
    "strike",
+   "auditory",
    "scoundrel"
   ],
   "cost": "1 AP",
@@ -5443,11 +5448,15 @@
    },
    {
     "label": "Tier 2",
-    "text": "One ally within 10 squares who can see or hear you perceives the target 1 step better: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what its own senses give. Never better than you perceive it."
+    "text": "One ally within 10 squares perceives the target 1 step better: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what its own senses give. Never better than you perceive it."
    },
    {
     "label": "Tier 3",
-    "text": "Every ally within 10 squares who can see or hear you perceives the target 1 step better: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what its own senses give. Never better than you perceive it."
+    "text": "Every ally within 10 squares perceives the target 1 step better: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what its own senses give. Never better than you perceive it."
+   },
+   {
+    "label": "Special",
+    "text": "Before you roll, choose how you do it: with a gesture, this Action gains [[Visual]]; with a shout or another noise, it gains [[Auditory]]. The trait counts for your allies, not for the target: an ally who can't see you ([Visual]) or can't hear you ([Auditory]) doesn't benefit. An ally who hears you needs no Line of Effect to you. You can point out a Blinded or Deafened enemy."
    }
   ],
   "blocks": [],
@@ -6211,6 +6220,7 @@
    "power",
    "ranged",
    "strike",
+   "auditory",
    "fear"
   ],
   "cost": "1 AP",
@@ -6318,11 +6328,12 @@
   "flavor": "You call the opening, and a friend takes it.",
   "distance": "5 sq.",
   "area": null,
-  "target": "One ally that can hear you",
+  "target": "One ally",
   "traits": [
    "appeal",
-   "focus",
-   "mind"
+   "mind",
+   "auditory",
+   "focus"
   ],
   "cost": "1 or 2 AP",
   "body": [],
@@ -8364,7 +8375,8 @@
   "traits": [
    "power",
    "ranged",
-   "strike"
+   "strike",
+   "auditory"
   ],
   "cost": "1 AP",
   "body": [

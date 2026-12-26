@@ -73,7 +73,7 @@ const tierDmg = (val, pool, sub) => (val === "0" || (!pool && !sub) ? val : `${v
 export function convertEffects(text) {
   let s = String(text ?? "");
   // v0.0.412 (the Structure's links, pack F3): a book link on a word the converter makes a button is that word ("[[Bleed]] 1 (Bo/In)" is Bleed's button)
-  s = s.replace(/@Book\[(Bleed|Lingering|Pressed|Reposition|Slid|Pushed|Pulled|Grabbed|Hindered|Immobilized|Prone|Daunted|Provoked|Dazed|Staggered|Blinded|Riled|Winded|Vulnerable|Quickened)\]\{\1\}/g, "$1");
+  s = s.replace(/@Book\[(Bleed|Lingering|Pressed|Reposition|Slid|Pushed|Pulled|Grabbed|Hindered|Immobilized|Prone|Daunted|Provoked|Dazed|Staggered|Blinded|Deafened|Riled|Winded|Vulnerable|Quickened)\]\{\1\}/g, "$1");
   s = s.replace(/\b(uses?)\s+up\s+to\s+(\d+)\s+Rally\s+Points?\b/gi, "$1 up to @Rally[$2|upto:yes]");
   // v0.0.250 (cards 3, Lay On Hands): "use 1 Rally Point, healing 1d6 + your Power Modifier more" -> the chip rolls the extra too (Pow: the card's creature's Power Modifier)
   const POW = "(?:your\\s+)?Power\\s+Modifier";
@@ -162,7 +162,7 @@ export function convertEffects(text) {
     // v0.0.336 (Lucas, Marksman's Shot: "Blinded (EoT) fully as a button, as Vulnerable does"): a duration in parentheses is part of the button
     // v0.0.409 (pack F2, Glare): Half-Blinded (a condition of its own, Chapter 8), before Blinded
     s = s.replace(new RegExp(`(?:@Book\\[Half-Blinded\\]\\{Half-Blinded\\}|\\{\\{link:Half-Blinded\\|Half-Blinded\\}\\}|\\bHalf-Blinded)${DUR}${END}`, "g"), (m, n, p) => `@Condition[half-blinded${durOf(n, p)}]{Half-Blinded${p ? ` (${p})` : ""}}`);
-    s = s.replace(new RegExp(`${NOT}(?<!Half-)\\b(Blinded|Grabbed)${DUR}${END}`, "g"), (m, c, n, p) => { const lab = p ? m.match(/^\w+\s*\([^)]*\)/)[0] : c; return `@Condition[${c.toLowerCase()}${durOf(n, p)}]{${lab}}${m.slice(lab.length)}`; });
+    s = s.replace(new RegExp(`${NOT}(?<!Half-)\\b(Blinded|Deafened|Grabbed)${DUR}${END}`, "g"), (m, c, n, p) => { const lab = p ? m.match(/^\w+\s*\([^)]*\)/)[0] : c; return `@Condition[${c.toLowerCase()}${durOf(n, p)}]{${lab}}${m.slice(lab.length)}`; });
     // core rework batch 3 (Rouse): "Quickened 1 on its next turn" applies Quickened 1 (EoT) to the ally
     s = s.replace(new RegExp(`${NOT}\\bQuickened\\s+(\\d+)\\s+on\\s+its\\s+next\\s+turn${END}`, "g"), (m, v) => `@Condition[quickened|value:${v}|eot]{Quickened ${v}} on its next turn`);
     // v0.0.412: Pressed N (Thwart Cut) is a valued condition button too; core rework batch 3: Quickened N

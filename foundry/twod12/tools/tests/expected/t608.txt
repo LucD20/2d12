@@ -1,5 +1,5 @@
-icons/cards: 85 | the files are the art's: false | every material is known: true
-icons/conditions/painted: 32 | the files are the art's: true | every material is known: true
+icons/cards: 85 | the files are the art's: true | every material is known: true
+icons/conditions/painted: 33 | the files are the art's: true | every material is known: true
 the painted conditions cover the line set: true
 a sheet's condition: systems/twod12/icons/conditions/painted/prone.svg | systems/twod12/icons/conditions/painted/prone.svg | twice: true | another picture: icons/svg/aura.svg | none: ""
 a pill keeps the line: true | the token set untouched: systems/twod12/icons/conditions/prone.svg

@@ -8,7 +8,7 @@ import os, re
 import cards as CARDS
 
 CHAPTER = re.compile(r'^\d\d-.*\.md$')
-CALLOUTS = {'example', 'tbd', 'note', 'tip'}
+CALLOUTS = {'example', 'tbd', 'note', 'gm', 'tip'}
 norm = lambda s: re.sub(r'[^a-z0-9]', '', re.sub(r'<[^>]+>', '', s).lower())
 plain = lambda s: re.sub(r'\[\[(?:[^\]|]*\|)?([^\]]*)\]\]', r'\1', re.sub(r'\\\|', '|', s)).replace('**', '').replace('*', '').strip()
 

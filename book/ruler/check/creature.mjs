@@ -74,7 +74,7 @@ const PC = AT.pc.map(t => Object.fromEntries(Object.entries(t).map(([k, v]) => [
 const f = said[FREE], less = k => t => t.ap[4] - t.ap[4 - k], than = k => t => t.ap[4] - t[k];
 const held = t => (t.move ? (t.ap[4] - f.free[0] * t.ap[3] - f.free[1] * t.ap[2] - f.free[2] * t.ap[1] - f.free[3] * t.ap[0]) / (1 - f.never) : 0);
 const TAKEN = { vulnerable: "boon", grabbed: "boon", prone: "boon", "half-blinded": "boon", blinded: "favored", imperiled: "boons3" };
-const LOST = { dazed: less(1), pressed: than("bane"), daunted: than("bane"), provoked: than("bane"), exhausted: than("bane"), blinded: than("doomed"), "half-blinded": than("bane"), imperiled: than("doomed"), vulnerable: () => 0, immobilized: held, grabbed: held, prone: t => (t.move ? less(1)(t) : Math.min(less(1)(t), than("bane")(t))), "staggered (round)": than("noRound") };
+const LOST = { dazed: less(1), pressed: than("bane"), daunted: than("bane"), provoked: than("bane"), exhausted: than("bane"), blinded: than("doomed"), deafened: than("bane"), "half-blinded": than("bane"), imperiled: than("doomed"), vulnerable: () => 0, immobilized: held, grabbed: held, prone: t => (t.move ? less(1)(t) : Math.min(less(1)(t), than("bane")(t))), "staggered (round)": than("noRound") };
 const acts = 50 / (4 * PC[0].ap[4]) / 2;
 is("how often a creature under fire acts", actsShare(side), acts);
 {   // a sure 1 a Strike: 3 a turn, 12 a round, so Health 50 lasts 50 / 12 rounds and only half a turn of them is lost
@@ -92,7 +92,7 @@ FIGHTS.forEach((fight, w) => {
   const alive = [1.5, 2, 2.5][w], E = alive * NPC[1].ap[4] / (4 * PC[0].ap[4]);
   if (fight.standards !== w + 2) miss(`${fight.name}: ${fight.standards} Standards`); is(`${fight.name}: the exchange`, exchange(side, fight), E);
   const price = (key, x, pcLost, npcLost, taken) => {
-    const r = worthOf(side, key, { ...x, fight }), long = key === "exhausted" ? w + 1 : 1, sure = key === "exhausted" ? 4 : 0, p = PC.map(t => pcLost(t) * E * long), c = NPC.map(t => npcLost(t) / E * long), gain = k => (taken ? k[0][taken] - k[0].ap[4] : 0), least = l => (key === "provoked" ? 0 : Math.min(...l));
+    const r = worthOf(side, key, { ...x, fight }), long = key === "exhausted" ? w + 1 : 1, sure = key === "exhausted" ? 4 : 0, p = PC.map(t => pcLost(t) * E * long), c = NPC.map(t => npcLost(t) / E * long), gain = k => (taken ? k[0][taken] - k[0].ap[4] : 0), least = l => (["provoked", "deafened"].includes(key) ? 0 : Math.min(...l));
     is(`${fight.name}: ${key} ${x.n ?? 1} on a PC, least`, r.pc.low, least(p) + gain(NPC) * alive / 4 + sure); is(`${fight.name}: ${key} ${x.n ?? 1} on a PC, most`, r.pc.high, Math.max(...p) + gain(NPC) * alive + sure);
     is(`${fight.name}: ${key} ${x.n ?? 1} on a creature, least`, r.npc.low, least(c) * acts + gain(PC) + sure); is(`${fight.name}: ${key} ${x.n ?? 1} on a creature, most`, r.npc.high, Math.max(...c) + gain(PC) * 4 + sure);
   };

@@ -16,7 +16,7 @@ its sentence: (no sentence fn)
 ""           -> label "Reactions" | blocksActions true when ["action:reaction"] | chosen false
 "nonsense"   -> label "[nonsense]" | blocksActions true when ["action:trait:nonsense"] | chosen false
 a rule list with no chosen limit is left as it is: ""
-the strip offers: Reactions, Round, Encounter, [Appeal] ... ( 61 in all; no __ traits: true )
+the strip offers: Reactions, Round, Encounter, [Appeal] ... ( 63 in all; no __ traits: true )
 --- the strip (v0.0.992): what is asked first, what it does, and the answer
 asked first: Daunted origin, Provoked origin, Dazed value, Grabbed origin | Staggered again: x
    Vulnerable 2 (EoT): Rolls against them: 2 Boons.

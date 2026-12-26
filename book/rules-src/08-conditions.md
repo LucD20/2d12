@@ -5,7 +5,7 @@ Unless a card says otherwise, the same condition doesn't stack: if a creature ga
 
 ### Blinded
 
-Your Sight perceives nothing, and no Sight Sense helps: you perceive creatures only with your other senses (see [[Senses]]). Every square is [[Difficult Terrain]] for you. **Your Rolls are Doomed**, except your Saves and the Rolls of [[Unsighted]] Actions. The Saves against your [Save] Actions are Favored (see [[Save Actions]]). A skill Check that needs no sight, such as listening at a door, isn't Doomed: the GM says which.
+Your Sight perceives nothing, and no Sight Sense helps: you perceive creatures only with your other senses (see [[Senses]]). Every square is [[Difficult Terrain]] for you. **Your Rolls are Doomed**, except your Saves and the Rolls of [[Unsighted]] Actions. The Saves against your [Save] Actions are Favored (see [[Save Actions]]). [[Visual]] Actions can't target or affect you. A skill Check that needs no sight, such as listening at a door, isn't Doomed: the GM says which.
 
 ### Daunted
 
@@ -15,6 +15,9 @@ Daunted is always **of** a source: a creature or an object. While you perceive t
 
 Dazed always has a value, such as **Dazed 1**. When you become Dazed, you lose that many AP right away: on your turn, from that turn's AP; on another creature's turn, from the AP you regained for your next turn. If you have fewer AP than the value, you lose the AP you have, and the rest is taken from the AP you regain at the end of your turn; then Dazed ends. Dazed is the condition that takes AP now; [[Slowed]] takes them the next time you regain AP.
 
+### Deafened
+
+Your Hearing perceives nothing. A creature you can't see is Unsensed to you, unless another of your senses perceives it (see [[Senses]]). You are immune to [[Auditory]] Actions: they can't target or affect you. Your [[Incanted]] Actions take **1 Bane**. Every spell is Incanted unless [[Subtle]] removes it.
 
 ### Empowered
 

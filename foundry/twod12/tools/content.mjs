@@ -142,6 +142,11 @@ cond("Pressed", CI("pressed"), "<p>Pressed always has a value, such as Pressed 1
   { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1, named: "pressure", timesValue: true }, when: ["action:trait:strike"] }
 ], { hasValue: true });
 cond("Half-Blinded", CI("half-blinded"), "<p>Your Sight perceives no creature better than Obscured: a creature that would be Clear to you is Obscured (see Senses). Your other senses aren't affected.</p>", [{ ruleType: "senses", sight: "obscured" }]);
+// v0.1.4 (Lucas, 2026-12-26; book, Chapter 8): the Bane is a rule; that it hears nothing and that [Auditory] can't reach it wait for his yes
+// (foundry-backlog.md, VISUAL, AUDITORY, DEAFENED): until then the GM reads them here
+cond("Deafened", CI("deafened"), "<p>Your Hearing perceives nothing. A creature you can't see is Unsensed to you, unless another of your senses perceives it (see Senses). You are immune to [Auditory] Actions: they can't target or affect you. Your [Incanted] Actions take 1 Bane. Every spell is Incanted unless Subtle removes it.</p>", [
+  { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: ["action:trait:incanted"] }
+], { hoverText: "Hears nothing, [Auditory] Actions can't target or affect it, and its [Incanted] Actions take 1 Bane." });
 cond("Provoked", CI("provoked"), "<p>Provoked always has a value and is always <b>by</b> a creature, such as Provoked 2 by the goblin. Your Actions against any creature other than it take that many Banes. An Action whose targets include that creature takes no Bane from Provoked, whatever its other targets.</p>", [
   { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1, timesValue: true }, when: [{ not: "action:targets:origin" }] }
 ], { ends: { originBecomes: ["down"] }, hoverText: "Banes equal to its value on your Actions against anyone but the creature that provoked you.", hasValue: true, userIsOrigin: true });   // the Scoundrel's Foundry pass (Chapter 8): was Taunted (1 Bane)
@@ -160,7 +165,7 @@ cond("Grabbed", CI("grabbed"), "<p>A creature within its Reach holds you (the on
   { ruleType: "grants", effect: { uuid: uuidOf("conditions", "Vulnerable"), name: "Vulnerable" }, effectValue: { how: "raiseTo", amount: 1 } },
   { ruleType: "coreBehavior", behavior: "heldInReach" }
 ], { ends: { originBecomes: ["down"] }, userIsOrigin: true });
-cond("Blinded", CI("blinded"), "<p>You can't see: for your Sight, everything is Darkness. Every square is Difficult Terrain for you. Creatures you only hear are Hidden to you, and you can't target a creature you don't perceive. Your Rolls are Doomed, except your Saves and the Rolls of [Unsighted] Actions; a skill Check that needs no sight isn't, at the GM's call. The Saves against your [Save] Actions are Favored. Actions with the Area trait still affect the creatures in their area.</p>", [
+cond("Blinded", CI("blinded"), "<p>You can't see: for your Sight, everything is Darkness. Every square is Difficult Terrain for you. Creatures you only hear are Hidden to you, and you can't target a creature you don't perceive. Your Rolls are Doomed, except your Saves and the Rolls of [Unsighted] Actions; a skill Check that needs no sight isn't, at the GM's call. The Saves against your [Save] Actions are Favored. Actions with the Area trait still affect the creatures in their area. [Visual] Actions can't target or affect you.</p>", [
   { ruleType: "senses", sight: "cantSee" },
   { ruleType: "limits", allTerrainDifficult: true },
   // v0.0.815 (the book, Chapters 7 and 8): every Roll Doomed but Saves and [Unsighted] Actions

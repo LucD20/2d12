@@ -152,6 +152,33 @@
      "do": "Make a world item, an Effect named Home Burn, and open its Effects tab. Add a rule: their Rolls deal 1d6 + @origin.powr more Fire damage. Correct it to @origin.pow, press Try it, and pick **Kaela (level 1)**'s Fire Bolt. Make a Feature with a rule that gives Guard 3.",
      "expect": "Under the rule, a line says it can't be read, and names powr. The line is gone. Try it says the rule applies. Under the rule: Guard comes from an Effect, and to put the rule on an Effect the Feature gives.",
      "rev": 1
+    },
+    {
+     "id": "fx11-worn-clock",
+     "v": "v0.1.5",
+     "title": "Worn gear, and rounds by the clock",
+     "setup": "No combat running. Make a world item, a piece of gear named Home Boots, and drop it on **Tobin (level 1)**. Open the one on his sheet.",
+     "steps": [
+      {
+       "do": "Set \"Gives its rules while\" to Worn. On its Effects tab add a rule: Speed, 1, an increase.",
+       "expect": "The Inventory's Gear line has a button that says Carried. His Speed hasn't changed."
+      },
+      {
+       "do": "Press the button and choose Wear it.",
+       "expect": "It says Worn, and his Speed is 1 higher."
+      },
+      {
+       "do": "Change it to Held and hold it, then look at the hands in his Inventory.",
+       "expect": "The rule still counts. The hand tiles don't show the boots (a known gap)."
+      },
+      {
+       "do": "Give an **Orc Warrior** Blinded for 2 rounds, then move the game's clock 10 seconds.",
+       "expect": "Its time shows 1 round left. 10 seconds more end it."
+      }
+     ],
+     "do": "No combat running. Make a world item, a piece of gear named Home Boots, and drop it on **Tobin (level 1)**. Open the one on his sheet. Set \"Gives its rules while\" to Worn. On its Effects tab add a rule: Speed, 1, an increase. Press the button and choose Wear it. Change it to Held and hold it, then look at the hands in his Inventory. Give an **Orc Warrior** Blinded for 2 rounds, then move the game's clock 10 seconds.",
+     "expect": "The Inventory's Gear line has a button that says Carried. His Speed hasn't changed. It says Worn, and his Speed is 1 higher. The rule still counts. The hand tiles don't show the boots (a known gap). Its time shows 1 round left. 10 seconds more end it.",
+     "rev": 1
     }
    ],
    "setup": "A new world of this version, Look on Modern, Dark. On the map: **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, **Tobin (level 1)**, **Ragde (level 1)**, an **Orc Warrior** and an **Ogre Chieftain**."
@@ -836,6 +863,24 @@
   {
    "name": "Watch: Kaela",
    "items": [
+    {
+     "id": "n1004-deafened-look",
+     "v": "v0.1.4",
+     "title": "Deafened's ear, and its Bane in the roll window",
+     "steps": [
+      {
+       "do": "Give **Kaela (level 1)** Deafened from the condition window.",
+       "expect": "A crossed-out ear on her token and her sheet, easy to tell from Blinded's eye."
+      },
+      {
+       "do": "Use Fire Bolt.",
+       "expect": "Deafened's 1 Bane has its own line; a Basic Attack has none."
+      }
+     ],
+     "do": "Give **Kaela (level 1)** Deafened from the condition window. Use Fire Bolt.",
+     "expect": "A crossed-out ear on her token and her sheet, easy to tell from Blinded's eye. Deafened's 1 Bane has its own line; a Basic Attack has none.",
+     "rev": 1
+    },
     {
      "id": "n931-area-air",
      "v": "v0.0.931",

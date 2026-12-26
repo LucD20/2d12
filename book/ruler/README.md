@@ -39,7 +39,7 @@ The new Ruler, built pack by pack. Whole distributions, never averages.
 - **`node book/ruler/cli.mjs conditions`**: what a Condition is worth in an Easy, a Normal and a Deadly fight (2, 3 and 4 Standards against 4 PCs). The victim's best turn is worked out again with the Condition on it; the difference is the price.
 - **Two currencies, never mixed.** On a PC, a price is Health the party loses. On a creature, it is PC damage you would have to deal instead. In a Normal fight 1 point of PC damage saves about 0.4 Health, so the same Condition is worth more on a creature that gets to act.
 - **Every price is a range**, from the turn it matters least to, to the one it matters most to. The least on a creature counts it acting 25% of the time, because the whole party strikes it.
-- **Not priced:** Hindered, Forced Movement and Evade (they need a map), Winded, Riled, Staggered (Reactions). Half-Blinded, Daunted and the rest say which part of them isn't counted.
+- **Not priced:** Hindered, Forced Movement and Evade (they need a map), Winded, Riled, Staggered (Reactions). The [Auditory] and [Visual] traits count 0. Half-Blinded, Daunted and the rest say which part of them isn't counted.
 - **`exact/drop.mjs`**: how long a creature, a Lingering or an Immobilized lasts.
 - **After any change:** `node book/ruler/check/creature.mjs` (a second).
 

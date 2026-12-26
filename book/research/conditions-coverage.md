@@ -115,6 +115,6 @@ By lever, not by name: the same word means different things in different games (
 1. The limit on which Actions: "Give me examples" (answered in the chat: row 17's 13th Age 2e Hindered, Lancer Jammed, 4e Dominated, 5e Silence). Open.
 2. The Save Action user: "This isnt right is it? Doesnt it apply to the save roll?" **He is right; candidate 2 is withdrawn.** Chapter 1, Save Actions: "Your own Boons don't apply to it, but your own Banes do, turned around": each Bane left gives every target 1 Boon on its Save, and a roll that would be Doomed makes their Saves Favored. So Pressed (on a [Strike] Save Action), Daunted, Taunted and Blinded already reach a creature using Save Actions. This note's row 7 missed the rule.
 3. Sickened's twin: he asked what Sickened does (N Banes on Body and Instinct Saves, and nothing swallowed). Open.
-4. Deafened: "This is a good one." Open, to draft (`rules-backlog.md`, "CONDITIONS").
+4. Deafened: "This is a good one." Written on 2026-12-26 (Chapter 8); a lost voice stays open (`rules-backlog.md`, "CONDITIONS").
 5. A cost on acting: "it kinda overlaps." Left out.
 6. Healing lowered or blocked: "better leave it out." Left out.

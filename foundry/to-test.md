@@ -99,6 +99,17 @@ Expect: The line is gone. Try it says the rule applies.
 Do: Make a Feature with a rule that gives Guard 3.
 Expect: Under the rule: Guard comes from an Effect, and to put the rule on an Effect the Feature gives.
 
+### fx11-worn-clock · v0.1.5 · Worn gear, and rounds by the clock
+Setup: No combat running. Make a world item, a piece of gear named Home Boots, and drop it on **Tobin (level 1)**. Open the one on his sheet.
+Do: Set "Gives its rules while" to Worn. On its Effects tab add a rule: Speed, 1, an increase.
+Expect: The Inventory's Gear line has a button that says Carried. His Speed hasn't changed.
+Do: Press the button and choose Wear it.
+Expect: It says Worn, and his Speed is 1 higher.
+Do: Change it to Held and hold it, then look at the hands in his Inventory.
+Expect: The rule still counts. The hand tiles don't show the boots (a known gap).
+Do: Give an **Orc Warrior** Blinded for 2 rounds, then move the game's clock 10 seconds.
+Expect: Its time shows 1 round left. 10 seconds more end it.
+
 ## Run 2: The HUD in a fight
 Setup: A fight in the Modern look: **Aveline (level 1)**, **Durgan (level 1)**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**. The first tests use this combat; a later test that names other creatures has its own Stage.
 
@@ -370,6 +381,12 @@ Do: When damage meets Guard, click the "=" beside Undo.
 Expect: The Guard line is easy to find in the report.
 
 ## Watch: Kaela
+
+### n1004-deafened-look · v0.1.4 · Deafened's ear, and its Bane in the roll window
+Do: Give **Kaela (level 1)** Deafened from the condition window.
+Expect: A crossed-out ear on her token and her sheet, easy to tell from Blinded's eye.
+Do: Use Fire Bolt.
+Expect: Deafened's 1 Bane has its own line; a Basic Attack has none.
 
 ### n931-area-air · v0.0.931 · A lasting area in the air, and one around a flyer
 Do: With **Kaela (level 1)** place Burning Ground 1 square up.

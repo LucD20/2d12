@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.1.3**. Tests: `node tools/tests/run.mjs` (693 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.1.5**. Tests: `node tools/tests/run.mjs` (694 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -35,7 +35,10 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.1.1; not tried in Foundry)** **Grabbed does what the book says** (Lucas: "create the automation for Grabbed"; `module/held.mjs`): it ends out of the holder's Reach (nothing did that); the holder's Relocate and Shove no longer roll against its own Grab; **Drag** in the Situational tab.
 - [x] **(v0.1.2; not tried in Foundry)** **Drag follows square by square** (Lucas: "Apply it in both"; `followSteps` in `held.mjs`).
 - [ ] **Known gap, Dragging:** with two creatures dragged, the holder chooses the second one's square only at the end (before that it stays while it can); one drag can't cross the square its creature started in (do it in two); a Deadly Hazard is by hand (nothing on the map marks one), and a card's straight-line Advance (a Follow) doesn't drag.
-- [ ] **Visual, Auditory, Deafened:** follow the book (`rules-backlog.md`); immunity by trait needs the effects audit first.
+- [x] **(v0.1.4; not tried in Foundry)** **Visual, Auditory, Deafened:** the traits on the cards, the condition with its icon, and its Bane on [Incanted] Actions (data only). Three gaps, each a new option, so each needs Lucas's yes:
+  - [ ] **1. "Hears nothing":** the `senses` rule type has `sight` and nothing for hearing. Add `hearing: "cantHear"` to it; `senses.mjs hearingRange` reads it as 0. A Deafened creature then finds unseen creatures Unsensed, gets no sound ripple, and Heckle isn't offered against it. By hand until then: Hearing 0 in its Senses window does the same.
+  - [ ] **2. The traits refuse a target:** nothing refuses a target by an Action's trait. Add one check beside the refusal of an Unsensed target (`actions.mjs`): [Auditory] asks `hears`, [Visual] asks sight, for each target, Areas too. It needs 1 for Deafened.
+  - [ ] **3. Choosing [Visual] or [Auditory] at use** (Demoralize, Point Out): a card's "gains one of these traits" asked before the roll, then Point Out drops the allies who can't see or hear the user (`hide.mjs pointOut`). It needs 2.
 
 ## THE ORDER GLANCE, THE CONDITION STRIP, WHEN A REACTION IS OFFERED (Lucas's picks, 2026-12-25; `pack-weapon-windows`; not tried in Foundry)
 
