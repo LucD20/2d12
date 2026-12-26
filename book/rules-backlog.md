@@ -20,7 +20,7 @@ His "Proposed" to each unless his words are given. The number is the question's.
 - [ ] **(21) A rule about an Action's target, when the Action has several:** asked of each target by itself; a rule that says "if one of the targets is..." is asked once (Lucas: "Per target [...] but some might say 'If one of the target is...'").
 - [ ] **(26) Feed on Misery's "one such target":** the player picks which, when the card is next touched.
 
-## AFTER FIGHT 2 (Lucas, 2026-12-26; Foundry v0.1.5)
+## AFTER FIGHT 2 (Lucas, 2026-12-26; Foundry v0.1.6)
 
 - [x] **A number of targets is a maximum** (Lucas, on dropping "up to" from the cards: "Yes"). "Two creatures" is one or two; an Action that needs all of them says "You must target two creatures". Chapter 1 (Up to), Chapter 2 (Targets), the cards Strafe, Pass Through, Cleaving Arc, Great Sweep, Sweep the Legs. The Ruler reads both spellings.
 - [x] **The Dwarf's Heavy armor line is a feature, Born to the Weight** (Lucas's name; the Flavor is Claude's). Every Dwarf has it beside the feature it chooses. The rule is the same.

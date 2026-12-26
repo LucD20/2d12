@@ -1,4 +1,4 @@
-// foundry/tested-by-code.md, n1011-ogre-steps (v0.1.5): a large creature's straight move over plain floor costs its squares, whatever Foundry's own price says (Lucas, 2026-12-26: 4 squares between the pews read 5).
+// foundry/tested-by-code.md, n1011-ogre-steps (v0.1.6): a large creature's straight move over plain floor costs its squares, whatever Foundry's own price says (Lucas, 2026-12-26: 4 squares between the pews read 5).
 import { mapKit, check, done } from "./_a-map.mjs";
 import { table } from "./_b-table.mjs";
 const K = await mapKit(); await table();

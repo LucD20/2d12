@@ -65,7 +65,7 @@ function numbersHtml(m) {
 }
 
 function featuresPane(m) {
-  const every = (m.always ?? []).length ? `<p class="is-every">Every ${esc(m.name)} has ${m.always.map(a => `<button type="button" class="is-btn quiet" data-action="openLinked" data-uuid="${esc(a.uuid)}">${esc(a.name)}</button>`).join(", ")}.</p>` : "";   // v0.1.5
+  const every = (m.always ?? []).length ? `<p class="is-every">Every ${esc(m.name)} has ${m.always.map(a => `<button type="button" class="is-btn quiet" data-action="openLinked" data-uuid="${esc(a.uuid)}">${esc(a.name)}</button>`).join(", ")}.</p>` : "";   // v0.1.6
   const rows = m.feats.map((f, i) => rowHtml(f, { index: i, sel: i === m.sel, edit: m.edit, list: "features" })).join("");
   const list = `${every}<ul class="is-list">${rows}</ul>${m.edit ? (m.full ? "" : dropHtml("features", "action,feature", `Drop a Feature or an Action here (${FOLK_FEATURES} in all)`, FOLK_FEATURES)) : ""}`;
   if (!m.feats.length && !m.edit) return `<div class="is-pane"><p class="is-none">No feature yet.</p></div>`;

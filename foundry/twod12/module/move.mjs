@@ -329,7 +329,7 @@ function hardStep(doc, to, step, cost, from = null, shown = null, withDrag = tru
       if (was && was.i === home.i && was.j === home.j) shown.free = null;
       if (freeSquare(m, sq) && (shown.free ??= key) === key) return Number.isFinite(step) && step > 0 ? step : cost;
     }
-    // v0.1.5 (Lucas, fight 2: the Ogre's 4 squares read 5): a big token takes only a refusal from Foundry's price; the regions are read here
+    // v0.1.6 (Lucas, fight 2: the Ogre's 4 squares read 5): a big token takes only a refusal from Foundry's price; the regions are read here
     const big = (w > 1 || h > 1) && Number.isFinite(cost) && Number.isFinite(step) && step > 0;
     const out = stepCostOf(m, sq, step, big ? step : cost, globalThis.canvas?.grid?.distance || globalThis.canvas?.scene?.grid?.distance || 1);   // 1 square in the grid's units
     return rulerStep(out, () => ({ who: doc.name, ruler: !!shown, from: f0, to: c0, at, mode, step, foundry: cost, out, dark: sq.dark, zone: sq.zone, region: sq.region, limit: sq.limit, creatures: sq.creatures.length }));

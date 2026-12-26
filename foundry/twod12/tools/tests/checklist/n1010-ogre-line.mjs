@@ -1,4 +1,4 @@
-// foundry/tested-by-code.md, n1010-ogre-line (v0.1.5): a large creature's Line starts at the square of its space its user picks (Lucas, 2026-12-26: "this line should allow to hit Sylwen right?").
+// foundry/tested-by-code.md, n1010-ogre-line (v0.1.6): a large creature's Line starts at the square of its space its user picks (Lucas, 2026-12-26: "this line should allow to hit Sylwen right?").
 import { mapKit, check, done } from "./_a-map.mjs";
 const K = await mapKit(), T = await K.mod("template"), S = await K.mod("sitframe");
 const ogre = K.actor("Ogre Chieftain"), tob = K.actor("Tobin (level 1)"), syl = K.actor("Sylwen (level 1)");

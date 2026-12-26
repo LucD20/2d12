@@ -68,7 +68,7 @@ export function planMove(facts) {
   // v0.0.833: a creature that always ignores Difficult Terrain pays this system's price only (a creature's space; not the map's regions)
   // v0.1.1 (book, Grabbed, Dragging): 1 more a square for each creature dragged. Our own price leaves it out; Foundry's ruler holds it
   const drag = facts.drag?.(pc.path) ?? null, dragSquares = drag ? drag.count * drag.steps : 0, dragCost = dragSquares * (num(pc.unit) || 1);
-  const priced = legSquares({ ownDist: pc.own.distance, ownCost: pc.own.cost, foundryDist: pc.foundry.distance, foundryCost: pc.foundry.cost - dragCost, unit: pc.unit, ignoring, ownOnly: !!facts.ignoresDt?.() || !!facts.big?.() });   // v0.1.5: a big token too (move.mjs hardStep)
+  const priced = legSquares({ ownDist: pc.own.distance, ownCost: pc.own.cost, foundryDist: pc.foundry.distance, foundryCost: pc.foundry.cost - dragCost, unit: pc.unit, ignoring, ownOnly: !!facts.ignoresDt?.() || !!facts.big?.() });   // v0.1.6: a big token too (move.mjs hardStep)
   let squares = priced.squares || facts.measure(origin, to);
   if (squares <= 0) return { ok: true, charge: false };
   // v0.0.323 (PACK EFFECT-SHEET): a Movement limit refuses a willing move that ends nearer to (or farther from) its origin (Forced Movement is not willing)

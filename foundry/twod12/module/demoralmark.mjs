@@ -1,4 +1,4 @@
-// v0.1.5 (Lucas, after fight 2: "A Demoralize icon on the target token so you know you already Demoralized it, shown only while you target it"): a
+// v0.1.6 (Lucas, after fight 2: "A Demoralize icon on the target token so you know you already Demoralized it, shown only while you target it"): a
 // small struck Demoralize sign over a creature this user targets, when the creature this user plays now already used Demoralize on it (usage.mjs).
 // It is the reader's own: nobody else sees it.
 import { demoralizedTarget } from "./usage.mjs";

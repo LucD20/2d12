@@ -2103,7 +2103,7 @@ export async function useAction(actor, item, opts = {}) {
     // that deals no damage applies now, to each creature that got that Tier (a damaging Tier's conditions wait for its damage to land: ccdamage.mjs)
     const { tierConditionChips, tierEffectChips } = await import("./inline.mjs");
     // v0.0.683 (Feint's Boon an Effect item, Lucas): an Effect written in a no-damage Tier applies the same way (@Effect[...|who:targets])
-    // v0.1.5 (Quick Shots: "Effect: The target is Hindered (EoT)"): the Effect line of an Action that rolls gives its conditions on every Tier
+    // v0.1.6 (Quick Shots: "Effect: The target is Hindered (EoT)"): the Effect line of an Action that rolls gives its conditions on every Tier
     const lineChips = tierConditionChips(version.effects);
     const tierConds = t => { if (ridesOn(t)) return []; const x = expandAsText(version[`x${t}`], item.system.versions, version, t); return [...tierConditionChips(x), ...tierEffectChips(x), ...lineChips]; };
     const giveConds = async (t, uuids, crit) => {

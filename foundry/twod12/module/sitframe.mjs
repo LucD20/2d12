@@ -80,7 +80,7 @@ export function setTieFlip(el, tie, side = "left") {
   el.disabled = !tie; el.dataset.side = side === "right" ? "right" : "left"; el.textContent = tieLabel(side);
 }
 
-/** v0.1.5: which square of a larger creature its Line starts at (E takes the next, Q the one before); off while the aim leaves one. */
+/** v0.1.6: which square of a larger creature its Line starts at (E takes the next, Q the one before); off while the aim leaves one. */
 export const startLabel = s => `Start: ${s.of > 1 ? `${s.at + 1}/${s.of}` : "1/1"}`;
 export const lineStartHtml = s => `<button type="button" class="lb-tie lb-start"${s.of > 1 ? "" : " disabled"}>${startLabel(s)}</button>`;
 

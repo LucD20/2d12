@@ -187,7 +187,7 @@ export function watchSheetConfig(app, el, after = () => {}) {
   if (!sel.dataset.twod12) {
     sel.dataset.twod12 = "1"; sel.value = mine;
     const form = sel.closest("form") ?? el;
-    // v0.1.5 (Lucas: "PCs' sheets are back to Default Theme Light"): only a theme picked by hand in this window counts. A Save that touched another
+    // v0.1.6 (Lucas: "PCs' sheets are back to Default Theme Light"): only a theme picked by hand in this window counts. A Save that touched another
     // field kept whatever Foundry had put in this one, and turned every character Light
     let picked = false;
     sel.addEventListener?.("change", () => { picked = true; });

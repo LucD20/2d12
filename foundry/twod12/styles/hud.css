@@ -2398,7 +2398,7 @@ body.twod12-hot-docked #hotbar { display: none !important; }
 /* the AP that creature has left; a waiting Reaction above it */
 .twod12-hud .h3-glance :is(.gl-ap, .gl-rx) { position: absolute; right: -3px; min-width: 12px; height: 12px; padding: 0 2px; box-sizing: border-box; border-radius: var(--ui-radius-sm); font: 800 10px/12px var(--ui-font-body); font-style: normal; text-align: center; }
 /* v0.0.998 (Lucas): the AP left in the AP pip's own colors (an empty pip's at 0) */
-/* v0.1.5 (Lucas): a diamond, as the AP pip is; the number stays upright on it */
+/* v0.1.6 (Lucas): a diamond, as the AP pip is; the number stays upright on it */
 .twod12-hud .h3-glance .gl-ap { bottom: -4px; width: 13px; min-width: 13px; height: 13px; padding: 0; line-height: 13px; isolation: isolate; background: none; color: var(--ui-btn-ink-light); }
 .twod12-hud .h3-glance .gl-ap::before { content: ""; position: absolute; inset: var(--look-glance-ap); z-index: -1; box-sizing: border-box; transform: rotate(var(--look-pip-turn)); background: var(--ui-ap); border: 1.5px solid var(--ui-ap-ink); }
 .twod12-hud .h3-glance .gl-ap.none { color: var(--ui-mute); }

@@ -990,7 +990,7 @@ registerParty1Classes({ add, sec, U: names => names.map(n => uuidOf(docs.find(d 
 // v0.0.658 (the sheets pass, item 2, phase 3; book, Chapter 11): each folk's three features (book/cards/stage0/folk.json, the order of the chapter)
 const FOLK_FEATURES = { Human: ["Quick Study", "Push Through", "Never the Same Way Twice"], Dwarf: ["Stone Blood", "Rooted Line", "Stone-Sense"], Elf: ["Light Step", "Sharp Eyes", "Unbound Mind"] };
 for (const [folk, names] of Object.entries(FOLK_FEATURES)) docs.find(d => d.type === "folk" && d.name === folk).system.features = names.map(n => { const c = CARDS.find(x => x.name === n); if (!c) throw new Error(`${folk}: no card ${n}`); return uuidOf(isAction(c) ? "actions" : "features", n); });
-// v0.1.5 (Lucas: "The Dwarf in Foundry doesn't show the heavy armor feature"): what every member of a folk has, beside its one choice
+// v0.1.6 (Lucas: "The Dwarf in Foundry doesn't show the heavy armor feature"): what every member of a folk has, beside its one choice
 const FOLK_ALWAYS = { Dwarf: ["Born to the Weight"] };
 for (const [folk, names] of Object.entries(FOLK_ALWAYS)) docs.find(d => d.type === "folk" && d.name === folk).system.always = names.map(n => uuidOf("features", n));
 // v0.0.411 (pack F3): pack R's Paladin and Archer cards (book/cards/paladin.json, archer.json, which the ruler keeps), built as before but kept out

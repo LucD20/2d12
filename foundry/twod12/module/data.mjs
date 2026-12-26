@@ -382,7 +382,7 @@ export class FolkData extends foundry.abstract.TypeDataModel {
       // v0.0.657 (the Folk sheet): its italic line; its three features and its Folk Arts as the UUIDs of Action or Feature items (an item can't hold
       // items: the class's levels work the same way). The mechanics live on those items, never on the folk.
       flavor: str(), features: new ArrayField(str()), arts: new ArrayField(str()),
-      always: new ArrayField(str()),   // v0.1.5: the features every member has (the Dwarf's Born to the Weight), beside the one it chooses
+      always: new ArrayField(str()),   // v0.1.6: the features every member has (the Dwarf's Born to the Weight), beside the one it chooses
       ...rulesFields()
     };
   }

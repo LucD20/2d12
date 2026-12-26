@@ -599,7 +599,7 @@ export function turnIndex(turns, tokenUuid, actorUuid) {
 /** A row of the stack from a Reaction found by collectTriggered. */
 /** Pure (v0.0.991): a Reaction that rolls nothing and gives no attack to make (Rebuke): no later card is its result. */
 export const neverRolls = item => { const vs = item?.system?.versions ?? []; return vs.length > 0 && vs.every(v => v.noTiers && !(v.fx?.all ?? []).length && !/@(?:Use|Effect)\[/.test(`${v.effects ?? ""} ${v.after ?? ""}`)); };
-/** Pure (v0.1.5; Lucas: "After Heckle is resolved, one must click Continue"): could this Reaction deal damage, itself or by an attack it lets you make? Without it, its row waits for none. */
+/** Pure (v0.1.6; Lucas: "After Heckle is resolved, one must click Continue"): could this Reaction deal damage, itself or by an attack it lets you make? Without it, its row waits for none. */
 export const mayDamage = item => !item?.system?.versions?.length || item.system.versions.some(v => (!v.noTiers && v.t1 === undefined) || [v.t1, v.t2, v.t3].some(t => t?.length) || /@(?:Use|Damage|Save|Roll)\[|\[[VR]\]/.test(`${v.effects ?? ""} ${v.after ?? ""} ${v.x1 ?? ""} ${v.x2 ?? ""} ${v.x3 ?? ""}`));
 function rowState(r, i, ev) {
   const f = faceOf({ actor: r.actor, token: r.token }) ?? {}, tf = faceOf(r.target) ?? {};

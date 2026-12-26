@@ -510,7 +510,7 @@ async function pushOne(origin, target, N0, mode = "push", opts = {}) {
   if (!pick || pick.ended) { await postFollow(opts.msg, "fa-hand", `<b>${esc(target.name)}</b> was ${mode === "reposition" ? "Repositioned" : label} 0 by <b>${byName}</b>.`, { cls: "pushmsg" }); return; }
   const { result } = pick, f = result.final;
   const pushFrom = tokenSquare(target.document);   // v0.0.712
-  // v0.1.5: where it ends, worked out here: on another client's token the move is still on its way when the line is written ("from K6 to K6")
+  // v0.1.6: where it ends, worked out here: on another client's token the move is still on its way when the line is written ("from K6 to K6")
   const endCell = pathTool ? pick.path[Math.min(result.done, pick.path.length - 1)] : null, gs = canvas.grid.size;
   const pushTo = tokenSquare(target.document, endCell ? pathWaypoints(homePos(target.document), [null, endCell], gs)[0] : { x: target.document.x + (f.dj || 0) * gs, y: target.document.y + (f.di || 0) * gs });
   if (pathTool) await moveAlong(target.document, pick.path.slice(0, result.done + 1));   // one movement along the path (v0.0.175)

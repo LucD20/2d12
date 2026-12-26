@@ -56,7 +56,7 @@ const form = { addEventListener: (_e, f) => { onSubmit = f; } }, sel = { dataset
 TH.watchSheetConfig(app, { querySelector: () => sel }, () => { after++; });
 check("Configure Sheet shows the choice made in 2d12 (none)", sel.value === "", sel.value);
 sel.value = "light"; onSubmit(); await new Promise(r => setTimeout(r, 0));
-check("a Save with nothing picked by hand keeps no theme (v0.1.5)", !store["twod12.typeThemePicks"]["Actor.character"] && after === 0, store["twod12.typeThemePicks"]);
+check("a Save with nothing picked by hand keeps no theme (v0.1.6)", !store["twod12.typeThemePicks"]["Actor.character"] && after === 0, store["twod12.typeThemePicks"]);
 sel.pick(); onSubmit(); await new Promise(r => setTimeout(r, 0));
 check("its Save keeps Light for every character, and the open sheets follow", store["twod12.typeThemePicks"]["Actor.character"] === "light" && after === 1 && TH.forceSheetTheme(win("theme-dark"), app) === "light", store["twod12.typeThemePicks"]);
 check("an NPC keeps the Applications scheme", TH.forceSheetTheme(win(), { document: { documentName: "Actor", type: "npc", uuid: "Actor.b" } }) === "dark");

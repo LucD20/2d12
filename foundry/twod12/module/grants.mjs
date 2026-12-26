@@ -104,7 +104,7 @@ export async function grantFolkFeature(actor, uuid) {
   await actor.createEmbeddedDocuments("Item", [copyData(doc, { sourceUuid: doc.uuid, grantedBy: "folk" })]);
 }
 
-/** v0.1.5: the features every member of a folk has (its `always` list): the old folk's go, this one's are added. */
+/** v0.1.6: the features every member of a folk has (its `always` list): the old folk's go, this one's are added. */
 export async function grantFolkAlways(actor, folk) {
   const old = actor.items.filter(i => i.getFlag(F, "folkAlways")).map(i => i.id);
   if (old.length) await actor.deleteEmbeddedDocuments("Item", old);

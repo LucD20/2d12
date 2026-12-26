@@ -1,4 +1,4 @@
-// foundry/tested-by-code.md, n1013-quick-shots (v0.1.5): Quick Shots at 3 AP gives Hindered with the damage of every Tier (Lucas, 2026-12-26: written once as its Effect).
+// foundry/tested-by-code.md, n1013-quick-shots (v0.1.6): Quick Shots at 3 AP gives Hindered with the damage of every Tier (Lucas, 2026-12-26: written once as its Effect).
 import { mapKit, check, done } from "./_a-map.mjs";
 import * as F from "./_b-table.mjs";
 const K = await mapKit(); await F.table();

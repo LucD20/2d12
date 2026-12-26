@@ -684,17 +684,17 @@ Expect: Resist Fire 6 each time, from the higher Power.
 Do: Thaugrim has Follow-Through about one orc and hits both with one Action, both on Tier 2.
 Expect: Its 1d4! is on that orc's damage alone.
 
-### n1010-ogre-line · v0.1.5 · A Large creature picks where its Line starts
+### n1010-ogre-line · v0.1.6 · A Large creature picks where its Line starts
 Setup: The **Ogre Chieftain**, with **Tobin (level 1)** beside its upper row and **Sylwen (level 1)** 3 squares away in its lower row.
 Do: Aim Crack the Ground at Sylwen from each square of that side.
 Expect: From the lower one it takes her row; from the upper one, Tobin's square and Sylwen's. The placed area keeps those squares.
 
-### n1011-ogre-steps · v0.1.5 · A Large creature pays its squares
+### n1011-ogre-steps · v0.1.6 · A Large creature pays its squares
 Setup: The **Ogre Chieftain** on open floor.
 Do: Move it 4 squares straight while Foundry prices each step 1 dearer.
 Expect: It pays 4. A Medium creature still takes Foundry's price.
 
-### n1012-after-fight-2 · v0.1.5 · Heckle, Reach (2), the Demoralize sign, Born to the Weight
+### n1012-after-fight-2 · v0.1.6 · Heckle, Reach (2), the Demoralize sign, Born to the Weight
 Setup: **Durgan (level 1)**, **Durnik Hearthguard (level 1)**, **Thaugrim (level 1)**, **Tobin (level 1)** and an **Orc Warrior**.
 Do: Use Heckle as a Reaction.
 Expect: Its row waits for no damage; a Reaction that hits still does.
@@ -705,7 +705,7 @@ Expect: The sign shows for Durgan alone, only while the orc is targeted.
 Do: Give Thaugrim the Dwarf folk again, then the Human one.
 Expect: One Born to the Weight, then none, and Heavy armor lowers the Speed.
 
-### n1013-quick-shots · v0.1.5 · Quick Shots' Hindered
+### n1013-quick-shots · v0.1.6 · Quick Shots' Hindered
 Setup: **Sylwen (level 1)** and an **Orc Warrior** in a fight.
 Do: Use Quick Shots at 3 AP on each Tier.
 Expect: The damage card gives Hindered (EoT) once, every time.

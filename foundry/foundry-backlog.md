@@ -6,20 +6,20 @@ Current version: **v0.1.3**. Tests: `node tools/tests/run.mjs` (693 tests; test 
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
-## LUCAS'S NOTES AFTER FIGHT 2 (2026-12-26, v0.1.2; built in v0.1.5, but the window)
+## LUCAS'S NOTES AFTER FIGHT 2 (2026-12-26, v0.1.2; built in v0.1.6, but the window)
 
-- [x] **(v0.1.5)** **PC sheets showed "Default Theme: Light" again.** The browser kept "every character: light" from an old Save of the sheet's settings window. That choice is dropped, and a Save keeps a theme only when it was picked by hand.
-- [x] **(v0.1.5)** **The AP number on the HUD's initiative pictures:** a diamond like the AP pips (`hud.css .gl-ap`, a square now).
-- [x] **(v0.1.5)** **Born to the Weight** (Lucas's name): the Dwarf's Heavy armor feature, a card in the book and an item every Dwarf gets (`folk.always`, `grants.mjs grantFolkAlways`). Its picture is a stock icon until a painted one is drawn.
-- [x] **(v0.1.5)** **An icon on a target you already used Demoralize on** (`demoralmark.mjs`), drawn only while you target it. The HUD's target box says it in words; `usage.mjs demoralizedTarget` knows it.
-- [x] **(v0.1.5)** **"Up to X creatures" or "must target X"** (Lucas: "Yes"): "Two creatures" is one or two; an Action that needs all says "must target". The book, Chapters 1, 2 and 14, and the five cards.
-- [x] **(v0.1.5)** **Heckle left the Reactions window waiting for Continue.** `moment.mjs roleOf` calls any Reaction on an enemy an attack, and its row then waits for damage that never comes.
-- [x] **(v0.1.5)** **Quick Shots said Hindered on every Tier** of the roll dialog: it is written in the card's three Foundry tiers. It belongs on one Effect line, in the chat too.
-- [x] **(v0.1.5)** (not proven in Foundry; `game.twod12.rulerTrace()` if it comes back) **A Large creature paid 1 square too many on some moves:** R6 to N6 cost 5 for 4, R6 to O6 4 for 3, M7 to L6 3 for 2 (a second diagonal). `ownLeg` prices all three right in a headless run. Suspected: `legSquares` takes Foundry's price when ours finds no Difficult Terrain. Not proven.
-- [x] **(v0.1.5)** **Crushing Grip's Distance had no color:** `distance.mjs distanceState` reads "Reach" and "6", not "Reach (2)". Every Action written "Reach (N)" without a weapon has it.
+- [x] **(v0.1.6)** **PC sheets showed "Default Theme: Light" again.** The browser kept "every character: light" from an old Save of the sheet's settings window. That choice is dropped, and a Save keeps a theme only when it was picked by hand.
+- [x] **(v0.1.6)** **The AP number on the HUD's initiative pictures:** a diamond like the AP pips (`hud.css .gl-ap`, a square now).
+- [x] **(v0.1.6)** **Born to the Weight** (Lucas's name): the Dwarf's Heavy armor feature, a card in the book and an item every Dwarf gets (`folk.always`, `grants.mjs grantFolkAlways`). Its picture is a stock icon until a painted one is drawn.
+- [x] **(v0.1.6)** **An icon on a target you already used Demoralize on** (`demoralmark.mjs`), drawn only while you target it. The HUD's target box says it in words; `usage.mjs demoralizedTarget` knows it.
+- [x] **(v0.1.6)** **"Up to X creatures" or "must target X"** (Lucas: "Yes"): "Two creatures" is one or two; an Action that needs all says "must target". The book, Chapters 1, 2 and 14, and the five cards.
+- [x] **(v0.1.6)** **Heckle left the Reactions window waiting for Continue.** `moment.mjs roleOf` calls any Reaction on an enemy an attack, and its row then waits for damage that never comes.
+- [x] **(v0.1.6)** **Quick Shots said Hindered on every Tier** of the roll dialog: it is written in the card's three Foundry tiers. It belongs on one Effect line, in the chat too.
+- [x] **(v0.1.6)** (not proven in Foundry; `game.twod12.rulerTrace()` if it comes back) **A Large creature paid 1 square too many on some moves:** R6 to N6 cost 5 for 4, R6 to O6 4 for 3, M7 to L6 3 for 2 (a second diagonal). `ownLeg` prices all three right in a headless run. Suspected: `legSquares` takes Foundry's price when ours finds no Difficult Terrain. Not proven.
+- [x] **(v0.1.6)** **Crushing Grip's Distance had no color:** `distance.mjs distanceState` reads "Reach" and "6", not "Reach (2)". Every Action written "Reach (N)" without a weapon has it.
 - [ ] **The Keep Fighting / Collapse window** needs a better design. Mockup made (2026-12-26): `foundry/mockups/keep-fighting/`; waits for Lucas's pick (A, B or C) and whether closing it with × may collapse the character, as today.
-- [x] **(v0.1.5)** **A Large creature's Line** starts at the square of its space its user picks (Lucas, a screenshot of the Ogre's Crack the Ground: "this line should allow to hit Sylwen right?"); Foundry always took the nearest.
-- [x] **(v0.1.5)** **Found in the log:** a Push was written with its start as its end ("Pushed 2, from K6 to K6").
+- [x] **(v0.1.6)** **A Large creature's Line** starts at the square of its space its user picks (Lucas, a screenshot of the Ogre's Crack the Ground: "this line should allow to hit Sylwen right?"); Foundry always took the nearest.
+- [x] **(v0.1.6)** **Found in the log:** a Push was written with its start as its end ("Pushed 2, from K6 to K6").
 
 ## THE EFFECTS REVIEW (Lucas, 2026-12-26; v0.1.3, `pack-effects-review`; not tried in Foundry)
 

@@ -354,7 +354,7 @@ async function place(shape, n, { within = 0, user = null, act = "", you: you0 = 
     // v0.0.878 (E5, book Chapter 3, Line: With a Distance): two clicks: the Point of Origin (a square within the Distance you have Line of Effect to),
     // then the aim from it; at least half of the Line's squares (rounded up) must be within the Distance. Esc goes back to the first click.
     const atPoint = isLine && within > 0 && !!user;
-    let start = null, hover = null, from = null;   // from (v0.1.5): the square of a larger creature its Line starts at, once chosen
+    let start = null, hover = null, from = null;   // from (v0.1.6): the square of a larger creature its Line starts at, once chosen
     const wide = isLine && !atPoint && !!user && tokenCells(user).length > 1;
     // v0.0.931 (Lucas: the live placement, side view A): the Point of Origin's height in squares; Q and E, or the bar's buttons. It starts on the
     // ground; around a creature it is that creature's height, a Line or a Cone is at its user's: neither changes.
@@ -520,7 +520,7 @@ async function place(shape, n, { within = 0, user = null, act = "", you: you0 = 
       if ((isLine || isEm) && ev.key === "Tab") { ev.preventDefault(); ev.stopImmediatePropagation(); if (isLine) { if (current?.hasTie) flip(); } else toggleYou(); }   // before Foundry's own Tab
       // v0.0.931: Q lowers and E raises the Point of Origin (not while typing, nor with Shift: End turn and Evade)
       const el = ev.target, k = String(ev.key ?? "").toLowerCase();
-      if ((k === "q" || k === "e") && !ev.shiftKey && !ev.ctrlKey && !ev.altKey && !ev.metaKey && !/^(input|textarea|select)$/i.test(el?.tagName ?? "") && !el?.isContentEditable) { ev.preventDefault(); ev.stopImmediatePropagation(); if (wide) nextStart(k === "e" ? 1 : -1); else raise(k === "e" ? 1 : -1); }   // v0.1.5: a larger creature's Line has no height to raise: its start
+      if ((k === "q" || k === "e") && !ev.shiftKey && !ev.ctrlKey && !ev.altKey && !ev.metaKey && !/^(input|textarea|select)$/i.test(el?.tagName ?? "") && !el?.isContentEditable) { ev.preventDefault(); ev.stopImmediatePropagation(); if (wide) nextStart(k === "e" ? 1 : -1); else raise(k === "e" ? 1 : -1); }   // v0.1.6: a larger creature's Line has no height to raise: its start
       if (bane && plainKey(ev, "r")) { ev.preventDefault(); ev.stopImmediatePropagation(); setOver(nextOver(over)); }
     };
     canvas.stage.on("pointermove", move);

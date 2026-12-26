@@ -83,7 +83,7 @@ export function lineStart(space, aim, point = null) {
 }
 
 /**
- * The Line's squares for a creature's space: the start square, then its squares (none inside its own space). v0.1.5 (Lucas: the Ogre's Line, book,
+ * The Line's squares for a creature's space: the start square, then its squares (none inside its own space). v0.1.6 (Lucas: the Ogre's Line, book,
  * Chapter 3, Line, Larger creatures: "from one of the squares of its space on the side it aims toward"): starts: every square it may start from (its
  * first step leaves the space); from: the one chosen, kept while the aim allows it; else the nearest.
  */

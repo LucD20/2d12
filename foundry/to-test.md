@@ -99,7 +99,7 @@ Expect: The line is gone. Try it says the rule applies.
 Do: Make a Feature with a rule that gives Guard 3.
 Expect: Under the rule: Guard comes from an Effect, and to put the rule on an Effect the Feature gives.
 
-### n1016-sheet-theme · v0.1.5 · Sheets follow Foundry's theme
+### n1016-sheet-theme · v0.1.6 · Sheets follow Foundry's theme
 Setup: Foundry's own theme on Dark.
 Do: Open **Durgan (level 1)**'s sheet.
 Expect: It is dark.
@@ -197,7 +197,7 @@ Expect: Its token sheds light while Afterglow lasts, then none.
 Do: Drop Afterglow on the orc again, then delete it from its sheet.
 Expect: The token is dark again at once.
 
-### n1014-fight-2-signs · v0.1.5 · The AP diamond and the Demoralize sign
+### n1014-fight-2-signs · v0.1.6 · The AP diamond and the Demoralize sign
 Setup: A fight with **Durgan (level 1)** and two **Orc Warrior** within 5 squares. Do it in Modern, then look once in Classic.
 Do: On Durgan's turn, look at the turn order over the HUD.
 Expect: Each AP number stands upright on a blue diamond, like the AP pips.
@@ -206,7 +206,7 @@ Expect: A small round Demoralize sign, struck through, stands on its token.
 Do: Target the other orc instead.
 Expect: No sign on either.
 
-### n1015-ogre-line · v0.1.5 · The Ogre's moves and its Line
+### n1015-ogre-line · v0.1.6 · The Ogre's moves and its Line
 Setup: The **Ogre Chieftain** on open floor between pews; **Tobin (level 1)** beside its upper row, **Sylwen (level 1)** 3 squares away in its lower row.
 Do: Use Crack the Ground and aim at Sylwen, then press E or click Start on the bar.
 Expect: Start goes from 2/2 to 1/2, and the Line passes over Tobin and Sylwen.

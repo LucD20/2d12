@@ -1,4 +1,4 @@
-// v0.1.5: what the ruler and the payment priced, step by step, for the console (game.twod12.rulerTrace()); off until asked.
+// v0.1.6: what the ruler and the payment priced, step by step, for the console (game.twod12.rulerTrace()); off until asked.
 let log = null;
 /** Keep a step while the trace is on, and give its price back. step: () => the facts of it. */
 export const rulerStep = (out, step) => { if (log) log.push(step()); return out; };

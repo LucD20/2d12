@@ -1,4 +1,4 @@
-// foundry/tested-by-code.md, n1012-after-fight-2 (v0.1.5): Quick Shots' Hindered, Heckle's row, Crushing Grip's distance, the Demoralize sign, the Dwarf's feature (Lucas's notes, 2026-12-26).
+// foundry/tested-by-code.md, n1012-after-fight-2 (v0.1.6): Quick Shots' Hindered, Heckle's row, Crushing Grip's distance, the Demoralize sign, the Dwarf's feature (Lucas's notes, 2026-12-26).
 import { mapKit, check, done } from "./_a-map.mjs";
 const K = await mapKit();
 const I = await K.mod("inline"), MO = await K.mod("moment"), D = await K.mod("distance"), DM = await K.mod("demoralmark"), G = await K.mod("grants"), FW = await K.mod("folkwindow"), SM = await K.mod("speedmods");
