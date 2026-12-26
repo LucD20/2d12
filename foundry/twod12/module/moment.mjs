@@ -392,6 +392,13 @@ export function distanceReach(item, actor, { threat = threatProfile } = {}) {
 /** Pure: a creature's side as seen from the reactor (dispositions): "ally", "enemy" or null (itself, a neutral one). */
 export const sideOf = (myDisp, theirDisp, same = false) => { if (same) return null; const o = Number(myDisp ?? 0), s = Number(theirDisp ?? 0); return o && s ? (o === s ? "ally" : o * s < 0 ? "enemy" : null) : null; };
 const dispOf = p => Number(p?.token?.document?.disposition ?? p?.token?.disposition ?? p?.disposition ?? 0);
+/** Pure (v0.1.7): does a trigger say it is about its own creature: what it does, or what is done to it? */
+export const ownTrigger = when => (Array.isArray(when) ? when : []).some(t => t === "user:is:self" || t === "target:is:self" || (Array.isArray(t?.or) && ownTrigger(t.or)));
+/** Did one of its Features that go off by themselves bring the event? The card behind it says its Action (a damage card, its name). */
+const byAuto = (e, actor) => {
+  const f = globalThis.game?.messages?.get?.(e.base?.msgId ?? "")?.flags?.[F], names = [f?.ccDmg?.name, e.base?.action].filter(Boolean);
+  return [...(actor.itemTypes?.action ?? [])].some(it => isAutoFeature(it) && (f?.action?.itemId === it.id || names.includes(it.name)));
+};
 /** The squares to measure a party from (a token, a place, or a movement's squares). */
 const placesOf = p => { const w = p?.at ?? p?.token; return Array.isArray(w) ? w : w ? [w] : []; };
 /**
@@ -419,7 +426,7 @@ export async function collectTriggered(ev) {
       if (!actor || !reactsIn(combat, tk)) continue;
       // a Down creature can't use a Reaction, but a Last Gasp one (book, Chapter 2, Your own fall; Chapter 7, Last Gasp: v0.0.775)
       const down = isDown(actor) || tk.combatant?.isDefeated || tk.combatant?.defeated;
-      if (e.user?.actor && actor.uuid === e.user.actor.uuid) continue;   // a Reaction answers what another creature does (book, Chapter 2, Reactions)
+      const own = !!e.user?.actor && actor.uuid === e.user.actor.uuid;   // a Reaction answers what another creature does (book, Chapter 2, Reactions)
       for (const item of actor.itemTypes?.action ?? []) {
         const tr = triggerFor(item.system?.trigger, e.moment);   // v0.0.868 (E14): its option at this moment (a trigger's own, or one of its `also`)
         if (!tr) continue;
@@ -429,6 +436,9 @@ export async function collectTriggered(ev) {
         // Reaction: what stops Reactions (Staggered, its Frequency spent, its cost) stops it (blockedWhy below)
         const auto = isAutoFeature(item) || (!!item.system.reaction && isLastGasp(item));
         if (!auto && !(item.system.reaction || item.system.reactionUse)) continue;
+        // v0.1.7 (Lucas, the Effects review, 9): one that goes off by itself answers its own creature too, when its trigger says so ("you down an enemy",
+        // "you go Down"); never what such a Feature did (two that deal damage when you deal damage would never stop)
+        if (own && !(auto && ownTrigger(tr.when) && !byAuto(e, actor))) continue;
         if (down && !isLastGasp(item)) continue;
         const kind = !auto && item.system.reactionKind === "interrupt" ? "interrupt" : "trigger";
         if (e.point && e.point !== "any" && kind !== e.point) continue;
@@ -469,7 +479,7 @@ export async function collectTriggered(ev) {
         // Feint's Critical, and an enemy that triggers no Reactions (Light Step: its movement; Never the Same Way Twice: its Actions): the row is blocked with why
         const trig = e.user?.actor ?? null;
         const feintBy = trig?.uuid && reactionsOffVs(actor, trig.uuid) ? trig : null;
-        const quiet = e.moment !== "turnEnd" && trig?.uuid && user?.side === "enemy" ? quietBy(trig, e.moment === "movement" || e.moment === "entering") : null;
+        const quiet = !["turnStart", "turnEnd"].includes(e.moment) && trig?.uuid && user?.side === "enemy" ? quietBy(trig, e.moment === "movement" || e.moment === "entering") : null;
         // book, A Reaction's Target: Line of Effect to its target; the target and the triggering creature perceived (Q5: not another creature its trigger names);
         // v0.0.775: a Last Gasp Reaction (its own fall: Dying Flare) needs no sight of who downed it (book, Chapter 7, Last Gasp)
         const ownFall = isLastGasp(item);
@@ -1505,6 +1515,14 @@ export async function endTurnMoment(actor) {
   const plain = `<b>${nameOf(user)}</b> ends its turn`;
   const base = { kind: "turnend", label: "Ends its turn", face: faceOf(user) };
   await openMoment({ moment: "turnEnd", point: "trigger", user, targets: [], plain, lead: plain, base });
+}
+/** v0.1.7 (Lucas, the Effects review, 10; book, Chapter 2, What a Reaction Responds To): a creature started its turn, after everything at its start (combat.mjs
+ *  startTurn): the Triggers of the moment turnStart ("an enemy starts its turn next to you"). Nothing waits on it. */
+export async function startTurnMoment(actor) {
+  const user = actor ? party(actor) : null;
+  if (!user?.token) return;
+  const plain = `<b>${nameOf(user)}</b> starts its turn`;
+  await openMoment({ moment: "turnStart", point: "trigger", user, targets: [], plain, lead: plain, base: { kind: "turnstart", label: "Starts its turn", face: faceOf(user) } });
 }
 /**
  * v0.0.736 (Rooted Line): a creature would be moved by Forced Movement (move.mjs pushOne, before its Steadiness is read, so an Effect a Reaction puts

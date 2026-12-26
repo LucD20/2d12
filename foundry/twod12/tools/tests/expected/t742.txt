@@ -1,0 +1,50 @@
+--- a health state (4)
+ok   "When it becomes Bloodied: it gains HB Flow."
+ok   another creature Bloodied: nothing
+ok   itself Strained: nothing
+ok   itself Bloodied: it has it
+ok   outside an encounter too
+ok   "When an enemy within 5 squares becomes Strained: that creature gains HB Flow."
+ok   the enemy gains it, not its bearer
+ok   "When an enemy becomes Bloodied: it gains HB Flow, its value raised by 1, once a turn."
+ok   two enemies in one turn: 1; the next turn, one more
+ok   a message, with the creature's name
+ok   "When it becomes Strained: it can use Leap for 1 AP, as a Reaction."
+ok   an Action offered: its name, its cost and why
+--- "once a turn" at damage (7)
+ok   "When it deals Fire damage to a creature: that creature gains HB Flow, once a turn."
+ok   the first creature it burns that turn, then one the next
+--- damage at the end of a Feature's turn (6)
+ok   "At the end of each of its turns: takes 1d6 [R] Psychic damage."
+--- after an Action, its targets (21)
+ok   "After they use an Action, for each target that is Bloodied: they gain HB Flow (raised by 1)."
+ok   "After they use an Action, if one of the targets is Bloodied: they gain HB Flow (raised by 1)."
+ok   "After they use an Action: each target that is Bloodied gains HB Flow."
+ok   "After they use an Action, if one of the targets is Bloodied: each target gains HB Flow."
+  After they use an Action, for each target that they marked: they gain HB Flow (raised by 1).
+  After they use an Action, if one of the targets is the creature they marked: they gain HB Flow (raised by 1).
+  After they use an Action, for each target that is Undead: they gain HB Flow (raised by 1).
+  After they use an Action, if one of the targets is Undead: they gain HB Flow (raised by 1).
+  After they use an Action, for each target that is an enemy: they gain HB Flow (raised by 1).
+  After they use an Action, if one of the targets is an enemy: they gain HB Flow (raised by 1).
+  After they use an Action, for each target that isn't an enemy: they gain HB Flow (raised by 1).
+  After they use an Action, if one of the targets isn't an enemy: they gain HB Flow (raised by 1).
+  After they use an Action, for each target within 2 squares: they gain HB Flow (raised by 1).
+  After they use an Action, if one of the targets is within 2 squares: they gain HB Flow (raised by 1).
+  After they use an Action, for each target that has Flow: they gain HB Flow (raised by 1).
+  After they use an Action, if one of the targets has Flow: they gain HB Flow (raised by 1).
+  After they use an Action, for each target that is Bloodied or that is Strained: they gain HB Flow (raised by 1).
+  After they use an Action, if one of the targets is Bloodied or is Strained: they gain HB Flow (raised by 1).
+ok   each Bloodied target: 0, 1, 2
+ok   one of them is enough: once, for two
+ok   given to each that fits: the Bloodied one alone
+ok   a rule that asks nothing of them: once
+ok   "one is enough" on a rule that asks nothing of a target: the check says so
+--- a Feature that goes off by itself, a Trigger at a turn's start (9, 10)
+ok   "when you down an enemy": the Feature, not a Reaction, nor a Feature that doesn't say "you"
+ok   not when the fall is the doing of such a Feature
+ok   the check: "user:is:self" on the Feature, not on the Reaction
+ok   "An enemy adjacent to them starts its turn."
+ok   an enemy next to it starts its turn: offered; its own turn: not
+  This creature deals damage.
+VERDICT auto-pass (29 ok, 0 failed, 0 for Lucas's eyes)

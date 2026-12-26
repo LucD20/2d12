@@ -40,7 +40,7 @@ is("in an `or`", F.termWords({ or: [unless, "self:armor:heavy"] }), "while they 
 console.log("--- a `when` that can't be read never breaks the sheet's words");
 const BAD = [{ or: "x" }, { and: "x" }, { or: {} }, { or: null }, { not: null }, { not: { or: "x" } }, { atLeast: "x" }, { atLeast: [] }, null, 5, ["x"], {}, { or: [null] }, { or: [] }, ""], GOOD = [null, "user:is:self", "target:is:self", "target:is:origin", "target:mark:marked", "target:becomes:down", "action:trait:spell", "source:trait:spell", { atLeast: ["action:tier", 2] }, { atLeast: ["self:escalation", 2] }];
 const bases = [boon, { ...boon, whoseRolls: "againstThem" }, res, ad, { ruleType: "limits", blocksActions: true }, { ruleType: "changesAction", what: "apCost", toAp: 1 }, { ruleType: "changesAction", what: "toll", ap: 1, orSquares: 1 }, { ruleType: "aura", size: 2, inside: [{ row: "heals", amount: 1 }] },
-  ...Object.entries(R.MOMENT_PAIRS).flatMap(([moment, l]) => l.map(does => ({ ruleType: "atMoment", moment, does, effect: { name: "Flow" }, dice: "1d6" }))), ...R.GRANT_MOMENTS.map(moment => ({ ruleType: "grants", moment, effect: { name: "Flow" } }))];
+  ...Object.entries(R.MOMENT_PAIRS).flatMap(([moment, l]) => l.map(does => ({ ruleType: "atMoment", moment, does, effect: { name: "Flow" }, dice: "1d6" })))];
 const threw = new Set();
 for (const b of bases) for (const x of BAD) for (const g of GOOD) for (const f of ["sentence", "ruleLabel", "ruleIssues"]) try { R[f]({ ...b, when: g ? [g, x] : [x] }); } catch (e) { threw.add(`${f}, ${b.moment ?? b.stat ?? b.ruleType}, ${JSON.stringify(g ? [g, x] : [x])}: ${e.message}`); }
 check("the sentence, the label and the check", !threw.size, [...threw].slice(0, 4));

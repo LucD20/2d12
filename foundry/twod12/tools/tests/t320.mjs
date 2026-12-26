@@ -38,7 +38,7 @@ console.log("editFolk reads it and saves nothing when locked (v0.0.661: the folk
 
 console.log("--- 3. Lingering by subtype");
 console.log("Pi and Fi:", CD.sameLingeringKind({ sub: "Pi" }, { sub: "Fi" }), "| Pi and Pi:", CD.sameLingeringKind({ sub: "Pi" }, { sub: "Pi" }), "| none and none:", CD.sameLingeringKind({ sub: "" }, {}), "| none and Pi:", CD.sameLingeringKind({}, { sub: "Pi" }));
-console.log("createEffect keeps another subtype's:", src("module/effects.mjs").includes('if (newBleed && (again.stacking === "onePerSubtype" || isBleed)) olds = olds.filter(e => sameLingeringKind(bleedOf(e), newBleed));'), "| each deals its own damage at the end of the turn:", src("module/conditions.mjs").includes("for (const { effect: e, b } of list) {"), "| Shake Off picks one:", src("module/inline.mjs").includes('"Lingerings" : "effects Shake Off can end"}. Which one?'));
+console.log("createEffect keeps another subtype's:", src("module/effects.mjs").includes('if (newBleed && (again.stacking === "onePerSubtype" || isBleed)) olds = olds.filter(e => sameLingeringKind(bleedOf(e), newBleed));'), "| each deals its own damage at the end of the turn:", src("module/conditions.mjs").includes("for (const { effect: e, b, passive } of list) {"), "| Shake Off picks one:", src("module/inline.mjs").includes('"Lingerings" : "effects Shake Off can end"}. Which one?'));
 
 console.log("--- 4. no \"Special Actions\" for an NPC's other Actions");
 console.log("freqMore:", JSON.stringify(CFG.TWOD12.freqMore));

@@ -194,15 +194,15 @@ const dealt = (who, whom) => (s, n) => hurts(s, n).flatMap(h => whom(s).map(t =>
 cell("atMoment: damage givesEffect (it deals)", gives("damage"), W3(dealt(s => s.me, s => [s.foe, s.third]), { all: true }), { ...M0, base: ["user:is:self"] });
 cell("atMoment: damage givesEffect (it takes)", gives("damage"), W3((s, n) => [...dealt(q => q.foe, q => [q.me])(s, n), ...dealt(q => q.third, q => [q.me])(s, n)], { all: true }), { ...M0, base: ["target:is:self"] });
 const become = n => new Set(n ? ["bloodied", "strained", "down"] : []);
-cell("atMoment: stateChange raisesEscalation", mom({ moment: "stateChange", does: "raisesEscalation" }), W3((s, n) => ST.escHooksOf(s.me).length === 0 ? [] : [s.foe, s.third].flatMap(a => { const hooks = ST.escHooksOf(s.me), on = f => new Set(hooks.filter(f).flatMap(h => [...nums(h.source)])); return [
-  on(h => ST.hookSite(h) === "state" && ST.hookHolds(h, s.me, { actor: a, ...ST.seenBy(s.me, a), becomes: n ? become(n) : new Set(["strained"]) }, { "self:damaged:target": () => false })),
-  on(h => ST.hookSite(h) === "state" && ST.hookHolds(h, s.me, { actor: a, ...ST.seenBy(s.me, a), becomes: new Set(["bloodied"]) }, { "self:damaged:target": () => false })),
-  on(h => ST.hookSite(h) === "mark" && ST.hookHolds(h, s.me, { actor: a, side: null, distance: null, becomes: new Set(["down"]), marks: new Set(["marked"]) })),
-  on(h => ST.hookSite(h) === "damaged" && ST.hookHolds(h, s.me, { actor: a, side: "enemy", distance: null, becomes: new Set(["down"]) }, { "self:damaged:target": () => true }))]; }), { all: true }));
-cell("atMoment: stateChange postsMessage", mom({ moment: "stateChange", does: "postsMessage", message: { text: "x" } }), W3(s => [nums(AU.messagesFor(s.me, "markDown").map(x => x.source))]), { ...M0, base: ["target:mark:marked"] });
+// v0.1.7: the one reader of a state change: each creature's, the bearer's own too; hurt: who damaged it
+const states = does => W3((s, n) => [s.foe, s.third, s.me].flatMap(a => (n === 3 ? [["Down"]] : n ? [["Bloodied", "Strained"], ["Down"]] : [["Strained"], ["Bloodied"]]).map(words => {
+  (a.flags.twod12 ??= {}).hurtBy = n ? { combat: s.c.id, by: [s.me.uuid] } : { combat: s.c.id, by: [] };
+  const out = nums(ST.stateHits(a, words, s.c).filter(x => x.bearer === s.me && x.does === does).map(x => x.effect.name)); delete a.flags.twod12.hurtBy; return out; })), { all: true });
+for (const [does, x] of Object.entries({ raisesEscalation: {}, givesEffect: { effect: GOT }, postsMessage: { message: { text: "x" } }, offersAction: { action: { uuid: "HB.act", name: "HB Act" } } })) cell(`atMoment: stateChange ${does}`, mom({ moment: "stateChange", does, ...x }), states(does), does === "raisesEscalation" ? {} : M0);
+for (const [m, w, b] of [["turnStart", "turn", ["user:is:self"]], ["encounterStart", "encounter", []]]) cell(`atMoment: ${m} offersAction`, mom({ moment: m, does: "offersAction", action: { uuid: "HB.act", name: "HB Act" } }), W3(s => [nums(AU.messagesFor(s.me, w).map(x => x.source))]), { base: b });
 const usedAll = (s, n) => { const a = acts(s, n); return n ? [[a.spell, {}], [a.step, {}], [a.parry, { asReaction: true }]] : [[a.cut, {}]]; };
-cell("atMoment: actionUse givesEffect", gives("actionUse"), W3(async (s, n) => { const out = []; for (const [it, o] of usedAll(s, n)) out.push(await got(s, () => useAt(s, it, n || 1, { via: n ? "HB Card" : "", ...o }))); if (n) out.push(nums(AU.afterUseRules(s.me, acts(s, n).spell, "givesEffect", { released: true, paid: n }).map(x => x.effect.name))); return out; }), MS);
-cell("atMoment: actionUse damage", mom({ moment: "actionUse", does: "damage", dice: "1", pool: "B" }), W3(async (s, n) => { const out = []; for (const [it, o] of usedAll(s, n)) { const r = await useAt(s, it, n || 1, { via: n ? "HB Card" : "", ...o }); out.push(nums(JSON.stringify(r.msgs.filter(m => m.flags?.twod12?.ccDmg && !m.flags.twod12.action).map(m => m.flags.twod12.ccDmg)))); } if (n) out.push(nums(AU.afterUseRules(s.me, acts(s, n).spell, "damage", { released: true, paid: n }).map(x => x.effect.name))); return out; }), MS);
+cell("atMoment: actionUse givesEffect", gives("actionUse"), W3(async (s, n) => { const out = []; for (const [it, o] of usedAll(s, n)) out.push(await got(s, () => useAt(s, it, n || 1, { via: n ? "HB Card" : "", ...o }, s.own && it.name === "HB Act" ? s.me : s.foe))); if (n) out.push(nums(AU.afterUseRules(s.me, acts(s, n).spell, "givesEffect", { released: true, paid: n }).map(x => x.effect.name))); return out; }), MS);
+cell("atMoment: actionUse damage", mom({ moment: "actionUse", does: "damage", dice: "1", pool: "B" }), W3(async (s, n) => { const out = []; for (const [it, o] of usedAll(s, n)) { const r = await useAt(s, it, n || 1, { via: n ? "HB Card" : "", ...o }, s.own && it.name === "HB Act" ? s.me : s.foe); out.push(nums(JSON.stringify(r.msgs.filter(m => m.flags?.twod12?.ccDmg && !m.flags.twod12.action).map(m => m.flags.twod12.ccDmg)))); } if (n) out.push(nums(AU.afterUseRules(s.me, acts(s, n).spell, "damage", { released: true, paid: n }).map(x => x.effect.name))); return out; }), MS);
 cell("atMoment: actionRoll givesEffect", gives("actionRoll"), W3(async (s, n) => { const a = acts(s, n), out = []; for (const [k, t, o] of plays(n)) out.push(await got(s, () => useAt(s, a[k], t, o, s.own && k === "spell" ? s.me : s.foe))); return out; }), { ...M0, base: ["user:is:self"] });
 cell("atMoment: actionRoll raisesEscalation", mom({ moment: "actionRoll", does: "raisesEscalation" }), W3((s, n) => { const a = acts(s, n), it = n ? a.spell : a.cut, RSrc = RS.rollSource(s.me.system, it.system); return [[it, n === 3 ? 4 : n ? 2 : 1]].map(([i, t]) => nums(A.escalationAtRoll(s.foe, s.c, { user: s.me, ...(ST.seenBy(s.foe, s.me) ?? {}), tier: Math.min(3, t), crit: t === 4, use: { item: n ? Object.assign(Object.create(i), { viaAction: "HB Card" }) : i, traits: RS.rollTraits(i.system.traits, RSrc, X.actionSlugOf(i)), ap: i.system.versions[0].ap, weapon: n ? null : a.dirk, reaction: false, released: n > 0, moved: n > 0 } }).map(x => x.effect.name))); }, them));
 /** An Effect as it is applied: a Condition (Prone; Dazed, with its value), or one with no Condition. */
@@ -212,13 +212,6 @@ cell("atMoment: effectGain copiesApplied", mom({ moment: "effectGain", does: "co
 
 /* ---- grants */
 const act1 = { uuid: "HB.act", name: "HB Act" };
-cell("grants: an Effect at turnStart", rule("grants", { effect: GOT, moment: "turnStart" }), W3(async s => [await got(s, () => AU.applyTurnStartEffects(s.me))]), MS);
-cell("grants: an Effect at encounterStart", rule("grants", { effect: GOT, moment: "encounterStart" }), W3(async s => [await got(s, () => AU.applyEncounterStartEffects(s.me))]), M0);
-cell("grants: an Effect at damage (it deals)", rule("grants", { effect: GOT, moment: "damage" }), W3(dealt(s => s.me, s => [s.foe, s.third]), { all: true }), MS);
-cell("grants: an Effect at damage (it takes)", rule("grants", { effect: GOT, moment: "damage" }), W3((s, n) => [...dealt(q => q.foe, q => [q.me])(s, n), ...dealt(q => q.third, q => [q.me])(s, n)], { all: true }), { ...M0, base: ["target:is:self"] });
-cell("grants: an Effect at stateChange", rule("grants", { effect: GOT, moment: "stateChange" }), W3(() => []), { ...M0, base: ["target:mark:marked"] });
-for (const [m, w, b] of [["turnStart", "turn", ["user:is:self"]], ["encounterStart", "encounter", []], ["damage", "damage", ["user:is:self"]], ["stateChange", "markDown", ["target:mark:marked"]]])
-  cell(`grants: an Action at ${m}`, rule("grants", { action: act1, actionAs: "uses", moment: m }), W3(s => [nums(AU.messagesFor(s.me, w).map(x => x.source))]), { base: b });
 cell("grants: an Action offered", rule("grants", { action: act1, actionAs: "offer" }), W3(s => [nums(Q.offersOf(s.me).flatMap(o => o.causes.map(c => c.name)))]));
 /* ---- what stops a [Chain] */
 cells.push({ name: "a Chain's stop", base0: [], issues: when => R.itemIssues({ traits: ["chain", "save"], chainStops: when }, { host: "action" }), rows: true, worlds: W3((s, n) => { const a = acts(s, n); return [a.spell, a.parry].flatMap(item => [s.foe, s.me].map(t => { const f = Q.chainLinkFacts({ user: s.me, target: t, tier: n || 1, action: { item, ap: n || 1, traits: [...item.system.traits, ...(n ? ["__via:HB Card"] : [])] }, roll: { kind: n ? "save" : "check", attr: n ? "body" : "mind", crit: n > 2 } }); return new Set(s.terms.flatMap((x, i) => (Q.chainStopHolds([x], f) ? [i] : []))); })); }) });
@@ -234,7 +227,7 @@ const OPENS = {
   forcedMovement: ["interrupt", (s, n) => pairs(s).map(([user, t]) => ({ user, targets: [t], source: { traits: n ? ["spell", "__path:fire", "__school:evocation"] : [], direct: true } }))],
   save: ["interrupt", (s, n) => pairs(s).map(([user, t]) => ({ user, targets: [t], source: { traits: n ? ["spell", "__path:fire", "__school:evocation"] : [], direct: true } }))],
   effectGain: ["interrupt", (s, n) => pairs(s).flatMap(([user, t]) => GAINS(n).map(applied => ({ user, targets: [t], source: { traits: n ? ["spell", "__path:fire", "__school:evocation"] : [], direct: n > 0 }, applied })))],
-  turnStart: ["", () => []], encounterStart: ["", () => []]
+  turnStart: ["trigger", s => [{ user: P(s.foe) }, { user: P(s.third) }]], encounterStart: ["", () => []]
 };
 const pairs = s => [[P(s.foe), P(s.me)], [P(s.foe), P(s.third)], [P(s.third), P(s.foe)]];
 const rollEv = (s, n) => { const f = s.foe, u = s.third, mk = who => { const it = H.own(who, "action", n ? "HB Act" : "HB Cut", { ...base, traits: n ? ["power", "ranged", "spell"] : ["body", "melee", "strike", "weapon"], ranks: n ? "Fire 1 • Evocation 1" : "", frequency: n ? "round" : "atwill", versions: V(n || 1, dmg("4", "Fi")) }), v = n ? SV.viaView(it, "HB Card") : it, dirk = H.own(who, "weapon", "HB Dirk", { ...structuredClone(K.item("Dirk", "weapons").system), wielded: true });
@@ -263,7 +256,7 @@ const LEFT = { 'changesAction: toll: {"not":{"atMost":["action:ap",2]}}': "the n
 const UNTOLD = [
   [/: \{"not":"(weapon:is|action:chosen):host"\}$/, "an Effect is no weapon and chose nothing: only a weapon's or a Feature's own rule asks it"],
   [/^stats: Steadiness: \{"not":"(action|source|roll|weapon):/, "a Forced Movement doesn't say its Action"], [/^stats: Speed: \{"not":"action:via:/, "a movement doesn't say the card it was used from"],
-  [/^atMoment: stateChange raisesEscalation: \{"not":"(source|damage):/, "the damage behind a state change isn't told"], [/^atMoment: effectGain copiesApplied: \{"not":"source:/, "what gave the Effect isn't told"],
+  [/^atMoment: stateChange \w+: \{"not":"(source|damage):/, "the damage behind a state change isn't told"], [/^atMoment: effectGain copiesApplied: \{"not":"source:/, "what gave the Effect isn't told"],
   [/^rolls: ignores a condition: \{"not":"source:/, "what a Save is made against isn't told there"], [/^changesAction: actionLine: \{"not":"roll:attribute:/, "a card's line is written before the roll"]
 ];
 const rowsOut = [], dead = [], alarms = [], kept = [], whole = new Map();

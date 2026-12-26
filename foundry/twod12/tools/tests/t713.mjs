@@ -19,7 +19,7 @@ const someone = async rules => {
 };
 const START = { turnStart: a => AU.applyTurnStartEffects(a), encounterStart: a => AU.applyEncounterStartEffects(a) };
 
-for (const m of ["turnStart", "encounterStart"]) for (const type of ["atMoment", "grants"]) {
+for (const m of ["turnStart", "encounterStart"]) for (const type of ["atMoment"]) {
   const mk = (fx, ev, extra = []) => H.rule(type, { moment: m, ...(type === "atMoment" ? { does: "givesEffect" } : {}), effect: ref(fx), ...(ev ? { effectValue: ev } : {}), ...(own(m).length + extra.length ? { when: [...own(m), ...extra] } : {}) });
   console.log(`--- ${type}, ${m}`);
   console.log(`  ${R.plainText(R.sentence(mk(rage, three)))} | ${R.plainText(R.sentence(mk(rage, { how: "raiseBy", amount: 1, max: 3 })))} | ${R.plainText(R.sentence(mk(rage, { how: "halfLevel" })))}`);

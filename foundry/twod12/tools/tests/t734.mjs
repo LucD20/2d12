@@ -20,7 +20,7 @@ for (const h of ["feature", "weapon", "armor", "folk"]) said("The Action", known
 said("uses of it", uses, "talent"); said("an Effect", gives, "gear");
 for (const r of [known, uses, gives]) said("works", r, "effect", 0);
 said("offered, works", { ...known, actionAs: "offer", when: ["self:bloodied"] }, "feature", 0);
-said("an Effect at a moment, works", { ...gives, moment: "encounterStart" }, "feature", 0);
+said("an Effect at a moment, works", { ...gives, ruleType: "atMoment", does: "givesEffect", moment: "encounterStart" }, "feature", 0); said("a grant with a moment (v0.1.7)", { ...gives, moment: "encounterStart" }, "feature", 2);
 said("only while Bloodied", { ...gives, when: ["self:bloodied"] }, "effect");
 const adds = host => X.partLines(uses, { host }).offered.map(l => l.key);
 check(`"+ Add" on an Effect: ${adds("effect").join(", ")}`, adds("effect").includes("boonsAndBanes"));

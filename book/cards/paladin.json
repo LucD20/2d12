@@ -12,15 +12,17 @@
     "automation": "gold",
     "rules": [
      {
-      "ruleType": "grants",
-      "effect": {
-       "uuid": "{{fx:Divine Power (1 Bane)}}"
-      },
+      "ruleType": "atMoment",
       "moment": "damage",
       "when": [
+       "user:is:self",
        "target:tag:profane",
        "damage:subtype:holy"
-      ]
+      ],
+      "does": "givesEffect",
+      "effect": {
+       "uuid": "{{fx:Divine Power (1 Bane)}}"
+      }
      }
     ]
    }
@@ -555,19 +557,21 @@
     "automation": "gold",
     "rules": [
      {
-      "ruleType": "grants",
-      "effect": {
-       "uuid": "{{fx:Radiant Zeal}}"
-      },
+      "ruleType": "atMoment",
       "moment": "turnStart",
       "when": [
+       "user:is:self",
        {
         "atLeast": [
          "self:escalation",
          1
         ]
        }
-      ]
+      ],
+      "does": "givesEffect",
+      "effect": {
+       "uuid": "{{fx:Radiant Zeal}}"
+      }
      }
     ]
    },

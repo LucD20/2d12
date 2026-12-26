@@ -44,9 +44,10 @@ const asks = new Map();   // actorUuid -> { close(v) } of the questions open on 
 export const askedAtStart = item => item?.type === "action" && !!item.system?.marksTarget;
 
 /** v0.0.633 (I4 slice 2, Lucas's steps 5 and 6): the tag of a question at a moment: "<moment> · <cost>". Pure. */
-export function askTag(when, ap = 0, asR = false) {
+export function askTag(when, ap = 0, asR = false, why = "") {   // why (v0.1.7): what happened ("Orc Warrior is Bloodied")
   const cost = `${Number(ap) || 0}${asR ? "R" : " AP"}`;
   if (when === "down") return `Mark fell · ${cost}`;
+  if (when === "state") return `${why} · ${cost}`;
   if (when === "turn") return `Start of your turn · ${cost}`;
   return `Start of the encounter · ${cost}`;
 }
@@ -66,7 +67,7 @@ export function askMarkAtStart(actor, item, o = {}) {
   next.finally(() => { if (queue.get(actor.uuid) === next) queue.delete(actor.uuid); }).catch(() => {});
   return next;
 }
-async function askOne(actor, item, { when = "start", ap = 0, asR = null } = {}) {
+async function askOne(actor, item, { when = "start", ap = 0, asR = null, why = "" } = {}) {
   const combat = game.combat, down = when === "down", start = when === "start";
   const R = asR ?? down;
   if (!combat?.started || (start && !startOpen(combat))) return false;
@@ -92,7 +93,7 @@ async function askOne(actor, item, { when = "start", ap = 0, asR = null } = {}) 
   if (start && marks) { try { showMarkNudge(actor.uuid, { title: `${item.name} (${Number(ap) || 0} AP)?`, subtitle: "Start of the encounter" }); } catch (e) { /* no canvas */ } }   // down: mark.mjs drew it
   const ctl = {};
   asks.set(actor.uuid, ctl);
-  const tag = askTag(when, ap, R), link = cardLink(item.name, item.uuid);
+  const tag = askTag(when, ap, R, esc(why)), link = cardLink(item.name, item.uuid);
   let id = null;
   try { id = await pickBar({ icon: marks ? "fa-crosshairs" : "fa-bolt", text: marks ? startPickText(link, tag) : usePickText(link, tag), options, cancel: "Skip", ctl, free: true, hold: false }); }   // v0.0.631 (playtest 25, B2): the map stays free (pickbar.mjs o.free)
   finally { if (asks.get(actor.uuid) === ctl) asks.delete(actor.uuid); try { clearMarkNudge(actor.uuid); } catch (e) { /* no canvas */ } }
@@ -105,7 +106,7 @@ async function askOne(actor, item, { when = "start", ap = 0, asR = null } = {}) 
   if (!opt) { await ChatMessage.create({ speaker, content: sysLine("fa-forward", `<b>${esc(actor.name)}</b> skips ${slink}.`, "fxm") }); return false; }
   const cost = Number(ap) || 0;
   if (R && cost > 0) { try { const C = await import("./combat.mjs"); if ((await C.spendAP(actor, cost, item.name, { reaction: true })) === false) return false; } catch (e) { return false; } }
-  const label = down ? "Reaction (mark fell)" : when === "turn" ? "Start of the turn" : "Start of the encounter";
+  const label = when === "state" ? why : down ? "Reaction (mark fell)" : when === "turn" ? "Start of the turn" : "Start of the encounter";
   return !!(await useAction(actor, item, { free: true, ap: cost, waitPick: true, ...(R ? { asReaction: true } : {}), label, ...(start ? { encStart: true } : {}), ...(marks ? { markToken: opt.token } : {}) }));
 }
 
@@ -135,13 +136,13 @@ export function registerEncStart() {
 }
 
 /** The GM, when the combat starts (startstack.mjs): a new start (a combat started again), then each asked Action's answerer is asked. */
-export async function askAtStart(combat, list, { when = "start" } = {}) {
+export async function askAtStart(combat, list, { when = "start", why = "" } = {}) {
   if (when === "start" && combat?.getFlag?.(F, "startOver")) { try { await combat.unsetFlag(F, "startOver"); } catch (e) { /* gone */ } }
   const { answererFor } = await import("./healwin.mjs");
   for (const { actor, item, ap = 0, asR = null } of list) {
     const who = answererFor(actor);
-    if (!who || who.id === game.user.id) askMarkAtStart(actor, item, { when, ap, asR }).catch(e => console.warn("twod12 | a mark's question", e));
-    else game.socket.emit("system.twod12", { type: "ssAsk", userId: who.id, data: { actorUuid: actor.uuid, itemId: item.id, when, ap, asR } });
+    if (!who || who.id === game.user.id) askMarkAtStart(actor, item, { when, ap, asR, why }).catch(e => console.warn("twod12 | a mark's question", e));
+    else game.socket.emit("system.twod12", { type: "ssAsk", userId: who.id, data: { actorUuid: actor.uuid, itemId: item.id, when, ap, asR, why } });
   }
 }
 /** The answerer's side of askAtStart. */
@@ -149,5 +150,5 @@ export async function onAsk(data) {
   let a = null; try { a = await fromUuid(data.actorUuid); } catch (e) { a = null; }
   const actor = a?.documentName === "Actor" ? a : a?.actor ?? null;
   const item = actor?.items?.get?.(data.itemId);
-  if (item) return askMarkAtStart(actor, item, { when: ["down", "turn"].includes(data.when) ? data.when : "start", ap: Number(data.ap) || 0, asR: data.asR ?? null });
+  if (item) return askMarkAtStart(actor, item, { when: ["down", "turn", "state"].includes(data.when) ? data.when : "start", why: String(data.why ?? ""), ap: Number(data.ap) || 0, asR: data.asR ?? null });
 }

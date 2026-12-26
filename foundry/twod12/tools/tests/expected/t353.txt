@@ -30,8 +30,8 @@ Steady Draw extraD(T3 preStrained): 1 | 2dE(T2,esc1): 2d4
 Shifting Aim moved: 1B(field:true)
 Cornered bloodied/healthy: 1 0
 Drifting hook: drift
-Escalation hooks pal/arc: state:Kindled Wrath | damaged:Thrill of the Kill
-Judge messages enc/markDown: 1  (v0.0.633: the markDown one is a Reaction to the moment markedDown)
+Escalation hooks pal/arc: Kindled Wrath | Thrill of the Kill
+Judge messages enc: 1 (v0.0.633: the markDown one is a Reaction to the moment markedDown)
 === 4. STACKING & DURATION CLOCKS ===
 covers (v0.0.779: each keeps its own; a 1 for 3 rounds doesn't cover a 2 for 1 round): false
 covers, Fading 3 over 2, 2 over 3: true false

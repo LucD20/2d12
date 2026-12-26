@@ -16,8 +16,8 @@ const refN = (x, ctx, d) => ctx?.names?.[x?.uuid] || x?.name || d;
 /* ------------------------------------------------------------------ the ten types, in words (the new rule's list, the rule's head line) */
 export const TYPE_LIST = [
   ["rolls", "On matching Rolls", "Boons, Banes, extra damage, what a roll ignores"], ["stats", "A number on the sheet", "Defense, Speed, Guard, Resistance, Weakness…"],
-  ["actionPoints", "Action Points", "more, fewer or lost AP"], ["atMoment", "At a moment", "damage, an Effect or a message when something happens"],
-  ["grants", "Grants", "an Effect or an Action while it lasts, or at a moment"], ["changesAction", "Changes an Action", "a card line, a cost, a weapon property"],
+  ["actionPoints", "Action Points", "more, fewer or lost AP"], ["atMoment", "At a moment", "damage, an Effect, an Action or a message when something happens"],
+  ["grants", "Grants", "an Effect or an Action while it lasts"], ["changesAction", "Changes an Action", "a card line, a cost, a weapon property"],
   ["limits", "Limits", "what they can't do, how they move"], ["senses", "Senses", "sight, light, how they are perceived"],
   ["aura", "An Aura", "an area around them, with rows"], ["coreBehavior", "A core behavior", ""]
 ];
@@ -62,15 +62,14 @@ const COUNT_W = { bonus: "a bonus", increase: "an increase", setTo: "set to the 
 const HOW_W = { moreAtTurnStart: "at the start of each of their turns", regainsLess: "when they regain AP at the end of their turn", losesNow: "now, once" };
 export const MOMENT_W = { turnStart: "at the start of each of their turns", turnEnd: "at the end of each of their turns", encounterStart: "at the start of each encounter", actionUse: "after they use an Action", damage: "when they deal damage", stateChange: "when a creature becomes Bloodied or Strained, or goes Down", actionRoll: "when an Action's roll gets its Tier", effectGain: "when a creature gains an Effect" };
 // v0.0.771 (stage 7b): a stateChange or actionRoll rule's moment in its old words, from its terms (fxrules.mjs momentTerms' label)
-const SAID_W = { "Mark Down": "when the creature they marked goes Down", "Damaged Down": "when an enemy they damaged goes Down", "Ally Bloodied/Down": "when an ally becomes Bloodied or goes Down", "Enemy Strike miss": "when an enemy misses them with a Strike", "Origin gains Prone/Hindered": "when their origin gains Prone or Hindered" };
-const momentW = r => SAID_W[R.momentLabel(r)] ?? MOMENT_W[r.moment] ?? r.moment;
+const SAID_W = { "Enemy Strike miss": "when an enemy misses them with a Strike", "Origin gains Prone/Hindered": "when their origin gains Prone or Hindered" };
+const momentW = r => R.momentThey(r) || (SAID_W[R.momentLabel(r)] ?? MOMENT_W[r.moment] ?? r.moment);
 const WHAT_W = { chargeLine: "a Charge's straight line", toll: "a price on an Action, or it is cut short", distance: "an Action's Distance", traits: "an Action's traits", useOption: "a choice before the roll, once a day", rollChoice: "the Modifier an Action rolls", surgeCost: "an Action's Surge cost", actionLine: "an Action's card line", apCost: "an Action's AP cost", evadeSquares: "the Evade distance", weaponProperty: "a weapon's property", startingMastery: "a starting Mastery", actionText: "an Action's text" };
 const needsAmount = r => !["immunity", "frequencyUses", "material", "coverGiven"].includes(r.stat);
 const onEffect = m => !m?.host || m.host === "effect";   // v0.1.3 (H4): with no moment, only an Effect gives uses (fxrules.mjs idleIssues)
-const usesNoMoment = (r, m) => !!r.action && r.actionAs === "uses" && !r.moment && onEffect(m);
-const usesLine = (r, m) => usesNoMoment(r, m) || (!!r.action && !!r.moment);
+const usesNoMoment = (r, m) => !!r.action && r.actionAs === "uses" && onEffect(m);
 const doesW = (r, ctx) => (r.does === "damage" ? `deals ${r.dice || "…"}${r.pool ? ` [${r.pool === "M" ? "R" : "V"}]` : ""}${r.subtype ? ` ${slugLabel("subtype", r.subtype) || r.subtype}` : ""} damage`
-  : r.does === "givesEffect" ? `gives ${refN(r.effect, ctx, "an Effect (drop one)")}` : r.does === "postsMessage" ? `posts “${r.message?.text || "…"}”` : r.does === "copiesApplied" ? "gains the same, for as long" : "raises their Escalation by 1");
+  : r.does === "givesEffect" ? `gives ${refN(r.effect, ctx, "an Effect (drop one)")}` : r.does === "postsMessage" ? `posts “${r.message?.text || "…"}”` : r.does === "copiesApplied" ? "gains the same, for as long" : r.does === "offersAction" ? `offers ${refN(r.action, ctx, "an Action (drop one)")} for ${r.apCost ?? 0} AP${r.asReaction ? ", as a Reaction" : ""}` : "raises their Escalation by 1");
 const LIMIT_W = { blocksActions: "blocks the Actions its “if” lines name", cantReactToOrigin: "can't use Reactions its origin triggers", cantWillinglyMove: "can't willingly move", allTerrainDifficult: "all terrain is Difficult Terrain", ignoresDifficultTerrain: "ignores Difficult Terrain", passesThroughCreatures: "passes through creatures without Collision", creaturesNotDifficultTerrain: "creatures aren't Difficult Terrain", movementTriggersNoReactions: "its movement triggers no enemy Reactions", actionsTriggerNoReactions: "its Actions trigger no enemy Reactions", cantUseConsumables: "can't use consumables", chosenWhenApplied: "blocks what is chosen when it is applied" , firstSquareOnly: "Difficult Terrain: only its first square a movement is free (with Ignores Difficult Terrain)", spaceBlocksEnemies: "no enemy moves through its space, even Bloodied"};
 
 export const TYPE_LINES = {
@@ -113,27 +112,25 @@ export const TYPE_LINES = {
   ],
   atMoment: [
     L("moment", "on", "The moment", { pre: true, head: true, words: momentW }),
-    L("does", "does", "What it does", { head: true, paths: ["does", "effect", "dice", "pool", "subtype", "message"], words: doesW }),
+    L("does", "does", "What it does", { head: true, paths: ["does", "effect", "dice", "pool", "subtype", "message", "action", "apCost", "asReaction"], words: doesW }),
     // v0.1.3: each moment reads it; "+ Add" offers it after an Action only, and one written in { } stays (tidyRule)
-    L("effectValue", "value", "Sets or raises its value", { applies: r => (r.moment === "actionUse" || !!r.effectValue) && r.does === "givesEffect", words: r => `${r.effectValue.how === "halfLevel" ? "becomes half their level" : `${r.effectValue.how === "raiseBy" ? "rises by" : "becomes at least"} ${r.effectValue.amount ?? 1}`}${r.effectValue.max ? `, ${r.effectValue.max} at most` : ""}` }),
-    L("givesTo", "to", "The target gains it", { applies: r => r.moment === "actionRoll" && r.does === "givesEffect", seed: () => ({ givesTo: "target" }), words: () => "given to the target, not to them" }),
+    L("effectValue", "value", "Sets or raises its value", { applies: r => (["actionUse", "stateChange"].includes(r.moment) || !!r.effectValue) && r.does === "givesEffect", words: r => `${r.effectValue.how === "halfLevel" ? "becomes half their level" : `${r.effectValue.how === "raiseBy" ? "rises by" : "becomes at least"} ${r.effectValue.amount ?? 1}`}${r.effectValue.max ? `, ${r.effectValue.max} at most` : ""}` }),
+    L("givesTo", "to", "The target gains it", { applies: r => R.GIVES_TARGET.includes(r.moment) && r.does === "givesEffect", seed: () => ({ givesTo: "target" }), words: r => (r.moment === "stateChange" ? "given to that creature, not to them" : r.anyTarget ? "given to each target, not to them" : "given to the target, not to them") }),
     L("against", "against", "Against the target", { applies: r => r.moment === "actionRoll" && r.does === "givesEffect" && !r.givesTo, seed: () => ({ against: "target" }), words: () => "against the creature the roll was against" }),
-    L("oncePer", "limit", "Once a turn or an encounter", { applies: r => ["actionUse", "actionRoll"].includes(r.moment), seed: () => ({ oncePer: "turn" }), words: r => `once per ${r.oncePer}` })
+    L("anyTarget", "asks", "One of the targets is enough", { applies: r => R.asksEach(r), seed: () => ({ anyTarget: true }), words: () => "asked once for the Action: one of its targets is enough" }),
+    L("oncePer", "limit", "Once a turn or an encounter", { applies: r => R.countsOnce(r), seed: () => ({ oncePer: "turn" }), words: r => `once per ${r.oncePer}` })
   ],
   grants: [
-    L("moment", "on", "The moment", { pre: true, head: true, words: r => (r.moment ? momentW(r) : "while this lasts") }),
-    L("grant", "gives", "What it gives", { head: true, paths: ["effect", "action", "actionAs"], words: (r, ctx) => (r.action ? `the Action ${refN(r.action, ctx, "(drop one)")}${r.actionAs === "offer" ? ", offered" : r.actionAs === "uses" ? ", as uses" : ""}` : `the Effect ${refN(r.effect, ctx, "(drop one)")}`) }),
+    L("grant", "gives", "What it gives", { pre: true, head: true, paths: ["effect", "action", "actionAs"], words: (r, ctx) => (r.action ? `the Action ${refN(r.action, ctx, "(drop one)")}${r.actionAs === "offer" ? ", offered" : r.actionAs === "uses" ? ", as uses" : ""}` : `the Effect ${refN(r.effect, ctx, "(drop one)")}`) }),
     L("effectValue", "value", "Its value", { applies: r => !!r.effect, words: r => (r.effectValue.how === "halfLevel" ? "half their level" : `${r.effectValue.how === "raiseBy" ? "raised by" : "at least"} ${r.effectValue.amount ?? 1}`) }),
-    L("uses", "uses", "Uses and their AP", { paths: ["useCount", "apCost"], applies: usesLine, seed: () => ({ useCount: 1, apCost: 0 }), words: r => `${r.useCount ?? 1} use${(r.useCount ?? 1) === 1 ? "" : "s"} for ${r.apCost ?? 0} AP` }),
+    L("uses", "uses", "Uses and their AP", { paths: ["useCount", "apCost"], applies: usesNoMoment, seed: () => ({ useCount: 1, apCost: 0 }), words: r => `${r.useCount ?? 1} use${(r.useCount ?? 1) === 1 ? "" : "s"} for ${r.apCost ?? 0} AP` }),
     L("boonsAndBanes", "roll", "A Boon or a Bane on it", { applies: usesNoMoment, words: r => (r.boonsAndBanes.banes ? `${r.boonsAndBanes.banes} Bane` : `${r.boonsAndBanes.boons ?? 0} Boon`) }),
     L("distinctTargets", "limit", "A different creature each time", { applies: usesNoMoment, words: () => "a different creature each time" }),
     L("askOnHud", "limit", "Waits on the HUD", { applies: usesNoMoment, words: () => "waits on the HUD (can be cancelled)" }),
     // v0.0.880 (Hammer Then Beak): the granted use's weapon and damage subtype
     L("withCauseWeapon", "limit", "With the cause's weapon", { applies: usesNoMoment, words: () => "with the weapon of the Action that applied this effect" }),
     L("damageSubtype", "limit", "Its damage subtype", { applies: usesNoMoment, words: r => `its damage ${r.damageSubtype ?? "…"}` }),
-    L("asReaction", "limit", "Used as a Reaction", { applies: r => !!r.action && !!r.moment, words: () => "used as a Reaction" }),
-    L("tierRiders", "tiers", "On its Tiers", { applies: usesNoMoment, words: r => (r.tierRiders ?? []).map(t => `${t.onCritical ? "Critical" : `T${(t.tiers ?? []).join("/")}`}: ${t.text || "…"}`).join("; ") }),
-    L("message", "posts", "Posts a message", { applies: r => !!r.moment, words: r => `“${r.message?.text || "…"}”` })
+    L("tierRiders", "tiers", "On its Tiers", { applies: usesNoMoment, words: r => (r.tierRiders ?? []).map(t => `${t.onCritical ? "Critical" : `T${(t.tiers ?? []).join("/")}`}: ${t.text || "…"}`).join("; ") })
   ],
   changesAction: [
     L("what", "changes", "What it changes", { pre: true, head: true, words: r => WHAT_W[r.what] }),
@@ -434,7 +431,7 @@ export function triggerParts(s = {}) {
   return { shown, offered };
 }
 /** Where a trigger's `when` is read: its moment's point, on an Action (null: no moment, nothing to read). */
-export const triggerReads = s => (momentOf(s) ? { points: [R.MOMENT_LIST[momentOf(s)].point], host: "action", readers: R.readersAt("trigger", momentOf(s)) } : null);
+export const triggerReads = s => (momentOf(s) ? { points: [R.MOMENT_LIST[momentOf(s)].point], host: "action", readers: R.readersAt("trigger", momentOf(s), { auto: !(s.reaction || s.reactionUse) }) } : null);
 /** The families "+ Add › Only when…" offers a trigger: only those its moment can read (a role its moment lacks is never offered). */
 export function triggerFamilies(s = {}) {
   const wr = triggerReads(s);

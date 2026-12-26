@@ -12,7 +12,8 @@ const F = "twod12";
 export const onceKey = (e, kind, i) => `${String(sameKey(e) || e.id).replace(/\./g, "_")}~${kind}${i}`;
 export const ownIndex = (c, actor) => c.turns.findIndex(x => x.actor === actor || (actor?.isToken && x.tokenId === actor.token?.id));
 /** What the creature has used: { [key]: { at, vs, msg } }. */
-export const onceOf = actor => actor?.getFlag?.(F, "once") ?? actor?.flags?.[F]?.once ?? {};
+const sent = new Map();   // v0.1.7: what this client just asked the GM to stamp (writeOnce), until the GM's stamp arrives: a second quick Apply counts it
+export const onceOf = actor => { const own = actor?.getFlag?.(F, "once") ?? actor?.flags?.[F]?.once ?? {}, s = actor && sent.get(actor.uuid); return s && Date.now() - s.t < 5000 ? { ...own, ...s.entries } : own; };
 const rests = actor => Number(actor?.getFlag?.(F, "restCount") ?? actor?.flags?.[F]?.restCount) || 0;
 /** Pure: now, as `at` says it; "": there is nothing to count in (no encounter). */
 export const onceNow = (per, combat, actor = null) => (per === "day" ? `rest:${rests(actor)}` : combat?.started && combat.id ? `${combat.id}:${Number(combat.round) || 0}:${Number(combat.turn) || 0}` : "");
@@ -35,7 +36,11 @@ export function stampOnce(rule, actor, kept, key, { combat = globalThis.game?.co
 /** Remembers these uses: { [key]: entry, or null to take one back }. Only an owner writes; else the GM (damage.mjs). */
 export async function writeOnce(actor, entries) {
   if (!actor || !Object.keys(entries ?? {}).length) return;
-  if (actor.isOwner === false) return globalThis.game?.socket?.emit("system.twod12", { type: "writeOnce", actorUuid: actor.uuid, entries });
+  if (actor.isOwner === false) {
+    const s = sent.get(actor.uuid), t = Date.now();
+    sent.set(actor.uuid, { t, entries: { ...(s && t - s.t < 5000 ? s.entries : {}), ...entries } });
+    return globalThis.game?.socket?.emit("system.twod12", { type: "writeOnce", actorUuid: actor.uuid, entries });
+  }
   await actor.setFlag(F, "once", { ...onceOf(actor), ...entries });
 }
 

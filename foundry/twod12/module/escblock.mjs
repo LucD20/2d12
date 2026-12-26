@@ -42,7 +42,7 @@ export function passiveState(actor, it, now = escalationOf(actor) ?? 0, combat =
   if (now < passiveThreshold(it)) return "off";
   // An Effect each turn (Killer's Focus, Radiant Zeal): there = Ready; given this turn-cycle and gone = Used; not given yet = Active.
   for (const r of itemRules(it.system, "feature")) {
-    const fxUuid = (r.ruleType === "atMoment" && r.moment === "turnStart" && r.does === "givesEffect") || (r.ruleType === "grants" && r.moment === "turnStart")
+    const fxUuid = r.ruleType === "atMoment" && r.moment === "turnStart" && r.does === "givesEffect"
       ? (r.effect?.uuid ?? "") : "";
     if (!fxUuid) continue;
     if ([...(actor.effects ?? [])].some(e => !e.disabled && e.getFlag?.(F, "effectUuid") === fxUuid)) return "ready";

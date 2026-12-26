@@ -1,4 +1,4 @@
-model: offers kept: offer | at a moment: known | on an Effect: none
+model: offers kept: offer | at a moment: offersAction 1 | on an Effect: none
 sentence: Offers Stand in the Situational tab while this effect lasts (an Action the creature has).
 label: Offers Stand
 offersOf: Stand <- Prone (Condition) | Crawl <- Prone (Condition) | Break Free <- Grabbed (Condition), Immobilized (Condition) | Shake Off <- Burning (Effect), Hex (Effect)

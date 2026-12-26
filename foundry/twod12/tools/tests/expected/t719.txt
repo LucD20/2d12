@@ -4,7 +4,7 @@ ok   its value: 3
 ok   the first only while Bloodied (it isn't), the second always: the second
 ok   ... Bloodied: both
 ok   one that comes to 0 deals nothing
-ok   on a Feature: nothing, as before (Lucas's to decide)
+ok   on a Feature: it deals it too (v0.1.7; Lucas), from the creature itself
 ok   Shake Off's Tier 2: both halved, then the Effect ends
 ok   it is one Lingering for Shake Off
 ok   the Lingering condition with the damage chosen for it

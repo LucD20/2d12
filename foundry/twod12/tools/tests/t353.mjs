@@ -242,8 +242,8 @@ console.log("=== 3. ACTIVE FEATURES & JUDGE PARITY ===");
   game.combat = oldCombat;
   console.log("Cornered bloodied/healthy:", chips(orcB, ["body", "__name:shove"], /Cornered/).length, chips(orcH, ["body", "__name:shove"], /Cornered/).length);
   console.log("Drifting hook:", MV.isDrifting(makeActor("Wisp", { items: [wispDrifting] })) ? "drift" : "");
-  console.log("Escalation hooks pal/arc:", ST.escHooksOf(pal).map(h => `${ST.hookSite(h)}:${h.source}`).join(","), "|", ST.escHooksOf(arc).map(h => `${ST.hookSite(h)}:${h.source}`).join(","));
-  console.log("Judge messages enc/markDown:", AU.messagesFor(pal, "encounter").length, AU.messagesFor(pal, "markDown").map(m => `rx:${!!m.reaction}`).join(","), "(v0.0.633: the markDown one is a Reaction to the moment markedDown)");
+  console.log("Escalation hooks pal/arc:", ST.escHooksOf(pal).map(h => h.source).join(","), "|", ST.escHooksOf(arc).map(h => h.source).join(","));
+  console.log("Judge messages enc:", AU.messagesFor(pal, "encounter").length, "(v0.0.633: the markDown one is a Reaction to the moment markedDown)");
 }
 
 console.log("=== 4. STACKING & DURATION CLOCKS ===");

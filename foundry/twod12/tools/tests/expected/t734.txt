@@ -16,6 +16,9 @@ ok   works (effect): nothing
 ok   works (effect): nothing
 ok   offered, works (feature): nothing
 ok   an Effect at a moment, works (feature): nothing
+ok   a grant with a moment (v0.1.7) (feature)
+       "moment" isn't a key of grants
+       a grant has no moment: write it as "atMoment", with "does": "givesEffect" (an Effect), "offersAction" (an Action) or "postsMessage"
 ok   only while Bloodied (effect)
        its "when" isn't read: the grant is made once, when the Effect is applied
 ok   "+ Add" on an Effect: boonsAndBanes, distinctTargets, askOnHud, withCauseWeapon, damageSubtype, tierRiders

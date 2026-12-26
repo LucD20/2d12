@@ -557,19 +557,21 @@
     "automation": "gold",
     "rules": [
      {
-      "ruleType": "grants",
-      "effect": {
-       "uuid": "{{fx:Killer's Focus}}"
-      },
+      "ruleType": "atMoment",
       "moment": "turnStart",
       "when": [
+       "user:is:self",
        {
         "atLeast": [
          "self:escalation",
          1
         ]
        }
-      ]
+      ],
+      "does": "givesEffect",
+      "effect": {
+       "uuid": "{{fx:Killer's Focus}}"
+      }
      }
     ],
     "folder": "Archer"
@@ -809,28 +811,23 @@
       ]
      },
      {
-      "ruleType": "grants",
+      "ruleType": "atMoment",
+      "moment": "encounterStart",
+      "does": "offersAction",
       "action": {
        "name": "Mark Quarry"
-      },
-      "moment": "encounterStart",
-      "actionAs": "uses",
-      "message": {
-       "to": "ownersAndGm",
-       "text": "choose a creature to mark. Target it and use your marking Action:"
       }
      },
      {
-      "ruleType": "grants",
+      "ruleType": "atMoment",
+      "moment": "stateChange",
+      "when": [
+       "target:mark:marked",
+       "target:becomes:down"
+      ],
+      "does": "offersAction",
       "action": {
        "name": "Mark Quarry"
-      },
-      "moment": "stateChange",
-      "when": ["target:mark:marked", "target:becomes:down"],
-      "actionAs": "uses",
-      "message": {
-       "to": "ownersAndGm",
-       "text": "your mark, {mark}, went Down. Choose a new one: target a creature and use your marking Action:"
       }
      }
     ],

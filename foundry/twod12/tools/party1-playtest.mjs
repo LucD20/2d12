@@ -390,7 +390,7 @@ export const PARTY1_CARDS = [
       { heading: "Earth Gate", body: [], foundry: { fx: { all: ["{{fx:Living Stone (Earth Gate)}}"] } } },
       { heading: "Fire Gate", body: [], foundry: { fx: { all: ["{{fx:Fire Gate}}"] } } }
     ],
-    foundry: { img: "icons/svg/sun.svg", folder: "Kineticist (Playtest)", rules: [{ ruleType: "grants", action: { name: "Channel Elements" }, moment: "encounterStart", actionAs: "known", apCost: 0 }], automation: "gold", automationNote: "the Mode's pick (Earth Gate or Fire Gate), the Gate's Effect on you until the end of the encounter, one at a time (the other ends); the 0 AP use at the start of an encounter (a row of the start stack, its question in the Situational tab). By hand: the Single Gate choice (one open Gate)." }
+    foundry: { img: "icons/svg/sun.svg", folder: "Kineticist (Playtest)", rules: [{ ruleType: "atMoment", moment: "encounterStart", does: "offersAction", action: { name: "Channel Elements" }, apCost: 0 }], automation: "gold", automationNote: "the Mode's pick (Earth Gate or Fire Gate), the Gate's Effect on you until the end of the encounter, one at a time (the other ends); the 0 AP use at the start of an encounter (a row of the start stack, its question in the Situational tab). By hand: the Single Gate choice (one open Gate)." }
   },
   // v0.0.936 (book, Chapter 20, Gates and Channeling: "While a Gate is active, you can [...] cast spells of that Gate's Path"): the class's text as a
   // Feature, so its rules block the spells of a Gate that isn't active

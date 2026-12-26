@@ -56,6 +56,7 @@ import { setupFor } from "./setup.mjs";
 import { coverBetween, coverWhy } from "./cover.mjs";
 import { whoKnows } from "./spellknow.mjs";   // v0.0.979: who knows the spell (the GM's fold on its card)
 import { reactionsOffWhy, useBlockedWhy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered
+import { seenBy } from "./states.mjs";
 import { hasCore, rulesOfType, shortName, useFactsOf, ruleHolds, momentFacts, itemIdMarks, weaponMarks } from "./rulequery.mjs";
 import { consumeGrant, attachGrantCard, withGrantLine } from "./freeuse.mjs";
 import { zoneOf } from "./zone.mjs";   // v0.0.261 (Consecrated Ground): the zone a Version's effects describe goes on the placed area
@@ -1805,7 +1806,7 @@ export async function useAction(actor, item, opts = {}) {
   try { blood = await bloodOnUse(actor, item, apCost); } catch (e) { console.warn("twod12 | blood stacks", e); }
   // v0.0.612 (Sorcerer S31; fxrules.mjs, a `moment` rule's trigger "afterAction"): "after you use a [Fire, Spell] Action of 2 AP or more, once a turn"
   // v0.1.3 (C4, H10): all that is known of this use, for the rules that answer it (automation.mjs afterUseRules); moved (v0.0.788): action:moved-user
-  const used = { traits: rollTraits(rollUse, src, actionSlugOf(item)), ap: version.ap, weapon: isWeapon ? weapon ?? previewWeapon : null, reaction: asRx, released: Number(blood?.release) > 0, moved: movesUser(useTraits, version, basicKey) };
+  const used = { traits: rollTraits(rollUse, src, actionSlugOf(item)), ap: version.ap, weapon: isWeapon ? weapon ?? previewWeapon : null, reaction: asRx, released: Number(blood?.release) > 0, moved: movesUser(useTraits, version, basicKey), on: partiesOf(actor, shownTargets, targetObjs) };   // v0.1.7: on, its targets, each asked by itself
   try { await (await import("./automation.mjs")).applyAfterActionMoments(actor, item, apCost, used); } catch (e) { console.warn("twod12 | after an Action", e); }
   const logId = foundry.utils?.randomID?.() ?? "";   // v0.0.597: the Encounter Log's line of this use (a retarget renames its targets)
   const animModLabel = String(src?.chip ?? "").replace(/\s*[+\u2212-]\s*\d+$/, "") || "Modifier";
@@ -1877,7 +1878,7 @@ export async function useAction(actor, item, opts = {}) {
   // a Tier 1). v0.1.3 (R16): any Action's roll, each target with its own Tier; only a [Strike]'s Tier 1 was asked
   if (rollsAtOthers && !saveAct && !version.noTiers && (mres || chk) && game.combat?.started) {
     try {
-      const { raiseEscalation } = await import("./escalation.mjs"), { seenBy } = await import("./states.mjs");
+      const { raiseEscalation } = await import("./escalation.mjs");
       for (const t of mres ? mres.map(r => ({ uuid: r.uuid, chk: r.chk })) : targets.map(t => ({ uuid: t.uuid, chk }))) {
         const doc = await fromUuid(t.uuid).catch(() => null), tActor = doc?.documentName === "Actor" ? doc : doc?.actor;
         if (!tActor || tActor.uuid === actor.uuid) continue;
@@ -2815,12 +2816,14 @@ export async function appliedOnCard(msg, name, word, fallback = "") {
   await msg.update({ content: CC.replaceCard(msg.content, old, m), "flags.twod12.cc": m });
 }
 
+/** v0.1.7: an Action's targets as the rules after it ask them (automation.mjs afterUseRules): [{ actor, uuid, name, side, distance }]. */
+const partiesOf = (actor, shown, objs) => (shown.length ? objs : []).map(t => ({ t, a: t?.actor ?? t?.document?.actor })).filter(x => x.a).map(({ t, a }) => ({ actor: a, uuid: t.document?.uuid ?? t.uuid, name: t.name ?? a.name, side: null, distance: a.uuid === actor.uuid ? 0 : null, ...(seenBy(actor, a) ?? {}) }));
 /**
  * v0.0.971 (Follow-Through; automation.mjs applyRollMoments): the Effects the roller's own rules give at this roll. tiers: [{ uuid, name, tier, crit }].
  * use, causeTraits: applyRollMoments'. What they gave is a word beside its target on the card (appliedOnCard). again: the card was retargeted.
  */
 async function rollMoments(actor, item, tiers, { msg = null, use = {}, causeTraits = [], echo = 0, again = false } = {}) {
-  const AU = await import("./automation.mjs"), { seenBy } = await import("./states.mjs"), targets = [];
+  const AU = await import("./automation.mjs"), targets = [];
   for (const t of tiers) {
     const doc = await fromUuid(t.uuid).catch(() => null), a = doc?.documentName === "Actor" ? doc : doc?.actor;
     if (!a || a.uuid === actor.uuid) continue;

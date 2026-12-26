@@ -8,5 +8,5 @@ mark.mjs opens it: true | the data model: true
 a reaction use spends the Reaction Point: true
 a grant of an Action at a moment asks: true | at the start of the turn too: true
 the start stack per the book: every Action a row: true | Resolve asks in the tab: true
-Judge: {"reactionUse":true,"trigger":{"moment":"stateChange","when":["target:mark:judge","target:becomes:down"]},"reactsTo":"pick","rules":["grants:encounterStart:Judge:0"]}
+Judge: {"reactionUse":true,"trigger":{"moment":"stateChange","when":["target:mark:judge","target:becomes:down"]},"reactsTo":"pick","rules":["atMoment:encounterStart:Judge:0"]}
 editor: the part: true | Used on, pick: true

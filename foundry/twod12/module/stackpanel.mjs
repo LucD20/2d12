@@ -92,6 +92,7 @@ export function eventText(st) {
   if (b.kind === "stand") return `${who} stands up`;
   if (b.kind === "markdown") return `${who} goes Down`;
   if (b.kind === "turnend") return `${who} ends its turn`;
+  if (b.kind === "turnstart") return `${who} starts its turn`;
   if (b.kind === "landed") return b.label === "Down" ? `${tgt || who} goes Down` : `${tgt || who} takes ${formatHeldDamage(`${b.dealt ?? 0} [V]`)}`;
   if (b.kind === "against") return `${who} strikes ${tgt}`;
   if (st?.hold && b.targets) return `${who} &rarr; ${b.targets.map((t, n) => `${nameFor(t, n)} ${t.held}`).join(", ")} held`;   // v0.0.995
