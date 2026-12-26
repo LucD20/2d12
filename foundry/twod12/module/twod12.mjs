@@ -1,3 +1,4 @@
+import { noteNames } from "./facts.mjs";
 import { maskMessage, watchScreen } from "./namemask.mjs";
 import { renderKnows } from "./spellknow.mjs";
 import { registerAuraHooks } from "./aura.mjs";
@@ -290,6 +291,8 @@ Hooks.once("init", () => {
   DocumentSheetConfig.registerSheet(Actor, "twod12", NpcSheet, { types: ["npc"], makeDefault: true, label: "2d12 NPC Sheet" });
   // v0.0.441 (pack SHEETS-HUD): the one-page NPC sheet (v0.0.375) and its world setting "New NPCs open with" are retired: the small NPC sheet
   // replaces it. An NPC still set to it opens the NPC sheet (the GM's client clears the flag once, at ready).
+  // v0.1.12: the names a rule's slug can't give back ("Living Stone (Earth Gate)"), for the rules' words
+  Hooks.once("ready", () => noteNames([...game.packs].filter(p => p.documentName === "Item").flatMap(p => [...p.index]).concat([...game.items]).filter(x => ["action", "effect"].includes(x.type)).map(x => x.name)));
   Hooks.once("ready", async () => {
     if (!game.user?.isGM) return;
     for (const a of game.actors?.contents ?? []) {

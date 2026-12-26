@@ -7,7 +7,7 @@ Bulwark of Faith: An enemy would deal damage with a [Strike] Action, from the Ac
 Heckle: An enemy that can hear them would use an Action, a Round Action or an Encounter Action, that isn't a Reaction.
    [is] an Interrupt (before it happens) | [on] a creature would use an Action | [if] a Round Action | [or] an Encounter Action | [unless] a Reaction | [if] the creature is an enemy | the creature can hear them | [used on] the triggering creature | [card] The target would use a Round or Encounter Action (not a Reaction).
 Judge: The creature they Judged goes Down.
-   [is] a Trigger (after it happens) | [on] a creature becomes Bloodied or Strained, or goes Down | [if] the target is the creature they Judged | that makes it Down | [used on] a creature you pick | [card] none: the sentence above is shown
+   [is] a Trigger (after it happens) | [on] a creature becomes Bloodied or Strained, or goes Down | [if] the target is the creature they Judged | that makes them Down | [used on] a creature you pick | [card] none: the sentence above is shown
 Living Stone: A creature would deal damage with a [Strike] Action, against them, while they have Living Stone Earth Gate.
    [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] with a [Strike] Action | against them | they have Living Stone Earth Gate | [used on] you | [card] A [Strike] Action would damage you (while your Earth Gate is active).
 Opportunity Attack: An enemy would leave a square, or an enemy would use the Stand Action.
@@ -28,8 +28,8 @@ Snap Shot: An enemy would enter a square adjacent to them.
    [is] an Interrupt (before it happens) | [on] a creature would enter a square | [if] the creature is an enemy | the creature is adjacent to them | [used on] the triggering creature | [card] The target would enter a square adjacent to you.
 Stone Blood: A creature deals damage with a [Melee, Strike] Action, from the Action itself, against them.
    [is] a Trigger (after it happens) | [on] a creature deals damage | [if] with a [Melee] Action | with a [Strike] Action | from the Action itself | against them | [used on] you | [card] A [Melee, Strike] Action damages you.
-Take the Opening: An ally deals damage with a [Strike] Action, from the Action itself, against an enemy, that makes it Bloodied, that makes it Strained or from a Tier 3.
-   [is] a Trigger (after it happens) | [on] a creature deals damage | [if] with a [Strike] Action | from the Action itself | the creature is an ally | the target is an enemy | that makes it Bloodied, that makes it Strained or from a Tier 3 | [used on] the creature it is done to | [card] An ally's [Strike] Action makes the target Bloodied or Strained, or is a Tier 3.
+Take the Opening: An ally deals damage with a [Strike] Action, from the Action itself, against an enemy, that makes them Bloodied, that makes them Strained or from a Tier 3.
+   [is] a Trigger (after it happens) | [on] a creature deals damage | [if] with a [Strike] Action | from the Action itself | the creature is an ally | the target is an enemy | that makes them Bloodied, that makes them Strained or from a Tier 3 | [used on] the creature it is done to | [card] An ally's [Strike] Action makes the target Bloodied or Strained, or is a Tier 3.
 Unbound Mind: They would make a Save against a [Magical] Action.
    [is] an Interrupt (before it happens) | [on] a creature would make a Save | [if] with a [Magical] Action | against them | [used on] you | [card] You would make a Save against a [Magical] Action (every spell is one).
 a Reaction with no moment says so: true 

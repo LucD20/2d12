@@ -10,7 +10,7 @@ ok   resistsOf reads the creature's line: Resistance, Immunity; not a Weakness
 ok   insideFor keeps a row whose terms are about the creature (read for each one later); a cause term still decides
 ok   rowTargetTerms gives them
 --- a damage rule about the damage it takes (Anoint in Ash)
-When it takes Fire damage: it gains Ash Catches.
+When they take Fire damage: they gain Ash Catches.
 ok   it is no issue (target:is:self says whose)
 ok   Fire damage to the bearer gives it the Effect; another subtype doesn't
 ok   the bearer's own rule isn't read as the dealer's

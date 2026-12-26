@@ -29,7 +29,7 @@ is("2 AP", say(ad, [{ equals: ["action:ap", 2] }]), "+1 bonus to Armor Defense, 
 is("not from 2 AP or more", say(boon, [{ not: { atLeast: ["cause:ap", 2] } }]), "Their Rolls: 1 Boon, from a Version of less than 2 AP.");
 
 console.log("--- what gave the Effect, and what deals the damage");
-is("the Tier", say(res, [{ atLeast: ["source:tier", 2] }, { atLeast: ["cause:tier", 2] }]), "Has Resist 1 Fire, given on a Tier 2 or higher and from a Tier 2 or higher.");
+is("the Tier", say(res, [{ atLeast: ["source:tier", 2] }, { atLeast: ["cause:tier", 2] }]), "They have Resist 1 Fire, given on a Tier 2 or higher and from a Tier 2 or higher.");
 is("the trait", say(res, ["source:trait:spell", "cause:trait:spell"]), "Resist 1 Fire damage from [Spell] Actions, given by a [Spell] Action.");
 
 console.log("--- \"unless\" comes last");

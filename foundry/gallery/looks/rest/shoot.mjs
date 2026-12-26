@@ -7,7 +7,7 @@ const { chromium } = createRequire(path.join(REPO, "foundry/twod12/"))("playwrig
 const GROUPS = { g1: ["strip", 1460, "rows"], g2: ["stack", 860, "cols"], g3: ["windows", 640, "cols"], g4: ["sheets", 1140, "cols"], g5: ["map", 990, "cols"],
   g6: ["creation", 900, "cols"], g7: ["initiative", 1010, "cols"], g8: ["logs", 890, "cols"], g9: ["tools", 990, "cols"], g10: ["builders", 1010, "cols"], g11: ["card", 940, "cols"], g12: ["chat", 980, "cols"], g13: ["reactions", 990, "cols"], g14: ["overlays", 560, "cols"] };
 const want = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(GROUPS), SHOTS = path.join(HERE, "shots"); fs.mkdirSync(SHOTS, { recursive: true });
-const HIDE = "*, *::before, *::after { color: transparent !important; text-shadow: none !important; -webkit-text-fill-color: transparent !important; } img, svg { visibility: hidden !important; }";
+const HIDE = "*, *::before, *::after { color: transparent !important; text-shadow: none !important; -webkit-text-fill-color: transparent !important; -webkit-text-stroke-width: 0 !important; } img, svg { visibility: hidden !important; }";
 /** Each text node's color, box and place in the page; and each element's size by its path. */
 const read = () => { const texts = [], boxes = {}, path = e => { const a = []; for (; e && e.id !== "page"; e = e.parentElement) a.unshift(`${e.tagName.toLowerCase()}${e.classList.length ? "." + [...e.classList].filter(c => !/^theme-|^themed$/.test(c)).join(".") : ""}:${[...(e.parentElement?.children ?? [])].indexOf(e)}`); return a.join(">"); };
   const w = document.createTreeWalker(document.getElementById("page"), NodeFilter.SHOW_TEXT);

@@ -103,7 +103,7 @@ add("effects", "effect", "Feint (Boon)", "icons/svg/daze.svg", fxSys(
 add("effects", "effect", "Feinted (Critical)", "icons/svg/daze.svg", fxSys(
   "<p>Until the end of its turn, you can't use a Reaction for which the creature that feinted you is the triggering creature.</p>",
   [{ ruleType: "limits", cantReactToOrigin: true }],
-  { negative: true, ends: { duration: { until: "endOfTurn" } }, hoverText: "No Reactions against the creature that feinted it, until the end of that creature's turn." }
+  { negative: true, ends: { duration: { until: "endOfTurn" } }, hoverText: "No Reactions against the creature that feinted you, until the end of that creature's turn." }
 ), "Basic Action Effects");
 // OT (book 2026-10-30): Rimebrand is a turn buff with no roll.
 add("effects", "effect", "Rimebrand", "icons/svg/frozen.svg", fxSys(
@@ -147,7 +147,7 @@ cond("Half-Blinded", CI("half-blinded"), "<p>Your Sight perceives no creature be
 cond("Deafened", CI("deafened"), "<p>Your Hearing perceives nothing. A creature you can't see is Unsensed to you, unless another of your senses perceives it (see Senses). You are immune to [Auditory] Actions: they can't target or affect you. Your [Incanted] Actions take 1 Bane. Every spell is Incanted unless Subtle removes it.</p>", [
   { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: ["action:trait:incanted"] },
   { ruleType: "senses", hearing: "cantHear" }
-], { hoverText: "Hears nothing, [Auditory] Actions can't target or affect it, and its [Incanted] Actions take 1 Bane." });
+], { hoverText: "You hear nothing, [Auditory] Actions can't target or affect you, and your [Incanted] Actions take 1 Bane." });
 cond("Provoked", CI("provoked"), "<p>Provoked always has a value and is always <b>by</b> a creature, such as Provoked 2 by the goblin. Your Actions against any creature other than it take that many Banes. An Action whose targets include that creature takes no Bane from Provoked, whatever its other targets.</p>", [
   { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1, timesValue: true }, when: [{ not: "action:targets:origin" }] }
 ], { ends: { originBecomes: ["down"] }, hoverText: "Banes equal to its value on your Actions against anyone but the creature that provoked you.", hasValue: true, userIsOrigin: true });   // the Scoundrel's Foundry pass (Chapter 8): was Taunted (1 Bane)
@@ -1146,6 +1146,7 @@ for (const d of docs) if (d.type === "feature" && (/escalation/i.test(d.system.c
 {
   const FX = await import("../module/fxrules.mjs");
   const names = Object.fromEntries(docs.map(d => [uuidOf(d.pack, d.name), d.name]));
+  (await import("../module/facts.mjs")).noteNames(docs.filter(d => ["action", "effect"].includes(d.type)).map(d => d.name));   // v0.1.12
   // the Area line as the data model writes it (data.mjs: "2 / 3 Emanation", the Versions' own sizes)
   const areaOfCfg = sy => { const c = sy?.areaCfg; if (!c?.size) return String(sy?.area ?? ""); const sizes = [...new Set([...(sy.versions ?? [])].sort((a, b) => a.ap - b.ap).map(v => v.areaSize || c.size))], sz = sizes.length > 1 ? sizes.join(" / ") : c.size; return areaWords(c.shape, sz); };
   const ruled = list => (list ?? []).map((r, i) => FX.sparseRule({ ...r, id: r.id || `r${i + 1}` }));   // an id for each (the editor's selection, spent and once-a keys)

@@ -11,7 +11,7 @@ the module wires hooks and keeps the effects it made: true
 Holy damage to a Profane creature: enf | Fire damage: nothing | not Profane: nothing | no damage dealt: nothing | mixed damage: enf
 an Escalation passive trigger (from 2): at 1: nothing | at 2: enf
 applied when the damage is applied: true
-Aura 3: Allies inside, and this creature, gain …. | When it deals Holy damage to a creature with the Tag Profane: that creature gains an Effect.
+Aura 3: Allies inside, and this creature, gain …. | When they deal Holy damage to a creature with the Tag Profane: that creature gains an Effect.
 rules: [{"ruleType":"aura","size":3,"inside":[{"row":"givesEffect","affects":"allies","alsoOrigin":true,"effect":{"uuid":"Compendium.x.Item.vigil"}}]},{"ruleType":"atMoment","moment":"damage","when":["user:is:self","target:tag:profane","damage:subtype:holy"],"effect":{"uuid":"Compendium.x.Item.enf"}}]
 --- v0.0.127: the roll dialog and the chat say when a trigger or a damage effect is in play
 Smite (Holy) against a Profane creature: Profane Judgment | a Fire-only Action: nothing | a creature that isn't Profane: nothing | no target: nothing

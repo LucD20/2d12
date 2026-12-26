@@ -22,17 +22,17 @@ asked first: Daunted origin, Provoked origin, Dazed value, Grabbed origin | Stag
    Vulnerable 2 (EoT): Rolls against them: 2 Boons.
    Staggered (Round) (2 rounds): They can't use Round Actions.
    Provoked 2 (1 round): Their Rolls: 2 Banes, unless the Action's targets include Orc Warrior.
-   Prone: Their [Melee] Actions: 1 Bane (Field). Rolls against them with [Melee] Actions: 1 Boon (Field) (on their Save against a [Melee, Save] Action: 1 Bane (Field)). Rolls against them with [Ranged] Actions: 1 Bane (Field) (on their Save against a [Ranged, Save] Action: 1 Boon (Field)). They can't use [Move] Actions or Evade, except Crawl, Stand and Break Free. Gives no Cover to other creatures, can be passed through without Collision, and ends when they Stand.
-   Hindered: Every Speed becomes floor(speed÷2).
+   Prone: Their [Melee] Actions: 1 Bane (Field). Rolls against them with [Melee] Actions: 1 Boon (Field) (on their Save against a [Melee, Save] Action: 1 Bane (Field)). Rolls against them with [Ranged] Actions: 1 Bane (Field) (on their Save against a [Ranged, Save] Action: 1 Boon (Field)). They can't use [Move] Actions or Evade, except Crawl, Stand and Break Free. They give no Cover to other creatures and can be passed through without Collision. It ends when they Stand.
+   Hindered: Every Speed is halved (rounded down).
    Hindered 2: Decrease every Speed by 2 (minimum 1).
-   Slowed 2: Regains -2 AP at the end of its turn (changes Max AP); ends after it spends AP.
+   Slowed 2: They regain 2 less AP at the end of their turn (this changes Max AP). It ends after they spend AP.
    Riled 2 (Fading): Mind and Appeal are 2 lower, for everything they set.
    Pressed 3: Their [Strike] Actions: 3 Banes (Pressure).
-   Quickened 2: Starts each turn with +2 AP (changes Max AP).
+   Quickened 2: They start each turn with 2 more AP (this changes Max AP).
    Winded 1: Body and Instinct are 1 lower, for everything they set.
    Daunted: Their Rolls: 1 Bane, while they see Orc Warrior. Moving closer to Orc Warrior is Difficult Terrain for them, while they see Orc Warrior.
-   Imperiled: Their Rolls: Doomed. Is Vulnerable 3.
-   Grabbed: Is Immobilized. Is Vulnerable 1. Held by the origin (occupies one hand; ends if out of Reach; its origin can drag them with its Advance).
+   Imperiled: Their Rolls: Doomed. They are Vulnerable 3.
+   Grabbed: They are Immobilized. They are Vulnerable 1. The origin holds them (this occupies one hand; it ends if they are out of Reach; the origin can drag them with an Advance).
 Vulnerable 2 (EoT): {"value":2,"duration":{"until":"endOfTurn","rounds":1}}
 Riled 3 (Fading): {"value":3,"duration":{"until":"fading","rounds":3}}
 Staggered (Encounter) (EoE): {"x":"encounter","duration":{"until":"endOfEncounter","rounds":1}}

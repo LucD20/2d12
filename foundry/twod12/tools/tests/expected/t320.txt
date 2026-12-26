@@ -27,7 +27,7 @@ editFolk reads it and saves nothing when locked (v0.0.661: the folk feature has 
 Pi and Fi: false | Pi and Pi: true | none and none: true | none and Pi: false
 createEffect keeps another subtype's: true | each deals its own damage at the end of the turn: true | Shake Off picks one: true
 --- 4. no "Special Actions" for an NPC's other Actions
-freqMore: {"round":"its own Round Actions (not the Basic Actions) can be used twice per turn-cycle","encounter":"its own Encounter Actions can be used a second time"}
+freqMore: {"round":"their own Round Actions (not the Basic Actions) can be used twice per turn-cycle","encounter":"their own Encounter Actions can be used a second time"}
 the four creatures' card categories: Basic Action | Basic attack | Encounter Action | Other Action | Reaction | Spell
 Hurled Goblin: The ogre places the Minion in an empty square adjacent to the target (hit or miss); it takes no damage and triggers no Reactions.
 --- 5. Lay On Hands

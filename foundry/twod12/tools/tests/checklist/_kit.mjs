@@ -66,7 +66,8 @@ const randomID = (n = 16) => `k${String(++idSeq).padStart(4, "0")}`.padEnd(n, "x
 const escapeHTML = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
 
 // ---------- the data fields and the data model ----------
-class Field { constructor(o = {}) { this.o = o ?? {}; } initial() { const i = this.o.initial; return typeof i === "function" ? i() : i; } clean(v) { return v === undefined ? this.initial() : v; } }
+class Field { constructor(o = {}) { this.o = o ?? {}; } initial() { const i = this.o.initial; return typeof i === "function" ? i() : i; } clean(v) { return v === undefined ? this.initial() : v; }
+  get choices() { return this.o.choices; } get integer() { return this.o.integer; } get min() { return this.o.min; } get element() { return this.el; } getInitialValue() { return this.initial(); } }
 class NumberField extends Field { initial() { const i = super.initial(); return i === undefined ? (this.o.nullable === false ? 0 : null) : i; } clean(v) { if (v === undefined || v === null || v === "") return this.initial(); let n = Number(v); if (!Number.isFinite(n)) return this.initial(); if (this.o.integer) n = Math.round(n); if (this.o.min !== undefined) n = Math.max(this.o.min, n); if (this.o.max !== undefined) n = Math.min(this.o.max, n); return n; } }
 class StringField extends Field { initial() { const i = super.initial(); return i === undefined ? "" : i; } clean(v) { return v === undefined || v === null ? this.initial() : String(v); } }
 class HTMLField extends StringField {}

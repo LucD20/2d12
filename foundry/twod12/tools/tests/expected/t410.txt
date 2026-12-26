@@ -1,4 +1,4 @@
-a message keeps: {"to":"ownersAndGm","text":"Mark fell!"} | When the creature it marked goes Down: posts “Mark fell!” to its owners and the GM.
+a message keeps: {"to":"ownersAndGm","text":"Mark fell!"} | When the creature they marked goes Down: “Mark fell!” is posted to their owners and the GM.
 editor: no Action button: true
 the old message's Action conversion is gone (the Effects cleanup): true
 the start card names no kind: true | postMessages asks only grants: true

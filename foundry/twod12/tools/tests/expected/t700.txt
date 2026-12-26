@@ -15,7 +15,7 @@ ok   switched off: [0,0]
 ok   switched on: [1,1]
 ok   the rule taken out: [0,0]
 --- 4. 'while they're Bloodied': the light follows the state
-ok   the sentence: "Sheds Bright light in a 2 Emanation and Dim light 2 squares further, while they're Bloodied."
+ok   the sentence: "They shed Bright light in a 2 Emanation and Dim light 2 squares further, while they're Bloodied."
 ok   healthy, Bloodied, healed: [[0,0],[2,4],[0,0]]
 --- 5. a recast, a light replaced at once, another scene, an unlinked token
 ok   one ends while another comes: the new one's light: [3,3]

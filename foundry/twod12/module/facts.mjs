@@ -64,7 +64,10 @@ export const actionSlugOf = item => {
 /** A slug back to the config's key, or "" when the family has none. */
 export const toKey = (family, slug) => slugTable(family)?.toKey.get(slug) ?? "";
 /** The book's name of a slug ("two-handed" -> "Two-handed"); an unknown slug: its words capitalized. */
-export const slugLabel = (family, slug) => slugTable(family)?.label.get(slug) ?? String(slug ?? "").split("-").map(w => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(" ").replace(/ S(?= |$)/g, "'s");   // v0.0.971: "raven-s-beak" is Raven's Beak
+/** v0.1.12: names a slug alone can't give back ("Living Stone (Earth Gate)"), by slug: twod12.mjs fills it from the compendiums and the world. */
+const NAMES = new Map();
+export const noteNames = names => { for (const n of names) if (/[^\w ]/.test(n ?? "")) NAMES.set(slugOf(n), n); };
+export const slugLabel = (family, slug) => slugTable(family)?.label.get(slug) ?? NAMES.get(slug) ?? String(slug ?? "").split("-").map(w => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(" ").replace(/ S(?= |$)/g, "'s");   // v0.0.971: "raven-s-beak" is Raven's Beak
 
 /* ------------------------------------------------------------------ subjects, points, the registry */
 export const SUBJECTS = ["self", "target", "user", "origin", "action", "source", "roll", "weapon", "damage", "cause", "applied"];   // v0.0.772: applied, the Effect being put on
@@ -156,7 +159,7 @@ for (const X of ["self", "target", "user", "origin"]) {
   fam(X, "effect", { values: "open", marks: "E", words: W(v => `while ${who(X)} ${X === "self" ? "have" : "has"} ${slugLabel("", v)}`, v => `while ${who(X)} ${X === "self" ? "don't" : "doesn't"} have ${slugLabel("", v)}`) });
 }
 fam("self", "escalation", { type: "number", marks: "E W", words: W((op, n) => `while their Escalation is ${n}${op === "atLeast" ? " or more" : op === "atMost" ? " or less" : ""}`, (op, n) => `unless their Escalation is ${n}${op === "atLeast" ? " or more" : op === "atMost" ? " or less" : ""}`) });
-fam("self", "sees", { type: "relation", values: "roles", only: ["origin"], marks: "S", words: W((v, nm) => `while they see ${roleW(v, nm) === ROLE_W.origin ? "its origin" : roleW(v, nm)}`, (v, nm) => `while they don't see ${roleW(v, nm) === ROLE_W.origin ? "its origin" : roleW(v, nm)}`) });
+fam("self", "sees", { type: "relation", values: "roles", only: ["origin"], marks: "S", words: W((v, nm) => `while they see ${roleW(v, nm)}`, (v, nm) => `while they don't see ${roleW(v, nm)}`) });
 fam("self", "moved-since-strike", { marks: "S", words: W(() => "after moving since their last Strike this turn", () => "while they haven't moved since their last Strike this turn") });
 fam("self", "left-square", { marks: "E", words: W(() => "once they have left their square this turn", () => "while they haven't left their square this turn") });
 fam("self", "own-turn", { marks: "E", words: W(() => "on their own turn", () => "outside their own turn") });
@@ -185,7 +188,7 @@ for (const X of ["target", "user"]) {
 fam("user", "flanks", { points: ["R1", "R2"], marks: "S", words: W(() => "made by a creature flanking them", () => "made by a creature not flanking them") });
 fam("user", "hears", { type: "relation", values: "roles", only: ["self"], points: MOMENT_PTS, marks: "R", words: W(() => "that can hear them", () => "that can't hear them") });
 fam("self", "threatens", { type: "relation", values: "roles", only: ["target"], points: [], marks: "R", words: W(() => "they threaten", () => "they don't threaten") });
-fam("target", "becomes", { values: "closed", closed: ["bloodied", "strained", "down"], points: ["D", "C"], marks: "R", words: W(v => `that makes it ${cap(v)}`, v => `that doesn't make it ${cap(v)}`) });
+fam("target", "becomes", { values: "closed", closed: ["bloodied", "strained", "down"], points: ["D", "C"], marks: "R", words: W(v => `that makes them ${cap(v)}`, v => `that doesn't make them ${cap(v)}`) });
 fam("action", "trait", { values: "trait", points: ["R1", "R2", "U1", "U2"], marks: "S", words: W(v => `with a [${slugLabel("trait", v)}] Action`, v => `, not [${slugLabel("trait", v)}]`) });
 fam("action", "path", { values: "path", points: ["R1", "R2", "U1", "U2"], marks: "S", words: W(v => `with a ${slugLabel("path", v)} spell`, v => `, not ${slugLabel("path", v)}`) });
 fam("action", "school", { values: "school", points: ["R1", "R2", "U1", "U2"], marks: "S", words: W(v => `with ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("school", v)} spell`, v => `, not ${slugLabel("school", v)}`) });

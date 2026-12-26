@@ -24,7 +24,7 @@ const posted = () => K.messages.map(m => R.plainText(String(m.content).replace(/
 console.log("--- a health state (4)");
 {
   const own = at("stateChange", "givesEffect", ["target:is:self", "target:becomes:bloodied"]);
-  check(`"${say(own)}"`, say(own) === "When it becomes Bloodied: it gains HB Flow.", say(own));
+  check(`"${say(own)}"`, say(own) === "When they become Bloodied: they gain HB Flow.", say(own));
   const { me, orc } = await fresh([own]);
   await ST.onStateChange(orc, ["Bloodied"]); check("another creature Bloodied: nothing", !value(me));
   await ST.onStateChange(me, ["Strained"]); check("itself Strained: nothing", !value(me));
@@ -49,14 +49,14 @@ console.log("--- a health state (4)");
 }
 {
   const r = at("stateChange", "offersAction", ["target:is:self", "target:becomes:strained"], { action: { name: "Leap" }, apCost: 1, asReaction: true });
-  check(`"${say(r)}"`, say(r) === "When it becomes Strained: it can use Leap for 1 AP, as a Reaction.", say(r));
+  check(`"${say(r)}"`, say(r) === "When they become Strained: they can use Leap for 1 AP, as a Reaction.", say(r));
   const { me } = await fresh([r]); await ST.onStateChange(me, ["Strained"]); check("an Action offered: its name, its cost and why", /Leap/.test(posted()) && /is Strained/.test(posted()), posted());
 }
 
 console.log("--- \"once a turn\" at damage (7)");
 {
   const r = at("damage", "givesEffect", ["user:is:self", "damage:subtype:fire"], { oncePer: "turn" }), { me, orc, gob, c } = await fresh([r]);
-  check(`"${say(r)}"`, say(r) === "When it deals Fire damage to a creature: that creature gains HB Flow, once a turn.", say(r));
+  check(`"${say(r)}"`, say(r) === "When they deal Fire damage to a creature: that creature gains HB Flow, once a turn.", say(r));
   const burn = t => TR.runDamageTriggers(me, t, t.token.uuid, [{ pool: "B", sub: "Fi", total: 3 }]);
   await burn(orc); await burn(gob); const first = [value(orc), value(gob)]; await endTurn(c); await burn(gob);
   check("the first creature it burns that turn, then one the next", first.join() === "1,0" && value(gob) === 1, [first, value(gob)]);

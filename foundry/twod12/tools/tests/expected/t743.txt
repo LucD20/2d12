@@ -1,6 +1,6 @@
 --- an Action known while something holds (3), from an Effect and from a Feature (2)
-ok   "Has the Action HB Lash, while they're Bloodied."
-ok   on an Effect, always: "Has the Action HB Lash while this effect lasts."
+ok   "They have the Action HB Lash, while they're Bloodied."
+ok   on an Effect, always: "They have the Action HB Lash while this effect lasts."
 ok   an Effect: healthy, Bloodied, healed, Bloodied
 ok   an Effect: the same Action comes back (its uses are kept by id)
 ok   an Effect: a Granted ticket, from HB Rage
@@ -20,5 +20,5 @@ ok   "Their Rolls: +1d6 [V] damage, within 2 squares."
 ok   1 and 2 squares away: yes; 3: no
 ok   a neutral creature too
 ok   "Rolls against them 3 or more squares away: 1 Bane.": at 2 no, at 4 yes
-ok   "Has Resist 2 Fire, from a creature 3 or more squares away.": at 2 no, at 4 yes
+ok   "They have Resist 2 Fire, from a creature 3 or more squares away.": at 2 no, at 4 yes
 VERDICT auto-pass (20 ok, 0 failed, 0 for Lucas's eyes)

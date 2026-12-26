@@ -25,7 +25,7 @@ check("no issues", [cap, copy, pace].every(r => !FR.ruleIssues(r).length), [cap,
 const S = r => FR.plainText(FR.sentence(r));
 console.log(`  "${S(cap)}" | "${S(copy)}" | "${S(pace)}"`);
 check("the cap's sentence", S(cap) === "Every Speed can't exceed the origin's Speed.", S(cap));
-check("the copy's sentence and label", S(copy) === "When its origin gains Prone or Hindered: it gains the same, for as long." && FR.ruleLabel(copy) === "Origin gains Prone/Hindered: the same", [S(copy), FR.ruleLabel(copy)]);
+check("the copy's sentence and label", S(copy) === "When the origin gains Prone or Hindered: they gain the same, for as long." && FR.ruleLabel(copy) === "Origin gains Prone/Hindered: the same", [S(copy), FR.ruleLabel(copy)]);
 check("the Special's sentence", S(pace) === "+1 bonus to every Speed (Support), while the creature it is aimed at is faster than them.", S(pace));
 check("a cap is a debuff", FR.TYPE_INFO?.stats?.polarity ? FR.TYPE_INFO.stats.polarity(cap).debuff === 1 : /r\.countsAs === "atMost" && r\.stat === "speed"\) debuff\+\+/.test(src("module/fxrules.mjs")));
 

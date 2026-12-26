@@ -66,7 +66,7 @@ check("Steady Draw: a bow yes, a Dirk (thrown) no, no weapon no, the card with n
 
 console.log("--- 5. [Sustained]");
 const ends = FR.normEnds({ duration: { until: "rounds", rounds: 1 }, originSustains: {} });
-check("the end keeps 1 AP, and its words", ends.originSustains.ap === 1 && FR.plainText(FR.endsSentence(ends, { originName: "Nari" })) === "Lasts 1 round. On each of its turns, Nari can pay 1 AP to make it last 1 more round.", FR.endsSentence(ends, { originName: "Nari" }));
+check("the end keeps 1 AP, and its words", ends.originSustains.ap === 1 && FR.plainText(FR.endsSentence(ends, { originName: "Nari" })) === "Lasts 1 round. On each of their turns, Nari can pay 1 AP to make it last 1 more round.", FR.endsSentence(ends, { originName: "Nari" }));
 const ka = K.actor("Aveline (level 1)"), tgt = K.actor("Orc Warrior"); K.place(ka, 8, 0); K.place(tgt, 9, 0);
 const fight = K.combat(ka, tgt), cb = [...fight.combatants].find(c => c.actor === ka);
 fight.turn = [...fight.turns ?? fight.combatants].indexOf(cb);

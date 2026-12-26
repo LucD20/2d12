@@ -15,7 +15,7 @@ console.log("--- the rule");
 const base = { ruleType: "changesAction", what: "rollChoice", defense: "lowest" }, n = R.normRule(base);
 check("it keeps lowest, with no Modifier and no Always", n.defense === "lowest" && n.modifier === undefined && n.always === undefined, n);
 const say = r => R.sentence(R.normRule(r), { host: "effect" }).replace(/⟦\w:|⟧/g, "");
-check("its sentence", /rolls against the target's lowest Defense instead of its own/.test(say(base)), say(base));
+check("its sentence", /^Their Action rolls against the lowest Defense of the target\./.test(say(base)), say(base));
 check("no issue", R.ruleIssues({ ...base, when: ["target:is:aim"] }, { host: "effect" }).length === 0, R.ruleIssues({ ...base, when: ["target:is:aim"] }, { host: "effect" }));
 const line = FL.TYPE_LINES.changesAction.find(l => l.key === "against");
 check("the editor's line", line.words(n) === "the target's lowest Defense, without asking", line.words(n));

@@ -86,7 +86,7 @@ for (const name of ["Paladin", "Archer"]) {
   const item = K.item(name, "classes"), found = [];
   let h = "";
   for (let L = 1; L <= 15; L++) {
-    h = (await IS.TwoD12ItemSheet.prototype._classBook.call({ isEditable: false, _edit: false, _level: L, item }, item.toObject().system, "")).bookSheet;
+    h = (await IS.TwoD12ItemSheet.prototype._classBook.call({ _seesCode: () => false, isEditable: false, _edit: false, _level: L, item }, item.toObject().system, "")).bookSheet;
     const lv = h.split('<div class="is-lvpane">')[1];
     if (L > 1 && (!/Not written yet\./.test(lv) || /class="is-row|<li/.test(lv))) found.push(L);
     if (L === 1) check(`${name}: level 1 shows its cards`, /<li class="is-row/.test(lv) && !/Not written yet/.test(lv));

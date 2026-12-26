@@ -29,7 +29,7 @@ import { applyTab, dragData } from "./sheet-common.mjs";
 import { itemInfo } from "./classwindow.mjs";
 import { prereqText, prereqLine } from "./talents.mjs";
 import { folkModel, folkHtml, FOLK_FEATURES } from "./folksheet.mjs";
-import { classModel, classHtml, pairClick, addGroup, removeGroup, renameGroup, setGroupMode, setGroupPick, addToGroup, removeFromGroup, moveInGroup, moveGroup } from "./classsheet.mjs";
+import { classModel, classHtml, pairClick, magicClick, addGroup, removeGroup, renameGroup, setGroupMode, setGroupPick, addToGroup, removeFromGroup, moveInGroup, moveGroup } from "./classsheet.mjs";
 import { newSection } from "./classlevels.mjs";
 import { costWords } from "./cardmodel.mjs";
 import { itemRules } from "./rulequery.mjs";   // v0.0.738: items store their rules sparse
@@ -75,6 +75,8 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       pickLevel: TwoD12ItemSheet.pickLevel,
       openCard: TwoD12ItemSheet.openCard,
       setPair: TwoD12ItemSheet.setPair,
+      magicClick: TwoD12ItemSheet.magicClick,
+      toggleCode: TwoD12ItemSheet.toggleCode,
       setField: TwoD12ItemSheet.setClassField,
       addGroup: TwoD12ItemSheet.addGroup,
       removeGroup: TwoD12ItemSheet.removeGroup,
@@ -119,6 +121,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       // Pack 3 (v0.0.607): unified canonical Details rules editor across all 8 item hosts
       fxHost: t === "effect" || t === "action" || isPassive,
       frQ: ["effect", ...PASSIVE_HOSTS, "action", "class"].includes(t),
+      codeTab: this._seesCode() && !["class", "folk"].includes(t),   // v0.1.12: { } (itemcode.mjs)
       fxTab: (t === "effect" || isPassive) ? await this._fxTab() : "",
       // v0.0.355 (PACK ACTION-SHEET): the Action's Details tab (actionsheet.mjs; Lucas's mockup A2)
       actionTab: t === "action" ? await this._actionTab() : "",
@@ -179,6 +182,9 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     });
   }
 
+  /** v0.1.12 (Lucas: "GM"): who sees { }, the item as text (itemcode.mjs). An effect on a creature has its own copy: not there. */
+  _seesCode() { return !!game.user?.isGM && !this.fx; }
+
   /** v0.0.659: the Class sheet's context (classsheet.mjs): the rows of the cards its levels hold, the open one's card, the Escalation hook. */
   async _classBook(s, desc = "") {
     const { buildSoloCard } = await import("./actioncard.mjs");
@@ -190,8 +196,8 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const openDoc = this._open ? docs.get(this._open) : null;
     if (this._open && !openDoc) this._open = "";
     const hookCards = [...docs.values()].filter(Boolean).map(d => ({ rules: itemRules(d.system) }));
-    const m = classModel(s, { name: this.item.name, edit: this._edit, canEdit, level: this._level ?? 1, open: this._open ?? "", infos, card: openDoc ? await buildSoloCard(openDoc) : "", hookCards, desc });
-    return { bookSheet: classHtml(m), bookDesc: m.edit, bookEdit: m.edit };
+    const m = classModel(s, { name: this.item.name, edit: this._edit, canEdit, level: this._level ?? 1, open: this._open ?? "", infos, card: openDoc ? await buildSoloCard(openDoc) : "", hookCards, desc, code: this._seesCode() ? !!this._codeOpen : null });
+    return { bookSheet: classHtml(m), bookDesc: m.edit && !m.code, bookEdit: m.edit };
   }
 
   /** Canonical Details rules tab context for all 8 item hosts (fxsheet.mjs). */
@@ -206,7 +212,8 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const open = m0.sel >= 0 ? feats[m0.sel]?.doc : null;
     const m = folkModel(s, { name: m0.name, feats: m0.feats, always, arts: m0.arts, tab: m0.tab, sel: m0.sel, edit: m0.edit, canEdit,
       card: m0.tab === "features" && open ? await buildSoloCard(open) : "", rules: m0.edit && m0.tab === "rules" ? await this._fxTab() : "" });
-    return { bookSheet: folkHtml(m), bookDesc: m.tab === "description", bookEdit: m.edit };
+    m.code = this._seesCode() ? !!this._codeOpen : null;
+    return { bookSheet: folkHtml(m), bookDesc: m.tab === "description" && !m.code, bookEdit: m.edit };
   }
 
   async _fxTab() {
@@ -243,7 +250,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     if (this._fr.try) { try { const { tryContext } = await import("./fxsheet.mjs"); tryC = await tryContext(it, this._fr.try, rules.find(r => r.id === this._fr.try.rid) ?? this._fr.draft, { bearer: this.fx?.parent ?? null }); this._tryAp = tryC.ap; this._fr.try.err = ""; } catch (e) { console.warn("twod12 | Try it", e); this._fr.try.err = String(e?.message ?? e); } }
     return fxTabHtml({
       where: onMap ? "onMap" : "onCreature", zone, zoneAction, canPlace: onMap && !!canvas?.ready && game.user.isGM,
-      host, name: it.name, rules, raw: s.rules, ends: s.ends ?? {}, ifAppliedAgain: s.ifAppliedAgain ?? {}, sel: this._fr.sel, own: this._fr.own, line: this._fr.line ?? "", add: this._fr.add || false, pick: this._fr.pick ?? null, newType: !!this._fr.newType, draft: this._fr.draft ?? null, searchRes: this._fr.searchRes ?? null, code: this._fr.code ?? "", try: this._fr.try ?? null, tryOpts: tryC?.opts ?? null, trySubjects: tryC?.subjects ?? null, codeText: this._fr.codeText ?? null, known: this._fr.known ?? null, names: { ...this._fr.names, ...(extra.names ?? {}) }, items,
+      host, name: it.name, self: host === "action" ? s.slug || slugOf(it.name ?? "") : "", rules, raw: s.rules, ends: s.ends ?? {}, ifAppliedAgain: s.ifAppliedAgain ?? {}, sel: this._fr.sel, own: this._fr.own, line: this._fr.line ?? "", add: this._fr.add || false, pick: this._fr.pick ?? null, newType: !!this._fr.newType, draft: this._fr.draft ?? null, searchRes: this._fr.searchRes ?? null, code: this._fr.code ?? "", try: this._fr.try ?? null, tryOpts: tryC?.opts ?? null, trySubjects: tryC?.subjects ?? null, codeText: this._fr.codeText ?? null, known: this._fr.known ?? null, names: { ...this._fr.names, ...(extra.names ?? {}) }, items,
       originName: extra.originName ?? "", applied: extra.applied ?? null, hover: host === "effect" ? (s.hoverText ?? "") : (s.hover ?? ""), help, lightAnims: anims, valuedHost: !!s.hasValue, rung: !!s.escalationPassive,
       auto: { rank: s.automation ?? "", note: s.automationNote ?? "", ranks: Object.entries(TWOD12.automationRanks ?? {}) },
       adv: { isCondition: !!s.isCondition, negative: !!s.negative, hasValue: !!s.hasValue, valueOptional: !!s.valueOptional, maxValue: Number(s.maxValue) || 0, appliedToUser: !!s.appliedToUser, keepsAfterEncounter: !!s.keepsAfterEncounter }
@@ -321,12 +328,13 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       });
     });
     applyTab(this);
+    this._drawCode();
     enableDragging(this);
     // Unified canonical Details rules editor across all 8 item hosts
     const frTab = this.element.querySelector(".fr-tab");
     const asTab = this.element.querySelector(".as-tab");
     if (asTab) { import("./actionsheet.mjs").then(m => m.wireActionTab(this, this.element)); import("./fxreaction.mjs").then(m => m.wireReaction(this, this.element)); const inner = this.element.querySelector(".as-rules"); if (inner?.querySelector(".fr-tab")) import("./fxsheet.mjs").then(m => m.wireFxTab(this, inner)); }
-    else if (frTab && this.element.querySelector(".fr-tab:not(.cls2)")) import("./fxsheet.mjs").then(m => m.wireFxTab(this, this.element));
+    else if (frTab && this.element.querySelector(".fr-tab:not(.cls2):not([data-itemcode])")) import("./fxsheet.mjs").then(m => m.wireFxTab(this, this.element));
     this.element.querySelector("[data-fr-q]")?.addEventListener("click", async ev => {
       ev.preventDefault();
       const on = !this.element.querySelector(".fr-tab")?.classList.contains("fr-helpon");
@@ -518,6 +526,16 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   static switchTab(event, target) {
     this._activeTab = target.dataset.tabTarget;
     applyTab(this);
+    this._drawCode();
+  }
+  /** v0.1.12: the { } view is drawn when it is looked at. */
+  _drawCode() { if (this.element.querySelector(".tab.active [data-itemcode], .is-sheet [data-itemcode]")) import("./itemcode.mjs").then(m => m.drawItemCode(this)); }
+  static toggleCode() { this._codeOpen = !this._codeOpen; this.render(); }
+  /** v0.1.12: a click in the Class sheet's Magic part (classsheet.mjs magicClick). */
+  static async magicClick(event, target) {
+    if (!this.isEditable) return;
+    const { act, set, value, d } = target.dataset, { magic, levels } = magicClick(this.item.toObject().system, { act, set, value, d });
+    await this.item.update({ "system.magic": magic, "system.levels": levels });
   }
   static async removeLink(event, target) {
     const list = target.dataset.list;
@@ -565,7 +583,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     if (a) await openActionGenerator({ item: a });
   }
   /** v0.0.657 (the book-look sheets): Edit / Done (never on a sheet that can't be edited), the tabs, the selected row (its card opens beside the list). */
-  static toggleEdit() { if (!this.isEditable) return; this._edit = !this._edit; if (!this._edit && this._tab === "rules") this._tab = "features"; this.render(); }
+  static toggleEdit() { if (!this.isEditable) return; this._edit = this._codeOpen || !this._edit; this._codeOpen = false; if (!this._edit && this._tab === "rules") this._tab = "features"; this.render(); }
   static pickTab(event, target) { this._tab = target.dataset.pane; this.render(); }
   static pickRow(event, target) { this._sel = Number(target.dataset.index) || 0; this.render(); }
   /** v0.0.660: the open level's groups (classsheet.mjs reducers). Removing a group that holds cards asks first. */

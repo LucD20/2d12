@@ -24,7 +24,7 @@ check("another stat has no coverLevel", FR.normRule({ ruleType: "stats", stat: "
 check("no issue", !FR.ruleIssues(r).length, FR.ruleIssues(r));
 const sent = FR.plainText(FR.sentence(r)), lab = FR.ruleLabel(r);
 console.log(`  "${sent}" | "${lab}"`);
-check("its sentence and label", /^Gives Medium cover \(instead of Low cover\) to the creatures behind them/.test(sent) && lab === "Gives Medium cover", [sent, lab]);
+check("its sentence and label", /^They give Medium cover \(instead of Low cover\) to the creatures behind them/.test(sent) && lab === "Gives Medium cover", [sent, lab]);
 check("the editor: its line and control", /L\("coverLevel", "gives"/.test(src("module/fxlines.mjs")) && /coverLevel: r => seg\("coverLevel"/.test(src("module/fxsheet.mjs")) && /\["coverGiven", "Cover Given"\]/.test(src("module/fxsheet.mjs")));
 
 console.log("--- 2. Read");

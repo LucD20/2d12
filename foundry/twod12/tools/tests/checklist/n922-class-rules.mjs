@@ -8,7 +8,7 @@ import { kit, check, needsEyes, note, src, done } from "./_kit.mjs";
 const K = await kit();
 const IS = await K.mod("item-sheet"), P = await K.mod("pcsheet");
 /** The Class sheet's own model and HTML for this class item (item-sheet.mjs _classBook), in View or in Edit. */
-const book = (item, edit) => IS.TwoD12ItemSheet.prototype._classBook.call({ isEditable: true, _edit: edit, _level: 1, item }, item.toObject().system, item.system.description);
+const book = (item, edit) => IS.TwoD12ItemSheet.prototype._classBook.call({ _seesCode: () => false, isEditable: true, _edit: edit, _level: 1, item }, item.toObject().system, item.system.description);
 const heads = html => [...html.matchAll(/<h2 class="is-h">(.*?)<\/h2>/g)].map(m => K.text(m[1]));
 const kin = K.item("Kineticist", "classes"), view = await book(kin, false), h = heads(view.bookSheet);
 check("View: Class rules stands between By Stage and By level", h.join(" > ").endsWith("By Stage > Class rules > By level"), h);

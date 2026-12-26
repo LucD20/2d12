@@ -1,11 +1,11 @@
 --- the cards carry rules (no code tests their names)
-Font of Mercy   Each Rally Point heals power + 2 more, for this creature and its allies within 5 squares, while their Escalation is 1 or more.
-Radiant Zeal    At the start of each of its turns, while their Escalation is 1 or more: it gains an Effect.
-Killer's Focus  At the start of each of its turns, while their Escalation is 1 or more: it gains an Effect.
+Font of Mercy   Each Rally Point heals power + 2 more, for them and their allies within 5 squares, while their Escalation is 1 or more.
+Radiant Zeal    At the start of each of their turns, while their Escalation is 1 or more: they gain an Effect.
+Killer's Focus  At the start of each of their turns, while their Escalation is 1 or more: they gain an Effect.
 Long Draw       Their [Projectile] Actions ignore one range Bane.
 Steady Nerves   Their [Ranged] Actions ignore the Engaged Bane.
 Sharpshooter    Their [Projectile] Actions ignore the Bane for a target Engaged with someone else. | Choose one weapon with the property Projectile: it starts at 3 Mastery.
-Marked Quarry   Their [Projectile, Strike] Actions against the creature they marked: 1 Boon. | Their [Projectile, Strike] Actions against the creature they marked: +[Mod] [V] damage (the same subtype as the weapon) on T1. | At the start of each encounter: it can use Mark Quarry for 0 AP. | When the creature it marked goes Down: it can use Mark Quarry for 0 AP.
+Marked Quarry   Their [Projectile, Strike] Actions against the creature they marked: 1 Boon. | Their [Projectile, Strike] Actions against the creature they marked: +[Mod] [V] damage (the same subtype as the weapon) on T1. | At the start of each encounter: they can use Mark Quarry for 0 AP. | When the creature they marked goes Down: they can use Mark Quarry for 0 AP.
 Hunter's Focus  Their Rolls against the creature they marked: 1 Boon. | Their Rolls against the creature they marked: Empowered.
 no hasFeature(name) left: true | paladin.mjs gone: true | Mark Quarry marks by its box: true
 --- once per round (the engine; no compendium card uses it on its own bonus now)
@@ -38,5 +38,5 @@ Font of Mercy, Escalation 1: {"name":"Ivo","source":"Font of Mercy","bonus":5}
 Their [Projectile, Strike] Actions against the creature they marked: +1d6 [V] Pierce damage, once a round.
 Rolls against them with [Strike] Actions: 1 Bane (on their Save against a [Strike, Save] Action: 1 Boon), once a round.
 Their [Projectile] Actions ignore the Bane for a target Engaged with someone else.
-Each Rally Point heals power + 2 more, for this creature and its allies within 5 squares.
+Each Rally Point heals power + 2 more, for them and their allies within 5 squares.
 editor: once true | the when, read (v0.0.750: "against the marked one" is a term of it) true | ignore true | rally true | Action: Marks the target true

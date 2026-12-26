@@ -27,7 +27,7 @@ ok   chosen: its value
 ok   its strip: None is chosen, then the value
 ok   Vulnerable is as it was
 --- 6. the rules, their words, the editor
-    Every Speed becomes floor(speed÷2), while it has no value.
+    Every Speed is halved (rounded down), while it has no value.
     Decrease every Speed by 1 (times its value, minimum 1), while it has a value.
 ok   no issue
 ok   cause:valued: read now, words both ways

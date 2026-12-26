@@ -40,7 +40,7 @@ On an Effect.
 }
 ```
 
-- Reads: At the end of each of its turns: takes 4d6 [V] Fire damage. / Lasts 1 round.
+- Reads: At the end of each of their turns: they take 4d6 [V] Fire damage. / Lasts 1 round.
 - Note: It is a [Lingering] to the system (damage at the end of a turn): Shake Off can end it. Given during its bearer's own turn, it also burns at the end of that turn.
 
 ## Boss
@@ -59,7 +59,7 @@ On a Feature.
 }
 ```
 
-- Reads: Has Immune Fire, while they aren't Bloodied. / Has Weak 5 Cold, while they're Bloodied. / Starts each turn with +1 AP (changes Max AP), while they're Bloodied.
+- Reads: They have Immune Fire, while they aren't Bloodied. / They have Weak 5 Cold, while they're Bloodied. / They start each turn with 1 more AP (this changes Max AP), while they're Bloodied.
 
 ## Cost
 
@@ -170,7 +170,7 @@ On an Effect.
 }
 ```
 
-- Reads: Counts as 1 Size Rank higher for the Requirements of an Action against them. / Body is 1 higher, for everything it sets. / They can't use [Spell] Actions or [Weapon] Actions. / Has the Action Maul while this effect lasts. / Lasts until EoE.
+- Reads: They count as 1 Size Rank higher for the Requirements of an Action against them. / Body is 1 higher, for everything it sets. / They can't use [Spell] Actions or [Weapon] Actions. / They have the Action Maul while this effect lasts. / Lasts until EoE.
 - Note: The token's picture and size are changed by hand.
 
 ### R10. Light feet: ignores Difficult Terrain
@@ -185,7 +185,7 @@ On a Folk.
 }
 ```
 
-- Reads: Ignores Difficult Terrain.
+- Reads: They ignore Difficult Terrain.
 - Note: Flying has no rule in the book yet, and no rule gives it: this recipe is only the wings' other half.
 
 ## Item
@@ -253,7 +253,7 @@ On an Effect.
 }
 ```
 
-- Reads: Their Rolls: 2 Banes, unless the Action's targets include the origin. / Moving away from the origin is Difficult Terrain.
+- Reads: Their Rolls: 2 Banes, unless the Action's targets include the origin. / Moving away from the origin is Difficult Terrain for them.
 - Note: With no target chosen, no Bane shows: the roll window has to know whom the roll is against.
 
 ## Mark
@@ -407,7 +407,7 @@ On a Folk.
 }
 ```
 
-- Reads: Has Tremorsense (6 sq.): perceives creatures as Obscured (same ground).
+- Reads: They have Tremorsense (6 sq.): they perceive creatures as Obscured (same ground).
 - Note: The editor has no control for `needs` and `note`: paste the rule with `{ }`.
 
 ## Shield
@@ -425,7 +425,7 @@ On an Effect.
 }
 ```
 
-- Reads: Grants Guard equal to 5 + the origin's Power Modifier. / Lasts until EoE, or until they gain a higher Guard.
+- Reads: They gain Guard equal to 5 + the origin's Power Modifier. / Lasts until EoE, or until they gain a higher Guard.
 
 ### R24. Fire Resistance while it has Guard
 
@@ -439,7 +439,7 @@ On a Feature.
 }
 ```
 
-- Reads: Has Resist N Fire, N equal to 2 + pow, while they have Guard.
+- Reads: They have Resist N Fire, N equal to 2 + pow, while they have Guard.
 
 ## Stance
 
@@ -503,7 +503,7 @@ On an Effect.
 }
 ```
 
-- Reads: 2 Burst. Allies inside, and the origin, heal 1d4 + the origin's Power Modifier at the start of each of their turns. [OT: Obscured, In] Sight is Obscured for enemies. / Lasts 1 round. On each of its turns, the origin can pay 1 AP to make it last 1 more round.
+- Reads: 2 Burst. Allies inside, and the origin, heal 1d4 + the origin's Power Modifier at the start of each of their turns. [OT: Obscured, In] Sight is Obscured for enemies. / Lasts 1 round. On each of their turns, the origin can pay 1 AP to make it last 1 more round.
 
 ## Weapon
 
@@ -536,7 +536,7 @@ On a Feature.
 }
 ```
 
-- Reads: Has the Action Flame Lash, while they're Bloodied.
+- Reads: They have the Action Flame Lash, while they're Bloodied.
 - Note: The Action comes and goes with the state. What it has used stays used.
 
 ### R31. A lantern: light while it is held
@@ -552,7 +552,7 @@ On Gear (held).
 }
 ```
 
-- Reads: Sheds Bright light in a 3 Emanation and Dim light 3 squares further.
+- Reads: They shed Bright light in a 3 Emanation and Dim light 3 squares further.
 
 ## Several targets and distance
 

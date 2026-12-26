@@ -58,7 +58,7 @@ ok   the editor's list leaves the encounter's start out; one already chosen stay
 ok   a message with no mark: nothing
 ok   a message when the marked creature becomes Bloodied: nothing
 ok   a message by who did it
-       "user:ally" is never known here: who did it isn't asked ("self:damaged:target": it damaged that creature)
+       "user:ally" is never known here: who did it isn't asked ("self:damaged:target": they damaged that creature)
 ok   a message when the marked creature goes Down: nothing
 ok   their Escalation rises when they themselves go Down: nothing
 ok   their Escalation rises when an enemy within 5 goes Down: nothing

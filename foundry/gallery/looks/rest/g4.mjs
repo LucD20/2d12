@@ -54,6 +54,23 @@ try {
   surface("class", "Item sheet in the book look, a Class (Paladin): the plate, the glance, the levels' rail, level 1 with a card open", itemWin("Paladin", html, 760, 900));
 } catch (e) { console.error(e); surface("class", "the Class sheet did not draw", `<pre class="mk-err">${esc(e.stack)}</pre>`); }
 
+// 3b. v0.1.12: magic on the Class sheet (the Witch, Read and Edit; the Kineticist's Gates), and { }, an item as text (Gap Thrust, the Witch), typed and clicked by check-code.mjs
+export const codes = {};
+try {
+  const { schemaOf } = await import("./fields.mjs"), cls = n => data.cards.find(x => x.type === "class" && x.name === n), plain = v => JSON.parse(JSON.stringify(v, (k, x) => (x instanceof Set ? [...x] : x)));
+  const classWin = (n, o, h) => { const c = cls(n), html = tpl({ item: c, system: c.system, bookSheet: C.classHtml(C.classModel(c.system, { name: n, canEdit: true, level: 1, infos: {}, ...o })), bookDesc: false, bookEdit: false }); return itemWin(n, html, 760, h); };
+  surface("class-magic", "The Class sheet's Magic part: the Witch, Read and Edit; the Kineticist, Read", ["Witch", "Witch", "Kineticist"].map((n, i) => classWin(n, { edit: i === 1, code: false }, i === 1 ? 760 : 520)).join(""));
+  const it = item("Gap Thrust") ?? item("Smite"), html = tab(tpl({ ...base(it), isAction: true, frQ: true, codeTab: true, actionTab: "", rawCard: "", enriched: "" }), "code").replace(/cv-tab"/, 'cv-tab on"');
+  surface("code", `{ }, an Action as text (${it.name})`, itemWin(it.name, html, 900, 640));
+  surface("code-class", "{ }, a Class as text (Witch)", classWin("Witch", { code: true }, 640));
+  const K = await import("../../../twod12/module/itemcode.mjs");
+  for (const [s, doc, type] of [["code", it, "action"], ["code-class", cls("Witch"), "class"]]) {
+    const sys = plain(doc.system), sheet = { element: document.querySelector(`[data-s="${s}"] .application`), isEditable: true, item: { type, name: doc.name, system: { schema: schemaOf(type) }, toObject: () => ({ system: plain(sys) }), update: async u => { sheet.saved = u; } } };
+    codes[s] = sheet; await K.drawItemCode(sheet);
+  }
+  globalThis.CODES = codes;
+} catch (e) { console.error(e); surface("code", "the { } view did not draw", `<pre class="mk-err">${esc(e.stack)}</pre>`); }
+
 // 4. the 2d12 Settings window (the registrations are a sample of settings.mjs's, by their real names)
 try {
   class ColorField { constructor(o) { this.initial = o.initial; } }

@@ -220,7 +220,7 @@ export const TWOD12 = {
   rwKinds: { resist: "Resistance", weak: "Weakness", immune: "Immunity" },   // the Bestiary's rebuild (2026-11-25): the book's words (Chapter 1)
   // v0.0.340 (book, Rally Points: NPCs): what one Rally Point an NPC is given heals, by Stage. v0.0.407 (Stage 0 in Foundry): Stage 0 / 1 / 2 / 3;
   // Stage 0 heals 9 (the book); the later Stages keep pack R's rows until they are written.
-  freqMore: { round: "its own Round Actions (not the Basic Actions) can be used twice per turn-cycle", encounter: "its own Encounter Actions can be used a second time" },   // v0.0.521 (the cleanup audit, B3-070): no "Special Actions"
+  freqMore: { round: "their own Round Actions (not the Basic Actions) can be used twice per turn-cycle", encounter: "their own Encounter Actions can be used a second time" },   // v0.0.521 (the cleanup audit, B3-070): no "Special Actions"
   // v0.0.198 (Lucas, 2026-10-30): the Basic Actions section of the Actions tab, 4 groups in a 2x2 grid (row 1 Attack | Control, row 2
   // Movement | Utility), each in this order. By name: the Kind traits don't separate them. The items and the compendium don't change.
   // 2026-12-14 (the armor pass): Drop Prone (Movement) and Grab (Control) placed; 2026-12-15 (the rules session): Climb placed (Movement), Fists gone

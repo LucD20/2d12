@@ -187,6 +187,10 @@ Execute these steps **in order** so no layer is missed or left half-wired:
 
 ---
 
+**v0.1.12, two more places a change reaches:**
+- **A new schema key** (`data.mjs`): give it a field on its sheet, or its words in `itemkeys.mjs` (`{ }`, an item as text, lists it). t745 fails until one is done.
+- **A new sentence** (`fxrules.mjs`): the creature is always "they" (Lucas); "it" is the Effect, an Action or a weapon. A sentence starts with who it is about.
+
 ## Step 4 — Merging / Pulling This Branch Into Another Active Branch (Safeguards)
 
 When pulling `pack-effects-unify-4` (or `v0.0.606+`) into a parallel feature branch (e.g. `pack-magic-kit`), follow these rules strictly during conflict resolution:

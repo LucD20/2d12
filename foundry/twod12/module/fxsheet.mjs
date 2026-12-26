@@ -127,7 +127,7 @@ export const FIELDS = {
       if (r.does === "damage") x += grid([["Damage", `${text("dice", r.dice ?? "", "1d6", "dice")}${seg("pool", r.pool ?? NONE, [[NONE, "By Attr"], ["B", "[V]"], ["M", "[R]"]])}${sel("subtype", r.subtype ?? "", SUBS(), "Subtype")}`]]);
       else if (r.does === "givesEffect") x += dropped(m, "effect", r.effect, "Drop the Effect it gives");
       else if (r.does === "postsMessage") x += grid([["Post to", seg("message.to", r.message?.to ?? "ownersAndGm", TO_OPTS, "w")], ["Text", text("message.text", r.message?.text ?? "", "What the chat message says", "wide")]]);
-      else if (r.does === "offersAction") x += dropped(m, "action", r.action, "Drop the Action it can use") + grid([["For", `${step("apCost", r.apCost ?? 0, 0, 4)} <span class="fr-m">AP</span> ${tog("asReaction", r.asReaction, "As a Reaction")}`]]);
+      else if (r.does === "offersAction") x += dropped(m, "action", r.action, "Drop the Action they can use") + grid([["For", `${step("apCost", r.apCost ?? 0, 0, 4)} <span class="fr-m">AP</span> ${tog("asReaction", r.asReaction, "As a Reaction")}`]]);
       return x;
     },
     effectValue: r => { const v = r.effectValue; return `${seg("effectValue.how", v.how, [["raiseTo", "Set to"], ["raiseBy", "Raised by"]], "w")} ${step("effectValue.amount", v.amount ?? 1, 1, 20)} <span class="fr-m">at most</span> ${step("effectValue.max", v.max ?? 0, 0, 20)}`; },
@@ -138,7 +138,7 @@ export const FIELDS = {
   },
   grants: {
     grant: (r, m) => (r.action ? dropped(m, "action", r.action) + seg("actionAs", r.actionAs ?? "known", [["known", "The Action"], ["uses", "Uses of it"], ["offer", "Offers it"]], "w") : dropped(m, "effect", r.effect)),
-    effectValue: r => { const v = r.effectValue; return `${seg("effectValue.how", v.how, [["raiseTo", "The highest counts"], ["raiseBy", "Raise the value"], ["halfLevel", "Half its level"]], "w")}${v.how !== "halfLevel" ? step("effectValue.amount", v.amount ?? 1, 1, 20) : ""}`; },
+    effectValue: r => { const v = r.effectValue; return `${seg("effectValue.how", v.how, [["raiseTo", "The highest counts"], ["raiseBy", "Raise the value"], ["halfLevel", "Half their level"]], "w")}${v.how !== "halfLevel" ? step("effectValue.amount", v.amount ?? 1, 1, 20) : ""}`; },
     uses: r => `${step("useCount", r.useCount ?? 1, 1, 9)} <span class="fr-m">uses for</span> ${step("apCost", r.apCost ?? 0, 0, 4)} <span class="fr-m">AP</span>`,
     boonsAndBanes: r => { const bb = r.boonsAndBanes ?? {}, k = bb.banes ? "banes" : "boons"; return step(`boonsAndBanes.${k}`, bb[k] ?? 0, 0, 5, k === "boons" ? "boon" : "bane"); },
     tierRiders: r => { const list = r.tierRiders ?? []; return list.map((rd, i) => `<div class="fr-dent">${grid([
@@ -380,7 +380,7 @@ export function codeMsgsHtml(res) {
 export const codeSaid = res => (res.errors.length || res.changed ? "Not saved." : "No changes.");
 /** The code view of one rule (decisions 7 and 10 of the mockup): its stored text, editable, checked as typed; Listing, { }, Revert, Save. */
 function codeHtml(r, m, host) {
-  const stored = C.ruleToCode(r), text = m.codeText ?? stored, res = C.checkCode(text, { host, known: m.known ?? null, rung: !!m.rung, id: r.id, stored });
+  const stored = C.ruleToCode(r), text = m.codeText ?? stored, res = C.checkCode(text, { host, known: m.known ?? null, self: m.self ?? "", rung: !!m.rung, id: r.id, stored });
   const n = text.split("\n").length;
   return `<div class="fl-code" data-rid="${esc(r.id)}"><div class="fl-cw"><pre class="fl-gut" aria-hidden="true">${Array.from({ length: n }, (_, i) => i + 1).join("\n")}</pre><textarea class="fl-src" data-fl-code spellcheck="false" rows="${Math.max(6, n + 1)}" aria-label="The rule as it is stored">${esc(text)}</textarea></div><div class="fl-pop" hidden></div>
     <ul class="fl-msgs">${codeMsgsHtml(res)}</ul><div class="fl-foot-b"><span class="fl-cmsg">${esc(codeSaid(res))}</span><span class="fl-sp"></span>${btn("listing", "Listing", res.errors.length ? " disabled" : "")}${btn("code", "{ }", ` aria-pressed="true" aria-label="The rule as code" data-rid="${esc(r.id)}"`, "on")}${btn("revert", "Revert", res.changed ? "" : " disabled")}${btn("codesave", "Save", res.changed && !res.errors.length ? "" : " disabled", "prim")}</div></div>`;
@@ -415,7 +415,7 @@ function ruleHtml(r, i, m, ctx, host) {
   }).join("");
   const verdict = tried ? `<p class="fl-verdict ${MARK[tried.verdict.answer]?.[0] ?? "un"}"><i aria-hidden="true">${MARK[tried.verdict.answer]?.[1] ?? "–"}</i> <b>${esc(tried.verdict.head)}</b> ${esc(tried.verdict.words)}</p>` : "";
   if (m.code === r.id) return `<div class="fl-rule is-open${draft ? " draft" : ""}" data-rid="${esc(r.id)}">${said}<div class="fl-rb"><div class="fl-rh"><span>${esc(X.ruleHead(r, i))}</span><code class="fl-hint">the rule as it is stored</code></div>${codeHtml(r, m, host)}</div></div>`;
-  const issues = R.ruleIssues(draft ? R.sparseRule(r) : asStored(m.raw?.[i]) ?? R.sparseRule(r), { host, known: m.known ?? null, rung: !!m.rung }).map(x => issueHtml(x)).join("");   // v0.1.3: as stored: what is read has only good values
+  const issues = R.ruleIssues(draft ? R.sparseRule(r) : asStored(m.raw?.[i]) ?? R.sparseRule(r), { host, known: m.known ?? null, self: m.self ?? "", rung: !!m.rung }).map(x => issueHtml(x)).join("");   // v0.1.3: as stored: what is read has only good values
   const need = draft ? X.draftNeeds(r) : "";
   const menu = m.pick && !m.pick.ws ? pickerHtml(m.pick, m) : m.add === true ? addMenuHtml(r, m, host) : "";
   return `<div class="fl-rule is-open${draft ? " draft" : ""}" data-rid="${esc(r.id)}">${said}<div class="fl-rb"><div class="fl-rh"><span>${esc(X.ruleHead(r, i))}</span><code class="fl-hint">ruleType: ${esc(r.ruleType)}</code></div>
@@ -529,6 +529,7 @@ export function wireFxTab(sheet, root) {
   const st = (sheet._fr ??= { sel: "", own: false, names: {} });
   const host = tab.dataset.host || "effect";
   const sys = () => sheet.item.system;
+  const selfSlug = () => (host === "action" ? sys().slug || slugOf(sheet.item.name ?? "") : "");
   const plain = v => foundry.utils.deepClone(typeof v?.toObject === "function" ? v.toObject() : v);
   const work = () => ({
     rules: R.normRules(plain(sys().rules)),
@@ -640,7 +641,7 @@ export function wireFxTab(sheet, root) {
     if (a === "codesave") {
       const w = work(), r = selected(w) ?? (w.draft?.id === st.code ? w.draft : w.rules.find(x => x.id === st.code));
       if (!r) return;
-      const res = C.checkCode(st.codeText ?? "", { host, known: st.known ?? null, rung: !!sys().escalationPassive, id: r.id });
+      const res = C.checkCode(st.codeText ?? "", { host, known: st.known ?? null, self: selfSlug(), rung: !!sys().escalationPassive, id: r.id });
       if (!res.rule) return;
       st.codeText = null;
       if (w.draft?.id === r.id) w.draft = res.rule; else w.rules = w.rules.map(x => (x.id === r.id ? res.rule : x));
@@ -705,7 +706,7 @@ export function wireFxTab(sheet, root) {
   const codeTyped = el => {
     st.codeText = el.value;
     const box = codeBox(el), w = work(), r = selected(w) ?? w.rules.find(x => x.id === st.code) ?? w.draft;
-    const res = C.checkCode(el.value, { host, known: st.known ?? null, rung: !!sys().escalationPassive, id: r?.id, stored: r ? C.ruleToCode(r) : "" });
+    const res = C.checkCode(el.value, { host, known: st.known ?? null, self: selfSlug(), rung: !!sys().escalationPassive, id: r?.id, stored: r ? C.ruleToCode(r) : "" });
     if (res.rule) lastGood = res.rule;
     const n = el.value.split("\n").length;
     box.querySelector(".fl-gut").textContent = Array.from({ length: n }, (_, i) => i + 1).join("\n");

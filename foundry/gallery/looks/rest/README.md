@@ -33,3 +33,5 @@ All with the system's own stylesheets.
 - The Effects tray's icons: from `effects.mjs` `renderPanel` (its hover card is `dockTipHtml`).
 - The zone tooltip's frame: from `zonetip.mjs` `show`. The light indicator and its panel: from `lightlabel.mjs`.
 - Foundry's own parts are stand-ins: the window frame and title bar, the token HUD's columns of buttons, Font Awesome's icons (not in the repository).
+
+`node check-code.mjs` (v0.1.12) clicks through an item's `{ }` view in a real browser: add a key, a mistake, Save, Revert. `fields.mjs` stands in for Foundry's data fields.

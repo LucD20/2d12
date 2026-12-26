@@ -101,7 +101,7 @@ export const TYPE_LINES = {
     L("named", "named", "A named bonus", { applies: r => ["defense", "speed"].includes(r.stat) && r.countsAs === "bonus", words: r => `a ${cap(r.named)} bonus` }),
     L("timesValue", "value", "Times its value", { applies: r => ["defense", "speed", "attributes"].includes(r.stat), words: () => "times its value" }),
     L("minimum", "minimum", "A lowest Speed", { applies: r => r.stat === "speed", words: r => `never under ${r.minimum}` }),
-    L("alliesWithin", "allies", "Its allies around it", { applies: r => r.stat === "rally", words: r => `and its allies within ${r.alliesWithin} squares` })
+    L("alliesWithin", "allies", "Their allies around them", { applies: r => r.stat === "rally", words: r => `and their allies within ${r.alliesWithin} squares` })
   ],
   actionPoints: [
     L("how", "on", "When", { pre: true, head: true, words: r => HOW_W[r.how] }),
@@ -149,7 +149,7 @@ export const TYPE_LINES = {
     L("always", "limit", "Always (its rolls and DCs)", { applies: r => r.what === "rollChoice" && !r.defense, words: () => "always, for its rolls and DCs: no choice" }),   // v0.0.874 (E13)
     L("options", "choice", "What it may choose", { head: true, applies: r => r.what === "useOption", seed: () => ({ options: ["unfailing", "apLess"], oncePer: "rest" }), words: r => `${(r.options ?? []).map(o => ({ unfailing: "gains Unfailing", apLess: "1 AP less" })[o]).join(" or ")}, once a day` }),   // v0.0.874 (E13)
     L("squares", "value", "Extra squares", { head: true, applies: r => r.what === "evadeSquares", words: r => `+${r.squares} square${r.squares === 1 ? "" : "s"}` }),
-    L("weaponProperty", "weapon", "The weapon and property", { head: true, paths: ["weapons", "gainsOrLoses", "property"], applies: r => r.what === "weaponProperty", words: r => `${r.weapons === "all" ? "all its weapons" : "its Fists"} ${r.gainsOrLoses} ${r.property}` }),
+    L("weaponProperty", "weapon", "The weapon and property", { head: true, paths: ["weapons", "gainsOrLoses", "property"], applies: r => r.what === "weaponProperty", words: r => `${r.weapons === "all" ? "all their weapons" : "their Fists"} ${r.gainsOrLoses} ${r.property}` }),
     L("startingMastery", "weapon", "The weapon and its Mastery", { head: true, paths: ["masteryProperty", "masteryAlso", "masteryCount", "masteryValue"], applies: r => r.what === "startingMastery", words: r => `${R.masteryPick(r, false)}, at ${r.masteryValue} Mastery` }),
     L("cardLine", "line", "A card line", { applies: r => r.what === "actionLine", words: r => `the line for a target ${R.TARGET_STATES[r.cardLine] ?? r.cardLine}` }),
     L("line", "text", "The line's text", { applies: r => r.what === "actionLine", words: r => r.line || "…" }),
@@ -165,7 +165,7 @@ export const TYPE_LINES = {
     L("ignoresDrawbacks", "limit", "Armor drawbacks that don't apply", { seed: () => ({ ignoresDrawbacks: ["bulky"] }), words: r => `${(r.ignoresDrawbacks ?? []).map(R.drawbackLabel).join(", ") || "…"} ${(r.ignoresDrawbacks ?? []).length > 1 ? "don't" : "doesn't"} apply` }),
     L("movement", "limit", "Moving closer to or away from its origin", { words: r => `moving ${r.movement.direction === "awayFromOrigin" ? "away from" : "closer to"} its origin ${r.movement.is === "notAllowed" ? "isn't allowed" : "is Difficult Terrain"}` }),
     // v0.0.791 (book, Chapter 3, Movement Modes): native or clumsy in a movement mode (the Climb Feature)
-    L("movementMode", "limit", "A movement mode it is native or clumsy in", { words: r => R.movementModeW(r.movementMode).replace(/ them /, " it ") })
+    L("movementMode", "limit", "A movement mode they are native or clumsy in", { words: r => R.movementModeW(r.movementMode) })
   ],
   senses: [
     L("sight", "sight", "Their sight", { words: r => (r.sight === "cantSee" ? "can't see" : "sees everything as Obscured") }),

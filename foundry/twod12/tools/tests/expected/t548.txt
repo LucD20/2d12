@@ -8,9 +8,9 @@ Cuir Bouilli: They can enter Difficult Terrain with their Evade, and the first s
 ok   Cuir Bouilli: 1 rule(s), none empty, no issue
 Gambeson: Their Shake Off: 2 Boons.
 ok   Gambeson: 1 rule(s), none empty, no issue
-Brigandine: Has Resist 1 Pierce.
+Brigandine: They have Resist 1 Pierce.
 ok   Brigandine: 1 rule(s), none empty, no issue
-Lamellar: Has Resist 1 Blunt.
+Lamellar: They have Resist 1 Blunt.
 ok   Lamellar: 1 rule(s), none empty, no issue
 Almain Rivet: Rolls against them: 1 Bane (Field), made by a creature flanking them.
 ok   Almain Rivet: 1 rule(s), none empty, no issue
@@ -28,11 +28,11 @@ Gothic Harness: Rolls against them with [Melee, Strike] Actions are Doomed (on t
 ok   Gothic Harness: 2 rule(s), none empty, no issue
 Milanese Harness: No enemy can move through their space, even while they're Bloodied.
 ok   Milanese Harness: 1 rule(s), none empty, no issue
-Foot Combat Harness: Rolls against them with Grab, Trip, Shove, Haul or Relocate: 1 Bane, made by an enemy. | Counts as 1 Size Rank higher for the Requirements of a Grab, Trip, Shove, Haul or Relocate against them, made by an enemy.
+Foot Combat Harness: Rolls against them with Grab, Trip, Shove, Haul or Relocate: 1 Bane, made by an enemy. | They count as 1 Size Rank higher for the Requirements of a Grab, Trip, Shove, Haul or Relocate against them, made by an enemy.
 ok   Foot Combat Harness: 2 rule(s), none empty, no issue
 Lancer's Harness: Bulky doesn't apply to them when they use Charge.
 ok   Lancer's Harness: 1 rule(s), none empty, no issue
-Maximilian Harness: Its Fists gain the property Needs no free hand. | Its Fists don't have the property Non-threatening.
+Maximilian Harness: Their Fists gain the property Needs no free hand. | Their Fists don't have the property Non-threatening.
 ok   Maximilian Harness: 2 rule(s), none empty, no issue
 --- 2. P3: Engaged, flanking and sides come from the map's gates (none: unknown)
 ok   no gate: Engaged, flanks and enemy are unknown (null)

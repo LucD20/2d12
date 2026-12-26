@@ -9,25 +9,25 @@ in words: while their Escalation is 2 or more, while they're Bloodied, while the
 [rolls] Favored, ignore the Daunted condition and the Frightened condition => Their Weapon Attack ([Strike]): Favored and ignore the Daunted condition and the Frightened condition, while they're Bloodied.
 [stats] Increase Steadiness by 2 against Giant creatures => Increase Steadiness by 2 against Giant creatures.
 [stats] Decrease every Speed by 1 (times its value, minimum 1) => Decrease every Speed by 1 (times its value, minimum 1).
-[stats] Own Round Actions twice per turn-cycle => Its own Round Actions (not the Basic Actions) can be used twice per turn-cycle.
-[actionPoints] Turn start +1 AP × value => Starts each turn with +1 AP (times its value) (changes Max AP).
-[actionPoints] Regain -1 AP × value => Regains -1 AP (times its value) at the end of its turn (changes Max AP); ends after it spends AP.
-[actionPoints] Lose value in AP now => Loses its value in AP immediately (any remainder reduces its next turn's AP); then it ends.
-[atMoment] Turn end: 1d6 Fire => At the end of each of its turns: takes 1d6 [V] Fire damage.
-[atMoment] Ally Bloodied/Down: Escalation +1 => When an ally within 5 squares becomes Bloodied or goes Down: once an encounter, its Escalation rises by 1.
-[atMoment] On damage: Hindered => When it deals [V] Holy damage to a creature with the Tag Undead: that creature gains Hindered.
-[atMoment] Mark Down: Message => When the creature it marked goes Down: posts “Mark fell!” to its owners and the GM.
-[grants] Use of Weapon Attack => Can use Weapon Attack once for 0 AP (waits on HUD).
+[stats] Own Round Actions twice per turn-cycle => Their own Round Actions (not the Basic Actions) can be used twice per turn-cycle.
+[actionPoints] Turn start +1 AP × value => They start each turn with 1 more AP (times its value; this changes Max AP).
+[actionPoints] Regain -1 AP × value => They regain 1 less AP at the end of their turn (times its value; this changes Max AP). It ends after they spend AP.
+[actionPoints] Lose value in AP now => They lose its value in AP at once (what is left over comes off their next turn's AP). Then it ends.
+[atMoment] Turn end: 1d6 Fire => At the end of each of their turns: they take 1d6 [V] Fire damage.
+[atMoment] Ally Bloodied/Down: Escalation +1 => When an ally within 5 squares becomes Bloodied or goes Down: once an encounter, their Escalation rises by 1.
+[atMoment] On damage: Hindered => When they deal [V] Holy damage to a creature with the Tag Undead: that creature gains Hindered.
+[atMoment] Mark Down: Message => When the creature they marked goes Down: “Mark fell!” is posted to their owners and the GM.
+[grants] Use of Weapon Attack => They can use Weapon Attack once for 0 AP.
 [changesAction] Weapon Attack (Strained before the roll) => Their Weapon Attack, on its Strained-before line: +1 die.
 [changesAction] Mark (0 AP) => Mark costs 0 AP.
 [changesAction] Evade +2 squares => Evade moves +2 squares.
 [changesAction] Modify Action => Modifies matching Actions: Critical: Push 1, outside their own turn and with a [Strike] Action.
 [limits] No Reactions vs origin, Can't move, Closer: Difficult Terrain, No consumables => They can't use Reactions triggered by Aveline, while they see Aveline. They can't willingly move, while they see Aveline. Moving closer to Aveline is Difficult Terrain for them, while they see Aveline. They can't use consumables, while they see Aveline.
 [limits] Blocks Actions => They can't use [Move] Actions, except Stand.
-[limits] Pass through creatures => Can move through other creatures' spaces without Collision.
-[senses] Sight Obscured, Perceived +1 step, Light 2 / 4 => All creatures are at least Obscured to its sight; Enemies (except Aveline) perceive it 1 step better; Sheds Bright light in a 2 Emanation and Dim light 4 squares further.
+[limits] Pass through creatures => They can move through other creatures' spaces without Collision.
+[senses] Sight Obscured, Perceived +1 step, Light 2 / 4 => All creatures are at least Obscured to their sight. Enemies (except Aveline) perceive them 1 step better. They shed Bright light in a 2 Emanation and Dim light 4 squares further.
 [aura] Aura 2: Blessed + Consecrated + Hindered + guard @origin.pow => Aura 2: Allies inside, and this creature, gain Blessed. Enemies inside gain Consecrated. Creatures inside gain Hindered. Allies inside, and this creature, gain Guard equal to the origin's Power Modifier at the start of each of their turns.
-[coreBehavior] Forced-Move DC Contest (Immobilized) => Hard to move: unrolled Forced Movement fails; rolled or Save Actions must beat this effect's Action DC; Break Free removes it.
+[coreBehavior] Forced-Move DC Contest (Immobilized) => They are hard to move: unrolled Forced Movement fails; rolled or Save Actions must beat this effect's Action DC; Break Free removes it.
 isEmptyRule (empty limits/senses/atMoment givesEffect): true true true
 split this rule: split this rule: "action:trait:move" can't be read all the time (the sheet's numbers, limits, senses)
 issues of the samples: none

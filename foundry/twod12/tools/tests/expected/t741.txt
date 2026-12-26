@@ -10,7 +10,7 @@ ok   not 2 AP: Their Rolls not of 2 AP: 1 Boon.
 ok   2 AP: +1 bonus to Armor Defense, with an Action of 2 AP.
 ok   not from 2 AP or more: Their Rolls: 1 Boon, from a Version of less than 2 AP.
 --- what gave the Effect, and what deals the damage
-ok   the Tier: Has Resist 1 Fire, given on a Tier 2 or higher and from a Tier 2 or higher.
+ok   the Tier: They have Resist 1 Fire, given on a Tier 2 or higher and from a Tier 2 or higher.
 ok   the trait: Resist 1 Fire damage from [Spell] Actions, given by a [Spell] Action.
 --- "unless" comes last
 ok   two terms: Their Rolls: 1 Boon, while they wear Heavy armor and unless their Escalation is 2 or more.

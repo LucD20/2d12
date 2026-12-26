@@ -17,8 +17,8 @@ const world = async () => { const me = K.actor("Kaela (level 1)"), orc = K.actor
 console.log("--- an Action known while something holds (3), from an Effect and from a Feature (2)");
 {
   const r = knows(["self:bloodied"]);
-  check(`"${say(r)}"`, say(r) === "Has the Action HB Lash, while they're Bloodied." && !R.ruleIssues(r, { host: "feature" }).length && !R.ruleIssues(r, { host: "effect" }).length, [say(r), R.ruleIssues(r, { host: "effect" })]);
-  const always = R.plainText(R.sentence(R.normRule(knows()))); check(`on an Effect, always: "${always}"`, always === "Has the Action HB Lash while this effect lasts.", always);
+  check(`"${say(r)}"`, say(r) === "They have the Action HB Lash, while they're Bloodied." && !R.ruleIssues(r, { host: "feature" }).length && !R.ruleIssues(r, { host: "effect" }).length, [say(r), R.ruleIssues(r, { host: "effect" })]);
+  const always = R.plainText(R.sentence(R.normRule(knows()))); check(`on an Effect, always: "${always}"`, always === "They have the Action HB Lash while this effect lasts.", always);
   for (const host of ["an Effect", "a Feature"]) {
     const { me } = await world(), n = [];
     if (host === "an Effect") await H.put(me, H.effect("HB Rage", [r])); else H.own(me, "feature", "HB Rage", { rules: [r] });

@@ -51,7 +51,7 @@ console.log("--- 3. an applied Effect's light edited, taken out, and the Effect 
 console.log("--- 4. 'while they're Bloodied': the light follows the state");
 {
   const { a, now } = creature(), rage = item("Lab Rage", { rules: [{ ...lit(2, 2).rules[0], when: ["self:bloodied"] }] });
-  say("the sentence", R.sentence(R.normRule(rage.system.rules[0])), "Sheds Bright light in a 2 Emanation and Dim light 2 squares further, while they're Bloodied.");
+  say("the sentence", R.sentence(R.normRule(rage.system.rules[0])), "They shed Bright light in a 2 Emanation and Dim light 2 squares further, while they're Bloodied.");
   await put(a, rage, { origin: a }); const seen = [now()];
   await a.update({ system: { damage: { bodyLethal: a.system.bdt } } }); await pause(30); seen.push(now());
   await a.update({ system: { damage: { bodyLethal: 0 } } }); await pause(30); seen.push(now());

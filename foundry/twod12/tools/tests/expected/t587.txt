@@ -3,7 +3,7 @@ ok   kept, with no amount
 ok   an unknown level is Medium
 ok   another stat has no coverLevel
 ok   no issue
-  "Gives Medium cover (instead of Low cover) to the creatures behind them." | "Gives Medium cover"
+  "They give Medium cover (instead of Low cover) to the creatures behind them." | "Gives Medium cover"
 ok   its sentence and label
 ok   the editor: its line and control
 --- 2. Read

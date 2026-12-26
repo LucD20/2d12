@@ -64,23 +64,25 @@ export function checkTrigger(text, ctx = {}) {
   if (!isObj(v)) { out.errors.push({ line: 1, text: "a trigger is an object: { moment, when }" }); return out; }
   for (const x of R.triggerIssues(v, { kind: ctx.kind ?? "trigger", host: "action", known: ctx.known ?? null, auto: !!ctx.auto })) {
     const warn = /^warning: /.test(x), t = x.replace(/^warning: /, "");
-    (warn ? out.warnings : out.errors).push({ line: issueLine(text, t), text: warn ? `${t}. It saves as written and matches nothing until one does.` : t });
+    (warn ? out.warnings : out.errors).push({ line: issueLine(text, t), text: warn ? warnText(t) : t });
   }
   if (!out.errors.length) out.trigger = X.sparseTrigger(v);
   return out;
 }
 
+/** A warning in the code views: a name that answers to nothing yet may do so later; any other says all there is to say. */
+export const warnText = t => (/^it is on an Action/.test(t) ? `${t}.` : `${t}. It saves as written and matches nothing until one does.`);
 /** The line (1-based) a position in the text is on. */
 const lineAt = (text, pos) => text.slice(0, Math.max(0, pos)).split("\n").length;
 /** The first line that holds this text ("ruleType", a term), or 0. */
 const lineOf = (text, needle) => { const i = text.indexOf(needle); return i < 0 ? 0 : lineAt(text, i); };
 /** Where a JSON.parse error points (V8 writes "at position N", newer "line L column C"). */
-function parseLine(text, err) {
+export function parseLine(text, err) {
   const m = /position (\d+)/.exec(err.message), lc = /line (\d+) column/.exec(err.message);
   return lc ? Number(lc[1]) : m ? lineAt(text, Number(m[1])) : text.split("\n").length;
 }
 /** The line an issue speaks of: the key or the term it names in quotes, else 0 (the whole rule). */
-function issueLine(text, msg) {
+export function issueLine(text, msg) {
   for (const q of msg.match(/"[^"]+"|\([a-z]+:[^)]+\)/g) ?? []) { const n = lineOf(text, q.startsWith("(") ? q.slice(1, -1) : q); if (n) return n; }
   const k = /its head (\w+)|its (\w+) isn't written/.exec(msg);
   return k ? lineOf(text, `"${k[1] ?? k[2]}"`) : 0;
@@ -96,9 +98,9 @@ export function checkCode(text, ctx = {}) {
   try { v = JSON.parse(text); } catch (e) { out.errors.push({ line: parseLine(text, e), text: "Not a rule yet." }); return out; }
   if (!isObj(v)) { out.errors.push({ line: 1, text: "a rule is an object: { … }" }); return out; }
   if ("id" in v) { out.errors.push({ line: lineOf(text, `"id"`), text: "the editor keeps the rule's id: leave it out" }); }
-  for (const x of R.ruleIssues(v, { host: ctx.host ?? "effect", known: ctx.known ?? null, rung: !!ctx.rung })) {
+  for (const x of R.ruleIssues(v, { host: ctx.host ?? "effect", known: ctx.known ?? null, self: ctx.self ?? "", rung: !!ctx.rung })) {
     const warn = /^warning: /.test(x), t = x.replace(/^warning: /, "");
-    (warn ? out.warnings : out.errors).push({ line: issueLine(text, t), text: warn ? `${t}. It saves as written and matches nothing until one does.` : t });
+    (warn ? out.warnings : out.errors).push({ line: issueLine(text, t), text: warn ? warnText(t) : t });
   }
   if (!out.errors.length) out.rule = ordered({ ...(ctx.id ? { id: ctx.id } : {}), ...v });
   return out;

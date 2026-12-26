@@ -4,7 +4,7 @@
 // decided: an empty list), Description, and in Edit mode Rules (the folk's own Passive Rules; its mechanics live on its features).
 import { TWOD12, SIZE_NAMES } from "./config.mjs";
 import { esc } from "./util.mjs";
-import { plateHtml, ruledHtml, stepHtml, numHtml, checkHtml, tabsHtml, rowHtml, dropHtml, tbdHtml, signed } from "./itemview.mjs";
+import { CODE_PANE, plateHtml, ruledHtml, stepHtml, numHtml, checkHtml, tabsHtml, rowHtml, dropHtml, tbdHtml, signed } from "./itemview.mjs";
 
 export const FOLK_FEATURES = 3;   // a folk has three features; a character has one of them (Chapter 11)
 const ATTRS = ["body", "mind", "appeal", "instinct"];
@@ -84,5 +84,5 @@ function artsPane(m) {
 export function folkHtml(m) {
   const pane = m.tab === "features" ? featuresPane(m) : m.tab === "arts" ? artsPane(m)
     : m.tab === "rules" ? `<div class="is-pane is-rules">${m.hint ? `<p class="is-mu">${esc(m.hint)}</p>` : ""}${m.rules}</div>` : "";
-  return `${plateHtml({ name: m.name, kind: "Folk", lead: m.flavor, edit: m.edit, canEdit: m.canEdit })}<div class="is-pg">${numbersHtml(m)}</div>${tabsHtml(m.tabs, m.tab)}${pane}`;
+  return `${plateHtml({ name: m.name, kind: "Folk", lead: m.flavor, edit: m.edit && !m.code, canEdit: m.canEdit, code: m.code ?? null })}${m.code ? CODE_PANE : `<div class="is-pg">${numbersHtml(m)}</div>${tabsHtml(m.tabs, m.tab)}${pane}`}`;
 }

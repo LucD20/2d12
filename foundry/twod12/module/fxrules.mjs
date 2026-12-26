@@ -47,11 +47,11 @@ export const ADD_MENU = [
 
 /** The 5 irreducible spatial/subsystem engine behaviors (`coreBehavior`). */
 export const CORE_BEHAVIORS = {
-  heldInReach:    { label: "Held in Reach (Grabbed)", sentence: "Held by the origin (occupies one hand; ends if out of Reach; its origin can drag them with its Advance).", help: "Used by Grabbed: tracks hand occupancy, adds Release grip, ends out of the holder's Reach, lets the holder move the target past its Immobilized, and gives the holder Drag." },
-  forcedMoveLock: { label: "Forced-Move DC Contest (Immobilized)", sentence: "Hard to move: unrolled Forced Movement fails; rolled or Save Actions must beat this effect's Action DC; Break Free removes it.", help: "Used by Immobilized: stamps the applying Action's DC on creation, contests Forced Movement before Steadiness, and allows Break Free to end it." },
-  lowPosture:     { label: "Low Posture (Prone)", sentence: "Gives no Cover to other creatures, can be passed through without Collision, and ends when they Stand.", help: "Used by Prone: removes creature Cover, allows pass-through without Collision, and lets Stand end the effect." },
-  cornerPeek:     { label: "Corner Peek (Leaning)", sentence: "Calculates Cover from a chosen corner and lowers their own Cover by 1 level (Total becomes High).", help: "Used by Leaning: draws corner dots, nudges the token visually, and measures Cover from the chosen corner." },
-  exhaustedSleep: { label: "Resolve Drain & Sleep Loop (Exhausted)", sentence: "Lowers Resolve by 4 times its value (ignoring the 1/3 floor and Rally baseline); at 0 Resolve, triggers the 12-hour Mind Save and Sleep loop.", help: "Used by Exhausted: syncs with the character's Exhausted level, drains Resolve, and runs the 0-Resolve Sleep Save loop." }
+  heldInReach:    { label: "Held in Reach (Grabbed)", sentence: "The origin holds them (this occupies one hand; it ends if they are out of Reach; the origin can drag them with an Advance).", help: "Used by Grabbed: tracks hand occupancy, adds Release grip, ends out of the holder's Reach, lets the holder move the target past its Immobilized, and gives the holder Drag." },
+  forcedMoveLock: { label: "Forced-Move DC Contest (Immobilized)", sentence: "They are hard to move: unrolled Forced Movement fails; rolled or Save Actions must beat this effect's Action DC; Break Free removes it.", help: "Used by Immobilized: stamps the applying Action's DC on creation, contests Forced Movement before Steadiness, and allows Break Free to end it." },
+  lowPosture:     { label: "Low Posture (Prone)", sentence: "They give no Cover to other creatures and can be passed through without Collision. It ends when they Stand.", help: "Used by Prone: removes creature Cover, allows pass-through without Collision, and lets Stand end the effect." },
+  cornerPeek:     { label: "Corner Peek (Leaning)", sentence: "They measure Cover from a chosen corner, and their own Cover is 1 level lower (Total becomes High).", help: "Used by Leaning: draws corner dots, nudges the token visually, and measures Cover from the chosen corner." },
+  exhaustedSleep: { label: "Resolve Drain & Sleep Loop (Exhausted)", sentence: "Their Resolve is 4 lower (times its value), even below the floor of a third; their Rally Points don't change. At 0 Resolve they make a Mind Save, and again every 12 hours, or fall asleep.", help: "Used by Exhausted: syncs with the character's Exhausted level, drains Resolve, and runs the 0-Resolve Sleep Save loop." }
 };
 /**
  * v0.0.770 (the Effect redesign, stage 7: one list of moments; stage7-proposal.md section 2). Each moment: its reading point (facts.mjs POINTS),
@@ -86,7 +86,7 @@ export const REACTS_TO = { user: "The triggering creature", target: "The creatur
 export const HELD_EFFECTS = { preventOne: "One of them isn't put on (you choose)", preventAll: "None of them is put on" };
 /** v0.0.771: what a used Interrupt does to the damage it holds (`heldDamage`). */
 /** v0.0.899 (Not One Step): what a movement Reaction's roll does to the movement it answers (system.disruptsMove; moment.mjs disruptsAt). */
-export const DISRUPTS_MOVE = { t2: "On a Tier 2 or 3, its movement ends", t3: "On a Tier 3, its movement ends" };
+export const DISRUPTS_MOVE = { t2: "On a Tier 2 or 3, their movement ends", t3: "On a Tier 3, their movement ends" };
 export const HELD_DAMAGE = { halve: "The creature takes half (rounded up)", halveVigor: "The creature takes half of the Vigor part (rounded up)", shareHalf: "Half to you (rounded up)" };   // v0.0.775: "lands" (Dying Flare's, v0.0.640) left: its own fall is a Last Gasp Trigger, after the damage
 /* v0.0.774 (stage 7d): a Reaction's trigger in words. A term on the creature (`user`) or the target says whose it is ("the creature is an enemy"),
    since its family's words ("an enemy") don't; a trait of the Action behind it reads "with a [Strike] Action". mode "line" (the listing's line)
@@ -701,8 +701,8 @@ function payload(r, withDmg = true) {
       for (const cn of i.conditions ?? []) x.push(`the ${cap(cn)} condition`);
       if (x.length) p.push(`ignore ${andJoin(x)}`);
     }
-    if (r.raisesOwnCover) p.push("raise your Cover by one level, up to High");
-    if (r.flanksWithAnyAlly) p.push("flank a creature with any ally who threatens it, wherever the ally stands (you must threaten it too)");
+    if (r.raisesOwnCover) p.push("raise their Cover by one level, up to High");
+    if (r.flanksWithAnyAlly) p.push("flank a creature with any ally who threatens it, wherever the ally stands (they must threaten it too)");
     if (r.ignoresGuard !== undefined) p.push(r.ignoresGuard === "all" ? "deal damage that ignores ⟦a:Guard⟧" : `deal damage that ignores ${r.ignoresGuard} ⟦a:Guard⟧`);   // v0.0.852 (M4)
   }
   if (theirs && r.lessDamage) p.push(`deal ${formulaWords(r.lessDamage.dice)} less damage (not below 0)`);   // v0.0.864 (E6)
@@ -719,29 +719,29 @@ const actScope = (r, lower = false) => {
 /** A moment's trigger in words. g: the rule's `when` groups (whenGroups), whose damage, Tag and distance terms the trigger says. */
 const onceWords = r => (r.oncePer === "turn" ? "once a turn" : "once an encounter");
 /** The value an `atMoment` rule gives, after its Effect's name. */
-const valueWords = ev => (!ev ? "" : `${ev.how === "raiseBy" ? `, its value raised by ${ev.amount}` : ev.how === "halfLevel" ? " (half its level, rounded up)" : ev.amount > 1 ? ` ${ev.amount}` : ""}${ev.max > 0 ? ` (at most ${ev.max})` : ""}`);
+const valueWords = ev => (!ev ? "" : `${ev.how === "raiseBy" ? `, its value raised by ${ev.amount}` : ev.how === "halfLevel" ? " (half their level, rounded up)" : ev.amount > 1 ? ` ${ev.amount}` : ""}${ev.max > 0 ? ` (at most ${ev.max})` : ""}`);
 const MOMENT_TRIG = (r, g = whenGroups(whenOf(r))) => {
   const d = momentTerms(r);
   return {
-    turnStart: "At the start of each of its turns",
-    turnEnd: "At the end of each of its turns",
+    turnStart: "At the start of each of their turns",
+    turnEnd: "At the end of each of their turns",
     encounterStart: "At the start of each encounter",
-    damage: d.taken ? `When it takes ${d.pool ? `⟦d:${POOL(d.pool)}:[${POOL(d.pool)}]⟧ ` : ""}${d.sub ? `⟦s:${d.sub}⟧ ` : ""}damage` : `When it deals ${d.pool ? `⟦d:${POOL(d.pool)}:[${POOL(d.pool)}]⟧ ` : ""}${d.sub ? `⟦s:${d.sub}⟧ ` : ""}damage to ${d.tag ? `a creature with the Tag ${d.tag}` : "a creature"}`,
+    damage: d.taken ? `When they take ${d.pool ? `⟦d:${POOL(d.pool)}:[${POOL(d.pool)}]⟧ ` : ""}${d.sub ? `⟦s:${d.sub}⟧ ` : ""}damage` : `When they deal ${d.pool ? `⟦d:${POOL(d.pool)}:[${POOL(d.pool)}]⟧ ` : ""}${d.sub ? `⟦s:${d.sub}⟧ ` : ""}damage to ${d.tag ? `a creature with the Tag ${d.tag}` : "a creature"}`,
     stateChange: d.said || "When a creature becomes Bloodied or Strained, or goes Down",
-    actionUse: `After it uses ${oneAction(g.filter)}${g.minAp.map(t => ` ${factWords(t)}`).join("")}`,
-    actionRoll: d.said || (d.own ? `When it rolls ${d.tier ? `a ${d.tier} on ` : ""}${oneAction(g.filter)}` : "When an Action's roll gets its Tier"),
+    actionUse: `After they use ${oneAction(g.filter)}${g.minAp.map(t => ` ${factWords(t)}`).join("")}`,
+    actionRoll: d.said || (d.own ? `When they roll ${d.tier ? `a ${d.tier} on ` : ""}${oneAction(g.filter)}` : "When an Action's roll gets its Tier"),
     effectGain: d.said || "When a creature gains an Effect"
   }[r.moment] ?? "At the trigger";
 };
 /** The terms a moment's trigger says itself (a damage's pool, subtype and Tag; an ally's distance), and the rest. */
 // v0.0.771 (stage 7b): the moments of the one list say the old hooks' words from their terms (the sentences don't change: t506)
 const J = t => JSON.stringify(t);
-/** v0.1.8: a stateChange's trigger from its terms: whose change it is, and what it becomes. n: the words of a creature seen by "it" or by "they". */
+/** v0.1.8: a stateChange's trigger from its terms: whose change it is, and what it becomes. v0.1.12: the creature is always "they". */
 const STATE_WHO = [
-  { terms: ["target:is:self"], label: "Itself", who: they => (they ? "they" : "it"), own: true },
-  { mark: true, label: "Mark", who: they => `the creature ${they ? "they" : "it"} marked` },
-  { terms: ["target:enemy", "self:damaged:target"], label: "Damaged", who: they => `an enemy ${they ? "they" : "it has"} damaged` },
-  { terms: ["target:ally"], range: true, label: "Ally", who: () => "an ally" }, { terms: ["target:enemy"], range: true, label: "Enemy", who: () => "an enemy" }
+  { terms: ["target:is:self"], label: "Itself", who: "they", own: true },
+  { mark: true, label: "Mark", who: "the creature they marked" },
+  { terms: ["target:enemy", "self:damaged:target"], label: "Damaged", who: "an enemy they damaged" },
+  { terms: ["target:ally"], range: true, label: "Ally", who: "an ally" }, { terms: ["target:enemy"], range: true, label: "Enemy", who: "an enemy" }
 ];
 const stateOf = t => (famOf(t) === "target:becomes" ? valOf(t) : "");
 function stateSaid(w, out) {
@@ -755,13 +755,13 @@ function stateSaid(w, out) {
     if (x.range) { rg = w.find(t => t?.atMost?.[0] === "target:distance"); if (rg) { out.used.add(rg); out.range = rg.atMost[1]; } }
     break;
   }
-  const b = st.filter(x => x !== "down").map(x => slugLabel("condition", x) || cap(x)), one = s => (they => { const you = they && S?.own; return [b.length ? `${you ? "become" : "becomes"} ${orJoin(b)}` : "", st.includes("down") ? `${you ? "go" : "goes"} Down` : ""].filter(Boolean).join(b.length > 1 ? ", or " : " or "); })(s);
-  const say = they => `${S ? S.who(they) : "a creature"}${rg ? ` ${distanceW("atMost", numberWords(out.range))}` : ""} ${one(they)}`;
+  const b = st.filter(x => x !== "down").map(x => slugLabel("condition", x) || cap(x)), becomesW = [b.length ? `${S?.own ? "become" : "becomes"} ${orJoin(b)}` : "", st.includes("down") ? `${S?.own ? "go" : "goes"} Down` : ""].filter(Boolean).join(b.length > 1 ? ", or " : " or ");
+  const say = `${S?.who ?? "a creature"}${rg ? ` ${distanceW("atMost", numberWords(out.range))}` : ""} ${becomesW}`;
   if (!S && becomes === undefined) return out;
-  out.said = `When ${say(false)}`; out.saidThey = `when ${say(true)}`; out.label = `${S?.label ?? "Any"} ${st.length > 2 ? "Bloodied/Strained/Down" : st.map(cap).join("/")}`;
+  out.said = `When ${say}`; out.saidThey = `when ${say}`; out.label = `${S?.label ?? "Any"} ${st.length > 2 ? "Bloodied/Strained/Down" : st.map(cap).join("/")}`;
   return out;
 }
-const ROLL_SAID = [{ terms: ["action:trait:strike", "user:enemy", { equals: ["action:tier", 1] }, "target:is:self"], label: "Enemy Strike miss", said: () => "When an enemy misses it with a Strike" }];
+const ROLL_SAID = [{ terms: ["action:trait:strike", "user:enemy", { equals: ["action:tier", 1] }, "target:is:self"], label: "Enemy Strike miss", said: () => "When an enemy misses them with a Strike" }];
 function momentTerms(r) {
   const out = { pool: "", sub: "", tag: "", range: 0, said: "", label: "", used: new Set() }, m = r.moment, w = whenOf(r);
   if (OWN_MOMENTS.includes(m)) for (const t of w) if (t === "user:is:self") out.used.add(t);
@@ -782,7 +782,7 @@ function momentTerms(r) {
     const conds = [];
     for (const t of w) { const l = listOf(t); if (l.length && l.every(x => famOf(x) === "applied:condition")) { conds.push(...l.map(x => slugLabel("condition", valOf(x)))); out.used.add(t); } }
     out.used.add("target:is:origin");
-    out.said = `When its origin gains ${conds.length ? orJoin(conds) : "an Effect"}`; out.label = `Origin gains ${conds.length ? conds.join("/") : "an Effect"}`;
+    out.said = `When the origin gains ${conds.length ? orJoin(conds) : "an Effect"}`; out.label = `Origin gains ${conds.length ? conds.join("/") : "an Effect"}`;
     return out;
   }
   if (m === "stateChange") return stateSaid(w, out);
@@ -807,11 +807,11 @@ export function wordNames(ctx = {}, r = null, who = "") {
   const aim = ctx.aimName || "";
   return { origin: who || ORIGIN(ctx), ...(aim ? { aim } : {}) };
 }
-/** A rule's Escalation term on a passive host, said as today: " (while its Escalation is 2 or more)"; the other terms of the gate. */
+/** A rule's Escalation term on a passive host, said as today: " (while their Escalation is 2 or more)"; the other terms of the gate. */
 function escOf(r, terms, ctx) {
   if (!ctx.host || ctx.host === "effect") return { esc0: "", rest: terms };
   const t = terms.find(x => x?.atLeast?.[0] === "self:escalation");
-  return t ? { esc0: ` (while its Escalation is ${t.atLeast[1]} or more)`, rest: terms.filter(x => x !== t) } : { esc0: "", rest: terms };
+  return t ? { esc0: ` (while their Escalation is ${t.atLeast[1]} or more)`, rest: terms.filter(x => x !== t) } : { esc0: "", rest: terms };
 }
 /**
  * One rule's sentence, with the marks (⟦…⟧). ctx: { originName, aimName, names: { uuid: name } (dropped items), host }. The pane colors it
@@ -928,7 +928,8 @@ function turnedBb(r) {
 }
 const VERBS = /^(ignore|raise|flank|show|deal)/;
 /** "<head>: <payload>", "<head> are Favored", "<head> ignore one range Bane". */
-function headAndPayload(head, p, one = false) {   // v0.0.791: one: the head is one Action's name ("Their Climb is Favored")
+function headAndPayload(head, p, one = false) {
+  if (p.length === 1 && p[0].startsWith("flank ") && head === "Their Rolls") return `They ${p[0]}`;   // v0.1.12   // v0.0.791: one: the head is one Action's name ("Their Climb is Favored")
   if (p.length === 1 && /^⟦[ob]:(Favored|Doomed)⟧$/.test(p[0])) return `${head} ${one ? "is" : "are"} ${p[0]}`;
   if (p.length && p.every(x => VERBS.test(x))) return `${head} ${andJoin(one ? p.map(x => x.replace(/^(\w+)/, v => (v.endsWith("s") ? v : `${v}s`))) : p)}`;   // v0.0.852: one Action, one verb ("This Action's roll deals")
   return `${head}: ${andJoin(p)}`;
@@ -952,7 +953,10 @@ function rollsSaid(r, ctx, who) {
     const tp = traitsPhrase(o);
     const rolls = o.kinds.length ? `${cap(kindsW(o.kinds))} against them` : "Rolls against them";
     head = `${r.nextRollOnly ? `The next ${o.kinds.length ? kindsW(o.kinds).replace(/s$/, "") : "Roll"} against them` : rolls}${o.names.length ? ` with ${orJoin(o.names.map(v => `⟦a:${nameW(v)}⟧`))}` : tp ? ` with ${tp}` : ""}${sourceW(c.from)}`;
-    for (const t of c.vs) head += ` ${factWords(t, false, nmz)}`;
+    // v0.1.12 (Mind Needle's Exposed): "made by their enemies, except Tirza,"
+    const no = c.vs.find(t => typeof t?.not === "string" && t.not.startsWith("user:is:") && t.not !== "user:is:self"), foes = no && c.gate.includes("user:enemy");
+    if (foes) c.gate = c.gate.filter(t => t !== "user:enemy");
+    for (const t of c.vs) head += foes && t === no ? ` ${factWords(no.not, false, nmz).replace("made by ", "made by their enemies, except ")},` : ` ${factWords(t, false, nmz)}`;
     head += withsW(o, nmz);
     const turned = turnedBb(r), sv = [...o.traits, ...o.orTraits.flat()];
     if (r.boonsAndBanes && turned.length && sv.length) after += ` (on their Save against ${an(tagLabel(sv[0]))} ${traitBr([...sv, "save"])} Action: ${andJoin(turned)})`;
@@ -1000,11 +1004,15 @@ function blockedW(pos) {
   if (!pos.includes("action:reaction")) return `${named || "Actions"}${of}`;
   return `${!named ? "Reactions" : /\bActions\b/.test(named) ? named.replace(/\bActions\b/g, "Reactions") : `${named} as a Reaction`}${of}`;
 }
-const movementW = (m, who) => (m.is === "difficultTerrain" ? `Moving ${m.direction === "closerToOrigin" ? "closer to" : "away from"} ${who} is Difficult Terrain` : `Can't willingly move ${m.direction === "closerToOrigin" ? "closer to" : "away from"} ${who}`);
 /** "Bulky doesn't apply to them when they use Evade on Saves": the armor drawbacks a rule takes off, with its Action and roll terms. */
 const drawbacksW = r => {
   const nms = whenGroups(whenOf(r)).filter.filter(t => famOf(t) === "action:name").map(t => `⟦a:${nameW(valOf(t))}⟧`), rl = whenOf(r).filter(t => [...termSubjects(t)].includes("roll")).map(t => factWords(t));
   return `${andJoin(r.ignoresDrawbacks.map(k => drawbackLabel(k)))} ${r.ignoresDrawbacks.length > 1 ? "don't" : "doesn't"} apply to them${nms.length ? ` when they use ${orJoin(nms)}` : ""}${rl.length ? ` on ${orJoin(rl)}` : ""}`;
+};
+/** v0.1.12: what a rule says of them, one thing or two in a sentence ("They ignore Difficult Terrain, and their movement doesn't trigger enemies' Reactions."), more each in its own. tail: its clauses. */
+const joinSaid = (parts, tail = "") => {
+  const two = parts.length === 2 && parts.every(p => /^(They|Their) /.test(p) && !/, (and|except) /.test(p));
+  return (two ? [`${parts[0]}, and ${parts[1].replace(/^T/, "t")}`] : parts).map(p => `${p}${tail}.`).join(" ");
 };
 /** A `limits` rule from its terms: one sentence a part ("They can't use [Move] Actions or Evade, except Break Free."). */
 function limitsSaid(r, ctx, who) {
@@ -1020,8 +1028,8 @@ function limitsSaid(r, ctx, who) {
   if (r.movement) parts.push(r.movement.is === "difficultTerrain" ? `Moving ${r.movement.direction === "closerToOrigin" ? "closer to" : "away from"} ⟦a:${who}⟧ is Difficult Terrain for them` : `They can't willingly move ${r.movement.direction === "closerToOrigin" ? "closer to" : "away from"} ⟦a:${who}⟧`);
   if (r.movementMode) parts.push(movementModeW(r.movementMode));
   if (r.allTerrainDifficult) parts.push("All terrain is Difficult Terrain for them");
-  if (r.passesThroughCreatures) parts.push("They can move through other creatures' spaces without Collision");
-  if (r.creaturesNotDifficultTerrain) parts.push("Moving through creatures' spaces is not Difficult Terrain for them");
+  if (r.passesThroughCreatures) parts.push(`They can move through other creatures' spaces without Collision${r.creaturesNotDifficultTerrain ? ", and those spaces aren't Difficult Terrain for them" : ""}`);
+  else if (r.creaturesNotDifficultTerrain) parts.push("Creatures' spaces aren't Difficult Terrain for them");
   if (r.cantUseConsumables) parts.push("They can't use consumables");
   if (r.ignoresDifficultTerrain) {   // v0.0.793: an Action's name in its terms says whose movement (Cuir Bouilli: "their Evade")
     const acts = b.pos.filter(t => famOf(t) === "action:name").map(t => `⟦a:${nameW(valOf(t))}⟧`), on = acts.length ? ` with their ${orJoin(acts)}` : "";
@@ -1031,8 +1039,8 @@ function limitsSaid(r, ctx, who) {
   if (r.movementTriggersNoReactions) parts.push("Their movement doesn't trigger enemies' Reactions");
   if (r.actionsTriggerNoReactions) parts.push("Their Actions don't trigger enemies' Reactions");
   if (!parts.length) return "";
-  const gc = nowClauses(b.rest, nmz, r, ctx);
-  return parts.map(x => `${x}${gc}.`).join(" ");
+  const { esc0, rest } = escOf(r, b.rest, ctx);
+  return joinSaid(parts, `${nowClauses(rest, nmz, r, ctx)}${esc0}`);
 }
 /** "a [Fire, Spell] Action", "Shove", "an Action" (an Action's use: its filter's terms). */
 function oneAction(terms) {
@@ -1063,7 +1071,7 @@ function afterSaid(r, ctx, who) {
     if (ev?.how === "raiseBy") act += ` (raised by ${ev.amount}${ev.max > 0 ? `, at most ${ev.max}` : ""})`;
     else if (ev) { act += ev.how === "halfLevel" ? " (half their level, rounded up)" : ev.amount > 1 ? ` ${ev.amount}` : ""; if (ev.max > 0) act += ` (at most ${ev.max})`; }
   } else if (r.does === "damage") act = `they take ⟦d:${POOL(r.pool || "B")}:${formulaWords(r.dice)}${r.pool ? ` [${POOL(r.pool)}]` : ""}⟧${r.subtype ? ` ⟦s:${r.subtype}⟧` : ""} damage`;
-  else if (r.does === "postsMessage") act = `it posts “${r.message?.text || "…"}”`;
+  else if (r.does === "postsMessage") act = `“${r.message?.text || "…"}” is posted`;
   else if (r.does === "raisesEscalation") act = "their Escalation rises by 1, once an encounter";
   return `${head}: ${act}${r.oncePer && r.does !== "raisesEscalation" ? `, ${onceWords(r)}` : ""}${nowClauses([...c.vs, ...c.from, ...c.gate], nmz, r, ctx)}.`;
 }
@@ -1211,8 +1219,8 @@ export function endsSummaries(eIn, ctx = {}) {
   if (e.originSustains) out.originSustains = `${e.originSustains.ap} AP a round`;
   return out;
 }
-/** v0.0.939: "On each of its turns, Nari can pay 1 AP to make it last 1 more round." */
-const sustainSaid = (e, who) => `On each of its turns, ${who} can pay ${e.originSustains.ap} AP to make it last 1 more round.`;
+/** v0.0.939: "On each of their turns, Nari can pay 1 AP to make it last 1 more round." */
+const sustainSaid = (e, who) => `On each of their turns, ${who} can pay ${e.originSustains.ap} AP to make it last 1 more round.`;
 /** "Lasts 1 round, or until an Appeal Save (DC 13) at the end of their turn ends it, or until Ogre Chieftain goes Down." Nothing: "Lasts until removed." */
 export function endsSentence(eIn, ctx = {}) {
   const e = normEnds(eIn), x = [], d = e.duration;
@@ -1467,6 +1475,7 @@ export const TYPES = {
       if (!pl.length && !gains.length) return "Does nothing yet: switch on a part below.";
       let sc = actScope(r);
       if (r.oncePer === "round") sc += ", once a round";
+      if (pl.length === 1 && !gains.length && pl[0].startsWith("flank ")) return `${headAndPayload("Their Rolls", pl)}${sc.replace("Their Rolls", "")}${gc}${esc0}.`;
       return `${sc}${gc}${esc0}: ${[...(pl.length ? [andJoin(pl)] : []), ...gains].join("; ")}.`;
     },
     label(r) {
@@ -1503,26 +1512,26 @@ export const TYPES = {
         if (!names.length) return "Choose the Attributes below.";
         return `${andJoin(names)} ${names.length > 1 ? "are" : "is"} ${Math.abs(n)} ${n < 0 ? "lower" : "higher"}${r.timesValue ? " (times its value)" : ""}, for everything ${names.length > 1 ? "they set" : "it sets"}${gc}${esc0}.`;
       }
-      if (r.stat === "material") return `Counts as wearing ${T().armorMaterials?.[r.material] ?? r.material}${gc}${esc0}.`;   // v0.0.851 (M3)
-      if (r.stat === "coverGiven") return `Gives ${COVER_GIVEN[r.coverLevel] ?? r.coverLevel} (instead of Low cover) to the creatures behind them${gc}${esc0}.`;   // v0.0.869 (E15)
-      if (r.stat === "guard") return typeof amount === "number" ? `Grants ⟦a:Guard ${amount}⟧${gc}${esc0}.` : `Grants ⟦a:Guard⟧ equal to ${formulaWords(amount)}${gc}${esc0}.`;
+      if (r.stat === "material") return `They count as wearing ${T().armorMaterials?.[r.material] ?? r.material}${gc}${esc0}.`;   // v0.0.851 (M3)
+      if (r.stat === "coverGiven") return `They give ${COVER_GIVEN[r.coverLevel] ?? r.coverLevel} (instead of Low cover) to the creatures behind them${gc}${esc0}.`;   // v0.0.869 (E15)
+      if (r.stat === "guard") return typeof amount === "number" ? `They gain ⟦a:Guard ${amount}⟧${gc}${esc0}.` : `They gain ⟦a:Guard⟧ equal to ${formulaWords(amount)}${gc}${esc0}.`;
       if (r.stat === "frequencyUses" && freqNames(r).length) return `Their ${orJoin(freqNames(r).map(n => `⟦a:${n}⟧`))} can be used ${r.frequency === "encounter" ? "a second time each encounter" : "twice per turn-cycle"}${whenOf(r).length > 1 ? gc : ""}${esc0}.`;   // v0.0.939
-      if (r.stat === "overcastRank") return `Counts as ${plural(Math.trunc(Number(amount)) || 0, "rank")} higher${overW(r)} for ⟦a:Overcast⟧${r.fromRank > 1 ? `, once its rank is ${r.fromRank} or higher` : ""}${gc}${esc0}.`;   // v0.0.939
+      if (r.stat === "overcastRank") return `They count as ${plural(Math.trunc(Number(amount)) || 0, "rank")} higher${overW(r)} for ⟦a:Overcast⟧${r.fromRank > 1 ? `, once its rank is ${r.fromRank} or higher` : ""}${gc}${esc0}.`;   // v0.0.939
       if (r.stat === "frequencyUses") return `${cap(T().freqMore?.[r.frequency] ?? "")}${gc}${esc0}.`;
       if (r.stat === "surgeStart") { const n = Number(amount); return typeof amount === "number" ? `Starting ⟦a:Surge⟧ in each encounter is ${Math.abs(n)} ${n < 0 ? "lower (minimum 0)" : "higher"}${gc}${esc0}.` : `Starting ⟦a:Surge⟧ in each encounter changes by ${formulaWords(String(amount))}${gc}${esc0}.`; }
       // v0.0.793 (P4; Foot Combat Harness): a Size Rank higher for the Requirements of the Actions made against them (actions.mjs requirementProblem's
       // target size, rulequery.mjs sizeRankAgainst)
-      if (r.stat === "sizeRank") { const n = Math.trunc(Number(amount)) || 0, nms = g.filter.flatMap(t => (t?.or ? t.or : [t])).filter(t => famOf(t) === "action:name").map(t => `⟦a:${nameW(valOf(t))}⟧`); return `Counts as ${Math.abs(n)} Size Rank${Math.abs(n) === 1 ? "" : "s"} ${n < 0 ? "lower" : "higher"} for the Requirements of ${nms.length ? `a ${orJoin(nms)}` : "an Action"} against them${gc}${esc0}.`; }
-      if (r.stat === "rally") return `Each Rally Point heals ${formulaWords(String(amount))} more${r.alliesWithin ? `, for this creature and its allies within ${r.alliesWithin} squares` : ""}${gc}${esc0}.`;
+      if (r.stat === "sizeRank") { const n = Math.trunc(Number(amount)) || 0, nms = g.filter.flatMap(t => (t?.or ? t.or : [t])).filter(t => famOf(t) === "action:name").map(t => `⟦a:${nameW(valOf(t))}⟧`); return `They count as ${Math.abs(n)} Size Rank${Math.abs(n) === 1 ? "" : "s"} ${n < 0 ? "lower" : "higher"} for the Requirements of ${nms.length ? `a ${orJoin(nms)}` : "an Action"} against them${gc}${esc0}.`; }
+      if (r.stat === "rally") return `Each Rally Point heals ${formulaWords(String(amount))} more${r.alliesWithin ? `, for them and their allies within ${r.alliesWithin} squares` : ""}${gc}${esc0}.`;
       if (["resistance", "weakness", "immunity"].includes(r.stat)) {
         if (!r.subtype) return "Choose a damage type below.";
-        if (r.stat === "immunity") return `Has ⟦a:Immune ${SUB(r.subtype)}⟧${gc}${esc0}.`;
+        if (r.stat === "immunity") return `They have ⟦a:Immune ${SUB(r.subtype)}⟧${gc}${esc0}.`;
         const w = r.stat === "weakness" ? "Weak" : "Resist";
-        return typeof amount === "number" ? `Has ⟦a:${w} ${amount} ${SUB(r.subtype)}⟧${gc}${esc0}.` : `Has ⟦a:${w} N ${SUB(r.subtype)}⟧, N equal to ${formulaWords(amount)}${gc}${esc0}.`;
+        return typeof amount === "number" ? `They have ⟦a:${w} ${amount} ${SUB(r.subtype)}⟧${gc}${esc0}.` : `They have ⟦a:${w} N ${SUB(r.subtype)}⟧, N equal to ${formulaWords(amount)}${gc}${esc0}.`;
       }
       const what = r.stat === "defense" ? (DEF_W[r.defense] ?? `Defense ${T().defenseKinds?.[r.defense] ?? r.defense}`) : "every Speed";
       const numeric = typeof amount === "number", amt = formulaWords(String(amount)), n = Number(amount), named = bbTag(r.named);   // v0.0.780 (Lucas, Q4): "+1 bonus to every Defense (Support)"
-      let s = r.countsAs === "atMost" ? `${cap(what)} can't exceed ${amt}` : r.countsAs === "setTo" ? `${cap(what)} becomes ${amt}` : r.countsAs === "increase" ? `${numeric && n < 0 ? `Decrease ${what} by ${Math.abs(n)}` : `Increase ${what} by ${amt}`}`
+      let s = r.countsAs === "atMost" ? `${cap(what)} can't exceed ${amt}` : r.countsAs === "setTo" ? (amt === "floor(speed÷2)" ? `${cap(what)} is halved (rounded down)` : `${cap(what)} becomes ${amt}`) : r.countsAs === "increase" ? `${numeric && n < 0 ? `Decrease ${what} by ${Math.abs(n)}` : `Increase ${what} by ${amt}`}`
         : numeric ? `⟦o:${n >= 0 ? "+" : ""}${amt} bonus⟧ to ${what}${named}` : `⟦o:A bonus⟧ to ${what}${named} equal to ${formulaWords(amount)}`;
       if (r.countsAs === "bonus" && numeric && n < 0) s = `⟦b:${amt} penalty⟧ to ${what}${named}`;
       // v0.0.781: one parenthesis after a name's ("penalty to every Speed (Pressure), times its value, minimum 0")
@@ -1537,7 +1546,7 @@ export const TYPES = {
         const tags = [];
         for (const t of g.vs) {
           if (t === "user:is:origin") s += ` against ⟦a:${who}⟧`;
-          else if (famOf(t) === "user:mark") s += " against the creature it marked";
+          else if (famOf(t) === "user:mark") s += " against the creature they marked";
           else for (const x of listOf(t)) if (famOf(x) === "user:tag") tags.push(valOf(x)); else vsW += `, ${factWords(x)}`;
         }
         if (tags.length) s += ` against ${orJoin(tags.map(cap))} creatures`;
@@ -1553,7 +1562,7 @@ export const TYPES = {
       if (r.stat === "material") return `Counts as wearing ${T().armorMaterials?.[r.material] ?? r.material}`;
       if (r.stat === "coverGiven") return `Gives ${COVER_GIVEN[r.coverLevel] ?? r.coverLevel}`;
       if (r.stat === "surgeStart") return `Starting Surge ${Number(r.amount) >= 0 ? "+" : "\u2212"}${Math.abs(Number(r.amount) || 0)}`;
-      return plainText(typeSentence(r, ctx, saidFromTermsOk(r))).replace(/\.$/, "").replace(/, while.*/, "").replace(/ damage from their own (.*)$/, " (own $1)").replace(/^Immune to /, "Immune ").replace(/^Has /, "");
+      return plainText(typeSentence(r, ctx, saidFromTermsOk(r))).replace(/\.$/, "").replace(/, while.*/, "").replace(/ damage from their own (.*)$/, " (own $1)").replace(/^Immune to /, "Immune ").replace(/^They have /, "").replace(/^They count /, "Counts ");
     },
     isEmpty: r => (["resistance", "weakness", "immunity"].includes(r.stat) && !r.subtype) || (r.stat === "guard" && !String(r.amount ?? "").trim()),
     polarity(r) {
@@ -1575,12 +1584,11 @@ export const TYPES = {
     keys: { timesValue: "combat conditions", restFromNextRegain: "conditions", endsAtTurnEnd: "combat" },
     point: r => (r.how === "losesNow" ? "A" : "T"),
     sentence(r, ctx, { esc0, gc }) {
-      const amt = formulaWords(String(r.amount)), tv = r.timesValue ? " (times its value)" : "";
-      let s;
-      if (r.how === "losesNow") s = `Loses ${r.timesValue ? "its value in" : amt} AP immediately${r.restFromNextRegain ? " (any remainder reduces its next turn's AP)" : ""}; then it ends`;
-      else if (r.how === "regainsLess") s = `Regains ⟦b:-${amt} AP⟧${tv} at the end of its turn (changes Max AP)${r.endsAtTurnEnd ? "; ends after it spends AP" : ""}`;
-      else s = `Starts each turn with ⟦o:${typeof r.amount === "number" ? "+" : ""}${amt} AP⟧${tv} (changes Max AP)`;
-      return `${s}${gc}${esc0}.`;
+      const amt = formulaWords(String(r.amount));
+      if (r.how === "losesNow") return `They lose ${r.timesValue ? "its value in" : amt} AP at once${r.restFromNextRegain ? " (what is left over comes off their next turn's AP)" : ""}${gc}${esc0}. Then it ends.`;
+      const max = r.timesValue ? " (times its value; this changes Max AP)" : " (this changes Max AP)";
+      if (r.how === "regainsLess") return `They regain ⟦b:${amt} less AP⟧ at the end of their turn${max}${gc}${esc0}.${r.endsAtTurnEnd ? " It ends after they spend AP." : ""}`;
+      return `They start each turn with ⟦o:${amt} more AP⟧${max}${gc}${esc0}.`;
     },
     label: r => (r.how === "losesNow" ? `Lose ${r.timesValue ? "value in" : r.amount} AP now` : `${r.how === "regainsLess" ? "Regain -" : `Turn start ${typeof r.amount === "number" ? "+" : ""}`}${r.amount} AP${r.timesValue ? " × value" : ""}`),
     isEmpty: () => false,
@@ -1595,13 +1603,13 @@ export const TYPES = {
     sentence(r, ctx, { esc0, gc, g }) {
       const trig = MOMENT_TRIG(r, g), ev = r.effectValue;
       let act = "";
-      if (r.does === "damage") { const pl = r.pool || "B"; act = `takes ⟦d:${POOL(pl)}:${formulaWords(r.dice)}${r.pool ? ` [${POOL(pl)}]` : ""}⟧${r.subtype ? ` ⟦s:${r.subtype}⟧` : ""} damage`; }
+      if (r.does === "damage") { const pl = r.pool || "B"; act = `they take ⟦d:${POOL(pl)}:${formulaWords(r.dice)}${r.pool ? ` [${POOL(pl)}]` : ""}⟧${r.subtype ? ` ⟦s:${r.subtype}⟧` : ""} damage`; }
       else if (r.does === "givesEffect") {
-        act = `${r.anyTarget && r.givesTo ? "each of its targets" : r.givesTo === "target" || (r.moment === "damage" && !whenOf(r).includes("target:is:self")) ? "that creature" : "it"} gains ⟦a:${refName(r.effect, ctx, "an Effect")}⟧${valueWords(ev)}${r.against ? " against that target" : ""}`;
-      } else if (r.does === "postsMessage") act = `posts “${r.message?.text || "…"}” to ${r.message?.to === "everyone" ? "everyone" : "its owners and the GM"}`;
-      else if (r.does === "raisesEscalation") act = "once an encounter, its Escalation rises by 1";
-      else if (r.does === "copiesApplied") act = "it gains the same, for as long";   // v0.0.879 (E10)
-      else if (r.does === "offersAction") act = `it can use ⟦a:${refName(r.action, ctx, "an Action")}⟧ for ${r.apCost ?? 0} AP${r.asReaction ? ", as a Reaction" : ""}`;   // v0.1.8
+        act = `${r.anyTarget && r.givesTo ? "each of its targets gains" : r.givesTo === "target" || (r.moment === "damage" && !whenOf(r).includes("target:is:self")) ? "that creature gains" : "they gain"} ⟦a:${refName(r.effect, ctx, "an Effect")}⟧${valueWords(ev)}${r.against ? " against that target" : ""}`;
+      } else if (r.does === "postsMessage") act = `“${r.message?.text || "…"}” is posted to ${r.message?.to === "everyone" ? "everyone" : "their owners and the GM"}`;
+      else if (r.does === "raisesEscalation") act = "once an encounter, their Escalation rises by 1";
+      else if (r.does === "copiesApplied") act = "they gain the same, for as long";   // v0.0.879 (E10)
+      else if (r.does === "offersAction") act = `they can use ⟦a:${refName(r.action, ctx, "an Action")}⟧ for ${r.apCost ?? 0} AP${r.asReaction ? ", as a Reaction" : ""}`;   // v0.1.8
       if (r.anyTarget && !r.givesTo) act += ", once for the Action";
       if (r.oncePer && countsOnce(r)) act += `, ${onceWords(r)}`;
       return `${trig}${gc}: ${act}${esc0}.`;
@@ -1625,24 +1633,23 @@ export const TYPES = {
       let s = "";
       const lasts = gc || (ctx.host && ctx.host !== "effect") ? "" : " while this effect lasts";   // v0.1.8: a Feature's or an item's, or while something else holds
       if (isAct) {
-        if (r.actionAs === "known") s = `Has the Action ⟦a:${name}⟧${lasts}`;
-        else if (r.actionAs === "offer") s = `Offers ⟦a:${name}⟧ in the Situational tab${lasts} (an Action the creature has)`;
+        if (r.actionAs === "known") s = `They have the Action ⟦a:${name}⟧${lasts}`;
+        else if (r.actionAs === "offer") s = `Offers ⟦a:${name}⟧ in the Situational tab${lasts} (an Action they have)`;
         else {
           const n = r.useCount ?? 1;
-          s = `Can use ⟦a:${name}⟧ ${n === 1 ? "once" : `${n} times`} for ${r.apCost ? `${r.apCost} AP` : "0 AP"}`;
+          s = `They can use ⟦a:${name}⟧ ${n === 1 ? "once" : `${n} times`} for ${r.apCost ? `${r.apCost} AP` : "0 AP"}`;
           const b = r.boonsAndBanes;
           if (b?.boons) s += `, with ⟦o:${plural(b.boons, "Boon")}⟧`; else if (b?.banes) s += `, with ⟦b:${plural(b.banes, "Bane")}⟧`;
           if (r.distinctTargets) s += ", a different creature each time";
           if (r.damageSubtype) s += `, its damage ⟦s:${r.damageSubtype}⟧`;
           if (r.withCauseWeapon) s += ", with the weapon of the Action that applied this effect";
-          if (r.askOnHud) s += " (waits on HUD)";
           for (const rd of r.tierRiders ?? []) s += `; ${rd.onCritical ? "on a Critical" : (tiersT(rd.tiers).trim() || "on any tier")}, ${rd.text || "…"}`;
         }
       } else {
         const ev = r.effectValue, label = `⟦a:${name}${ev ? ` ${ev.amount ?? 1}` : ""}⟧`;
-        s = `Is ${label}`;
+        s = `They are ${label}`;
         if (ev?.how === "raiseBy") s += " (raising the value it has)";
-        if (ev?.how === "halfLevel") s += " (half its level, rounded up)";
+        if (ev?.how === "halfLevel") s += " (half their level, rounded up)";
       }
       return `${s}${gc}${esc0}.`;
     },
@@ -1663,12 +1670,12 @@ export const TYPES = {
     sentence(r, ctx, { esc0, gc, g }) {
       const nameT = g.filter.find(t => famOf(t) === "action:name"), name = nameT ? nameW(valOf(nameT)) : "";
       let s = "";
-      if (r.what === "weaponProperty") s = `${r.weapons === "fists" ? "Its Fists" : "Its weapons"} ${r.gainsOrLoses === "gains" ? "gain" : "don't have"} the property ⟦a:${T().removableProps?.[r.property] ?? T().gainableProps?.[r.property] ?? T().weaponTraits?.[r.property] ?? r.property}⟧`;
+      if (r.what === "weaponProperty") s = `${r.weapons === "fists" ? "Their Fists" : "Their weapons"} ${r.gainsOrLoses === "gains" ? "gain" : "don't have"} the property ⟦a:${T().removableProps?.[r.property] ?? T().gainableProps?.[r.property] ?? T().weaponTraits?.[r.property] ?? r.property}⟧`;
       else if (r.what === "startingMastery") s = `Choose ${masteryPick(r)}: ${r.masteryCount > 1 ? "each starts" : "it starts"} at ${r.masteryValue} Mastery`;
       else if (r.what === "evadeSquares") s = `Evade moves +${plural(r.squares, "square")}`;
-      else if (r.what === "rollChoice" && r.defense === "lowest") s = `${rcNames(r) || "The Action"} rolls against ${whenOf(r).includes("target:is:aim") ? `⟦a:${ctx?.aimName || "the creature it is aimed at"}⟧` : "the target"}'s ⟦a:lowest Defense⟧ instead of its own`;   // v0.0.976
-      else if (r.what === "rollChoice" && r.defense) s = `${rcNames(r) || "The Action"} can roll against ⟦a:${/DC$/.test(rollAgainstW(r.defense)) ? "the " : ""}${rollAgainstW(r.defense)}⟧ instead of its own Defense`;   // v0.0.939
-      else if (r.what === "rollChoice") s = r.always ? `${rcNames(r) || "The Action"} uses the ⟦a:Signature Modifier⟧ for its rolls and DCs` : `${rcNames(r) || "The Action"} can roll the ⟦a:Signature Modifier⟧ instead, against a Defense the Action lists (the user chooses)`;
+      else if (r.what === "rollChoice" && r.defense === "lowest") s = `${rcNames(r) || "Their Action"} rolls against the ⟦a:lowest Defense⟧ of ${whenOf(r).includes("target:is:aim") ? `⟦a:${ctx?.aimName || "the creature it is aimed at"}⟧` : "the target"}`;   // v0.0.976
+      else if (r.what === "rollChoice" && r.defense) s = `${rcNames(r) || "Their Action"} can roll against ⟦a:${/DC$/.test(rollAgainstW(r.defense)) ? "the " : ""}${rollAgainstW(r.defense)}⟧ instead of its own Defense`;   // v0.0.939
+      else if (r.what === "rollChoice") s = r.always ? `${rcNames(r) || "Their Action"} uses the ⟦a:Signature Modifier⟧ for its rolls and DCs` : `${rcNames(r) || "Their Action"} can roll the ⟦a:Signature Modifier⟧ instead, against a Defense the Action lists (the user chooses)`;
       else if (r.what === "distance") s = `${chSubj(r, g).subj} ${chSubj(r, g).one ? "has" : "have"}${r.setTo ? ` a Distance of ${r.setTo.replace(/\//g, " / ")} sq.${r.ifShorter ? (chSubj(r, g).one ? " if its own is shorter" : " if theirs is shorter") : ""}` : r.times ? ` ${TIMES_WORD[r.times] ?? `${r.times} times`} the Distance (with range bands, only the first band)` : ` ${r.plus ? `+${r.plus} sq. Distance` : ""}${r.plus && r.bandsPlus ? " (or " : ""}${r.bandsPlus ? `+${r.bandsPlus} sq. to each range band` : ""}${r.plus && r.bandsPlus ? ")" : ""}`}`;
       else if (r.what === "traits") s = `${chSubj(r, g).subj} ${[r.gains?.length ? `${chSubj(r, g).one ? "gains" : "gain"} ${r.gains.map(k => `[${T().actionTraits?.[k] ?? k}]`).join(" ")}` : "", r.loses?.length ? `${chSubj(r, g).one ? "loses" : "lose"} ${r.loses.map(k => `[${T().actionTraits?.[k] ?? k}]`).join(" ")}` : ""].filter(Boolean).join(" and ") || "keeps its traits"}`;
       else if (r.what === "useOption") s = `Once a day, before rolling ${(rcNames(r) || "the Action").replace(/^The /, "the ")}, choose one: ${(r.options ?? USE_OPTIONS).map(o => USE_OPTION_WORDS[o]).join("; or ")}`;
@@ -1722,23 +1729,7 @@ export const TYPES = {
     // Noisy's roll; S with no event term), by rulequery.mjs rulesOfType
     parts: { ignoresDrawbacks: p(r => drawbackPoints(r), "rulequery"), blocksActions: p("U1", "condrules"), cantReactToOrigin: p("S", "condrules"), cantWillinglyMove: p("S", "move"), movement: p("S", "move"), movementMode: p("S", "move"), allTerrainDifficult: p("S", "move"), ignoresDifficultTerrain: p(r => (hasEventTerms(r) ? "U1" : "S"), "move"), firstSquareOnly: p(r => (hasEventTerms(r) ? "U1" : "S"), "move"), spaceBlocksEnemies: p("S", "move"), passesThroughCreatures: p("S", "move"), creaturesNotDifficultTerrain: p("S", "move"), movementTriggersNoReactions: p("S", "condrules"), actionsTriggerNoReactions: p("S", "condrules"), cantUseConsumables: p("S", "actions"), chosenWhenApplied: p("A", "effects") },
     keys: {},
-    sentence(r, ctx, { who, esc0, gc, g }) {
-      const parts = [];
-      if (r.ignoresDrawbacks?.length) parts.push(drawbacksW(r));
-      if (r.cantReactToOrigin) parts.push(`Can't use Reactions triggered by ⟦a:${who}⟧`);
-      if (r.movement) parts.push(movementW(r.movement, `⟦a:${who}⟧`));
-      if (r.movementMode) parts.push(movementModeW(r.movementMode));
-      if (r.allTerrainDifficult) parts.push("All terrain is Difficult Terrain");
-      if (r.passesThroughCreatures) parts.push("Can move through other creatures' spaces without Collision");
-      if (r.creaturesNotDifficultTerrain) parts.push("Moving through creatures' spaces is not Difficult Terrain");
-      if (r.cantUseConsumables) parts.push("Can't use consumables");
-      if (r.ignoresDifficultTerrain) parts.push(r.firstSquareOnly ? `Can enter Difficult Terrain, and its first square of it costs no extra${(n => (n.length ? ` on their ${orJoin(n)}` : " on each movement"))(g.filter.filter(t => famOf(t) === "action:name").map(t => `⟦a:${nameW(valOf(t))}⟧`))}` : "Ignores Difficult Terrain");
-      if (r.spaceBlocksEnemies) parts.push("No enemy can move through their space, even while they're Bloodied");
-      if (r.movementTriggersNoReactions) parts.push("Its movement doesn't trigger enemies' Reactions");
-      if (r.actionsTriggerNoReactions) parts.push("Its Actions don't trigger enemies' Reactions");
-      if (!parts.length) return "Does nothing yet: switch on a limit below.";
-      return `${parts.join("; ")}${gc}${esc0}.`;
-    },
+    sentence: (r, ctx, { who }) => limitsSaid(r, ctx, who) || "Does nothing yet: switch on a limit below.",
     label(r) {
       const bits = [], b = blockTerms(r);
       if (r.ignoresDrawbacks?.length) bits.push(`${r.ignoresDrawbacks.map(k => drawbackLabel(k)).join(", ")} off`);
@@ -1771,15 +1762,15 @@ export const TYPES = {
     keys: { perceivedBy: "senses", exceptOrigin: "senses" },
     sentence(r, ctx, { who, esc0, gc }) {
       const parts = [];
-      if (r.sight === "cantSee") parts.push("Can't see (all creatures are Unsensed by sight)");
-      else if (r.sight === "obscured") parts.push("All creatures are at least Obscured to its sight");
-      if (r.hearing === "cantHear") parts.push("Can't hear (its Hearing perceives nothing)");
-      if (r.perceivedShift) parts.push(`${AFFECTS[r.perceivedBy] || "Enemies"}${r.exceptOrigin ? ` (except ⟦a:${who}⟧)` : ""} perceive it ${r.perceivedShift > 0 ? "1 step better" : "1 step worse"}`);
+      if (r.sight === "cantSee") parts.push("They can't see (all creatures are Unsensed by sight)");
+      else if (r.sight === "obscured") parts.push("All creatures are at least Obscured to their sight");
+      if (r.hearing === "cantHear") parts.push("They can't hear (their Hearing perceives nothing)");
+      if (r.perceivedShift) parts.push(`${AFFECTS[r.perceivedBy] || "Enemies"}${r.exceptOrigin ? ` (except ⟦a:${who}⟧)` : ""} perceive them ${r.perceivedShift > 0 ? "1 step better" : "1 step worse"}`);
       const gs = r.givesSense;
-      if (gs?.name) parts.push(`Has ⟦a:${gs.name}⟧ (${gs.range} sq.): perceives creatures as ${cap(gs.perceivesAs)}${gs.needs ? ` (${String(SENSE_NEEDS[gs.needs]?.short ?? gs.needs).toLowerCase()})` : ""}`);
-      if (r.light) parts.push(`Sheds Bright light in a ${r.light.bright} Emanation and Dim light ${r.light.dim} squares further`);
+      if (gs?.name) parts.push(`They have ⟦a:${gs.name}⟧ (${gs.range} sq.): they perceive creatures as ${cap(gs.perceivesAs)}${gs.needs ? ` (${String(SENSE_NEEDS[gs.needs]?.short ?? gs.needs).toLowerCase()})` : ""}`);
+      if (r.light) parts.push(`They shed Bright light in a ${r.light.bright} Emanation and Dim light ${r.light.dim} squares further`);
       if (!parts.length) return "Does nothing yet: switch on a sense or light setting below.";
-      return `${parts.join("; ")}${gc}${esc0}.`;
+      return joinSaid(parts, `${gc}${esc0}`);
     },
     label(r) {
       const bits = [];
@@ -1886,7 +1877,7 @@ const CHANGE_READS = {
   evadeSquares: { me: "user", no: [...NO_CARD, "action:ap"], only: { "action:name": ["evade"], "action:trait": [], "action:frequency": ["at-will"] }, why: { "": "it is read for the Evade alone" } }
 };
 const POSTS = { me: "user", no: ["user:is:origin", "user:is:aim"] };   // condrules.mjs turnEndDamageOf: the turn is its own, its user isn't asked
-const OWN_TURN = { me: "user", no: [] }, STATE = { no: ["user:*", "source:*", "damage:*"], why: { user: 'who did it isn\'t asked ("self:damaged:target": it damaged that creature)' } };
+const OWN_TURN = { me: "user", no: [] }, STATE = { no: ["user:*", "source:*", "damage:*"], why: { user: 'who did it isn\'t asked ("self:damaged:target": they damaged that creature)' } };
 const MOMENT_READS = {
   "turnStart:givesEffect": OWN_TURN, "turnStart:postsMessage": OWN_TURN, "turnStart:offersAction": OWN_TURN, "turnEnd:damage": POSTS,
   "damage:dealt": { me: "user", no: ["+target:is:self", "target:becomes", "self:damaged"] }, "damage:taken": { me: "target", no: ["+user:is:self", "user:hears", "target:becomes", "self:damaged"] },
@@ -1983,7 +1974,7 @@ const POINT_WORDS = { R1: "when a roll is built", R2: "when a roll is resolved",
 /** v0.1.3 (H10): the facts about the item that has the rule (passives.mjs): which item. */
 const HOST_ONLY = { "weapon:is:host": ["weapon", "a weapon's own rule"], "action:chosen:host": ["feature", "a rule of a Feature that chooses on a Rest"] };
 /** The issues of one `when` read at these points. */
-function whenProblems(when, points, { host = "", known = null, where = "" } = {}) {   // host "": not said, so nothing about it is refused
+function whenProblems(when, points, { host = "", known = null, where = "", self = "" } = {}) {   // host "": not said, so nothing about it is refused
   const out = [], at = where ? `${where}: ` : "";
   if (when === undefined) return out;
   if (!Array.isArray(when)) return [`${at}its when isn't a list of terms`];
@@ -1994,7 +1985,7 @@ function whenProblems(when, points, { host = "", known = null, where = "" } = {}
     if (host && host !== "effect" && host !== "zone" && [...termSubjects(t)].some(s => HOST_SUBJECTS.includes(s))) out.push(`${at}${JSON.stringify(t)} names its origin, its cause or its aim: a ${host} has none`);
     for (const f of factsIn(t)) if (HOST_ONLY[f] && host && HOST_ONLY[f][0] !== host) out.push(`${at}"${f}" is known only in ${HOST_ONLY[f][1]}`);
     for (const f of factsIn(t)) { const s = valOf(f), tb = parseFact(f)?.family?.values === "condition" ? slugTable("condition") : null; if (tb?.size && s && s !== "any" && !tb.toKey.has(s)) out.push(`warning: ${at}nothing answers to "${s}" (${f})${known?.effect?.has(s) ? `: a Condition you made is read as ${f.replace(":condition:", ":effect:")}` : ""}`); }   // v0.1.3 (H12)
-    if (known) for (const f of factsIn(t)) { const fam = famOf(f), k = OPEN_KNOWN[fam]; if (k && known[k] && !known[k].has(valOf(f))) out.push(`warning: ${at}nothing answers to "${valOf(f)}" (${f})`); }
+    if (known) for (const f of factsIn(t)) { const fam = famOf(f), k = OPEN_KNOWN[fam]; if (k && known[k] && !known[k].has(valOf(f)) && !(fam === "action:name" && valOf(f) === self)) out.push(`warning: ${at}nothing answers to "${valOf(f)}" (${f})`); }
   }
   // v0.0.771 (P1, C5): a Save can carry its Action (Shake Off's Save is `action:name:shake-off`), so roll:save beside an action term is no issue
   return out;
@@ -2153,6 +2144,11 @@ export function ruleIssues(rIn, ctx = {}) {
   if (rIn.ruleType === "atMoment" && rIn.oncePer && !countsOnce(rIn) && !(rIn.does === "raisesEscalation" && rIn.oncePer === "encounter")) out.push(`nothing reads "once" at ${rIn.moment}`);
   // v0.1.3 (M4): what another creature gains is put on with a value, never raised in place (effects.mjs applyEffects)
   if (rIn.ruleType === "atMoment" && (rIn.moment === "damage" || rIn.givesTo === "target") && rIn.effectValue?.how === "raiseBy") out.push("nothing raises the value another creature has: its effectValue says raiseTo, not raiseBy");
+  // v0.1.12 (the Effects review, question 25; Lucas: "Yes"): a rule on an Action is read for that Action alone (rulequery.mjs), so "only with" another never holds. ctx.self: its slug
+  if (ctx.host === "action" && ctx.self) for (const t of Array.isArray(rIn.when) ? rIn.when : []) {
+    const l = (isObj(t) && Array.isArray(t.or) ? t.or : [t]).filter(x => typeof x === "string");
+    if (l.length && l.every(x => famOf(x) === "action:name" && valOf(x) !== ctx.self)) out.push(`warning: it is on an Action and read only for that Action, never for ${l.map(x => `${nameW(valOf(x))} ("${x}")`).join(" or ")}`);
+  }
   const pts = [...new Set(rulePoints(rIn).map(x => x.point).filter(Boolean))];
   out.push(...whenProblems(rIn.when, pts, ctx), ...neverIssues(rIn.when, readersOf(rIn), pts));
   if (rIn.ruleType === "aura") (Array.isArray(rIn.inside) ? rIn.inside : []).forEach((_, i, all) => out.push(...rowIssues(all, i, ctx, `row ${i + 1}`, rIn.when)));

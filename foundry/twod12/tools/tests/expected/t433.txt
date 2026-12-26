@@ -11,7 +11,7 @@ rail: S0 written: 1 2° 3° / S1 not written: 4° 5° 6° 7° / S2 not written: 
 level 1: Features every one Passive Shifting Aim CARD AP Darting Blade round Passive Steady Draw AP Harrying Shot atwill Hallmark Action choose one AP Quick Shots round AP Strafe round Hallmark Reaction choose one AP Slip Away turn AP Snap Shot roun
 open card under its row: true | read mode has no form field: true | no hover text: true | no hex: true
 --- Kineticist
-glance: Attributes Body +1, Mind or Appeal +1 Health high 30, low 15 Rally 7 Speed Modifier 0 Modifiers +2 and +1 chosen
+glance: Attributes Body +1, Mind or Appeal +1 Health high 30, low 15 Rally 7 Speed Modifier 0 Modifiers +2 and +1 chosen Magic Starts with Always Chooses Paths 2 or 1 at rank 1 &mdash; from its Gates: Earth, Fire Schools none : its spells need only their Path Spells 2 or 1 known &mdash; from its Gates
 by Stage:
   Modifiers: +2 and +1 | +1 to Arms or Power | — | +1 to Arms and Power
   Health, high: 30 | not written | not written | not written
@@ -44,7 +44,7 @@ rail: S0 written: 1 2° 3° / S1 not written: 4° 5° 6° 7° / S2 not written: 
 level 1: Features every one Passive Dirty Fighting CARD Passive Gang Up Passive Low Blow AP Needling Word atwill Hallmark Action choose one AP Get Under Its Skin round AP Cheap Distraction round Hallmark Reaction choose one AP Take the Opening round AP Heckle roun
 open card under its row: true | read mode has no form field: true | no hover text: true | no hex: true
 --- Sorcerer: Fire Bloodline
-glance: Attributes Appeal or Mind +1, Body or Instinct +1 Health high 24, low 12 Rally 5 Speed Modifier 0 Modifiers +2 Power, +1 Arms
+glance: Attributes Appeal or Mind +1, Body or Instinct +1 Health high 24, low 12 Rally 5 Speed Modifier 0 Modifiers +2 Power, +1 Arms Magic Starts with Always Chooses Paths 1 at rank 1 Fire &mdash; Schools 1 at rank 1 &mdash; 1: any School Spells 2 known &mdash; from its Paths and Schools
 by Stage:
   Modifiers: +2 Power, +1 Arms | +1 to Arms or Power | — | +1 to Arms and Power
   Health, high: 24 | not written | not written | not written
@@ -66,7 +66,7 @@ rail: S0 written: 1 2° 3° / S1 not written: 4° 5° 6° 7° / S2 not written: 
 level 1: Features every one Passive Follow-Through CARD Passive Weaponmaster's Basic Attack Weapon Training choose one Passive Master of One Passive Jack of Trades Fundamentals choose two Passive Through the Press Passive Brutish Grip Passive Press the Advantage Passive Second Win
 open card under its row: true | read mode has no form field: true | no hover text: true | no hex: true
 --- Witch
-glance: Attributes Mind +1, Body or Instinct +1 Health high 24, low 12 Rally 5 Speed Modifier 0 Modifiers +2 Power, +1 Arms
+glance: Attributes Mind +1, Body or Instinct +1 Health high 24, low 12 Rally 5 Speed Modifier 0 Modifiers +2 Power, +1 Arms Magic Starts with Always Chooses Paths 1 at rank 1 &mdash; 1: any Path Schools 2 at rank 1 &mdash; 2: any School Spells 3 known &mdash; from its Paths and Schools
 by Stage:
   Modifiers: +2 Power, +1 Arms | +1 to Arms or Power | — | +1 to Arms and Power
   Health, high: 24 | not written | not written | not written

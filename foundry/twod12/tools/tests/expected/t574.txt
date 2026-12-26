@@ -19,7 +19,7 @@ ok   worn armor (PC or NPC), else Natural Armor, else none; worn armor wins
 ok   read on the target at a roll
 ok   read on the bearer (self)
 --- 3. M3: Natural Armor, a stats rule
-  stored: {"ruleType":"stats","stat":"material","material":"scale"} | sentence: "Counts as wearing Scale." | label: "Counts as wearing Scale"
+  stored: {"ruleType":"stats","stat":"material","material":"scale"} | sentence: "They count as wearing Scale." | label: "Counts as wearing Scale"
 ok   normRule keeps the material and drops an amount; a bad one is Cloth
 ok   no issues
   the editor's lines: ["stat","material"]

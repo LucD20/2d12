@@ -4,10 +4,11 @@
 // levels by Stage beside the open level: its groups of cards, each row opening its card, then the rows every class shares, read-only). Edit: the plate,
 // the glance's numbers and the Stage table's Health steps, and (v0.0.660, phase 5) the open level's groups: a name, every one / choose (a count), rows, a drop line, "Add a group"; the reducers below.
 import { TWOD12 } from "./config.mjs";
-import { pairText, isGroups, sectionUuids, pickText } from "./classlevels.mjs";
+import { pairText, isGroups, sectionUuids, pickText, newSection } from "./classlevels.mjs";
+import { classMagicPlan } from "./magic.mjs";
 import { esc } from "./util.mjs";
 import { momentTrigText } from "./fxrules.mjs";
-import { plateHtml, ruledHtml, stepHtml, numHtml, rowHtml, tbdHtml, signed } from "./itemview.mjs";
+import { CODE_PANE, plateHtml, ruledHtml, stepHtml, numHtml, rowHtml, tbdHtml, signed } from "./itemview.mjs";
 
 export const LEVELS = 15;
 export const STAGES = [{ n: 0, from: 1, to: 3 }, { n: 1, from: 4, to: 7 }, { n: 2, from: 8, to: 11 }, { n: 3, from: 12, to: 15 }];
@@ -128,14 +129,84 @@ export function moveGroup(levels, n, fromId, toId) {
   return out;
 }
 
+/*
+ * v0.1.12 (question 23; Lucas: "the class-item-sheet should show 'how many paths/school ranks it starts, which are available (usually all), and if it
+ * already starts with any by default'"; the mockup's B): the Magic part, after the glance. Read: a row for the Paths, the Schools and the Spells, a column
+ * for each question. Edit: how many, and two ticks for each Path and School. A class whose groups open its Paths (the Gates) says so in words: the groups
+ * are what decides, so there is no number or tick to set here.
+ */
+const SETS = { paths: { all: () => TWOD12.paths, from: "pathsFrom", start: "startPaths", n: "pathBudget", fixed: "fixedPaths", one: "Path", many: "Paths" },
+  schools: { all: () => TWOD12.schools, from: "schoolsFrom", start: "startSchools", n: "schoolBudget", fixed: "fixedSchools", one: "School", many: "Schools" } };
+const join = (l, w) => (l.length < 2 ? l.join("") : `${l.slice(0, -1).join(", ")} ${w} ${l.at(-1)}`);
+const spellsOf = sys => (sys?.levels?.[0]?.sections ?? []).find(s => s.kind === "magic");
+/** Pure: what the Magic part says, or null (no magic): { plan, spells (known at level 1), gates (null, or { names, n, spells, many }) }. */
+export function magicOf(sys = {}) {
+  const plan = classMagicPlan(sys), sec = spellsOf(sys), g = (sys.levels ?? []).flatMap(l => (l?.sections ?? []).filter(isGroups))[0];
+  if (!plan) return null;
+  return { plan, spells: sec ? Math.max(0, Number(sec.pick) || 0) : plan.spellBudget, gates: g ? { title: g.title || "groups", names: (g.groups ?? []).map(x => x.name), n: (g.modes ?? []).map(x => x.groups).join(" or "), spells: pickText(g) } : null };
+}
+/** Pure: the class's `magic` and `levels` after a click in the Magic part. act: "kind" (value none, both, path), "step" (set, d; set "spells"), "can" or "always" (set, value). */
+export function magicClick(sys = {}, { act, set, value, d } = {}) {
+  const was = magicOf(sys), plan = was?.plan, lv = copy(sys.levels), S = SETS[set];
+  const m = { paths: plan?.pathBudget ?? 0, schools: plan?.schoolBudget ?? 0, pathsFrom: [...(sys.magic?.pathsFrom ?? [])], schoolsFrom: [...(sys.magic?.schoolsFrom ?? [])],
+    startPaths: [...(plan?.fixedPaths ?? [])], startSchools: [...(plan?.fixedSchools ?? [])], pathOnly: !!plan?.pathOnly };
+  const gates = lv.some(l => (l?.sections ?? []).some(isGroups)), setPick = n => { const s = (padTo(lv, 1).sections).find(x => x.kind === "magic"); if (s) s.pick = n; };
+  if (act === "kind") {
+    if (value === "none") {
+      Object.assign(m, { paths: 0, schools: 0, pathsFrom: [], schoolsFrom: [], startPaths: [], startSchools: [], pathOnly: false });
+      if (lv[0]) lv[0].sections = (lv[0].sections ?? []).filter(s => s.kind !== "magic" || (s.items ?? []).length);   // its Spells section goes, unless it holds cards
+    } else {
+      m.pathOnly = value === "path";
+      if (m.pathOnly) Object.assign(m, { schools: 0, startSchools: [] }); else m.schools ||= 1;
+      if (!gates) {
+        m.paths ||= 1;
+        if (!spellsOf({ levels: lv })) padTo(lv, 1).sections.push({ ...newSection("magic"), title: "Spells", pick: m.paths + m.schools });
+      }
+    }
+  } else if (act === "step" && set === "spells") setPick(Math.max(1, Math.min(9, (was?.spells ?? 1) + Number(d))));
+  else if (S) {
+    const all = Object.keys(S.all()), can = new Set(m[S.from].length ? [...m[S.from], ...m[S.start]] : all), start = new Set(m[S.start]);
+    if (act === "step") m[set] += Number(d);
+    if (act === "can") { if (!can.has(value)) can.add(value); else if (can.size > 1) { can.delete(value); start.delete(value); } }
+    if (act === "always") { if (start.has(value)) start.delete(value); else { start.add(value); can.add(value); } }
+    m[S.from] = can.size === all.length ? [] : all.filter(k => can.has(k));   // every one: none named
+    m[S.start] = all.filter(k => start.has(k));
+    m[set] = Math.min(can.size, Math.max(1, start.size, m[set]));
+  }
+  return { magic: m, levels: lv };
+}
+function magicHtml(m) {
+  const g = magicOf(m.sys), head = '<h2 class="is-h">Magic</h2>', gates = g?.gates, each = gates && `from its ${gates.title}: ${gates.names.join(", ")}`;
+  if (!m.edit) {
+    if (!g) return "";
+    const tr = (k, a, b, c) => `<tr><th>${k}</th><td><b>${esc(a)}</b></td><td>${esc(b) || "&mdash;"}</td><td class="mg-w">${esc(c) || "&mdash;"}</td></tr>`;
+    const row = set => { const S = SETS[set], all = S.all(), n = g.plan[S.n], fixed = g.plan[S.fixed], from = g.plan[S.from], left = n - fixed.length;
+      return tr(S.many, `${n} at rank 1`, join(fixed.map(k => all[k]), "and"), left > 0 ? `${left}: ${from.length === Object.keys(all).length ? `any ${S.one}` : join(from.filter(k => !fixed.includes(k)).map(k => all[k]), "or")}` : ""); };
+    const none = '<tr><th>Schools</th><td colspan="3"><b>none</b>: its spells need only their Path</td></tr>';
+    const body = gates ? tr("Paths", `${gates.n} at rank 1`, "", each) + (g.plan.pathOnly ? none : "") + tr("Spells", `${gates.spells} known`, "", `from its ${gates.title}`)
+      : row("paths") + (g.plan.pathOnly ? none : row("schools")) + tr("Spells", `${g.spells} known`, "", g.plan.pathOnly ? "from its Paths" : "from its Paths and Schools");
+    return `${head}<table class="is-st"><thead><tr><th></th><th>Starts with</th><th>Always</th><th>Chooses</th></tr></thead><tbody>${body}</tbody></table>`;
+  }
+  const hasGates = (m.sys.levels ?? []).some(l => (l?.sections ?? []).some(isGroups)), kind = !g ? "none" : g.plan.pathOnly ? "path" : "both";
+  const kinds = seg([["none", "None"], ...(hasGates ? [] : [["both", "Paths and Schools"]]), ["path", "Paths only"]].map(([k, l]) => ({ k, l, on: k === kind })), "magicClick", 'data-act="kind"');
+  const step = (set, n, w) => `<span class="is-step">${[[-1, "&minus;", "Fewer"], [1, "+", "More"]].map(([d, sym, t], i) => `${i ? `<span class="n">${n}</span>` : ""}<button type="button" class="is-sb" data-action="magicClick" data-act="step" data-set="${set}" data-d="${d}" aria-label="${t} ${w}">${sym}</button>`).join("")}</span>`;
+  const col = set => { const S = SETS[set], all = S.all(), can = g.plan[S.from], always = g.plan[S.fixed];
+    const tick = (act, k, on, w) => `<label class="is-chk"><input type="checkbox" data-action="magicClick" data-act="${act}" data-set="${set}" data-value="${k}"${on ? " checked" : ""} aria-label="${esc(all[k])}: ${w}"><i aria-hidden="true"></i></label>`;
+    return `<div class="mg-col"><div class="mg-hd"><b>${S.many}</b>${step(set, g.plan[S.n], S.many)}<span class="is-mu">at rank 1</span></div><table class="is-st"><thead><tr><th></th><th>Can choose</th><th>Always has</th></tr></thead><tbody>${
+      Object.entries(all).map(([k, l]) => `<tr class="${can.includes(k) ? "" : "mg-no"}"><th>${esc(l)}</th><td>${tick("can", k, can.includes(k), "can choose")}</td><td>${tick("always", k, always.includes(k), "always has")}</td></tr>`).join("")}</tbody></table></div>`; };
+  const body = !g ? "" : gates ? ruledHtml([{ k: "Paths", html: esc(`${gates.n} at rank 1, ${each}`) }, { k: "Spells", html: esc(`${gates.spells} known, from its ${gates.title}`) }], { wide: true })
+    : `<div class="mg-cols">${col("paths")}${g.plan.pathOnly ? "" : col("schools")}</div><div class="mg-hd"><b>Spells</b>${step("spells", g.spells, "spells")}<span class="is-mu">known at level 1</span></div>`;
+  return `${head}<div class="mg-kind">${kinds}</div>${body}`;
+}
+
 /**
  * Pure: the sheet's model. opts: { name, edit, canEdit, level, open (the uuid of the open card), infos ({ uuid: info }), card (the open card's HTML),
  * hookCards ([{ rules }]) }.
  */
-export function classModel(sys = {}, { name = "", edit = false, canEdit = false, level = 1, open = "", infos = {}, card = "", hookCards = [], desc = "" } = {}) {
+export function classModel(sys = {}, { name = "", edit = false, canEdit = false, level = 1, open = "", infos = {}, card = "", hookCards = [], desc = "", code = null } = {}) {
   edit = !!(edit && canEdit);
   level = Math.min(LEVELS, Math.max(1, Math.trunc(Number(level) || 1)));
-  return { sys, name, edit, canEdit, level, open, infos, card, desc: String(desc ?? "").trim(), hook: hookLine(hookCards), flavor: String(sys.flavor ?? ""), rail: railRows(sys) };
+  return { sys, name, edit, canEdit, code, level, open, infos, card, desc: String(desc ?? "").trim(), hook: hookLine(hookCards), flavor: String(sys.flavor ?? ""), rail: railRows(sys) };
 }
 
 const seg = (opts, act, extra = "") => `<span class="is-seg">${opts.map(o => `<button type="button" class="${o.on ? "on" : ""}" data-action="${act}" ${extra} data-value="${esc(o.k)}" aria-pressed="${!!o.on}">${esc(o.l)}</button>`).join("")}</span>`;
@@ -222,6 +293,6 @@ export const starsHtml = html => String(html ?? "").replace(/[\u2605\u2606]+/g, 
 /** Pure: the sheet's HTML (in Edit mode the template adds the Description's editor under it). */
 export function classHtml(m) {
   const rules = !m.edit && m.desc ? `<h2 class="is-h">Class rules</h2><div class="is-prose wide">${starsHtml(m.desc)}</div>` : "";
-  return `${plateHtml({ name: m.name, kind: "Class", lead: m.flavor, edit: m.edit, canEdit: m.canEdit })}<div class="is-pg">${glanceHtml(m)}${stageHtml(m)}${rules}`
-    + `<h2 class="is-h">By level</h2><div class="is-cols lv">${railHtml(m)}${levelHtml(m)}</div></div>`;
+  return `${plateHtml({ name: m.name, kind: "Class", lead: m.flavor, edit: m.edit && !m.code, canEdit: m.canEdit, code: m.code })}${m.code ? CODE_PANE : `<div class="is-pg">${glanceHtml(m)}${magicHtml(m)}${stageHtml(m)}${rules}`
+    + `<h2 class="is-h">By level</h2><div class="is-cols lv">${railHtml(m)}${levelHtml(m)}</div></div>`}`;
 }

@@ -21,7 +21,7 @@ Krysta would go Down, the Reaction used today: rows 0 | blocked: Interv (Used to
 [twod12 Reactions] damage: offered none; blocked: Interv (Nari: Used today: renews after a Sleep or a Rest)
 nobody can react: one line true | No Reactions: Nari's [Interv]: Used today: renews after a Sleep or a Rest | whispered to nobody (v0.0.347: for everyone)
 --- the flow: answers, the stack, the held damage
-[twod12 Reactions] damage: offered Shield (Nari), Shot (Lana); left out: Interv (Nari: that makes it Down)
+[twod12 Reactions] damage: offered Shield (Nari), Shot (Lana); left out: Interv (Nari: that makes them Down)
 the message: rows Nari/Shield/p1/Krysta ; Lana/Shot/p2/Bandit | the timer at 1 minute: 1
 someone else's row can't be answered: Lana's row wait
 two on the stack wait for Resolve: true | nothing run yet: 0 | Begin (was Resolve, v0.0.783) and the grips on the message: true 2
@@ -36,7 +36,7 @@ v0.0.638: the Shot's damage is still to come: the stack waits: true | the GM's C
 then the next: p1:sof | on Krysta
 resolved: cs used, sof used | the message is resolved in place: true
 v0.0.275: not posted again (edited in place): true
-[twod12 Reactions] damage: offered Shield (Nari), Shot (Lana); left out: Interv (Nari: that makes it Down)
+[twod12 Reactions] damage: offered Shield (Nari), Shot (Lana); left out: Interv (Nari: that makes them Down)
 v0.0.274: the GM answers a player's row: pass | a player can't answer another's: wait
 a player can't Skip all others: pass,wait
 the GM can: pass,skip | nothing used: 0

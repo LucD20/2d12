@@ -1,21 +1,21 @@
 --- a health state (4)
-ok   "When it becomes Bloodied: it gains HB Flow."
+ok   "When they become Bloodied: they gain HB Flow."
 ok   another creature Bloodied: nothing
 ok   itself Strained: nothing
 ok   itself Bloodied: it has it
 ok   outside an encounter too
 ok   "When an enemy within 5 squares becomes Strained: that creature gains HB Flow."
 ok   the enemy gains it, not its bearer
-ok   "When an enemy becomes Bloodied: it gains HB Flow, its value raised by 1, once a turn."
+ok   "When an enemy becomes Bloodied: they gain HB Flow, its value raised by 1, once a turn."
 ok   two enemies in one turn: 1; the next turn, one more
 ok   a message, with the creature's name
-ok   "When it becomes Strained: it can use Leap for 1 AP, as a Reaction."
+ok   "When they become Strained: they can use Leap for 1 AP, as a Reaction."
 ok   an Action offered: its name, its cost and why
 --- "once a turn" at damage (7)
-ok   "When it deals Fire damage to a creature: that creature gains HB Flow, once a turn."
+ok   "When they deal Fire damage to a creature: that creature gains HB Flow, once a turn."
 ok   the first creature it burns that turn, then one the next
 --- damage at the end of a Feature's turn (6)
-ok   "At the end of each of its turns: takes 1d6 [R] Psychic damage."
+ok   "At the end of each of their turns: they take 1d6 [R] Psychic damage."
 --- after an Action, its targets (21)
 ok   "After they use an Action, for each target that is Bloodied: they gain HB Flow (raised by 1)."
 ok   "After they use an Action, if one of the targets is Bloodied: they gain HB Flow (raised by 1)."

@@ -14,24 +14,24 @@ Increase Ward Defense by 1.
 Every Speed becomes 4.
 +2 bonus to every Speed.
 Each Rally Point heals the origin's Power Modifier + 2 more.
-Has Immune Fire.
-Is Sickened 1.
-At the start of each of its turns: it gains Radiant Zeal.
-When it deals [V] damage to a creature: that creature gains Sickened.
-Has the Action Beacon's Step while this effect lasts.
-Can use Weapon Attack once for 0 AP; on T3, the target is Hindered.
-At the start of each encounter: it can use Mark Quarry for 0 AP.
-Its Fists don't have the property Non-threatening.
+They have Immune Fire.
+They are Sickened 1.
+At the start of each of their turns: they gain Radiant Zeal.
+When they deal [V] damage to a creature: that creature gains Sickened.
+They have the Action Beacon's Step while this effect lasts.
+They can use Weapon Attack once for 0 AP; on T3, the target is Hindered.
+At the start of each encounter: they can use Mark Quarry for 0 AP.
+Their Fists don't have the property Non-threatening.
 Choose one weapon with the property Projectile: it starts at 3 Mastery.
-When an ally within 5 squares becomes Bloodied or goes Down: once an encounter, its Escalation rises by 1.
-Its own Encounter Actions can be used a second time.
+When an ally within 5 squares becomes Bloodied or goes Down: once an encounter, their Escalation rises by 1.
+Their own Encounter Actions can be used a second time.
 Aura 2: Allies inside, and this creature, gain Beacon's Ward.
 Aura (equal to the origin's Power Modifier): Allies inside, and this creature, gain Beacon's Ward.
-Sheds Bright light in a 1 Emanation and Dim light 2 squares further.
+They shed Bright light in a 1 Emanation and Dim light 2 squares further.
 They can't willingly move closer to Ogre Chieftain, while they see Ogre Chieftain.
 --- the hover card: shared limits merged, then the rest; Ends
 Their Rolls: 1 Bane, while they see Ogre Chieftain. They can't willingly move closer to Ogre Chieftain, while they see Ogre Chieftain. Lasts 1 round, or until an Appeal Save (DC 13) at the end of their turn ends it, or until Ogre Chieftain goes Down.
-Their Rolls: 1 Bane, while they see Ogre Chieftain. They can't willingly move closer to Ogre Chieftain, while they see Ogre Chieftain. Sheds Bright light in a 1 Emanation and Dim light 2 squares further. Lasts until removed. (the empty rule is left out)
+Their Rolls: 1 Bane, while they see Ogre Chieftain. They can't willingly move closer to Ogre Chieftain, while they see Ogre Chieftain. They shed Bright light in a 1 Emanation and Dim light 2 squares further. Lasts until removed. (the empty rule is left out)
 Lasts until removed. | {"duration":"off","save":"off","originBecomes":"off","theyUseAction":"off","theyRoll":"off"}
 Lasts until the end of their turn. | {"duration":"EoT","save":"off","originBecomes":"off","theyUseAction":"off","theyRoll":"off"}
 Lasts until EoE. | {"duration":"EoE","save":"off","originBecomes":"off","theyUseAction":"off","theyRoll":"off"}
@@ -76,6 +76,6 @@ the hover card is plain: false | the pane's sentence is colored: true
 one save writes: system.rules, system.autoHover, system.ends
 the built hover text keeps {origin} for the applied copy: Their Rolls: 1 Bane, while they see {origin}. They can't willingly move closer to {origin}, while they see {origin}. Lasts until a Body Save (DC 13) at the end of their turn ends it.
 --- v0.0.324 (Lucas on v0.0.323): Defense and Resist / Weak as formulas; no origin switch; the formula names at hand
-A bonus to every Defense equal to the origin's Power Modifier. | Has Resist N Fire, N equal to the target's Body + 1.
+A bonus to every Defense equal to the origin's Power Modifier. | They have Resist N Fire, N equal to the target's Body + 1.
 a number stays a number: 3
 no origin switch: true | the names list beside the formula: true | no light preview: true

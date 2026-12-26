@@ -1,5 +1,5 @@
 --- atMoment, turnStart
-  At the start of each of its turns: it gains HB Rage 3. | At the start of each of its turns: it gains HB Rage, its value raised by 1 (at most 3). | At the start of each of its turns: it gains HB Rage (half its level, rounded up).
+  At the start of each of their turns: they gain HB Rage 3. | At the start of each of their turns: they gain HB Rage, its value raised by 1 (at most 3). | At the start of each of their turns: they gain HB Rage (half their level, rounded up).
 ok   a value of 3 is 3
 ok   again: one Effect, still 3
 ok   raised by 1, at most 3, four times: 1, 2, 3, 3
@@ -7,7 +7,7 @@ ok   half its level, at level 5: 3
 ok   no value said: 1, as before; an Effect with none has none
 ok   while Bloodied, and it isn't: nothing
 --- atMoment, encounterStart
-  At the start of each encounter: it gains HB Rage 3. | At the start of each encounter: it gains HB Rage, its value raised by 1 (at most 3). | At the start of each encounter: it gains HB Rage (half its level, rounded up).
+  At the start of each encounter: they gain HB Rage 3. | At the start of each encounter: they gain HB Rage, its value raised by 1 (at most 3). | At the start of each encounter: they gain HB Rage (half their level, rounded up).
 ok   a value of 3 is 3
 ok   again: one Effect, still 3
 ok   raised by 1, at most 3, four times: 1, 2, 3, 3

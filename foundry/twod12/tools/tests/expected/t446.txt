@@ -10,7 +10,7 @@
   the term (v0.0.750): with a Light weapon | its stage 4 words: Their Rolls with a Light weapon: 1 Boon.
 --- E5, Gang Up
   partners, normal: across from you | with Gang Up: across from you, beside it
-  the rule keeps it: true | its sentence: Their Rolls: flank a creature with any ally who threatens it, wherever the ally stands (you must threaten it too).
+  the rule keeps it: true | its sentence: They flank a creature with any ally who threatens it, wherever the ally stands (they must threaten it too).
 --- E8, Low Blow
   another target, Strained: true
   the first target again: false

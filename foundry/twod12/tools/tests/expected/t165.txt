@@ -16,6 +16,6 @@ HTML in the text is escaped: <b>Kai</b>: &lt;script&gt;x&lt;/script&gt;
 an Action name with brackets can't break the button: <b>Kai</b>: go @Use[Strike  ap:9|ap:1|source:Test|label:Strike  ap:9 (1 AP)]
 turn start wired (after the Effect each turn, not on a thaw): true
 --- the editor's sentences
-At the start of each encounter: it can use Mark Quarry for 0 AP.
-When the creature it marked goes Down: it can use Mark Quarry for 0 AP.
-At the start of each of its turns: posts “roars” to everyone. | At the start of each of its turns: posts “…” to its owners and the GM.
+At the start of each encounter: they can use Mark Quarry for 0 AP.
+When the creature they marked goes Down: they can use Mark Quarry for 0 AP.
+At the start of each of their turns: “roars” is posted to everyone. | At the start of each of their turns: “…” is posted to their owners and the GM.

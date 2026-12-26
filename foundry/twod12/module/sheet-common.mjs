@@ -3,7 +3,7 @@
 export function applyTab(app) {
   const t = app._activeTab;
   app.element.querySelectorAll("[data-tab]").forEach(el => el.classList.toggle("active", el.dataset.tab === t));
-  app.element.querySelectorAll("[data-tab-target]").forEach(el => { el.classList.toggle("active", el.dataset.tabTarget === t); el.setAttribute?.("aria-selected", String(el.dataset.tabTarget === t)); });
+  app.element.querySelectorAll("[data-tab-target]").forEach(el => { el.classList.toggle("active", el.dataset.tabTarget === t); if (el.classList.contains?.("cv-tab")) el.classList.toggle("on", el.dataset.tabTarget === t); el.setAttribute?.("aria-selected", String(el.dataset.tabTarget === t)); });
 }
 /** How long an effect lasts, as shown on the sheet: "until Move · 1 round", "EoT", "2 rounds". */
 export function durationText(e) {
