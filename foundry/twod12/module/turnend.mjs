@@ -57,7 +57,7 @@ const steps = new WeakMap();   // the hook's prior state -> { step: [promises] }
 /** Runs one part of a turn's end at its step. Call it before anything is awaited in the hook. Returns the part's promise. No prior: at once. */
 export function atTurnEnd(prior, step, run) {
   if (!prior) return Promise.resolve().then(run);
-  if (!steps.has(prior)) steps.set(prior, {});
+  if (!steps.has(prior)) { steps.set(prior, {}); setTimeout(() => steps.delete(prior), 0); }   // each turn change has its own, whatever object names it
   const all = steps.get(prior), before = STEPS.slice(0, STEPS.indexOf(step));
   const part = Promise.resolve()   // once every hook of this turn change has given its parts
     .then(async () => { for (const s of before) await Promise.allSettled(all[s] ?? []); })

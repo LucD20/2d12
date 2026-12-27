@@ -944,6 +944,7 @@ export function registerEffectHooks() {
     const done = [], endedIds = new Set();
     // v0.0.343 (Lucas, playtest 4: Frightened (1 round) and Vulnerable (EoT) didn't end): each effect is done on its own (one error no longer stops
     // the others), and the creature is matched by its combatant, token or uuid, not by object identity (durationStep, tested in t233)
+    const when = { ...prior };   // read after waits, when the hook's own may name a later turn
     const all = pendingSteps(combat, ended, prior);
     // v0.0.939 (book, Chapter 10, Held Magic): the [Sustained] spells whose AP this turn didn't pay wait for the AP it regains (sustain.mjs)
     let due = [], waits = new Set(), steps = [];
@@ -962,8 +963,8 @@ export function registerEffectHooks() {
       try {
         if (x.step === "end") await x.doc.delete();
         // v0.0.361 (PACK PERF, D31): one write with both flags (it was two, each firing every effect hook and a sheet redraw)
-        else if (x.fading) await x.doc.update(tickUpdate({ duration: { until: "fading" } }, x.rem, x.round ?? prior.round, baseNameOf(x.doc)));   // v0.0.601: its value too
-        else await x.doc.update({ [`flags.${F}.remaining`]: x.rem, [`flags.${F}.lastTick`]: x.round ?? prior.round });
+        else if (x.fading) await x.doc.update(tickUpdate({ duration: { until: "fading" } }, x.rem, x.round ?? when.round, baseNameOf(x.doc)));   // v0.0.601: its value too
+        else await x.doc.update({ [`flags.${F}.remaining`]: x.rem, [`flags.${F}.lastTick`]: x.round ?? when.round });
         done.push(x);
       } catch (err) { console.warn(`twod12 | the duration of ${x.doc?.name} on ${x.on}`, err); }
     };
@@ -976,8 +977,8 @@ export function registerEffectHooks() {
     await Promise.all(parts);
     // v0.0.362 (Lucas: the Turn Breakdown): one line "End of X's Turn" in the chat, unfolding into that turn's breakdown with what ticked and ended
     // v0.0.595 (playtest 19): after the regain of the AP (combat.mjs endOfTurn), which keeps the turn's log for this line (it wiped it before)
-    try { if (ended) { await (await import("./combat.mjs")).turnEndSettled(combat); const { postTurnEnd } = await import("./turndock.mjs"); await postTurnEnd(combat, ended, done.map(x => ({ name: x.name, on: x.on, step: x.step, rem: x.rem, ...(x.fading ? { fading: true } : {}) })), prior); } } catch (err) { console.warn("twod12 | End of turn", err); }
-    if (due.length) try { await (await import("./combat.mjs")).turnEndSettled(combat); await (await import("./sustain.mjs")).askSustain(ended, due, all.filter(x => waits.has(x.doc)), prior, apply); } catch (err) { console.warn("twod12 | Sustained", err); }   // v0.0.939
+    try { if (ended) { await (await import("./combat.mjs")).turnEndSettled(combat); const { postTurnEnd } = await import("./turndock.mjs"); await postTurnEnd(combat, ended, done.map(x => ({ name: x.name, on: x.on, step: x.step, rem: x.rem, ...(x.fading ? { fading: true } : {}) })), when); } } catch (err) { console.warn("twod12 | End of turn", err); }
+    if (due.length) try { await (await import("./combat.mjs")).turnEndSettled(combat); await (await import("./sustain.mjs")).askSustain(ended, due, all.filter(x => waits.has(x.doc)), when, apply); } catch (err) { console.warn("twod12 | Sustained", err); }   // v0.0.939
   });
 }
 
@@ -1020,9 +1021,9 @@ export function pendingSteps(combat, ended, prior) {
   const short = n => String(n ?? "").replace(/\s*\(.*\)\s*$/, "");
   // v0.1.3: a count at the end of the turn that ended, or at the end of a slot nobody acts in, passed over on the way to the next turn: { step, round (when it is not
   // the ended turn's: the first slots of the next round) }. Its first end (the slot it was applied in) and a second count of one round are left out as for any slot
-  const over = emptySlotsOver(combat, prior);
+  const over = emptySlotsOver(combat, prior), endPrior = placeOf(ended) === null ? prior : { ...prior, turn: turnAt(combat, ended) };   // appliedTurn is a turnAt
   const count = (fl, me) => {
-    const step = durationStep(fl, endInfo, prior, me);
+    const step = durationStep(fl, endInfo, endPrior, me);
     if (step || !["rounds", "fading"].includes(fl.duration?.until)) return step ? { step } : null;
     const slot = numbered(fl.anchorSlot) ? fl.anchorSlot : fl.originSlot, round = over(slot);
     const late = round === null ? null : durationStep(fl, { id: "", initiative: slot, shared: true, lastOfSlot: true }, { round }, null);

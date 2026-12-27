@@ -513,8 +513,8 @@ export async function takeSnapshot(combat) {
   const scene = canvas.scene;
   const snap = {
     round: combat.round, turn: combat.turn, at: turnAt(combat), combatantId: combat.combatant?.id ?? "", who: combat.combatant?.name ?? "",
-    combatants: [...combat.combatants].map(x => ({ id: x.id, initiative: x.initiative, flags: clone(x.flags?.[F] ?? {}) })),
-    actors: [...actors].map(([uuid, a]) => ({ uuid, damage: clone(a.system?.damage ?? {}), bodyWounds: a.system?.bodyWounds ?? 0, mindWounds: a.system?.mindWounds ?? 0, guard: a.system?.guard ?? 0, escalation: a.system?.escalation ?? 0, effects: [...(a.effects ?? [])].map(e => e.toObject()) })),
+    combatants: [...combat.combatants].map(snapCombatant),
+    actors: [...actors.values()].map(snapActor),
     tokens: [...(scene?.tokens ?? [])].map(t => ({ _id: t.id, x: t.x, y: t.y, elevation: t.elevation ?? 0, light: t.light?.toObject?.() ?? null })),
     regions: [...(scene?.regions ?? [])].map(r => r.toObject())
   };
@@ -522,6 +522,16 @@ export async function takeSnapshot(combat) {
   SNAPS.set(combat?.id ?? "", snap);
   // a Combat from before v0.0.361 still holds its old snapshot flag: removed once, the next time a turn starts
   if (combat?.flags?.[F]?.snapshot !== undefined && typeof combat.update === "function") { try { await combat.update(unset(`flags.${F}.snapshot`)); } catch (e) { /* stays */ } }
+}
+
+const snapCombatant = x => ({ id: x.id, initiative: x.initiative, flags: clone(x.flags?.[F] ?? {}) });
+const snapActor = a => ({ uuid: a.uuid, damage: clone(a.system?.damage ?? {}), bodyWounds: a.system?.bodyWounds ?? 0, mindWounds: a.system?.mindWounds ?? 0, guard: a.system?.guard ?? 0, escalation: a.system?.escalation ?? 0, effects: [...(a.effects ?? [])].map(e => e.toObject()) });
+/** A turn's end that was over after the next turn began: the saved state takes that creature anew (its Check, its AP). */
+function snapshotEnded(combat, c) {
+  const snap = turnSnapshot(combat);
+  if (!snap || !c?.actor || snap.combatantId === c.id) return;
+  snap.combatants = snap.combatants.map(x => (x.id === c.id ? snapCombatant(c) : x));
+  snap.actors = snap.actors.map(x => (x.uuid === c.actor.uuid ? snapActor(c.actor) : x));
 }
 
 /** GM: put everything back as it was when the current turn began. */
@@ -667,6 +677,8 @@ export function placeChanges(combat) {
   if (!all.some(c => placeOf(c) !== null)) return combat?.started && all.length && combat.getFlag?.(F, "places") && all.every(c => Number.isFinite(c.initiative)) ? firstPlaces(combat) : [];
   const now = new Map(all.map(c => [c, { place: placeOf(c), home: homeOf(c) }])), rows = [], layout = combat.getFlag?.(F, "places");
   const taken = (skip = () => false) => all.filter(c => !skip(c)).flatMap(c => Object.values(now.get(c))).filter(p => p !== null);
+  // its turn while it waited was this round's: it goes back once its old place has passed, or in the next round, so it never acts twice in one
+  const again = (c, s) => c.getFlag(F, "apTurn") === `${combat.round}:${c.id}` && !!cur && s.home < now.get(cur).place;
   const set = (c, place, home) => { now.set(c, { place, home }); rows.push(placeRow(c.id, place, home)); };
   for (const c of all) {
     const s = now.get(c), squad = squadKeyOf(c, all), mate = x => x !== c && !!squad && squadKeyOf(x, all) === squad;
@@ -676,7 +688,7 @@ export function placeChanges(combat) {
       set(c, with_ ? at(with_) : placeByRoll({ initiative: c.initiative, attr: attrOf(c) }, side.map(x => ({ place: at(x), initiative: x.initiative ?? -Infinity, attr: attrOf(x) })), taken()), null);
     } else if (isDead(c)) continue;
     else if (fallen(c) && s.home === null && cur && now.get(cur).place !== null) set(c, c === cur ? s.place : justBefore(now.get(cur).place, taken()), s.place);
-    else if (!fallen(c) && s.home !== null && c !== cur) set(c, wayBack(s.home, sideOf(c), layout, taken(x => x === c || mate(x) || isDead(x))), null);
+    else if (!fallen(c) && s.home !== null && c !== cur && !again(c, s)) set(c, wayBack(s.home, sideOf(c), layout, taken(x => x === c || mate(x) || isDead(x))), null);
   }
   return rows;
 }
@@ -729,8 +741,13 @@ export function registerCombatHooks() {
   Hooks.on("combatStart", async combat => { await startTurn(combat); });   // v0.0.541: the AP are given in startCombat, before this
   Hooks.on("combatTurnChange", async (combat, prior) => {
     // v0.0.595 (playtest 19): the durations hook waits for this turn's end (turnEndSettled) before it posts the End of Turn line
-    // v0.1.21: a Check whose dice or player take their time doesn't hold the next turn: its AP come back when it is done
-    await atMost(endOfTurn(combat, prior), 2000);
+    // v0.1.21: a Check whose dice or player take their time doesn't hold the next turn: its AP come back when it is done, and Reset Turn's saved
+    // state takes the ended creature as its turn's end left it. A creature alone in the order waits for its own end.
+    const ended = turnEnder(combat, prior), end = endOfTurn(combat, prior).catch(() => {});
+    let over = false;
+    end.then(() => { over = true; });
+    await atMost(end, ended && ended === combat.combatant ? 2000 : 250);
+    if (!over) end.then(() => snapshotEnded(combat, ended));
     await syncPlaces(combat);   // v0.1.21: one that got up in the turn that ended goes back to its place now
     await startTurn(combat);
   });

@@ -1,0 +1,12 @@
+--- a slow Check
+ok   x's turn has begun; A's AP wait for the Check: ["1:x",false,true,1]
+ok   the Check over: A's AP are back, and in the saved state of x's turn: [4,4]
+--- one object for every turn change
+ok   a Check still open holds its own turn's end only: ["second"]
+ok   then its own goes on: ["second","first"]
+--- the start of the encounter
+ok   the first turn: true
+ok   y falls in it and waits before A: still the start: ["y A x B","1:A",true]
+ok   over with A's turn: false
+ok   the first creature itself falls: over with its turn: ["1:x",false]
+all ok

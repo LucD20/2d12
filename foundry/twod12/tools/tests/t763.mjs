@@ -15,7 +15,9 @@ console.log("--- before and after its turn, and on it");
   await t.c.nextTurn(); say("no turn for it this round", now(t.c), "1:y");
   await until(t.c, "B"); say("its Check comes a round after it fell", now(t.c), "2:B");
   await t.c.nextTurn(); await up(t.B);
-  say("back up in x's turn: its old place, later this round", [order(t.c), now(t.c), place(t.B)], ["A x B y", "2:x", [2, null]]);
+  say("back up in x's turn, its turn of this round taken: it waits", [order(t.c), now(t.c), place(t.B)], ["A B x y", "2:x", [3.5, 2]]);
+  t.B.flags.twod12.ap = 1; await t.c.nextTurn(); say("its old place has passed: back there, with no second turn", [order(t.c), now(t.c), place(t.B), C.getAP(t.B)], ["A x B y", "2:y", [2, null], 1]);
+  await until(t.c, "B"); say("one turn in the next round", now(t.c), "3:B"); await t.c.nextTurn(); say("and its AP come back at its end", C.getAP(t.B), 4);
 }
 {
   const t = await at(four, "y"); await down(t.A);
@@ -31,7 +33,8 @@ console.log("--- before and after its turn, and on it");
 {
   const t = await at(four, "x"); await down(t.B); await until(t.c, "B"); await up(t.B);
   say("back up in its own turn: it plays it where it is", [order(t.c), now(t.c)], ["A B x y", "2:B"]);
-  await t.c.nextTurn(); say("and returns once it ends", [order(t.c), now(t.c)], ["A x B y", "2:x"]);
+  await t.c.nextTurn(); say("its turn is taken: not again in x's", [order(t.c), now(t.c)], ["A B x y", "2:x"]);
+  await t.c.nextTurn(); say("and returns once its old place has passed", [order(t.c), now(t.c)], ["A x B y", "2:y"]);
 }
 {
   const t = await at(four, "x"); await down(t.B); await down(t.y);

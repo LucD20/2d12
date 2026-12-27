@@ -2,14 +2,18 @@
 ok   B, still to act, falls in x's turn: just before x, whose turn goes on: ["A B x y","1:x",[3.5,2]]
 ok   no turn for it this round: "1:y"
 ok   its Check comes a round after it fell: "2:B"
-ok   back up in x's turn: its old place, later this round: ["A x B y","2:x",[2,null]]
+ok   back up in x's turn, its turn of this round taken: it waits: ["A B x y","2:x",[3.5,2]]
+ok   its old place has passed: back there, with no second turn: ["A x B y","2:y",[2,null],1]
+ok   one turn in the next round: "3:B"
+ok   and its AP come back at its end: 4
 ok   A, who acted, falls in y's turn: just before y: ["x B A y","1:y",[1.5,4]]
 ok   the next round begins with x: "2:x"
 ok   back up: first again, from the next round on: ["A x B y","2:x"]
 ok   B falls on its own turn: where it is: ["A x B y","1:B",[2,2]]
 ok   and stays there: ["A x B y",[2,null]]
 ok   back up in its own turn: it plays it where it is: ["A B x y","2:B"]
-ok   and returns once it ends: ["A x B y","2:x"]
+ok   its turn is taken: not again in x's: ["A B x y","2:x"]
+ok   and returns once its old place has passed: ["A x B y","2:y"]
 ok   two fall in one turn: in the order they fell, both before x: ["A B y x","1:x"]
 ok   both back: "A x B y"
 --- who keeps its place
@@ -40,3 +44,4 @@ ok   the GM types 30: before the orc with 18, and x keeps its turn: ["A N x B y"
 ok   every Initiative reset, then rolled again: new places by the new rolls: [[null,null,null,null],"y B x A",4]
 ok   its place taken, the next one empty or left by a dead creature: [1,null]
 all ok
+twod12 | B: began its turn with 1 AP of 4 (round 3)
