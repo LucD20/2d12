@@ -1,0 +1,698 @@
+{
+ "n916-typed-card": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "\"Collapsing ceiling\" is the card's title",
+      "by": "code",
+      "check": "the first line is the card's title, and is no longer in its text",
+      "mutation": {
+       "file": "module/typedmsg.mjs",
+       "find": "t.length <= 48",
+       "replace": "t.length <= 8"
+      }
+     },
+     {
+      "text": "the buttons are in the sentence",
+      "by": "code",
+      "check": "the two buttons are in the sentence, in their places",
+      "mutation": {
+       "file": "module/typedmsg.mjs",
+       "find": "card.querySelector(\".tm-text\").append(...box.childNodes);",
+       "replace": "card.querySelector(\".tm-text\").append(...[...box.childNodes].reverse().slice(1));"
+      }
+     },
+     {
+      "text": "your name, the time and the trash bin are in the card's own top line",
+      "by": "code",
+      "check": "the name, the time and the trash bin are in the card's own top line",
+      "mutation": {
+       "file": "module/chatframe.mjs",
+       "find": "if (meta) top.append(meta);",
+       "replace": ""
+      }
+     },
+     {
+      "text": "the message is taken as one of the system's framed cards",
+      "by": "code",
+      "check": "the message is marked as framed by the system's card",
+      "mutation": {
+       "file": "module/typedmsg.mjs",
+       "find": "card.className = \"twod12 chat action sysmsg typedmsg\";",
+       "replace": "card.className = \"twod12 action sysmsg typedmsg\";"
+      }
+     },
+     {
+      "text": "a gold left edge, and no Foundry box around it on the screen",
+      "by": "script",
+      "how": "ChatMessage.create with that text; on the message's li: getComputedStyle border, background and box-shadow are none / transparent; on its .typedmsg: border-left (or its ::before) has a width above 0 and the color of --ui-gold / --ui-rule-gold as computed on a probe element"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "clicking the Pressed icon with nobody targeted shows \"no target\" at the foot",
+      "by": "code",
+      "check": "no target at the foot, and no tick",
+      "mutation": {
+       "file": "module/typedmsg.mjs",
+       "find": ": \"no target\"}</span>",
+       "replace": ": \"\"}</span>"
+      }
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "used on two targets, the button gets a tick (and both are Pressed)",
+      "by": "code",
+      "check": "the Orc and the Goblin are Pressed, and the button has a tick",
+      "mutation": {
+       "file": "module/typedmsg.mjs",
+       "find": "t.className = \"fa-solid fa-check\"",
+       "replace": "t.className = i.className"
+      }
+     },
+     {
+      "text": "another user's click, on a message that isn't theirs, is sent to the GM to be written",
+      "by": "code",
+      "check": "a player's click asks the GM to write it",
+      "mutation": {
+       "file": "module/typedmsg.mjs",
+       "find": "type: \"typedUse\", messageId",
+       "replace": "type: \"typedUsed\", messageId"
+      }
+     },
+     {
+      "text": "the foot lists Orc Warrior, Goblin Sneak and Aveline",
+      "by": "code",
+      "check": "the GM's client writes it: the foot lists Orc Warrior, Goblin Sneak and Aveline",
+      "mutation": {
+       "file": "module/typedmsg.mjs",
+       "find": "const old = used?.[key] ?? { label, names: [], none: false }, all",
+       "replace": "const old = { label, names: [], none: false }, all"
+      }
+     },
+     {
+      "text": "the same foot on every screen",
+      "by": "player",
+      "why": "needs a second client's own chat log; with one connected, a script on each client reads the message's .tm-foot and its flag twod12.typedUsed and compares them"
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "in Light the card reads as well",
+      "by": "script",
+      "how": "set core.uiConfig's interface scheme to light, wait for the redraw; for the title, the sentence, each button's name, the foot and the top line: read the text's getComputedStyle color and the first solid background behind it (compositing each see-through layer), and work out the WCAG contrast: 4.5:1 or more"
+     }
+    ]
+   },
+   {
+    "n": 5,
+    "claims": [
+     {
+      "text": "the trash bin deletes the card",
+      "by": "script",
+      "how": "click [data-action=deleteMessage] in the card's .tw-top (confirm Foundry's question if it asks), then game.messages has no such id and the li is gone"
+     }
+    ]
+   },
+   {
+    "n": 6,
+    "claims": [
+     {
+      "text": "a message with no button keeps Foundry's own frame and text",
+      "by": "code",
+      "check": "a message with no button keeps Foundry's own frame and text",
+      "mutation": {
+       "file": "module/typedmsg.mjs",
+       "find": "const isTyped = box => !!box?.querySelector(CHIP) && !box",
+       "replace": "const isTyped = box => !!box && !box"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "n918-sent-button": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "the sent card's button is made as a typed card's (the same element, icon cell and name)",
+      "by": "code",
+      "check": "Send to chat posts one card, its button made as a typed card's",
+      "mutation": {
+       "file": "module/typedmsg.mjs",
+       "find": "sent.classList.add(\"typedmsg\");",
+       "replace": ""
+      }
+     },
+     {
+      "text": "the icon is in its own small cell on the screen",
+      "by": "script",
+      "how": "on the sent card and on a typed one: the button's first child has the same getComputedStyle border-right, background and padding in both, and its box (getBoundingClientRect) ends where .ti-name's begins"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "the click opens the Check's window for Tobin, DC 13",
+      "by": "code",
+      "check": "the click opens Tobin's Body Check against DC 13",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "dc: vs0?.dc ?? cfg.dc,",
+       "replace": "dc: vs0?.dc ?? cfg.dc + 1,"
+      }
+     },
+     {
+      "text": "closed without rolling, the card doesn't change",
+      "by": "code",
+      "check": "closed without rolling: the card is as it was",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "    if (!data) continue;\n    wentTo(ctx, actor);",
+       "replace": "    wentTo(ctx, actor);\n    if (!data) continue;"
+      }
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "after the roll the button has a tick",
+      "by": "code",
+      "check": "rolled: a tick in the icon's place",
+      "mutation": {
+       "file": "module/typedmsg.mjs",
+       "find": "a.classList.add(u.names?.length ? \"used\" : \"none\");",
+       "replace": "continue;"
+      }
+     },
+     {
+      "text": "the foot reads \"Body Check DC 13\" and Tobin",
+      "by": "code",
+      "check": "rolled: the foot reads Body Check DC 13 and Tobin",
+      "mutation": {
+       "file": "module/typedmsg.mjs",
+       "find": "names: (use.names ?? []).map(n => plainName(n))",
+       "replace": "names: (use.names ?? []).map(n => String(n))"
+      }
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "\"Pressed 1\" is sent with the same button",
+      "by": "code",
+      "check": "Pressed 1: the same button as a typed card's",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "a.innerHTML = `${icon.startsWith(\"<\") ? icon : `<i class=\"fa-solid ${icon}\"></i>`} <span class=\"ti-name\">",
+       "replace": "a.innerHTML = `${kind === \"Condition\" ? \"\" : `<i class=\"fa-solid ${icon}\"></i>`} <span class=\"ti-name\">"
+      }
+     },
+     {
+      "text": "with the Orc targeted (and no token selected) the foot names Orc Warrior",
+      "by": "code",
+      "check": "clicked with the Orc targeted and no token selected: it is Pressed 1, and the foot names Orc Warrior",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "  if (tg.length) return tg;\n  return cardTargetTokens(ctx);",
+       "replace": "  return cardTargetTokens(ctx);"
+      }
+     },
+     {
+      "text": "clicking it \"with an Orc Warrior targeted\" is enough",
+      "by": "stale",
+      "now": "a button without to:targets goes to the selected token first: with Tobin still selected from step 2 it presses Tobin and the foot names Tobin; unselect him, or send \"Pressed 1\" with to:targets",
+      "evidence": "module/inline.mjs:865-872 handTargetTokens (v0.0.252; kept on purpose in v0.0.849, chipTokens :856)"
+     }
+    ]
+   }
+  ]
+ },
+ "n920-buttons-everywhere": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "on the sheet's Actions tab the card's buttons are the chat card's",
+      "by": "code",
+      "check": "the sheet's Actions tab: Get Under Its Skin's four buttons, each an icon cell and a name",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "a.classList.add(\"twod12-inline\");",
+       "replace": "a.classList.add(\"twod12-chip\");"
+      }
+     },
+     {
+      "text": "in the HUD too",
+      "by": "code",
+      "check": "the HUD's card of it: the same four",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "<span class=\"ti-name\">${esc(label)}</span>`;",
+       "replace": "<span class=\"ti-label\">${esc(label)}</span>`;"
+      }
+     },
+     {
+      "text": "in its roll dialog too",
+      "by": "code",
+      "check": "its roll dialog: the same four",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "a.innerHTML = `${icon.startsWith(\"<\") ? icon : `<i class=\"fa-solid ${icon}\"></i>`} <span class=\"ti-name\">${esc(label)}</span>`;",
+       "replace": "a.innerHTML = `<span class=\"ti-name\">${esc(label)}</span> <i class=\"fa-solid ${icon}\"></i>`;"
+      }
+     },
+     {
+      "text": "on the rolled chat card too",
+      "by": "code",
+      "check": "its chat card (rolled, Tier 3 forced): Provoked 2",
+      "mutation": {
+       "file": "module/theme.mjs",
+       "find": "export const themeClasses = () => [\"twod12-type\"];",
+       "replace": "export const themeClasses = () => [\"twod12-types\"];"
+      }
+     },
+     {
+      "text": "Tumble's card has them",
+      "by": "code",
+      "check": "Tumble's card in the HUD: its rolls and movements",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "slid: \"Slid\", evade: \"Evade\", charge",
+       "replace": "slid: \"Slid\", evade: \"Dodge\", charge"
+      }
+     },
+     {
+      "text": "Tumble's window has them",
+      "by": "code",
+      "check": "Tumble's window, opened from the sheet",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "?? match[3] ?? `${name} ${n}`, icon);",
+       "replace": "?? match[3] ?? name, icon);"
+      }
+     },
+     {
+      "text": "the icon in its own cell, the label level with the words around it, nothing cut",
+      "by": "script",
+      "how": "for each surface (sheet, HUD card, roll window, chat card, Tumble's): the button's computed border, background, font-size ratio and its icon's border-right equal the chat card's; .ti-name's text baseline (a zero-size inline-block probe beside it) is within 1 px of the baseline of the words around it; no button, nor a scroll parent with overflow hidden, has scrollWidth / scrollHeight above its client size, and the button's rect lies inside its clipping ancestor's"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "a button's icon uses it (a Condition)",
+      "by": "code",
+      "check": "a Condition's icon applies it to the creature",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "if (kind === \"Condition\") return handleCondition(cfg, ctx);",
+       "replace": "if (kind === \"Condition\") return openChip(kind, cfg, ctx);"
+      }
+     },
+     {
+      "text": "an Effect's icon gives the Effect",
+      "by": "code",
+      "check": "an Effect's icon gives it (to the selected token, from the sheet)",
+      "mutation": {
+       "file": "module/twod12.mjs",
+       "find": "!ev.target.closest?.(\"i, img, svg, .ti-use\")",
+       "replace": "true"
+      }
+     },
+     {
+      "text": "an Effect's name opens the Effect it names, and gives nothing",
+      "by": "code",
+      "check": "an Effect's name opens the Effect, and gives nothing",
+      "mutation": {
+       "file": "module/twod12.mjs",
+       "find": "const NAMES_ITEM = new Set([\"Effect\", \"Use\"]);",
+       "replace": "const NAMES_ITEM = new Set([]);"
+      }
+     },
+     {
+      "text": "a right-click opens the Condition a button names",
+      "by": "code",
+      "check": "a right-click opens the Condition it names",
+      "mutation": {
+       "file": "module/twod12.mjs",
+       "find": "if (!inl || [\"Book\", \"Pause\"].includes(inl.dataset.twod12Inline)) return;",
+       "replace": "if (!inl || [\"Book\", \"Pause\", \"Condition\"].includes(inl.dataset.twod12Inline)) return;"
+      }
+     },
+     {
+      "text": "a Condition's name applies it too",
+      "by": "code",
+      "check": "a Condition's name applies it too",
+      "mutation": {
+       "file": "module/twod12.mjs",
+       "find": "const NAMES_ITEM = new Set([\"Effect\", \"Use\"]);",
+       "replace": "const NAMES_ITEM = new Set([\"Effect\", \"Use\", \"Condition\"]);"
+      }
+     },
+     {
+      "text": "a button's name opens what it names",
+      "by": "stale",
+      "now": "only an Effect's name opens its item; a Condition's, a roll's, a movement's (all the buttons on these two cards) and a Use button's name uses it as the icon does, and a right-click opens the rule",
+      "evidence": "module/twod12.mjs:485-488 and :517-526 (v0.0.440), module/inline.mjs openChip:1219-1236 (v0.0.453)"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "in Light it has the same look",
+      "by": "script",
+      "how": "set the interface and application schemes to light and repeat step 1's measures (sizes, cells, baselines equal to Dark's), and for the button's name and icon: read the text's getComputedStyle color and the first solid background behind it (compositing each see-through layer), and work out the WCAG contrast: 4.5:1 or more"
+     }
+    ]
+   }
+  ]
+ },
+ "n926-look-classic": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "each tab of both sheets is painted with the Classic picture made for that tab",
+      "by": "code",
+      "check": "Classic: every tab of both sheets is painted with the picture named for it",
+      "mutation": {
+       "file": "styles/look-classic-tokens.css",
+       "find": "--art-tab-spells: url(\"../icons/classic/tab/spells.svg\")",
+       "replace": "--art-tab-spells: url(\"../icons/classic/tab/notes.svg\")"
+      }
+     },
+     {
+      "text": "each picture is there, a painting of its own",
+      "by": "code",
+      "check": "each picture is there, a painting of its own",
+      "mutation": {
+       "file": "styles/look-classic-tokens.css",
+       "find": "--art-tab-notes: url(\"../icons/classic/tab/notes.svg\")",
+       "replace": "--art-tab-notes: url(\"../icons/classic/tab/note.svg\")"
+      }
+     },
+     {
+      "text": "Modern draws its own symbol on the same tabs",
+      "by": "code",
+      "check": "Modern: every tab of both sheets has its own drawn symbol, and no painted picture",
+      "mutation": {
+       "file": "module/statsyms.mjs",
+       "find": "export const tabSym = k => draw(\"tab-sym\", k, TAB_SYM);",
+       "replace": "export const tabSym = k => draw(\"tab-sym\", k === \"mastery\" ? \"skills\" : k, TAB_SYM);"
+      }
+     },
+     {
+      "text": "each tab opens",
+      "by": "code",
+      "check": "a click opens each tab",
+      "mutation": {
+       "file": "module/actor-sheets.mjs",
+       "find": "static switchTab(event, target) {",
+       "replace": "static switchTab(event, target) { if (target.dataset.tabTarget === \"notes\") return;"
+      }
+     },
+     {
+      "text": "the painted pictures show on the screen, in Dark and in Light",
+      "by": "script",
+      "how": "look on classic; for each .ps-tabs .tabbtn i of both sheets, in both schemes: getComputedStyle background-image ends in icons/classic/tab/<its tab>.svg, that address answers 200 as an image with a natural size above 0, its box is --look-tab-icon (22 px) square, and Modern's svg under it is visibility hidden"
+     },
+     {
+      "text": "a painted picture shows the same thing as Modern's symbol",
+      "by": "look",
+      "question": "Side by side, does each painted tab picture (right) show the same thing as Modern's (left)?",
+      "why": "what a drawing depicts is for a person; the script can put the 12 pairs side by side in one window, so it is one answer, not 32 tabs opened"
+     }
+    ]
+   }
+  ]
+ },
+ "n928-faint-labels": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "the HUD writes Surge on its badge in the fight",
+      "by": "code",
+      "check": "in the fight the HUD writes Surge on its badge",
+      "mutation": {
+       "file": "module/hudview.mjs",
+       "find": "<span class=\"k\">Surge</span><span class=\"v\">",
+       "replace": "<span class=\"v\">"
+      }
+     },
+     {
+      "text": "the bars write Vigor and Resolve",
+      "by": "code",
+      "check": "the HUD writes Vigor and Resolve on their bars, with the numbers",
+      "mutation": {
+       "file": "module/hudview.mjs",
+       "find": "<b>${left}/${n0(b.max)}${word}</b></span></span></div>`;",
+       "replace": "<b>${left}</b></span></span></div>`;"
+      }
+     },
+     {
+      "text": "Surge and the words on both bars are easy to read",
+      "by": "script",
+      "how": "in Light, then in Dark (core.uiConfig): on .h3-surge .k, .h3-surge .v, .hb-blbl, .hb-bval, the badge's word and number, and on each bar its word and numbers over both the filled and the empty part: read the text's getComputedStyle color and the first solid background behind it (compositing each see-through layer), and work out the WCAG contrast: 4.5:1 or more"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "an Action's line writes [V/R] and its Distance",
+      "by": "code",
+      "check": "Smite's line writes [V/R] and its distance",
+      "mutation": {
+       "file": "module/hudview.mjs",
+       "find": "h3-pool",
+       "replace": "h3-pools"
+      }
+     },
+     {
+      "text": "on a hovered line the Distance and [V/R] are easy to read",
+      "by": "script",
+      "how": "in Light, then in Dark (core.uiConfig): on .hb-ln .h3-dist, .hb-ln .h3-pool, with the line given the hover state (its :hover rules read from document.styleSheets and applied as a class, or a real pointer over it): read the text's getComputedStyle color and the first solid background behind it (compositing each see-through layer), and work out the WCAG contrast: 4.5:1 or more"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "the sheet writes its Level line",
+      "by": "code",
+      "check": "the sheet writes its Level line",
+      "mutation": {
+       "file": "templates/actor-sheet-pc.hbs",
+       "find": "<span>Level {{system.level}}</span> &middot;",
+       "replace": ""
+      }
+     },
+     {
+      "text": "over a bright map the window's title and the sheet's Level line are easy to read",
+      "by": "script",
+      "how": "in Light, then in Dark (core.uiConfig): on .window-header .window-title and the sheet's Level line, with pure white taken as the map behind the title bar: read the text's getComputedStyle color and the first solid background behind it (compositing each see-through layer), and work out the WCAG contrast: 4.5:1 or more"
+     },
+     {
+      "text": "the title bar is still see-through",
+      "by": "script",
+      "how": "getComputedStyle(.window-header).backgroundColor has an alpha below 1 (and above 0)"
+     },
+     {
+      "text": "nothing moved",
+      "by": "script",
+      "how": "the rects of the header, the title, the Level line, the badge and the bars are equal in Light and in Dark, to the pixel (the version before v0.0.928 can't be measured any more)"
+     }
+    ]
+   }
+  ]
+ },
+ "n954-action-rows": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "a row has the name, the AP chips and the distance, with the Defense (AD) apart in bold type",
+      "by": "code",
+      "check": "Smite's row has its name, its AP chips and its distance, the Defense apart in bold",
+      "mutation": {
+       "file": "templates/actor-sheet-pc.hbs",
+       "find": "{{#if bar.vs}}<b>{{bar.vs}}</b>{{/if}}</span>",
+       "replace": "{{#if bar.vs}}{{bar.vs}}{{/if}}</span>"
+      }
+     },
+     {
+      "text": "no diamond after a name",
+      "by": "code",
+      "check": "no diamond after a name, on either sheet",
+      "mutation": {
+       "file": "module/pcsheet.mjs",
+       "find": "auto: designerOn() ? autoChip(it.automation, it.automationNote) : \"\"",
+       "replace": "auto: autoChip(it.automation, it.automationNote)"
+      }
+     },
+     {
+      "text": "smaller names and AP chips, lower rows",
+      "by": "script",
+      "how": "getComputedStyle: .ps2-bar .ps-nm font-size 13.5px and weight 600; .ps2-st font-size 11.5px, about 36 x 18 px by getBoundingClientRect; a one-line .ps2-bar 28 px high or less (the values of v0.0.954)"
+     },
+     {
+      "text": "the distance is quieter than the name; the Defense is bright and bold",
+      "by": "script",
+      "how": "contrast against the row's background: .ps2-dv's own text lower than .ps-nm's, .ps2-dv b's higher than .ps2-dv's; .ps2-dv b font-weight 700 or more"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "turning Designer mode on shows the diamonds after the names on the PC's open sheet",
+      "by": "code",
+      "check": "the diamonds show on Aveline's open sheet, after each rated Action's name",
+      "mutation": {
+       "file": "module/twod12.mjs",
+       "find": "a.document?.documentName === \"Actor\" && a.rendered) a.render();",
+       "replace": "a.document?.type === \"npc\" && a.rendered) a.render();"
+      }
+     },
+     {
+      "text": "and on the NPC's",
+      "by": "code",
+      "check": "and on the Orc Warrior's",
+      "mutation": {
+       "file": "module/twod12.mjs",
+       "find": "a.document?.documentName === \"Actor\" && a.rendered) a.render();",
+       "replace": "a.document?.type === \"character\" && a.rendered) a.render();"
+      }
+     },
+     {
+      "text": "no sheet is closed for it",
+      "by": "code",
+      "check": "no sheet was closed for it",
+      "mutation": {
+       "file": "module/twod12.mjs",
+       "find": "a.document?.documentName === \"Actor\" && a.rendered) a.render();",
+       "replace": "a.document?.documentName === \"Actor\" && a.rendered) { a.close(); a.render(); }"
+      }
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "clicking Smite's AP chip opens its roll window",
+      "by": "code",
+      "check": "the chip opens Smite's roll window",
+      "mutation": {
+       "file": "module/actor-sheets.mjs",
+       "find": "    if (!item) return;\n    const gk = target.dataset.grantEffect",
+       "replace": "    if (item) return;\n    const gk = target.dataset.grantEffect"
+      }
+     },
+     {
+      "text": "the chip is still easy to hit",
+      "by": "script",
+      "how": "its getBoundingClientRect is at least 34 x 17 px, document.elementFromPoint at its center and 2 px inside each corner is the chip itself, and it overlaps no other chip"
+     }
+    ]
+   }
+  ]
+ },
+ "n1016-sheet-theme": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "with Foundry on Dark the sheet takes the dark theme (also when Foundry drew its window light)",
+      "by": "code",
+      "check": "Foundry on Dark: Durgan's sheet is dark, though its window came light",
+      "mutation": {
+       "file": "module/theme.mjs",
+       "find": "  if (kept) return ok(kept.documents?.[app.document.uuid]);",
+       "replace": "  if (kept) return ok(kept.documents?.[app.document.uuid]) || ok(kept.defaults?.[app.document.documentName]?.[app.document.type]);"
+      }
+     },
+     {
+      "text": "the sheet is drawn dark",
+      "by": "script",
+      "how": "core.uiConfig on dark, render Durgan's sheet: its element has theme-dark and not theme-light, and the computed background of .twod12.sheet has a relative luminance below 0.2"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "a Save of the sheet's settings with nothing picked keeps the open sheet dark",
+      "by": "code",
+      "check": "Configure Sheet saved with nothing changed (hand-made data): Durgan's sheet is still dark",
+      "mutation": {
+       "file": "module/theme.mjs",
+       "find": "      if (!picked) return;",
+       "replace": ""
+      }
+     },
+     {
+      "text": "and another character's sheet opens dark",
+      "by": "code",
+      "check": "and so is another character's, opened after it",
+      "mutation": {
+       "file": "module/theme.mjs",
+       "find": "    let picked = false;",
+       "replace": "    let picked = true;"
+      }
+     },
+     {
+      "text": "the same window still works: a theme picked by hand counts",
+      "by": "code",
+      "check": "a theme picked by hand there does count (the control)",
+      "mutation": {
+       "file": "module/theme.mjs",
+       "find": "sel.addEventListener?.(\"change\", () => { picked = true; });",
+       "replace": ""
+      }
+     },
+     {
+      "text": "the same with Foundry's own Configure Sheet window",
+      "by": "script",
+      "how": "render foundry.applications.apps.DocumentSheetConfig for Durgan, submit its form untouched, open Aveline's sheet: both elements have theme-dark, and game.settings.get('twod12', 'typeThemePicks') is unchanged"
+     }
+    ]
+   }
+  ]
+ }
+}
