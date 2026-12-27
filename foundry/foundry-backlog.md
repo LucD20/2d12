@@ -52,13 +52,13 @@ He approved all 19 fixes. How to build each, its files, risks and tests: `book/a
 - [x] **(v0.1.21: `places.mjs`, `combat.mjs` placeChanges; t763)** **R1-014** a creature that falls Unconscious while Down moves to just before that turn, and back when they get up (`combat.mjs`; build it with F1-001, F1-004, R3-006).
 - [x] **(v0.1.21: already right; t764)** **X1-007** check: a Grunt or a Minion can't go over 3 AP.
 
-**Left after v0.1.21, each waiting on Lucas:**
+**Left after v0.1.21 (his answers of 2026-12-27 are built; what is open is by hand):**
 
-- [ ] **C1-011** asks for a new option: an "optional" switch on the rule that changes an Action's Distance, asked in the roll window. Until then Foundry sets 4 / 8 / 12 by itself.
-- [ ] **X1-004, Shield the Faithful (Ash Templar):** it shares `heldDamage: "shareHalf"` with Bear the Blow, whose card says your Resistance doesn't reduce your part, so the Templar's own Resistance doesn't count. The smallest extension: a second value for Bear the Blow.
-- [ ] **R1-014, when a creature gets up between its two places:** its old place still to come after a turn taken while waiting: it waits until that place has passed (built, so nobody has two turns in a round). Its old place already passed and its waiting turn still to come: it returns at once and has no turn that round, as the book reads.
-- [ ] **F2-001, Almain Rivet:** the book says flanking gives no Boon against you; the rule is a Field Bane on the flanker, which differs when the flanker is at the limit of 2 Field Boons or 2 Field Banes. It needs an option "no Boon from flanking against them".
-- [ ] **A swap with a fallen ally who waits** is allowed today: the Check then comes at once. The book doesn't say.
+- [x] **(v0.1.22: `optional` on a distance rule; `split.mjs` distanceChoice; t593, t639)** **C1-011** Weapon Infusion (Thrown) asks which Distance the Action has.
+- [x] **(v0.1.22: `shareHalf` counts your own Resistance, `shareHalfUnresisted` is Bear the Blow's; t780)** **X1-004, Shield the Faithful (Ash Templar).**
+- [x] **(v0.1.22: a creature that falls keeps the new place, Lucas: "just keep initiative 'rearranged'"; t763, t768)** **R1-014, when a creature gets up between its two places.**
+- [x] **(v0.1.22: `ignores.flankingBoon`; t787)** **F2-001, Almain Rivet:** no Boon from flanking against them.
+- [x] **(v0.1.22: refused, Lucas: "No"; t763)** **A swap with a fallen ally who waits.**
 - [ ] **By hand:** Safe on damage with no area (Fault Line) and on a Lingering written only as a stretch's words (Burning Ground).
 
 ## FOUND IN FIGHT 3'S LOG (2026-12-26, v0.1.7)

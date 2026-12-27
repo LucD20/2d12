@@ -87,7 +87,7 @@ export const HELD_EFFECTS = { preventOne: "One of them isn't put on (you choose)
 /** v0.0.771: what a used Interrupt does to the damage it holds (`heldDamage`). */
 /** v0.0.899 (Not One Step): what a movement Reaction's roll does to the movement it answers (system.disruptsMove; moment.mjs disruptsAt). */
 export const DISRUPTS_MOVE = { t2: "On a Tier 2 or 3, their movement ends", t3: "On a Tier 3, their movement ends" };
-export const HELD_DAMAGE = { halve: "The creature takes half (rounded up)", halveVigor: "The creature takes half of the Vigor part (rounded up)", shareHalf: "Half to you (rounded up)" };   // v0.0.775: "lands" (Dying Flare's, v0.0.640) left: its own fall is a Last Gasp Trigger, after the damage
+export const HELD_DAMAGE = { halve: "The creature takes half (rounded up)", halveVigor: "The creature takes half of the Vigor part (rounded up)", shareHalf: "Half to you (rounded up)", shareHalfUnresisted: "Half to you (rounded up), past your Resistance and Immunity" };   // v0.0.775: "lands" (Dying Flare's, v0.0.640) left: its own fall is a Last Gasp Trigger, after the damage
 /* v0.0.774 (stage 7d): a Reaction's trigger in words. A term on the creature (`user`) or the target says whose it is ("the creature is an enemy"),
    since its family's words ("an enemy") don't; a trait of the Action behind it reads "with a [Strike] Action". mode "line" (the listing's line)
    or "said" (the sentence's tail). The words are frozen by t524. */
@@ -359,7 +359,7 @@ const NAMED = ["field", "pressure", "support", "item"];
 const msgOf = m => ({ to: m?.to === "everyone" ? "everyone" : "ownersAndGm", text: String(m?.text ?? "") });
 const effectValueOf = v => { const o = { how: oneOf(v.how, ["raiseTo", "raiseBy", "halfLevel"], "raiseTo") }; if (o.how !== "halfLevel") o.amount = clamp(v.amount ?? 1, 1, 20) || 1; if (clamp(v.max, 0, 20) > 0) o.max = clamp(v.max, 0, 20); return o; };
 const bbOf = b => ({ boons: clamp(b.boons, 0, 5), banes: clamp(b.banes, 0, 5), favored: !!b.favored, doomed: !!b.doomed, named: oneOf(b.named, NAMED, ""), timesValue: !!b.timesValue });
-const IGNORES = ["lowCover", "mediumCover", "highCover", "oneCoverLevel", "engagedBane", "engagedTargetBane"];
+const IGNORES = ["lowCover", "mediumCover", "highCover", "oneCoverLevel", "engagedBane", "engagedTargetBane", "flankingBoon"];
 const dmgOf = d => { const e = { dice: String(d?.dice ?? ""), pool: d?.pool === "M" ? "M" : "B", subtype: d?.subtype === "W" ? "W" : subOk(d?.subtype), tiers: tiersOf(d?.tiers ?? [1, 2, 3]) }; const fx = ref(d?.effect); if (fx.uuid || fx.name) e.effect = fx; if (d?.text) e.text = String(d.text); if (d?.asAction) e.asAction = true; return e; };   // v0.0.863 (E2): asAction, the pool and subtype of the Action's damage on the Tier rolled (bonus.mjs)
 const lightOf = l => {
   const o = { bright: clamp(l.bright ?? 1, 0, 30), dim: clamp(l.dim ?? 2, 0, 30), color: String(l.color || "#ffd27a"), alpha: Math.min(1, Math.max(0, Number(l.alpha ?? 0.5) || 0)) };
@@ -467,10 +467,11 @@ const NORMALIZE = {
       for (const k of ["plus", "bandsPlus"]) { const n = Math.trunc(Number(x[k])) || 0; if (n) x[k] = n; else delete x[k]; }
       const to = String(x.setTo ?? "").replace(/\s+/g, "").replace(/(sq\.?|squares?)$/i, ""); if (/^\d+(\/\d+)*$/.test(to)) x.setTo = to; else delete x.setTo;
       flag(x, "ifShorter"); if (!x.setTo) delete x.ifShorter;
+      flag(x, "optional");   // v0.1.22: the user is asked which Distance to use (actions.mjs)
       // v0.0.881 (Lucas, 2026-12-19: Reach Spell "Double the Distance"): `times` (2 to 4) multiplies a single number; with range bands, only the first
       { const t = Math.trunc(Number(x.times)) || 0; if (t >= 2) x.times = Math.min(4, t); else delete x.times; }
       if (!x.plus && !x.bandsPlus && !x.setTo && !x.times) x.plus = 1;
-    } else { delete x.plus; delete x.bandsPlus; delete x.setTo; delete x.ifShorter; delete x.times; }
+    } else { delete x.plus; delete x.bandsPlus; delete x.setTo; delete x.ifShorter; delete x.times; delete x.optional; }
     if (x.what === "traits") { for (const k of ["gains", "loses"]) { const l = [...new Set((Array.isArray(x[k]) ? x[k] : String(x[k] ?? "").split(",")).map(v => String(v).trim().toLowerCase()).filter(v => v in (T().actionTraits ?? {})))]; if (l.length) x[k] = l; else delete x[k]; } }
     else { delete x.gains; delete x.loses; }
     if (x.what === "useOption") { const o = [...new Set((Array.isArray(x.options) ? x.options : String(x.options ?? "").split(",")).map(v => String(v).trim()).filter(v => USE_OPTIONS.includes(v)))]; x.options = o.length ? o : [...USE_OPTIONS]; } else delete x.options;
@@ -708,7 +709,8 @@ function payload(r, withDmg = true) {
     if (r.ignoresGuard !== undefined) p.push(r.ignoresGuard === "all" ? "deal damage that ignores ⟦a:Guard⟧" : `deal damage that ignores ${r.ignoresGuard} ⟦a:Guard⟧`);   // v0.0.852 (M4)
   }
   if (theirs && r.lessDamage) p.push(`deal ${formulaWords(r.lessDamage.dice)} less damage (not below 0)`);   // v0.0.864 (E6)
-  if (!theirs && r.ignores?.oneCoverLevel) p.push("ignore one level of their Cover");   // v0.0.863 (E3): read on the bearer (automation.mjs coverLoweredOn)
+  if (!theirs && r.ignores?.oneCoverLevel) p.push("ignore one level of their Cover");
+  if (!theirs && r.ignores?.flankingBoon) p.push("gain no Boon from flanking");   // v0.0.863 (E3): read on the bearer (automation.mjs coverLoweredOn)
   if (r.showsNote?.title) p.push(`show the note ⟦a:${r.showsNote.title}⟧`);
   if (withDmg && (r.extraDamage ?? []).some(d => String(d.dice).trim())) p.push(`an extra ${andJoin(r.extraDamage.map(dmgPhrase).filter(Boolean))}`);
   return p.filter(x => !/^\(/.test(x)).length ? p.reduce((a, x) => (/^\(/.test(x) && a.length ? [...a.slice(0, -1), `${a.at(-1)} ${x}`] : [...a, x]), []) : [];
@@ -1667,7 +1669,7 @@ export const TYPES = {
   changesAction: {
     heads: ["what"],
     parts: {},
-    keys: { amount: "hooks", oncePer: "hooks", cardLine: "hooks", line: "actions cardmodel", secondUseOf: "actions", extraDice: "actions", extraDiceTier: "actions", spendAp: "actions", spendForDice: "hooks", spendTiers: "actions", toAp: "hooks", squares: "hooks", weapons: "fists", gainsOrLoses: "fists", property: "fists", modifier: "hooks actions", always: "hooks", defense: "hooks actions", masteryAlso: "mastery", masteryCount: "mastery", options: "hooks actions", plus: "split", bandsPlus: "split", times: "split", setTo: "split", ifShorter: "split", gains: "hooks", loses: "hooks", ap: "hooks", orSquares: "move", orEffect: "move", minSquares: "hooks", throughDifficult: "hooks", masteryProperty: "mastery", masteryValue: "mastery", criticalText: "actions", effectsText: "actions" },
+    keys: { amount: "hooks", oncePer: "hooks", cardLine: "hooks", line: "actions cardmodel", secondUseOf: "actions", extraDice: "actions", extraDiceTier: "actions", spendAp: "actions", spendForDice: "hooks", spendTiers: "actions", toAp: "hooks", squares: "hooks", weapons: "fists", gainsOrLoses: "fists", property: "fists", modifier: "hooks actions", always: "hooks", defense: "hooks actions", masteryAlso: "mastery", masteryCount: "mastery", options: "hooks actions", plus: "split", bandsPlus: "split", times: "split", setTo: "split", ifShorter: "split", optional: "split actions", gains: "hooks", loses: "hooks", ap: "hooks", orSquares: "move", orEffect: "move", minSquares: "hooks", throughDifficult: "hooks", masteryProperty: "mastery", masteryValue: "mastery", criticalText: "actions", effectsText: "actions" },
     point: r => (r.what === "rollChoice" && r.defense ? "R1" : { actionLine: "R1", apCost: "U1", actionText: "U1", evadeSquares: "U1", surgeCost: "U1", rollChoice: "U1", useOption: "U1", distance: "U1", traits: "U1", toll: "U1", chargeLine: "U1" }[r.what] ?? "S"),
     sentence(r, ctx, { esc0, gc, g }) {
       const nameT = g.filter.find(t => famOf(t) === "action:name"), name = nameT ? nameW(valOf(nameT)) : "";
@@ -1678,7 +1680,7 @@ export const TYPES = {
       else if (r.what === "rollChoice" && r.defense === "lowest") s = `${rcNames(r) || "Their Action"} rolls against the ⟦a:lowest Defense⟧ of ${whenOf(r).includes("target:is:aim") ? `⟦a:${ctx?.aimName || "the creature it is aimed at"}⟧` : "the target"}`;   // v0.0.976
       else if (r.what === "rollChoice" && r.defense) s = `${rcNames(r) || "Their Action"} can roll against ⟦a:${/DC$/.test(rollAgainstW(r.defense)) ? "the " : ""}${rollAgainstW(r.defense)}⟧ instead of its own Defense`;   // v0.0.939
       else if (r.what === "rollChoice") s = r.always ? `${rcNames(r) || "Their Action"} uses the ⟦a:Signature Modifier⟧ for its rolls and DCs` : `${rcNames(r) || "Their Action"} can roll the ⟦a:Signature Modifier⟧ instead, against a Defense the Action lists (the user chooses)`;
-      else if (r.what === "distance") s = `${chSubj(r, g).subj} ${chSubj(r, g).one ? "has" : "have"}${r.setTo ? ` a Distance of ${r.setTo.replace(/\//g, " / ")} sq.${r.ifShorter ? (chSubj(r, g).one ? " if its own is shorter" : " if theirs is shorter") : ""}` : r.times ? ` ${TIMES_WORD[r.times] ?? `${r.times} times`} the Distance (with range bands, only the first band)` : ` ${r.plus ? `+${r.plus} sq. Distance` : ""}${r.plus && r.bandsPlus ? " (or " : ""}${r.bandsPlus ? `+${r.bandsPlus} sq. to each range band` : ""}${r.plus && r.bandsPlus ? ")" : ""}`}`;
+      else if (r.what === "distance") s = `${chSubj(r, g).subj} ${r.optional ? "can have" : chSubj(r, g).one ? "has" : "have"}${r.setTo ? ` a Distance of ${r.setTo.replace(/\//g, " / ")} sq.${r.ifShorter ? (chSubj(r, g).one ? " if its own is shorter" : " if theirs is shorter") : ""}` : r.times ? ` ${TIMES_WORD[r.times] ?? `${r.times} times`} the Distance (with range bands, only the first band)` : ` ${r.plus ? `+${r.plus} sq. Distance` : ""}${r.plus && r.bandsPlus ? " (or " : ""}${r.bandsPlus ? `+${r.bandsPlus} sq. to each range band` : ""}${r.plus && r.bandsPlus ? ")" : ""}`}${r.optional ? ` instead of ${chSubj(r, g).one ? "its own" : "their own"} (the user chooses)` : ""}`;
       else if (r.what === "traits") s = `${chSubj(r, g).subj} ${[r.gains?.length ? `${chSubj(r, g).one ? "gains" : "gain"} ${r.gains.map(k => `[${T().actionTraits?.[k] ?? k}]`).join(" ")}` : "", r.loses?.length ? `${chSubj(r, g).one ? "loses" : "lose"} ${r.loses.map(k => `[${T().actionTraits?.[k] ?? k}]`).join(" ")}` : ""].filter(Boolean).join(" and ") || "keeps its traits"}`;
       else if (r.what === "useOption") s = `Once a day, before rolling ${(rcNames(r) || "the Action").replace(/^The /, "the ")}, choose one: ${(r.options ?? USE_OPTIONS).map(o => USE_OPTION_WORDS[o]).join("; or ")}`;
       else if (r.what === "chargeLine") s = `${chSubj(r, g).subj} ${[r.minSquares ? `${chSubj(r, g).one ? "needs" : "need"} only ${plural(r.minSquares, "square")}` : "", r.throughDifficult ? `can pass through ⟦a:Difficult Terrain⟧ (at its usual cost)` : ""].filter(Boolean).join(" and ")}`;   // v0.0.877 (E11)
@@ -1714,7 +1716,7 @@ export const TYPES = {
       if (r.what === "rollChoice") return `${rcNames(r, false) ? `${rcNames(r, false)}: ` : ""}${r.always ? "always " : ""}rolls Signature`;
       if (r.what === "chargeLine") return [r.minSquares ? `Min ${r.minSquares} sq.` : "", r.throughDifficult ? "Through DT" : ""].filter(Boolean).join(", ");
       if (r.what === "toll") return `+${r.ap} AP or ${r.orSquares} sq.${r.orEffect?.name ? `, ${r.orEffect.name}` : ""}`;
-      if (r.what === "distance") return r.setTo ? `Distance ${r.setTo}${r.ifShorter ? " (if shorter)" : ""}` : r.times ? `Distance ×${r.times}` : `Distance +${r.plus ?? r.bandsPlus}`;
+      if (r.what === "distance") return (r.optional ? "May: " : "") + (r.setTo ? `Distance ${r.setTo}${r.ifShorter ? " (if shorter)" : ""}` : r.times ? `Distance ×${r.times}` : `Distance +${r.plus ?? r.bandsPlus}`);
       if (r.what === "traits") return `${(r.gains ?? []).map(k => `+${T().actionTraits?.[k] ?? k}`).concat((r.loses ?? []).map(k => `\u2212${T().actionTraits?.[k] ?? k}`)).join(" ") || "Traits"}`;
       if (r.what === "useOption") return `Daily: ${(r.options ?? USE_OPTIONS).map(o => ({ unfailing: "Unfailing", apLess: "1 AP less" })[o]).join(" or ")}`;
       if (r.what === "apCost") return `${name || "Action"} (${r.toAp} AP)`;
@@ -2070,7 +2072,8 @@ function rollIssues(r) {
   if (r.ruleType !== "rolls") return [];
   const out = [], mine = r.whoseRolls !== "againstThem", parts = Object.keys(TYPES.rolls.parts).filter(k => !blank(r[k]) || (k === "empowered" && isObj(r[k]))), ig = isObj(r.ignores) ? Object.keys(r.ignores).filter(k => !blank(r.ignores[k])) : [], said = l => l.map(k => `"${k}"`).join(" and ");
   if (!mine) for (const k of parts) if (ONE_SIDE.includes(k)) out.push(`"${k}" is read only on the Rolls they make`);
-  if (!mine && ig.some(k => k !== "oneCoverLevel")) out.push('ignores: on Rolls against them only "oneCoverLevel" is read');
+  if (!mine && ig.some(k => !["oneCoverLevel", "flankingBoon"].includes(k))) out.push('ignores: on Rolls against them nothing but "oneCoverLevel" and "flankingBoon" is read');
+  if (mine && ig.includes("flankingBoon")) out.push('ignores: "flankingBoon" is read only on Rolls against them');
   const loose = l => parts.filter(k => !l.includes(k));
   if (r.oncePer === "round" && loose(ONCE_ROUND).length) out.push(`${loose(ONCE_ROUND).length < parts.length ? "warning: " : ""}"oncePer" isn't read for ${said(loose(ONCE_ROUND))}`);
   if (r.nextRollOnly && parts.length && loose(SPENDS).length === parts.length) out.push(`nothing spends "nextRollOnly" with ${said(parts)} alone`);

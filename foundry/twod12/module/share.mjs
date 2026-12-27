@@ -1,7 +1,7 @@
 // Pack TALENTS-PT (2026-11-20; book, Chapter 1, Halving and splitting damage): halving and splitting damage. Each damage type (and each pool,
 // Lethal or Nonlethal) is halved on its own; a split rounds up for the first creature named and gives the rest to the other, so a split never makes
-// more damage than there was. Bear the Blow (a Reaction whose setting momentSplit is "half") splits a held damage with its user before Guard: the
-// user's part takes the user's Weakness and Guard but not its Resistance or Immunity; the rest goes to the ally with all of its own. Ricochet
+// more damage than there was. Bear the Blow (heldDamage "shareHalfUnresisted") splits a held damage with its user before Guard: the
+// user's part takes the user's Weakness and Guard but not its Resistance or Immunity ("shareHalf": all of its own); the rest goes to the ally with all of its own. Ricochet
 // (bounce.mjs) sends half of the damage dealt to its target, before the target's Resistance, Weakness, Immunity and Guard.
 
 const keyOf = c => `${c.pool || "B"}|${c.sub || ""}|${c.nl === undefined ? "" : c.nl ? "n" : "l"}`;
@@ -120,13 +120,14 @@ export async function applySplit(subject, a, split, opts = {}) {
     const CC = await import("./chatcards.mjs"), { dmgModsOf, damageSrc } = await import("./ccdamage.mjs");
     const { first, rest } = splitComps(opts.comps, opts.factor ?? 1), src = damageSrc({ ...opts.from, originUuid: opts.from?.uuid }, opts.comps);
     theirs = toBuckets(rest, CC.afterResist(rest, dmgModsOf(subject, src)), !!opts.nl);
-    mine = toBuckets(first, CC.afterResist(first, weakOnly(dmgModsOf(user, src))), !!opts.nl);
+    const own = dmgModsOf(user, src);
+    mine = toBuckets(first, CC.afterResist(first, split.unresisted ? weakOnly(own) : own), !!opts.nl);
   } else {   // a damage with no components (an old card's Apply): the held buckets, already past the subject's Resistance
     const s = splitBuckets(a); mine = s.first; theirs = s.rest; how = " (split after the ally's Resistance: this damage has no types)";
   }
   a.B = theirs.B; a.M = theirs.M; delete a.subs;   // v0.0.797: the split changed the pools: a later halving halves the buckets
   const { sysLine } = await import("./sysmsg.mjs"), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  try { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: user }), content: sysLine("fa-people-arrows", `<b>${esc(split.by || "The Reaction")}</b>: <b>${esc(user.name)}</b> takes <b>${total(mine)}</b> of the damage (half, rounded up; no Resistance or Immunity on it), <b>${esc(subject.name)}</b> the other <b>${total(theirs)}</b>${how}.`, "fxm") }); } catch (e) { /* no line */ }
+  try { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: user }), content: sysLine("fa-people-arrows", `<b>${esc(split.by || "The Reaction")}</b>: <b>${esc(user.name)}</b> takes <b>${total(mine)}</b> of the damage (half, rounded up${split.unresisted ? "; no Resistance or Immunity on it" : ""}), <b>${esc(subject.name)}</b> the other <b>${total(theirs)}</b>${how}.`, "fxm") }); } catch (e) { /* no line */ }
   if (total(mine) > 0) { const D = await import("./damage.mjs"); await D.applyToActor(user, mine, { announce: true, from: opts.from ?? null, shared: true, landed: opts.landed ?? null, tick: opts.tick, tickCuts: [...(opts.tickCuts ?? []), "half"] }); }
   return { mine: total(mine), theirs: total(theirs) };
 }

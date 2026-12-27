@@ -463,8 +463,8 @@ armorDoc("Brigandine", "medium", "Small steel plates riveted inside heavy cloth,
   [{ ruleType: "stats", stat: "resistance", subtype: "Pi", amount: 1 }]);
 armorDoc("Lamellar", "medium", "Hundreds of small plates laced into a rigid shell that spreads a blow across the body.", "Resistance Blunt 1.",
   [{ ruleType: "stats", stat: "resistance", subtype: "Bl", amount: 1 }]);
-armorDoc("Almain Rivet", "medium", "Breastplate, backplate and tassets on sliding rivets: the half-armor of pikemen who fought shoulder to shoulder.", "creatures flanking you gain no Field Boon from it. You are still flanked for every other rule.",
-  [{ ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { banes: 1, named: "field" }, when: ["action:trait:melee", "user:flanks"] }]);
+armorDoc("Almain Rivet", "medium", "Breastplate, backplate and tassets on sliding rivets: the half-armor of pikemen who fought shoulder to shoulder.", "flanking gives no Boon against you. You are still flanked for every other rule.",
+  [{ ruleType: "rolls", whoseRolls: "againstThem", ignores: { flankingBoon: true } }]);
 armorDoc("Coat of Plates", "medium", "Large plates under a cloth cover: a torso that doesn't twist after a feint.", "a Feint or a Tumble against you takes 2 Banes.",
   [againstThem(2, [nameOr("feint", "tumble")])]);
 armorDoc("Reiver's Jack", "medium", "Small plates sewn between layers of felt and canvas: a raider's coat that doesn't ring.", "Noisy doesn't apply to you, and a Seek or a Point Out against you takes 1 Bane.",

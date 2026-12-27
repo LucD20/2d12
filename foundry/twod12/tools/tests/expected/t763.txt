@@ -1,35 +1,28 @@
 --- before and after its turn, and on it
-ok   B, still to act, falls in x's turn: just before x, whose turn goes on: ["A B x y","1:x",[3.5,2]]
+ok   B, still to act, falls in x's turn: just before x, whose turn goes on: ["A B x y","1:x",[3.5,true]]
 ok   no turn for it this round: "1:y"
 ok   its Check comes a round after it fell: "2:B"
-ok   back up in x's turn, its turn of this round taken: it waits: ["A B x y","2:x",[3.5,2]]
-ok   its old place has passed: back there, with no second turn: ["A x B y","2:y",[2,null],1]
-ok   one turn in the next round: "3:B"
-ok   and its AP come back at its end: 4
-ok   A, who acted, falls in y's turn: just before y: ["x B A y","1:y",[1.5,4]]
+ok   back up: it keeps the new place: ["A B x y","2:x",[3.5,false]]
+ok   it falls again, in y's turn: it moves again: ["A x B y","2:y",[1.5,true]]
+ok   A, who acted, falls in y's turn: just before y: ["x B A y","1:y",[1.5,true]]
 ok   the next round begins with x: "2:x"
-ok   back up: first again, from the next round on: ["A x B y","2:x"]
-ok   B falls on its own turn: where it is: ["A x B y","1:B",[2,2]]
-ok   and stays there: ["A x B y",[2,null]]
-ok   back up in its own turn: it plays it where it is: ["A B x y","2:B"]
-ok   its turn is taken: not again in x's: ["A B x y","2:x"]
-ok   and returns once its old place has passed: ["A x B y","2:y"]
+ok   back up before that turn: it is played there: ["x B A y","2:A"]
+ok   B falls on its own turn: where it is: ["A x B y","1:B",[2,true]]
+ok   and stays there: ["A x B y",[2,false]]
 ok   two fall in one turn: in the order they fell, both before x: ["A B y x","1:x"]
-ok   both back: "A x B y"
+ok   both keep it: "A B y x"
 --- who keeps its place
-ok   Down and still fighting: [true,"A x B y",[2,null]]
-ok   asleep, not Down: [4,null]
---- its place was taken meanwhile
-ok   D holds B's place: ["A B x D y z",[5.5,4]]
-ok   B goes to the next empty one of its group, D's old one: ["A x D y B z",[2,null]]
-ok   no swap with the other side: "A D x B"
-ok   a swap leaves the fallen one's home alone: ["B D x A",[5.5,2]]
+ok   Down and still fighting: [true,"A x B y",[2,false]]
+ok   asleep, not Down: [4,false]
+--- a swap (v0.1.22: never with an Unconscious ally)
+ok   A's allies to swap with: not the fallen D, whose turn is still to come: ["A D x B y",["B"]]
+ok   refused: ["A D x B y","2:A"]
+ok   back up, D is one of them: ["D","B"]
+ok   and the two trade places: ["D A x B y","2:D"]
 --- a squad's member
-ok   one falls, the other stands: ["A x y B",3,[2.5,3]]
-ok   back with its squad: ["A x y B",[3,null]]
+ok   one falls, the other stands: ["A x y B",3,[2.5,true]]
+ok   back up, it acts alone at its new place: ["A x y B",[2.5,false],1]
 ok   it falls in the squad's own slot: before the squad: ["A y x B","1:x"]
-ok   up again, its turn of this round taken: it waits: "A y x B"
-ok   back with the squad once the squad's turns are over: ["A x y B","2:B"]
 ok   the first falls in the second's turn: still the same turn: ["1:y",true]
 --- durations
 ok   B gave a round in its slot, then falls: its old slot still counts it: ["A x B y",["Lab Round"]]
@@ -39,10 +32,8 @@ ok   an end-of-turn effect of the one that moved: there in its new turn: ["2:B",
 ok   over at its end: false
 --- a Turn Action used, a Reset, a newcomer
 ok   x's turn is still the same turn, its index moved: 997
-ok   Reset Turn puts it back: ["A x B y","1:x",[2,null],true]
+ok   Reset Turn puts it back: ["A x B y","1:x",[2,false],true]
 ok   an orc that joins and rolls 12: before the orc with 10: ["A x B N y","1:x"]
 ok   the GM types 30: before the orc with 18, and x keeps its turn: ["A N x B y","1:x"]
 ok   every Initiative reset, then rolled again: new places by the new rolls: [[null,null,null,null],"y B x A",4]
-ok   its place taken, the next one empty or left by a dead creature: [1,null]
 all ok
-twod12 | B: began its turn with 1 AP of 4 (round 3)

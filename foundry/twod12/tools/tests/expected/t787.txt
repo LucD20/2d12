@@ -1,6 +1,9 @@
 --- F2-001 Almain Rivet
-Rolls against them with [Melee] Actions: 1 Bane (Field) (on their Save against a [Melee, Save] Action: 1 Boon (Field)), made by a creature flanking them.
-ok   it asks for a flanker's [Melee] roll
+Rolls against them: gain no Boon from flanking.
+ok   it gives no Bane: it takes the Boon of the flank away
+ok   flanked, for every other rule
+ok   no Boon, and the line says why
+ok   without the armor the Boon is there
 --- F2-007 Take Aim
 ok   no Effect: 0, 1, 2 (and out of range)
 ok   far: only the far range's goes
@@ -24,4 +27,4 @@ ok   Blood for Blood: a blow offers it, a Lingering doesn't
 --- F2-009: bonuses
 ok   Living Stone (Earth Gate): plain bonuses
 ok   Field Harness: plain bonuses
-VERDICT auto-pass (19 ok, 0 failed, 0 for Lucas's eyes)
+VERDICT auto-pass (22 ok, 0 failed, 0 for Lucas's eyes)

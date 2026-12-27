@@ -18,4 +18,6 @@ ok   a Tier 3 split between two Minions: 2 ticks and 1
 ok   dealDamageEx gives the damage's parts to applyToActor, as a card does
 ok   Resistance 3 to Fire
 ok   9 Fire on Resistance 3: 5 to the one who shares, 4 - 3 = 1 to the ally
-VERDICT auto-pass (16 ok, 0 failed, 0 for Lucas's eyes)
+ok   the sharer's Resistance 2: 5 - 2 = 3 of it, or all 5 on a card that says so
+FAIL Shield the Faithful: with it; Bear the Blow: without [null,"shareHalfUnresisted"]
+VERDICT auto-fail (17 ok, 1 failed, 0 for Lucas's eyes)

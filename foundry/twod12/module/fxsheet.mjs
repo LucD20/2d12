@@ -92,6 +92,7 @@ export const FIELDS = {
       ["Cover", [["lowCover", "Low"], ["mediumCover", "Medium"], ["highCover", "High"], ["oneCoverLevel", "1 level lower"]].map(([k, l]) => tog(`ignores.${k}`, ig[k], l)).join("")],
       ["Range Banes", seg("ignores.rangeBanes", ig.rangeBanes || NONE, [[NONE, "None"], ["one", "One"], ["far", "Far range"], ["all", "All"]], "w")],
       ["Engaged", tog("ignores.engagedBane", ig.engagedBane, "The Engaged Bane") + tog("ignores.engagedTargetBane", ig.engagedTargetBane, "Target Engaged with another")],
+      ["Flanking", tog("ignores.flankingBoon", ig.flankingBoon, "No Boon from flanking")],
       ["Conditions", chipRow("ignores.conditions", ig.conditions ?? [], COMMON_CONDS.map(c => [c, cap(c)]), "+ condition")]]); },
     extraDamage: (r, m) => { const xd = r.extraDamage ?? []; return xd.map((d, i) => `<div class="fr-dent">${grid([
       ["Damage", dmgRow(`extraDamage.${i}`, d, "w")], ["", tog(`extraDamage.${i}.asAction`, d.asAction, "The Action's pool and subtype")], ["On", tiersRow(`extraDamage.${i}.tiers`, d.tiers)],
@@ -150,7 +151,7 @@ export const FIELDS = {
     what: r => seg("what", r.what, WHAT, "g"),
     toAp: r => `<span class="fr-m">to</span> ${step("toAp", r.toAp ?? 0, 0, 4)} <span class="fr-m">AP</span>`,
     squares: r => `+${step("squares", r.squares ?? 1, 1, 6)} <span class="fr-m">squares</span>`,
-    distance: r => `+${step("plus", r.plus ?? 0, 0, 12)} <span class="fr-m">sq., a band</span> +${step("bandsPlus", r.bandsPlus ?? 0, 0, 12)} <span class="fr-m">or set to</span> ${text("setTo", r.setTo ?? "", "2 or 4/8/12", "dice")} ${seg("ifShorter", r.ifShorter ? "1" : "", [["", "Always"], ["1", "If shorter"]], "w")} <span class="fr-m">or times</span> ${step("times", r.times ?? 0, 0, 4)}`,   // v0.0.875 (E7); v0.0.881: times
+    distance: r => `+${step("plus", r.plus ?? 0, 0, 12)} <span class="fr-m">sq., a band</span> +${step("bandsPlus", r.bandsPlus ?? 0, 0, 12)} <span class="fr-m">or set to</span> ${text("setTo", r.setTo ?? "", "2 or 4/8/12", "dice")} ${seg("ifShorter", r.ifShorter ? "1" : "", [["", "Always"], ["1", "If shorter"]], "w")} <span class="fr-m">or times</span> ${step("times", r.times ?? 0, 0, 4)} ${seg("optional", r.optional ? "1" : "", [["", "Always this one"], ["1", "The user chooses"]], "w")}`,   // v0.0.875 (E7); v0.0.881: times
     chargeLine: r => `<span class="fr-m">at least</span> ${step("minSquares", r.minSquares ?? 3, 1, 10)} <span class="fr-m">sq.</span> ${seg("throughDifficult", r.throughDifficult ? "1" : "", [["", "Not through DT"], ["1", "Through DT"]], "w")}`,   // v0.0.877 (E11)
     toll: (r, m) => `+${step("ap", r.ap ?? 1, 1, 4)} <span class="fr-m">AP, or</span> ${step("orSquares", r.orSquares ?? 1, 0, 10)} <span class="fr-m">sq., then</span> ${dropped(m, "orEffect", r.orEffect, "Drop the Effect it gains")}`,   // v0.0.876 (E9)
     traitChange: r => `<span class="fr-m">gains</span> ${text("gains", (r.gains ?? []).join(", "), "melee", "wide")} <span class="fr-m">loses</span> ${text("loses", (r.loses ?? []).join(", "), "ranged", "wide")}`,   // v0.0.875 (E7)

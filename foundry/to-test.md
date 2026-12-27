@@ -163,7 +163,7 @@ Expect: Durgan's picture moves to just before the orc, and it is still the orc's
 Do: End turns until Durgan's has passed. The Check is due at its end.
 Expect: The Check comes first and the next creature can act without waiting. Nobody's turn is skipped or played twice.
 Do: Heal Durgan so they get up, then play one more round.
-Expect: Durgan is back at the old place, with one turn in the round and 4 AP.
+Expect: Durgan keeps the new place, with one turn in the round and 4 AP.
 Do: End turns to the next round. On the turn of the first of the two PCs, swap with the other before acting.
 Expect: The two trade places and the other's turn starts. The first keeps the AP left for later in the round.
 

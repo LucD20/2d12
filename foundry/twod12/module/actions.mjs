@@ -8,7 +8,7 @@ import { climbDoom } from "./move.mjs";
 import { setQuarry, markWords, markedWord, clearMarkNudge } from "./mark.mjs";
 import { ignoredBy, rangeBanesLeft, coverLoweredOn, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet, momentRules } from "./automation.mjs";
 import { onceOk, stampOnce, writeOnce, onceNow, onceUsed, onceOf } from "./once.mjs";   // v0.1.8
-import { splitModes, splitView, SPLIT_LABEL, artModes, modeView, noAreaView, changedView, distanceNums, viaView } from "./split.mjs";
+import { splitModes, splitView, SPLIT_LABEL, artModes, modeView, noAreaView, changedView, distanceChoice, distanceNums, viaView } from "./split.mjs";
 import { ruledDice, isProfaneFor, isJudgedBy } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
 import { rollAgainstW, eotWord } from "./fxrules.mjs";   // v0.0.939
 import { actionLineRules, lineState, spendDeCount, effectiveAp, rollChoicesFor, rollAgainstFor, rollsLowest, againstKey, rollSourceFor, useOptionFor, apLessOf, actionChangesFor } from "./hooks.mjs";   // Pack 3: canonical rules queries
@@ -633,7 +633,16 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.875 (E7, Reach Spell, Weapon Infusion): the Action as its `changesAction` distance and traits rules change it while it is used (its card, the
   // dialog, an Area's placement range, its traits for every rule)
   if (opts.via && !item.viaAction) return useAction(actor, viaView(item, opts.via), opts);   // v0.0.877 (E11): used from another Action's card (action:via)
-  if (!item.changedView) { const cv = changedView(item, actionChangesFor(actor, item, { newAction: !(opts.grant || opts.free || (!opts.noGrant && activeGrants(actor, item).length)) })); if (cv) return useAction(actor, cv, opts); }
+  if (!item.changedView) {
+    const ch = actionChangesFor(actor, item, { newAction: !(opts.grant || opts.free || (!opts.noGrant && activeGrants(actor, item).length)) }), two = distanceChoice(item.system, ch?.distance);
+    if (two && opts.otherDistance === undefined) {   // v0.1.22 (the audit, C1-011): the user chooses which Distance this use has
+      const { pickOne } = await import("./pickwindow.mjs"), sq = d => `${String(d).replace(/\s*sq\.?$/i, "").replace(/\s*\/\s*/g, " / ")} sq.`;
+      const k = await pickOne({ title: `${item.name}: its Distance`, text: `Which Distance does ${item.name} have?`, options: [{ k: "other", l: sq(two.other) }, { k: "own", l: sq(two.own), sub: "Its own" }] });
+      if (!k) return;
+      opts = { ...opts, otherDistance: k === "other" };
+    }
+    const cv = changedView(item, ch && { ...ch, optional: opts.otherDistance === true }); if (cv) return useAction(actor, cv, opts);
+  }
   const s = actor.system, it = item.system;
   // v0.0.189 asked for the targets on the map (targeting.mjs) here; v0.0.392 (Lucas) opens the roll dialog instead (its Target button and its DC).
   // v0.0.392 (Lucas: "Remove the target | no target: DC prompt. If you dont have a target, simply open the roll dialog"): the dialog shows

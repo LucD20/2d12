@@ -23,7 +23,7 @@ Initiative is a **zipper**. The creatures are split into however many different 
 
 **Places.** Every group has as many places in the turn order as the largest group has creatures when Initiative is rolled (a [[Squads|squad]] counts as one). A place with no creature is **empty**, and it is skipped. When an NPC goes Down, or any creature dies or leaves the fight, their place becomes empty: their group doesn't send another creature in their place. Effects still count down on an empty place (see [[Rounds and Durations]]).
 
-**When a creature falls Unconscious while Down,** their place moves to just before the turn in which it happened, so the others have a whole round to help them before their next turn. Their old place is empty meanwhile. When they get back up, they return to it, or to the next empty place of their group if another creature took it. A creature that keeps fighting while Down stays where they are.
+**When a creature falls Unconscious while Down,** their place moves to just before the turn in which it happened, so the others have a whole round to help them before their next turn. They keep the new place for the rest of the encounter, even after they get back up, and their old place is empty. A creature that keeps fighting while Down stays where they are.
 
 > [!example]
 > Three NPCs fight four PCs, and an NPC goes first: NPC1, PC1, NPC2, PC2, NPC3, PC3, empty, PC4. The NPCs have four places, like the PCs, and their fourth is empty. If NPC2 dies, their place is empty too: PC2 takes his turn right after PC1.
@@ -39,7 +39,7 @@ Some abilities happen **at the start of an encounter**. After Initiative is roll
 
 ### Swapping Initiative
 
-On your turn, if you haven't taken any Actions yet and aren't Down, you can spend **1 AP** to swap places in the turn order with an ally who hasn't had a turn this round, or with one of your group's empty places later in the round. An ally takes the turn now, at your old place, with the AP they have, and regains AP at the end of it as usual. If the place is empty, yours becomes empty and the next creature in the order takes their turn now.
+On your turn, if you haven't taken any Actions yet and aren't Down, you can spend **1 AP** to swap places in the turn order with an ally who hasn't had a turn this round and isn't Unconscious, or with one of your group's empty places later in the round. An ally takes the turn now, at your old place, with the AP they have, and regains AP at the end of it as usual. If the place is empty, yours becomes empty and the next creature in the order takes their turn now.
 
 You then act at your new place, and you keep it in the rounds that follow. Your turn is paused until it comes. The AP you have left are **frozen**: they pay for nothing, not even a Reaction. Your EoT effects wait too. When it comes, you finish your turn with those AP; at its end, your EoT effects end and you regain AP as usual. You can't swap again that round.
 

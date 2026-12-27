@@ -16,5 +16,6 @@ ok   after: a new Action's window has neither; the Action still in progress keep
 ok   the real window: a new use doesn't show it, a use the same card grants does
 [twod12 Reactions] effectGain: offered none; left out: Push Through (Ragde (level 1): that would give them Daunted, that would give them Dazed 1, that would give them Exhausted 1 or that would give them Slowed 1)
 [twod12 Reactions] effectGain: offered none; left out: Push Through (Ragde (level 1): that would give them Daunted, that would give them Dazed 1, that would give them Exhausted 1 or that would give them Slowed 1)
+ok   asked, and its own Distance kept
 ok   Weapon Infusion (Thrown): the next Blast has its Distance, the one after has its own again
-VERDICT auto-pass (12 ok, 0 failed, 0 for Lucas's eyes)
+VERDICT auto-pass (13 ok, 0 failed, 0 for Lucas's eyes)

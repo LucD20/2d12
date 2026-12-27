@@ -81,7 +81,7 @@ ok   the editor: a toll's "once" is a turn's only
 ok   rolls against them are Empowered
        "empowered" is read only on the Rolls they make
 ok   rolls against them ignore Low cover
-       ignores: on Rolls against them only "oneCoverLevel" is read
+       ignores: on Rolls against them nothing but "oneCoverLevel" and "flankingBoon" is read
 ok   rolls against them count its Cover one level lower: nothing
 ok   a note that names no Attribute
        a note is shown on no roll until it names an Attribute: add a term ("roll:attribute:body")

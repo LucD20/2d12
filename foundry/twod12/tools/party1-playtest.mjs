@@ -619,9 +619,9 @@ export const PARTY1_CARDS = [
     // [Power, Strike] Action ends. Draft text: "Your next [Power, Strike] Action this turn takes a weapon form—choose one: Reach (...); or Thrown (...)."
     blocks: [
       { heading: "Reach", body: [{ label: "Effect", text: "Your next [Power, Strike] Action this turn has a Distance of 2 sq., loses [Ranged] and gains [Melee]." }], foundry: { fx: { all: ["{{fx:Weapon Infusion (Reach)}}"] } } },
-      { heading: "Thrown", body: [{ label: "Effect", text: "Your next [Power, Strike] Action this turn has a Distance of 4 / 8 / 12 sq. if its own is shorter, and on a Tier 3 the target is Pushed 1." }], foundry: { fx: { all: ["{{fx:Weapon Infusion (Thrown)}}"] }, sub: [["@Move[pushed|distance:1]", "Pushed 1"]] /* no button here: the Push is on the next Action's card */ } }
+      { heading: "Thrown", body: [{ label: "Effect", text: "Your next [Power, Strike] Action this turn can have a Distance of 4 / 8 / 12 sq. instead of its own, and on a Tier 3 the target is Pushed 1." }], foundry: { fx: { all: ["{{fx:Weapon Infusion (Thrown)}}"] }, sub: [["@Move[pushed|distance:1]", "Pushed 1"]] /* no button here: the Push is on the next Action's card */ } }
     ],
-    foundry: { img: "icons/svg/sword.svg", folder: "Kineticist (Playtest)", automation: "silver", automationNote: "the form's pick (a Version); its Effect on you until your next [Power, Strike] Action this turn ends: Reach sets the Distance to 2 sq. and swaps [Ranged] for [Melee]; Thrown sets 4 / 8 / 12 sq. if shorter and adds a Push 1 button to the card. By hand: press the Push only on Tier 3." }
+    foundry: { img: "icons/svg/sword.svg", folder: "Kineticist (Playtest)", automation: "silver", automationNote: "the form's pick (a Version); its Effect on you until your next [Power, Strike] Action this turn ends: Reach sets the Distance to 2 sq. and swaps [Ranged] for [Melee]; Thrown asks whether the Action has a Distance of 4 / 8 / 12 sq. or its own, and adds a Push 1 button to the card. By hand: press the Push only on Tier 3." }
   }
 ];
 
@@ -791,9 +791,9 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
     NEXT(PS)), "Kineticist (Playtest)");
   track();
   add("effects", "effect", "Weapon Infusion (Thrown)", "icons/svg/sword.svg", fxSys(
-    "<p>Your next [Power, Strike] Action this turn has a Distance of 4 / 8 / 12 sq. if its own is shorter; on Tier 3 the target is Pushed 1.</p>",
-    [{ ruleType: "changesAction", what: "distance", setTo: "4/8/12", ifShorter: true, when: PS },
-     { ruleType: "changesAction", what: "actionLine", line: "Weapon Infusion (Thrown): Distance 4 / 8 / 12 sq. if shorter; on Tier 3, the target is @Move[pushed|distance:1]{Pushed 1}.", when: PS }],
+    "<p>Your next [Power, Strike] Action this turn can have a Distance of 4 / 8 / 12 sq. instead of its own; on Tier 3 the target is Pushed 1.</p>",
+    [{ ruleType: "changesAction", what: "distance", setTo: "4/8/12", optional: true, when: PS },
+     { ruleType: "changesAction", what: "actionLine", line: "Weapon Infusion (Thrown): it can have a Distance of 4 / 8 / 12 sq.; on Tier 3, the target is @Move[pushed|distance:1]{Pushed 1}.", when: PS }],
     NEXT(PS, true)), "Kineticist (Playtest)");
   track();
 

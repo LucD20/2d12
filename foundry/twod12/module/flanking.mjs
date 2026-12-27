@@ -11,6 +11,7 @@ import { flankBoon, flankPartners } from "./roundrules.mjs";
 import { activeWeapons, hasProp, weaponThreatens } from "./fists.mjs";
 import { weaponRanges, rangeEnds, npcBasics, chargeAttacks } from "./weaponrange.mjs";
 import { rulesOfType, ruleHolds, useFactsOf, forTarget } from "./rulequery.mjs";
+import { flankDeniedOn } from "./automation.mjs";
 
 const num = v => Number(v) || 0;
 /** v0.0.678 (E5): does this creature flank with any ally that threatens the creature (a `rolls` rule's flanksWithAnyAlly: Gang Up)? v0.1.3 (R10, C6): its
@@ -118,6 +119,8 @@ export function flankingWhyNot(attacker, target, tokens = canvas.tokens?.placeab
     const why = near.map(t => `${t.name}: ${tm.profile(t).max <= 0 ? noThreatWhy(t.actor) : !tm.sees(t, target) ? "no Line of Effect to it" : "doesn't reach it"}`);
     return `no other creature threatens ${target.name}${why.length ? ` (${why.join("; ")})` : ""}`;
   }
+  const by = f.boons ? flankDeniedOn(target.actor, attacker.actor, traits) : [];
+  if (by.length) return `${target.name}'s ${by.join(", ")}: flanking gives no Boon against them`;
   return `${f.flankers.join(", ")} flank${f.flankers.length === 1 ? "s" : ""} ${target.name} with you, but ${f.cancelledBy.join(", ")} (${target.name}'s side) threaten${f.cancelledBy.length === 1 ? "s" : ""} you: the Boon is cancelled`;
 }
 
@@ -130,7 +133,7 @@ export function flankPicture(tokens = canvas.tokens?.placeables ?? []) {
   const tm = threatMap(tokens), flanked = [], idle = [];
   for (const t of tm.live) {
     const by = tm.live.filter(a => tm.threatens(a, t));
-    if (by.length >= 2) flanked.push({ target: t, flankers: by.map(a => { const f = flankingFor(a, t, tokens, tm); return { token: a, boons: f.boons, raw: f.raw, cancels: f.cancelTokens }; }) });
+    if (by.length >= 2) flanked.push({ target: t, flankers: by.map(a => { const f = flankingFor(a, t, tokens, tm); return { token: a, boons: f.boons && flankDeniedOn(t.actor, a.actor, new Set(["melee"])).length ? 0 : f.boons, raw: f.raw, cancels: f.cancelTokens }; }) });
     if (tm.profile(t).max <= 0) idle.push({ token: t, why: noThreatWhy(t.actor) });
   }
   return { flanked, idle };
@@ -142,6 +145,7 @@ export function flankPicture(tokens = canvas.tokens?.placeables ?? []) {
  */
 export function flankingMod(attacker, target, { tag = "", na = false, drawn = null, traits = null } = {}) {
   const tm = threatMap(undefined, drawn && attacker ? { id: attacker.id, weapon: drawn } : null), f = flankingFor(attacker, target, undefined, tm, traits);
+  if (f.boons && flankDeniedOn(target.actor, attacker.actor, traits).length) f.boons = 0;   // still flanking, for every other rule (flankingFor)
   if (!f.boons && na) { const why = flankingWhyNot(attacker, target, undefined, tm, traits); return { id: tag ? `syn:flanking|${tag}` : "syn:flanking", name: tag ? `Flanking (${target.name})` : "Flanking", boons: 1, banes: 0, bb: "field", match: false, naWhy: why, predicate: `No Flanking: ${why}` }; }
   if (!f.boons) return null;
   const n = f.boons, c = f.cancelledBy;

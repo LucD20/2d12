@@ -1470,7 +1470,7 @@ export const subtypesOf = a => (a?.subs ? [...new Set(["B", "M"].flatMap(p => Ob
 /**
  * The damage is about to land (applyToActor): the Interrupts of the moment damage (stage 7b), held until answered. Q1 (Lucas, 2026-12-14): only when
  * some of it would reach the Health (the Guard and a reduction counted: reaches); the Reactions that ask what it would make of the creature are
- * asked once Guard is counted (becomesMoment). What a used one does to it is its heldDamage (halve, halveVigor, shareHalf). from: { uuid (the
+ * asked once Guard is counted (becomesMoment). What a used one does to it is its heldDamage (halve, halveVigor, shareHalf, shareHalfUnresisted). from: { uuid (the
  * creature dealing it), strike, tier, traits, direct }. Resolves to { half, halfBy, vigorHalf, vigorBy, id, gained, never, split }.
  */
 export async function damageMoment(actor, a, from, reaches, { shared = false, gate = null } = {}) {
@@ -1510,7 +1510,7 @@ async function heldOf(res) {
     const h = it?.system?.heldDamage;
     if (h === "halve" && !halfBy) { halfBy = it.name; halfUuid = u.actorUuid ?? ""; }   // v0.0.885: who halved it (the Encounter Log credits it)
     if (h === "halveVigor" && !vigorBy) { vigorBy = it.name; vigorUuid = u.actorUuid ?? ""; }
-    if (h === "shareHalf" && !split) split = { actorUuid: u.actorUuid, by: it.name, mode: "half" };
+    if (["shareHalf", "shareHalfUnresisted"].includes(h) && !split) split = { actorUuid: u.actorUuid, by: it.name, unresisted: h === "shareHalfUnresisted" };
   }
   return { half: !!halfBy, halfBy, halfUuid, vigorHalf: !!vigorBy, vigorBy, vigorUuid, split };
 }

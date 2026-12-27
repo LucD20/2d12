@@ -52,6 +52,10 @@ const used = async () => {
   const blast = r.itemTypes.action.find(a => a.name === "Elemental Blast (Earth)"), dist = [];
   await K.useWin(r, blast, w => { dist.push(w.inp.versions[0].meta.dist); });
   await FX.createEffect(r, K.item("Weapon Infusion (Thrown)", "effects"), o);
+  // v0.1.22: the player is asked which Distance it has
+  const asked = []; let answer = "own"; globalThis.__twod12Pick = p => { asked.push(p.title); return answer; };
+  aim(r, orc); await K.useWin(r, blast, w => { dist.push(w.inp.versions[0].meta.dist); }); check("asked, and its own Distance kept", asked.length === 1 && /its Distance$/.test(asked[0]) && dist.pop() === dist[0], [asked, dist]);
+  answer = "other";
   for (let i = 0; i < 2; i++) { aim(r, orc); await K.useWin(r, blast, w => { dist.push(w.inp.versions[0].meta.dist); w.st.forceTier = 2; K.press(w, K.rollButtons(w)[0]); }); }
   check("Weapon Infusion (Thrown): the next Blast has its Distance, the one after has its own again", dist[1] === "4/8/12" && dist[2] === dist[0] && dist[0] !== dist[1], dist);
 }

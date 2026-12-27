@@ -308,7 +308,7 @@
       },
       {
        "do": "Heal Durgan so they get up, then play one more round.",
-       "expect": "Durgan is back at the old place, with one turn in the round and 4 AP."
+       "expect": "Durgan keeps the new place, with one turn in the round and 4 AP."
       },
       {
        "do": "End turns to the next round. On the turn of the first of the two PCs, swap with the other before acting.",
@@ -316,7 +316,7 @@
       }
      ],
      "do": "A new encounter with **Aveline (level 1)**, **Durgan (level 1)**, an **Orc Warrior** and an **Ogre Chieftain**, started. In the orc's turn, take Durgan's Vigor to 0 and let Durgan collapse. End turns until Durgan's has passed. The Check is due at its end. Heal Durgan so they get up, then play one more round. End turns to the next round. On the turn of the first of the two PCs, swap with the other before acting.",
-     "expect": "Durgan's picture moves to just before the orc, and it is still the orc's turn, on the HUD and in the tracker. The Check comes first and the next creature can act without waiting. Nobody's turn is skipped or played twice. Durgan is back at the old place, with one turn in the round and 4 AP. The two trade places and the other's turn starts. The first keeps the AP left for later in the round.",
+     "expect": "Durgan's picture moves to just before the orc, and it is still the orc's turn, on the HUD and in the tracker. The Check comes first and the next creature can act without waiting. Nobody's turn is skipped or played twice. Durgan keeps the new place, with one turn in the round and 4 AP. The two trade places and the other's turn starts. The first keeps the AP left for later in the round.",
      "rev": 1
     }
    ],

@@ -13,7 +13,16 @@ const rulesOf = name => (K.rawItem(name, "effects") ?? K.rawItem(name)).system.r
 
 console.log("--- F2-001 Almain Rivet");
 const rivet = rulesOf("Almain Rivet"), says = rivet.map(r => R.plainText(R.sentence(R.normRule(r)))); console.log(says.join(" "));
-check("it asks for a flanker's [Melee] roll", rivet.some(r => (r.when ?? []).includes("user:flanks") && r.when.includes("action:trait:melee")));
+check("it gives no Bane: it takes the Boon of the flank away", rivet.length === 1 && rivet[0].ignores?.flankingBoon === true && !rivet[0].boonsAndBanes);
+{
+  const FL = await K.mod("flanking"), W = K.actor("Durgan (level 1)", { name: "Worn" }), o1 = K.actor("Orc Warrior", { name: "O1" }), o2 = K.actor("Orc Warrior", { name: "O2" });
+  K.place(W, 20, 20); K.place(o1, 19, 20); K.place(o2, 21, 20);
+  const t = a => a.token.object ?? a.token.obj, mod = na => FL.flankingMod(t(o1), t(W), { na, traits: set("melee", "strike") });
+  const f = FL.flankingFor(t(o1), t(W)), off = mod(true); check("flanked, for every other rule", f.boons === 1, f.boons);
+  check("no Boon, and the line says why", mod(false) === null && off?.match === false && /Almain Rivet: flanking gives no Boon/.test(off.naWhy), off);
+  const worn = W.items.find(i => i.name === "Almain Rivet"); await W.deleteEmbeddedDocuments("Item", [worn.id]); W.prepare?.();
+  check("without the armor the Boon is there", mod(false)?.boons === 1, mod(false));
+}
 
 console.log("--- F2-007 Take Aim");
 const band = (sq, less) => AU.rangeBanesLeft(D.rangeBand(sq, "10/20/40"), less), at = less => [10, 20, 40, 41].map(s => band(s, less)).join(" ");

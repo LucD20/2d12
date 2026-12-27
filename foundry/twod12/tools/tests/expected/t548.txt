@@ -12,7 +12,7 @@ Brigandine: They have Resist 1 Pierce.
 ok   Brigandine: 1 rule(s), none empty, no issue
 Lamellar: They have Resist 1 Blunt.
 ok   Lamellar: 1 rule(s), none empty, no issue
-Almain Rivet: Rolls against them with [Melee] Actions: 1 Bane (Field) (on their Save against a [Melee, Save] Action: 1 Boon (Field)), made by a creature flanking them.
+Almain Rivet: Rolls against them: gain no Boon from flanking.
 ok   Almain Rivet: 1 rule(s), none empty, no issue
 Coat of Plates: Rolls against them with Feint or Tumble: 2 Banes.
 ok   Coat of Plates: 1 rule(s), none empty, no issue

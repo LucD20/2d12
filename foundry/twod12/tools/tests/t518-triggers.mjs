@@ -13,7 +13,7 @@ export const TRIGGERS = {
   "Stone Blood": ["damage", ["source:trait:melee", "source:trait:strike", "source:direct", "target:is:self"], "self"],
   "Bulwark of Faith": ["damage", ["source:trait:strike", "source:direct", "user:enemy", "target:ally"], "target"],
   "Shield of Faith": ["damage", ["source:trait:strike", "source:direct", "user:mark:judge", "target:ally"], "target", "halve"],
-  "Bear the Blow": ["damage", ["source:direct", "target:mark:bound", { atMost: ["target:distance", 1] }], "target", "shareHalf"],
+  "Bear the Blow": ["damage", ["source:direct", "target:mark:bound", { atMost: ["target:distance", 1] }], "target", "shareHalfUnresisted"],
   "Drop & Absorb": ["damage", ["source:trait:strike", "source:direct", "target:is:self", "damage:pool:vigor", { not: "self:condition:prone" }], "self", "halveVigor"],
   "Dying Flare": ["stateChange", ["target:is:self", "target:becomes:down"], "self"],   // v0.0.775: a Last Gasp Trigger (Lucas, 2026-12-14); v0.0.887: a Feature that goes off by itself
   "Kindling": ["stateChange", ["target:is:self", "target:becomes:down"], "self"],   // v0.0.887; v0.0.889 (Lucas, 2026-12-20, "Option 2"): a Last Gasp Reaction that goes off by itself

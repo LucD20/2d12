@@ -63,7 +63,7 @@ export function isMarked(actor, target) {
 }
 
 /* ------------------------------------------------------------------ Ignore a Bane */
-// v0.0.750 (stage 5): a `rolls` rule's ignores { lowCover, mediumCover, highCover, oneCoverLevel, rangeBanes: one | far | all, engagedBane, engagedTargetBane,
+// v0.0.750 (stage 5): a `rolls` rule's ignores { lowCover, mediumCover, highCover, oneCoverLevel, rangeBanes: one | far | all, engagedBane, engagedTargetBane, flankingBoon (on Rolls against them),
 // conditions }, and raisesOwnCover
 const ignMatchesRule = (r, rule) => {
   const ign = r.ignores ?? {};
@@ -103,12 +103,15 @@ export const rangeBanesLeft = (band, less) => (!band?.banes || band.out ? 0 : le
  * the names of the target's own Effects that lower its Cover by one level against this roller (a `rolls` rule whoseRolls "againstThem" with
  * ignores.oneCoverLevel, its `when` read on the roll against the bearer: rulequery.mjs againstFacts).
  */
-export function coverLoweredOn(bearer, roller, traits) {
+export const coverLoweredOn = (bearer, roller, traits) => ignoredAgainst(bearer, roller, traits, "oneCoverLevel");
+/** v0.1.22 (the audit, F2-001; book, Chapter 15): the names of the target's own Effects that give this roller no Boon from flanking it (ignores.flankingBoon). */
+export const flankDeniedOn = (bearer, roller, traits) => ignoredAgainst(bearer, roller, traits, "flankingBoon");
+function ignoredAgainst(bearer, roller, traits, key) {
   const out = [], seen = new Set();
   if (!bearer) return out;
   let facts = null;
   for (const { rule: r, effect: e } of rulesOfType(bearer, "rolls", { target: roller })) {
-    if (r.whoseRolls !== "againstThem" || !r.ignores?.oneCoverLevel) continue;
+    if (r.whoseRolls !== "againstThem" || !r.ignores?.[key]) continue;
     if (!ruleHolds(r, facts ??= againstFacts(bearer, roller, traits), e, ["roll", "target"])) continue;
     if (!seen.has(e)) { seen.add(e); out.push(shortName(e.name)); }
   }

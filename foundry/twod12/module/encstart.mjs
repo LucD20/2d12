@@ -6,7 +6,6 @@
 // The start of the encounter lasts until the first creature uses an Action or ends its turn, whichever comes first (the book's rule, the lead's
 // wording); a question not answered by then goes, and the 0 AP use is lost (the Action then costs its normal AP).
 import { esc } from "./util.mjs";
-import { placeOf, homeOf } from "./places.mjs";
 const F = "twod12";
 export const START_TAG = "Start of the encounter · 0 AP";
 /** v0.0.631 (playtest 25, I3: "Re-judge should also be in the situational tab"): the same question when the creature it marked goes Down (Judge's 0R). */
@@ -15,7 +14,7 @@ export const DOWN_TAG = "Mark fell · 0R";
 /* ---------------------------------------------------------------- pure */
 
 /** One that fell in the first turn waits before it (places.mjs): it had no turn. */
-const waits = x => homeOf(x) !== null && homeOf(x) !== placeOf(x);
+const waits = x => !(x.getFlag?.(F, "apTurn") ?? x.flags?.[F]?.apTurn);
 /** Is the start of the encounter still on? Not after the first creature used an Action (the flag) or ended its turn (a later turn or round). */
 export function startOpen(c) {
   if (!c) return false;

@@ -4,7 +4,7 @@
 // - A place is a NUMBER on the combatant (flags.twod12.place), given when the first round begins and kept: the higher one acts first, as Initiative does.
 //   Two creatures share one only as a squad (a tie doesn't). A swap trades the two numbers. A number nobody holds is an empty place: nobody acts in it,
 //   and durations in rounds still count on it (effects.mjs emptySlotsOver).
-// - flags.twod12.home is the place a fallen creature (Unconscious while Down) goes back to; while it is set, `place` is where they wait.
+// - A creature that falls Unconscious while Down gets a new place and keeps it (flags.twod12.fell: this fall has moved them already).
 // - The Combat's flags.twod12.places says whose each whole number is: { sides (the groups, in the order they take turns), each (places a group), last }.
 // - A combat with no places (not begun, or a stand-in of the tests) is read by its Initiative and its index, as before.
 const F = "twod12";
@@ -12,7 +12,6 @@ const read = (c, k) => c?.getFlag?.(F, k) ?? c?.flags?.[F]?.[k];
 const num = v => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
 
 export const placeOf = c => num(read(c, "place"));
-export const homeOf = c => num(read(c, "home"));
 /** The initiative slot a creature acts in: its place, else (no places yet) its Initiative. */
 export const slotOf = c => placeOf(c) ?? num(c?.initiative);
 
@@ -49,18 +48,8 @@ export function sideOfPlace(layout, p) {
   const { sides = [], each = 0, last = 0 } = layout ?? {}, i = sides.length * each + last - p;
   return Number.isInteger(p) && i >= 0 && i < sides.length * each ? sides[i % sides.length] : null;
 }
-/** A new place just before p: between it and the place before it, empty or not. taken: every number in use (places and homes). */
+/** A new place just before p: between it and the place before it, empty or not. taken: every place in use. */
 export const justBefore = (p, taken = []) => (p + Math.min(Math.floor(p) + 1, ...taken.filter(x => x > p))) / 2;
-/**
- * Where a creature that gets back up acts: its old place, or, when another creature took it, the next empty place of its group (round to the first ones
- * after the last). taken: the places the others act in or go back to, its squad's left out. No empty place left: just before its old one.
- */
-export function wayBack(home, side, layout, taken = []) {
-  if (!taken.includes(home)) return home;
-  const { sides = [], each = 0, last = 0 } = layout ?? {}, free = [];
-  for (let p = sides.length * each + last; p > last; p--) if (sideOfPlace(layout, p) === side && !taken.includes(p)) free.push(p);
-  return free.find(p => p < home) ?? free[0] ?? justBefore(home, taken);
-}
 /** The place of a creature that joins, or rolls again, once the fight has begun: before the first of its group ({ place, initiative, attr }) that rolled lower, else after everyone. */
 export function placeByRoll({ initiative, attr = 0 }, mates, taken = []) {
   const next = [...mates].sort((a, b) => b.place - a.place).find(m => m.initiative < initiative || (m.initiative === initiative && m.attr < attr));

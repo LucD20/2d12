@@ -16,7 +16,7 @@ import { endUpdate, endMoveState } from "./movestate.mjs";   // v0.0.831: how a 
 import { payReaction } from "./sheetmodel.mjs";
 import { rulesOfType, effectRules, numberOf } from "./rulequery.mjs";
 import { trace } from "./trace.mjs";
-import { placeOf, homeOf, slotOf, turnAt, layOut, justBefore, wayBack, placeByRoll } from "./places.mjs";   // v0.1.21: the places in the turn order
+import { placeOf, slotOf, turnAt, layOut, justBefore, placeByRoll } from "./places.mjs";   // v0.1.21: the places in the turn order
 const F = "twod12";
 const warn = m => ui.notifications.warn(m);
 
@@ -504,7 +504,7 @@ async function startTurn(combat) {
 const SNAPS = new Map();   // combat id -> the snapshot of its current turn
 /** The saved state of the combat's current turn on this client, or null. */
 export const turnSnapshot = combat => SNAPS.get(combat?.id ?? "") ?? null;
-const FLAG_DEFAULTS = { ap: 0, rap: 0, frozen: false, acted: false, apTurn: "", moveLeft: 0, freeMove: 0, evadeMove: 0, home: null };   // home (v0.1.21): a creature that fell this turn is back at its place
+const FLAG_DEFAULTS = { ap: 0, rap: 0, frozen: false, acted: false, apTurn: "", moveLeft: 0, freeMove: 0, evadeMove: 0, fell: false };   // fell: Reset Turn undoes a fall of this turn, so the creature can fall again
 const clone = o => foundry.utils.deepClone(o);
 
 export async function takeSnapshot(combat) {
@@ -566,7 +566,7 @@ export async function resetTurn(combat, { confirm = null } = {}) {   // confirm 
     const flagUpdates = snap.regions.filter(r => scene.regions.get(r._id)).map(r => ({ _id: r._id, flags: r.flags }));
     if (flagUpdates.length) await scene.updateEmbeddedDocuments("Region", flagUpdates);
   }
-  await placesSettled();   // v0.1.21: the healing above sends whoever fell back to their place
+  await placesSettled();   // v0.1.21: a place the healing above changes is written before the saved ones
   const moved = combat.turn !== snap.turn;
   await combat.updateEmbeddedDocuments("Combatant", snap.combatants.map(x => ({ _id: x.id, initiative: x.initiative, flags: { [F]: { ...FLAG_DEFAULTS, ...x.flags } } })), { turnEvents: false, combatTurn: snap.turn });
   const idx = (combat.turns ?? []).findIndex(c => c.id === snap.combatantId), turn = idx >= 0 ? idx : snap.turn;   // its index now: a creature may have joined
@@ -594,8 +594,8 @@ export async function rollActorInitiative(actor) {
 export const thawedNow = (combat, c) => !!c && c.getFlag?.(F, "thawed") === `${combat?.round}:${c.id}`;
 
 export function swapCandidates(combat, a) {
-  const idx = combat.turns.indexOf(a), had = b => b.getFlag?.(F, "frozen") || b.getFlag?.(F, "apTurn") === `${combat.round}:${b.id}`;   // v0.1.21: one that fell and got up can come later with its turn already taken
-  return combat.turns.slice(idx + 1).filter(b => sideOf(b) === sideOf(a) && !b.isDefeated && !had(b) && !sameSlot(a, b));
+  const idx = combat.turns.indexOf(a), had = b => b.getFlag?.(F, "frozen") || b.getFlag?.(F, "apTurn") === `${combat.round}:${b.id}`;
+  return combat.turns.slice(idx + 1).filter(b => sideOf(b) === sideOf(a) && !b.isDefeated && !had(b) && !sameSlot(a, b) && !b.actor?.statuses?.has?.("unconscious"));   // book, Chapter 2, Swapping Initiative: an ally who isn't Unconscious
 }
 const sameSlot = (a, b) => placeOf(a) !== null && placeOf(a) === placeOf(b);
 
@@ -621,10 +621,10 @@ export async function performSwap(combat, aId, bId, userId = null) {
   if (!payer) return warn(`${A.name} has no AP left to swap.`);
   const left = getAP(payer), ia = A.initiative ?? 0, ib = B.initiative ?? 0, trade = p => (p === pa ? pb : p === pb ? pa : p);
   // v0.0.984: A is frozen in the same write that changes the order (it came after it), so nothing that write sets off takes A's turn for ended
-  // v0.1.21: the Initiative shown goes with the place; a squad's member that fell goes back to the squad's new one; the member picked goes first
+  // v0.1.21: the Initiative shown goes with the place; the member picked goes first
   const rows = all.map(c => {
-    const p = plOf(c), h = homeOf(c), k = unitB.indexOf(c), of = [p, h].includes(pa) ? ib : [p, h].includes(pb) ? ia : null;
-    return of === null ? (first && placeRow(c.id, p)) : { _id: c.id, initiative: of, [`flags.${F}.place`]: trade(p), ...(h === null ? {} : { [`flags.${F}.home`]: trade(h) }),
+    const p = plOf(c), k = unitB.indexOf(c), of = p === pa ? ib : p === pb ? ia : null;
+    return of === null ? (first && placeRow(c.id, p)) : { _id: c.id, initiative: of, [`flags.${F}.place`]: trade(p),
       ...(unitA.includes(c) ? { [`flags.${F}.frozen`]: true } : {}), ...(k >= 0 && unitB.length > 1 ? { [`flags.${F}.init.sqOrder`]: k } : {}) };
   }).filter(Boolean);
   await combat.updateEmbeddedDocuments("Combatant", rows);
@@ -644,18 +644,18 @@ export async function performSwap(combat, aId, bId, userId = null) {
 
 /* ---- v0.1.21: the places in the turn order (places.mjs) ---- */
 const attrOf = c => Number(c.getFlag?.(F, "initAttr")) || 0;
-const placeRow = (id, place, home) => ({ _id: id, [`flags.${F}.place`]: place, ...(home === undefined ? {} : { [`flags.${F}.home`]: home }) });
+const placeRow = (id, place, fell) => ({ _id: id, [`flags.${F}.place`]: place, ...(fell === undefined ? {} : { [`flags.${F}.fell`]: fell }) });
 /** Everyone's place, from the Initiative rolled: the zipper's slots with the empty ones, then the ones that go last. Pure. */
 export function firstPlaces(combat) {
   const turns = [...(combat.turns ?? [])], last = turns.filter(c => c.getFlag?.(F, "init")?.last), { slots, sides } = zipperSlots(turns.filter(c => !last.includes(c)));
   const { at, layout } = layOut(slots, sides, last), sqAt = new Map(slots.filter(s => s.length > 1).flatMap(s => s.map((c, k) => [c.id, k])));
-  const rows = turns.map(c => ({ ...placeRow(c.id, at.get(c.id), null), ...(sqAt.has(c.id) ? { [`flags.${F}.init.sqOrder`]: sqAt.get(c.id) } : {}) }));   // a squad's order is kept too
+  const rows = turns.map(c => ({ ...placeRow(c.id, at.get(c.id), false), ...(sqAt.has(c.id) ? { [`flags.${F}.init.sqOrder`]: sqAt.get(c.id) } : {}) }));   // a squad's order is kept too
   return Object.assign(rows, { layout });
 }
 /** Writes places (rows of placeRow), and the turn stays with the creature whose turn it is, wherever they put it. GM only. */
-export async function writePlaces(combat, rows, next = null) {   // next: the creature whose turn it is afterwards (left out: the one whose turn it is)
+export async function writePlaces(combat, rows) {
   if (!rows.length) return;
-  const cur = combat.started ? next ?? combat.combatant?.id : null, was = combat.turn, to = new Map(rows.map(r => [r._id, r[`flags.${F}.place`]]));
+  const cur = combat.started ? combat.combatant?.id : null, was = combat.turn, to = new Map(rows.map(r => [r._id, r[`flags.${F}.place`]]));
   const by = c => (to.has(c.id) ? to.get(c.id) : placeOf(c)) ?? -Infinity;
   const at = [...combat.turns].sort((a, b) => (by(a) === by(b) ? 0 : by(b) - by(a))).findIndex(c => c.id === cur);
   await combat.updateEmbeddedDocuments("Combatant", rows, cur ? { turnEvents: false, combatTurn: at } : {});
@@ -668,48 +668,30 @@ export async function writePlaces(combat, rows, next = null) {   // next: the cr
 const fallen = c => !!c.actor?.statuses?.has?.("unconscious") && !!c.actor?.system?.atZero;
 const isDead = c => !!(c.isDefeated || c.defeated || c.actor?.statuses?.has?.("dead"));
 /**
- * Pure (the audit, R1-014): the places that change now. A creature that fell waits just before the turn in which it happened (its own turn: where it is),
- * its place kept as its home; one that got back up returns, once its own turn is over if it got up in it. A creature with an Initiative and no place
- * (it joined the fight, or rolled again) gets one by its roll.
+ * Pure (the audit, R1-014): the places that change now. A creature that fell gets the place just before the turn in which it happened (its own turn: where it
+ * is) and keeps it, back up or not (Lucas, 2026-12-27: "just keep initiative 'rearranged'"). A creature with an Initiative and no place (it joined the
+ * fight, or rolled again) gets one by its roll.
  */
 export function placeChanges(combat) {
   const all = [...(combat?.turns ?? [])], cur = combat?.combatant;
   // no place at all: every Initiative was reset, and once the last one is rolled again the places are given anew
   if (!all.some(c => placeOf(c) !== null)) return combat?.started && all.length && combat.getFlag?.(F, "places") && all.every(c => Number.isFinite(c.initiative)) ? firstPlaces(combat) : [];
-  const now = new Map(all.map(c => [c, { place: placeOf(c), home: homeOf(c) }])), rows = [], layout = combat.getFlag?.(F, "places");
-  const taken = (skip = () => false) => all.filter(c => !skip(c)).flatMap(c => Object.values(now.get(c))).filter(p => p !== null);
-  // where one that got up goes back to; null: not yet. Its turn while it waited was this round's, so it goes once that place has passed (a squad's: with
-  // the squad's last), or in the next round: it never acts twice in one
-  const back = c => {
-    const s = now.get(c), squad = squadKeyOf(c, all), to = wayBack(s.home, sideOf(c), layout, taken(x => x === c || (!!squad && squadKeyOf(x, all) === squad) || isDead(x)));
-    return cur && c.getFlag(F, "apTurn") === `${combat.round}:${c.id}` && to <= now.get(cur).place ? null : to;
-  };
-  const set = (c, place, home) => { now.set(c, { place, home }); rows.push(placeRow(c.id, place, home)); };
+  const now = new Map(all.map(c => [c, placeOf(c)])), rows = [], taken = () => [...now.values()].filter(p => p !== null);
+  const set = (c, place, fell) => { now.set(c, place); rows.push(placeRow(c.id, place, fell)); };
   for (const c of all) {
-    const s = now.get(c), squad = squadKeyOf(c, all), mate = x => x !== c && !!squad && squadKeyOf(x, all) === squad;
-    if (s.place === null) {
+    const p = now.get(c), fell = !!c.getFlag?.(F, "fell");
+    if (p === null) {
       if (c.initiative === null || c.initiative === undefined) continue;
-      const at = x => now.get(x).home ?? now.get(x).place, side = all.filter(x => at(x) !== null && sideOf(x) === sideOf(c)), with_ = side.find(x => mate(x) && x.initiative === c.initiative);
-      set(c, with_ ? at(with_) : placeByRoll({ initiative: c.initiative, attr: attrOf(c) }, side.map(x => ({ place: at(x), initiative: x.initiative ?? -Infinity, attr: attrOf(x) })), taken()), null);
+      const squad = squadKeyOf(c, all), side = all.filter(x => now.get(x) !== null && sideOf(x) === sideOf(c)), mate = side.find(x => squad && squadKeyOf(x, all) === squad && x.initiative === c.initiative);
+      set(c, mate ? now.get(mate) : placeByRoll({ initiative: c.initiative, attr: attrOf(c) }, side.map(x => ({ place: now.get(x), initiative: x.initiative ?? -Infinity, attr: attrOf(x) })), taken()), false);
     } else if (isDead(c)) continue;
-    else if (fallen(c) && s.home === null && cur && now.get(cur).place !== null) set(c, c === cur ? s.place : justBefore(now.get(cur).place, taken()), s.place);
-    else if (!fallen(c) && s.home !== null && c !== cur && back(c) !== null) set(c, back(c), null);
+    else if (fallen(c) && !fell && cur && now.get(cur) !== null) set(c, c === cur ? p : justBefore(now.get(cur), taken()), true);
+    else if (!fallen(c) && fell) set(c, p, false);
   }
   return rows;
 }
 let placing = Promise.resolve();   // one after the other: two creatures that fall to one Area each read the other's new place
 export const placesSettled = () => placing;
-/** A new round whose first turn is one that waited there, is back up and has its old place still to come: it goes there, and the next creature's turn comes. */
-async function wayBackAtTurn(combat) {
-  for (let n = combat.turns.length; n > 0; n--) {
-    const c = combat.combatant, home = homeOf(c), all = [...combat.turns], squad = squadKeyOf(c, all);
-    if (!c || home === null || fallen(c) || c.getFlag(F, "apTurn") === `${combat.round}:${c.id}`) return;
-    const taken = all.filter(x => x !== c && !isDead(x) && !(squad && squadKeyOf(x, all) === squad)).flatMap(x => [placeOf(x), homeOf(x)]).filter(p => p !== null);
-    const to = wayBack(home, sideOf(c), combat.getFlag?.(F, "places"), taken), next = all.slice(combat.turn + 1).find(x => !isDefeatedC(x) && (placeOf(x) ?? -Infinity) >= to);
-    if (to >= placeOf(c) || !next) return;
-    await writePlaces(combat, [placeRow(c.id, to, null)], next.id);
-  }
-}
 export function syncPlaces(combat = game.combat) {
   if (!game.user?.isActiveGM || !combat?.started || !placeChanges(combat).length) return placing;
   return (placing = placing.then(() => writePlaces(combat, placeChanges(combat))).catch(e => console.warn("twod12 | the places in the turn order", e)));
@@ -764,8 +746,7 @@ export function registerCombatHooks() {
     end.then(() => { over = true; });
     await atMost(end, ended && ended === combat.combatant ? 2000 : 250);
     if (!over) end.then(() => snapshotEnded(combat, ended));
-    await syncPlaces(combat);   // v0.1.21: one that got up in the turn that ended goes back to its place now
-    if (game.user.isActiveGM) try { await wayBackAtTurn(combat); } catch (e) { console.warn("twod12 | the way back in the turn order", e); }
+    await syncPlaces(combat);   // v0.1.21: a creature that fell as the turn ended has its new place before the next one begins
     await startTurn(combat);
   });
   // v0.1.21 (the rulebook audit, R1-014): the places follow who falls, who gets up, who joins and who rolls again
@@ -774,7 +755,7 @@ export function registerCombatHooks() {
   for (const h of ["createCombatant", "updateCombatant"]) Hooks.on(h, (c, ch) => { if (h === "createCombatant" || "initiative" in (ch ?? {})) syncPlaces(c.combat ?? c.parent); });
   Hooks.on("preUpdateCombatant", (c, ch) => {   // a new roll (or the GM's number) is a new place
     if (!(c.combat ?? c.parent)?.started || !("initiative" in (ch ?? {})) || ch.initiative === c.initiative || ch.flags?.[F]?.place !== undefined || placeOf(c) === null) return;
-    foundry.utils.setProperty(ch, `flags.${F}.place`, null); foundry.utils.setProperty(ch, `flags.${F}.home`, null);
+    foundry.utils.setProperty(ch, `flags.${F}.place`, null);
   });
   // a creature added once the encounter has started has its AP at once (Chapter 2: every creature starts an encounter with 4 AP)
   Hooks.on("createCombatant", async c => { if (game.user.isActiveGM && c.combat?.started && c.getFlag(F, "ap") === undefined) await setAP(c, baseAP(c.actor), "end of turn", { quiet: true }); });
