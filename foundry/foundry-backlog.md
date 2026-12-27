@@ -39,8 +39,8 @@ He approved all 19 fixes. How to build each, its files, risks and tests: `book/a
 - [ ] **R3-003** damage halved or split against a Minion: half of the ticks, rounded up (`damage.mjs` minionTicksOf).
 - [ ] **R3-006** a squad swaps Initiative as one (`combat.mjs` performSwap).
 - [ ] **R1-006** check: the end of a turn: Check, damage, EoT effects, AP.
-- [ ] **R2-016** check: an Action is against every creature it targets, allies included, but not yourself (Provoked, Vulnerable, Hidden).
-- [ ] **R1-002** check: no healing every hour while Unconscious; a Down creature gets up after 1 hour.
+- [ ] **R2-016** check: an Action is against every creature it targets, allies included, but not yourself (Provoked, Vulnerable, Hidden); a willing ally who can't perceive you never makes it Favored.
+- [ ] **R1-002** check: no healing every hour while Unconscious; a Down creature gets up after 1 hour with 1 Health left (they choose Vigor or Resolve).
 - [ ] **R1-009** check: a Last Gasp happens even after another Reaction to the same Action.
 - [ ] **R1-013** check: Nonlethal is free on an Action with no roll and no Save.
 - [ ] **R2-003** check: a movement stopped in another creature's square goes back to the last free square.

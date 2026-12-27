@@ -38,14 +38,14 @@ The record: `book/audit-2026-12-27/` (`answers.json`, and each exact text in `op
 - [x] **R3-001** Ticks when one Action rolls twice: Yes: each roll removes its Tier's ticks.
 - [x] **R3-003** Halved damage against a Minion: Yes: half of the ticks, rounded up.
 - [x] **R3-006** Swapping Initiative with a squad: Yes: the squad swaps as one.
-- [x] **R1-002** Sleep and the healing every hour. Lucas: "this should be inside Sleep, the activity, not saying an unconscious creature heal. A downed unconscious creature gets up after 1 hour." Chapter 4: the healing every hour is gone; a Down, Unconscious creature that is neither Dying nor Shattered wakes after 1 hour, one Rally Point's worth of damage lighter (more if needed). A Sleep still removes Nonlethal damage only.
+- [x] **R1-002** Sleep and the healing every hour. Lucas: "this should be inside Sleep, the activity, not saying an unconscious creature heal. A downed unconscious creature gets up after 1 hour." Then (v0.1.19): the creature "heals so they have 1 HP (resolve or vigor, their choice). Because some players could be down to 1 hp, damage themselves, just so they heal up more." Chapter 4: the healing every hour is gone; a Down, Unconscious creature that is neither Dying nor Shattered wakes after 1 hour with 1 Health left. "Sleep only removes nonlethal."
 - [x] **X1-006** refused: "lets leave armor without item name."
 - [ ] **X1-002** where a Reaction finds a creature that steps out of its reach. He asked for the Interrupt and Trigger rules before he answers.
 - [ ] **R1-011** At-will: he asked if the second use isn't Doomed already. Only an At-will [Strike] is (2026-11-27); any other takes 1 Bane for each use after the first. Waiting: keep that, or Doomed for all. The text is as it was.
 - [ ] **R1-014** a creature that goes Down: "They move to before the turn that they went down (so people have 1 round to cure them), and when they are back up, they go back to their original position." In the book: they have their own place again when they get up. The move while Down waits on who it is for, and on what happens when another NPC has swapped into the empty place.
-- [ ] **R2-016, a side effect found in the review:** an Unconscious ally perceives nothing, so a Tend on them is now Favored (Chapter 3, the Senses table). Keep it, or "never against a willing creature"?
+- [x] **(book, v0.1.19) R2-016, helping an Unconscious ally isn't Favored.** Lucas: "no, the targets senses doesn't count for this one." Chapter 3, Senses: never against a willing ally.
 - [x] **Added after the review (Claude's choices, Lucas can revert any):** a Tumble's roll is against the enemy it rolls against (else Coat of Plates did nothing); an EoT effect gained in the end-of-turn steps lasts until the end of your next turn; two Minions that split damage split its ticks, the first rounding up.
-- With C1-010, the Critical row of Elemental Blast (Earth) adds no Push on a Bloodied target (its Tier 3 already gives Pushed 1): his to change on the card.
+- [x] **(card, v0.1.19) Elemental Blast (Earth), Critical: Pushed 2.** Lucas: "make it pushed 2"; with C1-010 only the highest Push counts.
 
 ## A COST IN AN EFFECT (Lucas, 2026-12-26: "start the Effect as a cost pack"; Foundry v0.1.15)
 

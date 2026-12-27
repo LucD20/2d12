@@ -245,7 +245,7 @@ Shattered works as [[Dying]], with three changes: you roll on the Shattered Tabl
 - All your [[Rolls]] are **Doomed**, whatever the Attribute. The only exceptions are the Checks you roll each turn while Dying (Body) or Shattered (Mind); those are not Doomed.
 - Unless you are Down, a creature can wake you with the Interact Action.
 - **A sleeping creature is Unconscious** (keeping a quiet watch isn't sleeping). They also wake when they take damage, or at a noise the GM judges loud enough. A creature that is Down doesn't wake this way.
-- **Down and Unconscious, and neither Dying nor Shattered:** after 1 hour you remove damage equal to what one of your Rally Points removes, or more if you need it to no longer be Down, and you wake up.
+- **Down and Unconscious, and neither Dying nor Shattered:** after 1 hour you wake up, and your damage drops to 1 less than your Health Pool. You choose whether you remove Vigor or Resolve damage.
 - If you take damage while you are both Unconscious and Down, you roll once on the Dying or Shattered Table, even if you already rolled in this encounter, and you stay Unconscious. If you aren't Dying or Shattered, check your Dominant Damage first and become one of them. An NPC doesn't roll: [[NPCs Going Down]] decides again.
 
 An Unconscious creature isn't a threat, so creatures normally don't attack them, even mindless ones (some very cruel creatures might). A creature that keeps fighting while Dying or Shattered is still a threat, and is attacked like anyone else.

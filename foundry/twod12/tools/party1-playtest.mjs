@@ -442,7 +442,7 @@ export const PARTY1_CARDS = [
       { label: "Tier 1", text: "[V] 2 Bl." },
       { label: "Tier 2", text: "[V] 3 + 1d4! Bl." },
       { label: "Tier 3", text: "[V] 5 + 1d6! Bl." },
-      { label: "Critical", text: "[V] 1d8! Bl; Pushed 1." },
+      { label: "Critical", text: "[V] 1d8! Bl; Pushed 2." },
       { label: "Bloodied", text: "On Tier 3, Pushed 1." }
     ],
     foundry: { img: "icons/svg/mountain.svg", folder: "Kineticist (Playtest)",

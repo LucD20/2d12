@@ -591,7 +591,7 @@ Actions with the [[Area]] trait ignore Senses: they target the creatures in thei
 When you use an Action against a creature, ask two questions, in this order:
 
 1. **How do you perceive them?** That is the "Your Actions against them" column: nothing if they are Clear, 1 Bane (Field) if they are Obscured, Doomed if they are Hidden. If they are Unsensed, you can't target them.
-2. **Do they perceive you worse than you perceive them?** Only then do you gain the "Their Actions against you" column, read for how they perceive **you**: 1 Boon (Field) if you are Obscured to them, Favored if you are Hidden or Unsensed to them. **You never gain this against a creature that is Hidden to you.**
+2. **Do they perceive you worse than you perceive them?** Only then do you gain the "Their Actions against you" column, read for how they perceive **you**: 1 Boon (Field) if you are Obscured to them, Favored if you are Hidden or Unsensed to them. **You never gain this against a creature that is Hidden to you, nor against a willing ally:** when you use Tend on an Unconscious ally, it doesn't matter that they can't perceive you.
 
 @@DIAGRAM:senses@@
 
