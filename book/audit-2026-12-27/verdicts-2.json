@@ -1,0 +1,1283 @@
+[
+ {
+  "id": "C1-001",
+  "verdict": "known",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "Checked the backlog: an open item keeps Rime Strike's [Split] trait as it is until the Talent pass, and the trait's rule is held in rules-src/set-aside/split-trait.md. The same gap is already listed.",
+  "evidence": [
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "**Rime Strike's [Split] trait** stays as it is until the Talent pass"
+   }
+  ],
+  "decided": "Lucas, 2026-12-23: the [Split] trait stays as it is until the Talent pass (book/rules-backlog.md, open item)."
+ },
+ {
+  "id": "C1-002",
+  "verdict": "partly",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "Lucas decided how the Special is read (live, against the target's Speed before the spell's limit), and Foundry compares the caster's Speed without the +1 and only while the spell is held; the card says neither. The Tier 3 reading in the claim is weak, the rest stands. Read the data and facts.mjs, not run.",
+  "evidence": [
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "The Special is checked live"
+   },
+   {
+    "file": "foundry/twod12/tools/party1-playtest.mjs",
+    "quote": "while the creature you hold with Borrowed Pace is faster than you"
+   }
+  ],
+  "decided": "Lucas, 2026-12-19 (book/rules-backlog.md, BORROWED PACE): the Special is checked live, +1 Speed (Support) while the target's Speed, before the spell's limit, is higher than the caster's.",
+  "corrected": "The card doesn't say that the comparison leaves out this +1 Speed, nor that the Special lasts only while you hold the spell; the decision of 2026-12-19 settles the rest."
+ },
+ {
+  "id": "C1-003",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 2,
+  "reason": "Chapter 3 says an effect that creates Hazardous Terrain is marked [HT]; this card marks only [OT] and writes its own rule (\"whenever ... uses an Action\"), so the plain reading is 2 Fire after each such Action (8 for four), and Foundry was built that way with Lucas's \"Approve all\". Only the Linked Action question is left.",
+  "evidence": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "The effect that creates it is marked **[HT]** in its text"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/kineticist.md",
+    "quote": "whenever a creature inside it uses an Action that doesn't move them, they take **[V] 2 Fi** after the Action resolves"
+   },
+   {
+    "file": "foundry/foundry-backlog.md",
+    "quote": "Heat Shimmer's 2 Fire after a non-moving Action."
+   }
+  ],
+  "decided": "Lucas: \"Approve all\" on Foundry v0.0.788, built as damage after each non-moving Action (foundry/foundry-backlog.md).",
+  "corrected": "The card doesn't say whether a Linked Action inside another Action counts as an Action of its own for the 2 Fire; the 8-or-2 question is answered by the card's own words."
+ },
+ {
+  "id": "C1-004",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 3,
+  "reason": "Chapter 1 says which Boons count (after the limits and the cancelling), and the Scoundrel's record decided the card's wording as exactly that. The card is right; only looser prose that says \"each Boon on its roll\" is left to align.",
+  "evidence": [
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "at most 4 Boons or 4 Banes count"
+   },
+   {
+    "file": "book/cards/scoundrel-redesign.md",
+    "quote": "only Boons that count"
+   }
+  ],
+  "decided": "Scoundrel redesign, S1: only Boons that count, after the limits and the cancelling (book/cards/scoundrel-redesign.md).",
+  "corrected": "Only wording: wherever the class text says \"for each Boon on its roll\" it should say \"for each Boon that counts\"."
+ },
+ {
+  "id": "C1-005",
+  "verdict": "partly",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "The Guard case is decided and written in Chapter 2 (a Tier 3 whose damage the Guard takes whole triggers nothing), and the Trigger is written about the target, so the several-targets doubt is a lawyer's. What stays open is whether a Tier 3 Trigger comes before or after the ally's damage.",
+  "evidence": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "nothing that waits for what that damage does, a Tier 3 included"
+   },
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "Damage the Guard and reductions take whole triggers nothing that waits for damage"
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "once its Tier against a target is known, for each target"
+   }
+  ],
+  "decided": "book/rules-backlog.md: damage the Guard and reductions take whole triggers nothing that waits for damage or for what it does, a Tier 3 included; Chapter 2 says it.",
+  "corrected": "The moments table places a Tier Trigger when the Tier is known, and the Guard rule makes a Tier 3 wait for the damage: the text should say the Tier 3 Trigger of Take the Opening comes after the ally's damage is applied."
+ },
+ {
+  "id": "C1-006",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "Lucas decided it (\"No, never\"): a Weapon Technique's Basic Attacks never trigger Follow-Through. The card's \"don't count\" doesn't say for what, so the text has to say it.",
+  "evidence": [
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "don't trigger Follow-Through"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/fighter.md",
+    "quote": "Basic Attacks that a Weapon Technique gives you don't count."
+   }
+  ],
+  "decided": "Lucas, 2026-12-24 (book/rules-backlog.md, FOLLOW-THROUGH AND HAMMER THEN BEAK): Basic Attacks that a Weapon Technique gives you don't trigger Follow-Through."
+ },
+ {
+  "id": "C1-007",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 2,
+  "reason": "Read extend.mjs: Foundry extends only durations in rounds, while the card speaks of everything. The records hold only \"once per hex\"; nothing on an EoT effect, so the choice is real. Read, not run.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/witch.md",
+    "quote": "Extend everything that [Witch] Action applied to the target by **1 round**."
+   },
+   {
+    "file": "foundry/twod12/module/extend.mjs",
+    "quote": "=== \"rounds\""
+   }
+  ]
+ },
+ {
+  "id": "C1-010",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 2,
+  "reason": "Searched Chapter 3 and the records: no rule says how two Pushed in one Action combine, and no decision was found.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/fighter.md",
+    "quote": "On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1**"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/fighter.md",
+    "quote": "**Tier 2:** you can Push the target 1. **Tier 3:** you can Push them 2."
+   }
+  ]
+ },
+ {
+  "id": "C1-011",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 1,
+  "reason": "Searched the chapters and the records: nothing settles it; the backlog only says Distances in squares change. Rare in play.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/talents-party1.md",
+    "quote": "a Distance of 4 / 8 / 12 sq. if its own is shorter"
+   }
+  ]
+ },
+ {
+  "id": "C1-013",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "The records decided both lines land on every Tier, as an Effect line does, but the card's text carries no Effect label, so the rule \"whatever the roll\" can't be read from it.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/paladin.md",
+    "quote": "Afterglow: The target sheds Bright light 2 and is Vulnerable 1 (1 round)."
+   },
+   {
+    "file": "book/cards/scoundrel-redesign.md",
+    "quote": "lands on every Tier"
+   }
+  ],
+  "decided": "Scoundrel redesign S12a and the Paladin record's assumption (Afterglow on every Tier): the line lands whatever the roll."
+ },
+ {
+  "id": "C1-014",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 1,
+  "reason": "Read the Cover table and the card: the ladder it steps along includes Total Cover and no record says where it stops. Rare.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/witch.md",
+    "quote": "the target's Cover against your allies' Actions is reduced by 1 level (EoT)"
+   }
+  ]
+ },
+ {
+  "id": "C1-016",
+  "verdict": "known",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "An open backlog item (OBJECTS: RULES TO WRITE) already holds this, with Lucas's decisions (an object that must make a Save gets Tier 1; an Area hits an object in it), and Chapters 2 and 3 mark objects as not written yet.",
+  "evidence": [
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "an object that must make a Save gets Tier 1"
+   }
+  ],
+  "decided": "Lucas, 2026-11-20 (book/rules-backlog.md, OBJECTS: RULES TO WRITE, open)."
+ },
+ {
+  "id": "C1-017",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "The table beside the text gives the count, one spell for each Gate, so a player is not stopped; only the sentence is looser than the table.",
+  "evidence": [
+   {
+    "file": "book/rules-src/20-kineticist.md",
+    "quote": "one spell for each Gate"
+   }
+  ],
+  "corrected": "Only wording: the sentence should repeat the table's \"one spell for each Gate\"."
+ },
+ {
+  "id": "C1-018",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "True by the letter (no rule passes the weapon's Projectile property to the Action), but no table would rule the other way: the Action is made with the weapon. A few words close it.",
+  "evidence": [
+   {
+    "file": "book/rules-src/13-archer.md",
+    "quote": "Your [Projectile, Ranged] [[Basic Attack]] gains, above its Attack line"
+   }
+  ],
+  "corrected": "Only wording: say that the Action takes the Projectile trait from the weapon it is made with."
+ },
+ {
+  "id": "C1-019",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "Chapter 2's stack answers it: every start-of-encounter ability resolves, in the stack's order, before the first turn. The claim admits it; only an example would help.",
+  "evidence": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "Then they resolve one at a time, in the stack's order, and the first turn begins."
+   }
+  ],
+  "corrected": "No gap in the rule; at most the card could point to the stack."
+ },
+ {
+  "id": "C1-020",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "The Reaction is a [Melee, Weapon] Action, so the weapon question answers itself, and a shot next to an enemy is already Doomed by Ranged Combat While Engaged. Only a lawyer's reading is left.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/talents-party1.md",
+    "quote": "Effect: Make a Basic Attack against the target."
+   }
+  ],
+  "corrected": "Only wording, if anything."
+ },
+ {
+  "id": "C1-022",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "The 0 AP Version has no Tier lines, so its Save changes nothing; the doubt about the Area is small.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/kineticist.md",
+    "quote": "Target: All creatures in the Area (allies included)"
+   }
+  ],
+  "corrected": "The 0 AP Version asks for a Save that has no result to give: drop the line or say what it is for."
+ },
+ {
+  "id": "C1-025",
+  "verdict": "holds",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "Checked the cards and rules-src: the Area is written \"N Line\" here and \"Line N\" elsewhere, and \"LoE\" is used on this card alone and defined nowhere.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/kineticist.md",
+    "quote": "Area: 4 Line"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "written with a value like **Line 10**"
+   }
+  ]
+ },
+ {
+  "id": "C1-026",
+  "verdict": "holds",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "Checked the class page and the card file: one still names Battering Charge where the other has Through the Press, the card that replaced it.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/fighter.md",
+    "quote": "Battering Charge, Brutish Grip, Press the Advantage, or Second Wind"
+   },
+   {
+    "file": "book/rules-src/19-weaponmaster.md",
+    "quote": "@@CARD:Through the Press@@"
+   }
+  ]
+ },
+ {
+  "id": "C2-001",
+  "verdict": "partly",
+  "weight": "decision",
+  "importance": 2,
+  "reason": "The Favored half is answered: Chapter 2 treats a roll against a set DC as not a roll against a creature's Defense. What is open is whether rules for Actions \"against\" a creature (Vulnerable, Unsensed) reach an Action that targets an ally and rolls against DC 13.",
+  "evidence": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "An Action that rolls against a willing creature is **Favored**"
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "some Actions roll against a set DC instead"
+   },
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "Actions against you gain a number of Boons equal to that value."
+   }
+  ],
+  "corrected": "Not said: whether an Action that targets a creature but rolls against a set DC is an Action \"against\" them for Vulnerable and the Senses."
+ },
+ {
+  "id": "C2-002",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "Chapter 2 and the Glossary define the triggering creature only by an Action; the end of a turn is no Action, and the decision of 2026-12-23 (no triggering creature for a Lingering or a hazard) doesn't cover it. The plain answer (the creature whose turn ends) only needs writing.",
+  "evidence": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "- **Backhand** (Reaction; Turn, 1R; the triggering creature)."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Trigger: an enemy ends their turn adjacent to the ogre."
+   }
+  ]
+ },
+ {
+  "id": "C2-003",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "No text says where the movement stops, but Chapter 3's general rule gives the plain answer (the last legal square), so it is a fix, not a choice.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "on a Tier 1 you stop in the last square before that creature, your movement ends and the chain stops"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "**No movement ends in another creature's square:** an Advance, an Evade, a Forced Movement or a Reposition."
+   }
+  ]
+ },
+ {
+  "id": "C2-004",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "Chapter 1's reading of a card already says a Save line means each target rolls that Save; only the Glossary's shorter wording is loose.",
+  "evidence": [
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "each target rolls that [[Saves|Save]])"
+   }
+  ],
+  "corrected": "Only the Glossary's wording."
+ },
+ {
+  "id": "C2-005",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 3,
+  "reason": "Chapter 4 says a creature wakes you with Interact, and the Interact card's Target line names only you or an object. Two places disagree on a common act.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "wake an Unconscious creature within Reach"
+   },
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "Unless you are Down, a creature can wake you with the Interact Action."
+   }
+  ]
+ },
+ {
+  "id": "C2-006",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "Read the card, Chapter 2 and Grabbed: the Special names \"a new Grab\", which Chapter 2 says a creature's own grabbing card is not, and Grabbed takes the holding hand out of use. The intent (one held creature, a new grip frees the first) is plain; the words don't carry it.",
+  "evidence": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "The ogre holds one creature at a time: a new Grab lets the first go."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "a creature's own card that grabs isn't a Grab."
+   },
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "The holder can't use the hand or limb that holds you for anything else."
+   }
+  ]
+ },
+ {
+  "id": "C2-007",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 3,
+  "reason": "Lucas decided NPCs have hands and take the off hand's Banes as a PC does, but no stat block names a main hand, so the text can't be applied as it stands.",
+  "evidence": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "A war axe in one hand (a Handaxe), the other free, javelins on their back (Spears; the orc doesn't run out in a fight)."
+   },
+   {
+    "file": "book/bestiary-design.md",
+    "quote": "NPCs should still have hands options"
+   }
+  ],
+  "decided": "Lucas, 2026-12-24 (book/bestiary-design.md, An NPC's hands): \"NPCs should still have hands options, so I know which thing is on which hand and we can apply the 1 hand banes\"."
+ },
+ {
+  "id": "C2-008",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "Read cards.py and the card file: the shared Special is printed after the last Version, and Chapter 1 gives a shared line to every part only when it is written above them.",
+  "evidence": [
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "Lines written above the parts belong to all of them."
+   },
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "Lines written above the parts belong to all of them"
+   }
+  ]
+ },
+ {
+  "id": "C2-011",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 3,
+  "reason": "Searched the chapters and the records: nothing answers it and no decision was found.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "your own cover against other creatures' Actions is reduced by 1 level (Total → High → Medium → Low → none)."
+   }
+  ]
+ },
+ {
+  "id": "C2-012",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "The card's roll is its way through enemies' spaces, and Chapter 3 already lets anyone pass an ally or an Unconscious creature with no roll, so a table would not roll for them. \"Each creature\" should read \"each enemy\".",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "then roll it against that Attribute's DC of each creature whose space your path crosses, one at a time, in the order you reach them"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "**An ally's space** (any willing creature's) is [[Difficult Terrain]]: you can pass through it"
+   }
+  ],
+  "corrected": "Only wording: \"each creature whose space your path crosses\" should name the enemies whose space only the Tumble lets you cross."
+ },
+ {
+  "id": "C2-014",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "Read both cards: one has the Subtle trait and the other has no traits at all, so the two that should work alike are written differently.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/folk.md",
+    "quote": "Effect: You [[Assess]] one creature. On a Tier 2 or 3, your next Action this turn that rolls against that creature"
+   }
+  ]
+ },
+ {
+  "id": "C2-016",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 1,
+  "reason": "The rule's limit by reach was Lucas's (2026-11-20), but what the claim asks is not decided anywhere. Rare.",
+  "evidence": [
+   {
+    "file": "book/rules-src/15-gear.md",
+    "quote": "You can use the [[Relocate]] Basic Action while wielding a weapon with the **Relocate** property without needing a free hand (using the weapon's melee Range if it is greater than your Reach)."
+   }
+  ]
+ },
+ {
+  "id": "C2-021",
+  "verdict": "holds",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "Read the card: the sentence makes the SR 2 squares away. Wording only.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "The target's SR is at most 1 higher than yours and is at least 2 squares away."
+   }
+  ]
+ },
+ {
+  "id": "C2-023",
+  "verdict": "holds",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "Lucas asked for the words \"minimum 2\" on Tumble; with the card's Speed 4 Requirement they do nothing. True and small.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "Requirement: Your Speed is at least 4."
+   }
+  ],
+  "decided": "Lucas (book/rules-backlog.md): \"Tumble: 1 AP write 'minimum 2', otherwise advance 1 does nothing.\""
+ },
+ {
+  "id": "F1-001",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "Ran it: combat.mjs setupTurns with the values performSwap writes gives C, B, A in the first case (the turn goes to B's index, so C is passed over that round) and puts A in C's place in the second; with no tie the swap is clean. The backlog's open swap item is about empty places, not this.",
+  "evidence": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "An ally takes the turn now, at your old place, with the AP they have"
+   },
+   {
+    "file": "foundry/twod12/module/combat.mjs",
+    "quote": "{ _id: A.id, initiative: aNew, [`flags.${F}.frozen`]: true }, { _id: B.id, initiative: ia }"
+   },
+   {
+    "file": "foundry/twod12/module/combat.mjs",
+    "quote": "(tieAttr(b) - tieAttr(a)) || (sideOf(b) - sideOf(a)));"
+   }
+  ]
+ },
+ {
+  "id": "F1-002",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "Read actions.mjs (two places): the Critical row is given only when every Tier 3 target is a Critical; no comment names a decision and the backlog doesn't list it. Chapter 1 decides the Critical for each creature. Not run.",
+  "evidence": [
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "- The **Tier**, Doubles and Critical are decided separately for each creature."
+   },
+   {
+    "file": "foundry/twod12/module/actions.mjs",
+    "quote": "r.tier === 3 && f.results.filter(x => x.tier === 3).every(x => x.crit)"
+   }
+  ]
+ },
+ {
+  "id": "F1-003",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "Ran it: the lines of damage.mjs with the text value that minionTicksOf writes see 3 ticks before and after, moment.mjs becameSet returns nothing, and roundrules.mjs minionState says Bloodied for the same Minion. Not in the backlog.",
+  "evidence": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "**With 1 tick left, a Minion counts as Bloodied or Strained, by the damage that left them there:**"
+   },
+   {
+    "file": "foundry/twod12/module/damage.mjs",
+    "quote": "const last = Array.isArray(tickBy) && tickBy.length ? tickBy[tickBy.length - 1] : null;"
+   },
+   {
+    "file": "foundry/twod12/module/data.mjs",
+    "quote": "tickBy: str(\"\")"
+   }
+  ]
+ },
+ {
+  "id": "F1-004",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 3,
+  "reason": "Ran it: effects.mjs durationStep, for a PC and an orc tied at 12, returns nothing at the end of the PC's next turn and \"end\" after the orc's. The book shares a place only inside a Minion squad; the shared slot for a tie was built with the squads (v0.0.433), with no decision of Lucas's on ties.",
+  "evidence": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "Each place in the turn order, empty or not, is an **initiative slot**."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "an effect you apply for 1 round on your turn lasts until the end of your next turn"
+   },
+   {
+    "file": "foundry/twod12/module/effects.mjs",
+    "quote": "Number(ended.initiative) === Number(oslot) && ended.lastOfSlot !== false"
+   }
+  ]
+ },
+ {
+  "id": "F1-005",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 1,
+  "reason": "Read combat.mjs regainAtTurnEnd: every Slowed that cost its AP is deleted, with no look at its duration (only the Down rider is left out). No card gives a Slowed with a duration today, so it waits for one. Not run.",
+  "evidence": [
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "**A card's Slowed with no other duration ends once it has cost you those AP:**"
+   },
+   {
+    "file": "foundry/twod12/module/combat.mjs",
+    "quote": "x.rule.how === \"regainsLess\" && x.rule.endsAtTurnEnd && x.effect.getFlag?.(F, \"rider\") !== \"down\""
+   }
+  ]
+ },
+ {
+  "id": "F1-006",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 3,
+  "reason": "Ran pushCollisionResult on both cases: 3 damage each where the book gives 1, and 6 where it gives 2. Test t305 expects the full value for a wall, but neither backlog holds a decision for it and the book counts only to the chosen destination.",
+  "evidence": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "the squares between where they stopped and the destination the origin chose."
+   },
+   {
+    "file": "foundry/twod12/module/forcedmove.mjs",
+    "quote": "if (!repo && r0?.block && r0.block.type !== \"loe\" && path.length - 1 < N) return analyzePath(path, N, opts);"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "or choose their own square as the destination: then Collision applies, with the origin as the creature in the way, and both take damage for the unused squares."
+   }
+  ]
+ },
+ {
+  "id": "F1-007",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 3,
+  "reason": "Read areafx.mjs afterMove: Entering compares the areas before and after the movement, and the path is read only for the Movement pattern. Not run, and not tried in Foundry (a drag that Foundry splits into steps would count).",
+  "evidence": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "- **Entering:** \"When a creature enters this area.\""
+   },
+   {
+    "file": "foundry/twod12/module/areafx.mjs",
+    "quote": "for (const k of entered(before, now)) await htHit(list.find(a => a.key === k), tokenDoc, \"entering\");"
+   }
+  ]
+ },
+ {
+  "id": "F1-008",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 1,
+  "reason": "Read forcedmove.mjs and areafx.mjs hazardIn: it is given the squares alone, so a square of the area the creature already stands in is refused too. Not run.",
+  "evidence": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "**A creature already inside an [HT] area can be moved from square to square within it:**"
+   },
+   {
+    "file": "foundry/twod12/module/forcedmove.mjs",
+    "quote": "if (repo && hazardIn(foot(sh))) return \"a Reposition can't move a creature into Hazardous Terrain\";"
+   }
+  ]
+ },
+ {
+  "id": "F1-009",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "Read down.mjs downCheck and roll.mjs rollCheck: the Check is rolled with the Attribute alone and gathers no Boon or Bane. Chapter 4 exempts these Checks only from Doomed. Not run.",
+  "evidence": [
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "The only exceptions are the Checks you roll each turn while Dying (Body) or Shattered (Mind); those are not Doomed."
+   },
+   {
+    "file": "foundry/twod12/module/down.mjs",
+    "quote": "rollCheck({ actor, label: title, mod, dc: 13, chips:"
+   }
+  ]
+ },
+ {
+  "id": "F1-010",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "Read flanking.mjs threatProfile: any damaging [Melee] Action without the Weapon trait threatens at its own Distance, for a PC or an NPC; the books ask for a Melee weapon (Chapter 3) or a melee Basic attack (Chapter 14). Not run by me.",
+  "evidence": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "one with no melee Basic attack threatens no one."
+   },
+   {
+    "file": "foundry/twod12/module/flanking.mjs",
+    "quote": "if (!s?.traits?.has?.(\"melee\") || s.traits.has(\"weapon\") || !dealsDamage(s)) continue;"
+   }
+  ]
+ },
+ {
+  "id": "F1-011",
+  "verdict": "holds",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "Read content.mjs: both conditions' texts name the Dying and Shattered Tables where the book names one each, and the Boss Punch Effect's text says 1 Boon on Tier 2 where the card gives 2. Text only.",
+  "evidence": [
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "your Attribute Actions with them and your rolls on the Shattered Table."
+   },
+   {
+    "file": "foundry/twod12/tools/content.mjs",
+    "quote": "your Mind DC and Appeal DC, your Attribute Actions with them and your rolls on the Dying and Shattered Tables."
+   },
+   {
+    "file": "foundry/twod12/tools/content.mjs",
+    "quote": "gains Boons equal to this effect's value (1 on Tier 1/2, 2 on Tier 3)."
+   }
+  ]
+ },
+ {
+  "id": "F1-012",
+  "verdict": "holds",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "Read config.mjs: the Ranged trait's help still asks for a Ranged weapon; Chapter 7 asks it only of a [Ranged, Weapon] Action and accepts a thrown weapon. Text only.",
+  "evidence": [
+   {
+    "file": "book/rules-src/07-traits.md",
+    "quote": "A [Ranged, Weapon] Action needs a ranged weapon, or a weapon with the Thrown property used thrown."
+   },
+   {
+    "file": "foundry/twod12/module/config.mjs",
+    "quote": "ranged: \"Requires a Ranged weapon. The weapon defines the Distance.\""
+   }
+  ]
+ },
+ {
+  "id": "F2-001",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "Read content.mjs and mapfacts.mjs: the rule gives 1 Bane (Field) to every roll of a creature that flanks the wearer, with no test for [Melee]; the book only takes away the flanking Boon, which only [Melee] Actions have. Not run.",
+  "evidence": [
+   {
+    "file": "book/rules-src/15-gear.md",
+    "quote": "creatures [[Flanking|flanking]] you gain no Field Boon from it."
+   },
+   {
+    "file": "foundry/twod12/tools/content.mjs",
+    "quote": "[{ ruleType: \"rolls\", whoseRolls: \"againstThem\", boonsAndBanes: { banes: 1, named: \"field\" }, when: [\"user:flanks\"] }]);"
+   }
+  ]
+ },
+ {
+  "id": "F2-002",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "Read content.mjs and effects.mjs: the Effect is on the target with an EoT duration, and an EoT ends at the end of its bearer's own turn (durationStep), so it outlasts the feinter's turn. Its own hover text says the book's rule. Not run.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "Until the end of your turn, the target can't use a Reaction for which you are the triggering creature."
+   },
+   {
+    "file": "foundry/twod12/tools/content.mjs",
+    "quote": "{ negative: true, ends: { duration: { until: \"endOfTurn\" } }, hoverText: \"No Reactions against the creature that feinted you, until the end of that creature's turn.\" }"
+   }
+  ]
+ },
+ {
+  "id": "F2-003",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "Read the trigger data and the Lingering's damage call (conditions.mjs: it passes the cause's traits and marks itself indirect): without `source:direct` a Lingering from a [Strike] meets this trigger. Chapter 2 says such damage is not the Action damaging. Not run.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/kineticist.md",
+    "quote": "**Interrupt:** A [Strike] Action would damage you."
+   },
+   {
+    "file": "foundry/twod12/tools/party1-playtest.mjs",
+    "quote": "trigger: { moment: \"damage\", when: [\"source:trait:strike\", \"target:is:self\", \"self:effect:living-stone-earth-gate\"] }"
+   }
+  ]
+ },
+ {
+  "id": "F2-004",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "Read the card's trigger in bestiary.json: target:is:self, Vigor damage and Bloodied, with no `source:direct`, though the Reaction targets the triggering creature and Chapter 2 gives a Lingering none. Not run.",
+  "evidence": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Trigger: the target deals Vigor damage to the orc"
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "When no creature's Action did (an ally goes Down from their Lingering or from a hazard), there is none, and a Reaction that targets the triggering creature can't be used."
+   }
+  ],
+  "sameAs": "F2-003"
+ },
+ {
+  "id": "F2-005",
+  "verdict": "partly",
+  "weight": "decision",
+  "importance": 3,
+  "reason": "The data is as the claim says (any movement of an enemy, no test for a [Move] Action), and Lucas's wording was \"during a Move Action\". But Chapter 3 says an Advance taken in place of an Evade moves \"through Reactions\", so the book itself treats an Advance inside another Action as answerable: which text is right comes first. Read, not run.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/talents-party1.md",
+    "quote": "would leave a square during a [Move] Action"
+   },
+   {
+    "file": "foundry/twod12/tools/party1-playtest.mjs",
+    "quote": "trigger: { moment: \"movement\", when: [\"user:enemy\"], also: [{ moment: \"actionUse\", when: [\"user:enemy\", \"action:name:stand\"] }] }"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "it lets a creature move willingly through Reactions"
+   }
+  ],
+  "decided": "Lucas, 2026-11-10 (book/rules-backlog.md): Opportunity Attack is against an adjacent enemy that would leave a square during a Move Action or uses Stand.",
+  "corrected": "The card says \"during a [Move] Action\"; Chapter 3 implies an Advance given by any Action can be reacted to; Foundry follows the second. The book has to choose before Foundry is called wrong."
+ },
+ {
+  "id": "F2-006",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 1,
+  "reason": "Read content.mjs: the Effect covers all of the bearer's movement, where the card names their Advances. The cases (a Crawl, an Evade into Difficult Terrain in that one turn) are narrow. Not run.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/folk.md",
+    "quote": "your Advances don't trigger enemies' [[Reactions]] and ignore [[Difficult Terrain]]."
+   },
+   {
+    "file": "foundry/twod12/tools/content.mjs",
+    "quote": "your movement doesn't trigger enemies' Reactions and ignores Difficult Terrain (Light Step)."
+   },
+   {
+    "file": "foundry/twod12/tools/content.mjs",
+    "quote": "[{ ruleType: \"limits\", ignoresDifficultTerrain: true, movementTriggersNoReactions: true }]"
+   }
+  ]
+ },
+ {
+  "id": "F2-007",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 1,
+  "reason": "Read the data: `rangeBanes: \"one\"` removes one range Bane at any distance. The card names the far range only and Lucas approved that line, so the plain answer is the card's and this is a fix, not a choice. Not run.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/talents-pt.md",
+    "quote": "take no Bane for the far range (Chapter 3, Weapon Range)"
+   },
+   {
+    "file": "foundry/twod12/tools/content.mjs",
+    "quote": "ignores: { rangeBanes: \"one\" }"
+   }
+  ],
+  "decided": "Lucas, 2026-11-20 (book/cards/talents-playtest.md, the feel check, B \"Ok\"): Take Aim also lifts the far range's Bane."
+ },
+ {
+  "id": "F2-008",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 1,
+  "reason": "The record decided \"one Light Melee weapon\"; the book added \"or shield\" without saying if Light Melee describes it. Foundry asks for both properties. A word in the book closes it.",
+  "evidence": [
+   {
+    "file": "book/rules-src/16-scoundrel.md",
+    "quote": "Start with **Mastery 5** in one Light Melee weapon or shield of your choice"
+   },
+   {
+    "file": "book/cards/stage0/scoundrel.json",
+    "quote": "\"masteryAlso\": \"melee\""
+   }
+  ],
+  "decided": "Lucas, 2026-12-04 (book/cards/scoundrel-redesign.md, S2): Starting Mastery 5 with one Light Melee weapon."
+ },
+ {
+  "id": "F2-009",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "True for Living Stone (the card writes plain bonuses, the data marks them as increases, outside the 4). Not for the Field Harness: an armor's passive is an Item bonus, which Chapter 2 already leaves out of the 4; what its data misses is the Item name and its limit of +2. Read, not run.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/kineticist.md",
+    "quote": "**+1 Armor Defense** and **+1 Steadiness**"
+   },
+   {
+    "file": "foundry/twod12/tools/party1-playtest.mjs",
+    "quote": "defense: \"armor\", amount: 1, countsAs: \"increase\""
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "A bonus an item gives (a shield, a ring, an armor's passive) is named **Item**"
+   }
+  ],
+  "corrected": "Living Stone's +1 Armor Defense and +1 Steadiness are marked as increases where the card writes bonuses; the Field Harness's +1 should be an Item bonus (outside the 4, within the Item limit of +2), not an increase."
+ },
+ {
+  "id": "R3-001",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 3,
+  "reason": "Read the tick rules and Linked Actions: a Linked Action is part of the original Action and the tick rule counts once an Action by \"its Tier\", so two rolls in one Action have no answer. No decision found in the records.",
+  "evidence": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "**An Action that damages a Minion removes ticks equal to its Tier against that Minion**"
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "**once an Action, whatever the Action does.**"
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "It is part of the original Action, so it **costs no AP**."
+   }
+  ]
+ },
+ {
+  "id": "R3-002",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 1,
+  "reason": "Both sides are Lucas's: the rule (2026-12-01, Areas for Encounter or 3 AP Actions) and the two 2 AP Area spells he approved on 2026-12-20. The chapter states the first as a rule and prints the second. A matter for building creatures, not for a fight.",
+  "evidence": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "**An NPC's [Area] Action is rare:** an Encounter Action, or one that costs 3 AP. A Round Action of 2 AP hits one creature, or up to two."
+   },
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "area of effect cards should be more for encounter frequency or 3ap cards"
+   }
+  ],
+  "decided": "Lucas, 2026-12-01: an NPC's Area Action is rare; Lucas, 2026-12-20: the Ash Priest \"It's good as written\" (both in book/rules-backlog.md)."
+ },
+ {
+  "id": "R3-003",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 2,
+  "reason": "By the tick rules a split that leaves any damage removes the same ticks, and the record says the Reaction was meant to protect the Acolytes, who are Minions. The rule and the intent part ways; no decision on it.",
+  "evidence": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Interrupt: an enemy's [Strike] Action would damage an Ashbound ally within 2 squares of the templar. Effect: the templar takes half of that damage (rounded up), and the ally takes the rest."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "A Tier that deals the Minion no damage removes none"
+   },
+   {
+    "file": "book/bestiary-design.md",
+    "quote": "The Elite's Health protects the Acolytes and the Priest"
+   }
+  ]
+ },
+ {
+  "id": "R3-004",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "Chapter 14 says an NPC's Defenses are their stat block's, and the armor record calls the no-armor rule a PC rule; a GM uses the printed number. Chapter 2's sentence could say \"you\" is a PC here.",
+  "evidence": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "and none of its numbers (the NPC's Defenses, Speed and Resistances are their stat block's). An NPC with no armor wears no material."
+   },
+   {
+    "file": "book/cards/armor-redesign.md",
+    "quote": "A PC rule: creatures' cards write their Armor Defense."
+   }
+  ],
+  "decided": "Armor redesign, A1 (Lucas, 2026-12-14: \"Yes\"): the −2 with no armor is a PC rule; creatures' cards write their Armor Defense.",
+  "corrected": "Only wording: Chapter 2 can say that a printed Armor Defense is used as written."
+ },
+ {
+  "id": "R3-005",
+  "verdict": "refuted",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "This is a CV price, which the brief leaves to the playtests, and Lucas decided the goblin stays at 30 with Knife in the Back as written, to be watched. The missing Minion reference is guidance for building, not a rule a fight needs.",
+  "evidence": [
+   {
+    "file": "book/bestiary-design.md",
+    "quote": "It stays at 30 with Knife in the Back as written"
+   }
+  ],
+  "decided": "Lucas, 2026-12-01 (book/bestiary-design.md, The Goblin Sneak's CV): \"Third, but keep watch on future playtests\"."
+ },
+ {
+  "id": "R3-006",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 2,
+  "reason": "Read Squads and Swapping Initiative: a squad is one place for two creatures and the swap is written for one creature's place. No record answers it. It is the GM's side only.",
+  "evidence": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "**Minions act in squads of up to 2.** A squad takes one place in its side's turn order"
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "you can spend **1 AP** to swap places in the turn order with an ally who hasn't had a turn this round, or with one of your group's empty places later in the round."
+   }
+  ]
+ },
+ {
+  "id": "R3-007",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "Lucas decided a number of targets is a maximum, and Cleaving Arc is named there; the Requirement speaks of the second target, so it asks nothing when there is none. A table would not refuse the Action; \"a second target must be adjacent to the first\" would be cleaner.",
+  "evidence": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "\"Two creatures\" is one or two. When an Action needs all of them, its Target says so"
+   },
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "**A number of targets is a maximum**"
+   }
+  ],
+  "decided": "Lucas (book/rules-backlog.md): a number of targets is a maximum; \"Two creatures\" is one or two (Cleaving Arc is among the cards).",
+  "corrected": "Only wording: \"Requirement: a second target must be adjacent to the first.\""
+ },
+ {
+  "id": "R3-008",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "Lucas decided a Tumble still passes the wearer; the armor's passive says no enemy can move through, with no exception, so the text contradicts his decision.",
+  "evidence": [
+   {
+    "file": "book/rules-src/15-gear.md",
+    "quote": "- **Passive:** no enemy can move through your space, even while you're [[Bloodied]]."
+   },
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "(a Tumble still passes, as it passes any enemy)"
+   }
+  ],
+  "decided": "Lucas, \"C\" (book/rules-backlog.md, armor wording): the Tumble and creature-feature parts are gone; a Tumble still passes, as it passes any enemy."
+ },
+ {
+  "id": "R3-009",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "The Thrown property itself says a thrown weapon's Action is a [Ranged] Action, and Chapter 7's Ranged entry and Chapter 3 agree. Two short sentences leave the thrown case out; nobody would forbid a thrown Dirk.",
+  "evidence": [
+   {
+    "file": "book/rules-src/15-gear.md",
+    "quote": "thrown, it is a [Ranged] Action"
+   },
+   {
+    "file": "book/rules-src/07-traits.md",
+    "quote": "A [Ranged, Weapon] Action needs a ranged weapon, or a weapon with the Thrown property used thrown."
+   }
+  ],
+  "corrected": "Only wording: the two short sentences should add \"or a Thrown weapon used thrown\"."
+ },
+ {
+  "id": "R3-010",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "Lucas decided the two Basic Attacks go against any target; the Effect was changed and the Target line still says one creature.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/gear.md",
+    "quote": "Target: One creature\nEffect: Make two [[Basic Attack|Basic Attacks]] with the Nadziak, each against any creature."
+   }
+  ],
+  "decided": "Lucas, 2026-12-19 (book/rules-backlog.md, HAMMER THEN BEAK'S TWO ATTACKS): \"Tab only, any target\"."
+ },
+ {
+  "id": "R3-011",
+  "verdict": "refuted",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "Lucas had the default Critical row taken out of the chapter on purpose: each card writes the row it has, and there is none by default. Whether a rating scales it is a damage number.",
+  "evidence": [
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "Remove the default critical again."
+   },
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "**No default Critical row:**"
+   }
+  ],
+  "decided": "Lucas, 2026-11-26 (book/rules-backlog.md, his review of the Bestiary's wording): \"Remove the default critical again.\""
+ },
+ {
+  "id": "R3-012",
+  "verdict": "refuted",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "The sentence is a reference number (\"about\") for sizing a creature's damage, which the brief leaves to the playtests, and it stops no fight. The record already notes that the decision said no more than \"about twice\".",
+  "evidence": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "For reference, one that hits several creatures deals about twice a Standard's 2 AP Round Action."
+   },
+   {
+    "file": "book/bestiary-design.md",
+    "quote": "an Elite's Encounter Action that hits several creatures about twice a Standard's 2 AP Round Action"
+   }
+  ]
+ },
+ {
+  "id": "R3-013",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 1,
+  "reason": "Lucas chose \"Vs instinct\" for Sweep the Legs, so an NPC Action can attack an Attribute DC; the list of Defenses names two, and the stat block writes \"Instinct\" where the card writes \"Instinct DC\".",
+  "evidence": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "1. **The Defense it attacks:** Armor Defense or Ward Defense."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Requirement: each target's SR is at most 1 higher than the guard's; Arms vs. Instinct)."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/bestiary.md",
+    "quote": "Attack: Arms vs. Instinct DC"
+   }
+  ],
+  "decided": "Lucas, 2026-12-21 (book/rules-backlog.md, the Pyre Guard): \"so it can be a reach 2 trip with the lance. Vs instinct\"."
+ },
+ {
+  "id": "R3-014",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "True that the Wolf's block has neither line, but the same section gives the fallback (with no skill, a plain Mind or Instinct Check against DC 13), so an Assess of the wolf is not stopped.",
+  "evidence": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Every stat block has two more lines, for the players' side of the table:"
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "With no skill, Assess is a plain Mind or Instinct Check against DC 13"
+   }
+  ],
+  "corrected": "The Wolf's block and the seven steps leave out the Common knowledge and Assess lines; the Assess rule's fallback covers the roll."
+ },
+ {
+  "id": "R3-015",
+  "verdict": "holds",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "Checked: 24 × 0.8 is 19.2, Chapter 1 rounds up and the example writes 19. One point of Health on a creature being built.",
+  "evidence": [
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "Round up by default. When a rule divides or multiplies a number and the result isn't a whole number, round it up, unless the rule says otherwise."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "**Health Low**, 24 × 0.8 = **19**."
+   }
+  ]
+ },
+ {
+  "id": "R3-016",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "The text says \"as a guide\" and \"usually\", and Attributes are chosen freely, so nothing is broken; the example departs from the guide without a word.",
+  "evidence": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "**As a guide, a level 1 creature's four Attributes add up to +3 or +4**"
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Instinct +2, Body +1, Appeal 0, Mind −1; Medium, Reach 1, Steadiness 0."
+   }
+  ],
+  "decided": "book/bestiary-design.md: Attributes are free, with a range, plus a guide.",
+  "corrected": "Only wording: the example could say why the wolf adds up to +2."
+ },
+ {
+  "id": "R3-017",
+  "verdict": "refuted",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "The chapter's own example answers it: the wolf's Feature is free and the Reaction's place is left empty. Hit and Run is a choice (\"they can\"), not a Feature that goes off by itself, which the record keeps for effects with no will behind them. It is also a CV price.",
+  "evidence": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "They get no Reaction: I leave the free slot empty."
+   },
+   {
+    "file": "book/bestiary-design.md",
+    "quote": "A Feature that goes off by itself is kept for a death with no will behind it"
+   }
+  ]
+ },
+ {
+  "id": "R3-018",
+  "verdict": "refuted",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "The table is a price list for a creature's CV, which the brief leaves to the playtests; a missing price stops no fight.",
+  "evidence": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "**A condition rider** is priced as damage: its worth below, times the chance it lands"
+   }
+  ]
+ },
+ {
+  "id": "R3-019",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "Chapter 7 says every spell has Handle and Incanted whether or not its card writes them, so the rule answers the GM. The three cards could write both or neither.",
+  "evidence": [
+   {
+    "file": "book/rules-src/07-traits.md",
+    "quote": "and has the [[Handle]] and [[Incanted]] traits** unless [[Subtle]] removes them, whether or not its card writes them."
+   }
+  ],
+  "corrected": "Only wording: the three spells write one of the two traits; the rule already gives them both."
+ },
+ {
+  "id": "R3-020",
+  "verdict": "holds",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "Checked the chapter's eight Reactions: Kindling is the only one whose second sentence has no Effect label.",
+  "evidence": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Trigger: the acolyte goes Down. The square they occupied becomes Hazardous Terrain for 2 rounds [HT: Entering]: [V] 2 Fi."
+   }
+  ]
+ }
+]
