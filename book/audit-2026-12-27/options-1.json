@@ -1,0 +1,1724 @@
+[
+ {
+  "id": "R2-016",
+  "with": [
+   "C2-001"
+  ],
+  "weight": "decision",
+  "importance": 3,
+  "title": "What an Action \"against\" a creature is",
+  "question": "Provoked and Vulnerable change Actions \"against\" a creature. When is an Action against a creature, if you use it to help an ally or yourself?",
+  "example": "An orc made Krysta Provoked 2. Drak lies Down next to her and she uses Tend on him (DC 13). Her total is 14 before any Banes. With no Banes it is a Tier 2 and Drak can use 2 Rally Points. With 2 Banes it is a 12, a Tier 1, and he can use 1.",
+  "options": [
+   {
+    "label": "When it rolls against their Defense, or they Save",
+    "effect": "Tend has a set DC, so it is against no one: no Banes, 2 Rally Points. The same goes for Rouse, Break Free, Reload and anything on yourself. Relocate on a willing ally rolls against their DC, so it is against them: it is Favored, takes the 2 Banes, and gains Boons if the ally is Vulnerable. The roll line of the card always answers.",
+    "edits": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "old": "an Attribute DC of the target (\"vs. Body DC\") or a specific DC.",
+      "new": "an Attribute DC of the target (\"vs. Body DC\") or a specific DC.\n\n**Against a creature.** An Action is **against** a creature when it rolls against one of their Defenses, or when they roll a Save against it. Any other Action, such as one with a set DC or one on yourself, is against no one: [[Provoked]] and [[Vulnerable]] don't change it."
+     },
+     {
+      "file": "book/rules-src/09-glossary.md",
+      "old": "| [[Rules Language\\|**Ally**]] |",
+      "new": "| [[Versus\\|**Against**]] | An Action is against a creature when it rolls against one of their Defenses, or when they roll a Save against it. |\n| [[Rules Language\\|**Ally**]] |"
+     }
+    ]
+   },
+   {
+    "label": "When it targets anyone but you or a willing ally",
+    "effect": "No help ever takes the Banes: Tend gives 2 Rally Points, and Relocate on a willing ally takes no Banes and gains no Boons from Vulnerable (it is still Favored). You look at who the target is, not at the roll line.",
+    "edits": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "old": "an Attribute DC of the target (\"vs. Body DC\") or a specific DC.",
+      "new": "an Attribute DC of the target (\"vs. Body DC\") or a specific DC.\n\n**Against a creature.** An Action is **against** every creature it targets, except you and a willing ally: [[Provoked]] and [[Vulnerable]] don't change an Action that helps."
+     },
+     {
+      "file": "book/rules-src/09-glossary.md",
+      "old": "| [[Rules Language\\|**Ally**]] |",
+      "new": "| [[Versus\\|**Against**]] | An Action is against every creature it targets, except you and a willing ally. |\n| [[Rules Language\\|**Ally**]] |"
+     },
+     {
+      "file": "book/rules-src/02-turns.md",
+      "old": "An Action that rolls against a willing creature is **Favored**",
+      "new": "An Action that rolls against a willing creature's [[Defenses|Defense]] is **Favored**"
+     },
+     {
+      "file": "book/rules-src/09-glossary.md",
+      "old": "An Action that rolls against a willing creature is Favored",
+      "new": "An Action that rolls against a willing creature's Defense is Favored"
+     }
+    ]
+   },
+   {
+    "label": "When it targets any creature but you",
+    "effect": "Provoked makes helping harder too: Tend takes the 2 Banes, so 1 Rally Point. A Vulnerable ally is easier to Tend or to Relocate, and an ally who is Hidden to you in Darkness makes your Tend Doomed.",
+    "edits": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "old": "an Attribute DC of the target (\"vs. Body DC\") or a specific DC.",
+      "new": "an Attribute DC of the target (\"vs. Body DC\") or a specific DC.\n\n**Against a creature.** An Action is **against** every creature it targets, an ally included, whatever it rolls against. Only an Action on yourself is against no one."
+     },
+     {
+      "file": "book/rules-src/09-glossary.md",
+      "old": "| [[Rules Language\\|**Ally**]] |",
+      "new": "| [[Versus\\|**Against**]] | An Action is against every creature it targets, an ally included; one on yourself is against no one. |\n| [[Rules Language\\|**Ally**]] |"
+     },
+     {
+      "file": "book/rules-src/02-turns.md",
+      "old": "An Action that rolls against a willing creature is **Favored**",
+      "new": "An Action that rolls against a willing creature's [[Defenses|Defense]] is **Favored**"
+     },
+     {
+      "file": "book/rules-src/09-glossary.md",
+      "old": "An Action that rolls against a willing creature is Favored",
+      "new": "An Action that rolls against a willing creature's Defense is Favored"
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "The card's roll line answers it every time, with nobody judging what counts as help. It also agrees with the sentence that already makes a roll against a willing creature Favored."
+ },
+ {
+  "id": "R1-002",
+  "with": [],
+  "weight": "decision",
+  "importance": 3,
+  "title": "Sleep and the healing every hour",
+  "question": "An Unconscious creature heals a third of their Health every hour, and a sleeping creature is Unconscious. Should a night of sleep heal all damage?",
+  "example": "Lana has a Health Pool of 48 and 30 Lethal damage. She sleeps 8 hours. Each hour removes 16, so after 2 hours she has no damage left, and she used no Rally Point.",
+  "options": [
+   {
+    "label": "The hourly healing is only for a Down creature",
+    "effect": "Lana keeps her 30 damage: a Sleep removes only Nonlethal damage. A Down creature with 50 damage goes to 34 after an hour, wakes up, and the healing stops there. A sleeping creature stays Unconscious for every other rule. This gives both results your 2026-11-07 proposal wanted, with one edit.",
+    "edits": [
+     {
+      "file": "book/rules-src/04-health.md",
+      "old": "- While Unconscious and not Dying nor Shattered, every hour you remove damage equal to what one of your Rally Points removes.",
+      "new": "- While Unconscious, **Down** and not Dying nor Shattered, every hour you remove damage equal to what one of your Rally Points removes."
+     }
+    ]
+   },
+   {
+    "label": "Sleep isn't the Unconscious condition (the logged proposal)",
+    "effect": "Lana keeps her 30 damage. Asleep becomes a state with its own rules, and the hourly healing stops when a creature is no longer Down. The words of Unconscious are written a second time under Sleep, and every rule or card that says Unconscious must also say asleep if it means both. The proposal also excluded damage you chose to take. That part is left out here.",
+    "edits": [
+     {
+      "file": "book/rules-src/04-health.md",
+      "old": "While you are actually asleep you are [[Unconscious]]: you sense nothing, and whoever keeps watch is the one who notices an ambush.",
+      "new": "While you are actually asleep you can't take Actions, you are Prone, you hold nothing, your Rolls are Doomed and every creature is Unsensed to you; whoever keeps watch is the one who notices an ambush. You wake when a creature uses Interact to wake you, when you take damage, or at a noise the GM judges loud enough."
+     },
+     {
+      "file": "book/rules-src/04-health.md",
+      "old": "- **A sleeping creature is Unconscious** (keeping a quiet watch isn't sleeping). They also wake when they take damage, or at a noise the GM judges loud enough. A creature that is Down doesn't wake this way.",
+      "new": "- **A sleeping creature isn't Unconscious:** see [[Sleep]]."
+     },
+     {
+      "file": "book/rules-src/04-health.md",
+      "old": "- While Unconscious and not Dying nor Shattered, every hour you remove damage equal to what one of your Rally Points removes.",
+      "new": "- While Unconscious and not Dying nor Shattered, every hour you remove damage equal to what one of your Rally Points removes, until you are no longer Down."
+     },
+     {
+      "file": "book/rules-src/03-movement.md",
+      "old": "An [[Unconscious]] creature, a sleeping one included, perceives nothing",
+      "new": "An [[Unconscious]] or a sleeping creature perceives nothing"
+     },
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "old": "You fall Unconscious and start a [[Sleep]].",
+      "new": "You fall asleep and start a [[Sleep]]."
+     },
+     {
+      "file": "book/rules-src/09-glossary.md",
+      "old": " A sleeping creature is Unconscious. |",
+      "new": " Sleep isn't this condition. |"
+     },
+     {
+      "file": "book/cards/basic-actions.json",
+      "old": "wake an Unconscious creature within Reach;",
+      "new": "wake an Unconscious or a sleeping creature within Reach;"
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "One word fixes it and nothing else in the book has to move. Making sleep its own state gives the same healing and adds a second list to remember."
+ },
+ {
+  "id": "R1-006",
+  "with": [],
+  "weight": "decision",
+  "importance": 3,
+  "title": "The order at the end of a turn",
+  "question": "At the end of your turn you may have a Lingering, a Dying Check, effects that end and AP to regain. In which order do they happen?",
+  "example": "Peter is Dying and keeps fighting. He has Lingering 3 and 1 Bane on his Rolls (EoT). His turn ends. The Check after damage and the Check at the end of the turn are two separate Checks in every order.",
+  "options": [
+   {
+    "label": "Damage, Check, effects end, AP",
+    "effect": "The book prints: 1. Damage (Lingering, Hazardous Terrain). 2. Check (Dying or Shattered). 3. EoT effects end. 4. Regain AP. Peter takes 3 and makes the Check for damage. If he then collapses, his end-of-turn Check uses the collapse table, so a Tier 3 stabilizes him, and the Lingering can't undo it before his next turn ends. The Bane counts on both Checks. A PC the Lingering puts Down rolls on the Table, then also makes the Check in step 2.",
+    "edits": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "old": "Wes's turn-cycle runs from the start of Wes's turn to the start of Wes's next turn.",
+      "new": "Wes's turn-cycle runs from the start of Wes's turn to the start of Wes's next turn.\n\n### The End of Your Turn\n\nAt the end of your turn, these happen in this order:\n\n1. **Damage.** Your [[Lingering]] and any [[Hazardous Terrain]] with the Turn pattern affect you.\n2. **Check.** If you are [[Dying]] or [[Shattered]], you make your Check.\n3. **Effects.** Your [[End of Turn|EoT]] effects end.\n4. **AP.** You [[Action Points|regain AP]].\n\nYou choose the order inside a step. Durations in rounds count down after the last step (see [[Rounds]])."
+     },
+     {
+      "file": "book/rules-src/02-turns.md",
+      "old": "happens **after everything at the end of that turn**: their [[Lingering]], their effects that end (EoT), and their AP regained. It comes",
+      "new": "happens **after everything at the end of that turn** (see [[The End of Your Turn]]). It comes"
+     },
+     {
+      "file": "book/rules-src/09-glossary.md",
+      "old": "A moment after everything at the end of that creature's turn (their Lingering, their EoT effects ending, their AP regained), before the next turn starts.",
+      "new": "A moment after everything at the end of that creature's turn, before the next turn starts."
+     }
+    ]
+   },
+   {
+    "label": "Check, damage, effects end, AP",
+    "effect": "The book prints: 1. Check. 2. Damage. 3. EoT effects end. 4. Regain AP. Peter makes the Check of a creature that keeps fighting, then takes 3 and makes the Check for damage. If he collapses then, he waits a whole round for his first chance to stabilize. A PC who stabilizes in step 1 with a Lingering is Dying again in step 2. A PC the Lingering puts Down makes no Check until their next turn ends.",
+    "edits": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "old": "Wes's turn-cycle runs from the start of Wes's turn to the start of Wes's next turn.",
+      "new": "Wes's turn-cycle runs from the start of Wes's turn to the start of Wes's next turn.\n\n### The End of Your Turn\n\nAt the end of your turn, these happen in this order:\n\n1. **Check.** If you are [[Dying]] or [[Shattered]], you make your Check.\n2. **Damage.** Your [[Lingering]] and any [[Hazardous Terrain]] with the Turn pattern affect you.\n3. **Effects.** Your [[End of Turn|EoT]] effects end.\n4. **AP.** You [[Action Points|regain AP]].\n\nYou choose the order inside a step. Durations in rounds count down after the last step (see [[Rounds]])."
+     },
+     {
+      "file": "book/rules-src/02-turns.md",
+      "old": "happens **after everything at the end of that turn**: their [[Lingering]], their effects that end (EoT), and their AP regained. It comes",
+      "new": "happens **after everything at the end of that turn** (see [[The End of Your Turn]]). It comes"
+     },
+     {
+      "file": "book/rules-src/09-glossary.md",
+      "old": "A moment after everything at the end of that creature's turn (their Lingering, their EoT effects ending, their AP regained), before the next turn starts.",
+      "new": "A moment after everything at the end of that creature's turn, before the next turn starts."
+     }
+    ]
+   },
+   {
+    "label": "Effects end, damage, Check, AP",
+    "effect": "The book prints: 1. EoT effects end. 2. Damage. 3. Check. 4. Regain AP. As the first order, but Peter's Bane is gone before both Checks. A Resistance until EoT is gone too, so it doesn't lower the Lingering. An EoT condition that Hazardous Terrain gives in step 2 comes after the step that would end it, and that needs one more sentence.",
+    "edits": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "old": "Wes's turn-cycle runs from the start of Wes's turn to the start of Wes's next turn.",
+      "new": "Wes's turn-cycle runs from the start of Wes's turn to the start of Wes's next turn.\n\n### The End of Your Turn\n\nAt the end of your turn, these happen in this order:\n\n1. **Effects.** Your [[End of Turn|EoT]] effects end.\n2. **Damage.** Your [[Lingering]] and any [[Hazardous Terrain]] with the Turn pattern affect you.\n3. **Check.** If you are [[Dying]] or [[Shattered]], you make your Check.\n4. **AP.** You [[Action Points|regain AP]].\n\nYou choose the order inside a step. Durations in rounds count down after the last step (see [[Rounds]])."
+     },
+     {
+      "file": "book/rules-src/02-turns.md",
+      "old": "happens **after everything at the end of that turn**: their [[Lingering]], their effects that end (EoT), and their AP regained. It comes",
+      "new": "happens **after everything at the end of that turn** (see [[The End of Your Turn]]). It comes"
+     },
+     {
+      "file": "book/rules-src/09-glossary.md",
+      "old": "A moment after everything at the end of that creature's turn (their Lingering, their EoT effects ending, their AP regained), before the next turn starts.",
+      "new": "A moment after everything at the end of that creature's turn, before the next turn starts."
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "A PC who stabilizes isn't hurt by their own Lingering right after, and one who collapses gets their first chance to stabilize at once. EoT effects last through the whole turn, as their name says."
+ },
+ {
+  "id": "X1-002",
+  "with": [],
+  "weight": "decision",
+  "importance": 3,
+  "title": "A Reaction to a step out of reach",
+  "question": "A guard reacts when an enemy within 2 squares moves, and their spear reaches 2. A step from 2 squares to 3 counts, but the enemy is then at 3. Does the spear reach them?",
+  "example": "John is 2 squares from the guard and Advances away. After his first square he is 3 squares away. The guard uses the Reaction and gets a Tier 3, which disrupts the movement.",
+  "options": [
+   {
+    "label": "Yes, as if John were still where he was",
+    "effect": "The spear reaches John at 2 squares, and the Tier 3 holds him there: he goes back to that square. Line of Effect and Cover are checked there too. One sentence answers all of it.",
+    "edits": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "old": "- Count the squares as always; for a creature larger than one square, from their nearest square to your nearest square.",
+      "new": "- Count the squares as always; for a creature larger than one square, from their nearest square to your nearest square.\n- **The Reaction finds them in the square they left:** its Distance, Line of Effect and Cover are checked there, and a movement it disrupts ends there."
+     }
+    ]
+   },
+   {
+    "label": "Yes, but he is stopped where he is now",
+    "effect": "The spear reaches John, measured to the square he left. The Tier 3 stops him at 3 squares, out of the spear's reach. He gains 1 square and nobody moves back.",
+    "edits": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "old": "- Count the squares as always; for a creature larger than one square, from their nearest square to your nearest square.",
+      "new": "- Count the squares as always; for a creature larger than one square, from their nearest square to your nearest square.\n- The Reaction's Distance is measured to the square they left; a movement it disrupts ends in the square they are in now."
+     }
+    ]
+   },
+   {
+    "label": "No, measure from where he is now",
+    "effect": "John is at 3 squares, so the Reaction can't be used on him. It works only on a creature that steps closer or to the side. A Reaction whose Distance equals its N never answers a creature that walks away.",
+    "edits": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "old": "- Count the squares as always; for a creature larger than one square, from their nearest square to your nearest square.",
+      "new": "- Count the squares as always; for a creature larger than one square, from their nearest square to your nearest square.\n- The Reaction's Distance is measured to the square they are in now: a creature that has stepped out of it can't be targeted."
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "You ruled that walking out counts, so the Reaction must be able to answer it. A guard that stops a creature should stop them before they get away."
+ },
+ {
+  "id": "P1-001",
+  "with": [],
+  "weight": "decision",
+  "importance": 2,
+  "title": "A Charge at a target that moves",
+  "question": "You Charge a creature and they move away during your Charge. Do you keep your first line, or turn toward their new square?",
+  "example": "An orc with Speed 6 Charges Nick, who is 5 squares away. When the orc would enter the square next to him, Nick uses a Reaction and Evades 1, straight to the side. The orc has moved 3 squares and has 3 left.",
+  "options": [
+   {
+    "label": "Keep the first line",
+    "effect": "The orc goes on toward the square Nick left. Nick is next to the line, so the orc still stops beside him and attacks. If Nick had moved 3 squares to the side, the line would never reach him: the Charge ends with no attack. This holds for every movement in a straight line toward a creature.",
+    "edits": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "old": "the line goes to the center of that creature's space.",
+      "new": "the line goes to the center of that creature's space. It is drawn once, when the movement starts, even if the creature then moves."
+     }
+    ]
+   },
+   {
+    "label": "Draw the line again to the new square",
+    "effect": "The orc turns and uses the 3 squares left toward Nick's new square, so one step to the side never saves him. The path can bend, and you draw a second line and check its squares again.",
+    "edits": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "old": "the line goes to the center of that creature's space.",
+      "new": "the line goes to the center of that creature's space. If the creature moves, draw the line again from your square to their new space, for the movement you have left."
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "One line is the shortest rule and keeps the straight line straight. A small step aside rarely saves the target, and a big one should."
+ },
+ {
+  "id": "R1-005",
+  "with": [],
+  "weight": "decision",
+  "importance": 2,
+  "title": "A blow on a fallen, Unconscious PC",
+  "question": "A PC lies Down and Unconscious, and an area hits them. Do they roll on the Dying Table each time, or only the first time in the encounter?",
+  "example": "Jacob collapsed, rolled on the Dying Table, then stabilized. He is still Unconscious. A fire burst deals him 6 damage.",
+  "options": [
+   {
+    "label": "Every hit is one roll, and they stay Unconscious",
+    "effect": "Jacob becomes Dying again and rolls once on the Dying Table, though he already rolled in this encounter. He doesn't choose to keep fighting: he stays on the ground. For a PC knocked out with Nonlethal damage, the first such hit is one roll, not two.",
+    "edits": [
+     {
+      "file": "book/rules-src/04-health.md",
+      "old": "you roll on the Dying or Shattered Table. If you weren't Dying or Shattered yet, check your Dominant Damage first and become one of them.",
+      "new": "you roll once on the Dying or Shattered Table, even if you already rolled in this encounter, and you stay Unconscious. If you aren't Dying or Shattered, check your Dominant Damage first and become one of them."
+     }
+    ]
+   },
+   {
+    "label": "Only the first time, and they stay Unconscious",
+    "effect": "Jacob becomes Dying again with no roll, and makes his Check at the end of his turn. A PC who was knocked out and never rolled does roll. A hit on a PC who is already Dying and Unconscious then does nothing beyond the damage, which is kinder than today.",
+    "edits": [
+     {
+      "file": "book/rules-src/04-health.md",
+      "old": "you roll on the Dying or Shattered Table. If you weren't Dying or Shattered yet, check your Dominant Damage first and become one of them.",
+      "new": "you stay Unconscious. If you aren't Dying or Shattered, check your Dominant Damage and become one of them; roll on its Table only if it is your first time in this encounter."
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "It is what the Unconscious rule already says, with the two doubts closed. An area on a fallen ally stays a real danger."
+ },
+ {
+  "id": "R1-009",
+  "with": [],
+  "weight": "decision",
+  "importance": 2,
+  "title": "A Last Gasp after another Reaction",
+  "question": "You can react only once to the same Action. If you already reacted to the blow that puts you Down, does your Last Gasp still happen?",
+  "example": "Lonny strikes a wisp for 12. The wisp uses a Reaction to halve it to 6, but 6 still puts them Down. Their Last Gasp is a burst of fire around them.",
+  "options": [
+   {
+    "label": "Yes, a Last Gasp doesn't count",
+    "effect": "The wisp halves the blow, goes Down, and the fire still bursts. Staggered (Reactions), a spent Frequency or a cost they can't pay still stop it.",
+    "edits": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "old": "You can react only once to the same Action, but several creatures can react to it.",
+      "new": "You can react only once to the same Action (a [[Last Gasp]] doesn't count), but several creatures can react to it."
+     }
+    ]
+   },
+   {
+    "label": "No, the one Reaction is spent",
+    "effect": "The wisp halved the blow, so no fire. The player or the GM must think of it before using any Reaction at low Health, and must remember who already reacted.",
+    "edits": [
+     {
+      "file": "book/rules-src/07-traits.md",
+      "old": "a Frequency already spent, or a cost you can't pay)",
+      "new": "a Frequency already spent, a cost you can't pay, or another Reaction you already used on that Action)"
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "The limit is about choosing when to react, and nobody chooses a Last Gasp. It also leaves nothing to remember when a creature falls."
+ },
+ {
+  "id": "R1-013",
+  "with": [],
+  "weight": "decision",
+  "importance": 2,
+  "title": "Nonlethal damage with no roll",
+  "question": "Making your damage Nonlethal costs a Bane on the roll. What does it cost when the Action has no roll and no Save?",
+  "example": "A bandit has 4 Health left and Victor wants them alive. He has an Action that simply deals 5 damage, with no roll. If it is Lethal, the bandit may die.",
+  "options": [
+   {
+    "label": "It is free",
+    "effect": "Victor says the damage is Nonlethal when he uses the Action, with no price. Most often it saves a life or takes a prisoner. Damage that comes later, such as a Lingering or a fire on the ground, stays as written.",
+    "edits": [
+     {
+      "file": "book/rules-src/04-health.md",
+      "old": "every creature that makes their Save gains **1 Boon** on it.",
+      "new": "every creature that makes their Save gains **1 Boon** on it. An Action with no roll and no Save switches at no cost, when you use it. A [[Lingering]], [[Hazardous Terrain]] and a [[Collision]] can't switch."
+     }
+    ]
+   },
+   {
+    "label": "It can't switch",
+    "effect": "Victor's Action deals Lethal damage. To take the bandit alive he needs an Action with a roll or a Save, where he pays the Bane or gives the Boon.",
+    "edits": [
+     {
+      "file": "book/rules-src/04-health.md",
+      "old": "every creature that makes their Save gains **1 Boon** on it.",
+      "new": "every creature that makes their Save gains **1 Boon** on it. Damage that comes with no roll and no Save can't switch."
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "The book already works this way for At-will Actions: no roll, no Bane to take. It lets a player spare an enemy without checking how the card is built."
+ },
+ {
+  "id": "R2-003",
+  "with": [],
+  "weight": "decision",
+  "importance": 2,
+  "title": "Stopped inside another creature's square",
+  "question": "You are passing through an ally's square and a Reaction stops you there. No movement can end in that square. Where do you end?",
+  "example": "Mark Advances 5 through Paul's square. When he is in it, a guard's Reaction disrupts his movement. The square behind him is free, and so is the one in front.",
+  "options": [
+   {
+    "label": "In the last free square behind you",
+    "effect": "Mark goes back to the square he came from. It always exists: at worst it is where he started. The square he returns to is one he already crossed, so nothing new happens there.",
+    "edits": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "old": "**No movement ends in another creature's square:** an Advance, an Evade, a Forced Movement or a Reposition.",
+      "new": "**No movement ends in another creature's square:** an Advance, an Evade, a Forced Movement or a Reposition. A movement that is stopped there goes back to the last square of its path where it could have ended."
+     }
+    ]
+   },
+   {
+    "label": "In the next free square, if you can reach it",
+    "effect": "Mark goes on to the free square past Paul, if he has the movement for it. If not, he goes back. The Reaction stops him less, and moving on can bring him into another hazard or next to another enemy.",
+    "edits": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "old": "**No movement ends in another creature's square:** an Advance, an Evade, a Forced Movement or a Reposition.",
+      "new": "**No movement ends in another creature's square:** an Advance, an Evade, a Forced Movement or a Reposition. A movement that is stopped there goes on to the next square of its path where it can end, or goes back to the last one if it can't reach it."
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "It gives one answer in every case, and a Reaction that stops you never moves you forward."
+ },
+ {
+  "id": "R2-008",
+  "with": [],
+  "weight": "decision",
+  "importance": 2,
+  "title": "Two Slowed on the same creature",
+  "question": "Two cards make you Slowed before your turn ends, one Slowed 2 and one Slowed 1. Only the highest counts. Does the lower one wait and cost you AP a turn later?",
+  "example": "Wes gets Slowed 2 from an ogre and Slowed 1 from a net. At the end of his turn he regains 2 AP. The question is what he regains at the end of his next turn.",
+  "options": [
+   {
+    "label": "No, both end together",
+    "effect": "Wes regains 4 AP next time. Any card's Slowed ends the first time you regain AP, so you never track which one has been paid.",
+    "edits": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "old": "**A card's Slowed with no other duration ends once it has cost you those AP:** Slowed 1 costs exactly 1 AP, once.",
+      "new": "**A card's Slowed with no other duration ends once you have regained AP with it:** Slowed 1 costs exactly 1 AP, once, and a lower Slowed you have at the same time ends with it."
+     },
+     {
+      "file": "book/rules-src/09-glossary.md",
+      "old": "a card's Slowed ends once it has cost you those AP.",
+      "new": "a card's Slowed ends once you have regained AP with it."
+     }
+    ]
+   },
+   {
+    "label": "Yes, the lower one costs its AP next",
+    "effect": "Wes regains 3 AP next time. Several creatures that Slow the same target take AP for several turns, so Slowed adds up over time.",
+    "edits": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "old": "**A card's Slowed with no other duration ends once it has cost you those AP:** Slowed 1 costs exactly 1 AP, once.",
+      "new": "**A card's Slowed with no other duration ends once it has cost you those AP:** Slowed 1 costs exactly 1 AP, once. A lower Slowed you have at the same time waits, and costs its AP the next time you regain AP."
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "The same condition doesn't stack anywhere else in the book. Letting the lower one wait would be stacking, only later."
+ },
+ {
+  "id": "R2-013",
+  "with": [],
+  "weight": "decision",
+  "importance": 2,
+  "title": "A diagonal beside a Bloodied enemy",
+  "question": "Two enemies stand corner to corner and block the diagonal between them. If one is Bloodied, anyone can pass through their space. Can you also take the diagonal?",
+  "example": "Two orcs stand corner to corner, one of them Bloodied. Nari wants to step diagonally between them. He could already walk through the Bloodied orc's square, at the cost of Difficult Terrain.",
+  "options": [
+   {
+    "label": "Yes, the diagonal is free",
+    "effect": "Nari steps through, and the diagonal costs its normal movement because he enters neither space. An enemy whose space can't be passed even while Bloodied (an armor passive does this) still blocks.",
+    "edits": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "old": "**two unwilling creatures corner to corner block the diagonal between them**, as their spaces would (Tumble passes it: [[Tumble]]).",
+      "new": "**two unwilling creatures corner to corner block the diagonal between them**, unless you could pass through one of their spaces (a [[Bloodied]] creature's). [[Tumble]] passes it."
+     }
+    ]
+   },
+   {
+    "label": "No, it stays blocked",
+    "effect": "Nari must go through the Bloodied orc's square, or Tumble. The line of fighters holds a little better, and the corner rule has no exception.",
+    "edits": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "old": "**two unwilling creatures corner to corner block the diagonal between them**, as their spaces would (Tumble passes it: [[Tumble]]).",
+      "new": "**two unwilling creatures corner to corner block the diagonal between them**, even when one is [[Bloodied]] (Tumble passes it: [[Tumble]])."
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "It would be strange to walk through the orc but not past their corner. The rule already says the corner is blocked because the spaces are."
+ },
+ {
+  "id": "R2-015",
+  "with": [],
+  "weight": "decision",
+  "importance": 2,
+  "title": "How far away a Burst's corner is",
+  "question": "A Burst is placed on a corner, but Distance counts squares. When is a corner within the Distance?",
+  "example": "Lana has a 1 Burst with Distance 6 and aims straight ahead. The corner on the far side of the 6th square touches square 6 and square 7. If she can use it, the Burst covers squares 6 and 7. If not, it covers 5 and 6.",
+  "options": [
+   {
+    "label": "When one square that touches it is in range",
+    "effect": "Lana can use the far corner, so the Burst covers squares 6 and 7. You count to one square, as you do for everything else.",
+    "edits": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "old": "its Point of Origin is the corner, placed within the Action's Distance.",
+      "new": "its Point of Origin is the corner, placed within the Action's Distance. A corner is within the Distance when at least one of the squares that touch it is."
+     }
+    ]
+   },
+   {
+    "label": "When all four squares around it are in range",
+    "effect": "Lana must use the nearer corner, so the Burst covers squares 5 and 6. Every Burst reaches 1 square less, and you check the farthest of the four squares.",
+    "edits": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "old": "its Point of Origin is the corner, placed within the Action's Distance.",
+      "new": "its Point of Origin is the corner, placed within the Action's Distance. A corner is within the Distance when all four squares that touch it are."
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "You find one square in range and use any of its corners. That is quick on a grid and in Foundry."
+ },
+ {
+  "id": "R2-017",
+  "with": [],
+  "weight": "decision",
+  "importance": 2,
+  "title": "Swapping places with a creature in a fire",
+  "question": "A swap moves both creatures with a Reposition, and a Reposition can't put anyone in Hazardous Terrain. Can you swap with an ally who stands in a fire?",
+  "example": "Dave stands in a burning square. Will is next to him and has a card that swaps their squares. Will wants to pull Dave out and take the fire himself.",
+  "options": [
+   {
+    "label": "Yes, if the one who enters it is willing",
+    "effect": "Will takes Dave's place and the fire affects him as if he had entered it. Dave is safe. An unwilling enemy can never be swapped into a fire.",
+    "edits": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "old": "and both have left their square (see [[Moving and Leaving Your Square]]).",
+      "new": "and both have left their square (see [[Moving and Leaving Your Square]]). A willing creature can be swapped into [[Hazardous Terrain]], which affects them as if they had entered it; an unwilling one can't."
+     }
+    ]
+   },
+   {
+    "label": "No, a Reposition's limits hold",
+    "effect": "The swap can't be used while either square is Hazardous Terrain for the one who would enter it. Will needs another way to save Dave.",
+    "edits": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "old": "and both have left their square (see [[Moving and Leaving Your Square]]).",
+      "new": "and both have left their square (see [[Moving and Leaving Your Square]]). Neither can be swapped into a square where a Reposition couldn't move them, such as [[Hazardous Terrain]]: then there is no swap."
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "Taking a friend's place in the fire is the best moment such a card can give. Enemies stay protected as before."
+ },
+ {
+  "id": "R4-003",
+  "with": [],
+  "weight": "decision",
+  "importance": 2,
+  "title": "Echo on a spell with two durations",
+  "question": "Echo adds 1 round to a spell's duration. What does it do when the spell writes more than one duration?",
+  "example": "Steven casts Cinder Stride with Echo. The burning Trail lasts 2 rounds and the mantle on him lasts 1 round.",
+  "options": [
+   {
+    "label": "Every duration in rounds grows by 1",
+    "effect": "The Trail lasts 3 rounds and the mantle 2. An effect that lasts EoT isn't counted in rounds, so it gains nothing. There is no choice to make when you cast.",
+    "edits": [
+     {
+      "file": "book/rules-src/10-magic.md",
+      "old": "- **Echo** (1 Surge): +1 round to its duration.",
+      "new": "- **Echo** (1 Surge): +1 round to every duration the spell writes in rounds."
+     },
+     {
+      "file": "book/rules-src/09-glossary.md",
+      "old": "+1 round to a spell's duration.",
+      "new": "+1 round to every duration a spell writes in rounds."
+     }
+    ]
+   },
+   {
+    "label": "One duration, which you choose",
+    "effect": "Steven chooses the Trail or the mantle when he casts. To lengthen both he buys Echo twice, with a rank and 1 Surge each time. An EoT effect still gains nothing.",
+    "edits": [
+     {
+      "file": "book/rules-src/10-magic.md",
+      "old": "- **Echo** (1 Surge): +1 round to its duration.",
+      "new": "- **Echo** (1 Surge): +1 round to one duration the spell writes in rounds, which you choose when you buy it."
+     },
+     {
+      "file": "book/rules-src/09-glossary.md",
+      "old": "+1 round to a spell's duration.",
+      "new": "+1 round to one duration a spell writes in rounds."
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "It needs no choice and no memory of which part was longer. A spell where that is too much can leave Echo off its Overcast line."
+ },
+ {
+  "id": "X1-001",
+  "with": [],
+  "weight": "decision",
+  "importance": 2,
+  "title": "A Setup you must make is stopped",
+  "question": "When a Setup is stopped, the rest of the Action still happens. When a movement you must make is stopped, the whole Action is lost. Which one wins for a Setup you must make?",
+  "example": "Jared's shot has the line \"Setup: You must Advance 2\". After 1 square, a guard's Reaction disrupts his movement.",
+  "options": [
+   {
+    "label": "\"Must\" wins: the whole Action is lost",
+    "effect": "Jared doesn't shoot, and the AP are spent. \"Must\" means the same thing everywhere in the book. Stopping such a Setup becomes a strong play for the guard.",
+    "edits": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "old": "- **If an Action in your Setup is disrupted, the rest of the Action still happens.** Only then,",
+      "new": "- **If an Action in your Setup is disrupted, the rest of the Action still happens**, unless the Setup says you **must** do it: then the whole Action is disrupted. Only when the rest still happens,"
+     }
+    ]
+   },
+   {
+    "label": "The Setup rule wins: the rest still happens",
+    "effect": "Jared shoots from where he was stopped, if he has a target. \"Must\" in a Setup then only means you can't choose to skip it. If he couldn't move at all (Immobilized), the Action is still lost.",
+    "edits": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "old": "- **If an Action in your Setup is disrupted, the rest of the Action still happens.** Only then,",
+      "new": "- **If an Action in your Setup is disrupted, the rest of the Action still happens**, even when the Setup says you **must** do it. Only then,"
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "\"Must\" then means the same thing in every rule. A card that wants to be harder to stop can simply not say \"must\"."
+ },
+ {
+  "id": "X1-004",
+  "with": [],
+  "weight": "decision",
+  "importance": 2,
+  "title": "Whose Resistance counts on split damage",
+  "question": "A protector takes half of the damage meant for an ally. Does each apply their own Resistance to their part, or does only the ally's count, before the split?",
+  "example": "A fire Strike deals 10 to an acolyte. A templar's Reaction takes half. Both have Resistance Fire 2.",
+  "options": [
+   {
+    "label": "Split first, then each uses their own",
+    "effect": "5 and 5, then each is lowered by 2: the templar takes 3 and the acolyte takes 3. The two Talents that split damage already split first. A card can still write something else.",
+    "edits": [
+     {
+      "file": "book/rules-src/01-roll.md",
+      "old": "(halved as below when it hits both Vigor and Resolve), the other the rest.",
+      "new": "(halved as below when it hits both Vigor and Resolve), the other the rest. **The split comes first:** each creature then applies their own Resistance, Weakness, reductions and Guard to their part."
+     }
+    ]
+   },
+   {
+    "label": "The ally's Resistance first, then split",
+    "effect": "10 becomes 8, then 4 and 4. The templar's own Resistance doesn't count, so a protector who resists fire gains nothing from it. Only one Resistance is ever applied.",
+    "edits": [
+     {
+      "file": "book/rules-src/01-roll.md",
+      "old": "(halved as below when it hits both Vigor and Resolve), the other the rest.",
+      "new": "(halved as below when it hits both Vigor and Resolve), the other the rest. **The split comes after the Resistance and Weakness of the creature that was hit:** the other creature's don't count. Each then applies their own reductions and Guard to their part."
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "Each player works out their own part with their own sheet. It also makes a tough protector good at protecting."
+ },
+ {
+  "id": "R1-018",
+  "with": [],
+  "weight": "decision",
+  "importance": 1,
+  "title": "What the name Support means",
+  "question": "Chapter 1 says Support is any effect that helps you. The Glossary says only a Boon given to several allies at once. Which one is right?",
+  "example": "A spell gives its own caster +1 Speed (Support). A song gives every ally +2 Speed (Support). With the name, the caster has +2 in all. Without it, the caster has +3.",
+  "options": [
+   {
+    "label": "Any effect that helps you, when the card says so",
+    "effect": "The Glossary follows Chapter 1. The card writes the name, so nobody at the table has to sort effects. The caster has +2. \"Several allies at once\" stays as advice for writing cards.",
+    "edits": [
+     {
+      "file": "book/rules-src/09-glossary.md",
+      "old": "A named Boon an effect gives several allies at once. Up to 2.",
+      "new": "A named Boon from an effect that helps you. Up to 2."
+     }
+    ]
+   },
+   {
+    "label": "Only what is given to several allies at once",
+    "effect": "Chapter 1 follows the Glossary, and Borrowed Pace loses the name: its caster has +3. Later cards that help one creature write no name.",
+    "edits": [
+     {
+      "file": "book/rules-src/01-roll.md",
+      "old": "| **Support** | An effect that helps you |",
+      "new": "| **Support** | An effect that helps several allies at once |"
+     },
+     {
+      "file": "book/cards/stage0/witch.json",
+      "old": "you have +1 Speed (Support).",
+      "new": "you have +1 Speed."
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "The player only needs to read the name on the card. A wide definition never contradicts a card."
+ },
+ {
+  "id": "R4-001",
+  "with": [],
+  "weight": "decision",
+  "importance": 1,
+  "title": "Safe and a Lingering",
+  "question": "A spell with Safe spares your allies its damage, but not its conditions. A Lingering is damage and is written with the conditions. Does Safe spare your allies the Lingering too?",
+  "example": "Chris casts a burning area and buys Safe, plus a stretch that also gives Lingering 1d4. Philip, his ally, walks into the fire.",
+  "options": [
+   {
+    "label": "Yes, a Lingering is damage",
+    "effect": "Philip takes nothing from the fire and gains no Lingering. If the area is also Difficult Terrain, it still slows him.",
+    "edits": [
+     {
+      "file": "book/rules-src/10-magic.md",
+      "old": "its damage affects only your enemies. Its other effects (terrain, conditions, movement) still affect every creature.",
+      "new": "its damage, a [[Lingering]] included, affects only your enemies. Its other effects (terrain, other conditions, movement) still affect every creature."
+     },
+     {
+      "file": "book/rules-src/09-glossary.md",
+      "old": "its damage affects only your enemies; its other effects still affect every creature.",
+      "new": "its damage, a Lingering included, affects only your enemies; its other effects still affect every creature."
+     }
+    ]
+   },
+   {
+    "label": "No, a Lingering is a condition",
+    "effect": "Philip takes no damage when he walks in, but gains Lingering 1d4 and burns at the end of his turns. Safe then doesn't fully protect an ally.",
+    "edits": [
+     {
+      "file": "book/rules-src/10-magic.md",
+      "old": "(terrain, conditions, movement) still affect every creature.",
+      "new": "(terrain, conditions, a [[Lingering]], movement) still affect every creature."
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "You asked that Safe damage only your enemies, and a Lingering is damage by its own rule."
+ },
+ {
+  "id": "X1-003",
+  "with": [],
+  "weight": "decision",
+  "importance": 1,
+  "title": "Resistance to a blow and its Collision",
+  "question": "One Action deals Blunt damage and pushes you into a wall, which is Blunt damage too. Does your Resistance lower both, or count once for the whole Action?",
+  "example": "An ogre hits Zack for 6 Blunt and pushes him into a wall for 4 Blunt. Zack has Resistance Blunt 2.",
+  "options": [
+   {
+    "label": "Both: each is lowered by 2",
+    "effect": "Zack takes 4 and 2, so 6 in all. Weakness works the same way and is added twice. Each damage is worked out when it lands, with nothing to remember.",
+    "edits": [
+     {
+      "file": "book/rules-src/01-roll.md",
+      "old": "So does damage a rule deals: Resistance Blunt 1 lowers each [[Collision]]'s damage by 1.",
+      "new": "So does damage a rule deals: Resistance Blunt 1 lowers each [[Collision]]'s damage by 1, even when it already lowered the same Action's damage."
+     }
+    ]
+   },
+   {
+    "label": "Once for the Action and its Collision together",
+    "effect": "Zack takes 4 and 4, so 8 in all. This follows your rule of once per Action. If the blow is smaller than the Resistance, what is left of it lowers the Collision, so you keep a number in mind between the two.",
+    "edits": [
+     {
+      "file": "book/rules-src/01-roll.md",
+      "old": "So does damage a rule deals: Resistance Blunt 1 lowers each [[Collision]]'s damage by 1.",
+      "new": "So does damage a rule deals: Resistance Blunt 1 lowers a [[Collision]]'s damage by 1. But an Action and the Collision it causes share one Resistance and one Weakness: what the Action's own damage didn't use is left for the Collision."
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "The Collision comes later, after a choice of the origin, so treating it as its own damage is easier to run. It widens your rule of once per Action a little, which is why it is yours to decide."
+ },
+ {
+  "id": "X1-007",
+  "with": [],
+  "weight": "decision",
+  "importance": 1,
+  "title": "The most AP a creature can have",
+  "question": "The book says nobody can have more than 4 AP, and also speaks of \"your maximum AP\". What is the maximum of a creature that regains 3?",
+  "example": "A goblin Grunt regains 3 AP a turn and has all 3. A chieftain's card says \"the target gains 1 AP\".",
+  "options": [
+   {
+    "label": "The number the creature normally has",
+    "effect": "The Grunt's maximum is 3, so the card gives nothing until they have spent an AP. A creature made with 5 AP has a maximum of 5 with no extra text.",
+    "edits": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "old": "Unless otherwise stated, you can't have more than 4 AP.",
+      "new": "You can't have more than your **maximum AP**: the AP a creature of your kind normally regains (4 for most, 3 for a Minion or a Grunt)."
+     }
+    ]
+   },
+   {
+    "label": "4 for everyone",
+    "effect": "The Grunt goes to 4 AP. A creature made to have more than 4 must say so in their entry.",
+    "edits": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "old": "Unless otherwise stated, you can't have more than 4 AP.",
+      "new": "Your **maximum AP** is 4, even if you regain fewer, unless your entry says otherwise."
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "Quickened and Slowed already read as if each creature had their own maximum. This gives the words a meaning and works for every rank."
+ },
+ {
+  "id": "R1-003",
+  "with": [],
+  "weight": "fix",
+  "importance": 3,
+  "title": "Which damage the Guard takes first",
+  "problem": "When one hit deals Vigor and Resolve damage, nothing says which one the Guard or a flat reduction takes; for a Resistance the damaged creature chooses, and Foundry already does the same for Guard.",
+  "edits": [
+   {
+    "file": "book/rules-src/04-health.md",
+    "old": "(Vigor or Resolve damage alike), and only the rest reaches your Health.",
+    "new": "(Vigor or Resolve damage alike), and only the rest reaches your Health. When a hit deals both, you choose which one your Guard, or a damage reduction, lowers first."
+   }
+  ]
+ },
+ {
+  "id": "R1-004",
+  "with": [],
+  "weight": "fix",
+  "importance": 3,
+  "title": "Your next Action, gained on another's turn",
+  "problem": "The rule covers only an effect you gain on your own turn. One gained on another creature's turn should last to the end of your next turn, as an EoT effect and another creature's next roll already do.",
+  "edits": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "old": "When an Action says an effect happens on your **next Action** and gives no duration (unlike \"For 1 round\"), you must make that Action before the end of your current turn. If you don't, the effect is wasted.",
+    "new": "When an effect is on your **next Action** or your next roll and gives no duration (unlike \"For 1 round\"), you must make it before the end of your current turn, or of your next turn if you gained the effect on another creature's turn. If you don't, the effect is wasted."
+   },
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "old": "An effect on your next Action with no duration must be used before the end of your turn, or it is wasted.",
+    "new": "An effect on your next Action with no duration must be used before the end of your turn (your next turn, if you gained it on another creature's), or it is wasted."
+   }
+  ]
+ },
+ {
+  "id": "R1-008",
+  "with": [],
+  "weight": "fix",
+  "importance": 3,
+  "title": "A target moved away before the roll",
+  "problem": "No sentence says what happens when a Reaction moves an Action's target out of its Distance or Line of Effect before the roll. Every similar rule gives the same answer: that target is lost and the cost is paid.",
+  "edits": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "old": "Then the Action goes on with what it has left, if it still can.",
+    "new": "Then the Action goes on with what it has left, if it still can. If a Reaction before the roll leaves a target out of the Action's Distance or Line of Effect, the Action doesn't affect that target: you can't choose another, and the cost is still paid."
+   }
+  ]
+ },
+ {
+  "id": "R1-011",
+  "with": [],
+  "weight": "fix",
+  "importance": 3,
+  "title": "At-will: the Bane grows with each use",
+  "problem": "\"Each use after the first adds 1 Bane\" can be read as 1 Bane on the third use. Your numbers of 2026-11-03, the Glossary and Foundry give 2.",
+  "edits": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "old": "but each use after the first in a turn adds **1 Bane** to the roll.",
+    "new": "but its roll takes **1 Bane** for each use before it in the same turn: 1 on the second use, 2 on the third."
+   }
+  ]
+ },
+ {
+  "id": "R2-001",
+  "with": [],
+  "weight": "fix",
+  "importance": 3,
+  "title": "The figure of two creatures at a corner",
+  "problem": "The fifth figure under Corners still shows the rule from before 2026-11-25 (allowed, Difficult Terrain); the text says the diagonal is blocked. The figure now shows a blocked step, like the first three.",
+  "edits": [
+   {
+    "file": "book/diagrams/diagrams.py",
+    "old": "'Two creatures at the corner: allowed, but it is Difficult Terrain'); g.token(0, 0, 'A', 'enemy'); g.token(1, 1, 'B', 'enemy'); g.cell(0, 1, 'gdt'); g.text(0, 1, 2, 'gnum gbig', dy=5); g.line((.5, 1.5), (1.5, .5), 'glok'); g.mark(1, 1, 'ok')",
+    "new": "'Two enemies corner to corner: blocked'); g.token(0, 0, 'A', 'enemy'); g.token(1, 1, 'B', 'enemy'); g.line((.5, 1.5), (1.5, .5), 'glno'); g.mark(1, 1, 'x')"
+   }
+  ]
+ },
+ {
+  "id": "R1-001",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Interrupts before Triggers, at the same moment",
+  "problem": "The sentence orders Interrupts and Triggers over a whole Action, but each Reaction happens at its own moment (your ruling of 2026-11-26), so it can only order Reactions to the same moment.",
+  "edits": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "old": "When an Interrupt and a Trigger respond to the same Action, every Interrupt resolves before any Trigger.",
+    "new": "When an Interrupt and a Trigger respond to the same moment, every Interrupt resolves before any Trigger."
+   },
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "old": "Every Interrupt resolves before any Trigger on the same Action.",
+    "new": "Every Interrupt resolves before any Trigger on the same moment."
+   }
+  ]
+ },
+ {
+  "id": "R1-007",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "An Interrupt in the middle of a movement",
+  "problem": "\"The Action never starts\" is wrong for an Interrupt that stops a movement halfway; the rest of the section says the creature stops where they are.",
+  "edits": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "old": "When an Interrupt does, the Action never starts and nothing of it happens. When a Trigger does, the Action stops where it is (see below).",
+    "new": "When the Reaction comes before the Action has begun, nothing of the Action happens. When it comes in the middle, the Action stops where it is (see below)."
+   }
+  ]
+ },
+ {
+  "id": "R1-017",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "A disrupted Action's use is spent",
+  "problem": "A disrupted Action loses its AP and \"resources\", but its Frequency isn't named. The rest of the book counts a use once the AP are paid.",
+  "edits": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "old": "what is left of it doesn't happen, and the resources and AP spent on it are wasted.",
+    "new": "what is left of it doesn't happen, and what you spent on it is wasted: its AP, its other costs and its use for its [[Frequency]]."
+   },
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "old": "and its AP and resources are wasted.",
+    "new": "and its AP, its other costs and its use are wasted."
+   }
+  ]
+ },
+ {
+  "id": "R2-004",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Cover's limit covers High cover too",
+  "problem": "The limit to [Strike] and [Area] Actions speaks only of Cover Banes, and High cover gives Doomed. Your ruling meant all of Cover.",
+  "edits": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "old": "Cover Banes apply to [Strike] and [Area] Actions, melee and ranged alike",
+    "new": "Cover, High cover's Doomed included, applies to [Strike] and [Area] Actions, melee and ranged alike"
+   },
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "old": "Cover Banes apply to [Strike] and [Area] Actions;",
+    "new": "All of this applies only to [Strike] and [Area] Actions;"
+   }
+  ]
+ },
+ {
+  "id": "R2-006",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Dim-light Sight and Darkness",
+  "problem": "The sentence removes the Difficult Terrain of Darkness for both Sight Senses, but Dim-light Sight doesn't see in Darkness. It can go: Darkness is already Difficult Terrain only for creatures that can't see in it.",
+  "edits": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "old": "Sight Senses change how light works for your Sight. They also remove the Difficult Terrain of Darkness.",
+    "new": "Sight Senses change how light works for your Sight."
+   }
+  ]
+ },
+ {
+  "id": "R2-010",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Pushed and Pulled follow a straight line",
+  "problem": "Pushed and Pulled speak of a path inside a cone, as if the origin could go around a pillar. Collision uses the straight line to the destination.",
+  "edits": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "old": "up to that many squares you are moved. The [[Rules Language|origin]] chooses the destination. Each square you are pushed into",
+    "new": "up to that many squares you are moved. The [[Rules Language|origin]] chooses the destination, and you move toward it in a [[Straight Line|straight line]]. Each square you are pushed into"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "old": "The origin chooses the destination. Each square you are pulled into",
+    "new": "The origin chooses the destination, and you move toward it in a [[Straight Line|straight line]]. Each square you are pulled into"
+   }
+  ]
+ },
+ {
+  "id": "R2-011",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Creatures in the way of a Large target",
+  "problem": "For a Large target, Cover checks each square and uses the least covered, but the line for a creature in the way goes to the center of the whole space. Your ruling on Large targets covers both.",
+  "edits": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "old": "If another creature is on the line from the center of your square to the center of the target's space, the target has **Low cover** (1 Bane (Field)).",
+    "new": "If another creature is on the line from the center of your square to the center of the target's square, the target has **Low cover** (1 Bane (Field)); for a larger target, check each square they occupy, as for [[Line of Effect]]."
+   }
+  ]
+ },
+ {
+  "id": "R2-012",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "A creature hidden by foliage is unseen",
+  "problem": "Hide and [Visual] ask who can't see you, and the list under Sight leaves out a creature that is Hidden to Sight by [OT: Hidden].",
+  "edits": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "old": "You can't see creatures in Darkness, or creatures you have no [[Line of Effect]] to.",
+    "new": "You can't see creatures in Darkness, creatures that [[Obscuring Terrain]] makes Hidden to your Sight, or creatures you have no [[Line of Effect]] to."
+   }
+  ]
+ },
+ {
+  "id": "R2-014",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "When a creature still threatens",
+  "problem": "\"Qualify\" is never defined, and Chapter 14 says \"while they could use it\", which reads the other way. The 3-Strike sentence shows the intent: what only stops the Action for now doesn't end the threat.",
+  "edits": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "old": "for as long as they qualify to use that weapon's Basic Attack. The 3-Strike limit doesn't remove the threat: it prevents using the Action, not qualifying for it.",
+    "new": "for as long as they wield it. What only stops them from using its Basic Attack for now (no AP, the 3-Strike limit, [[Staggered]]) doesn't remove the threat."
+   },
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "old": "for as long as they qualify to use that weapon's Basic Attack;",
+    "new": "for as long as they wield it;"
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "old": "within the Distance of their melee Basic attack while they could use it (see [[Flanking]])",
+    "new": "within the Distance of their melee Basic attack (see [[Flanking]])"
+   }
+  ]
+ },
+ {
+  "id": "R2-018",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Evading through an Unconscious enemy",
+  "problem": "An Evade ignores a willing creature's space, and an Unconscious enemy counts as willing. The bracket meant to stop the Evade there says only \"an enemy's Difficult Terrain\".",
+  "edits": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "old": "(an enemy's Difficult Terrain still stops it)",
+    "new": "(a Bloodied or an Unconscious enemy's space still stops it)"
+   }
+  ]
+ },
+ {
+  "id": "R2-020",
+  "with": [
+   "R2-005"
+  ],
+  "weight": "fix",
+  "importance": 2,
+  "title": "What counts as entering Hazardous Terrain",
+  "problem": "\"Enters a square\" means a creature's own movement, and the Entering pattern never says it is wider. Chapter 3 shows elsewhere that a push into a fire counts. An area that moves onto a creature (an Aura) works like one that appears on them.",
+  "edits": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "old": "A creature in the area when it appears is treated as entering it. A creature that stays",
+    "new": "Here a creature enters the area however they come to be in it: by their own movement, by a Forced Movement, or when the area appears on them or moves onto them (an [[Aura]]). A creature that stays"
+   }
+  ]
+ },
+ {
+  "id": "R4-011",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Glossary: an Evade through an ally",
+  "problem": "The row says an ally's space costs an Evade nothing; Chapter 3 says it is normal terrain, so 1 square.",
+  "edits": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "old": "an ally's space costs it nothing.",
+    "new": "an ally's space counts as normal terrain."
+   }
+  ]
+ },
+ {
+  "id": "R4-012",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Glossary: Surge counts the round once",
+  "problem": "As written, the row gives 2 Surge at the start of a round, because Escalation rises then too. Chapter 10 gives 1.",
+  "edits": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "old": "gain 1 each round after the first and 1 whenever your Escalation rises.",
+    "new": "gain 1 each round after the first and 1 whenever anything else raises your Escalation."
+   }
+  ]
+ },
+ {
+  "id": "R4-016",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Glossary: moving an Immobilized creature",
+  "problem": "The row leaves out Reposition, and that a movement with a roll must also beat the Action DC.",
+  "edits": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "old": "Forced Movement without a roll fails on you.",
+    "new": "a Forced Movement or a Reposition moves you only with a roll that also beats that Action DC."
+   }
+  ]
+ },
+ {
+  "id": "R4-018",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "The word Zone has no rule",
+  "problem": "Zone is written as a term and never defined. An effect that lasts while you are inside an area says so by itself, so the word can go. Push Through then works on a Slowed 1 that a fire gives when you enter it.",
+  "edits": [
+   {
+    "file": "book/cards/stage0/folk.json",
+    "old": "A condition a Zone or an Aura gives lasts while you are inside it, so it isn't one.",
+    "new": "A condition that lasts while you are inside an area isn't one."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "old": "or a Zone's Hazardous Terrain, isn't the Action damaging",
+    "new": "or its Hazardous Terrain, isn't the Action damaging"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "old": "while you're in a Zone)",
+    "new": "while you're in an area)"
+   }
+  ]
+ },
+ {
+  "id": "X1-005",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Two Lingerings of the same subtype",
+  "problem": "Several Lingerings keeps only the higher one, but sends you to Stacking, where the lower one waits under it. Your decision was that only the higher one stays.",
+  "edits": [
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "old": "keep the one with the higher average (see [[Stacking]]).",
+    "new": "keep only the one with the higher average: the other ends."
+   }
+  ]
+ },
+ {
+  "id": "P1-006",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Point Out: only two cases",
+  "problem": "The card opens with \"1 step better\", which reads as a general step up. Chapter 3 has only the two cases that follow, so a creature Hidden by Darkness doesn't change.",
+  "edits": [
+   {
+    "file": "book/cards/basic-actions.json",
+    "old": "One ally within 10 squares perceives the target 1 step better: Unsensed becomes Hidden",
+    "new": "One ally within 10 squares perceives the target better in two cases only: Unsensed becomes Hidden"
+   },
+   {
+    "file": "book/cards/basic-actions.json",
+    "old": "Every ally within 10 squares perceives the target 1 step better: Unsensed becomes Hidden",
+    "new": "Every ally within 10 squares perceives the target better in two cases only: Unsensed becomes Hidden"
+   },
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "old": "perceives a creature you perceive 1 step better, if the ally can see you or hear you, as you choose.",
+    "new": "perceives better a creature you perceive that is Unsensed to them or Hidden from Hide, if the ally can see you or hear you, as you choose."
+   }
+  ]
+ },
+ {
+  "id": "R1-014",
+  "with": [],
+  "weight": "fix",
+  "importance": 1,
+  "title": "An NPC who gets back up",
+  "problem": "The book doesn't say that an NPC who wakes in the same fight has their old place in the turn order again.",
+  "edits": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "old": "their group doesn't send another creature in their place.",
+    "new": "their group doesn't send another creature in their place. An NPC who gets back up has their own place again."
+   }
+  ]
+ },
+ {
+  "id": "R1-016",
+  "with": [],
+  "weight": "fix",
+  "importance": 1,
+  "title": "Desperate ends when you become Dying",
+  "problem": "Nothing says that Desperate ends when you become Dying or Shattered, so its Slowed could be added to the new one.",
+  "edits": [
+   {
+    "file": "book/rules-src/04-health.md",
+    "old": "- If you take any **Lethal** damage, check your Dominant Damage and become **Dying** or **Shattered**.",
+    "new": "- If you take any **Lethal** damage, check your Dominant Damage and become **Dying** or **Shattered** instead of Desperate."
+   }
+  ]
+ },
+ {
+  "id": "R2-007",
+  "with": [],
+  "weight": "fix",
+  "importance": 1,
+  "title": "A Collision with two things at once",
+  "problem": "A creature stopped between two others collides with only one of them (your ruling of 2026-10-28, \"the first of the two\"), and Chapter 3 doesn't say it. At a table nothing makes one of them the first, so this lets the origin choose, and covers a Large creature stopped by several things too.",
+  "edits": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "old": "**1 damage** for each unused square, to each of the two creatures.",
+    "new": "**1 damage** for each unused square, to each of the two creatures.\n\nA creature stopped by several things at once collides with only one of them: the origin chooses."
+   }
+  ]
+ },
+ {
+  "id": "R4-002",
+  "with": [],
+  "weight": "fix",
+  "importance": 1,
+  "title": "When a [Sustained] spell ends",
+  "problem": "\"Lasts 1 round\" and \"ends if you haven't paid\" give two ends when the spell has Echo or was cast on another creature's turn. Your rule is that an unpaid turn ends it. Echo then does nothing for a [Sustained] spell.",
+  "edits": [
+   {
+    "file": "book/rules-src/10-magic.md",
+    "old": "the spell ends only if you still haven't paid then.",
+    "new": "if you still haven't paid then, the spell ends, whatever rounds it has left."
+   }
+  ]
+ },
+ {
+  "id": "R4-006",
+  "with": [],
+  "weight": "fix",
+  "importance": 1,
+  "title": "Reach Spell with Carry",
+  "problem": "Nothing orders the doubling and Carry's +2. Adding first breaks a spell with range bands (6 / 12 / 18 becomes 16 / 14 / 20), so only doubling first works.",
+  "edits": [
+   {
+    "file": "book/cards/stage0/talents-party1.json",
+    "old": "has **double** its Distance (with range bands, only the first band doubles).",
+    "new": "has **double** the Distance its card writes (with range bands, only the first band doubles); [[Overcast|Carry]] adds to that."
+   }
+  ]
+ },
+ {
+  "id": "R4-019",
+  "with": [],
+  "weight": "fix",
+  "importance": 1,
+  "title": "Stonebind Grit: adjacent to the target",
+  "problem": "The stretch says \"one adjacent enemy\" and not adjacent to whom.",
+  "edits": [
+   {
+    "file": "book/cards/stage0/kineticist.json",
+    "old": "Also affects one adjacent enemy.",
+    "new": "Also affects one enemy adjacent to the target."
+   }
+  ]
+ },
+ {
+  "id": "X1-006",
+  "with": [],
+  "weight": "fix",
+  "importance": 1,
+  "title": "An armor's Boons and Banes are Item",
+  "problem": "Chapter 1 says no Item Boon exists yet, but the armors give Boons and Banes with no name. Your ruling of 2026-12-16 names what an item gives Item. Foundry's armor passives need the same name.",
+  "edits": [
+   {
+    "file": "book/rules-src/01-roll.md",
+    "old": "| **Item** | What an item gives you | None yet |",
+    "new": "| **Item** | What an item gives you | An armor's passive |"
+   },
+   {
+    "file": "book/rules-src/15-gear.md",
+    "old": "a Save to end a [[Lingering]] on you gains 2 Boons.",
+    "new": "a Save to end a [[Lingering]] on you gains 2 Boons (Item)."
+   },
+   {
+    "file": "book/rules-src/15-gear.md",
+    "old": "a [[Feint]] or a [[Tumble]] against you takes 2 Banes.",
+    "new": "a [[Feint]] or a [[Tumble]] against you takes 2 Banes (Item)."
+   },
+   {
+    "file": "book/rules-src/15-gear.md",
+    "old": "a [[Seek]] or a [[Point Out]] against you takes 1 Bane.",
+    "new": "a [[Seek]] or a [[Point Out]] against you takes 1 Bane (Item)."
+   },
+   {
+    "file": "book/rules-src/15-gear.md",
+    "old": "your [[Break Free]] gains 1 Boon, and a [[Grab]] against you takes 1 Bane.",
+    "new": "your [[Break Free]] gains 1 Boon (Item), and a [[Grab]] against you takes 1 Bane (Item)."
+   },
+   {
+    "file": "book/rules-src/15-gear.md",
+    "old": "a [[Shove]] or a [[Trip]] against you takes 1 Bane.",
+    "new": "a [[Shove]] or a [[Trip]] against you takes 1 Bane (Item)."
+   },
+   {
+    "file": "book/rules-src/15-gear.md",
+    "old": "or a [[Relocate]] against you takes 1 Bane, and",
+    "new": "or a [[Relocate]] against you takes 1 Bane (Item), and"
+   }
+  ]
+ },
+ {
+  "id": "P1-005",
+  "with": [],
+  "weight": "tidy",
+  "importance": 3,
+  "title": "Still Prone when you wake",
+  "problem": "Prone ends only when you Stand, but Unconscious doesn't repeat it, and the question comes up each time a Down PC is healed.",
+  "edits": [
+   {
+    "file": "book/rules-src/04-health.md",
+    "old": "- You can't take Actions, you are **Prone**, and you drop everything you hold.",
+    "new": "- You can't take Actions, you are **Prone**, and you drop everything you hold. When you wake, you are still Prone."
+   }
+  ]
+ },
+ {
+  "id": "P1-002",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Fire Bolt's stretch and Carry",
+  "problem": "The stretch writes 6 sq. again, the spell's normal range before Carry. Pointing to the normal range answers the question: Carry then lengthens both.",
+  "edits": [
+   {
+    "file": "book/cards/stage0/spells.json",
+    "old": "another creature within 6 sq. of you and 2 squares of the target is also a target",
+    "new": "another creature within the spell's normal range and 2 squares of the target is also a target"
+   }
+  ]
+ },
+ {
+  "id": "P1-004",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "A Reaction to the end of a turn",
+  "problem": "The moment is outside every turn, so it isn't said which turn the Reaction's use counts in.",
+  "edits": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "old": "so it is outside every creature's turn. Where",
+    "new": "so it is outside every creature's turn; a Reaction to it counts as used in the turn that just ended. Where"
+   }
+  ]
+ },
+ {
+  "id": "R1-010",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Dying stays Dying",
+  "problem": "Nothing says outright that a Dying creature stays Dying when Resolve becomes their higher damage. The table for damage taken while Dying shows it.",
+  "edits": [
+   {
+    "file": "book/rules-src/04-health.md",
+    "old": "- **Resolve** is dominant: you become **Shattered**.",
+    "new": "- **Resolve** is dominant: you become **Shattered**.\n\nYou stay Dying or Shattered even if your Dominant Damage changes later."
+   }
+  ]
+ },
+ {
+  "id": "R1-015",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "A tie inside one group",
+  "problem": "The last tie-break gives no answer between two creatures of the same side.",
+  "edits": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "old": "the Friendly creature (a PC or an ally of the PCs) goes first.",
+    "new": "the Friendly creature (a PC or an ally of the PCs) goes first; two creatures of the same side choose between them."
+   }
+  ]
+ },
+ {
+  "id": "R2-002",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Flanking: where the angle is",
+  "problem": "The sentence doesn't say that the 45° is measured at the enemy's center, nor that the larger creature is a flanker.",
+  "edits": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "old": "(measured between the centers of squares; the 45° edge counts, and any square of a larger creature's space can be used)",
+    "new": "(the angle is at the enemy's center, from the center of each flanker's square; the 45° edge counts, and a larger flanker can use any square of their space)"
+   }
+  ]
+ },
+ {
+  "id": "R4-004",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Crooked Step: the target chooses",
+  "problem": "The card doesn't say who picks between the extra AP and the fall. The cost is on the target's own Action, so it is the target.",
+  "edits": [
+   {
+    "file": "book/cards/stage0/witch.json",
+    "old": "The first [Move] Action the target uses on their turn costs 1 extra AP, or they fall Prone after their first square and the Action ends (2 rounds).",
+    "new": "The first [Move] Action the target uses on their turn costs 1 extra AP, or they fall Prone after their first square and the Action ends, as the target chooses (2 rounds)."
+   }
+  ]
+ },
+ {
+  "id": "R4-008",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Playtest Talents: \"of level 1\"",
+  "problem": "The note calls them Combat Talents of level 1, and a level 1 character has no slot for one (Chapter 5). Also seen: Chapter 5 says each Talent card writes its category, and the built card doesn't print it. That is for the builder (your decision T20), so no edit here.",
+  "edits": [
+   {
+    "file": "book/rules-src/22-talents.md",
+    "old": "Only the Talents of the playtest PCs are written, all Combat Talents of level 1.",
+    "new": "Only the Talents of the playtest PCs are written, all Combat Talents."
+   }
+  ]
+ },
+ {
+  "id": "R4-010",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Recalling uses Mind with any skill",
+  "problem": "Recalling a beast is a Mind Check of Survival, and Survival's two Attributes are Body and Instinct. The sentence doesn't say it is an exception.",
+  "edits": [
+   {
+    "file": "book/rules-src/18-skills.md",
+    "old": "**Recalling something** is a Mind Check of the skill whose field it is:",
+    "new": "**Recalling something** is a Mind Check of the skill whose field it is, even when Mind isn't one of its two Attributes:"
+   }
+  ]
+ },
+ {
+  "id": "R4-013",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Glossary: Resolve, Vigor",
+  "problem": "The row leaves out the Defense points put in Health.",
+  "edits": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "old": "your folk's bonuses, and the Stage steps.",
+    "new": "your folk's bonuses, the Stage steps, and the Defense points you put in them."
+   }
+  ]
+ },
+ {
+  "id": "R4-014",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Glossary: Cover from a creature",
+  "problem": "The row counts only blocked corners and leaves out a creature in the way, which gives Low cover.",
+  "edits": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "old": "1 Bane (Field) for one, 2 for two; three make the roll Doomed.",
+    "new": "1 Bane (Field) for one (or for a creature in the way), 2 for two; three make the roll Doomed."
+   }
+  ]
+ },
+ {
+  "id": "R4-015",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Glossary: Blinded",
+  "problem": "The row leaves out that every square is Difficult Terrain for a Blinded creature.",
+  "edits": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "old": "You can't see: heard creatures are Hidden to you; your Rolls",
+    "new": "You can't see: heard creatures are Hidden to you; every square is Difficult Terrain for you; your Rolls"
+   }
+  ]
+ },
+ {
+  "id": "R4-017",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Glossary: Basic Attack",
+  "problem": "The row says every class adds a line to the Basic Attack, and three classes don't.",
+  "edits": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "old": "Your class adds a line to it;",
+    "new": "Your class can add a line to it;"
+   }
+  ]
+ },
+ {
+  "id": "R4-020",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "[Mod] on a [Save] Action",
+  "problem": "The Glossary row and Chapter 1's Notation speak only of a roll. For a [Save] Action, [Mod] is the Modifier its DC uses (Modifier Damage).",
+  "edits": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "old": "or your Attribute Modifier on an Attribute Action. |",
+    "new": "or your Attribute Modifier on an Attribute Action. On a [Save] Action, the Modifier its DC uses. |"
+   },
+   {
+    "file": "book/rules-src/01-roll.md",
+    "old": "or your Attribute Modifier on an Attribute Action. |",
+    "new": "or your Attribute Modifier on an Attribute Action. On a [Save] Action, the Modifier its DC uses. |"
+   }
+  ]
+ },
+ {
+  "id": "R4-021",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Glossary: Stage",
+  "problem": "The row leaves out the Defense points a Stage gives, and that skill points don't wait for a Stage.",
+  "edits": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "old": "Your numbers change only at a new Stage (Modifiers, Health, Rally Points, Stage increases; never your Attributes).",
+    "new": "Your numbers change only at a new Stage (Modifiers, Health, Defense points, Rally Points, Stage increases; never your Attributes), except your skill points."
+   }
+  ]
+ },
+ {
+  "id": "R4-023",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Glossary: Ticks",
+  "problem": "The row leaves out that a [Save] Action's Tiers are turned over, and that a Tier with no damage removes no tick.",
+  "edits": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "old": "an Action removes its Tier's ticks once,",
+    "new": "an Action that damages them removes its Tier's ticks once (turned over for a [Save] Action: Tier 1 removes 3),"
+   }
+  ]
+ },
+ {
+  "id": "R4-024",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Glossary: Signature roll",
+  "problem": "The rows for Arms roll and Power roll leave out [Save] Actions, and this row doesn't.",
+  "edits": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "old": "| An Action with the Signature trait. |",
+    "new": "| An Action with the Signature trait and not the Save trait. It rolls your Signature Modifier. |"
+   }
+  ]
+ },
+ {
+  "id": "R4-026",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Glossary: Lingering",
+  "problem": "A Lingering can write its own pool and its own DC, and the row gives only the usual ones.",
+  "edits": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "old": "(Vigor for Bo/In, Resolve for Mi/Ap); Shake Off (1 AP) and a Save against DC 13 end it;",
+    "new": "(Vigor for Bo/In, Resolve for Mi/Ap, unless it writes its pool); Shake Off (1 AP) and a Save against DC 13, or the DC it writes, end it;"
+   }
+  ]
+ },
+ {
+  "id": "R4-027",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Six cards with no Target line",
+  "problem": "Every Action names its Target (your ruling), and Quick Study, Never the Same Way Twice, Light Step, Sharp Eyes, Take Aim and Stoke have none. Each affects its user, so \"You\". The Seek and the Assess inside two of them keep their own targets. Kindling only changes the ground, so it needs none.",
+  "edits": [
+   {
+    "file": "book/cards/stage0/folk.json",
+    "old": "\"flavor\": \"You've seen enough of their kind to know where it gives.\",",
+    "new": "\"flavor\": \"You've seen enough of their kind to know where it gives.\",\n   \"target\": \"You\","
+   },
+   {
+    "file": "book/cards/stage0/folk.json",
+    "old": "\"flavor\": \"You never do it the way they expect.\",",
+    "new": "\"flavor\": \"You never do it the way they expect.\",\n   \"target\": \"You\","
+   },
+   {
+    "file": "book/cards/stage0/folk.json",
+    "old": "\"flavor\": \"You cross ground others stumble over, and nobody quite catches you.\",",
+    "new": "\"flavor\": \"You cross ground others stumble over, and nobody quite catches you.\",\n   \"target\": \"You\","
+   },
+   {
+    "file": "book/cards/stage0/folk.json",
+    "old": "\"flavor\": \"Nothing moves at the edge of your sight without you knowing.\",",
+    "new": "\"flavor\": \"Nothing moves at the edge of your sight without you knowing.\",\n   \"target\": \"You\","
+   },
+   {
+    "file": "book/cards/stage0/talents-pt.json",
+    "old": "\"flavor\": \"You plant your feet, slow your breath, and let the world narrow to the arrowhead.\",",
+    "new": "\"flavor\": \"You plant your feet, slow your breath, and let the world narrow to the arrowhead.\",\n   \"target\": \"You\","
+   },
+   {
+    "file": "book/cards/stage0/sorcerer.json",
+    "old": "\"flavor\": \"You draw a slow breath and the heat in your blood rushes to your hands.\",",
+    "new": "\"flavor\": \"You draw a slow breath and the heat in your blood rushes to your hands.\",\n   \"target\": \"You\","
+   }
+  ]
+ },
+ {
+  "id": "R4-028",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Sharp Eyes: the wrong link",
+  "problem": "The card sends you to the Hide card for how long Point Out lasts. The rule is in Chapter 3, Hiding.",
+  "edits": [
+   {
+    "file": "book/cards/stage0/folk.json",
+    "old": "This lasts as long as [[Point Out]]'s would (see [[Hide]]).",
+    "new": "This lasts as long as [[Point Out]]'s would (see [[Hiding]])."
+   }
+  ]
+ },
+ {
+  "id": "X1-008",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Not every Reaction costs AP",
+  "problem": "The sentence says every Reaction costs AP, and a 0R Reaction doesn't.",
+  "edits": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "old": "Every Reaction has a Frequency and costs AP, so a chain always ends.",
+    "new": "Every Reaction costs AP or is limited by its Frequency, so a chain always ends."
+   }
+  ]
+ }
+]
