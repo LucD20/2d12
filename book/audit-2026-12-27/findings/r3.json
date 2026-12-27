@@ -1,0 +1,491 @@
+[
+ {
+  "id": "R3-001",
+  "where": "Chapter 14, Ticks",
+  "kind": "two-readings",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "**An Action that damages a Minion removes ticks equal to its Tier against that Minion**"
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "**once an Action, whatever the Action does.**"
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "It is part of the original Action, so it **costs no AP**."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/gear.md",
+    "quote": "Effect: Make two [[Basic Attack|Basic Attacks]] with the Nadziak, each against any creature."
+   }
+  ],
+  "problem": "The tick rule assumes an Action has one Tier against a Minion. Hammer Then Beak makes two Basic Attacks as Linked Actions, each with its own roll and Tier. When both hit the same 3-tick Minion with a Tier 2, the rule doesn't say whether the Minion loses 2 ticks or 4, and if it is once, which of two different Tiers counts.",
+  "readings": [
+   "Each Basic Attack is an Action, so each removes its own Tier's ticks: two Tier 2 results kill a 3-tick Minion.",
+   "The Linked Actions are part of one Action, so ticks are removed once: the Minion survives (and which Tier counts when they differ isn't written)."
+  ],
+  "searched": "'tick' in every chapter and card; Chapter 2 Linked Actions; Chapter 4 Instances of Damage; Chapter 1 Several Targets; Glossary Ticks, Linked Action",
+  "confidence": "high"
+ },
+ {
+  "id": "R3-002",
+  "where": "Chapter 14, Their other Actions; Ash Acolyte, Ash Priest",
+  "kind": "contradiction",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "**An NPC's [Area] Action is rare:** an Encounter Action, or one that costs 3 AP. A Round Action of 2 AP hits one creature, or up to two."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "- **Ashfall** (Spell; Round, 2 AP; Fire 1 • Conjuration 1; [Power, Area, Incanted, Spell]; 6 sq.; Area: 1 Burst)."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "- **Censer Smoke** (Spell; Round, 2 AP; Fire 1 • Thaumaturgy 1; [Power, Save, Area, Handle, Spell]; 6 sq.; Area: 1 Burst;"
+   }
+  ],
+  "problem": "The rule says an NPC's [Area] Action is an Encounter Action or costs 3 AP. Two printed creatures have a 2 AP Round Action with an Area, one of them on a Minion. A GM who copies them breaks the rule, and a GM who follows the rule can't build them. Nothing says that spells, or Areas that deal no damage, are exempt.",
+  "searched": "'Area' in Chapter 14; Chapter 10 for an NPC spell exception; Chapter 3 Areas",
+  "confidence": "high"
+ },
+ {
+  "id": "R3-003",
+  "where": "Ash Templar, Shield the Faithful; Ticks",
+  "kind": "card-vs-rule",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Interrupt: an enemy's [Strike] Action would damage an Ashbound ally within 2 squares of the templar. Effect: the templar takes half of that damage (rounded up), and the ally takes the rest."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "A Tier that deals the Minion no damage removes none"
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "**Ash Acolyte** (Minion, CV 30, level 1). **3 ticks.**"
+   }
+  ],
+  "problem": "A Minion loses ticks by the Tier, not by the amount of damage, unless the damage is 0. When the templar shields an Ash Acolyte, the acolyte still takes the rest, so they lose all the same ticks, and the templar takes half the damage for nothing. By the general tick rule, anything that halves or splits damage does nothing for a Minion unless it reaches 0, and the chapter never says so.",
+  "searched": "'half' and 'split' in Chapters 1, 4 and 14; Ticks 1 to 7; Glossary Ticks, Guard",
+  "confidence": "high"
+ },
+ {
+  "id": "R3-004",
+  "where": "Chapter 2, Defenses against Chapter 14, An NPC's armor",
+  "kind": "contradiction",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "(or a creature's printed Armor Defense) + items + bonuses − penalties. While you wear no [[Armor|armor]], it is lowered by 2; armor gives a passive rather than Armor Defense."
+   },
+   {
+    "file": "book/rules-src/15-gear.md",
+    "quote": "**Wearing no armor.** While you wear no armor, your Armor Defense is lowered by 2."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "and none of its numbers (the NPC's Defenses, Speed and Resistances are their stat block's). An NPC with no armor wears no material."
+   }
+  ],
+  "problem": "Chapter 2 starts from a creature's printed Armor Defense and in the next sentence lowers it by 2 while they wear no armor. The Wolf, the Grave Wisp, the Ogre Chieftain and the Ash Priest wear none. Read with Chapter 2, a Wolf printed at Armor Defense 14 is attacked at 12. Chapter 14 says only that armor gives an NPC nothing but a material; it never says that the −2 for no armor doesn't apply to them.",
+  "readings": [
+   "The printed Armor Defense is final, whatever the NPC wears.",
+   "The printed number is the base, and an NPC with no armor defends at 2 less."
+  ],
+  "searched": "'no armor' in every chapter; Glossary Armor, Natural Armor, Armor Materials; Chapter 2 Stacking",
+  "confidence": "high"
+ },
+ {
+  "id": "R3-005",
+  "where": "Chapter 14, Grunts, Building a creature step 5, Pricing; Goblin Sneak",
+  "kind": "wrong-example",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "a 2 AP Round Action at their rank's reference;"
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "> A Minion (about 7 damage in a fight) is given a Round Action the size of a Grunt's: their one act deals about 12 instead of 7. X = 5: their CV is 30 × √(1 + 5 ÷ 7) = 39, rounded to 40."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "**Goblin Sneak** (Minion, CV 30, level 1)."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Requirement: the goblin flanks the target. Tier 2: [V] 5 + 1d12 Pi. Tier 3: [V] 11 + 1d12 Pi."
+   }
+  ],
+  "problem": "Step 5 asks for a Round Action at the rank's reference, but the chapter gives a reference only for a Grunt and a Standard, none for a Minion. The one worked example prices a Minion with a Grunt-sized Round Action at CV 40. The Goblin Sneak is that Minion (Knife in the Back is the Grunt's 11½ / 18) and is printed at CV 30 with no reason given. A GM building a Minion can't tell which to follow. (The records say Lucas kept the goblin at 30 on purpose, for a trial; the book doesn't.)",
+  "searched": "'reference' and 'Round Action' in Chapter 14, Minions, Ticks, The ranks; Glossary Minion; bestiary-design.md for the goblin's CV",
+  "confidence": "high"
+ },
+ {
+  "id": "R3-006",
+  "where": "Chapter 14, Squads; Chapter 2, Swapping Initiative",
+  "kind": "missing-rule",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "**Minions act in squads of up to 2.** A squad takes one place in its side's turn order"
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "you can spend **1 AP** to swap places in the turn order with an ally who hasn't had a turn this round, or with one of your group's empty places later in the round."
+   }
+  ],
+  "problem": "A swap is written for one creature with a place of their own. Two Minions in a squad share one place. When one Minion of the squad pays to swap, or an Orc wants to swap with a goblin in a squad, the rules don't say whether the whole squad moves, whether the squad splits, or whether both Minions pay.",
+  "readings": [
+   "The squad's place moves, with both Minions in it, for one Minion's 1 AP.",
+   "Only the Minion who swaps moves, and the squad splits.",
+   "A Minion in a squad can't swap."
+  ],
+  "searched": "'squad' in every chapter; Chapter 2 Initiative, Places, Swapping Initiative, Rounds and Durations; Glossary Squad, Initiative slot",
+  "confidence": "high"
+ },
+ {
+  "id": "R3-007",
+  "where": "Orc Warrior, Cleaving Arc",
+  "kind": "two-readings",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Reach (1); two creatures; Arms vs. Armor Defense). *The axe goes through the first and doesn't stop.* Requirement: the second target is adjacent to the first."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "\"Two creatures\" is one or two. When an Action needs all of them, its Target says so"
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "To use the Action, you must meet it; otherwise you can't use it at all."
+   }
+  ],
+  "problem": "'Two creatures' lets the orc attack a single PC. The Requirement speaks of a second target, and an Action whose Requirement isn't met can't be used at all. With only one PC in reach, one GM uses the orc's 2 AP Action and another says it can't be used.",
+  "readings": [
+   "With one target the Requirement has nothing to check, so the orc can use it on one creature.",
+   "With no second target the Requirement isn't met, so the orc needs two adjacent creatures."
+  ],
+  "searched": "Chapter 2 Targets and Requirements; Chapter 1 Rules Language (Up to); Great Sweep and Sweep the Legs, which target two creatures without this Requirement",
+  "confidence": "medium"
+ },
+ {
+  "id": "R3-008",
+  "where": "Gear, Milanese Harness",
+  "kind": "contradiction",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/15-gear.md",
+    "quote": "- **Passive:** no enemy can move through your space, even while you're [[Bloodied]]."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "Special: You can move through enemies' spaces (never ending in one)."
+   },
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "(a Tumble still passes, as it passes any enemy)"
+   }
+  ],
+  "problem": "The passive says no enemy can move through the wearer's space, with no exception. Tumble says you can move through enemies' spaces. An enemy who Tumbles at the wearer is stopped by one text and rolls to pass by the other; so is a creature with a Feature such as Drifting. The project's log says a Tumble still passes, but the armor's text doesn't.",
+  "readings": [
+   "Nothing passes the wearer, a Tumble included.",
+   "The passive only cancels what Bloodied allows: a Tumble still passes."
+  ],
+  "searched": "'Milanese', 'Tumble' and 'pass through' in every chapter; Chapter 3 Creatures in your way; the Tumble card; Coat of Plates; rules-backlog.md",
+  "confidence": "high"
+ },
+ {
+  "id": "R3-009",
+  "where": "Gear, Properties; Chapter 7, Weapon and Ranged",
+  "kind": "contradiction",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/15-gear.md",
+    "quote": "An Action with the Weapon trait and the Melee or Ranged trait needs a weapon with that property."
+   },
+   {
+    "file": "book/rules-src/07-traits.md",
+    "quote": "A [Weapon] Action with the Melee or Ranged trait needs a weapon with that property."
+   },
+   {
+    "file": "book/rules-src/07-traits.md",
+    "quote": "A [Ranged, Weapon] Action needs a ranged weapon, or a weapon with the Thrown property used thrown."
+   },
+   {
+    "file": "book/rules-src/15-gear.md",
+    "quote": "| Dirk | Knives | Light, Melee, Thrown, Concealable |"
+   }
+  ],
+  "problem": "A Dirk or a Spear has the properties Melee and Thrown, not Ranged. Chapter 15 and the Weapon trait say a [Ranged, Weapon] Action needs the Ranged property, so a thrown Dirk can't be used for one. The Ranged trait and Chapter 3 say it can. The orc's Barbed Javelin, a [Weapon, Ranged] Action with a Spear, is illegal by the first two texts.",
+  "searched": "'Thrown' in every chapter; Chapter 3 Weapon Actions and Your Weapon; Chapter 7 Melee, Ranged, Weapon; Glossary Thrown, Properties",
+  "confidence": "high"
+ },
+ {
+  "id": "R3-010",
+  "where": "Nadziak, Hammer Then Beak",
+  "kind": "card-vs-rule",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/gear.md",
+    "quote": "Target: One creature\nEffect: Make two [[Basic Attack|Basic Attacks]] with the Nadziak, each against any creature."
+   },
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "**Target:** whom it affects. Every Action names its Target"
+   }
+  ],
+  "problem": "The card's Target line says one creature, and its Effect says each Basic Attack goes against any creature. A player who wants to hit two different foes is told no by the Target line and yes by the Effect. The Effect was changed on purpose from 'against the target' and the Target line wasn't.",
+  "readings": [
+   "The Effect wins: the two attacks can go to two creatures.",
+   "The card has one target, so both attacks go to that creature."
+  ],
+  "searched": "Hammer Then Beak in rules-backlog.md and Chapter 15; Chapter 2 Linked Actions (target) and Targets",
+  "confidence": "medium"
+ },
+ {
+  "id": "R3-011",
+  "where": "Chapter 14, Ratings and Building a creature step 5",
+  "kind": "missing-rule",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "- **Damage ×** multiplies the average of every damage line on the creature's cards, their riders' damage included."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Two Basic attacks at their rank's numbers, with their damage rating applied"
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Tier 2: [V] 1d10! Bl. Tier 3: [V] 4 + 1d12! Bl. Critical: [V] 1d10! Bl."
+   }
+  ],
+  "problem": "Every printed Basic attack has a Critical row, but the rank table, the steps and the Basic attack section never mention one. The finished Wolf has two that no step told the GM to write. The Damage rating covers 'every damage line', yet the damage Low creatures (Ash Priest, Pyre Guard) keep the same Critical 1d10! as a Moderate one. A GM doesn't know whether to write the row, nor whether the rating changes it.",
+  "searched": "'Critical' in Chapter 14 (only in the creatures' cards); Chapter 1 Critical (an Action with no row gets a plain Tier 3); Glossary Critical, Basic attack, Rating",
+  "confidence": "high"
+ },
+ {
+  "id": "R3-012",
+  "where": "Chapter 14, Elites",
+  "kind": "two-readings",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "For reference, one that hits several creatures deals about twice a Standard's 2 AP Round Action."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "about 15 / 23½ to one creature, or 11 / 17 to each of up to two."
+   }
+  ],
+  "problem": "This is the only number a GM has to write an Elite's Encounter Action. 'Twice a Standard's 2 AP Round Action' can mean twice to each creature or twice in total, and the Standard's Action has two sizes to double. The two readings differ by a factor of two or more.",
+  "readings": [
+   "Each creature hit takes twice what the Standard's Action deals to one creature.",
+   "All the creatures hit take together about twice what the Standard's Action deals."
+  ],
+  "searched": "'Encounter Action' in Chapter 14; The ranks; Pricing; bestiary-design.md, which also calls it unsettled",
+  "confidence": "high"
+ },
+ {
+  "id": "R3-013",
+  "where": "Chapter 14, What an Action attacks; Pyre Guard, Sweep the Legs",
+  "kind": "contradiction",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "1. **The Defense it attacks:** Armor Defense or Ward Defense."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Requirement: each target's SR is at most 1 higher than the guard's; Arms vs. Instinct)."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "An Action against a creature rolls against one of their three **Defenses**"
+   }
+  ],
+  "problem": "The rule for writing an NPC's Action allows two Defenses, Armor or Ward. Sweep the Legs attacks a third, an Attribute DC, which Chapter 2 counts as a Defense. A GM can't tell if their creature may do the same. The card also writes 'Arms vs. Instinct', where every other card writes 'Instinct DC'.",
+  "searched": "'three separate choices' and 'DC' in Chapter 14; Chapter 2 Defenses; the Basic Actions' Attack lines",
+  "confidence": "high"
+ },
+ {
+  "id": "R3-014",
+  "where": "Chapter 14, Assess and Common knowledge; The wolf",
+  "kind": "contradiction",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Every stat block has two more lines, for the players' side of the table:"
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "**Wolf** (Grunt, Skirmisher, CV 50, level 1). Health 19 (Vigor 12, Resolve 7)."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "The hounds are the [[Building a creature, step by step|Wolf]] built above."
+   }
+  ],
+  "problem": "Every stat block is said to have an Assess line and a Common knowledge line. The Wolf, the one creature built step by step and used in the second playtest set, has neither, and none of the seven steps tells the GM to write them (nor the creature's Tags or armor). A player who Assesses the wolf gives the GM no skill, no DC line and no Common knowledge to read.",
+  "searched": "'Assess' and 'Common knowledge' in Chapter 14 (the other eight creatures have both); the Assess card",
+  "confidence": "high"
+ },
+ {
+  "id": "R3-015",
+  "where": "Chapter 14, Ratings; Chapter 1, Rounding",
+  "kind": "contradiction",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "Round up by default. When a rule divides or multiplies a number and the result isn't a whole number, round it up, unless the rule says otherwise."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "**Health Low**, 24 × 0.8 = **19**."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "| Health | ×0.8 | the rank's | ×1.25 | ±12% |"
+   }
+  ],
+  "problem": "24 × 0.8 is 19.2. The book's rule rounds up, to 20; the worked example writes 19. The Ratings table doesn't say how a Health is rounded, so a GM who follows Chapter 1 gets a different creature from the example. The Encounter Score table also rounds to the nearest (42.2 is written 42) without saying so.",
+  "searched": "'round' in Chapters 1 and 14; Glossary Rating, Encounter Score",
+  "confidence": "high"
+ },
+ {
+  "id": "R3-016",
+  "where": "Chapter 14, An NPC's numbers and step 4",
+  "kind": "wrong-example",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "**As a guide, a level 1 creature's four Attributes add up to +3 or +4**"
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "choose their Attributes (each −1 to +3, usually +3 or +4 in all)"
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Instinct +2, Body +1, Appeal 0, Mind −1; Medium, Reach 1, Steadiness 0."
+   }
+  ],
+  "problem": "Step 4 says the Attributes usually add up to +3 or +4, and the example under it chooses four that add up to +2 without a word about it. The Grave Wisp and the Ash Acolyte also add up to +2 and the Goblin Sneak to +1: every printed Minion and Grunt is under the guide. The GM can't tell if the guide is only for Standards and Elites.",
+  "searched": "'Attributes' in Chapter 14; the nine stat blocks added up",
+  "confidence": "high"
+ },
+ {
+  "id": "R3-017",
+  "where": "Chapter 14, Pricing what a creature adds; the Wolf's Hit and Run",
+  "kind": "two-readings",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "A Feature that happens by itself on a trigger takes both places, the Reaction's and the Feature's: nothing stops it."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "After the wolf uses Bite, they can Evade 1."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "They get no Reaction: I leave the free slot empty."
+   }
+  ],
+  "problem": "Hit and Run is a Feature that follows a moment (the wolf uses Bite), costs nothing and can't be stopped by Staggered. By the pricing rule it could fill both free places. The example says the Reaction's place is still free. A GM who adds a Reaction to the wolf doesn't know if it is free or must be priced.",
+  "readings": [
+   "Only a Feature that answers another creature or the creature's own fall takes both places: the wolf has a free Reaction left.",
+   "Any Feature set off by a moment takes both: the wolf's places are full."
+  ],
+  "searched": "'Feature' in Chapter 14, An NPC's Actions ('A Feature that says \"When…\"'), Pricing, steps 5 and 6",
+  "confidence": "medium"
+ },
+ {
+  "id": "R3-018",
+  "where": "Chapter 14, Pricing what a creature adds, the condition table",
+  "kind": "missing-rule",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "**A condition rider** is priced as damage: its worth below, times the chance it lands"
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Daunted costs the target about a Bane on each roll; at one time in five, that is under a point too."
+   }
+  ],
+  "problem": "A rider is priced with 'its worth below', but the table leaves out Daunted, Blinded, Pressed, Riled and Winded, and every Forced Movement. Daunted is on three printed creatures, and the worked example has to make up a price for it. A GM who gives a creature one of these has no number to use.",
+  "searched": "The condition table against Chapter 8's headings; 'Daunted', 'Pushed', 'Pulled' in Chapter 14",
+  "confidence": "medium"
+ },
+ {
+  "id": "R3-019",
+  "where": "Ash Cult spells",
+  "kind": "wording",
+  "weight": "tidy",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "[Power, Save, Ranged, Handle, Spell]; 6 sq.; one creature; Instinct Save against the acolyte's Power DC, 13)."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "[Power, Area, Incanted, Spell]; 6 sq.; Area: 1 Burst)."
+   },
+   {
+    "file": "book/rules-src/07-traits.md",
+    "quote": "and has the [[Handle]] and [[Incanted]] traits** unless [[Subtle]] removes them, whether or not its card writes them."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/spells.md",
+    "quote": "Power · Ranged · Strike · Focus · Spell"
+   }
+  ],
+  "problem": "Every spell has both Handle and Incanted. The other spells write neither, but Anoint in Ash and Censer Smoke write only Handle and Ashfall only Incanted. A GM whose acolyte has a full hand, or can't speak, reads the card as needing just the one it names.",
+  "searched": "'Handle' and 'Incanted' in Chapters 7, 10 and 14 and the spell cards",
+  "confidence": "medium"
+ },
+ {
+  "id": "R3-020",
+  "where": "Ash Acolyte, Kindling",
+  "kind": "typo",
+  "weight": "tidy",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Trigger: the acolyte goes Down. The square they occupied becomes Hazardous Terrain for 2 rounds [HT: Entering]: [V] 2 Fi."
+   },
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "Every line of a card has a label that says what it is:"
+   }
+  ],
+  "problem": "Kindling's second sentence has no 'Effect:' label. Every other Reaction in the chapter has one, and Foundry's copy of this card does too.",
+  "searched": "The Reactions of Chapter 14; Foundry's copy in cards-text/bestiary.md",
+  "confidence": "high"
+ }
+]

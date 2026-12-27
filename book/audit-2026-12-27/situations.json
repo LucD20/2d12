@@ -1,0 +1,399 @@
+[
+  {
+    "id": "S01",
+    "topic": "timing and Reactions",
+    "setup": "Squares are (x, y): x counts east, y counts north. Open, flat ground. Nick, an archer with a Recurve Bow, stands at (0, 0) and has 2 AP left from his last turn. An Orc Warrior (Speed 5, axe in hand, Reach 1) stands at (5, 0) and uses Charge against Nick, along the row y = 0. Nick uses Snap Shot (1R; Interrupt: The target would enter a square adjacent to you; Setup: You Evade 1) as the orc is about to enter (1, 0). He Evades to (-1, 1), shoots, and gets a Tier 2: the orc takes 4 Vigor damage and is still up, neither Bloodied nor Strained.",
+    "questions": [
+      "In which square is the orc when Snap Shot's damage lands?",
+      "In which square does the orc's Charge end?",
+      "Does the orc make the Charge's Basic Attack against Nick?"
+    ]
+  },
+  {
+    "id": "S02",
+    "topic": "timing and Reactions",
+    "setup": "Squares are (x, y): x counts east, y counts north. Zack (Speed 5, Steadiness 0, Arming Sword) stands at (0, 0) and an Orc Warrior (Speed 5, Steadiness 0, Vigor 31, 24 Vigor damage taken, 3 AP) at (1, 0). There is open, flat ground behind the orc. On his turn Zack makes a Basic Attack with the feature Press the Advantage (after the Tiers: \"Tier 3: you can Push them 2. When you Push a creature this way, you can Advance up to the number of squares the creature was Pushed (after Steadiness), in a straight line toward the last square of the Push\"). He gets a Tier 3 and deals 9 Vigor damage. The orc uses Blood for Blood (Round, 1R; Requirement: the orc is Bloodied. Trigger: the target deals Vigor damage to the orc, the blow that makes the orc Bloodied counts. Effect: the orc Advances up to 2 toward the target, then makes a [Melee] Basic attack against them with 1 Bane). The orc doesn't need to move, and gets a Tier 3 with Hamstringing Axe: 12 Vigor damage and Hindered (EoT). Zack is still not Bloodied. Zack then wants to Push the orc straight east as far as he can and follow them as far as he can.",
+    "questions": [
+      "Does the orc's attack happen before or after the Push?",
+      "What is the most squares Zack can Push the orc?",
+      "What is the most squares Zack can then Advance with Press the Advantage?"
+    ]
+  },
+  {
+    "id": "S03",
+    "topic": "timing and Reactions",
+    "setup": "Four Goblin Sneaks, A, B, C and D, fight Nick in the open. Each is within 6 squares of him, everyone has Line of Effect to everyone, and nobody is hidden. A and B have 2 ticks left each, C and D have 3 each. Each goblin has 3 AP and an unused Goblin Shriek (Encounter, 1R, 6 sq., target: the triggering creature; Trigger: a Goblin ally goes Down; Effect: the goblin uses Jeer against the target). On his turn Nick uses Strafe against A, B and C, and his roll is a Tier 2 against each of them. It deals damage to all three.",
+    "questions": [
+      "Which goblins are Down after Strafe's damage?",
+      "What is the largest number of Jeers Nick can receive because of this Strafe, and from which goblins?",
+      "If C uses Goblin Shriek here and no other Reaction, how many AP does C have when their next turn starts?"
+    ]
+  },
+  {
+    "id": "S04",
+    "topic": "timing and Reactions",
+    "setup": "The turn order is Krysta, Orc A, John, Orc B, Nari, and no place is empty between them. In round 1, on her turn, Krysta makes Orc A \"Provoked 1 by Krysta (1 round)\". Later in round 1, on Orc B's turn, Krysta becomes Hindered (EoT). In round 2 her turn starts with 4 AP. Before any other Action she spends 1 AP to swap places with Nari, who takes his whole turn at once. After it, Orc A takes their turn, John his, Orc B theirs, and then Krysta takes hers with the AP she kept. Krysta has a Reaction that costs 1R, and its Trigger happens on Orc A's turn of round 2.",
+    "questions": [
+      "Is Orc A still Provoked by Krysta during Orc A's turn of round 2?",
+      "Can Krysta use her 1R Reaction on Orc A's turn of round 2?",
+      "At the end of whose turn does Krysta's Hindered end?"
+    ]
+  },
+  {
+    "id": "S05",
+    "topic": "timing and Reactions",
+    "setup": "Dave has 4 AP each turn and no other effects. In round 1, on his turn, he is Slowed 1 from an enemy's card that writes no duration, and he ends the turn with 1 AP unspent. After that turn, still in round 1 and in this order: a goblin's Action makes him Dazed 1; he uses a Reaction that costs 1R; an ally uses the 1 AP Version of Rouse on him (\"The target is Quickened 1 on their next turn\"); and a priest's Action makes him Dazed 2. Nothing else gives or takes AP. On his turn in round 2 he spends every AP he has.",
+    "questions": [
+      "How many AP does Dave have after regaining AP at the end of his turn in round 1?",
+      "How many AP can he spend on his turn in round 2?",
+      "How many AP does he have after regaining AP at the end of his turn in round 2?"
+    ]
+  },
+  {
+    "id": "S06",
+    "topic": "timing and Reactions",
+    "setup": "Squares are (x, y): x counts east, y counts north. An Orc Warrior (Armor Defense 13, Vigor 31, no damage taken) is Prone at (0, 0). John stands at (1, 0) with an Arming Sword. Paul, John's ally, stands at (-1, 0) and holds only a Hunting Bow in one hand; his other hand is empty. No other enemy is near. On the orc's turn, the orc uses the Stand Action. John uses a Reaction, Opportunity Attack (Round, 1R; Interrupt: \"An enemy within your Reach would leave a square during a [Move] Action, or would use the Stand Action\"; Effect: \"Make a Basic Attack against the target\"). His dice show 9 and 7 and his Arms Modifier is +2. He has no Boons or Banes except those that come from the positions and the conditions described here.",
+    "questions": [
+      "What is John's final total, with Boons and Banes, and which Tier is it?",
+      "After the attack, does the orc's Stand Action still happen, and does the orc end it Prone or standing?"
+    ]
+  },
+  {
+    "id": "S07",
+    "topic": "timing and Reactions",
+    "setup": "The turn order is Wes, an empty place, Paul, then an Ogre Chieftain (4 AP, no AP spent since the end of their last turn). Wes (Vigor 20, 15 Vigor damage taken, Steadiness 0) ends his turn adjacent to the ogre. He has Lingering [V] 3 Pi (Bo/In). When his turn ends, the ogre uses Backhand (Turn, 1R; Trigger: an enemy ends their turn adjacent to the ogre; Effect: the target takes [V] 1d6 Bl and is Pushed 2) and the d6 shows 3. Wes has no Guard and no Resistance, and there is only open ground behind him. Then Paul takes his turn and ends it adjacent to the ogre too.",
+    "questions": [
+      "How much Vigor damage has Wes taken in all when Backhand's Push is applied, and is he Bloodied at that moment?",
+      "What is the most squares the ogre can Push Wes?",
+      "Can the ogre use Backhand again when Paul's turn ends, before the ogre's own turn?"
+    ]
+  },
+  {
+    "id": "S08",
+    "topic": "timing and Reactions",
+    "setup": "Squares are (x, y): x counts east, y counts north. A Pyre Guard (4 AP) stands at (0, 0) with Not One Step (Turn, 1R, Reach (2), target: the triggering creature; Trigger: an enemy within 2 squares of the guard moves; Effect: the guard uses Spear Thrust against the target. On a Tier 3, the target's movement is disrupted: it ends in the square they were in). Jared (Speed 5, 4 AP, Arming Sword, Range 1) stands at (3, 0) on open ground. Case 1: Jared Advances to (2, 0) and stops. Case 2: Jared Advances to (2, 0), then (1, 0), and means to go on to (1, 1); the guard uses Not One Step at the earliest moment they can and gets a Tier 3. Jared stays up.",
+    "questions": [
+      "In case 1, can the guard use Not One Step?",
+      "In case 2, in which square does Jared's Advance end?",
+      "In case 2, can Jared then make a Basic Attack with his Arming Sword against the guard without moving again?"
+    ]
+  },
+  {
+    "id": "S09",
+    "topic": "movement, forced movement, Engaged, flanking, height",
+    "setup": "Squares are (x, y): x counts east, y counts north. Wes stands at (0, 0) with both hands free. A Medium enemy knight (Steadiness 1, Resistance Blunt 1, no Guard, neither Bloodied nor Strained) stands at (1, 0). The square (2, 0) is empty, and a stone wall fills the column x = 3. Wes uses the 2 AP Version of Shove and gets a Tier 3 (Pushed 5), not a Critical. He aims the knight straight east, as far as the rules let him, to deal the most Collision damage. Then he follows as far as the Shove lets him.",
+    "questions": [
+      "In which square does the knight end?",
+      "How much Vigor damage does the knight take?",
+      "In which square can Wes end after following with the Shove's Advance?"
+    ]
+  },
+  {
+    "id": "S10",
+    "topic": "movement, forced movement, Engaged, flanking, height",
+    "setup": "Drak has Speed 6 and 4 AP on his turn, and nothing changes his Speed. No enemy is near. With his first Advance he moves 3 squares diagonally northeast and then goes east as far as he can, all on clear ground. He uses Interact, then Advances again: the first step is diagonally northeast into a square of rubble (Difficult Terrain), and after that he goes straight east on clear ground as far as he can.",
+    "questions": [
+      "How many squares east does he move in the first Advance, after the three diagonal ones?",
+      "How much movement does the first step of the second Advance cost?",
+      "How many squares east can he move after that step?"
+    ]
+  },
+  {
+    "id": "S11",
+    "topic": "movement, forced movement, Engaged, flanking, height",
+    "setup": "Squares are (x, y): x counts east, y counts north. All on open, flat ground in Bright light, everyone Clear to everyone. A goblin stands at (0, 0). Zack stands at (1, 0) with an Arming Sword (Range 1). Krysta stands at (-2, 1) with a melee weapon whose only Range number is 2 and that has no Long property. An orc, the goblin's ally, stands at (2, 1) with a Range 1 melee weapon. John stands at (0, -6) with a Hunting Bow. Zack, Krysta and John are allies. Nobody else is on the map, and nobody is Prone.",
+    "questions": [
+      "How many Field Boons does Zack gain from flanking on a Melee attack against the goblin, and how many does Krysta?",
+      "Is Krysta Engaged with anyone?",
+      "How many Field Banes does John take on a Basic Attack with his bow against the goblin?"
+    ]
+  },
+  {
+    "id": "S12",
+    "topic": "movement, forced movement, Engaged, flanking, height",
+    "setup": "Squares are (x, y): x counts east, y counts north. Wes (Speed 6, not Hindered) stands at (0, 0) and holds a Medium goblin, Grabbed, who stands at (-1, 0). Wes uses Advance and drags the goblin. He plans this path, his first movement of the turn: (1, 0), then diagonally to (2, 1), then (3, 1), which is rubble (Difficult Terrain); the other squares are clear. Mark, Wes's ally, stands at (-1, 1) with an Arming Sword and has a Reaction, \"Interrupt: An enemy within your Reach would leave a square during a [Move] Action\", and the AP for it.",
+    "questions": [
+      "How far along the path can Wes get with this Advance: in which square does he end?",
+      "In which square is the goblin then?",
+      "Can Mark use his Reaction against the goblin when the goblin leaves (-1, 0)?"
+    ]
+  },
+  {
+    "id": "S13",
+    "topic": "movement, forced movement, Engaged, flanking, height",
+    "setup": "Dave (Medium, Reach 1, Arming Sword with Range 1, a free hand) stands on the floor. Goblin A stands on a ledge that is 1 square higher than the floor, in the square next to Dave on the map, straight north of him. The ledge is flat and goes on north for 4 squares. Goblin B stands on a different ledge that is 2 squares higher than the floor, in the square next to Dave on the map, straight east of him. All have Line of Effect to each other. Krysta stands on the floor, 7 squares west of a third goblin, C, who stands on a balcony 3 squares higher than the floor. She has a Hunting Bow (Range 8 / 16 / 24).",
+    "questions": [
+      "Can Dave make a Basic Attack with his sword against A? Against B?",
+      "Dave Shoves A and gets \"Pushed 2\", aimed straight north. How many squares does A move, and at what height above the floor does A end?",
+      "How many squares away is C from Krysta, and does she take a Bane for range?"
+    ]
+  },
+  {
+    "id": "S14",
+    "topic": "movement, forced movement, Engaged, flanking, height",
+    "setup": "Squares are (x, y): x counts east, y counts north. A corridor is 1 square wide and runs east between stone walls. Lana (Speed 6, 4 AP) stands at (0, 0). Her ally Paul stands at (1, 0). An orc, an enemy who is Bloodied but neither Prone nor Down, stands at (2, 0). The squares (3, 0) and beyond are empty and clear. Lana hasn't moved this turn, and nobody can react to her.",
+    "questions": [
+      "Can she reach (3, 0) with the 2 AP Version of the Evade Action?",
+      "Can she reach (3, 0) with one Advance, and how much of her 6 movement has she used when she enters it?",
+      "Can she end an Advance in the orc's square?"
+    ]
+  },
+  {
+    "id": "S15",
+    "topic": "movement, forced movement, Engaged, flanking, height",
+    "setup": "Squares are (x, y): x counts east, y counts north. An Ogre Chieftain (Large, Reach 2) occupies (0, 0), (1, 0), (0, 1) and (1, 1). Krysta (Medium, Body +1, Steadiness 0) stands at (2, 0), Grabbed by the ogre with Crushing Grip, an [Arms] Action (the ogre's Arms Modifier is +2). Her ally John (Body +2, a free hand) stands at (1, -1) and uses the 1 AP Version of Shove on her to get her free, and she is willing. The d12s he rolls show, in this order, 4, 6 and 3: use as many as the roll needs. He aims her diagonally northeast, toward (4, 2), over empty, open ground. Nothing else gives anyone a Boon or a Bane.",
+    "questions": [
+      "What is John's final total, with Boons and Banes, and which Tier is it?",
+      "Is Krysta moved, and in which square does she end?",
+      "Is she still Grabbed afterwards?"
+    ]
+  },
+  {
+    "id": "S16",
+    "topic": "movement, forced movement, Engaged, flanking, height",
+    "setup": "Squares are (x, y): x counts east, y counts north. Lonny (Speed 5) wears a Buff Coat (\"while you aren't Engaged, your Speed is 1 higher\") and wields an Arming Sword (Range 1). He stands at (0, 0), adjacent to nobody. An orc stands at (6, 2) and a goblin, also his enemy, at (3, 2). The rest of the ground is empty and clear, and nobody has a Reaction. As his first Action of the turn, Lonny uses Charge toward the orc.",
+    "questions": [
+      "Which squares does the Charge take him through, in order?",
+      "In which square does it end?",
+      "Does he make the Charge's Basic Attack against the orc?"
+    ]
+  },
+  {
+    "id": "S17",
+    "topic": "conditions: stacking, duration, ending",
+    "setup": "The turn order is Nick, Orc, Dave, Goblin. The orc has no conditions at first. In round 1, on his turn, Nick uses Demoralize on the orc and gets a Tier 3: Vulnerable 2 (Fading). Later in round 1, on his own turn, Dave hits the orc with Smite, whose Afterglow line makes them Vulnerable 1 (1 round). Nobody removes or lowers anything, and nothing else makes the orc Vulnerable.",
+    "questions": [
+      "How many Boons does Vulnerable give Nick's attack against the orc on his turn in round 2?",
+      "How many does it give Dave's attack against the orc on his turn in round 2?",
+      "How many does it give Dave's attack against the orc on his turn in round 3?"
+    ]
+  },
+  {
+    "id": "S18",
+    "topic": "conditions: stacking, duration, ending",
+    "setup": "The turn order is Paul, Krysta, Orc, Zack. In round 1, on his turn, Paul makes the orc \"Provoked 2 by Paul (1 round)\". Then, on her turn, Krysta makes the orc \"Provoked 1 by Krysta (1 round)\". On the orc's turn in round 1, the orc first makes an attack against Zack alone, then an attack against Krysta alone, which puts her Down; she collapses, Unconscious. Then the orc makes a third attack, against Zack alone. Count only the Banes that come from Provoked.",
+    "questions": [
+      "How many Banes does the orc take on the first attack, against Zack?",
+      "How many on the attack against Krysta?",
+      "How many on the third attack, against Zack?"
+    ]
+  },
+  {
+    "id": "S19",
+    "topic": "conditions: stacking, duration, ending",
+    "setup": "Lonny has Speed 6 and 4 AP. On his own turn he Advances in a straight line over clear ground. When he has moved 2 squares, an enemy's Reaction (\"Trigger: An enemy within 2 squares of you moves\") hits him and makes him Hindered (EoT). The Reaction doesn't disrupt his movement. He goes on with the same Advance as far as he can, then uses a second Advance, straight on, over clear ground. Nothing else changes his Speed.",
+    "questions": [
+      "How many squares in all does he move with the first Advance?",
+      "How many squares can he move with the second Advance?",
+      "When does the Hindered end: at the end of this turn, or at the end of his next turn?"
+    ]
+  },
+  {
+    "id": "S20",
+    "topic": "conditions: stacking, duration, ending",
+    "setup": "Squares are (x, y): x counts east, y counts north. An Ash Priest stands at (0, 0) in Dim light. Will (Speed 5, only Sight and Hearing, 4 AP) stands at (5, 0) in Bright light and is Daunted of the priest (1 round). The ground is clear and there is Line of Effect everywhere. On his turn Will Advances to (4, 0), then (3, 0), then (3, 1). Next, still on his turn, he makes a Basic Attack against a goblin adjacent to him. Then his ally Jacob, with a Reaction, knocks the priest Unconscious. After that Will uses another Action that rolls.",
+    "questions": [
+      "How much of his 5 movement does Will use on the path (4, 0), (3, 0), (3, 1)?",
+      "How many Banes does Daunted give his Basic Attack against the goblin?",
+      "How many Banes does Daunted give his last roll?"
+    ]
+  },
+  {
+    "id": "S21",
+    "topic": "conditions: stacking, duration, ending",
+    "setup": "Mark wears an Arming Doublet (\"when you end your own Prone with Stand, or your own Immobilized with Break Free, you Evade 1\"). He is Prone, and he is also Immobilized (1 round) by an enemy's [Signature] Strike; that enemy's Signature Modifier is +3. It is Mark's turn and he has 4 AP. All the squares around him are empty and clear. He uses Break Free with Instinct (+2), and his dice show 7 and 6, with no Boons or Banes.",
+    "questions": [
+      "Could Mark have used Stand on himself before Break Free?",
+      "Does the Break Free succeed, and against which DC?",
+      "Right after that Break Free, while he is still Prone, does he Evade 1?"
+    ]
+  },
+  {
+    "id": "S22",
+    "topic": "conditions: stacking, duration, ending",
+    "setup": "Victor has Lingering 3 Pi (Bo/In) when an enemy's Action gives him Lingering 2 Pi (Bo/In). He also has Lingering [V] 1d4 Fi (Bo/In). He has no Resistance, Weakness or Guard. On his next turn he uses Shake Off once, choosing the Pierce Lingering, and the Save is a Tier 2. He does nothing else about them. At the end of that turn, any Fire die he rolls shows 3.",
+    "questions": [
+      "How much Pierce damage does he take at the end of that turn?",
+      "How much damage does he take in all at the end of that turn?",
+      "Which Lingerings does he still have after it?"
+    ]
+  },
+  {
+    "id": "S23",
+    "topic": "conditions: stacking, duration, ending",
+    "setup": "Peter (Vigor 25, Resolve 17, Speed 6) has taken 10 Vigor damage and 7 Resolve damage. He has no conditions, no Guard and no armor drawbacks. An enemy caster uses Frays of Sleep on him, and his Save is a Tier 1: he takes 7 Resolve damage, his [Strike] Actions deal 3 less damage, and he is Exhausted 1 (2 rounds). Peter still has Push Through (Encounter, 0R; Interrupt: \"You would gain Daunted, Dazed 1, Exhausted 1 or Slowed 1, and it would last 1 round at most\").",
+    "questions": [
+      "Can Peter use Push Through against this Exhausted 1?",
+      "If he is Exhausted 1, is he Strained?",
+      "If he is Exhausted 1, what is his Speed?"
+    ]
+  },
+  {
+    "id": "S24",
+    "topic": "damage, pools, Resistance and Weakness, Bloodied/Strained/Down",
+    "setup": "Nari has Resistance Slash 2 and Weakness Fire 1, and he has Guard 4. An enemy that Zack has Judged hits Nari with a [Strike] Action that deals [V] 7 Sl + [R] 5 Fi. Zack, 3 squares from Nari with Line of Effect to him and to the attacker, uses Shield of Faith (\"The target takes half of that damage, and the triggering creature is Provoked 1 by you (1 round)\").",
+    "questions": [
+      "How much Slash and how much Fire damage is left just before Nari's Guard takes any?",
+      "How much damage in all reaches Nari's Health?",
+      "How much Guard does he have left?"
+    ]
+  },
+  {
+    "id": "S25",
+    "topic": "damage, pools, Resistance and Weakness, Bloodied/Strained/Down",
+    "setup": "Dave has Vigor 28, Resolve 18 and a Health Pool of 46. He has taken 26 Lethal Vigor damage and 8 Nonlethal Resolve damage. An enemy hits him with a Strike that deals 12 Nonlethal Vigor damage and nothing else. If the rules give him a choice between falling Unconscious and fighting on, he fights on. Next, still before Dave's turn, an ogre Shoves him into a wall, and he takes 2 Collision damage. He hasn't been Dying or Shattered this encounter, and nobody heals him. Again, if he has a choice, he keeps fighting.",
+    "questions": [
+      "After the Strike, does Dave have a choice, and in which health state is he when he fights on?",
+      "After the Collision, which health state is he in, and does he roll on a Wound table for it?",
+      "How many AP does he regain at the end of his next turn, if nothing else affects his AP?"
+    ]
+  },
+  {
+    "id": "S26",
+    "topic": "damage, pools, Resistance and Weakness, Bloodied/Strained/Down",
+    "setup": "Philip, an archer at Escalation 2 who hasn't scored a Critical this encounter, uses Harrying Shot from 6 squares away on an Orc Warrior (Vigor 31, Resolve 19, Instinct DC 12). The orc has taken 25 Vigor damage and no Resolve damage, and has no Guard, Resistance or Weakness. Philip's dice show 9 and 9, his Power Modifier is +2, and he has no Boons or Banes. The Tier 3 line deals [V] 5 Pi + [R] 3 Ps. The Critical row, if he gets it and applies it, deals [V] 3 Pi + [R] 2 Ps. The card's last line is \"Bloodied: On a Tier 3, the target is Daunted of you (EoT)\".",
+    "questions": [
+      "Is the result a Critical?",
+      "If he applies the Critical row, is the orc Bloodied after this Action, and does the Action make them Daunted of Philip?",
+      "If he chooses not to apply the Critical row, is the orc Bloodied, is the orc Daunted, and what is Philip's Escalation afterwards?"
+    ]
+  },
+  {
+    "id": "S27",
+    "topic": "damage, pools, Resistance and Weakness, Bloodied/Strained/Down",
+    "setup": "Jacob, a Paladin at Escalation 3, uses the 2 AP Version of Smite with an Arming Sword (Tier 2 damage 3 + 1d4!, Slash) on a Grave Wisp and gets a Tier 2: [V] 1[W] + [Mod] + his Smite dice. His Modifier is +2. The d4 shows 4, and its reroll shows 2. His Smite dice are three [R] 1d6! Ho: the first shows 6 and its reroll 2, the second shows 4, the third shows 1. The wisp (Vigor 9, Resolve 15, Health 24, Weakness Holy 3) has taken no damage, has Guard 4, and isn't Judged or Profane.",
+    "questions": [
+      "How much Slash and how much Holy damage does the Smite deal the wisp before Guard?",
+      "How much damage in all reaches the wisp's Health, and is the wisp Down?",
+      "Is the wisp Bloodied, Strained, both or neither afterwards? If that depends on a choice, who makes it?"
+    ]
+  },
+  {
+    "id": "S28",
+    "topic": "damage, pools, Resistance and Weakness, Bloodied/Strained/Down",
+    "setup": "Paul has Bear the Blow (Turn, 0R), and Chris, adjacent to him, is his Bound Ally. Paul has Resistance Slash 2 and Chris has Resistance Slash 1. Neither has Guard or a Weakness. An Orc Warrior uses Cleaving Arc against both of them with one roll and gets a Tier 2 against each: [V] 11 Sl to each. Paul uses Bear the Blow on Chris's damage (\"You gain 1 Guard. You take half of that damage (rounded up); your Bound Ally takes the rest\").",
+    "questions": [
+      "How much Vigor damage does Chris take?",
+      "How much of Chris's damage does Paul take on, before Paul's Guard?",
+      "How much Vigor damage does Paul take in all from this Action, his own 11 included?"
+    ]
+  },
+  {
+    "id": "S29",
+    "topic": "damage, pools, Resistance and Weakness, Bloodied/Strained/Down",
+    "setup": "Victor (Vigor 28, Resolve 17, Health Pool 45, 4 Rally Points) has taken 30 Vigor damage and 18 Resolve damage, all Lethal. He is Dying, chose to collapse, and is Unconscious on the ground; his sword lies in his square. Steven, adjacent to him with a free hand, uses Tend on him and gets a Tier 2 (\"The target can use 2 Rally Points\"), and Victor uses both.",
+    "questions": [
+      "How much damage do the 2 Rally Points remove in all, and is Victor still Down?",
+      "Is he awake, and is he Prone?",
+      "Can he choose the damage he removes so that he ends neither Bloodied nor Strained?"
+    ]
+  },
+  {
+    "id": "S30",
+    "topic": "areas, cover, light, senses, hiding",
+    "setup": "Squares are (x, y): x counts east, y counts north. Lana casts Blood Bloom, a [Power, Save, Area] spell without the Ranged trait (Distance 8 sq., 2 Burst, all creatures in the Area, Instinct Save). She places its corner at the point shared by the squares (0, 0), (1, 0), (0, 1) and (1, 1), which is within 8 squares of her and in her Line of Effect. Goblin A stands at (1, 1), Goblin B at (2, 1), right behind A as seen from the corner, and Goblin C at (2, 2). There are no walls. B stands in Darkness, and Lana, who has only Sight and Hearing, can't see B but hears them. An orc is adjacent to Lana, so she is Engaged.",
+    "questions": [
+      "Which of the three goblins must make the Save?",
+      "Does B gain any Boon, or a Favored roll, on the Save because of A, the Darkness, or Lana's Engaged?"
+    ]
+  },
+  {
+    "id": "S31",
+    "topic": "areas, cover, light, senses, hiding",
+    "setup": "In Bright light, Nick stands beside the corner of a stone wall. An orc with only Sight and Hearing stands 6 squares away in the open; from the center of Nick's square the wall blocks every line to the orc's space, and from the center of the orc's square it blocks every line to Nick's space. Nick uses Hide and gets a Tier 2 against the orc. Then he uses Lean toward the orc: from his corner he has Line of Effect to the orc, with none of the corners of the orc's space blocked. Then he makes a Basic Attack with his Hunting Bow against the orc. He doesn't leave his square, and he ends his turn. The orc's turn is next.",
+    "questions": [
+      "After Lean and before the shot, is Nick Clear, Obscured, Hidden or Unsensed to the orc?",
+      "Is Nick's shot Favored, Doomed or neither?",
+      "At the start of the orc's turn, if nobody has moved, can the orc target Nick with a javelin?"
+    ]
+  },
+  {
+    "id": "S32",
+    "topic": "areas, cover, light, senses, hiding",
+    "setup": "At night, Krysta stands in Bright light with a Hunting Bow (Range 8 / 16 / 24) and has only Sight and Hearing. A goblin stands 10 squares from her, in Dim light, adjacent to her ally John, who is standing and fighting the goblin. Another ally, Paul, stands on the straight line from the center of Krysta's square to the center of the goblin's, and the line passes through his square. No wall or object is in the way. The goblin is Vulnerable 1 and has Dark Sight, so Krysta is Clear to them. Nothing else gives a Boon or a Bane. Krysta makes a Basic Attack with the bow against the goblin; it is her first Strike of the turn, and she isn't Engaged.",
+    "questions": [
+      "How many Banes (Field) count on the roll?",
+      "After every Boon and Bane is counted and cancelled, what is added to or subtracted from the roll, not counting her Modifier?",
+      "Is the roll Doomed?"
+    ]
+  },
+  {
+    "id": "S33",
+    "topic": "areas, cover, light, senses, hiding",
+    "setup": "The turn order is Lana, Orc A, Dave, Orc B. In round 1, on her turn, Lana casts the 2 AP Version of Burning Ground (for 2 rounds, the Area is Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 + 1d6! Fi) with Orc A inside the Area. Orc A never moves and ends each of their turns there. In round 1, on his turn, Dave Shoves Orc B into the Area. From then on Orc B never moves either, and ends each of their turns there. Both orcs stay up, and nobody else changes anything.",
+    "questions": [
+      "How many times has the fire damaged Orc A by the end of round 2, and on whose turns?",
+      "How many times has it damaged Orc B by the end of round 2, and on whose turns?",
+      "At the end of whose turn, in which round, does the fire end?"
+    ]
+  },
+  {
+    "id": "S34",
+    "topic": "areas, cover, light, senses, hiding",
+    "setup": "An Ogre Chieftain uses Crack the Ground (Encounter, 2 AP, [Arms, Weapon, Save, Area], Line 3, all creatures in the Area; Instinct Save, DC 13). Paul (Instinct +1) is in the Line. A low wall blocks two of the four corners of his space from the Line's Point of Origin. His ally Mark stands in the Line too, between the ogre and Paul. Paul is Prone, is Vulnerable 1, and is Daunted of the ogre, whom he sees clearly. His dice show 5 and 6.",
+    "questions": [
+      "How many Boons and how many Banes does Paul have on the Save, before they cancel?",
+      "What is his final total, and which Tier is his Save?"
+    ]
+  },
+  {
+    "id": "S35",
+    "topic": "areas, cover, light, senses, hiding",
+    "setup": "Jared and a Goblin with Dark Sight are 2 squares apart, both in Darkness, with nothing between them. Jared has only Sight and Hearing, and the goblin makes noise and hasn't used Hide. Jared's ally Nari, who has Dark Sight, stands 4 squares from both and sees the goblin clearly. First, Nari uses Point Out on the goblin with a shout, gets a Tier 2, and chooses Jared. Then, on his turn, Jared uses Demoralize on the goblin with a look, so it has the Visual trait.",
+    "questions": [
+      "How does Jared perceive the goblin after Nari's Point Out: Clear, Obscured, Hidden or Unsensed?",
+      "Can Jared use Demoralize with a look on the goblin?",
+      "If he can use it, or uses it with his voice instead, is that roll Doomed?"
+    ]
+  },
+  {
+    "id": "S36",
+    "topic": "magic: Surge, Overcast, Sustained",
+    "setup": "Lana has Fire 2 and Evocation 2 and wears Medium armor (Draining). Her party has Momentum 1. The fight starts and she casts nothing in round 1; nobody has raised her Escalation. On her turn in round 2 she casts Fire Bolt (Fire 1 • Evocation 1, 1 AP, Distance 6 / 12 / 18 sq.; \"Overcast: Carry. +1 Surge: another creature within 6 sq. of you and 2 squares of the target is also a target\"). She buys Carry once and the second target. The first target, an orc (Armor Defense 13), is 8 squares away. The other creature she wants to hit is a goblin 7 squares from her and 1 square from the orc. Her dice show 10 and 10, and her Power Modifier is +3. It is her first Critical of the encounter if it is one. She isn't Engaged.",
+    "questions": [
+      "How much Surge does she have just before she casts, and can she pay for both stretches?",
+      "Can the goblin be the second target?",
+      "How much Surge does she have after the spell is resolved, counting the result against the orc?"
+    ]
+  },
+  {
+    "id": "S37",
+    "topic": "magic: Surge, Overcast, Sustained",
+    "setup": "Victor (Vigor 20, 14 Vigor damage taken, Guard 3, 4 AP a turn) casts a [Sustained] spell on his turn in round 1. On his turn in round 2 he spends all 4 of his AP on other Actions. During that turn an enemy's Reaction made him Slowed 1, with no duration written. At the end of the turn he regains AP and wants to pay for the spell. Later in round 2, on an orc's turn, he uses a Reaction that costs 1R. Then, still on that turn, the orc hits him for 9 Vigor damage. He has no Resistance or Weakness and has taken no Resolve damage.",
+    "questions": [
+      "Can he pay for the spell with the AP he regains at the end of his turn in round 2?",
+      "If he pays, how many AP does he have when his turn in round 3 starts?",
+      "Is the spell still in effect after the orc's hit?"
+    ]
+  },
+  {
+    "id": "S38",
+    "topic": "magic: Surge, Overcast, Sustained",
+    "setup": "Steven has Astral 1 and Thaumaturgy 2 and wears Heavy armor (Draining: starting Surge reduced by 1, to a minimum of 0, and the first spell he casts on each of his turns costs 1 more Surge). His party has Momentum 0. He scores no Critical, nothing else raises his Escalation, and he is never Unconscious. He knows Frays of Sleep (Astral 1 • Thaumaturgy 1, 2 AP · 1 Surge, Distance 6 sq.; \"Overcast: Carry, Echo\") and casts no other spell this encounter.",
+    "questions": [
+      "In which round can he first cast Frays of Sleep with no stretch?",
+      "If he waits instead, in which round can he first cast it with one Carry, as his only spell of the encounter?",
+      "How many Surge does he spend in all on that casting with Carry?"
+    ]
+  },
+  {
+    "id": "S39",
+    "topic": "Minions, Squads, Ticks",
+    "setup": "Squares are (x, y): x counts east, y counts north. An Ash Acolyte (a Minion with 3 ticks, Resistance Fire 2, Steadiness 0, no Guard) stands at (1, 0). The square (2, 0) is empty and a stone wall fills the column x = 3. These three things happen in one round, in this order. First, Krysta's Fire Bolt gets a Tier 1 against the acolyte, and its 1d4! Fi shows 2. Second, Dave, at (0, 0), hits the acolyte with a Basic Attack, Tier 2, for 8 Vigor damage, and his feature Press the Advantage adds \"Tier 2: you can Push the target 1\"; he aims the acolyte straight east as far as he can. Third, Jacob moves next to the acolyte, on their west side, uses the 1 AP Version of Shove on them, gets a Tier 2 (Pushed 2), and aims them straight east as far as he can.",
+    "questions": [
+      "How many ticks does the acolyte have after the Fire Bolt?",
+      "How many ticks do they have, and in which square are they, after Dave's Basic Attack and its Push?",
+      "Is the acolyte Down after Jacob's Shove?"
+    ]
+  },
+  {
+    "id": "S40",
+    "topic": "Minions, Squads, Ticks",
+    "setup": "Four PCs (Dave, Chris, Will and Philip) fight an Orc Warrior and four Goblin Sneaks, who act in two squads of 2. One squad is Goblin 1 and Goblin 2, and Goblin 1 always goes first. In round 1, on Goblin 1's turn, Dave's Reaction makes Goblin 1 \"Vulnerable 1 (1 round)\". In round 1, on Goblin 2's turn, Chris's Reaction makes Goblin 1 \"Hindered (EoT)\". Nobody goes Down, nobody swaps places, and nothing else removes these conditions.",
+    "questions": [
+      "How many places does each side have in the turn order, and how many of the enemies' places are empty?",
+      "At which exact moment of round 2 does Goblin 1's Vulnerable 1 end: the end of Goblin 1's turn or the end of Goblin 2's turn?",
+      "At the end of whose turn, in which round, does Goblin 1's Hindered end?"
+    ]
+  }
+]
