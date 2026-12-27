@@ -39,7 +39,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 | Effects, homebrew rules | `foundry/twod12/docs/EFFECTS-PROTOCOL.md` | the questions: `foundry/effects-review.md`; recipes: `foundry/effects-recipes.md`; the homebrew wiki: `wiki/` |
 | Classes and cards | `book/class-charter.md`, `book/cards/README.md`, `book/cards/card-structure.md` | the cards: `book/cards/stage0/` |
 | Weapons, armor, shields | `book/cards/bows-redesign.md`, `swords-redesign.md`, `knives-redesign.md`, `picks-redesign.md`, `armor-redesign.md`, `shields-redesign.md` | other weapons: placeholders |
-| Magic, play outside a fight | `book/decided.md` (the map), `book/magic-rules-draft.md` (the source), `book/magic-design.md` | guarded: `book/tools/guard.sh` |
+| Magic, play outside a fight | `book/decided.md` (the map), `book/magic-rules-draft.md` (the source), `book/magic-design.md` | |
 | Talents | `book/talents-design.md` | the current cards: `book/cards/talents-playtest.md` |
 | Skills | `book/skills-design.md` | |
 | The look | `foundry/mockups/style-book.md`, `foundry/mockups/style-audit.md` | `foundry/twod12/styles/STYLE-MAP.md` |

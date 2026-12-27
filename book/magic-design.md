@@ -675,7 +675,7 @@ Spells are Power Actions with [Spell], a Path and a School and a minimum in each
 - **Left from the reviews, not asked:** the words used in two senses (5o B); the Dominions ideas that are spell themes and not rules (the field as the spell, arming allies, magic at the moment of going Down, curses on Wounds, three origins for summoned bodies, information magic: 5o C); a spell that reads or gives a Wound; Mastery outside fights; places where a Path is stronger; Crucible (5i, never researched).
 - **Parked on purpose:** the flavor list (5p); a Stamina pool for martials (56; Surge took its place for now, the classes' Surge uses at their next pass: 68); the flat Health question and "a lower-Stage enemy counts as Minor" (22, 40); cones (`research/cones.md`).
 
-### Files of the brainstorm (the list `book/magic-files.sha256` guards)
+### Files of the brainstorm
 
 `book/magic-design.md` (this record); `book/magic-rules-draft.md` (the reading copy); `book/cards/magic-first-pass.md`, `magic-second-pass.md`, `magic-third-pass.md`, `magic-fourth-pass.md`, `magic-overreach-lines.md` (placeholders); `book/research/`: `dominions-magic.md`, `dominions-paths.md`, `dominions-rules.md`, `dominions-core.md`, `ars-magica.md`, `magic-schools.md`, `caster-class-shape.md`, `charm-confusion-summons.md`, `progression-feel.md`, `cones.md`, `resources-and-recovery.md`, `revival.md`, `crucible.md`, `out-of-combat-magic.md`, and in `raw/` (with the three 2026-11-19 reports): the 832-spell table, Lucas's cones picture, three research reports, and `tools/` (the scripts that built the table).
 

@@ -143,5 +143,4 @@ The whole list for the Foundry pack: `foundry/foundry-backlog.md`, "BOOK CHANGES
 | Skills and play outside a fight | Chapter 11 (`rules-src/18-skills.md`), `skills-design.md` | `roleplay-skills.md` (the old proposals); `items-economy.md` Part 2 (decided, partly in the book: Chapter 2, End of Encounter) |
 | Talents | `talents-design.md` (the record) and `cards/talents-playtest.md` (the four playtest Talents) | `cards/talents-batch.md`, `talents-first-pass.md`, `talents-second-pass.md` (history) |
 | Research | `research/README.md` (the index) | `research/raw/` (the full reports) |
-| The guard on all of these | `magic-files.sha256`, built and checked by `bash book/tools/guard.sh` | |
 
