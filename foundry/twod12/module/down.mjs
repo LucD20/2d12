@@ -12,7 +12,8 @@
 //   by the Dominant Damage, if it was neither). v0.0.520 (B1-026; book, Chapter 2, Encounter): the Table rolled outside an encounter is the roll
 //   of the encounter that follows (no second roll there).
 // The choice (fighting or collapsed) is the actor flag twod12.downChoice; the Table already rolled this encounter: twod12.downTableCombat.
-import { turnEnder } from "./turnend.mjs";   // v0.0.984: whose turn ended
+import { turnEnder, atTurnEnd, atMost } from "./turnend.mjs";   // v0.0.984: whose turn ended
+import { registerSocketHandler, emitSocket } from "./socket.mjs";
 import { rollCheck, rollTable } from "./roll.mjs";
 import { sysLine } from "./sysmsg.mjs";
 import { esc } from "./util.mjs";
@@ -117,10 +118,16 @@ async function chooseFight(actor, kind, lead = "") {
 }
 
 /** A Body or Mind Check (never Doomed: these are the checks the rules exempt), posted to the chat. Returns rollCheck's { tier, total }. */
+/** v0.1.21 (the rulebook audit, F1-009; Chapter 4): this Check has the creature's Boons and Banes as any Attribute Check (as initwindow.mjs fxFor); it is never Doomed. */
+async function downBoons(actor, attr) {
+  const { modifierList, resolveModifiers } = await import("./effects.mjs");
+  const r = resolveModifiers(actor, modifierList(actor, new Set([attr, "__check"])).filter(m => m.match && !m.info && !m.once).map(m => m.id));
+  return { boons: r.boons, banes: r.banes, sources: r.sources, favored: !!r.favored };
+}
 async function downCheck(actor, attr, title) {
   // playtest 7 (Lucas: "the Dying save uses the old check card"): the Check card of an Action (roll.mjs rollCheck), as the HUD's Checks and Saves
   const mod = Number(actor.system.attributes?.[attr]) || 0, name = CONFIG.TWOD12?.attributes?.[attr] ?? (attr === "mind" ? "Mind" : "Body");
-  const r = await shown(rollCheck({ actor, label: title, mod, dc: 13, chips: [`${name} ${mod >= 0 ? "+" : "\u2212"}${Math.abs(mod)}`] }));   // its message carries the dice
+  const r = await shown(rollCheck({ actor, label: title, mod, dc: 13, chips: [`${name} ${mod >= 0 ? "+" : "\u2212"}${Math.abs(mod)}`], ...(await downBoons(actor, attr)) }));   // its message carries the dice
   return r;
 }
 
@@ -170,14 +177,15 @@ export async function afterDamage(actor, before) {
   }
 }
 
-/** At the end of a Dying or Shattered creature's turn. */
-export async function endOfTurn(actor, { force = false } = {}) {
+/** At the end of a Dying or Shattered creature's turn. rolled (v0.1.21): called once the Check and the Table are over; the choice to keep fighting holds nothing. */
+export async function endOfTurn(actor, { force = false, rolled = () => {} } = {}) {
   if (!actor || actor.type !== "character" || (!force && !mine(actor))) return;   // v0.0.289: force, the sheet's button
   const kind = has(actor, "dying") ? "dying" : (has(actor, "shattered") ? "shattered" : "");
   if (!kind) return;
   const attr = kind === "dying" ? "body" : "mind", collapsed = has(actor, "unconscious");
   const chk = await downCheck(actor, attr, `${attr === "body" ? "Body" : "Mind"} Check (${kind === "dying" ? "Dying" : "Shattered"}, end of turn)`);
   const table = chk.tier === 1 ? tableLead(await shown(rollTable(actor, kind)), kind) : "";
+  if (!collapsed) rolled();
   if (collapsed && chk.tier === 3) {
     await setStatus(actor, kind, false);   // v0.0.520 (the cleanup audit, B1-089; book, Dying, Tier 3): stabilizing rolls nothing   // stabilized: no longer Dying or Shattered, still Unconscious
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-heart-pulse", `<b>${esc(actor.name)}</b> stabilizes: no longer ${kind === "dying" ? "Dying" : "Shattered"}, still Unconscious.`) });
@@ -204,6 +212,8 @@ export async function syncDownSlowed(actor) {
   await actor.createEmbeddedDocuments("ActiveEffect", [{ name: data.name, img: "systems/twod12/icons/conditions/token/slowed.svg", statuses: ["slowed"], flags: { twod12: { value: want, rider: "down", baseName: "Slowed", rules } } }]);
 }
 
+/** When the hour after which a Down and Unconscious creature wakes began (sleep.mjs onWorldTime). GM side. */
+const hourBegins = actor => actor.setFlag(F, "unconsciousAt", Number(game.time?.worldTime ?? 0));
 export function registerDownHooks() {
   for (const h of ["createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) Hooks.on(h, async effect => {
     const actor = effect.parent;
@@ -220,9 +230,11 @@ export function registerDownHooks() {
           const { sysLine } = await import("./sysmsg.mjs");
           await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-person-falling", `<b>${esc(actor.name)}</b> falls Unconscious (Prone) and drops ${held.map(w => `<b>${esc(w.name)}</b>`).join(", ")}.`) });
         }
-        await actor.setFlag(F, "unconsciousAt", Number(game.time?.worldTime ?? 0));
+        await hourBegins(actor);
       } catch (e) { console.warn("twod12 | Unconscious Prone/drop", e); }
     }
+    // v0.1.21 (the audit, R1-002): stabilized, its hour to wake begins
+    if (h === "deleteActiveEffect" && ["dying", "shattered"].some(s => effect.statuses?.has?.(s)) && has(actor, "unconscious")) await hourBegins(actor);
     if (!["desperate", "dying", "shattered", "slowed"].some(s => effect.statuses?.has?.(s))) return;
     try { await syncDownSlowed(actor); } catch (e) { console.warn("twod12 | Slowed while Down", e); }
   });
@@ -232,13 +244,26 @@ export function registerDownHooks() {
   });
   Hooks.on("updateActor", async (actor, changes, options) => {
     if (!options.twod12Down) return;
+    if (game.user.isActiveGM && actor.system?.atZero && !options.twod12Down.down && has(actor, "unconscious")) await hourBegins(actor);   // it was asleep
     if (!actor.system?.atZero && options.twod12Down.down && mine(actor)) { if (actor.getFlag(F, "downChoice")) await actor.unsetFlag(F, "downChoice"); return; }
     try { await afterDamage(actor, options.twod12Down); } catch (e) { console.warn("twod12 | going Down", e); }
   });
-  Hooks.on("combatTurnChange", async (combat, prior) => {
-    const c = turnEnder(combat, prior);
-    try { await endOfTurn(c?.actor); } catch (e) { console.warn("twod12 | Dying/Shattered at the end of the turn", e); }
+  Hooks.on("combatTurnChange", (combat, prior) => {
+    const c = turnEnder(combat, prior), actor = c?.actor;
+    if (!actor || !(has(actor, "dying") || has(actor, "shattered"))) return;
+    // v0.1.21 (the audit, R1-006): the first step of the turn's end (turnend.mjs). A player's client rolls it; the GM's, which does the next steps, is told when it is over
+    const key = `${combat.id}:${prior?.round}:${c.id}`, gm = !!game.user.isActiveGM;
+    if (mine(actor)) atTurnEnd(prior, "check", () => new Promise(rolled => { endOfTurn(actor, { rolled }).catch(e => console.warn("twod12 | Dying/Shattered at the end of the turn", e)).finally(rolled); }))
+      .then(() => { if (!gm) emitSocket("downChecked", { key }); });
+    else if (gm && actor.type === "character") atTurnEnd(prior, "check", () => atMost(checkOf(key).over, 30000)).finally(() => CHECKS.delete(key));
   });
+  registerSocketHandler("downChecked", d => { if (game.user.isActiveGM) checkOf(d.key).done(); });
+}
+/** GM side: the Checks a player's client rolls at the end of a turn, by "combat:round:combatant": { over (a promise), done }. */
+const CHECKS = new Map();
+function checkOf(key) {
+  if (!CHECKS.has(key)) { const c = {}; c.over = new Promise(r => { c.done = r; }); CHECKS.set(key, c); }
+  return CHECKS.get(key);
 }
 
 /**

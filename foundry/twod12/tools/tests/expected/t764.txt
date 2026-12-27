@@ -1,0 +1,33 @@
+--- the order
+ok   whatever order the rules give them in: ["check","damage","effects","ap","rounds"]
+ok   one that fails stops none: "ap"
+ok   in the damage step its EoT Effect is still on, its AP not back: [true,""]
+ok   the AP come back once it is gone: [[false],3]
+ok   the same Effect gained in that step stays: ["Lab Vulnerable"]
+ok   through its next turn: true
+ok   and ends with it: false
+ok   while a Check waits, nothing after it: [true,""]
+ok   the next turn has begun all the same: "1:k0033xxxxxxxxxxx"
+ok   then the rest: [false,"1:k0030xxxxxxxxxxx"]
+--- Slowed
+ok   Slowed 1 (2 rounds), given in A's slot: 1 AP at each regain: [[3,true],3]
+ok   until its rounds are over: [4,false]
+ok   Slowed 2 and Slowed 1: 2 AP once, both gone: [2,false]
+ok   a Slowed with no time of its own doesn't cover one of 2 rounds: ["rounds"]
+ok   two Slowed 1: 1 AP once, both gone: [3,false]
+--- the most AP
+ok   a creature that regains 3: no fourth, but one it spent: [3,3,2]
+--- until the end of its origin's turn
+ok   kept, said, listed: [{"duration":{"until":"endOfOriginTurn"}},"Lasts until the end of Durgan's turn.","Origin's EoT","End of its origin's turn"]
+ok   Feinted (Critical) uses it: "endOfOriginTurn"
+ok   on the target: true
+ok   it ends with the encounter too: true
+ok   over when the feinter's turn ends, before the target's own: ["1:x",false]
+ok   given in another's turn: that one's end leaves it: ["1:B",true]
+ok   its origin's ends it: false
+ok   the feinter swapped away: its turn is still to end: ["1:x",true]
+ok   it ends with it: false
+ok   the feinter is Defeated: over with the turn that ends: false
+all ok
+twod12 | A: began its turn with 3 AP of 4 (round 2)
+twod12 | A: began its turn with 3 AP of 4 (round 4)

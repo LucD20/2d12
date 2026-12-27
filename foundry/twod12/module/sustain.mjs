@@ -6,6 +6,7 @@ import { esc } from "./roll.mjs";
 import { sysLine } from "./sysmsg.mjs";
 import { effectEnds } from "./rulequery.mjs";
 import { registerSocketHandler, emitSocket } from "./socket.mjs";
+import { turnAt, turnAtPrior } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 const F = "twod12";
 const fl = d => d?.flags?.[F] ?? {};
 const nameOfHeld = d => { const f = fl(d); return f.cause?.actionName || f.zone?.cause?.actionName || f.zone?.srcName || f.zone?.name || String(d.name ?? "").replace(/\s*\([^)]*\)\s*$/, ""); };
@@ -70,7 +71,7 @@ export const heldBy = (actor, combat, turn) => heldGroups(docsInPlay(combat), ac
 /** The HUD's rows: what `actor` holds, on its own turn: [{ name, ap, off (why it can't pay now) }]. */
 export function sustainRows(actor, combat, combatant, ap) {
   if (!combat?.started || !combatant || combat.combatant?.id !== combatant.id) return [];
-  return heldBy(actor, combat, { round: combat.round, turn: combat.turn, key: sustainKey(combat.round, combatant.id) })
+  return heldBy(actor, combat, { round: combat.round, turn: turnAt(combat), key: sustainKey(combat.round, combatant.id) })
     .map(g => ({ name: g.name, ap: g.ap, left: Math.max(...g.docs.map(roundsLeft)), off: g.cast ? "Cast this turn: pay from your next turn" : g.paid ? "Held already this turn" : ap < g.ap ? `Needs ${g.ap} AP` : "" }));
 }
 /** v0.0.974: the HUD's rows of the [Woven] spells `actor` holds, on every turn; the button only when it can end them. */
@@ -87,7 +88,7 @@ export async function wovenEnd(actor, name) {
 export async function sustainClick(actor, name, what) {
   const combat = game.combat, C = await import("./combat.mjs"), cb = C.combatantOf(actor);
   if (!cb || combat?.combatant?.id !== cb.id) return;
-  const key = sustainKey(combat.round, cb.id), g = heldBy(actor, combat, { round: combat.round, turn: combat.turn, key }).find(x => x.name === name);
+  const key = sustainKey(combat.round, cb.id), g = heldBy(actor, combat, { round: combat.round, turn: turnAt(combat), key }).find(x => x.name === name);
   if (!g) return;
   const uuids = g.docs.map(d => d.uuid);
   if (what === "end") return send({ uuids, end: true, name: g.name, who: actor.name });
@@ -115,7 +116,7 @@ async function write({ uuids = [], key = "", end = false, name = "", who = "" })
 
 /** The end of a turn (GM): the spells its creature holds that it hasn't paid for and that have no round to spare. */
 export const dueAtTurnEnd = (combat, ended, prior) => (ended?.actor && !ended.getFlag?.(F, "frozen")
-  ? heldBy(ended.actor, combat, { round: prior?.round, turn: prior?.turn, key: sustainKey(prior?.round, ended.id) }).filter(g => !g.cast && !g.paid && g.docs.some(d => roundsLeft(d) <= 1)) : []);
+  ? heldBy(ended.actor, combat, { round: prior?.round, turn: turnAtPrior(combat, prior), key: sustainKey(prior?.round, ended.id) }).filter(g => !g.cast && !g.paid && g.docs.some(d => roundsLeft(d) <= 1)) : []);
 /**
  * The question once the AP are back (GM; asked of the creature's player): each spell in turn, while there are AP. steps: this turn's counts on those
  * documents (effects.mjs pendingSteps), held back until the answer: held, a count is passed over and the others gain a round; else they are done.

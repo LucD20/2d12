@@ -1,0 +1,23 @@
+--- the Check
+ok   Dying: [true,true]
+ok   2 Banes from Exhausted 2, two dice (a Doomed Check has three): [true,2,false]
+ok   a player's Check: the GM rolls nothing, and A's AP wait: [0,""]
+ok   told it is over: the AP come back: "1:k0020xxxxxxxxxxx"
+--- a hit on a fallen creature
+ok   Unconscious from Nonlethal damage: [true,false]
+ok   hit: Dying, one roll, still Unconscious: [1,true,true]
+ok   hit again in the same encounter: one roll more: [1,true]
+--- an hour
+ok   40 of 30, Vigor: {"damage":{"bodyNonlethal":9,"bodyLethal":5,"mindNonlethal":0,"mindLethal":15},"healed":11}
+ok   Resolve, not enough of it: the rest from Vigor: {"damage":{"mindNonlethal":0,"mindLethal":0,"bodyNonlethal":0,"bodyLethal":29},"healed":11}
+ok   Down and Unconscious: true
+ok   59 minutes: nothing healed: [53,true]
+ok   1 hour: awake with 1 Health left: [1,false,3]
+ok   and no more: 1
+ok   asleep, not Down: nothing heals by the hour, and it sleeps on: [5,true]
+ok   brought Down asleep: its hour begins then: true
+ok   and ends: false
+ok   Dying: no hour: [true,true]
+ok   stabilized: counted from there: true
+ok   then it wakes: false
+all ok

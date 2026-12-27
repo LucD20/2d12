@@ -2,6 +2,7 @@
 // opened from the Token Controls (the chart icon). Columns: this turn, this round, total, average per turn and per round.
 const F = "twod12", SOCKET = "system.twod12";
 import { baseName, fightNumbers } from "./together.mjs";
+import { turnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 const { ApplicationV2 } = foundry.applications.api;
 
 /** Record damage dealt by an origin (an actor uuid) to a target. Players send it to the GM, who writes it on the Combat. */
@@ -11,7 +12,7 @@ export async function logDamage({ originUuid = "", originName = "", targetName =
   // v0.0.418 (Lucas, playtest 5: the Ogre's 71 was mostly its own Goblins): damage to the origin's allies (its side) is kept apart
   // v0.0.421 (the audit): itself counts with its allies (its own side); the origin is an actor uuid, the target a token's: compared as actors
   const al = !!targetUuid && !!originUuid && (actorUuidOf(targetUuid) === actorUuidOf(originUuid) || sameSide(dispositionOf(originUuid), dispositionOf(targetUuid)));
-  const entry = { o: originUuid, on: originName, tn: targetName, a: amount, r: combat.round, t: combat.turn, ...(al ? { al: true } : {}) };
+  const entry = { o: originUuid, on: originName, tn: targetName, a: amount, r: combat.round, t: turnAt(combat), ...(al ? { al: true } : {}) };
   if (game.user.isGM) return writeEntry(combat, entry);
   game.socket.emit(SOCKET, { type: "logDamage", combatId: combat.id, entry });
 }
@@ -62,7 +63,7 @@ export function reportRows(combat) {
     if (e.al) { r.allies += e.a; continue; }
     r.total += e.a;
     if (e.r === combat.round) r.round += e.a;
-    if (e.r === combat.round && e.t === combat.turn) r.turn += e.a;
+    if (e.r === combat.round && e.t === turnAt(combat)) r.turn += e.a;
     rows.set(key, r);
   }
   const rounds = Math.max(1, combat?.round ?? 1);

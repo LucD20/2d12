@@ -4,8 +4,9 @@
 // Each row has its own Who, judged from the origin's side (a neutral counts as an enemy) and "self" (the origin, or the Aura's creature).
 // The rules: Chapter 3 (Areas, Aura, Hazardous Terrain: one hit per turn-cycle, whatever the patterns (v0.0.431; Movement was once per Movement); Difficult Terrain),
 // Chapter 4 (Heal: the creature chooses which damage, the Heal window), Chapter 2 (a duration in rounds counts down at its slot).
-import { turnEnder } from "./turnend.mjs";   // v0.0.984: whose turn ended
+import { turnEnder, atTurnEnd } from "./turnend.mjs";   // v0.0.984: whose turn ended
 import { rowTargetTerms, insideFor, rowReaches, htPatterns, otDirections, evalFormula, refValues, zoneSentence, zoneEndsSentence, plainText, normEnds, zoneRows, htMayHit, entered, replaceWhole } from "./fxrules.mjs";
+import { turnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 export { zoneRows, htMayHit, entered };
 import { tokenCells } from "./template.mjs";
 import { auraCells } from "./aura.mjs";
@@ -219,14 +220,14 @@ const claimed = new Map();   // `${actor uuid}|${area key}` -> [round, turn]
 /** Pure: may this area hit the creature now? the last hits recorded (the flag's, the claim's), the combat's round and turn, the creature's index. */
 export const htClaimOk = (lasts, now) => (lasts ?? []).every(at => htMayHit("", at, now));
 async function claimHit(actor, area, c, own) {
-  const k = `${actor.uuid}|${area.key}`, hits = actor.getFlag(F, "areaHits") ?? {}, now = { round: c.round, turn: c.turn, own };
+  const k = `${actor.uuid}|${area.key}`, hits = actor.getFlag(F, "areaHits") ?? {}, now = { round: c.round, turn: turnAt(c), own };
   const ok = htClaimOk([hits[area.key], claimed.get(k)], now);
   // v0.0.617 (Lucas, checklist v0.0.616 pt24-bg-back: "OW still took twice in the same turn-cycle"; not reproduced: the rule checks out in t399):
   // each hit and each refusal names its area, the creature, the turn it was last hit in and now, so the next report shows which path hit twice
-  console.info(`[twod12 HT] ${ok ? "hit" : "refused (already this turn-cycle)"}: ${area.name} (${area.key}) on ${actor.name} | last ${JSON.stringify(hits[area.key] ?? null)} / ${JSON.stringify(claimed.get(k) ?? null)} | now round ${c.round}, turn ${c.turn}, its own turn ${own}`);
+  console.info(`[twod12 HT] ${ok ? "hit" : "refused (already this turn-cycle)"}: ${area.name} (${area.key}) on ${actor.name} | last ${JSON.stringify(hits[area.key] ?? null)} / ${JSON.stringify(claimed.get(k) ?? null)} | now round ${c.round}, turn ${turnAt(c)}, its own turn ${own}`);
   if (!ok) return false;
-  claimed.set(k, [c.round, c.turn]);
-  await actor.setFlag(F, "areaHits", { ...hits, [area.key]: [c.round, c.turn] });
+  claimed.set(k, [c.round, turnAt(c)]);
+  await actor.setFlag(F, "areaHits", { ...hits, [area.key]: [c.round, turnAt(c)] });
   return true;
 }
 const WHAT = { entering: ["enters it", "enter it"], turn: ["ends its turn in it", "end their turns in it"], movement: ["moves within it", "move within it"] };
@@ -495,11 +496,11 @@ export function registerAreaHooks() {
     } catch (e) { console.warn("twod12 | Zone placed", e); }
   });
   // Turn: a creature ends its turn in an area
-  Hooks.on("combatTurnChange", async (combat, prior) => {
+  Hooks.on("combatTurnChange", (combat, prior) => {
     if (!game.user.isActiveGM) return;
     const td = turnEnder(combat, prior)?.token;
     if (!td?.actor) return;
-    try { for (const a of areasNow(td.parent, { fresh: true })) if (a.ht && isIn(a, tokenCells(td))) await htHit(a, td, "turn"); } catch (e) { console.warn("twod12 | area HT turn", e); }
+    return atTurnEnd(prior, "damage", async () => { try { for (const a of areasNow(td.parent, { fresh: true })) if (a.ht && isIn(a, tokenCells(td))) await htHit(a, td, "turn"); } catch (e) { console.warn("twod12 | area HT turn", e); } });   // v0.1.21: its step
   });
   Hooks.on("deleteCombat", () => endEncounterZones().catch(e => console.warn("twod12 | Zones", e)));
 }

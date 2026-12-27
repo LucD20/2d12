@@ -5,6 +5,7 @@
 // in the message (flags.twod12.ticker): a message is never edited later. The running log is the combatant's flag twod12.turnLog, reset at
 // the start of its turn; a Reaction in someone else's turn is the next line of the reacting creature's own turn-cycle.
 import { esc } from "./util.mjs";
+import { turnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 const F = "twod12";
 
 export const ICON = { start: "◆", regain: "◆", quick: "◆", move: "➤", act: "✦", react: "↺" };   // ◆ ➤ ✦ ↺
@@ -72,7 +73,7 @@ export const stamp = line => {
   const c = globalThis.game?.combat;
   if (!c) return line;
   const tn = String(c.combatant?.name ?? "").replace(/\s*\(.*\)\s*$/, "");
-  return { ...line, at: `${c.round ?? 0}:${c.turn ?? 0}`, t: line.t ?? Date.now(), ...(tn ? { tn } : {}) };
+  return { ...line, at: `${c.round ?? 0}:${turnAt(c) ?? 0}`, t: line.t ?? Date.now(), ...(tn ? { tn } : {}) };
 };
 
 /**

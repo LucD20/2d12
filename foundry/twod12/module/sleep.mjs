@@ -182,49 +182,39 @@ export function wrapToggleStatus(proto) {
   return true;
 }
 
-/** Pure (Ch. 4 Unconscious): remove ceil(pool / 3) damage per full hour while Unconscious and not Dying/Shattered (Nonlethal first). */
-export function unconsciousHourlyHeal(sys, elapsedSeconds) {
-  const hours = Math.floor(Math.max(0, Number(elapsedSeconds) || 0) / HOUR);
-  const pool = Math.max(0, Number(sys?.pool) || 0);
-  const d = {
-    bodyNonlethal: Math.max(0, Number(sys?.damage?.bodyNonlethal) || 0),
-    mindNonlethal: Math.max(0, Number(sys?.damage?.mindNonlethal) || 0),
-    bodyLethal: Math.max(0, Number(sys?.damage?.bodyLethal) || 0),
-    mindLethal: Math.max(0, Number(sys?.damage?.mindLethal) || 0)
-  };
-  const total0 = d.bodyNonlethal + d.mindNonlethal + d.bodyLethal + d.mindLethal;
-  if (!hours || !pool || !total0) return { hours, healed: 0, damage: d, wake: false };
-  let budget = hours * Math.ceil(pool / 3), healed = 0;
-  for (const k of ["bodyNonlethal", "mindNonlethal", "bodyLethal", "mindLethal"]) {
-    const take = Math.min(d[k], budget);
-    d[k] -= take; budget -= take; healed += take;
-  }
-  const rem = d.bodyNonlethal + d.mindNonlethal + d.bodyLethal + d.mindLethal;
-  return { hours, healed, damage: d, wake: total0 >= pool && rem < pool };
+/** v0.1.21 (the rulebook audit, R1-002; book, Chapter 4, Unconscious): is it Down and Unconscious, and neither Dying nor Shattered? After 1 hour of it, it wakes up. */
+export const outCold = actor => { const st = actor?.statuses; return !!(st?.has?.("unconscious") && actor.system?.atZero && !st.has("dying") && !st.has("shattered")); };
+/** Pure: the damage once it wakes: 1 less than the Health Pool, taken off the Vigor ("B") or the Resolve ("M") damage, then off the other; Nonlethal first. */
+export function wakeDamage(sys, pick = "B") {
+  const KEYS = { B: ["bodyNonlethal", "bodyLethal"], M: ["mindNonlethal", "mindLethal"] }, order = pick === "M" ? [...KEYS.M, ...KEYS.B] : [...KEYS.B, ...KEYS.M];
+  const damage = Object.fromEntries(order.map(k => [k, Math.max(0, Number(sys?.damage?.[k]) || 0)]));
+  let left = Math.max(0, order.reduce((n, k) => n + damage[k], 0) - (Math.max(1, Number(sys?.pool) || 0) - 1));
+  const healed = left;
+  for (const k of order) { const take = Math.min(damage[k], left); damage[k] -= take; left -= take; }
+  return { damage, healed };
+}
+/** The hour is over: its player says which damage goes (when it has both), and it wakes. */
+async function wakeUp(actor) {
+  const s = actor.system;
+  const pick = s.bodyDamage > 0 && s.mindDamage > 0
+    ? await (await import("./ccdamage.mjs")).askOwner(actor, `<b>${esc(actor.name)}</b> wakes up with 1 Health left: remove which damage?`, [{ id: "B", label: "Vigor damage" }, { id: "M", label: "Resolve damage" }]) : s.mindDamage > 0 ? "M" : "B";
+  if (!outCold(actor)) return;   // helped, or hit, while the question waited
+  const r = wakeDamage(actor.system, pick);
+  await actor.update({ "system.damage": r.damage });
+  await actor.toggleStatusEffect("unconscious", { active: false });
+  await post(actor, `<b>${esc(actor.name)}</b> wakes up after 1 hour, with 1 Health left (<b>${r.healed}</b> damage removed).`);
 }
 
-/** The world clock moved: count the days without a Sleep, hourly Unconscious recovery, and Mind Saves due. Active GM only. */
+/** The world clock moved: count the days without a Sleep, the hour of a Down and Unconscious creature, and Mind Saves due. Active GM only. */
 async function onWorldTime(worldTime) {
   if (!game.user?.isActiveGM) return;
   for (const actor of game.actors?.filter?.(a => a.type === "character") ?? []) {
     try {
-      // Ch. 4 Unconscious: hourly rallyHeal recovery while Unconscious and not Dying nor Shattered
-      const st = actor.statuses;
-      if (st?.has?.("unconscious") && !st.has("dying") && !st.has("shattered")) {
-        const since = actor.getFlag(F, "unconsciousAt");
-        if (since == null) await actor.setFlag(F, "unconsciousAt", worldTime);
-        else {
-          const r = unconsciousHourlyHeal(actor.system, worldTime - since);
-          if (r.hours > 0) {
-            await actor.setFlag(F, "unconsciousAt", since + r.hours * HOUR);
-            if (r.healed > 0) {
-              await actor.update({ "system.damage": r.damage });
-              if (r.wake) await actor.toggleStatusEffect("unconscious", { active: false });
-              await post(actor, `<b>${esc(actor.name)}</b> recovers <b>${r.healed}</b> damage over ${r.hours} hour${r.hours === 1 ? "" : "s"} while Unconscious${r.wake ? " and wakes up" : ""}.`);
-            }
-          }
-        }
-      }
+      // v0.1.21 (R1-002): 1 hour Down and Unconscious, and it wakes; nothing heals by the hour (down.mjs writes when it began)
+      const since = actor.getFlag(F, "unconsciousAt");
+      if (!outCold(actor)) { if (since != null) await actor.unsetFlag(F, "unconsciousAt"); }
+      else if (since == null) await actor.setFlag(F, "unconsciousAt", worldTime);
+      else if (worldTime - since >= HOUR) { await actor.unsetFlag(F, "unconsciousAt"); wakeUp(actor).catch(e => console.warn(`twod12 | ${actor.name} wakes`, e)); }   // the clock doesn't wait for the answer
       if (!trackingExhaustion()) continue;
       const last = actor.getFlag(F, "lastSleep");
       if (last == null) { await actor.setFlag(F, "lastSleep", worldTime); continue; }   // start counting from now

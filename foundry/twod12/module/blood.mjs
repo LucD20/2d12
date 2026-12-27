@@ -14,6 +14,7 @@
 import { turnEnder } from "./turnend.mjs";   // v0.0.984: whose turn ended
 import { rulesOfType, flagOf, useFacts, ruleHolds } from "./rulequery.mjs";
 import { slugLabel, actionSlugOf } from "./facts.mjs";
+import { turnAt, turnAtPrior } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 /** v0.0.750: does the stacks' rule answer this Action (the Action terms of its `when`; its AP and release terms are the gain's own)? */
 const answers = (actor, sr, item) => ruleHolds({ ...sr.rule, when: (sr.rule.when ?? []).filter(t => typeof t === "string" && t.startsWith("action:")) }, useFacts(actor, new Set(item?.system?.traits ?? []), { basicKey: item?.getFlag?.("twod12", "basic") ?? item?.flags?.twod12?.basic ?? "", name: actionSlugOf(item), ranks: item?.system?.ranks ?? "" }), sr.effect, ["roll"]);
 /** v0.0.750: "[Fire, Spell] Action": the paths, schools and traits a rule's `when` names. */
@@ -26,7 +27,7 @@ const traitsWords = r => {
 };
 
 /** The key of a turn ("" outside a combat that has started). */
-export const turnKeyOf = (combat, round = combat?.round, turn = combat?.turn) => (combat?.started && combat?.id ? `${combat.id}:${round}:${turn ?? 0}` : "");
+export const turnKeyOf = (combat, round = combat?.round, turn = turnAt(combat)) => (combat?.started && combat?.id ? `${combat.id}:${round}:${turn ?? 0}` : "");
 
 /* ------------------------------------------------------------------ pure */
 /**
@@ -159,7 +160,7 @@ export function registerBloodHooks() {
       const owner = game.users?.find?.(u => u.active && !u.isGM && actor.testUserPermission?.(u, "OWNER"));
       if (owner ? owner.id !== game.user.id : !game.user.isActiveGM) return;
       const sr = stackRule(actor), fx = stackEffect(actor, sr);
-      const r = bloodTurnEnd(valueOf(fx), st.stoked, turnKeyOf(combat, prior.round, prior.turn));
+      const r = bloodTurnEnd(valueOf(fx), st.stoked, turnKeyOf(combat, prior.round, turnAtPrior(combat, prior)));
       { const { deleteEffects } = await import("./util.mjs"); await deleteEffects(actor, [st.fx.id]); }   // the Stoked Effect ends (a release readied in an earlier turn too)
       if (!r.lost || !fx) return;
       const name = flagOf(fx, "baseName") || sr?.rule.effect?.name || "Stacks";

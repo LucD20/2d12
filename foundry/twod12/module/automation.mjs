@@ -6,6 +6,7 @@
 //   Ignore a Bane: a Bane rule that matching Actions don't take (one range Bane less; the Engaged Banes).
 //   Rally Points: each Rally Point heals more, for the creature and its allies within N squares.
 import { onceKey, onceOf, onceOk, stampOnce, writeOnce } from "./once.mjs";   // v0.1.8: one place for every "once"
+import { turnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 export { onceKey, onceBlocked, onceTargets, markOnce, ownIndex } from "./once.mjs";
 import { oneAtATime, deleteEffects } from "./util.mjs";
 import { MOMENT_PAIRS, asksEach, grantedValue, capValue } from "./fxrules.mjs";
@@ -279,7 +280,7 @@ async function turnStartEffects(actor) {
   const c = globalThis.game?.combat;
   if (given.length && c?.started && actor.isOwner) {
     const at = foundry.utils.deepClone(actor.getFlag(F, "tsGiven") ?? {});
-    for (const u of given) at[tsKey(u)] = [c.round, c.turn];
+    for (const u of given) at[tsKey(u)] = [c.round, turnAt(c)];
     await actor.setFlag(F, "tsGiven", at);
   }
   return given.length;

@@ -1,0 +1,29 @@
+--- the places
+ok   three heroes, a squad and an orc: six places, the foes' third empty: ["A x y B z C",{"A":6,"B":4,"C":2,"x":5,"y":5,"z":3}]
+ok   place 1, held by nobody, is the foes': -1
+ok   before the first round there are none: {"A":null,"x":null}
+--- a swap with ties
+ok   A 14 (+3), C 14 (+1), B 12: A and B trade: ["B C A","1:B",12,14]
+ok   A paid 1 AP and waits: [3,true]
+ok   A carries on with the AP it had, once: ["1:A",3,false]
+ok   and can't swap again: "A already swapped this round and can't swap again."
+ok   the next round keeps the new places: ["B C A","2:B",4]
+ok   A 14, C 12 (+2), B 12 (+0): "B C A"
+ok   three tied in everything: the first and the last trade: "C B A"
+--- a squad swaps as one
+ok   the two of the squad trade with the orc: ["z A x y B","1:z"]
+ok   one paid, both wait: [7,true,true]
+ok   the first carries on: 3
+ok   the second, whose turn had not begun, takes it: ["1:y",false,4]
+ok   not once one of them has acted: ["x of the squad has had its turn: a squad swaps before any of them has acted.","x y A z B"]
+ok   an orc gives its place to a squad: both go, the one picked first: ["y x A z B","1:y"]
+--- a tie is two slots, a squad one
+ok   a round given by A, tied with the orc: there in A's next turn: [1,["Lab Round"]]
+ok   over at its end: []
+ok   a round given by one of a squad: the squad's own slot doesn't count: ["Lab Round"]
+ok   still there after the first one's next turn: ["Lab Round"]
+ok   over after the squad's last: []
+ok   given by A before it swapped: B's turn, in that slot, is its first end: ["B x A",["Lab Round"]]
+ok   which doesn't count: ["Lab Round"]
+ok   it is over in the next round, in the slot it was given in: ["2:x",[]]
+all ok

@@ -5,6 +5,7 @@
 //   The rule itself is roundrules.mjs explodingDie (the ruler uses it); this file is the notation and Foundry's side. Empowered (no value since
 //   2026-11-13): the first damage a creature deals on each of its turns adds 1d6! of the Action's pool and type (roundrules.mjs EMPOWERED_DIE).
 import { EMPOWERED_DIE } from "./roundrules.mjs";
+import { turnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 const F = "twod12";
 
 /** The modifier the system adds to Foundry's dice for a die written with ! ("1d6!" is rolled as "1d6xs"). */
@@ -50,7 +51,7 @@ export function turnKey(combat, actor) {
   if (!combat?.started) return null;
   const cur = combat.combatant, mine = !!cur && !!actor && (cur.actor?.uuid && actor.uuid ? cur.actor.uuid === actor.uuid : (cur.actor?.id ?? cur.actorId) === actor.id);
   if (!mine) return "";
-  return `${combat.id}:${combat.round}:${combat.turn}`;
+  return `${combat.id}:${combat.round}:${turnAt(combat)}`;
 }
 /** Pure: can the creature's Empowered add its die now? Outside a combat, every time; in one, only on its own turn and once in it. */
 export const empoweredFree = (key, usedKey) => key === null || (key !== "" && key !== usedKey);

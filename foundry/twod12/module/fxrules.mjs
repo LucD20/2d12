@@ -577,11 +577,13 @@ const TYPE_DEFAULTS = {
   coreBehavior: () => ({ behavior: "lowPosture" })
 };
 
+/** v0.1.21 (the audit, F2-002): the two ends of a turn a duration can name, in short: its bearer's (EoT) and its origin's. "": another duration. */
+export const eotWord = until => ({ endOfTurn: "EoT", endOfOriginTurn: "Origin's EoT" }[until] ?? "");
 /** Ends as the readers see them: each present key an ending that is on, checked (final-spec 2.2, Ends). */
 export function normEnds(e = {}) {
   const x = isObj(e) ? e : {}, o = {};
   if (isObj(x.duration)) {
-    const until = oneOf(x.duration.until, ["endOfTurn", "rounds", "fading", "endOfEncounter"], "rounds");
+    const until = oneOf(x.duration.until, ["endOfTurn", "endOfOriginTurn", "rounds", "fading", "endOfEncounter"], "rounds");
     o.duration = until === "rounds" ? { until, rounds: clamp(x.duration.rounds ?? 1, 1, 99) } : { until };
     if (x.duration.remaining !== undefined) o.duration.remaining = Number(x.duration.remaining) || 0;
   }
@@ -1207,7 +1209,7 @@ function endsActionSaid(e, ctx = {}) {
 export function endsSummaries(eIn, ctx = {}) {
   const e = normEnds(eIn), d = e.duration, s = e.save, os = e.originBecomes;
   const out = {
-    duration: d ? (d.until === "endOfTurn" ? "EoT" : d.until === "endOfEncounter" ? "EoE" : d.until === "fading" ? "Fading" : plural(d.rounds, "round")) : "off",
+    duration: d ? (eotWord(d.until) ? eotWord(d.until) : d.until === "endOfEncounter" ? "EoE" : d.until === "fading" ? "Fading" : plural(d.rounds, "round")) : "off",
     save: s ? `${SAVE_ATTR[s.attribute]}, ${dcW(s.dc)}, ${SAVE_WHEN[s.rolled]}` : "off",
     originBecomes: os ? (os.length === 1 && os[0] === "down" ? ORIGIN(ctx) : `${ORIGIN(ctx)} (${os.map(cap).join(" / ")})`) : "off",
     theyUseAction: e.theyUseAction ? endsActionSaid({ theyUseAction: e.theyUseAction }, ctx).replace(/^until they /, "") : "off",
@@ -1224,7 +1226,7 @@ const sustainSaid = (e, who) => `On each of their turns, ${who} can pay ${e.orig
 /** "Lasts 1 round, or until an Appeal Save (DC 13) at the end of their turn ends it, or until Ogre Chieftain goes Down." Nothing: "Lasts until removed." */
 export function endsSentence(eIn, ctx = {}) {
   const e = normEnds(eIn), x = [], d = e.duration;
-  if (d) x.push(d.until === "endOfTurn" ? "until the end of their turn" : d.until === "endOfEncounter" ? "until EoE" : d.until === "fading" ? "Fading (its value falls by 1 each round, ending at 0)" : plural(d.rounds, "round"));
+  if (d) x.push(d.until === "endOfTurn" ? "until the end of their turn" : d.until === "endOfOriginTurn" ? `until the end of ${ORIGIN(ctx)}'s turn` : d.until === "endOfEncounter" ? "until EoE" : d.until === "fading" ? "Fading (its value falls by 1 each round, ending at 0)" : plural(d.rounds, "round"));
   if (e.save) {
     const a = e.save.attribute, save = a.startsWith("betterOf") ? `a Save with the better of ${SAVE_ATTR[a]}` : `${an(SAVE_ATTR[a])} ${SAVE_ATTR[a]} Save`;
     x.push(`until ${save} (${dcW(e.save.dc)}) ${e.save.rolled === "withShakeOff" ? "with Shake Off (1 AP)" : "at the end of their turn"} ends it`);
@@ -1369,7 +1371,7 @@ export const zoneRows = zone => insideFor(zone?.inside, zone?.cause, zone?.origi
  *  it again until (r + 1, t). A hit recorded after now (the round moved back) is stale. Pure. */
 export function htMayHit(pattern, at, { round, turn } = {}) {
   if (!at) return true;
-  const [r, t] = at.map(n => Math.trunc(Number(n)) || 0), R = Math.trunc(Number(round)) || 0, Tn = Math.trunc(Number(turn)) || 0;
+  const [r, t] = at.map(n => Number(n) || 0), R = Number(round) || 0, Tn = Number(turn) || 0;
   if (r > R || (r === R && t > Tn)) return true;
   return R > r + 1 || (R === r + 1 && Tn >= t);
 }

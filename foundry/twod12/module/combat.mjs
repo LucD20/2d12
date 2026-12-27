@@ -1,4 +1,4 @@
-import { turnEnder, missedRegainIds } from "./turnend.mjs";
+import { turnEnder, missedRegainIds, atTurnEnd, atMost } from "./turnend.mjs";
 import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { logEvent, makeLine, nextLog, stamp } from "./ticker.mjs";
 import { swapCardHtml, thawLineHtml, sysLine } from "./sysmsg.mjs";
@@ -16,6 +16,7 @@ import { endUpdate, endMoveState } from "./movestate.mjs";   // v0.0.831: how a 
 import { payReaction } from "./sheetmodel.mjs";
 import { rulesOfType, effectRules, numberOf } from "./rulequery.mjs";
 import { trace } from "./trace.mjs";
+import { placeOf, homeOf, slotOf, turnAt, layOut, justBefore, wayBack, placeByRoll } from "./places.mjs";   // v0.1.21: the places in the turn order
 const F = "twod12";
 const warn = m => ui.notifications.warn(m);
 
@@ -219,7 +220,9 @@ const sideOf = c => {
  * in the order of their highest result (a tie goes to the higher disposition: Friendly first). A group with no creatures left is skipped.
  * A Minions' squad takes one turn of its side: its members one after another (v0.0.433).
  */
-export function zipper(list) {
+export const zipper = list => zipperSlots(list).slots.flat();
+/** v0.1.21 (book, Chapter 2, Places): the same order as slots, the empty ones in it ([]): every group has as many as the largest. { slots, sides (the groups, in the order they take turns) }. */
+export function zipperSlots(list) {
   // v0.0.433 (the Bestiary audit; book, Bestiary: "Up to 3 Minions can act in the same turn slot, one after another"): a Minions' squad (the members
   // whose init.squad names their leader, on its side, with its Initiative) is one entry of its side: its members go one after another.
   const squadOf = c => c.getFlag?.(F, "init")?.squad ?? c.flags?.[F]?.init?.squad ?? "";
@@ -234,10 +237,9 @@ export function zipper(list) {
     groups.get(k).push(sq.length > 1 ? sq.map((x, i) => [x, ord(x, i)]).sort((a, b) => a[1] - b[1]).map(e => e[0]) : sq);
   }
   const tieAttr = c => Number(c.getFlag?.(F, "initAttr")) || 0;
-  const order = [...groups.entries()].sort((a, b) => ((b[1][0][0].initiative ?? -Infinity) - (a[1][0][0].initiative ?? -Infinity)) || (tieAttr(b[1][0][0]) - tieAttr(a[1][0][0])) || (b[0] - a[0])).map(e => e[1]);
-  const out = [];
-  while (order.some(g => g.length)) for (const g of order) if (g.length) out.push(...g.shift());
-  return out;
+  const order = [...groups.entries()].sort((a, b) => ((b[1][0][0].initiative ?? -Infinity) - (a[1][0][0].initiative ?? -Infinity)) || (tieAttr(b[1][0][0]) - tieAttr(a[1][0][0])) || (b[0] - a[0]));
+  const each = Math.max(0, ...order.map(e => e[1].length));
+  return { slots: Array.from({ length: each }, (_, i) => order.map(e => e[1][i] ?? [])).flat(), sides: order.map(e => e[0]) };
 }
 
 /** Pure (v0.0.440): the squad a combatant is in (its leader's id; "" for none): its init.squad, or the leader that others name. */
@@ -251,8 +253,8 @@ export function squadKeyOf(c, turns) {
 export function squadRun(turns, i) {
   const k = turns?.[i] ? squadKeyOf(turns[i], turns) : "";
   if (!k) return [];
-  const out = [];
-  for (let j = i; j < turns.length && squadKeyOf(turns[j], turns) === k; j++) out.push(turns[j]);
+  const out = [], slot = slotOf(turns[i]);   // v0.1.21: at its place (a member that fell waits at another one)
+  for (let j = i; j < turns.length && squadKeyOf(turns[j], turns) === k && slotOf(turns[j]) === slot; j++) out.push(turns[j]);
   return out;
 }
 export const isDefeatedC = c => !!(c?.isDefeated || c?.defeated || c?.actor?.system?.atZero || c?.actor?.statuses?.has?.("dead"));
@@ -262,7 +264,7 @@ export const aliveSquadRun = (turns, i) => squadRun(turns, i).filter(c => !isDef
 export function squadOrderAfter(turns, i, pick) {
   const run = squadRun(turns, i), k = run.length ? squadKeyOf(run[0], turns) : "";
   if (!k) return [];
-  const before = turns.slice(0, i).filter(x => squadKeyOf(x, turns) === k).map(x => x.id);
+  const before = turns.slice(0, i).filter(x => squadKeyOf(x, turns) === k && slotOf(x) === slotOf(run[0])).map(x => x.id);
   return [...before, pick, ...run.map(x => x.id).filter(id => id !== pick)];
 }
 
@@ -310,6 +312,7 @@ export class TwoD12Combat extends Combat {
     // v0.0.541 (Lucas, playtest 12: "First persons turn, on the first round, didnt get their APs"): every creature's AP are written before Foundry
     // starts the round, so the first turn's start never reads them before they exist (it raced with the combatStart hook)
     try { await encounterAP(this); } catch (e) { console.warn("twod12 | the encounter's AP", e); }
+    try { await writePlaces(this, firstPlaces(this)); } catch (e) { console.warn("twod12 | the places in the turn order", e); }   // v0.1.21
     return super.startCombat();
   }
   async nextTurn() {
@@ -351,7 +354,9 @@ export class TwoD12Combat extends Combat {
     const call = { attr: this.getFlag?.(F, "initCall")?.attr || "instinct" };
     const lastC = all.filter(isLast), base = all.filter(c => !isLast(c));
     const lastIds = lastOrder(lastC.map(c => ({ id: c.id, mods: c.actor?.system?.attributes ?? {}, set: c.getFlag?.(F, "init") ?? {}, disp: sideOf(c) })), call).map(x => x.id);
-    const ordered = [...zipper([...base]), ...lastIds.map(id => lastC.find(c => c.id === id))];
+    const rolled = [...zipper([...base]), ...lastIds.map(id => lastC.find(c => c.id === id))];
+    // v0.1.21: once the fight has begun, by the places it gave (places.mjs), a squad's members in the order above; one with no place yet after them
+    const ordered = rolled.some(c => placeOf(c) !== null) ? rolled.map((c, i) => [placeOf(c) ?? -Infinity, i, c]).sort((a, b) => (a[0] === b[0] ? a[1] - b[1] : b[0] - a[0])).map(e => e[2]) : rolled;
     this.turns = ordered;
     const c = ordered[this.turn];
     if (this.current) { this.current.combatantId = c?.id ?? null; this.current.tokenId = c?.tokenId ?? null; }
@@ -386,11 +391,11 @@ export async function encounterAP(combat) {
  * Dying and Shattered stays); the AP only for [Divine] Reactions come with them (Tireless Vigil). Once per turn (the flag apRegained), never for a
  * creature that swapped away (frozen: its turn waits). GM only.
  */
-export async function regainAtTurnEnd(combat, c, prior = null) {
+export async function regainAtTurnEnd(combat, c, prior = null, turn = null) {   // turn: the one that ends (its apTurn when the hook ran); its next one may have begun
   if (!game.user.isActiveGM || !c || !combat?.started) return false;
   if (c.getFlag(F, "frozen")) return false;
   const key = c.getFlag(F, "apTurn");
-  if (!key || c.getFlag(F, "apRegained") === key) return false;
+  if (!key || c.getFlag(F, "apRegained") === key || (turn && turn !== key)) return false;
   const slowed = slowedOf(c.actor);
   trace("regain", { who: c.name, slowed, ap: apPerTurn(c), slowedFx: [...(c.actor?.effects ?? [])].filter(e => effectRules(e).some(r => r.ruleType === "actionPoints" && r.how === "regainsLess")).map(e => `${e.name}:${e.disabled ? "off" : "on"}`).join(",") || "none" });   // v0.0.765: shows in the checklist's snapshot
   // v0.0.595: the line says the Slowed and the round of the turn that ended (the next turn's "4 regained at the end of round 1"); the turn's log is kept
@@ -403,7 +408,9 @@ export async function regainAtTurnEnd(combat, c, prior = null) {
   if (slowed && a?.isOwner) {
     // v0.1.3: only the ones that cost their AP now: a rule whose `when` doesn't hold took nothing, so its Effect stays; two of the same (`same`: one
     // counts, the other is covered by it) both end
-    const cost = rulesOfType(a, "actionPoints", { withInactive: true }).filter(x => (!x.inactive || x.same) && x.rule.how === "regainsLess" && x.rule.endsAtTurnEnd && x.effect.getFlag?.(F, "rider") !== "down");
+    // v0.1.21 (the audit, F1-005; Chapter 8, Slowed): one given for a time, or while something is true (its parent, an Aura, a Zone), costs its AP each time
+    const lasts = e => !!(e.getFlag?.(F, "duration")?.until || ["linkedTo", "auraFrom", "zoneFrom"].some(k => e.getFlag?.(F, k)));
+    const cost = rulesOfType(a, "actionPoints", { withInactive: true }).filter(x => (!x.inactive || x.same) && x.rule.how === "regainsLess" && x.rule.endsAtTurnEnd && x.effect.getFlag?.(F, "rider") !== "down" && !lasts(x.effect));
     const cardSlowed = [...(a.effects ?? [])].filter(e => cost.some(x => x.effect.id === e.id)).map(e => e.id);
     if (cardSlowed.length) await deleteEffects(a, cardSlowed);
   }
@@ -441,9 +448,10 @@ export function endOfTurn(combat, prior) {
 }
 async function regainEnded(combat, prior) {
   // v0.0.582, v0.0.584: found by turnend.mjs; every other creature whose turn started and ended without its regain regains now (regainMissed)
-  const ended = turnEnder(combat, prior);
+  const ended = turnEnder(combat, prior), turn = ended?.getFlag?.(F, "apTurn") ?? null;
   let regained = false;
-  try { regained = await regainAtTurnEnd(combat, ended, prior); } catch (e) { console.warn("twod12 | AP at the end of the turn", e); }
+  // v0.1.21 (R1-006): after its Check, its damage and its EoT Effects
+  try { regained = await atTurnEnd(prior, "ap", () => regainAtTurnEnd(combat, ended, prior, turn)); } catch (e) { console.warn("twod12 | AP at the end of the turn", e); }
   // v0.0.535 (book, Chapter 2, Ends Its Turn): after everything at the end of that turn, its "ends its turn" Triggers (Slip Away, Backhand); nothing waits on them
   if (regained && ended?.actor) import("./moment.mjs").then(M => M.endTurnMoment(ended.actor)).catch(e => console.warn("twod12 | ends its turn", e));
   await regainMissed(combat, ended, prior);
@@ -457,12 +465,13 @@ async function startTurn(combat) {
   const key = `${combat.round}:${c.id}`;
   // v0.0.204: a creature that swapped had its turn start this round already; its new slot is a new start (it thaws), so frozen skips this check.
   if (c.getFlag(F, "apTurn") === key && !c.getFlag(F, "frozen")) return;
-  const hadTurn = !!c.getFlag(F, "apTurn");
-  const fresh = { [`flags.${F}.apTurn`]: key, [`flags.${F}.acted`]: false, ...endUpdate("turn") };
-  if (c.getFlag(F, "frozen")) {
+  const hadTurn = !!c.getFlag(F, "apTurn"), frozen = !!c.getFlag(F, "frozen");
+  const fresh = { [`flags.${F}.apTurn`]: key, [`flags.${F}.acted`]: false, ...(frozen ? { [`flags.${F}.frozen`]: false } : {}), ...endUpdate("turn") };
+  // v0.1.21 (the audit, R3-006): a squad swaps as one, and is frozen as one; only the member whose turn had begun has one to finish
+  if (frozen && hadTurn && c.getFlag(F, "apRegained") !== c.getFlag(F, "apTurn")) {
     // It swapped initiative earlier: it carries on with the AP it had left.
     const curAp = getAP(c);
-    await c.update({ ...fresh, [`flags.${F}.frozen`]: false, [`flags.${F}.thawed`]: key, [`flags.${F}.startedAtZeroAp`]: curAp <= 0 });   // v0.0.205: a thawed turn can't swap again
+    await c.update({ ...fresh, [`flags.${F}.thawed`]: key, [`flags.${F}.startedAtZeroAp`]: curAp <= 0 });   // v0.0.205: a thawed turn can't swap again
     trace("turn", { op: "thaw", who: c.name, round: combat.round, ap: curAp });
     await ChatMessage.create({ content: thawLineHtml(c.name, curAp) });
   } else {
@@ -495,7 +504,7 @@ async function startTurn(combat) {
 const SNAPS = new Map();   // combat id -> the snapshot of its current turn
 /** The saved state of the combat's current turn on this client, or null. */
 export const turnSnapshot = combat => SNAPS.get(combat?.id ?? "") ?? null;
-const FLAG_DEFAULTS = { ap: 0, rap: 0, frozen: false, acted: false, apTurn: "", moveLeft: 0, freeMove: 0, evadeMove: 0 };
+const FLAG_DEFAULTS = { ap: 0, rap: 0, frozen: false, acted: false, apTurn: "", moveLeft: 0, freeMove: 0, evadeMove: 0, home: null };   // home (v0.1.21): a creature that fell this turn is back at its place
 const clone = o => foundry.utils.deepClone(o);
 
 export async function takeSnapshot(combat) {
@@ -503,7 +512,7 @@ export async function takeSnapshot(combat) {
   for (const x of combat.combatants) if (x.actor?.uuid) actors.set(x.actor.uuid, x.actor);
   const scene = canvas.scene;
   const snap = {
-    round: combat.round, turn: combat.turn, who: combat.combatant?.name ?? "",
+    round: combat.round, turn: combat.turn, at: turnAt(combat), combatantId: combat.combatant?.id ?? "", who: combat.combatant?.name ?? "",
     combatants: [...combat.combatants].map(x => ({ id: x.id, initiative: x.initiative, flags: clone(x.flags?.[F] ?? {}) })),
     actors: [...actors].map(([uuid, a]) => ({ uuid, damage: clone(a.system?.damage ?? {}), bodyWounds: a.system?.bodyWounds ?? 0, mindWounds: a.system?.mindWounds ?? 0, guard: a.system?.guard ?? 0, escalation: a.system?.escalation ?? 0, effects: [...(a.effects ?? [])].map(e => e.toObject()) })),
     tokens: [...(scene?.tokens ?? [])].map(t => ({ _id: t.id, x: t.x, y: t.y, elevation: t.elevation ?? 0, light: t.light?.toObject?.() ?? null })),
@@ -519,13 +528,13 @@ export async function takeSnapshot(combat) {
 export async function resetTurn(combat, { confirm = null } = {}) {   // confirm (v0.0.361): the question, for the tests
   const snap = turnSnapshot(combat);
   if (!snap) return warn("No saved state for this turn: it is kept on the GM's client that started the turn, until a reload.");
-  if (snap.round !== combat.round || snap.turn !== combat.turn) return warn(`The saved state is from round ${snap.round}, turn ${snap.turn + 1}. Reset only works during that turn.`);
+  if (snap.round !== combat.round || (placeOf(combat.combatant) === null ? snap.turn !== combat.turn : snap.combatantId !== combat.combatant.id)) return warn(`The saved state is from round ${snap.round}, turn ${snap.turn + 1}. Reset only works during that turn.`);
   // v0.0.361: the confirmation in the pick window's style (no Foundry default windows)
   const ask = confirm ?? (await import("./pickwindow.mjs")).pickConfirm;
   const ok = await ask({ title: "Reset Turn", confirm: "Reset",
     text: `Put everything back as it was when <b>${esc(snap.who)}</b>'s turn began (round ${snap.round})?`, note: "Damage, effects, token positions, areas, AP and movement." });
   if (!ok) return;
-  try { const { voidTurn } = await import("./enclog.mjs"); voidTurn(combat, snap.round, snap.turn, "Reset Turn"); } catch (e) { /* no log */ }   // v0.0.223: the Encounter Log
+  try { const { voidTurn } = await import("./enclog.mjs"); voidTurn(combat, snap.round, snap.at ?? snap.turn, "Reset Turn"); } catch (e) { /* no log */ }   // v0.0.223: the Encounter Log
   const scene = canvas.scene;
   for (const a of snap.actors) {
     const actor = await fromUuid(a.uuid);
@@ -546,8 +555,11 @@ export async function resetTurn(combat, { confirm = null } = {}) {   // confirm 
     const flagUpdates = snap.regions.filter(r => scene.regions.get(r._id)).map(r => ({ _id: r._id, flags: r.flags }));
     if (flagUpdates.length) await scene.updateEmbeddedDocuments("Region", flagUpdates);
   }
-  await combat.updateEmbeddedDocuments("Combatant", snap.combatants.map(x => ({ _id: x.id, initiative: x.initiative, flags: { [F]: { ...FLAG_DEFAULTS, ...x.flags } } })));
-  if (combat.turn !== snap.turn) await combat.update({ turn: snap.turn });
+  await placesSettled();   // v0.1.21: the healing above sends whoever fell back to their place
+  const moved = combat.turn !== snap.turn;
+  await combat.updateEmbeddedDocuments("Combatant", snap.combatants.map(x => ({ _id: x.id, initiative: x.initiative, flags: { [F]: { ...FLAG_DEFAULTS, ...x.flags } } })), { turnEvents: false, combatTurn: snap.turn });
+  const idx = (combat.turns ?? []).findIndex(c => c.id === snap.combatantId), turn = idx >= 0 ? idx : snap.turn;   // its index now: a creature may have joined
+  if (moved || combat.turn !== turn) await combat.update({ turn }, { turnEvents: false, diff: false });
   await ChatMessage.create({ content: sysLine("fa-rotate-left", `<b>Turn reset</b>: everything is back to the start of ${esc(snap.who)}'s turn.`) });
 }
 
@@ -571,11 +583,16 @@ export async function rollActorInitiative(actor) {
 export const thawedNow = (combat, c) => !!c && c.getFlag?.(F, "thawed") === `${combat?.round}:${c.id}`;
 
 export function swapCandidates(combat, a) {
-  const idx = combat.turns.indexOf(a);
-  return combat.turns.slice(idx + 1).filter(b => sideOf(b) === sideOf(a) && !b.isDefeated);
+  const idx = combat.turns.indexOf(a), had = b => b.getFlag?.(F, "frozen") || b.getFlag?.(F, "apTurn") === `${combat.round}:${b.id}`;   // v0.1.21: one that fell and got up can come later with its turn already taken
+  return combat.turns.slice(idx + 1).filter(b => sideOf(b) === sideOf(a) && !b.isDefeated && !had(b) && !sameSlot(a, b));
 }
+const sameSlot = (a, b) => placeOf(a) !== null && placeOf(a) === placeOf(b);
 
-/** GM side: A (whose turn it is, no actions yet) pays 1 AP and trades places with ally B. B takes the turn now; A is frozen until its new turn. */
+/**
+ * GM side: A (whose turn it is, no actions yet) pays 1 AP and trades places with ally B. B takes the turn now; A is frozen until its new turn.
+ * v0.1.21 (the rulebook audit, F1-001, R3-006; Chapter 14, Squads): the two PLACES are traded (places.mjs), so a tie changes nothing, and everyone at a
+ * place goes with it: a squad swaps as one creature, before any of them has acted, and one of them pays.
+ */
 export async function performSwap(combat, aId, bId, userId = null) {
   const A = combat.combatants.get(aId), B = combat.combatants.get(bId);
   if (!A || !B || A.id === B.id) return;
@@ -585,24 +602,89 @@ export async function performSwap(combat, aId, bId, userId = null) {
   if (thawedNow(combat, A)) return warn(`${A.name} already swapped this round and can't swap again.`);
   if (A.getFlag(F, "acted")) return warn(`${A.name} has already taken an action this turn.`);
   if (!swapCandidates(combat, A).some(b => b.id === B.id)) return warn(`${B.name} cannot be swapped with.`);
-  const left = getAP(A);
-  if (left < 1) return warn(`${A.name} has no AP left to swap.`);
-  const turnWas = combat.turn;
-  let ia = A.initiative ?? 0; const ib = B.initiative ?? 0;
-  const aNew = ia === ib ? ib - 0.01 : ib;
+  const first = placeOf(A) === null ? firstPlaces(combat) : null, at = new Map((first ?? []).map(r => [r._id, r[`flags.${F}.place`]])), plOf = c => at.get(c.id) ?? placeOf(c);   // first: a fight that began with no places
+  const all = [...combat.combatants], pa = plOf(A), pb = plOf(B), unitA = all.filter(c => c === A || (plOf(c) === pa && !isDead(c))), unitB = [B, ...all.filter(c => c !== B && plOf(c) === pb && !isDead(c))];
+  const begun = unitA.find(c => c !== A && c.getFlag(F, "apTurn") === `${combat.round}:${c.id}`);
+  if (begun) return warn(`${begun.name} of the squad has had its turn: a squad swaps before any of them has acted.`);
+  const payer = [A, ...unitA].find(c => getAP(c) >= 1);
+  if (!payer) return warn(`${A.name} has no AP left to swap.`);
+  const left = getAP(payer), ia = A.initiative ?? 0, ib = B.initiative ?? 0, trade = p => (p === pa ? pb : p === pb ? pa : p);
   // v0.0.984: A is frozen in the same write that changes the order (it came after it), so nothing that write sets off takes A's turn for ended
-  await combat.updateEmbeddedDocuments("Combatant", [{ _id: A.id, initiative: aNew, [`flags.${F}.frozen`]: true }, { _id: B.id, initiative: ia }]);
-  await setAP(A, left - 1, `swap with ${B.name}`, { kind: "act" });
+  // v0.1.21: the Initiative shown goes with the place; a squad's member that fell goes back to the squad's new one; the member picked goes first
+  const rows = all.map(c => {
+    const p = plOf(c), h = homeOf(c), k = unitB.indexOf(c), of = [p, h].includes(pa) ? ib : [p, h].includes(pb) ? ia : null;
+    return of === null ? (first && placeRow(c.id, p)) : { _id: c.id, initiative: of, [`flags.${F}.place`]: trade(p), ...(h === null ? {} : { [`flags.${F}.home`]: trade(h) }),
+      ...(unitA.includes(c) ? { [`flags.${F}.frozen`]: true } : {}), ...(k >= 0 && unitB.length > 1 ? { [`flags.${F}.init.sqOrder`]: k } : {}) };
+  }).filter(Boolean);
+  await combat.updateEmbeddedDocuments("Combatant", rows);
+  if (first) await combat.setFlag(F, "places", first.layout);
+  await setAP(payer, left - 1, `swap with ${B.name}`, { kind: "act" });
   // v0.1.11: its Encounter Log line, at the head of B's turn
-  try { (await import("./enclog.mjs")).logSwap(A.token ?? A.actor, B.token ?? B.actor, { ap: 1, slot: combat.turns.findIndex(c => c.id === A.id) + 1, t: turnWas }); } catch (e) { console.warn("twod12 | the Swap's log line", e); }
+  try { (await import("./enclog.mjs")).logSwap(A.token ?? A.actor, B.token ?? B.actor, { ap: 1, slot: combat.turns.findIndex(c => c.id === A.id) + 1, t: turnAt(combat, B) }); } catch (e) { console.warn("twod12 | the Swap's log line", e); }
   const idx = combat.turns.findIndex(c => c.id === B.id);
   // v0.0.701: let startTurn(combat) own B's turn start once (no duplicate Quickened AP or skipped turn-start effects/snapshot).
   if (idx >= 0 && idx !== combat.turn) await combat.update({ turn: idx });
   else await startTurn(combat);
-  trace("swap", { a: A.name, b: B.name, aAp: left - 1, bAp: getAP(B), round: combat.round });
+  trace("swap", { a: A.name, b: B.name, aAp: getAP(A), bAp: getAP(B), round: combat.round });
   // v0.0.203: the system card (sysmsg.mjs); the slot is where A acts now (B's old place), counted from 1.
-  const slot = combat.turns.findIndex(c => c.id === A.id) + 1;
-  await ChatMessage.create({ content: swapCardHtml(A.name, B.name, getAP(B), getAP(A), slot), flags: { [F]: { swap: { a: A.id, b: B.id, slot, round: combat.round } } } });
+  const slot = combat.turns.findIndex(c => c.id === A.id) + 1, names = l => l.map(c => c.name).join(" and ");
+  await ChatMessage.create({ content: swapCardHtml(names(unitA), names(unitB), getAP(B), getAP(A), slot), flags: { [F]: { swap: { a: A.id, b: B.id, slot, round: combat.round } } } });
+}
+
+/* ---- v0.1.21: the places in the turn order (places.mjs) ---- */
+const attrOf = c => Number(c.getFlag?.(F, "initAttr")) || 0;
+const placeRow = (id, place, home) => ({ _id: id, [`flags.${F}.place`]: place, ...(home === undefined ? {} : { [`flags.${F}.home`]: home }) });
+/** Everyone's place, from the Initiative rolled: the zipper's slots with the empty ones, then the ones that go last. Pure. */
+export function firstPlaces(combat) {
+  const turns = [...(combat.turns ?? [])], last = turns.filter(c => c.getFlag?.(F, "init")?.last), { slots, sides } = zipperSlots(turns.filter(c => !last.includes(c)));
+  const { at, layout } = layOut(slots, sides, last), sqAt = new Map(slots.filter(s => s.length > 1).flatMap(s => s.map((c, k) => [c.id, k])));
+  const rows = turns.map(c => ({ ...placeRow(c.id, at.get(c.id), null), ...(sqAt.has(c.id) ? { [`flags.${F}.init.sqOrder`]: sqAt.get(c.id) } : {}) }));   // a squad's order is kept too
+  return Object.assign(rows, { layout });
+}
+/** Writes places (rows of placeRow), and the turn stays with the creature whose turn it is, wherever they put it. GM only. */
+export async function writePlaces(combat, rows) {
+  if (!rows.length) return;
+  const cur = combat.started ? combat.combatant?.id : null, was = combat.turn, to = new Map(rows.map(r => [r._id, r[`flags.${F}.place`]]));
+  const by = c => (to.has(c.id) ? to.get(c.id) : placeOf(c)) ?? -Infinity;
+  const at = [...combat.turns].sort((a, b) => (by(a) === by(b) ? 0 : by(b) - by(a))).findIndex(c => c.id === cur);
+  await combat.updateEmbeddedDocuments("Combatant", rows, cur ? { turnEvents: false, combatTurn: at } : {});
+  if (rows.layout) await combat.setFlag(F, "places", rows.layout);
+  if (!cur) return;
+  const idx = combat.turns.findIndex(c => c.id === cur);
+  if (idx >= 0 && (idx !== was || idx !== combat.turn)) await combat.update({ turn: idx }, { turnEvents: false, diff: false });   // nobody's turn ended or began
+}
+/** Is it Unconscious while Down (Chapter 2, Initiative)? A dead creature stays where it is: its place is empty. */
+const fallen = c => !!c.actor?.statuses?.has?.("unconscious") && !!c.actor?.system?.atZero;
+const isDead = c => !!(c.isDefeated || c.defeated || c.actor?.statuses?.has?.("dead"));
+/**
+ * Pure (the audit, R1-014): the places that change now. A creature that fell waits just before the turn in which it happened (its own turn: where it is),
+ * its place kept as its home; one that got back up returns, once its own turn is over if it got up in it. A creature with an Initiative and no place
+ * (it joined the fight, or rolled again) gets one by its roll.
+ */
+export function placeChanges(combat) {
+  const all = [...(combat?.turns ?? [])], cur = combat?.combatant;
+  // no place at all: every Initiative was reset, and once the last one is rolled again the places are given anew
+  if (!all.some(c => placeOf(c) !== null)) return combat?.started && all.length && combat.getFlag?.(F, "places") && all.every(c => Number.isFinite(c.initiative)) ? firstPlaces(combat) : [];
+  const now = new Map(all.map(c => [c, { place: placeOf(c), home: homeOf(c) }])), rows = [], layout = combat.getFlag?.(F, "places");
+  const taken = (skip = () => false) => all.filter(c => !skip(c)).flatMap(c => Object.values(now.get(c))).filter(p => p !== null);
+  const set = (c, place, home) => { now.set(c, { place, home }); rows.push(placeRow(c.id, place, home)); };
+  for (const c of all) {
+    const s = now.get(c), squad = squadKeyOf(c, all), mate = x => x !== c && !!squad && squadKeyOf(x, all) === squad;
+    if (s.place === null) {
+      if (c.initiative === null || c.initiative === undefined) continue;
+      const at = x => now.get(x).home ?? now.get(x).place, side = all.filter(x => at(x) !== null && sideOf(x) === sideOf(c)), with_ = side.find(x => mate(x) && x.initiative === c.initiative);
+      set(c, with_ ? at(with_) : placeByRoll({ initiative: c.initiative, attr: attrOf(c) }, side.map(x => ({ place: at(x), initiative: x.initiative ?? -Infinity, attr: attrOf(x) })), taken()), null);
+    } else if (isDead(c)) continue;
+    else if (fallen(c) && s.home === null && cur && now.get(cur).place !== null) set(c, c === cur ? s.place : justBefore(now.get(cur).place, taken()), s.place);
+    else if (!fallen(c) && s.home !== null && c !== cur) set(c, wayBack(s.home, sideOf(c), layout, taken(x => x === c || mate(x) || isDead(x))), null);
+  }
+  return rows;
+}
+let placing = Promise.resolve();   // one after the other: two creatures that fall to one Area each read the other's new place
+export const placesSettled = () => placing;
+export function syncPlaces(combat = game.combat) {
+  if (!game.user?.isActiveGM || !combat?.started || !placeChanges(combat).length) return placing;
+  return (placing = placing.then(() => writePlaces(combat, placeChanges(combat))).catch(e => console.warn("twod12 | the places in the turn order", e)));
 }
 
 /** v0.0.199: swap with a chosen ally (the strip's Swap, then a click on the ally): the GM does it, or is asked to. */
@@ -647,8 +729,18 @@ export function registerCombatHooks() {
   Hooks.on("combatStart", async combat => { await startTurn(combat); });   // v0.0.541: the AP are given in startCombat, before this
   Hooks.on("combatTurnChange", async (combat, prior) => {
     // v0.0.595 (playtest 19): the durations hook waits for this turn's end (turnEndSettled) before it posts the End of Turn line
-    await endOfTurn(combat, prior);
+    // v0.1.21: a Check whose dice or player take their time doesn't hold the next turn: its AP come back when it is done
+    await atMost(endOfTurn(combat, prior), 2000);
+    await syncPlaces(combat);   // v0.1.21: one that got up in the turn that ended goes back to its place now
     await startTurn(combat);
+  });
+  // v0.1.21 (the rulebook audit, R1-014): the places follow who falls, who gets up, who joins and who rolls again
+  for (const h of ["createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) Hooks.on(h, e => { if (e?.statuses?.has?.("unconscious") || e?.statuses?.has?.("dead")) syncPlaces(); });
+  Hooks.on("updateActor", (a, ch) => { if (ch?.system) syncPlaces(); });
+  for (const h of ["createCombatant", "updateCombatant"]) Hooks.on(h, (c, ch) => { if (h === "createCombatant" || "initiative" in (ch ?? {})) syncPlaces(c.combat ?? c.parent); });
+  Hooks.on("preUpdateCombatant", (c, ch) => {   // a new roll (or the GM's number) is a new place
+    if (!(c.combat ?? c.parent)?.started || !("initiative" in (ch ?? {})) || ch.initiative === c.initiative || ch.flags?.[F]?.place !== undefined || placeOf(c) === null) return;
+    foundry.utils.setProperty(ch, `flags.${F}.place`, null); foundry.utils.setProperty(ch, `flags.${F}.home`, null);
   });
   // a creature added once the encounter has started has its AP at once (Chapter 2: every creature starts an encounter with 4 AP)
   Hooks.on("createCombatant", async c => { if (game.user.isActiveGM && c.combat?.started && c.getFlag(F, "ap") === undefined) await setAP(c, baseAP(c.actor), "end of turn", { quiet: true }); });

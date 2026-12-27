@@ -1,3 +1,4 @@
+import { eotWord } from "./fxrules.mjs";   // v0.1.21
 // Helpers shared by the sheets (actor-sheets.mjs, item-sheet.mjs, versions.mjs).
 
 export function applyTab(app) {
@@ -11,7 +12,7 @@ export function durationText(e) {
   const d = e.getFlag?.("twod12", "duration") ?? {}, left = e.getFlag?.("twod12", "remaining");
   const bits = [];
   if (paren && !/^\d/.test(paren)) bits.push(paren);
-  if (d.until === "endOfTurn") bits.push("EoT");
+  if (eotWord(d.until)) bits.push(eotWord(d.until));
   else if (d.until === "fading") bits.push("Fading");   // v0.0.601 (Chapter 2, Fading): its value is the rounds left
   else if (d.until === "endOfEncounter") bits.push("EoE");
   else if (d.until === "rounds") { const n = left ?? d.rounds ?? 1; bits.push(`${n} round${n === 1 ? "" : "s"}`); }

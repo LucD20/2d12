@@ -3,6 +3,7 @@
 // Ch. 1 a Resist split across both pools), asked of its owner. The card itself is drawn by chatcards.mjs.
 // Order per creature: the damage per subtype, then Resist / Weak / Immune (once per subtype per Action), then Guard, then Health.
 // A rider (a Tier's own effects, the "After the damage" chain) lands only if the damage did: more than 0 after Resist and Immune (Ch. 1 Riders).
+import { eotWord } from "./fxrules.mjs";   // v0.1.21
 import { stateLinesFor, moveAltFor, moveAddFor, isMoveAddLine } from "./statelines.mjs";   // the core rework batch 2 & 3
 import * as CC from "./chatcards.mjs";
 import { esc } from "./util.mjs";
@@ -65,7 +66,7 @@ export function creatureDamageLines(a, src = null) {
     if (e.builtIn) { sources.push({ name: e.name, type: "item", uuid: e.srcUuid ?? "", lines }); continue; }   // v0.0.772 (P2, C10): "Heavy armor", from the worn armor
     if (String(e.id ?? "").startsWith("passive-")) { sources.push({ name: e.name, type: "feature", uuid: "", lines }); continue; }
     const d = e.getFlag?.(F, "duration") ?? {}, left = Number(e.getFlag?.(F, "remaining") ?? d.rounds) || 0;
-    sources.push({ name: e.name, type: "effect", uuid: e.uuid ?? "", temporary: true, remaining: d.until === "rounds" && left > 0 ? left : d.until === "fading" ? (Number(e.getFlag?.(F, "value")) || left || null) : d.until === "endOfTurn" ? "eot" : null, lines });
+    sources.push({ name: e.name, type: "effect", uuid: e.uuid ?? "", temporary: true, remaining: d.until === "rounds" && left > 0 ? left : d.until === "fading" ? (Number(e.getFlag?.(F, "value")) || left || null) : eotWord(d.until) ? "eot" : null, lines });
   }
   return damageLinesFrom(sources, names);
 }

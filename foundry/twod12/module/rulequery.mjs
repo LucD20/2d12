@@ -1,7 +1,7 @@
 // Pack 2 (v0.0.606, Effects Unification): single pure runtime query layer over the ten rule types (`rules[]`, by `ruleType`),
 // `ends` and `ifAppliedAgain`. Replaces legacy `appliedflags.mjs` fan-out across all runtime readers.
 // Pure module (no Foundry globals required; tests load it directly).
-import { TYPES, normRule, normRules, normEnds, normIfAppliedAgain, hoverCardText, plainText, whyNotWords, MOMENT_LIST, COVER_GIVEN_LEVEL, setOriginView } from "./fxrules.mjs";
+import { TYPES, normRule, normRules, normEnds, normIfAppliedAgain, hoverCardText, plainText, whyNotWords, MOMENT_LIST, COVER_GIVEN_LEVEL, setOriginView, eotWord } from "./fxrules.mjs";
 import { allEffects, isBaseSource, isGearSource, wornArmorOf } from "./passives.mjs";
 import { effectOff, escalationOf, seesOrigin, isSpent, onSolidGround, mapGate } from "./escalation.mjs";
 import { deleteEffects } from "./util.mjs";
@@ -10,6 +10,7 @@ import { hasNamed } from "./refs.mjs";   // v0.0.614: only the effects still the
 import { FactSet, slugOf, toSlug, toKey, testWhen, causeOf, termClass, parseFact, actionSlugOf } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): the fact builders below
 import { TWOD12, parseSpellRanks, effectiveActionTraits, effectiveFrequency } from "./config.mjs";
 import { BASIC_ACTIONS } from "./basic-data.mjs";
+import { turnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 
 const F = "twod12";
 
@@ -41,7 +42,7 @@ const endsAt = e => {
   if (e?.passive) return Infinity;
   const d = flagOf(e, "duration") ?? {};
   if (d.until === "rounds" || d.until === "fading") return Number(flagOf(e, "remaining") ?? d.rounds) || 1;
-  if (d.until === "endOfTurn") return 0.5;
+  if (eotWord(d.until)) return 0.5;
   return Infinity;
 };
 /**
@@ -217,7 +218,7 @@ export function grantsFromRules(rules) {
 }
 
 /** The key of the turn in progress (null: no started combat). Pure. */
-export const turnNowKey = combat => (combat?.started ? `${combat.id}:${combat.round}:${combat.turn}` : null);
+export const turnNowKey = combat => (combat?.started ? `${combat.id}:${combat.round}:${turnAt(combat)}` : null);
 /** The creature's movement this turn (flag moveState, hooks.mjs): { moved (since its last [Strike]), left (its square) }; a state of another turn is none. */
 export const moveStateNow = (ms, key) => ({ moved: !!key && ms?.key === key && !!ms.moved, left: !!key && ms?.key === key && !!ms.left });
 /** All active sources (applied ActiveEffects + host-gated Item passives) for `actor`. */
@@ -436,7 +437,7 @@ export function endsWithEncounter(effect) {
   if (flagOf(effect, "wound") || flagOf(effect, "counter") === "exhausted" || (effect.statuses?.has?.("exhausted") && flagOf(effect, "value") == null)) return false;   // v0.0.881: the Sleep counter (or a bare status) stays; a card's Exhausted (2 rounds, a value) ends with the encounter
   const ends = effectEnds(effect);
   const until = flagOf(effect, "duration")?.until || ends.duration?.until || "";
-  if (["endOfTurn", "rounds", "fading", "endOfEncounter"].includes(until)) return true;
+  if (["endOfTurn", "endOfOriginTurn", "rounds", "fading", "endOfEncounter"].includes(until)) return true;
   if (effectGuardLeft(effect) > 0 || guardRuleOf(effect)) return true;
   if (flagOf(effect, "fromEscalation")) return true;
   if (effectRules(effect).some(r => r.ruleType === "atMoment" && r.moment === "turnEnd" && r.does === "damage")) return true;

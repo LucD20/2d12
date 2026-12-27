@@ -214,7 +214,7 @@ Today's sentence is the part alone (`endsSentence`); today's hover is its Ends r
 | Crack the Ground · time | Lasts until EoE. | EoE | as today (renames only) |
 | Feint (Boon) · time | Lasts until the end of their turn. | EoT | as today (renames only) |
 | Feint (Boon) · action | Lasts until they use a [Strike] Action. | a [Strike] Action | **proposal:** until they use a [Strike] Action whose targets include Goblin A |
-| Feinted (Critical) · time | Lasts until the end of their turn. | EoT | as today (renames only) |
+| Feinted (Critical) · time | Lasts until the end of Nari's turn. | Origin's EoT | as today (v0.1.21, the rulebook audit F2-002: was "their turn", the target's) |
 | Fireblood · time | Lasts until EoE. | EoE | as today (renames only) |
 | Fireblood · down / originState | Lasts until Nari goes Down. | Nari | as today (renames only) |
 | Heckle (Doomed) · time | Lasts until the end of their turn. | EoT | as today (renames only) |

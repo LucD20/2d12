@@ -5,6 +5,7 @@
 import { markOf, isMarked } from "./automation.mjs";
 import { tagChoices } from "./config.mjs";
 import { turnCycleBlocked } from "./usage.mjs";
+import { turnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 const norm = s => String(s ?? "").trim().toLowerCase();
 const actorOf = d => (d?.documentName === "Actor" ? d : d?.actor ?? null);
 
@@ -39,7 +40,7 @@ export function ruledDice(dice, rule, { escalation = 0, profane = false, more = 
 
 /** The key of now (once each round), or "" outside a combat. v0.0.431 (the book audit Q2, Chapter 2: "once a round" and "once each round" mean once
  *  per turn-cycle): it carries the turn too, and usedThisCycle reads it against the creature's own turn-cycle. */
-export const roundKey = combat => (combat?.started ? `${combat.id}:${combat.round}:${combat.turn ?? 0}` : "");
+export const roundKey = combat => (combat?.started ? `${combat.id}:${combat.round}:${turnAt(combat) ?? 0}` : "");
 /** Pure: was a use recorded at `seen` (a roundKey) in this creature's current turn-cycle? Outside a combat, or another combat's key: no. */
 export function usedThisCycle(combat, actor, seen) {
   if (!combat?.started || !seen) return false;
@@ -47,5 +48,5 @@ export function usedThisCycle(combat, actor, seen) {
   if (id !== combat.id || !Number.isFinite(Number(r))) return false;
   if (t === undefined) return Number(r) === combat.round;   // a key written before v0.0.431 (the round only)
   const own = (combat.turns ?? []).findIndex(x => (x.actor && actor && (x.actor === actor || x.actor.uuid === actor.uuid)) || (actor?.isToken && x.tokenId === actor.token?.id));
-  return turnCycleBlocked(combat.round, combat.turn, own, [Number(r), Number(t)]);
+  return turnCycleBlocked(combat.round, turnAt(combat), own < 0 ? own : turnAt(combat, combat.turns[own]), [Number(r), Number(t)]);
 }
