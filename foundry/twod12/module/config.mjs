@@ -192,7 +192,7 @@ export const TWOD12 = {
     handle: "You must be able to use your hands and have a hand free. Releasing an object costs no AP (Release).",
     incanted: "You must be able to speak.",
     melee: "These Actions target creatures in close combat. Normally uses your Reach as the Distance.",   // pack TALENTS-PT (book, Chapter 7, 2026-11-19): [Melee] no longer asks for a weapon (the [Weapon] trait does)
-    ranged: "Requires a Ranged weapon. The weapon defines the Distance.",
+    ranged: "A [Ranged, Weapon] Action needs a Ranged weapon, or a Thrown weapon used thrown. The weapon defines the Distance.",
     barehanded: "Can't be disarmed and uses no hand, but you need a free hand to use it.",
     concealable: "Stealth Checks to hide this weapon on your person are Favored.",
     tool: "Survival and Craft Checks that use this weapon for chopping, clearing brush, dressing game, and similar activities are Favored.",
