@@ -156,7 +156,7 @@ export const words = el => (el ? String(typeof el === "string" ? parse(el).map(n
 export function page() {
   if (globalThis.document?._x) return globalThis.document;
   const html = new Elem("html"), body = new Elem("body"), head = new Elem("head"); html.append(head, body);
-  const doc = { _x: true, nodeType: 9, documentElement: html, body, head, activeElement: body, hidden: false, createElement: t => new Elem(t), createElementNS: (n, t) => new Elem(t), createTextNode: text, createDocumentFragment: () => { const f = new Elem("x-frag"); f.nodeType = 11; return f; }, getElementById: id => html.all().find(e => e.id === id) ?? null, querySelector: s => html.querySelector(s), querySelectorAll: s => html.querySelectorAll(s), addEventListener: (...a) => html.addEventListener(...a), removeEventListener: (...a) => html.removeEventListener(...a), elementFromPoint: () => null, createRange: () => ({ selectNodeContents() {}, setStart() {}, setEnd() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }) }), execCommand: () => false, fonts: { ready: Promise.resolve() } };
+  const doc = { _x: true, nodeType: 9, documentElement: html, body, head, activeElement: body, hidden: false, createElement: t => new Elem(t), createElementNS: (n, t) => new Elem(t), createTextNode: text, createDocumentFragment: () => { const f = new Elem("x-frag"); f.nodeType = 11; return f; }, getElementById: id => html.all().find(e => e.id === id) ?? null, querySelector: s => html.querySelector(s), querySelectorAll: s => html.querySelectorAll(s), addEventListener: (...a) => html.addEventListener(...a), removeEventListener: (...a) => html.removeEventListener(...a), elementFromPoint: () => null, createRange: () => ({ selectNodeContents() {}, setStart() {}, setEnd() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }) }), execCommand: () => false, createTreeWalker: root => { const l = [root, ...root.all()].flatMap(e => e.childNodes.filter(n => n.nodeType === 3)); let i = -1; return { get currentNode() { return l[i] ?? root; }, nextNode: () => l[++i] ?? null }; }, fonts: { ready: Promise.resolve() } };
   globalThis.document = doc; globalThis.HTMLElement = Elem; globalThis.Element = Elem; globalThis.Node = N; globalThis.HTMLInputElement = Elem;
   globalThis.Event = class { constructor(t, o = {}) { Object.assign(this, { type: t, bubbles: false, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, stopPropagation() { this._stop = true; }, stopImmediatePropagation() { this._stop = this._now = true; } }, o); } }; globalThis.CustomEvent = globalThis.Event; globalThis.MouseEvent = globalThis.Event; globalThis.KeyboardEvent = globalThis.Event;
   globalThis.getComputedStyle = e => ({ getPropertyValue: k => e?.style?.getPropertyValue?.(k) ?? "", display: "", position: "" }); globalThis.ResizeObserver = class { observe() {} disconnect() {} unobserve() {} }; globalThis.MutationObserver = class { observe() {} disconnect() {} takeRecords() { return []; } }; globalThis.IntersectionObserver = globalThis.ResizeObserver;
@@ -258,21 +258,22 @@ export async function sheets(K) {
 
 // ---------- the windows of the system
 const shown = new Set();
-/** The kit's one ApplicationV2 (every module took the same class) draws itself: an element with its window-content, the class's own hooks, close(). */
-export function windows() {
-  const P = foundry.applications.api.ApplicationV2.prototype;
-  if (P._x) return; P._x = true;
-  P.render = function () { const p = (this._job ?? Promise.resolve()).then(async () => {
+/** ApplicationV2 as the system uses it: options (position, window), its element with a window-content, the class's own hooks, close(). */
+export class AppV2 {
+  static DEFAULT_OPTIONS = {};
+  constructor(o = {}) { const d = options(this.constructor); this.options = { ...d, ...o }; this.position = { left: 100, top: 100, ...d.position, ...(o.position ?? {}) }; this.element = null; }
+  get rendered() { return !!this.element && !this._gone; } get title() { return this.options.window?.title ?? ""; }
+  render() { const p = (this._job ?? Promise.resolve()).then(async () => {
     if (this._gone) return this;
-    const first = !this.element, o = options(this.constructor);
-    if (first) { this.element = new Elem("div"); this.element.className = ["application", ...o.classes].join(" "); if (this.constructor.DEFAULT_OPTIONS?.id) this.element.id = this.constructor.DEFAULT_OPTIONS.id; this.element.innerHTML = '<header class="window-header"></header><section class="window-content"></section>'; this.position = { left: 100, top: 100, ...o.position }; document.body.append(this.element); shown.add(this); }
+    const first = !this.element;
+    if (first) { this.element = new Elem("div"); this.element.className = ["application", ...options(this.constructor).classes].join(" "); if (this.options.id ?? this.constructor.DEFAULT_OPTIONS?.id) this.element.id = this.options.id ?? this.constructor.DEFAULT_OPTIONS.id; this.element.innerHTML = '<header class="window-header"></header><section class="window-content"></section>'; document.body.append(this.element); shown.add(this); }
     const html = await this._renderHTML?.({}, {}); this._replaceHTML?.(html, this.element.querySelector(".window-content"), {});
     if (first) this._onFirstRender?.({}, {}); this._onRender?.({}, {}); Hooks.callAll("renderApplicationV2", this, this.element, {}, {});
-    return this; }); this._job = p.catch(() => {}); waits.push(p); return p; };
-  P.close = async function () { this._gone = true; this.element?.remove(); shown.delete(this); this._onClose?.({}); return this; };
-  P.bringToFront = function () {}; P.setPosition = function (p = {}) { return Object.assign(this.position ??= {}, p); }; P._onFirstRender = function () {}; P._onRender = function () {};
-  Object.defineProperty(P, "rendered", { get() { return !!this.element && !this._gone; }, configurable: true });
+    return this; }); this._job = p.catch(() => {}); waits.push(p); return p; }
+  async close() { this._gone = true; this.element?.remove(); shown.delete(this); this._onClose?.({}); return this; }
+  bringToFront() {} setPosition(p = {}) { return Object.assign(this.position, p); } _onFirstRender() {} _onRender() {}
 }
+export function windows() { foundry.applications.api.ApplicationV2 = AppV2; }
 /** The open windows whose root has this selector (or whose class has this name). */
 export const openWindows = (what = "") => [...shown].filter(w => !what || w.constructor.name === what || w.element.matches(what));
 
@@ -287,9 +288,9 @@ async function enrichHTML(html, opts = {}) {
   return box.innerHTML;
 }
 
-/** The map's drawing, which draws nothing: containers hold their children, every other call answers the object itself. */
+/** The map's drawing, which draws nothing: containers hold their children, every other call is kept (calls) and answers the object itself. */
 class Pix { constructor() { this.children = []; this.visible = true; this.alpha = 1; this.width = this.height = 0; const pt = () => ({ x: 0, y: 0, set(x, y) { this.x = x; this.y = y ?? x; }, copyFrom() {} }); this.position = pt(); this.scale = pt(); this.anchor = pt(); this.pivot = pt(); this.style = {};
-  return new Proxy(this, { get: (o, k) => (k in o || typeof k === "symbol" || k === "then" ? o[k] : /^(on|off|once|lineStyle|begin|draw|move|line|end|arc|close|clear|bezier|quadratic|stroke|fill|rect|circle|poly|emit|destroy|sort|update|cache|hit|toGlobal|getBounds|getLocalBounds)/i.test(k) ? function () { return /Bounds/.test(k) ? { x: 0, y: 0, width: 0, height: 0 } : this; } : undefined) }); }
+  return new Proxy(this, { get: (o, k) => (k in o || typeof k === "symbol" || k === "then" ? o[k] : /^(on|off|once|lineStyle|begin|draw|move|line|end|arc|close|clear|bezier|quadratic|stroke|fill|rect|circle|poly|emit|destroy|sort|update|cache|hit|toGlobal|getBounds|getLocalBounds)/i.test(k) ? function (...a) { (o.calls ??= []).push([k, ...a]); return /Bounds/.test(k) ? { x: 0, y: 0, width: 0, height: 0 } : this; } : undefined) }); }
   addChild(...c) { for (const x of c) { this.children.push(x); x.parent = this; } return c[0]; } addChildAt(c) { return this.addChild(c); } removeChild(c) { this.children = this.children.filter(x => x !== c); return c; } removeChildren() { return this.children.splice(0); } }
 
 /** No luck: every d12 rolls 5, then 7, then 5... (never Doubles); every other die its half. A formula's numbers are added. */
@@ -306,14 +307,17 @@ let made = null;
 export async function world() {
   if (made) return made;
   page(); const K = await table(); windows();
+  CONFIG.Token.movement ??= { actions: { walk: {} } };
   globalThis.Roll = XRoll; foundry.dice ??= {}; foundry.dice.terms ??= {}; foundry.dice.terms.OperatorTerm = class { constructor(o) { this.operator = o.operator; } };
   globalThis.PIXI = new Proxy({}, { get: (t, k) => (typeof k === "string" && k !== "then" ? Pix : undefined), has: () => true });
   for (const k of ["interface", "stage", "effects", "primary", "controls"]) canvas[k] = Object.assign(new Pix(), canvas[k] ?? {}); canvas.stage.scale.x = 1;
   const { open, AS, IS } = await sheets(K);
+  if (!((await K.mod("rollwindow")).RollWindow.prototype instanceof AppV2)) throw new Error("a window's class was loaded before world()");
   CONFIG.TextEditor = { enrichers: [] }; foundry.applications.ux.TextEditor.implementation.enrichHTML = enrichHTML; foundry.applications.ux.TextEditor.enrichHTML = enrichHTML;
   K.MiniMessage.prototype.canUserModify ??= () => true; Object.defineProperty(K.MiniMessage.prototype, "documentName", { get: () => "ChatMessage", configurable: true }); Object.defineProperty(K.MiniMessage.prototype, "alias", { get() { return this.speaker?.alias || this.author?.name; }, configurable: true });
   K.MiniMessage.prototype.setFlag = async function (s, k, v) { return this.update({ [`flags.${s}.${k}`]: v }); };   // Foundry's setFlag is an update, with its hook
   const heard = []; game.socket = { on: (n, f) => heard.push(f), emit: (n, d) => sent.push(d) }; const sent = [];   // sent: what this client sent; hear(data, from): the system's own listeners get it, as another client's would
+  game.time.advance = async n => { game.time.worldTime += Number(n) || 0; Hooks.callAll("updateWorldTime", game.time.worldTime, Number(n) || 0, {}, "gm"); await settle(); return game.time.worldTime; };
   // a setting's own onChange runs when it is set, as in Foundry
   const reg = game.settings.register, put = game.settings.set, onChange = new Map();
   game.settings.register = (s, k, o) => { reg(s, k, o); if (o?.onChange) onChange.set(`${s}.${k}`, o.onChange); }; game.settings.set = async (s, k, v) => { const was = game.settings.get(s, k); await put(s, k, v); if (was !== v) onChange.get(`${s}.${k}`)?.(v); return v; };
@@ -322,8 +326,14 @@ export async function world() {
   globalThis.Scene.create = async () => null; globalThis.fetch = async () => ({ ok: false, json: async () => ({}), text: async () => "" });
   await K.mod("twod12"); for (const h of ["init", "setup", "ready"]) Hooks.callAll(h);
   await pause(120); console.warn = warn; console.error = err;
+  K.MiniActor.prototype.getActiveTokens = function (linked, documents) { return this.token ? [documents ? this.token : this.token.object] : []; };   // Foundry's second argument: the documents
   Object.defineProperty(K.MiniActor.prototype, "sheet", { get() { return (this._sheet ??= new (this.type === "npc" ? AS.NpcSheet : AS.CharacterSheet)({ document: this })); }, set(v) { this._sheet = v; }, configurable: true });
   Object.defineProperty(K.MiniItem.prototype, "sheet", { get() { return (this._sheet ??= new IS.TwoD12ItemSheet({ document: this, editable: !this.pack })); }, set(v) { this._sheet = v; }, configurable: true });
+  // Foundry's grid measures a path step by step, each priced by the cost function it is given (the kit's gives the distance alone)
+  canvas.grid.measurePath = (pts, { cost: price } = {}) => { let distance = 0, cost = 0, at = canvas.grid.getOffset(pts[0]); for (const p of pts.slice(1)) { const to = canvas.grid.getOffset(p); while (at.i !== to.i || at.j !== to.j) { const next = { i: at.i + Math.sign(to.i - at.i), j: at.j + Math.sign(to.j - at.j) }; distance += 1; cost += price ? price(at, next, 1) : 1; at = next; } } return { distance, cost, spaces: distance }; };
+  /** A token dragged to a square, through Foundry's hooks in their order (preMoveToken, the place, moveToken, updateToken). false: refused. */
+  const drag = async (doc, col, row) => { const from = { x: doc.x, y: doc.y }, to = { x: col * 100, y: row * 100 }, mv = { id: `m${++moves}`, method: "dragging", origin: from, destination: to, passed: { waypoints: [to], distance: 0, cost: 0 }, pending: { waypoints: [] } }, op = {};
+    if (Hooks.call("preMoveToken", doc, mv, op) === false) { await settle(60); return false; } Object.assign(doc, to); Hooks.callAll("moveToken", doc, mv, op); Hooks.callAll("updateToken", doc, to, op, "gm"); await settle(150); return true; }; let moves = 0;
   // Foundry's own chat log: the message's li (templates/sidebar/chat-message.hbs: sender, time, the delete button), its content enriched, then the hook
   const log = new Elem("ol"); log.id = "chat-log"; log.className = "chat-log"; document.body.append(log);
   const draw = async msg => { const li = new Elem("li"); li.className = "chat-message message flexcol"; li.dataset.messageId = msg.id;
@@ -333,7 +343,7 @@ export async function world() {
   const hud = async actor => {
     const H = await K.mod("hud"); if (!actor.token) K.place(actor, 0, 0);
     canvas.tokens.releaseAll(); actor.token.object.control(); H.renderHud(); await settle(260); return document.getElementById("twod12-hud"); };
-  return (made = { K, open, chat: draw, hud, said, sent, hear: async (d, from = "player") => { for (const f of heard) waits.push(Promise.resolve(f(d, from))); await settle(); } });
+  return (made = { K, open, chat: draw, hud, said, drag, sent, hear: async (d, from = "player") => { for (const f of heard) waits.push(Promise.resolve(f(d, from))); await settle(); } });
 }
 /** The user's targets are exactly these. */
 export const target = (...actors) => { for (const t of [...game.user.targets]) t.setTarget(false); for (const a of actors) (a.token?.object ?? a).setTarget(true); };

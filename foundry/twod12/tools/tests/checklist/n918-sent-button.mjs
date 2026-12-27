@@ -43,7 +43,7 @@ check("rolled: the foot reads Body Check DC 13 and Tobin", words(one().querySele
 
 console.log("--- 4. Pressed 1");
 const two = await send("Pressed 1"), look = bones(chip(two));
-check("Pressed 1: the same button as a typed card's", words(chip(two)) === "Pressed 1" && look === like[1], [look, like[1]]);
+check("Pressed 1: the same button as a typed card's", words(chip(two)) === "Pressed 1" && look === like[1] && / I\.fa-solid SPAN\.ti-name /.test(look), [look, like[1]]);
 canvas.tokens.releaseAll(); target(orc); await press(icon(two) ?? chip(two));
 check("clicked with the Orc targeted and no token selected: it is Pressed 1, and the foot names Orc Warrior", orc.effects.some(e => /^Pressed/.test(e.name)) && foot(two) === "Pressed 1Orc Warrior" && icon(two)?.classList.contains("fa-check"), [foot(two), orc.effects.map(e => e.name)]);
 const three = await send("Pressed 1"); tob.token.object.control(); await press(icon(three) ?? chip(three));
