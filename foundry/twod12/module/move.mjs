@@ -493,11 +493,6 @@ export const ownCorners = () => { try { return !!game.settings.get(F, "ownMoveCo
 const ownSolid = () => (ownCorners() ? solidCorner : () => false);
 
 /**
- * The creature in a square that is unwilling for this mover (another disposition), or null (v0.0.173, Lucas: a diagonal between two creatures is
- * Difficult Terrain only when both are unwilling; a willing creature letting you pass is left to the players).
- */
-const unwillingIn = (cell, doc) => { const t = creatureIn(cell, [doc.id]); return t && (t.document?.disposition ?? 0) !== (doc.disposition ?? 0) ? t : null; };
-/**
  * The core rework batch 4 (Lucas, 2026-11-25; book, Chapter 3, Creatures in your way): an unwilling creature's space blocks your own movement; an ally's
  * (a willing creature's) space and a Down or dead creature's are Difficult Terrain. Pure on a token: "block" or "dt".
  */
@@ -522,8 +517,9 @@ export const ignoresCreatureDt = actor => { try { return rulesOfType(actor, "lim
 export const isDrifting = actor => canPassCreatures(actor) || ignoresCreatureDt(actor);
 const unwillingTo = (t, doc) => (t?.document?.disposition ?? 0) !== (doc?.disposition ?? 0);   // v0.0.582: the same test wayKind makes
 export const wayKind = (t, doc) => creatureWay({ passCreatures: canPassCreatures(doc?.actor), noCreatureDt: ignoresCreatureDt(doc?.actor), unwilling: (t?.document?.disposition ?? 0) !== (doc?.disposition ?? 0), down: downTok(t), dead: deadTok(t), bloodied: !!t?.actor?.system?.bloodied && !blocksEnemies(t?.actor) });   // v0.0.535: a Bloodied creature's space
-/** An enemy that blocks (unwilling and not Down) in a square, for the diagonal between two of them (book: blocked); none for a mover that can pass creatures. */
-const blockerIn = (cell, doc) => { if (canPassCreatures(doc?.actor)) return null; const t = unwillingIn(cell, doc); return t && !downTok(t) && !deadTok(t) ? t : null; };
+/** A creature whose space this mover can't pass through, for the diagonal between two of them (book, Chapter 3: a Bloodied enemy's space can be passed, so it
+ *  doesn't block; the audit, R2-013); none for a mover that can pass creatures. The same test as the space itself (wayKind), as the map's area makes it. */
+const blockerIn = (cell, doc) => { const t = creatureIn(cell, [doc.id]); return t && wayKind(t, doc) === "block" ? t : null; };
 
 /** The system setting that lets the movement buttons work when there is no combat. */
 export const movesOutsideCombat = () => { try { return !!game.settings.get(F, "moveOutsideCombat"); } catch (e) { return false; } };

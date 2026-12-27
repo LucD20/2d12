@@ -1,0 +1,21 @@
+--- the diagonal between two enemies
+ok   both hold their space: blocked, on a drag, a Charge and the area
+ok   one is Bloodied: open on all three
+ok   one is Bloodied but no enemy passes its space: blocked
+--- stopped in another creature's square
+ok   stopped in a free square: it ends there
+ok   stopped in an ally's square: the square before
+ok   two creatures in a row: the one before both, where it started
+ok   a dead creature's square: it ends there
+--- a Setup's movement, disrupted
+ok   must, made: the Action goes on
+ok   must, disrupted: the Action is
+ok   must, disrupted, then Cancel: still disrupted (its cost stays spent)
+ok   must, and it can't move: disrupted
+ok   a Setup it can skip, disrupted: the rest happens
+ok   a Setup it can skip, and it can't move: the rest happens
+--- the whole Action, in a fight
+ok   must, disrupted: no roll, a card that says so; its AP and its use are spent
+ok   must, made: the roll; its AP and its use are spent
+ok   not a must, disrupted: the roll; its AP and its use are spent
+VERDICT auto-pass (16 ok, 0 failed, 0 for Lucas's eyes)

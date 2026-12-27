@@ -63,12 +63,15 @@ const fists = { system: { wielded: false, traits: new Set(["barehanded", "melee"
 N.actor.itemTypes.weapon = [fists]; row("Nari has only her Fists (Non-threatening: they don't threaten)", [["Kai", K, G], ["Nari", N, G]]);
 N.actor.itemTypes.talent = [{ id: "brawler", name: "Brawler", system: { rules: [{ ruleType: "changesAction", what: "weaponProperty", weapons: "fists", gainsOrLoses: "loses", property: "nonthreatening" }] } }]; row("... with Brawler (her Fists threaten)", [["Kai", K, G], ["Nari", N, G]]);   // v0.0.207: its Weapon property setting
 N.actor.itemTypes.talent = []; N.actor.itemTypes.weapon = [weapon()];
-const claw = action(["melee", "strike"], true), bite = action(["melee", "strike"], false), spit = action(["ranged"], true), swing = action(["melee", "strike", "weapon"], true), far = action(["melee"], true, "2");
-N.actor.itemTypes.weapon = []; N.actor.itemTypes.action = [claw]; row("an NPC's own [Melee] Action that deals damage (a claw)", [["Kai", K, G], ["Nari", N, G]]);
-N.actor.itemTypes.action = [bite]; row("... one that deals no damage", [["Kai", K, G], ["Nari", N, G]]);
-N.actor.itemTypes.action = [spit]; row("... a Ranged one", [["Kai", K, G], ["Nari", N, G]]);
-N.actor.itemTypes.action = [swing]; row("... a Weapon Action alone (it needs a weapon)", [["Kai", K, G], ["Nari", N, G]]);
-const nFar = tok("Nari3", 2, 4, 1, { weapons: [], actions: [far] }); row("... a [Melee] Action with Distance 2, 2 squares away", [["Kai", K, G], ["Nari3", nFar, G]]);
+const claw = action(["melee", "strike"], true), spit = action(["ranged"], true), far = action(["melee"], true, "2");
+// the audit, F1-010 (book, Bestiary, Threatening): an NPC threatens within the Distance of its melee Basic attack, whatever it holds
+const npc = (t, ...acts) => { for (const x of acts) x.system.basicAttack = true; Object.assign(t.actor, { type: "npc", items: Object.assign([...acts], { get: () => null }) }); };
+N.actor.itemTypes.weapon = []; npc(N, claw); row("an NPC's melee Basic attack (a claw)", [["Kai", K, G], ["Nari", N, G]]);
+npc(N, spit); row("... a Ranged one alone", [["Kai", K, G], ["Nari", N, G]]);
+npc(N, spit, claw); row("... a Ranged and a melee one", [["Kai", K, G], ["Nari", N, G]]);
+npc(N, claw); claw.system.basicAttack = false; row("... a melee Action that is no Basic attack", [["Kai", K, G], ["Nari", N, G]]);
+const nFar = tok("Nari3", 2, 4, 1, { weapons: [], actions: [] }); npc(nFar, far); row("... a melee Basic attack with Distance 2, 2 squares away", [["Kai", K, G], ["Nari3", nFar, G]]);
+delete N.actor.type;
 N.actor.itemTypes.action = []; N.actor.itemTypes.weapon = [weapon()]; tokens.splice(tokens.indexOf(nFar), 1);
 console.log("reach of a creature with Reach 2 and a weapon with 1 extra:", F.threatReach({ system: { reach: 2 }, itemTypes: { weapon: [weapon(1)], action: [], talent: [] }, statuses: new Set() }), "| without a weapon:", F.threatReach({ system: { reach: 2 }, itemTypes: { weapon: [], action: [], talent: [] }, statuses: new Set() }), "| no creature:", F.threatReach(null));
 console.log("--- sides");

@@ -1199,18 +1199,28 @@ async function openRowItem(r) {
 export const disruptsAt = (sys, tier) => { const min = { t2: 2, t3: 3 }[sys?.disruptsMove] ?? 0; return min > 0 && (Number(tier) || 0) >= min; };
 /**
  * v0.0.899 (book, Chapter 2, Disrupting Actions: "a disrupted movement ends in the square the creature was in"): the mover goes back to the square
- * where the Reaction came (the moment's Move back square, with no square refunded) and its movement ends (movestate.mjs "ended"). Returns true when done.
+ * where the Reaction came (the moment's Move back square, with no square refunded) and its movement ends (movestate.mjs "ended"). In another creature's
+ * space it goes back to the last square of its path where it could have ended (Chapter 3; the audit, R2-003). Returns true when done.
  */
-async function disruptMove(st, item) {
+export function lastEndable(path, at, taken = () => false) {
+  const list = path ?? [], i = list.findIndex(p => Math.abs(p.x - at.x) <= 1 && Math.abs(p.y - at.y) <= 1);
+  if (i < 0) return at;
+  for (let k = i; k > 0; k--) if (!taken(list[k])) return { x: list[k].x, y: list[k].y };
+  return { x: list[0].x, y: list[0].y };   // where it started: always its own
+}
+export async function disruptMove(st, item) {
   const b = st.base?.back ?? st.back;
   if (!b || b.used) return false;
   let doc = null; try { doc = await fromUuid(b.tokenUuid); } catch (e) { doc = null; }
   if (!doc) return false;
   b.used = true;
-  if (Math.abs((doc.x ?? 0) - b.x) > 1 || Math.abs((doc.y ?? 0) - b.y) > 1) await doc.update({ x: b.x, y: b.y }, { twod12Move: "undo", animate: true });
+  const { creaturesIn } = await import("./corners.mjs"), { deadTok } = await import("./move.mjs"), T = await import("./template.mjs"), w = Math.max(1, Math.round(doc.width || 1)), h = Math.max(1, Math.round(doc.height || 1));
+  const taken = sq => { const tl = T.cellAt({ x: sq.x + 2, y: sq.y + 2 }); for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) if (creaturesIn({ i: tl.i + i, j: tl.j + j }, [doc.id]).some(t => !deadTok(t))) return true; return false; };
+  const to = lastEndable(st.base?.path, { x: b.x, y: b.y }, taken);
+  if (Math.abs((doc.x ?? 0) - to.x) > 1 || Math.abs((doc.y ?? 0) - to.y) > 1) await doc.update({ x: to.x, y: to.y }, { twod12Move: "undo", animate: true });
   try { const { clearMoveUndo } = await import("./move.mjs"); await clearMoveUndo(doc.id); } catch (e) { /* no move module */ }
   const c = game.combat?.combatants?.get?.(b.combatantId) ?? game.combat?.combatants?.find?.(x => x.tokenId === doc.id);
-  if (c) { try { const { endMoveState } = await import("./movestate.mjs"); await endMoveState(c, "ended"); } catch (e) { console.warn("twod12 | a disrupted movement", e); } }
+  if (c) { try { const { endMoveState, stopsOf } = await import("./movestate.mjs"); await endMoveState(c, "ended", { [`flags.${F}.stops`]: stopsOf(c) + 1 }); } catch (e) { console.warn("twod12 | a disrupted movement", e); } }
   try { await ChatMessage.create({ content: sysLine("fa-hand", `<b>${esc(cleanName(doc.name))}</b>'s movement is disrupted by ${esc(item?.name ?? "a Reaction")}: it ends here.`, "rxnote") }); } catch (e) { /* no chat */ }
   return true;
 }

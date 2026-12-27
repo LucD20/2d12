@@ -94,6 +94,10 @@ export async function runSetup(actor, item, token, deps = {}) {
     if (c) await endMovement(c.id); else clearLooseMove();
   });
   const ask = deps.dialog ?? setupBar;
+  // the audit, X1-001 (book, Chapter 2): a movement the Setup says you must make, disrupted, or one its user can't make (Immobilized; an Evade while
+  // Prone): the whole Action is disrupted. Any other lets the rest happen.
+  const stops = deps.stops ?? (await (async () => { const { stopsOf } = await import("./movestate.mjs"), { combatantOf } = await import("./combat.mjs"); return () => stopsOf(game.combat?.started ? combatantOf(actor, game.combat) : null); })());
+  const stuck = deps.stuck ?? (async cfg => { const { hasCore } = await import("./condrules.mjs"); return hasCore(actor, "forcedMoveLock") || (cfg.kind === "evade" && hasCore(actor, "lowPosture")); });
   let done = false;
   for (const cfg of moves) {
     cfg.who = "self";   // the creature that uses the Action is the one that moves (v0.0.582: was the Self trait)
@@ -101,6 +105,7 @@ export async function runSetup(actor, item, token, deps = {}) {
     const setLog = deps.setLog ?? (await import("./move.mjs")).setSetupLog;   // v0.0.418: the Encounter Log writes the movement inside the Action
     setLog(item.name);
     let granted = false, pick = null;
+    const before = cfg.must ? stops() : 0;
     // pack TALENTS-PT (Ricochet: "This Advance doesn't count as leaving your square for other cards"): while it is made, the actor carries stillMove
     // (hooks.mjs: no "left its square", no effect ended for leaving it); deps.still for the tests
     const still = deps.still ?? (async on => { try { if (on) await actor.setFlag("twod12", "stillMove", true); else if (actor.getFlag?.("twod12", "stillMove")) await actor.unsetFlag("twod12", "stillMove"); } catch (e) { console.warn("twod12 | still movement", e); } });
@@ -118,6 +123,7 @@ export async function runSetup(actor, item, token, deps = {}) {
         continue;
       }
       granted = await handleMove(cfg, { actor, token });
+      if (!granted && cfg.must && (await stuck(cfg))) return { ok: false, done, disrupted: true };
       if (!granted) continue;   // it said why (not in combat, Immobilized...): the Action goes on without this movement
       // v0.0.456: the squares this movement gives (the combatant's free or Evade squares, just granted), for the bar's "N of M squares left"
       let squares = null;
@@ -131,9 +137,10 @@ export async function runSetup(actor, item, token, deps = {}) {
       });
       // pack TALENTS-PT (book, Chapter 3: a movement you must make: the whole distance): Continue with squares left warns (it doesn't stop: Lucas's
       // "warn, don't block")
-      if (pick === "go" && cfg.must && squares) { const left = mustLeft(squares, deps.leftOf); if (left > 0) { const w = `${item.name}: the Setup's movement must be made in full (${left} of ${squares.total} square${squares.total === 1 ? "" : "s"} left). Used anyway.`; try { ui.notifications.warn(w); } catch (e) { /* no UI */ } } }
+      if (pick === "go" && cfg.must && squares && stops() === before) { const left = mustLeft(squares, deps.leftOf); if (left > 0) { const w = `${item.name}: the Setup's movement must be made in full (${left} of ${squares.total} square${squares.total === 1 ? "" : "s"} left). Used anyway.`; try { ui.notifications.warn(w); } catch (e) { /* no UI */ } } }
       await finish();
     } finally { setLog(""); if (cfg.still) { try { await new Promise(r => setTimeout(r, 250)); } catch (e) { /* no timer */ } await still(false); } }   // v0.0.421 (the audit): never left set (an error, a movement not granted); the last drag's moveToken first
+    if (cfg.must && stops() > before) return { ok: false, done: true, disrupted: true };
     if (pick !== "go") return { ok: false, done };
     done = true;
   }

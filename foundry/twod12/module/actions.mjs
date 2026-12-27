@@ -753,7 +753,7 @@ export async function useAction(actor, item, opts = {}) {
     if (String(it.setup ?? "").includes("@Move")) {
       const { runSetup } = await import("./setup.mjs");
       const st = await runSetup(actor, item, actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null);
-      return { ok: st.ok, done: st.done, stance: false };
+      return { ok: st.ok, done: st.done, stance: false, disrupted: !!st.disrupted };
     }
     return { ok: true, done: false, stance: false };
   };
@@ -761,10 +761,11 @@ export async function useAction(actor, item, opts = {}) {
     && (typeof globalThis.__twod12RollDialog === "function" || typeof foundry.applications?.api?.ApplicationV2?.prototype?.render === "function");
   const hasSetupMove = String(it.setup ?? "").includes("@Move");
   const setupLater = !opts.noSetup && !opts.setupRan && dialogWillShow;
+  let disrupted = false;   // the audit, X1-001: a Setup it must make was disrupted: the Action is paid for and nothing of it happens
   if (!opts.noSetup && !opts.setupRan && !setupLater) {
     const st = await runSetups();
-    if (!st.ok) return;
-    setupDone = st.done; stanceRan = st.stance;
+    if (!st.ok && !st.disrupted) return;
+    setupDone = st.done; stanceRan = st.stance; disrupted = !!st.disrupted;
   }
   // v0.0.582 (Lucas, 2026-11-29: the Self trait removed everywhere; book, Chapter 1: "A card with no Target affects only you"): an Action on its user is
   // one whose Distance field is Self, with no Targets and no Area (the book's cards with no Target and no Area get that Distance: cardgen.mjs distanceKey)
@@ -772,7 +773,7 @@ export async function useAction(actor, item, opts = {}) {
   const selfToken = actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null;
   // An Action with an Area and a roll: the area is placed first, so the roll is made once for the creatures in it.
   let areaOutcome = null;
-  const areaSet = String(it.area ?? "").trim() ? areaConfigOf(it) : null;
+  const areaSet = !disrupted && String(it.area ?? "").trim() ? areaConfigOf(it) : null;
   // v0.0.215: versions with their own Area size (Word of Radiance: 2 / 3 Emanation): the version is chosen before the area is placed, and the roll keeps it.
   // v0.0.251 (Lucas): the area is shown and placed for an Action with no roll too (Hallowed Dawn), and the version is picked on a bar
   // v0.0.261 (Consecrated Ground): the rounds of a kept area can be the version's too (3 rounds at 2 AP, 5 at 3 AP)
@@ -1334,16 +1335,17 @@ export async function useAction(actor, item, opts = {}) {
     // correctly but the chat card still says Grave Wisp"): the dialog keeps the creatures it opened on (v0.0.398, live: false), but the Action is
     // resolved on the creatures targeted when Roll is pressed (Judge's mark went there): targets changed on the map run it again on them, at once,
     // with the same choices, so the card names the creature the Action was resolved against
-    if (!rdData.restart && rollsAtOthers && !isAreaAction && !senseFree && targetsChanged(aimed, [...(game.user?.targets ?? [])])) return useAction(actor, item, { ...opts, rdState: rdData.state, restart: true, noSetup: opts.noSetup || opts.setupRan, setupRan: !!opts.setupRan, noHandle: true, weaponId: rdData.weaponId ?? wKey ?? opts.weaponId, attrKey: rdData.attrKey ?? opts.attrKey, rollAfterPlace: true });
+    if (!disrupted && !rdData.restart && rollsAtOthers && !isAreaAction && !senseFree && targetsChanged(aimed, [...(game.user?.targets ?? [])])) return useAction(actor, item, { ...opts, rdState: rdData.state, restart: true, noSetup: opts.noSetup || opts.setupRan, setupRan: !!opts.setupRan, noHandle: true, weaponId: rdData.weaponId ?? wKey ?? opts.weaponId, attrKey: rdData.attrKey ?? opts.attrKey, rollAfterPlace: true });
     // v0.0.440: Roll was pressed (or Roll placing the area): the Setup now; after its movement the Action runs again from the new square
     if (setupLater && (!rdData.restart || rdData.rollAfter)) {
       const st = await runSetups();
-      if (!st.ok) return;
-      if (st.done) return useAction(actor, item, { ...opts, rdState: rdData.state, restart: true, noSetup: true, setupRan: true, setupDone: true, stanceRan: st.stance, noHandle: true, weaponId: rdData.weaponId ?? wKey ?? opts.weaponId, attrKey: rdData.attrKey ?? opts.attrKey, rollAfterPlace: true });
+      if (!st.ok && !st.disrupted) return;
+      disrupted = !!st.disrupted;
+      if (st.done && !disrupted) return useAction(actor, item, { ...opts, rdState: rdData.state, restart: true, noSetup: true, setupRan: true, setupDone: true, stanceRan: st.stance, noHandle: true, weaponId: rdData.weaponId ?? wKey ?? opts.weaponId, attrKey: rdData.attrKey ?? opts.attrKey, rollAfterPlace: true });
     }
     // the targets changed on the map, or the area is placed again: the Action runs again with the same choices (no hands or turn question again;
     // v0.0.440: a Setup not made yet still comes when Roll is pressed)
-    if (rdData.restart) return useAction(actor, item, { ...opts, rdState: rdData.state, restart: true, noSetup: opts.noSetup || opts.setupRan, setupRan: !!opts.setupRan || (setupLater && !!rdData.rollAfter), noHandle: true, weaponId: rdData.weaponId ?? wKey ?? opts.weaponId, attrKey: rdData.attrKey ?? opts.attrKey, rollAfterPlace: !!rdData.rollAfter });
+    if (rdData.restart && !disrupted) return useAction(actor, item, { ...opts, rdState: rdData.state, restart: true, noSetup: opts.noSetup || opts.setupRan, setupRan: !!opts.setupRan || (setupLater && !!rdData.rollAfter), noHandle: true, weaponId: rdData.weaponId ?? wKey ?? opts.weaponId, attrKey: rdData.attrKey ?? opts.attrKey, rollAfterPlace: !!rdData.rollAfter });
   }
   const data = quick ? { ap: String(opts.quickAp), fx: [], bonusOn: [], boons: 0, banes: 0, mod: 0, dc: 13, empowered: 0, enfeebled: 0 } : rdData ? rdData : await askRoll(actor, {   // v0.0.439: only the tests reach this (no ApplicationV2.render): the old dialog, now without its preview
     title: item.name,
@@ -1380,6 +1382,7 @@ export async function useAction(actor, item, opts = {}) {
   });
   const bonusKey = b => `${b.effect}|${b.dmgKey ?? b.dmg}|${b.sub}|${b.text}`;   // v0.0.678 (E3): a [Boons] damage keyed by its written dice
   if (!data) return;
+  if (disrupted) data.ap ??= data.state?.ap;
   steps = stepsAt(Number(data.ap));   // v0.1.3: what the Version chosen gives
   const bonusOff = new Set(bonusChipsAt(Number(data.ap)).map(c => c.key).filter(k => !(data.bonusOn ?? []).includes(k)));
   // v0.0.215: targets removed in the dialog are left out (and untargeted).
@@ -1444,6 +1447,13 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.736 (Lucas, Never the Same Way Twice: an Action is over once its user starts another): a new Action (not a use its card grants) ends the
   // Effects that lasted through the last one (bonus.mjs endArmed), before the would-use Reactions see it
   if (newAction) { try { await endArmed(actor); } catch (e) { console.warn("twod12 | end an armed Effect", e); } }
+  if (disrupted) {   // book, Chapter 2, Disrupting Actions: its AP, its other costs and its use for its Frequency are spent
+    if (!opts.free) await markUsed(actor, item);
+    else if (opts.countAtWill) await (await import("./usage.mjs")).markAtWill(actor, item);
+    const { postCard } = await import("./move.mjs");
+    await postCard(item.name, `${esc(actor.name)}'s ${esc(item.name)} is disrupted`, "The movement it must make first was stopped. What was spent on it stays spent.");
+    return;
+  }
   // v0.0.684 (E7, the Scoundrel's Heckle; book, Chapter 2, Interrupts: "The target would use a Round or Encounter Action"): in a started combat, an
   // Action that isn't a Reaction is held here, its AP paid, before its roll: the "would use an Action" Interrupts (moment.mjs wouldUse) answer it,
   // and the effects they put on its user for this roll (Heckle's Doomed against one of its targets) join the roll's modifiers
