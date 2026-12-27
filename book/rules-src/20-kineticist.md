@@ -39,7 +39,7 @@ A Kineticist opens Gates to the elements. Each Gate gives you rank 1 in its elem
 
 You have no Schools, so each stretch, Carry, Echo and Safe included, needs a rank of its own above the spell's in the spell's Path (see [[Overcast]]).
 
-You know **two spells** with Dual Gate and **one** with Single Gate (see [[Getting Magic]]): choose them from your open Gates' cards in [[The First Spells]]. Each Gate's Elemental Blast and Gate Feature are under [[The Gates]] at the end of this page:
+You know **one spell for each Gate** you opened (see [[Getting Magic]]): choose it from that Gate's cards in [[The First Spells]]. Each Gate's Elemental Blast and Gate Feature are under [[The Gates]] at the end of this page:
 
 - **[[Earth Gate]]:** close-range Vigor strikes, pushing foes, extra Armor Defense and Steadiness on solid ground, and Difficult Terrain.
 - **[[Fire Gate]]:** ranged Resolve strikes, burning ground, and heat-haze Cover.

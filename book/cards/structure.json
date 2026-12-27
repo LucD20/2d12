@@ -35,7 +35,6 @@
    "power",
    "save",
    "ranged",
-   "handle",
    "spell"
   ],
   "cost": "1 AP",
@@ -94,7 +93,6 @@
   "traits": [
    "power",
    "area",
-   "incanted",
    "spell"
   ],
   "cost": "2 AP",
@@ -617,7 +615,7 @@
    },
    {
     "label": "Special",
-    "text": "While the target's Speed (before this spell limits it) is higher than yours, you have +1 Speed (Support)."
+    "text": "While you hold this spell and the target's Speed (before this spell limits it) is higher than yours (without this bonus), you have +1 Speed (Support)."
    },
    {
     "label": "Overcast",
@@ -940,7 +938,6 @@
    "power",
    "save",
    "area",
-   "handle",
    "spell"
   ],
   "cost": "2 AP",
@@ -1111,7 +1108,7 @@
     "body": [
      {
       "label": "",
-      "text": "As the 2 AP Version, and the target is Vulnerable 1 (1 round)."
+      "text": "As the 2 AP Version, and on every Tier the target is Vulnerable 1 (1 round)."
      }
     ],
     "foundry": {
@@ -1313,7 +1310,7 @@
   "body": [
    {
     "label": "Requirement",
-    "text": "The second target is adjacent to the first."
+    "text": "A second target must be adjacent to the first."
    },
    {
     "label": "Attack",
@@ -1745,7 +1742,7 @@
    },
    {
     "label": "Tier 1",
-    "text": "The first [Move] Action the target uses on their turn costs 1 extra AP, or they fall Prone after their first square and the Action ends (2 rounds)."
+    "text": "The first [Move] Action the target uses on their turn costs 1 extra AP, or they fall Prone after their first square and the Action ends, as the target chooses (2 rounds)."
    },
    {
     "label": "Tier 2",
@@ -1798,7 +1795,7 @@
    },
    {
     "label": "Special",
-    "text": "The ogre holds one creature at a time: a new Grab lets the first go."
+    "text": "The ogre can use this with the hand that holds a creature: if the new target is Grabbed, the first is let go."
    }
   ],
   "blocks": [],
@@ -2556,7 +2553,7 @@
   "blocks": [
    {
     "heading": "2 AP",
-    "area": "4 Line",
+    "area": "Line 4",
     "body": [
      {
       "label": "Tier 1",
@@ -2578,7 +2575,7 @@
    },
    {
     "heading": "3 AP",
-    "area": "6 Line",
+    "area": "Line 6",
     "body": [
      {
       "label": "Tier 1",
@@ -2594,7 +2591,7 @@
      },
      {
       "label": "Effect",
-      "text": "The Line becomes Difficult Terrain (2 rounds), plus raise a **Stone Slab** in one empty square of the Line (it ends with the Line; blocks movement & LoE, gives Cover like a wall; its Defenses are your Power DC; breaks if one Action deals 5+ damage)."
+      "text": "The Line becomes Difficult Terrain (2 rounds), plus raise a **Stone Slab** in one empty square of the Line (it ends with the Line; blocks movement and Line of Effect, gives Cover like a wall; its Defenses are your Power DC; breaks if one Action deals 5+ damage)."
      }
     ]
    }
@@ -2805,7 +2802,7 @@
    },
    {
     "label": "Overcast",
-    "text": "Carry. **+1 Surge:** another creature within 6 sq. of you and 2 squares of the target is also a target (the same roll)."
+    "text": "Carry. **+1 Surge:** another creature within the spell's normal range and 2 squares of the target is also a target (the same roll)."
    }
   ],
   "blocks": [],
@@ -2868,7 +2865,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "Once per turn, after you get a Tier 2 or 3 on **Feint**, **Grab**, **Shove**, **Trip**, or a **Weapon Technique**, your next [Weapon, Strike] Action this turn against that same target gains **1 Boon** and deals **+1d4!** damage on Tier 2 or 3 (same pool and subtype as the weapon; on a multi-target Action, only to that target). If your next [Weapon, Strike] Action doesn't target that creature, Follow-Through is lost. Basic Attacks that a Weapon Technique gives you don't count."
+    "text": "Once per turn, after you get a Tier 2 or 3 on **Feint**, **Grab**, **Shove**, **Trip**, or a **Weapon Technique**, your next [Weapon, Strike] Action this turn against that same target gains **1 Boon** and deals **+1d4!** damage on Tier 2 or 3 (same pool and subtype as the weapon; on a multi-target Action, only to that target). If your next [Weapon, Strike] Action doesn't target that creature, Follow-Through is lost. Basic Attacks that a Weapon Technique gives you don't trigger Follow-Through."
    }
   ],
   "blocks": [],
@@ -3022,7 +3019,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "Choose **2** Basic Action upgrades: Battering Charge, Brutish Grip, Press the Advantage, or Second Wind."
+    "text": "Choose **2** Basic Action upgrades: Through the Press, Brutish Grip, Press the Advantage, or Second Wind."
    }
   ],
   "blocks": [],
@@ -3444,7 +3441,7 @@
   "flavor": "You ring the hammer face off your foe's head, turn the head in your hand and drive the beak in behind it.",
   "distance": "Weapon",
   "area": null,
-  "target": "One creature",
+  "target": "Up to two creatures",
   "traits": [
    "weapon",
    "melee"
@@ -3582,7 +3579,7 @@
   "body": [
    {
     "label": "Requirement",
-    "text": "Your Reach is 2 or more. The target's SR is at most 1 higher than yours and is at least 2 squares away."
+    "text": "Your Reach is 2 or more. The target's SR is at most 1 higher than yours, and the target is at least 2 squares away."
    },
    {
     "label": "Attack",
@@ -3732,7 +3729,7 @@
     "body": [
      {
       "label": "Effect",
-      "text": "Toggle while your **Fire Gate** is active: smoke and shimmering heat rise off you, so you give **Medium Cover** (instead of Low Cover) to creatures behind you. It doesn't spend the Encounter use."
+      "text": "Toggle while your **Fire Gate** is active, with no Area and no Save: smoke and shimmering heat rise off you, so you give **Medium Cover** (instead of Low Cover) to creatures behind you. It doesn't spend the Encounter use."
      }
     ]
    },
@@ -3780,7 +3777,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "For 1 round, the Area is **[OT: Obscured]**, and whenever a creature inside it uses an Action that doesn't move them, they take **[V] 2 Fi** after the Action resolves."
+    "text": "For 1 round, the Area is **[OT: Obscured]**, and whenever a creature inside it uses an Action that doesn't move them, they take **[V] 2 Fi** after the Action resolves (once, its Linked Actions included)."
    },
    {
     "label": "Overcast",
@@ -3971,7 +3968,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "Extend everything that [Witch] Action applied to the target by **1 round**. Each application can be extended only once. If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal)."
+    "text": "Extend every effect that [Witch] Action gave the target for a number of rounds by **1 round**. Each application can be extended only once. If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal)."
    }
   ],
   "blocks": [],
@@ -4225,7 +4222,7 @@
   "flavor": "You pull the lever, open the door, grab what you need.",
   "distance": "Reach",
   "area": null,
-  "target": "You, or one object",
+  "target": "You, one creature or one object",
   "traits": [
    "handle"
   ],
@@ -4233,7 +4230,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "You do one of the following: draw an object you carry into a free hand; stow an object you hold (put it away on your person, such as sheathing a sword); swap two objects (stow the one you hold and draw another, in the same Action; stowing and swapping need no free hand); grab objects within Reach, as many as you have free hands; help an Imperiled creature within Reach get to safety; wake an Unconscious creature within Reach; open a door, chest or something similar. This Action is broader than most: it can be used for similar things in the world. You can use it once during an Advance Action without ending the Advance (see [[Advance]])."
+    "text": "You do one of the following: draw an object you carry into a free hand; stow an object you hold (put it away on your person, such as sheathing a sword); swap two objects (stow the one you hold and draw another, in the same Action; stowing and swapping need no free hand); grab objects within Reach, as many as you have free hands; help an Imperiled creature within Reach get to safety; wake an Unconscious creature within Reach that isn't Down; open a door, chest or something similar. This Action is broader than most: it can be used for similar things in the world. You can use it once during an Advance Action without ending the Advance (see [[Advance]])."
    },
    {
     "label": "Special",
@@ -4636,7 +4633,7 @@
   "flavor": "You cross ground others stumble over, and nobody quite catches you.",
   "distance": null,
   "area": null,
-  "target": null,
+  "target": "You",
   "traits": [],
   "cost": "0 AP",
   "body": [
@@ -4901,7 +4898,7 @@
    },
    {
     "label": "Strained",
-    "text": "On Tier 3, the target's Cover against your allies' Actions is reduced by 1 level (EoT)."
+    "text": "On Tier 3, the target's Low, Medium or High Cover against your allies' Actions is reduced by 1 level (EoT)."
    },
    {
     "label": "Overcast",
@@ -5109,7 +5106,7 @@
   "flavor": "You never do it the way they expect.",
   "distance": null,
   "area": null,
-  "target": null,
+  "target": "You",
   "traits": [],
   "cost": "0 AP",
   "body": [
@@ -5262,7 +5259,7 @@
    },
    {
     "label": "Effect",
-    "text": "Make a Basic Attack against the target."
+    "text": "Make a [Melee] Basic Attack against the target."
    }
   ],
   "blocks": [],
@@ -5469,11 +5466,11 @@
    },
    {
     "label": "Tier 2",
-    "text": "One ally within 10 squares perceives the target 1 step better: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what the ally's own senses give. Never better than you perceive the target."
+    "text": "One ally within 10 squares perceives the target better in two cases only: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what the ally's own senses give. Never better than you perceive the target."
    },
    {
     "label": "Tier 3",
-    "text": "Every ally within 10 squares perceives the target 1 step better: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what each ally's own senses give. Never better than you perceive the target."
+    "text": "Every ally within 10 squares perceives the target better in two cases only: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what each ally's own senses give. Never better than you perceive the target."
    },
    {
     "label": "Special",
@@ -5557,7 +5554,7 @@
   "body": [
    {
     "label": "Interrupt",
-    "text": "You would gain Daunted, Dazed 1, Exhausted 1 or Slowed 1, and it would last 1 round at most: until the end of a turn, for 1 round, or with no duration of its own (Dazed, a card's Slowed). A condition a Zone or an Aura gives lasts while you are inside it, so it isn't one."
+    "text": "You would gain Daunted, Dazed 1, Exhausted 1 or Slowed 1, and it would last 1 round at most: until the end of a turn, for 1 round, or with no duration of its own (Dazed, a card's Slowed). A condition that lasts while you are inside an area isn't one."
    },
    {
     "label": "Effect",
@@ -5691,8 +5688,10 @@
   "flavor": "You've seen enough of their kind to know where it gives.",
   "distance": null,
   "area": null,
-  "target": null,
-  "traits": [],
+  "target": "You",
+  "traits": [
+   "subtle"
+  ],
   "cost": "0 AP",
   "body": [
    {
@@ -5866,7 +5865,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "Your next [Spell] Action this turn has **double** its Distance (with range bands, only the first band doubles)."
+    "text": "Your next [Spell] Action this turn has **double** the Distance its card writes (with range bands, only the first band doubles); [[Overcast|Carry]] adds to that."
    }
   ],
   "blocks": [],
@@ -6692,7 +6691,7 @@
   "flavor": "Nothing moves at the edge of your sight without you knowing.",
   "distance": null,
   "area": null,
-  "target": null,
+  "target": "You",
   "traits": [
    "subtle"
   ],
@@ -6700,7 +6699,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "You [[Seek]] (1A). For each creature that Seek lets you perceive better, every ally within 10 squares who can see or hear you perceives that creature as well as you now do, never better than their own senses allow. This lasts as long as [[Point Out]]'s would (see [[Hide]])."
+    "text": "You [[Seek]] (1A). For each creature that Seek lets you perceive better, every ally within 10 squares who can see or hear you perceives that creature as well as you now do, never better than their own senses allow. This lasts as long as [[Point Out]]'s would (see [[Hiding]])."
    }
   ],
   "blocks": [],
@@ -7112,7 +7111,7 @@
       "text": "As the 2 AP Version, with 1 more Smite die on every Tier (on top of the 4)."
      },
      {
-      "label": "Afterglow",
+      "label": "Effect",
       "text": "The target sheds Bright light 2 and is Vulnerable 1 (1 round)."
      }
     ],
@@ -7434,7 +7433,7 @@
   "flavor": "You draw a slow breath and the heat in your blood rushes to your hands.",
   "distance": null,
   "area": null,
-  "target": null,
+  "target": "You",
   "traits": [
    "sorcerer"
   ],
@@ -7538,7 +7537,7 @@
    },
    {
     "label": "Overcast",
-    "text": "Carry. **+1 Surge:** Also affects one adjacent enemy."
+    "text": "Carry. **+1 Surge:** Also affects one enemy adjacent to the target."
    }
   ],
   "blocks": [],
@@ -7756,7 +7755,7 @@
   "flavor": "You plant your feet, slow your breath, and let the world narrow to the arrowhead.",
   "distance": null,
   "area": null,
-  "target": null,
+  "target": "You",
   "traits": [],
   "cost": "0 AP",
   "body": [
@@ -7793,7 +7792,7 @@
   "body": [
    {
     "label": "Trigger",
-    "text": "An ally's [Strike] Action makes the target Bloodied or Strained, or is a Tier 3."
+    "text": "An ally's [Strike] Action makes the target Bloodied or Strained, or damages them on a Tier 3."
    },
    {
     "label": "Special",
@@ -8116,7 +8115,7 @@
    },
    {
     "label": "Special",
-    "text": "You can move through enemies' spaces (never ending in one). An enemy's space you pass this way counts as a normal square for you (its terrain still counts, and diagonals count as usual). Before you move, choose Appeal or Instinct, then roll it against that Attribute's DC of each creature whose space your path crosses, one at a time, in the order you reach them: on a Tier 1 you stop in the last square before that creature, your movement ends and the chain stops; on a Tier 2 or 3 you pass them and roll against the next. Passing diagonally between two enemies corner to corner counts as crossing one creature: one roll, against the higher of their DCs."
+    "text": "You can move through enemies' spaces (never ending in one). An enemy's space you pass this way counts as a normal square for you (its terrain still counts, and diagonals count as usual). Before you move, choose Appeal or Instinct, then roll it against that Attribute's DC of each enemy whose space your path crosses, one at a time, in the order you reach them: on a Tier 1 you stop in the last empty square of your path before that creature, your movement ends and the chain stops; on a Tier 2 or 3 you pass them and roll against the next. Passing diagonally between two enemies corner to corner counts as crossing one creature: one roll, against the higher of their DCs."
    }
   ],
   "blocks": [
@@ -8125,7 +8124,7 @@
     "body": [
      {
       "label": "Effect",
-      "text": "Advance half your Speed (rounded down, minimum 2)."
+      "text": "Advance half your Speed (rounded down)."
      }
     ]
    },
@@ -8355,7 +8354,7 @@
     "body": [
      {
       "label": "Effect",
-      "text": "Your next [Power, Strike] Action this turn has a Distance of 4 / 8 / 12 sq. if its own is shorter, and on a Tier 3 the target is Pushed 1."
+      "text": "Your next [Power, Strike] Action this turn can have a Distance of 4 / 8 / 12 sq. instead of its own, and on a Tier 3 the target is Pushed 1."
      }
     ]
    }

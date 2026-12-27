@@ -3,7 +3,7 @@
 
 | Term | Meaning |
 |---|---|
-| [[Modifier Damage\|**[Mod]**]] | Damage equal to the Modifier used on the roll: your Arms Modifier on an Arms roll, your Power Modifier on a Power roll, your Signature Modifier on a Signature roll, or your Attribute Modifier on an Attribute Action. |
+| [[Modifier Damage\|**[Mod]**]] | Damage equal to the Modifier used on the roll: your Arms Modifier on an Arms roll, your Power Modifier on a Power roll, your Signature Modifier on a Signature roll, or your Attribute Modifier on an Attribute Action. On a [Save] Action, the Modifier its DC uses. |
 | [[Weapon Damage\|**[W]**]] | The damage of your weapon, with the weapon's pool and subtype. |
 | [[Weapon Damage\|**[D]**]] | Your weapon's die on that Tier, rolled once more ("1[W] + 1[D]"). |
 | [[Damage Types\|**[V], [R]**]] | Vigor damage or Resolve damage: the damage's pool. Any subtype can deal either. |
@@ -13,6 +13,7 @@
 | [[Action DC\|**Action DC**]] | 11 + the Modifier an Action used (13 with no Action behind the effect): what a roll rolls against to beat what that Action did, such as Break Free. An effect's "its origin's DC" is this number. |
 | [[Action Points\|**Action Points (AP)**]] | You start an encounter with 4 and regain 4 at the end of your turn (the AP left are lost). They pay for your next turn and, until it starts, for your Reactions. A turn begun with 0 AP still starts and ends, but takes no Action. |
 | [[Advance\|**Advance**]] | Normal movement, up to the given distance, in one piece: the movement left is lost; one Interact can fit inside the Advance Action. |
+| [[Versus\|**Against**]] | An Action is against every creature it targets, an ally included; one on yourself is against no one. |
 | [[Rules Language\|**Ally**]] | A creature on your side. You are never your own ally. |
 | [[Areas\|**Area**]] | Where an Action's effect goes, written on its own line (with a Distance line when the area can be placed away from you). Those Actions have the Area trait: they target everyone they affect, ignoring Senses. |
 | [[Defenses\|**Armor**]] | Armor Defense (AD): 11 + Defense points in it + items + bonuses − penalties. The Defense an [Arms] Action usually attacks. Armor worn gives a passive and drawbacks, not Armor Defense; wearing no armor lowers it by 2. |
@@ -26,10 +27,10 @@
 | [[Auditory\|**Auditory**]] | A trait: the Action works by being heard. It can't target or affect a creature that can't hear you. |
 | [[Areas\|**Aura**]] | An area that follows its origin, written like Aura 2. You gain its effect when you enter it. |
 | [[Boons and Banes\|**Bane, Boon**]] | Subtract or add 1 to a roll; they cancel each other. Named ones count up to 2 of each name; after cancelling, at most 4 count. They never make a roll Favored or Doomed. |
-| [[Basic Attack\|**Basic Attack**]] | The Basic Action every PC has: a Strike with the weapon you wield ([V] 1d4! / 1[W] + [Mod] / 1[W] + 1[D] + [Mod]; Critical: [V] 1d10!). Your class adds a line to it; an NPC has their own Basic attacks. |
+| [[Basic Attack\|**Basic Attack**]] | The Basic Action every PC has: a Strike with the weapon you wield ([V] 1d4! / 1[W] + [Mod] / 1[W] + 1[D] + [Mod]; Critical: [V] 1d10!). Your class can add a line to it; an NPC has their own Basic attacks. |
 | [[Barehanded\|**Barehanded**]] | A weapon property: it can't be disarmed and uses no hand, but needs a free hand. |
 | [[An NPC's Basic attacks\|**Basic attack**]] | An NPC's own attack: 1 AP, At-will. Every NPC has two by default (a melee and a ranged one, or one against each Defense), sharing one At-will count; its Tier 1 deals nothing unless its card says so. |
-| [[Blinded\|**Blinded**]] | You can't see: heard creatures are Hidden to you; your Rolls are Doomed, except Saves and [Unsighted] Actions; the Saves against your [Save] Actions are Favored. [Visual] Actions can't target or affect you. |
+| [[Blinded\|**Blinded**]] | You can't see: heard creatures are Hidden to you; every square is Difficult Terrain for you; your Rolls are Doomed, except Saves and [Unsighted] Actions; the Saves against your [Save] Actions are Favored. [Visual] Actions can't target or affect you. |
 | [[Bloodied\|**Bloodied, Strained**]] | You have Vigor damage at least equal to your Vigor (Bloodied), or Resolve damage at least equal to your Resolve (Strained). Bloodied: Steadiness −1, and any creature can pass through your space (Difficult Terrain for them; they can't end there). Strained: Speed −1 (minimum 1). Actions and features use them too. |
 | [[Body, Mind, Appeal and Instinct\|**[Body] Action, [Mind] Action**]] | An Action with the Body or the Mind trait, even when it rolls another Attribute Modifier. |
 | [[Buffs\|**Buff**]] | An effect that modifies another Action, such as the 2 Boons that Feint's Tier 3 gives your next [Strike] Action against its target. |
@@ -47,7 +48,7 @@
 | [[Concealable\|**Concealable**]] | A weapon property: Stealth Checks to hide this weapon on your person are Favored. |
 | [[Cone\|**Cone**]] | An area that starts at one square next to you and widens: a Cone 5 covers squares within 5 of you, straight ahead or on a corner. The number in each square of its figure is how far up and down it reaches there. |
 | [[Corners\|**Corners**]] | You can't cut a solid corner: anything solid, such as a wall, a pillar or an object that fills a square, that reaches the corner point where four squares meet. |
-| [[Cover\|**Cover**]] | How well a target is protected: count the blocked corners of their space (for a larger creature, their least-covered square). 1 Bane (Field) for one, 2 for two; three make the roll Doomed. Cover Banes apply to [Strike] and [Area] Actions; against a [Save] Action with an area or [Ranged], Cover helps the target's Save. |
+| [[Cover\|**Cover**]] | How well a target is protected: count the blocked corners of their space (for a larger creature, their least-covered square). 1 Bane (Field) for one (or for a creature in the way), 2 for two; three make the roll Doomed. All of this applies only to [Strike] and [Area] Actions; against a [Save] Action with an area or [Ranged], Cover helps the target's Save. |
 | [[Crawl\|**Crawl**]] | A Move Action: you move 1 square (1 AP), or 3 squares (2 AP) when your Speed is 5 or higher. It ignores Difficult Terrain. The movement a Prone creature can use. |
 | [[Critical\|**Critical**]] | Doubles on a result that is already Tier 3, a total 20 or more above the DC, or three matching dice on a Favored roll. It adds the Action's Critical row, if it has one; once an encounter, it also raises your Escalation by 1. |
 | [[Daily\|**Daily**]] | Once per Sleep. |
@@ -63,7 +64,7 @@
 | [[Desperate\|**Desperate**]] | You are Down and still fighting (some Nonlethal damage, and a Nonlethal blow took you Down): Slowed 1, or your Slowed value + 1 (at most 3). |
 | [[Difficult Terrain\|**Difficult Terrain**]] | Each square counts 1 more (2, or 3 for a second diagonal). An ally's space and an Unconscious creature's are Difficult Terrain; an enemy's space blocks your movement; a dead creature's doesn't affect it. |
 | [[Sight Senses\|**Dim-light Sight**]] | A Sight Sense: Dim light counts as Bright for you. |
-| [[Disrupting Actions\|**Disrupted**]] | What is left of a disrupted Action doesn't happen, and its AP and resources are wasted. |
+| [[Disrupting Actions\|**Disrupted**]] | What is left of a disrupted Action doesn't happen, and its AP, its other costs and its use are wasted. |
 | [[Distinct Choices\|**Distinct Choices**]] | A class's Attribute increases go to different Attributes. |
 | [[Divine, Fear, Focus and Magical\|**Divine**]] | A trait with no rules of its own: other rules and features refer to it. |
 | [[Dominant Damage\|**Dominant Damage**]] | Whether you have more Vigor or Resolve damage. |
@@ -72,7 +73,7 @@
 | [[Going Down\|**Down**]] | Your total damage equals or goes above your Health Pool. |
 | [[Armor Categories and Drawbacks\|**Draining**]] | A Medium and Heavy armor drawback: your starting Surge is reduced by 1; in Heavy armor, your first spell on each of your turns also costs 1 more Surge. |
 | [[Dying\|**Dying**]] | Down with Vigor as your Dominant Damage: Slowed 1, or your Slowed value + 1 (at most 3); the first time in an encounter, roll on the Dying Table, then collapse or keep fighting. |
-| [[Overcast\|**Echo**]] | An Overcast stretch (1 Surge): +1 round to a spell's duration. |
+| [[Overcast\|**Echo**]] | An Overcast stretch (1 Surge): +1 round to every duration a spell writes in rounds. |
 | [[Effect Timing\|**Effect**]] | A card's line that happens whenever the card is used, whatever the roll. |
 | [[Playing on the Grid\|**Elevation**]] | Squares up or down count like a diagonal: the larger count plus half the smaller one. A creature is as tall as they are wide. |
 | [[Elites\|**Elite**]] | An NPC rank with CV 200: a Standard with Health 99 and an Encounter Action of their own, worth about a turn. |
@@ -82,13 +83,13 @@
 | [[Encounter\|**Encounter**]] | A Frequency: once during a whole encounter. |
 | [[Rules Language\|**Enemy**]] | A creature that is neither you nor your ally. |
 | [[The Encounter Score\|**Encounter Score**]] | How hard a fight is: (T² + Q) ÷ (2 × N²) × 100, with the enemies' CV in hundreds (T their sum, Q the sum of their squares) and N the PCs. Easy up to 25, Normal up to 45 (about 38 the normal fight), Hard up to 55, Deadly above (about 75 the most). |
-| [[Ends Their Turn\|**Ends their turn**]] | A moment after everything at the end of that creature's turn (their Lingering, their EoT effects ending, their AP regained), before the next turn starts. |
+| [[Ends Their Turn\|**Ends their turn**]] | A moment after everything at the end of that creature's turn, before the next turn starts. |
 | [[Engaged\|**Engaged**]] | You are adjacent to an enemy, with Line of Effect between you, and both of you can be Engaged, whatever you perceive. Other rules use it. |
 | [[End of Encounter\|**EoE**]] | Until the encounter ends. When an encounter ends, every effect in turns or rounds ends with it, and so do Guard and Lingering. |
 | [[End of Turn\|**EoT**]] | Until the end of the turn of the affected creature. |
 | [[Entering a Square\|**Enters a square**]] | A creature's own movement brings them into the square. When you move next to a creature, they have entered nothing. |
 | [[Escalation\|**Escalation**]] | A PC's adrenaline, a level from 1 to 6: 1 + the party's Momentum at the start of an encounter, +1 at the start of every round after the first, +1 once an encounter on a Critical. A card that says Escalation N can be used only while it is at least N, and your Escalation die (dE) grows with it. |
-| [[Evade\|**Evade**]] | Movement that doesn't trigger Reactions, in one piece; not into Difficult Terrain; an ally's space costs it nothing. |
+| [[Evade\|**Evade**]] | Movement that doesn't trigger Reactions, in one piece; not into Difficult Terrain; an ally's space counts as normal terrain. |
 | [[Exhausted\|**Exhausted**]] | A condition with a value: less Speed, Banes on all Rolls, a lower Resolve. |
 | [[Exploding Dice\|**Exploding**]] | A die that shows its highest face and is rolled again: a d12 of a Roll counts the 12 as 11; a damage die written with ! (1d6!) counts its highest face as one less; every weapon's die is one. |
 | [[Fading\|**Fading**]] | A duration for a condition with a value: it counts down like an effect of that many rounds, its value going down by 1 at each count; at 0 it ends (a trial rule). |
@@ -120,7 +121,7 @@
 | [[Hiding\|**Hidden or Unsensed from Hide**]] | What Hide gives against one creature; it ends when that creature gains Sight of you without High Cover, finds you (Seek, Point Out), or after you use an Action that isn't [Subtle]. |
 | [[Hindered\|**Hindered**]] | Your Speed is halved. Hindered X: your Speed is reduced by X instead, to a minimum of 1. Halving and a reduction don't stack (the lower applies). |
 | [[Ignoring Guard\|**Ignoring Guard**]] | Damage that ignores Guard goes past it and leaves it as it is. Damage that ignores N Guard counts the Guard as N lower: the Guard takes, and loses, only what it would at that value. |
-| [[Immobilized\|**Immobilized**]] | No Move Actions or Evade, and a movement you are making ends; Break Free (1 AP [Move], a Body or Instinct roll against the Action DC of the Action that Immobilized you) ends it, used by you or by an ally that has you within their Reach; Forced Movement without a roll fails on you. |
+| [[Immobilized\|**Immobilized**]] | No Move Actions or Evade, and a movement you are making ends; Break Free (1 AP [Move], a Body or Instinct roll against the Action DC of the Action that Immobilized you) ends it, used by you or by an ally that has you within their Reach; a Forced Movement or a Reposition moves you only with a roll that also beats that Action DC. |
 | [[Resistance, Weakness and Immunity\|**Immunity**]] | Immunity (subtype): damage of that subtype is 0 for you. |
 | [[Imperiled\|**Imperiled**]] | Barely avoided a Deadly Hazard: all your Rolls are Doomed and you are Vulnerable 3 until you are no longer in the hazard. |
 | [[Incanted\|**Incanted**]] | A trait: you must be able to speak to use the Action. Every spell has it unless Subtle removes it. |
@@ -129,7 +130,7 @@
 | [[Innate\|**Innate**]] | A trait: a spell with it can be used without its ranks; it still counts as a spell of its Path and its School. |
 | [[Instances of Damage\|**Instance of damage**]] | One part of an Action's damage with its own pool and damage type; each [W] and each extra damage from another effect is its own instance. |
 | [[Interact\|**Interact**]] | The Handle Action for objects and for helping others: draw, stow, swap, grab, open; help a creature get to safety or wake up. Once during an Advance Action, without ending it. Stowing or swapping needs no free hand ([[Handle]]). |
-| [[Reactions\|**Interrupt**]] | A Reaction that happens before the moment it names. Every Interrupt resolves before any Trigger on the same Action. |
+| [[Reactions\|**Interrupt**]] | A Reaction that happens before the moment it names. Every Interrupt resolves before any Trigger on the same moment. |
 | [[Knowledge\|**Knowledge**]] | Your background as a skill: two specific subjects you write; it starts at +2, and a Knowledge Check adds it to Mind or Instinct. |
 | [[Last Gasp\|**Last Gasp**]] | A trait: a Reaction that answers your own fall ("You go Down"); it happens by itself as you go Down, even if you die or fall Unconscious, unless you can't use it then (Staggered (Reactions)); you needn't perceive who took you Down. Assess reveals it. |
 | [[The Lead Check\|**Lead Check**]] | One Check for the whole party's task, rolled by the PC with the highest total. |
@@ -139,7 +140,7 @@
 | [[Light (property)\|**Light**]] | A weapon property: a small one-handed melee weapon; 1 Bane in your off hand instead of 2. |
 | [[Line\|**Line**]] | An area that starts from your square, or from a square you choose when it has a Distance, aimed at any square, written like Line 10: one square per step, the nearest to the segment; ties take one side, chosen before rolling. |
 | [[Line of Effect\|**Line of Effect**]] | A straight line from the center of your square to any corner of the creature's space that nothing blocks (for a larger creature, check each square they occupy). Needed to target a creature, and for anything a card or a feature does to a creature. |
-| [[Lingering\|**Lingering**]] | Damage that comes back at the end of each of your turns (Vigor for Bo/In, Resolve for Mi/Ap); Shake Off (1 AP) and a Save against DC 13 end it; healing doesn't. Any damage type can linger: Lingerings of different subtypes run together, and of the same subtype the higher average stays; a Shake Off ends one. |
+| [[Lingering\|**Lingering**]] | Damage that comes back at the end of each of your turns (Vigor for Bo/In, Resolve for Mi/Ap, unless it writes its pool); Shake Off (1 AP) and a Save against DC 13, or the DC it writes, end it; healing doesn't. Any damage type can linger: Lingerings of different subtypes run together, and of the same subtype the higher average stays; a Shake Off ends one. |
 | [[Linked Actions\|**Linked Action**]] | An Action another Action lets you use as part of it, written with the AP of its Version only when it has more than one, like Seek (1A). It costs no AP. |
 | [[Long\|**Long**]] | A weapon property: 1 Bane (Field) against adjacent creatures, and it doesn't threaten them. |
 | [[Divine, Fear, Focus and Magical\|**Magical**]] | A trait with no rules of its own, on every spell: marks a magical Action or attack for other rules and features. |
@@ -156,7 +157,7 @@
 | [[Moving Away\|**Moving away**]] | They enter a square farther from you than the square they came from. |
 | [[Named Boons and Banes\|**Named Boons and Banes**]] | Field, Pressure, Support and Item: up to 2 Boons and 2 Banes of each name. Unnamed ones always add up. A name is written in parentheses: 1 Boon (Support), +1 Speed (Field). |
 | [[An NPC's armor\|**Natural Armor**]] | A free NPC Feature, written with a material (Natural Armor (Scale)): a creature that wears no armor counts as wearing that material. |
-| [[Your Next Action\|**Next Action**]] | An effect on your next Action with no duration must be used before the end of your turn, or it is wasted. |
+| [[Your Next Action\|**Next Action**]] | An effect on your next Action with no duration must be used before the end of your turn (your next turn, if you gained it on another creature's), or it is wasted. |
 | [[Armor Categories and Drawbacks\|**Noisy**]] | A Medium and Heavy armor drawback: your Stealth Checks and Hide take 1 Bane. |
 | [[Negative Effects\|**Negative effect**]] | An effect that is bad for the creature it is on, even while it changes nothing for them. Every condition is one, except Empowered and Quickened. |
 | [[Non-threatening\|**Non-threatening**]] | A weapon property: the weapon doesn't threaten, so you can't flank with it, unless a feature says otherwise. Fists have it. |
@@ -168,7 +169,7 @@
 | [[Overreach\|**Overreach**]] | A line on some spells: something more, once a casting, for the price it writes (usually Nonlethal Resolve damage that nothing reduces). |
 | [[Paths\|**Path**]] | What a spell's magic is made of (Fire, Air, Water, Earth, Astral, Death, Nature, Veil): a trait on every spell, with a rank you need. |
 | [[Areas\|**Point of Origin**]] | The place an area spreads from: an Emanation's target, your square for a Line (or the square you choose when it has a Distance), a Burst's corner, your square for a Cone. Line of Effect and Cover for the area are checked from it. |
-| [[Point Out\|**Point Out**]] | A Basic Action (At-will, 1 AP): an ally (Tier 2) or every ally within 10 squares (Tier 3) perceives a creature you perceive 1 step better, if the ally can see you or hear you, as you choose. |
+| [[Point Out\|**Point Out**]] | A Basic Action (At-will, 1 AP): an ally (Tier 2) or every ally within 10 squares (Tier 3) perceives better a creature you perceive that is Unsensed to them or Hidden from Hide, if the ally can see you or hear you, as you choose. |
 | [[Arms, Power and Signature Modifiers\|**Power Modifier**]] | One of your class's two Modifier values (+2 or +1 at level 1; it grows at Stages 1 and 3). [Power] Actions roll it. |
 | [[Rolls\|**Power roll**]] | An Action with the Power trait and not the Signature or Save trait. It rolls your Power Modifier. |
 | [[Pressed\|**Pressed**]] | A condition with a value: your [Strike] Actions take that many Banes (Pressure) (at most 2 count). |
@@ -199,7 +200,7 @@
 | [[Reposition\|**Reposition**]] | Moving a creature along a path you choose, up to its value, within your Reach the whole way. Not Forced Movement: it never passes through creatures, never enters a hazard the creature isn't already in, and needs Line of Effect. |
 | [[Requirements\|**Requirements**]] | What you need to use an Action. |
 | [[Resistance, Weakness and Immunity\|**Resistance**]] | Resistance (subtype) N: each Action's damage of that subtype, both pools together, is reduced by N once (minimum 0). |
-| [[Health Pool\|**Resolve, Vigor**]] | The two thresholds of your Health Pool: your class's high and low Health values (you choose which is which), your folk's bonuses, and the Stage steps. |
+| [[Health Pool\|**Resolve, Vigor**]] | The two thresholds of your Health Pool: your class's high and low Health values (you choose which is which), your folk's bonuses, the Stage steps, and the Defense points you put in them. |
 | [[Rest\|**Rest**]] | A day in a safe place. It includes a Sleep. |
 | [[Riders\|**Rider**]] | What follows the damage on a Tier line ("; Prone"): it happens on that Tier whatever damage is dealt (a Resistance, an Immunity, a reduction or Guard don't stop it). |
 | [[Riled\|**Riled**]] | A condition with a value: your Mind and Appeal are that much lower, for everything they set. |
@@ -210,14 +211,14 @@
 | [[Round\|**Round**]] | A Frequency: once per turn-cycle, not once per round number. |
 | [[Routine\|**Routine**]] | When 11 + your total meets the DC, with no threat and no time pressure: no roll, a Tier 2, never a Tier 3. |
 | [[Saves\|**Save**]] | A roll a creature makes against an effect; its three values are for Tier 1 / 2 / 3. |
-| [[Overcast\|**Safe**]] | On a card, or as an Overcast stretch (1 Surge): its damage affects only your enemies; its other effects still affect every creature. |
+| [[Overcast\|**Safe**]] | On a card, or as an Overcast stretch (1 Surge): its damage, a Lingering included, affects only your enemies; its other effects still affect every creature. |
 | [[Save Actions\|**[Save] Action**]] | An Action with the Save trait: its targets roll the named Save against 11 + your Modifier; Tier 1 is the worst for them. |
 | [[Schools\|**School**]] | What a spell's magic does (Conjuration, Abjuration, Enchantment, Evocation, Alteration, Thaumaturgy): a trait on every spell, with a rank you need. |
 | [[Seek\|**Seek**]] | A Basic Action (At-will, 1 or 2 AP, [Subtle]): you perceive 1 step better each creature Hidden or Unsensed to you from Hide within 5 or 10 squares; Senses don't change its roll. |
 | [[Senses\|**Sense**]] | A way to perceive creatures: Sight, Hearing, Heatsight... Your best sense decides if a creature is Clear, Obscured, Hidden or Unsensed to you. |
 | [[Setup\|**Setup**]] | What an Action does before the rest of it; optional unless it says you must. |
 | [[Several Targets\|**Several Targets**]] | One roll for every target of an Action, each calculated separately. |
-| [[Shake Off\|**Shake Off**]] | The Basic Action (1 AP, Handle) that ends Lingering, or another effect that says so: on yourself or a Lingering creature within your Reach, it makes a Save. |
+| [[Shake Off\|**Shake Off**]] | The Basic Action (1 AP, Handle) that ends Lingering, or another effect that says so: on yourself or a Lingering creature within your Reach, and the Lingering creature makes a Save. |
 | [[Shattered\|**Shattered**]] | Down with Resolve as your Dominant Damage: Slowed 1, or your Slowed value + 1 (at most 3); the first time in an encounter, roll on the Shattered Table, then give up or keep fighting. |
 | [[Shield (property)\|**Shield**]] | A weapon property with a value (Shield 1): while you wield it, you can use the Raise Shield Basic Action to add that value to your Armor Defense for 1 round. |
 | [[Shove (property)\|**Shove (property)**]] | A weapon property: you can use the Shove Basic Action while wielding this weapon without needing a free hand. |
@@ -225,13 +226,13 @@
 | [[Held Magic\|**Sustained**]] | A trait: the spell lasts 1 round. Once on each of your turns after the one you cast it in, you can pay 1 AP (during the turn, or when you regain AP at its end) to make it last 1 more round. |
 | [[Trip (property)\|**Trip (property)**]] | A weapon property: you can use the Trip Basic Action while wielding this weapon without needing a free hand. |
 | [[Arms, Power and Signature Modifiers\|**Signature Modifier**]] | The higher of your Arms Modifier and Power Modifier. [Signature] Actions roll it. |
-| [[Rolls\|**Signature roll**]] | An Action with the Signature trait. |
+| [[Rolls\|**Signature roll**]] | An Action with the Signature trait and not the Save trait. It rolls your Signature Modifier. |
 | [[Size\|**Size**]] | A creature's rank from 1 to 7, and how many squares they occupy. |
 | [[The Skills\|**Skill**]] | One of twelve, each naming two Attributes; your total is your skill points plus one of them. |
 | [[Skill Talents\|**Skill Talent**]] | A Talent of the odd levels: it changes what skill Checks can do outside a fight, never a number. |
 | [[Sleep\|**Sleep**]] | 8 hours of non-strenuous activity, at most once every 16 hours; it removes all Nonlethal damage and renews Daily Actions. |
 | [[Slid\|**Slid**]] | Forced Movement along a path the origin chooses (it can curve); the origin needs Line of Effect. |
-| [[Slowed\|**Slowed**]] | A condition with a value: you regain that many fewer AP at the end of your turn, and your maximum AP is that much lower; a card's Slowed ends once it has cost you those AP. Desperate, Dying and Shattered give Slowed 1 (or 1 more, to at most 3). |
+| [[Slowed\|**Slowed**]] | A condition with a value: you regain that many fewer AP at the end of your turn, and your maximum AP is that much lower; a card's Slowed ends once you have regained AP with it. Desperate, Dying and Shattered give Slowed 1 (or 1 more, to at most 3). |
 | [[Sneak\|**Sneak**]] | A Basic Action (Round, 1 AP, [Subtle]): an Advance of half your Speed that keeps Hide, as its card says. |
 | [[Solid Ground\|**Solid ground**]] | Ground or a floor that bears your weight; not while flying, swimming, climbing, or standing on a creature or on an area that says so. |
 | [[Reading an Action\|**Special**]] | A card's line that is a rule about the card itself. |
@@ -242,7 +243,7 @@
 | [[Squeezing\|**Squeezing**]] | Moving through a gap one square narrower than you: Difficult Terrain, and Doomed and Vulnerable if you stop there. |
 | [[Size\|**SR**]] | Size Rank: a creature's Size as a number from 1 (Tiny) to 7 (Titanic). Medium is SR 3. |
 | [[Stacking\|**Stacking**]] | The same effect doesn't stack: only its highest value applies, and each one keeps its own duration; an effect that names its origin counts once for each origin. Bonuses and penalties from different effects add up; named bonuses (Field, Pressure, Support), written +1 Speed (Field), add up to +2 per name; at most 4 either way count on one value; an item's bonus is named Item (to +2, outside the 4); Boons and Banes follow their own limits. |
-| [[Stages\|**Stage**]] | A group of levels: Stage 0 is levels 1-3, Stage 1 levels 4-7, Stage 2 levels 8-11, Stage 3 levels 12-15. Your numbers change only at a new Stage (Modifiers, Health, Rally Points, Stage increases; never your Attributes). |
+| [[Stages\|**Stage**]] | A group of levels: Stage 0 is levels 1-3, Stage 1 levels 4-7, Stage 2 levels 8-11, Stage 3 levels 12-15. Your numbers change only at a new Stage (Modifiers, Health, Defense points, Rally Points, Stage increases; never your Attributes), except your skill points. |
 | [[Stage Increases\|**Stage increase**]] | +1 to an Attribute for its Saves, Attribute Actions and Attribute DC only (never its Checks); two at Stage 1 and two at Stage 3, on different Attributes each time, the same one allowed at both. |
 | [[Staggered\|**Staggered**]] | A condition that names what you can't use: Reactions, a trait or a Frequency (Staggered (Reactions)). |
 | [[Standards\|**Standard**]] | An NPC rank with CV 100, the unit: one PC's worth (a normal fight has three for every four PCs); Health 50 by default. |
@@ -255,21 +256,21 @@
 | [[Strung\|**Strung**]] | A weapon property of bows: held in one hand and drawn with the other; 3 Banes on its Strikes while your other hand holds something. |
 | [[Subtle\|**Subtle**]] | A Keyword trait: the Action doesn't end Hide. On a spell, it also hides the casting and removes Handle and Incanted. |
 | [[Outcome Tiers\|**Success**]] | A Tier 2 or 3 result. |
-| [[Named Boons and Banes\|**Support**]] | A named Boon an effect gives several allies at once. Up to 2. |
-| [[Surge\|**Surge**]] | What spells spend: in an encounter you start with your Escalation, gain 1 each round after the first and 1 whenever your Escalation rises. You have none outside an encounter. |
+| [[Named Boons and Banes\|**Support**]] | A named Boon from an effect that helps you. Up to 2. |
+| [[Surge\|**Surge**]] | What spells spend: in an encounter you start with your Escalation, gain 1 each round after the first and 1 whenever anything else raises your Escalation. You have none outside an encounter. |
 | [[Swapping Places\|**Swap squares**]] | Two creatures each enter the square the other left; a Reposition for each. |
 | [[Tags\|**Tag**]] | A word on a creature (not an Action) that other rules refer to, such as Profane. A creature, ally or enemy named by a Tag is one with that Tag: "a Goblin ally" is an ally with the Goblin Tag (see [[Tags in a card]]). |
 | [[Talents\|**Talent**]] | A feature any character can take, apart from their class, in the Talent slots of the level list. Only the playtest PCs' Talents (the [[Playtest Talents]] document) and the first [[Skill Talents]] are written. |
 | [[Senses\|**Thick wall**]] | A wall at least 1 square thick: it usually blocks Hearing and Tremorsense. |
-| [[Flanking\|**Threatens**]] | A creature threatens every enemy they have Line of Effect to within the normal range of a Melee weapon, for as long as they qualify to use that weapon's Basic Attack; a Non-threatening weapon doesn't (not adjacent ones with a Long weapon). |
+| [[Flanking\|**Threatens**]] | A creature threatens every enemy they have Line of Effect to within the normal range of a Melee weapon, for as long as they wield it; a Non-threatening weapon doesn't (not adjacent ones with a Long weapon). |
 | [[Thrown\|**Thrown**]] | A weapon property: the weapon can be used in hand or thrown, with a Range for each. A thrown weapon leaves your hand and lands in the target's space; Interact picks it up. |
-| [[Ticks\|**Ticks**]] | A Minion's staying power instead of Health (3 by default): an Action removes its Tier's ticks once, damage with no Tier removes 1, a heal restores 1; at 0 the Minion is Down. |
+| [[Ticks\|**Ticks**]] | A Minion's staying power instead of Health (3 by default): an Action that damages them removes its Tier's ticks once (turned over for a [Save] Action: Tier 1 removes 3), damage with no Tier removes 1, a heal restores 1; at 0 the Minion is Down. |
 | [[Outcome Tiers\|**Tier**]] | The outcome of a roll: 1, 2 or 3. |
 | [[Toggle\|**Toggle**]] | A duration: until you switch it off. Using its Action again switches it off, at no cost and at any time, even outside your turn. It also ends with the encounter. |
 | [[Tool\|**Tool**]] | A weapon property: Survival and Craft Checks that use this weapon for chopping, clearing brush, dressing game, and similar activities are Favored. |
 | [[Trail\|**Trail**]] | An area: the squares a creature leaves during one movement (the starting square and those they passed through, not the last). One area, with no Point of Origin. |
 | [[Reactions\|**Trigger**]] | A Reaction that happens after the moment it names, which can be in the middle of an Action. |
-| [[A Reaction's Target\|**Triggering creature**]] | The creature whose Action sets a Reaction off. |
+| [[A Reaction's Target\|**Triggering creature**]] | The creature whose Action, or whose turn starting or ending, sets a Reaction off. |
 | [[Turns and Rounds\|**Turn**]] | The time one creature acts. |
 | [[Frequency\|**Turn**]] | A Frequency: once per turn, on your turn and on each other creature's turn. |
 | [[Turns and Rounds\|**Turn-cycle**]] | From the start of a creature's turn to the start of their next turn. A Round Action is used once per turn-cycle. An effect that lasts 1 round is not a turn-cycle: it ends at the end of your next turn. |
@@ -288,7 +289,7 @@
 | [[Resistance, Weakness and Immunity\|**Weakness**]] | Weakness (subtype) N: each Action's damage of that subtype, both pools together, is increased by N once. |
 | [[Weapon Groups\|**Weapon Group**]] | Swords, Knives, Shields, Picks, Axes, Hammers, Polearms, Bows, Crossbows, Firearms, Unarmed. Your Mastery with a weapon is never lower than half your best in its group. |
 | [[Weapons\|**Weapon Technique**]] | A weapon's own Action, unlocked with Mastery; used only with that weapon, while you wield it. |
-| [[Willing and Unwilling\|**Willing, Unwilling**]] | Willing: a creature that accepts the effect (an Unconscious creature counts as willing). Unwilling: one that doesn't. An Action that rolls against a willing creature is Favored; a Save or Check you want to fail is Doomed. |
+| [[Willing and Unwilling\|**Willing, Unwilling**]] | Willing: a creature that accepts the effect (an Unconscious creature counts as willing). Unwilling: one that doesn't. An Action that rolls against a willing creature's Defense is Favored; a Save or Check you want to fail is Doomed. |
 | [[Winded\|**Winded**]] | A condition with a value: your Body and Instinct are that much lower, for everything they set. |
 | [[Wounds and the Tables\|**Wound**]] | A result of the Dying or Shattered Table (Body or Mind). |
 | [[Worn and Held Gear\|**Worn / held gear**]] | Gear gives what it gives only while you wear it, or hold it if it is a held item; gear you only carry gives nothing. |

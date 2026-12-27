@@ -5,9 +5,44 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
-## THE RULEBOOK AUDIT (2026-12-27; nothing in the book changed)
+## THE RULEBOOK AUDIT (Lucas, 2026-12-27: his 136 answers; in the book since v0.1.18)
 
-- [ ] Lucas's answers to the 136 entries of the answer page (`book/audit-2026-12-27/README.md`): 30 decisions, 45 corrections, 42 small wordings, 19 where Foundry doesn't follow the book. Each rule he changes gets its own line here when it is applied.
+The record: `book/audit-2026-12-27/` (`answers.json`, and each exact text in `options-1.json` and `options-2.json`). Foundry's part: `foundry/foundry-backlog.md`, THE RULEBOOK AUDIT.
+
+- [x] **(book and cards)** 87 corrections and small wordings approved, with the text shown on the page.
+- [x] **R2-016** What an Action "against" a creature is: When it targets any creature but you.
+- [x] **R1-006** The order at the end of a turn: Check, damage, effects end, AP.
+- [x] **P1-001** A Charge at a target that moves: Keep the first line.
+- [x] **R1-005** A blow on a fallen, Unconscious PC: Every hit is one roll, and they stay Unconscious.
+- [x] **R1-009** A Last Gasp after another Reaction: Yes, a Last Gasp doesn't count.
+- [x] **R1-013** Nonlethal damage with no roll: It is free.
+- [x] **R2-003** Stopped inside another creature's square: In the last free square behind you.
+- [x] **R2-008** Two Slowed on the same creature: No, both end together.
+- [x] **R2-013** A diagonal beside a Bloodied enemy: Yes, the diagonal is free.
+- [x] **R2-015** How far away a Burst's corner is: When one square that touches it is in range.
+- [x] **R2-017** Swapping places with a creature in a fire: Yes, if the one who enters it is willing.
+- [x] **R4-003** Echo on a spell with two durations: Every duration in rounds grows by 1.
+- [x] **X1-001** A Setup you must make is stopped: "Must" wins: the whole Action is lost.
+- [x] **X1-004** Whose Resistance counts on split damage: Split first, then each uses their own.
+- [x] **R1-018** What the name Support means: Any effect that helps you, when the card says so.
+- [x] **R4-001** Safe and a Lingering: Yes, a Lingering is damage.
+- [x] **X1-003** Resistance to a blow and its Collision: Both: each is lowered by 2.
+- [x] **X1-007** The most AP a creature can have: The number the creature normally has.
+- [x] **C1-007** Hold the Hex on an EoT effect: No: only effects counted in rounds.
+- [x] **C1-010** Two Pushes from one Action: Only the highest value.
+- [x] **C1-011** Weapon Infusion: which Distance is shorter: The player chooses.
+- [x] **C2-007** An NPC's main hand and off hand: As a PC: the second weapon is off hand.
+- [x] **C2-011** Leaning while hidden: Yes: Leaning doesn't end Hide.
+- [x] **C2-016** Relocate with a long weapon: Yes: the weapon's Range replaces your Reach.
+- [x] **F2-005** Opportunity Attack and Advances inside Actions: Yes: every Advance can be answered.
+- [x] **R3-001** Ticks when one Action rolls twice: Yes: each roll removes its Tier's ticks.
+- [x] **R3-003** Halved damage against a Minion: Yes: half of the ticks, rounded up.
+- [x] **R3-006** Swapping Initiative with a squad: Yes: the squad swaps as one.
+- [x] **R1-002** Sleep and the healing every hour. Lucas: "this should be inside Sleep, the activity, not saying an unconscious creature heal. A downed unconscious creature gets up after 1 hour." Chapter 4: the healing every hour is gone; a Down, Unconscious creature that is neither Dying nor Shattered wakes after 1 hour, one Rally Point's worth of damage lighter (more if needed). A Sleep still removes Nonlethal damage only.
+- [x] **X1-006** refused: "lets leave armor without item name."
+- [ ] **X1-002** where a Reaction finds a creature that steps out of its reach. He asked for the Interrupt and Trigger rules before he answers.
+- [ ] **R1-011** At-will: he asked if the second use isn't Doomed already. Only an At-will [Strike] is (2026-11-27); any other takes 1 Bane for each use after the first. Waiting: keep that, or Doomed for all. The text is as it was.
+- [ ] **R1-014** a creature that goes Down: "They move to before the turn that they went down (so people have 1 round to cure them), and when they are back up, they go back to their original position." In the book: they have their own place again when they get up. The move while Down waits on who it is for.
 
 ## A COST IN AN EFFECT (Lucas, 2026-12-26: "start the Effect as a cost pack"; Foundry v0.1.15)
 

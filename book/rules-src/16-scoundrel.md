@@ -28,11 +28,11 @@ The Scoundrel is a frontline skirmisher built around stacking Boons: the more yo
 
 ### Weapon Training
 
-Start with **Mastery 5** in one Light Melee weapon or shield of your choice (see [[Mastery]]; Unarmed doesn't count).
+Start with **Mastery 5** in one Light Melee weapon or Light shield of your choice (see [[Mastery]]; Unarmed doesn't count).
 
 ### Scoundrel Features
 
-[[Dirty Fighting]] adds damage to a Light-weapon strike for each Boon on its roll, and [[Gang Up]] makes flanking easier alongside allies.
+[[Dirty Fighting]] adds damage to a Light-weapon strike for each Boon that counts on its roll, and [[Gang Up]] makes flanking easier alongside allies.
 
 @@CARD:Dirty Fighting@@
 

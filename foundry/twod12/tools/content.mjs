@@ -478,7 +478,7 @@ armorDoc("Field Harness", "heavy", "Full plate for the field, built for a man wh
   [{ ruleType: "stats", stat: "defense", defense: "steadiness", amount: 1, countsAs: "increase" }]);
 armorDoc("Gothic Harness", "heavy", "Fluted steel shaped for the armored fight, where the last of it happens on the ground.", "while you're Prone, [Melee, Strike] Actions against you are Doomed, and so are your own [Melee, Strike] Actions.",
   ["againstThem", "theirs"].map(w => ({ ruleType: "rolls", whoseRolls: w, boonsAndBanes: { doomed: true }, when: ["action:trait:melee", "action:trait:strike", "self:condition:prone"] })));
-armorDoc("Milanese Harness", "heavy", "Smooth, rounded Italian plate: a wall of polished steel at the front of the line.", "no enemy can move through your space, even while you're Bloodied.",
+armorDoc("Milanese Harness", "heavy", "Smooth, rounded Italian plate: a wall of polished steel at the front of the line.", "being Bloodied doesn't let enemies move through your space.",
   [{ ruleType: "limits", spaceBlocksEnemies: true }]);
 armorDoc("Foot Combat Harness", "heavy", "Tournament plate for the pollaxe at the barrier, closed and braced against being thrown down.", "a Grab, a Trip, a Shove, a Haul or a Relocate against you takes 1 Bane, and for its Requirements you count as 1 Size Rank higher. When you are willing, you can choose not to count either.",
   [againstThem(1, [nameOr("grab", "trip", "shove", "haul", "relocate"), "user:enemy"]), { ruleType: "stats", stat: "sizeRank", amount: 1, when: [nameOr("grab", "trip", "shove", "haul", "relocate"), "user:enemy"] }]);

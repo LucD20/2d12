@@ -6,6 +6,51 @@ Current version: **v0.1.17**. Tests: `node tools/tests/run.mjs` (703 tests; test
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE RULEBOOK AUDIT (Lucas's answers, 2026-12-27; the card texts are in v0.1.18, none of this is built)
+
+He approved all 19 fixes. How to build each, its files, risks and tests: `book/audit-2026-12-27/options-2.json`, by id. F1-001, F1-004 and R3-006 read the same Initiative number: build them together. F2-002, F2-006 and F2-007 may add an option to the Effects system: he said yes to them on the page.
+
+- [ ] **F1-001** Swapping Initiative with tied creatures.
+- [ ] **F1-002** A Critical for each target.
+- [ ] **F1-003** A Minion that becomes Bloodied.
+- [ ] **F1-004** Tied creatures don't share a slot.
+- [ ] **F1-005** Slowed with its own duration.
+- [ ] **F1-006** Collision counts to the chosen square.
+- [ ] **F1-007** Entering when you cross the whole area.
+- [ ] **F1-008** Reposition inside the same hazard.
+- [ ] **F1-009** Boons and Banes on the Dying Check.
+- [ ] **F1-010** Who threatens.
+- [ ] **F1-011** Riled, Winded and Boss Punch texts.
+- [ ] **F1-012** The help text of Ranged.
+- [ ] **F2-001** Almain Rivet only cancels the flanking Boon.
+- [ ] **F2-002** Feint's Critical ends with your turn.
+- [ ] **F2-003** Living Stone answers the Action only.
+- [ ] **F2-004** Blood for Blood answers the Action only.
+- [ ] **F2-006** Light Step covers Advances only.
+- [ ] **F2-007** Take Aim at maximum range.
+- [ ] **F2-009** Living Stone and Field Harness bonuses count toward the limit of 4 (`countsAs: "bonus"`). The armor's gets no Item name (his note on X1-006: "lets leave armor without item name").
+
+**His decisions that Foundry has to follow** (the rule is in the book; the ones marked "check" weren't compared with the code):
+
+- [ ] **C1-010** two Pushes from one Action: only the highest value counts (the card shows two buttons).
+- [ ] **C1-011** Weapon Infusion (Thrown): the player chooses the Distance; the card's Foundry text waits for it.
+- [ ] **C2-011** Leaning doesn't end Hide (`hide.mjs` highCoverAgainst).
+- [ ] **C2-016** Relocate with a weapon uses its Range as your Reach for the path (`forcedmove.mjs`).
+- [ ] **R3-003** damage halved or split against a Minion: half of the ticks, rounded up (`damage.mjs` minionTicksOf).
+- [ ] **R3-006** a squad swaps Initiative as one (`combat.mjs` performSwap).
+- [ ] **R1-006** check: the end of a turn: Check, damage, EoT effects, AP.
+- [ ] **R2-016** check: an Action is against every creature it targets, allies included, but not yourself (Provoked, Vulnerable, Hidden).
+- [ ] **R1-002** check: no healing every hour while Unconscious; a Down creature gets up after 1 hour.
+- [ ] **R1-009** check: a Last Gasp happens even after another Reaction to the same Action.
+- [ ] **R1-013** check: Nonlethal is free on an Action with no roll and no Save.
+- [ ] **R2-003** check: a movement stopped in another creature's square goes back to the last free square.
+- [ ] **R2-013** check: a Bloodied enemy doesn't block the diagonal.
+- [ ] **R2-008, R1-005** check: two Slowed end together; a hit on a fallen PC is one roll on the Table.
+- [ ] **R4-001, R4-003** check: Safe spares allies the Lingering; Echo lengthens every duration in rounds.
+- [ ] **X1-001** check: a Setup you must make, disrupted, loses the whole Action.
+- [ ] **X1-003, X1-004** check: Resistance lowers the blow and its Collision; split damage is split first.
+- [ ] **X1-007** check: a Grunt or a Minion can't go over 3 AP.
+
 ## FOUND IN FIGHT 3'S LOG (2026-12-26, v0.1.7)
 
 - [x] **(v0.1.11)** **The notes after fight 3's second play.** A drag whose straight line passes exactly between two squares takes the cheaper one (the Orc Warrior's N8 to J7 went over a pew: 6 squares, not 5). The initiative Swap is a line of the Encounter Log. Stoke's dice on a Save spell: the creature is chosen before the Saves, and its damage has them. Tests: n1024-tied-line, n1025-swap-line, n1026-stoke-save. Charge was already Melee only, on the card, in the Glossary and in Foundry.

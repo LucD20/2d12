@@ -113,7 +113,7 @@ The [[Shake Off]] Action can end it; its Save is against DC 13, or the DC the Li
 
 **Other effects.** Shake Off can also end an effect that isn't a Lingering, when the effect says so. The effect then writes the Attribute and the DC of the Save, and what Tier 2 does.
 
-**Several Lingerings.** Lingerings of different subtypes run together: each deals its damage at the end of your turn, as its own instance. If you would gain a Lingering of a subtype you already have a Lingering of (or one with no subtype while you have one with no subtype), keep the one with the higher average (see [[Stacking]]). A Shake Off ends one Lingering, chosen by the creature that uses it, with that Lingering's Attributes and DC.
+**Several Lingerings.** Lingerings of different subtypes run together: each deals its damage at the end of your turn, as its own instance. If you would gain a Lingering of a subtype you already have a Lingering of (or one with no subtype while you have one with no subtype), keep only the one with the higher average: the other ends. A Shake Off ends one Lingering, chosen by the creature that uses it, with that Lingering's Attributes and DC.
 
 ### Pressed
 
@@ -142,7 +142,7 @@ Riled always has a value, such as **Riled 1**. Your Mind and Appeal are lower by
 
 ### Slowed
 
-Slowed always has a value, such as **Slowed 2**. You decrease the AP you regain at the end of your turn by the value: if you are Slowed 2 then, you regain only 2 AP. You also reduce your maximum AP by the value while you are Slowed. You don't lose AP when you become Slowed, only the next time you regain AP. **A card's Slowed with no other duration ends once it has cost you those AP:** Slowed 1 costs exactly 1 AP, once. A Slowed that lasts while something is true (a Desperate creature's) costs its AP each time you regain AP while it lasts.
+Slowed always has a value, such as **Slowed 2**. You decrease the AP you regain at the end of your turn by the value: if you are Slowed 2 then, you regain only 2 AP. You also reduce your maximum AP by the value while you are Slowed. You don't lose AP when you become Slowed, only the next time you regain AP. **A card's Slowed with no other duration ends once you have regained AP with it:** Slowed 1 costs exactly 1 AP, once, and a lower Slowed you have at the same time ends with it. A Slowed that lasts while something is true (a Desperate creature's) costs its AP each time you regain AP while it lasts.
 
 **Slowed and Quickened** happen at different moments and don't reduce each other's value: Quickened adds AP when your turn starts, Slowed takes them when you regain AP at its end. Your maximum AP counts both: Quickened 2 and Slowed 1 make it 5.
 

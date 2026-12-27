@@ -110,7 +110,7 @@
    "body": [
     {
      "label": "Requirement",
-     "text": "The second target is adjacent to the first."
+     "text": "A second target must be adjacent to the first."
     },
     {
      "label": "Attack",
@@ -632,7 +632,7 @@
     },
     {
      "label": "Special",
-     "text": "The ogre holds one creature at a time: a new Grab lets the first go."
+     "text": "The ogre can use this with the hand that holds a creature: if the new target is Grabbed, the first is let go."
     }
    ],
    "foundry": {
@@ -1146,7 +1146,6 @@
     "power",
     "save",
     "ranged",
-    "handle",
     "spell"
    ],
    "distance": "6 sq.",
@@ -1204,7 +1203,6 @@
    "traits": [
     "power",
     "area",
-    "incanted",
     "spell"
    ],
    "distance": "6 sq.",
@@ -1376,7 +1374,6 @@
     "power",
     "save",
     "area",
-    "handle",
     "spell"
    ],
    "distance": "6 sq.",

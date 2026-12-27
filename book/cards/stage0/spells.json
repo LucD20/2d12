@@ -52,7 +52,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "another creature within 6 sq. of you and 2 squares of the target is also a target (the same roll)."
+      "text": "another creature within the spell's normal range and 2 squares of the target is also a target (the same roll)."
      }
     ]
    },

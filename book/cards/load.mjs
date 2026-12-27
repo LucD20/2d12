@@ -162,7 +162,7 @@ export function fromStructure(c) {
     return out;
   }
   // v0.0.613: an Area that changes with the cost sits on each block (Burning Ground's 1 / 2 Burst): the card's Area is the blocks' sizes
-  if (!out.area && blocks.some(bl => bl.area)) { const am = blocks.map(bl => String(bl.area ?? "").match(/^(\d+)\s+(.+)$/)); if (am.every(Boolean) && new Set(am.map(x => x[2])).size === 1) out.area = `${am.map(x => x[1]).join(" / ")} ${am[0][2]}`; }
+  if (!out.area && blocks.some(bl => bl.area)) { const am = blocks.map(bl => String(bl.area ?? "").match(/^(\d+)\s+(.+)$/) ?? String(bl.area ?? "").match(/^(Line|Cone)\s+(\d+)$/)?.map((x, i, m) => [x, m[2], m[1]][i])); if (am.every(Boolean) && new Set(am.map(x => x[2])).size === 1) out.area = `${am.map(x => x[1]).join(" / ")} ${am[0][2]}`; }
   const parsed = blocks.map(bl => readBody(bl.body));
   // v0.0.968 (Heat Haze asked for a Body Save): an Attack or Save line written inside an AP block is the card's, when the card has none above its blocks
   if (out.vs === undefined) {

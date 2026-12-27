@@ -47,11 +47,11 @@ An Action that lets you move gives a distance, written "Advance 5" or "Evade 2".
 
 **A movement you must make** ("You must Advance 2") moves you the whole distance, and each square you enter must be one you haven't entered during that movement. A card that says **freely** ("You must Advance 5 freely") lets you enter a square again. If you can't make the whole movement, the Action is disrupted (see [[Linked Actions]]).
 
-**No movement ends in another creature's square:** an Advance, an Evade, a Forced Movement or a Reposition.
+**No movement ends in another creature's square:** an Advance, an Evade, a Forced Movement or a Reposition. A movement that is stopped there goes back to the last square of its path where it could have ended.
 
-**Creatures in your way.** Your own movement (an Advance, an Evade, a Charge, a Crawl) **can't enter or pass through an unwilling creature's space**: an enemy holds their ground. A [[Bloodied]] creature's space is the exception: anyone can pass through it as [[Difficult Terrain]], never ending there. **An ally's space** (any willing creature's) is [[Difficult Terrain]]: you can pass through it, never end in it, and an Evade ignores it: an Evade crosses an ally's space as normal terrain (an enemy's Difficult Terrain still stops it). **An Unconscious creature** is Difficult Terrain too, whichever side they are on; a creature that is Down and still fighting holds their space like any other. **A dead creature** doesn't affect movement: you can pass through their space and end in it. Size doesn't change this. The [[Tumble]] Action is the way past an enemy, and an Action can say otherwise. Forced Movement and Reposition keep their own rules: a Prone, an Unconscious or a dead creature is never in the moved creature's way (see [[Collision]]).
+**Creatures in your way.** Your own movement (an Advance, an Evade, a Charge, a Crawl) **can't enter or pass through an unwilling creature's space**: an enemy holds their ground. A [[Bloodied]] creature's space is the exception: anyone can pass through it as [[Difficult Terrain]], never ending there. **An ally's space** (any willing creature's) is [[Difficult Terrain]]: you can pass through it, never end in it, and an Evade ignores it: an Evade crosses an ally's space as normal terrain (a Bloodied or an Unconscious enemy's space still stops it). **An Unconscious creature** is Difficult Terrain too, whichever side they are on; a creature that is Down and still fighting holds their space like any other. **A dead creature** doesn't affect movement: you can pass through their space and end in it. Size doesn't change this. The [[Tumble]] Action is the way past an enemy, and an Action can say otherwise. Forced Movement and Reposition keep their own rules: a Prone, an Unconscious or a dead creature is never in the moved creature's way (see [[Collision]]).
 
-**Changes to your Speed.** A Speed that depends on where you are (while you aren't Engaged, while you're in a Zone) is read when your movement starts, and stays for that whole movement. Add every increase to your Speed first. **Halving and a reduction don't stack:** work out your Speed with its reductions, and your Speed halved, and use **whichever is lower**. Halving rounds down, and several effects that halve your Speed halve it once. With Speed 6, a −2 to your Speed and Hindered: 6 − 2 is 4, 6 halved is 3, so your Speed is 3. With Speed 4, Strained and Hindered: 4 − 1 is 3, 4 halved is 2, so your Speed is 2. [[Hindered]] with a value (Hindered 2) is a reduction, not a halving.
+**Changes to your Speed.** A Speed that depends on where you are (while you aren't Engaged, while you're in an area) is read when your movement starts, and stays for that whole movement. Add every increase to your Speed first. **Halving and a reduction don't stack:** work out your Speed with its reductions, and your Speed halved, and use **whichever is lower**. Halving rounds down, and several effects that halve your Speed halve it once. With Speed 6, a −2 to your Speed and Hindered: 6 − 2 is 4, 6 halved is 3, so your Speed is 3. With Speed 4, Strained and Hindered: 4 − 1 is 3, 4 halved is 2, so your Speed is 2. [[Hindered]] with a value (Hindered 2) is a reduction, not a halving.
 
 - **"Your Speed becomes 8"** sets it, up or down: 8 takes the place of your Speed and its increases. Reductions, halving and limits still apply to it.
 - **"Your Speed can't be higher than 3"** is a limit: it counts last, and never raises your Speed.
@@ -59,7 +59,7 @@ An Action that lets you move gives a distance, written "Advance 5" or "Evade 2".
 
 ### Advance
 
-Advance is the normal movement, and the Action every creature uses to move. **You only move with an Action that moves you**: Advance, Evade, or another Action that says so (someone else moving you, with Forced Movement or Reposition, is not you moving). An Advance can trigger Reactions.
+Advance is the normal movement, and the Action every creature uses to move. **You only move with an Action that moves you**: Advance, Evade, or another Action that says so (someone else moving you, with Forced Movement or Reposition, is not you moving). An Advance can trigger Reactions, also when another Action gives it to you: for a Reaction, it counts as a Move Action.
 
 **An Advance is one piece.** You move once, up to the distance, and stop: the movement you don't use is lost. You can't move part of an Advance, use another Action, then move the rest later. For instance, with Speed 5 you can't Advance 2, make a Basic Attack and then Advance the other 3: that is two Advance Actions.
 
@@ -141,7 +141,7 @@ Rules ask three different questions about movement, and the answers are not the 
 
 You can't cut solid corners when you move. Moving diagonally takes you through the corner point where four squares meet. If a wall or anything solid occupies that point, the corner is solid and you can't move diagonally past it: you must go around. A wall that ends exactly at the corner counts, and so does a pillar that stands on the corner or an object that fills a square beside your path, because each of them reaches the point. A small object in the middle of a square doesn't reach the corner, so it doesn't block the diagonal. This applies to every movement of yours (Advance, Evade, Charge) and to Forced Movement and Reposition. A creature that occupies several squares follows the rule with each square they occupy.
 
-Creatures aren't solid corners, but **two unwilling creatures corner to corner block the diagonal between them**, as their spaces would (Tumble passes it: [[Tumble]]). Between an ally and an enemy, or between two allies, the diagonal is free: you don't enter either space. If a Forced Movement would move a creature diagonally between two creatures, it doesn't pass through them: it stops in the last legal square and [[Collision]] applies as normal. A Reposition can't pass between two creatures either: it stops in the last legal square, without Collision damage.
+Creatures aren't solid corners, but **two unwilling creatures corner to corner block the diagonal between them**, unless you could pass through one of their spaces (a [[Bloodied]] creature's). [[Tumble]] passes it. Between an ally and an enemy, or between two allies, the diagonal is free: you don't enter either space. If a Forced Movement would move a creature diagonally between two creatures, it doesn't pass through them: it stops in the last legal square and [[Collision]] applies as normal. A Reposition can't pass between two creatures either: it stops in the last legal square, without Collision damage.
 
 @@DIAGRAM:corners@@
 
@@ -153,7 +153,7 @@ When an Action, effect or rule moves a creature (yourself included) in a straigh
 
 @@DIAGRAM:straight-large@@
 
-**Toward a creature.** When a rule moves you in a straight line **toward a creature**, the line goes to the center of that creature's space. You can stop in any square on the line, and you can't enter the creature's space: the movement brings you closer to it, never around it.
+**Toward a creature.** When a rule moves you in a straight line **toward a creature**, the line goes to the center of that creature's space. It is drawn once, when the movement starts, even if the creature then moves. You can stop in any square on the line, and you can't enter the creature's space: the movement brings you closer to it, never around it.
 
 In the figures, Y is you. Blue squares are the squares the token passes, the green square is where it ends, and red squares are not legal. The line is what counts: the path of the token on the grid does not have to be exactly straight, because a token moves from square to square.
 
@@ -169,6 +169,7 @@ Forced Movement is movement you impose on another creature, choosing where it go
 - It doesn't use the creature's Speed, and each square counts as 1, even when it is diagonal.
 - It moves the creature along what they stand on, never up or down (see [[Forced Movement and Height]]).
 - Its value is reduced by the creature's [[Steadiness]].
+- When one Action gives the same creature the same Forced Movement more than once, only the highest value applies.
 - The **origin** of Forced Movement is the creature using the Action, unless the effect names another creature or a point as its origin ("Pushed 1, away from the target", "Pushed 2 from the Burst's center"): the direction is then taken from there, and the creature using the Action still chooses the destinations.
 - **A creature as the origin is measured from their square nearest the creature they move.** For Pushed and Pulled, the distances and the cone are taken from that square, not from the center of a larger creature's space: a Large creature pushes straight away from the side they touch. When several of their squares are equally near, use the one whose center is nearest the moved creature's center.
 - **A larger creature being moved is measured from their squares nearest the origin.** For Pushed and Pulled, each of their squares nearest the origin gives its own straight line and cone, and the creature can move within any of them; "farther" and "closer" are the distance from the origin to the creature's nearest square. A Large creature pushed from their side can go straight away or diagonally to either side, as a Medium one can.
@@ -191,7 +192,7 @@ Forced Movement is movement you impose on another creature, choosing where it go
 
 ### Pushed
 
-Being **Pushed** is a Forced Movement. Pushed has a value: up to that many squares you are moved. The [[Rules Language|origin]] chooses the destination. Each square you are pushed into must be farther from the origin than the previous one (measured in a straight line between the centers of the squares), and the path must stay within a cone spreading from the origin through you.
+Being **Pushed** is a Forced Movement. Pushed has a value: up to that many squares you are moved. The [[Rules Language|origin]] chooses the destination, and you move toward it in a [[Straight Line|straight line]]. Each square you are pushed into must be farther from the origin than the previous one (measured in a straight line between the centers of the squares), and the path must stay within a cone spreading from the origin through you.
 
 That cone is every step going in a direction within 45° of the straight line from the origin to you. Each square counts as 1 toward the value, even when it is diagonal. The 45° edge counts for Pushed. It doesn't for Pulled, whose cone is narrower.
 
@@ -204,7 +205,7 @@ If something blocks the way to the destination the origin chose, Collision appli
 
 ### Pulled
 
-Being **Pulled** is a Forced Movement, the opposite of Pushed. Pulled has a value: up to that many squares you are moved. The origin chooses the destination. Each square you are pulled into must be closer to the origin than the previous one (measured in a straight line between the centers of the squares), and the path must stay inside a cone that has its apex on you and points toward the origin.
+Being **Pulled** is a Forced Movement, the opposite of Pushed. Pulled has a value: up to that many squares you are moved. The origin chooses the destination, and you move toward it in a [[Straight Line|straight line]]. Each square you are pulled into must be closer to the origin than the previous one (measured in a straight line between the centers of the squares), and the path must stay inside a cone that has its apex on you and points toward the origin.
 
 That cone is measured from the square the creature starts in: every square of the path must lie less than 45° off the straight line from that square to the origin (the 45° edge is not part of it). Each square counts as 1 toward the value, even when it is diagonal. A creature that is next to the origin can't be pulled any closer, so they stop there.
 
@@ -236,6 +237,8 @@ A creature that stops short takes Lethal Blunt Vigor damage for its **unused squ
 
 - **An object** (a wall, a closed door, etc.): **2 damage** for each unused square.
 - **Another creature, or the origin:** **1 damage** for each unused square, to each of the two creatures.
+
+A creature stopped by several things at once collides with only one of them: the origin chooses.
 
 The origin decides how far to aim. If they choose a destination the creature can reach, there is no Collision and no damage: moving a creature less than the value never hurts them.
 
@@ -279,7 +282,7 @@ All four need [[Line of Effect]] to the creature when they begin, like anything 
 
 ### Swapping Places
 
-When a rule makes two creatures **swap squares**, each enters the square the other left, at the same moment. Each of them is moved by a [[Reposition]]: it is not a Move Action, it triggers no Reactions, and both have left their square (see [[Moving and Leaving Your Square]]).
+When a rule makes two creatures **swap squares**, each enters the square the other left, at the same moment. Each of them is moved by a [[Reposition]]: it is not a Move Action, it triggers no Reactions, and both have left their square (see [[Moving and Leaving Your Square]]). A willing creature can be swapped into [[Hazardous Terrain]], which affects them as if they had entered it; an unwilling one can't.
 
 Only two creatures of the same Size can swap squares. Steadiness doesn't stop a swap with a willing creature: they choose not to apply it.
 
@@ -303,7 +306,7 @@ A movement that **ignores Difficult Terrain**, such as a [[Crawl]], counts each 
 
 The effect declares its pattern(s) after a colon, such as **[HT: Entering]** or **[HT: Entering, Turn]**: "The area lasts 2 rounds [HT: Entering, Turn]." The three patterns are:
 
-- **Entering:** "When a creature enters this area." A creature in the area when it appears is treated as entering it. A creature that stays in the area isn't entering it again, at any turn's end: staying is the Turn pattern.
+- **Entering:** "When a creature enters this area." Here a creature enters the area however they come to be in it: by their own movement, by a Forced Movement, or when the area appears on them or moves onto them (an [[Aura]]). A creature that stays in the area isn't entering it again, at any turn's end: staying is the Turn pattern.
 - **Turn:** "When a creature ends their turn in this area."
 - **Movement:** "When a creature moves within this area." A movement (an Advance, an Evade or a Forced Movement) that crosses any square of the area.
 
@@ -385,11 +388,11 @@ When you use a [Ranged] Action against a creature that is Engaged with a creatur
 
 ## Flanking
 
-A creature **threatens** every enemy they have [[Line of Effect]] to within the **normal range** of a Melee weapon, for as long as they qualify to use that weapon's Basic Attack. The 3-Strike limit doesn't remove the threat: it prevents using the Action, not qualifying for it. Some conditions, such as Unconscious, cause a creature to threaten no one, and a weapon with the [[Non-threatening]] property doesn't threaten, unless a feature says otherwise. The far range of a Melee weapon doesn't count, and a Melee weapon with the Long property doesn't threaten adjacent enemies.
+A creature **threatens** every enemy they have [[Line of Effect]] to within the **normal range** of a Melee weapon, for as long as they wield it. What only stops them from using its Basic Attack for now (no AP, the 3-Strike limit, [[Staggered]]) doesn't remove the threat. Some conditions, such as Unconscious, cause a creature to threaten no one, and a weapon with the [[Non-threatening]] property doesn't threaten, unless a feature says otherwise. The far range of a Melee weapon doesn't count, and a Melee weapon with the Long property doesn't threaten adjacent enemies.
 
 Like [[Engaged]], threatening does not depend on what you perceive, but it uses range and not adjacency: a creature with a Range 2 weapon threatens an enemy 2 squares away, which is not Engaged with them.
 
-Two creatures **flank** an enemy when both threaten the enemy and they stand on **opposite sides** of the enemy: the second is within 45° of the straight line from the first through the center of the enemy's space (measured between the centers of squares; the 45° edge counts, and any square of a larger creature's space can be used). Next to a one-square enemy, these are the three squares across from you. A creature that flanks an enemy gains **1 Boon (Field)** on their [Melee] Actions against that enemy; more flankers add nothing. But if an **ally of that enemy threatens the flanker**, the flanker gains no Boon (they have to watch their own back). The Boon counts toward the limit of 2 Field Boons (see [[Named Boons and Banes]]), so it leaves room for another, such as a [[Prone]] target's.
+Two creatures **flank** an enemy when both threaten the enemy and they stand on **opposite sides** of the enemy: the second is within 45° of the straight line from the first through the center of the enemy's space (the angle is at the enemy's center, from the center of each flanker's square; the 45° edge counts, and a larger flanker can use any square of their space). Next to a one-square enemy, these are the three squares across from you. A creature that flanks an enemy gains **1 Boon (Field)** on their [Melee] Actions against that enemy; more flankers add nothing. But if an **ally of that enemy threatens the flanker**, the flanker gains no Boon (they have to watch their own back). The Boon counts toward the limit of 2 Field Boons (see [[Named Boons and Banes]]), so it leaves room for another, such as a [[Prone]] target's.
 
 Blue tokens are allies and red-brown tokens are enemies. A badge is the Boon that creature gets on [Melee] Actions against the creature in the middle (G, John in the fifth picture) or against D in the last one.
 
@@ -436,9 +439,9 @@ A line that only touches the end of a wall isn't blocked.
 | 3 | High | **Doomed** (and no Field Banes from the Cover) |
 | 4 | Total | No Line of Effect: you can't target them |
 
-- **Creatures in the way.** If another creature is on the line from the center of your square to the center of the target's space, the target has **Low cover** (1 Bane (Field)). The line must pass **through** the creature's space: a line that only touches it, at a corner or along an edge, doesn't count. **A Prone or dead creature gives no cover**: they lie too low to be in the way. Against an area, the creatures inside it never give cover ([[Cover against an area]]). Creatures never count as blocked corners, and cover doesn't add up: you take the highest cover that applies.
+- **Creatures in the way.** If another creature is on the line from the center of your square to the center of the target's square, the target has **Low cover** (1 Bane (Field)); for a larger target, check each square they occupy, as for [[Line of Effect]]. The line must pass **through** the creature's space: a line that only touches it, at a corner or along an edge, doesn't count. **A Prone or dead creature gives no cover**: they lie too low to be in the way. Against an area, the creatures inside it never give cover ([[Cover against an area]]). Creatures never count as blocked corners, and cover doesn't add up: you take the highest cover that applies.
 - **Low objects and height.** The same rule works from the side: draw the lines from the center of your space to the four corners of the target's space (their feet and their head). A low object (a crate, a low wall, a ledge) blocks only the lines that pass under its top: a crate half a creature's height blocks a standing target's two lower corners (Medium cover), none against a target standing on it, and all four against a Prone creature behind it.
-- **Cover and the rest.** Cover Banes apply to [Strike] and [Area] Actions, melee and ranged alike (Line of Effect still applies to every Action). Against a [Save] Action, Cover helps the target's Save instead, and only if the Action has an area or is [Ranged] (see [[Save Actions]]). Its Field Banes count with your other Field Banes. High cover gives no Field Banes, only Doomed; your other Field Banes still apply (Prone, Obscured). A target that is Hidden and behind High cover is still only Doomed once.
+- **Cover and the rest.** Cover, High cover's Doomed included, applies to [Strike] and [Area] Actions, melee and ranged alike (Line of Effect still applies to every Action). Against a [Save] Action, Cover helps the target's Save instead, and only if the Action has an area or is [Ranged] (see [[Save Actions]]). Its Field Banes count with your other Field Banes. High cover gives no Field Banes, only Doomed; your other Field Banes still apply (Prone, Obscured). A target that is Hidden and behind High cover is still only Doomed once.
 
 @@DIAGRAM:cover@@
 
@@ -472,7 +475,7 @@ An Aura is an area that **follows its origin**. It extends a number of squares f
 
 ### Burst
 
-A **Burst**, written with a value like **2 Burst**, is centered on a **corner**, the point where four squares meet, never on the center of a square or on a creature. It affects every square whose center is within that many squares of the corner, measured in a straight line: a 1 Burst covers the 4 squares around the corner, and a 2 Burst covers 12 (a 4 × 4 block without its corners). Otherwise it works like an Emanation: it affects every creature in its area unless the Action says otherwise, and its Point of Origin is the corner, placed within the Action's Distance.
+A **Burst**, written with a value like **2 Burst**, is centered on a **corner**, the point where four squares meet, never on the center of a square or on a creature. It affects every square whose center is within that many squares of the corner, measured in a straight line: a 1 Burst covers the 4 squares around the corner, and a 2 Burst covers 12 (a 4 × 4 block without its corners). Otherwise it works like an Emanation: it affects every creature in its area unless the Action says otherwise, and its Point of Origin is the corner, placed within the Action's Distance. A corner is within the Distance when at least one of the squares that touch it is.
 
 @@DIAGRAM:burst@@
 
@@ -596,7 +599,7 @@ So two creatures that are each Obscured to the other each take 1 Bane (Field) an
 
 Every creature has **Sight** and **Hearing**:
 
-- **Sight:** You perceive creatures in Bright light as Clear and creatures in Dim light as Obscured. You can't see creatures in Darkness, or creatures you have no [[Line of Effect]] to.
+- **Sight:** You perceive creatures in Bright light as Clear and creatures in Dim light as Obscured. You can't see creatures in Darkness, creatures that [[Obscuring Terrain]] makes Hidden to your Sight, or creatures you have no [[Line of Effect]] to.
 - **Hearing:** You perceive creatures that make noise within **10 squares** as Hidden, around corners and through walls, unless a **thick wall** is between you. Creatures in combat make noise, even when they don't move. A creature can [[Hide]] to stop making noise.
 
 A **thick wall** is a wall at least **1 square** thick. A thick wall usually blocks Hearing and Tremorsense; the GM can rule otherwise for a wall that carries sound (a hollow wooden wall, a pipe through stone).
@@ -621,7 +624,7 @@ The [[Hide]] Action makes you **Hidden** or **Unsensed** to some creatures **fro
 
 **Hide ends** against a creature when any of these happens:
 
-1. **They gain Sight of you:** if you have no High Cover against them, Hide ends against them. If you were Unsensed to them and you have High Cover against them, you are Hidden to them instead.
+1. **They gain Sight of you:** if you have no High Cover against them, Hide ends against them ([[Lean|Leaning]] doesn't lower your Cover for this). If you were Unsensed to them and you have High Cover against them, you are Hidden to them instead.
 2. **They find you:** their [[Seek]], or an ally's [[Point Out]], improves how they perceive you.
 3. **You use an Action that isn't [Subtle]:** once that Action is resolved, Hide ends against every creature, and each perceives you with their own senses again. Attacking from Darkness leaves you Hidden by Hearing to the creature you attacked, not Clear: their senses still decide how they perceive you.
 
@@ -630,7 +633,7 @@ The [[Hide]] Action makes you **Hidden** or **Unsensed** to some creatures **fro
 
 ### Sight Senses
 
-Sight Senses change how light works for your Sight. They also remove the Difficult Terrain of Darkness.
+Sight Senses change how light works for your Sight.
 
 - **Dim-light Sight:** For your Sight, Dim light counts as Bright.
 - **Dark Sight:** For your Sight, Dim light and Darkness count as Bright.

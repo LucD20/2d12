@@ -60,7 +60,7 @@ export const PARTY1_CARDS = [
     cost: "Passive",
     flavor: "You step into the opening your maneuver just made and drive the blade home.",
     body: [
-      { label: "Passive", text: "Once per turn, after you get a Tier 2 or 3 on **Feint**, **Grab**, **Shove**, **Trip**, or a **Weapon Technique**, your next [Weapon, Strike] Action this turn against that same target gains **1 Boon** and deals **+1d4!** damage on Tier 2 or 3 (same pool and subtype as the weapon; on a multi-target Action, only to that target). If your next [Weapon, Strike] Action doesn't target that creature, Follow-Through is lost. Basic Attacks that a Weapon Technique gives you don't count." }
+      { label: "Passive", text: "Once per turn, after you get a Tier 2 or 3 on **Feint**, **Grab**, **Shove**, **Trip**, or a **Weapon Technique**, your next [Weapon, Strike] Action this turn against that same target gains **1 Boon** and deals **+1d4!** damage on Tier 2 or 3 (same pool and subtype as the weapon; on a multi-target Action, only to that target). If your next [Weapon, Strike] Action doesn't target that creature, Follow-Through is lost. Basic Attacks that a Weapon Technique gives you don't trigger Follow-Through." }
     ],
     // v0.0.971 (Lucas: "yes"): the roll gives the Effect by itself, on the user and against the target; the line on each card says so. Hammer
     // Then Beak and Shield Wall don't roll, and Hammer Then Beak's two Basic Attacks don't count (Lucas: "No, never")
@@ -160,9 +160,9 @@ export const PARTY1_CARDS = [
     target: "The triggering enemy",
     body: [
       { label: "Interrupt", text: "An enemy within your Reach would leave a square during a [Move] Action, or would use the Stand Action." },
-      { label: "Effect", text: "Make a Basic Attack against the target." }
+      { label: "Effect", text: "Make a [Melee] Basic Attack against the target." }
     ],
-    foundry: { img: "icons/svg/sword.svg", folder: "Weaponmaster (Playtest)", trigger: { moment: "movement", when: ["user:enemy"], also: [{ moment: "actionUse", when: ["user:enemy", "action:name:stand"] }] }, reactsTo: "user", version: { sub: [["Make a Basic Attack", "Make a @Use[Basic Attack|ap:0|label:Basic Attack]"]] }, automation: "gold", automationNote: "v0.0.868 (E14): offered by itself in the Reactions message when an enemy within your weapon's Reach (its Distance, Weapon) would leave a square with their own Move Action, or would use Stand; Use: the Basic Attack against them (its button on the card, no AP)." }
+    foundry: { img: "icons/svg/sword.svg", folder: "Weaponmaster (Playtest)", trigger: { moment: "movement", when: ["user:enemy"], also: [{ moment: "actionUse", when: ["user:enemy", "action:name:stand"] }] }, reactsTo: "user", version: { sub: [["Make a [Melee] Basic Attack", "Make a [Melee] @Use[Basic Attack|ap:0|label:Basic Attack]"]] }, automation: "gold", automationNote: "v0.0.868 (E14): offered by itself in the Reactions message when an enemy within your weapon's Reach (its Distance, Weapon) would leave a square with their own Move Action, or would use Stand; Use: the Basic Attack against them (its button on the card, no AP)." }
   },
   {
     name: "Vicious Swing",
@@ -238,11 +238,11 @@ export const PARTY1_CARDS = [
     distance: "6 sq.",
     target: "One enemy suffering from a condition or ongoing effect from one of your [Witch] Actions",
     body: [
-      { label: "Effect", text: "Extend everything that [Witch] Action applied to the target by **1 round**. Each application can be extended only once. If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal)." }
+      { label: "Effect", text: "Extend every effect that [Witch] Action gave the target for a number of rounds by **1 round**. Each application can be extended only once. If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal)." }
     ],
     // v0.0.867 (E8): the button extends a condition or effect one of the Witch's [Witch] Actions gave the target (extend.mjs); the extension ends when she loses Line of Effect
     foundry: { img: "icons/svg/daze.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "on use it extends by 1 round every condition and effect that one of your [Witch] Actions gave the target and that lasts a number of rounds (it asks which Action when there are several); if you lose Line of Effect to them, the extra round comes off again; what it has extended once it doesn't extend again (v0.0.940). The card keeps the button to press again.",
-      version: { sub: [["Extend everything that", "@Extend[witch|rounds:1|loe:yes|once:yes|onuse]{Extend} everything that"]] } }
+      version: { sub: [["Extend every effect that", "@Extend[witch|rounds:1|loe:yes|once:yes|onuse]{Extend} every effect that"]] } }
   },
   {
     name: "Feed on Misery",
@@ -276,11 +276,11 @@ export const PARTY1_CARDS = [
       { label: "Tier 2", text: "[R] 1d6! Ps." },
       { label: "Tier 3", text: "[R] 2d6! Ps." },
       { label: "Critical", text: "Riled 1 (EoT)." },
-      { label: "Strained", text: "On Tier 3, the target's Cover against your allies' Actions is reduced by 1 level (EoT)." }
+      { label: "Strained", text: "On Tier 3, the target's Low, Medium or High Cover against your allies' Actions is reduced by 1 level (EoT)." }
     ],
     overcast: { school: ["carry"], stretches: [{ surge: 1, text: "Also ignores Medium Cover." }] },
     foundry: { img: "icons/svg/lightning.svg", folder: "Spells", rules: [{ ruleType: "rolls", whoseRolls: "theirs", ignores: { lowCover: true }, when: ["action:name:mind-needle"] }], automation: "gold", automationNote: "the attack (Low Cover ignored), the damage by Tier, its Critical's Riled 1 (EoT); Strained, on Tier 3, Mind Needle (Exposed) on the target: their Cover 1 level lower against your allies' Actions (EoT; v0.0.863). Its Overcast (not usable at rank 1).",
-      stateLines: { strained: "On Tier 3, the target's Cover against your allies' Actions is @Effect[{{fx:Mind Needle (Exposed)}}|who:targets|on:3]{reduced by 1 level} (EoT)." } }
+      stateLines: { strained: "On Tier 3, the target's Low, Medium or High Cover against your allies' Actions is @Effect[{{fx:Mind Needle (Exposed)}}|who:targets|on:3]{reduced by 1 level} (EoT)." } }
 
   },
   {
@@ -297,7 +297,7 @@ export const PARTY1_CARDS = [
     target: "One enemy",
     body: [
       { label: "Save", text: "Instinct" },
-      { label: "Tier 1", text: "The first [Move] Action the target uses on their turn costs 1 extra AP, or they fall Prone after their first square and the Action ends (2 rounds)." },
+      { label: "Tier 1", text: "The first [Move] Action the target uses on their turn costs 1 extra AP, or they fall Prone after their first square and the Action ends, as the target chooses (2 rounds)." },
       { label: "Tier 2", text: "As Tier 1, but 1 round." },
       { label: "Tier 3", text: "The target's next [Move] Action costs 1 extra square to start (EoT)." }
     ],
@@ -323,7 +323,7 @@ export const PARTY1_CARDS = [
       { label: "Tier 1", text: "While you hold this spell, the target's Speed can't exceed yours, and whenever you become Prone or Hindered, the target gains the same condition, for as long as yours lasts (2 rounds)." },
       { label: "Tier 2", text: "While you hold this spell, the target's Speed can't exceed yours (2 rounds)." },
       { label: "Tier 3", text: "No effect." },
-      { label: "Special", text: "While the target's Speed (before this spell limits it) is higher than yours, you have +1 Speed (Support)." }
+      { label: "Special", text: "While you hold this spell and the target's Speed (before this spell limits it) is higher than yours (without this bonus), you have +1 Speed (Support)." }
     ],
     overcast: { school: ["carry"], stretches: [{ surge: 1, text: "Whenever the target uses a [Move] Action while held, you may Evade 1 (once per round)." }] },
     foundry: { img: "icons/svg/wing.svg", folder: "Spells", version: { sub: [["@Condition[hindered]", "Hindered"]], fx: { t1: ["{{fx:Borrowed Pace (Bound)}}", "{{fx:Borrowed Pace (Pace)}}"], t2: ["{{fx:Borrowed Pace}}", "{{fx:Borrowed Pace (Pace)}}"] } }, automation: "silver", automationNote: "the Appeal Save; the target's Speed can't exceed yours, and on Tier 1 they gain your Prone or Hindered with its duration; you have +1 Speed (Support) while they are faster than you; 2 rounds, ending when you go Down or become Bloodied or Strained. Casting another [Woven] spell ends it (v0.0.937), and so does End it in the HUD's Situational tab (v0.0.974). By hand: the Overcast's Evade." }
@@ -361,7 +361,7 @@ export const PARTY1_CARDS = [
     traits: ["focus"],
     target: "You",
     body: [
-      { label: "Effect", text: "Your next [Spell] Action this turn has **double** its Distance (with range bands, only the first band doubles)." }
+      { label: "Effect", text: "Your next [Spell] Action this turn has **double** the Distance its card writes (with range bands, only the first band doubles); [[Overcast|Carry]] adds to that." }
     ],
     // v0.0.875 (E7, Lucas: "Build with the warning"): the Reach Spell Effect on the user; changesAction distance lengthens the next Spell's Distance
     foundry: { img: "icons/svg/target.svg", folder: "Witch (Playtest)", version: { fx: { all: ["{{fx:Reach Spell}}"] } }, automation: "gold", automationNote: "the Reach Spell Effect on you until your next [Spell] Action this turn is rolled (v0.0.881: it ends then): its Distance in squares doubles (with range bands, the first band), an Area placed within N squares too, the HUD shows the doubled Distance, and the spell's card says Reach Spell changed it; a target beyond the Distance is warned, never blocked." }
@@ -505,7 +505,7 @@ export const PARTY1_CARDS = [
     target: "All creatures in the Area (allies included)",
     body: [{ label: "Requirement", text: "Your Fire Gate is active." }],
     blocks: [
-      { heading: "0 AP", body: [{ label: "Effect", text: "Toggle while your **Fire Gate** is active: smoke and shimmering heat rise off you, so you give **Medium Cover** (instead of Low Cover) to creatures behind you. It doesn't spend the Encounter use." }], foundry: { noArea: true, noFrequency: true, fx: { all: ["{{fx:Heat Haze (Smoke)}}"] } } },
+      { heading: "0 AP", body: [{ label: "Effect", text: "Toggle while your **Fire Gate** is active, with no Area and no Save: smoke and shimmering heat rise off you, so you give **Medium Cover** (instead of Low Cover) to creatures behind you. It doesn't spend the Encounter use." }], foundry: { noArea: true, noFrequency: true, fx: { all: ["{{fx:Heat Haze (Smoke)}}"] } } },
       {
         heading: "1 AP",
         body: [
@@ -539,7 +539,7 @@ export const PARTY1_CARDS = [
     blocks: [
       {
         heading: "2 AP",
-        area: "4 Line",
+        area: "Line 4",
         body: [
           { label: "Tier 1", text: "[V] 2 + 1d6! Bl; Prone." },
           { label: "Tier 2", text: "[V] 2 + 1d4! Bl." },
@@ -550,12 +550,12 @@ export const PARTY1_CARDS = [
       },
       {
         heading: "3 AP",
-        area: "6 Line",
+        area: "Line 6",
         body: [
           { label: "Tier 1", text: "[V] 2 + 1d6! Bl; Prone." },
           { label: "Tier 2", text: "[V] 2 + 1d4! Bl." },
           { label: "Tier 3", text: "[V] 1d4! Bl." },
-          { label: "Effect", text: "The Line becomes Difficult Terrain (2 rounds), plus raise a **Stone Slab** in one empty square of the Line (it ends with the Line; blocks movement & LoE, gives Cover like a wall; its Defenses are your Power DC; breaks if one Action deals 5+ damage)." }
+          { label: "Effect", text: "The Line becomes Difficult Terrain (2 rounds), plus raise a **Stone Slab** in one empty square of the Line (it ends with the Line; blocks movement and Line of Effect, gives Cover like a wall; its Defenses are your Power DC; breaks if one Action deals 5+ damage)." }
         ],
         // v0.0.878 (E5): the Stone Slab button (in:area: a square of this Line; it goes with the Line; its Defense is the Power DC)
         foundry: { fx: { all: ["{{fx:Fault Line}}"] }, sub: [["Stone Slab", "@Place[{{npc:Stone Slab}}|in:area|defense:action]{Stone Slab}"]] }
@@ -583,7 +583,7 @@ export const PARTY1_CARDS = [
       { label: "Tier 3", text: "No effect." },
       { label: "Effect", text: "The square the target occupies becomes Difficult Terrain (2 rounds)." }
     ],
-    overcast: { school: ["carry"], stretches: [{ surge: 1, text: "Also affects one adjacent enemy." }] },
+    overcast: { school: ["carry"], stretches: [{ surge: 1, text: "Also affects one enemy adjacent to the target." }] },
     foundry: { img: "icons/svg/net.svg", folder: "Spells", version: { sub: [["Hindered and Steadiness −2 (2 rounds)", "@Condition[hindered|rounds:2]{Hindered} and @Effect[{{fx:Stonebind Grit}}|who:targets|value:2|rounds:2]{Steadiness −2} (2 rounds)"], ["Hindered and Steadiness −1 (1 round)", "@Condition[hindered|rounds:1]{Hindered} and @Effect[{{fx:Stonebind Grit}}|who:targets|value:1|rounds:1]{Steadiness −1} (1 round)"], ["The square the target occupies becomes Difficult Terrain (2 rounds).", "The square the target occupies becomes @Template[emanation|distance:0|at:target|one:yes|difficult:yes|rounds:2|quick:yes]{Difficult Terrain} (2 rounds)."]] }, automation: "gold", automationNote: "the Body Save, then Hindered and Steadiness −2 (2 rounds) on a Tier 1, Hindered and Steadiness −1 (1 round) on a Tier 2; v0.0.864: the button on its Effect makes the target's square Difficult Terrain (2 rounds). Its Overcast (not usable at rank 1)." }
   },
   {
@@ -599,7 +599,7 @@ export const PARTY1_CARDS = [
     distance: "6 sq.",
     area: "2 Burst",
     body: [
-      { label: "Effect", text: "For 1 round, the Area is **[OT: Obscured]**, and whenever a creature inside it uses an Action that doesn't move them, they take **[V] 2 Fi** after the Action resolves." }
+      { label: "Effect", text: "For 1 round, the Area is **[OT: Obscured]**, and whenever a creature inside it uses an Action that doesn't move them, they take **[V] 2 Fi** after the Action resolves (once, its Linked Actions included)." }
     ],
     overcast: { school: ["carry", "echo"] },
     foundry: { img: "icons/svg/fog.svg", folder: "Spells", areaCfg: { targets: "all", keep: true, rounds: 1 }, version: { fx: { all: ["{{fx:Heat Shimmer}}"] } }, automation: "gold", automationNote: "the 2 Burst Zone (1 round): [OT: Obscured] for everyone; a creature inside it has Shimmering Heat, and after they use an Action that doesn't move them, a [V] 2 Fi damage card targets it. By hand: its Overcast (not at rank 1)." }

@@ -66,6 +66,7 @@
    "category": "Sorcerer Feature",
    "level": 1,
    "flavor": "You draw a slow breath and the heat in your blood rushes to your hands.",
+   "target": "You",
    "frequency": "Turn",
    "cost": "1 AP",
    "traits": [

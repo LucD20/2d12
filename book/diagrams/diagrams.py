@@ -595,7 +595,7 @@ def corners_diagram():
     # d. a small object in the middle of a square: it doesn't reach the corner
     g = base('small', 'A small object in the middle of a square: allowed'); g.over.append(f'<circle cx="{1.5 * S}" cy="{1.5 * S}" r="{S * 0.2}" class="gobj"/>'); g.line((.5, 1.5), (1.5, .5), 'glok'); g.mark(1, 1, 'ok'); out.append(g)
     # e. two creatures
-    g = base('crea', 'Two creatures at the corner: allowed, but it is Difficult Terrain'); g.token(0, 0, 'A', 'enemy'); g.token(1, 1, 'B', 'enemy'); g.cell(0, 1, 'gdt'); g.text(0, 1, 2, 'gnum gbig', dy=5); g.line((.5, 1.5), (1.5, .5), 'glok'); g.mark(1, 1, 'ok'); out.append(g)
+    g = base('crea', 'Two enemies corner to corner: blocked'); g.token(0, 0, 'A', 'enemy'); g.token(1, 1, 'B', 'enemy'); g.line((.5, 1.5), (1.5, .5), 'glno'); g.mark(1, 1, 'x'); out.append(g)
     return [g.figure() for g in out], {}
 
 # ------------------------------------------------------------------ Squeezing (a Large creature through a gap one square wide)

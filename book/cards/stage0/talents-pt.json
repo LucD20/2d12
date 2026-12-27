@@ -7,6 +7,7 @@
    "category": "Combat Talent",
    "level": 1,
    "flavor": "You plant your feet, slow your breath, and let the world narrow to the arrowhead.",
+   "target": "You",
    "frequency": "Round",
    "cost": "0 AP",
    "traits": [],

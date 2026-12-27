@@ -41,7 +41,7 @@ An Action's damage can come in several **instances**: each part with its own poo
 
 ### Lethal and Nonlethal
 
-A [Nonlethal] Action can deal Lethal damage by taking a Bane, and any other Action can deal Nonlethal damage by taking a Bane as well. A [[Save Actions|Save Action]] doesn't roll, so it switches the other way: every creature that makes their Save gains **1 Boon** on it.
+A [Nonlethal] Action can deal Lethal damage by taking a Bane, and any other Action can deal Nonlethal damage by taking a Bane as well. A [[Save Actions|Save Action]] doesn't roll, so it switches the other way: every creature that makes their Save gains **1 Boon** on it. An Action with no roll and no Save switches at no cost, when you use it. A [[Lingering]], [[Hazardous Terrain]] and a [[Collision]] can't switch.
 
 ## Going Down
 
@@ -67,6 +67,8 @@ You know which Dominant Damage a creature has if you perceive them (Hidden is en
 
 - **Vigor** is dominant: you become **Dying**.
 - **Resolve** is dominant: you become **Shattered**.
+
+You stay Dying or Shattered even if your Dominant Damage changes later.
 
 ## Wounds and the Tables
 
@@ -111,7 +113,7 @@ Only a [[Rest]] or a [[Rough Rest|rough Rest]] restores Rally Points: a Rest all
 
 ## Guard
 
-Some effects give you **Guard**, written with a value: **Guard 6**. When you take damage, your Guard takes it first (Vigor or Resolve damage alike), and only the rest reaches your Health. Damage your Guard takes isn't damage you take: it doesn't count toward your thresholds or your Health Pool, and it doesn't trigger anything that happens when you take damage. A [[Riders|rider]] on that damage still happens: a rider happens whatever damage is dealt.
+Some effects give you **Guard**, written with a value: **Guard 6**. When you take damage, your Guard takes it first (Vigor or Resolve damage alike), and only the rest reaches your Health. When a hit deals both, you choose which one your Guard, or a damage reduction, lowers first. Damage your Guard takes isn't damage you take: it doesn't count toward your thresholds or your Health Pool, and it doesn't trigger anything that happens when you take damage. A [[Riders|rider]] on that damage still happens: a rider happens whatever damage is dealt.
 
 - **The order:** [[Resistance, Weakness and Immunity|Resistance and Weakness]] first; then **halving** ("takes half"; the half taken is rounded up, see [[Rounding]]); then damage reductions; Guard takes what is left. Reductions from different effects add up, and each applies once to an Action's damage to that creature, after [[Resistance, Weakness and Immunity|Resistance]]. **Collision damage** from the same Action's Forced Movement is that Action's damage too, but a separate instance: a reduction applies to only one of the two, chosen when the Action's own damage would be dealt: reduce it now, or wait for the Collision, which may not come (the origin may not move the target). A Reaction that triggers when an Action "would damage" a creature can be used on either, the same way.
 - Guard isn't Health: it can't be healed, and Rally Points don't restore it.
@@ -193,7 +195,7 @@ Every creature knows whether a creature they perceive is Bloodied or Strained: t
 You are **Down** and still fighting. You are [[Slowed]] 1, or increase your Slowed value by 1 (to a maximum of 3), while Desperate.
 
 - If your Nonlethal damage reaches 50% of your Health Pool, you fall **Unconscious**.
-- If you take any **Lethal** damage, check your Dominant Damage and become **Dying** or **Shattered**.
+- If you take any **Lethal** damage, check your Dominant Damage and become **Dying** or **Shattered** instead of Desperate.
 
 *Example:* Health Pool 46, with 28 Lethal and 13 Nonlethal damage (5 damage away from Down). You take 5 Nonlethal damage and go Down with 18 Nonlethal, which is under 23 (50%). You choose to fight on as **Desperate**. You then take 5 more Nonlethal damage, reaching 23, and fall **Unconscious**. Your 28 Lethal damage and all conditions remain.
 
@@ -237,13 +239,13 @@ Shattered works as [[Dying]], with three changes: you roll on the Shattered Tabl
 
 ### Unconscious
 
-- You can't take Actions, you are **Prone**, and you drop everything you hold.
+- You can't take Actions, you are **Prone**, and you drop everything you hold. When you wake, you are still Prone.
 - You can't be [[Engaged]], and you threaten no one (see [[Flanking]]).
 - While Unconscious, every creature is [[Senses|Unsensed]] to you.
 - All your [[Rolls]] are **Doomed**, whatever the Attribute. The only exceptions are the Checks you roll each turn while Dying (Body) or Shattered (Mind); those are not Doomed.
 - Unless you are Down, a creature can wake you with the Interact Action.
 - **A sleeping creature is Unconscious** (keeping a quiet watch isn't sleeping). They also wake when they take damage, or at a noise the GM judges loud enough. A creature that is Down doesn't wake this way.
-- While Unconscious and not Dying nor Shattered, every hour you remove damage equal to what one of your Rally Points removes.
-- If you take damage while you are both Unconscious and Down, you roll on the Dying or Shattered Table. If you weren't Dying or Shattered yet, check your Dominant Damage first and become one of them. An NPC doesn't roll: [[NPCs Going Down]] decides again.
+- **Down and Unconscious, and neither Dying nor Shattered:** after 1 hour you remove damage equal to what one of your Rally Points removes, or more if you need it to no longer be Down, and you wake up.
+- If you take damage while you are both Unconscious and Down, you roll once on the Dying or Shattered Table, even if you already rolled in this encounter, and you stay Unconscious. If you aren't Dying or Shattered, check your Dominant Damage first and become one of them. An NPC doesn't roll: [[NPCs Going Down]] decides again.
 
 An Unconscious creature isn't a threat, so creatures normally don't attack them, even mindless ones (some very cruel creatures might). A creature that keeps fighting while Dying or Shattered is still a threat, and is attacked like anyone else.

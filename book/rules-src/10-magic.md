@@ -93,8 +93,8 @@ Every PC has **Surge**, but only spells spend it.
 With ranks above the ones a spell writes, you can cast a stronger version of it. Its **Overcast** line lists what you can buy, and each thing you buy is a **stretch**. You choose your stretches when you cast the spell, before any roll.
 
 - **Carry** (1 Surge): +2 squares to the spell's Distance, in every range band it has.
-- **Echo** (1 Surge): +1 round to its duration.
-- **Safe** (1 Surge): its damage affects only your enemies. Its other effects (terrain, conditions, movement) still affect every creature. A card can also have Safe without a cost.
+- **Echo** (1 Surge): +1 round to every duration the spell writes in rounds.
+- **Safe** (1 Surge): its damage, a [[Lingering]] included, affects only your enemies. Its other effects (terrain, other conditions, movement) still affect every creature. A card can also have Safe without a cost.
 - **A spell's own stretches** write their price: "**+2 Surge:** ...".
 
 **Each stretch needs a rank of its own above the spell's:** in its School for Carry, Echo and Safe, in its Path for the spell's own stretches. When the spell writes several Paths or Schools, a rank above in any of them will do. You can buy Carry or Echo more than once, with a rank and 1 Surge each time.
@@ -118,7 +118,7 @@ You pay after the casting and every Reaction to it are resolved, even if the spe
 [Woven] and [Sustained] spells stay only while you **hold** them.
 
 - **Woven.** You can hold one [Woven] spell at a time: casting another ends the first. It lasts as long as its card says, or until the encounter ends if it doesn't say.
-- **Sustained.** A [Sustained] spell lasts 1 round. On each of your turns after the one you cast it in, you can pay **1 AP**, once, to make it last 1 more round. You can pay at any point of the turn, or with the AP you regain at its end (see [[Action Points]]): the spell ends only if you still haven't paid then. Paying is not an Action. You can hold as many [Sustained] spells as you can pay for.
+- **Sustained.** A [Sustained] spell lasts 1 round. On each of your turns after the one you cast it in, you can pay **1 AP**, once, to make it last 1 more round. You can pay at any point of the turn, or with the AP you regain at its end (see [[Action Points]]): if you still haven't paid then, the spell ends, whatever rounds it has left. Paying is not an Action. You can hold as many [Sustained] spells as you can pay for.
 
 **Every spell you hold ends** when you become Bloodied or Strained, when you go Down, and when the encounter ends. You can also end one on your turn, for 0 AP.
 

@@ -24,7 +24,7 @@ There are twelve skills. Each names **two Attributes**, the two ways of doing it
 | **Insight** | Instinct or Appeal | read a person or a beast (Instinct); draw them out, calm an animal (Appeal) |
 | **Stealth** | Instinct or Appeal | sneak, hide, pick a pocket (Instinct); blend into a crowd, a disguise (Appeal) |
 
-**Recalling something** is a Mind Check of the skill whose field it is: a beast is Survival, a poison Medicine, a spirit Arcana, a god Religion.
+**Recalling something** is a Mind Check of the skill whose field it is, even when Mind isn't one of its two Attributes: a beast is Survival, a poison Medicine, a spirit Arcana, a god Religion.
 
 ### Knowledge
 
