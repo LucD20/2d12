@@ -6,6 +6,7 @@ import { BASIC_ACTIONS } from "./basic-data.mjs";
 // @Check[body|dc:14|adj:2|boon:1|bane:2|traits:divine]   @Damage[(1d4+1)[body,slash],1d6[mind,holy]]
 // @Save[appeal|dc:13|t1:1d6[mind,holy]|t2:"text"|t3:0]   @Template[emanation|distance:2|targets:enemies|self:no|places:yes]
 import { releaseOptions, regripPrompt } from "./hands.mjs";
+import { repositionOpts } from "./moveops.mjs";
 import { saveDcOf, chipTraits, spellMarks } from "./rollsource.mjs";
 import { rollSourceFor } from "./hooks.mjs";   // v0.0.874: the DC and Modifier of an always-Signature Action (Combat Hallmark)
 import { coverFromPoint, coverBetween } from "./cover.mjs";
@@ -1000,7 +1001,7 @@ async function handleSwap(cfg, ctx) {
   if (!me || !them || them.id === me.id) return ui.notifications.warn("Swap squares: your token and the target's must be on the map (target the ally).");
   const a = me.document, b = them.document;
   if ((a.width ?? 1) !== (b.width ?? 1) || (a.height ?? 1) !== (b.height ?? 1)) return ui.notifications.warn(`${me.name} and ${them.name} are not the same Size: they can't swap squares (Chapter 3, Swapping Places).`);
-  const move = async (d, x, y) => { if (d.isOwner) await d.update({ x, y }, { twod12Move: "forced", animate: true }); else game.socket.emit("system.twod12", { type: "pushMove", tokenUuid: d.uuid, x, y }); };
+  const move = async (d, x, y) => { if (d.isOwner) await d.update({ x, y }, repositionOpts({ animate: true })); else game.socket.emit("system.twod12", { type: "pushMove", tokenUuid: d.uuid, x, y, reposition: true }); };
   const [ax, ay, bx, by] = [a.x, a.y, b.x, b.y];
   await Promise.all([move(a, bx, by), move(b, ax, ay)]);
   wentTo(ctx, [me, them]);

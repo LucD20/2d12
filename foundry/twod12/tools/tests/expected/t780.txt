@@ -1,0 +1,21 @@
+--- one Action, three creatures on Tier 3: two with a Critical
+ok   the first and the third take the Critical row, dice and Prone
+ok   the second takes the Tier alone
+ok   its dice are rolled once
+ok   the damage window marks each one's own Critical
+--- a Minion at 1 tick
+ok   the test's Minion has 3 ticks
+ok   a Tier 2 on 3 ticks: it was not Bloodied, now it is
+ok   by Resolve damage: Strained
+ok   a Tier 1 leaves 2 ticks: neither
+--- damage halved or split
+ok   half of 3, 2, 1 ticks
+ok   the rest of 3, 2, 1
+ok   a Save's Tier 1 halved: 2
+ok   halved on the card: a Tier 3 removes 2
+ok   a Tier 3 split between two Minions: 2 ticks and 1
+--- a Save's damage split: the ally's Resistance after the split
+ok   dealDamageEx gives the damage's parts to applyToActor, as a card does
+ok   Resistance 3 to Fire
+ok   9 Fire on Resistance 3: 5 to the one who shares, 4 - 3 = 1 to the ally
+VERDICT auto-pass (16 ok, 0 failed, 0 for Lucas's eyes)

@@ -11,4 +11,4 @@ High cover favored chip in checkRollHtml: true
 rd-setup-note (setupPending true / false): true / false
 moment.mjs Move back ruler reset: true
 Large 2x2 pushNodeForCell (inside / right1 / right3 / diag1 / diag3): null | 0,1 | 0,3 | 1,1 | 3,3
-pushCollisionResult (wall Push 4 / wall Repo / open short Push 2 of 4): done=0,unused=4,dmg=8 | done=0,unused=1 | done=2,unused=0,block=false
+a Collision, aimed 1 square into a wall / 4 squares into it / 2 of 4 in the open: done=0,unused=1,dmg=2 | done=0,unused=4,dmg=8 | done=2,unused=0,block=false

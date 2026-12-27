@@ -21,14 +21,14 @@ export async function withTickScope(action, fn) {
 /**
  * A Minion's damage as ticks (book, Bestiary, Ticks): a is what reached it (after its Resistance, reductions and Guard), changed in place into the
  * ticks it loses (one point each in the damage record: roundrules.mjs tickBuckets); a.ticks is how many. opts.tick: { tier, save, action } (no
- * tier: damage with no Tier). Returns the fields to write with the damage (its tickBy, and the Actions that ticked it).
+ * tier: damage with no Tier); opts.tickCuts: what halved or split the damage (roundrules.mjs ticksRemoved). Returns the fields to write with the damage (its tickBy, and the Actions that ticked it).
  */
 export async function minionTicksOf(actor, a, opts = {}) {
   const R = await import("./roundrules.mjs"), s = actor.system;
   const dealt = a.B.l + a.B.n + a.M.l + a.M.n, action = String(opts.tick?.action || tickScope.action || "");
   const ticked = (actor.getFlag?.("twod12", "tickedBy") ?? []), done = !!action && ticked.includes(action);
   const left = Math.max(0, Number(s.ticksLeft ?? (s.pool - s.totalDamage)) || 0);
-  const n = Math.min(left, R.ticksRemoved({ dealt, tier: opts.tick?.tier ?? 0, save: !!opts.tick?.save, ticked: done }));
+  const n = Math.min(left, R.ticksRemoved({ dealt, tier: opts.tick?.tier ?? 0, save: !!opts.tick?.save, ticked: done, cuts: opts.tickCuts }));
   const tb = R.tickBuckets(a, n);
   a.B = tb.a.B; a.M = tb.a.M; a.ticks = n; a.ticksFrom = dealt;
   const upd = {};
@@ -37,6 +37,13 @@ export async function minionTicksOf(actor, a, opts = {}) {
     if (action) upd["flags.twod12.tickedBy"] = [...ticked.slice(-9), action];
   }
   return upd;
+}
+
+/** A Minion's state before and after this damage (a: the ticks it removes; upd: minionTicksOf's): { before, after } (roundrules.mjs minionState). */
+async function minionStates(s, a, upd) {
+  const { minionState } = await import("./roundrules.mjs"), d = s.damage ?? {}, max = s.ticksMax ?? s.pool;
+  const lost = ["bodyLethal", "bodyNonlethal", "mindLethal", "mindNonlethal"].reduce((n, k) => n + (Number(d[k]) || 0), 0);
+  return { before: minionState({ max, lost, by: s.tickBy }), after: minionState({ max, lost: lost + (a.ticks ?? 0), by: upd["system.tickBy"] ?? s.tickBy }) };
 }
 
 /**
@@ -59,6 +66,7 @@ export async function applyToActor(actor, a, opts = {}) {
   // v0.0.275 (pack RX-2): the Reactions message's ids, so the result (the final damage, what the protection took off) is written into it
   const rxIds = [], cuts = [];   // v0.0.930: what each Reaction took off, for the report ({ uuid, name, v, how })
   let rxGained = 0, rxReduce = 0;
+  const tickCuts = [...(opts.tickCuts ?? (Number(opts.factor) < 1 ? ["half"] : []))];   // the audit, R3-003: a Minion loses fewer ticks to damage halved or split
   if (M && a.B.l + a.B.n + a.M.l + a.M.n > 0) {
     try {
       const r = await M.damageMoment(actor, a, from, reachesHealth(actor, a), { shared: !!opts.shared, gate: opts.gate ?? null });
@@ -66,12 +74,14 @@ export async function applyToActor(actor, a, opts = {}) {
       // v0.0.275 (the book, Chapter 2: an invalid target): the attacker dropped before its Strike landed: the held damage never lands
       if (r.never) { for (const p of ["B", "M"]) for (const k of ["l", "n"]) a[p][k] = 0; await M.noteLanded(rxIds, { never: true, final: 0, actorUuid: actor.uuid }); return 0; }
       // pack TALENTS-PT (Bear the Blow): the split is made before the reduction and the Guard (share.mjs): a keeps the subject's part
-      if (r.split) { try { const sum = () => a.B.l + a.B.n + a.M.l + a.M.n, was = sum(); await (await import("./share.mjs")).applySplit(actor, a, r.split, opts); cuts.push({ uuid: r.split.actorUuid, name: r.split.by, v: was - sum(), how: "share" }); } catch (e) { console.warn("twod12 | the split", e); } }
+      if (r.split) { try { const sum = () => a.B.l + a.B.n + a.M.l + a.M.n, was = sum(); if (await (await import("./share.mjs")).applySplit(actor, a, r.split, { ...opts, tickCuts })) tickCuts.push("rest"); cuts.push({ uuid: r.split.actorUuid, name: r.split.by, v: was - sum(), how: "share" }); } catch (e) { console.warn("twod12 | the split", e); } }
       // v0.0.771 (stage 7b, Drop & Absorb): heldDamage halveVigor halves the Vigor part only
       // v0.0.885 (Lucas, Ash Cult playtest: Shield of Faith's half was in no class card's column, Durnik "Prevented" nothing): a half is a
       // reduction another creature's card made (opts.report, read by the Encounter Log as the others)
       const halfMod = (off, by, uuid) => { if (off > 0 && opts.report) (opts.report.mods ??= []).push({ kind: "reduce", half: true, label: by || "Half", v: off, ...(uuid ? { byUuid: uuid } : {}) }); };
       // v0.0.948 (Lucas): no chat line of its own ("takes half of the damage: 3 turned away"): the Reactions message says it (cuts, noteLanded)
+      if (r.vigorHalf && a.M.l + a.M.n === 0) tickCuts.push("half");   // all of it was Vigor
+      if (r.half) tickCuts.push("half");
       if (r.vigorHalf) { const off = M.halveHeld(a, ["B"]); cuts.push({ uuid: r.vigorUuid, name: r.vigorBy, v: off, how: "halfVigor" }); halfMod(off, r.vigorBy, r.vigorUuid); }
       if (r.half) { const off = M.halveHeld(a); cuts.push({ uuid: r.halfUuid, name: r.halfBy, v: off, how: "half" }); halfMod(off, r.halfBy, r.halfUuid); }
     } catch (e) { console.warn("twod12 | moment", e); }
@@ -113,12 +123,14 @@ export async function applyToActor(actor, a, opts = {}) {
   // the Interrupts whose terms ask it are offered now (v0.0.775: not the creature's own fall, a Last Gasp Trigger once it lands); nothing is saved by them (the old "would go Down" stop left with its moment)
   let downing = false;
   // the Bestiary's rebuild: a Minion's ticks are counted before its "would go Down" moment (its Pool is its ticks)
-  const tickUpd = actor.system?.isMinion ? await minionTicksOf(actor, a, opts).catch(e => { console.warn("twod12 | a Minion's ticks", e); return {}; }) : {};
+  const tickUpd = actor.system?.isMinion ? await minionTicksOf(actor, a, { ...opts, tickCuts }).catch(e => { console.warn("twod12 | a Minion's ticks", e); return {}; }) : {};
+  // the audit, F1-003: a Minion's state from its ticks, before and after this damage (roundrules.mjs minionState, as its sheet reads it)
+  const tickState = actor.system?.isMinion ? await minionStates(actor.system, a, tickUpd) : null;
   try {
     downing = !!M?.wouldGoDown(actor, a);
     const s0 = actor.system ?? {}, dd = actor.system.damage ?? {}, sum = (x, y) => (Number(dd[x]) || 0) + (Number(dd[y]) || 0);
-    const will = s0.isMinion ? null : { bloodied: s0.bdt > 0 && sum("bodyLethal", "bodyNonlethal") + a.B.l + a.B.n >= s0.bdt, strained: s0.mdt > 0 && sum("mindLethal", "mindNonlethal") + a.M.l + a.M.n >= s0.mdt };
-    const now = s0.isMinion ? null : { bloodied: s0.bdt > 0 && sum("bodyLethal", "bodyNonlethal") >= s0.bdt, strained: s0.mdt > 0 && sum("mindLethal", "mindNonlethal") >= s0.mdt };
+    const will = tickState ? tickState.after : { bloodied: s0.bdt > 0 && sum("bodyLethal", "bodyNonlethal") + a.B.l + a.B.n >= s0.bdt, strained: s0.mdt > 0 && sum("mindLethal", "mindNonlethal") + a.M.l + a.M.n >= s0.mdt };
+    const now = tickState ? tickState.before : { bloodied: s0.bdt > 0 && sum("bodyLethal", "bodyNonlethal") >= s0.bdt, strained: s0.mdt > 0 && sum("mindLethal", "mindNonlethal") >= s0.mdt };
     const becomes = M ? M.becameSet(now, will, downing) : new Set();
     const dm = becomes.size ? await M.becomesMoment(actor, a, from, becomes, subtypes) : null;
     if (dm?.id) rxIds[1] = dm.id;
@@ -129,19 +141,10 @@ export async function applyToActor(actor, a, opts = {}) {
   // the Bestiary's rebuild (2026-11-25): the creature's state once this damage is written (a "you take damage" Reaction reads it: Blood for Blood's
   // "while Bloodied", the blow that Bloodies it counting); a Minion's from its ticks
   const nowOf = k => Number(upd[`system.damage.${k}`] ?? d[k]) || 0, sys0 = actor.system ?? {};
-  const minionState = (ticksLeft, tickBy) => {
-    if (ticksLeft !== 1) return { bloodied: false, strained: false };
-    const last = Array.isArray(tickBy) && tickBy.length ? tickBy[tickBy.length - 1] : null;
-    const pool = typeof last === "object" ? last?.pool : "";
-    return { bloodied: pool === "B" || pool === "BM" || !pool, strained: pool === "M" || pool === "BM" };
-  };
-  const beforeTicks = Math.max(0, (Number(sys0.ticksMax) || 3) - (Array.isArray(sys0.tickBy) ? sys0.tickBy.length : 0));
-  const afterTickBy = upd["system.tickBy"] ?? sys0.tickBy ?? [];
-  const afterTicks = Math.max(0, (Number(sys0.ticksMax) || 3) - (Array.isArray(afterTickBy) ? afterTickBy.length : 0));
-  const stateAfter = sys0.isMinion ? minionState(afterTicks, afterTickBy) : { bloodied: sys0.bdt > 0 && nowOf("bodyLethal") + nowOf("bodyNonlethal") >= sys0.bdt, strained: sys0.mdt > 0 && nowOf("mindLethal") + nowOf("mindNonlethal") >= sys0.mdt };
+  const stateAfter = tickState ? tickState.after : { bloodied: sys0.bdt > 0 && nowOf("bodyLethal") + nowOf("bodyNonlethal") >= sys0.bdt, strained: sys0.mdt > 0 && nowOf("mindLethal") + nowOf("mindNonlethal") >= sys0.mdt };
   // v0.0.683 (E6, Take the Opening: "An ally's [Strike] Action makes the target Bloodied or Strained"): its state before this damage too (d is read
   // before anything is written), so a Reaction can ask that this blow made it so
-  const stateBefore = sys0.isMinion ? minionState(beforeTicks, sys0.tickBy) : { bloodied: sys0.bdt > 0 && (Number(d.bodyLethal) || 0) + (Number(d.bodyNonlethal) || 0) >= sys0.bdt, strained: sys0.mdt > 0 && (Number(d.mindLethal) || 0) + (Number(d.mindNonlethal) || 0) >= sys0.mdt };
+  const stateBefore = tickState ? tickState.before : { bloodied: sys0.bdt > 0 && (Number(d.bodyLethal) || 0) + (Number(d.bodyNonlethal) || 0) >= sys0.bdt, strained: sys0.mdt > 0 && (Number(d.mindLethal) || 0) + (Number(d.mindNonlethal) || 0) >= sys0.mdt };
   const poolsDealt = { B: a.B.l + a.B.n, M: a.M.l + a.M.n };
   if (g.taken && announce) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-halved", `<b>${esc(actor.name)}</b>'s Guard takes <b>${g.taken}</b> damage${a.guardLeft ? ` (Guard ${a.guardLeft} left)` : " and ends"}.`) });
   // v0.0.411 (pack F3, Thrill of the Kill: "an enemy you have damaged goes Down"): who damaged this creature in this combat (mark.mjs reads it)
@@ -240,23 +243,23 @@ export const summaryText = a => (Number.isFinite(a?.ticks) ? `${a.ticks} tick${a
  * (once per subtype, both pools together), and say whether the damage landed (v0.0.432: the riders no longer wait for it; Ch. 1 Riders).
  * Returns { text, landed, mods: ["Resist 2 Fire"] }.
  */
-export async function dealDamageEx(actor, comps, opts = {}) {   // the Bestiary's rebuild: opts.tick, the Save's Tier for a Minion
+export async function dealDamageEx(actor, comps, opts = {}) {   // the Bestiary's rebuild: opts.tick, the Save's Tier for a Minion; opts.src: who deals it and its traits (ccdamage.mjs damageSrc)
   const list = [];
   let cTot = 0;
   for (const c of comps ?? []) { if (c.pool === "C") cTot += Number(c.total) || 0; else list.push(c); }
   if (cTot) { const p = (await chooseChoicePool(cTot)) ?? "B"; for (const c of comps) if (c.pool === "C") list.push({ ...c, pool: p }); }
   const CC = await import("./chatcards.mjs");
   let dm = { resist: {}, weak: {}, immune: [] };
-  try { dm = (await import("./ccdamage.mjs")).dmgModsOf(actor); } catch (e) { console.warn("twod12 | Resist", e); }
+  try { const CD = await import("./ccdamage.mjs"); dm = CD.dmgModsOf(actor, opts.src ? CD.damageSrc(opts.src, list) : null); } catch (e) { console.warn("twod12 | Resist", e); }
   const mods = CC.dmgModsFor(list, dm).map(x => x.label), after = CC.afterResist(list, dm);
   // Lethal and Nonlethal keep their share of each pool
   const share = p => { const all = list.filter(c => (c.pool === "M" ? "M" : "B") === p), tot = all.reduce((x, c) => x + (Number(c.total) || 0), 0), n = all.filter(c => c.nl).reduce((x, c) => x + (Number(c.total) || 0), 0); return tot ? n / tot : 0; };
   const cut = (n, p) => { const k = Math.round(n * share(p)); return { l: n - k, n: k }; };
-  const a = { B: cut(after.B, "B"), M: cut(after.M, "M") };
+  const a = { B: cut(after.B, "B"), M: cut(after.M, "M"), subs: after.subs };
   const total = after.B + after.M, landed = total > 0;
   const tail = mods.length ? ` (${mods.join(", ")})` : "";
   if (!landed) return { text: `no damage${tail}`, landed, mods };
-  const taken = await applyToActor(actor, a, { announce: false, ...(opts.tick ? { tick: opts.tick } : {}) });
+  const taken = await applyToActor(actor, a, { announce: false, comps: list, ...(opts.tick ? { tick: opts.tick } : {}) });
   // plain text: the Save cards escape it
   const text = taken ? `${guardBefore(total, taken)}${summaryText(a) || "no damage"} (${a.guardLeft ? `Guard ${a.guardLeft} left` : "the Guard ends"})${tail}` : `${summaryText(a)}${tail}`;
   return { text, landed, mods };

@@ -79,7 +79,7 @@ export * from "./forcedgeo.mjs";   // the facade: move.mjs's importers and the t
 import { spendState, oneSquareApart, wholeCost, clumsyIn, movedLeg, extraCostOf, diagonalsOn } from "./movepay.mjs";
 import { moveState, terrainOf, terrainFree, terrainFirst, endUpdate, endMoveState, grantUpdate, setTerrainFlag, currentUndo, undoWith, moveBefore } from "./movestate.mjs";   // v0.0.831: the combatant's movement state
 import { squareHard, stepCostOf, enterCostOf, freeSquare } from "./moverules.mjs";   // v0.0.833: what a square costs a mover, written once
-import { moveKind, moveOpts, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move, in one option
+import { moveKind, moveOpts, repositionOpts, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move, in one option
 import { draggedBy, dragOfPiece, barredAreas, dragStarts, afterDragPiece, moveHeld } from "./held.mjs";   // v0.1.1: Dragging a held creature
 import { planMove } from "./moveplan.mjs";   // v0.0.830: the drag's checks and price
 export { planMove };
@@ -90,7 +90,7 @@ export * from "./movearea.mjs";
 import { openChargePicker, pickStraightLine, chargePickOpen } from "./chargepick.mjs";   // v0.0.835: the Charge picker and the straight-line Advance picker
 export { chargePath, openChargePicker, pickStraightLine } from "./chargepick.mjs";
 import { moveThrough, pushFlow, forcedDrag, clearDragPreview, drawDragPreview, dragPreviewShown } from "./forcedmove.mjs";   // v0.0.835: Forced Movement's flow, the GM's Alt-drag
-export { pushNodeForCell, pushCollisionResult, pathWaypoints, moveThrough, reducedValue, steadyValue, asksSteadiness, pushCandidates, forcedDragPath } from "./forcedmove.mjs";
+export { pushNodeForCell, pathWaypoints, moveThrough, reducedValue, steadyValue, asksSteadiness, pushCandidates, forcedDragPath } from "./forcedmove.mjs";
 export { stillThreatens } from "./unthreatened.mjs";   // v0.0.829: the Effects that end when their origin stops threatening
 
 /**
@@ -1573,10 +1573,10 @@ export function registerMovement() {
     }
   });
   import("./socket.mjs").then(({ registerSocketHandler }) => {
-    registerSocketHandler("pushPath", async data => { const d = await fromUuid(data.tokenUuid); if (d) await moveThrough(d, data.points ?? []); }, { gmOnly: true });
+    registerSocketHandler("pushPath", async data => { const d = await fromUuid(data.tokenUuid); if (d) await moveThrough(d, data.points ?? [], "forced", { reposition: !!data.reposition }); }, { gmOnly: true });
     registerSocketHandler("pushMove", async data => {
       const doc = await fromUuid(data.tokenUuid);
-      if (doc) await doc.update({ x: data.x, y: data.y }, moveOpts("forced", { animate: true, animation: { movementSpeed: TWOD12.pushSpeed, easing: "easeOutCubic" } }));
+      if (doc) await doc.update({ x: data.x, y: data.y }, (data.reposition ? repositionOpts : more => moveOpts("forced", more))({ animate: true, animation: { movementSpeed: TWOD12.pushSpeed, easing: "easeOutCubic" } }));
     }, { gmOnly: true });
   }).catch(() => {});
 }

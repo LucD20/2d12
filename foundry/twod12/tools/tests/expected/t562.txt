@@ -3,7 +3,7 @@ preMoveToken handlers: 2 | refreshToken: 2
 --- move.mjs still exports each moved name, the same function
 movearea.mjs: spaceSplit ok, reachableSpace ok, reachableCells ok, rangeStops ok, oneStepSpaces ok, chargeAims ok, straightLineCosts ok
 chargepick.mjs: chargePath ok, openChargePicker ok, pickStraightLine ok
-forcedmove.mjs: pushNodeForCell ok, pushCollisionResult ok, pathWaypoints ok, moveThrough ok, reducedValue ok, steadyValue ok, asksSteadiness ok, pushCandidates ok, forcedDragPath ok
+forcedmove.mjs: pushNodeForCell ok, pathWaypoints ok, moveThrough ok, reducedValue ok, steadyValue ok, asksSteadiness ok, pushCandidates ok, forcedDragPath ok
 no picker open: false | no Alt-drag preview: false
 --- a drag still goes through every handler (the pipeline is move.mjs's, the Alt-drag forcedmove.mjs's)
 an Advance of 3 squares: undefined | AP 2 | Speed left 3

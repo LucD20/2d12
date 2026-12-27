@@ -2641,16 +2641,18 @@ export async function rollDamage(message, { again = false, fresh = false, extras
       // v0.1.3 (C13, C14): and so does any extra or lower damage that is for one of them ("against its origin", "the next Roll against them")
       const rb = kept(withChosen(r, chosen)), less = lessFor(r.uuid, r.tier, !!r.crit);   // v0.0.710: and the extras chosen on the card
       const own = [...rb.map(b => [b.effect, b.dmg, b.pool, b.sub, b.text]), ...less.map(l => [l.effect, l.dice])];
-      const tk = `${r.tier}${hasExtra ? ":s" : ""}${own.length ? `:${JSON.stringify(own)}` : ""}`;
-      if (!byKey.has(tk)) { const d = await rollFor(r.tier, rb, [{ uuid: r.uuid, name: r.name }], r.name, r.tier === 3 && f.results.filter(x => x.tier === 3).every(x => x.crit), less); byKey.set(tk, { t: r.tier, d }); all.push(...d.rolls); }
+      // the audit, F1-002 (book, Chapter 1, Several Targets: a Critical "decided separately for each creature"): the Critical row is only for who rolled one
+      const crit = r.tier === 3 && !!r.crit && !!String(version.critical ?? "").trim();
+      const tk = `${r.tier}${crit ? ":crit" : ""}${hasExtra ? ":s" : ""}${own.length ? `:${JSON.stringify(own)}` : ""}`;
+      if (!byKey.has(tk)) { const d = await rollFor(r.tier, rb, [{ uuid: r.uuid, name: r.name }], r.name, crit, less); byKey.set(tk, { t: r.tier, crit, d }); all.push(...d.rolls); }
       const d = byKey.get(tk).d;
       rows.push({ uuid: r.uuid, name: r.name, tier: r.tier, crit: !!r.crit, comps: d.comps.map(c => ({ ...c })), fx: d.fx, tk });
     }
     if (rows.length) {
       const { postCcDamage } = await import("./ccdamage.mjs");   // v0.0.283: one group per Tier (damage rolled once per Tier), the rider written once under it
-      const entries = [...byKey.entries()].map(([k, { t, d }]) => [k, t, d]).sort((a, b) => b[1] - a[1]);
+      const entries = [...byKey.entries()].map(([k, { t, crit, d }]) => [k, t, d, crit]).sort((a, b) => b[1] - a[1] || b[3] - a[3]);
       const keys = entries.map(e => e[0]);
-      const groups = entries.map(([, t, d]) => ({ tier: t, crit: false, comps: d.comps, fx: d.fx, riders: d.riders, conds: d.conds, move: d.move }));
+      const groups = entries.map(([, t, d, crit]) => ({ tier: t, crit, comps: d.comps, fx: d.fx, riders: d.riders, conds: d.conds, move: d.move }));
       const gOf = rows.map(r => keys.indexOf(r.tk));
       // v0.0.426 (the audit; book, Chapter 8, Empowered: "If the Action damages several creatures, you choose which one takes it"): one die, for one
       // creature: the first one hit (its own group, so the others on its Tier don't take it)
@@ -2673,7 +2675,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
         }
         const g0 = k >= 0 ? groups[gOf[k]] : null, ec = g0 ? await empoweredComponent(empKind ?? await chooseEmpowered(g0.comps), all) : null;   // v0.0.525 (B2-061): its damage chosen
         if (ec) {
-          if (rows.filter(r => r.tier === rows[k].tier).length === 1) g0.comps = [...g0.comps, ec];
+          if (gOf.filter(g => g === gOf[k]).length === 1) g0.comps = [...g0.comps, ec];
           else { const at = gOf[k] + 1; groups.splice(at, 0, { ...g0, comps: [...g0.comps, ec] }); for (let j = 0; j < gOf.length; j++) gOf[j] = j === k ? at : gOf[j] >= at ? gOf[j] + 1 : gOf[j]; }
           empUsed = true;
         }
@@ -2723,8 +2725,7 @@ export async function damageInput(message, actor = null) {
   const imgOf = u => { const d = docOf(u); return (tokenPic(d) || d?.actor?.img) ?? d?.img ?? ""; };
   const attrFrom = actor.type === "npc" && item.getFlag?.("twod12", "basic") !== "basicWeaponAttack" ? Infinity : f.attrMode === "all" ? 1 : f.attrMode === "t2" ? 2 : f.attrMode === "none" ? Infinity : (f.isWeapon ? 2 : Infinity);
   const multi = !!f.results?.length;
-  const crit3 = multi && f.results.filter(x => x.tier === 3).every(x => x.crit);
-  const rows = multi ? f.results.filter(r => r.tier >= 1).map(r => ({ uuid: r.uuid ?? "", name: r.name ?? "", tier: r.tier, crit: r.tier === 3 && crit3, bonuses: r.bonuses ?? [], held: r.held ?? [] }))
+  const rows = multi ? f.results.filter(r => r.tier >= 1).map(r => ({ uuid: r.uuid ?? "", name: r.name ?? "", tier: r.tier, crit: r.tier === 3 && !!r.crit, bonuses: r.bonuses ?? [], held: r.held ?? [] }))
     : [{ uuid: f.targets?.length === 1 ? f.targets[0].uuid ?? "" : "", name: f.targets?.length > 1 ? `${f.targets.length} targets` : f.targets?.[0]?.name ?? "", tier: f.tier, crit: !!f.crit, bonuses: f.bonuses ?? [], held: f.held ?? [] }];
   const signed = n => (n < 0 ? `−${Math.abs(n)}` : String(n));
   // one instance as the window writes it (the same reading as resolveInstance, without rolling)

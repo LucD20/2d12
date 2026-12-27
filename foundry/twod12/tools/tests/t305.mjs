@@ -5,7 +5,7 @@
 // (3) Save Roll Dialog named modifier chips (saveExtraMods) + live Modifier Breakdown in checkRollHtml;
 // (4) "Modifiers before Setup" reminder (.rd-setup-note) in Roll Dialog (dialogHtml);
 // (5) Reaction "Move back" resets Foundry V14 movement ruler (revertRecordedMovement(movementId)) and clears Ctrl+Z moveUndoStack;
-// (6) Push UX overhaul: Large 2x2 outer-edge aiming (pushNodeForCell) + full wall/creature collision damage (pushCollisionResult) preserving open-space short push.
+// (6) Push UX overhaul: Large 2x2 outer-edge aiming (pushNodeForCell) + collision damage counted to the square aimed at (the audit, F1-006; book, Collision).
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 const ROOTURL = new URL("../../", import.meta.url).href;
@@ -192,18 +192,14 @@ console.log("Large 2x2 pushNodeForCell (inside / right1 / right3 / diag1 / diag3
   "|", nDiag1 ? `${nDiag1.di},${nDiag1.dj}` : "null",
   "|", nDiag3 ? `${nDiag3.di},${nDiag3.dj}` : "null");
 
-// Collision damage: Push 4 aimed 1 square into an adjacent wall -> full 4 unused (8 Vigor)
-const wallPath = [{ di: 0, dj: 0 }, { di: 0, dj: 1 }];
-const wallOpts = { wallBetween: () => true, creatureAt: () => null, cornerAt: () => null };
-const r0Wall = MV.analyzePath(wallPath, wallPath.length - 1, wallOpts);
-const rFullWall = MV.pushCollisionResult(r0Wall, wallPath, 4, wallOpts, false);
-const rRepoWall = MV.pushCollisionResult(r0Wall, wallPath, 4, wallOpts, true);
+// Collision damage: the unused squares up to the destination aimed at (the audit, F1-006: it was the full value whatever the aim)
+const wallPath = [0, 1, 2, 3, 4].map(dj => ({ di: 0, dj })), wallOpts = { wallBetween: () => true, creatureAt: () => null, cornerAt: () => null };
+const rWall1 = MV.analyzePath(wallPath.slice(0, 2), 1, wallOpts), rWall4 = MV.analyzePath(wallPath, 4, wallOpts);
 // Open space short push: Push 4 aimed 2 squares in open space -> moves 2, unused 0
 const openPath = [{ di: 0, dj: 0 }, { di: 0, dj: 1 }, { di: 0, dj: 2 }];
 const openOpts = { wallBetween: () => false, creatureAt: () => null, cornerAt: () => null };
-const r0Open = MV.analyzePath(openPath, openPath.length - 1, openOpts);
-const rShortOpen = MV.pushCollisionResult(r0Open, openPath, 4, openOpts, false);
-console.log("pushCollisionResult (wall Push 4 / wall Repo / open short Push 2 of 4):",
-  `done=${rFullWall.done},unused=${rFullWall.unused},dmg=${rFullWall.damage?.self}`,
-  "|", `done=${rRepoWall.done},unused=${rRepoWall.unused}`,
+const rShortOpen = MV.analyzePath(openPath, openPath.length - 1, openOpts);
+console.log("a Collision, aimed 1 square into a wall / 4 squares into it / 2 of 4 in the open:",
+  `done=${rWall1.done},unused=${rWall1.unused},dmg=${rWall1.damage?.self}`,
+  "|", `done=${rWall4.done},unused=${rWall4.unused},dmg=${rWall4.damage?.self}`,
   "|", `done=${rShortOpen.done},unused=${rShortOpen.unused},block=${!!rShortOpen.block}`);

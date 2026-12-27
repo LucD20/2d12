@@ -14,7 +14,8 @@ import { segmentHitsRect } from "./cover.mjs";
 import { isLeanMove } from "./lean.mjs";
 import { rulesOfType, flagOf, numberOf, areaTargetFits } from "./rulequery.mjs";
 import { setGroundGate } from "./escalation.mjs";
-import { moveKind } from "./moveops.mjs";   // v0.0.834: the kind of a move
+import { lineSteps } from "./linearea.mjs";
+import { moveKind, isReposition } from "./moveops.mjs";   // v0.0.834: the kind of a move
 const F = "twod12";
 const key = c => `${c.i},${c.j}`;
 const actorOf = uuid => { try { const d = uuid ? fromUuidSync(uuid) : null; return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { return null; } };
@@ -70,16 +71,17 @@ export function parsePatterns(v) {
 }
 export const patternText = list => (list?.length ? list : ["entering", "turn"]).map(k => HT_PATTERNS[k]).join(", ");
 
-/** Is any of these squares inside an active Hazardous Terrain Zone/Aura of the scene? Reposition can't move a creature into one. */
-export function hazardIn(cells, scene = globalThis.canvas?.scene) {
+/** Is any of these squares inside an active Hazardous Terrain Zone/Aura of the scene? Reposition can't move a creature into one they aren't already in
+ *  (from: the squares they stand in, the audit's F1-008: an area that holds one of them doesn't count). */
+export function hazardIn(cells, scene = globalThis.canvas?.scene, from = []) {
   try {
-    if (areasNow(scene).some(a => a.ht && isIn(a, cells))) return true;
+    if (areasNow(scene).some(a => a.ht && isIn(a, cells) && !isIn(a, from))) return true;
     // Fallback for any legacy region carrying flags.twod12.ht directly (e.g. unit test mocks)
     return (scene?.regions ?? []).some(r => {
       const ht = r.getFlag?.(F, "ht");
       if (!ht) return false;
       const set = new Set(ht.cells ?? []);
-      return (cells ?? []).some(c => set.has(key(c)));
+      return (cells ?? []).some(c => set.has(key(c))) && !(from ?? []).some(c => set.has(key(c)));
     });
   } catch (e) { return false; }
 }
@@ -316,14 +318,33 @@ async function afterMove(tokenDoc, movement, operation = null) {
   const now = new Set(list.filter(a => isIn(a, cells)).map(a => a.key));
   inside.set(tokenDoc.id, now);
   if (undoMove(movement, operation)) return;   // B10: undoing a movement is not entering (where it is now is remembered above)
-  for (const k of entered(before, now)) await htHit(list.find(a => a.key === k), tokenDoc, "entering");
-  // Movement: each Movement that crosses the area (its start, its end, or the straight line between them)
-  if (o && dest) {
-    const path = [];
-    const steps = Math.max(1, Math.round(Math.hypot(dest.x - o.x, dest.y - o.y) / (canvas.grid.size / 2)));
-    for (let s = 0; s <= steps; s++) path.push(...tokenCells({ x: o.x + (dest.x - o.x) * s / steps, y: o.y + (dest.y - o.y) * s / steps, width: tokenDoc.width, height: tokenDoc.height, flags: tokenDoc.flags }));
-    for (const a of list) if (htPatterns(a.ht).includes("movement") && isIn(a, path)) await htHit(a, tokenDoc, "movement");
+  const walk = movedThrough(tokenDoc, movement), hit = new Set();
+  // the audit, F1-007 (book, Entering: "however they come to be in it"): any square of the movement, not its end alone
+  for (const a of list) if (crossesInto(a, walk, before.has(a.key)) || (now.has(a.key) && !before.has(a.key))) if (await htHit(a, tokenDoc, "entering")) hit.add(a.key);
+  // Movement: each Movement that crosses the area (its start, its end, or a square between them); a Reposition triggers none of its patterns
+  if (!isReposition(movement, operation)) for (const a of list) if (!hit.has(a.key) && htPatterns(a.ht).includes("movement") && walk.some(cells => isIn(a, cells))) await htHit(a, tokenDoc, "movement");
+}
+/** Pure: does a movement (movedThrough) go from outside this area into it? was: it was in the area before. */
+export function crossesInto(area, walk, was = false) {
+  let on = was;
+  for (const cells of (walk ?? []).slice(1)) { const now = isIn(area, cells); if (now && !on) return true; on = now; }
+  return false;
+}
+/** The squares a movement takes, step by step: one list of squares (the creature's whole space) for its start and for each step. Foundry's waypoints,
+ *  and the book's Straight Line between two of them that aren't next to each other. */
+function movedThrough(tokenDoc, movement) {
+  const o = movement?.origin, dest = movement?.destination;
+  if (!o || !dest || !Number.isFinite(o.x) || !Number.isFinite(dest.x)) return [];
+  const spaceAt = p => tokenCells({ x: p.x, y: p.y, width: tokenDoc.width, height: tokenDoc.height, flags: tokenDoc.flags });
+  const start = spaceAt(o), first = start[0], out = [start];
+  let last = first;
+  for (const p of [...(movement.passed?.waypoints ?? []).filter(w => Number.isFinite(w?.x) && Number.isFinite(w?.y)), dest]) {
+    const to = spaceAt(p)[0];
+    if (globalThis.CONFIG?.Token?.movement?.actions?.[p.action]?.teleport) out.push(spaceAt(p));   // no square between
+    else for (const c of lineSteps({ x: last.j, y: last.i }, { x: to.j, y: to.i })) out.push(start.map(s => ({ i: s.i - first.i + c.y, j: s.j - first.j + c.x })));
+    last = to;
   }
+  return out;
 }
 
 /* ------------------------------------------------------------------ a Zone's Ends */

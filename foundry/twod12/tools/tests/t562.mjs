@@ -55,7 +55,7 @@ const same = (mod, names) => names.map(n => `${n} ${typeof mod[n] === "function"
 console.log("--- move.mjs still exports each moved name, the same function");
 console.log("movearea.mjs:", same(AR, ["spaceSplit", "reachableSpace", "reachableCells", "rangeStops", "oneStepSpaces", "chargeAims", "straightLineCosts"]));
 console.log("chargepick.mjs:", same(CP, ["chargePath", "openChargePicker", "pickStraightLine"]));
-console.log("forcedmove.mjs:", same(FM, ["pushNodeForCell", "pushCollisionResult", "pathWaypoints", "moveThrough", "reducedValue", "steadyValue", "asksSteadiness", "pushCandidates", "forcedDragPath"]));
+console.log("forcedmove.mjs:", same(FM, ["pushNodeForCell", "pathWaypoints", "moveThrough", "reducedValue", "steadyValue", "asksSteadiness", "pushCandidates", "forcedDragPath"]));
 console.log("no picker open:", CP.chargePickOpen(), "| no Alt-drag preview:", FM.dragPreviewShown());
 
 console.log("--- a drag still goes through every handler (the pipeline is move.mjs's, the Alt-drag forcedmove.mjs's)");
