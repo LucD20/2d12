@@ -110,7 +110,7 @@ export async function postCcDamage({ actor = null, title, groups, targets = [], 
     const ta = actorOf(t.uuid), pre = { b: !!ta?.system?.bloodied, s: !!ta?.system?.strained };
     return { uuid: t.uuid, name: t.name, tier: t.tier ?? groups[g]?.tier ?? 0, crit: !!t.crit, g, mods: p.mods, choice: p.choice, applied: null, pre, ...(ig ? { ig } : {}) };
   });
-  const gs = groups.map((g, i) => ({ conds: g.conds ?? [], move: g.move ?? "", tier: g.tier ?? 0, crit: !!g.crit, comps: g.comps.map(c => ({ pool: c.pool || "B", sub: c.sub ?? "", nl: c.nl, total: Number(c.total) || 0, formula: c.formula ?? "", dice: c.dice ?? [], kind: c.kind ?? "", src: c.src ?? "", emp: c.emp ?? 0, label: c.label ?? "" })), fx: g.fx ?? [], riders: g.riders ?? [], rows: rows.map((r, k) => (r.g === i ? k : -1)).filter(k => k >= 0) }));
+  const gs = groups.map((g, i) => ({ conds: g.conds ?? [], move: g.move ?? "", critMove: g.critMove ?? "", tier: g.tier ?? 0, crit: !!g.crit, comps: g.comps.map(c => ({ pool: c.pool || "B", sub: c.sub ?? "", nl: c.nl, total: Number(c.total) || 0, formula: c.formula ?? "", dice: c.dice ?? [], kind: c.kind ?? "", src: c.src ?? "", emp: c.emp ?? 0, label: c.label ?? "" })), fx: g.fx ?? [], riders: g.riders ?? [], rows: rows.map((r, k) => (r.g === i ? k : -1)).filter(k => k >= 0) }));
   const state = { name: title, nl: !!nl, groups: gs, rows, originUuid, originMod, after, areaPoint, strike: !!strike, indirect: !!indirect, ...(ignoresGuard ? { ignoresGuard: true } : {}), ...(igTraits ? { igTraits: [...igTraits] } : {}), srcId, escalation: !!escalation, note, noNl: !!noNl, save: !!save, traits: [...(traits ?? [])], ...(Number.isFinite(Number(ap)) && ap !== null && ap !== "" ? { ap: Number(ap) } : {}), ...(Number(echo) > 0 ? { echo: Number(echo) } : {}), ...(extras?.length ? { extras: [...extras] } : {}), ...(logAt ? { logAt } : {}), ...(actLog ? { actLog } : {}), lines: lines && Object.values(lines).some(x => String(x ?? "").trim()) ? { ...lines } : null };   // v0.0.334: save: from a Save Action (its chain runs on the Tiers the damage landed: 1 and 2)
   const first = gs[0];
   let da = null;
@@ -329,25 +329,29 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "
       for (const chip of g.conds) { try { await applyConditionChip(chip, { targets: [{ uuid: r.uuid, name: r.name, crit: !!r.crit }], actor: user, attrVal: Number.isFinite(s.originMod) ? s.originMod : null, cause: origin.cause, echo: s.echo ?? 0 }); } catch (e) { console.warn("twod12 | a Tier's condition", chip, e); } }
     }
     // v0.0.440 (Lucas, checklist: Seizing Cut "didn't slide automatically"): the Tier's forced movement, then the conditions written after it
-    if (landed && g.move) {
-      const { runTierMove, tierMoveThen, parseInline } = await import("./inline.mjs");
+    // the audit, C1-010 (book, Chapter 3): the Tier's, the Critical's and the Bloodied / Strained lines' movements of one kind are one, at the highest value
+    if (landed && (g.move || g.critMove)) {
+      const { runTierMove, tierMoveThen, parseInline, highestMoves, atDistance } = await import("./inline.mjs"), { moveDistance } = await import("./move.mjs");
       let user = null; try { const d = s.originUuid ? await fromUuid(s.originUuid) : null; user = d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { user = null; }
-      let moveText = g.move;
-      const mt = tierMoveThen(g.move), cfg = mt ? parseInline("Move", mt.move) : null;
-      const addDist = cfg ? moveAddFor(s.lines, r.pre ?? {}, { b: bl, s: st }, r.tier ?? 0, cfg.kind) : 0;
-      const dist = (Number(cfg?.distance) || 1) + addDist;
-      if (addDist > 0 && cfg) moveText = moveText.replace(new RegExp(`(@Move\\[${cfg.kind}[^\\]]*?\\bdistance:)\\d+`), `$1${dist}`);
-      const alt = cfg ? moveAltFor(s.lines, r.pre ?? {}, { b: bl, s: st }, r.tier ?? 0, cfg.kind) : "";
-      if (alt === "slid" && cfg) {
-        const origWord = cfg.kind === "pushed" ? "Push" : "Pull", why = bl ? "Bloodied" : "Strained";
-        const { pickBar } = await import("./pickbar.mjs");
-        // v0.0.591 (the Situational tab, R1): the Action's name the title, the sentence a whole one
-        const pick = await pickBar({ icon: "fa-route", text: `<b>${esc(s.name)}</b>: ${esc(r.name)} is ${why}. Slide ${dist} instead of ${origWord.toLowerCase()}ing?`, options: [{ id: "slid", label: `Slide ${dist}` }, { id: cfg.kind, label: `${origWord} ${dist}` }] });
-        if (!pick) moveText = "";
-        else if (pick === "slid") moveText = moveText.replace(new RegExp(`@Move\\[${cfg.kind}\\b`), "@Move[slid");
+      const state = { b: bl, s: st }, valueOf = cfg => moveDistance(cfg, user), own = highestMoves([g.move, g.critMove], valueOf);
+      const lines = stateLinesFor(s.lines, r.pre ?? {}, state, r.tier ?? 0).filter(t => !isMoveAddLine(t)), all = highestMoves([...own.texts, ...lines], valueOf).values;
+      r.moved = [...own.values.keys()];   // the chain leaves these kinds out of the lines (runChainIn)
+      for (const text of own.texts) {
+        const cfg = parseInline("Move", tierMoveThen(text).move);
+        const dist = all.get(cfg.kind) + moveAddFor(s.lines, r.pre ?? {}, state, r.tier ?? 0, cfg.kind);
+        let moveText = dist === own.values.get(cfg.kind) ? text : atDistance(text, cfg.kind, dist);
+        const alt = moveAltFor(s.lines, r.pre ?? {}, state, r.tier ?? 0, cfg.kind);
+        if (alt === "slid") {
+          const origWord = cfg.kind === "pushed" ? "Push" : "Pull", why = bl ? "Bloodied" : "Strained";
+          const { pickBar } = await import("./pickbar.mjs");
+          // v0.0.591 (the Situational tab, R1): the Action's name the title, the sentence a whole one
+          const pick = await pickBar({ icon: "fa-route", text: `<b>${esc(s.name)}</b>: ${esc(r.name)} is ${why}. Slide ${dist} instead of ${origWord.toLowerCase()}ing?`, options: [{ id: "slid", label: `Slide ${dist}` }, { id: cfg.kind, label: `${origWord} ${dist}` }] });
+          if (!pick) moveText = "";
+          else if (pick === "slid") moveText = moveText.replace(new RegExp(`@Move\\[${cfg.kind}\\b`), "@Move[slid");
+        }
+        // the Bestiary's rebuild: the movement's Collision belongs to this Action (no second tick on a Minion it already ticked)
+        if (moveText) try { await D.withTickScope(s.srcId || "", () => runTierMove(moveText, { targets: [{ uuid: r.uuid, name: r.name, crit: !!r.crit }], actor: user, attrVal: Number.isFinite(s.originMod) ? s.originMod : null, message: game.messages?.get?.(s.srcId) ?? null })); } catch (e) { console.warn("twod12 | a Tier's movement", e); }
       }
-      // the Bestiary's rebuild: the movement's Collision belongs to this Action (no second tick on a Minion it already ticked)
-      if (moveText) try { await D.withTickScope(s.srcId || "", () => runTierMove(moveText, { targets: [{ uuid: r.uuid, name: r.name, crit: !!r.crit }], actor: user, attrVal: Number.isFinite(s.originMod) ? s.originMod : null, message: game.messages?.get?.(s.srcId) ?? null })); } catch (e) { console.warn("twod12 | a Tier's movement", e); }
     }
   }
   const rwi = [...CC.dmgModsFor(comps, dm).map(x => ({ kind: x.kind, sub: x.sub, label: x.label, v: x.v })), ...(report.mods ?? [])];   // v0.0.484: keep sub so Resist/Weak/Immune show in the post-Apply breakdown ledger
@@ -379,7 +383,7 @@ async function runChainIn(s, idx, msg = null) {
   if ((!s.lines || !landed.length) && (!s.after || !afterList.length)) return;
   for (const r of landed) r.applied.chainDone = true;
   let actor = null; try { actor = s.originUuid ? await fromUuid(s.originUuid) : null; } catch (e) { actor = null; }
-  const { runAfter } = await import("./inline.mjs");
+  const { runAfter, withoutMoves } = await import("./inline.mjs");
   // the core rework batch 2 & 3: each target's Bloodied / Strained lines, after its damage landed (any Tier unless the line itself names a Tier)
   if (s.lines && landed.length) {
     const user = actor?.documentName === "Actor" ? actor : (actor?.actor ?? null);
@@ -388,7 +392,7 @@ async function runChainIn(s, idx, msg = null) {
       for (const t of texts) {
         try { (await import("./enclog.mjs")).logStateChange(a, a?.system?.bloodied ? "Bloodied" : "Strained", { cardLine: `${s.name}: ${String(t).replace(/@\w+\[[^\]]*\](\{([^}]*)\})?/g, (_, __, l) => l ?? "").trim()}`, line: true }); } catch (e) { /* no log */ }   // v0.0.582: the card's line, not a new state
         if (isMoveAddLine(t)) continue;   // already folded into the Tier's single forced movement in applyRow
-        try { await runAfter(t, { save: !!s.save, actor: user, targets: [{ uuid: r.uuid, name: r.name, tier: r.tier, crit: !!r.crit, comps: s.groups?.[r.g]?.comps ?? [], factor: Number(r.applied?.factor) || 1 }], attrVal: Number.isFinite(s.originMod) ? s.originMod : null, message: msg, echo: s.echo ?? 0 }); }
+        try { await runAfter(withoutMoves(t, r.moved ?? []), { save: !!s.save, actor: user, targets: [{ uuid: r.uuid, name: r.name, tier: r.tier, crit: !!r.crit, comps: s.groups?.[r.g]?.comps ?? [], factor: Number(r.applied?.factor) || 1 }], attrVal: Number.isFinite(s.originMod) ? s.originMod : null, message: msg, echo: s.echo ?? 0 }); }
         catch (e) { console.warn("twod12 | a Bloodied / Strained line", e); }
       }
     }

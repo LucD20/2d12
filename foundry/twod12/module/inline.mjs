@@ -1438,6 +1438,27 @@ export const tierMoveThen = text => {
   if (!m) return null;
   return { move: m[1], conds: s.slice(m.index + m[0].length).match(/@(?:Condition|Boon)\[[^\]]*\]/g) ?? [] };
 };
+/**
+ * Pure (the audit, C1-010; book, Chapter 3, Forced Movement: "only the highest value applies"): the movements one Action gives one creature (texts:
+ * its Tier's, its Critical's...), the same kind once, at the highest value, with what each writes after its movement. valueOf(cfg): a chip's squares.
+ * Returns { texts (what runs, in order), values (Map kind -> the value) }.
+ */
+export function highestMoves(texts, valueOf = cfg => Number(cfg.distance) || 1) {
+  const out = [], values = new Map();
+  for (const text of (texts ?? []).filter(Boolean)) {
+    const mt = tierMoveThen(text), cfg = mt ? parseInline("Move", mt.move) : null;
+    if (!cfg) continue;
+    const n = Number(valueOf(cfg)) || 0, had = out.find(x => x.kind === cfg.kind);
+    if (!had) { out.push({ kind: cfg.kind, text: String(text) }); values.set(cfg.kind, n); continue; }
+    if (n > values.get(cfg.kind)) { had.text = atDistance(had.text, cfg.kind, n); values.set(cfg.kind, n); }
+    had.text += mt.conds.map(c => ` ${c}`).join("");
+  }
+  return { texts: out.map(x => x.text), values };
+}
+/** Pure: a text's movement of this kind, at n squares. */
+export const atDistance = (text, kind, n) => String(text).replace(new RegExp(`(@Move\\[${kind}\\b[^\\]]*?\\bdistance:)[^|\\]]*`), `$1${n}`);
+/** Pure: a text without its movements of these kinds (a Bloodied line whose Push the Tier already gave). */
+export const withoutMoves = (text, kinds) => [...kinds].reduce((t, k) => t.replace(new RegExp(`@Move\\[${k}\\b[^\\]]*\\](?:\\{[^}]*\\})?`, "g"), ""), String(text ?? ""));
 /** v0.0.440: runs a Tier's movement on its creatures, one at a time, then the conditions/boons written after it. ctx: { targets, actor, message, attrVal }. */
 export async function runTierMove(text, ctx = {}) {
   const mt = tierMoveThen(text);

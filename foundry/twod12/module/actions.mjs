@@ -2126,6 +2126,7 @@ export async function useAction(actor, item, opts = {}) {
     // v0.1.6 (Quick Shots: "Effect: The target is Hindered (EoT)"): the Effect line of an Action that rolls gives its conditions on every Tier
     const lineChips = tierConditionChips(version.effects);
     const tierConds = t => { if (ridesOn(t)) return []; const x = expandAsText(version[`x${t}`], item.system.versions, version, t); return [...tierConditionChips(x), ...tierEffectChips(x), ...lineChips]; };
+    const critMoved = new Set();   // the creatures whose Critical row counted here: its movement is one with the Tier's
     const giveConds = async (t, uuids, crit) => {
       const chips = t >= 1 ? [...tierConds(t)] : [];
       // the core rework batch 2: a Critical on a Tier with no damage (Shove's Prone, Trip's 1 AP [V] 1d6! Bl): its row is asked here (optional); its
@@ -2135,6 +2136,7 @@ export async function useAction(actor, item, opts = {}) {
           const C = await import("./critical.mjs"), rowText = String(version.critical).trim();
           const ans = await C.askCritical({ actor, item, rowText });
           if (ans.apply) {
+            for (const u of uuids) critMoved.add(u);
             chips.push(...tierConditionChips(rowText), ...tierEffectChips(rowText));   // v0.0.686 (A3): its Effects too (Feint's Critical)
             C.runCritUses(rowText, actor);   // v0.0.539
             const gainAp = C.critRowAp(rowText);
@@ -2168,8 +2170,9 @@ export async function useAction(actor, item, opts = {}) {
     const moveNow = async (t, list) => {
       if (!(t >= 1) || ridesOn(t) || isSelf || !list.length) return;
       await (await import("./rollanim.mjs")).whenRevealed(cmsg?.id);   // v0.0.728: the squares wait for the dice (Shove's Push gave its Tier away)
-      const { runTierMove } = await import("./inline.mjs");
-      try { await runTierMove(expandAsText(version[`x${t}`], item.system.versions, version, t), { targets: list, actor, message: cmsg, attrVal: src.kind ? (Number(src.mod) || 0) : null }); } catch (e) { console.warn("twod12 | a Tier's movement", e); }
+      const { runTierMove, highestMoves } = await import("./inline.mjs"), { moveDistance } = await import("./move.mjs"), tierText = expandAsText(version[`x${t}`], item.system.versions, version, t);
+      const run = highestMoves([tierText, list.some(x => critMoved.has(x.uuid)) ? version.critical : ""], cfg => moveDistance(cfg, actor)).texts;
+      for (const text of run) try { await runTierMove(text, { targets: list, actor, message: cmsg, attrVal: src.kind ? (Number(src.mod) || 0) : null }); } catch (e) { console.warn("twod12 | a Tier's movement", e); }
     };
     if (mres) { for (const r of mres) await moveNow(r.chk.tier, [{ uuid: r.uuid, name: r.name }]); }
     else await moveNow(tier, targets.map(t => ({ uuid: t.uuid, name: t.name })));
@@ -2617,6 +2620,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     const conds = [...(await import("./inline.mjs")).tierConditionChips(xt), ...(await import("./inline.mjs")).tierConditionChips(version.effects), ...(await import("./inline.mjs")).tierEffectChips(xt), ...critRow.conds];   // v0.0.421: not one written after a movement; the core rework: a Critical row's
     // v0.0.440 (Seizing Cut): a forced movement in the Tier runs when its damage lands, then the conditions written after it (ccdamage.mjs)
     const move = (await import("./inline.mjs")).tierMoveThen(xt) ? String(xt) : "";
+    const critMove = critRow.applied && (await import("./inline.mjs")).tierMoveThen(version.critical) ? String(version.critical) : "";   // the audit, C1-010: the Critical row's own, one movement with the Tier's
     // v0.0.864 (E6, Frays of Sleep): the damage made lower by the user's own Effects (each rolled once, never below 0)
     let lessComps = comps;
     for (const l of less) {
@@ -2627,7 +2631,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
         riderHtml.push(`<span class="fxname">${esc(l.effect)}</span>: ${esc(String(roll.total))} less damage`);
       } catch (e) { console.warn("twod12 | less damage", e); }
     }
-    return { comps: lessComps, fx, chip, rolls, riders: riderHtml, conds, move };
+    return { comps: lessComps, fx, chip, rolls, riders: riderHtml, conds, move, critMove };
   };
   const byHandNames = [...(steadyName ? [steadyName] : []), ...keep.hand.filter(h => h?.dice).map(h => `${h.name || "Extra damage"}, by hand`)];   // v0.0.764: named in the encounter log
   if (f.results?.length) {
@@ -2652,7 +2656,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
       const { postCcDamage } = await import("./ccdamage.mjs");   // v0.0.283: one group per Tier (damage rolled once per Tier), the rider written once under it
       const entries = [...byKey.entries()].map(([k, { t, crit, d }]) => [k, t, d, crit]).sort((a, b) => b[1] - a[1] || b[3] - a[3]);
       const keys = entries.map(e => e[0]);
-      const groups = entries.map(([, t, d, crit]) => ({ tier: t, crit, comps: d.comps, fx: d.fx, riders: d.riders, conds: d.conds, move: d.move }));
+      const groups = entries.map(([, t, d, crit]) => ({ tier: t, crit, comps: d.comps, fx: d.fx, riders: d.riders, conds: d.conds, move: d.move, critMove: d.critMove }));
       const gOf = rows.map(r => keys.indexOf(r.tk));
       // v0.0.426 (the audit; book, Chapter 8, Empowered: "If the Action damages several creatures, you choose which one takes it"): one die, for one
       // creature: the first one hit (its own group, so the others on its Tier don't take it)
@@ -2688,7 +2692,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     const chosenNames = chosen.length ? [...new Set((f.held ?? []).filter(b => chosen.includes(b.once)).map(b => b.effect || b.label || b.name).filter(Boolean))] : [];
     // v0.0.246: the Version's "After the damage" chips run once the damage is applied (an Effects row: on Tier 2 or 3)
     const { postCcDamage } = await import("./ccdamage.mjs");   // v0.0.283 (pack chat-cards): the new damage message
-    await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups: [{ tier: f.tier, crit: !!f.crit, comps: d.comps, fx: d.fx, riders: d.riders, conds: d.conds, move: d.move }], targets: (f.targets ?? []).map(t => ({ ...t, tier: f.tier, crit: !!f.crit, g: 0 })), rolls: d.rolls, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: f.tier >= 2 ? chainOf(f, version) : "",   /* the after-chain holds Tier 2-3 riders (Club's Push): it keeps its gate */ areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), igTraits: f.igTraits ?? null, actLog: f.logId ?? "", traits: f.traits ?? [], ap: f.ap, echo: f.echo ?? 0, srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation, extras: [...chosenNames, ...byHandNames] });   // v0.0.272: a Strike's damage (the "would damage an ally" moment)
+    await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups: [{ tier: f.tier, crit: !!f.crit, comps: d.comps, fx: d.fx, riders: d.riders, conds: d.conds, move: d.move, critMove: d.critMove }], targets: (f.targets ?? []).map(t => ({ ...t, tier: f.tier, crit: !!f.crit, g: 0 })), rolls: d.rolls, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: f.tier >= 2 ? chainOf(f, version) : "",   /* the after-chain holds Tier 2-3 riders (Club's Push): it keeps its gate */ areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), igTraits: f.igTraits ?? null, actLog: f.logId ?? "", traits: f.traits ?? [], ap: f.ap, echo: f.echo ?? 0, srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation, extras: [...chosenNames, ...byHandNames] });   // v0.0.272: a Strike's damage (the "would damage an ally" moment)
   }
   if (empUsed && !hadEmp) await markEmpoweredUsed(actor);
   // v0.1.3 (R18): "once a round, less damage" is used by the damage it lowered; the card keeps its key for "Roll the damage again" and a Retarget

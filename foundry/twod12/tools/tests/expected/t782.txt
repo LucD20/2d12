@@ -1,0 +1,13 @@
+--- the texts
+@Move[pushed|distance:1] + [V] 1d8! Bl; @Move[pushed|distance:2]. -> @Move[pushed|distance:2] = pushed 2
+@Move[pushed|distance:3|follow:yes] + @Move[pushed|distance:1], then @Condition[prone]{Prone}. -> @Move[pushed|distance:3|follow:yes] @Condition[prone] = pushed 3
+@Move[slid|distance:1] + @Move[pushed|distance:2] -> @Move[slid|distance:1] / @Move[pushed|distance:2] = slid 1, pushed 2
+ + @Move[pushed|distance:2] -> @Move[pushed|distance:2] = pushed 2
+@Condition[prone]{Prone} +  ->  = 
+ok   the Bloodied line without the Push the Action already gave
+--- Elemental Blast (Earth)
+ok   Tier 3 on a Bloodied orc: its line: one Push, 2
+ok   a Critical: one Push, 2
+ok   a Critical on a Bloodied orc: the highest alone: one Push, 3
+ok   a Tier that Pushes 3, the Critical and the line: one Push, 4
+VERDICT auto-pass (5 ok, 0 failed, 0 for Lucas's eyes)
