@@ -1,0 +1,1440 @@
+[
+ {
+  "id": "P1-001",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 2,
+  "reason": "Straight Line draws one line to the center of the target's space and has no word for a target that moves during the movement. I found no decision in the rules log or the Reactions record. A Reaction that lets the target Evade when a creature would enter a square next to them is the book's own example, so it will happen.",
+  "evidence": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "When a rule moves you in a straight line **toward a creature**, the line goes to the center of that creature's space."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "Then the Action goes on with what it has left, if it still can."
+   }
+  ]
+ },
+ {
+  "id": "P1-002",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "Carry's rule is plain: it adds to the spell's Distance, which is the card's Distance line. The 6 sq. inside Fire Bolt's own stretch is that card's text, and the spell cards are placeholders, so this is a wording point on one card and not a rule to decide.",
+  "evidence": [
+   {
+    "file": "book/rules-src/10-magic.md",
+    "quote": "**Carry** (1 Surge): +2 squares to the spell's Distance, in every range band it has."
+   },
+   {
+    "file": "book/rules-src/10-magic.md",
+    "quote": "The spells written so far are placeholders, made to test these rules."
+   },
+   {
+    "file": ".claude/rules/magic.md",
+    "quote": "never argue from one as settled or ask him to decide a single card's detail"
+   }
+  ],
+  "corrected": "Carry changes only the Distance line. Fire Bolt's stretch repeats the number 6 instead of pointing to the spell's normal range, so a reader may wonder; a wording point on a placeholder card."
+ },
+ {
+  "id": "P1-003",
+  "verdict": "refuted",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "No table is stopped: stretches are chosen at the casting, and a number of targets is a maximum, so a caster with no second creature in reach simply doesn't buy the stretch. If they buy it anyway, the book's rule for every cost is the same: it is paid.",
+  "evidence": [
+   {
+    "file": "book/rules-src/10-magic.md",
+    "quote": "You choose your stretches when you cast the spell, before any roll."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "A number of targets is the most you can choose"
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "the rest of the Action doesn't happen, and its cost is still paid"
+   }
+  ]
+ },
+ {
+  "id": "P1-004",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "True as written: the moment is outside every turn and the Turn Frequency counts by turns. But a Reaction has one Interrupt or Trigger line, and 'ends their turn' comes once at the end of each turn, so the count never changes what such a Reaction can do. One clause would close it.",
+  "evidence": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "so it is outside every creature's turn."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "Its card has an **Interrupt** or a **Trigger** line that says what it responds to"
+   }
+  ],
+  "corrected": "The book doesn't say which turn a Reaction to 'ends their turn' belongs to. It changes nothing for a card with that one Trigger; it would only matter for 'this turn' wording on such a card."
+ },
+ {
+  "id": "P1-005",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 3,
+  "reason": "The book answers it: Prone has its own end, and Chapter 2 lists it as a duration (Prone lasts until you Stand); waking is not standing. Tend's Tier 3 also lets a healed target Stand 'if they are Prone'. A clause under Unconscious would stop the question, which comes up whenever a Down PC is healed.",
+  "evidence": [
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "Prone lasts until you [[Stand]], or an ally that has you within their Reach uses Stand on you."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "a condition's own end (Prone lasts until you Stand)"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "Tier 3: The target can use 2 Rally Points, and if they are Prone they can Stand."
+   }
+  ],
+  "corrected": "You are still Prone after you wake: Prone ends only with Stand. The Unconscious entry doesn't repeat it."
+ },
+ {
+  "id": "P1-006",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "The card opens with '1 step better' and 'Never better than you perceive the target', which reads as a general step up; Chapter 3 lists only two cases. A creature the ally only hears (Hidden by Darkness) while the pointer sees them is in neither. Chapter 3's list is the rule, so the card's opening words are what mislead.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "perceives the target 1 step better: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what the ally's own senses give"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "What Point Out gives an ally: a target Hidden only by Hide goes back to what the ally's own senses give"
+   }
+  ]
+ },
+ {
+  "id": "R1-001",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "The two sentences do disagree when the moments differ. Lucas's later ruling is the one that settles it: a Reaction happens at its moment, so 'Interrupts before Triggers' can only order Reactions to the same moment. The sentence and the Glossary row still say 'the same Action'.",
+  "evidence": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "When an Interrupt and a Trigger respond to the same Action, every Interrupt resolves before any Trigger."
+   },
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "A Reaction happens at its moment, not at the end of the triggering Action"
+   }
+  ],
+  "decided": "Lucas, 2026-11-26 (rules-backlog.md, 'PLAYTEST 8'S TWO CLARIFICATIONS'): a Reaction happens at its moment, not at the end of the triggering Action."
+ },
+ {
+  "id": "R1-002",
+  "verdict": "known",
+  "weight": "decision",
+  "importance": 3,
+  "reason": "True as written: a sleeper is Unconscious, and the hourly healing has no limit, so three hours of sleep remove all damage. It is already logged: the open Chapter 4 review proposes to say Sleep isn't the Unconscious condition for this very reason, and 'the hourly healing while Unconscious' is listed among the open questions.",
+  "evidence": [
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "While Unconscious and not Dying nor Shattered, every hour you remove damage equal to what one of your Rally Points removes."
+   },
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "say that Sleep isn't the Unconscious condition (else 8 hours of Sleep heal 8 Rally Points' worth)"
+   },
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "the hourly healing while Unconscious"
+   }
+  ],
+  "decided": "Open item: rules-backlog.md '- [ ] CHAPTER 4 REVIEW: PROPOSALS (Lucas, 2026-11-07: logged to review later; nothing applied)', proposal 1. decided.md section 5, item 13 only records that both rules are in Chapter 4."
+ },
+ {
+  "id": "R1-003",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 3,
+  "reason": "Chapter 4 has no word on which pool the Guard, or a flat reduction, takes first when one hit deals both, and it can decide Bloodied or Strained. Chapter 1 gives the damaged creature the choice for a Resistance, and Foundry's code cites Chapter 4 for the same choice for Guard. I found no decision in the records I may search.",
+  "evidence": [
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "When you take damage, your Guard takes it first (Vigor or Resolve damage alike), and only the rest reaches your Health."
+   },
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "and you choose which pool the reduction comes off"
+   },
+   {
+    "file": "foundry/twod12/module/guard.mjs",
+    "quote": "first: the pool the Guard takes first (the damaged creature's choice, Ch. 4)"
+   }
+  ]
+ },
+ {
+  "id": "R1-004",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 3,
+  "reason": "The rule speaks of 'your current turn' and is silent when the effect reaches you on another creature's turn, which is when 'when an ally becomes Bloodied' features fire. The two rules beside it give the answer by the same logic: another creature's next roll, and an EoT effect gained off turn, both last to the end of the next turn.",
+  "evidence": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "you must make that Action before the end of your current turn. If you don't, the effect is wasted."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "one you gain on another creature's turn lasts until the end of your next turn"
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "It is wasted if the creature hasn't made one by the end of their next turn"
+   }
+  ],
+  "decided": "Lucas, 2026-11-18 (rules-backlog.md, the book audit's 40 questions): another creature's 'next roll' is wasted at the end of its next turn. Nothing for your own, gained off turn."
+ },
+ {
+  "id": "R1-005",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 2,
+  "reason": "The Unconscious bullet (worded in the 2026-11-25 audit, B1-091) says to roll and to become Dying; Dying says not to roll a second time, and then offers a choice to keep fighting. Neither says which gives way. It needs damage on a Down, Unconscious PC, which the book says creatures normally don't do, but an Area does it.",
+  "evidence": [
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "If you take damage while you are both Unconscious and Down, you roll on the Dying or Shattered Table."
+   },
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "If you become Dying again in the same encounter, don't roll: choose to collapse or keep fighting."
+   },
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "An Unconscious creature isn't a threat, so creatures normally don't attack them"
+   }
+  ]
+ },
+ {
+  "id": "R1-006",
+  "verdict": "known",
+  "weight": "decision",
+  "importance": 3,
+  "reason": "True: only the AP regain has a place ('after everything else'). Lucas already said the order of what happens at a turn's edge needs its own text; it is listed as decided and not written. It was asked for the turn's start, when AP were regained there; the regain has since moved to the turn's end, so it is the same open item.",
+  "evidence": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "after everything else that happens then, you **regain AP**"
+   },
+   {
+    "file": "book/decided.md",
+    "quote": "The order of a turn's start; [Woven] and [Sustained] as durations"
+   },
+   {
+    "file": "book/magic-design.md",
+    "quote": "The order of things at the start of a turn (Sustain, regaining AP, Slowed, Dazed): **\"Yes, a chapter necessary for the book.\"**"
+   }
+  ],
+  "decided": "Lucas, 2026-11-19 (magic-design.md, decision 103): 'Yes, a chapter necessary for the book.' Listed in decided.md section 6 as decided, not written."
+ },
+ {
+  "id": "R1-007",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "The first sentence is written for an Interrupt on an Action being used and is wrong for one that comes in the middle of a movement. The rest of the section, Moving Away and the tip all say the creature stops where they were, so the answer is plain; one sentence contradicts it.",
+  "evidence": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "When an Interrupt does, the Action never starts and nothing of it happens."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "If the Reaction disrupts the movement, move the token back to that square."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "What already happened stays, and a disrupted movement ends in the square the creature was in."
+   }
+  ]
+ },
+ {
+  "id": "R1-008",
+  "verdict": "partly",
+  "weight": "fix",
+  "importance": 3,
+  "reason": "True that no sentence covers an ordinary Action whose target is moved out of reach before the roll. But every sibling rule gives the same answer: the Action goes on only 'if it still can', and with no valid target the rest doesn't happen and the cost is paid (Setup, Linked Actions, several reactors). Choosing another target is given only to a disrupted Setup. So the answer is plain and unwritten.",
+  "evidence": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "Then the Action goes on with what it has left, if it still can."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "If no valid target is within the Distance after the Setup, the rest of the Action doesn't happen, and its cost is still paid."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "that Linked Action and everything after it don't happen, what already happened stays, and the cost is still paid"
+   }
+  ],
+  "corrected": "The book has no sentence for an ordinary Action whose only target a Reaction moved out of its Distance or Line of Effect. Its sibling rules all say the same thing (nothing more happens, the cost is paid), so this is a sentence to add, not a choice."
+ },
+ {
+  "id": "R1-009",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 2,
+  "reason": "Both rules are as quoted, and the Last Gasp trait's list of what stops it doesn't name the one-Reaction-per-Action limit. Lucas's ruling made a Last Gasp 'still a Reaction' so that Staggered, a spent Frequency or a cost can stop it; it says nothing of this limit either way.",
+  "evidence": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "You can react only once to the same Action, but several creatures can react to it."
+   },
+   {
+    "file": "book/rules-src/07-traits.md",
+    "quote": "It is still a Reaction: it doesn't happen if you can't use it then ([[Staggered]] (Reactions), a Staggered that names its trait or its Frequency, a Frequency already spent, or a cost you can't pay)."
+   }
+  ],
+  "decided": "Lucas, 2026-12-20 (rules-backlog.md, v0.0.889: 'Option 2, do on all last stand cards'): a Last Gasp is a Reaction again, so Staggered (Reactions), a spent Frequency or a cost it can't pay stops it. The once-per-Action limit isn't mentioned."
+ },
+ {
+  "id": "R1-010",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "The Dying text already handles Resolve damage taken while Dying: a Mind Check, and still the Dying Table. So the state doesn't follow the damage; you 'become' Dying when you go Down. What is missing is one clause saying the state stays until you get back up.",
+  "evidence": [
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "If you take damage while you keep fighting, make a Body Check if it was Vigor damage, or a Mind Check if it was Resolve damage."
+   },
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "| **Tier 2** | Roll on the Dying Table. |"
+   }
+  ],
+  "corrected": "The book never says outright that Dying stays Dying when Resolve becomes the higher damage. Its own table for damage taken while Dying shows it does (a Mind Check, then the Dying Table)."
+ },
+ {
+  "id": "R1-011",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 3,
+  "reason": "Chapter 2's sentence reads both ways. The Glossary's wording ('1 Bane for each use after the first') and Lucas's own numbers give 1 Bane on the second use and 2 on the third, which is what Foundry does. Repeating Break Free, Seek or Relocate in a turn is common.",
+  "evidence": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "but each use after the first in a turn adds **1 Bane** to the roll."
+   },
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "quote": "A Frequency: any number of uses, 1 Bane for each use after the first in a turn"
+   },
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "keep 1 Bane per use for now (each Bane is about -1 on the total: about -7 points of Tier 2+ chance, -12% damage; a third use, -25%)"
+   }
+  ],
+  "decided": "Lucas, 2026-11-03 (rules-backlog.md, playtest 3 answers, point 3): 1 Bane per use, 'a third use, -25%', so the Banes add up: 2 on the third use."
+ },
+ {
+  "id": "R1-013",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 2,
+  "reason": "True: the switch is priced only as a Bane on a roll or a Boon on a Save. Damage with neither (an Effect line, a Lingering, a Collision, Hazardous Terrain) has no price and no word. Lucas ruled the Save Action's case in 2026-11-18 and nothing for this one.",
+  "evidence": [
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "any other Action can deal Nonlethal damage by taking a Bane as well."
+   },
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "A [[Save Actions|Save Action]] doesn't roll, so it switches the other way"
+   }
+  ],
+  "decided": "Lucas, 2026-11-18 (rules-backlog.md): a Save Action switches to Nonlethal by giving each creature 1 Boon on its Save. Nothing for damage with no roll and no Save."
+ },
+ {
+  "id": "R1-014",
+  "verdict": "partly",
+  "weight": "fix",
+  "importance": 1,
+  "reason": "True that no sentence gives the place back. But an empty place stays in the order and is skipped only while it has no creature, so the plain reading is that the NPC who wakes stands in their own place again. It needs an NPC knocked out by Nonlethal damage and then healed in the same fight, which is rare.",
+  "evidence": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "A place with no creature is **empty**, and it is skipped."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "Effects still count down on an empty place"
+   }
+  ],
+  "corrected": "The book doesn't say that an NPC who wakes takes their old place back. The place still exists (it is only skipped while empty), so that is the plain answer; a clause is missing."
+ },
+ {
+  "id": "R1-015",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "True that nothing breaks a tie inside one group. But each group orders its own creatures, so the tied creatures are on the same side and whoever runs them picks; no table is stopped. Two enemy groups in a three-way fight are both the GM's.",
+  "evidence": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "Each group puts its creatures in order from the highest result to the lowest."
+   }
+  ],
+  "corrected": "A tie between two creatures of the same group has no rule. Since they are on the same side, 'the group chooses' is the only sensible answer, and it isn't written."
+ },
+ {
+  "id": "R1-016",
+  "verdict": "partly",
+  "weight": "fix",
+  "importance": 1,
+  "reason": "The Going Down steps give one state at a time (Unconscious, Desperate, or Dying / Shattered), and Desperate says you 'become' Dying or Shattered, so the plain reading is that Desperate ends and the PC is Slowed 1. The book doesn't say 'Desperate ends', and the 'increase your Slowed value' wording lets a reader add them.",
+  "evidence": [
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "choose to fall **Unconscious** or keep fighting as **Desperate**"
+   },
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "- If you take any **Lethal** damage, check your Dominant Damage and become **Dying** or **Shattered**."
+   }
+  ],
+  "corrected": "The text doesn't say that Desperate ends when you become Dying or Shattered. The three steps of Going Down make them separate states, so it does; a clause is missing."
+ },
+ {
+  "id": "R1-017",
+  "verdict": "partly",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "The book leans one way: an Action is 'used' once its AP are paid, the disrupted Action's 'resources and AP' are wasted, and the only rule that gives a use back is the Unfailing trait. So the use is spent. 'The Action never starts' beside it is what raises the doubt.",
+  "evidence": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "the resources and AP spent on it are wasted"
+   },
+   {
+    "file": "book/rules-src/07-traits.md",
+    "quote": "that use doesn't count toward the Action's Frequency"
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "| An Action is used (\"would use\", \"uses a [Strike] Action against\") | once its AP are paid, before its roll | once it has resolved |"
+   }
+  ],
+  "corrected": "'Resources' doesn't name the Frequency, and 'never starts' reads as if the use were kept. The rest of the book (a use counts once the AP are paid; only Unfailing returns one) says it is spent; the sentence should say so."
+ },
+ {
+  "id": "R1-018",
+  "verdict": "partly",
+  "weight": "fix",
+  "importance": 1,
+  "reason": "The two places do disagree, but the Glossary row is not a slip: it is the 2026-11-08 sorting, where Support was proposed as a Boon given to several allies at once. Chapter 1's table is the looser one, and a placeholder spell uses Support on its own caster. Which of the two is right isn't plain.",
+  "evidence": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "quote": "A named Boon an effect gives several allies at once. Up to 2."
+   },
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "| **Support** | An effect that helps you | A war cry, a blessing |"
+   },
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "a Boon given to several allies at once, such as an aura, a zone or Rally the Tribe, is Support"
+   }
+  ],
+  "decided": "rules-backlog.md, the b/b inventory (Lucas, 2026-11-08): Boons allies give are Support, 'but not all of them'; proposed: a Boon given to several allies at once is Support, a Boon one ally gives one ally stays unnamed.",
+  "corrected": "Chapter 1 and the Glossary define Support differently. The Glossary follows the 2026-11-08 sorting; Chapter 1's table and Borrowed Pace's '+1 Speed (Support)' on the caster don't."
+ },
+ {
+  "id": "R2-001",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 3,
+  "reason": "Checked the figure's source: Y steps diagonally between two enemy tokens and the caption says it is allowed as Difficult Terrain. That was the rule until 2026-11-25, when Lucas changed it to blocked. The text is right and the figure is stale.",
+  "evidence": [
+   {
+    "file": "book/diagrams/diagrams.py",
+    "quote": "Two creatures at the corner: allowed, but it is Difficult Terrain"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "**two unwilling creatures corner to corner block the diagonal between them**"
+   },
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "two unwilling creatures corner to corner block the diagonal between them (was Difficult Terrain;"
+   }
+  ],
+  "decided": "rules-backlog.md, the Core Rework batch 4 (2026-11-25): two unwilling creatures corner to corner block the diagonal between them (was Difficult Terrain)."
+ },
+ {
+  "id": "R2-002",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "The next sentence fixes where the angle is: measured at the first flanker, a one-square enemy would give five squares, not 'the three squares across'. So it is measured at the enemy's center, for a Large enemy too. What is loose is 'any square of a larger creature's space', which the ruling wrote as each flanker's space.",
+  "evidence": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "Next to a one-square enemy, these are the three squares across from you."
+   },
+   {
+    "file": "book/core-rework.md",
+    "quote": "any square of each flanker's space, so reach and Large creatures work"
+   }
+  ],
+  "decided": "core-rework.md, D1 (built, batch 4): within 45° of the straight line from the first through the enemy's center; any square of each flanker's space.",
+  "corrected": "The angle is at the enemy's center (the three-squares sentence leaves no other reading). The sentence could say so, and say that 'a larger creature' means a flanker."
+ },
+ {
+  "id": "R2-003",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 2,
+  "reason": "Both rules are as quoted and nothing ranks them. A Trigger on movement comes after a step, so the mover can be standing in an ally's or a Bloodied creature's space when the Reaction stops them. The log has a ruling only for a Push or Reposition aimed into a Prone or Unconscious creature's square.",
+  "evidence": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "**No movement ends in another creature's square:** an Advance, an Evade, a Forced Movement or a Reposition."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "If the movement is disrupted, it ends in the square the creature was in when the Reaction was taken."
+   }
+  ]
+ },
+ {
+  "id": "R2-004",
+  "verdict": "partly",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "The wording does leave Doomed outside 'Cover Banes'. But the ruling it comes from was made so that Cover would not touch Demoralize, and the Glossary gives the limit right after 'three make the roll Doomed'. The intent is plain: Cover, Doomed included, is for [Strike] and [Area] Actions.",
+  "evidence": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "Cover Banes apply to [Strike] and [Area] Actions, melee and ranged alike"
+   },
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "**Cover & Demoralize**: Cover Banes apply to **`[Strike]` and `[Area]` Actions**"
+   }
+  ],
+  "decided": "rules-backlog.md (point 5, 'Cover & Demoralize'): Cover Banes apply to [Strike] and [Area] Actions.",
+  "corrected": "The limit is written for 'Cover Banes', and High cover's Doomed is not a Bane. The ruling behind it meant all of Cover; the sentence should say 'Cover applies to'."
+ },
+ {
+  "id": "R2-005",
+  "verdict": "partly",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "The first half is a lawyer's reading: an Aura 'follows its origin', and Chapter 2's sentence is about moments that Reactions wait for, so nobody would deny the effect to an ally the origin walks up to. The second half is real: an Aura that is [HT: Entering] and moves onto a creature has no rule (only an area that 'appears' is covered).",
+  "evidence": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "An Aura is an area that **follows its origin**."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "A creature in the area when it appears is treated as entering it."
+   }
+  ],
+  "corrected": "An Aura's effect plainly holds while a creature is inside it, whoever moved. The gap is an Aura with [HT: Entering] carried onto a creature that stands still: nothing says whether that counts as entering."
+ },
+ {
+  "id": "R2-006",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "True as written: 'They' is both Sight Senses, and Dim-light Sight does nothing in Darkness. The Difficult Terrain rule itself gives the answer (it is for creatures that can't see in it), so the sentence is only too wide.",
+  "evidence": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "They also remove the Difficult Terrain of Darkness."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "Darkness is Difficult Terrain for creatures that can't see in it."
+   }
+  ]
+ },
+ {
+  "id": "R2-007",
+  "verdict": "partly",
+  "weight": "fix",
+  "importance": 1,
+  "reason": "The diagonal case was answered and never written: a Forced Movement stopped between two creatures collides with the first of the two. The book's 'each of the two creatures' still reads as the mover and one other. Only a Large creature stopped by two things at once is left with no answer, and it is rare.",
+  "evidence": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "**Another creature, or the origin:** **1 damage** for each unused square, to each of the two creatures."
+   },
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "a Forced Movement stopped between two creatures collides with the first of the two (Foundry's default, kept)"
+   }
+  ],
+  "decided": "Lucas, 2026-10-28 (rules-backlog.md, questions from Foundry pack M1): a Forced Movement stopped between two creatures collides with the first of the two.",
+  "corrected": "The book doesn't say which creature is hurt when a Forced Movement stops between two. Lucas ruled it (the first of the two); it isn't in Chapter 3. A Large creature stopped by two creatures, or by a wall and a creature, is open."
+ },
+ {
+  "id": "R2-008",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 2,
+  "reason": "Both sentences are as quoted. With Slowed 2 and Slowed 1 both without a duration, 'only the highest value applies' means the lower one has cost nothing when the higher ends. Lucas kept the 'ends once it has cost its AP' wording; two at once wasn't asked.",
+  "evidence": [
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "each keeps its own duration, and only the highest value applies"
+   },
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "**A card's Slowed with no other duration ends once it has cost you those AP:** Slowed 1 costs exactly 1 AP, once."
+   }
+  ],
+  "decided": "rules-backlog.md (kept by Lucas: 'Yes' / 'All rest is yes'): a card's Slowed lasts until it has cost its AP. Two Slowed at once isn't covered."
+ },
+ {
+  "id": "R2-009",
+  "verdict": "known",
+  "weight": "decision",
+  "importance": 1,
+  "reason": "How you get out is loose on purpose: Lucas chose 'usually takes an Action (such as Climb)' and that it ends when you are no longer in the hazard, so the GM names the way out for each hazard. Where exactly you hang, and what a push farther in does, belong to falling, which is an open item and a [!tbd] box in Chapter 3.",
+  "evidence": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "Falling isn't written yet: what a creature moved over an edge does"
+   },
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "Lets change it to: It ends when you are not longer in a deadly hazard."
+   },
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "until then a chasm is a Deadly Hazard and Imperiled covers its edge"
+   }
+  ],
+  "decided": "Lucas (rules-backlog.md, v0.0.725, and 2026-12-15): Imperiled ends when you are no longer in the Deadly Hazard; leaving usually takes an Action (such as Climb). Open item: '- [ ] Open, to answer later (Lucas: \"Log that to be answered later\"): falling.'"
+ },
+ {
+  "id": "R2-010",
+  "verdict": "partly",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "The book does give one answer: Collision, and the rule Pushed points to, use the straight line from the start to the destination the origin chose, and the origin picks the side of a tie as for any Straight Line. What misleads is Pushed's and Pulled's talk of a 'path' of squares, which reads as if the origin could route around a pillar.",
+  "evidence": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "draw a line from where the creature started to where the Forced Movement was meant to end"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "If something blocks the way to the destination the origin chose, Collision applies."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "The creature that moves chooses for their own movement; the origin chooses for a Forced Movement."
+   }
+  ],
+  "corrected": "Collision already says a Pushed or Pulled creature follows the straight line to the chosen destination. Pushed and Pulled describe a 'path' inside a cone, which suggests a free route; the two texts should use the same words."
+ },
+ {
+  "id": "R2-011",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "The two sentences give different answers for a Large target, as claimed. The ruling was that a Large target's Cover and Line of Effect check each occupied square and use the least covered; the 'creatures in the way' line (to the center of the space) was not brought into it.",
+  "evidence": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "If another creature is on the line from the center of your square to the center of the target's space, the target has **Low cover**"
+   },
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "**Large target Cover/LoE** checks each occupied 1×1 square and uses the least-covered square"
+   }
+  ],
+  "decided": "rules-backlog.md (point 5): Large target Cover / Line of Effect checks each occupied square and uses the least-covered one."
+ },
+ {
+  "id": "R2-012",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "'Can't see' is used by Hide, by its ending and by [Visual], and Sight's own list covers only Darkness and no Line of Effect. The Visual trait treats a creature you are Hidden to as one that can't see you, which gives the answer, but Obscuring Terrain says Sight 'perceives' her as Hidden. The book's own bush example depends on it.",
+  "evidence": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "A creature inside the area is perceived as that level by Sight"
+   },
+   {
+    "file": "book/rules-src/07-traits.md",
+    "quote": "It can't target or affect a creature that can't see you, such as one that is [[Blinded]], or one you are Hidden or Unsensed to"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "A thick bush is [OT: Hidden, In]: Krysta hiding inside it is Hidden to enemies outside"
+   }
+  ]
+ },
+ {
+  "id": "R2-013",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 2,
+  "reason": "True: 'as their spaces would' ties the blocked corner to the two spaces, and a Bloodied creature's space no longer blocks. The corner rule dates from 2026-11-25 and the Bloodied space came after it; I found no ruling that joins them. Bloodied enemies are in most fights.",
+  "evidence": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "**two unwilling creatures corner to corner block the diagonal between them**, as their spaces would"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "A [[Bloodied]] creature's space is the exception: anyone can pass through it as [[Difficult Terrain]], never ending there."
+   }
+  ]
+ },
+ {
+  "id": "R2-014",
+  "verdict": "partly",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "The book's one example carries a principle that answers the two cases: what only stops you from using the Action (the 3 Strikes; so also 0 AP or Staggered) doesn't remove the threat. But 'qualify' is never defined, and Chapter 14 says 'while they could use it', which reads the other way.",
+  "evidence": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "it prevents using the Action, not qualifying for it"
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "within the Distance of their melee Basic attack while they could use it"
+   }
+  ],
+  "corrected": "'Qualify' has no definition and Chapter 14 words the same rule as 'while they could use it'. The 3-Strike sentence shows the intent (a limit on using the Action doesn't end the threat), so the two places need the same words."
+ },
+ {
+  "id": "R2-015",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 2,
+  "reason": "True: a Distance is counted square to square and a Burst's Point of Origin is a corner; nothing says how a corner is 'within' a Distance. The records say only that a Burst is centered on a corner. The two readings move the area by one square at the edge of the range.",
+  "evidence": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "its Point of Origin is the corner, placed within the Action's Distance"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "**Counting squares:** count the squares from one creature to the other, not the one they stand on."
+   }
+  ]
+ },
+ {
+  "id": "R2-016",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 3,
+  "reason": "Provoked and Vulnerable both rest on 'against', and the book uses 'against' for a willing creature too. Lucas approved Provoked's wording and ruled only the case of several targets. Whether a Tend, a Relocate of an ally or an Action on yourself takes the Banes is not said, and Provoked is common.",
+  "evidence": [
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "Your Actions against any creature other than that creature take that many **Banes**."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "An Action that rolls against a willing creature is **Favored**"
+   }
+  ],
+  "decided": "Lucas, 2026-12-04 (rules-backlog.md, 'Taunted with a value'): 'Good' to the wording 'Your Actions against any creature other than it take that many Banes'; and v0.0.532: an Action whose targets include the source takes none. Nothing on Actions that help."
+ },
+ {
+  "id": "R2-017",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 2,
+  "reason": "True: the swap is called a Reposition for each, and only three things are said to follow from it. Whether Reposition's ban on Hazardous Terrain and its Reach limit apply isn't said. The note that ordered the rule listed Difficult Terrain and Steadiness, not Hazardous Terrain.",
+  "evidence": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "Each of them is moved by a [[Reposition]]: it is not a Move Action, it triggers no Reactions, and both have left their square"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "It can't move a creature into a [[Hazardous Terrain]] they aren't already in, or into a Deadly Hazard."
+   }
+  ]
+ },
+ {
+  "id": "R2-018",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "The clash is real: 'any willing creature's' space is one an Evade ignores, an Unconscious creature counts as willing, and the next sentence makes an Unconscious creature Difficult Terrain 'whichever side they are on'. The bracket about 'an enemy's Difficult Terrain' shows the intent (an Unconscious or Bloodied enemy stops an Evade) without saying it.",
+  "evidence": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "**An ally's space** (any willing creature's) is [[Difficult Terrain]]"
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "An **Unconscious** creature counts as willing."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "(an enemy's Difficult Terrain still stops it)"
+   }
+  ]
+ },
+ {
+  "id": "R2-019",
+  "verdict": "refuted",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "The bullet is headed 'Moving while hidden' and speaks of what 'isn't [Subtle]', a trait of an Action you use. Chapter 3 says twice that being moved is not you moving, and the list of what ends Hide is complete: Sight, being found, or an Action of yours. A Push ends Hide only if it gives someone Sight of you.",
+  "evidence": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "(someone else moving you, with Forced Movement or Reposition, is not you moving)"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "Forced Movement and Reposition are not you moving, and standing up is not moving."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "**Hide ends** against a creature when any of these happens:"
+   }
+  ]
+ },
+ {
+  "id": "R2-020",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "The Entering pattern never says a push counts, while 'enters a square' is defined in Chapter 2 and the Glossary as the creature's own movement. The intent is clear from three other places (Forced Movement 'can move a creature into' it, Reposition can't, and a Forced Movement can drag creatures in together), so it is a sentence to add under Entering.",
+  "evidence": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "- **Entering:** \"When a creature enters this area.\""
+   },
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "quote": "A creature's own movement brings them into the square."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "- It can move a creature into [[Hazardous Terrain]] or a Deadly Hazard."
+   }
+  ]
+ },
+ {
+  "id": "R4-001",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 1,
+  "reason": "Safe sorts a spell's effects into damage and 'terrain, conditions, movement', and a Lingering is listed among the conditions and defined as damage. Lucas's words on Safe speak of damage and Difficult Terrain only. It needs Safe on an area that gives a Lingering, so it is rare.",
+  "evidence": [
+   {
+    "file": "book/rules-src/10-magic.md",
+    "quote": "**Safe** (1 Surge): its damage affects only your enemies. Its other effects (terrain, conditions, movement) still affect every creature."
+   },
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "**Lingering X (Attributes)** is damage that keeps coming"
+   }
+  ],
+  "decided": "Lucas, 2026-12-02 (magic-design.md, decision 137): 'You choose if it only damage your enemies. Other effects still affect all listed in the target area'. Nothing on a Lingering."
+ },
+ {
+  "id": "R4-002",
+  "verdict": "partly",
+  "weight": "fix",
+  "importance": 1,
+  "reason": "The plain case is settled and the book says it: unpaid at the end of your turn, the spell ends. The rules draft words it 'if you don't, it ends with that turn'. What is left is 'lasts 1 round' beside it, which gives a second end that differs only with Echo or a casting on another creature's turn. No [Sustained] spell is written yet.",
+  "evidence": [
+   {
+    "file": "book/rules-src/10-magic.md",
+    "quote": "the spell ends only if you still haven't paid then"
+   },
+   {
+    "file": "book/magic-rules-draft.md",
+    "quote": "if you don't, it ends with that turn"
+   }
+  ],
+  "decided": "magic-rules-draft.md, section 7 [29, 147]: once on each of your turns you can pay 1 AP to make it last 1 more round; if you don't, it ends with that turn.",
+  "corrected": "A [Sustained] spell ends with any turn of yours in which you didn't pay (decided). The sentence also says 'lasts 1 round', so with Echo, or cast as a Reaction, the two ends differ; the text should keep one."
+ },
+ {
+  "id": "R4-003",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 2,
+  "reason": "Echo's rule says 'its duration' and the record says only '+1 round'. A spell can write two durations or an EoT one, and nothing says which Echo lengthens. The cards quoted are placeholders, but the question is about the stretch, not about one card.",
+  "evidence": [
+   {
+    "file": "book/rules-src/10-magic.md",
+    "quote": "**Echo** (1 Surge): +1 round to its duration."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/spells.md",
+    "quote": "is Hazardous Terrain for 2 rounds [HT: Entering, Turn]: [V] 2 Fi. You gain **Cinder Mantle** (1 round)"
+   }
+  ],
+  "decided": "magic-design.md, decision 111 (Lucas: 'A is good'): Echo: +1 round. Nothing on a spell with several durations."
+ },
+ {
+  "id": "R4-004",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "True that the card doesn't name who chooses. It is one line of a placeholder spell, and Lucas asked not to be given single card details of these spells to decide. Read plainly, the cost is on the target's own Action, so the target pays it or doesn't.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/witch.md",
+    "quote": "Tier 1: The first [Move] Action the target uses on their turn costs 1 extra AP, or they fall Prone after their first square and the Action ends (2 rounds)."
+   },
+   {
+    "file": ".claude/rules/magic.md",
+    "quote": "never argue from one as settled or ask him to decide a single card's detail"
+   }
+  ],
+  "corrected": "Crooked Step's Tier 1 doesn't say who picks between the extra AP and the fall. A wording point on a placeholder card, not a rule question."
+ },
+ {
+  "id": "R4-006",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 1,
+  "reason": "True: the Talent doubles the Distance and Carry adds 2, and no rule orders a doubling and an increase of a Distance (Chapter 3 gives an order only for Speed). It matters to one build, and both are provisional playtest text.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/talents-party1.md",
+    "quote": "Effect: Your next [Spell] Action this turn has **double** its Distance (with range bands, only the first band doubles)."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "Add every increase to your Speed first."
+   }
+  ]
+ },
+ {
+  "id": "R4-008",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "Chapter 5 answers the build question: level 1 gives one Skill Talent, Talents come at even levels, and every slot beyond the playtest PCs' stays empty. Combat Talents are unwritten on purpose, and this is not a fight rule. What is left is the loose 'of level 1' in the note, and Chapter 5's claim that the category is written on the card (I couldn't check the built card; the card text shows none).",
+  "evidence": [
+   {
+    "file": "book/rules-src/05-characters.md",
+    "quote": "**Every other Talent slot stays empty.**"
+   },
+   {
+    "file": "book/rules-src/05-characters.md",
+    "quote": "At level 1, every class's list gives you one Skill Talent."
+   },
+   {
+    "file": "book/talents-design.md",
+    "quote": "each Talent card says its category (Combat Talent, Skill Talent)"
+   }
+  ],
+  "decided": "talents-design.md, T20 (Lucas, 2026-12-19: 'No, just add categories. Talents will gain categories.'): each Talent card says its category.",
+  "corrected": "A new level 1 character gets no Combat Talent (Chapter 5). The note's 'of level 1' is loose, and the Talent cards may not print the category that T20 and Chapter 5 say they carry."
+ },
+ {
+  "id": "R4-009",
+  "verdict": "known",
+  "weight": "decision",
+  "importance": 1,
+  "reason": "True, and already noted in the magic rules draft, which lists what the book says and what it doesn't: whether Subtle (I) or (H) hides anything is unsaid. No card has either trait yet.",
+  "evidence": [
+   {
+    "file": "book/rules-src/07-traits.md",
+    "quote": "**Subtle (I)** removes only **[Incanted]**, and **Subtle (H)** removes only **[Handle]**."
+   },
+   {
+    "file": "book/magic-rules-draft.md",
+    "quote": "Whether Subtle (I) or (H) hides anything is unsaid; as written, only full Subtle does."
+   }
+  ],
+  "decided": "Lucas, 2026-12-15 ('Confirm both'; magic-rules-draft.md section 5): Subtle removes both, Subtle (I) only Incanted, Subtle (H) only Handle. The draft notes the rest as unsaid."
+ },
+ {
+  "id": "R4-010",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "The recalling sentence names the Attribute itself (Mind) for skills that don't list it, so no GM is left with two answers: it is the specific rule. The sentence about a third Attribute is about how an attempt is described. Outside a fight; a clause saying 'even when Mind isn't one of the skill's two' would tidy it.",
+  "evidence": [
+   {
+    "file": "book/rules-src/18-skills.md",
+    "quote": "**Recalling something** is a Mind Check of the skill whose field it is: a beast is Survival, a poison Medicine, a spirit Arcana, a god Religion."
+   },
+   {
+    "file": "book/rules-src/18-skills.md",
+    "quote": "A skill never uses a third Attribute because of how it is described."
+   }
+  ],
+  "decided": "skills-design.md (the Skills pass, applied): recalling is a Mind Check of the skill whose field it is.",
+  "corrected": "Recalling uses Mind with the field's skill, by its own sentence. The sentence doesn't call itself an exception to 'one of its two Attributes'."
+ },
+ {
+  "id": "R4-011",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "The row can be read as 'costs no squares', and Chapter 3 says an ally's space is normal terrain for an Evade (1 square). With the Evade Action at 'Evade 1', the two readings put a PC in different squares.",
+  "evidence": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "quote": "Movement that doesn't trigger Reactions, in one piece; not into Difficult Terrain; an ally's space costs it nothing."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "an Evade crosses an ally's space as normal terrain"
+   }
+  ]
+ },
+ {
+  "id": "R4-012",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "The row drops the word that Chapter 10 and the rules draft keep: the second Surge comes when something else raises your Escalation. As written, the round's own rise would pay twice.",
+  "evidence": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "quote": "gain 1 each round after the first and 1 whenever your Escalation rises"
+   },
+   {
+    "file": "book/magic-rules-draft.md",
+    "quote": "1 at the start of every round after the first, and 1 whenever anything else raises your Escalation"
+   }
+  ],
+  "decided": "magic-rules-draft.md, section 6 [73, 90, 100]: 1 at the start of every round after the first, and 1 whenever anything else raises your Escalation."
+ },
+ {
+  "id": "R4-013",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "The row does leave out the Defense points and the floor, but the Glossary has them under Defense points, and nobody builds a character from a Glossary row: Chapter 4's list is the rule. A short row, not a wrong one.",
+  "evidence": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "quote": "each raises your Armor Defense or your Ward Defense by 1, or your Vigor or your Resolve by 4 (more from Stage 1)"
+   }
+  ],
+  "corrected": "The Resolve, Vigor row lists three of the five things that make the thresholds. The Defense points row covers the fourth."
+ },
+ {
+  "id": "R4-014",
+  "verdict": "holds",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "True: the row counts only blocked corners and says nothing of a creature on the line, which Chapter 3 treats as Low cover. A row that is shorter than its rule; the rule itself is right.",
+  "evidence": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "quote": "count the blocked corners of their space (for a larger creature, their least-covered square)"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "Creatures never count as blocked corners, and cover doesn't add up"
+   }
+  ]
+ },
+ {
+  "id": "R4-015",
+  "verdict": "holds",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "True: the row leaves out that every square is Difficult Terrain for a Blinded creature. A summary shorter than its rule.",
+  "evidence": [
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "Every square is [[Difficult Terrain]] for you."
+   },
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "quote": "You can't see: heard creatures are Hidden to you; your Rolls are Doomed, except Saves and [Unsighted] Actions"
+   }
+  ]
+ },
+ {
+  "id": "R4-016",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "The row says more than a short summary would: 'Forced Movement without a roll fails on you' implies that one with a roll works, and it drops Reposition. Chapter 8 asks the roll to beat the Action DC as well.",
+  "evidence": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "quote": "Forced Movement without a roll fails on you"
+   },
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "If the Action rolls, the movement also needs the roll to beat the [[Action DC]] of the Action that Immobilized you."
+   }
+  ]
+ },
+ {
+  "id": "R4-017",
+  "verdict": "partly",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "True that three class pages add no line. They are the trial and draft caster classes, and the row is a general sentence; nothing in a fight depends on it. 'Your class can add a line' would be exact.",
+  "evidence": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "quote": "Your class adds a line to it; an NPC has their own Basic attacks."
+   },
+   {
+    "file": "book/rules-src/12-paladin.md",
+    "quote": "Your [[Basic Attack]] gains, after its Tiers: **Strained:** You can Slide the target 1."
+   }
+  ],
+  "corrected": "The row says every class adds a line to the Basic Attack. Four class pages do; the three caster pages don't."
+ },
+ {
+  "id": "R4-018",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "Checked every chapter: 'Zone' with a capital is in Chapters 2 and 3 and on Push Through, and no chapter or Glossary row defines it. The card states how long a Zone's condition lasts as if a rule said so, and Chapter 8's only general rule gives the opposite (no duration: the whole encounter). The log has no definition either.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/folk.md",
+    "quote": "A condition a Zone or an Aura gives lasts while you are inside it, so it isn't one."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "while you're in a Zone"
+   },
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "a condition written with no duration lasts until the encounter ends (EoE)"
+   }
+  ]
+ },
+ {
+  "id": "R4-019",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 1,
+  "reason": "True: 'one adjacent enemy' names no creature to be adjacent to, and with Distance 4 the two readings pick different creatures. A wording point on a placeholder spell; Fire Bolt's stretch shows how the same thing is written in full.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/kineticist.md",
+    "quote": "Overcast: Carry. **+1 Surge:** Also affects one adjacent enemy."
+   },
+   {
+    "file": "book/rules-src/10-magic.md",
+    "quote": "The spells written so far are placeholders, made to test these rules."
+   }
+  ]
+ },
+ {
+  "id": "R4-020",
+  "verdict": "holds",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "True: the row and Chapter 1's Notation speak only of the Modifier 'used on the roll'; the Save Action's case is in Modifier Damage. The rule exists and is right; the row is short.",
+  "evidence": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "quote": "Damage equal to the Modifier used on the roll: your Arms Modifier on an Arms roll"
+   },
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "on a [[Save Actions|Save Action]], which you don't roll, it is the one its DC uses"
+   }
+  ]
+ },
+ {
+  "id": "R4-021",
+  "verdict": "holds",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "True: the row's list has no Defense points, and it says 'only at a new Stage' without the skill-point exception that Chapter 5 gives. Build time, not a fight.",
+  "evidence": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "quote": "Your numbers change only at a new Stage (Modifiers, Health, Rally Points, Stage increases; never your Attributes)."
+   },
+   {
+    "file": "book/rules-src/05-characters.md",
+    "quote": "(skill points are the exception: see [[Skill Points]])"
+   }
+  ]
+ },
+ {
+  "id": "R4-023",
+  "verdict": "holds",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "True: the row says 'its Tier's ticks' and Chapter 14 turns the Tiers over for a [Save] Action and removes none on a Tier with no damage. The GM runs Minions from Chapter 14; the row is short.",
+  "evidence": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "quote": "an Action removes its Tier's ticks once"
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "removes ticks by the Minion's own Save, turned over: its Tier 1 removes 3, its Tier 2 removes 2, its Tier 3 removes 1"
+   }
+  ]
+ },
+ {
+  "id": "R4-024",
+  "verdict": "holds",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "True: the Arms roll and Power roll rows keep 'and not the ... Save trait' and this row drops it.",
+  "evidence": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "quote": "| [[Rolls\\|**Signature roll**]] | An Action with the Signature trait. |"
+   },
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "An Action with the Signature trait, and not the Save trait. It rolls your Signature Modifier."
+   }
+  ]
+ },
+ {
+  "id": "R4-026",
+  "verdict": "holds",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "True: the row gives the pool by the Attributes and DC 13 with no 'unless the Lingering writes its own', which Chapter 8 has for both.",
+  "evidence": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "quote": "(Vigor for Bo/In, Resolve for Mi/Ap); Shake Off (1 AP) and a Save against DC 13 end it"
+   },
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "unless the Lingering writes its pool before the value"
+   }
+  ]
+ },
+ {
+  "id": "R4-027",
+  "verdict": "holds",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "Checked the cards: Quick Study, Never the Same Way Twice, Light Step, Sharp Eyes, Take Aim and Stoke have a cost and no Target line. Lucas ruled that every Action names its Target, 'You' included, and these were missed. No table is stopped: each plainly affects its user.",
+  "evidence": [
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "Every Action names its Target: **You** means only you."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/folk.md",
+    "quote": "Effect: Your next Action this turn doesn't trigger enemies' [[Reactions]]."
+   },
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "Apply the target: you, book and foundry."
+   }
+  ],
+  "decided": "Lucas (rules-backlog.md, v0.0.728): 'Apply the target: you, book and foundry.' Every Action names its Target; only a Feature or Passive and an Action that only changes the ground have none."
+ },
+ {
+  "id": "R4-028",
+  "verdict": "holds",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "True: the card points to Hide for a duration that is written only in Chapter 3, Hiding (what Point Out gives an ally). Neither the Hide card nor the Point Out card has it. A link to fix.",
+  "evidence": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/folk.md",
+    "quote": "This lasts as long as [[Point Out]]'s would (see [[Hide]])."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "becomes Hidden to the ally until the target leaves their square, uses Hide, or becomes Unsensed to the ally again through a newer effect"
+   }
+  ]
+ },
+ {
+  "id": "X1-001",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 2,
+  "reason": "Both rules are Lucas's own: 'If an Action in your Setup is disrupted, the rest of the Action still happens' (2026-11-15) and a movement the card says you must make that fails disrupts the Action (2026-11-18). Neither says which holds when a Reaction stops a Setup's 'must' movement halfway.",
+  "evidence": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "**If an Action in your Setup is disrupted, the rest of the Action still happens.**"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "If you can't make the whole movement, the Action is disrupted (see [[Linked Actions]])."
+   },
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "**a movement you can't make: 0 squares, unless the card says \"must\" (Lucas), then disrupted**"
+   }
+  ],
+  "decided": "Lucas, 2026-11-15 (rules-backlog.md, 'A RULE FOR SETUP'): a disrupted Setup lets the rest happen. Lucas, 2026-11-18: a movement you can't make is 0 squares, unless the card says 'must', then disrupted. The two were never set against each other."
+ },
+ {
+  "id": "X1-002",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 3,
+  "reason": "Lucas ruled that walking out fires the Trigger (3 to 4 for 'within 3'). A Trigger comes after the step, so the creature is then one square beyond a Reaction whose Distance equals its N, as Not One Step's does. The book says where 'within N' is checked for Moving Away and says nothing here, nor in which square a Tier 3 stops them.",
+  "evidence": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "4 squares to 3 doesn't count for \"within 3\", 3 to 2 does, 3 to 4 does."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "**Not One Step** (Reaction; Turn, 1R; Reach (2); the triggering creature)."
+   },
+   {
+    "file": "book/reactions-design.md",
+    "quote": "3 to 4 (walking out) fires"
+   }
+  ],
+  "decided": "Lucas, 2026-11-27 (reactions-design.md, 'DECIDED ... the rule for \"moves within N\"'): a creature moves within N squares of you when, with its own Move Action, it leaves a square within N; walking out fires. Where the Reaction's Distance is measured isn't covered."
+ },
+ {
+  "id": "X1-003",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 1,
+  "reason": "The two chapters pull apart as claimed: Chapter 1 lowers 'each Collision's damage', Chapter 4 calls the Collision the same Action's damage, and Chapter 1 gives a Resistance once for each subtype an Action deals. Lucas's rule was once per Action, never per instance; the Collision sentence was written without it. It needs Blunt damage, a wall and a Blunt Resistance at once.",
+  "evidence": [
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "So does damage a rule deals: Resistance Blunt 1 lowers each [[Collision]]'s damage by 1."
+   },
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "**Collision damage** from the same Action's Forced Movement is that Action's damage too, but a separate instance"
+   },
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "applied **once per Action or effect to all its damage of that subtype, both pools together** (never per instance: Lucas, PF2's trap)"
+   }
+  ],
+  "decided": "rules-backlog.md (Resistance, Weakness, Immunity): applied once per Action or effect to all its damage of that subtype, never per instance. Not said for a Collision that the same Action causes."
+ },
+ {
+  "id": "X1-004",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 2,
+  "reason": "The general rule gives the order for a creature that 'takes half' and not whose Resistance counts when the damage is split between two. Each Talent that splits writes its own order, and they differ; a card with no words of its own has no default. Protecting Reactions are a standard kind, so it will come back.",
+  "evidence": [
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "after the creature's Resistance and Weakness and before damage reductions and Guard"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/talents-pt.md",
+    "quote": "**your Resistance and Immunity don't reduce your part**, your Bound Ally's do reduce theirs."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Effect: the templar takes half of that damage (rounded up), and the ally takes the rest."
+   }
+  ]
+ },
+ {
+  "id": "X1-005",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 2,
+  "reason": "Several Lingerings says to keep the higher one and sends the reader to Stacking, where the lower one waits underneath. Lucas's decision is the first: a second Lingering of the same subtype 'keeps only the one with the higher average'. So the pointer to Stacking is what is wrong.",
+  "evidence": [
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "keep the one with the higher average (see [[Stacking]])"
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "when the higher one ends, the lower one is still there, its time still running"
+   },
+   {
+    "file": "book/magic-design.md",
+    "quote": "a second Lingering of the same subtype still keeps only the one with the higher average"
+   }
+  ],
+  "decided": "Lucas (magic-design.md, decision 82: 'B'): one Lingering for each damage subtype; a second of the same subtype keeps only the one with the higher average."
+ },
+ {
+  "id": "X1-006",
+  "verdict": "holds",
+  "weight": "fix",
+  "importance": 1,
+  "reason": "Chapter 1 says no Item Boon exists yet, and the armors give Boons with no name. Lucas ruled that Item names Boons and Banes too, and Chapter 2 calls an armor's passive an Item bonus, so the armors' Boons should carry the name and Chapter 1's 'None yet' is out of date. It matters only when a second item gives a Boon on the same roll.",
+  "evidence": [
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "| **Item** | What an item gives you | None yet |"
+   },
+   {
+    "file": "book/rules-src/15-gear.md",
+    "quote": "- **Passive:** a Save to end a [[Lingering]] on you gains 2 Boons."
+   },
+   {
+    "file": "book/rules-backlog.md",
+    "quote": "Item names Boons and Banes too"
+   }
+  ],
+  "decided": "Lucas, 2026-12-16 (rules-backlog.md): Item names Boons and Banes too. 2026-12-15: 'items add up to +2 but stay outside the cap of 4'."
+ },
+ {
+  "id": "X1-007",
+  "verdict": "holds",
+  "weight": "decision",
+  "importance": 1,
+  "reason": "True: the only cap written is 4, and Quickened and Slowed speak of 'your maximum AP' without saying what it is for a creature that regains 3. It changes something only when a Minion or a Grunt gains an AP outside Quickened, which is rare.",
+  "evidence": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "Unless otherwise stated, you can't have more than 4 AP."
+   },
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "your maximum AP is higher by the value while you are Quickened"
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Both have **3 AP** a turn."
+   }
+  ]
+ },
+ {
+  "id": "X1-008",
+  "verdict": "holds",
+  "weight": "tidy",
+  "importance": 1,
+  "reason": "True: the same section says a 0R Reaction uses no AP. The Frequency alone ends a chain, so the sentence only needs 'or costs AP' fixed.",
+  "evidence": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "Every Reaction has a Frequency and costs AP, so a chain always ends."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "A **0R** Reaction uses no AP; its Frequency still limits it."
+   }
+  ]
+ }
+]
