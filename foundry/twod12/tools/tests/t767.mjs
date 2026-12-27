@@ -17,6 +17,12 @@ console.log("--- a slow Check");
   const saved = C.turnSnapshot(t.c).combatants.find(c => c.id === t.A.id).flags.ap;
   say("the Check over: A's AP are back, and in the saved state of x's turn", [C.getAP(t.A), saved], [4, 4]);
 }
+{
+  const t = await table({ A: ["pc", 20], x: ["foe", 18] }); let answer; const waits = new Promise(r => { answer = r; });
+  Hooks.on("combatTurnChange", (c, prior) => { if (c === t.c && prior.combatantId === t.A.id && prior.round === 1) TE.atTurnEnd(prior, "check", () => waits); });
+  await t.c.nextTurn(); await pause(300); await t.c.nextTurn(); await pause(300); await C.setAP(t.A, 1, "spent"); answer(); await pause(60);
+  say("A Check that ends in its creature's next turn gives no AP in it", [now(t.c), C.getAP(t.A)], ["2:A", 1]);
+}
 console.log("--- one object for every turn change");
 {
   const prior = {}, ran = []; let free; const first = new Promise(r => { free = r; });

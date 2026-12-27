@@ -156,6 +156,17 @@ Expect: It saved. Now its line is red, a message names it, and Save is off.
 Do: Press Revert, then open the Paladin in the compendium and press { }.
 Expect: The text can be read and not changed.
 
+### n1031-fall-place · v0.1.21 · The turn order when a creature falls
+Setup: A new encounter with **Aveline (level 1)**, **Durgan (level 1)**, an **Orc Warrior** and an **Ogre Chieftain**, started.
+Do: In the orc's turn, take Durgan's Vigor to 0 and let Durgan collapse.
+Expect: Durgan's picture moves to just before the orc, and it is still the orc's turn, on the HUD and in the tracker.
+Do: End turns until Durgan's has passed. The Check is due at its end.
+Expect: The Check comes first and the next creature can act without waiting. Nobody's turn is skipped or played twice.
+Do: Heal Durgan so they get up, then play one more round.
+Expect: Durgan is back at the old place, with one turn in the round and 4 AP.
+Do: End turns to the next round. On the turn of the first of the two PCs, swap with the other before acting.
+Expect: The two trade places and the other's turn starts. The first keeps the AP left for later in the round.
+
 ## Run 2: The HUD in a fight
 Setup: A fight in the Modern look: **Aveline (level 1)**, **Durgan (level 1)**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**. The first tests use this combat; a later test that names other creatures has its own Stage.
 
@@ -793,6 +804,13 @@ Do: After a fight, press JSON in the Encounter Log.
 Expect: It copies, with the map in it and no console error.
 
 ## With players
+
+### n1031-check-player · v0.1.21 · A player's Dying Check and the end of the turn
+Setup: A player connected with **Aveline (level 1)**, Dying, in a fight with an **Orc Warrior**. Dice So Nice on, if you use it.
+Do: End Aveline's turn, and the player rolls the Check.
+Expect: The orc's turn begins at once. When the Check is over, Aveline's EoT effects end and her AP come back, once.
+Do: Aveline is Down and Unconscious, not Dying. Let 1 hour pass.
+Expect: The player is asked which damage goes, Vigor or Resolve, and Aveline gets up with 1 Health left.
 
 ### n1030-init-player · v0.1.12 · The players' Initiative window
 Setup: A player connected with **Aveline (level 1)**, and an encounter with her and two **Goblin Sneak**, one hidden.

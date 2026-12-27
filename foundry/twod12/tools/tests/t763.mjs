@@ -68,7 +68,7 @@ const sq = { A: ["pc", 20], x: ["foe", 18, 0, "x"], y: ["foe", 18, 0, "x"], B: [
 }
 {
   const t = await at(sq, "x"); await down(t.y); say("it falls in the squad's own slot: before the squad", [order(t.c), now(t.c)], ["A y x B", "1:x"]);
-  await until(t.c, "x"); await C.performSwap(t.c, t.x.id, t.x.id); await up(t.y); say("back", order(t.c), "A x y B");
+  await until(t.c, "x"); await C.performSwap(t.c, t.x.id, t.x.id); await up(t.y); say("up again, its turn of this round taken: it waits", order(t.c), "A y x B"); await t.c.nextTurn(); say("back with the squad once the squad's turns are over", [order(t.c), now(t.c)], ["A x y B", "2:B"]);
 }
 {
   const t = await at(sq, "y"), was = PL.turnAt(t.c); await down(t.x); say("the first falls in the second's turn: still the same turn", [now(t.c), PL.turnAt(t.c) === was], ["1:y", true]);

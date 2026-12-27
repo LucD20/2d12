@@ -28,7 +28,8 @@ ok   a swap leaves the fallen one's home alone: ["B D x A",[5.5,2]]
 ok   one falls, the other stands: ["A x y B",3,[2.5,3]]
 ok   back with its squad: ["A x y B",[3,null]]
 ok   it falls in the squad's own slot: before the squad: ["A y x B","1:x"]
-ok   back: "A x y B"
+ok   up again, its turn of this round taken: it waits: "A y x B"
+ok   back with the squad once the squad's turns are over: ["A x y B","2:B"]
 ok   the first falls in the second's turn: still the same turn: ["1:y",true]
 --- durations
 ok   B gave a round in its slot, then falls: its old slot still counts it: ["A x B y",["Lab Round"]]

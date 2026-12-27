@@ -6,51 +6,60 @@ Current version: **v0.1.17**. Tests: `node tools/tests/run.mjs` (703 tests; test
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
-## THE RULEBOOK AUDIT (Lucas's answers, 2026-12-27; the card texts are in v0.1.18, none of this is built)
+## THE RULEBOOK AUDIT (Lucas's answers, 2026-12-27; the card texts are in v0.1.18, the rules in v0.1.21)
 
 He approved all 19 fixes. How to build each, its files, risks and tests: `book/audit-2026-12-27/options-2.json`, by id. F1-001, F1-004 and R3-006 read the same Initiative number: build them together. F2-002, F2-006 and F2-007 may add an option to the Effects system: he said yes to them on the page.
 
-- [ ] **F1-001** Swapping Initiative with tied creatures.
-- [ ] **F1-002** A Critical for each target.
-- [ ] **F1-003** A Minion that becomes Bloodied.
-- [ ] **F1-004** Tied creatures don't share a slot.
-- [ ] **F1-005** Slowed with its own duration.
-- [ ] **F1-006** Collision counts to the chosen square.
-- [ ] **F1-007** Entering when you cross the whole area.
-- [ ] **F1-008** Reposition inside the same hazard.
-- [ ] **F1-009** Boons and Banes on the Dying Check.
-- [ ] **F1-010** Who threatens.
-- [ ] **F1-011** Riled, Winded and Boss Punch texts.
-- [ ] **F1-012** The help text of Ranged.
-- [ ] **F2-001** Almain Rivet only cancels the flanking Boon.
-- [ ] **F2-002** Feint's Critical ends with your turn.
-- [ ] **F2-003** Living Stone answers the Action only.
-- [ ] **F2-004** Blood for Blood answers the Action only.
-- [ ] **F2-006** Light Step covers Advances only.
-- [ ] **F2-007** Take Aim at maximum range.
-- [ ] **F2-009** Living Stone and Field Harness bonuses count toward the limit of 4 (`countsAs: "bonus"`). The armor's gets no Item name (his note on X1-006: "lets leave armor without item name").
+- [x] **(v0.1.21: places are traded, `places.mjs`; t762)** **F1-001** Swapping Initiative with tied creatures.
+- [x] **(v0.1.21: `actions.mjs`, `ccdamage.mjs`; t780)** **F1-002** A Critical for each target.
+- [x] **(v0.1.21: `damage.mjs`; t780)** **F1-003** A Minion that becomes Bloodied.
+- [x] **(v0.1.21: only a squad shares a slot; t762)** **F1-004** Tied creatures don't share a slot.
+- [x] **(v0.1.21: it stays and costs its AP each turn; t674, t764)** **F1-005** Slowed with its own duration.
+- [x] **(v0.1.21: `forcedmove.mjs`; t781)** **F1-006** Collision counts to the chosen square.
+- [x] **(v0.1.21: `areafx.mjs`; t781)** **F1-007** Entering when you cross the whole area.
+- [x] **(v0.1.21: `forcedmove.mjs`; t781)** **F1-008** Reposition inside the same hazard.
+- [x] **(v0.1.21: `down.mjs`; t765)** **F1-009** Boons and Banes on the Dying Check.
+- [x] **(v0.1.21: an NPC threatens with its [Melee] Basic attacks; `flanking.mjs`; t783)** **F1-010** Who threatens.
+- [x] **(v0.1.21: t766)** **F1-011** Riled, Winded and Boss Punch texts.
+- [x] **(v0.1.21: t766)** **F1-012** The help text of Ranged.
+- [x] **(v0.1.21: data; t787)** **F2-001** Almain Rivet only cancels the flanking Boon.
+- [x] **(v0.1.21: `until: "endOfOriginTurn"`; t764)** **F2-002** Feint's Critical ends with your turn.
+- [x] **(v0.1.21: data; t787)** **F2-003** Living Stone answers the Action only.
+- [x] **(v0.1.21: data; t787)** **F2-004** Blood for Blood answers the Action only.
+- [x] **(v0.1.21: an existing fact, no new option; t787)** **F2-006** Light Step covers Advances only.
+- [x] **(v0.1.21: `rangeBanes: "far"`; t787)** **F2-007** Take Aim at maximum range.
+- [x] **(v0.1.21: data; t787)** **F2-009** Living Stone and Field Harness bonuses count toward the limit of 4 (`countsAs: "bonus"`). The armor's gets no Item name (his note on X1-006: "lets leave armor without item name").
 
 **His decisions that Foundry has to follow** (the rule is in the book; the ones marked "check" weren't compared with the code):
 
-- [ ] **C1-010** two Pushes from one Action: only the highest value counts (the card shows two buttons).
+- [x] **(v0.1.21: t782)** **C1-010** two Pushes from one Action: only the highest value counts (the card shows two buttons).
 - [ ] **C1-011** Weapon Infusion (Thrown): the player chooses the Distance; the card's Foundry text waits for it.
-- [ ] **C2-011** Leaning doesn't end Hide (`hide.mjs` highCoverAgainst).
-- [ ] **C2-016** Relocate with a weapon uses its Range as your Reach for the path (`forcedmove.mjs`).
-- [ ] **R3-003** damage halved or split against a Minion: half of the ticks, rounded up (`damage.mjs` minionTicksOf).
-- [ ] **R3-006** a squad swaps Initiative as one (`combat.mjs` performSwap).
-- [ ] **R1-006** check: the end of a turn: Check, damage, EoT effects, AP.
-- [ ] **R2-016** check: an Action is against every creature it targets, allies included, but not yourself (Provoked, Vulnerable, Hidden); a willing ally who can't perceive you never makes it Favored.
-- [ ] **R1-002** check: no healing every hour while Unconscious; a Down creature gets up after 1 hour with 1 Health left (they choose Vigor or Resolve).
-- [ ] **R1-009** check: a Last Gasp happens even after another Reaction to the same Action.
-- [ ] **R1-013** check: Nonlethal is free on an Action with no roll and no Save.
-- [ ] **R2-003** check: a movement stopped in another creature's square goes back to the last free square.
-- [ ] **R2-013** check: a Bloodied enemy doesn't block the diagonal.
-- [ ] **R2-008, R1-005** check: two Slowed end together; a hit on a fallen PC is one roll on the Table.
-- [ ] **R4-001, R4-003** check: Safe spares allies the Lingering; Echo lengthens every duration in rounds.
-- [ ] **X1-001** check: a Setup you must make, disrupted, loses the whole Action.
-- [ ] **X1-003, X1-004** check: Resistance lowers the blow and its Collision; split damage is split first.
-- [ ] **R1-014** a creature that falls Unconscious while Down moves to just before that turn, and back when they get up (`combat.mjs`; build it with F1-001, F1-004, R3-006).
-- [ ] **X1-007** check: a Grunt or a Minion can't go over 3 AP.
+- [x] **(v0.1.21: t786)** **C2-011** Leaning doesn't end Hide (`hide.mjs` highCoverAgainst).
+- [x] **(v0.1.21: t781)** **C2-016** Relocate with a weapon uses its Range as your Reach for the path (`forcedmove.mjs`).
+- [x] **(v0.1.21: t780)** **R3-003** damage halved or split against a Minion: half of the ticks, rounded up (`damage.mjs` minionTicksOf).
+- [x] **(v0.1.21: before any of them has acted, one pays; t762)** **R3-006** a squad swaps Initiative as one (`combat.mjs` performSwap).
+- [x] **(v0.1.21: `turnend.mjs` atTurnEnd; t764, t765)** **R1-006** check: the end of a turn: Check, damage, EoT effects, AP.
+- [x] **(v0.1.21: `sensemods.mjs`; t786)** **R2-016** check: an Action is against every creature it targets, allies included, but not yourself (Provoked, Vulnerable, Hidden); a willing ally who can't perceive you never makes it Favored.
+- [x] **(v0.1.21: the hourly healing is gone; `sleep.mjs`; t765)** **R1-002** check: no healing every hour while Unconscious; a Down creature gets up after 1 hour with 1 Health left (they choose Vigor or Resolve).
+- [x] **(v0.1.21: already right; t786)** **R1-009** check: a Last Gasp happens even after another Reaction to the same Action.
+- [x] **(v0.1.21: a switch in the roll window; t785)** **R1-013** check: Nonlethal is free on an Action with no roll and no Save.
+- [x] **(v0.1.21: t784)** **R2-003** check: a movement stopped in another creature's square goes back to the last free square.
+- [x] **(v0.1.21: t784)** **R2-013** check: a Bloodied enemy doesn't block the diagonal.
+- [x] **(v0.1.21: both already right; t764, t765)** **R2-008, R1-005** check: two Slowed end together; a hit on a fallen PC is one roll on the Table.
+- [x] **(v0.1.21: t785)** **R4-001, R4-003** check: Safe spares allies the Lingering; Echo lengthens every duration in rounds.
+- [x] **(v0.1.21: t784)** **X1-001** check: a Setup you must make, disrupted, loses the whole Action.
+- [x] **(v0.1.21: t780, t781; one card left, below)** **X1-003, X1-004** check: Resistance lowers the blow and its Collision; split damage is split first.
+- [x] **(v0.1.21: `places.mjs`, `combat.mjs` placeChanges; t763)** **R1-014** a creature that falls Unconscious while Down moves to just before that turn, and back when they get up (`combat.mjs`; build it with F1-001, F1-004, R3-006).
+- [x] **(v0.1.21: already right; t764)** **X1-007** check: a Grunt or a Minion can't go over 3 AP.
+
+**Left after v0.1.21, each waiting on Lucas:**
+
+- [ ] **C1-011** asks for a new option: an "optional" switch on the rule that changes an Action's Distance, asked in the roll window. Until then Foundry sets 4 / 8 / 12 by itself.
+- [ ] **X1-004, Shield the Faithful (Ash Templar):** it shares `heldDamage: "shareHalf"` with Bear the Blow, whose card says your Resistance doesn't reduce your part, so the Templar's own Resistance doesn't count. The smallest extension: a second value for Bear the Blow.
+- [ ] **R1-014, when a creature gets up between its two places:** its old place still to come after a turn taken while waiting: it waits until that place has passed (built, so nobody has two turns in a round). Its old place already passed and its waiting turn still to come: it returns at once and has no turn that round, as the book reads.
+- [ ] **F2-001, Almain Rivet:** the book says flanking gives no Boon against you; the rule is a Field Bane on the flanker, which differs when the flanker is at the limit of 2 Field Boons or 2 Field Banes. It needs an option "no Boon from flanking against them".
+- [ ] **A swap with a fallen ally who waits** is allowed today: the Check then comes at once. The book doesn't say.
+- [ ] **By hand:** Safe on damage with no area (Fault Line) and on a Lingering written only as a stretch's words (Burning Ground).
 
 ## FOUND IN FIGHT 3'S LOG (2026-12-26, v0.1.7)
 
@@ -161,10 +170,10 @@ He approved all 19 fixes. How to build each, its files, risks and tests: `book/a
 - [x] **(v0.0.978)** **Rules text (book first):** Riled loses "Its twin, for Body and Instinct, is Winded."; Dwarves don't take Bulky from Heavy armor (only Bulky).
 - [ ] **Pyre Burst used twice:** Lucas retests; nothing changed. **Fault Line's strength:** still discussed.
 
-## PLACES IN THE TURN ORDER (Lucas, 2026-12-24; in the book, Chapter 2; nothing built)
+## PLACES IN THE TURN ORDER (Lucas, 2026-12-24; in the book, Chapter 2; the places built in v0.1.21)
 
-- [ ] **Fixed places:** set when Initiative is rolled, as many for each group as the largest has (a squad counts as one). Today `combat.mjs setupTurns` runs `zipper` on who is left each time, so deleting a dead creature from the tracker lets its side send the next one.
-- [ ] **Swap with an empty place:** `performSwap` trades two creatures' Initiative values, so it has nothing to trade with an empty place. `swapCandidates` offers allies only; the strip's Swap needs the empty places to click. The next creature's turn then starts.
+- [x] **(v0.1.21: `places.mjs`; t762)** **Fixed places:** set when Initiative is rolled, as many for each group as the largest has (a squad counts as one). Today `combat.mjs setupTurns` runs `zipper` on who is left each time, so deleting a dead creature from the tracker lets its side send the next one.
+- [ ] **Swap with an empty place:** the places exist since v0.1.21 and `performSwap` trades them; what is missing is choosing an empty one. `swapCandidates` offers allies only; the strip's Swap needs the empty places to click. The next creature's turn then starts.
 - [x] **(v0.1.3: `effects.mjs durationStep`; t698)** **Durations count down on an empty place too** (a round's effect applied in the slot of a creature now dead or swapped away). With Foundry's Skip Defeated off, a Defeated creature's place counts one turn early.
 
 ## FOUND BY THE RULER AUDIT (2026-12-23; nothing built; each with its lines in `book/research/raw/2026-12-23-audit-foundry-math.md`)

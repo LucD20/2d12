@@ -1,0 +1,5 @@
+ok   random fights: one turn a round, 4 AP at each start, everyone back in place: []
+ok   enough of them
+ok   the last one falls in the first turn: "D A x B y"
+ok   back up after its turn: last again, and A begins the round: ["A x B y D","3:A"]
+all ok

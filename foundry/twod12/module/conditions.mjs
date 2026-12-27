@@ -172,11 +172,11 @@ export function registerConditionRules() {
   });
   Hooks.on("combatTurnChange", (combat, prior) => {
     if (!game.user.isActiveGM) return;
-    const ended = turnEnder(combat, prior), t = turnAtPrior(combat, prior);
+    const ended = turnEnder(combat, prior), t = turnAtPrior(combat, prior), r = prior?.round;
     // v0.1.21 (the audit, R1-006): two steps of the turn's end, the damage before the Effects (turnend.mjs)
     atTurnEnd(prior, "damage", async () => {
     // v0.0.631 (playtest 25, B6: "Sylwen takes 2 Vigor" written in the next creature's turn): the tick's log line goes in the turn that ended
-    const logAt = ended && prior ? { r: prior.round, t, own: { id: ended.tokenId ?? ended.actorId ?? "", name: (await import("./enclog.mjs")).cleanCreatureName(ended.token?.name ?? ended.name ?? "") } } : null;
+    const logAt = ended && prior ? { r, t, own: { id: ended.tokenId ?? ended.actorId ?? "", name: (await import("./enclog.mjs")).cleanCreatureName(ended.token?.name ?? ended.name ?? "") } } : null;
     if (ended?.actor) { try { await bleedAtTurnEnd(ended.actor, { logAt }); } catch (e) { console.warn("twod12 | Bleed", e); } }
     for (const c of combat.combatants) if (c.id !== ended?.id && c.actor) { try { await bleedAtTurnEnd(c.actor, { onlyHalf: true }); } catch (e) { console.warn("twod12 | Shake Off", e); } }   // v0.0.427
     });
