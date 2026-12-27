@@ -19,5 +19,5 @@ console.log("next:roll read:", inl.includes('key === "next") cfg.next'), "| stor
   "| an Action's roll:", src("module/actions.mjs").includes("kept, { rolled, targetUuids: targetActorUuids, use: true, ...used })"), "| a Move doesn't:", src("module/move.mjs").includes('expireOnUse(c.actor, new Set(["move"]), new Set(), { use: true, ...dragUse(c.actor, spent ? 1 : 0) }).catch'));
 console.log("--- the Save Action's Nonlethal switch");
 const ri = src("module/rollinput.mjs"), ac = src("module/actions.mjs");
-console.log("the chip on a Save Action:", ri.includes('label: `${nl ? "Lethal" : "Nonlethal"}: +1 Boon on each Save`'), "| no Bane on the user:", ac.includes("if (nlSwitched && !saveAct) { extraMods.push("),
+console.log("the chip on a Save Action:", ri.includes('label: `${nl ? "Lethal" : "Nonlethal"}: +1 Boon on each Save`'), "| no Bane on the user:", ac.includes("if (nlSwitched && !saveAct && !version.noTiers) { extraMods.push("),
   "| the Save card's Boon and damage:", ac.includes("cfg.nonlethal = dealsNl;") && ac.includes("cfg.boon = (Number(cfg.boon) || 0) + 1"));

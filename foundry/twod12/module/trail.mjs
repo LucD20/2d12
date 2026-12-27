@@ -42,11 +42,11 @@ const gridSize = () => globalThis.canvas?.grid?.size ?? 100;
 const finishing = new Set();
 
 /** A movement granted with |trail: (move.mjs grantFreeMove): the Trail starts at the token's square. An earlier Trail still open ends first. */
-export async function armTrail(c, token, { fx, name = "", actUuid = "" } = {}) {
+export async function armTrail(c, token, { fx, name = "", actUuid = "", echo = 0, safe = false } = {}) {
   if (!c || !token || !fx) return;
   if (c.getFlag?.(F, "trail")) await finishTrail(c);
   const doc = token.document ?? token;
-  await c.setFlag(F, "trail", { fx, name, actUuid, tokenId: doc.id, w: Number(doc.width) || 1, h: Number(doc.height) || 1, steps: [cellOf({ x: doc.x + 2, y: doc.y + 2 })] });
+  await c.setFlag(F, "trail", { fx, name, actUuid, ...(echo ? { echo } : {}), ...(safe ? { safe } : {}), tokenId: doc.id, w: Number(doc.width) || 1, h: Number(doc.height) || 1, steps: [cellOf({ x: doc.x + 2, y: doc.y + 2 })] });
 }
 /** A piece of the movement (preMoveToken, accepted): its path of top-left points is added to the Trail. */
 export async function trailPiece(c, path) {
@@ -72,8 +72,8 @@ export async function finishTrail(c) {
     if (!cells.length) return;
     let item = null; try { item = await fromUuid(t.fx); } catch (e) { item = null; }
     if (item?.system?.where !== "onMap") return console.warn(`twod12 | Trail: ${t.fx} is not an Effect placed on the map`);
-    const { zoneFromItem } = await import("./zone.mjs");
-    const zone = zoneFromItem(item), time = zone.ends?.duration, rounds = time?.until === "rounds" ? Number(time.rounds) || 0 : 0;
+    const { zoneFromItem, withOvercast } = await import("./zone.mjs");
+    const zone = withOvercast(zoneFromItem(item), t), time = zone.ends?.duration, rounds = time?.until === "rounds" ? (Number(time.rounds) || 0) + (Number(t.echo) || 0) : 0;   // R4-003: Echo lengthens the Trail too
     const token = c.token?.object ?? canvas.tokens?.get?.(t.tokenId) ?? null;
     const { startTemplate } = await import("./template.mjs");
     await startTemplate({ at: "cells", cells, shape: "trail", quick: true, auto: true, places: true, rounds, targets: "all", zone, source: t.name || item.name }, { token, actUuid: t.actUuid || "" });

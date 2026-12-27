@@ -262,7 +262,9 @@ export function shiftPerception(best, shift, label = "") {
 }
 /** Pure: one step better (Hidden as Obscured, Obscured as Clear; Unsensed and Clear stay). */
 export const calledOut = best => shiftPerception(best, -1, "Called Out");
-export function youGain(seen, mine) {
+/** ally: a creature on your side: never a gain (book, Chapter 3, Senses: "nor against a willing ally"; the audit, R2-016). */
+export function youGain(seen, mine, ally = false) {
+  if (ally) return "";
   const r = v => RANK[v || "clear"] ?? 3, sv = seen || "clear", mv = mine || "clear";
   if (sv === "hidden" || sv === "unsensed" || r(mv) >= r(sv)) return "";
   return mv === "obscured" ? "boon" : "favored";

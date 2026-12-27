@@ -57,6 +57,10 @@ export async function placeZoneItem(item) {
   return startTemplate({ shape, distance: size, within, quick: true, places: true, rounds, targets: "all", zone: { ...zoneFromItem(item), ...(act?.area ? { areaText: act.area } : {}) }, source: item.name });
 }
 
+/** Pure: a Zone with what its spell's Overcast gives it, kept on the placed area: Safe (its damage, a Lingering included, only to enemies) and Echo (the
+ *  rounds more of what it gives; its own rounds are counted where it is placed). Read by areafx.mjs htHitMany. */
+export const withOvercast = (zone, { echo = 0, safe = false } = {}) => ({ ...zone, ...(safe ? { safeDamage: true } : {}), ...(Number(echo) > 0 ? { echo: Number(echo) } : {}) });
+
 /**
  * v0.0.327 (PACK ZONE): what a Zone keeps on its Region, from its Effect ("Where it is: On the map"): its name, its rows (Carries, Heals, Hazard,
  * Difficult Terrain, each with its Who), its Ends (Time, Origin goes Down, Someone uses an Action), its colors, the names of the Effects it carries.

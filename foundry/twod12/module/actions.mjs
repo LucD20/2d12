@@ -18,6 +18,7 @@ import { spendCant, paySpend, priceTail, spendMatters, spendWords } from "./pric
 import { weaponUse, weaponRanges, rangeEnds, npcBasics } from "./weaponrange.mjs";
 import { rollTraits, saveDcOf, listedDefenses, signatureChoiceKey, spellMarks } from "./rollsource.mjs";
 import { perceptionOf, perceive, youGain } from "./senses.mjs";
+import { senseModsVs, allyOf } from "./sensemods.mjs";
 import { HELPS, helpedAlly, endCore, easeAfterUse } from "./helpally.mjs";
 import { parseArea, actsOnUser, costsR, TWOD12, poolTag, expandAsText, areaButton, areaConfigOf, autoChip } from "./config.mjs";
 import { weaponsFor, hasProp, heldFirst } from "./fists.mjs";
@@ -60,7 +61,7 @@ import { reactionsOffWhy, useBlockedWhy } from "./condrules.mjs";   // v0.0.314 
 import { seenBy } from "./states.mjs";
 import { hasCore, rulesOfType, shortName, useFactsOf, ruleHolds, momentFacts, itemIdMarks, weaponMarks } from "./rulequery.mjs";
 import { consumeGrant, attachGrantCard, withGrantLine } from "./freeuse.mjs";
-import { zoneOf } from "./zone.mjs";   // v0.0.261 (Consecrated Ground): the zone a Version's effects describe goes on the placed area
+import { zoneOf, withOvercast } from "./zone.mjs";   // v0.0.261 (Consecrated Ground): the zone a Version's effects describe goes on the placed area
 import { updateOdds, applyTalentMods, tierLines, liveAvg } from "./preview.mjs";
 const { DialogV2 } = foundry.applications.api;
 import { ensureFreeHand } from "./hands.mjs";
@@ -803,7 +804,7 @@ export async function useAction(actor, item, opts = {}) {
     const t = zn.zone.ends?.duration; if (!areaSet.rounds && t?.until === "rounds") areaSet.rounds = t.rounds; } }
   const ovPre = opts.rdState?.overcast?.school ?? [];
   if (areaSet && Number(areaSet.rounds) > 0) areaSet.rounds = Number(areaSet.rounds) + stretchCount(ovPre, "echo");
-  if (areaSet?.zone && ovPre.includes("safe")) areaSet.zone = { ...areaSet.zone, safeDamage: true };
+  if (areaSet?.zone) areaSet.zone = withOvercast(areaSet.zone, { echo: stretchCount(ovPre, "echo"), safe: ovPre.includes("safe") });
   if (!deferArea && areaSet && canvas.ready && canvas.grid?.isSquare) {   // no square grid: no placing, rolled as before
     const { startTemplate } = await import("./template.mjs");
     const outcome = {}; areaOutcome = outcome;
@@ -1034,7 +1035,7 @@ export async function useAction(actor, item, opts = {}) {
         if (seenT === "obscured") extraMods.push({ id: `syn:obscured|${a.uuid}`, name: `Obscured (${tk.name})`, boons: 0, banes: 1, bb: "field", match: true, predicate: `You perceive ${tk.name} as Obscured: ${pv.why}` });
         if (seenT === "hidden") { row.doomed = true; row.note.push({ text: "Hidden", cls: "bane" }); if (saveAct) extraMods.push(saveSense("hidden", tk.name, pv.why, a.uuid)); }
         const pm = perceive(tk, selfToken, { loe: !coverBetween(tk, selfToken)?.noLoE }), mineT = pm.level === "clear" ? "" : pm.level;
-        const gain = youGain(seenT, mineT);   // v0.0.410 (book, Senses): only when it perceives you worse than you perceive it
+        const gain = youGain(seenT, mineT, allyOf(actor, a));   // v0.0.410 (book, Senses): only when it perceives you worse than you perceive it
         if (gain === "boon") extraMods.push({ id: `syn:obscured-you|${a.uuid}`, name: `Obscured by ${tk.name}`, boons: 1, banes: 0, bb: "field", match: true, predicate: `${tk.name} perceives you as Obscured: ${pm.why}` });
         if (gain === "favored") { row.favored = true; row.note.push({ text: `${mineT === "hidden" ? "Hidden" : "Unsensed"} to it`, cls: "boon" }); if (saveAct) extraMods.push(saveSenseYou(mineT, tk.name, pm.why, a.uuid)); }
       }
@@ -1104,8 +1105,12 @@ export async function useAction(actor, item, opts = {}) {
     if (selfToken) { const pv = perceive(targetToken, selfToken, { loe: !coverBetween(targetToken, selfToken)?.noLoE }); mine = pv.level === "clear" ? "" : pv.level; mineWhy = pv.why; }
     else mine = perceptionOf(actor);
   }
-  if (youGain(seen, mine) === "boon") extraMods.push({ id: "syn:obscured-you", name: "Obscured", full: true, boons: 1, banes: 0, bb: "field", match: true, predicate: `Your target perceives you as Obscured: ${mineWhy || "status"}` });
-  const unseenYou = youGain(seen, mine) === "favored";   // v0.0.410 (book, Senses): only when it perceives you worse than you perceive it, never against a creature Hidden to you
+  // the audit, R2-016 (book, Chapter 2, Against a creature): the ally a Break Free frees is a target like any other, though the roll has a set DC
+  const helped = freed && freed !== actor ? freed : null, soloVs = rollsAtOthers && targetToken?.actor ? [targetToken.actor] : helped ? [helped] : [];
+  if (helped) extraMods.push(...senseModsVs(actor, helped));
+  const gainYou = youGain(seen, mine, !!targetToken?.actor && allyOf(actor, targetToken.actor));   // the audit, R2-016: never against a willing ally
+  if (gainYou === "boon") extraMods.push({ id: "syn:obscured-you", name: "Obscured", full: true, boons: 1, banes: 0, bb: "field", match: true, predicate: `Your target perceives you as Obscured: ${mineWhy || "status"}` });
+  const unseenYou = gainYou === "favored";   // v0.0.410 (book, Senses): only when it perceives you worse than you perceive it, never against a creature Hidden to you
   if (saveAct && !multi && (seen === "hidden" || seen === "unsensed")) extraMods.push(saveSense(seen, targetToken.name, seenWhy));
   if (saveAct && unseenYou) extraMods.push(saveSenseYou(mine, targetToken?.name ?? "Your target", mineWhy || "status"));
   // v0.0.875 (Lucas, 2026-12-19: "Build with the warning"): a Power or [Spell] Action (no weapon) with a Distance in squares: a target beyond its
@@ -1255,7 +1260,7 @@ export async function useAction(actor, item, opts = {}) {
     };
     const { effectiveSurge: preEffSurge } = await import("./hooks.mjs");
     const preSurge = preEffSurge(actor, item, versions[0], { basicKey: basicKey ?? "" }).cost;
-    let inp = await rollDialogInput({ actor, item, versions, src, useTraits, dlgTraits, previewWeapon, multi, perT, aimed, targetToken, rollsAtOthers, isSelf, areaSet, areaOutcome, extraMods, forVersion: ap => ({ steps: stepsAt(ap), bonusSeen: bonusSeenAt(ap) }), newAction, usesReload,
+    let inp = await rollDialogInput({ actor, item, versions, src, useTraits, dlgTraits, previewWeapon, multi, perT, aimed, targetToken, helped, rollsAtOthers, isSelf, areaSet, areaOutcome, extraMods, forVersion: ap => ({ steps: stepsAt(ap), bonusSeen: bonusSeenAt(ap) }), newAction, usesReload,
       saveAct, setupPending: setupLater && hasSetupMove, notices: [...extraNotices], warns: dlgWarns, opts, dcInfo, seen, seenWhy, mine, unseenYou, outOfRange, talentMods: talentModsFor(actor, item), partsFor, surgeCost: preSurge });
     // v0.0.444 (group 2; Lucas: "it shows buttons for each weapon to use"): two held weapons fit: a column for each (its Distance, its Tiers, its
     // hand's Banes) and a Roll button for each; the dialog is the main hand's, the other's Roll runs the Action again with that weapon at once
@@ -1372,7 +1377,7 @@ export async function useAction(actor, item, opts = {}) {
               : undefined
     },
     dcNote: multi ? perT.map(p => `${p.name} DC ${p.dcInfo.dc}`).join(" \u00b7 ") : dcInfo.note,
-    targetActors: multi ? perT.map(p => p.actor) : rollsAtOthers && targetToken?.actor ? [targetToken.actor] : [],
+    targetActors: multi ? perT.map(p => p.actor) : soloVs,
     targetTiles: multi ? perT.map(p => ({ uuid: p.actorUuid, name: p.label, img: tokenPic(p.token) || (p.actor.img ?? ""), dc: p.dcInfo.dc })) : [],
     extraMods,
     notices: [...(opts.grant ? [{ text: `Granted use: ${String(opts.grant.effect?.name ?? opts.label ?? "").replace(/\s*\(.*\)\s*$/, "")}, ${opts.grant.grant?.ap ? `${opts.grant.grant.ap} AP` : "free"}${opts.grant.grant?.boons ? `, ${opts.grant.grant.boons} Boon${opts.grant.grant.boons === 1 ? "" : "s"}` : ""}${opts.grant.grant?.banes ? `, ${opts.grant.grant.banes} Bane${opts.grant.grant.banes === 1 ? "" : "s"}` : ""} (${Math.max(0, (opts.grant.grant?.left ?? 1) - 1)} left after this)`, icon: "fa-gift", why: "A use another Action gave you: it doesn't count toward this Action's Frequency or the 3 Strikes of your turn. For a normal use, close this and Shift-click the use button." }] : []), ...extraNotices, ...(opts.splitMode ? [SPLIT_LABEL[opts.splitMode] ? { text: `Split: ${SPLIT_LABEL[opts.splitMode]}`, icon: "fa-code-branch", why: "A Split Action is used as an Action of the mode you chose (Weapon or Power)." } : { text: `Mode: ${opts.splitMode}`, icon: "fa-shapes", why: "An Art is used in the Mode you chose." }] : []), ...(wUse?.thrown && wUse.mode === "ranged" ? [{ text: `Thrown: Ranged, Range ${wUse.range.split("/").join(" / ")}`, icon: "fa-person-rifle", why: `${previewWeapon?.name} is thrown: a Ranged Action with its Thrown Range (the target is beyond its melee Range, or the Action is Ranged). It leaves your hand.` }] : [])],
@@ -1506,7 +1511,7 @@ export async function useAction(actor, item, opts = {}) {
   else if (title && it.vs) title += ` vs. ${it.vs === "roll" ? (TWOD12.attributes[src.vsKey || attrKey] ?? "") : it.vs === "armor" ? "AD" : it.vs === "ward" ? "WD" : TWOD12.attributes[it.vs]}`;
   // v0.0.283: Lethal switched to Nonlethal (or back) in the dialog: a Bane on the roll, and the damage follows the choice
   const nlSwitched = data.switchNl === "on", dealsNl = it.traits.has("nonlethal") !== nlSwitched;
-  if (nlSwitched && !saveAct) { extraMods.push({ id: "syn:nlswitch", name: dealsNl ? "Nonlethal instead" : "Lethal instead", boons: 0, banes: 1, match: true, predicate: "Book, Chapter 4: changing Lethal and Nonlethal costs a Bane" }); data.fx = [...(data.fx ?? []), "syn:nlswitch"]; }
+  if (nlSwitched && !saveAct && !version.noTiers) { extraMods.push({ id: "syn:nlswitch", name: dealsNl ? "Nonlethal instead" : "Lethal instead", boons: 0, banes: 1, match: true, predicate: "Book, Chapter 4: changing Lethal and Nonlethal costs a Bane" }); data.fx = [...(data.fx ?? []), "syn:nlswitch"]; }
   let chk = null;
   // v0.0.750 (stage 5): Shifting Aim's Field Boon and Cornered's Boon are effects.mjs modifierList's chips (their `when`), no hooks.mjs chips
   const fxm = resolveModifiers(actor, data.fx, extraMods);
@@ -1604,7 +1609,7 @@ export async function useAction(actor, item, opts = {}) {
   // v0.1.3 (C14): and what each target's own rules added ("the next Roll against them: an extra 1d6"), on that target
   if (chk || mres) { try { for (const [list, ta] of mres ? mres.map(r => [r.bonuses, r.token?.actor]) : [[bonuses, aimed[0]?.actor]]) await useTheirs(ta, list); } catch (e) { console.warn("twod12 | a target's bonus used", e); } }
   // The "once per round" Boons and Banes that were in the roll (Elusive on the target) are used too.
-  if (chk || mres) { try { await useOnceModifiers(actor, rt, multi ? perT.map(p => p.actor) : rollsAtOthers && targetToken?.actor ? [targetToken.actor] : [], null, data.fx); } catch (e) { console.warn("twod12 | once per round", e); } }
+  if (chk || mres) { try { await useOnceModifiers(actor, rt, multi ? perT.map(p => p.actor) : soloVs, null, data.fx); } catch (e) { console.warn("twod12 | once per round", e); } }
   const targetObjs = multi ? perT.map(p => p.token) : (!rollsAtOthers ? (selfToken ? [selfToken] : []) : aimed);
   const targetActorUuids = targetObjs.map(t => t?.actor?.uuid ?? t?.document?.actor?.uuid ?? "").filter(Boolean);
   // An effect whose Bonus Damage was unticked stays (it wasn't used).
@@ -1872,6 +1877,7 @@ export async function useAction(actor, item, opts = {}) {
           logId,
           ap: version.ap,
           ...(ovData?.echo ? { echo: Number(ovData.echo) } : {}),   // v0.0.952: Echo's rounds, for what its Tiers, Saves and buttons give
+          ...(ovData?.safe ? { safe: true } : {}),   // Safe, for the Trail its movement leaves (trail.mjs)
           ...(stretches.length ? { stretches } : {}),   // v0.0.945: the Overcast stretches chosen, for the damage
           apPaid: apCost,   // v0.0.219: what was really spent (a granted use: its own cost), for a Charge given up
           tier,
@@ -1970,7 +1976,7 @@ export async function useAction(actor, item, opts = {}) {
           try {
             const { startTemplate } = await import("./template.mjs");
             const t = zn.zone.ends?.duration, rounds = (t?.until === "rounds" ? t.rounds : 0) + (t?.until === "rounds" ? Number(ovData?.echo) || 0 : 0);
-            const zOut = ovData?.safe ? { ...zn.zone, safeDamage: true } : zn.zone;
+            const zOut = withOvercast(zn.zone, ovData ?? {});
             await startTemplate({ shape: zn.zone.shape || "emanation", distance: Math.max(1, Number(zn.zone.size) || 1), at: "self", quick: true, auto: true, places: true, rounds, zone: zOut, source: item.name }, { token: selfToken, ap: version.ap });
           } catch (e) { console.warn("twod12 | self Zone", e); }
         }

@@ -723,7 +723,7 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
     passEnemies: !!cfg.passEnemies, sneak: !!cfg.sneak, wasSneaking: !!c.getFlag(F, "sneaking"),
     stowAfter: cfg.stow && fAct?.drawnWeaponId ? { weaponId: fAct.drawnWeaponId, source: actName } : null, noFarther: noFarFlag, lineTo: lineFlag }));
   // v0.0.613 (book, Chapter 3, Trail; Cinder Stride): @Move[advance|...|trail:<Effect>]: the squares this movement leaves become that Effect's Zone
-  if (cfg.trail && token && kind !== "evade" && kind !== "charge") { try { await (await import("./trail.mjs")).armTrail(c, token, { fx: cfg.trail, name: actName, actUuid: actionUuidOf(ctx, actor) }); } catch (e) { console.warn("twod12 | Trail", e); } }
+  if (cfg.trail && token && kind !== "evade" && kind !== "charge") { try { await (await import("./trail.mjs")).armTrail(c, token, { fx: cfg.trail, name: actName, actUuid: actionUuidOf(ctx, actor), echo: ctx?.message?.getFlag?.(F, "action")?.echo, safe: ctx?.message?.getFlag?.(F, "action")?.safe }); } catch (e) { console.warn("twod12 | Trail", e); } }
   // v0.0.727 (Lucas, shove-follow): a chip's straight line uses the straight-line picker (as Lay On Hands' Setup, v0.0.714), not a free drag;
   // the free squares it doesn't use end with it
   if (lineTok && kind === "walk" && globalThis.canvas?.ready) {

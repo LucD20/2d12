@@ -113,7 +113,7 @@ export async function rollDialogInput(c) {
     // Pack CARD-ONE step 3: the card's lines of this Version, from the card model, in its order (the dialog places its Tier rows among them)
     let card = null;
     try { card = await versionCardLines(item, v0, { actor, weapon: c.previewWeapon ?? null, fists: item.getFlag?.("twod12", "weaponUse") === "fists", setupHtml: parts.setup || null }); } catch (e) { console.warn("twod12 | the card's lines", e); }
-    versions.push({ ap: v.ap, cost: vb.cost, disabled: vb.off, why: vb.why, traits, meta: { ...meta, setup: parts.setup ?? "" }, tiers: parts.tiers, crit: parts.crit, effects: parts.effects, diceBy: parts.diceBy ?? null, effectsFrom: 1, noTiers: !!v.noTiers, areaSize: Number(v.areaSize) || 0, noArea: !!v.noArea, noFrequency: !!v.noFrequency, card });   // v0.0.872: noArea (v0.0.870 read it from here, where it wasn't), noFrequency   // v0.0.616 (Lucas: Burning Ground's Area didn't change between 2 and 3 AP): its size, for area.labels
+    versions.push({ ap: v.ap, cost: vb.cost, disabled: vb.off, why: vb.why, traits, meta: { ...meta, setup: parts.setup ?? "" }, tiers: parts.tiers, crit: parts.crit, effects: parts.effects, diceBy: parts.diceBy ?? null, effectsFrom: 1, noTiers: !!v.noTiers, hurts: /@Damage\[/.test(`${v.effects ?? ""} ${v.after ?? ""}`), areaSize: Number(v.areaSize) || 0, noArea: !!v.noArea, noFrequency: !!v.noFrequency, card });   // v0.0.872: noArea (v0.0.870 read it from here, where it wasn't), noFrequency   // v0.0.616 (Lucas: Burning Ground's Area didn't change between 2 and 3 AP): its size, for area.labels
   }
   // the creatures (several: each its own Defense; one: the target, or the DC of an Action with no target)
   let creatures;
@@ -129,7 +129,7 @@ export async function rollDialogInput(c) {
   else if (c.rollsAtOthers && c.areaSet) creatures = [{ uuid: "none", name: c.areaOutcome?.ok ? "No creature in the area" : "No target", def: "DC", dc: c.opts.noTargetDc ?? 13, owned: true, area: true }];
   else creatures = [{ uuid: c.rollsAtOthers ? "none" : "self", name: c.rollsAtOthers ? "No target" : (c.isSelf ? "Your roll" : "No target"), def: "DC", dc: c.opts.noTargetDc ?? c.dcInfo.dc, owned: true }];
   const single = !c.multi ? creatures[0]?.uuid : null;
-  const targetActors = c.multi ? c.perT.map(p => p.actor) : c.rollsAtOthers && c.targetToken?.actor ? [c.targetToken.actor] : [];
+  const targetActors = c.multi ? c.perT.map(p => p.actor) : c.rollsAtOthers && c.targetToken?.actor ? [c.targetToken.actor] : c.helped ? [c.helped] : [];   // helped: the ally a Break Free frees (R2-016)
   // v0.1.3: the lines of the Version of this AP (a rule may ask the AP: "1 Boon with Actions of 2 AP or more"); the window shows the chosen one's
   const chipsAt = ap => {
     const chips = [], { steps, bonusSeen } = c.forVersion(ap);

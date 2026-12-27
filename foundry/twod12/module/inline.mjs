@@ -10,6 +10,7 @@ import { repositionOpts } from "./moveops.mjs";
 import { saveDcOf, chipTraits, spellMarks } from "./rollsource.mjs";
 import { rollSourceFor } from "./hooks.mjs";   // v0.0.874: the DC and Modifier of an always-Signature Action (Combat Hallmark)
 import { coverFromPoint, coverBetween } from "./cover.mjs";
+import { senseModsVs } from "./sensemods.mjs";   // the audit, R2-016: a chip's roll against a creature
 import { TWOD12, unconsciousDoom, doomStatus, cardVars, cardHead, prettyDamage, poolIcon, dtypeIcon } from "./config.mjs";
 import { wentTo } from "./util.mjs";   // v0.0.916: who a chip went to
 import { performCheck, performMultiCheck, checkHtml, esc, sgn, showDice, combineRolls, rollModeData } from "./roll.mjs";
@@ -706,6 +707,9 @@ export async function doCheck(kind, cfg, ctx = {}) {
     // v0.0.653 (Lucas, the Check window's mockup: Tumble's Bane named, an "Against" line, a Target button): the creatures past the first are a named
     // source ("A second creature"), no longer an unnamed Bane on the card's; the window's Target reads the creatures targeted now (listNow again)
     const vsMod = v => (v?.banes ? [{ id: "syn:vs", name: v.banes === 1 ? "A second creature" : `${v.banes} more creatures`, boons: 0, banes: v.banes, match: true, where: label, text: "" }] : []);
+    // the audit, R2-016 (book, Chapter 2, Against a creature): the creatures this roll is against: a dc:targets or vs: Check's, and the one an Action
+    // targets though its roll has a set DC (ctx.against: Rouse); their rules on rolls against them count, and how each perceives the other
+    const foesOf = list => (kind !== "Check" ? [] : ctx.against ? [ctx.against] : chipRollTargets(cfg, list)), xMods = (v, list) => [...vsMod(v), ...foesOf(list).flatMap(a => senseModsVs(actor, a))];
     const rollTr = chipTraits(kind, cfg, key), fromSet = fromList.length ? new Set(fromList) : null;
     const linkW = ctx.chainLink || ctx.about ? ` (${ctx.chainLink || ctx.about})` : "";   // v0.0.783: "link 2 of 4" in the window and the log
     const data = await askRoll(actor, {
@@ -716,12 +720,12 @@ export async function doCheck(kind, cfg, ctx = {}) {
       traits: rollTr,   // v0.0.670: roll:action counts as an Attribute Action roll; v0.0.771 (P1, C3): and the chip's Action
       from: fromSet,
       tiers: tierPreview,
-      extraMods: vsMod(vs0),
+      extraMods: xMods(vs0, list0),
       vs: vs0,
       // v0.0.771 (P1, C6): the creatures it rolls against are its roll's targets, so their rules on rolls against them count (chipRollTargets);
       // the Target button reads them again and rebuilds the list (mods)
-      targetActors: chipRollTargets(cfg, list0),
-      retarget: cfg.dcTargets ? async () => { const l = listNow(), v = vsFor(l); return { ...(v ?? {}), mods: [...modifierList(actor, rollTr, chipRollTargets(cfg, l), fromSet, { withDropped: true }), ...vsMod(v)] }; } : null,
+      targetActors: foesOf(list0),
+      retarget: cfg.dcTargets ? async () => { const l = listNow(), v = vsFor(l); return { ...(v ?? {}), mods: [...modifierList(actor, rollTr, foesOf(l), fromSet, { withDropped: true }), ...xMods(v, l)] }; } : null,
       defaults: {
         dc: vs0?.dc ?? cfg.dc,
         mod: cfg.adj,
@@ -735,7 +739,7 @@ export async function doCheck(kind, cfg, ctx = {}) {
     if (!data) continue;
     wentTo(ctx, actor);
     const vsT = data.vs === undefined ? vs0 : data.vs;
-    const fxm = resolveModifiers(actor, data.fx, data.extraMods ?? vsMod(vs0));
+    const fxm = resolveModifiers(actor, data.fx, data.extraMods ?? xMods(vs0, list0));
     const manB = Number(data.boons) || 0, manN = Number(data.banes) || 0;
     const mode = rollModeData(data.rollMode);
     // P1b (C6): a vs: Check against two creatures or more is split (Chapter 1, Several Targets): the dice are shared; each creature's DC, its rules on
@@ -744,7 +748,7 @@ export async function doCheck(kind, cfg, ctx = {}) {
     const splitEach = kind === "Check" && chipSplit(cfg, live) && (vsT?.each?.length ?? 0) > 1 ? vsT.each.filter(e => !gone.has(e.uuid)) : null;
     let multiRoll = null, splitRes = null;
     if (splitEach) {
-      const extra = data.extraMods ?? vsMod(vs0);
+      const extra = data.extraMods ?? xMods(vs0, list0);
       multiRoll = await performMultiCheck(splitSpecs(splitEach, data, { mod, adjLabel: adjLabelOf(data), resolve: ids => resolveModifiers(actor, ids, extra) }));
       splitRes = multiRoll.results.map((r, i) => ({ ...splitEach[i], chk: r.chk }));
     }
@@ -753,7 +757,7 @@ export async function doCheck(kind, cfg, ctx = {}) {
     lastTier = splitRes ? null : Number(chk.tier) || null;
     if (ctx.out) Object.assign(ctx.out, { total: Number(chk.total) || 0, dc, crit: !!chk.crit });
     // v0.0.793 (P1b plan C7; Lucas 2026-12-15, yes): a chip's Check uses up the once-a-round and next-roll rules that were in it, as an Action's roll does
-    useOnceModifiers(actor, rollTr, chipRollTargets(cfg, live), fromSet, data.fx).catch(e => console.warn("twod12 | once per round", e));
+    useOnceModifiers(actor, rollTr, foesOf(live), fromSet, data.fx).catch(e => console.warn("twod12 | once per round", e));
     expireOnUse(actor, rollTr, new Set(), { rolled: true, rollOnly: true, from: fromSet, tier: lastTier, crit: !!chk.crit }).catch(() => {});   // v0.0.458: a Bane "on its next roll" is spent by a Save or a Check too   // v0.0.736: a Save meets an Ends "they make a Save" (Unbound Mind)
     // v0.0.511 (core rework section R: Tumbles and their Checks): a card's Check goes to the Encounter Log (a Save is logged by its own card)
     // v0.0.751 (vs:): one roll, each creature's own DC and Tier (Chapter 1, Several Targets); one creature: the DC of the window (it can be changed)
@@ -800,7 +804,9 @@ export async function doCheck(kind, cfg, ctx = {}) {
 }
 
 async function doDamage(cfg, ctx = {}) {
-  const { comps, rolls } = await rollParts(cfg.parts.damage, cfg.nonlethal);
+  // the audit, R1-013: a chip of an Action's card deals the Action's kind: Nonlethal by its trait, or as it was switched when the Action was used
+  const nl = cfg.nonlethal || !!ctx?.message?.getFlag?.("twod12", "action")?.nl;
+  const { comps, rolls } = await rollParts(cfg.parts.damage, nl);
   if (!comps.length && !cfg.parts.texts.length && !cfg.parts.uuids.length) return;
   // v0.0.541 (Lucas, playtest 12: "Rebuke targeted Aveline instead of the triggering creature"): a chip run in a chain (a Reaction's Use, an Action's
   // "after") deals its damage to the chain's targets, and names its user as the damage's origin; a button clicked by hand: the selected tokens first
@@ -818,7 +824,7 @@ async function doDamage(cfg, ctx = {}) {
   await postDamageCard({
     actor, title: ctx?.source || cardName || "Damage", comps, rolls, texts: await Promise.all(cfg.parts.texts.map(t => enrich(t))),
     fx: cfg.parts.uuids.map(u => ({ uuid: u, mode: "auto" })), originUuid: actor?.uuid ?? "",
-    targets: hit
+    targets: hit, defaultNl: nl
   });
 }
 

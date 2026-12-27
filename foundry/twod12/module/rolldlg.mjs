@@ -702,12 +702,12 @@ const AMOUNT = {
   plus: c => [`+${c.n}`, "up"], minus: c => [`−${c.n}`, "down"], emp: () => [`+1${EMPOWERED_DIE}!`, "dmg"], pass: c => [c.tag ?? "", "dmg"]
 };
 /** One line's data; the HTML never decides a state. */
-export function lineOf(c, st, less = {}, save = false) {
+export function lineOf(c, st, less = {}, save = false, free = false) {   // free: an Action with no roll (its Lethal and Nonlethal switch costs nothing)
   const on = chipOn(c, st), na = c.start === "na" && !on;
   const state = na ? "na" : on ? (less[c.id] ? "less" : "on") : (c.pinned || c.special) ? "choice" : "off";
   let [amount, cls] = (AMOUNT[c.kind] ?? (() => ["", ""]))(c);
   if (c.special === "reload") [amount, cls] = ["Favored, +1[D]", "up"];
-  if (c.special === "nl") [amount, cls] = save ? ["▲1 each Save", "up"] : ["▼1", "down"];
+  if (c.special === "nl") [amount, cls] = free ? ["", ""] : save ? ["▲1 each Save", "up"] : ["▼1", "down"];
   const name0 = String(c.special === "nl" ? c.label.split(":")[0] : (c.srcName ?? c.label)).replace(/ ×\d+$/, "").replace(/ [−+]\d+$/, "");
   const name = c.kind === "boon" || c.kind === "bane" ? nameLessCount(name0, c.n) : name0;   // v0.0.748 (Lucas: "It shows 'Vulnerable 2 2'"): a valued condition's number is the amount (▼2), not repeated in its name
   const forced = on && c.start === "na", why = String(c.why || "not this time").replace(/[.]$/, "");
@@ -753,6 +753,9 @@ export function ledger(inp0, st) {
     out.push({ id: "overcast", title: "Overcast", openText: `${haveSurge} Surge available`, foldText: picked.length ? `${picked.join(", ")} (+${ov.extraSurge} Surge)` : "", right: ov.extraSurge ? `+${ov.extraSurge} Surge` : `${haveSurge} Surge`, lines: ovLines });
   }
   if (v?.noTiers) {
+    // the audit, R1-013 (book, Chapter 4): an Action with no roll and no Save switches Lethal and Nonlethal at no cost, when you use it
+    const nl = v.hurts && !save ? chipsOf(inp, st, "shared").filter(c => c.special === "nl").map(c => lineOf(c, st, {}, false, true)) : [];
+    if (nl.length) out.push({ id: "dmg", title: "The damage", openText: "", foldText: nl.filter(l => l.state === "on").map(l => l.name).join(", "), lines: nl });
     for (const g of out) { g.open = opened(g.id); for (const l of g.lines) l.more = !!st.more?.[l.id]; }
     return out;
   }

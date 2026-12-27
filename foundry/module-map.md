@@ -286,6 +286,7 @@ A new, renamed or deleted file: `node tools/maps.mjs` adds or drops its line (a 
 ## Sight, light and hiding
 - `senses.mjs`: how one creature perceives another: Obscured, Hidden, Unsensed
 - `senseneeds.mjs`: what each special sense needs of a creature
+- `sensemods.mjs`: what the senses give a roll against a creature outside the roll window (Tumble, Break Free on an ally, Rouse)
 - `traitreach.mjs`: whom a [Visual] or [Auditory] Action reaches
 - `vision.mjs`: a token's vision, from its Senses
 - `sightgate.mjs`: what the canvas shows, by the rules of light

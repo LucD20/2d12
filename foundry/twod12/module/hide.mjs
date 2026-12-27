@@ -86,7 +86,8 @@ export async function seesBySight(observerTok, hiderTok) {
 }
 export async function highCoverAgainst(observerTok, hiderTok) {
   const { coverBetween } = await import("./cover.mjs");
-  return (coverBetween(observerTok, hiderTok)?.level ?? 0) >= 3;
+  const c = coverBetween(observerTok, hiderTok);
+  return (c?.level ?? 0) + (c?.exposed ? 1 : 0) >= 3;   // the audit, C2-011 (book, Chapter 3): Leaning doesn't lower your Cover for this
 }
 /**
  * v0.0.728 (Lucas: "for creatures that are Hidden/Unsensed, show a canvas overlay when they use Sneak [...] light subtle squares mark where moving

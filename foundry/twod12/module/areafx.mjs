@@ -251,6 +251,8 @@ async function htHitMany(area, docs, pattern) {
     hit.push(td);
   }
   if (!hit.length) return hit;
+  // the audit, R4-001 (book, Chapter 10, Safe): its damage, a Lingering included, affects only the caster's enemies; the rest affects everyone
+  const hurt = area.zone?.safeDamage ? hit.filter(td => rowReaches({ affects: "enemies" }, { originDisposition: area.od, disposition: td.disposition ?? 0, isOrigin: td.actor.uuid === area.originUuid })) : hit;
   const origin = actorOf(area.originUuid), first = hit[0].actor, vals = { origin: refValues(origin ?? first), target: refValues(first) };
   const what = (WHAT[pattern] ?? ["is in it", "are in it"])[hit.length > 1 ? 1 : 0], who = namesText(hit.map(td => td.name));
   const targets = hit.map(td => ({ uuid: td.uuid, name: td.name }));
@@ -262,11 +264,12 @@ async function htHitMany(area, docs, pattern) {
   const { rollParts, parseParts } = await import("./inline.mjs");
   const wSub = origin?.items?.find?.(i => i.type === "weapon" && i.system?.wielded)?.system?.damageSubtype || "";
   const text = (ht.damage ?? []).map(d => { const f = evalFormula(d.dice, vals, { dice: true }); const sub = d.subtype === "W" ? wSub : d.subtype; return f.ok && String(f.value).trim() ? `[${d.pool === "M" ? "R" : "V"}] ${f.value}${sub ? ` ${sub}` : ""}` : ""; }).filter(Boolean).join(" + ");
-  if (text) {
+  if (text && !hurt.length) { /* Safe: nobody here takes its damage */ }
+  else if (text) {
     const parts = parseParts(text);
     const { comps, rolls } = await rollParts(parts.damage, false);   // one roll for every creature it affects now (R2)
     const { postCcDamage } = await import("./ccdamage.mjs");
-    await postCcDamage({ indirect: true, actor: origin, title: `${area.name} [HT: ${pattern === "movement" ? "Movement" : pattern === "turn" ? "Turn" : "Entering"}]`, groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: targets.map(t => ({ ...t, tier: 0, g: 0 })), rolls, originUuid: area.originUuid, noNl: true, traits: area.zone?.cause?.traits ?? [], ap: area.zone?.cause?.ap ?? null });   // v0.0.604: the placing Action's traits (Unburnt)
+    await postCcDamage({ indirect: true, actor: origin, title: `${area.name} [HT: ${pattern === "movement" ? "Movement" : pattern === "turn" ? "Turn" : "Entering"}]`, groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: hurt.map(td => ({ uuid: td.uuid, name: td.name })).map(t => ({ ...t, tier: 0, g: 0 })), rolls, originUuid: area.originUuid, noNl: true, traits: area.zone?.cause?.traits ?? [], ap: area.zone?.cause?.ap ?? null });   // v0.0.604: the placing Action's traits (Unburnt)
   } else if (ht.note !== undefined) {
     const body = ht.note ? await foundry.applications.ux.TextEditor.implementation.enrichHTML(ht.note, origin ? { relativeTo: origin } : {}) : "<i>(no effect written for this area)</i>";
     const { sysCard } = await import("./sysmsg.mjs");
@@ -274,8 +277,8 @@ async function htHitMany(area, docs, pattern) {
   }
   if (ht.effect?.uuid) {   // the Effect it gives keeps its own Ends
     try {
-      const { createEffect, originInfo } = await import("./effects.mjs"); const item = await fromUuid(ht.effect.uuid);
-      if (item?.type === "effect") for (const td of hit) await createEffect(td.actor, item, { ...originInfo(area.originUuid), srcName: area.name ?? "", ...(area.zone?.cause ? { cause: area.zone.cause } : {}) });
+      const { createEffect, originInfo, echoRounds } = await import("./effects.mjs"), { hasBleed } = await import("./condrules.mjs"); const item = await fromUuid(ht.effect.uuid);
+      if (item?.type === "effect") for (const td of hasBleed(item.system) ? hurt : hit) await createEffect(td.actor, item, { ...originInfo(area.originUuid), ...echoRounds(area.zone?.echo), srcName: area.name ?? "", ...(area.zone?.cause ? { cause: area.zone.cause } : {}) });
     } catch (e) { console.warn("twod12 | HT effect", e); }
   }
   return hit;
