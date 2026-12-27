@@ -10,22 +10,24 @@
 // turn's full AP: 4, a Minion 3, one more per Quickened; an AP gone before the turn or spent in it is faded, the one spent on that line ringed),
 // other creatures' Reactions in their place, muted. The End of Turn line folds to "3 of 4 AP spent · 1 lost" and ends "Regained 4 AP for the
 // next turn". Gone: "Turn start +0", the Reaction Point's diamond, the unused AP's Guard rows and the "apMax" flag.
+import { eotWord } from "./fxrules.mjs";   // v0.1.21
 import { esc, perFrame } from "./util.mjs";
 import { ICON } from "./ticker.mjs";
 import { hudTopAt } from "./hudtop.mjs";
 import { TWOD12 } from "./config.mjs";
 import { orderName } from "./sitnames.mjs";
 import { maskEl } from "./namemask.mjs";   // v0.0.996
+import { turnAt, turnAtPrior } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 const F = "twod12";
 const num = v => Number(v) || 0;
 
 /** Pure: the turn's key, as the Turn Log lines carry it ("round:turn"). */
-export const turnKey = combat => `${combat?.round ?? 0}:${combat?.turn ?? 0}`;
+export const turnKey = combat => `${combat?.round ?? 0}:${turnAt(combat) ?? 0}`;
 
 /** Pure: an effect's rounds left as a short badge: "2 rd", "EoT", or "" (until removed). */
 export function roundsLeft(fl) {
   const d = fl?.duration;
-  if (d?.until === "endOfTurn") return "EoT";
+  if (eotWord(d?.until)) return eotWord(d.until);
   if (d?.until === "fading") return "Fading";   // v0.0.601
   if (d?.until === "rounds") { const r = num(fl.remaining ?? d.rounds); return r > 0 ? `${r} rd` : ""; }
   return "";
@@ -472,6 +474,6 @@ export function registerTurnDock({ pendingSteps: ps } = {}) {
 export async function postTurnEnd(combat, c, ticks, prior = null) {
   if (!c || !combat || typeof globalThis.ChatMessage === "undefined") return;
   // v0.0.595: the log its regain kept (endLog), so the turn's Actions are on the line (playtest 19: the regain wiped them)
-  const m = modelFor(combat, c, { ticks, key: prior ? `${prior.round}:${prior.turn}` : null, round: prior?.round ?? null, ended: true });
+  const m = modelFor(combat, c, { ticks, key: prior ? `${prior.round}:${turnAtPrior(combat, prior) ?? 0}` : null, round: prior?.round ?? null, ended: true });
   await ChatMessage.create({ content: endCardHtml(m), flags: { [F]: { turnEnd: { combatantId: c.id, round: combat.round } } } });
 }

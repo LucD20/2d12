@@ -7,10 +7,11 @@
 //     nothing is spent since pack R, v0.0.243).
 import { passiveSources } from "./passives.mjs";
 import { escalationOf } from "./escalation.mjs";
-import { onceKey, onceBlocked, tsKey, escalationRung, ownIndex } from "./automation.mjs";
+import { onceKey, onceBlocked, tsKey, escalationRung } from "./automation.mjs";
 import { turnCycleBlocked } from "./usage.mjs";
 import { TWOD12 } from "./config.mjs";
 import { itemRules, effectRules } from "./rulequery.mjs";
+import { turnAt, ownTurnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 const F = "twod12";
 
 /* ------------------------------------------------------------------ Escalation */
@@ -47,7 +48,7 @@ export function passiveState(actor, it, now = escalationOf(actor) ?? 0, combat =
     if (!fxUuid) continue;
     if ([...(actor.effects ?? [])].some(e => !e.disabled && e.getFlag?.(F, "effectUuid") === fxUuid)) return "ready";
     const at = (actor.getFlag?.(F, "tsGiven") ?? {})[tsKey(fxUuid)];
-    if (combat?.started && at && turnCycleBlocked(combat.round, combat.turn, ownIndex(combat, actor), at)) return "used";
+    if (combat?.started && at && turnCycleBlocked(combat.round, turnAt(combat), ownTurnAt(combat, actor), at)) return "used";
     return "active";
   }
   // A once-per-round setting (Elusive's Bane, a once-per-round Bonus Damage): its use is remembered on the creature.

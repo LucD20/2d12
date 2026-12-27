@@ -10,7 +10,7 @@ import { ignoredBy, coverLoweredOn, markOnce, markSpent, coverIgnored, adjustCov
 import { onceOk, stampOnce, writeOnce, onceNow, onceUsed, onceOf } from "./once.mjs";   // v0.1.8
 import { splitModes, splitView, SPLIT_LABEL, artModes, modeView, noAreaView, changedView, distanceNums, viaView } from "./split.mjs";
 import { ruledDice, isProfaneFor, isJudgedBy } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
-import { rollAgainstW } from "./fxrules.mjs";   // v0.0.939
+import { rollAgainstW, eotWord } from "./fxrules.mjs";   // v0.0.939
 import { actionLineRules, lineState, spendDeCount, effectiveAp, rollChoicesFor, rollAgainstFor, rollsLowest, againstKey, rollSourceFor, useOptionFor, apLessOf, actionChangesFor } from "./hooks.mjs";   // Pack 3: canonical rules queries
 import { sysLine } from "./sysmsg.mjs";
 import { canPayEscalation, raiseEscalation, hasSurge } from "./escalation.mjs";
@@ -40,6 +40,7 @@ import { markUsed, activeGrants, atWillUses, demoralizedTarget, markDemoralized 
 import { tierProbs, topStep, bbCount } from "./calc.mjs";
 import { ENGAGED_RANGED_DOOMED, ENGAGED_RANGED_BANES, THROWN_LESS, escalationDie, atWillRepeat, surgeSpend } from "./roundrules.mjs";
 import { bloodOnUse, bloodSpend, bloodPreview, bloodStacks, releaseDice, heatDice, bloodTiers, tierSubtype } from "./blood.mjs";   // v0.0.604 (the Sorcerer: Fire Bloodline): Fireblood stacks, Stoke, Heartfire's heat dice   // v0.0.407: the Doomed shot while Engaged; v0.0.510: escalationDie (Steady Draw's dE)
+import { turnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 /**
  * Pure (v0.0.703): the `atMoment` rules of the target that raise the Escalation at this roll, not yet used this combat. v0.0.771 (stage 7b): the
  * moment actionRoll, each rule's `when` over the roll's facts (Swing and a Miss: an enemy's [Strike] gets a Tier 1 against it). roll: { user (the
@@ -1616,7 +1617,7 @@ export async function useAction(actor, item, opts = {}) {
   const dbl = !!chk?.doubles && !chk?.crit;
   const rolledTier = chk ? (chk.forced ? tier : chk.base) : 0;
   // v0.0.253 (Lucas): each effect's name on the card carries its hover card (the description, the duration, how it is applied)
-  const fxName = async k => Promise.all((version.fx?.[k] ?? []).map(async x => { const it = await fromUuid(x.uuid); const d = itemEnds(it?.system).duration; return { name: it?.name ?? "?", what: it ? effectWhat(it) : "", tip: it ? fxTipHtml({ name: it.name, dur: d?.until === "endOfTurn" ? "EoT" : d?.until === "rounds" ? `${d.rounds} round${d.rounds === 1 ? "" : "s"}` : "until removed", text: hoverOf(it.system?.hoverText, it.system?.description), what: effectWhat(it), controls: x.mode === "auto" ? "Applied with the damage." : "Applied with the Effects button." }) : "" }; }));
+  const fxName = async k => Promise.all((version.fx?.[k] ?? []).map(async x => { const it = await fromUuid(x.uuid); const d = itemEnds(it?.system).duration; return { name: it?.name ?? "?", what: it ? effectWhat(it) : "", tip: it ? fxTipHtml({ name: it.name, dur: eotWord(d?.until) ? eotWord(d.until) : d?.until === "rounds" ? `${d.rounds} round${d.rounds === 1 ? "" : "s"}` : "until removed", text: hoverOf(it.system?.hoverText, it.system?.description), what: effectWhat(it), controls: x.mode === "auto" ? "Applied with the damage." : "Applied with the Effects button." }) : "" }; }));
   const fxn = { all: await fxName("all"), t1: await fxName("t1"), t2: await fxName("t2"), t3: await fxName("t3") };
   // v0.0.769 (Lucas on v0.0.767: "the chat just says 'afterglow' after the dice number, I dont know what is supposed to say"): the Effect's name, then
   // what it does (its rules in words, as its hover card writes them): "Afterglow: Sheds Bright light … Is Vulnerable 1. Lasts 1 round."
@@ -2015,7 +2016,7 @@ export async function useAction(actor, item, opts = {}) {
         const { replaceWhole } = await import("./fxrules.mjs");
         await region.update({ "flags.twod12.zone": replaceWhole({ ...rz, inside: rz.inside.map(r => (r.row === "hazardousTerrain" ? { ...r, save: cfg, savePoint: point } : r)) }) });
         if (game.combat?.started) {
-          const stamp = [game.combat.round, game.combat.turn];
+          const stamp = [game.combat.round, turnAt(game.combat)];
           for (const t of targets) {
             try {
               const td = await fromUuid(t.uuid), ta = td?.actor ?? td;

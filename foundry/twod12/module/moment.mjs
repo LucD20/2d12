@@ -35,6 +35,7 @@ import { moveKind, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kin
 import { moveBefore } from "./movestate.mjs";
 import { chosenPoints } from "./movepay.mjs";   // v0.0.989: a movement's own points, without those Foundry adds at a region's edge
 import { hideStateOf } from "./hide.mjs";   // v0.0.848: the hide map with its "*"
+import { turnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 const F = "twod12", SOCKET = "system.twod12";
 
 /** v0.0.771 (the Effect redesign, stage 7b): a Reaction is offered at its trigger ({ moment, when }: fxrules.mjs MOMENT_LIST), read over the moment's
@@ -526,7 +527,7 @@ export async function collectTriggered(ev) {
 }
 
 /** The turn a moment came in: a lasting area's damage rounds later is no more "the same Action". */
-const turnNow = () => { const c = globalThis.game?.combat; return c?.started ? `${c.id}:${c.round}:${c.turn}` : ""; };
+const turnNow = () => { const c = globalThis.game?.combat; return c?.started ? `${c.id}:${c.round}:${turnAt(c)}` : ""; };
 const REACTED = "already reacted to this Action";
 /** v0.1.9: did this creature react to the Action of this card already? Read from the moments of its cards (the Action's, its damage's): the live ones
  *  here and the reports under them. but: the moment not to count (its own). A Last Gasp goes off by itself: it is never a row. */
@@ -1786,7 +1787,7 @@ export function moveMoment(doc, origin, dest, { stand = false, before = null, wa
     const size = { width: doc.width, height: doc.height, elevation: doc.elevation };
     const fromAt = { ...size, x: origin?.x ?? doc.x, y: origin?.y ?? doc.y }, toAt = { ...size, x: dest?.x ?? doc.x, y: dest?.y ?? doc.y };
     // v0.0.274 (Lucas; the book: "You can react only once to the same Action"): once per Reaction for each Move Action (a new Advance offers again)
-    const turn = `${doc.id}|${game.combat.round}|${game.combat.turn}|${moveActionOf(cbt?.id)}`;
+    const turn = `${doc.id}|${game.combat.round}|${turnAt(game.combat)}|${moveActionOf(cbt?.id)}`;
     // v0.0.277 (Lucas: the trigger "didn't happen" when the mover walked past and away): the squares it left and the squares it entered along its
     // whole path, not only where it started and stopped
     const gsz = globalThis.canvas?.grid?.size ?? 100;

@@ -103,7 +103,7 @@ add("effects", "effect", "Feint (Boon)", "icons/svg/daze.svg", fxSys(
 add("effects", "effect", "Feinted (Critical)", "icons/svg/daze.svg", fxSys(
   "<p>Until the end of their turn, you can't use a Reaction for which the creature that feinted you is the triggering creature.</p>",
   [{ ruleType: "limits", cantReactToOrigin: true }],
-  { negative: true, ends: { duration: { until: "endOfTurn" } }, hoverText: "No Reactions against the creature that feinted you, until the end of that creature's turn." }
+  { negative: true, ends: { duration: { until: "endOfOriginTurn" } }, hoverText: "No Reactions against the creature that feinted you, until the end of that creature's turn." }
 ), "Basic Action Effects");
 // OT (book 2026-10-30): Rimebrand is a turn buff with no roll.
 add("effects", "effect", "Rimebrand", "icons/svg/frozen.svg", fxSys(

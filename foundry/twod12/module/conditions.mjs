@@ -5,7 +5,7 @@
 //   - End-of-turn Save cards (`ends.save.when === "eot"`)
 //   - Origin-state expiry (`ends.originState`: Down, Bloodied, Strained)
 // The pure parts are in condrules.mjs & rulequery.mjs.
-import { turnEnder } from "./turnend.mjs";   // v0.0.984: whose turn ended
+import { turnEnder, atTurnEnd } from "./turnend.mjs";   // v0.0.984: whose turn ended
 import { setSeenGate } from "./escalation.mjs";
 import { dazeSplit, turnEndDamageOf, originDc, turnEndPassives, bleedPool, bleedText, hasBleed } from "./condrules.mjs";
 import { effectRules, effectEnds, itemRules, itemEnds, numberOf, shadowed, shortName } from "./rulequery.mjs";
@@ -15,6 +15,7 @@ import { halveInPlace } from "./share.mjs";   // v0.0.797: halving each subtype 
 import { esc } from "./roll.mjs";
 import { TWOD12, dtypeIcon } from "./config.mjs";
 import { deleteEffects, firstName } from "./util.mjs";   // v0.0.614: only the effects still there
+import { turnAtPrior } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 const F = "twod12";
 const tokenOf = a => a?.token?.object ?? a?.getActiveTokens?.()[0] ?? null;
 const actorOf = d => (d?.documentName === "Actor" ? d : d?.actor ?? null);
@@ -169,14 +170,17 @@ export function registerConditionRules() {
       } catch (e) { if (!/does not exist/i.test(String(e?.message ?? e))) console.warn("twod12 | Grabbed", e); }
     }
   });
-  Hooks.on("combatTurnChange", async (combat, prior) => {
+  Hooks.on("combatTurnChange", (combat, prior) => {
     if (!game.user.isActiveGM) return;
-    const ended = turnEnder(combat, prior);
+    const ended = turnEnder(combat, prior), t = turnAtPrior(combat, prior);
+    // v0.1.21 (the audit, R1-006): two steps of the turn's end, the damage before the Effects (turnend.mjs)
+    atTurnEnd(prior, "damage", async () => {
     // v0.0.631 (playtest 25, B6: "Sylwen takes 2 Vigor" written in the next creature's turn): the tick's log line goes in the turn that ended
-    const logAt = ended && prior ? { r: prior.round, t: prior.turn, own: { id: ended.tokenId ?? ended.actorId ?? "", name: (await import("./enclog.mjs")).cleanCreatureName(ended.token?.name ?? ended.name ?? "") } } : null;
+    const logAt = ended && prior ? { r: prior.round, t, own: { id: ended.tokenId ?? ended.actorId ?? "", name: (await import("./enclog.mjs")).cleanCreatureName(ended.token?.name ?? ended.name ?? "") } } : null;
     if (ended?.actor) { try { await bleedAtTurnEnd(ended.actor, { logAt }); } catch (e) { console.warn("twod12 | Bleed", e); } }
     for (const c of combat.combatants) if (c.id !== ended?.id && c.actor) { try { await bleedAtTurnEnd(c.actor, { onlyHalf: true }); } catch (e) { console.warn("twod12 | Shake Off", e); } }   // v0.0.427
-    if (ended?.actor) { try { await saveEndAtTurnEnd(ended.actor); } catch (e) { console.warn("twod12 | Save ends", e); } }   // v0.0.323
+    });
+    atTurnEnd(prior, "effects", async () => { if (ended?.actor) { try { await saveEndAtTurnEnd(ended.actor); } catch (e) { console.warn("twod12 | Save ends", e); } } });   // v0.0.323
   });
 }
 

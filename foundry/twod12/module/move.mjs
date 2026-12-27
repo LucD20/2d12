@@ -2,6 +2,7 @@ import { rulerStep } from "./rulertrace.mjs"; import { creatureWay, evadeCanCros
 import { homePos, leanOf } from "./lean.mjs";
 import { trace } from "./trace.mjs";
 import { tokenDistance, lightAt, seenLight, sightSenses, regionHasPoint } from "./light.mjs";
+import { turnStamp } from "./places.mjs"; export { turnStamp };   // v0.1.21: the turn, whatever its index in the order now
 // Movement. v0.0.835 (the reorganization, step 10; foundry/move-audit.md): the pure rules, the pickers and Forced Movement have their own
 // files; this one holds what is wired to a combat's state and to Foundry's hooks, in this order:
 //   1. a creature's Movement limits (read once, kept 200 ms for the ruler); what blocks a forced move; Break Free's DC
@@ -797,13 +798,13 @@ function freeMoveBar(c, kind, text) {
   const refreshUndo = () => { const ub = bar.querySelector(".lb-undo"); if (ub) ub.disabled = !canUndoMove(c.tokenId); };   // v0.0.529: off, in its place
   const count = () => { const cb = game.combat?.combatants.get(c.id), left = leftOf(cb), el = bar.querySelector(".lb-count"); if (el) el.innerHTML = `<b>${left}</b> square${left === 1 ? "" : "s"} left`; refreshUndo(); refreshSwap(left); };
   count();
-  const turn = `${game.combat?.round}:${game.combat?.turn}`;
+  const turn = turnStamp(game.combat);
   const close = () => { bar.remove(); try { (globalThis.__twod12Hud ?? hud)?.hudAsking?.(false); } catch (e) { /* gone */ } if (freeBar === bar) freeBar = null; Hooks.off("updateCombatant", watch); Hooks.off("updateCombat", watchTurn); window.removeEventListener("keydown", esc_, true); };
   const doEnd = () => { close(); (barOpts.onEnd ? barOpts.onEnd() : endMovement(c.id)).catch?.(() => {}); };
   const watch = cb => { if (cb.id !== c.id) return; if (leftOf(cb) <= 0) close(); else count(); };
   const esc_ = ev => { if (ev.key !== "Escape" || !bar.isConnected || /input|textarea|select/i.test(ev.target?.tagName ?? "")) return; ev.preventDefault(); ev.stopImmediatePropagation(); doEnd(); };
   window.addEventListener("keydown", esc_, true);
-  const watchTurn = cb => { if (`${cb.round}:${cb.turn}` !== turn) close(); };
+  const watchTurn = cb => { if (turnStamp(cb) !== turn) close(); };
   Hooks.on("updateCombatant", watch); Hooks.on("updateCombat", watchTurn);
   bar.querySelector(".lb-end").addEventListener("click", ev => { ev.preventDefault(); doEnd(); });
   bar.querySelector(".lb-undo")?.addEventListener("click", ev => { ev.preventDefault(); undoLastMove(c.tokenId).catch?.(e => console.warn("twod12 | undo move", e)); });
@@ -1076,7 +1077,6 @@ export function currentCombatantFor(doc) {
   return off && offTurnFree(off) > 0 && off.getFlag?.(F, "offTurnAt") === turnStamp(game.combat) ? off : null;
 }
 /** Pure (v0.0.421): the key of the combat's current turn ("round:turn"). */
-export const turnStamp = combat => (combat ? `${combat.round}:${combat.turn}` : "");
 /** Pure: the free squares a combatant has off its turn (a Reaction's Evade or Advance); it has no Walk of its own then. */
 export const offTurnFree = c => num(c?.getFlag?.(F, "evadeMove")) + num(c?.getFlag?.(F, "freeMove"));
 const gridUnit = () => canvas.grid?.distance || canvas.scene?.grid?.distance || 1;

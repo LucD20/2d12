@@ -5,6 +5,7 @@ import { techniqueLock, techniqueState, TECHNIQUE_AT } from "./mastery.mjs";
 import { effectiveFrequency } from "./config.mjs";
 import { rulesOfType, ruleHolds, hasTerms, useFactsOf, itemRules } from "./rulequery.mjs";
 import { actionSlugOf } from "./facts.mjs";
+import { turnAt, ownTurnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 const F = "twod12";
 
 /** Does a grant spec ("Basic Attack", "category:Weapon Technique", "trait:strike") name this Action? */
@@ -48,17 +49,17 @@ const state = actor => {
     combat,
     roundUsed: mine && u.round === combat.round ? (u.roundUsed ?? []) : [],   // (before v0.0.146: used this round number)
     roundAt,   // id -> [round, turn] when it was used (the latest of the actor's and the combatant's)
-    turnUsed: mine && u.turnUsedKey === `${combat.round}:${combat.turn}` ? (u.turnUsed ?? []) : [],
+    turnUsed: mine && u.turnUsedKey === `${combat.round}:${turnAt(combat)}` ? (u.turnUsed ?? []) : [],
     encounter: [...new Set([...(mine ? (u.encounter ?? []) : []), ...(bm ? (b.encounter ?? []) : [])])],
     // v0.0.320: the use before the last one of a Round Action (a second use in one turn-cycle) and the Encounter Actions used a second time
     roundPrev: { ...(bm ? (b.roundPrev ?? {}) : {}), ...(mine ? (u.roundPrev ?? {}) : {}) },
     encounter2: [...new Set([...(mine ? (u.encounter2 ?? []) : []), ...(bm ? (b.encounter2 ?? []) : [])])],
     // v0.0.494 (Playtest 8 Pass 1): targets already Demoralized by this actor this encounter (immune to your Demoralize, EoE)
     demoralized: [...new Set([...(mine ? (u.demoralized ?? []) : []), ...(bm ? (b.demoralized ?? []) : [])])],
-    strikes: mine && u.turnKey === `${combat.round}:${combat.turn}` ? (u.strikes ?? 0) : 0,
+    strikes: mine && u.turnKey === `${combat.round}:${turnAt(combat)}` ? (u.strikes ?? 0) : 0,
     // v0.0.215 (Lucas, playtest 2): a list, not an object. setFlag merges objects, so last turn's counts (an object keyed by item id) stayed in
     // the flag and a first use this turn got "At-will use 2". A list is replaced whole.
-    atwill: mine && u.atwillKey === `${combat.round}:${combat.turn}` ? Object.fromEntries(u.atwillList ?? []) : {}
+    atwill: mine && u.atwillKey === `${combat.round}:${turnAt(combat)}` ? Object.fromEntries(u.atwillList ?? []) : {}
   };
 };
 
@@ -140,8 +141,7 @@ export function isFaded(actor, item) {
  *  later this round if it was used before the creature's turn came up (a Reaction), otherwise next round. */
 function roundBlocked(actor, combat, at) {
   if (!at || !combat) return false;
-  const own = combat.turns.findIndex(c => c.actor === actor || (actor?.isToken && c.tokenId === actor.token?.id));
-  return turnCycleBlocked(combat.round, combat.turn, own, at);
+  return turnCycleBlocked(combat.round, turnAt(combat), ownTurnAt(combat, actor), at);
 }
 
 /** Pure: is something done at `at` = [round, turn] still within the creature's turn-cycle (its own turn index `own`), at round/turn now?
@@ -203,14 +203,14 @@ export async function markUsed(actor, item, { keepFrequency = false } = {}) {   
   const f = keepFrequency ? "" : effectiveFrequency(item.system);
   // v0.0.803 (Lucas, 2026-12-16: an Unfailing Tier 1 "Yes block this turn"; book Chapter 7): not counted toward its Frequency, but used this turn
   if (f === "turn" || keepFrequency) {
-    const k = `${combat.round}:${combat.turn}`;
+    const k = `${combat.round}:${turnAt(combat)}`;
     if (u.turnUsedKey !== k) { u.turnUsedKey = k; u.turnUsed = []; }
     if (!u.turnUsed.includes(item.id)) u.turnUsed.push(item.id);
   }
-  if (f === "round") { if (u.roundAt?.[item.id]) (u.roundPrev ??= {})[item.id] = u.roundAt[item.id]; (u.roundAt ??= {})[item.id] = [combat.round, combat.turn]; }   // v0.0.320: the use before is kept (twice a round)
+  if (f === "round") { if (u.roundAt?.[item.id]) (u.roundPrev ??= {})[item.id] = u.roundAt[item.id]; (u.roundAt ??= {})[item.id] = [combat.round, turnAt(combat)]; }   // v0.0.320: the use before is kept (twice a round)
   if (f === "encounter") { if (!(u.encounter ??= []).includes(item.id)) u.encounter.push(item.id); else if (!(u.encounter2 ??= []).includes(item.id)) u.encounter2.push(item.id); }
   if (f === "atwill" && !offTurnReaction(actor, item, combat)) {
-    const k = `${combat.round}:${combat.turn}`, ak = atWillKeyOf(item);
+    const k = `${combat.round}:${turnAt(combat)}`, ak = atWillKeyOf(item);
     const counts = u.atwillKey === k ? Object.fromEntries(u.atwillList ?? []) : {};
     u.atwillKey = k;
     counts[ak] = (counts[ak] ?? 0) + 1;
@@ -218,7 +218,7 @@ export async function markUsed(actor, item, { keepFrequency = false } = {}) {   
     delete u.atwill;
   }
   if (item.system.traits.has("strike")) {
-    const key = `${combat.round}:${combat.turn}`;
+    const key = `${combat.round}:${turnAt(combat)}`;
     if (u.turnKey !== key) { u.turnKey = key; u.strikes = 0; }
     u.strikes += 1;
   }
@@ -242,7 +242,7 @@ export async function markAtWill(actor, item) {
   if (!combat?.started || !actor?.isOwner || effectiveFrequency(item.system) !== "atwill" || offTurnReaction(actor, item, combat)) return;
   const u = foundry.utils.deepClone(actor.getFlag(F, "usage") ?? {});
   if (u.combatId !== combat.id) Object.assign(u, { combatId: combat.id, round: combat.round, roundUsed: [], encounter: [], turnKey: "", strikes: 0, demoralized: [] });
-  const k = `${combat.round}:${combat.turn}`, ak = atWillKeyOf(item);
+  const k = `${combat.round}:${turnAt(combat)}`, ak = atWillKeyOf(item);
   const counts = u.atwillKey === k ? Object.fromEntries(u.atwillList ?? []) : {};
   u.atwillKey = k; counts[ak] = (counts[ak] ?? 0) + 1; u.atwillList = Object.entries(counts);
   await actor.setFlag(F, "usage", u);
@@ -261,8 +261,8 @@ export async function unmarkUsed(actor, item) {
     if ((u.encounter2 ?? []).includes(id)) u.encounter2 = u.encounter2.filter(x => x !== id);
     else u.encounter = (u.encounter ?? []).filter(x => x !== id);
     u.roundUsed = (u.roundUsed ?? []).filter(x => x !== id);
-    if (u.atwillKey === `${combat.round}:${combat.turn}`) u.atwillList = (u.atwillList ?? []).map(([k, n]) => [k, k === ak ? Math.max(0, n - 1) : n]);
-    if (hasTrait(item, "strike") && u.turnKey === `${combat.round}:${combat.turn}`) u.strikes = Math.max(0, (u.strikes ?? 0) - 1);
+    if (u.atwillKey === `${combat.round}:${turnAt(combat)}`) u.atwillList = (u.atwillList ?? []).map(([k, n]) => [k, k === ak ? Math.max(0, n - 1) : n]);
+    if (hasTrait(item, "strike") && u.turnKey === `${combat.round}:${turnAt(combat)}`) u.strikes = Math.max(0, (u.strikes ?? 0) - 1);
     await actor.setFlag(F, "usage", u);
   }
   try {   // the combatant's copy too, even when the actor had no record (v0.0.221)
