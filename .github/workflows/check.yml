@@ -1,4 +1,5 @@
 # The path alarm on every push (2026-12-26): a push that changes only book/ or archive/ starts no release, so nothing else checks it.
+# The magic guard too (2026-12-27): nothing ran it, and four files had changed without a rebuild.
 name: Check the paths
 
 on:
@@ -20,3 +21,7 @@ jobs:
 
       - name: Every path that would break without an error
         run: node tools/check-paths.mjs .
+
+      - name: The magic guard (every guarded file is there and as last recorded)
+        if: always()
+        run: bash book/tools/guard.sh check
