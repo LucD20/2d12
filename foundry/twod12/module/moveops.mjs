@@ -20,6 +20,8 @@ export const moveOpts = (kind, more = {}) => ({ twod12Move: kind, ...more });
 /** The options of a Reposition's move: a "forced" one that triggers no pattern of the Hazardous Terrain the creature is in (book, Chapter 3; areafx.mjs). */
 export const repositionOpts = (more = {}) => moveOpts("forced", { twod12Reposition: true, ...more });
 export const isReposition = (...args) => args.some(a => !!(a?.twod12Reposition ?? a?.options?.twod12Reposition ?? a?.operation?.twod12Reposition));
+/** An "own" move that is a Charge's, not an Advance's (the audit, F2-006). */
+export const isChargeMove = (...args) => args.some(a => !!(a?.twod12Charge ?? a?.options?.twod12Charge ?? a?.operation?.twod12Charge));
 /** A move that is not the creature's movement: Forced Movement, or a move taken back. */
 export const notOwnMove = (...args) => { const k = moveKind(...args); return k === "forced" || k === "undo"; };
 

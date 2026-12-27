@@ -17,7 +17,7 @@ export const TRIGGERS = {
   "Drop & Absorb": ["damage", ["source:trait:strike", "source:direct", "target:is:self", "damage:pool:vigor", { not: "self:condition:prone" }], "self", "halveVigor"],
   "Dying Flare": ["stateChange", ["target:is:self", "target:becomes:down"], "self"],   // v0.0.775: a Last Gasp Trigger (Lucas, 2026-12-14); v0.0.887: a Feature that goes off by itself
   "Kindling": ["stateChange", ["target:is:self", "target:becomes:down"], "self"],   // v0.0.887; v0.0.889 (Lucas, 2026-12-20, "Option 2"): a Last Gasp Reaction that goes off by itself
-  "Blood for Blood": ["damage", ["target:is:self", "damage:pool:vigor", "self:bloodied"], "user"],
+  "Blood for Blood": ["damage", ["source:direct", "target:is:self", "damage:pool:vigor", "self:bloodied"], "user"],
   "Take the Opening": ["damage", ["source:trait:strike", "source:direct", "user:ally", "target:enemy", { or: ["target:becomes:bloodied", "target:becomes:strained", { equals: ["source:tier", 3] }] }], "target"],
   "Goblin Shriek": ["stateChange", ["target:ally", "target:tag:goblin", "target:becomes:down"], "user"],
   "Judge": ["stateChange", ["target:mark:judge", "target:becomes:down"], "pick"],

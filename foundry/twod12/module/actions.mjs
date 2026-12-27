@@ -6,7 +6,7 @@ import { stretchCount, withStretches } from "./magic.mjs";
 import { plainEnrichers } from "./sheetmodel.mjs";
 import { climbDoom } from "./move.mjs";
 import { setQuarry, markWords, markedWord, clearMarkNudge } from "./mark.mjs";
-import { ignoredBy, coverLoweredOn, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet, momentRules } from "./automation.mjs";
+import { ignoredBy, rangeBanesLeft, coverLoweredOn, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet, momentRules } from "./automation.mjs";
 import { onceOk, stampOnce, writeOnce, onceNow, onceUsed, onceOf } from "./once.mjs";   // v0.1.8
 import { splitModes, splitView, SPLIT_LABEL, artModes, modeView, noAreaView, changedView, distanceNums, viaView } from "./split.mjs";
 import { ruledDice, isProfaneFor, isJudgedBy } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
@@ -1041,12 +1041,13 @@ export async function useAction(actor, item, opts = {}) {
       }
       if (bandRange && selfToken && !isAreaAction) {   // v0.0.894: a banded Distance with no weapon (out of range: the warning, not a skip)
         const band = rangeBand(squaresBetween(selfToken, tk), bandRange);
-        if (band?.banes && !band.out) extraMods.push({ id: `syn:range|${a.uuid}`, name: `${band.label} (${tk.name})`, boons: 0, banes: band.banes, match: true, predicate: `${item.name ?? "This Action"}: Distance ${bandRange.split("/").join(" / ")} sq.` });
+        const rb = rangeBanesLeft(band, lessRange);
+        if (rb) extraMods.push({ id: `syn:range|${a.uuid}`, name: `${band.label} (${tk.name})${rb < band.banes ? `, ${lessRange[0]}` : ""}`, boons: 0, banes: rb, match: true, predicate: `${item.name ?? "This Action"}: Distance ${bandRange.split("/").join(" / ")} sq.` });
       }
       if (wUse?.range && selfToken && !isAreaAction) {
         const band = rangeBand(squaresBetween(selfToken, tk), wUse.range);
         if (band?.out && !withSetup) { skipped.push(`${tk.name}: out of range (${band.squares} squares, maximum ${band.max})`); continue; }
-        const rb = band?.banes ? Math.max(0, band.banes - (lessRange.all ? band.banes : lessRange.length ? 1 : 0)) : 0;   // "Ignore a Bane: one range Bane less" (Long Draw): far range 0, maximum range 1
+        const rb = rangeBanesLeft(band, lessRange);   // "Ignore a Bane: one range Bane less" (Long Draw): far range 0, maximum range 1
         if (rb) extraMods.push({ id: `syn:range|${a.uuid}`, name: `${band.label} (${tk.name})${rb < band.banes ? `, ${lessRange[0]}` : ""}`, boons: 0, banes: rb, match: true, predicate: `${previewWeapon.name}: Range ${wUse.range}` });
         if (wUse.long && band?.squares <= 1) extraMods.push({ id: `syn:long|${a.uuid}`, name: `Long weapon, adjacent (${tk.name})`, boons: 0, banes: 1, bb: "field", match: true, predicate: `${previewWeapon.name} is Long: 1 Bane (Field) against adjacent creatures` });
       }
@@ -1122,7 +1123,8 @@ export async function useAction(actor, item, opts = {}) {
   if (bandRange && selfToken && targetToken && targetToken !== selfToken && !multi && rollsAtOthers && !isAreaAction) {   // v0.0.894: a banded Distance with no weapon
     const effBand = bandRange.split("/").map(n => Number(n) + 2 * stretchCount(ovPre, "carry")).join("/");
     const band = rangeBand(squaresBetween(selfToken, targetToken), effBand);
-    if (band?.banes && !band.out) extraMods.push({ id: "syn:range", name: band.label, boons: 0, banes: band.banes, match: true, predicate: `${item.name ?? "This Action"}: Distance ${effBand.split("/").join(" / ")} sq.` });
+    const less = ignoredBy(actor, "rangeBane", rollSet, targetToken.actor), rb = rangeBanesLeft(band, less);
+    if (rb) extraMods.push({ id: "syn:range", name: `${band.label}${rb < band.banes ? `, ${less[0]}` : ""}`, boons: 0, banes: rb, match: true, predicate: `${item.name ?? "This Action"}: Distance ${effBand.split("/").join(" / ")} sq.` });
   }
   if (wUse?.range && selfToken && targetToken && !multi && rollsAtOthers && !isAreaAction) {
     const band = rangeBand(squaresBetween(selfToken, targetToken), wUse.range);
@@ -1136,7 +1138,7 @@ export async function useAction(actor, item, opts = {}) {
     const set = rollSetOf(w, tr), against = multi ? perT.map(p => p.actor) : targetToken?.actor ?? null;   // v0.1.3 (R10): whom an "ignore" rule is asked about
     if (u?.range && one && !isAreaAction) {
       const band = rangeBand(squaresBetween(selfToken, targetToken), u.range), less = ignoredBy(actor, "rangeBane", set, against);
-      if (band?.banes && !band.out) { const rb = Math.max(0, band.banes - (less.all ? band.banes : less.length ? 1 : 0)); if (rb) out.push({ id: "syn:range", name: `${band.label}${rb < band.banes ? `, ${less[0]}` : ""}`, boons: 0, banes: rb, match: true, predicate: `${w.name}: Range ${u.range}` }); }
+      if (band?.banes && !band.out) { const rb = rangeBanesLeft(band, less); if (rb) out.push({ id: "syn:range", name: `${band.label}${rb < band.banes ? `, ${less[0]}` : ""}`, boons: 0, banes: rb, match: true, predicate: `${w.name}: Range ${u.range}` }); }
       if (u.long && band && band.squares <= 1) out.push({ id: "syn:long", name: "Long weapon, adjacent", boons: 0, banes: 1, bb: "field", match: true, predicate: `${w.name} is Long: 1 Bane (Field) against adjacent creatures` });
     }
     // Ranged Combat While Engaged: a [Ranged] Action (a ranged Weapon Action, or any Action with the Ranged trait) while you are Engaged has 2 banes; against an Engaged creature, 1 bane (v0.0.169).

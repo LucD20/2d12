@@ -177,6 +177,7 @@
     "trigger": {
      "moment": "damage",
      "when": [
+      "source:direct",
       "target:is:self",
       "damage:pool:vigor",
       "self:bloodied"

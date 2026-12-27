@@ -379,7 +379,7 @@ const NORMALIZE = {
     part(x, "lessDamage", d => ({ dice: String(d.dice ?? "").trim() || "1d6" }));
     part(x, "ignores", i => {
       const o = Object.fromEntries(IGNORES.map(k => [k, !!i[k]]));
-      o.rangeBanes = oneOf(i.rangeBanes, ["one", "all"], "");
+      o.rangeBanes = oneOf(i.rangeBanes, ["one", "far", "all"], "");
       o.conditions = [...new Set((Array.isArray(i.conditions) ? i.conditions : []).map(s => String(s).trim().toLowerCase()).filter(Boolean))];
       return o;
     });
@@ -694,7 +694,7 @@ function payload(r, withDmg = true) {
     if (i) {
       const c = Object.keys(COVER_W).filter(k => i[k]).map(k => COVER_W[k]), x = [];
       if (c.length) x.push(`${andJoin(c)} cover`);
-      if (i.rangeBanes) x.push(i.rangeBanes === "one" ? "one range Bane" : "all range Banes");
+      if (i.rangeBanes) x.push({ one: "one range Bane", far: "the Bane of the far range" }[i.rangeBanes] ?? "all range Banes");
       if (i.engagedBane) x.push("the Engaged Bane");
       if (i.engagedTargetBane) x.push("the Bane for a target Engaged with someone else");
       if (i.oneCoverLevel) x.push("one level of each target's Cover");
@@ -1031,12 +1031,12 @@ function limitsSaid(r, ctx, who) {
   if (r.passesThroughCreatures) parts.push(`They can move through other creatures' spaces without Collision${r.creaturesNotDifficultTerrain ? ", and those spaces aren't Difficult Terrain for them" : ""}`);
   else if (r.creaturesNotDifficultTerrain) parts.push("Creatures' spaces aren't Difficult Terrain for them");
   if (r.cantUseConsumables) parts.push("They can't use consumables");
+  const acts = b.pos.filter(t => famOf(t) === "action:name").map(t => `⟦a:${nameW(valOf(t))}⟧`), actsOn = acts.length ? ` with their ${orJoin(acts)}` : "";
   if (r.ignoresDifficultTerrain) {   // v0.0.793: an Action's name in its terms says whose movement (Cuir Bouilli: "their Evade")
-    const acts = b.pos.filter(t => famOf(t) === "action:name").map(t => `⟦a:${nameW(valOf(t))}⟧`), on = acts.length ? ` with their ${orJoin(acts)}` : "";
-    parts.push(r.firstSquareOnly ? `They can enter Difficult Terrain${on}, and the first square of it on each movement costs no extra` : `They ignore Difficult Terrain${on}`);
+    parts.push(r.firstSquareOnly ? `They can enter Difficult Terrain${actsOn}, and the first square of it on each movement costs no extra` : `They ignore Difficult Terrain${actsOn}`);
   }
   if (r.spaceBlocksEnemies) parts.push("No enemy can move through their space, even while they're Bloodied");
-  if (r.movementTriggersNoReactions) parts.push("Their movement doesn't trigger enemies' Reactions");
+  if (r.movementTriggersNoReactions) parts.push(`Their ${acts.length ? orJoin(acts) : "movement"} doesn't trigger enemies' Reactions`);
   if (r.actionsTriggerNoReactions) parts.push("Their Actions don't trigger enemies' Reactions");
   if (!parts.length) return "";
   const { esc0, rest } = escOf(r, b.rest, ctx);
@@ -1727,7 +1727,7 @@ export const TYPES = {
     heads: [],
     // v0.0.772 (P2, X1): ignoresDrawbacks is read where the drawback's own rules are (its `when` tested at their points: U1 for Bulky's Speed, R1 for
     // Noisy's roll; S with no event term), by rulequery.mjs rulesOfType
-    parts: { ignoresDrawbacks: p(r => drawbackPoints(r), "rulequery"), blocksActions: p("U1", "condrules"), cantReactToOrigin: p("S", "condrules"), cantWillinglyMove: p("S", "move"), movement: p("S", "move"), movementMode: p("S", "move"), allTerrainDifficult: p("S", "move"), ignoresDifficultTerrain: p(r => (hasEventTerms(r) ? "U1" : "S"), "move"), firstSquareOnly: p(r => (hasEventTerms(r) ? "U1" : "S"), "move"), spaceBlocksEnemies: p("S", "move"), passesThroughCreatures: p("S", "move"), creaturesNotDifficultTerrain: p("S", "move"), movementTriggersNoReactions: p("S", "condrules"), actionsTriggerNoReactions: p("S", "condrules"), cantUseConsumables: p("S", "actions"), chosenWhenApplied: p("A", "effects") },
+    parts: { ignoresDrawbacks: p(r => drawbackPoints(r), "rulequery"), blocksActions: p("U1", "condrules"), cantReactToOrigin: p("S", "condrules"), cantWillinglyMove: p("S", "move"), movement: p("S", "move"), movementMode: p("S", "move"), allTerrainDifficult: p("S", "move"), ignoresDifficultTerrain: p(r => (hasEventTerms(r) ? "U1" : "S"), "move"), firstSquareOnly: p(r => (hasEventTerms(r) ? "U1" : "S"), "move"), spaceBlocksEnemies: p("S", "move"), passesThroughCreatures: p("S", "move"), creaturesNotDifficultTerrain: p("S", "move"), movementTriggersNoReactions: p(r => (hasEventTerms(r) ? "U1" : "S"), "condrules"), actionsTriggerNoReactions: p("S", "condrules"), cantUseConsumables: p("S", "actions"), chosenWhenApplied: p("A", "effects") },
     keys: {},
     sentence: (r, ctx, { who }) => limitsSaid(r, ctx, who) || "Does nothing yet: switch on a limit below.",
     label(r) {

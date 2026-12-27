@@ -239,7 +239,7 @@
       ]
      }
     },
-    "automationNote": "Use: applies the Effect Light Step to you until EoT: your movement ignores Difficult Terrain and triggers no enemy Reactions (offered ones show as blocked)."
+    "automationNote": "Use: applies the Effect Light Step to you until EoT: your Advances (also one inside another Action) ignore Difficult Terrain and trigger no enemy Reactions (offered ones show as blocked)."
    }
   },
   {

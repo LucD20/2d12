@@ -90,7 +90,7 @@ export const FIELDS = {
     ignoresGuard: r => grid([["Guard", text("ignoresGuard", r.ignoresGuard ?? "all", "all, or a number", "amt") + help("<code>all</code>: it goes past the Guard; a number: the Guard counts as that much lower")]]),   // v0.0.852 (M4)
     ignores: r => { const ig = r.ignores; return grid([
       ["Cover", [["lowCover", "Low"], ["mediumCover", "Medium"], ["highCover", "High"], ["oneCoverLevel", "1 level lower"]].map(([k, l]) => tog(`ignores.${k}`, ig[k], l)).join("")],
-      ["Range Banes", seg("ignores.rangeBanes", ig.rangeBanes || NONE, [[NONE, "None"], ["one", "One"], ["all", "All"]], "w")],
+      ["Range Banes", seg("ignores.rangeBanes", ig.rangeBanes || NONE, [[NONE, "None"], ["one", "One"], ["far", "Far range"], ["all", "All"]], "w")],
       ["Engaged", tog("ignores.engagedBane", ig.engagedBane, "The Engaged Bane") + tog("ignores.engagedTargetBane", ig.engagedTargetBane, "Target Engaged with another")],
       ["Conditions", chipRow("ignores.conditions", ig.conditions ?? [], COMMON_CONDS.map(c => [c, cap(c)]), "+ condition")]]); },
     extraDamage: (r, m) => { const xd = r.extraDamage ?? []; return xd.map((d, i) => `<div class="fr-dent">${grid([

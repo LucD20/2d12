@@ -418,8 +418,8 @@ async function moveAlong(doc, path, { reposition = false } = {}) {
   await moveThrough(doc, points, "forced", { reposition });
 }
 
-export async function moveThrough(doc, points, kind = "forced", { reposition = false } = {}) {   // kind (moveops.mjs): "own" for the mover's own movement (Charge, a line move): it ends Hide (v0.0.726) and offers movement Reactions (v0.0.834)
-  const opts = (reposition ? repositionOpts : more => moveOpts(kind, more))({ animate: true, animation: { movementSpeed: TWOD12.pushSpeed } });
+export async function moveThrough(doc, points, kind = "forced", { reposition = false, charge = false } = {}) {   // kind (moveops.mjs): "own" for the mover's own movement (Charge, a line move): it ends Hide (v0.0.726) and offers movement Reactions (v0.0.834)
+  const opts = (reposition ? repositionOpts : more => moveOpts(kind, more))({ ...(charge ? { twod12Charge: true } : {}), animate: true, animation: { movementSpeed: TWOD12.pushSpeed } });
   if (typeof doc.move === "function") {
     try { await doc.move(points.map(p => ({ ...p, snapped: true, explicit: true })), { ...opts, method: "api", constrainOptions: { ignoreWalls: true, ignoreCost: true } }); return; }
     catch (e) { console.warn("twod12 | TokenDocument#move failed, moving square by square", e); }

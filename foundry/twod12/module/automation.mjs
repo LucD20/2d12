@@ -62,11 +62,11 @@ export function isMarked(actor, target) {
 }
 
 /* ------------------------------------------------------------------ Ignore a Bane */
-// v0.0.750 (stage 5): a `rolls` rule's ignores { lowCover, mediumCover, highCover, oneCoverLevel, rangeBanes: one | all, engagedBane, engagedTargetBane,
+// v0.0.750 (stage 5): a `rolls` rule's ignores { lowCover, mediumCover, highCover, oneCoverLevel, rangeBanes: one | far | all, engagedBane, engagedTargetBane,
 // conditions }, and raisesOwnCover
 const ignMatchesRule = (r, rule) => {
   const ign = r.ignores ?? {};
-  if (rule === "rangeBane") return ign.rangeBanes === "one" || ign.rangeBanes === "all";
+  if (rule === "rangeBane") return !!ign.rangeBanes;
   if (rule === "engagedSelf") return !!ign.engagedBane;
   if (rule === "engagedTarget") return !!ign.engagedTargetBane;
   if (rule === "coverLower") return !!ign.oneCoverLevel;
@@ -84,16 +84,18 @@ export const ignoreHolds = (r, e, facts, target = null) => { const ts = listOfTa
  *  the reader knows of it (eventOf: ap). */
 export function ignoredBy(actor, rule, traits, target = null, roll = {}) {
   const out = [], seen = new Set();
-  out.all = false;   // v0.0.323 (PACK EFFECT-SHEET): one of them ignores ALL the range Banes
+  out.all = false; out.one = false;   // v0.0.323 (PACK EFFECT-SHEET): one of them ignores ALL the range Banes
   let facts = null;
   for (const { rule: r, effect: e } of rulesOfType(actor, "rolls")) {
     if (r.whoseRolls !== "theirs" || !ignMatchesRule(r, rule)) continue;
     if (!ignoreHolds(r, e, facts ??= ignoreFacts(actor, traits, target, roll), target)) continue;
     if (!seen.has(e)) { seen.add(e); out.push(shortName(e.name)); }
-    if (rule === "rangeBane" && r.ignores.rangeBanes === "all") out.all = true;
+    if (rule === "rangeBane") { if (r.ignores.rangeBanes === "all") out.all = true; if (r.ignores.rangeBanes === "one") out.one = true; }
   }
   return out;
 }
+/** Pure: the range Banes left in a band (distance.mjs rangeBand) with what ignores them: all of them; one ("one"); the far range's alone ("far": the maximum range keeps its 2). */
+export const rangeBanesLeft = (band, less) => (!band?.banes || band.out ? 0 : less?.all ? 0 : Math.max(0, band.banes - (less?.one || (less?.length && band.band === 1) ? 1 : 0)));
 
 /**
  * v0.0.863 (Lucas, 2026-12-18, "Build E1 to E3"; Mind Needle's Strained line: "the target's Cover against your allies' Actions is reduced by 1 level"):

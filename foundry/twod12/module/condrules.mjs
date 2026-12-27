@@ -1,6 +1,6 @@
 import { firstName } from "./util.mjs";   // v0.0.530: Shake Off's result card
 import { rulesOfType, effectRules, effectEnds, itemRules, itemEnds, flagOf, useFactsOf, ruleHolds, shortName, effectOriginActor, diceOf } from "./rulequery.mjs";
-import { blockWhy } from "./fxrules.mjs";
+import { blockWhy, hasEventTerms } from "./fxrules.mjs";
 import { whenNames } from "./facts.mjs";
 // Pack 2 (v0.0.606, Effects Unification): pure condition & rule helpers reading canonical `rules[]` and `ends` directly.
 // No Foundry globals required: tests load it directly.
@@ -37,10 +37,10 @@ export function useBlockedWhy(actor, use = {}) {
 }
 /** v0.0.734 (the Effects audit; Light Step, Never the Same Way Twice): the active Effect that makes this creature trigger no enemy Reactions for this
  *  moment, or null: `noActionReactions` silences every moment its Actions cause (an Advance is an Action, so its movement too), `noMoveReactions`
- *  only its movement (`move`). */
-export function quietBy(actor, move = false) {
+ *  only its movement (`move`). F2-006: a movement rule that names an Action (Light Step: Advance) holds only for its movement; advance: this one is an Advance. */
+export function quietBy(actor, move = false, advance = false) {
   if (!actor) return null;
-  return rulesOfType(actor, "limits").find(x => x.rule.actionsTriggerNoReactions || (move && x.rule.movementTriggersNoReactions))?.effect ?? null;
+  return rulesOfType(actor, "limits").find(x => x.rule.actionsTriggerNoReactions || (move && x.rule.movementTriggersNoReactions && (!hasEventTerms(x.rule) || (advance && ruleHolds(x.rule, useFactsOf(actor, null, { name: "advance" }), x.effect)))))?.effect ?? null;
 }
 /** v0.0.498 (Pass 3, Feint Critical): is this creature blocked from using Reactions against `targetUuid` (until EoT)? */
 export function reactionsOffVs(actor, targetUuid) {

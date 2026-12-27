@@ -77,7 +77,7 @@ const num = v => Number(v) || 0;
 export * from "./forcedgeo.mjs";   // the facade: move.mjs's importers and the tests find every name here, as before
 // v0.0.828: the pure rules of what a movement costs (movepay.mjs) and the distances between creatures (distance.mjs), exported again the same way
 import { spendState, oneSquareApart, wholeCost, clumsyIn, movedLeg, extraCostOf, diagonalsOn } from "./movepay.mjs";
-import { moveState, terrainOf, terrainFree, terrainFirst, endUpdate, endMoveState, grantUpdate, setTerrainFlag, currentUndo, undoWith, moveBefore } from "./movestate.mjs";   // v0.0.831: the combatant's movement state
+import { moveState, isAdvance, terrainOf, terrainFree, terrainFirst, endUpdate, endMoveState, grantUpdate, setTerrainFlag, currentUndo, undoWith, moveBefore } from "./movestate.mjs";   // v0.0.831: the combatant's movement state
 import { squareHard, stepCostOf, enterCostOf, freeSquare } from "./moverules.mjs";   // v0.0.833: what a square costs a mover, written once
 import { moveKind, moveOpts, repositionOpts, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move, in one option
 import { draggedBy, dragOfPiece, barredAreas, dragStarts, afterDragPiece, moveHeld } from "./held.mjs";   // v0.1.1: Dragging a held creature
@@ -341,7 +341,7 @@ function hardStep(doc, to, step, cost, from = null, shown = null, withDrag = tru
 /** The mover. c: its combatant (undefined: the one that holds the token in a started combat; null: none, its flags don't count). */
 export function moverOf(doc, c = undefined) {
   if (c === undefined) { try { c = game.combat?.started ? (game.combat.combatants.find(x => x.tokenId === doc?.id) ?? null) : null; } catch (e) { c = null; } }
-  const actor = doc?.actor, tm = terrainOf(c), ignoring = terrainFree(tm), ignoreDt = ignoring || ignoresDtAlways(actor), tumbling = !!c?.getFlag?.(F, "passEnemies");
+  const actor = doc?.actor, tm = terrainOf(c), ignoring = terrainFree(tm), advancing = c?.kind !== "evade" && isAdvance(moveState(c)), ignoreDt = ignoring || ignoresDtAlways(actor) || (advancing && advanceFree(actor)), tumbling = !!c?.getFlag?.(F, "passEnemies");
   let allDiff = false;
   try { allDiff = !ignoreDt && (rulesOfType(actor, "limits").some(x => x.rule.allTerrainDifficult) || clumsyMove(doc)); } catch (e) { allDiff = false; }   // v0.0.791: a clumsy mode
   const m = { doc, tm, ignoring, ignoreDt, allDiff, evading: num(c?.getFlag?.(F, "evadeMove")) > 0 || c?.kind === "evade", tumbling, passing: tm === "all" || tumbling,
@@ -630,6 +630,8 @@ export function actionTerrain(actor, name, item = null) {   // item (v0.1.3): th
   } catch (e) { return ""; }
   return out;
 }
+/** The audit, F2-006 (Light Step): its Advances ignore Difficult Terrain, also one inside another Action. Read as it moves, never held on the movement. */
+const advanceFree = actor => actionTerrain(actor, "advance") === "dt";
 /** v0.0.876 (E9, Crooked Step; Lucas, 2026-12-19: "The first Move action on their turn, they must use 1 extra AP or they fall prone after the first
  *  square and their Action ends"): a `changesAction` toll this Move Action's movement owes (hooks.mjs tollFor) is asked on the bottom bar: pay its AP,
  *  or move its squares and then gain its Effect (the combatant's flag tollFall, read by payMovement). Without the AP, no question. Stamped once asked.
@@ -719,7 +721,7 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
   // weapon to stow after; the "no farther" target; the straight line's target
   const offTurn = combat?.combatant?.id !== c.id;
   await c.update(grantUpdate({ kind, had: c.getFlag(F, key), n, offTurn, stamp: offTurn ? turnStamp(combat) : null,
-    terrain: cfg.ignoreTerrain ? (cfg.ignoreTerrain === "dt" ? "dt" : true) : actionTerrain(actor, actName, actionItemOf(ctx, actor)),
+    terrain: cfg.ignoreTerrain ? (cfg.ignoreTerrain === "dt" ? "dt" : true) : kind === "walk" && advanceFree(actor) ? "" : actionTerrain(actor, actName, actionItemOf(ctx, actor)),   // "dt" on the movement says Crawl
     passEnemies: !!cfg.passEnemies, sneak: !!cfg.sneak, wasSneaking: !!c.getFlag(F, "sneaking"),
     stowAfter: cfg.stow && fAct?.drawnWeaponId ? { weaponId: fAct.drawnWeaponId, source: actName } : null, noFarther: noFarFlag, lineTo: lineFlag }));
   // v0.0.613 (book, Chapter 3, Trail; Cinder Stride): @Move[advance|...|trail:<Effect>]: the squares this movement leaves become that Effect's Zone
@@ -1509,7 +1511,7 @@ export function registerMovement() {
         holdsToken: () => game.combat.combatants?.some?.(x => x.tokenId === doc.id),
         forcedMoveLock: () => hasCore(doc.actor, "forcedMoveLock"),
         limitRules: () => rulesOfType(doc.actor, "limits"),
-        ignoresDt: () => ignoresDtAlways(doc.actor),
+        ignoresDt: () => ignoresDtAlways(doc.actor) || (isAdvance(st0) && advanceFree(doc.actor)),
         big: () => (Number(doc.width) || 1) > 1 || (Number(doc.height) || 1) > 1,
         mover: () => (c ? { name: c.name, offTurn: game.combat?.combatant?.id !== c.id, flags: (st0 = latestMoveState(c)) } : null),
         drag: path => dragOfPiece(c, st0, doc, path, newAdvanceSpeed(c)),

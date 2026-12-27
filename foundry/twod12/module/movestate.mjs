@@ -40,6 +40,10 @@ export const terrainFree = mode => mode === "all" || mode === "dt";
 export const terrainFirst = mode => mode === "firstFree" || mode === "firstUsed";
 export const terrainOf = c => terrainMode(c?.getFlag?.(F, "ignoreTerrain"));
 
+/** The audit, F2-006 (book, Chapter 3): is the movement these flags hold (or the next drag, with none) an Advance, the Action's own or one inside
+ *  another Action? An Evade, a Charge and a Crawl ("dt" squares) are not. Pure. */
+export const isAdvance = f => !(num(f?.evadeMove) > 0) && !f?.charge && !(terrainMode(f?.ignoreTerrain) === "dt" && num(f?.freeMove) > 0);
+
 // How a movement ends: what goes to 0 and what is removed. Each list is what its place cleared before v0.0.831 (kept as it was).
 const ENDS = {
   evadeSpent: { drop: ["ignoreTerrain", "passEnemies", "noFarther"] },                                  // an Evade's last square was moved

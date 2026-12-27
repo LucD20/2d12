@@ -31,8 +31,8 @@ import * as O from "./rxoverlay.mjs";   // v0.0.275 (pack RX-2): the map overlay
 import { syncStackPanel, dropStackMoment, registerStackPanel, runningRowOf, liveKeyed } from "./stackpanel.mjs";
 import { kindRank as KR, stackOrder as SO } from "./stackorder.mjs";   // v0.0.638: the trigger stack in the turn order   // UI Overhaul Phase 2: Option A LIFO Stack Panel
 import { reportHtml, reportRows, putReport, reportState, hostedOf, backButton } from "./rxreport.mjs";   // v0.0.930: a resolved moment's report, under the card that set it off
-import { moveKind, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move; a recorded movement taken back
-import { moveBefore } from "./movestate.mjs";
+import { moveKind, isChargeMove, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move; a recorded movement taken back
+import { moveBefore, moveState, isAdvance } from "./movestate.mjs";
 import { chosenPoints } from "./movepay.mjs";   // v0.0.989: a movement's own points, without those Foundry adds at a region's edge
 import { hideStateOf } from "./hide.mjs";   // v0.0.848: the hide map with its "*"
 const F = "twod12", SOCKET = "system.twod12";
@@ -493,7 +493,7 @@ export async function collectTriggered(ev) {
         // Feint's Critical, and an enemy that triggers no Reactions (Light Step: its movement; Never the Same Way Twice: its Actions): the row is blocked with why
         const trig = e.user?.actor ?? null;
         const feintBy = trig?.uuid && reactionsOffVs(actor, trig.uuid) ? trig : null;
-        const quiet = !["turnStart", "turnEnd"].includes(e.moment) && trig?.uuid && user?.side === "enemy" ? quietBy(trig, e.moment === "movement" || e.moment === "entering") : null;
+        const quiet = !["turnStart", "turnEnd"].includes(e.moment) && trig?.uuid && user?.side === "enemy" ? quietBy(trig, e.moment === "movement" || e.moment === "entering", !!e.advance) : null;
         // book, A Reaction's Target: Line of Effect to its target; the target and the triggering creature perceived (Q5: not another creature its trigger names);
         // v0.0.775: a Last Gasp Reaction (its own fall: Dying Flare) needs no sight of who downed it (book, Chapter 7, Last Gasp)
         const ownFall = isLastGasp(item);
@@ -1786,7 +1786,7 @@ const pendingOn = new Set(); // v0.0.279: a Reaction already waiting on an open 
 export const isInertMover = (actor, cbt = null, doc = null) => !!(cbt?.isDefeated || cbt?.defeated || actor?.statuses?.has?.("dead") || actor?.statuses?.has?.("unconscious") || doc?.hasStatusEffect?.("dead") || (actor?.type === "npc" && isDown(actor)));
 /** A creature moved (not an Evade, not a Forced Movement): the moments movement (the squares it left) and entering (the squares it entered). */
 // v0.0.535 (book, Chapter 2, Moving Within N Squares): standing up leaves no square, so it triggers no movement moment
-export function moveMoment(doc, origin, dest, { stand = false, before = null, waypoints = null } = {}) {
+export function moveMoment(doc, origin, dest, { stand = false, before = null, waypoints = null, advance = true } = {}) {   // advance (F2-006): it is an Advance, not a Charge or a Crawl
   if (stand) return;
   (async () => {
     const actor = doc?.actor;
@@ -1803,7 +1803,7 @@ export function moveMoment(doc, origin, dest, { stand = false, before = null, wa
     const sqs = movePlaces(waypoints?.length ? waypoints : [fromAt, toAt], gsz, size);
     const left = sqs.length > 1 ? sqs.slice(0, -1) : [fromAt], entered = sqs.length > 1 ? sqs.slice(1) : [toAt];
     const tok = doc.object ?? tokenOf(actor);
-    const ev = { events: [{ moment: "movement", user: { actor, token: tok, at: left } }, { moment: "entering", user: { actor, token: tok, at: entered } }], point: "any" };
+    const ev = { events: [{ moment: "movement", user: { actor, token: tok, at: left } }, { moment: "entering", user: { actor, token: tok, at: entered } }], point: "any", advance };
     const { rows, blocked } = await collectTriggered(ev);
     const keyOf = r => `${turn}|${r.actor.uuid}|${r.item.id}`;
     const fresh = r => { const k = keyOf(r); if (usedOn.has(k) || pendingOn.has(k)) return false; pendingOn.add(k); return true; };
@@ -1857,7 +1857,7 @@ export function registerMomentHooks() {
       const histLen = Array.isArray(doc.movementHistory) ? doc.movementHistory.length : 0;
       // v0.0.834 (Lucas, 2026-12-17: a Charge's movement offers movement Reactions like any Move Action): only Forced Movement is "forced"; the
       // creature's own move along a line ("own": a Charge, Lay On Hands' Advance) was, so the Reaction windows offered nothing
-      moving.set(doc.id, { forced: kind === "forced", evading: Number(c?.getFlag?.(F, "evadeMove")) > 0, before: { combatantId: c?.id ?? "", flags, histLen, movementId: movement?.id ?? "" } });
+      moving.set(doc.id, { forced: kind === "forced", evading: Number(c?.getFlag?.(F, "evadeMove")) > 0, advance: !isChargeMove(operation) && isAdvance(moveState(c)), before: { combatantId: c?.id ?? "", flags, histLen, movementId: movement?.id ?? "" } });
     } catch (e) { /* not tracked */ }
   });
   Hooks.on("moveToken", (doc, movement) => {
@@ -1868,6 +1868,6 @@ export function registerMomentHooks() {
     if (m.forced || m.evading || !movement?.origin || !movement?.destination) return;
     const wp = chosenPoints(movement);   // v0.0.989: not the points Foundry adds at a region's edge
     const before = m.before ? { ...m.before, movementId: movement?.id || m.before.movementId || "" } : null;
-    moveMoment(doc, movement.origin, movement.destination, { before, waypoints: wp.length ? [movement.origin, ...wp] : null });
+    moveMoment(doc, movement.origin, movement.destination, { before, waypoints: wp.length ? [movement.origin, ...wp] : null, advance: m.advance });
   });
 }

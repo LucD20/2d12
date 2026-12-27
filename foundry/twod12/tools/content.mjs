@@ -464,7 +464,7 @@ armorDoc("Brigandine", "medium", "Small steel plates riveted inside heavy cloth,
 armorDoc("Lamellar", "medium", "Hundreds of small plates laced into a rigid shell that spreads a blow across the body.", "Resistance Blunt 1.",
   [{ ruleType: "stats", stat: "resistance", subtype: "Bl", amount: 1 }]);
 armorDoc("Almain Rivet", "medium", "Breastplate, backplate and tassets on sliding rivets: the half-armor of pikemen who fought shoulder to shoulder.", "creatures flanking you gain no Field Boon from it. You are still flanked for every other rule.",
-  [{ ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { banes: 1, named: "field" }, when: ["user:flanks"] }]);
+  [{ ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { banes: 1, named: "field" }, when: ["action:trait:melee", "user:flanks"] }]);
 armorDoc("Coat of Plates", "medium", "Large plates under a cloth cover: a torso that doesn't twist after a feint.", "a Feint or a Tumble against you takes 2 Banes.",
   [againstThem(2, [nameOr("feint", "tumble")])]);
 armorDoc("Reiver's Jack", "medium", "Small plates sewn between layers of felt and canvas: a raider's coat that doesn't ring.", "Noisy doesn't apply to you, and a Seek or a Point Out against you takes 1 Bane.",
@@ -475,7 +475,7 @@ armorDoc("Corslet", "medium", "Breast, back and tassets to the knee: a foot sold
   [againstThem(1, [nameOr("shove", "trip")])]);
 // Heavy
 armorDoc("Field Harness", "heavy", "Full plate for the field, built for a man who means to be standing where he started.", "Steadiness +1.",
-  [{ ruleType: "stats", stat: "defense", defense: "steadiness", amount: 1, countsAs: "increase" }]);
+  [{ ruleType: "stats", stat: "defense", defense: "steadiness", amount: 1, countsAs: "bonus" }]);
 armorDoc("Gothic Harness", "heavy", "Fluted steel shaped for the armored fight, where the last of it happens on the ground.", "while you're Prone, [Melee, Strike] Actions against you are Doomed, and so are your own [Melee, Strike] Actions.",
   ["againstThem", "theirs"].map(w => ({ ruleType: "rolls", whoseRolls: w, boonsAndBanes: { doomed: true }, when: ["action:trait:melee", "action:trait:strike", "self:condition:prone"] })));
 armorDoc("Milanese Harness", "heavy", "Smooth, rounded Italian plate: a wall of polished steel at the front of the line.", "being Bloodied doesn't let enemies move through your space.",
@@ -885,7 +885,7 @@ add("effects", "effect", "Take Aim", "icons/svg/target.svg", fxSys(
   "<p>Until the end of your turn (EoT), your [Ranged, Strike] Actions gain 1 Boon and take no Bane for the far range. It ends when you leave your square (Take Aim).</p>",
   [
     { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:trait:ranged", "action:trait:strike"] },
-    { ruleType: "rolls", whoseRolls: "theirs", ignores: { rangeBanes: "one" }, when: ["action:trait:ranged", "action:trait:strike"] }
+    { ruleType: "rolls", whoseRolls: "theirs", ignores: { rangeBanes: "far" }, when: ["action:trait:ranged", "action:trait:strike"] }
   ],
   { ends: { duration: { until: "endOfTurn" }, theyLeaveSquare: true }, appliedToUser: true }
 ), "Talents (playtest)");
@@ -893,8 +893,8 @@ add("effects", "effect", "Take Aim", "icons/svg/target.svg", fxSys(
 // v0.0.734 (the Effects audit, step 1; Lucas: "plan step 1 with fable, then start with opus"): an Action never holds always-on rules for what its use
 // does. The four Folk Actions that did (Light Step, Never the Same Way Twice, Rooted Line, Unbound Mind) apply these Effects from their Version's fx.
 add("effects", "effect", "Light Step", "icons/svg/wingfoot.svg", fxSys(
-  "<p>Until the end of your turn (EoT), your movement doesn't trigger enemies' Reactions and ignores Difficult Terrain (Light Step).</p>",
-  [{ ruleType: "limits", ignoresDifficultTerrain: true, movementTriggersNoReactions: true }],
+  "<p>Until the end of your turn (EoT), your Advances don't trigger enemies' Reactions and ignore Difficult Terrain (Light Step).</p>",
+  [{ ruleType: "limits", ignoresDifficultTerrain: true, movementTriggersNoReactions: true, when: ["action:name:advance"] }],
   { ends: { duration: { until: "endOfTurn" } }, appliedToUser: true }
 ), "Folk");
 add("effects", "effect", "Never the Same Way Twice", "icons/svg/daze.svg", fxSys(
