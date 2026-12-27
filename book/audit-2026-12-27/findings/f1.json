@@ -1,0 +1,278 @@
+[
+ {
+  "id": "F1-001",
+  "where": "Chapter 2, Swapping Initiative",
+  "kind": "foundry-vs-book",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "An ally takes the turn now, at your old place, with the AP they have"
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "You then act at your new place, and you keep it in the rounds that follow."
+   },
+   {
+    "file": "foundry/twod12/module/combat.mjs",
+    "quote": "{ _id: A.id, initiative: aNew, [`flags.${F}.frozen`]: true }, { _id: B.id, initiative: ia }"
+   },
+   {
+    "file": "foundry/twod12/module/combat.mjs",
+    "quote": "(tieAttr(b) - tieAttr(a)) || (sideOf(b) - sideOf(a)));"
+   }
+  ],
+  "problem": "The swap trades the two Initiative numbers, but each creature keeps its own Attribute Modifier for ties, so with a tie the two don't take each other's place. A (14, +3), C (14, +1) and B (12, +0) are allies: A swaps with B and the order becomes C, B, A. B takes the turn as the second in the order, so C, now before B, has no turn that round. With A 14, C 12 (+2) and B 12 (+0), A lands in C's place, not B's. Ran it: combat.mjs setupTurns with the values the swap writes gives both orders; the lost turn is read from performSwap, which sets the turn to B's index.",
+  "searched": "swap, tie in foundry/foundry-backlog.md (only the empty place is open, line 121); Chapter 2 whole",
+  "confidence": "high",
+  "testable": "yes: three combatants with a tie through performSwap's update and setupTurns; the order must be the old one with the two swapped"
+ },
+ {
+  "id": "F1-002",
+  "where": "Chapter 1, Several Targets",
+  "kind": "foundry-vs-book",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "- The **Tier**, Doubles and Critical are decided separately for each creature."
+   },
+   {
+    "file": "foundry/twod12/module/actions.mjs",
+    "quote": "r.tier === 3 && f.results.filter(x => x.tier === 3).every(x => x.crit)"
+   }
+  ],
+  "problem": "With several targets, the damage roll gives the Critical row only when every target on Tier 3 rolled a Critical. Volley hits two goblins on a Tier 3 and only one of them is a Critical (20 or more above that goblin's DC, or Doubles that count as a Critical only against the lower DC): the row is offered for neither, so the first goblin isn't Prone. The same test is in the damage window (crit3). Only read, not run.",
+  "searched": "critical, several targets, crit in foundry/foundry-backlog.md and foundry/automation-ratings.md; Chapter 1 whole",
+  "confidence": "high",
+  "testable": "yes: rollDamage on a card with a Critical row and two Tier 3 results, one with crit: only that creature gets the row"
+ },
+ {
+  "id": "F1-003",
+  "where": "Chapter 14, Minions (Ticks)",
+  "kind": "foundry-vs-book",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "**With 1 tick left, a Minion counts as Bloodied or Strained, by the damage that left them there:**"
+   },
+   {
+    "file": "foundry/twod12/module/damage.mjs",
+    "quote": "const last = Array.isArray(tickBy) && tickBy.length ? tickBy[tickBy.length - 1] : null;"
+   },
+   {
+    "file": "foundry/twod12/module/data.mjs",
+    "quote": "tickBy: str(\"\")"
+   }
+  ],
+  "problem": "The Minion's record of its ticks (tickBy) is a text (\"B\", \"M\"), but the code that works out the state before and after a blow reads it as a list, so it always sees a Minion with all its ticks. A Reaction that waits for \"becomes Bloodied\" or \"becomes Strained\" is never offered for the blow that leaves a Minion on 1 tick, though the sheet shows the Minion Bloodied. Ran the same lines with the stored value and moment.mjs becameSet: nothing became Bloodied, while roundrules.mjs minionState says Bloodied.",
+  "searched": "tickBy, minionState, becameSet in module/; Minion in foundry/foundry-backlog.md",
+  "confidence": "high",
+  "testable": "yes: applyToActor on a Minion with 2 ticks and a Tier 1 of Vigor: the state after must be Bloodied"
+ },
+ {
+  "id": "F1-004",
+  "where": "Chapter 2, Rounds (tied creatures)",
+  "kind": "foundry-vs-book",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "Each place in the turn order, empty or not, is an **initiative slot**."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "an effect you apply for 1 round on your turn lasts until the end of your next turn"
+   },
+   {
+    "file": "foundry/twod12/module/effects.mjs",
+    "quote": "Number(ended.initiative) === Number(oslot) && ended.lastOfSlot !== false"
+   }
+  ],
+  "problem": "The code takes the Initiative number for the slot, so all creatures with the same total share one slot, not only a squad of Minions. A PC and an orc both have 12 and the PC acts first: the PC makes the orc Vulnerable (1 round) on their turn. It should end at the end of the PC's next turn, but it ends after the orc's, so the orc rolls or is hit one turn more under it (and other creatures between them too, when the tied places aren't next to each other). Ran it: effects.mjs durationStep returns nothing at the end of the PC's next turn and \"end\" after the orc's.",
+  "searched": "slot, tie, shared in foundry/foundry-backlog.md and Chapters 2 and 14 (only a squad shares a place)",
+  "confidence": "high",
+  "testable": "yes: durationStep / pendingSteps with two tied creatures that are not a squad"
+ },
+ {
+  "id": "F1-005",
+  "where": "Chapter 8, Slowed",
+  "kind": "foundry-vs-book",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "**A card's Slowed with no other duration ends once it has cost you those AP:**"
+   },
+   {
+    "file": "foundry/twod12/module/combat.mjs",
+    "quote": "x.rule.how === \"regainsLess\" && x.rule.endsAtTurnEnd && x.effect.getFlag?.(F, \"rider\") !== \"down\""
+   }
+  ],
+  "problem": "The end of the turn deletes every Slowed that cost its AP, whatever duration it was given; only the one from going Down is left out. A card that gives Slowed 1 (2 rounds) should take 1 AP at each regain while it lasts, and in Foundry it takes 1 AP once. Ran it: regainAtTurnEnd on a creature with Slowed 1 (2 rounds) deleted it at the first regain.",
+  "searched": "slowed in foundry/foundry-backlog.md; endsAtTurnEnd in module/; Chapter 8 Slowed, Chapter 2 Losing and Gaining Action Points",
+  "confidence": "high",
+  "testable": "yes: regainAtTurnEnd with a Slowed that has 2 rounds: it must stay"
+ },
+ {
+  "id": "F1-006",
+  "where": "Chapter 3, Collision",
+  "kind": "foundry-vs-book",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "the squares between where they stopped and the destination the origin chose."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "or choose their own square as the destination: then Collision applies, with the origin as the creature in the way, and both take damage for the unused squares."
+   },
+   {
+    "file": "foundry/twod12/module/forcedmove.mjs",
+    "quote": "if (!repo && r0?.block && r0.block.type !== \"loe\" && path.length - 1 < N) return analyzePath(path, N, opts);"
+   }
+  ],
+  "problem": "When anything blocks a Pushed or a Pulled, the code counts the unused squares up to the movement's full value, not up to the destination chosen. Pulled 5 on a goblin 3 squares away, aimed at your own square: they stop next to you with 1 unused square, 1 damage each; Foundry deals 3 each. Pushed 4 aimed 2 squares away, with a wall after the first: 2 damage by the book, 6 in Foundry. Ran pushCollisionResult on both. Test t305 expects the full value for a wall, so it was built that way on purpose; the book has no such rule.",
+  "searched": "collision, unused, short push in foundry/foundry-backlog.md; Chapter 3 Pushed, Pulled, Collision",
+  "confidence": "high",
+  "testable": "yes: pushCollisionResult with a value above the path's length (t305 changes with it)"
+ },
+ {
+  "id": "F1-007",
+  "where": "Chapter 3, Hazardous Terrain (Entering)",
+  "kind": "foundry-vs-book",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "- **Entering:** \"When a creature enters this area.\""
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "A goblin that walks along all four of them is affected once."
+   },
+   {
+    "file": "foundry/twod12/module/areafx.mjs",
+    "quote": "for (const k of entered(before, now)) await htHit(list.find(a => a.key === k), tokenDoc, \"entering\");"
+   }
+  ],
+  "problem": "Entering compares only where the token was before the movement and where it ended. A creature that crosses a fire area with [HT: Entering, Turn] in one drag and stops on the other side never counts as having entered it and takes nothing. The path is checked only for the Movement pattern. Read, and ran entered() with a creature outside before and after: empty. Not tried in Foundry: a drag that stops for a Reaction inside the area would count.",
+  "searched": "hazard, HT, entering, cross in foundry/foundry-backlog.md and foundry/automation-ratings.md; areafx.mjs, move.mjs, moment.mjs",
+  "confidence": "medium",
+  "testable": "yes: the moveToken hook with an origin and a destination on each side of an area with Entering"
+ },
+ {
+  "id": "F1-008",
+  "where": "Chapter 3, Reposition",
+  "kind": "foundry-vs-book",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "**A creature already inside an [HT] area can be moved from square to square within it:**"
+   },
+   {
+    "file": "foundry/twod12/module/forcedmove.mjs",
+    "quote": "if (repo && hazardIn(foot(sh))) return \"a Reposition can't move a creature into Hazardous Terrain\";"
+   }
+  ],
+  "problem": "The path tool refuses every square of any [HT] area, without asking if the creature already stands in that area. An orc in the middle of a Burning Ground can't be Relocated 1 square inside the same fire, which the book allows. Only read: hazardIn gets the squares alone, not the creature.",
+  "searched": "reposition, relocate, hazard in foundry/foundry-backlog.md and foundry/automation-ratings.md",
+  "confidence": "high",
+  "testable": "yes: the square check pulled out as a pure function, with the areas the creature is already in"
+ },
+ {
+  "id": "F1-009",
+  "where": "Chapter 4, Dying and Shattered",
+  "kind": "foundry-vs-book",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "The only exceptions are the Checks you roll each turn while Dying (Body) or Shattered (Mind); those are not Doomed."
+   },
+   {
+    "file": "foundry/twod12/tools/content.mjs",
+    "quote": "all your Rolls take as many Banes as the value"
+   },
+   {
+    "file": "foundry/twod12/module/down.mjs",
+    "quote": "rollCheck({ actor, label: title, mod, dc: 13, chips:"
+   }
+  ],
+  "problem": "The Check at the end of each turn while Dying or Shattered is rolled with the Attribute alone: no Boon or Bane the creature has is counted or offered. A PC who fights on while Dying and is Exhausted 2, or sees the creature they are Daunted of, should take those Banes, since the book frees these Checks only from being Doomed. Only read: roll.mjs rollCheck gathers nothing by itself.",
+  "searched": "dying, shattered, downCheck in foundry/foundry-backlog.md and foundry/automation-ratings.md; Chapters 4 and 8 for exceptions",
+  "confidence": "medium",
+  "testable": "yes: the Check's Banes for an actor with Exhausted 2"
+ },
+ {
+  "id": "F1-010",
+  "where": "Chapter 3, Flanking; Chapter 14, Threatening",
+  "kind": "foundry-vs-book",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "one with no melee Basic attack threatens no one."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "within the **normal range** of a Melee weapon"
+   },
+   {
+    "file": "foundry/twod12/module/flanking.mjs",
+    "quote": "if (!s?.traits?.has?.(\"melee\") || s.traits.has(\"weapon\") || !dealsDamage(s)) continue;"
+   }
+  ],
+  "problem": "The code lets any damaging [Melee] Action without the Weapon trait threaten, at that Action's Distance. An NPC with two ranged Basic attacks and one Round [Melee, Power] Action threatens no one by the book, but flanks, and cancels a flanker's Boon, in Foundry; so does a PC with a [Melee, Power] Action and no weapon. For an NPC's weapon attack it also takes the range from the weapon item, where the book uses the Distance of the card. Ran threatProfile on an NPC whose only [Melee] Action is a Round one with Distance 3: it threatens to 3 squares.",
+  "searched": "threaten, flank in foundry/foundry-backlog.md and foundry/automation-ratings.md; Chapter 3 Flanking, Chapter 14",
+  "confidence": "high",
+  "testable": "yes: threatProfile on an NPC with no melee Basic attack must give max 0"
+ },
+ {
+  "id": "F1-011",
+  "where": "Chapter 8, Riled and Winded",
+  "kind": "foundry-vs-book",
+  "weight": "tidy",
+  "quotes": [
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "your Attribute Actions with them and your rolls on the Shattered Table."
+   },
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "your Attribute Actions with them and your rolls on the Dying Table."
+   },
+   {
+    "file": "foundry/twod12/tools/content.mjs",
+    "quote": "your Mind DC and Appeal DC, your Attribute Actions with them and your rolls on the Dying and Shattered Tables."
+   }
+  ],
+  "problem": "Both conditions' texts in Foundry name the two Tables. Riled lowers Mind, so it changes only the Shattered Table; Winded lowers Body, so only the Dying Table. The rolls themselves use the right Attribute: only the text is wrong.",
+  "searched": "Riled, Winded in tools/content.mjs, module/roll.mjs rollTable, Chapter 8",
+  "confidence": "high",
+  "testable": "yes: the two texts compared with the book's"
+ },
+ {
+  "id": "F1-012",
+  "where": "Chapter 7, Ranged",
+  "kind": "foundry-vs-book",
+  "weight": "tidy",
+  "quotes": [
+   {
+    "file": "book/rules-src/07-traits.md",
+    "quote": "A [Ranged, Weapon] Action needs a ranged weapon, or a weapon with the Thrown property used thrown."
+   },
+   {
+    "file": "foundry/twod12/module/config.mjs",
+    "quote": "ranged: \"Requires a Ranged weapon. The weapon defines the Distance.\""
+   }
+  ],
+  "problem": "The help text of the Ranged trait says it requires a Ranged weapon. In the book only [Ranged, Weapon] does, and a Thrown weapon will do; a [Power, Ranged] spell needs none. The Melee trait's text was already corrected this way.",
+  "searched": "traitHelp in module/; ranged in Chapter 7",
+  "confidence": "high",
+  "testable": "yes: the text compared with the book's"
+ }
+]
