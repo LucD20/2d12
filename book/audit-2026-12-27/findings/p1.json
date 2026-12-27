@@ -1,0 +1,140 @@
+[
+ {
+  "id": "P1-001",
+  "where": "Charge (Basic Action); situation S01",
+  "kind": "two-readings",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "stop on the first square from which the target is within the melee Range of the Melee weapon you attack with"
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "Then the Action goes on with what it has left, if it still can."
+   }
+  ],
+  "problem": "An orc Charges Nick, and Nick Evades to a diagonal square with an Interrupt. Nothing says whether the Charge keeps the line it started on or is aimed again at the target's new square. Both judges had to choose, and the two lines end in different squares. If the target ends off the first line and out of reach of it, one reading ends the Charge with no attack.",
+  "readings": [
+   "The line is drawn once, at the start",
+   "The rest of the line is drawn again toward the target"
+  ],
+  "searched": "both judges of the 40 situations looked for it and marked the gap",
+  "confidence": "high"
+ },
+ {
+  "id": "P1-002",
+  "where": "Chapter 10, Overcast: Carry; Fire Bolt's stretch; situation S36",
+  "kind": "two-readings",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/10-magic.md",
+    "quote": "+2 squares to the spell's Distance, in every range band it has"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/spells.md",
+    "quote": "another creature within 6 sq. of you and 2 squares of the target is also a target"
+   }
+  ],
+  "problem": "Lana buys Carry and Fire Bolt's own stretch. The stretch writes its own 6 sq., the same number as the spell's normal range before Carry. Nothing says whether Carry lengthens it too, so a second target 7 or 8 squares away is legal or not.",
+  "readings": [
+   "Carry raises only the Distance line",
+   "Carry also raises a distance written in a stretch"
+  ],
+  "searched": "both judges of the 40 situations looked for it and marked the gap",
+  "confidence": "high"
+ },
+ {
+  "id": "P1-003",
+  "where": "Chapter 10, Overcast; situation S36",
+  "kind": "missing-rule",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/spells.md",
+    "quote": "another creature within 6 sq. of you and 2 squares of the target is also a target"
+   },
+   {
+    "file": "book/rules-src/10-magic.md",
+    "quote": "up to your **Escalation minus 1**"
+   }
+  ],
+  "problem": "A caster pays 1 Surge for a stretch that needs something (a second target), and there is no legal one. The text doesn't say whether the stretch can be bought at all, or whether the Surge is lost.",
+  "readings": [
+   "It can't be bought",
+   "It can be bought and the Surge is lost"
+  ],
+  "searched": "both judges of the 40 situations looked for it and marked the gap",
+  "confidence": "medium"
+ },
+ {
+  "id": "P1-004",
+  "where": "Chapter 2, Frequency and Ends Their Turn; situation S07",
+  "kind": "missing-rule",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "A Reaction with the Turn Frequency can answer one creature on their turn and another on theirs."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "so it is outside every creature's turn."
+   }
+  ],
+  "problem": "A Turn Reaction with the Trigger 'an enemy ends their turn' happens at a moment that is outside every creature's turn. The Frequency counts by turns, so it isn't said which turn the use belongs to: the one that ended, the next one, or none.",
+  "readings": [
+   "It counts for the turn that just ended",
+   "It counts for no turn"
+  ],
+  "searched": "both judges of the 40 situations looked for it and marked the gap",
+  "confidence": "medium"
+ },
+ {
+  "id": "P1-005",
+  "where": "Chapter 4, Unconscious; Chapter 8, Prone; situation S29",
+  "kind": "missing-rule",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "You can't take Actions, you are **Prone**, and you drop everything you hold."
+   },
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "Prone lasts until you [[Stand]]"
+   }
+  ],
+  "problem": "Unconscious says you are Prone. The text doesn't say outright that you are still Prone after you wake, and both judges marked it. It decides whether a healed PC must spend AP to Stand.",
+  "readings": [
+   "Still Prone",
+   "Prone ends with Unconscious"
+  ],
+  "searched": "both judges of the 40 situations looked for it and marked the gap",
+  "confidence": "low"
+ },
+ {
+  "id": "P1-006",
+  "where": "Point Out (Basic Action); Chapter 3, Hiding; situation S35",
+  "kind": "two-readings",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "Hidden from Hide goes back to what the ally's own senses give"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "a target Hidden only by Hide goes back to what the ally's own senses give"
+   }
+  ],
+  "problem": "Point Out says '1 step better' and then lists cases. A creature Hidden by darkness, and not by Hide, isn't in the list. Read by the first words they become Obscured to the ally; read by the list nothing happens.",
+  "readings": [
+   "Nothing changes",
+   "Hidden by darkness becomes Obscured"
+  ],
+  "searched": "both judges of the 40 situations looked for it and marked the gap",
+  "confidence": "medium"
+ }
+]

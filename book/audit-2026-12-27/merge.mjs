@@ -18,7 +18,7 @@ for (const x of all.values()) {
   out.push({ ...x, quotes, ...(twins.length ? { alsoFound: twins.map(t => ({ id: t.id, problem: t.problem })) } : {}) });
 }
 fs.writeFileSync(HERE + "/merged.json", JSON.stringify(out, null, 1));
-// Checker 1: the Core Rules' chapters. Checker 2: cards, creatures, gear, magic, folk, skills, Foundry.
-const part = x => /^R1|^R2|^X1|^P1/.test(x.id) ? 1 : 2;
+// Checker 1: the Core Rules' chapters, magic, the Glossary. Checker 2: cards, creatures, gear, Foundry.
+const part = x => /^R1|^R2|^R4|^X1|^P1/.test(x.id) ? 1 : 2;
 for (const n of [1, 2]) fs.writeFileSync(`${HERE}/check-${n}.json`, JSON.stringify(out.filter(x => part(x) === n).map(x => ({ id: x.id, where: x.where, weight: x.weight, claim: x.problem, readings: x.readings, quotes: x.quotes, alsoClaimed: x.alsoFound?.map(t => t.problem) })), null, 1));
 console.log(`${all.size} findings, ${gone.size} merged away, ${out.length} left; checker 1: ${out.filter(x => part(x) === 1).length}, checker 2: ${out.filter(x => part(x) === 2).length}`);
