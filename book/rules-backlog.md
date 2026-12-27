@@ -5,6 +5,10 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## THE RULEBOOK AUDIT (2026-12-27; nothing in the book changed)
+
+- [ ] Lucas's answers to the 136 entries of the answer page (`book/audit-2026-12-27/README.md`): 30 decisions, 45 corrections, 42 small wordings, 19 where Foundry doesn't follow the book. Each rule he changes gets its own line here when it is applied.
+
 ## A COST IN AN EFFECT (Lucas, 2026-12-26: "start the Effect as a cost pack"; Foundry v0.1.15)
 
 - [x] **(book, Chapter 2, A Cost in an Effect; Foundry v0.1.15)** An Action can cost an effect's value, written after its AP ("2 AP · 3 Fury"). You need all of it; you pay it with the AP, before the roll, and what the effect gives counts only what is left; at 0 it ends; an effect with no value counts as 1; a use that costs no AP still pays it; with several instances you pay from the highest. Question 27 of the Effects review. The details are Claude's, for Lucas to confirm. No card uses it yet.

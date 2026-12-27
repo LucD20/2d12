@@ -1,0 +1,31 @@
+{
+ "look": {
+  "R1-004": "You haven't ruled on an effect gained on another creature's turn.",
+  "R1-008": "You haven't ruled on a target that moves away before the roll.",
+  "R1-017": "You haven't ruled that a disrupted Action spends its Frequency use. A disrupted Encounter Action would be gone for that encounter.",
+  "R2-007": "You ruled that the creature hits the first of the two. This text lets the origin choose instead.",
+  "R4-002": "With this text, Echo does nothing on a [Sustained] spell.",
+  "R4-004": "The card doesn't say who chooses. This text gives the choice to the target.",
+  "X1-006": "The armors' Banes on enemies become Item too, so the limit of 2 covers them.",
+  "P1-002": "This changes a card a little: with Carry, the stretch also reaches farther.",
+  "C1-003": "You haven't ruled on Linked Actions here. This text makes the damage come once.",
+  "C1-014": "This limits the card: Total Cover stays Total.",
+  "C2-006": "This lets the ogre strike with the hand that already holds someone.",
+  "C2-014": "This gives the card a new trait.",
+  "C2-023": "You once asked for these words.",
+  "F2-002": "This needs a new option in the Effects system, so it needs your yes.",
+  "F2-006": "This may need a new option in the Effects system, so it needs your yes.",
+  "F2-007": "This needs a new option in the Effects system, so it needs your yes."
+ },
+ "together": {
+  "R1-006": "Goes with \"A blow on a fallen, Unconscious PC\": the order decides if a PC who has just stabilized can become Dying again at once.",
+  "X1-002": "Goes with \"Stopped inside another creature's square\": both can move a creature back a square when a Reaction stops them.",
+  "R2-003": "Goes with \"A Reaction to a step out of reach\": both can move a creature back a square when a Reaction stops them.",
+  "R3-001": "Goes with \"Halved damage against a Minion\": both change the tick rule.",
+  "R3-003": "Goes with \"Ticks when one Action rolls twice\": both change the tick rule."
+ },
+ "clash": {
+  "C1-002": "R1-018 option 2 changes the same sentence of Borrowed Pace: write both by hand.",
+  "C2-005": "R1-002 option 2 changes the same words of Interact: write both by hand."
+ }
+}

@@ -12,6 +12,7 @@ Rule of the order (Lucas, 2026-11-11): decide what changes the numbers before bu
 4. **Foundry follows the class pages, Chapter 10 and the rules of 2026-12-23: done** (v0.0.936 to v0.0.938; the six extensions v0.0.939; `pack-foundry-sync`). Left: the painted icons (`foundry/foundry-backlog.md`, "THE CLASS PAGES' SYNC").
 5. **The cleanup audit** (`book/audit-2026-11-25/`): answered and applied (the book, Foundry v0.0.520 to v0.0.527); 5 questions still held for Lucas (`work-order.json`, `do: "hold"`).
 6. **The repository's restructure** (Lucas, 2026-12-26: "Nothing can break"): done, seven steps: the path alarm (`tools/check-paths.mjs`, t754, `.github/workflows/check.yml`), the old changelog and the ruler README's history, the finished plans, audits and reviews in `archive/`, the playtests in `book/playtests/`; every old and new path: `tools/moves/`. Step 6 is `foundry/module-map.md` (t761 keeps it whole), step 7 `foundry/mockups/README.md`; both are searched, not read. `foundry/twod12/`, the card data, the chapters and the built books stay where they are.
+7. **The rulebook audit** (2026-12-27, `book/audit-2026-12-27/README.md`): 136 entries on an answer page, waiting on Lucas. Next: apply his answers to the book and the cards, then the Foundry fixes in a version of their own.
 
 ## 2. The Bestiary (`book/bestiary-design.md`)
 

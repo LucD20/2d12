@@ -81,14 +81,15 @@ button, select, input[type="text"] { min-height: 44px; font-size: 16px; } .group
 details { min-width: 0; } summary { cursor: pointer; color: var(--gold); padding: .5rem 0; }
 .ed { margin: .2rem 0 .9rem; overflow-wrap: anywhere; font-size: .95rem; } .ed .src { color: var(--faint); font-size: .85rem; }
 .ed p { margin: .15rem 0; padding: .3rem .6rem; background: var(--pg2); } .ed .o mark { background: none; color: var(--warn); text-decoration: line-through; } .ed .n mark { background: none; color: var(--ok); font-weight: 600; }
+.look { margin: 0; padding: .4rem .7rem; background: var(--pg2); } .look b { color: var(--warn); }
 .yn { display: flex; gap: .5rem; flex-wrap: wrap; } .yn button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--pg); }
 .sum { display: flex; flex-wrap: wrap; gap: .4rem 2rem; margin: 1.2rem 0 0; padding: 0; list-style: none; } .sum b { font-family: var(--serif); font-size: 2rem; line-height: 1; margin-right: .4rem; color: var(--gold); }
-@media (max-width: 600px) { .bar label { flex: 1 1 100%; } .bar select { flex: 1; } }
+@media (max-width: 600px) { .bar .wrap { gap: .4rem .7rem; } .bar .count { flex: 1; } .bar .grow { display: none; } #copy { order: 1; } .bar label { order: 2; } .bar label[for="f-section"] { flex: 1 1 50%; min-width: 0; font-size: 0; } .bar select { width: 100%; min-width: 0; } .bar .save { order: 3; } .bar .save:not(.bad) { display: none; } }
 </style></head><body>
 <header class="top"><div class="wrap">
   <h1>The rulebook audit</h1>
   <p class="lede">Nothing in the book, the cards or Foundry has changed yet. Your answers here are what gets applied.</p>
-  <p class="lede">Start with the decisions. For the corrections, press Approve all in each group, then refuse any you don't like.</p>
+  <p class="lede">Start with the decisions. For the corrections, press Approve all in each group, then refuse any you don't like. It skips the ones marked "Read this one", because they go a little past what you decided.</p>
   <ul class="sum" id="sum"></ul>
 </div></header>
 <div class="bar"><div class="wrap">
@@ -155,6 +156,8 @@ details { min-width: 0; } summary { cursor: pointer; color: var(--gold); padding
     const m = put(el("p", "meta"), el("span", "", f.where)); m.append(el("span", "id", [f.id, ...(f.with || [])].join(", ")));
     const d = el("span", "done", "answered"); d.hidden = !answered(f.id); m.append(d);
     box.append(el("h4", "", f.title), m);
+    if (f.look) box.append(put(el("p", "look"), el("b", "", "Read this one: "), f.look));
+    if (f.together) box.append(el("p", "eg", f.together));
     if (f.sec === "decision" || f.options) {
       box.append(el("p", "ask", f.question), put(el("p", "eg"), el("b", "", "At the table: "), f.example));
       const fs = put(el("fieldset", "opts"), el("legend", "", "Your answer for " + f.title));
@@ -185,7 +188,7 @@ details { min-width: 0; } summary { cursor: pointer; color: var(--gold); padding
     shown.forEach(f => {
       if (f.sec !== last) {
         last = f.sec; const all = shown.filter(x => x.sec === f.sec), b = el("button", "", f.sec === "decision" ? "Take Claude's pick for the unanswered" : "Approve all unanswered"); b.type = "button";
-        b.addEventListener("click", () => all.forEach(x => { if (!answered(x.id)) setAnswer(x.id, { choice: x.options ? x.pick : 0 }); }));
+        b.addEventListener("click", () => all.forEach(x => { if (!answered(x.id) && !x.look) setAnswer(x.id, { choice: x.options ? x.pick : 0 }); }));
         list.append(el("h2", "", SECTION[f.sec]), el("p", "sectnote", NOTE[f.sec]), put(el("p", "yn"), b));
       }
       list.append(card(f));
