@@ -264,7 +264,7 @@ export const aliveSquadRun = (turns, i) => squadRun(turns, i).filter(c => !isDef
 export function squadOrderAfter(turns, i, pick) {
   const run = squadRun(turns, i), k = run.length ? squadKeyOf(run[0], turns) : "";
   if (!k) return [];
-  const before = turns.slice(0, i).filter(x => squadKeyOf(x, turns) === k).map(x => x.id);
+  const before = turns.slice(0, i).filter(x => squadKeyOf(x, turns) === k && slotOf(x) === slotOf(run[0])).map(x => x.id);
   return [...before, pick, ...run.map(x => x.id).filter(id => id !== pick)];
 }
 
@@ -637,7 +637,8 @@ const placeRow = (id, place, home) => ({ _id: id, [`flags.${F}.place`]: place, .
 /** Everyone's place, from the Initiative rolled: the zipper's slots with the empty ones, then the ones that go last. Pure. */
 export function firstPlaces(combat) {
   const turns = [...(combat.turns ?? [])], last = turns.filter(c => c.getFlag?.(F, "init")?.last), { slots, sides } = zipperSlots(turns.filter(c => !last.includes(c)));
-  const { at, layout } = layOut(slots, sides, last), rows = turns.map(c => placeRow(c.id, at.get(c.id), null));
+  const { at, layout } = layOut(slots, sides, last), sqAt = new Map(slots.filter(s => s.length > 1).flatMap(s => s.map((c, k) => [c.id, k])));
+  const rows = turns.map(c => ({ ...placeRow(c.id, at.get(c.id), null), ...(sqAt.has(c.id) ? { [`flags.${F}.init.sqOrder`]: sqAt.get(c.id) } : {}) }));   // a squad's order is kept too
   return Object.assign(rows, { layout });
 }
 /** Writes places (rows of placeRow), and the turn stays with the creature whose turn it is, wherever they put it. GM only. */

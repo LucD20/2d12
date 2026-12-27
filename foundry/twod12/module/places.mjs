@@ -19,12 +19,13 @@ export const slotOf = c => placeOf(c) ?? num(c?.initiative);
 /**
  * When a creature's turn comes in the round: a number that grows from the first turn to the last. The key of "this turn" and "since your last turn"
  * (Frequency, once a turn, Hazardous Terrain's turn-cycle...). It is not the index in the order: that one moves when a creature falls and changes
- * place. Members of a squad share a place, so each adds its order in it. c left out: the creature whose turn it is.
+ * place. Members of a squad share a place, so each adds its order in the squad (init.sqOrder, which one that falls doesn't change for the others). c left out: the creature whose turn it is.
  */
 export function turnAt(combat, c = combat?.combatant) {
   const turns = combat?.turns ?? [], p = placeOf(c);
   if (p === null) return c && c !== combat?.combatant ? turns.indexOf(c) : combat?.turn ?? null;
-  return 1000 - p + Math.max(0, turns.filter(x => placeOf(x) === p).findIndex(x => x.id === c.id)) / 1000;
+  const sq = num(read(c, "init")?.sqOrder);
+  return 1000 - p + (sq ?? Math.max(0, turns.filter(x => placeOf(x) === p).findIndex(x => x.id === c.id))) / 1000;
 }
 /** The round and the turn, as one key; "": no combat. */
 export const turnStamp = combat => (combat ? `${combat.round}:${turnAt(combat)}` : "");
