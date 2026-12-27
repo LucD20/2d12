@@ -11,9 +11,9 @@
 | [[0 AP Actions\|**0 AP**]] | An Action that costs no AP and can be used only on your turn. |
 | [[Reactions\|**0R**]] | A Reaction that costs no AP. |
 | [[Action DC\|**Action DC**]] | 11 + the Modifier an Action used (13 with no Action behind the effect): what a roll rolls against to beat what that Action did, such as Break Free. An effect's "its origin's DC" is this number. |
-| [[Action Points\|**Action Points (AP)**]] | You start an encounter with 4 and regain 4 at the end of your turn (the AP left are lost). They pay for your next turn and, until it starts, for your Reactions. A turn begun with 0 AP still starts and ends, but takes no Action. |
+| [[Action Points\|**Action Points (AP)**]] | You start an encounter with 4 and regain 4 at the end of your turn (the AP left are lost); never more than your maximum AP (4 for most, 3 for a Minion or a Grunt). They pay for your next turn and, until it starts, for your Reactions. A turn begun with 0 AP still starts and ends, but takes no Action. |
 | [[Advance\|**Advance**]] | Normal movement, up to the given distance, in one piece: the movement left is lost; one Interact can fit inside the Advance Action. |
-| [[Versus\|**Against**]] | An Action is against every creature it targets, an ally included; one on yourself is against no one. |
+| [[Versus\|**Against**]] | An Action is against every creature it targets, an ally included; one that targets no creature but you is against no one, unless it rolls against a creature's Defense. |
 | [[Rules Language\|**Ally**]] | A creature on your side. You are never your own ally. |
 | [[Areas\|**Area**]] | Where an Action's effect goes, written on its own line (with a Distance line when the area can be placed away from you). Those Actions have the Area trait: they target everyone they affect, ignoring Senses. |
 | [[Defenses\|**Armor**]] | Armor Defense (AD): 11 + Defense points in it + items + bonuses − penalties. The Defense an [Arms] Action usually attacks. Armor worn gives a passive and drawbacks, not Armor Defense; wearing no armor lowers it by 2. |
@@ -83,6 +83,7 @@
 | [[Encounter\|**Encounter**]] | A Frequency: once during a whole encounter. |
 | [[Rules Language\|**Enemy**]] | A creature that is neither you nor your ally. |
 | [[The Encounter Score\|**Encounter Score**]] | How hard a fight is: (T² + Q) ÷ (2 × N²) × 100, with the enemies' CV in hundreds (T their sum, Q the sum of their squares) and N the PCs. Easy up to 25, Normal up to 45 (about 38 the normal fight), Hard up to 55, Deadly above (about 75 the most). |
+| [[The End of Your Turn\|**End of your turn**]] | In this order: your Dying or Shattered Check, damage (Lingering, Hazardous Terrain), your EoT effects end, you regain AP. |
 | [[Ends Their Turn\|**Ends their turn**]] | A moment after everything at the end of that creature's turn, before the next turn starts. |
 | [[Engaged\|**Engaged**]] | You are adjacent to an enemy, with Line of Effect between you, and both of you can be Engaged, whatever you perceive. Other rules use it. |
 | [[End of Encounter\|**EoE**]] | Until the encounter ends. When an encounter ends, every effect in turns or rounds ends with it, and so do Guard and Lingering. |
@@ -101,7 +102,7 @@
 | [[Folk\|**Folk feature**]] | One of a folk's three features, chosen when you build your character; its Action or Reaction is once an encounter unless it says otherwise. |
 | [[Flanking\|**Flanking**]] | Two creatures that threaten the same enemy from opposite sides of that enemy (within 45° of the line through the enemy's center): each gets 1 Boon (Field) on [Melee] Actions against the enemy, none if an ally of the enemy threatens that flanker. |
 | [[Divine, Fear, Focus and Magical\|**Focus**]] | A trait with no rules of its own: other rules and features refer to it. |
-| [[Forced Movement\|**Forced Movement**]] | Movement you impose on another creature (Pushed, Pulled or Slid): no Reactions from movement, ignores Difficult Terrain, each square counts 1, along what the creature stands on (never up or down unless Vertical). |
+| [[Forced Movement\|**Forced Movement**]] | Movement you impose on another creature (Pushed, Pulled or Slid): no Reactions from movement, ignores Difficult Terrain, each square counts 1, along what the creature stands on (never up or down unless Vertical); the same one twice from one Action: only the highest value. |
 | [[Frequency\|**Frequency**]] | How often an Action can be used. |
 | [[Grabbed\|**Grabbed**]] | Held by a creature within their Reach: Immobilized and Vulnerable 1. The holder moves you as if you weren't Immobilized, and can drag you along when they Advance (1 extra square of movement for each square; you move into the square they just left); it ends when the holder lets go, when you are no longer within their Reach, or when you Break Free, or an ally that has you within their Reach does it for you (a Body or Instinct roll against the Action DC of the Action that grabbed you). |
 | [[Grunts\|**Grunt**]] | An NPC rank with CV 50: half a Standard (Health 24), 3 AP a turn. |
@@ -169,7 +170,7 @@
 | [[Overreach\|**Overreach**]] | A line on some spells: something more, once a casting, for the price it writes (usually Nonlethal Resolve damage that nothing reduces). |
 | [[Paths\|**Path**]] | What a spell's magic is made of (Fire, Air, Water, Earth, Astral, Death, Nature, Veil): a trait on every spell, with a rank you need. |
 | [[Areas\|**Point of Origin**]] | The place an area spreads from: an Emanation's target, your square for a Line (or the square you choose when it has a Distance), a Burst's corner, your square for a Cone. Line of Effect and Cover for the area are checked from it. |
-| [[Point Out\|**Point Out**]] | A Basic Action (At-will, 1 AP): an ally (Tier 2) or every ally within 10 squares (Tier 3) perceives better a creature you perceive that is Unsensed to them or Hidden from Hide, if the ally can see you or hear you, as you choose. |
+| [[Point Out\|**Point Out**]] | A Basic Action (At-will, 1 AP): an ally (Tier 2) or every ally within 10 squares (Tier 3) perceives a creature you perceive better, when that creature is Unsensed to them or Hidden from Hide, if the ally can see you or hear you, as you choose. |
 | [[Arms, Power and Signature Modifiers\|**Power Modifier**]] | One of your class's two Modifier values (+2 or +1 at level 1; it grows at Stages 1 and 3). [Power] Actions roll it. |
 | [[Rolls\|**Power roll**]] | An Action with the Power trait and not the Signature or Save trait. It rolls your Power Modifier. |
 | [[Pressed\|**Pressed**]] | A condition with a value: your [Strike] Actions take that many Banes (Pressure) (at most 2 count). |
@@ -258,13 +259,13 @@
 | [[Outcome Tiers\|**Success**]] | A Tier 2 or 3 result. |
 | [[Named Boons and Banes\|**Support**]] | A named Boon from an effect that helps you. Up to 2. |
 | [[Surge\|**Surge**]] | What spells spend: in an encounter you start with your Escalation, gain 1 each round after the first and 1 whenever anything else raises your Escalation. You have none outside an encounter. |
-| [[Swapping Places\|**Swap squares**]] | Two creatures each enter the square the other left; a Reposition for each. |
+| [[Swapping Places\|**Swap squares**]] | Two creatures each enter the square the other left; a Reposition for each, except that a willing creature can be swapped into Hazardous Terrain. |
 | [[Tags\|**Tag**]] | A word on a creature (not an Action) that other rules refer to, such as Profane. A creature, ally or enemy named by a Tag is one with that Tag: "a Goblin ally" is an ally with the Goblin Tag (see [[Tags in a card]]). |
 | [[Talents\|**Talent**]] | A feature any character can take, apart from their class, in the Talent slots of the level list. Only the playtest PCs' Talents (the [[Playtest Talents]] document) and the first [[Skill Talents]] are written. |
 | [[Senses\|**Thick wall**]] | A wall at least 1 square thick: it usually blocks Hearing and Tremorsense. |
 | [[Flanking\|**Threatens**]] | A creature threatens every enemy they have Line of Effect to within the normal range of a Melee weapon, for as long as they wield it; a Non-threatening weapon doesn't (not adjacent ones with a Long weapon). |
 | [[Thrown\|**Thrown**]] | A weapon property: the weapon can be used in hand or thrown, with a Range for each. A thrown weapon leaves your hand and lands in the target's space; Interact picks it up. |
-| [[Ticks\|**Ticks**]] | A Minion's staying power instead of Health (3 by default): an Action that damages them removes its Tier's ticks once (turned over for a [Save] Action: Tier 1 removes 3), damage with no Tier removes 1, a heal restores 1; at 0 the Minion is Down. |
+| [[Ticks\|**Ticks**]] | A Minion's staying power instead of Health (3 by default): an Action that damages them removes its Tier's ticks once (turned over for a [Save] Action: Tier 1 removes 3), damage with no Tier removes 1, a heal restores 1; damage halved or split removes half the ticks (rounded up); at 0 the Minion is Down. |
 | [[Outcome Tiers\|**Tier**]] | The outcome of a roll: 1, 2 or 3. |
 | [[Toggle\|**Toggle**]] | A duration: until you switch it off. Using its Action again switches it off, at no cost and at any time, even outside your turn. It also ends with the encounter. |
 | [[Tool\|**Tool**]] | A weapon property: Survival and Craft Checks that use this weapon for chopping, clearing brush, dressing game, and similar activities are Favored. |

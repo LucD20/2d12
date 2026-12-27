@@ -257,7 +257,7 @@ Reposition moves a creature of your choice along a path, but it isn't Forced Mov
 - It ignores Difficult Terrain.
 - It moves the creature along what they stand on, never up or down (see [[Forced Movement and Height]]).
 - Its value is reduced by the creature's [[Steadiness]].
-- It can't move a creature into a [[Hazardous Terrain]] they aren't already in, or into a Deadly Hazard. **A creature already inside an [HT] area can be moved from square to square within it:** the move triggers none of its patterns. A square that a second [HT] area also covers counts as entering that area, so it isn't allowed; nor is a square where the same area does something worse.
+- It can't move a creature into a [[Hazardous Terrain]] they aren't already in, or into a Deadly Hazard (except a willing creature in a swap: see [[Swapping Places]]). **A creature already inside an [HT] area can be moved from square to square within it:** the move triggers none of its patterns. A square that a second [HT] area also covers counts as entering that area, so it isn't allowed; nor is a square where the same area does something worse.
 - It can move the creature to a less advantageous position, for example into a flanked square.
 - It can't pass through creatures (a Prone, an Unconscious or a dead creature excepted: see [[Collision]]) or objects: it stops in the last legal square before one, without Collision damage. It can never make a creature end their movement inside another creature or an object.
 

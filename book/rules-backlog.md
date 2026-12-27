@@ -42,7 +42,10 @@ The record: `book/audit-2026-12-27/` (`answers.json`, and each exact text in `op
 - [x] **X1-006** refused: "lets leave armor without item name."
 - [ ] **X1-002** where a Reaction finds a creature that steps out of its reach. He asked for the Interrupt and Trigger rules before he answers.
 - [ ] **R1-011** At-will: he asked if the second use isn't Doomed already. Only an At-will [Strike] is (2026-11-27); any other takes 1 Bane for each use after the first. Waiting: keep that, or Doomed for all. The text is as it was.
-- [ ] **R1-014** a creature that goes Down: "They move to before the turn that they went down (so people have 1 round to cure them), and when they are back up, they go back to their original position." In the book: they have their own place again when they get up. The move while Down waits on who it is for.
+- [ ] **R1-014** a creature that goes Down: "They move to before the turn that they went down (so people have 1 round to cure them), and when they are back up, they go back to their original position." In the book: they have their own place again when they get up. The move while Down waits on who it is for, and on what happens when another NPC has swapped into the empty place.
+- [ ] **R2-016, a side effect found in the review:** an Unconscious ally perceives nothing, so a Tend on them is now Favored (Chapter 3, the Senses table). Keep it, or "never against a willing creature"?
+- [x] **Added after the review (Claude's choices, Lucas can revert any):** a Tumble's roll is against the enemy it rolls against (else Coat of Plates did nothing); an EoT effect gained in the end-of-turn steps lasts until the end of your next turn; two Minions that split damage split its ticks, the first rounding up.
+- With C1-010, the Critical row of Elemental Blast (Earth) adds no Push on a Bloodied target (its Tier 3 already gives Pushed 1): his to change on the card.
 
 ## A COST IN AN EFFECT (Lucas, 2026-12-26: "start the Effect as a cost pack"; Foundry v0.1.15)
 

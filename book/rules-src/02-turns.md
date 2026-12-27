@@ -61,7 +61,7 @@ At the end of your turn, these happen in this order:
 3. **Effects.** Your [[End of Turn|EoT]] effects end.
 4. **AP.** You [[Action Points|regain AP]].
 
-You choose the order inside a step. Durations in rounds count down after the last step (see [[Rounds]]).
+You choose the order inside a step. An EoT effect you gain in these steps lasts until the end of your next turn. Durations in rounds count down after the last step (see [[Rounds]]).
 
 ## Action Points
 
@@ -364,11 +364,11 @@ A **Daily** Action can be used once, and again only after you complete a [[Sleep
 
 An Action that rolls uses a **Modifier** and, if it targets a creature, rolls against a **Defense** or DC. The Modifier is your Arms, Power, Signature or Attribute Modifier (see [[Arms, Power and Signature Modifiers|Chapter 5]]). Every Action that rolls says so on its **Attack** line, which names the Modifier and the Defense: "Attack: Arms vs. Armor Defense". The Defense is Armor Defense (AD), Ward Defense (WD), an Attribute DC of the target ("vs. Body DC") or a specific DC.
 
-**Against a creature.** An Action is **against** every creature it targets, an ally included, whatever it rolls against. Only an Action on yourself is against no one.
+**Against a creature.** An Action is **against** every creature it targets, an ally included, whatever it rolls against. An Action that targets no creature but you is against no one, unless it rolls against a creature's [[Defenses|Defense]]: that roll is against that creature (a [[Tumble]]).
 
 ### Defenses
 
-An Action against a creature rolls against one of their three **Defenses**; some Actions roll against a set DC instead:
+An Action that rolls against a creature uses one of their three **Defenses**; some Actions roll against a set DC instead:
 
 | Defense | DC |
 |---|---|

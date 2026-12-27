@@ -364,7 +364,7 @@
      }
     ],
     "automation": "gold",
-    "automationNote": "offered as a Reaction when an ally's [Strike] Action makes a creature you threaten Bloodied or Strained (this blow, not before) or is a Tier 3, against that creature; its Special's 1 Boon on the roll."
+    "automationNote": "offered as a Reaction when an ally's [Strike] Action makes a creature you threaten Bloodied or Strained (this blow, not before) or damages them on a Tier 3, against that creature; its Special's 1 Boon on the roll."
    }
   },
   {

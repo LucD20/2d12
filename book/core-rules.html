@@ -839,7 +839,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <li><strong>Effects.</strong> Your <a class="xref" href="#end-of-turn">EoT</a> effects end.</li>
 <li><strong>AP.</strong> You <a class="xref" href="#action-points">regain AP</a>.</li>
 </ol>
-<p>You choose the order inside a step. Durations in rounds count down after the last step (see <a class="xref" href="#rounds">Rounds</a>).</p>
+<p>You choose the order inside a step. An EoT effect you gain in these steps lasts until the end of your next turn. Durations in rounds count down after the last step (see <a class="xref" href="#rounds">Rounds</a>).</p>
 <h2 id="action-points">Action Points</h2>
 <p>You spend <strong>Action Points (AP)</strong> to do things on your turn, and to pay for <a class="xref" href="#reactions">Reactions</a> on any turn. Most creatures have <strong><span class="kw-ap">4 AP</span></strong>: they start an encounter with 4 and regain 4 at the end of each of their turns. Some have fewer or more: a <a class="xref" href="bestiary.html#minions">Minion</a> or a <a class="xref" href="bestiary.html#grunts">Grunt</a> has 3 (see <a class="xref" href="bestiary.html#the-ranks">The ranks</a>), and effects can change it.</p>
 <p>At the <strong>end of your turn</strong>, after everything else that happens then, you <strong>regain AP</strong>: you lose any AP you didn't use and gain your AP again (4 for most creatures). Those AP are your next turn's. A Reaction is paid with the AP you have at that moment. On your own turn, that is your turn's AP. On another creature's turn, it is the AP you regained for your next turn, so each AP you spend reacting is one fewer on your next turn.</p>
@@ -1085,9 +1085,9 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <p>A <strong>Daily</strong> Action can be used once, and again only after you complete a <a class="xref" href="#sleep">Sleep</a>.</p>
 <h2 id="versus">Versus</h2>
 <p>An Action that rolls uses a <strong>Modifier</strong> and, if it targets a creature, rolls against a <strong>Defense</strong> or DC. The Modifier is your Arms, Power, Signature or Attribute Modifier (see <a class="xref" href="#arms-power-and-signature-modifiers">Chapter 5</a>). Every Action that rolls says so on its <strong>Attack</strong> line, which names the Modifier and the Defense: "Attack: Arms vs. Armor Defense". The Defense is Armor Defense (AD), Ward Defense (WD), an Attribute DC of the target ("vs. <span class="at-body">Body</span> DC") or a specific DC.</p>
-<p><strong>Against a creature.</strong> An Action is <strong>against</strong> every creature it targets, an ally included, whatever it rolls against. Only an Action on yourself is against no one.</p>
+<p><strong>Against a creature.</strong> An Action is <strong>against</strong> every creature it targets, an ally included, whatever it rolls against. An Action that targets no creature but you is against no one, unless it rolls against a creature's <a class="xref" href="#defenses">Defense</a>: that roll is against that creature (a <a class="xref" href="#card-tumble">Tumble</a>).</p>
 <h3 id="defenses">Defenses</h3>
-<p>An Action against a creature rolls against one of their three <strong>Defenses</strong>; some Actions roll against a set DC instead:</p>
+<p>An Action that rolls against a creature uses one of their three <strong>Defenses</strong>; some Actions roll against a set DC instead:</p>
 <div class="tablewrap"><table>
 <thead>
 <tr>
@@ -1400,7 +1400,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <li>It ignores Difficult Terrain.</li>
 <li>It moves the creature along what they stand on, never up or down (see <a class="xref" href="#forced-movement-and-height">Forced Movement and Height</a>).</li>
 <li>Its value is reduced by the creature's <a class="xref" href="#steadiness">Steadiness</a>.</li>
-<li>It can't move a creature into a <a class="xref" href="#hazardous-terrain">Hazardous Terrain</a> they aren't already in, or into a Deadly Hazard. <strong>A creature already inside an <span class="kw-ht">[HT]</span> area can be moved from square to square within it:</strong> the move triggers none of its patterns. A square that a second <span class="kw-ht">[HT]</span> area also covers counts as entering that area, so it isn't allowed; nor is a square where the same area does something worse.</li>
+<li>It can't move a creature into a <a class="xref" href="#hazardous-terrain">Hazardous Terrain</a> they aren't already in, or into a Deadly Hazard (except a willing creature in a swap: see <a class="xref" href="#swapping-places">Swapping Places</a>). <strong>A creature already inside an <span class="kw-ht">[HT]</span> area can be moved from square to square within it:</strong> the move triggers none of its patterns. A square that a second <span class="kw-ht">[HT]</span> area also covers counts as entering that area, so it isn't allowed; nor is a square where the same area does something worse.</li>
 <li>It can move the creature to a less advantageous position, for example into a flanked square.</li>
 <li>It can't pass through creatures (a Prone, an Unconscious or a dead creature excepted: see <a class="xref" href="#collision">Collision</a>) or objects: it stops in the last legal square before one, without Collision damage. It can never make a creature end their movement inside another creature or an object.</li>
 </ul>
@@ -2447,7 +2447,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="#action-points"><strong>Action Points (AP)</strong></a></td>
-<td>You start an encounter with 4 and regain 4 at the end of your turn (the AP left are lost). They pay for your next turn and, until it starts, for your Reactions. A turn begun with <span class="kw-ap">0 AP</span> still starts and ends, but takes no Action.</td>
+<td>You start an encounter with 4 and regain 4 at the end of your turn (the AP left are lost); never more than your maximum AP (4 for most, 3 for a Minion or a Grunt). They pay for your next turn and, until it starts, for your Reactions. A turn begun with <span class="kw-ap">0 AP</span> still starts and ends, but takes no Action.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#advance"><strong>Advance</strong></a></td>
@@ -2455,7 +2455,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="#versus"><strong>Against</strong></a></td>
-<td>An Action is against every creature it targets, an ally included; one on yourself is against no one.</td>
+<td>An Action is against every creature it targets, an ally included; one that targets no creature but you is against no one, unless it rolls against a creature's Defense.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#rules-language"><strong>Ally</strong></a></td>
@@ -2734,6 +2734,10 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <td>How hard a fight is: (T² + Q) ÷ (2 × N²) × 100, with the enemies' CV in hundreds (T their sum, Q the sum of their squares) and N the PCs. Easy up to 25, Normal up to 45 (about 38 the normal fight), Hard up to 55, Deadly above (about 75 the most).</td>
 </tr>
 <tr>
+<td><a class="xref" href="#the-end-of-your-turn"><strong>End of your turn</strong></a></td>
+<td>In this order: your Dying or Shattered Check, damage (Lingering, Hazardous Terrain), your EoT effects end, you regain AP.</td>
+</tr>
+<tr>
 <td><a class="xref" href="#ends-their-turn"><strong>Ends their turn</strong></a></td>
 <td>A moment after everything at the end of that creature's turn, before the next turn starts.</td>
 </tr>
@@ -2807,7 +2811,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="#forced-movement"><strong>Forced Movement</strong></a></td>
-<td>Movement you impose on another creature (Pushed, Pulled or Slid): no Reactions from movement, ignores Difficult Terrain, each square counts 1, along what the creature stands on (never up or down unless Vertical).</td>
+<td>Movement you impose on another creature (Pushed, Pulled or Slid): no Reactions from movement, ignores Difficult Terrain, each square counts 1, along what the creature stands on (never up or down unless Vertical); the same one twice from one Action: only the highest value.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#frequency"><strong>Frequency</strong></a></td>
@@ -3079,7 +3083,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="#card-point-out"><strong>Point Out</strong></a></td>
-<td>A Basic Action (At-will, <span class="kw-ap">1 AP</span>): an ally (Tier 2) or every ally within 10 squares (Tier 3) perceives better a creature you perceive that is Unsensed to them or Hidden from Hide, if the ally can see you or hear you, as you choose.</td>
+<td>A Basic Action (At-will, <span class="kw-ap">1 AP</span>): an ally (Tier 2) or every ally within 10 squares (Tier 3) perceives a creature you perceive better, when that creature is Unsensed to them or Hidden from Hide, if the ally can see you or hear you, as you choose.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#arms-power-and-signature-modifiers"><strong><span class="mod-power">Power Modifier</span></strong></a></td>
@@ -3435,7 +3439,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="#swapping-places"><strong>Swap squares</strong></a></td>
-<td>Two creatures each enter the square the other left; a Reposition for each.</td>
+<td>Two creatures each enter the square the other left; a Reposition for each, except that a willing creature can be swapped into Hazardous Terrain.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#tags"><strong>Tag</strong></a></td>
@@ -3459,7 +3463,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="bestiary.html#ticks"><strong>Ticks</strong></a></td>
-<td>A Minion's staying power instead of Health (3 by default): an Action that damages them removes its Tier's ticks once (turned over for a [<span class="trhl" style="--tc:var(--g-roll)">Save</span>] Action: Tier 1 removes 3), damage with no Tier removes 1, a heal restores 1; at 0 the Minion is <span class="kw-neg">Down</span>.</td>
+<td>A Minion's staying power instead of Health (3 by default): an Action that damages them removes its Tier's ticks once (turned over for a [<span class="trhl" style="--tc:var(--g-roll)">Save</span>] Action: Tier 1 removes 3), damage with no Tier removes 1, a heal restores 1; damage halved or split removes half the ticks (rounded up); at 0 the Minion is <span class="kw-neg">Down</span>.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#outcome-tiers"><strong>Tier</strong></a></td>
