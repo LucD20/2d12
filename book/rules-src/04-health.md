@@ -242,6 +242,7 @@ Shattered works as [[Dying]], with three changes: you roll on the Shattered Tabl
 - You can't take Actions, you are **Prone**, and you drop everything you hold. When you wake, you are still Prone.
 - You can't be [[Engaged]], and you threaten no one (see [[Flanking]]).
 - While Unconscious, every creature is [[Senses|Unsensed]] to you.
+- If you are Down in an encounter, your place in the turn order moves (see [[Initiative]]).
 - All your [[Rolls]] are **Doomed**, whatever the Attribute. The only exceptions are the Checks you roll each turn while Dying (Body) or Shattered (Mind); those are not Doomed.
 - Unless you are Down, a creature can wake you with the Interact Action.
 - **A sleeping creature is Unconscious** (keeping a quiet watch isn't sleeping). They also wake when they take damage, or at a noise the GM judges loud enough. A creature that is Down doesn't wake this way.

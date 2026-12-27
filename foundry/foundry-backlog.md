@@ -49,6 +49,7 @@ He approved all 19 fixes. How to build each, its files, risks and tests: `book/a
 - [ ] **R4-001, R4-003** check: Safe spares allies the Lingering; Echo lengthens every duration in rounds.
 - [ ] **X1-001** check: a Setup you must make, disrupted, loses the whole Action.
 - [ ] **X1-003, X1-004** check: Resistance lowers the blow and its Collision; split damage is split first.
+- [ ] **R1-014** a creature that falls Unconscious while Down moves to just before that turn, and back when they get up (`combat.mjs`; build it with F1-001, F1-004, R3-006).
 - [ ] **X1-007** check: a Grunt or a Minion can't go over 3 AP.
 
 ## FOUND IN FIGHT 3'S LOG (2026-12-26, v0.1.7)

@@ -5,14 +5,14 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 30.4 | 332 |
-| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 50.3 | 474 |
+| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 50.8 | 477 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 68.3 | 669 |
-| 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 15.9 | 252 |
+| 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 16.0 | 253 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 9.5 | 125 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 0.9 | 72 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 9.1 | 139 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 14.4 | 162 |
-| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 49.4 | 298 |
+| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 49.5 | 298 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 9.7 | 167 |
 | 11-folk.md | Folk | folk |  | 4.1 | 100 |
 | 12-paladin.md | Paladin | paladin |  | 1.7 | 62 |
@@ -59,58 +59,58 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 
 - 4: ## Encounters
 - 11: ## Initiative
-- 29:   ### The Start of the Encounter
-- 38:   ### Swapping Initiative
-- 49: ## Turns and Rounds
-- 55:   ### The End of Your Turn
-- 66: ## Action Points
-- 72:   ### Unspent AP
-- 79:   ### A Turn With 0 AP
-- 83:   ### Losing and Gaining Action Points
-- 90: ## Reactions
-- 116:   ### What a Reaction Responds To
-- 141:   ### A Reaction's Target
-- 160:   ### Disrupting Actions
-- 170:   ### Entering a Square
-- 181:   ### Moving Closer
-- 185:   ### Moving Away
-- 198:   ### Moving Within N Squares
-- 206:   ### Ends Their Turn
-- 210: ## Actions
-- 216:   ### Setup
-- 226:   ### Targets
-- 230:   ### Willing and Unwilling
-- 236:   ### Requirements
-- 240:   ### 0 AP Actions
-- 244:   ### A Cost in an Effect
-- 257:   ### Linked Actions
-- 273:   ### Targets of Effects
-- 283:   ### Effect Timing
-- 292:   ### Negative Effects
-- 300:   ### Buffs
-- 308:     #### Stacking
-- 333:   ### Frequency
-- 339:     #### At-will
-- 347:     #### Turn
-- 351:     #### Round
-- 355:     #### Encounter
-- 359:     #### Daily
-- 363: ## Versus
-- 369:   ### Defenses
-- 384: ## Rounds and Durations
-- 388:   ### Until
-- 392:   ### Your Next Action
-- 398:   ### Rounds
-- 412:   ### Fading
-- 421:   ### End of Turn
-- 427:   ### End of Encounter
-- 433:   ### Toggle
-- 437:   ### When a Creature Dies
-- 441: ## Escalation
-- 456:     #### Escalation Die
-- 460:   ### Momentum
+- 31:   ### The Start of the Encounter
+- 40:   ### Swapping Initiative
+- 51: ## Turns and Rounds
+- 57:   ### The End of Your Turn
+- 68: ## Action Points
+- 74:   ### Unspent AP
+- 81:   ### A Turn With 0 AP
+- 85:   ### Losing and Gaining Action Points
+- 92: ## Reactions
+- 118:   ### What a Reaction Responds To
+- 143:   ### A Reaction's Target
+- 162:   ### Disrupting Actions
+- 172:   ### Entering a Square
+- 183:   ### Moving Closer
+- 187:   ### Moving Away
+- 200:   ### Moving Within N Squares
+- 209:   ### Ends Their Turn
+- 213: ## Actions
+- 219:   ### Setup
+- 229:   ### Targets
+- 233:   ### Willing and Unwilling
+- 239:   ### Requirements
+- 243:   ### 0 AP Actions
+- 247:   ### A Cost in an Effect
+- 260:   ### Linked Actions
+- 276:   ### Targets of Effects
+- 286:   ### Effect Timing
+- 295:   ### Negative Effects
+- 303:   ### Buffs
+- 311:     #### Stacking
+- 336:   ### Frequency
+- 342:     #### At-will
+- 350:     #### Turn
+- 354:     #### Round
+- 358:     #### Encounter
+- 362:     #### Daily
+- 366: ## Versus
+- 372:   ### Defenses
+- 387: ## Rounds and Durations
+- 391:   ### Until
+- 395:   ### Your Next Action
+- 401:   ### Rounds
+- 415:   ### Fading
+- 424:   ### End of Turn
+- 430:   ### End of Encounter
+- 436:   ### Toggle
+- 440:   ### When a Creature Dies
+- 444: ## Escalation
+- 459:     #### Escalation Die
+- 463:   ### Momentum
 
-Open (to be decided) boxes: 414: "A trial rule."
+Open (to be decided) boxes: 417: "A trial rule."
 
 ## 03-movement.md: Chapter 3: Movement and the Environment
 

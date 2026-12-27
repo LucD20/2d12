@@ -21,7 +21,9 @@ Initiative is a **zipper**. The creatures are split into however many different 
 
 **Ties** are broken by the higher Attribute Modifier used for the Initiative roll. If they are still tied, the Friendly creature (a PC or an ally of the PCs) goes first; two creatures of the same side choose between them.
 
-**Places.** Every group has as many places in the turn order as the largest group has creatures when Initiative is rolled (a [[Squads|squad]] counts as one). A place with no creature is **empty**, and it is skipped. When an NPC goes Down, or any creature dies or leaves the fight, their place becomes empty: their group doesn't send another creature in their place. An NPC who gets back up has their own place again. Effects still count down on an empty place (see [[Rounds and Durations]]).
+**Places.** Every group has as many places in the turn order as the largest group has creatures when Initiative is rolled (a [[Squads|squad]] counts as one). A place with no creature is **empty**, and it is skipped. When an NPC goes Down, or any creature dies or leaves the fight, their place becomes empty: their group doesn't send another creature in their place. Effects still count down on an empty place (see [[Rounds and Durations]]).
+
+**When a creature falls Unconscious while Down,** their place moves to just before the turn in which it happened, so the others have a whole round to help them before their next turn. Their old place is empty meanwhile. When they get back up, they return to it, or to the next empty place of their group if another creature took it. A creature that keeps fighting while Down stays where they are.
 
 > [!example]
 > Three NPCs fight four PCs, and an NPC goes first: NPC1, PC1, NPC2, PC2, NPC3, PC3, empty, PC4. The NPCs have four places, like the PCs, and their fourth is empty. If NPC2 dies, their place is empty too: PC2 takes his turn right after PC1.
@@ -202,6 +204,7 @@ A creature **moves within N squares of you** when, with their own Move Action, t
 - Standing up from Prone leaves no square, so it isn't moving. Neither Break Free, Evade, Forced Movement nor Reposition counts (they don't trigger Reactions from movement).
 - It is a single trigger for each Move Action, as for any Move Action: the reacting creature chooses the square along it where the Reaction happens.
 - Count the squares as always; for a creature larger than one square, from their nearest square to your nearest square.
+- An Interrupt finds the creature in the square they are about to leave, a Trigger in the square they entered: the Reaction's Distance is checked there.
 
 ### Ends Their Turn
 
@@ -338,7 +341,7 @@ Some traits can change the Frequency or expand the Frequency rules, such as the 
 
 #### At-will
 
-An **At-will** Action can be used any number of times, but each use after the first in a turn adds **1 Bane** to the roll. **An At-will [Strike] Action used again is Doomed instead** (see [[Strike]]): if you use Basic Attack three times in one turn, the first roll is normal, and the second and the third are Doomed. This doesn't apply to Linked Actions.
+An **At-will** Action can be used any number of times, but its roll takes **1 Bane** for each use before it in the same turn: 1 on the second use, 2 on the third. **An At-will [Strike] Action used again is Doomed instead** (see [[Strike]]): if you use Basic Attack three times in one turn, the first roll is normal, and the second and the third are Doomed. This doesn't apply to Linked Actions.
 
 Each At-will Action has its own count, except At-will [Strike] Actions, which share one (see [[Strike]]).
 

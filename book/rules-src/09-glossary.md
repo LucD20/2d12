@@ -276,7 +276,7 @@
 | [[Frequency\|**Turn**]] | A Frequency: once per turn, on your turn and on each other creature's turn. |
 | [[Turns and Rounds\|**Turn-cycle**]] | From the start of a creature's turn to the start of their next turn. A Round Action is used once per turn-cycle. An effect that lasts 1 round is not a turn-cycle: it ends at the end of your next turn. |
 | [[Unassuming\|**Unassuming**]] | A weapon property: Checks to carry this weapon openly where weapons aren't welcome are Favored. |
-| [[Unconscious\|**Unconscious**]] | You can't take Actions, you are Prone, and you drop everything you hold; every creature is Unsensed to you. A sleeping creature is Unconscious. |
+| [[Unconscious\|**Unconscious**]] | You can't take Actions, you are Prone, and you drop everything you hold; every creature is Unsensed to you. A sleeping creature is Unconscious. If you are Down, your place in the turn order moves to just before the turn you fell in. |
 | [[Unfailing\|**Unfailing**]] | A trait: when its roll gets a Tier 1, that use doesn't count toward the Action's Frequency, but you can't use it again this turn. You still spend its AP. |
 | [[Unsighted\|**Unsighted**]] | A trait: the Action needs no sight, so Blinded doesn't Doom its Rolls. |
 | [[Senses\|**Unsensed**]] | You can't target the creature; their Actions against you are Favored if you are Clear or Obscured to them. |

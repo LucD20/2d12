@@ -1635,12 +1635,12 @@
    "target": "The triggering creature",
    "body": [
     {
-     "label": "Trigger",
-     "text": "An enemy within 2 squares of the guard moves."
+     "label": "Interrupt",
+     "text": "An enemy within 2 squares of the guard would move."
     },
     {
      "label": "Effect",
-     "text": "The guard uses Spear Thrust against the target. On a Tier 3, the target's movement is disrupted: it ends in the square they were in."
+     "text": "The guard uses Spear Thrust against the target. On a Tier 3, the target's movement is disrupted: it ends in the square they are in."
     }
    ],
    "foundry": {
