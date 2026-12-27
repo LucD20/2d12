@@ -16,7 +16,7 @@ import { endUpdate, endMoveState } from "./movestate.mjs";   // v0.0.831: how a 
 import { payReaction } from "./sheetmodel.mjs";
 import { rulesOfType, effectRules, numberOf } from "./rulequery.mjs";
 import { trace } from "./trace.mjs";
-import { placeOf, slotOf, turnAt, layOut, justBefore, placeByRoll } from "./places.mjs";   // v0.1.21: the places in the turn order
+import { placeOf, slotOf, turnAt, sideOfPlace, layOut, justBefore, placeByRoll } from "./places.mjs";   // v0.1.21: the places in the turn order
 const F = "twod12";
 const warn = m => ui.notifications.warn(m);
 
@@ -597,6 +597,16 @@ export function swapCandidates(combat, a) {
   const idx = combat.turns.indexOf(a), had = b => b.getFlag?.(F, "frozen") || b.getFlag?.(F, "apTurn") === `${combat.round}:${b.id}`;
   return combat.turns.slice(idx + 1).filter(b => sideOf(b) === sideOf(a) && !b.isDefeated && !had(b) && !sameSlot(a, b) && !b.actor?.statuses?.has?.("unconscious"));   // book, Chapter 2, Swapping Initiative: an ally who isn't Unconscious
 }
+/**
+ * The empty places of its group a creature can swap into (book, Chapter 2, Swapping Initiative): later in the round, nobody alive there, and somebody still
+ * to act before it (with nobody between, the swap changes nothing). [{ place, after: who acts just before it }].
+ */
+export function swapEmpties(combat, a) {
+  const layout = combat?.getFlag?.(F, "places"), pa = placeOf(a), alive = [...(combat?.turns ?? [])].filter(c => !isDead(c) && placeOf(c) !== null);
+  if (!layout || pa === null) return [];
+  return Array.from({ length: Math.max(0, Math.ceil(pa) - 1) }, (_, i) => Math.ceil(pa) - 1 - i).filter(p => sideOfPlace(layout, p) === sideOf(a) && !alive.some(c => placeOf(c) === p))
+    .map(p => ({ place: p, after: alive.filter(c => placeOf(c) < pa && placeOf(c) > p).at(-1) })).filter(x => x.after);
+}
 const sameSlot = (a, b) => placeOf(a) !== null && placeOf(a) === placeOf(b);
 
 /**
@@ -604,22 +614,22 @@ const sameSlot = (a, b) => placeOf(a) !== null && placeOf(a) === placeOf(b);
  * v0.1.21 (the rulebook audit, F1-001, R3-006; Chapter 14, Squads): the two PLACES are traded (places.mjs), so a tie changes nothing, and everyone at a
  * place goes with it: a squad swaps as one creature, before any of them has acted, and one of them pays.
  */
-export async function performSwap(combat, aId, bId, userId = null) {
-  const A = combat.combatants.get(aId), B = combat.combatants.get(bId);
-  if (!A || !B || A.id === B.id) return;
+export async function performSwap(combat, aId, bId, userId = null, place = null) {   // place: an empty one, with no bId
+  const A = combat.combatants.get(aId), B = place === null ? combat.combatants.get(bId) : null;
+  if (!A || (place === null && (!B || A.id === B.id))) return;
   if (userId && !A.testUserPermission(game.users.get(userId), "OWNER")) return;
   if (combat.combatant?.id !== A.id) return warn("It is not that creature's turn.");
   if (A.actor?.system?.atZero) return warn(`${A.name} is Down and can't swap initiative.`);
   if (thawedNow(combat, A)) return warn(`${A.name} already swapped this round and can't swap again.`);
   if (A.getFlag(F, "acted")) return warn(`${A.name} has already taken an action this turn.`);
-  if (!swapCandidates(combat, A).some(b => b.id === B.id)) return warn(`${B.name} cannot be swapped with.`);
+  if (B ? !swapCandidates(combat, A).some(b => b.id === B.id) : !swapEmpties(combat, A).some(x => x.place === place)) return warn(`${B?.name ?? "That place"} cannot be swapped with.`);
   const first = placeOf(A) === null ? firstPlaces(combat) : null, at = new Map((first ?? []).map(r => [r._id, r[`flags.${F}.place`]])), plOf = c => at.get(c.id) ?? placeOf(c);   // first: a fight that began with no places
-  const all = [...combat.combatants], pa = plOf(A), pb = plOf(B), unitA = all.filter(c => c === A || (plOf(c) === pa && !isDead(c))), unitB = [B, ...all.filter(c => c !== B && plOf(c) === pb && !isDead(c))];
+  const all = [...combat.combatants], pa = plOf(A), pb = B ? plOf(B) : place, unitA = all.filter(c => c === A || (plOf(c) === pa && !isDead(c))), unitB = B ? [B, ...all.filter(c => c !== B && plOf(c) === pb && !isDead(c))] : [];
   const begun = unitA.find(c => c !== A && c.getFlag(F, "apTurn") === `${combat.round}:${c.id}`);
   if (begun) return warn(`${begun.name} of the squad has had its turn: a squad swaps before any of them has acted.`);
   const payer = [A, ...unitA].find(c => getAP(c) >= 1);
   if (!payer) return warn(`${A.name} has no AP left to swap.`);
-  const left = getAP(payer), ia = A.initiative ?? 0, ib = B.initiative ?? 0, trade = p => (p === pa ? pb : p === pb ? pa : p);
+  const left = getAP(payer), ia = A.initiative ?? 0, ib = B?.initiative ?? ia, trade = p => (p === pa ? pb : p === pb ? pa : p);
   // v0.0.984: A is frozen in the same write that changes the order (it came after it), so nothing that write sets off takes A's turn for ended
   // v0.1.21: the Initiative shown goes with the place; the member picked goes first
   const rows = all.map(c => {
@@ -627,19 +637,23 @@ export async function performSwap(combat, aId, bId, userId = null) {
     return of === null ? (first && placeRow(c.id, p)) : { _id: c.id, initiative: of, [`flags.${F}.place`]: trade(p),
       ...(unitA.includes(c) ? { [`flags.${F}.frozen`]: true } : {}), ...(k >= 0 && unitB.length > 1 ? { [`flags.${F}.init.sqOrder`]: k } : {}) };
   }).filter(Boolean);
-  await combat.updateEmbeddedDocuments("Combatant", rows);
+  // an empty place: the turn goes on to the next creature in the order, whose index is known before the write (the dead one there, if any, isn't passed through)
+  const next = B ? null : [...combat.turns].find(c => plOf(c) < pa && !isDead(c)), turn0 = combat.turn;
+  const goes = next ? [...combat.turns].filter(c => c !== next && trade(plOf(c)) > plOf(next) || (c !== next && plOf(c) === plOf(next) && combat.turns.indexOf(c) < combat.turns.indexOf(next))).length : -1;
+  await combat.updateEmbeddedDocuments("Combatant", rows, next ? { combatTurn: goes } : {});
+  if (next && goes !== turn0) await combat.update({ turn: goes }, { turnEvents: false, diff: false });
   if (first) await combat.setFlag(F, "places", first.layout);
-  await setAP(payer, left - 1, `swap with ${B.name}`, { kind: "act" });
+  await setAP(payer, left - 1, `swap with ${B?.name ?? "an empty place"}`, { kind: "act" });
   // v0.1.11: its Encounter Log line, at the head of B's turn
-  try { (await import("./enclog.mjs")).logSwap(A.token ?? A.actor, B.token ?? B.actor, { ap: 1, slot: combat.turns.findIndex(c => c.id === A.id) + 1, t: turnAt(combat, B) }); } catch (e) { console.warn("twod12 | the Swap's log line", e); }
-  const idx = combat.turns.findIndex(c => c.id === B.id);
+  try { (await import("./enclog.mjs")).logSwap(A.token ?? A.actor, B ? B.token ?? B.actor : null, { ap: 1, ...(next ? { next: next.token ?? next.actor } : {}), slot: combat.turns.findIndex(c => c.id === A.id) + 1, t: turnAt(combat, B ?? next) }); } catch (e) { console.warn("twod12 | the Swap's log line", e); }
+  const idx = combat.turns.findIndex(c => c.id === (B ?? next).id);
   // v0.0.701: let startTurn(combat) own B's turn start once (no duplicate Quickened AP or skipped turn-start effects/snapshot).
   if (idx >= 0 && idx !== combat.turn) await combat.update({ turn: idx });
   else await startTurn(combat);
-  trace("swap", { a: A.name, b: B.name, aAp: getAP(A), bAp: getAP(B), round: combat.round });
+  trace("swap", { a: A.name, b: B?.name ?? `empty place ${place}`, aAp: getAP(A), bAp: getAP(B ?? next), round: combat.round });
   // v0.0.203: the system card (sysmsg.mjs); the slot is where A acts now (B's old place), counted from 1.
   const slot = combat.turns.findIndex(c => c.id === A.id) + 1, names = l => l.map(c => c.name).join(" and ");
-  await ChatMessage.create({ content: swapCardHtml(names(unitA), names(unitB), getAP(B), getAP(A), slot), flags: { [F]: { swap: { a: A.id, b: B.id, slot, round: combat.round } } } });
+  await ChatMessage.create({ content: swapCardHtml(names(unitA), B ? names(unitB) : "an empty place", getAP(B ?? next), getAP(A), slot, next?.name ?? ""), flags: { [F]: { swap: { a: A.id, b: B?.id ?? null, ...(B ? {} : { place }), slot, round: combat.round } } } });
 }
 
 /* ---- v0.1.21: the places in the turn order (places.mjs) ---- */
@@ -698,10 +712,10 @@ export function syncPlaces(combat = game.combat) {
 }
 
 /** v0.0.199: swap with a chosen ally (the strip's Swap, then a click on the ally): the GM does it, or is asked to. */
-export async function swapWith(combat, a, bId) {
+export async function swapWith(combat, a, bId, place = null) {
   if (a?.actor?.system?.atZero) return warn(`${a.name} is Down and can't swap initiative.`);
-  if (game.user.isGM) return performSwap(combat, a.id, bId);
-  game.socket.emit("system.twod12", { type: "swapInit", combatId: combat.id, aId: a.id, bId, userId: game.user.id });
+  if (game.user.isGM) return performSwap(combat, a.id, bId, null, place);
+  game.socket.emit("system.twod12", { type: "swapInit", combatId: combat.id, aId: a.id, bId, place, userId: game.user.id });
 }
 
 /**
@@ -733,7 +747,7 @@ export function registerCombatHooks() {
     }, { gmOnly: true });
     registerSocketHandler("swapInit", async data => {
       const combat = game.combats.get(data.combatId);
-      if (combat) await performSwap(combat, data.aId, data.bId, data.userId);
+      if (combat) await performSwap(combat, data.aId, data.bId, data.userId, data.place ?? null);
     }, { gmOnly: true });
   }).catch(() => {});
   Hooks.on("combatStart", async combat => { await startTurn(combat); });   // v0.0.541: the AP are given in startCombat, before this

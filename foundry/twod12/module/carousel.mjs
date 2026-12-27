@@ -2,7 +2,8 @@
 // turn order, the creature whose turn it is, and its Action Points as dots under the portrait.
 import { orderName } from "./sitnames.mjs";
 import { tokenPic, picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
-import { getAP, setAP, apShownMax, apSlowedTaken, getRAP, setRAP, rapMaxOf, endTurnFor, swapCandidates, swapWith, thawedNow, rollPendingInitiative, squadKeyOf, turnSnapshot, resetTurn } from "./combat.mjs";
+import { placeOf } from "./places.mjs";
+import { getAP, setAP, apShownMax, apSlowedTaken, getRAP, setRAP, rapMaxOf, endTurnFor, swapCandidates, swapEmpties, swapWith, thawedNow, rollPendingInitiative, squadKeyOf, turnSnapshot, resetTurn } from "./combat.mjs";
 import { stripMove, endMoveFor, evadeToAdvance, showRange, clearRange } from "./move.mjs";
 import { groupColor } from "./config.mjs";
 import { esc, perFrame, logOnlyChange } from "./util.mjs";
@@ -98,7 +99,7 @@ export function swapBlock({ mine, acted, down, ap, candidates, thawed = false })
   if (down) return "Not while Down";
   if (acted) return "Only before you take any Action this turn";
   if (ap < 1) return "It costs 1 AP";
-  if (!candidates) return "No ally is left who hasn't had a turn this round";
+  if (!candidates) return "No ally is left who hasn't had a turn this round, and no empty place";
   return "";
 }
 let swapping = null;
@@ -149,7 +150,7 @@ function stripState(combat, { every = false } = {}) {
   const visIds = new Set(list.map(x => x.id));
   // v0.0.199: Swap on the active plate (Core Rules, Swapping Initiative); while choosing, the allies it can swap with are marked.
   const cands = cur ? swapCandidates(combat, cur).filter(x => gm || visIds.has(x.id)) : [];
-  const swapWhy = cur ? swapBlock({ mine: mine || gm, acted: !!cur.getFlag(F, "acted"), down: !!cur.actor?.system?.atZero, ap: getAP(cur), candidates: cands.length, thawed: thawedNow(combat, cur) }) : "Not started";
+  const swapWhy = cur ? swapBlock({ mine: mine || gm, acted: !!cur.getFlag(F, "acted"), down: !!cur.actor?.system?.atZero, ap: getAP(cur), candidates: cands.length + swapEmpties(combat, cur).length, thawed: thawedNow(combat, cur) }) : "Not started";
   if (swapping && (swapping !== cur?.id || swapWhy)) swapping = null;
   const curIdx = cur ? list.findIndex(x => x.id === cur.id) : -1;
   const targetIds = new Set([...(game.user?.targets ?? [])].map(t => t.id));
@@ -302,6 +303,15 @@ export function plateLeave(div, combat = game.combat, apButtons = true) {
 /** The strip's buttons (data-tc), on the strip or in the Order tab: Swap, the AP +/-, End move, Next, the GM's Previous / Reset / End, Prep's Init / Begin. */
 export async function tcClick(combat, k, id = "") {
   const cur = combat.started ? combat.combatant : null, c = id ? combat.combatants.get(id) : null;
+  if (k === "swap" && cur && !swapping && swapEmpties(combat, cur).length) {   // an empty place can't be clicked in the order: a window lists them with the allies
+    const sees = c => game.user.isGM || !c.hidden, allies = swapCandidates(combat, cur).filter(sees), { pickOne } = await import("./pickwindow.mjs");
+    const before = x => combat.turns.filter(c => !c.isDefeated && placeOf(c) !== null && placeOf(c) > x.place && c !== cur && sees(c)).at(-1);   // the last one before it this player sees
+    const empties = swapEmpties(combat, cur).map(x => ({ k: `place:${x.place}`, l: "An empty place", sub: before(x) ? `just after ${orderName(before(x))}` : "" }));
+    const pick = await pickOne({ title: "Swap Initiative", text: `1 AP: whose place does ${orderName(cur)} take?`, options: [...allies.map(c => ({ k: c.id, l: orderName(c), sub: "acts now" })), ...empties] });
+    if (!pick || combat.combatant?.id !== cur.id || busy) return;
+    busy = true;
+    try { return await (pick.startsWith("place:") ? swapWith(combat, cur, null, Number(pick.slice(6))) : swapWith(combat, cur, pick)); } finally { busy = false; }
+  }
   if (k === "swap" && cur) { swapping = swapping ? null : cur.id; renderCarousel(); redrawOrder(); return; }
   if (k === "applus" && c) return setAP(c, getAP(c) + 1, "edited");
   if (k === "apminus" && c) return setAP(c, Math.max(0, getAP(c) - 1), "edited");

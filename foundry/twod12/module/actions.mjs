@@ -2,7 +2,7 @@ import { tokenPic, picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's pic
 import { triggerNotices } from "./triggers.mjs";
 import { actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1, C8 + C9): the name rules know an Action by
 import { techniqueLock, TECHNIQUE_AT, masteryAfterRoll, masteryAfterCast, techniqueState } from "./mastery.mjs";
-import { stretchCount, withStretches } from "./magic.mjs";
+import { areaStretches, stretchCount, withStretches } from "./magic.mjs";
 import { plainEnrichers } from "./sheetmodel.mjs";
 import { climbDoom } from "./move.mjs";
 import { setQuarry, markWords, markedWord, clearMarkNudge } from "./mark.mjs";
@@ -34,7 +34,7 @@ import { fxTipHtml, hoverOf, tipAttrs, unset, deleteEffects } from "./util.mjs";
 import { effectWhat, itemEnds } from "./rulequery.mjs";
 import { cardVars, cardHead, flavorHtml, apIcon, traitChevrons, categoryText, highlightText, metaRowHtml, effectiveFrequency, distanceText, distanceNote, areaText, cardColorFor, vsText, targetsRowHtml, targetEntries, requirementProblem, requirementTargetCondition, doomStatus } from "./config.mjs";
 import { collectBonuses, collectLessDamage, useTheirs, extraChoices, lowerDamage, expireOnUse, endArmed, countedBoons, splitOnce, withChosen } from "./bonus.mjs";
-import { notesFor, useOnceModifiers, resolveModifiers, saveUserSide, applyEffects, originInfo, echoRounds, damageSteps, modifierList } from "./effects.mjs";
+import { notesFor, useOnceModifiers, resolveModifiers, saveUserSide, applyEffects, originInfo, echoRounds, safeOnly, damageSteps, modifierList } from "./effects.mjs";
 import { spendAP, combatantOf, getAP } from "./combat.mjs";
 import { computeDC } from "./defense.mjs";
 import { markUsed, activeGrants, atWillUses, demoralizedTarget, markDemoralized } from "./usage.mjs";   // (markAtWill: imported where used)
@@ -814,7 +814,8 @@ export async function useAction(actor, item, opts = {}) {
     const t = zn.zone.ends?.duration; if (!areaSet.rounds && t?.until === "rounds") areaSet.rounds = t.rounds; } }
   const ovPre = opts.rdState?.overcast?.school ?? [];
   if (areaSet && Number(areaSet.rounds) > 0) areaSet.rounds = Number(areaSet.rounds) + stretchCount(ovPre, "echo");
-  if (areaSet?.zone) areaSet.zone = withOvercast(areaSet.zone, { echo: stretchCount(ovPre, "echo"), safe: ovPre.includes("safe") });
+  // a stretch that gives something and names no Tier gives it to every creature the area's Hazardous Terrain affects (Burning Ground's Lingering)
+  if (areaSet?.zone) areaSet.zone = withOvercast(areaSet.zone, { echo: stretchCount(ovPre, "echo"), safe: ovPre.includes("safe"), gives: areaStretches(item, opts.rdState?.overcast?.path) });
   if (!deferArea && areaSet && canvas.ready && canvas.grid?.isSquare) {   // no square grid: no placing, rolled as before
     const { startTemplate } = await import("./template.mjs");
     const outcome = {}; areaOutcome = outcome;
@@ -1812,7 +1813,7 @@ export async function useAction(actor, item, opts = {}) {
     const sLab = { carry: `Carry${times(nC)} (+${2 * nC} sq)`, echo: `Echo${times(nE)} (+${nE} round${nE === 1 ? "" : "s"})`, safe: "Safe (enemies only)" };
     ccModel.overcast = { cost: ovData.extraSurge ?? 0, labels: [...[...new Set(ovData.school ?? [])].map(k => sLab[k] ?? k), ...(ovData.path ?? []).map(p => `${p.label}: ${plainEnrichers(p.text)}`)] };
     // v0.0.945: a stretch's buttons are buttons; one on a Tier has its button on that Tier's line, so here it is words
-    const path = await Promise.all((ovData.path ?? []).map(async p => `${esc(p.label)}: ${p.gives && p.tiers?.length ? esc(plainEnrichers(p.text)) : await enrich(p.text, item)}`));
+    const path = await Promise.all((ovData.path ?? []).map(async p => `${esc(p.label)}: ${p.gives && (p.tiers?.length || areaSet?.zone) ? esc(plainEnrichers(p.text)) : await enrich(p.text, item)}`));
     ccModel.overcast.html = [...ccModel.overcast.labels.slice(0, ccModel.overcast.labels.length - path.length).map(esc), ...path].join(" \u00b7 ");
   }
   if ((ccModel?.kind === "noroll" || ccModel?.kind === "save") && useTraits.has("chain")) { try { chainRun = (await import("./chainrun.mjs")).chainAtUse({ actor, item, version, selfToken, traits: useTraits, targets: ccModel.kind === "save" ? targets : null }); } catch (e) { console.warn("twod12 | chain", e); } }
@@ -1995,7 +1996,7 @@ export async function useAction(actor, item, opts = {}) {
       }
     }
     const auto = version.fx.all.filter(x => x.mode === "auto" && !zoneSkip.has(x.uuid)).map(x => x.uuid);
-    if (auto.length) await applyEffects(auto, isSelf ? [actor.uuid] : targets.map(t => t.uuid), { ...originInfo(actor.uuid), srcName: item.name, escalation: escCost > 0, ...echoRounds(ovData?.echo), ...(src.kind ? { mod: Number(src.mod) || 0 } : {}), cause: { actionName: item.name, ap: version.ap, traits: keptTraits } });   // v0.0.742: its context (no Tier)
+    if (auto.length) await applyEffects(auto, isSelf ? [actor.uuid] : targets.map(t => t.uuid), { ...originInfo(actor.uuid), srcName: item.name, escalation: escCost > 0, ...echoRounds(ovData?.echo), ...safeOnly(ovData?.safe), ...(src.kind ? { mod: Number(src.mod) || 0 } : {}), cause: { actionName: item.name, ap: version.ap, traits: keptTraits } });   // v0.0.742: its context (no Tier)
     // v0.0.260 (Lucas, Double Shot): the granted uses an applied effect brings are buttons on the card, one per use (freeuse.mjs)
     if (auto.length && cmsg) await attachGrantCard(cmsg, actor, auto);
   }
@@ -2012,6 +2013,7 @@ export async function useAction(actor, item, opts = {}) {
       const { postSaveFor, saveActionCfg } = await import("./inline.mjs");
       const cfg = saveActionCfg(actor, item, version, src);
       if (ovData?.echo) cfg.echo = Number(ovData.echo);   // v0.0.952
+      if (ovData?.safe) cfg.safe = true;
       if (Number(blood?.release) > 0) cfg.release = { n: Number(blood.release), source: blood.source };   // v0.1.11 (Stoke on a Save spell)
       cfg.logId = logId;   // v0.0.881 (the Ash Cult report: Save Actions showed "0 (0)"): its damage lines name this use's log line
       if (!it.area && it.traits.has("ranged")) cfg.fromYou = true;   // v0.0.981: its Cover is counted from the user's square (saveRowMods)
@@ -2136,7 +2138,7 @@ export async function useAction(actor, item, opts = {}) {
     const ridesOn = t => (version[`t${t}`] ?? []).some(i => i.useW || i.useD || i.dice || i.useAt);
     const autoFor = (t, bon) => [...(t >= 2 ? (version.fx?.all ?? []) : []), ...(ridesOn(t) ? [] : (version.fx?.[`t${t}`] ?? [])), ...(bon ?? []).filter(b => b.fxUuid).map(b => ({ uuid: b.fxUuid, mode: "auto" }))]
       .filter(x => x.mode === "auto").map(x => x.uuid);
-    const how0 = { ...originInfo(actor.uuid), ...echoRounds(ovData?.echo), srcName: item.name, escalation: escCost > 0, ...(src.kind ? { mod: Number(src.mod) || 0 } : {}) };   // mod: the Action DC (11 + mod) of what it applies
+    const how0 = { ...originInfo(actor.uuid), ...echoRounds(ovData?.echo), ...safeOnly(ovData?.safe), srcName: item.name, escalation: escCost > 0, ...(src.kind ? { mod: Number(src.mod) || 0 } : {}) };   // mod: the Action DC (11 + mod) of what it applies
     const how = t => ({ ...how0, cause: { actionName: item.name, tier: t, ap: version.ap, traits: keptTraits } });   // v0.0.742: its context, the Tier each creature got
     // v0.0.748 (Lucas on v0.0.747: "Effects are being placed before Dice so Nice animations finish"): the Effects and conditions a Tier gives
     // wait for the dice, as its squares do (v0.0.728)
@@ -2182,7 +2184,7 @@ export async function useAction(actor, item, opts = {}) {
               const rolls = [], comps = [];
               for (const d of dice) comps.push(await C.critComponent(d, rolls));
               const { postCcDamage } = await import("./ccdamage.mjs");
-              await postCcDamage({ actor, title: `${item.name}: Critical`, groups: [{ tier: 3, crit: true, comps, fx: [], riders: [] }], targets: uuids.map(u => ({ uuid: u, name: targets.find(x => x.uuid === u)?.name ?? "", tier: 3, g: 0 })), rolls, originUuid: actor.uuid, strike: !!item.system.traits?.has?.("strike"), traits: keptTraits, note: "The Critical row's damage." });
+              await postCcDamage({ actor, title: `${item.name}: Critical`, groups: [{ tier: 3, crit: true, comps, fx: [], riders: [] }], targets: uuids.map(u => ({ uuid: u, name: targets.find(x => x.uuid === u)?.name ?? "", tier: 3, g: 0 })), rolls, originUuid: actor.uuid, strike: !!item.system.traits?.has?.("strike"), traits: keptTraits, safe: !!ovData?.safe, note: "The Critical row's damage." });
             }
             // v0.0.686 (the audit, B1): Feint's Critical is its row's @Effect (Feinted (Critical)), applied with the row's other chips above
           }
@@ -2713,14 +2715,14 @@ export async function rollDamage(message, { again = false, fresh = false, extras
         }
       }
       const chosenNames = chosen.length ? [...new Set((f.results?.flatMap?.(r => r.held ?? []) ?? f.held ?? []).filter(b => chosen.includes(b.once)).map(b => b.effect || b.label || b.name).filter(Boolean))] : [];
-      await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups, targets: rows.map((r, i) => ({ uuid: r.uuid, name: r.name, tier: r.tier, crit: r.crit, g: gOf[i] })), rolls: all, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: rows.some(r => r.tier >= 2) ? chainOf(f, version) : "", areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), igTraits: f.igTraits ?? null, actLog: f.logId ?? "", traits: f.traits ?? [], ap: f.ap, echo: f.echo ?? 0, srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation, extras: [...chosenNames, ...byHandNames] });
+      await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups, targets: rows.map((r, i) => ({ uuid: r.uuid, name: r.name, tier: r.tier, crit: r.crit, g: gOf[i] })), rolls: all, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: rows.some(r => r.tier >= 2) ? chainOf(f, version) : "", areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), igTraits: f.igTraits ?? null, actLog: f.logId ?? "", traits: f.traits ?? [], ap: f.ap, echo: f.echo ?? 0, safe: !!f.safe, srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation, extras: [...chosenNames, ...byHandNames] });
     }
   } else {
     const d = await rollFor(f.tier, kept(withChosen(oneR, chosen)), f.targets ?? [], "", !!f.crit, lessFor(f.targets?.length === 1 ? f.targets[0].uuid : "", f.tier, !!f.crit));
     const chosenNames = chosen.length ? [...new Set((f.held ?? []).filter(b => chosen.includes(b.once)).map(b => b.effect || b.label || b.name).filter(Boolean))] : [];
     // v0.0.246: the Version's "After the damage" chips run once the damage is applied (an Effects row: on Tier 2 or 3)
     const { postCcDamage } = await import("./ccdamage.mjs");   // v0.0.283 (pack chat-cards): the new damage message
-    await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups: [{ tier: f.tier, crit: !!f.crit, comps: d.comps, fx: d.fx, riders: d.riders, conds: d.conds, move: d.move, critMove: d.critMove }], targets: (f.targets ?? []).map(t => ({ ...t, tier: f.tier, crit: !!f.crit, g: 0 })), rolls: d.rolls, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: f.tier >= 2 ? chainOf(f, version) : "",   /* the after-chain holds Tier 2-3 riders (Club's Push): it keeps its gate */ areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), igTraits: f.igTraits ?? null, actLog: f.logId ?? "", traits: f.traits ?? [], ap: f.ap, echo: f.echo ?? 0, srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation, extras: [...chosenNames, ...byHandNames] });   // v0.0.272: a Strike's damage (the "would damage an ally" moment)
+    await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups: [{ tier: f.tier, crit: !!f.crit, comps: d.comps, fx: d.fx, riders: d.riders, conds: d.conds, move: d.move, critMove: d.critMove }], targets: (f.targets ?? []).map(t => ({ ...t, tier: f.tier, crit: !!f.crit, g: 0 })), rolls: d.rolls, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: f.tier >= 2 ? chainOf(f, version) : "",   /* the after-chain holds Tier 2-3 riders (Club's Push): it keeps its gate */ areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), igTraits: f.igTraits ?? null, actLog: f.logId ?? "", traits: f.traits ?? [], ap: f.ap, echo: f.echo ?? 0, safe: !!f.safe, srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation, extras: [...chosenNames, ...byHandNames] });   // v0.0.272: a Strike's damage (the "would damage an ally" moment)
   }
   if (empUsed && !hadEmp) await markEmpoweredUsed(actor);
   // v0.1.3 (R18): "once a round, less damage" is used by the damage it lowered; the card keeps its key for "Roll the damage again" and a Retarget

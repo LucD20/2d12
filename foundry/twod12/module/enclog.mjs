@@ -670,7 +670,7 @@ export const logMove = (actor, mode, n, setup = "", vs = "", ap = 0, at = null) 
 export const wholeSquares = n => (Number(n) > 0 ? Math.max(1, Math.round(Number(n))) : 0);
 /** v0.1.11 (Lucas: "You should add swap on the log"): an initiative Swap: a's place to b, for ap. It opens b's turn (a's own turn comes later: one block a round for each creature).
  *  slot: where a acts now, from 1; t: the place in the order that b takes. */
-export const logSwap = (a, b, { ap = 1, slot = 0, t = 0 } = {}) => { const to = refOf(b); return logLine("swap", refOf(a), { with: to, ap, ...(slot ? { slot } : {}) }, null, { t, own: { id: to.id, name: to.name } }); };
+export const logSwap = (a, b, { ap = 1, slot = 0, t = 0, next = null } = {}) => { const to = b ? refOf(b) : { id: "", actorUuid: "", name: "an empty place" }, own = b ? to : refOf(next); return logLine("swap", refOf(a), { with: to, ap, ...(slot ? { slot } : {}) }, null, { t, own: { id: own.id, name: own.name } }); };
 export const logPush = (origin, target, mode, n, note = "", at = null) => logLine("push", refOf(origin), { target: refOf(target), mode, n, note, ...(at?.from ? { from: at.from } : {}), ...(at?.to ? { to: at.to } : {}) });   // v0.0.712: at, its squares
 /** v0.0.712: the "turn" that holds a round's positions, before the round's first turn. */
 export const ROUND_TURN = { t: -1, own: { id: "round", name: "Start of the round" } };

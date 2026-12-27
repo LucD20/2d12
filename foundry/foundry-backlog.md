@@ -59,7 +59,7 @@ He approved all 19 fixes. How to build each, its files, risks and tests: `book/a
 - [x] **(v0.1.22: a creature that falls keeps the new place, Lucas: "just keep initiative 'rearranged'"; t763, t768)** **R1-014, when a creature gets up between its two places.**
 - [x] **(v0.1.22: `ignores.flankingBoon`; t787)** **F2-001, Almain Rivet:** no Boon from flanking against them.
 - [x] **(v0.1.22: refused, Lucas: "No"; t763)** **A swap with a fallen ally who waits.**
-- [ ] **By hand:** Safe on damage with no area (Fault Line) and on a Lingering written only as a stretch's words (Burning Ground).
+- [x] **(v0.1.23: `safe` goes with the damage and with every Effect sent; `ccdamage.mjs` spareFrom, `effects.mjs` safeSpares; t790)** Safe on a card's own damage (Fault Line) and on a Lingering from any card.
 
 ## FOUND IN FIGHT 3'S LOG (2026-12-26, v0.1.7)
 
@@ -173,7 +173,7 @@ He approved all 19 fixes. How to build each, its files, risks and tests: `book/a
 ## PLACES IN THE TURN ORDER (Lucas, 2026-12-24; in the book, Chapter 2; the places built in v0.1.21)
 
 - [x] **(v0.1.21: `places.mjs`; t762)** **Fixed places:** set when Initiative is rolled, as many for each group as the largest has (a squad counts as one). Today `combat.mjs setupTurns` runs `zipper` on who is left each time, so deleting a dead creature from the tracker lets its side send the next one.
-- [ ] **Swap with an empty place:** the places exist since v0.1.21 and `performSwap` trades them; what is missing is choosing an empty one. `swapCandidates` offers allies only; the strip's Swap needs the empty places to click. The next creature's turn then starts.
+- [x] **(v0.1.23: `combat.mjs` swapEmpties, `performSwap` with a place; t791)** **Swap with an empty place:** when there is one, the Swap button opens a window with the allies and the empty places. One with nobody left to act before it isn't offered (it would change nothing).
 - [x] **(v0.1.3: `effects.mjs durationStep`; t698)** **Durations count down on an empty place too** (a round's effect applied in the slot of a creature now dead or swapped away). With Foundry's Skip Defeated off, a Defeated creature's place counts one turn early.
 
 ## FOUND BY THE RULER AUDIT (2026-12-23; nothing built; each with its lines in `book/research/raw/2026-12-23-audit-foundry-math.md`)
@@ -210,7 +210,7 @@ He approved all 19 fixes. How to build each, its files, risks and tests: `book/a
 - [x] **(v0.0.952)** **Step 1, the field:** an Action has `overcast: { school: [carry, echo, safe], stretches: [{ surge, text, tiers, gives }] }`. `tiers` are the Tiers it adds to; `gives` is the Effect or button it adds there. Its source is the book's card files; `cards.py` and `magic.mjs overcastRows` write the line from it. The sheet edits it.
 - [ ] **Step 2, rules on a stretch (when the next spells are written; needs Lucas's go):** a stretch may hold `rules[]`, counted for that cast only (the same rule types as an Effect's). That covers "Also ignores Medium Cover" by itself. It needs one extension: the chosen stretches as a source of rules during the use.
 - **Still by hand after both:** a stretch that adds a target (Fire Bolt) or places a second object (the Stone Slab).
-- [ ] **Burning Ground's stretch by hand:** "a creature the fire affects" names no Tier, so its Lingering is a button to click.
+- [x] **(v0.1.23: a stretch with `gives` and no Tier goes on the area, `magic.mjs` areaStretches; t790)** **Burning Ground's stretch:** its Lingering goes to each creature the fire affects.
 
 ## LUCAS'S NOTES ON v0.0.943 (2026-12-23; v0.0.948, `pack-magic-fixes`; not tried in Foundry)
 
@@ -244,7 +244,7 @@ A new one goes in t637's `KNOWN`, red on purpose, until its fix takes its line o
 
 - [x] **(v0.0.945)** The HUD's right-click card shows a spell's Path and School; a stretch's button in the roll dialog; Bleed renamed Lingering (key, status id, icon files); a stretch that names a Tier is on that Tier's line and applies with it; no spell prints [Magical]; one line for each stretch. t634.
 - [x] **(v0.0.945, the cause inferred)** Compendium sheets in Light: Item sheets still followed the type's default theme (`core.sheetThemes` `defaults`); v0.0.942 had fixed only the characters' (`theme.mjs followScheme`). n945-compendium-theme.
-- [ ] **A stretch that names no Tier is still by hand:** Burning Ground's Lingering, Fire Bolt's second target, the Witch's (its button or the text is on the chat card).
+- [ ] **A stretch that names no Tier is still by hand:** Fire Bolt's second target, the Witch's (its button or the text is on the chat card). Burning Ground's Lingering is built (v0.1.23).
 
 ## LUCAS'S REPORT ON v0.0.923 (2026-12-23; v0.0.942; not tried in Foundry)
 

@@ -1816,6 +1816,25 @@
    "name": "Watch: GM",
    "items": [
     {
+     "id": "n1032-swap-empty",
+     "v": "v0.1.23",
+     "title": "Swapping with an empty place",
+     "setup": "A started fight with 2 of the players' creatures against 4 enemies; one of the two acts first and has used no Action.",
+     "steps": [
+      {
+       "do": "Press Swap on the acting creature.",
+       "expect": "A window lists the ally and \"An empty place\", each with who acts just before it."
+      },
+      {
+       "do": "Pick an empty place.",
+       "expect": "The next creature in the order acts now. The first one has 1 AP less, is Frozen, and takes its turn at the new place in this round, once."
+      }
+     ],
+     "do": "A started fight with 2 of the players' creatures against 4 enemies; one of the two acts first and has used no Action. Press Swap on the acting creature. Pick an empty place.",
+     "expect": "A window lists the ally and \"An empty place\", each with who acts just before it. The next creature in the order acts now. The first one has 1 AP less, is Frozen, and takes its turn at the new place in this round, once.",
+     "rev": 1
+    },
+    {
      "id": "n935-guitar",
      "v": "v0.0.959",
      "title": "Guitar on the rolls",

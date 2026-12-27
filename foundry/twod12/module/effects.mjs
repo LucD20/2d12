@@ -13,7 +13,7 @@ import { combatantOf } from "./combat.mjs";
 import { onceKey, onceBlocked, ignoredBy, ignoreHolds } from "./automation.mjs";
 import { bbCount, bbKey, bbAmount, BB_NAMES, saveTurned } from "./calc.mjs";
 import { bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
-import { diceAvg, normRule, normEnds, normIfAppliedAgain, capValue, givenValue, grantedValue, chosenBlock, replaceWhole, endsSentence, sentence, plainText, whyNotWords, whenText, eotWord } from "./fxrules.mjs";
+import { rowReaches, diceAvg, normRule, normEnds, normIfAppliedAgain, capValue, givenValue, grantedValue, chosenBlock, replaceWhole, endsSentence, sentence, plainText, whyNotWords, whenText, eotWord } from "./fxrules.mjs";
 import { diceText } from "./formula.mjs";
 import { toSlug, slugOf, termClass } from "./facts.mjs";   // v0.0.426: Lingering keeps the higher average
 import { damageGuardEffects, higherGuardEndedIds } from "./guard.mjs";
@@ -54,6 +54,14 @@ export function originInfo(actorUuid) {
 }
 
 /** Pure (v0.0.952; book, Overcast, Echo): the origin's part that gives what is applied more rounds; {}: none. */
+/** Overcast's Safe on what an Action gives (book, Chapter 10): a Lingering it gives reaches its user's enemies only (createEffect). */
+export const safeOnly = on => (on ? { safe: true } : {});
+const sideOfUuid = uuid => { let d = null; try { d = uuid ? fromUuidSync(uuid) : null; } catch (e) { return null; } const a = d?.documentName === "Actor" ? d : d?.actor ?? null, t = d?.documentName === "Token" ? d : a?.token ?? a?.getActiveTokens?.()[0]?.document ?? a?.prototypeToken ?? null; return a ? { actor: a, side: Number(t?.disposition ?? 0) } : null; };
+/** Safe: is this creature (an actor's or a token's uuid) spared by the damage of originUuid's Action: its user, or one on its side? */
+export function safeSpares(originUuid, uuid) {
+  const o = sideOfUuid(originUuid), t = sideOfUuid(uuid);
+  return !!o && !!t && !rowReaches({ affects: "enemies" }, { originDisposition: o.side, disposition: t.side, isOrigin: t.actor === o.actor || t.actor.uuid === o.actor.uuid });
+}
 export const echoRounds = n => (Math.trunc(Number(n)) > 0 ? { extraRounds: Math.trunc(Number(n)) } : {});
 
 /** The trait and Attribute slugs a rule's `when` names (its terms, inside an or). */
@@ -518,6 +526,7 @@ export async function toggleOff(actor, version) {
 }
 export async function createEffect(actor, item, origin, over = null, extra = {}) {
   const s = item.system;
+  if (origin?.safe && (hasBleed(s) || over?.bleed) && safeSpares(origin.actorUuid, actor.uuid)) return;   // Safe
   // v0.0.871 (the book, Chapter 2, Toggle): a Toggle applied again by the same origin: the one it has ends instead (nothing is put on)
   if (normIfAppliedAgain(s.ifAppliedAgain).toggles && origin?.actorUuid) {
     const mine = actor.effects.filter(e => e.getFlag(F, "effectUuid") === item.uuid && String(e.origin ?? "") === String(origin.actorUuid));

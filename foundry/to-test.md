@@ -757,6 +757,13 @@ Expect: Durnik is Daunted (EoT) and his rolls take 1 Bane while he sees the Wolf
 
 ## Watch: GM
 
+### n1032-swap-empty · v0.1.23 · Swapping with an empty place
+Setup: A started fight with 2 of the players' creatures against 4 enemies; one of the two acts first and has used no Action.
+Do: Press Swap on the acting creature.
+Expect: A window lists the ally and "An empty place", each with who acts just before it.
+Do: Pick an empty place.
+Expect: The next creature in the order acts now. The first one has 1 AP less, is Frozen, and takes its turn at the new place in this round, once.
+
 ### n935-guitar · v0.0.959 · Guitar on the rolls
 Setup: As the GM, with a second client open: on both, 2d12 Settings, Me, Sound, set Roll sounds to Guitar and save. Turn on the roll animation.
 Do: Attack an **Orc Warrior** with **Aveline (level 1)** a few times and roll the damage.

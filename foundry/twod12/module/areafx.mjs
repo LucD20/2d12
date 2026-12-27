@@ -282,6 +282,11 @@ async function htHitMany(area, docs, pattern) {
       if (item?.type === "effect") for (const td of hasBleed(item.system) ? hurt : hit) await createEffect(td.actor, item, { ...originInfo(area.originUuid), ...echoRounds(area.zone?.echo), srcName: area.name ?? "", ...(area.zone?.cause ? { cause: area.zone.cause } : {}) });
     } catch (e) { console.warn("twod12 | HT effect", e); }
   }
+  // what a stretch of its spell adds (Burning Ground: a Lingering), with the spell as its cause; Safe is read where a Lingering is put on
+  for (const text of area.zone?.gives ?? []) {
+    const { saveTierChips, applyConditionChip } = await import("./inline.mjs");
+    for (const chip of saveTierChips(text)) try { await applyConditionChip(chip, { targets, actor: origin, cause: area.zone?.cause ?? null, echo: area.zone?.echo ?? 0, safe: !!area.zone?.safeDamage }); } catch (e) { console.warn("twod12 | what a stretch gives", chip, e); }
+  }
   return hit;
 }
 const htHit = (area, tokenDoc, pattern) => htHitMany(area, [tokenDoc], pattern).then(h => h.length > 0);

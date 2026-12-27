@@ -24,10 +24,10 @@ export const sysRows = rows => (rows ?? []).filter(r => (r?.[1] ?? []).length).m
 export const sysLine = (icon, html, cls = "") => `<div class="twod12 chat sysline${cls ? ` ${cls}` : ""}"><i class="fa-solid ${icon}"></i><span>${hl(shortNames(html, sceneNames()))}</span></div>`;
 
 /** Swapping Initiative: A pays 1 AP and swaps with ally B; B acts now with bAp; A keeps aAp, frozen until its slot (1-based). */
-export const swapCardHtml = (aName, bName, bAp, aAp, slot) => sysCard({
+export const swapCardHtml = (aName, bName, bAp, aAp, slot, next = "") => sysCard({   // next: an empty place, who acts now
   title: "Swap Initiative", ap: 1, cls: "swapmsg",
   lead: `${esc(aName)} <i class="fa-solid fa-right-left sm-swap" aria-label="swaps with"></i> ${esc(bName)}`,
-  text: `${esc(bName)} acts now with ${apText(bAp)}. ${esc(aName)} keeps ${apText(aAp)}, frozen until slot ${slot}.`
+  text: `${esc(next || bName)} acts now with ${apText(bAp)}. ${esc(aName)} keeps ${apText(aAp)}, frozen until slot ${slot}.`
 });
 /** Its slot comes: it thaws with the AP it kept. */
 export const thawLineHtml = (name, ap) => sysLine("fa-lock-open", `<b>${esc(name)}</b> thaws and carries on with ${apText(ap)}. No new AP.`, "thaw");

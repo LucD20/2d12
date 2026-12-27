@@ -11,7 +11,7 @@ globalThis.Roll = class extends Flat { async evaluate() { A.face = 1 + (++turns 
 console.log("--- the field");
 const spells = K.raw.actions.filter(i => (i.system?.traits ?? []).includes("spell")), withOv = spells.filter(i => i.system.overcast?.school?.length || i.system.overcast?.stretches?.length);
 check(`the spells with an Overcast hold it as data (${withOv.length} of ${spells.length})`, withOv.length >= 12 && !spells.some(i => i.system.linesAfter), withOv.length);
-check("what a stretch gives is a button, one its own words show, on Tiers it names", withOv.every(i => i.system.overcast.stretches.every(s => !s.gives || (s.tiers.length && /^@\w+\[/.test(s.gives) && s.text.includes(s.gives)))), withOv.map(i => i.system.overcast));
+check("what a stretch gives is a button, one its own words show, on Tiers it names or on its area", withOv.every(i => i.system.overcast.stretches.every(s => !s.gives || ((s.tiers.length || i.system.areaCfg?.keep) && /^@\w+\[/.test(s.gives) && s.text.includes(s.gives)))), withOv.map(i => i.system.overcast));
 check("the card's line is written from it, a row each", CM.cardModel(K.item("Heartfire", "actions")).after.map(l => `${l.label}: ${l.rows.length}`).join() === "Overcast: 2");
 check("rewording a stretch changes nothing it does", M.withStretches({ x1: "" }, [{ text: "any words", tiers: [1], gives: "@Condition[prone]{Prone}" }]).x1 === "@Condition[prone]{Prone}");
 const cardFiles = fs.readdirSync(new URL("../../../../book/cards/stage0/", import.meta.url)).filter(f => f.endsWith(".json"));

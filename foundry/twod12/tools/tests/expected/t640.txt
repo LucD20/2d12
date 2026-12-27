@@ -1,6 +1,6 @@
 --- the field
 ok   the spells with an Overcast hold it as data (12 of 13)
-ok   what a stretch gives is a button, one its own words show, on Tiers it names
+ok   what a stretch gives is a button, one its own words show, on Tiers it names or on its area
 ok   the card's line is written from it, a row each
 ok   rewording a stretch changes nothing it does
 ok   no card of the book writes it as a line
