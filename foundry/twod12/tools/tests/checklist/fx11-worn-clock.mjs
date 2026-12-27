@@ -6,12 +6,12 @@
 // 4. Do: Give an Orc Warrior Blinded for 2 rounds, then move the game's clock 10 seconds.   Expect: Its time shows 1 round left. 10 seconds more end it.
 // How: the real sheets on a small page (_x-a.mjs): the gear dropped, its fields, buttons and menu pressed; the clock moved by the system's World Clock.
 import { check, stale, done } from "./_kit.mjs";
-import { world, words, press, settle, type, pause } from "./_x-a.mjs";
+import { world, words, press, settle, type, pause, dropOn } from "./_x-a.mjs";
 const W = await world(), { K } = W;
 const tob = K.actor("Tobin (level 1)"), orc = K.actor("Orc Warrior"); K.place(tob, 0, 0); K.place(orc, 5, 0);
 const item = new K.MiniItem({ name: "Home Boots", type: "gear", img: "icons/svg/item-bag.svg", system: {} }); item.prepare(); game.items.set(item.id, item);
-await (await K.mod("grants")).handleDrop(tob, item);
-const boots = K.own(tob, "Home Boots", "gear"), sheet = await W.open(tob), gear = await W.open(boots);
+const sheet = await W.open(tob); await dropOn(sheet.element.querySelector('.tab[data-tab="items"]'), item);
+const boots = K.own(tob, "Home Boots", "gear"), gear = await W.open(boots);
 await press(sheet.element.querySelector('.tabbtn[data-tab-target="items"]'));
 const inv = () => sheet.element.querySelector('.tab[data-tab="items"]'), where = () => inv().querySelector(`.inv-row[data-item-id="${boots.id}"] [data-action="whereMenu"]`);
 /** His Speed: the number his sheet prints, and the one he moves by. */
@@ -30,7 +30,7 @@ check("carried, his Speed hasn't changed", s0 === "5/5" && speed() === s0, [s0, 
 
 console.log("--- 2. worn");
 const m2 = await choose("Wear it");
-check("its menu has Wear it; pressed, the button says Worn", words(where()) === "Worn" && boots.system.worn !== false, [m2, words(where())]);
+check("its menu has Wear it; pressed, the button says Worn", words(where()) === "Worn" && boots.system.inUse === true, [m2, words(where())]);
 check("worn, his Speed is 1 higher", speed() === "6/6", speed());
 
 console.log("--- 3. held");

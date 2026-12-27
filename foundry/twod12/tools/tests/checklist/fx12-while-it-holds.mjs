@@ -10,8 +10,8 @@
 // held from its Where menu. The light is the one written on the token's document; the lit squares need the canvas.
 import { check, needsEyes, done } from "./_kit.mjs";
 import { fight } from "./_b-table.mjs";
-import { world, words, press, settle, type, pause, fire } from "./_x-a.mjs";
-const W = await world(), { K } = W, G = await K.mod("grants");
+import { world, words, press, settle, type, pause, fire, dropOn } from "./_x-a.mjs";
+const W = await world(), { K } = W;
 const tob = K.actor("Tobin (level 1)"), orc = K.actor("Orc Warrior"); K.place(tob, 0, 0); K.place(orc, 5, 0);
 await fight(K, [tob, orc], { hooks: true }); await pause(100);
 const make = (t, name) => { const it = new K.MiniItem({ name, type: t, img: "icons/svg/aura.svg", system: {} }); it.prepare(); game.items.set(it.id, it); return it; };
@@ -21,10 +21,10 @@ const sheet = await W.open(tob), stride = K.item("Cinder Stride", "actions"), ha
 console.log("--- 1. Home Rage");
 const rage = make("feature", "Home Rage"), R = await edit(rage);
 await R.click('[data-fr="newrule"]'); await R.click('[data-fr="newtype"][data-v="grants"]'); await R.click('[data-ln="p:grant"]');
-fire(R.q(".fl-rule") ?? R.s.element, "drop", { dataTransfer: { getData: () => JSON.stringify({ type: "Item", uuid: stride?.uuid }) } }); await settle(80);
+await dropOn(R.q('[data-fr-drop="effect"]') ?? R.q(".fl-rule"), stride);
 await R.click('[data-f="actionAs"][data-v="known"]'); await R.click('[data-fr="addmenu"]:not([data-ws])'); await R.click('[data-fr="addfam"][data-fam="self:bloodied"]');
 check("the rule says it", R.says() === "They have the Action Cinder Stride, while they're Bloodied." && !R.s.element.querySelector(".fl-issue"), [R.says(), R.s.element.querySelectorAll(".fl-issue").map(words)]);
-await G.handleDrop(tob, rage); await settle(100);
+await dropOn(sheet.element.querySelector('.tab[data-tab="actions"]'), rage);
 check("Tobin has Home Rage and not the Action", !!K.own(tob, "Home Rage", "feature") && !tob.system.bloodied && !has(), [tob.items.map(i => i.name).filter(n => /Rage|Cinder/.test(n)), tob.system.bloodied]);
 
 console.log("--- 2. Bloodied");
@@ -43,7 +43,7 @@ check("healed, the Action is gone, from him and from his sheet", !tob.system.blo
 console.log("--- 4. Home Lantern");
 const lantern = make("gear", "Home Lantern"), L = await edit(lantern);
 await type(L.s.element.querySelector('[name="system.use"]'), "held"); await L.click('[data-fr="newrule"]'); await L.click('[data-fr="newtype"][data-v="senses"]'); await L.click('[data-fr="addmenu"]:not([data-ws])'); await L.click('[data-fr="addpart"][data-part="light"]');
-await G.handleDrop(tob, lantern); await settle(150);
+await dropOn(sheet.element.querySelector('.tab[data-tab="items"]'), lantern);
 const mine = K.own(tob, "Home Lantern", "gear"), lit = () => { const l = tob.token.light ?? {}; return `${l.bright ?? 0}/${l.dim ?? 0}`; };
 await press(sheet.element.querySelector('.tabbtn[data-tab-target="items"]'));
 const where = () => sheet.element.querySelector(`.inv-row[data-item-id="${mine?.id}"] [data-action="whereMenu"]`), choose = async label => { where()?.click(); await pause(80); await press(sheet.element.querySelectorAll(".inv-menu button").find(x => words(x) === label) ?? sheet.element); await settle(150); };

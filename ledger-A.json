@@ -623,6 +623,11 @@
       }
      },
      {
+      "text": "the window shows on the screen",
+      "by": "script",
+      "how": "the RollWindow's element has a box above 0 inside the viewport, and its title names Smite"
+     },
+     {
       "text": "the chip is still easy to hit",
       "by": "script",
       "how": "its getBoundingClientRect is at least 34 x 17 px, document.elementFromPoint at its center and 2 px inside each corner is the chip itself, and it overlaps no other chip"
@@ -690,6 +695,1035 @@
       "text": "the same with Foundry's own Configure Sheet window",
       "by": "script",
       "how": "render foundry.applications.apps.DocumentSheetConfig for Durgan, submit its form untouched, open Aveline's sheet: both elements have theme-dark, and game.settings.get('twod12', 'typeThemePicks') is unchanged"
+     }
+    ]
+   }
+  ]
+ },
+ "n986-weapon-look": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "the Weapon line has the Dirk, the Dirk thrown and the Fists",
+      "by": "code",
+      "check": "the Weapon line has the Dirk, the Dirk thrown and the Fists",
+      "mutation": {
+       "file": "module/actions.mjs",
+       "find": "opts.fistsToo = fit.some(w => isFists(w));",
+       "replace": "opts.fistsToo = false;"
+      }
+     },
+     {
+      "text": "clicking each choice rolls nothing",
+      "by": "code",
+      "check": "a click on each rolls nothing: no message, the Dirk still in hand, one window open",
+      "mutation": {
+       "file": "module/rollwindow.mjs",
+       "find": "return this._finish({ restart: true, weaponId: b.dataset.t, state: st }); }",
+       "replace": "return this._finish({ restart: true, rollAfter: true, weaponId: b.dataset.t, state: st }); }"
+      }
+     },
+     {
+      "text": "the window drawn again for a choice is given the place where the last one stood",
+      "by": "code",
+      "check": "the window drawn for each choice opens where the last one stood",
+      "mutation": {
+       "file": "module/rollwindow.mjs",
+       "find": "...(lastPlace ? { position: { ...lastPlace } } : {})",
+       "replace": ""
+      }
+     },
+     {
+      "text": "the card follows the choice (pressed, its distance, its damage)",
+      "by": "code",
+      "check": "the card follows: the choice pressed, its distance and its damage",
+      "mutation": {
+       "file": "module/actions.mjs",
+       "find": "if (list.length > 1) inp.uses = { current: wKey, list };",
+       "replace": "if (list.length > 1) inp.uses = { current: list[0].key, list };"
+      }
+     },
+     {
+      "text": "the window stays in its place on the screen",
+      "by": "script",
+      "how": "after each click wait for the new RollWindow: its element's getBoundingClientRect left and top equal the last one's to the pixel (also after the window was dragged); no message was created"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "the Dirk is thrown and leaves her hand",
+      "by": "code",
+      "check": "the Dirk is thrown (Ranged, on its card) and leaves her hand",
+      "mutation": {
+       "file": "module/actions.mjs",
+       "find": "add(main, `${main.id}:throw`",
+       "replace": "add(main, `${main.id}:thrown`"
+      }
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "a click on the result opens it, the weapon's properties in it",
+      "by": "code",
+      "check": "a click on the result opens it, and the Dirk's properties are in it, Thrown first",
+      "mutation": {
+       "file": "module/weaponprops.mjs",
+       "find": "sort((a, b) => Number(b.on) - Number(a.on) || a.i - b.i)",
+       "replace": "sort((a, b) => a.i - b.i)"
+      }
+     },
+     {
+      "text": "a property opens the rules page of that property (the book as a Journal in the world)",
+      "by": "code",
+      "check": "each property opens the rules page of its rule",
+      "mutation": {
+       "file": "module/weaponprops.mjs",
+       "find": "light: \"Light (property)\"",
+       "replace": "light: \"Light\""
+      }
+     },
+     {
+      "text": "with no such Journal, a window names the rule and its chapter",
+      "by": "code",
+      "check": "with no book in the world, a window names the rule and its chapter",
+      "mutation": {
+       "file": "module/twod12.mjs",
+       "find": "openBook({ ref: bk.dataset.ccBook, doc: WEAPON_DOC })",
+       "replace": "openBook({ ref: bk.dataset.ccBook })"
+      }
+     },
+     {
+      "text": "which of the two his world does, and that the page is the one shown",
+      "by": "script",
+      "how": "look in game.journal for a page named Thrown; click the property; with one: that journal's sheet is rendered and its shown page (its pageIndex, or the visible article's data-page-id) is that page; without: a .pw / PickWindow element names Thrown and Chapter 15. Report which"
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "clicking Thrown in the weapon's column changes that column",
+      "by": "code",
+      "check": "Thrown changes the Dirk's column",
+      "mutation": {
+       "file": "module/rollwindow.mjs",
+       "find": "st.thr = { ...st.thr, [w.id]: on };",
+       "replace": ""
+      }
+     },
+     {
+      "text": "only that column changes",
+      "by": "code",
+      "check": "and only that one; nothing is rolled",
+      "mutation": {
+       "file": "module/rollwindow.mjs",
+       "find": "st.thr = { ...st.thr, [w.id]: on }; return this._finish({ restart: true,",
+       "replace": "st.thr = { ...st.thr, [w.id]: on }; return this._finish({ restart: true, rollAfter: true,"
+      }
+     },
+     {
+      "text": "its Roll button says (thrown)",
+      "by": "code",
+      "check": "its Roll button says (thrown), the other's stays",
+      "mutation": {
+       "file": "module/rolldlg.mjs",
+       "find": "Roll \\u00b7 ${esc(w.name)}${w.thrown ? \" (thrown)\" : \"\"}</button>`)",
+       "replace": "Roll \\u00b7 ${esc(w.name)}</button>`)"
+      }
+     },
+     {
+      "text": "the same in Classic",
+      "by": "script",
+      "how": "with the look on classic: the window's .rdd columns, the pressed choice and both Roll buttons have a box above 0 inside the window, no text wider than its box (scrollWidth <= clientWidth), and the pressed choice's computed background differs from the others'"
+     }
+    ]
+   }
+  ]
+ },
+ "fx10-editor": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "the rule is added on the item's own tab as asked",
+      "by": "code",
+      "check": "the rule is written on the Effect as asked",
+      "mutation": {
+       "file": "module/fxsheet.mjs",
+       "find": "return change(f, cur => (v === NONE ? NONE : typeof cur === \"number\" && el.type",
+       "replace": "return change(f, cur => (v === NONE ? NONE : typeof cur === \"string\" && el.type"
+      }
+     },
+     {
+      "text": "under the rule a line says it can't be read, and names powr",
+      "by": "code",
+      "check": "under the rule one line says it can't be read, and names powr",
+      "mutation": {
+       "file": "module/formula.mjs",
+       "find": "? \"\" : ` (${why})`}` : \"\");",
+       "replace": "? \"\" : \"\"}` : \"\");"
+      }
+     },
+     {
+      "text": "the item has an Effects tab",
+      "by": "stale",
+      "now": "the tab with the rules is called Details (a Description tab, Details and { })",
+      "evidence": "templates/item-sheet.hbs:18 (the tabs are Description, Details and { }); I did not find a version that called it Effects"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "corrected, the line is gone",
+      "by": "code",
+      "check": "corrected: the line is gone, and the rule reads as a sentence",
+      "mutation": {
+       "file": "module/formula.mjs",
+       "find": "  pow: { label: \"Power Modifier\", get:",
+       "replace": "  pwr: { label: \"Power Modifier\", get:"
+      }
+     },
+     {
+      "text": "Try it, with Kaela picked, says the rule applies",
+      "by": "code",
+      "check": "Try it, on Kaela: the rule applies",
+      "mutation": {
+       "file": "module/fxtry.mjs",
+       "find": "else verdict = { answer: \"holds\", head: \"Applies.\"",
+       "replace": "else verdict = { answer: \"holds\", head: \"Holds.\""
+      }
+     },
+     {
+      "text": "in Try it, pick Kaela's Fire Bolt",
+      "by": "stale",
+      "now": "this rule asks nothing of the Action, so Try it has no Action to pick: \"Applies. It has no test: it always applies.\" An Action can be picked once the rule has a line on it (\"only with their Spells\")",
+      "evidence": "module/fxtry.mjs:17 tryNeeds and module/fxsheet.mjs:392 tryStrip (v0.0.755); no later version changed it"
+     },
+     {
+      "text": "Try it asks for an Action only when the rule asks something of it",
+      "by": "code",
+      "check": "Try it asks for an Action only when the rule asks something of it",
+      "mutation": {
+       "file": "module/fxtry.mjs",
+       "find": "return { action: s.has(\"action\") || s.has(\"weapon\"), other",
+       "replace": "return { action: true, other"
+      }
+     },
+     {
+      "text": "with a line on the Action, Kaela's Fire Bolt can be picked and applies",
+      "by": "code",
+      "check": "with \"only their Spells\" it asks, and Kaela's Fire Bolt applies where her Basic Attack doesn't",
+      "mutation": {
+       "file": "module/fxsheet.mjs",
+       "find": "if (item2) { const ev = evOf(item2); subjects.action = { ...ev.action, display: item2.name };",
+       "replace": "if (item2) { const ev = evOf(item2); subjects.action = { ...ev.action, traits: new Set(), display: item2.name };"
+      }
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "a rule that gives Guard 3 can be written on a Feature",
+      "by": "code",
+      "check": "the Feature has the rule: Guard 3",
+      "mutation": {
+       "file": "module/fxsheet.mjs",
+       "find": "if (a === \"set\") return change(f, cur => asType(cur, b.dataset.v));",
+       "replace": "if (a === \"set\") return;"
+      }
+     },
+     {
+      "text": "under it: Guard comes from an Effect",
+      "by": "code",
+      "check": "under the rule: Guard comes from an Effect",
+      "mutation": {
+       "file": "module/fxrules.mjs",
+       "find": "if (r.ruleType === \"stats\" && r.stat === \"guard\" && on) fromEffect(\"Guard comes\");",
+       "replace": ""
+      }
+     },
+     {
+      "text": "and to put the rule on an Effect the Feature gives",
+      "by": "code",
+      "check": "and what to do: put the rule on an Effect the Feature gives",
+      "mutation": {
+       "file": "module/fxrules.mjs",
+       "find": "${w} from an Effect: put this rule on an Effect the ${on} gives`",
+       "replace": "${w} from an Effect.`"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fx11-worn-clock": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "on his boots: Worn, and the rule Speed, 1, an increase",
+      "by": "code",
+      "check": "the boots on his sheet have the use Worn and the rule Speed +1",
+      "mutation": {
+       "file": "module/fxrules.mjs",
+       "find": "stat: \"defense\", defense: \"every\", amount: 1,",
+       "replace": "stat: \"defense\", defense: \"every\", amount: 2,"
+      }
+     },
+     {
+      "text": "the Inventory's Gear line has a button that says Carried",
+      "by": "code",
+      "check": "the Inventory's Gear line has a button that says Carried",
+      "mutation": {
+       "file": "module/inventory.mjs",
+       "find": "const gearWhereBtn = g => (g.system?.use ?",
+       "replace": "const gearWhereBtn = g => (g.system?.wornUse ?"
+      }
+     },
+     {
+      "text": "his Speed hasn't changed",
+      "by": "code",
+      "check": "carried, his Speed hasn't changed",
+      "mutation": {
+       "file": "module/passives.mjs",
+       "find": "...(t.gear ?? []).filter(g => gearInUse(g) && g.system?.rules?.length)",
+       "replace": "...(t.gear ?? []).filter(g => g.system?.rules?.length)"
+      }
+     },
+     {
+      "text": "the item has an Effects tab",
+      "by": "stale",
+      "now": "the tab with the rules is called Details",
+      "evidence": "templates/item-sheet.hbs:18; I did not find a version that called it Effects"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "Wear it: the button says Worn",
+      "by": "code",
+      "check": "its menu has Wear it; pressed, the button says Worn",
+      "mutation": {
+       "file": "module/loadout.mjs",
+       "find": "export const gearWhere = g => (gearInUse(g) ? g.system.use : \"carried\");",
+       "replace": "export const gearWhere = g => \"carried\";"
+      }
+     },
+     {
+      "text": "his Speed is 1 higher",
+      "by": "code",
+      "check": "worn, his Speed is 1 higher",
+      "mutation": {
+       "file": "module/passives.mjs",
+       "find": "...(t.gear ?? []).filter(g => gearInUse(g) && g.system?.rules?.length),",
+       "replace": ""
+      }
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "Held and held, the rule still counts",
+      "by": "code",
+      "check": "changed to Held and held, the button says Held and the rule still counts",
+      "mutation": {
+       "file": "module/passives.mjs",
+       "find": "gearInUse(g) && g.system?.rules?.length",
+       "replace": "gearInUse(g) && g.system.use === \"worn\" && g.system?.rules?.length"
+      }
+     },
+     {
+      "text": "the hand tiles (the HUD's) don't show the boots",
+      "by": "code",
+      "check": "the HUD's two hand tiles show the Dirk and a free hand, not the boots (the known gap)",
+      "mutation": {
+       "file": "module/loadout.mjs",
+       "find": "[label, hand]) => (inHand[hand] ? { label, hand, id: inHand[hand].id }",
+       "replace": "[label, hand]) => (hand === \"off\" ? { label, hand, id: held[0]?.id }"
+      }
+     },
+     {
+      "text": "put away, the rule stops",
+      "by": "code",
+      "check": "put away, his Speed is as before",
+      "mutation": {
+       "file": "module/actor-sheets.mjs",
+       "find": "return item.update({ \"system.inUse\": where !== \"carried\" });",
+       "replace": "return item.update({ \"system.inUse\": true });"
+      }
+     },
+     {
+      "text": "the hands are in his Inventory",
+      "by": "stale",
+      "now": "the Inventory has no hand tiles: each weapon has a Where button, and the two tiles are in the HUD",
+      "evidence": "templates/actor-sheet-pc.hbs:224-226 (pc.inventoryHtml only) and module/inventory.mjs, since v0.0.455"
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "the Orc is Blinded for 2 rounds",
+      "by": "code",
+      "check": "the Orc is Blinded, 2 rounds",
+      "mutation": {
+       "file": "module/sheet-common.mjs",
+       "find": "bits.push(`${n} round${n === 1 ? \"\" : \"s\"}`);",
+       "replace": "bits.push(`${n} round`);"
+      }
+     },
+     {
+      "text": "the clock 10 seconds on, its time shows 1 round left",
+      "by": "code",
+      "check": "10 seconds later its time shows 1 round left",
+      "mutation": {
+       "file": "module/effects.mjs",
+       "find": "seconds = Number(globalThis.CONFIG?.time?.roundTime) || 10",
+       "replace": "seconds = 60"
+      }
+     },
+     {
+      "text": "10 seconds more end it",
+      "by": "code",
+      "check": "10 seconds more end it",
+      "mutation": {
+       "file": "module/effects.mjs",
+       "find": "return rem > 0 ? { step: \"tick\", rem }",
+       "replace": "return rem >= 0 ? { step: \"tick\", rem }"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fx12-while-it-holds": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "the rule says \"They have the Action Cinder Stride, while they're Bloodied.\"",
+      "by": "code",
+      "check": "the rule says it",
+      "mutation": {
+       "file": "module/fxrules.mjs",
+       "find": "s = `They have the Action ⟦a:${name}⟧${lasts}`",
+       "replace": "s = `Offers ⟦a:${name}⟧${lasts}`"
+      }
+     },
+     {
+      "text": "Tobin doesn't have the Action",
+      "by": "code",
+      "check": "Tobin has Home Rage and not the Action",
+      "mutation": {
+       "file": "module/standing.mjs",
+       "find": "of rulesOfType(actor, \"grants\")) {",
+       "replace": "of allEffects(actor).flatMap(e => effectRules(e).map(rule => ({ rule, effect: e }))).filter(x => x.rule.ruleType === \"grants\")) {"
+      }
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "Bloodied, he has the Action",
+      "by": "code",
+      "check": "Bloodied, he has Cinder Stride",
+      "mutation": {
+       "file": "module/standing.mjs",
+       "find": "!r.moment && r.actionAs === \"known\";",
+       "replace": "!r.moment && r.actionAs === \"knows\";"
+      }
+     },
+     {
+      "text": "it is in the Granted area of his sheet, from Home Rage",
+      "by": "code",
+      "check": "it is in the Granted area of his sheet, from Home Rage",
+      "mutation": {
+       "file": "module/pcsheet.mjs",
+       "find": "sub: `from ${g.source || \"an effect\"}",
+       "replace": "sub: `from ${\"an effect\"}"
+      }
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "healed, it is gone",
+      "by": "code",
+      "check": "healed, the Action is gone, from him and from his sheet",
+      "mutation": {
+       "file": "module/standing.mjs",
+       "find": "if (gone.length) await actor.deleteEmbeddedDocuments(\"Item\", gone);",
+       "replace": ""
+      }
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "carried, the lantern does nothing",
+      "by": "code",
+      "check": "carried, it sheds nothing",
+      "mutation": {
+       "file": "module/passives.mjs",
+       "find": "gearInUse(g) && g.system?.rules?.length",
+       "replace": "g.system?.rules?.length"
+      }
+     },
+     {
+      "text": "held, his token's light is the rule's",
+      "by": "code",
+      "check": "held, his token sheds light: Bright 1, Dim 2 more, as its rule says",
+      "mutation": {
+       "file": "module/effects.mjs",
+       "find": "\"light.bright\": bright * dist, \"light.dim\": (bright +",
+       "replace": "\"light.bright\": bright * dist, \"light.dim\": (0 *"
+      }
+     },
+     {
+      "text": "the light shows on the map",
+      "by": "script",
+      "how": "after holding it: canvas.tokens.get(id).light (its light source) is active with radius above 0, and canvas.effects.testInsideLight at a point 1 square from him is true"
+     }
+    ]
+   },
+   {
+    "n": 5,
+    "claims": [
+     {
+      "text": "put away, his token's own light is back (none)",
+      "by": "code",
+      "check": "put away, his token is dark again",
+      "mutation": {
+       "file": "module/effects.mjs",
+       "find": "    } else if (own) {",
+       "replace": "    } else if (own && own.bright) {"
+      }
+     },
+     {
+      "text": "the map is dark again",
+      "by": "script",
+      "how": "canvas.tokens.get(id).light is inactive or null, and testInsideLight at the same point is false"
+     }
+    ]
+   }
+  ]
+ },
+ "fx13-item-text": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "the Magic part reads 1 Path to choose, none always",
+      "by": "code",
+      "check": "read: 1 Path to choose, none always",
+      "mutation": {
+       "file": "module/classsheet.mjs",
+       "find": "left > 0 ? `${left}: ${from.length",
+       "replace": "left > 1 ? `${left}: ${from.length"
+      }
+     },
+     {
+      "text": "the number changes at once",
+      "by": "code",
+      "check": "in Edit the Paths' number goes from 1 to 2 at the click",
+      "mutation": {
+       "file": "module/classsheet.mjs",
+       "find": "if (act === \"step\") m[set] += Number(d);",
+       "replace": "if (act === \"step\") m[set] -= Number(d);"
+      }
+     },
+     {
+      "text": "the tick changes at once",
+      "by": "code",
+      "check": "and Veil's Always has is ticked at the click, the other Paths' not",
+      "mutation": {
+       "file": "module/classsheet.mjs",
+       "find": "else { start.add(value); can.add(value); } }",
+       "replace": "else can.add(value); }"
+      }
+     },
+     {
+      "text": "they are kept on the class",
+      "by": "code",
+      "check": "the class has them",
+      "mutation": {
+       "file": "module/classsheet.mjs",
+       "find": "m[set] = Math.min(can.size, Math.max(1, start.size, m[set]));",
+       "replace": "m[set] = Math.min(can.size, Math.max(1, start.size));"
+      }
+     },
+     {
+      "text": "Done shows 2 Paths, always Veil, and 1 to choose",
+      "by": "code",
+      "check": "Done shows 2 Paths, always Veil, and 1 to choose",
+      "mutation": {
+       "file": "module/classsheet.mjs",
+       "find": "left = n - fixed.length;",
+       "replace": "left = n;"
+      }
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "{ } shows the item as text",
+      "by": "code",
+      "check": "{ } shows the item as text, nothing changed, Save off",
+      "mutation": {
+       "file": "module/itemcode.mjs",
+       "find": "${btn(\"save\", \"Save\", ok ? \"prim\" : \"\", ok)}",
+       "replace": "${btn(\"save\", \"Save\", ok ? \"prim\" : \"\", true)}"
+      }
+     },
+     {
+      "text": "a click on rollLabel writes its line, and the word typed goes in it",
+      "by": "code",
+      "check": "a click on rollLabel in the list writes its line, the caret between its quotes; the word typed goes there",
+      "mutation": {
+       "file": "module/itemcode.mjs",
+       "find": "put(end, end, s, end + s.length - (/[\"\\]}]$/.test(k.value) ? 1 : 0));\n    goToCaret();",
+       "replace": "put(end, end, s, end + s.length);\n    goToCaret();"
+      }
+     },
+     {
+      "text": "the line is marked in the text",
+      "by": "code",
+      "check": "its line is marked in the text, as the lines the sheet has a field for are not",
+      "mutation": {
+       "file": "module/itemcode.mjs",
+       "find": "${marked.has(n) ? \" h\" : \"\"}",
+       "replace": ""
+      }
+     },
+     {
+      "text": "Save turns on",
+      "by": "code",
+      "check": "Save turns on",
+      "mutation": {
+       "file": "module/itemcode.mjs",
+       "find": "for (const c of [\".cv-back\", \".cv-side\", \".cv-msgs\", \".fl-foot-b\"])",
+       "replace": "for (const c of [\".cv-back\", \".cv-side\", \".cv-msgs\"])"
+      }
+     },
+     {
+      "text": "the mark shows on the screen",
+      "by": "script",
+      "how": "the .cv-l.h line's computed background or border differs from its neighbors', and its row's top equals the textarea's text line to 1 px (same line-height, font and padding in .cv-back and .cv-src)"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "it saved",
+      "by": "code",
+      "check": "it saved: the Action has the word, and the text has no changes",
+      "mutation": {
+       "file": "module/itemcode.mjs",
+       "find": "if (Object.keys(upd).length) await item.update(upd);",
+       "replace": "if (Object.keys(upd).length > 1) await item.update(upd);"
+      }
+     },
+     {
+      "text": "\"ap\": \"1\": its line is marked as the error",
+      "by": "code",
+      "check": "the line of \"ap\": \"1\" is marked as the error, and only that one",
+      "mutation": {
+       "file": "module/itemcode.mjs",
+       "find": "${bad.has(n) ? \" err\" : ",
+       "replace": "${bad.has(i) ? \" err\" : "
+      }
+     },
+     {
+      "text": "a message names it",
+      "by": "code",
+      "check": "a message names it and its line",
+      "mutation": {
+       "file": "module/itemcode.mjs",
+       "find": "<b>Line ${e.line}</b>",
+       "replace": "<b>Line</b>"
+      }
+     },
+     {
+      "text": "Save is off",
+      "by": "code",
+      "check": "Save is off, and nothing was written",
+      "mutation": {
+       "file": "module/itemcode.mjs",
+       "find": "ok = changed && !chk.errors.length;",
+       "replace": "ok = changed;"
+      }
+     },
+     {
+      "text": "the line is red on the screen",
+      "by": "script",
+      "how": "the .cv-l.err line's computed background or color is a red (hue 340 to 20) that its neighbors don't have"
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "Revert puts the saved text back",
+      "by": "code",
+      "check": "Revert puts the saved text back",
+      "mutation": {
+       "file": "module/itemcode.mjs",
+       "find": "if (k === \"revert\") { src.value = o.stored;",
+       "replace": "if (k === \"revert\") { src.value = o.text;"
+      }
+     },
+     {
+      "text": "a locked class sheet's { } can be pressed",
+      "by": "code",
+      "check": "on the locked compendium's sheet { } is a link, which Foundry doesn't switch off with the fields",
+      "mutation": {
+       "file": "module/itemview.mjs",
+       "find": "`<a class=\"cv-brace${code ? \" on\" : \"\"}\" role=\"button\" tabindex=\"0\" data-action=\"toggleCode\" aria-pressed=\"${code}\" aria-label=\"Code\">{ }</a>`",
+       "replace": "`<button type=\"button\" class=\"cv-brace${code ? \" on\" : \"\"}\" data-action=\"toggleCode\" aria-pressed=\"${code}\" aria-label=\"Code\">{ }</button>`"
+      }
+     },
+     {
+      "text": "the Paladin's text can be read",
+      "by": "code",
+      "check": "the Paladin's text can be read",
+      "mutation": {
+       "file": "module/item-sheet.mjs",
+       "find": "_seesCode() { return !!game.user?.isGM && !this.fx; }",
+       "replace": "_seesCode() { return !!game.user?.isGM && !this.fx && this.isEditable; }"
+      }
+     },
+     {
+      "text": "and not changed",
+      "by": "code",
+      "check": "and not changed: a read-only field, with no Save, Revert or list to add",
+      "mutation": {
+       "file": "module/itemcode.mjs",
+       "find": "${o.locked ? \" readonly\" : \"\"}",
+       "replace": ""
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "n979-npc-hands-magic": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "a click on the hand tile opens its menu, with the Spear to draw for 1 AP",
+      "by": "code",
+      "check": "a click on the off hand's tile opens its menu, which offers the Spear for 1 AP",
+      "mutation": {
+       "file": "module/pcsheet.mjs",
+       "find": "row(`draw:${y.id}:${hand}`, `${weaponWhere(y) === \"dropped\" ? \"Pick up\" : \"Draw\"} the ${y.name}`, \"Interact\", 1)",
+       "replace": "row(`draw:${y.id}:${hand}`, `${weaponWhere(y) === \"dropped\" ? \"Pick up\" : \"Draw\"} the ${y.name}`, \"Interact\", 0)"
+      }
+     },
+     {
+      "text": "the Spear is drawn into the off hand for 1 AP",
+      "by": "code",
+      "check": "the Spear is in the Orc's off hand, beside the Handaxe, for 1 AP",
+      "mutation": {
+       "file": "module/pcsheet.mjs",
+       "find": "(hand === \"off\" ? \"off\" : \"main\")",
+       "replace": "\"main\""
+      }
+     },
+     {
+      "text": "the other creatures' hands don't change",
+      "by": "code",
+      "check": "no other creature's hands changed",
+      "mutation": {
+       "file": "module/pcsheet.mjs",
+       "find": "    const two = w.system?.traits?.has?.(\"twohanded\") && handSlots(weapons).every(x => x.free), was",
+       "replace": "    for (const t of canvas.tokens.placeables) if (t.actor !== actor) for (const x of t.actor.itemTypes.weapon) await x.update(weaponMove(\"worn\"));\n    const two = w.system?.traits?.has?.(\"twohanded\") && handSlots(weapons).every(x => x.free), was"
+      }
+     },
+     {
+      "text": "the menu opens above the tile",
+      "by": "script",
+      "how": "click the tile: .hud-hmenu's getBoundingClientRect bottom is at or above the tile's top (0 to 8 px), its left edge is within the HUD, and the whole of it is on the screen"
+     },
+     {
+      "text": "only this token changes",
+      "by": "script",
+      "how": "with two tokens of the same Orc Warrior actor on the scene (unlinked): after the draw, tokenA.actor's Spear has system.wielded true, and tokenB.actor's and the world actor's have it false"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "each weapon says its hand",
+      "by": "code",
+      "check": "each weapon says its hand: the Handaxe the main hand, the Spear the off hand",
+      "mutation": {
+       "file": "module/inventory.mjs",
+       "find": "return HAND_LABEL[handOf(weapons, w.id)] ?? \"In hand\";",
+       "replace": "return \"In hand\";"
+      }
+     },
+     {
+      "text": "the Spear's line says 2 Banes",
+      "by": "code",
+      "check": "the Spear's line says 2 Banes, the Handaxe's none",
+      "mutation": {
+       "file": "module/loadout.mjs",
+       "find": ": { banes: 2, why: `${w.name} in your off hand: 2 Banes` };",
+       "replace": ": { banes: 1, why: `${w.name} in your off hand: 1 Bane` };"
+      }
+     },
+     {
+      "text": "the Where menu opens",
+      "by": "code",
+      "check": "the Where menu opens, with what can be done with the Spear",
+      "mutation": {
+       "file": "module/actor-sheets.mjs",
+       "find": "if (!item || !this.isEditable) return;\n    // v0.0.460",
+       "replace": "if (!item || !this.isEditable || this.actor.type === \"npc\") return;\n    // v0.0.460"
+      }
+     },
+     {
+      "text": "and works",
+      "by": "code",
+      "check": "and it works: stowed for 1 AP, its line says so",
+      "mutation": {
+       "file": "module/actor-sheets.mjs",
+       "find": "await applyHandPick(this.actor, weapons, k, { spendAP, applyRegrip, applyRelease, sysLine });\n    });\n  }\n  /** v0.0.455",
+       "replace": "\n    });\n  }\n  /** v0.0.455"
+      }
+     },
+     {
+      "text": "the Where menu shows on the screen",
+      "by": "script",
+      "how": "click the Spear's Where button: .inv-menu has a box above 0, lies inside the sheet's window, starts under the button (top within 0 to 6 px of its bottom), and document.elementFromPoint at its first row is that row"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "a Path can be added",
+      "by": "code",
+      "check": "Add a Path gives it Death, rank 1",
+      "mutation": {
+       "file": "module/actor-sheets.mjs",
+       "find": "[`system.magic.${ev.target.dataset.fam}.${ev.target.value}`]: 1",
+       "replace": "[`system.magic.${ev.target.dataset.fam}.${ev.target.value}`]: 0"
+      }
+     },
+     {
+      "text": "+ raises it and the Spells tab shows the new rank",
+      "by": "code",
+      "check": "+ raises it, and the Spells tab shows rank 2; Fire keeps its rank",
+      "mutation": {
+       "file": "module/actor-sheets.mjs",
+       "find": "(actorMagicRanks(this.actor)[fam][key] ?? 0) + (Number(target.dataset.d) || 0)",
+       "replace": "(actorMagicRanks(this.actor)[fam][key] ?? 0)"
+      }
+     },
+     {
+      "text": "the Spells tab opens",
+      "by": "code",
+      "check": "the Spells tab opens",
+      "mutation": {
+       "file": "module/actor-sheets.mjs",
+       "find": "static switchTab(event, target) {",
+       "replace": "static switchTab(event, target) { if (target.dataset.tabTarget === \"spells\") return;"
+      }
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "Fire Bolt's card has \"Who knows the spell\" under it, closed",
+      "by": "code",
+      "check": "Fire Bolt's card has the fold, closed, under it",
+      "mutation": {
+       "file": "module/spellknow.mjs",
+       "find": "`<details class=\"cc-knowf\">",
+       "replace": "`<details class=\"cc-knowf\" open>"
+      }
+     },
+     {
+      "text": "the Ash Priest knows the Path, Fire",
+      "by": "code",
+      "check": "the Ash Priest knows the Path, Fire",
+      "mutation": {
+       "file": "module/spellknow.mjs",
+       "find": "x.have >= x.rank",
+       "replace": "x.have > x.rank"
+      }
+     },
+     {
+      "text": "the Orc knows nothing",
+      "by": "code",
+      "check": "the Orc knows nothing",
+      "mutation": {
+       "file": "module/spellknow.mjs",
+       "find": ": \"nothing\");",
+       "replace": ": \"\");"
+      }
+     },
+     {
+      "text": "only the GM sees it",
+      "by": "code",
+      "check": "a player's card has no such fold",
+      "mutation": {
+       "file": "module/spellknow.mjs",
+       "find": "if (!globalThis.game?.user?.isGM) return;",
+       "replace": ""
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "w949-sylwen-looks": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "Sylwen is in the Cuir Bouilli",
+      "by": "stale",
+      "now": "the compendium's Sylwen (level 1) wears a Buff Coat: drop the Cuir Bouilli on her and wear it first (n831-cuir-terrain's Setup in tested-by-code.md says so)",
+      "evidence": "tools/content.mjs:1119-1121 (her armor: Buff Coat, v0.0.721)"
+     },
+     {
+      "text": "the Evade's bar says how many squares are left",
+      "by": "code",
+      "check": "the Evade of 2 AP (half her Speed of 6): the bar says 3 squares left",
+      "mutation": {
+       "file": "module/move.mjs",
+       "find": "square${left === 1 ? \"\" : \"s\"} left`; refreshUndo();",
+       "replace": "square${left === 1 ? \"\" : \"s\"} moved`; refreshUndo();"
+      }
+     },
+     {
+      "text": "the ruler prices the rubble as the armor says (the first square free)",
+      "by": "code",
+      "check": "the ruler takes the first square of rubble as 1 and the second as 2 more",
+      "mutation": {
+       "file": "module/moverules.mjs",
+       "find": "export const freeSquare = (m, sq) => !!m.firstFree && !sq.dark",
+       "replace": "export const freeSquare = (m, sq) => !m.firstFree && !sq.dark"
+      }
+     },
+     {
+      "text": "on open ground the drawn area and the ruler agree",
+      "by": "code",
+      "check": "on open ground the drawn area holds what the ruler prices at 3 or less, and no more",
+      "mutation": {
+       "file": "module/movearea.mjs",
+       "find": "      if (nc > n) continue;\n      const ni = cur.i + a, nj = cur.j + b;\n      if (blocked(",
+       "replace": "      if (nc > n - 1) continue;\n      const ni = cur.i + a, nj = cur.j + b;\n      if (blocked("
+      }
+     },
+     {
+      "text": "over the rubble the drawn area and the ruler agree",
+      "by": "code",
+      "check": "through the rubble too: the square past it, 4 by the ruler, is not in the drawn area",
+      "mutation": {
+       "file": "module/moverules.mjs",
+       "find": "(m.first ? (m.firstFree ? 0 : 1) : Infinity)",
+       "replace": "(m.first ? 0 : Infinity)"
+      },
+      "bug": true
+     },
+     {
+      "text": "a drag takes from the bar what the ruler said",
+      "by": "code",
+      "check": "dragged into the rubble: the bar takes 1, as the ruler said",
+      "mutation": {
+       "file": "module/moveplan.mjs",
+       "find": "squares = Math.max(1, squares - Math.min(1, priced.terrain)); setTerrain = \"dt0\";",
+       "replace": "setTerrain = \"dt0\";"
+      }
+     },
+     {
+      "text": "after it the three still agree",
+      "by": "code",
+      "check": "the area drawn again, its free square used, agrees with the ruler and the bar",
+      "mutation": {
+       "file": "module/moverules.mjs",
+       "find": "(m.first ? (m.firstFree ? 0 : 1) : Infinity)",
+       "replace": "(m.first ? 0 : Infinity)"
+      }
+     },
+     {
+      "text": "the next drag is refused when too few squares are left",
+      "by": "code",
+      "check": "the next drag into the rubble, 2 by the ruler with 1 left, is refused; she stays",
+      "mutation": {
+       "file": "module/moveplan.mjs",
+       "find": "if (squares > left + 1e-6) return no(`Evade has",
+       "replace": "if (squares > left + 1 + 1e-6) return no(`Evade has"
+      }
+     },
+     {
+      "text": "the same three on the live map",
+      "by": "script",
+      "how": "on a scene with a Region of Difficult Terrain 2 squares deep, she in the Cuir Bouilli evades: read the movement area's Graphics (the object on canvas.interface with twod12Tier of the floor) as filled squares, token.document.measureMovementPath (or the ruler's waypoint cost labels) to each square of a line, and the .twod12-linebar's words; compare the three as the headless test does, then token.document.move past the squares left and see the position unchanged"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "the Basic Attack line writes its name whole, the distances in their own part",
+      "by": "code",
+      "check": "the line writes the name whole, and the two weapons' distances in their own part",
+      "mutation": {
+       "file": "module/hudview.mjs",
+       "find": "`[${l.pools}]`)}</span>` : \"\"}${esc(l.dist ?? \"\")}</span>`",
+       "replace": "`[${l.pools}]`)}</span>` : \"\"}${esc(String(l.dist ?? \"\").slice(0, 12))}</span>`"
+      }
+     },
+     {
+      "text": "the Distance is the part cut, and the name is whole",
+      "by": "script",
+      "how": "in the HUD at its narrowest: the Basic Attack line's <b> has scrollWidth <= clientWidth and no ellipsis; .h3-dist has overflow hidden with text-overflow ellipsis and scrollWidth above clientWidth (or everything fits); the line's own scrollWidth is within its box"
      }
     ]
    }

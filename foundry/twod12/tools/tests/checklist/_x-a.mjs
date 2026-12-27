@@ -345,5 +345,7 @@ export async function world() {
     canvas.tokens.releaseAll(); actor.token.object.control(); H.renderHud(); await settle(260); return document.getElementById("twod12-hud"); };
   return (made = { K, open, chat: draw, hud, said, drag, sent, hear: async (d, from = "player") => { for (const f of heard) waits.push(Promise.resolve(f(d, from))); await settle(); } });
 }
+/** An Item dropped on an open sheet (or on a part of it), as a drag from the sidebar or a compendium ends: the sheet's own drop listener. */
+export async function dropOn(el, doc) { fire(el, "drop", { dataTransfer: { getData: () => JSON.stringify({ type: "Item", uuid: doc?.uuid }) } }); await settle(150); }
 /** The user's targets are exactly these. */
 export const target = (...actors) => { for (const t of [...game.user.targets]) t.setTarget(false); for (const a of actors) (a.token?.object ?? a).setTarget(true); };
