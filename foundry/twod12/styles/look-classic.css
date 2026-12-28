@@ -156,6 +156,10 @@ html.look-classic.twod12-type .twod12-actor .twod12.sheet.pcs.ps2.ps2.ps2 .ps2-p
 html.look-classic.twod12-type .twod12-actor .twod12.sheet.pcs.ps2.ps2.ps2 .ps2-pips .pip.slowed, html.look-classic :is(.twod12-hud.twod12-hud, .twod12-ctw.twod12-ctw) .hm-ap i.x, html.look-classic #twod12-carousel#twod12-carousel .tp-marks .hm-ap i.x { background: var(--art-gem-struck) 50% 50% / 100% 100% no-repeat border-box; border-color: transparent; opacity: 1; }
 html.look-classic .twod12.tt .tt-pips i.sp { background: var(--art-gem-spent) 50% 50% / 100% 100% no-repeat border-box; border-color: transparent; opacity: 1; }
 html.look-classic #twod12-carousel#twod12-carousel .tp.frozen .tp-marks .hm-ap i.on { background: var(--art-gem-frozen) 50% 50% / 100% 100% no-repeat border-box; border-color: transparent; opacity: 1; }
+/* v0.1.25 (Lucas: "os AP pips estao um pouco dificeis de ler"): as small as they are on the HUD, the strip and the Combat tab, the bronze rim is most of the
+   picture: a lit gem is lighter and an empty socket darker, rim and all */
+html.look-classic :is(.twod12-hud, .twod12-ctw, #twod12-carousel) .hm-ap i.on { filter: brightness(1.35) saturate(1.2); }
+html.look-classic :is(.twod12-hud, .twod12-ctw, #twod12-carousel) .hm-ap i:not(.on, .x) { filter: brightness(.6); }
 html.look-classic :is(.twod12-hud.twod12-hud, .twod12-ctw.twod12-ctw) .hm-esc i.on { background-image: linear-gradient(135deg, rgba(255,255,255,.45) 0 35%, transparent 35% 60%, rgba(0,0,0,.3) 60%); }
 
 /* ---------------------------------------------------------------- 14. The combat strip (chrome.css 1) */
@@ -814,6 +818,9 @@ html.look-classic .twod12-hud .h3-glance { border-color: var(--cl-brz); border-r
 html.look-classic .twod12-hud .h3-glance .gl-p::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 50%; box-shadow: var(--clr-enamel); }
 html.look-classic .twod12-hud .h3-glance .gl-p.act img { border-color: var(--cl-brz-hi); box-shadow: 0 0 8px rgba(232,181,58,.55); }
 html.look-classic .twod12-hud .h3-glance .gl-rm { border-left-color: var(--cl-brz-hi); }
+/* v0.1.25: the AP number has a dark edge of its own: the gem under it has a pale facet and a glint */
+html.look-classic .twod12-hud .h3-glance .gl-ap { color: var(--cl-ink); -webkit-text-stroke-color: var(--cl-edge); }
+html.look-classic .twod12-hud .h3-glance .gl-ap.none { color: var(--cl-name-2); }
 html.look-classic .twod12-hud .h3-glance .gl-rx { background: var(--cl-lit), var(--cl-rx); border-radius: 1px; color: var(--cl-btn-ink); }
 html.look-classic .twod12-hud .h3-glance .gl-next { background: var(--cl-lit), var(--cl-btn); border-color: transparent; border-radius: 1px; color: var(--cl-btn-ink); box-shadow: var(--cl-raised); }
 

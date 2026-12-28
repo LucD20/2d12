@@ -261,6 +261,7 @@ function placeHost(host) {
     host.classList.remove("moved");
     host.style.left = "";
     host.style.top = "";
+    host.style.maxHeight = "";
     try {
       const W = window.innerWidth, H = window.innerHeight;
       const sbParts = [document.getElementById("sidebar"), document.getElementById("sidebar-tabs"), document.getElementById("sidebar-content")].filter(Boolean);
@@ -281,10 +282,14 @@ function placeHost(host) {
   const r = host.getBoundingClientRect();
   const c = clampStackPos({ left: p.left, top: p.top, w: r.width || 340, h: r.height || 120, W: window.innerWidth, H: window.innerHeight });
   host.classList.add("moved");
-  host.style.right = "";
-  host.style.bottom = "";
+  freeCorner(host, c.top);
   host.style.left = `${c.left}px`;
   host.style.top = `${c.top}px`;
+}
+/** v0.1.25: a dragged window stands from its top: with the style sheet's bottom left on, its box reached down over the map and the HUD, unseen, and took their clicks. */
+function freeCorner(host, top) {
+  host.style.right = host.style.bottom = "auto";
+  host.style.maxHeight = `${Math.max(120, window.innerHeight - top - 8)}px`;
 }
 function bindDrag(host) {
   const head = host.querySelector(".st-head");
@@ -299,6 +304,7 @@ function bindDrag(host) {
       if (!moved && Math.hypot(e.clientX - ev.clientX, e.clientY - ev.clientY) < 3) return;
       moved = true;
       host.classList.add("moved");
+      freeCorner(host, c.top);
       host.style.left = `${c.left}px`;
       host.style.top = `${c.top}px`;
     };
@@ -461,6 +467,8 @@ export function registerStackPanel(h) {
     }
     renderStackPanel();
   });
+  // v0.1.25: the sidebar folds or opens while Reactions wait: the HUD and its glance move, and the window goes with them (as the Turn dock does)
+  for (const h of ["collapseSidebar", "changeSidebarTab"]) Hooks.on(h, () => { for (const ms of [450, 1200]) setTimeout(() => { const host = document.getElementById(PANEL_ID); if (host && !host.hidden && !savedPos()) placeHost(host); }, ms)?.unref?.(); });
   Hooks.on("deleteChatMessage", m => {
     const st = m?.getFlag?.("twod12", "rx");
     if (st?.id) dropStackMoment(st.id);

@@ -14,12 +14,19 @@ const sidebar = async (t, tab) => { await strays(t); if (tab) ui.sidebar.changeT
 const hudBtn = (t, sel, what = sel) => t.until(() => t.$(`#twod12-hud ${sel}`), { what: `the HUD's ${what}`, timeout: 3000 });
 /** The right pane of the HUD on this tab ("init" Order, "tgt" Target, "sit" Situational), by a click on it. */
 const pane = async (t, k) => { await t.click(await hudBtn(t, `.h3-rt[data-rtab="${k}"]`, `tab ${k}`)); await t.until(() => t.$("#twod12-hud .h3-side")?.dataset.rtab === k, { what: `the pane ${k}` }); };
-/** Escape as Foundry's own keyboard manager takes it (KeyboardManager.emulateKeypress, V14's API); where there is none, the page's own event. */
-const escape = async t => {
-  document.activeElement?.blur?.(); const K = [game.keyboard?.constructor, foundry.helpers?.interaction?.KeyboardManager].find(k => typeof k?.emulateKeypress === "function");
-  if (!K) return t.key("Escape", { el: document.body });
-  K.emulateKeypress(false, "Escape", { force: true }); K.emulateKeypress(true, "Escape", { force: true }); await t.frames(1);
-};
+/** Escape as a key pressed on the page: the system's own listeners hear it first, then Foundry's. KeyboardManager.emulateKeypress makes no event of the page, so it never reached them (first live run, #5). */
+const escape = async t => { document.activeElement?.blur?.(); await t.key("Escape", { el: document.body }); };
+/** The texts whose own letters pass a box that clips them. t.cutText counts what is laid over an element too: Classic's gem, larger than its number, read as a cut "4". The bench measures no letters: t.cutText there. */
+function cutLetters(t, root) {
+  if (typeof document.createRange?.().getClientRects !== "function") return t.cutText(root); const out = [];
+  for (const e of [root, ...t.$$("*", root)]) for (const n of e.childNodes) {
+    if (n.nodeType !== 3 || !n.data.trim()) continue; const r = document.createRange(); r.selectNodeContents(n); const w = [...r.getClientRects()].filter(b => b.width > 0); if (!w.length) continue; const l = Math.min(...w.map(b => b.left)), m = Math.max(...w.map(b => b.right));
+    for (let p = e; p; p = p === root ? null : p.parentElement) if (t.css(p, "overflowX") !== "visible") { const b = t.box(p); if (l < b.left - 1 || m > b.right + 1) { out.push(t.text(e)); break; } }
+  }
+  return out;
+}
+/** What covers an element, short enough for the report. */
+const coverOf = (t, e) => { const c = t.covered(e); return c?.localName ? `${c.localName}${c.id ? `#${c.id}` : ""}${typeof c.className === "string" && c.className ? `.${c.className.trim().replace(/\s+/g, ".")}` : ""}` : c; };
 const plain = s => String(s ?? "").replace(/ \(level 1\)/g, "");
 const order = t => t.fight.turns.map(c => plain(c.name));
 /** Every turn that begins from now to the part's end, "<round> <name>" (combat.mjs startTurn writes the flag apTurn). */
@@ -284,7 +291,7 @@ export default {
 
   "n990-order-glance": {
     async setup(t) {
-      await sidebar(t, null); await t.setting("turnOrder", "tab");
+      await sidebar(t, null); await t.setting("turnOrder", "tab"); await t.setting("stackPos", {});   // the Reactions window in its own place, not where Lucas once dragged it
       for (const [n, c, r, name] of [[AVE, 7, 9, "Aveline"], [DUR, 9, 9, "Durgan"], [SYL, 6, 11, "Sylwen"], [ORC, 10, 9, "Orc"], [OGRE, 14, 10, "Ogre"]]) await t.spawn(n, { col: c, row: r, name });
       await t.combat(null, { order: ["Aveline", "Orc", "Durgan", "Ogre", "Sylwen"] }); await dismiss(t); await t.select("Aveline"); await t.sleep(300);
     },
@@ -312,7 +319,7 @@ export default {
       } },
       { claim: "n990-order-glance#1", text: "in Classic it can be read: contrast, no name cut, the acting creature first and marked, the pictures apart", async run(t) {
         await t.turnOf("Aveline"); await dismiss(t); await t.select("Aveline"); await t.look("classic"); await t.sleep(300); const G = await hudBtn(t, ".h3-glance", "glance at the order");
-        t.readable("the acting creature's name", t.$(".gl-name", G)); t.readable("the Round", t.$(".gl-round b", G)); t.readable("the next Round's number", t.$(".gl-rm b", G)); t.readable("the word Next", t.$(".gl-next", G)); t.equal("no text is cut", t.cutText(G), []);
+        t.readable("the acting creature's name", t.$(".gl-name", G)); t.readable("the Round", t.$(".gl-round b", G)); t.readable("the next Round's number", t.$(".gl-rm b", G)); t.readable("the word Next", t.$(".gl-next", G)); t.equal("no text is cut", cutLetters(t, G), []);
         const ps = t.$$(".gl-r2 > .gl-p, .gl-r2 > .gl-rm", G).map(e => t.box(e)); t.check("the pictures and the mark stand in a row, apart", ps.length === 5 && ps.every((p, i) => !i || p.left >= ps[i - 1].right - 1), ps.map(round));
         const act = t.box(t.$(".gl-r1 .gl-p", G)); t.check("the acting creature's stands above them", act.bottom <= ps[0].top + 2 && act.left <= ps[0].left + 40, { act: round(act), first: round(ps[0]) });
       } },
@@ -454,7 +461,7 @@ export default {
 
   "n998-next-compact": {
     async setup(t) {
-      await sidebar(t, "combat"); await t.setting("turnOrder", "tab");
+      await sidebar(t, "combat"); await t.setting("turnOrder", "tab"); await t.setting("stackPos", {});
       for (const [n, c, r, name] of [[AVE, 9, 10], [DUR, 9, 9], [SYL, 10, 10], [ORC, 10, 9], [OGRE, 15, 11], [GOB, 17, 7, "Goblin 1"], [GOB, 18, 7, "Goblin 2"]]) await t.spawn(n, { col: c, row: r, ...(name ? { name } : {}) });
       await t.combat(null, { order: [AVE, ORC, DUR, OGRE, SYL, "Goblin 1", "Goblin 2"] }); await dismiss(t); await t.select(AVE); await t.sleep(300);
     },
@@ -469,8 +476,8 @@ export default {
         }
         const only = q => t.$$(q).map(b => b.dataset.tc); t.equal("its row in the Order tab has Swap only", only("#twod12-hud .h3-p-init .it-row.act button"), ["swap"]); t.equal("and in the Combat tab", only("#combat .it-big button"), ["swap"]);
       } },
-      { claim: "n998-next-compact#2", text: "the order's edge meets the HUD's edge, with 7 creatures in the fight, in both looks", async run(t) {
-        await t.select(AVE); for (const look of LOOKS) { await t.look(look); await t.sleep(200); const g = t.box("#twod12-hud .h3-glance"), h = t.box("#twod12-hud .hud-main"); t.check(`${look}: both are on the screen`, g.width > 100 && h.width > 300, [round(g), round(h)]); t.near(`${look}: the right edges`, g.right, h.right); }
+      { claim: "n998-next-compact#2", text: "the order's right edge meets what stands at the right pane's edge, with 7 creatures in the fight, in both looks: the macro bar when it is in the HUD (it ends the HUD there), else the HUD's own edge", async run(t) {
+        await t.select(AVE); for (const look of LOOKS) { await t.look(look); await t.sleep(200); const g = t.box("#twod12-hud .h3-glance"), h = t.box("#twod12-hud .hud-main"); t.check(`${look}: both are on the screen`, g.width > 100 && h.width > 300, [round(g), round(h)]); const bar = t.$("#twod12-hud.with-hot .h3-hot"), m = bar && t.visible(bar) ? t.box(bar) : null; if (m) t.near(`${look}: the macro bar ends the HUD`, m.right, h.right, 2); t.near(`${look}: the order's right edge and ${m ? "the macro bar's left" : "the HUD's right"}`, g.right, m ? m.left : h.right); }
       } },
       { claim: "n998-next-compact#2", text: "the AP numbers have the blue of a lit AP pip, and a 0 the empty pip's color, in both looks", async run(t) {
         await t.turnOf(AVE); await dismiss(t); await t.setAP(ORC, 0); await t.setAP(DUR, 2); await t.setAP(AVE, 3); await t.select(AVE); await t.sleep(500); const of = n => t.need(t.$(`#twod12-hud .gl-p[data-id="${t.who(n).combatant.id}"] .gl-ap`), `${n}'s number`);
@@ -509,7 +516,7 @@ export default {
         const st = t.need(t.$("#twod12-stack .st-moment")?.closest("#twod12-stack"), "the Reactions window, still open"), ttl = t.need(t.$(".st-ttl", st), "its title"), a = t.box(st), b = t.box(ttl), to = { x: b.x - 200, y: b.y - 150 }; t.need(a.left > 210 && a.top > 160, `room to drag it (it is at ${Math.round(a.left)}, ${Math.round(a.top)})`);
         const ev = (el, type, x, y) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, pointerId: 1, button: type === "pointermove" ? -1 : 0, buttons: type === "pointerup" ? 0 : 1, clientX: x, clientY: y }));
         ev(ttl, "pointerdown", b.x, b.y); for (let i = 1; i <= 3; i++) { ev(document.body, "pointermove", b.x - (200 * i) / 3, b.y - 50 * i); await t.frames(1); } const mid = t.box(st); ev(document.body, "pointerup", to.x, to.y); await t.sleep(300); ev(document.body, "pointermove", 5, 5); await t.frames(2); const end = t.box(st);
-        t.check("it went 200 left and 150 up", Math.abs(mid.left - a.left + 200) <= 3 && Math.abs(mid.top - a.top + 150) <= 3, { from: round(a), to: round(mid) }); t.check("and stays there", Math.abs(end.left - mid.left) <= 2 && Math.abs(end.top - mid.top) <= 2, round(end)); t.check("on the screen", t.inView(st), round(end));
+        t.check("it went 200 left and 150 up", Math.abs(mid.left - a.left + 200) <= 3 && Math.abs(mid.top - a.top + 150) <= 3, { from: round(a), to: round(mid) }); t.check("and stays there", Math.abs(end.left - mid.left) <= 2 && Math.abs(end.top - mid.top) <= 2, round(end)); t.check("on the screen", t.inView(st), round(end)); t.check("as tall as before: its box ends with its lines", a.height > 30 && Math.abs(end.height - a.height) <= 2, { before: a.height, after: end.height });
         const id = t.$(".st-moment", st).dataset.stId, lost = () => [DUR, SYL].map(n => t.who(n).actor.system.totalDamage), was = lost(); await t.click(t.need(t.$$(".st-head button", st).find(x => t.text(x) === "Cancel"), "Cancel in its title bar"));
         await soon(t, "Cancel works: that block is gone", () => !t.$(`#twod12-stack .st-moment[data-st-id="${id}"]:not(.ended)`), () => t.text("#twod12-stack"), 5000); await soon(t, "and the hit lands on both", () => lost().every((n, i) => n === was[i] + 12), lost, 5000);
       } },
@@ -555,12 +562,12 @@ export default {
         await dismiss(t); await t.turnOf("Ogre"); await dismiss(t); await t.select("Ogre"); await t.target("Ragde", "Tirza"); await t.use("Ogre", "Great Sweep"); const w = await t.window("rolldlg"); t.equal("the roll window's targets", ["Ragde", "Tirza"].map(n => [...new Set(picSizes(t, n, w.element))]), [[1.95], [1.5]]); await t.closeWindow(w); await sidebar(t, null);
       } },
       { claim: "n956-token-size#3", text: "with the pictures at that size every name, AP and Initiative number is whole, in front and readable, in the strip and in the Order tab, in both looks", async run(t) {
-        await t.who("Ragde").doc.update({ "ring.subject.scale": 1.3 });
+        await t.who("Ragde").doc.update({ "ring.subject.scale": 1.3 }); const n = t.$$("#notifications > *").filter(e => t.visible(e)); if (n.length) { t.note(`Foundry's own notices were up, over the strip's place: ${n.map(t.text).join(" / ").slice(0, 90)}`); ui.notifications?.clear?.(); await t.sleep(400); }
         for (const look of LOOKS) {
           await t.look(look); await t.setting("turnOrder", "strip"); await t.select("Ragde"); await t.until(() => t.$("#twod12-carousel .tp"), { what: "the strip" }); await t.sleep(300);
-          for (const p of t.$$("#twod12-carousel .tp")) { const nm = t.need(t.$(".tp-name", p), "a name in the strip"), who = `${look}, the strip, ${t.text(nm)}`; for (const [w, e] of [["the name", nm], ["the Initiative", t.$(".tp-seal", p)], ["the AP", t.$(".hm-ap", p)]]) { t.need(e, `${w} of ${who}`); t.check(`${who}: ${w} is in its plate, whole, in front`, t.inside(e, p, 6) && !t.cutText(e).length && !t.covered(e), () => ({ box: round(t.box(e)), plate: round(t.box(p)), cut: t.cutText(e), over: t.covered(e) })); if (w !== "the AP") t.readable(`${who}: ${w}`, e); } }
+          for (const p of t.$$("#twod12-carousel .tp")) { const nm = t.need(t.$(".tp-name", p), "a name in the strip"), who = `${look}, the strip, ${t.text(nm)}`; for (const [w, e] of [["the name", nm], ["the Initiative", t.$(".tp-seal", p)], ["the AP", t.$(".hm-ap", p)]]) { t.need(e, `${w} of ${who}`); t.check(`${who}: ${w} is in its plate, whole, in front`, t.inside(e, p, 6) && !t.cutText(e).length && !t.covered(e), () => ({ over: coverOf(t, e), cut: t.cutText(e), inside: t.inside(e, p, 6), box: round(t.box(e)), plate: round(t.box(p)) })); if (w !== "the AP") t.readable(`${who}: ${w}`, e); } }
           await t.setting("turnOrder", "tab"); await pane(t, "init"); await t.sleep(300);
-          for (const p of t.$$("#twod12-hud .h3-p-init .it-row")) { p.scrollIntoView({ block: "nearest" }); await t.frames(1); const nm = t.$(".it-name", p), who = `${look}, the Order tab, ${t.text(nm)}`; for (const [w, e] of [["the name", nm], ["the Initiative", t.$(".tp-seal", p)]]) { t.need(e, `${w} of ${who}`); t.check(`${who}: ${w} is whole, in front`, !t.cutText(e).length && !t.covered(e), () => ({ cut: t.cutText(e), over: t.covered(e) })); t.readable(`${who}: ${w}`, e); } }
+          for (const p of t.$$("#twod12-hud .h3-p-init .it-row")) { p.scrollIntoView({ block: "nearest" }); await t.frames(1); const nm = t.$(".it-name", p), who = `${look}, the Order tab, ${t.text(nm)}`; for (const [w, e] of [["the name", nm], ["the Initiative", t.$(".tp-seal", p)]]) { t.need(e, `${w} of ${who}`); t.check(`${who}: ${w} is whole, in front`, !t.cutText(e).length && !t.covered(e), () => ({ over: coverOf(t, e), cut: t.cutText(e) })); t.readable(`${who}: ${w}`, e); } }
         }
       } },
       { claim: "n956-token-size#4", text: "Tirza's Lay a Hex on herself, then Crooked Step on the ogre, its Save failed: the ogre's token wears a seal, her picture loaded and filling its ring", timeout: 45000, async run(t) {
@@ -607,8 +614,10 @@ export default {
         }
       } },
       { claim: "n941-order-tabs#5", text: "no token selected: a card for each PC, the Order pane at their right, all on the HUD", async run(t) {
+        // the party cards are the players' characters, and an empty world has no player: here the two count as owned (in this window only, nothing is written)
+        for (const h of ["Aveline", "Durgan"].map(n => t.who(n).world)) if (!h.hasPlayerOwner) { Object.defineProperty(h, "hasPlayerOwner", { value: true, configurable: true }); t.onCleanup(() => { delete h.hasPlayerOwner; }); }
         await dismiss(t); await t.untarget(); await t.release(); await t.sleep(500); const strip = await hudBtn(t, ".hb-strip", "party cards"), kids = [...strip.children], side = t.need(t.$(".h3-side", strip) ?? kids.find(e => t.$(".h3-p-init", e)), "the Order pane beside them"), cards = kids.filter(e => /Aveline|Durgan/.test(t.text(e)) && e !== side && !e.contains(side));
-        t.equal("a card for each of the two PCs", cards.map(e => (/Aveline/.test(t.text(e)) ? "Aveline" : "Durgan")), ["Aveline", "Durgan"]); t.equal("the Order pane has the four", t.$$(".it-row", side).length, 4);
+        t.equal("a card for each of the two PCs", cards.map(e => (/Aveline/.test(t.text(e)) ? "Aveline" : "Durgan")), ["Aveline", "Durgan"]); t.need(cards.length, "a card to measure"); t.equal("the Order pane has the four", t.$$(".it-row", side).length, 4);
         const last = t.box(cards.at(-1)), p = t.box(side); t.check("the pane is at their right", p.left >= last.right - 1 && Math.abs(p.top - last.top) < 40 && p.width > 100, { card: round(last), pane: round(p) }); t.check("all of it on the screen", t.inView(side) && t.inView(cards[0]), round(p));
       } },
       { claim: "n941-order-tabs#6", text: "Show the Action HUD off: the HUD goes and the strip shows at the top, in the middle", async run(t) {
@@ -642,8 +651,8 @@ export default {
         await t.use("Durgan", "Demoralize"); const ask = await t.window("pickwin", { soft: true, timeout: 1500 }); if (ask) { await t.click(t.need(t.$(".pa-opt, [data-k]", ask.element), "a way to Demoralize")); const yes = t.$(".application.pickwin [data-confirm]"); if (yes) await t.click(yes); }
         const msg = await t.roll({ tier: 3 }); t.check("it is used on that orc", msg?.getFlag("twod12", "cc")?.rows?.some(r => /Orc A/.test(r.name)), msg?.getFlag("twod12", "cc")?.rows ?? "no card"); await t.sleep(500); await dismiss(t); await t.select("Durgan");
         await t.untarget(); t.check("not targeted: no sign", !sign()); A.token.setTarget(true, { releaseOthers: true }); await t.sleep(300); const g = t.need(await t.until(sign, { soft: true }), "the sign on the orc's token (twod12-demoralized)").obj;
-        const all = t.drawn(g, { deep: 2 }), pic = all.find(d => /terror\.svg/.test(d.src || d.obj.src || "")), sh = shapes(t, g), disc = sh.find(x => x.kind === "circle" && x.fill > 0.5), bar = sh.find(x => x.kind === "line" && x.width >= 1.5), on = placeOf(g.parent), half = (A.doc.width * 100) / 2, top = { x: A.center.x, y: A.doc.y };
-        t.check("round: a disc, with a picture of Demoralize in it", disc && pic && pic.obj.width < 2 * disc.r, { disc, picture: pic?.obj.width }); await soon(t, "its picture is loaded", () => loaded(t.drawn(g, { deep: 2 }).find(d => /terror\.svg/.test(d.src || d.obj.src || ""))));
+        const terror = () => t.drawn(g, { deep: 2 }).find(d => /terror\.svg/.test([d.src, d.obj.src, d.obj.texture?.baseTexture?.resource?.svg, ...(d.obj.texture?.textureCacheIds ?? [])].join(" "))), pic = terror(), sh = shapes(t, g), disc = sh.find(x => x.kind === "circle" && x.fill > 0.5), bar = sh.find(x => x.kind === "line" && x.width >= 1.5), on = placeOf(g.parent), half = (A.doc.width * 100) / 2, top = { x: A.center.x, y: A.doc.y };
+        t.check("round: a disc, with a picture of Demoralize in it", disc && pic && pic.obj.width < 2 * disc.r, { picture: pic?.obj.width ?? t.drawn(g, { deep: 2 }).map(d => `${d.kind} ${d.obj.texture?.textureCacheIds ?? ""}`), r: disc?.r }); await soon(t, "its picture is loaded", () => loaded(terror()));
         t.check("small: under half a square", disc && disc.r * 2 < 50 && disc.r > 8, disc?.r); t.check("struck through: a bar across its middle", bar && (bar.pts[0] - disc.x) * (bar.pts.at(-2) - disc.x) < 0 && Math.abs((bar.pts[1] + bar.pts.at(-1)) / 2 - disc.y) < 2, bar?.pts);
         t.check("at the top of the token, in its middle", disc && Math.abs(disc.x - on.x - half) < 3 && Math.abs(disc.y - on.y) < 20, { sign: [disc?.x, disc?.y], token: on });
         await t.reveal(top); const q = t.toScreen(top); t.check("it can be seen: visible, on the screen", g.visible !== false && !(g.worldAlpha < 0.99) && q.x > 0 && q.y > 0 && q.x < innerWidth && q.y < innerHeight, q);
@@ -751,7 +760,9 @@ export default {
         for (const [w, host] of [["the window", c], ["the tab", t.$("#combat .twod12-ctw").parentElement]]) { const own = t.$(".twod12-ctw", host); t.equal(`${w}: nothing of Foundry's shows`, [...host.children].filter(e => e !== own && t.visible(e)).map(e => e.className), []); const a = t.box(own), b = t.box(host); t.check(`${w}: the list fills it`, b.height > 100 && Math.abs(a.left - b.left) <= 2 && Math.abs(a.right - b.right) <= 2 && Math.abs(a.top - b.top) <= 2 && a.bottom >= b.bottom - 2, { list: round(a), window: round(b) }); }
       } },
       { claim: "n963-combat-window#3", after: "n963-combat-window#2", text: "dragged by its corner it grows, and the list fills it", async run(t) {
-        const app = await popOut(t), el = app.element, c = t.$(".window-content", el), h = t.need(t.$(".window-resize-handle", el), "the window's corner to drag"), was = t.box(el), body = t.box(t.$(".ct-body", el)); t.need(was.width > 100, "the window's size"); app.setPosition({ left: 500, top: 70, width: 420, height: 400 }); await t.sleep(300); const a = t.box(el), k = t.box(h), body0 = t.box(t.$(".ct-body", el));
+        const app = await popOut(t), el = app.element, c = t.$(".window-content", el), h = app.window?.resize ?? t.$(".window-resize-handle", el), was = t.box(el), body = t.box(t.$(".ct-body", el));
+        if (!h) t.check("the window has a corner to drag", false, { window: app.options?.window?.resizable, tab: ui.combat.options?.window?.resizable, class: ui.combat.constructor.DEFAULT_OPTIONS?.window?.resizable, same: ui.combat.constructor === CONFIG.ui.combat, parts: [...el.children].map(e => e.className || e.localName) }); if (!h) return;   // resizable, as the window, the tab and its class have it: which of them Foundry reads
+        t.need(was.width > 100, "the window's size"); app.setPosition({ left: 500, top: 70, width: 420, height: 400 }); await t.sleep(300); const a = t.box(el), k = t.box(h), body0 = t.box(t.$(".ct-body", el));
         const ev = (x, type, dx, dy) => x.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, pointerId: 1, pointerType: "mouse", isPrimary: true, button: type === "pointermove" ? -1 : 0, buttons: type === "pointerup" ? 0 : 1, clientX: k.x + dx, clientY: k.y + dy, screenX: k.x + dx, screenY: k.y + dy }));
         ev(h, "pointerdown", 0, 0); for (let i = 1; i <= 4; i++) { ev(h, "pointermove", 45 * i, 60 * i); await t.sleep(40); } ev(h, "pointerup", 180, 240); await t.sleep(300); if (t.box(el).width < a.width + 50) { t.note("Foundry took no drag of the corner from the pointer events: resized by setPosition"); app.setPosition({ width: 600, height: 640 }); await t.sleep(300); }
         const b = t.box(el), l = t.box(t.$(".twod12-ctw", el)), i = t.box(c); t.check("it is larger both ways", b.width >= a.width + 150 && b.height >= a.height + 150, { before: round(a), after: round(b), first: round(was), body: round(body) }); t.check("the list fills it", Math.abs(l.width - i.width) <= 3 && l.bottom >= i.bottom - 3 && l.top <= i.top + 3, { list: round(l), window: round(i) }); t.check("its rows' part grew with it", t.box(t.$(".ct-body", el)).height >= body0.height + 100, [body0.height, t.box(t.$(".ct-body", el)).height]);

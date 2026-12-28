@@ -209,6 +209,8 @@ class BaseInitWindow extends (ApplicationV2 ?? class {}) {
   /** The map's token under the mouse marks its row here. */
   _fromMap(id) { if (this.element?.hidden) return; this._hot = id ? [id] : []; this._mark(); if (id) this.element?.querySelector("[data-unit].hot")?.scrollIntoView({ block: "nearest" }); }
   _mark() { const ids = this._hot ?? []; for (const el of this.element?.querySelectorAll("[data-unit], .ix-no, .ix-m") ?? []) el.classList.toggle("hot", ids.some(id => el.dataset.ids?.split(",").includes(id))); }
+  /** v0.1.25: Foundry calls _onClose only once the window has faded out: the marks on the map, and Build Squad's bar, go as the closing begins. */
+  async _preClose(options) { this.building?.close(); this.building = null; this.map?.close(); this.map = null; return super._preClose?.(options); }
   async _onClose(options) { clearTimeout(this._t); for (const [h, id] of this._hooks) Hooks.off(h, id); this._hooks = []; this.map?.close(); this.map = null; return super._onClose?.(options); }
   _click() {}
   _change() {}

@@ -10,7 +10,15 @@ const K_MIN = 0.4, K_MAX = 4;
 export const RING_PIC = 1.5;
 /** Pure: how far past the frame's edge a big picture shows before it has faded out (1 = the frame's radius). Also --tk-out in primitives.css. */
 export const PIC_OUT = 1.28;
-const docOf = t => (t?.document?.texture ? t.document : t);
+/** v0.1.25: while a token's change is animated Foundry writes each step into its document, and nothing redraws a list at the end: what it goes to is read instead. */
+function settled(d) {
+  const on = d?.object?.animationContexts;
+  if (!on?.size) return d;
+  const to = [...on.values()].reverse().map(c => c?.to ?? d._source), last = f => { for (const x of [...to, d]) { const v = f(x ?? {}); if (v !== undefined) return v; } };
+  return { ring: { enabled: d.ring?.enabled, subject: { texture: last(x => x.ring?.subject?.texture), scale: last(x => x.ring?.subject?.scale) } },
+    texture: { src: last(x => x.texture?.src), scaleX: last(x => x.texture?.scaleX), scaleY: last(x => x.texture?.scaleY) } };
+}
+const docOf = t => settled(t?.document?.texture ? t.document : t);
 const num = v => { const n = Math.abs(Number(v)); return n > 0 ? n : 1; };
 
 /** Pure: a token's picture against its frame. With a Dynamic Token Ring the ring is the frame: RING_PIC times the subject's own scale, which Foundry

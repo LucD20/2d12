@@ -8,6 +8,12 @@
 - `n963-combat-window#1 look`: Classic, before the fight: the Initiative window with its creature lit on the map, the Combat window, the Combat tab. It answers n963 (steps 1 and 2) and n1029.
 - `n956-token-size#1 look`: the figures in the HUD beside their tokens.
 
+## After the first run in a real Foundry (2026-12-28, 14.368, system 0.1.24)
+
+- Recipes that were wrong: Escape is an event of the page now (`emulateKeypress` makes none); "no text cut" over the HUD measures the letters (`cutLetters`), not the gem behind them; the order's edge is held against the macro bar when it is in the HUD; the party cards need characters with a player, so an empty world counts the two as owned; an SVG on the map is known by `resource.svg`.
+- `stackPos` (where the Reactions window was dragged) is no setting of the settings window, so the runner's base keeps Lucas's own: n990 and n998 set it to `{}` themselves, and `n998#5` checks the window's height after a drag.
+- Still open, and what the next run says: `n956#3.2` names what lies over the AP numbers of the strip (`over`), and clears Foundry's own notices first; `n963#3`, when the popped-out Combat window has no corner, says whether that window, the tab and its class are `resizable`.
+
 ## Red on the bench
 
 Two benches were used. The plain one (`node smoke.mjs --only recipes-b.mjs`) has no Combat tab. The other is the same with what is listed under "Runner" added; there 53 parts pass, 18 FAIL and 1 is BROKE, each for want of a layout or a style sheet:

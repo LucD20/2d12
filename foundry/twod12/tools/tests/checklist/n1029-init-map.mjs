@@ -91,8 +91,10 @@ check("the two are one row in the window, in the order clicked", !!row(gob[2]) &
 }
 // ---- 6: Roll
 B.over(line(gob[0])); await wait(); const had = drawn().length;
+const app = foundry.applications.instances.get("twod12-initiative"), after = app._onClose; let late = null; app._onClose = function (o) { late = drawn().length; return after.call(this, o); };   // Foundry calls it once the window has faded out, up to a second later
 await B.press($('[data-act="roll"]', win())); await B.until(() => !win(), 1500);
 check("Roll: every creature has its Initiative and the window closes", !win() && [...c.combatants].every(x => Number.isFinite(x.initiative)), [...c.combatants].map(x => x.initiative));
 check("the map has no marks left", had > 0 && !drawn().length && !words().length && !$(".twod12-initedge"), { had, left: drawn().length });
+check("they are gone as the closing begins, not after the window has faded out", late === 0, late);
 needsEyes("The marks on the real map and its slide, the bar's place at the bottom, both looks.");
 done();

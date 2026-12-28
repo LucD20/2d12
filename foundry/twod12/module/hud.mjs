@@ -1096,7 +1096,7 @@ async function onClick(ev) {
   if (kind === "orderpick") return CAR?.orderClick("row", b.dataset.id, { swapok: b.classList.contains("swapok"), shiftKey: ev.shiftKey, dbl: ev.detail >= 2 });
   if (kind === "ordertc") return CAR?.orderClick("tc", b.dataset.tc);
   if (kind === "nexttarget") { st.targetIdx = (st.targetIdx || 0) + 1; return renderHudNow(); }
-  if (kind === "cleartarget") { st.targetIdx = 0; try { game.user?.updateTokenTargets?.([]); } catch (e) { /* no targets */ } return renderHudNow(); }
+  if (kind === "cleartarget") { st.targetIdx = 0; try { canvas.tokens?.setTargets?.([]); } catch (e) { /* no canvas */ } return renderHudNow(); }   // v0.1.25: Foundry 14 has no User#updateTokenTargets
   if (kind === "tab") { st.tab = b.dataset.tab; st.tabChosen = true; return renderHudNow(); }
   if (kind === "rx") {
     const msg = game.messages.get(b.dataset.msg); if (!msg) return;
