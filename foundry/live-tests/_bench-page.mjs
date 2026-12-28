@@ -25,6 +25,8 @@ const rects = new WeakMap();
 let active = null;
 
 export class Ev { constructor(type, o = {}) { this.type = type; this.bubbles = true; this.detail = 1; this.button = 0; Object.assign(this, o); this.defaultPrevented = false; } preventDefault() { this.defaultPrevented = true; } stopPropagation() { this.stopped = true; } stopImmediatePropagation() { this.stopped = this.halted = true; } composedPath() { return []; } }
+/** The browser's own channel between two tabs of one address; Node's builds its messages from the global MessageEvent, which is this page's Ev. */
+class Channel { static all = new Set(); constructor(name) { this.name = String(name); this.onmessage = null; Channel.all.add(this); } postMessage(data) { for (const c of Channel.all) if (c !== this && c.name === this.name) setTimeout(() => { if (Channel.all.has(c)) c.onmessage?.(new Ev("message", { data: structuredClone(data) })); }, 0); } close() { Channel.all.delete(this); } }
 class Target {
   constructor() { this.lis = []; }
   addEventListener(n, f, o) { if (!this.lis.some(l => l.n === n && l.f === f && l.cap === !!(o?.capture ?? o === true))) this.lis.push({ n, f, cap: !!(o?.capture ?? o === true), once: !!o?.once }); }
@@ -38,6 +40,8 @@ class Target {
     return !ev.defaultPrevented;
   }
 }
+/** The classes a class attribute says, read once for each different one. */
+const classBook = new Map(), classesOf = s => { let c = classBook.get(s); if (!c) { const all = Object.freeze(s.split(/\s+/).filter(Boolean)); classBook.set(s, c = { all, set: new Set(all) }); } return c; };
 class TextNode { constructor(t) { this.data = t; this.nodeType = 3; this.parentNode = null; } get textContent() { return this.data; } get outerHTML() { return encode(this.data); } remove() { this.parentNode?.removeChild(this); } }
 export class El extends Target {
   constructor(tag = "div") { super(); this.localName = String(tag).toLowerCase(); this.nodeType = 1; this.attrs = new Map(); this.childNodes = []; this.parentNode = null; this.scrollTop = 0; this.scrollLeft = 0; this.styleMap = new Map();
@@ -46,8 +50,8 @@ export class El extends Target {
       set: (t, k, v) => { if (k === "cssText") { el.styleMap.clear(); readStyle(el, v); } else if (v === "" || v == null) el.styleMap.delete(kebab(k)); else el.styleMap.set(kebab(k), String(v)); return true; } });
     this.dataset = new Proxy({}, { get: (t, k) => (typeof k === "string" ? el.attrs.get(`data-${kebab(k)}`) : undefined), set: (t, k, v) => { el.attrs.set(`data-${kebab(k)}`, String(v)); return true; }, has: (t, k) => el.attrs.has(`data-${kebab(String(k))}`), deleteProperty: (t, k) => { el.attrs.delete(`data-${kebab(k)}`); return true; },
       ownKeys: () => [...el.attrs.keys()].filter(k => k.startsWith("data-")).map(k => camel(k.slice(5))), getOwnPropertyDescriptor: (t, k) => ({ enumerable: true, configurable: true, value: el.attrs.get(`data-${kebab(k)}`) }) });
-    const cls = () => (el.attrs.get("class") ?? "").split(/\s+/).filter(Boolean), put = l => el.attrs.set("class", l.join(" "));
-    this.classList = { add: (...c) => put([...new Set([...cls(), ...c])]), remove: (...c) => put(cls().filter(x => !c.includes(x))), contains: c => cls().includes(c), toggle: (c, on) => { const now = on ?? !cls().includes(c); put(now ? [...new Set([...cls(), c])] : cls().filter(x => x !== c)); return !!now; }, replace: (a, b) => put(cls().map(x => (x === a ? b : x))), [Symbol.iterator]: () => cls()[Symbol.iterator](), get length() { return cls().length; } };
+    const cls = () => classesOf(el.attrs.get("class") ?? "").all, put = l => el.attrs.set("class", l.join(" "));
+    this.classList = { add: (...c) => put([...new Set([...cls(), ...c])]), remove: (...c) => put(cls().filter(x => !c.includes(x))), contains: c => classesOf(el.attrs.get("class") ?? "").set.has(c), toggle: (c, on) => { const now = on ?? !cls().includes(c); put(now ? [...new Set([...cls(), c])] : cls().filter(x => x !== c)); return !!now; }, replace: (a, b) => put(cls().map(x => (x === a ? b : x))), [Symbol.iterator]: () => cls()[Symbol.iterator](), get length() { return cls().length; } };
   }
   get tagName() { return this.localName.toUpperCase(); } get nodeName() { return this.tagName; } get ownerDocument() { return document; }
   get id() { return this.attrs.get("id") ?? ""; } set id(v) { this.attrs.set("id", v); }
@@ -163,14 +167,14 @@ function hit(e, parts, i, scope) {
 const rectRules = [];
 const ruled = el => { const r = rectRules.find(([s]) => el.matches(s))?.[1] ?? null; return typeof r === "function" ? r(el) : r; };
 
-let windowTarget = null;
+let windowTarget = null, elsewhere = null;
 function installPage() {
   const doc = new El("#document"); doc.nodeType = 9; globalThis.document = doc;
   windowTarget = new Target();
   const html = new El("html"), head = new El("head"), body = new El("body"); doc.append(html); html.append(head, body);
   Object.assign(doc, { documentElement: html, head, body, createElement: t => new El(t), createElementNS: (n, t) => new El(t), createTextNode: t => new TextNode(t), createDocumentFragment: () => new El("fragment"), getElementById: id => doc.querySelectorAll(`#${id}`)[0] ?? null, hasFocus: () => true, visibilityState: "visible", fonts: { ready: Promise.resolve(), load: async () => [] } });
   Object.defineProperty(doc, "activeElement", { get: () => (active?.isConnected ? active : body) });
-  Object.assign(globalThis, { window: globalThis, HTMLElement: El, Element: El, Node: El, HTMLInputElement: class extends El {}, Event: Ev, MouseEvent: Ev, CustomEvent: Ev, KeyboardEvent: Ev, PointerEvent: Ev, DragEvent: Ev, DataTransfer: class { constructor() { this.m = new Map(); } setData(k, v) { this.m.set(k, String(v)); } getData(k) { return this.m.get(k) ?? ""; } get types() { return [...this.m.keys()]; } }, innerWidth: 1600, innerHeight: 900, devicePixelRatio: 1, CSS: { escape: s => String(s).replace(/[^\w-]/g, "\\$&"), supports: () => true }, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+  Object.assign(globalThis, { window: globalThis, BroadcastChannel: Channel, HTMLElement: El, Element: El, Node: El, HTMLInputElement: class extends El {}, Event: Ev, MouseEvent: Ev, CustomEvent: Ev, KeyboardEvent: Ev, PointerEvent: Ev, DragEvent: Ev, DataTransfer: class { constructor() { this.m = new Map(); } setData(k, v) { this.m.set(k, String(v)); } getData(k) { return this.m.get(k) ?? ""; } get types() { return [...this.m.keys()]; } }, innerWidth: 1600, innerHeight: 900, devicePixelRatio: 1, CSS: { escape: s => String(s).replace(/[^\w-]/g, "\\$&"), supports: () => true }, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
     getComputedStyle: e => new Proxy({}, { get: (t, k) => (k === "getPropertyValue" ? n => e.style.getPropertyValue(n) : e.style[k] || (k === "fontSize" ? "13px" : "")) }), ResizeObserver: class { observe() {} unobserve() {} disconnect() {} }, MutationObserver: class { observe() {} disconnect() {} takeRecords() { return []; } }, IntersectionObserver: class { observe() {} disconnect() {} },
     addEventListener: (...a) => windowTarget.addEventListener(...a), removeEventListener: (...a) => windowTarget.removeEventListener(...a), dispatchEvent: ev => { ev.target ??= windowTarget; windowTarget.fire(ev, null); return !ev.defaultPrevented; }, requestAnimationFrame: f => setTimeout(() => f(performance.now()), 4), cancelAnimationFrame: clearTimeout });
   for (const name of ["localStorage", "sessionStorage"]) { const store = new Map(); Object.defineProperty(globalThis, name, { configurable: true, value: { getItem: k => store.get(k) ?? null, setItem: (k, v) => { store.set(k, String(v)); }, removeItem: k => { store.delete(k); }, key: i => [...store.keys()][i] ?? null, get length() { return store.size; } } }); }
@@ -259,7 +263,7 @@ export async function world({ settings = {} } = {}) {
     async evaluate() { let t = 0; for (const m of this.formula.replace(/\s+/g, "").matchAll(/([+-]?)(?:(\d*)d(\d+)|(\d+(?:\.\d+)?))/gi)) { const k = m[1] === "-" ? -1 : 1; if (m[3]) { const d = { faces: Number(m[3]), number: Number(m[2] || 1), results: [] }; for (let i = 0; i < d.number; i++) d.results.push({ result: Math.min(d.faces, faces.shift() ?? new foundry.dice.terms.DiceTerm(d.faces).randomFace()), active: true }); d.total = d.results.reduce((a, r) => a + r.result, 0); this.dice.push(d); this.terms.push(d); t += k * d.total; } else { this.terms.push({ number: k * Number(m[4]) }); t += k * Number(m[4]); } } this.total = t; this._evaluated = true; return this; }
     async toMessage() { return null; } toJSON() { return { formula: this.formula, total: this.total }; } static create(f) { return new this(f); } static fromTerms(terms) { return Object.assign(new this(""), { terms, total: terms.reduce((a, x) => a + (Number(x.total) || 0), 0), dice: terms.filter(x => x?.faces) }); } }; foundry.dice ??= {}; foundry.dice.terms ??= {}; foundry.dice.terms.OperatorTerm ??= class {};
   // a setting changed in the settings' window: its own onChange runs, as in Foundry
-  const on = {}, reg = game.settings.register; game.settings.register = (s, k, o) => { on[k] = o; game.settings.settings.set(`${s}.${k}`, { ...o, namespace: s, key: k }); reg(s, k, o); }; const set = game.settings.set; game.settings.set = async (s, k, v) => { await set(s, k, v); on[k]?.onChange?.(v); Hooks.callAll("updateSetting", { key: `${s}.${k}` }); return v; };
+  const on = {}, reg = game.settings.register; game.settings.register = (s, k, o) => { on[k] = o; game.settings.settings.set(`${s}.${k}`, { ...o, namespace: s, key: k }); reg(s, k, o); }; const set = game.settings.set; elsewhere = (s, k, v) => { set(s, k, v); Hooks.callAll("updateSetting", { key: `${s}.${k}` }); }; game.settings.set = async (s, k, v) => { await set(s, k, v); on[k]?.onChange?.(v); Hooks.callAll("updateSetting", { key: `${s}.${k}` }); return v; };
   // a token's selection and targeting tell the hooks, one selected at a time unless said otherwise (Foundry's Token#control, #setTarget)
   const place = K.place;
   K.place = (a, c, r, o) => { const t = place(a, c, r, o), b = t.object; t.displayName ??= 50; for (const k of ["texture", "ring"]) t[k] = foundry.utils.deepClone(a.prototypeToken?.[k] ?? {}); t.sceneId = K.scene.id;
@@ -306,7 +310,7 @@ export async function world({ settings = {} } = {}) {
   await K.mod("twod12"); for (const h of ["init", "setup", "ready"]) { Hooks.callAll(h); await pause(40); }
   await pause(120);
   const HUD = await K.mod("hud"), CAR = await K.mod("carousel"), C = await K.mod("combat");
-  const B = made = { K, C, HUD, CAR, faces, drawn, words, pause, Ev, El,
+  const B = made = { elsewhere, K, C, HUD, CAR, faces, drawn, words, pause, Ev, El,
     mod: K.mod, $: (s, r = document) => r.querySelector(s), $$: (s, r = document) => r.querySelectorAll(s), text: e => (e?.textContent ?? "").replace(/\s+/g, " ").trim(),
     rect(what, r) { if (typeof what === "string") rectRules.unshift([what, r]); else rects.set(what, r); },
     /** A press of the mouse on this element: what an off button or a covered one would ignore is ignored; waits for the listener's own work. */
@@ -409,12 +413,15 @@ export function engine(root) {
   for (const f of styles) walk(fs.readFileSync(path.join(root, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, ""), f, null, true);
   const by = new Map(), any = []; for (const r of rules) (r.key ? by.get(r.key) ?? by.set(r.key, []).get(r.key) : any).push(r);
   const bad = new Set();
-  const matches = (el, r) => { try { if (r.scope) { let x = el, s = null; for (; x?.nodeType === 1; x = x.parentElement) { if (r.scope.root && x.matches(r.scope.root)) { s = x; break; } if (r.scope.limit && x.matches(r.scope.limit)) return null; }
-      if (!s) return null; const sel = r.sel.includes(":scope") ? r.sel.replace(/:scope/g, '[data-xscope="1"]') : r.sel; s.setAttribute("data-xscope", "1"); try { if (!el.matches(sel)) return null; } finally { s.removeAttribute("data-xscope"); } let n = 0; for (let y = el; y !== s; y = y.parentElement) n++; return { prox: n }; }
+  /** An element's root in an @scope, and how far up it is; kept for the same moment as the styles read (fresh). */
+  const scopeOf = (el, sc) => { let m = scopes.get(sc); if (!m) scopes.set(sc, m = new Map()); if (m.has(el)) return m.get(el); let v = null; if (sc.root && el.matches(sc.root)) v = { s: el, n: 0 }; else if (!(sc.limit && el.matches(sc.limit)) && el.parentElement) { const up = scopeOf(el.parentElement, sc); v = up && { s: up.s, n: up.n + 1 }; } m.set(el, v); return v; };
+  const matches = (el, r) => { try { if (r.scope) { if (!r.sel.includes(":scope")) { if (!el.matches(r.sel)) return null; const at = scopeOf(el, r.scope); return at && { prox: at.n }; }
+      const s = scopeOf(el, r.scope)?.s ?? null; if (!s) return null;
+      const sel = r.sel.replace(/:scope/g, '[data-xscope="1"]'); s.setAttribute("data-xscope", "1"); try { if (!el.matches(sel)) return null; } finally { s.removeAttribute("data-xscope"); } let n = 0; for (let y = el; y !== s; y = y.parentElement) n++; return { prox: n }; }
     return el.matches(r.sel) ? { prox: 1e9 } : null; } catch (e) { bad.add(r.sel); return null; } };
-  function declared(el, pe = "") {
+  function declared(el, pe = "", only = "") {
     const hits = [], seen = new Set(), pool = [...any]; for (const c of el.classList) if (!seen.has(c)) { seen.add(c); pool.push(...(by.get(c) ?? [])); }
-    for (const r of pool) { if (r.pe !== pe) continue; const m = matches(el, r); if (m) hits.push([r, m]); }
+    for (const r of pool) { if (r.pe !== pe || (only && !r.decls.some(d => d[0] === only))) continue; const m = matches(el, r); if (m) hits.push([r, m]); }
     const out = new Map(); const put = (p, v, w) => { const was = out.get(p); if (!was || cmp(w, was.w) >= 0) out.set(p, { v, w }); };
     for (const [r, m] of hits) for (const [p, v, imp] of r.decls) put(p, v, [imp ? 2 : 0, ...r.sp, -m.prox, r.order]);
     if (!pe) for (const [k, v] of el.styleMap ?? []) for (const [p, x] of expand(k, String(v))) put(p, x, [1, 0, 0, 0, 0, 0]);
@@ -423,9 +430,9 @@ export function engine(root) {
   // is this element itself hidden by a style (display: none)? Only the rules that say a display are asked; kept while its classes, its parent and its attributes stay
   const dis = new Map(), disAny = []; for (const r of rules) if (!r.pe && r.decls.some(d => d[0] === "display")) (r.key ? dis.get(r.key) ?? dis.set(r.key, []).get(r.key) : disAny).push(r);
   const kept = new WeakMap();
-  const off = el => { const sig = `${el.className}|${el.parentElement?.className}|${[...el.attrs.keys()].length}|${el.styleMap.get("display") ?? ""}|${el.childNodes.length}`, was = kept.get(el); if (was && was.sig === sig && performance.now() - was.at < 400) return was.v; const inl = el.styleMap.get("display"); let best = inl ? { w: [1, 0, 0, 0, 0, 0], v: inl } : null; const pool = [...disAny]; for (const c of new Set(el.classList)) pool.push(...(dis.get(c) ?? [])); for (const r of pool) { const m = matches(el, r); if (!m) continue; for (const [p, v, imp] of r.decls) if (p === "display") { const w = [imp ? 2 : 0, ...r.sp, -m.prox, r.order]; if (!best || cmp(w, best.w) >= 0) best = { w, v }; } } const v = best?.v === "none"; kept.set(el, { sig, v, at: performance.now() }); return v; };
+  const off = el => { fresh(); const sig = `${el.className}|${el.parentElement?.className}|${[...el.attrs.keys()].length}|${el.styleMap.get("display") ?? ""}|${el.childNodes.length}`, was = kept.get(el); if (was && was.sig === sig && performance.now() - was.at < 400) return was.v; const inl = el.styleMap.get("display"); let best = inl ? { w: [1, 0, 0, 0, 0, 0], v: inl } : null; const pool = [...disAny]; for (const c of new Set(el.classList)) pool.push(...(dis.get(c) ?? [])); for (const r of pool) { const m = matches(el, r); if (!m) continue; for (const [p, v, imp] of r.decls) if (p === "display") { const w = [imp ? 2 : 0, ...r.sp, -m.prox, r.order]; if (!best || cmp(w, best.w) >= 0) best = { w, v }; } } const v = best?.v === "none"; kept.set(el, { sig, v, at: performance.now() }); return v; };
   const cmp = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; };
-  let memo = new Map(), stamp = 0; const fresh = () => { const now = performance.now(); if (now - stamp > 5) { memo = new Map(); } stamp = now; };
+  let memo = new Map(), scopes = new Map(), stamp = 0; const fresh = () => { const now = performance.now(); if (now - stamp > 8) { memo = new Map(); scopes = new Map(); stamp = now; } };
   const decl = (el, pe) => { const k = pe || "."; let m = memo.get(el); if (!m) memo.set(el, m = {}); return (m[k] ??= declared(el, pe)); };
   const raw = (el, p, pe = "") => { const d = decl(el, pe).get(p); let v = d ? sub(d.v, el, pe) : undefined; if (v === "inherit") v = undefined, p = p; if (v === undefined || v === null || v === "unset") { if (p.startsWith("--") || INHERIT.has(p) || d?.v === "inherit") { const up = pe ? el : el.parentElement; return up ? raw(up, p) : undefined; } } return v ?? undefined; };
   function sub(v, el, pe) { let s = v, n = 0; while (s.includes("var(") && n++ < 60) { const i = s.lastIndexOf("var("); let d = 0, j = i + 3; for (; j < s.length; j++) { if (s[j] === "(") d++; else if (s[j] === ")" && !--d) break; } const [name, ...fb] = cssTop(s.slice(i + 4, j), ","); let x = raw(el, name.trim(), pe); if (x === undefined && fb.length) x = fb.join(",").trim(); if (x === undefined) return null; s = s.slice(0, i) + x + s.slice(j + 1); } return s.trim(); }
@@ -434,7 +441,7 @@ export function engine(root) {
     m = /^color-mix\(\s*in srgb\s*,([\s\S]*)\)$/i.exec(s); if (m) { const [a, b] = cssTop(m[1], ",").map(x => { const p = /([\d.]+)%/.exec(x.replace(/\([^)]*\)/g, "")); return { c: color(x.replace(/\s*[\d.]+%\s*$/, "").replace(/^\s*[\d.]+%\s*/, "").trim(), el), p: p ? +p[1] / 100 : null }; }); let pa = a.p, pb = b.p; if (pa === null && pb === null) pa = pb = 0.5; else if (pa === null) pa = 1 - pb; else if (pb === null) pb = 1 - pa; if (!a.c || !b.c) return null; const t = pa + pb, al = (a.c[3] * pa + b.c[3] * pb) / t; return al ? [0, 1, 2].map(i => (a.c[i] * a.c[3] * pa + b.c[i] * b.c[3] * pb) / t / al).concat(al) : [0, 0, 0, 0]; }
     return null; };
   const px = (s, el, base) => { const m = /^(-?[\d.]+)(px|em|rem|%)?$/.exec(String(s).trim()); return m ? +m[1] * (m[2] === "em" ? base : m[2] === "rem" ? 16 : m[2] === "%" ? base / 100 : 1) : NaN; };
-  const size = (el, pe = "") => { const d = decl(el, pe).get("font-size"), up = pe ? size(el) : el.parentElement ? size(el.parentElement) : 14; if (!d) return up; const v = sub(d.v, el, pe); const n = px(v ?? "", el, up); return Number.isFinite(n) ? n : up; };
+  const size = (el, pe = "") => { const k = `size${pe}`; let kept1 = memo.get(el); if (!kept1) memo.set(el, kept1 = {}); return (kept1[k] ??= size1(el, pe)); }, size1 = (el, pe) => { const d = (memo.get(el)?.[pe || "."] ?? declared(el, pe, "font-size")).get("font-size"), up = pe ? size(el) : el.parentElement ? size(el.parentElement) : 14; if (!d) return up; const v = sub(d.v, el, pe); const n = px(v ?? "", el, up); return Number.isFinite(n) ? n : up; };
   const cs = c => (c ? `rgba(${c.map((x, i) => (i < 3 ? Math.round(x) : +x.toFixed(4))).join(", ")})` : "rgba(0, 0, 0, 0)");
   const compute = (el, p, pe) => { if (p === "font-size") return `${size(el, pe)}px`; const v = raw(el, p, pe); if (p === "color") return cs(color(v ?? "#000", el)); if (/color$/.test(p)) return v === undefined ? (p === "background-color" ? "rgba(0, 0, 0, 0)" : compute(el, "color", pe)) : cs(color(v, el)); if (p === "opacity") return v ?? "1"; if (p === "display") return v ?? (el.hidden ? "none" : "block"); if (/^border-.*-width$/.test(p)) { const st = raw(el, p.replace("width", "style"), pe); return !st || st === "none" ? "0px" : v ?? "0px"; } if (/^border-.*-style$/.test(p)) return v ?? "none"; if (/^(background-image|box-shadow)$/.test(p)) return v ?? "none"; if (p === "font-weight") return v === "bold" ? "700" : v === "normal" ? "400" : v ?? (/^(b|strong|h\d)$/.test(el.localName) ? "700" : "400"); if (p === "visibility") return v ?? "visible"; if (p === "content") return v ?? "none"; return v ?? ""; };
   const get = (el, pseudo) => { fresh(); const pe = String(pseudo ?? "").replace(/^::?/, ""); return new Proxy({}, { get: (t, k) => { if (k === "getPropertyValue") return n => (n.startsWith("--") ? raw(el, n, pe) ?? "" : compute(el, n, pe)); if (typeof k !== "string") return undefined; return compute(el, k.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`), pe); } }); };

@@ -181,7 +181,9 @@ export class Keeper {
         if (packed(doc, options) || (parent && !this.ours(parent))) return this.asking ? undefined : no("create", { documentName: type, name: `${data?.name ?? ""} in ${parent?.name ?? doc?.pack ?? "?"}` });
         if (type in TOP || type in IN_SCENE) try { doc.updateSource({ flags: { [SYS]: { [FLAG]: true } } }); } catch (e) { /* the create hook below still sees it */ }
       });
-      add(`create${type}`, doc => { if (packed(doc) || !(type in TOP || type in IN_SCENE)) return; const p = this.parentOf(doc); if (p ? !this.ours(p) : this.asking && !["ChatMessage", "Combat"].includes(type)) return; this.mine.add(doc.uuid); this.made.push({ type, id: doc.id, at: performance.now() }); });
+      // Only what this page made is the runner's: the hook above has marked it. A document without the mark was made in another window of his world (this hook runs in every one),
+      // or by the connected player, whose lines in the chat are the test's.
+      add(`create${type}`, (doc, options, who) => { if (packed(doc) || !(type in TOP || type in IN_SCENE)) return; const p = this.parentOf(doc), player = type === "ChatMessage" && !!who && who !== game.user?.id; if (p ? !this.ours(p) : !doc.flags?.[SYS]?.[FLAG] && !player) return; this.mine.add(doc.uuid); this.made.push({ type, id: doc.id, at: performance.now() }); });
       // his own User: its flags may change (they are put back); its character, color or role never
       const flagsOnly = (doc, ch) => type === "User" && doc?.id === game.user?.id && Object.keys(ch ?? {}).every(k => k === "_id" || k === "flags" || k.startsWith("flags."));
       for (const op of ["Update", "Delete"]) add(`pre${op}${type}`, (doc, ch) => (this.free || this.asking || (!doc?.pack && this.ours(doc)) || (op === "Update" && flagsOnly(doc, ch)) ? undefined : no(op.toLowerCase(), doc)));
@@ -431,7 +433,7 @@ export function helper(run, ses, part, leash, out) {
   async function hit(from, targets, n, { strike = true, title = "Basic Attack", tier = 2, pool = "B", sub = pool === "B" ? "Sl" : "", traits = null, wait = 1500 } = {}) {
     const A = who(from), CD = await sys.load("ccdamage"), r = { landed: false, msg: null };
     r.over = Promise.resolve(CD.postCcDamage({ actor: A.actor, title, originUuid: A.doc.uuid, strike, save: false, traits: traits ?? (strike ? ["arms", "melee", "strike", "weapon"] : ["power"]), groups: [{ tier, comps: [{ pool, sub, total: n, formula: String(n) }] }], targets: [targets].flat().map(x => { const h = who(x); return { uuid: h.doc.uuid, name: h.name, tier, g: 0 }; }) })).then(m => { r.msg = m; r.landed = true; return r; });
-    r.over.catch(() => {}); await leash.race(Promise.race([r.over, rest(wait)])); return r;
+    r.over.catch(() => {}); await leash.race(Promise.race([r.over, rest(wait)])); await drawnCard(r.msg); return r;
   }
 
   /* ---------------- the fight */
@@ -523,10 +525,11 @@ export function helper(run, ses, part, leash, out) {
     if (!press) return null;
     const at = performance.now();
     await click(go());
-    const post = () => messages(at).find(m => !m.getFlag(SYS, "rx"));
-    if (set !== true) return until(post, { timeout: wait, soft: true });
+    // the roll's own card, not a line that comes before it (a Critical's "Escalation rises"); any other message only when no card follows it within a second
+    const cards = () => messages(at).filter(m => !m.getFlag(SYS, "rx")), post = () => { const l = cards(), m = l.find(x => x.getFlag(SYS, "cc") || x.rolls?.length); return m ?? (l.length && performance.now() - (run.keeper.made.find(y => y.id === l[0].id)?.at ?? 0) > 1000 ? l[0] : null); };
+    if (set !== true) return drawnCard(await until(post, { timeout: wait, soft: true }));
     // a Save answers on the card it was asked from: it is rolled once the dice set are used and the window is gone
-    await until(() => post() || (!run.dice.want?.d12?.length && !win()), { timeout: wait, soft: true }); await sleep(400); run.dice.set(null); return post() ?? null;
+    await until(() => post() || (!run.dice.want?.d12?.length && !win()), { timeout: wait, soft: true }); await sleep(400); run.dice.set(null); return drawnCard(post() ?? cards()[0] ?? null);
   }
   async function sheet(x, { tab = "" } = {}) {
     const doc = x?.sheet && x.documentName !== "Token" && !x.isHandle ? x : actorOf(x), app = need(doc.sheet, `${doc.name}'s sheet`);
@@ -719,6 +722,8 @@ export function helper(run, ses, part, leash, out) {
   const messages = (from = began) => { const ids = new Set(run.keeper.made.filter(m => m.type === "ChatMessage" && m.at >= from).map(m => m.id)); return list(game.messages).filter(m => ids.has(m.id)); };
   const cardEl = m => (m ? $$(`[data-message-id="${m.id}"]`).find(e => !e.closest?.("#chat-notifications")) ?? $(`[data-message-id="${m.id}"]`) : null);
   const lastCard = (from = began) => { const m = messages(from).at(-1); return m ? { msg: m, get el() { return cardEl(m); }, get text() { return text(cardEl(m)) || cut(String(m.content).replace(/<[^>]+>/g, " "), 2000); } } : null; };
+  /** The message once the chat log has drawn it (a moment after it is made), so that its card can be read at once. */
+  const drawnCard = async m => { if (m) await until(() => cardEl(m), { timeout: 1500, soft: true }); return m; };
   /** The sidebar open on the chat, so that its cards have a size. */
   async function openChat() { ui.sidebar.changeTab("chat", "primary"); ui.sidebar.toggleExpanded(true); await sleep(400); }
   const errors = () => run.ear.since(ses.mark).filter(e => e.from !== "foundry" && !out.allowed.some(r => r.test(e.text)));
@@ -814,6 +819,8 @@ export function mayStart(mode, keeper = null) {
 }
 
 /* ================================================================ the runner */
+/** A copy of nothing: what the cleaning itself changes is added to it (Runner#remember). */
+const bare = () => ({ settings: {}, clock: null, flags: ownFlags(), local: null });
 const wait15 = "Outra aba deste navegador estava rodando os testes há menos de um minuto. Se ela já fechou, espere um minuto e tente de novo.";
 export class Runner {
   constructor({ recipes, panel = null, built = "" }) {
@@ -832,16 +839,26 @@ export class Runner {
     const no = await this.mine(); if (no.length) return no;
     const copy = list(game.scenes).map(x => x.flags?.[SYS]?.liveKeep).filter(Boolean)[0] ?? null; let s = null; try { s = JSON.parse(copy); } catch (e) { /* no copy */ }
     if (s && s.user !== game.user.id) { delete s.flags; delete s.wrote.flags; }
-    this.opened = openIds(); this.keeper.start(); this.snapshot = s && { settings: s.settings, clock: s.clock, flags: s.flags ?? ownFlags() }; this.kept = [];
-    try { return await this.tidyWorld(null, s?.wrote ?? null); } finally { this.keeper.stop(); this.lock.release(); }
+    let late = null; try { late = JSON.parse(list(game.scenes).map(x => x.flags?.[SYS]?.liveWrote).filter(Boolean)[0] ?? "null"); } catch (e) { /* what its last moments changed stays */ }
+    const wrote = s?.wrote ?? { settings: {}, clock: null, flags: ownFlags() };
+    if (s && late) { for (const [id, l] of Object.entries(late.settings ?? {})) wrote.settings[id] = [...(wrote.settings[id] ?? []), ...l]; wrote.clock = late.clock; if (s.flags) wrote.flags = late.flags; }
+    if (!s?.flags) wrote.flags = ownFlags();
+    this.opened = openIds(); this.keeper.start(); this.snapshot = s ? { settings: s.settings, clock: s.clock, flags: s.flags ?? ownFlags() } : bare(); this.kept = [];
+    const unwatch = this.watch(wrote, false); try { return await this.tidyWorld(null, wrote); } finally { unwatch(); this.keeper.stop(); this.lock.release(); }
   }
   /** A run that ended by a crash or F5 left its marks: its documents go, his settings, clock and flags come back. True when there was one. */
   async recover() {
     const s = this.store.read(); if (!s.dirty && !s.debris) return false;
     if (s.running && !this.results[s.running]) this.results[s.running] = { status: "BROKE", detail: "the page was reloaded, or stopped answering, while this part ran", ms: 0, checks: 0 };
     for (const u of s.unmarked ?? []) this.keeper.mine.add(u);
-    this.snapshot = s.snapshot ?? null; this.opened = openIds(); this.kept = []; this.leftBehind = []; this.keeper.start(); let clean = false, bad = [];
-    try { const wrote = this.trail.read(); bad = await this.tidyWorld(s.was, wrote.settings ? wrote : null); clean = true; } catch (e) { this.leftBehind.push(`putting things back: ${asError(e).message}`); } finally { this.keeper.stop(); }
+    this.snapshot = s.snapshot ?? bare(); if (s.user && s.user !== game.user.id) this.snapshot.flags = ownFlags();   // another GM's run in this browser: these flags aren't his
+    this.opened = openIds(); this.kept = []; this.leftBehind = []; this.keeper.start(); let clean = false, bad = [], unwatch = () => {};
+    try {
+      // the cleaning itself writes too (the end of the tests' fight goes in his archive of fights): watched as in a run, so that it goes back with the rest
+      const t = this.trail.read(), wrote = !s.snapshot ? { settings: {}, clock: null, flags: ownFlags() } : t.settings ? { settings: t.settings, clock: t.clock ?? null, flags: t.flags ?? {} } : null;
+      if (wrote) unwatch = this.watch(wrote);
+      bad = await this.tidyWorld(s.was, wrote); clean = true;
+    } catch (e) { this.leftBehind.push(`putting things back: ${asError(e).message}`); } finally { unwatch(); this.keeper.stop(); }
     this.close(clean, bad.failed); return true;
   }
   /** The marks in localStorage once a run is over. A setting that would not go back keeps its old value there: the next start tries it again. */
@@ -856,11 +873,11 @@ export class Runner {
   async tidyWorld(was, wrote = null) {
     const K = this.keeper, bad = Object.assign([], { failed: [] }), add = l => { bad.push(...l); bad.failed.push(...(l.failed ?? [])); };
     const swept = await K.sweep(); add(swept); await this.quiet(swept.fights);
-    const old = was?.sceneId ? game.scenes.get(was.sceneId) : null, mine = list(game.scenes).filter(s => s.flags?.[SYS]?.[FLAG]);
+    const mine = list(game.scenes).filter(s => s.flags?.[SYS]?.[FLAG]), old = was?.sceneId ? game.scenes.get(was.sceneId) : mine.includes(canvas.scene) ? list(game.scenes).find(s => s.active && !mine.includes(s)) ?? null : null;
     if (was?.activeId && !list(game.scenes).some(s => s.active && !mine.includes(s))) try { await K.allow(() => game.scenes.get(was.activeId)?.activate()); } catch (e) { bad.push(`his active scene: ${asError(e).message}`); }
     if (old && (mine.length || canvas.scene?.id !== old.id) && (!wrote || !canvas.scene || mine.includes(canvas.scene))) {
-      if (canvas.scene?.id !== old.id) try { await old.view(was.level && Number(old.levels?.size) > 1 ? { level: was.level } : {}); await this.onCanvas(old); } catch (e) { bad.push(`his scene: ${asError(e).message}`); }
-      if (was.pan) try { canvas.pan(was.pan); } catch (e) { /* no canvas */ }
+      if (canvas.scene?.id !== old.id) try { await old.view(was?.level && Number(old.levels?.size) > 1 ? { level: was.level } : {}); await this.onCanvas(old); } catch (e) { bad.push(`his scene: ${asError(e).message}`); }
+      if (was?.pan) try { canvas.pan(was.pan); } catch (e) { /* no canvas */ }
     }
     for (const s of mine) { K.scene = s; try { await s.delete(); } catch (e) { if (game.scenes.get(s.id)) bad.push(`Scene ${s.name}: ${asError(e).message}`); } }
     K.scene = null; this.scene = null;
@@ -897,23 +914,39 @@ export class Runner {
    * While a run goes on, whoever writes a setting (the system, a window that a test clicks in): his value is copied first, and what was written is noted, so that after a
    * crash only the run's own values are put back. The checklist's answers are never written, unless he does it himself while he is asked. The page's own
    * alert, confirm and prompt would hold the whole tab: they are answered with a no.
+   * trail: what an earlier run wrote, to go on from (the cleaning after a crash). keep: false: not this browser's own run, so nothing is written in its storage.
    */
-  watch() {
-    const G = game.settings, own = Object.hasOwn(G, "set"), real = G.set, me = this, trail = { settings: {}, clock: this.snapshot.clock, flags: this.snapshot.flags }, save = () => { if (!this.trail.patch(trail)) this.trail.clear(); }, off = [];   // no room for it: after a crash everything is put back, as if he had changed nothing since
+  watch(trail = { settings: {}, clock: this.snapshot.clock, flags: this.snapshot.flags }, keep = true) {
+    const G = game.settings, own = Object.hasOwn(G, "set"), real = G.set, me = this, busy = new Map(), T = game.time; let ticking = 0;
+    const save = () => { if (!keep) return; if (!this.trail.patch(trail)) this.trail.clear(); this.carry(trail); }, off = [];   // no room for it: after a crash everything is put back, as if he had changed nothing since
     save();
     G.set = async function (ns, k, v, ...o) {
       const id = `${ns}.${k}`;
       if (ns === SYS && HANDS_OFF.has(k)) { if (me.keeper.asking) return real.call(this, ns, k, v, ...o); me.keeper.blocked.push(`write the setting ${id}`); return G.get(ns, k); }
       try { me.remember(id); } catch (e) { if (/no room/.test(e.message)) throw e; }
       const put = x => { const l = (trail.settings[id] ??= []); if (!l.some(y => same(y, x))) { l.push(x); if (l.length > 4) l.shift(); } };
-      put(plain(v)); save(); const r = await real.call(this, ns, k, v, ...o); try { const now = readSetting(id); if (!same(now, plain(v))) { put(now); save(); } } catch (e) { /* it reads by itself */ } return r;
+      put(plain(v)); save(); let r; busy.set(id, (busy.get(id) ?? 0) + 1); try { r = await real.call(this, ns, k, v, ...o); } finally { busy.set(id, busy.get(id) - 1); } try { const now = readSetting(id); if (!same(now, plain(v))) { put(now); save(); } } catch (e) { /* it reads by itself */ } return r;
     };
     const mine = G.set; off.push(() => { if (G.set === mine) { if (own) G.set = real; else delete G.set; } });
-    for (const [h, f] of [["updateWorldTime", t => { trail.clock = Number(t); save(); }], ["updateUser", u => { if (u?.id === game.user.id) { trail.flags = ownFlags(); save(); } }]]) { const id = Hooks.on(h, f); off.push(() => Hooks.off(h, id)); }
+    // The same world may be open in another window of his. What he changes there is his: it is what goes back at the end, not the value from before.
+    const theirs = d => { const id = String(d?.key ?? ""); if (!id || busy.get(id) > 0 || !(id in (me.snapshot?.settings ?? {})) || splitKey(id)[1] === "testResults") return; try { const now = readSetting(id); if (now === undefined || same(now, me.snapshot.settings[id])) return; me.snapshot.settings[id] = now; if (![SYS, "core"].includes(splitKey(id)[0])) me.base[id] = now; me.store.patch({ snapshot: me.snapshot }); me.kept.push(`${id}: changed in another window, now ${cut(show(now), 60)}`); } catch (e) { /* it can't be read */ } };
+    for (const h of ["createSetting", "updateSetting"]) { const id = Hooks.on(h, theirs); off.push(() => Hooks.off(h, id)); }
+    for (const k of ["advance", "set"]) { const was = T?.[k], had = Object.hasOwn(T ?? {}, k); if (typeof was !== "function") continue; const f = async function (...a) { ticking++; try { return await was.apply(this, a); } finally { ticking--; } }; try { T[k] = f; } catch (e) { ticking = 1; continue; } if (T[k] !== f) { ticking = 1; continue; } off.push(() => { if (T[k] === f) { if (had) T[k] = was; else delete T[k]; } }); }
+    const clock = (t, dt) => { if (!ticking && Number.isFinite(me.snapshot?.clock) && Number(dt)) { me.snapshot.clock += Number(dt); me.store.patch({ snapshot: me.snapshot }); me.kept.push(`the world's clock: moved by ${dt} s in another window`); } trail.clock = Number(t); save(); };
+    for (const [h, f] of [["updateWorldTime", clock], ["updateUser", u => { if (u?.id === game.user.id) { trail.flags = ownFlags(); save(); } }]]) { const id = Hooks.on(h, f); off.push(() => Hooks.off(h, id)); }
     for (const [k, answer] of [["alert", undefined], ["confirm", false], ["prompt", null]]) { const was = window[k]; if (typeof was !== "function") continue; const f = (...a) => { if (me.keeper.asking) return was.apply(window, a); me.ear?.add("warn", `the page's own ${k}() was answered by the runner: ${show(a[0])}`, ""); return answer; }; window[k] = f; off.push(() => { if (window[k] === f) window[k] = was; }); }
     return () => { for (const f of off.splice(0)) f(); };
   }
 
+  /** The tests' scene carries what the run wrote too, for a browser that knows nothing of it (cleanStrangers). A moment later and all at once: each is a write to the server. */
+  carry(trail) {
+    const s = this.scene; if (!s || this.carrying) return;
+    this.carrying = setTimeout(async () => {
+      const world = Object.fromEntries(Object.entries(trail.settings).filter(([id]) => regs().get(id)?.scope === "world"));
+      try { if (this.scene === s && game.scenes.get(s.id)) { const now = JSON.stringify({ settings: world, clock: trail.clock, flags: trail.flags }); if (now !== this.carried) { this.carried = now; await s.update({ [`flags.${SYS}.liveWrote`]: now }); } } } catch (e) { /* the scene is gone: nothing to carry */ }
+      this.carrying = null;
+    }, 400);
+  }
   /** Runs a mode: "all", "looks", "player", "failed", "one" (test). resume: go on with the run that F5 cut. Answers the report. */
   async run(mode = "all", { test = null, resume = false } = {}) {
     if (this.running) return null;
@@ -946,9 +979,9 @@ export class Runner {
       this.importer ??= importer(); const twin = await this.importer.check();
       if (twin) { this.results = before; this.panel.refused([`O script leria outra cópia do sistema, e os testes não valeriam nada (${twin}).`]); return null; }
       this.snapshot = takeSnapshot(); Object.assign(this.snapshot.settings, owed); const UI = await this.importer.load("settingsui"); this.base = baseSettings((UI.SETTINGS_GROUPS ?? []).flatMap(g => g.keys ?? []).filter(k => UI.RELOAD_STATUS?.[k] !== "reload"));
-      try { this.store.write({ v: 2, dirty: true, snapshot: this.snapshot, was, mode, jobs: resume ? saved.jobs : jobs, started: this.started, results: this.results, running: null }); began = true; }
+      try { this.store.write({ v: 2, user: game.user.id, dirty: true, snapshot: this.snapshot, was, mode, jobs: resume ? saved.jobs : jobs, started: this.started, results: this.results, running: null }); began = true; }
       catch (e) { this.results = before; if (!owed || !Object.keys(owed).length) this.store.clear(); this.panel.refused(["O navegador não deixou guardar as suas configurações (armazenamento cheio). Sem essa cópia os testes não começam."]); return null; }
-      this.ear = new Ear(this.importer.base); this.ear.start(); K.start(); this.opened = openIds(); unwatch = this.unwatch = this.watch();
+      this.ear = new Ear(this.importer.base); this.ear.start(); K.start(); this.opened = openIds(); unwatch = this.unwatch = this.watch({ settings: Object.fromEntries(Object.keys(owed).map(id => [id, [readSetting(id)]])), clock: this.snapshot.clock, flags: this.snapshot.flags });   // owed: what stands there is still an earlier run's
       await this.openScene(mode === "player");
       for (const j of jobs) {
         if (this.halt) break;
@@ -1101,7 +1134,7 @@ export class Runner {
       for (const s of ["FAIL", "BROKE", "SKIP"]) { const l = parts.filter(p => done.get(p.key)?.status === s), said = l.map(p => [p, line(p, s === "SKIP" ? Math.min(w, 160) : w)]).filter(e => e[1]), shown = said.slice(0, red[s]), rest1 = said.slice(red[s]); if (l.length) out.push(`${s} (${l.length}${said.length < l.length ? `, ${l.length - said.length} of them only for the reasons above` : ""})`, ...shown.map(e => e[1]), ...(rest1.length ? [`and, without their details: ${ids(rest1.map(e => e[0].key)).join("; ")}`] : []), ""); }
       const looks = parts.filter(p => p.kind !== "auto" && done.get(p.key)); if (looks.length) out.push("ASKED TO LUCAS", ...looks.map(p => { const r = done.get(p.key); return `${p.key}: ${{ PASS: "OK", FAIL: r.words ? "not OK" : "a check failed, or not OK", SKIP: "skipped", BROKE: "not asked, it broke" }[r.status]}${r.words ? `: "${cut(r.words, Math.max(w, 200))}"` : ""}`; }), "");
       if (this.leftBehind.length) out.push("NOT PUT BACK OR NOT DELETED", ...[...new Set(this.leftBehind)].slice(0, 20).map(e => cut(e, 200)), "");
-      if (this.kept.length) out.push("CHANGED BY LUCAS SINCE THE RUN THAT WAS CUT SHORT, LEFT AS THEY ARE", ...this.kept.slice(0, 20).map(e => cut(e, 200)), "");
+      if (this.kept.length) out.push("CHANGED BY LUCAS HIMSELF, LEFT AS THEY ARE", ...this.kept.slice(0, 20).map(e => cut(e, 200)), "");
       if (this.keeper.blocked.length) { const m = tally(this.keeper.blocked.map(text => ({ from: "", text }))).map(x => x.replace("[] ", "")); out.push(`HELD BACK (writes to what was there before): ${cut(m.join("; "), Math.max(w, 300))}`, ""); }
       const said = parts.filter(p => done.get(p.key)?.status === "PASS" && done.get(p.key).notes?.length); if (said.length && !brief) out.push("NOTES ON WHAT PASSED", ...said.map(p => `${p.key}: ${cut(done.get(p.key).notes.join("; "), w / 2)}`), "");
       const errs = tally(ear.filter(e => e.kind === "error")), warns = tally(ear.filter(e => e.kind === "warn" && e.from === "system"));
@@ -1191,7 +1224,7 @@ export class Panel {
   /** What could not be put back, or was left as he has it now, for the next screen. */
   told(bad = []) { const K = this.runner.kept; if (bad.length) this.said.push(`Não consegui arrumar: ${cut([...bad].join("; "), 300)}`); if (K.length) this.said.push(`Você mudou isto depois da rodada interrompida, então deixei como está: ${cut(K.join("; "), 400)}`); }
   refused(why) { this.draw(...why.map(x => this.line(x, "margin:4px 0;color:#fca5a5;")), this.button("Voltar", BTN, () => this.home(), "back")); }
-  progress(i, n, p) { this.shown = [i, n, p]; this.draw(this.line(`${i} de ${n}`, "font-size:18px;font-weight:700;"), this.line(p.key, "margin:2px 0;color:#9ca3af;font-size:12px;"), this.line("Não mexa no mouse sobre o mapa e deixe esta aba à vista.", "margin:4px 0;font-size:12px;"), this.button("Parar", NO, () => this.runner.stop(), "stop")); this.through1(true); }
+  progress(i, n, p) { this.shown = [i, n, p]; this.draw(this.line(`${i} de ${n}`, "font-size:18px;font-weight:700;"), this.line(p.key, "margin:2px 0;color:#9ca3af;font-size:12px;"), this.line("Não mexa no mouse sobre o mapa e deixe esta aba à vista. O que for criado nesta aba agora é apagado no fim.", "margin:4px 0;font-size:12px;"), this.button("Parar", NO, () => this.runner.stop(), "stop")); this.through1(true); }
   quiet() { if (this.shown && this.runner.running) this.progress(...this.shown); }
   ask(question, { id = "" } = {}) {
     return new Promise(done => {
