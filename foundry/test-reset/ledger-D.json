@@ -988,9 +988,8 @@
      },
      {
       "text": "They read well",
-      "by": "look",
-      "question": "In Trip's window, are the Body and Signature buttons easy to tell apart and to read?",
-      "why": "Whether a row of buttons reads well is a judgment; the script only proves that nothing is cut."
+      "by": "script",
+      "how": "In Shove's and Trip's roll windows, in Modern and Classic, dark and light: the words of the Body and Signature buttons have a contrast of 4.5 or more against the worst color behind them (a gradient's too), letters of 12 px or more, and no button lies over another. It was a look; a number answers it."
      }
     ]
    },
