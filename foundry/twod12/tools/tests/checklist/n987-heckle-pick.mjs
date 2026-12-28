@@ -5,7 +5,7 @@
 // Do: Use an Action of Durgan's that costs more AP than he has left. Expect: A small window: "Use it anyway" in red at the left, Cancel at the right.
 // Do: End the encounter. Expect: The small window shows the Momentum and three rows. One click answers.
 // The whole system runs on _x-b.mjs's page: useAction, the Reaction, the HUD's own buttons, the real pick windows. The ogre's roll window is answered by its test door.
-import { check, needsEyes, stale, done } from "./_kit.mjs";
+import { check, needsEyes, note, stale, done } from "./_kit.mjs";
 import { world, words } from "./_x-b.mjs";
 const B = await world(), { K, $, $$, text } = B;
 B.rect("#twod12-hud", { left: 0, top: 700, width: 1600, height: 200 });
@@ -37,7 +37,8 @@ await sweep; await B.pause(50);
   check("only the roll against her is Doomed", Object.keys(odd).length === 3 && /doom/i.test(odd.Aveline) && !odd.Tobin && !odd.Durgan, odd);
 }
 // ---- 3: with 0 AP. Since v0.0.293 an Action opens its own window, which goes ahead without a question (actions.mjs: spendAP with force); an Action used at once (Shake Off) asks
-stale("\"Use an Action that costs more AP\": most open their own window and go ahead without a question since v0.0.293; Shake Off, used at once, still asks.");
+stale("\"Use an Action that costs more AP\": wrong from the start; most open their own window and go ahead without a question since v0.0.293; Shake Off, used at once, still asks.");
+note("An Action with one Version (his Basic Attack) at 0 AP shows no notice at all, in its window or after it. Lucas's to decide: bugs-B.md.");
 await B.pause(850);   // the bar keeps the selection for a moment after a pick (pickbar.mjs guard)
 delete globalThis.__twod12RollDialog;
 for (let i = 0; i < 3; i++) await B.next(c);

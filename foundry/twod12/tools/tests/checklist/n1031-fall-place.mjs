@@ -4,8 +4,8 @@
 // Do: End turns until Durgan's has passed. The Check is due at its end. Expect: The Check comes first and the next creature can act without waiting. Nobody's turn is skipped or played twice.
 // Do: Heal Durgan so they get up, then play one more round. Expect: Durgan keeps the new place, with one turn in the round and 4 AP.
 // Do: End turns to the next round. On the turn of the first of the two PCs, swap with the other before acting. Expect: The two trade places and the other's turn starts. The first keeps the AP left for later in the round.
-// The system's own Combat, damage, Down window, HUD and Combat tab, on _x-b.mjs's page. (Vigor alone at 0 is Bloodied, not Down: the damage here fills the Health Pool.)
-import { check, needsEyes, note, done } from "./_kit.mjs";
+// The system's own Combat, damage, Down window, HUD and Combat tab, on _x-b.mjs's page.
+import { check, needsEyes, note, stale, done } from "./_kit.mjs";
 import { world } from "./_x-b.mjs";
 const B = await world(), { K, C, $, $$, text } = B, F = "twod12";
 const ave = K.actor("Aveline (level 1)"), dur = K.actor("Durgan (level 1)"), orc = K.actor("Orc Warrior"), ogre = K.actor("Ogre Chieftain");
@@ -24,6 +24,7 @@ const from = (rows, a) => { const i = rows.findIndex(([x]) => x === a); return [
 const next = async () => { await B.press($('.h3-p-init [data-tc="next"]')); await B.pause(300); };
 const turnsSince = n => begun.slice(n).map(([r, x]) => `${r}:${x.replace(" (level 1)", "")}`).join(" ");
 
+stale("\"Take Durgan's Vigor to 0\": wrong from the start. Vigor alone at 0 is Bloodied (Chapter 4); he goes Down when the damage fills his Health Pool, as here.");
 // ---- 1: the orc's turn; the damage fills Durgan's Health Pool; the Down window is answered Collapse
 await next(); const start = B.order(c).join();
 const hit = D.applyToActor(dur, { B: { l: dur.system.pool, n: 0 }, M: { l: 0, n: 0 } }, { announce: false });
@@ -39,7 +40,7 @@ check("the pictures over the HUD say the same: after the orc, the ogre, the next
 for (let i = 0; i < 6 && c.combatant.actor !== dur; i++) await next();
 check("Durgan's turn comes in round 2, after Aveline's", c.round === 2 && c.combatant.actor === dur, [c.round, c.combatant.name]);
 log.length = 0; slow = 900; const t0 = Date.now(); await B.press($('.h3-p-init [data-tc="next"]'));   // dice that take their time
-await B.until(() => at(orc).getFlag(F, "apTurn") === `2:${at(orc).id}`); const took = Date.now() - t0, early = log.includes("check"); await B.pause(2500); slow = 0;
+await B.until(() => at(orc).getFlag(F, "apTurn") === `2:${at(orc).id}`); const took = Date.now() - t0, early = log.includes("check"); await B.until(() => log.includes("check"), 4000); await B.pause(500); slow = 0;
 check("with dice that roll for 0.9 s, the next creature's turn has begun before they are over", took < 800 && !early && c.combatant.actor === orc, { took, early });
 check("and the Check of the turn's end is made, once", log.filter(x => x === "check").length === 1, log);
 await B.next(c); await B.next(c); await B.next(c); await B.next(c);   // round 3, Durgan's turn ended again: with quick dice
@@ -47,12 +48,16 @@ await B.next(c); await B.next(c); await B.next(c); await B.next(c);   // round 3
 check("nobody's turn is skipped or played twice", turnsSince(0) === "1:Aveline 1:Orc Warrior 1:Ogre Chieftain 2:Aveline 2:Durgan 2:Orc Warrior 2:Ogre Chieftain 3:Aveline 3:Durgan 3:Orc Warrior", turnsSince(0));
 
 // ---- 3: healed, up again, one more round
-await dur.update({ "system.damage.bodyLethal": 0 }); for (const s of ["unconscious", "dying", "prone"]) await dur.toggleStatusEffect(s, { active: false }); await C.placesSettled(); await B.hud(400);
-check("up again, Durgan is still before the orc", !dur.system.atZero && !dur.statuses.has("unconscious") && from(hudRows(), ave) === "Aveline,Durgan,Orc Warrior,Ogre Chieftain" && c.combatant.actor === orc, B.order(c));
+const before = ["unconscious", "dying", "prone"].filter(s => dur.statuses.has(s)).join();
+await dur.update({ "system.damage.bodyLethal": 0 }); await B.until(() => !dur.statuses.has("unconscious"), 1500); await C.placesSettled(); await B.hud(400);
+check("healed, he wakes up by himself: no longer Down, Unconscious, Dying or Slowed", before === "unconscious,dying,prone" && !dur.system.atZero && !["unconscious", "dying", "slowed"].some(s => dur.statuses.has(s)), { before, now: [...dur.statuses] });
+await dur.toggleStatusEffect("prone", { active: false });   // he stands
+check("up again, Durgan is still before the orc", from(hudRows(), ave) === "Aveline,Durgan,Orc Warrior,Ogre Chieftain" && c.combatant.actor === orc, B.order(c));
 const n3 = begun.length; let ap = null; for (let i = 0; i < 4; i++) { await next(); if (c.combatant.actor === dur) ap = C.getAP(at(dur)); }   // ap: as that turn begins
 check("one round more: one turn each, Durgan's in the new place", turnsSince(n3) === "3:Ogre Chieftain 4:Aveline 4:Durgan 4:Orc Warrior", turnsSince(n3));
 check("and 4 AP, once that round is played", C.getAP(at(dur)) === 4, C.getAP(at(dur)));
-note(`as that turn began: ${ap} AP (the one before it ended Dying, so Slowed 1 took 1 of the 4; a Check that stabilizes takes none)`);
+stale("\"And 4 AP\": wrong from the start. The turn right after getting up has 3; the 4 come back at its end.");
+note(`as that turn began: ${ap} AP. He regained them at the end of the turn before, still Dying (Slowed 1), and healing gives none back. Lucas's to decide: bugs-B.md.`);
 
 // ---- 4: Swap, from the Order tab
 for (let i = 0; i < 4 && c.combatant.actor !== ave; i++) await next();

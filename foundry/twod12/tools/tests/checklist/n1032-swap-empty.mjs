@@ -19,7 +19,7 @@ B.press($('#twod12-hud .h3-p-init [data-tc="swap"]')); await B.until(() => $(".a
 const win = () => $(".application.pickwin"), opts = () => (win() ? $$(".pa-opt", win()) : []), list = opts().map(b => [text($(".pa-t", b)), text($(".pa-s", b))]);
 check("Swap opens a window: the ally, and An empty place", /Swap Initiative/.test(text(win())) && list.length === 3 && /^Durgan/.test(list[0][0]) && list.slice(1).every(x => x[0] === "An empty place"), list);
 check("each empty place says who acts just before it", list.slice(1).map(x => x[1]).join() === "just after Ogre Chieftain,just after Goblin Sneak", list);
-stale("\"each with who acts just before it\": the ally's row says \"acts now\" (what the swap does), only the empty places say who acts before them.");
+stale("\"each with who acts just before it\": wrong from the start; the ally's row says \"acts now\" (what the swap does), only the empty places say who acts before them.");
 check("the ally's row says that they act now", list[0]?.[1] === "acts now", list[0]);
 
 // ---- 2: the place just after the ogre

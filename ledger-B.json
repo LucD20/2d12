@@ -323,7 +323,7 @@
           {
             "text": "Any Action of Durgan's that costs more AP than he has left opens the small window",
             "by": "stale",
-            "now": "An Action opens its own window, and its Use goes ahead with no question about the AP (a Version he can't pay is struck there; an Action with one Version says nothing). The small window comes only for an Action used at once, without that window: Shake Off, or the Evade key; and for a Regrip or an Interact from the weapon's menu.",
+            "now": "Wrong from the start (the test is of v0.0.987). An Action opens its own window, and its Use goes ahead with no question about the AP (with two or more Versions the one he can't pay is struck there; an Action with one Version, as his Basic Attack, says nothing: bugs-B.md, for Lucas to decide). The small window comes only for an Action used at once, without that window: Shake Off, or the Evade key; and for a Regrip or an Interact from the weapon's menu.",
             "evidence": "module/actions.mjs:1457 (force: !!rdData, since v0.0.293); module/actions.mjs:1244-1246 (used at once, since v0.0.654); the dialog's own line about the AP was taken out in v0.0.370 (module/rolldlg.mjs:880)"
           },
           {
@@ -766,6 +766,12 @@
         "n": 1,
         "claims": [
           {
+            "text": "Take Durgan's Vigor to 0",
+            "by": "stale",
+            "now": "Wrong from the start. Vigor alone at 0 only makes him Bloodied. He goes Down, and the Down window opens, when his total damage reaches his Health Pool: deal that much.",
+            "evidence": "book/rules-src/04-health.md:36 (Bloodied) and :48 (Down); foundry/twod12/module/down.mjs:138 (system.atZero); the test is of v0.1.21, the rule older"
+          },
+          {
             "text": "Durgan's picture moves to just before the orc, on the HUD (its Order tab)",
             "by": "code",
             "check": "Durgan's row moves to just before the orc in the HUD's Order tab",
@@ -863,6 +869,16 @@
         "n": 3,
         "claims": [
           {
+            "text": "Healed, Durgan gets up: no longer Down, Unconscious, Dying or Slowed (he still stands up from Prone)",
+            "by": "code",
+            "check": "healed, he wakes up by himself: no longer Down, Unconscious, Dying or Slowed",
+            "mutation": {
+              "file": "module/twod12.mjs",
+              "find": "      if (actor.statuses?.has(\"unconscious\")) await actor.toggleStatusEffect(\"unconscious\", { active: false });\n",
+              "replace": ""
+            }
+          },
+          {
             "text": "Durgan keeps the new place",
             "by": "code",
             "check": "up again, Durgan is still before the orc",
@@ -883,7 +899,13 @@
             }
           },
           {
-            "text": "and 4 AP (at the round's end; the turn itself has 3 when the one before it ended Dying, Slowed 1)",
+            "text": "and 4 AP (on the turn itself)",
+            "by": "stale",
+            "now": "Wrong from the start, unless Lucas wants the 4 (bugs-B.md, for Lucas to decide). His first turn after getting up has 3 AP: he regained them at the end of the turn before, still Dying (Slowed 1), and healing gives no AP back. The turn after it has 4.",
+            "evidence": "foundry/twod12/module/combat.mjs:394-403 (regainAtTurnEnd); book/rules-src/08-conditions.md:145 and 02-turns.md:90 (Slowed takes from the AP you regain at the end of your turn)"
+          },
+          {
+            "text": "and 4 AP (once that round is played: at the end of his first turn after getting up)",
             "by": "code",
             "check": "and 4 AP, once that round is played",
             "mutation": {
@@ -893,9 +915,9 @@
             }
           },
           {
-            "text": "The same through his real tools: the Heal window or a heal on the Token HUD, and the GM's Unconscious taken off",
+            "text": "The same through his real tools: the Heal window or a heal on the Token HUD",
             "by": "script",
-            "how": "Heal Durgan with the Token HUD's Vigor box (type +N) or actor.update of system.damage, toggleStatusEffect(\"unconscious\", { active: false }); play one round with game.combat.nextTurn(); read game.combat.turns, the apTurn flags written and flags.twod12.ap after his turn."
+            "how": "Heal Durgan with the Token HUD's Vigor box (type +N) or actor.update of system.damage (Unconscious and Dying must go by themselves; only Prone is taken off by hand); play one round with game.combat.nextTurn(); read game.combat.turns, the apTurn flags written and flags.twod12.ap after his turn."
           }
         ]
       },
@@ -1235,8 +1257,8 @@
           {
             "text": "The same in the roll window (against one target)",
             "by": "stale",
-            "now": "With one target the roll window has no picture; with several it has each target's (checked by code), never the attacker's.",
-            "evidence": "foundry/twod12/module/rolldlg.mjs:480-481 (the .rd-who line with cImg only when there are several), since v0.0.646 (commit dfa7f06a)"
+            "now": "Wrong from the start. With one target the roll window has no picture; with several it has each target's (checked by code), never the attacker's.",
+            "evidence": "foundry/twod12/module/rolldlg.mjs:480-481 (the .rd-who line with cImg only when there are several), since v0.0.646 (commit dfa7f06a); the test was written in v0.0.956 (commit 87d8b635)"
           },
           {
             "text": "the roll window, against several targets",
@@ -1277,8 +1299,8 @@
           {
             "text": "Have Tirza use Lay a Hex on the ogre",
             "by": "stale",
-            "now": "Lay a Hex targets You: it readies the next [Spell], and the mark comes when that spell gives the ogre an Effect (Crooked Step with a failed Save).",
-            "evidence": "foundry/twod12/packs/_source/actions/lay-a-hex.action.json (targets: You), since v0.0.883"
+            "now": "Wrong from the start. Lay a Hex targets You: it readies the next [Spell], and the mark comes when that spell gives the ogre an Effect (Crooked Step with a failed Save).",
+            "evidence": "foundry/twod12/packs/_source/actions/lay-a-hex.action.json (targets: You), since v0.0.883; the test was written in v0.0.956 (commit 87d8b635)"
           },
           {
             "text": "The ogre wears a mark's seal with Tirza's picture",
@@ -1642,8 +1664,8 @@
           {
             "text": "Click ×",
             "by": "stale",
-            "now": "The window shows no ×: a question that must be answered hides it. (The close behind it does nothing, checked by code.)",
-            "evidence": "foundry/twod12/styles/items-dialogs.css:857 (.pw-must .window-header button[data-action=close] is display: none), since v0.1.7 (commit 1c791437)"
+            "now": "Wrong from the start. The window shows no ×: a question that must be answered hides it. (The close behind it does nothing, checked by code.)",
+            "evidence": "foundry/twod12/styles/items-dialogs.css:857 (.pw-must .window-header button[data-action=close] is display: none), since v0.1.7 (commit 1c791437), the version that wrote the test too"
           },
           {
             "text": "The window stays when its close is asked for",
@@ -1688,7 +1710,7 @@
           {
             "text": "Durgan is Desperate",
             "by": "stale",
-            "now": "Lethal damage makes him Dying. Desperate comes only when the damage that took him Down was Nonlethal and under 50% (its own window: Desperate and Unconscious, and no Table).",
+            "now": "Wrong from the start. Lethal damage makes him Dying. Desperate comes only when the damage that took him Down was Nonlethal and under 50% (its own window: Desperate and Unconscious, and no Table).",
             "evidence": "foundry/twod12/module/down.mjs:135-149 (afterDamage) and book/rules-src/04-health.md:49-51; the text says Desperate since it was written, v0.1.7"
           },
           {
@@ -1848,7 +1870,7 @@
           {
             "text": "On the screen they are over the list, on one or two lines, none cut",
             "by": "script",
-            "how": "After New Encounter (press [data-ct=encnew] in the tab) and three tokens added (token.toggleCombat): .ct-prep's and .it-head's rects end above the first .ct-c's top; every button's rect is inside .ct-head's; no scrollWidth over clientWidth. Press Init: #twod12-initiative's rect is on the screen."
+            "how": "New Encounter first, since the button of Foundry's that ours presses ([data-action=createCombat] in the tab's header) is a stand-in in the code's check: with no encounter, press [data-ct=encnew] in the tab; within 1 s game.combats.size is 1 more, once, and the new one isn't started. Then three tokens added (token.toggleCombat): .ct-prep's and .it-head's rects end above the first .ct-c's top; every button's rect is inside .ct-head's; no scrollWidth over clientWidth. Press Init: #twod12-initiative's rect is on the screen."
           },
           {
             "text": "In Classic the Combat tab looks right",
@@ -1903,9 +1925,9 @@
         "n": 3,
         "claims": [
           {
-            "text": "It can be resized",
+            "text": "The system asks Foundry for a resizable window (the option it sets; the resize itself is the script's)",
             "by": "code",
-            "check": "Foundry's window of the Combat tab can be resized",
+            "check": "the system asks Foundry for a resizable window of the Combat tab",
             "mutation": {
               "file": "module/tracker.mjs",
               "find": "resizable: true }",
@@ -1979,8 +2001,8 @@
           {
             "text": "The ally's row with who acts just before it",
             "by": "stale",
-            "now": "The ally's row says \"acts now\": what the swap does. Only the empty places say who acts before them.",
-            "evidence": "foundry/twod12/module/carousel.mjs:310, since v0.1.23 (commit ed51888a)"
+            "now": "Wrong from the start. The ally's row says \"acts now\": what the swap does. Only the empty places say who acts before them.",
+            "evidence": "foundry/twod12/module/carousel.mjs:310, since v0.1.23 (commit ed51888a), the version that wrote the test too"
           },
           {
             "text": "On the screen, from each Swap button",

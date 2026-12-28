@@ -32,7 +32,7 @@ check("two columns: Fighting and Unconscious", $$(".kf-r.h span", win()).map(tex
 check("each has its answer under it: Keep fighting, Collapse", $$(".kf-foot button", win()).map(text).join() === "Keep fighting,Collapse", $$(".kf-foot button", win()).map(text));
 
 // ---- 2: the title bar's close, Escape in the window, and Foundry's own Escape (it asks every open window to close)
-stale("\"Click ×\": the window shows none (items-dialogs.css .pw-must hides it, since v0.1.7).");
+stale("\"Click ×\": wrong from the start; the window shows none (items-dialogs.css .pw-must hides it, since v0.1.7).");
 const w = win(), closing = $('.window-header [data-action="close"]', w); await B.press(closing); await B.pause(30);
 check("the title bar's close does nothing", !!closing && win() === w);
 $('[data-k="fight"]', w).focus(); const esc = B.key("Escape"); await B.pause(30);
@@ -43,7 +43,7 @@ check("asked to close, as Foundry's own Escape does, it stays too", win() === w 
 // ---- 3
 await B.press(button("fight")); await h; await B.pause(150);
 check("Keep fighting closes it", !win());
-stale("\"Desperate and Slowed\": Lethal damage makes him Dying (and Slowed 1); Desperate comes after a Nonlethal hit, whose window shows no Table.");
+stale("\"Desperate and Slowed\": wrong from the start; Lethal damage makes him Dying (and Slowed 1); Desperate comes after a Nonlethal hit, whose window shows no Table.");
 check("he fights on: Dying, not Unconscious", dur.statuses.has("dying") && !dur.statuses.has("unconscious") && !dur.statuses.has("desperate") && dur.getFlag(F, "downChoice") === "fighting", [...dur.statuses]);
 check("and Slowed 1", slowed(dur).length === 1 && slowed(dur)[0][1] === 1 && dur.statuses.has("slowed"), slowed(dur));
 // the same with Nonlethal damage: the window of Desperate

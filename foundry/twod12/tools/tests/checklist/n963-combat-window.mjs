@@ -32,7 +32,7 @@ const pop = B.tracker({ popout: true }), hostOf = t => t.list()?.parentElement;
 check("the same list opens in the window: the same top, the same creatures", !!pop.list() && text(head(pop)) === text(head(trk)) && rowsOf(pop).length === 3 && rowsOf(pop).join() === rowsOf(trk).join(), [rowsOf(pop), rowsOf(trk)]);
 check("the window's inside has the class that hides Foundry's parts and gives Classic's frame", hostOf(pop)?.classList.contains("window-content") && hostOf(pop).classList.contains("twod12-trk") && hostOf(pop).querySelectorAll(":scope > *").length === 3, hostOf(pop)?.className);
 // ---- 3
-check("Foundry's window of the Combat tab can be resized", CONFIG.ui.combat.DEFAULT_OPTIONS.window.resizable === true && CONFIG.ui.combat.DEFAULT_OPTIONS.window.title === "Combat", CONFIG.ui.combat.DEFAULT_OPTIONS.window);
+check("the system asks Foundry for a resizable window of the Combat tab", CONFIG.ui.combat.DEFAULT_OPTIONS.window.resizable === true && CONFIG.ui.combat.DEFAULT_OPTIONS.window.title === "Combat", CONFIG.ui.combat.DEFAULT_OPTIONS.window);
 check("it opens 420 wide, and the docked tab keeps its own size", pop.app.place?.width === 420 && trk.app.place === null, [pop.app.place, trk.app.place]);
 
 // ---- 4: Begin, and the AP in the window
