@@ -11,12 +11,12 @@
    "frequency": "Round",
    "cost": "1 AP",
    "traits": [
-    "witch",
     "power",
     "save",
     "focus",
+    "innate",
     "spell",
-    "innate"
+    "witch"
    ],
    "distance": "6 sq.",
    "target": "One enemy",
@@ -37,7 +37,18 @@
      "label": "Tier 3",
      "text": "No effect."
     }
-   ]
+   ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "While the target is Riled by this spell, Obscured doesn't apply to your Actions against them."
+     }
+    ]
+   }
   },
   {
    "name": "Lay a Hex",

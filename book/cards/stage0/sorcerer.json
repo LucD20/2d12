@@ -162,11 +162,11 @@
     },
     {
      "label": "Tier 2",
-     "text": "[V] 1d8! + [Mod] + your heat dice Fi."
+     "text": "[V] 1d8! + [Mod] Fi, plus your heat dice."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 2d8! + [Mod] + your heat dice Fi."
+     "text": "[V] 2d8! + [Mod] Fi, plus your heat dice."
     }
    ],
    "overcast": {
@@ -175,7 +175,7 @@
     ],
     "stretches": [
      {
-      "surge": 2,
+      "surge": 1,
       "text": "on a Tier 3, the target also gains Lingering [V] 1d4 Fi (Bo/In).",
       "tiers": [
        3
@@ -243,7 +243,7 @@
     ],
     "stretches": [
      {
-      "surge": 2,
+      "surge": 1,
       "text": "each creature with a Tier 1 also gains Lingering [V] 1d4 Fi (Bo/In).",
       "tiers": [
        1

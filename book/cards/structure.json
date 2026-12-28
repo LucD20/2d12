@@ -522,7 +522,7 @@
    },
    {
     "label": "Overcast",
-    "text": "Carry. **+2 Surge:** each creature with a Tier 1 also gains Lingering [V] 1d4 Fi (Bo/In)."
+    "text": "Carry. **+1 Surge:** each creature with a Tier 1 also gains Lingering [V] 1d4 Fi (Bo/In)."
    }
   ],
   "blocks": [],
@@ -3678,15 +3678,15 @@
    },
    {
     "label": "Tier 2",
-    "text": "[V] 1d8! + [Mod] + your heat dice Fi."
+    "text": "[V] 1d8! + [Mod] Fi, plus your heat dice."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 2d8! + [Mod] + your heat dice Fi."
+    "text": "[V] 2d8! + [Mod] Fi, plus your heat dice."
    },
    {
     "label": "Overcast",
-    "text": "Carry. **+2 Surge:** on a Tier 3, the target also gains Lingering [V] 1d4 Fi (Bo/In)."
+    "text": "Carry. **+1 Surge:** on a Tier 3, the target also gains Lingering [V] 1d4 Fi (Bo/In)."
    }
   ],
   "blocks": [],
@@ -3823,12 +3823,12 @@
   "area": null,
   "target": "One enemy",
   "traits": [
-   "witch",
    "power",
    "save",
    "focus",
+   "innate",
    "spell",
-   "innate"
+   "witch"
   ],
   "cost": "1 AP",
   "body": [
@@ -3847,6 +3847,10 @@
    {
     "label": "Tier 3",
     "text": "No effect."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry. **+1 Surge:** While the target is Riled by this spell, Obscured doesn't apply to your Actions against them."
    }
   ],
   "blocks": [],

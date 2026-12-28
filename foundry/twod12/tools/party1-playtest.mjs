@@ -197,7 +197,7 @@ export const PARTY1_CARDS = [
     flavor: "Your gaze settles on them, and their thoughts turn sour and clumsy.",
     frequency: "Round",
     cost: "1 AP",
-    traits: ["witch", "power", "save", "focus", "spell", "innate"],
+    traits: ["power", "save", "focus", "innate", "spell", "witch"],
     distance: "6 sq.",
     target: "One enemy",
     body: [
@@ -206,7 +206,8 @@ export const PARTY1_CARDS = [
       { label: "Tier 2", text: "Riled 1 (1 round)." },
       { label: "Tier 3", text: "No effect." }
     ],
-    foundry: { img: "icons/svg/eye.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "the Mind Save, then Riled 2 (Tier 1) or Riled 1 (Tier 2) for 1 round." }
+    overcast: { school: ["carry"], stretches: [{ surge: 1, text: "While the target is Riled by this spell, Obscured doesn't apply to your Actions against them." }] },
+    foundry: { img: "icons/svg/eye.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "the Mind Save, then Riled 2 (Tier 1) or Riled 1 (Tier 2) for 1 round. Its Overcast (not usable at rank 1)." }
   },
   {
     name: "Lay a Hex",
