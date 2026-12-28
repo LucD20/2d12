@@ -63,7 +63,8 @@
             "text": "In Classic the window and the marks still look right",
             "by": "look",
             "question": "Is the Initiative window good to read in Classic, with the map's marks behind it?",
-            "why": "an opinion of the painted look; the values (place, size, color) are the script's"
+            "why": "an opinion of the painted look; the values (place, size, color) are the script's",
+            "asked": "n963-combat-window#1 look"
           }
         ]
       },
@@ -280,10 +281,9 @@
             "how": "After Heckle's Use: .twod12-pickbar's rect is inside .h3-side's rect and not clipped by its scroll; each button's img.naturalWidth > 0; on canvas.interface the number Text for each target has getBounds() within its token's bounds (upper right corner) and the same digit as the button; read again with Look on Classic."
           },
           {
-            "text": "In Classic the question is easy to read",
-            "by": "look",
-            "question": "In Classic, are the pictures and the numbers of Heckle's question clear at a glance?",
-            "why": "readability at a glance is a person's; the places and sizes are the script's"
+            "text": "In Classic the question is easy to read: its words, numbers and pictures",
+            "by": "script",
+            "how": "recipes-b.mjs n987-heckle-pick#1.2: in Classic, for each row of .twod12-pickbar: contrast 4.5 or more for the name and the number, words of 11 px or more, a picture of 18 px or more, no text cut."
           }
         ]
       },
@@ -456,10 +456,9 @@
             "how": "With an NPC-heavy fight and Aveline selected: .h3-glance's rect: bottom within 2 px of .h3-side's top (or #twod12-hud's), right edge equal to the pane's; .gl-rm: getComputedStyle's border-left-color (or its ::before background) is the look's gold (compare with --gold of the root), height over 60% of the pictures'. In Modern and Classic."
           },
           {
-            "text": "In Classic it reads at a glance",
-            "by": "look",
-            "question": "In Classic, can you tell at a glance who acts, who is next and where the Round ends?",
-            "why": "reading it at a glance is a person's; places and colors are the script's"
+            "text": "In Classic it reads at a glance: who acts, who is next, where the Round ends",
+            "by": "script",
+            "how": "recipes-b.mjs n990-order-glance#1.3: in Classic the name, the Round, the mark's number and Next have a contrast of 4.5 or more, nothing is cut, the pictures and the mark stand apart in a row, the acting creature above them."
           }
         ]
       },
@@ -619,7 +618,8 @@
             "text": "In Classic the panel looks right",
             "by": "look",
             "question": "In Classic, does the panel \"When is it offered?\" look like the rest of the HUD?",
-            "why": "whether it belongs to the look is a person's judgment"
+            "why": "whether it belongs to the look is a person's judgment",
+            "asked": "n998-next-compact#1 look"
           }
         ]
       },
@@ -1037,7 +1037,8 @@
             "text": "In Classic the three places look right",
             "by": "look",
             "question": "In Classic, do the Next buttons and the turn order over the HUD look like the rest of the HUD?",
-            "why": "an opinion of the painted look; the values (place, size, color) are the script's"
+            "why": "an opinion of the painted look; the values (place, size, color) are the script's",
+            "asked": "n998-next-compact#1 look"
           }
         ]
       },
@@ -1217,7 +1218,8 @@
             "text": "The figures fill their frames as on the map",
             "by": "look",
             "question": "Side by side, does each figure in the HUD look as big in its frame as on its token?",
-            "why": "how much of a painted figure fills a circle is seen, not measured"
+            "why": "how much of a painted figure fills a circle is seen, not measured",
+            "asked": "n956-token-size#1 look"
           }
         ]
       },
@@ -1287,9 +1289,8 @@
           },
           {
             "text": "They stay readable",
-            "by": "look",
-            "question": "Can you read every name, AP and Initiative number with the pictures at that size?",
-            "why": "readability is a person's judgment"
+            "by": "script",
+            "how": "recipes-b.mjs n956-token-size#3.2: in the strip and in the Order tab, in both looks, each name, AP and Initiative number is in front (elementFromPoint), whole, and its words have a contrast of 4.5 or more."
           }
         ]
       },
@@ -1509,7 +1510,8 @@
             "text": "In Classic the numbers look like the pips",
             "by": "look",
             "question": "In Classic, do the AP numbers on the pictures look like the AP gems under the HUD?",
-            "why": "an opinion of the painted look; the values (place, size, color) are the script's"
+            "why": "an opinion of the painted look; the values (place, size, color) are the script's",
+            "asked": "n998-next-compact#1 look"
           }
         ]
       },
@@ -1654,7 +1656,8 @@
             "text": "In Classic the window looks right",
             "by": "look",
             "question": "In Classic, is the Down window good to read, and does it look like the other windows?",
-            "why": "an opinion of the painted look; the values (place, size, color) are the script's"
+            "why": "an opinion of the painted look; the values (place, size, color) are the script's",
+            "asked": "n998-next-compact#1 look"
           }
         ]
       },
@@ -1804,9 +1807,8 @@
           },
           {
             "text": "The arrows can be told apart",
-            "by": "look",
-            "question": "Is it clear which goblins the two arrows point to?",
-            "why": "two curved arrows to two neighbors can overlap; whether they read is a person's judgment"
+            "by": "script",
+            "how": "recipes-b.mjs n1023-one-window-look#1.2: the two tips are half a square apart or more, each at its own goblin's edge, 20 px or more on the screen, and nothing covers them."
           }
         ]
       },
@@ -1876,7 +1878,8 @@
             "text": "In Classic the Combat tab looks right",
             "by": "look",
             "question": "In Classic, does the Combat tab before the fight look like the HUD's Order tab?",
-            "why": "an opinion of the painted look; the values (place, size, color) are the script's"
+            "why": "an opinion of the painted look; the values (place, size, color) are the script's",
+            "asked": "n963-combat-window#1 look"
           }
         ]
       },
@@ -1917,7 +1920,8 @@
             "text": "The window looks right in Classic",
             "by": "look",
             "question": "Does the popped-out Combat window look like one of the system's windows?",
-            "why": "an opinion of the painted look; the values (place, size, color) are the script's"
+            "why": "an opinion of the painted look; the values (place, size, color) are the script's",
+            "asked": "n963-combat-window#1 look"
           }
         ]
       },
