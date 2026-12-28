@@ -9,26 +9,33 @@ A script Lucas runs once inside his own Foundry (V14, the 2d12 system, as GM). I
 | `recipes-demo.mjs` | three real tests as examples; in dist only while the six files are empty |
 | `build.mjs` | joins all of it into `dist/2d12-live-tests.js` (`--check`: is dist behind? `--claims FILE`: which claims have no recipe) |
 | `macro.js` | the macro he pastes |
-| `smoke.mjs`, `_bench.mjs`, `_bench-page.mjs` | the proof without Foundry |
+| `smoke.mjs`, `_bench.mjs`, `_bench-page.mjs` | the proof without Foundry: the runner's own promises (`node smoke.mjs`, about 2 minutes), one group (`--only`), all six and a table (`--all`; `RED=300` prints what isn't PASS) |
 
 ## How it is run
 
 1. Open a world of the 2d12 system as GM, best a new and empty one, with nobody else connected and no fight begun. Keep the tab in view: a hidden tab stops the map's animation, so the clock of a part stops with it.
-2. Make a Script macro with the text of `macro.js` and press it. The panel opens.
+2. Make a Script macro with the text of `macro.js` and press it. The panel opens and says how long a run takes (a guess read from the recipes; once a part has run here, its own time). Where GitHub can't be reached, the macro asks for the file: he downloads it on any computer and picks it, or pastes its text. Half a file, or a web page saved by mistake, is refused.
 3. **Rodar tudo** runs every part that needs nobody, then asks the looks one after another. **Só os visuais**, **Com jogador** (a player's window must be connected), **Só os que falharam** and **Rodar um teste** run less.
 4. At the end press **Copiar relatório** and paste it in the chat.
 
-**Parar** ends the step at once, cleans up and gives the report so far. After F5, a crash or Parar, press the macro again: it first puts back what was left, then offers to go on where it stopped. A part that froze the tab is reported BROKE and not run again.
+**Parar** ends the step at once, cleans up and gives the report so far. After F5, a crash or Parar, press the macro again: it first puts back what was left, then offers to go on where it stopped. A part that froze the tab is reported BROKE and not run again. When the cut run is more than an hour old, it first says what it would delete and waits for his press.
+
+Keep only this window of the world open, and don't work in it while the parts run by themselves: what is made in this window then is taken for the tests' and deleted.
 
 ## What it promises
 
-- It doesn't start when: he isn't GM; the system isn't twod12; somebody else is connected (but for "Com jogador"); a fight is begun; the map is off; the browser can't keep the copy of his settings; the script would read a second copy of the system. Another Foundry than 14, another system version, a world with things in it and manual dice are only warned about.
+- It doesn't start when: he isn't GM; the system isn't twod12; somebody else is connected (but for "Com jogador"); a fight is begun; the map is off; the browser can't keep the copy of his settings; the script would read a second copy of the system; the tests already run in another tab of this browser; another browser's run left its things in this world (it offers to clear them, and asks if that run is still going on). Another Foundry than 14, another system version, a world with things in it and manual dice are only warned about.
 - It works in a scene of its own, which he views and players don't see (with a player, that scene is made the active one and his is made active again at the end).
-- Everything made while a test runs gets the flag `twod12.liveTest` as it is created, and is deleted after the test. The scene goes at the end.
+- Everything made in this window while a test runs gets the flag `twod12.liveTest` as it is created, and is deleted after the test. The scene goes at the end. A document without that flag is never deleted, so what he makes in a second window of the same world stays; so does a setting or the clock when he changes it there (named in the report under "CHANGED BY LUCAS HIMSELF"). With a player, that player's chat messages go too.
 - A write to a document that was there before is refused by Foundry's own "pre" hooks and named in the report ("HELD BACK"). The exceptions: while Lucas is asked something the world is his, so his own changes go through; and his user's flags, which are put back.
-- His settings, his user's flags, the system's keys in localStorage, the world's clock, the sidebar, the scene he was on, its pan and zoom are copied to localStorage first and put back at the end, or at the next start after a crash.
+- His settings, his user's flags, the system's keys in localStorage, the world's clock, the sidebar, the scene he was on, its pan and zoom are copied to localStorage first and put back at the end, or at the next start after a crash. A setting of any other module that a test changes is copied just before it is written.
+- After a crash only what the run itself wrote is put back. What has another value by then was changed by Lucas, and stays; the panel and the report name it. A setting that the server doesn't take back is tried again at the next start.
+- The tests' scene carries a copy of the world's settings too, so that another browser can put them back.
+- After each test the windows, questions on the map, selections and targets it left are closed, again once its fight is gone (the system then asks how the encounter ended). Windows that were open before the run, and those of his own documents, stay.
+- One test never stops the others: a staging or a cleaning that breaks is BROKE and the next test runs. Only five in a row, Parar, or somebody who connects end the run.
+- The page's own `alert`, `confirm` and `prompt` would hold the tab: they are answered with a no, and noted.
 - After each test the settings go back to the *base*: the 2d12 settings at their defaults, no dice animation, the test list closed, Modern, dark. So a test reads the same in every world.
-- The Test checklist's own answers are never read, written or put back.
+- The Test checklist's own answers are never written or put back.
 - A part has 30 seconds (`timeout`). One that hangs is BROKE and the next one runs.
 
 ## The results
@@ -36,7 +43,9 @@ A script Lucas runs once inside his own Foundry (V14, the 2d12 system, as GM). I
 - **PASS**: every check held, and there was at least one.
 - **FAIL**: the game did something else. The line has what came and what was expected. A console error during the part that isn't Foundry's own fails it too.
 - **BROKE**: the script couldn't do the step (an element or a function not found, a time-out, no check made). The script's fault until shown otherwise.
-- **SKIP**: with its reason.
+- **SKIP**: with its reason. A part that `needs` one that failed, broke or was skipped is a SKIP that names it.
+
+The report stays under 20,000 characters: a reason that three parts or more share is said once, as [C1], with the parts' ids; a part with a reason of its own keeps its line. If that is still too long, the details are cut shorter, the notes go, and at last the reds that don't fit are ids only.
 
 ## Writing a recipe
 
@@ -57,12 +66,13 @@ export default {
 - `claim` begins with the test's id and `#`. Several parts may share a claim; the runner gives them the keys `id#1`, `id#1.2`, `id#1 look`.
 - `kind`: `auto`; `look` (Lucas judges; `question` is asked after `run`, in short plain Portuguese); `player` (only in "Com jogador").
 - `timeout`: ms, 30000 by default (a question's wait doesn't count). `skip: "why"`: never run, such as a known bug that freezes the tab.
-- The auto parts of a test run in order in one staging. `fresh: true` stages it anew first. `needs: "<claim>"`: SKIP when that part broke.
+- The auto parts of a test run in order in one staging. `fresh: true` stages it anew first. `needs: "<claim>"`: SKIP when that part failed, broke or was skipped. `after: "<claim>"`: it stands on what that part did, not on its answer, so it runs when that one failed, and is a SKIP only when it broke or was skipped. Both have it staged first when it isn't in the run.
 - **The looks run later, in a staging of their own.** So a look can't stand on what an auto part did: it does its own steps after `setup`, or names the part in `needs` and that one is done again first.
-- `t.shared` is an object kept from part to part (and from `setup`).
+- `t.shared` is an object kept from part to part (and from `setup`). A function kept there may use the `t` of the part that made it: its checks and its time are the running part's. After a part that ran out of time it is dead, so that what hung can't write into the next part. `t` still works inside `onCleanup`, for 20 seconds; a check there counts for nothing.
+- A promise nobody waits for, a timer that throws, `throw null`: they end up in the part's result, never in the run's.
 - A check compares; a step that can't be done throws. Use `t.need` and `t.until` for steps, `t.check`, `t.equal`, `t.near` for claims, so that BROKE and FAIL mean what they say.
 - The map is 30 x 20 squares of 100 px, with no walls and global light; (0, 0) is the top left square. The HUD covers the bottom of the screen: rows 6 to 12 are a good place.
-- Run it: `node smoke.mjs --only recipes-b.mjs n1031-fall-place` (no build needed). The bench runs the system's real code but has no layout: give a box in `smoke-rects-b.json` where a step needs one. A FAIL about a color, a size or a place can be the bench's.
+- Run it: `node smoke.mjs --only recipes-b.mjs n1031-fall-place` (no build needed). The bench runs the system's real code, its sheets and its style sheets (colors, sizes in px, what is hidden), but has no layout: give a box in `smoke-rects-b.json` where a step needs one. A FAIL about a size or a place can be the bench's.
 - Don't commit `dist` from a group's branch: it is built once all six are in.
 
 ### The helper `t`
@@ -90,28 +100,29 @@ An element is given as a selector, an element or a window. A creature (`who`) is
 | `put(who, "Hindered", { value, origin, until, rounds, over, extra })` * | a Condition or an Effect, by effects.mjs createEffect; answers the ActiveEffect |
 | `health(who, { vigor, resolve, bloodied, strained, surge })` * | sets the Lethal damage taken, with no blow |
 | `damage(who, { vigor, resolve, nonlethal, from, wait = 1500 })` * | a blow through Guard, Interrupts and Down. Answers `{ landed, over }`: a Reaction that holds it leaves `landed` false, and `over` is its promise |
-| `hit(from, targets, n, { strike = true, title, tier = 2, pool = "B", sub, traits, wait })` * | an attack's damage card for n, by its own path; `{ landed, over, msg }` |
+| `hit(from, targets, n, { strike = true, title, tier = 2, pool = "B", sub, traits, wait })` * | an attack's damage card for n, by its own path; `{ landed, over, msg }`, once the chat has drawn the card |
 
 **The fight and Actions**
 
 | | |
 |---|---|
-| `combat(names, { begin = true, order, exact, init, squad = true })` * | names null: everyone. `order`: the turns wanted; the system sets the sides out by its own rule, `exact: true` writes the places by hand. `init: { name: n }`. |
+| `combat(names, { begin = true, order, exact, init, squad = true })` * | names null: everyone. `order`: the turns wanted; the system sets the sides out by its own rule, `exact: true` writes the places by hand, with no empty place between them. `init: { name: n }`, or `{ name: null }`: that one hasn't rolled; `init: false`: nobody has. `begin: false` leaves the fight prepared. |
 | `fight`, `turnOf(who)` *, `endTurn({ wait, squad })` *, `ap(who)`, `setAP(who, n)` * | `endTurn` answers the next combatant. A squad's question (which one goes) gets its first answer; `squad: false` leaves it to you. |
 | `select(...who)` *, `release()` *, `target(...who)` *, `untarget()` * | |
 | `use(who, action, { via = "hud", ap, tier, roll, shift, wait, opts })` * | presses the HUD's button, the sheet's (`via: "sheet"`) or calls useAction (`via: "code"`). `tier` or `roll` also answers the roll window. Answers `{ item, window, msg }` |
-| `roll({ tier, ap, weapon, attr, press = true, wait })` * | the open roll window: its Version, its own "force this Tier" (4 a Critical), Roll. Answers the card's message |
+| `roll({ tier, ap, weapon, attr, press = true, wait })` * | the open roll window: its Version, its own "force this Tier" (4 a Critical), Roll. A card with no Critical line is rolled with 11 and 11; a Save gets the dice that give that Tier. An Action with no Tiers is just used, and a note says so. Where none of this can be done it is BROKE and says to use `dice()`. Answers the message of the roll's own card, not a line that comes before it ("Escalation rises"), once the chat has drawn it; null when none came |
 | `hudEl()`, `hudRow(who, action, { soft })` *, `sheet(who or item, { tab })` * | |
 
 **Windows and the page**
 
 | | |
 |---|---|
-| `$(sel, root)`, `$$(sel, root)`, `text(el)` | |
+| `$(sel, root)`, `$$(sel, root)` | |
+| `text(el)`, `shownText(el)` | the words as they are written, whatever a style does to them (capitals, hidden parts); the words as the screen shows them |
 | `windowOf(q)`, `window(q, { timeout, soft })` *, `closeWindow(q)` * | q: an id, a class, a selector or a RegExp for the title. The app (`.element`), or null; `window` waits for it |
 | `box(el)`, `css(el, prop, pseudo)`, `visible(el)`, `inView(el, slack)`, `inside(el, box, slack)`, `cutText(el)` | a box is `{ left, top, right, bottom, width, height, x, y }`, x and y its middle; `cutText`: the texts wider than their element |
 | `at(x, y)`, `covered(el, dx, dy)` | what the mouse would find there, the panel left out; null when nothing covers the element |
-| `contrast(el, { under, pseudo, color })`, `readable(label, el, min = 4.5, o)` | `{ ratio, color, background, solid, picture }`; the check on it. `under: "#fff"`: what lies behind when nothing solid does |
+| `contrast(el, { under, pseudo, color })`, `readable(label, el, min = 4.5, o)` | `{ ratio, best, color, background, solid, gradient, picture }`; the check on it. A gradient counts with each of its colors and `ratio` is the worst; one that is only a thin line is left out. `picture`: an image lies in between, whose colors nobody can tell; `readable` then adds a note. `under: "#fff"`: what lies behind when nothing solid does |
 | `click(el, { shift, ctrl, alt, x, y, detail, force })` *, `rightClick(el, o)` * | the mouse's events. A button that is off is BROKE. |
 | `hover(el, { css = true })` *, `unhover(el)` * | also turns on the page's `:hover` rules, which an event can't |
 | `key(key, { shift, ctrl, alt, el, code })` *, `type(el, words, { enter })` * | |
@@ -158,6 +169,7 @@ Not found in the docs, so the first run in Foundry has to show it. Each one ends
 - `randomFace` is what `DiceTerm#roll` asks when the dice aren't manual;
 - the ruler's labels have the class `waypoint-label`;
 - `setTarget`, `control` and the HUD answer within 350 ms;
+- `updateSetting` and `updateWorldTime` are called before `ClientSettings#set` and `GameTime#set` answer in the window that asked (so a call at any other time is another window's);
 - a "pre" hook's false for one document of a batch leaves the others alone;
 - Foundry redraws its scheme when `core.uiConfig` is set, and puts `theme-light` or `theme-dark` on the page;
 - `renderer.extract.canvas` (PIXI 7) answers at once.
