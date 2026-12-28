@@ -463,6 +463,53 @@
   "after": [],
   "passive": false
  },
+ "Black Ice": {
+  "name": "Black Ice",
+  "ranks": "Water 1 • Alteration 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "Frost races across the ground until it shines like dark glass.",
+  "distance": "6 sq.",
+  "area": "1 Burst",
+  "target": "All creatures in the Area",
+  "traits": [
+   "power",
+   "save",
+   "area",
+   "focus",
+   "spell"
+  ],
+  "cost": "2 AP",
+  "body": [
+   {
+    "label": "Save",
+    "text": "Instinct"
+   },
+   {
+    "label": "Tier 1",
+    "text": "Hindered 2 (EoT); Prone."
+   },
+   {
+    "label": "Tier 2",
+    "text": "Hindered 1 (EoT)."
+   },
+   {
+    "label": "Tier 3",
+    "text": "No effect."
+   },
+   {
+    "label": "Effect",
+    "text": "For 2 rounds, the Area is Difficult Terrain for every creature, and creatures in the Area have Steadiness −1."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry, Echo. **+1 Surge:** on a Tier 1 or 2, each target also takes [V] 1d6! Co."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Blade and Bow": {
   "name": "Blade and Bow",
   "ranks": null,
@@ -6151,6 +6198,83 @@
   "after": [],
   "passive": false
  },
+ "Rime Barrier": {
+  "name": "Rime Barrier",
+  "ranks": "Water 1 • Conjuration 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "A ridge of jagged, waist-high ice erupts from the ground with a sharp crack.",
+  "distance": "6 sq.",
+  "area": "Line 3",
+  "target": null,
+  "traits": [
+   "power",
+   "area",
+   "focus",
+   "spell"
+  ],
+  "cost": "2 AP · 1 Surge",
+  "body": [
+   {
+    "label": "Effect",
+    "text": "For 2 rounds, a wall of ice rises in each square of the Line on solid ground that holds no creature or object. Each square blocks movement, its corners are solid, and it gives Medium cover (never Total cover) without blocking Line of Effect or sight. Any creature adjacent to a square of the wall can use a 1 AP Action (no roll, no free hand needed) to shatter that square of the wall."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry, Echo. **+1 Surge:** each shattered square becomes Difficult Terrain until the spell ends."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Rime Lance": {
+  "name": "Rime Lance",
+  "ranks": "Water 1 • Evocation 1",
+  "escalation": null,
+  "frequency": "At-will",
+  "flavor": "A jagged shard of ice leaps from your palm and rimes the wound.",
+  "distance": "6 / 12 / 18 sq.",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "power",
+   "ranged",
+   "strike",
+   "focus",
+   "spell"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Attack",
+    "text": "Power vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "[V] 1d4! Co."
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1d6! Co; Hindered 1 (EoT)."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 2d6! Co; Hindered 2 (EoT)."
+   },
+   {
+    "label": "Critical",
+    "text": "[V] 1d8! Co."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry. **+1 Surge:** on a Tier 2 or 3, the target is Hindered (EoT) instead."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Rime Strike": {
   "name": "Rime Strike",
   "ranks": null,
@@ -8213,6 +8337,53 @@
   "blocks": [],
   "after": [],
   "passive": true
+ },
+ "Undertow": {
+  "name": "Undertow",
+  "ranks": "Water 1 • Enchantment 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "Cold water swirls around their boots and tugs them back with every step.",
+  "distance": "6 sq.",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "power",
+   "save",
+   "focus",
+   "spell",
+   "woven"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Save",
+    "text": "Body"
+   },
+   {
+    "label": "Tier 1",
+    "text": "For 2 rounds, while woven, the target is Hindered 2, and when they end their turn they are Pulled 1."
+   },
+   {
+    "label": "Tier 2",
+    "text": "For 2 rounds, while woven, the target is Hindered 1, and when they end their turn they are Pulled 1."
+   },
+   {
+    "label": "Tier 3",
+    "text": "No effect."
+   },
+   {
+    "label": "Special",
+    "text": "This spell ends if the target is beyond its Distance."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry, Echo. **+1 Surge:** on a Tier 1 or 2, Pulled 2 instead of Pulled 1."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
  },
  "Vanish": {
   "name": "Vanish",

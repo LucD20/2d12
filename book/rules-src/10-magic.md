@@ -166,3 +166,11 @@ Any caster who meets their ranks can choose these. A class's own spells are in i
 @@CARD:Borrowed Pace@@
 
 @@CARD:Frays of Sleep@@
+
+@@CARD:Rime Lance@@
+
+@@CARD:Black Ice@@
+
+@@CARD:Rime Barrier@@
+
+@@CARD:Undertow@@

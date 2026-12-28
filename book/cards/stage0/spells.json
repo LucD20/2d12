@@ -182,6 +182,197 @@
      }
     }
    }
+  },
+  {
+   "name": "Rime Lance",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Water 1 • Evocation 1",
+   "flavor": "A jagged shard of ice leaps from your palm and rimes the wound.",
+   "frequency": "At-will",
+   "cost": "1 AP",
+   "traits": [
+    "power",
+    "ranged",
+    "strike",
+    "focus",
+    "spell"
+   ],
+   "distance": "6 / 12 / 18 sq.",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Attack",
+     "text": "Power vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[V] 1d4! Co."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1d6! Co; Hindered 1 (EoT)."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 2d6! Co; Hindered 2 (EoT)."
+    },
+    {
+     "label": "Critical",
+     "text": "[V] 1d8! Co."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "on a Tier 2 or 3, the target is Hindered (EoT) instead."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Black Ice",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Water 1 • Alteration 1",
+   "flavor": "Frost races across the ground until it shines like dark glass.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "save",
+    "area",
+    "focus",
+    "spell"
+   ],
+   "distance": "6 sq.",
+   "area": "1 Burst",
+   "target": "All creatures in the Area",
+   "body": [
+    {
+     "label": "Save",
+     "text": "Instinct"
+    },
+    {
+     "label": "Tier 1",
+     "text": "Hindered 2 (EoT); Prone."
+    },
+    {
+     "label": "Tier 2",
+     "text": "Hindered 1 (EoT)."
+    },
+    {
+     "label": "Tier 3",
+     "text": "No effect."
+    },
+    {
+     "label": "Effect",
+     "text": "For 2 rounds, the Area is Difficult Terrain for every creature, and creatures in the Area have Steadiness −1."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry",
+     "echo"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "on a Tier 1 or 2, each target also takes [V] 1d6! Co."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Rime Barrier",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Water 1 • Conjuration 1",
+   "flavor": "A ridge of jagged, waist-high ice erupts from the ground with a sharp crack.",
+   "frequency": "Round",
+   "cost": "2 AP · 1 Surge",
+   "traits": [
+    "power",
+    "area",
+    "focus",
+    "spell"
+   ],
+   "distance": "6 sq.",
+   "area": "Line 3",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "For 2 rounds, a wall of ice rises in each square of the Line on solid ground that holds no creature or object. Each square blocks movement, its corners are solid, and it gives Medium cover (never Total cover) without blocking Line of Effect or sight. Any creature adjacent to a square of the wall can use a 1 AP Action (no roll, no free hand needed) to shatter that square of the wall."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry",
+     "echo"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "each shattered square becomes Difficult Terrain until the spell ends."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Undertow",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Water 1 • Enchantment 1",
+   "flavor": "Cold water swirls around their boots and tugs them back with every step.",
+   "frequency": "Round",
+   "cost": "1 AP",
+   "traits": [
+    "power",
+    "save",
+    "focus",
+    "spell",
+    "woven"
+   ],
+   "distance": "6 sq.",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Save",
+     "text": "Body"
+    },
+    {
+     "label": "Tier 1",
+     "text": "For 2 rounds, while woven, the target is Hindered 2, and when they end their turn they are Pulled 1."
+    },
+    {
+     "label": "Tier 2",
+     "text": "For 2 rounds, while woven, the target is Hindered 1, and when they end their turn they are Pulled 1."
+    },
+    {
+     "label": "Tier 3",
+     "text": "No effect."
+    },
+    {
+     "label": "Special",
+     "text": "This spell ends if the target is beyond its Distance."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry",
+     "echo"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "on a Tier 1 or 2, Pulled 2 instead of Pulled 1."
+     }
+    ]
+   }
   }
  ]
 }
