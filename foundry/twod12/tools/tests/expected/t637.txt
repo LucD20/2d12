@@ -1,4 +1,4 @@
 every test of tested-by-code.md is green, but for the open bugs named here: true
 none of them is on Lucas's list too: true
 each is written in steps: true
-open bugs: n954-action-rows, w949-sylwen-looks, n1001-drag, fx10-trail-light, n869-heat-haze-cover, fx10-own-fire, w949-ragde-looks, ash-acolyte, last-gasp, chain-begin, n899-not-one-step, dsn-effects-wait
+open bugs: none

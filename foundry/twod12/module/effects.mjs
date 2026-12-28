@@ -554,7 +554,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   const isBleed = hasBleed(s) || !!over?.bleed;
   const newBleed = isBleed ? bleedOf({ flags: { [F]: { rules, ends } } }) : null;
   // v0.1.24 (book, Chapter 8, Several Lingerings): two Lingerings of one subtype are the same kind whatever gave them (Ash Catches, a card's Lingering)
-  if (newBleed && onlyLingering(rules)) olds = [...olds, ...actor.effects.filter(e => e.getFlag(F, "effectUuid") !== item.uuid && bleedOf(e) && onlyLingering(effectRules(e)))];
+  if (newBleed && onlyLingering(rules)) olds = [...olds, ...actor.effects.filter(e => e.getFlag(F, "effectUuid") !== item.uuid && !e.disabled && bleedOf(e) && onlyLingering(effectRules(e)))];
   if (newBleed && (again.stacking === "onePerSubtype" || isBleed)) olds = olds.filter(e => sameLingeringKind(bleedOf(e), newBleed));
   if (again.stacking === "stackSeparately") olds = [];
   // v0.1.5 (Lucas, the Effects review, 18): an Effect about its origin is one for each creature that gives it, each with its own time. A Condition with a

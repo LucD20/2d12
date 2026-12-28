@@ -15,7 +15,7 @@ export function pathSteps(points, cellOf, gs = 100) {
   const push = c => { if (!out.length || key(out.at(-1)) !== key(c)) out.push({ i: c.i, j: c.j }); };
   if (pts.length) push(at(pts[0].x, pts[0].y));
   for (let n = 1; n < pts.length; n++) {
-    const a = pts[n - 1], b = pts[n], steps = Math.max(1, Math.round(Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) / gs));
+    const a = pts[n - 1], b = pts[n], steps = Math.max(1, Math.ceil(Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) / gs - 0.05));
     for (let s = 1; s <= steps; s++) push(at(a.x + (b.x - a.x) * s / steps, a.y + (b.y - a.y) * s / steps));
   }
   return out;

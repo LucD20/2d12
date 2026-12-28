@@ -7,7 +7,7 @@ await T.gm((K, X) => X.press("begin")); await rollThere(T, "aveline", [2, 5]); a
 await cardOn(T, "gm", x => /stopped/.test(x.head));
 const r = await T.gm(async (K, X) => {
   X.dsn(5); const a = X.actor("Aveline"), b = () => X.chainEl().querySelector('[data-twod12="ccSaveDamage"]');
-  b().click(); await X.until(() => X.chain().settled); const once = a.system.totalDamage, again = b(); again?.click(); await X.pause(2500);
+  const b0 = b(); b0.click(); b0.click(); await X.until(() => X.chain().settled); const once = a.system.totalDamage, again = b(); again?.click(); await X.pause(2500);
   return { again: !!again, once, end: a.system.totalDamage, throws: X.log.filter(l => l.what === "throw").length };
 });
 check("the damage has landed: the card has no Damage button any more", !r.again, r);
