@@ -1,0 +1,32 @@
+{
+  "#twod12-initiative-player": {
+    "left": 600,
+    "top": 200,
+    "width": 330,
+    "height": 300
+  },
+  "#twod12-initiative-player [data-act=\"proll\"]": {
+    "left": 620,
+    "top": 300,
+    "width": 280,
+    "height": 40
+  },
+  "#twod12-initiative-player [data-act=\"foes\"]": {
+    "left": 620,
+    "top": 420,
+    "width": 200,
+    "height": 24
+  },
+  ".rolldlg [data-act=\"roll\"]": {
+    "left": 800,
+    "top": 600,
+    "width": 120,
+    "height": 32
+  },
+  ".twod12-pickbar": {
+    "left": 320,
+    "top": 720,
+    "width": 500,
+    "height": 90
+  }
+}
