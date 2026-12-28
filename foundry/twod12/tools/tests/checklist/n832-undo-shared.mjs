@@ -25,6 +25,9 @@ const start = await see(), s0 = start.gm;
 check("the player's drag of 3 squares goes through and costs 1 AP on every client", (await drag(8, 5)) && same(await see(), { at: "8,5", ap: 3, undo: 1 }), await see());
 const paid = await see();
 check("the squares it left of her Speed are the same on every client", paid.gm.left > 0 && same(paid, { left: paid.gm.left }), paid);
+// the selected token is the one undone, never the acting one instead: with Kaela selected, who hasn't moved, Ctrl+Z leaves Sylwen where she is
+const wrong = await T.gm(async (K, X) => { X.c("Kaela").token.object.control(); const took = X.key("undoMovement"); await X.pause(250); return took; }), u0 = await see();
+check("the GM's Ctrl+Z with another token selected undoes nothing of hers", same(u0, { at: "8,5", ap: 3, undo: 1 }), { wrong, u0 });
 const took1 = await gmUndo(), u1 = await see();
 check("the GM's Ctrl+Z puts her back where the drag started, on every client", took1 && same(u1, { at: "5,5" }), u1);
 check("the GM's Ctrl+Z gives back the drag's AP and squares, on every client", same(u1, { ap: s0.ap, left: s0.left, free: s0.free, undo: 0 }), { start, u1 });
@@ -41,7 +44,7 @@ const quick = await T.syl(async (K, X) => { const c = X.c("Sylwen"); c.token.obj
 check("the player's Ctrl+Z right after dropping undoes the drag just made, not the one before it", quick.took && same(u3, { at: "6,5", undo: 1, ap: 3 }), { quick, u3 });
 check("Ctrl+Z was pressed before that drag's payment was written", quick.waiting === 1, quick);
 
-const other = await T.kae(async (K, X) => { const c = X.c("Sylwen"); const sel = c.token.object.control(), took = X.key("undoMovement"); const M = await K.mod("move"), forced = await M.undoLastMove(c.tokenId); await X.pause(80); return { sel, took, forced, denied: X.denied ?? 0 }; }), u4 = await see();
+const other = await T.kae(async (K, X) => { const c = X.c("Sylwen"); const sel = c.token.object.control(), took = X.key("undoMovement"); const M = await K.mod("move"), forced = await M.undoLastMove(c.tokenId).catch(e => `the system tried, and the server refused: ${e.message}`); await X.pause(80); return { sel, took, forced, denied: X.denied ?? 0 }; }), u4 = await see();
 check("a player who doesn't own her: Ctrl+Z is not taken and nothing is undone, on any client", other.took === false && other.forced === false && same(u4, { at: "6,5", undo: 1, ap: 3 }), { other, u4 });
 needsEyes("Her token gliding back and her movement bar counting again, on the real screens.");
 await T.stop(); done();

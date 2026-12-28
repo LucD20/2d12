@@ -50,9 +50,11 @@ await T.ave(async (K, X) => { const w = await X.until(() => X.windows().find(a =
 await T.gm(async (K, X) => {
   const a = X.actor("Aveline"), p = a.system.pool;
   await a.update({ "system.damage": { bodyLethal: p - 8, bodyNonlethal: 0, mindLethal: 8, mindNonlethal: 0 } }); await X.pause(100);   // the same total: no new damage
-  await a.toggleStatusEffect("unconscious", { active: true }); await a.toggleStatusEffect("dying", { active: false }); await X.pause(150);
+  await a.toggleStatusEffect("unconscious", { active: true }); await X.pause(150); await game.time.advance(600); await X.pause(100);   // ten minutes Unconscious and still Dying: they don't count
+  await a.toggleStatusEffect("dying", { active: false }); await X.pause(150);
 });
-const cold = await T.gm(async (K, X) => { const a = X.actor("Aveline"); return { st: [...a.statuses], over: a.system.totalDamage - a.system.pool, since: X.flag(a, "unconsciousAt") }; });
+const cold = await T.gm(async (K, X) => { const a = X.actor("Aveline"); return { st: [...a.statuses], over: a.system.totalDamage - a.system.pool, since: X.flag(a, "unconsciousAt"), clock: Number(game.time.worldTime) }; });
+check("the hour is counted from when she stops Dying, not from when she fell Unconscious", cold.clock >= 600 && cold.since === cold.clock, cold);
 check("she is Down and Unconscious, not Dying (the test's setup)", cold.st.includes("unconscious") && !cold.st.includes("dying") && !cold.st.includes("shattered") && cold.over === 0, cold);
 await T.gm(async (K, X) => { await game.time.advance(3000); await X.pause(150); });
 const early = await T.all((K, X) => X.actor("Aveline").statuses.has("unconscious") && !document.body.querySelectorAll("button").some(b => !b.closest("#chat-log") && /^Vigor damage$/.test(X.words(b))));

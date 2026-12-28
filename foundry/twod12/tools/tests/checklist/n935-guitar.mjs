@@ -11,10 +11,11 @@
 // when. A file isn't decoded: each is given 1.7 s of sound, longer than the tally's own hold, so what waits for the riff shows.
 import { check, needsEyes, done } from "./_kit.mjs";
 import { seats } from "./_x-f.mjs";
-const RING = 1700;
+const RING = 1700;   // on the clients' clock, which runs three times as fast as the wall's (options.speed)
 const T = await seats({
   users: [{ id: "gm", isGM: true }, { id: "p2", name: "Second client" }],
-  world: async (K, X) => { const a = K.actor("Aveline (level 1)"), o = K.actor("Orc Warrior"); K.place(a, 5, 5); K.place(o, 6, 5); for (const x of K.scene.tokens) x.displayName = 50; K.combat(a, o); }
+  world: async (K, X) => { const a = K.actor("Aveline (level 1)"), o = K.actor("Orc Warrior"); K.place(a, 5, 5); K.place(o, 6, 5); for (const x of K.scene.tokens) x.displayName = 50; K.combat(a, o); },
+  options: { speed: 3 }
 });
 const both = (fn, ...a) => T.all(fn, ...a);
 await both(async (K, X, ring) => { X.audio({ rings: ring / 1000 }); await game.settings.set("twod12", "autoApplyDamage", false).catch(() => {}); for (const [k, v] of [["rollAnim", true], ["rollSounds", "guitar"]]) await game.settings.set("twod12", k, v); await (await K.mod("riffs")).loadRiffs(); }, RING);

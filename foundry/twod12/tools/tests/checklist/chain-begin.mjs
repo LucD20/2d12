@@ -4,7 +4,7 @@
 //   Appeal DC. Begin can't be clicked twice, and the order can't change any more.
 // Do: Open each window's Banes.   Expect: The Orc Warrior's has its 1 Bane, the others don't.
 // Do: Roll each window.           Expect: Each roll posts its card, and the chain card moves under it with the row's Tier and "total vs DC".
-// Three clients (_x-f.mjs): the GM, Tobin's player and Kaela's. The rolls' dice are given (no luck); their Tiers are the system's.
+// Three clients (_x-f.mjs): the GM, Tobin's player and Kaela's. Tobin's player presses Begin; then, at a second table, the GM does. The rolls' dice are given (no luck); their Tiers are the system's.
 import { check, needsEyes, note, done } from "./_kit.mjs";
 import { tumbleChain, rollThere, openWindows, cardOn, pause } from "./_x-f-chain.mjs";
 const T = await tumbleChain({ bane: true }), NAMES = ["Orc Warrior", "Goblin Sneak", "Ogre Chieftain"];
@@ -42,5 +42,17 @@ check("each roll posts its card, then the chain's card stands under it, the only
 check("the row has the roll's Tier and \"total vs DC\"", posts.every((p, k) => p.row.includes(`T${flags[k].tier} `) && p.row.endsWith(`${flags[k].total} vs DC ${dcs[k]}`)), posts.map(p => p.row));
 const end = await cardOn(T, "tobin");
 if (/goes to the last target/.test(end.rule)) note(`The card says "${end.rule}": Tumble's stop (Tier 1) isn't on the creatures' Tumble. bugs-F.md, 2: _bug-tumble-stop.mjs.`);
+await T.stop();
+
+// a second table: the GM presses Begin, with Tobin's player connected (each roll is asked of the player's client), and the Effect is the one "Set it up" makes
+const U = await tumbleChain({ bane: "recipe" });
+await U.gm((K, X) => X.press("begin"));
+const g1 = await rollThere(U, "tobin", [], { look: true }); await pause(250); const o1 = await openWindows(U);
+await rollThere(U, "tobin", [7, 8]); const gc = await cardOn(U, "gm", "c => /\\bT\\d\\b/.test(c.rows[0].words)");
+const g2 = await rollThere(U, "tobin", [], { look: true }); await pause(250); const o2 = await openWindows(U), onlyHis = o => Object.keys(o).join() === "tobin" && o.tobin.length === 1;
+check("the GM presses Begin: the window opens on the player's screen only, and so does the next one", onlyHis(o1) && onlyHis(o2) && g1?.title.endsWith("(link 1 of 3)") && g2?.title.endsWith("(link 2 of 3)"), { o1, o2 });
+check("the player's roll is on the GM's card", /\bT\d .*\d+ vs DC \d+$/.test(gc.rows[0].words), gc.rows[0].words);
+check("the Effect that \"Set it up\" makes gives the Orc Warrior's window its 1 Bane, and not the next one", /▼1 Tumble Bane/.test(g1?.words ?? "") && !/Tumble Bane/.test(g2?.words ?? "Tumble Bane"), g1?.words);
+note("That check is red for bugs-F.md, 4: the recipe (checkstage.mjs addTumbleBane) writes a key no rule reads. Until then make the Effect by hand, as the Setup says.");
 needsEyes("The windows one after another on the player's real screen.");
-await T.stop(); done();
+await U.stop(); done();

@@ -1,5 +1,7 @@
 # Bugs found by the tests of group F
 
+1 to 4 are certain (3 as far as the stand-in shows). Below them, what may be on purpose: no test of the list is red for it.
+
 ## 1. A Bane turned around on a Save counts as a Boon
 
 - What: Vulnerable 2 (and any Effect "rolls against them, N Boons") should give the creature N Banes on its Saves. The Save's window shows them
@@ -32,9 +34,32 @@
 - How sure: sure that it happens. Here the button stays about 0.4 s; that an open Reaction window keeps it longer is read in the code, not seen.
   No Expect of this group says it.
 
-## 4. The staged Effect of chain-begin and chain-gm is on the wrong rolls (minor, a test's recipe)
+## 4. The Effect that "Set it up" makes for chain-begin and chain-gm does nothing (minor, a test's recipe)
 
-- What: "Set it up" gives the Orc Warrior a Bane on its own Tumbles, not on Tumbles against it.
+- What: the recipe should give the Orc Warrior "rolls against them, 1 Bane, only Tumble". Its Effect gives no Bane to anyone, so step 2 of
+  chain-begin can't be seen after "Set it up".
 - Where: foundry/twod12/module/checkstage.mjs:52 writes `who: "against"`; the rule's key is `whoseRolls: "againstThem"`.
-- How to see it: read the Effect the recipe makes on the Orc Warrior.
-- How sure: sure of the key; the recipe itself was not run in Foundry.
+- How to see it: `node foundry/twod12/tools/tests/checklist/chain-begin.mjs`, its one FAIL (the recipe itself runs there). With the key put right in a
+  copy, the check is green. Until it is fixed, make the Effect by hand.
+- How sure: very.
+
+## For Lucas to decide
+
+### 5. The GM and the player press Begin in the same instant: two windows
+
+- What: the player gets two roll windows for the first creature. Two fast clicks on one client open one, as the Expect says.
+- Where: foundry/twod12/module/chainrun.mjs:271 (`act`, "begin"): each client reads `cur` before the other's write has come, and `driving` is each
+  client's own. The comment there says that another client's Begin should do nothing.
+- How to see it: `node foundry/twod12/tools/tests/checklist/_bug-two-begins.mjs` (1 FAIL; its name starts with "_", so the suite doesn't run it).
+- How sure: sure of the code's order in the stand-in. In Foundry it needs two clicks within the network's delay; not seen there.
+- The question: worth a fix, or too rare?
+
+### 6. The crosshairs of a chain replace the targets, they don't add
+
+- What: chain-order, step 3 says "Target the Orc Warrior again and click the crosshairs", and it comes back last. With the orc alone targeted the
+  chain becomes the orc alone; it comes back last only when the others are still targeted.
+- Where: foundry/twod12/module/chainrun.mjs:34-44 (`retargetChain`: "the creatures targeted now"), so since v0.0.783. The button's tooltip says
+  "Target the selected tokens".
+- How to see it: the NOTE of `node foundry/twod12/tools/tests/checklist/chain-order.mjs`. In Foundry a plain T lets go of the other targets (from memory,
+  not checked in V14).
+- The question: is it right as it is (then the Do must say Shift+T), or should a creature targeted alone be added to the chain?

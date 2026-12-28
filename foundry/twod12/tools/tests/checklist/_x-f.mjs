@@ -21,7 +21,9 @@ import { fileURLToPath } from "node:url";
 const F = "twod12";
 
 /* ================================================================ the test's side: the server */
+/** options.speed: every client's clock and timers run that many times as fast (one clock for all), so a test that waits for animations is over sooner. */
 export async function seats({ users, world, options = {} }) {
+  options = { t0: Date.now(), ...options };
   const list = users.map(u => ({ name: u.isGM ? "Gamemaster" : u.id, isGM: false, active: true, ...u })), wire = [], links = new Map(), T = { wire, users: list };
   let seq = 0;
   const live = () => [...links.values()];
@@ -63,6 +65,7 @@ export async function seats({ users, world, options = {} }) {
 /* ================================================================ a client's side */
 if (!isMainThread && workerData?.x === "seat") {
   const { me, users, world: worldFn, snap: given, options } = workerData;
+  if (options.speed) { const k = options.speed, now = Date.now, pn = performance.now.bind(performance); for (const n of ["setTimeout", "setInterval"]) { const old = globalThis[n]; globalThis[n] = (f, ms = 0, ...a) => old(f, ms / k, ...a); } Date.now = () => Math.round(options.t0 + (now() - options.t0) * k); performance.now = () => pn() * k; }
   const { installPage } = await import("./_x-f-dom.mjs");
   const page = installPage(), X = { me, page, warnings: [], log: [], faces: [], ops: 0 };
   X.at = () => Date.now();

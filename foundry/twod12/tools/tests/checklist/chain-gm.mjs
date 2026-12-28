@@ -2,6 +2,7 @@
 // Setup: The test chain-begin again, with Tobin's player logged out.
 // Do: As the GM, click Begin: Instinct.
 // Expect: The GM gets every window, each against that creature's Instinct DC.
+// The Effect of chain-begin's Setup is made by hand here; the one "Set it up" makes is chain-begin's red check (bugs-F.md, 4).
 // Three clients (_x-f.mjs): Tobin's player uses Tumble, then logs out; Kaela's stays and must get nothing.
 import { check, done } from "./_kit.mjs";
 import { tumbleChain, rollThere, openWindows, cardOn } from "./_x-f-chain.mjs";

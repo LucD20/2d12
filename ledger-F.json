@@ -59,6 +59,11 @@
       "text": "The Roll button is the biggest button of the window, and the window is whole inside the screen",
       "by": "script",
       "how": "In the browser of the connected player: open Initiative as the GM, then read getBoundingClientRect of button[data-act=proll], of the window's other buttons and of the window against innerWidth / innerHeight"
+     },
+     {
+      "text": "In sight leaves out what a wall or the dark hides too",
+      "by": "script",
+      "how": "In the browser of the connected player: put one goblin behind a wall, open Initiative, and compare the names under In sight with canvas.tokens.placeables.filter(t => t.visible). Here only the hidden flag is tested."
      }
     ]
    },
@@ -138,13 +143,23 @@
      {
       "text": "The same order with the real Dice So Nice: turn, Check's dice at rest, EoT Effects gone, AP back",
       "by": "script",
-      "how": "Log combatTurnChange, diceSoNiceRollComplete, deleteActiveEffect and updateCombatant (flags.twod12.apRegained) with their times on the GM's client while the turn is ended; the GM's client may roll the Check itself when no player is connected (then only who rolls differs)"
+      "how": "Log combatTurnChange, diceSoNiceRollComplete, deleteActiveEffect and updateCombatant (flags.twod12.apRegained) with their times on the GM's client while the turn is ended; the GM's client may roll the Check itself when no player is connected (then only who rolls differs). Put a time limit (10 s) on game.dice3d.waitFor3DAnimationByMessageID and log whether it answers at once when no throw runs (inline.mjs:1197 and ccdamage.mjs:183 wait for it with no limit of their own), and whether a roll that an update adds to a message is thrown: both are taken from memory here."
      }
     ]
    },
    {
     "n": 2,
     "claims": [
+     {
+      "text": "The hour is counted from when she stops Dying, not from when she fell Unconscious",
+      "by": "code",
+      "check": "the hour is counted from when she stops Dying, not from when she fell Unconscious",
+      "mutation": {
+       "file": "module/down.mjs",
+       "find": "&& has(actor, \"unconscious\")) await hourBegins(actor);\n    if (![\"desperate\"",
+       "replace": "&& has(actor, \"unconscious\")) await actor.unsetFlag(F, \"unconsciousAt\");\n    if (![\"desperate\""
+      }
+     },
      {
       "text": "Nothing happens before 1 hour has passed",
       "by": "code",
@@ -201,7 +216,7 @@
     "n": 1,
     "claims": [
      {
-      "text": "The GM's Ctrl+Z puts her back where the player's drag started, on every client",
+      "text": "The GM's Ctrl+Z puts her back where the player's drag started, on every client (no client's hook breaks the relayed change; the relay is the stand-in's)",
       "by": "code",
       "check": "the GM's Ctrl+Z puts her back where the drag started, on every client",
       "mutation": {
@@ -211,7 +226,17 @@
       }
      },
      {
-      "text": "The drag's AP and squares come back, on every client",
+      "text": "It is the selected token's move that is undone: with another token selected, hers stays",
+      "by": "code",
+      "check": "the GM's Ctrl+Z with another token selected undoes nothing of hers",
+      "mutation": {
+       "file": "module/move.mjs",
+       "find": "  if (controlled.length === 1) return canUndoMove(controlled[0].id) ? controlled[0].id : \"\";",
+       "replace": "  if (controlled.length === 1 && canUndoMove(controlled[0].id)) return controlled[0].id;"
+      }
+     },
+     {
+      "text": "The drag's AP and squares come back, on every client (no client's hook breaks the relayed change; the relay is the stand-in's)",
       "by": "code",
       "check": "the GM's Ctrl+Z gives back the drag's AP and squares, on every client",
       "mutation": {
@@ -276,7 +301,7 @@
     "n": 4,
     "claims": [
      {
-      "text": "A player who doesn't own her can't undo her move",
+      "text": "A player who doesn't own her can't undo her move (the system's own guard: its Ctrl+Z isn't taken and its undo answers no, before the server is asked)",
       "by": "code",
       "check": "a player who doesn't own her: Ctrl+Z is not taken and nothing is undone, on any client",
       "mutation": {
@@ -284,6 +309,11 @@
        "find": "if (active?.tokenId && (active.isOwner || globalThis.game.user?.isGM) &&",
        "replace": "if (active?.tokenId &&"
       }
+     },
+     {
+      "text": "The same on a real second login",
+      "by": "player",
+      "why": "What Foundry itself refuses that player (selecting her, writing on her) is the stand-in's here. Someone logged in as a player who doesn't own her tries Ctrl+Z and Move back. A script on the GM's client can only call the system's guard with the ownership read from the actor."
      }
     ]
    }
@@ -298,8 +328,8 @@
      {
       "text": "The head says \"DC 14\"",
       "by": "stale",
-      "now": "The DC is 13: 11 + the Ogre Chieftain's Power Modifier (2)",
-      "evidence": "module/rollsource.mjs:99-103 and tools/content.mjs:612 (arms 2, power 2); it was 13 at v0.0.785 already, the 14 was the mockup's"
+      "now": "Wrong from the start. The DC is 13: 11 + the Ogre Chieftain's Power Modifier (2)",
+      "evidence": "module/rollsource.mjs:99-103 (11 + the Modifier) and tools/content.mjs:612 (power 2); the same in v0.0.784 (commit ddd6851c), which wrote the test. The 14 is the mockup's: foundry/mockups/chain/README.md:18"
      },
      {
       "text": "One head: \"Body Save · DC (11 + the Power Modifier) · Chain 4 creatures\"",
@@ -459,7 +489,7 @@
      {
       "text": "The row now says \"X makes its Save.\"",
       "by": "stale",
-      "now": "\"X makes their Save.\"",
+      "now": "Older than the code. \"X makes their Save.\"",
       "evidence": "module/chatcards.mjs:712, v0.1.14 (1d4fc383: a creature is always \"they\")"
      },
      {
@@ -505,7 +535,7 @@
      {
       "text": "A rolled row shows Apply",
       "by": "stale",
-      "now": "The damage applies itself as Damage is pressed, and the row shows its tick, = and Undo; Apply shows only with Apply damage automatically off",
+      "now": "Older than the code. The damage applies itself as Damage is pressed, and the row shows its tick, = and Undo; Apply shows only with Apply damage automatically off",
       "evidence": "module/settingsui.mjs:427 (default true since v0.0.881), module/ccdamage.mjs:149"
      },
      {
@@ -616,7 +646,7 @@
      {
       "text": "Apply every row",
       "by": "stale",
-      "now": "Nothing to press: the damage applies itself as Damage is pressed (the setting Apply damage automatically, on by default)",
+      "now": "Older than the code. Nothing to press: the damage applies itself as Damage is pressed (the setting Apply damage automatically, on by default)",
       "evidence": "module/settingsui.mjs:427 (default true since v0.0.881), module/ccdamage.mjs:149"
      },
      {
@@ -675,7 +705,7 @@
     "n": 1,
     "claims": [
      {
-      "text": "As Tobin's player: dragging the Ogre Chieftain to the top changes the order for everyone",
+      "text": "As Tobin's player: dragging the Ogre Chieftain to the top changes the order for everyone (the drag's events reach the card and the order is written; where the mouse is over a row is the script's)",
       "by": "code",
       "check": "Tobin's player drags the Ogre Chieftain to the top: the new order and its numbers, for everyone",
       "mutation": {
@@ -685,7 +715,7 @@
       }
      },
      {
-      "text": "As the GM: dragging the Ogre Chieftain to the top changes the order for everyone",
+      "text": "As the GM: dragging the Ogre Chieftain to the top changes the order for everyone (the drag's events reach the card and the order is written; where the mouse is over a row is the script's)",
       "by": "code",
       "check": "the GM drags the Ogre Chieftain to the top: the new order and its numbers, for everyone",
       "mutation": {
@@ -728,6 +758,16 @@
       "text": "The mouse can drag a row by its handle, and it follows",
       "by": "script",
       "how": "On the card in the chat log: dispatch pointer and drag events at the handle's real coordinates (elementFromPoint must give the row), dragover at the first row's upper half, dragend, then read the order on the card"
+     },
+     {
+      "text": "On a card the GM made, Tobin's player orders too: the GM's client writes it for them",
+      "by": "code",
+      "check": "on a card the GM made, Tobin's player still sets the order, for everyone",
+      "mutation": {
+       "file": "module/chainrun.mjs",
+       "find": "type: \"crWrite\", ch, bottom });",
+       "replace": "type: \"crWrote\", ch, bottom });"
+      }
      }
     ]
    },
@@ -760,7 +800,13 @@
     "n": 3,
     "claims": [
      {
-      "text": "As Tobin's player: targeted again, the crosshairs bring the Orc Warrior back last",
+      "text": "Target the Orc Warrior again (alone)",
+      "by": "stale",
+      "now": "Wrong from the start, unless Lucas wants the crosshairs to add (bugs-F.md, for Lucas to decide). The crosshairs read every creature targeted now, so with the Orc Warrior alone targeted the chain becomes the Orc Warrior alone. Keep the others targeted (Shift+T on the orc): then it comes back last.",
+      "evidence": "module/chainrun.mjs:34-44 (retargetChain: \"the creatures targeted now\"), since v0.0.783 (commit fd02674f), which wrote the test"
+     },
+     {
+      "text": "As Tobin's player: with the Orc Warrior targeted beside the others, the crosshairs bring it back last",
       "by": "code",
       "check": "Tobin's player targets the Orc Warrior too and clicks the crosshairs: it comes back last, for everyone",
       "mutation": {
@@ -770,7 +816,7 @@
       }
      },
      {
-      "text": "As the GM: targeted again, the crosshairs bring the Orc Warrior back last",
+      "text": "As the GM: with the Orc Warrior targeted beside the others, the crosshairs bring it back last",
       "by": "code",
       "check": "the GM targets the Orc Warrior too and clicks the crosshairs: it comes back last, for everyone",
       "mutation": {
@@ -778,6 +824,11 @@
        "find": "const rows = [...kept, ...added];",
        "replace": "const rows = [...added, ...kept];"
       }
+     },
+     {
+      "text": "In Foundry a plain T on a token lets go of the other targets, and Shift+T keeps them",
+      "by": "script",
+      "how": "Known from memory, not checked against V14. With the ogre and the goblin targeted, hover the orc's token, dispatch keydown T on window, read game.user.targets; again with Shift held. Then press [data-chn=retarget] and read the card's rows."
      }
     ]
    },
@@ -815,7 +866,7 @@
     "n": 1,
     "claims": [
      {
-      "text": "Begin can't be clicked twice: two clicks open one window",
+      "text": "Begin can't be clicked twice: two fast clicks on one client open one window (the GM and the player in the same instant: bugs-F.md, for Lucas to decide)",
       "by": "code",
       "check": "Begin clicked twice opens one window",
       "mutation": {
@@ -855,6 +906,16 @@
       }
      },
      {
+      "text": "The same when the GM presses Begin: each window opens on the player's screen only",
+      "by": "code",
+      "check": "the GM presses Begin: the window opens on the player's screen only, and so does the next one",
+      "mutation": {
+       "file": "module/chainrun.mjs",
+       "find": "      if (d.userId !== game.user.id) return;\n      let res = null;",
+       "replace": "      let res = null;"
+      }
+     },
+     {
       "text": "The windows say \"(link 1 of 3)\", then \"(link 2 of 3)\"",
       "by": "code",
       "check": "the windows say (link 1 of 3), (link 2 of 3), (link 3 of 3), in the card's order",
@@ -885,7 +946,7 @@
     "n": 2,
     "claims": [
      {
-      "text": "The Orc Warrior's window has its 1 Bane, the others don't",
+      "text": "The Orc Warrior's window has its 1 Bane, the others don't (the Effect made by hand, as the Setup says)",
       "by": "code",
       "check": "the Orc Warrior's window has its 1 Bane, the others don't",
       "mutation": {
@@ -903,6 +964,12 @@
        "find": "ctx.against ? [ctx.against] : chipRollTargets(cfg, list))",
        "replace": "ctx.against ? [ctx.against] : [])"
       }
+     },
+     {
+      "text": "The same with the Effect that \"Set it up\" makes",
+      "by": "code",
+      "bug": true,
+      "check": "the Effect that \"Set it up\" makes gives the Orc Warrior's window its 1 Bane, and not the next one"
      }
     ]
    },
@@ -927,6 +994,16 @@
        "file": "module/chatcards.mjs",
        "find": "r.dc != null && !view.hideDef ?",
        "replace": "r.dc != null && view.hideDef ?"
+      }
+     },
+     {
+      "text": "With the GM pressing Begin, the player's roll reaches the GM's card",
+      "by": "code",
+      "check": "the player's roll is on the GM's card",
+      "mutation": {
+       "file": "module/chainrun.mjs",
+       "find": "registerSocketHandler(\"crRunDone\", d => { if (d.userId === game.user.id)",
+       "replace": "registerSocketHandler(\"crRunDone\", d => { if (d.userId !== game.user.id)"
       }
      }
     ]
@@ -1015,7 +1092,13 @@
       }
      },
      {
-      "text": "A Save's Effects appear after its dice land (seen on Tirza's Hexing Stare: Blood Bloom gives no Effect at level 1)",
+      "text": "Blood Bloom's Effects appear after the Save's dice land",
+      "by": "stale",
+      "now": "Wrong from the start. Used as the Do says, Blood Bloom gives no Effect; only its +2 Surge stretch does (Lingering, on a Tier 1). To see the wait: Tirza's Hexing Stare, a Save with a Tier 1 (Riled).",
+      "evidence": "packs/_source/actions/blood-bloom.action.json (fx empty, effects \"\"; overcast.stretches); the same card at v0.0.748 (book/cards/stage0/sorcerer.json, commit f57bb114)"
+     },
+     {
+      "text": "A Save's Effects appear after its dice land (seen on Tirza's Hexing Stare)",
       "by": "code",
       "check": "a Save's Effects come only once its dice have landed",
       "mutation": {
@@ -1039,7 +1122,7 @@
      {
       "text": "The same wait with the real Dice So Nice module",
       "by": "script",
-      "how": "With the module on: roll the Save, log diceSoNiceRollComplete and the times of createActiveEffect and updateChatMessage (flags.twod12.saveCard) on the same client"
+      "how": "With the module on: roll the Save, log diceSoNiceRollComplete and the times of createActiveEffect and updateChatMessage (flags.twod12.saveCard) on the same client. Put a time limit (10 s) on game.dice3d.waitFor3DAnimationByMessageID and log whether it answers at once when no throw runs (inline.mjs:1197 and ccdamage.mjs:183 wait for it with no limit of their own), and whether a roll that an update adds to a message is thrown: both are taken from memory here."
      }
     ]
    },
@@ -1065,6 +1148,11 @@
        "find": "    dmgRolls.push(...rolls);\n    g.comps",
        "replace": "    g.comps"
       }
+     },
+     {
+      "text": "The damage dice are the real module's, thrown when Damage is pressed",
+      "by": "script",
+      "how": "With the module on: wrap game.dice3d.showForRoll and listen to diceSoNiceRollStart; nothing before the press; after it one throw with the Tier's dice. Put a time limit (10 s) on game.dice3d.waitFor3DAnimationByMessageID and log whether it answers at once when no throw runs (inline.mjs:1197 and ccdamage.mjs:183 wait for it with no limit of their own), and whether a roll that an update adds to a message is thrown: both are taken from memory here."
      }
     ]
    }
@@ -1077,7 +1165,7 @@
     "n": 1,
     "claims": [
      {
-      "text": "A Tier 1 from the player's screen raises the orc's Escalation by 1, on every client",
+      "text": "A Tier 1 from the player's screen raises the orc's Escalation by 1, on every client (the relay to the others is the stand-in's)",
       "by": "code",
       "check": "a Tier 1 from the player's screen raises the orc's Escalation by 1, on every client",
       "mutation": {
@@ -1139,7 +1227,7 @@
       }
      },
      {
-      "text": "The Trail is on every client's map, on the squares she left",
+      "text": "The Trail is on every client's map, on the squares she left (the relay to the others is the stand-in's)",
       "by": "code",
       "check": "the Trail is on every client's map: the 3 squares she left, not the one she ends in",
       "mutation": {
@@ -1161,7 +1249,7 @@
      {
       "text": "The Trail is drawn on the map",
       "by": "script",
-      "how": "After Cinder Stride and End move: canvas.regions.get(id).visible and its mesh's bounds against the 3 squares she left, on the GM's client and on a connected player's"
+      "how": "After Cinder Stride and End move: canvas.regions.get(id).visible and its mesh's bounds against the 3 squares she left, on the GM's client and on a connected player's. Do it as a user with the Player role: the player's own client makes the Region (template.mjs:796), which needs the permission REGION_CREATE (a Player has it by default) and the right to change it afterwards (a guess here)"
      }
     ]
    }
@@ -1236,7 +1324,7 @@
      {
       "text": "The files load and decode in a real browser, and the tally's fade starts after each riff's own length",
       "by": "script",
-      "how": "Fetch and decodeAudioData the 28 files of sounds/riffs; wrap AudioBufferSourceNode.prototype.start to log buffer durations while an attack is rolled, and a MutationObserver on .ra-anchor for fade-out"
+      "how": "Fetch and decodeAudioData the 28 files of sounds/riffs; wrap AudioBufferSourceNode.prototype.start to log buffer durations while an attack is rolled, and a MutationObserver on .ra-anchor for fade-out. Print the length of each of the 28: the tally waits only for a riff longer than 1.25 s (rollanim.mjs:778), and here each is given 1.7 s. Read AudioContext.state on each client first: a browser nobody has clicked in keeps it suspended and plays nothing, so click once in the second client's page before the attack"
      },
      {
       "text": "The riff doesn't sound cut",
@@ -1289,6 +1377,11 @@
        "find": "Promise.resolve(d3?.call(game.dice3d, msg.id)).catch",
        "replace": "Promise.resolve().catch"
       }
+     },
+     {
+      "text": "With the real Dice So Nice the result plays as the dice stop",
+      "by": "script",
+      "how": "Roll animation off, the module on: log diceSoNiceRollComplete and AudioBufferSourceNode.prototype.start with their times: one start, not before the dice stop. Put a time limit (10 s) on game.dice3d.waitFor3DAnimationByMessageID and log whether it answers at once when no throw runs (inline.mjs:1197 and ccdamage.mjs:183 wait for it with no limit of their own), and whether a roll that an update adds to a message is thrown: both are taken from memory here."
      }
     ]
    },

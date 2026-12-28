@@ -31,8 +31,9 @@ export const rollThere = (T, id, faces, { dc = null, look = false } = {}) => T[i
 export const cardOn = (T, id, ask = c => !!c) => T[id](async (K, X, ask) => { const f = (0, eval)(`(${ask})`); await X.until(() => { const c = X.chain(); return c && f(c); }, 8000); return X.chain(); }, String(ask));
 
 /** Tobin's Tumble against the Orc Warrior, the Goblin Sneak and the Ogre Chieftain, used by whoever answers for him. Kaela's player looks on. off: Tobin's
- *  player is logged out. bane: the Orc Warrior has the Effect of chain-begin's Setup ("rolls against them, 1 Bane, only Tumble"). */
-export async function tumbleChain({ off = false, bane = false } = {}) {
+ *  player is logged out. by: "gm": the GM uses it for him, so the card is the GM's. bane: the Orc Warrior has the Effect of chain-begin's Setup ("rolls
+ *  against them, 1 Bane, only Tumble"), made as its text says; "recipe": as the checklist's own "Set it up" makes it (module/checkstage.mjs). */
+export async function tumbleChain({ off = false, bane = false, by = "" } = {}) {
   const T = await seats({
     users: [{ id: "gm", isGM: true }, { id: "tobin", name: "Tobin's player", active: !off }, { id: "kaela", name: "Kaela's player" }],
     world: `async (K, X) => { const tob = X.own(K.actor("Tobin (level 1)"), "tobin"), kae = X.own(K.actor("Kaela (level 1)"), "kaela"), l = ["Orc Warrior", "Goblin Sneak", "Ogre Chieftain"].map(n => K.actor(n));
@@ -42,10 +43,14 @@ export async function tumbleChain({ off = false, bane = false } = {}) {
   await T.gm(async (K, X, bane) => {
     await game.combat.startCombat(); await X.pause(120);
     if (!bane) return;
+    if (bane === "recipe") {   // the recipe itself runs; the creatures are on the map and the fight has begun already
+      const { stageRecipes } = await K.mod("checkstage"), none = async () => {};
+      return void await stageRecipes()["chain-begin"].stage({ spawn: async n => ({ actor: X.actor(n) }), createWorldEffect: async (name, rules) => new K.MiniItem({ _id: "recipeBaneFx", name, type: "effect", system: { rules } }), startCombat: none, select: none, target: none });
+    }
     const { createEffect, originInfo } = await K.mod("effects"), fx = new K.MiniItem({ _id: "tumbleBaneFx", name: "Off Balance (Test)", type: "effect", system: { rules: [{ ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { banes: 1 }, when: ["action:name:tumble"] }] } });
     await createEffect(X.actor("Orc Warrior"), fx, originInfo(X.actor("Tobin").uuid));
   }, bane);
-  T.user = off ? "gm" : "tobin";
+  T.user = by || (off ? "gm" : "tobin");
   await T[T.user](async (K, X) => { const t = X.actor("Tobin"); await X.use(t, K.own(t, "Tumble", "action"), ["Orc Warrior", "Goblin Sneak", "Ogre Chieftain"].map(n => X.actor(n).token)); });
   return T;
 }
