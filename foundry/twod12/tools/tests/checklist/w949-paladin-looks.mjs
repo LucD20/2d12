@@ -14,10 +14,13 @@ const bar = () => K.page.querySelector(".twod12-chargebar"); await until(bar);
 const text = K.text(bar()?.innerHTML).replace(/\s+/g, " "), go = bar()?.querySelector(".lb-w-go");
 check("7 squares away, his Speed 4: the Setup says Advance 4", /Setup You Advance 4 squares in a straight line toward the target/.test(setup), setup.slice(0, 500));
 check("the straight-line bar opens, with its Advance 4 button", /Lay On Hands/.test(text) && /up to 4 sq/.test(text) && /in a straight line toward the target/.test(text) && go?.textContent === "Advance 4 sq" && !go.disabled && K.at(d) === "5,5", text);
+check("while the bar is open nothing is given: his token can't walk off the line for free", !Number(K.flag(durgan, "freeMove")) && K.flag(durgan, "ap") === 4, ["ap", "freeMove"].map(k => K.flag(durgan, k)));
+await K.co(durgan).update({ "flags.twod12.freeMove": 2 });   // free squares another card gave him (hand-made): they are not the Setup's to spend (the Action's AP, paid after it, end them as any movement's)
+const free = [], co = K.co(durgan), up = co.update; co.update = function (d, ...a) { const v = d?.["flags.twod12.freeMove"]; if (v !== undefined) free.push(v); return up.call(this, d, ...a); };
 await go.click(); await until(() => over); await pause(60);
 check("pressed, he goes straight toward her and stops after 4 squares", K.at(d) === "9,5" && way.every(p => p.endsWith(",5")) && !bar(), way);
 await used;
-check("the Setup's squares are free (Lucas, v0.1.25): the Action's own 1 AP is all he pays, and no free squares are left", K.flag(durgan, "ap") === 3 && !Number(K.flag(durgan, "freeMove")) && !Number(K.flag(durgan, "moveLeft")), ["ap", "freeMove", "moveLeft"].map(k => K.flag(durgan, k)));
+check("the Setup's squares are free (Lucas, v0.1.25): the Action's own 1 AP is all he pays, and the move leaves the 2 free squares he had", K.flag(durgan, "ap") === 3 && free.slice(0, 2).join() === "6,2" && !Number(K.flag(durgan, "moveLeft")), ["ap", "moveLeft"].map(k => K.flag(durgan, k)).concat(free));
 
 // ---- damage that meets his Guard
 const E = await K.mod("effects"), CC = await K.mod("ccdamage");

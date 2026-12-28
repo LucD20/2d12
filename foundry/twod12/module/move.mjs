@@ -77,7 +77,7 @@ const num = v => Number(v) || 0;
 /* ------------------------------------------------------------------ */
 export * from "./forcedgeo.mjs";   // the facade: move.mjs's importers and the tests find every name here, as before
 // v0.0.828: the pure rules of what a movement costs (movepay.mjs) and the distances between creatures (distance.mjs), exported again the same way
-import { spendState, oneSquareApart, wholeCost, clumsyIn, movedLeg, extraCostOf, diagonalsOn, diagonalStep, legSquares } from "./movepay.mjs";
+import { spendState, oneSquareApart, wholeCost, clumsyIn, movedLeg, extraCostOf, diagonalsOn } from "./movepay.mjs";
 import { moveState, isAdvance, terrainOf, terrainFree, terrainFirst, endUpdate, endMoveState, grantUpdate, setTerrainFlag, currentUndo, undoWith, moveBefore } from "./movestate.mjs";   // v0.0.831: the combatant's movement state
 import { squareHard, stepCostOf, enterCostOf, freeSquare } from "./moverules.mjs";   // v0.0.833: what a square costs a mover, written once
 import { moveKind, moveOpts, repositionOpts, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move, in one option
@@ -288,17 +288,6 @@ export function ownLeg(doc, pts) {
     const r = canvas.grid.measurePath(pts.map(p => ({ x: p.x, y: p.y })), { cost: (from, to, distance) => hardStep(doc, to, distance, distance, from, null, false) });
     return { distance: num(r?.distance), cost: num(r?.cost) };
   } catch (e) { return { distance: 0, cost: 0 }; }
-}
-/**
- * v0.1.25 (Lucas: Move back gives back what the squares cost): the squares a path (top-left points) costs an Advance, as planMove prices one: its
- * length, its Difficult Terrain (not with `ignoring`: a Crawl), the creatures dragged, the turn's diagonal count before it (par). 0: not measured.
- */
-export function pathCost(doc, pts, { par = 0, ignoring = false } = {}) {
-  if (!(pts?.length > 1)) return 0;
-  const own = ownLeg(doc, pts), base = legSquares({ ownDist: own.distance, ownCost: own.cost, unit: gridUnit(), ignoring }).squares;
-  if (!(base > 0)) return 0;
-  let drag = 0; try { drag = moverOf(doc).drag * (pts.length - 1); } catch (e) { drag = 0; }
-  return Math.round((base + drag + diagonalStep(par, diagonalsOn(pts)).extra) * 100) / 100;
 }
 /** v0.0.599: the Foundry regions that are Difficult Terrain (the movement area reads the same ones, showRange). */
 const dtRegions = () => { try { return (canvas.regions?.placeables ?? []).filter(r => r.document.behaviors?.some(x => ["difficultTerrain", "modifyMovementCost"].includes(x.type) && !x.disabled)); } catch (e) { return []; } };

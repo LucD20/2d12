@@ -169,7 +169,7 @@ export async function onSocket(data) {
 
 /** Pure (v0.1.25, Lucas): a player's Action buttons on the card wait for the GM's Begin. */
 export const waitsBegin = (st, isGM) => !isGM && st?.cur === -1;
-const WAIT_BEGIN = "The GM begins first.";
+const WAIT_BEGIN = "The Actions open once the GM begins.";
 /** A row's Action: used by its creature (the @Use button's logic, free; its owner or the GM), or its card in a window. */
 async function rowAct(msg, what, i) {
   const st = msg.getFlag(F, "startStack"), r = st?.rows?.[Number(i)];
@@ -188,7 +188,10 @@ export function bindStartStack(msg, html) {
   const st = msg?.getFlag?.(F, "startStack");
   if (!el || !st) return;
   if (!game.user.isGM) el.querySelectorAll(".ss-gm").forEach(b => b.remove());
-  if (waitsBegin(st, game.user.isGM)) el.querySelectorAll('[data-ss="use"]').forEach(b => { b.disabled = true; b.dataset.tooltip = WAIT_BEGIN; });
+  if (waitsBegin(st, game.user.isGM)) {
+    el.querySelectorAll('[data-ss="use"]').forEach(b => { b.disabled = true; });
+    el.querySelector(".cc-card")?.insertAdjacentHTML("beforeend", `<div class="ss-ft ss-busy">${fa("fa-solid fa-hourglass-half")} ${WAIT_BEGIN}</div>`);
+  }
   // v0.0.613 (playtest 24, B3 / B5): no click handler of its own on the "More" fade: twod12.mjs's document-wide one opens every .cc-fade, and a
   // second toggle here closed it again in the same click (More did nothing)
   el.querySelectorAll("[data-ss]").forEach(b => b.addEventListener("click", ev => {

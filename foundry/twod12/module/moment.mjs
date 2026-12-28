@@ -1806,7 +1806,7 @@ export function moveMoment(doc, origin, dest, { stand = false, before = null, wa
     const left = sqs.length > 1 ? sqs.slice(0, -1) : [fromAt], entered = sqs.length > 1 ? sqs.slice(1) : [toAt];
     const tok = doc.object ?? tokenOf(actor);
     const ev = { events: [{ moment: "movement", user: { actor, token: tok, at: left } }, { moment: "entering", user: { actor, token: tok, at: entered } }], point: "any", advance };
-    const paidTo = origin && before?.flags ? backPrices((await import("./move.mjs")).pathCost, doc, sqs, before) : null;   // v0.1.25: read now, before the creature moves again
+    const paidTo = origin && before?.flags ? backPrices(await import("./move.mjs"), doc, sqs, before) : null;   // v0.1.25: read now, before the creature moves again
     const { rows, blocked } = await collectTriggered(ev);
     const keyOf = r => `${turn}|${r.actor.uuid}|${r.item.id}`;
     const fresh = r => { const k = keyOf(r); if (usedOn.has(k) || pendingOn.has(k)) return false; pendingOn.add(k); return true; };
@@ -1834,13 +1834,24 @@ export function moveMoment(doc, origin, dest, { stand = false, before = null, wa
     for (const u of res.used ?? []) if (u.ok || u.spent) usedOn.add(`${turn}|${u.actorUuid}|${u.itemId}`);
   })().catch(e => console.warn("twod12 | Reactions", e));
 }
+/**
+ * v0.1.25 (Lucas: Move back gives back what the squares cost): the squares a path (top-left points) costs an Advance, as planMove prices one: its
+ * length, its Difficult Terrain (not with `ignoring`: a Crawl), the creatures dragged, the turn's diagonal count before it (par). 0: not measured. MV: move.mjs.
+ */
+export function pathCost(MV, doc, pts, { par = 0, ignoring = false } = {}) {
+  if (!(pts?.length > 1)) return 0;
+  const own = MV.ownLeg(doc, pts), base = MV.legSquares({ ownDist: own.distance, ownCost: own.cost, unit: Number(canvas.grid?.distance) || 1, ignoring }).squares;
+  if (!(base > 0)) return 0;
+  let drag = 0; try { drag = MV.moverOf(doc).drag * (pts.length - 1); } catch (e) { drag = 0; }
+  return Math.round((base + drag + MV.diagonalStep(par, MV.diagonalsOn(pts)).extra) * 100) / 100;
+}
 /** v0.1.25 (Lucas: Move back partway gives back what the squares cost, 5 for 3 with Difficult Terrain; it gave 1 a square): what the squares walked
  *  from the path's square i to its end had cost: the whole path's price less the kept part's. */
-function backPrices(pathCost, doc, sqs, before) {
+function backPrices(MV, doc, sqs, before) {
   const o = { par: Number(before.flags?.diagPar) || 0, ignoring: !!before.crawl };
-  let whole = 0; try { whole = pathCost(doc, sqs, o); } catch (e) { console.warn("twod12 | Move back's price", e); }
+  let whole = 0; try { whole = pathCost(MV, doc, sqs, o); } catch (e) { console.warn("twod12 | Move back's price", e); }
   if (!(whole > 0)) return null;   // not measured: one for each square, as before
-  return i => Math.max(sqs.length - 1 - i, whole - (i > 0 ? pathCost(doc, sqs.slice(0, i + 1), o) : 0));
+  return i => Math.max(sqs.length - 1 - i, whole - (i > 0 ? pathCost(MV, doc, sqs.slice(0, i + 1), o) : 0));
 }
 /** v0.0.771: does a movement Reaction's trigger hold with the mover on this square (its distance from the reactor there; the rest as found)? */
 function squareHolds(RQ, r, actor, tok, sq) {

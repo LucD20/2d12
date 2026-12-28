@@ -12,7 +12,7 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 ### n1036-gm-begins · v0.1.25 · Only the GM begins
 Setup: A fight with **Tobin (level 1)**, whose player is connected, and a creature with an Action at the start of the encounter.
 Do: Look at the Start of the Encounter card as the player, before the GM's Begin.
-Expect: The Action buttons are off ("The GM begins first."). See the card works.
+Expect: The Action buttons are off ("The Actions open once the GM begins."). See the card works.
 Do: As the GM, press Begin.
 Expect: The player's Action buttons are on.
 Do: As the player, use Tumble on three creatures and look at its card.

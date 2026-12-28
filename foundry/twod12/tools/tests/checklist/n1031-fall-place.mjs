@@ -57,7 +57,7 @@ const n3 = begun.length; let ap = null; for (let i = 0; i < 4; i++) { await next
 check("one round more: one turn each, Durgan's in the new place", turnsSince(n3) === "3:Ogre Chieftain 4:Aveline 4:Durgan 4:Orc Warrior", turnsSince(n3));
 check("and 4 AP, once that round is played", C.getAP(at(dur)) === 4, C.getAP(at(dur)));
 note("\"And 4 AP\": wrong from the start. The turn right after getting up has 3; the 4 come back at its end.");
-note(`as that turn began: ${ap} AP. He regained them at the end of the turn before, still Dying (Slowed 1), and healing gives none back. Lucas's to decide: bugs-B.md.`);
+note(`as that turn began: ${ap} AP. He regained them at the end of the turn before, still Dying (Slowed 1), and healing gives none back. As the book says, and Lucas (2026-12-28).`);
 
 // ---- 4: Swap, from the Order tab
 for (let i = 0; i < 4 && c.combatant.actor !== ave; i++) await next();

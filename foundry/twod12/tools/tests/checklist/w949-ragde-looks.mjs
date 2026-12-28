@@ -23,6 +23,11 @@ check("Heat Haze's 0 AP, used first, puts the smoke on him", ended && smoke(r), 
 const first = await one(r, true);
 check('the 1 AP after that 0 AP, its first use: no "Used this encounter" warning', ended && first.warn === false && !!first.msg, { the0apEnded: ended, says: first.says });
 check("nor \"Used this turn\": the 0 AP blocks nothing (Lucas, v0.1.25)", ended && first.says === "", first.says);
+{ // what the 0 AP doesn't do an Unfailing Action's Tier 1 still does: used this turn, its Frequency kept (usage.mjs markUsed)
+  const U = await K.mod("usage"), it = r.items.find(x => x.type === "action" && x.system.frequency === "encounter" && x.name !== HH), why = () => U.isFaded(r, it).why, w0 = why();
+  await U.markUsed(r, it, { keepFrequency: true, thisTurn: false }); const w1 = why(); await U.markUsed(r, it, { keepFrequency: true }); const w2 = why();
+  check("an Unfailing Tier 1 still blocks the turn, and keeps its Frequency", w0 === "" && w1 === "" && w2 === "Used this turn", [it?.name, w0, w1, w2]); await U.unmarkUsed(r, it);
+}
 check('with "You too" on, alone in the area, he gets his own Save on the card', first.rows.join() === "Ragde (level 1)", first.rows);
 const tier = first.msg ? await T.save(first.msg, 1, 2, "Ragde (level 1)") : 0;
 check("and he can roll it", tier === 1, tier);
