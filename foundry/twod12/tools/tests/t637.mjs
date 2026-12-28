@@ -9,7 +9,7 @@ globalThis.foundry ??= {};
 const C = await import(new URL("../../module/checklist.mjs", import.meta.url).href);
 const md = f => C.parseChecklist(fs.readFileSync(`${ROOT}../${f}`, "utf8"));
 const code = C.flatItems(md("tested-by-code.md")), asked = new Set(C.flatItems(md("to-test.md")).map(x => x.id));
-// Open bugs these tests found (foundry/foundry-backlog.md, "FOUND BY THE HEADLESS TESTS"): id -> its FAIL lines' start. Take a line out with its fix.
+// Open bugs these tests found (foundry/foundry-backlog.md, "FOUND BY THE TEST RESET"): id -> its FAIL lines' start. Take a line out with its fix.
 const KNOWN = {
   "n954-action-rows": ["each of Smite's two chips"],
   "w949-sylwen-looks": ["through the rubble too: the square past it"],

@@ -2,7 +2,7 @@
 
 The checks that a headless test answers before every release (since v0.0.949; the rule: the head of `to-test.md`). Same format as `to-test.md`. The test of each is
 `foundry/twod12/tools/tests/checklist/<id>.mjs`, and `t637` runs them all; it fails when one is red or missing. When a card changes on purpose, change
-the text here and its test together. What only a screen can show about them is in a Watch group of `to-test.md`.
+the text here and its test together. What only a screen can show about them is read by the live runner, or was in a Watch group of `to-test.md`.
 
 **The second group** (since the test reset of 2026-12-28, `test-reset/README.md`): t637 checks everything in them that code can see. The rest needs a
 real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it there, and Lucas runs it with one macro (`live-run` in `to-test.md`).
@@ -1581,9 +1581,11 @@ Setup: Dice So Nice on (it starts off: its settings, "Enable 3D dice"). A Vulner
 Do: When **Kaela (level 1)** uses Blood Bloom.
 Expect: No dice roll on use. A Vulnerable target's "Their Saves" reads "Vulnerable ▼N" once.
 Do: Roll the target's Save.
-Expect: Only the Save's dice roll. (Effects wait for the dice: Tirza's Hexing Stare, a Tier 1.) The Save card's sum reads "Vulnerable ▼N" once.
+Expect: Only the Save's dice roll. The Save card's sum reads "Vulnerable ▼N" once.
 Do: Press the card's Damage button.
 Expect: Only now do the damage dice roll.
+Do: Have **Tirza (level 1)** use Hexing Stare on a creature and roll its Save to a Tier 1.
+Expect: Riled appears on it only after the Save's dice have landed.
 
 ### fx10-players · v0.1.3 · What a player's screen asks the GM's to do
 Setup: Drop **Swing and a Miss** (Features compendium) on an **Orc Warrior** and switch its Escalation on in its sheet. Drop **Cinder Stride** on **Kaela (level 1)**. One player has **Thaugrim (level 1)**, another has Kaela.

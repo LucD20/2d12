@@ -1074,7 +1074,7 @@ export class Runner {
     const made = out.checks.length, bad = out.checks.filter(c => !c.ok).map(c => `${c.label}${c.detail ? ` (${c.detail})` : ""}`);
     for (const e of errs.slice(0, 3)) bad.push(`console: ${e.text} [${e.from}]`); if (errs.length > 3) bad.push(`console: ${errs.length - 3} more errors`);
     let why = [];
-    if (status !== "SKIP") {
+    if (status !== "SKIP" || out.checks.some(c => !c.ok)) {   // a part that stops early keeps what it already found red
       if (bad.length) { why = [...bad.slice(0, 5), ...(status === "BROKE" ? [`then it broke: ${detail}`] : [])]; detail = `${bad.slice(0, 5).join("; ")}${bad.length > 5 ? `; and ${bad.length - 5} more` : ""}${status === "BROKE" ? `; then it broke: ${detail}` : ""}`; status = "FAIL"; }
       else if (!status) { status = made || setup ? "PASS" : "BROKE"; if (!made && !setup) detail = "the recipe made no check"; }
     }

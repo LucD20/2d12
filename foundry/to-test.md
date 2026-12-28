@@ -36,11 +36,11 @@ differ):
   Thaugrim, Weaponmaster (was the Fighter until v0.0.936); Tirza, Witch; Ragde, Kineticist); the NPCs Goblin Sneak, Orc Warrior, Grave Wisp, Ogre Chieftain, and since v0.0.836 the Ash Cult (Ash Acolyte, Ash Priest, Pyre Guard, Ash Templar) and the Wolf.
 
 ## Run 1: The live runner
-Setup: A new, empty world of this version, no player connected. In Foundry make a Script macro with the text of `foundry/live-tests/macro.js`.
+Setup: A new, empty world of this version: only you connected, no other tab of it open, no fight begun. Dice So Nice on, if you use it. Make a Script macro with the text of `foundry/live-tests/macro.js`.
 
 ### live-run · v0.1.23 · Every test that needs Foundry, by itself
-Do: Run the macro and press "Rodar tudo". Leave the window on the screen until it stops.
-Expect: It goes through its tests by itself in its own scene, about 24 minutes, and puts everything back at the end.
+Do: Run the macro and press "Rodar tudo". Keep this tab in front until it stops.
+Expect: It goes through its tests by itself in its own scene (the panel says how long) and puts everything back at the end.
 Do: Answer its questions, each with the thing on the screen.
 Expect: 15 questions about a look or a sound, each with OK, a no that takes a few words, and Pular (skip).
 Do: Press "Copiar relatório" and paste it to Claude.
@@ -49,6 +49,6 @@ Expect: A line for each test. What is red goes to Claude; every id with no red i
 ## With players
 
 ### live-run-player · v0.1.23 · The live runner's parts for a second screen
-Setup: The same world and macro, with one player connected (a second browser is enough).
+Setup: The same world and macro. Make a user with the role Player and log it in from another browser or a private window. Keep the GM's tab in front.
 Do: Run the macro, press "Com jogador" and do what it asks on each screen.
 Expect: 17 short parts. The report has a line for each, to paste to Claude.

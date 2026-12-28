@@ -4,25 +4,28 @@ Lucas, 2026-12-27: clear the open tests so the list can start again; automate al
 The 88 tests that stood open in `to-test.md` at v0.1.23 are all here; none was dropped and **none was marked as passed for him**. Nothing in the system's code changed.
 
 Each sentence of each Expect became a claim with one answer: `code` (a headless check, with a change of the system's code that must turn it red), `script` (only a real Foundry shows it: the live runner reads it), `look` (his eye or ear), `player` (a second person's screen), `stale` (the text was wrong; corrected in `tested-by-code.md`).
+Also changed, and not counted as stale: four Setups that said "the same fight" now name it (n998, n956, n963, n977), and the `Rev:` lines are gone (no answer of his is kept for these).
 Claims: 757 code, 193 script, 20 look, 7 player, 35 stale.
 
 | Where a test ended | How many | What is left for it |
 |---|---|---|
-| code | 8 | nothing: t637 answers it before every release |
+| code | 8 | nothing: t637 answers it before every release (the live report has a line for each too) |
 | macro alone | 57 | the live runner's report; nothing to answer (the look of four of them is inside another test's question) |
 | eye or ear | 12 | the same, and one short question (two for some): 15 in all |
 | second screen | 11 | the same, with a player connected: 17 parts, one of them in an "eye or ear" test |
 
 Their texts are in `tested-by-code.md`. Lucas's own list (`to-test.md`) has two entries: `live-run` and `live-run-player`.
 
-**When his report comes back:** an id with every line PASS is closed; write it in the review. FAIL: read the part (`live-tests/recipes-<group>.mjs`), decide between a bug of the system (backlog, and a new test) and a bug of the script. BROKE or SKIP: the script's, never his. The first run in a real Foundry will likely need one round of corrections of the scripts: they have only run on a stand-in.
+**When his report comes back:** an id with every line PASS, and no SKIP or note that says something wasn't seen, is closed; write it in the review. FAIL: read the part (`live-tests/recipes-<group>.mjs`), decide between a bug of the system (backlog, and a new test) and a bug of the script. BROKE or SKIP: the script's, never his. The first run in a real Foundry will likely need one round of corrections of the scripts: they have only run on a stand-in.
+
+**At the merge:** `live-tests/macro.js` names this branch in its two addresses; point them at `main` before the branch goes.
 
 Files: `ledger-<group>.json` (every claim), `bugs-<group>.md` (what was found, not fixed), `../live-tests/` (the runner, the macro, the recipes).
 Outside the suite: `twod12/tools/tests/checklist/_bug-*.mjs` show three findings no Expect speaks of.
 
 ## The 88
 
-The numbers are the claims of each kind.
+The numbers are the claims of each kind. "player" counts the sentences only a second person can answer; the 17 parts on a player's screen read more than those.
 
 | Test | Group | Ended | code | script | look | player | stale | Why, or note |
 |---|---|---|---|---|---|---|---|---|

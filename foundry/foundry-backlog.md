@@ -10,7 +10,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 Each one in full (what, where, how to see it, how sure): `test-reset/bugs-<group>.md`. Seen by the headless tests, not in Foundry. The ids in brackets are red on purpose in t637's `KNOWN`.
 
-- [ ] **Heat Haze's 0 AP never ends and freezes the tab** (`split.mjs:34`, `actions.mjs:632` and `1351`; bugs-C 1) [n869-heat-haze-cover, w949-ragde-looks]
+- [ ] **Heat Haze's 0 AP never ends and freezes the tab** (`split.mjs:34`, `actions.mjs:632` and `1351`; bugs-C 1). Its fix shows 3 checks that stand behind it: read the new reds of both [n869-heat-haze-cover, w949-ragde-looks]
 - [ ] **A Bane turned around on a Save counts as a Boon** (Vulnerable; `effects.mjs:188`, `355-384`; bugs-F 1) [dsn-effects-wait]
 - [ ] **The user of an Area is left out of its Saves when another creature is in it** (`actions.mjs:1024`; bugs-D 2) [fx10-own-fire, w949-ragde-looks]
 - [ ] **Tumble's chain never stops on a Tier 1** (`basic.mjs:11`; bugs-F 2; `checklist/_bug-tumble-stop.mjs`)
