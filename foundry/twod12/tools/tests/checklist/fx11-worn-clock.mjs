@@ -5,7 +5,7 @@
 // 3. Do: Change it to Held and hold it, then look at the hands in his Inventory.   Expect: The rule still counts. The hand tiles don't show the boots (a known gap).
 // 4. Do: Give an Orc Warrior Blinded for 2 rounds, then move the game's clock 10 seconds.   Expect: Its time shows 1 round left. 10 seconds more end it.
 // How: the real sheets on a small page (_x-a.mjs): the gear dropped, its fields, buttons and menu pressed; the clock moved by the system's World Clock.
-import { check, stale, done } from "./_kit.mjs";
+import { check, note, done } from "./_kit.mjs";
 import { world, words, press, settle, type, pause, dropOn } from "./_x-a.mjs";
 const W = await world(), { K } = W;
 const tob = K.actor("Tobin (level 1)"), orc = K.actor("Orc Warrior"); K.place(tob, 0, 0); K.place(orc, 5, 0);
@@ -19,7 +19,7 @@ const speed = () => [Number(/Speed (\d+)|Speed(\d+)/.exec(words(sheet.element.qu
 const choose = async label => { where()?.click(); await pause(60); const b = sheet.element.querySelectorAll(".inv-menu button").find(x => words(x) === label); const said = words(sheet.element.querySelector(".inv-menu")); await press(b ?? inv()); await settle(60); return b ? said : `no "${label}" in: ${said}`; };
 const field = (x, v) => type(gear.element.querySelector(x), v), tab = x => gear.element.querySelector(`.fr-tab ${x}`);
 
-stale("wrong from the start: an item's sheet has no Effects tab; the rules are on its Details tab");
+note("wrong from the start: an item's sheet has no Effects tab; the rules are on its Details tab");
 console.log("--- 1. Worn, and a rule");
 const s0 = speed();
 await press(gear.element.querySelector('.tabbtn[data-tab-target="details"]')); await field('[name="system.use"]', "worn");
@@ -41,7 +41,7 @@ const between = `${words(where())} ${speed()}`, m3 = words(where()) === "Held" ?
 check("changed to Held and held, the button says Held and the rule still counts", words(where()) === "Held" && speed() === "6/6", [between, m3, words(where()), speed()]);
 const hud = await W.hud(tob), tiles = hud.querySelectorAll('[data-hud="hands"]').map(b => b.getAttribute("aria-label").split(". Click")[0]);
 check("the HUD's two hand tiles show the Dirk and a free hand, not the boots (the known gap)", tiles.join(" | ") === "Main hand: Dirk | Off hand: Free (Fists)", tiles);
-if (!sheet.element.querySelector("[data-hand-tile]")) stale("wrong from the start: the Inventory has no hand tiles (they left the sheet in v0.0.443; each weapon has a Where button instead): the two tiles are the HUD's");
+if (!sheet.element.querySelector("[data-hand-tile]")) note("wrong from the start: the Inventory has no hand tiles (they left the sheet in v0.0.443; each weapon has a Where button instead): the two tiles are the HUD's");
 await choose("Put it away");
 check("put away, his Speed is as before", speed() === "5/5" && words(where()) === "Carried", [speed(), words(where())]);
 const m4 = await choose("Hold it");

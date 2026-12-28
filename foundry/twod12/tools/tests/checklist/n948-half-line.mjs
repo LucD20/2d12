@@ -3,10 +3,10 @@
 // Expect: The damage is halved and the Reactions report says it. No separate chat line says "takes half of the damage".
 // Durgan has Rebuke, not Shield of Faith; Aveline and Durnik have it, against a creature they Judged. On the whole system started (_x-d.mjs): the hit,
 // the Reactions message's own Use, then every message of the chat.
-import { bench, check, stale, done, F } from "./_x-d.mjs";
+import { bench, check, note, done, F } from "./_x-d.mjs";
 const T = await bench(), K = T.K, SF = "Shield of Faith";
 const pcs = K.actorNames().filter(n => /\(level 1/.test(n)).map(n => K.actor(n)).filter(a => K.own(a, SF, "action")).map(a => a.name);
-stale("Wrong from the start (v0.0.948): Durgan (level 1) has Rebuke; Shield of Faith is Aveline's and Durnik's, and it answers only a creature they Judged.");
+note("Wrong from the start (v0.0.948): Durgan (level 1) has Rebuke; Shield of Faith is Aveline's and Durnik's, and it answers only a creature they Judged.");
 check("(who has Shield of Faith today: Aveline and Durnik, not Durgan)", pcs.sort().join() === "Aveline (level 1),Durnik Hearthguard (level 1)", pcs);
 for (const who of ["Aveline (level 1)", "Durnik Hearthguard (level 1)"]) {
   const pal = K.actor(who), ally = K.actor("Sylwen (level 1)"), orc = K.actor("Orc Warrior");

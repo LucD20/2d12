@@ -7,7 +7,7 @@
 // Two clients (_x-f.mjs): Kaela's player and the GM, who rolls the orc's Save. Dice So Nice is a stand-in that writes down each throw and when it
 // lands (250 ms later): what the system throws and what it waits for are the system's. Blood Bloom gives no Effect without its +2 Surge stretch, so the
 // wait of a Save's Effects is seen on Tirza's Hexing Stare (Riled on a Tier 1), whose Save runs through the same code.
-import { check, needsEyes, note, stale, done } from "./_kit.mjs";
+import { check, needsEyes, note, done } from "./_kit.mjs";
 import { seats } from "./_x-f.mjs";
 const T = await seats({
   users: [{ id: "gm", isGM: true }, { id: "kae", name: "Kaela's player" }],
@@ -54,7 +54,7 @@ check("no damage die is thrown before Damage is pressed, on either client", d.be
 check("Damage throws the Tier's damage dice (2d4!), and only them", d.log.filter(l => l.what === "throw").flatMap(l => l.dice).join() === "4", d.log);
 check("the damage lands on the orc after its dice", at(d.log, "hurt") >= at(d.log, "landed"), d.log);
 
-stale("\"Its Effects appear after they land\", for Blood Bloom: wrong from the start. Used as the Do says it gives no Effect (only its +2 Surge stretch does: Lingering on a Tier 1). To see it, use Tirza's Hexing Stare.");
+note("\"Its Effects appear after they land\", for Blood Bloom: wrong from the start. Used as the Do says it gives no Effect (only its +2 Surge stretch does: Lingering on a Tier 1). To see it, use Tirza's Hexing Stare.");
 // a Save that gives an Effect and no damage: Tirza's Hexing Stare, the orc's Save a Tier 1
 await T.gm(async (K, X) => { for (let i = 0; i < 3 && game.combat.combatant !== X.c("Tirza"); i++) { await game.combat.nextTurn(); await X.pause(150); } });
 await T.kae(async (K, X) => { const t = X.actor("Tirza"); await X.use(t, K.own(t, "Hexing Stare", "action"), [X.actor("Orc Warrior").token]); });

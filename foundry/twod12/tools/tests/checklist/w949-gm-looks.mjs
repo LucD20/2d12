@@ -3,7 +3,7 @@
 // Expect: The Hidden marks are on the right creatures, and Goblin Shriek is offered only with Line of Effect.
 // Do: After a fight, press JSON in the Encounter Log.
 // Expect: It copies, with the map in it and no console error.
-import { npcKit, recorder, check, stale, pause, until, done } from "./_x-e.mjs";
+import { npcKit, recorder, check, note, pause, until, done } from "./_x-e.mjs";
 const K = await npcKit();
 const EL = await K.mod("enclog"), HM = await K.mod("hidemark");
 EL.registerEncounterLog(); HM.registerHideMarks();
@@ -58,5 +58,5 @@ check("after the fight, the log's window has JSON and its Copy button", opened &
 check("it copies one text, a whole JSON of the fight", text0.length === 1 && out?.log?.length > 0 && JSON.stringify(out.creatures).includes("Goblin Sneak") && K.notes.some(n => n.text === "Encounter JSON copied."), { copies: text0.length, keys: Object.keys(out ?? {}), notes: K.notes.slice(-2) });
 check("with the fight's map in it: 12 by 10 squares and the wall", out?.map?.cols === 12 && out.map.rows === 10 && out.map.grid.length === 12 && out.map.grid.every(r => r.length === 14) && out.map.walls.length === 1, out?.map && { cols: out.map.cols, rows: out.map.rows, walls: out.map.walls });
 check("and no error or warning on the console", !errors.length && !K.ash.warns.length, { errors, warns: K.ash.warns.map(w => w.slice(0, 200)) });
-stale("wrong from the start: JSON only shows the text; the Copy button beside it copies (enclog.mjs, since v0.0.488)");
+note("wrong from the start: JSON only shows the text; the Copy button beside it copies (enclog.mjs, since v0.0.488)");
 done();

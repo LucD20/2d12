@@ -6,7 +6,7 @@
 // The damage card, the rules of going Down (down.mjs) and the real window. Dice So Nice is a stand-in that says when its dice have stopped.
 // Lethal damage makes a creature Dying, not Desperate (the book, Chapter 4, Going Down): Desperate has its own window, after a Nonlethal hit, with no
 // Table. Both are tried here.
-import { check, needsEyes, stale, done } from "./_kit.mjs";
+import { check, needsEyes, note, done } from "./_kit.mjs";
 import { world } from "./_x-b.mjs";
 const B = await world(), { K, $, $$, text } = B, F = "twod12";
 const dur = K.actor("Durgan (level 1)"), ave = K.actor("Aveline (level 1)"), orc = K.actor("Orc Warrior");
@@ -32,7 +32,7 @@ check("two columns: Fighting and Unconscious", $$(".kf-r.h span", win()).map(tex
 check("each has its answer under it: Keep fighting, Collapse", $$(".kf-foot button", win()).map(text).join() === "Keep fighting,Collapse", $$(".kf-foot button", win()).map(text));
 
 // ---- 2: the title bar's close, Escape in the window, and Foundry's own Escape (it asks every open window to close)
-stale("\"Click ×\": wrong from the start; the window shows none (items-dialogs.css .pw-must hides it, since v0.1.7).");
+note("\"Click ×\": wrong from the start; the window shows none (items-dialogs.css .pw-must hides it, since v0.1.7).");
 const w = win(), closing = $('.window-header [data-action="close"]', w); await B.press(closing); await B.pause(30);
 check("the title bar's close does nothing", !!closing && win() === w);
 $('[data-k="fight"]', w).focus(); const esc = B.key("Escape"); await B.pause(30);
@@ -43,7 +43,7 @@ check("asked to close, as Foundry's own Escape does, it stays too", win() === w 
 // ---- 3
 await B.press(button("fight")); await h; await B.pause(150);
 check("Keep fighting closes it", !win());
-stale("\"Desperate and Slowed\": wrong from the start; Lethal damage makes him Dying (and Slowed 1); Desperate comes after a Nonlethal hit, whose window shows no Table.");
+note("\"Desperate and Slowed\": wrong from the start; Lethal damage makes him Dying (and Slowed 1); Desperate comes after a Nonlethal hit, whose window shows no Table.");
 check("he fights on: Dying, not Unconscious", dur.statuses.has("dying") && !dur.statuses.has("unconscious") && !dur.statuses.has("desperate") && dur.getFlag(F, "downChoice") === "fighting", [...dur.statuses]);
 check("and Slowed 1", slowed(dur).length === 1 && slowed(dur)[0][1] === 1 && dur.statuses.has("slowed"), slowed(dur));
 // the same with Nonlethal damage: the window of Desperate

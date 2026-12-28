@@ -5,10 +5,10 @@
 // Do: Use it against a Prone orc.
 // Expect: No ⚠.
 // The Mattock is Thaugrim's, not Aveline's: he uses Raven's Beak here. On the whole system started (_x-d.mjs): the real window and card.
-import { bench, check, stale, needsEyes, done, F } from "./_x-d.mjs";
+import { bench, check, note, needsEyes, done, F } from "./_x-d.mjs";
 const T = await bench(), K = T.K, RB = "Raven's Beak";
 const owners = K.actorNames().map(n => K.actor(n)).filter(a => K.own(a, RB, "action")).map(a => a.name);
-stale("Wrong from the start (v0.0.880): Aveline (level 1) holds a Longsword; the Mattock and its Raven's Beak are Thaugrim (level 1)'s.");
+note("Wrong from the start (v0.0.880): Aveline (level 1) holds a Longsword; the Mattock and its Raven's Beak are Thaugrim (level 1)'s.");
 check("(who has Raven's Beak today: Thaugrim)", owners.join() === "Thaugrim (level 1)", owners);
 const beak = async prone => {
   const th = K.actor("Thaugrim (level 1)"), orc = K.actor("Orc Warrior"); await T.fight([th, 2, 2], [orc, 3, 2]); if (prone) await K.give(orc, "Prone"); T.aim(th, orc);

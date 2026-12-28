@@ -5,7 +5,7 @@
 // Expect: The token's light grows to 3 squares of Bright light.
 // The editors are the system's (item-sheet.mjs, fxsheet.mjs, fxapplied.mjs): the Details tab is drawn on a small page and its own buttons are pressed;
 // the window around it is not here. Every press saves (there is no Save button).
-import { MiniItem, Node_, mapTable, check, stale, needsEyes, done, pause, until, aim, endTurn } from "./_x-c.mjs";
+import { MiniItem, Node_, mapTable, check, note, needsEyes, done, pause, until, aim, endTurn } from "./_x-c.mjs";
 const K = await mapTable();
 const FS = await K.mod("fxsheet"), FA = await K.mod("fxapplied"), { TwoD12ItemSheet } = await K.mod("item-sheet");
 const kaela = K.actor("Kaela (level 1)"), aveline = K.actor("Aveline (level 1)"), orc = K.actor("Orc Warrior"); K.place(kaela, 5, 5); K.place(aveline, 11, 5); const o = K.place(orc, 12, 5);
@@ -39,6 +39,6 @@ opened = null; FA.openApplied(fx); await until(() => opened?.ready);
 await press('[data-fr="open"][data-rid="r1"]'); await press('[data-fr="line"][data-ln="p:light"]');
 await press('[data-fr="step"][data-f="light.bright"][data-d="1"]'); await until(() => light() !== before);
 check("Smite's light on the creature it hit, edited to Bright 3: its token's light is 3 squares of Bright light at once", before === "2,4" && light() === "3,5" && orc.effects.some(e => e.id === fx.id), [before, light()]);
-stale("Wrong from the start: Smite's light is Afterglow since v0.0.613: Bright 2 (not 1), on the creature hit (its dock, not Aveline's).");
+note("Wrong from the start: Smite's light is Afterglow since v0.0.613: Bright 2 (not 1), on the creature hit (its dock, not Aveline's).");
 needsEyes("In Foundry: the double-click on the area, the Effect opened from the dock, and the light on the screen.");
 done();

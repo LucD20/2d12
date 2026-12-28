@@ -50,7 +50,9 @@ if (!A.autoPlan(list, {}).autoIds.length) { const g = list.groups.find(x => x.na
 const plan0 = A.autoPlan(list, {});
 assert.ok(plan0.autoIds.length >= 1, `expected an automated recipe on the list, got ${plan0.autoIds.length}`);
 assert.equal(plan0.openAutoIds.length, plan0.autoIds.length, "all auto recipes start open with empty results");
-assert.ok(plan0.stageIds.length >= 25, `expected >= 25 stageable tests via recipes + smart staging, got ${plan0.stageIds.length}`);
+// 2026-12-28 (the test reset): Lucas's list is short on purpose, so the smart staging is counted on the texts that tested-by-code.md keeps
+const staged0 = A.autoPlan(C.parseChecklist(read("../tested-by-code.md")), {}).stageIds.length;
+assert.ok(staged0 >= 25, `expected >= 25 stageable tests via recipes + smart staging, got ${staged0}`);
 
 const firstAuto = C.flatItems(list).find(it => it.id === plan0.autoIds[0]);
 const plan1 = A.autoPlan(list, { [firstAuto.id]: { r: "pass", rev: firstAuto.rev, ver: firstAuto.v.slice(1) } });

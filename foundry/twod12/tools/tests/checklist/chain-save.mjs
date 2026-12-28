@@ -8,13 +8,13 @@
 // Do: Look at the rows while it runs.   Expect: Only the row now has Roll ("X makes its Save."), and the waiting rows are dimmed.
 // Do: Roll each Save.   Expect: A rolled row shows its Tier, total, = and Apply. Each Tier's damage is rolled once.
 // Four clients (_x-f.mjs): the GM, Aveline's, Durgan's and Sylwen's players; Kaela's is logged out.
-import { check, needsEyes, stale, done } from "./_kit.mjs";
+import { check, needsEyes, note, done } from "./_kit.mjs";
 import { saveChain, openWindows, rollThere, cardOn, pause } from "./_x-f-chain.mjs";
 const T = await saveChain({ off: ["Kaela"] });
 
 const c0 = await cardOn(T, "gm"), dcOf = await T.gm((K, X) => 11 + X.actor("Ogre Chieftain").system.powerMod);
 check("one head: the Save, its DC (11 + the ogre's Power Modifier) and \"Chain 4 creatures\"", c0?.head.replace(/ Damage$/, "") === `Body Save · DC ${dcOf} · Chain 4 creatures` && (c0.words.match(/Body Save/g) ?? []).length === 1, { head: c0?.head, dcOf });
-stale(`The head's DC is ${dcOf}, not 14: 11 + the Power Modifier, and the ogre's is typed 2.`);
+note(`The head's DC is ${dcOf}, not 14: 11 + the Power Modifier, and the ogre's is typed 2.`);
 check("no second Chain head", (await T.gm((K, X) => X.chainEl().querySelectorAll(".cc-savehead").length)) === 1);
 check("the Tier lines: Tier 1 2d6, Tier 2 1d6", /T1 Vigor 2d6 T2 Vigor 1d6/.test(c0.words), c0.words);
 check("the line \"The chain stops on a Critical.\", between the Tiers and the rows", c0.rule === "The chain stops on a Critical." && c0.words.indexOf("T2") < c0.words.indexOf(c0.rule) && c0.words.indexOf(c0.rule) < c0.words.indexOf("Aveline"), c0.words);
@@ -42,13 +42,13 @@ check("while it runs the head counts: Chain 1 of 4, 2 of 4, 3 of 4, 4 of 4", car
 const run = cards[1].gm;
 check("only the row now has Roll", cards.every(({ gm }, k) => gm.rows.filter(r => r.roll).length === 1 && gm.rows[k].roll), cards.map(c => c.gm.rows.map(r => r.roll)));
 check("the row now says whose Save it is: \"Aveline makes their Save.\"", /Aveline \(level 1\) makes their Save\./.test(run.rows[1].words) && run.rows.every((r, k) => k === 1 || !/makes/.test(r.words)), run.rows[1].words);
-stale('"X makes its Save." reads "makes their Save." since v0.1.14.');
+note('"X makes its Save." reads "makes their Save." since v0.1.14.');
 check("the waiting rows are marked waiting (the class the look dims), the one now isn't", run.rows.slice(2).every(r => /\bwait\b/.test(r.cls) && /Waiting$/.test(r.words)) && !/\bwait\b/.test(run.rows[1].cls), run.rows.map(r => r.cls));
 check("a player whose Save it isn't has no Roll", cards.every(c => c.other.rows.every(r => !r.roll)), cards.map(c => c.other.rows.map(r => r.words)));
 
 const end = await cardOn(T, "gm", c => /4 of 4$/.test(c.head.replace(/ Damage$/, "")) && !c.rows.some(r => r.roll));
 check("a rolled row shows its Tier and its total", end.rows.map(r => /T(\d)/.exec(r.words)?.[1]).join() === "2,1,1,1" && end.rows.every(r => / \d+$/.test(r.words)), end.rows.map(r => r.words));
-stale("Apply shows only while the world setting Apply damage automatically is off; it is on by default since v0.0.881 (then the row shows its tick, = and Undo: chain-save-crit).");
+note("Apply shows only while the world setting Apply damage automatically is off; it is on by default since v0.0.881 (then the row shows its tick, = and Undo: chain-save-crit).");
 const auto = await T.gm(async () => { const was = game.settings.get("twod12", "autoApplyDamage"); await game.settings.set("twod12", "autoApplyDamage", false); return was; });
 check("damage is applied by itself in a new world (the setting's default)", auto === true);
 const dmg = await T.gm(async (K, X) => {

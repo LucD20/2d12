@@ -5,7 +5,7 @@
 // Do: Heal Durgan so they get up, then play one more round. Expect: Durgan keeps the new place, with one turn in the round and 4 AP.
 // Do: End turns to the next round. On the turn of the first of the two PCs, swap with the other before acting. Expect: The two trade places and the other's turn starts. The first keeps the AP left for later in the round.
 // The system's own Combat, damage, Down window, HUD and Combat tab, on _x-b.mjs's page.
-import { check, needsEyes, note, stale, done } from "./_kit.mjs";
+import { check, needsEyes, note, done } from "./_kit.mjs";
 import { world } from "./_x-b.mjs";
 const B = await world(), { K, C, $, $$, text } = B, F = "twod12";
 const ave = K.actor("Aveline (level 1)"), dur = K.actor("Durgan (level 1)"), orc = K.actor("Orc Warrior"), ogre = K.actor("Ogre Chieftain");
@@ -24,7 +24,7 @@ const from = (rows, a) => { const i = rows.findIndex(([x]) => x === a); return [
 const next = async () => { await B.press($('.h3-p-init [data-tc="next"]')); await B.pause(300); };
 const turnsSince = n => begun.slice(n).map(([r, x]) => `${r}:${x.replace(" (level 1)", "")}`).join(" ");
 
-stale("\"Take Durgan's Vigor to 0\": wrong from the start. Vigor alone at 0 is Bloodied (Chapter 4); he goes Down when the damage fills his Health Pool, as here.");
+note("\"Take Durgan's Vigor to 0\": wrong from the start. Vigor alone at 0 is Bloodied (Chapter 4); he goes Down when the damage fills his Health Pool, as here.");
 // ---- 1: the orc's turn; the damage fills Durgan's Health Pool; the Down window is answered Collapse
 await next(); const start = B.order(c).join();
 const hit = D.applyToActor(dur, { B: { l: dur.system.pool, n: 0 }, M: { l: 0, n: 0 } }, { announce: false });
@@ -56,7 +56,7 @@ check("up again, Durgan is still before the orc", from(hudRows(), ave) === "Avel
 const n3 = begun.length; let ap = null; for (let i = 0; i < 4; i++) { await next(); if (c.combatant.actor === dur) ap = C.getAP(at(dur)); }   // ap: as that turn begins
 check("one round more: one turn each, Durgan's in the new place", turnsSince(n3) === "3:Ogre Chieftain 4:Aveline 4:Durgan 4:Orc Warrior", turnsSince(n3));
 check("and 4 AP, once that round is played", C.getAP(at(dur)) === 4, C.getAP(at(dur)));
-stale("\"And 4 AP\": wrong from the start. The turn right after getting up has 3; the 4 come back at its end.");
+note("\"And 4 AP\": wrong from the start. The turn right after getting up has 3; the 4 come back at its end.");
 note(`as that turn began: ${ap} AP. He regained them at the end of the turn before, still Dying (Slowed 1), and healing gives none back. Lucas's to decide: bugs-B.md.`);
 
 // ---- 4: Swap, from the Order tab

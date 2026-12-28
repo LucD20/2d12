@@ -10,7 +10,7 @@
 // Expect: The tooltip says "Hazardous Terrain [HT: Entering]".
 // On the whole system started (_x-d.mjs): the Actions from their windows, the seals as mark.mjs draws them (the calls it makes), Kindling after a real
 // hit that takes the Acolyte Down, the area's tooltip as zonetip.mjs writes it under the mouse.
-import { bench, check, stale, needsEyes, done, F } from "./_x-d.mjs";
+import { bench, check, note, needsEyes, done, F } from "./_x-d.mjs";
 const T = await bench(), K = T.K, VIOLET = 0x9a6ad6;
 const tirza = K.actor("Tirza (level 1)"), aco = K.actor("Ash Acolyte");
 await T.fight([tirza, 2, 2], [aco, 4, 2]); T.aim(tirza, aco);
@@ -24,7 +24,7 @@ check("the seal has Tirza's picture", !!tirza.prototypeToken.texture.src && s[0]
 let while_ = true, ends = 0; for (; ends < 8 && T.names(aco).some(n => /Crooked Step/.test(n)); ends++) { while_ &&= T.seals(aco).length === 1; await T.end(); }
 check("the seal stays while the curse lasts, and goes when it ends", while_ && ends > 1 && ends < 8 && T.seals(aco).length === 0, { ends, left: T.names(aco), seals: T.seals(aco).length });
 const t3 = K.text(msg?.content).split("T3 ")[1]?.split("–")[0] ?? K.text(cast.wins[0]?.html).split("Tier 3 ")[1];
-stale(`Older than the code (v0.1.14): Crooked Step's Tier 3 now reads "The target's next [Move] Action costs 1 extra square to start (EoT)."`);
+note(`Older than the code (v0.1.14): Crooked Step's Tier 3 now reads "The target's next [Move] Action costs 1 extra square to start (EoT)."`);
 check("Crooked Step's Tier 3: the target's next [Move] Action costs 1 extra square to start (EoT)", /The target's next \[ Move \] Action costs 1 extra square to start \(EoT\)/.test(K.text(cast.wins[0]?.html)), t3);
 
 const th = K.actor("Thaugrim (level 1)"), fallen = K.actor("Ash Acolyte");

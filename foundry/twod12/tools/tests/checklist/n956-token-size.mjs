@@ -5,7 +5,7 @@
 // Do: Set Turn order back to the strip, then attack with Ragde. Expect: The same in the strip, the roll window and the chat card. Names, AP and Initiative numbers stay readable.
 // Do: Have Tirza use Lay a Hex on the ogre. Expect: The mark's seal shows Tirza filling its ring.
 // What code answers is the size asked of each picture (--tk: the whole picture against its frame). Foundry's ring starts at 2/3 of its subject's picture (tokenpic.mjs RING_PIC): scale 1 is 1.5.
-import { check, needsEyes, stale, done } from "./_kit.mjs";
+import { check, needsEyes, note, done } from "./_kit.mjs";
 import { world, objects } from "./_x-b.mjs";
 const B = await world(), { K, $, $$, text } = B;
 const rag = K.actor("Ragde (level 1)"), tir = K.actor("Tirza (level 1)"), durn = K.actor("Durnik Hearthguard (level 1)"), ogre = K.actor("Ogre Chieftain"), { useAction } = await K.mod("actions");
@@ -36,7 +36,7 @@ await game.settings.set("twod12", "turnOrder", "strip"); await B.hud(500);
 const strip = () => $("#twod12-carousel");
 check("the strip: the same sizes", !!strip() && !pane() && all(rag, strip(), 1.95) && all(tir, strip(), 1.5) && all(durn, strip(), 1.5) && all(ogre, strip(), 2), strip() && Object.keys(fit).map(k => [k, sizes(who[k], strip())]));
 useAction(rag, K.own(rag, "Basic Attack", "action"), {}); const win = () => $(".application.rolldlg"); await B.until(win); await B.pause(30);
-stale("\"The same in the roll window\": wrong from the start; with one target it has no picture since v0.0.646; with several it has each target's, never the attacker's.");
+note("\"The same in the roll window\": wrong from the start; with one target it has no picture since v0.0.646; with several it has each target's, never the attacker's.");
 await B.press($("[data-act=roll]", win())); await B.until(() => $$(".chat-log .cc-attack").length); await B.pause(30);
 check("the chat card: Ragde's picture at its size", all(rag, $$(".chat-log li").findLast(l => $(".cc-attack", l)).querySelector(".tw-who"), 1.95), sizes(rag, $(".chat-log")));
 {
@@ -46,7 +46,7 @@ check("the chat card: Ragde's picture at its size", all(rag, $$(".chat-log li").
   B.key("Escape", win()); await B.pause(60);
 }
 // ---- 4: Lay a Hex is used on herself: the ogre is hexed by the spell after it (Crooked Step, its Save failed)
-stale("\"Lay a Hex on the ogre\": wrong from the start; its Target is You since v0.0.883; the mark comes with the next [Spell] that gives the ogre something (Crooked Step).");
+note("\"Lay a Hex on the ogre\": wrong from the start; its Target is You since v0.0.883; the mark comes with the next [Spell] that gives the ogre something (Crooked Step).");
 await B.next(c); await B.dismiss(); ogre.token.object.setTarget(true); tir.token.object.control();
 const go = async name => { useAction(tir, K.own(tir, name, "action"), {}); await B.until(win); await B.press($("[data-act=roll]", win())); await B.pause(400); };
 await go("Lay a Hex"); const none = objects(B.onToken(ogre)).filter(o => o.kind === "Sprite").length; await go("Crooked Step");

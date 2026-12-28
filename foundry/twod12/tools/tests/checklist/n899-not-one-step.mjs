@@ -10,7 +10,7 @@
 // Do: Do that with Anoint in Ash's Ash Catches already on him.
 // Expect: The two Fire Lingerings shouldn't both run: note whether they do.
 // (Since v0.1.20 the card is an Interrupt, "an enemy within 2 squares of the guard would move": the square is the last one within 2 that she was about to leave.)
-import { npcKit, check, note, stale, pause, until, done } from "./_x-e.mjs";
+import { npcKit, check, note, pause, until, done } from "./_x-e.mjs";
 const K = await npcKit();
 const pg = K.actor("Pyre Guard"), tz = K.actor("Tirza (level 1)"), th = K.actor("Thaugrim (level 1)"), aco = K.actor("Ash Acolyte");
 await K.start([tz, 4, 5], [pg, 4, 7], [th, 9, 12], [aco, 9, 14]);
@@ -31,7 +31,7 @@ async function walk(tier) {
   const said = K.messages.slice(n);
   return { ...out, tier: K.ccOf(spear)?.rows?.[0]?.tier, vs: K.ccOf(spear)?.rows?.[0]?.name, after: { at: at(), left: f("moveLeft"), ap: f("ap") }, line: said.map(m => K.text(m.content)).find(t => /movement is disrupted by/.test(t)) ?? "" };
 }
-stale("older than the code: since v0.1.20 Not One Step is an Interrupt (\"an enemy within 2 squares of the guard would move\"), not an answer to a movement already made; the square is the last one within 2 that she left");
+note("older than the code: since v0.1.20 Not One Step is an Interrupt (\"an enemy within 2 squares of the guard would move\"), not an answer to a movement already made; the square is the last one within 2 that she left");
 const same = r => JSON.stringify(r.before) === JSON.stringify(r.after);
 
 // ---- 1: Tier 1, Tier 2

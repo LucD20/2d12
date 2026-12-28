@@ -4,7 +4,7 @@
 // Do: Set Ragde (level 1)'s elevation to 3 squares and use Heat Haze with a Goblin Sneak on the ground beside him.
 // Expect: Heat Haze's bar opens the side view, with the goblin Below and not a target.
 // The Actions are used through their real roll window and placed on the map (template.mjs); the Zone is the Region the system makes.
-import { mapTable, check, needsEyes, stale, done, aim } from "./_x-c.mjs";
+import { mapTable, check, needsEyes, note, done, aim } from "./_x-c.mjs";
 const K = await mapTable();
 const kaela = K.actor("Kaela (level 1)"), ragde = K.actor("Ragde (level 1)"), goblin = K.actor("Goblin Sneak");
 K.place(kaela, 5, 5); const r = K.place(ragde, 15, 15), g = K.place(goblin, 16, 15);
@@ -20,7 +20,7 @@ const fire = async (up, solid) => {
   return out;
 };
 const bare = await fire(1, false);
-stale("Older than the code: placed in empty air (nothing solid and no creature by its Point of Origin), Burning Ground isn't placed at all: it has no roll to take the Bane (template.mjs noAir, v0.0.961)");
+note("Older than the code: placed in empty air (nothing solid and no creature by its Point of Origin), Burning Ground isn't placed at all: it has no roll to take the Bane (template.mjs noAir, v0.0.961)");
 check("in empty air it is refused, with its reason (v0.0.961)", !bare.placed && bare.warn && /In empty air/.test(bare.text) && bare.notes.some(t => /no roll and no Save can't take it/.test(t)) && !bare.zones.length, bare);
 const one = await fire(1, true);
 check("1 square up, by something solid: the fire stays on the map over its 4 squares", one.placed && one.height === "1 sq. up" && one.zones.join() === "8,5 8,6 9,5 9,6", one);

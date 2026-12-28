@@ -6,7 +6,7 @@
 // Do: When Mind Needle's Strained line lowered a creature's Cover, open Ragde (level 1)'s roll at it.
 // Expect: His window shows the Cover one level lower.
 // On the whole system started (_x-d.mjs): the curses given by their real Saves, the real windows. Mind Needle is given to Tirza here (she no longer has it).
-import { bench, check, stale, needsEyes, done, F } from "./_x-d.mjs";
+import { bench, check, note, needsEyes, done, F } from "./_x-d.mjs";
 const T = await bench(), K = T.K, { speedFor } = await K.mod("speedmods"), DM = await K.mod("damage");
 const cast = async (who, name, d1, d2) => { const r = await T.use(who, name, w => T.roll(w)), msg = r.msgs.find(m => m.getFlag(F, "saveCard")); return msg ? T.save(msg, d1, d2) : 0; };
 
@@ -20,7 +20,7 @@ const cast = async (who, name, d1, d2) => { const r = await T.use(who, name, w =
   T.aim(tirza, aco); const r = await T.use(tirza, "Hold the Hex", w => T.roll(w), {}, async q => { ask = { title: q.title, q: q.element.querySelector(".pa-q")?.textContent, rows: [...q.element.querySelectorAll(".pa-t")].map(x => x.textContent) }; await T.press([...q.element.querySelectorAll(".pa-opt")][1]); });   // the second of the two
   await T.pause(150);
   const text = (await Promise.all(r.msgs.map(m => T.card(m)))).join(" ");
-  stale('Older than the code: the window\'s words changed in v0.0.987: "Extend what which Action gave, by 1 round?", where it was titled "Which Action?".');
+  note('Older than the code: the window\'s words changed in v0.0.987: "Extend what which Action gave, by 1 round?", where it was titled "Which Action?".');
   check("one window asks which Action's, and lists both", t1 === 1 && t2 === 1 && r.asks.length === 1 && /which Action/i.test(ask?.q) && ask.rows.join() === "Crooked Step,Hexing Stare", { t1, t2, ask });
   const said = text.split("more ▾").at(-1), its = aco.effects.find(e => e.getFlag(F, "cause")?.actionName === "Hexing Stare")?.name ?? "(no Effect of Hexing Stare)";
   check("the second one picked: that Action's Effect gains the round, and the first's doesn't", left("Hexing Stare") === was2 + 1 && left("Crooked Step") === was, { was, was2, now: [left("Crooked Step"), left("Hexing Stare")] });
@@ -41,7 +41,7 @@ const cast = async (who, name, d1, d2) => { const r = await T.use(who, name, w =
   await T.fight([ragde, 2, 5], [tirza, 2, 2], [gob, 4, 5], [orc, 7, 5]);
   await T.mode(ragde, "Channel Elements", "Fire Gate"); await T.end();   // then it is Tirza's turn, and his roll window opens on her turn
   const cover = async () => { T.aim(ragde, orc); let got = null; await T.use(ragde, "Elemental Blast (Fire)", async w => { await T.unfold(w); got = { cover: [...w.element.querySelectorAll(".rd-line")].filter(l => /cover/i.test(l.querySelector(".rd-lname")?.textContent)).map(l => ({ on: l.classList.contains("on") || l.classList.contains("fixed"), text: K.text(l.innerHTML) })), sum: K.text(w.element.querySelector(".rd-sum")?.innerHTML) }; await w.close(); }, {}, async q => T.press(T.button("Use it anyway", q.element))); return got; };
-  stale("Wrong from the start (v0.0.949): Tirza (level 1) hasn't had Mind Needle since v0.0.937; it is given to her here.");
+  note("Wrong from the start (v0.0.949): Tirza (level 1) hasn't had Mind Needle since v0.0.937; it is given to her here.");
   const before = await cover();
   await DM.applyToActor(orc, { B: { l: 0, n: 0 }, M: { l: orc.system.mdt, n: 0 } }, { announce: false });
   T.aim(tirza, orc); const r = await T.use(tirza, "Mind Needle", w => T.roll(w, 3)); await T.damage(r.msgs.find(m => m.getFlag(F, "cc")));

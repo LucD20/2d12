@@ -11,7 +11,7 @@
 // Expect: The Wolf moves on any path.
 // Do: When an Acolyte is Pushed into the ravine of The Sunken Road.
 // Expect: Nothing automatic: the ravine is the GM's, and a Minor enemy pushed in dies.
-import { npcKit, check, stale, pause, until, done, chipsIn } from "./_x-e.mjs";
+import { npcKit, check, note, pause, until, done, chipsIn } from "./_x-e.mjs";
 const K = await npcKit();
 const acos = [1, 2, 3, 4, 5, 6].map(n => K.actor("Ash Acolyte", { name: `Ash Acolyte ${n}` })), dur = K.actor("Durnik Hearthguard (level 1)"), wolf = K.actor("Wolf"), aco = acos[0];
 await K.start([dur, 9, 5], [acos[0], 6, 5], [acos[1], 6, 6], [acos[2], 6, 7], [acos[3], 6, 8], [acos[4], 1, 6], [acos[5], 1, 7], [wolf, 8, 9]);
@@ -58,7 +58,7 @@ check("Ember Toss, applied: Durnik loses Resolve and no Vigor", K.resolveLost(du
 await wolf.token.update({ x: 800, y: 500 }, { twod12Move: "undo" }); K.ash.turnOf(wolf); await K.fresh(wolf);
 const evade = m => K.chips(m).filter(x => x.kind === "Move" && x.cfg.kind === "evade"), flags = () => Number(K.flag(wolf, "evadeMove")) || 0;
 const [two] = await K.act(wolf, "Bite", [dur], 2), d2 = await K.rollDamage(two);
-if (!evade(two).length) stale("wrong from the start: Bite's card has no Evade 1 button; when its damage lands, the Evade 1 starts by itself (actions.mjs applyAfterHtml: a button only for a Version with no Tiers)");
+if (!evade(two).length) note("wrong from the start: Bite's card has no Evade 1 button; when its damage lands, the Evade 1 starts by itself (actions.mjs applyAfterHtml: a button only for a Version with no Tiers)");
 check("its damage rolled and not applied: no Evade yet", !!d2 && flags() === 0, flags());
 K.applyAll(d2); await until(flags, 1000);
 check("a Bite that lands gives the Wolf its Evade 1, by itself, once the damage is applied", flags() === 1, flags());

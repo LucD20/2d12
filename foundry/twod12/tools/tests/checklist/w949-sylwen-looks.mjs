@@ -3,13 +3,13 @@
 // 2. Do: With a Dirk and the Recurve Bow in hand, look at the HUD's Basic Attack line.   Expect: The Distance is the part cut, and the Action's name is whole.
 // How: the Evade used from the real roll window; the squares move.mjs draws on the map's layer, the cost function it gives Foundry's ruler, its bar's words and
 // its own preMoveToken hook, each asked apart. (The compendium's Sylwen wears a Buff Coat: the test puts the Cuir Bouilli on her.)
-import { check, needsEyes, stale, done } from "./_kit.mjs";
+import { check, needsEyes, note, done } from "./_kit.mjs";
 import { fight } from "./_b-table.mjs";
 import { world, words, press, openWindows, pause, settle } from "./_x-a.mjs";
 const W = await world(), { K } = W;
 const syl = K.actor("Sylwen (level 1)"), orc = K.actor("Orc Warrior"); K.place(syl, 5, 5); K.place(orc, 15, 15);
 const coat = syl.itemTypes.armor.map(a => a.name).join();
-if (coat !== "Cuir Bouilli") stale(`wrong from the start: Sylwen (level 1) wears a ${coat}, not the Cuir Bouilli (tools/content.mjs, her entry): it has to be dropped on her and worn first`);
+if (coat !== "Cuir Bouilli") note(`wrong from the start: Sylwen (level 1) wears a ${coat}, not the Cuir Bouilli (tools/content.mjs, her entry): it has to be dropped on her and worn first`);
 await (await K.mod("grants")).handleDrop(syl, K.item("Cuir Bouilli")); for (const a of syl.itemTypes.armor) await a.update({ "system.worn": a.name === "Cuir Bouilli" });
 // rubble on the two squares east of her: a Foundry region with Difficult Terrain (hand-made data)
 const inside = p => [6, 7].includes(Math.floor(p.x / 100)) && Math.floor(p.y / 100) === 5, reg = { id: "r1", name: "Rubble", uuid: "Scene.kitScene.Region.r1", behaviors: [{ type: "difficultTerrain", disabled: false }], testPoint: inside, getFlag() {}, flags: {}, toObject: () => ({}) };

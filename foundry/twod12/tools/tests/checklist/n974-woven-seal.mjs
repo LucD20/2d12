@@ -7,7 +7,7 @@
 // Do: On her next turn, press End it.
 // Expect: The seal, the row and the Acolyte's Effect are gone.
 // On the whole system started (_x-d.mjs): the cast and the Save from their windows, the seal as mark.mjs draws it (the calls it makes), the real HUD's rows and buttons.
-import { bench, check, stale, needsEyes, done } from "./_x-d.mjs";
+import { bench, check, note, needsEyes, done } from "./_x-d.mjs";
 const T = await bench(), K = T.K, TEAL = 0x3fb8a8;
 const run = async (d1, d2) => {
   const tirza = K.actor("Tirza (level 1)"), aco = K.actor("Ash Acolyte");
@@ -22,7 +22,7 @@ for (const [d1, d2, tier] of [[3, 4, 1], [6, 9, 2]]) {
   check(`a Tier ${tier}: one seal on Tirza's token, a teal diamond`, bare === 0 && s.length === 1 && pic.back[0].points === 4 && pic.back[0].stroke === TEAL, s);
   const own = aco.effects.find(e => e.name.startsWith("Borrowed Pace"))?.img;
   check(`a Tier ${tier}: the seal has a picture, the one of the Effect it holds`, !!own && pic?.pic === own, [pic?.pic, own]);
-  if (tier === 1) stale(`For Lucas to decide (bugs-D.md): the seal wears its Effect's picture (${pic?.pic}), not the spell's own (${img}), and has since v0.0.974.`);
+  if (tier === 1) note(`For Lucas to decide (bugs-D.md): the seal wears its Effect's picture (${pic?.pic}), not the spell's own (${img}), and has since v0.0.974.`);
   if (tier !== 1) continue;
   const now = await row(tirza);
   check('her Situational tab: Borrowed Pace, "Held on Ash Acolyte"', now.sit && now.text.includes("Held on Ash Acolyte"), now.text);

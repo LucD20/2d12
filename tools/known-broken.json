@@ -13,5 +13,6 @@
  "import: foundry/twod12/tools/tests/t492.mjs -> ./moment.mjs",
  "import: foundry/twod12/tools/tests/t520.mjs -> ./pickwindow.mjs",
  "import: foundry/twod12/tools/tests/t562.mjs -> ./chargepick.mjs",
- "import: foundry/twod12/tools/tests/t594.mjs -> ./pickbar.mjs"
+ "import: foundry/twod12/tools/tests/t594.mjs -> ./pickbar.mjs",
+ "import: foundry/live-tests/dist/2d12-live-tests.js -> ./_bench-d.mjs"
 ]

@@ -3,7 +3,7 @@
 // Do: Press Swap on the acting creature. Expect: A window lists the ally and "An empty place", each with who acts just before it.
 // Do: Pick an empty place. Expect: The next creature in the order acts now. The first one has 1 AP less, is Frozen, and takes its turn at the new place in this round, once.
 // The system's own Combat, its places and its Swap button (the Order tab's), on _x-b.mjs's page.
-import { check, needsEyes, stale, done } from "./_kit.mjs";
+import { check, needsEyes, note, done } from "./_kit.mjs";
 import { world } from "./_x-b.mjs";
 const B = await world(), { K, C, $, $$, text } = B, F = "twod12";
 const ave = K.actor("Aveline (level 1)"), dur = K.actor("Durgan (level 1)"), orc = K.actor("Orc Warrior"), ogre = K.actor("Ogre Chieftain"), gob = K.actor("Goblin Sneak"), orc2 = K.actor("Orc Warrior");
@@ -19,7 +19,7 @@ B.press($('#twod12-hud .h3-p-init [data-tc="swap"]')); await B.until(() => $(".a
 const win = () => $(".application.pickwin"), opts = () => (win() ? $$(".pa-opt", win()) : []), list = opts().map(b => [text($(".pa-t", b)), text($(".pa-s", b))]);
 check("Swap opens a window: the ally, and An empty place", /Swap Initiative/.test(text(win())) && list.length === 3 && /^Durgan/.test(list[0][0]) && list.slice(1).every(x => x[0] === "An empty place"), list);
 check("each empty place says who acts just before it", list.slice(1).map(x => x[1]).join() === "just after Ogre Chieftain,just after Goblin Sneak", list);
-stale("\"each with who acts just before it\": wrong from the start; the ally's row says \"acts now\" (what the swap does), only the empty places say who acts before them.");
+note("\"each with who acts just before it\": wrong from the start; the ally's row says \"acts now\" (what the swap does), only the empty places say who acts before them.");
 check("the ally's row says that they act now", list[0]?.[1] === "acts now", list[0]);
 
 // ---- 2: the place just after the ogre

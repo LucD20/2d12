@@ -4,7 +4,7 @@
 // 3. Do: Click it again and roll.   Expect: The button has a tick, and the foot reads "Body Check DC 13" and Tobin.
 // 4. Do: Send "Pressed 1" and click it with an Orc Warrior targeted.   Expect: The same button look, and the foot names Orc Warrior.
 // How: the real Create Button window (builder.mjs) and Check window (checkwindow.mjs) on a small page (_x-a.mjs), pressed by their own buttons.
-import { check, needsEyes, stale, done } from "./_kit.mjs";
+import { check, needsEyes, note, done } from "./_kit.mjs";
 import { world, words, press, settle, target, openWindows, type, pause } from "./_x-a.mjs";
 const W = await world(), { K } = W;
 const tob = K.actor("Tobin (level 1)"), orc = K.actor("Orc Warrior"); K.place(tob, 0, 0); K.place(orc, 2, 0);
@@ -48,5 +48,5 @@ canvas.tokens.releaseAll(); target(orc); await press(icon(two) ?? chip(two));
 check("clicked with the Orc targeted and no token selected: it is Pressed 1, and the foot names Orc Warrior", orc.effects.some(e => /^Pressed/.test(e.name)) && foot(two) === "Pressed 1Orc Warrior" && icon(two)?.classList.contains("fa-check"), [foot(two), orc.effects.map(e => e.name)]);
 const three = await send("Pressed 1"); tob.token.object.control(); await press(icon(three) ?? chip(three));
 check("with Tobin's token still selected (from step 2) it goes to Tobin, not to the target", foot(three) === "Pressed 1Tobin" && tob.effects.some(e => /^Pressed/.test(e.name)), foot(three));
-stale("wrong from the start: step 4 says only \"with an Orc Warrior targeted\": a sent \"Pressed 1\" goes to the selected token first (v0.0.252, v0.0.849), so Tobin must be unselected before it");
+note("wrong from the start: step 4 says only \"with an Orc Warrior targeted\": a sent \"Pressed 1\" goes to the selected token first (v0.0.252, v0.0.849), so Tobin must be unselected before it");
 done();

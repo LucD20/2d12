@@ -6,7 +6,7 @@
 // Do: Damage and Apply every row.   Expect: The card folds to its head and the chips of those who rolled (Durgan's a Critical), as a finished Save card.
 // Do: Open the Encounter Log.       Expect: It says "stopped at Durgan".
 // Four clients (_x-f.mjs): the GM and the three heroes' players; each Save is rolled in its player's own window.
-import { check, needsEyes, stale, done } from "./_kit.mjs";
+import { check, needsEyes, note, done } from "./_kit.mjs";
 import { saveChain, rollThere, cardOn } from "./_x-f-chain.mjs";
 const T = await saveChain({ heroes: ["Aveline", "Durgan", "Sylwen"] });
 await T.gm((K, X) => X.press("begin"));
@@ -25,7 +25,7 @@ check("Sylwen's player never gets a window, and sees the chain stopped", !syl.wi
 const before = await T.gm((K, X) => X.chain().settled);
 await T.gm(async (K, X) => { X.chainEl().querySelector('[data-twod12="ccSaveDamage"]').click(); await X.until(() => X.chain().settled && !X.chainEl().querySelector('[data-twod12="ccSaveDamage"]'), 20000); await X.pause(60); });
 const f = await T.gm((K, X) => ({ ...X.chain(), body: !!X.chainEl().querySelector("details.cc-fold .cc-foldbody .chn-rows"), open: X.chainEl().querySelector("details.cc-fold")?.hasAttribute("open"), chips: X.chainEl().querySelectorAll(".cc-foldc").map(e => ({ words: X.words(e), crit: !!e.querySelector(".cc-pill.crit") })), dmg: X.actor("Aveline").system.totalDamage }));
-stale("Damage applies itself by default since v0.0.881 (the setting Apply damage automatically): there is no Apply to press.");
+note("Damage applies itself by default since v0.0.881 (the setting Apply damage automatically): there is no Apply to press.");
 check("the damage lands as Damage is pressed (Aveline's Tier 1)", f.dmg > 0, f.dmg);
 check("once every damage is in, the card folds: its head, the rows inside the fold, closed", before === false && f.settled && f.body && !f.open && /stopped at 2$/.test(f.head), { before, head: f.head, body: f.body, open: f.open });
 check("the fold's chips are those who rolled, Durgan's a Critical; nobody not reached", f.chips.length === 2 && f.chips.some(x => /Durgan/.test(x.words) && x.crit) && f.chips.some(x => /Aveline/.test(x.words) && !x.crit), f.chips);

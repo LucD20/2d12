@@ -7,7 +7,7 @@
 // Do: Look at the card as a player who doesn't own Tobin.   Expect: No handles, arrows, crosses or Begin, only "Tobin sets the order, then begins."
 // Three clients (_x-f.mjs): the GM, Tobin's player and Kaela's. Every button and the drag are pressed on the card as that client's chat log drew it.
 // The page has no layout (every place is 0): the drag's events prove what the card does with them, not where the mouse was.
-import { check, needsEyes, note, stale, done } from "./_kit.mjs";
+import { check, needsEyes, note, done } from "./_kit.mjs";
 import { tumbleChain, cardOn } from "./_x-f-chain.mjs";
 const T = await tumbleChain(), ORC = "Orc Warrior", GOB = "Goblin Sneak", OGRE = "Ogre Chieftain";
 /** The rows ("1 Orc Warrior") on every client, once this client's card has the wanted number of changes behind it. */
@@ -41,7 +41,7 @@ check("only \"Tobin sets the order, then begins.\"", other.foot === "Tobin sets 
 // "Target the Orc Warrior again" with a plain target, which lets go of the others
 await T.gm((K, X, n) => { X.actor(n).token.object.setTarget(true, { releaseOthers: true }); X.press("retarget"); }, ORC);
 const lone = await rowsNow(++rev);
-stale("\"Target the Orc Warrior again\": wrong from the start. The crosshairs read every creature targeted now, so the others must stay targeted (Shift+T).");
+note("\"Target the Orc Warrior again\": wrong from the start. The crosshairs read every creature targeted now, so the others must stay targeted (Shift+T).");
 note(`With the Orc Warrior alone targeted the chain is ${lone.gm.join(", ")} alone. Lucas's to decide: bugs-F.md.`);
 await T.stop();
 
