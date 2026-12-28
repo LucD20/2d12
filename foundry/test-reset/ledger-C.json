@@ -1691,9 +1691,8 @@
      },
      {
       "text": "It rescales cleanly",
-      "by": "look",
-      "question": "At zoom 0.6, 1 and 2, is the Reaction pin whole, readable and on its token?",
-      "why": "sharpness and place on the drawn canvas"
+      "by": "script",
+      "how": "pan to zoom 0.6, 1 and 2, find the Reaction's words among the drawings of the layer twod12-rxoverlay, and compare their boxes on the screen: about the same size at each zoom, whole, over Aveline's token"
      }
     ]
    },

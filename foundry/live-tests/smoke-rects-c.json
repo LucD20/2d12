@@ -1,0 +1,19 @@
+{
+  "#twod12-hud .h3-si": { "left": 900, "top": 720, "width": 280, "height": 60 },
+  "#twod12-hud .h3-si button": { "left": 1100, "top": 730, "width": 60, "height": 22 },
+  "#twod12-hud .twod12-linebar": { "left": 910, "top": 790, "width": 260, "height": 90 },
+  "#twod12-hud .twod12-linebar button": { "left": 920, "top": 850, "width": 80, "height": 24 },
+  "body > .twod12-linebar": { "left": 500, "top": 820, "width": 400, "height": 60 },
+  "body > .twod12-linebar button": { "left": 510, "top": 850, "width": 80, "height": 24 },
+  ".twod12-areaside": { "left": 1300, "top": 700, "width": 220, "height": 150 },
+  ".twod12-zonetip": { "left": 1300, "top": 780, "width": 200, "height": 80 },
+  "#twod12-area-height": { "left": 0, "top": 0, "width": 850, "height": 640 },
+  ".rolldlg [data-act=roll]": { "left": 860, "top": 620, "width": 100, "height": 30 },
+  ".rolldlg .rd-line": { "left": 420, "top": 300, "width": 400, "height": 24 },
+  ".chat-log .chat-message": { "left": 1300, "top": 100, "width": 280, "height": 200 },
+  ".chat-message [data-twod12-inline]": { "left": 1310, "top": 200, "width": 80, "height": 20 },
+  "details[open] .rxr-back": { "left": 1310, "top": 260, "width": 90, "height": 22 },
+  ".cc-adjrow.open": { "left": 1310, "top": 220, "width": 240, "height": 70 },
+  ".cc-adjrow.open .cc-lgl": { "left": 1315, "top": 240, "width": 220, "height": 18 },
+  ".as-card": { "left": 1000, "top": 100, "width": 300, "height": 200 }
+}
