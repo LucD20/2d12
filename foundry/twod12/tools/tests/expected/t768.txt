@@ -1,0 +1,3 @@
+ok   random fights: one turn a round, 4 AP at each start, the ones who never fell in their order: []
+ok   enough of them
+all ok

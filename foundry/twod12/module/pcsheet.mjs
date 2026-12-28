@@ -336,6 +336,7 @@ export async function pcModel(sheet, ctx) {
     return {
       id: i.id, name: i.name, sub: subs.join(" \u00b7 "), fav: favs.includes(i.id), section: sec, lines: rowLines({ frequency: effectiveFrequency(it), reaction, strike: !!it.traits?.has?.("strike") || i.getFlag(F, "basic") === "opportunityAttack" }),   // Opportunity Attack makes a Weapon Attack: a Strike
       spellRanks: spRanks, spellUnmet: Boolean(spElig && !spElig.ok),
+      aps,   // v0.1.24: each cost stamp opens the window at its own cost
       cost: pillTxt,   // v0.0.298: costPill already writes "AP" (an NPC's read "2 AP AP")
       fc: (SHEET_FREQ[reaction ? "reaction" : sec] ?? SHEET_FREQ[effectiveFrequency(it)] ?? SHEET_FREQ.atwill).color,   // v0.0.302: this line had been joined into the comment above (v0.0.298), so the pills had no color
       dist: area ? (String(it.areaDistance ?? "").trim() ? distanceShort(dist) : "—") : distanceShort(dist), distTip: distanceNote(it, r.weapon), vs: vsShort(vsText(it, { fists })), vsKind: vsKind(vsShort(vsText(it, { fists }))),   // v0.0.314: its color

@@ -1,0 +1,2083 @@
+[
+ {
+  "id": "S01",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "(2, 0).",
+    "steps": "The Interrupt comes before the orc enters (1, 0), so they are still in (2, 0) while the whole Reaction is resolved.",
+    "rules": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "\"Interrupt: The target would enter a square adjacent to you\" happens before the creature enters that square"
+     }
+    ],
+    "sure": "stated",
+    "gap": "Setup note: AP can't be left over from a last turn (the unspent ones are lost). I read it as 2 of the AP he regained for his next turn. It changes nothing."
+   },
+   {
+    "q": 2,
+    "answer": "(0, 0).",
+    "steps": "The Charge isn't disrupted, so it goes on along its line. From (1, 0) Nick, at (-1, 1), is 2 squares away. (0, 0) is empty now, is the 5th square of the orc's Speed 5, and is the first one adjacent to Nick.",
+    "rules": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "Then the Action goes on with what it has left, if it still can."
+     },
+     {
+      "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+      "quote": "stop on the first square from which the target is within the melee Range of the Melee weapon you attack with"
+     }
+    ],
+    "sure": "guess",
+    "gap": "The book doesn't say whether a Charge's straight line stays as first drawn or is aimed again when the target moves. I kept the first line. A new line toward (-1, 1) would end in another square next to Nick, such as (0, 1)."
+   },
+   {
+    "q": 3,
+    "answer": "Yes, with 1 Boon.",
+    "steps": "The orc moved 5 squares, more than the 3 needed, and ends with Nick within Reach 1.",
+    "rules": [
+     {
+      "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+      "quote": "At the end of your movement, make a Basic Attack with 1 Boon against the target, with that weapon."
+     }
+    ],
+    "sure": "inferred",
+    "gap": "It rests on question 2. The book doesn't say a Charge can still reach a target that moved during it. With the old line or a new one, the orc ends next to Nick."
+   }
+  ]
+ },
+ {
+  "id": "S02",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "Before the Push.",
+    "steps": "Zack's 9 damage makes 33, so the orc is Bloodied. Blood for Blood is a Trigger on the damage: it is resolved there, whole, and the Push written after the Tiers waits.",
+    "rules": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "the Reaction is resolved there, whole, and everything the Action hasn't done yet waits for it: what follows the damage in the Tier's line, an Effect line written after the Tiers, a later target."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "3 squares.",
+    "steps": "A Tier 3 gives Push 2. The orc is Bloodied, so their Steadiness is -1 and it becomes 3.",
+    "rules": [
+     {
+      "file": "book/audit-2026-12-27/cards-text/fighter.md",
+      "quote": "**Tier 3:** you can Push them 2."
+     },
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "(a Pushed 2 against Steadiness −1 is a Pushed 3)"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "2 squares.",
+    "steps": "The feature allows 3, but the orc's blow left him Hindered: Speed 5 halved is 2, and no movement can be longer than his current Speed.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "each time you move with an Action, you can't move more than your current Speed, unless an ability says otherwise: with Speed 2, an Action that lets you Evade 3 lets you Evade only 2."
+     },
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "your Speed is halved, rounded down."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S03",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "A and B.",
+    "steps": "The Tier 2 removes 2 ticks from each target: A and B reach 0, C has 1 left. D wasn't a target.",
+    "rules": [
+     {
+      "file": "book/rules-src/14-bestiary.md",
+      "quote": "(Tier 1 removes 1, Tier 2 removes 2, Tier 3 removes 3)"
+     },
+     {
+      "file": "book/rules-src/01-roll.md",
+      "quote": "The **Tier**, Doubles and Critical are decided separately for each creature."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "2: one from C and one from D.",
+    "steps": "All the damage lands first, so A and B are Down and can't react. C and D can each react only once to the same Action, although two goblins fell.",
+    "rules": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "two goblins going Down from the same Area let each of their allies react once, not twice."
+     },
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "a creature that is dead or Unconscious can't use Actions, Reactions included"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "2 AP.",
+    "steps": "Goblin Shriek costs 1 of the 3 AP they had regained for their next turn, and the Jeer it lets them use is a Linked Action that costs nothing.",
+    "rules": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "so each AP you spend reacting is one fewer on your next turn."
+     },
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "It is part of the original Action, so it **costs no AP**."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S04",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "No.",
+    "steps": "Provoked was applied in the first slot of the order. It counts down at the end of that slot in round 2, which is now the end of Nari's turn, just before Orc A's.",
+    "rules": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "Round-duration effects count down at the end of the initiative slot they were applied in, not of a creature"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "No.",
+    "steps": "Her turn is paused and her 3 AP are frozen until her new place comes.",
+    "rules": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "The AP you have left are **frozen**: they pay for nothing, not even a Reaction."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "At the end of Krysta's own turn of round 2, at her new place (the last one).",
+    "steps": "EoT effects wait for the paused turn to finish.",
+    "rules": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "When it comes, you finish your turn with those AP; at its end, your EoT effects end and you regain AP as usual."
+     },
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "Your EoT effects wait too."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S05",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "3 AP.",
+    "steps": "He loses the unspent AP. He regains 4 less 1 for Slowed 1, which then ends.",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "**A card's Slowed with no other duration ends once it has cost you those AP:** Slowed 1 costs exactly 1 AP, once."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "1 AP.",
+    "steps": "3 - 1 (Dazed 1) - 1 (the Reaction) = 1. Dazed 2 takes that 1 and leaves 1 owed. His turn starts at 0, and Quickened 1 gives him 1.",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "on another creature's turn, from the AP you regained for your next turn."
+     },
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "**When your turn starts**, you gain that many AP"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "3 AP.",
+    "steps": "He regains 4 less the 1 AP that Dazed 2 couldn't take before.",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "If you have fewer AP than the value, you lose the AP you have, and the rest is taken from the AP you regain at the end of your turn; then Dazed ends."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S06",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "19, a Tier 2.",
+    "steps": "The Interrupt comes before the orc stands, so they are still Prone: 1 Boon (Field) for a Melee attack. Paul's bow isn't Melee and his Fists don't threaten, so there is no flanking. 9 + 7 + 2 + 1 = 19, under the 20 a Tier 3 needs.",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "[Melee] Actions against you gain 1 Boon (Field)"
+     },
+     {
+      "file": "book/rules-src/15-gear.md",
+      "quote": "A weapon with the **Non-threatening** property doesn't threaten: you can't flank with it"
+     },
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "An Interrupt happens **before** the moment it names"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "Yes, it happens, and the orc ends it standing.",
+    "steps": "Opportunity Attack doesn't say it disrupts the Action, so the Stand goes on.",
+    "rules": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "A Reaction disrupts an Action only when its card says so."
+     },
+     {
+      "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+      "quote": "The target stands up: they are no longer Prone."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S07",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "21, and yes, he is Bloodied.",
+    "steps": "The Lingering at the end of his turn comes first: 15 + 3 = 18. Then Backhand's 3 make 21, over his Vigor of 20, before the Push written after it.",
+    "rules": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "happens **after everything at the end of that turn**: their [[Lingering]], their effects that end (EoT), and their AP regained."
+     },
+     {
+      "file": "book/rules-src/01-roll.md",
+      "quote": "The lines are written in the order they happen."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "3 squares.",
+    "steps": "Bloodied lowers his Steadiness to -1, which adds 1 to the Pushed 2.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "(a Pushed 2 against Steadiness −1 is a Pushed 3)"
+     },
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "being [[Bloodied]] lowers it by 1"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "Yes.",
+    "steps": "Backhand has the Turn Frequency, and a whole turn (Paul's) has passed since the first use. The ogre has 3 AP left and pays 1.",
+    "rules": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "A Reaction with the Turn Frequency can answer one creature on their turn and another on theirs."
+     },
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "so it is outside every creature's turn."
+     }
+    ],
+    "sure": "inferred",
+    "gap": "'Ends their turn' happens outside every creature's turn, so the book doesn't say which turn a Turn Reaction used then counts against. I count one use for each turn that ends."
+   }
+  ]
+ },
+ {
+  "id": "S08",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "No.",
+    "steps": "Jared's only step leaves (3, 0), which is 3 squares from the guard. A step from outside into the 2 squares doesn't count.",
+    "rules": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "a step from farther away into them doesn't: 4 squares to 3 doesn't count for \"within 3\""
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "(1, 0).",
+    "steps": "The first step that leaves a square within 2 is from (2, 0) to (1, 0). A Trigger comes after that step, and the Tier 3 ends the movement where he is then.",
+    "rules": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "after a step leaves a square (see [[Moving Within N Squares]])"
+     },
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "a disrupted movement ends in the square the creature was in."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "Yes.",
+    "steps": "(1, 0) is adjacent to the guard, within Range 1. The Advance cost 1 AP and he has 3 left; only the movement was disrupted.",
+    "rules": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "what is left of it doesn't happen, and the resources and AP spent on it are wasted."
+     },
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "Most melee weapons have Range 1."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S09",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "(2, 0).",
+    "steps": "Pushed 5 less Steadiness 1 is Pushed 4, aimed at (5, 0). The wall stops the knight after 1 square.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "The value is reduced before the origin chooses the destination"
+     },
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "the creature stops in the **last legal square**"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "5.",
+    "steps": "3 unused squares against a wall deal 2 each = 6 Blunt, less Resistance Blunt 1.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "**2 damage** for each unused square."
+     },
+     {
+      "file": "book/rules-src/01-roll.md",
+      "quote": "Resistance Blunt 1 lowers each [[Collision]]'s damage by 1."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "(1, 0).",
+    "steps": "He follows in a straight line toward (2, 0), where the knight stands, and can't enter or end in that square.",
+    "rules": [
+     {
+      "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+      "quote": "in a straight line toward the last square of the Push"
+     },
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "**No movement ends in another creature's square:**"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S10",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "2 squares.",
+    "steps": "The diagonals cost 1 + 2 + 1 = 4, and 6 - 4 = 2.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "every second diagonal counts as 2 squares (1, 2, 1, 2...)"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "3.",
+    "steps": "The diagonal count goes on through the turn, so this fourth diagonal counts 2, and Difficult Terrain adds 1.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "the count continues through your whole turn, across every Action that moves you."
+     },
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "2 for a square, 3 for a second diagonal."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "3 squares.",
+    "steps": "6 - 3 = 3.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "Each square of Difficult Terrain counts **1 more** than it would normally count"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S11",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "Zack 0, Krysta 1.",
+    "steps": "Both threaten the goblin and stand across from each other (Krysta is about 27° off the line). The orc is adjacent to Zack and threatens him, so he gains nothing. No ally of the goblin threatens Krysta.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "if an **ally of that enemy threatens the flanker**, the flanker gains no Boon"
+     },
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "A creature that flanks an enemy gains **1 Boon (Field)** on their [Melee] Actions against that enemy"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "No.",
+    "steps": "Engaged needs an adjacent enemy, and the goblin is 2 squares from her.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "You are **Engaged** if you are adjacent to an enemy"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "1.",
+    "steps": "The goblin is Engaged with Zack. Nobody stands on John's line, and 6 squares is normal range.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "When you use a [Ranged] Action against a creature that is Engaged with a creature other than yourself, you suffer **1 Bane (Field)**."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S12",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "(2, 1).",
+    "steps": "(1, 0) costs 1 + 1 = 2. (2, 1), his first diagonal, costs 1 + 1 = 2: 4 in all. (3, 1) would cost 2 + 1 = 3, and he has 2 left.",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "Each square of the Advance costs the holder 1 extra square of movement for each creature they drag."
+     },
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "Each square of Difficult Terrain counts **1 more** than it would normally count"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "(1, 0).",
+    "steps": "The goblin moves each time into the square Wes just left.",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "Each time the holder enters a square, the dragged creature moves into the square the holder just left."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "No.",
+    "steps": "Dragging is a Reposition of the goblin, not a Move Action of theirs, and triggers no Reactions.",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "It is a [[Reposition]] without a value: it needs no roll, Steadiness doesn't reduce it, and it triggers no Reactions."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S13",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "A: yes. B: no.",
+    "steps": "A is 1 across and 1 up: 1 + 0 = 1 square away. B is 1 across and 2 up: 2 + 0 = 2 squares away, beyond Range 1.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "the larger count, plus half the smaller one (rounded down)."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "2 squares north, still 1 square above the floor.",
+    "steps": "The Push is taken on the map and moves A along the ledge they stand on.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "Pushed 3 moves them along their ledge, never up and away into the air."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "8 squares; no Bane for range.",
+    "steps": "7 across and 3 up: 7 + 1 = 8, the end of the bow's normal range.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "the larger count, plus half the smaller one (rounded down)."
+     },
+     {
+      "file": "book/rules-src/15-gear.md",
+      "quote": "the first number is the normal range, the second the far range (1 Bane)"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S14",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "No.",
+    "steps": "The 2 AP Evade gives 3 squares and crosses Paul's space freely. The orc's space is Difficult Terrain, which an Evade can't pass through.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "an Evade crosses an ally's space as normal terrain (an enemy's Difficult Terrain still stops it)"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "Yes; she has used 5 of 6.",
+    "steps": "Paul's square costs 2, the Bloodied orc's square 2, and (3, 0) 1.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "A [[Bloodied]] creature's space is the exception: anyone can pass through it as [[Difficult Terrain]], never ending there."
+     },
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "Each square of Difficult Terrain counts **1 more** than it would normally count"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "No.",
+    "steps": "No movement ends in another creature's square.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "**No movement ends in another creature's square:** an Advance, an Evade, a Forced Movement or a Reposition."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S15",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "13, a Tier 2.",
+    "steps": "She is willing, so the roll is Favored: 3d12, keep 6 and 4 = 10. +2 Body = 12, +1 Boon because Grabbed makes her Vulnerable 1 = 13, against her Body DC 12.",
+    "rules": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "An Action that rolls against a willing creature is **Favored**"
+     },
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "you are [[Immobilized]] and [[Vulnerable]] 1."
+     },
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "Actions against you gain a number of Boons equal to that value."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "Yes; she ends in (4, 2).",
+    "steps": "She is Immobilized, so the roll must also reach the grab's Action DC, 11 + 2 = 13, and it does. Pushed 2 with Steadiness 0: (3, 1), then (4, 2).",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "any other creature's needs a roll that beats the [[Action DC]] of the Action that grabbed you"
+     },
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "If the result is below it, you aren't moved."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "No.",
+    "steps": "(4, 2) is 3 squares from the ogre's nearest square, (1, 1), and their Reach is 2.",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "when you are no longer within the holder's Reach (an ally's Shove can free you this way)"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S16",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "(1, 0), (2, 1), (3, 1), (4, 1), (5, 2).",
+    "steps": "The line runs from (0, 0) to the center of (6, 2). At each step east, take the square whose center is nearest: heights 0.33, 0.67, 1, 1.33 and 1.67. The path costs 6 (the second diagonal counts 2), and his Speed is 6: read at the start, while he wasn't Engaged.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "one square per step along the line's longer direction, at each step the square whose center is nearest to the line"
+     },
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "A Speed that depends on where you are (while you aren't Engaged, while you're in a Zone) is read when your movement starts, and stays for that whole movement."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "(5, 2).",
+    "steps": "From (4, 1) the orc is 2 squares away; (5, 2) is the first square next to them.",
+    "rules": [
+     {
+      "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+      "quote": "stop on the first square from which the target is within the melee Range of the Melee weapon you attack with"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "Yes, with 1 Boon.",
+    "steps": "He moved more than 3 squares in a legal straight line and has the orc within Range 1.",
+    "rules": [
+     {
+      "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+      "quote": "At the end of your movement, make a Basic Attack with 1 Boon against the target, with that weapon."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S17",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "2 Boons.",
+    "steps": "The Fading value first goes down at the end of Nick's turn in round 2, after his attack. The higher of the two Vulnerables applies: 2.",
+    "rules": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "Vulnerable 2 (Fading) gives 2 Boons for a round, then 1 for a round."
+     },
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "only the higher value applies at any moment"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "1 Boon.",
+    "steps": "Nick's is now 1, and Dave's own 1 lasts to the end of this turn. The same condition doesn't stack.",
+    "rules": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "Two Actions that make an Orc Vulnerable 1 leave the Orc Vulnerable 1."
+     },
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "an effect you apply for 1 round on your turn lasts until the end of your next turn"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "0.",
+    "steps": "Dave's ended at the end of his turn in round 2, and Nick's reached 0 at the end of Nick's turn in round 3.",
+    "rules": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "**its value goes down by 1 at each count.** At 0, the condition ends."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S18",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "1 Bane.",
+    "steps": "Krysta's Provoked replaced Paul's: only Provoked 1 by Krysta is left, and Zack isn't Krysta.",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "if you gain it from a different source, the new one replaces the old one, with its own duration."
+     },
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "Your Actions against any creature other than that creature take that many **Banes**."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "0.",
+    "steps": "She is the creature the orc is Provoked by.",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "Your Actions against any creature other than that creature take that many **Banes**."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "0.",
+    "steps": "Krysta went Down, so her Provoked ended. Paul's was replaced and doesn't come back.",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "**It ends when its source goes Down or is Unconscious**"
+     },
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "the new one replaces the old one"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S19",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "4 squares.",
+    "steps": "2 moved, 4 left. The movement left is halved to 2: 2 + 2 = 4.",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "If you become Hindered while you are moving, the movement you have left is halved too, rounded down."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "3 squares.",
+    "steps": "His Speed is 6 halved.",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "**Hindered**, with no value: your Speed is halved, rounded down."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "At the end of this turn.",
+    "steps": "He gained it on his own turn.",
+    "rules": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "An EoT effect you gain on your own turn ends at the end of that turn"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S20",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "All 5.",
+    "steps": "(4, 0) and (3, 0) are each closer: 2 each. From (3, 0) to (3, 1) the distance stays 3 squares, so it costs 1. 2 + 2 + 1 = 5.",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "every square that brings you closer to the source is [[Difficult Terrain]] for you"
+     },
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "A step to the side that leaves the distance the same is not closer."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "1 Bane.",
+    "steps": "The priest is in Dim light, so Will sees them as Obscured. That is enough, and the Bane is on all his Rolls, whoever the target is.",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "While you perceive the source with your Sight (it is Clear or Obscured to you: see [[Senses]]), all your [[Rolls]] take **1 Bane**"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "0.",
+    "steps": "A condition with a source ends when the source is Unconscious.",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "**It ends when its source goes Down or is Unconscious**"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S21",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "No.",
+    "steps": "Stand is a Move Action, and Immobilized forbids every Move Action except Break Free.",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "you can remove Immobilized with [[Break Free]], the one Move Action you can use while Immobilized."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "Yes: 15 against DC 14, a Tier 2.",
+    "steps": "7 + 6 + 2 = 15. The Action DC is 11 + the Signature Modifier of the Strike: 14.",
+    "rules": [
+     {
+      "file": "book/rules-src/01-roll.md",
+      "quote": "**11 + the Modifier the Action used**"
+     },
+     {
+      "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+      "quote": "Tier 2 or 3: The target is no longer Immobilized"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "No, he stays where he is.",
+    "steps": "The doublet gives him an Evade 1, but he is still Prone, and a Prone creature can't Evade: he moves 0 squares.",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "You can't [[Evade]]."
+     },
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "(you are Immobilized or Prone, or no square is open to you), you move 0 squares"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S22",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "2 Pierce.",
+    "steps": "Of the two Pierce Lingerings he keeps only the 3. The Tier 2 makes him take half of it, 1½ rounded up, in place of the full 3.",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "keep the one with the higher average"
+     },
+     {
+      "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+      "quote": "The target takes half the Lingering at the end of the current turn (whoever's turn it is), then the Lingering ends."
+     },
+     {
+      "file": "book/rules-src/01-roll.md",
+      "quote": "Round up by default."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "5: 2 Pierce and 3 Fire, all Vigor.",
+    "steps": "Lingerings of different subtypes run together, each as its own instance.",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "Lingerings of different subtypes run together: each deals its damage at the end of your turn, as its own instance."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "Only the Lingering [V] 1d4 Fi (Bo/In).",
+    "steps": "The Pierce one ends after its half, and the weaker Pierce one was never kept.",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "keep the one with the higher average"
+     },
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "A Shake Off ends one Lingering"
+     }
+    ],
+    "sure": "inferred",
+    "gap": "'Keep the one' points to Stacking, which says a lower value stays underneath with its own duration. By that reading the Lingering 2 Pi would come back."
+   }
+  ]
+ },
+ {
+  "id": "S23",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "No.",
+    "steps": "Push Through answers a condition that would last 1 round at most, and this one lasts 2 rounds.",
+    "rules": [
+     {
+      "file": "book/audit-2026-12-27/cards-text/folk.md",
+      "quote": "You would gain Daunted, Dazed 1, Exhausted 1 or Slowed 1, and it would last 1 round at most"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "Yes.",
+    "steps": "Exhausted 1 lowers his Resolve by 4, to 13. His Resolve damage is 7 + 7 = 14.",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "Your Resolve is reduced by 4 times the value."
+     },
+     {
+      "file": "book/rules-src/04-health.md",
+      "quote": "When you have Resolve damage **equal to or more than** your Resolve, you are **[[Strained]]**."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "Speed 4.",
+    "steps": "6, less 1 for Exhausted 1 and less 1 for Strained: two different reductions, and both count.",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "Your Speed is reduced by the value (to a minimum of 1)."
+     },
+     {
+      "file": "book/rules-src/04-health.md",
+      "quote": "your **Speed** is lowered by 1 (to a minimum of 1)."
+     },
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "Bonuses and penalties to a value (a Defense, your Speed...) from different effects all count."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S24",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "3 Slash and 3 Fire.",
+    "steps": "Resistance and Weakness first: 5 Slash and 6 Fire. Then each subtype is halved, rounded up: 3 and 3.",
+    "rules": [
+     {
+      "file": "book/rules-src/01-roll.md",
+      "quote": "A creature that **takes half** of some damage takes the rounded-up half of each subtype"
+     },
+     {
+      "file": "book/rules-src/04-health.md",
+      "quote": "[[Resistance, Weakness and Immunity|Resistance and Weakness]] first; then **halving**"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "2.",
+    "steps": "3 + 3 = 6, and the Guard takes 4.",
+    "rules": [
+     {
+      "file": "book/rules-src/04-health.md",
+      "quote": "Guard takes what is left."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "0.",
+    "steps": "The Guard takes 4 of the 6 and is used up.",
+    "rules": [
+     {
+      "file": "book/rules-src/04-health.md",
+      "quote": "his Guard takes 6 and ends"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S25",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "Yes, he has a choice; fighting on, he is Desperate.",
+    "steps": "34 + 12 = 46, equal to his Health Pool: Down. His Nonlethal damage is 20, under 23 (50%), and the blow was only Nonlethal.",
+    "rules": [
+     {
+      "file": "book/rules-src/04-health.md",
+      "quote": "choose to fall **Unconscious** or keep fighting as **Desperate**."
+     },
+     {
+      "file": "book/rules-src/04-health.md",
+      "quote": "**Nonlethal damage ≥ 50% of your Health Pool:** you fall **Unconscious**."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "Dying, and he rolls once on the Dying Table.",
+    "steps": "Collision damage is Lethal, so a Desperate creature checks their Dominant Damage: 40 Vigor against 8 Resolve, Dying. It is the first time this encounter, so he rolls, then keeps fighting.",
+    "rules": [
+     {
+      "file": "book/rules-src/04-health.md",
+      "quote": "If you take any **Lethal** damage, check your Dominant Damage and become **Dying** or **Shattered**."
+     },
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "takes Lethal Blunt Vigor damage for its **unused squares**"
+     },
+     {
+      "file": "book/rules-src/04-health.md",
+      "quote": "When you become Dying for the first time in an encounter, roll on the Dying Table."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "3 AP.",
+    "steps": "Dying makes him Slowed 1 for as long as it lasts, so he regains 4 - 1 = 3.",
+    "rules": [
+     {
+      "file": "book/rules-src/04-health.md",
+      "quote": "You are [[Slowed]] 1, or increase your Slowed value by 1 (to a maximum of 3), while Dying."
+     },
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "You decrease the AP you regain at the end of your turn by the value"
+     }
+    ],
+    "sure": "inferred",
+    "gap": "I take Dying as replacing Desperate, and its Slowed with it. The book doesn't say Desperate ends then; if both counted he would be Slowed 2 and regain 2."
+   }
+  ]
+ },
+ {
+  "id": "S26",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "Yes, a Critical.",
+    "steps": "9 + 9 + 2 = 20 against 12 is 8 over: already a Tier 3. Doubles on a Tier 3 make a Critical.",
+    "rules": [
+     {
+      "file": "book/rules-src/01-roll.md",
+      "quote": "A result is a **Critical** when you roll **Doubles on a result that is already Tier 3**"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "Yes, Bloodied; and yes, Daunted of Philip (EoT).",
+    "steps": "25 + 5 + 3 = 33 Vigor damage, over 31. The Bloodied line is written after the Tiers, so it counts when this Action's damage does it, and a Critical is a Tier 3.",
+    "rules": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "after the Tiers, it counts too if this Action's damage makes the target Bloodied (Strained)."
+     },
+     {
+      "file": "book/rules-src/01-roll.md",
+      "quote": "On a Critical you get the Tier 3 result"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "Not Bloodied, not Daunted; Philip's Escalation is 3.",
+    "steps": "25 + 5 = 30, under 31, so the Bloodied line doesn't happen. The Critical raises his Escalation even when he doesn't apply its row.",
+    "rules": [
+     {
+      "file": "book/rules-src/01-roll.md",
+      "quote": "Once an encounter, a Critical on one of your Actions also raises your Escalation by 1 (see [[Escalation]]), whether or not you apply its row."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S27",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "10 Slash and 15 Holy.",
+    "steps": "Slash: 3 + (3 + 2) + 2 = 10; the 4 on the d4 counts as 3. Holy: (5 + 2) + 4 + 1 = 12, plus Weakness Holy 3 = 15.",
+    "rules": [
+     {
+      "file": "book/rules-src/01-roll.md",
+      "quote": "when it shows its highest face, count that face as **one less**, then roll it again and add the result"
+     },
+     {
+      "file": "book/rules-src/01-roll.md",
+      "quote": "**Weakness N** adds N, and the origin chooses the pool it goes to."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "21; the wisp isn't Down.",
+    "steps": "10 + 15 = 25, and the Guard takes 4: 21 reach a Health of 24.",
+    "rules": [
+     {
+      "file": "book/rules-src/04-health.md",
+      "quote": "When you take damage, your Guard takes it first (Vigor or Resolve damage alike), and only the rest reaches your Health."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "Never both. Jacob chooses first: if he puts the Weakness's 3 in Vigor, the wisp is Bloodied and not Strained. If he leaves it in Resolve, the wisp (the GM) chooses what their Guard takes: Bloodied, Strained or neither.",
+    "steps": "The origin picks the Weakness's pool. With 13 Vigor and 12 Resolve, the Guard of 4 can't bring Vigor under 9. With 10 Vigor and 15 Resolve: Guard all from Resolve leaves 10 / 11, Bloodied; all from Vigor leaves 6 / 15, Strained; 2 and 2 leaves 8 / 13, neither.",
+    "rules": [
+     {
+      "file": "book/rules-src/01-roll.md",
+      "quote": "**Weakness N** adds N, and the origin chooses the pool it goes to."
+     },
+     {
+      "file": "book/rules-src/04-health.md",
+      "quote": "When you take damage, your Guard takes it first (Vigor or Resolve damage alike)"
+     }
+    ],
+    "sure": "guess",
+    "gap": "The book doesn't say who chooses which pool the Guard takes from when a blow deals both. I gave it to the creature with the Guard, as Resistance works. The attacker choosing, or Vigor first, would change the result."
+   }
+  ]
+ },
+ {
+  "id": "S28",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "4 Vigor damage.",
+    "steps": "The 11 is split first: Paul takes 6, Chris 5. Then Chris's Resistance Slash 1 lowers his part to 4.",
+    "rules": [
+     {
+      "file": "book/audit-2026-12-27/cards-text/talents-pt.md",
+      "quote": "**your Resistance and Immunity don't reduce your part**, your Bound Ally's do reduce theirs."
+     },
+     {
+      "file": "book/audit-2026-12-27/cards-text/talents-pt.md",
+      "quote": "You take half of that damage (rounded up); your Bound Ally takes the rest"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "6.",
+    "steps": "Half of 11, rounded up. Paul's Resistance doesn't reduce this part.",
+    "rules": [
+     {
+      "file": "book/audit-2026-12-27/cards-text/talents-pt.md",
+      "quote": "You take half of that damage (rounded up); your Bound Ally takes the rest"
+     },
+     {
+      "file": "book/audit-2026-12-27/cards-text/talents-pt.md",
+      "quote": "**your Resistance and Immunity don't reduce your part**"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "14.",
+    "steps": "His own 11 less Resistance 2 = 9. Plus the 6 he takes on = 15. The 1 Guard he gained takes 1: 14.",
+    "rules": [
+     {
+      "file": "book/audit-2026-12-27/cards-text/talents-pt.md",
+      "quote": "You gain 1 Guard."
+     },
+     {
+      "file": "book/rules-src/04-health.md",
+      "quote": "When you take damage, your Guard takes it first"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S29",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "30 damage; he is no longer Down.",
+    "steps": "Each Rally Point removes 45 ÷ 3 = 15. 48 - 30 = 18 damage left, under his Health Pool of 45.",
+    "rules": [
+     {
+      "file": "book/rules-src/04-health.md",
+      "quote": "the target removes **⌈their Health Pool ÷ 3⌉** damage."
+     },
+     {
+      "file": "book/rules-src/04-health.md",
+      "quote": "When your damage drops below your Health Pool, you are no longer Down"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "He is awake, and still Prone.",
+    "steps": "He wakes the moment his damage drops below his Health Pool. Being Unconscious put him Prone, and Prone lasts until he Stands; a Tier 2 on Tend doesn't let him Stand.",
+    "rules": [
+     {
+      "file": "book/rules-src/04-health.md",
+      "quote": "if you are Unconscious, you wake up at once."
+     },
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "Prone lasts until you [[Stand]]"
+     },
+     {
+      "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+      "quote": "The target can use 2 Rally Points, and if they are Prone they can Stand."
+     }
+    ],
+    "sure": "inferred",
+    "gap": "The book doesn't say outright that the Prone from Unconscious stays after waking. The other reading: that Prone ends with Unconscious."
+   },
+   {
+    "q": 3,
+    "answer": "Yes.",
+    "steps": "He chooses which damage each point removes. For example 18 Resolve and 12 Vigor: 18 Vigor (under 28) and 0 Resolve are left.",
+    "rules": [
+     {
+      "file": "book/rules-src/04-health.md",
+      "quote": "You choose which damage to remove."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S30",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "Goblins A and B; not C.",
+    "steps": "Measure from the corner to each square's center in a straight line: A is about 0.7 away, B about 1.6, C about 2.1. Only those within 2 are in the Burst.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "It affects every square whose center is within that many squares of the corner, measured in a straight line: a 1 Burst covers the 4 squares around the corner, and a 2 Burst covers 12 (a 4 × 4 block without its corners)."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "No, nothing from any of the three.",
+    "steps": "A is inside the area, so gives no Cover. An Area Action ignores Senses, so the Darkness doesn't matter. The spell has no Ranged trait, so Lana's Engaged doesn't matter.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "**The creatures inside an area never give Cover against it**"
+     },
+     {
+      "file": "book/rules-src/01-roll.md",
+      "quote": "An Action with an [[Area]] ignores Senses, so none of this changes the Saves against it."
+     },
+     {
+      "file": "book/rules-src/10-magic.md",
+      "quote": "A spell without Ranged or Melee is cast freely while you are Engaged."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S31",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "Hidden.",
+    "steps": "The orc couldn't see him, so the Tier 2 made him Unsensed. Leaning turns his Total cover into High cover and lets the orc see him: Unsensed becomes Hidden. Lean is Subtle, so it doesn't end Hide.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "If you were Unsensed to them and you have High Cover against them, you are Hidden to them instead."
+     },
+     {
+      "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+      "quote": "A creature leaning out of Total cover becomes High cover (still targetable)."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "Favored.",
+    "steps": "Nick sees the orc Clearly from his corner, with no cover in the way, while he is Hidden to the orc. Hide ends only once the shot is resolved.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "1 Boon (Field) if you are Obscured to them, Favored if you are Hidden or Unsensed to them."
+     },
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "once that Action is resolved, Hide ends against every creature"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "No.",
+    "steps": "The shot ended Hide, and Lean ended with Nick's turn. He is behind the wall again: the orc hears him (Hidden) but has no Line of Effect to him.",
+    "rules": [
+     {
+      "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+      "quote": "Until the end of your turn, or until you leave your square"
+     },
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "If all four corners are blocked, you have no Line of Effect and can't target the creature, even if you perceive it."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S32",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "2 (three apply, at most 2 count).",
+    "steps": "Obscured in Dim light: 1. The goblin is Engaged with John: 1. Paul is on the line, Low cover: 1. All three are Field, so only 2 count.",
+    "rules": [
+     {
+      "file": "book/rules-src/01-roll.md",
+      "quote": "Boons with the same name add up to 2, and so do Banes with the same name: any more of that name add nothing."
+     },
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "When you use a [Ranged] Action against a creature that is Engaged with a creature other than yourself, you suffer **1 Bane (Field)**."
+     },
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "the target has **Low cover** (1 Bane (Field))"
+     },
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "When you target something that is in Dim light, the target is Obscured"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "Subtract 2.",
+    "steps": "2 Banes (Field) + 1 unnamed Bane for the far range (10 squares) = 3 Banes. Vulnerable 1 gives 1 Boon. 3 - 1 = 2 Banes.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "Range Banes have no name: they add up with Field Banes"
+     },
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "Actions against you gain a number of Boons equal to that value."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "No.",
+    "steps": "Banes never Doom a roll. She isn't Engaged, the goblin is Obscured and not Hidden, the cover is only Low and it is her first Strike.",
+    "rules": [
+     {
+      "file": "book/rules-src/01-roll.md",
+      "quote": "Boons and Banes never make a roll Favored or Doomed: only an effect that says so does"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S33",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "Twice: on Lana's turn in round 1 and at the end of Orc A's own turn in round 2.",
+    "steps": "The fire appears on Orc A: that is Entering. The area can't affect them again until Lana's turn of round 2, so the end of their turn in round 1 does nothing. In round 2 staying isn't entering, and the Turn pattern hurts them at the end of their turn.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "it can't affect that creature again until the same turn of the next round"
+     },
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "A creature in the area when it appears is treated as entering it. A creature that stays in the area isn't entering it again, at any turn's end: staying is the Turn pattern."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "Twice: on Dave's turn in round 1 and at the end of Orc B's own turn in round 2.",
+    "steps": "The Shove brings them in: Entering. They are safe until Dave's turn of round 2, so the end of their turn in round 1 does nothing. The end of their turn in round 2 comes after it and hurts them.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "it can't affect that creature again until the same turn of the next round"
+     },
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "It can move a creature into [[Hazardous Terrain]] or a Deadly Hazard."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "At the end of Lana's turn in round 3.",
+    "steps": "The end of the turn it was cast in doesn't count. It counts down at the end of Lana's slot in round 2 and again in round 3.",
+    "rules": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "The effect ends at the end of Victor's turn on the third round."
+     },
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "the end of the turn in which it was applied doesn't count."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S34",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "2 Boons and 3 Banes.",
+    "steps": "Boons: 2 (Field) from Medium cover; Mark, inside the Line, gives none. Banes: 1 for Prone (the club makes the Action [Melee], and the Boon against him turns around), 1 for Vulnerable 1, 1 for Daunted.",
+    "rules": [
+     {
+      "file": "book/rules-src/01-roll.md",
+      "quote": "each Boon is 1 Bane on the target's Save and each Bane 1 Boon"
+     },
+     {
+      "file": "book/rules-src/01-roll.md",
+      "quote": "**Cover** gives them Field Boons (1 for Low cover, 2 for Medium)"
+     },
+     {
+      "file": "book/rules-src/07-traits.md",
+      "quote": "A [Weapon] Action without them gets the one that matches the weapon you use."
+     },
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "[Melee] Actions against you gain 1 Boon (Field)"
+     },
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "**The creatures inside an area never give Cover against it**"
+     },
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "all your [[Rolls]] take **1 Bane**"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "11, a Tier 1.",
+    "steps": "5 + 6 + 1 (Instinct) = 12, less the 1 Bane left after cancelling = 11, below DC 13.",
+    "rules": [
+     {
+      "file": "book/rules-src/01-roll.md",
+      "quote": "Boons and Banes cancel each other"
+     },
+     {
+      "file": "book/rules-src/01-roll.md",
+      "quote": "| **Tier 1** | Failure | Below the DC |"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S35",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "Hidden.",
+    "steps": "In Darkness he only hears the goblin, who is Hidden to him by his senses, not from Hide. Point Out raises Unsensed to Hidden, or undoes Hide; it does neither here, so nothing changes.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "What Point Out gives an ally: a target Hidden only by Hide goes back to what the ally's own senses give, as if the target had never hidden, so Hide must be used again. A target Unsensed for any other reason (darkness, a wall, an effect) becomes Hidden to the ally"
+     },
+     {
+      "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+      "quote": "One ally within 10 squares perceives the target 1 step better: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what the ally's own senses give."
+     }
+    ],
+    "sure": "inferred",
+    "gap": "The book lists what '1 step better' means and leaves out a creature Hidden by darkness. Read alone, '1 step better' would make the goblin Obscured to Jared."
+   },
+   {
+    "q": 2,
+    "answer": "Yes.",
+    "steps": "[Visual] asks whether the goblin can see Jared, and with Dark Sight they see him Clearly. Jared may target a Hidden creature, and he has Line of Effect within 5 squares.",
+    "rules": [
+     {
+      "file": "book/rules-src/07-traits.md",
+      "quote": "It can't target or affect a creature that can't see you, such as one that is [[Blinded]], or one you are Hidden or Unsensed to"
+     },
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "For your Sight, Dim light and Darkness count as Bright."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "Yes, Doomed either way.",
+    "steps": "The goblin is Hidden to him, so his Actions against them are Doomed. The look or the voice only decides whether the goblin can be affected.",
+    "rules": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "nothing if they are Clear, 1 Bane (Field) if they are Obscured, Doomed if they are Hidden."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S36",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "2 Surge; yes, she can pay for both.",
+    "steps": "She starts at Escalation 2: 2 Surge less 1 for Draining = 1, plus 1 at the start of round 2 = 2. Escalation is now 3, so she can spend up to 2 on stretches. Evocation 2 pays the rank for Carry and Fire 2 the one for the bolt's own stretch.",
+    "rules": [
+     {
+      "file": "book/rules-src/10-magic.md",
+      "quote": "At Escalation 3 she can spend 2 on stretches, so she buys both."
+     },
+     {
+      "file": "book/rules-src/10-magic.md",
+      "quote": "you start every encounter with Surge equal to your Escalation"
+     },
+     {
+      "file": "book/rules-src/15-gear.md",
+      "quote": "your starting [[Surge]] in each encounter is reduced by 1 (to a minimum of 0)."
+     }
+    ],
+    "sure": "inferred",
+    "gap": "As in S38, I count 1 Surge for the new round, not a second one for the Escalation that rises with it. She can pay for both either way."
+   },
+   {
+    "q": 2,
+    "answer": "No.",
+    "steps": "The stretch wants a creature within 6 squares of her, and the goblin is 7 away. Carry lengthens the spell's Distance line, not the 6 written in the stretch.",
+    "rules": [
+     {
+      "file": "book/audit-2026-12-27/cards-text/spells.md",
+      "quote": "another creature within 6 sq. of you and 2 squares of the target is also a target (the same roll)."
+     },
+     {
+      "file": "book/rules-src/10-magic.md",
+      "quote": "+2 squares to the spell's Distance, in every range band it has."
+     }
+    ],
+    "sure": "inferred",
+    "gap": "The book doesn't say whether Carry also lengthens the stretch's own '6 sq.', which equals the normal range before Carry. If it did, the goblin would be legal."
+   },
+   {
+    "q": 3,
+    "answer": "1 Surge.",
+    "steps": "She spends 2 (both stretches): 0 left. With Carry the orc at 8 squares is in normal range: 10 + 10 + 3 = 23 against 13 is a Tier 3 with Doubles, a Critical. Her Escalation rises by 1 and she gains 1 Surge.",
+    "rules": [
+     {
+      "file": "book/rules-src/10-magic.md",
+      "quote": "You also gain 1 whenever a Critical or any other effect raises your Escalation"
+     },
+     {
+      "file": "book/rules-src/01-roll.md",
+      "quote": "Once an encounter, a Critical on one of your Actions also raises your Escalation by 1"
+     }
+    ],
+    "sure": "inferred",
+    "gap": "I keep the setup's purchase of both stretches although the goblin isn't a legal second target. The book doesn't say whether she may buy a stretch she can't use, or gets it back: if she doesn't buy it, she ends with 2."
+   }
+  ]
+ },
+ {
+  "id": "S37",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "Yes.",
+    "steps": "He can pay at any point of the turn or with the AP he regains at its end. Slowed 1 makes him regain 3, and 1 of them pays.",
+    "rules": [
+     {
+      "file": "book/rules-src/10-magic.md",
+      "quote": "You can pay at any point of the turn, or with the AP you regain at its end"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "1 AP.",
+    "steps": "He regains 4 - 1 (Slowed) = 3, pays 1 for the spell: 2, then spends 1 on the Reaction: 1.",
+    "rules": [
+     {
+      "file": "book/rules-src/08-conditions.md",
+      "quote": "You decrease the AP you regain at the end of your turn by the value"
+     },
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "On another creature's turn, it is the AP you regained for your next turn, so each AP you spend reacting is one fewer on your next turn."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "No, it ends.",
+    "steps": "Guard takes 3 of the 9, so 6 reach his Health: 14 + 6 = 20 Vigor damage, equal to his Vigor. He is Bloodied, and every spell he holds ends.",
+    "rules": [
+     {
+      "file": "book/rules-src/10-magic.md",
+      "quote": "**Every spell you hold ends** when you become Bloodied or Strained"
+     },
+     {
+      "file": "book/rules-src/04-health.md",
+      "quote": "When you have Vigor damage **equal to or more than** your Vigor, you are **[[Bloodied]]**."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S38",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "Round 3.",
+    "steps": "Escalation 1 gives 1 Surge, less 1 for Draining: 0 in round 1, then 1 in round 2 and 2 in round 3. The spell costs 1 Surge + 1 for Heavy armor = 2.",
+    "rules": [
+     {
+      "file": "book/rules-src/15-gear.md",
+      "quote": "your starting [[Surge]] in each encounter is reduced by 1 (to a minimum of 0). In Heavy armor, the first [[Spells|spell]] you cast on each of your turns also costs 1 more Surge."
+     },
+     {
+      "file": "book/rules-src/10-magic.md",
+      "quote": "at the start of every round after the first, if you aren't Unconscious, you gain 1 Surge. You also gain 1 whenever a Critical or any other effect raises your Escalation"
+     }
+    ],
+    "sure": "inferred",
+    "gap": "I read the round's own Escalation rise as giving no second Surge. The Glossary's 'gain 1 each round after the first and 1 whenever your Escalation rises' could be read as 2 Surge a round, which would make it round 2."
+   },
+   {
+    "q": 2,
+    "answer": "Round 4.",
+    "steps": "One Carry adds 1 Surge: 3 in all, which he has at the start of round 4. His Thaumaturgy 2 is the spare rank, and Escalation 4 allows up to 3 Surge of stretches.",
+    "rules": [
+     {
+      "file": "book/rules-src/10-magic.md",
+      "quote": "**Carry** (1 Surge): +2 squares to the spell's Distance, in every range band it has."
+     },
+     {
+      "file": "book/rules-src/10-magic.md",
+      "quote": "When the spell writes several Paths or Schools, a rank above in any of them will do."
+     },
+     {
+      "file": "book/rules-src/10-magic.md",
+      "quote": "you can spend Surge on stretches up to your **Escalation minus 1**"
+     }
+    ],
+    "sure": "inferred",
+    "gap": "Same point as question 1: with 2 Surge a round it would be round 3."
+   },
+   {
+    "q": 3,
+    "answer": "3 Surge.",
+    "steps": "1 printed on the card, 1 for the Carry, 1 more because it is his first spell of the turn in Heavy armor.",
+    "rules": [
+     {
+      "file": "book/rules-src/15-gear.md",
+      "quote": "In Heavy armor, the first [[Spells|spell]] you cast on each of your turns also costs 1 more Surge."
+     },
+     {
+      "file": "book/rules-src/10-magic.md",
+      "quote": "A spell that costs Surge writes the cost beside its AP (\"2 AP · 1 Surge\"), and each stretch has its own"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S39",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "3 ticks.",
+    "steps": "The Tier 1 deals 2 Fire. Resistance Fire 2 takes it to 0, and a Tier that deals no damage removes no tick.",
+    "rules": [
+     {
+      "file": "book/rules-src/14-bestiary.md",
+      "quote": "A Tier that deals the Minion no damage removes none: a Tier 1 that deals nothing, or damage that their [[Resistance, Weakness and Immunity|Resistance, Immunity]], [[Guard]], or damage reductions take to 0."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "1 tick, in (2, 0).",
+    "steps": "The Tier 2 removes 2 ticks: 1 is left, by Vigor damage, so the acolyte counts as Bloodied and their Steadiness is -1. The Push 1 becomes a Push 2, aimed at (3, 0). They stop at (2, 0) and collide with the wall for 1 unused square, but this Action already removed its ticks.",
+    "rules": [
+     {
+      "file": "book/rules-src/14-bestiary.md",
+      "quote": "**An Action removes ticks only once:** if its Tier removed ticks, its own Forced Movement's Collision removes no more."
+     },
+     {
+      "file": "book/rules-src/14-bestiary.md",
+      "quote": "**With 1 tick left, a Minion counts as Bloodied or Strained, by the damage that left them there:** Vigor damage makes them Bloodied"
+     },
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "A negative Steadiness adds to a **Forced Movement** (a Pushed 2 against Steadiness −1 is a Pushed 3)"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "Yes, Down.",
+    "steps": "The Shove itself deals no damage. The acolyte is pushed into the wall right behind them, moves 0 squares and takes the Collision. That is damage with no Tier, so it removes 1 tick, the last one.",
+    "rules": [
+     {
+      "file": "book/rules-src/14-bestiary.md",
+      "quote": "a [[Collision]] from an Action that dealt the Minion no damage (a Shove)"
+     },
+     {
+      "file": "book/rules-src/03-movement.md",
+      "quote": "moves 0 squares and takes the Collision for every square."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ },
+ {
+  "id": "S40",
+  "answers": [
+   {
+    "q": 1,
+    "answer": "4 places each side; 1 of the enemies' places is empty.",
+    "steps": "The PCs are 4. The orc and the two squads make 3 enemy entries, because a squad counts as one. Every group gets as many places as the largest, so the enemies have 4, one of them empty.",
+    "rules": [
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "Every group has as many places in the turn order as the largest group has creatures when Initiative is rolled (a [[Squads|squad]] counts as one). A place with no creature is **empty**, and it is skipped."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 2,
+    "answer": "At the end of Goblin 2's turn in round 2.",
+    "steps": "It was applied out of turn, so it counts at the end of the current slot, the squad's. The end of that slot in round 1 doesn't count. In round 2 the slot ends after the last goblin of the squad.",
+    "rules": [
+     {
+      "file": "book/rules-src/14-bestiary.md",
+      "quote": "durations in rounds count down at the end of the slot, after the last of them."
+     },
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "the current slot when it was applied as a Reaction or out of turn"
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   },
+   {
+    "q": 3,
+    "answer": "At the end of Goblin 1's own turn, in round 2.",
+    "steps": "Hindered (EoT) was gained on Goblin 2's turn, which is another creature's turn for Goblin 1. It lasts until the end of Goblin 1's next turn.",
+    "rules": [
+     {
+      "file": "book/rules-src/14-bestiary.md",
+      "quote": "A Minion's EoT effects end at the end of the Minion's own turn"
+     },
+     {
+      "file": "book/rules-src/02-turns.md",
+      "quote": "one you gain on another creature's turn lasts until the end of your next turn."
+     }
+    ],
+    "sure": "stated",
+    "gap": ""
+   }
+  ]
+ }
+]

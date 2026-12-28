@@ -1,0 +1,13 @@
+{
+  ".ps2-sts button.ps2-st:first-child": {"left":200,"top":400,"width":36,"height":18},
+  ".ps2-sts button.ps2-st:last-child": {"left":240,"top":400,"width":36,"height":18},
+  ".tw-top [data-action=\"deleteMessage\"]": {"left":1500,"top":300,"width":14,"height":14},
+  "a.twod12-inline > i:first-child": {"left":6,"top":6,"width":18,"height":22},
+  "a.twod12-inline > .ti-name": {"left":24,"top":6,"width":40,"height":22},
+  "[data-hud=\"hands\"][data-hand=\"off\"]": {"left":400,"top":720,"width":120,"height":40},
+  ".hud-hmenu": {"left":400,"top":600,"width":200,"height":116},
+  ".inv-row [data-action=\"whereMenu\"]": {"left":300,"top":300,"width":70,"height":20},
+  ".inv-menu": {"left":300,"top":322,"width":230,"height":120},
+  ".inv-menu button[data-k]:first-child": {"left":304,"top":350,"width":220,"height":20},
+  ".twod12-actor.sheet": {"left":100,"top":60,"width":540,"height":760}
+}

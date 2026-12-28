@@ -6,9 +6,11 @@ import { BASIC_ACTIONS } from "./basic-data.mjs";
 // @Check[body|dc:14|adj:2|boon:1|bane:2|traits:divine]   @Damage[(1d4+1)[body,slash],1d6[mind,holy]]
 // @Save[appeal|dc:13|t1:1d6[mind,holy]|t2:"text"|t3:0]   @Template[emanation|distance:2|targets:enemies|self:no|places:yes]
 import { releaseOptions, regripPrompt } from "./hands.mjs";
+import { repositionOpts } from "./moveops.mjs";
 import { saveDcOf, chipTraits, spellMarks } from "./rollsource.mjs";
 import { rollSourceFor } from "./hooks.mjs";   // v0.0.874: the DC and Modifier of an always-Signature Action (Combat Hallmark)
 import { coverFromPoint, coverBetween } from "./cover.mjs";
+import { senseModsVs } from "./sensemods.mjs";   // the audit, R2-016: a chip's roll against a creature
 import { TWOD12, unconsciousDoom, doomStatus, cardVars, cardHead, prettyDamage, poolIcon, dtypeIcon } from "./config.mjs";
 import { wentTo } from "./util.mjs";   // v0.0.916: who a chip went to
 import { performCheck, performMultiCheck, checkHtml, esc, sgn, showDice, combineRolls, rollModeData } from "./roll.mjs";
@@ -18,7 +20,7 @@ import { traitChevrons } from "./config.mjs";
 import { askRoll, enrich, adjLabelOf, ccRowOf, stateSources, modifiersForTarget } from "./actions.mjs";
 import * as CC from "./chatcards.mjs";   // v0.0.283 (pack chat-cards): the one-target Save card
 import { bookRoll, diceOfRoll, empoweredNow, markEmpoweredUsed, empoweredComponent, chooseEmpowered } from "./explode.mjs";   // v0.0.407: exploding dice, the Empowered die
-import { saveTurnAround, modifierList, useOnceModifiers, resolveModifiers, applyEffects, applyCondition, originInfo, echoRounds, applyBoonEffect, damageSteps, conditionItem } from "./effects.mjs";
+import { saveTurnAround, modifierList, useOnceModifiers, resolveModifiers, applyEffects, applyCondition, originInfo, echoRounds, safeOnly, applyBoonEffect, damageSteps, conditionItem } from "./effects.mjs";
 import { parseAttrs, needsOrigin } from "./condrules.mjs";   // v0.0.314 (pack AU): Bleed's Attributes
 import { dealDamageEx } from "./damage.mjs";
 import { postDamageCard } from "./dmgcard.mjs";
@@ -705,6 +707,9 @@ export async function doCheck(kind, cfg, ctx = {}) {
     // v0.0.653 (Lucas, the Check window's mockup: Tumble's Bane named, an "Against" line, a Target button): the creatures past the first are a named
     // source ("A second creature"), no longer an unnamed Bane on the card's; the window's Target reads the creatures targeted now (listNow again)
     const vsMod = v => (v?.banes ? [{ id: "syn:vs", name: v.banes === 1 ? "A second creature" : `${v.banes} more creatures`, boons: 0, banes: v.banes, match: true, where: label, text: "" }] : []);
+    // the audit, R2-016 (book, Chapter 2, Against a creature): the creatures this roll is against: a dc:targets or vs: Check's, and the one an Action
+    // targets though its roll has a set DC (ctx.against: Rouse); their rules on rolls against them count, and how each perceives the other
+    const foesOf = list => (kind !== "Check" ? [] : ctx.against ? [ctx.against] : chipRollTargets(cfg, list)), xMods = (v, list) => [...vsMod(v), ...foesOf(list).flatMap(a => senseModsVs(actor, a))];
     const rollTr = chipTraits(kind, cfg, key), fromSet = fromList.length ? new Set(fromList) : null;
     const linkW = ctx.chainLink || ctx.about ? ` (${ctx.chainLink || ctx.about})` : "";   // v0.0.783: "link 2 of 4" in the window and the log
     const data = await askRoll(actor, {
@@ -715,12 +720,12 @@ export async function doCheck(kind, cfg, ctx = {}) {
       traits: rollTr,   // v0.0.670: roll:action counts as an Attribute Action roll; v0.0.771 (P1, C3): and the chip's Action
       from: fromSet,
       tiers: tierPreview,
-      extraMods: vsMod(vs0),
+      extraMods: xMods(vs0, list0),
       vs: vs0,
       // v0.0.771 (P1, C6): the creatures it rolls against are its roll's targets, so their rules on rolls against them count (chipRollTargets);
       // the Target button reads them again and rebuilds the list (mods)
-      targetActors: chipRollTargets(cfg, list0),
-      retarget: cfg.dcTargets ? async () => { const l = listNow(), v = vsFor(l); return { ...(v ?? {}), mods: [...modifierList(actor, rollTr, chipRollTargets(cfg, l), fromSet, { withDropped: true }), ...vsMod(v)] }; } : null,
+      targetActors: foesOf(list0),
+      retarget: cfg.dcTargets ? async () => { const l = listNow(), v = vsFor(l); return { ...(v ?? {}), mods: [...modifierList(actor, rollTr, foesOf(l), fromSet, { withDropped: true }), ...xMods(v, l)] }; } : null,
       defaults: {
         dc: vs0?.dc ?? cfg.dc,
         mod: cfg.adj,
@@ -734,7 +739,7 @@ export async function doCheck(kind, cfg, ctx = {}) {
     if (!data) continue;
     wentTo(ctx, actor);
     const vsT = data.vs === undefined ? vs0 : data.vs;
-    const fxm = resolveModifiers(actor, data.fx, data.extraMods ?? vsMod(vs0));
+    const fxm = resolveModifiers(actor, data.fx, data.extraMods ?? xMods(vs0, list0));
     const manB = Number(data.boons) || 0, manN = Number(data.banes) || 0;
     const mode = rollModeData(data.rollMode);
     // P1b (C6): a vs: Check against two creatures or more is split (Chapter 1, Several Targets): the dice are shared; each creature's DC, its rules on
@@ -743,7 +748,7 @@ export async function doCheck(kind, cfg, ctx = {}) {
     const splitEach = kind === "Check" && chipSplit(cfg, live) && (vsT?.each?.length ?? 0) > 1 ? vsT.each.filter(e => !gone.has(e.uuid)) : null;
     let multiRoll = null, splitRes = null;
     if (splitEach) {
-      const extra = data.extraMods ?? vsMod(vs0);
+      const extra = data.extraMods ?? xMods(vs0, list0);
       multiRoll = await performMultiCheck(splitSpecs(splitEach, data, { mod, adjLabel: adjLabelOf(data), resolve: ids => resolveModifiers(actor, ids, extra) }));
       splitRes = multiRoll.results.map((r, i) => ({ ...splitEach[i], chk: r.chk }));
     }
@@ -752,7 +757,7 @@ export async function doCheck(kind, cfg, ctx = {}) {
     lastTier = splitRes ? null : Number(chk.tier) || null;
     if (ctx.out) Object.assign(ctx.out, { total: Number(chk.total) || 0, dc, crit: !!chk.crit });
     // v0.0.793 (P1b plan C7; Lucas 2026-12-15, yes): a chip's Check uses up the once-a-round and next-roll rules that were in it, as an Action's roll does
-    useOnceModifiers(actor, rollTr, chipRollTargets(cfg, live), fromSet, data.fx).catch(e => console.warn("twod12 | once per round", e));
+    useOnceModifiers(actor, rollTr, foesOf(live), fromSet, data.fx).catch(e => console.warn("twod12 | once per round", e));
     expireOnUse(actor, rollTr, new Set(), { rolled: true, rollOnly: true, from: fromSet, tier: lastTier, crit: !!chk.crit }).catch(() => {});   // v0.0.458: a Bane "on its next roll" is spent by a Save or a Check too   // v0.0.736: a Save meets an Ends "they make a Save" (Unbound Mind)
     // v0.0.511 (core rework section R: Tumbles and their Checks): a card's Check goes to the Encounter Log (a Save is logged by its own card)
     // v0.0.751 (vs:): one roll, each creature's own DC and Tier (Chapter 1, Several Targets); one creature: the DC of the window (it can be changed)
@@ -799,7 +804,9 @@ export async function doCheck(kind, cfg, ctx = {}) {
 }
 
 async function doDamage(cfg, ctx = {}) {
-  const { comps, rolls } = await rollParts(cfg.parts.damage, cfg.nonlethal);
+  // the audit, R1-013: a chip of an Action's card deals the Action's kind: Nonlethal by its trait, or as it was switched when the Action was used
+  const nl = cfg.nonlethal || !!ctx?.message?.getFlag?.("twod12", "action")?.nl;
+  const { comps, rolls } = await rollParts(cfg.parts.damage, nl);
   if (!comps.length && !cfg.parts.texts.length && !cfg.parts.uuids.length) return;
   // v0.0.541 (Lucas, playtest 12: "Rebuke targeted Aveline instead of the triggering creature"): a chip run in a chain (a Reaction's Use, an Action's
   // "after") deals its damage to the chain's targets, and names its user as the damage's origin; a button clicked by hand: the selected tokens first
@@ -817,7 +824,7 @@ async function doDamage(cfg, ctx = {}) {
   await postDamageCard({
     actor, title: ctx?.source || cardName || "Damage", comps, rolls, texts: await Promise.all(cfg.parts.texts.map(t => enrich(t))),
     fx: cfg.parts.uuids.map(u => ({ uuid: u, mode: "auto" })), originUuid: actor?.uuid ?? "",
-    targets: hit
+    targets: hit, defaultNl: nl, safe: chipSafe(ctx)
   });
 }
 
@@ -930,7 +937,7 @@ async function handleEffect(cfg, ctx) {
   // v0.0.250: a chain's chip for a side (side:enemies) goes to those creatures, no question asked (Hallowed Dawn's light on the enemies)
   if (ctx.targets?.length && (cfg.side || cfg.who === "targets")) {
     const origin = originActor(ctx), mod = Number.isFinite(ctx.attrVal) ? ctx.attrVal : null;
-    await applyEffects([cfg.uuid], ctx.targets.map(t => t.uuid), { ...originInfo(origin?.uuid ?? ""), ...echoRounds(chipEcho(ctx)), ...(mod !== null ? { mod } : {}), cause: chipCause(ctx, origin) }, over);
+    await applyEffects([cfg.uuid], ctx.targets.map(t => t.uuid), { ...originInfo(origin?.uuid ?? ""), ...echoRounds(chipEcho(ctx)), ...safeOnly(chipSafe(ctx)), ...(mod !== null ? { mod } : {}), cause: chipCause(ctx, origin) }, over);
     wentTo(ctx, ctx.targets);
     return;
   }
@@ -941,7 +948,7 @@ async function handleEffect(cfg, ctx) {
   const mod = Number.isFinite(ctx.attrVal) ? ctx.attrVal : (Number.isFinite(act?.attrVal) ? act.attrVal : null);
   const uuids = who.map(a => a.getActiveTokens?.()[0]?.document?.uuid ?? a.uuid);
   wentTo(ctx, who);
-  await applyEffects([cfg.uuid], uuids, { ...originInfo(origin?.uuid ?? ""), ...echoRounds(chipEcho(ctx)), ...(mod !== null ? { mod } : {}), cause: chipCause(ctx, origin) }, over);
+  await applyEffects([cfg.uuid], uuids, { ...originInfo(origin?.uuid ?? ""), ...echoRounds(chipEcho(ctx)), ...safeOnly(chipSafe(ctx)), ...(mod !== null ? { mod } : {}), cause: chipCause(ctx, origin) }, over);
 }
 /** v0.0.742 (the Effects engine, Stage 6; v0.0.750: its cause, was context): the cause of an Effect or Condition a chip applies: the caller's (ctx.cause: a damage row's), else the
  *  Action of the card it is on (its action flag, else its damage card's), the Tier the caller names (a no-damage Tier's chips: ctx.tier), else the
@@ -956,6 +963,8 @@ function chipCause(ctx, origin) {
 }
 
 /** Pure (v0.0.952; book, Overcast): the rounds Echo adds to what a chip applies: the caller's (ctx.echo), else its card's. */
+/** Overcast's Safe, on what a chip deals or gives: the caller's (ctx.safe), else its card's. */
+export const chipSafe = ctx => !!(ctx?.safe ?? ctx?.message?.getFlag?.("twod12", "action")?.safe ?? ctx?.message?.getFlag?.("twod12", "dmgCard")?.safe);
 export const chipEcho = ctx => Number(ctx?.echo ?? ctx?.message?.getFlag?.("twod12", "action")?.echo ?? ctx?.message?.getFlag?.("twod12", "dmgCard")?.echo) || 0;
 
 /** "1d8+mod" -> "1d8 + [Mod]"; "rally" -> "a Rally Point's heal". */
@@ -1000,7 +1009,7 @@ async function handleSwap(cfg, ctx) {
   if (!me || !them || them.id === me.id) return ui.notifications.warn("Swap squares: your token and the target's must be on the map (target the ally).");
   const a = me.document, b = them.document;
   if ((a.width ?? 1) !== (b.width ?? 1) || (a.height ?? 1) !== (b.height ?? 1)) return ui.notifications.warn(`${me.name} and ${them.name} are not the same Size: they can't swap squares (Chapter 3, Swapping Places).`);
-  const move = async (d, x, y) => { if (d.isOwner) await d.update({ x, y }, { twod12Move: "forced", animate: true }); else game.socket.emit("system.twod12", { type: "pushMove", tokenUuid: d.uuid, x, y }); };
+  const move = async (d, x, y) => { if (d.isOwner) await d.update({ x, y }, repositionOpts({ animate: true })); else game.socket.emit("system.twod12", { type: "pushMove", tokenUuid: d.uuid, x, y, reposition: true }); };
   const [ax, ay, bx, by] = [a.x, a.y, b.x, b.y];
   await Promise.all([move(a, bx, by), move(b, ax, ay)]);
   wentTo(ctx, [me, them]);
@@ -1318,7 +1327,7 @@ async function handleCleave(cfg, ctx = {}) {
   await postDamageCard({
     actor, title: itemName, subtitle: `Cleave ${cfg.n}`, color: f.color,
     comps: [{ kind: "D", pool: "B", sub: f.weaponSub ?? "", formula: String(attr), total: attr, dice: [] }],
-    targets: chosen.map(t => ({ uuid: t.document.uuid, name: t.name })), originUuid: f.actorUuid, defaultNl: !!f.nl
+    targets: chosen.map(t => ({ uuid: t.document.uuid, name: t.name })), originUuid: f.actorUuid, defaultNl: !!f.nl, safe: !!f.safe
   });
 }
 
@@ -1419,12 +1428,12 @@ export async function giveSaveTier(cfg, tier, actor) {
   const cause = { actionName: cfg.source ?? "", tier, ap: cfg.ap ?? null, traits: [...(cfg.actionTraits ?? [])] };
   const text = cfg.tiers[`t${tier}`], uuids = [...new Set([...parseParts(text).uuids, ...(cfg.fx?.[`t${tier}`] ?? [])])], effects = [], given = [];
   if (uuids.length) {
-    await applyEffects(uuids, [actor.uuid], { ...originInfo(cfg.actorUuid ?? ""), ...echoRounds(cfg.echo), cause });
+    await applyEffects(uuids, [actor.uuid], { ...originInfo(cfg.actorUuid ?? ""), ...echoRounds(cfg.echo), ...safeOnly(cfg.safe), cause });
     for (const u of uuids) effects.push((await fromUuid(u))?.name ?? "?");
   }
   const chips = saveTierChips(text), user = chips.length && cfg.actorUuid ? await Promise.resolve(fromUuid(cfg.actorUuid)).catch(() => null) : null;
   for (const chip of chips) {
-    try { await applyConditionChip(chip, { targets: [{ uuid: actor.uuid, name: actor.name }], actor: user, cause, echo: cfg.echo ?? 0 }); given.push(chip.match(/\{([^}]*)\}/)?.[1] || chip.match(/^@\w+\[([^|\]]*)/)[1]); } catch (e) { console.warn("twod12 | a Tier's condition or Effect", e); }
+    try { await applyConditionChip(chip, { targets: [{ uuid: actor.uuid, name: actor.name }], actor: user, cause, echo: cfg.echo ?? 0, safe: !!cfg.safe }); given.push(chip.match(/\{([^}]*)\}/)?.[1] || chip.match(/^@\w+\[([^|\]]*)/)[1]); } catch (e) { console.warn("twod12 | a Tier's condition or Effect", e); }
   }
   return { effects, chips: given };
 }
@@ -1437,6 +1446,27 @@ export const tierMoveThen = text => {
   if (!m) return null;
   return { move: m[1], conds: s.slice(m.index + m[0].length).match(/@(?:Condition|Boon)\[[^\]]*\]/g) ?? [] };
 };
+/**
+ * Pure (the audit, C1-010; book, Chapter 3, Forced Movement: "only the highest value applies"): the movements one Action gives one creature (texts:
+ * its Tier's, its Critical's...), the same kind once, at the highest value, with what each writes after its movement. valueOf(cfg): a chip's squares.
+ * Returns { texts (what runs, in order), values (Map kind -> the value) }.
+ */
+export function highestMoves(texts, valueOf = cfg => Number(cfg.distance) || 1) {
+  const out = [], values = new Map();
+  for (const text of (texts ?? []).filter(Boolean)) {
+    const mt = tierMoveThen(text), cfg = mt ? parseInline("Move", mt.move) : null;
+    if (!cfg) continue;
+    const n = Number(valueOf(cfg)) || 0, had = out.find(x => x.kind === cfg.kind);
+    if (!had) { out.push({ kind: cfg.kind, text: String(text) }); values.set(cfg.kind, n); continue; }
+    if (n > values.get(cfg.kind)) { had.text = atDistance(had.text, cfg.kind, n); values.set(cfg.kind, n); }
+    had.text += mt.conds.map(c => ` ${c}`).join("");
+  }
+  return { texts: out.map(x => x.text), values };
+}
+/** Pure: a text's movement of this kind, at n squares. */
+export const atDistance = (text, kind, n) => String(text).replace(new RegExp(`(@Move\\[${kind}\\b[^\\]]*?\\bdistance:)[^|\\]]*`), `$1${n}`);
+/** Pure: a text without its movements of these kinds (a Bloodied line whose Push the Tier already gave). */
+export const withoutMoves = (text, kinds) => [...kinds].reduce((t, k) => t.replace(new RegExp(`@Move\\[${k}\\b[^\\]]*\\](?:\\{[^}]*\\})?`, "g"), ""), String(text ?? ""));
 /** v0.0.440: runs a Tier's movement on its creatures, one at a time, then the conditions/boons written after it. ctx: { targets, actor, message, attrVal }. */
 export async function runTierMove(text, ctx = {}) {
   const mt = tierMoveThen(text);
@@ -1496,7 +1526,7 @@ async function handleCondition(cfg, ctx = {}) {
   if (cfg.add) { const up = await raiseCondition(cfg, actors, src); if (up.length) wentTo(ctx, up); return; }
   const dur = chipDuration(cfg);
   const extra = { ...(cfg.bleed ? { bleed: cfg.bleed } : {}), ...(cfg.threaten ? { endWhenUnthreatened: true } : {}), ...(cfg.x ? { x: cfg.x } : {}) };
-  const found = await applyCondition(cfg.cond, actors, dur, { ...originInfo(src?.uuid ?? ""), ...echoRounds(chipEcho(ctx)), ...(Number.isFinite(ctx.attrVal) ? { mod: ctx.attrVal } : Number.isFinite(f?.attrVal ?? f?.originMod) ? { mod: f.attrVal ?? f.originMod } : {}), cause: chipCause(ctx, src) }, cfg.value ?? null, extra);
+  const found = await applyCondition(cfg.cond, actors, dur, { ...originInfo(src?.uuid ?? ""), ...echoRounds(chipEcho(ctx)), ...safeOnly(chipSafe(ctx)), ...(Number.isFinite(ctx.attrVal) ? { mod: ctx.attrVal } : Number.isFinite(f?.attrVal ?? f?.originMod) ? { mod: f.attrVal ?? f.originMod } : {}), cause: chipCause(ctx, src) }, cfg.value ?? null, extra);
   wentTo(ctx, actors);
   ui.notifications.info(`${cfg.cond.charAt(0).toUpperCase() + cfg.cond.slice(1)}${cfg.value ? ` ${cfg.value}` : ""} applied to ${actors.map(a => a.name).join(", ")}${found ? "" : " (as a status: there is no Effect item with that name)"}.`);
 }
@@ -1654,6 +1684,7 @@ async function writeSaveCard(msg, st) {
     // v0.0.286: one row per creature (several targets: each rolls its own Save on the same card)
     m.creatures = st.rows.map(r => ({ uuid: r.uuid, name: r.name, result: r.result?.row ?? null, damageDone: !!(r.damageDone || st.damageDone), hasDamage: !!r.result && !!(r.result.ccComps ?? []).length }));
     delete m.target; delete m.result; delete m.damageDone; delete m.hasDamage;
+    m.dealing = !!st.dealing;   // written false, not deleted: an update merges a flag's object
     m.tline.names = st.rows.map(r => r.name);
     return msg.update({ content: CC.replaceCard(msg.content, old, m), "flags.twod12.saveCard": st, "flags.twod12.cc": m });
   }
@@ -1722,13 +1753,25 @@ async function liveRow(st, row) {
     return { ...row, boon: m.boon, bane: m.bane, favored: m.favored, doomed: m.doomed, why: m.why.join("; "), mods: m.mods };
   } catch (e) { return row; }
 }
+const dealingNow = new Set();   // v0.1.24: the Save cards whose damage this client is dealing
 /** v0.0.283: the Save card's Damage button: the target's Tier as a damage message (its effects ride on the damage). */
 export async function saveDamage(msg) {
+  if (dealingNow.has(msg.id)) return;
+  dealingNow.add(msg.id);
+  try { return await saveDamageIn(msg); } finally { dealingNow.delete(msg.id); }
+}
+async function saveDamageIn(msg) {
   const st = foundry.utils.deepClone(msg.getFlag("twod12", "saveCard"));
   // v0.0.286: every creature that rolled and whose damage wasn't posted yet, one group per Tier (rolled once per Tier: Several Targets)
   const ready = (st?.rows ?? []).map((r, i) => ({ r, i })).filter(({ r }) => r.result && !r.damageDone && !st.damageDone && (r.result.ccComps ?? []).length);
   if (!ready.length) return;
   if (!msg.isAuthor && !game.user.isGM) return ui.notifications.warn("Only the author of this card or the GM can roll its damage.");
+  // v0.1.24: marked before the damage is rolled: what follows waits for the dice, its Effects and Reactions, and the Damage button stood on the card meanwhile (a second click dealt it again)
+  const markDone = async on => { const live = globalThis.game?.messages?.get?.(msg.id) ?? msg, s2 = foundry.utils.deepClone(live.getFlag("twod12", "saveCard")) ?? st; for (const { i } of ready) if (s2.rows?.[i]) s2.rows[i].damageDone = on; s2.dealing = on; await writeSaveCard(live, s2); };
+  await markDone(true);
+  try { await dealSaveDamage(msg, st, ready); } catch (e) { try { await markDone(false); } catch (x) { console.warn("twod12 | the Save card's damage", x); } throw e; }
+}
+async function dealSaveDamage(msg, st, ready) {
   const cfg = st.cfg, m = msg.getFlag("twod12", "cc");
   const tiers = [...new Set(ready.map(x => x.r.result.tier))].sort((a, b) => a - b);
   const groups = tiers.map(t => { const parts = parseParts(cfg.tiers[`t${t}`]), first = ready.find(x => x.r.result.tier === t).r.result;
@@ -1797,10 +1840,11 @@ export async function saveDamage(msg) {
   // creature (its only one took its own d8 roll above) is not shown
   { const used = [...new Set(gOf)].sort((x, y) => x - y), map = new Map(used.map((g, n) => [g, n])); if (used.length < groups.length) { const kept = used.map(g => groups[g]); groups.length = 0; groups.push(...kept); for (let j = 0; j < gOf.length; j++) gOf[j] = map.get(gOf[j]); } }
   const { postCcDamage } = await import("./ccdamage.mjs");
-  await postCcDamage({ actor, title: cfg.source || m?.name || "Save", groups, targets: ready.map(({ r }, i) => ({ uuid: r.uuid, name: r.name, tier: r.result.tier, g: gOf[i] })), nl: !!cfg.nonlethal, originUuid: cfg.actorUuid ?? "", traits: cfg.actionTraits ?? [], srcId: msg.id, into: msg, after: cfg.after ?? "", ap: cfg.ap ?? null, echo: cfg.echo ?? 0, save: true, rolls: dmgRolls, actLog: cfg.logId ?? "" });   // v0.0.881: credited to its Action in the Encounter Report
+  await postCcDamage({ actor, title: cfg.source || m?.name || "Save", groups, targets: ready.map(({ r }, i) => ({ uuid: r.uuid, name: r.name, tier: r.result.tier, g: gOf[i] })), nl: !!cfg.nonlethal, originUuid: cfg.actorUuid ?? "", traits: cfg.actionTraits ?? [], srcId: msg.id, into: msg, after: cfg.after ?? "", ap: cfg.ap ?? null, echo: cfg.echo ?? 0, safe: !!cfg.safe, save: true, rolls: dmgRolls, actLog: cfg.logId ?? "" });   // v0.0.881: credited to its Action in the Encounter Report
   // v0.0.715 (B1): re-read the live message and saveCard flag after postCcDamage so concurrent Save rolls are never overwritten back to "Roll"
   const liveMsg = globalThis.game?.messages?.get?.(msg.id) ?? msg;
   const stNow = foundry.utils.deepClone(liveMsg.getFlag("twod12", "saveCard")) ?? st;
+  stNow.dealing = false;
   if (st.empDone) stNow.empDone = true;
   if (st.releaseDone) stNow.releaseDone = true;
   stNow.tierDmg = { ...(stNow.tierDmg ?? {}), ...rolledNow, ...(st.tierDmg?.emp ? { emp: st.tierDmg.emp } : {}) };   // v0.0.756: kept for the Tier's next creature
@@ -2041,7 +2085,7 @@ async function boonFlow(cfg, ctx = {}) {
   }
   wentTo(ctx, actors);
   if (!actors.length) return ui.notifications.warn(cfg.self ? "Select your token first." : "Target a creature first.");
-  const origin = { ...originInfo(src?.uuid ?? null), ...echoRounds(chipEcho(ctx)) };
+  const origin = { ...originInfo(src?.uuid ?? null), ...echoRounds(chipEcho(ctx)), ...safeOnly(chipSafe(ctx)) };
   // v0.0.781 (the new Stacking): the Boon is its card's effect (its Rules name), so two different cards' Boons both count, one card's once
   let card = null;
   try { card = f?.itemId ? (src?.items?.get?.(f.itemId) ?? null) : (ctx.item ?? null); } catch (e) { card = null; }

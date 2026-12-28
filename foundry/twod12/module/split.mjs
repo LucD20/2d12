@@ -66,10 +66,18 @@ export function changedDistance(text, rules = []) {
   }
   return n.join("/");
 }
-/** The Action as its `changesAction` distance and traits rules change it while it is used (ch: { distance: [rules], gains, loses }): its Distance
+/** v0.1.22. Pure: the Distances to choose from when a rule that changes this Action's is optional: { own, other }; null: nothing to choose. */
+export function distanceChoice(sys, rules = []) {
+  if (!rules.some(r => r.optional)) return null;
+  const own = changedDistance(sys?.distance, rules.filter(r => !r.optional)), other = changedDistance(sys?.distance, rules);
+  return own === other || !distanceNums(own) ? null : { own, other };
+}
+/** The Action as its `changesAction` distance and traits rules change it while it is used (ch: { distance: [rules], gains, loses; optional: its optional
+ *  distance rules count too, the user chose them }): its Distance
  *  (and an Area's placement range, a plus only) and its traits. null: nothing changes. */
 export function changedView(item, ch) {
   const sys = item?.system;
+  if (ch?.distance?.some(r => r.optional) && !ch.optional) ch = { ...ch, distance: ch.distance.filter(r => !r.optional) };
   if (!sys || (!ch?.distance?.length && !ch?.gains?.length && !ch?.loses?.length)) return null;
   const extra = {};
   if (ch.distance?.length) {

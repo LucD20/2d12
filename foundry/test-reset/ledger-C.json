@@ -1,0 +1,1786 @@
+{
+ "n1001-drag": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "Its button opens the Situational tab",
+      "by": "code",
+      "check": "the Situational tab is the open one after its button is pressed",
+      "mutation": {
+       "file": "module/hud.mjs",
+       "find": "st.view = [\"sit\", \"tgt\", \"init\"].includes(b.dataset.rtab) ? b.dataset.rtab : \"tgt\"; st.rview = st.view; return syncSide();",
+       "replace": "st.view = \"tgt\"; st.rview = st.view; return syncSide();"
+      }
+     },
+     {
+      "text": "The tab says \"Holding Durgan\", with a Drag button",
+      "by": "code",
+      "check": "it says \"Holding Durgan\", with a Drag button that can be pressed",
+      "mutation": {
+       "file": "module/held.mjs",
+       "find": "lead: `Holding ${g.token.name}`",
+       "replace": "lead: `Held: ${g.token.name}`"
+      }
+     },
+     {
+      "text": "The tab is drawn on the screen, its row and button inside the HUD's box",
+      "by": "script",
+      "how": "select the Ogre's token on its turn, click #twod12-hud [data-rtab=sit], find [data-hud=helddrag] and compare its getBoundingClientRect with the HUD's; read the row's text"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "With Drag on, the area is about half as wide",
+      "by": "code",
+      "check": "the area while it is dragged is about half as wide as before",
+      "mutation": {
+       "file": "module/moverules.mjs",
+       "find": "return enterCostOf({ ...m, drag: 0 }, sq) + m.drag;",
+       "replace": "return enterCostOf({ ...m, drag: 0 }, sq);"
+      }
+     },
+     {
+      "text": "The ruler's price is 2 a square",
+      "by": "code",
+      "check": "the ruler counts 2 a square: 4 for 2 squares, where it read 2",
+      "mutation": {
+       "file": "module/moverules.mjs",
+       "find": "if (m.ignoreDt && !h.creature) return bare + more;\n  return hardStepCost(step, m.ignoreDt ? bare : cost, h.hard, unit) + more;",
+       "replace": "if (m.ignoreDt && !h.creature) return bare + more;\n  return hardStepCost(step, m.ignoreDt ? bare : cost, h.hard, unit);"
+      }
+     },
+     {
+      "text": "Foundry's own ruler label shows that price while the token is dragged",
+      "by": "script",
+      "how": "simulate the token's drag with pointer events on canvas.app.view (pointerdown, pointermove 2 squares), read the TokenRuler's waypoint labels (canvas.tokens.get(id).ruler) or its measured path's cost, then cancel; read the area's graphics bounds before and after the Drag click"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "The drop is let through and paid as one Advance",
+      "by": "code",
+      "check": "the drop is accepted: 1 AP for the 2 squares",
+      "mutation": {
+       "file": "module/moveplan.mjs",
+       "find": "squares += dragSquares;",
+       "replace": "squares += dragSquares * 2;"
+      }
+     },
+     {
+      "text": "Durgan follows the Ogre's path, one of the squares it left at each step",
+      "by": "code",
+      "check": "Durgan follows its path: into a square it left at each step",
+      "mutation": {
+       "file": "module/held.mjs",
+       "find": "left ? s.cells.some(c => left.includes(ck(c)))",
+       "replace": "left ? !s.cells.some(c => left.includes(ck(c)))"
+      }
+     },
+     {
+      "text": "He ends beside it, still held",
+      "by": "code",
+      "check": "and ends beside it, still held",
+      "mutation": {
+       "file": "module/held.mjs",
+       "find": "for (const t of dragged) for (const q of turnsOf(way.ways.get(t.id))) await moveHeld(",
+       "replace": "for (const t of dragged) for (const q of turnsOf(way.ways.get(t.id)).slice(0, 0)) await moveHeld("
+      }
+     },
+     {
+      "text": "On the map the two tokens slide so, with Foundry's own waypoints and animation",
+      "by": "script",
+      "how": "move the Ogre with TokenDocument#move and two waypoints (method dragging), record both documents' positions from updateToken, wait for movementAnimationPromise, compare the final centers"
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "The Advance used up: the squares the Ogre just left are lit",
+      "by": "code",
+      "check": "the Advance used up: both squares the Ogre just left are lit, to choose from",
+      "mutation": {
+       "file": "module/held.mjs",
+       "find": "if (spots.length < 2) continue;",
+       "replace": "if (spots.length < 3) continue;"
+      }
+     },
+     {
+      "text": "End movement does the same with squares left",
+      "by": "code",
+      "check": "End movement with squares left asks for his square too, and ends the Advance",
+      "mutation": {
+       "file": "module/held.mjs",
+       "find": "&& c.getFlag(F, \"dragging\").moved && squaresLeft(c) <= 0) endDrag(c).catch(fail);",
+       "replace": "&& c.getFlag(F, \"dragging\").moved && squaresLeft(c) <= 0) endDrag(c, { ask: false }).catch(fail);"
+      }
+     },
+     {
+      "text": "A click puts him there",
+      "by": "code",
+      "check": "a click on the other one puts him there",
+      "mutation": {
+       "file": "module/held.mjs",
+       "find": "if (s && holds(c.actor, g.actor)) await moveHeld(g.token.document, s);",
+       "replace": "if (s && holds(g.actor, c.actor)) await moveHeld(g.token.document, s);"
+      }
+     },
+     {
+      "text": "Drag goes off and he is still held",
+      "by": "code",
+      "check": "Drag goes off and he is still held",
+      "mutation": {
+       "file": "module/held.mjs",
+       "find": "if (game.combat?.combatants?.has?.(c.id) ?? true) await c.update(unset(`flags.${F}.dragging`));",
+       "replace": "if (!(game.combat?.combatants?.has?.(c.id) ?? true)) await c.update(unset(`flags.${F}.dragging`));"
+      }
+     },
+     {
+      "text": "The open HUD shows that Drag is off",
+      "by": "code",
+      "check": "the open HUD says so by itself: its button reads Drag again",
+      "bug": true
+     },
+     {
+      "text": "The lit squares are drawn above the floor and take a real click",
+      "by": "script",
+      "how": "after the last piece, find .twod12-pickbar, dispatch pointerdown on canvas.stage at the other square's center, read Durgan's position, the combatant's dragging flag and the HUD's button 1 second later"
+     }
+    ]
+   }
+  ]
+ },
+ "fx10-trail-light": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "Dropped on Kaela, Cinder Stride is hers to use",
+      "by": "code",
+      "check": "Cinder Stride dropped on Kaela is one of her Actions",
+      "mutation": {
+       "file": "module/grants.mjs",
+       "find": "case \"action\": {",
+       "replace": "case \"actions\": {"
+      }
+     },
+     {
+      "text": "The 4 squares are Cinder Stride's own movement (no Advance is paid) and the Trail comes when it ends",
+      "by": "code",
+      "check": "4 squares moved without an Advance's AP, and nothing burns until the movement ends",
+      "mutation": {
+       "file": "module/movepay.mjs",
+       "find": "const useFree = Math.min(free, need); free -= useFree; need -= useFree;",
+       "replace": "const useFree = 0; free -= useFree; need -= useFree;"
+      }
+     },
+     {
+      "text": "The squares left behind burn (straight, and diagonals down-right)",
+      "by": "code",
+      "check": "the squares left behind burn: the one she started in and the ones she crossed, not the one she stands in",
+      "mutation": {
+       "file": "module/trail.mjs",
+       "find": "for (const s of list.slice(0, -1)) for",
+       "replace": "for (const s of list.slice(1, -1)) for"
+      }
+     },
+     {
+      "text": "The same for a movement down-left or up-right",
+      "by": "code",
+      "check": "a Trail down and to the left holds only the squares she stood in",
+      "bug": true
+     },
+     {
+      "text": "They burn for 2 rounds",
+      "by": "code",
+      "check": "it burns until the end of Kaela's turn in round 3, 2 rounds after she left it",
+      "mutation": {
+       "file": "packs/_source/effects/cinder-stride-trail.effect.json",
+       "find": "\"rounds\": 2",
+       "replace": "\"rounds\": 1"
+      }
+     },
+     {
+      "text": "The burning squares are drawn on the map, on those squares",
+      "by": "script",
+      "how": "use Cinder Stride by game.twod12's Action use, move the token with TokenDocument#move, end the movement, then read canvas.regions.placeables' new Region: its visibility, its polygons' bounds against the squares left"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "Entering the Trail deals it 2 Fire damage",
+      "by": "code",
+      "check": "the orc enters the Trail: one card of 2 Fire damage on it, from Kaela",
+      "mutation": {
+       "file": "module/areafx.mjs",
+       "find": "for (const a of list) if (crossesInto(a, walk, before.has(a.key)) || (now.has(a.key) && !before.has(a.key)))",
+       "replace": "for (const a of list) if (now.has(a.key) && before.has(a.key))"
+      }
+     },
+     {
+      "text": "Applied, its Vigor goes down by 2",
+      "by": "code",
+      "check": "applied, it takes 2",
+      "mutation": {
+       "file": "module/ccdamage.mjs",
+       "find": "if (await applyRow(s, i, f, { msgId: msg.id })) { await save(msg, s);",
+       "replace": "if (await applyRow(s, i, f * 2, { msgId: msg.id })) { await save(msg, s);"
+      }
+     },
+     {
+      "text": "Moving to another of its squares, already inside, isn't entering it: nothing more",
+      "by": "code",
+      "check": "another of its squares: no more that round",
+      "mutation": [
+       {
+        "file": "module/areafx.mjs",
+        "find": "crossesInto(a, walk, before.has(a.key)) || (now.has(a.key) && !before.has(a.key))",
+        "replace": "crossesInto(a, walk, false) || now.has(a.key)"
+       },
+       {
+        "file": "module/fxrules.mjs",
+        "find": "return R > r + 1 || (R === r + 1 && Tn >= t);",
+        "replace": "return true;"
+       }
+      ]
+     },
+     {
+      "text": "Leaving the Trail and entering it again in the same round does nothing more either (once a round)",
+      "by": "code",
+      "check": "it leaves the Trail and comes back in the same round: no more either",
+      "mutation": {
+       "file": "module/fxrules.mjs",
+       "find": "if (r > R || (r === R && t > Tn)) return true;",
+       "replace": "if (r >= R) return true;"
+      }
+     },
+     {
+      "text": "Nor does ending its turn there",
+      "by": "code",
+      "check": "nor at the end of its turn there",
+      "mutation": {
+       "file": "module/fxrules.mjs",
+       "find": "return R > r + 1 || (R === r + 1 && Tn >= t);",
+       "replace": "return R >= r;"
+      }
+     },
+     {
+      "text": "The next round it takes it again, once",
+      "by": "code",
+      "check": "in round 2 it takes it again, once",
+      "mutation": {
+       "file": "module/fxrules.mjs",
+       "find": "R === r + 1 && Tn >= t",
+       "replace": "R === r + 1 && Tn > t"
+      }
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "The orc's token sheds light while Afterglow lasts",
+      "by": "code",
+      "check": "with Afterglow the orc's token sheds light: Bright 2, Dim 2 more",
+      "mutation": {
+       "file": "module/effects.mjs",
+       "find": "\"light.bright\": bright * dist, \"light.dim\": (bright +",
+       "replace": "\"light.bright\": bright * dist, \"light.dim\": (0 +"
+      }
+     },
+     {
+      "text": "Once Afterglow runs out it sheds none",
+      "by": "code",
+      "check": "it stays lit every turn while Afterglow lasts, then it has none",
+      "mutation": {
+       "file": "module/effects.mjs",
+       "find": "await td.update({ \"light.bright\": own.bright, \"light.dim\": own.dim,",
+       "replace": "await td.update({ \"light.bright\": own.bright,"
+      }
+     },
+     {
+      "text": "The light shows on the map around the token",
+      "by": "script",
+      "how": "drop Afterglow on the orc's token, wait for canvas.perception, read token.light.data (or token.light.radius) and canvas.effects.lightSources for the token, and game.twod12's light level 2 squares away; advance the turns and read them again"
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "Deleted, the token is dark again at once",
+      "by": "code",
+      "check": "Afterglow deleted from its sheet: the token is dark again at once",
+      "mutation": {
+       "file": "module/standing.mjs",
+       "find": "for (const h of [\"createActiveEffect\", \"deleteActiveEffect\"])",
+       "replace": "for (const h of [\"createActiveEffect\"])"
+      }
+     },
+     {
+      "text": "The delete button of its sheet does it",
+      "by": "script",
+      "how": "open the orc's sheet, find Afterglow's row, click its delete button, and read the token's light source 1 second later"
+     }
+    ]
+   }
+  ]
+ },
+ "n1015-ogre-line": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "Aimed at Sylwen, Start says 2/2 at first (her row alone)",
+      "by": "code",
+      "check": "aimed at Sylwen, Start says 2/2 and the Line is her row alone",
+      "mutation": {
+       "file": "module/linearea.mjs",
+       "find": "=== from.y) ?? near;",
+       "replace": "=== from.y) ?? starts[0];"
+      }
+     },
+     {
+      "text": "Pressing E takes Start from 2/2 to 1/2",
+      "by": "code",
+      "check": "E: Start goes from 2/2 to 1/2",
+      "mutation": {
+       "file": "module/template.mjs",
+       "find": "if (wide) nextStart(k === \"e\" ? 1 : -1); else raise",
+       "replace": "if (!wide) nextStart(k === \"e\" ? 1 : -1); else raise"
+      }
+     },
+     {
+      "text": "Clicking Start on the bar does the same",
+      "by": "code",
+      "check": "the Start button does the same",
+      "mutation": {
+       "file": "module/template.mjs",
+       "find": "bar.querySelector(\".lb-start\")?.addEventListener(\"click\", ev => { stop(ev); nextStart(); });",
+       "replace": "bar.querySelector(\".lb-start\")?.addEventListener(\"click\", ev => { stop(ev); nextStart(2); });"
+      }
+     },
+     {
+      "text": "The Line then passes over Tobin and Sylwen",
+      "by": "code",
+      "check": "the Line passes over Tobin and Sylwen: their squares filled, a ring on each, both enemies counted",
+      "mutation": {
+       "file": "module/template.mjs",
+       "find": "const { start, cells, starts } = lineFromSpace(space, aim, n, side, point, from);",
+       "replace": "const { start, cells, starts } = lineFromSpace(space, aim, n, side, point, null);"
+      }
+     },
+     {
+      "text": "Placed, it targets both",
+      "by": "code",
+      "check": "placed there, both are its targets",
+      "mutation": {
+       "file": "module/template.mjs",
+       "find": "const flat = shape === \"line\" ? tokens.filter(t => t.id !== origin?.id) : tokens;",
+       "replace": "const flat = shape === \"line\" ? tokens.filter(t => t.id !== origin?.id).slice(0, 1) : tokens;"
+      }
+     },
+     {
+      "text": "The filled squares and the bar are drawn on the screen as said",
+      "by": "script",
+      "how": "start the Action from the HUD, dispatch pointermove on canvas.stage at Sylwen's center, dispatch keydown E on window, read .twod12-areabar .lb-start's text and visibility, and the placement graphics' bounds"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "The system's price of 4 squares straight is 4 between the pews, even where Foundry prices a step dearer",
+      "by": "code",
+      "check": "the ruler reads 4 for 4 squares straight between the pews, whatever Foundry prices a step",
+      "mutation": {
+       "file": "module/move.mjs",
+       "find": "const out = stepCostOf(m, sq, step, big ? step : cost,",
+       "replace": "const out = stepCostOf(m, sq, step, cost,"
+      }
+     },
+     {
+      "text": "The drag pays 4 squares",
+      "by": "code",
+      "check": "and the drag pays those 4 of its Speed 5",
+      "mutation": {
+       "file": "module/moveplan.mjs",
+       "find": "ownOnly: !!facts.ignoresDt?.() || !!facts.big?.() });",
+       "replace": "ownOnly: !!facts.ignoresDt?.() });"
+      }
+     },
+     {
+      "text": "Foundry's own ruler label reads 4 on the live map",
+      "by": "script",
+      "how": "call game.twod12.rulerTrace(), start a real drag of the ogre's token (pointer events) 4 squares straight between two Difficult Terrain regions, read the ruler's label and the token.measureMovementPath cost, cancel, call rulerTrace() again and compare"
+     }
+    ]
+   }
+  ]
+ },
+ "n953-ah-line-cone": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "Press Line, + to 8: the Line starts at a player's character",
+      "by": "code",
+      "check": "Line at size 8 with no token selected: it starts at a player's character",
+      "mutation": {
+       "file": "module/areaheight.mjs",
+       "find": "seen.find(t => t.actor.hasPlayerOwner) ?? seen[0]",
+       "replace": "seen.find(t => !t.actor.hasPlayerOwner) ?? seen[0]"
+      }
+     },
+     {
+      "text": "The list says who it hits",
+      "by": "code",
+      "check": "the list says who it hits",
+      "mutation": {
+       "file": "module/areaheight.mjs",
+       "find": "const cand = S.creatures.map(c => c.t).filter(t => (!fromIt || t !== user)",
+       "replace": "const cand = S.creatures.map(c => c.t).filter(t => (!fromIt || t === user)"
+      }
+     },
+     {
+      "text": "The 2d12 Tools button opens the window",
+      "by": "script",
+      "how": "click the 2d12 Tools button and its Area height entry, wait for foundry.applications.instances.get('twod12-area-height').rendered, then click its own [data-ah-act] buttons and read .ah-rows"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "Pressed on the Ash Acolyte and dragged to Tirza: the Line starts at the Acolyte and hits her",
+      "by": "code",
+      "check": "pressed on the Acolyte and dragged to Tirza: the Line starts at the Acolyte and hits her",
+      "mutation": {
+       "file": "module/areaheight.mjs",
+       "find": "from: pic === \"map\" && !this.viewer && aimed",
+       "replace": "from: pic === \"map\" && this.viewer && aimed"
+      }
+     },
+     {
+      "text": "The same with real pointer events on the drawn picture",
+      "by": "script",
+      "how": "in the open window, dispatch pointerdown on [data-ah-cre=<Acolyte's id>] at its screen center and pointermove / pointerup on window at Tirza's, then read .ah-rows"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "The Cone turns with the mouse",
+      "by": "code",
+      "check": "the Cone turns with the mouse: left, up, right, down, then a corner",
+      "mutation": {
+       "file": "module/areageom.mjs",
+       "find": "point.x - (x0 + x1 + 1) / 2) / (Math.PI / 4)) * Math.PI / 4;",
+       "replace": "point.x - (x0 + x1 + 1) / 2) / (Math.PI / 2)) * Math.PI / 2;"
+      }
+     },
+     {
+      "text": "Straight: 1, 3, 5, 7, 3 squares",
+      "by": "code",
+      "check": "straight, its rows are 1, 3, 5, 7, 3 squares",
+      "mutation": {
+       "file": "module/areageom.mjs",
+       "find": "dir.x ? f > ay : dir.y ? s > ax : false",
+       "replace": "dir.x ? f >= ay : dir.y ? s >= ax : false"
+      }
+     },
+     {
+      "text": "On a corner: 5, 4, 4, 3, 1",
+      "by": "code",
+      "check": "on a corner they are 5, 4, 4, 3, 1",
+      "mutation": {
+       "file": "module/areageom.mjs",
+       "find": "dir.x && dir.y ? f > 0 && s > 0 :",
+       "replace": "dir.x && dir.y ? f >= 0 && s >= 0 :"
+      }
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "Tirza 3 up, 2 squares in front: \"Above\" on the list",
+      "by": "code",
+      "check": "Tirza 3 squares up, 2 in front: the list says \"Above\"",
+      "mutation": {
+       "file": "module/areageom.mjs",
+       "find": "row > Math.abs(dz) &&",
+       "replace": "row >= Math.abs(dz) - 1 &&"
+      }
+     },
+     {
+      "text": "And above in the side view",
+      "by": "code",
+      "check": "and the side view draws her above the Cone, 3 up",
+      "mutation": {
+       "file": "module/areaheight.mjs",
+       "find": "z: c.z - ground, size: c.size",
+       "replace": "z: 0, size: c.size"
+      }
+     },
+     {
+      "text": "Her token's elevation changed on the map redraws the open window",
+      "by": "script",
+      "how": "with the window open, update Tirza's TokenDocument elevation to 3 squares, wait 200 ms, read her row and her place in the side view's SVG"
+     }
+    ]
+   },
+   {
+    "n": 5,
+    "claims": [
+     {
+      "text": "\"1 Bane\" shows beside Over heads",
+      "by": "code",
+      "check": "Over heads: \"1 Bane\" shows beside its button",
+      "mutation": {
+       "file": "module/areapics.mjs",
+       "find": "u.over ? \"1 Bane\" : \"\"",
+       "replace": "u.over < 0 ? \"1 Bane\" : \"\""
+      }
+     },
+     {
+      "text": "She is \"Below\"",
+      "by": "code",
+      "check": "back on the ground she was hit, and over heads she is \"Below\"",
+      "mutation": {
+       "file": "module/areaheight.mjs",
+       "find": "over: u.over ?? 0 }) : null;",
+       "replace": "over: 0 }) : null;"
+      }
+     },
+     {
+      "text": "The Cone on the map is only a dashed outline",
+      "by": "code",
+      "check": "the Cone on the map: squares filled before, now none, only a dashed outline of its 19",
+      "mutation": {
+       "file": "module/areapics.mjs",
+       "find": "(R.reach.length !== R.ground.length ? outline(R.reach,",
+       "replace": "(R.reach.length === R.ground.length ? outline(R.reach,"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "n961-over-heads": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "The bar says \"1 Bane\"",
+      "by": "code",
+      "check": "Over heads: the bar says \"1 Bane\", which it didn't before",
+      "mutation": {
+       "file": "module/sitframe.mjs",
+       "find": "bane = !!a.over || air,",
+       "replace": "bane = air,"
+      }
+     },
+     {
+      "text": "The side view shows Sylwen Below and the Acolyte hit",
+      "by": "code",
+      "check": "the side view: Sylwen Below, the Acolyte hit",
+      "mutation": {
+       "file": "module/template.mjs",
+       "find": "inHeight(t, st)].push(t);   // v0.0.931: each at its own height",
+       "replace": "inHeight(t, { ...st, over: 0 })].push(t);   // v0.0.931: each at its own height"
+      }
+     },
+     {
+      "text": "The bar and the side view show it on the screen",
+      "by": "script",
+      "how": "use Blood Bloom from the HUD, press [data-act=place], dispatch pointermove at the corner on canvas.stage, click .lb-ov[data-over='1'], then read .lb-text and .twod12-areaside's text and boxes"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "\"In empty air\" is ticked at 3 squares up, after R chose Level",
+      "by": "code",
+      "check": "R goes back to Level (no Bane), and E raises it 3 squares: \"In empty air\" is ticked",
+      "mutation": {
+       "file": "module/sitframe.mjs",
+       "find": "export const nextOver = v => (v === 0 ? 1 : v > 0 ? -1 : 0);",
+       "replace": "export const nextOver = v => (v === 0 ? 1 : -1);"
+      }
+     },
+     {
+      "text": "The bar says \"1 Bane\"",
+      "by": "code",
+      "check": "and the bar says \"1 Bane\"",
+      "mutation": {
+       "file": "module/areaplace.mjs",
+       "find": "if (b.z0 <= ground) return false;\n  return !creatures.some(c => meet(b.x0, b.x1, c.x, c.x + c.size) &&",
+       "replace": "if (b.z0 <= ground) return false;\n  return !creatures.some(c => meet(b.x0, b.x1, c.x, c.x + c.size) ||"
+      }
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "The Bane goes and comes back",
+      "by": "code",
+      "check": "clicked off, the Bane goes; clicked on, it comes back",
+      "mutation": {
+       "file": "module/template.mjs",
+       "find": "stop(ev); said = !said; draw(); });",
+       "replace": "stop(ev); said = true; draw(); });"
+      }
+     },
+     {
+      "text": "The roll window lists \"In empty air\"",
+      "by": "code",
+      "check": "placed: the roll window comes back and lists \"In empty air\"",
+      "mutation": {
+       "file": "module/template.mjs",
+       "find": "resolve(result ? { ...result, over, air: air && !said,",
+       "replace": "resolve(result ? { ...result, over, air: air && said,"
+      }
+     },
+     {
+      "text": "The targets gain 1 Boon",
+      "by": "code",
+      "check": "and the targets gain 1 Boon",
+      "mutation": {
+       "file": "module/actions.mjs",
+       "find": "name: areaOutcome.bane, boons: 0, banes: 1,",
+       "replace": "name: areaOutcome.bane, boons: 1, banes: 0,"
+      }
+     },
+     {
+      "text": "The roll window comes back on the screen after Place",
+      "by": "script",
+      "how": "after the click on .lb-main, wait for the RollWindow instance (foundry.applications.instances) to be rendered again and read its element's text"
+     }
+    ]
+   }
+  ]
+ },
+ "n964-cone": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "The card reads \"Area: Cone 5\"",
+      "by": "code",
+      "check": "Shape Cone, Size 5: the card reads \"Area: Cone 5\"",
+      "mutation": {
+       "file": "module/actionsheet.mjs",
+       "find": "if (vs.length === 1) { v.areaSize = 0; return { \"system.areaCfg.size\": n }; }",
+       "replace": "if (vs.length === 1) { v.areaSize = 0; return {}; }"
+      }
+     },
+     {
+      "text": "It has no Distance",
+      "by": "code",
+      "check": "with no Distance, which it had before",
+      "mutation": {
+       "file": "module/data.mjs",
+       "find": "c.size > 0 && c.shape !== \"cone\" && (",
+       "replace": "c.size > 0 && ("
+      }
+     },
+     {
+      "text": "The sheet's own Details tab does it on the screen",
+      "by": "script",
+      "how": "open Blood Bloom's sheet, click its Details tab, click [data-f='system.areaCfg.shape'][data-v=cone] and the Size + three times, wait for the render and read the open card's text"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "The Cone turns with the mouse",
+      "by": "code",
+      "check": "the Cone turns with the mouse: every way, all its squares are on that side of her",
+      "mutation": {
+       "file": "module/template.mjs",
+       "find": "{ x: c.j + (pos.x - tl.x) / s, y: c.i + (pos.y - tl.y) / s });\n  if (!from) return { cells: []",
+       "replace": "{ x: c.j + 9, y: c.i + (pos.y - tl.y) / s });\n  if (!from) return { cells: []"
+      }
+     },
+     {
+      "text": "It always starts at one square next to her",
+      "by": "code",
+      "check": "it always starts at the square next to her, never at her own",
+      "mutation": {
+       "file": "module/areageom.mjs",
+       "find": "return quarter && row > Math.abs(dz)",
+       "replace": "return (quarter || !steps) && row >= Math.abs(dz)"
+      }
+     },
+     {
+      "text": "Straight, its rows are 1, 3, 5, 7 and 3 squares",
+      "by": "code",
+      "check": "straight, its rows are 1, 3, 5, 7 and 3 squares",
+      "mutation": {
+       "file": "module/areageom.mjs",
+       "find": "dir.x ? f > ay : dir.y ? s > ax : false",
+       "replace": "dir.x ? f >= ay : dir.y ? s >= ax : false"
+      }
+     },
+     {
+      "text": "It follows the real mouse on the map",
+      "by": "script",
+      "how": "use Blood Bloom, press [data-act=place], dispatch pointermove events on canvas.app.view around Kaela's token and read the placement graphics' bounds against her center"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "Both have a ring in the map's gold while you aim (what the system asks to draw)",
+      "by": "code",
+      "check": "aimed at the two: one ring around each, in the map's gold",
+      "mutation": {
+       "file": "module/template.mjs",
+       "find": "rg.lineStyle(3, MK.GOLD, 0.95)",
+       "replace": "rg.lineStyle(3, MK.RED, 0.95)"
+      }
+     },
+     {
+      "text": "The roll window lists both under \"Their Saves\"",
+      "by": "code",
+      "check": "placed, the roll window lists both under \"Their Saves\"",
+      "mutation": {
+       "file": "module/template.mjs",
+       "find": "const flat = shape === \"line\" ? tokens.filter(t => t.id !== origin?.id) : tokens;",
+       "replace": "const flat = shape === \"line\" ? tokens.filter(t => t.id !== origin?.id) : tokens.slice(1);"
+      }
+     },
+     {
+      "text": "The two rings are drawn on the two tokens on the map, and the roll window comes back after Place",
+      "by": "script",
+      "how": "use Blood Bloom with the Cone, press [data-act=place], move the pointer so that the Cone covers both, then read the placement layer's children on the canvas: two circles whose getBounds() are centered on the two tokens (a tolerance of a few pixels), line color 0xd2a75a; press .lb-main and wait until the RollWindow is rendered again with both names under Their Saves"
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "\"2 Burst\" and its Distance again",
+      "by": "code",
+      "check": "back to Burst and Size 2: \"2 Burst\", with its Distance",
+      "mutation": {
+       "file": "module/actionsheet.mjs",
+       "find": "if (f.startsWith(\"system.\")) { const cur = getP(item, f); return upd({ [f]: fn(cur) }); }",
+       "replace": "if (f.startsWith(\"system.\")) { const cur = getP(item, f); return upd({ [f]: fn(cur), ...(f === \"system.areaCfg.shape\" ? { \"system.areaCfg.within\": 0 } : {}) }); }"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "n969-wolf-back": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "The movement uses exactly 7",
+      "by": "code",
+      "check": "7 squares through both, with 3 diagonals: the movement uses exactly 7 of the Wolf's Speed 7",
+      "mutation": {
+       "file": "module/movepay.mjs",
+       "find": "if (hard) return step + u;",
+       "replace": "if (hard) return step * 2;"
+      }
+     },
+     {
+      "text": "Foundry's ruler reads 7 for it on the live map",
+      "by": "script",
+      "how": "put two Difficult Terrain regions on the scene, measure the four squares with the token's measureMovementPath (its cost), then move the Wolf with TokenDocument#move, method \"dragging\", along them and read the combatant's flags twod12.moveLeft and ap"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "Move back takes the Wolf home, its movement given back",
+      "by": "code",
+      "check": "Move back: the Wolf is where it started, its AP and squares as before",
+      "mutation": {
+       "file": "module/moment.mjs",
+       "find": "(Number(b.flags.ap) || 0) ? { ...b.flags } :",
+       "replace": "(Number(b.flags.ap) || 0) ? {} :"
+      }
+     },
+     {
+      "text": "The same way again uses the same 7, with no second Advance (moved back to its start)",
+      "by": "code",
+      "check": "the same way again uses the same 7, with no second Advance",
+      "mutation": {
+       "file": "module/moment.mjs",
+       "find": "flags.diagPar = keptDiagonals(b, whole ? 0 : steps, st.base?.path);",
+       "replace": "flags.diagPar = Number(c.getFlag(F, \"diagPar\")) || 0;"
+      }
+     },
+     {
+      "text": "In the card's HTML, Move back is only inside the report, which starts closed",
+      "by": "code",
+      "check": "on the card's HTML, Move back is inside the report, not on its closed line",
+      "mutation": {
+       "file": "module/rxreport.mjs",
+       "find": "${lead}<span class=\"rxr-n\">",
+       "replace": "${lead}${back ? back(\"\") : \"\"}<span class=\"rxr-n\">"
+      }
+     },
+     {
+      "text": "In the chat, the button isn't visible until the report is opened, and its owner has it",
+      "by": "script",
+      "how": "find the report's <details> in the chat log, check that .rxr-back has no box (getClientRects().length 0) while it is closed and one after summary.click(); then click it"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "The area's tooltip shows for a square that holds a token",
+      "by": "code",
+      "check": "an area placed over the Wolf's token: pointing there shows the area's tooltip",
+      "mutation": {
+       "file": "module/zonetip.mjs",
+       "find": "`${c.i},${c.j}` === k || c === k)",
+       "replace": "`${c.i},${c.j}` === k)"
+      }
+     },
+     {
+      "text": "It shows with the real mouse over the token (whose own hover takes the pointer)",
+      "by": "script",
+      "how": "place Burning Ground over a token, dispatch pointermove on canvas.app.view at the token's center (screen coordinates), and read .twod12-zonetip's display and text"
+     }
+    ]
+   }
+  ]
+ },
+ "n989-pew-drag": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "The square is a pew of the Burnt Chapel",
+      "by": "code",
+      "check": "in the Burnt Chapel that square is a pew's corner, and the floor around it is plain",
+      "mutation": {
+       "file": "packs/_source/scenes/playtest-the-burnt-chapel.scene.json",
+       "find": "\"modifyMovementCost\"",
+       "replace": "\"pauseGame\""
+      }
+     },
+     {
+      "text": "The system's price for that diagonal is 2 (1 more for the pew), summed as Foundry's ruler would",
+      "by": "code",
+      "check": "the ruler's price of that one diagonal is 2 (1 more for the pew)",
+      "mutation": {
+       "file": "module/movepay.mjs",
+       "find": "if (hard) return step + u;",
+       "replace": "if (hard) return step + u * 2;"
+      }
+     },
+     {
+      "text": "1 AP is spent and 3 squares are left (by the kit's own drag, with the half-way points it adds at the pew's edge)",
+      "by": "code",
+      "check": "the drag, with the half-way points the kit adds, spends 1 AP and leaves 3 squares",
+      "mutation": {
+       "file": "module/movepay.mjs",
+       "find": "&& !w.intermediate && !(snapped && between(w, o)));",
+       "replace": ");"
+      }
+     },
+     {
+      "text": "Foundry's ruler label says 2 while Tobin is dragged",
+      "by": "script",
+      "how": "in the Burnt Chapel, measure Tobin's diagonal with the token's own measureMovementPath (its cost), or start a drag by pointer events and read the token ruler's label; then move Tobin with TokenDocument#move, method \"dragging\", and read the combatant's flags twod12.ap and moveLeft"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "The orc moves with no message in a real drag, with the points Foundry 14 itself adds (this is the test's real answer: the code half gives the points by hand)",
+      "by": "script",
+      "how": "wrap ui.notifications.warn and hook preMoveToken to keep the movement's passed.waypoints; move the orc with its TokenDocument's move() along that diagonal, method \"dragging\"; wait for its animation; check its square, that no warning came, and report whether passed.waypoints held a point marked intermediate"
+     },
+     {
+      "text": "The orc moves (by the kit's own drag, with the half-way points it adds at the pew's edge)",
+      "by": "code",
+      "check": "the orc's diagonal off the pew, past Kaela, goes through with the half-way points the kit adds",
+      "mutation": {
+       "file": "module/movepay.mjs",
+       "find": "&& !w.intermediate && !(snapped && between(w, o)));",
+       "replace": ");"
+      }
+     },
+     {
+      "text": "No message about Kaela's space (by the kit's own drag, with the half-way points it adds at the pew's edge)",
+      "by": "code",
+      "check": "with no message about Kaela's space",
+      "mutation": {
+       "file": "module/movepay.mjs",
+       "find": "&& !w.intermediate && !(snapped && between(w, o)));",
+       "replace": ");"
+      }
+     },
+     {
+      "text": "A half-way point is told by Foundry's own mark (intermediate) alone, where the token doesn't stand on the squares",
+      "by": "code",
+      "check": "(the same from half off the squares: only Foundry's own mark tells the half-way points)",
+      "mutation": {
+       "file": "module/movepay.mjs",
+       "find": "&& !w.intermediate && !(snapped",
+       "replace": "&& !(snapped"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "n931-area-air": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "As written (1 square up, nothing said of what stands there) the fire covers its 4 squares",
+      "by": "stale",
+      "now": "Older than the code (the test is v0.0.931's, the rule v0.0.961's). With nothing solid and no creature by its Point of Origin, a Burst in empty air costs 1 Bane, and Burning Ground has no roll to take it: the bar is red, a notice gives the reason and the click places nothing. It is placed when \"In empty air\" is turned off (a tree is there) or a creature touches the corner.",
+      "evidence": "foundry/twod12/module/template.mjs:515 (noAir), v0.0.961 (archive/backlogs/changelog-to-v0.0.999.md:43)"
+     },
+     {
+      "text": "In empty air it is refused, with its reason",
+      "by": "code",
+      "check": "in empty air it is refused, with its reason (v0.0.961)",
+      "mutation": {
+       "file": "module/template.mjs",
+       "find": "const noAir = () => bane === false && !said && airNow();",
+       "replace": "const noAir = () => bane === true && !said && airNow();"
+      }
+     },
+     {
+      "text": "Placed 1 square up (\"In empty air\" off), the fire covers its 4 squares",
+      "by": "code",
+      "check": "1 square up, by something solid: the fire stays on the map over its 4 squares",
+      "mutation": {
+       "file": "module/areageom.mjs",
+       "find": "k + 0.5 - st.cz) <= st.radius + 0.01;",
+       "replace": "k - st.cz) <= st.radius - 0.2;"
+      }
+     },
+     {
+      "text": "The fire is drawn on those 4 squares",
+      "by": "script",
+      "how": "place it with the bar's + E and a click, then compare the new Region's polygon bounds with the 4 squares around the corner"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "2 squares up (\"In empty air\" off), a notice says that nothing stays on the map",
+      "by": "code",
+      "check": "2 squares up: a notice says that nothing stays on the map, and no fire is there",
+      "mutation": {
+       "file": "module/template.mjs",
+       "find": "if (stays && !placed.cells.length) ui",
+       "replace": "if (stays && placed.cells.length) ui"
+      }
+     },
+     {
+      "text": "The notice is seen",
+      "by": "script",
+      "how": "wrap ui.notifications.warn before the click and read what it was given; then look for the same words in #notifications"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "Heat Haze's bar opens the side view, with the goblin Below",
+      "by": "code",
+      "check": "Heat Haze from 3 squares up: its bar opens the side view, with the goblin Below",
+      "mutation": {
+       "file": "module/template.mjs",
+       "find": "...missed].map(({ t, status })",
+       "replace": "].map(({ t, status })"
+      }
+     },
+     {
+      "text": "The goblin is not a target",
+      "by": "code",
+      "check": "and the goblin isn't a target: the bar names nobody, and nobody is targeted",
+      "mutation": {
+       "file": "module/template.mjs",
+       "find": "flat.filter(t => (st ? inHeight(t, st) === \"hit\" :",
+       "replace": "flat.filter(t => (st ? inHeight(t, st) !== \"out\" :"
+      }
+     },
+     {
+      "text": "The side view is on the screen beside the bar",
+      "by": "script",
+      "how": "use Heat Haze's 1 AP Version, read .twod12-areaside's getBoundingClientRect and text"
+     }
+    ]
+   }
+  ]
+ },
+ "w949-paladin-looks": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "Its Setup says Advance 4 (his Speed), with the ally 7 squares away",
+      "by": "code",
+      "check": "7 squares away, his Speed 4: the Setup says Advance 4",
+      "mutation": {
+       "file": "module/move.mjs",
+       "find": "return Number.isFinite(speed) ? Math.min(raw, Math.max(0, speed)) : raw;",
+       "replace": "return Number.isFinite(speed) ? Math.max(raw, Math.max(0, speed)) : raw;"
+      }
+     },
+     {
+      "text": "The straight-line bar opens, with an Advance 4 button",
+      "by": "code",
+      "check": "the straight-line bar opens, with its Advance 4 button",
+      "mutation": {
+       "file": "module/setup.mjs",
+       "find": "if (cfg.line === \"target\" && !deps.dialog",
+       "replace": "if (cfg.line === \"token\" && !deps.dialog"
+      }
+     },
+     {
+      "text": "He stops after 4 squares",
+      "by": "code",
+      "check": "pressed, he goes straight toward her and stops after 4 squares",
+      "mutation": {
+       "file": "module/chargepick.mjs",
+       "find": "const points = go.cells.slice(1).map(cl => tl0(cl));",
+       "replace": "const points = go.cells.slice(2).map(cl => tl0(cl)).slice(0, -1);"
+      }
+     },
+     {
+      "text": "The bar is on the screen in the HUD's Situational tab, and the token slides 4 squares",
+      "by": "script",
+      "how": "use Lay On Hands from the HUD on an ally 7 squares away, press Use, wait for .twod12-chargebar, compare its box with the HUD's, click .lb-w-go, wait for movementAnimationPromise and read the token's square"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "The \"=\" stands right before Undo, its report closed at first",
+      "by": "code",
+      "check": "applied, the card has a \"=\" right before Undo, and a report that starts closed",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "btns: view.author ? `${eq}<button type=\"button\" class=\"cc-btn small cc-rbtn\" data-twod12=\"ccUndo\"",
+       "replace": "btns: view.author ? `<button type=\"button\" class=\"cc-btn small cc-rbtn\" data-twod12=\"ccUndo\""
+      }
+     },
+     {
+      "text": "The report has a Guard line of its own",
+      "by": "code",
+      "check": "the report has a Guard line of its own, between the damage and what he takes",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "if (n) { pools[p].lines.push({ label: m.label, v: sg(-n) }); pools[p].v -= n; g -= n; } }",
+       "replace": "if (n) { pools[p].v -= n; g -= n; } }"
+      }
+     },
+     {
+      "text": "A click on \"=\" opens the report",
+      "by": "script",
+      "how": "in the chat log click the card's [data-cc-more], then read the .cc-adjrow's class open and its Guard line's box"
+     },
+     {
+      "text": "The Guard line is easy to find",
+      "by": "look",
+      "question": "Is the Guard line easy to find in the damage's report (the = beside Undo)?",
+      "why": "only an eye says whether a line stands out among the others"
+     }
+    ]
+   }
+  ]
+ },
+ "n877-battering-charge": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "The picker accepts a Charge of 2 squares (2 squares between them)",
+      "by": "code",
+      "check": "an enemy with 2 squares between them: the picker accepts it, from 2 squares",
+      "mutation": {
+       "file": "packs/_source/pcs/thaugrim-level-1.pc.json",
+       "find": "\"minSquares\": 2",
+       "replace": "\"minSquares\": 3"
+      }
+     },
+     {
+      "text": "His Charge moves no farther than his Speed (no +2)",
+      "by": "code",
+      "check": "his Speed is 4: 4 squares are accepted, 5 are too far (no +2)",
+      "mutation": {
+       "file": "module/move.mjs",
+       "find": "allowDt: cl.allowDt, max: n,",
+       "replace": "allowDt: cl.allowDt, max: n + 2,"
+      }
+     },
+     {
+      "text": "The picker's line is drawn on the map to the orc",
+      "by": "script",
+      "how": "use Charge, wait for .twod12-chargebar, read .lb-w-go's text and disabled, and the picker's graphics bounds against the two tokens' centers"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "The picker accepts the line through the ally",
+      "by": "code",
+      "check": "an ally on the line: the picker accepts it",
+      "mutation": {
+       "file": "packs/_source/pcs/thaugrim-level-1.pc.json",
+       "find": "\"throughDifficult\": true",
+       "replace": "\"throughDifficult\": false"
+      }
+     },
+     {
+      "text": "The ally's space costs 1 extra square",
+      "by": "code",
+      "check": "her space costs 1 more: 3 squares through her fit his Speed 4, 4 don't",
+      "mutation": {
+       "file": "module/movearea.mjs",
+       "find": "sqs.push(sqs[n - 1] + base + (dtAt(cur, prev) ? 1 : 0));",
+       "replace": "sqs.push(sqs[n - 1] + base);"
+      }
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "The Charge made, its Basic Attack waits (the Charge's own button)",
+      "by": "code",
+      "check": "the Charge is made: he stands beside the orc and its Basic Attack waits on the HUD",
+      "mutation": {
+       "file": "module/move.mjs",
+       "find": "if (creaturesInReach(at, reach).length) { if (messageId",
+       "replace": "if (creaturesInReach(at, reach).length > 1) { if (messageId"
+      }
+     },
+     {
+      "text": "The card shows \"On Tier 2 or 3, the target is Pushed 1\", with its button",
+      "by": "code",
+      "check": "its card says \"On Tier 2 or 3, the target is Pushed 1\", with its button",
+      "mutation": {
+       "file": "packs/_source/pcs/thaugrim-level-1.pc.json",
+       "find": "{Pushed 1}.\",",
+       "replace": "{Pushed 2}.\","
+      }
+     },
+     {
+      "text": "And \"On Tier 3, the target is Prone\", with its button (the orc is Bloodied)",
+      "by": "code",
+      "check": "and \"On Tier 3, the target is Prone\", with its button",
+      "mutation": {
+       "file": "packs/_source/pcs/thaugrim-level-1.pc.json",
+       "find": "\"cardLine\": \"bloodied\"",
+       "replace": "\"cardLine\": \"strained\""
+      }
+     },
+     {
+      "text": "Both buttons are on the drawn chat card",
+      "by": "script",
+      "how": "find the attack's message in the chat log and read the two [data-twod12-inline] chips' text and boxes"
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "From the HUD, the Basic Attack's card shows neither line",
+      "by": "code",
+      "check": "used from the HUD, its card shows neither line",
+      "mutation": {
+       "file": "packs/_source/pcs/thaugrim-level-1.pc.json",
+       "find": "\"action:via:charge\"",
+       "replace": "\"action:name:basic-attack\""
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "n864-squares": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "The orc's square becomes Difficult Terrain (2 rounds)",
+      "by": "code",
+      "check": "Stonebind Grit's button: the orc's square is Difficult Terrain, 2 rounds",
+      "mutation": {
+       "file": "module/template.mjs",
+       "find": "difficult: (cfg.difficult ?? []).length > 0,",
+       "replace": "difficult: false,"
+      }
+     },
+     {
+      "text": "No window asks first in any step",
+      "by": "code",
+      "check": "no button opened a window or an area to place, and none gave a warning",
+      "mutation": {
+       "file": "module/template.mjs",
+       "find": "const fixed = cfg.at === \"target\" || n === 0;",
+       "replace": "const fixed = n > 0;"
+      }
+     },
+     {
+      "text": "The targets stay",
+      "by": "code",
+      "check": "the targets stay after each button",
+      "mutation": {
+       "file": "module/template.mjs",
+       "find": "const keepTargets = cfg.at === \"target\" || (onCreature && n === 0);",
+       "replace": "const keepTargets = false;"
+      }
+     },
+     {
+      "text": "The square is drawn on the orc on the live map",
+      "by": "script",
+      "how": "press the chip in the chat card with a real click; read canvas.regions.placeables for the new Region, its bounds against the orc's token, and that no .application window opened"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "Living Stone, used when the orc's Strike would damage him: Ragde's own square becomes Difficult Terrain",
+      "by": "code",
+      "check": "Living Stone's button, used against the orc's Strike: Ragde's own square is Difficult Terrain",
+      "mutation": {
+       "file": "packs/_source/pcs/ragde-level-1.pc.json",
+       "find": "at:self|one:yes|difficult:yes|expire:eoe",
+       "replace": "at:self|one:yes|expire:eoe"
+      }
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "The orc's square becomes [HT: Turn] 2 Fi for 1 round",
+      "by": "code",
+      "check": "the Critical row's button: the orc's square is [HT: Turn] 2 Fi for 1 round",
+      "mutation": {
+       "file": "module/template.mjs",
+       "find": "damage: htDamageOf(cfg.htDamage)",
+       "replace": "damage: []"
+      }
+     },
+     {
+      "text": "The square is the nearest to Ragde",
+      "by": "code",
+      "check": "of a creature with four squares, one burns: the nearest to Ragde",
+      "mutation": {
+       "file": "module/template.mjs",
+       "find": "(d(c) < d(b) ? c : b)",
+       "replace": "b"
+      }
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "All three are removed",
+      "by": "code",
+      "check": "the combat ended: all of them are gone from the map",
+      "mutation": {
+       "file": "module/areafx.mjs",
+       "find": "|| !!r.getFlag?.(F, \"duration\")).map",
+       "replace": "|| false).map"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "merge-ot-zone": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "Heat Shimmer places a 2 Burst Zone",
+      "by": "code",
+      "check": "Heat Shimmer placed: a 2 Burst Zone (12 squares around the point)",
+      "mutation": {
+       "file": "packs/_source/pcs/ragde-level-1.pc.json",
+       "find": "\"size\": 2,\n          \"shape\": \"burst\"",
+       "replace": "\"size\": 3,\n          \"shape\": \"burst\""
+      }
+     },
+     {
+      "text": "It is there for 1 round",
+      "by": "code",
+      "check": "it is there for 1 round",
+      "mutation": {
+       "file": "packs/_source/pcs/ragde-level-1.pc.json",
+       "find": "\"size\": 2,\n          \"shape\": \"burst\",\n          \"within\": 6,\n          \"targets\": \"all\",\n          \"center\": false,\n          \"keep\": true,\n          \"rounds\": 1",
+       "replace": "\"size\": 2,\n          \"shape\": \"burst\",\n          \"within\": 6,\n          \"targets\": \"all\",\n          \"center\": false,\n          \"keep\": true,\n          \"rounds\": 2"
+      }
+     },
+     {
+      "text": "Its card, hovered, says \"Everyone: [OT: Obscured]\"",
+      "by": "code",
+      "check": "hovered, its card says Everyone, [OT: Obscured], 1 round",
+      "mutation": {
+       "file": "packs/_source/effects/heat-shimmer.effect.json",
+       "find": "\"affects\": \"everyone\"",
+       "replace": "\"affects\": \"enemies\""
+      }
+     },
+     {
+      "text": "The Zone is on the map, and its card shows under the real mouse",
+      "by": "script",
+      "how": "place it with pointer events on canvas.app.view, dispatch a pointermove over one of its squares and read .twod12-zonetip's display, box and text"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "Ragde perceives the goblin as Obscured, and the reason names Heat Shimmer [OT]",
+      "by": "code",
+      "check": "he saw the goblin as Clear before, and perceives it as Obscured through the area; the reason names Heat Shimmer [OT]",
+      "mutation": {
+       "file": "packs/_source/effects/heat-shimmer.effect.json",
+       "find": "\"through\"\n",
+       "replace": "\"over\"\n"
+      }
+     },
+     {
+      "text": "Targeted, the roll window says so",
+      "by": "code",
+      "check": "the goblin targeted: the roll window says it is Obscured (it didn't before)",
+      "mutation": {
+       "file": "module/senses.mjs",
+       "find": "if (ot?.level === \"obscured\") return [\"obscured\", `${how} (${ot.name} [OT])`];",
+       "replace": ""
+      }
+     },
+     {
+      "text": "The same on the live map, with the scene's own bright light",
+      "by": "script",
+      "how": "on a scene with global light, target the goblin with Ragde's token selected, open Elemental Blast and read the window's Target rows"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "A line that only touches the area's corner is still Clear",
+      "by": "code",
+      "check": "a line that only touches the area's corners: still Clear; one square over, through the area: Obscured",
+      "mutation": {
+       "file": "module/areafx.mjs",
+       "find": "const eps = Math.max(1, gs * 0.02);",
+       "replace": "const eps = 0;"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "heat-shimmer-damage": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "The goblin has Shimmering Heat while inside",
+      "by": "code",
+      "check": "Heat Shimmer placed over the goblin: it has Shimmering Heat",
+      "mutation": {
+       "file": "packs/_source/effects/heat-shimmer.effect.json",
+       "find": "\"row\": \"givesEffect\",\n          \"affects\": \"everyone\"",
+       "replace": "\"row\": \"givesEffect\",\n          \"affects\": \"allies\""
+      }
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "After the attack's card, a damage card",
+      "by": "code",
+      "check": "its Basic Attack: after the attack's card, a damage card",
+      "mutation": {
+       "file": "packs/_source/effects/shimmering-heat.effect.json",
+       "find": "\"not\": \"action:moved-user\"",
+       "replace": "\"not\": \"action:trait:strike\""
+      }
+     },
+     {
+      "text": "It is [V] 2 Fi, it targets the goblin, and it is from Ragde",
+      "by": "code",
+      "check": "the damage card is [V] 2 Fi, it targets the goblin, and it is from Ragde",
+      "mutation": {
+       "file": "module/automation.mjs",
+       "find": ": [], rolls, originUuid: e.origin ?? \"\", noNl: true, traits: flagOf(e, \"cause\")?.traits ?? [] });\n      n++;",
+       "replace": ": [], rolls, originUuid: actor.uuid, noNl: true, traits: flagOf(e, \"cause\")?.traits ?? [] });\n      n++;"
+      }
+     },
+     {
+      "text": "Both cards show in the chat, in that order",
+      "by": "script",
+      "how": "the goblin's Basic Attack from the HUD with real clicks; read the last two messages of #chat .chat-log"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "Advancing out: no damage card",
+      "by": "code",
+      "check": "it Advances out of the area: no damage card",
+      "mutation": {
+       "file": "module/actions.mjs",
+       "find": "moved: movesUser(useTraits, version, basicKey), on:",
+       "replace": "moved: !!version.move, on:"
+      }
+     },
+     {
+      "text": "The Effect goes when it leaves",
+      "by": "code",
+      "check": "outside, Shimmering Heat is gone (it was there until it left)",
+      "mutation": {
+       "file": "module/zone.mjs",
+       "find": "const stale = have.filter(e => !still.has(e.getFlag(F, \"zoneFrom\")))",
+       "replace": "const stale = have.filter(e => still.size && !still.has(e.getFlag(F, \"zoneFrom\")))"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "n869-heat-haze-cover": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "No Area button in the dialog once the 0 AP Version is chosen",
+      "by": "code",
+      "check": "the dialog: an Area button for 1 AP, none once 0 AP is chosen",
+      "mutation": {
+       "file": "module/rolldlg.mjs",
+       "find": ".includes(Number(v?.ap)) ? inp.area : null",
+       "replace": ".includes(v?.ap ? Number(v.ap) : null) ? inp.area : null"
+      }
+     },
+     {
+      "text": "Used from the roll dialog: no Area to place, and Heat Haze (Smoke) is on Ragde",
+      "by": "code",
+      "check": "0 AP from the roll dialog: no Area to place, and Heat Haze (Smoke) is on Ragde",
+      "bug": true
+     },
+     {
+      "text": "Used from the Token HUD: the same",
+      "by": "code",
+      "check": "0 AP from the Token HUD: the same",
+      "bug": true
+     },
+     {
+      "text": "The same with real clicks, and Foundry doesn't freeze",
+      "by": "script",
+      "how": "only after the bug is fixed (today the browser stops answering): click the HUD's 0 with a time limit on the page call, then read Ragde's effects, .twod12-areabar and canvas.scene.regions"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "The Orc's roll dialog shows Medium cover, 2 Banes, counted as Field, not Low",
+      "by": "code",
+      "check": "with the smoke, the orc's dialog has Medium cover, 2 Banes, and counts them as Field",
+      "mutation": {
+       "file": "packs/_source/effects/heat-haze-smoke.effect.json",
+       "find": "\"coverLevel\": \"medium\"",
+       "replace": "\"coverLevel\": \"low\""
+      }
+     },
+     {
+      "text": "The cover comes from Ragde (with him off the line there is none; the dialog's words don't name him: bugs-C.md, for Lucas)",
+      "by": "code",
+      "check": "that cover is Ragde's: with him 2 squares aside, his smoke still on, there is none",
+      "mutation": {
+       "file": "module/cover.mjs",
+       "find": "crowd.filter(t => segmentHitsRect(origin, tc, inset(rectOf(t), WAY_INSET)))",
+       "replace": "crowd.filter(t => rectOf(t))"
+      }
+     },
+     {
+      "text": "The line shows in the drawn dialog, with Ragde between them on the live map",
+      "by": "script",
+      "how": "select the orc, target the ally, open Barbed Javelin and read the [data-id='syn:cover'] line of the .application window"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "The Effect removed: Low again",
+      "by": "code",
+      "check": "the Effect removed: Low again, 1 Bane",
+      "mutation": {
+       "file": "module/cover.mjs",
+       "find": "Math.max(1, ...blockers.map(t => of(t?.actor)))",
+       "replace": "Math.max(2, ...blockers.map(t => of(t?.actor)))"
+      }
+     },
+     {
+      "text": "Or the Fire Gate switched off: Low again",
+      "by": "code",
+      "check": "the Effect on him but his Fire Gate off: Low",
+      "mutation": {
+       "file": "packs/_source/effects/heat-haze-smoke.effect.json",
+       "find": "\"self:effect:fire-gate\"",
+       "replace": ""
+      }
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "The 1 AP Version still places its 2 Emanation",
+      "by": "code",
+      "check": "1 AP: it shows its 2 Emanation around him, and places it",
+      "mutation": {
+       "file": "packs/_source/pcs/ragde-level-1.pc.json",
+       "find": "\"size\": 2,\n          \"shape\": \"emanation\"",
+       "replace": "\"size\": 1,\n          \"shape\": \"emanation\""
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "batch-b-motion-perf": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "The Reaction chime plays as the Reaction triggers (a bell struck twice)",
+      "by": "code",
+      "check": "the Reaction is offered and the chime plays: the bronze bell, struck twice (G4, then C5)",
+      "mutation": {
+       "file": "module/hud.mjs",
+       "find": "if (fresh.length && setting(\"rxChime\", true)) chime();",
+       "replace": "if (fresh.length > 1 && setting(\"rxChime\", true)) chime();"
+      }
+     },
+     {
+      "text": "It sounds like a bronze bell",
+      "by": "look",
+      "question": "Does the Reaction chime sound like a small bronze bell?",
+      "why": "only an ear can tell; the notes asked of the browser are checked by code"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "The Reaction's arrow and pins are not drawn again on a pan (so they can't flicker)",
+      "by": "code",
+      "check": "a pan leaves the Reaction's marks as they are drawn (they are not drawn again)",
+      "mutation": {
+       "file": "module/rxoverlay.mjs",
+       "find": "if (lastZoom !== null && Math.abs(z - lastZoom) < 1e-3) return;",
+       "replace": ""
+      }
+     },
+     {
+      "text": "The pan and the hover stay smooth, with the discs, the light levels and the arrow on",
+      "by": "script",
+      "how": "with the setup on, animate canvas.pan over the scene for 5 s and move the pointer over the tokens, collecting requestAnimationFrame gaps with and without the overlays; report the median and the worst, and that the layer twod12-rxoverlay keeps the same children"
+     },
+     {
+      "text": "Nothing flickers or stutters",
+      "by": "look",
+      "question": "Do the Reaction arrow and the light levels stay steady while the map moves?",
+      "why": "a frame-time number can miss a flicker; frames taken during the pan show it"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "The Reaction pin rescales on a zoom, and the old one goes",
+      "by": "code",
+      "check": "a zoom draws them again at the size that keeps the pin the same on the screen, and the old ones are gone",
+      "mutation": {
+       "file": "module/mapmark.mjs",
+       "find": "Math.min(1.5, 1 / z)",
+       "replace": "Math.min(1.5, z)"
+      }
+     },
+     {
+      "text": "It rescales cleanly",
+      "by": "script",
+      "how": "pan to zoom 0.6, 1 and 2, find the Reaction's words among the drawings of the layer twod12-rxoverlay, and compare their boxes on the screen: about the same size at each zoom, whole, over Aveline's token"
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "With \"Hit and collision sounds\" off, no chime",
+      "by": "code",
+      "check": "\"Hit and collision sounds\" off: the Reaction is offered with no chime (on again, it plays)",
+      "mutation": {
+       "file": "module/rollaudio.mjs",
+       "find": "if (!sfxEnabled()) return null;",
+       "replace": ""
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fx5-zone-light": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "Double-clicked, the area opens its Effect",
+      "by": "code",
+      "check": "a double-click on the Zone (its Region's window) opens its Effect, Burning Ground",
+      "mutation": {
+       "file": "module/areafx.mjs",
+       "find": "Hooks.on(\"renderRegionConfig\"",
+       "replace": "Hooks.on(\"renderRegionSheet\""
+      }
+     },
+     {
+      "text": "The area takes the new Difficult Terrain row at once",
+      "by": "code",
+      "check": "a Difficult Terrain row added: the area on the map has it at once, and the ruler asks the orc 1 more for each of its squares",
+      "mutation": {
+       "file": "module/areafx.mjs",
+       "find": "if (z.effectUuid !== item.uuid) await region.setFlag",
+       "replace": "if (!z.effectUuid) await region.setFlag"
+      }
+     },
+     {
+      "text": "Its squares, origin and rounds stay",
+      "by": "code",
+      "check": "its squares, its origin and its rounds stay",
+      "mutation": {
+       "file": "module/areafx.mjs",
+       "find": "cells: old?.cells ?? []",
+       "replace": "cells: now?.cells ?? []"
+      }
+     },
+     {
+      "text": "The same with real clicks: the double-click on the map, the editor's window, + Add a row",
+      "by": "script",
+      "how": "with the Regions layer active, dispatch two pointerdown/up on the Region at its center, wait for the Effect's sheet (not RegionConfig), click [data-fr=addmenu][data-ws='@rows:zone.inside'] and [data-v=difficultTerrain], then read the Region's flags twod12.zone"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "The token's light grows to 3 squares of Bright light",
+      "by": "code",
+      "check": "Smite's light on the creature it hit, edited to Bright 3: its token's light is 3 squares of Bright light at once",
+      "mutation": {
+       "file": "module/fxsync.mjs",
+       "find": "const rules = itemRules(system, \"effect\");",
+       "replace": "const rules = itemRules(fx.flags?.[F]?.source ?? system, \"effect\");"
+      }
+     },
+     {
+      "text": "\"her dock, Bright 1 → 3\"",
+      "by": "stale",
+      "now": "Wrong from the start (the test is v0.0.750's; Afterglow is v0.0.613's). Smite's light is Afterglow (the 3 AP Version): Bright 2, on the creature hit, for 1 round: open it from that creature's dock, Bright 2 → 3",
+      "evidence": "foundry/twod12/tools/content.mjs:213, v0.0.613"
+     },
+     {
+      "text": "The Effect opens from the dock, and the light on the screen grows",
+      "by": "script",
+      "how": "select the creature hit, right-click or click Afterglow in the HUD's dock, press the + of Bright in the window, then read token.document.light.bright and the light source's radius (canvas.effects.lightSources) before and after"
+     }
+    ]
+   }
+  ]
+ }
+}

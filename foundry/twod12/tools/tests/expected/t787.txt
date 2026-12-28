@@ -1,0 +1,30 @@
+--- F2-001 Almain Rivet
+Rolls against them: gain no Boon from flanking.
+ok   it gives no Bane: it takes the Boon of the flank away
+ok   flanked, for every other rule
+ok   no Boon, and the line says why
+ok   without the armor the Boon is there
+--- F2-007 Take Aim
+ok   no Effect: 0, 1, 2 (and out of range)
+ok   far: only the far range's goes
+ok   one: one goes at any range, as before
+ok   all: none
+ok   Take Aim uses it, and its line says so
+--- F2-006 Light Step
+They ignore Difficult Terrain with their Advance, and their Advance doesn't trigger enemies' Reactions.
+ok   an Advance triggers no Reactions; a Crawl, a Charge do
+ok   a rule that names no Action covers every movement, as before
+ok   what is an Advance
+ok   a drag (an Advance) ignores Difficult Terrain
+ok   so does an Advance inside another Action
+ok   an Evade doesn't
+ok   a Charge doesn't
+ok   Reactions to its movement: none to an Advance (dragged, or inside an Action), one to a Crawl and to a Charge
+ok   without Light Step the Advance triggers it
+--- F2-003, F2-004: the Action's own damage only
+ok   Living Stone: a [Strike] offers it, its Lingering doesn't
+ok   Blood for Blood: a blow offers it, a Lingering doesn't
+--- F2-009: bonuses
+ok   Living Stone (Earth Gate): plain bonuses
+ok   Field Harness: plain bonuses
+VERDICT auto-pass (22 ok, 0 failed, 0 for Lucas's eyes)

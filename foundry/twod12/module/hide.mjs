@@ -10,6 +10,7 @@ import { tokenDistance } from "./light.mjs";
 import { trace } from "./trace.mjs";
 import { sneakPiece } from "./movestate.mjs";   // v0.0.832: is this move a piece of a Sneak?
 import { moveKind, notOwnMove } from "./moveops.mjs";   // v0.0.834: the kind of a move
+import { turnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 const F = "twod12";
 
 /* ------------------------------------------------------------------ pure */
@@ -86,7 +87,8 @@ export async function seesBySight(observerTok, hiderTok) {
 }
 export async function highCoverAgainst(observerTok, hiderTok) {
   const { coverBetween } = await import("./cover.mjs");
-  return (coverBetween(observerTok, hiderTok)?.level ?? 0) >= 3;
+  const c = coverBetween(observerTok, hiderTok);
+  return (c?.level ?? 0) + (c?.exposed ? 1 : 0) >= 3;   // the audit, C2-011 (book, Chapter 3): Leaning doesn't lower your Cover for this
 }
 /**
  * v0.0.728 (Lucas: "for creatures that are Hidden/Unsensed, show a canvas overlay when they use Sneak [...] light subtle squares mark where moving
@@ -345,5 +347,5 @@ export async function removePointedOut(actor, ids = []) {
   await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-eye", `<b>${esc(actor.name)}</b>: <b>${names.map(esc).join(", ")}</b> no longer perceive${names.length === 1 ? "s" : ""} them by Point Out (set by hand).`, "fxm") });
 }
 /** The turn a creature used Hide or Sneak (the entry shows during it). */
-export const turnStamp = () => (game.combat?.started ? `${game.combat.id}:${game.combat.round}:${game.combat.turn}` : "");
+export const turnStamp = () => (game.combat?.started ? `${game.combat.id}:${game.combat.round}:${turnAt(game.combat)}` : "");
 export async function markHidTurn(actor) { const s = turnStamp(); if (s && actor?.isOwner) await actor.setFlag(F, "hidTurn", s); }

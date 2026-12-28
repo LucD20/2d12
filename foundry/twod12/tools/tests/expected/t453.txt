@@ -7,7 +7,7 @@
   on: true | off: false | no rule: false
 --- A3 and B1: Feint's Critical, an Effect item in its Critical row
   the row's Effect chips: 1 | its conditions: 0
-  Feinted (Critical): no Reactions vs Tobin true | vs Durgan false | ends endOfTurn
+  Feinted (Critical): no Reactions vs Tobin true | vs Durgan false | ends endOfOriginTurn
   no code builds it: true
 --- A4: a second use reads its rule's target state
   eitherBefore: Bloodied true | Strained true | neither false

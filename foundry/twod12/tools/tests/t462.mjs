@@ -2,7 +2,7 @@
 // Standalone Encounter Builder, and hotbarDrop macro command generation.
 import assert from "node:assert/strict";
 import { sameLevel } from "../../module/levels.mjs";
-import { unconsciousHourlyHeal } from "../../module/sleep.mjs";
+import { wakeDamage } from "../../module/sleep.mjs";
 import { hotbarMacroCommand } from "../../module/hotbar.mjs";
 
 const deep = () => new Proxy(function () {}, { get: (t, k) => (k in t ? t[k] : k === "then" ? undefined : deep()), construct: () => deep(), apply: () => deep() });
@@ -28,12 +28,10 @@ assert.equal(roughRestRallyUsed(6, 5), 3); // 1 left -> 3 left (used 3)
 assert.equal(roughRestRallyUsed(6, 1), 1); // 5 left -> stays 5 left (used 1)
 assert.equal(roughRestRallyUsed(5, 5), 3); // 0 left -> 2 left (floor(5/2)=2, used 3)
 
-// 3. Unconscious hourly recovery (ceil(pool/3) per hour, Nonlethal first, wakes when < pool)
-const uh = unconsciousHourlyHeal({ pool: 45, damage: { bodyNonlethal: 20, mindNonlethal: 0, bodyLethal: 25, mindLethal: 0 } }, 3600);
-assert.equal(uh.hours, 1);
-assert.equal(uh.healed, 15);
-assert.equal(uh.damage.bodyNonlethal, 5);
-assert.equal(uh.wake, true);
+// 3. Down and Unconscious for 1 hour (v0.1.21: the damage drops to 1 less than the Health Pool, Vigor or Resolve damage; no healing by the hour; t765 plays it)
+const uh = wakeDamage({ pool: 45, damage: { bodyNonlethal: 20, mindNonlethal: 0, bodyLethal: 25, mindLethal: 0 } }, "B");
+assert.equal(uh.healed, 1);
+assert.equal(uh.damage.bodyNonlethal, 19);
 
 // 4. Routine & Lead Check
 assert.equal(canTakeRoutine({ total: 3, dc: 13, doomed: false }), true);
@@ -56,4 +54,4 @@ assert.equal(eb.score.band, "Normal");
 const mc = hotbarMacroCommand({ type: "Item", uuid: "Actor.1.Item.2" }, { name: "Smite", uuid: "Actor.1.Item.2", img: "icons/svg/sword.svg" });
 assert.equal(mc.command, 'game.twod12.useItem("Smite");');
 
-console.log("levels: ok | roughRest(6,5->used):", roughRestRallyUsed(6, 5), "| uncHeal:", uh.healed, "wake:", uh.wake, "| lead:", lead.leaders[0].name, "| encScore:", eb.score.score, eb.score.band, "| macro:", mc.command);
+console.log("levels: ok | roughRest(6,5->used):", roughRestRallyUsed(6, 5), "| uncHeal:", uh.healed, "| lead:", lead.leaders[0].name, "| encScore:", eb.score.score, eb.score.band, "| macro:", mc.command);

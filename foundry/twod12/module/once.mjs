@@ -6,6 +6,7 @@
 // per (a rule's `oncePer`): "round" (a turn-cycle: from the start of the creature's turn to the start of its next one), "turn", "encounter", "day".
 import { turnCycleBlocked } from "./usage.mjs";
 import { sameKey } from "./rulequery.mjs";
+import { turnAt, ownTurnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 const F = "twod12";
 
 /** v0.0.779 (the new Stacking, C13): the key is the effect's (sameKey), not the instance's: two instances of one card are used once together. */
@@ -16,7 +17,7 @@ const sent = new Map();   // v0.1.8: what this client just asked the GM to stamp
 export const onceOf = actor => { const own = actor?.getFlag?.(F, "once") ?? actor?.flags?.[F]?.once ?? {}, s = actor && sent.get(actor.uuid); return s && Date.now() - s.t < 5000 ? { ...own, ...s.entries } : own; };
 const rests = actor => Number(actor?.getFlag?.(F, "restCount") ?? actor?.flags?.[F]?.restCount) || 0;
 /** Pure: now, as `at` says it; "": there is nothing to count in (no encounter). */
-export const onceNow = (per, combat, actor = null) => (per === "day" ? `rest:${rests(actor)}` : combat?.started && combat.id ? `${combat.id}:${Number(combat.round) || 0}:${Number(combat.turn) || 0}` : "");
+export const onceNow = (per, combat, actor = null) => (per === "day" ? `rest:${rests(actor)}` : combat?.started && combat.id ? `${combat.id}:${Number(combat.round) || 0}:${Number(turnAt(combat)) || 0}` : "");
 /** Pure: was this used already, in the round, turn, encounter or day in progress? The entry, or null. kept: another record than the creature's own. */
 export function onceUsed(actor, key, per, { combat = globalThis.game?.combat, kept = onceOf(actor) } = {}) {
   const x = kept?.[key], now = onceNow(per, combat, actor), at = String(x?.at ?? "");
@@ -24,7 +25,7 @@ export function onceUsed(actor, key, per, { combat = globalThis.game?.combat, ke
   if (per === "day" || per === "turn") return at === now ? x : null;
   const p = at.split(":"), n = now.split(":"), t = Number(p.pop()), r = Number(p.pop());
   if (p.join(":") !== n.slice(0, -2).join(":")) return null;   // another encounter, or a day's
-  return per === "encounter" || turnCycleBlocked(Number(combat.round) || 0, Number(combat.turn) || 0, ownIndex(combat, actor), [r, t]) ? x : null;
+  return per === "encounter" || turnCycleBlocked(Number(combat.round) || 0, Number(turnAt(combat)) || 0, ownTurnAt(combat, actor), [r, t]) ? x : null;
 }
 /** Pure: may a rule run now? No `oncePer`: always. Once a round counts only in an encounter; once a turn, or an encounter, waits for one. */
 export const onceOk = (rule, actor, key, opts = {}) => !rule?.oncePer || ((rule.oncePer === "round" || !!onceNow(rule.oncePer, opts.combat === undefined ? globalThis.game?.combat : opts.combat, actor)) && !onceUsed(actor, key, rule.oncePer, opts));

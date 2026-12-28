@@ -1,0 +1,30 @@
+const R="file:///home/user/2d12/foundry/twod12/module/";
+globalThis.Hooks={on(){},off(){},once(){}};
+globalThis.Combat=class{ constructor(l){this.list=l;this.turns=[];this.turn=0;} setupTurns(){return [...this.list];} getFlag(){return null;} get combatant(){return this.turns[this.turn]} };
+globalThis.CONFIG={time:{},Canvas:{detectionModes:{}},statusEffects:[]};
+globalThis.CONST={KEYBINDING_PRECEDENCE:{PRIORITY:1}};
+globalThis.ui={notifications:{info(){},warn(){},error(){}}};
+globalThis.foundry={applications:{api:{ApplicationV2:class{},DialogV2:{},HandlebarsApplicationMixin:c=>c},sheets:{},ux:{TextEditor:{implementation:{}}}},utils:{deepClone:o=>JSON.parse(JSON.stringify(o??null)),randomID:()=>"x"}};
+globalThis.game={system:{version:"x"},user:{id:"gm",isGM:true,isActiveGM:true},settings:{register(){},get:()=>false},combat:null};
+globalThis.canvas={grid:{size:100,distance:1,isSquare:true},tokens:{placeables:[]},regions:{placeables:[]}};
+const MV=await import(R+"move.mjs");
+const pull=(N,d)=>{const path=Array.from({length:d+1},(_,i)=>({di:0,dj:-i}));const o={wallBetween:()=>false,creatureAt:s=>s.dj===-d?{id:"origin"}:null,cornerAt:()=>null};const r=MV.pushCollisionResult(MV.analyzePath(path,path.length-1,o),path,N,o,false);return `done ${r.done} unused ${r.unused} dmg ${JSON.stringify(r.damage)}`;};
+console.log("Pulled 3 at 3:",pull(3,3),"| Pulled 5 at 3:",pull(5,3));
+{const path=[0,1,2].map(j=>({di:0,dj:j}));const o={wallBetween:(a,b)=>b.dj===2,creatureAt:()=>null,cornerAt:()=>null};const r=MV.pushCollisionResult(MV.analyzePath(path,2,o),path,4,o,false);console.log("Pushed 4 aimed 2 squares, wall after 1:",r.done,r.unused,r.damage);}
+const C=await import(R+"combat.mjs");
+const mk=(id,init,attr,disp=1)=>({id,initiative:init,token:{disposition:disp},getFlag:(f,k)=>({initAttr:attr})[k]});
+const show=l=>{const c=new C.TwoD12Combat(l);c.setupTurns();return c.turns.map(x=>`${x.id}(${x.initiative})`).join(" ");};
+console.log("before swap:",show([mk("A",14,3),mk("C",12,2),mk("B",12,0)]));
+console.log("A swaps with B (values traded):",show([mk("A",12,3),mk("C",12,2),mk("B",14,0)]));
+const M=await import(R+"moment.mjs"), RR=await import(R+"roundrules.mjs");
+const minionState=(ticksLeft,tickBy)=>{ if(ticksLeft!==1)return{bloodied:false,strained:false};const last=Array.isArray(tickBy)&&tickBy.length?tickBy[tickBy.length-1]:null;const pool=typeof last==="object"?last?.pool:"";return{bloodied:pool==="B"||pool==="BM"||!pool,strained:pool==="M"||pool==="BM"};};
+console.log("Minion real state 1 left by V:",JSON.stringify(RR.minionState({max:3,lost:2,by:"B"})),"| damage.mjs's reading with tickBy 'B':",JSON.stringify(minionState(3-(Array.isArray("B")?1:0),"B")),"becameSet:",[...M.becameSet({bloodied:false,strained:false},minionState(3,"B"))]);
+const E=await import(R+"effects.mjs");
+// A (12) then O (12), tied, two places; A gives O Vulnerable (1 round) on A's turn in round 1
+const fl={duration:{until:"rounds",rounds:1},remaining:1,anchorSlot:12,originSlot:12,anchorCombatantId:"A",appliedRound:1,appliedTurn:0};
+const A2={id:"A",initiative:12,shared:true,lastOfSlot:false},O2={id:"O",initiative:12,shared:true,lastOfSlot:true};
+for(const [r,t,e] of [[1,0,A2],[1,1,O2],[2,0,A2],[2,1,O2]]) console.log("tie, end of",e.id,"round",r,":",E.durationStep(fl,e,{round:r,turn:t},{combatantId:"O"}));
+const F=await import(R+"flanking.mjs");
+const act=(traits,distance)=>({system:{traits:new Set(traits),distance,versions:[{t1:[],t2:[{dice:"1d6"}],t3:[]}]}});
+const cr=(acts,w=[])=>({type:"npc",statuses:new Set(),system:{reach:1},items:[...w,...acts],itemTypes:{action:acts,weapon:w},effects:[],getFlag(){}});
+console.log("NPC whose only [Melee] Action is a Round one (Distance 3):",JSON.stringify(F.threatProfile(cr([act(["melee","power","strike"],"3")]))));

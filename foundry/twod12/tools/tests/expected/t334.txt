@@ -25,7 +25,7 @@ Rebuke: turn trigger {"moment":"movement","when":["user:enemy",{"atMost":["user:
 Snap Shot: round interrupt {"moment":"entering","when":["user:enemy",{"atMost":["user:distance",1]}]} on:user | 1R | The target would enter a square adjacent to you.
 Slip Away: turn trigger {"moment":"turnEnd","when":["user:enemy",{"atMost":["user:distance",1]}]} on:user | 1R | An enemy ends their turn adjacent to you.
 Backhand: turn trigger {"moment":"turnEnd","when":["user:enemy",{"atMost":["user:distance",1]}]} on:user | 1R | An enemy ends their turn adjacent to the ogre.
-Blood for Blood: round trigger {"moment":"damage","when":["target:is:self","damage:pool:vigor","self:bloodied"]} on:user | 1R | The target deals Vigor damage to the orc (the blow that makes the orc Bloodied counts).
+Blood for Blood: round trigger {"moment":"damage","when":["source:direct","target:is:self","damage:pool:vigor","self:bloodied"]} on:user | 1R | The target deals Vigor damage to the orc (the blow that makes the orc Bloodied counts).
 Dying Flare: encounter trigger {"moment":"stateChange","when":["target:is:self","target:becomes:down"]} on:self | 0R | The wisp goes Down.
 Goblin Shriek: encounter trigger {"moment":"stateChange","when":["target:ally","target:tag:goblin","target:becomes:down"]} on:user | 1R | A Goblin ally goes Down.
 Rebuke's chain: @Damage[2+1d6![mind,holy]] @Condition[pressed|value:1|eot] | Shield of Faith's: @Condition[provoked|value:1|rounds:1|to:trigger]

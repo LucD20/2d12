@@ -105,7 +105,7 @@
       "target": "One creature",
       "distance": "Reach",
       "vs": "Body",
-      "requirements": "Your Reach is 2 or more. The target's SR is at most 1 higher than yours and is at least 2 squares away.",
+      "requirements": "Your Reach is 2 or more. The target's SR is at most 1 higher than yours, and the target is at least 2 squares away.",
       "versions": [
         {
           "ap": 1,
@@ -148,9 +148,9 @@
       "notes": "While you are Hidden or Unsensed, a quiet use (taking an item you carry, opening a door slowly) is Subtle if the GM agrees; the GM can call for a Check.",
       "frequency": "At-will",
       "distance": "Reach",
-      "target": "You, or one object",
+      "target": "You, one creature or one object",
       "versions": [
-        { "ap": 1, "effects": "You do one of the following: draw an object you carry into a free hand; stow an object you hold (put it away on your person, such as sheathing a sword); swap two objects (stow the one you hold and draw another, in the same Action; stowing and swapping need no free hand); grab objects within Reach, as many as you have free hands; help an Imperiled creature within Reach get to safety; wake an Unconscious creature within Reach; open a door, chest or something similar. This Action is broader than most: it can be used for similar things in the world. You can use it once during an Advance Action without ending the Advance (see [[Advance]])." }
+        { "ap": 1, "effects": "You do one of the following: draw an object you carry into a free hand; stow an object you hold (put it away on your person, such as sheathing a sword); swap two objects (stow the one you hold and draw another, in the same Action; stowing and swapping need no free hand); grab objects within Reach, as many as you have free hands; help an Imperiled creature within Reach get to safety; wake an Unconscious creature within Reach that isn't Down; open a door, chest or something similar. This Action is broader than most: it can be used for similar things in the world. You can use it once during an Advance Action without ending the Advance (see [[Advance]])." }
       ],
       "foundry": { "basic": "interact", "automation": "bronze", "img": "icons/svg/book.svg" }
     },
@@ -587,12 +587,12 @@
       "frequency": "At-will",
       "target": "You",
       "requirements": "Your Speed is at least 4.",
-      "rules": "You can move through enemies' spaces (never ending in one). An enemy's space you pass this way counts as a normal square for you (its terrain still counts, and diagonals count as usual). Before you move, choose Appeal or Instinct, then roll it against that Attribute's DC of each creature whose space your path crosses, one at a time, in the order you reach them: on a Tier 1 you stop in the last square before that creature, your movement ends and the chain stops; on a Tier 2 or 3 you pass them and roll against the next. Passing diagonally between two enemies corner to corner counts as crossing one creature: one roll, against the higher of their DCs.",
+      "rules": "You can move through enemies' spaces (never ending in one). An enemy's space you pass this way counts as a normal square for you (its terrain still counts, and diagonals count as usual). Before you move, choose Appeal or Instinct, then roll it against that Attribute's DC of each enemy whose space your path crosses, one at a time, in the order you reach them: on a Tier 1 you stop in the last empty square of your path before that creature, your movement ends and the chain stops; on a Tier 2 or 3 you pass them and roll against the next. Passing diagonally between two enemies corner to corner counts as crossing one creature: one roll, against the higher of their DCs.",
       "versions": [
         {
           "ap": 1,
-          "effects": "Advance half your Speed (rounded down, minimum 2).",
-          "foundry": { "sub": [["@Move[advance|distance:speed/2] (rounded down, minimum 2).", "@Move[advance|distance:max(2,floor(speed/2))|pass:enemies]"]] }
+          "effects": "Advance half your Speed (rounded down).",
+          "foundry": { "sub": [["@Move[advance|distance:floor(speed/2)]", "@Move[advance|distance:floor(speed/2)|pass:enemies]"]] }
         },
         {
           "ap": 2,
@@ -660,8 +660,8 @@
           "ap": 1,
           "tiers": [
             "No effect.",
-            "One ally within 10 squares perceives the target 1 step better: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what the ally's own senses give. Never better than you perceive the target.",
-            "Every ally within 10 squares perceives the target 1 step better: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what each ally's own senses give. Never better than you perceive the target."
+            "One ally within 10 squares perceives the target better in two cases only: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what the ally's own senses give. Never better than you perceive the target.",
+            "Every ally within 10 squares perceives the target better in two cases only: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what each ally's own senses give. Never better than you perceive the target."
           ]
         }
       ],

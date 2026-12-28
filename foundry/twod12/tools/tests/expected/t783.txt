@@ -1,0 +1,19 @@
+--- the Bestiary
+ok   Ash Acolyte: up to 1
+ok   Ash Priest: up to 1
+ok   Ash Templar: up to 1
+ok   Goblin Sneak: up to 1
+ok   Grave Wisp: up to 1
+ok   Ice Pillar: no one
+ok   Ogre Chieftain: up to 2
+ok   Orc Warrior: up to 1
+ok   Pyre Guard: up to 2
+ok   Stone Slab: no one
+ok   Wolf: up to 1
+--- only the Basic attack, at its Distance
+ok   a Basic attack at Reach (3)
+ok   a Basic attack at Distance 2
+ok   the same Action, no Basic attack any more: no one
+--- a PC
+ok   Tirza, with a melee Action that deals damage and no Melee weapon in hand: no one
+VERDICT auto-pass (15 ok, 0 failed, 0 for Lucas's eyes)

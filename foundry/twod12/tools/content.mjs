@@ -103,7 +103,7 @@ add("effects", "effect", "Feint (Boon)", "icons/svg/daze.svg", fxSys(
 add("effects", "effect", "Feinted (Critical)", "icons/svg/daze.svg", fxSys(
   "<p>Until the end of their turn, you can't use a Reaction for which the creature that feinted you is the triggering creature.</p>",
   [{ ruleType: "limits", cantReactToOrigin: true }],
-  { negative: true, ends: { duration: { until: "endOfTurn" } }, hoverText: "No Reactions against the creature that feinted you, until the end of that creature's turn." }
+  { negative: true, ends: { duration: { until: "endOfOriginTurn" } }, hoverText: "No Reactions against the creature that feinted you, until the end of that creature's turn." }
 ), "Basic Action Effects");
 // OT (book 2026-10-30): Rimebrand is a turn buff with no roll.
 add("effects", "effect", "Rimebrand", "icons/svg/frozen.svg", fxSys(
@@ -152,8 +152,8 @@ cond("Provoked", CI("provoked"), "<p>Provoked always has a value and is always <
   { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1, timesValue: true }, when: [{ not: "action:targets:origin" }] }
 ], { ends: { originBecomes: ["down"] }, hoverText: "Banes equal to its value on your Actions against anyone but the creature that provoked you.", hasValue: true, userIsOrigin: true });   // the Scoundrel's Foundry pass (Chapter 8): was Taunted (1 Bane)
 // the Scoundrel's Foundry pass (Chapter 8, Riled and Winded): an Attribute pair lower by the value, for everything it sets (E2, value stat "attribute")
-cond("Riled", CI("riled"), "<p>Riled always has a value, such as Riled 1. Your Mind and Appeal are lower by that value, for everything they set: your Checks and Saves with them, your Mind DC and Appeal DC, your Attribute Actions with them and your rolls on the Dying and Shattered Tables.</p>", [{ ruleType: "stats", stat: "attributes", attributes: ["mind", "appeal"], amount: -1, timesValue: true }], { hoverText: "Mind and Appeal lower by its value, for everything they set.", hasValue: true });
-cond("Winded", CI("winded"), "<p>Winded always has a value, such as Winded 1. Your Body and Instinct are lower by that value, for everything they set: your Checks and Saves with them, your Body DC and Instinct DC, your Attribute Actions with them and your rolls on the Dying and Shattered Tables.</p>", [{ ruleType: "stats", stat: "attributes", attributes: ["body", "instinct"], amount: -1, timesValue: true }], { hoverText: "Body and Instinct lower by its value, for everything they set.", hasValue: true });
+cond("Riled", CI("riled"), "<p>Riled always has a value, such as Riled 1. Your Mind and Appeal are lower by that value, for everything they set: your Checks and Saves with them, your Mind DC and Appeal DC, your Attribute Actions with them and your rolls on the Shattered Table.</p>", [{ ruleType: "stats", stat: "attributes", attributes: ["mind", "appeal"], amount: -1, timesValue: true }], { hoverText: "Mind and Appeal lower by its value, for everything they set.", hasValue: true });
+cond("Winded", CI("winded"), "<p>Winded always has a value, such as Winded 1. Your Body and Instinct are lower by that value, for everything they set: your Checks and Saves with them, your Body DC and Instinct DC, your Attribute Actions with them and your rolls on the Dying Table.</p>", [{ ruleType: "stats", stat: "attributes", attributes: ["body", "instinct"], amount: -1, timesValue: true }], { hoverText: "Body and Instinct lower by its value, for everything they set.", hasValue: true });
 // Chapter 8, Staggered (X): one condition; what it names is chosen when it is applied (the condition window's type, a card's x:), each its own
 cond("Staggered", CI("staggered"), "<p>Staggered always names what you can't use, such as Staggered (Reactions): you can't use Reactions. It can name Reactions, a trait (Staggered ([Spell]): your [Spell] Actions) or a Frequency (Staggered (Round): your Round Actions, a Reaction whose Frequency is Round included), nothing else. A Staggered that names something else is a separate condition, with its own duration.</p>", [{ ruleType: "limits", chosenWhenApplied: true }], { hoverText: "You can't use what it names: Reactions, a Frequency or a trait." });
 // v0.0.881 (Lucas, 2026-12-19: Exhausted "Condition for everyone"; book, Chapter 8): a card's Exhausted (Frays of Sleep) on any creature, with its value
@@ -251,9 +251,9 @@ add("effects", "effect", "Raised Shield", "icons/svg/shield.svg", fxSys(
   [{ ruleType: "stats", stat: "defense", defense: "armor", amount: 1, countsAs: "bonus", named: "item", timesValue: true }],   // v0.0.938 (book: +1 AD (Item))
   { ends: { duration: { until: "rounds", rounds: 1 } }, hoverText: "Armor Defense +value (Item) for 1 round (ends early if you stop wielding the shield).", hasValue: true, appliedToUser: true }
 ), "General");
-// v0.0.724 (Shields pass audit, EFFECTS-PROTOCOL): canonical Effect item for Buckler's Boss Punch (1 Boon on T1/T2, 2 Boons on T3).
+// v0.0.724 (Shields pass audit, EFFECTS-PROTOCOL): canonical Effect item for Buckler's Boss Punch (1 Boon on T1, 2 Boons on T2 and T3).
 add("effects", "effect", "Boss Punch (Boon)", "icons/svg/shield.svg", fxSys(
-  "<p>Your next [Strike] Action against the target this turn gains Boons equal to this effect's value (1 on Tier 1/2, 2 on Tier 3).</p>",
+  "<p>Your next [Strike] Action against the target this turn gains Boons equal to this effect's value (1 on Tier 1, 2 on Tiers 2 and 3).</p>",
   [
     { ruleType: "rolls", whoseRolls: "theirs", nextRollOnly: true, boonsAndBanes: { boons: 1, timesValue: true }, when: ["action:trait:strike", "target:is:aim"] }
   ],
@@ -463,8 +463,8 @@ armorDoc("Brigandine", "medium", "Small steel plates riveted inside heavy cloth,
   [{ ruleType: "stats", stat: "resistance", subtype: "Pi", amount: 1 }]);
 armorDoc("Lamellar", "medium", "Hundreds of small plates laced into a rigid shell that spreads a blow across the body.", "Resistance Blunt 1.",
   [{ ruleType: "stats", stat: "resistance", subtype: "Bl", amount: 1 }]);
-armorDoc("Almain Rivet", "medium", "Breastplate, backplate and tassets on sliding rivets: the half-armor of pikemen who fought shoulder to shoulder.", "creatures flanking you gain no Field Boon from it. You are still flanked for every other rule.",
-  [{ ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { banes: 1, named: "field" }, when: ["user:flanks"] }]);
+armorDoc("Almain Rivet", "medium", "Breastplate, backplate and tassets on sliding rivets: the half-armor of pikemen who fought shoulder to shoulder.", "flanking gives no Boon against you. You are still flanked for every other rule.",
+  [{ ruleType: "rolls", whoseRolls: "againstThem", ignores: { flankingBoon: true } }]);
 armorDoc("Coat of Plates", "medium", "Large plates under a cloth cover: a torso that doesn't twist after a feint.", "a Feint or a Tumble against you takes 2 Banes.",
   [againstThem(2, [nameOr("feint", "tumble")])]);
 armorDoc("Reiver's Jack", "medium", "Small plates sewn between layers of felt and canvas: a raider's coat that doesn't ring.", "Noisy doesn't apply to you, and a Seek or a Point Out against you takes 1 Bane.",
@@ -475,10 +475,10 @@ armorDoc("Corslet", "medium", "Breast, back and tassets to the knee: a foot sold
   [againstThem(1, [nameOr("shove", "trip")])]);
 // Heavy
 armorDoc("Field Harness", "heavy", "Full plate for the field, built for a man who means to be standing where he started.", "Steadiness +1.",
-  [{ ruleType: "stats", stat: "defense", defense: "steadiness", amount: 1, countsAs: "increase" }]);
+  [{ ruleType: "stats", stat: "defense", defense: "steadiness", amount: 1, countsAs: "bonus" }]);
 armorDoc("Gothic Harness", "heavy", "Fluted steel shaped for the armored fight, where the last of it happens on the ground.", "while you're Prone, [Melee, Strike] Actions against you are Doomed, and so are your own [Melee, Strike] Actions.",
   ["againstThem", "theirs"].map(w => ({ ruleType: "rolls", whoseRolls: w, boonsAndBanes: { doomed: true }, when: ["action:trait:melee", "action:trait:strike", "self:condition:prone"] })));
-armorDoc("Milanese Harness", "heavy", "Smooth, rounded Italian plate: a wall of polished steel at the front of the line.", "no enemy can move through your space, even while you're Bloodied.",
+armorDoc("Milanese Harness", "heavy", "Smooth, rounded Italian plate: a wall of polished steel at the front of the line.", "being Bloodied doesn't let enemies move through your space.",
   [{ ruleType: "limits", spaceBlocksEnemies: true }]);
 armorDoc("Foot Combat Harness", "heavy", "Tournament plate for the pollaxe at the barrier, closed and braced against being thrown down.", "a Grab, a Trip, a Shove, a Haul or a Relocate against you takes 1 Bane, and for its Requirements you count as 1 Size Rank higher. When you are willing, you can choose not to count either.",
   [againstThem(1, [nameOr("grab", "trip", "shove", "haul", "relocate"), "user:enemy"]), { ruleType: "stats", stat: "sizeRank", amount: 1, when: [nameOr("grab", "trip", "shove", "haul", "relocate"), "user:enemy"] }]);
@@ -885,7 +885,7 @@ add("effects", "effect", "Take Aim", "icons/svg/target.svg", fxSys(
   "<p>Until the end of your turn (EoT), your [Ranged, Strike] Actions gain 1 Boon and take no Bane for the far range. It ends when you leave your square (Take Aim).</p>",
   [
     { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:trait:ranged", "action:trait:strike"] },
-    { ruleType: "rolls", whoseRolls: "theirs", ignores: { rangeBanes: "one" }, when: ["action:trait:ranged", "action:trait:strike"] }
+    { ruleType: "rolls", whoseRolls: "theirs", ignores: { rangeBanes: "far" }, when: ["action:trait:ranged", "action:trait:strike"] }
   ],
   { ends: { duration: { until: "endOfTurn" }, theyLeaveSquare: true }, appliedToUser: true }
 ), "Talents (playtest)");
@@ -893,8 +893,8 @@ add("effects", "effect", "Take Aim", "icons/svg/target.svg", fxSys(
 // v0.0.734 (the Effects audit, step 1; Lucas: "plan step 1 with fable, then start with opus"): an Action never holds always-on rules for what its use
 // does. The four Folk Actions that did (Light Step, Never the Same Way Twice, Rooted Line, Unbound Mind) apply these Effects from their Version's fx.
 add("effects", "effect", "Light Step", "icons/svg/wingfoot.svg", fxSys(
-  "<p>Until the end of your turn (EoT), your movement doesn't trigger enemies' Reactions and ignores Difficult Terrain (Light Step).</p>",
-  [{ ruleType: "limits", ignoresDifficultTerrain: true, movementTriggersNoReactions: true }],
+  "<p>Until the end of your turn (EoT), your Advances don't trigger enemies' Reactions and ignore Difficult Terrain (Light Step).</p>",
+  [{ ruleType: "limits", ignoresDifficultTerrain: true, movementTriggersNoReactions: true, when: ["action:name:advance"] }],
   { ends: { duration: { until: "endOfTurn" } }, appliedToUser: true }
 ), "Folk");
 add("effects", "effect", "Never the Same Way Twice", "icons/svg/daze.svg", fxSys(

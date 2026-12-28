@@ -324,7 +324,7 @@ async function runCharge(c, doc, go, reach) {
   await c.unsetFlag(F, "charge").catch(() => {});
   if (r.bad >= 0) await postCard("Charge", `${esc(c.name)}'s Charge stops early`, `${esc(r.problem[0].toUpperCase() + r.problem.slice(1))}: it ends on the last legal square (${go.stopSq} squares).`, "chargemsg");
   const chargeFrom = tokenSquare(doc);   // v0.0.712
-  await moveThrough(doc, points, "own");
+  await moveThrough(doc, points, "own", { charge: true });
   // The Charge is one movement: its free squares are spent (the rest is dropped).
   await chargeMovement(c, go.stopSq, null, { logMode: "Charge", logVs: chargeVs, at: { from: chargeFrom, to: tokenSquare(doc, settledAt(doc, go)) } });
   await c.update({ [`flags.${F}.freeMove`]: 0 });

@@ -3,12 +3,14 @@
 // movement, forced movement (including Pushed 0), raw vs reduced damage (with Guard/Reaction/Resist sources and protector credit),
 // healing & Rally Points, Bloodied/Strained/Down thresholds, Reactions offered vs used/passed (including on Collision), and turn AP kept.
 // Survives End Combat via automatic GM archiving (last 5 encounters) and a one-click Copy button on "The encounter ends".
+import { eotWord } from "./fxrules.mjs";   // v0.1.21
 import { unset } from "./util.mjs";
 import { scoreBand } from "./roundrules.mjs";   // v0.0.600: the bands' edges, one copy (Ch. 14, the Encounter Score)
 import { propWord } from "./weaponprops.mjs";
 import { turnApOf } from "./ticker.mjs";   // v0.0.643: the AP a turn began with
 import { sceneMap } from "./mapexport.mjs";
 import { TWOD12, effectiveFrequency } from "./config.mjs";   // v0.0.859: an Action's card in words (its traits, Frequency, weapon)   // v0.0.757: the fight's map, kept with the archive and the JSON (the log reader)
+import { turnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 const F = "twod12", SOCKET = "system.twod12", FLAG = "enclog", LINES = "encl", ABBR = "enclogAbbr", SNAP = "encSnap", ARCHIVE = "encArchive", STARTMAP = "encMap";
 const MAX_ARCHIVE = 5;
 
@@ -622,7 +624,7 @@ export function logLine(k, who, d = {}, id = null, at = null) {
   const combat = game.combat;
   if (!combat?.started) return;
   const cur = combat.combatant;
-  const entry = { id: id || newId(), r: combat.round, t: combat.turn, own: { id: cur?.tokenId ?? cur?.actorId ?? "", name: cleanCreatureName(cur?.token?.name ?? cur?.name ?? "") }, k, who, d, ...(at ?? {}) };
+  const entry = { id: id || newId(), r: combat.round, t: turnAt(combat), own: { id: cur?.tokenId ?? cur?.actorId ?? "", name: cleanCreatureName(cur?.token?.name ?? cur?.name ?? "") }, k, who, d, ...(at ?? {}) };
   return send({ type: "add", entry }, combat);
 }
 
@@ -668,7 +670,7 @@ export const logMove = (actor, mode, n, setup = "", vs = "", ap = 0, at = null) 
 export const wholeSquares = n => (Number(n) > 0 ? Math.max(1, Math.round(Number(n))) : 0);
 /** v0.1.11 (Lucas: "You should add swap on the log"): an initiative Swap: a's place to b, for ap. It opens b's turn (a's own turn comes later: one block a round for each creature).
  *  slot: where a acts now, from 1; t: the place in the order that b takes. */
-export const logSwap = (a, b, { ap = 1, slot = 0, t = 0 } = {}) => { const to = refOf(b); return logLine("swap", refOf(a), { with: to, ap, ...(slot ? { slot } : {}) }, null, { t, own: { id: to.id, name: to.name } }); };
+export const logSwap = (a, b, { ap = 1, slot = 0, t = 0, next = null } = {}) => { const to = b ? refOf(b) : { id: "", actorUuid: "", name: "an empty place" }, own = b ? to : refOf(next); return logLine("swap", refOf(a), { with: to, ap, ...(slot ? { slot } : {}) }, null, { t, own: { id: own.id, name: own.name } }); };
 export const logPush = (origin, target, mode, n, note = "", at = null) => logLine("push", refOf(origin), { target: refOf(target), mode, n, note, ...(at?.from ? { from: at.from } : {}), ...(at?.to ? { to: at.to } : {}) });   // v0.0.712: at, its squares
 /** v0.0.712: the "turn" that holds a round's positions, before the round's first turn. */
 export const ROUND_TURN = { t: -1, own: { id: "round", name: "Start of the round" } };
@@ -685,7 +687,7 @@ export async function logPositions(combat) {
   return logLine("pos", { id: "", name: "" }, { list }, null, { r, ...ROUND_TURN });
 }
 export const voidTurn = (combat, r, t, why) => send({ type: "voidTurn", r, t, why }, combat);
-export const voidLastAction = (actor, name, why) => { const c = game.combat; if (c?.started) send({ type: "voidLast", r: c.round, t: c.turn, who: refOf(actor).id, name, why }, c); };
+export const voidLastAction = (actor, name, why) => { const c = game.combat; if (c?.started) send({ type: "voidLast", r: c.round, t: turnAt(c), who: refOf(actor).id, name, why }, c); };
 export const patchLine = (id, changes) => send({ type: "patch", id, changes });
 
 /** Deduplication window so card-applied damage doesn't also trigger a duplicate updateActor line. */
@@ -881,13 +883,13 @@ function openTurnNow(combat) {
   const c = combat?.combatant ?? combat?.turns?.[combat?.turn];
   if (!combat?.started || !c || !CBmod) return null;
   const own = { id: c.tokenId ?? c.actorId ?? "", name: cleanCreatureName(c.token?.name ?? c.name) };
-  try { const ta = turnApOf(c.getFlag?.(F, "turnLog"), CBmod.getAP(c), CBmod.apPerTurn(c)); return { r: combat.round, t: combat.turn, own, apSpent: ta.apSpent, apMax: ta.apMax, apKept: ta.apKept }; } catch (e) { return null; }
+  try { const ta = turnApOf(c.getFlag?.(F, "turnLog"), CBmod.getAP(c), CBmod.apPerTurn(c)); return { r: combat.round, t: turnAt(combat), own, apSpent: ta.apSpent, apMax: ta.apMax, apKept: ta.apKept }; } catch (e) { return null; }
 }
 async function openTurnOf(combat) {
   if (combat?.id && atEnd.has(combat.id)) return atEnd.get(combat.id);
   const c = combat?.combatant ?? combat?.turns?.[combat?.turn];
   if (!combat?.started || !c) return null;
-  const r = combat.round, t = combat.turn;
+  const r = combat.round, t = turnAt(combat);
   const own = { id: c.tokenId ?? c.actorId ?? "", name: cleanCreatureName(c.token?.name ?? c.name) };
   try {
     const CB = await import("./combat.mjs"), ta = turnApOf(c.getFlag?.(F, "turnLog"), CB.getAP(c), CB.apPerTurn(c));   // v0.0.643: the AP the turn began with
@@ -992,7 +994,7 @@ export async function copyEncounterReport(combatOrArchive, { fmt = "analysis" } 
 export function logCondition(effect) {
   const actor = effect.parent;
   if (!game.combat?.started || actor?.documentName !== "Actor" || effect.getFlag?.(F, "rider")) return;
-  const dt = effect.getFlag?.(F, "duration")?.until, dur = dt === "endOfTurn" ? " (EoT)" : dt === "fading" ? " (Fading)" : "";   // v0.0.601: Fading
+  const dt = effect.getFlag?.(F, "duration")?.until, dur = eotWord(dt) ? ` (${eotWord(dt)})` : dt === "fading" ? " (Fading)" : "";   // v0.0.601: Fading
   // v0.0.582 (playtest 8's report: "Aveline: Crack the Ground" read as a state of hers): an effect a Zone gives is written as being in that Zone
   logLine("cond", refOf(actor), { name: `${cleanEffectName(effect.name)}${dur}`, ...(effect.getFlag?.(F, "zoneFrom") ? { zone: true } : {}) });
 }

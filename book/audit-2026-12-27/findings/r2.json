@@ -1,0 +1,518 @@
+[
+ {
+  "id": "R2-001",
+  "where": "Chapter 3, Corners (the fifth figure)",
+  "kind": "contradiction",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "**two unwilling creatures corner to corner block the diagonal between them**"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "the diagonal is free: you don't enter either space"
+   },
+   {
+    "file": "book/diagrams/diagrams.py",
+    "quote": "Two creatures at the corner: allowed, but it is Difficult Terrain"
+   }
+  ],
+  "problem": "The figure under Corners shows you (Y) stepping diagonally between two enemies and says it is allowed as Difficult Terrain. The text above it says two unwilling creatures block that diagonal, and that in every other case the diagonal is free. The caption matches neither, so a player who trusts the picture walks through an enemy line.",
+  "searched": "'corner to corner', 'diagonal' in rules-src; Tumble's card; corners_diagram in diagrams.py (the two tokens are drawn as enemies)",
+  "confidence": "high"
+ },
+ {
+  "id": "R2-002",
+  "where": "Chapter 3, Flanking",
+  "kind": "two-readings",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "the second is within 45° of the straight line from the first through the center of the enemy's space"
+   },
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "quote": "within 45° of the line through the enemy's center"
+   }
+  ],
+  "problem": "The text doesn't say where the 45° is measured from: the enemy's center or the first flanker. Against a one-square enemy the next sentence settles it (the three squares across). Against a Large enemy it doesn't: with one ally on the west side, upper square, and one on the south side, right square, the angle is 53° at the enemy's center but 27° at the first ally.",
+  "readings": [
+   "The angle is at the enemy's center: these two don't flank",
+   "The angle is at the first flanker: these two flank"
+  ],
+  "searched": "'45°', 'opposite sides', 'flank' in rules-src and the Glossary; the figures show only one-square enemies; flank_state in diagrams.py measures at the enemy's center, but the book doesn't print that",
+  "confidence": "high"
+ },
+ {
+  "id": "R2-003",
+  "where": "Chapter 3, Movement, Creatures in your way",
+  "kind": "missing-rule",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "**No movement ends in another creature's square:** an Advance, an Evade, a Forced Movement or a Reposition."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "a disrupted movement ends in the square the creature was in"
+   },
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "If you become Immobilized while you are moving, your movement ends."
+   }
+  ],
+  "problem": "You Advance through an ally's space (or a Bloodied enemy's) and a Reaction disrupts the movement, or makes you Immobilized, while you are in that square. One rule stops you there and the other says no movement ends there. Nothing says which square you end in. The reacting creature chooses the square, so they can aim for this.",
+  "readings": [
+   "You stop in the shared square",
+   "You go back to the last free square",
+   "You go on to the next free square"
+  ],
+  "searched": "'disrupted', 'movement ends', 'legal square', 'last square', 'end in' in rules-src and the cards; only Tumble's Tier 1 has an answer, for the enemy it rolls against",
+  "confidence": "high"
+ },
+ {
+  "id": "R2-004",
+  "where": "Chapter 3, Cover",
+  "kind": "two-readings",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "| 3 | High | **Doomed** (and no Field Banes from the Cover) |"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "Cover Banes apply to [Strike] and [Area] Actions, melee and ranged alike"
+   },
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "quote": "three make the roll Doomed. Cover Banes apply to [Strike] and [Area] Actions"
+   }
+  ],
+  "problem": "Cover Banes are limited to [Strike] and [Area] Actions, but High cover gives Doomed, which the book says is not a Bane. You use an Action that rolls and has neither trait (Demoralize, Shove) on a target behind High cover: the table says your Actions are Doomed, the limit speaks only of Banes.",
+  "readings": [
+   "Doomed: the limit is on the Banes only",
+   "Not Doomed: Cover as a whole affects only [Strike] and [Area] Actions"
+  ],
+  "searched": "'Cover' and 'High cover' in rules-src; Save Actions in Chapter 1 has its own limit for [Save] Actions, none for other rolls; Demoralize's and Shove's cards",
+  "confidence": "high"
+ },
+ {
+  "id": "R2-005",
+  "where": "Chapter 3, Aura",
+  "kind": "missing-rule",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "A creature gains an Aura's effect as soon as they enter the Aura, and loses it when they leave."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "**When you are the one who moves, the other creature has entered nothing**"
+   }
+  ],
+  "problem": "An Aura moves with its origin, but its effect is given to a creature that enters it. When the origin walks up to a creature that stands still, Chapter 2 says that creature has entered nothing. Read together, an ally you walk up to never gains your Aura's effect. The same gap decides whether an Aura that is Hazardous Terrain [HT: Entering] burns someone it moves onto: only an area that 'appears' on a creature is covered.",
+  "readings": [
+   "The effect holds while a creature is in the Aura, whoever moved",
+   "The creature must step into the Aura themselves"
+  ],
+  "searched": "'Aura' in rules-src and all the cards; Entering a Square (Chapter 2); Hazardous Terrain's Entering pattern; the Glossary's Aura row ('You gain its effect when you enter it')",
+  "confidence": "high"
+ },
+ {
+  "id": "R2-006",
+  "where": "Chapter 3, Sight Senses",
+  "kind": "contradiction",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "They also remove the Difficult Terrain of Darkness."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "- **Dim-light Sight:** For your Sight, Dim light counts as Bright."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "Darkness is Difficult Terrain for creatures that can't see in it."
+   }
+  ],
+  "problem": "The sentence is about both Sight Senses, but Dim-light Sight does nothing in Darkness. A creature with Dim-light Sight walks into a dark room: they can't see there, so the squares are Difficult Terrain, yet this sentence removes it.",
+  "searched": "'Dim-light Sight', 'Darkness', 'Difficult Terrain' in rules-src and the Glossary",
+  "confidence": "high"
+ },
+ {
+  "id": "R2-007",
+  "where": "Chapter 3, Collision",
+  "kind": "missing-rule",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "If a Forced Movement would move a creature diagonally between two creatures, it doesn't pass through them: it stops in the last legal square and [[Collision]] applies as normal."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "**Another creature, or the origin:** **1 damage** for each unused square, to each of the two creatures."
+   }
+  ],
+  "problem": "Collision's damage is written for one creature in the way. When a creature is pushed diagonally between two others, or a Large creature is pushed into two creatures side by side, three are involved and 'each of the two creatures' doesn't say who is hurt. A Large creature stopped by a wall and a creature at once has the same problem: 2 for each square, 1, or both.",
+  "readings": [
+   "Every creature in the way takes the damage",
+   "Only one of them does, and someone chooses"
+  ],
+  "searched": "'Collision', 'unused square', 'each of the two' in rules-src, the Glossary row and Chapter 14 (Ticks)",
+  "confidence": "high"
+ },
+ {
+  "id": "R2-008",
+  "where": "Chapter 8, Slowed",
+  "kind": "two-readings",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "each keeps its own duration, and only the highest value applies"
+   },
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "**A card's Slowed with no other duration ends once it has cost you those AP:** Slowed 1 costs exactly 1 AP, once."
+   }
+  ],
+  "problem": "Two enemies' cards give you Slowed 2 and Slowed 1 before your turn ends, both with no duration. You regain 2 AP less and Slowed 2 ends. Slowed 1 was hidden under the higher value: it is unclear whether it has 'cost' its AP. By the letter it hasn't, so it takes 1 more AP a turn later, and Slowed in effect adds up over time. The same question stands for two Slowed 1.",
+  "readings": [
+   "Both end: the AP lost pay for each of them",
+   "Only the higher ends; the lower one costs its AP at the next regain"
+  ],
+  "searched": "'Slowed', 'once it has cost' in rules-src, Stacking (Chapter 2), the Glossary, the Desperate and Dying entries",
+  "confidence": "high"
+ },
+ {
+  "id": "R2-009",
+  "where": "Chapter 8, Imperiled; Chapter 3, Deadly Hazards",
+  "kind": "missing-rule",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "You are Imperiled until you are no longer in a Deadly Hazard. Leaving one usually takes an Action (such as using [[Climb]] to pull yourself up from a ledge)"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "they barely avoid it and are **[[Imperiled]]**, for example hanging from the edge of the chasm"
+   }
+  ],
+  "problem": "An Imperiled creature 'barely avoided' the hazard and is also still 'in' it: the text doesn't say which square they stand in. It also doesn't say how they get out by themselves. At a lava pit, one GM lets them Advance 1 square, another asks for a Doomed Climb Check. Nor does it say what happens when an enemy pushes them farther in, or when they fall Unconscious there. Only an ally's help is fixed (Interact).",
+  "readings": [
+   "Any movement out of the hazard's square ends it (an Advance is enough)",
+   "It takes a Check the GM names, as Climb"
+  ],
+  "searched": "'Imperiled', 'Deadly Hazard' in rules-src and the cards: Chapters 3, 8, 9 and 14, Interact's and Climb's cards",
+  "confidence": "medium"
+ },
+ {
+  "id": "R2-010",
+  "where": "Chapter 3, Pushed, Pulled and Collision",
+  "kind": "two-readings",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "Each square you are pushed into must be farther from the origin than the previous one (measured in a straight line between the centers of the squares), and the path must stay within a cone"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "draw a line from where the creature started to where the Forced Movement was meant to end"
+   }
+  ],
+  "problem": "Pushed and Pulled describe a path of squares inside a cone, as if the origin picked it. Collision draws one straight line to the destination instead. You push a goblin 3 squares; a pillar or a fire stands on the straight line, but another path inside the cone reaches the same destination. The text doesn't say whether the goblin collides (or burns) or goes around.",
+  "readings": [
+   "The origin picks any path inside the cone; Collision only if none is free",
+   "The creature follows the straight line to the destination, whatever is on it"
+  ],
+  "searched": "'Pushed', 'Pulled', 'path', 'cone', 'Straight Line' in rules-src; Slid says the origin chooses 'the destination and the exact path', Pushed says only the destination; the four-movements table",
+  "confidence": "medium"
+ },
+ {
+  "id": "R2-011",
+  "where": "Chapter 3, Cover, Creatures in the way",
+  "kind": "two-readings",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "If another creature is on the line from the center of your square to the center of the target's space, the target has **Low cover**"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "check each square they occupy and use the one with the least cover"
+   }
+  ],
+  "problem": "For a target larger than one square, one rule draws the line to the center of the whole space and the other checks each square and uses the least covered. A goblin stands on the line to the middle of a Large ogre, but not on the line to one of the ogre's four squares. One reading gives Low cover, the other none.",
+  "readings": [
+   "The line goes to the center of the whole space: Low cover",
+   "Each square is checked on its own: no cover"
+  ],
+  "searched": "'center of the target's space', 'least cover', 'least-covered' in rules-src and the Glossary; the cover and on-the-line figures use one-square targets only",
+  "confidence": "high"
+ },
+ {
+  "id": "R2-012",
+  "where": "Chapter 3, Obscuring Terrain; Chapter 3, Hiding; Hide's card",
+  "kind": "two-readings",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "A creature inside the area is perceived as that level by Sight"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "You can't see creatures in Darkness, or creatures you have no [[Line of Effect]] to."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "Target: Each creature that can't see you, or against which you have High Cover (no Line of Effect needed)"
+   }
+  ],
+  "problem": "The book never says whether a creature that is Hidden to your Sight by [OT: Hidden] is one you 'can't see'. The list of what Sight can't see leaves it out, and the [OT] text says Sight still perceives them, as Hidden. Krysta stands in a thick bush [OT: Hidden, In] with no High Cover: it is unclear whether Hide can target the enemies outside, whether Hide would end at once because they have Sight of her, and whether a [Visual] Action reaches them.",
+  "readings": [
+   "[OT: Hidden] means they can't see her: Hide works and makes her Unsensed",
+   "They perceive her by Sight, as Hidden: with no High Cover, Hide can't target them"
+  ],
+  "searched": "'can't see', 'see you', 'gain Sight', 'OT' in rules-src and the cards; Daunted counts only Clear and Obscured as seen, but for Daunted alone",
+  "confidence": "medium"
+ },
+ {
+  "id": "R2-013",
+  "where": "Chapter 3, Corners",
+  "kind": "two-readings",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "**two unwilling creatures corner to corner block the diagonal between them**, as their spaces would"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "A [[Bloodied]] creature's space is the exception: anyone can pass through it as [[Difficult Terrain]], never ending there."
+   }
+  ],
+  "problem": "The diagonal between two enemies is blocked 'as their spaces would'. When one of the two is Bloodied, anyone can pass through that space, but the corner rule names no exception. You want to step diagonally between a Bloodied orc and a healthy one.",
+  "readings": [
+   "Blocked: both are unwilling creatures",
+   "Free, since you could pass through the Bloodied one's space (and whether it costs extra isn't said)"
+  ],
+  "searched": "'Bloodied' with 'diagonal', 'corner to corner' in rules-src, Chapter 4 (Bloodied), Tumble's card; Collision frees the diagonal only beside a Prone, Unconscious or dead creature, for Forced Movement",
+  "confidence": "high"
+ },
+ {
+  "id": "R2-014",
+  "where": "Chapter 3, Flanking; Chapter 14, Threatening",
+  "kind": "two-readings",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "for as long as they qualify to use that weapon's Basic Attack. The 3-Strike limit doesn't remove the threat: it prevents using the Action, not qualifying for it."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "within the Distance of their melee Basic attack while they could use it"
+   }
+  ],
+  "problem": "'Qualify' isn't defined, and only one case is given (the 3 Strikes). A fighter with 0 AP left, or one who is Staggered ([Strike]), can't make a Basic Attack: the text doesn't say whether they still threaten, so whether their ally flanks is open. For an NPC, Chapter 14 says 'while they could use it', which reads the opposite way on the 3-Strike case too.",
+  "readings": [
+   "Only having the weapon ready counts: 0 AP or Staggered don't matter",
+   "A creature that can't use the Basic Attack right now doesn't threaten"
+  ],
+  "searched": "'qualif', 'threaten' in rules-src; Unconscious and Staggered in Chapters 4 and 8; the Glossary's Threatens row",
+  "confidence": "high"
+ },
+ {
+  "id": "R2-015",
+  "where": "Chapter 3, Burst",
+  "kind": "missing-rule",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "its Point of Origin is the corner, placed within the Action's Distance"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "**Counting squares:** count the squares from one creature to the other, not the one they stand on."
+   }
+  ],
+  "problem": "Distance is counted from square to square, but a Burst is placed on a corner, and nothing says how far away a corner is. With Distance 6, a caster aims straight ahead: the far corners of the 6th square count if one touching square in range is enough, and don't if every square around the corner must be in range. That moves the whole area by 1 square.",
+  "readings": [
+   "The corner is in range if any square that touches it is",
+   "The corner is in range only if every square that touches it is"
+  ],
+  "searched": "'Burst', 'corner', 'Distance' in rules-src (Areas, Playing on the Grid, Reading an Action, Glossary); the burst figures",
+  "confidence": "high"
+ },
+ {
+  "id": "R2-016",
+  "where": "Chapter 8, Vulnerable and Provoked",
+  "kind": "two-readings",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "Your Actions against any creature other than that creature take that many **Banes**."
+   },
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "Actions against you gain a number of Boons equal to that value."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "An Action that rolls against a willing creature is **Favored**"
+   }
+  ],
+  "problem": "It isn't said whether an Action you use to help an ally is an Action 'against' them. You are Provoked 2 by a goblin and use Tend on a fallen friend (it rolls vs. DC 13), or Relocate on a willing ally. The same question decides whether a Vulnerable ally is easier to Relocate out of danger. Chapter 2 uses 'against' for a willing creature.",
+  "readings": [
+   "'Against' is any Action that targets the creature: help takes the Banes and gains the Boons",
+   "'Against' is only what is hostile: help is untouched"
+  ],
+  "searched": "'Actions against', 'against a willing', 'against any creature' in rules-src and the Glossary; Rules Language has no entry for 'against'; Tend's and Relocate's cards",
+  "confidence": "medium"
+ },
+ {
+  "id": "R2-017",
+  "where": "Chapter 3, Swapping Places",
+  "kind": "contradiction",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "Each of them is moved by a [[Reposition]]: it is not a Move Action"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "It can't move a creature into a [[Hazardous Terrain]] they aren't already in, or into a Deadly Hazard."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "every square of their path, and the square where they end, is within your Reach"
+   }
+  ],
+  "problem": "A swap is a Reposition for each creature, but the text doesn't say which of Reposition's limits it keeps. You swap with an ally who stands in a burning square to save them: a Reposition can't put you in the fire, so by the letter the swap can't happen at all, or only half of it does. Passing through each other also breaks 'It can't pass through creatures'.",
+  "readings": [
+   "The limits hold: no swap when either square is Hazardous Terrain for the one entering",
+   "'Specific beats general': the swap happens and the fire burns whoever enters"
+  ],
+  "searched": "'swap squares', 'Swapping Places', 'Reposition' in rules-src, the Glossary; the one card that swaps says only that each is moved by a Reposition",
+  "confidence": "medium"
+ },
+ {
+  "id": "R2-018",
+  "where": "Chapter 3, Movement and Evade",
+  "kind": "two-readings",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "**An ally's space** (any willing creature's) is [[Difficult Terrain]]: you can pass through it, never end in it, and an Evade ignores it"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "(an enemy's Difficult Terrain still stops it)"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "**An Unconscious creature** is Difficult Terrain too, whichever side they are on"
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "An **Unconscious** creature counts as willing."
+   }
+  ],
+  "problem": "Can you Evade through an Unconscious enemy's space? An Evade ignores 'any willing creature's' space, and an Unconscious creature counts as willing, so yes. But the next sentence makes an Unconscious creature Difficult Terrain on either side, which stops an Evade. The phrase meant to settle it, 'an enemy's Difficult Terrain', isn't explained: it can also be read as terrain an enemy created.",
+  "readings": [
+   "Yes: an Unconscious creature is willing, and an Evade ignores a willing creature's space",
+   "No: they are an enemy, and their space is Difficult Terrain"
+  ],
+  "searched": "'Evade' with 'ally's space', 'willing', 'Unconscious' in rules-src; Evade's section, Chapter 7 (Move), the Glossary's Evade and Difficult Terrain rows",
+  "confidence": "high"
+ },
+ {
+  "id": "R2-019",
+  "where": "Chapter 3, Hiding",
+  "kind": "two-readings",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "an Advance, an Evade or any other movement isn't [Subtle]: once it is resolved, Hide ends against every creature"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "3. **You use an Action that isn't [Subtle]:** once that Action is resolved, Hide ends against every creature"
+   }
+  ],
+  "problem": "'Any other movement' can include being moved by someone else. A hidden scoundrel is caught by a Push, or an ally Repositions them, and they still have High Cover. The first line ends Hide against everyone; the list of what ends Hide names only Actions the hidden creature uses.",
+  "readings": [
+   "Forced Movement and Reposition end Hide",
+   "Only your own movement does; being moved ends it only if someone gains Sight of you"
+  ],
+  "searched": "'Hide ends', 'any other movement', 'moved' in rules-src; Moving and Leaving Your Square; Subtle (Chapter 7); Hide's and Sneak's cards",
+  "confidence": "medium"
+ },
+ {
+  "id": "R2-020",
+  "where": "Chapter 3, Hazardous Terrain, Entering",
+  "kind": "contradiction",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "- **Entering:** \"When a creature enters this area.\""
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "A creature **enters a square** when their own movement brings them into that square."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "or a Forced Movement drags them in together"
+   }
+  ],
+  "problem": "Chapter 2 and the Glossary define entering as the creature's own movement, and say Evade and Forced Movement don't count. The Entering pattern uses the same word and never says its meaning is wider. Pushing a goblin into a fire [HT: Entering] would then do nothing until they end their turn. Only a passing line about several creatures dragged in together shows that a push counts.",
+  "searched": "'enters', 'Entering' in rules-src and the Glossary; Forced Movement says it can move a creature into Hazardous Terrain, not that this counts as entering",
+  "confidence": "medium"
+ },
+ {
+  "id": "R2-021",
+  "where": "Chapters 2 and 3, 'Zone'",
+  "kind": "undefined-word",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "while you're in a Zone"
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "a Zone's Hazardous Terrain"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/folk.md",
+    "quote": "A condition a Zone or an Aura gives lasts while you are inside it"
+   },
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "a condition written with no duration lasts until the encounter ends (EoE)"
+   }
+  ],
+  "problem": "'Zone' is written with a capital as a term, but no chapter and no Glossary row defines it. It matters in a fight: a folk card says a condition from a Zone lasts while you are inside, while the only general rule says a condition with no duration lasts the whole encounter. A player who reads only the rules keeps the condition after walking out.",
+  "searched": "'Zone' and 'zone' in all of rules-src, the Glossary and the cards; Areas in Chapter 3 defines Aura, Trail and the rest, not Zone",
+  "confidence": "high"
+ }
+]

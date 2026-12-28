@@ -1,4 +1,5 @@
-import { turnEnder } from "./turnend.mjs";   // v0.0.984: whose turn ended
+import { turnEnder, atTurnEnd, turnEnding, markEnding } from "./turnend.mjs";   // v0.0.984: whose turn ended
+import { placeOf, slotOf, turnAt } from "./places.mjs";   // v0.1.21: a slot is a place in the turn order
 import { allEffects } from "./passives.mjs";
 import { effectOff } from "./escalation.mjs";
 import { rollFacts, againstFacts, forTarget, testRule, ruleHolds, hasTerms, namesOf, twinSeen } from "./rulequery.mjs";   // v0.0.750 (the Effect redesign, stage 5): the readers on the stored `when`
@@ -11,8 +12,8 @@ import { TWOD12 } from "./config.mjs";
 import { combatantOf } from "./combat.mjs";
 import { onceKey, onceBlocked, ignoredBy, ignoreHolds } from "./automation.mjs";
 import { bbCount, bbKey, bbAmount, BB_NAMES, saveTurned } from "./calc.mjs";
-import { bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
-import { diceAvg, normRule, normEnds, normIfAppliedAgain, capValue, givenValue, grantedValue, chosenBlock, replaceWhole, endsSentence, sentence, plainText, whyNotWords, whenText } from "./fxrules.mjs";
+import { bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, onlyLingering, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
+import { rowReaches, diceAvg, normRule, normEnds, normIfAppliedAgain, capValue, givenValue, grantedValue, chosenBlock, replaceWhole, endsSentence, sentence, plainText, whyNotWords, whenText, eotWord } from "./fxrules.mjs";
 import { diceText } from "./formula.mjs";
 import { toSlug, slugOf, termClass } from "./facts.mjs";   // v0.0.426: Lingering keeps the higher average
 import { damageGuardEffects, higherGuardEndedIds } from "./guard.mjs";
@@ -23,10 +24,11 @@ let appliedSeq = 0;
  *  every client and after a reload; appliedSeq, this client's own count, orders those of one moment. */
 const appliedNow = () => ({ appliedAt: globalThis.game?.time?.serverTime ?? Date.now(), appliedSeq: ++appliedSeq, appliedTime: appliedTimeNow() });
 
-export const durationText = d => (d?.until === "endOfTurn" ? "EoT" : d?.until === "fading" ? "Fading" : (d?.until === "rounds" ? `${d.rounds} round${d.rounds === 1 ? "" : "s"}` : ""));
+export const durationText = d => (eotWord(d?.until) ? eotWord(d.until) : d?.until === "fading" ? "Fading" : (d?.until === "rounds" ? `${d.rounds} round${d.rounds === 1 ? "" : "s"}` : ""));
 
-/** v0.0.779 (the new Stacking, C10): how long an instance lasts, to compare two: the end of a turn, its rounds, else (an encounter, a Save, none) the longest. */
-const endRank = x => (x?.until === "endOfTurn" ? 0.5 : x?.until === "rounds" || x?.until === "fading" ? Math.max(1, Number(x.rounds) || 1) : Infinity);
+/** v0.0.779 (the new Stacking, C10): how long an instance lasts, to compare two: nothing (over, v0.1.21: it goes with the turn that ends now), the end of a turn, its rounds, its next AP regained (v0.1.21: `regain`, a Slowed with no time of its own),
+ *  else (an encounter, a Save, none) the longest. */
+const endRank = x => (x?.over ? 0 : eotWord(x?.until) ? 0.5 : x?.regain ? 0.9 : x?.until === "rounds" || x?.until === "fading" ? Math.max(1, Number(x.rounds) || 1) : Infinity);
 /**
  * Pure (v0.0.779, C10): does instance a cover b ({ value, until, rounds, nums })? Its value is at least b's and it ends no sooner: b would never apply.
  * v0.1.3: nor does it where one of b's numbers is higher (nums: rulequery.mjs effectNumbers; "2 + @origin.pow" by a stronger caster).
@@ -46,11 +48,20 @@ export function originInfo(actorUuid) {
   const c = game.combat;
   const comb = c?.combatants.find(x => x.actor?.uuid === actorUuid);
   // v0.0.252 (Lucas; book, Chapter 2): a duration in rounds counts down at the end of the slot in which the effect was applied (the current combatant's), not the origin's
-  const cur = c?.combatant ?? null;
-  return { actorUuid, combatantId: comb?.id ?? "", slot: comb?.initiative ?? null, anchorCombatantId: cur?.id ?? comb?.id ?? "", anchorSlot: cur?.initiative ?? comb?.initiative ?? null, round: c?.round ?? null, turn: c?.turn ?? null };
+  // v0.1.21: a slot is a place in the order (places.mjs), so a tie has two; before the first round there is none (pendingSteps finds it once there is)
+  const on = c?.started !== false, cur = on ? c?.combatant ?? null : null, at = x => (on ? slotOf(x) : null);
+  return { actorUuid, combatantId: comb?.id ?? "", slot: at(comb), anchorCombatantId: cur?.id ?? comb?.id ?? "", anchorSlot: at(cur ?? comb), round: c?.round ?? null, turn: turnAt(c) ?? null };
 }
 
 /** Pure (v0.0.952; book, Overcast, Echo): the origin's part that gives what is applied more rounds; {}: none. */
+/** Overcast's Safe on what an Action gives (book, Chapter 10): a Lingering it gives reaches its user's enemies only (createEffect). */
+export const safeOnly = on => (on ? { safe: true } : {});
+const sideOfUuid = uuid => { let d = null; try { d = uuid ? fromUuidSync(uuid) : null; } catch (e) { return null; } const a = d?.documentName === "Actor" ? d : d?.actor ?? null, t = d?.documentName === "Token" ? d : a?.token ?? a?.getActiveTokens?.()[0]?.document ?? a?.prototypeToken ?? null; return a ? { actor: a, side: Number(t?.disposition ?? 0) } : null; };
+/** Safe: is this creature (an actor's or a token's uuid) spared by the damage of originUuid's Action: its user, or one on its side? */
+export function safeSpares(originUuid, uuid) {
+  const o = sideOfUuid(originUuid), t = sideOfUuid(uuid);
+  return !!o && !!t && !rowReaches({ affects: "enemies" }, { originDisposition: o.side, disposition: t.side, isOrigin: t.actor === o.actor || t.actor.uuid === o.actor.uuid });
+}
 export const echoRounds = n => (Math.trunc(Number(n)) > 0 ? { extraRounds: Math.trunc(Number(n)) } : {});
 
 /** The trait and Attribute slugs a rule's `when` names (its terms, inside an or). */
@@ -132,7 +143,7 @@ export async function applyBoonEffect(actor, cfg, origin) {
   await actor.createEmbeddedDocuments("ActiveEffect", [{
     name, img: n < 0 ? "icons/svg/downgrade.svg" : "icons/svg/upgrade.svg", origin: origin?.actorUuid ?? null, showIcon: 2,
     flags: { [F]: {
-      duration: d, remaining: d.rounds, slotInit: own?.initiative ?? null, originSlot: origin?.slot ?? null,
+      duration: d, remaining: d.rounds, slotInit: slotOf(own), originSlot: origin?.slot ?? null,
       originCombatantId: origin?.combatantId ?? "", anchorSlot: origin?.anchorSlot ?? null, anchorCombatantId: origin?.anchorCombatantId ?? "", appliedRound: origin?.round ?? null, appliedTurn: origin?.turn ?? null,
       description: "", rules, ends, ifAppliedAgain: {}, spent: [], ...(cfg.slug ? { slug: `boon-${cfg.slug}` } : {})   // v0.0.781: its card's
     } }
@@ -193,7 +204,7 @@ const condNamesOf = e => {
  */
 const lastsOf = e => {
   const d = e?.flags?.twod12?.duration ?? {}, left = e?.flags?.twod12?.remaining;
-  if (d.until === "endOfTurn") return "EoT";
+  if (eotWord(d.until)) return eotWord(d.until);
   if (d.until === "fading") return "Fading";
   if (d.until === "endOfEncounter") return "EoE";
   if (d.until === "rounds") { const n = left ?? d.rounds ?? 1; return `${n} round${n === 1 ? "" : "s"}`; }
@@ -346,7 +357,7 @@ export function resolveModifiers(actor, ids, extra = []) {
   let favored = false, doomed = false;
   const favBy = [], doomBy = [];
   for (const id of ids ?? []) {
-    if (String(id).startsWith("syn:")) {
+    if (/^(?:syn:|turn\|)/.test(String(id))) {   // v0.1.24: a saver's rule turned around (saveTurnAround) has its Boons and Banes on the other side already
       const m = [...derivedMods(actor), ...extra].find(x => x.id === id);
       if (m) {
         sources.push({ name: m.name, boons: m.boons ?? 0, banes: m.banes ?? 0, bb: bbKey(m.bb) });
@@ -515,6 +526,7 @@ export async function toggleOff(actor, version) {
 }
 export async function createEffect(actor, item, origin, over = null, extra = {}) {
   const s = item.system;
+  if (origin?.safe && (hasBleed(s) || over?.bleed) && safeSpares(origin.actorUuid, actor.uuid)) return;   // Safe
   // v0.0.871 (the book, Chapter 2, Toggle): a Toggle applied again by the same origin: the one it has ends instead (nothing is put on)
   if (normIfAppliedAgain(s.ifAppliedAgain).toggles && origin?.actorUuid) {
     const mine = actor.effects.filter(e => e.getFlag(F, "effectUuid") === item.uuid && String(e.origin ?? "") === String(origin.actorUuid));
@@ -541,6 +553,8 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   if (aimUuid) olds = olds.filter(e => (e.getFlag(F, "aimUuid") ?? "") === aimUuid);
   const isBleed = hasBleed(s) || !!over?.bleed;
   const newBleed = isBleed ? bleedOf({ flags: { [F]: { rules, ends } } }) : null;
+  // v0.1.24 (book, Chapter 8, Several Lingerings): two Lingerings of one subtype are the same kind whatever gave them (Ash Catches, a card's Lingering)
+  if (newBleed && onlyLingering(rules)) olds = [...olds, ...actor.effects.filter(e => e.getFlag(F, "effectUuid") !== item.uuid && !e.disabled && bleedOf(e) && onlyLingering(effectRules(e)))];
   if (newBleed && (again.stacking === "onePerSubtype" || isBleed)) olds = olds.filter(e => sameLingeringKind(bleedOf(e), newBleed));
   if (again.stacking === "stackSeparately") olds = [];
   // v0.1.5 (Lucas, the Effects review, 18): an Effect about its origin is one for each creature that gives it, each with its own time. A Condition with a
@@ -561,7 +575,10 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   const keeps = e => again.stacking !== "replace" && sameSourceKeeps(s, e, origin?.actorUuid);
   // v0.1.3: with its formulas' numbers (a Guard's is what is left of it: a weaker caster's new Guard still helps once the stronger one's is used)
   const numsOf = e => { const rs = effectRules(e); return effectNumbers(rs, { actor, effect: e, value: effectValue(e) }).map((n, i) => (n !== null && rs[i].stat === "guard" ? effectGuardLeft(e) : n)); };
-  const instOf = e => ({ value: Number(e.getFlag(F, "value")) || 1, until: e.getFlag(F, "duration")?.until ?? "", rounds: Number(e.getFlag(F, "remaining")) || 1, nums: numsOf(e) });
+  // v0.1.21 (the audit, R1-006; Chapter 2: "An EoT effect you gain in these steps lasts until the end of your next turn"): an old one of the turn that ends now covers nothing
+  const goesNow = e => ({ endOfTurn: turnEnding(combatantOf(actor)?.id), endOfOriginTurn: turnEnding(e.getFlag(F, "originCombatantId")) })[e.getFlag(F, "duration")?.until] ?? false;
+  const regain = (until, rs) => !until && rs.some(r => r.ruleType === "actionPoints" && r.how === "regainsLess" && r.endsAtTurnEnd);   // v0.1.21 (F1-005): so it doesn't cover one of 2 rounds
+  const instOf = e => ({ regain: regain(e.getFlag(F, "duration")?.until, effectRules(e)), value: Number(e.getFlag(F, "value")) || 1, over: goesNow(e), until: e.getFlag(F, "duration")?.until ?? "", rounds: Number(e.getFlag(F, "remaining")) || 1, nums: numsOf(e) });
 
   if (value !== undefined) value = capValue(value, s.maxValue);   // v0.0.616: its cap
   let old = olds.map(e => e.id);
@@ -577,7 +594,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
     // (a value at least as high, ending no sooner): nothing is made; the ones the new one covers go; the others stay, each with its own clock. A
     // condition with a source from another source, or "Always replace": the new one replaces them.
     const from = origin?.actorUuid ? effectOriginActor({ origin: origin.actorUuid }) : null;
-    const now = { value: value ?? 1, until: d.until, rounds: d.rounds, nums: effectNumbers(rules, { actor, origin: from, value: value ?? 1, cause: causeFrom(origin) }), ...(over?.duration?.lasts ?? {}) }, same = olds.filter(keeps);
+    const now = { regain: regain(d.until, rules), value: value ?? 1, until: d.until, rounds: d.rounds, nums: effectNumbers(rules, { actor, origin: from, value: value ?? 1, cause: causeFrom(origin) }), ...(over?.duration?.lasts ?? {}) }, same = olds.filter(keeps);
     // v0.0.781: a tie renews (the new one replaces it, Guard and all), except a new linked one: an own instance as strong keeps it (t84)
     if (same.some(e => covers(instOf(e), now) && (extra.linkedTo || !covers(now, instOf(e))))) return;
     old = olds.filter(e => !keeps(e) || covers(now, instOf(e))).map(e => e.id);
@@ -592,7 +609,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   const statusIcon = statuses.length ? (CONFIG.statusEffects ?? []).find(e => e.id === statuses[0])?.img : "";
   const effectImg = (statusIcon?.startsWith("systems/twod12/icons/conditions/") && (!item.img || /^(icons\/svg|systems\/twod12\/icons\/cards)\//.test(String(item.img)))) ? statusIcon : item.img;
   const own = combatantOf(actor);
-  const slotInit = own?.initiative ?? null;
+  const slotInit = slotOf(own);
   const grants = grantsFromRules(rules);
   // v0.0.880 (Hammer Then Beak): a grant made "with the weapon of the Action that applied this effect": that Action's weapon (its weaponId flag), now
   if (grants.some(g => g.causeWeapon) && origin?.actorUuid) {
@@ -831,7 +848,7 @@ export async function applyEffects(effectUuids, targetUuids, origin, over = null
 
 /**
  * Pure (v0.0.343): what the end of a turn does to one effect's duration. flags: the effect's twod12 flags; ended: the combatant whose turn ended
- * { id, initiative, tokenId, actorUuid } (null: none); prior: { round, turn }; me: the affected creature { uuid, tokenId, combatantId }.
+ * { id, initiative (v0.1.21: its slot, places.mjs slotOf), tokenId, actorUuid } (null: none); prior: { round, turn (places.mjs turnAt) }; me: the affected creature { uuid, tokenId, combatantId }.
  * EoT: ends at the end of the slot the creature was in when it was applied (no slot: the creature's own turn). Rounds: counts down at the end of
  * the slot in which it was applied (older effects: the origin's), skipping that first turn. Returns "end", "tick" or null.
  */
@@ -856,13 +873,15 @@ export function durationStep(flags, ended, prior, me) {
     }
     return mine ? "end" : null;
   }
+  // v0.1.21 (F2-002; Chapter 7, Feint: "until the end of your turn"): it ends with its origin's turn; one that swapped away has its turn still to end
+  if (dur.until === "endOfOriginTurn") return ended.id && ended.id === flags.originCombatantId && !ended.frozen ? "end" : null;
   // v0.0.601 (Chapter 2, Fading): a Fading condition counts down on the same clock, its value as its rounds left
   if (dur.until !== "rounds" && dur.until !== "fading") return null;
   const oslot = has(flags.anchorSlot) ? flags.anchorSlot : flags.originSlot;
   // v0.0.433: a slot several creatures share counts down once, at the end of its last creature's turn ("after the last of them")
   const mine = has(oslot) ? ended.initiative !== null && Number(ended.initiative) === Number(oslot) && ended.lastOfSlot !== false : (flags.anchorCombatantId || flags.originCombatantId || "") === ended.id;
   if (!mine) return null;
-  if (flags.appliedRound === prior?.round && (flags.appliedTurn === prior?.turn || ended.shared)) return null;   // the slot it was applied in (a shared one: the whole slot, v0.0.433)
+  if (flags.appliedRound === prior?.round && (has(oslot) || flags.appliedTurn === prior?.turn || ended.shared)) return null;   // the slot it was applied in (a shared one: the whole slot, v0.0.433); v0.1.21: its first end that round, whatever place its creature has by then
   if (flags.lastTick === prior?.round) return null;
   const rem = (dur.until === "fading" ? Number(flags.value ?? flags.remaining ?? dur.rounds) : (flags.remaining ?? dur.rounds)) - 1;
   return rem <= 0 ? "end" : "tick";
@@ -883,8 +902,8 @@ export function emptySlotsOver(combat, prior) {
     if (!next) { next = acting[0]; round++; }
   }
   if (!next || !prior || !(round >= Number(prior.round))) return () => null;   // no turn ended, or the GM went back a round
-  const from = numbered(next.initiative) ? Number(next.initiative) : -Infinity;
-  return slot => (!numbered(slot) || acting.some(c => numbered(c.initiative) && Number(c.initiative) === Number(slot)) ? null
+  const from = slotOf(next) ?? -Infinity;
+  return slot => (!numbered(slot) || acting.some(c => slotOf(c) === Number(slot)) ? null
     : Number(slot) > from ? round : round > Number(prior.round) ? round - 1 : null);
 }
 /** v0.0.601: the rounds (Fading: the value) an effect has left after this count. Pure. */
@@ -936,12 +955,15 @@ export function registerEffectHooks() {
     const done = [], endedIds = new Set();
     // v0.0.343 (Lucas, playtest 4: Frightened (1 round) and Vulnerable (EoT) didn't end): each effect is done on its own (one error no longer stops
     // the others), and the creature is matched by its combatant, token or uuid, not by object identity (durationStep, tested in t233)
+    const when = { ...prior };   // read after waits, when the hook's own may name a later turn
     const all = pendingSteps(combat, ended, prior);
     // v0.0.939 (book, Chapter 10, Held Magic): the [Sustained] spells whose AP this turn didn't pay wait for the AP it regains (sustain.mjs)
-    let due = [];
-    try { due = (await import("./sustain.mjs")).dueAtTurnEnd(combat, ended, prior); } catch (e) { console.warn("twod12 | Sustained", e); }
-    const waits = new Set(due.flatMap(g => g.docs)), steps = all.filter(x => !waits.has(x.doc));
-    for (const x of steps) if (x.step === "end" && x.doc?.id) endedIds.add(x.doc.id);
+    let due = [], waits = new Set(), steps = [];
+    const ready = (async () => {
+      try { due = (await import("./sustain.mjs")).dueAtTurnEnd(combat, ended, prior); } catch (e) { console.warn("twod12 | Sustained", e); }
+      waits = new Set(due.flatMap(g => g.docs)); steps = all.filter(x => !waits.has(x.doc));
+      for (const x of steps) if (x.step === "end" && x.doc?.id) endedIds.add(x.doc.id);
+    })();
     const apply = async x => {
       // v0.0.616 (Lucas, checklist v0.0.615: "the duration of Vulnerable 1 on Goblin Sneak … does not exist"): an effect ended earlier in this loop
       // (with its parent: Grabbed's Immobilized and Vulnerable 1) or meanwhile is skipped, not updated
@@ -952,16 +974,22 @@ export function registerEffectHooks() {
       try {
         if (x.step === "end") await x.doc.delete();
         // v0.0.361 (PACK PERF, D31): one write with both flags (it was two, each firing every effect hook and a sheet redraw)
-        else if (x.fading) await x.doc.update(tickUpdate({ duration: { until: "fading" } }, x.rem, x.round ?? prior.round, baseNameOf(x.doc)));   // v0.0.601: its value too
-        else await x.doc.update({ [`flags.${F}.remaining`]: x.rem, [`flags.${F}.lastTick`]: x.round ?? prior.round });
+        else if (x.fading) await x.doc.update(tickUpdate({ duration: { until: "fading" } }, x.rem, x.round ?? when.round, baseNameOf(x.doc)));   // v0.0.601: its value too
+        else await x.doc.update({ [`flags.${F}.remaining`]: x.rem, [`flags.${F}.lastTick`]: x.round ?? when.round });
         done.push(x);
       } catch (err) { console.warn(`twod12 | the duration of ${x.doc?.name} on ${x.on}`, err); }
     };
-    for (const x of steps) await apply(x);
+    // v0.1.21 (the audit, R1-006; Chapter 2, The End of Your Turn): found now, so what is gained in these steps isn't among them; the EoT ones go after the turn's
+    // Check and damage, the counts of rounds after its AP (turnend.mjs)
+    const counts = x => { const d = x.doc?.getFlag?.(F, "duration"); return ["rounds", "fading"].includes(d?.until ?? (d?.type && d.expire !== "eot" ? "rounds" : "")); };
+    markEnding(ended?.id, true);
+    const parts = [atTurnEnd(prior, "effects", async () => { await ready; for (const x of steps) if (!counts(x)) await apply(x); }).finally(() => markEnding(ended?.id, false)),
+      atTurnEnd(prior, "rounds", async () => { await ready; for (const x of steps) if (counts(x)) await apply(x); })];
+    await Promise.all(parts);
     // v0.0.362 (Lucas: the Turn Breakdown): one line "End of X's Turn" in the chat, unfolding into that turn's breakdown with what ticked and ended
     // v0.0.595 (playtest 19): after the regain of the AP (combat.mjs endOfTurn), which keeps the turn's log for this line (it wiped it before)
-    try { if (ended) { await (await import("./combat.mjs")).turnEndSettled(combat); const { postTurnEnd } = await import("./turndock.mjs"); await postTurnEnd(combat, ended, done.map(x => ({ name: x.name, on: x.on, step: x.step, rem: x.rem, ...(x.fading ? { fading: true } : {}) })), prior); } } catch (err) { console.warn("twod12 | End of turn", err); }
-    if (due.length) try { await (await import("./combat.mjs")).turnEndSettled(combat); await (await import("./sustain.mjs")).askSustain(ended, due, all.filter(x => waits.has(x.doc)), prior, apply); } catch (err) { console.warn("twod12 | Sustained", err); }   // v0.0.939
+    try { if (ended) { await (await import("./combat.mjs")).turnEndSettled(combat); const { postTurnEnd } = await import("./turndock.mjs"); await postTurnEnd(combat, ended, done.map(x => ({ name: x.name, on: x.on, step: x.step, rem: x.rem, ...(x.fading ? { fading: true } : {}) })), when); } } catch (err) { console.warn("twod12 | End of turn", err); }
+    if (due.length) try { await (await import("./combat.mjs")).turnEndSettled(combat); await (await import("./sustain.mjs")).askSustain(ended, due, all.filter(x => waits.has(x.doc)), when, apply); } catch (err) { console.warn("twod12 | Sustained", err); }   // v0.0.939
   });
 }
 
@@ -975,14 +1003,19 @@ export const gone = doc => !!doc?.id && typeof doc?.collection?.has === "functio
 export function pendingSteps(combat, ended, prior) {
   const out = [];
   if (!combat) return out;
-  const acting = uuid => (uuid ? combat.combatants.find?.(c => (c.actor?.uuid === uuid) && numbered(c.initiative)) ?? null : null);
+  const acting = uuid => (uuid ? combat.combatants.find?.(c => (c.actor?.uuid === uuid) && slotOf(c) !== null) ?? null : null);
   // v0.1.5 (Lucas, the Effects review, 14; book, Chapter 2, Rounds): one gained outside an encounter has no slot: its rounds count at its origin's, the
   // bearer's own when its origin isn't in the encounter
   const placed = (fl, origin, bearer) => {
+    if (fl.duration?.until === "endOfOriginTurn") {   // v0.1.21: its origin acts no more (Defeated, gone from the combat): it ends with the turn that ends now
+      const o = combat.combatants.find?.(c => c.id === fl.originCombatantId) ?? acting(origin);
+      return { ...fl, originCombatantId: (o && takesTurns(o) ? o : ended)?.id ?? "" };
+    }
     if (!["rounds", "fading"].includes(fl.duration?.until) || numbered(fl.anchorSlot) || numbered(fl.originSlot)) return fl;
-    if ([fl.anchorCombatantId, fl.originCombatantId].some(id => id && combat.combatants.find?.(c => c.id === id))) return fl;
+    const given = [fl.anchorCombatantId, fl.originCombatantId].map(id => id && combat.combatants.find?.(c => c.id === id)).find(Boolean);
+    if (given) return placeOf(given) === null ? fl : { ...fl, anchorSlot: placeOf(given) };   // v0.1.21: given before the first round: its giver's place, though it acts no more
     const at = acting(origin) ?? acting(bearer);
-    return at ? { ...fl, anchorSlot: at.initiative, appliedRound: null, appliedTurn: null } : fl;
+    return at ? { ...fl, anchorSlot: slotOf(at), appliedRound: null, appliedTurn: null } : fl;
   };
   // v0.0.343: one actor per uuid (an unlinked token's combatant and its scene token can be two objects for the same creature: the second one
   // deleted an effect the first had already ended, and that error stopped the loop)
@@ -992,15 +1025,16 @@ export function pendingSteps(combat, ended, prior) {
   // v0.0.433 (the Bestiary audit: a Minions' squad shares one Initiative): shared = another combatant has the same Initiative; lastOfSlot = no
   // combatant after this one in the turn order has it (the slot ends with its last creature)
   // v0.1.3: a Defeated one takes no turn, so the slot ends with its last creature that does
-  const turns = combat.turns ?? [], at = turns.findIndex(c => c.id === ended?.id), same = c => c.initiative !== null && c.initiative !== undefined && c.initiative === ended.initiative;
-  const endInfo = ended && { id: ended.id, initiative: ended.initiative ?? null, tokenId: ended.tokenId ?? "", actorUuid: ended.actor?.uuid ?? "", ref: ended.actor ?? null,
+  // v0.1.21 (the rulebook audit, F1-004; Chapter 2, Places): the slot is the creature's place, which only a squad shares: two tied creatures have one each
+  const turns = combat.turns ?? [], at = turns.findIndex(c => c.id === ended?.id), slotNow = slotOf(ended), same = c => slotNow !== null && slotOf(c) === slotNow;
+  const endInfo = ended && { id: ended.id, initiative: slotNow, tokenId: ended.tokenId ?? "", actorUuid: ended.actor?.uuid ?? "", ref: ended.actor ?? null,
     shared: turns.some(c => c.id !== ended.id && same(c)), lastOfSlot: at < 0 || !turns.slice(at + 1).some(c => same(c) && takesTurns(c)), frozen: !!ended.getFlag?.(F, "frozen") };
   const short = n => String(n ?? "").replace(/\s*\(.*\)\s*$/, "");
   // v0.1.3: a count at the end of the turn that ended, or at the end of a slot nobody acts in, passed over on the way to the next turn: { step, round (when it is not
   // the ended turn's: the first slots of the next round) }. Its first end (the slot it was applied in) and a second count of one round are left out as for any slot
-  const over = emptySlotsOver(combat, prior);
+  const over = emptySlotsOver(combat, prior), endPrior = placeOf(ended) === null ? prior : { ...prior, turn: turnAt(combat, ended) };   // appliedTurn is a turnAt
   const count = (fl, me) => {
-    const step = durationStep(fl, endInfo, prior, me);
+    const step = durationStep(fl, endInfo, endPrior, me);
     if (step || !["rounds", "fading"].includes(fl.duration?.until)) return step ? { step } : null;
     const slot = numbered(fl.anchorSlot) ? fl.anchorSlot : fl.originSlot, round = over(slot);
     const late = round === null ? null : durationStep(fl, { id: "", initiative: slot, shared: true, lastOfSlot: true }, { round }, null);
@@ -1045,8 +1079,8 @@ export function roundsPassed(now, dt, from = 0, seconds = Number(globalThis.CONF
 /** Pure: what `n` rounds do to an effect that lasts `fl.duration`: { step: "end" }, { step: "tick", rem }, or null (it has another end). */
 export function passRounds(fl, n) {
   const until = fl?.duration?.until;
-  if (!(n > 0) || !["rounds", "fading", "endOfTurn"].includes(until)) return null;
-  if (until === "endOfTurn") return { step: "end" };
+  if (!(n > 0) || !["rounds", "fading", "endOfTurn", "endOfOriginTurn"].includes(until)) return null;
+  if (eotWord(until)) return { step: "end" };
   const rem = leftAfterTick(fl) + 1 - n;
   return rem > 0 ? { step: "tick", rem } : { step: "end" };
 }
@@ -1099,7 +1133,7 @@ export function dockTipHtml(f = {}) {
 export const endsLine = sentence => { const t = String(sentence ?? "").replace(/^Lasts\s+/, "").replace(/\.$/, "").trim(); return /^until removed$/i.test(t) ? "" : t.charAt(0).toUpperCase() + t.slice(1); };
 /** Pure (v0.0.631, Lucas, playtest 25: "Hindered says 'lasts until removed' even when it has a turn limit"): the Ends line of an Effect applied
  *  with a duration (a condition's "(EoT)", "(2 rounds)") whose own item has no end: "" for none. */
-export const durEndsLine = d => (d?.until === "endOfTurn" ? "At the end of the turn (EoT)" : d?.until === "rounds" ? `After ${Number(d.rounds) || 1} round${Number(d.rounds) === 1 || !d.rounds ? "" : "s"}` : d?.until === "fading" ? "Fading" : d?.until === "endOfEncounter" ? "At the end of the encounter" : "");
+export const durEndsLine = d => (d?.until === "endOfTurn" ? "At the end of the turn (EoT)" : d?.until === "endOfOriginTurn" ? "At the end of its origin's turn" : d?.until === "rounds" ? `After ${Number(d.rounds) || 1} round${Number(d.rounds) === 1 || !d.rounds ? "" : "s"}` : d?.until === "fading" ? "Fading" : d?.until === "endOfEncounter" ? "At the end of the encounter" : "");
 /** v0.0.742: the dock card's "From" Action: its name (srcName, else the cause's), with the Tier it got when the cause has one ("Feint, Tier 3"). */
 export function actOf(e) {
   const c = e?.getFlag?.(F, "cause") ?? e?.flags?.[F]?.cause ?? {}, nm = e?.getFlag?.(F, "srcName") ?? e?.flags?.[F]?.srcName ?? c.actionName ?? "";

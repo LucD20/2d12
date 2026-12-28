@@ -1,0 +1,6 @@
+ok   Riled: the Table of Chapter 8: "Shattered Table"
+ok   Winded: the Table of Chapter 8: "Dying Table"
+ok   Boss Punch's card: Boons by Tier: [1,2,2]
+ok   and its Effect's text: true
+ok   Ranged's help: "A [Ranged, Weapon] Action needs a Ranged weapon, or a Thrown weapon used thrown. The weapon defines the Distance."
+all ok

@@ -20,6 +20,7 @@ import * as AP from "./areaplace.mjs";   // v0.0.931: height while an area is pl
 import { coneFrom, coneSquares } from "./areageom.mjs";
 import { pingLink, cardLink, tokenNameShown } from "./sitnames.mjs";   // v0.0.593 (R8): the names in the area bar
 import { esc, holdTokenClicks } from "./util.mjs";   // v0.0.617: the tokens unclickable while a pick is open, counted
+import { turnAt, slotOf } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 
 /** The center of a token's whole space. */
 const spaceCenter = tk => { const s = canvas.grid.size, d = tk.document, h = homePos(d); return { x: h.x + (d.width ?? 1) * s / 2, y: h.y + (d.height ?? 1) * s / 2 }; };
@@ -632,7 +633,7 @@ export async function startTemplate(cfg, ctx = {}) {
     // shown to confirm and the targets are kept
     const who = cfg.at === "target" ? targetTokenOf(ctx) : user;
     if (!who) return ui.notifications.warn(cfg.at === "target" ? "Target a creature first." : "Select your token first.");
-    const fixed = cfg.at === "target" || n === 0;   // v0.0.864: a creature's own squares or another's: nothing to show first
+    const fixed = cfg.at === "target" || n === 0 || !!ctx?.byItself;   // v0.0.864: a creature's own squares or another's: nothing to show first; v0.1.24: nor an Action that goes off by itself (Dying Flare)
     if (!cfg.auto && !fixed) back0 = await stepAside();   // v0.0.251 (Lucas): the windows step aside while the area is shown, as when one is placed
     const base = tokenCells(who), all = emanationCells(base, n), baseKeys = new Set(base.map(key));
     const cells = n === 0 && cfg.one ? nearestCells(base, user ? tokenCells(user) : []) : cfg.ring ? all.filter(c => !baseKeys.has(key(c))) : all;
@@ -728,7 +729,7 @@ export async function startTemplate(cfg, ctx = {}) {
     for (const t of [...game.user.targets]) t.setTarget(false, { releaseOthers: false, groupSelection: true });
     for (const t of tokens) t.setTarget(true, { releaseOthers: false, groupSelection: true });
   }
-  if (ctx?.outcome) { ctx.outcome.ok = true; ctx.outcome.count = tokens.length; ctx.outcome.point = placed.point ?? null; }   // the caller knows it was placed and applied
+  if (ctx?.outcome) { ctx.outcome.ok = true; ctx.outcome.took = !cfg.auto && !keepTargets; ctx.outcome.count = tokens.length; ctx.outcome.point = placed.point ?? null; }   // the caller knows it was placed and applied
   // The Action's card lists the creatures in the area as its targets.
   if (tokens.length && !keepTargets && ctx?.message?.getFlag?.("twod12", "action")) { try { const { retargetAction } = await import("./actions.mjs"); await retargetAction(ctx.message); } catch (e) { console.warn("twod12 | card targets", e); } }
   // v0.0.931: an area placed in the air that stays on the map covers the ground squares it reaches there (none: nothing stays)
@@ -771,9 +772,9 @@ export async function startTemplate(cfg, ctx = {}) {
     // The area starts when it is placed (reactions included); see registerEffectHooks for the countdown.
     if (timed) Object.assign(flags.twod12, {
       duration: { type: data.expire === "eot" ? "eot" : "rounds", rounds: data.rounds, expire: data.expire === "eot" ? "eot" : "" },
-      remaining: data.rounds, originCombatantId: comb?.id ?? "", anchorCombatantId: cur?.id ?? comb?.id ?? "",
-      originSlot: comb?.initiative ?? null, anchorSlot: (cur ?? comb)?.initiative ?? null,
-      appliedRound: game.combat?.round ?? null, appliedTurn: game.combat?.turn ?? null, appliedTime: Number(game.time?.worldTime) || 0   // v0.1.5: its rounds outside an encounter
+      remaining: data.rounds, originCombatantId: comb?.id ?? "", anchorCombatantId: (game.combat?.started && cur?.id) || comb?.id || "",
+      originSlot: game.combat?.started ? slotOf(comb) : null, anchorSlot: game.combat?.started ? slotOf(cur ?? comb) : null,   // v0.1.21: the slot is its place (places.mjs); none before the first round, when the places aren't set
+      appliedRound: game.combat?.round ?? null, appliedTurn: turnAt(game.combat) ?? null, appliedTime: Number(game.time?.worldTime) || 0   // v0.1.5: its rounds outside an encounter
     });
     const difficulties = Object.fromEntries(data.dtypes.map(a => [a, 2]));
     const ownerUser = origin ? game.users?.find?.(u => !u.isGM && origin.testUserPermission?.(u, "OWNER")) : null;

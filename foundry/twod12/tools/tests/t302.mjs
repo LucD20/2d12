@@ -122,8 +122,8 @@ const turnsMd = src("../../book/rules-src/02-turns.md");
 const moveMd = src("../../book/rules-src/03-movement.md");
 const traitsMd = src("../../book/rules-src/07-traits.md");
 console.log("Book rules synced:",
-  turnsMd.includes("every Interrupt resolves before any Trigger")
-  && moveMd.includes("Cover Banes apply to [Strike] and [Area] Actions")
+  turnsMd.includes("respond to the same moment, every Interrupt resolves before any Trigger")
+  && moveMd.includes("Cover, High cover's Doomed included, applies to [Strike] and [Area] Actions")
   && moveMd.includes("check each square they occupy and use the one with the least cover")
   && traitsMd.includes("### Divine, Fear, Focus and Magical")   /* v0.0.520: the cleanup audit merged the headings */
   && traitsMd.includes("All At-will [Strike] Actions share one At-will count")

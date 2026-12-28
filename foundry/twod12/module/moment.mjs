@@ -31,10 +31,11 @@ import * as O from "./rxoverlay.mjs";   // v0.0.275 (pack RX-2): the map overlay
 import { syncStackPanel, dropStackMoment, registerStackPanel, runningRowOf, liveKeyed } from "./stackpanel.mjs";
 import { kindRank as KR, stackOrder as SO } from "./stackorder.mjs";   // v0.0.638: the trigger stack in the turn order   // UI Overhaul Phase 2: Option A LIFO Stack Panel
 import { reportHtml, reportRows, putReport, reportState, hostedOf, backButton } from "./rxreport.mjs";   // v0.0.930: a resolved moment's report, under the card that set it off
-import { moveKind, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move; a recorded movement taken back
-import { moveBefore } from "./movestate.mjs";
+import { moveKind, isChargeMove, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move; a recorded movement taken back
+import { moveBefore, moveState, isAdvance } from "./movestate.mjs";
 import { chosenPoints } from "./movepay.mjs";   // v0.0.989: a movement's own points, without those Foundry adds at a region's edge
 import { hideStateOf } from "./hide.mjs";   // v0.0.848: the hide map with its "*"
+import { turnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 const F = "twod12", SOCKET = "system.twod12";
 
 /** v0.0.771 (the Effect redesign, stage 7b): a Reaction is offered at its trigger ({ moment, when }: fxrules.mjs MOMENT_LIST), read over the moment's
@@ -493,7 +494,7 @@ export async function collectTriggered(ev) {
         // Feint's Critical, and an enemy that triggers no Reactions (Light Step: its movement; Never the Same Way Twice: its Actions): the row is blocked with why
         const trig = e.user?.actor ?? null;
         const feintBy = trig?.uuid && reactionsOffVs(actor, trig.uuid) ? trig : null;
-        const quiet = !["turnStart", "turnEnd"].includes(e.moment) && trig?.uuid && user?.side === "enemy" ? quietBy(trig, e.moment === "movement" || e.moment === "entering") : null;
+        const quiet = !["turnStart", "turnEnd"].includes(e.moment) && trig?.uuid && user?.side === "enemy" ? quietBy(trig, e.moment === "movement" || e.moment === "entering", !!e.advance) : null;
         // book, A Reaction's Target: Line of Effect to its target; the target and the triggering creature perceived (Q5: not another creature its trigger names);
         // v0.0.775: a Last Gasp Reaction (its own fall: Dying Flare) needs no sight of who downed it (book, Chapter 7, Last Gasp)
         const ownFall = isLastGasp(item);
@@ -526,7 +527,7 @@ export async function collectTriggered(ev) {
 }
 
 /** The turn a moment came in: a lasting area's damage rounds later is no more "the same Action". */
-const turnNow = () => { const c = globalThis.game?.combat; return c?.started ? `${c.id}:${c.round}:${c.turn}` : ""; };
+const turnNow = () => { const c = globalThis.game?.combat; return c?.started ? `${c.id}:${c.round}:${turnAt(c)}` : ""; };
 const REACTED = "already reacted to this Action";
 /** v0.1.9: did this creature react to the Action of this card already? Read from the moments of its cards (the Action's, its damage's): the live ones
  *  here and the reports under them. but: the moment not to count (its own). A Last Gasp goes off by itself: it is never a row. */
@@ -1031,7 +1032,7 @@ export function registerLateResults() {
 /** v0.0.887: a Feature that goes off by itself (isAutoFeature): used on its owner's client (the GM's for an NPC), with no question. */
 async function runAuto(r, ev) {
   const st = rowState(r, 0, ev), who = game.users.get(st.answerer)?.active ? st.answerer : (answererFor(r.actor)?.id ?? game.user.id);
-  const data = { actorUuid: st.actorUuid, itemId: st.itemId, targetUuid: st.targetUuid, targetName: st.targetName, sourceUuid: st.sourceUuid, notEngagedBy: "", heldTargets: st.heldTargets };
+  const data = { actorUuid: st.actorUuid, itemId: st.itemId, targetUuid: st.targetUuid, targetName: st.targetName, sourceUuid: st.sourceUuid, notEngagedBy: "", heldTargets: st.heldTargets, byItself: true };
   try { return who === game.user.id ? await runHere(data) : await runRemote(who, data); } catch (e) { console.warn("twod12 | a Feature that goes off by itself", e); return { ok: false }; }
 }
 function runRemote(userId, data) {
@@ -1099,7 +1100,7 @@ export async function runHere(data) {
   let ok = false;
   try {
     const { useAction } = await import("./actions.mjs");
-    ok = (await useAction(actor, item, { triggerUuid: data.sourceUuid || "", notEngagedBy: data.notEngagedBy || "", heldTargets: data.heldTargets ?? [], ...(rxUse ? { asReaction: true, free: ap0 === 0, ap: ap0 } : {}) })) === true;
+    ok = (await useAction(actor, item, { triggerUuid: data.sourceUuid || "", notEngagedBy: data.notEngagedBy || "", heldTargets: data.heldTargets ?? [], ...(data.byItself ? { skipDialog: true, byItself: true } : {}), ...(rxUse ? { asReaction: true, free: ap0 === 0, ap: ap0 } : {}) })) === true;
     if (ok) {
       const card = game.messages.contents.slice(-8).reverse().find(m => !before.has(m.id) && m.getFlag?.(F, "grantCard")?.actorUuid === actor.uuid);   // the card this use just posted
       const g = card?.getFlag(F, "grantCard")?.effects?.[0];
@@ -1199,18 +1200,28 @@ async function openRowItem(r) {
 export const disruptsAt = (sys, tier) => { const min = { t2: 2, t3: 3 }[sys?.disruptsMove] ?? 0; return min > 0 && (Number(tier) || 0) >= min; };
 /**
  * v0.0.899 (book, Chapter 2, Disrupting Actions: "a disrupted movement ends in the square the creature was in"): the mover goes back to the square
- * where the Reaction came (the moment's Move back square, with no square refunded) and its movement ends (movestate.mjs "ended"). Returns true when done.
+ * where the Reaction came (the moment's Move back square, with no square refunded) and its movement ends (movestate.mjs "ended"). In another creature's
+ * space it goes back to the last square of its path where it could have ended (Chapter 3; the audit, R2-003). Returns true when done.
  */
-async function disruptMove(st, item) {
+export function lastEndable(path, at, taken = () => false) {
+  const list = path ?? [], i = list.findIndex(p => Math.abs(p.x - at.x) <= 1 && Math.abs(p.y - at.y) <= 1);
+  if (i < 0) return at;
+  for (let k = i; k > 0; k--) if (!taken(list[k])) return { x: list[k].x, y: list[k].y };
+  return { x: list[0].x, y: list[0].y };   // where it started: always its own
+}
+export async function disruptMove(st, item) {
   const b = st.base?.back ?? st.back;
   if (!b || b.used) return false;
   let doc = null; try { doc = await fromUuid(b.tokenUuid); } catch (e) { doc = null; }
   if (!doc) return false;
   b.used = true;
-  if (Math.abs((doc.x ?? 0) - b.x) > 1 || Math.abs((doc.y ?? 0) - b.y) > 1) await doc.update({ x: b.x, y: b.y }, { twod12Move: "undo", animate: true });
+  const { creaturesIn } = await import("./corners.mjs"), { deadTok } = await import("./move.mjs"), T = await import("./template.mjs"), w = Math.max(1, Math.round(doc.width || 1)), h = Math.max(1, Math.round(doc.height || 1));
+  const taken = sq => { const tl = T.cellAt({ x: sq.x + 2, y: sq.y + 2 }); for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) if (creaturesIn({ i: tl.i + i, j: tl.j + j }, [doc.id]).some(t => !deadTok(t))) return true; return false; };
+  const to = lastEndable(st.base?.path, { x: b.x, y: b.y }, taken);
+  if (Math.abs((doc.x ?? 0) - to.x) > 1 || Math.abs((doc.y ?? 0) - to.y) > 1) await doc.update({ x: to.x, y: to.y }, { twod12Move: "undo", animate: true });
   try { const { clearMoveUndo } = await import("./move.mjs"); await clearMoveUndo(doc.id); } catch (e) { /* no move module */ }
   const c = game.combat?.combatants?.get?.(b.combatantId) ?? game.combat?.combatants?.find?.(x => x.tokenId === doc.id);
-  if (c) { try { const { endMoveState } = await import("./movestate.mjs"); await endMoveState(c, "ended"); } catch (e) { console.warn("twod12 | a disrupted movement", e); } }
+  if (c) { try { const { endMoveState, stopsOf } = await import("./movestate.mjs"); await endMoveState(c, "ended", { [`flags.${F}.stops`]: stopsOf(c) + 1 }); } catch (e) { console.warn("twod12 | a disrupted movement", e); } }
   try { await ChatMessage.create({ content: sysLine("fa-hand", `<b>${esc(cleanName(doc.name))}</b>'s movement is disrupted by ${esc(item?.name ?? "a Reaction")}: it ends here.`, "rxnote") }); } catch (e) { /* no chat */ }
   return true;
 }
@@ -1459,7 +1470,7 @@ export const subtypesOf = a => (a?.subs ? [...new Set(["B", "M"].flatMap(p => Ob
 /**
  * The damage is about to land (applyToActor): the Interrupts of the moment damage (stage 7b), held until answered. Q1 (Lucas, 2026-12-14): only when
  * some of it would reach the Health (the Guard and a reduction counted: reaches); the Reactions that ask what it would make of the creature are
- * asked once Guard is counted (becomesMoment). What a used one does to it is its heldDamage (halve, halveVigor, shareHalf). from: { uuid (the
+ * asked once Guard is counted (becomesMoment). What a used one does to it is its heldDamage (halve, halveVigor, shareHalf, shareHalfUnresisted). from: { uuid (the
  * creature dealing it), strike, tier, traits, direct }. Resolves to { half, halfBy, vigorHalf, vigorBy, id, gained, never, split }.
  */
 export async function damageMoment(actor, a, from, reaches, { shared = false, gate = null } = {}) {
@@ -1499,7 +1510,7 @@ async function heldOf(res) {
     const h = it?.system?.heldDamage;
     if (h === "halve" && !halfBy) { halfBy = it.name; halfUuid = u.actorUuid ?? ""; }   // v0.0.885: who halved it (the Encounter Log credits it)
     if (h === "halveVigor" && !vigorBy) { vigorBy = it.name; vigorUuid = u.actorUuid ?? ""; }
-    if (h === "shareHalf" && !split) split = { actorUuid: u.actorUuid, by: it.name, mode: "half" };
+    if (["shareHalf", "shareHalfUnresisted"].includes(h) && !split) split = { actorUuid: u.actorUuid, by: it.name, unresisted: h === "shareHalfUnresisted" };
   }
   return { half: !!halfBy, halfBy, halfUuid, vigorHalf: !!vigorBy, vigorBy, vigorUuid, split };
 }
@@ -1776,7 +1787,7 @@ const pendingOn = new Set(); // v0.0.279: a Reaction already waiting on an open 
 export const isInertMover = (actor, cbt = null, doc = null) => !!(cbt?.isDefeated || cbt?.defeated || actor?.statuses?.has?.("dead") || actor?.statuses?.has?.("unconscious") || doc?.hasStatusEffect?.("dead") || (actor?.type === "npc" && isDown(actor)));
 /** A creature moved (not an Evade, not a Forced Movement): the moments movement (the squares it left) and entering (the squares it entered). */
 // v0.0.535 (book, Chapter 2, Moving Within N Squares): standing up leaves no square, so it triggers no movement moment
-export function moveMoment(doc, origin, dest, { stand = false, before = null, waypoints = null } = {}) {
+export function moveMoment(doc, origin, dest, { stand = false, before = null, waypoints = null, advance = true } = {}) {   // advance (F2-006): it is an Advance, not a Charge or a Crawl
   if (stand) return;
   (async () => {
     const actor = doc?.actor;
@@ -1786,14 +1797,14 @@ export function moveMoment(doc, origin, dest, { stand = false, before = null, wa
     const size = { width: doc.width, height: doc.height, elevation: doc.elevation };
     const fromAt = { ...size, x: origin?.x ?? doc.x, y: origin?.y ?? doc.y }, toAt = { ...size, x: dest?.x ?? doc.x, y: dest?.y ?? doc.y };
     // v0.0.274 (Lucas; the book: "You can react only once to the same Action"): once per Reaction for each Move Action (a new Advance offers again)
-    const turn = `${doc.id}|${game.combat.round}|${game.combat.turn}|${moveActionOf(cbt?.id)}`;
+    const turn = `${doc.id}|${game.combat.round}|${turnAt(game.combat)}|${moveActionOf(cbt?.id)}`;
     // v0.0.277 (Lucas: the trigger "didn't happen" when the mover walked past and away): the squares it left and the squares it entered along its
     // whole path, not only where it started and stopped
     const gsz = globalThis.canvas?.grid?.size ?? 100;
     const sqs = movePlaces(waypoints?.length ? waypoints : [fromAt, toAt], gsz, size);
     const left = sqs.length > 1 ? sqs.slice(0, -1) : [fromAt], entered = sqs.length > 1 ? sqs.slice(1) : [toAt];
     const tok = doc.object ?? tokenOf(actor);
-    const ev = { events: [{ moment: "movement", user: { actor, token: tok, at: left } }, { moment: "entering", user: { actor, token: tok, at: entered } }], point: "any" };
+    const ev = { events: [{ moment: "movement", user: { actor, token: tok, at: left } }, { moment: "entering", user: { actor, token: tok, at: entered } }], point: "any", advance };
     const { rows, blocked } = await collectTriggered(ev);
     const keyOf = r => `${turn}|${r.actor.uuid}|${r.item.id}`;
     const fresh = r => { const k = keyOf(r); if (usedOn.has(k) || pendingOn.has(k)) return false; pendingOn.add(k); return true; };
@@ -1847,7 +1858,7 @@ export function registerMomentHooks() {
       const histLen = Array.isArray(doc.movementHistory) ? doc.movementHistory.length : 0;
       // v0.0.834 (Lucas, 2026-12-17: a Charge's movement offers movement Reactions like any Move Action): only Forced Movement is "forced"; the
       // creature's own move along a line ("own": a Charge, Lay On Hands' Advance) was, so the Reaction windows offered nothing
-      moving.set(doc.id, { forced: kind === "forced", evading: Number(c?.getFlag?.(F, "evadeMove")) > 0, before: { combatantId: c?.id ?? "", flags, histLen, movementId: movement?.id ?? "" } });
+      moving.set(doc.id, { forced: kind === "forced", evading: Number(c?.getFlag?.(F, "evadeMove")) > 0, advance: !isChargeMove(operation) && isAdvance(moveState(c)), before: { combatantId: c?.id ?? "", flags, histLen, movementId: movement?.id ?? "" } });
     } catch (e) { /* not tracked */ }
   });
   Hooks.on("moveToken", (doc, movement) => {
@@ -1858,6 +1869,6 @@ export function registerMomentHooks() {
     if (m.forced || m.evading || !movement?.origin || !movement?.destination) return;
     const wp = chosenPoints(movement);   // v0.0.989: not the points Foundry adds at a region's edge
     const before = m.before ? { ...m.before, movementId: movement?.id || m.before.movementId || "" } : null;
-    moveMoment(doc, movement.origin, movement.destination, { before, waypoints: wp.length ? [movement.origin, ...wp] : null });
+    moveMoment(doc, movement.origin, movement.destination, { before, waypoints: wp.length ? [movement.origin, ...wp] : null, advance: m.advance });
   });
 }

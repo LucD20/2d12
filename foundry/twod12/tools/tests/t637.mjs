@@ -9,8 +9,10 @@ globalThis.foundry ??= {};
 const C = await import(new URL("../../module/checklist.mjs", import.meta.url).href);
 const md = f => C.parseChecklist(fs.readFileSync(`${ROOT}../${f}`, "utf8"));
 const code = C.flatItems(md("tested-by-code.md")), asked = new Set(C.flatItems(md("to-test.md")).map(x => x.id));
-// Open bugs these tests found (foundry/foundry-backlog.md, "FOUND BY THE HEADLESS TESTS"): id -> its FAIL lines' start. Take a line out with its fix.
+// Open bugs these tests found (foundry/foundry-backlog.md, "FOUND BY THE TEST RESET"): id -> its FAIL lines' start. Take a line out with its fix.
 const KNOWN = {};
+// A test that only a real Foundry can answer (it checks nothing here) stands in the file's second group and must have its recipe in the live runner.
+const LIVE = fs.readdirSync(`${ROOT}../live-tests`).filter(f => /^recipes-[a-f]\.mjs$/.test(f)).map(f => fs.readFileSync(`${ROOT}../live-tests/${f}`, "utf8")).join("\n");
 const run = id => new Promise(ok => {
   if (!fs.existsSync(`${dir}${id}.mjs`)) return ok({ id, why: "no test file" });
   const p = spawn(process.execPath, [`${dir}${id}.mjs`]); let out = "";
@@ -18,7 +20,7 @@ const run = id => new Promise(ok => {
   p.on("close", code => {
     const v = out.match(/^VERDICT (\S+)/m)?.[1], red = [...out.matchAll(/^FAIL (.*)$/gm)].map(m => m[1]), known = KNOWN[id] ?? [];
     const news = red.filter(l => !known.some(k => l.startsWith(k))), fixed = known.filter(k => !red.some(l => l.startsWith(k)));
-    ok({ id, why: code !== 0 || !v ? `it threw: ${out.trim().split("\n").slice(-3).join(" | ").slice(0, 300)}` : v.startsWith("manual") ? "it checks nothing" : v.includes("stale") ? "its text is out of date"
+    ok({ id, why: code !== 0 || !v ? `it threw: ${out.trim().split("\n").slice(-3).join(" | ").slice(0, 300)}` : v.startsWith("manual") && !LIVE.includes(`"${id}"`) ? "it checks nothing" : v.includes("stale") ? "its text is out of date"
       : news.length ? `red: ${news.join(" / ").slice(0, 400)}` : fixed.length ? `fixed: take "${fixed.join('", "')}" out of KNOWN` : "" });
   });
 });

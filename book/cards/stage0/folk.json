@@ -7,6 +7,10 @@
    "category": "Human Feature",
    "level": 1,
    "flavor": "You've seen enough of their kind to know where it gives.",
+   "traits": [
+    "subtle"
+   ],
+   "target": "You",
    "frequency": "Encounter",
    "cost": "0 AP",
    "body": [
@@ -45,7 +49,7 @@
    "body": [
     {
      "label": "Interrupt",
-     "text": "You would gain Daunted, Dazed 1, Exhausted 1 or Slowed 1, and it would last 1 round at most: until the end of a turn, for 1 round, or with no duration of its own (Dazed, a card's Slowed). A condition a Zone or an Aura gives lasts while you are inside it, so it isn't one."
+     "text": "You would gain Daunted, Dazed 1, Exhausted 1 or Slowed 1, and it would last 1 round at most: until the end of a turn, for 1 round, or with no duration of its own (Dazed, a card's Slowed). A condition that lasts while you are inside an area isn't one."
     },
     {
      "label": "Effect",
@@ -68,6 +72,7 @@
    "category": "Human Feature",
    "level": 1,
    "flavor": "You never do it the way they expect.",
+   "target": "You",
    "frequency": "Encounter",
    "cost": "0 AP",
    "body": [
@@ -214,6 +219,7 @@
    "category": "Elf Feature",
    "level": 1,
    "flavor": "You cross ground others stumble over, and nobody quite catches you.",
+   "target": "You",
    "frequency": "Encounter",
    "cost": "0 AP",
    "body": [
@@ -233,7 +239,7 @@
       ]
      }
     },
-    "automationNote": "Use: applies the Effect Light Step to you until EoT: your movement ignores Difficult Terrain and triggers no enemy Reactions (offered ones show as blocked)."
+    "automationNote": "Use: applies the Effect Light Step to you until EoT: your Advances (also one inside another Action) ignore Difficult Terrain and trigger no enemy Reactions (offered ones show as blocked)."
    }
   },
   {
@@ -241,12 +247,13 @@
    "category": "Elf Feature",
    "level": 1,
    "flavor": "Nothing moves at the edge of your sight without you knowing.",
+   "target": "You",
    "frequency": "Encounter",
    "cost": "1 AP",
    "body": [
     {
      "label": "Effect",
-     "text": "You [[Seek]] (1A). For each creature that Seek lets you perceive better, every ally within 10 squares who can see or hear you perceives that creature as well as you now do, never better than their own senses allow. This lasts as long as [[Point Out]]'s would (see [[Hide]])."
+     "text": "You [[Seek]] (1A). For each creature that Seek lets you perceive better, every ally within 10 squares who can see or hear you perceives that creature as well as you now do, never better than their own senses allow. This lasts as long as [[Point Out]]'s would (see [[Hiding]])."
     }
    ],
    "traits": [

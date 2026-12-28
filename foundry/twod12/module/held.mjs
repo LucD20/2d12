@@ -221,6 +221,7 @@ export function registerHeld() {
     if (!ch?.flags?.[F]) return;
     const on = !!c.getFlag(F, "dragging"), was = dragged.get(c.id) ?? 0, n = c.getFlag(F, "dragging")?.ids?.length ?? 0;
     if (on) dragged.set(c.id, n); else dragged.delete(c.id);
+    if (was !== n) import("./hud.mjs").then(({ renderHud }) => renderHud()).catch(fail);   // v0.1.24: the HUD's Drag button and its Dragging row, when the drag ends by itself too
     if (was > n) checkHeld({ skip: isDragged }).catch(fail);   // no longer dragged: free if it is out of Reach
     // the Advance ended some other way (End movement): the one who ended it places the creature
     else if (userId === game.user?.id && on && !busy.has(c.id) && c.getFlag(F, "dragging").moved && squaresLeft(c) <= 0) endDrag(c).catch(fail);

@@ -840,7 +840,7 @@ export function moreRecipes(h) {
     // (an Action's use, a chip, a sheet's button), read from their own model (openRoll below) and closed without rolling
     "armor-almain": {
       mode: "auto",
-      summary: "Durgan (Almain Rivet) between the Orc Warrior and the Goblin Sneak: the Orc's Basic Attack lists Flanking and Almain Rivet, they cancel; the goblin away: Almain Rivet n/a, no Flanking",
+      summary: "Durgan (Almain Rivet) between the Orc Warrior and the Goblin Sneak: the Orc's Basic Attack has no Flanking Boon, and the line says why; the goblin away: no Flanking",
       async run(ctx, a) {
         if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
         const { actor: dur } = await ctx.spawn("Durgan (level 1)", { col: 0, row: 0 });
@@ -849,16 +849,12 @@ export function moreRecipes(h) {
         a.equal("Durgan wears", wornArmor(dur)?.name ?? "(none)", "Almain Rivet");
         let r = await useWindow(ctx, a, "Orc Warrior", "Basic Attack", ["Durgan (level 1)"]);
         if (r) {
-          const fl = linesBy(r, /flanking/i).find(isOn), ar = linesBy(r, /almain rivet/i).find(isOn);
-          a.check("Flanked: the flank's Boon is on", Boolean(fl), showLines(r));
-          a.check("Flanked: Almain Rivet, 1 Bane (Field), is on", ar?.amount === "▼1", showLines(r));
-          a.check("They cancel: 1 Boon and 1 Bane, each counted whole", fl?.amount === "▲1" && ar?.amount === "▼1" && fl.state !== "less" && ar.state !== "less", `${fl?.amount} ${fl?.state} / ${ar?.amount} ${ar?.state}`);
+          a.check("Flanked: no Flanking Boon, n/a with the reason", linesBy(r, /flanking/i).some(l => l.state === "na") && !linesBy(r, /flanking/i).some(isOn), showLines(r));
           await closeRoll(r);
         }
         await moveTo(ctx, "Goblin Sneak", -1, 4);
         r = await useWindow(ctx, a, "Orc Warrior", "Basic Attack", ["Durgan (level 1)"]);
         if (!r) return;
-        a.check("Not flanked: Almain Rivet is n/a", linesBy(r, /almain rivet/i).some(l => l.state === "na"), showLines(r));
         a.check("Not flanked: no Flanking Boon", !linesBy(r, /flanking/i).some(isOn), showLines(r));
         await closeRoll(r);
       }

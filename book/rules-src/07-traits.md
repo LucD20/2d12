@@ -123,7 +123,7 @@ This uses a weapon you are wielding. Actions with this trait require a weapon, a
 
 The Weapon trait doesn't say which Modifier the Action rolls: its roll trait does ([[Arms]], [[Power]] or [[Signature]]). Most [Weapon] Actions are [Arms, Weapon].
 
-A [Weapon] Action with the Melee or Ranged trait needs a weapon with that property. A [Weapon] Action without them gets the one that matches the weapon you use.
+A [Weapon] Action with the Melee or Ranged trait needs a weapon with that property (for Ranged, a Thrown weapon used thrown will do). A [Weapon] Action without them gets the one that matches the weapon you use, and [Projectile] or [Firearm] if the weapon has it.
 
 ### Woven
 

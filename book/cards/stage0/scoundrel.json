@@ -282,7 +282,7 @@
      "body": [
       {
        "label": "",
-       "text": "As the 2 AP Version, and the target is Vulnerable 1 (1 round)."
+       "text": "As the 2 AP Version, and on every Tier the target is Vulnerable 1 (1 round)."
       }
      ],
      "foundry": {
@@ -323,7 +323,7 @@
    "body": [
     {
      "label": "Trigger",
-     "text": "An ally's [Strike] Action makes the target Bloodied or Strained, or is a Tier 3."
+     "text": "An ally's [Strike] Action makes the target Bloodied or Strained, or damages them on a Tier 3."
     },
     {
      "label": "Special",
@@ -364,7 +364,7 @@
      }
     ],
     "automation": "gold",
-    "automationNote": "offered as a Reaction when an ally's [Strike] Action makes a creature you threaten Bloodied or Strained (this blow, not before) or is a Tier 3, against that creature; its Special's 1 Boon on the roll."
+    "automationNote": "offered as a Reaction when an ally's [Strike] Action makes a creature you threaten Bloodied or Strained (this blow, not before) or damages them on a Tier 3, against that creature; its Special's 1 Boon on the roll."
    }
   },
   {

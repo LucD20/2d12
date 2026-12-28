@@ -1,0 +1,250 @@
+[
+ {
+  "id": "F2-001",
+  "where": "Almain Rivet (armor): its passive",
+  "kind": "foundry-vs-book",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/15-gear.md",
+    "quote": "creatures [[Flanking|flanking]] you gain no Field Boon from it."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "A creature that flanks an enemy gains **1 Boon (Field)** on their [Melee] Actions against that enemy"
+   },
+   {
+    "file": "foundry/twod12/tools/content.mjs",
+    "quote": "[{ ruleType: \"rolls\", whoseRolls: \"againstThem\", boonsAndBanes: { banes: 1, named: \"field\" }, when: [\"user:flanks\"] }]);"
+   }
+  ],
+  "problem": "The book takes away the flank's Boon, which only [Melee] Actions have. Foundry gives a Bane (Field) to every roll of a creature that flanks the wearer, with no check for [Melee]. A goblin with a knife that flanks the wearer and throws a pot or casts a ranged spell has no flanking Boon to lose, and still takes 1 Bane.",
+  "searched": "Almain, user:flanks in content.mjs, mapfacts.mjs (the fact reads only the two tokens), flanking.mjs, actions.mjs (the Boon asks for melee), foundry-backlog.md; automation-ratings.md says only that the Bane cancels the Boon",
+  "confidence": "high",
+  "testable": "yes: a flanker's [Ranged] roll against the wearer has no Almain Rivet Bane, and its [Melee] roll nets 0 from the flank"
+ },
+ {
+  "id": "F2-002",
+  "where": "Feint: its Critical",
+  "kind": "foundry-vs-book",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "Until the end of your turn, the target can't use a Reaction for which you are the triggering creature."
+   },
+   {
+    "file": "foundry/twod12/tools/content.mjs",
+    "quote": "{ negative: true, ends: { duration: { until: \"endOfTurn\" } }, hoverText: \"No Reactions against the creature that feinted you, until the end of that creature's turn.\" }"
+   }
+  ],
+  "problem": "The book ends it with the feinter's turn. The Effect sits on the target and ends at the end of the turn of the creature that has it, so it lasts through the target's next turn. If Tobin gets a Critical on a Feint and then triggers one of the orc's Reactions on the orc's own turn, Foundry still refuses it. The Effect's own hover text says what the book says.",
+  "searched": "Feinted, Feint in content.mjs, effects.mjs durationStep, foundry-backlog.md, automation-ratings.md",
+  "confidence": "high",
+  "testable": "yes: durationStep at the end of the feinter's turn removes the Effect from the target"
+ },
+ {
+  "id": "F2-003",
+  "where": "Living Stone (Interrupt)",
+  "kind": "foundry-vs-book",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/kineticist.md",
+    "quote": "**Interrupt:** A [Strike] Action would damage you."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "When no creature's Action did (an ally goes Down from their Lingering or from a hazard), there is none"
+   },
+   {
+    "file": "foundry/twod12/tools/party1-playtest.mjs",
+    "quote": "trigger: { moment: \"damage\", when: [\"source:trait:strike\", \"target:is:self\", \"self:effect:living-stone-earth-gate\"] }"
+   }
+  ],
+  "problem": "The trigger doesn't ask that the damage comes from the Action itself (`source:direct`), which Stone Blood, Shield of Faith and Bulwark ask. A Lingering keeps the traits of the Action that left it. So when a Lingering from an earlier [Strike] deals its damage at the end of the Kineticist's turn, Foundry offers this once-an-encounter Interrupt though no [Strike] is happening.",
+  "searched": "Living Stone, source:direct in the tools and card JSON, conditions.mjs (Lingering damage carries its cause's traits, indirect), moment.mjs damageSource, foundry-backlog.md",
+  "confidence": "high",
+  "testable": "yes: a damage moment with the strike trait and direct false doesn't offer Living Stone; with direct true it does"
+ },
+ {
+  "id": "F2-004",
+  "where": "Orc Warrior: Blood for Blood",
+  "kind": "foundry-vs-book",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Trigger: the target deals Vigor damage to the orc"
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "When no creature's Action did (an ally goes Down from their Lingering or from a hazard), there is none, and a Reaction that targets the triggering creature can't be used."
+   },
+   {
+    "file": "book/cards/stage0/bestiary.json",
+    "quote": "\"text\": \"The target deals Vigor damage to the orc (the blow that makes the orc Bloodied counts).\""
+   }
+  ],
+  "problem": "This Reaction targets the triggering creature, and Chapter 2 says a Lingering has none. The card's trigger data has no `source:direct`, and Foundry counts a Lingering as dealt by the creature that left it. A Bloodied orc whose Lingering ticks is offered a free Basic attack against the Archer who set it turns ago, if that Archer is within 2 squares.",
+  "searched": "Blood for Blood, source:direct, the damage moment in moment.mjs, conditions.mjs, foundry-backlog.md, automation-ratings.md",
+  "confidence": "medium",
+  "testable": "yes: an indirect damage moment on a Bloodied orc doesn't offer Blood for Blood"
+ },
+ {
+  "id": "F2-005",
+  "where": "Opportunity Attack (Talent)",
+  "kind": "foundry-vs-book",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/talents-party1.md",
+    "quote": "would leave a square during a [Move] Action"
+   },
+   {
+    "file": "foundry/twod12/tools/party1-playtest.mjs",
+    "quote": "trigger: { moment: \"movement\", when: [\"user:enemy\"], also: [{ moment: \"actionUse\", when: [\"user:enemy\", \"action:name:stand\"] }] }"
+   }
+  ],
+  "problem": "The card answers only movement during a [Move] Action. Foundry's trigger asks only that an enemy moves, and the movement moment doesn't know the Action. A creature whose Strike without the Move trait begins with \"You Advance\" (Strafe is one) sets it off in Foundry and not by the card.",
+  "searched": "Opportunity Attack, action:trait:move, moveMoment in moment.mjs (it passes no Action), foundry-backlog.md (E14 is closed and doesn't name this), automation-ratings.md",
+  "confidence": "medium",
+  "testable": "yes: the movement moment of an Advance given by an Action without Move doesn't offer it; the Advance Action does"
+ },
+ {
+  "id": "F2-006",
+  "where": "Light Step (Elf)",
+  "kind": "foundry-vs-book",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/folk.md",
+    "quote": "your Advances don't trigger enemies' [[Reactions]] and ignore [[Difficult Terrain]]."
+   },
+   {
+    "file": "foundry/twod12/tools/content.mjs",
+    "quote": "your movement doesn't trigger enemies' Reactions and ignores Difficult Terrain (Light Step)."
+   },
+   {
+    "file": "foundry/twod12/tools/content.mjs",
+    "quote": "[{ ruleType: \"limits\", ignoresDifficultTerrain: true, movementTriggersNoReactions: true }]"
+   }
+  ],
+  "problem": "The book covers your Advances. The Effect covers all your movement: a Crawl also triggers no Reactions, and an Evade is also let into Difficult Terrain, which Chapter 3 forbids. An Elf who is Prone can crawl past an enemy's Reaction in Foundry and not by the card.",
+  "searched": "Light Step, ignoresDifficultTerrain, movementTriggersNoReactions in content.mjs, move.mjs, condrules.mjs, foundry-backlog.md (v0.0.734 only moved it to an Effect)",
+  "confidence": "medium",
+  "testable": "yes: with the Effect on, a Crawl still opens the movement moment and an Evade still refuses Difficult Terrain; an Advance does neither"
+ },
+ {
+  "id": "F2-007",
+  "where": "Take Aim (Talent)",
+  "kind": "foundry-vs-book",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/talents-pt.md",
+    "quote": "take no Bane for the far range (Chapter 3, Weapon Range)"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "normal / far (1 Bane) / maximum (2 Banes)"
+   },
+   {
+    "file": "foundry/twod12/tools/content.mjs",
+    "quote": "ignores: { rangeBanes: \"one\" }"
+   }
+  ],
+  "problem": "The card names only the far range. Foundry removes one range Bane at any distance, so a shot at the maximum range takes 1 Bane instead of 2.",
+  "readings": [
+   "Only a shot in the far band is free of its Bane; the maximum range keeps its 2",
+   "One range Bane is ignored, so the maximum range takes 1"
+  ],
+  "searched": "Take Aim, rangeBanes in content.mjs and automation.mjs, far range in 03 and 15, foundry-backlog.md",
+  "confidence": "medium",
+  "testable": "yes: once decided, a roll at the maximum range has 2 range Banes, or 1"
+ },
+ {
+  "id": "F2-008",
+  "where": "Scoundrel, Weapon Training (on Dirty Fighting)",
+  "kind": "foundry-vs-book",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/16-scoundrel.md",
+    "quote": "Start with **Mastery 5** in one Light Melee weapon or shield of your choice"
+   },
+   {
+    "file": "book/cards/stage0/scoundrel.json",
+    "quote": "\"masteryAlso\": \"melee\""
+   }
+  ],
+  "problem": "It isn't said if \"Light Melee\" also describes the shield. Foundry asks for both properties, so its list has the Buckler and leaves out the Round Shield. A player who reads \"or shield\" as any shield can't choose theirs.",
+  "readings": [
+   "A Light Melee weapon, or any shield",
+   "A weapon or a shield that is Light and Melee"
+  ],
+  "searched": "startingMastery in the card JSON and mastery.mjs, Weapon Training in 16 and 19 (there, any shield counts), the shields' properties in 15, foundry-backlog.md, rules-backlog.md",
+  "confidence": "medium",
+  "testable": "yes: once decided, the starting Mastery's list has the Round Shield or doesn't"
+ },
+ {
+  "id": "F2-009",
+  "where": "Living Stone (passive) and Field Harness: the limit of 4",
+  "kind": "foundry-vs-book",
+  "weight": "tidy",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/kineticist.md",
+    "quote": "**+1 Armor Defense** and **+1 Steadiness**"
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "bonuses and penalties to a Defense, your Speed or your Steadiness change it by at most 4 either way"
+   },
+   {
+    "file": "foundry/twod12/tools/party1-playtest.mjs",
+    "quote": "defense: \"armor\", amount: 1, countsAs: \"increase\""
+   },
+   {
+    "file": "foundry/twod12/tools/content.mjs",
+    "quote": "defense: \"steadiness\", amount: 1, countsAs: \"increase\" }]);"
+   }
+  ],
+  "problem": "The book writes these as plain +1 bonuses, and bonuses count toward the limit of 4 on one value. Foundry marks them as increases, which sit outside it. A Kineticist whose other bonuses already add 4 to Armor Defense gets a fifth point. Buff Coat's Speed is marked as a bonus.",
+  "searched": "countsAs in content.mjs and party1-playtest.mjs, Stacking in 02, EFFECTS-PROTOCOL.md (what increase means), foundry-backlog.md",
+  "confidence": "medium",
+  "testable": "yes: bonuses of +4 and this +1 give a Defense 4 higher, not 5"
+ },
+ {
+  "id": "F2-010",
+  "where": "Riled, Winded and Boss Punch (Boon): the text on the item",
+  "kind": "foundry-vs-book",
+  "weight": "tidy",
+  "quotes": [
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "your Attribute Actions with them and your rolls on the Shattered Table."
+   },
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "your Attribute Actions with them and your rolls on the Dying Table."
+   },
+   {
+    "file": "foundry/twod12/tools/content.mjs",
+    "quote": "your Attribute Actions with them and your rolls on the Dying and Shattered Tables."
+   },
+   {
+    "file": "foundry/twod12/tools/content.mjs",
+    "quote": "gains Boons equal to this effect's value (1 on Tier 1/2, 2 on Tier 3)."
+   },
+   {
+    "file": "book/cards/stage0/gear.json",
+    "quote": "(1 Boon on Tier 1, 2 Boons on Tiers 2 and 3)"
+   }
+  ],
+  "problem": "The items' text says something the book doesn't; their rules and values are right. Riled lowers Mind and Appeal, so only the Shattered Table, and Winded only the Dying Table; both items name both tables. Boss Punch gives 2 Boons on a Tier 2, and its Effect's text says 1.",
+  "searched": "Riled, Winded, Boss Punch in content.mjs, 04 (which Attribute each table rolls), 08, the card, foundry-backlog.md",
+  "confidence": "high",
+  "testable": "yes: a test that compares the two Conditions' text with Chapter 8, and the Effect's text with the card's values"
+ }
+]

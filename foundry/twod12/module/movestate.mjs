@@ -13,7 +13,10 @@ const key = name => `flags.${F}.${name}`;
 
 /** Every movement flag a combatant holds. */
 export const MOVE_FLAGS = ["evadeMove", "freeMove", "moveLeft", "diagPar", "ignoreTerrain", "passEnemies", "noFarther", "lineTo", "charge", "sneaking", "offTurnAt",
-  "advOwn", "advInteract", "thenMove", "trail", "stowAfter", "chargeUse", "sneakAt", "moveUndo", "tollFall", "dragging"];   // v0.0.876: tollFall (E9, a toll refused)
+  "advOwn", "advInteract", "thenMove", "trail", "stowAfter", "chargeUse", "sneakAt", "moveUndo", "tollFall", "dragging", "stops"];   // v0.0.876: tollFall (E9, a toll refused)
+
+/** How many times a movement of this combatant was disrupted (a count: who waits for a movement compares it before and after; setup.mjs). */
+export const stopsOf = c => num(c?.getFlag?.(F, "stops"));
 
 /** The combatant's movement flags, as one plain object (what planMove's `mover` gets). */
 export const moveState = (c, names = MOVE_FLAGS) => Object.fromEntries(names.map(n => [n, c?.getFlag?.(F, n)]));
@@ -36,6 +39,10 @@ export const terrainFree = mode => mode === "all" || mode === "dt";
 /** The modes of Cuir Bouilli's Evade (it enters Difficult Terrain; one square of it is free). */
 export const terrainFirst = mode => mode === "firstFree" || mode === "firstUsed";
 export const terrainOf = c => terrainMode(c?.getFlag?.(F, "ignoreTerrain"));
+
+/** The audit, F2-006 (book, Chapter 3): is the movement these flags hold (or the next drag, with none) an Advance, the Action's own or one inside
+ *  another Action? An Evade, a Charge and a Crawl ("dt" squares) are not. Pure. */
+export const isAdvance = f => !(num(f?.evadeMove) > 0) && !f?.charge && !(terrainMode(f?.ignoreTerrain) === "dt" && num(f?.freeMove) > 0);
 
 // How a movement ends: what goes to 0 and what is removed. Each list is what its place cleared before v0.0.831 (kept as it was).
 const ENDS = {

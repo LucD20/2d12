@@ -6,6 +6,83 @@ Current version: **v0.1.17**. Tests: `node tools/tests/run.mjs` (703 tests; test
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## FOUND BY THE TEST RESET (2026-12-28, on v0.1.23; the 14 bugs fixed in v0.1.24, `pack-test-reset`; not tried in Foundry)
+
+Each one in full (what, where, how to see it, how sure): `test-reset/bugs-<group>.md`. Seen by the headless tests, not in Foundry. The ids in brackets are the tests that were red.
+
+- [x] **(v0.1.24)** **Heat Haze's 0 AP never ends and freezes the tab** (`split.mjs:34`, `actions.mjs:632` and `1351`; bugs-C 1). The 3 checks behind it are green too [n869-heat-haze-cover, w949-ragde-looks]
+- [x] **(v0.1.24)** **A Bane turned around on a Save counts as a Boon** (Vulnerable; `effects.mjs:188`, `355-384`; bugs-F 1) [dsn-effects-wait]
+- [x] **(v0.1.24)** **The user of an Area is left out of its Saves when another creature is in it** (`actions.mjs:1024`; bugs-D 2) [fx10-own-fire, w949-ragde-looks]
+- [x] **(v0.1.24)** **Tumble's chain never stops on a Tier 1** (`basic.mjs:11`; bugs-F 2) [n1034-tumble-stop]
+- [x] **(v0.1.24)** **A Save card's Damage button comes back and can deal the damage twice** (`inline.mjs:1830-1837`; bugs-F 3) [n1035-damage-once]
+- [x] **(v0.1.24)** **A Trail burns extra squares on two of the four diagonals** (`trail.mjs:14-24`; bugs-C 2) [fx10-trail-light]
+- [x] **(v0.1.24)** **The Evade starts before the Save against Dying Flare** (`evadeafter.mjs:10-15`; bugs-E 1) [last-gasp]
+- [x] **(v0.1.24)** **Dying Flare and Kindling wait for two clicks** (`moment.mjs:1036`, `1103`, `actions.mjs:1250`; bugs-E 4) [n1033-alone]
+- [x] **(v0.1.24)** **A Wolf's Bite that misses gives no Evade 1** (`ccdamage.mjs:397-400`; bugs-E 2) [ash-acolyte]
+- [x] **(v0.1.24)** **Two Fire Lingerings both burn** (`effects.mjs:551`; bugs-E 3) [n899-not-one-step]
+- [x] **(v0.1.24)** **On the PC sheet, Smite's 3 AP chip opens at 2 AP** (`actor-sheet-pc.hbs:6`, `pcsheet.mjs:335-352`; bugs-A 2) [n954-action-rows]
+- [x] **(v0.1.24)** **Cuir Bouilli's drawn Evade area is larger than the ruler allows** (`moverules.mjs:49`; bugs-A 1) [w949-sylwen-looks]
+- [x] **(v0.1.24)** **The HUD's "Dragging" row stays after the drag ends** (`held.mjs:135`, `hud.mjs:1384`; bugs-C 3) [n1001-drag]
+- [x] **(v0.1.24)** **The staged test Effect of chain-begin and chain-gm uses a wrong key** (`checkstage.mjs:52`; bugs-F 4) [chain-begin]
+- [ ] **Small leftovers of the v0.1.24 review:** a page reloaded while a Save card's damage is landing can leave that card with no Damage button (`inline.mjs saveDamage`, `dealing`); the author and the GM pressing Damage in the same instant can still deal it twice; an Evade that waits for a Save nobody rolls opens after 3 minutes (`evadeafter.mjs`).
+- [ ] **For Lucas to decide** (each may be on purpose; the questions are at the end of each bugs file): a refused drag and Cuir Bouilli's free square; the Fists from the sheet; Try it with no Action; 3 AP after getting up; no notice for a one-Version Action without AP; Move back's refund; Lay On Hands' Setup; whose cover it is; "Used this turn" after Heat Haze's 0 AP; the Woven seal's picture; Bite's Evade button; two Begins at once; a chain's crosshairs.
+- [ ] **The drag's route still counts every square of rubble free for Cuir Bouilli's Evade** (`pathfind.mjs findRoute`; the drawn area, the ruler and the refusal are right): through 2 or more squares of rubble it may keep the straight way where a way around costs less. Give it the area's `freeOnce` (`movearea.mjs`).
+
+## THE RULEBOOK AUDIT (Lucas's answers, 2026-12-27; the card texts are in v0.1.18, the rules in v0.1.21)
+
+He approved all 19 fixes. How to build each, its files, risks and tests: `book/audit-2026-12-27/options-2.json`, by id. F1-001, F1-004 and R3-006 read the same Initiative number: build them together. F2-002, F2-006 and F2-007 may add an option to the Effects system: he said yes to them on the page.
+
+- [x] **(v0.1.21: places are traded, `places.mjs`; t762)** **F1-001** Swapping Initiative with tied creatures.
+- [x] **(v0.1.21: `actions.mjs`, `ccdamage.mjs`; t780)** **F1-002** A Critical for each target.
+- [x] **(v0.1.21: `damage.mjs`; t780)** **F1-003** A Minion that becomes Bloodied.
+- [x] **(v0.1.21: only a squad shares a slot; t762)** **F1-004** Tied creatures don't share a slot.
+- [x] **(v0.1.21: it stays and costs its AP each turn; t674, t764)** **F1-005** Slowed with its own duration.
+- [x] **(v0.1.21: `forcedmove.mjs`; t781)** **F1-006** Collision counts to the chosen square.
+- [x] **(v0.1.21: `areafx.mjs`; t781)** **F1-007** Entering when you cross the whole area.
+- [x] **(v0.1.21: `forcedmove.mjs`; t781)** **F1-008** Reposition inside the same hazard.
+- [x] **(v0.1.21: `down.mjs`; t765)** **F1-009** Boons and Banes on the Dying Check.
+- [x] **(v0.1.21: an NPC threatens with its [Melee] Basic attacks; `flanking.mjs`; t783)** **F1-010** Who threatens.
+- [x] **(v0.1.21: t766)** **F1-011** Riled, Winded and Boss Punch texts.
+- [x] **(v0.1.21: t766)** **F1-012** The help text of Ranged.
+- [x] **(v0.1.21: data; t787)** **F2-001** Almain Rivet only cancels the flanking Boon.
+- [x] **(v0.1.21: `until: "endOfOriginTurn"`; t764)** **F2-002** Feint's Critical ends with your turn.
+- [x] **(v0.1.21: data; t787)** **F2-003** Living Stone answers the Action only.
+- [x] **(v0.1.21: data; t787)** **F2-004** Blood for Blood answers the Action only.
+- [x] **(v0.1.21: an existing fact, no new option; t787)** **F2-006** Light Step covers Advances only.
+- [x] **(v0.1.21: `rangeBanes: "far"`; t787)** **F2-007** Take Aim at maximum range.
+- [x] **(v0.1.21: data; t787)** **F2-009** Living Stone and Field Harness bonuses count toward the limit of 4 (`countsAs: "bonus"`). The armor's gets no Item name (his note on X1-006: "lets leave armor without item name").
+
+**His decisions that Foundry has to follow** (the rule is in the book; the ones marked "check" weren't compared with the code):
+
+- [x] **(v0.1.21: t782)** **C1-010** two Pushes from one Action: only the highest value counts (the card shows two buttons).
+- [ ] **C1-011** Weapon Infusion (Thrown): the player chooses the Distance; the card's Foundry text waits for it.
+- [x] **(v0.1.21: t786)** **C2-011** Leaning doesn't end Hide (`hide.mjs` highCoverAgainst).
+- [x] **(v0.1.21: t781)** **C2-016** Relocate with a weapon uses its Range as your Reach for the path (`forcedmove.mjs`).
+- [x] **(v0.1.21: t780)** **R3-003** damage halved or split against a Minion: half of the ticks, rounded up (`damage.mjs` minionTicksOf).
+- [x] **(v0.1.21: before any of them has acted, one pays; t762)** **R3-006** a squad swaps Initiative as one (`combat.mjs` performSwap).
+- [x] **(v0.1.21: `turnend.mjs` atTurnEnd; t764, t765)** **R1-006** check: the end of a turn: Check, damage, EoT effects, AP.
+- [x] **(v0.1.21: `sensemods.mjs`; t786)** **R2-016** check: an Action is against every creature it targets, allies included, but not yourself (Provoked, Vulnerable, Hidden); a willing ally who can't perceive you never makes it Favored.
+- [x] **(v0.1.21: the hourly healing is gone; `sleep.mjs`; t765)** **R1-002** check: no healing every hour while Unconscious; a Down creature gets up after 1 hour with 1 Health left (they choose Vigor or Resolve).
+- [x] **(v0.1.21: already right; t786)** **R1-009** check: a Last Gasp happens even after another Reaction to the same Action.
+- [x] **(v0.1.21: a switch in the roll window; t785)** **R1-013** check: Nonlethal is free on an Action with no roll and no Save.
+- [x] **(v0.1.21: t784)** **R2-003** check: a movement stopped in another creature's square goes back to the last free square.
+- [x] **(v0.1.21: t784)** **R2-013** check: a Bloodied enemy doesn't block the diagonal.
+- [x] **(v0.1.21: both already right; t764, t765)** **R2-008, R1-005** check: two Slowed end together; a hit on a fallen PC is one roll on the Table.
+- [x] **(v0.1.21: t785)** **R4-001, R4-003** check: Safe spares allies the Lingering; Echo lengthens every duration in rounds.
+- [x] **(v0.1.21: t784)** **X1-001** check: a Setup you must make, disrupted, loses the whole Action.
+- [x] **(v0.1.21: t780, t781; one card left, below)** **X1-003, X1-004** check: Resistance lowers the blow and its Collision; split damage is split first.
+- [x] **(v0.1.21: `places.mjs`, `combat.mjs` placeChanges; t763)** **R1-014** a creature that falls Unconscious while Down moves to just before that turn, and back when they get up (`combat.mjs`; build it with F1-001, F1-004, R3-006).
+- [x] **(v0.1.21: already right; t764)** **X1-007** check: a Grunt or a Minion can't go over 3 AP.
+
+**Left after v0.1.21 (his answers of 2026-12-27 are built; what is open is by hand):**
+
+- [x] **(v0.1.22: `optional` on a distance rule; `split.mjs` distanceChoice; t593, t639)** **C1-011** Weapon Infusion (Thrown) asks which Distance the Action has.
+- [x] **(v0.1.22: `shareHalf` counts your own Resistance, `shareHalfUnresisted` is Bear the Blow's; t780)** **X1-004, Shield the Faithful (Ash Templar).**
+- [x] **(v0.1.22: a creature that falls keeps the new place, Lucas: "just keep initiative 'rearranged'"; t763, t768)** **R1-014, when a creature gets up between its two places.**
+- [x] **(v0.1.22: `ignores.flankingBoon`; t787)** **F2-001, Almain Rivet:** no Boon from flanking against them.
+- [x] **(v0.1.22: refused, Lucas: "No"; t763)** **A swap with a fallen ally who waits.**
+- [x] **(v0.1.23: `safe` goes with the damage and with every Effect sent; `ccdamage.mjs` spareFrom, `effects.mjs` safeSpares; t790)** Safe on a card's own damage (Fault Line) and on a Lingering from any card.
+
 ## FOUND IN FIGHT 3'S LOG (2026-12-26, v0.1.7)
 
 - [x] **(v0.1.11)** **The notes after fight 3's second play.** A drag whose straight line passes exactly between two squares takes the cheaper one (the Orc Warrior's N8 to J7 went over a pew: 6 squares, not 5). The initiative Swap is a line of the Encounter Log. Stoke's dice on a Save spell: the creature is chosen before the Saves, and its damage has them. Tests: n1024-tied-line, n1025-swap-line, n1026-stoke-save. Charge was already Melee only, on the card, in the Glossary and in Foundry.
@@ -115,10 +192,10 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.978)** **Rules text (book first):** Riled loses "Its twin, for Body and Instinct, is Winded."; Dwarves don't take Bulky from Heavy armor (only Bulky).
 - [ ] **Pyre Burst used twice:** Lucas retests; nothing changed. **Fault Line's strength:** still discussed.
 
-## PLACES IN THE TURN ORDER (Lucas, 2026-12-24; in the book, Chapter 2; nothing built)
+## PLACES IN THE TURN ORDER (Lucas, 2026-12-24; in the book, Chapter 2; the places built in v0.1.21)
 
-- [ ] **Fixed places:** set when Initiative is rolled, as many for each group as the largest has (a squad counts as one). Today `combat.mjs setupTurns` runs `zipper` on who is left each time, so deleting a dead creature from the tracker lets its side send the next one.
-- [ ] **Swap with an empty place:** `performSwap` trades two creatures' Initiative values, so it has nothing to trade with an empty place. `swapCandidates` offers allies only; the strip's Swap needs the empty places to click. The next creature's turn then starts.
+- [x] **(v0.1.21: `places.mjs`; t762)** **Fixed places:** set when Initiative is rolled, as many for each group as the largest has (a squad counts as one). Today `combat.mjs setupTurns` runs `zipper` on who is left each time, so deleting a dead creature from the tracker lets its side send the next one.
+- [x] **(v0.1.23: `combat.mjs` swapEmpties, `performSwap` with a place; t791)** **Swap with an empty place:** when there is one, the Swap button opens a window with the allies and the empty places. One with nobody left to act before it isn't offered (it would change nothing).
 - [x] **(v0.1.3: `effects.mjs durationStep`; t698)** **Durations count down on an empty place too** (a round's effect applied in the slot of a creature now dead or swapped away). With Foundry's Skip Defeated off, a Defeated creature's place counts one turn early.
 
 ## FOUND BY THE RULER AUDIT (2026-12-23; nothing built; each with its lines in `book/research/raw/2026-12-23-audit-foundry-math.md`)
@@ -155,7 +232,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.952)** **Step 1, the field:** an Action has `overcast: { school: [carry, echo, safe], stretches: [{ surge, text, tiers, gives }] }`. `tiers` are the Tiers it adds to; `gives` is the Effect or button it adds there. Its source is the book's card files; `cards.py` and `magic.mjs overcastRows` write the line from it. The sheet edits it.
 - [ ] **Step 2, rules on a stretch (when the next spells are written; needs Lucas's go):** a stretch may hold `rules[]`, counted for that cast only (the same rule types as an Effect's). That covers "Also ignores Medium Cover" by itself. It needs one extension: the chosen stretches as a source of rules during the use.
 - **Still by hand after both:** a stretch that adds a target (Fire Bolt) or places a second object (the Stone Slab).
-- [ ] **Burning Ground's stretch by hand:** "a creature the fire affects" names no Tier, so its Lingering is a button to click.
+- [x] **(v0.1.23: a stretch with `gives` and no Tier goes on the area, `magic.mjs` areaStretches; t790)** **Burning Ground's stretch:** its Lingering goes to each creature the fire affects.
 
 ## LUCAS'S NOTES ON v0.0.943 (2026-12-23; v0.0.948, `pack-magic-fixes`; not tried in Foundry)
 
@@ -189,7 +266,7 @@ A new one goes in t637's `KNOWN`, red on purpose, until its fix takes its line o
 
 - [x] **(v0.0.945)** The HUD's right-click card shows a spell's Path and School; a stretch's button in the roll dialog; Bleed renamed Lingering (key, status id, icon files); a stretch that names a Tier is on that Tier's line and applies with it; no spell prints [Magical]; one line for each stretch. t634.
 - [x] **(v0.0.945, the cause inferred)** Compendium sheets in Light: Item sheets still followed the type's default theme (`core.sheetThemes` `defaults`); v0.0.942 had fixed only the characters' (`theme.mjs followScheme`). n945-compendium-theme.
-- [ ] **A stretch that names no Tier is still by hand:** Burning Ground's Lingering, Fire Bolt's second target, the Witch's (its button or the text is on the chat card).
+- [ ] **A stretch that names no Tier is still by hand:** Fire Bolt's second target, the Witch's (its button or the text is on the chat card). Burning Ground's Lingering is built (v0.1.23).
 
 ## LUCAS'S REPORT ON v0.0.923 (2026-12-23; v0.0.942; not tried in Foundry)
 

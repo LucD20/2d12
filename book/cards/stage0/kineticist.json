@@ -63,7 +63,7 @@
     },
     {
      "label": "Critical",
-     "text": "[V] 1d8! Bl; Pushed 1."
+     "text": "[V] 1d8! Bl; Pushed 2."
     },
     {
      "label": "Bloodied",
@@ -170,7 +170,7 @@
      "body": [
       {
        "label": "Effect",
-       "text": "Toggle while your **Fire Gate** is active: smoke and shimmering heat rise off you, so you give **Medium Cover** (instead of Low Cover) to creatures behind you. It doesn't spend the Encounter use."
+       "text": "Toggle while your **Fire Gate** is active, with no Area and no Save: smoke and shimmering heat rise off you, so you give **Medium Cover** (instead of Low Cover) to creatures behind you. It doesn't spend the Encounter use."
       }
      ]
     },
@@ -223,7 +223,7 @@
    "blocks": [
     {
      "heading": "2 AP",
-     "area": "4 Line",
+     "area": "Line 4",
      "body": [
       {
        "label": "Tier 1",
@@ -245,7 +245,7 @@
     },
     {
      "heading": "3 AP",
-     "area": "6 Line",
+     "area": "Line 6",
      "body": [
       {
        "label": "Tier 1",
@@ -261,7 +261,7 @@
       },
       {
        "label": "Effect",
-       "text": "The Line becomes Difficult Terrain (2 rounds), plus raise a **Stone Slab** in one empty square of the Line (it ends with the Line; blocks movement & LoE, gives Cover like a wall; its Defenses are your Power DC; breaks if one Action deals 5+ damage)."
+       "text": "The Line becomes Difficult Terrain (2 rounds), plus raise a **Stone Slab** in one empty square of the Line (it ends with the Line; blocks movement and Line of Effect, gives Cover like a wall; its Defenses are your Power DC; breaks if one Action deals 5+ damage)."
       }
      ]
     }
@@ -324,7 +324,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "Also affects one adjacent enemy."
+      "text": "Also affects one enemy adjacent to the target."
      }
     ]
    }
@@ -348,7 +348,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "For 1 round, the Area is **[OT: Obscured]**, and whenever a creature inside it uses an Action that doesn't move them, they take **[V] 2 Fi** after the Action resolves."
+     "text": "For 1 round, the Area is **[OT: Obscured]**, and whenever a creature inside it uses an Action that doesn't move them, they take **[V] 2 Fi** after the Action resolves (once, its Linked Actions included)."
     }
    ],
    "overcast": {

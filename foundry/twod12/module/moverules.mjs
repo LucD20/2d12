@@ -46,7 +46,7 @@ export function enterCostOf(m, sq) {
   if (m.drag) return enterCostOf({ ...m, drag: 0 }, sq) + m.drag;   // v0.1.1: Dragging (held.mjs)
   if (m.ignoring) return 0;
   const h = squareHard(m, sq);
-  if (h.terrain) return m.evading ? (m.first ? (m.firstFree ? 0 : 1) : Infinity) : 1;
+  if (h.terrain) return m.evading ? (m.first && !sq.dark ? (m.firstFree ? 0 : 1) : Infinity) : 1;   // v0.1.24: not Darkness: the drag refuses it (moveplan.mjs)
   if (h.creature) return m.evading ? (m.passing ? 1 : Infinity) : 1;
   return 0;
 }

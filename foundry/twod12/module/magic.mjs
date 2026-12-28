@@ -74,6 +74,8 @@ export function overcastRows(actionOrSys) {
   return [...(ov.school.length ? [`${ov.school.map(k => SCHOOL_STRETCHES[k].name).join(", ")}.`] : []), ...ov.path.map(p => `+${p.surge} Surge: ${p.text}`)];
 }
 
+/** Pure: what the chosen stretches ("path:0", ...) that name no Tier give: the area's Hazardous Terrain gives it to each creature it affects. */
+export const areaStretches = (item, picked = []) => overcastOfAction(item).path.filter(p => (picked ?? []).includes(p.id) && p.gives && !p.tiers.length).map(p => p.gives);
 /** Pure (v0.0.945): the Version with what the chosen stretches give ({ tiers, gives }) written on their Tiers, so it shows, waits for the damage and
  *  applies as the card's own Tier text does. The same Version when none gives anything to a Tier. */
 export function withStretches(version, stretches) {

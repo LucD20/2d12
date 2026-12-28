@@ -5,6 +5,49 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## THE RULEBOOK AUDIT (Lucas, 2026-12-27: his 136 answers; in the book since v0.1.18)
+
+The record: `book/audit-2026-12-27/` (`answers.json`, and each exact text in `options-1.json` and `options-2.json`). Foundry's part: `foundry/foundry-backlog.md`, THE RULEBOOK AUDIT.
+
+- [x] **(book and cards)** 87 corrections and small wordings approved, with the text shown on the page.
+- [x] **R2-016** What an Action "against" a creature is: When it targets any creature but you.
+- [x] **R1-006** The order at the end of a turn: Check, damage, effects end, AP.
+- [x] **P1-001** A Charge at a target that moves: Keep the first line.
+- [x] **R1-005** A blow on a fallen, Unconscious PC: Every hit is one roll, and they stay Unconscious.
+- [x] **R1-009** A Last Gasp after another Reaction: Yes, a Last Gasp doesn't count.
+- [x] **R1-013** Nonlethal damage with no roll: It is free.
+- [x] **R2-003** Stopped inside another creature's square: In the last free square behind you.
+- [x] **R2-008** Two Slowed on the same creature: No, both end together.
+- [x] **R2-013** A diagonal beside a Bloodied enemy: Yes, the diagonal is free.
+- [x] **R2-015** How far away a Burst's corner is: When one square that touches it is in range.
+- [x] **R2-017** Swapping places with a creature in a fire: Yes, if the one who enters it is willing.
+- [x] **R4-003** Echo on a spell with two durations: Every duration in rounds grows by 1.
+- [x] **X1-001** A Setup you must make is stopped: "Must" wins: the whole Action is lost.
+- [x] **X1-004** Whose Resistance counts on split damage: Split first, then each uses their own.
+- [x] **R1-018** What the name Support means: Any effect that helps you, when the card says so.
+- [x] **R4-001** Safe and a Lingering: Yes, a Lingering is damage.
+- [x] **X1-003** Resistance to a blow and its Collision: Both: each is lowered by 2.
+- [x] **X1-007** The most AP a creature can have: The number the creature normally has.
+- [x] **C1-007** Hold the Hex on an EoT effect: No: only effects counted in rounds.
+- [x] **C1-010** Two Pushes from one Action: Only the highest value.
+- [x] **C1-011** Weapon Infusion: which Distance is shorter: The player chooses.
+- [x] **C2-007** An NPC's main hand and off hand: As a PC: the second weapon is off hand.
+- [x] **C2-011** Leaning while hidden: Yes: Leaning doesn't end Hide.
+- [x] **C2-016** Relocate with a long weapon: Yes: the weapon's Range replaces your Reach.
+- [x] **F2-005** Opportunity Attack and Advances inside Actions: Yes: every Advance can be answered.
+- [x] **R3-001** Ticks when one Action rolls twice: Yes: each roll removes its Tier's ticks.
+- [x] **R3-003** Halved damage against a Minion: Yes: half of the ticks, rounded up.
+- [x] **R3-006** Swapping Initiative with a squad: Yes: the squad swaps as one.
+- [x] **R1-002** Sleep and the healing every hour. Lucas: "this should be inside Sleep, the activity, not saying an unconscious creature heal. A downed unconscious creature gets up after 1 hour." Then (v0.1.19): the creature "heals so they have 1 HP (resolve or vigor, their choice). Because some players could be down to 1 hp, damage themselves, just so they heal up more." Chapter 4: the healing every hour is gone; a Down, Unconscious creature that is neither Dying nor Shattered wakes after 1 hour with 1 Health left. "Sleep only removes nonlethal."
+- [x] **X1-006** refused: "lets leave armor without item name."
+- [x] **(book and card, v0.1.20) X1-002** Not One Step is an Interrupt, so it comes before the step out of reach (Lucas: "Yes"). Chapter 2: an Interrupt finds the creature in the square they are about to leave, a Trigger in the one they entered.
+- [x] **(book, v0.1.20) R1-011** At-will: only a repeated [Strike] is Doomed; any other Action takes 1 Bane for each earlier use in the turn (Lucas: "Yes").
+- [x] **(book, v0.1.20; changed in v0.1.22) R1-014** a creature that falls Unconscious while Down moves to just before that turn and keeps that place for the rest of the encounter, back up or not (Lucas, 2026-12-27: "Should we just keep initiative 'rearranged'? I think its alright to be fair"). They got the old place back before. One who keeps fighting stays.
+- [x] **(book, v0.1.22) Swapping Initiative with an Unconscious ally:** not allowed (Lucas: "No"). Claude's choice: any Unconscious ally, a sleeping one too.
+- [x] **(book, v0.1.19) R2-016, helping an Unconscious ally isn't Favored.** Lucas: "no, the targets senses doesn't count for this one." Chapter 3, Senses: never against a willing ally.
+- [x] **Added after the review (Claude's choices, Lucas can revert any):** a Tumble's roll is against the enemy it rolls against (else Coat of Plates did nothing); an EoT effect gained in the end-of-turn steps lasts until the end of your next turn; two Minions that split damage split its ticks, the first rounding up.
+- [x] **(card, v0.1.19) Elemental Blast (Earth), Critical: Pushed 2.** Lucas: "make it pushed 2"; with C1-010 only the highest Push counts.
+
 ## A COST IN AN EFFECT (Lucas, 2026-12-26: "start the Effect as a cost pack"; Foundry v0.1.15)
 
 - [x] **(book, Chapter 2, A Cost in an Effect; Foundry v0.1.15)** An Action can cost an effect's value, written after its AP ("2 AP · 3 Fury"). You need all of it; you pay it with the AP, before the roll, and what the effect gives counts only what is left; at 0 it ends; an effect with no value counts as 1; a use that costs no AP still pays it; with several instances you pay from the highest. Question 27 of the Effects review. The details are Claude's, for Lucas to confirm. No card uses it yet.

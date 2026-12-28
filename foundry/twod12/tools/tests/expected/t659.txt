@@ -10,7 +10,7 @@ ok   Only against with nothing chosen: not offered, and the word says so
 ok   a player character has no rank
 ok   no enemy sets it off: only Never stops it
 [twod12 Reactions] damage: offered none; left out: Shield of Faith (Aveline (level 1): against [Strike] Actions)
-[twod12 Reactions] damage + stateChange: offered none; left out: Stone Blood (Durgan (level 1): against [Melee] Actions), Blood for Blood (Orc Warrior: no creature to use it on (user)), Blood for Blood (Orc Two: while they're Bloodied), Judge (Durgan (level 1): against the creature they Judged), Judge (Aveline (level 1): against the creature they Judged)
+[twod12 Reactions] damage + stateChange: offered none; left out: Stone Blood (Durgan (level 1): against [Melee] Actions), Blood for Blood (Orc Warrior: from the Action itself), Blood for Blood (Orc Two: while they're Bloodied), Judge (Durgan (level 1): against the creature they Judged), Judge (Aveline (level 1): against the creature they Judged)
 ok   the GM's Reactions too: the orc's, only against Aveline
 the word: Durgan (level 1): Judge, Rebuke, Stone Blood | Aveline (level 1): Judge, Push Through, Shield of Faith | Orc Warrior: Blood for Blood
 ok   every Reaction with a trigger has it, but those that go off by themselves

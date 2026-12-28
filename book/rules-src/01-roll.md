@@ -206,7 +206,7 @@ Each applies **once** to each subtype that an Action or effect deals you. Add up
 > [!example]
 > Peter has Resistance Fire 5 and is hit by "[V] 1d8 Fi + [R] 5 Fi". The 1d8 rolls 4, so the Action deals 9 Fire: 4 Vigor and 5 Resolve. His Resistance lowers it once, to 4, and he chooses where the 4 lands: 4 Vigor, 4 Resolve, or a split such as 3 Vigor and 1 Resolve.
 
-Damage that comes back each turn, such as [[Lingering]], counts each time it lands: Resistance Fire 5 stops a Lingering 3 Fi entirely. So does damage a rule deals: Resistance Blunt 1 lowers each [[Collision]]'s damage by 1.
+Damage that comes back each turn, such as [[Lingering]], counts each time it lands: Resistance Fire 5 stops a Lingering 3 Fi entirely. So does damage a rule deals: Resistance Blunt 1 lowers each [[Collision]]'s damage by 1, even when it already lowered the same Action's damage.
 
 Two Resistances or two Weaknesses of the same subtype don't add up: the highest applies (see [[Stacking]]). A line that names several subtypes is one for each: Resistance Fire 2, Cold 2 is Resistance Fire 2 and Resistance Cold 2.
 
@@ -242,7 +242,7 @@ You roll every die that any of the targets needs, and each target uses only the 
 
 Round up by default. When a rule divides or multiplies a number and the result isn't a whole number, round it up, unless the rule says otherwise.
 
-**Halving and splitting damage.** Halving damage halves each subtype on its own, and so does splitting it between creatures: 7 Slash and 3 Fire split between two creatures is 4 Slash and 2 Fire for the one the card names first, 3 Slash and 1 Fire for the other. A split never makes more damage than there was: the one named first takes the rounded-up half of each subtype (halved as below when it hits both Vigor and Resolve), the other the rest. A creature that **takes half** of some damage takes the rounded-up half of each subtype (7 Slash and 3 Fire become 4 Slash and 2 Fire; a subtype that hits both Vigor and Resolve is halved once, as one amount, and the odd point stays in the pool that had more of it, Vigor on a tie: 3 Slash to each becomes 2 Vigor and 1 Resolve), after the creature's Resistance and Weakness and before damage reductions and Guard (see [[Guard]]): halved, 1 damage is still 1.
+**Halving and splitting damage.** Halving damage halves each subtype on its own, and so does splitting it between creatures: 7 Slash and 3 Fire split between two creatures is 4 Slash and 2 Fire for the one the card names first, 3 Slash and 1 Fire for the other. A split never makes more damage than there was: the one named first takes the rounded-up half of each subtype (halved as below when it hits both Vigor and Resolve), the other the rest. **The split comes first:** each creature then applies their own Resistance, Weakness, reductions and Guard to their part. A creature that **takes half** of some damage takes the rounded-up half of each subtype (7 Slash and 3 Fire become 4 Slash and 2 Fire; a subtype that hits both Vigor and Resolve is halved once, as one amount, and the odd point stays in the pool that had more of it, Vigor on a tie: 3 Slash to each becomes 2 Vigor and 1 Resolve), after the creature's Resistance and Weakness and before damage reductions and Guard (see [[Guard]]): halved, 1 damage is still 1.
 
 ## Reading an Action
 
@@ -277,7 +277,7 @@ The lines are written in the order they happen.
 
 - **A Version** is the same Action at another cost. Its heading is the cost ("1 AP", "2 AP"), and you pay the cost of the Version you use. The card's cost lists them all: "2 or 3 AP", "1, 2 or 3 AP".
 - **A Mode** is one of several things the card can do at the same cost. Its heading is the Mode's name, followed by the traits only that Mode has. Each time you use the card, you choose one Mode.
-- **Each part** has its own lines, and its own Distance, Area and Target when they differ. Lines written above the parts belong to all of them.
+- **Each part** has its own lines, and its own Distance, Area and Target when they differ. Lines written above the parts belong to all of them, and so does a **Special** line after the last one.
 - **A costlier Version** that rolls the same Tiers as a cheaper one writes only what it adds: "**3 AP:** As the 2 AP Version, with 1 more die on every Tier" is the 2 AP Version's Tiers with the die added, plus its own lines.
 - **The Frequency** counts every use of the card, whichever Version or Mode.
 
@@ -295,7 +295,7 @@ The numbers on the two cards below are the numbers of the list. The first card n
 | [[Weapon Damage\|**[W]**]] | The damage of your weapon. |
 | [[Weapon Damage\|**[D]**]] | Your weapon's die on that Tier, rolled once more. |
 | [[Rules Language\|**[Trait]**]] | An Action with that trait: "a [Strike] Action", "[Melee] Actions". Several traits in one pair of brackets mean an Action with all of them: "[Ranged, Weapon] Actions". |
-| [[Modifier Damage\|**[Mod]**]] | Damage equal to the Modifier used on the roll: your Arms Modifier on an Arms roll, your Power Modifier on a Power roll, your Signature Modifier on a Signature roll, or your Attribute Modifier on an Attribute Action. |
+| [[Modifier Damage\|**[Mod]**]] | Damage equal to the Modifier used on the roll: your Arms Modifier on an Arms roll, your Power Modifier on a Power roll, your Signature Modifier on a Signature roll, or your Attribute Modifier on an Attribute Action. On a [Save] Action, the Modifier its DC uses. |
 | [[Hazardous Terrain\|**[HT: …]**]] | Hazardous Terrain: written in the text of an effect that creates an area, with its patterns (Entering, Turn, Movement). |
 | [[Damage Subtypes\|{{dc:Bl}}, {{dc:Co}}, {{dc:Ho}}, {{dc:Pi}}, {{dc:Ps}}, {{dc:Sl}}...]] | Damage subtypes, always two letters: Blunt, Cold, Holy, Pierce, Psychic, Slash... |
 | [[Weapon Range\|**Distance: Weapon**]] | The Range of the weapon you use for the Action. **Distance: Reach** is your Reach. |

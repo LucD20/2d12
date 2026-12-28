@@ -25,13 +25,13 @@ export function mkTok(id, x, y, o = {}) {
   t.actor = {
     documentName: "Actor", uuid: `Actor.${id}`, id, name: o.name ?? id, type: "npc", img: "",
     system: { pool: 30, totalDamage: 0, reach: 1, bloodied: false, strained: false, senses: { hearing: o.hearing ?? 10 }, tags: new Set(o.tags ?? []), ...(o.system ?? {}) },
-    statuses: new Set(o.statuses ?? []), effects, itemTypes: { action: items, weapon: [] }, items: { get: i => items.find(x => x.id === i) },
+    statuses: new Set(o.statuses ?? []), effects, itemTypes: { action: items, weapon: [] }, items: { get: i => items.find(x => x.id === i), [Symbol.iterator]: () => items[Symbol.iterator]() },
     getFlag: (ns, k) => (ns === "twod12" ? flags[k] : undefined), getActiveTokens: () => [t], testUserPermission: () => true
   };
   return t;
 }
-/** A melee claw: gives its creature a threat of 1 (flanking.mjs threatProfile), as a [Melee] Action that deals damage. */
-const claw = () => ({ id: "claw", name: "Claw", type: "action", getFlag: () => undefined, system: { traits: new Set(["melee", "strike"]), distance: "", versions: [{ ap: 1, t2: [{ dice: "1d6" }] }], frequency: "atwill" } });
+/** A melee claw: gives its creature a threat of 1 (flanking.mjs threatProfile), as its melee Basic attack. */
+const claw = () => ({ id: "claw", name: "Claw", type: "action", getFlag: () => undefined, system: { basicAttack: true, traits: new Set(["melee", "strike"]), distance: "", versions: [{ ap: 1, t2: [{ dice: "1d6" }] }], frequency: "atwill" } });
 /** The shipped Reaction as an item the readers see (its traits a Set, as the data model makes them). */
 export function asItem(it) {
   const s = JSON.parse(JSON.stringify(it.system));

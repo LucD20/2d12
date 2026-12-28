@@ -25,7 +25,7 @@
     },
     {
      "label": "Effect",
-     "text": "Make a Basic Attack against the target."
+     "text": "Make a [Melee] Basic Attack against the target."
     }
    ]
   },
@@ -83,7 +83,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "Your next [Spell] Action this turn has **double** its Distance (with range bands, only the first band doubles)."
+     "text": "Your next [Spell] Action this turn has **double** the Distance its card writes (with range bands, only the first band doubles); [[Overcast|Carry]] adds to that."
     }
    ]
   },
@@ -114,7 +114,7 @@
      "body": [
       {
        "label": "Effect",
-       "text": "Your next [Power, Strike] Action this turn has a Distance of 4 / 8 / 12 sq. if its own is shorter, and on a Tier 3 the target is Pushed 1."
+       "text": "Your next [Power, Strike] Action this turn can have a Distance of 4 / 8 / 12 sq. instead of its own, and on a Tier 3 the target is Pushed 1."
       }
      ]
     }

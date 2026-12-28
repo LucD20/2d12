@@ -1,0 +1,509 @@
+[
+ {
+  "id": "R1-001",
+  "where": "Chapter 2, Reactions: Interrupts before Triggers",
+  "kind": "contradiction",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "When an Interrupt and a Trigger respond to the same Action, every Interrupt resolves before any Trigger."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "An Interrupt or a Trigger happens at the moment it names, as above, not at the end of the triggering Action."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "| An Action's roll (\"gets a Tier 1 or Tier 2\") | none: a Reaction can't change that roll | once its Tier against a target is known, for each target |"
+   },
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "quote": "Every Interrupt resolves before any Trigger on the same Action."
+   }
+  ],
+  "problem": "One Action holds several moments. A goblin's Advance leaves a square 2 squares from the Paladin (Trigger: \"an enemy within 2 squares of you moves\") and four squares later would enter a square adjacent to the Archer (Interrupt). The first rule says the Archer's Interrupt resolves before the Paladin's Trigger; the second says each happens at its own moment, so the Trigger comes first. The same happens in one Strike: a Trigger on its Tier comes before an Interrupt on its damage in the table, and after it by the first rule.",
+  "readings": [
+   "Every Interrupt on the Action comes first, whatever the moments",
+   "The order holds only between Reactions that answer the same moment"
+  ],
+  "searched": "Interrupt, Trigger, moment, same Action in 01, 02, 03, 07, 09, 14 and the cards' Interrupt and Trigger lines",
+  "confidence": "high"
+ },
+ {
+  "id": "R1-002",
+  "where": "Chapter 4, Unconscious and Sleep",
+  "kind": "contradiction",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "While Unconscious and not Dying nor Shattered, every hour you remove damage equal to what one of your Rally Points removes."
+   },
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "While you are actually asleep you are [[Unconscious]]"
+   },
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "**A sleeping creature is Unconscious** (keeping a quiet watch isn't sleeping)."
+   },
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "Completing a Sleep **removes all of your Nonlethal damage** and lets you use your Daily Actions again."
+   }
+  ],
+  "problem": "A sleeping creature is Unconscious, and an Unconscious creature that isn't Dying or Shattered removes a third of its Health Pool in damage every hour. So three hours asleep remove all damage, Lethal included, for no Rally Point. Sleep says it removes only the Nonlethal damage, and the Rest and the rough Rest list removing all damage as what they give.",
+  "readings": [
+   "Anyone who sleeps 3 hours wakes at full Health",
+   "The hourly healing is only for a creature knocked Unconscious, and Sleep removes Nonlethal damage only"
+  ],
+  "searched": "hour, Unconscious, asleep, Sleep in every chapter; nothing excepts sleepers. The rules backlog's Chapter 4 review (2026-11-07, open) names the same hole as a proposal, never applied",
+  "confidence": "high"
+ },
+ {
+  "id": "R1-003",
+  "where": "Chapter 4, Guard",
+  "kind": "missing-rule",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "When you take damage, your Guard takes it first (Vigor or Resolve damage alike), and only the rest reaches your Health."
+   },
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "then damage reductions; Guard takes what is left."
+   },
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "and you choose which pool the reduction comes off."
+   },
+   {
+    "file": "foundry/twod12/module/guard.mjs",
+    "quote": "first: the pool the Guard takes first (the damaged creature's choice, Ch. 4)"
+   }
+  ],
+  "problem": "Nothing says which damage the Guard takes when one hit deals both pools. A PC with Guard 6 takes 5 Vigor and 5 Resolve: whether 4 Vigor or 4 Resolve is left can decide Bloodied, Strained and the Dominant Damage. Resistance has the rule (the target chooses); Guard and flat damage reductions (\"deal 3 less damage\") don't. Foundry's code cites Chapter 4 for a rule the chapter no longer has.",
+  "readings": [
+   "The damaged creature chooses",
+   "The Guard takes the damage in the order the card writes it"
+  ],
+  "searched": "Guard, reduction, reduces, less damage, pool in every chapter and card; Foundry's guard.mjs",
+  "confidence": "high"
+ },
+ {
+  "id": "R1-004",
+  "where": "Chapter 2, Your Next Action",
+  "kind": "missing-rule",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "you must make that Action before the end of your current turn. If you don't, the effect is wasted."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "When an effect gives **another creature** their next roll or their next Action"
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "> Zack has a Feature: \"when an ally becomes Bloodied or goes Down, you gain 1 Boon on your next roll\"."
+   },
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "quote": "An effect on your next Action with no duration must be used before the end of your turn, or it is wasted."
+   }
+  ],
+  "problem": "The rule covers your own next Action during your own turn, and another creature's next roll. It doesn't cover one you give yourself during somebody else's turn, which is when Reactions and \"when...\" features do it. In the book's own example an ally usually becomes Bloodied on an enemy's turn: Zack has no \"current turn\" then, so the table can't tell whether his Boon lasts to the end of that turn, or to the end of his own next one.",
+  "readings": [
+   "It is lost at the end of the turn in progress, so only a Reaction could use it",
+   "It lasts until the end of your next turn, as it does for another creature"
+  ],
+  "searched": "next roll, next Action, current turn, this turn in every chapter and card; This turn (Chapter 1) defines only the words \"this turn\"",
+  "confidence": "high"
+ },
+ {
+  "id": "R1-005",
+  "where": "Chapter 4, Unconscious against Dying",
+  "kind": "contradiction",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "If you take damage while you are both Unconscious and Down, you roll on the Dying or Shattered Table. If you weren't Dying or Shattered yet, check your Dominant Damage first and become one of them."
+   },
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "When you become Dying for the first time in an encounter, roll on the Dying Table. Then choose to **collapse** or **keep fighting**."
+   },
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "If you become Dying again in the same encounter, don't roll: choose to collapse or keep fighting."
+   },
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "You stabilize: you are no longer Dying, but you stay Unconscious."
+   }
+  ],
+  "problem": "A PC collapses, stabilizes, and is then hit by an area. They become Dying again: Dying says don't roll, Unconscious says roll. For a PC knocked out by Nonlethal damage and then hit, it is their first time Dying, so both sentences ask for a roll: one or two? And Dying then lets them choose to keep fighting, so a blow would wake a creature that lay Unconscious.",
+  "readings": [
+   "An Unconscious creature that is hit always makes one roll and stays Unconscious",
+   "Dying applies whole: a roll only the first time, then a choice that can put them back on their feet"
+  ],
+  "searched": "Dying, stabilize, collapse, keep fighting, Unconscious in 02, 04, 08, 09",
+  "confidence": "high"
+ },
+ {
+  "id": "R1-006",
+  "where": "Chapter 2, Ends Their Turn; the end of a turn",
+  "kind": "missing-rule",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "their [[Lingering]], their effects that end (EoT), and their AP regained."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "after everything else that happens then, you **regain AP**"
+   },
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "at the end of each of your turns, you take X damage"
+   },
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "**If you keep fighting,** at the end of each of your turns, make a Body Check:"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "\"When a creature ends their turn in this area.\""
+   }
+  ],
+  "problem": "Only the AP have a place at the end of a turn (last). Lingering damage, the Dying or Shattered Check, Hazardous Terrain (Turn) and EoT effects ending have no order between them, and the list leaves two of them out. A Dying PC who keeps fighting with Lingering 3 may collapse after the Check the damage causes; whether the end-of-turn Check comes before or after decides whether they use the collapse table, whose Tier 3 stabilizes them. A Bane that lasts EoT counts on the Check or doesn't, by the same missing order.",
+  "readings": [
+   "The order of the list: Lingering, then EoT effects end, with the Check somewhere unsaid",
+   "The creature or the GM picks the order"
+  ],
+  "searched": "end of your turn, ends their turn, Lingering, EoT, order in 02, 03, 04, 08, 09, 14",
+  "confidence": "high"
+ },
+ {
+  "id": "R1-007",
+  "where": "Chapter 2, Disrupting Actions",
+  "kind": "contradiction",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "When an Interrupt does, the Action never starts and nothing of it happens."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "What already happened stays, and a disrupted movement ends in the square the creature was in."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "If the movement is disrupted, it ends in the square the creature was in when the Reaction was taken."
+   }
+  ],
+  "problem": "An Interrupt can come in the middle of a movement: \"the target would enter a square adjacent to you\", four squares into an Advance. If it disrupts the Advance, the first sentence says nothing of the Action happens, so the creature is back where they started. The other two say they stay in the square they had reached.",
+  "readings": [
+   "The creature returns to their starting square",
+   "The creature stops in the square they were in"
+  ],
+  "searched": "disrupt in every chapter and card; Entering a Square, Moving Closer, Moving Away, the table of moments",
+  "confidence": "high"
+ },
+ {
+  "id": "R1-008",
+  "where": "Chapter 2, Reactions: a target that is no longer valid",
+  "kind": "missing-rule",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "Then the Action goes on with what it has left, if it still can."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "| An Action is used (\"would use\", \"uses a [Strike] Action against\") | once its AP are paid, before its roll | once it has resolved |"
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "the remaining creatures still lose the AP as if they had used the Reaction."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "Only then, if the Setup had named a target, you can choose another target for the rest of the Action."
+   }
+  ],
+  "problem": "A Reaction that answers \"uses a [Strike] Action against\" happens after the AP are paid and before the roll. If it moves the target out of the Distance or Line of Effect, the book doesn't say what the attacker has left: the AP lost, another target, or the attack rolled anyway because the target was valid when chosen. The rule is written for a Reaction whose target is gone, for a Setup and for a Chain, not for an ordinary Action.",
+  "readings": [
+   "The Action has no target left: it does nothing and its cost is lost",
+   "The attacker chooses another valid target",
+   "Targets were checked when the Action was used, so it goes on"
+  ],
+  "searched": "valid target, legal target, invalid, out of reach, out of range, Targets, Setup, Linked Actions, Chain in every chapter and card",
+  "confidence": "medium"
+ },
+ {
+  "id": "R1-009",
+  "where": "Chapter 2, Once per triggering Action, and Last Gasp",
+  "kind": "two-readings",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "You can react only once to the same Action, but several creatures can react to it."
+   },
+   {
+    "file": "book/rules-src/07-traits.md",
+    "quote": "It is still a Reaction: it doesn't happen if you can't use it then"
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "except a [[Last Gasp]] Reaction (\"You go Down\"), which happens by itself."
+   }
+  ],
+  "problem": "A creature uses a Reaction against a Strike (an Interrupt on its damage, for one), and the same Strike puts them Down. A Last Gasp happens by itself, but it is still a Reaction and they have already reacted to that Action. The trait lists what stops a Last Gasp (Staggered, its Frequency, its cost), and this limit isn't named either way.",
+  "readings": [
+   "The one Reaction to that Action is spent: no Last Gasp",
+   "A Last Gasp isn't chosen, so the limit doesn't touch it"
+  ],
+  "searched": "Last Gasp in 02, 07, 09, 14 and the cards; once per triggering Action",
+  "confidence": "medium"
+ },
+ {
+  "id": "R1-010",
+  "where": "Chapter 4, Dying: when the Dominant Damage changes",
+  "kind": "two-readings",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "The higher one is your **Dominant Damage**."
+   },
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "- **Resolve** is dominant: you become **Shattered**."
+   },
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "make a Body Check if it was Vigor damage, or a Mind Check if it was Resolve damage."
+   },
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "3. **Otherwise** (no Nonlethal damage, or any Lethal component took you Down): check your **Dominant Damage** and become **Dying** or **Shattered**."
+   }
+  ],
+  "problem": "A Dying PC who keeps fighting takes enough Resolve damage that Resolve is now dominant. The text checks the Dominant Damage when a creature goes Down and never says whether it is read again. It decides the Attribute of each Check, which Table is rolled, which kind of Wound follows, and whether becoming Shattered is a first time that needs a roll.",
+  "readings": [
+   "The state is fixed when you go Down",
+   "The state follows the Dominant Damage, so they become Shattered, with a first roll on its Table"
+  ],
+  "searched": "Dominant Damage, Dying, Shattered in 02, 04, 08, 09",
+  "confidence": "medium"
+ },
+ {
+  "id": "R1-011",
+  "where": "Chapter 2, At-will",
+  "kind": "two-readings",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "but each use after the first in a turn adds **1 Bane** to the roll."
+   },
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "quote": "A Frequency: any number of uses, 1 Bane for each use after the first in a turn"
+   },
+   {
+    "file": "foundry/twod12/module/hud.mjs",
+    "quote": "next: +${uses} Bane"
+   }
+  ],
+  "problem": "A creature uses Relocate (1 AP, At-will) three times in a turn. The third use can be read as 1 Bane (each repeat has its Bane) or as 2 (each repeat adds one more). The only example is a Strike, which is Doomed instead. Foundry gives 2.",
+  "readings": [
+   "1 Bane on the second and 1 on the third",
+   "1 Bane on the second and 2 on the third"
+  ],
+  "searched": "At-will in every chapter; Strike (Chapter 7), Basic attacks (Chapter 14); Foundry's atWillRepeat",
+  "confidence": "medium"
+ },
+ {
+  "id": "R1-012",
+  "where": "Chapter 2, Damage the Guard takes",
+  "kind": "contradiction",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "and nothing that waits for what that damage does, a Tier 3 included."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "once its Tier against a target is known, for each target"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/scoundrel.md",
+    "quote": "Trigger: An ally's [Strike] Action makes the target Bloodied or Strained, or is a Tier 3."
+   }
+  ],
+  "problem": "An ally's Strike is a Tier 3 and the target's Guard takes all of its damage. The table says a Trigger on the roll happens once the Tier is known, which doesn't depend on damage. The Guard rule says a Tier 3 isn't answered either, though a Tier isn't something damage does. A reader can't tell that \"a Tier 3 included\" cancels Triggers on the Tier, and it reads as if it could also cancel a Tier 3's rider, which Riders says always happens.",
+  "readings": [
+   "No Reaction to the Tier 3, since no damage got through",
+   "The Tier 3 is known before the damage, so the Reaction can be used"
+  ],
+  "searched": "Tier 3, Guard, Riders in 01, 02, 04; the cards' Trigger lines",
+  "confidence": "medium"
+ },
+ {
+  "id": "R1-013",
+  "where": "Chapter 4, Lethal and Nonlethal",
+  "kind": "missing-rule",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "any other Action can deal Nonlethal damage by taking a Bane as well."
+   },
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "A [[Save Actions|Save Action]] doesn't roll, so it switches the other way"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/paladin.md",
+    "quote": "Effect: [R] 2 + 1d6! Ho, and the target is Pressed 1 (EoT)."
+   }
+  ],
+  "problem": "Switching costs a Bane on the roll, or a Boon on the Save. Some Actions deal damage with neither. A PC who wants an enemy alive and would take them Down with such an Action has no Bane to take. An NPC that goes Down dies or falls Unconscious by which kind they have more of, so the answer matters.",
+  "readings": [
+   "With no roll there is no price: the switch is free",
+   "With no roll the Action can't switch"
+  ],
+  "searched": "Nonlethal in every chapter and card; At-will has its own line for an Action with no roll, this rule has none",
+  "confidence": "medium"
+ },
+ {
+  "id": "R1-014",
+  "where": "Chapter 2, Places: an NPC that gets back up",
+  "kind": "missing-rule",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "When an NPC goes Down, or any creature dies or leaves the fight, their place becomes empty: their group doesn't send another creature in their place."
+   },
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "When your damage drops below your Health Pool, you are no longer Down: Desperate, Dying and Shattered end, and if you are Unconscious, you wake up at once."
+   },
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "or fall **Unconscious** if they have more Nonlethal damage."
+   }
+  ],
+  "problem": "An NPC that falls Unconscious loses their place at once. If an ally then heals them, they wake and can act, but the book doesn't say whether the place is theirs again, or when they next have a turn.",
+  "readings": [
+   "Their old place is theirs again",
+   "They have no place, so no turn, for the rest of the fight"
+  ],
+  "searched": "empty, place, wake, heal, leaves the fight in 02, 04, 09, 14. The rules backlog has a near question open (creatures that join after Initiative), not this one",
+  "confidence": "medium"
+ },
+ {
+  "id": "R1-015",
+  "where": "Chapter 2, Initiative: Ties",
+  "kind": "missing-rule",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "**Ties** are broken by the higher Attribute Modifier used for the Initiative roll. If they are still tied, the Friendly creature (a PC or an ally of the PCs) goes first."
+   }
+  ],
+  "problem": "Two PCs who roll the same total with the same Modifier are both Friendly, so the last tie-break gives no answer. Two enemies, or the best of two enemy groups in a three-way fight, are the same case. The order inside a group sets who acts before which enemy.",
+  "searched": "tie, tied, Initiative, order in 02, 09, 14 (only a squad's inner order is given to the GM)",
+  "confidence": "high"
+ },
+ {
+  "id": "R1-016",
+  "where": "Chapter 4, Desperate and Dying: the Slowed they give",
+  "kind": "two-readings",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "You are [[Slowed]] 1, or increase your Slowed value by 1 (to a maximum of 3), while Desperate."
+   },
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "You are [[Slowed]] 1, or increase your Slowed value by 1 (to a maximum of 3), while Dying."
+   },
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "- If you take any **Lethal** damage, check your Dominant Damage and become **Dying** or **Shattered**."
+   }
+  ],
+  "problem": "A Desperate PC is Slowed 1, takes Lethal damage and becomes Dying. The text doesn't say Desperate ends. If its Slowed still counts, Dying increases it to 2 and the PC regains 2 AP; if it is replaced, they are Slowed 1 and regain 3.",
+  "readings": [
+   "Desperate ends first: Slowed 1",
+   "Dying adds to the Slowed they already have: Slowed 2"
+  ],
+  "searched": "Desperate, Slowed, increase in 02, 04, 08, 09 (Getting Back Up ends Desperate only when they are no longer Down)",
+  "confidence": "medium"
+ },
+ {
+  "id": "R1-017",
+  "where": "Chapter 2, Disrupting Actions: the Frequency",
+  "kind": "two-readings",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "the resources and AP spent on it are wasted."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "When an Interrupt does, the Action never starts and nothing of it happens."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "An **Encounter** Action can be used once during a whole encounter."
+   }
+  ],
+  "problem": "An Encounter Action is disrupted by an Interrupt. Its AP are lost, but the text doesn't say whether its one use is: \"resources\" may include it, while \"never starts\" says it wasn't used.",
+  "readings": [
+   "The use is spent with the AP",
+   "The Action never started, so it can still be used this encounter"
+  ],
+  "searched": "disrupt, Frequency, resources, counts as one use in 02, 07 (Unfailing, Chain), 09 and the cards",
+  "confidence": "low"
+ },
+ {
+  "id": "R1-018",
+  "where": "Glossary, Support",
+  "kind": "contradiction",
+  "weight": "tidy",
+  "quotes": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "quote": "A named Boon an effect gives several allies at once. Up to 2."
+   },
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "| **Support** | An effect that helps you | A war cry, a blessing |"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/witch.md",
+    "quote": "you have +1 Speed (Support)."
+   }
+  ],
+  "problem": "Chapter 1 calls Support any effect that helps you; the Glossary limits it to a Boon given to several allies at once. A card gives a Support bonus to its own user alone. A GM writing a creature's card can't tell which effects take the name.",
+  "searched": "(Support), Support in 01, 02, 09 and the cards",
+  "confidence": "medium"
+ }
+]

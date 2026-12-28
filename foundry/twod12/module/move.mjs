@@ -2,6 +2,7 @@ import { rulerStep } from "./rulertrace.mjs"; import { creatureWay, evadeCanCros
 import { homePos, leanOf } from "./lean.mjs";
 import { trace } from "./trace.mjs";
 import { tokenDistance, lightAt, seenLight, sightSenses, regionHasPoint } from "./light.mjs";
+import { turnStamp } from "./places.mjs"; export { turnStamp };   // v0.1.21: the turn, whatever its index in the order now
 // Movement. v0.0.835 (the reorganization, step 10; foundry/move-audit.md): the pure rules, the pickers and Forced Movement have their own
 // files; this one holds what is wired to a combat's state and to Foundry's hooks, in this order:
 //   1. a creature's Movement limits (read once, kept 200 ms for the ruler); what blocks a forced move; Break Free's DC
@@ -77,9 +78,9 @@ const num = v => Number(v) || 0;
 export * from "./forcedgeo.mjs";   // the facade: move.mjs's importers and the tests find every name here, as before
 // v0.0.828: the pure rules of what a movement costs (movepay.mjs) and the distances between creatures (distance.mjs), exported again the same way
 import { spendState, oneSquareApart, wholeCost, clumsyIn, movedLeg, extraCostOf, diagonalsOn } from "./movepay.mjs";
-import { moveState, terrainOf, terrainFree, terrainFirst, endUpdate, endMoveState, grantUpdate, setTerrainFlag, currentUndo, undoWith, moveBefore } from "./movestate.mjs";   // v0.0.831: the combatant's movement state
+import { moveState, isAdvance, terrainOf, terrainFree, terrainFirst, endUpdate, endMoveState, grantUpdate, setTerrainFlag, currentUndo, undoWith, moveBefore } from "./movestate.mjs";   // v0.0.831: the combatant's movement state
 import { squareHard, stepCostOf, enterCostOf, freeSquare } from "./moverules.mjs";   // v0.0.833: what a square costs a mover, written once
-import { moveKind, moveOpts, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move, in one option
+import { moveKind, moveOpts, repositionOpts, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move, in one option
 import { draggedBy, dragOfPiece, barredAreas, dragStarts, afterDragPiece, moveHeld } from "./held.mjs";   // v0.1.1: Dragging a held creature
 import { planMove } from "./moveplan.mjs";   // v0.0.830: the drag's checks and price
 export { planMove };
@@ -90,7 +91,7 @@ export * from "./movearea.mjs";
 import { openChargePicker, pickStraightLine, chargePickOpen } from "./chargepick.mjs";   // v0.0.835: the Charge picker and the straight-line Advance picker
 export { chargePath, openChargePicker, pickStraightLine } from "./chargepick.mjs";
 import { moveThrough, pushFlow, forcedDrag, clearDragPreview, drawDragPreview, dragPreviewShown } from "./forcedmove.mjs";   // v0.0.835: Forced Movement's flow, the GM's Alt-drag
-export { pushNodeForCell, pushCollisionResult, pathWaypoints, moveThrough, reducedValue, steadyValue, asksSteadiness, pushCandidates, forcedDragPath } from "./forcedmove.mjs";
+export { pushNodeForCell, pathWaypoints, moveThrough, reducedValue, steadyValue, asksSteadiness, pushCandidates, forcedDragPath } from "./forcedmove.mjs";
 export { stillThreatens } from "./unthreatened.mjs";   // v0.0.829: the Effects that end when their origin stops threatening
 
 /**
@@ -341,7 +342,7 @@ function hardStep(doc, to, step, cost, from = null, shown = null, withDrag = tru
 /** The mover. c: its combatant (undefined: the one that holds the token in a started combat; null: none, its flags don't count). */
 export function moverOf(doc, c = undefined) {
   if (c === undefined) { try { c = game.combat?.started ? (game.combat.combatants.find(x => x.tokenId === doc?.id) ?? null) : null; } catch (e) { c = null; } }
-  const actor = doc?.actor, tm = terrainOf(c), ignoring = terrainFree(tm), ignoreDt = ignoring || ignoresDtAlways(actor), tumbling = !!c?.getFlag?.(F, "passEnemies");
+  const actor = doc?.actor, tm = terrainOf(c), ignoring = terrainFree(tm), advancing = c?.kind !== "evade" && isAdvance(moveState(c)), ignoreDt = ignoring || ignoresDtAlways(actor) || (advancing && advanceFree(actor)), tumbling = !!c?.getFlag?.(F, "passEnemies");
   let allDiff = false;
   try { allDiff = !ignoreDt && (rulesOfType(actor, "limits").some(x => x.rule.allTerrainDifficult) || clumsyMove(doc)); } catch (e) { allDiff = false; }   // v0.0.791: a clumsy mode
   const m = { doc, tm, ignoring, ignoreDt, allDiff, evading: num(c?.getFlag?.(F, "evadeMove")) > 0 || c?.kind === "evade", tumbling, passing: tm === "all" || tumbling,
@@ -493,11 +494,6 @@ export const ownCorners = () => { try { return !!game.settings.get(F, "ownMoveCo
 const ownSolid = () => (ownCorners() ? solidCorner : () => false);
 
 /**
- * The creature in a square that is unwilling for this mover (another disposition), or null (v0.0.173, Lucas: a diagonal between two creatures is
- * Difficult Terrain only when both are unwilling; a willing creature letting you pass is left to the players).
- */
-const unwillingIn = (cell, doc) => { const t = creatureIn(cell, [doc.id]); return t && (t.document?.disposition ?? 0) !== (doc.disposition ?? 0) ? t : null; };
-/**
  * The core rework batch 4 (Lucas, 2026-11-25; book, Chapter 3, Creatures in your way): an unwilling creature's space blocks your own movement; an ally's
  * (a willing creature's) space and a Down or dead creature's are Difficult Terrain. Pure on a token: "block" or "dt".
  */
@@ -522,8 +518,9 @@ export const ignoresCreatureDt = actor => { try { return rulesOfType(actor, "lim
 export const isDrifting = actor => canPassCreatures(actor) || ignoresCreatureDt(actor);
 const unwillingTo = (t, doc) => (t?.document?.disposition ?? 0) !== (doc?.disposition ?? 0);   // v0.0.582: the same test wayKind makes
 export const wayKind = (t, doc) => creatureWay({ passCreatures: canPassCreatures(doc?.actor), noCreatureDt: ignoresCreatureDt(doc?.actor), unwilling: (t?.document?.disposition ?? 0) !== (doc?.disposition ?? 0), down: downTok(t), dead: deadTok(t), bloodied: !!t?.actor?.system?.bloodied && !blocksEnemies(t?.actor) });   // v0.0.535: a Bloodied creature's space
-/** An enemy that blocks (unwilling and not Down) in a square, for the diagonal between two of them (book: blocked); none for a mover that can pass creatures. */
-const blockerIn = (cell, doc) => { if (canPassCreatures(doc?.actor)) return null; const t = unwillingIn(cell, doc); return t && !downTok(t) && !deadTok(t) ? t : null; };
+/** A creature whose space this mover can't pass through, for the diagonal between two of them (book, Chapter 3: a Bloodied enemy's space can be passed, so it
+ *  doesn't block; the audit, R2-013); none for a mover that can pass creatures. The same test as the space itself (wayKind), as the map's area makes it. */
+const blockerIn = (cell, doc) => { const t = creatureIn(cell, [doc.id]); return t && wayKind(t, doc) === "block" ? t : null; };
 
 /** The system setting that lets the movement buttons work when there is no combat. */
 export const movesOutsideCombat = () => { try { return !!game.settings.get(F, "moveOutsideCombat"); } catch (e) { return false; } };
@@ -634,6 +631,8 @@ export function actionTerrain(actor, name, item = null) {   // item (v0.1.3): th
   } catch (e) { return ""; }
   return out;
 }
+/** The audit, F2-006 (Light Step): its Advances ignore Difficult Terrain, also one inside another Action. Read as it moves, never held on the movement. */
+const advanceFree = actor => actionTerrain(actor, "advance") === "dt";
 /** v0.0.876 (E9, Crooked Step; Lucas, 2026-12-19: "The first Move action on their turn, they must use 1 extra AP or they fall prone after the first
  *  square and their Action ends"): a `changesAction` toll this Move Action's movement owes (hooks.mjs tollFor) is asked on the bottom bar: pay its AP,
  *  or move its squares and then gain its Effect (the combatant's flag tollFall, read by payMovement). Without the AP, no question. Stamped once asked.
@@ -723,11 +722,11 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
   // weapon to stow after; the "no farther" target; the straight line's target
   const offTurn = combat?.combatant?.id !== c.id;
   await c.update(grantUpdate({ kind, had: c.getFlag(F, key), n, offTurn, stamp: offTurn ? turnStamp(combat) : null,
-    terrain: cfg.ignoreTerrain ? (cfg.ignoreTerrain === "dt" ? "dt" : true) : actionTerrain(actor, actName, actionItemOf(ctx, actor)),
+    terrain: cfg.ignoreTerrain ? (cfg.ignoreTerrain === "dt" ? "dt" : true) : kind === "walk" && advanceFree(actor) ? "" : actionTerrain(actor, actName, actionItemOf(ctx, actor)),   // "dt" on the movement says Crawl
     passEnemies: !!cfg.passEnemies, sneak: !!cfg.sneak, wasSneaking: !!c.getFlag(F, "sneaking"),
     stowAfter: cfg.stow && fAct?.drawnWeaponId ? { weaponId: fAct.drawnWeaponId, source: actName } : null, noFarther: noFarFlag, lineTo: lineFlag }));
   // v0.0.613 (book, Chapter 3, Trail; Cinder Stride): @Move[advance|...|trail:<Effect>]: the squares this movement leaves become that Effect's Zone
-  if (cfg.trail && token && kind !== "evade" && kind !== "charge") { try { await (await import("./trail.mjs")).armTrail(c, token, { fx: cfg.trail, name: actName, actUuid: actionUuidOf(ctx, actor) }); } catch (e) { console.warn("twod12 | Trail", e); } }
+  if (cfg.trail && token && kind !== "evade" && kind !== "charge") { try { await (await import("./trail.mjs")).armTrail(c, token, { fx: cfg.trail, name: actName, actUuid: actionUuidOf(ctx, actor), echo: ctx?.message?.getFlag?.(F, "action")?.echo, safe: ctx?.message?.getFlag?.(F, "action")?.safe }); } catch (e) { console.warn("twod12 | Trail", e); } }
   // v0.0.727 (Lucas, shove-follow): a chip's straight line uses the straight-line picker (as Lay On Hands' Setup, v0.0.714), not a free drag;
   // the free squares it doesn't use end with it
   if (lineTok && kind === "walk" && globalThis.canvas?.ready) {
@@ -797,13 +796,13 @@ function freeMoveBar(c, kind, text) {
   const refreshUndo = () => { const ub = bar.querySelector(".lb-undo"); if (ub) ub.disabled = !canUndoMove(c.tokenId); };   // v0.0.529: off, in its place
   const count = () => { const cb = game.combat?.combatants.get(c.id), left = leftOf(cb), el = bar.querySelector(".lb-count"); if (el) el.innerHTML = `<b>${left}</b> square${left === 1 ? "" : "s"} left`; refreshUndo(); refreshSwap(left); };
   count();
-  const turn = `${game.combat?.round}:${game.combat?.turn}`;
+  const turn = turnStamp(game.combat);
   const close = () => { bar.remove(); try { (globalThis.__twod12Hud ?? hud)?.hudAsking?.(false); } catch (e) { /* gone */ } if (freeBar === bar) freeBar = null; Hooks.off("updateCombatant", watch); Hooks.off("updateCombat", watchTurn); window.removeEventListener("keydown", esc_, true); };
   const doEnd = () => { close(); (barOpts.onEnd ? barOpts.onEnd() : endMovement(c.id)).catch?.(() => {}); };
   const watch = cb => { if (cb.id !== c.id) return; if (leftOf(cb) <= 0) close(); else count(); };
   const esc_ = ev => { if (ev.key !== "Escape" || !bar.isConnected || /input|textarea|select/i.test(ev.target?.tagName ?? "")) return; ev.preventDefault(); ev.stopImmediatePropagation(); doEnd(); };
   window.addEventListener("keydown", esc_, true);
-  const watchTurn = cb => { if (`${cb.round}:${cb.turn}` !== turn) close(); };
+  const watchTurn = cb => { if (turnStamp(cb) !== turn) close(); };
   Hooks.on("updateCombatant", watch); Hooks.on("updateCombat", watchTurn);
   bar.querySelector(".lb-end").addEventListener("click", ev => { ev.preventDefault(); doEnd(); });
   bar.querySelector(".lb-undo")?.addEventListener("click", ev => { ev.preventDefault(); undoLastMove(c.tokenId).catch?.(e => console.warn("twod12 | undo move", e)); });
@@ -1076,7 +1075,6 @@ export function currentCombatantFor(doc) {
   return off && offTurnFree(off) > 0 && off.getFlag?.(F, "offTurnAt") === turnStamp(game.combat) ? off : null;
 }
 /** Pure (v0.0.421): the key of the combat's current turn ("round:turn"). */
-export const turnStamp = combat => (combat ? `${combat.round}:${combat.turn}` : "");
 /** Pure: the free squares a combatant has off its turn (a Reaction's Evade or Advance); it has no Walk of its own then. */
 export const offTurnFree = c => num(c?.getFlag?.(F, "evadeMove")) + num(c?.getFlag?.(F, "freeMove"));
 const gridUnit = () => canvas.grid?.distance || canvas.scene?.grid?.distance || 1;
@@ -1513,7 +1511,7 @@ export function registerMovement() {
         holdsToken: () => game.combat.combatants?.some?.(x => x.tokenId === doc.id),
         forcedMoveLock: () => hasCore(doc.actor, "forcedMoveLock"),
         limitRules: () => rulesOfType(doc.actor, "limits"),
-        ignoresDt: () => ignoresDtAlways(doc.actor),
+        ignoresDt: () => ignoresDtAlways(doc.actor) || (isAdvance(st0) && advanceFree(doc.actor)),
         big: () => (Number(doc.width) || 1) > 1 || (Number(doc.height) || 1) > 1,
         mover: () => (c ? { name: c.name, offTurn: game.combat?.combatant?.id !== c.id, flags: (st0 = latestMoveState(c)) } : null),
         drag: path => dragOfPiece(c, st0, doc, path, newAdvanceSpeed(c)),
@@ -1573,10 +1571,10 @@ export function registerMovement() {
     }
   });
   import("./socket.mjs").then(({ registerSocketHandler }) => {
-    registerSocketHandler("pushPath", async data => { const d = await fromUuid(data.tokenUuid); if (d) await moveThrough(d, data.points ?? []); }, { gmOnly: true });
+    registerSocketHandler("pushPath", async data => { const d = await fromUuid(data.tokenUuid); if (d) await moveThrough(d, data.points ?? [], "forced", { reposition: !!data.reposition }); }, { gmOnly: true });
     registerSocketHandler("pushMove", async data => {
       const doc = await fromUuid(data.tokenUuid);
-      if (doc) await doc.update({ x: data.x, y: data.y }, moveOpts("forced", { animate: true, animation: { movementSpeed: TWOD12.pushSpeed, easing: "easeOutCubic" } }));
+      if (doc) await doc.update({ x: data.x, y: data.y }, (data.reposition ? repositionOpts : more => moveOpts("forced", more))({ animate: true, animation: { movementSpeed: TWOD12.pushSpeed, easing: "easeOutCubic" } }));
     }, { gmOnly: true });
   }).catch(() => {});
 }
@@ -1633,7 +1631,8 @@ export function moveRulesFor(tok, c, o) {
   const betweenTwo = (a, b) => a.i !== b.i && a.j !== b.j && whoAt({ i: a.i, j: b.j }) === "block" && whoAt({ i: b.i, j: a.j }) === "block";   // batch 4: two enemies corner to corner
   const cornerShut = (a, b) => ownCorners() && a.i !== b.i && a.j !== b.j && solidCorner(cornerOf(a, b));   // v0.0.983: the point between the two squares
   const blocked = (a, b) => wallBetween(pt(a), pt(b)) || cornerShut(a, b) || (!own.has(`${b.i},${b.j}`) && (cantCell(b) || (!passing && (whoAt(b) === "block" || betweenTwo(a, b)))));
-  return { cells, own, blocked, enterCost, whoAt, difficult, cantCell, cantLimits, evading, ignoring };
+  const freeOnce = m.firstFree ? (cell, from = null) => { try { return freeSquare(m, facts(cell, from)); } catch (e) { return false; } } : null;   // v0.1.24: Cuir Bouilli's free square, one a way
+  return { cells, own, blocked, enterCost, freeOnce, whoAt, difficult, cantCell, cantLimits, evading, ignoring };
 }
 
 /** v0.0.588 (playtest 14: "Diagonals are not counting for the whole turn except for the foundry ruler"): the turn's diagonal count, for an area drawn
@@ -1646,8 +1645,8 @@ export function showRange(c, squares, dest = null, par = 0, { minOne = false } =
     const tok = c.token?.object;
     if (!tok || !canvas.grid?.isSquare || squares <= 0) return;
     const hp = homePos(tok.document), o = canvas.grid.getOffset({ x: dest?.x ?? hp.x, y: dest?.y ?? hp.y });
-    const { cells, blocked, enterCost, whoAt, own, difficult, cantCell, cantLimits, evading, ignoring } = moveRulesFor(tok, c, o);
-    let area0 = reachableSpace(cells, squares, blocked, par, enterCost);   // v0.0.692: a Large creature's whole space
+    const { cells, blocked, enterCost, freeOnce, whoAt, own, difficult, cantCell, cantLimits, evading, ignoring } = moveRulesFor(tok, c, o);
+    let area0 = reachableSpace(cells, squares, blocked, par, enterCost, freeOnce);   // v0.0.692: a Large creature's whole space
     if (minOne && squares >= 1) { const have = new Set(area0.map(x => `${x.i},${x.j}`)); for (const x of oneStepSpaces(cells, blocked, enterCost)) if (!have.has(`${x.i},${x.j}`)) { have.add(`${x.i},${x.j}`); area0.push(x); } }   // v0.0.792
     // v0.0.532 (Lucas, playtest 11: "The Advance area isn't clear anymore, I think its because it isnt taking into account allies being difficult
     // terrain"): an ally's (or an Unconscious creature's) space is crossed at 1 more a step (v0.0.533; it said double) but never ended in: it is left out of the area where the

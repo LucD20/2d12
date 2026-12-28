@@ -19,7 +19,7 @@ the prompt reads it and skips a gone document quietly: true
 a duration type of the Effect's data: Fading
 Ends keeps it: fading | the summary: Fading | the sentence: Lasts Fading (its value falls by 1 each round, ending at 0).
 a Zone's Ends reads it as Rounds: Lasts 1 round.
-the Lasts choice (EoT, Rounds, Fading, EoE): endOfTurn, rounds, fading (on), endOfEncounter | no Rounds stepper with Fading: true
+the Lasts choice (EoT, its origin's EoT, Rounds, Fading, EoE): endOfTurn, endOfOriginTurn, rounds, fading (on), endOfEncounter | no Rounds stepper with Fading: true
 its note (v0.0.761: only without a value), valued: false | without a value: No value: lasts 1 round
 the Details line: Fading | Lasts Fading (its value falls by 1 each round, ending at 0).
 an applied Effect edited to Fading (value 3): its duration and rounds left: {"until":"fading","rounds":1} 3

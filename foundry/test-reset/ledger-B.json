@@ -1,0 +1,2090 @@
+{
+  "n1029-init-map": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "Over a goblin's row its token has a ring (the drawing calls)",
+            "by": "code",
+            "check": "over a goblin's row, its token alone has a gold ring",
+            "mutation": {
+              "file": "module/initmap.mjs",
+              "find": "return { x: b.x + b.w / 2,",
+              "replace": "return { x: b.x + b.w,"
+            }
+          },
+          {
+            "text": "and its name (the drawing calls)",
+            "by": "code",
+            "check": "and its name",
+            "mutation": {
+              "file": "module/initmap.mjs",
+              "find": "x.c.nameHidden ? \"Creature\" : x.c.name, x === low",
+              "replace": "x.c.nameHidden ? \"Creature\" : x.c.base, x === low"
+            }
+          },
+          {
+            "text": "the rest of the map is dimmed (the drawing calls)",
+            "by": "code",
+            "check": "the rest of the map is dimmed, the token's place left clear",
+            "mutation": {
+              "file": "module/initmap.mjs",
+              "find": "dim.beginFill(M.PLATE_BG, 0.6)",
+              "replace": "dim.beginFill(M.PLATE_BG, 0)"
+            }
+          },
+          {
+            "text": "A squad's two are joined",
+            "by": "code",
+            "check": "over a squad's row, a line joins its two tokens",
+            "mutation": {
+              "file": "module/initmap.mjs",
+              "find": "squad = ms && game.user.isGM ? ms.map(tokenOf) : []",
+              "replace": "squad = ms && !game.user.isGM ? ms.map(tokenOf) : []"
+            }
+          },
+          {
+            "text": "and marked 1st and 2nd",
+            "by": "code",
+            "check": "the two are marked 1st and 2nd, in the row's order",
+            "mutation": {
+              "file": "module/initmap.mjs",
+              "find": "if (t) placeOn(box, t, i + 1); });",
+              "replace": "if (t) placeOn(box, t, i + 2); });"
+            }
+          },
+          {
+            "text": "On the real map: the ring, the name, the dimmed sheet and the squad's line and tags are on the canvas, over the tokens, in both looks",
+            "by": "script",
+            "how": "Stage the Setup with the goblins of a squad two squares apart (side by side they get no line, initmap.mjs between), ungroup one squad (the four start as two). Dispatch pointerover on the row. Read canvas.interface's children: a Graphics at Z.LABELS + 50 whose bounds hold the scene's rect, visible and worldAlpha 1; its rings' getBounds() against token.bounds; the Text children's text. Extract the pixels (canvas.app.renderer.extract) of a point far from the tokens before and after: darker after. Repeat with Look on Classic."
+          },
+          {
+            "text": "In Classic the window and the marks still look right",
+            "by": "look",
+            "question": "Is the Initiative window good to read in Classic, with the map's marks behind it?",
+            "why": "an opinion of the painted look; the values (place, size, color) are the script's",
+            "asked": "n963-combat-window#1 look"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "An arrow at the edge",
+            "by": "code",
+            "check": "an arrow at the screen's edge",
+            "mutation": {
+              "file": "module/initmap.mjs",
+              "find": "    if (!out.length) return;\n    this.edge",
+              "replace": "    if (out.length) return;\n    this.edge"
+            }
+          },
+          {
+            "text": "points to it (its angle, its name)",
+            "by": "code",
+            "check": "points to the goblin and names it",
+            "mutation": {
+              "file": "module/initmap.mjs",
+              "find": "a: Math.atan2(dy, dx) * 180 / Math.PI };",
+              "replace": "a: Math.atan2(dx, dy) * 180 / Math.PI };"
+            }
+          },
+          {
+            "text": "The click asks the map to move there",
+            "by": "code",
+            "check": "the click moves the map: the goblin comes to the middle of what the window leaves free",
+            "mutation": {
+              "file": "module/initmap.mjs",
+              "find": "canvas.animatePan({ x: m.x - (",
+              "replace": "canvas.animatePan({ x: m.x + ("
+            }
+          },
+          {
+            "text": "and opens its settings under the row",
+            "by": "code",
+            "check": "and its settings open under its row",
+            "mutation": {
+              "file": "module/initwindow.mjs",
+              "find": "return this._select(open ? \"\" : v);",
+              "replace": "return this._select(open ? v : \"\");"
+            }
+          },
+          {
+            "text": "On the real screen: the arrow is drawn at the edge of what the window and the sidebar leave free, and after the click the goblin's token is on the screen",
+            "by": "script",
+            "how": "Place the goblin more than a screen away. pointerover its row: .twod12-initedge .ed's getBoundingClientRect is inside the window and not under #twod12-initiative nor #sidebar; document.elementFromPoint at its middle is it (or pointer-events none: compare rects). Click the row, wait for canvas.animatePan (300 ms), then canvas.clientCoordinatesFromCanvas(token.center) is inside the window and outside the Initiative window's rect, and .twod12-initedge is gone once the row is no longer hovered."
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "claims": [
+          {
+            "text": "Its settings open in the window (from the selection's hook)",
+            "by": "code",
+            "check": "a token selected on the map: its settings open in the window, the others' close",
+            "mutation": {
+              "file": "module/initwindow.mjs",
+              "find": "if (c && !unitOf(this.list, this.ui.sel).some(x => x.id === c.id)) this._select(c.id);",
+              "replace": "if (c && unitOf(this.list, this.ui.sel).some(x => x.id === c.id)) this._select(c.id);"
+            }
+          },
+          {
+            "text": "A real click of the mouse on the token does it",
+            "by": "script",
+            "how": "Dispatch pointerdown and pointerup on canvas.app.view at canvas.clientCoordinatesFromCanvas(token.center) (Foundry's MouseInteractionManager selects it), or call token._onClickLeft with a fake event; wait 100 ms; #twod12-initiative .ix-row.open's data-ids holds the combatant and its .ix-set is inside .iw-body's visible rect (it scrolls there)."
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "claims": [
+          {
+            "text": "The window makes way for a bar",
+            "by": "code",
+            "check": "Build Squad: the window is put away and the bar asks for the first creature",
+            "mutation": {
+              "file": "module/initwindow.mjs",
+              "find": "this.element.hidden = true; this.map?.pause(true);",
+              "replace": "this.element.hidden = false; this.map?.pause(true);"
+            }
+          },
+          {
+            "text": "The two are joined on the map",
+            "by": "code",
+            "check": "two goblins clicked: a line joins them on the map, 1st and 2nd",
+            "mutation": {
+              "file": "module/initmap.mjs",
+              "find": "linkLines(g, b.sqs.map(s => s.map(at)));",
+              "replace": "linkLines(g, b.sqs.slice(0, 1).map(s => s.map(at)));"
+            }
+          },
+          {
+            "text": "and one row in the window",
+            "by": "code",
+            "check": "the two are one row in the window, in the order clicked",
+            "mutation": {
+              "file": "module/initwindow.mjs",
+              "find": "this.building = null; await this._save(squadUpdates(creaturesOf(this.combat), b.sqs)); back(); }",
+              "replace": "this.building = null; back(); }"
+            }
+          },
+          {
+            "text": "The bar is at the bottom of the screen, over the HUD, and the window is gone from the screen meanwhile",
+            "by": "script",
+            "how": "After the press on Build Squad: .twod12-linebar.ix-bar's rect has its bottom under innerHeight * 0.95 and above #twod12-hud's top when the HUD shows, its middle in the middle half of the screen; #twod12-initiative's rect is 0 x 0 (hidden). Click two goblins by pointerdown on the canvas; the line's Graphics is on canvas.interface; Done; the window's rect is back."
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "claims": [
+          {
+            "text": "The window comes back",
+            "by": "code",
+            "check": "Esc while building: the window comes back",
+            "mutation": {
+              "file": "module/initwindow.mjs",
+              "find": "if (this.element) this.element.hidden = false; this.map?.pause(false);",
+              "replace": "this.map?.pause(false);"
+            }
+          },
+          {
+            "text": "and nothing changed",
+            "by": "code",
+            "check": "and no squad changed",
+            "mutation": {
+              "file": "module/initmap.mjs",
+              "find": "finish(ev.key === \"Enter\" ? \"done\" : \"cancel\");",
+              "replace": "finish(\"done\");"
+            }
+          },
+          {
+            "text": "In Foundry the key Esc does this and nothing else (Foundry's own Esc opens its menu)",
+            "by": "script",
+            "how": "Press Build Squad, click a goblin, dispatch keydown Escape on window (key and code), wait 100 ms: the bar is gone, #twod12-initiative visible and still rendered, ui.menu not shown (#menu absent or hidden), the combatants' flags.twod12.init equal to the ones before."
+          }
+        ]
+      },
+      {
+        "n": 6,
+        "claims": [
+          {
+            "text": "The window closes",
+            "by": "code",
+            "check": "Roll: every creature has its Initiative and the window closes",
+            "mutation": {
+              "file": "module/initwindow.mjs",
+              "find": "if (!planOf(creaturesOf(this.combat), callOf(this.combat)).theirs.length) this.close();",
+              "replace": "if (planOf(creaturesOf(this.combat), callOf(this.combat)).theirs.length) this.close();"
+            }
+          },
+          {
+            "text": "and the map has no marks left (the drawing calls)",
+            "by": "code",
+            "check": "the map has no marks left",
+            "mutation": {
+              "file": "module/initwindow.mjs",
+              "find": "this.map?.close(); this.map = null;",
+              "replace": "this.map = null;"
+            }
+          },
+          {
+            "text": "In Foundry, with the real dice, the same",
+            "by": "script",
+            "how": "Press Roll, wait until every combatant has an initiative (up to 10 s, Dice So Nice), then: foundry.applications.instances has no twod12-initiative; canvas.interface holds no child at zIndex 9200 to 9250 that the window made (compare the children's list with the one taken before it opened); no .twod12-initedge."
+          }
+        ]
+      }
+    ]
+  },
+  "n987-heckle-pick": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "The question is in the HUD's Situational tab",
+            "by": "code",
+            "check": "the question is in the HUD's Situational tab, and that tab is the one shown",
+            "mutation": {
+              "file": "module/hud.mjs",
+              "find": "if ((pull && !st.sitWas && !toOrder) || (urg && urgKey !== st.sitKey)) st.view = \"sit\";",
+              "replace": "if ((pull && !st.sitWas && !toOrder) || (urg && urgKey !== st.sitKey)) st.view = \"tgt\";"
+            }
+          },
+          {
+            "text": "with a picture for each target",
+            "by": "code",
+            "check": "a row for each target, each with that creature's own picture",
+            "mutation": {
+              "file": "module/pickbar.mjs",
+              "find": "img: x.img || tokenPic(x.token) || x.pic || x.token?.actor?.img ||",
+              "replace": "img: x.img ||"
+            }
+          },
+          {
+            "text": "and the same numbers on their tokens (the drawing calls)",
+            "by": "code",
+            "check": "the same numbers on their tokens",
+            "mutation": {
+              "file": "module/pickbar.mjs",
+              "find": "M.numberPin(x.num ?? n + 1,",
+              "replace": "M.numberPin(x.num ?? n + 2,"
+            }
+          },
+          {
+            "text": "On the screen: the bar is inside the Situational tab, its pictures load, and each token wears its ring and number",
+            "by": "script",
+            "how": "After Heckle's Use: .twod12-pickbar's rect is inside .h3-side's rect and not clipped by its scroll; each button's img.naturalWidth > 0; on canvas.interface the number Text for each target has getBounds() within its token's bounds (upper right corner) and the same digit as the button; read again with Look on Classic."
+          },
+          {
+            "text": "In Classic the question is easy to read: its words, numbers and pictures",
+            "by": "script",
+            "how": "recipes-b.mjs n987-heckle-pick#1.2: in Classic, for each row of .twod12-pickbar: contrast 4.5 or more for the name and the number, words of 11 px or more, a picture of 18 px or more, no text cut."
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "The question closes",
+            "by": "code",
+            "check": "the click on a numbered token closes the question",
+            "mutation": {
+              "file": "module/pickbar.mjs",
+              "find": "if (hit) { finish(hit.id); setTimeout(reselect, 0);",
+              "replace": "if (hit) { setTimeout(reselect, 0);"
+            }
+          },
+          {
+            "text": "and only the roll against that creature is Doomed",
+            "by": "code",
+            "check": "only the roll against her is Doomed",
+            "mutation": {
+              "file": "module/pickbar.mjs",
+              "find": "return id === null || id === undefined ? null : list[Number(id)] ?? null;",
+              "replace": "return id === null || id === undefined ? null : list[0] ?? null;"
+            }
+          },
+          {
+            "text": "A real click on the token answers it, without selecting or targeting it",
+            "by": "script",
+            "how": "Dispatch pointerdown / pointerup on canvas.app.view at the token's place; .twod12-pickbar is gone within 100 ms; canvas.tokens.controlled is what it was; the Great Sweep card's rows: only that creature's reads Doomed."
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "claims": [
+          {
+            "text": "Any Action of Durgan's that costs more AP than he has left opens the small window",
+            "by": "stale",
+            "now": "Wrong from the start (the test is of v0.0.987). An Action opens its own window, and its Use goes ahead with no question about the AP (with two or more Versions the one he can't pay is struck there; an Action with one Version, as his Basic Attack, says nothing: bugs-B.md, for Lucas to decide). The small window comes only for an Action used at once, without that window: Shake Off, or the Evade key; and for a Regrip or an Interact from the weapon's menu.",
+            "evidence": "module/actions.mjs:1457 (force: !!rdData, since v0.0.293); module/actions.mjs:1244-1246 (used at once, since v0.0.654); the dialog's own line about the AP was taken out in v0.0.370 (module/rolldlg.mjs:880)"
+          },
+          {
+            "text": "With Shake Off and 0 AP: a small window",
+            "by": "code",
+            "check": "0 AP left and an Action that costs 1: a small window says so",
+            "mutation": {
+              "file": "module/combat.mjs",
+              "find": "if (have < pay.fromAp && !force) {",
+              "replace": "if (have < pay.fromAp && force) {"
+            }
+          },
+          {
+            "text": "\"Use it anyway\" at the left, Cancel at the right",
+            "by": "code",
+            "check": "\"Use it anyway\" stands at the left, Cancel at the right",
+            "mutation": {
+              "file": "module/pickwindow.mjs",
+              "find": "${go}<span class=\"pa-sp\"></span>${give}",
+              "replace": "${give}<span class=\"pa-sp\"></span>${go}"
+            }
+          },
+          {
+            "text": "It is a red window (its kind)",
+            "by": "code",
+            "check": "and the window is of the warning kind (red)",
+            "mutation": {
+              "file": "module/pickwindow.mjs",
+              "find": "if (o.tone === \"warn\") classes.push(\"pw-warn\");",
+              "replace": "if (o.tone === \"danger\") classes.push(\"pw-warn\");"
+            }
+          },
+          {
+            "text": "On the screen the button is red and stands left of Cancel, and the window is small",
+            "by": "script",
+            "how": "Give Durgan Lingering, set his AP to 0, use Shake Off from the HUD's Basic tab: .application.pw-ask.pw-warn; its width 320 to 360 px; getBoundingClientRect: [data-confirm].right < [data-cancel].left; getComputedStyle([data-confirm]) background or color has its red channel the highest by 60 or more; in Modern and in Classic."
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "claims": [
+          {
+            "text": "The small window shows the Momentum",
+            "by": "code",
+            "check": "the encounter ends: the small window shows the party's Momentum",
+            "mutation": {
+              "file": "module/escalation.mjs",
+              "find": "`<i class=\"pw-mpip${i < now ? \" on\" : \"\"}\"></i>`",
+              "replace": "`<i class=\"pw-mpip${i <= now ? \" on\" : \"\"}\"></i>`"
+            }
+          },
+          {
+            "text": "and three rows",
+            "by": "code",
+            "check": "and three rows: Overcome, Retreat, Neither",
+            "mutation": {
+              "file": "module/escalation.mjs",
+              "find": "tag: \"→ 0\" },\n      { k: \"none\", l: \"Neither\", sub: \"No change (a test, or the encounter pauses)\", tag: `Stay ${now}` }",
+              "replace": "tag: \"→ 0\" }"
+            }
+          },
+          {
+            "text": "One click answers",
+            "by": "code",
+            "check": "one click answers: Overcome closes it and gives 1 Momentum",
+            "mutation": {
+              "file": "module/pickwindow.mjs",
+              "find": "if (this.o.instant) {",
+              "replace": "if (this.o.instant && !this.o.ask) {"
+            }
+          },
+          {
+            "text": "In Foundry the window comes after Foundry's own question about ending the encounter, and nothing covers it",
+            "by": "script",
+            "how": "Call game.combat.endCombat(), press Yes in Foundry's dialog (foundry.applications.instances, a DialogV2), wait for .application.pickwin: its rect is on the screen, elementFromPoint at each row's middle is in that row; click Neither; it closes and game.settings twod12.momentum is unchanged."
+          }
+        ]
+      }
+    ]
+  },
+  "n990-order-glance": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "Who acts and its AP",
+            "by": "code",
+            "check": "who acts, its AP and the Round, now and after each Next",
+            "mutation": {
+              "file": "module/hudview.mjs",
+              "find": "<span class=\"gl-name\">${esc(now.name)}</span>",
+              "replace": "<span class=\"gl-name\">${esc(rows[0].name)}</span>"
+            }
+          },
+          {
+            "text": "then the next turns as pictures",
+            "by": "code",
+            "check": "then the next turns in their order, each a creature's picture",
+            "mutation": {
+              "file": "module/hudview.mjs",
+              "find": "const queue = [...rows.slice(at + 1).map(",
+              "replace": "const queue = [...rows.slice(at + 2).map("
+            }
+          },
+          {
+            "text": "Each number is that creature's AP",
+            "by": "code",
+            "check": "each number is that creature's AP",
+            "mutation": {
+              "file": "module/hudview.mjs",
+              "find": "<b class=\"gl-ap${n0(r.ap) ? \"\" : \" none\"}\">${n0(r.ap)}</b>",
+              "replace": "<b class=\"gl-ap${n0(r.ap) ? \"\" : \" none\"}\">${n0(r.apMax)}</b>"
+            }
+          },
+          {
+            "text": "a mark stands where the next Round begins",
+            "by": "code",
+            "check": "the mark of the next Round stands before its first creature",
+            "mutation": {
+              "file": "module/hudview.mjs",
+              "find": "[...rows.slice(at + 1).map(r => ({ r })), { round: n0(o.round) + 1 }, ",
+              "replace": "[{ round: n0(o.round) + 1 }, ...rows.slice(at + 1).map(r => ({ r })), "
+            }
+          },
+          {
+            "text": "It stands above the HUD's right pane, and the Round's mark is a gold line",
+            "by": "script",
+            "how": "With an NPC-heavy fight and Aveline selected: .h3-glance's rect: bottom within 2 px of .h3-side's top (or #twod12-hud's), right edge equal to the pane's; .gl-rm: getComputedStyle's border-left-color (or its ::before background) is the look's gold (compare with --gold of the root), height over 60% of the pictures'. In Modern and Classic."
+          },
+          {
+            "text": "In Classic it reads at a glance: who acts, who is next, where the Round ends",
+            "by": "script",
+            "how": "recipes-b.mjs n990-order-glance#1.3: in Classic the name, the Round, the mark's number and Next have a contrast of 4.5 or more, nothing is cut, the pictures and the mark stand apart in a row, the acting creature above them."
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "Aveline's number goes down when she spends AP",
+            "by": "code",
+            "check": "Aveline spends 1 AP on her turn: her squares go from 4 to 3",
+            "mutation": {
+              "file": "module/hudview.mjs",
+              "find": "const marks = marksHtml({ ap: now.ap, max: now.apMax ?? 4,",
+              "replace": "const marks = marksHtml({ ap: now.apMax, max: now.apMax ?? 4,"
+            }
+          },
+          {
+            "text": "and so does someone's out of turn",
+            "by": "code",
+            "check": "Sylwen spends 1 AP out of turn: the number on her picture goes down",
+            "mutation": {
+              "file": "module/carousel.mjs",
+              "find": "ap: getAP(c), apMax: Math.max(apShownMax(c), 1), slowed",
+              "replace": "ap: current ? getAP(c) : apShownMax(c), apMax: Math.max(apShownMax(c), 1), slowed"
+            }
+          },
+          {
+            "text": "At once: the number on the screen changes in under half a second",
+            "by": "script",
+            "how": "Hook a MutationObserver on .hud-main, take performance.now(), await the combatant's AP update (setAP), read the time of the first change after which .gl-ap reads the new number: under 500 ms, for the acting creature and for one out of turn."
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "claims": [
+          {
+            "text": "The token lights up (Foundry's hover is asked for, and taken back)",
+            "by": "code",
+            "check": "the mouse over a picture lights its token, and off it the light goes",
+            "mutation": {
+              "file": "module/hud.mjs",
+              "find": ":is(.h3-p-init, .h3-glance) [data-hud=",
+              "replace": ":is(.h3-p-init) [data-hud="
+            }
+          },
+          {
+            "text": "then a click selects it",
+            "by": "code",
+            "check": "a click on it selects the token alone",
+            "mutation": {
+              "file": "module/hudview.mjs",
+              "find": "data-hud=\"orderpick\" data-id=\"${esc(r.id)}\" aria-label=",
+              "replace": "data-id=\"${esc(r.id)}\" aria-label="
+            }
+          },
+          {
+            "text": "as its row in the Order tab does",
+            "by": "code",
+            "check": "its row in the Order tab does the same",
+            "mutation": {
+              "file": "module/hud.mjs",
+              "find": "if (kind === \"orderpick\") return CAR?.orderClick(\"row\", b.dataset.id, { swapok: b.classList.contains(\"swapok\"), shiftKey: ev.shiftKey,",
+              "replace": "if (kind === \"orderpick\") return CAR?.orderClick(\"row\", b.dataset.id, { swapok: b.classList.contains(\"swapok\"), shiftKey: b.classList.contains(\"gl-p\"),"
+            }
+          },
+          {
+            "text": "On the map: the token's border shows while the mouse is on the picture, and the click pans to it",
+            "by": "script",
+            "how": "Dispatch mouseenter on .gl-p[data-id]: token.hover is true and token.border.visible; mouseleave: false. Click: token.controlled, the only one; after 300 ms canvas.stage.pivot is the token's center."
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "claims": [
+          {
+            "text": "The Turn dock's computed place is above the glance",
+            "by": "code",
+            "check": "the dock's place ends above the glance",
+            "mutation": {
+              "file": "module/turndock.mjs",
+              "find": "hudTop: hudTopAt(hud, edge - 278, edge)",
+              "replace": "hudTop: hud?.top ?? null"
+            }
+          },
+          {
+            "text": "the Reactions window's too",
+            "by": "code",
+            "check": "the Reactions window's place ends above both",
+            "mutation": {
+              "file": "module/stackpanel.mjs",
+              "find": "const tops = [hudTop, dockTop].filter(",
+              "replace": "const tops = [hudTop].filter("
+            }
+          },
+          {
+            "text": "what stood above the HUD there is higher than without the glance",
+            "by": "code",
+            "check": "without the glance the dock stood lower, right over the HUD",
+            "mutation": {
+              "file": "module/hudtop.mjs",
+              "find": "? Math.min(hud.top, glance.top) : hud.top;",
+              "replace": "? hud.top : hud.top;"
+            }
+          },
+          {
+            "text": "On the screen nothing covers the glance",
+            "by": "script",
+            "how": "Collapse the sidebar's chat so that #twod12-dock.floating shows, make a Reaction wait (deal Durgan 6 with the orc: Stone Blood). For a grid of 12 points over .h3-glance's rect, document.elementFromPoint is inside .h3-glance; the rects of #twod12-dock, #twod12-stack, #twod12-carousel, #notifications and the chat's pop-up messages don't cross it. Repeat with the chat open."
+          }
+        ]
+      }
+    ]
+  },
+  "n993-reaction-offer": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "The panel opens",
+            "by": "code",
+            "check": "Rebuke's line says Always; a click on the word opens the panel, about Rebuke",
+            "mutation": {
+              "file": "module/hud.mjs",
+              "find": "if (kind === \"offer\" && item) {",
+              "replace": "if (kind === \"offers\" && item) {"
+            }
+          },
+          {
+            "text": "over the line (its computed place)",
+            "by": "code",
+            "check": "the panel's place is over the line",
+            "mutation": {
+              "file": "module/condstrip.mjs",
+              "find": "o.over.top - r.height - 4",
+              "replace": "o.over.top + 4"
+            }
+          },
+          {
+            "text": "A right-click on the line still opens the card",
+            "by": "code",
+            "check": "a right-click on the line opens the card",
+            "mutation": {
+              "file": "module/hud.mjs",
+              "find": "const ln = ev.target.closest(\".hb-ln[data-item-id], .h3-bl[data-item-id]\");",
+              "replace": "const ln = ev.target.closest(\".h3-bl[data-item-id]\");"
+            }
+          },
+          {
+            "text": "On the screen the panel stands right over the line, whole and in front",
+            "by": "script",
+            "how": "Click .hb-offer of Rebuke's line: .twod12-ac's rect.bottom is 0 to 8 px above the line's top, its left within 8 px of the line's (or clamped at the screen's edge), all of it inside the window; elementFromPoint at its middle is in it. Dispatch contextmenu on the line: .twod12-hudcard is on the screen. In Modern and Classic."
+          },
+          {
+            "text": "In Classic the panel looks right",
+            "by": "look",
+            "question": "In Classic, does the panel \"When is it offered?\" look like the rest of the HUD?",
+            "why": "whether it belongs to the look is a person's judgment",
+            "asked": "n998-next-compact#1 look"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "The panel stays open after Never",
+            "by": "code",
+            "check": "Never: the panel stays open",
+            "mutation": {
+              "file": "module/offer.mjs",
+              "find": "panel?.draw(); panel?.mark(marks());",
+              "replace": "closeStrip();"
+            }
+          },
+          {
+            "text": "The drag offers no Rebuke",
+            "by": "code",
+            "check": "the drag offers no Rebuke",
+            "mutation": {
+              "file": "module/offer.mjs",
+              "find": "if (offer.mode === \"never\") return \"offer: Never\";",
+              "replace": "if (offer.mode === \"off\") return \"offer: Never\";"
+            }
+          },
+          {
+            "text": "and its line says Never",
+            "by": "code",
+            "check": "and its line says Never",
+            "mutation": {
+              "file": "module/offer.mjs",
+              "find": "if (offer.mode === \"never\" || (!rs.length && !n)) return \"Never\";",
+              "replace": "if (!rs.length && !n) return \"Always\";"
+            }
+          },
+          {
+            "text": "With Foundry's own drag: no Reaction window comes, and the panel stays open while the token is dragged",
+            "by": "script",
+            "how": "Press Never, then orcToken.document.move({ x, y }, { method: \"dragging\" }) one square on (or a dispatched drag on the canvas), wait 1 s: no chat message whose flags.twod12.rx has a live row Rebuke, #twod12-stack hidden, .twod12-ac still on the page unless the press on the map closed it; the line's .hb-offer reads Never."
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "claims": [
+          {
+            "text": "Both orcs wear the numbers of the panel's pictures (the drawing calls)",
+            "by": "code",
+            "check": "Only against: both orcs in the panel's pictures, and their tokens wear the same numbers",
+            "mutation": {
+              "file": "module/offer.mjs",
+              "find": "cs.map(c => ({ tok: c.tok, num: c.num }))",
+              "replace": "cs.map(c => ({ tok: c.tok, num: c.num + 1 }))"
+            }
+          },
+          {
+            "text": "The picked one's ring stands out",
+            "by": "code",
+            "check": "a click on one orc's token picks it: its ring stands out, the other's doesn't",
+            "mutation": {
+              "file": "module/offer.mjs",
+              "find": "return offer.tokens.includes(id) || (c && byRank(offer, c)) ? \"hot\" : \"\";",
+              "replace": "return !offer.tokens.includes(id) || (c && byRank(offer, c)) ? \"hot\" : \"\";"
+            }
+          },
+          {
+            "text": "and no token is selected (the click is stopped)",
+            "by": "code",
+            "check": "the click goes no further: no token is selected by it",
+            "mutation": {
+              "file": "module/condstrip.mjs",
+              "find": "ev.preventDefault(); ev.stopImmediatePropagation(); return o.pick(hit); }",
+              "replace": "return o.pick(hit); }"
+            }
+          },
+          {
+            "text": "On the real map: the numbers on the tokens, one ring brighter, and Foundry selects nothing",
+            "by": "script",
+            "how": "Press Only against; canvas.interface's Texts within each orc's bounds read 1 and 2 as the panel's .n; dispatch pointerdown, pointerup and click on canvas.app.view at the orc's client point: canvas.tokens.controlled is what it was; the picked orc's ring Graphics is tinted 0xf0d48a and wider than the other's (its lineStyle, or the extracted pixels)."
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "claims": [
+          {
+            "text": "The panel closes",
+            "by": "code",
+            "check": "a click on the empty map closes the panel",
+            "mutation": {
+              "file": "module/condstrip.mjs",
+              "find": "if (o.asking && ev.button !== 0 && onMap(ev)) return;",
+              "replace": "if (o.asking && onMap(ev)) return;"
+            }
+          },
+          {
+            "text": "Rebuke is offered for the picked orc",
+            "by": "code",
+            "check": "the picked one moves: Rebuke is offered, against it",
+            "mutation": {
+              "file": "module/offer.mjs",
+              "find": "|| offer.tokens.includes(vs.tokenId) ? \"\"",
+              "replace": "|| !offer.tokens.includes(vs.tokenId) ? \"\""
+            }
+          },
+          {
+            "text": "only",
+            "by": "code",
+            "check": "the orc that wasn't picked moves: no Rebuke",
+            "mutation": {
+              "file": "module/offer.mjs",
+              "find": "? \"\" : \"offer: not against it\";",
+              "replace": "? \"\" : \"\";"
+            }
+          },
+          {
+            "text": "With Foundry's own drags the same",
+            "by": "script",
+            "how": "Click an empty point of the canvas: .twod12-ac is gone. Move each orc one square with TokenDocument#move, in its own turn; within 2 s a live Reactions message with Rebuke exists for the picked orc's move and none for the other's; #twod12-stack shows it."
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "claims": [
+          {
+            "text": "It says Always again",
+            "by": "code",
+            "check": "the fight over: the line says Always again",
+            "mutation": {
+              "file": "module/offer.mjs",
+              "find": "!ranks.length ? \"always\" : mode, ranks, tokens }",
+              "replace": "!ranks.length ? mode : mode, ranks, tokens }"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "n1031-fall-place": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "Take Durgan's Vigor to 0",
+            "by": "stale",
+            "now": "Wrong from the start. Vigor alone at 0 only makes him Bloodied. He goes Down, and the Down window opens, when his total damage reaches his Health Pool: deal that much.",
+            "evidence": "book/rules-src/04-health.md:36 (Bloodied) and :48 (Down); foundry/twod12/module/down.mjs:138 (system.atZero); the test is of v0.1.21, the rule older"
+          },
+          {
+            "text": "Durgan's picture moves to just before the orc, on the HUD (its Order tab)",
+            "by": "code",
+            "check": "Durgan's row moves to just before the orc in the HUD's Order tab",
+            "mutation": {
+              "file": "module/places.mjs",
+              "find": "(p + Math.min(Math.floor(p) + 1, ...taken.filter(x => x > p))) / 2",
+              "replace": "p - 0.25"
+            }
+          },
+          {
+            "text": "and among the pictures over the HUD",
+            "by": "code",
+            "check": "the pictures over the HUD say the same: after the orc, the ogre, the next Round, Aveline, Durgan",
+            "mutation": {
+              "file": "module/hudview.mjs",
+              "find": "...rows.slice(0, at).map(r => ({ r }))];",
+              "replace": "...rows.slice(1, at).map(r => ({ r }))];"
+            }
+          },
+          {
+            "text": "and in the tracker",
+            "by": "code",
+            "check": "and in the Combat tab",
+            "mutation": {
+              "file": "module/tracker.mjs",
+              "find": "  const order = orderModel({ every: true });\n",
+              "replace": "  const order = orderModel({ every: true }); order.rows.sort((a, b) => b.init - a.init);\n"
+            }
+          },
+          {
+            "text": "It is still the orc's turn, on both",
+            "by": "code",
+            "check": "it is still the orc's turn, in both, and no turn began again",
+            "mutation": [
+              {
+                "file": "module/combat.mjs",
+                "find": "cur ? { turnEvents: false, combatTurn: at } : {}",
+                "replace": "{}"
+              },
+              {
+                "file": "module/combat.mjs",
+                "find": "  const idx = combat.turns.findIndex(c => c.id === cur);",
+                "replace": "  const idx = combat.turn;"
+              }
+            ]
+          },
+          {
+            "text": "On the screen, with Foundry's own Combat and the real Down window",
+            "by": "script",
+            "how": "Set Durgan's damage one under the Health Pool (Vigor alone at 0 is only Bloodied), in the orc's turn deal 3, press Collapse (or Give up) in .application.pw-down. After 500 ms: game.combat.combatant is the orc; game.combat.turns has Durgan right before it; the .it-row and .ct-c elements in the order of their getBoundingClientRect().top say the same, and .gl-now names the orc."
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "The Check comes first",
+            "by": "code",
+            "check": "with quick dice the Check comes before the next creature's turn begins",
+            "mutation": {
+              "file": "module/combat.mjs",
+              "find": "await atMost(end, ended && ended === combat.combatant ? 2000 : 250);",
+              "replace": "void end;"
+            }
+          },
+          {
+            "text": "and the next creature can act without waiting",
+            "by": "code",
+            "check": "with dice that roll for 0.9 s, the next creature's turn has begun before they are over",
+            "mutation": {
+              "file": "module/combat.mjs",
+              "find": "=== combat.combatant ? 2000 : 250);",
+              "replace": "=== combat.combatant ? 2000 : 5000);"
+            }
+          },
+          {
+            "text": "Nobody's turn is skipped or played twice",
+            "by": "code",
+            "check": "nobody's turn is skipped or played twice",
+            "mutation": {
+              "file": "module/combat.mjs",
+              "find": "justBefore(now.get(cur), taken()), true);",
+              "replace": "now.get(cur) - 0.5, true);"
+            }
+          },
+          {
+            "text": "With the real dice (Dice So Nice too, if it is on) and Foundry's own turn events",
+            "by": "script",
+            "how": "Press Next until Durgan's turn ends, with performance.now() at the press: the next combatant's flags.twod12.apTurn is this round's within 1.5 s, and its Use buttons are enabled, while the Check's card may still be rolling; the Check's message is created. Record every apTurn written (updateCombatant hook) for a whole round: each living combatant once."
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "claims": [
+          {
+            "text": "Healed, Durgan gets up: no longer Down, Unconscious, Dying or Slowed (he still stands up from Prone)",
+            "by": "code",
+            "check": "healed, he wakes up by himself: no longer Down, Unconscious, Dying or Slowed",
+            "mutation": {
+              "file": "module/twod12.mjs",
+              "find": "      if (actor.statuses?.has(\"unconscious\")) await actor.toggleStatusEffect(\"unconscious\", { active: false });\n",
+              "replace": ""
+            }
+          },
+          {
+            "text": "Durgan keeps the new place",
+            "by": "code",
+            "check": "up again, Durgan is still before the orc",
+            "mutation": {
+              "file": "module/combat.mjs",
+              "find": "else if (!fallen(c) && fell) set(c, p, false);",
+              "replace": "else if (!fallen(c) && fell) set(c, 0.5, false);"
+            }
+          },
+          {
+            "text": "with one turn in the round",
+            "by": "code",
+            "check": "one round more: one turn each, Durgan's in the new place",
+            "mutation": {
+              "file": "module/combat.mjs",
+              "find": "else if (!fallen(c) && fell) set(c, p, false);",
+              "replace": "else if (!fallen(c) && fell) set(c, 0.5, false);"
+            }
+          },
+          {
+            "text": "and 4 AP (on the turn itself)",
+            "by": "stale",
+            "now": "Wrong from the start, unless Lucas wants the 4 (bugs-B.md, for Lucas to decide). His first turn after getting up has 3 AP: he regained them at the end of the turn before, still Dying (Slowed 1), and healing gives no AP back. The turn after it has 4.",
+            "evidence": "foundry/twod12/module/combat.mjs:394-403 (regainAtTurnEnd); book/rules-src/08-conditions.md:145 and 02-turns.md:90 (Slowed takes from the AP you regain at the end of your turn)"
+          },
+          {
+            "text": "and 4 AP (once that round is played: at the end of his first turn after getting up)",
+            "by": "code",
+            "check": "and 4 AP, once that round is played",
+            "mutation": {
+              "file": "module/down.mjs",
+              "find": "if (!down) { if (rider) await rider.delete(); return; }",
+              "replace": "if (!down) return;"
+            }
+          },
+          {
+            "text": "The same through his real tools: the Heal window or a heal on the Token HUD",
+            "by": "script",
+            "how": "Heal Durgan with the Token HUD's Vigor box (type +N) or actor.update of system.damage (Unconscious and Dying must go by themselves; only Prone is taken off by hand); play one round with game.combat.nextTurn(); read game.combat.turns, the apTurn flags written and flags.twod12.ap after his turn."
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "claims": [
+          {
+            "text": "The two trade places",
+            "by": "code",
+            "check": "the two trade places: Durgan first, Aveline where Durgan was",
+            "mutation": {
+              "file": "module/combat.mjs",
+              "find": "trade = p => (p === pa ? pb : p === pb ? pa : p);",
+              "replace": "trade = p => p;"
+            }
+          },
+          {
+            "text": "and the other's turn starts",
+            "by": "code",
+            "check": "Durgan's turn starts",
+            "mutation": {
+              "file": "module/combat.mjs",
+              "find": "if (idx >= 0 && idx !== combat.turn) await combat.update({ turn: idx });\n  else await startTurn(combat);",
+              "replace": "if (idx >= 0 && idx !== combat.turn) await combat.update({ turn: idx });"
+            }
+          },
+          {
+            "text": "The first keeps the AP left (the swap costs 1)",
+            "by": "code",
+            "check": "Aveline keeps the AP left (3 of 4: the swap costs 1)",
+            "mutation": {
+              "file": "module/combat.mjs",
+              "find": "await setAP(payer, left - 1,",
+              "replace": "await setAP(payer, left - 2,"
+            }
+          },
+          {
+            "text": "for later in the round",
+            "by": "code",
+            "check": "and takes the turn with them later in the round",
+            "mutation": {
+              "file": "module/combat.mjs",
+              "find": "[`flags.${F}.thawed`]: key, [`flags.${F}.startedAtZeroAp`]: curAp <= 0 });",
+              "replace": "[`flags.${F}.thawed`]: key, [`flags.${F}.ap`]: 0 });"
+            }
+          },
+          {
+            "text": "In Foundry the same, with its own update of the turn",
+            "by": "script",
+            "how": "On the first PC's turn press .h3-p-init [data-tc=swap]; pick the other in the window (there is an empty place once Durgan has fallen, so a window comes) or its row's badge; after 1 s game.combat.combatant is the other, both places traded in game.combat.turns, the first's flags.twod12.ap is 3 and frozen; Next until its turn: ap 3, in the same round."
+          }
+        ]
+      }
+    ]
+  },
+  "n998-next-compact": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "Next on the turn order above the HUD ends the turn",
+            "by": "code",
+            "check": "Next above the HUD ends the turn",
+            "mutation": {
+              "file": "module/hudview.mjs",
+              "find": "${nextTurnBtn(o, \"gl-next\")}",
+              "replace": ""
+            }
+          },
+          {
+            "text": "Next at the top of the Order tab ends the turn",
+            "by": "code",
+            "check": "Next at the top of the Order tab ends the turn",
+            "mutation": {
+              "file": "module/hudview.mjs",
+              "find": "\"Previous turn\")}${nextTurnBtn(o)}${btn(\"reset\"",
+              "replace": "\"Previous turn\")}${btn(\"reset\""
+            }
+          },
+          {
+            "text": "Next at the top of the Combat tab ends the turn",
+            "by": "code",
+            "check": "Next at the top of the Combat tab ends the turn",
+            "mutation": {
+              "file": "module/trackerview.mjs",
+              "find": "\"Previous turn\") + nextTurnBtn(o) + btn(",
+              "replace": "\"Previous turn\") + btn("
+            }
+          },
+          {
+            "text": "and the order moves at once (drawn without the gathered redraw's wait)",
+            "by": "code",
+            "check": "the order is drawn at once: without the 150 ms other changes wait",
+            "mutation": {
+              "file": "module/hud.mjs",
+              "find": "(\"turn\" in ch || \"round\" in ch)) renderHudNow(); else",
+              "replace": "(\"turn\" in ch || \"round\" in ch)) renderHud(); else"
+            }
+          },
+          {
+            "text": "The acting creature's row has Swap only",
+            "by": "code",
+            "check": "the acting creature's row has Swap only, in the Order tab and in the Combat tab",
+            "mutation": {
+              "file": "module/hudview.mjs",
+              "find": "return `<div class=\"tp-act-btns\">${swap}</div>`;",
+              "replace": "return `<div class=\"tp-act-btns\">${swap}${nextTurnBtn(o)}</div>`;"
+            }
+          },
+          {
+            "text": "In Foundry the pictures have moved within 200 ms of each press",
+            "by": "script",
+            "how": "With performance.now() at the click on #twod12-hud .gl-next, then .h3-p-init .it-head [data-tc=next], then #combat .twod12-ctw .it-head [data-tc=next]: poll each animation frame until .gl-name reads the new game.combat.combatant's name; under 200 ms, and .it-list's data-first is its id."
+          },
+          {
+            "text": "In Classic the three places look right",
+            "by": "look",
+            "question": "In Classic, do the Next buttons and the turn order over the HUD look like the rest of the HUD?",
+            "why": "an opinion of the painted look; the values (place, size, color) are the script's",
+            "asked": "n998-next-compact#1 look"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "Its edge meets the HUD's edge",
+            "by": "script",
+            "how": "|.h3-glance's getBoundingClientRect().right - the HUD bar's (.hud-main) right| <= 1 px, in Modern and in Classic, with 4 and with 8 creatures in the fight."
+          },
+          {
+            "text": "The numbers are blue, as the AP pips",
+            "by": "script",
+            "how": "getComputedStyle(.gl-ap, \"::before\").backgroundColor equals getComputedStyle of a lit AP pip (#twod12-hud .hm-ap i.on, its background-color or its ::before's), in Modern and in Classic (there compare the background-image too); a number that is 0 has the empty pip's."
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "claims": [
+          {
+            "text": "Each says what it does",
+            "by": "code",
+            "check": "each button at the top of the Combat tab says what it does",
+            "mutation": {
+              "file": "module/hudview.mjs",
+              "find": "data-tooltip=\"Next turn\" aria-label=\"Next turn\"",
+              "replace": "aria-label=\"Next turn\""
+            }
+          },
+          {
+            "text": "Foundry shows those words under the mouse",
+            "by": "script",
+            "how": "Dispatch pointerenter (mouseover) on each .it-head button of the Combat tab, wait 600 ms: game.tooltip.element is it and #tooltip's text is its data-tooltip."
+          },
+          {
+            "text": "and its icon stands in the middle",
+            "by": "script",
+            "how": "For each .it-head button with an icon alone (.ic): the i element's rect center is within 1 px of the button's, both ways; for the ones with a word, the icon's and the word's middle lines are within 1 px of the button's."
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "claims": [
+          {
+            "text": "The Reactions window is one short block (for both creatures hit)",
+            "by": "code",
+            "check": "the Reactions window is one block, for both creatures hit",
+            "mutation": {
+              "file": "module/together.mjs",
+              "find": "if (jobs.length < 2) {",
+              "replace": "if (jobs.length < 9) {"
+            }
+          },
+          {
+            "text": "with Skip the rest and Cancel at its top",
+            "by": "code",
+            "check": "Skip the rest and Cancel stand at its top",
+            "mutation": {
+              "file": "module/stackpanel.mjs",
+              "find": "${btns ? `<span class=\"st-hb\">${btns}</span>` : \"\"}</div>\n      ${body}",
+              "replace": "</div>\n      ${body}${btns ? `<span class=\"st-hb\">${btns}</span>` : \"\"}"
+            }
+          },
+          {
+            "text": "short: nothing under its rows",
+            "by": "code",
+            "check": "nothing under its rows: no footer, no sentence about a Trigger",
+            "mutation": {
+              "file": "module/stackpanel.mjs",
+              "find": "      ${body}\n    </div>`;",
+              "replace": "      ${body}<footer class=\"st-foot\"></footer>\n    </div>`;"
+            }
+          },
+          {
+            "text": "Aveline's Situational tab shows the Reaction",
+            "by": "code",
+            "check": "Aveline's Situational tab shows the Reaction",
+            "mutation": {
+              "file": "module/hudview.mjs",
+              "find": "<div class=\"h3-sit-urg\">${rxHtml}",
+              "replace": "<div class=\"h3-sit-urg\">"
+            }
+          },
+          {
+            "text": "with no sentence about its Trigger",
+            "by": "code",
+            "check": "with no sentence about its Trigger",
+            "mutation": {
+              "file": "module/hudview.mjs",
+              "find": "return `<div class=\"h3-si rxg\">${g.rows",
+              "replace": "return `<div class=\"h3-si rxg\">${esc(g.rows[0]?.lead ?? \"\")}${g.rows"
+            }
+          },
+          {
+            "text": "On the screen the window is short",
+            "by": "script",
+            "how": "The rows' heights: #twod12-stack's rect.height <= its .st-head's + the sum of its .st-row's + 12 px; no text of it is cut (scrollWidth <= clientWidth + 1). (Sylwen has to be added to Run 2's fight for this step; both of them within the arc's Area.)"
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "claims": [
+          {
+            "text": "The window moves with the drag",
+            "by": "code",
+            "check": "the window moves with the drag, and stays where it was let go",
+            "mutation": {
+              "file": "module/stackpanel.mjs",
+              "find": "      host.style.left = `${c.left}px`;\n      host.style.top = `${c.top}px`;\n    };",
+              "replace": "      host.style.left = `${c.left}px`;\n    };"
+            }
+          },
+          {
+            "text": "and the button works",
+            "by": "code",
+            "check": "its Cancel works after the drag: the hit lands as rolled",
+            "mutation": {
+              "file": "module/stackpanel.mjs",
+              "find": "data-st-act=\"cancel\"",
+              "replace": "data-st-act=\"cancels\""
+            }
+          },
+          {
+            "text": "With the real mouse events, inside the screen",
+            "by": "script",
+            "how": "Dispatch pointerdown on .st-ttl, three pointermove on window 200 px to the left and 150 up, pointerup: the rect moved by that much and lies inside the window; click Cancel in .st-hb: the live Reactions message is done and #twod12-stack hides or loses the block."
+          }
+        ]
+      }
+    ]
+  },
+  "n956-token-size": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "Each figure fills its frame as it fills its ring on the map, in the Order tab (the size asked of each picture)",
+            "by": "code",
+            "check": "in the Order tab each picture has its token's size: 1.5 with a ring, 2 for the ogre",
+            "mutation": {
+              "file": "module/tokenpic.mjs",
+              "find": "export const RING_PIC = 1.5;",
+              "replace": "export const RING_PIC = 1;"
+            }
+          },
+          {
+            "text": "and in the HUD: the one selected, the one targeted",
+            "by": "code",
+            "check": "so have the selected one's portrait and the target's card",
+            "mutation": {
+              "file": "module/hud.mjs",
+              "find": "img: tokenPic(tt) || tokenPic(ta.prototypeToken) || ta.img,",
+              "replace": "img: ta.img,"
+            }
+          },
+          {
+            "text": "What stands out passes the frame's edge (the picture lies over the frame)",
+            "by": "code",
+            "check": "a picture bigger than its frame is drawn over it, on a frame of its own (it isn't cut)",
+            "mutation": {
+              "file": "module/tokenpic.mjs",
+              "find": "`<span class=\"tkf\"><img${c} src=\"${BLANK}\" alt=\"\">${pic(\"over \")}</span>`",
+              "replace": "pic(\"\")"
+            }
+          },
+          {
+            "text": "On the screen: as big against its frame as on the map, a little past the edge, faded in a circle, with no square cut",
+            "by": "script",
+            "how": "For each .it-por img.tkp, .hb-por img.tkp and .tg-port img.tkp: getComputedStyle: scale (or transform) is --tk; mask-image is a radial-gradient; no ancestor up to the row has overflow hidden (.it-por, .hb-por, .tg-port: visible). On the map: token.ring's subject scale and token.mesh's texture scale give the same share (tokenPic(token) ends in #tk=1.5, the ogre's #tk=2). Extract a screenshot of one frame's corner: transparent past 1.28 times the frame's radius."
+          },
+          {
+            "text": "The figures fill their frames as on the map",
+            "by": "look",
+            "question": "Side by side, does each figure in the HUD look as big in its frame as on its token?",
+            "why": "how much of a painted figure fills a circle is seen, not measured",
+            "asked": "n956-token-size#1 look"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "Ragde grows in the HUD as on the map",
+            "by": "code",
+            "check": "Subject Scale 1.3: Ragde's pictures in the HUD grow by it (1.5 to 1.95)",
+            "mutation": {
+              "file": "module/tokenpic.mjs",
+              "find": "RING_PIC * (d.ring.subject?.texture ? num(d.ring.subject.scale) : 1)",
+              "replace": "RING_PIC"
+            }
+          },
+          {
+            "text": "With the change made on the real token, drawn on the map too",
+            "by": "script",
+            "how": "ragdeToken.document.update({ \"ring.subject.scale\": 1.3 }); after 500 ms every img of Ragde in #twod12-hud has --tk 1.95 and a rect 1.3 times as wide as before; on the map token.document.ring.subject.scale is 1.3 and the token was redrawn (its mesh's subject texture scale)."
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "claims": [
+          {
+            "text": "The same in the strip",
+            "by": "code",
+            "check": "the strip: the same sizes",
+            "mutation": {
+              "file": "module/carousel.mjs",
+              "find": "const img = tokenPic(c.token) || c.img || \"icons/svg/mystery-man.svg\";\n  const noInit",
+              "replace": "const img = c.img || \"icons/svg/mystery-man.svg\";\n  const noInit"
+            }
+          },
+          {
+            "text": "The same in the roll window (against one target)",
+            "by": "stale",
+            "now": "Wrong from the start. With one target the roll window has no picture; with several it has each target's (checked by code), never the attacker's.",
+            "evidence": "foundry/twod12/module/rolldlg.mjs:480-481 (the .rd-who line with cImg only when there are several), since v0.0.646 (commit dfa7f06a); the test was written in v0.0.956 (commit 87d8b635)"
+          },
+          {
+            "text": "the roll window, against several targets",
+            "by": "code",
+            "check": "the roll window with several targets: each target's picture at its size",
+            "mutation": {
+              "file": "module/rollinput.mjs",
+              "find": "const img = (tk, a) => tokenPic(tk) || (a?.img ?? \"\");",
+              "replace": "const img = (tk, a) => a?.img ?? \"\";"
+            }
+          },
+          {
+            "text": "and the chat card",
+            "by": "code",
+            "check": "the chat card: Ragde's picture at its size",
+            "mutation": {
+              "file": "module/chatframe.mjs",
+              "find": "return tokenPic(tok) || tokenPic(actor?.prototypeToken) || actor?.img",
+              "replace": "return actor?.img"
+            }
+          },
+          {
+            "text": "Nothing covers the names, the AP and the Initiative numbers",
+            "by": "script",
+            "how": "In the strip, for each .tp: the rects of .tp-name, .tp-seal and the pips are inside the .tp's; elementFromPoint at the middle of each .tp-seal is the seal (the picture is under it); the same in the Order tab for .tp-seal and .it-name."
+          },
+          {
+            "text": "They stay readable",
+            "by": "script",
+            "how": "recipes-b.mjs n956-token-size#3.2: in the strip and in the Order tab, in both looks, each name, AP and Initiative number is in front (elementFromPoint), whole, and its words have a contrast of 4.5 or more."
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "claims": [
+          {
+            "text": "Have Tirza use Lay a Hex on the ogre",
+            "by": "stale",
+            "now": "Wrong from the start. Lay a Hex targets You: it readies the next [Spell], and the mark comes when that spell gives the ogre an Effect (Crooked Step with a failed Save).",
+            "evidence": "foundry/twod12/packs/_source/actions/lay-a-hex.action.json (targets: You), since v0.0.883; the test was written in v0.0.956 (commit 87d8b635)"
+          },
+          {
+            "text": "The ogre wears a mark's seal with Tirza's picture",
+            "by": "code",
+            "check": "the ogre hexed wears a seal with Tirza's picture",
+            "mutation": {
+              "file": "module/mark.mjs",
+              "find": "const src = tokenPic(w.isToken ? w.token : w.getActiveTokens?.()[0]) || tokenPic(w.prototypeToken) || w.img || \"\";\n      out.set(",
+              "replace": "const src = \"\";\n      out.set("
+            }
+          },
+          {
+            "text": "The seal shows Tirza filling its ring (the picture's size against the ring's)",
+            "by": "code",
+            "check": "the picture is as big against the seal's ring as her figure against her own (1.5, a hair under the ring)",
+            "mutation": {
+              "file": "module/tokenpic.mjs",
+              "find": "export const RING_PIC = 1.5;",
+              "replace": "export const RING_PIC = 1.2;"
+            }
+          },
+          {
+            "text": "On the map the figure is seen in the ring",
+            "by": "script",
+            "how": "After Lay a Hex on herself and Crooked Step on the ogre (its Save's roll forced to Tier 1): the ogre token's seal container is visible, its Sprite's texture is loaded (texture.valid or width > 1) and its mask is set; the ring's bounds are inside or at the edge of the token's."
+          }
+        ]
+      }
+    ]
+  },
+  "n941-order-tabs": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "Order stays open when a target is set",
+            "by": "code",
+            "check": "a target set: Order stays open",
+            "mutation": {
+              "file": "module/hud.mjs",
+              "find": "if (st.view === \"sit\" && (!has || (toOrder && !urg))) st.view = st.rview;",
+              "replace": "if (hasTgt) st.view = \"tgt\";"
+            }
+          },
+          {
+            "text": "The target makes Target available",
+            "by": "code",
+            "check": "the target makes Target available: a click on it shows the orc",
+            "mutation": {
+              "file": "module/hudview.mjs",
+              "find": "if (view === \"tgt\" && hasTgt) return \"tgt\";",
+              "replace": "if (view === \"tgt\" && hasTgt) return hasInit ? \"init\" : \"tgt\";"
+            }
+          },
+          {
+            "text": "and Order stays open when it is cleared",
+            "by": "code",
+            "check": "the target cleared: Order stays open, Target has nothing again",
+            "mutation": {
+              "file": "module/hud.mjs",
+              "find": "try { game.user?.updateTokenTargets?.([]); } catch (e) { /* no targets */ }",
+              "replace": ""
+            }
+          },
+          {
+            "text": "On the screen Order is the pane that shows",
+            "by": "script",
+            "how": "After each step: getComputedStyle(.h3-p-init).display isn't none and its rect has a height, .h3-p-tgt's is 0 x 0; the Target tab (.h3-rt-tgt) isn't dimmed while the orc is a target (compare its opacity or color with and without)."
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "Order stays open when another creature is selected",
+            "by": "code",
+            "check": "and with a target too",
+            "mutation": {
+              "file": "module/hud.mjs",
+              "find": "st.view = st.rview === \"init\" ? \"init\" : \"main\";",
+              "replace": "st.view = \"main\";"
+            }
+          },
+          {
+            "text": "With Foundry's own selection",
+            "by": "script",
+            "how": "durganToken.control(); after 500 ms #twod12-hud .h3-side's data-rtab is init, .h3-p-init is the pane on the screen, and .h3-id names Durgan."
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "claims": [
+          {
+            "text": "The pane goes to Situational",
+            "by": "code",
+            "check": "a Reaction of Durgan's waits: the pane goes to Situational",
+            "mutation": {
+              "file": "module/hud.mjs",
+              "find": "|| (urg && urgKey !== st.sitKey)) st.view = \"sit\";",
+              "replace": ") st.view = \"sit\";"
+            }
+          },
+          {
+            "text": "With the orc's real attack",
+            "by": "script",
+            "how": "Have the orc hit Durgan with its Basic Attack (Tier forced): once the live Reactions message has a waiting row of Durgan's, within 500 ms data-rtab is sit, and .h3-p-sit is the pane on the screen with its Use button enabled."
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "claims": [
+          {
+            "text": "Order comes back",
+            "by": "code",
+            "check": "the Reaction answered: Order comes back",
+            "mutation": {
+              "file": "module/hud.mjs",
+              "find": "(!has || (toOrder && !urg))) st.view = st.rview;",
+              "replace": "(!has || (toOrder && !urg))) st.view = \"tgt\";"
+            }
+          },
+          {
+            "text": "On the screen, after Pass and after Use",
+            "by": "script",
+            "how": "Press Pass in the Situational tab (and in another run Use): once no live row of Durgan's waits, data-rtab is init within 700 ms."
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "claims": [
+          {
+            "text": "The party cards show",
+            "by": "code",
+            "check": "no token selected: a card for each PC of the party",
+            "mutation": {
+              "file": "module/hud.mjs",
+              "find": "const cards = await Promise.all(pairs.map(([a, t]) => partyCard(a, t)));",
+              "replace": "const cards = await Promise.all(pairs.slice(0, 1).map(([a, t]) => partyCard(a, t)));"
+            }
+          },
+          {
+            "text": "with the Order pane after them",
+            "by": "code",
+            "check": "with the Order pane after them, on it the four creatures",
+            "mutation": {
+              "file": "module/hud.mjs",
+              "find": "side: order ? rightHtml({ order, view: \"init\", strip: true }) : \"\" })",
+              "replace": "side: \"\" })"
+            }
+          },
+          {
+            "text": "On the screen the pane is at their right",
+            "by": "script",
+            "how": "canvas.tokens.releaseAll(); after 600 ms: the last .hb-strip card's rect.right <= .h3-side's rect.left + 1, their tops within 40 px of each other, all inside #twod12-hud and the window."
+          }
+        ]
+      },
+      {
+        "n": 6,
+        "claims": [
+          {
+            "text": "The strip at the top comes back",
+            "by": "code",
+            "check": "the HUD off: it goes, and the strip at the top comes back with the four",
+            "mutation": {
+              "file": "module/carousel.mjs",
+              "find": "=== \"tab\" && game.settings.get(F, \"hudShow\") !== false ? \"tab\" : \"strip\"",
+              "replace": "=== \"tab\" ? \"tab\" : \"strip\""
+            }
+          },
+          {
+            "text": "On the screen it is at the top",
+            "by": "script",
+            "how": "game.settings.set(\"twod12\", \"hudShow\", false); after 500 ms #twod12-carousel's rect is visible with top < 120 px, centered within the window; #twod12-hud is 0 x 0. Put the setting back."
+          }
+        ]
+      }
+    ]
+  },
+  "n1014-fight-2-signs": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "Each AP number (each picture has its creature's)",
+            "by": "code",
+            "check": "on Durgan's turn each picture after his has its creature's AP number",
+            "mutation": {
+              "file": "module/hudview.mjs",
+              "find": "\" none\"}\">${n0(r.ap)}</b>`",
+              "replace": "\" none\"}\">${n0(r.apMax ?? 4)}</b>`"
+            }
+          },
+          {
+            "text": "stands upright on a blue diamond, like the AP pips",
+            "by": "script",
+            "how": "On Durgan's turn, for each #twod12-hud .gl-ap: its own transform is none (upright); getComputedStyle(el, \"::before\"): background-color equals a lit AP pip's (.hm-ap i.on), transform is a 45 degree matrix (0.707, 0.707, -0.707, 0.707) in Modern; the number's rect center is within 1.5 px of the diamond's. In Classic the ::before's transform is none and its background-image is the same as the pip's."
+          },
+          {
+            "text": "In Classic the numbers look like the pips",
+            "by": "look",
+            "question": "In Classic, do the AP numbers on the pictures look like the AP gems under the HUD?",
+            "why": "an opinion of the painted look; the values (place, size, color) are the script's",
+            "asked": "n998-next-compact#1 look"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "A Demoralize sign stands on its token",
+            "by": "code",
+            "check": "targeted again: one Demoralize sign on its token",
+            "mutation": {
+              "file": "module/demoralmark.mjs",
+              "find": "if (user === game.user) drawDemoralized(token); });",
+              "replace": "if (user !== game.user) drawDemoralized(token); });"
+            }
+          },
+          {
+            "text": "small",
+            "by": "code",
+            "check": "small: less than half a square wide",
+            "mutation": {
+              "file": "module/demoralmark.mjs",
+              "find": "r = gs * 0.15",
+              "replace": "r = gs * 0.45"
+            }
+          },
+          {
+            "text": "round (a disc behind the picture)",
+            "by": "code",
+            "check": "it is round: a disc behind the picture, and the picture fits in it",
+            "mutation": {
+              "file": "module/demoralmark.mjs",
+              "find": ".drawCircle(0, 0, r).endFill();",
+              "replace": ".drawRect(-r, -r, 2 * r, 2 * r).endFill();"
+            }
+          },
+          {
+            "text": "struck through",
+            "by": "code",
+            "check": "struck through: a bar from one side of it to the other, over its middle",
+            "mutation": {
+              "file": "module/demoralmark.mjs",
+              "find": ".moveTo(-r * 0.7, r * 0.7).lineTo(r * 0.7, -r * 0.7)",
+              "replace": ".moveTo(-r * 0.7, r * 0.7).lineTo(-r * 0.7, -r * 0.7)"
+            }
+          },
+          {
+            "text": "On the real token it is seen, over the token's picture",
+            "by": "script",
+            "how": "After Durgan's Demoralize on the orc (its roll window's Tier forced), setTarget(false) then setTarget(true): orcToken.children has a visible Container named twod12-demoralized whose worldVisible is true, its Sprite's texture loaded (width > 1), its getBounds() over the token's top edge and inside the canvas's view; nothing drawn later on the token covers its middle."
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "claims": [
+          {
+            "text": "No sign on the other orc",
+            "by": "code",
+            "check": "the other orc targeted instead: no sign on it",
+            "mutation": {
+              "file": "module/demoralmark.mjs",
+              "find": " && demoralizedTarget(actor, token?.document?.uuid ?? token?.actor?.uuid);",
+              "replace": ";"
+            }
+          },
+          {
+            "text": "nor on the first",
+            "by": "code",
+            "check": "and none on the first",
+            "mutation": {
+              "file": "module/demoralmark.mjs",
+              "find": "!!targets?.has?.(token) && ",
+              "replace": ""
+            }
+          },
+          {
+            "text": "On the real tokens",
+            "by": "script",
+            "how": "otherOrcToken.setTarget(true, { releaseOthers: true }); after 100 ms no token of the scene has a child named twod12-demoralized."
+          }
+        ]
+      }
+    ]
+  },
+  "n1020-down-window": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "The Down window opens after the dice stop: while they roll there is none",
+            "by": "code",
+            "check": "the Dying Table is rolled, and while its dice roll there is no window",
+            "mutation": {
+              "file": "module/down.mjs",
+              "find": "if (r?.messageId) try {",
+              "replace": "if (!r?.messageId) try {"
+            }
+          },
+          {
+            "text": "it opens once they stop",
+            "by": "code",
+            "check": "it opens once they stop",
+            "mutation": {
+              "file": "module/down.mjs",
+              "find": "await chooseFight(actor, kind, lead);\n}\n\n/** Pure (v0.1.7)",
+              "replace": "}\n\n/** Pure (v0.1.7)"
+            }
+          },
+          {
+            "text": "with the Table's result at the top",
+            "by": "code",
+            "check": "the Table's result is its first line, as the chat's card says it",
+            "mutation": {
+              "file": "module/down.mjs",
+              "find": "lead = tableLead(await shown(rollTable(actor, kind)), kind);",
+              "replace": "await shown(rollTable(actor, kind));"
+            }
+          },
+          {
+            "text": "and two columns",
+            "by": "code",
+            "check": "two columns: Fighting and Unconscious",
+            "mutation": {
+              "file": "module/downwin.mjs",
+              "find": "<span>${r[1]}</span><span>${r[2]}</span>`}</div>`;",
+              "replace": "<span>${r[1]} ${r[2]}</span>`}</div>`;"
+            }
+          },
+          {
+            "text": "With Dice So Nice's own dice (and with the system's roll animation) the window comes after them",
+            "by": "script",
+            "how": "Dice So Nice on: hook diceSoNiceRollComplete and note performance.now() for the Dying Table's message; .application.pw-down is added (MutationObserver on body) after it, within 1 s. Again with Dice So Nice off and the setting rollAnim on: after the animation's end (rollanim.mjs whenRevealed of that message)."
+          },
+          {
+            "text": "On the screen the two columns stand side by side, each button under its own",
+            "by": "script",
+            "how": "In .pw-down: the two header spans of .kf-r.h have the same top and lefts apart; each .kf-foot button's rect is within its column's left and right (+-4 px); the .kf-q line is above .kf-r.h; no text is cut. In Modern and in Classic."
+          },
+          {
+            "text": "In Classic the window looks right",
+            "by": "look",
+            "question": "In Classic, is the Down window good to read, and does it look like the other windows?",
+            "why": "an opinion of the painted look; the values (place, size, color) are the script's",
+            "asked": "n998-next-compact#1 look"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "Click ×",
+            "by": "stale",
+            "now": "Wrong from the start. The window shows no ×: a question that must be answered hides it. (The close behind it does nothing, checked by code.)",
+            "evidence": "foundry/twod12/styles/items-dialogs.css:857 (.pw-must .window-header button[data-action=close] is display: none), since v0.1.7 (commit 1c791437), the version that wrote the test too"
+          },
+          {
+            "text": "The window stays when its close is asked for",
+            "by": "code",
+            "check": "the title bar's close does nothing",
+            "mutation": {
+              "file": "module/pickwindow.mjs",
+              "find": "if (this.o.must && !this.done) return this;",
+              "replace": ""
+            }
+          },
+          {
+            "text": "and when Escape is pressed",
+            "by": "code",
+            "check": "Escape does nothing, and goes no further than the window",
+            "mutation": {
+              "file": "module/pickwindow.mjs",
+              "find": "if (this.o.must) { ev.preventDefault(); ev.stopPropagation(); return; }",
+              "replace": ""
+            }
+          },
+          {
+            "text": "Foundry's own Escape, with the focus on the map, leaves it too",
+            "by": "script",
+            "how": "document.activeElement.blur(), then dispatch keydown Escape on window (Foundry's dismiss binding closes the open windows): after 300 ms .application.pw-down is still on the page; the × button's computed display is none."
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "claims": [
+          {
+            "text": "It closes",
+            "by": "code",
+            "check": "Keep fighting closes it",
+            "mutation": {
+              "file": "module/pickwindow.mjs",
+              "find": "this.done = true; this.o.resolve(this.o.result()); return this.close(); }\n    }",
+              "replace": "this.o.resolve(this.o.result()); return; }\n    }"
+            }
+          },
+          {
+            "text": "Durgan is Desperate",
+            "by": "stale",
+            "now": "Wrong from the start. Lethal damage makes him Dying. Desperate comes only when the damage that took him Down was Nonlethal and under 50% (its own window: Desperate and Unconscious, and no Table).",
+            "evidence": "foundry/twod12/module/down.mjs:135-149 (afterDamage) and book/rules-src/04-health.md:49-51; the text says Desperate since it was written, v0.1.7"
+          },
+          {
+            "text": "What he is now: Dying, still fighting",
+            "by": "code",
+            "check": "he fights on: Dying, not Unconscious",
+            "mutation": {
+              "file": "module/down.mjs",
+              "find": "if (c !== \"fight\") await setStatus(actor, \"unconscious\", true);\n}",
+              "replace": "await setStatus(actor, \"unconscious\", true);\n}"
+            }
+          },
+          {
+            "text": "and Slowed",
+            "by": "code",
+            "check": "and Slowed 1",
+            "mutation": {
+              "file": "module/down.mjs",
+              "find": "const down = [\"desperate\", \"dying\", \"shattered\"].some(s => has(actor, s));",
+              "replace": "const down = [\"desperate\", \"shattered\"].some(s => has(actor, s));"
+            }
+          },
+          {
+            "text": "Desperate and Slowed, after a Nonlethal hit",
+            "by": "code",
+            "check": "its Keep fighting leaves her Desperate and Slowed 1",
+            "mutation": {
+              "file": "module/downwin.mjs",
+              "find": "btns: [[\"desperate\", \"Keep fighting\"]",
+              "replace": "btns: [[\"unconscious\", \"Keep fighting\"]"
+            }
+          },
+          {
+            "text": "The same on the real sheet and token",
+            "by": "script",
+            "how": "After Keep fighting: durgan.statuses has dying and slowed, not unconscious; durgan.flags.twod12.downChoice is fighting; its Slowed effect's flag value is 1."
+          }
+        ]
+      }
+    ]
+  },
+  "n1023-one-window-look": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "One Reactions window",
+            "by": "code",
+            "check": "one Reactions window",
+            "mutation": {
+              "file": "module/ccdamage.mjs",
+              "find": "finally { if (landed.length) landedMoments(landed); }",
+              "replace": "finally { for (const x of landed) landedMoments([x]); }"
+            }
+          },
+          {
+            "text": "names both",
+            "by": "code",
+            "check": "its head names both",
+            "mutation": {
+              "file": "module/stackpanel.mjs",
+              "find": "${eventText(st)}</span>${clock}",
+              "replace": "${esc(st.base?.label ?? \"\")}</span>${clock}"
+            }
+          },
+          {
+            "text": "and asks each other goblin once, by its number",
+            "by": "code",
+            "check": "each other goblin is asked once, by its number",
+            "mutation": {
+              "file": "module/moment.mjs",
+              "find": "d = t?.document, name = fightName(p);",
+              "replace": "d = t?.document, name = d?.name ?? fightName(p);"
+            }
+          },
+          {
+            "text": "An arrow goes to each fallen goblin (the drawing calls)",
+            "by": "code",
+            "check": "an arrow goes from Kaela to each fallen goblin, and to no other",
+            "mutation": {
+              "file": "module/rxoverlay.mjs",
+              "find": "for (const [k, one] of (b.targets ?? [",
+              "replace": "for (const [k, one] of (b.targets?.slice(0, 1) ?? ["
+            }
+          },
+          {
+            "text": "On the real map the arrows reach the two tokens, and the window is one on the screen",
+            "by": "script",
+            "how": "Fight of Kaela and four Goblin Sneaks within 6 squares of her, two of them at pool - 1; place Blood Bloom on the two, Roll all, Damage. #twod12-stack .st-moment: one, its rect inside the window; canvas.interface's container twod12-rxoverlay is worldVisible, its Graphics' bounds hold the centers of both fallen goblins; the tokens' names on the map end in the numbers of the rows."
+          },
+          {
+            "text": "The arrows can be told apart",
+            "by": "script",
+            "how": "recipes-b.mjs n1023-one-window-look#1.2: the two tips are half a square apart or more, each at its own goblin's edge, 20 px or more on the screen, and nothing covers them."
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "The goblin with that number lights up on the map",
+            "by": "code",
+            "check": "the row under the mouse: the goblin with its number has a wider ring, and the other one's fades",
+            "mutation": {
+              "file": "module/stackpanel.mjs",
+              "find": "try { O.setHover(id, row); }",
+              "replace": "try { O.setHover(id, \"base\"); }"
+            }
+          },
+          {
+            "text": "With the real mouse over the rows, on the real tokens",
+            "by": "script",
+            "how": "For each .st-row: dispatch mouseenter, wait 100 ms: in the container twod12-rxoverlay the ring round the token whose number the row names has lineStyle width 6.5 and alpha 1, the other's alpha 0.28; mouseleave: both as before."
+          }
+        ]
+      }
+    ]
+  },
+  "n963-combat-window": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "Momentum 0 to 4 are at the top",
+            "by": "code",
+            "check": "Momentum 0 to 4 are at the top",
+            "mutation": {
+              "file": "module/trackerview.mjs",
+              "find": "${[0, 1, 2, 3, 4].map(n => `<button",
+              "replace": "${[1, 2, 3, 4].map(n => `<button"
+            }
+          },
+          {
+            "text": "Init 3 and Begin are at the top",
+            "by": "code",
+            "check": "Init 3 and Begin are at the top",
+            "mutation": {
+              "file": "module/trackerview.mjs",
+              "find": "o.unrolled ? `Init ${n0(o.unrolled)}` : \"Init\"",
+              "replace": "\"Init\""
+            }
+          },
+          {
+            "text": "Init opens the Initiative window",
+            "by": "code",
+            "check": "Init opens the Initiative window, with the three",
+            "mutation": {
+              "file": "module/combat.mjs",
+              "find": "return openInitiative(combat); }",
+              "replace": "return; }"
+            }
+          },
+          {
+            "text": "On the screen they are over the list, on one or two lines, none cut",
+            "by": "script",
+            "how": "New Encounter first, since the button of Foundry's that ours presses ([data-action=createCombat] in the tab's header) is a stand-in in the code's check: with no encounter, press [data-ct=encnew] in the tab; within 1 s game.combats.size is 1 more, once, and the new one isn't started. Then three tokens added (token.toggleCombat): .ct-prep's and .it-head's rects end above the first .ct-c's top; every button's rect is inside .ct-head's; no scrollWidth over clientWidth. Press Init: #twod12-initiative's rect is on the screen."
+          },
+          {
+            "text": "In Classic the Combat tab looks right",
+            "by": "look",
+            "question": "In Classic, does the Combat tab before the fight look like the HUD's Order tab?",
+            "why": "an opinion of the painted look; the values (place, size, color) are the script's",
+            "asked": "n963-combat-window#1 look"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "The same list opens in a window",
+            "by": "code",
+            "check": "the same list opens in the window: the same top, the same creatures",
+            "mutation": {
+              "file": "module/tracker.mjs",
+              "find": "if (m.root.parentElement !== host) host.append(m.root);",
+              "replace": "if (m.root.parentElement !== host && !app.isPopout) host.append(m.root);"
+            }
+          },
+          {
+            "text": "Only our list, in Classic's frame (the class that hides Foundry's parts and gives the frame)",
+            "by": "code",
+            "check": "the window's inside has the class that hides Foundry's parts and gives Classic's frame",
+            "mutation": {
+              "file": "module/tracker.mjs",
+              "find": "const host = el.querySelector(\".window-content\") ?? el,",
+              "replace": "const host = el,"
+            }
+          },
+          {
+            "text": "The window has the bronze frame",
+            "by": "script",
+            "how": "Dispatch contextmenu on the sidebar's Combat button (or ui.combat.renderPopout()): the popout's element in Classic: getComputedStyle's border-image-source is look-classic's --art-rim-hud (not none), its header's background is --clr-leather's."
+          },
+          {
+            "text": "Nothing of Foundry's shows above or below the list",
+            "by": "script",
+            "how": "Every child of the popout's .window-content but .twod12-ctw has computed display none, and .twod12-ctw's rect fills the content's (+-1 px); the same for the docked #combat."
+          },
+          {
+            "text": "The window looks right in Classic",
+            "by": "look",
+            "question": "Does the popped-out Combat window look like one of the system's windows?",
+            "why": "an opinion of the painted look; the values (place, size, color) are the script's",
+            "asked": "n963-combat-window#1 look"
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "claims": [
+          {
+            "text": "The system asks Foundry for a resizable window (the option it sets; the resize itself is the script's)",
+            "by": "code",
+            "check": "the system asks Foundry for a resizable window of the Combat tab",
+            "mutation": {
+              "file": "module/tracker.mjs",
+              "find": "resizable: true }",
+              "replace": "resizable: false }"
+            }
+          },
+          {
+            "text": "It resizes, and the list fills it",
+            "by": "script",
+            "how": "The popout has a .window-resize-handle; popout.setPosition({ width: 600, height: 700 }) (or a dispatched drag of the handle): its rect is 600 x 700, .twod12-ctw's rect is the content's (+-1 px) and .ct-body's height grew with it."
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "claims": [
+          {
+            "text": "Begin begins the fight, in the window and in the tab",
+            "by": "code",
+            "check": "Begin, pressed in the window, begins the fight on both",
+            "mutation": {
+              "file": "module/carousel.mjs",
+              "find": "if (k === \"begin\") return await combat.startCombat();",
+              "replace": "if (k === \"begin\") return;"
+            }
+          },
+          {
+            "text": "The sidebar's tab changes when the AP is changed in the window",
+            "by": "code",
+            "check": "1 AP less in the window: the sidebar's tab has it too",
+            "mutation": {
+              "file": "module/tracker.mjs",
+              "find": "for (const [host, m] of mounts) {",
+              "replace": "for (const [host, m] of [...mounts].slice(-1)) {"
+            }
+          },
+          {
+            "text": "In Foundry's own two applications",
+            "by": "script",
+            "how": "With the popout open and the Combat tab active: in the popout click a row, then its [data-ct=\"ap-\"]; after 300 ms the lit pips (.hm-ap i.on) of that creature's row are the same number in #combat and in the popout, and game.combat's flag ap is it."
+          }
+        ]
+      }
+    ]
+  },
+  "n1032-swap-empty": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "A window lists the ally and \"An empty place\"",
+            "by": "code",
+            "check": "Swap opens a window: the ally, and An empty place",
+            "mutation": {
+              "file": "module/carousel.mjs",
+              "find": "sub: \"acts now\" })), ...empties] });",
+              "replace": "sub: \"acts now\" }))] });"
+            }
+          },
+          {
+            "text": "each empty place with who acts just before it",
+            "by": "code",
+            "check": "each empty place says who acts just before it",
+            "mutation": {
+              "file": "module/carousel.mjs",
+              "find": "&& c !== cur && sees(c)).at(-1);",
+              "replace": "&& c !== cur && sees(c)).at(0);"
+            }
+          },
+          {
+            "text": "The ally's row with who acts just before it",
+            "by": "stale",
+            "now": "Wrong from the start. The ally's row says \"acts now\": what the swap does. Only the empty places say who acts before them.",
+            "evidence": "foundry/twod12/module/carousel.mjs:310, since v0.1.23 (commit ed51888a), the version that wrote the test too"
+          },
+          {
+            "text": "On the screen, from each Swap button",
+            "by": "script",
+            "how": "Press [data-tc=swap] in the Order tab, then (Cancel) in the Combat tab's .it-big, then in the strip (Turn order: the strip): each time .application.pickwin is on the screen with the ally's .pa-opt and an \"An empty place\" for each of the players' places with nobody and somebody to act before it; no text cut."
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "The next creature in the order acts now",
+            "by": "code",
+            "check": "the next creature in the order acts now",
+            "mutation": {
+              "file": "module/combat.mjs",
+              "find": "find(c => plOf(c) < pa && !isDead(c)), turn0",
+              "replace": "find(c => plOf(c) < pa - 1 && !isDead(c)), turn0"
+            }
+          },
+          {
+            "text": "The first one has 1 AP less",
+            "by": "code",
+            "check": "Aveline has 1 AP less",
+            "mutation": {
+              "file": "module/combat.mjs",
+              "find": "await setAP(payer, left - 1,",
+              "replace": "await setAP(payer, left,"
+            }
+          },
+          {
+            "text": "is Frozen",
+            "by": "code",
+            "check": "and is Frozen, on the HUD's order too",
+            "mutation": {
+              "file": "module/combat.mjs",
+              "find": "{ [`flags.${F}.frozen`]: true } : {})",
+              "replace": "{ [`flags.${F}.frozen`]: false } : {})"
+            }
+          },
+          {
+            "text": "at the new place",
+            "by": "code",
+            "check": "the place taken is hers: after the ogre, before the goblin",
+            "mutation": {
+              "file": "module/combat.mjs",
+              "find": "trade = p => (p === pa ? pb : p === pb ? pa : p);",
+              "replace": "trade = p => (p === pa ? pb - 1.5 : p === pb ? pa : p);"
+            }
+          },
+          {
+            "text": "and takes its turn there in this round",
+            "by": "code",
+            "check": "her turn comes there in this round, with the 3 AP, no longer Frozen",
+            "mutation": {
+              "file": "module/combat.mjs",
+              "find": "[`flags.${F}.thawed`]: key, [`flags.${F}.startedAtZeroAp`]: curAp <= 0 });",
+              "replace": "[`flags.${F}.thawed`]: key, [`flags.${F}.ap`]: 0 });"
+            }
+          },
+          {
+            "text": "once",
+            "by": "code",
+            "check": "once, and each of the other five has one turn in the round",
+            "mutation": {
+              "file": "module/combat.mjs",
+              "find": "trade = p => (p === pa ? pb : p === pb ? pa : p);",
+              "replace": "trade = p => p;"
+            }
+          },
+          {
+            "text": "In Foundry the same, with its own update of the turn",
+            "by": "script",
+            "how": "Pick the first empty place; after 1 s game.combat.combatant is the next creature of game.combat.turns as it was, the first PC's flags.twod12.ap is 1 less and frozen is true, its .gl-p has the class frozen. Record updateCombat's turn and combatantId for the rest of the round with game.combat.nextTurn(): the first PC is the combatant once, right after the creature the row named."
+          }
+        ]
+      }
+    ]
+  }
+}

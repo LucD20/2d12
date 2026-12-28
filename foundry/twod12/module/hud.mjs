@@ -23,6 +23,7 @@ const TWOD12_SUBS = TWOD12_CFG?.subtypes ?? {};   // v0.0.880: a granted use's d
 import { effectPolarity as rulePolarity, hasCore, effectRules, offersOf } from "./rulequery.mjs";
 import { weaponCandidates as hudWeaponsFor, heldFirst } from "./fists.mjs";   // v0.0.880: a Weapon Action's Distance on its line reads the weapon the sheet reads; v0.0.944: every weapon that fits
 import { mainHandFirst } from "./loadout.mjs";
+import { reachWith } from "./hands.mjs";
 import { squaresBetween, distanceState } from "./distance.mjs";   // v0.0.969
 import { hudWeaponDistances, shortWeaponDistance } from "./sheetmodel.mjs";
 import { syncPicks, pickAsked, hotPick } from "./rxpick.mjs";   // v0.0.995
@@ -89,7 +90,7 @@ const hudLineWeapons = (actor, item, it) => {
   return linked || !it.traits?.has?.("weapon") ? [linked].filter(Boolean) : mainHandFirst(actor.itemTypes?.weapon ?? [], heldFirst(hudWeaponsFor(actor, item)));
 };
 /** v0.0.969: how the line's Action stands at n squares from the target (distance.mjs distanceState). */
-export const hudDistanceState = (actor, item, it, n) => (RL ? distanceState(n, { text: RL.distanceText(it), traits: it.traits, weapons: it.traits?.has?.("weapon") ? hudLineWeapons(actor, item, it) : [], reach: Math.max(1, Number(actor.system?.reach) || 1) }) : "");
+export const hudDistanceState = (actor, item, it, n) => (RL ? distanceState(n, { text: RL.distanceText(it), traits: it.traits, weapons: it.traits?.has?.("weapon") ? hudLineWeapons(actor, item, it) : [], reach: reachWith(actor, item) }) : "");
 export function hudActionDistance(actor, item, it) {
   if (!RL) return "";
   const ws = hudLineWeapons(actor, item, it);

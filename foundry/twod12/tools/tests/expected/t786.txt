@@ -1,0 +1,24 @@
+--- against every creature it targets, an ally included
+ok   Tend on an ally: Provoked and Vulnerable count
+ok   Break Free on nobody Immobilized: refused
+ok   Break Free that frees an ally: against that ally
+ok   on yourself: against no one
+--- how each perceives the other
+ok   both Clear: nothing
+ok   an Unconscious ally: nothing
+ok   Tend on them isn't Favored by it
+ok   an Unconscious enemy: Favored
+ok   a Tumble's roll: Provoked, their Vulnerable, and Unsensed to them
+ok   against the one who provoked you: no Provoked
+ok   Rouse's roll is against the ally
+--- Leaning and Hide
+ok   Leaning lowers the Cover against an attack
+ok   but not the Cover that keeps you hidden
+ok   Medium Cover isn't enough, Leaning or not
+ok   the same without Leaning
+--- a Last Gasp after another Reaction to the same Action
+ok   it goes off by itself
+ok   the wisp already reacted to this Action
+ok   its Last Gasp still goes off
+ok   Staggered stops it
+VERDICT auto-pass (19 ok, 0 failed, 0 for Lucas's eyes)

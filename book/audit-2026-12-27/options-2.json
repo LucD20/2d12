@@ -1,0 +1,1334 @@
+[
+ {
+  "id": "C1-002",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Borrowed Pace: how the bonus is compared",
+  "problem": "The card doesn't say that the +1 Speed is left out of its own comparison, nor that it lasts only while you hold the spell, as you decided and as Foundry does. Foundry's own copy of this card (foundry/twod12/tools/party1-playtest.mjs) takes the same words.",
+  "edits": [
+   {
+    "file": "book/cards/stage0/witch.json",
+    "old": "While the target's Speed (before this spell limits it) is higher than yours, you have +1 Speed (Support).",
+    "new": "While you hold this spell and the target's Speed (before this spell limits it) is higher than yours (without this bonus), you have +1 Speed (Support)."
+   }
+  ]
+ },
+ {
+  "id": "C1-003",
+  "with": [],
+  "weight": "tidy",
+  "importance": 2,
+  "title": "Heat Shimmer: Linked Actions count once",
+  "problem": "The card doesn't say if a Linked Action inside another Action deals the 2 Fire again. A Linked Action is part of the original Action, so the damage comes once. Foundry's own copy of this card (foundry/twod12/tools/party1-playtest.mjs) takes the same words.",
+  "edits": [
+   {
+    "file": "book/cards/stage0/kineticist.json",
+    "old": "they take **[V] 2 Fi** after the Action resolves.",
+    "new": "they take **[V] 2 Fi** after the Action resolves (once, its Linked Actions included)."
+   }
+  ]
+ },
+ {
+  "id": "C1-004",
+  "with": [],
+  "weight": "tidy",
+  "importance": 3,
+  "title": "Dirty Fighting: Boons that count",
+  "problem": "The class text says \"each Boon on its roll\", and the card says \"each Boon that counts\".",
+  "edits": [
+   {
+    "file": "book/rules-src/16-scoundrel.md",
+    "old": "for each Boon on its roll",
+    "new": "for each Boon that counts on its roll"
+   }
+  ]
+ },
+ {
+  "id": "C1-005",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Take the Opening: after the damage",
+  "problem": "The Trigger names a Tier 3, which Chapter 2 places before the damage, but your Guard rule makes this Tier 3 wait for the damage. Naming the damage puts the Reaction after it, where Foundry already offers it.",
+  "edits": [
+   {
+    "file": "book/cards/stage0/scoundrel.json",
+    "old": "makes the target Bloodied or Strained, or is a Tier 3.",
+    "new": "makes the target Bloodied or Strained, or damages them on a Tier 3."
+   }
+  ]
+ },
+ {
+  "id": "C1-006",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Follow-Through: what doesn't trigger it",
+  "problem": "The card says these Basic Attacks \"don't count\" and doesn't say for what. You decided they never trigger Follow-Through. One of them can still be the next Strike that gets the bonus. Foundry's own copy of this card (foundry/twod12/tools/party1-playtest.mjs) takes the same words.",
+  "edits": [
+   {
+    "file": "book/cards/stage0/fighter.json",
+    "old": "Basic Attacks that a Weapon Technique gives you don't count.",
+    "new": "Basic Attacks that a Weapon Technique gives you don't trigger Follow-Through."
+   }
+  ]
+ },
+ {
+  "id": "C1-007",
+  "with": [],
+  "weight": "decision",
+  "importance": 2,
+  "title": "Hold the Hex on an EoT effect",
+  "question": "Does Hold the Hex also make an EoT effect last longer?",
+  "example": "The Witch gets a Critical with Mind Needle on an orc: Riled 1 (EoT). She then uses Hold the Hex, which extends \"everything\" by 1 round.",
+  "options": [
+   {
+    "label": "Yes: one more of the target's turns",
+    "effect": "Riled 1 ends at the end of the orc's second turn from now. An effect with no duration (Prone, Lingering) doesn't change. Foundry extends only effects counted in rounds today, so foundry/twod12/module/extend.mjs would learn to let an EoT effect skip one end of turn. The Foundry copy of the card (tools/party1-playtest.mjs) takes the new words.",
+    "edits": [
+     {
+      "file": "book/cards/stage0/witch.json",
+      "old": "Extend everything that [Witch] Action applied to the target by **1 round**.",
+      "new": "Extend every effect with a duration that [Witch] Action gave the target by **1 round** (an EoT effect lasts through one more of the target's turns)."
+     }
+    ]
+   },
+   {
+    "label": "No: only effects counted in rounds",
+    "effect": "Riled 1 ends at the end of the orc's next turn, as if Hold the Hex wasn't used. A Vulnerable 1 (1 round) would last 2 rounds. Foundry already works this way, and only the words of its card change.",
+    "edits": [
+     {
+      "file": "book/cards/stage0/witch.json",
+      "old": "Extend everything that [Witch] Action applied to the target by **1 round**.",
+      "new": "Extend every effect that [Witch] Action gave the target for a number of rounds by **1 round**."
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "The card promises \"everything\", and a player shouldn't have to check how each effect is timed before paying for it."
+ },
+ {
+  "id": "C1-010",
+  "with": [],
+  "weight": "decision",
+  "importance": 2,
+  "title": "Two Pushes from one Action",
+  "question": "When one Action Pushes the same creature twice, is it one Push or two?",
+  "example": "An Earth Elemental Blast gets a Critical on a Bloodied orc with Steadiness 1. The Tier 3 gives Pushed 1 and the Critical gives Pushed 1.",
+  "options": [
+   {
+    "label": "One movement, the values added",
+    "effect": "Pushed 2, minus Steadiness 1: the orc moves 1 square. It covers Pulled and Slid too. In Foundry the two Pushes are two buttons on the card today, so they would become one button with the sum.",
+    "edits": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "old": "- The **origin** of Forced Movement is the creature using the Action",
+      "new": "- When one Action gives the same creature the same Forced Movement more than once, add the values: it is one movement.\n- The **origin** of Forced Movement is the creature using the Action"
+     }
+    ]
+   },
+   {
+    "label": "Two movements, one after the other",
+    "effect": "Each Pushed 1 loses 1 to Steadiness: the orc doesn't move. Against Steadiness 0 the result is 2 squares, and the second can go in another direction. Foundry stays as it is, with two buttons.",
+    "edits": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "old": "- The **origin** of Forced Movement is the creature using the Action",
+      "new": "- When one Action gives the same creature more than one Forced Movement, each is a movement of its own, reduced by Steadiness on its own.\n- The **origin** of Forced Movement is the creature using the Action"
+     }
+    ]
+   },
+   {
+    "label": "Only the highest value",
+    "effect": "Pushed 1, minus Steadiness 1: the orc doesn't move, and against Steadiness 0 they move 1 square. The second Push of the card is lost. Foundry would show only the highest button.",
+    "edits": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "old": "- The **origin** of Forced Movement is the creature using the Action",
+      "new": "- When one Action gives the same creature the same Forced Movement more than once, only the highest value applies.\n- The **origin** of Forced Movement is the creature using the Action"
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "There is one movement to resolve and one Collision to count, and no part of a card is wasted."
+ },
+ {
+  "id": "C1-011",
+  "with": [],
+  "weight": "decision",
+  "importance": 1,
+  "title": "Weapon Infusion: which Distance is shorter",
+  "question": "When Weapon Infusion (Thrown) meets an Action with one fixed Distance, which Distance does the Action use?",
+  "example": "A character with Weapon Infusion uses a [Power, Strike] Action with a Distance of 5 sq. The Talent gives 4 / 8 / 12 sq. \"if its own is shorter\". 5 is more than 4 and less than 12.",
+  "options": [
+   {
+    "label": "The player chooses",
+    "effect": "They keep 5 sq. with no Bane, or take 4 / 8 / 12 and reach 12 sq. with 2 Banes. In Foundry the Effect \"Weapon Infusion (Thrown)\" (tools/party1-playtest.mjs) sets the Distance by itself, so it would need to ask. Its card text changes too.",
+    "edits": [
+     {
+      "file": "book/cards/stage0/talents-party1.json",
+      "old": "has a Distance of 4 / 8 / 12 sq. if its own is shorter",
+      "new": "can have a Distance of 4 / 8 / 12 sq. instead of its own"
+     }
+    ]
+   },
+   {
+    "label": "Compare the normal ranges",
+    "effect": "5 is more than 4, so the Action keeps its 5 sq. and can't be stretched to 12. Only an Action under 4 sq. changes. Foundry compares the farthest squares today (module/split.mjs), so it would give 4 / 8 / 12 and must read the first number instead.",
+    "edits": [
+     {
+      "file": "book/cards/stage0/talents-party1.json",
+      "old": "has a Distance of 4 / 8 / 12 sq. if its own is shorter",
+      "new": "has a Distance of 4 / 8 / 12 sq. if its own normal range is under 4 sq."
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "Nothing has to be compared, and the Talent never makes an Action worse."
+ },
+ {
+  "id": "C1-013",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Smite and Cheap Distraction: on every Tier",
+  "problem": "Both 3 AP Versions add something on every Tier, as you decided, but the cards don't say it. Smite's label \"Afterglow\" becomes \"Effect\", which means \"whatever the roll\". Foundry's Effect named Afterglow keeps its name, and only the label of the line changes there.",
+  "edits": [
+   {
+    "file": "book/cards/stage0/paladin.json",
+    "old": "\"label\": \"Afterglow\"",
+    "new": "\"label\": \"Effect\""
+   },
+   {
+    "file": "book/cards/stage0/scoundrel.json",
+    "old": "As the 2 AP Version, and the target is Vulnerable 1 (1 round).",
+    "new": "As the 2 AP Version, and on every Tier the target is Vulnerable 1 (1 round)."
+   }
+  ]
+ },
+ {
+  "id": "C1-014",
+  "with": [],
+  "weight": "fix",
+  "importance": 1,
+  "title": "Mind Needle stops at High Cover",
+  "problem": "It was a decision, but only one answer makes sense: Total Cover stays Total, or allies could shoot the target through a wall. Foundry's own copy of this card (foundry/twod12/tools/party1-playtest.mjs) takes the same words.",
+  "edits": [
+   {
+    "file": "book/cards/stage0/witch.json",
+    "old": "On Tier 3, the target's Cover against your allies' Actions is reduced by 1 level (EoT).",
+    "new": "On Tier 3, the target's Low, Medium or High Cover against your allies' Actions is reduced by 1 level (EoT)."
+   }
+  ]
+ },
+ {
+  "id": "C1-017",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Kineticist: one spell for each Gate",
+  "problem": "The sentence allows two spells of the same Gate, and the level table gives one for each Gate.",
+  "edits": [
+   {
+    "file": "book/rules-src/20-kineticist.md",
+    "old": "You know **two spells** with Dual Gate and **one** with Single Gate (see [[Getting Magic]]): choose them from your open Gates' cards in [[The First Spells]].",
+    "new": "You know **one spell for each Gate** you opened (see [[Getting Magic]]): choose it from that Gate's cards in [[The First Spells]]."
+   }
+  ]
+ },
+ {
+  "id": "C1-018",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Weapon Actions take Projectile and Firearm",
+  "problem": "No rule gives a [Weapon] Action the Projectile trait of its weapon, and the Archer's lines ask for it.",
+  "edits": [
+   {
+    "file": "book/rules-src/07-traits.md",
+    "old": "A [Weapon] Action without them gets the one that matches the weapon you use.",
+    "new": "A [Weapon] Action without them gets the one that matches the weapon you use, and [Projectile] or [Firearm] if the weapon has it."
+   }
+  ]
+ },
+ {
+  "id": "C1-019",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "When the start of the encounter ends",
+  "problem": "Read by the letter, the first ability used at the start of the encounter ends it for everyone else, because Judge and Channel Elements are Actions too.",
+  "edits": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "old": "until the first creature uses an Action or ends their turn, whichever comes first.",
+    "new": "until the creature with the first turn uses an Action in it or ends it, whichever comes first."
+   }
+  ]
+ },
+ {
+  "id": "C1-020",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Opportunity Attack gives a Melee attack",
+  "problem": "The Reaction is [Melee, Weapon], but the Basic Attack it gives can be read as a shot. Foundry's own copy of this card (foundry/twod12/tools/party1-playtest.mjs) takes the same words. There the Basic Attack button is built from these words, so check it still appears.",
+  "edits": [
+   {
+    "file": "book/cards/stage0/talents-party1.json",
+    "old": "Make a Basic Attack against the target.",
+    "new": "Make a [Melee] Basic Attack against the target."
+   }
+  ]
+ },
+ {
+  "id": "C1-022",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Heat Haze: the 0 AP Version",
+  "problem": "The Area and the Save are written above both Versions, and the 0 AP one uses neither. Foundry's own copy of this card (foundry/twod12/tools/party1-playtest.mjs) takes the same words.",
+  "edits": [
+   {
+    "file": "book/cards/stage0/kineticist.json",
+    "old": "Toggle while your **Fire Gate** is active: smoke",
+    "new": "Toggle while your **Fire Gate** is active, with no Area and no Save: smoke"
+   }
+  ]
+ },
+ {
+  "id": "C1-025",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Fault Line: Line 4 and Line of Effect",
+  "problem": "The card writes \"4 Line\" where the book writes \"Line 4\", and \"LoE\", which the book never defines. Foundry's own copy of this card (foundry/twod12/tools/party1-playtest.mjs) takes the same words. Foundry's reader (tools/cardgen.mjs) accepts both forms of the Area.",
+  "edits": [
+   {
+    "file": "book/cards/stage0/kineticist.json",
+    "old": "\"4 Line\"",
+    "new": "\"Line 4\""
+   },
+   {
+    "file": "book/cards/stage0/kineticist.json",
+    "old": "\"6 Line\"",
+    "new": "\"Line 6\""
+   },
+   {
+    "file": "book/cards/stage0/kineticist.json",
+    "old": "blocks movement & LoE",
+    "new": "blocks movement and Line of Effect"
+   }
+  ]
+ },
+ {
+  "id": "C1-026",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Fundamentals names Through the Press",
+  "problem": "The card still offers Battering Charge, which Through the Press replaced. Foundry's own copy of this card (foundry/twod12/tools/party1-playtest.mjs) takes the same words.",
+  "edits": [
+   {
+    "file": "book/cards/stage0/fighter.json",
+    "old": "Battering Charge, Brutish Grip",
+    "new": "Through the Press, Brutish Grip"
+   }
+  ]
+ },
+ {
+  "id": "C2-002",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Triggering creature when a turn ends",
+  "problem": "The triggering creature is defined only by an Action, so a Reaction to \"an enemy ends their turn\" (Backhand) has none and can't be used.",
+  "edits": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "old": "The creature whose Action sets the Reaction off is the **triggering creature**. When no creature's Action did (",
+    "new": "The creature whose Action, or whose turn starting or ending, sets the Reaction off is the **triggering creature**. When it was neither ("
+   },
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "old": "The creature whose Action sets a Reaction off.",
+    "new": "The creature whose Action, or whose turn starting or ending, sets a Reaction off."
+   }
+  ]
+ },
+ {
+  "id": "C2-003",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Tumble: where a Tier 1 stops you",
+  "problem": "With two enemies in a row, \"the last square before that creature\" can be the first enemy's space, where nobody can stop. Foundry reads this file: run tools/gen-basic.mjs after the edit (t177).",
+  "edits": [
+   {
+    "file": "book/cards/basic-actions.json",
+    "old": "on a Tier 1 you stop in the last square before that creature",
+    "new": "on a Tier 1 you stop in the last empty square of your path before that creature"
+   }
+  ]
+ },
+ {
+  "id": "C2-004",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Shake Off: who makes the Save",
+  "problem": "The Glossary says \"it makes a Save\", and \"it\" can be either creature.",
+  "edits": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "old": "on yourself or a Lingering creature within your Reach, it makes a Save.",
+    "new": "on yourself or a Lingering creature within your Reach, and the Lingering creature makes a Save."
+   }
+  ]
+ },
+ {
+  "id": "C2-005",
+  "with": [],
+  "weight": "fix",
+  "importance": 3,
+  "title": "Interact doesn't wake a Down creature",
+  "problem": "The card wakes any Unconscious creature, and Chapter 4 says it can't wake one that is Down. Its Target line also leaves out creatures. Foundry reads this file: run tools/gen-basic.mjs after the edit (t177).",
+  "edits": [
+   {
+    "file": "book/cards/basic-actions.json",
+    "old": "wake an Unconscious creature within Reach;",
+    "new": "wake an Unconscious creature within Reach that isn't Down;"
+   },
+   {
+    "file": "book/cards/basic-actions.json",
+    "old": "\"You, or one object\"",
+    "new": "\"You, one creature or one object\""
+   }
+  ]
+ },
+ {
+  "id": "C2-006",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Crushing Grip while holding someone",
+  "problem": "The card speaks of \"a new Grab\", which Chapter 2 says this Action isn't, and Grabbed says the holding hand can't do anything else.",
+  "edits": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "old": "The ogre holds one creature at a time: a new Grab lets the first go.",
+    "new": "The ogre can use this with the hand that holds a creature: if the new target is Grabbed, the first is let go."
+   },
+   {
+    "file": "book/cards/stage0/bestiary.json",
+    "old": "The ogre holds one creature at a time: a new Grab lets the first go.",
+    "new": "The ogre can use this with the hand that holds a creature: if the new target is Grabbed, the first is let go."
+   }
+  ]
+ },
+ {
+  "id": "C2-007",
+  "with": [],
+  "weight": "decision",
+  "importance": 3,
+  "title": "An NPC's main hand and off hand",
+  "question": "When does an NPC's weapon take the off hand's Banes?",
+  "example": "An orc holds an axe in one hand and draws a javelin with the other. The off hand gives 2 Banes to a weapon that isn't Light, and the orc's entry names no main hand.",
+  "options": [
+   {
+    "label": "Only when the entry says \"off hand\"",
+    "effect": "The javelin has no Banes. A creature that fights with a weapon in each hand has \"off hand\" written beside the second one, and that weapon takes the Banes. In Foundry the drawn javelin goes to the free off hand and takes 2 Banes today, so handBanes (foundry/twod12/module/loadout.mjs) would give an NPC the Banes only for a weapon set to the off hand on their sheet.",
+    "edits": [
+     {
+      "file": "book/rules-src/14-bestiary.md",
+      "old": "it takes their hands and has its properties.",
+      "new": "it takes their hands and has its properties. It takes the off hand's Banes only if their entry says \"off hand\"."
+     }
+    ]
+   },
+   {
+    "label": "As a PC: the second weapon is off hand",
+    "effect": "The axe is written first, so it is in the main hand, and the javelin takes 2 Banes. Every NPC that draws a second weapon pays the same. Foundry already works this way.",
+    "edits": [
+     {
+      "file": "book/rules-src/14-bestiary.md",
+      "old": "it takes their hands and has its properties.",
+      "new": "it takes their hands and has its properties. The first weapon their entry writes is in their main hand, and a weapon in the other hand takes the off hand's Banes."
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "The GM reads the Banes from the entry and tracks nothing. It keeps your decision of 2026-12-24 that NPCs have hands and can take these Banes. It was a fix, but both ways follow that decision."
+ },
+ {
+  "id": "C2-008",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "A Special line under the last Version",
+  "problem": "Shove, Rouse, Haul and Crawl write a shared Special after the last Version, and Chapter 1 shares only the lines above the Versions.",
+  "edits": [
+   {
+    "file": "book/rules-src/01-roll.md",
+    "old": "Lines written above the parts belong to all of them.",
+    "new": "Lines written above the parts belong to all of them, and so does a **Special** line after the last one."
+   }
+  ]
+ },
+ {
+  "id": "C2-011",
+  "with": [],
+  "weight": "decision",
+  "importance": 3,
+  "title": "Leaning while hidden",
+  "question": "If you are hidden behind High Cover and Lean out, do you stay hidden?",
+  "example": "Drak is Hidden from a goblin behind a corner that gives him High Cover. He uses Lean to shoot around it. Lean lowers his Cover to Medium, and Hide ends against a creature that sees him without High Cover.",
+  "options": [
+   {
+    "label": "Yes: Leaning doesn't end Hide",
+    "effect": "Drak stays Hidden until his shot is resolved, then Hide ends as usual. His lower Cover still counts for Actions against him. In Foundry, highCoverAgainst (foundry/twod12/module/hide.mjs) reads the lowered Cover today, so it would leave Leaning out.",
+    "edits": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "old": "if you have no High Cover against them, Hide ends against them.",
+      "new": "if you have no High Cover against them, Hide ends against them ([[Lean|Leaning]] doesn't lower your Cover for this)."
+     }
+    ]
+   },
+   {
+    "label": "No: the lower Cover counts",
+    "effect": "Hide ends against the goblin when Drak Leans, before he shoots. From Total Cover he drops to High and stays hidden. Foundry's Cover check already reads the lowered Cover.",
+    "edits": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "old": "if you have no High Cover against them, Hide ends against them.",
+      "new": "if you have no High Cover against them, Hide ends against them ([[Lean|Leaning]] lowers your Cover for this too)."
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "Lean is Subtle, and Subtle means that using it doesn't end Hide. Leaning out to shoot is also what a hidden creature does most."
+ },
+ {
+  "id": "C2-012",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Tumble: roll against enemies only",
+  "problem": "The card asks for a roll against \"each creature\" on the path, and nobody needs a roll to pass an ally. Foundry reads this file: run tools/gen-basic.mjs after the edit (t177).",
+  "edits": [
+   {
+    "file": "book/cards/basic-actions.json",
+    "old": "of each creature whose space your path crosses",
+    "new": "of each enemy whose space your path crosses"
+   }
+  ]
+ },
+ {
+  "id": "C2-014",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Quick Study is Subtle",
+  "problem": "Assess is Subtle, but Quick Study, which is a free Assess, has no traits, so it ends Hide. Sharp Eyes, the same kind of card, has the trait.",
+  "edits": [
+   {
+    "file": "book/cards/stage0/folk.json",
+    "old": "\"flavor\": \"You've seen enough of their kind to know where it gives.\",",
+    "new": "\"flavor\": \"You've seen enough of their kind to know where it gives.\",\n   \"traits\": [\n    \"subtle\"\n   ],"
+   }
+  ]
+ },
+ {
+  "id": "C2-016",
+  "with": [],
+  "weight": "decision",
+  "importance": 1,
+  "title": "Relocate with a long weapon",
+  "question": "With a weapon of Range 2, can you use Relocate to move an enemy between squares that are 2 away from you?",
+  "example": "A character with Reach 1 holds a Range 2 weapon with the Relocate property. An enemy stands 2 squares away, and the character wants to move them 1 square sideways, still 2 squares away.",
+  "options": [
+   {
+    "label": "Yes: the weapon's Range replaces your Reach",
+    "effect": "The enemy can be moved sideways, or closer. Every square of the path must be within 2 squares. In Foundry the path tool (foundry/twod12/module/forcedmove.mjs) measures the character's own Reach, so it would read the weapon's Range.",
+    "edits": [
+     {
+      "file": "book/rules-src/15-gear.md",
+      "old": "wielding a weapon with the **Relocate** property without needing a free hand (using the weapon's melee Range if it is greater than your Reach)",
+      "new": "wielding a weapon with the **Relocate** property without needing a free hand (the weapon's melee Range counts as your Reach for the whole Action if it is greater)"
+     }
+    ]
+   },
+   {
+    "label": "No: the path stays within your Reach",
+    "effect": "The enemy can only be brought next to the character. The weapon helps to start the Action, and the path is 1 square from you. Foundry already measures it this way.",
+    "edits": [
+     {
+      "file": "book/rules-src/15-gear.md",
+      "old": "wielding a weapon with the **Relocate** property without needing a free hand (using the weapon's melee Range if it is greater than your Reach)",
+      "new": "wielding a weapon with the **Relocate** property without needing a free hand (using the weapon's melee Range to target if it is greater than your Reach; the path of the [[Reposition]] stays within your Reach)"
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "One distance for the whole Action is easier to remember, and it fits your reason for the limit: you move the person with what you hold."
+ },
+ {
+  "id": "C2-021",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Haul: who is 2 squares away",
+  "problem": "The sentence says the target's SR is 2 squares away. Foundry reads \"at least 2 squares away\" from this line, and those words stay. Foundry reads this file: run tools/gen-basic.mjs after the edit (t177).",
+  "edits": [
+   {
+    "file": "book/cards/basic-actions.json",
+    "old": "The target's SR is at most 1 higher than yours and is at least 2 squares away.",
+    "new": "The target's SR is at most 1 higher than yours, and the target is at least 2 squares away."
+   }
+  ]
+ },
+ {
+  "id": "C2-023",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Tumble: drop \"minimum 2\"",
+  "problem": "You asked for these words before the card required Speed 4. Half of 4 is 2, so they never do anything now. Foundry's Advance button is found by this sentence, so both places change together. Foundry reads this file: run tools/gen-basic.mjs after the edit (t177).",
+  "edits": [
+   {
+    "file": "book/cards/basic-actions.json",
+    "old": "\"effects\": \"Advance half your Speed (rounded down, minimum 2).\"",
+    "new": "\"effects\": \"Advance half your Speed (rounded down).\""
+   },
+   {
+    "file": "book/cards/basic-actions.json",
+    "old": "@Move[advance|distance:speed/2] (rounded down, minimum 2).",
+    "new": "@Move[advance|distance:speed/2] (rounded down)."
+   }
+  ]
+ },
+ {
+  "id": "F1-001",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Swapping Initiative with tied creatures",
+  "problem": "With a tie, the two creatures who swap don't take each other's place, and a third one can lose their turn.",
+  "foundry": {
+   "files": [
+    "foundry/twod12/module/combat.mjs"
+   ],
+   "change": "In performSwap, trade everything that orders the two creatures: the Initiative number and the Attribute Modifier that breaks ties (the initAttr flag, read by tieAttr in setupTurns and zipper). Then the 0.01 taken off for equal totals can go.",
+   "test": "Run performSwap's update through setupTurns with A (14, +3), C (14, +1), B (12, +0): the order must be B, C, A. Again with A 14, C 12 (+2), B 12 (+0). Tests t22 and t162 are near it.",
+   "risk": "The Initiative window shows the stored Modifier. A squad's members must keep the same number (see R3-006). Effects counted by slot read the Initiative number (see F1-004)."
+  }
+ },
+ {
+  "id": "F1-002",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "A Critical for each target",
+  "problem": "With several targets, the Critical row is given only when every Tier 3 target rolled a Critical.",
+  "foundry": {
+   "files": [
+    "foundry/twod12/module/actions.mjs"
+   ],
+   "change": "In rollDamage and in the damage window (crit3), decide the Critical row for each creature from their own result. Roll the Tier's damage once and add the Critical row only for the creatures that have it.",
+   "test": "rollDamage on a card with a Critical row and two Tier 3 results, one of them a Critical: only that creature gets the row, and both take the same Tier 3 damage.",
+   "risk": "ccdamage.mjs groups the damage by Tier, so a Critical needs a group of its own that shares the Tier's roll."
+  }
+ },
+ {
+  "id": "F1-003",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "A Minion that becomes Bloodied",
+  "problem": "A Reaction to \"becomes Bloodied\" or \"becomes Strained\" is never offered for a Minion, because the code reads the record of their ticks as a list and it is a text.",
+  "foundry": {
+   "files": [
+    "foundry/twod12/module/damage.mjs",
+    "foundry/twod12/module/roundrules.mjs"
+   ],
+   "change": "In applyToActor, drop the local minionState and its tick counts. Use minionState from roundrules.mjs with the ticks lost and tickBy before and after the damage.",
+   "test": "applyToActor on a Minion with 2 ticks left and a Tier 1 of Vigor damage: not Bloodied before, Bloodied after, and moment.mjs becameSet says Bloodied.",
+   "risk": "The \"you take damage\" Reactions read the same state, such as one that asks \"while Bloodied\"."
+  }
+ },
+ {
+  "id": "F1-004",
+  "with": [],
+  "weight": "fix",
+  "importance": 3,
+  "title": "Tied creatures don't share a slot",
+  "problem": "Two creatures with the same Initiative share one slot in the code, so a 1 round effect ends after the wrong creature's turn. The book shares a slot only inside a squad.",
+  "foundry": {
+   "files": [
+    "foundry/twod12/module/effects.mjs",
+    "foundry/twod12/module/combat.mjs"
+   ],
+   "change": "In pendingSteps, set shared and lastOfSlot only for members of one squad (squadKeyOf in combat.mjs). In durationStep, when the slot isn't a squad's, match the creature whose slot it was (anchorCombatantId) instead of the number.",
+   "test": "durationStep and pendingSteps with a PC and an orc tied at 12 who are no squad: the PC's 1 round effect ends at the end of the PC's next turn. The same with a squad of 2: after the last of them.",
+   "risk": "emptySlotsOver, turndock.mjs and the timers of areas read the slot as a number too. Tests t233, t275, t301, t351, t353, t390, t460 and t697 touch durations. A swap moves the number (F1-001)."
+  }
+ },
+ {
+  "id": "F1-005",
+  "with": [],
+  "weight": "fix",
+  "importance": 1,
+  "title": "Slowed with its own duration",
+  "problem": "The end of the turn deletes every Slowed that cost its AP, even one that a card gives for 2 rounds.",
+  "foundry": {
+   "files": [
+    "foundry/twod12/module/combat.mjs"
+   ],
+   "change": "In regainAtTurnEnd, leave out of cardSlowed any Effect that has a duration of its own (flags.twod12.duration).",
+   "test": "regainAtTurnEnd on a creature with Slowed 1 (2 rounds): it stays and costs 1 AP again at the next regain. A Slowed with no duration is still deleted.",
+   "risk": "A Slowed with no duration must have no default one in its flags. Check the condition's own data. Tests t181, t334, t347 and t674."
+  }
+ },
+ {
+  "id": "F1-006",
+  "with": [],
+  "weight": "fix",
+  "importance": 3,
+  "title": "Collision counts to the chosen square",
+  "problem": "When a wall or a creature stops a Push or a Pull, the code counts the unused squares up to the full value. The book counts to the destination chosen.",
+  "foundry": {
+   "files": [
+    "foundry/twod12/module/forcedmove.mjs"
+   ],
+   "change": "pushCollisionResult returns the result of the aimed path (r0) and no longer extends it to N. The player must be able to aim at squares behind the wall, up to the value.",
+   "test": "pushCollisionResult with Pulled 5 on a creature 3 squares away, aimed at your own square: 1 damage each. Pushed 4 aimed 2 squares away with a wall after the first: 2 damage. t305 changes with it.",
+   "risk": "The extension was made for a wall right beside the creature and for the edge of the map (v0.0.498), so check that those squares can be aimed at. Tests t332 and t562."
+  }
+ },
+ {
+  "id": "F1-007",
+  "with": [],
+  "weight": "fix",
+  "importance": 3,
+  "title": "Entering when you cross the whole area",
+  "problem": "A creature that crosses an [HT: Entering] area in one movement and stops on the other side takes nothing.",
+  "foundry": {
+   "files": [
+    "foundry/twod12/module/areafx.mjs"
+   ],
+   "change": "In afterMove, build the path before the Entering check. An area counts as entered when the creature was outside it and any square of the path is inside it.",
+   "test": "The moveToken hook with a start and an end on each side of an area with Entering: one hit. A second crossing in the same turn-cycle: none. A path beside the area: none.",
+   "risk": "htHit's once per turn-cycle guard must cover Entering, Turn and Movement together. An undone movement must not deal damage."
+  }
+ },
+ {
+  "id": "F1-008",
+  "with": [],
+  "weight": "fix",
+  "importance": 1,
+  "title": "Reposition inside the same hazard",
+  "problem": "The path tool refuses every square of any [HT] area, even the one the creature already stands in.",
+  "foundry": {
+   "files": [
+    "foundry/twod12/module/areafx.mjs",
+    "foundry/twod12/module/forcedmove.mjs"
+   ],
+   "change": "hazardIn also takes the squares where the creature starts and ignores the areas they are already in. Its two callers in forcedmove.mjs (the square check and reachable) pass those squares.",
+   "test": "hazardIn with a creature inside area A: a square of A is allowed, and a square that is also in area B is refused.",
+   "risk": "Every other caller of hazardIn must keep today's result when it passes no start."
+  }
+ },
+ {
+  "id": "F1-009",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Boons and Banes on the Dying Check",
+  "problem": "The Check at the end of each turn while Dying or Shattered ignores the creature's Boons and Banes. The book only frees it from being Doomed.",
+  "foundry": {
+   "files": [
+    "foundry/twod12/module/down.mjs",
+    "foundry/twod12/module/roll.mjs"
+   ],
+   "change": "In downCheck, gather the Boons and Banes as an Attribute Check from the HUD does (module/inline.mjs) and give them to rollCheck, without Doomed.",
+   "test": "downCheck for a creature with Exhausted 2: the Check has 2 Banes. While Down it is never Doomed.",
+   "risk": "Any Effect that Dooms the creature's rolls must stay out of this Check."
+  }
+ },
+ {
+  "id": "F1-010",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Who threatens",
+  "problem": "Any damaging [Melee] Action without the Weapon trait threatens in Foundry. The book asks for a Melee weapon, and for an NPC their melee Basic attack.",
+  "foundry": {
+   "files": [
+    "foundry/twod12/module/flanking.mjs"
+   ],
+   "change": "In threatProfile, an NPC threatens with their melee Basic attacks only, at the Distance on the card, while they could use them. A PC threatens with Melee weapons only.",
+   "test": "threatProfile on an NPC with no melee Basic attack gives max 0. An NPC whose melee Basic attack has Reach (2) gives 2, whatever the weapon's range. A PC with a [Melee, Power] Action and no weapon gives 0.",
+   "risk": "Readers: the threat map, moment.mjs distanceReach and unthreatened.mjs. Tests t108 and t518-corpus."
+  }
+ },
+ {
+  "id": "F1-011",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Riled, Winded and Boss Punch texts",
+  "problem": "Riled and Winded name both Tables where the book names one each, and Boss Punch's Effect says 1 Boon on Tier 2 where the card gives 2.",
+  "foundry": {
+   "files": [
+    "foundry/twod12/tools/content.mjs"
+   ],
+   "change": "Riled names the Shattered Table and Winded the Dying Table. Boss Punch's Effect says 1 Boon on Tier 1 and 2 on Tiers 2 and 3, with the comment above it.",
+   "test": "Compare the two condition texts with Chapter 8 and Boss Punch's with gear.json.",
+   "risk": "Text only. The rolls already use the right Attribute."
+  }
+ },
+ {
+  "id": "F1-012",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "The help text of Ranged",
+  "problem": "The help says every Ranged Action needs a Ranged weapon. Only a [Ranged, Weapon] Action does, and a Thrown weapon will do.",
+  "foundry": {
+   "files": [
+    "foundry/twod12/module/config.mjs"
+   ],
+   "change": "Change the text of ranged to: \"A [Ranged, Weapon] Action needs a Ranged weapon, or a Thrown weapon used thrown.\"",
+   "test": "Compare the text with Chapter 7's Ranged entry.",
+   "risk": "Text only."
+  }
+ },
+ {
+  "id": "F2-001",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Almain Rivet only cancels the flanking Boon",
+  "problem": "The armor gives a Bane to every roll of a flanker, also to a ranged one that has no flanking Boon to lose.",
+  "foundry": {
+   "files": [
+    "foundry/twod12/tools/content.mjs"
+   ],
+   "change": "Add \"action:trait:melee\" to the rule's when, beside \"user:flanks\".",
+   "test": "A flanker's [Ranged] roll against the wearer has no Bane from the armor. Their [Melee] roll has the flanking Boon and this Bane, so 0.",
+   "risk": "user:flanks (module/mapfacts.mjs) is true only when the flank gives a Boon, so a cancelled flank adds no Bane."
+  }
+ },
+ {
+  "id": "F2-002",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Feint's Critical ends with your turn",
+  "problem": "The Effect sits on the target and ends with the target's turn. The book ends it with the feinter's turn.",
+  "foundry": {
+   "files": [
+    "foundry/twod12/tools/content.mjs",
+    "foundry/twod12/module/fxrules.mjs",
+    "foundry/twod12/module/effects.mjs"
+   ],
+   "change": "No duration in fxrules.mjs normEnds means \"until the end of its origin's turn\". Add that one value, let durationStep end it when the origin's turn ends, and use it on \"Feinted (Critical)\". It is a new option, so the Effects protocol asks for your yes first.",
+   "test": "durationStep at the end of the feinter's turn removes the Effect from the target. The end of another creature's turn doesn't.",
+   "risk": "A new duration also needs its words in the item sheet and the tooltips, and a rule for an origin who leaves the combat or swaps."
+  }
+ },
+ {
+  "id": "F2-003",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Living Stone answers the Action only",
+  "problem": "A Lingering left by an old [Strike] offers this Interrupt when it deals its damage, though no [Strike] is happening.",
+  "foundry": {
+   "files": [
+    "foundry/twod12/tools/party1-playtest.mjs"
+   ],
+   "change": "Add \"source:direct\" to the trigger's when, as Stone Blood has.",
+   "test": "A damage moment with the strike trait and direct false doesn't offer Living Stone. With direct true it does.",
+   "risk": "None found: only this card's data changes."
+  }
+ },
+ {
+  "id": "F2-004",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Blood for Blood answers the Action only",
+  "problem": "A Lingering that ticks on a Bloodied orc offers this Reaction, and Chapter 2 gives a Lingering no triggering creature.",
+  "foundry": {
+   "files": [
+    "book/cards/stage0/bestiary.json"
+   ],
+   "change": "Add \"source:direct\" to foundry.trigger.when of Blood for Blood. The card's words don't change.",
+   "test": "An indirect damage moment on a Bloodied orc doesn't offer it. A direct one does.",
+   "risk": "None found: only this card's data changes."
+  }
+ },
+ {
+  "id": "F2-005",
+  "with": [],
+  "weight": "decision",
+  "importance": 3,
+  "title": "Opportunity Attack and Advances inside Actions",
+  "question": "Can an enemy's Opportunity Attack answer an Advance that is part of an Action without the Move trait?",
+  "example": "The Archer uses Strafe next to an orc. Strafe is a Strike with no Move trait, and its Setup says \"You Advance\". The Archer walks away from the orc, then shoots. The orc has Opportunity Attack, which answers \"a [Move] Action\".",
+  "options": [
+   {
+    "label": "Yes: every Advance can be answered",
+    "effect": "The orc can attack as the Archer leaves the square. To get away safely the Archer needs an Evade. One rule covers every card, and the Talent's text stays. Foundry already works this way and doesn't change.",
+    "edits": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "old": "An Advance can trigger Reactions.",
+      "new": "An Advance can trigger Reactions, also when another Action gives it to you: for a Reaction, it counts as a Move Action."
+     }
+    ]
+   },
+   {
+    "label": "No: only Actions with the Move trait",
+    "effect": "The Archer walks away freely, because Strafe isn't a Move Action. Every card with an Advance and no Move trait becomes a safe way out, and the same goes for other Reactions to movement. Foundry's movement moment (foundry/twod12/module/moment.mjs) would have to know the Action behind the movement and ask for its Move trait.",
+    "edits": [
+     {
+      "file": "book/rules-src/03-movement.md",
+      "old": "An Advance can trigger Reactions.",
+      "new": "An Advance can trigger Reactions only if the Action that gives it has the Move trait."
+     },
+     {
+      "file": "book/rules-src/03-movement.md",
+      "old": "it lets a creature move willingly through Reactions, or through Difficult Terrain, where an Evade can't go.",
+      "new": "it lets a creature move through Difficult Terrain, where an Evade can't go."
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "Players learn one thing: an Advance can be answered and an Evade can't. Nobody has to look for a trait on the card in the middle of a movement."
+ },
+ {
+  "id": "F2-006",
+  "with": [],
+  "weight": "fix",
+  "importance": 1,
+  "title": "Light Step covers Advances only",
+  "problem": "The Effect covers all movement, so a Crawl also triggers no Reactions and an Evade can enter Difficult Terrain.",
+  "foundry": {
+   "files": [
+    "foundry/twod12/tools/content.mjs",
+    "foundry/twod12/module/condrules.mjs",
+    "foundry/twod12/module/move.mjs"
+   ],
+   "change": "Limit both parts of the Effect to an Advance, also one inside another Action. The terrain part can already name an Action (move.mjs), but quietBy in condrules.mjs reads no condition about the movement, so it must be given the kind of movement.",
+   "test": "With the Effect on, a Crawl still opens the movement moment and an Evade still refuses Difficult Terrain. An Advance does neither.",
+   "risk": "Other users of movementTriggersNoReactions must keep working with no condition. If a new fact is needed for the kind of movement, the Effects protocol asks for your yes."
+  }
+ },
+ {
+  "id": "F2-007",
+  "with": [],
+  "weight": "fix",
+  "importance": 1,
+  "title": "Take Aim at maximum range",
+  "problem": "The card lifts the far range's Bane. Foundry removes one range Bane at any distance, so the maximum range takes 1 Bane and should take 2.",
+  "foundry": {
+   "files": [
+    "foundry/twod12/tools/content.mjs",
+    "foundry/twod12/module/fxrules.mjs",
+    "foundry/twod12/module/automation.mjs",
+    "foundry/twod12/module/fxsheet.mjs"
+   ],
+   "change": "Add a third value to the rolls option ignores.rangeBanes, \"far\": it removes the Bane only in the far range. Use it on Take Aim. It is a new value, so the Effects protocol asks for your yes first.",
+   "test": "With Take Aim, a roll in the far range has 0 range Banes and one at the maximum range has 2.",
+   "risk": "The option's words in the sheet and the tooltip, and any other Effect that uses \"one\", which keeps its meaning."
+  }
+ },
+ {
+  "id": "F2-008",
+  "with": [],
+  "weight": "fix",
+  "importance": 1,
+  "title": "Weapon Training: a Light shield",
+  "problem": "It isn't clear if \"Light\" also describes the shield. Foundry asks for a Light one, so the book says it and Foundry stays.",
+  "edits": [
+   {
+    "file": "book/rules-src/16-scoundrel.md",
+    "old": "in one Light Melee weapon or shield of your choice",
+    "new": "in one Light Melee weapon or Light shield of your choice"
+   }
+  ]
+ },
+ {
+  "id": "F2-009",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Living Stone and Field Harness bonuses",
+  "problem": "Both +1 bonuses are marked as increases, which skip the limit of 4. Living Stone's are plain bonuses, and the armor's is an Item bonus.",
+  "foundry": {
+   "files": [
+    "foundry/twod12/tools/party1-playtest.mjs",
+    "foundry/twod12/tools/content.mjs"
+   ],
+   "change": "Living Stone (Earth Gate): change countsAs to \"bonus\" on both rules. Field Harness: countsAs \"bonus\" and named \"item\", as Raised Shield is written.",
+   "test": "With bonuses of +4 to Armor Defense, Living Stone adds nothing. The Field Harness adds +1 Steadiness inside the Item limit of 2.",
+   "risk": "The sheet's list of what makes up a Defense shows them under another heading."
+  }
+ },
+ {
+  "id": "R3-001",
+  "with": [],
+  "weight": "decision",
+  "importance": 3,
+  "title": "Ticks when one Action rolls twice",
+  "question": "When one Action makes two attack rolls against the same Minion, does each roll remove ticks?",
+  "example": "Hammer Then Beak makes two Basic Attacks. Both get a Tier 2 against the same goblin, who has 3 ticks.",
+  "options": [
+   {
+    "label": "Yes: each roll removes its Tier's ticks",
+    "effect": "The goblin loses 2 ticks, then 2 more, and goes Down. An Action that rolls once still removes ticks once, with its Collision or extra damage. In Foundry each Basic Attack has its own chat card and ticks are kept for each card, so by the code it already works this way.",
+    "edits": [
+     {
+      "file": "book/rules-src/14-bestiary.md",
+      "old": "**once an Action, whatever the Action does.**",
+      "new": "**once an Action, whatever the Action does** (a [[Linked Actions|Linked Action]] with its own roll removes its own)."
+     }
+    ]
+   },
+   {
+    "label": "No: once, by the highest Tier",
+    "effect": "The goblin loses 2 ticks and has 1 left. With a Tier 1 and then a Tier 3 they would lose 3 in all. The table has to remember the first roll. In Foundry, minionTicksOf (foundry/twod12/module/damage.mjs) would have to know that both cards belong to one Action, and remove only the difference.",
+    "edits": [
+     {
+      "file": "book/rules-src/14-bestiary.md",
+      "old": "**once an Action, whatever the Action does.**",
+      "new": "**once an Action, whatever the Action does** (if it rolls more than once against them, the highest Tier counts)."
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "Each roll is resolved when it lands, with nothing to remember, and a 3 AP Action that hits twice feels like two hits."
+ },
+ {
+  "id": "R3-002",
+  "with": [],
+  "weight": "fix",
+  "importance": 1,
+  "title": "An NPC's Area that deals damage",
+  "problem": "It was a decision, but one answer keeps both things you decided: the rule is about Areas that deal damage, and Ashfall and Censer Smoke deal none.",
+  "edits": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "old": "**An NPC's [Area] Action is rare:**",
+    "new": "**An NPC's [Area] Action that deals damage is rare:**"
+   }
+  ]
+ },
+ {
+  "id": "R3-003",
+  "with": [],
+  "weight": "decision",
+  "importance": 2,
+  "title": "Halved damage against a Minion",
+  "question": "When a Reaction halves or splits the damage a Minion would take, does the Minion lose fewer ticks?",
+  "example": "A PC gets a Tier 3 against an Ash Acolyte with 3 ticks. The Ash Templar uses Shield the Faithful and takes half of the damage. By the rules today the acolyte still loses 3 ticks and goes Down.",
+  "options": [
+   {
+    "label": "Yes: half of the ticks, rounded up",
+    "effect": "The acolyte loses 2 ticks and has 1 left. It works for every card that halves or splits damage, on both sides. A Tier 1 still removes 1 tick. In Foundry, minionTicksOf (foundry/twod12/module/damage.mjs) would need to know that the damage was halved.",
+    "edits": [
+     {
+      "file": "book/rules-src/14-bestiary.md",
+      "old": "or damage reductions take to 0.",
+      "new": "or damage reductions take to 0. When something halves or splits that damage, the Minion loses half of those ticks (rounded up)."
+     }
+    ]
+   },
+   {
+    "label": "No: only this card protects Minions",
+    "effect": "The templar takes all of the damage and the acolyte loses no ticks. Any other card that halves damage does nothing for a Minion. In Foundry this Reaction would need a second way to share damage when the ally is a Minion.",
+    "edits": [
+     {
+      "file": "book/rules-src/14-bestiary.md",
+      "old": "Effect: the templar takes half of that damage (rounded up), and the ally takes the rest.",
+      "new": "Effect: the templar takes half of that damage (rounded up), and the ally takes the rest; if the ally is a Minion, the templar takes all of it."
+     },
+     {
+      "file": "book/cards/stage0/bestiary.json",
+      "old": "The templar takes half of that damage (rounded up), and the ally takes the rest.",
+      "new": "The templar takes half of that damage (rounded up), and the ally takes the rest; if the ally is a Minion, the templar takes all of it."
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "One sentence in the tick rules covers every card that halves damage, now and later, and no card needs its own exception."
+ },
+ {
+  "id": "R3-004",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "A printed Armor Defense is final",
+  "problem": "Read by the letter, an NPC with no armor defends at 2 less than the number in their entry. You decided the −2 is a PC rule.",
+  "edits": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "old": ", it is lowered by 2;",
+    "new": ", it is lowered by 2 (a printed one isn't);"
+   }
+  ]
+ },
+ {
+  "id": "R3-006",
+  "with": [],
+  "weight": "decision",
+  "importance": 2,
+  "title": "Swapping Initiative with a squad",
+  "question": "Can a squad of Minions swap places in the turn order?",
+  "example": "Two goblins share one place. An orc acts first and wants to swap with them, so the goblins go now and the orc later.",
+  "options": [
+   {
+    "label": "Yes: the squad swaps as one",
+    "effect": "Both goblins act now, one after the other, and the orc takes their place. When the squad starts the swap, one of the goblins pays the 1 AP, before either has acted. In Foundry, performSwap (foundry/twod12/module/combat.mjs) moves one creature, so it would move every member of the squad.",
+    "edits": [
+     {
+      "file": "book/rules-src/14-bestiary.md",
+      "old": "takes it whole before the next one starts.",
+      "new": "takes it whole before the next one starts. A squad swaps places as one creature, before any of them has acted, and one of them pays the 1 AP (see [[Swapping Initiative]])."
+     }
+    ]
+   },
+   {
+    "label": "No: a squad keeps its place",
+    "effect": "The orc can't swap with the goblins, and the goblins can't start a swap. The orc can still swap with another ally or an empty place. In Foundry, swapCandidates would leave squads out.",
+    "edits": [
+     {
+      "file": "book/rules-src/14-bestiary.md",
+      "old": "takes it whole before the next one starts.",
+      "new": "takes it whole before the next one starts. A squad can't swap places, and nobody can swap with it (see [[Swapping Initiative]])."
+     }
+    ]
+   }
+  ],
+  "pick": 0,
+  "why": "A squad already counts as one creature for Initiative, so the swap follows the same idea and the GM loses no option."
+ },
+ {
+  "id": "R3-007",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Cleaving Arc against one creature",
+  "problem": "The Requirement speaks of \"the second target\", so a GM can think the orc needs two targets.",
+  "edits": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "old": "Requirement: the second target is adjacent to the first.",
+    "new": "Requirement: a second target must be adjacent to the first."
+   },
+   {
+    "file": "book/cards/stage0/bestiary.json",
+    "old": "The second target is adjacent to the first.",
+    "new": "A second target must be adjacent to the first."
+   }
+  ]
+ },
+ {
+  "id": "R3-008",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Milanese Harness and Tumble",
+  "problem": "The passive says no enemy can move through your space, and you decided a Tumble still passes. The armor's text in Foundry (foundry/twod12/tools/content.mjs) takes the same words.",
+  "edits": [
+   {
+    "file": "book/rules-src/15-gear.md",
+    "old": "no enemy can move through your space, even while you're [[Bloodied]].",
+    "new": "being [[Bloodied]] doesn't let enemies move through your space."
+   },
+   {
+    "file": "book/rules-src/15-gear.md",
+    "old": "No enemy passes through you while you're Bloodied",
+    "new": "Being Bloodied doesn't let enemies pass through you"
+   }
+  ]
+ },
+ {
+  "id": "R3-009",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "A thrown weapon makes a Ranged Action",
+  "problem": "Two short sentences ask for a Ranged weapon and leave out the thrown ones, which the Ranged trait accepts.",
+  "edits": [
+   {
+    "file": "book/rules-src/15-gear.md",
+    "old": "An Action with the Weapon trait and the Melee or Ranged trait needs a weapon with that property.",
+    "new": "An Action with the Weapon trait and the Melee or Ranged trait needs a weapon with that property (for Ranged, a [[Thrown]] weapon used thrown will do)."
+   },
+   {
+    "file": "book/rules-src/07-traits.md",
+    "old": "A [Weapon] Action with the Melee or Ranged trait needs a weapon with that property.",
+    "new": "A [Weapon] Action with the Melee or Ranged trait needs a weapon with that property (for Ranged, a Thrown weapon used thrown will do)."
+   }
+  ]
+ },
+ {
+  "id": "R3-010",
+  "with": [],
+  "weight": "fix",
+  "importance": 2,
+  "title": "Hammer Then Beak: two targets",
+  "problem": "The Target line says one creature, and you decided each Basic Attack can go against any creature.",
+  "edits": [
+   {
+    "file": "book/cards/stage0/gear.json",
+    "old": "drive the beak in behind it.\",\n   \"frequency\": \"Round\",\n   \"cost\": \"3 AP\",\n   \"traits\": [\n    \"weapon\",\n    \"melee\"\n   ],\n   \"distance\": \"Weapon\",\n   \"target\": \"One creature\"",
+    "new": "drive the beak in behind it.\",\n   \"frequency\": \"Round\",\n   \"cost\": \"3 AP\",\n   \"traits\": [\n    \"weapon\",\n    \"melee\"\n   ],\n   \"distance\": \"Weapon\",\n   \"target\": \"Up to two creatures\""
+   }
+  ]
+ },
+ {
+  "id": "R3-013",
+  "with": [],
+  "weight": "fix",
+  "importance": 1,
+  "title": "NPC Actions against an Attribute DC",
+  "problem": "The rule lists only Armor Defense and Ward Defense, and you chose Instinct for Sweep the Legs.",
+  "edits": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "old": "**The Defense it attacks:** Armor Defense or Ward Defense.",
+    "new": "**The Defense it attacks:** Armor Defense, Ward Defense or an [[Attribute DCs|Attribute DC]]."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "old": "Arms vs. Instinct).",
+    "new": "Arms vs. Instinct DC)."
+   }
+  ]
+ },
+ {
+  "id": "R3-014",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "The Wolf's Assess and Common knowledge",
+  "problem": "Every stat block has these two lines, but the Wolf has neither and no step says to write them. The words are the ones Foundry's Wolf already has.",
+  "edits": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "old": "Speed 7, Reach 1, Medium, Steadiness 0. 3 AP.",
+    "new": "Speed 7, Reach 1, Medium, Steadiness 0. 3 AP. Tag: Beast. Assess: Survival DC 13. Common knowledge: wolves hunt in packs and go for the legs."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "old": "and give the creature an answer to the back line.",
+    "new": "and give the creature an answer to the back line. Then write their [[Assess and Common knowledge]] lines."
+   }
+  ]
+ },
+ {
+  "id": "R3-015",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Rounding a Health rating",
+  "problem": "The book rounds up by default, but the examples round to the nearest: 24 × 0.8 = 19.2 is written 19, and a score of 42.2 is written 42.",
+  "edits": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "old": "- **Damage ×** multiplies",
+    "new": "- **Health ×** is rounded to the nearest whole number (19.2 is 19, 62½ is 63).\n- **Damage ×** multiplies"
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "old": "> **Encounter Score = (T² + Q) ÷ (2 × N²) × 100**",
+    "new": "> **Encounter Score = (T² + Q) ÷ (2 × N²) × 100**, rounded to the nearest whole number"
+   }
+  ]
+ },
+ {
+  "id": "R3-016",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "The Wolf's Attributes and the guide",
+  "problem": "The step says +3 or +4 in all, and the example under it adds up to +2 without a word.",
+  "edits": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "old": "Instinct +2, Body +1, Appeal 0, Mind −1; Medium",
+    "new": "Instinct +2, Body +1, Appeal 0, Mind −1 (+2 in all, a little under the guide); Medium"
+   }
+  ]
+ },
+ {
+  "id": "R3-019",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Ash Cult spells: Handle and Incanted",
+  "problem": "Three spells write only one of the two traits, and every spell has both. The other spells write neither, and Foundry adds both by itself.",
+  "edits": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "old": "[Power, Save, Ranged, Handle, Spell]",
+    "new": "[Power, Save, Ranged, Spell]"
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "old": "[Power, Area, Incanted, Spell]",
+    "new": "[Power, Area, Spell]"
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "old": "[Power, Save, Area, Handle, Spell]",
+    "new": "[Power, Save, Area, Spell]"
+   },
+   {
+    "file": "book/cards/stage0/bestiary.json",
+    "old": "\"ranged\",\n    \"handle\",\n    \"spell\"",
+    "new": "\"ranged\",\n    \"spell\""
+   },
+   {
+    "file": "book/cards/stage0/bestiary.json",
+    "old": "\"area\",\n    \"incanted\",\n    \"spell\"",
+    "new": "\"area\",\n    \"spell\""
+   },
+   {
+    "file": "book/cards/stage0/bestiary.json",
+    "old": "\"area\",\n    \"handle\",\n    \"spell\"",
+    "new": "\"area\",\n    \"spell\""
+   }
+  ]
+ },
+ {
+  "id": "R3-020",
+  "with": [],
+  "weight": "tidy",
+  "importance": 1,
+  "title": "Kindling: the missing Effect label",
+  "problem": "Every other Reaction in the chapter writes \"Effect:\" before what it does.",
+  "edits": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "old": "Trigger: the acolyte goes Down. The square they occupied",
+    "new": "Trigger: the acolyte goes Down. Effect: the square they occupied"
+   }
+  ]
+ }
+]

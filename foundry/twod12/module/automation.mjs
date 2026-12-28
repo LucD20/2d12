@@ -6,6 +6,7 @@
 //   Ignore a Bane: a Bane rule that matching Actions don't take (one range Bane less; the Engaged Banes).
 //   Rally Points: each Rally Point heals more, for the creature and its allies within N squares.
 import { onceKey, onceOf, onceOk, stampOnce, writeOnce } from "./once.mjs";   // v0.1.8: one place for every "once"
+import { turnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 export { onceKey, onceBlocked, onceTargets, markOnce, ownIndex } from "./once.mjs";
 import { oneAtATime, deleteEffects } from "./util.mjs";
 import { MOMENT_PAIRS, asksEach, grantedValue, capValue } from "./fxrules.mjs";
@@ -62,11 +63,11 @@ export function isMarked(actor, target) {
 }
 
 /* ------------------------------------------------------------------ Ignore a Bane */
-// v0.0.750 (stage 5): a `rolls` rule's ignores { lowCover, mediumCover, highCover, oneCoverLevel, rangeBanes: one | all, engagedBane, engagedTargetBane,
+// v0.0.750 (stage 5): a `rolls` rule's ignores { lowCover, mediumCover, highCover, oneCoverLevel, rangeBanes: one | far | all, engagedBane, engagedTargetBane, flankingBoon (on Rolls against them),
 // conditions }, and raisesOwnCover
 const ignMatchesRule = (r, rule) => {
   const ign = r.ignores ?? {};
-  if (rule === "rangeBane") return ign.rangeBanes === "one" || ign.rangeBanes === "all";
+  if (rule === "rangeBane") return !!ign.rangeBanes;
   if (rule === "engagedSelf") return !!ign.engagedBane;
   if (rule === "engagedTarget") return !!ign.engagedTargetBane;
   if (rule === "coverLower") return !!ign.oneCoverLevel;
@@ -84,28 +85,33 @@ export const ignoreHolds = (r, e, facts, target = null) => { const ts = listOfTa
  *  the reader knows of it (eventOf: ap). */
 export function ignoredBy(actor, rule, traits, target = null, roll = {}) {
   const out = [], seen = new Set();
-  out.all = false;   // v0.0.323 (PACK EFFECT-SHEET): one of them ignores ALL the range Banes
+  out.all = false; out.one = false;   // v0.0.323 (PACK EFFECT-SHEET): one of them ignores ALL the range Banes
   let facts = null;
   for (const { rule: r, effect: e } of rulesOfType(actor, "rolls")) {
     if (r.whoseRolls !== "theirs" || !ignMatchesRule(r, rule)) continue;
     if (!ignoreHolds(r, e, facts ??= ignoreFacts(actor, traits, target, roll), target)) continue;
     if (!seen.has(e)) { seen.add(e); out.push(shortName(e.name)); }
-    if (rule === "rangeBane" && r.ignores.rangeBanes === "all") out.all = true;
+    if (rule === "rangeBane") { if (r.ignores.rangeBanes === "all") out.all = true; if (r.ignores.rangeBanes === "one") out.one = true; }
   }
   return out;
 }
+/** Pure: the range Banes left in a band (distance.mjs rangeBand) with what ignores them: all of them; one ("one"); the far range's alone ("far": the maximum range keeps its 2). */
+export const rangeBanesLeft = (band, less) => (!band?.banes || band.out ? 0 : less?.all ? 0 : Math.max(0, band.banes - (less?.one || (less?.length && band.band === 1) ? 1 : 0)));
 
 /**
  * v0.0.863 (Lucas, 2026-12-18, "Build E1 to E3"; Mind Needle's Strained line: "the target's Cover against your allies' Actions is reduced by 1 level"):
  * the names of the target's own Effects that lower its Cover by one level against this roller (a `rolls` rule whoseRolls "againstThem" with
  * ignores.oneCoverLevel, its `when` read on the roll against the bearer: rulequery.mjs againstFacts).
  */
-export function coverLoweredOn(bearer, roller, traits) {
+export const coverLoweredOn = (bearer, roller, traits) => ignoredAgainst(bearer, roller, traits, "oneCoverLevel");
+/** v0.1.22 (the audit, F2-001; book, Chapter 15): the names of the target's own Effects that give this roller no Boon from flanking it (ignores.flankingBoon). */
+export const flankDeniedOn = (bearer, roller, traits) => ignoredAgainst(bearer, roller, traits, "flankingBoon");
+function ignoredAgainst(bearer, roller, traits, key) {
   const out = [], seen = new Set();
   if (!bearer) return out;
   let facts = null;
   for (const { rule: r, effect: e } of rulesOfType(bearer, "rolls", { target: roller })) {
-    if (r.whoseRolls !== "againstThem" || !r.ignores?.oneCoverLevel) continue;
+    if (r.whoseRolls !== "againstThem" || !r.ignores?.[key]) continue;
     if (!ruleHolds(r, facts ??= againstFacts(bearer, roller, traits), e, ["roll", "target"])) continue;
     if (!seen.has(e)) { seen.add(e); out.push(shortName(e.name)); }
   }
@@ -277,7 +283,7 @@ async function turnStartEffects(actor) {
   const c = globalThis.game?.combat;
   if (given.length && c?.started && actor.isOwner) {
     const at = foundry.utils.deepClone(actor.getFlag(F, "tsGiven") ?? {});
-    for (const u of given) at[tsKey(u)] = [c.round, c.turn];
+    for (const u of given) at[tsKey(u)] = [c.round, turnAt(c)];
     await actor.setFlag(F, "tsGiven", at);
   }
   return given.length;

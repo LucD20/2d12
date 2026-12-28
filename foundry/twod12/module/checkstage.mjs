@@ -49,7 +49,7 @@ async function addChainSaveAction(ogre) {
 async function addTumbleBane(ctx, target) {
   const fx = await ctx.createWorldEffect("Tumble Bane (Test)", [{
     ruleType: "rolls",
-    who: "against",
+    whoseRolls: "againstThem",
     boonsAndBanes: { banes: 1 },
     when: ["action:name:tumble"]
   }]);

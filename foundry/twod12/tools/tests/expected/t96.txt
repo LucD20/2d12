@@ -29,11 +29,11 @@ Nari holds a ranged weapon                                       Kai: 0  Nari: 0
 Nari's Melee weapon is not wielded                               Kai: 0  Nari: 0
 Nari has only her Fists (Non-threatening: they don't threaten)   Kai: 0  Nari: 0
 ... with Brawler (her Fists threaten)                            Kai: 1  Nari: 1
-an NPC's own [Melee] Action that deals damage (a claw)           Kai: 1  Nari: 1
-... one that deals no damage                                     Kai: 0  Nari: 0
-... a Ranged one                                                 Kai: 0  Nari: 0
-... a Weapon Action alone (it needs a weapon)                    Kai: 0  Nari: 0
-... a [Melee] Action with Distance 2, 2 squares away             Kai: 1  Nari3: 1
+an NPC's melee Basic attack (a claw)                             Kai: 1  Nari: 1
+... a Ranged one alone                                           Kai: 0  Nari: 0
+... a Ranged and a melee one                                     Kai: 1  Nari: 1
+... a melee Action that is no Basic attack                       Kai: 0  Nari: 0
+... a melee Basic attack with Distance 2, 2 squares away         Kai: 1  Nari3: 1
 reach of a creature with Reach 2 and a weapon with 1 extra: 3 | without a weapon: 0 | no creature: 0
 --- sides
 a neutral creature next to the goblin is nobody's enemy          Kai: 1  Nari: 1  Bystander: 0

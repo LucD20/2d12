@@ -1,0 +1,5 @@
+{
+  "#twod12-stack": { "left": 1100, "top": 200, "width": 340, "height": 160 },
+  ".application.item": { "left": 500, "top": 80, "width": 900, "height": 700 },
+  ".application.item .fr-m": { "left": 540, "top": 300, "width": 420, "height": 18 }
+}

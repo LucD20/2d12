@@ -13,7 +13,7 @@ const S = await import(ROOTURL + "module/senses.mjs");
 const pairs = [["", "obscured"], ["obscured", "obscured"], ["obscured", "hidden"], ["", "hidden"], ["hidden", "unsensed"], ["hidden", "hidden"], ["obscured", ""], ["", "unsensed"]];
 console.log(pairs.map(([s, m]) => `you see ${s || "clear"}, it sees you ${m || "clear"}: ${S.youGain(s, m) || "nothing"}`).join(" | "));
 const ac = src("module/actions.mjs");
-console.log("both paths use it:", (ac.match(/youGain\(/g) ?? []).length >= 3, "| no Foundry window for no Line of Effect / Unsensed:", !/DialogV2\.confirm\(\{ window: \{ title: item\.name \}, content: `<p>No Line of Effect/.test(ac) && !/is Unsensed: it can't be targeted\.<\/p>/.test(ac));
+console.log("both paths use it:", (ac.match(/youGain\(/g) ?? []).length === 2, "| no Foundry window for no Line of Effect / Unsensed:", !/DialogV2\.confirm\(\{ window: \{ title: item\.name \}, content: `<p>No Line of Effect/.test(ac) && !/is Unsensed: it can't be targeted\.<\/p>/.test(ac));
 
 console.log("--- a Reaction's target (moment.mjs reactionSightWhy)");
 const M = await import(ROOTURL + "module/moment.mjs");

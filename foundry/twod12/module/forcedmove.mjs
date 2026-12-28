@@ -10,7 +10,7 @@ import { fillCells, tokenCells, cellCenter, outlineCells, tokensInEmanation, cel
 import { homePos } from "./lean.mjs";
 import { TWOD12 } from "./config.mjs";
 import { shiftKey, analyzePath, repositionShifts, pushShifts, pullShifts, pullIntoOrigin, pathStepProblem, pathChoice, lineShifts } from "./forcedgeo.mjs";
-import { moveOpts } from "./moveops.mjs";
+import { moveOpts, repositionOpts } from "./moveops.mjs";
 import { forcedDir, offMap, forcedStat, setPathFlip, pathFlipHtml, forcedLine, askHtml } from "./sitframe.mjs";
 import { tokenSquare, logPush, logDamageCard } from "./enclog.mjs";
 import { stepCorners, solidCorner, creatureIn } from "./corners.mjs";
@@ -23,7 +23,7 @@ import { pingLink, cardLink } from "./sitnames.mjs";
 import { lineSteps } from "./linearea.mjs";
 import { hasCore } from "./rulequery.mjs";
 import { coverFromPoint } from "./cover.mjs";
-import { applyToActor } from "./damage.mjs";
+import { dealDamageEx } from "./damage.mjs";
 import { tokenOf, warn, targetTokens, contextActor, wallBetween, forcedWays, post, collisionWay, spaceInWall, moveDistance, heldMoveOutcome, heldDc, actionUuidOf, actionNameOf } from "./move.mjs";
 import { sysLine } from "./sysmsg.mjs";
 
@@ -109,16 +109,6 @@ export function pushNodeForCell(map, cells, hovered) {
     if (d < bestDist - 1e-6 || (Math.abs(d - bestDist) <= 1e-6 && n.steps > (best?.steps ?? 0))) { best = n; bestDist = d; }
   }
   return best;
-}
-
-/**
- * Pure (v0.0.498, Pass 3): when a Push/Pull hits a wall or creature (not LoE, not Reposition) along a shorter
- * aimed path (e.g. hovering 1 square into an adjacent wall or at map edge), extend the collision budget to full N
- * so unused squares deal full collision damage; open-space short pushes keep their aimed distance.
- */
-export function pushCollisionResult(r0, path, N, opts, repo = false) {
-  if (!repo && r0?.block && r0.block.type !== "loe" && path.length - 1 < N) return analyzePath(path, N, opts);
-  return r0;
 }
 
 /**
@@ -209,8 +199,7 @@ function choosePush(origin, target, N, mode = "push") {
       if (!node || !node.steps) { current = null; tieNow = false; fbar.set(0); fbar.setPath?.(false, pref); try { canvas.app.view.style.cursor = ""; } catch (e) { /* no view */ } return draw(); }
       const ch = repo || node.intoOrigin ? { path: lineShifts(node), tie: false } : pathChoice(map, shiftKey(node), pref), path = ch.path;
       tieNow = ch.tie; fbar.setPath?.(ch.tie, pref);   // v0.0.593 (G3 / L3 B): the Path button on where the square has two straight lines
-      const r0 = analyzePath(path, path.length - 1, { wallBetween: wallsOn, creatureAt, cornerAt, passAt });
-      const result = pushCollisionResult(r0, path, N, { wallBetween: wallsOn, creatureAt, cornerAt, passAt }, repo);
+      const result = analyzePath(path, path.length - 1, { wallBetween: wallsOn, creatureAt, cornerAt, passAt });   // the audit, F1-006 (book, Collision): the unused squares are counted to the destination aimed at
       current = { path, result };
       fbar.set(result.done);   // v0.0.461: no pointer tip (the plate and the HUD say it); v0.0.591 (G3): the count only
       try { canvas.app.view.style.cursor = "pointer"; } catch (e) { /* no view */ }
@@ -260,14 +249,14 @@ function loeTo(origin, target, sh) {
  * can't enter Hazardous Terrain, and (Relocate: withinReach) the target must stay within the origin's Reach. Both: if the origin would lose
  * Line of Effect, the movement ends before that square (no damage). Resolves to { path, result } or null.
  */
-function choosePath(origin, target, N, mode = "slid", { withinReach = false } = {}) {
+function choosePath(origin, target, N, mode = "slid", { withinReach = false, reach: useReach = 0 } = {}) {
   const repo = mode === "reposition";
   // v0.0.464 (Lucas, 2026-11-20: "it should limit by reach, its like you are moving the person"; book, Chapter 3, Reposition): every Reposition
   // stays within the mover's Reach the whole way (it was Relocate's own rule); an origin that isn't a creature on the map (an area) keeps no limit
   if (repo && globalThis.canvas?.tokens?.get?.(origin?.id)) withinReach = true;
   return new Promise(resolve => {
     const cells = tokenCells(target), tl = { i: Math.min(...cells.map(c => c.i)), j: Math.min(...cells.map(c => c.j)) };
-    const oCells = tokenCells(origin), reach = Math.max(1, num(origin.actor?.system?.reach) || 1);
+    const oCells = tokenCells(origin), reach = Math.max(1, num(useReach) || num(origin.actor?.system?.reach) || 1);   // useReach: a Relocate with a weapon (hands.mjs reachWith)
     const w = Math.max(1, Math.round(target.document.width ?? 1)), h = Math.max(1, Math.round(target.document.height ?? 1));
     // v0.0.532 (Chapter 3, Collision): a dead creature is not in the way, a Prone or Unconscious one is passed through (passAt), not ended in
     const wayOf = t => (t.id === origin.id ? "block" : collisionWay(t));
@@ -287,7 +276,7 @@ function choosePath(origin, target, N, mode = "slid", { withinReach = false } = 
     const why = sh => {
       const p = pathStepProblem(path, sh, N);
       if (p) return p;
-      if (repo && hazardIn(foot(sh))) return "a Reposition can't move a creature into Hazardous Terrain";
+      if (repo && hazardIn(foot(sh), undefined, foot(path[path.length - 1]))) return "a Reposition can't move a creature into Hazardous Terrain they aren't in";
       if (withinReach && !inReach(sh)) return `the target must remain within ${origin.name}'s Reach (${reach})`;
       return "";
     };
@@ -310,7 +299,7 @@ function choosePath(origin, target, N, mode = "slid", { withinReach = false } = 
       for (let di = -left; di <= left; di++) for (let dj = -left; dj <= left; dj++) {
         const sh = { di: last.di + di, dj: last.dj + dj };
         if ((!di && !dj) || path.some(p => p.di === sh.di && p.dj === sh.dj)) continue;
-        if ((repo && hazardIn(foot(sh))) || (withinReach && !inReach(sh))) continue;
+        if ((repo && hazardIn(foot(sh), undefined, foot(last))) || (withinReach && !inReach(sh))) continue;
         out.push(...foot(sh));
       }
       return [...new Map(out.map(c => [`${c.i},${c.j}`, c])).values()];
@@ -422,15 +411,15 @@ export function pathWaypoints(home, path, size) {
   return path.slice(1).map(s => ({ x: home.x + s.dj * size, y: home.y + s.di * size }));
 }
 
-async function moveAlong(doc, path) {
+async function moveAlong(doc, path, { reposition = false } = {}) {
   const size = canvas.grid.size, home = homePos(doc), points = pathWaypoints(home, path, size);
   if (!points.length) return;
-  if (!doc.isOwner) { game.socket.emit(SOCKET, { type: "pushPath", tokenUuid: doc.uuid, points }); return; }
-  await moveThrough(doc, points);
+  if (!doc.isOwner) { game.socket.emit(SOCKET, { type: "pushPath", tokenUuid: doc.uuid, points, reposition }); return; }
+  await moveThrough(doc, points, "forced", { reposition });
 }
 
-export async function moveThrough(doc, points, kind = "forced") {   // kind (moveops.mjs): "own" for the mover's own movement (Charge, a line move): it ends Hide (v0.0.726) and offers movement Reactions (v0.0.834)
-  const opts = moveOpts(kind, { animate: true, animation: { movementSpeed: TWOD12.pushSpeed } });
+export async function moveThrough(doc, points, kind = "forced", { reposition = false, charge = false } = {}) {   // kind (moveops.mjs): "own" for the mover's own movement (Charge, a line move): it ends Hide (v0.0.726) and offers movement Reactions (v0.0.834)
+  const opts = (reposition ? repositionOpts : more => moveOpts(kind, more))({ ...(charge ? { twod12Charge: true } : {}), animate: true, animation: { movementSpeed: TWOD12.pushSpeed } });
   if (typeof doc.move === "function") {
     try { await doc.move(points.map(p => ({ ...p, snapped: true, explicit: true })), { ...opts, method: "api", constrainOptions: { ignoreWalls: true, ignoreCost: true } }); return; }
     catch (e) { console.warn("twod12 | TokenDocument#move failed, moving square by square", e); }
@@ -447,17 +436,18 @@ async function moveToken(doc, dx, dy) {
   else game.socket.emit(SOCKET, { type: "pushMove", tokenUuid: doc.uuid, x, y });
 }
 
-const bodyDamage = n => ({ B: { l: n, n: 0 }, M: { l: 0, n: 0 } });
-
 /**
  * v0.0.532 (playtest 11: "Backhand's 2 damage is in the Adjust column, not in Raw": the 2 was the Collision of its Pushed 2): a Collision's damage
  * is written to the Encounter Log as a card's damage (Raw, the origin's, collision), not left to the by-hand line of the actor's update.
+ * The audit, X1-003 (book, Chapter 1, Resistance): Lethal Blunt Vigor, so a Resistance to Blunt lowers it, whatever it already lowered of the same Action.
+ * Returns the words for the card's line when something lowered it ("" when it landed whole).
  */
 async function collisionDamage(actor, n, origin = null) {
   const before = actor?.system?.damage ?? {}, sum = d => (Number(d.bodyLethal) || 0) + (Number(d.bodyNonlethal) || 0) + (Number(d.mindLethal) || 0) + (Number(d.mindNonlethal) || 0);
   const was = sum(before);
-  await applyToActor(actor, bodyDamage(n));
+  const dealt = await dealDamageEx(actor, [{ pool: "B", sub: "Bl", total: n, formula: `${n}` }], { src: { originUuid: (origin?.actor ?? origin)?.uuid ?? "" } });
   try { const took = actor?.isOwner ? Math.max(0, sum(actor?.system?.damage ?? {}) - was) : n;   /* through the GM: as aimed */ await logDamageCard({ origin: origin?.actor ?? origin ?? null, target: actor, v: took, r: 0, raw: n, reducedBy: Math.max(0, n - took), collision: true, note: "Collision" }); } catch (e) { console.warn("twod12 | the Collision's log line", e); }
+  return dealt.mods.length || /Guard/.test(dealt.text) ? ` <small>(${esc(actor.name)}: ${esc(dealt.text)})</small>` : "";
 }
 
 /** The value of a Forced Movement or Reposition against a creature with this Steadiness (never below 0; a negative Steadiness counts as 0). */
@@ -513,7 +503,7 @@ async function pushOne(origin, target, N0, mode = "push", opts = {}) {
   // v0.1.6: where it ends, worked out here: on another client's token the move is still on its way when the line is written ("from K6 to K6")
   const endCell = pathTool ? pick.path[Math.min(result.done, pick.path.length - 1)] : null, gs = canvas.grid.size;
   const pushTo = tokenSquare(target.document, endCell ? pathWaypoints(homePos(target.document), [null, endCell], gs)[0] : { x: target.document.x + (f.dj || 0) * gs, y: target.document.y + (f.di || 0) * gs });
-  if (pathTool) await moveAlong(target.document, pick.path.slice(0, result.done + 1));   // one movement along the path (v0.0.175)
+  if (pathTool) await moveAlong(target.document, pick.path.slice(0, result.done + 1), { reposition: mode === "reposition" });   // one movement along the path (v0.0.175)
   else if (f.di || f.dj) await moveToken(target.document, f.dj, f.di);
   // v0.0.247 (Lucas): when the origin is another creature (a Push away from the target), the line names who pushes and whom it is away from
   // the core rework D7 (Lucas, 2026-11-21; book, Chapter 3, Collision, "Stopped at once"): aimed farther but stopped before its first square (a wall or
@@ -529,13 +519,13 @@ async function pushOne(origin, target, N0, mode = "push", opts = {}) {
     if (result.block.type === "wall") {
       try { (await import("./impactfx.mjs")).emitImpact({ kind: "wall", tokenId: target.id, dx, dy }); } catch (e) { /* no canvas */ }
       lines.push(`It hits ${result.block.corner ? "a solid corner" : "a wall"} with ${result.unused} unused: <b>${d.self} Vigor</b> damage.`);
-      if (target.actor && d.self) await collisionDamage(target.actor, d.self, origin);
+      if (target.actor && d.self) lines.push(await collisionDamage(target.actor, d.self, origin));
     } else {
       const o = result.block.token;
       try { (await import("./impactfx.mjs")).emitImpact({ kind: "creature", tokenId: target.id, otherId: o?.id ?? "", dx, dy }); } catch (e) { /* no canvas */ }
       lines.push(`They hit <b>${esc(o.name)}</b>${result.block.corner ? " (they can't pass diagonally between two creatures)" : ""} with ${result.unused} unused: both take <b>${d.self} Vigor</b> damage.`);
-      if (target.actor && d.self) await collisionDamage(target.actor, d.self, origin);
-      if (o.actor && d.other) await collisionDamage(o.actor, d.other, origin);
+      if (target.actor && d.self) lines.push(await collisionDamage(target.actor, d.self, origin));
+      if (o.actor && d.other) lines.push(await collisionDamage(o.actor, d.other, origin));
     }
   }
   // v0.0.725 (Lucas on v0.0.720: "remove the 'on squares it left' [...] what if Reach is longer than 1 [...] just do in a straight line towards the
@@ -546,7 +536,7 @@ async function pushOne(origin, target, N0, mode = "push", opts = {}) {
       lines.push(chip);
     } catch (e) { /* no enricher */ }
   }
-  await postFollow(opts.msg, "fa-hand", lines.join(" "), { cls: "pushmsg" });
+  await postFollow(opts.msg, "fa-hand", lines.filter(Boolean).join(" "), { cls: "pushmsg" });
   try { logPush(origin, target, mode === "reposition" ? "Repositioned" : label, result.done, result.block ? (result.block.type === "wall" ? "hits a wall" : result.block.type === "loe" ? "stops" : `hits ${result.block.token?.name ?? "a creature"}`) : "", { from: pushFrom, to: result.done > 0 ? pushTo : pushFrom }); } catch (e) { /* no log */ }
 }
 
@@ -568,6 +558,12 @@ async function checkImmobilizedPush(origin, t, mode, f, state) {
   return true;
 }
 
+/** The Reach of the origin for the Action of this card (hands.mjs reachWith); 0: its own. */
+async function reachOfAction(origin, f) {
+  const item = origin?.actor && f?.itemId ? origin.actor.items?.get?.(f.itemId) : null;
+  return item ? (await import("./hands.mjs")).reachWith(origin.actor, item) : 0;
+}
+
 export async function pushFlow(cfg, ctx, mode = "push") {
   if (!canvas.ready || !canvas.grid?.isSquare) return warn(`${MOVE_LABEL[mode]} needs a scene with a square grid.`);
   const actor0 = contextActor(ctx);
@@ -586,7 +582,7 @@ export async function pushFlow(cfg, ctx, mode = "push") {
   if (!targets.length) { wentTo(ctx, []); return warn("Target the creature to move first."); }
   // Immobilized (v0.0.174): checked before Steadiness. The card says whether the Action rolled (its result, per target) or is a Save Action
   // (then the origin rolls 2d12 + its Modifier once, for every Immobilized creature it would move).
-  const f = ctx?.message?.getFlag?.(F, "action") ?? null;
+  const f = ctx?.message?.getFlag?.(F, "action") ?? null, reach = await reachOfAction(origin, f);
   const follow = !!cfg.follow;   // v0.0.727 (Lucas: "Is this hard coded btw? It will likely be used more times"): the chip's follow:yes, no card's name
   const immState = { saveTotal: null };
   // v0.0.842 (Lucas, checklist on v0.0.835: "Moving a creature with forced movement should ask the order"): several creatures are moved one at a
@@ -597,7 +593,7 @@ export async function pushFlow(cfg, ctx, mode = "push") {
   for (const t of targets) {
     if (typeof canvas.tokens?.get === "function" && !canvas.tokens.get(t.id)) continue;   // its token was deleted since the order was set
     if (!(await checkImmobilizedPush(origin, t, mode, f, immState))) continue;
-    await pushOne(origin, t, distanceFor(cfg, ctx, t, N), mode, { withinReach: !!cfg.withinReach, by, msg: ctx?.message ?? null, follow });
+    await pushOne(origin, t, distanceFor(cfg, ctx, t, N), mode, { withinReach: !!cfg.withinReach, reach, by, msg: ctx?.message ?? null, follow });
     wentTo(ctx, t);
   }
 }
@@ -657,7 +653,7 @@ async function pushPicker(cfg, ctx, mode, origin, N) {
   // v0.0.402 (Lucas: "Not even after the last push"): the tokens selected when the push started are selected again when it ends
   const heldIds = (canvas.tokens?.controlled ?? []).map(t => t.id);
   const giveBack = () => { for (const id of heldIds) { const t = canvas.tokens?.get?.(id); if (t && !t.destroyed && !t.controlled) t.control?.({ releaseOthers: false }); } };
-  const f = ctx?.message?.getFlag?.(F, "action") ?? null;
+  const f = ctx?.message?.getFlag?.(F, "action") ?? null, reach = await reachOfAction(origin, f);
   const immState = { saveTotal: null };
   try {
   // v0.0.529 (the sit-fixed mockup, rule A): a creature already moved keeps its square in the row, shown off (it left the row and the others slid
@@ -677,7 +673,7 @@ async function pushPicker(cfg, ctx, mode, origin, N) {
     const t = all[Number(pick)];
     if (!t || movedIds.has(t.id)) break;
     if (await checkImmobilizedPush(origin, t, mode, f, immState)) {
-      await pushOne(origin, t, distanceFor(cfg, ctx, t, N), mode, { withinReach: !!cfg.withinReach, by, msg: ctx?.message ?? null });
+      await pushOne(origin, t, distanceFor(cfg, ctx, t, N), mode, { withinReach: !!cfg.withinReach, reach, by, msg: ctx?.message ?? null });
       wentTo(ctx, t);
     }
     movedIds.add(t.id);
@@ -725,9 +721,9 @@ export async function forcedDrag(doc, dest) {
   clearDragPreview();
   if (r.done > 0) await doc.update({ x: end.x, y: end.y }, moveOpts("forced", { animate: true, animation: { movementSpeed: TWOD12.pushSpeed, easing: "easeOutCubic" } }));
   const lines = [`<b>${esc(doc.name)}</b> is Force Moved ${r.done} square${r.done === 1 ? "" : "s"} (GM, Alt-drag).`];
-  if (r.block?.type === "wall") { lines.push(`It hits a wall with ${r.unused} unused: <b>${r.damage.self} Vigor</b> damage.`); if (doc.actor && r.damage.self) await collisionDamage(doc.actor, r.damage.self); }
-  else if (r.block) { lines.push(`They hit <b>${esc(r.block.token.name)}</b> with ${r.unused} unused: both take <b>${r.damage.self} Vigor</b> damage.`); if (doc.actor && r.damage.self) await collisionDamage(doc.actor, r.damage.self); if (r.block.token.actor && r.damage.other) await collisionDamage(r.block.token.actor, r.damage.other); }
-  await ChatMessage.create({ content: sysLine("fa-hand", lines.join(" "), "pushmsg") });
+  if (r.block?.type === "wall") { lines.push(`It hits a wall with ${r.unused} unused: <b>${r.damage.self} Vigor</b> damage.`); if (doc.actor && r.damage.self) lines.push(await collisionDamage(doc.actor, r.damage.self)); }
+  else if (r.block) { lines.push(`They hit <b>${esc(r.block.token.name)}</b> with ${r.unused} unused: both take <b>${r.damage.self} Vigor</b> damage.`); if (doc.actor && r.damage.self) lines.push(await collisionDamage(doc.actor, r.damage.self)); if (r.block.token.actor && r.damage.other) lines.push(await collisionDamage(r.block.token.actor, r.damage.other)); }
+  await ChatMessage.create({ content: sysLine("fa-hand", lines.filter(Boolean).join(" "), "pushmsg") });
 }
 
 /**

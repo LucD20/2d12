@@ -110,7 +110,7 @@
    "body": [
     {
      "label": "Requirement",
-     "text": "The second target is adjacent to the first."
+     "text": "A second target must be adjacent to the first."
     },
     {
      "label": "Attack",
@@ -177,6 +177,7 @@
     "trigger": {
      "moment": "damage",
      "when": [
+      "source:direct",
       "target:is:self",
       "damage:pool:vigor",
       "self:bloodied"
@@ -632,7 +633,7 @@
     },
     {
      "label": "Special",
-     "text": "The ogre holds one creature at a time: a new Grab lets the first go."
+     "text": "The ogre can use this with the hand that holds a creature: if the new target is Grabbed, the first is let go."
     }
    ],
    "foundry": {
@@ -1146,7 +1147,6 @@
     "power",
     "save",
     "ranged",
-    "handle",
     "spell"
    ],
    "distance": "6 sq.",
@@ -1204,7 +1204,6 @@
    "traits": [
     "power",
     "area",
-    "incanted",
     "spell"
    ],
    "distance": "6 sq.",
@@ -1376,7 +1375,6 @@
     "power",
     "save",
     "area",
-    "handle",
     "spell"
    ],
    "distance": "6 sq.",
@@ -1638,12 +1636,12 @@
    "target": "The triggering creature",
    "body": [
     {
-     "label": "Trigger",
-     "text": "An enemy within 2 squares of the guard moves."
+     "label": "Interrupt",
+     "text": "An enemy within 2 squares of the guard would move."
     },
     {
      "label": "Effect",
-     "text": "The guard uses Spear Thrust against the target. On a Tier 3, the target's movement is disrupted: it ends in the square they were in."
+     "text": "The guard uses Spear Thrust against the target. On a Tier 3, the target's movement is disrupted: it ends in the square they are in."
     }
    ],
    "foundry": {
@@ -1936,7 +1934,7 @@
    "foundry": {
     "img": "icons/svg/pawprint.svg",
     "automation": "gold",
-    "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!); Prone when a Tier 3 lands; Hit and Run's Evade 1 is a button on the card.",
+    "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!); Prone when a Tier 3 lands; Hit and Run's Evade 1 starts by itself, hit or miss.",
     "version": {
      "after": "@Move[evade|distance:1]"
     }
@@ -2051,7 +2049,7 @@
    "foundry": {
     "img": "icons/svg/wing.svg",
     "automation": "gold",
-    "automationNote": "Bite's card has the Evade 1 button."
+    "automationNote": "Bite's Evade 1 starts by itself, hit or miss."
    }
   }
  ]

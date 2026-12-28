@@ -1,21 +1,40 @@
-// foundry/to-test.md, ash-priest (v0.0.836): "Ash Priest" (a playtest item).
-// Do: When the Ash Priest acts: Word of Ash, Choking Smoke on two PCs, its Sermon of Ash Aura on an ally's Save, Feed the Pyre when an Acolyte goes Down.
-// Expect: [R] Psychic damage; Half-Blinded (EoT) or Hindered (EoT) on a Tier 3; an ally in the Aura (2 squares) has 1 Boon on its Save; Feed the
-// Pyre is offered and rolls Word of Ash on the one who downed the Acolyte.
-import { ash, check, needsEyes, stale, done } from "./_ash.mjs";
-const K = await ash();
-const pr = K.actor("Ash Priest");
-const wa = K.own(pr, "Word of Ash", "action")?.system.versions[0];
-check("Word of Ash deals [R] Psychic (Resolve pool) on Tiers 2 and 3", !!wa && [...wa.t2, ...wa.t3].every(p => p.pool === "M" && p.subtype === "Ps"), wa && { t2: wa.t2, t3: wa.t3 });
-check("its Tier 3 gives Half-Blinded (EoT)", /half-blinded\|eot/.test(wa?.x3 ?? ""), wa?.x3);
-if (!/hindered/.test(wa?.x3 ?? "")) stale("\"or Hindered (EoT)\": Word of Ash's Tier 3 now gives only Half-Blinded (EoT).");
-if (!K.own(pr, "Choking Smoke")) stale("Choking Smoke: the Priest no longer has it (Censer Smoke took its place in v0.0.890; test n890-priest covers it).");
-const ser = K.own(pr, "Sermon of Ash", "feature"), aura = ser?.system.rules?.find(r => r.ruleType === "aura");
-const boon = K.world.byUuid.get(aura?.inside?.[0]?.effect?.uuid);
-check("Sermon of Ash is a 2-square Aura giving allies (and the Priest) an Effect", aura?.size === 2 && aura.inside[0].affects === "allies" && aura.inside[0].alsoOrigin, aura);
-check("that Effect gives 1 Boon on its bearer's Saves", boon?.system?.rules?.some(r => r.ruleType === "rolls" && r.boonsAndBanes?.boons === 1 && r.when?.includes("roll:save")), boon?.system?.rules);
-const fp = K.own(pr, "Feed the Pyre", "action");
-check("Feed the Pyre is offered when an Ashbound ally goes Down, against the one who downed it", fp?.system.reaction && fp.system.trigger.when.includes("target:becomes:down") && fp.system.reactsTo === "user", fp?.system.trigger);
-if (!/Word of Ash/.test(JSON.stringify(fp?.system.versions ?? []))) stale("\"rolls Word of Ash\": since v0.0.890 Feed the Pyre makes the one who downed the Acolyte Daunted of the priest (EoT) with no roll (test n890-priest).");
-needsEyes("The Aura's 2 squares on the map and the Boon showing in an ally's Save window; the Reactions message offering Feed the Pyre.");
+// foundry/to-test.md, ash-priest (v0.0.836, Rev 2): "Ash Priest" (a playtest item).
+// Do: When the Ash Priest uses Word of Ash.
+// Expect: It deals [R] Psychic damage, and Half-Blinded (EoT) on a Tier 3.
+// Do: When an ally within 2 squares of it (its Sermon of Ash Aura) makes a Save.
+// Expect: The ally has 1 Boon on the Save.
+import { npcKit, check, pause, until, done } from "./_x-e.mjs";
+const K = await npcKit();
+const pr = K.actor("Ash Priest"), dur = K.actor("Durnik Hearthguard (level 1)"), near = K.actor("Ash Acolyte", { name: "Near Acolyte" }), far = K.actor("Ash Acolyte", { name: "Far Acolyte" }), caster = K.actor("Ash Templar"), foe = K.actor("Tirza (level 1)");
+await K.start([pr, 5, 5], [dur, 9, 5], [near, 7, 5], [far, 5, 8], [caster, 8, 8], [foe, 3, 5]);   // Tirza, an enemy, stands as near to the priest as the near Acolyte
+
+// ---- 1: Word of Ash, used and applied
+const speak = async tier => { const r0 = K.resolveLost(dur), v0 = K.vigorLost(dur), [m] = await K.act(pr, "Word of Ash", [dur], tier), d = await K.rollDamage(m); await K.applyAll(d); return { sub: K.dmgOf(d).groups[0].comps.map(c => `${c.pool} ${c.sub}`).join(), r: K.resolveLost(dur) - r0, v: K.vigorLost(dur) - v0 }; };
+const two = await speak(2);
+check("Tier 2: its damage is Psychic and lands on Resolve, nothing on Vigor", two.sub === "M Ps" && two.r === 1 && two.v === 0, two);   // every die rolls 1: 1d10
+check("a Tier 2 gives no Half-Blinded", !K.fx(dur, "Half-Blinded"), dur.effects.map(e => e.name));
+const three = await speak(3), hb = K.fx(dur, "Half-Blinded");
+check("Tier 3: [R] Psychic again (4 + 1d12)", three.sub === "M Ps" && three.r === 5 && three.v === 0, three);
+check("and Durnik is Half-Blinded (EoT) by the priest", !!hb && hb.origin === pr.uuid && hb.flags.twod12.duration.until === "endOfTurn", dur.effects.map(e => [e.name, e.flags.twod12.duration]));
+K.ash.turnOf(dur); await K.endTurn();
+check("it ends with his turn", !K.fx(dur, "Half-Blinded"), dur.effects.map(e => e.name));
+
+// ---- 2: the Aura (its Effect comes and goes as tokens move) and an ally's Save
+const { refreshAuras } = await K.mod("aura");
+await refreshAuras(); await pause(50);
+const sermon = a => !!K.fx(a, "Sermon of Ash"), who = () => [near, far, dur, caster, foe].filter(sermon).map(a => a.name);
+check("the Aura covers the ally at 2 squares, not the one at 3, nor the enemy at 2", who().join() === "Near Acolyte", who());
+/** This creature rolls a Save: the far Acolyte (the near one, when it is the far one's) uses Anoint in Ash on it. */
+const saver = async target => { const src = target === far ? near : far; await K.fresh(src); K.ash.turnOf(src); const [m] = await K.act(src, "Anoint in Ash", [target], 2); await K.save(m, target, 2); return K.saveWindow; };
+const w1 = await saver(near);
+check("the near ally's Save window counts 1 Boon, from Sermon of Ash", w1?.mods.some(m => /^Sermon of Ash/.test(m.name) && m.boons === 1 && !m.banes), w1);
+const row = K.messages.findLast(m => m.getFlag("twod12", "saveCard"))?.getFlag("twod12", "saveCard").rows[0].result?.row;
+check("and the Save is rolled with it", JSON.stringify(row ?? {}).includes("Sermon of Ash"), row);
+const w0 = await saver(foe);
+check("the enemy at 2 squares has no Boon on its Save", !!w0 && !w0.mods.some(m => /Sermon/.test(m.name) || m.boons), w0);
+const w2 = await saver(far);
+check("the ally at 3 squares has none", !!w2 && !w2.mods.some(m => /Sermon/.test(m.name)), w2);
+await far.token.update({ x: 500, y: 700 }); await until(() => sermon(far), 1500);
+const w3 = await saver(far);
+check("moved within 2 squares, it has it", w3?.mods.some(m => /^Sermon of Ash/.test(m.name) && m.boons === 1), w3);
 done();

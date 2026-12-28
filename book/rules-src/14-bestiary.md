@@ -15,7 +15,7 @@ Write each enemy's own CV in hundreds (by default a Standard 1, an Elite 2, a Gr
 - **Q:** square each one, and add the squares up.
 - **N:** the number of PCs.
 
-> **Encounter Score = (T² + Q) ÷ (2 × N²) × 100**
+> **Encounter Score = (T² + Q) ÷ (2 × N²) × 100**, rounded to the nearest whole number
 
 | Score | The fight |
 |---|---|
@@ -89,7 +89,7 @@ An NPC has one of four ranks. Each has a **default**: the numbers to build the N
 
 A Minion has **ticks** instead of Health: 3 by default (their entry can give them another number, adjusting their CV accordingly). Damage removes ticks; when the Minion has none left, they go Down.
 
-1. **An Action that damages a Minion removes ticks equal to its Tier against that Minion** (Tier 1 removes 1, Tier 2 removes 2, Tier 3 removes 3), **once an Action, whatever the Action does.** A Tier that deals the Minion no damage removes none: a Tier 1 that deals nothing, or damage that their [[Resistance, Weakness and Immunity|Resistance, Immunity]], [[Guard]], or damage reductions take to 0.
+1. **An Action that damages a Minion removes ticks equal to its Tier against that Minion** (Tier 1 removes 1, Tier 2 removes 2, Tier 3 removes 3), **once an Action, whatever the Action does** (a [[Linked Actions|Linked Action]] with its own roll removes its own). A Tier that deals the Minion no damage removes none: a Tier 1 that deals nothing, or damage that their [[Resistance, Weakness and Immunity|Resistance, Immunity]], [[Guard]], or damage reductions take to 0. When something halves or splits that damage, the Minion loses half of those ticks (rounded up; in a split, the creature named second loses the rest).
 2. **A [Save] Action** removes ticks by the Minion's own Save, turned over: its Tier 1 removes 3, its Tier 2 removes 2, its Tier 3 removes 1, each only if that Tier deals the Minion damage.
 3. **An Area:** each Minion in it is their own target, with their own Tier (see [[Several Targets]]).
 4. **Damage with no Tier removes 1 tick each time it lands:** a [[Lingering]] at the end of the Minion's turn, a hazard, a zone, a [[Collision]] from an Action that dealt the Minion no damage (a Shove). **An Action removes ticks only once:** if its Tier removed ticks, its own Forced Movement's Collision removes no more.
@@ -104,7 +104,7 @@ When a Minion goes Down, each tick they lost counts as the damage that removed i
 
 ### Squads
 
-**Minions act in squads of up to 2.** A squad takes one place in its side's turn order: the GM rolls one Initiative for it (see [[Initiative]]) and decides who goes together when Initiative is rolled, and the order inside the squad. Each Minion still has their own turn (their own AP, their own start and end of turn) and takes it whole before the next one starts. A Minion's EoT effects end at the end of the Minion's own turn; durations in rounds count down at the end of the slot, after the last of them.
+**Minions act in squads of up to 2.** A squad takes one place in its side's turn order: the GM rolls one Initiative for it (see [[Initiative]]) and decides who goes together when Initiative is rolled, and the order inside the squad. Each Minion still has their own turn (their own AP, their own start and end of turn) and takes it whole before the next one starts. A squad swaps places as one creature, before any of them has acted, and one of them pays the 1 AP (see [[Swapping Initiative]]). A Minion's EoT effects end at the end of the Minion's own turn; durations in rounds count down at the end of the slot, after the last of them.
 
 ### Grunts
 
@@ -161,6 +161,7 @@ A creature can move off their rank's default with **ratings**: each property bel
 
 - **Their CV follows their ratings:** add up the percentages of their steps (+ for a step up, − for a step down) and change the rank's CV by the total, rounded to 5. A creature with Health High and damage Low keeps their rank's CV: what they gain in staying power they lose in harm. Moving a point from one Defense to the other is +2% and −2%: nothing.
 - **Speed past High or under Low:** each point of Speed past 6 is another step up (Speed 7: +10%), each point under 4 another step down. **A creature's Speed is 3 to 8** (−10% to +15%); faster than that is a different way of moving, a Feature. Flying, climbing, burrowing and teleporting are not Speed: they are Features, priced as what a creature adds (below).
+- **Health ×** is rounded to the nearest whole number (19.2 is 19, 62½ is 63).
 - **Damage ×** multiplies the average of every damage line on the creature's cards, their riders' damage included. Keep the line's dice and move its flat number by the difference, rounded (an exploding 1d10! averages about 6, a 1d12! about 7, a 1d10 5½, a 1d12 6½). Other dice are fine too, as long as the line's average lands on the number: a die a size smaller or larger, two dice for one, or dice alone with no flat number, which suits a [Power] Action (2d6 for 1 + 1d12).
 - **A Minion** has ticks, not Health: they take the other ratings only.
 
@@ -227,16 +228,16 @@ What differs for an NPC's Health: see [[Rally Points]] and [[NPCs Going Down]].
 
 Every NPC Action that attacks makes **three separate choices**:
 
-1. **The Defense it attacks:** Armor Defense or Ward Defense.
+1. **The Defense it attacks:** Armor Defense, Ward Defense or an [[Attribute DCs|Attribute DC]].
 2. **The Modifier it rolls:** the Arms Modifier (an [Arms] Action: a blow, a bite, a throw, with a weapon or without) or the Power Modifier (a [Power] Action).
 3. **The pool it damages:** [V] (Vigor) or [R] (Resolve).
 
 **An [Arms] Action against Armor Defense that deals [V]**, and **a [Power] Action against Ward Defense that deals [R]**, are the usual sets, not a limit.
 
 - **Distance.** An NPC's melee Action has Distance Reach (X), X their Reach: written "Reach (1)". A ranged one has its squares (see [[Weapon Range]]). A melee Action has the Melee trait, a ranged one the Ranged trait.
-- **Their weapon is an item** from the [[Gear]] document, held as a PC holds one: it takes their hands and has its properties. **An Action linked to a weapon needs that weapon, in hand:** the weapon gives it its nature, not its numbers (its damage and Distance are the card's, and it has no Mastery or Weapon Technique). An Action linked to no weapon, such as a bite or a [Power] Action, needs nothing.
+- **Their weapon is an item** from the [[Gear]] document, held as a PC holds one: it takes their hands and has its properties. The first weapon their entry writes is in their main hand, and a weapon in the other hand takes the off hand's Banes. **An Action linked to a weapon needs that weapon, in hand:** the weapon gives it its nature, not its numbers (its damage and Distance are the card's, and it has no Mastery or Weapon Technique). An Action linked to no weapon, such as a bite or a [Power] Action, needs nothing.
 - **Their Paths and Schools.** An NPC has a rank in each Path and School that their spells write, the highest rank written. Their entry can name others, or higher ones: a priest who studied Death knows a Death spell when they see one (see [[Casting]]). An NPC with no rank knows only that a spell is being cast.
-- **Threatening.** An NPC threatens every enemy they have Line of Effect to within the Distance of their melee Basic attack while they could use it (see [[Flanking]]); one with no melee Basic attack threatens no one.
+- **Threatening.** An NPC threatens every enemy they have Line of Effect to within the Distance of their melee Basic attack (see [[Flanking]]); one with no melee Basic attack threatens no one.
 
 ### An NPC's Basic attacks
 
@@ -255,7 +256,7 @@ One that loses their weapon (disarmed, the weapon broken) can't use the Actions 
 
 **An NPC's other Actions** are every one that is not a Basic attack. One can have any AP cost and any Frequency: **what limits it is its power**, balanced against the creature's other Actions.
 
-**An NPC's [Area] Action is rare:** an Encounter Action, or one that costs 3 AP. A Round Action of 2 AP hits one creature, or up to two.
+**An NPC's [Area] Action that deals damage is rare:** an Encounter Action, or one that costs 3 AP. A Round Action of 2 AP hits one creature, or up to two.
 
 **An [Area] Action is priced as hitting two creatures** (the NPC's rank's reference for "each of up to two"). One that will usually catch three or more, such as a wide area placed on a crowd, deals about two-thirds of that to each.
 
@@ -321,9 +322,9 @@ The steps below take a creature from an idea to their stat block. Each step is f
 **4. Make the free moves.** Split their Health between Vigor and Resolve, move a point between their Defenses if it fits, and choose their Attributes (each −1 to +3, usually +3 or +4 in all), Size, Reach and Steadiness. None of these changes their CV.
 
 > [!example]
-> A wolf is all body and little will: **Vigor 12, Resolve 7**. Their Defenses stay 14 and 14. Instinct +2, Body +1, Appeal 0, Mind −1; Medium, Reach 1, Steadiness 0.
+> A wolf is all body and little will: **Vigor 12, Resolve 7**. Their Defenses stay 14 and 14. Instinct +2, Body +1, Appeal 0, Mind −1 (+2 in all, a little under the guide); Medium, Reach 1, Steadiness 0.
 
-**5. Write their Actions.** Two Basic attacks at their rank's numbers, with their damage rating applied (see [[An NPC's Basic attacks|Basic attacks]]); a 2 AP Round Action at their rank's reference; and, if you want them, **one Reaction and one Feature, which are free**. Write their role's job into them, and give the creature an answer to the back line.
+**5. Write their Actions.** Two Basic attacks at their rank's numbers, with their damage rating applied (see [[An NPC's Basic attacks|Basic attacks]]); a 2 AP Round Action at their rank's reference; and, if you want them, **one Reaction and one Feature, which are free**. Write their role's job into them, and give the creature an answer to the back line. Then write their [[Assess and Common knowledge]] lines.
 
 > [!example]
 > Their bite is their melee Basic attack, the Grunt's numbers; on a Tier 3 it drags the target down (Prone is worth about 4, and lands about one time in five: under a point, so it costs nothing). For their second Basic attack I want something against Ward Defense: a howl, a [Power] Action, so I write it as dice alone, 2d6 on a Tier 3 (an average of 7, the Grunt's 1 + 1d12 is 7½). A howl should frighten, so its Tier 3 leaves the target Daunted of the wolf until the end of the target's next turn: chasing a wolf that bites and backs off gets harder. Daunted costs the target about a Bane on each roll; at one time in five, that is under a point too. The wolf's Round Action is the Skirmisher's job, a pounce that crosses the field: the Grunt's 11½ / 18. Their Feature, free, gets them out again. They get no Reaction: I leave the free slot empty.
@@ -340,7 +341,7 @@ The steps below take a creature from an idea to their stat block. Each step is f
 
 **The wolf:**
 
-**Wolf** (Grunt, Skirmisher, CV 50, level 1). Health 19 (Vigor 12, Resolve 7). Armor Defense 14, Ward Defense 14. Arms Modifier +2, Power Modifier +2. Instinct +2, Body +1, Appeal 0, Mind −1. Speed 7, Reach 1, Medium, Steadiness 0. 3 AP.
+**Wolf** (Grunt, Skirmisher, CV 50, level 1). Health 19 (Vigor 12, Resolve 7). Armor Defense 14, Ward Defense 14. Arms Modifier +2, Power Modifier +2. Instinct +2, Body +1, Appeal 0, Mind −1. Speed 7, Reach 1, Medium, Steadiness 0. 3 AP. Tag: Beast. Assess: Survival DC 13. Common knowledge: wolves hunt in packs and go for the legs.
 
 - **Hit and Run** (Feature). *It is never quite where you swung.* After the wolf uses Bite, they can Evade 1.
 - **Bite** (Basic attack; At-will, 1 AP; [Arms, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *It goes for the leg, and the leg goes out from under you.* Tier 2: [V] 1d10 Pi. Tier 3: [V] 1 + 1d12 Pi; Prone. Critical: [V] 1d10! Pi.
@@ -378,7 +379,7 @@ Four creatures, one for each rank. **Their numbers are playtest values.** The Fl
 
 - **Hamstringing Axe** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *The orc cuts low, at the leg that would carry you away.* Tier 2: [V] 1 + 1d10! Sl. Tier 3: [V] 7 + 1d12! Sl; Hindered (EoT). Critical: [V] 1d10! Sl.
 - **Barbed Javelin** (Basic attack; At-will, 1 AP; [Arms, Weapon, Ranged, Strike]; 6 sq.; one creature; Arms vs. Armor Defense). *The orc throws a short spear that stays in the wound.* Setup: the orc draws a javelin. Tier 2: [V] 1 + 1d10! Pi. Tier 3: [V] 1 + 1d10! Pi; Lingering 1d10 Pi (Bo/In). Critical: [V] 1d10! Pi.
-- **Cleaving Arc** (Round, 2 AP; [Arms, Weapon, Melee, Strike]; Reach (1); two creatures; Arms vs. Armor Defense). *The axe goes through the first and doesn't stop.* Requirement: the second target is adjacent to the first. Tier 2: [V] 5 + 1d12 Sl. Tier 3: [V] 11 + 1d12 Sl; Hindered (EoT).
+- **Cleaving Arc** (Round, 2 AP; [Arms, Weapon, Melee, Strike]; Reach (1); two creatures; Arms vs. Armor Defense). *The axe goes through the first and doesn't stop.* Requirement: a second target must be adjacent to the first. Tier 2: [V] 5 + 1d12 Sl. Tier 3: [V] 11 + 1d12 Sl; Hindered (EoT).
 - **Blood for Blood** (Reaction; Round, 1R; 2 sq.; the triggering creature). *The wound only makes it angrier.* Requirement: the orc is Bloodied. Trigger: the target deals Vigor damage to the orc (the blow that makes the orc Bloodied counts). Effect: the orc Advances up to 2 toward the target, then makes a [Melee] Basic attack against them with 1 Bane.
 - **Cornered** (Feature). *Hurt, it stops fencing and starts throwing its weight around.* While the orc is Bloodied, their [[Shove]] gains 1 Boon.
 
@@ -386,7 +387,7 @@ Four creatures, one for each rank. **Their numbers are playtest values.** The Fl
 
 **Ogre Chieftain** (Elite, CV 200, level 1). Health 99 (Vigor 61, Resolve 38). Armor Defense 14, Ward Defense 12. Arms Modifier +2, Power Modifier +2. Body +3, Instinct +1, Appeal +1, Mind −1. Speed 5, Reach 2, Large (4), Steadiness 1. 4 AP. A club in one hand (a Mace), the other free. Tag: Ogre. Assess: Survival DC 13. Common knowledge: an ogre throws anything they can lift, their own goblins included.
 
-- **Crushing Grip** (Basic attack; At-will, 1 AP; [Arms, Melee, Strike]; Reach (2); one creature; Arms vs. Armor Defense). *A hand closes round you like a door shutting.* Tier 2: [V] 1 + 1d10! Bl. Tier 3: [V] 7 + 1d12! Bl; Grabbed. Critical: [V] 1d10! Bl. The ogre holds one creature at a time: a new Grab lets the first go.
+- **Crushing Grip** (Basic attack; At-will, 1 AP; [Arms, Melee, Strike]; Reach (2); one creature; Arms vs. Armor Defense). *A hand closes round you like a door shutting.* Tier 2: [V] 1 + 1d10! Bl. Tier 3: [V] 7 + 1d12! Bl; Grabbed. Critical: [V] 1d10! Bl. The ogre can use this with the hand that holds a creature: if the new target is Grabbed, the first is let go.
 - **Roar** (Basic attack; At-will, 1 AP; [Power, Ranged, Strike, Auditory, Fear]; 6 sq.; one creature; Power vs. Ward Defense). *It turns its whole face toward you and bellows.* Tier 2: [R] 1 + 1d10! Ps. Tier 3: [R] 1 + 1d10! Ps; Staggered (Reactions) (EoT). Critical: [R] 1d10! Ps.
 - **Great Sweep** (Round, 2 AP; [Arms, Weapon, Melee, Strike]; Reach (2); two creatures; Arms vs. Armor Defense). *The club goes round at chest height.* Tier 2: [V] 5 + 1d12 Bl. Tier 3: [V] 11 + 1d12 Bl.
 - **Hurled Goblin** (Round, 2 AP; [Arms, Ranged, Strike]; 6 sq.; one creature; Arms vs. Armor Defense). *The goblin has time to look surprised.* Requirement: a willing Minion ally is within the ogre's Reach. Tier 2: [V] 1 + 1d10! Bl. Tier 3: [V] 4 + 1d12! Bl. Effect: the ogre places the Minion in an empty square adjacent to the target (hit or miss); the Minion takes no damage and triggers no Reactions.
@@ -406,9 +407,9 @@ The Ash Cult, a sect that burns its dead and its enemies on the same pyre, and i
 
 - **Sickle Cut** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *A field tool, kept sharp for other work.* Tier 2: [V] 1d10 Sl. Tier 3: [V] 1 + 1d12 Sl. Critical: [V] 1d10! Sl.
 - **Ember Toss** (Basic attack; At-will, 1 AP; [Arms, Ranged, Strike]; 6 sq.; one creature; Arms vs. Armor Defense). *It flings a fistful of coals from the pouch at its belt.* Tier 2: [R] 1d10 Fi. Tier 3: [R] 1 + 1d12 Fi. Critical: [R] 1d10! Fi.
-- **Anoint in Ash** (Spell; Round, 1 AP; Fire 1 • Alteration 1; [Power, Save, Ranged, Handle, Spell]; 6 sq.; one creature; Instinct Save against the acolyte's Power DC, 13). *It flicks grave ash from its fingers, and where the ash lands your skin dries like kindling.* Tier 1: Weakness Fire 3 (EoT); the first time the target takes Fire damage while they have this Weakness, the ash catches and they also gain Lingering [V] 1d4 Fi (Bo/In). Tier 2: Weakness Fire 2 (EoT). Tier 3: no effect.
-- **Ashfall** (Spell; Round, 2 AP; Fire 1 • Conjuration 1; [Power, Area, Incanted, Spell]; 6 sq.; Area: 1 Burst). *It opens its hands, and the ash of every pyre it has tended falls at once.* Effect: for 2 rounds, the Area is [OT: Obscured] for every creature that has no Fire Resistance or Fire Immunity. Overcast: Carry, Echo.
-- **Kindling** (Reaction; Encounter, 0R; [Last Gasp]). *They walk into the fire smiling, and the fire stays where they fell.* Trigger: the acolyte goes Down. The square they occupied becomes Hazardous Terrain for 2 rounds [HT: Entering]: [V] 2 Fi.
+- **Anoint in Ash** (Spell; Round, 1 AP; Fire 1 • Alteration 1; [Power, Save, Ranged, Spell]; 6 sq.; one creature; Instinct Save against the acolyte's Power DC, 13). *It flicks grave ash from its fingers, and where the ash lands your skin dries like kindling.* Tier 1: Weakness Fire 3 (EoT); the first time the target takes Fire damage while they have this Weakness, the ash catches and they also gain Lingering [V] 1d4 Fi (Bo/In). Tier 2: Weakness Fire 2 (EoT). Tier 3: no effect.
+- **Ashfall** (Spell; Round, 2 AP; Fire 1 • Conjuration 1; [Power, Area, Spell]; 6 sq.; Area: 1 Burst). *It opens its hands, and the ash of every pyre it has tended falls at once.* Effect: for 2 rounds, the Area is [OT: Obscured] for every creature that has no Fire Resistance or Fire Immunity. Overcast: Carry, Echo.
+- **Kindling** (Reaction; Encounter, 0R; [Last Gasp]). *They walk into the fire smiling, and the fire stays where they fell.* Trigger: the acolyte goes Down. Effect: the square they occupied becomes Hazardous Terrain for 2 rounds [HT: Entering]: [V] 2 Fi.
 
 The acolyte's spells are at rank 1 in each Path and School they name, so the acolyte can't Overcast them.
 
@@ -422,7 +423,7 @@ The acolyte's spells are at rank 1 in each Path and School they name, so the aco
 
 - **Censer Swing** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *The censer swings on its chain, and the smoke follows it.* Tier 2: [V] 1d10! Bl. Tier 3: [V] 4 + 1d12! Bl. Critical: [V] 1d10! Bl.
 - **Word of Ash** (Basic attack; At-will, 1 AP; [Power, Ranged, Strike, Auditory]; 6 sq.; one creature; Power vs. Ward Defense). *It names the pyre, and you see yourself on it.* Tier 2: [R] 1d10! Ps. Tier 3: [R] 4 + 1d12! Ps; Half-Blinded (EoT). Critical: [R] 1d10! Ps.
-- **Censer Smoke** (Spell; Round, 2 AP; Fire 1 • Thaumaturgy 1; [Power, Save, Area, Handle, Spell]; 6 sq.; Area: 1 Burst; all creatures in the Area that have no Fire Resistance or Fire Immunity; Body Save against the priest's Power DC, 14). *It swings the censer once around its head, and the faithful breathe in while you choke.* Tier 1: Dazed 1; Half-Blinded (EoT). Tier 2: Half-Blinded (EoT). Tier 3: no effect.
+- **Censer Smoke** (Spell; Round, 2 AP; Fire 1 • Thaumaturgy 1; [Power, Save, Area, Spell]; 6 sq.; Area: 1 Burst; all creatures in the Area that have no Fire Resistance or Fire Immunity; Body Save against the priest's Power DC, 14). *It swings the censer once around its head, and the faithful breathe in while you choke.* Tier 1: Dazed 1; Half-Blinded (EoT). Tier 2: Half-Blinded (EoT). Tier 3: no effect.
 - **Sermon of Ash** (Feature). *It never stops preaching, and its faithful never stop listening.* The priest has an Aura 2: they and their allies in the Aura gain 1 Boon on Saves.
 - **Feed the Pyre** (Reaction; Round, 1R; 6 sq.; the triggering creature). *One of the faithful falls, and the priest makes sure you know whose fault it is.* Trigger: an Ashbound ally goes Down. Effect: the target is Daunted of the priest (1 round).
 
@@ -438,8 +439,8 @@ The priest's spell is at rank 1 in its Path and School, so the priest can't Over
 
 - **Spear Thrust** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (2); one creature; Arms vs. Armor Defense). *It keeps you at the end of the spear, where it wants you.* Tier 2: [V] 1d10! Pi. Tier 3: [V] 4 + 1d12! Pi. Critical: [V] 1d10! Pi.
 - **Pitch Pot** (Basic attack; At-will, 1 AP; [Arms, Ranged, Strike]; 6 sq.; one creature; Arms vs. Armor Defense). *A clay pot of burning pitch, thrown underhand.* Tier 2: [V] 1d10! Fi. Tier 3: [V] 4 + 1d12! Fi; Lingering [V] 1d4 Fi (Bo/In). Critical: [V] 1d10! Fi.
-- **Sweep the Legs** (Round, 2 AP; [Arms, Weapon, Melee, Strike]; Reach (2); two creatures; Requirement: each target's SR is at most 1 higher than the guard's; Arms vs. Instinct). *The shaft comes round low, and the ground comes up to meet you.* Tier 2: [V] 1d6! Bl; Prone. Tier 3: [V] 2d6! Bl; Prone.
-- **Not One Step** (Reaction; Turn, 1R; Reach (2); the triggering creature). *You move, and the spear is already there.* Trigger: an enemy within 2 squares of the guard moves. Effect: the guard uses Spear Thrust against the target. On a Tier 3, the target's movement is disrupted: it ends in the square they were in.
+- **Sweep the Legs** (Round, 2 AP; [Arms, Weapon, Melee, Strike]; Reach (2); two creatures; Requirement: each target's SR is at most 1 higher than the guard's; Arms vs. Instinct DC). *The shaft comes round low, and the ground comes up to meet you.* Tier 2: [V] 1d6! Bl; Prone. Tier 3: [V] 2d6! Bl; Prone.
+- **Not One Step** (Reaction; Turn, 1R; Reach (2); the triggering creature). *You move, and the spear is already there.* Interrupt: an enemy within 2 squares of the guard would move. Effect: the guard uses Spear Thrust against the target. On a Tier 3, the target's movement is disrupted: it ends in the square they are in.
 
 ### Ash Templar
 

@@ -1,0 +1,15 @@
+--- Nonlethal with no roll
+ok   its window has the switch, off and with no cost
+ok   switched: its damage is Nonlethal
+ok   an Action that deals no damage itself has no switch
+--- Safe on an area that burns
+ok   without Safe: everyone burns and gains the Lingering
+ok   Safe: the enemy alone burns and gains the Lingering
+ok   Safe: another Effect of the area still reaches everyone
+ok   Echo: an Effect in rounds that the area gives lasts 1 more
+--- Echo on a spell with two durations: Cinder Stride
+ok   no Overcast: the Trail 2 rounds, the Mantle 1
+ok   Echo: 3 and 2
+ok   Echo and Safe: the Trail burns enemies alone too
+ok   an EoT Effect gains nothing
+VERDICT auto-pass (11 ok, 0 failed, 0 for Lucas's eyes)

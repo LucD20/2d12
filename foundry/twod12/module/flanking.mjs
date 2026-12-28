@@ -1,6 +1,6 @@
 // Flanking (see Flanking in the rules):
 //  - A creature threatens every enemy within the NORMAL Range of its melee weapon (Reach above 1 added; a Long weapon not adjacent ones) for as long as it
-//    can make a [Melee] Action that deals damage (a Melee weapon in hand, Fists only with Brawler: they are Non-threatening, or a natural attack).
+//    wields it (Fists only with Brawler: they are Non-threatening); an NPC within the Distance of its melee Basic attack.
 //    It needs Line of Effect to the enemy (v0.0.975). An Unconscious creature threatens no one.
 //  - The core rework batch 4 (Lucas, 2026-11-25; book, Chapter 3): two creatures flank an enemy when both threaten it and they stand on opposite sides
 //    of it (roundrules.mjs oppositeSides: within 45° of the line from one through the enemy's center). A flanker gains a flat 1 Field Boon on its [Melee]
@@ -9,8 +9,9 @@ import { tokenDistance } from "./light.mjs";
 import { hasLoE } from "./cover.mjs";
 import { flankBoon, flankPartners } from "./roundrules.mjs";
 import { activeWeapons, hasProp, weaponThreatens } from "./fists.mjs";
-import { weaponRanges, rangeEnds } from "./weaponrange.mjs";
+import { weaponRanges, rangeEnds, npcBasics, chargeAttacks } from "./weaponrange.mjs";
 import { rulesOfType, ruleHolds, useFactsOf, forTarget } from "./rulequery.mjs";
+import { flankDeniedOn } from "./automation.mjs";
 
 const num = v => Number(v) || 0;
 /** v0.0.678 (E5): does this creature flank with any ally that threatens the creature (a `rolls` rule's flanksWithAnyAlly: Gang Up)? v0.1.3 (R10, C6): its
@@ -28,31 +29,28 @@ export function cellsOf(t) {
   return out;
 }
 
-/** Does the Action deal damage on some tier of some Version? */
-const dealsDamage = s => (s?.versions ?? []).some(v => [v.t1, v.t2, v.t3].some(t => t?.length));
-
-/** The Reach of a [Melee] Action's Distance: "reach" (or nothing) is the creature's Reach, a number is that many squares. */
-const actionReach = (s, base) => { const d = String(s?.distance ?? "").trim().toLowerCase(); const n = parseInt(d, 10); return !d || d === "reach" ? base : (Number.isFinite(n) && n > 0 ? n : base); };
-
 /**
  * Which squares this creature threatens: { min, max } in squares (max 0: no one). A Melee weapon in hand threatens up to the NORMAL number of its melee
  * Range (Reach above 1 added; the far range doesn't count), and a Long weapon not adjacent creatures (min 2). Fists count only with a feature such as Brawler
- * (they are Non-threatening). A [Melee] Action of its own that deals damage (a natural attack) uses its Distance. Any source that threatens adjacent squares makes min 1.
+ * (they are Non-threatening). An NPC threatens with its melee Basic attacks alone, at the Distance on their cards (the audit, F1-010; book, Bestiary,
+ * Threatening). Any source that threatens adjacent squares makes min 1.
  */
 export function threatProfile(actor, drawn = null) {   // drawn (v0.0.986): the weapon its Setup draws before the roll (Darting Blade), counted as held
   if (!actor || actor.statuses?.has?.("unconscious") || actor.statuses?.has?.("dead")) return { min: 1, max: 0 };
   const base = Math.max(1, num(actor.system?.reach) || 1);
   let best = 0, min = Infinity;
+  if (actor.type === "npc") {
+    for (const a of chargeAttacks({ npcAttacks: npcBasics(actor), reach: base })) {
+      const it = actor.items.get(a.actionId), w = actor.items.get(it?.getFlag?.("twod12", "weaponId") ?? "");
+      best = Math.max(best, a.normal); min = Math.min(min, w && hasProp(w, "long") ? 2 : 1);
+    }
+    return { min: Number.isFinite(min) ? min : 1, max: best };
+  }
   for (const w of new Set([...activeWeapons(actor), ...(drawn ? [drawn] : [])])) {
     if (!hasProp(w, "melee") || !weaponThreatens(actor, w)) continue;   // a Non-threatening weapon doesn't threaten (Fists), unless a feature says otherwise (Brawler)
     const r = weaponRanges(w, base), n = rangeEnds(r.melee).normal;
     if (n <= 0) continue;
     best = Math.max(best, n); min = Math.min(min, r.long ? 2 : 1);
-  }
-  for (const it of actor.itemTypes?.action ?? []) {
-    const s = it.system;
-    if (!s?.traits?.has?.("melee") || s.traits.has("weapon") || !dealsDamage(s)) continue;
-    best = Math.max(best, actionReach(s, base)); min = 1;
   }
   return { min: Number.isFinite(min) ? min : 1, max: best };
 }
@@ -100,6 +98,7 @@ export function flankingFor(attacker, target, tokens = canvas.tokens?.placeables
 export function noThreatWhy(actor) {
   if (!actor) return "no creature";
   if (actor.statuses?.has?.("unconscious") || actor.statuses?.has?.("dead")) return actor.statuses.has("dead") ? "dead" : "Unconscious";
+  if (actor.type === "npc") return "no melee Basic attack";
   const held = activeWeapons(actor).filter(w => !hasProp(w, "barehanded"));
   if (held.some(w => hasProp(w, "melee") && !weaponThreatens(actor, w))) return "its weapon is Non-threatening";
   if (held.length) return `no Melee weapon in hand (${held.map(w => w.name).join(", ")})`;
@@ -120,6 +119,8 @@ export function flankingWhyNot(attacker, target, tokens = canvas.tokens?.placeab
     const why = near.map(t => `${t.name}: ${tm.profile(t).max <= 0 ? noThreatWhy(t.actor) : !tm.sees(t, target) ? "no Line of Effect to it" : "doesn't reach it"}`);
     return `no other creature threatens ${target.name}${why.length ? ` (${why.join("; ")})` : ""}`;
   }
+  const by = f.boons ? flankDeniedOn(target.actor, attacker.actor, traits) : [];
+  if (by.length) return `${target.name}'s ${by.join(", ")}: flanking gives no Boon against them`;
   return `${f.flankers.join(", ")} flank${f.flankers.length === 1 ? "s" : ""} ${target.name} with you, but ${f.cancelledBy.join(", ")} (${target.name}'s side) threaten${f.cancelledBy.length === 1 ? "s" : ""} you: the Boon is cancelled`;
 }
 
@@ -132,7 +133,7 @@ export function flankPicture(tokens = canvas.tokens?.placeables ?? []) {
   const tm = threatMap(tokens), flanked = [], idle = [];
   for (const t of tm.live) {
     const by = tm.live.filter(a => tm.threatens(a, t));
-    if (by.length >= 2) flanked.push({ target: t, flankers: by.map(a => { const f = flankingFor(a, t, tokens, tm); return { token: a, boons: f.boons, raw: f.raw, cancels: f.cancelTokens }; }) });
+    if (by.length >= 2) flanked.push({ target: t, flankers: by.map(a => { const f = flankingFor(a, t, tokens, tm); return { token: a, boons: f.boons && flankDeniedOn(t.actor, a.actor, new Set(["melee"])).length ? 0 : f.boons, raw: f.raw, cancels: f.cancelTokens }; }) });
     if (tm.profile(t).max <= 0) idle.push({ token: t, why: noThreatWhy(t.actor) });
   }
   return { flanked, idle };
@@ -144,6 +145,7 @@ export function flankPicture(tokens = canvas.tokens?.placeables ?? []) {
  */
 export function flankingMod(attacker, target, { tag = "", na = false, drawn = null, traits = null } = {}) {
   const tm = threatMap(undefined, drawn && attacker ? { id: attacker.id, weapon: drawn } : null), f = flankingFor(attacker, target, undefined, tm, traits);
+  if (f.boons && flankDeniedOn(target.actor, attacker.actor, traits).length) f.boons = 0;   // still flanking, for every other rule (flankingFor)
   if (!f.boons && na) { const why = flankingWhyNot(attacker, target, undefined, tm, traits); return { id: tag ? `syn:flanking|${tag}` : "syn:flanking", name: tag ? `Flanking (${target.name})` : "Flanking", boons: 1, banes: 0, bb: "field", match: false, naWhy: why, predicate: `No Flanking: ${why}` }; }
   if (!f.boons) return null;
   const n = f.boons, c = f.cancelledBy;

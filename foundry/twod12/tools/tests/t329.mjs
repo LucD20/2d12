@@ -38,7 +38,7 @@ console.log("--- 4. The card names the creature the Action was resolved against"
 const t = id => ({ id });
 console.log("same:", A.targetsChanged([t("gw")], [t("gw")]), "| changed:", A.targetsChanged([t("gw")], [t("ogre")]), "| one more:", A.targetsChanged([t("gw")], [t("gw"), t("ogre")]), "| none to one:", A.targetsChanged([], [t("ogre")]));
 const as = src("module/actions.mjs");
-console.log("run again on the new targets when Roll is pressed:", as.includes("if (!rdData.restart && rollsAtOthers && !isAreaAction && !senseFree && targetsChanged(aimed, [...(game.user?.targets ?? [])])) return useAction("));
+console.log("run again on the new targets when Roll is pressed:", as.includes("if (!disrupted && !rdData.restart && rollsAtOthers && !isAreaAction && !senseFree && targetsChanged(aimed, [...(game.user?.targets ?? [])])) return useAction("));
 console.log("--- 5. [D] in its pool's color");
 for (const x of ["[V] 1[W] + 1[D] + [Mod]", "[V] 1[D] + [Mod]", "[V] 1[W] + [Mod]", "2[D] Pi"]) console.log(`${x} -> ${CF.prettyDamage(x).replace(/<i class="[^"]*"><\/i>/g, "(pool)")}`);
 console.log("--- 6. (v0.0.533) The status palette's size on screen (statuspal.mjs paletteScale, clampShift); fxscale.mjs gone:", !fs.existsSync(ROOT + "module/fxscale.mjs") && !src("module/twod12.mjs").includes("fxscale"));

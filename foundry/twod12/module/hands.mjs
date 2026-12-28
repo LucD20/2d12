@@ -4,6 +4,7 @@ import { handsUsed, grabbedBy, heldGear } from "./config.mjs";
 import { handSlots } from "./loadout.mjs";
 import { esc } from "./util.mjs";
 import { gainedProps } from "./fists.mjs";
+import { weaponRanges, rangeEnds } from "./weaponrange.mjs";
 
 /** Does this Action need a free hand? */
 export const needsFreeHand = item => !!(item?.system?.traits?.has?.("handle") || /free hand|hand free/i.test(String(item?.system?.requirements ?? "")));   // v0.0.412: "at least one hand free" (Seizing Cut)
@@ -79,11 +80,18 @@ export async function ensureHandsFor(actor, weapon, need) {
 
 /** v0.0.722 (Shove / Trip properties): a wielded weapon with the Shove or Trip property satisfies the free-hand requirement for that Basic Action.
  *  v0.0.857 (the Picks): the Relocate property, the same for Relocate. */
-export function hasWeaponManeuverProp(actor, item) {
+export const hasWeaponManeuverProp = (actor, item) => maneuverWeapons(actor, item).length > 0;
+function maneuverWeapons(actor, item) {
   const basic = item?.getFlag?.("twod12", "basic");
-  if (!["shove", "trip", "relocate"].includes(basic)) return false;
+  if (!["shove", "trip", "relocate"].includes(basic)) return [];
   // v0.0.873 (E12, Brutish Grip): or a `changesAction` weaponProperty rule gives its weapons the property (fists.mjs gainedProps; "all": any of them)
-  return (actor?.itemTypes?.weapon ?? []).some(w => (w.system?.wielded && (w.system?.traits?.has?.(basic) || (Array.isArray(w.system?.traits) && w.system.traits.includes(basic)))) || gainedProps(actor, w).has(basic));
+  return (actor?.itemTypes?.weapon ?? []).filter(w => (w.system?.wielded && (w.system?.traits?.has?.(basic) || (Array.isArray(w.system?.traits) && w.system.traits.includes(basic)))) || gainedProps(actor, w).has(basic));
+}
+/** The Reach of this creature for an Action (book, Chapter 15, Shove, Trip and Relocate (property)): the melee Range of a weapon it uses for that Basic
+ *  Action, when it is greater than its own. For a Relocate it counts for the whole Action, its path too (the audit, C2-016). */
+export function reachWith(actor, item) {
+  const own = Math.max(1, Number(actor?.system?.reach) || 1);
+  return Math.max(own, ...maneuverWeapons(actor, item).filter(w => w.system?.wielded).map(w => rangeEnds(weaponRanges(w, own).melee).max));
 }
 
 /** Before an Action that needs a free hand: true to go on, false to stop. Both hands full: offer Release (or, not enforced, only warn). */

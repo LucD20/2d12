@@ -17,7 +17,7 @@ no title bar, no Place Area button, no old badge: true
 the new look: true | the Flavor first: true
 trait words: Signature · Weapon · Strike · Divine · Paladin · Unfailing Gold
 the grid: Distance: Weapon Target: One creature
-labels: Smite dice, Attack, Afterglow, Your roll
+labels: Smite dice, Attack, Effect, Your roll
 Use buttons: 1 live, 1 struck | at the end of Your roll: false | a button uses its Version: true
 Your roll: Your roll Signature +2 &middot; Frightened &middot; Radiant Zeal | Boons "+" and Banes "▼" by class: true
 Word of Radiance: the Area is the chip: Area: 2 / 3 Burst true | its Save line: Save Appeal | its Tier labels:  | no Your roll (the targets roll): true

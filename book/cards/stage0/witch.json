@@ -76,7 +76,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "Extend everything that [Witch] Action applied to the target by **1 round**. Each application can be extended only once. If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal)."
+     "text": "Extend every effect that [Witch] Action gave the target for a number of rounds by **1 round**. Each application can be extended only once. If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal)."
     }
    ]
   },
@@ -140,7 +140,7 @@
     },
     {
      "label": "Strained",
-     "text": "On Tier 3, the target's Cover against your allies' Actions is reduced by 1 level (EoT)."
+     "text": "On Tier 3, the target's Low, Medium or High Cover against your allies' Actions is reduced by 1 level (EoT)."
     }
    ],
    "overcast": {
@@ -178,7 +178,7 @@
     },
     {
      "label": "Tier 1",
-     "text": "The first [Move] Action the target uses on their turn costs 1 extra AP, or they fall Prone after their first square and the Action ends (2 rounds)."
+     "text": "The first [Move] Action the target uses on their turn costs 1 extra AP, or they fall Prone after their first square and the Action ends, as the target chooses (2 rounds)."
     },
     {
      "label": "Tier 2",
@@ -238,7 +238,7 @@
     },
     {
      "label": "Special",
-     "text": "While the target's Speed (before this spell limits it) is higher than yours, you have +1 Speed (Support)."
+     "text": "While you hold this spell and the target's Speed (before this spell limits it) is higher than yours (without this bonus), you have +1 Speed (Support)."
     }
    ],
    "overcast": {

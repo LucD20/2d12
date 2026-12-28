@@ -77,7 +77,7 @@ check("a row a creature, each its DC", ["Orc Warrior", "Goblin Sneak", "Ogre Chi
 check("the Orc's row names its rule; the goblin's names Vulnerable", rows[0].sources.some(x => x.name === "Stone Mind") && rows[1].sources.some(x => x.name === "Vulnerable 1") && !rows[1].sources.some(x => x.name === "Stone Mind"));
 const I = src("module/inline.mjs");
 check("doCheck rolls the split with performMultiCheck, the shared animation and the shared bar", I.includes("performMultiCheck(splitSpecs(") && I.includes("buildSharedRollAnim(multiRoll.dice") && /shared = multiRoll \? \{ d: multiRoll\.dice\.d/.test(I));
-check("C7: the once-a-round rules of the creatures left are used up", I.includes("useOnceModifiers(actor, rollTr, chipRollTargets(cfg, live)"));
+check("C7: the once-a-round rules of the creatures left are used up", I.includes("useOnceModifiers(actor, rollTr, foesOf(live)"));
 
 console.log("--- 5. C3: the window, mockup B (Lucas, 2026-12-16: \"Build mockup B\")");
 const st3 = { ...st, vs: { ...st.vs, count: 3, each: [...st.vs.each, { name: "Ogre Chieftain", uuid: "Actor.ogre", dc: 15 }] },

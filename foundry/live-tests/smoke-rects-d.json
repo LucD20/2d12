@@ -1,0 +1,44 @@
+{
+ ".twod12-chargebar": {
+  "left": 320,
+  "top": 720,
+  "width": 300,
+  "height": 120
+ },
+ ".rd-line a.twod12-inline": {
+  "left": 500,
+  "top": 300,
+  "width": 90,
+  "height": 20
+ },
+ ".pw-down .kf-q": {
+  "left": 510,
+  "top": 340,
+  "width": 280,
+  "height": 20
+ },
+ ".pw-down .kf-foot": {
+  "left": 505,
+  "top": 400,
+  "width": 290,
+  "height": 60
+ },
+ ".twod12-zonetip": {
+  "left": 815,
+  "top": 285,
+  "width": 200,
+  "height": 60
+ },
+ "[data-twod12=\"saveRoll\"]": {
+  "left": 1400,
+  "top": 300,
+  "width": 60,
+  "height": 24
+ },
+ "#twod12-effects .fx-icon": {
+  "left": 20,
+  "top": 400,
+  "width": 32,
+  "height": 32
+ }
+}

@@ -4,8 +4,9 @@
 // Each row has its own Who, judged from the origin's side (a neutral counts as an enemy) and "self" (the origin, or the Aura's creature).
 // The rules: Chapter 3 (Areas, Aura, Hazardous Terrain: one hit per turn-cycle, whatever the patterns (v0.0.431; Movement was once per Movement); Difficult Terrain),
 // Chapter 4 (Heal: the creature chooses which damage, the Heal window), Chapter 2 (a duration in rounds counts down at its slot).
-import { turnEnder } from "./turnend.mjs";   // v0.0.984: whose turn ended
+import { turnEnder, atTurnEnd } from "./turnend.mjs";   // v0.0.984: whose turn ended
 import { rowTargetTerms, insideFor, rowReaches, htPatterns, otDirections, evalFormula, refValues, zoneSentence, zoneEndsSentence, plainText, normEnds, zoneRows, htMayHit, entered, replaceWhole } from "./fxrules.mjs";
+import { turnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 export { zoneRows, htMayHit, entered };
 import { tokenCells } from "./template.mjs";
 import { auraCells } from "./aura.mjs";
@@ -14,7 +15,8 @@ import { segmentHitsRect } from "./cover.mjs";
 import { isLeanMove } from "./lean.mjs";
 import { rulesOfType, flagOf, numberOf, areaTargetFits } from "./rulequery.mjs";
 import { setGroundGate } from "./escalation.mjs";
-import { moveKind } from "./moveops.mjs";   // v0.0.834: the kind of a move
+import { lineSteps } from "./linearea.mjs";
+import { moveKind, isReposition } from "./moveops.mjs";   // v0.0.834: the kind of a move
 const F = "twod12";
 const key = c => `${c.i},${c.j}`;
 const actorOf = uuid => { try { const d = uuid ? fromUuidSync(uuid) : null; return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { return null; } };
@@ -70,16 +72,17 @@ export function parsePatterns(v) {
 }
 export const patternText = list => (list?.length ? list : ["entering", "turn"]).map(k => HT_PATTERNS[k]).join(", ");
 
-/** Is any of these squares inside an active Hazardous Terrain Zone/Aura of the scene? Reposition can't move a creature into one. */
-export function hazardIn(cells, scene = globalThis.canvas?.scene) {
+/** Is any of these squares inside an active Hazardous Terrain Zone/Aura of the scene? Reposition can't move a creature into one they aren't already in
+ *  (from: the squares they stand in, the audit's F1-008: an area that holds one of them doesn't count). */
+export function hazardIn(cells, scene = globalThis.canvas?.scene, from = []) {
   try {
-    if (areasNow(scene).some(a => a.ht && isIn(a, cells))) return true;
+    if (areasNow(scene).some(a => a.ht && isIn(a, cells) && !isIn(a, from))) return true;
     // Fallback for any legacy region carrying flags.twod12.ht directly (e.g. unit test mocks)
     return (scene?.regions ?? []).some(r => {
       const ht = r.getFlag?.(F, "ht");
       if (!ht) return false;
       const set = new Set(ht.cells ?? []);
-      return (cells ?? []).some(c => set.has(key(c)));
+      return (cells ?? []).some(c => set.has(key(c))) && !(from ?? []).some(c => set.has(key(c)));
     });
   } catch (e) { return false; }
 }
@@ -217,14 +220,14 @@ const claimed = new Map();   // `${actor uuid}|${area key}` -> [round, turn]
 /** Pure: may this area hit the creature now? the last hits recorded (the flag's, the claim's), the combat's round and turn, the creature's index. */
 export const htClaimOk = (lasts, now) => (lasts ?? []).every(at => htMayHit("", at, now));
 async function claimHit(actor, area, c, own) {
-  const k = `${actor.uuid}|${area.key}`, hits = actor.getFlag(F, "areaHits") ?? {}, now = { round: c.round, turn: c.turn, own };
+  const k = `${actor.uuid}|${area.key}`, hits = actor.getFlag(F, "areaHits") ?? {}, now = { round: c.round, turn: turnAt(c), own };
   const ok = htClaimOk([hits[area.key], claimed.get(k)], now);
   // v0.0.617 (Lucas, checklist v0.0.616 pt24-bg-back: "OW still took twice in the same turn-cycle"; not reproduced: the rule checks out in t399):
   // each hit and each refusal names its area, the creature, the turn it was last hit in and now, so the next report shows which path hit twice
-  console.info(`[twod12 HT] ${ok ? "hit" : "refused (already this turn-cycle)"}: ${area.name} (${area.key}) on ${actor.name} | last ${JSON.stringify(hits[area.key] ?? null)} / ${JSON.stringify(claimed.get(k) ?? null)} | now round ${c.round}, turn ${c.turn}, its own turn ${own}`);
+  console.info(`[twod12 HT] ${ok ? "hit" : "refused (already this turn-cycle)"}: ${area.name} (${area.key}) on ${actor.name} | last ${JSON.stringify(hits[area.key] ?? null)} / ${JSON.stringify(claimed.get(k) ?? null)} | now round ${c.round}, turn ${turnAt(c)}, its own turn ${own}`);
   if (!ok) return false;
-  claimed.set(k, [c.round, c.turn]);
-  await actor.setFlag(F, "areaHits", { ...hits, [area.key]: [c.round, c.turn] });
+  claimed.set(k, [c.round, turnAt(c)]);
+  await actor.setFlag(F, "areaHits", { ...hits, [area.key]: [c.round, turnAt(c)] });
   return true;
 }
 const WHAT = { entering: ["enters it", "enter it"], turn: ["ends its turn in it", "end their turns in it"], movement: ["moves within it", "move within it"] };
@@ -249,6 +252,8 @@ async function htHitMany(area, docs, pattern) {
     hit.push(td);
   }
   if (!hit.length) return hit;
+  // the audit, R4-001 (book, Chapter 10, Safe): its damage, a Lingering included, affects only the caster's enemies; the rest affects everyone
+  const hurt = area.zone?.safeDamage ? hit.filter(td => rowReaches({ affects: "enemies" }, { originDisposition: area.od, disposition: td.disposition ?? 0, isOrigin: td.actor.uuid === area.originUuid })) : hit;
   const origin = actorOf(area.originUuid), first = hit[0].actor, vals = { origin: refValues(origin ?? first), target: refValues(first) };
   const what = (WHAT[pattern] ?? ["is in it", "are in it"])[hit.length > 1 ? 1 : 0], who = namesText(hit.map(td => td.name));
   const targets = hit.map(td => ({ uuid: td.uuid, name: td.name }));
@@ -260,11 +265,12 @@ async function htHitMany(area, docs, pattern) {
   const { rollParts, parseParts } = await import("./inline.mjs");
   const wSub = origin?.items?.find?.(i => i.type === "weapon" && i.system?.wielded)?.system?.damageSubtype || "";
   const text = (ht.damage ?? []).map(d => { const f = evalFormula(d.dice, vals, { dice: true }); const sub = d.subtype === "W" ? wSub : d.subtype; return f.ok && String(f.value).trim() ? `[${d.pool === "M" ? "R" : "V"}] ${f.value}${sub ? ` ${sub}` : ""}` : ""; }).filter(Boolean).join(" + ");
-  if (text) {
+  if (text && !hurt.length) { /* Safe: nobody here takes its damage */ }
+  else if (text) {
     const parts = parseParts(text);
     const { comps, rolls } = await rollParts(parts.damage, false);   // one roll for every creature it affects now (R2)
     const { postCcDamage } = await import("./ccdamage.mjs");
-    await postCcDamage({ indirect: true, actor: origin, title: `${area.name} [HT: ${pattern === "movement" ? "Movement" : pattern === "turn" ? "Turn" : "Entering"}]`, groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: targets.map(t => ({ ...t, tier: 0, g: 0 })), rolls, originUuid: area.originUuid, noNl: true, traits: area.zone?.cause?.traits ?? [], ap: area.zone?.cause?.ap ?? null });   // v0.0.604: the placing Action's traits (Unburnt)
+    await postCcDamage({ indirect: true, actor: origin, title: `${area.name} [HT: ${pattern === "movement" ? "Movement" : pattern === "turn" ? "Turn" : "Entering"}]`, groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: hurt.map(td => ({ uuid: td.uuid, name: td.name })).map(t => ({ ...t, tier: 0, g: 0 })), rolls, originUuid: area.originUuid, noNl: true, traits: area.zone?.cause?.traits ?? [], ap: area.zone?.cause?.ap ?? null });   // v0.0.604: the placing Action's traits (Unburnt)
   } else if (ht.note !== undefined) {
     const body = ht.note ? await foundry.applications.ux.TextEditor.implementation.enrichHTML(ht.note, origin ? { relativeTo: origin } : {}) : "<i>(no effect written for this area)</i>";
     const { sysCard } = await import("./sysmsg.mjs");
@@ -272,9 +278,14 @@ async function htHitMany(area, docs, pattern) {
   }
   if (ht.effect?.uuid) {   // the Effect it gives keeps its own Ends
     try {
-      const { createEffect, originInfo } = await import("./effects.mjs"); const item = await fromUuid(ht.effect.uuid);
-      if (item?.type === "effect") for (const td of hit) await createEffect(td.actor, item, { ...originInfo(area.originUuid), srcName: area.name ?? "", ...(area.zone?.cause ? { cause: area.zone.cause } : {}) });
+      const { createEffect, originInfo, echoRounds } = await import("./effects.mjs"), { hasBleed } = await import("./condrules.mjs"); const item = await fromUuid(ht.effect.uuid);
+      if (item?.type === "effect") for (const td of hasBleed(item.system) ? hurt : hit) await createEffect(td.actor, item, { ...originInfo(area.originUuid), ...echoRounds(area.zone?.echo), srcName: area.name ?? "", ...(area.zone?.cause ? { cause: area.zone.cause } : {}) });
     } catch (e) { console.warn("twod12 | HT effect", e); }
+  }
+  // what a stretch of its spell adds (Burning Ground: a Lingering), with the spell as its cause; Safe is read where a Lingering is put on
+  for (const text of area.zone?.gives ?? []) {
+    const { saveTierChips, applyConditionChip } = await import("./inline.mjs");
+    for (const chip of saveTierChips(text)) try { await applyConditionChip(chip, { targets, actor: origin, cause: area.zone?.cause ?? null, echo: area.zone?.echo ?? 0, safe: !!area.zone?.safeDamage }); } catch (e) { console.warn("twod12 | what a stretch gives", chip, e); }
   }
   return hit;
 }
@@ -316,14 +327,33 @@ async function afterMove(tokenDoc, movement, operation = null) {
   const now = new Set(list.filter(a => isIn(a, cells)).map(a => a.key));
   inside.set(tokenDoc.id, now);
   if (undoMove(movement, operation)) return;   // B10: undoing a movement is not entering (where it is now is remembered above)
-  for (const k of entered(before, now)) await htHit(list.find(a => a.key === k), tokenDoc, "entering");
-  // Movement: each Movement that crosses the area (its start, its end, or the straight line between them)
-  if (o && dest) {
-    const path = [];
-    const steps = Math.max(1, Math.round(Math.hypot(dest.x - o.x, dest.y - o.y) / (canvas.grid.size / 2)));
-    for (let s = 0; s <= steps; s++) path.push(...tokenCells({ x: o.x + (dest.x - o.x) * s / steps, y: o.y + (dest.y - o.y) * s / steps, width: tokenDoc.width, height: tokenDoc.height, flags: tokenDoc.flags }));
-    for (const a of list) if (htPatterns(a.ht).includes("movement") && isIn(a, path)) await htHit(a, tokenDoc, "movement");
+  const walk = movedThrough(tokenDoc, movement), hit = new Set();
+  // the audit, F1-007 (book, Entering: "however they come to be in it"): any square of the movement, not its end alone
+  for (const a of list) if (crossesInto(a, walk, before.has(a.key)) || (now.has(a.key) && !before.has(a.key))) if (await htHit(a, tokenDoc, "entering")) hit.add(a.key);
+  // Movement: each Movement that crosses the area (its start, its end, or a square between them); a Reposition triggers none of its patterns
+  if (!isReposition(movement, operation)) for (const a of list) if (!hit.has(a.key) && htPatterns(a.ht).includes("movement") && walk.some(cells => isIn(a, cells))) await htHit(a, tokenDoc, "movement");
+}
+/** Pure: does a movement (movedThrough) go from outside this area into it? was: it was in the area before. */
+export function crossesInto(area, walk, was = false) {
+  let on = was;
+  for (const cells of (walk ?? []).slice(1)) { const now = isIn(area, cells); if (now && !on) return true; on = now; }
+  return false;
+}
+/** The squares a movement takes, step by step: one list of squares (the creature's whole space) for its start and for each step. Foundry's waypoints,
+ *  and the book's Straight Line between two of them that aren't next to each other. */
+function movedThrough(tokenDoc, movement) {
+  const o = movement?.origin, dest = movement?.destination;
+  if (!o || !dest || !Number.isFinite(o.x) || !Number.isFinite(dest.x)) return [];
+  const spaceAt = p => tokenCells({ x: p.x, y: p.y, width: tokenDoc.width, height: tokenDoc.height, flags: tokenDoc.flags });
+  const start = spaceAt(o), first = start[0], out = [start];
+  let last = first;
+  for (const p of [...(movement.passed?.waypoints ?? []).filter(w => Number.isFinite(w?.x) && Number.isFinite(w?.y)), dest]) {
+    const to = spaceAt(p)[0];
+    if (globalThis.CONFIG?.Token?.movement?.actions?.[p.action]?.teleport) out.push(spaceAt(p));   // no square between
+    else for (const c of lineSteps({ x: last.j, y: last.i }, { x: to.j, y: to.i })) out.push(start.map(s => ({ i: s.i - first.i + c.y, j: s.j - first.j + c.x })));
+    last = to;
   }
+  return out;
 }
 
 /* ------------------------------------------------------------------ a Zone's Ends */
@@ -471,11 +501,11 @@ export function registerAreaHooks() {
     } catch (e) { console.warn("twod12 | Zone placed", e); }
   });
   // Turn: a creature ends its turn in an area
-  Hooks.on("combatTurnChange", async (combat, prior) => {
+  Hooks.on("combatTurnChange", (combat, prior) => {
     if (!game.user.isActiveGM) return;
     const td = turnEnder(combat, prior)?.token;
     if (!td?.actor) return;
-    try { for (const a of areasNow(td.parent, { fresh: true })) if (a.ht && isIn(a, tokenCells(td))) await htHit(a, td, "turn"); } catch (e) { console.warn("twod12 | area HT turn", e); }
+    return atTurnEnd(prior, "damage", async () => { try { for (const a of areasNow(td.parent, { fresh: true })) if (a.ht && isIn(a, tokenCells(td))) await htHit(a, td, "turn"); } catch (e) { console.warn("twod12 | area HT turn", e); } });   // v0.1.21: its step
   });
   Hooks.on("deleteCombat", () => endEncounterZones().catch(e => console.warn("twod12 | Zones", e)));
 }

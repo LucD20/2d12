@@ -1,0 +1,13 @@
+{
+ "_": "Lucas's 136 answers, read from the answer page's database on 2026-12-27. Not listed = choice 0 (Claude's pick, or approve). An option counts from 0.",
+ "C1-007": { "choice": 1 },
+ "C1-010": { "choice": 2 },
+ "C2-007": { "choice": 1 },
+ "R1-006": { "choice": 1 },
+ "R2-016": { "choice": 2 },
+ "R1-002": { "own": true, "note": "Yeah this should be inside Sleep, the actitivy not saying an unconscious creature heal. A downed unscious creature gets up afte 1 hour." },
+ "R1-011": { "choice": 1, "note": "didnt we change this? second at-will is doomed right?" },
+ "R1-014": { "choice": 0, "note": "Kinda: They move to before the turn that they went down (so people have 1 round to cure them), and when they are back up, they go back to their original position" },
+ "X1-002": { "hold": true, "note": "i need to know interrupts triggers to answer that, that information isnt enough for me to give an answe'" },
+ "X1-006": { "choice": 1, "note": "lets leave armor without item name." }
+}

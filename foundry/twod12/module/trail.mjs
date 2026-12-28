@@ -7,15 +7,16 @@
 const F = "twod12";
 const key = c => `${c.i},${c.j}`;
 
-/** Pure: the squares (the top-left square of the token, { i, j }) a token stands on along a path of top-left points (pixels), sampled every half
- *  square; consecutive repeats removed. cellOf: a point -> { i, j }; gs: the grid's size in pixels. */
+/** Pure: the squares (the top-left square of the token, { i, j }) a token stands on along a path of top-left points (pixels), one step a square, read
+ *  at that square's center (v0.1.24: read near its corner, two of the four diagonals took the squares beside them); consecutive repeats removed. cellOf: a point -> { i, j }; gs: the grid's size in pixels. */
 export function pathSteps(points, cellOf, gs = 100) {
   const out = [], pts = (points ?? []).filter(p => p && Number.isFinite(p.x) && Number.isFinite(p.y));
+  const at = (x, y) => cellOf({ x: x + gs / 2, y: y + gs / 2 });
   const push = c => { if (!out.length || key(out.at(-1)) !== key(c)) out.push({ i: c.i, j: c.j }); };
-  if (pts.length) push(cellOf({ x: pts[0].x + 2, y: pts[0].y + 2 }));
+  if (pts.length) push(at(pts[0].x, pts[0].y));
   for (let n = 1; n < pts.length; n++) {
-    const a = pts[n - 1], b = pts[n], steps = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / (gs / 2)));
-    for (let s = 1; s <= steps; s++) push(cellOf({ x: a.x + (b.x - a.x) * s / steps + 2, y: a.y + (b.y - a.y) * s / steps + 2 }));
+    const a = pts[n - 1], b = pts[n], steps = Math.max(1, Math.ceil(Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) / gs - 0.05));
+    for (let s = 1; s <= steps; s++) push(at(a.x + (b.x - a.x) * s / steps, a.y + (b.y - a.y) * s / steps));
   }
   return out;
 }
@@ -42,11 +43,11 @@ const gridSize = () => globalThis.canvas?.grid?.size ?? 100;
 const finishing = new Set();
 
 /** A movement granted with |trail: (move.mjs grantFreeMove): the Trail starts at the token's square. An earlier Trail still open ends first. */
-export async function armTrail(c, token, { fx, name = "", actUuid = "" } = {}) {
+export async function armTrail(c, token, { fx, name = "", actUuid = "", echo = 0, safe = false } = {}) {
   if (!c || !token || !fx) return;
   if (c.getFlag?.(F, "trail")) await finishTrail(c);
   const doc = token.document ?? token;
-  await c.setFlag(F, "trail", { fx, name, actUuid, tokenId: doc.id, w: Number(doc.width) || 1, h: Number(doc.height) || 1, steps: [cellOf({ x: doc.x + 2, y: doc.y + 2 })] });
+  await c.setFlag(F, "trail", { fx, name, actUuid, ...(echo ? { echo } : {}), ...(safe ? { safe } : {}), tokenId: doc.id, w: Number(doc.width) || 1, h: Number(doc.height) || 1, steps: [cellOf({ x: doc.x + 2, y: doc.y + 2 })] });
 }
 /** A piece of the movement (preMoveToken, accepted): its path of top-left points is added to the Trail. */
 export async function trailPiece(c, path) {
@@ -72,8 +73,8 @@ export async function finishTrail(c) {
     if (!cells.length) return;
     let item = null; try { item = await fromUuid(t.fx); } catch (e) { item = null; }
     if (item?.system?.where !== "onMap") return console.warn(`twod12 | Trail: ${t.fx} is not an Effect placed on the map`);
-    const { zoneFromItem } = await import("./zone.mjs");
-    const zone = zoneFromItem(item), time = zone.ends?.duration, rounds = time?.until === "rounds" ? Number(time.rounds) || 0 : 0;
+    const { zoneFromItem, withOvercast } = await import("./zone.mjs");
+    const zone = withOvercast(zoneFromItem(item), t), time = zone.ends?.duration, rounds = time?.until === "rounds" ? (Number(time.rounds) || 0) + (Number(t.echo) || 0) : 0;   // R4-003: Echo lengthens the Trail too
     const token = c.token?.object ?? canvas.tokens?.get?.(t.tokenId) ?? null;
     const { startTemplate } = await import("./template.mjs");
     await startTemplate({ at: "cells", cells, shape: "trail", quick: true, auto: true, places: true, rounds, targets: "all", zone, source: t.name || item.name }, { token, actUuid: t.actUuid || "" });

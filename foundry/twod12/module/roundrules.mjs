@@ -165,13 +165,13 @@ export const MINION_TICKS = 3;   // v0.0.585 (Lucas, 2026-11-30, after playtests
  * tier: the Action's Tier against it (1 to 3; 0 or none: damage with no Tier: a Collision, a Lingering, a hazard, a zone); save: the Tier is the
  * Minion's own Save (turned over: its Tier 1 removes 3, its Tier 3 removes 1); ticked: what dealt it (the Action) has already removed ticks from
  * this Minion. Rules 1 to 5: a Tier removes its ticks once an Action, only if it deals damage; damage with no Tier removes 1 when what dealt it
- * hasn't ticked the Minion; a rider with no damage removes none (dealt 0).
+ * hasn't ticked the Minion; a rider with no damage removes none (dealt 0). cuts (the audit, R3-003): what halved or split that damage, in order:
+ * "half" (taken as half, or the creature a split names first) keeps half of the ticks, rounded up; "rest" (the one it names second) the rest.
  */
-export function ticksRemoved({ dealt = 0, tier = 0, save = false, ticked = false } = {}) {
+export function ticksRemoved({ dealt = 0, tier = 0, save = false, ticked = false, cuts = [] } = {}) {
   if (!((Number(dealt) || 0) > 0) || ticked) return 0;
   const t = Math.trunc(Number(tier)) || 0;
-  if (t >= 1 && t <= 3) return save ? 4 - t : t;
-  return 1;
+  return (cuts ?? []).reduce((n, c) => (c === "rest" ? Math.floor(n / 2) : Math.ceil(n / 2)), t >= 1 && t <= 3 ? (save ? 4 - t : t) : 1);
 }
 /** Rule 6: a heal of any size restores 1 tick, up to its ticks. left, max: its ticks. Returns the ticks after. */
 export const ticksAfterHeal = (left, max) => Math.max(0, Math.min(Math.trunc(Number(max)) || 0, (Math.trunc(Number(left)) || 0) + 1));

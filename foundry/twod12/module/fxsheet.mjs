@@ -90,8 +90,9 @@ export const FIELDS = {
     ignoresGuard: r => grid([["Guard", text("ignoresGuard", r.ignoresGuard ?? "all", "all, or a number", "amt") + help("<code>all</code>: it goes past the Guard; a number: the Guard counts as that much lower")]]),   // v0.0.852 (M4)
     ignores: r => { const ig = r.ignores; return grid([
       ["Cover", [["lowCover", "Low"], ["mediumCover", "Medium"], ["highCover", "High"], ["oneCoverLevel", "1 level lower"]].map(([k, l]) => tog(`ignores.${k}`, ig[k], l)).join("")],
-      ["Range Banes", seg("ignores.rangeBanes", ig.rangeBanes || NONE, [[NONE, "None"], ["one", "One"], ["all", "All"]], "w")],
+      ["Range Banes", seg("ignores.rangeBanes", ig.rangeBanes || NONE, [[NONE, "None"], ["one", "One"], ["far", "Far range"], ["all", "All"]], "w")],
       ["Engaged", tog("ignores.engagedBane", ig.engagedBane, "The Engaged Bane") + tog("ignores.engagedTargetBane", ig.engagedTargetBane, "Target Engaged with another")],
+      ["Flanking", tog("ignores.flankingBoon", ig.flankingBoon, "No Boon from flanking")],
       ["Conditions", chipRow("ignores.conditions", ig.conditions ?? [], COMMON_CONDS.map(c => [c, cap(c)]), "+ condition")]]); },
     extraDamage: (r, m) => { const xd = r.extraDamage ?? []; return xd.map((d, i) => `<div class="fr-dent">${grid([
       ["Damage", dmgRow(`extraDamage.${i}`, d, "w")], ["", tog(`extraDamage.${i}.asAction`, d.asAction, "The Action's pool and subtype")], ["On", tiersRow(`extraDamage.${i}.tiers`, d.tiers)],
@@ -150,7 +151,7 @@ export const FIELDS = {
     what: r => seg("what", r.what, WHAT, "g"),
     toAp: r => `<span class="fr-m">to</span> ${step("toAp", r.toAp ?? 0, 0, 4)} <span class="fr-m">AP</span>`,
     squares: r => `+${step("squares", r.squares ?? 1, 1, 6)} <span class="fr-m">squares</span>`,
-    distance: r => `+${step("plus", r.plus ?? 0, 0, 12)} <span class="fr-m">sq., a band</span> +${step("bandsPlus", r.bandsPlus ?? 0, 0, 12)} <span class="fr-m">or set to</span> ${text("setTo", r.setTo ?? "", "2 or 4/8/12", "dice")} ${seg("ifShorter", r.ifShorter ? "1" : "", [["", "Always"], ["1", "If shorter"]], "w")} <span class="fr-m">or times</span> ${step("times", r.times ?? 0, 0, 4)}`,   // v0.0.875 (E7); v0.0.881: times
+    distance: r => `+${step("plus", r.plus ?? 0, 0, 12)} <span class="fr-m">sq., a band</span> +${step("bandsPlus", r.bandsPlus ?? 0, 0, 12)} <span class="fr-m">or set to</span> ${text("setTo", r.setTo ?? "", "2 or 4/8/12", "dice")} ${seg("ifShorter", r.ifShorter ? "1" : "", [["", "Always"], ["1", "If shorter"]], "w")} <span class="fr-m">or times</span> ${step("times", r.times ?? 0, 0, 4)} ${seg("optional", r.optional ? "1" : "", [["", "Always this one"], ["1", "The user chooses"]], "w")}`,   // v0.0.875 (E7); v0.0.881: times
     chargeLine: r => `<span class="fr-m">at least</span> ${step("minSquares", r.minSquares ?? 3, 1, 10)} <span class="fr-m">sq.</span> ${seg("throughDifficult", r.throughDifficult ? "1" : "", [["", "Not through DT"], ["1", "Through DT"]], "w")}`,   // v0.0.877 (E11)
     toll: (r, m) => `+${step("ap", r.ap ?? 1, 1, 4)} <span class="fr-m">AP, or</span> ${step("orSquares", r.orSquares ?? 1, 0, 10)} <span class="fr-m">sq., then</span> ${dropped(m, "orEffect", r.orEffect, "Drop the Effect it gains")}`,   // v0.0.876 (E9)
     traitChange: r => `<span class="fr-m">gains</span> ${text("gains", (r.gains ?? []).join(", "), "melee", "wide")} <span class="fr-m">loses</span> ${text("loses", (r.loses ?? []).join(", "), "ranged", "wide")}`,   // v0.0.875 (E7)
@@ -252,7 +253,7 @@ const originStates = e => [["down", "Goes Down"], ["bloodied", "Becomes Bloodied
 /* v0.0.753 (stage 6): the Ends as a listing: each ending a line ("lasts", "until"), an ending's own `when` lines under it; a click opens its fields. */
 const END_FIELDS = {
   duration: (e, m) => { const d = e.duration; if (m.zoneMode) { const until = d.until === "endOfEncounter" ? "endOfEncounter" : "rounds"; return grid([["Lasts", seg("ends.duration.until", until, [["rounds", "Rounds"], ["endOfEncounter", "EoE"]], "w")], until === "rounds" ? ["Rounds", step("ends.duration.rounds", d.rounds ?? 1, 1, 20)] : null]); }
-    return grid([["Lasts", seg("ends.duration.until", d.until, [["endOfTurn", "EoT"], ["rounds", "Rounds"], ["fading", "Fading"], ["endOfEncounter", "EoE"]], "w")], d.until === "rounds" ? ["Rounds", step("ends.duration.rounds", d.rounds ?? 1, 1, 20)] : null]) + (d.until === "fading" && !m.adv?.hasValue ? help("No value: lasts 1 round") : ""); },
+    return grid([["Lasts", seg("ends.duration.until", d.until, [["endOfTurn", "EoT"], ["endOfOriginTurn", "Origin's EoT"], ["rounds", "Rounds"], ["fading", "Fading"], ["endOfEncounter", "EoE"]], "w")], d.until === "rounds" ? ["Rounds", step("ends.duration.rounds", d.rounds ?? 1, 1, 20)] : null]) + (d.until === "fading" && !m.adv?.hasValue ? help("No value: lasts 1 round") : ""); },
   save: e => { const s = e.save; return grid([["Save", sel("ends.save.attribute", s.attribute, ATTR_OPTS, "Save")], ["DC", `${seg("ends.save.dc", s.dc === "origin" ? "origin" : "number", [["number", "A number"], ["origin", "The origin's"]], "w")}${s.dc !== "origin" ? step("ends.save.dc", s.dc, 5, 30) : ""}`],
     ["Rolled", seg("ends.save.rolled", s.rolled, [["endOfTurn", "End of their turn"], ["withShakeOff", "Shake Off (1 AP)"]], "w")], ["Tier 2", seg("ends.save.onTier2", s.onTier2, [["nothing", "Nothing"], ["ends", "Ends"], ["halvedAndEnds", "Halved & ends"]], "w")]]) + help("Tier 1: nothing. Tier 3: ends."); },
   originBecomes: e => grid([["Ends when", originStates(e)]]),

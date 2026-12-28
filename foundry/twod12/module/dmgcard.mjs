@@ -24,12 +24,12 @@ const dmgHead = (title, subtitle) => {
   return `<div class="ahead"><b>${esc(title)}</b><div class="aright"><span class="aps"><span class="apmark dmgtag">${esc(badge)}</span></span>${cat && cat !== badge ? `<span class="acat">${esc(cat)}</span>` : ""}</div></div>`;
 };
 
-export async function postDamageCard({ actor = null, title, subtitle = "", comps: allComps, texts = [], fx = [], targets = [], originUuid = "", chip = "", rolls = [], applied = "", color = TWOD12.cardColors.default, defaultNl = false, originMod = null, after = "", areaPoint = null, strike = false }) {
+export async function postDamageCard({ actor = null, title, subtitle = "", comps: allComps, texts = [], fx = [], targets = [], originUuid = "", chip = "", rolls = [], applied = "", color = TWOD12.cardColors.default, defaultNl = false, originMod = null, after = "", areaPoint = null, strike = false, safe = false }) {
   // v0.0.283 (pack chat-cards): every damage card that isn't already applied is the new damage message (ccdamage.mjs)
   if (!applied) {
     const { postCcDamage } = await import("./ccdamage.mjs");
     const t0 = targets[0]?.tier ?? (/Tier (\d)/.exec(subtitle)?.[1] ? Number(/Tier (\d)/.exec(subtitle)[1]) : 0);
-    return postCcDamage({ actor, title, groups: [{ tier: t0, crit: !!targets[0]?.crit, comps: allComps, fx, riders: texts }], targets: targets.map(t => ({ ...t, tier: t.tier ?? t0, g: 0 })), rolls, nl: defaultNl, originUuid, originMod, after, areaPoint, strike });
+    return postCcDamage({ actor, title, groups: [{ tier: t0, crit: !!targets[0]?.crit, comps: allComps, fx, riders: texts }], targets: targets.map(t => ({ ...t, tier: t.tier ?? t0, g: 0 })), rolls, nl: defaultNl, originUuid, originMod, after, areaPoint, strike, safe });
   }
   const comps = allComps;
   const pools = {};

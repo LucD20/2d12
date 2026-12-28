@@ -1,0 +1,673 @@
+[
+ {
+  "id": "C1-001",
+  "where": "Talents: Rime Strike",
+  "kind": "card-vs-rule",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/talents-pt.md",
+    "quote": "Divine · Melee · Split · Strike"
+   },
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "Its heading is the Mode's name, followed by the traits only that Mode has."
+   },
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "An Action with the Arms trait, and not the Signature or Save trait."
+   },
+   {
+    "file": "book/rules-src/07-traits.md",
+    "quote": "Actions with this trait require a weapon"
+   }
+  ],
+  "problem": "The card has the trait Split, which no chapter defines (its rule is in set-aside). Neither mode writes Arms, Power or Weapon, though one rolls Arms with a weapon's [W] and the other rolls Power. As written, a Boon on [Weapon] or [Power] Actions, Dirty Fighting, Follow-Through and Weapon Infusion don't apply to it, and the Rolls table has no kind for its roll.",
+  "searched": "'Split' in every chapter, the Glossary and Chapter 7 (only set-aside/split-trait.md has the rule); the Modes rule in Chapter 1; the card's JSON, whose mode headings carry no traits",
+  "confidence": "high"
+ },
+ {
+  "id": "C1-002",
+  "where": "Magic: Borrowed Pace",
+  "kind": "two-readings",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/witch.md",
+    "quote": "While the target's Speed (before this spell limits it) is higher than yours, you have +1 Speed (Support)."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/witch.md",
+    "quote": "While you hold this spell, the target's Speed can't exceed yours (2 rounds)."
+   }
+  ],
+  "problem": "The +1 Speed changes the comparison that gives it. With Speed 5 against a target of Speed 6, the +1 makes you equal, so the bonus is lost, so the target is faster again. The Special also doesn't say 'while you hold this spell' or name a Tier, so it can be read as working after a Tier 3, 'No effect', for no stated time.",
+  "readings": [
+   "Your Speed is compared without this +1: you have Speed 6",
+   "The +1 counts: it switches itself off as soon as you are equal, so against Speed 6 you never have it"
+  ],
+  "searched": "'Support', 'Speed' in Chapters 2 and 3 (Changes to your Speed: read when your movement starts, which doesn't say whether the bonus itself counts), Held Magic in Chapter 10",
+  "confidence": "high"
+ },
+ {
+  "id": "C1-003",
+  "where": "Magic: Heat Shimmer",
+  "kind": "two-readings",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/kineticist.md",
+    "quote": "whenever a creature inside it uses an Action that doesn't move them, they take **[V] 2 Fi** after the Action resolves"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "is any terrain that deals damage or inflicts a harmful condition on the creatures in it"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "An [HT] effect with no declared pattern uses Entering and Turn by default."
+   }
+  ],
+  "problem": "By Chapter 3's definition an area that deals damage to the creatures in it is Hazardous Terrain, which affects a creature once per turn-cycle, but this card marks only [OT]. A creature that uses four 1 AP Actions inside it takes 8 damage or 2. The card also doesn't say whether a Linked Action counts as an Action of its own here.",
+  "readings": [
+   "Not Hazardous Terrain: 2 damage after every Action",
+   "Hazardous Terrain with its own trigger: 2 damage once per turn-cycle"
+  ],
+  "searched": "'Hazardous Terrain', '[HT', 'once per turn-cycle' in Chapter 3 and the Glossary; Linked Actions in Chapter 2",
+  "confidence": "medium"
+ },
+ {
+  "id": "C1-004",
+  "where": "Scoundrel: Dirty Fighting",
+  "kind": "two-readings",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/scoundrel.md",
+    "quote": "[R] 1d4! Ps more for each Boon that counts on its roll"
+   },
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "After the limits of named ones (below) and the cancelling, **at most 4 Boons or 4 Banes count**"
+   },
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "at most 2 count"
+   },
+   {
+    "file": "book/rules-src/16-scoundrel.md",
+    "quote": "adds damage to a Light-weapon strike for each Boon on its roll"
+   }
+  ],
+  "problem": "The main damage of the class depends on how many Boons 'count', and the book uses the word both after cancelling (Chapter 1) and before it (the limit of a name, in Pressed). With 3 Boons and 2 Banes a player rolls 3 dice or 1. The page's prose ('for each Boon on its roll') points to the first reading, Chapter 1 to the second.",
+  "readings": [
+   "The Boons left after the Banes cancel: 1 die",
+   "Every Boon within the limits, whatever the Banes: 3 dice"
+  ],
+  "searched": "'count', 'Boon that counts', 'cancel' in Chapters 1, 2, 8 and the Glossary; the class page",
+  "confidence": "medium"
+ },
+ {
+  "id": "C1-005",
+  "where": "Scoundrel: Take the Opening; Chapter 2, What a Reaction Responds To",
+  "kind": "contradiction",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/scoundrel.md",
+    "quote": "Trigger: An ally's [Strike] Action makes the target Bloodied or Strained, or is a Tier 3."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "once its Tier against a target is known, for each target"
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "nothing that waits for what that damage does, a Tier 3 included"
+   }
+  ],
+  "problem": "The moments table puts a Trigger on a roll's Tier as soon as the Tier is known, so before the damage; the Guard rule treats a Tier 3 as something that waits for damage. When an ally gets a Tier 3 and Guard takes all of it, the Scoundrel can react or can't. For a normal Tier 3 it is also unclear if their Strike lands before the ally's damage, which decides whether the target is already Down or Bloodied. The card also doesn't say the Tier 3 must be against its target, when the ally's Strike has several.",
+  "readings": [
+   "The Trigger is the roll: you react once the Tier 3 is known, before the damage, Guard or no Guard",
+   "The Trigger waits for the damage: you react after it, and not at all if Guard took it"
+  ],
+  "searched": "'Tier 3 included', 'gets a Tier', 'Trigger' in Chapter 2; Guard in Chapter 4",
+  "confidence": "high"
+ },
+ {
+  "id": "C1-006",
+  "where": "Weaponmaster: Follow-Through with Hammer Then Beak",
+  "kind": "two-readings",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/fighter.md",
+    "quote": "Basic Attacks that a Weapon Technique gives you don't count."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/fighter.md",
+    "quote": "If your next [Weapon, Strike] Action doesn't target that creature, Follow-Through is lost."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/gear.md",
+    "quote": "Make two [[Basic Attack|Basic Attacks]] with the Nadziak, each against any creature."
+   }
+  ],
+  "problem": "The last sentence doesn't say what the Basic Attacks don't count as, and it stands right after the sentence about your next Strike. A Weaponmaster who Feints and then uses Hammer Then Beak can't tell whether the first Basic Attack gets the Boon and the 1d4!, or uses up Follow-Through when it is aimed at another creature.",
+  "readings": [
+   "They don't count as getting a Tier 2 or 3 on a Weapon Technique, but one can be the next Strike that gets the bonus",
+   "They don't count as your next [Weapon, Strike] Action either: they neither get the bonus nor lose it"
+  ],
+  "searched": "'Follow-Through', 'Weapon Technique' in the chapters; Linked Actions in Chapter 2; the backlog line on it (it was meant for the trigger)",
+  "confidence": "high"
+ },
+ {
+  "id": "C1-007",
+  "where": "Witch: Hold the Hex",
+  "kind": "missing-rule",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/witch.md",
+    "quote": "Extend everything that [Witch] Action applied to the target by **1 round**."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/witch.md",
+    "quote": "Critical: Riled 1 (EoT)."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "A duration in rounds is different: it does not count down at the end of the turn in which the effect was created"
+   }
+  ],
+  "problem": "The rule for adding a round exists only for effects that last a number of rounds. A hexed spell can also leave an EoT effect (Mind Needle's Riled, Crooked Step's Tier 3), a Prone or a Lingering, and the card says 'everything'. For an EoT effect a table can't tell whether it now ends at the end of the target's next turn or when a 1-round effect applied now would end; for Prone and Lingering, whether anything happens.",
+  "readings": [
+   "An EoT effect lasts through one more turn of the target",
+   "An EoT effect becomes a duration of rounds, counted at the end of the Witch's slot"
+  ],
+  "searched": "'extend', 'round', 'EoT', 'Echo' in Chapters 2, 8, 10 and the Glossary",
+  "confidence": "high"
+ },
+ {
+  "id": "C1-008",
+  "where": "Magic: Cinder Stride and Echo",
+  "kind": "two-readings",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/spells.md",
+    "quote": "your [[Trail]] is Hazardous Terrain for 2 rounds"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/spells.md",
+    "quote": "You gain **Cinder Mantle** (1 round)"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/spells.md",
+    "quote": "Overcast: Echo, Safe."
+   },
+   {
+    "file": "book/rules-src/10-magic.md",
+    "quote": "+1 round to its duration."
+   }
+  ],
+  "problem": "Echo adds 1 round to the spell's 'duration', but this spell has two: the Trail (2 rounds) and the Mantle (1 round). A caster who pays 1 Surge can't tell whether the Guard and the Resistance last longer too.",
+  "readings": [
+   "Both the Trail and the Mantle last 1 round more",
+   "Only one of them does: the caster's choice, or the Trail"
+  ],
+  "searched": "'Echo', 'duration' in Chapter 10, Chapter 2 and the Glossary",
+  "confidence": "high"
+ },
+ {
+  "id": "C1-009",
+  "where": "Kineticist: Stonebind Grit",
+  "kind": "two-readings",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/kineticist.md",
+    "quote": "**+1 Surge:** Also affects one adjacent enemy."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/spells.md",
+    "quote": "another creature within 6 sq. of you and 2 squares of the target is also a target (the same roll)"
+   }
+  ],
+  "problem": "It doesn't say adjacent to whom. The spell has Distance 4, so an enemy next to the target and an enemy next to the caster are usually different creatures. Fire Bolt's own stretch names both creatures it measures from.",
+  "readings": [
+   "Adjacent to the target",
+   "Adjacent to you"
+  ],
+  "searched": "'adjacent' in Chapters 1 to 3 and on the other cards; Targets of Effects in Chapter 2 and Overcast in Chapter 10",
+  "confidence": "medium"
+ },
+ {
+  "id": "C1-010",
+  "where": "Weaponmaster: Through the Press with Press the Advantage; Elemental Blast (Earth)",
+  "kind": "missing-rule",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/fighter.md",
+    "quote": "On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1**"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/fighter.md",
+    "quote": "**Tier 2:** you can Push the target 1. **Tier 3:** you can Push them 2."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/kineticist.md",
+    "quote": "Critical: [V] 1d8! Bl; Pushed 1."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/kineticist.md",
+    "quote": "Bloodied: On Tier 3, Pushed 1."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "Its value is reduced by the creature's [[Steadiness]]."
+   }
+  ],
+  "problem": "No rule says what happens when one Action Pushes the same creature twice. A Weaponmaster can take both Fundamentals and Charge; an Earth Blast that is a Critical on a Bloodied target has two Pushed 1. If the values add up, a target with Steadiness 1 is moved 1 square; if they are two Pushes, each is reduced to 0. With the Fundamentals it also changes how far the Advance goes.",
+  "readings": [
+   "One Push of the added value",
+   "Two Pushes, each reduced by Steadiness",
+   "Only the higher one"
+  ],
+  "searched": "'Pushed', 'Forced Movement', 'add up', 'Stacking' in Chapters 2 and 3 and the Glossary",
+  "confidence": "medium"
+ },
+ {
+  "id": "C1-011",
+  "where": "Talents: Weapon Infusion (Thrown)",
+  "kind": "two-readings",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/talents-party1.md",
+    "quote": "a Distance of 4 / 8 / 12 sq. if its own is shorter"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/paladin.md",
+    "quote": "Distance: 5 sq."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/archer.md",
+    "quote": "Distance: 10 sq."
+   }
+  ],
+  "problem": "The rule compares a Distance of one number with one of three and doesn't say which number counts. Drawing Light (5 sq.) is longer than the normal range of 4 and shorter than the maximum of 12; Harrying Shot (10 sq.) has the same problem.",
+  "readings": [
+   "Compare the normal ranges: a 5 sq. Action keeps its 5",
+   "Compare the farthest squares: a 5 sq. Action becomes 4 / 8 / 12"
+  ],
+  "searched": "'range bands', 'normal range', 'shorter' in Chapters 3 and 10, and on the cards",
+  "confidence": "high"
+ },
+ {
+  "id": "C1-012",
+  "where": "Talents: Reach Spell with Carry",
+  "kind": "missing-rule",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/talents-party1.md",
+    "quote": "has **double** its Distance (with range bands, only the first band doubles)"
+   },
+   {
+    "file": "book/rules-src/10-magic.md",
+    "quote": "+2 squares to the spell's Distance, in every range band it has."
+   }
+  ],
+  "problem": "Nothing gives the order of a doubling and an increase of a Distance. A 6 sq. spell cast with both reaches 14 or 16 squares.",
+  "readings": [
+   "Double first, then add 2: 14",
+   "Add 2, then double: 16"
+  ],
+  "searched": "'double', 'Distance', 'increase' in Chapters 1, 2, 3 and 10 (only Speed has an order)",
+  "confidence": "medium"
+ },
+ {
+  "id": "C1-013",
+  "where": "Paladin: Smite; Scoundrel: Cheap Distraction",
+  "kind": "two-readings",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/paladin.md",
+    "quote": "Afterglow: The target sheds Bright light 2 and is Vulnerable 1 (1 round)."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/scoundrel.md",
+    "quote": "As the 2 AP Version, and the target is Vulnerable 1 (1 round)."
+   },
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "| Another word in bold | A word the card defines for its own text. |"
+   },
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "What happens when the card is used, whatever the roll."
+   }
+  ],
+  "problem": "Both 3 AP Versions add something outside the Tiers without the label Effect and without saying which Tiers have it. Afterglow is worse: by the labels table it is only a defined word, and no line of the card then uses it. On a Tier 1, a player can't tell if the target becomes Vulnerable. Quick Shots writes the same kind of addition as an Effect line.",
+  "readings": [
+   "It happens whatever the Tier",
+   "It happens only when the Strike succeeds, on a Tier 2 or 3"
+  ],
+  "searched": "the labels table and 'costlier Version' in Chapter 1; Effect Timing in Chapter 2; 'Afterglow' in the whole book",
+  "confidence": "medium"
+ },
+ {
+  "id": "C1-014",
+  "where": "Magic: Mind Needle",
+  "kind": "two-readings",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/witch.md",
+    "quote": "the target's Cover against your allies' Actions is reduced by 1 level (EoT)"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "(Total → High → Medium → Low → none)"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "No Line of Effect: you can't target them"
+   }
+  ],
+  "problem": "Total is one of the levels of Cover, and Lean, the only place that writes the ladder, counts it. Read that way, an ally with a wall between them and the target can shoot the target through it.",
+  "readings": [
+   "Total becomes High: allies can target the creature without Line of Effect",
+   "Total stays Total: only High, Medium and Low go down"
+  ],
+  "searched": "'level' with Cover in Chapter 3, Lean, the Glossary and the class cards",
+  "confidence": "medium"
+ },
+ {
+  "id": "C1-015",
+  "where": "Magic: Frays of Sleep",
+  "kind": "missing-rule",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/witch.md",
+    "quote": "the target's [Strike] Actions deal 3 less damage (min 0)"
+   },
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "and you choose which pool the reduction comes off"
+   }
+  ],
+  "problem": "A Strike that deals Vigor and Resolve damage deals 3 less, but no rule says from which pool or who chooses, and this can decide whether the creature hit becomes Bloodied or Strained. For a Strike on several creatures, it isn't said whether each takes 3 less. Chapter 1 settles the pool only for a Resistance; Shield Wall names it on its card.",
+  "readings": [
+   "The creature hit chooses the pool, as with a Resistance",
+   "The creature that Strikes, or the Witch, chooses"
+  ],
+  "searched": "'less damage', 'reduction', 'More damage' in Chapters 1, 2 and 4 and on all cards",
+  "confidence": "medium"
+ },
+ {
+  "id": "C1-016",
+  "where": "Kineticist: Fault Line's Stone Slab; Talents: Rime Strike's Ice Pillar",
+  "kind": "missing-rule",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/kineticist.md",
+    "quote": "blocks movement & LoE, gives Cover like a wall; its Defenses are your Power DC; breaks if one Action deals 5+ damage"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/talents-pt.md",
+    "quote": "Against a Save it gets Tier 1. An Area that covers its square hits it, whoever made the Area."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/talents-pt.md",
+    "quote": "A creature that collides with it (Chapter 3, Collision) deals it the damage the creature takes."
+   }
+  ],
+  "problem": "Two cards raise the same kind of object, and only one says how it is hit. For the Stone Slab nothing says whether an Area damages it, what it does against a Save, or whether a creature Pushed into it can break it. A reader who has seen both cards would think these differ on purpose.",
+  "readings": [
+   "The Slab follows the Pillar's rules",
+   "The Slab has only what its card says: Areas, Saves and Collisions do nothing to it"
+  ],
+  "searched": "'object', 'Slab', 'Pillar' in all chapters; Chapter 3's box says targeting walls and objects isn't written yet",
+  "confidence": "medium"
+ },
+ {
+  "id": "C1-017",
+  "where": "Kineticist: the spells you know",
+  "kind": "contradiction",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/20-kineticist.md",
+    "quote": "one spell for each Gate"
+   },
+   {
+    "file": "book/rules-src/20-kineticist.md",
+    "quote": "choose them from your open Gates' cards in [[The First Spells]]"
+   }
+  ],
+  "problem": "The level table gives one spell for each Gate. The text gives two spells from the cards of your open Gates, so a Dual Gate Kineticist could take two Fire spells and none of Earth. That character has no spell while the Earth Gate is active.",
+  "readings": [
+   "One spell of each open Gate",
+   "Two spells from either Gate, both from one if you like"
+  ],
+  "searched": "Getting Magic in Chapter 10 (a spell for each rank, any you qualify for); 'spell for each'",
+  "confidence": "medium"
+ },
+ {
+  "id": "C1-018",
+  "where": "Archer: Basic Attacks",
+  "kind": "card-vs-rule",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/13-archer.md",
+    "quote": "Your [Projectile, Ranged] [[Basic Attack]] gains, above its Attack line"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "Arms · Strike · Weapon"
+   },
+   {
+    "file": "book/rules-src/07-traits.md",
+    "quote": "A [Weapon] Action without them gets the one that matches the weapon you use."
+   }
+  ],
+  "problem": "The Basic Attack has no Projectile trait, and the only rule that gives it traits from the weapon covers Melee and Ranged. Read literally, no Basic Attack is ever a [Projectile, Ranged] one, so the Archer's two lines never apply and Quick Shots' Critical gives nothing.",
+  "searched": "'Projectile' in Chapters 1, 7, 9 and Gear; Weapon Actions and Your Weapon in Chapter 3 (Melee and Ranged only)",
+  "confidence": "high"
+ },
+ {
+  "id": "C1-019",
+  "where": "Paladin: Judge; Kineticist: Channel Elements",
+  "kind": "contradiction",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "**The start of the encounter lasts** until the first creature uses an Action or ends their turn"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/paladin.md",
+    "quote": "You can use this only at the start of an encounter, or as a Reaction"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/kineticist.md",
+    "quote": "At the start of an encounter (or in a stressful situation outside combat), you can use this Action for 0 AP."
+   }
+  ],
+  "problem": "Judge and Channel Elements are Actions, and the first Action anyone uses ends the start of the encounter. Read literally, once the Paladin Judges a foe, the Kineticist's free Channel Elements is lost. The rule's example of two marks shows this isn't meant, but its wording says so.",
+  "searched": "'start of the encounter' in Chapter 2 and the Glossary; the example of Chris and Krysta",
+  "confidence": "medium"
+ },
+ {
+  "id": "C1-020",
+  "where": "Talents: Opportunity Attack",
+  "kind": "two-readings",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/talents-party1.md",
+    "quote": "Effect: Make a Basic Attack against the target."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/talents-party1.md",
+    "quote": "Arms · Melee · Strike · Weapon"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "make a Basic Attack with 1 Boon against the target, with that weapon"
+   }
+  ],
+  "problem": "The Reaction is [Melee, Weapon], but the Basic Attack it gives isn't limited to the Melee weapon that qualifies. An archer with a bow qualifies with a knife or with Fists, then can claim to shoot. Charge and Hammer Then Beak both name the weapon; this card doesn't.",
+  "readings": [
+   "The Basic Attack must be made with the Melee weapon that qualifies",
+   "Any Basic Attack, a shot included"
+  ],
+  "searched": "Linked Actions in Chapter 2 (they keep their own traits), Weapon Actions and Your Weapon in Chapter 3",
+  "confidence": "medium"
+ },
+ {
+  "id": "C1-021",
+  "where": "Playtest Talents and Chapter 5",
+  "kind": "contradiction",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/22-talents.md",
+    "quote": "all Combat Talents of level 1"
+   },
+   {
+    "file": "book/rules-src/05-characters.md",
+    "quote": "**Skill Talents** (for skills, out of combat) at odd levels and **Talents** at even levels"
+   },
+   {
+    "file": "book/rules-src/05-characters.md",
+    "quote": "written on its card (**Combat Talent**, **Skill Talent**)"
+   }
+  ],
+  "problem": "The Talents page says its Combat Talents are of level 1, but level 1 has only a Skill Talent slot and Talents come at even levels, so a new character can't tell whether they get one. The cards also don't print the category that Chapter 5 says is written on them.",
+  "searched": "'Combat Talent', 'Talent' slots in Chapters 5 and 9, every class's level list; how the cards are drawn (cards.py, build_rules.py)",
+  "confidence": "medium"
+ },
+ {
+  "id": "C1-022",
+  "where": "Kineticist: Heat Haze",
+  "kind": "wording",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/kineticist.md",
+    "quote": "Target: All creatures in the Area (allies included)"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/kineticist.md",
+    "quote": "so you give **Medium Cover** (instead of Low Cover) to creatures behind you"
+   },
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "Lines written above the parts belong to all of them."
+   }
+  ],
+  "problem": "The Area, the Target and the Save are written above both Versions, so by Chapter 1 they belong to the 0 AP Version too. That one has no Save and concerns creatures behind you at any distance, so a reader can limit its Cover to the 2 Emanation or ask for an Instinct Save.",
+  "searched": "Versions and Modes in Chapter 1; Cover and Areas in Chapter 3; Toggle in Chapter 2",
+  "confidence": "medium"
+ },
+ {
+  "id": "C1-023",
+  "where": "Sorcerer: Stoke; Talents: Take Aim",
+  "kind": "card-vs-rule",
+  "weight": "tidy",
+  "quotes": [
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "Every Action names its Target: **You** means only you."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/sorcerer.md",
+    "quote": "Requirement: You have at least 1 Fireblood stack."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/talents-pt.md",
+    "quote": "Requirement: You haven't left your square this turn."
+   }
+  ],
+  "problem": "Chapter 1 says every Action names its Target, with two exceptions that these cards don't fit. Stoke and Take Aim have no Target line, while cards of the same kind (Lay a Hex, Reach Spell) write 'Target: You'.",
+  "searched": "'Target' in Chapters 1 and 2; all the class and Talent cards",
+  "confidence": "high"
+ },
+ {
+  "id": "C1-024",
+  "where": "Chapter 9, Basic Attack",
+  "kind": "contradiction",
+  "weight": "tidy",
+  "quotes": [
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "quote": "Your class adds a line to it"
+   },
+   {
+    "file": "book/rules-src/17-sorcerer.md",
+    "quote": "Fireblood, Stoke, Unburnt"
+   },
+   {
+    "file": "book/rules-src/21-witch.md",
+    "quote": "Hexing Stare, Lay a Hex, Hold the Hex, Feed on Misery"
+   },
+   {
+    "file": "book/rules-src/20-kineticist.md",
+    "quote": "Channel Elements, your open Gates' Elemental Blast and Gate Feature"
+   }
+  ],
+  "problem": "The Glossary says your class adds a line to the Basic Attack. The Sorcerer, the Witch and the Kineticist add none, so their players look for a line that doesn't exist.",
+  "searched": "'Basic Attack' on every class page and in Chapters 5 and 9",
+  "confidence": "high"
+ },
+ {
+  "id": "C1-025",
+  "where": "Magic: Fault Line",
+  "kind": "wording",
+  "weight": "tidy",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/kineticist.md",
+    "quote": "Area: 4 Line"
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "written with a value like **Line 10**"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/kineticist.md",
+    "quote": "blocks movement & LoE"
+   }
+  ],
+  "problem": "The card writes its Area as '4 Line' and '6 Line', while Chapter 3 and the Glossary write 'Line 4'. It also uses 'LoE', a short form the book never defines.",
+  "searched": "'Line' in Chapter 3 and the Glossary; 'LoE' in all chapters",
+  "confidence": "high"
+ },
+ {
+  "id": "C1-026",
+  "where": "Weaponmaster: Fundamentals (Foundry's copy)",
+  "kind": "stale",
+  "weight": "tidy",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/fighter.md",
+    "quote": "Battering Charge, Brutish Grip, Press the Advantage, or Second Wind"
+   },
+   {
+    "file": "book/rules-src/19-weaponmaster.md",
+    "quote": "@@CARD:Through the Press@@"
+   }
+  ],
+  "problem": "Foundry's Fundamentals card offers Battering Charge, which the class page doesn't have. The page's fourth choice is Through the Press.",
+  "searched": "'Battering Charge' in rules-src and in the cards",
+  "confidence": "high"
+ }
+]

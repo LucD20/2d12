@@ -44,6 +44,13 @@ const v1 = SP.changedView(item({}), { distance: [FR.normRule({ ...TH, setTo: "2"
 check("Reach's view: 2 sq., [Melee] not [Ranged], marked", v1?.system.distance === "2" && v1.system.traits.has("melee") && !v1.system.traits.has("ranged") && v1.changedView === true && v1.name === "Blast", v1?.system);
 const v2 = SP.changedView(item({ distance: "6", areaCfg: { within: 6, size: 1 } }), { distance: [a], gains: [], loses: [] });
 check("Reach Spell on an Area placed within 6: the Distance and within +3", v2?.system.distance === "9" && v2.system.areaCfg.within === 9 && v2.system.areaCfg.size === 1, v2?.system);
+{
+  // v0.1.22 (the audit, C1-011): an optional distance rule: the user chooses; until then the Action keeps its own
+  const op = FR.normRule({ ruleType: "changesAction", what: "distance", setTo: "4/8/12", optional: true, when: PS }), far = item({ distance: "10/20/30" }), ch = { distance: [op], gains: [], loses: [] };
+  check("optional: both Distances, the longer one too", JSON.stringify(SP.distanceChoice(far.system, [op])) === '{"own":"10/20/30","other":"4/8/12"}', SP.distanceChoice(far.system, [op]));
+  check("optional: its own until it is chosen", SP.changedView(far, ch) === null && SP.changedView(far, { ...ch, optional: true })?.system.distance === "4/8/12");
+  check("nothing to choose: no optional rule, the same Distance, or Reach", SP.distanceChoice(far.system, [FR.normRule(TH)]) === null && SP.distanceChoice({ distance: "4/8/12" }, [op]) === null && SP.distanceChoice({ distance: "Reach" }, [op]) === null);
+}
 check("nothing to change: no view", SP.changedView(item({}), { distance: [], gains: [], loses: [] }) === null && SP.changedView(item({ distance: "Reach" }), { distance: [a], gains: [], loses: [] }) === null);
 
 console.log("--- 4. On the actor");
@@ -60,7 +67,7 @@ check("a [Spell] Action answers neither", cs && !cs.distance.length && !cs.gains
 
 console.log("--- 5. actions.mjs");
 const act = src("module/actions.mjs");
-check("the view after the Mode and the Version without an Area", act.indexOf("modeView(item, mode)") < act.indexOf("changedView(item, actionChangesFor(actor, item, { newAction:") && act.includes("if (!item.changedView)"));
+check("the view after the Mode and the Version without an Area", act.indexOf("modeView(item, mode)") < act.indexOf("actionChangesFor(actor, item, { newAction:") && act.includes("if (!item.changedView)"));
 check("the warning: Power or [Spell], no weapon, never a block", /it\.traits\.has\("power"\) \|\| it\.traits\.has\("spell"\)/.test(act) && act.includes("is out of range: ${sq} squares away, the Distance is"));
 
 console.log("--- 6. The cards");
@@ -71,7 +78,7 @@ const strip = x => x.system.rules.map(({ id, ...y }) => y);
 check("Reach Spell's Effect", JSON.stringify(strip(reach)) === JSON.stringify([{ ruleType: "changesAction", what: "distance", times: 2, when: ["action:trait:spell"] }, { ruleType: "changesAction", what: "actionLine", line: "Reach Spell: its Distance is doubled.", when: ["action:trait:spell"] }]) && reach.system.appliedToUser && reach.system.ends.theyUseAction && !reach.system.ends.theyUseAction.lastsThroughIt && reach.system.ends.duration.until === "endOfTurn");
 check("Weapon Infusion (Reach)", JSON.stringify(strip(wr).slice(0, 2)) === JSON.stringify([{ ruleType: "changesAction", what: "distance", setTo: "2", when: PS }, RE]) && strip(wr)[2]?.what === "actionLine" && !wr.system.ends.theyUseAction?.lastsThroughIt);
 check("Weapon Infusion (Thrown) lasts through its Action (its Push is read with the damage)", !!wt.system.ends.theyUseAction?.lastsThroughIt);
-check("Weapon Infusion (Thrown): Distance and the Push line", JSON.stringify(strip(wt)[0]) === JSON.stringify(TH) && strip(wt)[1].what === "actionLine" && /@Move\[pushed\|distance:1\]/.test(strip(wt)[1].line));
+check("Weapon Infusion (Thrown): Distance and the Push line", JSON.stringify(strip(wt)[0]) === JSON.stringify({ ruleType: "changesAction", what: "distance", setTo: "4/8/12", optional: true, when: PS }) && strip(wt)[1].what === "actionLine" && /@Move\[pushed\|distance:1\]/.test(strip(wt)[1].line));
 const ra = J("actions/reach-spell.action.json"), wa = J("actions/weapon-infusion.action.json");
 check("Reach Spell's Action applies it", ra.system.versions[0].fx.all[0]?.uuid?.endsWith(reach._id) && ra.system.automation === "gold");
 check("Weapon Infusion: a Mode per form, each with its Effect", JSON.stringify(wa.system.versions.map(v => v.mode)) === '["Reach","Thrown"]' && wa.system.versions[0].fx.all[0]?.uuid?.endsWith(wr._id) && wa.system.versions[1].fx.all[0]?.uuid?.endsWith(wt._id) && !/@Move/.test(wa.system.versions[1].effects));

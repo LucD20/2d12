@@ -422,12 +422,14 @@ export function attackCardHtml(m, view = FULL_VIEW) {
   const isNoEffect = rs => !rs.length || (rs.length === 1 && /^no effect\.?$/i.test(String(rs[0]).replace(/<[^>]+>/g, "").trim()));
   if (m.dmg) {
     const d = dmgParts(m.dmg, view, { riders: false, idp: "d" });
-    const tiers = [...new Set([...rows.map(r => r.tier), ...d.groups.map(g => g.tier)])].filter(t => t > 0).sort((a, b) => b - a);
+    // the audit, F1-002: the creatures with the Critical row are a block of their own, before the others on Tier 3
+    const own = d.groups.some(g => g.crit), critOf = x => own && x.tier === 3 && !!x.crit, blockOf = x => (critOf(x) ? 4 : x.tier);
+    const tiers = [...new Set([...rows, ...d.groups].map(blockOf))].filter(t => t > 0).sort((a, b) => b - a);
     const nameBtn = (r, k) => `<button type="button" class="cc-cnbtn" data-cc-toggle="l${k}" aria-expanded="false"><span class="cc-cname">${esc(r.name)}</span></button>`;
     const ladderPanel = (r, k) => `<div class="cc-break cc-lad" data-cc-panel="l${k}"><div class="cc-ladcap">${defHtml(r, hide)}${hide ? "" : ` · rolled ${Number(r.total) || 0}`}</div>${ladderHtml(r, { hide, id: `l${k}` })}${wpn(r)}</div>`;
-    const tgroups = tiers.map(t => {
-      const who = rows.map((r, k) => ({ r, k })).filter(x => x.r.tier === t);
-      const gi = d.groups.findIndex(g => g.tier === t), g = gi >= 0 ? d.groups[gi] : null;
+    const tgroups = tiers.map(block => {
+      const t = Math.min(block, 3), who = rows.map((r, k) => ({ r, k })).filter(x => blockOf(x.r) === block);
+      const gi = d.groups.findIndex(g => blockOf(g) === block), g = gi >= 0 ? d.groups[gi] : null;
       const hasDmg = g ? (g.comps ?? []).length > 0 && d.sum(g.comps) > 0 : !!poolLines(m.outcomes?.[t]?.parts);
       const rawRiders = (m.outcomes?.[t]?.riders ?? []).filter(Boolean);
       const noEff = !hasDmg && isNoEffect(rawRiders);
@@ -446,7 +448,7 @@ export function attackCardHtml(m, view = FULL_VIEW) {
       const lines = clusters.map((cl, ci) => {
         if (cl.length === 1) return oneRow(cl[0]);
         const idx = cl.map(({ r }) => d.rows.findIndex(x => (x.uuid && x.uuid === r.uuid) || (!x.uuid && x.name === r.name))).filter(i => i >= 0);
-        const pendC = idx.filter(i => !d.rows[i].applied), id = `c${t}_${ci}`;
+        const pendC = idx.filter(i => !d.rows[i].applied), id = `c${block}_${ci}`;
         const act = !view.author || view.hideTgt ? "" : pendC.length ? `<button type="button" class="cc-btn small primary cc-rbtn" data-twod12="ccApplyAll" data-rows="${pendC.join(",")}">Apply${pendC.length < idx.length ? ` (${pendC.length})` : ""}</button>` : (idx.length ? '<span class="cc-muted">✓ Applied</span>' : "");
         const name = `<button type="button" class="cc-cnbtn cc-clusbtn" data-cc-toggle="${id}" aria-expanded="false"><span class="cc-cname">${cl.length}× ${esc(stem(cl[0].r.name))}</span>${chevSvg}</button>`;
         return `<div class="cc-trow cc-clus">${name}${act}</div><div class="cc-break cc-clp" data-cc-panel="${id}">${cl.map(oneRow).join("")}</div>`;
@@ -523,7 +525,7 @@ export function saveCardHtml(m, view = FULL_VIEW) {
   }).join("")}</div>`;
   const rollBtn = i => `<button type="button" class="cc-btn small primary" data-twod12="saveRoll" data-idx="${i}">Roll</button>`;
   const saveDmg = cs.some(c => c.result && c.hasDamage && !c.damageDone);
-  const settled = cs.length > 0 && (ch ? cp.over : cs.every(c => c.result)) && ((m.dmg?.rows ?? []).length > 0 ? m.dmg.rows.every(x => x.applied) : !saveDmg);   // v0.0.785: a chain, once it has ended
+  const settled = cs.length > 0 && (ch ? cp.over : cs.every(c => c.result)) && ((m.dmg?.rows ?? []).length > 0 ? m.dmg.rows.every(x => x.applied) : !saveDmg && !m.dealing);   // v0.1.24: dealing: its damage is on the way (inline.mjs saveDamage), no button and not folded yet   // v0.0.785: a chain, once it has ended
   const ownedUnrolled = unrolled.filter(c => view.owns(c.uuid));
   const reBtn = !ch && view.author && !anyRolled && m.tline?.retarget !== false ? `<button type="button" class="cc-icon" data-twod12="retargetSave" aria-label="Target the selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>` : "";
   const d = m.dmg ? dmgParts(m.dmg, view, { riders: false, idp: "d" }) : null;

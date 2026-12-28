@@ -13,11 +13,13 @@ export const DOWN_TAG = "Mark fell · 0R";
 
 /* ---------------------------------------------------------------- pure */
 
+/** One that fell in the first turn waits before it (places.mjs): it had no turn. */
+const waits = x => !(x.getFlag?.(F, "apTurn") ?? x.flags?.[F]?.apTurn);
 /** Is the start of the encounter still on? Not after the first creature used an Action (the flag) or ended its turn (a later turn or round). */
 export function startOpen(c) {
   if (!c) return false;
   const over = c.flags?.[F]?.startOver ?? c.getFlag?.(F, "startOver");
-  return !over && (Number(c.round) || 0) <= 1 && (Number(c.turn) || 0) === 0;
+  return !over && (Number(c.round) || 0) <= 1 && [...(c.turns ?? [])].slice(0, Number(c.turn) || 0).every(waits) && (!!c.turns || !(Number(c.turn) > 0));
 }
 /** Does this change of the combat end the start? A turn past the first, a second round, or the flag. (Starting the combat sets round 1, turn 0.) */
 export const endsStart = (ch = {}) => Number(ch.turn) > 0 || Number(ch.round) > 1 || !!ch.flags?.[F]?.startOver;
@@ -131,7 +133,7 @@ export async function onOver(data) {
 
 export function registerEncStart() {
   // every client: a later turn, a second round or the flag closes the questions still open
-  Hooks.on("updateCombat", (combat, ch) => { if (asks.size && endsStart(ch)) closeAll(); });   // v0.0.631: a mark-fell question too (its moment passed)
+  Hooks.on("updateCombat", (combat, ch) => { if (asks.size && endsStart(ch) && !startOpen(combat)) closeAll(); });   // v0.0.631: a mark-fell question too (its moment passed)
   Hooks.on("deleteCombat", () => closeAll());
 }
 

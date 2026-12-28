@@ -1,0 +1,571 @@
+[
+ {
+  "id": "C2-001",
+  "where": "Tend, Rouse, Break Free, Reload (Basic Actions); Chapter 2, Willing and Unwilling",
+  "kind": "two-readings",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "An Action that rolls against a willing creature is **Favored**"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "Attack: Appeal or Mind vs. DC 13"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "Target: One ally (a Down one too)"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "Target: You, or one Immobilized ally within your Reach"
+   },
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "Actions against you gain a number of Boons equal to that value."
+   }
+  ],
+  "problem": "Tend targets an ally who wants the help (an Unconscious one counts as willing) but rolls against DC 13, not against one of their Defenses. Nothing says if that is a roll 'against a willing creature', so Tend is either always Favored or never. The same question comes up for Rouse and Break Free used on an ally and for Reload on an ally's weapon, and for what changes Actions 'against' a creature: a Vulnerable 2 ally would give your Tend 2 Boons, an ally you can't see in Darkness would make it Doomed.",
+  "readings": [
+   "Tend and the others target a willing creature, so they are always Favored (and Vulnerable, Hidden and the like count)",
+   "They roll against a set DC, not against the creature, so none of it applies"
+  ],
+  "searched": "'willing', 'Favored', 'set DC', 'Tend' in every chapter; Chapter 2, Versus, Defenses and Willing and Unwilling; Chapter 6; the Glossary",
+  "confidence": "high"
+ },
+ {
+  "id": "C2-002",
+  "where": "Ogre Chieftain, Backhand; Chapter 2, A Reaction's Target",
+  "kind": "card-vs-rule",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "- **Backhand** (Reaction; Turn, 1R; the triggering creature)."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Trigger: an enemy ends their turn adjacent to the ogre."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "The creature whose Action sets the Reaction off is the **triggering creature**."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "there is none, and a Reaction that targets the triggering creature can't be used."
+   }
+  ],
+  "problem": "Ending a turn isn't an Action. By Chapter 2, when no creature's Action set the Reaction off there is no triggering creature, and a Reaction that targets one can't be used. Read as written, the ogre can never use Backhand.",
+  "searched": "'triggering creature', 'ends their turn' in every chapter; Chapter 2, What a Reaction Responds To, A Reaction's Target and Ends Their Turn; the Glossary",
+  "confidence": "high"
+ },
+ {
+  "id": "C2-003",
+  "where": "Tumble (Basic Action)",
+  "kind": "missing-rule",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "on a Tier 1 you stop in the last square before that creature, your movement ends and the chain stops"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "You can move through enemies' spaces (never ending in one)."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "**No movement ends in another creature's square:** an Advance, an Evade, a Forced Movement or a Reposition."
+   }
+  ],
+  "problem": "Two enemies stand one behind the other. You pass the first with a Tier 2 and get a Tier 1 against the second. The last square before the second is the first enemy's space, where you can't end. No rule says where you stop: before both of them, or somewhere else.",
+  "readings": [
+   "You stop in the last empty square of your path, in front of the first enemy, though you passed them",
+   "You stop beside or past the first enemy, in some free square"
+  ],
+  "searched": "'Tumble', 'last legal square', 'ends in' in every chapter; Chapter 3, Movement, Corners, Straight Line and Collision; Chapter 7, Chain and Move",
+  "confidence": "high"
+ },
+ {
+  "id": "C2-004",
+  "where": "Shake Off (Basic Action)",
+  "kind": "two-readings",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "Save: The better of the [[Lingering]]'s two Attributes, against DC 13 or the DC the Lingering writes"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "Target: You, or one Lingering creature within your Reach"
+   },
+   {
+    "file": "book/rules-src/09-glossary.md",
+    "quote": "on yourself or a Lingering creature within your Reach, it makes a Save."
+   }
+  ],
+  "problem": "Zack uses Shake Off on Lana, who is burning. The card doesn't say who rolls the Save, him or her, nor whose better Attribute counts. The Glossary's 'it' can be either, and creatures are 'they' in this book. The general Saves rule (the creature that must save rolls) points to Lana, but Zack is the one acting, and the Bane for a repeated At-will Action is his.",
+  "readings": [
+   "The Lingering creature makes the Save, with their own better Attribute",
+   "The creature that uses Shake Off makes it"
+  ],
+  "searched": "'Shake Off', 'Lingering' in every chapter; Chapter 1, Saves; Chapter 8, Lingering; the Glossary",
+  "confidence": "high"
+ },
+ {
+  "id": "C2-005",
+  "where": "Interact (Basic Action); Chapter 4, Unconscious",
+  "kind": "contradiction",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "wake an Unconscious creature within Reach"
+   },
+   {
+    "file": "book/rules-src/04-health.md",
+    "quote": "Unless you are Down, a creature can wake you with the Interact Action."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "Target: You, or one object"
+   }
+  ],
+  "problem": "The card wakes any Unconscious creature within Reach. Chapter 4 says it can't wake one that is Down. An ally who collapsed while Dying is the case that comes up in a fight, and 'specific beats general' lets the card win. The Target line is also wrong for two of the uses: waking a creature and helping an Imperiled one target a creature, but the line allows only you or one object.",
+  "searched": "'wake', 'Interact' in every chapter; Chapter 4, Unconscious and Getting Back Up; Chapter 8, Imperiled; the Glossary",
+  "confidence": "high"
+ },
+ {
+  "id": "C2-006",
+  "where": "Ogre Chieftain, Crushing Grip; Chapter 2, Targets of Effects; Chapter 8, Grabbed",
+  "kind": "card-vs-rule",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "The ogre holds one creature at a time: a new Grab lets the first go."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "a creature's own card that grabs isn't a Grab."
+   },
+   {
+    "file": "book/rules-src/08-conditions.md",
+    "quote": "The holder can't use the hand or limb that holds you for anything else."
+   }
+  ],
+  "problem": "The ogre holds Lana and wants to use Crushing Grip on Zack. 'A new Grab' names the Basic Action, and Chapter 2 says a creature's own card that grabs isn't one, so by the letter the line never covers Crushing Grip itself. Grabbed adds that the hand that holds Lana can't do anything else, and the other hand has the club: the Special line suggests the ogre can still use Crushing Grip on someone, the condition says they can't.",
+  "readings": [
+   "Crushing Grip can be used while holding someone, and a second Tier 3 lets the first go",
+   "The holding hand is taken: the ogre must let go before using Crushing Grip again"
+  ],
+  "searched": "'Grab', 'Grabbed', 'holds', 'limb' in every chapter; Chapter 14, An NPC's Actions; Chapter 15, Hands",
+  "confidence": "high"
+ },
+ {
+  "id": "C2-007",
+  "where": "Orc Warrior, Barbed Javelin; Chapter 15, Hands",
+  "kind": "two-readings",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "A war axe in one hand (a Handaxe), the other free, javelins on their back (Spears; the orc doesn't run out in a fight)."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "it takes their hands and has its properties."
+   },
+   {
+    "file": "book/rules-src/15-gear.md",
+    "quote": "**[Strike, Weapon] Actions with a weapon you hold in your off hand take 2 Banes.**"
+   }
+  ],
+  "problem": "The orc holds the axe in one hand and draws the javelin into the other. NPCs hold weapons 'as a PC holds one', and Barbed Javelin is a [Strike, Weapon] Action, so the off-hand rule makes every javelin take 2 Banes. Chapter 14 also says the weapon gives an Action 'its nature, not its numbers', and no stat block names a main hand. A GM can't tell if the orc's ranged attack is at +2 or at 0. It returns for every NPC with a weapon in each hand.",
+  "readings": [
+   "An NPC takes the off-hand Banes as a PC does: the javelin has 2 Banes",
+   "An NPC's cards already count their weapons: no off-hand Banes"
+  ],
+  "searched": "'off hand', 'main hand', 'hands' in every chapter; Chapter 14, What an Action attacks, An NPC's Basic attacks, Losing their weapon; Chapter 15, Hands",
+  "confidence": "high"
+ },
+ {
+  "id": "C2-008",
+  "where": "Cards with Versions and a Special line under them (Shove, Rouse, Haul, Crawl); Chapter 1, Versions and Modes",
+  "kind": "two-readings",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "Lines written above the parts belong to all of them."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "Special: If the target is Daunted, you also make an Appeal or Mind roll against the Action DC of the Action that Daunted them: on a Tier 2 or 3, the target is no longer Daunted."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "Special: You can Advance up to the number of squares the target was Pushed (after Steadiness), in a straight line toward the last square of the Push, as part of this Shove."
+   }
+  ],
+  "problem": "Chapter 1 says each part has its own lines and only the lines above the parts are shared. These cards write their shared Special below the last Version, a place Chapter 1 doesn't cover. So a player using the 1 AP Rouse on a Daunted ally can't tell if they get the roll against Daunted: the 2 AP Version just above it is the one that deals with conditions. The same doubt goes for the Advance of a 1 AP Shove.",
+  "readings": [
+   "A line below the last Version belongs to every Version",
+   "It belongs to the last Version only"
+  ],
+  "searched": "'Version', 'Special', 'above the parts' in every chapter; Chapter 1, Reading an Action; the Glossary's Version, Mode and Special",
+  "confidence": "medium"
+ },
+ {
+  "id": "C2-009",
+  "where": "Orc Warrior, Cleaving Arc; Chapter 2, Targets and Requirements",
+  "kind": "two-readings",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Requirement: the second target is adjacent to the first."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "\"Two creatures\" is one or two."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "To use the Action, you must meet it; otherwise you can't use it at all."
+   }
+  ],
+  "problem": "The orc has one enemy in reach. 'Two creatures' allows one target, but the Requirement speaks of a second one, and an Action whose Requirement isn't met can't be used at all. The GM can't tell if Cleaving Arc works against a lone enemy.",
+  "readings": [
+   "The Requirement counts only when there is a second target: usable against one",
+   "Without a second adjacent target the Requirement isn't met: not usable"
+  ],
+  "searched": "'Two creatures', 'second target', 'must target' in every chapter; Chapter 2, Targets and Requirements; Chapter 14, Great Sweep and Sweep the Legs",
+  "confidence": "medium"
+ },
+ {
+  "id": "C2-010",
+  "where": "Pyre Guard, Not One Step; Chapter 2, Moving Within N Squares",
+  "kind": "two-readings",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Trigger: an enemy within 2 squares of the guard moves. Effect: the guard uses Spear Thrust against the target."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "- **Not One Step** (Reaction; Turn, 1R; Reach (2); the triggering creature)."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "So a step that starts inside the N squares counts, wherever it goes (closer, away or to the side)"
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "after a step leaves a square (see [[Moving Within N Squares]])"
+   }
+  ],
+  "problem": "An enemy 2 squares from the guard steps straight away, to 3 squares. By Chapter 2 that step sets the Trigger off, but a Trigger happens after the step, when the enemy is already beyond Reach (2). The rule says the step counts and the card's Distance says the guard can't reach them. Nothing says from which square the Distance of such a Reaction is measured.",
+  "readings": [
+   "The enemy is out of Reach when the Reaction happens: it can't be used",
+   "The Trigger was met inside 2 squares, so the guard strikes them"
+  ],
+  "searched": "'moves within', 'Trigger', 'Distance' in Chapter 2 (Reactions, the moments' table, Moving Away, Moving Within N Squares) and Chapter 3, Reach; the Glossary",
+  "confidence": "medium"
+ },
+ {
+  "id": "C2-011",
+  "where": "Lean and Hide (Basic Actions); Chapter 3, Hiding",
+  "kind": "two-readings",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "your own cover against other creatures' Actions is reduced by 1 level (Total → High → Medium → Low → none)."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "**They gain Sight of you:** if you have no High Cover against them, Hide ends against them."
+   },
+   {
+    "file": "book/rules-src/07-traits.md",
+    "quote": "A Subtle Action doesn't draw attention: using it doesn't end [[Hiding|Hide]]"
+   }
+  ],
+  "problem": "Drak is Hidden from a goblin behind High Cover and uses Lean to shoot around the edge. Lean is Subtle, so it shouldn't end Hide. But it lowers his cover to Medium, and Hide ends against a creature that sees him without High Cover. Lean lowers it only 'against other creatures' Actions', which may or may not count for Hide. If it does, he loses the Hide before he shoots.",
+  "readings": [
+   "The lower cover counts for Hide: leaning out of High Cover ends it",
+   "It counts only for Actions against you: you stay Hidden while Leaning"
+  ],
+  "searched": "'Lean', 'Leaning', 'High Cover', 'Hide ends' in every chapter; Chapter 3, Cover and Hiding; Chapter 7, Subtle; the Glossary",
+  "confidence": "medium"
+ },
+ {
+  "id": "C2-012",
+  "where": "Tumble (Basic Action), allies in the way",
+  "kind": "two-readings",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "then roll it against that Attribute's DC of each creature whose space your path crosses, one at a time, in the order you reach them"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "You can move through enemies' spaces (never ending in one)."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "**An ally's space** (any willing creature's) is [[Difficult Terrain]]: you can pass through it"
+   }
+  ],
+  "problem": "The card opens a way through enemies' spaces, then asks for a roll against 'each creature' on the path. A path that crosses an ally and then an enemy would need a roll against the ally too, and a Tier 1 there would stop the Tumble, though Chapter 3 lets anyone walk through an ally with no roll. An Unconscious enemy, whom anyone can walk past, raises the same question.",
+  "readings": [
+   "You roll against every creature on the path, allies included",
+   "You roll only against enemies whose space you couldn't cross otherwise"
+  ],
+  "searched": "'Tumble', 'ally's space', 'each creature' in every chapter; Chapter 3, Movement and Corners; Chapter 7, Chain",
+  "confidence": "medium"
+ },
+ {
+  "id": "C2-013",
+  "where": "Milanese Harness and Tumble",
+  "kind": "contradiction",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/15-gear.md",
+    "quote": "- **Passive:** no enemy can move through your space, even while you're [[Bloodied]]."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "You can move through enemies' spaces (never ending in one)."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "The [[Tumble]] Action is the way past an enemy, and an Action can say otherwise."
+   }
+  ],
+  "problem": "An enemy Tumbles at a character in a Milanese Harness. The armor says no enemy can move through their space, and Tumble says you can move through enemies' spaces. Both are specific rules, so 'specific beats general' doesn't settle it. The armor table's short line speaks only of being Bloodied, which leaves Tumble open. The Grave Wisp's Drifting meets the same wall.",
+  "readings": [
+   "The harness stops every enemy movement, Tumble included",
+   "The harness only takes away what Bloodied gives: Tumble still works"
+  ],
+  "searched": "'Milanese', 'Tumble', 'move through', 'pass through' in every chapter; Chapter 1, Rules Language; Chapter 3, Movement",
+  "confidence": "medium"
+ },
+ {
+  "id": "C2-014",
+  "where": "Quick Study (Human); Assess",
+  "kind": "card-vs-rule",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/folk.md",
+    "quote": "Effect: You [[Assess]] one creature. On a Tier 2 or 3, your next Action this turn that rolls against that creature"
+   },
+   {
+    "file": "book/rules-src/07-traits.md",
+    "quote": "while any Action without this trait ends Hide against every creature once it is resolved. [[Assess]], [[Hide]], [[Lean]], [[Seek]] and [[Sneak]] are Subtle."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/folk.md",
+    "quote": "Effect: You [[Seek]] (1A). For each creature that Seek lets you perceive better"
+   }
+  ],
+  "problem": "Assess is Subtle, so a hidden character can Assess and stay hidden. Quick Study is an Action of its own with no Subtle trait, so using it ends Hide, although all it does is Assess for free. The Elf's Sharp Eyes, built the same way around Seek, does have the trait. A hidden Human who studies a target before striking loses the Hide.",
+  "searched": "'Subtle', 'Quick Study', 'Assess' in every chapter; Chapter 2, Linked Actions; Chapter 3, Hiding; Chapter 11's folk features",
+  "confidence": "medium"
+ },
+ {
+  "id": "C2-015",
+  "where": "Hammer Then Beak (Nadziak)",
+  "kind": "contradiction",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/gear.md",
+    "quote": "Target: One creature\nEffect: Make two [[Basic Attack|Basic Attacks]] with the Nadziak, each against any creature."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "By default, you can't change the target of a Linked Action."
+   }
+  ],
+  "problem": "The Target line says one creature, and the Effect lets each of the two attacks go against any creature. A player who wants to hit two enemies is told no by the first line and yes by the second.",
+  "searched": "'Hammer Then Beak', 'any creature' in every chapter; Chapter 2, Targets, Linked Actions and Targets of Effects",
+  "confidence": "high"
+ },
+ {
+  "id": "C2-016",
+  "where": "Relocate (property) and Reposition",
+  "kind": "card-vs-rule",
+  "weight": "decision",
+  "quotes": [
+   {
+    "file": "book/rules-src/15-gear.md",
+    "quote": "You can use the [[Relocate]] Basic Action while wielding a weapon with the **Relocate** property without needing a free hand (using the weapon's melee Range if it is greater than your Reach)."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "every square of their path, and the square where they end, is within your Reach."
+   }
+  ],
+  "problem": "With a Range 2 weapon that has the property, a character with Reach 1 can use Relocate on an enemy 2 squares away. Relocate gives a Reposition, and every square of a Reposition must be within Reach, which the weapon doesn't change. So at that distance they can only draw the enemy in next to them, or the weapon's Range should count for the path too: no rule says so.",
+  "readings": [
+   "The path stays within Reach 1: a target at 2 squares can only be brought adjacent",
+   "The weapon's Range replaces Reach for the whole Relocate"
+  ],
+  "searched": "'Relocate', 'Reposition', 'Range' in every chapter; Chapter 3, Reach and Reposition; Chapter 15, Properties; the Glossary",
+  "confidence": "medium"
+ },
+ {
+  "id": "C2-017",
+  "where": "Chapter 14, the Wolf's stat block",
+  "kind": "missing-rule",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Every stat block has two more lines, for the players' side of the table:"
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Speed 7, Reach 1, Medium, Steadiness 0. 3 AP."
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "The hounds are the [[Building a creature, step by step|Wolf]] built above."
+   }
+  ],
+  "problem": "Every other creature's stat block has a Common knowledge and an Assess line. The Wolf has neither, and the seven steps never tell the GM to write them. A player who Assesses a wolf can't know if it is Survival or a plain Check, and a GM who follows the steps leaves both lines out.",
+  "searched": "'Assess', 'Common knowledge' in Chapter 14 (Assess and Common knowledge, the steps, every stat block) and on the Assess card",
+  "confidence": "high"
+ },
+ {
+  "id": "C2-018",
+  "where": "Sharp Eyes (Elf)",
+  "kind": "wording",
+  "weight": "fix",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/folk.md",
+    "quote": "This lasts as long as [[Point Out]]'s would (see [[Hide]])."
+   },
+   {
+    "file": "book/rules-src/03-movement.md",
+    "quote": "becomes Hidden to the ally until the target leaves their square, uses Hide, or becomes Unsensed to the ally again through a newer effect."
+   }
+  ],
+  "problem": "The card gives its duration by pointing to Point Out and to Hide. Neither card has a duration: how long Point Out lasts is written only in Chapter 3, under Hiding. The player follows both links and finds nothing.",
+  "searched": "'Sharp Eyes', 'Point Out' in every chapter; the Hide and Point Out cards; Chapter 3, Hiding",
+  "confidence": "medium"
+ },
+ {
+  "id": "C2-019",
+  "where": "Quick Study, Never the Same Way Twice, Light Step, Sharp Eyes (folk); Kindling (Ash Acolyte)",
+  "kind": "card-vs-rule",
+  "weight": "tidy",
+  "quotes": [
+   {
+    "file": "book/rules-src/01-roll.md",
+    "quote": "Every Action names its Target: **You** means only you. Two kinds of card have none: a Feature or a Passive (it isn't used on anything), and an Action that only changes the ground"
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/folk.md",
+    "quote": "Effect: Your next Action this turn doesn't trigger enemies' [[Reactions]]."
+   },
+   {
+    "file": "book/rules-src/02-turns.md",
+    "quote": "Every Reaction has a Target line"
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "- **Kindling** (Reaction; Encounter, 0R; [Last Gasp])."
+   }
+  ],
+  "problem": "Chapter 1 says every Action names its Target, except Features, Passives and Actions that only change the ground. These four folk Actions have a cost and no Target line. Kindling fits Chapter 1's exception for the ground, but Chapter 2 says every Reaction has a Target line, with no exception.",
+  "searched": "'Target' in Chapter 1, Reading an Action, and Chapter 2, Targets and A Reaction's Target; the folk and bestiary cards",
+  "confidence": "high"
+ },
+ {
+  "id": "C2-020",
+  "where": "Anoint in Ash, Ashfall (Ash Acolyte), Censer Smoke (Ash Priest)",
+  "kind": "wording",
+  "weight": "tidy",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "[Power, Save, Ranged, Handle, Spell]"
+   },
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "[Power, Area, Incanted, Spell]"
+   },
+   {
+    "file": "book/rules-src/07-traits.md",
+    "quote": "has the [[Handle]] and [[Incanted]] traits** unless [[Subtle]] removes them, whether or not its card writes them."
+   }
+  ],
+  "problem": "Every spell has both Handle and Incanted, written or not. These three write only one of the two, and the first spells of Chapter 10 write neither. Against a silenced or hand-bound acolyte, a GM who reads [Handle] on one spell and [Incanted] on the other will take it that each needs only the one it names.",
+  "searched": "'Handle', 'Incanted', 'Subtle (I)', 'Subtle (H)' in every chapter; the spell cards of Chapter 10",
+  "confidence": "medium"
+ },
+ {
+  "id": "C2-021",
+  "where": "Haul (Basic Action)",
+  "kind": "wording",
+  "weight": "tidy",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "The target's SR is at most 1 higher than yours and is at least 2 squares away."
+   }
+  ],
+  "problem": "The sentence says the target's SR is at least 2 squares away. It means the target.",
+  "searched": "the Haul card; the same Requirement on Shove, Grab, Trip and Relocate",
+  "confidence": "high"
+ },
+ {
+  "id": "C2-022",
+  "where": "Pyre Guard, Sweep the Legs",
+  "kind": "wording",
+  "weight": "tidy",
+  "quotes": [
+   {
+    "file": "book/rules-src/14-bestiary.md",
+    "quote": "Arms vs. Instinct)."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/bestiary.md",
+    "quote": "Attack: Arms vs. Instinct DC"
+   }
+  ],
+  "problem": "The book says the attack is against 'Instinct', Foundry's card and every other card against 'Instinct DC'. Instinct alone is the Attribute (+1), not a number to roll against.",
+  "searched": "'vs. Instinct', 'Instinct DC' in every chapter; Chapter 2, Defenses",
+  "confidence": "high"
+ },
+ {
+  "id": "C2-023",
+  "where": "Tumble (Basic Action), 1 AP",
+  "kind": "wording",
+  "weight": "tidy",
+  "quotes": [
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "Requirement: Your Speed is at least 4."
+   },
+   {
+    "file": "book/audit-2026-12-27/cards-text/basic-actions.md",
+    "quote": "Effect: Advance half your Speed (rounded down, minimum 2)."
+   }
+  ],
+  "problem": "With the Requirement of Speed 4, half the Speed is always at least 2, so 'minimum 2' never does anything. It makes the reader look for the case in which it matters.",
+  "searched": "'Tumble', 'Requirement' in Chapters 2, 3 and 6; Chapter 3, Changes to your Speed",
+  "confidence": "high"
+ }
+]

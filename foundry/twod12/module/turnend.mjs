@@ -46,3 +46,29 @@ export function turnEnder(combat, prior) {
   if (prior) { seen.set(prior, c); setTimeout(() => seen.delete(prior), 0); }
   return c;
 }
+
+/* ---- v0.1.21 (the rulebook audit, R1-006; book, Chapter 2, The End of Your Turn): the steps of a turn's end, in the book's order ----
+ * Each rule keeps its own combatTurnChange hook, and gives its part here with its step: a part runs once every part of the steps before it is over.
+ *   check: the Check of a Dying or Shattered creature (down.mjs)   damage: Lingering and HT, the Turn pattern (conditions.mjs, areafx.mjs)
+ *   effects: the EoT Effects end (effects.mjs)                     ap: the AP come back (combat.mjs)     rounds: the durations in rounds count down
+ * What a creature gains in these steps isn't part of them: an EoT Effect given now lasts until the end of its next turn (turnEnding, below). */
+const STEPS = ["check", "damage", "effects", "ap", "rounds"];
+const steps = new WeakMap();   // the hook's prior state -> { step: [promises] }
+/** Runs one part of a turn's end at its step. Call it before anything is awaited in the hook. Returns the part's promise. No prior: at once. */
+export function atTurnEnd(prior, step, run) {
+  if (!prior) return Promise.resolve().then(run);
+  if (!steps.has(prior)) { steps.set(prior, {}); setTimeout(() => steps.delete(prior), 0); }   // each turn change has its own, whatever object names it
+  const all = steps.get(prior), before = STEPS.slice(0, STEPS.indexOf(step));
+  const part = Promise.resolve()   // once every hook of this turn change has given its parts
+    .then(async () => { for (const s of before) await Promise.allSettled(all[s] ?? []); })
+    .then(run);
+  (all[step] ??= []).push(part.catch(() => {}));
+  return part;
+}
+const ending = new Set();
+/** Is this combatant's turn ending now, its EoT Effects still to go? */
+export const turnEnding = id => !!id && ending.has(id);
+/** The time from the hook to its EoT Effects gone (effects.mjs). */
+export function markEnding(id, on) { if (id) on ? ending.add(id) : ending.delete(id); }
+/** Waits for p, but no longer than ms. */
+export function atMost(p, ms) { let t; return Promise.race([Promise.resolve(p).catch(() => {}), new Promise(r => { t = setTimeout(r, ms); })]).finally(() => clearTimeout(t)); }

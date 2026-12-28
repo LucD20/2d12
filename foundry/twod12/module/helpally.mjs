@@ -54,7 +54,7 @@ export async function handleEase(cfg, ctx = {}) {
   const all = [...await actorsOf(ctx.targets ?? ctx.message?.getFlag?.(F, "action")?.targets), ...await actorsOf([...(game.user?.targets ?? [])])], who = all.find(a => easable(a, cfg.eases).length);
   if (!user) return ui.notifications.warn("Select the creature that makes this roll first.");
   if (!who) return ui.notifications.warn(all.length ? `${all[0].name} has no ${word} this can change.` : `Target the ${word} ally first.`);
-  const tier = await doCheck("Check", { ...cfg, eases: "", dc: easeDc(easable(who, cfg.eases)) }, { ...ctx, roller: user, about: `${who.name}: ${word} ${easable(who, cfg.eases).reduce((n, e) => Math.max(n, Number(flag(e, "value")) || 0), 0) || ""}`.trim() });
+  const tier = await doCheck("Check", { ...cfg, eases: "", dc: easeDc(easable(who, cfg.eases)) }, { ...ctx, roller: user, against: who === user ? null : who, about: `${who.name}: ${word} ${easable(who, cfg.eases).reduce((n, e) => Math.max(n, Number(flag(e, "value")) || 0), 0) || ""}`.trim() });
   if (tier >= 2) await easeAll(who, cfg.eases, tier);
   return tier;
 }

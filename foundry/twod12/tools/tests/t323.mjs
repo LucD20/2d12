@@ -26,7 +26,7 @@ const me = { disposition: 1 };
 for (const [label, t] of [["a dead PC ally", tk(1, ["dead"], true)], ["an Unconscious PC enemy", tk(-1, ["unconscious"], true)], ["an NPC at 0, no status", tk(-1, [], true, "npc")], ["an NPC at 0, Unconscious", tk(-1, ["unconscious"], true, "npc")], ["an NPC at 0, Dead", tk(-1, ["dead"], true, "npc")], ["a Dying PC enemy, fighting", tk(-1, ["dying"], true)]])
   console.log(`${label}:`, MV.wayKind(t, me), "| dead", MV.deadTok(t), "| Unconscious", MV.downTok(t));
 const mv = (src("module/move.mjs") + src("module/chargepick.mjs"));
-console.log("its space: no creature's on a path (ends there, passes):", mv.includes('!t.document?.hidden && wayKind(t, doc) !== "none");'), "| not in a Charge's way:", mv.includes('.find(t => t && wayKind(t, doc) !== "none");'), "| not a blocker on a diagonal:", mv.includes("return t && !downTok(t) && !deadTok(t) ? t : null;"));
+console.log("its space: no creature's on a path (ends there, passes):", mv.includes('!t.document?.hidden && wayKind(t, doc) !== "none");'), "| not in a Charge's way:", mv.includes('.find(t => t && wayKind(t, doc) !== "none");'), "| not a blocker on a diagonal:", mv.includes('return t && wayKind(t, doc) === "block" ? t : null;'));
 
 console.log("--- 2. Charge stops at the weapon's normal Range (B2-014)");
 const WR = await import(ROOTURL + "module/weaponrange.mjs");
