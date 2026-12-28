@@ -207,8 +207,8 @@
    "cost": "2 or 3 AP",
    "traits": [
     "power",
-    "area",
     "save",
+    "area",
     "focus",
     "spell"
    ],
@@ -227,11 +227,11 @@
      "body": [
       {
        "label": "Tier 1",
-       "text": "[V] 2 + 1d6! Bl; Prone."
+       "text": "[V] 1d8! Bl; Prone."
       },
       {
        "label": "Tier 2",
-       "text": "[V] 2 + 1d4! Bl."
+       "text": "[V] 1d6! Bl."
       },
       {
        "label": "Tier 3",
@@ -249,11 +249,11 @@
      "body": [
       {
        "label": "Tier 1",
-       "text": "[V] 2 + 1d6! Bl; Prone."
+       "text": "[V] 1d8! Bl; Prone."
       },
       {
        "label": "Tier 2",
-       "text": "[V] 2 + 1d4! Bl."
+       "text": "[V] 1d6! Bl."
       },
       {
        "label": "Tier 3",
@@ -261,7 +261,7 @@
       },
       {
        "label": "Effect",
-       "text": "The Line becomes Difficult Terrain (2 rounds), plus raise a **Stone Slab** in one empty square of the Line (it ends with the Line; blocks movement and Line of Effect, gives Cover like a wall; its Defenses are your Power DC; breaks if one Action deals 5+ damage)."
+       "text": "For 2 rounds, the Line becomes Difficult Terrain, and you raise a **Stone Slab** in one empty square of the Line (it ends with the Line). It occupies the whole square, blocks movement and Line of Effect, gives Cover like a wall, has Defenses equal to your Power DC, and breaks if one Action deals 5 or more damage."
       }
      ]
     }
@@ -274,7 +274,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "Raise a second **Stone Slab** in another empty square of the Line."
+      "text": "Raise a **Stone Slab** in an empty square of the Line (a second one on the 3 AP Version)."
      }
     ]
    }
@@ -314,17 +314,18 @@
     },
     {
      "label": "Effect",
-     "text": "The square the target occupies becomes Difficult Terrain (2 rounds)."
+     "text": "One square the target occupies, chosen by you, on solid ground becomes Difficult Terrain (2 rounds)."
     }
    ],
    "overcast": {
     "school": [
-     "carry"
+     "carry",
+     "echo"
     ],
     "stretches": [
      {
       "surge": 1,
-      "text": "Also affects one enemy adjacent to the target."
+      "text": "Target a second enemy adjacent to the first and within Distance."
      }
     ]
    }

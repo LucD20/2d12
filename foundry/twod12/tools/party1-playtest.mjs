@@ -531,7 +531,7 @@ export const PARTY1_CARDS = [
     flavor: "The ground splits along a jagged seam and heaves upward.",
     frequency: "Round",
     cost: "2 or 3 AP",
-    traits: ["power", "area", "save", "focus", "spell"],
+    traits: ["power", "save", "area", "focus", "spell"],
     distance: "4 sq.",
     target: "All creatures in the Area",
     body: [{ label: "Save", text: "Body" }],
@@ -540,8 +540,8 @@ export const PARTY1_CARDS = [
         heading: "2 AP",
         area: "Line 4",
         body: [
-          { label: "Tier 1", text: "[V] 2 + 1d6! Bl; Prone." },
-          { label: "Tier 2", text: "[V] 2 + 1d4! Bl." },
+          { label: "Tier 1", text: "[V] 1d8! Bl; Prone." },
+          { label: "Tier 2", text: "[V] 1d6! Bl." },
           { label: "Tier 3", text: "[V] 1d4! Bl." },
           { label: "Effect", text: "The Line becomes Difficult Terrain (2 rounds)." }
         ],
@@ -551,16 +551,16 @@ export const PARTY1_CARDS = [
         heading: "3 AP",
         area: "Line 6",
         body: [
-          { label: "Tier 1", text: "[V] 2 + 1d6! Bl; Prone." },
-          { label: "Tier 2", text: "[V] 2 + 1d4! Bl." },
+          { label: "Tier 1", text: "[V] 1d8! Bl; Prone." },
+          { label: "Tier 2", text: "[V] 1d6! Bl." },
           { label: "Tier 3", text: "[V] 1d4! Bl." },
-          { label: "Effect", text: "The Line becomes Difficult Terrain (2 rounds), plus raise a **Stone Slab** in one empty square of the Line (it ends with the Line; blocks movement and Line of Effect, gives Cover like a wall; its Defenses are your Power DC; breaks if one Action deals 5+ damage)." }
+          { label: "Effect", text: "For 2 rounds, the Line becomes Difficult Terrain, and you raise a **Stone Slab** in one empty square of the Line (it ends with the Line). It occupies the whole square, blocks movement and Line of Effect, gives Cover like a wall, has Defenses equal to your Power DC, and breaks if one Action deals 5 or more damage." }
         ],
         // v0.0.878 (E5): the Stone Slab button (in:area: a square of this Line; it goes with the Line; its Defense is the Power DC)
         foundry: { fx: { all: ["{{fx:Fault Line}}"] }, sub: [["Stone Slab", "@Place[{{npc:Stone Slab}}|in:area|defense:action]{Stone Slab}"]] }
       }
     ],
-    overcast: { school: ["echo", "safe"], stretches: [{ surge: 1, text: "Raise a second @Place[{{npc:Stone Slab}}|in:area|defense:action]{Stone Slab} in another empty square of the Line." }] },
+    overcast: { school: ["echo", "safe"], stretches: [{ surge: 1, text: "Raise a @Place[{{npc:Stone Slab}}|in:area|defense:action]{Stone Slab} in an empty square of the Line (a second one on the 3 AP Version)." }] },
     foundry: { img: "icons/svg/ruins.svg", folder: "Spells", areaCfg: { targets: "all", keep: true, rounds: 2 }, automation: "gold", automationNote: "Body Save, damage, Prone and the 2-round Difficult Terrain Line run automatically; the Line starts on a square within 4; the Stone Slab buttons place each slab in the Line (the Overcast's Surge is paid by hand)." }
   },
   {
@@ -580,10 +580,10 @@ export const PARTY1_CARDS = [
       { label: "Tier 1", text: "Hindered and Steadiness −2 (2 rounds)." },
       { label: "Tier 2", text: "Hindered and Steadiness −1 (1 round)." },
       { label: "Tier 3", text: "No effect." },
-      { label: "Effect", text: "The square the target occupies becomes Difficult Terrain (2 rounds)." }
+      { label: "Effect", text: "One square the target occupies, chosen by you, on solid ground becomes Difficult Terrain (2 rounds)." }
     ],
-    overcast: { school: ["carry"], stretches: [{ surge: 1, text: "Also affects one enemy adjacent to the target." }] },
-    foundry: { img: "icons/svg/net.svg", folder: "Spells", version: { sub: [["Hindered and Steadiness −2 (2 rounds)", "@Condition[hindered|rounds:2]{Hindered} and @Effect[{{fx:Stonebind Grit}}|who:targets|value:2|rounds:2]{Steadiness −2} (2 rounds)"], ["Hindered and Steadiness −1 (1 round)", "@Condition[hindered|rounds:1]{Hindered} and @Effect[{{fx:Stonebind Grit}}|who:targets|value:1|rounds:1]{Steadiness −1} (1 round)"], ["The square the target occupies becomes Difficult Terrain (2 rounds).", "The square the target occupies becomes @Template[emanation|distance:0|at:target|one:yes|difficult:yes|rounds:2|quick:yes]{Difficult Terrain} (2 rounds)."]] }, automation: "gold", automationNote: "the Body Save, then Hindered and Steadiness −2 (2 rounds) on a Tier 1, Hindered and Steadiness −1 (1 round) on a Tier 2; v0.0.864: the button on its Effect makes the target's square Difficult Terrain (2 rounds). Its Overcast (not usable at rank 1)." }
+    overcast: { school: ["carry", "echo"], stretches: [{ surge: 1, text: "Target a second enemy adjacent to the first and within Distance." }] },
+    foundry: { img: "icons/svg/net.svg", folder: "Spells", version: { sub: [["Hindered and Steadiness −2 (2 rounds)", "@Condition[hindered|rounds:2]{Hindered} and @Effect[{{fx:Stonebind Grit}}|who:targets|value:2|rounds:2]{Steadiness −2} (2 rounds)"], ["Hindered and Steadiness −1 (1 round)", "@Condition[hindered|rounds:1]{Hindered} and @Effect[{{fx:Stonebind Grit}}|who:targets|value:1|rounds:1]{Steadiness −1} (1 round)"], ["One square the target occupies, chosen by you, on solid ground becomes Difficult Terrain (2 rounds).", "One square the target occupies, chosen by you, on solid ground becomes @Template[emanation|distance:0|at:target|one:yes|difficult:yes|rounds:2|quick:yes]{Difficult Terrain} (2 rounds)."]] }, automation: "gold", automationNote: "the Body Save, then Hindered and Steadiness −2 (2 rounds) on a Tier 1, Hindered and Steadiness −1 (1 round) on a Tier 2; v0.0.864: the button on its Effect makes the target's square Difficult Terrain (2 rounds). Its Overcast (not usable at rank 1)." }
   },
   {
     name: "Heat Shimmer",

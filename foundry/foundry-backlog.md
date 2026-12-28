@@ -188,7 +188,7 @@ He approved all 19 fixes. How to build each, its files, risks and tests: `book/a
 - [x] **(v0.0.980, 981)** **Senses on a [Save] Action with no area, and Cover when it is [Ranged]** (`book/rules-backlog.md`, SENSES AND [SAVE] ACTIONS WITH A TARGET).
 - [x] **(v0.0.982)** **Frays of Sleep: 3 less damage**, and a card's "(1 round)" and "(2 rounds)" Effects are one effect (they added up).
 - [x] **(v0.0.978)** **Rules text (book first):** Riled loses "Its twin, for Body and Instinct, is Winded."; Dwarves don't take Bulky from Heavy armor (only Bulky).
-- [ ] **Pyre Burst used twice:** Lucas retests; nothing changed. **Fault Line's strength:** still discussed.
+- [ ] **Pyre Burst used twice:** Lucas retests; nothing changed. **Fault Line's strength:** damage trimmed to `[V] 1d8! / 1d6! / 1d4! Bl` on `pack-zenith` (book + `party1-playtest.mjs`).
 
 ## PLACES IN THE TURN ORDER (Lucas, 2026-12-24; in the book, Chapter 2; the places built in v0.1.21)
 
