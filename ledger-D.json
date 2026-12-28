@@ -1,0 +1,1923 @@
+{
+ "n945-overcast-tier": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "The stretch shows a Lingering button",
+      "by": "code",
+      "check": "the stretch has a Lingering button",
+      "mutation": {
+       "file": "module/rolldlg.mjs",
+       "find": "${l.html || esc(l.text)}",
+       "replace": "${esc(l.text)}"
+      }
+     },
+     {
+      "text": "never \"@Condition[...\", before the stretch is chosen or after",
+      "by": "code",
+      "check": "the open roll window never shows \"@Condition[\", before the stretch is chosen or after",
+      "mutation": {
+       "file": "module/rolldlg.mjs",
+       "find": "${l.html || esc(l.text)}",
+       "replace": "${esc(l.text)}"
+      }
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "The click on the button doesn't choose the stretch",
+      "by": "code",
+      "check": "a click on the Lingering button doesn't choose the stretch",
+      "mutation": {
+       "file": "module/rolldlg.mjs",
+       "find": " || target.closest(\".twod12-inline\")) return null;",
+       "replace": ") return null;"
+      }
+     },
+     {
+      "text": "Hovering the button doesn't choose the stretch either, and nothing covers the button",
+      "by": "script",
+      "how": "Open Blood Bloom's roll window, open Overcast, dispatch pointerover and a real click (document.elementFromPoint at the button's center must be the button itself), read aria-pressed on the stretch's row: still false."
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "Tier 1 also shows Lingering once the stretch is chosen, as a button",
+      "by": "code",
+      "check": "chosen, Tier 1's line also has a Lingering button, after its damage",
+      "mutation": {
+       "file": "module/rollinput.mjs",
+       "find": "givesHtml: p.gives ? await draw(p.gives) : \"\"",
+       "replace": "givesHtml: p.gives ?? \"\""
+      }
+     },
+     {
+      "text": "Tiers 2 and 3 don't",
+      "by": "code",
+      "check": "chosen, the lines of Tiers 2 and 3 have no Lingering",
+      "mutation": {
+       "file": "module/rolldlg.mjs",
+       "find": ".filter(p => p.givesHtml && p.tiers?.includes(n))",
+       "replace": ".filter(p => p.givesHtml)"
+      }
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "2 Surge are spent",
+      "by": "code",
+      "check": "the cast spends 2 Surge (4 becomes 2)",
+      "mutation": {
+       "file": "module/actions.mjs",
+       "find": "const leftSurge = paysSurge ? surgeSpend(actor.system?.surge, surgeCost) : 0;",
+       "replace": "const leftSurge = paysSurge ? surgeSpend(actor.system?.surge, 1) : 0;"
+      }
+     }
+    ]
+   },
+   {
+    "n": 5,
+    "claims": [
+     {
+      "text": "An orc with a Tier 1 takes the damage and gets Lingering without another click",
+      "by": "code",
+      "check": "the orc on Tier 1 takes the damage, and has Lingering with no other click",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "const saveTierChips = text => [...tierConditionChips(text), ...tierEffectChips(text)]",
+       "replace": "const saveTierChips = text => [...tierEffectChips(text)]"
+      }
+     },
+     {
+      "text": "An orc with a Tier 2 or 3 doesn't get it",
+      "by": "code",
+      "check": "the orcs on Tiers 2 and 3 take theirs and don't get Lingering",
+      "mutation": {
+       "file": "module/magic.mjs",
+       "find": "for (const n of s.tiers ?? [])",
+       "replace": "for (const n of [1, 2, 3])"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "n1021-how-demoralize": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "A window asks \"How do you do it?\", before the roll window",
+      "by": "code",
+      "check": "one window asks \"How do you do it?\" before the roll window",
+      "mutation": {
+       "file": "module/traitreach.mjs",
+       "find": "if (on.length === 1) return on[0].k;",
+       "replace": "if (on.length >= 1) return on[0].k;"
+      }
+     },
+     {
+      "text": "The window is small",
+      "by": "script",
+      "how": "Use Demoralize on an orc by the module's useAction, wait for the ApplicationV2 titled Demoralize, read its element's getBoundingClientRect: inside the screen, and smaller than the roll window that comes after it."
+     },
+     {
+      "text": "Its answers: Look or gesture, Voice or noise",
+      "by": "code",
+      "check": "its two answers are Look or gesture, and Voice or noise",
+      "mutation": {
+       "file": "module/traitreach.mjs",
+       "find": "[\"visual\", \"Look or gesture\", \"Visual\"], [\"auditory\", \"Voice or noise\", \"Auditory\"]",
+       "replace": "[\"visual\", \"Voice or noise\", \"Visual\"], [\"auditory\", \"Look or gesture\", \"Auditory\"]"
+      }
+     },
+     {
+      "text": "The roll window then shows the trait picked: Visual",
+      "by": "code",
+      "check": "Look or gesture: the roll window then shows Visual",
+      "mutation": {
+       "file": "module/actions.mjs",
+       "find": "new Set([...it.traits, ...(opts.gainsTrait ? [opts.gainsTrait] : []),",
+       "replace": "new Set([...it.traits,"
+      }
+     },
+     {
+      "text": "The roll window then shows the trait picked: Auditory",
+      "by": "code",
+      "check": "Voice or noise: the roll window then shows Auditory",
+      "mutation": {
+       "file": "module/actions.mjs",
+       "find": "new Set([...it.traits, ...(opts.gainsTrait ? [opts.gainsTrait] : []),",
+       "replace": "new Set([...it.traits,"
+      }
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "A Deafened orc: no question",
+      "by": "code",
+      "check": "a Deafened orc: no question",
+      "mutation": {
+       "file": "module/traitreach.mjs",
+       "find": "  if (on.length === 1) return on[0].k;\n",
+       "replace": ""
+      }
+     },
+     {
+      "text": "The roll window says Visual",
+      "by": "code",
+      "check": "a Deafened orc: the roll window says Visual",
+      "mutation": {
+       "file": "module/actions.mjs",
+       "find": "new Set([...it.traits, ...(opts.gainsTrait ? [opts.gainsTrait] : []),",
+       "replace": "new Set([...it.traits,"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "n971-follow-through": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "On a Tier 2 Thaugrim gets Follow-Through with no button pressed",
+      "by": "code",
+      "check": "Trip, a Tier 2: Thaugrim gets Follow-Through with no button pressed",
+      "mutation": {
+       "file": "packs/_source/pcs/thaugrim-level-1.pc.json",
+       "find": "\"action:tier\",\n                  2",
+       "replace": "\"action:tier\",\n                  3"
+      }
+     },
+     {
+      "text": "On a Tier 3 too",
+      "by": "code",
+      "check": "Trip, a Tier 3: Thaugrim gets Follow-Through with no button pressed",
+      "mutation": {
+       "file": "module/actions.mjs",
+       "find": "tier: r.chk?.tier, crit: !!r.chk?.crit })) : targets.slice(0, 1).map(t => ({ uuid: t.uuid, name: t.name, tier,",
+       "replace": "tier: r.chk?.tier, crit: !!r.chk?.crit })) : targets.slice(0, 1).map(t => ({ uuid: t.uuid, name: t.name, tier: tier % 3,"
+      }
+     },
+     {
+      "text": "On a Tier 2 the card says \"Follow-Through\" beside the orc's name",
+      "by": "code",
+      "check": "Trip, a Tier 2: the card says Follow-Through beside the orc's name",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "${ap[n[0]] ? apHtml(ap[n[0]]) : \"\"}`",
+       "replace": "`"
+      }
+     },
+     {
+      "text": "On a Tier 3 too",
+      "by": "code",
+      "check": "Trip, a Tier 3: the card says Follow-Through beside the orc's name",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "${ap[n[0]] ? apHtml(ap[n[0]]) : \"\"}`",
+       "replace": "`"
+      }
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "After a Tier 2, the Basic Attack's window counts 1 Boon from Follow-Through",
+      "by": "code",
+      "check": "after a Tier 2, the Basic Attack's window counts 1 Boon from Follow-Through",
+      "mutation": {
+       "file": "packs/_source/effects/follow-through-boon.effect.json",
+       "find": "\"boons\": 1",
+       "replace": "\"boons\": 2"
+      }
+     },
+     {
+      "text": "After a Tier 3 too",
+      "by": "code",
+      "check": "after a Tier 3, the Basic Attack's window counts 1 Boon from Follow-Through",
+      "mutation": {
+       "file": "packs/_source/effects/follow-through-boon.effect.json",
+       "find": "\"boons\": 1",
+       "replace": "\"boons\": 2"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "n974-woven-seal": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "On a Tier 1 Tirza's token has one teal diamond seal",
+      "by": "code",
+      "check": "a Tier 1: one seal on Tirza's token, a teal diamond",
+      "mutation": {
+       "file": "module/mark.mjs",
+       "find": "kind: \"woven\", color: 0x3fb8a8",
+       "replace": "kind: \"hex\", color: 0x3fb8a8"
+      }
+     },
+     {
+      "text": "On a Tier 2 too",
+      "by": "code",
+      "check": "a Tier 2: one seal on Tirza's token, a teal diamond",
+      "mutation": {
+       "file": "module/mark.mjs",
+       "find": "[0, -r * 1.5, r * 1.5, 0, 0, r * 1.5, -r * 1.5, 0]",
+       "replace": "[0, -r * 1.5, r * 1.5, 0, 0, r * 1.5]"
+      }
+     },
+     {
+      "text": "The seal has a picture, the one of the Effect it holds (Tier 1)",
+      "by": "code",
+      "check": "a Tier 1: the seal has a picture, the one of the Effect it holds",
+      "mutation": {
+       "file": "module/mark.mjs",
+       "find": "held.set(by, e.img ?? \"\")",
+       "replace": "held.set(by, \"\")"
+      }
+     },
+     {
+      "text": "The seal has a picture, the one of the Effect it holds (Tier 2)",
+      "by": "code",
+      "check": "a Tier 2: the seal has a picture, the one of the Effect it holds",
+      "mutation": {
+       "file": "module/mark.mjs",
+       "find": "held.set(by, e.img ?? \"\")",
+       "replace": "held.set(by, \"\")"
+      }
+     },
+     {
+      "text": "That picture is the spell's",
+      "by": "stale",
+      "now": "For Lucas to decide (bugs-D.md). Wrong from the start: since v0.0.974, the seal's own version, it wears its Effect's picture, a generic wing; the spell's card has its own",
+      "evidence": "module/mark.mjs:79 (held.set(by, e.img)), commit e26ffe63"
+     },
+     {
+      "text": "The seal is really drawn on the map: teal, a diamond, its picture loaded",
+      "by": "script",
+      "how": "Cast Borrowed Pace by useAction on an Ash Acolyte, set its Save's roll, then read Tirza's token's children for the woven seal: visible, worldAlpha 1, its Sprite's texture valid (report its source), its bounds over the token's right edge, four corners. Its color: the line color of its Graphics is 0x3fb8a8 (or a pixel on the diamond's edge within a tolerance: the edge is smoothed)."
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "Her Situational tab has a Borrowed Pace row that says \"Held on Ash Acolyte\"",
+      "by": "code",
+      "check": "her Situational tab: Borrowed Pace, \"Held on Ash Acolyte\"",
+      "mutation": {
+       "file": "module/sustain.mjs",
+       "find": "who.uuid !== originUuid) {",
+       "replace": "who.uuid === originUuid) {"
+      }
+     },
+     {
+      "text": "The row has the rounds left; End it is there on her turn",
+      "by": "code",
+      "check": "the row has the rounds left (2), and End it on her turn",
+      "mutation": {
+       "file": "module/sustain.mjs",
+       "find": "g.left = Math.max(g.left ?? 0, roundsLeft(d))",
+       "replace": "g.left = Math.max(g.left ?? 0, roundsLeft(d) - 1)"
+      }
+     },
+     {
+      "text": "End it isn't there on another creature's turn; the row is",
+      "by": "code",
+      "check": "on the Acolyte's turn the row is still there, without End it",
+      "mutation": {
+       "file": "module/sustain.mjs",
+       "find": "!combat?.started || (!!combatant && combat.combatant?.id === combatant.id)",
+       "replace": "!combat?.started || !!combatant"
+      }
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "On her next turn End it is there",
+      "by": "code",
+      "check": "on her next turn End it is back",
+      "mutation": {
+       "file": "module/sustain.mjs",
+       "find": "!combat?.started || (!!combatant && combat.combatant?.id === combatant.id)",
+       "replace": "!combat?.started"
+      }
+     },
+     {
+      "text": "Pressed, the seal is gone",
+      "by": "code",
+      "check": "End it: the seal is gone",
+      "mutation": {
+       "file": "module/sustain.mjs",
+       "find": "if (end) await d.delete();",
+       "replace": "if (end) { if (!n) await d.delete(); }"
+      }
+     },
+     {
+      "text": "The row is gone",
+      "by": "code",
+      "check": "End it: the row is gone",
+      "mutation": {
+       "file": "module/sustain.mjs",
+       "find": "if (end) await d.delete();",
+       "replace": "if (end) { n++; continue; }"
+      }
+     },
+     {
+      "text": "The Acolyte's Effect is gone, and hers",
+      "by": "code",
+      "check": "End it: the Acolyte's Effect is gone, and hers",
+      "mutation": {
+       "file": "module/sustain.mjs",
+       "find": "if (end) await d.delete();",
+       "replace": "if (end) { if (!n) await d.delete(); }"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "n976-quick-study": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "The Assess window opens at once (Quick Study, then a Tier 2)",
+      "by": "code",
+      "check": "Tier 2: the Assess window opens at once, with no other window before it",
+      "mutation": {
+       "file": "packs/_source/pcs/tirza-level-1.pc.json",
+       "find": "@Use[Assess|onuse]",
+       "replace": "@Use[Assess]"
+      }
+     },
+     {
+      "text": "The same before a Tier 3",
+      "by": "code",
+      "check": "Tier 3: the Assess window opens at once, with no other window before it",
+      "mutation": {
+       "file": "packs/_source/pcs/tirza-level-1.pc.json",
+       "find": "@Use[Assess|onuse]",
+       "replace": "@Use[Assess]"
+      }
+     },
+     {
+      "text": "It costs no AP (Tier 2)",
+      "by": "code",
+      "check": "Tier 2: no AP is spent, by Quick Study or by the Assess",
+      "mutation": {
+       "file": "packs/_source/pcs/tirza-level-1.pc.json",
+       "find": "\"ap\": 0,\n            \"noTiers\": true,\n            \"t1\": [],\n            \"t2\": [],\n            \"t3\": [],\n            \"x1\": \"\",\n            \"x2\": \"\",\n            \"x3\": \"\",\n            \"effects\": \"You @Use[Assess",
+       "replace": "\"ap\": 1,\n            \"noTiers\": true,\n            \"t1\": [],\n            \"t2\": [],\n            \"t3\": [],\n            \"x1\": \"\",\n            \"x2\": \"\",\n            \"x3\": \"\",\n            \"effects\": \"You @Use[Assess"
+      }
+     },
+     {
+      "text": "It costs no AP (Tier 3)",
+      "by": "code",
+      "check": "Tier 3: no AP is spent, by Quick Study or by the Assess",
+      "mutation": {
+       "file": "packs/_source/pcs/tirza-level-1.pc.json",
+       "find": "\"ap\": 0,\n            \"noTiers\": true,\n            \"t1\": [],\n            \"t2\": [],\n            \"t3\": [],\n            \"x1\": \"\",\n            \"x2\": \"\",\n            \"x3\": \"\",\n            \"effects\": \"You @Use[Assess",
+       "replace": "\"ap\": 1,\n            \"noTiers\": true,\n            \"t1\": [],\n            \"t2\": [],\n            \"t3\": [],\n            \"x1\": \"\",\n            \"x2\": \"\",\n            \"x3\": \"\",\n            \"effects\": \"You @Use[Assess"
+      }
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "After a Tier 2, Basic Attack's window rolls against the lowest Defense",
+      "by": "code",
+      "check": "Tier 2: the Basic Attack's window rolls against the Acolyte's lowest Defense (11)",
+      "mutation": {
+       "file": "module/defense.mjs",
+       "find": "(b.dc < a.dc ? b : a)",
+       "replace": "(b.dc > a.dc ? b : a)"
+      }
+     },
+     {
+      "text": "After a Tier 3 too",
+      "by": "code",
+      "check": "Tier 3: the Basic Attack's window rolls against the Acolyte's lowest Defense (11)",
+      "mutation": {
+       "file": "module/hooks.mjs",
+       "find": "r.defense === \"lowest\");\n",
+       "replace": "r.defense === \"low\");\n"
+      }
+     },
+     {
+      "text": "It names it (Tier 2)",
+      "by": "code",
+      "check": "Tier 2: and names it",
+      "mutation": {
+       "file": "module/defense.mjs",
+       "find": "(b.dc < a.dc ? b : a)",
+       "replace": "(b.dc > a.dc ? b : a)"
+      }
+     },
+     {
+      "text": "It names it (Tier 3)",
+      "by": "code",
+      "check": "Tier 3: and names it",
+      "mutation": {
+       "file": "module/hooks.mjs",
+       "find": "r.defense === \"lowest\");\n",
+       "replace": "r.defense === \"low\");\n"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "n977-assess": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "With a stand-in for Dice So Nice held by the test: closed while its dice roll, open when they stop",
+      "by": "code",
+      "check": "while the dice still roll, no group window is open; it opens when they stop",
+      "mutation": {
+       "file": "module/rollanim.mjs",
+       "find": "setTimeout(res, ms))]);\n  }",
+       "replace": "setTimeout(res, 0))]);\n  }"
+      }
+     },
+     {
+      "text": "Assess's own part (v0.0.977) waits for the dice by itself",
+      "by": "code",
+      "check": "Assess's own part waits for them too, by itself",
+      "mutation": {
+       "file": "module/assess.mjs",
+       "find": "  await (await import(\"./rollanim.mjs\")).whenRevealed(msg?.id);   // the window would give the Tier away before the dice stop\n",
+       "replace": ""
+      }
+     },
+     {
+      "text": "With the system's own roll animation the window opens once it is over (here the real animation runs with nothing drawn), and shows its Tier, a 3",
+      "by": "code",
+      "check": "with the system's own roll animation: the window opens once it is over, and says Tier 3",
+      "mutation": {
+       "file": "module/rollanim.mjs",
+       "find": "if (!runningMessages.has(messageId)) {",
+       "replace": "if (true) {"
+      }
+     },
+     {
+      "text": "With real 3D dice the window opens only after they stop",
+      "by": "script",
+      "how": "With Dice So Nice on, use Assess, note performance.now() at the hook diceSoNiceRollComplete for the card's message and when the Assess window's element is first in the DOM (a MutationObserver): the window is later. Again with Dice So Nice off and the setting rollAnim on: the window is later than the moment .ra-anchor leaves the page."
+     },
+     {
+      "text": "It shows the Acolyte's picture and the Tier",
+      "by": "code",
+      "check": "the window shows the Acolyte's picture and the Tier",
+      "mutation": {
+       "file": "module/assess.mjs",
+       "find": "img: targetActor.img, tier: Math.min(3, tier)",
+       "replace": "img: actor.img, tier: Math.min(3, tier)"
+      }
+     },
+     {
+      "text": "It shows six groups",
+      "by": "code",
+      "check": "and six groups",
+      "mutation": {
+       "file": "module/assess.mjs",
+       "find": "return GROUPS.map(g => ({ k: g.k,",
+       "replace": "return GROUPS.slice(1).map(g => ({ k: g.k,"
+      }
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "The roll's own card shows the question",
+      "by": "code",
+      "check": "one card, the roll's own, shows the question",
+      "mutation": {
+       "file": "module/assess.mjs",
+       "find": "items.push({ k, l, q: got.q }); continue;",
+       "replace": "items.push({ k, l }); continue;"
+      }
+     },
+     {
+      "text": "With a field for the GM's answer",
+      "by": "code",
+      "check": "with a field for the GM's answer",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "(i.k === \"other\" && !i.a && !i.aloud && view.gm ?",
+       "replace": "(i.k === \"other\" && !i.a && !i.aloud && !view.gm ?"
+      }
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "Enter: the answer takes the field's place in the card",
+      "by": "code",
+      "check": "Enter: the answer takes the field's place in the card",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "i.k === \"other\" && !i.a && !i.aloud && view.gm",
+       "replace": "i.k === \"other\" && !i.aloud && view.gm"
+      }
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "The third window shows Guard as Known",
+      "by": "code",
+      "check": "the third window shows Guard as Known",
+      "mutation": {
+       "file": "module/assess.mjs",
+       "find": "known.groups = [...new Set([...known.groups, k])];",
+       "replace": "known.groups = [...known.groups];"
+      }
+     },
+     {
+      "text": "With its numbers",
+      "by": "code",
+      "check": "with its numbers",
+      "mutation": {
+       "file": "module/assess.mjs",
+       "find": "known.said = { ...known.said, [k]: plain(text) };",
+       "replace": "known.said = { ...known.said, [k]: l };"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "n1026-stoke-pick": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "The question asks which creature takes the dice, and a click on the map answers it",
+      "by": "code",
+      "check": "the question: which creature takes the dice, the three orcs to choose from, a click on the map answers it too",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "label: t.name ?? tk?.name ?? \"?\", token: tk ?? undefined, img: tokenPic(tk) }; }) });\n      got = list",
+       "replace": "label: t.name ?? tk?.name ?? \"?\", img: tokenPic(tk) }; }) });\n      got = list"
+      }
+     },
+     {
+      "text": "Before any Save",
+      "by": "code",
+      "check": "it is asked before any Save is rolled",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "  const rel = await chooseRelease(cfg, rows);\n  if (rel) st.release = rel;",
+       "replace": "  chooseRelease(cfg, rows).then(rel => { if (rel) st.release = rel; });"
+      }
+     },
+     {
+      "text": "The chosen creature's damage has them",
+      "by": "code",
+      "check": "the chosen orc's damage has them",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "got = list[Number(pick ?? 0)] ?? got;",
+       "replace": "got = list[0];"
+      }
+     },
+     {
+      "text": "The others' hasn't",
+      "by": "code",
+      "check": "the others' hasn't",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "groups.push({ ...g0, comps: [...g0.comps, ...comps] }); gOf[k] = groups.length - 1;",
+       "replace": "g0.comps = [...g0.comps, ...comps];"
+      }
+     },
+     {
+      "text": "On the real map the creatures to choose are outlined, and a real click on one chooses it",
+      "by": "script",
+      "how": "Use Stoke, then Blood Bloom on three orcs placed beside Kaela; while the pick bar is in the DOM, read the outlines drawn for the three tokens (visible, over them), dispatch pointerdown/up on the board at an orc's center, then roll the Saves and read which row's damage has the 2d8!."
+     }
+    ]
+   }
+  ]
+ },
+ "n1004-deafened-look": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "Deafened, given in the condition window, puts its own picture on her token",
+      "by": "code",
+      "check": "Deafened, given in the condition window, puts its own picture on her token (the Effect's picture, a file that is there)",
+      "mutation": {
+       "file": "packs/_source/conditions/deafened.effect.json",
+       "find": "\"img\": \"systems/twod12/icons/conditions/token/deafened.svg\"",
+       "replace": "\"img\": \"systems/twod12/icons/conditions/token/deaf.svg\""
+      }
+     },
+     {
+      "text": "And on her sheet",
+      "by": "code",
+      "check": "and on her sheet",
+      "mutation": {
+       "file": "module/util.mjs",
+       "find": "\"$1painted/$2\"",
+       "replace": "\"$1drawn/$2\""
+      }
+     },
+     {
+      "text": "The picture isn't Blinded's",
+      "by": "code",
+      "check": "neither picture is Blinded's",
+      "mutation": {
+       "file": "packs/_source/conditions/deafened.effect.json",
+       "find": "\"img\": \"systems/twod12/icons/conditions/token/deafened.svg\"",
+       "replace": "\"img\": \"systems/twod12/icons/conditions/token/blinded.svg\""
+      }
+     },
+     {
+      "text": "Both pictures are really drawn",
+      "by": "script",
+      "how": "Give Kaela Deafened by the condition window, wait for the token's effects to draw: the sprite with that texture is visible with a non-empty bounds; on her sheet the img has naturalWidth > 0. Save a picture of each next to Blinded's for the look."
+     },
+     {
+      "text": "The ear is easy to tell from Blinded's eye",
+      "by": "look",
+      "question": "Side by side at the token's size, do you tell the crossed-out ear from Blinded's eye at a glance?",
+      "why": "Telling two small drawings apart is a judgment of the eye; the code only proves they are two different files."
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "Fire Bolt: Deafened's 1 Bane has its own line",
+      "by": "code",
+      "check": "Fire Bolt's window: Deafened has one line of its own, 1 Bane, and it counts",
+      "mutation": {
+       "file": "packs/_source/conditions/deafened.effect.json",
+       "find": "\"banes\": 1",
+       "replace": "\"banes\": 2"
+      }
+     },
+     {
+      "text": "A Basic Attack has none",
+      "by": "code",
+      "check": "Basic Attack's window has none",
+      "mutation": {
+       "file": "packs/_source/conditions/deafened.effect.json",
+       "find": "\"when\": [\n          \"action:trait:incanted\"\n        ]",
+       "replace": "\"when\": []"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "n938-stoke-resolves": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "Stoked goes when Fire Bolt is used",
+      "by": "code",
+      "check": "Stoked goes when Fire Bolt is used, before its card",
+      "mutation": {
+       "file": "module/blood.mjs",
+       "find": "await deleteEffects(actor, [st.fx?.id].filter(Boolean));",
+       "replace": "setTimeout(() => deleteEffects(actor, [st.fx?.id].filter(Boolean)), 1500);"
+      }
+     },
+     {
+      "text": "Fireblood 2 goes when its card is out",
+      "by": "code",
+      "check": "Fireblood 2 stays until its card is out, then goes",
+      "mutation": {
+       "file": "module/blood.mjs",
+       "find": "  if (r.release) {   //",
+       "replace": "  if (r.release) { await bloodSpend(actor, { spend: fx.id });   //"
+      }
+     },
+     {
+      "text": "The same two moments seen on the token, with the real dice",
+      "by": "script",
+      "how": "Hook deleteActiveEffect and createChatMessage with performance.now(), use Stoke then Fire Bolt by useAction with the dice animation on: Stoked's deletion is before the card, Fireblood's after it, and each icon leaves the token's effects within the next redraw."
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "The damage has 2d8! more",
+      "by": "code",
+      "check": "the damage has 2d8! more than Fire Bolt's own 1d8!",
+      "mutation": {
+       "file": "module/blood.mjs",
+       "find": "dice: `${n}d8!`, useAt: false, subtype: sub, source: source",
+       "replace": "dice: `${n}d6!`, useAt: false, subtype: sub, source: source"
+      }
+     },
+     {
+      "text": "Kaela gains no stack",
+      "by": "code",
+      "check": "Kaela gains no stack",
+      "mutation": {
+       "file": "module/blood.mjs",
+       "find": "if (blood?.spend && actor?.effects?.get?.(blood.spend))",
+       "replace": "if (false)"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fx10-own-fire": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "Alone in her own Blood Bloom, the damage card shows the Fire as Immune on her row",
+      "by": "code",
+      "check": "the damage card shows her Immunity to the Fire on her row (Immunity Fire −4, Takes 0)",
+      "mutation": {
+       "file": "packs/_source/pcs/kaela-level-1.pc.json",
+       "find": "\"stat\": \"immunity\",\n            \"subtype\": \"Fi\"",
+       "replace": "\"stat\": \"immunity\",\n            \"subtype\": \"Ho\""
+      }
+     },
+     {
+      "text": "Apply deals her nothing",
+      "by": "code",
+      "check": "Apply deals her nothing",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "if (s && mods.immune?.includes(s)) { B = 0; M = 0; }",
+       "replace": "if (s && mods.immune?.includes(s)) { M = 0; }"
+      }
+     },
+     {
+      "text": "With another creature in the area too, she still has her row",
+      "by": "code",
+      "check": "with an orc in it too, the area takes them both, and each has a row on the card",
+      "mutation": {
+       "file": "module/actions.mjs",
+       "find": "tk.id === selfToken?.id && !areaSet?.self",
+       "replace": "tk.id === selfToken?.id"
+      },
+      "bug": true
+     }
+    ]
+   }
+  ]
+ },
+ "n936-fundamentals": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "The card offers Push 1 on the Tier 2",
+      "by": "code",
+      "check": "the card offers Push 1 on a Tier 2",
+      "mutation": {
+       "file": "packs/_source/features/press-the-advantage.feature.json",
+       "find": "@Move[pushed|distance:1|",
+       "replace": "@Move[pushed|distance:2|"
+      }
+     },
+     {
+      "text": "The card offers Push 2 on the Tier 3",
+      "by": "code",
+      "check": "the card offers Push 2 on a Tier 3",
+      "mutation": {
+       "file": "packs/_source/features/press-the-advantage.feature.json",
+       "find": "@Move[pushed|distance:2|",
+       "replace": "@Move[pushed|distance:1|"
+      }
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "The Push pressed, Thaugrim is offered to follow in a straight line",
+      "by": "code",
+      "check": "the Push pressed, Thaugrim is offered to follow in a straight line, and he goes",
+      "mutation": {
+       "file": "packs/_source/features/press-the-advantage.feature.json",
+       "find": "distance:2|follow:yes]",
+       "replace": "distance:2]"
+      }
+     },
+     {
+      "text": "No farther than the orc went",
+      "by": "code",
+      "check": "no farther than the orc went: pushed 1 of its 2, the offer is 1",
+      "mutation": {
+       "file": "module/forcedmove.mjs",
+       "find": "`@Move[advance|distance:${result.done}|line:${target.id ?? target.document?.id ?? \"target\"}]{Follow (Advance ${result.done})}`",
+       "replace": "`@Move[advance|distance:${result.done + 1}|line:${target.id ?? target.document?.id ?? \"target\"}]{Follow (Advance ${result.done + 1})}`"
+      }
+     },
+     {
+      "text": "Only along the line",
+      "by": "code",
+      "check": "a click on a square beside the line doesn't take him off it",
+      "mutation": {
+       "file": "module/forcedmove.mjs",
+       "find": "`@Move[advance|distance:${result.done}|line:${target.id ?? target.document?.id ?? \"target\"}]{Follow (Advance ${result.done})}`",
+       "replace": "`@Move[advance|distance:${result.done}]{Follow (Advance ${result.done})}`"
+      }
+     },
+     {
+      "text": "The straight-line bar opens on the live map and Thaugrim's token moves along the line",
+      "by": "script",
+      "how": "press the card's Push 2, then its Follow; wait for .twod12-chargebar, compare its getBoundingClientRect with the window's, press its go button, wait for the token's movementAnimationPromise, then compare his square with the squares between his start and the orc's first square: on the line, 2 at most"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "Steel Yourself's card has the line Second Wind with 3 Guard and 4 Guard",
+      "by": "code",
+      "check": "Steel Yourself's card has the line Second Wind, with 3 Guard and 4 Guard to press",
+      "mutation": {
+       "file": "packs/_source/features/second-wind.feature.json",
+       "find": "@Guard[4|self:yes]{4 Guard}",
+       "replace": "4 Guard"
+      }
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "3 Guard pressed: he has 3 Guard",
+      "by": "code",
+      "check": "3 Guard pressed: he has 3 Guard",
+      "mutation": {
+       "file": "packs/_source/features/second-wind.feature.json",
+       "find": "@Guard[3|self:yes]",
+       "replace": "@Guard[2|self:yes]"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "w949-thaugrim-looks": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "Shove's window has a Body and a Signature button",
+      "by": "code",
+      "check": "Shove's window has a Body button and a Signature button, both on",
+      "mutation": {
+       "file": "packs/_source/pcs/thaugrim-level-1.pc.json",
+       "find": "\"or\": [\n                  \"action:name:shove\",",
+       "replace": "\"or\": ["
+      }
+     },
+     {
+      "text": "Trip's window has a Body and a Signature button",
+      "by": "code",
+      "check": "Trip's window has a Body button and a Signature button, both on",
+      "mutation": {
+       "file": "packs/_source/pcs/thaugrim-level-1.pc.json",
+       "find": "\"action:name:shove\",\n                  \"action:name:trip\"\n                ]\n              }\n            ],",
+       "replace": "\"action:name:shove\"\n                ]\n              }\n            ],"
+      }
+     },
+     {
+      "text": "The buttons fit: none cut, none outside the window, no text over its own button",
+      "by": "script",
+      "how": "Open Shove's and Trip's roll windows with useAction; for each button in .rd-bar compare its getBoundingClientRect with the window-content's, and scrollWidth with clientWidth; close them."
+     },
+     {
+      "text": "They read well",
+      "by": "look",
+      "question": "In Trip's window, are the Body and Signature buttons easy to tell apart and to read?",
+      "why": "Whether a row of buttons reads well is a judgment; the script only proves that nothing is cut."
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "The same damage to both pools: a window asks \"Which Check\"",
+      "by": "code",
+      "check": "the same damage to both pools: a window asks \"Which Check do you make?\"",
+      "mutation": {
+       "file": "module/down.mjs",
+       "find": "bodyDelta !== mindDelta ? bodyDelta > mindDelta",
+       "replace": "bodyDelta || mindDelta ? bodyDelta > mindDelta"
+      }
+     },
+     {
+      "text": "In the window's order the question is before its buttons",
+      "by": "code",
+      "check": "the question comes before its buttons",
+      "mutation": [
+       {
+        "file": "module/downwin.mjs",
+        "find": "${q.q ? `<p class=\"kf-q\">${esc(q.q)}</p>` : \"\"}",
+        "replace": ""
+       },
+       {
+        "file": "module/downwin.mjs",
+        "find": "  <footer class=\"kf-foot\">${q.btns.map(btn).join(\"\")}</footer>`;",
+        "replace": "  <footer class=\"kf-foot\">${q.btns.map(btn).join(\"\")}${q.q ? `<p class=\"kf-q\">${esc(q.q)}</p>` : \"\"}</footer>`;"
+       }
+      ]
+     },
+     {
+      "text": "On the screen the question is above its buttons",
+      "by": "script",
+      "how": "Deal Thaugrim, Dying, 3 Vigor and 3 Resolve damage; in the Down window .kf-q's bottom is at or above the top of .kf-foot's buttons (getBoundingClientRect), both inside the window. Heal him after."
+     },
+     {
+      "text": "The window opens on his player's screen",
+      "by": "player",
+      "why": "It is sent to the client that owns him (down.mjs ask): only a second client, logged in as that player, shows it. With one connected, a script on that client answers it by itself; the GM's own client can check that no window opened there."
+     }
+    ]
+   }
+  ]
+ },
+ "n898-hex": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "Lay a Hex costs 1 AP",
+      "by": "code",
+      "check": "Lay a Hex costs 1 AP",
+      "mutation": {
+       "file": "packs/_source/pcs/tirza-level-1.pc.json",
+       "find": "\"ap\": 1,\n            \"noTiers\": true,\n            \"t1\": [],\n            \"t2\": [],\n            \"t3\": [],\n            \"x1\": \"\",\n            \"x2\": \"\",\n            \"x3\": \"\",\n            \"effects\": \"Your next [Spell] Action this turn gains the [Witch] trait.\"",
+       "replace": "\"ap\": 0,\n            \"noTiers\": true,\n            \"t1\": [],\n            \"t2\": [],\n            \"t3\": [],\n            \"x1\": \"\",\n            \"x2\": \"\",\n            \"x3\": \"\",\n            \"effects\": \"Your next [Spell] Action this turn gains the [Witch] trait.\""
+      }
+     },
+     {
+      "text": "Tirza's own token shows no seal",
+      "by": "code",
+      "check": "Tirza's own token shows no seal",
+      "mutation": {
+       "file": "module/mark.mjs",
+       "find": "!w || w.uuid === doc.actor?.uuid ||",
+       "replace": "!w ||"
+      }
+     },
+     {
+      "text": "On the map nothing is drawn as a seal on Tirza's token",
+      "by": "script",
+      "how": "after Lay a Hex, look in Tirza's token's children for the container named twod12-quarry: none, or none visible"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "While the curse lasts, a violet seal is on the Acolyte's token",
+      "by": "code",
+      "check": "the Save failed, one violet seal is on the Acolyte's token, six-sided, and none on hers",
+      "mutation": {
+       "file": "module/mark.mjs",
+       "find": "mPoly(back, pts, 0x1c1226, Math.max(1.5, r * 0.11), 0x9a6ad6, 0.96);",
+       "replace": "mPoly(back, pts, 0x1c1226, Math.max(1.5, r * 0.11), 0xe6be5a, 0.96);"
+      }
+     },
+     {
+      "text": "With Tirza's picture",
+      "by": "code",
+      "check": "the seal has Tirza's picture",
+      "mutation": {
+       "file": "module/mark.mjs",
+       "find": "const src = tokenPic(w.isToken ? w.token : w.getActiveTokens?.()[0]) || tokenPic(w.prototypeToken) || w.img || \"\";",
+       "replace": "const src = tokenPic(doc) || w.img || \"\";"
+      }
+     },
+     {
+      "text": "It stays while the curse lasts and goes when it ends",
+      "by": "code",
+      "check": "the seal stays while the curse lasts, and goes when it ends",
+      "mutation": {
+       "file": "module/mark.mjs",
+       "find": "for (const h of [\"createActiveEffect\", \"deleteActiveEffect\", \"updateActiveEffect\"]) Hooks.on(h, effect",
+       "replace": "for (const h of [\"createActiveEffect\", \"updateActiveEffect\"]) Hooks.on(h, effect"
+      }
+     },
+     {
+      "text": "The violet seal is really drawn on the Acolyte's token, with Tirza's picture loaded, and leaves the map when the curse ends",
+      "by": "script",
+      "how": "cast Crooked Step by useAction with a failed Save, then read the Acolyte's token's children named twod12-quarry: visible, worldAlpha 1, its bounds over the token's edge, its Sprite's texture valid and from the picture of Tirza's token, the line color of its first Graphics 0x9a6ad6 (read from the Graphics, or a pixel within a tolerance: the edge is smoothed); end turns until the curse ends and look again: none"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "\"Its next [Move] Action costs 1 extra square to start (EoT).\"",
+      "by": "stale",
+      "now": "Older than the code (the test is v0.0.898's): \"The target's next [Move] Action costs 1 extra square to start (EoT).\"",
+      "evidence": "packs/_source/actions/crooked-step.action.json:32 (from book/cards/structure.json:1753), changed in v0.1.14 (commit 1d4fc383)"
+     },
+     {
+      "text": "Its Tier 3 says so, in today's words",
+      "by": "code",
+      "check": "Crooked Step's Tier 3: the target's next [Move] Action costs 1 extra square to start (EoT)",
+      "mutation": {
+       "file": "packs/_source/pcs/tirza-level-1.pc.json",
+       "find": "costs 1 extra square to start (EoT)",
+       "replace": "costs 2 extra squares to start (EoT)"
+      }
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "An Ash Acolyte Down (Kindling): the tooltip of its burning square says \"Hazardous Terrain [HT: Entering]\"",
+      "by": "code",
+      "check": "a fallen Acolyte's burning square, the mouse over it: the tooltip says \"Hazardous Terrain [HT: Entering]\"",
+      "mutation": {
+       "file": "module/zonetip.mjs",
+       "find": "Hazardous Terrain [HT: ${htPatterns(row).map(k => HT_WORD[k] ?? k).join(\", \")}]",
+       "replace": "Hazardous Terrain"
+      }
+     },
+     {
+      "text": "The tooltip shows under the real mouse over the burning square",
+      "by": "script",
+      "how": "put an Ash Acolyte at 0 so that Kindling burns its square, dispatch pointermove at that square's screen point on canvas.app.view, wait 200 ms, read .twod12-zonetip: display not none, its box beside the pointer and inside the screen, its text with Hazardous Terrain [HT: Entering]; move away: hidden"
+     }
+    ]
+   }
+  ]
+ },
+ "n939-sustained": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "Tirza casts Mind Needle (the list's setup)",
+      "by": "stale",
+      "now": "Wrong from the start (the test is v0.0.939's): Tirza (level 1) hasn't had Mind Needle since v0.0.937. It has to be added to her first (the test does it)",
+      "evidence": "tools/party1-playtest.mjs, Tirza's picks: Mind Needle left them in v0.0.937 (commit 462b4fcb)"
+     },
+     {
+      "text": "The Situational tab lists the spell with Hold and End it",
+      "by": "code",
+      "check": "the Situational tab lists Mind Needle, with Hold and End it",
+      "mutation": {
+       "file": "module/sustain.mjs",
+       "find": "    .map(g => ({ name: g.name, ap: g.ap,",
+       "replace": "    .filter(g => !g.cast).map(g => ({ name: g.name, ap: g.ap,"
+      }
+     },
+     {
+      "text": "Hold is off on the turn she cast it",
+      "by": "code",
+      "check": "Hold is off on the turn she cast it",
+      "mutation": {
+       "file": "module/sustain.mjs",
+       "find": "off: g.cast ? \"Cast this turn: pay from your next turn\" : g.paid",
+       "replace": "off: g.paid"
+      }
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "\"Hold · 1 AP\" takes 1 AP",
+      "by": "code",
+      "check": "Hold · 1 AP takes 1 AP",
+      "mutation": {
+       "file": "module/sustain.mjs",
+       "find": "await C.setAP(cb, C.getAP(cb) - g.ap,",
+       "replace": "await C.setAP(cb, C.getAP(cb),"
+      }
+     },
+     {
+      "text": "The condition stays",
+      "by": "code",
+      "check": "and the condition stays after that turn, with no question",
+      "mutation": {
+       "file": "module/sustain.mjs",
+       "find": "roundsLeft(d) + 1, [`flags.${F}.sustained`]: key }",
+       "replace": "roundsLeft(d), [`flags.${F}.sustained`]: key }"
+      }
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "The turn ended without paying: she regains her AP, then a bar asks",
+      "by": "code",
+      "check": "her turn ended without paying: she has regained her AP (4), then the bar asks about Mind Needle",
+      "mutation": {
+       "file": "module/effects.mjs",
+       "find": "    await Promise.all(parts);\n",
+       "replace": "    await ready; { const d0 = due; due = []; if (d0.length) await (await import(\"./sustain.mjs\")).askSustain(ended, d0, all.filter(x => waits.has(x.doc)), when, apply); }\n    await Promise.all(parts);\n"
+      }
+     },
+     {
+      "text": "On her player's screen, if a player owns her",
+      "by": "player",
+      "why": "The question goes to the client that owns her (ccdamage.mjs askOwner). With a second client logged in as her player, a script there answers it, and the GM's client checks that no bar opened on its own page."
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "Hold it takes 1 AP and the condition stays",
+      "by": "code",
+      "check": "Hold it: 1 AP, and the condition stays",
+      "mutation": {
+       "file": "module/sustain.mjs",
+       "find": "await C.setAP(ended, C.getAP(ended) - g.ap,",
+       "replace": "await C.setAP(ended, C.getAP(ended),"
+      }
+     }
+    ]
+   },
+   {
+    "n": 5,
+    "claims": [
+     {
+      "text": "Let it end: the condition is removed",
+      "by": "code",
+      "check": "asked again, Let it end: the condition is removed",
+      "mutation": {
+       "file": "module/sustain.mjs",
+       "find": "      for (const x of mine) await apply(x);\n",
+       "replace": ""
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "w949-tirza-looks": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "The window is titled \"Which Action?\"",
+      "by": "stale",
+      "now": "Older than the code (the test is v0.0.949's): It is titled \"Extend: <the creature>\" and asks \"Extend what which Action gave, by 1 round?\"",
+      "evidence": "module/extend.mjs:74, v0.0.987 (commit 2ebf7ed3)"
+     },
+     {
+      "text": "A creature under two of her Actions: one window lists both",
+      "by": "code",
+      "check": "one window asks which Action's, and lists both",
+      "mutation": {
+       "file": "module/extend.mjs",
+       "find": "if (groups.length > 1) {",
+       "replace": "if (groups.length > 2) {"
+      }
+     },
+     {
+      "text": "The Action picked there, the second of the two, is the one extended",
+      "by": "code",
+      "check": "the second one picked: that Action's Effect gains the round, and the first's doesn't",
+      "mutation": {
+       "file": "module/extend.mjs",
+       "find": "group = groups[Number(k)];",
+       "replace": "group = groups[0];"
+      }
+     },
+     {
+      "text": "The card names what it extended",
+      "by": "code",
+      "check": "the card names what it extended",
+      "mutation": {
+       "file": "module/extend.mjs",
+       "find": "`${names.join(\", \")} +${n} round",
+       "replace": "`+${n} round"
+      }
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "The Speed counted for her movement is 1 more",
+      "by": "code",
+      "check": "the Speed counted for her movement is 1 more",
+      "mutation": {
+       "file": "packs/_source/effects/borrowed-pace-pace.effect.json",
+       "find": "\"amount\": 1",
+       "replace": "\"amount\": 2"
+      }
+     },
+     {
+      "text": "The creature's Speed is the same as hers",
+      "by": "code",
+      "check": "the wolf's is the same as hers",
+      "mutation": {
+       "file": "packs/_source/effects/borrowed-pace-bound.effect.json",
+       "find": "\"countsAs\": \"atMost\"",
+       "replace": "\"countsAs\": \"bonus\""
+      }
+     },
+     {
+      "text": "Her ruler has 1 more square of Speed, and the creature's ruler stops at the same Speed as hers",
+      "by": "script",
+      "how": "Start a real drag of each token (its drag handlers with waypoints, no drop), let the ruler refresh, and read the ruler's own state and waypoint labels: the first square over the Speed is one farther than before Borrowed Pace for her, and at the same count for the creature. Cancel each drag (nothing moves)."
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "Mind Needle is Tirza (level 1)'s",
+      "by": "stale",
+      "now": "Wrong from the start (the test is v0.0.949's): she hasn't had it since v0.0.937. It has to be added to her first (the test does it)",
+      "evidence": "tools/party1-playtest.mjs, Tirza's picks: Mind Needle left them in v0.0.937 (commit 462b4fcb)"
+     },
+     {
+      "text": "After Mind Needle's Strained line, Ragde's window shows the Cover one level lower",
+      "by": "code",
+      "check": "Ragde's window then shows the Cover one level lower (Low cover → No cover), and its Bane is gone",
+      "mutation": {
+       "file": "packs/_source/effects/mind-needle-exposed.effect.json",
+       "find": "\"oneCoverLevel\": true",
+       "replace": "\"oneCoverLevel\": false"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "w949-ragde-looks": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "Its 0 AP, used first, works",
+      "by": "code",
+      "check": "Heat Haze's 0 AP, used first, puts the smoke on him",
+      "mutation": {
+       "file": "module/actions.mjs",
+       "find": "if (!item.noAreaAp && (opts.rdState?.ap ?? opts.quickAp) != null)",
+       "replace": "if ((opts.rdState?.ap ?? opts.quickAp) != null)"
+      },
+      "bug": true
+     },
+     {
+      "text": "After its 0 AP, the first use of the 1 AP has no \"Used this encounter\" warning (blocked by bug 1: the 0 AP never ends)",
+      "by": "code",
+      "check": "the 1 AP after that 0 AP, its first use: no \"Used this encounter\" warning",
+      "bug": true
+     },
+     {
+      "text": "Used first, with no 0 AP before it, the 1 AP's window warns of no Frequency at all",
+      "by": "code",
+      "check": "the 1 AP first, with no 0 AP before it: its window warns of no Frequency at all",
+      "mutation": {
+       "file": "module/usage.mjs",
+       "find": "if (f === \"encounter\" && s.encounter.includes(item.id) &&",
+       "replace": "if (f === \"encounter\" &&"
+      }
+     },
+     {
+      "text": "The second use has it",
+      "by": "code",
+      "check": "the 1 AP's second use, on a later turn, has the warning",
+      "mutation": {
+       "file": "module/usage.mjs",
+       "find": "if (f === \"encounter\") { if (!(u.encounter ??= [])",
+       "replace": "if (f === \"daily\") { if (!(u.encounter ??= [])"
+      }
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "Placed with \"You too\" on, alone in the area, he gets his own Save",
+      "by": "code",
+      "check": "with \"You too\" on, alone in the area, he gets his own Save on the card",
+      "mutation": {
+       "file": "module/template.mjs",
+       "find": "res.you ? [...new Set([...tokens, centerTok])] :",
+       "replace": "res.you ? [...tokens] :"
+      }
+     },
+     {
+      "text": "With another creature in the area too, he still gets his own Save",
+      "by": "code",
+      "check": "with \"You too\" on and an orc in the area too, each has a Save",
+      "mutation": {
+       "file": "module/actions.mjs",
+       "find": "tk.id === selfToken?.id && !areaSet?.self",
+       "replace": "tk.id === selfToken?.id"
+      },
+      "bug": true
+     },
+     {
+      "text": "His Save is asked on the map",
+      "by": "script",
+      "how": "As the GM, place it with You too on (press .lb-you, then .lb-main on the area bar), then read the Save's prompt over his token and its row on the card. This needs the 'left out' bug fixed whenever another creature is in the area."
+     },
+     {
+      "text": "On his player's screen",
+      "by": "player",
+      "why": "If a player owns him the Save is that player's to roll: a second client, logged in as them, shows it."
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "On another creature's turn, the 0 AP switches the smoke off with no \"not your turn\" question",
+      "by": "code",
+      "check": "on another creature's turn the 0 AP switches the smoke off, with no \"not your turn\" question",
+      "mutation": {
+       "file": "module/actions.mjs",
+       "find": "if (!item.noAreaAp && (opts.rdState?.ap ?? opts.quickAp) != null)",
+       "replace": "if ((opts.rdState?.ap ?? opts.quickAp) != null)"
+      },
+      "bug": true
+     }
+    ]
+   }
+  ]
+ },
+ "n948-half-line": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "Shield of Faith is Durgan (level 1)'s",
+      "by": "stale",
+      "now": "Wrong from the start (v0.0.948): Durgan has Rebuke; Shield of Faith is Aveline (level 1)'s and Durnik Hearthguard (level 1)'s, and it answers only a creature they Judged",
+      "evidence": "tools/content.mjs, Durgan's and Aveline's pc() lines: in v0.0.948 (commit b54b180d) Durgan's Reaction was already Rebuke, Aveline's Shield of Faith; Durnik's is in tools/party1-playtest.mjs"
+     },
+     {
+      "text": "Aveline's Shield of Faith: the damage is halved",
+      "by": "code",
+      "check": "Aveline (level 1)'s: the damage is halved (rounded up)",
+      "mutation": {
+       "file": "module/damage.mjs",
+       "find": "if (r.half) { const off = M.halveHeld(a);",
+       "replace": "if (r.half) { const off = 0;"
+      }
+     },
+     {
+      "text": "Aveline's Shield of Faith: the Reactions report says it",
+      "by": "code",
+      "check": "Aveline (level 1)'s: the Reactions report on the hit's card says it",
+      "mutation": {
+       "file": "module/damage.mjs",
+       "find": "v: off, how: \"half\" });",
+       "replace": "v: off, how: \"share\" });"
+      }
+     },
+     {
+      "text": "Aveline's Shield of Faith: no separate line \"takes half of the damage\"",
+      "by": "code",
+      "check": "Aveline (level 1)'s: no chat line says \"takes half of the damage\"",
+      "mutation": {
+       "file": "module/damage.mjs",
+       "find": "if (r.half) { const off = M.halveHeld(a); cuts.push({",
+       "replace": "if (r.half) { const off = M.halveHeld(a); await ChatMessage.create({ content: `takes half of the damage: ${off} turned away.` }); cuts.push({"
+      }
+     },
+     {
+      "text": "Durnik's Shield of Faith: the damage is halved",
+      "by": "code",
+      "check": "Durnik Hearthguard (level 1)'s: the damage is halved (rounded up)",
+      "mutation": {
+       "file": "module/damage.mjs",
+       "find": "if (r.half) { const off = M.halveHeld(a);",
+       "replace": "if (r.half) { const off = 0;"
+      }
+     },
+     {
+      "text": "Durnik's Shield of Faith: the Reactions report says it",
+      "by": "code",
+      "check": "Durnik Hearthguard (level 1)'s: the Reactions report on the hit's card says it",
+      "mutation": {
+       "file": "module/damage.mjs",
+       "find": "v: off, how: \"half\" });",
+       "replace": "v: off, how: \"share\" });"
+      }
+     },
+     {
+      "text": "Durnik's Shield of Faith: no separate line \"takes half of the damage\"",
+      "by": "code",
+      "check": "Durnik Hearthguard (level 1)'s: no chat line says \"takes half of the damage\"",
+      "mutation": {
+       "file": "module/damage.mjs",
+       "find": "if (r.half) { const off = M.halveHeld(a); cuts.push({",
+       "replace": "if (r.half) { const off = M.halveHeld(a); await ChatMessage.create({ content: `takes half of the damage: ${off} turned away.` }); cuts.push({"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "stack-two-auras": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "One of the two instances is drawn off in her dock",
+      "by": "code",
+      "check": "in her dock one of the two is drawn off (the fx-off class), the other isn't",
+      "mutation": {
+       "file": "module/rulequery.mjs",
+       "find": "    if (list.length < 2) continue;",
+       "replace": "    if (list.length < 3) continue;"
+      }
+     },
+     {
+      "text": "Her Defense is 1 higher, not 2",
+      "by": "code",
+      "check": "her Defense is 1 higher, not 2 (the HUD's AD)",
+      "mutation": {
+       "file": "module/rulequery.mjs",
+       "find": "const key = x.inactive ? \"\" : sameKey(x.effect);",
+       "replace": "const key = \"\";"
+      }
+     },
+     {
+      "text": "On the screen that instance is really fainter",
+      "by": "script",
+      "how": "Stand Sylwen in both Auras (the recipe stack-two-auras-auto in module/checkrecipes2.mjs already does it), then getComputedStyle of the two icons: the one with fx-off has the lower opacity (or a grayscale filter); keep a picture of the dock."
+     },
+     {
+      "text": "Faint enough to notice, clear enough to read",
+      "by": "look",
+      "question": "Is the instance that doesn't count easy to tell from the other in the dock?",
+      "why": "How faint is enough is a judgment; the script only gives the numbers."
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "Aveline gone, one instance is left and it counts",
+      "by": "code",
+      "check": "Aveline gone: one instance left, and it counts",
+      "mutation": {
+       "file": "module/aura.mjs",
+       "find": "if (stale.length) await deleteEffects(actor, stale);",
+       "replace": ""
+      }
+     },
+     {
+      "text": "Nothing is taken off and put back",
+      "by": "code",
+      "check": "nothing flickers: one is taken off, nothing is put back, and the dock is never without a counting one",
+      "mutation": {
+       "file": "module/aura.mjs",
+       "find": "if (stale.length) await deleteEffects(actor, stale);",
+       "replace": "if (stale.length) { await deleteEffects(actor, have.map(e => e.id)); have.length = 0; }"
+      }
+     },
+     {
+      "text": "The +1 stays",
+      "by": "code",
+      "check": "the +1 stays, at every moment of the walk",
+      "mutation": {
+       "file": "module/aura.mjs",
+       "find": "if (stale.length) await deleteEffects(actor, stale);",
+       "replace": "if (stale.length) { await deleteEffects(actor, have.map(e => e.id)); have.length = 0; }"
+      }
+     },
+     {
+      "text": "The dock doesn't flicker on the screen",
+      "by": "script",
+      "how": "While Aveline's token moves away, sample the dock at every animation frame (requestAnimationFrame): the number of its icons goes 2 to 1 once, never to 0, and no icon's element is replaced by a new one that fades in."
+     }
+    ]
+   }
+  ]
+ },
+ "n945-lingering": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "The palette reads Lingering, with its picture",
+      "by": "code",
+      "check": "the palette has Lingering, with its picture, and nothing called Bleed",
+      "mutation": {
+       "file": "module/twod12.mjs",
+       "find": "[\"lingering\", CI(\"lingering\")]",
+       "replace": "[\"lingering\", CI(\"bleed\")]"
+      }
+     },
+     {
+      "text": "On the token: the name and the drop",
+      "by": "code",
+      "check": "the orc's token has Lingering, with the drop's picture",
+      "mutation": {
+       "file": "packs/_source/conditions/lingering.effect.json",
+       "find": "\"img\": \"systems/twod12/icons/conditions/token/lingering.svg\"",
+       "replace": "\"img\": \"systems/twod12/icons/conditions/token/bleed.svg\""
+      }
+     },
+     {
+      "text": "On the sheet: the same",
+      "by": "code",
+      "check": "its sheet has the same name and the picture",
+      "mutation": {
+       "file": "module/util.mjs",
+       "find": "\"$1painted/$2\"",
+       "replace": "\"$1drawn/$2\""
+      }
+     },
+     {
+      "text": "No broken picture in any of the three",
+      "by": "script",
+      "how": "Open the Token HUD's palette, give Lingering to the orc and open its sheet: each img of it has complete && naturalWidth > 0, the token's effect sprite a valid texture whose URL ends in lingering.svg."
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "The damage comes at the end of the orc's turn",
+      "by": "code",
+      "check": "the orc's turn ends: Lingering deals its damage, on its card",
+      "mutation": {
+       "file": "module/conditions.mjs",
+       "find": "if (Number(b.dmg) <= 0) continue;",
+       "replace": "if (Number(b.dmg) <= 1) continue;"
+      }
+     },
+     {
+      "text": "Its Save is Shake Off's, as before (v0.0.414, older than this test), and a Tier 3 ends it",
+      "by": "code",
+      "check": "its Save is Shake Off's, as before (v0.0.414): a Body Save for the orc, and a Tier 3 ends it",
+      "mutation": {
+       "file": "module/condrules.mjs",
+       "find": "if (b) return { attrs: b.attrs,",
+       "replace": "if (b) return { attrs: [\"mind\", \"appeal\"],"
+      }
+     },
+     {
+      "text": "It is by the better of the two Attributes (a Goblin Sneak's Instinct)",
+      "by": "code",
+      "check": "a Goblin Sneak's is an Instinct Save: the better of the two Attributes",
+      "mutation": {
+       "file": "module/condrules.mjs",
+       "find": "if (b) return { attrs: b.attrs,",
+       "replace": "if (b) return { attrs: b.attrs.slice(0, 1),"
+      }
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "A card's button gives the same name and picture",
+      "by": "code",
+      "check": "a card's button (the Barbed Javelin's) says Lingering, and gives the same name and picture",
+      "mutation": {
+       "file": "packs/_source/npcs/orc-warrior.npc.json",
+       "find": "\"x3\": \"@Condition[lingering|",
+       "replace": "\"x3\": \"@Condition[hindered|"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "n880-warn-mark": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "Raven's Beak (the Mattock) is Aveline (level 1)'s",
+      "by": "stale",
+      "now": "Wrong from the start (v0.0.880): The Mattock and its Raven's Beak are Thaugrim (level 1)'s; Aveline holds a Longsword",
+      "evidence": "tools/content.mjs, Aveline's pc() line, and tools/party1-playtest.mjs, Thaugrim's: in v0.0.880 (commit b877c346) she already held a Longsword and he the Mattock"
+     },
+     {
+      "text": "The orc isn't Prone: the card has a ⚠ right after its name",
+      "by": "code",
+      "check": "the card has one ⚠, right after its name",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "const title = `${title0}${warnMark(m.warns)}`;",
+       "replace": "const title = `${warnMark(m.warns)}${title0}`;"
+      }
+     },
+     {
+      "text": "The reason is its hover text",
+      "by": "code",
+      "check": "with the reason as its hover text",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "data-tooltip=\"${esc(why)}\"></i>`",
+       "replace": "data-tooltip=\"Warning\"></i>`"
+      }
+     },
+     {
+      "text": "Small, a dull red, and the reason shows on hover",
+      "by": "script",
+      "how": "Use Raven's Beak with Thaugrim on an orc that isn't Prone; on the card in the chat read getComputedStyle(.cc-warn): a red hue with less than full saturation, in the dark theme and in the light one, a font size no bigger than the name's; then dispatch pointerenter and read Foundry's tooltip: the same reason."
+     },
+     {
+      "text": "Easy to see",
+      "by": "look",
+      "question": "On the card, do you notice the dull red ⚠ beside the name without looking for it?",
+      "why": "Whether a small mark catches the eye is a judgment; the script gives its color and size."
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "Against a Prone orc: no ⚠",
+      "by": "code",
+      "check": "against a Prone orc: no ⚠, and no warning in the window",
+      "mutation": {
+       "file": "module/actions.mjs",
+       "find": "if (!targetMeets(actor, reqTarget.actor,",
+       "replace": "if (targetMeets(actor, reqTarget.actor,"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "n946-gates": {
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "No Gate: Channel Elements is there",
+      "by": "code",
+      "check": "no Gate: Channel Elements is there, on the sheet and the HUD",
+      "mutation": {
+       "file": "module/usage.mjs",
+       "find": "if (!itemRules(item.system).some(own)) return false;",
+       "replace": "if (!itemRules(item.system).some(own)) return true;"
+      }
+     },
+     {
+      "text": "No Gate: the four aren't",
+      "by": "code",
+      "check": "no Gate: the four aren't on the sheet or the HUD",
+      "mutation": {
+       "file": "module/usage.mjs",
+       "find": "t.not.startsWith(\"self:effect:\")",
+       "replace": "t.not.startsWith(\"self:condition:\")"
+      }
+     },
+     {
+      "text": "The Build tab lists them",
+      "by": "code",
+      "check": "the Build tab lists the four",
+      "mutation": {
+       "file": "module/pcsheet.mjs",
+       "find": "items: inOrder(a.items.filter(i => [\"action\", \"feature\", \"talent\"].includes(i.type)))",
+       "replace": "items: inOrder(a.items.filter(i => [\"action\", \"feature\", \"talent\"].includes(i.type) && !listHidden(a, i)))"
+      }
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "The Earth Gate: the sheet and the HUD show Elemental Blast (Earth) and Living Stone",
+      "by": "code",
+      "check": "the Earth Gate: the sheet and the HUD show Elemental Blast (Earth) and Living Stone",
+      "mutation": {
+       "file": "module/usage.mjs",
+       "find": "return rulesOfType(actor, \"limits\").some(({ rule }) => own(rule));",
+       "replace": "return true;"
+      }
+     },
+     {
+      "text": "The HUD changes by itself",
+      "by": "code",
+      "check": "the HUD changed by itself",
+      "mutation": [
+       {
+        "file": "module/hud.mjs",
+        "find": "\"deleteCombat\", \"createActiveEffect\", \"deleteActiveEffect\", \"updateActiveEffect\"]) Hooks.on(h, () => renderHud());",
+        "replace": "\"deleteCombat\"]) Hooks.on(h, () => renderHud());"
+       },
+       {
+        "file": "module/hud.mjs",
+        "find": "if (mine(a) || (st.actorUuid && f",
+        "replace": "if ((st.actorUuid && f"
+       },
+       {
+        "file": "module/hud.mjs",
+        "find": "renderHudNow(); else renderHud(); });",
+        "replace": "renderHudNow(); });"
+       },
+       {
+        "file": "module/hud.mjs",
+        "find": "if ((mine(c?.actor) && JSON",
+        "replace": "if ((!mine(c?.actor) && JSON"
+       }
+      ]
+     },
+     {
+      "text": "The open sheet changes by itself",
+      "by": "script",
+      "how": "With Ragde's sheet open on its Actions tab, use Channel Elements for the Earth Gate by useAction and, touching nothing else, read the tab after the sheet's next render: the two names are in it."
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "The Fire Gate on his next turn: Elemental Blast (Fire) and Heat Haze instead",
+      "by": "code",
+      "check": "the Fire Gate on his next turn: Elemental Blast (Fire) and Heat Haze instead",
+      "mutation": {
+       "file": "module/usage.mjs",
+       "find": "return rulesOfType(actor, \"limits\").some(({ rule }) => own(rule));",
+       "replace": "return true;"
+      }
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "The Gate's Effect deleted: all four are gone again",
+      "by": "code",
+      "check": "the Gate's Effect deleted: all four are gone again",
+      "mutation": {
+       "file": "module/usage.mjs",
+       "find": "t.not.startsWith(\"self:effect:\")",
+       "replace": "t.not.startsWith(\"self:condition:\")"
+      }
+     },
+     {
+      "text": "The HUD drops them by itself",
+      "by": "code",
+      "check": "the HUD drops them by itself",
+      "mutation": [
+       {
+        "file": "module/hud.mjs",
+        "find": "\"deleteCombat\", \"createActiveEffect\", \"deleteActiveEffect\", \"updateActiveEffect\"]",
+        "replace": "\"deleteCombat\", \"createActiveEffect\", \"updateActiveEffect\"]"
+       },
+       {
+        "file": "module/hud.mjs",
+        "find": "if (mine(a) || (st.actorUuid && f",
+        "replace": "if ((st.actorUuid && f"
+       },
+       {
+        "file": "module/hud.mjs",
+        "find": "renderHudNow(); else renderHud(); });",
+        "replace": "renderHudNow(); });"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "n": 5,
+    "claims": [
+     {
+      "text": "With the Earth Gate, an Orc Warrior's Strike offers Living Stone",
+      "by": "code",
+      "check": "with the Earth Gate, an orc's Strike offers Living Stone",
+      "mutation": {
+       "file": "packs/_source/pcs/ragde-level-1.pc.json",
+       "find": "\"source:trait:strike\",\n            \"source:direct\",\n            \"target:is:self\",\n            \"self:effect:living-stone-earth-gate\"",
+       "replace": "\"source:trait:strike\",\n            \"source:direct\",\n            \"target:is:self\",\n            \"self:effect:fire-gate\""
+      }
+     }
+    ]
+   }
+  ]
+ }
+}
