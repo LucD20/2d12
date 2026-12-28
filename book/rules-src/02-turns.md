@@ -335,7 +335,7 @@ For example, Jacob has +1 to every Defense (Support) and +1 AD (Field): his Armo
 
 ### Frequency
 
-Every Action has a **Frequency**, written in the title bar of its card, such as **At-will**, **Turn** (once per turn), **Round** (once per round), **Encounter** (once per encounter) or **Daily** (once per [[Sleep]]).
+Every Action has a **Frequency**, written in the title bar of its card, such as **At-will**, **Turn** (once per turn), **Round** (once per round), **Encounter** (once per encounter), **Daily** (once per [[Sleep]]) or **Zenith**.
 
 Some traits can change the Frequency or expand the Frequency rules, such as the Strike trait, which limits you to a maximum of three Strikes per turn (see [[Strike|Chapter 7]]).
 
@@ -362,6 +362,18 @@ An **Encounter** Action can be used once during a whole encounter. It resets whe
 #### Daily
 
 A **Daily** Action can be used once, and again only after you complete a [[Sleep]].
+
+#### Zenith
+
+An **Encounter Zenith** or a **Daily Zenith** shares its uses with every other Zenith of the same kind. Your class's level list says how many Encounter Zenith and Daily Zenith uses you have.
+
+- **Encounter Zenith:** each use lets you use any Encounter Zenith you know. Your uses reset when the encounter ends.
+- **Daily Zenith:** each use lets you use any Daily Zenith you know. Your uses reset when you complete a [[Sleep]].
+
+When you have more than one use, you can spend more than one on the same Zenith. Ordinary **Encounter** and **Daily** Actions keep their own counts and don't spend Zenith uses.
+
+> [!tbd]
+> No Zenith is written yet: Zeniths start at level 3.
 
 ## Versus
 

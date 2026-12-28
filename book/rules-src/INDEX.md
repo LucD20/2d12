@@ -5,7 +5,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 30.4 | 332 |
-| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 50.8 | 477 |
+| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 51.5 | 489 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 68.3 | 669 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 16.0 | 253 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 9.5 | 125 |
@@ -13,7 +13,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 9.1 | 139 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 14.4 | 162 |
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 49.5 | 298 |
-| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 9.7 | 167 |
+| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 10.0 | 169 |
 | 11-folk.md | Folk | folk |  | 4.1 | 100 |
 | 12-paladin.md | Paladin | paladin |  | 1.7 | 62 |
 | 13-archer.md | Archer | archer |  | 2.3 | 68 |
@@ -95,22 +95,23 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 - 354:     #### Round
 - 358:     #### Encounter
 - 362:     #### Daily
-- 366: ## Versus
-- 372:   ### Defenses
-- 387: ## Rounds and Durations
-- 391:   ### Until
-- 395:   ### Your Next Action
-- 401:   ### Rounds
-- 415:   ### Fading
-- 424:   ### End of Turn
-- 430:   ### End of Encounter
-- 436:   ### Toggle
-- 440:   ### When a Creature Dies
-- 444: ## Escalation
-- 459:     #### Escalation Die
-- 463:   ### Momentum
+- 366:     #### Zenith
+- 378: ## Versus
+- 384:   ### Defenses
+- 399: ## Rounds and Durations
+- 403:   ### Until
+- 407:   ### Your Next Action
+- 413:   ### Rounds
+- 427:   ### Fading
+- 436:   ### End of Turn
+- 442:   ### End of Encounter
+- 448:   ### Toggle
+- 452:   ### When a Creature Dies
+- 456: ## Escalation
+- 471:     #### Escalation Die
+- 475:   ### Momentum
 
-Open (to be decided) boxes: 417: "A trial rule."
+Open (to be decided) boxes: 375: "No Zenith is written yet: Zeniths start at level 3."; 429: "A trial rule."
 
 ## 03-movement.md: Chapter 3: Movement and the Environment
 
@@ -300,16 +301,16 @@ Glossary entries (line: term): 6: [Mod]; 7: [W]; 8: [D]; 9: [V], [R]; 10: [Trait
 - 66: ## Casting
 - 74:   ### Spells and Range
 - 80: ## Surge
-- 91: ## Overcast
-- 107: ## Overreach
-- 116: ## Held Magic
-- 128: ## Summons
-- 140: ## Magic Outside an Encounter
-- 144: ## The First Spells
+- 93: ## Overcast
+- 109: ## Overreach
+- 118: ## Held Magic
+- 130: ## Summons
+- 142: ## Magic Outside an Encounter
+- 146: ## The First Spells
 
-Action cards: Fire Bolt (148, Spell 1, At-will); Burning Ground (150, Spell 1, Round); Cinder Stride (152, Spell 1, Round); Fault Line (154, Spell 1, Round); Stonebind Grit (156, Spell 1, Round); Heat Shimmer (158, Spell 1, Round); Mind Needle (160, Spell 1, At-will); Crooked Step (162, Spell 1, Round); Borrowed Pace (164, Spell 1, Round); Frays of Sleep (166, Spell 1, Round)
+Action cards: Fire Bolt (150, Spell 1, At-will); Burning Ground (152, Spell 1, Round); Cinder Stride (154, Spell 1, Round); Fault Line (156, Spell 1, Round); Stonebind Grit (158, Spell 1, Round); Heat Shimmer (160, Spell 1, Round); Mind Needle (162, Spell 1, At-will); Crooked Step (164, Spell 1, Round); Borrowed Pace (166, Spell 1, Round); Frays of Sleep (168, Spell 1, Round)
 
-Open (to be decided) boxes: 49: "There is no way yet to replace a spell you know. The Talents that open"; 113: "No spell with an Overreach line is written yet."; 137: "No summon is written yet: not the spells, the options or the Minions o"
+Open (to be decided) boxes: 49: "There is no way yet to replace a spell you know. The Talents that open"; 115: "No spell with an Overreach line is written yet."; 139: "No summon is written yet: not the spells, the options or the Minions o"
 
 ## 11-folk.md: Folk
 
