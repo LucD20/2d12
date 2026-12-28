@@ -272,8 +272,8 @@
      },
      {
       "text": "The same with a real F5",
-      "by": "script",
-      "how": "Move her, set a client setting or sessionStorage mark, location.reload(), and in the ready hook of the next load call the keybinding's onDown and read her place and flags"
+      "by": "player",
+      "why": "The GM's own F5 ends the live script, so the player's page is the one loaded again: live-tests n832-undo-shared#2 (player). Its auto part undoes the move with a copy of move.mjs just loaded, which remembers nothing, as after a F5."
      }
     ]
    },
