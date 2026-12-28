@@ -1,0 +1,1825 @@
+{
+  "n984-orc-charge": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "The Basic Attack button on the Charge's card opens a roll window for Hamstringing Axe, not for the Fists card every NPC has.",
+            "by": "code",
+            "check": "pressed, one roll window opens, on Hamstringing Axe",
+            "mutation": {
+              "file": "module/freeuse.mjs",
+              "find": "return own.length ? own : list.filter(i => !i.system?.basicAttack);",
+              "replace": "return list.filter(i => !i.system?.basicAttack);"
+            }
+          },
+          {
+            "text": "With 1 Boon: the Charge's, and no other.",
+            "by": "code",
+            "check": "with 1 Boon, the Charge's, and nothing else counted",
+            "mutation": {
+              "file": "packs/_source/npcs/orc-warrior.npc.json",
+              "find": "boons:1|label:Basic Attack (1 Boon)",
+              "replace": "boons:2|label:Basic Attack (1 Boon)"
+            }
+          },
+          {
+            "text": "The roll window comes up on the screen with that name and that Boon.",
+            "by": "script",
+            "how": "Place an Orc Warrior 5 squares from a creature in a scratch scene, use Charge, press .lb-w-go on its bar, press the card's Basic Attack in the chat's DOM, then read the RollWindow in foundry.applications.instances: its title, its ledger's 1 Boon row, and a getBoundingClientRect inside the screen."
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "The first to run of this test, and its real answer: one Lingering card a round with Foundry's own combat (the real updateCombat and combatTurnChange, in their order, at each End Turn and at a real swap).",
+            "by": "script",
+            "how": "Start a combat of three, give one Lingering, press End Turn through combat.nextTurn() for two rounds, swap in the second through the dock's button, and count the chat's Lingering damage cards with the combatant that was ending. Log each combatTurnChange's prior (combatantId, tokenId, turn) beside combat.combatant: the headless test only guesses it."
+          },
+          {
+            "text": "One Lingering card a round, at the end of the creature's own turn.",
+            "by": "code",
+            "check": "round 1: one Lingering card, at the end of Sylwen's own turn",
+            "mutation": {
+              "file": "packs/_source/conditions/lingering.effect.json",
+              "find": "\"moment\": \"turnEnd\"",
+              "replace": "\"moment\": \"turnStart\""
+            }
+          },
+          {
+            "text": "A swap as its turn begins gives no Lingering for the turn it gave away. (The hook after the swap and its prior state are made by the test.)",
+            "by": "code",
+            "check": "round 2: Sylwen swaps with Durgan as her turn begins (hand-made hook)",
+            "mutation": {
+              "file": "module/turnend.mjs",
+              "find": "if (c?.getFlag?.(F, \"frozen\")) c = null;",
+              "replace": ""
+            }
+          },
+          {
+            "text": "In the round of the swap there is still one card, at the end of its own turn, now later. (The same hand-made hook.)",
+            "by": "code",
+            "check": "one Lingering card again, at the end of her turn, now after his (hand-made hook)",
+            "mutation": {
+              "file": "module/combat.mjs",
+              "find": "{ _id: c.id, initiative: of,",
+              "replace": "{ _id: c.id, initiative: c.initiative,"
+            }
+          },
+          {
+            "text": "When the hook's prior state already names the creature whose turn begins (what v0.0.984 fixed), there is still one card, at the end of the creature's own turn. (That prior state is made by the test.)",
+            "by": "code",
+            "check": "with a prior state that already names the next creature (hand-made hook)",
+            "mutation": {
+              "file": "module/turnend.mjs",
+              "find": "if (open) c = combat.combatants.get(open) ?? null;",
+              "replace": "if (open) c = cur;"
+            }
+          },
+          {
+            "text": "With another creature's turn left open too, the turn that ends is still the one the hook names. (The open turn is written by the test.)",
+            "by": "code",
+            "check": "with another creature's turn left open too (hand-made data)",
+            "mutation": {
+              "file": "module/turnend.mjs",
+              "find": "let c = endedCombatant(combat, prior) ?? null;",
+              "replace": "let c = combat.combatant ?? null;"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "ash-acolyte": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "It has 3 ticks.",
+            "by": "code",
+            "check": "an Ash Acolyte has 3 ticks",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-acolyte.npc.json",
+              "find": "\"ticks\": 3",
+              "replace": "\"ticks\": 4"
+            }
+          },
+          {
+            "text": "Never more than 2: three put in one squad by the GM get the Initiative window's warning.",
+            "by": "code",
+            "check": "three in one squad: the Initiative window's warning says the rule is up to 2",
+            "mutation": {
+              "file": "module/roundrules.mjs",
+              "find": "export const MINION_SQUAD = 2;",
+              "replace": "export const MINION_SQUAD = 3;"
+            }
+          },
+          {
+            "text": "It acts in squads of 2: six of them roll Initiative three times. (Hand-made: the six are made one creature by the test.)",
+            "by": "code",
+            "check": "Initiative for six of them (hand-made data): three rolls, three squads of 2 on its card",
+            "mutation": [
+              {
+                "file": "module/roundrules.mjs",
+                "find": "export const MINION_SQUAD = 2;",
+                "replace": "export const MINION_SQUAD = 3;"
+              },
+              {
+                "file": "module/roundrules.mjs",
+                "find": "Math.max(Math.ceil(n / 2), ...valid, 0)",
+                "replace": "Math.max(Math.ceil(n / 3), ...valid, 0)"
+              }
+            ]
+          },
+          {
+            "text": "The two of a squad share one place of the order.",
+            "by": "code",
+            "check": "each squad of 2 at one place of the order",
+            "mutation": {
+              "file": "module/initwindow.mjs",
+              "find": "for (const m of sqMembers.slice(1)) updates.push({ _id: m, initiative: r.total,",
+              "replace": "for (const m of sqMembers.slice(1)) updates.push({ _id: m, initiative: r.total - 1,"
+            }
+          },
+          {
+            "text": "The turn dock shows the 3 ticks and each squad of 2 as one place.",
+            "by": "script",
+            "how": "With six Ash Acolytes dragged from the Actors tab and rolled in a scratch combat, read the dock's DOM: the ticks drawn on each Acolyte's cell, and that each pair shares one place's frame. Read their combatants first: six tokens of one actor share its actorId, and each has its own name (the headless test makes both by hand)."
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "A Tier 1 that deals damage takes 1 of its 3 ticks.",
+            "by": "code",
+            "check": "a Tier 1 that deals damage takes 1 of its 3 ticks",
+            "mutation": {
+              "file": "module/roundrules.mjs",
+              "find": "out[p][k] = Math.max(0, Math.trunc(Number(n)) || 0);",
+              "replace": "out[p][k] = 1 + Math.max(0, Math.trunc(Number(n)) || 0);"
+            }
+          },
+          {
+            "text": "The text sent to float over it is \"−1 Tick\", not the damage.",
+            "by": "code",
+            "check": "\"−1 Tick\" is sent to float over that Acolyte, and no other number",
+            "mutation": {
+              "file": "module/floattext.mjs",
+              "find": "n === 1 ? \"Tick\" : \"Ticks\"",
+              "replace": "\"Ticks\""
+            }
+          },
+          {
+            "text": "\"−1 Tick\" is drawn over that token, and rises from it.",
+            "by": "script",
+            "how": "Hook canvas.interface.addChild (or wrap the PreciseText it uses), apply 1 tick of damage to a placed Acolyte, and read the text's words and its worldTransform for a second: it starts inside the token's column and its y goes up."
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "claims": [
+          {
+            "text": "Ember Toss deals Resolve damage: Durnik loses Resolve and no Vigor.",
+            "by": "code",
+            "check": "Ember Toss, applied: Durnik loses Resolve and no Vigor",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-acolyte.npc.json",
+              "find": "\"pool\": \"M\"",
+              "replace": "\"pool\": \"B\""
+            }
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "claims": [
+          {
+            "text": "The card has the Evade 1 button.",
+            "by": "stale",
+            "now": "wrong from the start: no card of Bite has the button; when its damage lands, the Evade 1 starts by itself (the note of the wolf's Hit and Run says the button too: for Lucas to decide, bugs-E.md)",
+            "evidence": "module/actions.mjs:2400-2402 applyAfterHtml (a button only for a Version with no Tiers, since v0.0.250) and module/ccdamage.mjs:397-400 runChainIn, both there before the test's text (v0.0.836)"
+          },
+          {
+            "text": "After a Bite that misses, the Wolf can still Evade 1. (Red: a Tier 1 gives neither a button nor an Evade.)",
+            "by": "code",
+            "check": "a Bite that misses gives the Evade 1 too, by a button or by itself (Hit and Run: after the wolf uses Bite)",
+            "mutation": null,
+            "bug": true
+          },
+          {
+            "text": "Until that damage is applied, no Evade starts.",
+            "by": "code",
+            "check": "its damage rolled and not applied: no Evade yet",
+            "mutation": [
+              {
+                "file": "module/actions.mjs",
+                "find": "const autoEvade = autoEffectEvadeTag(version);",
+                "replace": "const autoEvade = autoEffectEvadeTag(version) || (/@Move\\[(evade[^\\]]*)\\]/.exec(version?.after ?? \"\")?.[1] ?? \"\");"
+              },
+              {
+                "file": "module/actions.mjs",
+                "find": "startAfterLanding(cmsg, () => handleMove(",
+                "replace": "((m, go) => go())(cmsg, () => handleMove("
+              }
+            ]
+          },
+          {
+            "text": "A Bite that lands gives the Evade 1 by itself, once its damage is applied.",
+            "by": "code",
+            "check": "a Bite that lands gives the Wolf its Evade 1, by itself, once the damage is applied",
+            "mutation": {
+              "file": "packs/_source/npcs/wolf.npc.json",
+              "find": "@Move[evade|distance:1]",
+              "replace": "@Move[evade|distance:2]"
+            }
+          },
+          {
+            "text": "Prone is on the card on a Tier 3.",
+            "by": "code",
+            "check": "a Tier 3's card has the Prone button",
+            "mutation": {
+              "file": "packs/_source/npcs/wolf.npc.json",
+              "find": "\"x3\": \"@Condition[prone]\"",
+              "replace": "\"x3\": \"\""
+            }
+          },
+          {
+            "text": "Applied, a Tier 3's damage makes the target Prone.",
+            "by": "code",
+            "check": "and its damage, applied, makes Durnik Prone",
+            "mutation": {
+              "file": "packs/_source/npcs/wolf.npc.json",
+              "find": "\"x3\": \"@Condition[prone]\"",
+              "replace": "\"x3\": \"@Condition[slowed]\""
+            }
+          },
+          {
+            "text": "A Tier 2 doesn't.",
+            "by": "code",
+            "check": "a Tier 2 doesn't make Durnik Prone",
+            "mutation": {
+              "file": "packs/_source/npcs/wolf.npc.json",
+              "find": "\"x2\": \"\"",
+              "replace": "\"x2\": \"@Condition[prone]\""
+            }
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "claims": [
+          {
+            "text": "The Wolf moves up to its Speed, with the Advance that Pounce's Setup starts.",
+            "by": "code",
+            "check": "using Pounce starts its Setup's Advance, up to the Wolf's Speed (7)",
+            "mutation": {
+              "file": "packs/_source/npcs/wolf.npc.json",
+              "find": "advance|distance:speed",
+              "replace": "advance|distance:3"
+            }
+          },
+          {
+            "text": "On any path: one with a corner is let through, with no AP paid for it.",
+            "by": "code",
+            "check": "a path with a corner is let through, paid with that Advance's squares and no AP",
+            "mutation": {
+              "file": "packs/_source/npcs/wolf.npc.json",
+              "find": "@Move[advance|distance:speed]",
+              "replace": "@Move[advance|distance:speed|line:target]"
+            }
+          },
+          {
+            "text": "The button \"Advances\" on the Action's card gives that same Advance.",
+            "by": "code",
+            "check": "the card's \"Advances\" button, pressed, gives the same Advance",
+            "mutation": {
+              "file": "packs/_source/npcs/wolf.npc.json",
+              "find": "@Move[advance|distance:speed]{Advances}",
+              "replace": "Advances"
+            }
+          },
+          {
+            "text": "Dragged with the mouse on the real canvas, the token goes round the corner and stops there.",
+            "by": "script",
+            "how": "With Pounce's bar up, call token.document.move() with two waypoints that make a corner (what a drag with Ctrl does), then read the token's x and y and the combatant's freeMove."
+          }
+        ]
+      },
+      {
+        "n": 6,
+        "claims": [
+          {
+            "text": "Nothing automatic: the ravine of the scene is a plain Region with no behavior and no Zone.",
+            "by": "code",
+            "check": "the ravine of The Sunken Road is a plain Region: no behavior and no Zone acts on who enters",
+            "mutation": {
+              "file": "packs/_source/scenes/playtest-the-sunken-road.scene.json",
+              "find": "      \"flags\": {},\n      \"behaviors\": []",
+              "replace": "      \"flags\": {},\n      \"behaviors\": [{ \"type\": \"twod12.zone\" }]"
+            }
+          },
+          {
+            "text": "An Acolyte forced into such a Region takes no damage, no Effect and no card: its death is the GM's.",
+            "by": "code",
+            "check": "an Acolyte forced into it: nothing happens by itself (no damage, no Effect, no card)",
+            "mutation": {
+              "file": "packs/_source/scenes/playtest-the-sunken-road.scene.json",
+              "find": "          \"width\": 200,\n          \"height\": 100,\n          \"rotation\": 0,\n          \"hole\": false\n        }\n      ],\n      \"visibility\": 0,\n      \"levels\": [\n        \"SCgFcykpd48xAGhW\"\n      ],\n      \"locked\": false,\n      \"flags\": {}",
+              "replace": "          \"width\": 200,\n          \"height\": 100,\n          \"rotation\": 0,\n          \"hole\": false\n        }\n      ],\n      \"visibility\": 0,\n      \"levels\": [\n        \"SCgFcykpd48xAGhW\"\n      ],\n      \"locked\": false,\n      \"flags\": { \"twod12\": { \"zone\": { \"name\": \"Ravine\", \"originUuid\": \"\", \"inside\": [{ \"row\": \"hazardousTerrain\", \"affects\": \"everyone\", \"alsoOrigin\": true, \"patterns\": [\"entering\"], \"damage\": [{ \"dice\": \"5\", \"pool\": \"B\", \"subtype\": \"Bl\" }] }], \"cells\": [\"10,1\", \"10,2\", \"11,1\", \"11,2\"] } } }"
+            }
+          },
+          {
+            "text": "The same in the scene itself: an Acolyte Pushed through Shove's own button into the ravine stands there, with no new message, Effect or tick lost.",
+            "by": "script",
+            "how": "On The Sunken Road from the compendium, put an Acolyte at the ravine's edge, run a Shove of a Tier 2 with its Pushed square inside the Region, wait for tokenEnter, then compare its ticks, effects and game.messages.size."
+          }
+        ]
+      }
+    ]
+  },
+  "ash-priest": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "It deals [R] Psychic damage on a Tier 2.",
+            "by": "code",
+            "check": "Tier 2: its damage is Psychic and lands on Resolve, nothing on Vigor",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-priest.npc.json",
+              "find": "\"pool\": \"M\"",
+              "replace": "\"pool\": \"B\""
+            }
+          },
+          {
+            "text": "And on a Tier 3.",
+            "by": "code",
+            "check": "Tier 3: [R] Psychic again (4 + 1d12)",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-priest.npc.json",
+              "find": "                \"pool\": \"M\",\n                \"useW\": false,\n                \"wCount\": 1,\n                \"useD\": false,\n                \"dCount\": 1,\n                \"dice\": \"1d12!+4\"",
+              "replace": "                \"pool\": \"M\",\n                \"useW\": false,\n                \"wCount\": 1,\n                \"useD\": false,\n                \"dCount\": 1,\n                \"dice\": \"1d12!+3\""
+            }
+          },
+          {
+            "text": "Half-Blinded (EoT) on a Tier 3.",
+            "by": "code",
+            "check": "and Durnik is Half-Blinded (EoT) by the priest",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-priest.npc.json",
+              "find": "half-blinded|eot]",
+              "replace": "half-blinded|rounds:1]"
+            }
+          },
+          {
+            "text": "Not on a Tier 2.",
+            "by": "code",
+            "check": "a Tier 2 gives no Half-Blinded",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-priest.npc.json",
+              "find": "                \"subtype\": \"Ps\"\n              }\n            ],\n            \"x1\": \"No effect.\",\n            \"x2\": \"\"",
+              "replace": "                \"subtype\": \"Ps\"\n              }\n            ],\n            \"x1\": \"No effect.\",\n            \"x2\": \"@Condition[half-blinded|eot]\""
+            }
+          },
+          {
+            "text": "EoT: it ends with his turn.",
+            "by": "code",
+            "check": "it ends with his turn",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-priest.npc.json",
+              "find": "half-blinded|eot]",
+              "replace": "half-blinded|rounds:2]"
+            }
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "An ally within 2 squares has 1 Boon on its Save, from Sermon of Ash.",
+            "by": "code",
+            "check": "the near ally's Save window counts 1 Boon, from Sermon of Ash",
+            "mutation": {
+              "file": "packs/_source/effects/sermon-of-ash-boon-on-saves.effect.json",
+              "find": "\"boons\": 1",
+              "replace": "\"boons\": 2"
+            }
+          },
+          {
+            "text": "The Save is rolled with it.",
+            "by": "code",
+            "check": "and the Save is rolled with it",
+            "mutation": {
+              "file": "packs/_source/effects/sermon-of-ash-boon-on-saves.effect.json",
+              "find": "\"roll:save\"",
+              "replace": "\"roll:strike\""
+            }
+          },
+          {
+            "text": "The Aura reaches its allies within 2 squares, and nobody else: not an enemy as near.",
+            "by": "code",
+            "check": "the Aura covers the ally at 2 squares, not the one at 3, nor the enemy at 2",
+            "mutation": {
+              "file": "module/aura.mjs",
+              "find": "(who === \"allies\" && ally)",
+              "replace": "who === \"allies\""
+            }
+          },
+          {
+            "text": "An enemy within 2 squares has no Boon on its Save.",
+            "by": "code",
+            "check": "the enemy at 2 squares has no Boon on its Save",
+            "mutation": {
+              "file": "module/aura.mjs",
+              "find": "(who === \"allies\" && ally)",
+              "replace": "who === \"allies\""
+            }
+          },
+          {
+            "text": "An ally at 3 squares has no Boon.",
+            "by": "code",
+            "check": "the ally at 3 squares has none",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-priest.npc.json",
+              "find": "\"size\": 2",
+              "replace": "\"size\": 3"
+            }
+          },
+          {
+            "text": "Moved within 2 squares, it has it.",
+            "by": "code",
+            "check": "moved within 2 squares, it has it",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-priest.npc.json",
+              "find": "\"size\": 2",
+              "replace": "\"size\": 1"
+            }
+          },
+          {
+            "text": "The Aura follows real tokens: dragged in and out of it, the ally gains and loses the Effect.",
+            "by": "script",
+            "how": "Place an Ash Priest and an Acolyte 3 squares apart, move the Acolyte with token.document.move() to 2 squares and back, wait for the animation, and read its effects each time; then open its Save window and read the Boon's row."
+          }
+        ]
+      }
+    ]
+  },
+  "n890-priest": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "Only Thaugrim and Tirza make the Save.",
+            "by": "code",
+            "check": "Thaugrim and Tirza, and nobody else, are asked for the Save",
+            "mutation": {
+              "file": "module/rulequery.mjs",
+              "find": "slugOf(m[1]) === slug || toSlug(\"subtype\", m[1]) === slug",
+              "replace": "slugOf(m[1]) === slug.toUpperCase()"
+            }
+          },
+          {
+            "text": "A Body Save, DC 14.",
+            "by": "code",
+            "check": "it is a Body Save against DC 14",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-priest.npc.json",
+              "find": "\"vs\": \"body\"",
+              "replace": "\"vs\": \"instinct\""
+            }
+          },
+          {
+            "text": "With no attack roll.",
+            "by": "code",
+            "check": "the priest rolls nothing: the card has no attack roll",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-priest.npc.json",
+              "find": "\"save\",",
+              "replace": "\"strike\","
+            }
+          },
+          {
+            "text": "The Acolyte (Resistance Fire 2), in the same Burst, is left out by itself.",
+            "by": "code",
+            "check": "the Acolyte stands in the same Burst and is left out by itself",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-priest.npc.json",
+              "find": "\"target:resists:fire\"",
+              "replace": "\"target:resists:cold\""
+            }
+          },
+          {
+            "text": "The Burst placed with the mouse on the real canvas covers those three, and its Region goes away after.",
+            "by": "script",
+            "how": "Use Censer Smoke with a scripted pointermove and pointerdown on canvas.stage at the chosen corner, then read the Save card's rows and canvas.scene.regions."
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "A Tier 1 gives Dazed 1: an AP lost.",
+            "by": "code",
+            "check": "a Tier 1: Dazed 1 takes 1 AP from Thaugrim at once (4 to 3)",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-priest.npc.json",
+              "find": "dazed|value:1",
+              "replace": "dazed|value:2"
+            }
+          },
+          {
+            "text": "And Half-Blinded (EoT).",
+            "by": "code",
+            "check": "and he is Half-Blinded (EoT)",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-priest.npc.json",
+              "find": "; @Condition[half-blinded|eot]{Half-Blinded (EoT)}.",
+              "replace": "."
+            }
+          },
+          {
+            "text": "A Tier 2 gives Half-Blinded (EoT) alone.",
+            "by": "code",
+            "check": "a Tier 2: Tirza is Half-Blinded (EoT), not Dazed",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-priest.npc.json",
+              "find": "\"x2\": \"@Condition[half-blinded|eot]",
+              "replace": "\"x2\": \"@Condition[dazed|value:1]; @Condition[half-blinded|eot]"
+            }
+          },
+          {
+            "text": "EoT: it ends with his turn.",
+            "by": "code",
+            "check": "EoT: his Half-Blinded ends with his turn",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-priest.npc.json",
+              "find": "            \"x1\": \"@Condition[dazed|value:1]{Dazed 1}; @Condition[half-blinded|eot]",
+              "replace": "            \"x1\": \"@Condition[dazed|value:1]{Dazed 1}; @Condition[half-blinded|rounds:2]"
+            }
+          },
+          {
+            "text": "Nobody takes damage.",
+            "by": "code",
+            "check": "nobody takes damage, and the card has none to roll",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-priest.npc.json",
+              "find": "            \"ap\": 2,\n            \"noTiers\": false,\n            \"t1\": []",
+              "replace": "            \"ap\": 2,\n            \"noTiers\": false,\n            \"t1\": [{ \"pool\": \"B\", \"dice\": \"1d10\", \"subtype\": \"Fi\", \"wCount\": 1, \"dCount\": 1 }]"
+            }
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "claims": [
+          {
+            "text": "The sheet's Area part says \"Only a creature that has no Fire Resistance or Immunity\".",
+            "by": "code",
+            "check": "the sheet's Area part: \"Only a creature that has no Fire Resistance or Immunity\"",
+            "mutation": {
+              "file": "module/facts.mjs",
+              "find": "`that has no ${slugLabel(\"subtype\", v)} Resistance or Immunity`",
+              "replace": "`that has no ${slugLabel(\"subtype\", v)} Resistance`"
+            }
+          },
+          {
+            "text": "It is shown in the open sheet, in the Area part of its Details tab.",
+            "by": "script",
+            "how": "Render the Action's sheet, activate the Details tab, find the Area block's .fr-m and read its innerText and that its box is inside the window's."
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "claims": [
+          {
+            "text": "Feed the Pyre is offered to the priest, against Durnik.",
+            "by": "code",
+            "check": "the Acolyte goes Down, and Feed the Pyre is offered to the priest against Durnik",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-priest.npc.json",
+              "find": "\"target:tag:ashbound\"",
+              "replace": "\"target:tag:goblin\""
+            }
+          },
+          {
+            "text": "Durnik is Daunted of the priest for 1 round.",
+            "by": "code",
+            "check": "used: Durnik is Daunted of the priest for 1 round",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-priest.npc.json",
+              "find": "\"after\": \"@Condition[daunted|rounds:1]\"",
+              "replace": "\"after\": \"@Condition[daunted|eot]\""
+            }
+          },
+          {
+            "text": "With no roll.",
+            "by": "code",
+            "check": "with no roll: the Reaction's card has none",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-priest.npc.json",
+              "find": "\"noTiers\": true",
+              "replace": "\"noTiers\": false"
+            }
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "claims": [
+          {
+            "text": "His rolls take 1 Bane now.",
+            "by": "code",
+            "check": "Durnik's roll now takes 1 Bane from it",
+            "mutation": {
+              "file": "packs/_source/conditions/daunted.effect.json",
+              "find": "\"banes\": 1",
+              "replace": "\"banes\": 2"
+            }
+          },
+          {
+            "text": "Only while he sees the priest.",
+            "by": "code",
+            "check": "not while he can't see the priest",
+            "mutation": {
+              "file": "packs/_source/conditions/daunted.effect.json",
+              "find": "\"when\": [\n          \"self:sees:origin\"\n        ]",
+              "replace": "\"when\": []"
+            }
+          },
+          {
+            "text": "And on his next turn too.",
+            "by": "code",
+            "check": "on his next turn his roll takes the Bane again",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-priest.npc.json",
+              "find": "\"after\": \"@Condition[daunted|rounds:1]\"",
+              "replace": "\"after\": \"@Condition[daunted|eot]\""
+            }
+          },
+          {
+            "text": "With real walls and lights: the Bane's row is there while his token sees the priest's and gone behind a wall.",
+            "by": "script",
+            "how": "Open his roll window with the priest in sight and read the ledger's Daunted row; create a Wall between them, wait for sightRefresh, open it again, read the row, and delete the Wall."
+          }
+        ]
+      }
+    ]
+  },
+  "ash-templar": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "Brand of Dread rolls Arms.",
+            "by": "code",
+            "check": "Brand of Dread rolls the templar's Arms Modifier (+2)",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-templar.npc.json",
+              "find": "      \"img\": \"icons/svg/terror.svg\",\n      \"system\": {\n        \"category\": \"Basic attack\",\n        \"level\": 0,\n        \"traits\": [\n          \"arms\",",
+              "replace": "      \"img\": \"icons/svg/terror.svg\",\n      \"system\": {\n        \"category\": \"Basic attack\",\n        \"level\": 0,\n        \"traits\": [\n          \"power\","
+            }
+          },
+          {
+            "text": "Against Armor Defense.",
+            "by": "code",
+            "check": "against Durnik's Armor Defense",
+            "mutation": {
+              "file": "module/defense.mjs",
+              "find": "if (src.kind === \"weapon\") return { type: \"armor\" };",
+              "replace": "if (src.kind === \"weapon\") return { type: \"ward\" };"
+            }
+          },
+          {
+            "text": "It deals [R] Slash.",
+            "by": "code",
+            "check": "its damage is Slash and lands on Resolve only",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-templar.npc.json",
+              "find": "                \"subtype\": \"Sl\"",
+              "replace": "                \"subtype\": \"Fi\""
+            }
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "On a Tier 2 the card has the Pulled button.",
+            "by": "code",
+            "check": "a Tier 2's card has a Pulled 2 button",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-templar.npc.json",
+              "find": "\"x2\": \"@Move[pulled|distance:2]\"",
+              "replace": "\"x2\": \"@Move[pushed|distance:2]\""
+            }
+          },
+          {
+            "text": "On a Tier 3 too, and not on a Tier 1.",
+            "by": "code",
+            "check": "a Tier 3's has Pulled 3, and a Tier 1's none",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-templar.npc.json",
+              "find": "\"x3\": \"@Move[pulled|distance:3]\"",
+              "replace": "\"x3\": \"\""
+            }
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "claims": [
+          {
+            "text": "Its 1 Emanation asks each creature next to it for a Save.",
+            "by": "code",
+            "check": "Pyre Burst asks every creature next to the templar (friend and foe) for a Save, not the one 2 squares away nor itself",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-templar.npc.json",
+              "find": "\"size\": 1",
+              "replace": "\"size\": 2"
+            }
+          },
+          {
+            "text": "An Instinct Save.",
+            "by": "code",
+            "check": "an Instinct Save, one row each",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-templar.npc.json",
+              "find": "\"vs\": \"instinct\"",
+              "replace": "\"vs\": \"mind\""
+            }
+          },
+          {
+            "text": "The row's Roll button rolls that creature's Instinct against the templar's DC.",
+            "by": "code",
+            "check": "Sylwen's Roll button rolls her Instinct against the templar's DC",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-templar.npc.json",
+              "find": "\"vs\": \"instinct\"",
+              "replace": "\"vs\": \"body\""
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "n892-templar": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "Searing Cut's damage is Fire.",
+            "by": "code",
+            "check": "Searing Cut's damage is Fire on a Tier 2 and a Tier 3, and lands whole on Vigor (7 + 1, 7 + 7)",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-templar.npc.json",
+              "find": "\"subtype\": \"Fi\"",
+              "replace": "\"subtype\": \"Sl\""
+            }
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "A Tier 3 makes Thaugrim Daunted of the templar (EoT).",
+            "by": "code",
+            "check": "its Tier 3 makes Thaugrim Daunted of the templar (EoT)",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-templar.npc.json",
+              "find": "daunted|eot]",
+              "replace": "daunted|rounds:1]"
+            }
+          },
+          {
+            "text": "Not before a Tier 3.",
+            "by": "code",
+            "check": "Brand of Dread's Tier 2 daunts nobody",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-templar.npc.json",
+              "find": "                \"subtype\": \"Sl\"\n              }\n            ],\n            \"x1\": \"No effect.\",\n            \"x2\": \"\"",
+              "replace": "                \"subtype\": \"Sl\"\n              }\n            ],\n            \"x1\": \"No effect.\",\n            \"x2\": \"@Condition[daunted|eot]\""
+            }
+          },
+          {
+            "text": "EoT: it ends with his turn.",
+            "by": "code",
+            "check": "and it ends with his turn",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-templar.npc.json",
+              "find": "daunted|eot]",
+              "replace": "daunted|rounds:2]"
+            }
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "claims": [
+          {
+            "text": "The Reactions message comes with Shield the Faithful, before the damage lands.",
+            "by": "code",
+            "check": "the Reactions message opens with Shield the Faithful, before any damage lands",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-templar.npc.json",
+              "find": "\"target:tag:ashbound\"",
+              "replace": "\"target:tag:goblin\""
+            }
+          },
+          {
+            "text": "It is seen: the Reactions message is in the chat, and its window by the templar, before the ticks change.",
+            "by": "script",
+            "how": "Apply a Strike's damage on an Acolyte beside a templar in a scratch combat; while the promise is pending, read the last .chat-message with rx rows, the Reactions window's getBoundingClientRect, and the Acolyte's ticks."
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "claims": [
+          {
+            "text": "The templar takes the rounded-up half.",
+            "by": "code",
+            "check": "7 Blunt: the templar takes 4, the rounded-up half",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-templar.npc.json",
+              "find": "\"heldDamage\": \"shareHalf\"",
+              "replace": "\"heldDamage\": \"halve\""
+            }
+          },
+          {
+            "text": "The Acolyte takes the rest.",
+            "by": "code",
+            "check": "and the Acolyte the other 3",
+            "mutation": {
+              "file": "module/damage.mjs",
+              "find": "tickCuts.push(\"rest\");",
+              "replace": ";"
+            }
+          },
+          {
+            "text": "Since v0.1.22 the templar's own Resistance (Fire 2) then lowers its half, when the damage is Fire.",
+            "by": "code",
+            "check": "a Fire Strike of 9: its half is 5, less its own Resistance Fire 2 (v0.1.22; a hit made by hand)",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-templar.npc.json",
+              "find": "\"heldDamage\": \"shareHalf\"",
+              "replace": "\"heldDamage\": \"shareHalfUnresisted\""
+            }
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "claims": [
+          {
+            "text": "Its Tier 1 is [V] 13 + 2d12 Fi.",
+            "by": "code",
+            "check": "a Tier 1 is [V] 13 + 2d12 Fire: 15 with two ones",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-templar.npc.json",
+              "find": "\"dice\": \"2d12+13\"",
+              "replace": "\"dice\": \"2d12+12\""
+            }
+          },
+          {
+            "text": "Its 1 Emanation then becomes a fire Zone for 2 rounds.",
+            "by": "code",
+            "check": "its damage lands on Thaugrim, then the 1 Emanation becomes a fire Zone around the templar, for 2 rounds",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-templar.npc.json",
+              "find": "|rounds:2|",
+              "replace": "|rounds:1|"
+            }
+          },
+          {
+            "text": "Not before the damage.",
+            "by": "code",
+            "check": "before its damage the ring isn't there",
+            "mutation": {
+              "file": "module/actions.mjs",
+              "find": "version.noTiers || saveNoDamage)",
+              "replace": "version.noTiers || saveAct)"
+            }
+          },
+          {
+            "text": "The Zone hits nobody on the spot.",
+            "by": "code",
+            "check": "the Zone hits nobody as it appears",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-templar.npc.json",
+              "find": "|ht:turn|",
+              "replace": "|ht:turn,entering|appear:yes|"
+            }
+          },
+          {
+            "text": "The ring is drawn on the map: a Region of the eight squares and the templar's, with its color.",
+            "by": "script",
+            "how": "After Apply, read canvas.scene.regions' shapes and visibility, and canvas.regions' placeable: its bounds are the 3 by 3 squares around the token and its color is the Zone's."
+          }
+        ]
+      },
+      {
+        "n": 6,
+        "claims": [
+          {
+            "text": "Thaugrim takes [V] 2 Fi.",
+            "by": "code",
+            "check": "Thaugrim ends his turn in the ring: its card deals him [V] 2 Fire",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-templar.npc.json",
+              "find": "htdamage:[V] 2 Fi",
+              "replace": "htdamage:[V] 3 Fi"
+            }
+          },
+          {
+            "text": "The Acolyte 0.",
+            "by": "code",
+            "check": "the Acolyte's takes 0: Resistance Fire 2",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-acolyte.npc.json",
+              "find": "Resistance Fire 2",
+              "replace": "Resistance Fire 1"
+            }
+          },
+          {
+            "text": "The templar, Ashbound too, 0.",
+            "by": "code",
+            "check": "and so does the templar's own",
+            "mutation": {
+              "file": "packs/_source/npcs/ash-templar.npc.json",
+              "find": "Resistance Fire 2",
+              "replace": "Resistance Fire 1"
+            }
+          },
+          {
+            "text": "With the real Region: ending the turn inside it (combat.nextTurn) posts the card, once each.",
+            "by": "script",
+            "how": "In the scene of step 5, call combat.nextTurn() on Thaugrim's and the Acolyte's turns and count the HT cards and the Vigor and ticks lost."
+          }
+        ]
+      }
+    ]
+  },
+  "n902-howl": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "A Tier 1 gives nothing: no damage, no button.",
+            "by": "code",
+            "check": "Tier 1: no damage to roll, no button, nothing on Durnik",
+            "mutation": {
+              "file": "packs/_source/npcs/wolf.npc.json",
+              "find": "                \"subtype\": \"Ps\"\n              }\n            ],\n            \"x1\": \"No effect.\"",
+              "replace": "                \"subtype\": \"Ps\"\n              }\n            ],\n            \"x1\": \"@Condition[daunted|eot]\""
+            }
+          },
+          {
+            "text": "A Tier 2's card has no condition.",
+            "by": "code",
+            "check": "Tier 2: the card has no condition's button",
+            "mutation": {
+              "file": "packs/_source/npcs/wolf.npc.json",
+              "find": "                \"subtype\": \"Ps\"\n              }\n            ],\n            \"x1\": \"No effect.\",\n            \"x2\": \"\"",
+              "replace": "                \"subtype\": \"Ps\"\n              }\n            ],\n            \"x1\": \"No effect.\",\n            \"x2\": \"@Condition[daunted|eot]\""
+            }
+          },
+          {
+            "text": "A Tier 2 only deals its damage.",
+            "by": "code",
+            "check": "Tier 2, applied: its 1d10 lands on Resolve and nothing else does",
+            "mutation": {
+              "file": "packs/_source/npcs/wolf.npc.json",
+              "find": "\"pool\": \"M\"",
+              "replace": "\"pool\": \"B\""
+            }
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "The card shows a Daunted chip.",
+            "by": "code",
+            "check": "Tier 3: the card shows a Daunted chip",
+            "mutation": {
+              "file": "packs/_source/npcs/wolf.npc.json",
+              "find": "@Condition[daunted|eot]{Daunted}",
+              "replace": "Daunted"
+            }
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "claims": [
+          {
+            "text": "The chip's click makes Durnik Daunted of the Wolf.",
+            "by": "code",
+            "check": "the click makes Durnik Daunted of the Wolf",
+            "mutation": {
+              "file": "packs/_source/npcs/wolf.npc.json",
+              "find": "@Condition[daunted|eot]{Daunted}",
+              "replace": "@Condition[hindered|eot]{Daunted}"
+            }
+          },
+          {
+            "text": "His rolls take 1 Bane.",
+            "by": "code",
+            "check": "his roll's window counts 1 Bane from it",
+            "mutation": {
+              "file": "packs/_source/conditions/daunted.effect.json",
+              "find": "\"banes\": 1",
+              "replace": "\"banes\": 2"
+            }
+          },
+          {
+            "text": "Every roll of his, not only an attack on the Wolf's Strike.",
+            "by": "code",
+            "check": "and his next roll too, with another Action",
+            "mutation": {
+              "file": "packs/_source/conditions/daunted.effect.json",
+              "find": "\"when\": [\n          \"self:sees:origin\"\n        ]",
+              "replace": "\"when\": [\n          \"self:sees:origin\",\n          \"roll:strike\"\n        ]"
+            }
+          },
+          {
+            "text": "While he sees the Wolf.",
+            "by": "code",
+            "check": "the Wolf out of his sight: the Bane doesn't count",
+            "mutation": {
+              "file": "packs/_source/conditions/daunted.effect.json",
+              "find": "\"when\": [\n          \"self:sees:origin\"\n        ]",
+              "replace": "\"when\": []"
+            }
+          },
+          {
+            "text": "EoT: it lasts his turn.",
+            "by": "code",
+            "check": "EoT: still on him while his own turn runs",
+            "mutation": {
+              "file": "module/turnend.mjs",
+              "find": "if (prior && seen.has(prior)) return seen.get(prior);",
+              "replace": "if (prior) return combat?.combatant ?? null;"
+            }
+          },
+          {
+            "text": "And ends with it.",
+            "by": "code",
+            "check": "EoT: gone when his turn ends",
+            "mutation": {
+              "file": "packs/_source/npcs/wolf.npc.json",
+              "find": "daunted|eot]",
+              "replace": "daunted|rounds:2]"
+            }
+          },
+          {
+            "text": "With Foundry's own sight: behind a real wall the Bane's row goes.",
+            "by": "script",
+            "how": "Durnik Daunted of a placed Wolf: open his roll window and read the Daunted row; create a Wall between them, wait for sightRefresh, open it again and read the row; delete the Wall."
+          }
+        ]
+      }
+    ]
+  },
+  "n934-classic-hit": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "The cut is a few held pictures: 7, 60 ms each, and then it is gone.",
+            "by": "code",
+            "check": "the cut is a few held pictures, then gone (v0.0.959's numbers: 7, 60 ms each)",
+            "mutation": {
+              "file": "module/classicfx.mjs",
+              "find": "hold: 60,",
+              "replace": "hold: 16,"
+            }
+          },
+          {
+            "text": "It is drawn on the struck token.",
+            "by": "code",
+            "check": "it stands on the orc's center",
+            "mutation": {
+              "file": "module/impactfx.mjs",
+              "find": "s.position.set(Math.round(c.x), Math.round(c.y));",
+              "replace": "s.position.set(Math.round(token.x), Math.round(token.y));"
+            }
+          },
+          {
+            "text": "The token jolts and is back in its exact place.",
+            "by": "code",
+            "check": "the token jolts and is back in its exact place (v0.0.959's numbers: 5 px, then 3 back, then 1)",
+            "mutation": {
+              "file": "module/classicfx.mjs",
+              "find": "jolt: [0, 0, 5, -3, 1, 0, 0]",
+              "replace": "jolt: [0, 0, 5, 3, 1, 0, 0]"
+            }
+          },
+          {
+            "text": "The number is the Vigor lost and has a heart.",
+            "by": "code",
+            "check": "the number is the Vigor lost, with a heart",
+            "mutation": {
+              "file": "module/classicfx.mjs",
+              "find": "t.pool === \"mind\" ? \"r\" : \"v\"",
+              "replace": "\"r\""
+            }
+          },
+          {
+            "text": "The number breaks up at the end, and doesn't fade.",
+            "by": "code",
+            "check": "at its end it breaks up in two steps (its last fifth), and never fades",
+            "mutation": {
+              "file": "module/classicfx.mjs",
+              "find": "part: u >= 0.89 ? 2 : u >= 0.78 ? 1 : 0",
+              "replace": "part: u >= 0.78 ? 1 : 0"
+            }
+          },
+          {
+            "text": "On the real canvas: the seven textures are painted (not empty), the heart's picture has loaded, and the token's mesh ends on the pixel where it was.",
+            "by": "script",
+            "how": "With Look on Classic, apply a hit to a placed orc while a canvas.app.ticker callback notes each frame the token's mesh x and y and the sprites added to canvas.interface; at the end compare the first and last positions, and read one texture's pixels with canvas.app.renderer.extract for a color count above 1."
+          },
+          {
+            "text": "The cut reads as painted.",
+            "by": "look",
+            "question": "In Classic, does the cut on a hit look painted?",
+            "why": "How a drawing reads is taste; its pictures, size, place and time are checked by code."
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "A Critical's number is gold.",
+            "by": "code",
+            "check": "a Critical's number is gold (a plain hit's is red)",
+            "mutation": {
+              "file": "module/classicfx.mjs",
+              "find": "(t.crit ? \"crit\" : t.kind",
+              "replace": "(t.kind"
+            }
+          },
+          {
+            "text": "And larger.",
+            "by": "code",
+            "check": "and larger (v0.0.959's numbers: 28 px letters, not 23)",
+            "mutation": {
+              "file": "module/floattext.mjs",
+              "find": "gs * (t.crit ? 0.28 : 0.23)",
+              "replace": "gs * 0.23"
+            }
+          },
+          {
+            "text": "The token returns to its exact place after a Critical too.",
+            "by": "code",
+            "check": "its token returns to its exact place too",
+            "mutation": {
+              "file": "module/classicfx.mjs",
+              "find": "jolt: [0, 0, 5, -3, 1, 0, 0]",
+              "replace": "jolt: [0, 0, 0, 0, 0, 0, 0]"
+            }
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "claims": [
+          {
+            "text": "Damage to Resolve: the number has a brain.",
+            "by": "code",
+            "check": "damage to Resolve: the number has a brain",
+            "mutation": {
+              "file": "module/classicfx.mjs",
+              "find": "t.pool === \"mind\" ? \"r\" : \"v\"",
+              "replace": "\"v\""
+            }
+          },
+          {
+            "text": "The brain's picture is really drawn (icons/damage/r.svg loads).",
+            "by": "script",
+            "how": "Apply Resolve damage to a placed Aveline and extract the number's sprite with canvas.app.renderer.extract; also fetch the icon's path and check status 200."
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "claims": [
+          {
+            "text": "The text rises well clear of the token.",
+            "by": "code",
+            "check": "Hindered's text ends clear above the orc: its lower edge over the token's top",
+            "mutation": {
+              "file": "module/floattext.mjs",
+              "find": "CLASSIC_FX = { dur: 2800, rise: 42 }",
+              "replace": "CLASSIC_FX = { dur: 2800, rise: 4 }"
+            }
+          },
+          {
+            "text": "It stays 2.8 seconds.",
+            "by": "code",
+            "check": "it stays almost three times as long as a number (v0.0.959's numbers: 2.8 seconds, 0.98)",
+            "mutation": {
+              "file": "module/floattext.mjs",
+              "find": "CLASSIC_FX = { dur: 2800, rise: 42 }",
+              "replace": "CLASSIC_FX = { dur: 1400, rise: 42 }"
+            }
+          },
+          {
+            "text": "On the real canvas its box ends above the token's top edge.",
+            "by": "script",
+            "how": "Give a placed orc Hindered with Look on Classic, and on each tick compare the text sprite's getBounds() with the token's; keep the last."
+          },
+          {
+            "text": "There is time to read it.",
+            "by": "look",
+            "question": "In Classic, does Hindered's text stay long enough to read (2.8 s)?",
+            "why": "Whether a time is comfortable is the reader's to say; the time itself is checked by code."
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "claims": [
+          {
+            "text": "Modern: a Critical's number is gold.",
+            "by": "code",
+            "check": "Modern: no painted pictures; a Critical's number is gold and a hit's isn't",
+            "mutation": {
+              "file": "module/floattext.mjs",
+              "find": "? { ...t, crit: true, color: COLORS.crit }",
+              "replace": "? { ...t, crit: true }"
+            }
+          },
+          {
+            "text": "And larger.",
+            "by": "code",
+            "check": "Modern: the Critical's is larger (v0.0.959's numbers: 28 px, not 23)",
+            "mutation": {
+              "file": "module/floattext.mjs",
+              "find": "gs * (t.crit ? 0.28 : 0.23)",
+              "replace": "gs * 0.23"
+            }
+          },
+          {
+            "text": "The token returns to its exact place, on the hit and on the Critical.",
+            "by": "code",
+            "check": "Modern: the token jolts and returns to its exact place, both times",
+            "mutation": {
+              "file": "module/impactfx.mjs",
+              "find": "const p = joltAt(token.x ?? 0, token.y ?? 0, rel);",
+              "replace": "const p = joltAt(token.x ?? 0, token.y ?? 0, rel, 3);"
+            }
+          },
+          {
+            "text": "The same on the real canvas, in Modern.",
+            "by": "script",
+            "how": "Set the look to Modern, apply one hit and one Critical to a placed orc, note the token mesh's x and y each tick, and compare the first with the last; read the two texts' style.fill and fontSize."
+          }
+        ]
+      }
+    ]
+  },
+  "n934-classic-tally": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "The attack is Favored: three dice, the lowest dropped.",
+            "by": "code",
+            "check": "the attack is Favored: three dice, the 4 dropped",
+            "mutation": {
+              "file": "module/rollanim.mjs",
+              "find": "dice.splice(1, 0, { faces: [...chk.dropped], kept: false });",
+              "replace": ""
+            }
+          },
+          {
+            "text": "The dropped die, and it alone, is marked as rejected: the class the red line is drawn on.",
+            "by": "code",
+            "check": "the tally marks the dropped die alone as rejected (the class the red line is drawn on), the other two as kept",
+            "mutation": {
+              "file": "module/rollanim.mjs",
+              "find": "if (d.kept === false) chip.classList.add(\"rejected\");",
+              "replace": "if (d.kept === true) chip.classList.add(\"rejected\");"
+            }
+          },
+          {
+            "text": "The roll has its plate, which says Favored and ends on the total.",
+            "by": "code",
+            "check": "its plate says why, and ends on the roll's total",
+            "mutation": {
+              "file": "module/rollanim.mjs",
+              "find": "totalChip.textContent = String(anim.total);",
+              "replace": "totalChip.textContent = String(anim.dc);"
+            }
+          },
+          {
+            "text": "The damage has its plate, which ends on the damage rolled.",
+            "by": "code",
+            "check": "its damage gets a plate of its own, which ends on the damage rolled",
+            "mutation": [
+              {
+                "file": "module/rollanim.mjs",
+                "find": "t.num.textContent = String(t.total);\n    pulseTile",
+                "replace": "pulseTile"
+              },
+              {
+                "file": "module/rollanim.mjs",
+                "find": "for (const t of tiles) t.num.textContent = String(t.total);",
+                "replace": "for (const t of tiles) t.num.textContent = String(t.flat);"
+              }
+            ]
+          },
+          {
+            "text": "Bronze plates that move in steps with no fade, in Dark and in Light; the dropped die has a red line through it.",
+            "by": "script",
+            "how": "With Look on Classic, for Dark and then Light, run the attack with the animation on and read getComputedStyle during it: .ra-shell's border and background (Classic's bronze variables), a steps() or step-end animation-timing-function and an opacity that is 1 on every frame it is shown, and .ra-num.rejected's ::after (a red background, its width across the die)."
+          },
+          {
+            "text": "The plates read as bronze.",
+            "by": "look",
+            "question": "In Classic, do the tally's plates look like bronze, in Dark and in Light?",
+            "why": "The colors are a script's; whether they read as metal is his eye's."
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "A Reaction's trigger brings up its callout, naming the Reaction and the creature.",
+            "by": "code",
+            "check": "Not One Step triggers: its callout comes up, of the Reactions' kind, naming the card and the Pyre Guard",
+            "mutation": {
+              "file": "module/moment.mjs",
+              "find": "kind: \"rx\",",
+              "replace": "kind: \"gold\","
+            }
+          },
+          {
+            "text": "The callout matches the plates.",
+            "by": "script",
+            "how": "In Classic, with a tally and a callout up, compare getComputedStyle of .tf-card and .ra-shell: the same border color, background and shadow, in Dark and in Light."
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "claims": [
+          {
+            "text": "The Slash number's ink in Light is a dark grey, at least 7 to 1 on white.",
+            "by": "code",
+            "check": "the Slash number's ink for the light theme is a dark grey, 7 to 1 or more on white",
+            "mutation": {
+              "file": "module/config.mjs",
+              "find": "Sl: \"#4a5058\"",
+              "replace": "Sl: \"#c3c9d1\""
+            }
+          },
+          {
+            "text": "It is that ink on the screen, against the plate behind it.",
+            "by": "script",
+            "how": "In Modern, Light, roll a Slash damage and read getComputedStyle(.ra-dmg-num).color and the first opaque background behind it: a contrast of 4.5 to 1 or more."
+          }
+        ]
+      }
+    ]
+  },
+  "w949-gm-looks": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "The goblin is hidden from the right creatures: Unsensed to those that can't see it, Hidden to the one it has High Cover against, and nothing to the others.",
+            "by": "code",
+            "check": "the goblin is Unsensed to the two the wall blocks (Aveline and goblin 2) and Hidden to Tobin (High Cover)",
+            "mutation": {
+              "file": "module/hide.mjs",
+              "find": "seesYou: await seesBySight(tok, me)",
+              "replace": "seesYou: !(await seesBySight(tok, me))"
+            }
+          },
+          {
+            "text": "Selected, its marks are drawn under those creatures, each with its word (Unsensed, Hidden), and under nobody else.",
+            "by": "code",
+            "check": "selected, its marks are drawn under those three, each with its word, and under nobody else",
+            "mutation": {
+              "file": "module/hidemark.mjs",
+              "find": "MK.plate([state === \"hidden\" ? \"Hidden\" : \"Unsensed\"]",
+              "replace": "MK.plate([\"Unsensed\"]"
+            }
+          },
+          {
+            "text": "Goblin Shriek is offered to the goblin with Line of Effect.",
+            "by": "code",
+            "check": "their ally goes Down: Goblin Shriek is offered to the goblin with Line of Effect to Aveline",
+            "mutation": {
+              "file": "packs/_source/npcs/goblin-sneak.npc.json",
+              "find": "\"target:tag:goblin\"",
+              "replace": "\"target:tag:orc\""
+            }
+          },
+          {
+            "text": "And not to the one behind the wall.",
+            "by": "code",
+            "check": "and not to the one behind the wall: no Line of Effect",
+            "mutation": {
+              "file": "module/moment.mjs",
+              "find": "if (!loeTarget) return",
+              "replace": "if (loeTarget === null) return"
+            }
+          },
+          {
+            "text": "The marks are on those tokens on the real canvas, with real walls.",
+            "by": "script",
+            "how": "In a scratch scene with a Wall, have a Goblin Sneak Hide, control its token, and compare each mark plate's getBounds() with the tokens' bounds: under the creatures of its hide flag and no other."
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "Pressing JSON copies.",
+            "by": "stale",
+            "now": "wrong from the start: JSON only shows the text in the window; the Copy button beside it copies it",
+            "evidence": "module/enclog.mjs:1296 (data-fmt sets the format and draws again) and its Copy button, since v0.0.488; the test is of v0.0.949"
+          },
+          {
+            "text": "The log's window has JSON, with a Copy button beside its text.",
+            "by": "code",
+            "check": "after the fight, the log's window has JSON and its Copy button",
+            "mutation": {
+              "file": "module/enclog.mjs",
+              "find": "data-fmt=\"json\">JSON<",
+              "replace": "data-fmt=\"json\">Data<"
+            }
+          },
+          {
+            "text": "It copies one text: the whole JSON of the fight.",
+            "by": "code",
+            "check": "it copies one text, a whole JSON of the fight",
+            "mutation": {
+              "file": "module/enclog.mjs",
+              "find": "{ fmt: this.fmt });",
+              "replace": "{ fmt: \"analysis\" });"
+            }
+          },
+          {
+            "text": "With the map in it.",
+            "by": "code",
+            "check": "with the fight's map in it: 12 by 10 squares and the wall",
+            "mutation": {
+              "file": "module/enclog.mjs",
+              "find": "map: isArch ? (combatOrArchive.map ?? null)",
+              "replace": "map: isArch ? null"
+            }
+          },
+          {
+            "text": "The system writes no error or warning.",
+            "by": "code",
+            "check": "and no error or warning on the console",
+            "mutation": {
+              "file": "module/enclog.mjs",
+              "find": "await game.settings.set(F, ARCHIVE, next)",
+              "replace": "await game.settings.save(F, ARCHIVE, next)"
+            }
+          },
+          {
+            "text": "In the real browser: the clipboard holds that JSON, and the console has no error.",
+            "by": "script",
+            "how": "Wrap console.error and window.onerror, open the Encounter Log, press JSON and Copy through the DOM, read the clipboard (or a stub of game.clipboard.copyPlainText), and JSON.parse it: map.grid is there, and nothing was logged."
+          }
+        ]
+      }
+    ]
+  },
+  "last-gasp": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "The damage lands first: until it is applied, neither Dying Flare nor the Evade comes.",
+            "by": "code",
+            "check": "the damage rolled but not applied yet: the Evade waits, and so does Dying Flare",
+            "mutation": {
+              "file": "module/evadeafter.mjs",
+              "find": "if (!rows.length || !rows.every(r => r?.applied)) return false;",
+              "replace": "if (rows.length && !rows.some(r => r?.applied) && rows.length > 1) return false;"
+            }
+          },
+          {
+            "text": "The wisp is Down; Dying Flare goes off by itself and its card posts, with no Reactions window and no click.",
+            "by": "code",
+            "check": "applied: the wisp is Down, and Dying Flare's card posts by itself, with no Reactions window",
+            "mutation": {
+              "file": "module/moment.mjs",
+              "find": "isAutoFeature(item) || (!!item.system.reaction && isLastGasp(item))",
+              "replace": "isAutoFeature(item)"
+            }
+          },
+          {
+            "text": "Its 1 Emanation hits Sylwen: her Save.",
+            "by": "code",
+            "check": "its 1 Emanation asks an Instinct Save of Sylwen, next to it, and of nobody else (the orc is 2 squares away)",
+            "mutation": {
+              "file": "packs/_source/npcs/grave-wisp.npc.json",
+              "find": "\"size\": 1",
+              "replace": "\"size\": 2"
+            }
+          },
+          {
+            "text": "A quarter of a second after that card posts, the Evade hasn't started.",
+            "by": "code",
+            "check": "a quarter of a second after that card, her Evade hasn't started",
+            "mutation": {
+              "file": "module/evadeafter.mjs",
+              "find": "const WAIT_MS = 600;",
+              "replace": "const WAIT_MS = 0;"
+            }
+          },
+          {
+            "text": "Only then does her Evade start: after her Save. (Red: it starts while the Save isn't rolled.)",
+            "by": "code",
+            "check": "her Evade still waits while her Save isn't rolled (the book, Chapter 2: the Flare happens whole, she makes the Save, only then does she Evade)",
+            "mutation": null,
+            "bug": true
+          },
+          {
+            "text": "Her Evade 2 starts by itself, once.",
+            "by": "code",
+            "check": "her Evade 2 starts by itself, once, after Dying Flare's card",
+            "mutation": {
+              "file": "packs/_source/pcs/sylwen-level-1.pc.json",
+              "find": "@Move[evade|distance:2|stow:drawn]",
+              "replace": "@Move[evade|distance:1|stow:drawn]"
+            }
+          },
+          {
+            "text": "The same with Foundry's own hooks and clock.",
+            "by": "script",
+            "how": "In a scratch combat, set a Grave Wisp at 1 Health beside Sylwen, note with Date.now() the createChatMessage, updateActor and updateCombatant hooks of a Darting Blade applied, wait 3 s before rolling the Save, and compare their order."
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "A Darting Blade whose damage lands as 0 starts the Evade.",
+            "by": "code",
+            "check": "a Darting Blade that lands as 0 (all of it goes to Guard): the Evade starts, with no Reaction before it",
+            "mutation": {
+              "file": "module/evadeafter.mjs",
+              "find": "rows.every(r => r?.applied)",
+              "replace": "rows.every(r => r?.applied?.took?.B > 0)"
+            }
+          },
+          {
+            "text": "With no damage at all to roll, it starts right after the card.",
+            "by": "code",
+            "check": "with no damage at all on its Tier, it starts right after the card: nothing to apply (hand-made data: its Tier 1 emptied)",
+            "mutation": {
+              "file": "module/evadeafter.mjs",
+              "find": "if (!cc?.hasDamage) return true;",
+              "replace": ""
+            }
+          },
+          {
+            "text": "\"A Darting Blade that deals no damage\" is no Tier of the card today.",
+            "by": "stale",
+            "now": "wrong from the start: Darting Blade's Tier 1 deals [Mod], so a real use always has damage to apply and the Evade comes once it is applied; \"no damage\" is a hit that Guard or a Resistance takes whole.",
+            "evidence": "packs/_source/pcs/sylwen-level-1.pc.json (Darting Blade, versions[0].t1; book/cards/stage0/archer.json had the same Tier 1 at v0.0.775); module/evadeafter.mjs:12 (v0.0.880); the test is of v0.0.889"
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "claims": [
+          {
+            "text": "A Tier 2 lets Tobin learn one group, Last Gasp among them.",
+            "by": "code",
+            "check": "Tier 2: the window lets Tobin learn one group, Last Gasp among them",
+            "mutation": {
+              "file": "module/assess.mjs",
+              "find": "l: \"Last Gasp\", sub: \"its Last Gasp Reaction\"",
+              "replace": "l: \"Death\", sub: \"what it does as it falls\""
+            }
+          },
+          {
+            "text": "Last Gasp, picked, names Dying Flare.",
+            "by": "code",
+            "check": "picked: the card lists Last Gasp, which names Dying Flare",
+            "mutation": {
+              "file": "module/assess.mjs",
+              "find": "return lastGaspText(actionList(t));",
+              "replace": "return lastGaspText([]);"
+            }
+          },
+          {
+            "text": "It lists Last Gasp by itself.",
+            "by": "stale",
+            "now": "wrong from the start: A Tier 2 learns one group, which the player picks in the window; the card lists only the one picked.",
+            "evidence": "module/assess.mjs:4-10: one group picked on a Tier 2 since v0.0.655, Last Gasp one of them since v0.0.775; the test is of v0.0.889"
+          }
+        ]
+      }
+    ]
+  },
+  "n899-not-one-step": {
+    "steps": [
+      {
+        "n": 1,
+        "claims": [
+          {
+            "text": "Not One Step is offered to the Guard once she has moved.",
+            "by": "code",
+            "check": "she Advances 4 squares for 1 AP, and Not One Step is offered to the Guard",
+            "mutation": {
+              "file": "packs/_source/npcs/pyre-guard.npc.json",
+              "find": "\"user:enemy\"",
+              "replace": "\"user:ally\""
+            }
+          },
+          {
+            "text": "Its Spear Thrust is rolled against her.",
+            "by": "code",
+            "check": "used, the Guard's Spear Thrust is rolled against Tirza",
+            "mutation": {
+              "file": "packs/_source/npcs/pyre-guard.npc.json",
+              "find": "@Use[Spear Thrust|label:Spear Thrust]",
+              "replace": "@Use[Pitch Pot|label:Spear Thrust]"
+            }
+          },
+          {
+            "text": "On a Tier 1 nothing more happens: she keeps her square.",
+            "by": "code",
+            "check": "on a Tier 1 she keeps her square, and no line says otherwise",
+            "mutation": {
+              "file": "module/moment.mjs",
+              "find": "return min > 0 && (Number(tier) || 0) >= min;",
+              "replace": "return min > 0;"
+            }
+          },
+          {
+            "text": "On a Tier 2 too.",
+            "by": "code",
+            "check": "on a Tier 2 too",
+            "mutation": {
+              "file": "module/moment.mjs",
+              "find": "{ t2: 2, t3: 3 }[sys?.disruptsMove]",
+              "replace": "{ t2: 2, t3: 2 }[sys?.disruptsMove]"
+            }
+          },
+          {
+            "text": "And she keeps the movement she has left.",
+            "by": "code",
+            "check": "and she keeps the movement she has left, and her AP",
+            "mutation": {
+              "file": "module/moment.mjs",
+              "find": "{ t2: 2, t3: 3 }[sys?.disruptsMove]",
+              "replace": "{ t2: 2, t3: 2 }[sys?.disruptsMove]"
+            }
+          },
+          {
+            "text": "The card reads as a Reaction that answers a movement already made.",
+            "by": "stale",
+            "now": "older than the code: since v0.1.20 it is an Interrupt: \"An enemy within 2 squares of the guard would move\". It is still offered after the drag, for the last square within 2 that she left.",
+            "evidence": "packs/_source/npcs/pyre-guard.npc.json (Not One Step: reactionKind, triggerText; v0.1.20); book/cards/stage0/bestiary.json changed it from a Trigger to an Interrupt in v0.1.20, the test is of v0.0.899"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "claims": [
+          {
+            "text": "On a Tier 3 she goes back to the square where Not One Step came.",
+            "by": "code",
+            "check": "on a Tier 3 she goes back to the last square within 2 of the Guard that she was leaving, 3 squares behind",
+            "mutation": {
+              "file": "module/moment.mjs",
+              "find": "const to = lastEndable(st.base?.path, { x: b.x, y: b.y }, taken);",
+              "replace": "const to = lastEndable(st.base?.path, { x: st.base.path[0].x, y: st.base.path[0].y }, taken);"
+            }
+          },
+          {
+            "text": "The chat says \"Tirza's movement is disrupted by Not One Step: it ends here\".",
+            "by": "code",
+            "check": "the chat says \"Tirza's movement is disrupted by Not One Step: it ends here.\"",
+            "mutation": {
+              "file": "module/moment.mjs",
+              "find": "'s movement is disrupted by",
+              "replace": "'s movement stops by"
+            }
+          },
+          {
+            "text": "She has no movement left.",
+            "by": "code",
+            "check": "she has no movement left",
+            "mutation": {
+              "file": "module/moment.mjs",
+              "find": "await endMoveState(c, \"ended\", { [`flags.${F}.stops`]: stopsOf(c) + 1 });",
+              "replace": "stopsOf(c);"
+            }
+          },
+          {
+            "text": "A new Advance costs AP.",
+            "by": "code",
+            "check": "moving again buys a new Advance, 1 AP",
+            "mutation": {
+              "file": "module/moment.mjs",
+              "find": "await endMoveState(c, \"ended\", { [`flags.${F}.stops`]: stopsOf(c) + 1 });",
+              "replace": "stopsOf(c);"
+            }
+          },
+          {
+            "text": "On the real canvas she is animated back and stays there; a drag after it asks for the new Advance.",
+            "by": "script",
+            "how": "Drag her with token.document.move() past a placed Pyre Guard, press Use on the Reactions message with a forced Tier 3, roll and apply the damage, wait for the animation, and read the token's x and y, moveLeft, and the AP after another 1-square move."
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "claims": [
+          {
+            "text": "A Tier 3 of Pitch Pot puts Lingering [V] 1d4 Fi (Bo/In) on him.",
+            "by": "code",
+            "check": "its Tier 3 puts Lingering on him: [V] 1d4 Fire, ended by a Save with Body or Instinct",
+            "mutation": {
+              "file": "packs/_source/npcs/pyre-guard.npc.json",
+              "find": "|attrs:bo/in]",
+              "replace": "|attrs:bo]"
+            }
+          },
+          {
+            "text": "Not a Tier 2.",
+            "by": "code",
+            "check": "Pitch Pot's Tier 2 puts nothing on Thaugrim",
+            "mutation": {
+              "file": "packs/_source/npcs/pyre-guard.npc.json",
+              "find": "                \"subtype\": \"Fi\"\n              }\n            ],\n            \"x1\": \"No effect.\",\n            \"x2\": \"\"",
+              "replace": "                \"subtype\": \"Fi\"\n              }\n            ],\n            \"x1\": \"No effect.\",\n            \"x2\": \"@Condition[lingering|dmg:1d4|pool:V|sub:Fi|attrs:bo/in]\""
+            }
+          },
+          {
+            "text": "It burns him when his turn ends.",
+            "by": "code",
+            "check": "it burns him for 1d4 Fire on Vigor when his turn ends",
+            "mutation": {
+              "file": "packs/_source/npcs/pyre-guard.npc.json",
+              "find": "dmg:1d4",
+              "replace": "dmg:1d6"
+            }
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "claims": [
+          {
+            "text": "With Ash Catches already on him (from Anoint in Ash and a Fire hit).",
+            "by": "code",
+            "check": "Anoint in Ash, then the Guard's Fire: Thaugrim has Ash Catches",
+            "mutation": {
+              "file": "packs/_source/effects/anointed-in-ash.effect.json",
+              "find": "damage:subtype:fire",
+              "replace": "damage:subtype:cold"
+            }
+          },
+          {
+            "text": "The two Fire Lingerings don't both run. (Red: they do.)",
+            "by": "code",
+            "check": "the two Fire Lingerings don't both run: one burns him at his turn's end",
+            "mutation": null,
+            "bug": true
+          }
+        ]
+      }
+    ]
+  }
+}
