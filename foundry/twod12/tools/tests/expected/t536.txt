@@ -27,6 +27,7 @@ ok   a retarget keeps the kept ones' places, the new ones go last
 author / owner / GM controls: true true true | a stranger: false | chn-busy"> Tobin sets the order, then the GM begins.
 ok   the card's author, an owner and the GM set the order, the GM alone begins (v0.1.25); anyone else reads it
 ok   icon buttons have an aria-label, no hover text
+ok   an Attribute picked (v0.1.25): the GM's Begin is on and names it; one Attribute has no pick; none can be picked once begun
 ok   running: the row now names who rolls; Roll and Skip for the GM, Stop the chain
 ok   running, a stranger: Rolling…, no buttons
 over: chn-end stop"> The chain stops: Tier 1 against the Orc Warrior. Tobin stops in the last square before it.

@@ -689,6 +689,8 @@ const fai = (c, cls = "") => `<i class="fa-solid ${c}${cls ? ` ${cls}` : ""}" ar
 const chainIconBtn = (icon, label, act, extra = "", off = false) => `<button type="button" class="cc-icon ${extra}" data-chn="${act}" aria-label="${esc(label)}"${off ? " disabled" : ""}>${fai(icon)}</button>`;
 /** Pure: may this viewer change the chain's order (the card's author, an owner of its creature, the GM)? Begin is the GM's alone (v0.1.25). */
 export const chainCanOrder = (ch, view = FULL_VIEW) => !!(view.gm || view.author || view.owns?.(ch?.actorUuid ?? ""));
+/** Pure (v0.1.25): which of a chain's Attributes is picked (an index of its chips), or -1. */
+export const chainPick = ch => (Number.isInteger(ch?.pick) && ch.chips?.[ch.pick] ? ch.pick : -1);
 /** Pure: the rows in the chain's order. */
 export const chainRows = ch => { const by = new Map((ch?.rows ?? []).map(r => [r.i, r])); return (ch?.order ?? []).map(i => by.get(i)).filter(Boolean); };
 const chainMargin = ch => { const stop = (ch.rows ?? []).find(r => r.state === "stop"); return ch.cur === -2 && stop ? marginClsOf(Number(stop.tier) || 1, !!stop.crit) : "cc-m-gold"; };
@@ -731,8 +733,11 @@ export function chainParts(ch, view = FULL_VIEW, { link = "link " } = {}) {
   if (before) {
     const chips = (ch.chips ?? []).length ? ch.chips : [{ label: "" }];
     // v0.1.25 (Lucas): only the GM begins a chain (the GM and the player at once opened two windows); the player still sets the order
-    foot = canOrder && !view.gm ? `<div class="chn-ft"><span class="chn-busy">${fai("fa-hourglass-half")} Set the order: the GM begins.</span></div>`
-      : canOrder ? `<div class="chn-ft${chips.length > 1 ? " many" : ""}">${chips.length > 1 ? "" : `<span class="chn-count">${n} ${ch.kind === "save" ? "Save" : "roll"}${n === 1 ? "" : "s"}, top first</span>`}<span class="chn-begins">${chips.map((c, k) => `<button type="button" class="cc-btn small primary chn-begin" data-chn="begin" data-k="${k}"${n ? "" : " disabled"}>${fai("fa-play")} Begin${c.label ? `: ${esc(c.label)}` : ""}</button>`).join("")}</span></div>`
+    // v0.1.25 (Lucas: "Sim, o jogador escolhe"): with more than one Attribute it is picked first, by the player (or the GM for them); Begin waits for it
+    const many = chips.length > 1, k = many ? chainPick(ch) : 0, c = chips[k] ?? null;
+    const picks = many && canOrder ? `<div class="chn-ft chn-pickrow"><span class="chn-count">Roll with</span><span class="chn-begins" role="group" aria-label="Attribute">${chips.map((x, i) => `<button type="button" class="cc-btn small chn-pick${i === k ? " primary" : ""}" data-chn="pick" data-k="${i}" aria-pressed="${i === k}">${i === k ? `${fai("fa-check")} ` : ""}${esc(x.label)}</button>`).join("")}</span></div>` : "";
+    foot = canOrder && !view.gm ? `${picks}<div class="chn-ft"><span class="chn-busy">${fai("fa-hourglass-half")} ${many ? (c ? "The GM begins." : "Pick one: then the GM begins.") : "Set the order: the GM begins."}</span></div>`
+      : canOrder ? `${picks}<div class="chn-ft"><span class="chn-count">${c ? `${n} ${ch.kind === "save" ? "Save" : "roll"}${n === 1 ? "" : "s"}, top first` : `${esc(ch.userName || "Its user")} picks first`}</span><span class="chn-begins"><button type="button" class="cc-btn small primary chn-begin" data-chn="begin"${n && c ? "" : " disabled"}>${fai("fa-play")} Begin${c?.label ? `: ${esc(c.label)}` : ""}</button></span></div>`
       : `<div class="chn-ft"><span class="chn-busy">${fai("fa-hourglass-half")} ${esc(ch.userName || "Its user")} sets the order, then the GM begins.</span></div>`;
   } else if (!over) foot = view.gm ? `<div class="chn-ft"><span class="chn-count">${esc(ch.label ? `${ch.label}, top first` : "top first")}</span><button type="button" class="cc-btn small chn-stop" data-chn="stop">${fai("fa-hand")} Stop the chain</button></div>` : "";
   else if (stop && ch.kind === "save") foot = `<div class="chn-end stop">${fai("fa-ban")}<span><b>The chain stops:</b> ${esc(stop.name)}'s Save is a Tier ${esc(stop.tier)}${stop.crit ? ", a Critical" : ""}.</span></div>`;   // v0.0.784

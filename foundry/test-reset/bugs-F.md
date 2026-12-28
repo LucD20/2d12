@@ -47,7 +47,7 @@
 
 ## For Lucas to decide
 
-**Lucas answered on 2026-12-28 (branch `pack-answers-13`, v0.1.25):** 5, only the GM begins a chain, and a player's use buttons on the Start of the Encounter card wait for the GM's Begin [n1036-gm-begins]; 6, the crosshairs stay as they are.
+**Lucas answered on 2026-12-28 (branch `pack-answers-13`, v0.1.25):** 5, only the GM begins a chain (its player picks the Attribute first, when it has two), and a player's use buttons on the Start of the Encounter card wait for the GM's Begin [n1036-gm-begins]; 6, the crosshairs stay as they are.
 
 ### 5. The GM and the player press Begin in the same instant: two windows
 

@@ -43,6 +43,8 @@ export function retargetChain(ch, links = []) {
 }
 /** Before Begin: a creature leaves the chain (the order closes up). */
 export const removeLink = (ch, i) => (ch?.cur !== -1 ? ch : { ...ch, order: ch.order.filter(x => x !== Number(i)) });
+/** v0.1.25 (Lucas: the player picks the Attribute before the GM's Begin). Before Begin: the k-th chip is picked. */
+export const pickChip = (ch, k) => (ch?.cur !== -1 || !ch.chips?.[Number(k)] ? ch : { ...ch, pick: Number(k) });
 /** Begin with the k-th chip (its Attribute, chosen once: Lucas, Q5): the first link is now; the order is locked. */
 export function beginChain(ch, k = 0, userId = "") {
   if (ch?.cur !== -1 || !ch.order.length) return ch;
@@ -141,12 +143,14 @@ async function writeHere(msg, ch, bottom = false) {
   await msg.update({ content, [`flags.${F}.chainRun`]: ch });
   return msg;
 }
+const begun = new Set();   // v0.1.25: the chains this client (the GM's) began, known before the card holds it
 /** Saves the chain's state (its author or the GM writes; anyone else asks the GM) and waits until the card holds it. */
 async function saveChain(ch, { bottom = false } = {}) {
   ch = { ...ch, rev: (Number(ch.rev) || 0) + 1 };
   const msg = chainMsg(ch.id);
   if (!msg) return ch;
-  if (msg.isOwner) { await writeHere(msg, ch, bottom); return ch; }
+  // v0.1.25: before Begin a player's change goes through the GM too, whose client drops one that crosses the Begin (it would unbegin the chain)
+  if (msg.isOwner && (game.user.isGM || ch.cur !== -1 || !game.users?.activeGM)) { await writeHere(msg, ch, bottom); return ch; }
   if (!game.users?.activeGM) { ui.notifications.warn("No GM is connected to update this card."); return ch; }
   game.socket.emit("system.twod12", { type: "crWrite", ch, bottom });
   for (let t = 0; t < 40 && (Number(stateOf(ch.id)?.rev) || 0) < ch.rev; t++) await new Promise(r => setTimeout(r, 100));
@@ -262,14 +266,18 @@ async function act(msg, what, el = null, ids = null) {
   if (what === "up" || what === "down") return saveChain(moveRow(ch, i, what === "up" ? -1 : 1));
   if (what === "rm") return saveChain(removeLink(ch, i));
   if (what === "order") return saveChain(setOrder(ch, ids));
+  if (what === "pick") return saveChain(pickChip(ch, el?.dataset?.k));
   if (what === "retarget") {
     const me = await actorOfUuid(ch.actorUuid);
     if (ch.kind === "save" && ch.cur === -1) await (await import("./inline.mjs")).retargetSave(msg);   // v0.0.784: the Save card's rows follow (found by token, never by place)
     return saveChain(retargetChain(ch, linksNow(ch.actorUuid, me?.getActiveTokens?.()[0]?.document?.uuid ?? "")));
   }
   if (what === "begin") {   // one Begin: the second click finds the chain begun and does nothing; v0.1.25 (Lucas): the GM's alone
-    if (ch.cur !== -1 || !game.user.isGM) return;
-    await saveChain(beginChain(ch, el?.dataset?.k ?? 0, game.user.id));
+    if (ch.cur !== -1 || !game.user.isGM || begun.has(ch.id)) return;
+    const many = (ch.chips ?? []).length > 1, k = many ? ch.pick : 0;
+    if (many && !ch.chips[k]) return ui.notifications.info(`${ch.userName || "Its user"} picks the Attribute first.`);
+    begun.add(ch.id);
+    await saveChain(beginChain(ch, k, game.user.id));
     return driveChain(ch.id);
   }
   if (what === "roll") {   // the row now's window again (a closed window, a player who left): this client walks on
@@ -298,6 +306,6 @@ export function registerChainSocket() {
       game.socket.emit("system.twod12", { type: "crRunDone", userId: d.from, reqId: d.reqId, res });
     });
     registerSocketHandler("crRunDone", d => { if (d.userId === game.user.id) linkReply(d.reqId, d.res); });
-    registerSocketHandler("crWrite", async d => { const msg = d?.ch?.id ? chainMsg(d.ch.id) : null; if (msg) await writeHere(msg, d.ch, !!d.bottom); }, { gmOnly: true });
+    registerSocketHandler("crWrite", async d => { const msg = d?.ch?.id ? chainMsg(d.ch.id) : null; if (msg && !(d.ch.cur === -1 && (begun.has(d.ch.id) || stateOf(d.ch.id)?.cur !== -1))) await writeHere(msg, d.ch, !!d.bottom); }, { gmOnly: true });
   }).catch(() => {});
 }

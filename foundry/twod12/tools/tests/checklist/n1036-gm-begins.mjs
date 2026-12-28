@@ -10,9 +10,12 @@ const old = await T.tobin(async (K, X) => {   // a card drawn by an older versio
   return { has, cur: K.messages.findLast(m => m.getFlag("twod12", "chainRun")).getFlag("twod12", "chainRun").cur };
 });
 check("the player's card has no Begin, and a Begin sent from it begins nothing", !old.has && old.cur === -1, old);
-await Promise.all([T.gm((K, X) => X.press("begin")), T.tobin((K, X) => X.press("begin"))]); await pause(900);
+await T.tobin((K, X) => X.press("pick", null, 0)); await pause(250);
+// the GM begins while the player still changes the order: the change that crosses the Begin is dropped, the chain goes on
+await Promise.all([T.gm((K, X) => X.press("begin")), T.tobin((K, X) => X.press("down", "Orc Warrior"))]); await pause(900);
 const open = await openWindows(T);
-check("Begin pressed by the GM and by the player at once opens one window, on the player's screen", Object.keys(open).join() === "tobin" && open.tobin.length === 1, open);
+const run = await T.gm(K => K.messages.findLast(m => m.getFlag("twod12", "chainRun")).getFlag("twod12", "chainRun").cur);
+check("the GM's Begin opens one window, on the player's screen, and a change of the player's at that instant doesn't unbegin it", Object.keys(open).join() === "tobin" && open.tobin.length === 1 && run >= 0, [open, run]);
 
 // ---- the Start of the Encounter card
 const look = id => T[id](async (K, X) => {

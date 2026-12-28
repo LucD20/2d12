@@ -4403,6 +4403,7 @@ function card(t) {
 const cardWhen = (t, ask, what, timeout = 6000) => t.until(() => { const c = card(t); return c && ask(c) ? c : null; }, { what: `the chain's card: ${what}`, timeout });
 /** A button of the chain's card, a creature's row's when it is named. */
 const button = (t, act, name = null) => { const c = t.need(card(t), "the chain's card"), at = name ? t.need(c.rows.find(r => r.name.startsWith(name)), `${name}'s row on the card`).el : c.el; return t.need(at.querySelector(act.startsWith("[") ? act : `[data-chn="${act}"]`), `the card's button ${act}${name ? ` of ${name}` : ""}`); };
+const PICK = k => `[data-chn="pick"][data-k="${k}"]`;   // v0.1.25: the Attribute is picked before Begin
 async function press(t, act, name = null) { const rev = Number(card(t)?.st.rev) || 0; await t.click(button(t, act, name)); await cardWhen(t, c => (Number(c.st.rev) || 0) > rev, `written after ${act}`); await t.sleep(80); return card(t); }
 /** Uses a [Chain] Action against these creatures; the card it posts. */
 async function startChain(t, who, action, targets) {
@@ -4764,8 +4765,8 @@ __x.default = {
   "chain-begin": {
     async setup(t) { await tumbleSetup(t); await tumbleBane(t, "Orc"); },
     parts: [
-      { claim: "chain-begin#1", timeout: 45000, text: "Begin: Appeal, pressed twice: one window at a time, (link 1 of 3) to (link 3 of 3), on the screen and free, each against its creature's Appeal DC; the orc's alone has the Bane; each roll's card comes, the chain's card under it", async run(t) {
-        await startChain(t, "Tobin", "Tumble", LINKS); const b = button(t, "begin"), dc = n => 11 + t.who(n).actor.system.attributes.appeal, mod = t.who("Tobin").actor.system.attributes.appeal; t.equal("the first button", words(b), "Begin: Appeal"); await t.click(b); if (b.isConnected && !b.disabled) await t.click(b);
+      { claim: "chain-begin#1", timeout: 45000, text: "Begin waits for the Attribute; Appeal picked and Begin pressed twice: one window at a time, (link 1 of 3) to (link 3 of 3), on the screen and free, each against its creature's Appeal DC; the orc's alone has the Bane; each roll's card comes, the chain's card under it", async run(t) {
+        await startChain(t, "Tobin", "Tumble", LINKS); t.check("Begin waits for the Attribute", button(t, "begin").disabled); await press(t, PICK(0)); const b = button(t, "begin"), dc = n => 11 + t.who(n).actor.system.attributes.appeal, mod = t.who("Tobin").actor.system.attributes.appeal; t.equal("picked, the button", words(b), "Begin: Appeal"); await t.click(b); if (b.isConnected && !b.disabled) await t.click(b);
         for (const [k, [name, faces]] of [["Orc", [7, 8]], ["Goblin", [5, 6]], ["Ogre", [9, 10]]].entries()) {
           const w = await t.window(new RegExp(`${name}.*\\(link`), { timeout: 6000 }); await t.sleep(250); t.check(`${name}: (link ${k + 1} of 3)`, titleOf(w).endsWith(`(link ${k + 1} of 3)`), titleOf(w)); t.equal(`${name}: one window`, rollWindows().map(titleOf).length, 1); wellPlaced(t, `the window (link ${k + 1} of 3)`, w); const said = words(w.element);
           t.check(`${name}: against its own Appeal DC`, dcIn(w) === dc(name) || new RegExp(`Against ${name}: Appeal DC ?${dc(name)}\\b`).test(said), `${dcIn(w)}, expected ${dc(name)}`); t.equal(`${name}: the Bane in its window`, /▼1 Off Balance/.test(said), name === "Orc");
@@ -4779,14 +4780,14 @@ __x.default = {
       { claim: "chain-begin#2", fresh: true, text: "the Effect that Set it up makes gives the orc's window its Bane (bugs-F.md, 4)", async run(t) {
         const orc = t.who("Orc"), I = Item.implementation ?? Item, none = async () => {}; for (const e of [...orc.actor.effects].filter(x => /Off Balance/.test(x.name))) await e.delete();
         await (await t.system("checkstage")).stageRecipes()["chain-begin"].stage({ spawn: async n => ({ actor: n === ORC ? orc.actor : null }), createWorldEffect: async (name, rules) => new I({ _id: "liveRecipeBane00", name, type: "effect", img: "icons/svg/aura.svg", system: { rules } }), startCombat: none, select: none, target: none }); t.check("the recipe gave the orc its Effect", [...orc.actor.effects].some(e => /Tumble Bane/.test(e.name)), [...orc.actor.effects].map(e => e.name));
-        await startChain(t, "Tobin", "Tumble", ["Orc", "Goblin"]); await t.click(button(t, "begin")); const w = await t.window(/link 1 of 2/); t.check("the orc's window has its 1 Bane", /▼1 Tumble Bane/.test(words(w.element)), () => words(w.element).slice(0, 280));
+        await startChain(t, "Tobin", "Tumble", ["Orc", "Goblin"]); await press(t, PICK(0)); await t.click(button(t, "begin")); const w = await t.window(/link 1 of 2/); t.check("the orc's window has its 1 Bane", /▼1 Tumble Bane/.test(words(w.element)), () => words(w.element).slice(0, 280));
       } },
       { claim: "chain-begin#3", fresh: true, text: "a Tier 1 stops Tumble's chain, as its Basic Action says (bugs-F.md, 2)", async run(t) {
         const c = await startChain(t, "Tobin", "Tumble", LINKS); t.check("the card says that the chain can stop", !/goes to the last target/.test(c.rule), c.rule);
-        await t.click(button(t, "begin")); await rollIn(t, await t.window(/link 1 of 3/), [1, 2]); const e = await cardWhen(t, x => /T\d/.test(x.rows[0].words), "the first roll"); t.equal("the first roll is a Tier 1", e.st.rows[0].tier, 1); t.equal("the chain has stopped there", e.st.cur, -2);
+        await press(t, PICK(0)); await t.click(button(t, "begin")); await rollIn(t, await t.window(/link 1 of 3/), [1, 2]); const e = await cardWhen(t, x => /T\d/.test(x.rows[0].words), "the first roll"); t.equal("the first roll is a Tier 1", e.st.rows[0].tier, 1); t.equal("the chain has stopped there", e.st.cur, -2);
       } },
       { claim: "chain-begin#1", kind: "player", fresh: true, text: "the GM presses Begin: every window opens on Tobin's player's screen only, one after another, and their rolls reach the GM's card", async run(t) {
-        const p = await seat(t, "Tobin"); await startChain(t, "Tobin", "Tumble", LINKS); await press(t, "begin"); await t.sleep(900); const here = t.appears(".application.rolldlg"); t.equal("no roll window on the GM's page", rollWindows().map(titleOf), []);
+        const p = await seat(t, "Tobin"); await startChain(t, "Tobin", "Tumble", LINKS); await t.ask(`${PJ}no card Tumble, clique em Appeal. O botão ficou marcado, sem nenhum Begin no card do jogador?`); t.equal("the player's choice is on the GM's Begin", words(button(t, "begin")), "Begin: Appeal"); await press(t, "begin"); await t.sleep(900); const here = t.appears(".application.rolldlg"); t.equal("no roll window on the GM's page", rollWindows().map(titleOf), []);
         await t.ask(`${PJ}abriu uma janela só, inteira na tela, "Appeal roll vs Orc" com "(link 1 of 3)", e com 1 Bane (▼1 Off Balance)? Ainda não role.`);
         await t.ask(`${PJ}aperte Roll. Abriu em seguida a do Goblin, "(link 2 of 3)", sem Bane? Role essa e a próxima; depois aperte OK aqui.`);
         const c = await cardWhen(t, x => x.st.cur === -2, "over", 5000), did = c.st.order.map(i => c.st.rows.find(r => r.i === i)).filter(r => ["done", "stop"].includes(r.state)); t.check("the rolls are on the GM's card", did.length === 3 || did.at(-1)?.state === "stop", c.rows.map(r => r.words)); t.check("each with its total against that creature's Appeal DC", did.every(r => Number.isFinite(r.total) && r.dc === 11 + t.who(r.name).actor.system.attributes.appeal), did.map(r => [r.name, r.total, r.dc]));
@@ -4799,7 +4800,7 @@ __x.default = {
     async setup(t) { await tumbleSetup(t); await tumbleBane(t, "Orc"); },
     parts: [
       { claim: "chain-gm#flow", timeout: 45000, text: "with nobody for Tobin, Begin: Instinct gives the GM every window, one at a time, each against its creature's Instinct DC", async run(t) {
-        await startChain(t, "Tobin", "Tumble", LINKS); const b = t.need([...card(t).el.querySelectorAll('[data-chn="begin"]')].find(x => /Instinct/.test(words(x))), "Begin: Instinct"); await t.click(b);
+        await startChain(t, "Tobin", "Tumble", LINKS); await press(t, PICK(1)); const b = button(t, "begin"); t.equal("the button", words(b), "Begin: Instinct"); await t.click(b);
         for (const [k, [name, faces]] of [["Orc", [7, 8]], ["Goblin", [6, 9]], ["Ogre", [9, 10]]].entries()) {
           const w = await t.window(new RegExp(`${name}.*\\(link`), { timeout: 6000 }), dc = 11 + t.who(name).actor.system.attributes.instinct; await t.sleep(200); t.check(`${name}: (link ${k + 1} of 3)`, titleOf(w).endsWith(`(link ${k + 1} of 3)`), titleOf(w)); t.equal(`${name}: one window, an Instinct roll`, rollWindows().map(x => /^Instinct roll/.test(titleOf(x))), [true]); t.check(`${name}: against its Instinct DC`, dcIn(w) === dc || new RegExp(`Instinct DC ?${dc}\\b`).test(words(w.element)), `${dcIn(w)}, expected ${dc}`);
           await rollIn(t, w, faces); const c = await cardWhen(t, x => /T\d/.test(x.rows[k].words), `${name}'s result`); t.equal(`${name}: that DC is on its row`, c.st.rows.find(x => x.name === name).dc, dc);
@@ -4931,7 +4932,7 @@ function trailDrawn(t, r, from) {
 }
 return __x; })()
 ];
-export const built = "54331ad020";
+export const built = "a58198b4d1";
 export const recipes = Object.assign({}, ...SETS.map(s => s.default));
 export const runner = RUNNER;
 export const start = () => RUNNER.start({ recipes, built });

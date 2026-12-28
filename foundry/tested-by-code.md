@@ -16,7 +16,7 @@ Expect: The Action buttons are off ("The Actions open once the GM begins."). See
 Do: As the GM, press Begin.
 Expect: The player's Action buttons are on.
 Do: As the player, use Tumble on three creatures and look at its card.
-Expect: The order can be changed, with no Begin: "Set the order: the GM begins."
+Expect: The order can be changed and Appeal or Instinct picked, with no Begin. The GM's Begin is off until one is picked, then names it.
 
 ### n1035-damage-once · v0.1.24 · A Save card's damage is dealt once
 Setup: The test Save chain of chain-save, against **Aveline (level 1)** and **Durgan (level 1)**.
@@ -87,7 +87,7 @@ Expect: Its 1 Emanation asks each creature's Instinct Save.
 
 ### chain-gm · v0.0.783 · The player logged out: the GM rolls
 Setup: The test chain-begin again, with **Tobin**'s player logged out.
-Do: As the GM, click Begin: Instinct.
+Do: As the GM, pick Instinct for Tobin, then click Begin: Instinct.
 Expect: The GM gets every window, each against that creature's Instinct DC.
 
 ### n1027-init-list · v0.1.12 · The Initiative window's list
@@ -1592,7 +1592,7 @@ Expect: No handles, arrows, crosses or Begin, only "Tobin sets the order, then t
 
 ### chain-begin · v0.0.783 · Begin: one window a creature, in order
 Setup: Give the **Orc Warrior** an Effect "rolls against them, 1 Bane, only Tumble" (action:name:tumble). **Tobin**'s card, with his player logged in.
-Do: As the GM, click Begin: Appeal (the player's card has no Begin).
+Do: As the player, pick Appeal (their card has no Begin). As the GM, click Begin: Appeal.
 Expect: One window at a time on the player's screen, "(link 1 of 3)" then "(link 2 of 3)", each against that creature's Appeal DC. Begin can't be clicked twice, and the order can't change any more.
 Do: Open each window's Banes.
 Expect: The Orc Warrior's has its 1 Bane, the others don't.
