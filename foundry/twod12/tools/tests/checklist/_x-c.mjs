@@ -126,7 +126,7 @@ export const pageOf = html => { const d = new Node_("div"); d.innerHTML = html; 
 const FEW = new Set(["position", "scale", "anchor", "pivot", "style"]);
 /** A PIXI object that remembers the rectangles it was asked to fill (whole squares), its circles and its children, and answers itself to the rest. */
 function gfx(K, keep) {
-  const t = { children: [], fills: [], circles: [], rects: [], destroyed: false, fill_: null };
+  const t = { children: [], fills: [], circles: [], hues: [], rects: [], destroyed: false, fill_: null, line_: null };
   const p = new Proxy(t, { get(o, k) {
     if (k in o) return o[k];
     if (typeof k !== "string" || k === "then") return undefined;
@@ -136,7 +136,7 @@ function gfx(K, keep) {
     if (k === "parent") return null;
     return (...a) => {
       if (k === "beginFill") { o.fills.push(a[0]); o.fill_ = a[0]; } else if (k === "endFill") o.fill_ = null; else if (k === "drawRect") o.rects.push({ i: Math.round(a[1] / GS), j: Math.round(a[0] / GS), color: o.fill_, side: a[2] });
-      else if (k === "drawCircle") o.circles.push([a[0] / GS, a[1] / GS]); else if (k === "clear") { o.fills = []; o.circles = []; o.rects = []; } else if (k === "destroy") { o.destroyed = true; if (a[0]?.children) for (const c of o.children) c.destroy?.({ children: true }); }
+      else if (k === "lineStyle") o.line_ = a[1]; else if (k === "drawCircle") { o.circles.push([a[0] / GS, a[1] / GS]); o.hues.push(o.line_); } else if (k === "clear") { o.fills = []; o.circles = []; o.hues = []; o.rects = []; } else if (k === "destroy") { o.destroyed = true; if (a[0]?.children) for (const c of o.children) c.destroy?.({ children: true }); }
       else if (k === "addChild") { o.children.push(...a); return a[0]; } else if (k === "removeChildren") return o.children.splice(0);
       return p;
     };
@@ -188,6 +188,8 @@ export async function mapTable() {
   globalThis.PIXI = { Graphics: mk(true), Container: mk(false), Text: mk(false), TextStyle: mk(false), Rectangle: mk(false), Sprite: mk(false) };
   canvas.interface = gfx(K, false); canvas.controls = gfx(K, false);
   K.live = () => K.map.gfx.filter(g => !g.destroyed);
+  /** The line color each circle of K.rings() was drawn with. */
+  K.ringColors = () => K.live().flatMap(g => g.hues);
   /** The squares ("column,row") painted on the map now, of this color (any when none is given). */
   K.painted = (color = null) => [...new Set(K.live().flatMap(g => g.rects).filter(r => r.side === GS && (color === null || r.color === color)).map(ck))].sort();
   /** The bar while an area is placed: its text, a warning or not, its buttons by their words. */

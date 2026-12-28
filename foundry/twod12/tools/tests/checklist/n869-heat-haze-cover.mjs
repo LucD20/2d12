@@ -7,7 +7,7 @@
 // Do: Use the 1 AP Version.  Expect: It still places its 2 Emanation.
 // The Strike is the orc's Barbed Javelin (the ally is 2 squares away, past the Reach of its hands). A use that starts itself over without end would
 // freeze this file as it does the browser: it is stopped after 200 starts, and its check fails.
-import { mapTable, pageOf, check, needsEyes, done, pause, until, aim } from "./_x-c.mjs";
+import { mapTable, pageOf, check, needsEyes, note, done, pause, until, aim } from "./_x-c.mjs";
 const K = await mapTable();
 const ragde = K.actor("Ragde (level 1)"), orc = K.actor("Orc Warrior"), ally = K.actor("Durgan (level 1)"), r = K.place(ragde, 5, 5); K.place(orc, 4, 5); K.place(ally, 6, 5);
 await K.startFight([ragde, orc, ally]);
@@ -42,14 +42,17 @@ check("0 AP from the Token HUD: the same", worked(hud), hud);
 await smoke()?.delete();
 
 // ---- the orc's Strike on the ally behind him; the smoke is put on him from the compendium, whatever the use did
+let named = "";   // what the window counts the cover's Banes as (each kind of Bane has its limit): "field"
 const strike = async () => {
   game.combat.turn = game.combat.turns.findIndex(c => c.actor === orc); aim(orc, ally); let row = "";
-  await K.play(orc, K.own(orc, "Barbed Javelin", "action"), { roll: false, look: w => { K.foldsOpen(w); row = pageOf(K.winHtml(w)).querySelector('[data-id="syn:cover"]')?.closest(".rd-line")?.textContent.replace(/\s+/g, " ").trim() ?? "no cover"; } });
+  await K.play(orc, K.own(orc, "Barbed Javelin", "action"), { roll: false, look: w => { K.foldsOpen(w); named = w.inp.chips?.find(x => x.id === "syn:cover")?.bb ?? ""; row = pageOf(K.winHtml(w)).querySelector('[data-id="syn:cover"]')?.closest(".rd-line")?.textContent.replace(/\s+/g, " ").trim() ?? "no cover"; } });
   game.combat.turn = game.combat.turns.findIndex(c => c.actor === ragde); return row;
 };
 const drop = () => { aim(ragde); return K.dropOnToken(r, "Heat Haze (Smoke)"); };   // his token selected: the Effect is his own
-await drop(); const medium = await strike();
-check("with the smoke, the orc's dialog has Medium cover, 2 Banes", /^▼2 ?Medium cover/.test(medium), medium);
+await drop(); const medium = await strike(), kind = named;
+check("with the smoke, the orc's dialog has Medium cover, 2 Banes, and counts them as Field", /^▼2 ?Medium cover/.test(medium) && kind === "field", [medium, kind]);
+K.put(r, 5, 7); const aside = await strike(); K.put(r, 5, 5); const between = await strike();
+check("that cover is Ragde's: with him 2 squares aside, his smoke still on, there is none", aside === "no cover" && !!smoke() && between === medium, [aside, between]);
 await smoke().delete(); const low = await strike();
 await drop(); const again = await strike(); await gate("Earth Gate"); const off = await strike();
 check("the Effect removed: Low again, 1 Bane", /^▼1 ?Low cover/.test(low), low);
@@ -60,5 +63,6 @@ await gate("Fire Gate"); await haze.unsetFlag("twod12", "used"); let bar = null;
 await K.play(ragde, haze, { ap: 1, confirm: b => { bar = K.text(b.el.innerHTML).replace(/\s+/g, " "); } });
 const z = K.zones()[0];
 check("1 AP: it shows its 2 Emanation around him, and places it", /2 Emanation/.test(bar ?? "") && !!z && z.cells.includes("3,5") && z.cells.includes("7,5") && !z.cells.includes("2,5"), [bar, z?.cells]);
+note(`for Lucas to decide (bugs-C.md): the dialog doesn't say whose cover it is. The row reads: ${medium}`);
 needsEyes("In Foundry: the 0 AP Version from the dialog and from the HUD (the browser must not freeze).");
 done();

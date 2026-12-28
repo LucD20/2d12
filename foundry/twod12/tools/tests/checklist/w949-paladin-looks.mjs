@@ -2,7 +2,7 @@
 // Do: When Durgan (level 1) uses Lay On Hands on an ally 5 or more squares away, press "Advance 4".  Expect: The straight-line bar opens, and he stops after 4 squares.
 // Do: When damage meets Guard, click the "=" beside Undo.  Expect: The Guard line is easy to find in the report.
 // The Action is used through its real roll window; the bar is chargepick.mjs's, its button pressed. The damage card is ccdamage.mjs's, applied by its own button.
-import { mapTable, pageOf, check, needsEyes, done, until, pause, aim } from "./_x-c.mjs";
+import { mapTable, pageOf, check, needsEyes, note, done, until, pause, aim } from "./_x-c.mjs";
 const K = await mapTable();
 const durgan = K.actor("Durgan (level 1)"), sylwen = K.actor("Sylwen (level 1)"), orc = K.actor("Orc Warrior");
 const d = K.place(durgan, 5, 5), s = K.place(sylwen, 12, 5); K.place(orc, 20, 20);
@@ -17,7 +17,7 @@ check("the straight-line bar opens, with its Advance 4 button", /Lay On Hands/.t
 await go.click(); await until(() => over); await pause(60);
 check("pressed, he goes straight toward her and stops after 4 squares", K.at(d) === "9,5" && way.every(p => p.endsWith(",5")) && !bar(), way);
 await used;
-check("(not in the Expect) the Setup's squares are the Action's own: he spends its 1 AP of his 4, no Advance", K.flag(durgan, "ap") === 3, K.flag(durgan, "ap"));
+note(`for Lucas to decide (bugs-C.md; not in the Expect): with its 4 squares of Setup the Action takes him from 4 AP to ${K.flag(durgan, "ap")}: 1 for it, the rest for an Advance.`);
 
 // ---- damage that meets his Guard
 const E = await K.mod("effects"), CC = await K.mod("ccdamage");

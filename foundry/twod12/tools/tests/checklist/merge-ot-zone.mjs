@@ -17,7 +17,8 @@ const clearWin = await opened(); aim(ragde);
 
 await K.play(ragde, K.own(ragde, "Heat Shimmer", "action"), { at: () => { K.mouse(8, 6); K.clickMap(8, 6); } });
 const z = K.zones(), tip = await K.zoneTip(8.5, 6.5);
-check("Heat Shimmer placed: a 2 Burst Zone (12 squares around the point), for 1 round", z.length === 1 && z[0].name === "Heat Shimmer" && z[0].cells.join(" ") === "6,5 6,6 7,4 7,5 7,6 7,7 8,4 8,5 8,6 8,7 9,5 9,6" && z[0].remaining === 1, z.map(x => [x.name, x.cells, x.remaining]));
+check("Heat Shimmer placed: a 2 Burst Zone (12 squares around the point)", z.length === 1 && z[0].name === "Heat Shimmer" && z[0].cells.join(" ") === "6,5 6,6 7,4 7,5 7,6 7,7 8,4 8,5 8,6 8,7 9,5 9,6", z.map(x => [x.name, x.cells]));
+check("it is there for 1 round", z[0]?.remaining === 1, z.map(x => x.remaining));
 check('hovered, its card says Everyone, [OT: Obscured], 1 round', /^Heat Shimmer Everyone:? \[OT: Obscured\].* 1 round$/.test(tip), tip);
 
 const now = sees(), win = await opened();

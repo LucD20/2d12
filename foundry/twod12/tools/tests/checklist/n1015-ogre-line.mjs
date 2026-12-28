@@ -2,7 +2,8 @@
 // Setup: The Ogre Chieftain on open floor between pews; Tobin (level 1) beside its upper row, Sylwen (level 1) 3 squares away in its lower row.
 // Do: Use Crack the Ground and aim at Sylwen, then press E or click Start on the bar.
 // Expect: Start goes from 2/2 to 1/2, and the Line passes over Tobin and Sylwen.
-// Do: Drag the ogre 4 squares straight.  Expect: The ruler reads 4.
+// Do: Drag the ogre 4 squares straight.
+// Expect: The ruler reads 4. If not, tell Claude and paste `game.twod12.rulerTrace()`: call it, drag, call it again.
 // The Action is used (actions.mjs useAction) and its area aimed by the real placement (template.mjs), its keys and its bar's button pressed. The ruler is
 // Foundry's measure asking the system's cost function; what 14.368 itself prices a big token between the pews (Lucas's fight: 5 for 4) is given to it.
 import { mapTable, check, needsEyes, done, aim, pause } from "./_x-c.mjs";

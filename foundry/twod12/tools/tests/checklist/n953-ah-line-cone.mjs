@@ -1,5 +1,6 @@
 // foundry/to-test.md, n953-ah-line-cone (v0.0.958): "Line, Cone and Over heads in Area height".
-// Do: As GM, open Area height (2d12 Tools) and select no token. Press Line, and + until the size is 8.
+// Setup: As GM, open Area height (2d12 Tools) and select no token.
+// Do: Press Line, and + until the size is 8.
 // Expect: A Line starts at a player's character. The list says who it hits.
 // Do: In the window's map, press on the Ash Acolyte and drag to Tirza (level 1).  Expect: The Line now starts at the Acolyte and hits Tirza.
 // Do: Press Cone, set the size to 5 and drag around the Acolyte.

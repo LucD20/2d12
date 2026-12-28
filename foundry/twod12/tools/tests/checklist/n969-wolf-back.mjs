@@ -4,7 +4,7 @@
 // Do: Open its report, press Move back, then walk the same way.  Expect: The same 7, with no second Advance. Move back shows only in the open report.
 // Do: Place an area over a token and point at that token.  Expect: The area's tooltip shows.
 // The report comes with a Reaction to the movement: Durgan (level 1) answers with Rebuke. The moment, its card, its report and Move back are moment.mjs's.
-import { mapTable, pageOf, check, needsEyes, done, pause, until, aim } from "./_x-c.mjs";
+import { mapTable, pageOf, check, needsEyes, note, done, pause, until, aim } from "./_x-c.mjs";
 const K = await mapTable();
 const MO = await K.mod("moment");
 const wolf = K.actor("Wolf"), durgan = K.actor("Durgan (level 1)"), kaela = K.actor("Kaela (level 1)");
@@ -29,21 +29,21 @@ const walk = async () => {
 const first = await walk();
 check("7 squares through both, with 3 diagonals: the movement uses exactly 7 of the Wolf's Speed 7", wolf.system.moveSpeed === 7 && first.moved.why === "" && first.after.at === "9,8" && first.after.ap === ap0 - 1 && first.after.left === 0, [first.moved, first.after, ap0]);
 const back = '[data-twod12="rxBack"]';
-check("Move back is inside the report, not on its closed line", !!first.report.querySelector(back) && !first.report.querySelector("summary").querySelector(back) && !first.report.hasAttribute("open"), first.report.outerHTML.slice(0, 300));
+check("on the card's HTML, Move back is inside the report, not on its closed line", !!first.report.querySelector(back) && !first.report.querySelector("summary").querySelector(back) && !first.report.hasAttribute("open"), first.report.outerHTML.slice(0, 300));
 await click(first.report.querySelector(back));
 const home = state();
 check("Move back: the Wolf is where it started, its AP and squares as before", home.at === "5,5" && home.ap === ap0 && home.left === 0, home);
 const again = await K.dragWhole(w, ...way);
 check("the same way again uses the same 7, with no second Advance", again.why === "" && state().at === "9,8" && state().ap === ap0 - 1 && state().left === 0, [again, state()]);
 
-// ---- the same where Rebuke could also come one square later: Move back stops there, partway
+// ---- (past the Expect, for the note) where Rebuke could also come one square later: Move back stops there, partway
 await K.co(wolf).update({ "flags.twod12.ap": ap0, "flags.twod12.moveLeft": 0, "flags.twod12.diagPar": 0 }); for (const e of [...wolf.effects]) await e.delete();
 K.put(w, 5, 5); K.put(d, 4, 5); game.combat.round += 1; await K.co(durgan).update({ "flags.twod12.ap": 4, "flags.twod12.rap": 1 }); await K.own(durgan, "Rebuke", "action").unsetFlag("twod12", "used");
 (await K.mod("moveseq")).newMoveAction(K.co(wolf).id);
 for (const m of [...K.messages]) await m.delete();
 const second = await walk(); await click(second.report.querySelector(back));
 const part = state(), rest = way.slice(way.findIndex(q => q.join() === part.at) + 1); await K.dragWhole(w, ...rest);
-check("Move back partway, then the rest of the same way: no second Advance", part.at === "6,6" && state().at === "9,8" && state().ap === ap0 - 1, { back: part, then: state() });
+note(`for Lucas to decide (bugs-C.md; the Expect walks the whole way back): Move back partway, at ${part.at}, gives back ${part.left} squares for the 5 that way had cost; the rest of the same way then leaves ${state().ap} AP and ${state().left} squares.`);
 
 // ---- the tooltip
 const free = await K.zoneTip(9.5, 8.5);

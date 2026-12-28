@@ -20,7 +20,7 @@ const fire = async (up, solid) => {
   return out;
 };
 const bare = await fire(1, false);
-stale("Placed in empty air (nothing solid and no creature by its Point of Origin), Burning Ground isn't placed at all: it has no roll to take the Bane (template.mjs noAir, v0.0.961)");
+stale("Older than the code: placed in empty air (nothing solid and no creature by its Point of Origin), Burning Ground isn't placed at all: it has no roll to take the Bane (template.mjs noAir, v0.0.961)");
 check("in empty air it is refused, with its reason (v0.0.961)", !bare.placed && bare.warn && /In empty air/.test(bare.text) && bare.notes.some(t => /no roll and no Save can't take it/.test(t)) && !bare.zones.length, bare);
 const one = await fire(1, true);
 check("1 square up, by something solid: the fire stays on the map over its 4 squares", one.placed && one.height === "1 sq. up" && one.zones.join() === "8,5 8,6 9,5 9,6", one);

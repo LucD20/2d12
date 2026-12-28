@@ -33,8 +33,12 @@ check("the orc enters the Trail: one card of 2 Fire damage on it, from Kaela", h
 const was = orc.system.vigorLeft; await K.apply(hit[0].msg);
 check("applied, it takes 2", was - orc.system.vigorLeft === 2, [was, orc.system.vigorLeft]);
 n = K.messages.length;
-await K.drag(o, [7, 5]); await pause(100); await endTurn(c); await pause(100);
-check("another of its squares, and the end of its turn there: no more that round", !K.damageCards(n).length && o.x === 700, K.damageCards(n).map(x => x.name));
+await K.drag(o, [7, 5]); await pause(100);
+check("another of its squares: no more that round", !K.damageCards(n).length && K.at(o) === "7,5", K.damageCards(n).map(x => x.name));
+await K.drag(o, [7, 4]); const out = K.at(o); await K.drag(o, [7, 5]); await pause(100);
+check("it leaves the Trail and comes back in the same round: no more either", out === "7,4" && K.at(o) === "7,5" && c.round === 1 && !K.damageCards(n).length, [out, K.at(o), c.round, K.damageCards(n).map(x => x.name)]);
+await endTurn(c); await pause(100);
+check("nor at the end of its turn there", !K.damageCards(n).length, K.damageCards(n).map(x => x.name));
 check("the Trail is still there in round 2", c.round === 2 && K.zones().length === 1, [c.round, K.zones().map(z => z.remaining)]);
 await endTurn(c); await pause(100); n = K.messages.length;
 await K.drag(o, [7, 4]); await K.drag(o, [7, 5]); await pause(100);

@@ -1,7 +1,7 @@
 // foundry/to-test.md, fx5-zone-light (v0.0.750, Rev 2): "Once: a placed Zone and an applied light follow their edits".
 // Do: Once, while Kaela (level 1)'s Burning Ground is on the map: double-click it, add a Difficult Terrain row, save.
 // Expect: The area takes the new row at once (its squares, origin and rounds stay).
-// Do: Once, while Aveline (level 1)'s Smite light is on: open the Effect from her dock, Bright 1 -> 3, save.
+// Do: Once, while Aveline (level 1)'s Smite light is on: open the Effect from her dock, Bright 1 → 3, save.
 // Expect: The token's light grows to 3 squares of Bright light.
 // The editors are the system's (item-sheet.mjs, fxsheet.mjs, fxapplied.mjs): the Details tab is drawn on a small page and its own buttons are pressed;
 // the window around it is not here. Every press saves (there is no Save button).
@@ -39,6 +39,6 @@ opened = null; FA.openApplied(fx); await until(() => opened?.ready);
 await press('[data-fr="open"][data-rid="r1"]'); await press('[data-fr="line"][data-ln="p:light"]');
 await press('[data-fr="step"][data-f="light.bright"][data-d="1"]'); await until(() => light() !== before);
 check("Smite's light on the creature it hit, edited to Bright 3: its token's light is 3 squares of Bright light at once", before === "2,4" && light() === "3,5" && orc.effects.some(e => e.id === fx.id), [before, light()]);
-stale("Smite's light is Afterglow since v0.0.613: Bright 2 (not 1), on the creature hit (its dock, not Aveline's).");
+stale("Wrong from the start: Smite's light is Afterglow since v0.0.613: Bright 2 (not 1), on the creature hit (its dock, not Aveline's).");
 needsEyes("In Foundry: the double-click on the area, the Effect opened from the dock, and the light on the screen.");
 done();

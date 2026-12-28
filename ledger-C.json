@@ -241,13 +241,40 @@
       }
      },
      {
-      "text": "Another of its squares does nothing more that round",
+      "text": "Moving to another of its squares, already inside, isn't entering it: nothing more",
       "by": "code",
-      "check": "another of its squares, and the end of its turn there: no more that round",
+      "check": "another of its squares: no more that round",
+      "mutation": [
+       {
+        "file": "module/areafx.mjs",
+        "find": "crossesInto(a, walk, before.has(a.key)) || (now.has(a.key) && !before.has(a.key))",
+        "replace": "crossesInto(a, walk, false) || now.has(a.key)"
+       },
+       {
+        "file": "module/fxrules.mjs",
+        "find": "return R > r + 1 || (R === r + 1 && Tn >= t);",
+        "replace": "return true;"
+       }
+      ]
+     },
+     {
+      "text": "Leaving the Trail and entering it again in the same round does nothing more either (once a round)",
+      "by": "code",
+      "check": "it leaves the Trail and comes back in the same round: no more either",
+      "mutation": {
+       "file": "module/fxrules.mjs",
+       "find": "if (r > R || (r === R && t > Tn)) return true;",
+       "replace": "if (r >= R) return true;"
+      }
+     },
+     {
+      "text": "Nor does ending its turn there",
+      "by": "code",
+      "check": "nor at the end of its turn there",
       "mutation": {
        "file": "module/fxrules.mjs",
        "find": "return R > r + 1 || (R === r + 1 && Tn >= t);",
-       "replace": "return R > r;"
+       "replace": "return R >= r;"
       }
      },
      {
@@ -737,13 +764,13 @@
     "n": 3,
     "claims": [
      {
-      "text": "Both have a gold ring while you aim",
+      "text": "Both have a ring in the map's gold while you aim (what the system asks to draw)",
       "by": "code",
-      "check": "aimed at the two: a gold ring on both",
+      "check": "aimed at the two: one ring around each, in the map's gold",
       "mutation": {
        "file": "module/template.mjs",
-       "find": "for (const t of hits.affected) {\n          const c",
-       "replace": "for (const t of hits.affected.slice(1)) {\n          const c"
+       "find": "rg.lineStyle(3, MK.GOLD, 0.95)",
+       "replace": "rg.lineStyle(3, MK.RED, 0.95)"
       }
      },
      {
@@ -755,6 +782,11 @@
        "find": "const flat = shape === \"line\" ? tokens.filter(t => t.id !== origin?.id) : tokens;",
        "replace": "const flat = shape === \"line\" ? tokens.filter(t => t.id !== origin?.id) : tokens.slice(1);"
       }
+     },
+     {
+      "text": "The two rings are drawn on the two tokens on the map, and the roll window comes back after Place",
+      "by": "script",
+      "how": "use Blood Bloom with the Cone, press [data-act=place], move the pointer so that the Cone covers both, then read the placement layer's children on the canvas: two circles whose getBounds() are centered on the two tokens (a tolerance of a few pixels), line color 0xd2a75a; press .lb-main and wait until the RollWindow is rendered again with both names under Their Saves"
      }
     ]
    },
@@ -793,7 +825,7 @@
      {
       "text": "Foundry's ruler reads 7 for it on the live map",
       "by": "script",
-      "how": "put two Difficult Terrain regions on the scene, drag the Wolf by pointer events (or TokenDocument#move, method dragging) along the four squares, and read the ruler's cost and the combatant's flags twod12.moveLeft and ap"
+      "how": "put two Difficult Terrain regions on the scene, measure the four squares with the token's measureMovementPath (its cost), then move the Wolf with TokenDocument#move, method \"dragging\", along them and read the combatant's flags twod12.moveLeft and ap"
      }
     ]
    },
@@ -821,15 +853,9 @@
       }
      },
      {
-      "text": "The same when Move back stops partway (the last square where the Reaction could come)",
+      "text": "In the card's HTML, Move back is only inside the report, which starts closed",
       "by": "code",
-      "check": "Move back partway, then the rest of the same way: no second Advance",
-      "bug": true
-     },
-     {
-      "text": "Move back shows only in the open report",
-      "by": "code",
-      "check": "Move back is inside the report, not on its closed line",
+      "check": "on the card's HTML, Move back is inside the report, not on its closed line",
       "mutation": {
        "file": "module/rxreport.mjs",
        "find": "${lead}<span class=\"rxr-n\">",
@@ -837,7 +863,7 @@
       }
      },
      {
-      "text": "In the chat, the button isn't visible until the report is opened",
+      "text": "In the chat, the button isn't visible until the report is opened, and its owner has it",
       "by": "script",
       "how": "find the report's <details> in the chat log, check that .rxr-back has no box (getClientRects().length 0) while it is closed and one after summary.click(); then click it"
      }
@@ -881,7 +907,7 @@
       }
      },
      {
-      "text": "The ruler's price is 2 (1 more for the pew)",
+      "text": "The system's price for that diagonal is 2 (1 more for the pew), summed as Foundry's ruler would",
       "by": "code",
       "check": "the ruler's price of that one diagonal is 2 (1 more for the pew)",
       "mutation": {
@@ -891,9 +917,9 @@
       }
      },
      {
-      "text": "1 AP is spent and 3 squares are left",
+      "text": "1 AP is spent and 3 squares are left (by the kit's own drag, with the half-way points it adds at the pew's edge)",
       "by": "code",
-      "check": "the drag spends 1 AP and leaves 3 squares",
+      "check": "the drag, with the half-way points the kit adds, spends 1 AP and leaves 3 squares",
       "mutation": {
        "file": "module/movepay.mjs",
        "find": "&& !w.intermediate && !(snapped && between(w, o)));",
@@ -903,7 +929,7 @@
      {
       "text": "Foundry's ruler label says 2 while Tobin is dragged",
       "by": "script",
-      "how": "in the Burnt Chapel, start a real drag of Tobin's token by pointer events to the pew square, read the token ruler's waypoint label (or token.measureMovementPath's cost), drop it, read the combatant's flags twod12.ap and moveLeft"
+      "how": "in the Burnt Chapel, measure Tobin's diagonal with the token's own measureMovementPath (its cost), or start a drag by pointer events and read the token ruler's label; then move Tobin with TokenDocument#move, method \"dragging\", and read the combatant's flags twod12.ap and moveLeft"
      }
     ]
    },
@@ -911,9 +937,14 @@
     "n": 2,
     "claims": [
      {
-      "text": "The orc moves",
+      "text": "The orc moves with no message in a real drag, with the points Foundry 14 itself adds (this is the test's real answer: the code half gives the points by hand)",
+      "by": "script",
+      "how": "wrap ui.notifications.warn and hook preMoveToken to keep the movement's passed.waypoints; move the orc with its TokenDocument's move() along that diagonal, method \"dragging\"; wait for its animation; check its square, that no warning came, and report whether passed.waypoints held a point marked intermediate"
+     },
+     {
+      "text": "The orc moves (by the kit's own drag, with the half-way points it adds at the pew's edge)",
       "by": "code",
-      "check": "the orc's diagonal off the pew, past Kaela, goes through",
+      "check": "the orc's diagonal off the pew, past Kaela, goes through with the half-way points the kit adds",
       "mutation": {
        "file": "module/movepay.mjs",
        "find": "&& !w.intermediate && !(snapped && between(w, o)));",
@@ -921,7 +952,7 @@
       }
      },
      {
-      "text": "No message about Kaela's space",
+      "text": "No message about Kaela's space (by the kit's own drag, with the half-way points it adds at the pew's edge)",
       "by": "code",
       "check": "with no message about Kaela's space",
       "mutation": {
@@ -931,9 +962,14 @@
       }
      },
      {
-      "text": "The same with the points Foundry 14 itself adds",
-      "by": "script",
-      "how": "move the orc by TokenDocument#move along that diagonal (method dragging), read the document's position and ui.notifications' queue"
+      "text": "A half-way point is told by Foundry's own mark (intermediate) alone, where the token doesn't stand on the squares",
+      "by": "code",
+      "check": "(the same from half off the squares: only Foundry's own mark tells the half-way points)",
+      "mutation": {
+       "file": "module/movepay.mjs",
+       "find": "&& !w.intermediate && !(snapped",
+       "replace": "&& !(snapped"
+      }
      }
     ]
    }
@@ -947,7 +983,7 @@
      {
       "text": "As written (1 square up, nothing said of what stands there) the fire covers its 4 squares",
       "by": "stale",
-      "now": "With nothing solid and no creature by its Point of Origin, a Burst in empty air costs 1 Bane, and Burning Ground has no roll to take it: the bar is red, a notice gives the reason and the click places nothing. It is placed when \"In empty air\" is turned off (a tree is there) or a creature touches the corner.",
+      "now": "Older than the code (the test is v0.0.931's, the rule v0.0.961's). With nothing solid and no creature by its Point of Origin, a Burst in empty air costs 1 Bane, and Burning Ground has no roll to take it: the bar is red, a notice gives the reason and the click places nothing. It is placed when \"In empty air\" is turned off (a tree is there) or a creature touches the corner.",
       "evidence": "foundry/twod12/module/template.mjs:515 (noAir), v0.0.961 (archive/backlogs/changelog-to-v0.0.999.md:43)"
      },
      {
@@ -993,7 +1029,7 @@
      {
       "text": "The notice is seen",
       "by": "script",
-      "how": "read ui.notifications' queue (or #notifications) after the click"
+      "how": "wrap ui.notifications.warn before the click and read what it was given; then look for the same words in #notifications"
      }
     ]
    },
@@ -1063,12 +1099,6 @@
        "find": "const points = go.cells.slice(1).map(cl => tl0(cl));",
        "replace": "const points = go.cells.slice(2).map(cl => tl0(cl)).slice(0, -1);"
       }
-     },
-     {
-      "text": "(Not in the Expect) The Setup's squares cost no Advance of his",
-      "by": "code",
-      "check": "(not in the Expect) the Setup's squares are the Action's own: he spends its 1 AP of his 4, no Advance",
-      "bug": true
      },
      {
       "text": "The bar is on the screen in the HUD's Situational tab, and the token slides 4 squares",
@@ -1334,13 +1364,23 @@
     "n": 1,
     "claims": [
      {
-      "text": "Heat Shimmer places a 2 Burst Zone for 1 round",
+      "text": "Heat Shimmer places a 2 Burst Zone",
       "by": "code",
-      "check": "Heat Shimmer placed: a 2 Burst Zone (12 squares around the point), for 1 round",
+      "check": "Heat Shimmer placed: a 2 Burst Zone (12 squares around the point)",
       "mutation": {
        "file": "packs/_source/pcs/ragde-level-1.pc.json",
        "find": "\"size\": 2,\n          \"shape\": \"burst\"",
        "replace": "\"size\": 3,\n          \"shape\": \"burst\""
+      }
+     },
+     {
+      "text": "It is there for 1 round",
+      "by": "code",
+      "check": "it is there for 1 round",
+      "mutation": {
+       "file": "packs/_source/pcs/ragde-level-1.pc.json",
+       "find": "\"size\": 2,\n          \"shape\": \"burst\",\n          \"within\": 6,\n          \"targets\": \"all\",\n          \"center\": false,\n          \"keep\": true,\n          \"rounds\": 1",
+       "replace": "\"size\": 2,\n          \"shape\": \"burst\",\n          \"within\": 6,\n          \"targets\": \"all\",\n          \"center\": false,\n          \"keep\": true,\n          \"rounds\": 2"
       }
      },
      {
@@ -1519,13 +1559,23 @@
     "n": 2,
     "claims": [
      {
-      "text": "The Orc's roll dialog shows Medium cover, 2 Banes, not Low",
+      "text": "The Orc's roll dialog shows Medium cover, 2 Banes, counted as Field, not Low",
       "by": "code",
-      "check": "with the smoke, the orc's dialog has Medium cover, 2 Banes",
+      "check": "with the smoke, the orc's dialog has Medium cover, 2 Banes, and counts them as Field",
       "mutation": {
        "file": "packs/_source/effects/heat-haze-smoke.effect.json",
        "find": "\"coverLevel\": \"medium\"",
        "replace": "\"coverLevel\": \"low\""
+      }
+     },
+     {
+      "text": "The cover comes from Ragde (with him off the line there is none; the dialog's words don't name him: bugs-C.md, for Lucas)",
+      "by": "code",
+      "check": "that cover is Ragde's: with him 2 squares aside, his smoke still on, there is none",
+      "mutation": {
+       "file": "module/cover.mjs",
+       "find": "crowd.filter(t => segmentHitsRect(origin, tc, inset(rectOf(t), WAY_INSET)))",
+       "replace": "crowd.filter(t => rectOf(t))"
       }
      },
      {
@@ -1722,7 +1772,7 @@
      {
       "text": "\"her dock, Bright 1 → 3\"",
       "by": "stale",
-      "now": "Smite's light is Afterglow (the 3 AP Version): Bright 2, on the creature hit, for 1 round: open it from that creature's dock, Bright 2 → 3",
+      "now": "Wrong from the start (the test is v0.0.750's; Afterglow is v0.0.613's). Smite's light is Afterglow (the 3 AP Version): Bright 2, on the creature hit, for 1 round: open it from that creature's dock, Bright 2 → 3",
       "evidence": "foundry/twod12/tools/content.mjs:213, v0.0.613"
      },
      {
