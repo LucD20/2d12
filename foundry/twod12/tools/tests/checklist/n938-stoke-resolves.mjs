@@ -1,4 +1,9 @@
-// foundry/to-test.md, n938-stoke-resolves (v0.0.938): "Stoke's stacks go when the spell resolves". (Do / Expect: see foundry/to-test.md.)
+// foundry/to-test.md, n938-stoke-resolves (v0.0.938): "Stoke's stacks go when the spell resolves".
+// Setup: In a combat, Kaela (level 1) at 2 Fireblood stacks.
+// Do: Use Stoke, then Fire Bolt on an Orc Warrior, and watch her token's Effects while the roll plays.
+// Expect: Stoked goes when Fire Bolt is used; Fireblood 2 goes when its card is out.
+// Do: Roll the damage.
+// Expect: It has 2d8! more, and Kaela gains no stack.
 // On the whole system started (_x-d.mjs): Stoke and Fire Bolt used from their windows; what goes and what is posted is noted in the order in which it happens.
 import { bench, check, needsEyes, done, F } from "./_x-d.mjs";
 const T = await bench(), K = T.K, EF = await K.mod("effects");

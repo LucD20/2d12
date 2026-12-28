@@ -1,6 +1,15 @@
-// foundry/to-test.md, n936-fundamentals (v0.0.936): "Press the Advantage and Second Wind". (Do / Expect: see foundry/to-test.md.)
+// foundry/to-test.md, n936-fundamentals (v0.0.936): "Press the Advantage and Second Wind".
+// Setup: Drop Press the Advantage and Second Wind (Features compendium) on Thaugrim (level 1).
+// Do: Hit an Orc Warrior with Basic Attack until a Tier 2 and a Tier 3.
+// Expect: The card offers Push 1 on the Tier 2 and Push 2 on the Tier 3.
+// Do: Press the Push.
+// Expect: Thaugrim is offered to follow in a straight line, no farther than the orc went.
+// Do: Use Steel Yourself for 1 AP.
+// Expect: Its card has the line Second Wind with 3 Guard and 4 Guard.
+// Do: Press 3 Guard.
+// Expect: He has 3 Guard.
 // On the whole system started (_x-d.mjs): the two Features dropped as a drop does, the card's own Push pressed, the squares clicked on the map.
-import { bench, check, done } from "./_x-d.mjs";
+import { bench, check, needsEyes, done } from "./_x-d.mjs";
 const T = await bench(), K = T.K, G = await K.mod("grants");
 const setup = async () => {
   const th = K.actor("Thaugrim (level 1)"), orc = K.actor("Orc Warrior");
@@ -32,4 +41,5 @@ const s = await T.use(th, "Steel Yourself", w => T.roll(w)), msg = s.msgs.find(m
 check("Steel Yourself's card has the line Second Wind, with 3 Guard and 4 Guard to press", chips.map(c => K.text(c.innerHTML)).join() === "3 Guard,4 Guard" && /4 Guard on the 2 AP Version/.test(K.text(sw.innerHTML)), sw?.outerHTML);
 await T.press(chips[0], undefined, 250);
 check("3 Guard pressed: he has 3 Guard", before === 0 && Number(th.system.guard) === 3, [before, th.system.guard, T.names(th), th.effects.map(e => e.flags?.twod12?.guard)]);
+needsEyes("In Foundry: the bar that offers to follow, and Thaugrim's token moving along the line on the map.");
 done(); process.exit();

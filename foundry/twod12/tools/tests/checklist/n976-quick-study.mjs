@@ -1,4 +1,9 @@
-// foundry/to-test.md, n976-quick-study (v0.0.976): "Quick Study: the free Assess, then the lowest Defense". (Do / Expect: see foundry/to-test.md.)
+// foundry/to-test.md, n976-quick-study (v0.0.976): "Quick Study: the free Assess, then the lowest Defense".
+// Setup: A fight with a new Tirza (level 1) and the Ash Acolyte, on her turn, with the Acolyte targeted.
+// Do: Use Quick Study.
+// Expect: The Assess window opens at once and costs no AP.
+// Do: Get a Tier 2 or 3 and pick a group. Then open Basic Attack against the Acolyte.
+// Expect: The window rolls against the Acolyte's lowest Defense and names it.
 // On the whole system started (_x-d.mjs): Quick Study used, the Assess roll window and its group window answered by their buttons, then the Basic Attack's window.
 import { bench, check, done } from "./_x-d.mjs";
 const T = await bench(), K = T.K;

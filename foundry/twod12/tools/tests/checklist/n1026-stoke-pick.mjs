@@ -1,4 +1,6 @@
-// foundry/to-test.md, n1026-stoke-pick (v0.1.11): "Stoke on Blood Bloom: choosing the creature". (Do / Expect: see foundry/to-test.md.)
+// foundry/to-test.md, n1026-stoke-pick (v0.1.11): "Stoke on Blood Bloom: choosing the creature".
+// Do: With Kaela (level 1), use Stoke, then Blood Bloom on two or more creatures.
+// Expect: The map asks which creature takes the dice, before any Save. Its damage has them; the others' hasn't.
 // On the whole system started (_x-d.mjs): Stoke, then Blood Bloom placed on the map; the question answered by a click on the second orc on the map, the Saves and the damage from the card's buttons.
 import { bench, check, needsEyes, done, F } from "./_x-d.mjs";
 const T = await bench(), K = T.K;

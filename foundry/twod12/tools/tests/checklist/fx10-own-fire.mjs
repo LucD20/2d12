@@ -1,4 +1,6 @@
-// foundry/to-test.md, fx10-own-fire (v0.1.3): "Kaela's own Fire doesn't hurt her". (Do / Expect: see foundry/to-test.md.)
+// foundry/to-test.md, fx10-own-fire (v0.1.3): "Kaela's own Fire doesn't hurt her".
+// Do: When Kaela (level 1) stands in her own Blood Bloom.
+// Expect: Its damage card shows Fire as Immune on her row, and Apply deals her nothing.
 // On the whole system started (_x-d.mjs): Blood Bloom placed over Kaela by a click on the map, alone and then with an orc in it too; the Saves and the
 // damage from the card's own buttons, the Apply on her row pressed.
 import { bench, check, done, F } from "./_x-d.mjs";

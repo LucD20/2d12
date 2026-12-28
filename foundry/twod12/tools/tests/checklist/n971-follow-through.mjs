@@ -1,4 +1,9 @@
-// foundry/to-test.md, n971-follow-through (v0.0.971): "Follow-Through by itself". (Do / Expect: see foundry/to-test.md.)
+// foundry/to-test.md, n971-follow-through (v0.0.971): "Follow-Through by itself".
+// Setup: A fight with a new Thaugrim (level 1) and an Orc Warrior next to him, on his turn.
+// Do: Trip the orc until a Tier 2 or 3.
+// Expect: Thaugrim gets Follow-Through with no button pressed. The card says "Follow-Through" beside the orc's name.
+// Do: Use Basic Attack on the orc.
+// Expect: The window counts 1 Boon from Follow-Through.
 // On the whole system started (_x-d.mjs): the real roll windows and the card as the chat draws it; the Tier is forced (the roll itself isn't what is asked).
 import { bench, check, done } from "./_x-d.mjs";
 const T = await bench(), K = T.K, FT = "Follow-Through (Boon)";

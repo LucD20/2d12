@@ -1,4 +1,10 @@
-// foundry/to-test.md, w949-tirza-looks (v0.0.949): "What code can't see: Hold the Hex's window, Borrowed Pace on the map". (Do / Expect: see foundry/to-test.md.)
+// foundry/to-test.md, w949-tirza-looks (v0.0.949): "What code can't see: Hold the Hex's window, Borrowed Pace on the map".
+// Do: When Tirza (level 1) uses Hold the Hex on a creature under two of her Actions.
+// Expect: The "Which Action?" window lists both, and the card names what it extended.
+// Do: When Borrowed Pace is on a creature faster than her, drag them both.
+// Expect: Her ruler has 1 more square of Speed, and its Speed is the same as hers.
+// Do: When Mind Needle's Strained line lowered a creature's Cover, open Ragde (level 1)'s roll at it.
+// Expect: His window shows the Cover one level lower.
 // On the whole system started (_x-d.mjs): the curses given by their real Saves, the real windows. Mind Needle is given to Tirza here (she no longer has it).
 import { bench, check, stale, needsEyes, done, F } from "./_x-d.mjs";
 const T = await bench(), K = T.K, { speedFor } = await K.mod("speedmods"), DM = await K.mod("damage");
@@ -10,13 +16,15 @@ const cast = async (who, name, d1, d2) => { const r = await T.use(who, name, w =
   await T.fight([tirza, 2, 2], [aco, 4, 2]); T.aim(tirza, aco);
   await T.use(tirza, "Lay a Hex", w => T.roll(w)); T.aim(tirza, aco); const t1 = await cast(tirza, "Crooked Step", 1, 2);
   await T.end(); await T.end(); T.aim(tirza, aco); const t2 = await cast(tirza, "Hexing Stare", 1, 2);
-  let ask = null; const left = n => aco.effects.find(e => e.getFlag(F, "cause")?.actionName === n)?.getFlag(F, "remaining"), was = left("Crooked Step");
-  T.aim(tirza, aco); const r = await T.use(tirza, "Hold the Hex", w => T.roll(w), {}, async q => { ask = { title: q.title, q: q.element.querySelector(".pa-q")?.textContent, rows: [...q.element.querySelectorAll(".pa-t")].map(x => x.textContent) }; await T.press(q.element.querySelector(".pa-opt")); });
+  let ask = null; const left = (n, on = aco) => on.effects.find(e => e.getFlag(F, "cause")?.actionName === n)?.getFlag(F, "remaining"), was = left("Crooked Step"), was2 = left("Hexing Stare");
+  T.aim(tirza, aco); const r = await T.use(tirza, "Hold the Hex", w => T.roll(w), {}, async q => { ask = { title: q.title, q: q.element.querySelector(".pa-q")?.textContent, rows: [...q.element.querySelectorAll(".pa-t")].map(x => x.textContent) }; await T.press([...q.element.querySelectorAll(".pa-opt")][1]); });   // the second of the two
   await T.pause(150);
   const text = (await Promise.all(r.msgs.map(m => T.card(m)))).join(" ");
-  stale('The window\'s words changed in v0.0.987: "Extend what which Action gave, by 1 round?", where it was titled "Which Action?".');
+  stale('Older than the code: the window\'s words changed in v0.0.987: "Extend what which Action gave, by 1 round?", where it was titled "Which Action?".');
   check("one window asks which Action's, and lists both", t1 === 1 && t2 === 1 && r.asks.length === 1 && /which Action/i.test(ask?.q) && ask.rows.join() === "Crooked Step,Hexing Stare", { t1, t2, ask });
-  check("the card names what it extended", /Crooked Step \(2 rounds\) \+1 round/.test(text) && left("Crooked Step") === was + 1 && !/Riled[^.]*\+1 round/.test(text), text.slice(-200));
+  const said = text.split("more ▾").at(-1), its = aco.effects.find(e => e.getFlag(F, "cause")?.actionName === "Hexing Stare")?.name ?? "(no Effect of Hexing Stare)";
+  check("the second one picked: that Action's Effect gains the round, and the first's doesn't", left("Hexing Stare") === was2 + 1 && left("Crooked Step") === was, { was, was2, now: [left("Crooked Step"), left("Hexing Stare")] });
+  check("the card names what it extended", said.includes(`${its} +1 round`) && !/Crooked Step/.test(said), { said, its });
 }
 // 2. Borrowed Pace on a faster creature
 {
@@ -33,6 +41,7 @@ const cast = async (who, name, d1, d2) => { const r = await T.use(who, name, w =
   await T.fight([ragde, 2, 5], [tirza, 2, 2], [gob, 4, 5], [orc, 7, 5]);
   await T.mode(ragde, "Channel Elements", "Fire Gate"); await T.end();   // then it is Tirza's turn, and his roll window opens on her turn
   const cover = async () => { T.aim(ragde, orc); let got = null; await T.use(ragde, "Elemental Blast (Fire)", async w => { await T.unfold(w); got = { cover: [...w.element.querySelectorAll(".rd-line")].filter(l => /cover/i.test(l.querySelector(".rd-lname")?.textContent)).map(l => ({ on: l.classList.contains("on") || l.classList.contains("fixed"), text: K.text(l.innerHTML) })), sum: K.text(w.element.querySelector(".rd-sum")?.innerHTML) }; await w.close(); }, {}, async q => T.press(T.button("Use it anyway", q.element))); return got; };
+  stale("Wrong from the start (v0.0.949): Tirza (level 1) hasn't had Mind Needle since v0.0.937; it is given to her here.");
   const before = await cover();
   await DM.applyToActor(orc, { B: { l: 0, n: 0 }, M: { l: orc.system.mdt, n: 0 } }, { announce: false });
   T.aim(tirza, orc); const r = await T.use(tirza, "Mind Needle", w => T.roll(w, 3)); await T.damage(r.msgs.find(m => m.getFlag(F, "cc")));

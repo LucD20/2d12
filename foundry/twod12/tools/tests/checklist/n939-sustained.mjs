@@ -1,7 +1,18 @@
-// foundry/to-test.md, n939-sustained (v0.0.939): "Holding a [Sustained] spell". (Do / Expect: see foundry/to-test.md.)
+// foundry/to-test.md, n939-sustained (v0.0.939): "Holding a [Sustained] spell".
+// Setup: On Tirza (level 1), add the trait Sustained to Mind Needle, and to its Tiers a condition that lasts 1 round. If a player owns Tirza, have them connected.
+// Do: In combat, cast it on an Orc Warrior and open the HUD's Situational tab.
+// Expect: The tab lists the spell with Hold and End it, and Hold is off on the turn she cast it.
+// Do: On her next turn, press "Hold · 1 AP".
+// Expect: It takes 1 AP and the condition stays.
+// Do: On the turn after, end the turn without paying.
+// Expect: She regains her AP, then a bar asks (on her player's screen, if a player owns her).
+// Do: Choose Hold it.
+// Expect: It takes 1 AP and the condition stays.
+// Do: The next time the bar asks, choose Let it end.
+// Expect: The condition is removed.
 // On the whole system started (_x-d.mjs): the spell cast and its damage applied from the card, the real HUD's Hold and End it, End Turn, the bar that asks.
 // Tirza's sheet has no Mind Needle any more: it is given to her here (the setup needs that step too).
-import { bench, check, needsEyes, done, F } from "./_x-d.mjs";
+import { bench, check, stale, needsEyes, done, F } from "./_x-d.mjs";
 const T = await bench(), K = T.K, SP = "Mind Needle", CON = "Vulnerable 1";
 const tirza = K.actor("Tirza (level 1)"), orc = K.actor("Orc Warrior"), needle = await K.learn(tirza, SP);
 const versions = JSON.parse(JSON.stringify(needle.system.versions)); for (const v of versions) for (const n of [1, 2, 3]) v[`x${n}`] = "@Condition[vulnerable|value:1|rounds:1]{Vulnerable 1 (1 round)}";
@@ -13,6 +24,7 @@ const has = () => T.names(orc).includes(CON);
 check("(cast on the orc: it has Vulnerable 1)", has(), T.names(orc));
 const row = async () => { const h = await T.hud(tirza), b = [...h.querySelectorAll(`[data-hud="sustain"][data-name="${SP}"]`)]; return { sit: !!h.querySelector('[data-rtab="sit"][aria-selected="true"]'), text: K.text(b[0]?.parentElement?.parentElement?.innerHTML), hold: b.find(x => x.dataset.what === "hold") ?? null, end: b.find(x => x.dataset.what === "end") ?? null }; };
 const a = await row();
+stale("Wrong from the start (v0.0.939): Tirza (level 1) hasn't had Mind Needle since v0.0.937; it is given to her here.");
 check("the Situational tab lists Mind Needle, with Hold and End it", a.sit && a.text.includes(SP) && /^Hold/.test(K.text(a.hold?.innerHTML)) && K.text(a.end?.innerHTML) === "End it", a.text);
 check("Hold is off on the turn she cast it", a.hold?.disabled === true && a.end?.disabled === false, a.hold?.outerHTML);
 

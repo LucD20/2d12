@@ -1,6 +1,11 @@
-// foundry/to-test.md, n1021-how-demoralize (v0.1.7): "How you Demoralize". (Do / Expect: see foundry/to-test.md.)
+// foundry/to-test.md, n1021-how-demoralize (v0.1.7): "How you Demoralize".
+// Setup: A fight with Tobin (level 1) and two Orc Warrior 3 squares away.
+// Do: Use Demoralize on the orc.
+// Expect: A small window asks "How do you do it?": Look or gesture, Voice or noise. The roll window then shows the trait you picked.
+// Do: Give the other orc Deafened and use Demoralize on it.
+// Expect: No question; the roll window says Visual.
 // On the whole system started (_x-d.mjs): the question's real window, its button pressed, then the real roll window. The orcs' sight and hearing are senses.mjs's own.
-import { bench, check, done } from "./_x-d.mjs";
+import { bench, check, needsEyes, done } from "./_x-d.mjs";
 const T = await bench(), K = T.K;
 const tobin = K.actor("Tobin (level 1)"), orc = K.actor("Orc Warrior"), deaf = K.actor("Orc Warrior", { name: "Deaf orc" });
 /** Demoralize used on this orc, the question answered with this choice; the question, and the traits the roll window shows. */
@@ -19,4 +24,5 @@ await K.give(deaf, "Deafened");
 const d = await go(deaf);
 check("a Deafened orc: no question", d.asks.length === 0 && d.rolls === 1, d.asks.map(a => a.text));
 check("a Deafened orc: the roll window says Visual", /Visual/.test(d.traits) && !/Auditory/.test(d.traits), d.traits);
+needsEyes("In Foundry: the question's window on the screen, and small.");
 done(); process.exit();

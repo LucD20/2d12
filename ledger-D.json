@@ -15,9 +15,9 @@
       }
      },
      {
-      "text": "never \"@Condition[...\"",
+      "text": "never \"@Condition[...\", before the stretch is chosen or after",
       "by": "code",
-      "check": "the open roll window never shows \"@Condition[\"",
+      "check": "the open roll window never shows \"@Condition[\", before the stretch is chosen or after",
       "mutation": {
        "file": "module/rolldlg.mjs",
        "find": "${l.html || esc(l.text)}",
@@ -50,13 +50,13 @@
     "n": 3,
     "claims": [
      {
-      "text": "Tier 1 also shows Lingering once the stretch is chosen",
+      "text": "Tier 1 also shows Lingering once the stretch is chosen, as a button",
       "by": "code",
-      "check": "chosen, Tier 1's line also has Lingering",
+      "check": "chosen, Tier 1's line also has a Lingering button, after its damage",
       "mutation": {
-       "file": "module/rolldlg.mjs",
-       "find": ".filter(p => p.givesHtml && p.tiers?.includes(n))",
-       "replace": ".filter(p => p.givesHtml && p.tiers?.includes(n - 1))"
+       "file": "module/rollinput.mjs",
+       "find": "givesHtml: p.gives ? await draw(p.gives) : \"\"",
+       "replace": "givesHtml: p.gives ?? \"\""
       }
      },
      {
@@ -292,31 +292,35 @@
       }
      },
      {
-      "text": "The seal has the spell's picture (Tier 1)",
+      "text": "The seal has a picture, the one of the Effect it holds (Tier 1)",
       "by": "code",
-      "check": "a Tier 1: the seal has the spell's picture",
+      "check": "a Tier 1: the seal has a picture, the one of the Effect it holds",
       "mutation": {
        "file": "module/mark.mjs",
        "find": "held.set(by, e.img ?? \"\")",
        "replace": "held.set(by, \"\")"
-      },
-      "bug": true
+      }
      },
      {
-      "text": "The seal has the spell's picture (Tier 2)",
+      "text": "The seal has a picture, the one of the Effect it holds (Tier 2)",
       "by": "code",
-      "check": "a Tier 2: the seal has the spell's picture",
+      "check": "a Tier 2: the seal has a picture, the one of the Effect it holds",
       "mutation": {
        "file": "module/mark.mjs",
        "find": "held.set(by, e.img ?? \"\")",
        "replace": "held.set(by, \"\")"
-      },
-      "bug": true
+      }
+     },
+     {
+      "text": "That picture is the spell's",
+      "by": "stale",
+      "now": "For Lucas to decide (bugs-D.md). Wrong from the start: since v0.0.974, the seal's own version, it wears its Effect's picture, a generic wing; the spell's card has its own",
+      "evidence": "module/mark.mjs:79 (held.set(by, e.img)), commit e26ffe63"
      },
      {
       "text": "The seal is really drawn on the map: teal, a diamond, its picture loaded",
       "by": "script",
-      "how": "Cast Borrowed Pace by useAction on an Ash Acolyte, set its Save's roll, then read Tirza's token's children for the woven seal: visible, worldAlpha 1, its Sprite's texture valid and its source URL the spell's picture, its bounds over the token's right edge. renderer.extract.pixels at the diamond's edge gives 0x3fb8a8."
+      "how": "Cast Borrowed Pace by useAction on an Ash Acolyte, set its Save's roll, then read Tirza's token's children for the woven seal: visible, worldAlpha 1, its Sprite's texture valid (report its source), its bounds over the token's right edge, four corners. Its color: the line color of its Graphics is 0x3fb8a8 (or a pixel on the diamond's edge within a tolerance: the edge is smoothed)."
      }
     ]
    },
@@ -502,7 +506,7 @@
     "n": 1,
     "claims": [
      {
-      "text": "The window waits for the dice's own promise: closed while they roll, open when they stop",
+      "text": "With a stand-in for Dice So Nice held by the test: closed while its dice roll, open when they stop",
       "by": "code",
       "check": "while the dice still roll, no group window is open; it opens when they stop",
       "mutation": {
@@ -512,9 +516,29 @@
       }
      },
      {
+      "text": "Assess's own part (v0.0.977) waits for the dice by itself",
+      "by": "code",
+      "check": "Assess's own part waits for them too, by itself",
+      "mutation": {
+       "file": "module/assess.mjs",
+       "find": "  await (await import(\"./rollanim.mjs\")).whenRevealed(msg?.id);   // the window would give the Tier away before the dice stop\n",
+       "replace": ""
+      }
+     },
+     {
+      "text": "With the system's own roll animation the window opens once it is over (here the real animation runs with nothing drawn), and shows its Tier, a 3",
+      "by": "code",
+      "check": "with the system's own roll animation: the window opens once it is over, and says Tier 3",
+      "mutation": {
+       "file": "module/rollanim.mjs",
+       "find": "if (!runningMessages.has(messageId)) {",
+       "replace": "if (true) {"
+      }
+     },
+     {
       "text": "With real 3D dice the window opens only after they stop",
       "by": "script",
-      "how": "With Dice So Nice on (or the system's own dice animation), use Assess, note performance.now() at diceSoNiceRollComplete for the card's message and when the Assess window's element is first in the DOM (a MutationObserver): the window is later."
+      "how": "With Dice So Nice on, use Assess, note performance.now() at the hook diceSoNiceRollComplete for the card's message and when the Assess window's element is first in the DOM (a MutationObserver): the window is later. Again with Dice So Nice off and the setting rollAnim on: the window is later than the moment .ra-anchor leaves the page."
      },
      {
       "text": "It shows the Acolyte's picture and the Tier",
@@ -892,6 +916,11 @@
        "find": "`@Move[advance|distance:${result.done}|line:${target.id ?? target.document?.id ?? \"target\"}]{Follow (Advance ${result.done})}`",
        "replace": "`@Move[advance|distance:${result.done}]{Follow (Advance ${result.done})}`"
       }
+     },
+     {
+      "text": "The straight-line bar opens on the live map and Thaugrim's token moves along the line",
+      "by": "script",
+      "how": "press the card's Push 2, then its Follow; wait for .twod12-chargebar, compare its getBoundingClientRect with the window's, press its go button, wait for the token's movementAnimationPromise, then compare his square with the squares between his start and the orc's first square: on the line, 2 at most"
      }
     ]
    },
@@ -1033,6 +1062,11 @@
        "find": "!w || w.uuid === doc.actor?.uuid ||",
        "replace": "!w ||"
       }
+     },
+     {
+      "text": "On the map nothing is drawn as a seal on Tirza's token",
+      "by": "script",
+      "how": "after Lay a Hex, look in Tirza's token's children for the container named twod12-quarry: none, or none visible"
      }
     ]
    },
@@ -1068,6 +1102,11 @@
        "find": "for (const h of [\"createActiveEffect\", \"deleteActiveEffect\", \"updateActiveEffect\"]) Hooks.on(h, effect",
        "replace": "for (const h of [\"createActiveEffect\", \"updateActiveEffect\"]) Hooks.on(h, effect"
       }
+     },
+     {
+      "text": "The violet seal is really drawn on the Acolyte's token, with Tirza's picture loaded, and leaves the map when the curse ends",
+      "by": "script",
+      "how": "cast Crooked Step by useAction with a failed Save, then read the Acolyte's token's children named twod12-quarry: visible, worldAlpha 1, its bounds over the token's edge, its Sprite's texture valid and from the picture of Tirza's token, the line color of its first Graphics 0x9a6ad6 (read from the Graphics, or a pixel within a tolerance: the edge is smoothed); end turns until the curse ends and look again: none"
      }
     ]
    },
@@ -1077,7 +1116,7 @@
      {
       "text": "\"Its next [Move] Action costs 1 extra square to start (EoT).\"",
       "by": "stale",
-      "now": "\"The target's next [Move] Action costs 1 extra square to start (EoT).\"",
+      "now": "Older than the code (the test is v0.0.898's): \"The target's next [Move] Action costs 1 extra square to start (EoT).\"",
       "evidence": "packs/_source/actions/crooked-step.action.json:32 (from book/cards/structure.json:1753), changed in v0.1.14 (commit 1d4fc383)"
      },
      {
@@ -1104,6 +1143,11 @@
        "find": "Hazardous Terrain [HT: ${htPatterns(row).map(k => HT_WORD[k] ?? k).join(\", \")}]",
        "replace": "Hazardous Terrain"
       }
+     },
+     {
+      "text": "The tooltip shows under the real mouse over the burning square",
+      "by": "script",
+      "how": "put an Ash Acolyte at 0 so that Kindling burns its square, dispatch pointermove at that square's screen point on canvas.app.view, wait 200 ms, read .twod12-zonetip: display not none, its box beside the pointer and inside the screen, its text with Hazardous Terrain [HT: Entering]; move away: hidden"
      }
     ]
    }
@@ -1117,8 +1161,8 @@
      {
       "text": "Tirza casts Mind Needle (the list's setup)",
       "by": "stale",
-      "now": "Tirza (level 1) doesn't have Mind Needle: it has to be added to her first (the test does it)",
-      "evidence": "packs/_source/pcs/tirza-level-1.pc.json has no item of that name; I did not look for the version that took it out"
+      "now": "Wrong from the start (the test is v0.0.939's): Tirza (level 1) hasn't had Mind Needle since v0.0.937. It has to be added to her first (the test does it)",
+      "evidence": "tools/party1-playtest.mjs, Tirza's picks: Mind Needle left them in v0.0.937 (commit 462b4fcb)"
      },
      {
       "text": "The Situational tab lists the spell with Hold and End it",
@@ -1227,7 +1271,7 @@
      {
       "text": "The window is titled \"Which Action?\"",
       "by": "stale",
-      "now": "It is titled \"Extend: <the creature>\" and asks \"Extend what which Action gave, by 1 round?\"",
+      "now": "Older than the code (the test is v0.0.949's): It is titled \"Extend: <the creature>\" and asks \"Extend what which Action gave, by 1 round?\"",
       "evidence": "module/extend.mjs:74, v0.0.987 (commit 2ebf7ed3)"
      },
      {
@@ -1238,6 +1282,16 @@
        "file": "module/extend.mjs",
        "find": "if (groups.length > 1) {",
        "replace": "if (groups.length > 2) {"
+      }
+     },
+     {
+      "text": "The Action picked there, the second of the two, is the one extended",
+      "by": "code",
+      "check": "the second one picked: that Action's Effect gains the round, and the first's doesn't",
+      "mutation": {
+       "file": "module/extend.mjs",
+       "find": "group = groups[Number(k)];",
+       "replace": "group = groups[0];"
       }
      },
      {
@@ -1288,8 +1342,8 @@
      {
       "text": "Mind Needle is Tirza (level 1)'s",
       "by": "stale",
-      "now": "She doesn't have it: it has to be added to her first (the test does it)",
-      "evidence": "packs/_source/pcs/tirza-level-1.pc.json has no item of that name; I did not look for the version that took it out"
+      "now": "Wrong from the start (the test is v0.0.949's): she hasn't had it since v0.0.937. It has to be added to her first (the test does it)",
+      "evidence": "tools/party1-playtest.mjs, Tirza's picks: Mind Needle left them in v0.0.937 (commit 462b4fcb)"
      },
      {
       "text": "After Mind Needle's Strained line, Ragde's window shows the Cover one level lower",
@@ -1322,9 +1376,15 @@
       "bug": true
      },
      {
-      "text": "The first use of the 1 AP has no \"Used this encounter\" warning (on a turn with no 0 AP before it)",
+      "text": "After its 0 AP, the first use of the 1 AP has no \"Used this encounter\" warning (blocked by bug 1: the 0 AP never ends)",
       "by": "code",
-      "check": "the 1 AP's first use has no \"Used this encounter\" warning",
+      "check": "the 1 AP after that 0 AP, its first use: no \"Used this encounter\" warning",
+      "bug": true
+     },
+     {
+      "text": "Used first, with no 0 AP before it, the 1 AP's window warns of no Frequency at all",
+      "by": "code",
+      "check": "the 1 AP first, with no 0 AP before it: its window warns of no Frequency at all",
       "mutation": {
        "file": "module/usage.mjs",
        "find": "if (f === \"encounter\" && s.encounter.includes(item.id) &&",
@@ -1405,8 +1465,8 @@
      {
       "text": "Shield of Faith is Durgan (level 1)'s",
       "by": "stale",
-      "now": "Durgan has Rebuke; Shield of Faith is Aveline (level 1)'s and Durnik Hearthguard (level 1)'s, and it answers only a creature they Judged",
-      "evidence": "packs/_source/pcs/aveline-level-1.pc.json and durnik-hearthguard-level-1.pc.json (the item Shield of Faith), durgan-level-1.pc.json (Rebuke); I did not look for the version that changed it"
+      "now": "Wrong from the start (v0.0.948): Durgan has Rebuke; Shield of Faith is Aveline (level 1)'s and Durnik Hearthguard (level 1)'s, and it answers only a creature they Judged",
+      "evidence": "tools/content.mjs, Durgan's and Aveline's pc() lines: in v0.0.948 (commit b54b180d) Durgan's Reaction was already Rebuke, Aveline's Shield of Faith; Durnik's is in tools/party1-playtest.mjs"
      },
      {
       "text": "Aveline's Shield of Faith: the damage is halved",
@@ -1608,19 +1668,23 @@
       }
      },
      {
-      "text": "The Save comes at the end of the turn",
-      "by": "stale",
-      "now": "The Save comes with the Shake Off Action (1 AP), not at the end of the turn",
-      "evidence": "packs/_source/conditions/lingering.effect.json (ends.save.rolled: withShakeOff); module/conditions.mjs:85, v0.0.414"
-     },
-     {
-      "text": "Its Save is Shake Off's, and a Tier 3 ends it",
+      "text": "Its Save is Shake Off's, as before (v0.0.414, older than this test), and a Tier 3 ends it",
       "by": "code",
-      "check": "its Save is Shake Off's, by the better of the two Attributes, and a Tier 3 ends it",
+      "check": "its Save is Shake Off's, as before (v0.0.414): a Body Save for the orc, and a Tier 3 ends it",
       "mutation": {
        "file": "module/condrules.mjs",
        "find": "if (b) return { attrs: b.attrs,",
        "replace": "if (b) return { attrs: [\"mind\", \"appeal\"],"
+      }
+     },
+     {
+      "text": "It is by the better of the two Attributes (a Goblin Sneak's Instinct)",
+      "by": "code",
+      "check": "a Goblin Sneak's is an Instinct Save: the better of the two Attributes",
+      "mutation": {
+       "file": "module/condrules.mjs",
+       "find": "if (b) return { attrs: b.attrs,",
+       "replace": "if (b) return { attrs: b.attrs.slice(0, 1),"
       }
      }
     ]
@@ -1650,8 +1714,8 @@
      {
       "text": "Raven's Beak (the Mattock) is Aveline (level 1)'s",
       "by": "stale",
-      "now": "The Mattock and its Raven's Beak are Thaugrim (level 1)'s; Aveline holds a Longsword",
-      "evidence": "packs/_source/pcs/thaugrim-level-1.pc.json (Raven's Beak) and aveline-level-1.pc.json; I did not look for the version that changed it"
+      "now": "Wrong from the start (v0.0.880): The Mattock and its Raven's Beak are Thaugrim (level 1)'s; Aveline holds a Longsword",
+      "evidence": "tools/content.mjs, Aveline's pc() line, and tools/party1-playtest.mjs, Thaugrim's: in v0.0.880 (commit b877c346) she already held a Longsword and he the Mattock"
      },
      {
       "text": "The orc isn't Prone: the card has a ⚠ right after its name",

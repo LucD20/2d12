@@ -1,4 +1,9 @@
-// foundry/to-test.md, stack-two-auras (v0.0.779): "Two allies' same aura count once, without a flicker". (Do / Expect: see foundry/to-test.md.)
+// foundry/to-test.md, stack-two-auras (v0.0.779): "Two allies' same aura count once, without a flicker".
+// Setup: Give Aveline (level 1) and Durgan (level 1) the same hand-made Aura Effect (an aura row giving an Effect "+1 Defense, Support" to allies).
+// Do: Stand Sylwen (level 1) in both and look at her dock.
+// Expect: One instance is faint, and her Defense is 1 higher, not 2.
+// Do: Walk Aveline away.
+// Expect: Nothing flickers in the dock, and the +1 stays.
 // On the whole system started (_x-d.mjs): two hand-made Effects (a "+1 Defense, Support" and an Aura that gives it to allies), given to Aveline and
 // Durgan; aura.mjs itself puts it on Sylwen. Her dock is the row of icons effects.mjs draws (#twod12-effects); every change of it is noted.
 import { bench, check, needsEyes, done } from "./_x-d.mjs";

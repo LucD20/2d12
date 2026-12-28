@@ -1,4 +1,8 @@
-// foundry/to-test.md, w949-thaugrim-looks (v0.0.949): "What code can't see: Shove and Trip's buttons, the Dying window". (Do / Expect: see foundry/to-test.md.)
+// foundry/to-test.md, w949-thaugrim-looks (v0.0.949): "What code can't see: Shove and Trip's buttons, the Dying window".
+// Do: When Thaugrim (level 1), with Brutish Grip and both hands full, uses Shove or Trip.
+// Expect: The dialog's Body and Signature buttons fit and read well.
+// Do: When he is Dying and takes the same damage to both pools.
+// Expect: The window asks "which Check" on his player's screen, with the question above its buttons.
 // On the whole system started (_x-d.mjs): the roll windows' buttons, and the Down window that a real hit on both pools opens. How they fit is a screen's.
 import { bench, check, needsEyes, done } from "./_x-d.mjs";
 const T = await bench(), K = T.K, DM = await K.mod("damage");

@@ -1,15 +1,26 @@
-// foundry/to-test.md, n946-gates (v0.0.946): "A Gate's Actions show with their Gate". (Do / Expect: see foundry/to-test.md.)
+// foundry/to-test.md, n946-gates (v0.0.946): "A Gate's Actions show with their Gate".
+// Setup: Import a new Ragde (level 1). In each step look at his sheet's Actions tab and at his Token HUD's Actions and Reactions.
+// Do: Look with no Gate active.
+// Expect: Channel Elements is there. Elemental Blast (Earth) and (Fire), Living Stone and Heat Haze are not, though the Build tab lists them.
+// Do: Use Channel Elements for the Earth Gate.
+// Expect: The sheet and the HUD change by themselves: they show Elemental Blast (Earth) and Living Stone.
+// Do: On his next turn, switch to the Fire Gate.
+// Expect: They show Elemental Blast (Fire) and Heat Haze instead.
+// Do: Delete the Gate's Effect.
+// Expect: All four are gone again.
+// Do: With the Earth Gate active, let an Orc Warrior hit him with a Strike.
+// Expect: The Strike still offers Living Stone.
 // On the whole system started (_x-d.mjs): the sheet drawn from its template, the HUD as hud.mjs draws it (left alone after each change: it redraws by
 // itself), Channel Elements by its Mode's button on the card that opens, an orc's Strike and the Reactions message.
 import { bench, check, needsEyes, done, F } from "./_x-d.mjs";
 const T = await bench(), K = T.K, GATED = ["Elemental Blast (Earth)", "Elemental Blast (Fire)", "Living Stone", "Heat Haze"];
 const ragde = K.actor("Ragde (level 1)"), orc = K.actor("Orc Warrior");
 await T.fight([ragde, 2, 2], [orc, 3, 2]); T.aim(ragde);
-const tab = async t => { const h = await T.hud(ragde); await T.press(`[data-hud="tab"][data-tab="${t}"]`, h, 260); return names(".hb-ln b"); };
+const tab = async (t, h = null) => { h ??= await T.hud(ragde); await T.press(`[data-hud="tab"][data-tab="${t}"]`, h, 260); return names(".hb-ln b"); };
 const names = sel => [...(T.page.getElementById("twod12-hud")?.querySelectorAll(sel) ?? [])].map(b => K.text(b.innerHTML));
 const inSheet = async t => { const s = await T.sheet(ragde, t), x = s.tab?.textContent ?? ""; await ragde.sheet.close(); return x; };
 /** What the sheet's Actions tab and the HUD's Actions and Reactions show of the four, and of Channel Elements. */
-const look = async () => { const s = await inSheet("actions"), hud = [...await tab("rx"), ...await tab("act")]; return { sheet: GATED.filter(n => s.includes(n)).sort().join(), hud: GATED.filter(n => hud.includes(n)).sort().join(), ce: s.includes("Channel Elements") && hud.includes("Channel Elements") }; };
+const look = async () => { const s = await inSheet("actions"), h = await T.hud(ragde), hud = [...await tab("rx", h), ...await tab("act", h)]; return { sheet: GATED.filter(n => s.includes(n)).sort().join(), hud: GATED.filter(n => hud.includes(n)).sort().join(), ce: s.includes("Channel Elements") && hud.includes("Channel Elements") }; };
 const none = await look(), build = await inSheet("build");
 check("no Gate: Channel Elements is there, on the sheet and the HUD", none.ce, none);
 check("no Gate: the four aren't on the sheet or the HUD", none.sheet === "" && none.hud === "", none);
