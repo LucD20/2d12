@@ -9,10 +9,13 @@
 //   B.over(el)                               the mouse over an element; B.key("Escape"), B.mapClick(token)
 //   B.fight([[actor, initiative], ...])      a begun fight in that order (the places, the AP and the hooks are combat.mjs's)
 //   B.drawn(root)                            what the map's marks drew: [{ op, args, at }]; B.words(root) their texts
+// At its end: the system's own style sheets read as a cascade (no layout), and a canvas that holds pixels.
 // What it is NOT: a browser. No layout (a rect is 0 unless B.rect set it), no CSS, no focus rules but activeElement, no animation. So a position, a color, a
 // size, what covers what, and Foundry's own part of a window or of a token stay for a script in Foundry.
 
 /* ---------------------------------------------------------------- the page */
+import fs from "node:fs";
+import path from "node:path";
 const VOID = new Set(["img", "br", "input", "hr", "path", "circle", "rect", "line", "use", "polygon", "ellipse", "source", "link", "meta", "stop"]);
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0", times: "\u00d7", minus: "\u2212", mdash: "\u2014", ndash: "\u2013", middot: "\u00b7", rarr: "\u2192", larr: "\u2190", hellip: "\u2026" };
 const decode = s => s.replace(/&(#x?[\da-f]+|\w+);/gi, (m, e) => (e[0] === "#" ? String.fromCodePoint(e[1] === "x" ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : ENT[e] ?? m));
@@ -52,8 +55,13 @@ export class El extends Target {
   get hidden() { return this.attrs.has("hidden"); } set hidden(v) { this.toggleAttribute("hidden", !!v); }
   get disabled() { return this.attrs.has("disabled"); } set disabled(v) { this.toggleAttribute("disabled", !!v); }
   get checked() { return this._checked ?? this.attrs.has("checked"); } set checked(v) { this._checked = !!v; }
-  get value() { return this._value ?? (this.localName === "select" ? (this.querySelector("option[selected]") ?? this.querySelector("option"))?.value : this.attrs.get("value")) ?? ""; } set value(v) { this._value = String(v); }
+  get value() { return this._value ?? (this.localName === "select" ? (this.querySelector("option[selected]") ?? this.querySelector("option"))?.value : this.localName === "textarea" ? this.textContent : this.localName === "option" ? this.attrs.get("value") ?? this.textContent.trim() : this.attrs.get("value")) ?? ""; } set value(v) { this._value = String(v); }
   get type() { return this.attrs.get("type") ?? ""; } set type(v) { this.attrs.set("type", v); } get src() { return this.attrs.get("src") ?? ""; } set src(v) { this.attrs.set("src", v); }
+  get href() { return this.attrs.get("href") ?? ""; } set href(v) { this.attrs.set("href", String(v)); } get readOnly() { return this.attrs.has("readonly"); } set readOnly(v) { this.toggleAttribute("readonly", !!v); }
+  get open() { return this.attrs.has("open"); } set open(v) { this.toggleAttribute("open", !!v); } get options() { return this.querySelectorAll("option"); }
+  /** A picture is there when its file is (128 px, whatever it really is), or when it isn't one of the system's. */
+  get complete() { return true; } get naturalWidth() { if (this.localName !== "img") return undefined; const s = this.src; if (!s) return 0; const f = FILES(s); return f === null || f ? 128 : 0; } get naturalHeight() { return this.naturalWidth; }
+  setSelectionRange(a, b) { this.selectionStart = a; this.selectionEnd = b; } setRangeText(t, a = this.selectionStart ?? 0, b = this.selectionEnd ?? a) { const v = this.value; this.value = v.slice(0, a) + t + v.slice(b); this.selectionStart = this.selectionEnd = a + t.length; } select() { this.setSelectionRange(0, this.value.length); }
   get name() { return this.attrs.get("name") ?? ""; } get tabIndex() { return Number(this.attrs.get("tabindex") ?? -1); } set tabIndex(v) { this.attrs.set("tabindex", String(v)); }
   toggleAttribute(k, on = !this.attrs.has(k)) { if (on) this.attrs.set(k, ""); else this.attrs.delete(k); return on; }
   setAttribute(k, v) { if (k === "style") { this.styleMap.clear(); readStyle(this, v); } else this.attrs.set(k, String(v)); } getAttribute(k) { return this.attrs.get(k) ?? null; } hasAttribute(k) { return this.attrs.has(k); } removeAttribute(k) { this.attrs.delete(k); }
@@ -85,9 +93,12 @@ export class El extends Target {
   focus() { if (!this.isConnected || this.disabled) return; const was = active; active = this; if (was !== this) { was?.dispatchEvent(new Ev("focusout", { relatedTarget: this })); this.dispatchEvent(new Ev("focus", { bubbles: false })); this.dispatchEvent(new Ev("focusin")); } } blur() { if (active === this) active = null; }
   click() { if (!this.disabled) this.dispatchEvent(new Ev("click")); }
   scrollIntoView() { this.scrolled = (this.scrolled ?? 0) + 1; } scrollTo(o) { if (o?.top !== undefined) this.scrollTop = o.top; if (o?.left !== undefined) this.scrollLeft = o.left; } scrollBy() {}
-  getContext() { return new Proxy({}, { get: () => () => ({ addColorStop() {}, width: 10 }), set: () => true }); }
+  getContext() { for (const k of ["width", "height"]) this[k] = Number(this[k]) || 0; return (this.ctx2d ??= new Ctx(this)); }
   animate() { return { finished: Promise.resolve(), cancel() {}, onfinish: null, addEventListener() {} }; } getAnimations() { return []; } setPointerCapture() {} releasePointerCapture() {} hasPointerCapture() { return false; } showPopover() {} hidePopover() {}
 }
+/** Of an address: is it a file of the system that exists; null: no file of the system. */
+const FILES = s => { const m = /(?:^|\/)(?:systems\/twod12\/)?((?:icons|art|assets|styles|module|templates)\/[^?#]*)/.exec(String(s)); if (!m) return null; const own = /systems\/twod12\//.test(s), f = path.join(SYSTEM, decodeURIComponent(m[1])); return fs.existsSync(f) ? true : own ? false : null; };
+const SYSTEM = new URL("../twod12", import.meta.url).pathname;
 function readStyle(el, t) { for (const p of String(t).split(";")) { const i = p.indexOf(":"); if (i > 0) el.styleMap.set(p.slice(0, i).trim(), p.slice(i + 1).trim()); } }
 function parse(html, into) {
   const re = /<!--[\s\S]*?-->|<\/([\w-]+)\s*>|<([\w-]+)((?:\s+[^\s=>/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?|\s*\/(?=\s*>)|\s+)*)>/g;
@@ -159,11 +170,14 @@ function installPage() {
   const html = new El("html"), head = new El("head"), body = new El("body"); doc.append(html); html.append(head, body);
   Object.assign(doc, { documentElement: html, head, body, createElement: t => new El(t), createElementNS: (n, t) => new El(t), createTextNode: t => new TextNode(t), createDocumentFragment: () => new El("fragment"), getElementById: id => doc.querySelectorAll(`#${id}`)[0] ?? null, hasFocus: () => true, visibilityState: "visible", fonts: { ready: Promise.resolve(), load: async () => [] } });
   Object.defineProperty(doc, "activeElement", { get: () => (active?.isConnected ? active : body) });
-  Object.assign(globalThis, { window: globalThis, HTMLElement: El, Element: El, Node: El, HTMLInputElement: class extends El {}, Event: Ev, MouseEvent: Ev, CustomEvent: Ev, KeyboardEvent: Ev, PointerEvent: Ev, innerWidth: 1600, innerHeight: 900, devicePixelRatio: 1, CSS: { escape: s => String(s).replace(/[^\w-]/g, "\\$&"), supports: () => true }, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+  Object.assign(globalThis, { window: globalThis, HTMLElement: El, Element: El, Node: El, HTMLInputElement: class extends El {}, Event: Ev, MouseEvent: Ev, CustomEvent: Ev, KeyboardEvent: Ev, PointerEvent: Ev, DragEvent: Ev, DataTransfer: class { constructor() { this.m = new Map(); } setData(k, v) { this.m.set(k, String(v)); } getData(k) { return this.m.get(k) ?? ""; } get types() { return [...this.m.keys()]; } }, innerWidth: 1600, innerHeight: 900, devicePixelRatio: 1, CSS: { escape: s => String(s).replace(/[^\w-]/g, "\\$&"), supports: () => true }, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
     getComputedStyle: e => new Proxy({}, { get: (t, k) => (k === "getPropertyValue" ? n => e.style.getPropertyValue(n) : e.style[k] || (k === "fontSize" ? "13px" : "")) }), ResizeObserver: class { observe() {} unobserve() {} disconnect() {} }, MutationObserver: class { observe() {} disconnect() {} takeRecords() { return []; } }, IntersectionObserver: class { observe() {} disconnect() {} },
-    addEventListener: (...a) => windowTarget.addEventListener(...a), removeEventListener: (...a) => windowTarget.removeEventListener(...a), requestAnimationFrame: f => setTimeout(() => f(performance.now()), 4), cancelAnimationFrame: clearTimeout });
-  const store = new Map(); Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: k => store.get(k) ?? null, setItem: (k, v) => { store.set(k, String(v)); }, removeItem: k => { store.delete(k); }, key: i => [...store.keys()][i] ?? null, get length() { return store.size; } } });
-  for (const id of ["interface", "sidebar", "players", "hotbar", "board"]) { const e = new El(id === "board" ? "canvas" : "div"); e.id = id; body.append(e); }
+    addEventListener: (...a) => windowTarget.addEventListener(...a), removeEventListener: (...a) => windowTarget.removeEventListener(...a), dispatchEvent: ev => { ev.target ??= windowTarget; windowTarget.fire(ev, null); return !ev.defaultPrevented; }, requestAnimationFrame: f => setTimeout(() => f(performance.now()), 4), cancelAnimationFrame: clearTimeout });
+  for (const name of ["localStorage", "sessionStorage"]) { const store = new Map(); Object.defineProperty(globalThis, name, { configurable: true, value: { getItem: k => store.get(k) ?? null, setItem: (k, v) => { store.set(k, String(v)); }, removeItem: k => { store.delete(k); }, key: i => [...store.keys()][i] ?? null, get length() { return store.size; } } }); }
+  doc.styleSheets = []; doc.createRange = () => ({ selectNodeContents() {}, setStart() {}, setEnd() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }) });
+  doc.addEventListener("click", ev => { const s = ev.target?.closest?.("summary"); if (s && !ev.defaultPrevented) s.parentElement.open = !s.parentElement.open; });
+  globalThis.Image = class { set src(u) { this._src = u; this.naturalWidth = FILES(new URL(u, "http://x/systems/twod12/styles/").pathname) === false ? 0 : 128; setTimeout(() => (this.naturalWidth ? this.onload : this.onerror)?.(), 1); } get src() { return this._src; } };
+  for (const id of ["board", "interface", "sidebar", "players", "hotbar"]) { const e = new El(id === "board" ? "canvas" : "div"); e.id = id; body.append(e); }
 }
 
 /* ---------------------------------------------------------------- the map's drawing: every call kept, on its object */
@@ -175,20 +189,25 @@ class Gfx {
   get width() { return this.w_ ?? (this.kind === "Text" ? String(this.text).length * 7 : 10); } set width(v) { this.w_ = v; } get height() { return this.h_ ?? 14; } set height(v) { this.h_ = v; }
   addChild(...c) { for (const x of c) { x.parent?.removeChild?.(x); x.parent = this; this.children.push(x); } return c[0]; } addChildAt(c, i) { c.parent = this; this.children.splice(i, 0, c); return c; } getChildIndex(c) { return this.children.indexOf(c); }
   removeChild(...c) { this.children = this.children.filter(x => !c.some(y => x === y || raw(x) === raw(y))); return c[0]; } removeChildren() { return this.children.splice(0); } sortChildren() {}
-  clear() { this.ops = []; return this.me ?? this; } destroy() { this.destroyed = true; for (const c of this.children) c.destroy?.(); this.parent?.removeChild?.(this); this.parent = null; }
-  on() { return this; } off() { return this; } once() { return this; } emit() {} getBounds() { return { x: this.x, y: this.y, width: this.width, height: this.height }; } toLocal(p) { return p; } toGlobal(p) { return p; }
+  clear() { this.ops = []; return this.me ?? this; } destroy() { const p = this.parent; this.destroyed = true; for (const c of [...this.children]) c.destroy?.(); p?.removeChild?.(this); if (p?.children) p.children = p.children.filter(c => !c.destroyed); this.parent = null; }
+  get geometry() { return { containsPoint: p => this.ops.some(o => o.op === "drawRect" && p.x >= o.args[0] && p.x < o.args[0] + o.args[2] && p.y >= o.args[1] && p.y < o.args[1] + o.args[3]) }; }
+  /** Its place on the screen: its own and its parents' places and scales, then the map's pan and zoom. */
+  getBounds() { const w = this.width, h = this.height; let x = -(this.anchor.x || 0) * w, y = -(this.anchor.y || 0) * h, k = 1; for (let o = this; o; o = o.parent) { const s = Number(o.scale?.x) || 1; if (o !== this) { x *= s; y *= s; } k *= s; x += o.x || 0; y += o.y || 0; } const p = canvas.clientCoordinatesFromCanvas({ x, y }), z = canvas.stage?.scale?.x || 1; return { x: p.x, y: p.y, width: w * k * z, height: h * k * z }; }
+  on() { return this; } off() { return this; } once() { return this; } emit() {} toLocal(p) { return p; } toGlobal(p) { return p; }
 }
 const raw = g => g?.self ?? g;
-const make = kind => class { constructor(text, style) { const g = new Gfx(kind, kind === "Text" ? text : "", style); g.self = undefined; g.me = g; return g; } };
+const make = kind => class { constructor(text, style) { const g = new Gfx(kind, kind === "Text" ? text : "", style); g.self = undefined; g.me = g; if (kind === "Text") g.style = style; if (kind === "Sprite") g.texture = text; return g; } static [Symbol.hasInstance](o) { return o?.kind === kind; } };
 function installMap() {
-  globalThis.PIXI = { Graphics: make("Graphics"), Container: make("Container"), Text: make("Text"), BitmapText: make("Text"), Sprite: make("Sprite"), TextStyle: class {}, Rectangle: class { constructor(x, y, width, height) { Object.assign(this, { x, y, width, height }); } }, Circle: class {}, Polygon: class {}, Point: class { constructor(x = 0, y = 0) { this.x = x; this.y = y; } }, BLEND_MODES: {}, filters: {}, Texture: { from: () => ({}) } };
+  globalThis.PIXI = { Graphics: make("Graphics"), Container: make("Container"), Text: make("Text"), BitmapText: make("Text"), Sprite: make("Sprite"), TextStyle: class {}, Rectangle: class { constructor(x, y, width, height) { Object.assign(this, { x, y, width, height }); } }, Circle: class {}, Polygon: class {}, Point: class { constructor(x = 0, y = 0) { this.x = x; this.y = y; } }, BLEND_MODES: {}, filters: {}, Texture: { from: c => ({ canvas: c, valid: true, width: c?.width ?? 0, height: c?.height ?? 0, baseTexture: { resource: { src: typeof c === "string" ? c : "" } }, destroyed: false, destroy() { this.destroyed = true; } }) }, SCALE_MODES: { NEAREST: 0, LINEAR: 1 } };
+  foundry.canvas ??= {}; foundry.canvas.containers = { ...(foundry.canvas.containers ?? {}), PreciseText: PIXI.Text };
   PIXI.Sprite.from = src => { const x = new PIXI.Sprite(); x.src = src; return x; };
   const layer = () => new PIXI.Container();
   Object.assign(canvas, { interface: layer(), controls: layer(), primary: layer(), clientCoordinatesFromCanvas: p => ({ x: p.x, y: p.y }), canvasCoordinatesFromClient: p => ({ x: p.x, y: p.y }), mousePosition: { x: 0, y: 0 } });
   canvas.dimensions.rect = { x: 0, y: 0, width: 3000, height: 3000 };
   const on = {}; canvas.stage = { scale: { x: 1 }, on: (n, f) => { (on[n] ??= new Set()).add(f); }, off: (n, f) => { on[n]?.delete(f); }, addChild: x => x, children: [], lis: on };
-  canvas.app = { view: document.getElementById("board"), ticker: { add() {}, remove() {} }, renderer: { events: {} } };
-  canvas.pans = []; canvas.animatePan = async o => { canvas.pans.push(o); };
+  canvas.app = { view: document.getElementById("board"), ticker: { deltaMS: 16, steps: new Set(), add(f) { this.steps.add(f); }, remove(f) { this.steps.delete(f); } }, renderer: { events: {}, extract: { canvas: o => o.texture?.canvas ?? Object.assign(document.createElement("canvas"), { width: 1, height: 1 }) } } };
+  setInterval(() => { for (const f of [...canvas.app.ticker.steps]) try { f(1); } catch (e) { console.error(e); } }, 16);
+  canvas.pans = []; canvas.animatePan = async o => { canvas.pans.push(o); canvas.pan?.(o); };
 }
 /** Every drawing under this layer that is on the map: { op, args, at: its object's place }. */
 export const drawn = (g = canvas.interface, x = 0, y = 0) => (g.destroyed || g.visible === false ? [] : [...g.ops.map(o => ({ ...o, at: { x: x + g.x, y: y + g.y } })), ...g.children.flatMap(c => drawn(c, x + g.x, y + g.y))]);
@@ -229,7 +248,7 @@ export async function world({ settings = {} } = {}) {
   if (made) return made;
   installPage();
   const { kit } = await import("../twod12/tools/tests/checklist/_kit.mjs"), K = await kit();
-  foundry.applications.api.ApplicationV2 = App; installMap(); CONFIG.Actor.documentClass = K.MiniActor;
+  foundry.applications.api.ApplicationV2 = App; installMap(); CONFIG.Actor.documentClass = K.MiniActor; await foundryParts(K);
   CONFIG.ui = { combat: class { static DEFAULT_OPTIONS = { id: "combat", window: { title: "Combat" } }; } }; game.user.isActiveGM = true; game.user.color = "#fff"; canvas.scene.grid.size = 100;
   const { table, sheetOf } = await import("../twod12/tools/tests/checklist/_b-table.mjs"); await table();
   K.setting("hudHotbar", false); K.setting("rxChime", false); K.setting("mapMotion", false); K.setting("turnOrder", "tab"); K.setting("testChecklist", false); for (const [k, v] of Object.entries(settings)) K.setting(k, v);
@@ -267,14 +286,20 @@ export async function world({ settings = {} } = {}) {
     this.setupTurns(); for (const [c, ch] of list) Hooks.callAll("updateCombatant", c, ch, options, "gm"); return list.map(e => e[0]);
   };
   P.delete = async function () { game.combats.splice(game.combats.indexOf(this), 1); game.combat = game.combats.active = game.combats.viewed = null; Hooks.callAll("deleteCombat", this, {}, "gm"); return this; };
-  P.endCombat = async function () { B.asked = (B.asked ?? 0) + 1; return B.endAnswer === false ? this : this.delete(); };   // Foundry asks first; the answer is the test's
+  P.endCombat = async function () { const me = this; return new Promise(done => { class DialogV2 extends App { async _renderHTML() { const d = document.createElement("div"); d.innerHTML = '<button type="button" data-action="yes">Yes</button><button type="button" data-action="no">No</button>'; return d; } } const d = new DialogV2({ id: "end-combat", window: { title: "End Combat?" }, actions: { yes: async () => { await d.close(); await me.delete(); done(me); }, no: async () => { await d.close(); done(me); } } }); d.render({ force: true }); }); };   // Foundry asks first
   // the chat log: each message drawn as Foundry draws it (its content in .message-content), then the hook the system binds its cards on
   const log = document.createElement("ol"); log.className = "chat-log"; document.getElementById("sidebar").append(log);
-  const draw = m => { const li = document.createElement("li"); li.className = "chat-message message"; li.dataset.messageId = m.id; li.innerHTML = '<header class="message-header"><h4 class="message-sender"></h4><span class="message-metadata"></span></header><div class="message-content"></div>'; li.querySelector(".message-content").innerHTML = m.content; const was = log.querySelector(`[data-message-id="${m.id}"]`); if (was) was.replaceWith(li); else log.append(li); Hooks.callAll("renderChatMessageHTML", m, li, {}); };
+  const plainText = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const draw = m => setTimeout(async () => {
+    if (!K.messages.includes(m)) return; const li = document.createElement("li"); li.className = "chat-message message flexcol"; li.dataset.messageId = m.id;
+    li.innerHTML = `<header class="message-header flexrow"><h4 class="message-sender">${plainText(m.speaker?.alias || "GM")}</h4><span class="message-metadata"><time class="message-timestamp">now</time><a class="message-delete" data-action="deleteMessage"><i class="fa-solid fa-trash"></i></a></span></header><div class="message-content">${await foundry.applications.ux.TextEditor.implementation.enrichHTML(m.content, { relativeTo: m })}</div>`;
+    const was = log.querySelector(`[data-message-id="${m.id}"]`); if (!K.messages.includes(m)) return; if (was) was.replaceWith(li); else log.append(li); Hooks.callAll("renderChatMessageHTML", m, li, {});
+  }, 1);
+  log.addEventListener("click", ev => { const b = ev.target.closest('[data-action="deleteMessage"]'); if (b) K.messages.find(m => m.id === b.closest("[data-message-id]").dataset.messageId)?.delete(); });
   // who speaks: Foundry's getSpeaker finds the actor's token on the scene (one selected first)
   game.scenes.set(K.scene.id, K.scene); ChatMessage.getSpeaker = ({ actor = null, token = null, alias = "" } = {}) => { const all = actor?.getActiveTokens?.() ?? [], t = token?.document ?? token ?? (all.find(x => x.controlled) ?? all[0])?.document ?? null; return { scene: t ? K.scene.id : null, token: t?.id ?? null, actor: (t?.actor ?? actor)?.id ?? null, alias: alias || (t && !actor ? t.name : actor?.name) || "" }; };
   const Msg = K.MiniMessage.prototype, del = Msg.delete; Msg.delete = async function () { await del.call(this); log.querySelector(`[data-message-id="${this.id}"]`)?.remove(); Hooks.callAll("deleteChatMessage", this, {}, "gm"); return this; };
-  Msg.setFlag = async function (a, k, v) { return this.update({ [`flags.${a}.${k}`]: v }); }; Object.defineProperty(Msg, "isAuthor", { get: () => true }); Object.defineProperty(Msg, "isOwner", { get: () => true }); Object.defineProperty(Msg, "alias", { get() { return this.speaker?.alias ?? ""; } });
+  Msg.setFlag = async function (a, k, v) { return this.update({ [`flags.${a}.${k}`]: v }); }; Msg.canUserModify ??= () => true; if (!Msg.toObject) Msg.toObject = function () { return foundry.utils.deepClone({ _id: this.id, content: this.content, speaker: this.speaker, flags: this.flags, whisper: this.whisper ?? [], rolls: [] }); }; Object.defineProperty(Msg, "isAuthor", { get: () => true }); Object.defineProperty(Msg, "isOwner", { get: () => true }); Object.defineProperty(Msg, "alias", { get() { return this.speaker?.alias ?? ""; } });
   Hooks.on("createChatMessage", m => queueMicrotask(() => draw(m))); Hooks.on("updateChatMessage", m => queueMicrotask(() => { if (K.messages.includes(m)) draw(m); }));
   // the system itself, from its first line
   const say = console.warn, err = console.error, quiet = f => (...a) => { if (!a.some(x => NOISE.test(String(x)))) f.apply(console, a); }; console.warn = quiet(say); console.error = quiet(err);
@@ -331,4 +356,136 @@ export async function world({ settings = {} } = {}) {
     async next(c) { await c.nextTurn(); await pause(120); return c.combatant; },
     order: c => c.turns.map(x => x.name), comb: (c, a) => c.turns.find(x => x.actor === a) };
   return B;
+}
+
+
+/* ---------------------------------------------------------------- the parts of Foundry that the system finds as it starts */
+/** The real sheets' base (their templates drawn by the checklist tests' small Handlebars), the texts' enrichers, the system's own files. */
+async function foundryParts(K) {
+  const { hbs } = await import("../twod12/tools/tests/checklist/_x-a.mjs"), { src } = await import("../twod12/tools/tests/checklist/_kit.mjs");
+  const chain = C => { const l = []; for (let k = C; k && k !== Function.prototype; k = Object.getPrototypeOf(k)) if (Object.hasOwn(k, "DEFAULT_OPTIONS")) l.unshift(k.DEFAULT_OPTIONS); return l; };
+  class DocSheet extends App {
+    constructor(o = {}) { super({ ...o, document: undefined }); this.document = o.document; const all = chain(this.constructor); this.options.classes = ["sheet", ...all.flatMap(x => x.classes ?? [])]; this.options.form = Object.assign({}, ...all.map(x => x.form ?? {})); this.options.actions = Object.assign({}, ...all.map(x => x.actions ?? {})); this.id = `${this.constructor.name}-${o.document.uuid.replace(/\./g, "-")}`; }
+    get actor() { return this.document; } get item() { return this.document; } get isEditable() { return !this.document.pack; } get title() { return this.document.name; }
+    async _prepareContext() { return { document: this.document, source: this.document.toObject?.() ?? {}, fields: {}, editable: this.isEditable, user: game.user, rootId: this.id }; } async _preRender() {}
+    async _renderHTML(ctx, o) { await this._preRender(ctx, o); const d = document.createElement("div"); d.innerHTML = hbs(src(Object.values(this.constructor.PARTS)[0].template.replace(/^systems\/twod12\//, "")), ctx); return d; }
+    _replaceHTML(r, c) { c.replaceChildren(...r.childNodes); if (!this.isEditable) for (const e of c.querySelectorAll("input, select, textarea, button")) e.disabled = true; if (!this._wired) { this._wired = true; this.element.addEventListener("change", ev => { if (this.options.form.submitOnChange && this.isEditable && ev.target.name) this._submit(ev); }); this.element.addEventListener("submit", ev => { ev.preventDefault(); this._submit(ev); }); } }
+    render(o = {}) { if (o === true) o = { force: true }; if (!this.rendered && !o?.force) return Promise.resolve(this); const p = (this._job ?? Promise.resolve()).then(async () => { const r = await super.render(o); Hooks.callAll("renderApplicationV2", this, this.element, {}, {}); return r; }); this._job = p.catch(e => { console.error(e); }); return p; }
+    _processFormData(ev, form, fd) { return foundry.utils.expandObject(fd.object); } _prepareSubmitData(ev, form, fd) { return this._processFormData(ev, form, fd); }
+    async _submit(ev) { const o = {}; for (const e of this.element.querySelectorAll("[name]")) { if (e.disabled || !e.name || (e.type === "radio" && !e.checked)) continue; o[e.name] = e.type === "checkbox" ? e.checked : e.type === "number" ? (e.value === "" ? null : Number(e.value)) : e.value; } await this.document.update(this._prepareSubmitData(ev, this.element, { object: o }, {})); }
+  }
+  for (const n of ["ActorSheetV2", "ItemSheetV2"]) Object.defineProperty(foundry.applications.sheets, n, { configurable: true, get: () => DocSheet });
+  CONFIG.TextEditor = { enrichers: [] }; CONFIG.Token.movement ??= {}; CONFIG.Token.movement.actions = { walk: { label: "Walk", getCostFunction: () => (a, b, step) => step } };
+  const TE = foundry.applications.ux.TextEditor, enrichHTML = async (html, opts = {}) => {
+    const box = document.createElement("div"); box.innerHTML = String(html ?? "").replace(/@UUID\[([^\]]*)\]\{([^}]*)\}/g, (m, u, n) => `<a class="content-link" data-uuid="${u}">${n}</a>`); const texts = e => e.childNodes.flatMap(n => (n.nodeType === 3 ? [n] : texts(n)));
+    for (const { pattern, enricher } of CONFIG.TextEditor.enrichers) for (const n of texts(box)) { const out = []; let at = 0; for (const m of n.data.matchAll(pattern)) { const el = await enricher(m, opts); if (!el) continue; if (m.index > at) out.push(document.createTextNode(n.data.slice(at, m.index))); out.push(el); at = m.index + m[0].length; } if (out.length) { if (at < n.data.length) out.push(document.createTextNode(n.data.slice(at))); const p = n.parentNode; for (const x of out) p.insertBefore(x, n); n.remove(); } }
+    return box.innerHTML;
+  };
+  TE.implementation.enrichHTML = enrichHTML; TE.enrichHTML = enrichHTML;
+  { const P = foundry.abstract.TypeDataModel.prototype; if (!Object.getOwnPropertyDescriptor(P, "schema")) Object.defineProperty(P, "schema", { get() { return this.constructor.schema; } }); }
+  globalThis.fetch = async u => { const f = path.join(SYSTEM, String(u).replace(/^.*systems\/twod12\//, "").split("?")[0]); let b = null; try { b = fs.readFileSync(f); } catch (e) { /* no such file */ } return { ok: b !== null, status: b === null ? 404 : 200, headers: { get: () => (/\.svg$/.test(f) ? "image/svg+xml" : "") }, text: async () => String(b ?? ""), json: async () => JSON.parse(b ?? "{}") }; };
+}
+
+/* ---------------------------------------------------------------- the system's style sheets: the cascade (specificity, order, @scope, var, color-mix, em), no layout */
+const cssTop = (s, sep) => { const out = []; let d = 0, q = "", a = 0; for (let i = 0; i < s.length; i++) { const c = s[i]; if (q) { if (c === "\\") i++; else if (c === q) q = ""; } else if (c === '"' || c === "'") q = c; else if (c === "(" || c === "[") d++; else if (c === ")" || c === "]") d--; else if (!d && c === sep) { out.push(s.slice(a, i)); a = i + 1; } } out.push(s.slice(a)); return out; };
+const spec = sel => { let a = 0, b = 0, c = 0, s = sel; for (;;) { const m = /:(is|not|has|where|nth-child|nth-of-type|nth-last-child)\(/.exec(s); if (!m) break; let d = 0, i = m.index + m[0].length - 1; for (; i < s.length; i++) { if (s[i] === "(") d++; else if (s[i] === ")" && !--d) break; } const inner = s.slice(m.index + m[0].length, i); if (/^nth/.test(m[1])) b++; else if (m[1] !== "where") { const best = cssTop(inner, ",").map(spec).sort((x, y) => y[0] - x[0] || y[1] - x[1] || y[2] - x[2])[0]; a += best[0]; b += best[1]; c += best[2]; } s = s.slice(0, m.index) + " " + s.slice(i + 1); }
+  s = s.replace(/\[[^\]]*\]/g, () => (b++, "")); s = s.replace(/::[\w-]+/g, () => (c++, "")); s = s.replace(/#(?:[\w-]|\\.)+/g, () => (a++, "")); s = s.replace(/\.(?:[\w-]|\\.)+/g, () => (b++, "")); s = s.replace(/:[\w-]+/g, () => (b++, "")); s.replace(/[a-zA-Z][\w-]*/g, () => { c++; return ""; }); return [a, b, c]; };
+const INHERIT = new Set(["color", "font-size", "font-weight", "font-family", "font-style", "line-height", "visibility", "text-align", "white-space", "letter-spacing", "text-transform", "cursor"]);
+const NAMED = { transparent: [0, 0, 0, 0], white: [255, 255, 255, 1], black: [0, 0, 0, 1], none: [0, 0, 0, 0], red: [255, 0, 0, 1] };
+export function engine(root) {
+  const rules = []; let order = 0;
+  const walk = (css, file, scope, on) => { let i = 0; const n = css.length;
+    while (i < n) { let j = i, q = ""; for (; j < n; j++) { const c = css[j]; if (q) { if (c === "\\") j++; else if (c === q) q = ""; } else if (c === '"' || c === "'") q = c; else if (c === "{" || c === ";") break; }
+      if (j >= n) break; const head = css.slice(i, j).trim(); if (css[j] === ";") { i = j + 1; continue; }
+      let d = 0, k = j; q = ""; for (; k < n; k++) { const c = css[k]; if (q) { if (c === "\\") k++; else if (c === q) q = ""; } else if (c === '"' || c === "'") q = c; else if (c === "{") d++; else if (c === "}" && !--d) break; }
+      const body = css.slice(j + 1, k); i = k + 1;
+      if (head.startsWith("@scope")) { const m = /@scope\s*\(([\s\S]*?)\)\s*(?:to\s*\(([\s\S]*?)\))?\s*$/.exec(head); walk(body, file, m ? { root: m[1].trim(), limit: m[2]?.trim() ?? "" } : null, on); }
+      else if (head.startsWith("@media") || head.startsWith("@container")) { if (/min-width/.test(head)) walk(body, file, scope, on); }
+      else if (head[0] === "@") continue;
+      else { const decls = cssTop(body, ";").map(x => { const p = x.indexOf(":"); return p < 0 ? null : [x.slice(0, p).trim(), x.slice(p + 1).trim()]; }).filter(Boolean).flatMap(([p, v]) => { const imp = /!important\s*$/.test(v); return expand(p.startsWith("--") ? p : p.toLowerCase(), v.replace(/\s*!important\s*$/, "")).map(([a, b]) => [a, b, imp]); });
+        const list = []; for (let s of cssTop(head, ",")) { s = s.trim().replace(/\s+/g, " "); if (!s) continue; const pe = /::?(before|after|placeholder|marker|-webkit[\w-]*|-moz[\w-]*|backdrop|selection|first-letter|first-line)\b.*$/.exec(s); const sel = (pe ? s.slice(0, pe.index) || "*" : s).replace(/:hover/g, ".lt-hover").replace(/:root/g, "html").replace(/:has\(>/g, ":has(:scope >"); if (/:active/.test(sel)) continue; list.push({ sel, pe: pe ? pe[1] : "", sp: spec(s) }); }
+        for (const l of list) { const r = { ...l, decls, order: order++, scope, file }; const last = l.sel.replace(/\([^()]*(?:\([^()]*(?:\([^()]*(?:\([^()]*\)[^()]*)*\)[^()]*)*\)[^()]*)*\)/g, "").split(/[\s>+~]+/).filter(Boolean).at(-1) ?? ""; r.key = /\.((?:[\w-]|\\.)+)/.exec(last)?.[1] ?? null; rules.push(r); } } } };
+  const styles = JSON.parse(fs.readFileSync(path.join(root, "system.json"), "utf8")).styles;
+  for (const f of styles) walk(fs.readFileSync(path.join(root, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, ""), f, null, true);
+  const by = new Map(), any = []; for (const r of rules) (r.key ? by.get(r.key) ?? by.set(r.key, []).get(r.key) : any).push(r);
+  const bad = new Set();
+  const matches = (el, r) => { try { if (r.scope) { let x = el, s = null; for (; x?.nodeType === 1; x = x.parentElement) { if (r.scope.root && x.matches(r.scope.root)) { s = x; break; } if (r.scope.limit && x.matches(r.scope.limit)) return null; }
+      if (!s) return null; const sel = r.sel.includes(":scope") ? r.sel.replace(/:scope/g, '[data-xscope="1"]') : r.sel; s.setAttribute("data-xscope", "1"); try { if (!el.matches(sel)) return null; } finally { s.removeAttribute("data-xscope"); } let n = 0; for (let y = el; y !== s; y = y.parentElement) n++; return { prox: n }; }
+    return el.matches(r.sel) ? { prox: 1e9 } : null; } catch (e) { bad.add(r.sel); return null; } };
+  function declared(el, pe = "") {
+    const hits = [], seen = new Set(), pool = [...any]; for (const c of el.classList) if (!seen.has(c)) { seen.add(c); pool.push(...(by.get(c) ?? [])); }
+    for (const r of pool) { if (r.pe !== pe) continue; const m = matches(el, r); if (m) hits.push([r, m]); }
+    const out = new Map(); const put = (p, v, w) => { const was = out.get(p); if (!was || cmp(w, was.w) >= 0) out.set(p, { v, w }); };
+    for (const [r, m] of hits) for (const [p, v, imp] of r.decls) put(p, v, [imp ? 2 : 0, ...r.sp, -m.prox, r.order]);
+    if (!pe) for (const [k, v] of el.styleMap ?? []) for (const [p, x] of expand(k, String(v))) put(p, x, [1, 0, 0, 0, 0, 0]);
+    return out;
+  }
+  // is this element itself hidden by a style (display: none)? Only the rules that say a display are asked; kept while its classes, its parent and its attributes stay
+  const dis = new Map(), disAny = []; for (const r of rules) if (!r.pe && r.decls.some(d => d[0] === "display")) (r.key ? dis.get(r.key) ?? dis.set(r.key, []).get(r.key) : disAny).push(r);
+  const kept = new WeakMap();
+  const off = el => { const sig = `${el.className}|${el.parentElement?.className}|${[...el.attrs.keys()].length}|${el.styleMap.get("display") ?? ""}|${el.childNodes.length}`, was = kept.get(el); if (was && was.sig === sig && performance.now() - was.at < 400) return was.v; const inl = el.styleMap.get("display"); let best = inl ? { w: [1, 0, 0, 0, 0, 0], v: inl } : null; const pool = [...disAny]; for (const c of new Set(el.classList)) pool.push(...(dis.get(c) ?? [])); for (const r of pool) { const m = matches(el, r); if (!m) continue; for (const [p, v, imp] of r.decls) if (p === "display") { const w = [imp ? 2 : 0, ...r.sp, -m.prox, r.order]; if (!best || cmp(w, best.w) >= 0) best = { w, v }; } } const v = best?.v === "none"; kept.set(el, { sig, v, at: performance.now() }); return v; };
+  const cmp = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; };
+  let memo = new Map(), stamp = 0; const fresh = () => { const now = performance.now(); if (now - stamp > 5) { memo = new Map(); } stamp = now; };
+  const decl = (el, pe) => { const k = pe || "."; let m = memo.get(el); if (!m) memo.set(el, m = {}); return (m[k] ??= declared(el, pe)); };
+  const raw = (el, p, pe = "") => { const d = decl(el, pe).get(p); let v = d ? sub(d.v, el, pe) : undefined; if (v === "inherit") v = undefined, p = p; if (v === undefined || v === null || v === "unset") { if (p.startsWith("--") || INHERIT.has(p) || d?.v === "inherit") { const up = pe ? el : el.parentElement; return up ? raw(up, p) : undefined; } } return v ?? undefined; };
+  function sub(v, el, pe) { let s = v, n = 0; while (s.includes("var(") && n++ < 60) { const i = s.lastIndexOf("var("); let d = 0, j = i + 3; for (; j < s.length; j++) { if (s[j] === "(") d++; else if (s[j] === ")" && !--d) break; } const [name, ...fb] = cssTop(s.slice(i + 4, j), ","); let x = raw(el, name.trim(), pe); if (x === undefined && fb.length) x = fb.join(",").trim(); if (x === undefined) return null; s = s.slice(0, i) + x + s.slice(j + 1); } return s.trim(); }
+  const color = (s, el) => { s = String(s ?? "").trim(); if (/^currentcolor$/i.test(s)) return color(raw(el, "color") ?? "#000", el); if (NAMED[s]) return NAMED[s]; let m = /^#([\da-f]{3,8})$/i.exec(s); if (m) { const h = m[1].length < 6 ? [...m[1]].map(x => x + x).join("") : m[1]; return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)).concat(h.length === 8 ? parseInt(h.slice(6), 16) / 255 : 1); }
+    m = /^rgba?\(([^)]*)\)$/i.exec(s); if (m) { const p = m[1].split(/[\s,/]+/).filter(Boolean); return [+p[0], +p[1], +p[2], p[3] === undefined ? 1 : /%/.test(p[3]) ? parseFloat(p[3]) / 100 : +p[3]]; }
+    m = /^color-mix\(\s*in srgb\s*,([\s\S]*)\)$/i.exec(s); if (m) { const [a, b] = cssTop(m[1], ",").map(x => { const p = /([\d.]+)%/.exec(x.replace(/\([^)]*\)/g, "")); return { c: color(x.replace(/\s*[\d.]+%\s*$/, "").replace(/^\s*[\d.]+%\s*/, "").trim(), el), p: p ? +p[1] / 100 : null }; }); let pa = a.p, pb = b.p; if (pa === null && pb === null) pa = pb = 0.5; else if (pa === null) pa = 1 - pb; else if (pb === null) pb = 1 - pa; if (!a.c || !b.c) return null; const t = pa + pb, al = (a.c[3] * pa + b.c[3] * pb) / t; return al ? [0, 1, 2].map(i => (a.c[i] * a.c[3] * pa + b.c[i] * b.c[3] * pb) / t / al).concat(al) : [0, 0, 0, 0]; }
+    return null; };
+  const px = (s, el, base) => { const m = /^(-?[\d.]+)(px|em|rem|%)?$/.exec(String(s).trim()); return m ? +m[1] * (m[2] === "em" ? base : m[2] === "rem" ? 16 : m[2] === "%" ? base / 100 : 1) : NaN; };
+  const size = (el, pe = "") => { const d = decl(el, pe).get("font-size"), up = pe ? size(el) : el.parentElement ? size(el.parentElement) : 14; if (!d) return up; const v = sub(d.v, el, pe); const n = px(v ?? "", el, up); return Number.isFinite(n) ? n : up; };
+  const cs = c => (c ? `rgba(${c.map((x, i) => (i < 3 ? Math.round(x) : +x.toFixed(4))).join(", ")})` : "rgba(0, 0, 0, 0)");
+  const compute = (el, p, pe) => { if (p === "font-size") return `${size(el, pe)}px`; const v = raw(el, p, pe); if (p === "color") return cs(color(v ?? "#000", el)); if (/color$/.test(p)) return v === undefined ? (p === "background-color" ? "rgba(0, 0, 0, 0)" : compute(el, "color", pe)) : cs(color(v, el)); if (p === "opacity") return v ?? "1"; if (p === "display") return v ?? (el.hidden ? "none" : "block"); if (/^border-.*-width$/.test(p)) { const st = raw(el, p.replace("width", "style"), pe); return !st || st === "none" ? "0px" : v ?? "0px"; } if (/^border-.*-style$/.test(p)) return v ?? "none"; if (/^(background-image|box-shadow)$/.test(p)) return v ?? "none"; if (p === "font-weight") return v === "bold" ? "700" : v === "normal" ? "400" : v ?? (/^(b|strong|h\d)$/.test(el.localName) ? "700" : "400"); if (p === "visibility") return v ?? "visible"; if (p === "content") return v ?? "none"; return v ?? ""; };
+  const get = (el, pseudo) => { fresh(); const pe = String(pseudo ?? "").replace(/^::?/, ""); return new Proxy({}, { get: (t, k) => { if (k === "getPropertyValue") return n => (n.startsWith("--") ? raw(el, n, pe) ?? "" : compute(el, n, pe)); if (typeof k !== "string") return undefined; return compute(el, k.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`), pe); } }); };
+  return { get, off, rules, bad, why: (el, p, pe = "") => decl(el, pe).get(p) };
+}
+function expand(p, v) {
+  if (p === "background") { const url = /url\(|gradient\(/.test(v) || /var\(--art/.test(v), parts = cssTop(v, " ").filter(Boolean); if (/^(none|transparent|0 0)$/.test(v)) return [["background-color", "transparent"], ["background-image", "none"]]; if (!url && parts.length === 1) return [["background-color", v], ["background-image", "none"]]; const c = parts.filter(x => /^(#|rgb|color-mix|var\()/.test(x)).at(-1), im = parts.find(x => /^(url|[\w-]*gradient)\(/.test(x)) ?? parts.find(x => /^var\(--art/.test(x)); return [["background-color", c && c !== im ? c : "transparent"], ["background-image", im ?? "none"]]; }
+  const side = /^border(?:-(left|right|top|bottom))?$/.exec(p); if (side) { const sides = side[1] ? [side[1]] : ["left", "right", "top", "bottom"], parts = cssTop(v, " ").filter(Boolean), st = parts.find(x => /^(solid|dashed|dotted|double|none|hidden)$/.test(x)) ?? (v === "0" ? "none" : "none"), w = parts.find(x => /^[\d.]+(px|em)?$/.test(x)) ?? (/var\(--[\w-]*w/.test(v) ? parts.find(x => /^var/.test(x)) : "1px"), c = parts.find(x => x !== st && x !== w) ?? "currentcolor"; return sides.flatMap(s => [[`border-${s}-style`, st], [`border-${s}-width`, w], [`border-${s}-color`, c]]); }
+  const m = /^border-(width|style|color)$/.exec(p); if (m) { const l = cssTop(v, " ").filter(Boolean), g = [l[0], l[1] ?? l[0], l[2] ?? l[0], l[3] ?? l[1] ?? l[0]]; return ["top", "right", "bottom", "left"].map((s, i) => [`border-${s}-${m[1]}`, g[i]]); }
+  if (p === "padding") { const l = cssTop(v, " ").filter(Boolean), g = [l[0], l[1] ?? l[0], l[2] ?? l[0], l[3] ?? l[1] ?? l[0]]; return ["top", "right", "bottom", "left"].map((x, i) => [`padding-${x}`, g[i]]); }
+  if (p === "font") { const z = /(?:^|\s)([\d.]+(?:px|em|rem|%)|var\([^)]*\)|calc\([^)]*\))(?=\s|\/)/.exec(v), w = /(?:^|\s)(bold|normal|[1-9]00)\s/.exec(v); return [...(z ? [["font-size", z[1]]] : []), ["font-weight", w ? w[1] : "400"]]; }
+  return [[p, v]];
+}
+
+
+/* ---------------------------------------------------------------- a canvas that holds pixels, and the style sheets read once more, roughly, for the numbers that fly over the map
+   (their pseudo-elements, gradients, animations) */
+const hexOf = s => { const x = String(s); let m = /^#([\da-f]{6})/i.exec(x); if (m) return [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16)).concat(255); m = /^rgba?\(([^)]+)\)/.exec(x); if (m) { const v = m[1].split(",").map(Number); return [v[0], v[1], v[2], Math.round((v[3] ?? 1) * 255)]; } return [0, 0, 0, 255]; };
+export class Ctx {
+  constructor(c) { this.canvas = c; this.font = ""; this.fillStyle = "#000000"; this.strokeStyle = "#000000"; this.globalCompositeOperation = "source-over"; this.t = [1, 0, 0]; this.pts = []; }
+  get px() { const c = this.canvas, n = c.width * c.height * 4; if (c.pixels?.length !== n) c.pixels = new Uint8ClampedArray(n); return c.pixels; }
+  scale(k) { this.t[0] *= k; } translate(x, y) { this.t[1] += x * this.t[0]; this.t[2] += y * this.t[0]; } at(x, y) { const [k, a, b] = this.t; return [x * k + a, y * k + b]; }
+  save() {} restore() {} beginPath() { this.pts = []; } closePath() {} moveTo(x, y) { this.pts.push(this.at(x, y)); } lineTo(x, y) { this.pts.push(this.at(x, y)); }
+  set1(x, y, c) { const w = this.canvas.width; if (x < 0 || y < 0 || x >= w || y >= this.canvas.height || !c[3]) return; const i = (y * w + x) * 4, p = this.px; p[i] = c[0]; p[i + 1] = c[1]; p[i + 2] = c[2]; p[i + 3] = 255; }
+  fill() { const c = hexOf(this.fillStyle), P = this.pts, H = this.canvas.height; for (let y = 0; y < H; y++) { const xs = []; for (let i = 0; i < P.length; i++) { const [x0, y0] = P[i], [x1, y1] = P[(i + 1) % P.length], q = y + 0.5; if ((y0 <= q) !== (y1 <= q)) xs.push(x0 + ((q - y0) / (y1 - y0)) * (x1 - x0)); } xs.sort((a, b) => a - b); for (let i = 0; i + 1 < xs.length; i += 2) for (let x = Math.round(xs[i]); x < Math.round(xs[i + 1]); x++) this.set1(x, y, c); } }
+  block(x, y, w, h, c) { const [a, b] = this.at(x, y), k = this.t[0]; for (let j = Math.round(b); j < Math.round(b + h * k); j++) for (let i = Math.round(a); i < Math.round(a + w * k); i++) this.set1(i, j, c); }
+  fillRect(x, y, w, h) { if (this.globalCompositeOperation === "source-over") this.block(x, y, w, h, hexOf(this.fillStyle)); }
+  size() { return parseInt(/(\d+(?:\.\d+)?)px/.exec(this.font)?.[1] ?? "10"); } measureText(s) { return { width: String(s).length * this.size() * 0.55 }; }
+  fillText(s, x, y) { if (this.globalCompositeOperation === "source-over") this.block(x, y - this.size() * 0.35, this.measureText(s).width, this.size() * 0.7, hexOf(this.fillStyle)); }
+  strokeText(s, x, y) { this.block(x - 2, y - this.size() * 0.35 - 2, this.measureText(s).width + 4, this.size() * 0.7 + 4, hexOf(this.strokeStyle)); }
+  clearRect(x, y, w, h) { const W = this.canvas.width, p = this.px; for (let j = y; j < Math.min(y + h, this.canvas.height); j++) for (let i = x; i < Math.min(x + w, W); i++) p[(j * W + i) * 4 + 3] = 0; }
+  drawImage(im, x, y, w, h) { if (!im.pixels && !im.getContext) return this.block(x, y, w, h, [216, 74, 58, 255]); const S = im.pixels ?? im.getContext("2d").px, k = this.t[0]; w ??= im.width; h ??= im.height; const [a, b] = this.at(x, y); for (let j = 0; j < h * k; j++) for (let i = 0; i < w * k; i++) { const u = Math.floor((i / (w * k)) * im.width), v = Math.floor((j / (h * k)) * im.height), q = (v * im.width + u) * 4; if (S[q + 3]) this.set1(Math.round(a + i), Math.round(b + j), [S[q], S[q + 1], S[q + 2], 255]); } }
+  getImageData(x, y, w, h) { const W = this.canvas.width, p = this.px, o = new Uint8ClampedArray(w * h * 4); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) for (let k = 0; k < 4; k++) o[(j * w + i) * 4 + k] = p[((y + j) * W + x + i) * 4 + k] ?? 0; return { data: o, width: w, height: h }; }
+  createImageData(w, h) { return { data: new Uint8ClampedArray(w * h * 4), width: w, height: h }; } putImageData(im) { this.canvas.pixels = im.data.slice(); }
+}
+
+/* ---------------- the style sheets */
+export function rollSheets(dir) {
+  const rules = []; let n = 0;
+  const read = css => { let i = 0; while (i < css.length) { const o = css.indexOf("{", i); if (o < 0) break; const head = css.slice(i, o).trim(); let d = 1, j = o + 1; for (; d && j < css.length; j++) d += css[j] === "{" ? 1 : css[j] === "}" ? -1 : 0; const body = css.slice(o + 1, j - 1); i = j; if (/^@(keyframes|font-face|-webkit)/.test(head) || /reduced-motion|max-width|print/.test(head)) continue; if (head[0] === "@") { read(body); continue; }
+    const decl = body.split(/;(?![^(]*\))/).map(x => /^\s*([\w-]+)\s*:\s*([\s\S]+)$/.exec(x)).filter(Boolean).map(m => [m[1], m[2].replace(/!important/, "").trim(), /!important/.test(m[2])]);
+    const sel = []; { let p = 0, s = ""; for (const c of head.replace(/^@[^;]*;/, "")) { if (c === "(") p++; if (c === ")") p--; if (c === "," && !p) { sel.push(s.trim()); s = ""; } else s += c; } sel.push(s.trim()); }
+    for (const s of sel) { const m = /::?(after|before)$/.exec(s), t = m ? s.slice(0, m.index) : s, w = (t.match(/#/g)?.length ?? 0) * 100 + (t.match(/[.[]|:(?!is|where|not)/g)?.length ?? 0) * 10 + (t.match(/(^|[\s>+~(])[a-z]/g)?.length ?? 0); rules.push({ s: t.trim(), pseudo: m?.[1] ?? "", w, n: n++, decl }); } } };
+  for (const f of ["theme.css", "tokens.css", "primitives.css", "overlays.css", "look-classic-tokens.css", "look-classic.css"]) read(fs.readFileSync(path.join(dir, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, ""));
+  const memo = new Map();
+  const own = (el, pseudo) => { const k = `${pseudo}|${el.className}|${document.documentElement.className}|${document.body.className}`; let m = memo.get(el); if (m?.k === k) return m.o; const hits = rules.filter(r => { if (r.pseudo !== pseudo) return false; try { return el.matches(r.s); } catch (e) { return false; } }).sort((a, b) => a.w - b.w || a.n - b.n), o = {}; for (const imp of [false, true]) for (const r of hits) for (const [p, v, i] of r.decl) if (i === imp) o[p] = v; for (const [p, v] of el.styleMap ?? []) o[p] = v; memo.set(el, { k, o }); return o; };
+  const varOf = (el, name, d = 0) => { for (let e = el; e?.nodeType === 1; e = e.parentNode) { const v = own(e, "")[name]; if (v !== undefined) return solve(e, v, d + 1); } return ""; };
+  const solve = (el, v, d = 0) => { let s = String(v); for (let i = 0; i < 20 && d < 12; i++) { const at = s.lastIndexOf("var("); if (at < 0) break; let p = 0, j = at + 3; for (; j < s.length; j++) { if (s[j] === "(") p++; if (s[j] === ")" && !--p) break; } const [name, ...alt] = s.slice(at + 4, j).split(","); s = s.slice(0, at) + (varOf(el, name.trim(), d) || alt.join(",").trim()) + s.slice(j + 1); } return s.replace(/color-mix\(in srgb,\s*(#[\da-f]{6})\s+(\d+)%,\s*transparent\)/gi, (m, c, n) => `rgba(${hexOf(c).slice(0, 3).join(", ")}, ${n / 100})`); };
+  const colorIn = s => /(#[\da-f]{3,8}\b|rgba?\([^)]*\))/i.exec(s ?? "")?.[1] ?? "";
+  const get = (el, pseudo, k) => { const p = k.startsWith("--") ? k : kebab(k), o = own(el, pseudo), r = x => (o[x] === undefined ? undefined : solve(el, o[x])); if (p.startsWith("--")) return pseudo ? r(p) ?? varOf(el, p) : varOf(el, p);
+    let m = /^border-(top|bottom|left)-color$/.exec(p); if (m) return colorIn(r(p) ?? r("border-color") ?? r(`border-${m[1]}`) ?? r("border")); if (p === "background-color") return r(p) ?? (/^(#|rgb)/.test((r("background") ?? "").split(/,(?![^(]*\))/).at(-1).trim()) ? colorIn((r("background") ?? "").split(/,(?![^(]*\))/).at(-1)) : ""); if (p === "background-image") return (r("background") ?? "").split(/,(?![^(]*\))/).filter(x => /gradient|url/.test(x)).join(", ").replace(/\s+/g, " ").trim() || "none";
+    if (p === "color") { for (let e = el; e?.nodeType === 1; e = e.parentNode) { const v = own(e, e === el ? pseudo : "").color; if (v) return solve(e, v); } return "#000000"; } if (p === "opacity") return r(p) ?? "1"; if (p === "animation-name") return (r("animation") ?? "none").split(" ")[0]; if (p === "animation-timing-function") return r(p) ?? /(step-end|steps\([^)]*\)|ease[\w-]*|linear|cubic-bezier\([^)]*\))/.exec(r("animation") ?? "")?.[1] ?? "ease"; if (p === "transform") return pseudo && /rotate/.test(r("transform") ?? "") ? "matrix(0.913, -0.406, 0.406, 0.913, 0, 0)" : r(p) ?? "none"; if (p === "width" && pseudo) return `${(el.offsetWidth || 38) + 8}px`; return r(p) ?? ""; };
+  return (el, pseudo) => { const ps = String(pseudo ?? "").replace(/:/g, ""); return new Proxy({}, { get: (t, k) => (k === "getPropertyValue" ? n => get(el, ps, n) : typeof k === "string" ? get(el, ps, k) : undefined) }); };
 }

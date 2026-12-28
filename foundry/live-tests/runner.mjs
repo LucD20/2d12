@@ -16,11 +16,18 @@ const rest = ms => new Promise(r => setTimeout(r, ms));
 const cut = (s, n) => { const x = String(s ?? "").replace(/\s+/g, " ").trim(); return x.length > n ? `${x.slice(0, n - 1)}\u2026` : x; };
 const json = v => { try { return JSON.stringify(v, (k, x) => (x instanceof Set ? [...x] : x instanceof Map ? [...x] : typeof x === "function" ? undefined : x)); } catch (e) { return undefined; } };
 /** A value as the report shows it. */
-export const show = v => (typeof v === "string" ? v : v === undefined ? "undefined" : cut(v?.documentName ? `${v.documentName} ${v.name ?? v.id}` : v?.nodeType === 1 ? `<${v.localName} class="${v.className}">` : json(v) ?? String(v), 300));
+export const show = v => { try { return typeof v === "string" ? v : v === undefined ? "undefined" : cut(v?.documentName ? `${v.documentName} ${v.name ?? v.id}` : v?.nodeType === 1 ? `<${v.localName} class="${v.className}">` : v instanceof Error ? `${v.name}: ${v.message}` : json(v) ?? String(v), 300); } catch (e) { return "something that can't be shown"; } };
+/** Whatever was thrown, as an Error (a recipe, or a library, may throw a word or nothing at all). */
+const asError = e => (e instanceof Error || (e && typeof e === "object" && typeof e.message === "string") ? e : new Error(`something was thrown that is no Error: ${show(e)}`));
+/** What a promise answers, or an error once this time is over: nothing the runner waits for may hold a run for ever. */
+const within = (p, ms, what) => { let id; return Promise.race([Promise.resolve(p), new Promise((_, no) => { id = setTimeout(() => no(new Error(`${what}: not done in ${Math.round(ms / 1000)} s`)), ms); })]).finally(() => clearTimeout(id)); };
 const plain = v => { const x = typeof v?.toObject === "function" ? v.toObject() : v, s = json(x); return s === undefined ? undefined : JSON.parse(s); };
 const same = (a, b) => json(a) === json(b);
 const list = c => (!c ? [] : Array.isArray(c) ? [...c] : Array.isArray(c.contents) ? [...c.contents] : [...c]);
-const text = el => String(el?.innerText ?? el?.textContent ?? "").replace(/\s+/g, " ").trim();
+/** An element's words as they are written (textContent): a style's capitals and what is folded away don't change them, so they are the same in Foundry and on the bench. */
+const text = el => String(el?.textContent ?? "").replace(/\s+/g, " ").trim();
+/** The words as the screen shows them (innerText: a style's capitals, no hidden words). */
+const seenText = el => String(el?.innerText ?? el?.textContent ?? "").replace(/\s+/g, " ").trim();
 
 /* ================================================================ the system's own modules, the same copies Foundry runs */
 /**
@@ -51,15 +58,44 @@ export function importer() {
 }
 
 /* ================================================================ what is kept across F5 (this browser, this world) */
-export function store() {
-  const key = `${KEY}.${game.world?.id ?? "world"}`;
+export function store(name = "") {
+  const key = `${KEY}.${game.world?.id ?? "world"}${name ? `.${name}` : ""}`;
   const read = () => { try { return JSON.parse(localStorage.getItem(key) ?? "null") ?? {}; } catch (e) { return {}; } };
-  return { key, read, write(o) { localStorage.setItem(key, JSON.stringify(o)); return o; }, patch(o) { try { return this.write({ ...read(), ...o }); } catch (e) { return null; } }, clear() { localStorage.removeItem(key); } };
+  return { key, read, write(o) { const x = { ...o, at: Date.now() }; localStorage.setItem(key, JSON.stringify(x)); return x; }, patch(o) { try { return this.write({ ...read(), ...o }); } catch (e) { return null; } }, clear() { localStorage.removeItem(key); } };
+}
+/**
+ * One run at a time in this browser: two tabs of the same world share the copy of his settings, so a second run would take the first one's settings for his.
+ * The tab that runs says so every 2 s, and answers another tab that asks (a hidden tab's timers sleep, its answers don't). A tab that was closed or
+ * loaded again lets go of it at once; one that died is waited for 75 s, but by itself. A tab that slept and lost it notices, and touches nothing more.
+ */
+export class Lock {
+  constructor() {
+    this.store = store("lock"); this.page = Math.random().toString(36).slice(2); this.held = false;
+    try { this.tab = sessionStorage.getItem(`${KEY}.tab`) || this.page; sessionStorage.setItem(`${KEY}.tab`, this.tab); } catch (e) { this.tab = this.page; }
+    try { this.air = new BroadcastChannel(this.store.key); this.air.onmessage = ev => { const d = ev.data ?? {}; if (d.ask && d.ask !== this.page && this.held) this.air.postMessage({ yes: d.ask }); if (d.yes === this.page) this.answered = true; }; } catch (e) { this.air = null; }
+    this.go = () => this.release();
+  }
+  /** "" when this tab may run; else why it may not: "running" (another tab answered) or "recent" (one that may still live). */
+  async take() {
+    if (this.held && !this.lost()) return "";
+    const l = this.store.read(), now = Date.now();
+    this.answered = false; if (this.air) { this.air.postMessage({ ask: this.page }); for (let i = 0; i < 8 && !this.answered; i++) await rest(50); }
+    if (this.answered) return "running";
+    if (l.page && l.page !== this.page && l.tab !== this.tab && now - l.at < 75000 && now >= l.at) return "recent";
+    const mark = () => { try { this.store.write({ page: this.page, tab: this.tab, at: Date.now() }); } catch (e) { /* full: the run's own copy decides */ } };
+    mark(); await rest(30); if (this.lost()) return "running";
+    this.held = true; clearInterval(this.beat); this.beat = setInterval(() => { if (this.lost()) clearInterval(this.beat); else mark(); }, 2000); window.addEventListener("pagehide", this.go); return "";
+  }
+  /** Another tab took it while this one slept. */
+  lost() { const l = this.store.read(); return !!l.page && l.page !== this.page; }
+  release() { clearInterval(this.beat); window.removeEventListener("pagehide", this.go); if (this.held && !this.lost()) this.store.clear(); this.held = false; }
+  close() { this.release(); try { this.air?.close(); } catch (e) { /* none */ } }
 }
 
 /* ================================================================ his settings, clock, flags: taken first, put back */
 // Never touched, neither saved nor put back: the Test checklist's own answers (he may answer while this runs)
-const HANDS_OFF = new Set(["testResults"]);
+const HANDS_OFF = new Set(["testResults"]), FLAGS = [SYS, "core", "world"];
+const ownFlags = () => Object.fromEntries(FLAGS.filter(k => game.user.flags?.[k]).map(k => [k, plain(game.user.flags[k])]));
 const CORE = ["uiConfig", "sheetThemes", "combatTrackerConfig", "rollMode", "diceConfiguration", "tokenAutoRotate", "dynamicTokenRingFitMode", "gridDiagonals"];
 const regs = () => game.settings.settings;   // "namespace.key" -> its registration
 const splitKey = k => { const i = String(k).indexOf("."); return i < 0 ? [SYS, String(k)] : [k.slice(0, i), k.slice(i + 1)]; };
@@ -71,33 +107,44 @@ export function takeSnapshot() {
     if (!(ns === SYS ? !HANDS_OFF.has(k) : ns === "core" && CORE.includes(k))) continue;
     try { const v = readSetting(id); if (v !== undefined) s.settings[id] = v; } catch (e) { /* it can't be read, so nothing here changes it */ }
   }
-  for (const scope of [SYS, "core", "world"]) if (game.user.flags?.[scope]) s.flags[scope] = plain(game.user.flags[scope]);
+  Object.assign(s.flags, ownFlags());
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k?.startsWith(`${SYS}.`) && !regs().has(k)) s.local[k] = localStorage.getItem(k); } } catch (e) { /* no storage */ }
   try { s.sidebar = { expanded: ui.sidebar.expanded, tab: ui.sidebar.tabGroups?.primary ?? null }; } catch (e) { /* no sidebar */ }
   return s;
 }
-/** Puts back what differs from the snapshot, and only that; the names of what could not be put back. */
-export async function putBack(s, { settings = s?.settings, clock = true, sidebar = true } = {}) {
-  const bad = [];
+/**
+ * Puts back what differs from the snapshot, and only that; the names of what could not be put back (`failed`: the ids of its settings).
+ * wrote: after a crash, what the run itself left behind (Runner#watch). What has another value by now was changed by Lucas since: it stays, and goes in `kept`.
+ */
+export async function putBack(s, { settings = s?.settings, clock = true, sidebar = true, wrote = null, kept = [] } = {}) {
+  const bad = Object.assign([], { failed: [] });
   if (!s) return bad;
+  const his = (id, now) => wrote && !(wrote.settings?.[id] ?? []).some(v => same(v, now));
   for (const [id, was] of Object.entries(settings ?? {})) {
     if (!regs().has(id)) continue;
-    try { if (!same(readSetting(id), was)) await game.settings.set(...splitKey(id), was); if (!same(readSetting(id), was)) bad.push(`setting ${id}`); } catch (e) { bad.push(`setting ${id}: ${e.message}`); }
+    try {
+      const now = readSetting(id); if (same(now, was)) continue;
+      if (his(id, now)) { kept.push(`${id}: it was ${cut(show(was), 60)}, it is ${cut(show(now), 60)}`); continue; }
+      await within(game.settings.set(...splitKey(id), was), 15000, `the setting ${id}`); if (!same(readSetting(id), was)) { bad.push(`setting ${id}`); bad.failed.push(id); }
+    } catch (e) { bad.push(`setting ${id}: ${asError(e).message}`); bad.failed.push(id); }
   }
-  for (const scope of [SYS, "core", "world"]) {
+  for (const scope of FLAGS) {
     const now = game.user.flags?.[scope] ?? {}, was = s.flags?.[scope] ?? {};
     for (const k of new Set([...Object.keys(now), ...Object.keys(was)])) {
-      if (same(plain(now[k]), was[k])) continue;
-      try { if (k in now) await game.user.unsetFlag(scope, k); if (k in was) await game.user.setFlag(scope, k, was[k]); } catch (e) { bad.push(`user flag ${scope}.${k}: ${e.message}`); }
+      if (same(plain(now[k]), was[k]) || (wrote && !same(plain(now[k]), wrote.flags?.[scope]?.[k]))) continue;
+      try { if (k in now) await game.user.unsetFlag(scope, k); if (k in was) await game.user.setFlag(scope, k, was[k]); } catch (e) { bad.push(`user flag ${scope}.${k}: ${asError(e).message}`); }
     }
   }
-  try {
+  if (s.local) try {
     const now = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k?.startsWith(`${SYS}.`) && !regs().has(k)) now.push(k); }
     for (const k of now) if (!(k in s.local)) localStorage.removeItem(k);
     for (const [k, v] of Object.entries(s.local)) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v);
   } catch (e) { /* no storage */ }
-  if (clock && Number(game.time?.worldTime) !== s.clock) { try { await game.time.set(s.clock); } catch (e) { bad.push(`the world's clock: ${e.message}`); } }
-  if (sidebar && s.sidebar) try { if (s.sidebar.tab && ui.sidebar.tabGroups?.primary !== s.sidebar.tab) ui.sidebar.changeTab(s.sidebar.tab, "primary"); if (ui.sidebar.expanded !== s.sidebar.expanded) ui.sidebar.toggleExpanded(s.sidebar.expanded); } catch (e) { bad.push(`the sidebar: ${e.message}`); }
+  if (clock && Number.isFinite(s.clock) && Number(game.time?.worldTime) !== s.clock) {
+    if (wrote && Number(game.time.worldTime) !== wrote.clock) kept.push(`the world's clock: it was ${s.clock}, it is ${game.time.worldTime}`);
+    else try { await within(game.time.set(s.clock), 15000, "the world's clock"); } catch (e) { bad.push(`the world's clock: ${asError(e).message}`); }
+  }
+  if (sidebar && s.sidebar) try { if (s.sidebar.tab && ui.sidebar.tabGroups?.primary !== s.sidebar.tab) ui.sidebar.changeTab(s.sidebar.tab, "primary"); if (ui.sidebar.expanded !== s.sidebar.expanded) ui.sidebar.toggleExpanded(s.sidebar.expanded); } catch (e) { bad.push(`the sidebar: ${asError(e).message}`); }
   return bad;
 }
 /** What each test starts from: the settings of the 2d12 settings window (keys: settingsui.mjs's groups) at their defaults, but for the ones that need a
@@ -113,10 +160,12 @@ export function baseSettings(keys = []) {
 /* ================================================================ the documents: ours are marked, his are never written */
 const TOP = { Actor: "actors", Item: "items", Combat: "combats", ChatMessage: "messages", JournalEntry: "journal", Macro: "macros", RollTable: "tables", Playlist: "playlists", Cards: "cards", Folder: "folders" };
 const IN_SCENE = { Token: "tokens", Region: "regions", Drawing: "drawings", Tile: "tiles", AmbientLight: "lights", AmbientSound: "sounds", Wall: "walls", Note: "notes" };
-const INNER = ["ActiveEffect", "ActorDelta", "Combatant", "RegionBehavior", "JournalEntryPage", "TableResult", "PlaylistSound", "Card", "Level"];
-const ALL = [...Object.keys(TOP), ...Object.keys(IN_SCENE), ...INNER, "Scene"];
+// Foundry 14's own list (CONST.ALL_DOCUMENT_TYPES), written out too, so that none is missed. A Setting has its own guard (Runner#watch), a User the one below;
+// FogExploration is what Foundry keeps of a map that somebody saw: it is written by looking, and goes with its scene.
+const INNER = ["ActiveEffect", "ActorDelta", "Combatant", "CombatantGroup", "RegionBehavior", "JournalEntryPage", "JournalEntryCategory", "TableResult", "PlaylistSound", "Card", "Level", "Adventure", "User"];
+const ALL = [...new Set([...Object.keys(TOP), ...Object.keys(IN_SCENE), ...INNER, "Scene", ...(globalThis.CONST?.ALL_DOCUMENT_TYPES ?? [])])].filter(k => !["Setting", "FogExploration"].includes(k));
 export class Keeper {
-  constructor() { this.on = []; this.mine = new Set(); this.made = []; this.blocked = []; this.free = 0; this.asking = false; this.scene = null; }
+  constructor() { this.on = []; this.mine = new Set(); this.made = []; this.blocked = []; this.free = 0; this.asking = false; this.scene = null; this.sweeps = 0; }
   parentOf(d) { return (d?.documentName === "Actor" ? d.token ?? d.parent : d?.parent) ?? null; }
   /** Is this document the runner's: itself, or what it is part of, marked or seen being made? */
   ours(d) { for (let x = d, i = 0; x && i < 8; x = this.parentOf(x), i++) if (x.flags?.[SYS]?.[FLAG] || this.mine.has(x.uuid) || (this.scene && x === this.scene)) return true; return false; }
@@ -126,15 +175,16 @@ export class Keeper {
     for (const type of ALL) {
       const add = (h, f) => this.on.push([h, Hooks.on(h, f)]);
       add(`preCreate${type}`, (doc, data, options) => {
-        if (this.free) return;
         const parent = this.parentOf(doc) ?? options?.parent ?? null;
         // while Lucas is asked something the world is his: what he makes in the sidebar is his own; the chat, a combat and this scene are the test's
         if (this.asking && !parent && !["ChatMessage", "Combat"].includes(type)) return;
         if (packed(doc, options) || (parent && !this.ours(parent))) return this.asking ? undefined : no("create", { documentName: type, name: `${data?.name ?? ""} in ${parent?.name ?? doc?.pack ?? "?"}` });
         if (type in TOP || type in IN_SCENE) try { doc.updateSource({ flags: { [SYS]: { [FLAG]: true } } }); } catch (e) { /* the create hook below still sees it */ }
       });
-      add(`create${type}`, doc => { if (this.free || packed(doc) || !(type in TOP || type in IN_SCENE)) return; const p = this.parentOf(doc); if (p ? !this.ours(p) : this.asking && !["ChatMessage", "Combat"].includes(type)) return; this.mine.add(doc.uuid); this.made.push({ type, id: doc.id, at: performance.now() }); });
-      for (const op of ["Update", "Delete"]) add(`pre${op}${type}`, doc => (this.free || this.asking || (!doc?.pack && this.ours(doc)) ? undefined : no(op.toLowerCase(), doc)));
+      add(`create${type}`, doc => { if (packed(doc) || !(type in TOP || type in IN_SCENE)) return; const p = this.parentOf(doc); if (p ? !this.ours(p) : this.asking && !["ChatMessage", "Combat"].includes(type)) return; this.mine.add(doc.uuid); this.made.push({ type, id: doc.id, at: performance.now() }); });
+      // his own User: its flags may change (they are put back); its character, color or role never
+      const flagsOnly = (doc, ch) => type === "User" && doc?.id === game.user?.id && Object.keys(ch ?? {}).every(k => k === "_id" || k === "flags" || k.startsWith("flags."));
+      for (const op of ["Update", "Delete"]) add(`pre${op}${type}`, (doc, ch) => (this.free || this.asking || (!doc?.pack && this.ours(doc)) || (op === "Update" && flagsOnly(doc, ch)) ? undefined : no(op.toLowerCase(), doc)));
     }
   }
   stop() { for (const [h, id] of this.on) Hooks.off(h, id); this.on = []; }
@@ -147,15 +197,14 @@ export class Keeper {
     return out;
   }
   /** Deletes everything of the runner's but its scene. A combat first: its end still writes to its creatures, so they wait for it. The guard stays up
-   *  meanwhile: what the system writes at a combat's end reaches the runner's own documents only. */
+   *  meanwhile: what the system writes at a combat's end reaches the runner's own documents only. A sweep that was given up (a time-out) deletes nothing of a later test. */
   async sweep({ settle = 400 } = {}) {
-    const bad = [], drop = async d => { try { await d.delete(); } catch (e) { if (game[TOP[d.documentName]]?.get?.(d.id)) bad.push(`${d.documentName} ${d.name ?? d.id}: ${e.message}`); } };
-    {
-      const combats = list(game.combats).filter(c => this.ours(c));
-      if (combats.length) { await rest(settle); for (const c of combats) await drop(c); await rest(settle * 2); }
-      if (this.scene) for (const [type, coll] of Object.entries(IN_SCENE)) { const ids = list(this.scene[coll]).map(d => d.id); if (ids.length) try { await this.scene.deleteEmbeddedDocuments(type, ids); } catch (e) { bad.push(`${type}: ${e.message}`); } }
-      for (const coll of ["messages", "actors", "items", "journal", "macros", "tables", "playlists", "cards", "folders"]) for (const d of list(game[coll]).filter(x => this.ours(x))) { try { if (d.sheet?.rendered) await d.sheet.close({ animate: false }); } catch (e) { /* closed */ } await drop(d); }
-    }
+    const bad = [], turn = ++this.sweeps, late = () => { if (turn !== this.sweeps) throw new Error("this cleaning was given up"); };
+    const drop = async d => { late(); if (!this.ours(d)) return; try { await d.delete(); } catch (e) { if (game[TOP[d.documentName]]?.get?.(d.id)) bad.push(`${d.documentName} ${d.name ?? d.id}: ${asError(e).message}`); } };
+    const combats = list(game.combats).filter(c => this.ours(c)); bad.fights = combats.filter(c => c.started && list(c.combatants).some(x => x.actor?.type === "character")).length;
+    if (combats.length) { await rest(settle); for (const c of combats) await drop(c); await rest(settle * 2); }
+    late(); if (this.scene) for (const [type, coll] of Object.entries(IN_SCENE)) { const ids = list(this.scene[coll]).map(d => d.id); if (ids.length) try { await this.scene.deleteEmbeddedDocuments(type, ids); } catch (e) { bad.push(`${type}: ${asError(e).message}`); } late(); }
+    for (const coll of ["messages", "actors", "items", "journal", "macros", "tables", "playlists", "cards", "folders"]) for (const d of list(game[coll]).filter(x => this.ours(x))) { try { if (d.sheet?.rendered) await within(d.sheet.close({ animate: false }), 2000, "its sheet"); } catch (e) { /* closed */ } await drop(d); }
     return bad;
   }
 }
@@ -174,14 +223,15 @@ export class Ear {
   start() {
     for (const kind of ["error", "warn"]) {
       const real = console[kind], ear = this;
-      const mine = function (...a) { try { const err = a.find(x => x instanceof Error); ear.add(kind, a.map(x => (x instanceof Error ? x.message : typeof x === "string" ? x : show(x))).join(" "), err?.stack ?? new Error().stack.split("\n").slice(2).join("\n")); } catch (e) { /* never break the console */ } return real.apply(this, a); };
+      const mine = function (...a) { try { const err = a.find(x => x instanceof Error); ear.add(kind, a.map(x => (x instanceof Error ? x.message : typeof x === "string" ? x : show(x))).join(" "), err?.stack ?? new Error().stack.split("\n").slice(2).join("\n")); } catch (e) { /* never break the console */ } try { return real.apply(this, a); } catch (e) { return undefined; } };
       console[kind] = mine; this.off.push(() => { if (console[kind] === mine) console[kind] = real; });
     }
     // Foundry's notices (info, warn and error go through notify: written down once)
     const N = globalThis.ui?.notifications; let deep = 0;
     for (const k of ["notify", "info", "warn", "error"]) if (typeof N?.[k] === "function") { const f0 = N[k], own = Object.hasOwn(N, k), ear = this, mine = function (said, ...o) { if (!deep) ear.add("notice", `${k === "notify" ? (typeof o[0] === "string" ? o[0] : "info") : k}: ${said?.message ?? said}`, ""); deep++; try { return f0.call(this, said, ...o); } finally { deep--; } }; try { N[k] = mine; } catch (e) { continue; } this.off.push(() => { if (N[k] !== mine) return; if (own) N[k] = f0; else delete N[k]; }); }
     const err = ev => { const el = ev.target; if (el?.nodeType === 1) this.add("error", `could not load ${el.src || el.href || el.localName}`, String(el.src || el.href || "")); else this.add("error", ev.message ?? ev.error?.message ?? "error", ev.error?.stack ?? ev.filename); };
-    const rej = ev => this.add("error", `unhandled rejection: ${ev.reason?.message ?? show(ev.reason)}`, ev.reason?.stack);
+    const rej = ev => { if (ev.reason instanceof Halt) return;   // a part that is over: what it still waited for is nobody's error
+      this.add("error", `unhandled rejection: ${ev.reason?.message ?? show(ev.reason)}`, ev.reason?.stack); };
     window.addEventListener("error", err, true); window.addEventListener("unhandledrejection", rej);
     this.off.push(() => { window.removeEventListener("error", err, true); window.removeEventListener("unhandledrejection", rej); });
   }
@@ -191,14 +241,18 @@ export class Ear {
 
 /* ================================================================ the time a part has: its clock stands still during a question and while the tab is hidden */
 export class Leash {
-  constructor(ms, stopped = () => false) {
-    this.left = ms; this.held = 0; this.reason = ""; this.wasHidden = false; let last = Date.now();
+  constructor(ms, stopped = () => false) { this.stopped = stopped; this.held = 0; this.wasHidden = false; this.well = false; this.start(ms); }
+  start(ms) {
+    let last = Date.now(); this.left = ms; this.reason = ""; clearInterval(this.clock);
     this.over = new Promise((_, no) => { this.end = why => { if (this.reason) return; this.reason = why; clearInterval(this.clock); no(new Halt(why)); }; });
     this.over.catch(() => {});
-    this.clock = setInterval(() => { const now = Date.now(), d = now - last; last = now; if (stopped()) return this.end("stopped"); if (document.hidden) { this.wasHidden = true; return; } if (this.held) return; this.left -= d; if (this.left <= 0) this.end(`time-out after ${Math.round(ms / 1000)} s`); }, 50);
+    this.clock = setInterval(() => { const now = Date.now(), d = now - last; last = now; if (this.stopped()) return this.end("stopped"); if (document.hidden) { this.wasHidden = true; return; } if (this.held) return; this.left -= d; if (this.left <= 0) this.end(`time-out after ${Math.round(ms / 1000)} s`); }, 50);
   }
   check() { if (this.reason) throw new Halt(this.reason); }
-  done() { clearInterval(this.clock); this.reason ||= "the part is over"; }
+  /** The part is over. well: it ran to its end, so a function it kept may still work for the next part (helper(), alive). */
+  done(well = false) { this.well = well; clearInterval(this.clock); this.reason ||= "the part is over"; }
+  /** A little more time, for what the part asked to have undone at its end. */
+  again(ms) { this.stopped = () => false; this.start(ms); }
   race(p) { return Promise.race([p, this.over]); }
 }
 
@@ -220,6 +274,22 @@ export function rgba(c) {
 const over = (top, under) => { const a = top[3] + under[3] * (1 - top[3]); return a ? [0, 1, 2].map(i => (top[i] * top[3] + under[i] * under[3] * (1 - top[3])) / a).concat(a) : [0, 0, 0, 0]; };
 export const luminance = c => { const [r, g, b] = c.slice(0, 3).map(v => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 export const ratio = (a, b) => { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+/** What an element's own background images paint: { stops: [[color, ...] for each gradient, the top one first], picture: a url() among them }. A gradient that is only a
+ *  thin line (a size of its own, not repeated, under half the element) is left out: no word stands on it. */
+export function gradients(cs, box = null) {
+  const cutTop = (s, sep) => { const out = []; let d = 0, a = 0, q = ""; for (let i = 0; i < s.length; i++) { const c = s[i]; if (q) { if (c === q) q = ""; } else if (c === '"' || c === "'") q = c; else if (c === "(") d++; else if (c === ")") d--; else if (c === sep && !d) { out.push(s.slice(a, i).trim()); a = i + 1; } } out.push(s.slice(a).trim()); return out; };
+  const said = String(cs.backgroundImage ?? ""), out = { stops: [], picture: false }; if (!said || said === "none") return out;
+  const sizes = cutTop(String(cs.backgroundSize ?? "auto"), ","), repeats = cutTop(String(cs.backgroundRepeat ?? "repeat"), ",");
+  cutTop(said, ",").forEach((g, i) => {
+    if (g === "none") return;
+    const m = /^(?:-webkit-)?(?:repeating-)?(?:linear|radial|conic)-gradient\(([\s\S]*)\)$/.exec(g); if (!m) { out.picture = true; return; }
+    const [w = "auto", h = "auto"] = (sizes[i % sizes.length] ?? "auto").split(/\s+/), px = (s, all) => (/px$/.test(s) ? parseFloat(s) : /%$/.test(s) ? (parseFloat(s) / 100) * all : all);
+    if (box?.width && box?.height && /no-repeat|repeat-[xy]/.test(repeats[i % repeats.length] ?? "") && (px(w, box.width) < box.width / 2 || px(h, box.height) < box.height / 2)) return;
+    const colors = cutTop(m[1], ",").map(s => /^(rgba?\([^)]*\)|hsla?\([^)]*\)|color\([^)]*\)|color-mix\([\s\S]*\)|(?:ok)?l(?:ab|ch)\([^)]*\)|#[\da-f]{3,8}\b)/i.exec(s)?.[1] ?? (/^(?!to\b|from\b|at\b|in\b|circle|ellipse|closest|farthest)[a-z]+(?=\s|$)/i.exec(s)?.[0] ?? null)).filter(Boolean).map(c => rgba(c));
+    if (colors.length) out.stops.push(colors); else out.picture = true;
+  });
+  return out;
+}
 const hex = c => `#${c.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
 
 /* ================================================================ dice */
@@ -253,7 +323,7 @@ export function helper(run, ses, part, leash, out) {
   const sleep = ms => leash.race(rest(ms));
   const frame = () => new Promise(r => { let done = false; const f = () => { if (!done) { done = true; r(performance.now()); } }; requestAnimationFrame(f); setTimeout(f, 120); });
   const frames = async (n = 2) => { for (let i = 0; i < n; i++) await leash.race(frame()); };
-  const check = (label, ok, detail = "") => { out.checks.push({ label: String(label), ok: !!ok, detail: ok ? "" : show(typeof detail === "function" ? detail() : detail) }); return !!ok; };
+  const check = (label, ok, detail = "") => { let said = ""; if (!ok) try { said = show(typeof detail === "function" ? detail() : detail); } catch (e) { said = `its detail broke: ${asError(e).message}`; } if (!out.closed) out.checks.push({ label: String(label), ok: !!ok, detail: said }); return !!ok; };
   const equal = (label, got, want) => check(label, got === want || same(got, want), () => `got ${show(got)}, expected ${show(want)}`);
   const near = (label, got, want, slack = 1) => check(label, Math.abs(Number(got) - Number(want)) <= slack, () => `got ${show(got)}, expected ${show(want)} (\u00b1${slack})`);
   /** Asks fn again and again until it answers something. Never: BROKE; fail: a FAIL that ends the part; soft: null. */
@@ -261,7 +331,7 @@ export function helper(run, ses, part, leash, out) {
     const t0 = performance.now(); let last = "";
     for (;;) {
       leash.check();
-      try { const v = await leash.race(Promise.resolve(fn())); if (v) return v; last = ""; } catch (e) { if (e instanceof Halt) throw e; last = e.message; }
+      try { const v = await leash.race(Promise.resolve(fn())); if (v) return v; last = ""; } catch (e) { if (e instanceof Halt || e instanceof Skip || e instanceof End) throw e; last = asError(e).message; }
       if (performance.now() - t0 >= timeout) break;
       await sleep(every);
     }
@@ -366,24 +436,25 @@ export function helper(run, ses, part, leash, out) {
 
   /* ---------------- the fight */
   /** A fight with these creatures (all, when no list is given). order: the turns' order wanted; the system lays the sides out by its own rule, so exact: true
-   *  writes the places by hand (combat.mjs writePlaces). begin: false leaves it prepared. init: { name: number }. squad: false leaves the question which
-   *  Minion of a squad goes now to the recipe. */
+   *  writes the places by hand (combat.mjs writePlaces: n to 1, no empty place between them). begin: false leaves it prepared. init: { name: number, or null: that one
+   *  hasn't rolled }; init: false: nobody has rolled. squad: false leaves the question which Minion of a squad goes now to the recipe. */
   async function combat(names = null, { begin = true, order = null, exact = false, init = null, squad = true } = {}) {
     const S = scene(), hs = (names ?? [...ses.creatures.keys()]).map(who), seq = (order ?? hs).map(who);
     const c = need(await Combat.create({ scene: S.id, active: true, flags: { [SYS]: { [FLAG]: true } } }), "a combat");
-    await c.createEmbeddedDocuments("Combatant", hs.map(h => ({ tokenId: h.id, sceneId: S.id, actorId: h.world.id, hidden: !!h.doc.hidden, initiative: init?.[h.name] ?? (seq.includes(h) ? 60 - 3 * seq.indexOf(h) : 1) })));
+    await c.createEmbeddedDocuments("Combatant", hs.map(h => ({ tokenId: h.id, sceneId: S.id, actorId: h.world.id, hidden: !!h.doc.hidden, initiative: init === false ? null : init && h.name in init ? init[h.name] : seq.includes(h) ? 60 - 3 * seq.indexOf(h) : 1 })));
     if (game.combat?.id !== c.id) { await run.keeper.allow(() => c.activate()); await until(() => game.combat?.id === c.id, { what: "the tests' combat as the one Foundry shows" }); }
     ses.combat = c;
     if (!begin) return c;
     await squads(c.startCombat(), squad);
-    if (exact) { const C = await sys.load("combat"); await C.writePlaces(c, seq.map((h, i) => ({ _id: h.combatant.id, [`flags.${SYS}.place`]: 1000 - i, [`flags.${SYS}.fell`]: false }))); if (c.turn !== 0) await c.update({ turn: 0 }); }
+    if (exact) { const C = await sys.load("combat"); const all = [...seq, ...hs.filter(h => !seq.includes(h))]; await C.writePlaces(c, Object.assign(all.map((h, i) => ({ _id: h.combatant.id, [`flags.${SYS}.place`]: all.length - i, [`flags.${SYS}.fell`]: false })), { layout: { sides: [], each: 0, last: all.length } })); if (c.turn !== 0) await c.update({ turn: 0 }); }
     await until(() => c.started && c.combatant, { what: "the fight begun" }); await sleep(500);
     const names2 = c.turns.map(x => x.name); if (order && !same(names2, seq.map(h => h.name))) note(`the turns' order: ${names2.join(", ")}`);
     return c;
   }
   /** The GM's question which Minion of a squad goes now (combat.mjs _squadPick) holds the turn: the first one is chosen, unless the recipe answers it itself. */
   async function squads(p, on) { let done = false; p.then(() => { done = true; }, () => { done = true; }); while (!done && on) { const b = $(".squadpick button[data-id]:not([data-id=__cancel]), .squadpick [data-id][role=button]"); if (b) await click(b); await sleep(60); } return leash.race(p); }
-  const fight = () => need(ses.combat && list(game.combats).includes(ses.combat) ? ses.combat : null, "a fight (t.combat first)");
+  /** The test's fight: t.combat's, else the one that the page's own buttons made. */
+  const fight = () => need((ses.combat && list(game.combats).includes(ses.combat) ? ses.combat : null) ?? (game.combat && run.keeper.ours(game.combat) ? game.combat : null), "a fight (t.combat first)");
   /** Ends the turn as the End Turn button does (combat.mjs endTurnFor) and waits for what the turn's end and the next one's start write. */
   async function endTurn({ wait = 6000, squad = true } = {}) {
     const c = fight(), C = await sys.load("combat"), was = `${c.round}:${c.combatant?.id}`, p = Promise.resolve(C.endTurnFor(c)); p.catch(() => {}); if (squad) await squads(p, true);
@@ -424,19 +495,38 @@ export function helper(run, ses, part, leash, out) {
       await click(b, mods);
     }
     const isNew = () => wins().find(w => !old.has(w) && w.element?.classList?.contains("rolldlg"));
-    if (o.roll || o.tier) { await until(isNew, { what: `the roll window of ${item.name}`, timeout: o.wait ?? 5000 }); return { item, window: null, msg: await roll(o) }; }
+    if (o.roll || o.tier) { await until(isNew, { what: `the roll window of ${item.name} (if this Action opens none, use() it without tier and roll)`, timeout: o.wait ?? 5000 }); return { item, window: null, msg: await roll(o) }; }
     return { item, window: await until(isNew, { timeout: o.wait ?? 1200, soft: true }), msg: null };
   }
-  /** Answers the roll window: ap (its Version), tier (the GM's own "force this Tier" in it), weapon or attr (which Roll button), then Roll. The message that comes, or null. */
+  /**
+   * Answers the roll window: ap (its Version), tier, weapon or attr (which Roll button), then Roll. The message that comes, or null.
+   * tier: the GM's own "force this Tier" in the window. Where it has no such button the dice are set instead: a Critical on a card without a Critical line (11 and 11), a
+   * Save (its DC and Modifier read from the window). An Action with no Tiers rolls nothing: its Use is pressed, and the report's notes say so.
+   */
   async function roll({ tier = 0, ap: v, weapon: w, attr, press = true, wait = 6000 } = {}) {
-    const win = () => $(".application.rolldlg"), btn = q => $(q, win() ?? document);
+    const win = () => $(".application.rolldlg"), btn = q => $(q, win() ?? document); let set = false;
     await until(win, { what: "the roll window", timeout: 5000 });
     if (v !== undefined && btn(`[data-act=ver][data-ap="${v}"]`)) await click(btn(`[data-act=ver][data-ap="${v}"]`));
-    if (tier) { await click(need(btn(`button[data-act=force][data-t="${tier}"]`), `the roll window's Tier ${tier}`)); await until(() => btn(`button[data-act=force][data-t="${tier}"][aria-pressed=true]`), { what: `Tier ${tier} forced` }); }
+    const go = () => need(btn(w ? `[data-act=roll][data-weapon="${w}"]` : attr ? `[data-act=roll][data-attr="${attr}"]` : "[data-act=roll]"), "the window's Roll button");
+    if (tier) {
+      const force = () => btn(`button[data-act=force][data-t="${tier}"]`), app = wins().find(x => x.element === win()), save = app?.inp?.save;
+      if (force()) { if (force().getAttribute("aria-pressed") !== "true") await click(force()); await until(() => btn(`button[data-act=force][data-t="${tier}"][aria-pressed=true]`), { what: `Tier ${tier} forced` }); }
+      else if (save) {
+        const line = (await sys.load("rolldlg")).diceLine(app.inp, app.st), dc = Number(save.dc), mod = Number(line.mod);
+        if (!Number.isFinite(dc) || !Number.isFinite(mod)) throw new Broke(`the Save's window doesn't say its DC and Modifier: set the dice yourself, t.dice({ tier: ${tier}, need }) and then t.roll()`);
+        if (line.state || line.boons || line.banes) note(`the Save of Tier ${tier} has ${line.state || `${line.boons} Boons, ${line.banes} Banes`}: the dice set don't count them`);
+        await dice({ tier, need: dc - mod }); set = true;
+      } else if (tier === 4 && btn("button[data-act=force]")) { run.dice.set({ ...(run.dice.want ?? {}), d12: [11, 11, ...(run.dice.want?.d12 ?? [])] }); set = "crit"; note("no Critical line on this card: rolled with 11 and 11"); }
+      else if (/^\s*Use/.test(text(go()))) note(`${cut(text($(".window-title", win())), 60)}: no Tiers, so tier: ${tier} was not used`);
+      else throw new Broke(`the roll window has no "force this Tier ${tier}" (it is the GM's): set the dice yourself, t.dice({ tier: ${tier}, need }) and then t.roll()`);
+    }
     if (!press) return null;
-    const at = performance.now(), go = need(btn(w ? `[data-act=roll][data-weapon="${w}"]` : attr ? `[data-act=roll][data-attr="${attr}"]` : "[data-act=roll]"), "the window's Roll button");
-    await click(go);
-    return until(() => messages(at).find(m => !m.getFlag(SYS, "rx")), { timeout: wait, soft: true });
+    const at = performance.now();
+    await click(go());
+    const post = () => messages(at).find(m => !m.getFlag(SYS, "rx"));
+    if (set !== true) return until(post, { timeout: wait, soft: true });
+    // a Save answers on the card it was asked from: it is rolled once the dice set are used and the window is gone
+    await until(() => post() || (!run.dice.want?.d12?.length && !win()), { timeout: wait, soft: true }); await sleep(400); run.dice.set(null); return post() ?? null;
   }
   async function sheet(x, { tab = "" } = {}) {
     const doc = x?.sheet && x.documentName !== "Token" && !x.isHandle ? x : actorOf(x), app = need(doc.sheet, `${doc.name}'s sheet`);
@@ -465,17 +555,25 @@ export function helper(run, ses, part, leash, out) {
   const cutText = x => [need($(x), `the element ${x}`), ...$$("*", $(x))].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data?.trim()) && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1).map(e => cut(text(e), 60));
   /**
    * The WCAG contrast of an element's text against what is behind it: each see-through background is laid over the next, down to the first solid one (`under`: the color
-   * taken as being behind them all, e.g. "#fff" for a bright map). picture: a background image lies in between, which a color can't tell.
+   * taken as being behind them all, e.g. "#fff" for a bright map). A gradient counts with each of its colors, and the ratio is the worst one's. picture: a background
+   * image lies in between, whose colors nothing here can tell: the ratio then counts only the colors.
    */
   function contrast(x, { under = null, pseudo = null, color = null } = {}) {
-    const el = need($(x), `the element ${x}`), layers = []; let solid = null, picture = false, alpha = 1;
-    for (const e of chain(el)) { const c = getComputedStyle(e), b = rgba(c.backgroundColor), op = c.opacity === "" ? 1 : parseFloat(c.opacity); if (c.backgroundImage && c.backgroundImage !== "none") picture = true; if (b[3] > 0) layers.push(b); if (Number.isFinite(op)) alpha *= op; if (b[3] >= 0.999) { solid = b; break; } }
-    let back = solid ? null : rgba(under ?? "#000"); for (const l of layers.reverse()) back = back ? over(l, back) : l;
-    const ink0 = rgba(color ?? getComputedStyle(el, pseudo).color), ink = over([ink0[0], ink0[1], ink0[2], ink0[3] * alpha], back);
-    return { ratio: Math.round(ratio(ink, back) * 100) / 100, color: hex(ink), background: hex(back), solid: !!solid || !!under, picture };
+    const el = need($(x), `the element ${x}`), layers = []; let solid = false, picture = false, gradient = false, alpha = 1;   // layers: from the top down, each the colors it may be
+    for (const e of chain(el)) {
+      const c = getComputedStyle(e), b = rgba(c.backgroundColor), op = c.opacity === "" ? 1 : parseFloat(c.opacity), g = gradients(c, e.getBoundingClientRect()); if (Number.isFinite(op)) alpha *= op;
+      if (g.picture) picture = true;
+      for (const s of g.stops) { gradient = true; layers.push(s); if (s.every(q => q[3] >= 0.999)) { solid = true; break; } }
+      if (solid) break;
+      if (b[3] > 0) layers.push([b]); if (b[3] >= 0.999) { solid = true; break; }
+    }
+    let backs = [solid ? null : rgba(under ?? "#000")];
+    for (const l of layers.reverse()) { const out = new Map(); for (const b of backs) for (const q of l) { const r = b ? over(q, b) : q; out.set(r.map(v => Math.round(v * 4)).join(), r); } backs = [...out.values()]; if (backs.length > 64) { backs.sort((p, q) => luminance(p) - luminance(q)); backs = [...backs.slice(0, 32), ...backs.slice(-32)]; } }
+    const ink0 = rgba(color ?? getComputedStyle(el, pseudo).color), all = backs.map(b => { const ink = over([ink0[0], ink0[1], ink0[2], ink0[3] * alpha], b); return { ratio: ratio(ink, b), ink, b }; }).sort((p, q) => p.ratio - q.ratio), w = all[0];
+    return { ratio: Math.round(w.ratio * 100) / 100, best: Math.round(all.at(-1).ratio * 100) / 100, color: hex(w.ink), background: hex(w.b), solid: solid || !!under, picture, gradient };
   }
-  /** contrast() and its check: 4.5 to 1 or more by default. */
-  const readable = (label, x, min = 4.5, o = {}) => { const c = contrast(x, o); return check(`${label}: contrast ${min} or more`, c.ratio >= min, `${c.ratio} (${c.color} on ${c.background}${c.picture ? ", a picture behind" : ""}${c.solid ? "" : ", no solid background found"})`); };
+  /** contrast() and its check: 4.5 to 1 or more by default. A picture behind the words goes in the report's notes, also when the check holds. */
+  const readable = (label, x, min = 4.5, o = {}) => { const c = contrast(x, o); if (c.picture) note(`${label}: a picture lies behind it, the contrast (${c.ratio}) counts only the colors`); return check(`${label}: contrast ${min} or more`, c.ratio >= min, `${c.ratio} (${c.color} on ${c.background}${c.gradient ? ", the worst color of a gradient" : ""}${c.picture ? ", a picture behind" : ""}${c.solid ? "" : ", no solid background found"})`); };
 
   /* ---------------- the mouse and the keyboard, as events */
   const spot = (el, o = {}) => { const r = el.getBoundingClientRect?.() ?? { left: 0, top: 0, width: 0, height: 0 }; return { clientX: o.x ?? r.left + r.width / 2, clientY: o.y ?? r.top + r.height / 2 }; };
@@ -646,17 +744,21 @@ export function helper(run, ses, part, leash, out) {
   const own = async (x, u = player()) => { const h = who(x), o = { [u.id]: CONST.DOCUMENT_OWNERSHIP_LEVELS?.OWNER ?? 3 }; await h.world.update({ ownership: { ...plain(h.world.ownership), ...o } }); return h; };
 
   const api = {
-    check, equal, near, need, until, sleep, frames, note, skip: why => { throw new Skip(why); }, now: () => performance.now(), allowErrors: r => { out.allowed.push(r); }, onCleanup: f => { undo.push(f); },
+    check, equal, near, need, until, sleep, frames, note, skip: why => { throw new Skip(why); }, now: () => performance.now(), allowErrors: r => { out.allowed.push(r instanceof RegExp ? r : { test: x => String(x).includes(String(r)) }); }, onCleanup: f => { undo.push(f); },
     who, spawn, give, put, weapon, armor, health, damage, hit, itemOf: (x, name, kind) => itemOf(actorOf(x), name, kind),
     combat, turnOf, endTurn, ap, setAP, select, release, target, untarget, hudEl, hudRow, use, roll, sheet,
-    windowOf, window: win, closeWindow, $, $$, text: x => text($(x)), box, css, visible, at, covered, inView, inside, cutText, contrast, readable, rgba, luminance,
+    windowOf, window: win, closeWindow, $, $$, text: x => text($(x)), shownText: x => seenText($(x)), box, css, visible, at, covered, inView, inside, cutText, contrast, readable, rgba, luminance,
     click, rightClick, hover, unhover, key, type, mapClick, mapMove, reveal, toScreen, middle, drag, move, measure, rulerLabels, tokenDraw, tokenBox, drawn, pixels,
     wall, light, darkness, region, clock, setting, theme, look, dice,
     messages, lastCard, cardEl, openChat, errors, warnings: () => run.ear.since(ses.mark, "warn"), notices: () => run.ear.since(ses.mark, "notice").map(e => e.text), record, hooks, sample, appears, ask, player, own, system: name => sys.load(name)
   };
-  for (const [k, f] of Object.entries(api)) t[k] = (...a) => { leash.check(); return f(...a); };
-  Object.defineProperties(t, { scene: { get: scene }, fight: { get: fight }, shared: { get: () => ses.shared }, creatures: { get: () => [...ses.creatures.values()] }, claim: { value: part.claim } });
-  return { t, undo };
+  // A function kept in t.shared goes on with the `t` it closed over. Once that part has ended well, its `t` passes each call on to the part that runs now (its checks, its
+  // time); after a time-out it is dead, so that what hung can't write into the next part.
+  const alive = k => { if (!leash.reason) return api[k]; const now = ses.live; if (leash.well && now && now !== me) return now.api[k]; if (leash.well) throw new Halt(`t.${k} was called after its part had ended, with no part running`); leash.check(); };
+  const me = { api, t };
+  for (const k of Object.keys(api)) t[k] = (...a) => alive(k)(...a);
+  Object.defineProperties(t, { scene: { get: scene }, fight: { get: fight }, shared: { get: () => ses.shared }, creatures: { get: () => [...ses.creatures.values()] }, claim: { get: () => (leash.reason && ses.live ? ses.live.claim : part.claim) } }); me.claim = part.claim;
+  return { t, undo, me };
 }
 
 /* ================================================================ the recipes, read once */
@@ -675,11 +777,16 @@ export function readRecipes(recipes) {
       let key = kind === "auto" ? claim : `${claim} ${kind}`; for (let n = 2; byKey.has(key); n++) key = `${kind === "auto" ? claim : `${claim} ${kind}`}.${n}`;
       const P = { ...p, kind, claim, key, test: T }; T.parts.push(P); byKey.set(key, P);
     }
-    for (const p of T.parts) if (p.needs && !T.parts.some(q => q !== p && (q.key === p.needs || q.claim === p.needs))) wrong.push(`${p.key}: needs "${p.needs}", which this test doesn't have`);
+    for (const p of T.parts) for (const k of ["needs", "after"]) if (p[k] && !needed(T, p, p[k])) wrong.push(`${p.key}: ${k} "${p[k]}", which this test doesn't have`);
   }
   return { tests, byKey, wrong };
 }
+/** The part that another one stands on (by its key, else the first of that claim). */
+const needed = (T, p, name) => (name ? T.parts.find(q => q !== p && q.key === name) ?? T.parts.find(q => q !== p && q.claim === name) ?? null : null);
 const PHASES = ["auto", "look", "player"];
+/** The system's questions on the map, and what hangs over the page without being a window. */
+const BARS = ".twod12-linebar, .twod12-pickbar, .twod12-chargebar, .twod12-areabar, .twod12-artcard";
+const openIds = () => new Set([...(foundry.applications.instances?.keys?.() ?? []), ...Object.keys(globalThis.ui?.windows ?? {})].map(String));
 /** The parts to run, in order: [{ phase, keys }]: every auto part first, unattended, then the looks; "player" only in its own mode. */
 export function plan(book, mode, { test = null, results = {} } = {}) {
   const bad = k => ["FAIL", "BROKE"].includes(results[k]?.status);
@@ -707,193 +814,332 @@ export function mayStart(mode, keeper = null) {
 }
 
 /* ================================================================ the runner */
+const wait15 = "Outra aba deste navegador estava rodando os testes há menos de um minuto. Se ela já fechou, espere um minuto e tente de novo.";
 export class Runner {
   constructor({ recipes, panel = null, built = "" }) {
-    this.book = readRecipes(recipes); this.built = built; this.store = store(); this.keeper = new Keeper(); this.dice = new Dice(); this.importer = null; this.ear = null;
-    this.panel = panel ?? new Panel(this); this.running = false; this.halt = ""; this.snapshot = null; this.scene = null; this.leftBehind = [];
+    this.book = readRecipes(recipes); this.built = built; this.store = store(); this.trail = store("wrote"); this.lock = new Lock(); this.keeper = new Keeper(); this.dice = new Dice(); this.importer = null; this.ear = null;
+    this.panel = panel ?? new Panel(this); this.running = false; this.halt = ""; this.snapshot = null; this.scene = null; this.leftBehind = []; this.kept = []; this.base = {};
     this.results = this.store.read().results ?? {};
   }
 
   /* ---------------- before and after a run */
+  /** This tab may run, or [why not]. */
+  async mine() { const why = await this.lock.take(); return why === "running" ? ["Os testes já estão rodando em outra aba deste navegador."] : why ? [wait15] : []; }
+  /** What a run left in this world when this browser knows of none: another browser's, or another computer's. It may be running there right now. */
+  strangers() { const s = this.store.read(); return s.dirty || s.debris ? [] : this.keeper.left(null).concat(list(game.scenes).filter(x => x.flags?.[SYS]?.[FLAG])); }
+  /** Those, taken away on Lucas's word: the documents, and the world's settings, clock and his flags from the copy that the tests' scene carries. */
+  async cleanStrangers() {
+    const no = await this.mine(); if (no.length) return no;
+    const copy = list(game.scenes).map(x => x.flags?.[SYS]?.liveKeep).filter(Boolean)[0] ?? null; let s = null; try { s = JSON.parse(copy); } catch (e) { /* no copy */ }
+    if (s && s.user !== game.user.id) { delete s.flags; delete s.wrote.flags; }
+    this.opened = openIds(); this.keeper.start(); this.snapshot = s && { settings: s.settings, clock: s.clock, flags: s.flags ?? ownFlags() }; this.kept = [];
+    try { return await this.tidyWorld(null, s?.wrote ?? null); } finally { this.keeper.stop(); this.lock.release(); }
+  }
   /** A run that ended by a crash or F5 left its marks: its documents go, his settings, clock and flags come back. True when there was one. */
   async recover() {
-    const s = this.store.read(); if (!s.dirty) return false;
+    const s = this.store.read(); if (!s.dirty && !s.debris) return false;
     if (s.running && !this.results[s.running]) this.results[s.running] = { status: "BROKE", detail: "the page was reloaded, or stopped answering, while this part ran", ms: 0, checks: 0 };
     for (const u of s.unmarked ?? []) this.keeper.mine.add(u);
-    this.snapshot = s.snapshot; this.opened = new Set(foundry.applications.instances?.keys?.() ?? []); this.keeper.start(); try { await this.tidyWorld(s.was); } finally { this.keeper.stop(); }
-    this.store.patch({ dirty: false, running: null, results: this.results }); return true;
+    this.snapshot = s.snapshot ?? null; this.opened = openIds(); this.kept = []; this.leftBehind = []; this.keeper.start(); let clean = false, bad = [];
+    try { const wrote = this.trail.read(); bad = await this.tidyWorld(s.was, wrote.settings ? wrote : null); clean = true; } catch (e) { this.leftBehind.push(`putting things back: ${asError(e).message}`); } finally { this.keeper.stop(); }
+    this.close(clean, bad.failed); return true;
   }
-  /** Every document of the runner's gone, the scene he was on back, his settings back. */
-  async tidyWorld(was) {
-    const K = this.keeper, bad = [];
-    {
-      bad.push(...await K.sweep());
-      const old = was?.sceneId ? game.scenes.get(was.sceneId) : null, mine = list(game.scenes).filter(s => s.flags?.[SYS]?.[FLAG]);
-      if (mine.length || (old && canvas.scene?.id !== old.id)) {
-        if (was?.activeId && !game.scenes.get(was.activeId)?.active) try { await K.allow(() => game.scenes.get(was.activeId)?.activate()); } catch (e) { bad.push(`his active scene: ${e.message}`); }
-        if (old && canvas.scene?.id !== old.id) { try { await old.view(); await this.onCanvas(old); } catch (e) { bad.push(`his scene: ${e.message}`); } }
-        for (const s of mine) { K.scene = s; try { await s.delete(); } catch (e) { if (game.scenes.get(s.id)) bad.push(`Scene ${s.name}: ${e.message}`); } }
-        if (old && was.pan) try { canvas.pan(was.pan); } catch (e) { /* no canvas */ }
-      }
+  /** The marks in localStorage once a run is over. A setting that would not go back keeps its old value there: the next start tries it again. */
+  close(clean, failed = [], more = {}) {
+    const owed = clean && failed.length ? { settings: Object.fromEntries(failed.map(id => [id, this.snapshot.settings[id]])), flags: ownFlags(), clock: null, local: null } : null;
+    const debris = this.keeper.left(null).length > 0 || list(game.scenes).some(x => x.flags?.[SYS]?.[FLAG]);
+    const ok = this.store.patch({ dirty: !clean || !!owed, debris, running: null, unmarked: debris ? [...this.keeper.mine].slice(-200) : [], results: this.results, ...(clean ? { snapshot: owed } : {}), ...more });
+    if (!ok && clean) this.store.clear();   // no room left: better no memory than an old copy of his settings
+    if (clean && !owed) this.trail.clear();
+  }
+  /** Every document of the runner's gone, the scene he was on back, his settings back. wrote: see putBack (after a crash). */
+  async tidyWorld(was, wrote = null) {
+    const K = this.keeper, bad = Object.assign([], { failed: [] }), add = l => { bad.push(...l); bad.failed.push(...(l.failed ?? [])); };
+    const swept = await K.sweep(); add(swept); await this.quiet(swept.fights);
+    const old = was?.sceneId ? game.scenes.get(was.sceneId) : null, mine = list(game.scenes).filter(s => s.flags?.[SYS]?.[FLAG]);
+    if (was?.activeId && !list(game.scenes).some(s => s.active && !mine.includes(s))) try { await K.allow(() => game.scenes.get(was.activeId)?.activate()); } catch (e) { bad.push(`his active scene: ${asError(e).message}`); }
+    if (old && (mine.length || canvas.scene?.id !== old.id) && (!wrote || !canvas.scene || mine.includes(canvas.scene))) {
+      if (canvas.scene?.id !== old.id) try { await old.view(was.level && Number(old.levels?.size) > 1 ? { level: was.level } : {}); await this.onCanvas(old); } catch (e) { bad.push(`his scene: ${asError(e).message}`); }
+      if (was.pan) try { canvas.pan(was.pan); } catch (e) { /* no canvas */ }
     }
+    for (const s of mine) { K.scene = s; try { await s.delete(); } catch (e) { if (game.scenes.get(s.id)) bad.push(`Scene ${s.name}: ${asError(e).message}`); } }
     K.scene = null; this.scene = null;
-    bad.push(...await putBack(this.snapshot));
-    // what a late timer of the system still wrote
-    await rest(600); await this.closeAll(); if (K.left(null).length) bad.push(...await K.sweep({ settle: 100 }));
-    bad.push(...K.left(null).map(d => `${d.documentName} ${d.name ?? d.id}`));
+    const fight = was?.combatId ? game.combats.get?.(was.combatId) ?? list(game.combats).find(c => c.id === was.combatId) : null;
+    if (fight && !fight.active && !list(game.combats).some(c => c.active)) try { await K.allow(() => fight.activate()); } catch (e) { bad.push(`his combat: ${asError(e).message}`); }
+    // what a late timer of the system still wrote goes before the settings, and once more after them (the fight's archive is a setting)
+    await rest(600); await this.closeAll(); if (K.left(null).length) add(await K.sweep({ settle: 100 }));
+    add(await putBack(this.snapshot, { wrote, kept: this.kept })); await rest(300);
+    if (!wrote) { const again = await putBack(this.snapshot, { sidebar: false }); add(again); }
+    bad.push(...K.left(null).map(d => `${d.documentName} ${d.name ?? d.id}`)); bad.failed = [...new Set(bad.failed)];
     try { if (was?.layer) canvas[was.layer]?.activate?.(); } catch (e) { /* no such layer */ }
     this.leftBehind.push(...bad.filter(x => !this.leftBehind.includes(x))); return bad;
   }
   async onCanvas(scene) { for (let i = 0; i < 400; i++) { if (canvas.ready && !canvas.loading && canvas.scene?.id === scene.id) return true; await rest(50); } throw new Error(`the scene ${scene.name} was not drawn in 20 s`); }
+  /** The tests' own scene. It carries a copy of the world's settings and clock, so that another browser can put them back when this one is lost. */
   async openScene(activate) {
-    const s = await Scene.create({ name: "2d12 live tests (temporary)", navigation: false, active: false, width: COLS * GRID, height: ROWS * GRID, padding: 0, grid: { type: 1, size: GRID, distance: 1, units: "sq" }, tokenVision: true, environment: { darknessLevel: 0, globalLight: { enabled: true } }, flags: { [SYS]: { [FLAG]: true } } });
+    const world = Object.fromEntries(Object.entries(this.snapshot.settings).filter(([id]) => regs().get(id)?.scope === "world")), keep = JSON.stringify({ user: game.user.id, settings: world, clock: this.snapshot.clock, flags: this.snapshot.flags, wrote: { settings: Object.fromEntries(Object.keys(world).map(id => [id, [this.base[id] ?? world[id]]])), clock: this.snapshot.clock, flags: this.snapshot.flags } });
+    const s = await Scene.create({ name: "2d12 live tests (temporary)", navigation: false, active: false, width: COLS * GRID, height: ROWS * GRID, padding: 0, grid: { type: 1, size: GRID, distance: 1, units: "sq" }, tokenVision: true, environment: { darknessLevel: 0, globalLight: { enabled: true } }, flags: { [SYS]: { [FLAG]: true, liveKeep: keep } } });
     if (!s) throw new Error("the tests' scene could not be made");
     this.scene = this.keeper.scene = s;
     if (activate) await this.keeper.allow(() => s.activate()); else await s.view();
     await this.onCanvas(s); return s;
   }
-  remember(id) { if (!(id in this.snapshot.settings)) { this.snapshot.settings[id] = readSetting(id); this.store.patch({ snapshot: this.snapshot }); } if (!(id in this.base)) this.base[id] = readSetting(id); }
+  /** A setting about to change: its value now is his, kept before anything is written. Throws when it can't be kept. */
+  remember(id) {
+    if (!this.snapshot || splitKey(id)[1] === "testResults") return;
+    if (!(id in this.snapshot.settings)) {
+      const v = readSetting(id); if (v === undefined) return;
+      this.snapshot.settings[id] = v; if (!this.store.patch({ snapshot: this.snapshot })) { delete this.snapshot.settings[id]; throw new Error(`no room in the browser to keep his ${id}: it is not changed`); }
+    }
+    if (!(id in this.base)) this.base[id] = this.snapshot.settings[id];
+  }
+  /**
+   * While a run goes on, whoever writes a setting (the system, a window that a test clicks in): his value is copied first, and what was written is noted, so that after a
+   * crash only the run's own values are put back. The checklist's answers are never written, unless he does it himself while he is asked. The page's own
+   * alert, confirm and prompt would hold the whole tab: they are answered with a no.
+   */
+  watch() {
+    const G = game.settings, own = Object.hasOwn(G, "set"), real = G.set, me = this, trail = { settings: {}, clock: this.snapshot.clock, flags: this.snapshot.flags }, save = () => { if (!this.trail.patch(trail)) this.trail.clear(); }, off = [];   // no room for it: after a crash everything is put back, as if he had changed nothing since
+    save();
+    G.set = async function (ns, k, v, ...o) {
+      const id = `${ns}.${k}`;
+      if (ns === SYS && HANDS_OFF.has(k)) { if (me.keeper.asking) return real.call(this, ns, k, v, ...o); me.keeper.blocked.push(`write the setting ${id}`); return G.get(ns, k); }
+      try { me.remember(id); } catch (e) { if (/no room/.test(e.message)) throw e; }
+      const put = x => { const l = (trail.settings[id] ??= []); if (!l.some(y => same(y, x))) { l.push(x); if (l.length > 4) l.shift(); } };
+      put(plain(v)); save(); const r = await real.call(this, ns, k, v, ...o); try { const now = readSetting(id); if (!same(now, plain(v))) { put(now); save(); } } catch (e) { /* it reads by itself */ } return r;
+    };
+    const mine = G.set; off.push(() => { if (G.set === mine) { if (own) G.set = real; else delete G.set; } });
+    for (const [h, f] of [["updateWorldTime", t => { trail.clock = Number(t); save(); }], ["updateUser", u => { if (u?.id === game.user.id) { trail.flags = ownFlags(); save(); } }]]) { const id = Hooks.on(h, f); off.push(() => Hooks.off(h, id)); }
+    for (const [k, answer] of [["alert", undefined], ["confirm", false], ["prompt", null]]) { const was = window[k]; if (typeof was !== "function") continue; const f = (...a) => { if (me.keeper.asking) return was.apply(window, a); me.ear?.add("warn", `the page's own ${k}() was answered by the runner: ${show(a[0])}`, ""); return answer; }; window[k] = f; off.push(() => { if (window[k] === f) window[k] = was; }); }
+    return () => { for (const f of off.splice(0)) f(); };
+  }
 
   /** Runs a mode: "all", "looks", "player", "failed", "one" (test). resume: go on with the run that F5 cut. Answers the report. */
   async run(mode = "all", { test = null, resume = false } = {}) {
     if (this.running) return null;
-    const K = this.keeper; let saved = this.store.read();
-    if (saved.dirty) { this.panel.busy("Arrumando o que a última rodada deixou\u2026"); await this.recover(); saved = this.store.read(); }
+    this.running = true;   // from here: two quick presses start one run
+    try { return await this.go(mode, { test, resume }); }
+    catch (e) { console.error("live tests |", e); this.panel.refused([`O script parou: ${asError(e).message}`]); return null; }
+    finally { this.running = false; this.lock.release(); }
+  }
+  async go(mode, { test, resume }) {
+    const K = this.keeper, no = await this.mine(); if (no.length) { this.panel.refused(no); return null; }
+    if (this.strangers().length) { this.panel.leftovers(); return null; }
+    let saved = this.store.read();
+    if (saved.dirty || saved.debris) { this.panel.busy("Arrumando o que a última rodada deixou\u2026"); await this.recover(); saved = this.store.read(); }
+    const owed = saved.dirty ? saved.snapshot?.settings ?? {} : {};
+    if (saved.dirty && saved.snapshot?.clock !== null) { this.panel.refused(["A última rodada não pôde ser desfeita. Aperte F5 e rode a macro de novo."]); return null; }
     if (resume && saved.jobs) { mode = saved.mode; }
     const may = mayStart(mode, K); if (may.refuse.length) { this.panel.refused(may.refuse); return null; }
     if (this.book.wrong.length) console.warn("live tests | recipes:", this.book.wrong);
     let jobs = resume && saved.jobs ? saved.jobs : plan(this.book, mode, { test, results: this.results });
     jobs = jobs.map(j => ({ ...j, keys: j.keys.filter(k => this.book.byKey.has(k) && !(resume && this.results[k])) })).filter(j => j.keys.length);
     if (!jobs.length) { this.panel.refused([mode === "failed" ? "Nenhum teste falhou na última rodada." : "Não há nada para rodar neste modo."]); return null; }
-    if (!resume) { if (mode === "all") this.results = {}; else for (const j of jobs) for (const k of j.keys) delete this.results[k]; }
-    this.running = true; this.halt = ""; this.last = null; this.leftBehind = []; K.blocked = []; K.made = []; this.mode = mode; this.jobs = jobs;
+    const before = this.results;
+    if (!resume) { this.results = mode === "all" ? {} : { ...this.results }; for (const j of jobs) for (const k of j.keys) delete this.results[k]; }
+    this.halt = ""; this.last = null; this.leftBehind = []; this.kept = []; K.blocked = []; K.made = []; this.mode = mode; this.jobs = jobs;
     this.at = resume ? saved.jobs.flatMap(j => j.keys).filter(k => this.results[k]).length : 0; this.total = this.at + jobs.reduce((n, j) => n + j.keys.length, 0); this.started = resume ? saved.started ?? Date.now() : Date.now();
-    const where = game.scenes.viewed ?? canvas.scene ?? null, was = { sceneId: where?.id ?? null, activeId: mode === "player" ? list(game.scenes).find(s => s.active)?.id ?? null : null, pan: canvas.ready && canvas.stage?.pivot ? { x: canvas.stage.pivot.x, y: canvas.stage.pivot.y, scale: canvas.stage.scale?.x ?? 1 } : null, layer: canvas.activeLayer?.options?.name ?? null };
+    const where = game.scenes.viewed ?? canvas.scene ?? null, was = { sceneId: where?.id ?? null, level: canvas.level?.id ?? null, activeId: mode === "player" ? list(game.scenes).find(s => s.active)?.id ?? null : null, combatId: list(game.combats).find(c => c.active)?.id ?? null, pan: canvas.ready && canvas.stage?.pivot ? { x: canvas.stage.pivot.x, y: canvas.stage.pivot.y, scale: canvas.stage.scale?.x ?? 1 } : null, layer: canvas.activeLayer?.options?.name ?? null };
+    let began = false, unwatch = () => {}, stumbles = 0;
     try {
       this.panel.busy("Preparando\u2026");
       this.importer ??= importer(); const twin = await this.importer.check();
-      if (twin) { this.panel.refused([`O script leria outra cópia do sistema, e os testes não valeriam nada (${twin}).`]); return null; }
-      this.snapshot = takeSnapshot(); const UI = await this.importer.load("settingsui"); this.base = baseSettings((UI.SETTINGS_GROUPS ?? []).flatMap(g => g.keys ?? []).filter(k => UI.RELOAD_STATUS?.[k] !== "reload"));
-      try { this.store.write({ v: 1, dirty: true, snapshot: this.snapshot, was, mode, jobs: resume ? saved.jobs : jobs, started: this.started, results: this.results, running: null }); }
-      catch (e) { this.store.clear(); this.panel.refused(["O navegador não deixou guardar as suas configurações (armazenamento cheio). Sem essa cópia os testes não começam."]); return null; }
-      this.ear = new Ear(this.importer.base); this.ear.start(); K.start(); this.opened = new Set(foundry.applications.instances?.keys?.() ?? []);
+      if (twin) { this.results = before; this.panel.refused([`O script leria outra cópia do sistema, e os testes não valeriam nada (${twin}).`]); return null; }
+      this.snapshot = takeSnapshot(); Object.assign(this.snapshot.settings, owed); const UI = await this.importer.load("settingsui"); this.base = baseSettings((UI.SETTINGS_GROUPS ?? []).flatMap(g => g.keys ?? []).filter(k => UI.RELOAD_STATUS?.[k] !== "reload"));
+      try { this.store.write({ v: 2, dirty: true, snapshot: this.snapshot, was, mode, jobs: resume ? saved.jobs : jobs, started: this.started, results: this.results, running: null }); began = true; }
+      catch (e) { this.results = before; if (!owed || !Object.keys(owed).length) this.store.clear(); this.panel.refused(["O navegador não deixou guardar as suas configurações (armazenamento cheio). Sem essa cópia os testes não começam."]); return null; }
+      this.ear = new Ear(this.importer.base); this.ear.start(); K.start(); this.opened = openIds(); unwatch = this.unwatch = this.watch();
       await this.openScene(mode === "player");
-      for (const j of jobs) { if (this.halt) break; const now = mayStart(mode, K).refuse; if (now.length) { this.stop(`stopped by itself: ${now.join(" ")}`); break; } await this.job(j); }
-    } catch (e) { this.halt ||= `the runner stopped: ${e.message}`; console.error("live tests |", e); }
-    finally {
-      if (this.store.read().dirty) {
-        this.panel.busy("Deixando tudo como estava\u2026");
-        let clean = true;
-        try { this.dice.set(null); await this.closeAll(); } catch (e) { this.leftBehind.push(`closing the windows: ${e.message}`); }
-        try { await this.tidyWorld(was); } catch (e) { clean = false; this.leftBehind.push(`the end: ${e.message} (the next start tries again)`); }
-        K.stop(); this.ear?.stop(); this.last = this.report();
-        if (!this.store.patch({ dirty: !clean, running: null, results: this.results, last: this.last, ...(clean ? { snapshot: null } : {}), ...(this.halt ? {} : { jobs: null }) }) && clean) this.store.clear();   // no room left: better no memory than an old copy of his settings
+      for (const j of jobs) {
+        if (this.halt) break;
+        const now = mayStart(mode, K).refuse; if (now.length) { this.stop(`stopped by itself: ${now.join(" ")}`); break; }
+        // whatever happens in one test, the next one runs: its own failures are in its results; here it is the staging or the cleaning that broke
+        try { await this.job(j); stumbles = 0; }
+        catch (e) {
+          if (this.lock.lost()) break;
+          console.error("live tests |", j.test, e); for (const k of j.keys) this.results[k] ??= { status: "BROKE", detail: `between the tests: ${cut(asError(e).message, 300)}`, ms: 0, checks: 0 }; this.store.patch({ results: this.results, running: null });
+          if (++stumbles >= 5) { this.halt ||= `the runner stopped: five tests in a row could not be staged or cleaned up (${cut(asError(e).message, 200)})`; break; }
+          try { await within(this.clear(), 60000, "cleaning up"); } catch (x) { this.leftBehind.push(`after ${j.test}: ${asError(x).message}`); }
+        }
       }
-      this.running = false;
+    } catch (e) { this.halt ||= `the runner stopped: ${asError(e).message}`; console.error("live tests |", e); }
+    finally {
+      if (began && this.lock.lost()) {   // the tab slept, another one took over and has already put everything back: nothing here may be touched any more
+        this.halt = "another tab took over"; unwatch(); K.stop(); this.ear?.stop(); this.dice.set(null); this.last = null;
+      } else if (began) {
+        this.panel.busy("Deixando tudo como estava\u2026"); let clean = true, bad = [];
+        try { this.dice.set(null); await within(this.closeAll(), 30000, "closing the windows"); } catch (e) { this.leftBehind.push(`closing the windows: ${asError(e).message}`); }
+        try { bad = await this.tidyWorld(was); } catch (e) { clean = false; this.leftBehind.push(`the end: ${asError(e).message} (the next start tries again)`); }
+        unwatch(); K.stop(); this.ear?.stop(); try { this.last = this.report(); } catch (e) { this.last = `The report could not be written: ${asError(e).message}\n${json(this.results)?.slice(0, REPORT_MAX - 200)}`; }
+        this.close(clean, bad.failed, { last: this.last, ...(this.halt ? {} : { jobs: null }) });
+      }
     }
-    if (!this.last) { this.panel.refused([this.halt]); return null; }
+    if (!this.last) { this.panel.refused([this.halt === "another tab took over" ? "Outra aba assumiu os testes. Esta parou sem mexer em mais nada." : this.halt]); return null; }
     this.panel.over(this.last, this.counts()); return this.last;
   }
   stop(why = "stopped by Lucas") { if (this.running && !this.halt) { this.halt = why; this.panel.answer?.({ answer: "stop" }); } }
 
   /* ---------------- one test */
-  session(test, hold = null) { return { id: test.id, scene: this.scene, creatures: new Map(), combat: null, shared: hold ?? {}, mark: performance.now(), ran: new Map(), hoverStyle: null, dark: false }; }
-  async job({ test: id, keys, phase }) {
+  session(test) { return { id: test.id, scene: this.scene, creatures: new Map(), combat: null, shared: {}, mark: performance.now(), ran: new Map(), hoverStyle: null, dark: false, live: null }; }
+  async job({ test: id, keys }) {
+    if (this.lock.lost()) throw new Error("another tab took over");
+    if (!this.scene || !game.scenes.get(this.scene.id)) await this.openScene(this.mode === "player");
     const T = this.book.tests.find(x => x.id === id); let ses = this.session(T), first = true;
-    // a part that needs another one outside this run has it staged first, its answer not counted
-    const need1 = p => (p.needs ? T.parts.find(q => q !== p && (q.key === p.needs || q.claim === p.needs)) : null), order = [], put1 = (p, staging) => { if (order.some(o => o.p === p)) return; const n = need1(p); if (n && !order.some(o => o.p === n)) put1(n, !keys.includes(n.key)); order.push({ p, staging }); };
+    // a part that stands on another one outside this run has it staged first, its answer not counted
+    const need1 = p => needed(T, p, p.needs ?? p.after), order = [], put1 = (p, staging, up = []) => { if (order.some(o => o.p === p) || up.includes(p)) return; const n = need1(p); if (n) put1(n, !keys.includes(n.key), [...up, p]); order.push({ p, staging }); };
     for (const k of keys) put1(this.book.byKey.get(k), false);
-    const ready = async () => { await this.home(); if (T.setup) { const r = await this.part(ses, { claim: `${id}#setup`, key: `${id}#setup`, text: "the setup", kind: "auto", run: T.setup, timeout: LIMIT }, { setup: true }); if (r.status !== "PASS") return r; } return null; };
+    const ready = async () => { await within(this.home(), 60000, "the place each test begins in"); if (T.setup) { const r = await this.part(ses, { claim: `${id}#setup`, key: `${id}#setup`, text: "the setup", kind: "auto", run: T.setup, timeout: Math.max(LIMIT, T.setupTimeout ?? 0) }, { setup: true }); if (r.status !== "PASS") return r; } return null; };
     let bad = await ready();
     for (const { p, staging } of order) {
-      if (this.halt) break;
+      if (this.halt || this.lock.lost()) break;
       if (!staging) { this.at++; this.panel.progress(this.at, this.total, p); }
-      if (p.fresh && !first) { await this.clear(); ses = this.session(T); bad = await ready(); }
+      if (p.fresh && !first) { await within(this.clear(), 90000, "cleaning up"); ses = this.session(T); bad = await ready(); }
       first = false;
-      const n = need1(p), nr = n ? ses.ran.get(n.key) ?? (p.fresh ? this.results[n.key] : null) : null; let r;
+      const n = need1(p), nr = n ? ses.ran.get(n.key) ?? (p.fresh ? this.results[n.key] : null) : null, stops = p.needs ? ["FAIL", "BROKE", "SKIP"] : ["BROKE", "SKIP"]; let r;
       if (p.skip) r = { status: "SKIP", detail: typeof p.skip === "string" ? p.skip : "skipped by its recipe", ms: 0, checks: 0 };
-      else if (bad) r = { ...bad, status: bad.status === "SKIP" ? "SKIP" : "BROKE", detail: `its setup: ${bad.detail}` };
-      else if (nr && ["BROKE", "SKIP"].includes(nr.status)) r = { status: "SKIP", detail: `needs ${n.key}, which ended ${nr.status}`, ms: 0, checks: 0 };
+      else if (bad) r = { ...bad, status: bad.status === "SKIP" ? "SKIP" : "BROKE", detail: `its setup: ${bad.detail}`, why: null };
+      else if (nr && stops.includes(nr.status)) r = { status: "SKIP", detail: `needs ${n.key}, which ${{ FAIL: "failed", BROKE: "broke", SKIP: "was skipped" }[nr.status]}`, ms: 0, checks: 0 };
       else { if (!staging) this.store.patch({ running: p.key }); r = await this.part(ses, p); }
       ses.ran.set(p.key, r);
       if (r.stopped) break;
       if (!staging) { this.results[p.key] = r; this.store.patch({ results: this.results, running: null, unmarked: [...this.keeper.mine].slice(-200) }); }
     }
-    await this.clear();
+    if (!this.lock.lost()) await within(this.clear(), 90000, "cleaning up");
   }
   /** The place each test begins in: the base settings, the tests' scene on the canvas, the map at rest, nothing selected or open. */
   async home() {
     if (canvas.scene?.id !== this.scene.id) { await this.scene.view(); await this.onCanvas(this.scene); }
+    await this.closeAll();
     await putBack({ ...this.snapshot, settings: { ...this.snapshot.settings, ...this.base } }, { sidebar: false });
     canvas.tokens?.activate?.(); canvas.pan({ x: (COLS * GRID) / 2, y: (ROWS * GRID) / 2, scale: 0.7 }); await rest(80);
   }
   async part(ses, p, { setup = false } = {}) {
     const out = { checks: [], notes: [], words: [], allowed: [] }, leash = new Leash(p.timeout ?? LIMIT, () => this.halt), t0 = performance.now(), blocked = this.keeper.blocked.length;
-    const { t, undo } = helper(this, ses, p, leash, out); let status = "", detail = "", stopped = false;
+    let status = "", detail = "", stopped = false, well = true, h = null;
     try {
-      await leash.race(Promise.resolve().then(async () => { await p.run?.(t); if (p.question) await t.ask(p.question, { prepare: p.prepare }); }));
+      h = helper(this, ses, p, leash, out); ses.live = h.me;
+      await leash.race(Promise.resolve().then(async () => { await p.run?.(h.t); if (p.question) await h.t.ask(p.question, { prepare: p.prepare }); }));
       await leash.race(rest(80));   // a rejection nobody waited for shows by now
-    } catch (e) {
+    } catch (e0) {
+      const e = asError(e0);
       if (e instanceof Skip) { status = "SKIP"; detail = e.message; }
-      else if (e instanceof Halt) { stopped = /^stopped/.test(e.message) || !!this.halt; status = "BROKE"; detail = e.message; }
+      else if (e instanceof Halt) { well = !leash.reason; stopped = /^stopped/.test(e.message) || !!this.halt; status = "BROKE"; detail = e.message; }
       else if (!(e instanceof End)) { status = "BROKE"; detail = e instanceof Broke ? e.message : `${e.name ?? "Error"}: ${e.message}${this.ear.whose("", e.stack) === "system" ? " (thrown by the system's own code)" : ""}`; if (!(e instanceof Broke)) detail += where(e); }
     }
-    leash.done(); this.dice.set(null);
-    for (const f of undo.reverse()) try { await Promise.race([Promise.resolve(f()), rest(3000)]); } catch (e) { /* already gone */ }
+    this.dice.set(null); this.keeper.asking = false;
+    // what the part asked to have undone may still use its t: its checks are closed, its time is a new one
+    out.closed = true; if (h?.undo.length) { leash.again(20000); for (const f of h.undo.splice(0).reverse()) try { await Promise.race([Promise.resolve(f()), rest(3000), leash.over]); } catch (e) { /* already gone */ } }
+    leash.done(well); ses.live = null;
     // the console: an error since the test's last part ended (its setup's too) that isn't Foundry's own fails the part
     const errs = setup ? [] : this.ear.since(ses.mark).filter(e => e.from !== "foundry" && !out.allowed.some(r => r.test(e.text))); if (!setup) ses.mark = performance.now();
     const made = out.checks.length, bad = out.checks.filter(c => !c.ok).map(c => `${c.label}${c.detail ? ` (${c.detail})` : ""}`);
-    if (errs.length) bad.push(`console: ${errs.slice(0, 3).map(e => `${e.text} [${e.from}]`).join("; ")}${errs.length > 3 ? ` and ${errs.length - 3} more` : ""}`);
+    for (const e of errs.slice(0, 3)) bad.push(`console: ${e.text} [${e.from}]`); if (errs.length > 3) bad.push(`console: ${errs.length - 3} more errors`);
+    let why = [];
     if (status !== "SKIP") {
-      if (bad.length) { detail = `${bad.slice(0, 4).join("; ")}${bad.length > 4 ? `; and ${bad.length - 4} more` : ""}${status === "BROKE" ? `; then it broke: ${detail}` : ""}`; status = "FAIL"; }
+      if (bad.length) { why = [...bad.slice(0, 5), ...(status === "BROKE" ? [`then it broke: ${detail}`] : [])]; detail = `${bad.slice(0, 5).join("; ")}${bad.length > 5 ? `; and ${bad.length - 5} more` : ""}${status === "BROKE" ? `; then it broke: ${detail}` : ""}`; status = "FAIL"; }
       else if (!status) { status = made || setup ? "PASS" : "BROKE"; if (!made && !setup) detail = "the recipe made no check"; }
     }
     if (leash.wasHidden && status !== "PASS") out.notes.push("the tab was hidden during this part");
     if (this.keeper.blocked.length > blocked) out.notes.push(`held back: ${cut(this.keeper.blocked.slice(blocked, blocked + 3).join(", "), 200)}`);
-    return { status, detail: cut(detail, 900), ms: Math.round(performance.now() - t0), checks: made, ...(out.notes.length ? { notes: out.notes } : {}), ...(out.words.length || p.kind !== "auto" ? { words: out.words.join(" ") } : {}), ...(stopped ? { stopped: true } : {}) };
+    return { status, detail: cut(detail, 900), ms: Math.round(performance.now() - t0), checks: made, ...(why.length > 1 ? { why: why.map(x => cut(x, 260)) } : {}), ...(out.notes.length ? { notes: out.notes } : {}), ...(out.words.length || p.kind !== "auto" ? { words: out.words.join(" ") } : {}), ...(stopped ? { stopped: true } : {}) };
   }
-  /** Windows, questions on the map and selections of a test, closed. */
+  /** The windows that a test left open. Not the ones that were open before, nor a document's of his own that he opened while he was asked. */
+  strays() {
+    const his = w => { const d = w.document ?? null; return !!d?.documentName && !d.pack && !this.keeper.ours(d) && game[TOP[d.documentName]]?.get?.(d.id) === d; };
+    return [...[...(foundry.applications.instances?.entries?.() ?? [])], ...Object.entries(globalThis.ui?.windows ?? {})].filter(([id, w]) => !this.opened?.has(String(id)) && w?.rendered !== false && typeof w?.close === "function" && !his(w)).map(e => e[1]);
+  }
+  /** Windows, questions on the map and selections of a test, closed. Answers how many there were. */
   async closeAll() {
-    for (let i = 0; i < 4; i++) { const b = document.querySelector(".twod12-pickbar, .twod12-linebar, .twod12-chargebar, .twod12-areabar"); if (!b) break; window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true })); await rest(60); if (i === 3 || (i > 0 && b.isConnected)) b.remove(); }
-    for (let i = 0; i < 3; i++) { const open = [...(foundry.applications.instances?.entries?.() ?? [])].filter(([id, w]) => !this.opened.has(id) && w.rendered !== false); if (!open.length) break; for (const [, w] of open) try { await Promise.race([w.close({ animate: false }), rest(1500)]); } catch (e) { /* closed */ } await rest(40); }
+    let n = 0; const esc = () => { try { (document.body ?? window).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true })); } catch (e) { /* a page without a keyboard */ } };
+    for (let i = 0; i < 12; i++) {   // one after another: a question that ends may show the next one
+      const b = document.querySelector(BARS); if (!b) break; n++; esc(); await rest(60); if (!b.isConnected) continue;
+      const no = [...b.querySelectorAll(".lb-give, [data-id=__cancel], .lb-cancel, [data-act=cancel]")][0]; if (no && !no.disabled) { no.click(); await rest(60); }
+      if (b.isConnected) b.remove();
+    }
+    for (let i = 0; i < 6; i++) { const open = this.strays(); if (!open.length) break; n += open.length; for (const w of open) try { await Promise.race([w.close({ animate: false }), rest(1500)]); } catch (e) { /* closed */ } await rest(40); }
+    try { game.tooltip?.deactivate?.(); } catch (e) { /* none up */ }
     for (const e of document.querySelectorAll(".lt-hover")) e.classList.remove("lt-hover");
     try { for (const k of [...(game.user.targets ?? [])]) k.setTarget(false, { releaseOthers: false }); canvas.tokens?.releaseAll?.(); } catch (e) { /* no canvas */ }
+    return n;
+  }
+  /** Closes what still opens after the creatures are gone. fights: some were begun, so the system asks how the encounter ended, once its archive is written. */
+  async quiet(fights = 0) {
+    const t0 = performance.now(); let still = 0;
+    if (fights) for (let i = 0; i < 40 && !this.strays().length; i++) await rest(50);
+    while (still < 2 && performance.now() - t0 < 8000) { still = (await this.closeAll()) ? 0 : still + 1; await rest(60); }
   }
   async clear() {
-    await this.closeAll(); const bad = await this.keeper.sweep(); if (bad.length) this.leftBehind.push(...bad);
+    await this.closeAll(); const bad = await this.keeper.sweep(); await this.quiet(bad.fights); if (this.keeper.left().length) bad.push(...await this.keeper.sweep({ settle: 50 })); if (bad.length) this.leftBehind.push(...bad);
     if (this.scene && this.scene.environment && (Number(this.scene.environment.darknessLevel) || this.scene.environment.globalLight?.enabled === false)) await this.scene.update({ "environment.darknessLevel": 0, "environment.globalLight.enabled": true });
     bad.push(...await putBack({ ...this.snapshot, settings: { ...this.snapshot.settings, ...this.base } }, { sidebar: false })); return bad;
   }
 
   /* ---------------- the report */
   counts() { const n = { PASS: 0, FAIL: 0, BROKE: 0, SKIP: 0 }; for (const j of this.jobs ?? []) for (const k of j.keys) if (this.results[k]) n[this.results[k].status]++; return n; }
+  /** The reasons that three parts or more share, so that a common cause is said once: [{ id, text, status, keys }]. Two are the same when they differ only in numbers and ids. */
+  causes(done) {
+    const by = new Map(), like = s => String(s).replace(/#[\da-f]{6}\b/gi, "#").replace(/\b(?=\w*\d)(?=\w*[a-z])\w{16}\b/gi, "#").replace(/-?\d+(?:[.,]\d+)*/g, "#");
+    for (const [k, r] of done) if (["FAIL", "BROKE", "SKIP"].includes(r.status)) for (const w of new Set((r.why ?? [r.detail]).map(x => `${r.status === "SKIP" ? "SKIP " : ""}${like(x)}`))) { const c = by.get(w) ?? by.set(w, { keys: [], like: w, status: r.status, text: (r.why ?? [r.detail]).find(x => w.endsWith(like(x))) }).get(w); c.keys.push(k); }
+    return { like, all: [...by.values()].filter(c => c.keys.length >= 3).sort((a, b) => b.keys.length - a.keys.length).map((c, i) => ({ ...c, id: `C${i + 1}` })) };
+  }
   report() {
-    const done = new Map(Object.entries(this.results)), n = { PASS: 0, FAIL: 0, BROKE: 0, SKIP: 0 }; for (const r of done.values()) n[r.status]++;
-    const parts = [...this.book.byKey.values()], mods = list(game.modules).filter(m => m.active).map(m => m.id), ear = this.ear?.log ?? [], tally = l => { const m = new Map(); for (const e of l) { const k = `[${e.from}] ${e.text}`; m.set(k, (m.get(k) ?? 0) + 1); } return [...m].map(([k, c]) => `${c > 1 ? `${c}x ` : ""}${k}`); };
+    const known = new Set(this.book.byKey.keys()), done = new Map(Object.entries(this.results).filter(([k]) => known.has(k))), n = { PASS: 0, FAIL: 0, BROKE: 0, SKIP: 0 }; for (const r of done.values()) n[r.status]++;
+    const parts = [...this.book.byKey.values()], mods = list(game.modules).filter(m => m.active).map(m => m.id), ear = this.ear?.log ?? [], tally = l => { const m = new Map(); for (const e of l) { const k = `[${e.from}] ${e.text}`; m.set(k, (m.get(k) ?? 0) + 1); } return [...m].sort((a, b) => b[1] - a[1]).map(([k, c]) => `${c > 1 ? `${c}x ` : ""}${k}`); };
     const head = [
       `2D12 LIVE TESTS, mode "${this.mode ?? "?"}"${this.halt ? ` (${this.halt})` : ""}`,
-      `System ${game.system.version}, Foundry ${game.version ?? game.release?.version ?? "?"}, ${browser()}, window ${innerWidth} x ${innerHeight} at ${globalThis.devicePixelRatio ?? 1}, modules: ${mods.join(", ") || "none"}`,
+      `System ${game.system.version}, Foundry ${game.version ?? game.release?.version ?? "?"}, ${browser()}, window ${innerWidth} x ${innerHeight} at ${globalThis.devicePixelRatio ?? 1}, modules: ${cut(mods.join(", ") || "none", 600)}`,
       `Started ${stamp(this.started)}, ended ${stamp(Date.now())}. Script ${this.built || "unbuilt"}.`,
       `${done.size} of ${parts.length} parts have a result: ${n.PASS} PASS, ${n.FAIL} FAIL, ${n.BROKE} BROKE, ${n.SKIP} SKIP.`, ""];
-    const line = (p, w) => { const r = done.get(p.key); return `${r.status} ${p.key}: ${cut(p.text, 120)} => ${cut(r.detail, w)}${r.notes?.length ? ` {${cut(r.notes.join("; "), w / 2)}}` : ""}`; };
-    const body = w => {
-      const out = [];
-      for (const s of ["FAIL", "BROKE", "SKIP"]) { const l = parts.filter(p => done.get(p.key)?.status === s); if (l.length) out.push(`${s} (${l.length})`, ...l.map(p => line(p, s === "SKIP" ? Math.min(w, 160) : w)), ""); }
-      const looks = parts.filter(p => p.kind !== "auto" && done.get(p.key)); if (looks.length) out.push("ASKED TO LUCAS", ...looks.map(p => `${p.key}: ${{ PASS: "OK", FAIL: "not OK", SKIP: "skipped", BROKE: "not asked, it broke" }[done.get(p.key).status]}${done.get(p.key).words ? `: "${cut(done.get(p.key).words, w)}"` : ""}`), "");
-      const said = parts.filter(p => done.get(p.key)?.status === "PASS" && done.get(p.key).notes?.length); if (said.length) out.push("NOTES ON WHAT PASSED", ...said.map(p => `${p.key}: ${cut(done.get(p.key).notes.join("; "), w / 2)}`), "");
-      const pass = this.book.tests.map(T => [T.id, T.parts.filter(p => done.get(p.key)?.status === "PASS").map(p => p.key.slice(T.id.length))]).filter(e => e[1].length); if (pass.length) out.push("PASS", ...pass.map(([id, l]) => `${id} ${l.join(", ")}`), "");
-      const errs = tally(ear.filter(e => e.kind === "error")), warns = tally(ear.filter(e => e.kind === "warn" && e.from === "system"));
-      if (errs.length) out.push("CONSOLE ERRORS (Foundry's own are listed, not counted)", ...errs.slice(0, 20).map(e => cut(e, w)), ""); if (warns.length) out.push("THE SYSTEM'S OWN WARNINGS (not counted)", ...warns.slice(0, 15).map(e => cut(e, w / 2)), "");
+    const { all: causes, like } = this.causes(done), causeOf = (r, x) => causes.find(c => c.like === `${r.status === "SKIP" ? "SKIP " : ""}${like(x)}`);
+    /** Ids on one line a test: "n1 #1, #2; n2 #flow". */
+    const ids = keys => { const m = new Map(); for (const k of keys) { const T = this.book.byKey.get(k).test.id; (m.get(T) ?? m.set(T, []).get(T)).push(k.slice(T.length)); } return [...m].map(([id, l]) => `${id} ${l.join(", ")}`); };
+    const line = (p, w) => { const r = done.get(p.key), own = (r.why ?? [r.detail]).filter(x => !causeOf(r, x)), shared = [...new Set((r.why ?? [r.detail]).map(x => causeOf(r, x)?.id).filter(Boolean))]; if (!own.length) return null; return `${r.status} ${p.key}: ${cut(p.text, Math.min(120, w / 2))} => ${cut(own.join("; "), w)}${shared.length ? ` [and ${shared.join(", ")}]` : ""}${r.notes?.length && w >= 180 ? ` {${cut(r.notes.join("; "), w / 2)}}` : ""}`; };
+    /** w: how long a line's detail may be; brief: 1 leaves out the notes and warnings, 2 writes the reds that remain as ids. */
+    const body = (w, brief = 0) => {
+      const out = [], red = brief > 1 ? { FAIL: 60, BROKE: 40, SKIP: 0 } : { FAIL: 1e9, BROKE: 1e9, SKIP: 1e9 };
+      if (causes.length) { out.push("THE SAME REASON IN SEVERAL PARTS (each part's line below leaves it out; a part with no other reason has no line)"); for (const c of causes.slice(0, brief > 1 ? 25 : 60)) out.push(`[${c.id}] ${c.status}, in ${c.keys.length} parts: ${cut(c.text, w)}`, `   ${cut(ids(c.keys).join("; "), brief ? 400 : 1200)}`); out.push(""); }
+      for (const s of ["FAIL", "BROKE", "SKIP"]) { const l = parts.filter(p => done.get(p.key)?.status === s), said = l.map(p => [p, line(p, s === "SKIP" ? Math.min(w, 160) : w)]).filter(e => e[1]), shown = said.slice(0, red[s]), rest1 = said.slice(red[s]); if (l.length) out.push(`${s} (${l.length}${said.length < l.length ? `, ${l.length - said.length} of them only for the reasons above` : ""})`, ...shown.map(e => e[1]), ...(rest1.length ? [`and, without their details: ${ids(rest1.map(e => e[0].key)).join("; ")}`] : []), ""); }
+      const looks = parts.filter(p => p.kind !== "auto" && done.get(p.key)); if (looks.length) out.push("ASKED TO LUCAS", ...looks.map(p => { const r = done.get(p.key); return `${p.key}: ${{ PASS: "OK", FAIL: r.words ? "not OK" : "a check failed, or not OK", SKIP: "skipped", BROKE: "not asked, it broke" }[r.status]}${r.words ? `: "${cut(r.words, Math.max(w, 200))}"` : ""}`; }), "");
       if (this.leftBehind.length) out.push("NOT PUT BACK OR NOT DELETED", ...[...new Set(this.leftBehind)].slice(0, 20).map(e => cut(e, 200)), "");
-      if (this.keeper.blocked.length) out.push(`HELD BACK (writes to documents that were there before): ${cut([...new Set(this.keeper.blocked)].join("; "), w)}`, "");
-      const not = this.book.tests.map(T => [T.id, T.parts.filter(p => !done.get(p.key)).map(p => p.key.slice(T.id.length))]).filter(e => e[1].length); if (not.length) out.push("NOT RUN", ...not.map(([id, l]) => `${id} ${l.join(", ")}`), "");
+      if (this.kept.length) out.push("CHANGED BY LUCAS SINCE THE RUN THAT WAS CUT SHORT, LEFT AS THEY ARE", ...this.kept.slice(0, 20).map(e => cut(e, 200)), "");
+      if (this.keeper.blocked.length) { const m = tally(this.keeper.blocked.map(text => ({ from: "", text }))).map(x => x.replace("[] ", "")); out.push(`HELD BACK (writes to what was there before): ${cut(m.join("; "), Math.max(w, 300))}`, ""); }
+      const said = parts.filter(p => done.get(p.key)?.status === "PASS" && done.get(p.key).notes?.length); if (said.length && !brief) out.push("NOTES ON WHAT PASSED", ...said.map(p => `${p.key}: ${cut(done.get(p.key).notes.join("; "), w / 2)}`), "");
+      const errs = tally(ear.filter(e => e.kind === "error")), warns = tally(ear.filter(e => e.kind === "warn" && e.from === "system"));
+      if (errs.length) out.push("CONSOLE ERRORS (Foundry's own are listed, not counted)", ...errs.slice(0, brief ? 8 : 20).map(e => cut(e, w)), errs.length > (brief ? 8 : 20) ? `and ${errs.length - (brief ? 8 : 20)} others` : "", ""); if (warns.length && !brief) out.push("THE SYSTEM'S OWN WARNINGS (not counted)", ...warns.slice(0, 15).map(e => cut(e, w / 2)), "");
+      const pass = ids(parts.filter(p => done.get(p.key)?.status === "PASS").map(p => p.key)); if (pass.length) out.push("PASS", ...pass, "");
+      const not = ids(parts.filter(p => !done.get(p.key)).map(p => p.key)); if (not.length) out.push("NOT RUN", ...(brief ? [not.join("; ")] : not), "");
       if (this.book.wrong.length) out.push("RECIPES WITH A MISTAKE", ...this.book.wrong.slice(0, 20), "");
-      return [...head, ...out].join("\n").trim();
+      return [...head, ...out].join("\n").replace(/\n{3,}/g, "\n\n").trim();
     };
-    for (const w of [500, 300, 180, 100, 60]) { const r = body(w); if (r.length <= REPORT_MAX) return r; }
-    return `${body(60).slice(0, REPORT_MAX - 60)}\n(cut here: the report was too long)`;
+    for (const [w, brief] of [[500, 0], [300, 0], [220, 0], [220, 1], [140, 1], [90, 1], [120, 2], [70, 2]]) { const r = body(w, brief); if (r.length <= REPORT_MAX) return r; }
+    return `${body(70, 2).slice(0, REPORT_MAX - 60)}\n(cut here: the report was too long)`;
   }
 }
+
+/* ================================================================ how long it takes */
+/** ms that a part takes, read from its own code: the sleeps it says, and what a call of t costs (each waits for the page, the map and the server). A guess: the helpers of a
+ *  recipe file can't be looked into, so each awaited call that isn't a known one counts as an ordinary step. smoke.mjs holds it against the clock. */
+const COST = { spawn: 350, combat: 1100, turnOf: 900, endTurn: 900, use: 900, roll: 700, select: 400, target: 350, drag: 900, move: 500, sheet: 450, setting: 180, theme: 350, look: 350, damage: 700, hit: 700, openChat: 420, region: 220, darkness: 500, clock: 260, light: 210, wall: 160, frames: 40, mapClick: 220, click: 40, hudRow: 500, sample: 900, give: 250, put: 200, weapon: 350 };
+export function guess(f, base = 0) {
+  const s = typeof f === "function" ? String(f) : ""; let ms = base; if (!s) return ms;
+  for (const m of s.matchAll(/\bsleep\((\d+)\)/g)) ms += Number(m[1]);
+  for (const m of s.matchAll(/\bsample\([^;]*?,\s*(\d{3,5})\)/g)) ms += Number(m[1]);
+  let known = 0; for (const m of s.matchAll(/\bt\.(\w+)\(/g)) if (COST[m[1]]) { ms += COST[m[1]]; known++; }
+  return ms + Math.max(0, (s.match(/\bawait\b/g)?.length ?? 0) - known) * STEP;
+}
+const STEP = 260, STAGE = 3200;   // an awaited call of a recipe's own; clearing up after a test and beginning the next one
+/** What a plan takes: { ms (as read from the code, or as it took here the last time), worst (every part runs out of time) }. */
+export function howLong(book, jobs, results = {}) {
+  let ms = 0, worst = 0;
+  for (const j of jobs) {
+    const T = book.tests.find(x => x.id === j.test), parts = j.keys.map(k => book.byKey.get(k)).filter(p => p && !p.skip); if (!parts.length) continue;
+    const stage = STAGE + guess(T.setup), fresh = parts.filter(p => p.fresh).length; ms += stage * (1 + fresh);
+    for (const p of parts) { const was = results[p.key]; ms += was?.ms > 0 ? was.ms : guess(p.run, 150); worst += p.timeout ?? LIMIT; }
+    worst += (STAGE + LIMIT) * (1 + fresh);
+  }
+  return { ms: Math.round(ms), worst };
+}
+const minutes = ms => (ms < 90000 ? "1 minuto" : `${Math.round(ms / 60000)} minutos`);
 const where = e => { const l = String(e.stack ?? "").split("\n").slice(1).map(x => x.trim()).find(x => !/runner/.test(x)); return l ? ` at ${cut(l.replace(/^at /, ""), 120)}` : ""; };
 const stamp = ms => { const d = new Date(ms), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const browser = () => { const u = globalThis.navigator?.userAgent ?? ""; const m = /(Edg|OPR|Firefox|Chrome|Version)\/([\d.]+)/g, all = [...u.matchAll(m)], b = all.find(x => /Edg|OPR/.test(x[1])) ?? all[0]; return b ? `${{ Edg: "Edge", OPR: "Opera", Version: "Safari" }[b[1]] ?? b[1]} ${b[2].split(".")[0]}${/Electron/.test(u) ? " (Foundry's app)" : ""}` : "an unknown browser"; };
@@ -902,7 +1148,7 @@ const browser = () => { const u = globalThis.navigator?.userAgent ?? ""; const m
 const BOX = "all:initial;position:fixed;left:120px;top:64px;z-index:2147483000;box-sizing:border-box;width:330px;max-height:80vh;overflow:auto;padding:10px 12px;border:1px solid #6b7280;border-radius:8px;background:#111827;color:#f3f4f6;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5);";
 const BTN = "all:unset;box-sizing:border-box;display:inline-block;margin:4px 6px 0 0;padding:6px 10px;border-radius:6px;background:#374151;color:#f9fafb;font:600 13px system-ui,sans-serif;cursor:pointer;pointer-events:auto;", GO = `${BTN}background:#2563eb;`, NO = `${BTN}background:#b91c1c;`;
 export class Panel {
-  constructor(runner) { this.runner = runner; this.root = null; this.answer = null; this.shown = null; }
+  constructor(runner) { this.runner = runner; this.root = null; this.answer = null; this.shown = null; this.said = []; }
   el(tag, style = "", words = "", more = {}) { const e = document.createElement(tag); if (style) e.style.cssText = style; if (words) e.textContent = words; for (const [k, v] of Object.entries(more)) k.startsWith("on") ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v); return e; }
   button(words, style, f, name) { return this.el("button", style, words, { type: "button", "data-lt": name, onclick: ev => { ev.preventDefault?.(); ev.stopPropagation?.(); f(); } }); }
   draw(...kids) {
@@ -920,13 +1166,30 @@ export class Panel {
     const R = this.runner, left = R.store.read(), keys = (left.jobs ?? []).flatMap(j => j.keys).filter(k => R.book.byKey.has(k)), was = keys.filter(k => R.results[k]).length, cut1 = keys.length && was < keys.length ? { done: was, all: keys.length } : null, go = (m, o) => () => { R.run(m, o); }, pick = this.el("select", "all:revert;max-width:200px;margin-top:6px;pointer-events:auto;", "", { "data-lt": "which" });
     for (const T of R.book.tests) { const o = this.el("option", "", T.id, { value: T.id }); pick.append(o); }
     const last = R.store.read().last, n = PHASES.map(k => [...R.book.byKey.values()].filter(p => p.kind === k).length);
-    this.draw(...notes.map(x => this.line(`\u26a0 ${x}`, "margin:4px 0;color:#fcd34d;")), this.line(`${n[0]} partes rodam sozinhas, ${n[1]} pedem o seu olho, ${n[2]} pedem um jogador.`),
+    const time = howLong(R.book, plan(R.book, "all").filter(j => j.phase === "auto"), R.results);
+    this.draw(...[...notes, ...this.said.splice(0)].map(x => this.line(`\u26a0 ${x}`, "margin:4px 0;color:#fcd34d;")), this.line(`${n[0]} partes rodam sozinhas, ${n[1]} pedem o seu olho, ${n[2]} pedem um jogador.`),
+      n[0] ? this.line(`As que rodam sozinhas levam cerca de ${minutes(time.ms)} (até ${minutes(time.ms * 2)} num servidor lento). Deixe só esta aba do Foundry aberta, e à vista.`, "margin:4px 0;color:#9ca3af;font-size:12px;") : null,
       cut1 ? this.button(`Continuar de onde parou (${cut1.done} de ${cut1.all})`, GO, go("all", { resume: true }), "resume") : null,
       this.button("Rodar tudo", cut1 ? BTN : GO, go("all"), "all"), this.button("Só os visuais", BTN, go("looks"), "looks"), this.button("Com jogador", BTN, go("player"), "player"), this.button("Só os que falharam", BTN, go("failed"), "failed"),
       this.el("div"), pick, this.button("Rodar um teste", BTN, () => R.run("one", { test: pick.value || R.book.tests[0]?.id }), "one"), this.el("div"),
       last ? this.button("Último relatório", BTN, () => this.over(last), "last") : null, this.button("Fechar", BTN, () => this.close(), "close"));
   }
   busy(words) { this.draw(this.line(words)); }
+  /** Things of a run that this browser knows nothing of. */
+  leftovers() {
+    const l = this.runner.strangers(), names = l.map(d => d.name).filter(Boolean);
+    this.draw(this.line("Há coisas de outra rodada dos testes neste mundo:", "margin:4px 0;color:#fcd34d;"), this.line(cut(`${l.length} (${names.slice(0, 6).join(", ")}${names.length > 6 ? "\u2026" : ""})`, 200)),
+      this.line("Se os testes estão rodando agora em outro navegador ou computador, espere acabarem. Se foram interrompidos, posso apagar o que eles criaram e devolver as configurações do mundo. Nada do que é seu é apagado."),
+      this.button("Limpar os restos", GO, async () => { this.busy("Limpando\u2026"); const bad = await this.runner.cleanStrangers(); this.told(bad); this.home(); }, "sweep"), this.button("Voltar", BTN, () => this.home(), "back"));
+  }
+  /** A run cut short long ago: he may have played on since, so it is asked before anything is deleted. */
+  old(s, go) {
+    const R = this.runner, l = R.keeper.left(null), names = l.filter(d => d.documentName !== "ChatMessage").map(d => d.name).filter(Boolean);
+    this.draw(this.line(`Uma rodada dos testes foi interrompida em ${stamp(s.at)}.`, "margin:4px 0;color:#fcd34d;"), this.line(names.length ? `Vou apagar o que ela criou: ${cut(names.join(", "), 300)}.` : "Ela não deixou nada criado no mundo."), this.line("E devolvo as configurações que ela trocou. O que você mudou depois fica como está."),
+      this.button("Arrumar agora", GO, go, "mend"), this.button("Fechar", BTN, () => this.close(), "close"));
+  }
+  /** What could not be put back, or was left as he has it now, for the next screen. */
+  told(bad = []) { const K = this.runner.kept; if (bad.length) this.said.push(`Não consegui arrumar: ${cut([...bad].join("; "), 300)}`); if (K.length) this.said.push(`Você mudou isto depois da rodada interrompida, então deixei como está: ${cut(K.join("; "), 400)}`); }
   refused(why) { this.draw(...why.map(x => this.line(x, "margin:4px 0;color:#fca5a5;")), this.button("Voltar", BTN, () => this.home(), "back")); }
   progress(i, n, p) { this.shown = [i, n, p]; this.draw(this.line(`${i} de ${n}`, "font-size:18px;font-weight:700;"), this.line(p.key, "margin:2px 0;color:#9ca3af;font-size:12px;"), this.line("Não mexa no mouse sobre o mapa e deixe esta aba à vista.", "margin:4px 0;font-size:12px;"), this.button("Parar", NO, () => this.runner.stop(), "stop")); this.through1(true); }
   quiet() { if (this.shown && this.runner.running) this.progress(...this.shown); }
@@ -943,7 +1206,7 @@ export class Panel {
     const copy = this.button("Copiar relatório", GO, async () => { try { await (game.clipboard?.copyPlainText ? game.clipboard.copyPlainText(report) : navigator.clipboard.writeText(report)); copy.textContent = "Copiado"; } catch (e) { box.focus?.(); box.select?.(); copy.textContent = "Selecionado: aperte Ctrl+C"; } }, "copy");
     this.draw(n ? this.line(`Pronto: ${n.PASS} passaram, ${n.FAIL} falharam, ${n.BROKE} o script não conseguiu fazer, ${n.SKIP} pulados.`) : null, copy, this.button("Voltar", BTN, () => this.home(), "back"), box);
   }
-  close() { this.root?.remove(); this.root = null; if (globalThis.twod12LiveTests?.runner === this.runner && !this.runner.running) delete globalThis.twod12LiveTests; }
+  close() { this.root?.remove(); this.root = null; if (!this.runner.running) this.runner.lock?.close(); if (globalThis.twod12LiveTests?.runner === this.runner && !this.runner.running) delete globalThis.twod12LiveTests; }
 }
 
 /* ================================================================ the start: what the macro calls */
@@ -951,9 +1214,15 @@ export async function start({ recipes, built = "" }) {
   const open = globalThis.twod12LiveTests;
   if (open?.runner?.running) { open.runner.panel.quiet(); return open.runner; }
   open?.runner?.panel.close();
-  const runner = new Runner({ recipes, built }); globalThis.twod12LiveTests = { runner, report: () => runner.last ?? runner.store.read().last ?? "" };
-  if (game.system?.id === SYS && game.user?.isGM && runner.store.read().dirty) { runner.panel.busy("Arrumando o que a última rodada deixou\u2026"); await runner.recover(); }
+  const runner = new Runner({ recipes, built }), P1 = runner.panel; globalThis.twod12LiveTests = { runner, report: () => runner.last ?? runner.store.read().last ?? "" };
   const may = mayStart("all", runner.keeper);
-  if (game.system?.id !== SYS || !game.user?.isGM) { runner.panel.refused(may.refuse); return runner; }
-  runner.panel.home([...may.refuse, ...may.warn]); return runner;
+  if (game.system?.id !== SYS || !game.user?.isGM) { P1.refused(may.refuse); return runner; }
+  const home = () => { const m = mayStart("all", runner.keeper); if (runner.strangers().length) P1.leftovers(); else P1.home([...m.refuse, ...m.warn]); };
+  const mend = async () => {
+    P1.busy("Arrumando o que a última rodada deixou\u2026"); const no = await runner.mine(); if (no.length) { P1.refused(no); return; }
+    try { await runner.recover(); P1.told(runner.leftBehind); } finally { runner.lock.release(); } home();
+  };
+  const s = runner.store.read();
+  if (!s.dirty && !s.debris) home(); else if (s.at && Date.now() - s.at > 3600000) P1.old(s, mend); else await mend();
+  return runner;
 }
