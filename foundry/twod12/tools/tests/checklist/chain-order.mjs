@@ -1,18 +1,44 @@
-// foundry/to-test.md, chain-order (v0.0.783): "The order: drag, arrows, remove, target again". (Do / Expect: see foundry/to-test.md.)
-import { check, needsEyes, done, chainSetup } from "./_chain2.mjs";
-const { K, CR, CC, ch, card } = await chainSetup(["Orc Warrior", "Goblin Sneak", "Ogre Chieftain"], { kind: "roll" });
-const OS = await K.mod("orderstack");
-const names = c => c.order.map(i => c.rows.find(r => r.i === i).name).join(", ");
-let c = OS.setOrder(ch, [2, 0, 1]);
-check("the Ogre Chieftain dragged to the top", names(c) === "Ogre Chieftain, Orc Warrior, Goblin Sneak", names(c));
-c = OS.moveRow(c, 2, 1);
-check("moved down one with its arrow", names(c) === "Orc Warrior, Ogre Chieftain, Goblin Sneak", names(c));
-c = CR.removeLink(c, 0);
-check("the Orc Warrior removed with its cross", names(c) === "Ogre Chieftain, Goblin Sneak", names(c));
-c = CR.retargetChain(c, [...ch.rows].sort((a, b) => b.i - a.i).map(r => ({ uuid: r.uuid, actorUuid: r.actorUuid, name: r.name })));
-check("targeted again: the Orc Warrior comes back last", names(c).endsWith("Orc Warrior") && c.order.length === 3, names(c));
-const pv = CC.viewOf({ gm: false });
-const asPlayer = card(c, pv);
-check('a player who doesn\'t own its user sees no handles and "… sets the order, then begins."', /sets the order, then begins\./.test(asPlayer) && !/Begin\b(?! )/.test(asPlayer.replace(/then begins/, "")), asPlayer.slice(-160));
-needsEyes("The drag, the arrows and the crosses on the card, the numbers following, and every screen seeing the same order.");
-done();
+// foundry/to-test.md, chain-order (v0.0.783): "The order: drag, arrows, remove, target again".
+// Setup: Tobin's chain card with several targets, with Tobin's player connected. Do every step as Tobin's player, then again as the GM. The numbers follow
+//   each change, for everyone.
+// Do: Drag the Ogre Chieftain to the top, then move it down one with its arrow.   Expect: The order changes for everyone each time.
+// Do: Remove the Orc Warrior with its cross.                                       Expect: Its row is gone for everyone.
+// Do: Target the Orc Warrior again and click the crosshairs.                       Expect: It comes back last.
+// Do: Look at the card as a player who doesn't own Tobin.   Expect: No handles, arrows, crosses or Begin, only "Tobin sets the order, then begins."
+// Three clients (_x-f.mjs): the GM, Tobin's player and Kaela's. Every button and the drag are pressed on the card as that client's chat log drew it.
+import { check, needsEyes, note, done } from "./_kit.mjs";
+import { tumbleChain, cardOn } from "./_x-f-chain.mjs";
+const T = await tumbleChain(), ORC = "Orc Warrior", GOB = "Goblin Sneak", OGRE = "Ogre Chieftain";
+/** The rows ("1 Orc Warrior") on every client, once this client's card has the wanted number of changes behind it. */
+const rowsNow = async rev => { const out = {}; for (const id of ["gm", "tobin", "kaela"]) out[id] = await T[id](async (K, X, rev) => { await X.until(() => K.messages.find(m => m.id === X.chain()?.id)?.getFlag("twod12", "chainRun").rev >= rev, 2500); await X.pause(20); return X.chain().rows.map(r => `${r.num} ${r.name}`); }, rev); return out; };
+const all = (o, ...names) => ["gm", "tobin", "kaela"].every(id => o[id].join("|") === names.map((n, i) => `${i + 1} ${n}`).join("|"));
+let rev = 0;
+for (const [id, who] of [["tobin", "Tobin's player"], ["gm", "the GM"]]) {
+  if (id === "gm") {   // the same start again: the card's order as it was
+    await T.gm(async (K, X) => { X.press("up", "Orc Warrior"); await X.pause(60); X.press("up", "Orc Warrior"); await X.pause(60); X.press("up", "Goblin Sneak"); await X.pause(60); }); rev += 3;
+    const s = await rowsNow(rev); check("the GM's pass starts from the first order", all(s, ORC, GOB, OGRE), s);
+  }
+  await T[id](async (K, X, n) => {   // the browser's drag: picked up, over the first row's upper half, dropped
+    const box = X.chainEl().querySelector(".chn-rows"), at = m => box.querySelectorAll(".chn-it").find(r => X.words(r.querySelector(".cc-cname")) === m), row = at(n);
+    row.dispatchEvent(new Event("dragstart", { dataTransfer: { setData() {} } })); box.children[0].dispatchEvent(new Event("dragover", { clientY: 0 })); row.dispatchEvent(new Event("dragend"));
+  }, OGRE);
+  const a = await rowsNow(++rev);
+  check(`${who} drags the Ogre Chieftain to the top: the new order and its numbers, for everyone`, all(a, OGRE, ORC, GOB), a);
+  await T[id]((K, X, n) => X.press("down", n), OGRE);
+  const b = await rowsNow(++rev);
+  check(`${who} moves it down one with its arrow, for everyone`, all(b, ORC, OGRE, GOB), b);
+  await T[id]((K, X, n) => X.press("rm", n), ORC);
+  const c = await rowsNow(++rev);
+  check(`${who} removes the Orc Warrior with its cross: its row is gone for everyone, the numbers close up`, all(c, OGRE, GOB), c);
+  await T[id]((K, X, l) => { X.target(...l.map(n => X.actor(n).token)); X.press("retarget"); }, [OGRE, GOB, ORC]);
+  const d = await rowsNow(++rev);
+  check(`${who} targets the Orc Warrior too and clicks the crosshairs: it comes back last, for everyone`, all(d, OGRE, GOB, ORC), d);
+}
+const other = await cardOn(T, "kaela"), none = await T.kaela((K, X) => ({ grips: X.chainEl().querySelectorAll(".chn-grip").length, buttons: X.chainEl().querySelectorAll("[data-chn]").length }));
+check("a player who doesn't own Tobin has no handles, arrows, crosses, crosshairs or Begin", none.grips === 0 && none.buttons === 0, none);
+check("only \"Tobin sets the order, then begins.\"", other.foot === "Tobin sets the order, then begins.", other.foot);
+await T.gm((K, X, n) => { X.target(X.actor(n).token); X.press("retarget"); }, ORC);
+const lone = await rowsNow(++rev);
+note(`The crosshairs read every creature targeted now: with the Orc Warrior alone targeted the chain is ${lone.gm.join(", ")} (retargetChain); so the others must be targeted too.`);
+needsEyes("The row following the mouse while it is dragged.");
+await T.stop(); done();
