@@ -1,0 +1,959 @@
+// The live test runner: it runs inside Lucas's own Foundry (V14, the 2d12 system), in a scene of its own, and answers with one report to paste back.
+// README.md says how it is run, how a recipe is written and what each helper of `t` does. build.mjs joins this file and the recipes into dist/.
+// It imports nothing by itself: the system's modules are loaded at run time, by the address Foundry loaded them from (importer below).
+// What Lucas reads (the panel) is in Brazilian Portuguese; the report and the code are in English.
+
+export const SYS = "twod12", FLAG = "liveTest", KEY = "twod12-live-tests", TESTED = "0.1.23";
+export const GRID = 100, COLS = 30, ROWS = 20;   // the scene of the tests: 30 x 20 squares of 100 px, the first one is (0, 0)
+const LIMIT = 30000, REPORT_MAX = 20000;
+
+/* ================================================================ small pieces */
+export class Broke extends Error {}      // the script could not do the step
+export class Skip extends Error {}       // the part doesn't apply here
+export class Halt extends Error {}       // out of time, or stopped
+export class End extends Error {}        // the part ends here, its checks already say why
+const rest = ms => new Promise(r => setTimeout(r, ms));
+const cut = (s, n) => { const x = String(s ?? "").replace(/\s+/g, " ").trim(); return x.length > n ? `${x.slice(0, n - 1)}\u2026` : x; };
+const json = v => { try { return JSON.stringify(v, (k, x) => (x instanceof Set ? [...x] : x instanceof Map ? [...x] : typeof x === "function" ? undefined : x)); } catch (e) { return undefined; } };
+/** A value as the report shows it. */
+export const show = v => (typeof v === "string" ? v : v === undefined ? "undefined" : cut(v?.documentName ? `${v.documentName} ${v.name ?? v.id}` : v?.nodeType === 1 ? `<${v.localName} class="${v.className}">` : json(v) ?? String(v), 300));
+const plain = v => { const x = typeof v?.toObject === "function" ? v.toObject() : v, s = json(x); return s === undefined ? undefined : JSON.parse(s); };
+const same = (a, b) => json(a) === json(b);
+const list = c => (!c ? [] : Array.isArray(c) ? [...c] : Array.isArray(c.contents) ? [...c.contents] : [...c]);
+const text = el => String(el?.innerText ?? el?.textContent ?? "").replace(/\s+/g, " ").trim();
+
+/* ================================================================ the system's own modules, the same copies Foundry runs */
+/**
+ * A module is one per address, query string included, so a second address would be a second copy of the system with its own state. The entry script's
+ * tag says where the system was loaded from; a relative import inside it drops the entry's query, so "hud" is <that folder>/hud.mjs. When the page's
+ * own list of loaded files has that file only under another address (a query), that one is used.
+ */
+export function importer() {
+  const entry = String(game.system?.esmodules ? [...game.system.esmodules][0] ?? "" : "").split("/").at(-1) || "twod12.mjs", bare = u => String(u).split(/[?#]/)[0], cache = new Map();
+  const tag = [...(document.querySelectorAll("script[src]") ?? [])].map(s => s.src || s.getAttribute("src")).filter(u => bare(u).endsWith(`${SYS}/module/${entry}`))[0] ?? null;
+  const base = new URL(tag ?? foundry.utils.getRoute(`systems/${SYS}/module/${entry}`), document.baseURI || globalThis.location?.href);
+  const loaded = () => { try { return performance.getEntriesByType("resource").map(e => e.name); } catch (e) { return []; } };
+  const address = name => {
+    const file = String(name).replace(/\.mjs$/, ""), own = file === entry.replace(/\.mjs$/, "") ? base.href : new URL(`./${file}.mjs`, bare(base.href)).href;
+    const seen = [...new Set(loaded().filter(u => bare(u) === bare(own)))];
+    return seen.length && !seen.includes(own) ? seen[0] : own;
+  };
+  const load = async name => { const a = address(name); if (!cache.has(a)) cache.set(a, import(a)); return cache.get(a); };
+  return {
+    base: bare(base.href).replace(/[^/]*$/, ""), address, load, tag,
+    /** "" when the module read here is the one Foundry runs; else what differs. hud.mjs leaves itself on globalThis, combat.mjs's class is in CONFIG. */
+    async check() {
+      if (globalThis.__twod12Hud && (await load("hud")) !== globalThis.__twod12Hud) return `hud.mjs at ${address("hud")} is not the copy the system runs`;
+      const C = CONFIG.Combat?.documentClass, mine = (await load("combat")).TwoD12Combat;
+      return C && mine && C !== mine ? `combat.mjs at ${address("combat")} is not the copy the system runs` : "";
+    }
+  };
+}
+
+/* ================================================================ what is kept across F5 (this browser, this world) */
+export function store() {
+  const key = `${KEY}.${game.world?.id ?? "world"}`;
+  const read = () => { try { return JSON.parse(localStorage.getItem(key) ?? "null") ?? {}; } catch (e) { return {}; } };
+  return { key, read, write(o) { localStorage.setItem(key, JSON.stringify(o)); return o; }, patch(o) { try { return this.write({ ...read(), ...o }); } catch (e) { return null; } }, clear() { localStorage.removeItem(key); } };
+}
+
+/* ================================================================ his settings, clock, flags: taken first, put back */
+// Never touched, neither saved nor put back: the Test checklist's own answers (he may answer while this runs)
+const HANDS_OFF = new Set(["testResults"]);
+const CORE = ["uiConfig", "sheetThemes", "combatTrackerConfig", "rollMode", "diceConfiguration", "tokenAutoRotate", "dynamicTokenRingFitMode", "gridDiagonals"];
+const regs = () => game.settings.settings;   // "namespace.key" -> its registration
+const splitKey = k => { const i = String(k).indexOf("."); return i < 0 ? [SYS, String(k)] : [k.slice(0, i), k.slice(i + 1)]; };
+const readSetting = id => { const [ns, k] = splitKey(id); return plain(game.settings.get(ns, k)); };
+export function takeSnapshot() {
+  const s = { settings: {}, flags: {}, local: {}, clock: Number(game.time?.worldTime) || 0, sidebar: null };
+  for (const id of regs().keys()) {
+    const [ns, k] = splitKey(id);
+    if (!(ns === SYS ? !HANDS_OFF.has(k) : ns === "core" && CORE.includes(k))) continue;
+    try { const v = readSetting(id); if (v !== undefined) s.settings[id] = v; } catch (e) { /* it can't be read, so nothing here changes it */ }
+  }
+  for (const scope of [SYS, "core", "world"]) if (game.user.flags?.[scope]) s.flags[scope] = plain(game.user.flags[scope]);
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k?.startsWith(`${SYS}.`) && !regs().has(k)) s.local[k] = localStorage.getItem(k); } } catch (e) { /* no storage */ }
+  try { s.sidebar = { expanded: ui.sidebar.expanded, tab: ui.sidebar.tabGroups?.primary ?? null }; } catch (e) { /* no sidebar */ }
+  return s;
+}
+/** Puts back what differs from the snapshot, and only that; the names of what could not be put back. */
+export async function putBack(s, { settings = s?.settings, clock = true, sidebar = true } = {}) {
+  const bad = [];
+  if (!s) return bad;
+  for (const [id, was] of Object.entries(settings ?? {})) {
+    if (!regs().has(id)) continue;
+    try { if (!same(readSetting(id), was)) await game.settings.set(...splitKey(id), was); if (!same(readSetting(id), was)) bad.push(`setting ${id}`); } catch (e) { bad.push(`setting ${id}: ${e.message}`); }
+  }
+  for (const scope of [SYS, "core", "world"]) {
+    const now = game.user.flags?.[scope] ?? {}, was = s.flags?.[scope] ?? {};
+    for (const k of new Set([...Object.keys(now), ...Object.keys(was)])) {
+      if (same(plain(now[k]), was[k])) continue;
+      try { if (k in now) await game.user.unsetFlag(scope, k); if (k in was) await game.user.setFlag(scope, k, was[k]); } catch (e) { bad.push(`user flag ${scope}.${k}: ${e.message}`); }
+    }
+  }
+  try {
+    const now = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k?.startsWith(`${SYS}.`) && !regs().has(k)) now.push(k); }
+    for (const k of now) if (!(k in s.local)) localStorage.removeItem(k);
+    for (const [k, v] of Object.entries(s.local)) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v);
+  } catch (e) { /* no storage */ }
+  if (clock && Number(game.time?.worldTime) !== s.clock) { try { await game.time.set(s.clock); } catch (e) { bad.push(`the world's clock: ${e.message}`); } }
+  if (sidebar && s.sidebar) try { if (s.sidebar.tab && ui.sidebar.tabGroups?.primary !== s.sidebar.tab) ui.sidebar.changeTab(s.sidebar.tab, "primary"); if (ui.sidebar.expanded !== s.sidebar.expanded) ui.sidebar.toggleExpanded(s.sidebar.expanded); } catch (e) { bad.push(`the sidebar: ${e.message}`); }
+  return bad;
+}
+/** What each test starts from: the settings of the 2d12 settings window (keys: settingsui.mjs's groups) at their defaults, but for the ones that need a
+ *  reload; no dice animation, the test list closed, Foundry's two color schemes dark. So a test reads the same in every world; his own values come back at the end. */
+export function baseSettings(keys = []) {
+  const out = {};
+  for (const [id, r] of regs()) { const [ns, k] = splitKey(id); if (ns === SYS && (r?.config || keys.includes(k)) && !r.requiresReload && !HANDS_OFF.has(k) && r.default !== undefined) out[id] = plain(r.default); }
+  for (const [k, v] of [["rollAnim", false], ["testChecklist", false], ["momentum", regs().get(`${SYS}.momentum`)?.default ?? 0], ["hudFolded", false]]) if (regs().has(`${SYS}.${k}`)) out[`${SYS}.${k}`] = v;
+  if (regs().has("core.uiConfig")) { const c = readSetting("core.uiConfig") ?? {}; out["core.uiConfig"] = { ...c, colorScheme: { ...(c.colorScheme ?? {}), interface: "dark", applications: "dark" } }; }
+  return out;
+}
+
+/* ================================================================ the documents: ours are marked, his are never written */
+const TOP = { Actor: "actors", Item: "items", Combat: "combats", ChatMessage: "messages", JournalEntry: "journal", Macro: "macros", RollTable: "tables", Playlist: "playlists", Cards: "cards", Folder: "folders" };
+const IN_SCENE = { Token: "tokens", Region: "regions", Drawing: "drawings", Tile: "tiles", AmbientLight: "lights", AmbientSound: "sounds", Wall: "walls", Note: "notes" };
+const INNER = ["ActiveEffect", "ActorDelta", "Combatant", "RegionBehavior", "JournalEntryPage", "TableResult", "PlaylistSound", "Card", "Level"];
+const ALL = [...Object.keys(TOP), ...Object.keys(IN_SCENE), ...INNER, "Scene"];
+export class Keeper {
+  constructor() { this.on = []; this.mine = new Set(); this.made = []; this.blocked = []; this.free = 0; this.asking = false; this.scene = null; }
+  parentOf(d) { return (d?.documentName === "Actor" ? d.token ?? d.parent : d?.parent) ?? null; }
+  /** Is this document the runner's: itself, or what it is part of, marked or seen being made? */
+  ours(d) { for (let x = d, i = 0; x && i < 8; x = this.parentOf(x), i++) if (x.flags?.[SYS]?.[FLAG] || this.mine.has(x.uuid) || (this.scene && x === this.scene)) return true; return false; }
+  start() {
+    const no = (op, d) => { if (this.blocked.length < 200) this.blocked.push(`${op} ${d?.documentName ?? "?"} "${d?.name ?? d?.id ?? "?"}"`); return false; };
+    const packed = (d, o) => !!(d?.pack || o?.pack);
+    for (const type of ALL) {
+      const add = (h, f) => this.on.push([h, Hooks.on(h, f)]);
+      add(`preCreate${type}`, (doc, data, options) => {
+        if (this.free) return;
+        const parent = this.parentOf(doc) ?? options?.parent ?? null;
+        // while Lucas is asked something the world is his: what he makes in the sidebar is his own; the chat, a combat and this scene are the test's
+        if (this.asking && !parent && !["ChatMessage", "Combat"].includes(type)) return;
+        if (packed(doc, options) || (parent && !this.ours(parent))) return this.asking ? undefined : no("create", { documentName: type, name: `${data?.name ?? ""} in ${parent?.name ?? doc?.pack ?? "?"}` });
+        if (type in TOP || type in IN_SCENE) try { doc.updateSource({ flags: { [SYS]: { [FLAG]: true } } }); } catch (e) { /* the create hook below still sees it */ }
+      });
+      add(`create${type}`, doc => { if (this.free || packed(doc) || !(type in TOP || type in IN_SCENE)) return; const p = this.parentOf(doc); if (p ? !this.ours(p) : this.asking && !["ChatMessage", "Combat"].includes(type)) return; this.mine.add(doc.uuid); this.made.push({ type, id: doc.id, at: performance.now() }); });
+      for (const op of ["Update", "Delete"]) add(`pre${op}${type}`, doc => (this.free || this.asking || (!doc?.pack && this.ours(doc)) ? undefined : no(op.toLowerCase(), doc)));
+    }
+  }
+  stop() { for (const [h, id] of this.on) Hooks.off(h, id); this.on = []; }
+  /** The runner's own change to something of his (the scene he had active, viewed again). */
+  async allow(f) { this.free++; try { return await f(); } finally { this.free--; } }
+  left(scene = this.scene) {
+    const out = [];
+    for (const [type, coll] of Object.entries(TOP)) for (const d of list(game[coll])) if (this.ours(d)) out.push(d);
+    for (const [, coll] of Object.entries(IN_SCENE)) for (const d of list(scene?.[coll])) out.push(d);
+    return out;
+  }
+  /** Deletes everything of the runner's but its scene. A combat first: its end still writes to its creatures, so they wait for it. The guard stays up
+   *  meanwhile: what the system writes at a combat's end reaches the runner's own documents only. */
+  async sweep({ settle = 400 } = {}) {
+    const bad = [], drop = async d => { try { await d.delete(); } catch (e) { if (game[TOP[d.documentName]]?.get?.(d.id)) bad.push(`${d.documentName} ${d.name ?? d.id}: ${e.message}`); } };
+    {
+      const combats = list(game.combats).filter(c => this.ours(c));
+      if (combats.length) { await rest(settle); for (const c of combats) await drop(c); await rest(settle * 2); }
+      if (this.scene) for (const [type, coll] of Object.entries(IN_SCENE)) { const ids = list(this.scene[coll]).map(d => d.id); if (ids.length) try { await this.scene.deleteEmbeddedDocuments(type, ids); } catch (e) { bad.push(`${type}: ${e.message}`); } }
+      for (const coll of ["messages", "actors", "items", "journal", "macros", "tables", "playlists", "cards", "folders"]) for (const d of list(game[coll]).filter(x => this.ours(x))) { try { if (d.sheet?.rendered) await d.sheet.close({ animate: false }); } catch (e) { /* closed */ } await drop(d); }
+    }
+    return bad;
+  }
+}
+
+/* ================================================================ the console, while tests run */
+export class Ear {
+  constructor(base = "") { this.log = []; this.base = base; this.off = []; }
+  /** Whose error it is: the system's when any line of it is; else the topmost file it names. */
+  whose(said, stack = "") {
+    const s = `${said}\n${stack}`;
+    if (/systems\/twod12\/|^\s*twod12 \|/m.test(s) || (this.base && s.includes(this.base))) return "system";
+    for (const line of String(stack).split("\n")) { const m = /\/modules\/([\w-]+)\//.exec(line); if (m) return `module ${m[1]}`; if (/blob:|2d12-live-tests|live-tests\//.test(line)) return "runner"; if (/\/scripts\/|\/client\/|\/common\/|foundry\.mjs/.test(line)) return "foundry"; }
+    return "unknown";
+  }
+  add(kind, said, stack) { if (this.log.length < 2000) this.log.push({ at: performance.now(), kind, text: cut(said, 400), from: this.whose(said, stack) }); }
+  start() {
+    for (const kind of ["error", "warn"]) {
+      const real = console[kind], ear = this;
+      const mine = function (...a) { try { const err = a.find(x => x instanceof Error); ear.add(kind, a.map(x => (x instanceof Error ? x.message : typeof x === "string" ? x : show(x))).join(" "), err?.stack ?? new Error().stack.split("\n").slice(2).join("\n")); } catch (e) { /* never break the console */ } return real.apply(this, a); };
+      console[kind] = mine; this.off.push(() => { if (console[kind] === mine) console[kind] = real; });
+    }
+    // Foundry's notices (info, warn and error go through notify: written down once)
+    const N = globalThis.ui?.notifications; let deep = 0;
+    for (const k of ["notify", "info", "warn", "error"]) if (typeof N?.[k] === "function") { const f0 = N[k], own = Object.hasOwn(N, k), ear = this, mine = function (said, ...o) { if (!deep) ear.add("notice", `${k === "notify" ? (typeof o[0] === "string" ? o[0] : "info") : k}: ${said?.message ?? said}`, ""); deep++; try { return f0.call(this, said, ...o); } finally { deep--; } }; try { N[k] = mine; } catch (e) { continue; } this.off.push(() => { if (N[k] !== mine) return; if (own) N[k] = f0; else delete N[k]; }); }
+    const err = ev => { const el = ev.target; if (el?.nodeType === 1) this.add("error", `could not load ${el.src || el.href || el.localName}`, String(el.src || el.href || "")); else this.add("error", ev.message ?? ev.error?.message ?? "error", ev.error?.stack ?? ev.filename); };
+    const rej = ev => this.add("error", `unhandled rejection: ${ev.reason?.message ?? show(ev.reason)}`, ev.reason?.stack);
+    window.addEventListener("error", err, true); window.addEventListener("unhandledrejection", rej);
+    this.off.push(() => { window.removeEventListener("error", err, true); window.removeEventListener("unhandledrejection", rej); });
+  }
+  stop() { for (const f of this.off.splice(0)) f(); }
+  since(at, kind = "error") { return this.log.filter(x => x.at >= at && x.kind === kind); }
+}
+
+/* ================================================================ the time a part has: its clock stands still during a question and while the tab is hidden */
+export class Leash {
+  constructor(ms, stopped = () => false) {
+    this.left = ms; this.held = 0; this.reason = ""; this.wasHidden = false; let last = Date.now();
+    this.over = new Promise((_, no) => { this.end = why => { if (this.reason) return; this.reason = why; clearInterval(this.clock); no(new Halt(why)); }; });
+    this.over.catch(() => {});
+    this.clock = setInterval(() => { const now = Date.now(), d = now - last; last = now; if (stopped()) return this.end("stopped"); if (document.hidden) { this.wasHidden = true; return; } if (this.held) return; this.left -= d; if (this.left <= 0) this.end(`time-out after ${Math.round(ms / 1000)} s`); }, 50);
+  }
+  check() { if (this.reason) throw new Halt(this.reason); }
+  done() { clearInterval(this.clock); this.reason ||= "the part is over"; }
+  race(p) { return Promise.race([p, this.over]); }
+}
+
+/* ================================================================ colors */
+/** A computed color as [r, g, b, a] (0 to 255, a 0 to 1); any other notation goes through a canvas of one pixel. */
+export function rgba(c) {
+  const s = String(c ?? "").trim();
+  if (!s || s === "transparent" || s === "none") return [0, 0, 0, 0];
+  let m = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+)(%?))?\s*\)$/i.exec(s);
+  if (m) return [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4] / (m[5] ? 100 : 1)];
+  m = /^#([\da-f]{3,8})$/i.exec(s);
+  if (m) { const h = m[1].length < 6 ? [...m[1]].map(x => x + x).join("") : m[1]; return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)).concat(h.length === 8 ? parseInt(h.slice(6), 16) / 255 : 1); }
+  m = /^color\(srgb\s+([\d.e-]+)\s+([\d.e-]+)\s+([\d.e-]+)(?:\s*\/\s*([\d.e-]+))?\s*\)$/i.exec(s);
+  if (m) return [+m[1] * 255, +m[2] * 255, +m[3] * 255, m[4] === undefined ? 1 : +m[4]];
+  const g = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+  g.clearRect(0, 0, 1, 1); g.fillStyle = "#000"; g.fillStyle = s; g.fillRect(0, 0, 1, 1);
+  const d = g.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255];
+}
+const over = (top, under) => { const a = top[3] + under[3] * (1 - top[3]); return a ? [0, 1, 2].map(i => (top[i] * top[3] + under[i] * under[3] * (1 - top[3])) / a).concat(a) : [0, 0, 0, 0]; };
+export const luminance = c => { const [r, g, b] = c.slice(0, 3).map(v => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+export const ratio = (a, b) => { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const hex = c => `#${c.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+
+/* ================================================================ dice */
+/** The two faces of a 2d12 roll that give this Tier when it needs `need` on the dice (its DC minus everything added): no Doubles, no 12 (a 12 is rolled again).
+ *  tierOf: the system's own (calc.mjs). 4: a Critical. null: no such pair. */
+export function facesFor(tierOf, tier, need = 6) {
+  const out = [];
+  for (let a = 11; a > 0; a--) for (let b = a; b > 0; b--) { const r = tierOf(a + b, need, a === b); if ((tier === 4 ? r.crit : r.tier === tier && !r.crit) && (a !== b || tier === 4)) out.push([a, b]); }
+  return out.length ? out.sort((x, y) => Number(x[0] === x[1]) - Number(y[0] === y[1]))[Math.floor(out.filter(x => x[0] !== x[1]).length / 2)] ?? out[0] : null;
+}
+class Dice {
+  constructor() { this.off = null; this.want = null; this.log = []; }
+  /** DiceTerm#randomFace is where Foundry's die picks its face: while a force is on, the queue answers there. The roll, its card and its animation are Foundry's own. */
+  hold() {
+    if (this.off) return;
+    const P = foundry.dice?.terms?.DiceTerm?.prototype, real = P?.randomFace, me = this;
+    if (typeof real !== "function") throw new Broke("this Foundry's DiceTerm has no randomFace: the dice can't be set");
+    P.randomFace = function () { const f = me.pick(this.faces), r = f ?? real.call(this); me.log.push({ faces: this.faces, face: r, set: f !== null }); return r; };
+    this.off = () => { P.randomFace = real; this.off = null; };
+  }
+  pick(faces) { const w = this.want; if (!w) return null; const q = w[`d${faces}`] ?? null, v = q?.length ? q.shift() : w.each ?? null; return v === null ? null : Math.max(1, Math.min(Number(faces) || 1, v)); }
+  set(want) { this.want = want; if (want) this.hold(); else this.off?.(); }
+}
+
+/* ================================================================ t: what a recipe works with */
+// One is made for each part (its checks and its time are its own); `ses` is the test's, shared by its parts: the creatures, the fight, t.shared.
+export function helper(run, ses, part, leash, out) {
+  const began = performance.now(), sys = run.importer, undo = [], $ = (s, r = document) => (typeof s === "string" ? r.querySelector(s) : s?.element ?? s ?? null), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const t = {}, note = s => { if (out.notes.length < 12) out.notes.push(cut(s, 200)); };
+  const need = (v, what) => { if (v === null || v === undefined || v === false || v === "") throw new Broke(`not found: ${what}`); return v; };
+  const sleep = ms => leash.race(rest(ms));
+  const frame = () => new Promise(r => { let done = false; const f = () => { if (!done) { done = true; r(performance.now()); } }; requestAnimationFrame(f); setTimeout(f, 120); });
+  const frames = async (n = 2) => { for (let i = 0; i < n; i++) await leash.race(frame()); };
+  const check = (label, ok, detail = "") => { out.checks.push({ label: String(label), ok: !!ok, detail: ok ? "" : show(typeof detail === "function" ? detail() : detail) }); return !!ok; };
+  const equal = (label, got, want) => check(label, got === want || same(got, want), () => `got ${show(got)}, expected ${show(want)}`);
+  const near = (label, got, want, slack = 1) => check(label, Math.abs(Number(got) - Number(want)) <= slack, () => `got ${show(got)}, expected ${show(want)} (\u00b1${slack})`);
+  /** Asks fn again and again until it answers something. Never: BROKE; fail: a FAIL that ends the part; soft: null. */
+  const until = async (fn, { timeout = 4000, what = "what was waited for", fail = false, soft = false, every = 30 } = {}) => {
+    const t0 = performance.now(); let last = "";
+    for (;;) {
+      leash.check();
+      try { const v = await leash.race(Promise.resolve(fn())); if (v) return v; last = ""; } catch (e) { if (e instanceof Halt) throw e; last = e.message; }
+      if (performance.now() - t0 >= timeout) break;
+      await sleep(every);
+    }
+    const why = `${what}: not within ${timeout} ms${last ? ` (${last})` : ""}`;
+    if (soft) return null;
+    if (fail) { check(what, false, `not within ${timeout} ms${last ? ` (${last})` : ""}`); throw new End(why); }
+    throw new Broke(why);
+  };
+
+  /* ---------------- creatures */
+  /** A creature by what a recipe has at hand: the name it was spawned with, its handle, an Actor, a Token or a TokenDocument. */
+  const who = x => {
+    if (x?.isHandle) return x;
+    if (typeof x === "string") { const k = x.toLowerCase(), all = [...ses.creatures.values()], h = ses.creatures.get(x) ?? all.find(c => c.name.toLowerCase() === k) ?? all.find(c => c.name.toLowerCase().startsWith(k)); return need(h, `a creature named "${x}" (there are: ${all.map(c => c.name).join(", ") || "none"})`); }
+    const id = x?.documentName === "Token" ? x.id : x?.document?.documentName === "Token" ? x.document.id : null;
+    return need([...ses.creatures.values()].find(c => (id ? c.id === id : c.actor === x || c.actor?.uuid === x?.uuid || c.world === x)), `the creature ${show(x)}`);
+  };
+  const actorOf = x => (x?.documentName === "Actor" ? x : who(x).actor);
+  const scene = () => need(ses.scene, "the tests' scene");
+  const packed = async (packs, name) => {
+    const k = String(name).toLowerCase();
+    for (const exact of [true, false]) for (const p of packs) {
+      const pack = game.packs.get(p.includes(".") ? p : `${SYS}.${p}`); if (!pack) continue;
+      const hits = list(await pack.getIndex()).filter(e => { const n = String(e.name).toLowerCase(); return exact ? n === k : n.startsWith(k); }).sort((a, b) => a.name.length - b.name.length);
+      if (hits[0]) return pack.getDocument(hits[0]._id ?? hits[0].id);
+    }
+    throw new Broke(`no "${name}" in the compendiums ${packs.join(", ")}`);
+  };
+  const itemOf = (a, name, type = null) => { const k = String(name).toLowerCase(), l = list(a.items).filter(i => !type || i.type === type); return l.find(i => i.id === name) ?? l.find(i => i.name.toLowerCase() === k) ?? l.find(i => i.name.toLowerCase().startsWith(k)) ?? null; };
+  const PACKS = ["actions", "features", "weapons", "effects", "conditions", "classes"];
+  const packsNow = () => { const all = list(game.packs).filter(p => p.documentName === "Item" && String(p.collection).startsWith(`${SYS}.`)).map(p => p.collection); return all.length ? all : PACKS; };
+  const settleMove = async h => { try { await leash.race(Promise.resolve(h.token?.movementAnimationPromise)); } catch (e) { if (e instanceof Halt) throw e; } await frames(1); };
+
+  async function spawn(name, o = {}) {
+    const S = scene(), n = ses.creatures.size, col = o.col ?? 8 + (n % 7) * 2, row = o.row ?? 9 + Math.floor(n / 7) * 2;
+    let world = o.of ? who(o.of).world : null;
+    const src = world ?? await packed(["pcs", "npcs"], name);
+    let called = o.name ?? src.name; for (let i = 2; ses.creatures.has(called); i++) called = `${o.name ?? src.name} ${i}`;
+    if (!world) {
+      const data = src.toObject(); delete data._id; delete data.folder;
+      data.name = called; data.folder = null; data.flags = foundry.utils.mergeObject(data.flags ?? {}, { [SYS]: { [FLAG]: true } });
+      if (o.system) data.system = foundry.utils.mergeObject(data.system ?? {}, o.system);
+      data.prototypeToken = { ...(data.prototypeToken ?? {}), name: called };
+      world = need(await Actor.create(data), `the actor ${called}`);
+    }
+    const td = { x: col * GRID, y: row * GRID, name: called, elevation: o.elevation ?? 0, flags: { [SYS]: { [FLAG]: true } }, ...(o.linked === undefined ? {} : { actorLink: !!o.linked }), ...(o.hidden ? { hidden: true } : {}), ...(o.hostile === undefined ? {} : { disposition: o.hostile === true ? -1 : o.hostile === false ? 1 : o.hostile }), ...(o.token ?? {}) };
+    const [doc] = await S.createEmbeddedDocuments("Token", [(await world.getTokenDocument(td)).toObject()]);
+    need(doc, `the token of ${called}`);
+    const h = { isHandle: true, name: called, id: doc.id, world, doc, get token() { return canvas.tokens.get(doc.id) ?? null; }, get actor() { return doc.actor ?? world; }, get col() { return Math.round(doc.x / GRID); }, get row() { return Math.round(doc.y / GRID); }, get combatant() { return list(game.combat?.combatants).find(c => c.tokenId === doc.id) ?? null; }, item: (x, type) => need(itemOf(h.actor, x, type), `${called}'s ${x}`), get center() { return { x: doc.x + (doc.width * GRID) / 2, y: doc.y + (doc.height * GRID) / 2 }; } };
+    ses.creatures.set(called, h);
+    await until(() => h.token && !h.token.destroyed, { what: `the token of ${called} on the map`, timeout: 5000 });
+    return h;
+  }
+  async function give(x, name, packs = null) {
+    const a = actorOf(x), src = await packed(packs ? [packs].flat() : packsNow(), name), had = new Set(list(a.items).map(i => i.id));
+    await (await sys.load("grants")).handleDrop(a, src);
+    return need(list(a.items).find(i => !had.has(i.id) && i.name.toLowerCase() === src.name.toLowerCase()) ?? itemOf(a, src.name), `${src.name} on ${a.name} after it was given`);
+  }
+  async function put(x, name, { value, origin = null, until: ends, rounds, over: more = null, extra = {} } = {}) {
+    const a = actorOf(x), item = await packed(["conditions", "effects"], name), E = await sys.load("effects"), had = new Set(list(a.effects).map(e => e.id)), o = { ...(more ?? {}) };
+    if (value !== undefined) o.value = value;
+    if (ends || rounds) o.duration = { until: ends ?? "rounds", rounds: rounds ?? 1 };
+    await E.createEffect(a, item, origin ? E.originInfo(actorOf(origin).uuid) : null, Object.keys(o).length ? o : null, extra);
+    const made = list(a.effects).filter(e => !had.has(e.id));
+    if (!made.length) note(`${name} on ${a.name} made no new effect`);
+    return made[0] ?? null;
+  }
+  async function weapon(x, name, { hand = "main", mastery = null } = {}) {
+    const a = actorOf(x), w = await give(a, name, "weapons");
+    if (hand === "main") for (const o of list(a.items).filter(i => i.type === "weapon" && i.id !== w.id && i.system?.wielded)) await o.update({ "system.wielded": false });
+    await w.update({ "system.wielded": true, "system.hand": hand === "off" ? "off" : "" });
+    if (mastery !== null) { const M = await sys.load("mastery"), g = M.groupOf(w); if (g) await a.setFlag(SYS, "mastery", { ...M.masteryOf(a), [M.masteryKey(g)]: { name: g, value: mastery } }); }
+    return w;
+  }
+  async function armor(x, name) {
+    const a = actorOf(x), src = await packed(["weapons"], name);
+    for (const o of list(a.items).filter(i => i.type === "armor" && i.system?.worn)) await o.update({ "system.worn": false });
+    const data = src.toObject(); delete data._id; data.system = { ...data.system, worn: true };
+    return (await a.createEmbeddedDocuments("Item", [data]))[0];
+  }
+  /** Sets where its health stands, with no blow: { vigor, resolve }: the Lethal damage it has taken in all (its Health Pool is
+   *  actor.system.pool, its Vigor bdt, its Resolve mdt); bloodied: true, strained: true: just enough for that state; surge: its Surge. */
+  async function health(x, { vigor, resolve, bloodied, strained, surge } = {}) {
+    const a = actorOf(x), s = a.system, u = {};
+    if (bloodied) vigor = Math.ceil(Number(s.bdt) || 0); if (strained) resolve = Math.ceil(Number(s.mdt) || 0);
+    if (vigor !== undefined) u["system.damage.bodyLethal"] = vigor; if (resolve !== undefined) u["system.damage.mindLethal"] = resolve; if (surge !== undefined) u["system.surge"] = surge;
+    await a.update(u); return a;
+  }
+  /** Damage that reaches the creature through damage.mjs applyToActor (Guard, Interrupts, Down: all of it). Not awaited to its end when a Reaction holds it: { over } is that promise. */
+  async function damage(x, { vigor = 0, resolve = 0, nonlethal = false, from = null, wait = 1500 } = {}) {
+    const a = actorOf(x), D = await sys.load("damage"), k = nonlethal ? "n" : "l", b = { B: { l: 0, n: 0 }, M: { l: 0, n: 0 } }, r = { landed: false };
+    b.B[k] = vigor; b.M[k] = resolve;
+    r.over = Promise.resolve(D.applyToActor(a, b, { announce: false, from: from ? { uuid: actorOf(from).uuid } : null })).then(() => { r.landed = true; return r; });
+    r.over.catch(() => {}); await leash.race(Promise.race([r.over, rest(wait)])); return r;
+  }
+  /** An attack's damage card, as rolled and applied by its own path (ccdamage.mjs postCcDamage): n to each target. { over, landed, msg } as damage(). */
+  async function hit(from, targets, n, { strike = true, title = "Basic Attack", tier = 2, pool = "B", sub = pool === "B" ? "Sl" : "", traits = null, wait = 1500 } = {}) {
+    const A = who(from), CD = await sys.load("ccdamage"), r = { landed: false, msg: null };
+    r.over = Promise.resolve(CD.postCcDamage({ actor: A.actor, title, originUuid: A.doc.uuid, strike, save: false, traits: traits ?? (strike ? ["arms", "melee", "strike", "weapon"] : ["power"]), groups: [{ tier, comps: [{ pool, sub, total: n, formula: String(n) }] }], targets: [targets].flat().map(x => { const h = who(x); return { uuid: h.doc.uuid, name: h.name, tier, g: 0 }; }) })).then(m => { r.msg = m; r.landed = true; return r; });
+    r.over.catch(() => {}); await leash.race(Promise.race([r.over, rest(wait)])); return r;
+  }
+
+  /* ---------------- the fight */
+  /** A fight with these creatures (all, when no list is given). order: the turns' order wanted; the system lays the sides out by its own rule, so exact: true
+   *  writes the places by hand (combat.mjs writePlaces). begin: false leaves it prepared. init: { name: number }. squad: false leaves the question which
+   *  Minion of a squad goes now to the recipe. */
+  async function combat(names = null, { begin = true, order = null, exact = false, init = null, squad = true } = {}) {
+    const S = scene(), hs = (names ?? [...ses.creatures.keys()]).map(who), seq = (order ?? hs).map(who);
+    const c = need(await Combat.create({ scene: S.id, active: true, flags: { [SYS]: { [FLAG]: true } } }), "a combat");
+    await c.createEmbeddedDocuments("Combatant", hs.map(h => ({ tokenId: h.id, sceneId: S.id, actorId: h.world.id, hidden: !!h.doc.hidden, initiative: init?.[h.name] ?? (seq.includes(h) ? 60 - 3 * seq.indexOf(h) : 1) })));
+    if (game.combat?.id !== c.id) { await run.keeper.allow(() => c.activate()); await until(() => game.combat?.id === c.id, { what: "the tests' combat as the one Foundry shows" }); }
+    ses.combat = c;
+    if (!begin) return c;
+    await squads(c.startCombat(), squad);
+    if (exact) { const C = await sys.load("combat"); await C.writePlaces(c, seq.map((h, i) => ({ _id: h.combatant.id, [`flags.${SYS}.place`]: 1000 - i, [`flags.${SYS}.fell`]: false }))); if (c.turn !== 0) await c.update({ turn: 0 }); }
+    await until(() => c.started && c.combatant, { what: "the fight begun" }); await sleep(500);
+    const names2 = c.turns.map(x => x.name); if (order && !same(names2, seq.map(h => h.name))) note(`the turns' order: ${names2.join(", ")}`);
+    return c;
+  }
+  /** The GM's question which Minion of a squad goes now (combat.mjs _squadPick) holds the turn: the first one is chosen, unless the recipe answers it itself. */
+  async function squads(p, on) { let done = false; p.then(() => { done = true; }, () => { done = true; }); while (!done && on) { const b = $(".squadpick button[data-id]:not([data-id=__cancel]), .squadpick [data-id][role=button]"); if (b) await click(b); await sleep(60); } return leash.race(p); }
+  const fight = () => need(ses.combat && list(game.combats).includes(ses.combat) ? ses.combat : null, "a fight (t.combat first)");
+  /** Ends the turn as the End Turn button does (combat.mjs endTurnFor) and waits for what the turn's end and the next one's start write. */
+  async function endTurn({ wait = 6000, squad = true } = {}) {
+    const c = fight(), C = await sys.load("combat"), was = `${c.round}:${c.combatant?.id}`, p = Promise.resolve(C.endTurnFor(c)); p.catch(() => {}); if (squad) await squads(p, true);
+    await until(() => `${c.round}:${c.combatant?.id}` !== was, { what: "the next turn", timeout: wait });
+    await leash.race(Promise.race([Promise.resolve(C.turnEndSettled?.(c)), rest(3000)])); await sleep(250); return c.combatant;
+  }
+  async function turnOf(x) { const h = who(x), c = fight(); for (let i = 0; i <= c.turns.length * 2; i++) { if (c.combatant?.tokenId === h.id) return c.combatant; await endTurn(); } throw new Broke(`the turn never came to ${h.name}`); }
+  const ap = x => Number(who(x).combatant?.getFlag(SYS, "ap")) || 0;
+  async function setAP(x, n) { const C = await sys.load("combat"); await C.setAP(need(who(x).combatant, `${show(x)} in the fight`), n, "edited", { quiet: true }); return n; }
+
+  /* ---------------- selecting, using */
+  const onMap = x => need(who(x).token, `the token of ${who(x).name} on the map`);
+  async function select(...xs) { canvas.tokens.releaseAll(); for (const x of xs.flat()) onMap(x).control({ releaseOthers: false }); await sleep(350); return xs.length ? onMap(xs.flat()[0]) : null; }
+  const release = async () => { canvas.tokens.releaseAll(); await sleep(350); };
+  const untarget = async () => { for (const k of [...(game.user.targets ?? [])]) k.setTarget(false, { releaseOthers: false }); await sleep(100); };
+  async function target(...xs) { await untarget(); for (const x of xs.flat()) onMap(x).setTarget(true, { releaseOthers: false }); await sleep(300); return [...game.user.targets]; }
+  const hudEl = () => { const h = document.getElementById("twod12-hud"); return h && !h.hidden ? h : null; };
+  /** The HUD's row of this Action: on the tab shown, else on the first tab that has it (its tab is opened). */
+  async function hudRow(x, name, { soft = false } = {}) {
+    const h = who(x), item = need(itemOf(h.actor, name, "action") ?? itemOf(h.actor, name), `${h.name}'s ${name}`), q = `[data-item-id="${item.id}"]`;
+    if (!h.token?.controlled || canvas.tokens.controlled.length !== 1) await select(h);
+    const hud = need(await until(hudEl, { what: "the HUD", soft: true }), "the HUD (its setting hudShow is off?)"), row = () => $$(q, hudEl() ?? hud).find(e => e.querySelector("[data-hud=use]") || e.dataset.hud === "line");
+    let r = await until(row, { timeout: 900, soft: true });
+    for (const k of r ? [] : $$('[data-hud="tab"][data-tab]', hud).map(b => b.dataset.tab)) { const b = $(`[data-hud="tab"][data-tab="${k}"]`, hudEl() ?? hud); if (!b) continue; await click(b); r = await until(row, { timeout: 700, soft: true }); if (r) break; }
+    if (!r && soft) return null;
+    return need(r, `the HUD's row of ${item.name} (use via: "sheet" or "code" when the HUD doesn't list it)`);
+  }
+  /**
+   * Uses an Action. via "hud" (its row's button), "sheet" (its row on the open sheet) or "code" (actions.mjs useAction). ap: the Version's button.
+   * roll, or tier (1, 2, 3; 4 a Critical): the roll window that comes is answered (roll() below). Answers { item, window, msg }.
+   */
+  async function use(x, name, o = {}) {
+    const h = who(x), item = need(itemOf(h.actor, name, "action") ?? itemOf(h.actor, name), `${h.name}'s ${name}`), via = o.via ?? "hud", old = new Set(wins().map(w => w)), mods = { shift: !!o.shift };
+    if (via === "code") { const A = await sys.load("actions"); const p = A.useAction(h.actor, item, { ...(o.ap !== undefined ? { rdState: { ap: o.ap } } : {}), ...(o.opts ?? {}) }); p?.catch?.(e => note(`useAction threw: ${e.message}`)); }
+    else {
+      const root = via === "sheet" ? await sheet(h, { tab: "actions" }) : null, row = root ? need($$(`[data-item-id="${item.id}"]`, root).find(e => e.querySelector("[data-action=useStamp], [data-action=useAction], [data-action=useWith]")), `the sheet's row of ${item.name}`) : await hudRow(h, name);
+      const all = root ? $$("[data-action=useStamp], [data-action=useAction], [data-action=useWith]", row) : $$("[data-hud=use]", row), b = o.ap === undefined ? all[0] ?? row : need(all.find(e => Number(e.dataset.ap) === Number(o.ap)) ?? (all.length === 1 && all[0].dataset.ap === undefined ? all[0] : null), `${item.name}'s ${o.ap} AP button`);
+      await click(b, mods);
+    }
+    const isNew = () => wins().find(w => !old.has(w) && w.element?.classList?.contains("rolldlg"));
+    if (o.roll || o.tier) { await until(isNew, { what: `the roll window of ${item.name}`, timeout: o.wait ?? 5000 }); return { item, window: null, msg: await roll(o) }; }
+    return { item, window: await until(isNew, { timeout: o.wait ?? 1200, soft: true }), msg: null };
+  }
+  /** Answers the roll window: ap (its Version), tier (the GM's own "force this Tier" in it), weapon or attr (which Roll button), then Roll. The message that comes, or null. */
+  async function roll({ tier = 0, ap: v, weapon: w, attr, press = true, wait = 6000 } = {}) {
+    const win = () => $(".application.rolldlg"), btn = q => $(q, win() ?? document);
+    await until(win, { what: "the roll window", timeout: 5000 });
+    if (v !== undefined && btn(`[data-act=ver][data-ap="${v}"]`)) await click(btn(`[data-act=ver][data-ap="${v}"]`));
+    if (tier) { await click(need(btn(`button[data-act=force][data-t="${tier}"]`), `the roll window's Tier ${tier}`)); await until(() => btn(`button[data-act=force][data-t="${tier}"][aria-pressed=true]`), { what: `Tier ${tier} forced` }); }
+    if (!press) return null;
+    const at = performance.now(), go = need(btn(w ? `[data-act=roll][data-weapon="${w}"]` : attr ? `[data-act=roll][data-attr="${attr}"]` : "[data-act=roll]"), "the window's Roll button");
+    await click(go);
+    return until(() => messages(at).find(m => !m.getFlag(SYS, "rx")), { timeout: wait, soft: true });
+  }
+  async function sheet(x, { tab = "" } = {}) {
+    const doc = x?.sheet && x.documentName !== "Token" && !x.isHandle ? x : actorOf(x), app = need(doc.sheet, `${doc.name}'s sheet`);
+    await leash.race(app.render({ force: true })); const el = await until(() => app.rendered && app.element, { what: `${doc.name}'s sheet` });
+    if (tab) { await click(need($(`[data-tab-target="${tab}"]`, el), `the sheet's tab ${tab}`)); await frames(2); }
+    return app.element ?? el;
+  }
+
+  /* ---------------- windows and the page */
+  const wins = () => [...(foundry.applications.instances?.values?.() ?? [])].filter(w => w.rendered !== false);
+  /** An open window (an ApplicationV2) by its id, its title (a RegExp), a class or a selector; the newest that fits. null when there is none. */
+  const windowOf = q => wins().reverse().find(w => { const el = w.element; if (!el) return false; if (q instanceof RegExp) return q.test(text($(".window-title", el)) || w.title || ""); if (w.id === q || el.id === q) return true; try { return /^[\w-]+$/.test(q) ? el.classList.contains(q) : el.matches(q) || !!el.querySelector(q); } catch (e) { return false; } }) ?? null;
+  const win = (q, o = {}) => until(() => windowOf(q), { what: `the window ${q}`, ...o });
+  const closeWindow = async q => { const w = typeof q === "string" || q instanceof RegExp ? windowOf(q) : q; if (w) await leash.race(w.close({ animate: false })); };
+  const box = x => { const el = need($(x), `the element ${x}`), r = el.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height, x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+  const css = (x, prop, pseudo = null) => { const cs = getComputedStyle(need($(x), `the element ${x}`), pseudo); return prop.startsWith("--") ? cs.getPropertyValue(prop).trim() : cs[prop] ?? cs.getPropertyValue(prop); };
+  const chain = el => { const l = []; for (let e = el; e?.nodeType === 1; e = e.parentElement) l.push(e); return l; };
+  const visible = x => { const el = $(x); if (!el?.isConnected) return false; const r = el.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) return false; return chain(el).every(e => { const c = getComputedStyle(e); return c.display !== "none" && !(parseFloat(c.opacity) === 0) && !e.hidden; }) && getComputedStyle(el).visibility !== "hidden"; };
+  /** What the mouse would find at this point of the screen: the runner's own panel is looked through. */
+  const at = (x, y) => run.panel.through(() => document.elementFromPoint(x, y));
+  /** null when a real mouse would reach the element (at its middle, or at the point given); else what covers it. */
+  const covered = (x, dx = 0.5, dy = 0.5) => { const el = need($(x), `the element ${x}`), r = el.getBoundingClientRect(), hitEl = at(r.left + r.width * dx, r.top + r.height * dy); return hitEl && (el === hitEl || el.contains(hitEl)) ? null : hitEl ?? "nothing: outside the screen"; };
+  const inView = (x, slack = 1) => { const r = box(x); return r.width > 0 && r.height > 0 && r.left >= -slack && r.top >= -slack && r.right <= innerWidth + slack && r.bottom <= innerHeight + slack; };
+  const inside = (x, y, slack = 1) => { const a = box(x), b = box(y); return a.left >= b.left - slack && a.top >= b.top - slack && a.right <= b.right + slack && a.bottom <= b.bottom + slack; };
+  /** The elements under this one whose own text is wider than their box. */
+  const cutText = x => [need($(x), `the element ${x}`), ...$$("*", $(x))].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data?.trim()) && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1).map(e => cut(text(e), 60));
+  /**
+   * The WCAG contrast of an element's text against what is behind it: each see-through background is laid over the next, down to the first solid one (`under`: the color
+   * taken as being behind them all, e.g. "#fff" for a bright map). picture: a background image lies in between, which a color can't tell.
+   */
+  function contrast(x, { under = null, pseudo = null, color = null } = {}) {
+    const el = need($(x), `the element ${x}`), layers = []; let solid = null, picture = false, alpha = 1;
+    for (const e of chain(el)) { const c = getComputedStyle(e), b = rgba(c.backgroundColor), op = c.opacity === "" ? 1 : parseFloat(c.opacity); if (c.backgroundImage && c.backgroundImage !== "none") picture = true; if (b[3] > 0) layers.push(b); if (Number.isFinite(op)) alpha *= op; if (b[3] >= 0.999) { solid = b; break; } }
+    let back = solid ? null : rgba(under ?? "#000"); for (const l of layers.reverse()) back = back ? over(l, back) : l;
+    const ink0 = rgba(color ?? getComputedStyle(el, pseudo).color), ink = over([ink0[0], ink0[1], ink0[2], ink0[3] * alpha], back);
+    return { ratio: Math.round(ratio(ink, back) * 100) / 100, color: hex(ink), background: hex(back), solid: !!solid || !!under, picture };
+  }
+  /** contrast() and its check: 4.5 to 1 or more by default. */
+  const readable = (label, x, min = 4.5, o = {}) => { const c = contrast(x, o); return check(`${label}: contrast ${min} or more`, c.ratio >= min, `${c.ratio} (${c.color} on ${c.background}${c.picture ? ", a picture behind" : ""}${c.solid ? "" : ", no solid background found"})`); };
+
+  /* ---------------- the mouse and the keyboard, as events */
+  const spot = (el, o = {}) => { const r = el.getBoundingClientRect?.() ?? { left: 0, top: 0, width: 0, height: 0 }; return { clientX: o.x ?? r.left + r.width / 2, clientY: o.y ?? r.top + r.height / 2 }; };
+  const init = (o = {}) => ({ bubbles: true, cancelable: true, composed: true, view: window, pointerId: 1, pointerType: "mouse", isPrimary: true, button: 0, buttons: 0, detail: 1, shiftKey: !!o.shift, ctrlKey: !!o.ctrl, altKey: !!o.alt, metaKey: !!o.meta });
+  const fire = (el, type, o) => el.dispatchEvent(new (/^pointer/.test(type) || type === "click" || type === "contextmenu" ? PointerEvent : MouseEvent)(type, o));
+  /** A click as the mouse makes it: pointerdown, mousedown, pointerup, mouseup, click. An element that is gone or off is BROKE (force: click anyway). */
+  async function click(x, o = {}) {
+    const el = need($(x), `the element ${typeof x === "string" ? x : "to click"}`), base = { ...init(o), ...spot(el, o) };
+    if (!o.force && !el.isConnected) throw new Broke("the element to click left the page");
+    if (!o.force && (el.disabled || el.closest?.("button")?.disabled)) throw new Broke(`the button "${cut(text(el) || el.getAttribute?.("aria-label"), 40)}" is off`);
+    for (const type of ["pointerdown", "mousedown"]) fire(el, type, { ...base, buttons: 1 });
+    try { el.focus?.({ preventScroll: true }); } catch (e) { /* not a control */ }
+    for (const type of ["pointerup", "mouseup"]) if (el.isConnected) fire(el, type, base);
+    if (el.isConnected || o.force) fire(el, "click", { ...base, detail: o.detail ?? 1 });
+    await frames(1); return el;
+  }
+  async function rightClick(x, o = {}) { const el = need($(x), "the element to right-click"), b = { ...init(o), ...spot(el, o), button: 2 }; for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup", "contextmenu"]) fire(el, type, { ...b, buttons: /down/.test(type) ? 2 : 0 }); await frames(1); return el; }
+  const hovered = new Map();
+  /** The mouse over an element: its listeners hear it. An event can't turn :hover on, so the page's own :hover rules are copied for it (css: false: not). */
+  async function hover(x, { css: paint = true } = {}) {
+    const el = need($(x), "the element to hover"), b = { ...init(), ...spot(el) };
+    for (const type of ["pointerover", "mouseover"]) fire(el, type, b); for (const type of ["pointerenter", "mouseenter"]) for (const e of chain(el).reverse()) fire(e, type, { ...b, bubbles: false }); for (const type of ["pointermove", "mousemove"]) fire(el, type, b);
+    if (paint) { const cls = "lt-hover", all = chain(el); for (const e of all) e.classList.add(cls); hovered.set(el, { all, cls }); hoverSheet(cls); }
+    undo.push(() => unhover(el)); await frames(2); return el;
+  }
+  function hoverSheet(cls) {
+    if (ses.hoverStyle?.isConnected) return;
+    const walk = r => { if (r.selectorText) return r.selectorText.includes(":hover") || (r.cssText.includes(":hover") && r.cssRules?.length) ? r.cssText.replaceAll(":hover", `.${cls}`) : ""; if (r.cssRules) { const inner = [...r.cssRules].map(walk).join("\n"), head = r.cssText.slice(0, r.cssText.indexOf("{")); return inner.trim() ? `${head}{${inner}}` : ""; } return ""; };
+    let out = ""; for (const s of [...(document.styleSheets ?? [])]) { try { out += [...s.cssRules].map(r => (r.styleSheet ? [...r.styleSheet.cssRules].map(walk).join("\n") : walk(r))).join("\n"); } catch (e) { /* another site's sheet */ } }
+    const st = document.createElement("style"); st.textContent = out; document.head.append(st); ses.hoverStyle = st;
+  }
+  async function unhover(x = null) { for (const [el, h] of [...hovered]) if (!x || $(x) === el) { hovered.delete(el); const b = { ...init(), ...spot(el) }; for (const type of ["pointerout", "mouseout"]) fire(el, type, b); for (const type of ["pointerleave", "mouseleave"]) for (const e of h.all) fire(e, type, { ...b, bubbles: false }); for (const e of h.all) if (![...hovered.values()].some(o => o.all.includes(e))) e.classList.remove(h.cls); } }
+  const codeOf = k => (/^[a-z]$/i.test(k) ? `Key${k.toUpperCase()}` : /^\d$/.test(k) ? `Digit${k}` : k === " " ? "Space" : k);
+  /** A key pressed and let go, where the focus is (el: there). mods: { shift, ctrl, alt }. */
+  async function key(k, mods = {}) { const el = $(mods.el) ?? document.activeElement ?? document.body, o = { key: k, code: mods.code ?? codeOf(k), bubbles: true, cancelable: true, composed: true, shiftKey: !!mods.shift, ctrlKey: !!mods.ctrl, altKey: !!mods.alt, metaKey: !!mods.meta }; const went = el.dispatchEvent(new KeyboardEvent("keydown", o)); el.dispatchEvent(new KeyboardEvent("keyup", o)); await frames(1); return went; }
+  async function type(x, words, { enter = false } = {}) { const el = need($(x), "the field to type in"); el.focus?.(); el.value = words; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); if (enter) await key("Enter", { el }); await frames(1); return el; }
+
+  /* ---------------- the map */
+  const view = () => need(canvas.app?.renderer?.events?.domElement ?? canvas.app?.view, "the map's canvas");   // where PIXI listens
+  const middle = (col, row) => ({ x: (col + 0.5) * GRID, y: (row + 0.5) * GRID });
+  const toScreen = p => canvas.clientCoordinatesFromCanvas(p);
+  const free = c => { const e = at(c.x, c.y); return !!e && (e === view() || e.id === "board"); };
+  /** Moves the map so that these points of it are on a free part of the screen (no window, no HUD over them). */
+  async function reveal(...pts) {
+    if (pts.every(p => free(toScreen(p)))) return;
+    const mid = { x: pts.reduce((a, p) => a + p.x, 0) / pts.length, y: pts.reduce((a, p) => a + p.y, 0) / pts.length };
+    for (const scale of [0.8, 0.5, 0.35]) for (const [fx, fy] of [[0.4, 0.4], [0.5, 0.3], [0.3, 0.5], [0.5, 0.5], [0.25, 0.3], [0.6, 0.5], [0.4, 0.6]]) { canvas.pan({ x: mid.x + ((0.5 - fx) * innerWidth) / scale, y: mid.y + ((0.5 - fy) * innerHeight) / scale, scale }); await frames(1); if (pts.every(p => free(toScreen(p)))) return; }
+    throw new Broke(`the map's point ${Math.round(mid.x)}, ${Math.round(mid.y)} is covered by a window or the HUD wherever the map is moved`);
+  }
+  const pt = (type, p, o = {}) => { const c = toScreen(p); return fire(view(), type, { ...init(o), clientX: c.x, clientY: c.y, screenX: c.x, screenY: c.y, button: type === "pointermove" ? -1 : o.button ?? 0, buttons: o.buttons ?? 0 }); };
+  const mapPoint = (a, b) => (typeof a === "number" ? middle(a, b) : a?.x !== undefined && !a.isHandle && a.col === undefined ? a : a?.col !== undefined && !a.isHandle ? middle(a.col, a.row) : who(a).center);
+  async function mapMove(a, b, o = {}) { const p = mapPoint(a, b); await reveal(p); pt("pointermove", { x: p.x - 3, y: p.y - 3 }, o); await frames(1); pt("pointermove", p, o); await frames(2); return p; }
+  /** A real click on the map (pointer events on its canvas) at a square's middle, a creature, or a point { x, y }. The map moves first when that place is covered. button: 2 the right one. */
+  async function mapClick(a, b, o = {}) {
+    if (typeof a !== "number") o = b ?? {};
+    const p = await mapMove(a, b, o), since = performance.now() - (ses.lastClick ?? -1e4); if (since < 320) await sleep(320 - since);   // two quick ones on a spot are a double click
+    for (let i = 0; i < (o.double ? 2 : 1); i++) { const btn = o.button ?? 0; pt("pointerdown", p, { ...o, button: btn, buttons: btn === 2 ? 2 : 1 }); await frames(1); pt("pointerup", p, { ...o, button: btn }); pt(btn === 2 ? "contextmenu" : "click", p, { ...o, button: btn }); }
+    ses.lastClick = performance.now(); await frames(2); await sleep(60); return p;
+  }
+  const dest = (h, to) => (Array.isArray(to) ? { col: h.col + to[0], row: h.row + to[1] } : to);
+  /**
+   * Drags a token with the mouse: [cols, rows] from where it stands, or { col, row }. The pointer goes down on it, moves in steps, and lets go. When Foundry
+   * doesn't take the events as a drag, it is moved by TokenDocument#move with the method "dragging", and the report says so. drop: false holds it over the
+   * place: the answer's labels(), drop() and cancel() go on from there. Answers { fallback, moved, col, row }.
+   */
+  async function drag(x, to, { drop = true, steps = 8, shift = false } = {}) {
+    const h = who(x), goal = dest(h, to), from = h.center, end = { x: from.x + (goal.col - h.col) * GRID, y: from.y + (goal.row - h.row) * GRID }, was = { x: h.doc.x, y: h.doc.y };
+    canvas.tokens.activate?.(); if (!h.token.controlled) await select(h);
+    await mapMove(from); await reveal(from, end); pt("pointermove", from); await frames(1);
+    pt("pointerdown", from, { button: 0, buttons: 1, shift }); await frames(2);
+    const mgr = () => h.token?.mouseInteractionManager, live = () => !!mgr()?.isDragging || canvas.tokens._draggedToken === h.token;
+    for (let i = 1; i <= steps; i++) { pt("pointermove", { x: from.x + ((end.x - from.x) * i) / steps, y: from.y + ((end.y - from.y) * i) / steps }, { buttons: 1, shift }); await frames(2); }
+    await sleep(250);   // V14 looks for the drag's path meanwhile
+    const real = live(), r = { fallback: !real, moved: false, labels: () => rulerLabels(), get col() { return h.col; }, get row() { return h.row; } };
+    const settle = async () => { await until(() => h.doc.x !== was.x || h.doc.y !== was.y, { timeout: 1500, soft: true }); await settleMove(h); await sleep(250); r.moved = h.doc.x !== was.x || h.doc.y !== was.y; return r; };
+    r.cancel = async () => { if (real) mgr()?.cancel(); else pt("pointerup", end); undo.splice(undo.indexOf(r.cancel) >>> 0, 1); await frames(2); };
+    r.drop = async () => { undo.splice(undo.indexOf(r.cancel) >>> 0, 1); pt("pointerup", end, { shift }); await frames(1); if (!real) { note(`${h.name}: Foundry took no drag from the pointer events, moved by TokenDocument#move (method "dragging")`); await leash.race(Promise.resolve(h.doc.move([{ x: goal.col * GRID, y: goal.row * GRID }], { method: "dragging" }))); } return settle(); };
+    undo.push(r.cancel); return drop ? r.drop() : r;
+  }
+  /** Moves a token by TokenDocument#move: one place or a path of places. method "dragging" by default, as the claims about a drag ask. Answers what move() answered. */
+  async function move(x, to, { method = "dragging", wait = true, ...o } = {}) {
+    const h = who(x), path = (Array.isArray(to) && typeof to[0] !== "number" ? to : [to]).map(p => dest(h, p));
+    const p = Promise.resolve(h.doc.move(path.map((s, i) => ({ x: s.col * GRID, y: s.row * GRID, ...(s.elevation === undefined ? {} : { elevation: s.elevation }), ...(i < path.length - 1 ? { checkpoint: true } : {}) })), { method, ...o }));
+    if (!wait) return p; const ok = await leash.race(p); await settleMove(h); await sleep(200); return ok;
+  }
+  /** The words on the token rulers' labels now (Foundry's templates/hud/waypoint-label.hbs). */
+  const rulerLabels = () => $$(".waypoint-label").filter(e => e.getBoundingClientRect().width > 0).map(text);
+  /** What Foundry's ruler counts for a walk along these places: { distance, cost, spaces }, by the token's own rules (TokenDocument#measureMovementPath). */
+  const measure = (x, to) => { const h = who(x), path = (Array.isArray(to) && typeof to[0] !== "number" ? to : [to]).map(p => dest(h, p)), s = h.doc; return s.measureMovementPath([{ col: h.col, row: h.row }, ...path].map(p => ({ x: p.col * GRID, y: p.row * GRID, elevation: p.elevation ?? s.elevation, width: s.width, height: s.height, shape: s.shape, action: s.movementAction }))); };
+
+  const isa = (o, n) => { const C = globalThis.PIXI?.[n]; try { return !!C && o instanceof C; } catch (e) { return false; } };
+  /** What is drawn under an object of the map (a token, canvas.interface): one line each { obj, kind, name, visible, alpha, box (on the screen), text, src, loaded, tint, z, depth }. */
+  function drawn(root, { deep = 4 } = {}) {
+    const out = [], kind = o => ["Text", "BitmapText", "Graphics", "Sprite"].find(k => isa(o, k)) ?? "Container";
+    const walk = (o, d) => { for (const c of o?.children ?? []) { const k = kind(c), tx = c.texture, src = tx?.baseTexture?.resource?.src ?? tx?.baseTexture?.resource?.url ?? c.src ?? ""; let b = null; try { const r = c.getBounds(); b = { left: r.x, top: r.y, width: r.width, height: r.height, right: r.x + r.width, bottom: r.y + r.height, x: r.x + r.width / 2, y: r.y + r.height / 2 }; } catch (e) { /* no bounds */ } out.push({ obj: c, kind: k, name: c.name ?? c.label ?? "", visible: c.visible !== false && c.worldVisible !== false && c.renderable !== false, alpha: c.worldAlpha ?? c.alpha ?? 1, box: b, text: k === "Text" || k === "BitmapText" ? String(c.text) : "", src: String(src), loaded: tx ? tx.valid !== false && (tx.width ?? 0) > 1 : null, tint: c.tint ?? null, z: c.zIndex ?? 0, depth: d }); if (d < deep) walk(c, d + 1); } };
+    walk(root, 1); return out;
+  }
+  const tokenDraw = (x, o) => drawn(onMap(x), o);
+  /** A map object's place on the screen, from its square: to compare with drawn()'s boxes. */
+  const tokenBox = x => { const h = who(x), a = toScreen({ x: h.doc.x, y: h.doc.y }), b = toScreen({ x: h.doc.x + h.doc.width * GRID, y: h.doc.y + h.doc.height * GRID }); return { left: a.x, top: a.y, right: b.x, bottom: b.y, width: b.x - a.x, height: b.y - a.y, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+  /** The pixels of a map object: { width, height, painted (how many aren't see-through), at(x, y) -> [r, g, b, a] }. PIXI's own extract. */
+  function pixels(obj) { const e = need(canvas.app?.renderer?.extract, "PIXI's extract"), c = e.canvas(obj), g = c.getContext("2d", { willReadFrequently: true }), d = g.getImageData(0, 0, c.width, c.height).data; let painted = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) painted++; return { width: c.width, height: c.height, painted, at: (px, py) => [...d.slice((py * c.width + px) * 4, (py * c.width + px) * 4 + 4)] }; }
+
+  /** A wall between two corners of squares: [col, row, col, row]. */
+  async function wall(c, o = {}) { const [w] = await scene().createEmbeddedDocuments("Wall", [{ c: c.map(n => n * GRID), ...o }]); await sleep(150); return w; }
+  async function light(col, row, { bright = 2, dim = 4, ...o } = {}) { const p = middle(col, row), [l] = await scene().createEmbeddedDocuments("AmbientLight", [{ ...p, config: { bright, dim }, ...o }]); await sleep(200); return l; }
+  const darkness = async (level, { global: g = level < 0.6 } = {}) => { ses.dark = true; await scene().update({ "environment.darknessLevel": level, "environment.globalLight.enabled": g }); await sleep(500); };
+  /** A Region over squares: [[col, row], ...] or { col, row, w, h }. difficult: Foundry's movement cost 2 for each way to move. */
+  async function region(cells, { name = "Region (test)", difficult = false, color = "#8a6d3b", behaviors = [], flags = {}, options = {}, ...o } = {}) {
+    const boxes = Array.isArray(cells) ? cells.map(([c, r]) => ({ col: c, row: r, w: 1, h: 1 })) : [{ w: 1, h: 1, ...cells }];
+    const ways = Object.keys((await sys.load("config")).TWOD12.movementActions ?? { walk: 1 });
+    const [r] = await scene().createEmbeddedDocuments("Region", [{ name, color, visibility: CONST.REGION_VISIBILITY?.ALWAYS ?? 2, shapes: boxes.map(b => ({ type: "rectangle", x: b.col * GRID, y: b.row * GRID, width: b.w * GRID, height: b.h * GRID, rotation: 0, hole: false })), behaviors: [...(difficult ? [{ type: "modifyMovementCost", name: "Difficult Terrain", system: { difficulties: Object.fromEntries(ways.map(k => [k, difficult === true ? 2 : difficult])) } }] : []), ...behaviors], flags, ...o }], { twod12Area: true, ...options });
+    await sleep(200); return r;
+  }
+  /** The world's clock, forward (seconds). Nothing of his is changed by it: writes to his creatures are held back while a test runs. */
+  const clock = async s => { await game.time.advance(s); await sleep(250); return game.time.worldTime; };
+
+  /* ---------------- settings, looks, dice */
+  async function setting(id, value) {
+    const [ns, k] = splitKey(id), full = `${ns}.${k}`;
+    if (HANDS_OFF.has(k) && ns === SYS) throw new Broke("the Test checklist's answers are never written");
+    const r = need(regs().get(full), `the setting ${full}`);
+    if (value === undefined) return game.settings.get(ns, k);
+    if (r.requiresReload) throw new Broke(`${full} needs a reload: ask Lucas in a look`);
+    run.remember(full); if (!same(readSetting(full), plain(value))) { await game.settings.set(ns, k, value); await sleep(150); } return value;
+  }
+  async function theme(name) { const c = readSetting("core.uiConfig") ?? {}; await setting("core.uiConfig", { ...c, colorScheme: { ...(c.colorScheme ?? {}), interface: name, applications: name } }); const T = await sys.load("theme"); await until(() => T.interfaceTheme() === name, { what: `the ${name} scheme` }); if (!(await until(() => [document.body, document.documentElement].some(e => e.classList.contains(`theme-${name}`)), { timeout: 800, soft: true }))) note(`Foundry put no class theme-${name} on the page`); await sleep(250); }
+  async function look(name) { await setting("look", name); await until(() => document.documentElement.classList.contains("look-classic") === (name === "classic"), { what: `the ${name} look` }); await sleep(250); }
+  /**
+   * What the next dice show. [7, 6]: the next two d12, then luck again. 4: every die shows 4 (or its highest). { d12: [...], d6: [...], each: n }: by die.
+   * { tier: 1 | 2 | 3 | 4, need }: the d12 that give that Tier (4 a Critical) when the roll's DC less everything added to it is `need`. null: luck again.
+   * Off again at the part's end. For a roll with the roll window, roll({ tier }) is simpler: the window's own "force" does it.
+   */
+  async function dice(w) {
+    if (w === null || w === undefined) return run.dice.set(null);
+    if (typeof w === "number") run.dice.set({ each: w }); else if (Array.isArray(w)) run.dice.set({ d12: [...w] });
+    else if (w.tier) run.dice.set({ d12: [...need(facesFor((await sys.load("calc")).tierOf, w.tier, w.need ?? 6), `two d12 for Tier ${w.tier} when ${w.need} is needed`)] });
+    else run.dice.set({ ...w, ...Object.fromEntries(Object.entries(w).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, [...v]])) });
+    run.dice.log = []; return run.dice.log;
+  }
+
+  /* ---------------- the chat, what happened */
+  const messages = (from = began) => { const ids = new Set(run.keeper.made.filter(m => m.type === "ChatMessage" && m.at >= from).map(m => m.id)); return list(game.messages).filter(m => ids.has(m.id)); };
+  const cardEl = m => (m ? $$(`[data-message-id="${m.id}"]`).find(e => !e.closest?.("#chat-notifications")) ?? $(`[data-message-id="${m.id}"]`) : null);
+  const lastCard = (from = began) => { const m = messages(from).at(-1); return m ? { msg: m, get el() { return cardEl(m); }, get text() { return text(cardEl(m)) || cut(String(m.content).replace(/<[^>]+>/g, " "), 2000); } } : null; };
+  /** The sidebar open on the chat, so that its cards have a size. */
+  async function openChat() { ui.sidebar.changeTab("chat", "primary"); ui.sidebar.toggleExpanded(true); await sleep(400); }
+  const errors = () => run.ear.since(ses.mark).filter(e => e.from !== "foundry" && !out.allowed.some(r => r.test(e.text)));
+  /** Watches a method: { calls: [{ at, args, value }], stop() }. The method still does its work. */
+  function record(obj, name, { args: keep = a => a } = {}) { const real = need(obj?.[name], `the function ${name}`), log = { calls: [], stop() { if (obj[name] === mine) obj[name] = real; } }, mine = function (...a) { const e = { at: performance.now(), args: keep(a) }; log.calls.push(e); return (e.value = real.apply(this, a)); }; try { obj[name] = mine; } catch (e) { /* read-only */ } if (obj[name] !== mine) throw new Broke(`${name} can't be watched (a module's own export is read-only)`); undo.push(log.stop); return log; }
+  /** Writes down each of these hooks as it comes: [{ hook, at, args }]. */
+  function hooks(names, keep = a => a) { const log = []; for (const n of [names].flat()) { const id = Hooks.on(n, (...a) => { log.push({ hook: n, at: performance.now(), args: keep(a) }); }); undo.push(() => Hooks.off(n, id)); } return log; }
+  /** What fn answers at each frame drawn, for ms: [{ at, value }]. */
+  async function sample(fn, ms = 1000) { const log = [], t0 = performance.now(); do { const n = performance.now(); let v; try { v = fn(); } catch (e) { v = undefined; } log.push({ at: n, value: v }); await leash.race(frame()); } while (performance.now() - t0 < ms); return log; }
+  /** When (performance.now()) this selector first matches something on the page, from now on. */
+  function appears(sel) { const r = { at: null, el: null }, look1 = () => { if (r.at !== null) return; const e = $(sel); if (e) { r.at = performance.now(); r.el = e; ob.disconnect(); } }, ob = new MutationObserver(look1); ob.observe(document.body, { childList: true, subtree: true, attributes: true }); look1(); undo.push(() => ob.disconnect()); return r; }
+
+  /* ---------------- Lucas */
+  /** Asks Lucas (in Portuguese, one short question): OK passes, "Não OK" fails with his words, Pular skips. prepare: what puts the thing before his eyes. */
+  async function ask(question, { prepare = null } = {}) {
+    if (prepare) await leash.race(Promise.resolve(prepare(t)));
+    leash.held++; run.keeper.asking = true;
+    try { const a = await leash.race(run.panel.ask(question, { id: part.claim, text: part.text })); if (a.answer === "stop") throw new Halt("stopped"); if (a.words) out.words.push(a.words); if (a.answer === "skip") throw new Skip("Lucas skipped it"); return check(question, a.answer === "ok", a.words || "not OK"); }
+    finally { leash.held--; run.keeper.asking = false; run.panel.quiet(); }
+  }
+  /** "Com jogador": the player who is connected; own() gives that player a creature of the test. */
+  const player = () => need(list(game.users).find(u => u.active && !u.isGM && u.id !== game.user.id), "a connected player");
+  const own = async (x, u = player()) => { const h = who(x), o = { [u.id]: CONST.DOCUMENT_OWNERSHIP_LEVELS?.OWNER ?? 3 }; await h.world.update({ ownership: { ...plain(h.world.ownership), ...o } }); return h; };
+
+  const api = {
+    check, equal, near, need, until, sleep, frames, note, skip: why => { throw new Skip(why); }, now: () => performance.now(), allowErrors: r => { out.allowed.push(r); }, onCleanup: f => { undo.push(f); },
+    who, spawn, give, put, weapon, armor, health, damage, hit, itemOf: (x, name, kind) => itemOf(actorOf(x), name, kind),
+    combat, turnOf, endTurn, ap, setAP, select, release, target, untarget, hudEl, hudRow, use, roll, sheet,
+    windowOf, window: win, closeWindow, $, $$, text: x => text($(x)), box, css, visible, at, covered, inView, inside, cutText, contrast, readable, rgba, luminance,
+    click, rightClick, hover, unhover, key, type, mapClick, mapMove, reveal, toScreen, middle, drag, move, measure, rulerLabels, tokenDraw, tokenBox, drawn, pixels,
+    wall, light, darkness, region, clock, setting, theme, look, dice,
+    messages, lastCard, cardEl, openChat, errors, warnings: () => run.ear.since(ses.mark, "warn"), notices: () => run.ear.since(ses.mark, "notice").map(e => e.text), record, hooks, sample, appears, ask, player, own, system: name => sys.load(name)
+  };
+  for (const [k, f] of Object.entries(api)) t[k] = (...a) => { leash.check(); return f(...a); };
+  Object.defineProperties(t, { scene: { get: scene }, fight: { get: fight }, shared: { get: () => ses.shared }, creatures: { get: () => [...ses.creatures.values()] }, claim: { value: part.claim } });
+  return { t, undo };
+}
+
+/* ================================================================ the recipes, read once */
+/** Every part with a key of its own (a claim may have several: "id#1", "id#1 look", "id#1.2"), and what is wrong with the recipes. */
+export function readRecipes(recipes) {
+  const tests = [], byKey = new Map(), wrong = [];
+  for (const [id, r] of Object.entries(recipes ?? {})) {
+    const T = { id, setup: r.setup ?? null, parts: [] }; tests.push(T);
+    if (!Array.isArray(r.parts) || !r.parts.length) { wrong.push(`${id}: no parts`); continue; }
+    for (const p of r.parts) {
+      const kind = p.kind ?? "auto", claim = String(p.claim ?? "");
+      if (!claim.startsWith(`${id}#`)) wrong.push(`${id}: the claim "${claim}" doesn't begin with "${id}#"`);
+      if (!["auto", "look", "player"].includes(kind)) wrong.push(`${claim}: kind "${kind}"`);
+      if (!p.text) wrong.push(`${claim}: no text`);
+      if (typeof p.run !== "function" && !p.skip && !p.question) wrong.push(`${claim}: no run`);
+      let key = kind === "auto" ? claim : `${claim} ${kind}`; for (let n = 2; byKey.has(key); n++) key = `${kind === "auto" ? claim : `${claim} ${kind}`}.${n}`;
+      const P = { ...p, kind, claim, key, test: T }; T.parts.push(P); byKey.set(key, P);
+    }
+    for (const p of T.parts) if (p.needs && !T.parts.some(q => q !== p && (q.key === p.needs || q.claim === p.needs))) wrong.push(`${p.key}: needs "${p.needs}", which this test doesn't have`);
+  }
+  return { tests, byKey, wrong };
+}
+const PHASES = ["auto", "look", "player"];
+/** The parts to run, in order: [{ phase, keys }]: every auto part first, unattended, then the looks; "player" only in its own mode. */
+export function plan(book, mode, { test = null, results = {} } = {}) {
+  const bad = k => ["FAIL", "BROKE"].includes(results[k]?.status);
+  const want = p => (mode === "looks" ? p.kind === "look" : mode === "player" ? p.kind === "player" : mode === "failed" ? bad(p.key) : mode === "one" ? p.test.id === test && p.kind !== "player" : p.kind !== "player");
+  return PHASES.flatMap(phase => book.tests.map(T => ({ phase, test: T.id, keys: T.parts.filter(p => p.kind === phase && want(p)).map(p => p.key) })).filter(j => j.keys.length));
+}
+
+/* ================================================================ may it start */
+/** { refuse, warn }: what keeps it from starting, and what he should know. In Portuguese: the panel shows it. */
+export function mayStart(mode, keeper = null) {
+  const refuse = [], warn = [], his = c => !keeper?.ours(c);
+  if (game.system?.id !== SYS) refuse.push("Este mundo não é do sistema 2d12.");
+  if (!game.user?.isGM) refuse.push("Entre como GM para rodar os testes.");
+  const others = list(game.users).filter(u => u.active && u.id !== game.user?.id);
+  if (mode === "player" ? !others.some(u => !u.isGM) : others.length) refuse.push(mode === "player" ? "Conecte um jogador antes (outra janela, com um usuário de jogador)." : `Há mais alguém conectado (${others.map(u => u.name).join(", ")}). Só o modo "Com jogador" roda assim.`);
+  if (list(game.combats).some(c => c.started && his(c))) refuse.push("Há um combate em andamento neste mundo. Encerre-o antes.");
+  if (!globalThis.canvas?.app?.view || (regs().has("core.noCanvas") && game.settings.get("core", "noCanvas"))) refuse.push("O mapa está desligado neste navegador (No Canvas).");
+  if (Number(game.release?.generation) !== 14) warn.push(`Os testes foram escritos para o Foundry 14 (aqui: ${game.release?.generation ?? game.version ?? "?"}).`);
+  if (game.system?.id === SYS && game.system.version !== TESTED) warn.push(`Os testes foram escritos para a versão ${TESTED} do sistema (aqui: ${game.system.version}).`);
+  const full = list(game.actors).filter(his).length, places = list(game.scenes).filter(s => his(s)).length;
+  if (full || places > 1 || list(game.combats).some(his)) warn.push("Melhor rodar em um mundo novo e vazio. Nada do que é seu será mudado ou apagado.");
+  if (game.paused) warn.push("O jogo está pausado; não atrapalha.");
+  try { if (Object.values(readSetting("core.diceConfiguration") ?? {}).some(v => v && v !== "mersenne")) warn.push("Os dados estão configurados para rolagem manual: os testes de dados vão parar esperando."); } catch (e) { /* no such setting */ }
+  return { refuse, warn };
+}
+
+/* ================================================================ the runner */
+export class Runner {
+  constructor({ recipes, panel = null, built = "" }) {
+    this.book = readRecipes(recipes); this.built = built; this.store = store(); this.keeper = new Keeper(); this.dice = new Dice(); this.importer = null; this.ear = null;
+    this.panel = panel ?? new Panel(this); this.running = false; this.halt = ""; this.snapshot = null; this.scene = null; this.leftBehind = [];
+    this.results = this.store.read().results ?? {};
+  }
+
+  /* ---------------- before and after a run */
+  /** A run that ended by a crash or F5 left its marks: its documents go, his settings, clock and flags come back. True when there was one. */
+  async recover() {
+    const s = this.store.read(); if (!s.dirty) return false;
+    if (s.running && !this.results[s.running]) this.results[s.running] = { status: "BROKE", detail: "the page was reloaded, or stopped answering, while this part ran", ms: 0, checks: 0 };
+    for (const u of s.unmarked ?? []) this.keeper.mine.add(u);
+    this.snapshot = s.snapshot; this.opened = new Set(foundry.applications.instances?.keys?.() ?? []); this.keeper.start(); try { await this.tidyWorld(s.was); } finally { this.keeper.stop(); }
+    this.store.patch({ dirty: false, running: null, results: this.results }); return true;
+  }
+  /** Every document of the runner's gone, the scene he was on back, his settings back. */
+  async tidyWorld(was) {
+    const K = this.keeper, bad = [];
+    {
+      bad.push(...await K.sweep());
+      const old = was?.sceneId ? game.scenes.get(was.sceneId) : null, mine = list(game.scenes).filter(s => s.flags?.[SYS]?.[FLAG]);
+      if (mine.length || (old && canvas.scene?.id !== old.id)) {
+        if (was?.activeId && !game.scenes.get(was.activeId)?.active) try { await K.allow(() => game.scenes.get(was.activeId)?.activate()); } catch (e) { bad.push(`his active scene: ${e.message}`); }
+        if (old && canvas.scene?.id !== old.id) { try { await old.view(); await this.onCanvas(old); } catch (e) { bad.push(`his scene: ${e.message}`); } }
+        for (const s of mine) { K.scene = s; try { await s.delete(); } catch (e) { if (game.scenes.get(s.id)) bad.push(`Scene ${s.name}: ${e.message}`); } }
+        if (old && was.pan) try { canvas.pan(was.pan); } catch (e) { /* no canvas */ }
+      }
+    }
+    K.scene = null; this.scene = null;
+    bad.push(...await putBack(this.snapshot));
+    // what a late timer of the system still wrote
+    await rest(600); await this.closeAll(); if (K.left(null).length) bad.push(...await K.sweep({ settle: 100 }));
+    bad.push(...K.left(null).map(d => `${d.documentName} ${d.name ?? d.id}`));
+    try { if (was?.layer) canvas[was.layer]?.activate?.(); } catch (e) { /* no such layer */ }
+    this.leftBehind.push(...bad.filter(x => !this.leftBehind.includes(x))); return bad;
+  }
+  async onCanvas(scene) { for (let i = 0; i < 400; i++) { if (canvas.ready && !canvas.loading && canvas.scene?.id === scene.id) return true; await rest(50); } throw new Error(`the scene ${scene.name} was not drawn in 20 s`); }
+  async openScene(activate) {
+    const s = await Scene.create({ name: "2d12 live tests (temporary)", navigation: false, active: false, width: COLS * GRID, height: ROWS * GRID, padding: 0, grid: { type: 1, size: GRID, distance: 1, units: "sq" }, tokenVision: true, environment: { darknessLevel: 0, globalLight: { enabled: true } }, flags: { [SYS]: { [FLAG]: true } } });
+    if (!s) throw new Error("the tests' scene could not be made");
+    this.scene = this.keeper.scene = s;
+    if (activate) await this.keeper.allow(() => s.activate()); else await s.view();
+    await this.onCanvas(s); return s;
+  }
+  remember(id) { if (!(id in this.snapshot.settings)) { this.snapshot.settings[id] = readSetting(id); this.store.patch({ snapshot: this.snapshot }); } if (!(id in this.base)) this.base[id] = readSetting(id); }
+
+  /** Runs a mode: "all", "looks", "player", "failed", "one" (test). resume: go on with the run that F5 cut. Answers the report. */
+  async run(mode = "all", { test = null, resume = false } = {}) {
+    if (this.running) return null;
+    const K = this.keeper; let saved = this.store.read();
+    if (saved.dirty) { this.panel.busy("Arrumando o que a última rodada deixou\u2026"); await this.recover(); saved = this.store.read(); }
+    if (resume && saved.jobs) { mode = saved.mode; }
+    const may = mayStart(mode, K); if (may.refuse.length) { this.panel.refused(may.refuse); return null; }
+    if (this.book.wrong.length) console.warn("live tests | recipes:", this.book.wrong);
+    let jobs = resume && saved.jobs ? saved.jobs : plan(this.book, mode, { test, results: this.results });
+    jobs = jobs.map(j => ({ ...j, keys: j.keys.filter(k => this.book.byKey.has(k) && !(resume && this.results[k])) })).filter(j => j.keys.length);
+    if (!jobs.length) { this.panel.refused([mode === "failed" ? "Nenhum teste falhou na última rodada." : "Não há nada para rodar neste modo."]); return null; }
+    if (!resume) { if (mode === "all") this.results = {}; else for (const j of jobs) for (const k of j.keys) delete this.results[k]; }
+    this.running = true; this.halt = ""; this.last = null; this.leftBehind = []; K.blocked = []; K.made = []; this.mode = mode; this.jobs = jobs;
+    this.at = resume ? saved.jobs.flatMap(j => j.keys).filter(k => this.results[k]).length : 0; this.total = this.at + jobs.reduce((n, j) => n + j.keys.length, 0); this.started = resume ? saved.started ?? Date.now() : Date.now();
+    const where = game.scenes.viewed ?? canvas.scene ?? null, was = { sceneId: where?.id ?? null, activeId: mode === "player" ? list(game.scenes).find(s => s.active)?.id ?? null : null, pan: canvas.ready && canvas.stage?.pivot ? { x: canvas.stage.pivot.x, y: canvas.stage.pivot.y, scale: canvas.stage.scale?.x ?? 1 } : null, layer: canvas.activeLayer?.options?.name ?? null };
+    try {
+      this.panel.busy("Preparando\u2026");
+      this.importer ??= importer(); const twin = await this.importer.check();
+      if (twin) { this.panel.refused([`O script leria outra cópia do sistema, e os testes não valeriam nada (${twin}).`]); return null; }
+      this.snapshot = takeSnapshot(); const UI = await this.importer.load("settingsui"); this.base = baseSettings((UI.SETTINGS_GROUPS ?? []).flatMap(g => g.keys ?? []).filter(k => UI.RELOAD_STATUS?.[k] !== "reload"));
+      try { this.store.write({ v: 1, dirty: true, snapshot: this.snapshot, was, mode, jobs: resume ? saved.jobs : jobs, started: this.started, results: this.results, running: null }); }
+      catch (e) { this.store.clear(); this.panel.refused(["O navegador não deixou guardar as suas configurações (armazenamento cheio). Sem essa cópia os testes não começam."]); return null; }
+      this.ear = new Ear(this.importer.base); this.ear.start(); K.start(); this.opened = new Set(foundry.applications.instances?.keys?.() ?? []);
+      await this.openScene(mode === "player");
+      for (const j of jobs) { if (this.halt) break; const now = mayStart(mode, K).refuse; if (now.length) { this.stop(`stopped by itself: ${now.join(" ")}`); break; } await this.job(j); }
+    } catch (e) { this.halt ||= `the runner stopped: ${e.message}`; console.error("live tests |", e); }
+    finally {
+      if (this.store.read().dirty) {
+        this.panel.busy("Deixando tudo como estava\u2026");
+        let clean = true;
+        try { this.dice.set(null); await this.closeAll(); } catch (e) { this.leftBehind.push(`closing the windows: ${e.message}`); }
+        try { await this.tidyWorld(was); } catch (e) { clean = false; this.leftBehind.push(`the end: ${e.message} (the next start tries again)`); }
+        K.stop(); this.ear?.stop(); this.last = this.report();
+        if (!this.store.patch({ dirty: !clean, running: null, results: this.results, last: this.last, ...(clean ? { snapshot: null } : {}), ...(this.halt ? {} : { jobs: null }) }) && clean) this.store.clear();   // no room left: better no memory than an old copy of his settings
+      }
+      this.running = false;
+    }
+    if (!this.last) { this.panel.refused([this.halt]); return null; }
+    this.panel.over(this.last, this.counts()); return this.last;
+  }
+  stop(why = "stopped by Lucas") { if (this.running && !this.halt) { this.halt = why; this.panel.answer?.({ answer: "stop" }); } }
+
+  /* ---------------- one test */
+  session(test, hold = null) { return { id: test.id, scene: this.scene, creatures: new Map(), combat: null, shared: hold ?? {}, mark: performance.now(), ran: new Map(), hoverStyle: null, dark: false }; }
+  async job({ test: id, keys, phase }) {
+    const T = this.book.tests.find(x => x.id === id); let ses = this.session(T), first = true;
+    // a part that needs another one outside this run has it staged first, its answer not counted
+    const need1 = p => (p.needs ? T.parts.find(q => q !== p && (q.key === p.needs || q.claim === p.needs)) : null), order = [], put1 = (p, staging) => { if (order.some(o => o.p === p)) return; const n = need1(p); if (n && !order.some(o => o.p === n)) put1(n, !keys.includes(n.key)); order.push({ p, staging }); };
+    for (const k of keys) put1(this.book.byKey.get(k), false);
+    const ready = async () => { await this.home(); if (T.setup) { const r = await this.part(ses, { claim: `${id}#setup`, key: `${id}#setup`, text: "the setup", kind: "auto", run: T.setup, timeout: LIMIT }, { setup: true }); if (r.status !== "PASS") return r; } return null; };
+    let bad = await ready();
+    for (const { p, staging } of order) {
+      if (this.halt) break;
+      if (!staging) { this.at++; this.panel.progress(this.at, this.total, p); }
+      if (p.fresh && !first) { await this.clear(); ses = this.session(T); bad = await ready(); }
+      first = false;
+      const n = need1(p), nr = n ? ses.ran.get(n.key) ?? (p.fresh ? this.results[n.key] : null) : null; let r;
+      if (p.skip) r = { status: "SKIP", detail: typeof p.skip === "string" ? p.skip : "skipped by its recipe", ms: 0, checks: 0 };
+      else if (bad) r = { ...bad, status: bad.status === "SKIP" ? "SKIP" : "BROKE", detail: `its setup: ${bad.detail}` };
+      else if (nr && ["BROKE", "SKIP"].includes(nr.status)) r = { status: "SKIP", detail: `needs ${n.key}, which ended ${nr.status}`, ms: 0, checks: 0 };
+      else { if (!staging) this.store.patch({ running: p.key }); r = await this.part(ses, p); }
+      ses.ran.set(p.key, r);
+      if (r.stopped) break;
+      if (!staging) { this.results[p.key] = r; this.store.patch({ results: this.results, running: null, unmarked: [...this.keeper.mine].slice(-200) }); }
+    }
+    await this.clear();
+  }
+  /** The place each test begins in: the base settings, the tests' scene on the canvas, the map at rest, nothing selected or open. */
+  async home() {
+    if (canvas.scene?.id !== this.scene.id) { await this.scene.view(); await this.onCanvas(this.scene); }
+    await putBack({ ...this.snapshot, settings: { ...this.snapshot.settings, ...this.base } }, { sidebar: false });
+    canvas.tokens?.activate?.(); canvas.pan({ x: (COLS * GRID) / 2, y: (ROWS * GRID) / 2, scale: 0.7 }); await rest(80);
+  }
+  async part(ses, p, { setup = false } = {}) {
+    const out = { checks: [], notes: [], words: [], allowed: [] }, leash = new Leash(p.timeout ?? LIMIT, () => this.halt), t0 = performance.now(), blocked = this.keeper.blocked.length;
+    const { t, undo } = helper(this, ses, p, leash, out); let status = "", detail = "", stopped = false;
+    try {
+      await leash.race(Promise.resolve().then(async () => { await p.run?.(t); if (p.question) await t.ask(p.question, { prepare: p.prepare }); }));
+      await leash.race(rest(80));   // a rejection nobody waited for shows by now
+    } catch (e) {
+      if (e instanceof Skip) { status = "SKIP"; detail = e.message; }
+      else if (e instanceof Halt) { stopped = /^stopped/.test(e.message) || !!this.halt; status = "BROKE"; detail = e.message; }
+      else if (!(e instanceof End)) { status = "BROKE"; detail = e instanceof Broke ? e.message : `${e.name ?? "Error"}: ${e.message}${this.ear.whose("", e.stack) === "system" ? " (thrown by the system's own code)" : ""}`; if (!(e instanceof Broke)) detail += where(e); }
+    }
+    leash.done(); this.dice.set(null);
+    for (const f of undo.reverse()) try { await Promise.race([Promise.resolve(f()), rest(3000)]); } catch (e) { /* already gone */ }
+    // the console: an error since the test's last part ended (its setup's too) that isn't Foundry's own fails the part
+    const errs = setup ? [] : this.ear.since(ses.mark).filter(e => e.from !== "foundry" && !out.allowed.some(r => r.test(e.text))); if (!setup) ses.mark = performance.now();
+    const made = out.checks.length, bad = out.checks.filter(c => !c.ok).map(c => `${c.label}${c.detail ? ` (${c.detail})` : ""}`);
+    if (errs.length) bad.push(`console: ${errs.slice(0, 3).map(e => `${e.text} [${e.from}]`).join("; ")}${errs.length > 3 ? ` and ${errs.length - 3} more` : ""}`);
+    if (status !== "SKIP") {
+      if (bad.length) { detail = `${bad.slice(0, 4).join("; ")}${bad.length > 4 ? `; and ${bad.length - 4} more` : ""}${status === "BROKE" ? `; then it broke: ${detail}` : ""}`; status = "FAIL"; }
+      else if (!status) { status = made || setup ? "PASS" : "BROKE"; if (!made && !setup) detail = "the recipe made no check"; }
+    }
+    if (leash.wasHidden && status !== "PASS") out.notes.push("the tab was hidden during this part");
+    if (this.keeper.blocked.length > blocked) out.notes.push(`held back: ${cut(this.keeper.blocked.slice(blocked, blocked + 3).join(", "), 200)}`);
+    return { status, detail: cut(detail, 900), ms: Math.round(performance.now() - t0), checks: made, ...(out.notes.length ? { notes: out.notes } : {}), ...(out.words.length || p.kind !== "auto" ? { words: out.words.join(" ") } : {}), ...(stopped ? { stopped: true } : {}) };
+  }
+  /** Windows, questions on the map and selections of a test, closed. */
+  async closeAll() {
+    for (let i = 0; i < 4; i++) { const b = document.querySelector(".twod12-pickbar, .twod12-linebar, .twod12-chargebar, .twod12-areabar"); if (!b) break; window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true })); await rest(60); if (i === 3 || (i > 0 && b.isConnected)) b.remove(); }
+    for (let i = 0; i < 3; i++) { const open = [...(foundry.applications.instances?.entries?.() ?? [])].filter(([id, w]) => !this.opened.has(id) && w.rendered !== false); if (!open.length) break; for (const [, w] of open) try { await Promise.race([w.close({ animate: false }), rest(1500)]); } catch (e) { /* closed */ } await rest(40); }
+    for (const e of document.querySelectorAll(".lt-hover")) e.classList.remove("lt-hover");
+    try { for (const k of [...(game.user.targets ?? [])]) k.setTarget(false, { releaseOthers: false }); canvas.tokens?.releaseAll?.(); } catch (e) { /* no canvas */ }
+  }
+  async clear() {
+    await this.closeAll(); const bad = await this.keeper.sweep(); if (bad.length) this.leftBehind.push(...bad);
+    if (this.scene && this.scene.environment && (Number(this.scene.environment.darknessLevel) || this.scene.environment.globalLight?.enabled === false)) await this.scene.update({ "environment.darknessLevel": 0, "environment.globalLight.enabled": true });
+    bad.push(...await putBack({ ...this.snapshot, settings: { ...this.snapshot.settings, ...this.base } }, { sidebar: false })); return bad;
+  }
+
+  /* ---------------- the report */
+  counts() { const n = { PASS: 0, FAIL: 0, BROKE: 0, SKIP: 0 }; for (const j of this.jobs ?? []) for (const k of j.keys) if (this.results[k]) n[this.results[k].status]++; return n; }
+  report() {
+    const done = new Map(Object.entries(this.results)), n = { PASS: 0, FAIL: 0, BROKE: 0, SKIP: 0 }; for (const r of done.values()) n[r.status]++;
+    const parts = [...this.book.byKey.values()], mods = list(game.modules).filter(m => m.active).map(m => m.id), ear = this.ear?.log ?? [], tally = l => { const m = new Map(); for (const e of l) { const k = `[${e.from}] ${e.text}`; m.set(k, (m.get(k) ?? 0) + 1); } return [...m].map(([k, c]) => `${c > 1 ? `${c}x ` : ""}${k}`); };
+    const head = [
+      `2D12 LIVE TESTS, mode "${this.mode ?? "?"}"${this.halt ? ` (${this.halt})` : ""}`,
+      `System ${game.system.version}, Foundry ${game.version ?? game.release?.version ?? "?"}, ${browser()}, window ${innerWidth} x ${innerHeight} at ${globalThis.devicePixelRatio ?? 1}, modules: ${mods.join(", ") || "none"}`,
+      `Started ${stamp(this.started)}, ended ${stamp(Date.now())}. Script ${this.built || "unbuilt"}.`,
+      `${done.size} of ${parts.length} parts have a result: ${n.PASS} PASS, ${n.FAIL} FAIL, ${n.BROKE} BROKE, ${n.SKIP} SKIP.`, ""];
+    const line = (p, w) => { const r = done.get(p.key); return `${r.status} ${p.key}: ${cut(p.text, 120)} => ${cut(r.detail, w)}${r.notes?.length ? ` {${cut(r.notes.join("; "), w / 2)}}` : ""}`; };
+    const body = w => {
+      const out = [];
+      for (const s of ["FAIL", "BROKE", "SKIP"]) { const l = parts.filter(p => done.get(p.key)?.status === s); if (l.length) out.push(`${s} (${l.length})`, ...l.map(p => line(p, s === "SKIP" ? Math.min(w, 160) : w)), ""); }
+      const looks = parts.filter(p => p.kind !== "auto" && done.get(p.key)); if (looks.length) out.push("ASKED TO LUCAS", ...looks.map(p => `${p.key}: ${{ PASS: "OK", FAIL: "not OK", SKIP: "skipped", BROKE: "not asked, it broke" }[done.get(p.key).status]}${done.get(p.key).words ? `: "${cut(done.get(p.key).words, w)}"` : ""}`), "");
+      const said = parts.filter(p => done.get(p.key)?.status === "PASS" && done.get(p.key).notes?.length); if (said.length) out.push("NOTES ON WHAT PASSED", ...said.map(p => `${p.key}: ${cut(done.get(p.key).notes.join("; "), w / 2)}`), "");
+      const pass = this.book.tests.map(T => [T.id, T.parts.filter(p => done.get(p.key)?.status === "PASS").map(p => p.key.slice(T.id.length))]).filter(e => e[1].length); if (pass.length) out.push("PASS", ...pass.map(([id, l]) => `${id} ${l.join(", ")}`), "");
+      const errs = tally(ear.filter(e => e.kind === "error")), warns = tally(ear.filter(e => e.kind === "warn" && e.from === "system"));
+      if (errs.length) out.push("CONSOLE ERRORS (Foundry's own are listed, not counted)", ...errs.slice(0, 20).map(e => cut(e, w)), ""); if (warns.length) out.push("THE SYSTEM'S OWN WARNINGS (not counted)", ...warns.slice(0, 15).map(e => cut(e, w / 2)), "");
+      if (this.leftBehind.length) out.push("NOT PUT BACK OR NOT DELETED", ...[...new Set(this.leftBehind)].slice(0, 20).map(e => cut(e, 200)), "");
+      if (this.keeper.blocked.length) out.push(`HELD BACK (writes to documents that were there before): ${cut([...new Set(this.keeper.blocked)].join("; "), w)}`, "");
+      const not = this.book.tests.map(T => [T.id, T.parts.filter(p => !done.get(p.key)).map(p => p.key.slice(T.id.length))]).filter(e => e[1].length); if (not.length) out.push("NOT RUN", ...not.map(([id, l]) => `${id} ${l.join(", ")}`), "");
+      if (this.book.wrong.length) out.push("RECIPES WITH A MISTAKE", ...this.book.wrong.slice(0, 20), "");
+      return [...head, ...out].join("\n").trim();
+    };
+    for (const w of [500, 300, 180, 100, 60]) { const r = body(w); if (r.length <= REPORT_MAX) return r; }
+    return `${body(60).slice(0, REPORT_MAX - 60)}\n(cut here: the report was too long)`;
+  }
+}
+const where = e => { const l = String(e.stack ?? "").split("\n").slice(1).map(x => x.trim()).find(x => !/runner/.test(x)); return l ? ` at ${cut(l.replace(/^at /, ""), 120)}` : ""; };
+const stamp = ms => { const d = new Date(ms), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+const browser = () => { const u = globalThis.navigator?.userAgent ?? ""; const m = /(Edg|OPR|Firefox|Chrome|Version)\/([\d.]+)/g, all = [...u.matchAll(m)], b = all.find(x => /Edg|OPR/.test(x[1])) ?? all[0]; return b ? `${{ Edg: "Edge", OPR: "Opera", Version: "Safari" }[b[1]] ?? b[1]} ${b[2].split(".")[0]}${/Electron/.test(u) ? " (Foundry's app)" : ""}` : "an unknown browser"; };
+
+/* ================================================================ the panel: its own inline style, so it looks the same whatever the tests do */
+const BOX = "all:initial;position:fixed;left:120px;top:64px;z-index:2147483000;box-sizing:border-box;width:330px;max-height:80vh;overflow:auto;padding:10px 12px;border:1px solid #6b7280;border-radius:8px;background:#111827;color:#f3f4f6;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5);";
+const BTN = "all:unset;box-sizing:border-box;display:inline-block;margin:4px 6px 0 0;padding:6px 10px;border-radius:6px;background:#374151;color:#f9fafb;font:600 13px system-ui,sans-serif;cursor:pointer;pointer-events:auto;", GO = `${BTN}background:#2563eb;`, NO = `${BTN}background:#b91c1c;`;
+export class Panel {
+  constructor(runner) { this.runner = runner; this.root = null; this.answer = null; this.shown = null; }
+  el(tag, style = "", words = "", more = {}) { const e = document.createElement(tag); if (style) e.style.cssText = style; if (words) e.textContent = words; for (const [k, v] of Object.entries(more)) k.startsWith("on") ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v); return e; }
+  button(words, style, f, name) { return this.el("button", style, words, { type: "button", "data-lt": name, onclick: ev => { ev.preventDefault?.(); ev.stopPropagation?.(); f(); } }); }
+  draw(...kids) {
+    if (!this.root?.isConnected) { this.root?.remove(); this.root = this.el("div", BOX, "", { id: "lt-panel" }); document.body.append(this.root); }
+    const h = this.el("div", "font-weight:700;margin-bottom:6px;cursor:move;pointer-events:auto;", "Testes do 2d12"); h.addEventListener("pointerdown", ev => this.grab(ev));
+    this.root.replaceChildren(h, ...kids.filter(Boolean)); this.through1(false); return this.root;
+  }
+  grab(ev) { const r = this.root.getBoundingClientRect(), dx = ev.clientX - r.left, dy = ev.clientY - r.top, go = e => { this.root.style.left = `${Math.max(0, e.clientX - dx)}px`; this.root.style.top = `${Math.max(0, e.clientY - dy)}px`; }, end = () => { window.removeEventListener("pointermove", go, true); window.removeEventListener("pointerup", end, true); }; window.addEventListener("pointermove", go, true); window.addEventListener("pointerup", end, true); }
+  /** While a part runs by itself the mouse's events and elementFromPoint pass through the panel; its button still takes a press. */
+  through1(on) { if (this.root) this.root.style.pointerEvents = on ? "none" : "auto"; }
+  through(f) { const r = this.root; if (!r) return f(); const all = [r, ...r.querySelectorAll("*")], was = all.map(e => e.style.pointerEvents); for (const e of all) e.style.pointerEvents = "none"; try { return f(); } finally { all.forEach((e, i) => { e.style.pointerEvents = was[i]; }); } }
+  line(words, style = "margin:4px 0;") { return this.el("div", `${style}white-space:pre-wrap;`, words); }
+  /** The first screen. notes: what he should know before he starts. */
+  home(notes = []) {
+    const R = this.runner, left = R.store.read(), keys = (left.jobs ?? []).flatMap(j => j.keys).filter(k => R.book.byKey.has(k)), was = keys.filter(k => R.results[k]).length, cut1 = keys.length && was < keys.length ? { done: was, all: keys.length } : null, go = (m, o) => () => { R.run(m, o); }, pick = this.el("select", "all:revert;max-width:200px;margin-top:6px;pointer-events:auto;", "", { "data-lt": "which" });
+    for (const T of R.book.tests) { const o = this.el("option", "", T.id, { value: T.id }); pick.append(o); }
+    const last = R.store.read().last, n = PHASES.map(k => [...R.book.byKey.values()].filter(p => p.kind === k).length);
+    this.draw(...notes.map(x => this.line(`\u26a0 ${x}`, "margin:4px 0;color:#fcd34d;")), this.line(`${n[0]} partes rodam sozinhas, ${n[1]} pedem o seu olho, ${n[2]} pedem um jogador.`),
+      cut1 ? this.button(`Continuar de onde parou (${cut1.done} de ${cut1.all})`, GO, go("all", { resume: true }), "resume") : null,
+      this.button("Rodar tudo", cut1 ? BTN : GO, go("all"), "all"), this.button("Só os visuais", BTN, go("looks"), "looks"), this.button("Com jogador", BTN, go("player"), "player"), this.button("Só os que falharam", BTN, go("failed"), "failed"),
+      this.el("div"), pick, this.button("Rodar um teste", BTN, () => R.run("one", { test: pick.value || R.book.tests[0]?.id }), "one"), this.el("div"),
+      last ? this.button("Último relatório", BTN, () => this.over(last), "last") : null, this.button("Fechar", BTN, () => this.close(), "close"));
+  }
+  busy(words) { this.draw(this.line(words)); }
+  refused(why) { this.draw(...why.map(x => this.line(x, "margin:4px 0;color:#fca5a5;")), this.button("Voltar", BTN, () => this.home(), "back")); }
+  progress(i, n, p) { this.shown = [i, n, p]; this.draw(this.line(`${i} de ${n}`, "font-size:18px;font-weight:700;"), this.line(p.key, "margin:2px 0;color:#9ca3af;font-size:12px;"), this.line("Não mexa no mouse sobre o mapa e deixe esta aba à vista.", "margin:4px 0;font-size:12px;"), this.button("Parar", NO, () => this.runner.stop(), "stop")); this.through1(true); }
+  quiet() { if (this.shown && this.runner.running) this.progress(...this.shown); }
+  ask(question, { id = "" } = {}) {
+    return new Promise(done => {
+      const end = a => { this.answer = null; done(a); }, why = this.el("textarea", "all:revert;display:none;box-sizing:border-box;width:100%;height:64px;margin-top:6px;pointer-events:auto;", "", { "data-lt": "why", placeholder: "O que está errado?" });
+      this.answer = end; let asked = false;
+      const no = this.button("Não OK", NO, () => { if (!asked) { asked = true; why.style.display = "block"; no.textContent = "Enviar"; why.focus?.(); return; } end({ answer: "no", words: String(why.value ?? "").trim() }); }, "no");
+      this.draw(this.shown ? this.line(`${this.shown[0]} de ${this.shown[1]}`, "color:#9ca3af;font-size:12px;") : null, this.line(question, "margin:4px 0;font-size:16px;font-weight:600;"), this.line(id, "color:#9ca3af;font-size:11px;"), why, this.button("OK", GO, () => end({ answer: "ok" }), "ok"), no, this.button("Pular", BTN, () => end({ answer: "skip" }), "skip"), this.button("Parar", BTN, () => this.runner.stop(), "stop"));
+    });
+  }
+  over(report, n = null) {
+    const box = this.el("textarea", "all:revert;box-sizing:border-box;width:100%;height:160px;margin-top:6px;font:11px monospace;pointer-events:auto;", "", { "data-lt": "report", readonly: "" }); box.value = report;
+    const copy = this.button("Copiar relatório", GO, async () => { try { await (game.clipboard?.copyPlainText ? game.clipboard.copyPlainText(report) : navigator.clipboard.writeText(report)); copy.textContent = "Copiado"; } catch (e) { box.focus?.(); box.select?.(); copy.textContent = "Selecionado: aperte Ctrl+C"; } }, "copy");
+    this.draw(n ? this.line(`Pronto: ${n.PASS} passaram, ${n.FAIL} falharam, ${n.BROKE} o script não conseguiu fazer, ${n.SKIP} pulados.`) : null, copy, this.button("Voltar", BTN, () => this.home(), "back"), box);
+  }
+  close() { this.root?.remove(); this.root = null; if (globalThis.twod12LiveTests?.runner === this.runner && !this.runner.running) delete globalThis.twod12LiveTests; }
+}
+
+/* ================================================================ the start: what the macro calls */
+export async function start({ recipes, built = "" }) {
+  const open = globalThis.twod12LiveTests;
+  if (open?.runner?.running) { open.runner.panel.quiet(); return open.runner; }
+  open?.runner?.panel.close();
+  const runner = new Runner({ recipes, built }); globalThis.twod12LiveTests = { runner, report: () => runner.last ?? runner.store.read().last ?? "" };
+  if (game.system?.id === SYS && game.user?.isGM && runner.store.read().dirty) { runner.panel.busy("Arrumando o que a última rodada deixou\u2026"); await runner.recover(); }
+  const may = mayStart("all", runner.keeper);
+  if (game.system?.id !== SYS || !game.user?.isGM) { runner.panel.refused(may.refuse); return runner; }
+  runner.panel.home([...may.refuse, ...may.warn]); return runner;
+}
