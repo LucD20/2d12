@@ -438,7 +438,7 @@ export default {
         t.equal("he keeps the place before the orc", order(t), ["Aveline", "Durgan", "Orc", "Ogre"]); const begun = turnsBegun(t), r = t.fight.round, n = t.fight.turns.length; let ap = null;
         for (let i = 0; i < n; i++) { const c = await t.endTurn(); await dismiss(t); if (c.name === "Durgan") ap = t.ap("Durgan"); }
         t.equal("one round more: one turn each", begun, [`${r} Ogre`, `${r + 1} Aveline`, `${r + 1} Durgan`, `${r + 1} Orc`]); t.equal("4 AP once his turn is over", t.ap("Durgan"), 4);
-        t.note(`known, for Lucas to decide (bugs-B.md, 1): his first turn after getting up began with ${ap} AP`);
+        t.equal("his first turn after getting up began with 3 AP (regained while Slowed)", ap, 3);
       } },
       { claim: "n1031-fall-place#4", after: "n1031-fall-place#1", text: "Aveline swaps with Durgan before acting: they trade places, his turn starts, she keeps 3 AP, Frozen, and acts later in the same round", timeout: 45000, async run(t) {
         const dur = t.who("Durgan"); if (dur.actor.statuses.has("unconscious")) { await t.health(dur, { vigor: 0 }); await t.until(() => !dur.actor.statuses.has("unconscious"), { what: "Durgan awake" }); }

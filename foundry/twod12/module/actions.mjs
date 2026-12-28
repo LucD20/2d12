@@ -935,7 +935,9 @@ export async function useAction(actor, item, opts = {}) {
   if (it.traits.has("firearm") && it.traits.has("weapon")) { const guns = candidates.filter(w => hasProp(w, "firearm")); if (!linkedW && !guns.length) return ui.notifications.warn(`${item.name} is a Firearm Action: it needs a wielded Firearm (a pistol or a musket).`); candidates.splice(0, candidates.length, ...guns); }
   // v0.0.426 (the audit: from the HUD, with a Dagger and a bow held, the dialog's hands' Banes and range were the Dagger's, then the roll used the
   // bow): the weapon is settled before the dialog: a Projectile Action only from a Projectile weapon, a Firearm Action from a Firearm; asked first when several fit
-  if (!linkedW && !opts.weaponId && it.traits.has("weapon")) {
+  // v0.1.25 (Lucas): the sheet's stamp names the one weapon in hand (opts.oneWeapon): settled here the same way, so its window offers the Fists too
+  if (!linkedW && (!opts.weaponId || opts.oneWeapon) && it.traits.has("weapon")) {
+    delete opts.oneWeapon;   // once: a click on the Weapon line runs the Action again with the use picked
     const fit = it.traits.has("projectile") ? candidates.filter(w => hasProp(w, "projectile")) : it.traits.has("firearm") ? candidates.filter(w => hasProp(w, "firearm")) : candidates;
     const held = heldFirst(fit).filter(w => w.system?.wielded);
     // v0.0.986 (Lucas): the Fists are a choice beside the held weapon while a hand is free (the dialog's Weapon line); the held weapon stays the default
@@ -2214,7 +2216,7 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.453 (playtest 6; the book, Chapter 7): an Unfailing Action that gets a Tier 1 (every target) keeps its Frequency; its Strike still counts
   const unfailed = useTraits.has("unfailing") && !!(mres ? mres.length && mres.every(r => r.chk.tier === 1) : chk && tier === 1);
   // v0.0.872 (Lucas, 2026-12-19): a Version that doesn't count toward the Frequency (noFrequency: Heat Haze's toggle) keeps it too
-  if (!opts.free) await markUsed(actor, item, { keepFrequency: unfailed || !!version?.noFrequency });
+  if (!opts.free) await markUsed(actor, item, { keepFrequency: unfailed || !!version?.noFrequency, thisTurn: unfailed });
   if (unfailed && !opts.free) {
     try { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-rotate-left", `<b>Unfailing</b>: a Tier 1, so ${srcLink(item.name, item.uuid)} isn't spent. ${esc(actor.name)} can use it again, but not this turn.`, "fxm") }); } catch (e) { console.warn("twod12 | Unfailing", e); }
     try { const { calloutFromDoc, emitTriggerCallout } = await import("./triggerfx.mjs"); emitTriggerCallout(calloutFromDoc(item, { kind: "gold", kicker: `${actor.name} · Unfailing`, sub: `Tier 1 — ${item.name} is not spent`, actorUuid: actor.uuid })); } catch (e) { /* no fx */ }

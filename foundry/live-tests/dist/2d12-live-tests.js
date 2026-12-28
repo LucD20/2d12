@@ -2253,7 +2253,7 @@ __x.default = {
         t.equal("he keeps the place before the orc", order(t), ["Aveline", "Durgan", "Orc", "Ogre"]); const begun = turnsBegun(t), r = t.fight.round, n = t.fight.turns.length; let ap = null;
         for (let i = 0; i < n; i++) { const c = await t.endTurn(); await dismiss(t); if (c.name === "Durgan") ap = t.ap("Durgan"); }
         t.equal("one round more: one turn each", begun, [`${r} Ogre`, `${r + 1} Aveline`, `${r + 1} Durgan`, `${r + 1} Orc`]); t.equal("4 AP once his turn is over", t.ap("Durgan"), 4);
-        t.note(`known, for Lucas to decide (bugs-B.md, 1): his first turn after getting up began with ${ap} AP`);
+        t.equal("his first turn after getting up began with 3 AP (regained while Slowed)", ap, 3);
       } },
       { claim: "n1031-fall-place#4", after: "n1031-fall-place#1", text: "Aveline swaps with Durgan before acting: they trade places, his turn starts, she keeps 3 AP, Frozen, and acts later in the same round", timeout: 45000, async run(t) {
         const dur = t.who("Durgan"); if (dur.actor.statuses.has("unconscious")) { await t.health(dur, { vigor: 0 }); await t.until(() => !dur.actor.statuses.has("unconscious"), { what: "Durgan awake" }); }
@@ -3024,7 +3024,7 @@ const recipes = {
         await t.select("Durgan"); await t.target("Sylwen"); const u = await t.use("Durgan", "Lay On Hands", { wait: 5000 }); await t.click(t.need(t.$("[data-act=roll]", t.need(u.window, "its roll window").element), "its Roll button"));
         const b = await t.until(() => t.$(".twod12-chargebar"), { what: "the straight-line bar" }), go = t.need(t.$(".lb-w-go", b), "its Advance button"); t.check("Advance 4 sq", words(go) === "Advance 4 sq" && !go.disabled, words(go)); t.check("in the HUD, and seen", t.visible(b) && t.inside(b, "#twod12-hud"), [t.box(b), t.box("#twod12-hud")]);
         await t.click(go); await t.until(() => t.who("Durgan").col >= 11, { soft: true, timeout: 5000 }); await t.until(() => !t.who("Durgan").token.movementAnimationPromise, { what: "his token at rest" }); await t.sleep(300); t.equal("he stops after 4 squares, in a straight line", at(t, "Durgan"), "11,9"); t.near("his token is drawn there", t.who("Durgan").token.x, 1100); t.check("the bar is gone", !t.$(".twod12-chargebar"));
-        await t.sleep(600); t.note(`for Lucas to decide (bugs-C.md, B): 4 AP before, ${t.ap("Durgan")} after`);
+        await t.sleep(600); t.equal("the Setup's squares are free: 1 AP of his 4", t.ap("Durgan"), 3);
       } },
       { claim: "w949-paladin-looks#2", text: "a click on the \"=\" beside Undo opens the report, with a Guard line that can be read", kind: "auto", async run(t) {
         const r = await t.shared.report(); t.check("the report is closed at first", !r.panel().classList.contains("open") && !t.visible(r.panel()), t.box(r.panel())); t.check("the = is right before Undo", r.eq.nextElementSibling?.dataset.twod12 === "ccUndo", r.eq.nextElementSibling?.outerHTML?.slice(0, 120)); await t.click(r.eq); await t.sleep(250);
@@ -3399,13 +3399,12 @@ __x.default = {
   "n974-woven-seal": {
     setup: t => two(t, TIRZA, ACO),
     parts: [
-      { claim: "n974-woven-seal#1", text: "Borrowed Pace held: a teal diamond seal is drawn on Tirza's token, with its Effect's picture loaded", async run(t) {
+      { claim: "n974-woven-seal#1", text: "Borrowed Pace held: a teal diamond seal is drawn on Tirza's token, with the spell's own picture loaded", async run(t) {
         const ti = t.who("Tirza"), aco = t.who(ACO); t.equal("no seal before", seals(t, ti).length, 0);
         const msg = await cast(t, "Tirza", "Borrowed Pace"); t.equal("the Acolyte's Save", await save(t, msg, ACO, 1), 1); await t.until(() => has(aco, /^Borrowed Pace/), { what: "Borrowed Pace on the Acolyte" });
         await t.until(() => seals(t, ti).length, { what: "a seal on Tirza's token", soft: true }); await t.until(() => loaded(seals(t, ti)[0]?.sprite?.obj), { timeout: 3000, soft: true });
         const s = seals(t, ti), own = effectsOf(aco.actor).find(e => /^Borrowed Pace/.test(e.name)); sealOn(t, "Tirza", s, { points: 4, color: 0x3fb8a8, name: "a teal diamond" });
-        t.check("its picture is the one of the Effect it holds", !!own?.img && s[0]?.pic.includes(file(own.img)), { seal: s[0]?.pic, effect: own?.img }); t.check("and it is loaded", loaded(s[0]?.sprite?.obj));
-        t.note(`the seal wears ${file(own?.img)}, the spell's own picture is ${file(ti.item("Borrowed Pace").img)} (for Lucas to decide: bugs-D.md, B)`);
+        const pic = ti.item("Borrowed Pace").img; t.check("its picture is the spell's own", !!pic && s[0]?.pic.includes(file(pic)), { seal: s[0]?.pic, spell: pic, effect: own?.img }); t.check("and it is loaded", loaded(s[0]?.sprite?.obj));
       } },
       { claim: "n974-woven-seal#flow", after: "n974-woven-seal#1", text: "the Situational tab: Held on Ash Acolyte, the rounds left, End it on her turn only; pressed, the seal, the row and the Effect go", async run(t) {
         const row = async () => { const h = await situational(t, "Tirza"); return { held: /Held on Ash Acolyte/.test(h.textContent), left: /\d+ rounds? left/.exec(h.textContent)?.[0] ?? "", end: t.$('button[data-hud="woven"][data-name="Borrowed Pace"]', h) }; };
@@ -3685,7 +3684,7 @@ __x.default = {
       } },
       { claim: "w949-ragde-looks#1", fresh: true, text: 'the 0 AP first puts the smoke on him, and the 1 AP after it has no "Used this encounter" warning', async run(t) {
         await zeroApWorks(t); await ready(t, "Ragde"); await open(t, "Ragde", "Heat Haze", { ap: 0 }); await go(t); await t.until(() => has(t.who("Ragde"), /^Heat Haze \(Smoke\)/), { what: "the smoke on Ragde", fail: true });
-        await t.select("Ragde"); await open(t, "Ragde", "Heat Haze", { ap: 1 }); const w = say(t.$(".rd-warns", rolldlg(t))); t.check("no such warning", !/Used this encounter/.test(w), w); if (w) t.note(`the 1 AP's window warns: ${w} (for Lucas to decide: bugs-D.md, A)`);
+        await t.select("Ragde"); await open(t, "Ragde", "Heat Haze", { ap: 1 }); const w = say(t.$(".rd-warns", rolldlg(t))); t.check("no such warning, nor Used this turn", !/Used this (encounter|turn)/.test(w), w);
       } },
       { claim: "w949-ragde-looks#3", fresh: true, text: 'on another creature\'s turn the 0 AP switches the smoke off, with no "not your turn" question', async run(t) {
         await zeroApWorks(t); const r = t.who("Ragde"); await t.put(r, "Heat Haze (Smoke)", { origin: r }); await t.turnOf("Orc"); await t.select(r); await t.use(r, "Heat Haze", { ap: 0, wait: 1500 });
@@ -4750,11 +4749,11 @@ __x.default = {
         const orc = t.who("Orc"), now = () => [...game.user.targets].map(x => x.document?.name ?? x.name).sort(), over = async () => { canvas.tokens.activate?.(); await t.mapMove(orc); await t.until(() => canvas.tokens.hover === orc.token || orc.token.hover, { what: "the mouse over the orc's token (Foundry's hover)", timeout: 2000 }); };
         await t.target("Ogre", "Goblin"); await over(); await foundryKey(t, "KeyT", { shift: true }); await t.sleep(300); t.equal("Shift+T adds the orc to the targets", now(), ["Goblin", "Ogre", "Orc"]);
         await t.target("Ogre", "Goblin"); await over(); await foundryKey(t, "KeyT"); await t.sleep(300); t.equal("T alone targets the orc and lets go of the others", now(), ["Orc"]);
-        const one = await press(t, "retarget"); t.note(`with ${now().join(", ")} targeted the crosshairs give: ${one.names.join(", ")} (bugs-F.md, 6: for Lucas to decide)`);
+        const one = await press(t, "retarget"); t.equal("the crosshairs take the creatures targeted now, the orc alone", one.names, ["Orc"]);
       } },
       { claim: "chain-order#1", kind: "player", fresh: true, text: "on the player's screen: nothing to press while Tobin isn't theirs; once he is, their drag, arrow and cross change the order on the GM's card", async run(t) {
         const p = await seat(t); if (t.who("Tobin").actor.testUserPermission?.(p, "OWNER")) t.note(`${p.name} owns every new creature: the first question means nothing`);
-        await startChain(t, "Tobin", "Tumble", LINKS); await t.sleep(500); await t.ask(`${PJ}no chat, o card Tumble mostra só "Tobin sets the order, then begins.", sem setas, X, pegador nem Begin?`);
+        await startChain(t, "Tobin", "Tumble", LINKS); await t.sleep(500); await t.ask(`${PJ}no chat, o card Tumble mostra só "Tobin sets the order, then the GM begins.", sem setas, X, pegador nem Begin?`);
         await t.own("Tobin"); await t.sleep(400); await press(t, "down", "Orc"); const c0 = await press(t, "up", "Orc"); t.equal("the order at the start", c0.names, LINKS);
         await t.ask(`${PJ}agora o jogador é dono do Tobin. No card Tumble, arraste o Ogre pelo pegador (os pontinhos) até o topo. Ele ficou em 1?`); await t.sleep(300); t.equal("the GM's card has the player's order", card(t).rows.map(r => `${r.num} ${r.name}`), ["1 Ogre", "2 Orc", "3 Goblin"]);
         await t.ask(`${PJ}aperte a seta para baixo do Ogre uma vez, depois o X do Orc. Sobraram Ogre e Goblin?`); await t.sleep(300); t.equal("the GM's card: the ogre down one, then the orc gone", card(t).rows.map(r => `${r.num} ${r.name}`), ["1 Ogre", "2 Goblin"]);
@@ -4932,7 +4931,7 @@ function trailDrawn(t, r, from) {
 }
 return __x; })()
 ];
-export const built = "0a206f1505";
+export const built = "54331ad020";
 export const recipes = Object.assign({}, ...SETS.map(s => s.default));
 export const runner = RUNNER;
 export const start = () => RUNNER.start({ recipes, built });

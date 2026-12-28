@@ -877,7 +877,9 @@ export function dialogHtml(inp, st) {
     const elig = inp.spell.elig ?? spellEligibility(inp.spell.actorRanks, inp.spell.parsed, { innate: inp.spell.innate });
     return !elig.ok && elig.missing?.length ? [`Missing rank: ${elig.missing.join(", ")}`] : [];
   })() : [];
-  const ws = [...(inp.freqWhy && !v?.noFrequency ? [inp.freqWhy] : []), ...spellWarn, ...(inp.blocked ?? []), ...liveCreatures(inp, st).filter(c => c.blocked).map(c => `${c.name}: ${c.blocked}`)];
+  // v0.1.25 (Lucas): with one Version nothing is struck, so the window says that its AP are missing
+  const noAp = (inp.versions ?? []).length === 1 && v?.disabled ? [v.why || "Not enough AP"] : [];
+  const ws = [...noAp, ...(inp.freqWhy && !v?.noFrequency ? [inp.freqWhy] : []), ...spellWarn, ...(inp.blocked ?? []), ...liveCreatures(inp, st).filter(c => c.blocked).map(c => `${c.name}: ${c.blocked}`)];
   const warnHtml = ws.length ? `<div class="rd-warns" role="status">${ws.map(w => `<div class="rd-warn"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>${esc(w)}</div>`).join("")}</div>` : "";
   const setupNote = inp.setupPending && !noRoll ? '<div class="rd-setup-note" role="note"><i class="fa-solid fa-shoe-prints" aria-hidden="true"></i><span>Setup movement after the roll.</span></div>' : "";
   const subCur = subChosen(inp, st);

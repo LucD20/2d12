@@ -63,6 +63,6 @@ await gate("Fire Gate"); await haze.unsetFlag("twod12", "used"); let bar = null;
 await K.play(ragde, haze, { ap: 1, confirm: b => { bar = K.text(b.el.innerHTML).replace(/\s+/g, " "); } });
 const z = K.zones()[0];
 check("1 AP: it shows its 2 Emanation around him, and places it", /2 Emanation/.test(bar ?? "") && !!z && z.cells.includes("3,5") && z.cells.includes("7,5") && !z.cells.includes("2,5"), [bar, z?.cells]);
-note(`for Lucas to decide (bugs-C.md): the dialog doesn't say whose cover it is. The row reads: ${medium}`);
+check("the row says whose cover it is (Lucas, v0.1.25)", /Ragde \(level 1\) is in the way/.test(medium), medium);
 needsEyes("In Foundry: the 0 AP Version from the dialog and from the HUD (the browser must not freeze).");
 done();

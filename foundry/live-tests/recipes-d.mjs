@@ -195,13 +195,12 @@ export default {
   "n974-woven-seal": {
     setup: t => two(t, TIRZA, ACO),
     parts: [
-      { claim: "n974-woven-seal#1", text: "Borrowed Pace held: a teal diamond seal is drawn on Tirza's token, with its Effect's picture loaded", async run(t) {
+      { claim: "n974-woven-seal#1", text: "Borrowed Pace held: a teal diamond seal is drawn on Tirza's token, with the spell's own picture loaded", async run(t) {
         const ti = t.who("Tirza"), aco = t.who(ACO); t.equal("no seal before", seals(t, ti).length, 0);
         const msg = await cast(t, "Tirza", "Borrowed Pace"); t.equal("the Acolyte's Save", await save(t, msg, ACO, 1), 1); await t.until(() => has(aco, /^Borrowed Pace/), { what: "Borrowed Pace on the Acolyte" });
         await t.until(() => seals(t, ti).length, { what: "a seal on Tirza's token", soft: true }); await t.until(() => loaded(seals(t, ti)[0]?.sprite?.obj), { timeout: 3000, soft: true });
         const s = seals(t, ti), own = effectsOf(aco.actor).find(e => /^Borrowed Pace/.test(e.name)); sealOn(t, "Tirza", s, { points: 4, color: 0x3fb8a8, name: "a teal diamond" });
-        t.check("its picture is the one of the Effect it holds", !!own?.img && s[0]?.pic.includes(file(own.img)), { seal: s[0]?.pic, effect: own?.img }); t.check("and it is loaded", loaded(s[0]?.sprite?.obj));
-        t.note(`the seal wears ${file(own?.img)}, the spell's own picture is ${file(ti.item("Borrowed Pace").img)} (for Lucas to decide: bugs-D.md, B)`);
+        const pic = ti.item("Borrowed Pace").img; t.check("its picture is the spell's own", !!pic && s[0]?.pic.includes(file(pic)), { seal: s[0]?.pic, spell: pic, effect: own?.img }); t.check("and it is loaded", loaded(s[0]?.sprite?.obj));
       } },
       { claim: "n974-woven-seal#flow", after: "n974-woven-seal#1", text: "the Situational tab: Held on Ash Acolyte, the rounds left, End it on her turn only; pressed, the seal, the row and the Effect go", async run(t) {
         const row = async () => { const h = await situational(t, "Tirza"); return { held: /Held on Ash Acolyte/.test(h.textContent), left: /\d+ rounds? left/.exec(h.textContent)?.[0] ?? "", end: t.$('button[data-hud="woven"][data-name="Borrowed Pace"]', h) }; };
@@ -481,7 +480,7 @@ export default {
       } },
       { claim: "w949-ragde-looks#1", fresh: true, text: 'the 0 AP first puts the smoke on him, and the 1 AP after it has no "Used this encounter" warning', async run(t) {
         await zeroApWorks(t); await ready(t, "Ragde"); await open(t, "Ragde", "Heat Haze", { ap: 0 }); await go(t); await t.until(() => has(t.who("Ragde"), /^Heat Haze \(Smoke\)/), { what: "the smoke on Ragde", fail: true });
-        await t.select("Ragde"); await open(t, "Ragde", "Heat Haze", { ap: 1 }); const w = say(t.$(".rd-warns", rolldlg(t))); t.check("no such warning", !/Used this encounter/.test(w), w); if (w) t.note(`the 1 AP's window warns: ${w} (for Lucas to decide: bugs-D.md, A)`);
+        await t.select("Ragde"); await open(t, "Ragde", "Heat Haze", { ap: 1 }); const w = say(t.$(".rd-warns", rolldlg(t))); t.check("no such warning, nor Used this turn", !/Used this (encounter|turn)/.test(w), w);
       } },
       { claim: "w949-ragde-looks#3", fresh: true, text: 'on another creature\'s turn the 0 AP switches the smoke off, with no "not your turn" question', async run(t) {
         await zeroApWorks(t); const r = t.who("Ragde"); await t.put(r, "Heat Haze (Smoke)", { origin: r }); await t.turnOf("Orc"); await t.select(r); await t.use(r, "Heat Haze", { ap: 0, wait: 1500 });

@@ -189,7 +189,7 @@ export async function markDemoralized(actor, targetUuids = []) {
 }
 
 /** Remember that an Action was used (in combat). */
-export async function markUsed(actor, item, { keepFrequency = false } = {}) {   // v0.0.453: keepFrequency (Unfailing on a Tier 1): only the Strike counts
+export async function markUsed(actor, item, { keepFrequency = false, thisTurn = keepFrequency } = {}) {   // v0.0.453: keepFrequency (Unfailing on a Tier 1): only the Strike counts; v0.1.25: thisTurn: used this turn all the same
   // Daily: remembered in or out of combat, until a Sleep or a Rest (sleep.mjs) clears it.
   if (actor?.isOwner && !keepFrequency && effectiveFrequency(item.system) === "daily") {
     const used = actor.getFlag(F, "dailyUsed") ?? [];
@@ -202,7 +202,8 @@ export async function markUsed(actor, item, { keepFrequency = false } = {}) {   
   if (u.round !== combat.round) { u.round = combat.round; u.roundUsed = []; }
   const f = keepFrequency ? "" : effectiveFrequency(item.system);
   // v0.0.803 (Lucas, 2026-12-16: an Unfailing Tier 1 "Yes block this turn"; book Chapter 7): not counted toward its Frequency, but used this turn
-  if (f === "turn" || keepFrequency) {
+  // v0.1.25 (Lucas): a Version that doesn't spend the use (Heat Haze's 0 AP) doesn't block the turn either
+  if (f === "turn" || thisTurn) {
     const k = `${combat.round}:${turnAt(combat)}`;
     if (u.turnUsedKey !== k) { u.turnUsedKey = k; u.turnUsed = []; }
     if (!u.turnUsed.includes(item.id)) u.turnUsed.push(item.id);

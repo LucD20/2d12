@@ -32,7 +32,7 @@ import { syncStackPanel, dropStackMoment, registerStackPanel, runningRowOf, live
 import { kindRank as KR, stackOrder as SO } from "./stackorder.mjs";   // v0.0.638: the trigger stack in the turn order   // UI Overhaul Phase 2: Option A LIFO Stack Panel
 import { reportHtml, reportRows, putReport, reportState, hostedOf, backButton } from "./rxreport.mjs";   // v0.0.930: a resolved moment's report, under the card that set it off
 import { moveKind, isChargeMove, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move; a recorded movement taken back
-import { moveBefore, moveState, isAdvance } from "./movestate.mjs";
+import { moveBefore, moveState, isAdvance, terrainFree, terrainMode } from "./movestate.mjs";
 import { chosenPoints } from "./movepay.mjs";   // v0.0.989: a movement's own points, without those Foundry adds at a region's edge
 import { hideStateOf } from "./hide.mjs";   // v0.0.848: the hide map with its "*"
 import { turnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
@@ -1247,6 +1247,7 @@ async function moveBack(msg, st, toStart = false) {
   }
   const chosen = toStart ? choices.at(-1) : (pick ?? null);
   const steps = chosen ? chosen.steps : b.steps, whole = toStart || !b.start || !b.total || steps >= b.total;
+  const cost = whole ? (b.totalCost ?? (b.total || steps)) : (chosen ? chosen.cost : b.cost) ?? steps;   // v0.1.25: what those squares had cost
   const to = whole ? (b.start ?? { x: b.x, y: b.y }) : (chosen ? { x: chosen.x, y: chosen.y } : { x: b.x, y: b.y });
   // v0.0.498 (Pass 3): reset Foundry V14's movement ruler/history for this drag and clear Ctrl+Z undo stack
   // v0.0.881 (the Ash Cult report: the Ash Priest's Advance logged twice "from N7"): the move's Encounter Log line, read before its undo entry goes
@@ -1259,16 +1260,16 @@ async function moveBack(msg, st, toStart = false) {
     await doc.update({ x: to.x, y: to.y }, { twod12Move: "undo", animate: !reverted });
   }
   // all the way back: the line is off ("Moved back"); part of the way: it keeps the squares moved and ends where the creature now stands
-  if (logId) { try { const E = await import("./enclog.mjs"); if (whole) E.patchLine(logId, { off: true, why: "Moved back" }); else { const left = Math.max(0, Math.round((Number(b.total) || 0) - (Number(steps) || 0))); E.patchLine(logId, left > 0 ? { "d.n": left, "d.to": E.tokenSquare(doc, to) } : { off: true, why: "Moved back" }); } } catch (e) { console.warn("twod12 | Move back's log line", e); } }
+  if (logId) { try { const E = await import("./enclog.mjs"); if (whole) E.patchLine(logId, { off: true, why: "Moved back" }); else { const left = Math.max(0, Math.round((Number(b.totalCost ?? b.total) || 0) - (Number(cost) || 0))); E.patchLine(logId, left > 0 ? { "d.n": left, "d.to": E.tokenSquare(doc, to) } : { off: true, why: "Moved back" }); } } catch (e) { console.warn("twod12 | Move back's log line", e); } }
   const c = game.combat?.combatants?.get?.(b.combatantId);
   if (c && b.flags) {
     const now = Object.fromEntries(Object.keys(b.flags).map(k => [k, Number(c.getFlag(F, k)) || 0]));
     // v0.0.453 (Lucas, playtest 6: "Rewinding movement in the Reactions chat card doesn't refund movement"): a move that bought an Advance (1 AP)
     // during the drag had more free squares after it than before, so nothing came back. All the way back: the AP and the squares as before; part
-    // of the way: the squares gone back return as free movement (the AP stay spent)
+    // of the way: what the squares gone back had cost returns as free movement (the AP stay spent)
     // v0.0.462 (Lucas, checklist v0.0.459: "If I move twice ... 'back to where it started' refund all the movement, not only the last"): all the way
     // back restores the movement as before only when this drag bought its Advance (its AP); otherwise it gives back this drag's squares alone
-    const flags = whole && (Number(now.ap) || 0) < (Number(b.flags.ap) || 0) ? { ...b.flags } : backRefund(b.flags, now, whole ? (b.total || steps) : steps);
+    const flags = whole && (Number(now.ap) || 0) < (Number(b.flags.ap) || 0) ? { ...b.flags } : backRefund(b.flags, now, cost);
     flags.diagPar = keptDiagonals(b, whole ? 0 : steps, st.base?.path);   // v0.0.969: the diagonals still walked this turn
     try { await c.update(Object.fromEntries(Object.entries(flags).map(([k, v]) => [`flags.${F}.${k}`, v]))); } catch (e) { console.warn("twod12 | movement refund", e); }
   }
@@ -1759,8 +1760,8 @@ export function backSquareBy(path, rows) {
 export function backChoices(back) {
   const total = Math.max(1, Number(back?.total) || 1), list = (back?.squaresAt ?? []).filter(s => s.idx > 0 && s.idx < total + 1);
   // v0.0.591 (the Situational tab, G5 Move back, batch 3): a square is named by the Reaction that could come there ("Rebuke · 3 sq.")
-  const opts = list.map(s => ({ id: `i${s.idx}`, idx: s.idx, x: s.x, y: s.y, steps: total - s.idx, label: s.by ? `${s.by} \u00b7 ${total - s.idx} sq.` : `${total - s.idx} sq. back`, tip: `Back to this square (the Reaction comes here): ${total - s.idx} sq. refunded` }));
-  opts.push({ id: "start", idx: 0, x: back?.start?.x, y: back?.start?.y, steps: total, label: "Where it started", tip: `Back to where this movement started: all ${total} sq. refunded` });
+  const opts = list.map(s => ({ id: `i${s.idx}`, idx: s.idx, x: s.x, y: s.y, steps: total - s.idx, cost: s.cost ?? total - s.idx, label: s.by ? `${s.by} \u00b7 ${total - s.idx} sq.` : `${total - s.idx} sq. back`, tip: `Back to this square (the Reaction comes here): ${s.cost ?? total - s.idx} sq. refunded` }));
+  opts.push({ id: "start", idx: 0, x: back?.start?.x, y: back?.start?.y, steps: total, cost: back?.totalCost ?? total, label: "Where it started", tip: `Back to where this movement started: all ${back?.totalCost ?? total} sq. refunded` });
   return opts;
 }
 /** v0.0.279: pure: Move back's refund when the mover goes back only part of the way: each kind of movement gets back its share of what this move spent. */
@@ -1805,6 +1806,7 @@ export function moveMoment(doc, origin, dest, { stand = false, before = null, wa
     const left = sqs.length > 1 ? sqs.slice(0, -1) : [fromAt], entered = sqs.length > 1 ? sqs.slice(1) : [toAt];
     const tok = doc.object ?? tokenOf(actor);
     const ev = { events: [{ moment: "movement", user: { actor, token: tok, at: left } }, { moment: "entering", user: { actor, token: tok, at: entered } }], point: "any", advance };
+    const paidTo = origin && before?.flags ? backPrices((await import("./move.mjs")).pathCost, doc, sqs, before) : null;   // v0.1.25: read now, before the creature moves again
     const { rows, blocked } = await collectTriggered(ev);
     const keyOf = r => `${turn}|${r.actor.uuid}|${r.item.id}`;
     const fresh = r => { const k = keyOf(r); if (usedOn.has(k) || pendingOn.has(k)) return false; pendingOn.add(k); return true; };
@@ -1821,7 +1823,7 @@ export function moveMoment(doc, origin, dest, { stand = false, before = null, wa
     const idxs = [...byIdx.keys()].sort((a, b) => b - a);
     const idx = idxs[0] ?? 0;
     const at = sqs[idx] ?? fromAt, steps = Math.max(0, sqs.length - 1 - idx), total = Math.max(1, sqs.length - 1);
-    const back = origin ? { name: cleanName(doc.name ?? doc.actor?.name ?? ""), tokenUuid: doc.uuid, x: at.x, y: at.y, start: { x: fromAt.x, y: fromAt.y }, steps, total, combatantId: before?.combatantId ?? "", flags: before?.flags ?? null, movementId: before?.movementId ?? "", histLen: Number(before?.histLen) || 0, squares: idx ? steps : tokenDistance(fromAt, toAt), squaresAt: idxs.slice(0, 8).map(i => ({ idx: i, x: sqs[i].x, y: sqs[i].y, by: (byIdx.get(i) ?? []).join(", ") })) } : null;
+    const back = origin ? { name: cleanName(doc.name ?? doc.actor?.name ?? ""), tokenUuid: doc.uuid, x: at.x, y: at.y, start: { x: fromAt.x, y: fromAt.y }, steps, total, ...(paidTo ? { cost: paidTo(idx), totalCost: paidTo(0) } : {}), combatantId: before?.combatantId ?? "", flags: before?.flags ?? null, movementId: before?.movementId ?? "", histLen: Number(before?.histLen) || 0, squares: idx ? steps : tokenDistance(fromAt, toAt), squaresAt: idxs.slice(0, 8).map(i => ({ idx: i, x: sqs[i].x, y: sqs[i].y, ...(paidTo ? { cost: paidTo(i) } : {}), by: (byIdx.get(i) ?? []).join(", ") })) } : null;
     // v0.0.275: the base slab ("Moves N sq.", Move back on it) and the path for the map overlay (the squares, the ghost where it started)
     const gs = globalThis.canvas?.grid?.size ?? 100, face = faceOf({ actor, token: tok }) ?? {};
     const base = { kind: "move", face: { ...face, uuid: doc.uuid }, squares: tokenDistance(fromAt, toAt), path: pathSquares(waypoints?.length ? waypoints : [fromAt, toAt], gs, doc.width || 1, doc.height || 1), start: { x: fromAt.x, y: fromAt.y, w: doc.width || 1, h: doc.height || 1 } };
@@ -1831,6 +1833,14 @@ export function moveMoment(doc, origin, dest, { stand = false, before = null, wa
     finally { for (const r of open) pendingOn.delete(keyOf(r)); }
     for (const u of res.used ?? []) if (u.ok || u.spent) usedOn.add(`${turn}|${u.actorUuid}|${u.itemId}`);
   })().catch(e => console.warn("twod12 | Reactions", e));
+}
+/** v0.1.25 (Lucas: Move back partway gives back what the squares cost, 5 for 3 with Difficult Terrain; it gave 1 a square): what the squares walked
+ *  from the path's square i to its end had cost: the whole path's price less the kept part's. */
+function backPrices(pathCost, doc, sqs, before) {
+  const o = { par: Number(before.flags?.diagPar) || 0, ignoring: !!before.crawl };
+  let whole = 0; try { whole = pathCost(doc, sqs, o); } catch (e) { console.warn("twod12 | Move back's price", e); }
+  if (!(whole > 0)) return null;   // not measured: one for each square, as before
+  return i => Math.max(sqs.length - 1 - i, whole - (i > 0 ? pathCost(doc, sqs.slice(0, i + 1), o) : 0));
 }
 /** v0.0.771: does a movement Reaction's trigger hold with the mover on this square (its distance from the reactor there; the rest as found)? */
 function squareHolds(RQ, r, actor, tok, sq) {
@@ -1858,7 +1868,7 @@ export function registerMomentHooks() {
       const histLen = Array.isArray(doc.movementHistory) ? doc.movementHistory.length : 0;
       // v0.0.834 (Lucas, 2026-12-17: a Charge's movement offers movement Reactions like any Move Action): only Forced Movement is "forced"; the
       // creature's own move along a line ("own": a Charge, Lay On Hands' Advance) was, so the Reaction windows offered nothing
-      moving.set(doc.id, { forced: kind === "forced", evading: Number(c?.getFlag?.(F, "evadeMove")) > 0, advance: !isChargeMove(operation) && isAdvance(moveState(c)), before: { combatantId: c?.id ?? "", flags, histLen, movementId: movement?.id ?? "" } });
+      moving.set(doc.id, { forced: kind === "forced", evading: Number(c?.getFlag?.(F, "evadeMove")) > 0, advance: !isChargeMove(operation) && isAdvance(moveState(c)), before: { crawl: terrainFree(terrainMode(c?.getFlag?.(F, "ignoreTerrain"))), combatantId: c?.id ?? "", flags, histLen, movementId: movement?.id ?? "" } });
     } catch (e) { /* not tracked */ }
   });
   Hooks.on("moveToken", (doc, movement) => {

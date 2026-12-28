@@ -1,6 +1,6 @@
 # Bugs found by the tests of group F
 
-**The certain ones are fixed in v0.1.24** (2026-12-28). The rest of this file is as it was found, on v0.1.23; what is "For Lucas to decide" still waits.
+**The certain ones are fixed in v0.1.24** (2026-12-28). The rest of this file is as it was found, on v0.1.23; the answers to "For Lucas to decide" are in its section.
 
 1 to 4 are certain (3 as far as the stand-in shows). Below them, what may be on purpose: no test of the list is red for it.
 
@@ -47,12 +47,14 @@
 
 ## For Lucas to decide
 
+**Lucas answered on 2026-12-28 (branch `pack-answers-13`, v0.1.25):** 5, only the GM begins a chain, and a player's use buttons on the Start of the Encounter card wait for the GM's Begin [n1036-gm-begins]; 6, the crosshairs stay as they are.
+
 ### 5. The GM and the player press Begin in the same instant: two windows
 
 - What: the player gets two roll windows for the first creature. Two fast clicks on one client open one, as the Expect says.
 - Where: foundry/twod12/module/chainrun.mjs:271 (`act`, "begin"): each client reads `cur` before the other's write has come, and `driving` is each
   client's own. The comment there says that another client's Begin should do nothing.
-- How to see it: `node foundry/twod12/tools/tests/checklist/_bug-two-begins.mjs` (1 FAIL; its name starts with "_", so the suite doesn't run it).
+- How to see it: `node foundry/twod12/tools/tests/checklist/n1036-gm-begins.mjs` (it was `_bug-two-begins.mjs`, 1 FAIL until v0.1.25).
 - How sure: sure of the code's order in the stand-in. In Foundry it needs two clicks within the network's delay; not seen there.
 - The question: worth a fix, or too rare?
 

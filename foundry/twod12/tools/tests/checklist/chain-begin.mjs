@@ -1,23 +1,26 @@
 // foundry/to-test.md, chain-begin (v0.0.783): "Begin: one window a creature, in order".
 // Setup: Give the Orc Warrior an Effect "rolls against them, 1 Bane, only Tumble" (action:name:tumble). Tobin's card, with his player logged in.
-// Do: Click Begin: Appeal.        Expect: One window at a time on the player's screen, "(link 1 of 3)" then "(link 2 of 3)", each against that creature's
+// Do: As the GM, click Begin: Appeal.        Expect: One window at a time on the player's screen, "(link 1 of 3)" then "(link 2 of 3)", each against that creature's
 //   Appeal DC. Begin can't be clicked twice, and the order can't change any more.
 // Do: Open each window's Banes.   Expect: The Orc Warrior's has its 1 Bane, the others don't.
 // Do: Roll each window.           Expect: Each roll posts its card, and the chain card moves under it with the row's Tier and "total vs DC".
-// Three clients (_x-f.mjs): the GM, Tobin's player and Kaela's. Tobin's player presses Begin; then, at a second table, the GM does. The rolls' dice are given (no luck); their Tiers are the system's.
+// Three clients (_x-f.mjs): the GM, Tobin's player and Kaela's. The GM presses Begin (his alone: Lucas, v0.1.25); then again at a second table. The rolls' dice are given (no luck); their Tiers are the system's.
 import { check, needsEyes, note, done } from "./_kit.mjs";
 import { tumbleChain, rollThere, openWindows, cardOn, pause } from "./_x-f-chain.mjs";
 const T = await tumbleChain({ bane: true }), NAMES = ["Orc Warrior", "Goblin Sneak", "Ogre Chieftain"];
 const dcs = await T.gm((K, X, l) => l.map(n => 11 + X.actor(n).system.attributes.appeal), NAMES);
-// Begin: Appeal clicked twice, as fast as it goes; the card as it was before is kept, to press its old buttons later
-await T.tobin((K, X) => { const e = X.chainEl(); X.old = e; const b = e.querySelectorAll('[data-chn="begin"]')[0]; X.beginWords = X.words(b); b.click(); b.click(); });
+// Begin: Appeal clicked twice, as fast as it goes; the cards as they were before are kept, to press their old buttons later
+const his = await T.tobin((K, X) => { X.old = X.chainEl(); return X.chain(); });
+check("Tobin's player has no Begin: he sets the order and reads that the GM begins", !his.btns.includes("begin") && ["up", "down", "rm"].every(b => his.btns.includes(b)) && his.foot === "Set the order: the GM begins.", his);
+await T.gm((K, X) => { const e = X.chainEl(); X.old = e; const b = e.querySelectorAll('[data-chn="begin"]')[0]; X.beginWords = X.words(b); b.click(); b.click(); });
 await T.tobin(async (K, X) => { await X.win("rolldlg"); }); await pause(250);
-check("the button is Begin: Appeal", (await T.tobin((K, X) => X.beginWords)) === "Begin: Appeal");
+check("the button is Begin: Appeal", (await T.gm((K, X) => X.beginWords)) === "Begin: Appeal");
 const twice = await openWindows(T);
 check("Begin clicked twice opens one window", (twice.tobin ?? []).length === 1 && Object.keys(twice).length === 1, twice);
 const c1 = await cardOn(T, "tobin");
 check("Begin is gone from the card once begun, and with it the handles, arrows and crosses", !c1.btns.some(b => ["begin", "up", "down", "rm", "retarget"].includes(b)) && c1.rows[0].roll, c1.btns);
-await T.tobin(async (K, X) => { for (const w of ["down", "rm", "begin"]) X.old.querySelectorAll(`[data-chn="${w}"]`)[0].click(); await X.pause(250); });   // the old card's buttons
+await T.tobin(async (K, X) => { for (const w of ["down", "rm"]) X.old.querySelectorAll(`[data-chn="${w}"]`)[0].click(); await X.pause(250); });   // the old card's buttons
+await T.gm(async (K, X) => { for (const w of ["down", "rm", "begin"]) X.old.querySelectorAll(`[data-chn="${w}"]`)[0].click(); await X.pause(250); });
 const after = await T.gm((K, X) => { const c = K.messages.findLast(m => m.getFlag("twod12", "chainRun")).getFlag("twod12", "chainRun"); return { order: c.order.map(i => c.rows.find(r => r.i === i).name), cur: c.cur }; });
 check("the order can't change any more: even the old card's arrows and cross do nothing", after.order.join() === NAMES.join() && after.cur === 0, after);
 

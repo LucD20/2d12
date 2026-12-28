@@ -369,11 +369,11 @@ export default {
         const orc = t.who("Orc"), now = () => [...game.user.targets].map(x => x.document?.name ?? x.name).sort(), over = async () => { canvas.tokens.activate?.(); await t.mapMove(orc); await t.until(() => canvas.tokens.hover === orc.token || orc.token.hover, { what: "the mouse over the orc's token (Foundry's hover)", timeout: 2000 }); };
         await t.target("Ogre", "Goblin"); await over(); await foundryKey(t, "KeyT", { shift: true }); await t.sleep(300); t.equal("Shift+T adds the orc to the targets", now(), ["Goblin", "Ogre", "Orc"]);
         await t.target("Ogre", "Goblin"); await over(); await foundryKey(t, "KeyT"); await t.sleep(300); t.equal("T alone targets the orc and lets go of the others", now(), ["Orc"]);
-        const one = await press(t, "retarget"); t.note(`with ${now().join(", ")} targeted the crosshairs give: ${one.names.join(", ")} (bugs-F.md, 6: for Lucas to decide)`);
+        const one = await press(t, "retarget"); t.equal("the crosshairs take the creatures targeted now, the orc alone", one.names, ["Orc"]);
       } },
       { claim: "chain-order#1", kind: "player", fresh: true, text: "on the player's screen: nothing to press while Tobin isn't theirs; once he is, their drag, arrow and cross change the order on the GM's card", async run(t) {
         const p = await seat(t); if (t.who("Tobin").actor.testUserPermission?.(p, "OWNER")) t.note(`${p.name} owns every new creature: the first question means nothing`);
-        await startChain(t, "Tobin", "Tumble", LINKS); await t.sleep(500); await t.ask(`${PJ}no chat, o card Tumble mostra só "Tobin sets the order, then begins.", sem setas, X, pegador nem Begin?`);
+        await startChain(t, "Tobin", "Tumble", LINKS); await t.sleep(500); await t.ask(`${PJ}no chat, o card Tumble mostra só "Tobin sets the order, then the GM begins.", sem setas, X, pegador nem Begin?`);
         await t.own("Tobin"); await t.sleep(400); await press(t, "down", "Orc"); const c0 = await press(t, "up", "Orc"); t.equal("the order at the start", c0.names, LINKS);
         await t.ask(`${PJ}agora o jogador é dono do Tobin. No card Tumble, arraste o Ogre pelo pegador (os pontinhos) até o topo. Ele ficou em 1?`); await t.sleep(300); t.equal("the GM's card has the player's order", card(t).rows.map(r => `${r.num} ${r.name}`), ["1 Ogre", "2 Orc", "3 Goblin"]);
         await t.ask(`${PJ}aperte a seta para baixo do Ogre uma vez, depois o X do Orc. Sobraram Ogre e Goblin?`); await t.sleep(300); t.equal("the GM's card: the ogre down one, then the orc gone", card(t).rows.map(r => `${r.num} ${r.name}`), ["1 Ogre", "2 Goblin"]);

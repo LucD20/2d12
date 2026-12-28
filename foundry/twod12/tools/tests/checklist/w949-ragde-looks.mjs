@@ -22,7 +22,7 @@ const { r } = await start(12), ended = await zero(r);
 check("Heat Haze's 0 AP, used first, puts the smoke on him", ended && smoke(r), { endedByItself: ended, effects: T.names(r), why: "useAction asks itself again for ever: the view of the 0 AP Version says noAreaAp: 0, and actions.mjs reads !item.noAreaAp as \"not a view yet\"" });
 const first = await one(r, true);
 check('the 1 AP after that 0 AP, its first use: no "Used this encounter" warning', ended && first.warn === false && !!first.msg, { the0apEnded: ended, says: first.says });
-note(`for Lucas to decide (bugs-D.md): on the turn of its 0 AP, the 1 AP's window warns: ${ended ? `"${first.says}"` : "not seen, the 0 AP never ends (bug 1)"}`);
+check("nor \"Used this turn\": the 0 AP blocks nothing (Lucas, v0.1.25)", ended && first.says === "", first.says);
 check('with "You too" on, alone in the area, he gets his own Save on the card', first.rows.join() === "Ragde (level 1)", first.rows);
 const tier = first.msg ? await T.save(first.msg, 1, 2, "Ragde (level 1)") : 0;
 check("and he can roll it", tier === 1, tier);

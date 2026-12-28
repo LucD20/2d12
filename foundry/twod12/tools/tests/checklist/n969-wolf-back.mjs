@@ -4,7 +4,7 @@
 // Do: Open its report, press Move back, then walk the same way.  Expect: The same 7, with no second Advance. Move back shows only in the open report.
 // Do: Place an area over a token and point at that token.  Expect: The area's tooltip shows.
 // The report comes with a Reaction to the movement: Durgan (level 1) answers with Rebuke. The moment, its card, its report and Move back are moment.mjs's.
-import { mapTable, pageOf, check, needsEyes, note, done, pause, until, aim } from "./_x-c.mjs";
+import { mapTable, pageOf, check, needsEyes, done, pause, until, aim } from "./_x-c.mjs";
 const K = await mapTable();
 const MO = await K.mod("moment");
 const wolf = K.actor("Wolf"), durgan = K.actor("Durgan (level 1)"), kaela = K.actor("Kaela (level 1)");
@@ -36,14 +36,16 @@ check("Move back: the Wolf is where it started, its AP and squares as before", h
 const again = await K.dragWhole(w, ...way);
 check("the same way again uses the same 7, with no second Advance", again.why === "" && state().at === "9,8" && state().ap === ap0 - 1 && state().left === 0, [again, state()]);
 
-// ---- (past the Expect, for the note) where Rebuke could also come one square later: Move back stops there, partway
+// ---- (past the Expect; Lucas, v0.1.25: it gives back what the squares had cost) where Rebuke could also come one square later: Move back stops there, partway
 await K.co(wolf).update({ "flags.twod12.ap": ap0, "flags.twod12.moveLeft": 0, "flags.twod12.diagPar": 0 }); for (const e of [...wolf.effects]) await e.delete();
 K.put(w, 5, 5); K.put(d, 4, 5); game.combat.round += 1; await K.co(durgan).update({ "flags.twod12.ap": 4, "flags.twod12.rap": 1 }); await K.own(durgan, "Rebuke", "action").unsetFlag("twod12", "used");
 (await K.mod("moveseq")).newMoveAction(K.co(wolf).id);
 for (const m of [...K.messages]) await m.delete();
 const second = await walk(); await click(second.report.querySelector(back));
-const part = state(), rest = way.slice(way.findIndex(q => q.join() === part.at) + 1); await K.dragWhole(w, ...rest);
-note(`for Lucas to decide (bugs-C.md; the Expect walks the whole way back): Move back partway, at ${part.at}, gives back ${part.left} squares for the 5 that way had cost; the rest of the same way then leaves ${state().ap} AP and ${state().left} squares.`);
+const part = state(), rest = way.slice(way.findIndex(q => q.join() === part.at) + 1);
+check("Move back partway, 3 squares that had cost 5 (Difficult Terrain and a second diagonal): 5 come back, the AP stays spent", part.at === "6,6" && part.left === 5 && part.ap === ap0 - 1, part);
+await K.dragWhole(w, ...rest);
+check("and the rest of the same way uses them up, with no second Advance", state().at === "9,8" && state().ap === ap0 - 1 && state().left === 0, state());
 
 // ---- the tooltip
 const free = await K.zoneTip(9.5, 8.5);

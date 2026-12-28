@@ -1,6 +1,6 @@
 # Bugs found by the group E tests
 
-**The certain ones are fixed in v0.1.24** (2026-12-28). The rest of this file is as it was found, on v0.1.23; what is "For Lucas to decide" still waits.
+**The certain ones are fixed in v0.1.24** (2026-12-28). The rest of this file is as it was found, on v0.1.23; the answers to "For Lucas to decide" are in its section.
 
 Nothing was changed in the system. Each certain bug keeps its red check until it is fixed.
 
@@ -35,6 +35,8 @@ Nothing was changed in the system. Each certain bug keeps its red check until it
 - How sure: sure from the code (the writer and the Fable reviewer read the same path); not seen in a real Foundry.
 
 ## For Lucas to decide
+
+**Lucas answered on 2026-12-28:** 5, the Evade by itself is enough: no button.
 
 No red check: it may be on purpose.
 

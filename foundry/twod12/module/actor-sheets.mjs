@@ -1458,7 +1458,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const gk = target.dataset.grantEffect ? { grantKey: { effectId: target.dataset.grantEffect, index: Number(target.dataset.grantIndex) || 0 } } : {};
     const off = target.dataset.off ? { override: true, offWarned: true } : {};
     if (off.override) ui.notifications.warn(`${item.name}: ${target.dataset.off}. Used anyway.`);
-    await useAction(this.actor, item, { ...(target.dataset.ap ? { rdState: { ap: Number(target.dataset.ap) || 0 } } : {}), ...(target.dataset.weaponId ? { weaponId: target.dataset.weaponId } : {}), ...(event?.shiftKey ? { noGrant: true } : gk), ...off });
+    await useAction(this.actor, item, { ...(target.dataset.ap ? { rdState: { ap: Number(target.dataset.ap) || 0 } } : {}), ...(target.dataset.weaponId ? { weaponId: target.dataset.weaponId, oneWeapon: true } : {}), ...(event?.shiftKey ? { noGrant: true } : gk), ...off });
   }
   /**
    * v0.0.447 (Lucas: "Click in a hook shows what it does. Same with escalation. Dont add an underline or anything, just allow click to open it"):

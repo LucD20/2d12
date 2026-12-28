@@ -31,6 +31,8 @@ check("the ruler takes the first square of rubble as 1 and the second as 2 more"
 check("on open ground the drawn area holds what the ruler prices at 3 or less, and no more", !off().some(q => q.at !== "8,5"), off());
 check("through the rubble too: the square past it, 4 by the ruler, is not in the drawn area", ruler(8, 5) === 4 && !drawn().has("8,5"), off());
 { const R = await K.mod("moverules"), m = { evading: true, first: true, firstFree: true }; check("Darkness she can't see in stays out of the drawn area, as the drag refuses it; rubble doesn't", R.enterCostOf(m, { dark: true }) === Infinity && R.enterCostOf(m, { region: true }) === 0, [R.enterCostOf(m, { dark: true }), R.enterCostOf(m, { region: true })]); }
+const flag = () => c.combatant.getFlag("twod12", "ignoreTerrain"), far = await refused(8, 5);
+check("a drag refused for being too far keeps the free square (Lucas, v0.1.25): the ruler still takes the first rubble as 1", /Evade has 3 squares left/.test(far) && flag() === "dt1" && ruler(6, 5) === 1, [far, flag(), ruler(6, 5)]);
 const went = await W.drag(syl.token, 6, 5);
 check("dragged into the rubble: the bar takes 1, as the ruler said", went && syl.token.col === 6 && left() === 2, [went, syl.token.col, bar()]);
 check("the area drawn again, its free square used, agrees with the ruler and the bar", drawn().has("7,5") && !drawn().has("8,5") && !off().length, [left(), off()]);

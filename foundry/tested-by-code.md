@@ -9,6 +9,15 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
+### n1036-gm-begins · v0.1.25 · Only the GM begins
+Setup: A fight with **Tobin (level 1)**, whose player is connected, and a creature with an Action at the start of the encounter.
+Do: Look at the Start of the Encounter card as the player, before the GM's Begin.
+Expect: The Action buttons are off ("The GM begins first."). See the card works.
+Do: As the GM, press Begin.
+Expect: The player's Action buttons are on.
+Do: As the player, use Tumble on three creatures and look at its card.
+Expect: The order can be changed, with no Begin: "Set the order: the GM begins."
+
 ### n1035-damage-once · v0.1.24 · A Save card's damage is dealt once
 Setup: The test Save chain of chain-save, against **Aveline (level 1)** and **Durgan (level 1)**.
 Do: Roll the Saves, press Damage, and press it again while the damage is landing.
@@ -875,6 +884,8 @@ Do: Click the result on the card, then one of the weapon's properties.
 Expect: The rules page opens at that property.
 Do: Open Durgan's Basic Attack and click Thrown in the weapon's column.
 Expect: Only that column changes, and its Roll button says (thrown).
+Do: Open Sylwen's Basic Attack from her sheet.
+Expect: The same Weapon line, with the Fists.
 
 ### n987-heckle-pick · v0.0.987 · Heckle's target, and the small windows
 Setup: A fight: **Tobin (level 1)**, **Aveline (level 1)** and **Durgan (level 1)** near the **Ogre Chieftain**. Do it in Modern, then look once in Classic.
@@ -886,6 +897,8 @@ Do: With too few AP left, use Shake Off with Durgan (an Action used at once, wit
 Expect: A small window: "Use it anyway" in red at the left, Cancel at the right.
 Do: End the encounter.
 Expect: The small window shows the Momentum and three rows. One click answers.
+Do: With 0 AP, open an Action with one Version (Basic Attack).
+Expect: Its window says that the AP are missing, and Roll still works.
 
 ### n990-order-glance · v0.0.990 · The turn order over the HUD
 Setup: A fight with **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, the **Orc Warrior** and the **Ogre Chieftain**, begun, Turn order "In the HUD". Aveline selected. Do it in Modern, then look once in Classic.
@@ -1131,6 +1144,8 @@ Do: Open its report, press Move back, then walk the same way.
 Expect: The same 7, with no second Advance. Move back shows only in the open report.
 Do: Place an area over a token and point at that token.
 Expect: The area's tooltip shows.
+Do: Where the Reaction could also come partway, press Move back and pick that square.
+Expect: What the squares gone back had cost comes back (5 for 3 with Difficult Terrain), and the AP stays spent.
 
 ### n989-pew-drag · v0.0.989 · A drag over the edge of a pew
 Setup: The Burnt Chapel, a fight on Tobin's turn: **Tobin (level 1)** on the floor diagonal to a pew's corner square, **Kaela (level 1)** on the floor beside both squares.
@@ -1142,7 +1157,7 @@ Expect: It moves; no message about Kaela's space.
 ### n974-woven-seal · v0.0.974 · A Woven spell shows on its caster
 Setup: A fight with **Tirza (level 1)** and the **Ash Acolyte** 3 squares away, on her turn.
 Do: Cast Borrowed Pace on it until its Save is a Tier 1 or 2.
-Expect: Tirza's token has a teal diamond seal with its Effect's picture (a generic wing: for Lucas to decide).
+Expect: Tirza's token has a teal diamond seal with the spell's picture.
 Do: Open her Situational tab, then end her turn and look again.
 Expect: A Borrowed Pace row says "Held on Ash Acolyte" and the rounds left. End it is there on her turn only.
 Do: On her next turn, press End it.
@@ -1230,7 +1245,7 @@ Expect: Nothing flickers in the dock, and the +1 stays.
 
 ### w949-paladin-looks · v0.0.949 · What code can't see: Lay On Hands' line, the Guard ledger
 Do: When **Durgan (level 1)** uses Lay On Hands on an ally 5 or more squares away, press "Advance 4".
-Expect: The straight-line bar opens, and he stops after 4 squares.
+Expect: The straight-line bar opens, and he stops after 4 squares. The squares are free: he pays Lay On Hands' own AP only.
 Do: When damage meets Guard, click the "=" beside Undo.
 Expect: The Guard line is easy to find in the report.
 
@@ -1288,6 +1303,8 @@ Do: When **Sylwen (level 1)**, wearing a Cuir Bouilli dropped on her, evades nex
 Expect: The drawn area, the ruler and the Evade's bar agree, and the next drag is refused when too few squares are left.
 Do: With a Dirk and the Recurve Bow in hand, look at the HUD's Basic Attack line.
 Expect: The Distance is the part cut, and the Action's name is whole.
+Do: Drag her too far through the rubble, then a legal way into it.
+Expect: The refused drag keeps the free square: the first square of rubble still costs 1.
 
 ### n918-sent-button · v0.0.918 · A button sent from Create Button
 Do: Open Create Button, write "Body Check, DC 13" and press Send to chat.
@@ -1382,7 +1399,7 @@ Setup: In a started combat, give **Ragde (level 1)** his Fire Gate (Channel Elem
 Do: Use Heat Haze's 0 AP Version from the roll dialog, and once from the Token HUD.
 Expect: No Area to place and no Area button in the dialog. Heat Haze (Smoke) is on Ragde.
 Do: Have the Orc Strike the ally.
-Expect: The Orc's roll dialog shows Medium cover (2 Field Banes) from Ragde, not Low.
+Expect: The Orc's roll dialog shows Medium cover (2 Field Banes), not Low, and says that Ragde is in the way.
 Do: Remove the Effect (or switch the Fire Gate off) and open the Strike again.
 Expect: It is Low again.
 Do: Use the 1 AP Version.
@@ -1406,7 +1423,7 @@ Expect: No damage card, and the Effect goes when it leaves.
 
 ### w949-ragde-looks · v0.0.949 · What code can't see: Heat Haze's uses and Saves
 Do: When **Ragde (level 1)** uses Heat Haze's 1 AP a second time in an encounter, after its 0 AP.
-Expect: The first use had no "Used this encounter" warning, the second has it.
+Expect: The first use had no "Used this encounter" or "Used this turn" warning, the second has it.
 Do: When he places it with "You too" on.
 Expect: He gets his own Save on the map.
 Do: When it is another creature's turn, switch the smoke off with the 0 AP.
@@ -1571,11 +1588,11 @@ Expect: Its row is gone for everyone.
 Do: Target the Orc Warrior again beside the others (Shift+T) and click the crosshairs.
 Expect: It comes back last.
 Do: Look at the card as a player who doesn't own Tobin.
-Expect: No handles, arrows, crosses or Begin, only "Tobin sets the order, then begins."
+Expect: No handles, arrows, crosses or Begin, only "Tobin sets the order, then the GM begins."
 
 ### chain-begin · v0.0.783 · Begin: one window a creature, in order
 Setup: Give the **Orc Warrior** an Effect "rolls against them, 1 Bane, only Tumble" (action:name:tumble). **Tobin**'s card, with his player logged in.
-Do: Click Begin: Appeal.
+Do: As the GM, click Begin: Appeal (the player's card has no Begin).
 Expect: One window at a time on the player's screen, "(link 1 of 3)" then "(link 2 of 3)", each against that creature's Appeal DC. Begin can't be clicked twice, and the order can't change any more.
 Do: Open each window's Banes.
 Expect: The Orc Warrior's has its 1 Bane, the others don't.

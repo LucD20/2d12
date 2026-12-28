@@ -687,7 +687,7 @@ export function nonRollCardHtml(m, view = FULL_VIEW) {
 // gone (its creature died or left), left (never reached).
 const fai = (c, cls = "") => `<i class="fa-solid ${c}${cls ? ` ${cls}` : ""}" aria-hidden="true"></i>`;
 const chainIconBtn = (icon, label, act, extra = "", off = false) => `<button type="button" class="cc-icon ${extra}" data-chn="${act}" aria-label="${esc(label)}"${off ? " disabled" : ""}>${fai(icon)}</button>`;
-/** Pure: may this viewer change the chain's order and begin it (the card's author, an owner of its creature, the GM)? */
+/** Pure: may this viewer change the chain's order (the card's author, an owner of its creature, the GM)? Begin is the GM's alone (v0.1.25). */
 export const chainCanOrder = (ch, view = FULL_VIEW) => !!(view.gm || view.author || view.owns?.(ch?.actorUuid ?? ""));
 /** Pure: the rows in the chain's order. */
 export const chainRows = ch => { const by = new Map((ch?.rows ?? []).map(r => [r.i, r])); return (ch?.order ?? []).map(i => by.get(i)).filter(Boolean); };
@@ -730,8 +730,10 @@ export function chainParts(ch, view = FULL_VIEW, { link = "link " } = {}) {
   let foot = "";
   if (before) {
     const chips = (ch.chips ?? []).length ? ch.chips : [{ label: "" }];
-    foot = canOrder ? `<div class="chn-ft${chips.length > 1 ? " many" : ""}">${chips.length > 1 ? "" : `<span class="chn-count">${n} ${ch.kind === "save" ? "Save" : "roll"}${n === 1 ? "" : "s"}, top first</span>`}<span class="chn-begins">${chips.map((c, k) => `<button type="button" class="cc-btn small primary chn-begin" data-chn="begin" data-k="${k}"${n ? "" : " disabled"}>${fai("fa-play")} Begin${c.label ? `: ${esc(c.label)}` : ""}</button>`).join("")}</span></div>`
-      : `<div class="chn-ft"><span class="chn-busy">${fai("fa-hourglass-half")} ${esc(ch.userName || "Its user")} sets the order, then begins.</span></div>`;
+    // v0.1.25 (Lucas): only the GM begins a chain (the GM and the player at once opened two windows); the player still sets the order
+    foot = canOrder && !view.gm ? `<div class="chn-ft"><span class="chn-busy">${fai("fa-hourglass-half")} Set the order: the GM begins.</span></div>`
+      : canOrder ? `<div class="chn-ft${chips.length > 1 ? " many" : ""}">${chips.length > 1 ? "" : `<span class="chn-count">${n} ${ch.kind === "save" ? "Save" : "roll"}${n === 1 ? "" : "s"}, top first</span>`}<span class="chn-begins">${chips.map((c, k) => `<button type="button" class="cc-btn small primary chn-begin" data-chn="begin" data-k="${k}"${n ? "" : " disabled"}>${fai("fa-play")} Begin${c.label ? `: ${esc(c.label)}` : ""}</button>`).join("")}</span></div>`
+      : `<div class="chn-ft"><span class="chn-busy">${fai("fa-hourglass-half")} ${esc(ch.userName || "Its user")} sets the order, then the GM begins.</span></div>`;
   } else if (!over) foot = view.gm ? `<div class="chn-ft"><span class="chn-count">${esc(ch.label ? `${ch.label}, top first` : "top first")}</span><button type="button" class="cc-btn small chn-stop" data-chn="stop">${fai("fa-hand")} Stop the chain</button></div>` : "";
   else if (stop && ch.kind === "save") foot = `<div class="chn-end stop">${fai("fa-ban")}<span><b>The chain stops:</b> ${esc(stop.name)}'s Save is a Tier ${esc(stop.tier)}${stop.crit ? ", a Critical" : ""}.</span></div>`;   // v0.0.784
   else if (stop) foot = `<div class="chn-end stop">${fai("fa-ban")}<span><b>The chain stops:</b> Tier ${esc(stop.tier)} against the ${esc(stop.name)}.${ch.move ? ` ${esc(ch.userName || "The user")} stops in the last square before it.` : ""}</span></div>`;

@@ -4,7 +4,7 @@
 // Do: Drag the Ogre Chieftain to the top, then move it down one with its arrow.   Expect: The order changes for everyone each time.
 // Do: Remove the Orc Warrior with its cross.                                       Expect: Its row is gone for everyone.
 // Do: Target the Orc Warrior again and click the crosshairs.                       Expect: It comes back last.
-// Do: Look at the card as a player who doesn't own Tobin.   Expect: No handles, arrows, crosses or Begin, only "Tobin sets the order, then begins."
+// Do: Look at the card as a player who doesn't own Tobin.   Expect: No handles, arrows, crosses or Begin, only "Tobin sets the order, then the GM begins."
 // Three clients (_x-f.mjs): the GM, Tobin's player and Kaela's. Every button and the drag are pressed on the card as that client's chat log drew it.
 // The page has no layout (every place is 0): the drag's events prove what the card does with them, not where the mouse was.
 import { check, needsEyes, note, done } from "./_kit.mjs";
@@ -37,12 +37,12 @@ for (const [id, who] of [["tobin", "Tobin's player"], ["gm", "the GM"]]) {
 }
 const other = await cardOn(T, "kaela"), none = await T.kaela((K, X) => ({ grips: X.chainEl().querySelectorAll(".chn-grip").length, buttons: X.chainEl().querySelectorAll("[data-chn]").length }));
 check("a player who doesn't own Tobin has no handles, arrows, crosses, crosshairs or Begin", none.grips === 0 && none.buttons === 0, none);
-check("only \"Tobin sets the order, then begins.\"", other.foot === "Tobin sets the order, then begins.", other.foot);
+check("only \"Tobin sets the order, then the GM begins.\"", other.foot === "Tobin sets the order, then the GM begins.", other.foot);
 // "Target the Orc Warrior again" with a plain target, which lets go of the others
 await T.gm((K, X, n) => { X.actor(n).token.object.setTarget(true, { releaseOthers: true }); X.press("retarget"); }, ORC);
 const lone = await rowsNow(++rev);
 note("\"Target the Orc Warrior again\": wrong from the start. The crosshairs read every creature targeted now, so the others must stay targeted (Shift+T).");
-note(`With the Orc Warrior alone targeted the chain is ${lone.gm.join(", ")} alone. Lucas's to decide: bugs-F.md.`);
+note(`With the Orc Warrior alone targeted the chain is ${lone.gm.join(", ")} alone. As Lucas wants it (v0.1.25).`);
 await T.stop();
 
 // the card is the GM's (the GM used Tumble for Tobin): the player's order is asked of the GM's client, which writes it

@@ -17,7 +17,7 @@ check("the straight-line bar opens, with its Advance 4 button", /Lay On Hands/.t
 await go.click(); await until(() => over); await pause(60);
 check("pressed, he goes straight toward her and stops after 4 squares", K.at(d) === "9,5" && way.every(p => p.endsWith(",5")) && !bar(), way);
 await used;
-note(`for Lucas to decide (bugs-C.md; not in the Expect): with its 4 squares of Setup the Action takes him from 4 AP to ${K.flag(durgan, "ap")}: 1 for it, the rest for an Advance.`);
+check("the Setup's squares are free (Lucas, v0.1.25): the Action's own 1 AP is all he pays, and no free squares are left", K.flag(durgan, "ap") === 3 && !Number(K.flag(durgan, "freeMove")) && !Number(K.flag(durgan, "moveLeft")), ["ap", "freeMove", "moveLeft"].map(k => K.flag(durgan, k)));
 
 // ---- damage that meets his Guard
 const E = await K.mod("effects"), CC = await K.mod("ccdamage");

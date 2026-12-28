@@ -3,7 +3,7 @@
 // the chain."; the book, Chapter 7, Chain; the plan archive/foundry-plans/chain-plan.md 4.1, 4.2, 4.5 and its "Decided" list).
 // A [Chain] Action used against 2 or more creatures stores its links on its own card (flags.twod12.chainRun); chatcards.mjs chainBlockHtml draws
 // them for each viewer. Before Begin the card's author, an owner of its creature or the GM reorders them (drag or arrows), removes one or targets
-// again; Begin locks the order and walks the links one at a time, top first: each link is the user's roll against that creature (the roll kind:
+// again; Begin (the GM's alone since v0.1.25) locks the order and walks the links one at a time, top first: each link is the user's roll against that creature (the roll kind:
 // a dc:targets Check chip, inline.mjs doCheck with vsCreature), on the user's answerer's client (healwin.mjs answererFor: an active player owner, else the
 // GM). After each link its Tier goes on its row and the card's stop (system.chainStops, `when` terms: rulequery.mjs chainStopHolds) is read; the
 // card is posted again at the bottom. A link whose creature died or left is skipped (gone); a closed window leaves the row current (Roll, and Skip
@@ -251,7 +251,7 @@ export async function driveChain(id, { roll = rollLink, saveRoll = null } = {}) 
 
 /* ---------------------------------------------------------------- Foundry: the card's controls */
 
-/** Who may order, begin and roll a chain: the card's author, an owner of its creature, the GM. */
+/** Who may order and roll a chain: the card's author, an owner of its creature, the GM (who alone begins it: v0.1.25). */
 async function mayOrder(msg, ch) { return game.user.isGM || msg.isAuthor || !!(await actorOfUuid(ch.actorUuid))?.isOwner; }
 /** v0.0.784: on a Save chain the owner of the creature whose Save is now may also click its Roll (its window opens again). */
 async function maySave(ch) { const r = ch?.kind === "save" ? ch.rows.find(x => x.i === ch.cur) : null; return !!r && !!(await actorOfUuid(r.actorUuid))?.isOwner; }
@@ -267,8 +267,8 @@ async function act(msg, what, el = null, ids = null) {
     if (ch.kind === "save" && ch.cur === -1) await (await import("./inline.mjs")).retargetSave(msg);   // v0.0.784: the Save card's rows follow (found by token, never by place)
     return saveChain(retargetChain(ch, linksNow(ch.actorUuid, me?.getActiveTokens?.()[0]?.document?.uuid ?? "")));
   }
-  if (what === "begin") {   // one Begin: the second click (or another client's) finds the chain begun and does nothing
-    if (ch.cur !== -1) return;
+  if (what === "begin") {   // one Begin: the second click finds the chain begun and does nothing; v0.1.25 (Lucas): the GM's alone
+    if (ch.cur !== -1 || !game.user.isGM) return;
     await saveChain(beginChain(ch, el?.dataset?.k ?? 0, game.user.id));
     return driveChain(ch.id);
   }

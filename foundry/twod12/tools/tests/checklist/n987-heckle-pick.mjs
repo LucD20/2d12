@@ -38,7 +38,6 @@ await sweep; await B.pause(50);
 }
 // ---- 3: with 0 AP. Since v0.0.293 an Action opens its own window, which goes ahead without a question (actions.mjs: spendAP with force); an Action used at once (Shake Off) asks
 note("\"Use an Action that costs more AP\": wrong from the start; most open their own window and go ahead without a question since v0.0.293; Shake Off, used at once, still asks.");
-note("An Action with one Version (his Basic Attack) at 0 AP shows no notice at all, in its window or after it. Lucas's to decide: bugs-B.md.");
 await B.pause(850);   // the bar keeps the selection for a moment after a pick (pickbar.mjs guard)
 delete globalThis.__twod12RollDialog;
 for (let i = 0; i < 3; i++) await B.next(c);
@@ -53,6 +52,13 @@ B.press($(`#twod12-hud .hb-mid [data-item-id="${K.own(dur, "Shake Off", "action"
   check("and the window is of the warning kind (red)", !!w?.classList.contains("pw-warn"), w?.className);
   await B.press(foot[1]); await B.pause(30);
   check("Cancel closes it and the Action isn't used", !!w && !win() && !B.comb(c, dur).getFlag("twod12", "acted"));
+}
+{ // an Action with a window of its own and one Version: the window says it (Lucas, v0.1.25), and still rolls; with AP it says nothing
+  const says = async ap => { let html = ""; await B.C.setAP(B.comb(c, dur), ap, "edited"); globalThis.__twod12RollDialog = (inp, RD, o) => { html = RD.dialogHtml(inp, RD.newState(inp, o?.state ?? null)); return null; };
+    ogre.token.object.setTarget(true, { releaseOthers: true }); await used(dur, "Basic Attack"); delete globalThis.__twod12RollDialog; return { warns: [...html.matchAll(/<div class="rd-warn">.*?<\/i>(.*?)<\/div>/g)].map(m => m[1]), roll: /data-act="roll"(?! disabled)/.test(html) }; };
+  const none = await says(0), some = await says(2);
+  check("0 AP and a Basic Attack (one Version): its window says so, and Roll still works", none.warns.some(w => /AP/.test(w)) && none.roll, none);
+  check("with the AP for it, no such line", !some.warns.some(w => /AP/.test(w)) && some.roll, some);
 }
 // ---- 4: the end
 await game.settings.set("twod12", "momentum", 1); await B.hud();

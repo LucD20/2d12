@@ -1,6 +1,6 @@
 # Bugs found by group A's tests (v0.1.23)
 
-**The certain ones are fixed in v0.1.24** (2026-12-28). The rest of this file is as it was found, on v0.1.23; what is "For Lucas to decide" still waits.
+**The certain ones are fixed in v0.1.24** (2026-12-28). The rest of this file is as it was found, on v0.1.23; the answers to "For Lucas to decide" are in its section.
 
 Nothing was changed in the system. Each certain bug keeps its red check until it is fixed.
 
@@ -22,6 +22,8 @@ Nothing was changed in the system. Each certain bug keeps its red check until it
 - **Sure:** very (the template was drawn by the tests' own small Handlebars; with real Handlebars `../aps` is undefined in the same way).
 
 ## For Lucas to decide
+
+**Lucas answered on 2026-12-28 (branch `pack-answers-13`, v0.1.25):** 3, the refused drag keeps the free square; 4, the sheet offers the Fists too; 5, Try it stays as it is (the test's text was rewritten).
 
 No red check: each may be on purpose.
 

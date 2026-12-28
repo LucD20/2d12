@@ -24,8 +24,8 @@ ok   Stop: the link now and those after are not reached
 removed, then targeted again: Ogre Chieftain, Orc Warrior
 ok   a retarget keeps the kept ones' places, the new ones go last
 --- the card for each viewer
-author / owner / GM controls: true true true | a stranger: false | chn-busy"> Tobin sets the order, then begins.
-ok   the card's author, an owner, the GM order and begin; anyone else reads it
+author / owner / GM controls: true true true | a stranger: false | chn-busy"> Tobin sets the order, then the GM begins.
+ok   the card's author, an owner and the GM set the order, the GM alone begins (v0.1.25); anyone else reads it
 ok   icon buttons have an aria-label, no hover text
 ok   running: the row now names who rolls; Roll and Skip for the GM, Stop the chain
 ok   running, a stranger: Rolling…, no buttons

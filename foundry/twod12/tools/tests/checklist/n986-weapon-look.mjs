@@ -4,8 +4,8 @@
 // 2. Do: Choose Dirk, thrown and roll.   Expect: The Dirk is thrown and leaves her hand.
 // 3. Do: Click the result on the card, then one of the weapon's properties.   Expect: The rules page opens at that property.
 // 4. Do: Open Durgan's Basic Attack and click Thrown in the weapon's column.   Expect: Only that column changes, and its Roll button says (thrown).
-// How: the real roll window on a small page (_x-a.mjs), opened from the HUD's AP chip and pressed by its own buttons. (Opened from the sheet's chip the
-// Weapon line has no Fists: bugs-A.md, for Lucas to decide.)
+// How: the real roll window on a small page (_x-a.mjs), opened from the HUD's AP chip and pressed by its own buttons. (The sheet's stamp
+// opens the same line: Lucas, v0.1.25.)
 import { check, needsEyes, note, done } from "./_kit.mjs";
 import { arm } from "./_kit-chain.mjs";
 import { world, words, press, settle, target, openWindows, pause } from "./_x-a.mjs";
@@ -25,7 +25,12 @@ check("the Weapon line has the Dirk, the Dirk thrown and the Fists", names.join(
 check("a click on each rolls nothing: no message, the Dirk still in hand, one window open", K.messages.length === said && dirk.system.wielded && seen.every(x => x.n === 1), [K.messages.length - said, dirk.system.wielded, seen.map(x => x.n)]);
 check("the window drawn for each choice opens where the last one stood", seen.slice(1).every(x => x.at === "333,77"), seen.map(x => x.at));
 check("the card follows: the choice pressed, its distance and its damage", seen.map(x => x.on).join(" | ") === "Dirk | Dirk, thrown | Fists | Dirk" && seen.map(x => x.dist).join(" | ") === "1 | Thrown 4 / 8 / 12 | 1 | 1" && new Set(seen.slice(0, 3).map(x => x.t2)).size === 3 && seen[3].t2 === seen[0].t2, seen);
-
+{ // the sheet's stamp of the same Action: the same Weapon line, the Fists too, and each choice stays picked
+  await win().close(); const sheet = await W.open(syl), id = K.own(syl, "Basic Attack", "action").id;
+  const stamp = sheet.element.querySelectorAll('[data-action="useStamp"]').find(b => b.closest("[data-item-id]")?.dataset.itemId === id); target(orc); await press(stamp); await pause(300);
+  const from = ways().map(words); await choose("Fists"); const fists = card().on; await choose("Dirk");
+  check("from the sheet's stamp too, the Weapon line has the Fists, and a click picks them (Lucas, v0.1.25)", stamp?.dataset.weaponId === dirk.id && from.join() === names.join() && fists === "Fists" && card().on === "Dirk", [stamp?.dataset.weaponId, from, fists, card().on]);
+}
 console.log("--- 2. thrown");
 await choose("Dirk, thrown"); await press(win().element.querySelector('[data-force="2"]'));
 win().element.querySelector('.rd-go[data-act="roll"]').click(); await pause(500); await settle();
