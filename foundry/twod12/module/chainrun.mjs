@@ -23,7 +23,7 @@ const F = "twod12";
 
 /**
  * The chain at a use. links: [{ uuid (the token's), actorUuid, name, img }] in the order targeted; chips: [{ attr, label, src }] (the card's
- * dc:targets Check chips: one Begin each). kind "roll" (the user rolls against each) or "save" (each creature saves: v0.0.784). ap, via (v0.1.3): the
+ * dc:targets Check chips: with several, one is picked before Begin). kind "roll" (the user rolls against each) or "save" (each creature saves: v0.0.784). ap, via (v0.1.3): the
  * AP of the Version used and the Action whose card it was used from, for what stops it.
  */
 export function newChain({ id = "", kind = "roll", actorUuid = "", userName = "", itemId = "", logId = "", move = false, stops = [], chips = [], links = [], ap = null, via = "" } = {}) {
@@ -78,7 +78,7 @@ export function chainOutcome(ch) {
 }
 /** The link's words for its roll ("link 2 of 4"). */
 export const linkWords = (ch, i) => `link ${ch.order.indexOf(Number(i)) + 1} of ${ch.order.length}`;
-/** The Check chips of a card's text that roll against the targets' DCs (dc:targets): [{ attr, label, src }], one Begin each, in the text's order. */
+/** The Check chips of a card's text that roll against the targets' DCs (dc:targets): [{ attr, label, src }], in the text's order. */
 export function chainChipsIn(texts, attrs = { body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct" }) {
   const out = [], seen = new Set();
   for (const t of texts ?? []) for (const m of String(t ?? "").matchAll(/@Check\[([^\]]*)\]/g)) {
@@ -276,8 +276,10 @@ async function act(msg, what, el = null, ids = null) {
     if (ch.cur !== -1 || !game.user.isGM || begun.has(ch.id)) return;
     const many = (ch.chips ?? []).length > 1, k = many ? ch.pick : 0;
     if (many && !ch.chips[k]) return ui.notifications.info(`${ch.userName || "Its user"} picks the Attribute first.`);
+    const go = beginChain(ch, k, game.user.id);
+    if (go === ch) return;
     begun.add(ch.id);
-    await saveChain(beginChain(ch, k, game.user.id));
+    try { await saveChain(go); } catch (e) { begun.delete(ch.id); throw e; }
     return driveChain(ch.id);
   }
   if (what === "roll") {   // the row now's window again (a closed window, a player who left): this client walks on

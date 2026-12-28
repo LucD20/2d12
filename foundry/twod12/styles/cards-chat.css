@@ -1597,7 +1597,8 @@
 .twod12-type .twod12.chat.cc .cc-card .chn-end.stop svg { color: var(--ui-warn-ink); }
 .twod12-type .twod12.chat.cc .cc-card .chn-end.ok svg { color: var(--ui-ok-ink); }
 .twod12-type .twod12.chat.cc .cc-card .chn-begins { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
-.twod12-type .twod12.chat.cc .cc-card .chn-pickrow { margin-bottom: 6px; }
+.twod12-type .twod12.chat.cc .cc-card .chn-pickrow { margin-bottom: 4px; }
+.twod12-type .twod12.chat.cc .cc-card .chn-pickrow + .chn-ft { border-top: 0; padding-top: 0; }
 .twod12-type .twod12.chat.cc .cc-card .chn-begin[disabled] { opacity: 0.45; cursor: default; }
 .twod12-type .twod12.chat.cc .cc-card .chn-stop { display: inline-flex; align-items: center; gap: 5px; }
 .twod12-type .twod12.chat.cc .cc-card .chn-it .cc-icon[data-chn="skip"] { margin-left: 2px; }

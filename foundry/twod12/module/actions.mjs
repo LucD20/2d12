@@ -1804,7 +1804,7 @@ export async function useAction(actor, item, opts = {}) {
     } catch (e) { console.warn("twod12 | the Save card's first look", e); ccModel = null; }
   }
   // v0.0.783 ([Chain], Lucas 2026-12-15): a [Chain] Action used against 2 or more creatures lists them on its card, in order, until Begin
-  // (chainrun.mjs; the state is flags.twod12.chainRun, drawn for each viewer by twod12.mjs ccRender); its dc:targets chips become its Begin buttons
+  // (chainrun.mjs; the state is flags.twod12.chainRun, drawn for each viewer by twod12.mjs ccRender); its dc:targets chips are what its Begin rolls
   let chainRun = null;
   // v0.0.784: a [Chain, Save] Action's links are the creatures its Save card lists (each saves in turn: chainrun.mjs saveHere)
   // v0.0.977 (Lucas: "Build layout A"): Assess has its own card, the roll and what is learned in one (chatcards.mjs assessCardHtml); with no target it keeps the roll's

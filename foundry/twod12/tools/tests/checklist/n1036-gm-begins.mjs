@@ -14,8 +14,8 @@ await T.tobin((K, X) => X.press("pick", null, 0)); await pause(250);
 // the GM begins while the player still changes the order: the change that crosses the Begin is dropped, the chain goes on
 await Promise.all([T.gm((K, X) => X.press("begin")), T.tobin((K, X) => X.press("down", "Orc Warrior"))]); await pause(900);
 const open = await openWindows(T);
-const run = await T.gm(K => K.messages.findLast(m => m.getFlag("twod12", "chainRun")).getFlag("twod12", "chainRun").cur);
-check("the GM's Begin opens one window, on the player's screen, and a change of the player's at that instant doesn't unbegin it", Object.keys(open).join() === "tobin" && open.tobin.length === 1 && run >= 0, [open, run]);
+const run = await T.gm(K => K.messages.findLast(m => m.getFlag("twod12", "chainRun")).getFlag("twod12", "chainRun")), order = run.order.map(i => run.rows.find(r => r.i === i).name).join();
+check("the GM's Begin opens one window, on the player's screen, and a change of the player's at that instant doesn't unbegin it: it is there whole or not at all", Object.keys(open).join() === "tobin" && open.tobin.length === 1 && run.cur >= 0 && ["Orc Warrior,Goblin Sneak,Ogre Chieftain", "Goblin Sneak,Orc Warrior,Ogre Chieftain"].includes(order) && run.rows.find(r => r.i === run.order[0]).state === "now", [open, run.cur, order]);
 
 // ---- the Start of the Encounter card
 const look = id => T[id](async (K, X) => {
