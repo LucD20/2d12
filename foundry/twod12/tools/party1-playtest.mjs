@@ -599,9 +599,9 @@ export const PARTY1_CARDS = [
     distance: "6 sq.",
     area: "2 Burst",
     body: [
-      { label: "Effect", text: "For 1 round, the Area is **[OT: Obscured]**, and whenever a creature inside it uses an Action that doesn't move them, they take **[V] 2 Fi** after the Action resolves (once, its Linked Actions included)." }
+      { label: "Effect", text: "For 1 round, the Area is [OT: Obscured], and whenever a creature inside it spends AP on an Action on their turn during which they don't leave their square, they take [V] 2 Fi after the Action resolves." }
     ],
-    overcast: { school: ["carry", "echo"] },
+    overcast: { school: ["carry", "echo", "safe"] },
     foundry: { img: "icons/svg/fog.svg", folder: "Spells", areaCfg: { targets: "all", keep: true, rounds: 1 }, version: { fx: { all: ["{{fx:Heat Shimmer}}"] } }, automation: "gold", automationNote: "the 2 Burst Zone (1 round): [OT: Obscured] for everyone; a creature inside it has Shimmering Heat, and after they use an Action that doesn't move them, a [V] 2 Fi damage card targets it. By hand: its Overcast (not at rank 1)." }
   },
   {

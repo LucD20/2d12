@@ -104,7 +104,7 @@ With ranks above the ones a spell writes, you can cast a stronger version of it.
 **The most you can spend.** In one casting, you can spend Surge on stretches up to your **Escalation minus 1**. The cost printed beside the spell's AP doesn't count. An NPC uses the number of the round in place of their Escalation.
 
 > [!example]
-> Lana has Fire 2 and Evocation 2 and casts [[Fire Bolt]] (Fire 1 • Evocation 1). She has one rank to spare in each: one for Carry, and one for the bolt's own stretch, a second target. Each costs 1 Surge. At Escalation 3 she can spend 2 on stretches, so she buys both. At Escalation 2 she would have to choose.
+> Lana has Fire 2 and Evocation 2 and casts [[Fire Bolt]] (Fire 1 • Evocation 1). She has one rank to spare in each: one for Carry, and one for the bolt's own stretch, a splash on a nearby creature. Each costs 1 Surge. At Escalation 3 she can spend 2 on stretches, so she buys both. At Escalation 2 she would have to choose.
 
 ## Overreach
 

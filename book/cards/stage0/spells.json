@@ -52,7 +52,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "another creature within the spell's normal range and 2 squares of the target is also a target (the same roll)."
+      "text": "another creature within the spell's normal range and 2 squares of the target takes [V] 1d4! Fi on a Tier 2 or [V] 1d6! Fi on a Tier 3 (no Critical or Bloodied)."
      }
     ]
    },
@@ -88,7 +88,7 @@
      "keep": true,
      "rounds": 2
     },
-    "automationNote": "the Zone (2 rounds): Hazardous Terrain for every creature [HT: Entering, Turn], [V] 2 + 1d6! Fi a hit, once a turn-cycle, one roll for the creatures it affects at once; the 3 AP Version a 2 Burst, also Difficult Terrain while it burns; placing it again ends your earlier one. Its Overcast (not at rank 1): the Lingering goes to each creature the fire affects, and Safe leaves it and the damage to enemies."
+    "automationNote": "the Zone (2 rounds): Hazardous Terrain for every creature [HT: Entering, Turn], [V] 2 + 1d6! Fi a hit, once a turn-cycle, one roll for the creatures it affects at once; the 3 AP Version a 2 Burst, also Difficult Terrain; placing it again ends your earlier one. Its Overcast (not at rank 1): the Lingering goes to each creature the fire affects, and Safe leaves it and the damage to enemies."
    },
    "blocks": [
     {
@@ -114,7 +114,7 @@
      "body": [
       {
        "label": "Effect",
-       "text": "For 2 rounds, the Area is Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 + 1d6! Fi. The Area is also Difficult Terrain for every creature while it burns."
+       "text": "For 2 rounds, the Area is Difficult Terrain and Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 + 1d6! Fi."
       }
      ],
      "foundry": {
@@ -126,12 +126,6 @@
      }
     }
    ],
-   "after": [
-    {
-     "label": "Special",
-     "text": "When you use Burning Ground again, your earlier one ends; a creature it already affected this turn-cycle isn't affected again."
-    }
-   ],
    "overcast": {
     "school": [
      "carry",
@@ -140,7 +134,7 @@
     ],
     "stretches": [
      {
-      "surge": 1,
+      "surge": 2,
       "text": "a creature the fire affects also gains Lingering [V] 1d4 Fi (Bo/In).",
       "gives": "Lingering [V] 1d4 Fi (Bo/In)"
      }
@@ -151,20 +145,21 @@
    "name": "Cinder Stride",
    "category": "Spell",
    "level": 1,
-   "ranks": "Fire 1 • Evocation 1",
+   "ranks": "Fire 1 • Alteration 1",
    "flavor": "You run, and the ground catches where your feet leave it; the heat clings to you like a cloak.",
    "frequency": "Round",
    "cost": "2 AP",
    "traits": [
-    "focus",
+    "power",
     "move",
+    "focus",
     "spell"
    ],
    "target": "You",
    "body": [
     {
      "label": "Effect",
-     "text": "You [[Advance]]; your [[Trail]] is Hazardous Terrain for 2 rounds [HT: Entering, Turn]: [V] 2 Fi. You gain **Cinder Mantle** (1 round): Guard equal to 2 + your Power Modifier, and Fire Resistance equal to 2 + your Power Modifier while that Guard lasts. If you already have a higher Guard, the Resistance ends once you have lost as much Guard as the Mantle gave. If you gain a higher Guard than your current Guard from another effect while the Mantle lasts, the Resistance ends."
+     "text": "You [[Advance]]; your [[Trail]] is Hazardous Terrain for 2 rounds [HT: Entering, Turn]: [V] 2 Fi. You gain **Cinder Mantle** (1 round): Guard equal to 2 + your Power Modifier and Fire Resistance equal to 2 + your Power Modifier."
     }
    ],
    "overcast": {
@@ -177,9 +172,9 @@
     "img": "icons/svg/fire.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "the Advance starts on use (its movement bar; the card's Advance button too), then the Trail is placed from the squares you left once it ends (its free squares used up, End movement, or the turn's end; Move back takes squares off): a Zone of 2 rounds, Hazardous Terrain [HT: Entering, Turn] [V] 2 Fi, one area; Unburnt keeps you immune. Cinder Mantle on you: its own Guard 2 + Power and Fire Resistance 2 + Power, 1 round; it ends when its Guard reaches 0 or a higher Guard is applied. By hand: its Overcast (not at rank 1).",
+    "automationNote": "the Advance starts on use (its movement bar; the card's Advance button too), then the Trail is placed from the squares you left once it ends (its free squares used up, End movement, or the turn's end; Move back takes squares off): a Zone of 2 rounds, Hazardous Terrain [HT: Entering, Turn] [V] 2 Fi, one area; Unburnt keeps you immune. Cinder Mantle on you: Guard 2 + Power and Fire Resistance 2 + Power, 1 round. By hand: its Overcast (not at rank 1).",
     "version": {
-     "text": "You @Move[advance|distance:speed|trail:{{fx:Cinder Stride (Trail)}}]{Advance}; your Trail (the squares you leave) is Hazardous Terrain for 2 rounds [HT: Entering, Turn]: [V] 2 Fi, placed when the Advance ends. You gain Cinder Mantle (1 round): its own Guard (2 + your Power Modifier), and Fire Resistance 2 + your Power Modifier while that Guard lasts; it ends when that Guard is gone or when you gain a higher Guard.",
+     "text": "You @Move[advance|distance:speed|trail:{{fx:Cinder Stride (Trail)}}]{Advance}; your Trail (the squares you leave) is Hazardous Terrain for 2 rounds [HT: Entering, Turn]: [V] 2 Fi, placed when the Advance ends. You gain Cinder Mantle (1 round): Guard 2 + your Power Modifier and Fire Resistance 2 + your Power Modifier.",
      "fx": {
       "all": [
        "{{fx:Cinder Mantle}}"

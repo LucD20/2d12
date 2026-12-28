@@ -348,13 +348,14 @@
    "body": [
     {
      "label": "Effect",
-     "text": "For 1 round, the Area is **[OT: Obscured]**, and whenever a creature inside it uses an Action that doesn't move them, they take **[V] 2 Fi** after the Action resolves (once, its Linked Actions included)."
+     "text": "For 1 round, the Area is [OT: Obscured], and whenever a creature inside it spends AP on an Action on their turn during which they don't leave their square, they take [V] 2 Fi after the Action resolves."
     }
    ],
    "overcast": {
     "school": [
      "carry",
-     "echo"
+     "echo",
+     "safe"
     ]
    }
   }

@@ -868,7 +868,7 @@
     "body": [
      {
       "label": "Effect",
-      "text": "For 2 rounds, the Area is Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 + 1d6! Fi. The Area is also Difficult Terrain for every creature while it burns."
+      "text": "For 2 rounds, the Area is Difficult Terrain and Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 + 1d6! Fi."
      }
     ],
     "foundry": {
@@ -882,12 +882,8 @@
   ],
   "after": [
    {
-    "label": "Special",
-    "text": "When you use Burning Ground again, your earlier one ends; a creature it already affected this turn-cycle isn't affected again."
-   },
-   {
     "label": "Overcast",
-    "text": "Carry, Echo, Safe. **+1 Surge:** a creature the fire affects also gains Lingering [V] 1d4 Fi (Bo/In)."
+    "text": "Carry, Echo, Safe. **+2 Surge:** a creature the fire affects also gains Lingering [V] 1d4 Fi (Bo/In)."
    }
   ],
   "passive": false
@@ -1163,7 +1159,7 @@
  },
  "Cinder Stride": {
   "name": "Cinder Stride",
-  "ranks": "Fire 1 • Evocation 1",
+  "ranks": "Fire 1 • Alteration 1",
   "escalation": null,
   "frequency": "Round",
   "flavor": "You run, and the ground catches where your feet leave it; the heat clings to you like a cloak.",
@@ -1171,15 +1167,16 @@
   "area": null,
   "target": "You",
   "traits": [
-   "focus",
+   "power",
    "move",
+   "focus",
    "spell"
   ],
   "cost": "2 AP",
   "body": [
    {
     "label": "Effect",
-    "text": "You [[Advance]]; your [[Trail]] is Hazardous Terrain for 2 rounds [HT: Entering, Turn]: [V] 2 Fi. You gain **Cinder Mantle** (1 round): Guard equal to 2 + your Power Modifier, and Fire Resistance equal to 2 + your Power Modifier while that Guard lasts. If you already have a higher Guard, the Resistance ends once you have lost as much Guard as the Mantle gave. If you gain a higher Guard than your current Guard from another effect while the Mantle lasts, the Resistance ends."
+    "text": "You [[Advance]]; your [[Trail]] is Hazardous Terrain for 2 rounds [HT: Entering, Turn]: [V] 2 Fi. You gain **Cinder Mantle** (1 round): Guard equal to 2 + your Power Modifier and Fire Resistance equal to 2 + your Power Modifier."
    },
    {
     "label": "Overcast",
@@ -2802,7 +2799,7 @@
    },
    {
     "label": "Overcast",
-    "text": "Carry. **+1 Surge:** another creature within the spell's normal range and 2 squares of the target is also a target (the same roll)."
+    "text": "Carry. **+1 Surge:** another creature within the spell's normal range and 2 squares of the target takes [V] 1d4! Fi on a Tier 2 or [V] 1d6! Fi on a Tier 3 (no Critical or Bloodied)."
    }
   ],
   "blocks": [],
@@ -3777,11 +3774,11 @@
   "body": [
    {
     "label": "Effect",
-    "text": "For 1 round, the Area is **[OT: Obscured]**, and whenever a creature inside it uses an Action that doesn't move them, they take **[V] 2 Fi** after the Action resolves (once, its Linked Actions included)."
+    "text": "For 1 round, the Area is [OT: Obscured], and whenever a creature inside it spends AP on an Action on their turn during which they don't leave their square, they take [V] 2 Fi after the Action resolves."
    },
    {
     "label": "Overcast",
-    "text": "Carry, Echo."
+    "text": "Carry, Echo, Safe."
    }
   ],
   "blocks": [],

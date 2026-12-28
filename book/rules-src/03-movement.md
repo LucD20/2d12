@@ -136,6 +136,7 @@ Rules ask three different questions about movement, and the answers are not the 
 - **Move** with a capital letter always means a **Move Action**: an Action with the [[Chapter 7: Traits|Move]] trait. "Until you use a Move Action" ends only with a Move Action.
 - **"You haven't moved"** is about your own movement: moving with an Action, Evade included. Forced Movement and Reposition are not you moving, and standing up is not moving.
 - **"You haven't left your square"** is about any change of position, Forced Movement and Reposition included. A creature that occupies several squares leaves their square when any square they occupy changes.
+- **Linked Actions.** An Action and its [[Linked Actions]] count as one Action for whether you moved or left your square.
 
 ### Corners
 
@@ -454,6 +455,8 @@ Some Actions have an **Area**, written on its own line, for example **Area: 1 Em
 Every area except a [[Trail]] spreads from a **Point of Origin**: for an Emanation, its target (a creature's space or a square); for a Line, your square, or the square you choose when it has a Distance (see [[Line]]); for a [[Burst]], its corner; for a [[Cone]], your square; for other areas, the point the Action says they start from. Unless an area has its own rule for height (a Line, a Cone), an Emanation, Burst, or Aura extends in all directions in 3D like a circle/sphere around its Point of Origin. The Point of Origin is a place, not the creature that uses the Action, which is still called the origin.
 
 **A dead creature isn't a target of an area,** and an area's effects don't affect them.
+
+**Replacing an area.** When you create an area of terrain with an Action and you already have an active area from that same Action, your earlier area ends, unless the Action says it is **Persistent**. The new area is a fresh one.
 
 ### Cover against an area
 

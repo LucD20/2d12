@@ -6,7 +6,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 |---|---|---|---|---|---|
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 30.4 | 332 |
 | 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 51.5 | 489 |
-| 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 68.3 | 669 |
+| 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 68.7 | 672 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 16.0 | 253 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 9.5 | 125 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 0.9 | 72 |
@@ -129,50 +129,50 @@ Open (to be decided) boxes: 375: "No Zenith is written yet: Zeniths start at lev
 - 115:     #### Teleporting
 - 120:   ### Solid Ground
 - 124:   ### Moving and Leaving Your Square
-- 140:   ### Corners
-- 148: ## Straight Line
-- 162: ## Forced Movement
-- 179:   ### Forced Movement and Height
-- 193:   ### Pushed
-- 206:   ### Pulled
-- 219:   ### Slid
-- 230:   ### Collision
-- 252: ## Reposition
-- 283:   ### Swapping Places
-- 289: ## Steadiness
-- 295: ## Difficult Terrain
-- 303: ## Hazardous Terrain
-- 326:   ### Deadly Hazards
-- 332: ## Obscuring Terrain
-- 349: ## Reach
-- 359:   ### Weapon Range
-- 367:   ### Weapon Actions and Your Weapon
-- 371: ## Engaged
-- 383:   ### Ranged Combat While Engaged
-- 389: ## Flanking
-- 417: ## Line of Effect
-- 430: ## Cover
-- 450: ## Areas
-- 458:   ### Cover against an area
-- 462:   ### Emanation
-- 472:   ### Aura
-- 476:   ### Burst
-- 482:   ### Line
-- 507:   ### Trail
-- 514:   ### Cone
-- 534:   ### Over heads and under feet
-- 547:   ### Other areas
-- 554: ## Light
-- 566:   ### Bright
-- 570:   ### Dim
-- 574:   ### Darkness
-- 578: ## Senses
-- 616:   ### Hiding
-- 634:   ### Sight Senses
-- 641:   ### Other Senses
-- 660:   ### Rules Every Sense Follows
+- 141:   ### Corners
+- 149: ## Straight Line
+- 163: ## Forced Movement
+- 180:   ### Forced Movement and Height
+- 194:   ### Pushed
+- 207:   ### Pulled
+- 220:   ### Slid
+- 231:   ### Collision
+- 253: ## Reposition
+- 284:   ### Swapping Places
+- 290: ## Steadiness
+- 296: ## Difficult Terrain
+- 304: ## Hazardous Terrain
+- 327:   ### Deadly Hazards
+- 333: ## Obscuring Terrain
+- 350: ## Reach
+- 360:   ### Weapon Range
+- 368:   ### Weapon Actions and Your Weapon
+- 372: ## Engaged
+- 384:   ### Ranged Combat While Engaged
+- 390: ## Flanking
+- 418: ## Line of Effect
+- 431: ## Cover
+- 451: ## Areas
+- 461:   ### Cover against an area
+- 465:   ### Emanation
+- 475:   ### Aura
+- 479:   ### Burst
+- 485:   ### Line
+- 510:   ### Trail
+- 517:   ### Cone
+- 537:   ### Over heads and under feet
+- 550:   ### Other areas
+- 557: ## Light
+- 569:   ### Bright
+- 573:   ### Dim
+- 577:   ### Darkness
+- 581: ## Senses
+- 619:   ### Hiding
+- 637:   ### Sight Senses
+- 644:   ### Other Senses
+- 663:   ### Rules Every Sense Follows
 
-Open (to be decided) boxes: 102: "Swimming, currents and holding your breath aren't written yet. Until t"; 107: "Flying isn't written yet: going up and down, ending a turn in the air,"; 112: "Burrowing isn't written yet: surfacing, submerging and underground For"; 117: "Teleporting isn't written yet: Line of Effect, Line of Sight and break"; 190: "Falling isn't written yet: what a creature moved over an edge does, an"; 427: "Targeting walls and objects, and hitting a creature behind a wall you "; 551: "Lines wider than 1 square are not written yet."
+Open (to be decided) boxes: 102: "Swimming, currents and holding your breath aren't written yet. Until t"; 107: "Flying isn't written yet: going up and down, ending a turn in the air,"; 112: "Burrowing isn't written yet: surfacing, submerging and underground For"; 117: "Teleporting isn't written yet: Line of Effect, Line of Sight and break"; 191: "Falling isn't written yet: what a creature moved over an edge does, an"; 428: "Targeting walls and objects, and hitting a creature behind a wall you "; 554: "Lines wider than 1 square are not written yet."
 
 ## 04-health.md: Chapter 4: Health
 
