@@ -41,8 +41,7 @@ check("Save turns on", !save().disabled, c(".cv-foot")?.outerHTML.slice(0, 400))
 console.log("--- 3. saved, then a mistake");
 await press(save()); await settle(60);
 check("it saved: the Action has the word, and the text has no changes", gap.system.rollLabel === "Reach" && /No changes/.test(words(c(".cv-foot"))) && at(/"rollLabel": "Reach"/) >= 0, [gap.system.rollLabel, words(c(".cv-foot"))]);
-put(src().value.replace(/"ap": 1\b/, '"ap": "1"')); await press(g.element.querySelector(".window-header"));
-fire(src(), "keydown", { key: "Escape" }); await settle();
+put(src().value.replace(/"ap": 1\b/, '"ap": "1"')); await settle();
 const bad = row(/"ap": "1"/), msg = words(c(".cv-msgs"));
 check("the line of \"ap\": \"1\" is marked as the error, and only that one", !!bad?.classList.contains("err") && g.element.querySelectorAll("[data-itemcode] .cv-l.err").length === 1, bad?.outerHTML);
 check("a message names it and its line", new RegExp(`Line ${at(/"ap": "1"/) + 1}\\b`).test(msg) && /\bap\b/.test(msg), msg);

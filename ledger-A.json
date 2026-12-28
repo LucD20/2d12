@@ -241,8 +241,8 @@
      {
       "text": "clicking it \"with an Orc Warrior targeted\" is enough",
       "by": "stale",
-      "now": "a button without to:targets goes to the selected token first: with Tobin still selected from step 2 it presses Tobin and the foot names Tobin; unselect him, or send \"Pressed 1\" with to:targets",
-      "evidence": "module/inline.mjs:865-872 handTargetTokens (v0.0.252; kept on purpose in v0.0.849, chipTokens :856)"
+      "now": "wrong from the start: a button without to:targets goes to the selected token first: with Tobin still selected from step 2 it presses Tobin and the foot names Tobin; unselect him, or send \"Pressed 1\" with to:targets",
+      "evidence": "module/inline.mjs:865-872 handTargetTokens (v0.0.252; kept on purpose in v0.0.849, chipTokens :856); the test is of v0.0.918"
      }
     ]
    }
@@ -376,8 +376,8 @@
      {
       "text": "a button's name opens what it names",
       "by": "stale",
-      "now": "only an Effect's name opens its item; a Condition's, a roll's, a movement's (all the buttons on these two cards) and a Use button's name uses it as the icon does, and a right-click opens the rule",
-      "evidence": "module/twod12.mjs:485-488 and :517-526 (v0.0.440), module/inline.mjs openChip:1219-1236 (v0.0.453)"
+      "now": "wrong from the start: only an Effect's name opens its item; the name of a Condition, a roll or a movement (all the buttons on these two cards) uses it as the icon does, and a right-click opens the rule",
+      "evidence": "module/twod12.mjs:481-484 and :517-526 (v0.0.440), module/inline.mjs openChip:1219-1236 (v0.0.453); the test is of v0.0.920"
      }
     ]
    },
@@ -459,29 +459,9 @@
     "n": 1,
     "claims": [
      {
-      "text": "the HUD writes Surge on its badge in the fight",
-      "by": "code",
-      "check": "in the fight the HUD writes Surge on its badge",
-      "mutation": {
-       "file": "module/hudview.mjs",
-       "find": "<span class=\"k\">Surge</span><span class=\"v\">",
-       "replace": "<span class=\"v\">"
-      }
-     },
-     {
-      "text": "the bars write Vigor and Resolve",
-      "by": "code",
-      "check": "the HUD writes Vigor and Resolve on their bars, with the numbers",
-      "mutation": {
-       "file": "module/hudview.mjs",
-       "find": "<b>${left}/${n0(b.max)}${word}</b></span></span></div>`;",
-       "replace": "<b>${left}</b></span></span></div>`;"
-      }
-     },
-     {
       "text": "Surge and the words on both bars are easy to read",
       "by": "script",
-      "how": "in Light, then in Dark (core.uiConfig): on .h3-surge .k, .h3-surge .v, .hb-blbl, .hb-bval, the badge's word and number, and on each bar its word and numbers over both the filled and the empty part: read the text's getComputedStyle color and the first solid background behind it (compositing each see-through layer), and work out the WCAG contrast: 4.5:1 or more"
+      "how": "first make sure the HUD draws them (a missing element is a FAIL): .h3-surge .k reads Surge, .hb-bar .hb-bw read Vigor and Resolve with their numbers; then in Light, then in Dark (core.uiConfig): on .h3-surge .k, .h3-surge .v, .hb-blbl, .hb-bval, the badge's word and number, and on each bar its word and numbers over both the filled and the empty part: read the text's getComputedStyle color and the first solid background behind it (compositing each see-through layer), and work out the WCAG contrast: 4.5:1 or more"
      }
     ]
    },
@@ -489,19 +469,9 @@
     "n": 2,
     "claims": [
      {
-      "text": "an Action's line writes [V/R] and its Distance",
-      "by": "code",
-      "check": "Smite's line writes [V/R] and its distance",
-      "mutation": {
-       "file": "module/hudview.mjs",
-       "find": "h3-pool",
-       "replace": "h3-pools"
-      }
-     },
-     {
       "text": "on a hovered line the Distance and [V/R] are easy to read",
       "by": "script",
-      "how": "in Light, then in Dark (core.uiConfig): on .hb-ln .h3-dist, .hb-ln .h3-pool, with the line given the hover state (its :hover rules read from document.styleSheets and applied as a class, or a real pointer over it): read the text's getComputedStyle color and the first solid background behind it (compositing each see-through layer), and work out the WCAG contrast: 4.5:1 or more"
+      "how": "first make sure Smite's line has .h3-dist and .h3-pool (a missing element is a FAIL); then in Light, then in Dark (core.uiConfig): on .hb-ln .h3-dist, .hb-ln .h3-pool, with the line given the hover state (its :hover rules read from document.styleSheets and applied as a class, or a real pointer over it): read the text's getComputedStyle color and the first solid background behind it (compositing each see-through layer), and work out the WCAG contrast: 4.5:1 or more"
      }
     ]
    },
@@ -509,19 +479,9 @@
     "n": 3,
     "claims": [
      {
-      "text": "the sheet writes its Level line",
-      "by": "code",
-      "check": "the sheet writes its Level line",
-      "mutation": {
-       "file": "templates/actor-sheet-pc.hbs",
-       "find": "<span>Level {{system.level}}</span> &middot;",
-       "replace": ""
-      }
-     },
-     {
       "text": "over a bright map the window's title and the sheet's Level line are easy to read",
       "by": "script",
-      "how": "in Light, then in Dark (core.uiConfig): on .window-header .window-title and the sheet's Level line, with pure white taken as the map behind the title bar: read the text's getComputedStyle color and the first solid background behind it (compositing each see-through layer), and work out the WCAG contrast: 4.5:1 or more"
+      "how": "first make sure the sheet writes its Level line (Level 1 ...; a missing element is a FAIL); then in Light, then in Dark (core.uiConfig): on .window-header .window-title and the sheet's Level line, with pure white taken as the map behind the title bar: read the text's getComputedStyle color and the first solid background behind it (compositing each see-through layer), and work out the WCAG contrast: 4.5:1 or more"
      },
      {
       "text": "the title bar is still see-through",
@@ -565,7 +525,7 @@
      {
       "text": "smaller names and AP chips, lower rows",
       "by": "script",
-      "how": "getComputedStyle: .ps2-bar .ps-nm font-size 13.5px and weight 600; .ps2-st font-size 11.5px, about 36 x 18 px by getBoundingClientRect; a one-line .ps2-bar 28 px high or less (the values of v0.0.954)"
+      "how": "getComputedStyle: .ps2-bar .ps-nm font-size 13.5px and weight 600; .ps2-st font-size 11.5px, about 36 x 18 px by getBoundingClientRect; a one-line .ps2-bar 28 px high or less (the values of v0.0.954). The system sets them in px (actor-sheets.css:659-673), not rem, so Foundry's font size doesn't change them; if a parent carries a CSS zoom or scale, divide each rect by getBoundingClientRect().width / offsetWidth first"
      },
      {
       "text": "the distance is quieter than the name; the Defense is bright and bold",
@@ -623,6 +583,17 @@
       }
      },
      {
+      "text": "the 3 AP chip opens the window at 3 AP, as the 2 AP chip does at 2",
+      "by": "code",
+      "check": "each of Smite's two chips opens the window at its own cost",
+      "mutation": {
+       "file": "module/actor-sheets.mjs",
+       "find": "rdState: { ap: Number(target.dataset.ap) || 0 }",
+       "replace": "rdState: {}"
+      },
+      "bug": true
+     },
+     {
       "text": "the window shows on the screen",
       "by": "script",
       "how": "the RollWindow's element has a box above 0 inside the viewport, and its title names Smite"
@@ -642,9 +613,29 @@
     "n": 1,
     "claims": [
      {
-      "text": "with Foundry on Dark the sheet takes the dark theme (also when Foundry drew its window light)",
+      "text": "with the Interface on Dark and Applications on Default the sheet takes the dark theme",
       "by": "code",
-      "check": "Foundry on Dark: Durgan's sheet is dark, though its window came light",
+      "check": "the Interface on Dark, Applications on Default: Durgan's sheet is dark",
+      "mutation": {
+       "file": "module/theme.mjs",
+       "find": "return iface === \"light\" ? \"light\" : \"dark\";",
+       "replace": "return iface === \"dark\" ? \"light\" : \"dark\";"
+      }
+     },
+     {
+      "text": "it follows the Interface there: on Light the sheet is light (the control)",
+      "by": "code",
+      "check": "and it does follow the Interface: on Light it is light (the control)",
+      "mutation": {
+       "file": "module/theme.mjs",
+       "find": "return iface === \"light\" ? \"light\" : \"dark\";",
+       "replace": "return \"dark\";"
+      }
+     },
+     {
+      "text": "with Foundry's Interface and Applications on Dark the sheet takes the dark theme (also when Foundry drew its window light)",
+      "by": "code",
+      "check": "both on Dark: Durgan's sheet is dark, though its window came light",
       "mutation": {
        "file": "module/theme.mjs",
        "find": "  if (kept) return ok(kept.documents?.[app.document.uuid]);",
@@ -654,7 +645,7 @@
      {
       "text": "the sheet is drawn dark",
       "by": "script",
-      "how": "core.uiConfig on dark, render Durgan's sheet: its element has theme-dark and not theme-light, and the computed background of .twod12.sheet has a relative luminance below 0.2"
+      "how": "twice, with core.uiConfig's colorScheme { interface: dark, applications: dark } and { interface: dark, applications: \"\" }, render Durgan's sheet: its element has theme-dark and not theme-light, and the computed background of .twod12.sheet has a relative luminance below 0.2"
      }
     ]
    },
@@ -706,7 +697,7 @@
     "n": 1,
     "claims": [
      {
-      "text": "the Weapon line has the Dirk, the Dirk thrown and the Fists",
+      "text": "opened from the HUD, the Weapon line has the Dirk, the Dirk thrown and the Fists",
       "by": "code",
       "check": "the Weapon line has the Dirk, the Dirk thrown and the Fists",
       "mutation": {
@@ -783,7 +774,7 @@
      {
       "text": "a property opens the rules page of that property (the book as a Journal in the world)",
       "by": "code",
-      "check": "each property opens the rules page of its rule",
+      "check": "each property opens the rules page of its rule (hand-made data: the Journal)",
       "mutation": {
        "file": "module/weaponprops.mjs",
        "find": "light: \"Light (property)\"",
@@ -877,8 +868,8 @@
      {
       "text": "the item has an Effects tab",
       "by": "stale",
-      "now": "the tab with the rules is called Details (a Description tab, Details and { })",
-      "evidence": "templates/item-sheet.hbs:18 (the tabs are Description, Details and { }); I did not find a version that called it Effects"
+      "now": "wrong from the start: the tab with the rules is called Details (a Description tab, Details and { })",
+      "evidence": "templates/item-sheet.hbs:18 (the tabs are Description, Details and { }); I did not find a version that called the tab Effects; the test is of v0.1.3"
      }
     ]
    },
@@ -908,8 +899,8 @@
      {
       "text": "in Try it, pick Kaela's Fire Bolt",
       "by": "stale",
-      "now": "this rule asks nothing of the Action, so Try it has no Action to pick: \"Applies. It has no test: it always applies.\" An Action can be picked once the rule has a line on it (\"only with their Spells\")",
-      "evidence": "module/fxtry.mjs:17 tryNeeds and module/fxsheet.mjs:392 tryStrip (v0.0.755); no later version changed it"
+      "now": "wrong from the start: this rule asks nothing of the Action, so Try it has no Action to pick: \"Applies. It has no test: it always applies.\" An Action can be picked once the rule has a line on it (\"only with their Spells\")",
+      "evidence": "module/fxtry.mjs:17 tryNeeds and module/fxsheet.mjs:392 tryStrip (v0.0.755); no later version changed it; the test is of v0.1.3"
      },
      {
       "text": "Try it asks for an Action only when the rule asks something of it",
@@ -976,7 +967,7 @@
     "n": 1,
     "claims": [
      {
-      "text": "on his boots: Worn, and the rule Speed, 1, an increase",
+      "text": "on his boots: Worn, and the rule Speed picked by hand; the amount 1 and \"an increase\" are what a new rule gets by itself",
       "by": "code",
       "check": "the boots on his sheet have the use Worn and the rule Speed +1",
       "mutation": {
@@ -1008,8 +999,8 @@
      {
       "text": "the item has an Effects tab",
       "by": "stale",
-      "now": "the tab with the rules is called Details",
-      "evidence": "templates/item-sheet.hbs:18; I did not find a version that called it Effects"
+      "now": "wrong from the start: the tab with the rules is called Details",
+      "evidence": "templates/item-sheet.hbs:18 (the tabs are Description, Details and { }); I did not find a version that called the tab Effects; the test is of v0.1.5"
      }
     ]
    },
@@ -1074,8 +1065,18 @@
      {
       "text": "the hands are in his Inventory",
       "by": "stale",
-      "now": "the Inventory has no hand tiles: each weapon has a Where button, and the two tiles are in the HUD",
-      "evidence": "templates/actor-sheet-pc.hbs:224-226 (pc.inventoryHtml only) and module/inventory.mjs, since v0.0.455"
+      "now": "wrong from the start: the Inventory has no hand tiles: each weapon has a Where button, and the two tiles are in the HUD",
+      "evidence": "the hand tiles left templates/actor-sheet-pc.hbs in v0.0.443; module/inventory.mjs has the Where buttons since v0.0.455; the test is of v0.1.5"
+     },
+     {
+      "text": "put away and held again with the menu's Hold it, the rule counts again",
+      "by": "code",
+      "check": "its menu has Hold it; pressed, the button says Held and the rule counts again",
+      "mutation": {
+       "file": "module/actor-sheets.mjs",
+       "find": "return item.update({ \"system.inUse\": where !== \"carried\" });",
+       "replace": "return item.update({ \"system.inUse\": where === \"worn\" });"
+      }
      }
     ]
    },
@@ -1626,8 +1627,8 @@
      {
       "text": "Sylwen is in the Cuir Bouilli",
       "by": "stale",
-      "now": "the compendium's Sylwen (level 1) wears a Buff Coat: drop the Cuir Bouilli on her and wear it first (n831-cuir-terrain's Setup in tested-by-code.md says so)",
-      "evidence": "tools/content.mjs:1119-1121 (her armor: Buff Coat, v0.0.721)"
+      "now": "wrong from the start: the compendium's Sylwen (level 1) wears a Buff Coat: drop the Cuir Bouilli on her and wear it first (n831-cuir-terrain's Setup in tested-by-code.md says so)",
+      "evidence": "tools/content.mjs:1119-1121 (her armor: Buff Coat, v0.0.721); the test is of v0.0.949"
      },
      {
       "text": "the Evade's bar says how many squares are left",

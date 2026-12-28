@@ -9,7 +9,7 @@ import { world, words, press, openWindows, pause, settle } from "./_x-a.mjs";
 const W = await world(), { K } = W;
 const syl = K.actor("Sylwen (level 1)"), orc = K.actor("Orc Warrior"); K.place(syl, 5, 5); K.place(orc, 15, 15);
 const coat = syl.itemTypes.armor.map(a => a.name).join();
-if (coat !== "Cuir Bouilli") stale(`Sylwen (level 1) wears a ${coat}, not the Cuir Bouilli (tools/content.mjs, her entry): it has to be dropped on her and worn first`);
+if (coat !== "Cuir Bouilli") stale(`wrong from the start: Sylwen (level 1) wears a ${coat}, not the Cuir Bouilli (tools/content.mjs, her entry): it has to be dropped on her and worn first`);
 await (await K.mod("grants")).handleDrop(syl, K.item("Cuir Bouilli")); for (const a of syl.itemTypes.armor) await a.update({ "system.worn": a.name === "Cuir Bouilli" });
 // rubble on the two squares east of her: a Foundry region with Difficult Terrain (hand-made data)
 const inside = p => [6, 7].includes(Math.floor(p.x / 100)) && Math.floor(p.y / 100) === 5, reg = { id: "r1", name: "Rubble", uuid: "Scene.kitScene.Region.r1", behaviors: [{ type: "difficultTerrain", disabled: false }], testPoint: inside, getFlag() {}, flags: {}, toObject: () => ({}) };

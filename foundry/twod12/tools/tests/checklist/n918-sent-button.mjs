@@ -48,5 +48,5 @@ canvas.tokens.releaseAll(); target(orc); await press(icon(two) ?? chip(two));
 check("clicked with the Orc targeted and no token selected: it is Pressed 1, and the foot names Orc Warrior", orc.effects.some(e => /^Pressed/.test(e.name)) && foot(two) === "Pressed 1Orc Warrior" && icon(two)?.classList.contains("fa-check"), [foot(two), orc.effects.map(e => e.name)]);
 const three = await send("Pressed 1"); tob.token.object.control(); await press(icon(three) ?? chip(three));
 check("with Tobin's token still selected (from step 2) it goes to Tobin, not to the target", foot(three) === "Pressed 1Tobin" && tob.effects.some(e => /^Pressed/.test(e.name)), foot(three));
-stale("step 4 says only \"with an Orc Warrior targeted\": a sent \"Pressed 1\" goes to the selected token first (v0.0.252, v0.0.849), so Tobin must be unselected before it");
+stale("wrong from the start: step 4 says only \"with an Orc Warrior targeted\": a sent \"Pressed 1\" goes to the selected token first (v0.0.252, v0.0.849), so Tobin must be unselected before it");
 done();

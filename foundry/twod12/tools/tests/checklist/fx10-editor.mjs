@@ -3,7 +3,7 @@
 // 1. Do: Add a rule: their Rolls deal 1d6 + @origin.powr more Fire damage.   Expect: Under the rule, a line says it can't be read, and names powr.
 // 2. Do: Correct it to @origin.pow, press Try it, and pick Kaela (level 1)'s Fire Bolt.   Expect: The line is gone. Try it says the rule applies.
 // 3. Do: Make a Feature with a rule that gives Guard 3.   Expect: Under the rule: Guard comes from an Effect, and to put the rule on an Effect the Feature gives.
-// How: the real item sheet on a small page (_x-a.mjs), its rules made with the tab's own buttons and fields. (The tab is called Details.)
+// How: the real item sheet on a small page (_x-a.mjs), its rules made with the tab's own buttons and fields.
 import { check, stale, done } from "./_kit.mjs";
 import { world, words, press, settle, type } from "./_x-a.mjs";
 const W = await world(), { K } = W;
@@ -11,6 +11,7 @@ const make = (t, name) => { const it = new K.MiniItem({ name, type: t, img: "ico
 /** The item's sheet open on Details, and what is in its rules tab: q (the first), click, set. */
 const edit = async item => { const s = await W.open(item), tab = () => s.element.querySelector(".fr-tab"); await press(s.element.querySelector('.tabbtn[data-tab-target="details"]')); await settle(60);
   return { s, tab, q: x => tab()?.querySelector(x), click: async x => { await press(tab()?.querySelector(x)); await settle(); }, set: (x, v) => type(tab()?.querySelector(x), v), said: () => tab().querySelectorAll(".fl-rule .fl-issue").map(words) }; };
+stale("wrong from the start: an item's sheet has no Effects tab; the rules are on its Details tab");
 const kae = K.actor("Kaela (level 1)"), other = K.actor("Tobin (level 1)"); K.place(kae, 0, 0); K.place(other, 3, 0);
 
 console.log("--- 1. a name that isn't there");
@@ -26,7 +27,7 @@ check("corrected: the line is gone, and the rule reads as a sentence", !E.said()
 await E.click('[data-fr="try"]'); await E.set('[data-fl-try="who"]', kae.uuid);
 const verdict = () => words(E.q(".fl-verdict"));
 check("Try it, on Kaela: the rule applies", /Applies\. It has no test: it always applies\./.test(verdict()) && E.q('[data-fl-try="who"]').value === kae.uuid, verdict());
-if (!E.q('[data-fl-try="use"]')) stale("this rule asks nothing of the Action, so Try it has no Action to pick (fxtry.mjs tryNeeds): Fire Bolt can be picked once the rule says \"only with ...\"");
+if (!E.q('[data-fl-try="use"]')) stale("wrong from the start: this rule asks nothing of the Action, so Try it has no Action to pick (fxtry.mjs tryNeeds): Fire Bolt can be picked once the rule says \"only with ...\"");
 check("Try it asks for an Action only when the rule asks something of it", !E.q('[data-fl-try="use"]'), words(E.q(".fl-try")));
 // the rule made to ask: only their Spells
 await E.click('[data-fr="addmenu"]:not([data-ws])'); await E.click('[data-fr="addfam"][data-fam="action:trait"]'); await E.click('[data-fr="pickv"][data-v="spell"]');

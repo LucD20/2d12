@@ -53,5 +53,5 @@ await clear(); await press(fx()?.querySelector(".ti-name")); await settle(60);
 check("an Effect's name opens the Effect, and gives nothing", !!name && opened().includes(name) && !orc.effects.size, [name, opened()]);
 target(); tob.token.object.control(); await press(fx().querySelector("i"));
 check("an Effect's icon gives it (to the selected token, from the sheet)", tob.effects.some(e => e.name.startsWith(name)), [name, orc.effects.map(e => e.name), tob.effects.map(e => e.name)]);
-stale("\"the name opens what it names\" is an Effect's button only since v0.0.440 and v0.0.453 (twod12.mjs NAMES_ITEM, inline.mjs openChip): on these two cards every button is a Condition, a roll or a movement, whose name uses it as its icon does; a right-click opens its rule");
+stale("wrong from the start: \"the name opens what it names\" is an Effect's button only since v0.0.440 and v0.0.453 (twod12.mjs NAMES_ITEM, inline.mjs openChip): on these two cards every button is a Condition, a roll or a movement, whose name uses it as its icon does; a right-click opens its rule");
 done();

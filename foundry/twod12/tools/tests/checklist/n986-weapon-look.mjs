@@ -5,7 +5,7 @@
 // 3. Do: Click the result on the card, then one of the weapon's properties.   Expect: The rules page opens at that property.
 // 4. Do: Open Durgan's Basic Attack and click Thrown in the weapon's column.   Expect: Only that column changes, and its Roll button says (thrown).
 // How: the real roll window on a small page (_x-a.mjs), opened from the HUD's AP chip and pressed by its own buttons. (Opened from the sheet's chip the
-// Weapon line has no Fists: bugs-A.md.)
+// Weapon line has no Fists: bugs-A.md, for Lucas to decide.)
 import { check, needsEyes, note, done } from "./_kit.mjs";
 import { arm } from "./_kit-chain.mjs";
 import { world, words, press, settle, target, openWindows, pause } from "./_x-a.mjs";
@@ -39,7 +39,7 @@ check("a click on the result opens it, and the Dirk's properties are in it, Thro
 // the book as a Journal (hand-made data: a page for each property's rule, named as the book's headings)
 const shown = []; game.journal = [{ pages: ["Hands", "Properties", "Concealable", "Light (property)", "Thrown"].map((name, i) => ({ id: `p${i}`, name })), sheet: { render: (f, o) => shown.push(o.pageId) } }];
 for (const p of props()) await press(p);
-check("each property opens the rules page of its rule", shown.join() === "p4,p2,p3,p1", shown);
+check("each property opens the rules page of its rule (hand-made data: the Journal)", shown.join() === "p4,p2,p3,p1", shown);
 game.journal = []; await press(props()[0]);
 check("with no book in the world, a window names the rule and its chapter", /Thrown is a rule of the book \(Chapter 15\)/.test(words(openWindows("PickWindow")[0]?.element)), openWindows().map(w => words(w.element).slice(0, 200)));
 for (const w of openWindows("PickWindow")) await w.close();

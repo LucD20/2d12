@@ -19,11 +19,13 @@ const speed = () => [Number(/Speed (\d+)|Speed(\d+)/.exec(words(sheet.element.qu
 const choose = async label => { where()?.click(); await pause(60); const b = sheet.element.querySelectorAll(".inv-menu button").find(x => words(x) === label); const said = words(sheet.element.querySelector(".inv-menu")); await press(b ?? inv()); await settle(60); return b ? said : `no "${label}" in: ${said}`; };
 const field = (x, v) => type(gear.element.querySelector(x), v), tab = x => gear.element.querySelector(`.fr-tab ${x}`);
 
+stale("wrong from the start: an item's sheet has no Effects tab; the rules are on its Details tab");
 console.log("--- 1. Worn, and a rule");
 const s0 = speed();
 await press(gear.element.querySelector('.tabbtn[data-tab-target="details"]')); await field('[name="system.use"]', "worn");
 await press(tab('[data-fr="newrule"]')); await press(tab('[data-fr="newtype"][data-v="stats"]')); await press(tab('[data-ln="p:stat"]')); await press(tab('[data-f="stat"][data-v="speed"]')); await settle(60);
 const r = boots.system.rules[0];
+// Speed is picked; the amount 1 and "an increase" are what a new rule gets by itself
 check("the boots on his sheet have the use Worn and the rule Speed +1", boots.system.use === "worn" && boots.system.rules.length === 1 && r.stat === "speed" && Number(r.amount) === 1 && r.countsAs === "bonus", [boots.system.use, boots.system.rules]);
 check("the Inventory's Gear line has a button that says Carried", words(where()) === "Carried", words(inv()).slice(-200));
 check("carried, his Speed hasn't changed", s0 === "5/5" && speed() === s0, [s0, speed()]);
@@ -39,9 +41,11 @@ const between = `${words(where())} ${speed()}`, m3 = words(where()) === "Held" ?
 check("changed to Held and held, the button says Held and the rule still counts", words(where()) === "Held" && speed() === "6/6", [between, m3, words(where()), speed()]);
 const hud = await W.hud(tob), tiles = hud.querySelectorAll('[data-hud="hands"]').map(b => b.getAttribute("aria-label").split(". Click")[0]);
 check("the HUD's two hand tiles show the Dirk and a free hand, not the boots (the known gap)", tiles.join(" | ") === "Main hand: Dirk | Off hand: Free (Fists)", tiles);
-if (!sheet.element.querySelector("[data-hand-tile]")) stale("the Inventory has no hand tiles since v0.0.455 (each weapon has a Where button instead): the two tiles are the HUD's");
+if (!sheet.element.querySelector("[data-hand-tile]")) stale("wrong from the start: the Inventory has no hand tiles (they left the sheet in v0.0.443; each weapon has a Where button instead): the two tiles are the HUD's");
 await choose("Put it away");
 check("put away, his Speed is as before", speed() === "5/5" && words(where()) === "Carried", [speed(), words(where())]);
+const m4 = await choose("Hold it");
+check("its menu has Hold it; pressed, the button says Held and the rule counts again", words(where()) === "Held" && boots.system.inUse === true && speed() === "6/6", [m4, words(where()), speed()]);
 
 console.log("--- 4. rounds by the clock");
 const [blind] = await K.give(orc, "Blinded", { rounds: 2 }), os = await W.open(orc), { moveClock } = await K.mod("clock");

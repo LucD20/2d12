@@ -4,7 +4,7 @@
 // 2. Do: With both sheets open, turn on Designer mode in the settings.   Expect: The diamonds show after the names at once, without closing a sheet.
 // 3. Do: Click the AP chip of Smite on Aveline (level 1).   Expect: The roll window opens; the chip is still easy to hit.
 // How: the real sheets on a small page (_x-a.mjs); the setting's own onChange; the chip's own click. Sizes and colors need a browser.
-import { check, needsEyes, note, done } from "./_kit.mjs";
+import { check, needsEyes, done } from "./_kit.mjs";
 import { world, words, pause, target, openWindows, settle } from "./_x-a.mjs";
 const W = await world(), { K } = W;
 const av = K.actor("Aveline (level 1)"), orc = K.actor("Orc Warrior"); K.place(av, 0, 0); K.place(orc, 1, 0);
@@ -33,6 +33,6 @@ const w = openWindows("RollWindow")[0];
 check("the chip opens Smite's roll window", /^Smite/.test(words(w?.element.querySelector(".window-content"))) && w.inp.name === "Smite", words(w?.element).slice(0, 200));
 const ap2 = w?.st.ap; await w?.close(); await pause(50);
 chips()[1].click(); await pause(300); const w3 = openWindows("RollWindow")[0];
-note(`the 2 AP chip opens the window at ${ap2} AP, the 3 AP chip at ${w3?.st.ap} AP (the Expect doesn't speak of it: bugs-A.md)`); await w3?.close();
+check("each of Smite's two chips opens the window at its own cost: 2 AP, 3 AP", ap2 === 2 && w3?.st.ap === 3, `the 2 AP chip: ${ap2} AP, the 3 AP chip: ${w3?.st.ap} AP`); await w3?.close();
 needsEyes("the chip is easy to hit");
 done();
