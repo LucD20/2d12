@@ -22,7 +22,8 @@ const asError = e => (e instanceof Error || (e && typeof e === "object" && typeo
 /** What a promise answers, or an error once this time is over: nothing the runner waits for may hold a run for ever. */
 const within = (p, ms, what) => { let id; return Promise.race([Promise.resolve(p), new Promise((_, no) => { id = setTimeout(() => no(new Error(`${what}: not done in ${Math.round(ms / 1000)} s`)), ms); })]).finally(() => clearTimeout(id)); };
 const plain = v => { const x = typeof v?.toObject === "function" ? v.toObject() : v, s = json(x); return s === undefined ? undefined : JSON.parse(s); };
-const same = (a, b) => json(a) === json(b);
+/** Equal by value. Two things that JSON can't write (a token, an object of the map) are the same only when they are one. */
+const same = (a, b) => { if (a === b) return true; const x = json(a), y = json(b); return x !== undefined && x === y; };
 const list = c => (!c ? [] : Array.isArray(c) ? [...c] : Array.isArray(c.contents) ? [...c.contents] : [...c]);
 /** An element's words as they are written (textContent): a style's capitals and what is folded away don't change them, so they are the same in Foundry and on the bench. */
 const text = el => String(el?.textContent ?? "").replace(/\s+/g, " ").trim();
@@ -183,7 +184,7 @@ export class Keeper {
       });
       // Only what this page made is the runner's: the hook above has marked it. A document without the mark was made in another window of his world (this hook runs in every one),
       // or by the connected player, whose lines in the chat are the test's.
-      add(`create${type}`, (doc, options, who) => { if (packed(doc) || !(type in TOP || type in IN_SCENE)) return; const p = this.parentOf(doc), player = type === "ChatMessage" && !!who && who !== game.user?.id; if (p ? !this.ours(p) : !doc.flags?.[SYS]?.[FLAG] && !player) return; this.mine.add(doc.uuid); this.made.push({ type, id: doc.id, at: performance.now() }); });
+      add(`create${type}`, (doc, options, who) => { if (packed(doc) || !(type in TOP || type in IN_SCENE)) return; const p = this.parentOf(doc), player = this.player && type === "ChatMessage" && !!who && who !== game.user?.id; if (p ? !this.ours(p) : !doc.flags?.[SYS]?.[FLAG] && !player) return; this.mine.add(doc.uuid); this.made.push({ type, id: doc.id, at: performance.now() }); });
       // his own User: its flags may change (they are put back); its character, color or role never
       const flagsOnly = (doc, ch) => type === "User" && doc?.id === game.user?.id && Object.keys(ch ?? {}).every(k => k === "_id" || k === "flags" || k.startsWith("flags."));
       for (const op of ["Update", "Delete"]) add(`pre${op}${type}`, (doc, ch) => (this.free || this.asking || (!doc?.pack && this.ours(doc)) || (op === "Update" && flagsOnly(doc, ch)) ? undefined : no(op.toLowerCase(), doc)));
@@ -325,7 +326,7 @@ export function helper(run, ses, part, leash, out) {
   const sleep = ms => leash.race(rest(ms));
   const frame = () => new Promise(r => { let done = false; const f = () => { if (!done) { done = true; r(performance.now()); } }; requestAnimationFrame(f); setTimeout(f, 120); });
   const frames = async (n = 2) => { for (let i = 0; i < n; i++) await leash.race(frame()); };
-  const check = (label, ok, detail = "") => { let said = ""; if (!ok) try { said = show(typeof detail === "function" ? detail() : detail); } catch (e) { said = `its detail broke: ${asError(e).message}`; } if (!out.closed) out.checks.push({ label: String(label), ok: !!ok, detail: said }); return !!ok; };
+  const check = (label, ok, detail = "") => { if (typeof ok?.then === "function") throw new Broke(`the check "${label}" was given a promise: an await is missing`); let said = ""; if (!ok) try { said = show(typeof detail === "function" ? detail() : detail); } catch (e) { said = `its detail broke: ${asError(e).message}`; } if (!out.closed) out.checks.push({ label: String(label), ok: !!ok, detail: said }); return !!ok; };
   const equal = (label, got, want) => check(label, got === want || same(got, want), () => `got ${show(got)}, expected ${show(want)}`);
   const near = (label, got, want, slack = 1) => check(label, Math.abs(Number(got) - Number(want)) <= slack, () => `got ${show(got)}, expected ${show(want)} (\u00b1${slack})`);
   /** Asks fn again and again until it answers something. Never: BROKE; fail: a FAIL that ends the part; soft: null. */
@@ -812,7 +813,7 @@ export function mayStart(mode, keeper = null) {
   if (Number(game.release?.generation) !== 14) warn.push(`Os testes foram escritos para o Foundry 14 (aqui: ${game.release?.generation ?? game.version ?? "?"}).`);
   if (game.system?.id === SYS && game.system.version !== TESTED) warn.push(`Os testes foram escritos para a versão ${TESTED} do sistema (aqui: ${game.system.version}).`);
   const full = list(game.actors).filter(his).length, places = list(game.scenes).filter(s => his(s)).length;
-  if (full || places > 1 || list(game.combats).some(his)) warn.push("Melhor rodar em um mundo novo e vazio. Nada do que é seu será mudado ou apagado.");
+  if (full || places > 1 || list(game.combats).some(his)) warn.push("Este mundo já tem coisas suas. O script não apaga nem altera nenhuma delas, mas é mais seguro rodar em um mundo novo e vazio.");
   if (game.paused) warn.push("O jogo está pausado; não atrapalha.");
   try { if (Object.values(readSetting("core.diceConfiguration") ?? {}).some(v => v && v !== "mersenne")) warn.push("Os dados estão configurados para rolagem manual: os testes de dados vão parar esperando."); } catch (e) { /* no such setting */ }
   return { refuse, warn };
@@ -856,7 +857,7 @@ export class Runner {
     try {
       // the cleaning itself writes too (the end of the tests' fight goes in his archive of fights): watched as in a run, so that it goes back with the rest
       const t = this.trail.read(), wrote = !s.snapshot ? { settings: {}, clock: null, flags: ownFlags() } : t.settings ? { settings: t.settings, clock: t.clock ?? null, flags: t.flags ?? {} } : null;
-      if (wrote) unwatch = this.watch(wrote);
+      if (wrote) unwatch = this.watch(wrote); else this.snapshot = { ...this.snapshot, clock: null };   // no list of what the run wrote: time that passed since may be his, so the clock stays
       bad = await this.tidyWorld(s.was, wrote); clean = true;
     } catch (e) { this.leftBehind.push(`putting things back: ${asError(e).message}`); } finally { unwatch(); this.keeper.stop(); }
     this.close(clean, bad.failed); return true;
@@ -968,12 +969,14 @@ export class Runner {
     let jobs = resume && saved.jobs ? saved.jobs : plan(this.book, mode, { test, results: this.results });
     jobs = jobs.map(j => ({ ...j, keys: j.keys.filter(k => this.book.byKey.has(k) && !(resume && this.results[k])) })).filter(j => j.keys.length);
     if (!jobs.length) { this.panel.refused([mode === "failed" ? "Nenhum teste falhou na última rodada." : "Não há nada para rodar neste modo."]); return null; }
-    const before = this.results;
+    const before = this.results, mark = `${this.built}|${game.system.version}`;
+    this.results = Object.fromEntries(Object.entries(this.results).filter(([, r]) => (r.by ?? mark) === mark));   // an older script's, or an older system's, answers aren't this run's
+    this.mark = mark;
     if (!resume) { this.results = mode === "all" ? {} : { ...this.results }; for (const j of jobs) for (const k of j.keys) delete this.results[k]; }
     this.halt = ""; this.last = null; this.leftBehind = []; this.kept = []; K.blocked = []; K.made = []; this.mode = mode; this.jobs = jobs;
     this.at = resume ? saved.jobs.flatMap(j => j.keys).filter(k => this.results[k]).length : 0; this.total = this.at + jobs.reduce((n, j) => n + j.keys.length, 0); this.started = resume ? saved.started ?? Date.now() : Date.now();
     const where = game.scenes.viewed ?? canvas.scene ?? null, was = { sceneId: where?.id ?? null, level: canvas.level?.id ?? null, activeId: mode === "player" ? list(game.scenes).find(s => s.active)?.id ?? null : null, combatId: list(game.combats).find(c => c.active)?.id ?? null, pan: canvas.ready && canvas.stage?.pivot ? { x: canvas.stage.pivot.x, y: canvas.stage.pivot.y, scale: canvas.stage.scale?.x ?? 1 } : null, layer: canvas.activeLayer?.options?.name ?? null };
-    let began = false, unwatch = () => {}, stumbles = 0;
+    let began = false, unwatch = () => {}, stumbles = 0, crowd = 0;
     try {
       this.panel.busy("Preparando\u2026");
       this.importer ??= importer(); const twin = await this.importer.check();
@@ -982,6 +985,9 @@ export class Runner {
       try { this.store.write({ v: 2, user: game.user.id, dirty: true, snapshot: this.snapshot, was, mode, jobs: resume ? saved.jobs : jobs, started: this.started, results: this.results, running: null }); began = true; }
       catch (e) { this.results = before; if (!owed || !Object.keys(owed).length) this.store.clear(); this.panel.refused(["O navegador não deixou guardar as suas configurações (armazenamento cheio). Sem essa cópia os testes não começam."]); return null; }
       this.ear = new Ear(this.importer.base); this.ear.start(); K.start(); this.opened = openIds(); unwatch = this.unwatch = this.watch({ settings: Object.fromEntries(Object.keys(owed).map(id => [id, [readSetting(id)]])), clock: this.snapshot.clock, flags: this.snapshot.flags });   // owed: what stands there is still an earlier run's
+      K.player = mode === "player";
+      // someone who comes in meanwhile would play in the middle of the tests: it stops at once
+      if (!K.player) crowd = setInterval(() => { if (!this.halt && list(game.users).some(u => u.active && u.id !== game.user?.id)) this.stop("stopped by itself: somebody else connected"); }, 1000);
       await this.openScene(mode === "player");
       for (const j of jobs) {
         if (this.halt) break;
@@ -998,9 +1004,9 @@ export class Runner {
     } catch (e) { this.halt ||= `the runner stopped: ${asError(e).message}`; console.error("live tests |", e); }
     finally {
       if (began && this.lock.lost()) {   // the tab slept, another one took over and has already put everything back: nothing here may be touched any more
-        this.halt = "another tab took over"; unwatch(); K.stop(); this.ear?.stop(); this.dice.set(null); this.last = null;
+        this.halt = "another tab took over"; clearInterval(crowd); unwatch(); K.stop(); this.ear?.stop(); this.dice.set(null); this.last = null;
       } else if (began) {
-        this.panel.busy("Deixando tudo como estava\u2026"); let clean = true, bad = [];
+        clearInterval(crowd); this.panel.busy("Deixando tudo como estava\u2026"); let clean = true, bad = [];
         try { this.dice.set(null); await within(this.closeAll(), 30000, "closing the windows"); } catch (e) { this.leftBehind.push(`closing the windows: ${asError(e).message}`); }
         try { bad = await this.tidyWorld(was); } catch (e) { clean = false; this.leftBehind.push(`the end: ${asError(e).message} (the next start tries again)`); }
         unwatch(); K.stop(); this.ear?.stop(); try { this.last = this.report(); } catch (e) { this.last = `The report could not be written: ${asError(e).message}\n${json(this.results)?.slice(0, REPORT_MAX - 200)}`; }
@@ -1035,7 +1041,7 @@ export class Runner {
       else { if (!staging) this.store.patch({ running: p.key }); r = await this.part(ses, p); }
       ses.ran.set(p.key, r);
       if (r.stopped) break;
-      if (!staging) { this.results[p.key] = r; this.store.patch({ results: this.results, running: null, unmarked: [...this.keeper.mine].slice(-200) }); }
+      if (!staging) { r.by = this.mark; this.results[p.key] = r; this.store.patch({ results: this.results, running: null, unmarked: [...this.keeper.mine].slice(-200) }); }
     }
     if (!this.lock.lost()) await within(this.clear(), 90000, "cleaning up");
   }
@@ -1202,6 +1208,7 @@ export class Panel {
     const time = howLong(R.book, plan(R.book, "all").filter(j => j.phase === "auto"), R.results);
     this.draw(...[...notes, ...this.said.splice(0)].map(x => this.line(`\u26a0 ${x}`, "margin:4px 0;color:#fcd34d;")), this.line(`${n[0]} partes rodam sozinhas, ${n[1]} pedem o seu olho, ${n[2]} pedem um jogador.`),
       n[0] ? this.line(`As que rodam sozinhas levam cerca de ${minutes(time.ms)} (até ${minutes(time.ms * 2)} num servidor lento). Deixe só esta aba do Foundry aberta, e à vista.`, "margin:4px 0;color:#9ca3af;font-size:12px;") : null,
+      this.line("Durante a rodada, o script usa uma cena própria e troca o tema e as configurações do 2d12. No fim, ele devolve tudo. As perguntas vêm só depois das partes automáticas.", "margin:4px 0;color:#9ca3af;font-size:12px;"),
       cut1 ? this.button(`Continuar de onde parou (${cut1.done} de ${cut1.all})`, GO, go("all", { resume: true }), "resume") : null,
       this.button("Rodar tudo", cut1 ? BTN : GO, go("all"), "all"), this.button("Só os visuais", BTN, go("looks"), "looks"), this.button("Com jogador", BTN, go("player"), "player"), this.button("Só os que falharam", BTN, go("failed"), "failed"),
       this.el("div"), pick, this.button("Rodar um teste", BTN, () => R.run("one", { test: pick.value || R.book.tests[0]?.id }), "one"), this.el("div"),
@@ -1224,7 +1231,9 @@ export class Panel {
   /** What could not be put back, or was left as he has it now, for the next screen. */
   told(bad = []) { const K = this.runner.kept; if (bad.length) this.said.push(`Não consegui arrumar: ${cut([...bad].join("; "), 300)}`); if (K.length) this.said.push(`Você mudou isto depois da rodada interrompida, então deixei como está: ${cut(K.join("; "), 400)}`); }
   refused(why) { this.draw(...why.map(x => this.line(x, "margin:4px 0;color:#fca5a5;")), this.button("Voltar", BTN, () => this.home(), "back")); }
-  progress(i, n, p) { this.shown = [i, n, p]; this.draw(this.line(`${i} de ${n}`, "font-size:18px;font-weight:700;"), this.line(p.key, "margin:2px 0;color:#9ca3af;font-size:12px;"), this.line("Não mexa no mouse sobre o mapa e deixe esta aba à vista. O que for criado nesta aba agora é apagado no fim.", "margin:4px 0;font-size:12px;"), this.button("Parar", NO, () => this.runner.stop(), "stop")); this.through1(true); }
+  progress(i, n, p) { this.shown = [i, n, p]; this.draw(this.line(`${i} de ${n}`, "font-size:18px;font-weight:700;"), this.line(p.key, "margin:2px 0;color:#9ca3af;font-size:12px;"), this.line("Não mexa no mouse sobre o mapa e deixe esta aba à vista. O que for criado nesta aba agora é apagado no fim.", "margin:4px 0;font-size:12px;"), this.stopButton(NO)); this.through1(true); }
+  /** Parar acts as the mouse goes down: the panel is drawn anew at each part, and a click could be lost between two. */
+  stopButton(style) { const b = this.button("Parar", style, () => this.runner.stop(), "stop"); b.addEventListener?.("pointerdown", () => this.runner.stop()); return b; }
   quiet() { if (this.shown && this.runner.running) this.progress(...this.shown); }
   ask(question, { id = "" } = {}) {
     return new Promise(done => {

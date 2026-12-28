@@ -25,11 +25,18 @@ Nothing was changed in the system. Each certain bug keeps its red check until it
 - How to see it: `node foundry/twod12/tools/tests/checklist/n899-not-one-step.mjs`, the last check. In Foundry: the test's own Do.
 - How sure: sure.
 
+### 4. An Action that a creature's own fall uses by itself waits for two clicks (Dying Flare, Kindling)
+- What: Dying Flare opens its Use window and waits for a click, then its area bar waits for another. The Evade it should hold back starts meanwhile (bug 1).
+- Where: `module/moment.mjs:1036` (`runAuto`) and `1103` (`useAction` with no `skipDialog`), `module/actions.mjs:1250`, `module/rollwindow.mjs:146`, `module/template.mjs:553`.
+- Why the code tests don't see it: they answer the roll window through `globalThis.__twod12RollDialog` and have no `document`.
+- How to see it: in Foundry, take a Grave Wisp or an Ash Acolyte Down. The live test `last-gasp#1` shows it.
+- How sure: sure from the code (the writer and the Fable reviewer read the same path); not seen in a real Foundry.
+
 ## For Lucas to decide
 
 No red check: it may be on purpose.
 
-### 4. The Wolf's Bite has no "Evade 1" button on its card (ash-acolyte, step 4)
+### 5. The Wolf's Bite has no "Evade 1" button on its card (ash-acolyte, step 4)
 - Today: when Bite's damage lands, the Evade 1 starts by itself; no card shows a button. The test's Expect ("The card has the Evade 1 button") and the note of Hit and Run ("Bite's card has the Evade 1 button", `wolf.npc.json:308`) both speak of one.
 - Where: `module/actions.mjs:2400-2402` (`applyAfterHtml`) makes a button only for a Version with no Tiers.
 - The question: is the Evade by itself enough (then the test's text and the note are to be rewritten), or should the card have the button too? A button would also mend bug 2.

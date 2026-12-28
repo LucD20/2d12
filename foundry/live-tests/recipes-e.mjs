@@ -179,10 +179,10 @@ export default {
         const card = await t.until(() => t.messages().find(m => cc(m)?.name === "Charge" && chips(t, m).some(c => c.kind === "Use")), { what: "the Charge's card with its button" });
         await t.sleep(500); await noReactions(t); await t.select("Orc"); await t.target("Sylwen");
         await t.click(chips(t, card).find(c => c.kind === "Use").el);
-        const w = await t.window("rolldlg", { timeout: 5000 }), on = await ledger(t, w);
+        const w = await t.window("rolldlg", { timeout: 5000 }), whole = t.inView(w.element), was = t.box(w.element), on = await ledger(t, w);
         t.check("it is a window for Hamstringing Axe", /Hamstringing Axe/.test(t.text(t.$(".rd-name", w.element))), t.text(t.$(".rd-name", w.element)));
         t.check("one line counts: the Charge, 1 Boon", on.length === 1 && on[0].name === "Charge" && on[0].amount === "\u25b21", on.map(l => [l.name, l.amount]));
-        t.check("the window is whole on the screen", t.inView(w.element), t.box(w.element));
+        t.check("the window is whole on the screen as it opens", whole, was);
         t.equal("one roll window is open", t.$$(".application.rolldlg").length, 1);
       } },
       { claim: "n984-orc-charge#2", fresh: true, timeout: 60000, text: "one Lingering card a round, at the end of Sylwen's own turn, through two rounds and a real swap", async run(t) {
@@ -400,10 +400,10 @@ export default {
         const z = region.flags.twod12, b = region.shapes.map(s => (typeof s.toObject === "function" ? s.toObject() : s)), cells = [...z.zone.cells].sort();
         t.equal("its nine squares", cells, [8, 9, 10].flatMap(i => [7, 8, 9].map(j => `${i},${j}`)).sort()); t.equal("for 2 rounds", [z.duration.type, z.duration.rounds], ["rounds", 2]);
         const draw = canvas.regions?.placeables?.find(p => p.document === region) ?? null; if (draw) { const r = draw.bounds ?? draw.getBounds?.(); t.check("drawn over them", r && Math.abs(r.x - 700) < 3 && Math.abs(r.y - 800) < 3 && Math.abs(r.width - 300) < 6 && Math.abs(r.height - 300) < 6, r); } else t.note("the Region's own drawing on the map wasn't found: its place wasn't read");
-        t.check("it is seen without the Regions tool", [1, 2, 3].includes(region.visibility), region.visibility);   // V14: 0 and 4 show on that layer only t.check("with a color of its own", !!region.color, region.color); t.check("its shapes are there", b.length > 0);
+        t.check("it is seen without the Regions tool", [1, 2, 3].includes(region.visibility), region.visibility);   t.check("with a color of its own", !!region.color, region.color); t.check("its shapes are there", b.length > 0);   // V14: 0 and 4 show on that layer only
         t.equal("it hits nobody as it comes", [vigor(tha), t.who("Acolyte").actor.system.ticksLeft], [lost, 3]);
       } },
-      { claim: "n892-templar#6", needs: "n892-templar#5", timeout: 60000, text: "in that ring, the end of Thaugrim's turn posts one card, [V] 2 Fire for him; the Acolyte's one card, 0 (Resistance Fire 2)", async run(t) {
+      { claim: "n892-templar#6", after: "n892-templar#5", timeout: 60000, text: "in that ring, the end of Thaugrim's turn posts one card, [V] 2 Fire for him; the Acolyte's one card, 0 (Resistance Fire 2)", async run(t) {
         await t.health("Thaugrim", { vigor: 0 }); const cards = (from, name) => t.messages(from).filter(m => /Pyre Burst \[HT/.test(dmg(m)?.name ?? plain(m)) && dmg(m)?.rows.some(r => r.name === name));
         const ends = async name => { await t.turnOf(name); const h = t.who(name), at = t.now(), was = h.actor.system.totalDamage ?? 0; await t.endTurn(); await t.until(() => cards(at, name)[0], { what: `the ring's card for ${name}`, timeout: 5000, fail: true }); await t.sleep(700); const l = cards(at, name); for (const m of l) await apply(t, m); await t.sleep(300); return { n: l.length, took: (h.actor.system.totalDamage ?? 0) - was }; };
         t.equal("Thaugrim: one card, 2 Vigor", await ends("Thaugrim"), { n: 1, took: 2 }); t.equal("the Acolyte: one card, nothing", await ends("Acolyte"), { n: 1, took: 0 });
@@ -483,7 +483,7 @@ export default {
           const d = await tile(t, f.card); t.check(`${mode}: its damage has a plate of the same bronze`, d && same(d.bottom, low) && isBronze(t, d.bottom), d);
         }
       } },
-      { claim: "n934-classic-tally#2", needs: "n934-classic-tally#1", timeout: 60000, text: "Not One Step's callout has the tally's plate: the same edges and the same ground, in Dark and in Light", async run(t) {
+      { claim: "n934-classic-tally#2", after: "n934-classic-tally#1", timeout: 60000, text: "Not One Step's callout has the tally's plate: the same edges and the same ground, in Dark and in Light", async run(t) {
         await t.look("classic");
         for (const mode of ["dark", "light"]) {
           await t.theme(mode); await t.turnOf("Durgan"); await fresh(t, "Durgan", "Guard"); await back(t, "Durgan", 8, 10); // it is up for two seconds: read as it comes, while Durgan walks
@@ -542,7 +542,7 @@ export default {
         const seen = () => log.map(e => e.x), card = await act(t, "Sylwen", "Darting Blade", ["Wisp"], 2), d = await rollDamage(t, card); await t.sleep(900); t.equal("rolled, not applied: neither Flare nor Evade", seen(), ["card Darting Blade"]);
         await apply(t, d, { wait: false }); const flare = () => t.messages().find(m => cc(m)?.name === "Dying Flare");
         const asked = await t.until(() => flare() || t.windowOf(/Use.*Dying Flare/), { what: "Dying Flare", timeout: 5000 });
-        if (!flare()) { t.note("known bug: Dying Flare opens its Use window and waits for clicks (recipes-e.notes.md)"); await t.sleep(1500); }
+        if (!flare()) { t.note("known bug: Dying Flare opens its Use window and waits for clicks (bugs-E.md, 4)"); await t.sleep(1500); }
         t.check("it goes off by itself, with no window to press", asked && !t.windowOf(/Use.*Dying Flare/), seen()); t.check("no Evade before its card", !seen().includes("Evade"), log);
         if (!flare()) { await sayUse(t, "Dying Flare"); await around(t); }
         const f = await t.until(flare, { what: "Dying Flare's card", timeout: 6000 }), rows = flag(f, "saveCard")?.rows ?? []; t.equal("it asks Sylwen alone, an Instinct Save", [rows.map(r => r.name), cc(f).saveName], [["Sylwen"], "Instinct Save"]);

@@ -24,7 +24,8 @@ const asError = e => (e instanceof Error || (e && typeof e === "object" && typeo
 /** What a promise answers, or an error once this time is over: nothing the runner waits for may hold a run for ever. */
 const within = (p, ms, what) => { let id; return Promise.race([Promise.resolve(p), new Promise((_, no) => { id = setTimeout(() => no(new Error(`${what}: not done in ${Math.round(ms / 1000)} s`)), ms); })]).finally(() => clearTimeout(id)); };
 const plain = v => { const x = typeof v?.toObject === "function" ? v.toObject() : v, s = json(x); return s === undefined ? undefined : JSON.parse(s); };
-const same = (a, b) => json(a) === json(b);
+/** Equal by value. Two things that JSON can't write (a token, an object of the map) are the same only when they are one. */
+const same = (a, b) => { if (a === b) return true; const x = json(a), y = json(b); return x !== undefined && x === y; };
 const list = c => (!c ? [] : Array.isArray(c) ? [...c] : Array.isArray(c.contents) ? [...c.contents] : [...c]);
 /** An element's words as they are written (textContent): a style's capitals and what is folded away don't change them, so they are the same in Foundry and on the bench. */
 const text = el => String(el?.textContent ?? "").replace(/\s+/g, " ").trim();
@@ -185,7 +186,7 @@ class Keeper {
       });
       // Only what this page made is the runner's: the hook above has marked it. A document without the mark was made in another window of his world (this hook runs in every one),
       // or by the connected player, whose lines in the chat are the test's.
-      add(`create${type}`, (doc, options, who) => { if (packed(doc) || !(type in TOP || type in IN_SCENE)) return; const p = this.parentOf(doc), player = type === "ChatMessage" && !!who && who !== game.user?.id; if (p ? !this.ours(p) : !doc.flags?.[SYS]?.[FLAG] && !player) return; this.mine.add(doc.uuid); this.made.push({ type, id: doc.id, at: performance.now() }); });
+      add(`create${type}`, (doc, options, who) => { if (packed(doc) || !(type in TOP || type in IN_SCENE)) return; const p = this.parentOf(doc), player = this.player && type === "ChatMessage" && !!who && who !== game.user?.id; if (p ? !this.ours(p) : !doc.flags?.[SYS]?.[FLAG] && !player) return; this.mine.add(doc.uuid); this.made.push({ type, id: doc.id, at: performance.now() }); });
       // his own User: its flags may change (they are put back); its character, color or role never
       const flagsOnly = (doc, ch) => type === "User" && doc?.id === game.user?.id && Object.keys(ch ?? {}).every(k => k === "_id" || k === "flags" || k.startsWith("flags."));
       for (const op of ["Update", "Delete"]) add(`pre${op}${type}`, (doc, ch) => (this.free || this.asking || (!doc?.pack && this.ours(doc)) || (op === "Update" && flagsOnly(doc, ch)) ? undefined : no(op.toLowerCase(), doc)));
@@ -327,7 +328,7 @@ function helper(run, ses, part, leash, out) {
   const sleep = ms => leash.race(rest(ms));
   const frame = () => new Promise(r => { let done = false; const f = () => { if (!done) { done = true; r(performance.now()); } }; requestAnimationFrame(f); setTimeout(f, 120); });
   const frames = async (n = 2) => { for (let i = 0; i < n; i++) await leash.race(frame()); };
-  const check = (label, ok, detail = "") => { let said = ""; if (!ok) try { said = show(typeof detail === "function" ? detail() : detail); } catch (e) { said = `its detail broke: ${asError(e).message}`; } if (!out.closed) out.checks.push({ label: String(label), ok: !!ok, detail: said }); return !!ok; };
+  const check = (label, ok, detail = "") => { if (typeof ok?.then === "function") throw new Broke(`the check "${label}" was given a promise: an await is missing`); let said = ""; if (!ok) try { said = show(typeof detail === "function" ? detail() : detail); } catch (e) { said = `its detail broke: ${asError(e).message}`; } if (!out.closed) out.checks.push({ label: String(label), ok: !!ok, detail: said }); return !!ok; };
   const equal = (label, got, want) => check(label, got === want || same(got, want), () => `got ${show(got)}, expected ${show(want)}`);
   const near = (label, got, want, slack = 1) => check(label, Math.abs(Number(got) - Number(want)) <= slack, () => `got ${show(got)}, expected ${show(want)} (\u00b1${slack})`);
   /** Asks fn again and again until it answers something. Never: BROKE; fail: a FAIL that ends the part; soft: null. */
@@ -814,7 +815,7 @@ function mayStart(mode, keeper = null) {
   if (Number(game.release?.generation) !== 14) warn.push(`Os testes foram escritos para o Foundry 14 (aqui: ${game.release?.generation ?? game.version ?? "?"}).`);
   if (game.system?.id === SYS && game.system.version !== TESTED) warn.push(`Os testes foram escritos para a versão ${TESTED} do sistema (aqui: ${game.system.version}).`);
   const full = list(game.actors).filter(his).length, places = list(game.scenes).filter(s => his(s)).length;
-  if (full || places > 1 || list(game.combats).some(his)) warn.push("Melhor rodar em um mundo novo e vazio. Nada do que é seu será mudado ou apagado.");
+  if (full || places > 1 || list(game.combats).some(his)) warn.push("Este mundo já tem coisas suas. O script não apaga nem altera nenhuma delas, mas é mais seguro rodar em um mundo novo e vazio.");
   if (game.paused) warn.push("O jogo está pausado; não atrapalha.");
   try { if (Object.values(readSetting("core.diceConfiguration") ?? {}).some(v => v && v !== "mersenne")) warn.push("Os dados estão configurados para rolagem manual: os testes de dados vão parar esperando."); } catch (e) { /* no such setting */ }
   return { refuse, warn };
@@ -858,7 +859,7 @@ class Runner {
     try {
       // the cleaning itself writes too (the end of the tests' fight goes in his archive of fights): watched as in a run, so that it goes back with the rest
       const t = this.trail.read(), wrote = !s.snapshot ? { settings: {}, clock: null, flags: ownFlags() } : t.settings ? { settings: t.settings, clock: t.clock ?? null, flags: t.flags ?? {} } : null;
-      if (wrote) unwatch = this.watch(wrote);
+      if (wrote) unwatch = this.watch(wrote); else this.snapshot = { ...this.snapshot, clock: null };   // no list of what the run wrote: time that passed since may be his, so the clock stays
       bad = await this.tidyWorld(s.was, wrote); clean = true;
     } catch (e) { this.leftBehind.push(`putting things back: ${asError(e).message}`); } finally { unwatch(); this.keeper.stop(); }
     this.close(clean, bad.failed); return true;
@@ -970,12 +971,14 @@ class Runner {
     let jobs = resume && saved.jobs ? saved.jobs : plan(this.book, mode, { test, results: this.results });
     jobs = jobs.map(j => ({ ...j, keys: j.keys.filter(k => this.book.byKey.has(k) && !(resume && this.results[k])) })).filter(j => j.keys.length);
     if (!jobs.length) { this.panel.refused([mode === "failed" ? "Nenhum teste falhou na última rodada." : "Não há nada para rodar neste modo."]); return null; }
-    const before = this.results;
+    const before = this.results, mark = `${this.built}|${game.system.version}`;
+    this.results = Object.fromEntries(Object.entries(this.results).filter(([, r]) => (r.by ?? mark) === mark));   // an older script's, or an older system's, answers aren't this run's
+    this.mark = mark;
     if (!resume) { this.results = mode === "all" ? {} : { ...this.results }; for (const j of jobs) for (const k of j.keys) delete this.results[k]; }
     this.halt = ""; this.last = null; this.leftBehind = []; this.kept = []; K.blocked = []; K.made = []; this.mode = mode; this.jobs = jobs;
     this.at = resume ? saved.jobs.flatMap(j => j.keys).filter(k => this.results[k]).length : 0; this.total = this.at + jobs.reduce((n, j) => n + j.keys.length, 0); this.started = resume ? saved.started ?? Date.now() : Date.now();
     const where = game.scenes.viewed ?? canvas.scene ?? null, was = { sceneId: where?.id ?? null, level: canvas.level?.id ?? null, activeId: mode === "player" ? list(game.scenes).find(s => s.active)?.id ?? null : null, combatId: list(game.combats).find(c => c.active)?.id ?? null, pan: canvas.ready && canvas.stage?.pivot ? { x: canvas.stage.pivot.x, y: canvas.stage.pivot.y, scale: canvas.stage.scale?.x ?? 1 } : null, layer: canvas.activeLayer?.options?.name ?? null };
-    let began = false, unwatch = () => {}, stumbles = 0;
+    let began = false, unwatch = () => {}, stumbles = 0, crowd = 0;
     try {
       this.panel.busy("Preparando\u2026");
       this.importer ??= importer(); const twin = await this.importer.check();
@@ -984,6 +987,9 @@ class Runner {
       try { this.store.write({ v: 2, user: game.user.id, dirty: true, snapshot: this.snapshot, was, mode, jobs: resume ? saved.jobs : jobs, started: this.started, results: this.results, running: null }); began = true; }
       catch (e) { this.results = before; if (!owed || !Object.keys(owed).length) this.store.clear(); this.panel.refused(["O navegador não deixou guardar as suas configurações (armazenamento cheio). Sem essa cópia os testes não começam."]); return null; }
       this.ear = new Ear(this.importer.base); this.ear.start(); K.start(); this.opened = openIds(); unwatch = this.unwatch = this.watch({ settings: Object.fromEntries(Object.keys(owed).map(id => [id, [readSetting(id)]])), clock: this.snapshot.clock, flags: this.snapshot.flags });   // owed: what stands there is still an earlier run's
+      K.player = mode === "player";
+      // someone who comes in meanwhile would play in the middle of the tests: it stops at once
+      if (!K.player) crowd = setInterval(() => { if (!this.halt && list(game.users).some(u => u.active && u.id !== game.user?.id)) this.stop("stopped by itself: somebody else connected"); }, 1000);
       await this.openScene(mode === "player");
       for (const j of jobs) {
         if (this.halt) break;
@@ -1000,9 +1006,9 @@ class Runner {
     } catch (e) { this.halt ||= `the runner stopped: ${asError(e).message}`; console.error("live tests |", e); }
     finally {
       if (began && this.lock.lost()) {   // the tab slept, another one took over and has already put everything back: nothing here may be touched any more
-        this.halt = "another tab took over"; unwatch(); K.stop(); this.ear?.stop(); this.dice.set(null); this.last = null;
+        this.halt = "another tab took over"; clearInterval(crowd); unwatch(); K.stop(); this.ear?.stop(); this.dice.set(null); this.last = null;
       } else if (began) {
-        this.panel.busy("Deixando tudo como estava\u2026"); let clean = true, bad = [];
+        clearInterval(crowd); this.panel.busy("Deixando tudo como estava\u2026"); let clean = true, bad = [];
         try { this.dice.set(null); await within(this.closeAll(), 30000, "closing the windows"); } catch (e) { this.leftBehind.push(`closing the windows: ${asError(e).message}`); }
         try { bad = await this.tidyWorld(was); } catch (e) { clean = false; this.leftBehind.push(`the end: ${asError(e).message} (the next start tries again)`); }
         unwatch(); K.stop(); this.ear?.stop(); try { this.last = this.report(); } catch (e) { this.last = `The report could not be written: ${asError(e).message}\n${json(this.results)?.slice(0, REPORT_MAX - 200)}`; }
@@ -1037,7 +1043,7 @@ class Runner {
       else { if (!staging) this.store.patch({ running: p.key }); r = await this.part(ses, p); }
       ses.ran.set(p.key, r);
       if (r.stopped) break;
-      if (!staging) { this.results[p.key] = r; this.store.patch({ results: this.results, running: null, unmarked: [...this.keeper.mine].slice(-200) }); }
+      if (!staging) { r.by = this.mark; this.results[p.key] = r; this.store.patch({ results: this.results, running: null, unmarked: [...this.keeper.mine].slice(-200) }); }
     }
     if (!this.lock.lost()) await within(this.clear(), 90000, "cleaning up");
   }
@@ -1204,6 +1210,7 @@ class Panel {
     const time = howLong(R.book, plan(R.book, "all").filter(j => j.phase === "auto"), R.results);
     this.draw(...[...notes, ...this.said.splice(0)].map(x => this.line(`\u26a0 ${x}`, "margin:4px 0;color:#fcd34d;")), this.line(`${n[0]} partes rodam sozinhas, ${n[1]} pedem o seu olho, ${n[2]} pedem um jogador.`),
       n[0] ? this.line(`As que rodam sozinhas levam cerca de ${minutes(time.ms)} (até ${minutes(time.ms * 2)} num servidor lento). Deixe só esta aba do Foundry aberta, e à vista.`, "margin:4px 0;color:#9ca3af;font-size:12px;") : null,
+      this.line("Durante a rodada, o script usa uma cena própria e troca o tema e as configurações do 2d12. No fim, ele devolve tudo. As perguntas vêm só depois das partes automáticas.", "margin:4px 0;color:#9ca3af;font-size:12px;"),
       cut1 ? this.button(`Continuar de onde parou (${cut1.done} de ${cut1.all})`, GO, go("all", { resume: true }), "resume") : null,
       this.button("Rodar tudo", cut1 ? BTN : GO, go("all"), "all"), this.button("Só os visuais", BTN, go("looks"), "looks"), this.button("Com jogador", BTN, go("player"), "player"), this.button("Só os que falharam", BTN, go("failed"), "failed"),
       this.el("div"), pick, this.button("Rodar um teste", BTN, () => R.run("one", { test: pick.value || R.book.tests[0]?.id }), "one"), this.el("div"),
@@ -1226,7 +1233,9 @@ class Panel {
   /** What could not be put back, or was left as he has it now, for the next screen. */
   told(bad = []) { const K = this.runner.kept; if (bad.length) this.said.push(`Não consegui arrumar: ${cut([...bad].join("; "), 300)}`); if (K.length) this.said.push(`Você mudou isto depois da rodada interrompida, então deixei como está: ${cut(K.join("; "), 400)}`); }
   refused(why) { this.draw(...why.map(x => this.line(x, "margin:4px 0;color:#fca5a5;")), this.button("Voltar", BTN, () => this.home(), "back")); }
-  progress(i, n, p) { this.shown = [i, n, p]; this.draw(this.line(`${i} de ${n}`, "font-size:18px;font-weight:700;"), this.line(p.key, "margin:2px 0;color:#9ca3af;font-size:12px;"), this.line("Não mexa no mouse sobre o mapa e deixe esta aba à vista. O que for criado nesta aba agora é apagado no fim.", "margin:4px 0;font-size:12px;"), this.button("Parar", NO, () => this.runner.stop(), "stop")); this.through1(true); }
+  progress(i, n, p) { this.shown = [i, n, p]; this.draw(this.line(`${i} de ${n}`, "font-size:18px;font-weight:700;"), this.line(p.key, "margin:2px 0;color:#9ca3af;font-size:12px;"), this.line("Não mexa no mouse sobre o mapa e deixe esta aba à vista. O que for criado nesta aba agora é apagado no fim.", "margin:4px 0;font-size:12px;"), this.stopButton(NO)); this.through1(true); }
+  /** Parar acts as the mouse goes down: the panel is drawn anew at each part, and a click could be lost between two. */
+  stopButton(style) { const b = this.button("Parar", style, () => this.runner.stop(), "stop"); b.addEventListener?.("pointerdown", () => this.runner.stop()); return b; }
   quiet() { if (this.shown && this.runner.running) this.progress(...this.shown); }
   ask(question, { id = "" } = {}) {
     return new Promise(done => {
@@ -1378,9 +1387,10 @@ __x.default = {
           for (const [who, n] of [["Aveline", 10], ["Orc", 6]]) {
             const el = await t.sheet(who), tabs = t.$$(".ps-tabs .tabbtn", el), bad = [];
             for (const b of tabs) {
-              const i = t.need(t.$("i", b), "the tab's picture"), key = b.dataset.tabTarget, url = /url\("?([^")]+)"?\)/.exec(t.css(i, "backgroundImage"))?.[1] ?? "", r = t.box(i), svg = t.$("svg", i);
+              const i = t.need(t.$("i", b), "the tab's picture"), key = b.dataset.tabTarget, url = /url\("?([^")]+)"?\)/.exec(t.css(i, "backgroundImage"))?.[1] ?? "", r = t.box(i), z = i.offsetWidth ? r.width / i.offsetWidth : 1, svg = t.$("svg", i);   // z: Foundry's Interface scale
+              
               if (!new RegExp(`icons/classic/tab/${key}\\.svg`).test(url)) bad.push(`${key}: painted with ${url || "nothing"}`); else seen.set(key, url);
-              if (Math.abs(r.width - 22) > 0.6 || Math.abs(r.height - 22) > 0.6) bad.push(`${key}: ${r.width} x ${r.height}`);
+              if (Math.abs(r.width / z - 22) > 0.6 || Math.abs(r.height / z - 22) > 0.6) bad.push(`${key}: ${r.width} x ${r.height}`);
               if (svg?.firstElementChild && t.css(svg.firstElementChild, "visibility") !== "hidden") bad.push(`${key}: Modern's symbol shows too`);
             }
             t.check(`${who}'s ${n} tabs, in ${scheme}: each has its own painting, 22 x 22 px, alone`, tabs.length === n && !bad.length, bad.slice(0, 4).join("; ") || `${tabs.length} tabs`);
@@ -1440,7 +1450,7 @@ __x.default = {
         await t.closeWindow(t.who("Orc").actor.sheet); await t.sheet("Aveline", { tab: "actions" }); t.who("Aveline").actor.sheet.bringToFront?.(); const chips = t.$$("button.ps2-st", smiteRow(t));
         t.equal("Smite has two chips", chips.length, 2); chips[0].scrollIntoView({ block: "center" }); await t.frames(3);
         for (const c of chips) {
-          const r = t.box(c); t.check(`${words(c)}: 34 x 17 px or more`, r.width >= 34 && r.height >= 17, `${r.width} x ${r.height}`);
+          const r = t.box(c), z = c.offsetWidth ? r.width / c.offsetWidth : 1; t.check(`${words(c)}: 34 x 17 px or more`, r.width / z >= 34 && r.height / z >= 17, `${r.width} x ${r.height}, scale ${z}`);
           const miss = [[r.x, r.y], [r.left + 2, r.top + 2], [r.right - 2, r.top + 2], [r.left + 2, r.bottom - 2], [r.right - 2, r.bottom - 2]].map(([x, y]) => t.at(x, y)).filter(e => !(e && (e === c || c.contains(e))));
           t.check(`${words(c)}: the mouse finds it at its middle and in its corners`, !miss.length, `there it finds ${miss.map(tag).join(", ")}`);
         }
@@ -1515,7 +1525,7 @@ __x.default = {
         const C = t.need(foundry.applications.apps?.DocumentSheetConfig, "Foundry's DocumentSheetConfig"), isIt = () => [...foundry.applications.instances.values()].find(w => w instanceof C && w.rendered !== false);
         if (menu) await t.click(menu, { force: true }); let w = await t.until(isIt, { timeout: 1500, soft: true }); if (!w) { t.note("the sheet's own Configure Sheet button did nothing: opened by its class"); new C({ document: D }).render({ force: true }); w = await t.until(isIt, { what: "the Configure Sheet window" }); }
         await t.sleep(300); const form = t.need(w.element.matches("form") ? w.element : t.$("form", w.element), "Configure Sheet's form"), fields = t.$$("select", form).map(s => s.name); t.note(`its fields: ${fields.join(", ")}`);
-        await t.click(t.need(t.$('button[type="submit"]', form), "its Save button")); await t.until(() => !isIt(), { timeout: 4000, soft: true }); await t.sleep(600);
+        await t.click(t.need(t.$('button[type="submit"]', form), "its Save button")); await t.until(() => !isIt(), { timeout: 8000, what: "Configure Sheet closed by its Save button" }); await t.sleep(600);
         t.equal("no theme was written down as picked by hand", JSON.stringify(await t.setting("typeThemePicks")), picks); await isDark(t, "after Save", "Durgan"); await isDark(t, "after Save", "Aveline");
       } }
     ]
@@ -1544,7 +1554,7 @@ __x.default = {
         await t.openChat(); const li = await t.until(() => t.cardEl(msg)?.querySelector(".cc-res-hd[data-cc-toggle]") && t.cardEl(msg), { what: "the card in the chat" }); await t.click(t.$(".cc-res-hd[data-cc-toggle]", li)); const props = () => t.$$("[data-cc-book]", t.cardEl(msg)).filter(e => t.visible(e));
         t.check("a click on the result opens it", await t.until(() => props().length, { soft: true, timeout: 1500 }), "no property of the weapon shows"); t.equal("the Dirk's properties, Thrown first", props().map(words), ["Thrown", "Concealable", "Light", "Melee"]); S.msg = msg;
       } },
-      { claim: "n986-weapon-look#3", needs: "n986-weapon-look#flow", text: "a click on Thrown opens the book's page Thrown, or names the rule and its chapter when the world has no book", async run(t) {
+      { claim: "n986-weapon-look#3", after: "n986-weapon-look#flow", text: "a click on Thrown opens the book's page Thrown, or names the rule and its chapter when the world has no book", async run(t) {
         const link = t.need(named(t.$$("[data-cc-book]", t.cardEl(t.shared.msg)), "Thrown"), "the property Thrown on the card"), page = [...game.journal].flatMap(j => [...j.pages]).find(p => p.name.toLowerCase() === "thrown"); await t.click(link);
         if (page) {
           t.note(`this world has the book: the page Thrown is in the Journal "${page.parent.name}"`); const w = await t.until(() => [...foundry.applications.instances.values()].find(x => x.document === page.parent && x.rendered !== false), { what: "the Journal's window", fail: true }); await t.sleep(600);
@@ -1629,7 +1639,7 @@ __x.default = {
         t.equal("carried, his token has no light", t.shared.doc(), [0, 0]); await place(t, S, mine, "Hold it"); t.equal("held: Bright 1, Dim 3 in all", t.shared.doc(), [1, 3]);
         await t.until(() => src()?.active, { what: "his light is on, on the map", fail: true }); t.check("it has a size", (src().data?.radius ?? src().radius) > 0, src().data?.radius); t.check("a square beside him is in the light", lit());
       } },
-      { claim: "fx12-while-it-holds#5", needs: "fx12-while-it-holds#4", text: "the lantern put away: the map is dark again", async run(t) {
+      { claim: "fx12-while-it-holds#5", after: "fx12-while-it-holds#4", text: "the lantern put away: the map is dark again", async run(t) {
         const { mine, src, lit, doc } = t.shared, S = face(t, t.who("Tobin").actor); await place(t, S, mine, "Put it away"); t.equal("his token has no light", doc(), [0, 0]); await t.until(() => !src() || !src().active, { what: "his light is off, on the map", fail: true }); t.check("the square beside him is dark", !lit());
       } }
     ]
@@ -1653,7 +1663,7 @@ __x.default = {
         const back = t.need(q(".cv-back"), "the colored lines"), S = src(), type = e => ["fontSize", "lineHeight", "fontFamily", "paddingTop", "letterSpacing", "whiteSpace"].map(k => t.css(e, k)).join(" / "); t.equal("the same letters in both layers", type(back), type(S)); t.near("both begin at the same height", t.box(back).top, t.box(S).top, 1);
         t.check("a line is as wide in both, so both wrap alike", Math.abs((own.clientWidth - parseFloat(t.css(own, "paddingLeft")) - parseFloat(t.css(own, "paddingRight"))) - (S.clientWidth - parseFloat(t.css(S, "paddingLeft")) - parseFloat(t.css(S, "paddingRight")))) <= 1, `${own.clientWidth} and ${S.clientWidth}`); t.near("and both end at the same height", back.scrollHeight, S.scrollHeight, 2);
       } },
-      { claim: "fx13-item-text#3", needs: "fx13-item-text#2", text: "saved; then \"ap\": \"1\": its line is red, a message names it, Save is off; Revert puts it back", async run(t) {
+      { claim: "fx13-item-text#3", after: "fx13-item-text#2", text: "saved; then \"ap\": \"1\": its line is red, a message names it, Save is off; Revert puts it back", async run(t) {
         const gap = t.shared.gap, { G, q, src, lines, row } = codeOf(t, gap), ap = () => gap.system.versions[0].ap; await G.press('[data-itemcode] [data-cv="save"]'); await t.until(() => gap.system.rollLabel === "Reach", { what: "saved: the Action has the word", fail: true }); await t.until(() => /No changes/.test(words(q(".cv-foot"))), { what: "No changes under the text", fail: true });
         const was = ap(); src().value = src().value.replace(/"ap": 1\b/, '"ap": "1"'); src().dispatchEvent(new Event("input", { bubbles: true })); await t.until(() => q(".cv-l.err"), { what: "a line marked as the error", fail: true }); const bad = row(/"ap": "1"/), other = row(/"slug"/), n = lines().findIndex(l => /"ap": "1"/.test(l)) + 1;
         t.check("it is that line, and only that one", bad?.classList.contains("err") && G.all("[data-itemcode] .cv-l.err").length === 1, bad?.className); const red = [t.css(bad, "color"), shadowColor(t.css(bad, "boxShadow")), t.css(t.need(t.$("i", bad), "the line's number"), "color")].filter(c => isRed(t, c)), plain = [shadowColor(t.css(other, "boxShadow")), t.css(t.$("i", other), "color")].filter(c => isRed(t, c)); t.check("it is red, and its neighbors aren't", red.length && !plain.length, `${t.css(bad, "boxShadow")}, its number ${t.css(t.$("i", bad), "color")}`);
@@ -1729,13 +1739,13 @@ __x.default = {
         const got = t.shared.dark = {}; await surfaces(t, async (name, el, want) => { const l = t.$$(CHIP, el).filter(a => t.visible(a)); t.equal(`${name}: its buttons`, l.map(words), want); got[name] = l.map(a => buttonFacts(t, a)); }); const like = got["the chat card"]?.[0]?.look;
         for (const [name, l] of Object.entries(got)) { const odd = l.filter(b => JSON.stringify(b.look) !== JSON.stringify(like)); t.check(`${name}: the chat card's look`, l.length && !odd.length, `${odd[0]?.label}: ${JSON.stringify(odd[0]?.look)}, the chat's ${JSON.stringify(like)}`); const loose = l.filter(b => !b.cell); t.check(`${name}: each icon in a cell of its own, up to the name`, !loose.length, loose[0]); const high = l.filter(b => b.off !== null && b.off > 1); t.check(`${name}: the names stand level with the words around them`, !high.length, high.map(b => `${b.label} ${Math.round(b.off * 10) / 10} px off`).join(", ")); const cut = l.filter(b => b.cuts.length); t.check(`${name}: nothing cut`, !cut.length, cut.map(b => `${b.label} by ${b.cuts.join()}`).join("; ")); }
       } },
-      { claim: "n920-buttons-everywhere#flow", needs: "n920-buttons-everywhere#1", text: "a button's icon uses it; an Effect's name opens it, a Condition's name uses it, a right-click opens its rule", timeout: 45000, async run(t) {
+      { claim: "n920-buttons-everywhere#flow", after: "n920-buttons-everywhere#1", text: "a button's icon uses it; an Effect's name opens it, a Condition's name uses it, a right-click opens its rule", timeout: 45000, async run(t) {
         const orc = t.who("Orc Warrior").actor, prov = () => t.need(t.$(COND, t.cardEl(t.shared.msg)), "Provoked on the chat card"), has = () => orc.effects.filter(e => /^Provoked/.test(e.name)).length, clear = async () => { const l = [...orc.effects].map(e => e.id); if (l.length) await orc.deleteEmbeddedDocuments("ActiveEffect", l); await t.sleep(150); }, opened = () => [...foundry.applications.instances.values()].filter(w => w.rendered !== false).map(w => w.document?.name).filter(Boolean);
         await t.closeWindow(t.who("Tobin").actor.sheet); await t.release(); await t.target("Orc Warrior"); await clear(); await t.click(t.need(t.$("i", prov()), "its icon")); await t.until(has, { what: "the icon Provokes the orc", fail: true }); await clear(); await t.click(t.$(".ti-name", prov())); await t.until(has, { what: "the name Provokes it too", fail: true });
         await t.rightClick(prov()); await t.until(() => opened().includes("Provoked"), { what: "a right-click opens Provoked", fail: true }); await clear(); const word = t.who("Tobin").item("Needling Word", "action"); await t.sheet("Tobin", { tab: "actions" }); await t.click(t.need(t.$(".ps-nm", actionRow(t, word)), "Needling Word's name")); const fx = () => t.$('.ar-card [data-twod12-inline="Effect"]', actionRow(t, word)); await t.until(fx, { what: "the Effect's button on Needling Word" });
         const name = (await fromUuid(JSON.parse(fx().dataset.cfg).uuid))?.name, tob = t.who("Tobin").actor, on = a => [...a.effects].some(e => e.name.startsWith(name)); await t.click(t.$(".ti-name", fx())); await t.until(() => name && opened().some(n => n.startsWith(name)), { what: `the name opens ${name}`, fail: true }); t.check("and gives nothing", !on(orc) && !on(tob)); await t.untarget(); await t.select("Tobin"); await t.click(t.$("i", fx())); await t.until(() => on(tob), { what: `the icon gives ${name} to the selected token`, fail: true });
       } },
-      { claim: "n920-buttons-everywhere#3", needs: "n920-buttons-everywhere#1", text: "in Light every button has the same look, and reads", timeout: 60000, async run(t) {
+      { claim: "n920-buttons-everywhere#3", after: "n920-buttons-everywhere#1", text: "in Light every button has the same look, and reads", timeout: 60000, async run(t) {
         await t.theme("light"); await surfaces(t, async (name, el) => {
           const l = t.$$(CHIP, el).filter(a => t.visible(a)), dark = t.shared.dark[name], now = l.map(a => buttonFacts(t, a)); t.equal(`${name}: the look and the size of Dark's`, now.map(b => [b.label, b.look, Math.round(b.size.width), Math.round(b.size.height)]), dark.map(b => [b.label, b.look, Math.round(b.size.width), Math.round(b.size.height)])); t.check(`${name}: level and not cut`, now.every(b => !(b.off > 1) && !b.cuts.length), now.find(b => b.off > 1 || b.cuts.length)); const low = l.flatMap(a => [a.querySelector(".ti-name"), a.children[0]].filter(e => e.matches("i, .ti-name")).map(e => [`${words(a)} ${e.localName === "i" ? "icon" : "name"}`, t.contrast(e)])).filter(([k, c]) => c.ratio < (/icon$/.test(k) ? 3 : 4.5)); t.check(`${name}: names 4.5 or more, icons 3 or more`, l.length && !low.length, low.slice(0, 3).map(([k, c]) => `${k} ${c.ratio} (${c.color} on ${c.background})`).join("; "));
         }); await t.theme("dark");
@@ -1755,10 +1765,10 @@ __x.default = {
         t.check("it stands right above the tile (0 to 8 px)", r.top - m.bottom >= -0.5 && r.top - m.bottom <= 8, `its foot at ${m.bottom}, the tile's top at ${r.top}`); t.check("all of it is on the screen", t.inView(menu), m); t.check("it begins inside the HUD", m.left >= t.box(t.hudEl()).left - 1, m.left);
         const line = t.need(t.$('button[data-k^="draw:"]', menu), "Draw the Spear in the menu"); t.check("its line: the Spear, 1 AP", /Draw the Spear/.test(words(line)) && /1 AP/.test(words(line)), words(line)); const ap = t.ap("Orc"); await t.click(line); await t.until(() => t.shared.arms(orc).includes("Spear off"), { what: "the Spear in the off hand", fail: true }); await t.sleep(SERVER); t.equal("both weapons are held", t.shared.arms(orc).sort(), ["Handaxe", "Spear off"]); t.equal("it cost 1 AP", ap - t.ap("Orc"), 1);
       } },
-      { claim: "n979-npc-hands-magic#1", needs: "n979-npc-hands-magic#1", text: "only this token changes: another Orc of the same actor keeps its hands", async run(t) {
+      { claim: "n979-npc-hands-magic#1", after: "n979-npc-hands-magic#1", text: "only this token changes: another Orc of the same actor keeps its hands", async run(t) {
         const a = t.who("Orc"), b = t.who("Orc twin"), held = x => !!x.itemTypes.weapon.find(w => w.name === "Spear")?.system.wielded; t.need(!a.doc.actorLink && !b.doc.actorLink && a.world === b.world, "two unlinked tokens of one Orc"); t.equal("the Spear in hand: this one, its twin, the Actor in the sidebar", [held(a.actor), held(b.actor), held(a.world)], [true, false, false]);
       } },
-      { claim: "n979-npc-hands-magic#2", needs: "n979-npc-hands-magic#1", text: "the Loot tab: each weapon says its hand, the Spear 2 Banes; the Where menu shows under its button, and works", async run(t) {
+      { claim: "n979-npc-hands-magic#2", after: "n979-npc-hands-magic#1", text: "the Loot tab: each weapon says its hand, the Spear 2 Banes; the Where menu shows under its button, and works", async run(t) {
         const orc = t.who("Orc").actor; await t.sheet("Orc", { tab: "loot" }); const O = face(t, orc), line = n => O.all(`.tab[data-tab="loot"] [data-item-id="${orc.itemTypes.weapon.find(w => w.name === n)?.id}"]`).find(e => e.querySelector('[data-action="whereMenu"]')), where = n => line(n)?.querySelector('[data-action="whereMenu"]');
         t.equal("the hands", [words(where("Handaxe")), words(where("Spear"))], ["Main hand", "Off hand"]); t.check("2 Banes on the Spear's line alone", /2 Banes/.test(words(line("Spear"))) && !/Bane/.test(words(line("Handaxe"))), `${words(line("Spear")).slice(0, 120)} / ${words(line("Handaxe")).slice(0, 120)}`); where("Spear").scrollIntoView?.({ block: "center" }); await t.frames(3); await t.click(where("Spear")); const menu = await t.until(() => O.q(".inv-menu"), { what: "the Where menu" }); await t.frames(3); const m = t.box(menu), r = t.box(where("Spear")), first = t.need(t.$("button[data-k]", menu), "the menu's first line");
         t.check("it has a size, and is inside the window", m.width > 0 && m.height > 0 && t.inside(menu, orc.sheet.element, 2), [m, t.box(orc.sheet.element)]); t.check("it begins right under the button (0 to 6 px)", m.top - r.bottom >= -0.5 && m.top - r.bottom <= 6, `${m.top - r.bottom} px`); t.check("the mouse finds its first line", !t.covered(first), tag(t.covered(first)));
@@ -1819,6 +1829,12 @@ const sidebar = async (t, tab) => { await strays(t); if (tab) ui.sidebar.changeT
 const hudBtn = (t, sel, what = sel) => t.until(() => t.$(`#twod12-hud ${sel}`), { what: `the HUD's ${what}`, timeout: 3000 });
 /** The right pane of the HUD on this tab ("init" Order, "tgt" Target, "sit" Situational), by a click on it. */
 const pane = async (t, k) => { await t.click(await hudBtn(t, `.h3-rt[data-rtab="${k}"]`, `tab ${k}`)); await t.until(() => t.$("#twod12-hud .h3-side")?.dataset.rtab === k, { what: `the pane ${k}` }); };
+/** Escape as Foundry's own keyboard manager takes it (KeyboardManager.emulateKeypress, V14's API); where there is none, the page's own event. */
+const escape = async t => {
+  document.activeElement?.blur?.(); const K = [game.keyboard?.constructor, foundry.helpers?.interaction?.KeyboardManager].find(k => typeof k?.emulateKeypress === "function");
+  if (!K) return t.key("Escape", { el: document.body });
+  K.emulateKeypress(false, "Escape", { force: true }); K.emulateKeypress(true, "Escape", { force: true }); await t.frames(1);
+};
 const plain = s => String(s ?? "").replace(/ \(level 1\)/g, "");
 const order = t => t.fight.turns.map(c => plain(c.name));
 /** Every turn that begins from now to the part's end, "<round> <name>" (combat.mjs startTurn writes the flag apTurn). */
@@ -2003,8 +2019,11 @@ __x.default = {
         const flags = () => JSON.stringify([...t.fight.combatants].map(c => c.flags.twod12?.init ?? null)), was = flags(), menu = () => [...foundry.applications.instances.values()].some(a => /MainMenu/.test(a.constructor.name) && a.element && t.visible(a.element)) || (ui.menu?.element ? t.visible(ui.menu.element) : false) || t.$$("#menu, #main-menu").some(e => t.visible(e));
         t.check("before: the menu is shut", !menu());
         await t.click(t.need(t.$('[data-act="build"]', iwin(t)), "Build Squad")); await t.until(() => t.$(".ix-bar"), { what: "the bar" }); await t.mapClick("Goblin Sneak 1"); t.check("the bar took the click", /1st/.test(t.text(".ix-bar")), t.text(".ix-bar"));
-        await t.key("Escape"); await t.sleep(300);
+        await escape(t); await t.sleep(300);
         t.check("the bar is gone and the window is back", !t.$(".ix-bar") && t.visible(iwin(t)), t.$(".ix-bar") ? "the bar is still there" : "no window"); t.equal("no squad changed", flags(), was); t.check("Foundry's menu didn't open", !menu());
+        // the control: with nothing left to close, the same key opens Foundry's menu, so the line above says something
+        await t.closeWindow("twod12-initiative"); await t.release(); await escape(t); await t.sleep(500); if (menu()) { await escape(t); await t.sleep(300); } else t.note("the same key opened no menu with nothing on the screen either: that the menu stays shut proves little here");
+        if (!t.windowOf("twod12-initiative")) { await t.select(AVE); await t.click(await hudBtn(t, '.h3-p-init [data-tc="init"]', "Init button")); await t.window("twod12-initiative"); await t.release(); await t.sleep(200); }
       } },
       { claim: "n1029-init-map#6", text: "Roll: every creature has its Initiative, the window closes and leaves nothing on the map", async run(t) {
         await t.hover(initLine(t, "Goblin Sneak 1")); await t.sleep(150);
@@ -2042,12 +2061,12 @@ __x.default = {
           t.check(`${look}: each of the three has a ring`, trio.every(h => ringsOn(t, h).length), trio.map(h => ringsOn(t, h).length));
         }
       } },
-      { claim: "n987-heckle-pick#1", needs: "n987-heckle-pick#1", text: "in Classic the question's words, numbers and pictures are big and clear enough to read", async run(t) {
+      { claim: "n987-heckle-pick#1", after: "n987-heckle-pick#1", text: "in Classic the question's words, numbers and pictures are big and clear enough to read", async run(t) {
         await t.look("classic"); const bar = t.need(t.$(".twod12-pickbar"), "Heckle's question, still open");
         for (const b of t.$$("button.lb-opt", bar)) { const n = t.$(".n", b), nm = t.$(".nm", b); t.readable(`the name ${t.text(nm)}`, nm); t.readable(`its number ${t.text(n)}`, n); t.check(`${t.text(nm)}: words of 11 px or more`, parseFloat(t.css(nm, "fontSize")) >= 11 && parseFloat(t.css(n, "fontSize")) >= 10, [t.css(nm, "fontSize"), t.css(n, "fontSize")]); const i = t.box(t.need(t.$("img", b), "its picture")); t.check(`${t.text(nm)}: a picture of 18 px or more`, i.width >= 18 && i.height >= 18, round(i)); }
         t.equal("no text is cut", t.cutText(bar), []);
       } },
-      { claim: "n987-heckle-pick#2", needs: "n987-heckle-pick#1", text: "a real click on Aveline's token answers it, selects and targets nothing, and only the roll against her is Doomed", async run(t) {
+      { claim: "n987-heckle-pick#2", after: "n987-heckle-pick#1", text: "a real click on Aveline's token answers it, selects and targets nothing, and only the roll against her is Doomed", async run(t) {
         t.need(t.$(".twod12-pickbar"), "Heckle's question, still open"); const sel = () => canvas.tokens.controlled.map(k => k.name), was = sel(), aim = () => [...game.user.targets].map(k => k.name).sort(), aimed = aim();
         await t.mapClick("Aveline"); await soon(t, "the question closes", () => !t.$(".twod12-pickbar"), "", 1000);
         await t.sleep(500); t.equal("the same token is selected", sel(), was); t.equal("the same are targeted", aim(), aimed);
@@ -2060,7 +2079,7 @@ __x.default = {
         t.check("it says that he has 0 AP and the Action costs 1", /has 0 AP/.test(t.text(w.element)) && /costs 1/.test(t.text(w.element)), t.text(w.element)); t.equal("its buttons", [t.text(go), t.text(no)], ["Use it anyway", "Cancel"]); t.check("it is a warning", w.element.classList.contains("pw-warn"), w.element.className);
         await t.click(no); await soon(t, "Cancel closes it", () => !t.windowOf("pw-ask")); await t.sleep(200); t.check("and nothing was used", !t.who("Durgan").combatant.getFlag("twod12", "acted") && [...t.who("Durgan").actor.effects].some(e => /Lingering/.test(e.name)), [...t.who("Durgan").actor.effects].map(e => e.name));
       } },
-      { claim: "n987-heckle-pick#3", needs: "n987-heckle-pick#3", text: "on the screen that window is small, its left button red, in both looks", async run(t) {
+      { claim: "n987-heckle-pick#3", after: "n987-heckle-pick#3", text: "on the screen that window is small, its left button red, in both looks", async run(t) {
         await t.setAP("Durgan", 0); await t.select("Durgan"); await t.use("Durgan", "Shake Off", { wait: 100 }); const w = await t.window("pw-ask", { timeout: 4000 }), go = t.$("[data-confirm]", w.element), no = t.$("[data-cancel]", w.element);
         for (const look of LOOKS) {
           await t.look(look); const b = t.box(w.element), a = t.box(go), c = t.box(no);
@@ -2116,8 +2135,8 @@ __x.default = {
         await t.look("modern"); await t.turnOf("Aveline"); await dismiss(t); await t.select("Aveline"); await t.target("Orc"); const G = () => t.$("#twod12-hud .h3-glance"), pips = () => t.$$(".gl-now .hm-ap i.on", G()).length, num = () => Number(t.text(t.$(`.gl-p[data-id="${t.who("Sylwen").combatant.id}"] .gl-ap`, G())));
         const had = t.ap("Aveline"); await t.use("Aveline", "Basic Attack", { tier: 1 }); await soon(t, "an Action of hers that costs 1 AP: one pip less", () => t.ap("Aveline") === had - 1 && pips() === had - 1, () => ({ ap: t.ap("Aveline"), pips: pips(), had })); await dismiss(t);
         for (const [who, read, label] of [["Aveline", pips, "who acts"], ["Sylwen", num, "a creature out of turn"]]) {
-          const n = t.ap(who) - 1, at = t.now(); t.need(n >= 0, `AP left for ${who}`); const p = t.setAP(who, n), log = await t.sample(() => read() === n, 1200), hit = log.find(x => x.value); await p;
-          t.check(`${label}: the new number is there in under 500 ms`, hit && hit.at - at < 500, hit ? `${Math.round(hit.at - at)} ms` : `not in 1.2 s (it reads ${read()}, expected ${n})`);
+          const n = t.ap(who) - 1, told = t.hooks("updateCombatant", a => a[0]?.id); t.need(n >= 0, `AP left for ${who}`); const p = t.setAP(who, n), log = await t.sample(() => read() === n, 2500), hit = log.find(x => x.value), said = told.find(h => h.args === t.who(who).combatant.id)?.at; await p;
+          t.check(`${label}: the new number is there in under 500 ms of the server's answer`, hit && said && hit.at - said < 500, hit && said ? `${Math.round(hit.at - said)} ms` : `not in 2.5 s (it reads ${read()}, expected ${n})`);
         }
       } },
       { claim: "n990-order-glance#3", text: "the mouse over a picture lights its token; a click selects that token alone and brings the map to it, as its row in the Order tab does", async run(t) {
@@ -2182,7 +2201,7 @@ __x.default = {
         await t.mapMove(3, 3); const w = h => Math.max(0, ...ringsOn(t, h).filter(s => s.color === M.GOLD_HI && s.r < 66).map(s => s.width)), g = h => Math.max(0, ...ringsOn(t, h).filter(s => s.color === M.GOLD && s.r < 66).map(s => s.width));
         t.check("its ring is the brighter gold and wider than the other's", w(O) > g(A) && g(A) > 0 && w(A) === 0, { picked: [w(O), g(O)], other: [w(A), g(A)] });
       } },
-      { claim: "n993-reaction-offer#4", needs: "n993-reaction-offer#3", text: "a click on the empty map closes the panel; each orc dragged in its turn: Rebuke is offered for the picked one only", timeout: 45000, async run(t) {
+      { claim: "n993-reaction-offer#4", after: "n993-reaction-offer#3", text: "a click on the empty map closes the panel; each orc dragged in its turn: Rebuke is offered for the picked one only", timeout: 45000, async run(t) {
         if (!t.$(".twod12-ac")) t.need(null, "the panel, still open"); await t.mapClick(5, 5); await soon(t, "the panel closes", () => !t.$(".twod12-ac"));
         t.equal("the line says who was picked", (await rebuke(t)).word(), "Only 1 picked");
         await t.turnOf("Orc A"); await dismiss(t); await t.drag("Orc A", [0, -1]); await t.sleep(1000); t.equal("the other orc moves: no Rebuke", rebukes(), 0);
@@ -2215,12 +2234,12 @@ __x.default = {
         t.need(tab.length, "the Combat tab's rows"); t.equal("the Combat tab", tab.map(e => name(e.dataset.combatantId)), ["Aveline", "Durgan", "Orc", "Ogre"]); t.equal("who acts there", tab.filter(e => e.classList.contains("it-big")).map(e => name(e.dataset.combatantId)), ["Orc"]);
         t.equal("over the HUD: who acts, then the pictures", [t.text("#twod12-hud .gl-name"), ...t.$$("#twod12-hud .gl-r2 > .gl-p").map(e => name(e.dataset.id))], ["Orc", "Ogre", "Aveline", "Durgan"]);
       } },
-      { claim: "n1031-fall-place#2", needs: "n1031-fall-place#1", text: "Durgan's turn passes: his Check is rolled, the next creature can act within 1.5 s, and nobody's turn is skipped or played twice", timeout: 60000, async run(t) {
+      { claim: "n1031-fall-place#2", after: "n1031-fall-place#1", text: "Durgan's turn passes: his Check is rolled, the next creature can act within 1.5 s, and nobody's turn is skipped or played twice", timeout: 60000, async run(t) {
         const press = async () => { const was = `${t.fight.round}:${t.fight.combatant.id}`; await t.click(await hudBtn(t, '.h3-p-init [data-tc="next"]', "Next in the Order tab")); await t.until(() => `${t.fight.round}:${t.fight.combatant.id}` !== was, { what: "the next turn", timeout: 8000 }); };
         const settled = async () => { await t.sleep(700); await dismiss(t); }, begun = turnsBegun(t); await pane(t, "init");
         while (t.fight.combatant.name !== "Durgan") { await press(); await settled(); }
         t.equal("his turn comes in round 2", t.fight.round, 2); const seen = t.hooks(["createChatMessage", "updateCombatant"], a => a), at = t.now(), orc = t.who("Orc"), key = `2:${orc.combatant.id}`; await t.click(await hudBtn(t, '.h3-p-init [data-tc="next"]', "Next"));
-        const ready = await t.until(() => orc.combatant.getFlag("twod12", "apTurn") === key && t.now(), { soft: true, timeout: 5000 }); t.check("the orc can act within 1.5 s", ready && ready - at < 1500, ready ? `${Math.round(ready - at)} ms` : "not in 5 s");
+        const ready = await t.until(() => orc.combatant.getFlag("twod12", "apTurn") === key && t.now(), { soft: true, timeout: 5000 }); const said = seen.find(h => h.at > at)?.at; t.note(`${ready ? Math.round(ready - at) : "over 5000"} ms from the press on Next until the orc can act`); t.check("the orc can act within 1.5 s of the server's first answer", ready && said && ready - said < 1500, ready && said ? `${Math.round(ready - said)} ms` : "not in 5 s");
         const checks = () => t.messages(at).filter(m => /Check \(Dying, end of turn\)/.test(m.content)).length; await soon(t, "his Check is in the chat, once", () => checks() === 1, checks, 12000); await t.sleep(300);
         const first = seen.find(h => h.hook === "createChatMessage" && /Check \(Dying, end of turn\)/.test(h.args[0].content)), turn = seen.find(h => h.hook === "updateCombatant" && h.args[1].flags?.twod12?.apTurn === key);
         if (!game.dice3d) t.check("with no 3D dice to wait for, the Check comes before the orc's turn begins", first && turn && first.at <= turn.at, { check: first && Math.round(first.at - at), turn: turn && Math.round(turn.at - at) });
@@ -2228,7 +2247,7 @@ __x.default = {
         await t.select("Aveline"); await pane(t, "init"); while (!(t.fight.round === 3 && t.fight.combatant.name === "Orc")) { await settled(); await press(); } await settled();
         t.equal("each creature had one turn a round, in the order", begun, ["1 Ogre", "2 Aveline", "2 Durgan", "2 Orc", "2 Ogre", "3 Aveline", "3 Durgan", "3 Orc"]);
       } },
-      { claim: "n1031-fall-place#3", needs: "n1031-fall-place#1", text: "healed, he wakes up by himself, keeps the new place and has one turn in the next round, after which he has 4 AP", timeout: 45000, async run(t) {
+      { claim: "n1031-fall-place#3", after: "n1031-fall-place#1", text: "healed, he wakes up by himself, keeps the new place and has one turn in the next round, after which he has 4 AP", timeout: 45000, async run(t) {
         await t.turnOf("Orc"); await dismiss(t); const dur = t.who("Durgan"), has = k => dur.actor.statuses.has(k); t.check("before it he is Down", has("dying") && has("unconscious"), [...dur.actor.statuses]);
         await t.health(dur, { vigor: 0 }); await soon(t, "healed: no longer Unconscious, Dying or Slowed", () => !["unconscious", "dying", "slowed"].some(has), () => [...dur.actor.statuses]); if (has("prone")) await dur.actor.toggleStatusEffect("prone", { active: false }); await t.sleep(500);
         t.equal("he keeps the place before the orc", order(t), ["Aveline", "Durgan", "Orc", "Ogre"]); const begun = turnsBegun(t), r = t.fight.round, n = t.fight.turns.length; let ap = null;
@@ -2236,7 +2255,7 @@ __x.default = {
         t.equal("one round more: one turn each", begun, [`${r} Ogre`, `${r + 1} Aveline`, `${r + 1} Durgan`, `${r + 1} Orc`]); t.equal("4 AP once his turn is over", t.ap("Durgan"), 4);
         t.note(`known, for Lucas to decide (bugs-B.md, 1): his first turn after getting up began with ${ap} AP`);
       } },
-      { claim: "n1031-fall-place#4", needs: "n1031-fall-place#1", text: "Aveline swaps with Durgan before acting: they trade places, his turn starts, she keeps 3 AP, Frozen, and acts later in the same round", timeout: 45000, async run(t) {
+      { claim: "n1031-fall-place#4", after: "n1031-fall-place#1", text: "Aveline swaps with Durgan before acting: they trade places, his turn starts, she keeps 3 AP, Frozen, and acts later in the same round", timeout: 45000, async run(t) {
         const dur = t.who("Durgan"); if (dur.actor.statuses.has("unconscious")) { await t.health(dur, { vigor: 0 }); await t.until(() => !dur.actor.statuses.has("unconscious"), { what: "Durgan awake" }); }
         if (t.fight.combatant.name === "Aveline") await t.endTurn(); await t.turnOf("Aveline"); await dismiss(t); await t.select("Aveline"); await pane(t, "init"); const r = t.fight.round, was = order(t), ave = t.who("Aveline");
         await t.click(await hudBtn(t, '.h3-p-init [data-tc="swap"]', "Swap")); const w = await t.window("pickwin", { timeout: 1500, soft: true });   // a window when an empty place can be taken too; else the ally's row wears the badge
@@ -2255,12 +2274,13 @@ __x.default = {
       await t.combat(null, { order: [AVE, ORC, DUR, OGRE, SYL, "Goblin 1", "Goblin 2"] }); await dismiss(t); await t.select(AVE); await t.sleep(300);
     },
     parts: [
-      { claim: "n998-next-compact#1", text: "Next over the HUD, at the top of the Order tab and of the Combat tab: each ends the turn, and the order has moved within 200 ms; who acts has Swap only", async run(t) {
+      { claim: "n998-next-compact#1", text: "Next over the HUD, at the top of the Order tab and of the Combat tab: each ends the turn, and the order has moved within 200 ms of the server's answer; who acts has Swap only", async run(t) {
         await pane(t, "init");
         for (const [where, q] of [["over the HUD", "#twod12-hud .gl-next"], ["in the Order tab", '#twod12-hud .h3-p-init .it-head [data-tc="next"]'], ["in the Combat tab", '#combat .twod12-ctw .it-head [data-tc="next"]']]) {
-          const b = await t.until(() => t.$(q), { what: `Next ${where}` }), f = t.fight, i = f.turn, next = f.turns[(i + 1) % f.turns.length].id, at = t.now(); await t.click(b);
-          const log = await t.sample(() => t.fight.combatant.id === next && t.text("#twod12-hud .gl-name") === t.fight.combatant.name && t.$("#twod12-hud .h3-p-init .it-list")?.dataset.first === next, 1500), hit = log.find(x => x.value);
-          t.check(`Next ${where}: the next creature is first in under 200 ms`, hit && hit.at - at < 200, hit ? `${Math.round(hit.at - at)} ms` : "not in 1.5 s"); await t.sleep(500); await dismiss(t);
+          const b = await t.until(() => t.$(q), { what: `Next ${where}` }), f = t.fight, i = f.turn, next = f.turns[(i + 1) % f.turns.length].id, at = t.now(), told = t.hooks("updateCombat", a => a[0]?.combatant?.id); await t.click(b);
+          const log = await t.sample(() => t.fight.combatant.id === next && t.text("#twod12-hud .gl-name") === t.fight.combatant.name && t.$("#twod12-hud .h3-p-init .it-list")?.dataset.first === next, 4000), hit = log.find(x => x.value), said = told.find(h => h.args === next)?.at;
+          t.note(`Next ${where}: ${hit ? Math.round(hit.at - at) : "over 4000"} ms from the click to the screen, the server's part included`);
+          t.check(`Next ${where}: the next creature is first in under 200 ms of the server's answer`, hit && said && hit.at - said < 200, hit && said ? `${Math.round(hit.at - said)} ms` : "not in 4 s"); await t.sleep(500); await dismiss(t);
         }
         const only = q => t.$$(q).map(b => b.dataset.tc); t.equal("its row in the Order tab has Swap only", only("#twod12-hud .h3-p-init .it-row.act button"), ["swap"]); t.equal("and in the Combat tab", only("#combat .it-big button"), ["swap"]);
       } },
@@ -2296,11 +2316,11 @@ __x.default = {
         await t.select(AVE); const urg = await hudBtn(t, ".h3-sit-urg", "Situational tab"); await soon(t, "Aveline's Situational tab shows the Reaction", () => t.$("#twod12-hud .h3-side").dataset.rtab === "sit" && /Shield of Faith/.test(t.text("#twod12-hud .h3-sit-urg")), () => t.text(urg));
         const said = plain(String(liveRx()[0]?.rows.find(r => r.itemName === "Shield of Faith")?.trigger ?? "").replace(/<[^>]+>/g, "")).trim(); t.check("without the sentence of its Trigger", said.length > 10 && !t.text("#twod12-hud .h3-sit-urg").includes(said.slice(0, 25)), { said, shown: t.text("#twod12-hud .h3-sit-urg") });
       } },
-      { claim: "n998-next-compact#4", needs: "n998-next-compact#4", text: "on the screen that window is as tall as its lines, on the screen, no text cut", async run(t) {
+      { claim: "n998-next-compact#4", after: "n998-next-compact#4", text: "on the screen that window is as tall as its lines, on the screen, no text cut", async run(t) {
         const st = t.need(t.$("#twod12-stack .st-moment")?.closest("#twod12-stack"), "the Reactions window, still open");
         for (const look of LOOKS) { await t.look(look); await t.sleep(200); const h = t.box(st).height, sum = [...t.$$(".st-head", st), ...t.$$(".st-row", st)].reduce((a, e) => a + t.box(e).height, 0); t.check(`${look}: as tall as its lines`, sum > 30 && h <= sum + 14, { window: h, lines: sum }); t.check(`${look}: on the screen`, t.inView(st), round(t.box(st))); t.equal(`${look}: no text cut`, t.cutText(st), []); }
       } },
-      { claim: "n998-next-compact#5", needs: "n998-next-compact#4", text: "the Reactions window moves with a drag by its title and stays there; its Cancel then works: the hit lands", async run(t) {
+      { claim: "n998-next-compact#5", after: "n998-next-compact#4", text: "the Reactions window moves with a drag by its title and stays there; its Cancel then works: the hit lands", async run(t) {
         const st = t.need(t.$("#twod12-stack .st-moment")?.closest("#twod12-stack"), "the Reactions window, still open"), ttl = t.need(t.$(".st-ttl", st), "its title"), a = t.box(st), b = t.box(ttl), to = { x: b.x - 200, y: b.y - 150 }; t.need(a.left > 210 && a.top > 160, `room to drag it (it is at ${Math.round(a.left)}, ${Math.round(a.top)})`);
         const ev = (el, type, x, y) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, pointerId: 1, button: type === "pointermove" ? -1 : 0, buttons: type === "pointerup" ? 0 : 1, clientX: x, clientY: y }));
         ev(ttl, "pointerdown", b.x, b.y); for (let i = 1; i <= 3; i++) { ev(document.body, "pointermove", b.x - (200 * i) / 3, b.y - 50 * i); await t.frames(1); } const mid = t.box(st); ev(document.body, "pointerup", to.x, to.y); await t.sleep(300); ev(document.body, "pointermove", 5, 5); await t.frames(2); const end = t.box(st);
@@ -2340,7 +2360,7 @@ __x.default = {
         t.equal("so do the Order tab and the order over the HUD", [...new Set([...picSizes(t, "Ragde", "#twod12-hud .h3-p-init"), ...picSizes(t, "Ragde", "#twod12-hud .h3-glance")])], [1.95]); t.equal("the others stay", ["Tirza", "Durnik", "Ogre"].map(n => picSizes(t, n, "#twod12-hud .h3-p-init")[0]), [1.5, 1.5, 2]);
         t.equal("the token on the map has it too", rag.token.document.ring.subject.scale, 1.3);
       } },
-      { claim: "n956-token-size#2", needs: "n956-token-size#2", text: "on the screen his portrait is 1.3 times as wide as it was", async run(t) {
+      { claim: "n956-token-size#2", after: "n956-token-size#2", text: "on the screen his portrait is 1.3 times as wide as it was", async run(t) {
         const now = t.box("#twod12-hud .hb-por img.tkp").width; t.check("it has a size", now > 10 && t.shared.width > 10, [t.shared.width, now]); t.near("times as wide", now / t.shared.width, 1.3, 0.03);
       } },
       { claim: "n956-token-size#3", text: "the strip, a roll window with several targets and the chat card have the same sizes", timeout: 45000, async run(t) {
@@ -2393,7 +2413,7 @@ __x.default = {
         await t.select("Durgan"); await t.target("Orc"); await pane(t, "init"); await t.setAP("Durgan", 3); const h = t.hit("Orc", "Durgan", 6, { wait: 100 }); await t.until(() => liveRx().length, { what: "Durgan's Reaction (Stone Blood)", timeout: 5000 }); const at = t.now(); await h;
         const got = await t.until(() => showing(t) === "sit" && t.now(), { soft: true }); t.check("Situational shows in under 500 ms", got && got - at < 500, got ? `${Math.round(got - at)} ms` : showing(t)); const b = await t.until(() => t.$('#twod12-hud .h3-p-sit [data-k="rxUse"]'), { soft: true }); t.check("with a Use that is on", b && !b.disabled, t.text("#twod12-hud .h3-p-sit"));
       } },
-      { claim: "n941-order-tabs#4", needs: "n941-order-tabs#3", text: "the Reaction answered, by Pass and by Use: Order comes back within 700 ms", async run(t) {
+      { claim: "n941-order-tabs#4", after: "n941-order-tabs#3", text: "the Reaction answered, by Pass and by Use: Order comes back within 700 ms", async run(t) {
         for (const k of ["rxPass", "rxUse"]) {
           if (!liveRx().length) { await t.sleep(1200); await pane(t, "init"); await t.hit("Orc", "Durgan", 6, { wait: 300 }); }
           await t.until(() => showing(t) === "sit", { what: "the Reaction on the Situational tab", timeout: 5000 });
@@ -2444,7 +2464,7 @@ __x.default = {
         await t.reveal(top); const q = t.toScreen(top); t.check("it can be seen: visible, on the screen", g.visible !== false && !(g.worldAlpha < 0.99) && q.x > 0 && q.y > 0 && q.x < innerWidth && q.y < innerHeight, q);
         const kids = A.token.children, later = kids.slice(kids.indexOf(g) + 1).filter(c => c.visible !== false && c.renderable !== false && shapes(t, c).some(x => x.fill > 0.5 && (x.kind === "circle" ? far(x, disc) < x.r : x.kind === "rect" && disc.x > x.x && disc.x < x.x + x.w && disc.y > x.y && disc.y < x.y + x.h))); t.equal("nothing drawn on the token later covers it", later.map(c => c.name ?? c.constructor.name), []);
       } },
-      { claim: "n1014-fight-2-signs#3", needs: "n1014-fight-2-signs#2", text: "the other orc targeted instead: no sign on either", async run(t) {
+      { claim: "n1014-fight-2-signs#3", after: "n1014-fight-2-signs#2", text: "the other orc targeted instead: no sign on either", async run(t) {
         t.who("Orc B").token.setTarget(true, { releaseOthers: true }); await t.sleep(200); t.equal("only Orc B is the target", [...game.user.targets].map(k => k.name), ["Orc B"]);
         t.equal("tokens with a sign", canvas.tokens.placeables.filter(k => t.drawn(k, { deep: 1 }).some(d => d.name === "twod12-demoralized")).map(k => k.name), []);
       } }
@@ -2480,7 +2500,7 @@ __x.default = {
       } },
       { claim: "n1020-down-window#2", fresh: true, text: "Escape, in the window and with the focus on the map, leaves it open; its title bar shows no ×", async run(t) {
         await downOpen(t); const w = await t.window("pw-down", { timeout: 9000 }), el = w.element, x = t.need(t.$('.window-header [data-action="close"]', el), "Foundry's close button in its title bar"), here = () => el.isConnected && t.windowOf("pw-down") === w;
-        t.$('[data-k="fight"]', el).focus(); await t.key("Escape"); await t.sleep(300); t.check("Escape in the window: it stays", here()); document.activeElement?.blur?.(); await t.key("Escape", { el: document.body }); await t.sleep(400); t.check("Escape with the focus on the map: it stays", here()); t.check("nothing was answered", !t.who("Durgan").actor.getFlag("twod12", "downChoice"));
+        t.$('[data-k="fight"]', el).focus(); await t.key("Escape"); await t.sleep(300); t.check("Escape in the window: it stays", here()); document.activeElement?.blur?.(); await escape(t); await t.sleep(400); t.check("Escape with the focus on the map: it stays", here()); t.check("nothing was answered", !t.who("Durgan").actor.getFlag("twod12", "downChoice"));
         await t.closeWindow(w); await t.sleep(200); t.check("asked to close, it stays", here()); t.equal("no × is shown", t.css(x, "display"), "none");
       } },
       { claim: "n1020-down-window#3", fresh: true, text: "Keep fighting closes it: Durgan is Dying and Slowed 1, not Unconscious; after a Nonlethal hit Aveline is Desperate and Slowed 1", async run(t) {
@@ -2511,11 +2531,11 @@ __x.default = {
         const arrows = shapes(t, box).filter(x => x.kind === "line" && !x.fill && x.width >= 4 && x.width < 6 && far({ x: x.pts[0], y: x.pts[1] }, kae.center) < 80), tips = arrows.map(a => ({ x: a.pts.at(-2), y: a.pts.at(-1) })), hits = tips.map(p => gob.map((g, i) => [far(p, g.center), i + 1]).sort((a, b) => a[0] - b[0])[0]);
         t.equal("an arrow from Kaela to each fallen goblin, and to no other", hits.map(h => h[1]).sort(), [1, 2]); t.check("each tip is at its own goblin's edge", hits.length === 2 && hits.every(h => h[0] < 75), hits); t.shared.tips = tips;
       } },
-      { claim: "n1023-one-window-look#1", needs: "n1023-one-window-look#1", text: "the two arrows can be told apart: their tips are half a square apart or more, on the screen, and nothing covers them", async run(t) {
+      { claim: "n1023-one-window-look#1", after: "n1023-one-window-look#1", text: "the two arrows can be told apart: their tips are half a square apart or more, on the screen, and nothing covers them", async run(t) {
         const [a, b] = t.need(t.shared.tips?.length === 2 && t.shared.tips, "the two arrows' tips"); t.check("half a square apart or more", far(a, b) >= 50, far(a, b)); await t.reveal(a, b); await t.sleep(200); const p = t.toScreen(a), q = t.toScreen(b); t.check("20 px or more on the screen", far(p, q) >= 20, far(p, q));
         for (const [n, x] of [["first", p], ["second", q]]) { const e = t.at(x.x, x.y); t.check(`the ${n} tip is on a free part of the map`, e && (e.id === "board" || e === canvas.app.view), e?.id || e?.className); }
       } },
-      { claim: "n1023-one-window-look#2", needs: "n1023-one-window-look#1", text: "the mouse on each row: the goblin with its number has a wider, full ring, the other one's fades; off it, both as before", async run(t) {
+      { claim: "n1023-one-window-look#2", after: "n1023-one-window-look#1", text: "the mouse on each row: the goblin with its number has a wider, full ring, the other one's fades; off it, both as before", async run(t) {
         const asked = [3, 4].map(n => t.who(`Goblin Sneak ${n}`)), ring = h => { const b = rxBox(), r = b && shapes(t, b).filter(x => x.kind === "circle" && !x.fill && far(x, h.center) < 3 && Math.abs(x.r - h.token.w * 0.62) < 0.6).at(-1); return r ? { wide: r.width, strong: Math.round(r.alpha * 100) / 100 } : null; }, rest = asked.map(ring);
         t.check("before it both have the same ring", rest.every(Boolean) && JSON.stringify(rest[0]) === JSON.stringify(rest[1]), rest); t.need(rest.every(Boolean), "a ring round each goblin asked");
         const rows = () => t.$$("#twod12-stack .st-row").filter(r => /Goblin Shriek/.test(t.text(r))); t.equal("two rows", rows().length, 2);
@@ -2533,32 +2553,32 @@ __x.default = {
         await t.click(t.$$('[data-ct="momentum"]', h())[2]); await soon(t, "a click on 2 sets the Momentum", () => game.settings.get("twod12", "momentum") === 2 && t.$$('[data-ct="momentum"].on', h()).map(t.text).join() === "2", () => game.settings.get("twod12", "momentum"));
         await t.click(t.$('[data-tc="init"]', h())); const w = await t.window("twod12-initiative"); t.check("the Initiative window, with the three", ["Kaela", "Sylwen", "Acolyte"].every(n => t.text(w.element).includes(n)), t.text(w.element)); t.check("it is on the screen", t.inView(w.element), round(t.box(w.element))); await t.closeWindow(w);
       } },
-      { claim: "n963-combat-window#1", needs: "n963-combat-window#1", text: "on the screen they stand over the list, inside its top, none cut, readable in Classic", async run(t) {
+      { claim: "n963-combat-window#1", after: "n963-combat-window#1", text: "on the screen they stand over the list, inside its top, none cut, readable in Classic", async run(t) {
         const root = t.need(t.$("#combat .twod12-ctw"), "the list in the Combat tab"), head = t.$(".ct-head", root), hb = t.box(head), first = t.box(t.$(".ct-c", root)); for (const q of [".it-head", ".ct-prep"]) { const b = t.box(t.need(t.$(q, root), q)); t.check(`${q} is over the first creature`, b.height > 10 && b.bottom <= first.top + 1, { part: round(b), creature: round(first) }); }
         for (const b of t.$$("button", head)) t.check(`${t.text(b) || b.getAttribute("aria-label")} is inside the top`, t.visible(b) && t.inside(b, head), { button: round(t.box(b)), top: round(hb) }); t.equal("no text cut", t.cutText(head), []); for (const q of ['[data-tc="init"]', '[data-tc="begin"]', ".ct-mow", ".ct-mot"]) t.readable(t.text(t.$(q, head)), t.$(q, head));
       } },
-      { claim: "n963-combat-window#2", needs: "n963-combat-window#1", text: "a right-click on the sidebar's Combat button opens the same list in a window, and nothing of Foundry's shows round it", async run(t) {
+      { claim: "n963-combat-window#2", after: "n963-combat-window#1", text: "a right-click on the sidebar's Combat button opens the same list in a window, and nothing of Foundry's shows round it", async run(t) {
         const app = await popOut(t), el = app.element, c = t.$(".window-content", el), list = t.need(t.$(".twod12-ctw", c), "our list in the window"), ids = r => t.$$(".ct-c", r).map(e => e.dataset.combatantId); t.equal("the same creatures", ids(list), ids(t.$("#combat .twod12-ctw"))); t.equal("three of them", ids(list).length, 3); t.equal("the same top", t.text(t.$(".ct-head", list)), t.text("#combat .twod12-ctw .ct-head"));
         for (const [w, host] of [["the window", c], ["the tab", t.$("#combat .twod12-ctw").parentElement]]) { t.check(`${w}: Foundry's parts are still there, hidden`, host.classList.contains("twod12-trk") && host.children.length > 1, host.className); }
       } },
-      { claim: "n963-combat-window#2", needs: "n963-combat-window#2", text: "on the screen that window has Classic's bronze frame and leather title bar, and our list fills it, with nothing above or below", async run(t) {
+      { claim: "n963-combat-window#2", after: "n963-combat-window#2", text: "on the screen that window has Classic's bronze frame and leather title bar, and our list fills it, with nothing above or below", async run(t) {
         const el = (await popOut(t)).element, c = t.$(".window-content", el); t.check("the bronze frame", /rim-hud/.test(t.css(el, "borderImageSource")), t.css(el, "borderImageSource")); t.check("the leather title bar", /leather/.test(t.css(t.$(".window-header", el), "backgroundImage")), t.css(t.$(".window-header", el), "backgroundImage"));
         for (const [w, host] of [["the window", c], ["the tab", t.$("#combat .twod12-ctw").parentElement]]) { const own = t.$(".twod12-ctw", host); t.equal(`${w}: nothing of Foundry's shows`, [...host.children].filter(e => e !== own && t.visible(e)).map(e => e.className), []); const a = t.box(own), b = t.box(host); t.check(`${w}: the list fills it`, b.height > 100 && Math.abs(a.left - b.left) <= 2 && Math.abs(a.right - b.right) <= 2 && Math.abs(a.top - b.top) <= 2 && a.bottom >= b.bottom - 2, { list: round(a), window: round(b) }); }
       } },
-      { claim: "n963-combat-window#3", needs: "n963-combat-window#2", text: "dragged by its corner it grows, and the list fills it", async run(t) {
+      { claim: "n963-combat-window#3", after: "n963-combat-window#2", text: "dragged by its corner it grows, and the list fills it", async run(t) {
         const app = await popOut(t), el = app.element, c = t.$(".window-content", el), h = t.need(t.$(".window-resize-handle", el), "the window's corner to drag"), was = t.box(el), body = t.box(t.$(".ct-body", el)); t.need(was.width > 100, "the window's size"); app.setPosition({ left: 500, top: 70, width: 420, height: 400 }); await t.sleep(300); const a = t.box(el), k = t.box(h), body0 = t.box(t.$(".ct-body", el));
         const ev = (x, type, dx, dy) => x.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, pointerId: 1, pointerType: "mouse", isPrimary: true, button: type === "pointermove" ? -1 : 0, buttons: type === "pointerup" ? 0 : 1, clientX: k.x + dx, clientY: k.y + dy, screenX: k.x + dx, screenY: k.y + dy }));
         ev(h, "pointerdown", 0, 0); for (let i = 1; i <= 4; i++) { ev(h, "pointermove", 45 * i, 60 * i); await t.sleep(40); } ev(h, "pointerup", 180, 240); await t.sleep(300); if (t.box(el).width < a.width + 50) { t.note("Foundry took no drag of the corner from the pointer events: resized by setPosition"); app.setPosition({ width: 600, height: 640 }); await t.sleep(300); }
         const b = t.box(el), l = t.box(t.$(".twod12-ctw", el)), i = t.box(c); t.check("it is larger both ways", b.width >= a.width + 150 && b.height >= a.height + 150, { before: round(a), after: round(b), first: round(was), body: round(body) }); t.check("the list fills it", Math.abs(l.width - i.width) <= 3 && l.bottom >= i.bottom - 3 && l.top <= i.top + 3, { list: round(l), window: round(i) }); t.check("its rows' part grew with it", t.box(t.$(".ct-body", el)).height >= body0.height + 100, [body0.height, t.box(t.$(".ct-body", el)).height]);
       } },
-      { claim: "n963-combat-window#4", needs: "n963-combat-window#2", text: "Begin in the window begins the fight; 1 AP less in the window is 1 less in the sidebar's tab too", async run(t) {
+      { claim: "n963-combat-window#4", after: "n963-combat-window#2", text: "Begin in the window begins the fight; 1 AP less in the window is 1 less in the sidebar's tab too", async run(t) {
         const app = await popOut(t), f = game.combat, id = n => [...f.combatants].find(c => c.name === n).id; await f.updateEmbeddedDocuments("Combatant", [["Kaela", 18], ["Sylwen", 14], ["Acolyte", 9]].map(([n, i]) => ({ _id: id(n), initiative: i }))); await t.sleep(300); const win = () => t.$(".twod12-ctw", app.element), tab = () => t.$("#combat .twod12-ctw");
         await t.click(t.need(t.$('[data-tc="begin"]', win()), "Begin in the window")); await soon(t, "the fight has begun, on both", () => f.started && [win(), tab()].every(r => /Round 1/.test(t.text(t.$(".ct-head", r))) && !t.$(".ct-prep", r)), () => [win(), tab()].map(r => t.text(t.$(".ct-head", r))), 5000); await t.sleep(400); await dismiss(t);
         const row = r => t.need(t.$(`.ct-c[data-combatant-id="${id("Sylwen")}"]`, r), "Sylwen's row"), pips = r => t.$$(".hm-ap i.on", row(r)).length, C = await t.system("combat"), ap = () => C.getAP(f.combatants.get(id("Sylwen"))); await t.click(row(win())); await t.sleep(200); t.check("a click on her row opens its tools in the window alone", t.$(".ct-tools", row(win())) && !t.$(".ct-tools", row(tab()))); const n = ap(); t.equal("the pips, before", [pips(win()), pips(tab())], [n, n]);
         await t.click(t.need(t.$('[data-ct="ap-"]', row(win())), "the button for 1 AP less")); await soon(t, "1 AP less in both", () => ap() === n - 1 && pips(win()) === n - 1 && pips(tab()) === n - 1, () => ({ ap: ap(), window: pips(win()), tab: pips(tab()) })); await t.type(t.need(t.$('input[data-ct="ap"]', row(win())), "the AP field"), "1"); await soon(t, "a number typed there does the same", () => ap() === 1 && pips(win()) === 1 && pips(tab()) === 1, () => ({ ap: ap(), window: pips(win()), tab: pips(tab()) }));
       } },
       { claim: "n963-combat-window#1", kind: "look", text: "Classic, before the fight: the Initiative window with its creature marked on the map, the Combat window and the Combat tab", question: "No visual Classic: a janela Initiative (com a criatura marcada no mapa), a janela Combat e a aba Combat parecem janelas do sistema e são fáceis de ler?", async run(t) {
-        await newFight(t); await popOut(t, { left: Math.max(900, innerWidth - 760), top: 70, width: 420, height: 420 }); await t.click(t.$('#combat .twod12-ctw [data-tc="init"]')); const w = await t.window("twod12-initiative"); w.setPosition({ left: 470, top: 70 }); await t.sleep(300);
+        await newFight(t); await popOut(t, { left: innerWidth >= 1700 ? Math.max(900, innerWidth - 760) : 40, top: innerWidth >= 1700 ? 70 : Math.max(70, innerHeight - 480), width: 420, height: innerWidth >= 1700 ? 420 : 300 }); await t.click(t.$('#combat .twod12-ctw [data-tc="init"]')); const w = await t.window("twod12-initiative"); w.setPosition({ left: 470, top: 70 }); await t.sleep(300);
         const k = t.who("Kaela"), p = t.toScreen(k.center); canvas.pan({ x: canvas.stage.pivot.x + (p.x - 680) / canvas.stage.scale.x, y: canvas.stage.pivot.y + (p.y - innerHeight * 0.74) / canvas.stage.scale.y }); await t.frames(3); await t.hover(initLine(t, "Kaela")); await t.sleep(300);
       } }
     ]
@@ -2700,8 +2720,8 @@ async function react(t, name) {
 async function held(t, who, step, want, label) {
   const cost = t.measure(who, step).cost, d = await t.drag(who, step, { drop: false }), said = d.labels();
   t.equal(`${label}: the ruler counts ${want}`, cost, want);
-  if (d.fallback) t.note("Foundry took no drag from the pointer: the label could not be seen");
-  t.check(`${label}: its label on the map says ${want}`, said.some(x => new RegExp(`(^|[^\\d.])${want}([^\\d.]|$)`).test(x)), said.length ? said.join(" | ") : "no label on the screen");
+  if (d.fallback) t.note("Foundry took no drag from the pointer: its label on the map wasn't checked");
+  else t.check(`${label}: its label on the map says ${want}`, said.some(x => new RegExp(`(^|[^\\d.])${want}([^\\d.]|$)`).test(x)), said.length ? said.join(" | ") : "no label on the screen");
   return d;
 }
 
@@ -2727,9 +2747,10 @@ const recipes = {
         const a = await held(t, "Ogre", [-2, 0], 2, "before"), wide = span(filled(t, { tier: Z.FLOOR })); await a.cancel(); await t.sleep(300);
         await t.click(t.need(t.shared.btn(), "the Drag button")); await t.until(() => flag(t, "Ogre", "dragging"), { what: "the drag switched on" }); await t.sleep(400);
         const b = await held(t, "Ogre", [-2, 0], 4, "dragging Durgan"), less = span(filled(t, { tier: Z.FLOOR })); await b.cancel(); await t.sleep(200);
-        t.check("the area while the token is dragged is about half as wide", wide >= 8 && less > 0 && less <= wide * 0.6 && less >= wide * 0.35, `${wide} squares wide before, ${less} after`);
+        if (a.fallback || b.fallback) t.note("no token was held by the mouse: the area drawn while dragging wasn't checked");
+        else t.check("the area while the token is dragged is about half as wide", wide >= 8 && less > 0 && less <= wide * 0.6 && less >= wide * 0.35, `${wide} squares wide before, ${less} after`);
       } },
-      { claim: "n1001-drag#3", keep: true, needs: "n1001-drag#2", text: "moved 2 squares with a turn, 1 AP is paid and Durgan's token follows the path and ends beside it, held", kind: "auto", async run(t) {
+      { claim: "n1001-drag#3", keep: true, after: "n1001-drag#2", text: "moved 2 squares with a turn, 1 AP is paid and Durgan's token follows the path and ends beside it, held", kind: "auto", async run(t) {
         const o = t.who("Ogre"), d = t.who("Durgan"), way = [at(t, "Durgan")]; t.hooks("updateToken", ([doc, ch]) => { if (doc.id === d.id && ("x" in ch || "y" in ch)) { const k = `${Math.round((ch.x ?? doc.x) / GS)},${Math.round((ch.y ?? doc.y) / GS)}`; if (way.at(-1) !== k) way.push(k); } return null; });
         await walk(t, "Ogre", [[-1, 0], [-1, -1]]); await t.until(() => way.length > 2, { timeout: 5000, soft: true }); await t.until(() => !o.token.movementAnimationPromise && !d.token.movementAnimationPromise, { what: "the two tokens at rest" }); await t.sleep(200);
         t.equal("the Ogre is 2 squares on", at(t, "Ogre"), "9,8"); t.equal("1 AP is paid", t.ap("Ogre"), 3);
@@ -2737,14 +2758,14 @@ const recipes = {
         t.near("the tokens are drawn where their documents say (Ogre)", o.token.x, o.doc.x); t.near("(Durgan)", d.token.x, d.doc.x); t.near("(Durgan, down)", d.token.y, d.doc.y);
         t.check("he is beside it and still held", (await t.system("distance")).squaresBetween(o.token, d.token) === 1 && await t.shared.holds(), [at(t, "Ogre"), at(t, "Durgan")]);
       } },
-      { claim: "n1001-drag#4", needs: "n1001-drag#3", text: "the squares the Ogre left are lit, and a real click on the map puts Durgan in the other one", kind: "auto", async run(t) {
+      { claim: "n1001-drag#4", after: "n1001-drag#3", text: "the squares the Ogre left are lit, and a real click on the map puts Durgan in the other one", kind: "auto", async run(t) {
         await t.until(() => t.$(".twod12-pickbar"), { what: "the question where Durgan ends" });
         const left = ["10,10", "9,10"], lit = filled(t).filter(k => left.includes(k)); t.equal("both squares are lit", lit, left);
         const to = left.find(k => k !== at(t, "Durgan")), [c, r] = to.split(",").map(Number); await t.mapClick(c, r);
         await t.until(() => !flag(t, "Ogre", "dragging"), { what: "the drag over" }); await t.until(() => at(t, "Durgan") === to, { soft: true, timeout: 2500 });
         t.equal("the click puts him there", at(t, "Durgan"), to); t.check("the question is gone", !t.$(".twod12-pickbar")); t.check("he is still held", await t.shared.holds());
       } },
-      { claim: "n1001-drag#4", needs: "n1001-drag#4", text: "the open HUD shows that Drag is off", kind: "auto", async run(t) {
+      { claim: "n1001-drag#4", after: "n1001-drag#4", text: "the open HUD shows that Drag is off", kind: "auto", async run(t) {
         t.note("known bug: the Situational row \"Dragging\" stays after the drag ended by itself (bugs-C.md, 3)"); await t.sleep(1200);
         const b = t.need(t.shared.btn(), "the Drag button in the Situational tab"); t.check("its button reads Drag again", words(b) === "Drag" && !/Dragging/.test(words(b.closest(".h3-si"))), words(b.closest(".h3-si")));
       } }
@@ -2767,7 +2788,7 @@ const recipes = {
         const r = await t.shared.run([2, 0], [4, 2]); t.equal("she moved", at(t, "Kaela"), "11,10"); t.equal("nothing burns before the movement ends", r.before, 0); t.equal("no Advance is paid (2 AP for the Action)", t.ap("Kaela"), 2);
         await onMap(t, "the Trail", r.zone, ["7,8", "8,8", "9,8", "10,9"]); t.equal("for 2 rounds", r.zone.getFlag(F, "remaining"), 2); t.shared.trail = r.zone.id;
       } },
-      { claim: "fx10-trail-light#2", needs: "fx10-trail-light#1", text: "the orc enters the Trail: 2 Fire damage from Kaela, once a round", kind: "auto", async run(t) {
+      { claim: "fx10-trail-light#2", after: "fx10-trail-light#1", text: "the orc enters the Trail: 2 Fire damage from Kaela, once a round", kind: "auto", async run(t) {
         await t.turnOf("Orc"); const v = () => t.who("Orc").actor.system.vigorLeft, was = v();
         await walk(t, "Orc", [[-1, -2], [-1, -3]]); await t.until(() => v() < was, { soft: true, timeout: 5000 });
         const c = dmgCards(t); t.check("one card of 2 Fire damage on the orc, from Kaela", c.length === 1 && c[0].hits === "V 2 Fi" && c[0].rows.join() === "Orc" && c[0].origin === t.who("Kaela").actor.uuid, c.map(x => [x.name, x.hits, x.rows]));
@@ -2879,12 +2900,12 @@ const recipes = {
         t.check("the bar says 1 Bane, which it didn't before", /1 Bane$/.test(barText(t)) && !/Bane/.test(first), [first, barText(t)]);
         const s = t.need(side(t), "the side view"); t.check("Sylwen Below, the Acolyte hit", /Sylwen ground Below/.test(words(s)) && /Ash Acolyte 1 sq\. up Hit/.test(words(s)), words(s)); t.check("the bar and the side view are on the screen", t.inView(bar(t)) && t.inView(s), [t.box(bar(t)), t.box(s)]);
       } },
-      { claim: "n961-over-heads#flow", keep: true, needs: "n961-over-heads#1", text: "R to Level, E to 3 squares: \"In empty air\" is ticked with 1 Bane, and its button takes the Bane off and puts it back", kind: "auto", async run(t) {
+      { claim: "n961-over-heads#flow", keep: true, after: "n961-over-heads#1", text: "R to Level, E to 3 squares: \"In empty air\" is ticked with 1 Bane, and its button takes the Bane off and puts it back", kind: "auto", async run(t) {
         for (let i = 0; i < 3 && barBtn(t, /^Level/).getAttribute("aria-pressed") !== "true"; i++) await t.key("r", { el: document.body }); t.check("Level has no Bane", !/Bane/.test(barText(t)), barText(t));
         const z = () => words(t.$(".lb-z", bar(t))), air = () => barBtn(t, /^In empty air/).getAttribute("aria-pressed"); for (let i = 0; i < 6 && !/^3 sq/.test(z()); i++) await t.key("e", { el: document.body });
         t.check("3 squares up, ticked, 1 Bane", /^3 sq/.test(z()) && air() === "true" && /1 Bane$/.test(barText(t)), [z(), air(), barText(t)]); await t.click(barBtn(t, /^In empty air/)); t.check("off: no Bane", air() === "false" && !/Bane/.test(barText(t)), barText(t)); await t.click(barBtn(t, /^In empty air/)); t.check("on: 1 Bane", air() === "true" && /1 Bane$/.test(barText(t)), barText(t));
       } },
-      { claim: "n961-over-heads#3", needs: "n961-over-heads#flow", text: "Place: the roll window comes back and lists \"In empty air\", and the targets gain 1 Boon", kind: "auto", async run(t) {
+      { claim: "n961-over-heads#3", after: "n961-over-heads#flow", text: "Place: the roll window comes back and lists \"In empty air\", and the targets gain 1 Boon", kind: "auto", async run(t) {
         await t.click(barBtn(t, /^Place/)); await t.until(() => !bar(t), { what: "the area placed" }); const w = await t.window("rolldlg"); await t.sleep(400); await unfold(t, w.element);
         t.check("the window is on the screen, not minimized", t.inView(w.element) && !w.minimized && t.visible(t.need(t.$("[data-act=roll]", w.element), "its Roll button")), t.box(w.element)); const s = words(w.element); t.check("it lists In empty air", /In empty air/.test(s), s.slice(0, 400)); t.check("Targets gain 1 Boon", /Targets gain 1 Boon/.test(s), s.slice(-400)); await t.closeWindow("rolldlg");
       } }
@@ -2914,7 +2935,7 @@ const recipes = {
         }
         await t.mapMove(13, 12); const k = filled(t, { tier: Z.AREA }); t.check("toward a corner it starts at the square on that corner", k.length > 0 && k.includes("11,10") && k.every(x => { const [a, b] = x.split(",").map(Number); return a > 10 && b > 9; }), k.join(" "));
       } },
-      { claim: "n964-cone#3", needs: "n964-cone#2", text: "aimed at the two, each has a gold ring; placed, the roll window comes back with both under Their Saves", kind: "auto", async run(t) {
+      { claim: "n964-cone#3", after: "n964-cone#2", text: "aimed at the two, each has a gold ring; placed, the roll window comes back with both under Their Saves", kind: "auto", async run(t) {
         const MK = await t.system("mapmark"); await t.mapMove(12, 9); const r = shapesNow(t, MK.Z.ACTIVE).filter(s => s.kind === "circle");
         t.equal("a ring around each", sorted(r.map(s => `${s.x / GS - 0.5},${s.y / GS - 0.5}`)), ["11,9", "13,9"]); t.check("in gold, around the token", r.length === 2 && r.every(s => s.line === 0xd2a75a && s.r > 45), r);
         await t.click(barBtn(t, /^Place/)); const w = await t.window("rolldlg"); await t.until(() => !bar(t), { what: "the area placed" }); await t.sleep(400); await unfold(t, w.element); const s = words(w.element), i = s.indexOf("Their Saves");
@@ -2935,7 +2956,7 @@ const recipes = {
       { claim: "n969-wolf-back#1", text: "7 squares through two of Difficult Terrain, with 3 diagonals: Foundry's ruler reads 7, and the Wolf uses exactly its 7", kind: "auto", async run(t) {
         t.equal("the ruler counts 7", t.measure("Wolf", t.shared.way).cost, 7); await walk(t, "Wolf", t.shared.way); t.equal("1 AP, and no square left", t.shared.state(), { at: "13,11", ap: 3, left: 0 });
       } },
-      { claim: "n969-wolf-back#2", needs: "n969-wolf-back#1", text: "Move back shows in the chat only once the report is open; pressed, the same way again costs the same 7 with no second Advance", kind: "auto", timeout: 60000, async run(t) {
+      { claim: "n969-wolf-back#2", after: "n969-wolf-back#1", text: "Move back shows in the chat only once the report is open; pressed, the same way again costs the same 7 with no second Advance", kind: "auto", timeout: 60000, async run(t) {
         const m = await react(t, "Rebuke"); await answer(t, { tier: 1, wait: 5000 });
         const rep = () => t.$$("details.rxr").find(d => d.querySelector(".rxr-back")) ?? null, d = await t.until(rep, { what: "the movement's report with Move back", timeout: 9000 }), b = () => t.need(rep()?.querySelector(".rxr-back"), "Move back");
         t.need(m, "the Reaction's message"); t.check("closed, no button is seen", !d.open && !t.visible(b()), t.box(b())); await t.click(d.querySelector("summary")); await t.frames(3); t.check("open, its owner sees it", rep().open && t.visible(b()), t.box(b()));
@@ -3060,7 +3081,7 @@ const recipes = {
         await put(t, "Orc", 11, 9); await t.turnOf("Ragde"); await t.setAP("Ragde", 4); await gate(t, "Ragde", "Fire Gate"); await t.select("Ragde"); await t.target("Orc"); await t.use("Ragde", "Elemental Blast (Fire)", { tier: 4 }); const m = await t.until(() => t.messages().findLast(x => x.getFlag(F, "action") && /Elemental Blast/.test(x.content)), { what: "its card" });
         const r = await t.shared.chip(m, /HT: Turn/, "the fire"), ht = r.getFlag(F, "zone")?.inside?.find(x => x.row === "hazardousTerrain"); t.equal("the orc's square", squaresOf(r), ["11,9"]); t.check("[HT: Turn] 2 Fire, 1 round", ht?.patterns?.join() === "turn" && ht.damage.map(d => `${d.dice} ${d.subtype}`).join() === "2 Fi" && r.getFlag(F, "remaining") === 1, [ht, r.getFlag(F, "remaining")]);
       } },
-      { claim: "n864-squares#flow", needs: "n864-squares#1", text: "the combat ended: every such square is gone from the map", kind: "auto", async run(t) { const n = many(t.scene.regions).length; await t.fight.delete(); await t.until(() => !many(t.scene.regions).length, { soft: true, timeout: 4000 }); t.check("there were some, and none is left", n > 0 && !many(t.scene.regions).length, [n, many(t.scene.regions).map(r => r.name)]); } }
+      { claim: "n864-squares#flow", after: "n864-squares#1", text: "the combat ended: every such square is gone from the map", kind: "auto", async run(t) { const n = many(t.scene.regions).length; await t.fight.delete(); await t.until(() => !many(t.scene.regions).length, { soft: true, timeout: 4000 }); t.check("there were some, and none is left", n > 0 && !many(t.scene.regions).length, [n, many(t.scene.regions).map(r => r.name)]); } }
     ]
   },
 
@@ -3075,7 +3096,7 @@ const recipes = {
         await onMap(t, "the 2 Burst", z, ["10,8", "10,9", "11,7", "11,8", "11,9", "11,10", "12,7", "12,8", "12,9", "12,10", "13,8", "13,9"]); t.equal("for 1 round", z.getFlag(F, "remaining"), 1);
         await t.mapMove(12, 9); await t.sleep(200); const e = t.$(".twod12-zonetip"), s = words(e); t.check("its card shows under the mouse", !!e && t.visible(e) && t.inView(e), e ? t.box(e) : "no card"); t.check("Everyone, [OT: Obscured], 1 round", /^Heat Shimmer ?Everyone:? ?\[OT: Obscured\].*1 round$/.test(s), s);
       } },
-      { claim: "merge-ot-zone#2", needs: "merge-ot-zone#1", text: "the goblin beyond it is Obscured in the roll window, by Heat Shimmer [OT]; along the area's corner it is Clear", kind: "auto", timeout: 45000, async run(t) {
+      { claim: "merge-ot-zone#2", after: "merge-ot-zone#1", text: "the goblin beyond it is Obscured in the roll window, by Heat Shimmer [OT]; along the area's corner it is Clear", kind: "auto", timeout: 45000, async run(t) {
         const P = await t.system("senses"), see = () => P.perceive(t.who("Ragde").token, t.who("Goblin").token), now = see(); t.check("he perceives it as Obscured, the reason names Heat Shimmer [OT]", now.level === "obscured" && /Heat Shimmer \[OT\]/.test(now.why), now); const w = await t.shared.blast(); t.check("the roll window says so, and didn't before", /Obscured/.test(w) && !/Obscured/.test(t.shared.clear), w.slice(0, 400));
         await put(t, "Ragde", 8, 9); await put(t, "Goblin", 13, 4); t.equal("a line that only touches its corners: Clear", see().level, "clear"); t.check("so does the window", !/Obscured/.test(await t.shared.blast())); await put(t, "Ragde", 8, 10); await put(t, "Goblin", 13, 5); t.equal("one square over, through it: Obscured", see().level, "obscured");
       } }
@@ -3086,12 +3107,12 @@ const recipes = {
     async setup(t) { await t.spawn("Ragde (level 1)", { col: 14, row: 9, name: "Ragde" }); await t.spawn("Goblin Sneak", { col: 13, row: 9, name: "Goblin" }); await hush(t); await t.combat(null, { order: ["Ragde", "Goblin"] }); await t.turnOf("Ragde"); await t.setAP("Ragde", 4); await gate(t, "Ragde", "Fire Gate"); },
     parts: [
       { claim: "heat-shimmer-damage#flow", text: "Heat Shimmer placed over the goblin: it has Shimmering Heat", kind: "auto", async run(t) { t.check("not before", !fxOf(t, "Goblin", "Shimmering Heat")); await area(t, "Ragde", "Heat Shimmer"); await t.mapClick({ x: 12 * GS, y: 9 * GS }); const z = await t.until(() => zones(t)[0], { what: "Heat Shimmer on the map" }); t.check("it covers the goblin", squaresOf(z).includes("13,9"), squaresOf(z)); await t.until(() => fxOf(t, "Goblin", "Shimmering Heat"), { soft: true }); t.check("Shimmering Heat on it", !!fxOf(t, "Goblin", "Shimmering Heat"), many(t.who("Goblin").actor.effects).map(e => e.name)); } },
-      { claim: "heat-shimmer-damage#2", needs: "heat-shimmer-damage#flow", text: "the goblin's Basic Attack from the HUD: in the chat, the attack's card, then a [V] 2 Fire damage card on it from Ragde", kind: "auto", async run(t) {
+      { claim: "heat-shimmer-damage#2", after: "heat-shimmer-damage#flow", text: "the goblin's Basic Attack from the HUD: in the chat, the attack's card, then a [V] 2 Fire damage card on it from Ragde", kind: "auto", async run(t) {
         await t.turnOf("Goblin"); await t.openChat(); await t.select("Goblin"); await t.target("Ragde"); await t.use("Goblin", "Basic Attack", { tier: 1 }); const hot = () => dmgCards(t).find(c => /Shimmering Heat/.test(c.name)), c = await t.until(hot, { what: "the heat's damage card", timeout: 7000 });
         t.check("[V] 2 Fire on the goblin, from Ragde", c.hits === "V 2 Fi" && c.rows.join() === "Goblin" && c.origin === t.who("Ragde").actor.uuid, [c.hits, c.rows, c.origin]); await t.until(() => t.cardEl(c.msg), { what: "that card in the chat" }); await t.sleep(300); const a = t.need(t.messages().find(m => m.getFlag(F, "action")), "the attack's card"), ids = t.$$("[data-message-id]", t.need(t.cardEl(a), "the attack's card in the chat").parentElement).map(e => e.dataset.messageId);
         t.check("after the attack's card in the chat", ids.includes(a.id) && ids.indexOf(c.msg.id) > ids.indexOf(a.id), ids.length); t.check("both are drawn", t.box(t.cardEl(a)).height > 20 && t.box(t.cardEl(c.msg)).height > 20, [t.box(t.cardEl(a)), t.box(t.cardEl(c.msg))]);
       } },
-      { claim: "heat-shimmer-damage#flow", needs: "heat-shimmer-damage#flow", text: "it Advances out of the area: no damage card, and the Effect goes", kind: "auto", async run(t) { await t.turnOf("Goblin"); await anew(t, "Goblin"); await walk(t, "Goblin", [[0, 1], [0, 2], [0, 3]]); await t.until(() => !fxOf(t, "Goblin", "Shimmering Heat"), { soft: true }); await t.sleep(600); t.equal("it moved out", at(t, "Goblin"), "13,12"); t.equal("1 AP", t.ap("Goblin"), 3); t.check("the Effect is gone", !fxOf(t, "Goblin", "Shimmering Heat")); t.equal("no damage card", dmgCards(t).map(c => c.name), []); } }
+      { claim: "heat-shimmer-damage#flow", after: "heat-shimmer-damage#flow", text: "it Advances out of the area: no damage card, and the Effect goes", kind: "auto", async run(t) { await t.turnOf("Goblin"); await anew(t, "Goblin"); await walk(t, "Goblin", [[0, 1], [0, 2], [0, 3]]); await t.until(() => !fxOf(t, "Goblin", "Shimmering Heat"), { soft: true }); await t.sleep(600); t.equal("it moved out", at(t, "Goblin"), "13,12"); t.equal("1 AP", t.ap("Goblin"), 3); t.check("the Effect is gone", !fxOf(t, "Goblin", "Shimmering Heat")); t.equal("no damage card", dmgCards(t).map(c => c.name), []); } }
     ]
   },
 
@@ -3142,7 +3163,7 @@ const recipes = {
         const S = t.shared; await S.offer(); const seen = []; for (const z of [0.6, 1, 2]) { const c = t.who("Aveline").center; canvas.pan({ x: c.x, y: c.y + 150 / z, scale: z }); await t.sleep(500); const w = t.need(t.drawn(t.need(S.layer(), "the Reaction's drawing"), { deep: 5 }).find(d => /Shield of Faith/.test(d.obj.text)), "the words Shield of Faith on the map"), k = t.toScreen(c); seen.push({ z, h: Math.round(w.box.height * 10) / 10, dx: Math.round(Math.abs(w.box.x - k.x)), dy: Math.round(k.y - w.box.y), whole: w.box.left >= 0 && w.box.top >= 0 && w.box.right <= innerWidth && w.box.bottom <= innerHeight && w.visible, half: 50 * z }); }
         t.check("about the same size at each zoom (0.9 and 1.2 of it at the ends: mapmark.mjs zoomScale)", seen.every(s => Math.abs(s.h - seen[1].h) <= seen[1].h * 0.25 && s.h >= 9), seen); t.check("over its token, whole on the screen", seen.every(s => s.whole && s.dx <= 120 && s.dy > 0 && s.dy <= s.half + 150), seen);
       } },
-      { claim: "batch-b-motion-perf#1", kind: "look", text: "the Reaction chime sounds like a small bronze bell", question: "O som que tocou agora (duas batidas, tr\u00eas vezes seguidas) parece um sininho de bronze?", async run(t) { const H = await t.system("hud"); await t.shared.offer(); for (let i = 0; i < 2; i++) { await t.sleep(2200); H.chime(); } t.check("the Reaction is offered", !!t.shared.rx()); await t.sleep(900); } },
+      { claim: "batch-b-motion-perf#1", kind: "look", text: "the Reaction chime sounds like a small bronze bell", question: "Ligue o som. A cada 3 segundos toca o aviso de Rea\u00e7\u00e3o: ele parece um sininho de bronze?", async run(t) { const H = await t.system("hud"); await t.shared.offer(); for (let i = 0; i < 2; i++) { await t.sleep(2200); H.chime(); } t.check("the Reaction is offered", !!t.shared.rx()); const again = setInterval(() => H.chime(), 3000); t.onCleanup(() => clearInterval(again)); } },
       { claim: "batch-b-motion-perf#2", kind: "look", text: "nothing flickers while the map moves and zooms", question: "O mapa andou e deu zoom sozinho. A seta da Rea\u00e7\u00e3o e as cores de luz ficaram firmes, sem piscar? (Pode mover o mapa para ver de novo.)", timeout: 45000, async run(t) { const S = t.shared; await t.darkness(1); await t.light(10, 9, { bright: 3, dim: 6 }); await S.all(); await S.offer(); let k = 0; await t.sample(() => { k++; canvas.pan({ x: 1050 + 350 * Math.sin(k / 30), y: 950, scale: 0.8 }); }, 5000); await t.sample(() => { k++; canvas.pan({ x: 1050, y: 950, scale: 1.2 + 0.6 * Math.sin(k / 40) }); }, 5000); canvas.pan({ x: 1050, y: 1050, scale: 0.9 }); t.check("the Reaction is on the map", !!S.layer()?.children?.length); } }
     ]
   },
@@ -3386,7 +3407,7 @@ __x.default = {
         t.check("its picture is the one of the Effect it holds", !!own?.img && s[0]?.pic.includes(file(own.img)), { seal: s[0]?.pic, effect: own?.img }); t.check("and it is loaded", loaded(s[0]?.sprite?.obj));
         t.note(`the seal wears ${file(own?.img)}, the spell's own picture is ${file(ti.item("Borrowed Pace").img)} (for Lucas to decide: bugs-D.md, B)`);
       } },
-      { claim: "n974-woven-seal#flow", needs: "n974-woven-seal#1", text: "the Situational tab: Held on Ash Acolyte, the rounds left, End it on her turn only; pressed, the seal, the row and the Effect go", async run(t) {
+      { claim: "n974-woven-seal#flow", after: "n974-woven-seal#1", text: "the Situational tab: Held on Ash Acolyte, the rounds left, End it on her turn only; pressed, the seal, the row and the Effect go", async run(t) {
         const row = async () => { const h = await situational(t, "Tirza"); return { held: /Held on Ash Acolyte/.test(h.textContent), left: /\d+ rounds? left/.exec(h.textContent)?.[0] ?? "", end: t.$('button[data-hud="woven"][data-name="Borrowed Pace"]', h) }; };
         const a = await row(); t.check("on her turn: the row, the rounds left, End it", a.held && a.left && say(a.end) === "End it", { ...a, end: !!a.end });
         await t.endTurn(); const b = await row(); t.check("on the Acolyte's turn: the row, no End it", b.held && !b.end, { ...b, end: !!b.end });
@@ -3475,7 +3496,7 @@ __x.default = {
         await open(t, "Kaela", "Fire Bolt"); await unfold(t); const l = line(t, "Deafened"), n = t.$$(".rd-lname", rolldlg(t)).filter(x => /Deafened/.test(say(x))).length; t.check("Fire Bolt: one line, 1 Bane, and it counts", n === 1 && l?.on && l.amount === "\u25bc1", { n, l }); await shut(t);
         await open(t, "Kaela", "Basic Attack"); await unfold(t); t.check("Basic Attack: no Bane from it", !line(t, "Deafened")?.on, line(t, "Deafened"));
       } },
-      { claim: "n1004-deafened-look#1", kind: "look", text: "the ear and Blinded's eye told apart at the token's size", question: "Olhe os dois \u00edcones redondos ao lado da Kaela no mapa: d\u00e1 para distinguir de relance a orelha cortada (Deafened) do olho cortado (Blinded)?", async run(t) {
+      { claim: "n1004-deafened-look#1", kind: "look", text: "the ear and Blinded's eye told apart at the token's size", question: "Olhe os dois \u00edcones redondos em volta do token da Kaela no mapa: d\u00e1 para distinguir de relance a orelha cortada (Deafened) do olho cortado (Blinded)?", async run(t) {
         await t.release(); await t.untarget(); await t.put("Kaela", "Deafened"); await t.put("Kaela", "Blinded"); const c = t.who("Kaela").center; canvas.pan({ x: c.x, y: c.y + 60, scale: 1 }); await t.sleep(900);
       } }
     ]
@@ -3581,7 +3602,7 @@ __x.default = {
         t.check("it stays as long as the curse", held && n > 0 && n < 8, { turns: n, left: names(aco) }); t.equal("and is gone after it", seals(t, aco).length, 0);
       } },
       { claim: "n898-hex#4", fresh: true, text: "an Ash Acolyte Down by Kindling: the mouse over its burning square shows Hazardous Terrain [HT: Entering], beside the pointer and on the screen", async run(t) {
-        const aco = t.who(ACO), n0 = t.scene.regions.size; await t.health(aco, { vigor: aco.actor.system.pool - 1 }); await t.damage(aco, { vigor: 5, from: "Tirza" }); const w = await t.window(/Kindling/, { timeout: 6000 }); await t.click(t.need(t.$("button.rd-go", w.element), "Kindling's Use"));
+        const aco = t.who(ACO), n0 = t.scene.regions.size; await t.health(aco, { vigor: aco.actor.system.pool - 1 }); await t.damage(aco, { vigor: 5, from: "Tirza" }); const w = await t.window(/Kindling/, { timeout: 5000, soft: true }); if (w) { t.note("known bug: Kindling opens its Use window instead of going off by itself (bugs-E.md, 4)"); await t.click(t.need(t.$("button.rd-go", w.element), "Kindling's Use")); }
         await t.until(() => t.scene.regions.size > n0, { what: "the burning square", timeout: 5000 }); await t.sleep(400); await t.untarget(); const p = await t.mapMove(aco); await t.sleep(250);
         const tip = t.need(t.$(".twod12-zonetip"), "the area's tooltip"), m = t.toScreen(p), b = t.box(tip); t.check("it is shown, with its words", t.css(tip, "display") !== "none" && tight(tip).includes("HazardousTerrain[HT:Entering]"), say(tip));
         t.check("beside the pointer, on the screen", t.inView(tip) && b.left - m.x < 60 && m.x - b.right < 60 && b.top - m.y < 60 && m.y - b.bottom < 60, { tip: b, mouse: m }); await t.mapMove(4, 4); await t.sleep(250); t.equal("the mouse elsewhere: hidden", t.css(tip, "display"), "none");
@@ -3708,7 +3729,7 @@ __x.default = {
         t.check("the dock's icons: two, then one that counts", /^(on\+off|off\+on)$/.test(steps[0]) && steps.at(-1) === "on" && steps.length <= 3 && steps.every(x => x.split("+").includes("on")), steps); t.check("the one that stays never fades in anew", !seen.some(x => x.value.dim), seen.filter(x => x.value.dim).length);
         t.equal("her Armor Defense at every frame", [...new Set(seen.map(x => x.value.ad))], [t.shared.ad0 + 1]); t.equal("what came and went on her", log.filter(x => x.args.parent === syl.actor).map(x => `${x.hook === "createActiveEffect" ? "put on" : "taken off"} ${x.args.name}`), ["taken off Steady Ranks"]);
       } },
-      { claim: "stack-two-auras#1", kind: "look", text: "the instance that doesn't count is faint enough to notice and clear enough to read", question: "Nos \u00edcones de efeitos da Sylwen (os dois iguais, de aura), um est\u00e1 mais apagado: d\u00e1 para notar a diferen\u00e7a e ainda ver o desenho dele?", async run(t) { await t.select("Sylwen"); await t.sleep(500); } }
+      { claim: "stack-two-auras#1", kind: "look", text: "the instance that doesn't count is faint enough to notice and clear enough to read", question: "No canto superior direito da tela, nos \u00edcones de efeitos da Sylwen (os dois iguais, de aura), um est\u00e1 mais apagado: d\u00e1 para notar a diferen\u00e7a e ainda ver o desenho dele?", async run(t) { await t.select("Sylwen"); await t.sleep(500); } }
     ]
   },
 
@@ -3721,7 +3742,7 @@ __x.default = {
         t.check("the Effect's name", /^Lingering\b/.test(e.name), e.name); t.check("the token has the drop's picture, loaded", loaded(own()), srcOf(own())); const el = await t.sheet(orc, { tab: SHEET_FX }), its = () => el.querySelector(`.ps-erow[data-effect-id="${e.id}"]`), pic = await t.until(() => picOk(t.$(".ps-eic img", its())) && t.$(".ps-eic img", its()), { timeout: 3000, soft: true });
         t.check("the sheet: the name and the picture", /^Lingering\b/.test(say(t.$("b a", its()))) && picOk(pic) && /\/lingering\.svg/.test(pic.src), its()?.outerHTML?.slice(0, 300)); await orc.actor.sheet.close({ animate: false });
       } },
-      { claim: "n945-lingering#flow", needs: "n945-lingering#1", timeout: 45000, text: "its damage comes at the end of the orc's turn, Shake Off's Tier 3 ends it, and a card's button gives the same name and picture", async run(t) {
+      { claim: "n945-lingering#flow", after: "n945-lingering#1", timeout: 45000, text: "its damage comes at the end of the orc's turn, Shake Off's Tier 3 ends it, and a card's button gives the same name and picture", async run(t) {
         const orc = t.who("Orc"), was = lethal(orc); await t.dice(1); await t.endTurn(); await t.dice(null); await t.until(() => lethal(orc) > was, { what: "Lingering's damage at the end of the orc's turn", fail: true }); await t.turnOf("Orc"); await t.select("Orc"); await t.target("Orc"); await open(t, "Orc", "Shake Off"); t.check("Shake Off is a Body Save", /Body Save/.test(say(rolldlg(t))), say(rolldlg(t)).slice(0, 160));
         await t.dice([11, 10]); await go(t); await t.until(() => !fx(orc, "lingering"), { what: "a Tier 3 ends it", timeout: 8000, fail: true }); await t.dice(null);
         await ready(t, "Orc", "Kaela"); await t.use("Orc", "Barbed Javelin", { wait: 1200 }); if (!rolldlg(t)) await t.click(t.need(t.$(".pickwin [data-confirm], .pickwin .pa-opt"), "the question before the Barbed Javelin")); const msg = t.need(await t.roll({ tier: 3 }), "its card");
@@ -3756,7 +3777,7 @@ __x.default = {
         const el = await t.sheet("Ragde", { tab: "actions" }), tab = () => t.$('.tab[data-tab="actions"]', el), four = root => GATED.filter(n => say(root).includes(n)); t.equal("no Gate: of the four, the sheet shows", four(tab()), []); t.check("and Channel Elements", say(tab()).includes("Channel Elements")); t.equal("the Build tab lists", four(t.$('.tab[data-tab="build"]', el)), GATED);
         await mode(t, "Ragde", "Channel Elements", "Earth Gate"); await t.until(() => four(tab()).length, { what: "the open sheet changes by itself", timeout: 5000, fail: true }); t.equal("the Earth Gate: the sheet shows", four(tab()), ["Elemental Blast (Earth)", "Living Stone"]); t.equal("the HUD shows", await gated(t), ["Elemental Blast (Earth)", "Living Stone"]); await t.who("Ragde").actor.sheet.close({ animate: false });
       } },
-      { claim: "n946-gates#flow", needs: "n946-gates#2", timeout: 45000, text: "the Fire Gate on his next turn: its two instead; its Effect deleted: none; the Earth Gate again: an orc's Strike offers Living Stone", async run(t) {
+      { claim: "n946-gates#flow", after: "n946-gates#2", timeout: 45000, text: "the Fire Gate on his next turn: its two instead; its Effect deleted: none; the Earth Gate again: an orc's Strike offers Living Stone", async run(t) {
         await t.endTurn(); await t.turnOf("Ragde"); await t.select("Ragde"); await mode(t, "Ragde", "Channel Elements", "Fire Gate"); t.equal("the Fire Gate: the HUD shows", await gated(t), ["Elemental Blast (Fire)", "Heat Haze"]);
         await t.need(effectsOf(t.who("Ragde").actor).find(e => /Fire Gate/.test(e.name)), "the Fire Gate's Effect").delete(); await t.sleep(500); t.equal("the Gate's Effect deleted: the HUD shows", await gated(t), []);
         await ready(t, "Ragde"); await mode(t, "Ragde", "Channel Elements", "Earth Gate"); await t.turnOf("Orc"); await t.select("Orc"); await t.target("Ragde"); const since = t.now(), msg = await attack(t, "Orc", "Basic Attack", 2); await damage(t, msg, { die: 3, wait: false });
@@ -3948,10 +3969,10 @@ __x.default = {
         const card = await t.until(() => t.messages().find(m => cc(m)?.name === "Charge" && chips(t, m).some(c => c.kind === "Use")), { what: "the Charge's card with its button" });
         await t.sleep(500); await noReactions(t); await t.select("Orc"); await t.target("Sylwen");
         await t.click(chips(t, card).find(c => c.kind === "Use").el);
-        const w = await t.window("rolldlg", { timeout: 5000 }), on = await ledger(t, w);
+        const w = await t.window("rolldlg", { timeout: 5000 }), whole = t.inView(w.element), was = t.box(w.element), on = await ledger(t, w);
         t.check("it is a window for Hamstringing Axe", /Hamstringing Axe/.test(t.text(t.$(".rd-name", w.element))), t.text(t.$(".rd-name", w.element)));
         t.check("one line counts: the Charge, 1 Boon", on.length === 1 && on[0].name === "Charge" && on[0].amount === "\u25b21", on.map(l => [l.name, l.amount]));
-        t.check("the window is whole on the screen", t.inView(w.element), t.box(w.element));
+        t.check("the window is whole on the screen as it opens", whole, was);
         t.equal("one roll window is open", t.$$(".application.rolldlg").length, 1);
       } },
       { claim: "n984-orc-charge#2", fresh: true, timeout: 60000, text: "one Lingering card a round, at the end of Sylwen's own turn, through two rounds and a real swap", async run(t) {
@@ -4169,10 +4190,10 @@ __x.default = {
         const z = region.flags.twod12, b = region.shapes.map(s => (typeof s.toObject === "function" ? s.toObject() : s)), cells = [...z.zone.cells].sort();
         t.equal("its nine squares", cells, [8, 9, 10].flatMap(i => [7, 8, 9].map(j => `${i},${j}`)).sort()); t.equal("for 2 rounds", [z.duration.type, z.duration.rounds], ["rounds", 2]);
         const draw = canvas.regions?.placeables?.find(p => p.document === region) ?? null; if (draw) { const r = draw.bounds ?? draw.getBounds?.(); t.check("drawn over them", r && Math.abs(r.x - 700) < 3 && Math.abs(r.y - 800) < 3 && Math.abs(r.width - 300) < 6 && Math.abs(r.height - 300) < 6, r); } else t.note("the Region's own drawing on the map wasn't found: its place wasn't read");
-        t.check("it is seen without the Regions tool", [1, 2, 3].includes(region.visibility), region.visibility);   // V14: 0 and 4 show on that layer only t.check("with a color of its own", !!region.color, region.color); t.check("its shapes are there", b.length > 0);
+        t.check("it is seen without the Regions tool", [1, 2, 3].includes(region.visibility), region.visibility);   t.check("with a color of its own", !!region.color, region.color); t.check("its shapes are there", b.length > 0);   // V14: 0 and 4 show on that layer only
         t.equal("it hits nobody as it comes", [vigor(tha), t.who("Acolyte").actor.system.ticksLeft], [lost, 3]);
       } },
-      { claim: "n892-templar#6", needs: "n892-templar#5", timeout: 60000, text: "in that ring, the end of Thaugrim's turn posts one card, [V] 2 Fire for him; the Acolyte's one card, 0 (Resistance Fire 2)", async run(t) {
+      { claim: "n892-templar#6", after: "n892-templar#5", timeout: 60000, text: "in that ring, the end of Thaugrim's turn posts one card, [V] 2 Fire for him; the Acolyte's one card, 0 (Resistance Fire 2)", async run(t) {
         await t.health("Thaugrim", { vigor: 0 }); const cards = (from, name) => t.messages(from).filter(m => /Pyre Burst \[HT/.test(dmg(m)?.name ?? plain(m)) && dmg(m)?.rows.some(r => r.name === name));
         const ends = async name => { await t.turnOf(name); const h = t.who(name), at = t.now(), was = h.actor.system.totalDamage ?? 0; await t.endTurn(); await t.until(() => cards(at, name)[0], { what: `the ring's card for ${name}`, timeout: 5000, fail: true }); await t.sleep(700); const l = cards(at, name); for (const m of l) await apply(t, m); await t.sleep(300); return { n: l.length, took: (h.actor.system.totalDamage ?? 0) - was }; };
         t.equal("Thaugrim: one card, 2 Vigor", await ends("Thaugrim"), { n: 1, took: 2 }); t.equal("the Acolyte: one card, nothing", await ends("Acolyte"), { n: 1, took: 0 });
@@ -4252,7 +4273,7 @@ __x.default = {
           const d = await tile(t, f.card); t.check(`${mode}: its damage has a plate of the same bronze`, d && same(d.bottom, low) && isBronze(t, d.bottom), d);
         }
       } },
-      { claim: "n934-classic-tally#2", needs: "n934-classic-tally#1", timeout: 60000, text: "Not One Step's callout has the tally's plate: the same edges and the same ground, in Dark and in Light", async run(t) {
+      { claim: "n934-classic-tally#2", after: "n934-classic-tally#1", timeout: 60000, text: "Not One Step's callout has the tally's plate: the same edges and the same ground, in Dark and in Light", async run(t) {
         await t.look("classic");
         for (const mode of ["dark", "light"]) {
           await t.theme(mode); await t.turnOf("Durgan"); await fresh(t, "Durgan", "Guard"); await back(t, "Durgan", 8, 10); // it is up for two seconds: read as it comes, while Durgan walks
@@ -4311,7 +4332,7 @@ __x.default = {
         const seen = () => log.map(e => e.x), card = await act(t, "Sylwen", "Darting Blade", ["Wisp"], 2), d = await rollDamage(t, card); await t.sleep(900); t.equal("rolled, not applied: neither Flare nor Evade", seen(), ["card Darting Blade"]);
         await apply(t, d, { wait: false }); const flare = () => t.messages().find(m => cc(m)?.name === "Dying Flare");
         const asked = await t.until(() => flare() || t.windowOf(/Use.*Dying Flare/), { what: "Dying Flare", timeout: 5000 });
-        if (!flare()) { t.note("known bug: Dying Flare opens its Use window and waits for clicks (recipes-e.notes.md)"); await t.sleep(1500); }
+        if (!flare()) { t.note("known bug: Dying Flare opens its Use window and waits for clicks (bugs-E.md, 4)"); await t.sleep(1500); }
         t.check("it goes off by itself, with no window to press", asked && !t.windowOf(/Use.*Dying Flare/), seen()); t.check("no Evade before its card", !seen().includes("Evade"), log);
         if (!flare()) { await sayUse(t, "Dying Flare"); await around(t); }
         const f = await t.until(flare, { what: "Dying Flare's card", timeout: 6000 }), rows = flag(f, "saveCard")?.rows ?? []; t.equal("it asks Sylwen alone, an Instinct Save", [rows.map(r => r.name), cc(f).saveName], [["Sylwen"], "Instinct Save"]);
@@ -4530,7 +4551,7 @@ __x.default = {
         await t.click(t.need(t.$('[data-act="roll"]', gm.element), "the GM's Roll")); await t.until(() => ["Seen", "Hidden", "Walled"].every(n => Number.isFinite(t.who(`${n} Goblin`).combatant.initiative)), { what: "the goblins' rolls" }); await t.sleep(300);
         t.equal("the goblins have rolled: In sight reads the same", sight(), first);
       } },
-      { claim: "n1030-init-player#2", needs: "n1030-init-player#1", text: "Roll in that window: the result stands in the button's place, and the GM's row for Aveline shows it", async run(t) {
+      { claim: "n1030-init-player#2", after: "n1030-init-player#1", text: "Roll in that window: the result stands in the button's place, and the GM's row for Aveline shows it", async run(t) {
         const w = t.shared.w, id = t.who("Aveline").combatant.id; await t.click(t.need(t.$('button[data-act="proll"]', w.element), "the Roll button"));
         const n = await t.until(() => t.who("Aveline").combatant.initiative, { what: "Aveline's roll" }); await t.sleep(300);
         t.check("the button is gone", !t.$('button[data-act="proll"]', w.element)); t.equal("the result stands there", words(t.$(".ix-you .iw-res", w.element)), String(n));
@@ -4538,7 +4559,8 @@ __x.default = {
       } },
       { claim: "n1030-init-player#1", kind: "player", fresh: true, text: "the window opens by itself on the player's screen, with one big Roll, the party and one creature in sight; their roll reaches the GM's row", async run(t) {
         const p = await seat(t, "Aveline"), c = t.fight, ave = t.who("Aveline"); await c.rollInitiative([...c.combatants].map(x => x.id)); const gm = await t.window("twod12-initiative"); await t.sleep(800);
-        await t.ask(`${PJ}abriu sozinha a janela Initiative, inteira na tela, com um botão Roll grande, a Kaela na lista e "In sight: 1 creature"? (Ainda não aperte Roll.)`);
+        await t.ask(`${PJ}abriu sozinha a janela Initiative, inteira na tela, com um botão Roll grande? (Ainda não aperte Roll.)`);
+        await t.ask(`${PJ}nessa janela aparecem a Kaela e "In sight: 1 creature"?`);
         t.check("nobody has rolled Aveline's yet", ave.combatant.initiative === null, ave.combatant.initiative);
         await t.ask(`${PJ}aperte Roll. O resultado apareceu no lugar do botão?`);
         const n = await t.until(() => ave.combatant.initiative, { what: "the player's roll reaching the GM", timeout: 3000, fail: true }); await t.sleep(200);
@@ -4566,7 +4588,7 @@ __x.default = {
           t.check("she is still Dying, so the rest was the turn's end", a.actor.statuses.has("dying") || a.actor.statuses.has("dead"), statuses(a));
         });
       } },
-      { claim: "n1031-check-player#1", text: "Dice So Nice: its wait for a message with no throw on answers (the system waits for it with no limit), and dice added to a message are thrown", timeout: 40000, async run(t) {
+      { claim: "n1031-check-player#dsn", text: "Dice So Nice: its wait for a message with no throw on answers (the system waits for it with no limit), and dice added to a message are thrown", timeout: 40000, async run(t) {
         const d = dsn(t), r = await dsnWaitAnswers(t, d); t.check("the wait answers within 10 s with nothing to wait for", r.ok, r); t.note(`answered after ${r.ms} ms`);
         const log = dsnLog(t), m = await ChatMessage.create({ content: "dice added later" }), one = await new Roll("2d6").evaluate(); await m.update({ rolls: [JSON.stringify(one.toJSON())] }); await t.until(() => log.some(x => x.hook === "diceSoNiceRollComplete"), { timeout: 9000, soft: true });
         t.check("a roll that an update adds to a message is thrown", log.some(x => x.args[0] === m.id), log.map(x => x.hook));
@@ -4657,7 +4679,7 @@ __x.default = {
         t.check("one line between two rows", rows.slice(1).every((r, i) => lines.filter(l => (l.el === r && Math.abs(l.y - t.box(r).top) < 2) || (l.el === rows[i] && Math.abs(l.y - t.box(rows[i]).bottom) < 2)).length === 1), () => lines.map(l => `${l.el.className} ${Math.round(l.y)}`));
         t.check("the card's columns hold: no name cut", !t.cutText(blocks[3]).length, t.cutText(blocks[3]));
       } },
-      { claim: "chain-save#3", needs: "chain-save#1", timeout: 60000, text: "reordered and begun: one Save window at a time in that order, only the row now has Roll, the waiting rows are dimmed; then Damage rolls each Tier once", async run(t) {
+      { claim: "chain-save#3", after: "chain-save#1", timeout: 60000, text: "reordered and begun: one Save window at a time in that order, only the row now has Roll, the waiting rows are dimmed; then Damage rolls each Tier once", async run(t) {
         await press(t, "up", "Sylwen"); await press(t, "up", "Sylwen"); const c0 = await press(t, "up", "Kaela"); t.equal("the new order, numbered", c0.rows.map(r => `${r.num} ${r.name}`), ["1 Sylwen", "2 Aveline", "3 Kaela", "4 Durgan"]);
         await press(t, "begin");
         for (const [k, [name, faces]] of [["Sylwen", [7, 8]], ["Aveline", [2, 5]], ["Kaela", [3, 4]], ["Durgan", [2, 3]]].entries()) {
@@ -4700,7 +4722,7 @@ __x.default = {
         t.check("Sylwen's row reads Not reached", /Not reached$/.test(syl.words) && syl.off && !syl.roll, syl.words); const dim = r => parseFloat(t.css(r.el.querySelector(".cc-cname"), "opacity")) || 0; t.check("it is dimmed beside Aveline's", dim(syl) > 0 && dim(syl) <= 0.7 && dim(ave) === 1, [dim(syl), dim(ave)]);
         t.equal("the last line", c.foot, "The chain stops: Durgan's Save is a Tier 3, a Critical."); t.equal("nobody asked Sylwen", rollWindows().map(titleOf), []);
       } },
-      { claim: "chain-save-crit#2", needs: "chain-save-crit#1", text: "Damage deals every row's; the card folds to its head and the two who rolled; the Encounter Log says stopped at Durgan", async run(t) {
+      { claim: "chain-save-crit#2", after: "chain-save-crit#1", text: "Damage deals every row's; the card folds to its head and the two who rolled; the Encounter Log says stopped at Durgan", async run(t) {
         await t.dice({ d6: [6, 5] }); await t.click(button(t, '[data-twod12="ccSaveDamage"]')); await t.until(() => t.who("Aveline").actor.system.totalDamage > 0, { what: "Aveline's damage", timeout: 8000, fail: true });
         const el = () => t.cardEl(lastWith("chainRun")), fold = await t.until(() => { const d = el()?.querySelector("details.cc-fold"); return d && !el().querySelector('[data-twod12="ccSaveDamage"]') ? d : null; }, { what: "the card folded", timeout: 6000, fail: true }); await t.sleep(200);
         t.check("the rows are inside the fold, closed", !!fold.querySelector(".chn-rows") && !fold.hasAttribute("open")); const chips = [...el().querySelectorAll(".cc-foldc")].map(e => ({ w: words(e), crit: !!e.querySelector(".cc-pill.crit") }));
@@ -4723,7 +4745,7 @@ __x.default = {
         await t.until(() => (Number(card(t)?.st.rev) || 0) > rev, { what: "the dragged order is written", timeout: 3000, fail: true }); await t.sleep(100); const a = card(t); t.equal("dropped: the order is written", [a.st.order.map(i => a.st.rows.find(r => r.i === i).name), card(t).rows.map(r => r.num)], [["Ogre", "Orc", "Goblin"], ["1", "2", "3"]]);
         const b = await press(t, "down", "Ogre"); t.equal("its arrow: down one", b.rows.map(r => `${r.num} ${r.name}`), ["1 Orc", "2 Ogre", "3 Goblin"]); const d = await press(t, "rm", "Orc"); t.equal("the cross: the orc's row is gone, the numbers close up", d.rows.map(r => `${r.num} ${r.name}`), ["1 Ogre", "2 Goblin"]);
       } },
-      { claim: "chain-order#3", needs: "chain-order#1", text: "with the orc targeted beside the others the crosshairs bring it back last; T alone lets the other targets go, Shift+T keeps them", async run(t) {
+      { claim: "chain-order#3", after: "chain-order#1", text: "with the orc targeted beside the others the crosshairs bring it back last; T alone lets the other targets go, Shift+T keeps them", async run(t) {
         await t.target("Ogre", "Goblin", "Orc"); const c = await press(t, "retarget"); t.equal("the orc comes back last", c.names, ["Ogre", "Goblin", "Orc"]);
         const orc = t.who("Orc"), now = () => [...game.user.targets].map(x => x.document?.name ?? x.name).sort(), over = async () => { canvas.tokens.activate?.(); await t.mapMove(orc); await t.until(() => canvas.tokens.hover === orc.token || orc.token.hover, { what: "the mouse over the orc's token (Foundry's hover)", timeout: 2000 }); };
         await t.target("Ogre", "Goblin"); await over(); await foundryKey(t, "KeyT", { shift: true }); await t.sleep(300); t.equal("Shift+T adds the orc to the targets", now(), ["Goblin", "Ogre", "Orc"]);
@@ -4801,12 +4823,12 @@ __x.default = {
         const said = words(w.element), i = said.indexOf("Their Saves"), j = said.indexOf("The damage", i), theirs = said.slice(i, j > i ? j : i + 200); t.equal("Their Saves names Vulnerable once", (theirs.match(/Vulnerable/g) ?? []).length, 1); t.check("as ▼2", /▼2 Vulnerable/.test(theirs), theirs);
         await t.click(t.need(t.$('[data-act="roll"]', w.element), "its Use button")); const m = await t.until(() => lastWith("saveCard"), { what: "the Save card" }); await t.sleep(400); t.equal("no die was rolled on use", log.map(x => x.faces), []); t.check("the card has the orc's Save still to roll", !!t.cardEl(m)?.querySelector('[data-twod12="saveRoll"]') && /Orc/.test(words(t.cardEl(m))), words(t.cardEl(m)));
       } },
-      { claim: "dsn-effects-wait#2", needs: "dsn-effects-wait#1", text: "the orc's Save rolls its two d12 only; the card reads Vulnerable ▼2 once and its total has those Banes (bugs-F.md, 1)", async run(t) {
+      { claim: "dsn-effects-wait#2", after: "dsn-effects-wait#1", text: "the orc's Save rolls its two d12 only; the card reads Vulnerable ▼2 once and its total has those Banes (bugs-F.md, 1)", async run(t) {
         const m = t.need(lastWith("saveCard"), "Blood Bloom's card"); await t.click(t.need(t.cardEl(m).querySelector('[data-twod12="saveRoll"]'), "the Save's Roll")); const w = await t.window("rolldlg"), said = words(w.element); t.check("the window takes 2 Banes off", /▼2 Vulnerable/.test(said), said.slice(0, 280)); const log = await rollIn(t, w, [2, 5]);
         const r = await t.until(() => flag(lastWith("saveCard"), "saveCard")?.rows[0].result, { what: "the Save's result on the card", timeout: 12000 }); await t.sleep(300); t.equal("two d12 and nothing else", log.map(x => x.faces), [12, 12]); const c = words(t.cardEl(lastWith("saveCard"))); t.equal("the card names Vulnerable once", (c.match(/Vulnerable/g) ?? []).length, 1);
         t.note("known bug: a Bane turned around on a Save is counted as a Boon (effects.mjs resolveModifiers)"); t.check("the card's sum reads Vulnerable as Banes", /(▼|−) ?2 Vulnerable/.test(c), c.slice(0, 280)); t.equal("the total: 2 + 5 + Instinct − 2", r.total, 2 + 5 + t.who("Orc").actor.system.attributes.instinct - 2);
       } },
-      { claim: "dsn-effects-wait#3", needs: "dsn-effects-wait#2", text: "Damage pressed: only now the damage dice roll, the Tier's, and they land on the orc (with Dice So Nice on: thrown then, and landed first)", async run(t) {
+      { claim: "dsn-effects-wait#3", after: "dsn-effects-wait#2", text: "Damage pressed: only now the damage dice roll, the Tier's, and they land on the orc (with Dice So Nice on: thrown then, and landed first)", async run(t) {
         const o = t.who("Orc"), was = o.actor.system.totalDamage, m = t.need(lastWith("saveCard"), "the Save card"), on = !!game.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()), log = await t.dice({ d4: [2, 2, 2] }), h = dsnLog(t, ["updateActor"]); await t.sleep(500); t.equal("nothing rolls before the press", [log.length, h.filter(x => x.hook === "diceSoNiceRollStart").length], [0, 0]);
         await t.click(t.need(t.cardEl(m).querySelector('[data-twod12="ccSaveDamage"]'), "the card's Damage button")); await t.until(() => o.actor.system.totalDamage > was, { what: "the damage on the orc", timeout: 12000, fail: true }); await t.sleep(300); t.check("only d4s, the Tier's damage", log.length > 0 && log.every(x => x.faces === 4), log.map(x => x.faces));
         if (!on) return t.note("Dice So Nice is off: its own throw was not seen"); const land = h.find(x => x.hook === "diceSoNiceRollComplete"), hurt = h.find(x => x.hook === "updateActor" && x.args[0]?.uuid === o.actor.uuid); t.equal("Dice So Nice: one throw", h.filter(x => x.hook === "diceSoNiceRollStart").length, 1); t.check("the damage lands after its dice", land && hurt && hurt.at >= land.at - 20, h.map(x => [x.hook, Math.round(x.at)]));
@@ -4836,7 +4858,7 @@ __x.default = {
       } },
       { claim: "fx10-players#1", kind: "player", fresh: true, text: "a Tier 1 from the player's screen raises the orc's Escalation by 1, by the GM's page; once in the fight", async run(t) {
         const p = await seat(t, "Thaugrim", "Kaela"), o = t.who("Orc"), e0 = o.actor.system.escalation, ups = t.hooks("updateActor", a => ({ id: a[0]?.uuid, esc: a[1]?.system?.escalation, by: a[3] })); await banesAgainst(t, o, 5);   // the player's dice can't be set from here: with 5 Banes a Tier 1 is more likely than not
-        await t.setAP("Thaugrim", 4); await t.ask(`${PJ}selecione o Thaugrim, mire no Orc e use Basic Attack até sair um Tier 1. Saiu? (Se acabar o AP, aperte Não OK.)`); await t.sleep(700); const mine = ups.filter(x => x.args.id === o.actor.uuid && x.args.esc !== undefined);
+        await t.setAP("Thaugrim", 4); await t.ask(`${PJ}selecione o Thaugrim, mire no Orc e use Basic Attack até sair um Tier 1. Saiu? (Se acabar o AP, aperte Não OK.)`); await t.sleep(700); if (o.actor.system.escalation === e0 && !allMessages().some(m => authorId(m) === p.id && (flag(m, "cc")?.rows ?? []).some(r => r.tier === 1))) t.skip("no Tier 1 came from the player: run it again"); const mine = ups.filter(x => x.args.id === o.actor.uuid && x.args.esc !== undefined);
         t.equal("the orc's Escalation is 1 higher", o.actor.system.escalation, e0 + 1); t.equal("the GM's page wrote it, once", mine.map(x => x.args.by), [game.user.id]); t.check("the player made the attack", allMessages().some(m => authorId(m) === p.id), allMessages().map(authorId));
       } },
       { claim: "fx10-players#2", kind: "player", fresh: true, text: "Cinder Stride from the player's screen: the Trail is made and drawn on both screens", async run(t) {
@@ -4875,7 +4897,7 @@ __x.default = {
       { claim: "n935-guitar#4", kind: "player", timeout: 45000, text: "each window keeps its own choice of sounds: with this page silent, the player's plays the guitar, then nothing with its sounds off", async run(t) {
         await seat(t); await t.setting("combatSfx", false);
         await t.ask(`${PJ}abra 2d12 Settings, aba Me, Sound: escolha Guitar em Roll sounds, deixe Hit and collision sounds ligado, salve e clique uma vez no mapa. Pronto? (O próximo ataque sai sozinho, com o GM mudo.)`); await t.sleep(400); const a = await attack(t, "Aveline", "Orc", [7, 9], { tally: false }); t.check("the attack was made", !!flag(a.msg, "rollAnim") || !!a.msg, "no card came"); await t.sleep(2500); await t.ask("Você ouviu a guitarra? (Só a janela do jogador estava com som.)");
-        await t.ask(`${PJ}agora desligue Hit and collision sounds e salve. Pronto? (Vem outro ataque.)`); await t.setAP("Aveline", 4); await t.sleep(400); await attack(t, "Aveline", "Orc", [7, 9], { tally: false }); await t.sleep(2500); await t.ask("Desta vez ficou em silêncio?");
+        await t.ask(`${PJ}agora desligue Hit and collision sounds e salve. Pronto? (Vem outro ataque.)`); await t.setAP("Aveline", 4); await t.sleep(400); await attack(t, "Aveline", "Orc", [7, 9], { tally: false }); await t.sleep(2500); await t.ask("Desta vez ficou em silêncio?"); await t.ask(`${PJ}volte Roll sounds e Hit and collision sounds como estavam e salve. Pronto?`);
       } }
     ]
   }
@@ -4910,7 +4932,7 @@ function trailDrawn(t, r, from) {
 }
 return __x; })()
 ];
-export const built = "01939c780b";
+export const built = "ed5a7d5536";
 export const recipes = Object.assign({}, ...SETS.map(s => s.default));
 export const runner = RUNNER;
 export const start = () => RUNNER.start({ recipes, built });

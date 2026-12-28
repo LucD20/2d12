@@ -1583,6 +1583,12 @@
             "text": "The same with Foundry's own hooks and clock.",
             "by": "script",
             "how": "In a scratch combat, set a Grave Wisp at 1 Health beside Sylwen, note with Date.now() the createChatMessage, updateActor and updateCombatant hooks of a Darting Blade applied, wait 3 s before rolling the Save, and compare their order."
+          },
+          {
+            "text": "No click is asked: Dying Flare's own window and area bar don't wait for one.",
+            "by": "script",
+            "how": "live part last-gasp#1 notes the Use window when it opens (bugs-E.md, 4)",
+            "bug": true
           }
         ]
       },

@@ -203,7 +203,7 @@ export default {
         t.check("its picture is the one of the Effect it holds", !!own?.img && s[0]?.pic.includes(file(own.img)), { seal: s[0]?.pic, effect: own?.img }); t.check("and it is loaded", loaded(s[0]?.sprite?.obj));
         t.note(`the seal wears ${file(own?.img)}, the spell's own picture is ${file(ti.item("Borrowed Pace").img)} (for Lucas to decide: bugs-D.md, B)`);
       } },
-      { claim: "n974-woven-seal#flow", needs: "n974-woven-seal#1", text: "the Situational tab: Held on Ash Acolyte, the rounds left, End it on her turn only; pressed, the seal, the row and the Effect go", async run(t) {
+      { claim: "n974-woven-seal#flow", after: "n974-woven-seal#1", text: "the Situational tab: Held on Ash Acolyte, the rounds left, End it on her turn only; pressed, the seal, the row and the Effect go", async run(t) {
         const row = async () => { const h = await situational(t, "Tirza"); return { held: /Held on Ash Acolyte/.test(h.textContent), left: /\d+ rounds? left/.exec(h.textContent)?.[0] ?? "", end: t.$('button[data-hud="woven"][data-name="Borrowed Pace"]', h) }; };
         const a = await row(); t.check("on her turn: the row, the rounds left, End it", a.held && a.left && say(a.end) === "End it", { ...a, end: !!a.end });
         await t.endTurn(); const b = await row(); t.check("on the Acolyte's turn: the row, no End it", b.held && !b.end, { ...b, end: !!b.end });
@@ -292,7 +292,7 @@ export default {
         await open(t, "Kaela", "Fire Bolt"); await unfold(t); const l = line(t, "Deafened"), n = t.$$(".rd-lname", rolldlg(t)).filter(x => /Deafened/.test(say(x))).length; t.check("Fire Bolt: one line, 1 Bane, and it counts", n === 1 && l?.on && l.amount === "\u25bc1", { n, l }); await shut(t);
         await open(t, "Kaela", "Basic Attack"); await unfold(t); t.check("Basic Attack: no Bane from it", !line(t, "Deafened")?.on, line(t, "Deafened"));
       } },
-      { claim: "n1004-deafened-look#1", kind: "look", text: "the ear and Blinded's eye told apart at the token's size", question: "Olhe os dois \u00edcones redondos ao lado da Kaela no mapa: d\u00e1 para distinguir de relance a orelha cortada (Deafened) do olho cortado (Blinded)?", async run(t) {
+      { claim: "n1004-deafened-look#1", kind: "look", text: "the ear and Blinded's eye told apart at the token's size", question: "Olhe os dois \u00edcones redondos em volta do token da Kaela no mapa: d\u00e1 para distinguir de relance a orelha cortada (Deafened) do olho cortado (Blinded)?", async run(t) {
         await t.release(); await t.untarget(); await t.put("Kaela", "Deafened"); await t.put("Kaela", "Blinded"); const c = t.who("Kaela").center; canvas.pan({ x: c.x, y: c.y + 60, scale: 1 }); await t.sleep(900);
       } }
     ]
@@ -398,7 +398,7 @@ export default {
         t.check("it stays as long as the curse", held && n > 0 && n < 8, { turns: n, left: names(aco) }); t.equal("and is gone after it", seals(t, aco).length, 0);
       } },
       { claim: "n898-hex#4", fresh: true, text: "an Ash Acolyte Down by Kindling: the mouse over its burning square shows Hazardous Terrain [HT: Entering], beside the pointer and on the screen", async run(t) {
-        const aco = t.who(ACO), n0 = t.scene.regions.size; await t.health(aco, { vigor: aco.actor.system.pool - 1 }); await t.damage(aco, { vigor: 5, from: "Tirza" }); const w = await t.window(/Kindling/, { timeout: 6000 }); await t.click(t.need(t.$("button.rd-go", w.element), "Kindling's Use"));
+        const aco = t.who(ACO), n0 = t.scene.regions.size; await t.health(aco, { vigor: aco.actor.system.pool - 1 }); await t.damage(aco, { vigor: 5, from: "Tirza" }); const w = await t.window(/Kindling/, { timeout: 5000, soft: true }); if (w) { t.note("known bug: Kindling opens its Use window instead of going off by itself (bugs-E.md, 4)"); await t.click(t.need(t.$("button.rd-go", w.element), "Kindling's Use")); }
         await t.until(() => t.scene.regions.size > n0, { what: "the burning square", timeout: 5000 }); await t.sleep(400); await t.untarget(); const p = await t.mapMove(aco); await t.sleep(250);
         const tip = t.need(t.$(".twod12-zonetip"), "the area's tooltip"), m = t.toScreen(p), b = t.box(tip); t.check("it is shown, with its words", t.css(tip, "display") !== "none" && tight(tip).includes("HazardousTerrain[HT:Entering]"), say(tip));
         t.check("beside the pointer, on the screen", t.inView(tip) && b.left - m.x < 60 && m.x - b.right < 60 && b.top - m.y < 60 && m.y - b.bottom < 60, { tip: b, mouse: m }); await t.mapMove(4, 4); await t.sleep(250); t.equal("the mouse elsewhere: hidden", t.css(tip, "display"), "none");
@@ -525,7 +525,7 @@ export default {
         t.check("the dock's icons: two, then one that counts", /^(on\+off|off\+on)$/.test(steps[0]) && steps.at(-1) === "on" && steps.length <= 3 && steps.every(x => x.split("+").includes("on")), steps); t.check("the one that stays never fades in anew", !seen.some(x => x.value.dim), seen.filter(x => x.value.dim).length);
         t.equal("her Armor Defense at every frame", [...new Set(seen.map(x => x.value.ad))], [t.shared.ad0 + 1]); t.equal("what came and went on her", log.filter(x => x.args.parent === syl.actor).map(x => `${x.hook === "createActiveEffect" ? "put on" : "taken off"} ${x.args.name}`), ["taken off Steady Ranks"]);
       } },
-      { claim: "stack-two-auras#1", kind: "look", text: "the instance that doesn't count is faint enough to notice and clear enough to read", question: "Nos \u00edcones de efeitos da Sylwen (os dois iguais, de aura), um est\u00e1 mais apagado: d\u00e1 para notar a diferen\u00e7a e ainda ver o desenho dele?", async run(t) { await t.select("Sylwen"); await t.sleep(500); } }
+      { claim: "stack-two-auras#1", kind: "look", text: "the instance that doesn't count is faint enough to notice and clear enough to read", question: "No canto superior direito da tela, nos \u00edcones de efeitos da Sylwen (os dois iguais, de aura), um est\u00e1 mais apagado: d\u00e1 para notar a diferen\u00e7a e ainda ver o desenho dele?", async run(t) { await t.select("Sylwen"); await t.sleep(500); } }
     ]
   },
 
@@ -538,7 +538,7 @@ export default {
         t.check("the Effect's name", /^Lingering\b/.test(e.name), e.name); t.check("the token has the drop's picture, loaded", loaded(own()), srcOf(own())); const el = await t.sheet(orc, { tab: SHEET_FX }), its = () => el.querySelector(`.ps-erow[data-effect-id="${e.id}"]`), pic = await t.until(() => picOk(t.$(".ps-eic img", its())) && t.$(".ps-eic img", its()), { timeout: 3000, soft: true });
         t.check("the sheet: the name and the picture", /^Lingering\b/.test(say(t.$("b a", its()))) && picOk(pic) && /\/lingering\.svg/.test(pic.src), its()?.outerHTML?.slice(0, 300)); await orc.actor.sheet.close({ animate: false });
       } },
-      { claim: "n945-lingering#flow", needs: "n945-lingering#1", timeout: 45000, text: "its damage comes at the end of the orc's turn, Shake Off's Tier 3 ends it, and a card's button gives the same name and picture", async run(t) {
+      { claim: "n945-lingering#flow", after: "n945-lingering#1", timeout: 45000, text: "its damage comes at the end of the orc's turn, Shake Off's Tier 3 ends it, and a card's button gives the same name and picture", async run(t) {
         const orc = t.who("Orc"), was = lethal(orc); await t.dice(1); await t.endTurn(); await t.dice(null); await t.until(() => lethal(orc) > was, { what: "Lingering's damage at the end of the orc's turn", fail: true }); await t.turnOf("Orc"); await t.select("Orc"); await t.target("Orc"); await open(t, "Orc", "Shake Off"); t.check("Shake Off is a Body Save", /Body Save/.test(say(rolldlg(t))), say(rolldlg(t)).slice(0, 160));
         await t.dice([11, 10]); await go(t); await t.until(() => !fx(orc, "lingering"), { what: "a Tier 3 ends it", timeout: 8000, fail: true }); await t.dice(null);
         await ready(t, "Orc", "Kaela"); await t.use("Orc", "Barbed Javelin", { wait: 1200 }); if (!rolldlg(t)) await t.click(t.need(t.$(".pickwin [data-confirm], .pickwin .pa-opt"), "the question before the Barbed Javelin")); const msg = t.need(await t.roll({ tier: 3 }), "its card");
@@ -573,7 +573,7 @@ export default {
         const el = await t.sheet("Ragde", { tab: "actions" }), tab = () => t.$('.tab[data-tab="actions"]', el), four = root => GATED.filter(n => say(root).includes(n)); t.equal("no Gate: of the four, the sheet shows", four(tab()), []); t.check("and Channel Elements", say(tab()).includes("Channel Elements")); t.equal("the Build tab lists", four(t.$('.tab[data-tab="build"]', el)), GATED);
         await mode(t, "Ragde", "Channel Elements", "Earth Gate"); await t.until(() => four(tab()).length, { what: "the open sheet changes by itself", timeout: 5000, fail: true }); t.equal("the Earth Gate: the sheet shows", four(tab()), ["Elemental Blast (Earth)", "Living Stone"]); t.equal("the HUD shows", await gated(t), ["Elemental Blast (Earth)", "Living Stone"]); await t.who("Ragde").actor.sheet.close({ animate: false });
       } },
-      { claim: "n946-gates#flow", needs: "n946-gates#2", timeout: 45000, text: "the Fire Gate on his next turn: its two instead; its Effect deleted: none; the Earth Gate again: an orc's Strike offers Living Stone", async run(t) {
+      { claim: "n946-gates#flow", after: "n946-gates#2", timeout: 45000, text: "the Fire Gate on his next turn: its two instead; its Effect deleted: none; the Earth Gate again: an orc's Strike offers Living Stone", async run(t) {
         await t.endTurn(); await t.turnOf("Ragde"); await t.select("Ragde"); await mode(t, "Ragde", "Channel Elements", "Fire Gate"); t.equal("the Fire Gate: the HUD shows", await gated(t), ["Elemental Blast (Fire)", "Heat Haze"]);
         await t.need(effectsOf(t.who("Ragde").actor).find(e => /Fire Gate/.test(e.name)), "the Fire Gate's Effect").delete(); await t.sleep(500); t.equal("the Gate's Effect deleted: the HUD shows", await gated(t), []);
         await ready(t, "Ragde"); await mode(t, "Ragde", "Channel Elements", "Earth Gate"); await t.turnOf("Orc"); await t.select("Orc"); await t.target("Ragde"); const since = t.now(), msg = await attack(t, "Orc", "Basic Attack", 2); await damage(t, msg, { die: 3, wait: false });

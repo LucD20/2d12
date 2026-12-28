@@ -170,7 +170,7 @@ export default {
         await t.click(t.need(t.$('[data-act="roll"]', gm.element), "the GM's Roll")); await t.until(() => ["Seen", "Hidden", "Walled"].every(n => Number.isFinite(t.who(`${n} Goblin`).combatant.initiative)), { what: "the goblins' rolls" }); await t.sleep(300);
         t.equal("the goblins have rolled: In sight reads the same", sight(), first);
       } },
-      { claim: "n1030-init-player#2", needs: "n1030-init-player#1", text: "Roll in that window: the result stands in the button's place, and the GM's row for Aveline shows it", async run(t) {
+      { claim: "n1030-init-player#2", after: "n1030-init-player#1", text: "Roll in that window: the result stands in the button's place, and the GM's row for Aveline shows it", async run(t) {
         const w = t.shared.w, id = t.who("Aveline").combatant.id; await t.click(t.need(t.$('button[data-act="proll"]', w.element), "the Roll button"));
         const n = await t.until(() => t.who("Aveline").combatant.initiative, { what: "Aveline's roll" }); await t.sleep(300);
         t.check("the button is gone", !t.$('button[data-act="proll"]', w.element)); t.equal("the result stands there", words(t.$(".ix-you .iw-res", w.element)), String(n));
@@ -178,7 +178,8 @@ export default {
       } },
       { claim: "n1030-init-player#1", kind: "player", fresh: true, text: "the window opens by itself on the player's screen, with one big Roll, the party and one creature in sight; their roll reaches the GM's row", async run(t) {
         const p = await seat(t, "Aveline"), c = t.fight, ave = t.who("Aveline"); await c.rollInitiative([...c.combatants].map(x => x.id)); const gm = await t.window("twod12-initiative"); await t.sleep(800);
-        await t.ask(`${PJ}abriu sozinha a janela Initiative, inteira na tela, com um botão Roll grande, a Kaela na lista e "In sight: 1 creature"? (Ainda não aperte Roll.)`);
+        await t.ask(`${PJ}abriu sozinha a janela Initiative, inteira na tela, com um botão Roll grande? (Ainda não aperte Roll.)`);
+        await t.ask(`${PJ}nessa janela aparecem a Kaela e "In sight: 1 creature"?`);
         t.check("nobody has rolled Aveline's yet", ave.combatant.initiative === null, ave.combatant.initiative);
         await t.ask(`${PJ}aperte Roll. O resultado apareceu no lugar do botão?`);
         const n = await t.until(() => ave.combatant.initiative, { what: "the player's roll reaching the GM", timeout: 3000, fail: true }); await t.sleep(200);
@@ -206,7 +207,7 @@ export default {
           t.check("she is still Dying, so the rest was the turn's end", a.actor.statuses.has("dying") || a.actor.statuses.has("dead"), statuses(a));
         });
       } },
-      { claim: "n1031-check-player#1", text: "Dice So Nice: its wait for a message with no throw on answers (the system waits for it with no limit), and dice added to a message are thrown", timeout: 40000, async run(t) {
+      { claim: "n1031-check-player#dsn", text: "Dice So Nice: its wait for a message with no throw on answers (the system waits for it with no limit), and dice added to a message are thrown", timeout: 40000, async run(t) {
         const d = dsn(t), r = await dsnWaitAnswers(t, d); t.check("the wait answers within 10 s with nothing to wait for", r.ok, r); t.note(`answered after ${r.ms} ms`);
         const log = dsnLog(t), m = await ChatMessage.create({ content: "dice added later" }), one = await new Roll("2d6").evaluate(); await m.update({ rolls: [JSON.stringify(one.toJSON())] }); await t.until(() => log.some(x => x.hook === "diceSoNiceRollComplete"), { timeout: 9000, soft: true });
         t.check("a roll that an update adds to a message is thrown", log.some(x => x.args[0] === m.id), log.map(x => x.hook));
@@ -297,7 +298,7 @@ export default {
         t.check("one line between two rows", rows.slice(1).every((r, i) => lines.filter(l => (l.el === r && Math.abs(l.y - t.box(r).top) < 2) || (l.el === rows[i] && Math.abs(l.y - t.box(rows[i]).bottom) < 2)).length === 1), () => lines.map(l => `${l.el.className} ${Math.round(l.y)}`));
         t.check("the card's columns hold: no name cut", !t.cutText(blocks[3]).length, t.cutText(blocks[3]));
       } },
-      { claim: "chain-save#3", needs: "chain-save#1", timeout: 60000, text: "reordered and begun: one Save window at a time in that order, only the row now has Roll, the waiting rows are dimmed; then Damage rolls each Tier once", async run(t) {
+      { claim: "chain-save#3", after: "chain-save#1", timeout: 60000, text: "reordered and begun: one Save window at a time in that order, only the row now has Roll, the waiting rows are dimmed; then Damage rolls each Tier once", async run(t) {
         await press(t, "up", "Sylwen"); await press(t, "up", "Sylwen"); const c0 = await press(t, "up", "Kaela"); t.equal("the new order, numbered", c0.rows.map(r => `${r.num} ${r.name}`), ["1 Sylwen", "2 Aveline", "3 Kaela", "4 Durgan"]);
         await press(t, "begin");
         for (const [k, [name, faces]] of [["Sylwen", [7, 8]], ["Aveline", [2, 5]], ["Kaela", [3, 4]], ["Durgan", [2, 3]]].entries()) {
@@ -340,7 +341,7 @@ export default {
         t.check("Sylwen's row reads Not reached", /Not reached$/.test(syl.words) && syl.off && !syl.roll, syl.words); const dim = r => parseFloat(t.css(r.el.querySelector(".cc-cname"), "opacity")) || 0; t.check("it is dimmed beside Aveline's", dim(syl) > 0 && dim(syl) <= 0.7 && dim(ave) === 1, [dim(syl), dim(ave)]);
         t.equal("the last line", c.foot, "The chain stops: Durgan's Save is a Tier 3, a Critical."); t.equal("nobody asked Sylwen", rollWindows().map(titleOf), []);
       } },
-      { claim: "chain-save-crit#2", needs: "chain-save-crit#1", text: "Damage deals every row's; the card folds to its head and the two who rolled; the Encounter Log says stopped at Durgan", async run(t) {
+      { claim: "chain-save-crit#2", after: "chain-save-crit#1", text: "Damage deals every row's; the card folds to its head and the two who rolled; the Encounter Log says stopped at Durgan", async run(t) {
         await t.dice({ d6: [6, 5] }); await t.click(button(t, '[data-twod12="ccSaveDamage"]')); await t.until(() => t.who("Aveline").actor.system.totalDamage > 0, { what: "Aveline's damage", timeout: 8000, fail: true });
         const el = () => t.cardEl(lastWith("chainRun")), fold = await t.until(() => { const d = el()?.querySelector("details.cc-fold"); return d && !el().querySelector('[data-twod12="ccSaveDamage"]') ? d : null; }, { what: "the card folded", timeout: 6000, fail: true }); await t.sleep(200);
         t.check("the rows are inside the fold, closed", !!fold.querySelector(".chn-rows") && !fold.hasAttribute("open")); const chips = [...el().querySelectorAll(".cc-foldc")].map(e => ({ w: words(e), crit: !!e.querySelector(".cc-pill.crit") }));
@@ -363,7 +364,7 @@ export default {
         await t.until(() => (Number(card(t)?.st.rev) || 0) > rev, { what: "the dragged order is written", timeout: 3000, fail: true }); await t.sleep(100); const a = card(t); t.equal("dropped: the order is written", [a.st.order.map(i => a.st.rows.find(r => r.i === i).name), card(t).rows.map(r => r.num)], [["Ogre", "Orc", "Goblin"], ["1", "2", "3"]]);
         const b = await press(t, "down", "Ogre"); t.equal("its arrow: down one", b.rows.map(r => `${r.num} ${r.name}`), ["1 Orc", "2 Ogre", "3 Goblin"]); const d = await press(t, "rm", "Orc"); t.equal("the cross: the orc's row is gone, the numbers close up", d.rows.map(r => `${r.num} ${r.name}`), ["1 Ogre", "2 Goblin"]);
       } },
-      { claim: "chain-order#3", needs: "chain-order#1", text: "with the orc targeted beside the others the crosshairs bring it back last; T alone lets the other targets go, Shift+T keeps them", async run(t) {
+      { claim: "chain-order#3", after: "chain-order#1", text: "with the orc targeted beside the others the crosshairs bring it back last; T alone lets the other targets go, Shift+T keeps them", async run(t) {
         await t.target("Ogre", "Goblin", "Orc"); const c = await press(t, "retarget"); t.equal("the orc comes back last", c.names, ["Ogre", "Goblin", "Orc"]);
         const orc = t.who("Orc"), now = () => [...game.user.targets].map(x => x.document?.name ?? x.name).sort(), over = async () => { canvas.tokens.activate?.(); await t.mapMove(orc); await t.until(() => canvas.tokens.hover === orc.token || orc.token.hover, { what: "the mouse over the orc's token (Foundry's hover)", timeout: 2000 }); };
         await t.target("Ogre", "Goblin"); await over(); await foundryKey(t, "KeyT", { shift: true }); await t.sleep(300); t.equal("Shift+T adds the orc to the targets", now(), ["Goblin", "Ogre", "Orc"]);
@@ -441,12 +442,12 @@ export default {
         const said = words(w.element), i = said.indexOf("Their Saves"), j = said.indexOf("The damage", i), theirs = said.slice(i, j > i ? j : i + 200); t.equal("Their Saves names Vulnerable once", (theirs.match(/Vulnerable/g) ?? []).length, 1); t.check("as ▼2", /▼2 Vulnerable/.test(theirs), theirs);
         await t.click(t.need(t.$('[data-act="roll"]', w.element), "its Use button")); const m = await t.until(() => lastWith("saveCard"), { what: "the Save card" }); await t.sleep(400); t.equal("no die was rolled on use", log.map(x => x.faces), []); t.check("the card has the orc's Save still to roll", !!t.cardEl(m)?.querySelector('[data-twod12="saveRoll"]') && /Orc/.test(words(t.cardEl(m))), words(t.cardEl(m)));
       } },
-      { claim: "dsn-effects-wait#2", needs: "dsn-effects-wait#1", text: "the orc's Save rolls its two d12 only; the card reads Vulnerable ▼2 once and its total has those Banes (bugs-F.md, 1)", async run(t) {
+      { claim: "dsn-effects-wait#2", after: "dsn-effects-wait#1", text: "the orc's Save rolls its two d12 only; the card reads Vulnerable ▼2 once and its total has those Banes (bugs-F.md, 1)", async run(t) {
         const m = t.need(lastWith("saveCard"), "Blood Bloom's card"); await t.click(t.need(t.cardEl(m).querySelector('[data-twod12="saveRoll"]'), "the Save's Roll")); const w = await t.window("rolldlg"), said = words(w.element); t.check("the window takes 2 Banes off", /▼2 Vulnerable/.test(said), said.slice(0, 280)); const log = await rollIn(t, w, [2, 5]);
         const r = await t.until(() => flag(lastWith("saveCard"), "saveCard")?.rows[0].result, { what: "the Save's result on the card", timeout: 12000 }); await t.sleep(300); t.equal("two d12 and nothing else", log.map(x => x.faces), [12, 12]); const c = words(t.cardEl(lastWith("saveCard"))); t.equal("the card names Vulnerable once", (c.match(/Vulnerable/g) ?? []).length, 1);
         t.note("known bug: a Bane turned around on a Save is counted as a Boon (effects.mjs resolveModifiers)"); t.check("the card's sum reads Vulnerable as Banes", /(▼|−) ?2 Vulnerable/.test(c), c.slice(0, 280)); t.equal("the total: 2 + 5 + Instinct − 2", r.total, 2 + 5 + t.who("Orc").actor.system.attributes.instinct - 2);
       } },
-      { claim: "dsn-effects-wait#3", needs: "dsn-effects-wait#2", text: "Damage pressed: only now the damage dice roll, the Tier's, and they land on the orc (with Dice So Nice on: thrown then, and landed first)", async run(t) {
+      { claim: "dsn-effects-wait#3", after: "dsn-effects-wait#2", text: "Damage pressed: only now the damage dice roll, the Tier's, and they land on the orc (with Dice So Nice on: thrown then, and landed first)", async run(t) {
         const o = t.who("Orc"), was = o.actor.system.totalDamage, m = t.need(lastWith("saveCard"), "the Save card"), on = !!game.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()), log = await t.dice({ d4: [2, 2, 2] }), h = dsnLog(t, ["updateActor"]); await t.sleep(500); t.equal("nothing rolls before the press", [log.length, h.filter(x => x.hook === "diceSoNiceRollStart").length], [0, 0]);
         await t.click(t.need(t.cardEl(m).querySelector('[data-twod12="ccSaveDamage"]'), "the card's Damage button")); await t.until(() => o.actor.system.totalDamage > was, { what: "the damage on the orc", timeout: 12000, fail: true }); await t.sleep(300); t.check("only d4s, the Tier's damage", log.length > 0 && log.every(x => x.faces === 4), log.map(x => x.faces));
         if (!on) return t.note("Dice So Nice is off: its own throw was not seen"); const land = h.find(x => x.hook === "diceSoNiceRollComplete"), hurt = h.find(x => x.hook === "updateActor" && x.args[0]?.uuid === o.actor.uuid); t.equal("Dice So Nice: one throw", h.filter(x => x.hook === "diceSoNiceRollStart").length, 1); t.check("the damage lands after its dice", land && hurt && hurt.at >= land.at - 20, h.map(x => [x.hook, Math.round(x.at)]));
@@ -476,7 +477,7 @@ export default {
       } },
       { claim: "fx10-players#1", kind: "player", fresh: true, text: "a Tier 1 from the player's screen raises the orc's Escalation by 1, by the GM's page; once in the fight", async run(t) {
         const p = await seat(t, "Thaugrim", "Kaela"), o = t.who("Orc"), e0 = o.actor.system.escalation, ups = t.hooks("updateActor", a => ({ id: a[0]?.uuid, esc: a[1]?.system?.escalation, by: a[3] })); await banesAgainst(t, o, 5);   // the player's dice can't be set from here: with 5 Banes a Tier 1 is more likely than not
-        await t.setAP("Thaugrim", 4); await t.ask(`${PJ}selecione o Thaugrim, mire no Orc e use Basic Attack até sair um Tier 1. Saiu? (Se acabar o AP, aperte Não OK.)`); await t.sleep(700); const mine = ups.filter(x => x.args.id === o.actor.uuid && x.args.esc !== undefined);
+        await t.setAP("Thaugrim", 4); await t.ask(`${PJ}selecione o Thaugrim, mire no Orc e use Basic Attack até sair um Tier 1. Saiu? (Se acabar o AP, aperte Não OK.)`); await t.sleep(700); if (o.actor.system.escalation === e0 && !allMessages().some(m => authorId(m) === p.id && (flag(m, "cc")?.rows ?? []).some(r => r.tier === 1))) t.skip("no Tier 1 came from the player: run it again"); const mine = ups.filter(x => x.args.id === o.actor.uuid && x.args.esc !== undefined);
         t.equal("the orc's Escalation is 1 higher", o.actor.system.escalation, e0 + 1); t.equal("the GM's page wrote it, once", mine.map(x => x.args.by), [game.user.id]); t.check("the player made the attack", allMessages().some(m => authorId(m) === p.id), allMessages().map(authorId));
       } },
       { claim: "fx10-players#2", kind: "player", fresh: true, text: "Cinder Stride from the player's screen: the Trail is made and drawn on both screens", async run(t) {
@@ -515,7 +516,7 @@ export default {
       { claim: "n935-guitar#4", kind: "player", timeout: 45000, text: "each window keeps its own choice of sounds: with this page silent, the player's plays the guitar, then nothing with its sounds off", async run(t) {
         await seat(t); await t.setting("combatSfx", false);
         await t.ask(`${PJ}abra 2d12 Settings, aba Me, Sound: escolha Guitar em Roll sounds, deixe Hit and collision sounds ligado, salve e clique uma vez no mapa. Pronto? (O próximo ataque sai sozinho, com o GM mudo.)`); await t.sleep(400); const a = await attack(t, "Aveline", "Orc", [7, 9], { tally: false }); t.check("the attack was made", !!flag(a.msg, "rollAnim") || !!a.msg, "no card came"); await t.sleep(2500); await t.ask("Você ouviu a guitarra? (Só a janela do jogador estava com som.)");
-        await t.ask(`${PJ}agora desligue Hit and collision sounds e salve. Pronto? (Vem outro ataque.)`); await t.setAP("Aveline", 4); await t.sleep(400); await attack(t, "Aveline", "Orc", [7, 9], { tally: false }); await t.sleep(2500); await t.ask("Desta vez ficou em silêncio?");
+        await t.ask(`${PJ}agora desligue Hit and collision sounds e salve. Pronto? (Vem outro ataque.)`); await t.setAP("Aveline", 4); await t.sleep(400); await attack(t, "Aveline", "Orc", [7, 9], { tally: false }); await t.sleep(2500); await t.ask("Desta vez ficou em silêncio?"); await t.ask(`${PJ}volte Roll sounds e Hit and collision sounds como estavam e salve. Pronto?`);
       } }
     ]
   }

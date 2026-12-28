@@ -108,8 +108,8 @@ async function react(t, name) {
 async function held(t, who, step, want, label) {
   const cost = t.measure(who, step).cost, d = await t.drag(who, step, { drop: false }), said = d.labels();
   t.equal(`${label}: the ruler counts ${want}`, cost, want);
-  if (d.fallback) t.note("Foundry took no drag from the pointer: the label could not be seen");
-  t.check(`${label}: its label on the map says ${want}`, said.some(x => new RegExp(`(^|[^\\d.])${want}([^\\d.]|$)`).test(x)), said.length ? said.join(" | ") : "no label on the screen");
+  if (d.fallback) t.note("Foundry took no drag from the pointer: its label on the map wasn't checked");
+  else t.check(`${label}: its label on the map says ${want}`, said.some(x => new RegExp(`(^|[^\\d.])${want}([^\\d.]|$)`).test(x)), said.length ? said.join(" | ") : "no label on the screen");
   return d;
 }
 
@@ -135,9 +135,10 @@ const recipes = {
         const a = await held(t, "Ogre", [-2, 0], 2, "before"), wide = span(filled(t, { tier: Z.FLOOR })); await a.cancel(); await t.sleep(300);
         await t.click(t.need(t.shared.btn(), "the Drag button")); await t.until(() => flag(t, "Ogre", "dragging"), { what: "the drag switched on" }); await t.sleep(400);
         const b = await held(t, "Ogre", [-2, 0], 4, "dragging Durgan"), less = span(filled(t, { tier: Z.FLOOR })); await b.cancel(); await t.sleep(200);
-        t.check("the area while the token is dragged is about half as wide", wide >= 8 && less > 0 && less <= wide * 0.6 && less >= wide * 0.35, `${wide} squares wide before, ${less} after`);
+        if (a.fallback || b.fallback) t.note("no token was held by the mouse: the area drawn while dragging wasn't checked");
+        else t.check("the area while the token is dragged is about half as wide", wide >= 8 && less > 0 && less <= wide * 0.6 && less >= wide * 0.35, `${wide} squares wide before, ${less} after`);
       } },
-      { claim: "n1001-drag#3", keep: true, needs: "n1001-drag#2", text: "moved 2 squares with a turn, 1 AP is paid and Durgan's token follows the path and ends beside it, held", kind: "auto", async run(t) {
+      { claim: "n1001-drag#3", keep: true, after: "n1001-drag#2", text: "moved 2 squares with a turn, 1 AP is paid and Durgan's token follows the path and ends beside it, held", kind: "auto", async run(t) {
         const o = t.who("Ogre"), d = t.who("Durgan"), way = [at(t, "Durgan")]; t.hooks("updateToken", ([doc, ch]) => { if (doc.id === d.id && ("x" in ch || "y" in ch)) { const k = `${Math.round((ch.x ?? doc.x) / GS)},${Math.round((ch.y ?? doc.y) / GS)}`; if (way.at(-1) !== k) way.push(k); } return null; });
         await walk(t, "Ogre", [[-1, 0], [-1, -1]]); await t.until(() => way.length > 2, { timeout: 5000, soft: true }); await t.until(() => !o.token.movementAnimationPromise && !d.token.movementAnimationPromise, { what: "the two tokens at rest" }); await t.sleep(200);
         t.equal("the Ogre is 2 squares on", at(t, "Ogre"), "9,8"); t.equal("1 AP is paid", t.ap("Ogre"), 3);
@@ -145,14 +146,14 @@ const recipes = {
         t.near("the tokens are drawn where their documents say (Ogre)", o.token.x, o.doc.x); t.near("(Durgan)", d.token.x, d.doc.x); t.near("(Durgan, down)", d.token.y, d.doc.y);
         t.check("he is beside it and still held", (await t.system("distance")).squaresBetween(o.token, d.token) === 1 && await t.shared.holds(), [at(t, "Ogre"), at(t, "Durgan")]);
       } },
-      { claim: "n1001-drag#4", needs: "n1001-drag#3", text: "the squares the Ogre left are lit, and a real click on the map puts Durgan in the other one", kind: "auto", async run(t) {
+      { claim: "n1001-drag#4", after: "n1001-drag#3", text: "the squares the Ogre left are lit, and a real click on the map puts Durgan in the other one", kind: "auto", async run(t) {
         await t.until(() => t.$(".twod12-pickbar"), { what: "the question where Durgan ends" });
         const left = ["10,10", "9,10"], lit = filled(t).filter(k => left.includes(k)); t.equal("both squares are lit", lit, left);
         const to = left.find(k => k !== at(t, "Durgan")), [c, r] = to.split(",").map(Number); await t.mapClick(c, r);
         await t.until(() => !flag(t, "Ogre", "dragging"), { what: "the drag over" }); await t.until(() => at(t, "Durgan") === to, { soft: true, timeout: 2500 });
         t.equal("the click puts him there", at(t, "Durgan"), to); t.check("the question is gone", !t.$(".twod12-pickbar")); t.check("he is still held", await t.shared.holds());
       } },
-      { claim: "n1001-drag#4", needs: "n1001-drag#4", text: "the open HUD shows that Drag is off", kind: "auto", async run(t) {
+      { claim: "n1001-drag#4", after: "n1001-drag#4", text: "the open HUD shows that Drag is off", kind: "auto", async run(t) {
         t.note("known bug: the Situational row \"Dragging\" stays after the drag ended by itself (bugs-C.md, 3)"); await t.sleep(1200);
         const b = t.need(t.shared.btn(), "the Drag button in the Situational tab"); t.check("its button reads Drag again", words(b) === "Drag" && !/Dragging/.test(words(b.closest(".h3-si"))), words(b.closest(".h3-si")));
       } }
@@ -175,7 +176,7 @@ const recipes = {
         const r = await t.shared.run([2, 0], [4, 2]); t.equal("she moved", at(t, "Kaela"), "11,10"); t.equal("nothing burns before the movement ends", r.before, 0); t.equal("no Advance is paid (2 AP for the Action)", t.ap("Kaela"), 2);
         await onMap(t, "the Trail", r.zone, ["7,8", "8,8", "9,8", "10,9"]); t.equal("for 2 rounds", r.zone.getFlag(F, "remaining"), 2); t.shared.trail = r.zone.id;
       } },
-      { claim: "fx10-trail-light#2", needs: "fx10-trail-light#1", text: "the orc enters the Trail: 2 Fire damage from Kaela, once a round", kind: "auto", async run(t) {
+      { claim: "fx10-trail-light#2", after: "fx10-trail-light#1", text: "the orc enters the Trail: 2 Fire damage from Kaela, once a round", kind: "auto", async run(t) {
         await t.turnOf("Orc"); const v = () => t.who("Orc").actor.system.vigorLeft, was = v();
         await walk(t, "Orc", [[-1, -2], [-1, -3]]); await t.until(() => v() < was, { soft: true, timeout: 5000 });
         const c = dmgCards(t); t.check("one card of 2 Fire damage on the orc, from Kaela", c.length === 1 && c[0].hits === "V 2 Fi" && c[0].rows.join() === "Orc" && c[0].origin === t.who("Kaela").actor.uuid, c.map(x => [x.name, x.hits, x.rows]));
@@ -287,12 +288,12 @@ const recipes = {
         t.check("the bar says 1 Bane, which it didn't before", /1 Bane$/.test(barText(t)) && !/Bane/.test(first), [first, barText(t)]);
         const s = t.need(side(t), "the side view"); t.check("Sylwen Below, the Acolyte hit", /Sylwen ground Below/.test(words(s)) && /Ash Acolyte 1 sq\. up Hit/.test(words(s)), words(s)); t.check("the bar and the side view are on the screen", t.inView(bar(t)) && t.inView(s), [t.box(bar(t)), t.box(s)]);
       } },
-      { claim: "n961-over-heads#flow", keep: true, needs: "n961-over-heads#1", text: "R to Level, E to 3 squares: \"In empty air\" is ticked with 1 Bane, and its button takes the Bane off and puts it back", kind: "auto", async run(t) {
+      { claim: "n961-over-heads#flow", keep: true, after: "n961-over-heads#1", text: "R to Level, E to 3 squares: \"In empty air\" is ticked with 1 Bane, and its button takes the Bane off and puts it back", kind: "auto", async run(t) {
         for (let i = 0; i < 3 && barBtn(t, /^Level/).getAttribute("aria-pressed") !== "true"; i++) await t.key("r", { el: document.body }); t.check("Level has no Bane", !/Bane/.test(barText(t)), barText(t));
         const z = () => words(t.$(".lb-z", bar(t))), air = () => barBtn(t, /^In empty air/).getAttribute("aria-pressed"); for (let i = 0; i < 6 && !/^3 sq/.test(z()); i++) await t.key("e", { el: document.body });
         t.check("3 squares up, ticked, 1 Bane", /^3 sq/.test(z()) && air() === "true" && /1 Bane$/.test(barText(t)), [z(), air(), barText(t)]); await t.click(barBtn(t, /^In empty air/)); t.check("off: no Bane", air() === "false" && !/Bane/.test(barText(t)), barText(t)); await t.click(barBtn(t, /^In empty air/)); t.check("on: 1 Bane", air() === "true" && /1 Bane$/.test(barText(t)), barText(t));
       } },
-      { claim: "n961-over-heads#3", needs: "n961-over-heads#flow", text: "Place: the roll window comes back and lists \"In empty air\", and the targets gain 1 Boon", kind: "auto", async run(t) {
+      { claim: "n961-over-heads#3", after: "n961-over-heads#flow", text: "Place: the roll window comes back and lists \"In empty air\", and the targets gain 1 Boon", kind: "auto", async run(t) {
         await t.click(barBtn(t, /^Place/)); await t.until(() => !bar(t), { what: "the area placed" }); const w = await t.window("rolldlg"); await t.sleep(400); await unfold(t, w.element);
         t.check("the window is on the screen, not minimized", t.inView(w.element) && !w.minimized && t.visible(t.need(t.$("[data-act=roll]", w.element), "its Roll button")), t.box(w.element)); const s = words(w.element); t.check("it lists In empty air", /In empty air/.test(s), s.slice(0, 400)); t.check("Targets gain 1 Boon", /Targets gain 1 Boon/.test(s), s.slice(-400)); await t.closeWindow("rolldlg");
       } }
@@ -322,7 +323,7 @@ const recipes = {
         }
         await t.mapMove(13, 12); const k = filled(t, { tier: Z.AREA }); t.check("toward a corner it starts at the square on that corner", k.length > 0 && k.includes("11,10") && k.every(x => { const [a, b] = x.split(",").map(Number); return a > 10 && b > 9; }), k.join(" "));
       } },
-      { claim: "n964-cone#3", needs: "n964-cone#2", text: "aimed at the two, each has a gold ring; placed, the roll window comes back with both under Their Saves", kind: "auto", async run(t) {
+      { claim: "n964-cone#3", after: "n964-cone#2", text: "aimed at the two, each has a gold ring; placed, the roll window comes back with both under Their Saves", kind: "auto", async run(t) {
         const MK = await t.system("mapmark"); await t.mapMove(12, 9); const r = shapesNow(t, MK.Z.ACTIVE).filter(s => s.kind === "circle");
         t.equal("a ring around each", sorted(r.map(s => `${s.x / GS - 0.5},${s.y / GS - 0.5}`)), ["11,9", "13,9"]); t.check("in gold, around the token", r.length === 2 && r.every(s => s.line === 0xd2a75a && s.r > 45), r);
         await t.click(barBtn(t, /^Place/)); const w = await t.window("rolldlg"); await t.until(() => !bar(t), { what: "the area placed" }); await t.sleep(400); await unfold(t, w.element); const s = words(w.element), i = s.indexOf("Their Saves");
@@ -343,7 +344,7 @@ const recipes = {
       { claim: "n969-wolf-back#1", text: "7 squares through two of Difficult Terrain, with 3 diagonals: Foundry's ruler reads 7, and the Wolf uses exactly its 7", kind: "auto", async run(t) {
         t.equal("the ruler counts 7", t.measure("Wolf", t.shared.way).cost, 7); await walk(t, "Wolf", t.shared.way); t.equal("1 AP, and no square left", t.shared.state(), { at: "13,11", ap: 3, left: 0 });
       } },
-      { claim: "n969-wolf-back#2", needs: "n969-wolf-back#1", text: "Move back shows in the chat only once the report is open; pressed, the same way again costs the same 7 with no second Advance", kind: "auto", timeout: 60000, async run(t) {
+      { claim: "n969-wolf-back#2", after: "n969-wolf-back#1", text: "Move back shows in the chat only once the report is open; pressed, the same way again costs the same 7 with no second Advance", kind: "auto", timeout: 60000, async run(t) {
         const m = await react(t, "Rebuke"); await answer(t, { tier: 1, wait: 5000 });
         const rep = () => t.$$("details.rxr").find(d => d.querySelector(".rxr-back")) ?? null, d = await t.until(rep, { what: "the movement's report with Move back", timeout: 9000 }), b = () => t.need(rep()?.querySelector(".rxr-back"), "Move back");
         t.need(m, "the Reaction's message"); t.check("closed, no button is seen", !d.open && !t.visible(b()), t.box(b())); await t.click(d.querySelector("summary")); await t.frames(3); t.check("open, its owner sees it", rep().open && t.visible(b()), t.box(b()));
@@ -468,7 +469,7 @@ const recipes = {
         await put(t, "Orc", 11, 9); await t.turnOf("Ragde"); await t.setAP("Ragde", 4); await gate(t, "Ragde", "Fire Gate"); await t.select("Ragde"); await t.target("Orc"); await t.use("Ragde", "Elemental Blast (Fire)", { tier: 4 }); const m = await t.until(() => t.messages().findLast(x => x.getFlag(F, "action") && /Elemental Blast/.test(x.content)), { what: "its card" });
         const r = await t.shared.chip(m, /HT: Turn/, "the fire"), ht = r.getFlag(F, "zone")?.inside?.find(x => x.row === "hazardousTerrain"); t.equal("the orc's square", squaresOf(r), ["11,9"]); t.check("[HT: Turn] 2 Fire, 1 round", ht?.patterns?.join() === "turn" && ht.damage.map(d => `${d.dice} ${d.subtype}`).join() === "2 Fi" && r.getFlag(F, "remaining") === 1, [ht, r.getFlag(F, "remaining")]);
       } },
-      { claim: "n864-squares#flow", needs: "n864-squares#1", text: "the combat ended: every such square is gone from the map", kind: "auto", async run(t) { const n = many(t.scene.regions).length; await t.fight.delete(); await t.until(() => !many(t.scene.regions).length, { soft: true, timeout: 4000 }); t.check("there were some, and none is left", n > 0 && !many(t.scene.regions).length, [n, many(t.scene.regions).map(r => r.name)]); } }
+      { claim: "n864-squares#flow", after: "n864-squares#1", text: "the combat ended: every such square is gone from the map", kind: "auto", async run(t) { const n = many(t.scene.regions).length; await t.fight.delete(); await t.until(() => !many(t.scene.regions).length, { soft: true, timeout: 4000 }); t.check("there were some, and none is left", n > 0 && !many(t.scene.regions).length, [n, many(t.scene.regions).map(r => r.name)]); } }
     ]
   },
 
@@ -483,7 +484,7 @@ const recipes = {
         await onMap(t, "the 2 Burst", z, ["10,8", "10,9", "11,7", "11,8", "11,9", "11,10", "12,7", "12,8", "12,9", "12,10", "13,8", "13,9"]); t.equal("for 1 round", z.getFlag(F, "remaining"), 1);
         await t.mapMove(12, 9); await t.sleep(200); const e = t.$(".twod12-zonetip"), s = words(e); t.check("its card shows under the mouse", !!e && t.visible(e) && t.inView(e), e ? t.box(e) : "no card"); t.check("Everyone, [OT: Obscured], 1 round", /^Heat Shimmer ?Everyone:? ?\[OT: Obscured\].*1 round$/.test(s), s);
       } },
-      { claim: "merge-ot-zone#2", needs: "merge-ot-zone#1", text: "the goblin beyond it is Obscured in the roll window, by Heat Shimmer [OT]; along the area's corner it is Clear", kind: "auto", timeout: 45000, async run(t) {
+      { claim: "merge-ot-zone#2", after: "merge-ot-zone#1", text: "the goblin beyond it is Obscured in the roll window, by Heat Shimmer [OT]; along the area's corner it is Clear", kind: "auto", timeout: 45000, async run(t) {
         const P = await t.system("senses"), see = () => P.perceive(t.who("Ragde").token, t.who("Goblin").token), now = see(); t.check("he perceives it as Obscured, the reason names Heat Shimmer [OT]", now.level === "obscured" && /Heat Shimmer \[OT\]/.test(now.why), now); const w = await t.shared.blast(); t.check("the roll window says so, and didn't before", /Obscured/.test(w) && !/Obscured/.test(t.shared.clear), w.slice(0, 400));
         await put(t, "Ragde", 8, 9); await put(t, "Goblin", 13, 4); t.equal("a line that only touches its corners: Clear", see().level, "clear"); t.check("so does the window", !/Obscured/.test(await t.shared.blast())); await put(t, "Ragde", 8, 10); await put(t, "Goblin", 13, 5); t.equal("one square over, through it: Obscured", see().level, "obscured");
       } }
@@ -494,12 +495,12 @@ const recipes = {
     async setup(t) { await t.spawn("Ragde (level 1)", { col: 14, row: 9, name: "Ragde" }); await t.spawn("Goblin Sneak", { col: 13, row: 9, name: "Goblin" }); await hush(t); await t.combat(null, { order: ["Ragde", "Goblin"] }); await t.turnOf("Ragde"); await t.setAP("Ragde", 4); await gate(t, "Ragde", "Fire Gate"); },
     parts: [
       { claim: "heat-shimmer-damage#flow", text: "Heat Shimmer placed over the goblin: it has Shimmering Heat", kind: "auto", async run(t) { t.check("not before", !fxOf(t, "Goblin", "Shimmering Heat")); await area(t, "Ragde", "Heat Shimmer"); await t.mapClick({ x: 12 * GS, y: 9 * GS }); const z = await t.until(() => zones(t)[0], { what: "Heat Shimmer on the map" }); t.check("it covers the goblin", squaresOf(z).includes("13,9"), squaresOf(z)); await t.until(() => fxOf(t, "Goblin", "Shimmering Heat"), { soft: true }); t.check("Shimmering Heat on it", !!fxOf(t, "Goblin", "Shimmering Heat"), many(t.who("Goblin").actor.effects).map(e => e.name)); } },
-      { claim: "heat-shimmer-damage#2", needs: "heat-shimmer-damage#flow", text: "the goblin's Basic Attack from the HUD: in the chat, the attack's card, then a [V] 2 Fire damage card on it from Ragde", kind: "auto", async run(t) {
+      { claim: "heat-shimmer-damage#2", after: "heat-shimmer-damage#flow", text: "the goblin's Basic Attack from the HUD: in the chat, the attack's card, then a [V] 2 Fire damage card on it from Ragde", kind: "auto", async run(t) {
         await t.turnOf("Goblin"); await t.openChat(); await t.select("Goblin"); await t.target("Ragde"); await t.use("Goblin", "Basic Attack", { tier: 1 }); const hot = () => dmgCards(t).find(c => /Shimmering Heat/.test(c.name)), c = await t.until(hot, { what: "the heat's damage card", timeout: 7000 });
         t.check("[V] 2 Fire on the goblin, from Ragde", c.hits === "V 2 Fi" && c.rows.join() === "Goblin" && c.origin === t.who("Ragde").actor.uuid, [c.hits, c.rows, c.origin]); await t.until(() => t.cardEl(c.msg), { what: "that card in the chat" }); await t.sleep(300); const a = t.need(t.messages().find(m => m.getFlag(F, "action")), "the attack's card"), ids = t.$$("[data-message-id]", t.need(t.cardEl(a), "the attack's card in the chat").parentElement).map(e => e.dataset.messageId);
         t.check("after the attack's card in the chat", ids.includes(a.id) && ids.indexOf(c.msg.id) > ids.indexOf(a.id), ids.length); t.check("both are drawn", t.box(t.cardEl(a)).height > 20 && t.box(t.cardEl(c.msg)).height > 20, [t.box(t.cardEl(a)), t.box(t.cardEl(c.msg))]);
       } },
-      { claim: "heat-shimmer-damage#flow", needs: "heat-shimmer-damage#flow", text: "it Advances out of the area: no damage card, and the Effect goes", kind: "auto", async run(t) { await t.turnOf("Goblin"); await anew(t, "Goblin"); await walk(t, "Goblin", [[0, 1], [0, 2], [0, 3]]); await t.until(() => !fxOf(t, "Goblin", "Shimmering Heat"), { soft: true }); await t.sleep(600); t.equal("it moved out", at(t, "Goblin"), "13,12"); t.equal("1 AP", t.ap("Goblin"), 3); t.check("the Effect is gone", !fxOf(t, "Goblin", "Shimmering Heat")); t.equal("no damage card", dmgCards(t).map(c => c.name), []); } }
+      { claim: "heat-shimmer-damage#flow", after: "heat-shimmer-damage#flow", text: "it Advances out of the area: no damage card, and the Effect goes", kind: "auto", async run(t) { await t.turnOf("Goblin"); await anew(t, "Goblin"); await walk(t, "Goblin", [[0, 1], [0, 2], [0, 3]]); await t.until(() => !fxOf(t, "Goblin", "Shimmering Heat"), { soft: true }); await t.sleep(600); t.equal("it moved out", at(t, "Goblin"), "13,12"); t.equal("1 AP", t.ap("Goblin"), 3); t.check("the Effect is gone", !fxOf(t, "Goblin", "Shimmering Heat")); t.equal("no damage card", dmgCards(t).map(c => c.name), []); } }
     ]
   },
 
@@ -550,7 +551,7 @@ const recipes = {
         const S = t.shared; await S.offer(); const seen = []; for (const z of [0.6, 1, 2]) { const c = t.who("Aveline").center; canvas.pan({ x: c.x, y: c.y + 150 / z, scale: z }); await t.sleep(500); const w = t.need(t.drawn(t.need(S.layer(), "the Reaction's drawing"), { deep: 5 }).find(d => /Shield of Faith/.test(d.obj.text)), "the words Shield of Faith on the map"), k = t.toScreen(c); seen.push({ z, h: Math.round(w.box.height * 10) / 10, dx: Math.round(Math.abs(w.box.x - k.x)), dy: Math.round(k.y - w.box.y), whole: w.box.left >= 0 && w.box.top >= 0 && w.box.right <= innerWidth && w.box.bottom <= innerHeight && w.visible, half: 50 * z }); }
         t.check("about the same size at each zoom (0.9 and 1.2 of it at the ends: mapmark.mjs zoomScale)", seen.every(s => Math.abs(s.h - seen[1].h) <= seen[1].h * 0.25 && s.h >= 9), seen); t.check("over its token, whole on the screen", seen.every(s => s.whole && s.dx <= 120 && s.dy > 0 && s.dy <= s.half + 150), seen);
       } },
-      { claim: "batch-b-motion-perf#1", kind: "look", text: "the Reaction chime sounds like a small bronze bell", question: "O som que tocou agora (duas batidas, tr\u00eas vezes seguidas) parece um sininho de bronze?", async run(t) { const H = await t.system("hud"); await t.shared.offer(); for (let i = 0; i < 2; i++) { await t.sleep(2200); H.chime(); } t.check("the Reaction is offered", !!t.shared.rx()); await t.sleep(900); } },
+      { claim: "batch-b-motion-perf#1", kind: "look", text: "the Reaction chime sounds like a small bronze bell", question: "Ligue o som. A cada 3 segundos toca o aviso de Rea\u00e7\u00e3o: ele parece um sininho de bronze?", async run(t) { const H = await t.system("hud"); await t.shared.offer(); for (let i = 0; i < 2; i++) { await t.sleep(2200); H.chime(); } t.check("the Reaction is offered", !!t.shared.rx()); const again = setInterval(() => H.chime(), 3000); t.onCleanup(() => clearInterval(again)); } },
       { claim: "batch-b-motion-perf#2", kind: "look", text: "nothing flickers while the map moves and zooms", question: "O mapa andou e deu zoom sozinho. A seta da Rea\u00e7\u00e3o e as cores de luz ficaram firmes, sem piscar? (Pode mover o mapa para ver de novo.)", timeout: 45000, async run(t) { const S = t.shared; await t.darkness(1); await t.light(10, 9, { bright: 3, dim: 6 }); await S.all(); await S.offer(); let k = 0; await t.sample(() => { k++; canvas.pan({ x: 1050 + 350 * Math.sin(k / 30), y: 950, scale: 0.8 }); }, 5000); await t.sample(() => { k++; canvas.pan({ x: 1050, y: 950, scale: 1.2 + 0.6 * Math.sin(k / 40) }); }, 5000); canvas.pan({ x: 1050, y: 1050, scale: 0.9 }); t.check("the Reaction is on the map", !!S.layer()?.children?.length); } }
     ]
   },

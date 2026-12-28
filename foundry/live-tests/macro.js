@@ -27,12 +27,13 @@ const open = async code => {
   const blob = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
   try { const { start } = await import(blob); await start(); } finally { URL.revokeObjectURL(blob); }
 };
-let code = null, why = "";
+let code = null, why = "", got = false;
 for (;;) {
-  try { code = !why || code === "again" ? await fetched() : code; await open(code); break; }
+  try { got = false; code = !why || code === "again" ? await fetched() : code; got = true; await open(code); break; }
   catch (e) {
     console.error("2d12 | live tests", e); why = e.message;
     ui.notifications.error(`Os testes do 2d12 não abriram: ${why}.`);
+    if (got && !/arquivo inteiro/.test(why)) break;   // the file came whole: loading it again wouldn't help. The console has the error
     code = await byHand(why); if (!code) break;   // closed, or nothing given
   }
 }
