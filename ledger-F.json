@@ -1,0 +1,1420 @@
+{
+ "n1030-init-player": {
+  "runs": "The system's own code on each client: the whole module/twod12.mjs with its hooks, sockets, windows, cards and rolls, one Node thread a user (_x-f.mjs). The stand-in: Foundry itself (documents, the server's order and refusals, the socket relay, the page's DOM, drags, F5 and logging out) and the d12s' faces.",
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "When the GM opens Initiative the player's window opens by itself",
+      "by": "code",
+      "check": "when the GM opens Initiative, the player's window opens by itself",
+      "mutation": {
+       "file": "module/initwindow.mjs",
+       "find": "if (game.user.isGM || !setting(\"initPlayersOpen\", true)) return;",
+       "replace": "if (!game.user.isGM || !setting(\"initPlayersOpen\", true)) return;"
+      }
+     },
+     {
+      "text": "It has one Roll button, the big one (the class the look enlarges), on Aveline's card",
+      "by": "code",
+      "check": "the player's window has one Roll button, the big one, on Aveline's card",
+      "mutation": {
+       "file": "module/initview.mjs",
+       "find": "class=\"iw-go ix-pgo\" data-act=\"proll\"",
+       "replace": "class=\"iw-btn2\" data-act=\"proll\""
+      }
+     },
+     {
+      "text": "It lists the party",
+      "by": "code",
+      "check": "the player's window lists the party (Kaela)",
+      "mutation": {
+       "file": "module/initview.mjs",
+       "find": "sideOf(c) === \"friendly\" && !c.mine), hold",
+       "replace": "sideOf(c) === \"friendly\" && c.mine), hold"
+      }
+     },
+     {
+      "text": "In sight leaves out the hidden goblin",
+      "by": "code",
+      "check": "In sight counts and lists one goblin: the hidden one is left out",
+      "mutation": {
+       "file": "module/initview.mjs",
+       "find": "filter(c => !c.hidden && (c.mine",
+       "replace": "filter(c => (true || c.mine"
+      }
+     },
+     {
+      "text": "In sight doesn't say who has rolled",
+      "by": "code",
+      "check": "the goblins have rolled, and In sight still says the same words",
+      "mutation": {
+       "file": "module/initview.mjs",
+       "find": "cs => line(cs, \"\")",
+       "replace": "cs => line(cs, status(cs[0]))"
+      }
+     },
+     {
+      "text": "The Roll button is the biggest button of the window, and the window is whole inside the screen",
+      "by": "script",
+      "how": "In the browser of the connected player: open Initiative as the GM, then read getBoundingClientRect of button[data-act=proll], of the window's other buttons and of the window against innerWidth / innerHeight"
+     },
+     {
+      "text": "In sight leaves out what a wall or the dark hides too",
+      "by": "script",
+      "how": "In the browser of the connected player: put one goblin behind a wall, open Initiative, and compare the names under In sight with canvas.tokens.placeables.filter(t => t.visible). Here only the hidden flag is tested."
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "The player's result replaces the button",
+      "by": "code",
+      "check": "after Roll, the player's result stands where the button was",
+      "mutation": {
+       "file": "module/initview.mjs",
+       "find": "const act = isRolled(c) ? `<div class=\"ix-prs\">",
+       "replace": "const act = isRolled(c) && c.rolledBy === \"GM\" ? `<div class=\"ix-prs\">"
+      }
+     },
+     {
+      "text": "The GM's row for Aveline shows the player's result",
+      "by": "code",
+      "check": "the GM's row for Aveline shows the same result",
+      "mutation": {
+       "file": "module/initview.mjs",
+       "find": "const right = isRolled(c) ? `<span class=\"iw-res\">",
+       "replace": "const right = isRolled(c) && !c.pc ? `<span class=\"iw-res\">"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "n1031-check-player": {
+  "runs": "The system's own code on each client: the whole module/twod12.mjs with its hooks, sockets, windows, cards and rolls, one Node thread a user (_x-f.mjs). The stand-in: Foundry itself (documents, the server's order and refusals, the socket relay, the page's DOM, drags, F5 and logging out) and the d12s' faces. Dice So Nice too: only when its dice land.",
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "The orc's turn begins at once, before the Check is over",
+      "by": "code",
+      "check": "the orc's turn begins at once: before the Check is over",
+      "mutation": {
+       "file": "module/combat.mjs",
+       "find": "  async nextTurn() {\n",
+       "replace": "  async nextTurn() {\n    if (this.combatant?.actor?.statuses?.has?.(\"dying\")) await (await import(\"./down.mjs\")).endOfTurn(this.combatant.actor, { force: true });\n"
+      }
+     },
+     {
+      "text": "The Check is the player's: their client rolls it",
+      "by": "code",
+      "check": "the Check is rolled by the player's client",
+      "mutation": {
+       "file": "module/down.mjs",
+       "find": "const mine = actor => handlerOf(actor)?.id === game.user.id;",
+       "replace": "const mine = actor => game.user.isGM;"
+      }
+     },
+     {
+      "text": "Aveline's EoT Effect ends when the Check is over (its dice landed), not before",
+      "by": "code",
+      "check": "her EoT Effect ends only when the Check's dice have landed",
+      "mutation": {
+       "file": "module/turnend.mjs",
+       "find": "const STEPS = [\"check\", \"damage\", \"effects\", \"ap\", \"rounds\"];",
+       "replace": "const STEPS = [\"effects\", \"check\", \"damage\", \"ap\", \"rounds\"];"
+      }
+     },
+     {
+      "text": "Her AP come back after that, once",
+      "by": "code",
+      "check": "her AP come back after the Check and the EoT Effects, once",
+      "mutation": {
+       "file": "module/turnend.mjs",
+       "find": "const STEPS = [\"check\", \"damage\", \"effects\", \"ap\", \"rounds\"];",
+       "replace": "const STEPS = [\"ap\", \"check\", \"damage\", \"effects\", \"rounds\"];"
+      }
+     },
+     {
+      "text": "The same order with the real Dice So Nice: turn, Check's dice at rest, EoT Effects gone, AP back",
+      "by": "script",
+      "how": "Log combatTurnChange, diceSoNiceRollComplete, deleteActiveEffect and updateCombatant (flags.twod12.apRegained) with their times on the GM's client while the turn is ended; the GM's client may roll the Check itself when no player is connected (then only who rolls differs). Put a time limit (10 s) on game.dice3d.waitFor3DAnimationByMessageID and log whether it answers at once when no throw runs (inline.mjs:1197 and ccdamage.mjs:183 wait for it with no limit of their own), and whether a roll that an update adds to a message is thrown: both are taken from memory here."
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "The hour is counted from when she stops Dying, not from when she fell Unconscious",
+      "by": "code",
+      "check": "the hour is counted from when she stops Dying, not from when she fell Unconscious",
+      "mutation": {
+       "file": "module/down.mjs",
+       "find": "&& has(actor, \"unconscious\")) await hourBegins(actor);\n    if (![\"desperate\"",
+       "replace": "&& has(actor, \"unconscious\")) await actor.unsetFlag(F, \"unconsciousAt\");\n    if (![\"desperate\""
+      }
+     },
+     {
+      "text": "Nothing happens before 1 hour has passed",
+      "by": "code",
+      "check": "nothing happens before the hour is over: she lies there and nobody is asked",
+      "mutation": {
+       "file": "module/sleep.mjs",
+       "find": "else if (worldTime - since >= HOUR) {",
+       "replace": "else if (worldTime - since >= HOUR / 2) {"
+      }
+     },
+     {
+      "text": "After 1 hour the player is asked which damage goes, Vigor or Resolve",
+      "by": "code",
+      "check": "after 1 hour the player is asked which damage goes: Vigor or Resolve",
+      "mutation": {
+       "file": "module/sleep.mjs",
+       "find": "const pick = s.bodyDamage > 0 && s.mindDamage > 0\n",
+       "replace": "const pick = s.bodyDamage > 0 && s.mindDamage > s.bodyDamage\n"
+      }
+     },
+     {
+      "text": "It is the player who is asked, not the GM",
+      "by": "code",
+      "check": "the GM is not asked",
+      "mutation": {
+       "file": "module/ccdamage.mjs",
+       "find": "const who = answererFor(actor);\n  if (!who || who.id === game.user.id) {",
+       "replace": "const who = game.user;\n  if (!who || who.id === game.user.id) {"
+      }
+     },
+     {
+      "text": "Aveline gets up with 1 Health left, the damage taken off what the player chose",
+      "by": "code",
+      "check": "Aveline gets up with 1 Health left, the damage taken off the Resolve the player chose, on both clients",
+      "mutation": {
+       "file": "module/sleep.mjs",
+       "find": "(Math.max(1, Number(sys?.pool) || 0) - 1));",
+       "replace": "(Math.max(1, Number(sys?.pool) || 0) - 2));"
+      }
+     },
+     {
+      "text": "The question's bar is on the player's screen, whole and above the HUD",
+      "by": "script",
+      "how": "In the browser of whoever is asked (the GM's when no player is connected): getBoundingClientRect of the pick bar against the window and elementFromPoint at its buttons"
+     }
+    ]
+   }
+  ]
+ },
+ "n832-undo-shared": {
+  "runs": "The system's own code on each client: the whole module/twod12.mjs with its hooks, sockets, windows, cards and rolls, one Node thread a user (_x-f.mjs). The stand-in: Foundry itself (documents, the server's order and refusals, the socket relay, the page's DOM, drags, F5 and logging out) and the d12s' faces. Foundry's own movement history and its revert too.",
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "The GM's Ctrl+Z puts her back where the player's drag started, on every client (no client's hook breaks the relayed change; the relay is the stand-in's)",
+      "by": "code",
+      "check": "the GM's Ctrl+Z puts her back where the drag started, on every client",
+      "mutation": {
+       "file": "module/move.mjs",
+       "find": "if (!alreadyMoved && doc) {",
+       "replace": "if (alreadyMoved && doc) {"
+      }
+     },
+     {
+      "text": "It is the selected token's move that is undone: with another token selected, hers stays",
+      "by": "code",
+      "check": "the GM's Ctrl+Z with another token selected undoes nothing of hers",
+      "mutation": {
+       "file": "module/move.mjs",
+       "find": "  if (controlled.length === 1) return canUndoMove(controlled[0].id) ? controlled[0].id : \"\";",
+       "replace": "  if (controlled.length === 1 && canUndoMove(controlled[0].id)) return controlled[0].id;"
+      }
+     },
+     {
+      "text": "The drag's AP and squares come back, on every client (no client's hook breaks the relayed change; the relay is the stand-in's)",
+      "by": "code",
+      "check": "the GM's Ctrl+Z gives back the drag's AP and squares, on every client",
+      "mutation": {
+       "file": "module/move.mjs",
+       "find": "[`flags.${F}.ap`]: f.ap,",
+       "replace": "[`flags.${F}.ap`]: getAP(c),"
+      }
+     },
+     {
+      "text": "Foundry's own movement history and the token's place agree after the undo",
+      "by": "script",
+      "how": "As the GM, in a fight, move Sylwen 3 squares with TokenDocument#move, call game.twod12's Ctrl+Z route (the keybinding twod12.undoMovement's onDown), then read x, y, movementHistory and the combatant's flags ap, moveLeft, moveUndo"
+     },
+     {
+      "text": "Both real screens show the drag undone",
+      "by": "player",
+      "why": "The player's drag and their screen need their own login. All three clients run the system; the relay between them and Foundry's own move and undo are the stand-in's. A script on the GM's client can do the drag itself and check everything but the player's screen."
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "After the GM's page loads again, their Ctrl+Z still undoes the drag: her place, the AP and the squares",
+      "by": "code",
+      "check": "the GM's Ctrl+Z after the reload puts her back and gives the AP and squares back, on every client",
+      "mutation": {
+       "file": "module/move.mjs",
+       "find": "const undoList = c => currentUndo(c?.getFlag?.(F, \"moveUndo\"), globalThis.game?.combat?.id ?? \"\", turnStamp(globalThis.game?.combat));",
+       "replace": "const loadedAt = Date.now();\nconst undoList = c => currentUndo(c?.getFlag?.(F, \"moveUndo\"), globalThis.game?.combat?.id ?? \"\", turnStamp(globalThis.game?.combat)).filter(e => e.at >= loadedAt);"
+      }
+     },
+     {
+      "text": "The same with a real F5",
+      "by": "script",
+      "how": "Move her, set a client setting or sessionStorage mark, location.reload(), and in the ready hook of the next load call the keybinding's onDown and read her place and flags"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "Ctrl+Z right after dropping undoes the drag just made, not the one before it",
+      "by": "code",
+      "check": "the player's Ctrl+Z right after dropping undoes the drag just made, not the one before it",
+      "mutation": {
+       "file": "module/move.mjs",
+       "find": "return queueMove(c, () => undoNow(c, tokenId, target, { alreadyMoved, backTo }), null);",
+       "replace": "return undoNow(c, tokenId, target, { alreadyMoved, backTo });"
+      }
+     },
+     {
+      "text": "The same while Foundry still animates the drop",
+      "by": "script",
+      "how": "Call TokenDocument#move without awaiting it, press the keybinding's onDown in the next frame, wait for the animation's end and read her place, AP and moveUndo"
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "A player who doesn't own her can't undo her move (the system's own guard: its Ctrl+Z isn't taken and its undo answers no, before the server is asked)",
+      "by": "code",
+      "check": "a player who doesn't own her: Ctrl+Z is not taken and nothing is undone, on any client",
+      "mutation": {
+       "file": "module/move.mjs",
+       "find": "if (active?.tokenId && (active.isOwner || globalThis.game.user?.isGM) &&",
+       "replace": "if (active?.tokenId &&"
+      }
+     },
+     {
+      "text": "The same on a real second login",
+      "by": "player",
+      "why": "What Foundry itself refuses that player (selecting her, writing on her) is the stand-in's here. Someone logged in as a player who doesn't own her tries Ctrl+Z and Move back. A script on the GM's client can only call the system's guard with the ownership read from the actor."
+     }
+    ]
+   }
+  ]
+ },
+ "chain-save": {
+  "runs": "The system's own code on each client: the whole module/twod12.mjs with its hooks, sockets, windows, cards and rolls, one Node thread a user (_x-f.mjs). The stand-in: Foundry itself (documents, the server's order and refusals, the socket relay, the page's DOM, drags, F5 and logging out) and the d12s' faces.",
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "The head says \"DC 14\"",
+      "by": "stale",
+      "now": "Wrong from the start. The DC is 13: 11 + the Ogre Chieftain's Power Modifier (2)",
+      "evidence": "module/rollsource.mjs:99-103 (11 + the Modifier) and tools/content.mjs:612 (power 2); the same in v0.0.784 (commit ddd6851c), which wrote the test. The 14 is the mockup's: foundry/mockups/chain/README.md:18"
+     },
+     {
+      "text": "One head: \"Body Save · DC (11 + the Power Modifier) · Chain 4 creatures\"",
+      "by": "code",
+      "check": "one head: the Save, its DC (11 + the ogre's Power Modifier) and \"Chain 4 creatures\"",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "<span class=\"cc-dot\" aria-hidden=\"true\"> · </span>Chain ${cp.sub}",
+       "replace": "<span class=\"cc-dot\" aria-hidden=\"true\"> · </span>${cp.sub}"
+      }
+     },
+     {
+      "text": "The Tier lines",
+      "by": "code",
+      "check": "the Tier lines: Tier 1 2d6, Tier 2 1d6",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "body = ch ? `<div class=\"cc-stiers cc-svlines\">${lines}</div>${cp.rule}",
+       "replace": "body = ch ? `${cp.rule}"
+      }
+     },
+     {
+      "text": "\"The chain stops on a Critical.\", after the Tier lines",
+      "by": "code",
+      "check": "the line \"The chain stops on a Critical.\", between the Tiers and the rows",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "<div class=\"cc-stiers cc-svlines\">${lines}</div>${cp.rule}",
+       "replace": "${cp.rule}<div class=\"cc-stiers cc-svlines\">${lines}</div>"
+      }
+     },
+     {
+      "text": "No second \"Chain\" head",
+      "by": "code",
+      "check": "no second Chain head",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "${cp.rule}<div class=\"cc-crows chn-rows\">${crows}</div>${cp.foot}",
+       "replace": "${chainBlockHtml(ch, view)}"
+      }
+     },
+     {
+      "text": "Then one row a creature, nobody twice",
+      "by": "code",
+      "check": "one row a creature, nobody twice",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "<div class=\"cc-crows chn-rows\">${crows}</div>${cp.foot}",
+       "replace": "<div class=\"cc-crows cc-svrows\">${crows}</div>${chainBlockHtml(ch, view)}"
+      }
+     },
+     {
+      "text": "One line between blocks",
+      "by": "script",
+      "how": "On the card in the chat log: getComputedStyle border-top/bottom widths of the head, Tier lines, rule, rows and foot, and that no two of them draw a line at the same height (getBoundingClientRect)"
+     },
+     {
+      "text": "\"4 Saves, top first\" and one Begin",
+      "by": "code",
+      "check": "\"4 Saves, top first\" and one Begin",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "${ch.kind === \"save\" ? \"Save\" : \"roll\"}",
+       "replace": "roll"
+      }
+     },
+     {
+      "text": "No Roll all",
+      "by": "code",
+      "check": "no Roll all, for the GM either",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "ownedUnrolled.length > 1 && !ch ?",
+       "replace": "ownedUnrolled.length > 1 ?"
+      }
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "Reordered on its card, the new order is on the others' cards too",
+      "by": "code",
+      "check": "reordered on the GM's card, the players' cards have the new order",
+      "mutation": {
+       "file": "module/orderstack.mjs",
+       "find": "j = k + dir;",
+       "replace": "j = k - dir;"
+      }
+     },
+     {
+      "text": "The head counts \"Chain 2 of 4\" while it runs",
+      "by": "code",
+      "check": "while it runs the head counts: Chain 1 of 4, 2 of 4, 3 of 4, 4 of 4",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "chainParts(ch, view, { link: \"\" })",
+       "replace": "chainParts(ch, view)"
+      }
+     },
+     {
+      "text": "Each player gets the Save window of their own creature, in the chosen order",
+      "by": "code",
+      "check": "each player gets the Save window of their own creature, in the chosen order",
+      "mutation": {
+       "file": "module/orderstack.mjs",
+       "find": "nxt = st.order[k + 1];",
+       "replace": "nxt = st.rows[k + 1]?.i;"
+      }
+     },
+     {
+      "text": "One window at a time in the whole table",
+      "by": "code",
+      "check": "one window at a time in the whole table",
+      "mutation": {
+       "file": "module/chainrun.mjs",
+       "find": "if (!who || who.id === game.user.id) return save ? saveHere(data, opts) : rollHere(data);",
+       "replace": "if (!who || who.id === game.user.id || save) { const h = saveHere(data, opts); if (!who || who.id === game.user.id) return h; }"
+      }
+     },
+     {
+      "text": "The GM gets Kaela's, whose player is logged out",
+      "by": "code",
+      "check": "the GM gets Kaela's, whose player is logged out",
+      "mutation": {
+       "file": "module/healwin.mjs",
+       "find": "game.users?.filter?.(u => u.active) ?? [];\n  const owner",
+       "replace": "game.users?.filter?.(u => true) ?? [];\n  const owner"
+      }
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "Only the row now has Roll",
+      "by": "code",
+      "check": "only the row now has Roll",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "if (r.state === \"now\") {",
+       "replace": "if (r.state === \"now\" || r.state === \"wait\") {"
+      }
+     },
+     {
+      "text": "A player whose Save it isn't has no Roll",
+      "by": "code",
+      "check": "a player whose Save it isn't has no Roll",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "mayRoll = chainCanOrder(ch, view) || (save && !!view.owns?.(r.actorUuid || r.uuid));",
+       "replace": "mayRoll = true;"
+      }
+     },
+     {
+      "text": "The row now says \"X makes its Save.\"",
+      "by": "stale",
+      "now": "Older than the code. \"X makes their Save.\"",
+      "evidence": "module/chatcards.mjs:712, v0.1.14 (1d4fc383: a creature is always \"they\")"
+     },
+     {
+      "text": "The row now says \"X makes their Save.\"",
+      "by": "code",
+      "check": "the row now says whose Save it is: \"Aveline makes their Save.\"",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "`<b>${esc(r.name)}</b> makes their Save.`",
+       "replace": "`<b>${esc(ch.userName)}</b> makes their Save.`"
+      }
+     },
+     {
+      "text": "The waiting rows are marked waiting, the row now isn't",
+      "by": "code",
+      "check": "the waiting rows are marked waiting (the class the look dims), the one now isn't",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "${r.state === \"wait\" ? \"wait\" : \"off\"}",
+       "replace": "${r.state === \"wait\" ? \"\" : \"off\"}"
+      }
+     },
+     {
+      "text": "The waiting rows are dimmed",
+      "by": "script",
+      "how": "While the chain runs: getComputedStyle opacity (and color) of .chn-it.wait against .chn-it.now on the card in the chat log"
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "A rolled row shows its Tier and its total",
+      "by": "code",
+      "check": "a rolled row shows its Tier and its total",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "${face}<span class=\"cc-cname\">${esc(c.name)}</span><span class=\"cc-svtot\">${c.result.total}</span>",
+       "replace": "${face}<span class=\"cc-cname\">${esc(c.name)}</span>"
+      }
+     },
+     {
+      "text": "A rolled row shows Apply",
+      "by": "stale",
+      "now": "Older than the code. The damage applies itself as Damage is pressed, and the row shows its tick, = and Undo; Apply shows only with Apply damage automatically off",
+      "evidence": "module/settingsui.mjs:427 (default true since v0.0.881), module/ccdamage.mjs:149"
+     },
+     {
+      "text": "With Apply damage automatically off, a rolled row shows = and Apply once Damage is pressed",
+      "by": "code",
+      "check": "after Damage, with Apply damage automatically off, each rolled row has its = and its Apply",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "${a.chip}` : \"\"}${a.btns}` : hid;",
+       "replace": "${a.chip}` : \"\"}` : hid;"
+      }
+     },
+     {
+      "text": "Each Tier's damage is rolled once",
+      "by": "code",
+      "check": "each Tier's damage is rolled once: 2d6 for the three on Tier 1, 1d6 for the one on Tier 2",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "const tiers = [...new Set(ready.map(x => x.r.result.tier))].sort((a, b) => a - b);",
+       "replace": "const tiers = ready.map(x => x.r.result.tier).sort((a, b) => a - b);"
+      }
+     },
+     {
+      "text": "Every creature on a Tier takes that Tier's one roll",
+      "by": "code",
+      "check": "Apply gives each creature its Tier's roll: 11 on Tier 1, 2 on Tier 2",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "tier: r.result.tier, g: gOf[i] }",
+       "replace": "tier: r.result.tier, g: 0 }"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "chain-save-crit": {
+  "runs": "The system's own code on each client: the whole module/twod12.mjs with its hooks, sockets, windows, cards and rolls, one Node thread a user (_x-f.mjs). The stand-in: Foundry itself (documents, the server's order and refusals, the socket relay, the page's DOM, drags, F5 and logging out) and the d12s' faces.",
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "The head says \"Chain stopped at 2\"",
+      "by": "code",
+      "check": "the head says \"Chain stopped at 2\"",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "`stopped at ${link}${rows.indexOf(stop) + 1}`",
+       "replace": "`stopped at ${link}${rows.indexOf(stop)}`"
+      }
+     },
+     {
+      "text": "Durgan's row has the Critical pill and \"Stops\"",
+      "by": "code",
+      "check": "Durgan's row has the Critical pill and \"Stops\"",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "const crit = !!(r.crit ?? c.result.crit);",
+       "replace": "const crit = false;"
+      }
+     },
+     {
+      "text": "The Critical pill is gold",
+      "by": "script",
+      "how": "getComputedStyle background and color of .cc-pill.crit on Durgan's row, against the gold variable of the active theme"
+     },
+     {
+      "text": "Sylwen's row reads \"Not reached\" and is marked off",
+      "by": "code",
+      "check": "Sylwen's row reads \"Not reached\", marked off (the class the look dims)",
+      "mutation": {
+       "file": "module/chainrun.mjs",
+       "find": "after.has(r.i) ? { ...r, state: \"left\" } : r",
+       "replace": "r"
+      }
+     },
+     {
+      "text": "Sylwen's row is dimmed",
+      "by": "script",
+      "how": "getComputedStyle opacity (and color) of .chn-it.off against Aveline's row"
+     },
+     {
+      "text": "The last line: \"The chain stops: Durgan's Save is a Tier 3, a Critical.\"",
+      "by": "code",
+      "check": "the last line: \"The chain stops: Durgan's Save is a Tier 3, a Critical.\"",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "${stop.crit ? \", a Critical\" : \"\"}",
+       "replace": ""
+      }
+     },
+     {
+      "text": "Sylwen's Save is never asked",
+      "by": "code",
+      "check": "Sylwen's player never gets a window, and sees the chain stopped",
+      "mutation": {
+       "file": "module/chainrun.mjs",
+       "find": "if (!stops) return advance",
+       "replace": "if (true) return advance"
+      }
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "Apply every row",
+      "by": "stale",
+      "now": "Older than the code. Nothing to press: the damage applies itself as Damage is pressed (the setting Apply damage automatically, on by default)",
+      "evidence": "module/settingsui.mjs:427 (default true since v0.0.881), module/ccdamage.mjs:149"
+     },
+     {
+      "text": "Damage deals every row's damage",
+      "by": "code",
+      "check": "the damage lands as Damage is pressed (Aveline's Tier 1)",
+      "mutation": {
+       "file": "module/ccdamage.mjs",
+       "find": "if (msg && autoApplyEnabled()) await autoApplyDamageCard(msg);",
+       "replace": "if (msg && !autoApplyEnabled()) await autoApplyDamageCard(msg);"
+      }
+     },
+     {
+      "text": "The card then folds to its head, as a finished Save card",
+      "by": "code",
+      "check": "once every damage is in, the card folds: its head, the rows inside the fold, closed",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "(ch ? cp.over : cs.every(c => c.result))",
+       "replace": "cs.every(c => c.result)"
+      }
+     },
+     {
+      "text": "The chips are of those who rolled, Durgan's a Critical",
+      "by": "code",
+      "check": "the fold's chips are those who rolled, Durgan's a Critical; nobody not reached",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "of ch ? cs.filter(x => x.result) : cs) {",
+       "replace": "of cs) {"
+      }
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "The Encounter Log says \"stopped at Durgan\"",
+      "by": "code",
+      "check": "the Encounter Log says \"stopped at Durgan\"",
+      "mutation": {
+       "file": "module/chainrun.mjs",
+       "find": "${rows.indexOf(stop) + 1} of ${n}, stopped at ${stop.name}",
+       "replace": "${rows.indexOf(stop) + 1} of ${n}"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "chain-order": {
+  "runs": "The system's own code on each client: the whole module/twod12.mjs with its hooks, sockets, windows, cards and rolls, one Node thread a user (_x-f.mjs). The stand-in: Foundry itself (documents, the server's order and refusals, the socket relay, the page's DOM, drags, F5 and logging out) and the d12s' faces. The mouse too: the drag's events are sent by the test. The crosshairs read every creature targeted at that moment, so the test targets the other two with the Orc Warrior.",
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "As Tobin's player: dragging the Ogre Chieftain to the top changes the order for everyone (the drag's events reach the card and the order is written; where the mouse is over a row is the script's)",
+      "by": "code",
+      "check": "Tobin's player drags the Ogre Chieftain to the top: the new order and its numbers, for everyone",
+      "mutation": {
+       "file": "module/orderstack.mjs",
+       "find": "e.clientY > rc.top + rc.height / 2 ? over.nextSibling : over",
+       "replace": "e.clientY > rc.top + rc.height / 2 ? over : over.nextSibling"
+      }
+     },
+     {
+      "text": "As the GM: dragging the Ogre Chieftain to the top changes the order for everyone (the drag's events reach the card and the order is written; where the mouse is over a row is the script's)",
+      "by": "code",
+      "check": "the GM drags the Ogre Chieftain to the top: the new order and its numbers, for everyone",
+      "mutation": {
+       "file": "module/orderstack.mjs",
+       "find": "e.clientY > rc.top + rc.height / 2 ? over.nextSibling : over",
+       "replace": "e.clientY > rc.top + rc.height / 2 ? over : over.nextSibling"
+      }
+     },
+     {
+      "text": "As Tobin's player: its arrow moves it down one, for everyone",
+      "by": "code",
+      "check": "Tobin's player moves it down one with its arrow, for everyone",
+      "mutation": {
+       "file": "module/orderstack.mjs",
+       "find": "j = k + dir;",
+       "replace": "j = k + 2 * dir;"
+      }
+     },
+     {
+      "text": "As the GM: its arrow moves it down one, for everyone",
+      "by": "code",
+      "check": "the GM moves it down one with its arrow, for everyone",
+      "mutation": {
+       "file": "module/orderstack.mjs",
+       "find": "j = k + dir;",
+       "replace": "j = k + 2 * dir;"
+      }
+     },
+     {
+      "text": "The numbers follow each change",
+      "by": "code",
+      "check": "Tobin's player drags the Ogre Chieftain to the top: the new order and its numbers, for everyone",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "<span class=\"chn-num\">${n + 1}</span>`, name",
+       "replace": "<span class=\"chn-num\">${r.i + 1}</span>`, name"
+      }
+     },
+     {
+      "text": "The mouse can drag a row by its handle, and it follows",
+      "by": "script",
+      "how": "On the card in the chat log: dispatch pointer and drag events at the handle's real coordinates (elementFromPoint must give the row), dragover at the first row's upper half, dragend, then read the order on the card"
+     },
+     {
+      "text": "On a card the GM made, Tobin's player orders too: the GM's client writes it for them",
+      "by": "code",
+      "check": "on a card the GM made, Tobin's player still sets the order, for everyone",
+      "mutation": {
+       "file": "module/chainrun.mjs",
+       "find": "type: \"crWrite\", ch, bottom });",
+       "replace": "type: \"crWrote\", ch, bottom });"
+      }
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "As Tobin's player: the cross takes the Orc Warrior's row away for everyone",
+      "by": "code",
+      "check": "Tobin's player removes the Orc Warrior with its cross: its row is gone for everyone, the numbers close up",
+      "mutation": {
+       "file": "module/chainrun.mjs",
+       "find": "order: ch.order.filter(x => x !== Number(i)) }",
+       "replace": "order: ch.order.filter(x => x !== Number(i) + 1) }"
+      }
+     },
+     {
+      "text": "As the GM: the cross takes the Orc Warrior's row away for everyone",
+      "by": "code",
+      "check": "the GM removes the Orc Warrior with its cross: its row is gone for everyone, the numbers close up",
+      "mutation": {
+       "file": "module/chainrun.mjs",
+       "find": "order: ch.order.filter(x => x !== Number(i)) }",
+       "replace": "order: ch.order.filter(x => x !== Number(i) + 1) }"
+      }
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "Target the Orc Warrior again (alone)",
+      "by": "stale",
+      "now": "Wrong from the start, unless Lucas wants the crosshairs to add (bugs-F.md, for Lucas to decide). The crosshairs read every creature targeted now, so with the Orc Warrior alone targeted the chain becomes the Orc Warrior alone. Keep the others targeted (Shift+T on the orc): then it comes back last.",
+      "evidence": "module/chainrun.mjs:34-44 (retargetChain: \"the creatures targeted now\"), since v0.0.783 (commit fd02674f), which wrote the test"
+     },
+     {
+      "text": "As Tobin's player: with the Orc Warrior targeted beside the others, the crosshairs bring it back last",
+      "by": "code",
+      "check": "Tobin's player targets the Orc Warrior too and clicks the crosshairs: it comes back last, for everyone",
+      "mutation": {
+       "file": "module/chainrun.mjs",
+       "find": "const rows = [...kept, ...added];",
+       "replace": "const rows = [...added, ...kept];"
+      }
+     },
+     {
+      "text": "As the GM: with the Orc Warrior targeted beside the others, the crosshairs bring it back last",
+      "by": "code",
+      "check": "the GM targets the Orc Warrior too and clicks the crosshairs: it comes back last, for everyone",
+      "mutation": {
+       "file": "module/chainrun.mjs",
+       "find": "const rows = [...kept, ...added];",
+       "replace": "const rows = [...added, ...kept];"
+      }
+     },
+     {
+      "text": "In Foundry a plain T on a token lets go of the other targets, and Shift+T keeps them",
+      "by": "script",
+      "how": "Known from memory, not checked against V14. With the ogre and the goblin targeted, hover the orc's token, dispatch keydown T on window, read game.user.targets; again with Shift held. Then press [data-chn=retarget] and read the card's rows."
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "A player who doesn't own Tobin has no handles, arrows, crosses or Begin",
+      "by": "code",
+      "check": "a player who doesn't own Tobin has no handles, arrows, crosses, crosshairs or Begin",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "!!(view.gm || view.author || view.owns?.(ch?.actorUuid ?? \"\"))",
+       "replace": "!!ch"
+      }
+     },
+     {
+      "text": "Only \"Tobin sets the order, then begins.\"",
+      "by": "code",
+      "check": "only \"Tobin sets the order, then begins.\"",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "${esc(ch.userName || \"Its user\")} sets the order",
+       "replace": "Its user sets the order"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "chain-begin": {
+  "runs": "The system's own code on each client: the whole module/twod12.mjs with its hooks, sockets, windows, cards and rolls, one Node thread a user (_x-f.mjs). The stand-in: Foundry itself (documents, the server's order and refusals, the socket relay, the page's DOM, drags, F5 and logging out) and the d12s' faces.",
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "Begin can't be clicked twice: two fast clicks on one client open one window (the GM and the player in the same instant: bugs-F.md, for Lucas to decide)",
+      "by": "code",
+      "check": "Begin clicked twice opens one window",
+      "mutation": {
+       "file": "module/chainrun.mjs",
+       "find": "  if (driving.has(id)) return;\n",
+       "replace": ""
+      }
+     },
+     {
+      "text": "Once begun, Begin and the order's controls are gone",
+      "by": "code",
+      "check": "Begin is gone from the card once begun, and with it the handles, arrows and crosses",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "before = ch.cur === -1, over",
+       "replace": "before = ch.cur !== -2, over"
+      }
+     },
+     {
+      "text": "The order can't change any more",
+      "by": "code",
+      "check": "the order can't change any more: even the old card's arrows and cross do nothing",
+      "mutation": {
+       "file": "module/chainrun.mjs",
+       "find": "(ch?.cur !== -1 ? ch : { ...ch, order:",
+       "replace": "(ch?.cur === -2 ? ch : { ...ch, order:"
+      }
+     },
+     {
+      "text": "One window at a time, on the player's screen",
+      "by": "code",
+      "check": "one window at a time, on the player's screen only",
+      "mutation": {
+       "file": "module/chainrun.mjs",
+       "find": "  if (driving.has(id)) return;\n",
+       "replace": ""
+      }
+     },
+     {
+      "text": "The same when the GM presses Begin: each window opens on the player's screen only",
+      "by": "code",
+      "check": "the GM presses Begin: the window opens on the player's screen only, and so does the next one",
+      "mutation": {
+       "file": "module/chainrun.mjs",
+       "find": "      if (d.userId !== game.user.id) return;\n      let res = null;",
+       "replace": "      let res = null;"
+      }
+     },
+     {
+      "text": "The windows say \"(link 1 of 3)\", then \"(link 2 of 3)\"",
+      "by": "code",
+      "check": "the windows say (link 1 of 3), (link 2 of 3), (link 3 of 3), in the card's order",
+      "mutation": {
+       "file": "module/chainrun.mjs",
+       "find": "`link ${ch.order.indexOf(Number(i)) + 1} of",
+       "replace": "`link ${ch.order.indexOf(Number(i))} of"
+      }
+     },
+     {
+      "text": "Each is against that creature's Appeal DC",
+      "by": "code",
+      "check": "each window is against that creature's own Appeal DC",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "if (ctx.vsCreature) return [ctx.vsCreature];",
+       "replace": "if (ctx.vsCreature && !game.user?.targets?.size) return [ctx.vsCreature];"
+      }
+     },
+     {
+      "text": "The window opens inside the screen and is not under another",
+      "by": "script",
+      "how": "With Tobin selected as the GM (or in his player's browser): click Begin on the card, getBoundingClientRect of the roll window against the screen, elementFromPoint at its Roll button"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "The Orc Warrior's window has its 1 Bane, the others don't (the Effect made by hand, as the Setup says)",
+      "by": "code",
+      "check": "the Orc Warrior's window has its 1 Bane, the others don't",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "ctx.against ? [ctx.against] : chipRollTargets(cfg, list))",
+       "replace": "ctx.against ? [ctx.against] : [])"
+      }
+     },
+     {
+      "text": "The Bane counts on that roll only",
+      "by": "code",
+      "check": "the Bane counts: 1 less on the roll against the Orc Warrior only",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "ctx.against ? [ctx.against] : chipRollTargets(cfg, list))",
+       "replace": "ctx.against ? [ctx.against] : [])"
+      }
+     },
+     {
+      "text": "The same with the Effect that \"Set it up\" makes",
+      "by": "code",
+      "bug": true,
+      "check": "the Effect that \"Set it up\" makes gives the Orc Warrior's window its 1 Bane, and not the next one"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "Each roll posts its card, and the chain's card moves under it",
+      "by": "code",
+      "check": "each roll posts its card, then the chain's card stands under it, the only one",
+      "mutation": {
+       "file": "module/chainrun.mjs",
+       "find": "if (bottom && !isLast(msg.id)) {",
+       "replace": "if (bottom && ch.cur === -1) {"
+      }
+     },
+     {
+      "text": "The row has the Tier and \"total vs DC\"",
+      "by": "code",
+      "check": "the row has the roll's Tier and \"total vs DC\"",
+      "mutation": {
+       "file": "module/chatcards.mjs",
+       "find": "r.dc != null && !view.hideDef ?",
+       "replace": "r.dc != null && view.hideDef ?"
+      }
+     },
+     {
+      "text": "With the GM pressing Begin, the player's roll reaches the GM's card",
+      "by": "code",
+      "check": "the player's roll is on the GM's card",
+      "mutation": {
+       "file": "module/chainrun.mjs",
+       "find": "registerSocketHandler(\"crRunDone\", d => { if (d.userId === game.user.id)",
+       "replace": "registerSocketHandler(\"crRunDone\", d => { if (d.userId !== game.user.id)"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "chain-gm": {
+  "runs": "The system's own code on each client: the whole module/twod12.mjs with its hooks, sockets, windows, cards and rolls, one Node thread a user (_x-f.mjs). The stand-in: Foundry itself (documents, the server's order and refusals, the socket relay, the page's DOM, drags, F5 and logging out) and the d12s' faces.",
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "With Tobin's player logged out, the GM gets every window, one at a time",
+      "by": "code",
+      "check": "the GM gets every window, one at a time, and nobody else any",
+      "mutation": {
+       "file": "module/healwin.mjs",
+       "find": "game.users?.filter?.(u => u.active) ?? [];\n  const owner",
+       "replace": "game.users?.filter?.(u => true) ?? [];\n  const owner"
+      }
+     },
+     {
+      "text": "Each is an Instinct roll against that creature's Instinct DC",
+      "by": "code",
+      "check": "each window is an Instinct roll against that creature's own Instinct DC",
+      "mutation": {
+       "file": "module/chainrun.mjs",
+       "find": "const c = (ch.chips ?? [])[Number(k) || 0] ?? {};",
+       "replace": "const c = (ch.chips ?? [])[0] ?? {};"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "dsn-effects-wait": {
+  "runs": "The system's own code on each client: the whole module/twod12.mjs with its hooks, sockets, windows, cards and rolls, one Node thread a user (_x-f.mjs). The stand-in: Foundry itself (documents, the server's order and refusals, the socket relay, the page's DOM, drags, F5 and logging out) and the d12s' faces. Dice So Nice too: it writes down each throw and lands it 250 ms later.",
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "No dice roll on use",
+      "by": "code",
+      "check": "no dice roll on use",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "tierDmg: await prerollTiers(cfg, rows, { roll: false })",
+       "replace": "tierDmg: await prerollTiers(cfg, rows)"
+      }
+     },
+     {
+      "text": "\"Their Saves\" reads \"Vulnerable ▼N\" once",
+      "by": "code",
+      "check": "in the window, Their Saves reads Vulnerable ▼2 once",
+      "mutation": {
+       "file": "module/effects.mjs",
+       "find": "if (r.whoseRolls !== \"againstThem\" || !bb || !(bb.boons",
+       "replace": "if (r.whoseRolls !== \"ownRolls\" || !bb || !(bb.boons"
+      }
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "Only the Save's dice roll",
+      "by": "code",
+      "check": "on the Save only its two d12s are thrown",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "rolls: [] } : await rollParts(parts.damage, cfg.nonlethal);   // v0.0.756: cc: its Damage button rolls it\n  const saveAnim",
+       "replace": "rolls: (await rollParts(parts.damage, cfg.nonlethal)).rolls } : await rollParts(parts.damage, cfg.nonlethal);\n  const saveAnim"
+      }
+     },
+     {
+      "text": "The Save's result shows once the dice have landed",
+      "by": "code",
+      "check": "the Save's result shows only once the dice have landed",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "  await showDice([...chk.rolls, ...rolls]);\n  // v0.0.748",
+       "replace": "  showDice([...chk.rolls, ...rolls]);\n  // v0.0.748"
+      }
+     },
+     {
+      "text": "Blood Bloom's Effects appear after the Save's dice land",
+      "by": "stale",
+      "now": "Wrong from the start. Used as the Do says, Blood Bloom gives no Effect; only its +2 Surge stretch does (Lingering, on a Tier 1). To see the wait: Tirza's Hexing Stare, a Save with a Tier 1 (Riled).",
+      "evidence": "packs/_source/actions/blood-bloom.action.json (fx empty, effects \"\"; overcast.stretches); the same card at v0.0.748 (book/cards/stage0/sorcerer.json, commit f57bb114)"
+     },
+     {
+      "text": "A Save's Effects appear after its dice land (seen on Tirza's Hexing Stare)",
+      "by": "code",
+      "check": "a Save's Effects come only once its dice have landed",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "  await showDice([...chk.rolls, ...rolls]);\n  // v0.0.748",
+       "replace": "  showDice([...chk.rolls, ...rolls]);\n  // v0.0.748"
+      }
+     },
+     {
+      "text": "The Save card's sum reads \"Vulnerable ▼N\" once",
+      "by": "code",
+      "check": "the Save card's sum reads Vulnerable ▼2, once",
+      "bug": true
+     },
+     {
+      "text": "The Save's total has those Banes",
+      "by": "code",
+      "check": "the Save's total has the 2 Banes: 2 + 5 + Instinct − 2",
+      "bug": true
+     },
+     {
+      "text": "The same wait with the real Dice So Nice module",
+      "by": "script",
+      "how": "With the module on: roll the Save, log diceSoNiceRollComplete and the times of createActiveEffect and updateChatMessage (flags.twod12.saveCard) on the same client. Put a time limit (10 s) on game.dice3d.waitFor3DAnimationByMessageID and log whether it answers at once when no throw runs (inline.mjs:1197 and ccdamage.mjs:183 wait for it with no limit of their own), and whether a roll that an update adds to a message is thrown: both are taken from memory here."
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "Before Damage is pressed no damage die has rolled",
+      "by": "code",
+      "check": "no damage die is thrown before Damage is pressed, on either client",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "rolls: [] } : await rollParts(parts.damage, cfg.nonlethal);   // v0.0.756: cc: its Damage button rolls it\n  const saveAnim",
+       "replace": "rolls: (await rollParts(parts.damage, cfg.nonlethal)).rolls } : await rollParts(parts.damage, cfg.nonlethal);\n  const saveAnim"
+      }
+     },
+     {
+      "text": "Damage rolls the Tier's damage dice, and only them",
+      "by": "code",
+      "check": "Damage throws the Tier's damage dice (2d4!), and only them",
+      "mutation": {
+       "file": "module/inline.mjs",
+       "find": "    dmgRolls.push(...rolls);\n    g.comps",
+       "replace": "    g.comps"
+      }
+     },
+     {
+      "text": "The damage dice are the real module's, thrown when Damage is pressed",
+      "by": "script",
+      "how": "With the module on: wrap game.dice3d.showForRoll and listen to diceSoNiceRollStart; nothing before the press; after it one throw with the Tier's dice. Put a time limit (10 s) on game.dice3d.waitFor3DAnimationByMessageID and log whether it answers at once when no throw runs (inline.mjs:1197 and ccdamage.mjs:183 wait for it with no limit of their own), and whether a roll that an update adds to a message is thrown: both are taken from memory here."
+     }
+    ]
+   }
+  ]
+ },
+ "fx10-players": {
+  "runs": "The system's own code on each client: the whole module/twod12.mjs with its hooks, sockets, windows, cards and rolls, one Node thread a user (_x-f.mjs). The stand-in: Foundry itself (documents, the server's order and refusals, the socket relay, the page's DOM, drags, F5 and logging out) and the d12s' faces. The Region is a document only: nothing is drawn. It is made by the player's own client (Foundry lets a player create Regions by default), not asked of the GM's.",
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "A Tier 1 from the player's screen raises the orc's Escalation by 1, on every client (the relay to the others is the stand-in's)",
+      "by": "code",
+      "check": "a Tier 1 from the player's screen raises the orc's Escalation by 1, on every client",
+      "mutation": {
+       "file": "module/damage.mjs",
+       "find": "if (data?.type === \"raiseEscalation\") {",
+       "replace": "if (data?.type === \"raisedEscalation\") {"
+      }
+     },
+     {
+      "text": "The player's client asks the GM's to write it",
+      "by": "code",
+      "check": "the player's client asked the GM's to do it, and never wrote on the orc itself",
+      "mutation": {
+       "file": "module/escalation.mjs",
+       "find": "  if (actor.isOwner === false) { globalThis",
+       "replace": "  if (actor.isOwner === null) { globalThis"
+      }
+     },
+     {
+      "text": "An attack that isn't a Tier 1 raises nothing",
+      "by": "code",
+      "check": "an attack that isn't a Tier 1 raises nothing",
+      "mutation": {
+       "file": "module/actions.mjs",
+       "find": "tier: t.chk?.tier, crit: !!t.chk?.crit, use: { item, ...used } })) {",
+       "replace": "tier: 1, crit: !!t.chk?.crit, use: { item, ...used } })) {"
+      }
+     },
+     {
+      "text": "Once in the fight",
+      "by": "code",
+      "check": "a second Tier 1 in the same fight raises nothing more",
+      "mutation": [
+       {
+        "file": "module/escalation.mjs",
+        "find": "  if (once && escUsed(actor, why, combat)) return null;",
+        "replace": ""
+       },
+       {
+        "file": "module/actions.mjs",
+        "find": "const kept = {}; stampOnce(h.rule, tActor, kept, h.key);",
+        "replace": "const kept = {};"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "The Trail is placed when the movement ends",
+      "by": "code",
+      "check": "Kaela moves 3 squares by Cinder Stride and ends the movement: only then is the Trail placed",
+      "mutation": {
+       "file": "module/trail.mjs",
+       "find": "!(Number(c.getFlag(F, \"freeMove\")) > 0)) await finishTrail(c);",
+       "replace": "true) await finishTrail(c);"
+      }
+     },
+     {
+      "text": "The Trail is on every client's map, on the squares she left (the relay to the others is the stand-in's)",
+      "by": "code",
+      "check": "the Trail is on every client's map: the 3 squares she left, not the one she ends in",
+      "mutation": {
+       "file": "module/trail.mjs",
+       "find": "for (const s of list.slice(0, -1)) for (const c of span(s)) if (!end.has(key(c))) seen",
+       "replace": "for (const s of list) for (const c of span(s)) seen"
+      }
+     },
+     {
+      "text": "It is shown to everyone",
+      "by": "code",
+      "check": "its Region is shown to everyone (Foundry's visibility ALWAYS)",
+      "mutation": {
+       "file": "module/template.mjs",
+       "find": ": (CONST.REGION_VISIBILITY?.ALWAYS ?? 2), flags\n",
+       "replace": ": (CONST.REGION_VISIBILITY?.LAYER ?? 0), flags\n"
+      }
+     },
+     {
+      "text": "The Trail is drawn on the map",
+      "by": "script",
+      "how": "After Cinder Stride and End move: canvas.regions.get(id).visible and its mesh's bounds against the 3 squares she left, on the GM's client and on a connected player's. Do it as a user with the Player role: the player's own client makes the Region (template.mjs:796), which needs the permission REGION_CREATE (a Player has it by default) and the right to change it afterwards (a guess here)"
+     }
+    ]
+   }
+  ]
+ },
+ "n935-guitar": {
+  "runs": "The system's own code on each client: the whole module/twod12.mjs with its hooks, sockets, windows, cards and rolls, one Node thread a user (_x-f.mjs). The stand-in: Foundry itself (documents, the server's order and refusals, the socket relay, the page's DOM, drags, F5 and logging out) and the d12s' faces. The browser's audio too: it writes down which file starts and when; no file is decoded, each is given 1.7 s of sound.",
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "Both clients play the guitar's heroes' set, and the same sounds",
+      "by": "code",
+      "check": "both clients play the same guitar, all of it the heroes' set, no steel cue",
+      "mutation": {
+       "file": "module/riffs.mjs",
+       "find": "sounds/riffs/${side}/${name}.ogg",
+       "replace": "sounds/riffs/${side}/${name}.mp3"
+      }
+     },
+     {
+      "text": "A note on each number",
+      "by": "code",
+      "check": "a note for each number: each die, their sum, each modifier",
+      "mutation": {
+       "file": "module/riffs.mjs",
+       "find": "{ n: own ? n : ++n }",
+       "replace": "{ n: own ? n : (n ||= 1) }"
+      }
+     },
+     {
+      "text": "A riff on the result",
+      "by": "code",
+      "check": "a riff on the result, the Tier's own, last",
+      "mutation": {
+       "file": "module/riffs.mjs",
+       "find": "tier >= 1 && tier <= 3 ? `tier${tier}` : \"damage\"",
+       "replace": "\"damage\""
+      }
+     },
+     {
+      "text": "The tally stays until the riff has rung out",
+      "by": "code",
+      "check": "the tally stays until the riff has rung out",
+      "mutation": {
+       "file": "module/rollanim.mjs",
+       "find": "if (rings > 1250 && !run.cancelled) {",
+       "replace": "if (rings > 12500 && !run.cancelled) {"
+      }
+     },
+     {
+      "text": "Nothing turns the riff down while it rings",
+      "by": "code",
+      "check": "the riff isn't cut off: nothing turns it down while it rings",
+      "mutation": {
+       "file": "module/riffs.mjs",
+       "find": "if (result) { sounding?.gain.setTargetAtTime(0, c.currentTime, 0.06); sounding = g; }",
+       "replace": "if (result) { sounding = g; sounding.gain.setTargetAtTime(0, c.currentTime, 0.06); }"
+      }
+     },
+     {
+      "text": "The damage's total has its riff",
+      "by": "code",
+      "check": "the damage: its total is a riff of the heroes' set, on both clients",
+      "mutation": {
+       "file": "module/riffs.mjs",
+       "find": "  if (cue === \"dmgTotal\") return \"damage\";\n",
+       "replace": ""
+      }
+     },
+     {
+      "text": "The files load and decode in a real browser, and the tally's fade starts after each riff's own length",
+      "by": "script",
+      "how": "Fetch and decodeAudioData the 28 files of sounds/riffs; wrap AudioBufferSourceNode.prototype.start to log buffer durations while an attack is rolled, and a MutationObserver on .ra-anchor for fade-out. Print the length of each of the 28: the tally waits only for a riff longer than 1.25 s (rollanim.mjs:778), and here each is given 1.7 s. Read AudioContext.state on each client first: a browser nobody has clicked in keeps it suspended and plays nothing, so click once in the second client's page before the attack"
+     },
+     {
+      "text": "The riff doesn't sound cut",
+      "by": "look",
+      "question": "Does the riff end by itself, not cut, when you attack?",
+      "why": "Only an ear can say it: the test knows which file plays and when, not how it sounds from the speakers"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "The orc's notes and riff are another set, the enemies'",
+      "by": "code",
+      "check": "the orc's notes and riff are the enemies' set, on both clients",
+      "mutation": {
+       "file": "module/riffs.mjs",
+       "find": "?? 1) ? \"heroes\" : \"enemies\";",
+       "replace": "?? 1) ? \"heroes\" : \"heroes\";"
+      }
+     },
+     {
+      "text": "The enemies' set is darker",
+      "by": "look",
+      "question": "Does the orc's guitar sound darker than Aveline's?",
+      "why": "Only an ear can say it: the test knows which file plays and when, not how it sounds from the speakers"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "With the roll animation off only the result plays",
+      "by": "code",
+      "check": "with the roll animation off only the result plays: one riff, no notes, no tally",
+      "mutation": {
+       "file": "module/rollanim.mjs",
+       "find": "  if (anim) snd.result({ tier: anim.tier, crit: !!anim.crit });\n  else snd.cue",
+       "replace": "  if (anim) { snd.cue(\"merge\"); snd.result({ tier: anim.tier, crit: !!anim.crit }); }\n  else snd.cue"
+      }
+     },
+     {
+      "text": "It plays after the 3D dice stop",
+      "by": "code",
+      "check": "it plays after the 3D dice stop",
+      "mutation": {
+       "file": "module/rollanim.mjs",
+       "find": "Promise.resolve(d3?.call(game.dice3d, msg.id)).catch",
+       "replace": "Promise.resolve().catch"
+      }
+     },
+     {
+      "text": "With the real Dice So Nice the result plays as the dice stop",
+      "by": "script",
+      "how": "Roll animation off, the module on: log diceSoNiceRollComplete and AudioBufferSourceNode.prototype.start with their times: one start, not before the dice stop. Put a time limit (10 s) on game.dice3d.waitFor3DAnimationByMessageID and log whether it answers at once when no throw runs (inline.mjs:1197 and ccdamage.mjs:183 wait for it with no limit of their own), and whether a roll that an update adds to a message is thrown: both are taken from memory here."
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "With Hit and collision sounds off the second client plays nothing, the GM's still does",
+      "by": "code",
+      "check": "with Hit and collision sounds off the second client is silent, the GM's still plays",
+      "mutation": {
+       "file": "module/rollaudio.mjs",
+       "find": "try { return globalThis.game?.settings?.get?.(F, \"combatSfx\") !== false; }",
+       "replace": "try { return true; }"
+      }
+     }
+    ]
+   },
+   {
+    "n": 5,
+    "claims": [
+     {
+      "text": "The GM back on Steel and leather plays the old sounds, the second client the guitar",
+      "by": "code",
+      "check": "the GM back on Steel and leather hears the old cue and no guitar, the second client the guitar",
+      "mutation": {
+       "file": "module/riffs.mjs",
+       "find": "game.settings.get(F, \"rollSounds\") === \"guitar\"",
+       "replace": "game.settings.get(F, \"rollSounds\") !== \"none\""
+      }
+     }
+    ]
+   }
+  ]
+ }
+}
