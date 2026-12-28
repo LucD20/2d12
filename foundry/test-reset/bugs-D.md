@@ -1,5 +1,7 @@
 # Bugs found by group D's tests
 
+**The certain ones are fixed in v0.1.24** (2026-12-28). The rest of this file is as it was found, on v0.1.23; what is "For Lucas to decide" still waits.
+
 Each check named under a number is red on today's code. In a copy with only those lines changed (the two readers of noAreaAp, module/actions.mjs:632 and 1351;
 module/actions.mjs:1024), they turned green. Nothing in module/ was changed here.
 

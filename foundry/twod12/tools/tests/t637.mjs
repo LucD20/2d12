@@ -10,20 +10,7 @@ const C = await import(new URL("../../module/checklist.mjs", import.meta.url).hr
 const md = f => C.parseChecklist(fs.readFileSync(`${ROOT}../${f}`, "utf8"));
 const code = C.flatItems(md("tested-by-code.md")), asked = new Set(C.flatItems(md("to-test.md")).map(x => x.id));
 // Open bugs these tests found (foundry/foundry-backlog.md, "FOUND BY THE TEST RESET"): id -> its FAIL lines' start. Take a line out with its fix.
-const KNOWN = {
-  "n954-action-rows": ["each of Smite's two chips"],
-  "w949-sylwen-looks": ["through the rubble too: the square past it"],
-  "n1001-drag": ["the open HUD says so by itself: its button reads Drag again"],
-  "fx10-trail-light": ["a Trail down and to the left holds only"],
-  "n869-heat-haze-cover": ["0 AP from the roll dialog: no Area", "0 AP from the Token HUD: the same"],
-  "fx10-own-fire": ["with an orc in it too, the area takes them both"],
-  "w949-ragde-looks": ["Heat Haze's 0 AP, used first", "the 1 AP after that 0 AP", "with \"You too\" on and an orc", "on another creature's turn the 0 AP"],
-  "ash-acolyte": ["a Bite that misses gives the Evade 1 too"],
-  "last-gasp": ["her Evade still waits while her Save isn't rolled"],
-  "chain-begin": ["the Effect that \"Set it up\" makes"],
-  "n899-not-one-step": ["the two Fire Lingerings don't both run"],
-  "dsn-effects-wait": ["the Save card's sum reads Vulnerable", "the Save's total has the 2 Banes"],
-};
+const KNOWN = {};
 // A test that only a real Foundry can answer (it checks nothing here) stands in the file's second group and must have its recipe in the live runner.
 const LIVE = fs.readdirSync(`${ROOT}../live-tests`).filter(f => /^recipes-[a-f]\.mjs$/.test(f)).map(f => fs.readFileSync(`${ROOT}../live-tests/${f}`, "utf8")).join("\n");
 const run = id => new Promise(ok => {

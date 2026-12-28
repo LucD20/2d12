@@ -87,6 +87,9 @@ export function autoEffectEvadeTag(version) {
   const m = String(version.effects ?? "").match(/(?:^|[.;,]\s*)You\s+@Move\[(evade\|[^\]]*)\]/i);
   return m ? m[1] : "";
 }
+/** Pure (v0.1.24; the wolf's Hit and Run: "After the wolf uses Bite, they can Evade 1"): the Evade of a Version's "After the damage" chain when the roll dealt none
+ *  (ccdamage.mjs runs that chain only once damage has landed). */
+export const missedAfterEvadeTag = (version, hasDamage) => (hasDamage !== false || version?.noTiers ? "" : /(?:^|\s)@Move\[(evade\|[^\]]*)\]/i.exec(String(version?.after ?? ""))?.[1] ?? "");
 
 /** Text form of a damage instance, e.g. "[V] 1[W] + 1d4 H" (v0.0.234: the pool B / M written [V] / [R]). */
 export function instanceText(i) {
@@ -629,7 +632,7 @@ export async function useAction(actor, item, opts = {}) {
     }
   }
   // v0.0.870 (Lucas, 2026-12-19: "Add it"): a chosen Version that places no Area (noArea) is used as that Version alone, on its user
-  if (!item.noAreaAp && (opts.rdState?.ap ?? opts.quickAp) != null) { const nv = noAreaView(item, opts.rdState?.ap ?? opts.quickAp); if (nv) return useAction(actor, nv, opts); }
+  if (item.noAreaAp === undefined && (opts.rdState?.ap ?? opts.quickAp) != null) { const nv = noAreaView(item, opts.rdState?.ap ?? opts.quickAp); if (nv) return useAction(actor, nv, opts); }
   // v0.0.875 (E7, Reach Spell, Weapon Infusion): the Action as its `changesAction` distance and traits rules change it while it is used (its card, the
   // dialog, an Area's placement range, its traits for every rule)
   if (opts.via && !item.viaAction) return useAction(actor, viaView(item, opts.via), opts);   // v0.0.877 (E11): used from another Action's card (action:via)
@@ -831,7 +834,7 @@ export async function useAction(actor, item, opts = {}) {
     const damaging = versions.some(v => ["t1", "t2", "t3"].some(t => (v[t] ?? []).length));
     // v0.0.744 (Burning Ground's 3 AP Difficult Terrain): the Version's AP goes on the placed Zone's context (no card yet); a choice still open: none
     const placeAp = versions.length === 1 ? versions[0].ap : versions.find(v => v.ap === Number(opts.rdState?.ap))?.ap ?? null;
-    await startTemplate({ ...areaSet, self: areaSet.self && !damaging, quick: true, within, htSave: saveAct }, { token: selfToken, outcome, act: item.name, actUuid: item.uuid, ap: placeAp,
+    await startTemplate({ ...areaSet, self: areaSet.self && !damaging, quick: true, within, htSave: saveAct }, { token: selfToken, outcome, act: item.name, actUuid: item.uuid, ap: placeAp, byItself: !!opts.byItself,
       bane: versions.some(v => (placeAp === null || v.ap === placeAp) && !v.noTiers) });   // v0.0.593 (G4): the bar's title; v0.0.961: does it roll (or ask a Save), to take the Bane of over heads, under feet and empty air
     // v0.0.399 (Lucas: "Placing a burst is unselecting the token"): back on the token layer with the creature's token selected (the HUD follows it)
     try { if (selfToken && !selfToken.controlled) { if (canvas.tokens && canvas.tokens.active === false) canvas.tokens.activate?.(); selfToken.control?.({ releaseOthers: true }); } } catch (e) { console.warn("twod12 | reselect", e); }
@@ -1021,7 +1024,7 @@ export async function useAction(actor, item, opts = {}) {
     const skipped = [];
     for (const tk of aimed) {
       const a = tk.actor;
-      if (!a || tk.id === selfToken?.id && !areaSet?.self) continue;
+      if (!a || tk.id === selfToken?.id && !areaSet?.self && !areaOutcome?.ok) continue;   // v0.1.24: a placed area took its creatures (its "You too", a Burst over the user): the user is one of them
       const row = { token: tk, uuid: tk.document?.uuid ?? tk.uuid, name: tk.name, actor: a, actorUuid: a.uuid, dcInfo: computeDC(item, a, preAttr, srcAt(a), actor), favored: false, doomed: false, note: [] };
       const cov0 = areaOutcome?.cover?.[tk.id] ?? (selfToken && String(it.targets ?? "").trim() ? coverBetween(selfToken, tk) : null);   // an area: cover from its Point of Origin
       if (cov0?.noLoE && !noLoENeeded) { skipped.push(`${tk.name}: no Line of Effect`); continue; }
@@ -1348,7 +1351,7 @@ export async function useAction(actor, item, opts = {}) {
     rdData = await askAction({ inp, state: opts.rdState ?? null, live: false, card: () => item.sheet?.render(true), skip: (!!opts.skipDialog && !opts.restart) || !!opts.rollAfterPlace });   // v0.0.376: the HUD's Skip roll dialog; v0.0.397: Roll placed the area: roll at once
     if (!rdData) return;
     // v0.0.870: the dialog chose a Version that places no Area: run again as it (noAreaView), with the dialog's choices, rolled at once
-    if (areaSet && !item.noAreaAp && noAreaView(item, rdData.ap ?? rdData.state?.ap)) return useAction(actor, item, { ...opts, rdState: { ...(rdData.state ?? {}), ap: Number(rdData.ap ?? rdData.state?.ap) }, restart: true, noHandle: true, weaponId: rdData.weaponId ?? wKey ?? opts.weaponId, attrKey: rdData.attrKey ?? opts.attrKey, rollAfterPlace: true });
+    if (areaSet && item.noAreaAp === undefined && noAreaView(item, rdData.ap ?? rdData.state?.ap)) return useAction(actor, item, { ...opts, rdState: { ...(rdData.state ?? {}), ap: Number(rdData.ap ?? rdData.state?.ap) }, restart: true, noHandle: true, weaponId: rdData.weaponId ?? wKey ?? opts.weaponId, attrKey: rdData.attrKey ?? opts.attrKey, rollAfterPlace: true });
     // v0.0.532 (Lucas, playtest 11, Judge: "if I just target while the dialog is opened, without clicking on 'Target' on the roll dialog, it targets
     // correctly but the chat card still says Grave Wisp"): the dialog keeps the creatures it opened on (v0.0.398, live: false), but the Action is
     // resolved on the creatures targeted when Roll is pressed (Judge's mark went there): targets changed on the map run it again on them, at once,
@@ -2368,7 +2371,7 @@ export async function useAction(actor, item, opts = {}) {
     } catch (e) { console.warn("twod12 | Trail movement", e); }
   }
   // v0.0.498 (Pass 3): Quick Shots / Darting Blade / Volley — start the Effects row's Evade automatically after rolling
-  const autoEvade = autoEffectEvadeTag(version);
+  const autoEvade = autoEffectEvadeTag(version) || missedAfterEvadeTag(version, cmsg?.getFlag?.("twod12", "cc")?.hasDamage);
   if (autoEvade && !saveAct && !bannerMove && selfToken && game.combat?.started && !isLow) {
     try {
       const { parseInline, stampChip } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs");
@@ -2376,7 +2379,7 @@ export async function useAction(actor, item, opts = {}) {
       mcfg.who = "self";   // v0.0.582: the user moves (was the Self trait)
       // v0.0.880 (Lucas, last-gasp: "The evade appeared before dying flare triggered"): it waits for the card's damage and the stacks it opens
       const { startAfterLanding } = await import("./evadeafter.mjs");
-      startAfterLanding(cmsg, () => handleMove(mcfg, { actor, token: selfToken, message: cmsg }).catch(e => console.warn("twod12 | auto-Evade", e)));
+      startAfterLanding(cmsg, () => handleMove(mcfg, { actor, token: selfToken, message: cmsg }).catch(e => console.warn("twod12 | auto-Evade", e)), actor);
     } catch (e) { console.warn("twod12 | auto-Evade", e); }
   }
   return !markSkipped;   // v0.0.613 (B6): a skipped free mark is not "used" (the start-of-encounter stack marks its row skipped)

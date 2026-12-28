@@ -5,7 +5,7 @@ const RUNNER = /* ======== runner.mjs */ (() => { const __x = {};
 // It imports nothing by itself: the system's modules are loaded at run time, by the address Foundry loaded them from (importer below).
 // What Lucas reads (the panel) is in Brazilian Portuguese; the report and the code are in English.
 
-const SYS = "twod12", FLAG = "liveTest", KEY = "twod12-live-tests", TESTED = "0.1.23";
+const SYS = "twod12", FLAG = "liveTest", KEY = "twod12-live-tests", TESTED = "0.1.24";
 const GRID = 100, COLS = 30, ROWS = 20;   // the scene of the tests: 30 x 20 squares of 100 px, the first one is (0, 0)
 const LIMIT = 30000, REPORT_MAX = 20000;
 
@@ -1463,7 +1463,7 @@ __x.default = {
       } },
       { claim: "n954-action-rows#3", text: "a click on the 3 AP chip opens the window at 3 AP", async run(t) {
         await t.sheet("Aveline", { tab: "actions" }); await t.select("Aveline"); await t.target("Orc"); await t.click(t.$$("button.ps2-st", smiteRow(t))[1]); const w = await t.window("rolldlg", { timeout: 5000 });
-        t.note("known bug: on the sheet every AP chip opens the window at the first cost (bugs-A.md, 2)"); t.equal("the Version pressed", t.$$('[data-act="ver"][aria-pressed="true"]', w.element).map(b => b.dataset.ap), ["3"]); await t.closeWindow(w);
+        t.equal("the Version pressed", t.$$('[data-act="ver"][aria-pressed="true"]', w.element).map(b => b.dataset.ap), ["3"]); await t.closeWindow(w);
       } }
     ]
   },
@@ -1795,7 +1795,7 @@ __x.default = {
         const has = (g, c, r) => g.geometry.containsPoint({ x: c * 100 + 50, y: r * 100 + 50 }), area = () => t.need([...canvas.interface.children].filter(g => g.twod12Tier === Z.FLOOR && g.visible !== false && typeof g.geometry?.containsPoint === "function" && !has(g, 28, 1) && has(g, syl.col - 1, syl.row)).at(-1), "the drawn movement area"), drawn = (c, r) => has(area(), c, r), cost = (c, r) => t.measure("Sylwen", { col: c, row: r }).cost;
         const odd = () => { const l = left(), out = []; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let n = 1; n <= 4; n++) { const c = syl.col + a * n, r = syl.row + b * n, price = cost(c, r); if (drawn(c, r) !== (price <= l)) out.push(`${a * n}, ${b * n}: ${drawn(c, r) ? "drawn" : "not drawn"}, the ruler says ${price} with ${l} left`); } return out; };
         t.equal("2 AP is half her Speed", left(), 3); t.equal("the ruler: 1 and 2 squares into the rubble, 2 on open ground", [cost(9, 9), cost(10, 9), cost(6, 9)], [1, 3, 2]);
-        t.note("known bug: before the free square is used, the drawn area takes every square of rubble as free (bugs-A.md, 1)"); const first = odd(); t.check("the area and the ruler agree, in the four directions", !first.length, first.join("; "));
+        const first = odd(); t.check("the area and the ruler agree, in the four directions", !first.length, first.join("; "));
         const one = await t.drag("Sylwen", [1, 0]); t.equal("dragged into the rubble: she is there, and the bar took 1", [one.col, left()], [9, 2]); await t.sleep(300); const second = odd(); t.check("the area drawn again agrees with the ruler and the bar", !second.length, second.join("; "));
         const two = await t.drag("Sylwen", [0, -1]); t.equal("one more on open ground", [two.col, two.row, left()], [9, 8, 1]); await t.sleep(300); t.equal("the ruler: back into the rubble costs 2", cost(10, 9), 2); const no = await t.drag("Sylwen", { col: 10, row: 9 }); t.check("with 1 left that drag is refused; she stays", !no.moved && no.col === 9 && no.row === 8 && left() === 1, `she is at ${no.col}, ${no.row}: ${bar()}`); t.check("and a notice says why", t.notices().some(x => /1 square left/.test(x)), t.notices().slice(-2).join(" / "));
       } },
@@ -2766,7 +2766,7 @@ const recipes = {
         t.equal("the click puts him there", at(t, "Durgan"), to); t.check("the question is gone", !t.$(".twod12-pickbar")); t.check("he is still held", await t.shared.holds());
       } },
       { claim: "n1001-drag#4", after: "n1001-drag#4", text: "the open HUD shows that Drag is off", kind: "auto", async run(t) {
-        t.note("known bug: the Situational row \"Dragging\" stays after the drag ended by itself (bugs-C.md, 3)"); await t.sleep(1200);
+        await t.sleep(1200);
         const b = t.need(t.shared.btn(), "the Drag button in the Situational tab"); t.check("its button reads Drag again", words(b) === "Drag" && !/Dragging/.test(words(b.closest(".h3-si"))), words(b.closest(".h3-si")));
       } }
     ]
@@ -2811,7 +2811,7 @@ const recipes = {
         t.check("no light within a second", !fxOf(t, "Orc", "Afterglow") && o.doc.light.bright === 0 && o.doc.light.dim === 0 && t.now() - from < 1000, [o.doc.light.bright, o.doc.light.dim, Math.round(t.now() - from)]);
       } },
       { claim: "fx10-trail-light#1", text: "a Trail down and to the left holds only the squares she stood in", kind: "auto", async run(t) {
-        t.note("known bug: down-left and up-right, a Trail also burns the squares beside the diagonal (bugs-C.md, 2)");
+       
         await t.turnOf("Kaela"); await anew(t, "Kaela", "Cinder Stride"); await put(t, "Kaela", 18, 8); const r = await t.shared.run([-2, 2]); t.equal("she moved", at(t, "Kaela"), "16,10"); t.equal("its squares", squaresOf(r.zone), ["17,9", "18,8"]);
       } }
     ]
@@ -3528,7 +3528,7 @@ __x.default = {
       } },
       { claim: "fx10-own-fire#1", fresh: true, text: "with an orc in it too, each of the two has a row on the card", async run(t) {
         await t.who("Orc").doc.update({ x: 1100, y: 800 }, { animate: false }); await t.sleep(300); await t.select("Kaela");
-        const msg = await cast(t, "Kaela", "Blood Bloom", { at: { x: 1000, y: 900 } }); t.note("known bug: the user of an Area is left out when another creature is in it (actions.mjs, the several-targets loop; bugs-D.md, 2)");
+        const msg = await cast(t, "Kaela", "Blood Bloom", { at: { x: 1000, y: 900 } });
         t.equal("the rows of the card", flag(msg, "saveCard").rows.map(r => r.name).sort(), ["Kaela", "Orc"]);
       } }
     ]
@@ -3602,7 +3602,7 @@ __x.default = {
         t.check("it stays as long as the curse", held && n > 0 && n < 8, { turns: n, left: names(aco) }); t.equal("and is gone after it", seals(t, aco).length, 0);
       } },
       { claim: "n898-hex#4", fresh: true, text: "an Ash Acolyte Down by Kindling: the mouse over its burning square shows Hazardous Terrain [HT: Entering], beside the pointer and on the screen", async run(t) {
-        const aco = t.who(ACO), n0 = t.scene.regions.size; await t.health(aco, { vigor: aco.actor.system.pool - 1 }); await t.damage(aco, { vigor: 5, from: "Tirza" }); const w = await t.window(/Kindling/, { timeout: 5000, soft: true }); if (w) { t.note("known bug: Kindling opens its Use window instead of going off by itself (bugs-E.md, 4)"); await t.click(t.need(t.$("button.rd-go", w.element), "Kindling's Use")); }
+        const aco = t.who(ACO), n0 = t.scene.regions.size; await t.health(aco, { vigor: aco.actor.system.pool - 1 }); await t.damage(aco, { vigor: 5, from: "Tirza" }); const w = await t.window(/Kindling/, { timeout: 5000, soft: true }); if (w) { await t.click(t.need(t.$("button.rd-go", w.element), "Kindling's Use")); }
         await t.until(() => t.scene.regions.size > n0, { what: "the burning square", timeout: 5000 }); await t.sleep(400); await t.untarget(); const p = await t.mapMove(aco); await t.sleep(250);
         const tip = t.need(t.$(".twod12-zonetip"), "the area's tooltip"), m = t.toScreen(p), b = t.box(tip); t.check("it is shown, with its words", t.css(tip, "display") !== "none" && tight(tip).includes("HazardousTerrain[HT:Entering]"), say(tip));
         t.check("beside the pointer, on the screen", t.inView(tip) && b.left - m.x < 60 && m.x - b.right < 60 && b.top - m.y < 60 && m.y - b.bottom < 60, { tip: b, mouse: m }); await t.mapMove(4, 4); await t.sleep(250); t.equal("the mouse elsewhere: hidden", t.css(tip, "display"), "none");
@@ -3681,7 +3681,7 @@ __x.default = {
       } },
       { claim: "w949-ragde-looks#2", fresh: true, text: "You too on and an orc in the area: he still gets his own Save", async run(t) {
         await t.who("Orc").doc.update({ x: 1000, y: 800 }, { animate: false }); await t.sleep(300); await ready(t, "Ragde"); const msg = await cast(t, "Ragde", "Heat Haze", { ap: 1, you: true });
-        t.note("known bug: the user of an Area is left out when another creature is in it (actions.mjs, the several-targets loop; bugs-D.md, 2)"); t.equal("whose Saves the card asks", flag(msg, "saveCard").rows.map(r => r.name).sort(), ["Orc", "Ragde"]);
+        t.equal("whose Saves the card asks", flag(msg, "saveCard").rows.map(r => r.name).sort(), ["Orc", "Ragde"]);
       } },
       { claim: "w949-ragde-looks#1", fresh: true, text: 'the 0 AP first puts the smoke on him, and the 1 AP after it has no "Used this encounter" warning', async run(t) {
         await zeroApWorks(t); await ready(t, "Ragde"); await open(t, "Ragde", "Heat Haze", { ap: 0 }); await go(t); await t.until(() => has(t.who("Ragde"), /^Heat Haze \(Smoke\)/), { what: "the smoke on Ragde", fail: true });
@@ -4048,7 +4048,7 @@ __x.default = {
       { claim: "ash-acolyte#4", fresh: true, text: "a Bite that misses gives the Evade 1 too (Hit and Run: after the wolf uses Bite)", async run(t) {
         await stage(t, [["Wolf", 8, 9, "Wolf"], [DNK, 9, 9, "Durnik"]]); await t.turnOf("Wolf");
         const miss = await act(t, "Wolf", "Bite", ["Durnik"], 1); await t.sleep(1500);
-        t.note("known bug: a Wolf's Bite that misses gives no Evade 1 (bugs-E.md, 2)");
+       
         t.check("a Bite that misses gives the Evade 1, by a button or by itself", moving(t.who("Wolf")) === 1 || chips(t, miss).some(c => c.cfg.kind === "evade"), { evade: moving(t.who("Wolf")), buttons: chips(t, miss).map(c => c.label) });
       } },
       { claim: "ash-acolyte#5", fresh: true, text: "Pounce's Advance takes the Wolf round a corner: it stops there, its squares paid by that Advance and no AP", async run(t) {
@@ -4332,11 +4332,11 @@ __x.default = {
         const seen = () => log.map(e => e.x), card = await act(t, "Sylwen", "Darting Blade", ["Wisp"], 2), d = await rollDamage(t, card); await t.sleep(900); t.equal("rolled, not applied: neither Flare nor Evade", seen(), ["card Darting Blade"]);
         await apply(t, d, { wait: false }); const flare = () => t.messages().find(m => cc(m)?.name === "Dying Flare");
         const asked = await t.until(() => flare() || t.windowOf(/Use.*Dying Flare/), { what: "Dying Flare", timeout: 5000 });
-        if (!flare()) { t.note("known bug: Dying Flare opens its Use window and waits for clicks (bugs-E.md, 4)"); await t.sleep(1500); }
+        if (!flare()) { await t.sleep(1500); }
         t.check("it goes off by itself, with no window to press", asked && !t.windowOf(/Use.*Dying Flare/), seen()); t.check("no Evade before its card", !seen().includes("Evade"), log);
         if (!flare()) { await sayUse(t, "Dying Flare"); await around(t); }
         const f = await t.until(flare, { what: "Dying Flare's card", timeout: 6000 }), rows = flag(f, "saveCard")?.rows ?? []; t.equal("it asks Sylwen alone, an Instinct Save", [rows.map(r => r.name), cc(f).saveName], [["Sylwen"], "Instinct Save"]);
-        await t.sleep(3000); t.note("known bug: the Evade starts before the Save against Dying Flare is rolled (bugs-E.md, 1)"); t.check("3 seconds on, the Save not rolled: her Evade still waits", !moving(syl), log);
+        await t.sleep(3000); t.check("3 seconds on, the Save not rolled: her Evade still waits", !moving(syl), log);
         await save(t, f, "Sylwen", 2); await t.until(() => moving(syl), { what: "her Evade after the Save", timeout: 5000, fail: true }); t.equal("it is an Evade 2, once", [moving(syl), seen().filter(x => x === "Evade").length], [2, 1]); t.note(`in order: ${log.map(e => `${e.x} ${e.at}`).join("; ")}`);
       } },
       { claim: "last-gasp#2", fresh: true, text: "a Darting Blade that the wisp's Guard takes whole: the Evade starts, with no Reaction before it", async run(t) {
@@ -4372,7 +4372,7 @@ __x.default = {
       { claim: "n899-not-one-step#4", fresh: true, timeout: 60000, text: "with Ash Catches already on him, the two Fire Lingerings don't both burn", async run(t) {
         await stage(t, POT); const h = t.who("Thaugrim"); await t.turnOf("Acolyte"); await save(t, await act(t, "Acolyte", "Anoint in Ash", ["Thaugrim"], 0), "Thaugrim", 1); await t.turnOf("Guard"); await strike(t, "Guard", "Pitch Pot", ["Thaugrim"], 2); await noReactions(t);
         t.need(fx(h, "Ash Catches"), `Ash Catches on Thaugrim (he has: ${fxNames(h).join(", ")})`); await fresh(t, "Guard"); await strike(t, "Guard", "Pitch Pot", ["Thaugrim"], 3); await noReactions(t); const l = await burns(t, "Thaugrim");
-        t.note("known bug: Ash Catches and Pitch Pot's Lingering both burn (bugs-E.md, 3)"); t.equal("one card burns him, the higher one", l.length, 1);
+        t.equal("one card burns him, the higher one", l.length, 1);
       } }
     ]
   }
@@ -4697,7 +4697,7 @@ __x.default = {
       } },
       { claim: "chain-save#4", fresh: true, text: "a second press on Damage while the first still lands deals nothing more (bugs-F.md, 3)", async run(t) {
         await startChain(t, "Ogre", "Test Save Chain", ["Aveline", "Durgan"]); await press(t, "begin"); for (const n of ["Aveline", "Durgan"]) { await rollIn(t, await t.window(new RegExp(`Body Save.*${n}`)), [2, 3]); await cardWhen(t, x => /T\d/.test(x.rows[n === "Aveline" ? 0 : 1].words), `${n}'s result`); }
-        await cardWhen(t, x => x.st.cur === -2, "over"); t.note("known bug: the card is drawn again with its Damage button while the damage lands, and a press then deals it again (inline.mjs saveDamage)");
+        await cardWhen(t, x => x.st.cur === -2, "over");
         const log = await t.dice({ d6: [1, 1, 1, 1] }), q = '[data-twod12="ccSaveDamage"]', a = t.who("Aveline"); const b0 = button(t, q); await t.click(b0); let again = 0;
         await t.until(() => { const b = card(t)?.el.querySelector(q); if (!b || b === b0 || b.disabled || !b.isConnected) return false; again++; b.click(); return true; }, { timeout: 2500, every: 5, soft: true }); await t.until(() => a.actor.system.totalDamage > 0, { what: "the damage landing", timeout: 8000 }); await t.sleep(2500); t.equal("the damage was rolled once: 2d6", log.map(x => x.faces), [6, 6]); if (!again) t.note("no new Damage button came while the damage landed");
       } },
@@ -4780,10 +4780,10 @@ __x.default = {
       { claim: "chain-begin#2", fresh: true, text: "the Effect that Set it up makes gives the orc's window its Bane (bugs-F.md, 4)", async run(t) {
         const orc = t.who("Orc"), I = Item.implementation ?? Item, none = async () => {}; for (const e of [...orc.actor.effects].filter(x => /Off Balance/.test(x.name))) await e.delete();
         await (await t.system("checkstage")).stageRecipes()["chain-begin"].stage({ spawn: async n => ({ actor: n === ORC ? orc.actor : null }), createWorldEffect: async (name, rules) => new I({ _id: "liveRecipeBane00", name, type: "effect", img: "icons/svg/aura.svg", system: { rules } }), startCombat: none, select: none, target: none }); t.check("the recipe gave the orc its Effect", [...orc.actor.effects].some(e => /Tumble Bane/.test(e.name)), [...orc.actor.effects].map(e => e.name));
-        await startChain(t, "Tobin", "Tumble", ["Orc", "Goblin"]); await t.click(button(t, "begin")); const w = await t.window(/link 1 of 2/); t.note("known bug: the recipe writes who: \"against\", a key no rule reads (checkstage.mjs addTumbleBane)"); t.check("the orc's window has its 1 Bane", /▼1 Tumble Bane/.test(words(w.element)), () => words(w.element).slice(0, 280));
+        await startChain(t, "Tobin", "Tumble", ["Orc", "Goblin"]); await t.click(button(t, "begin")); const w = await t.window(/link 1 of 2/); t.check("the orc's window has its 1 Bane", /▼1 Tumble Bane/.test(words(w.element)), () => words(w.element).slice(0, 280));
       } },
       { claim: "chain-begin#3", fresh: true, text: "a Tier 1 stops Tumble's chain, as its Basic Action says (bugs-F.md, 2)", async run(t) {
-        const c = await startChain(t, "Tobin", "Tumble", LINKS); t.note("known bug: a creature's own Tumble has lost its stop (basic.mjs toItem leaves out chainStops)"); t.check("the card says that the chain can stop", !/goes to the last target/.test(c.rule), c.rule);
+        const c = await startChain(t, "Tobin", "Tumble", LINKS); t.check("the card says that the chain can stop", !/goes to the last target/.test(c.rule), c.rule);
         await t.click(button(t, "begin")); await rollIn(t, await t.window(/link 1 of 3/), [1, 2]); const e = await cardWhen(t, x => /T\d/.test(x.rows[0].words), "the first roll"); t.equal("the first roll is a Tier 1", e.st.rows[0].tier, 1); t.equal("the chain has stopped there", e.st.cur, -2);
       } },
       { claim: "chain-begin#1", kind: "player", fresh: true, text: "the GM presses Begin: every window opens on Tobin's player's screen only, one after another, and their rolls reach the GM's card", async run(t) {
@@ -4826,7 +4826,7 @@ __x.default = {
       { claim: "dsn-effects-wait#2", after: "dsn-effects-wait#1", text: "the orc's Save rolls its two d12 only; the card reads Vulnerable ▼2 once and its total has those Banes (bugs-F.md, 1)", async run(t) {
         const m = t.need(lastWith("saveCard"), "Blood Bloom's card"); await t.click(t.need(t.cardEl(m).querySelector('[data-twod12="saveRoll"]'), "the Save's Roll")); const w = await t.window("rolldlg"), said = words(w.element); t.check("the window takes 2 Banes off", /▼2 Vulnerable/.test(said), said.slice(0, 280)); const log = await rollIn(t, w, [2, 5]);
         const r = await t.until(() => flag(lastWith("saveCard"), "saveCard")?.rows[0].result, { what: "the Save's result on the card", timeout: 12000 }); await t.sleep(300); t.equal("two d12 and nothing else", log.map(x => x.faces), [12, 12]); const c = words(t.cardEl(lastWith("saveCard"))); t.equal("the card names Vulnerable once", (c.match(/Vulnerable/g) ?? []).length, 1);
-        t.note("known bug: a Bane turned around on a Save is counted as a Boon (effects.mjs resolveModifiers)"); t.check("the card's sum reads Vulnerable as Banes", /(▼|−) ?2 Vulnerable/.test(c), c.slice(0, 280)); t.equal("the total: 2 + 5 + Instinct − 2", r.total, 2 + 5 + t.who("Orc").actor.system.attributes.instinct - 2);
+        t.check("the card's sum reads Vulnerable as Banes", /(▼|−) ?2 Vulnerable/.test(c), c.slice(0, 280)); t.equal("the total: 2 + 5 + Instinct − 2", r.total, 2 + 5 + t.who("Orc").actor.system.attributes.instinct - 2);
       } },
       { claim: "dsn-effects-wait#3", after: "dsn-effects-wait#2", text: "Damage pressed: only now the damage dice roll, the Tier's, and they land on the orc (with Dice So Nice on: thrown then, and landed first)", async run(t) {
         const o = t.who("Orc"), was = o.actor.system.totalDamage, m = t.need(lastWith("saveCard"), "the Save card"), on = !!game.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()), log = await t.dice({ d4: [2, 2, 2] }), h = dsnLog(t, ["updateActor"]); await t.sleep(500); t.equal("nothing rolls before the press", [log.length, h.filter(x => x.hook === "diceSoNiceRollStart").length], [0, 0]);
@@ -4932,7 +4932,7 @@ function trailDrawn(t, r, from) {
 }
 return __x; })()
 ];
-export const built = "eb5f743304";
+export const built = "0a206f1505";
 export const recipes = Object.assign({}, ...SETS.map(s => s.default));
 export const runner = RUNNER;
 export const start = () => RUNNER.start({ recipes, built });

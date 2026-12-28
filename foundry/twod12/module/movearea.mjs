@@ -20,15 +20,15 @@ export function spaceSplit(foot, blocked, goal) {
  * most any square it enters costs (Difficult Terrain under any part of it), as the route a drag takes (pathfind.mjs). Returns the squares of every
  * space it can reach; one square: reachableCells as before.
  */
-export function reachableSpace(cells, n, blocked = () => false, par0 = 0, enterCost = () => 0) {
+export function reachableSpace(cells, n, blocked = () => false, par0 = 0, enterCost = () => 0, freeOnce = null) {
   const is = cells.map(c => c.i), js = cells.map(c => c.j);
   const i0 = Math.min(...is), j0 = Math.min(...js), h = Math.max(...is) - i0 + 1, w = Math.max(...js) - j0 + 1;
-  if (w * h <= 1 || cells.length !== w * h) return reachableCells(cells, n, blocked, par0, enterCost);
+  if (w * h <= 1 || cells.length !== w * h) return reachableCells(cells, n, blocked, par0, enterCost, freeOnce);
   const foot = (i, j) => { const o = []; for (let a = 0; a < h; a++) for (let b = 0; b < w; b++) o.push({ i: i + a, j: j + b }); return o; };
-  const seen = new Map(), queue = [{ i: i0, j: j0, cost: 0, par: par0 ? 1 : 0 }];
+  const seen = new Map(), queue = [{ i: i0, j: j0, cost: 0, par: par0 ? 1 : 0, used: 0 }];
   while (queue.length) {
     queue.sort((a, b) => a.cost - b.cost);
-    const cur = queue.shift(), k = `${cur.i},${cur.j}|${cur.par}`;
+    const cur = queue.shift(), k = `${cur.i},${cur.j}|${cur.par}${cur.used}`;
     if (seen.has(k) && seen.get(k) <= cur.cost) continue;
     seen.set(k, cur.cost);
     const mine = new Set(foot(cur.i, cur.j).map(c => `${c.i},${c.j}`));
@@ -37,12 +37,12 @@ export function reachableSpace(cells, n, blocked = () => false, par0 = 0, enterC
       if (nc > n) continue;
       const ni = cur.i + a, nj = cur.j + b, next = foot(ni, nj);
       if (next.some(c => blocked({ i: c.i - a, j: c.j - b }, c)) || spaceSplit(next, blocked)) continue;
-      let more = 0; for (const c of next) if (!mine.has(`${c.i},${c.j}`)) more = Math.max(more, enterCost(c, { i: c.i - a, j: c.j - b }));
+      let more = 0, used = cur.used; for (const c of next) if (!mine.has(`${c.i},${c.j}`)) { const p = { i: c.i - a, j: c.j - b }, free = !!freeOnce?.(c, p); if (free) used = 1; more = Math.max(more, enterCost(c, p) + (free ? cur.used : 0)); }
       const tc = nc + (Number.isFinite(more) ? more : Infinity);
       if (tc > n) continue;
-      const par = diag ? 1 - cur.par : cur.par, nk = `${ni},${nj}|${par}`;
+      const par = diag ? 1 - cur.par : cur.par, nk = `${ni},${nj}|${par}${used}`;
       if (seen.has(nk) && seen.get(nk) <= tc) continue;
-      queue.push({ i: ni, j: nj, cost: tc, par });
+      queue.push({ i: ni, j: nj, cost: tc, par, used });
     }
   }
   const out = new Map();
@@ -50,16 +50,17 @@ export function reachableSpace(cells, n, blocked = () => false, par0 = 0, enterC
   return [...out.values()];
 }
 
-/** Squares within N of the token (every second diagonal costs 2), not through walls. */
-export function reachableCells(cells, n, blocked = () => false, par0 = 0, enterCost = () => 0) {
+/** Squares within N of the token (every second diagonal costs 2), not through walls. freeOnce(cell, from) (v0.1.24, Cuir Bouilli's Evade): a square whose
+ *  1 more is forgiven by enterCost, and only the first of them on a way: every later one costs it. */
+export function reachableCells(cells, n, blocked = () => false, par0 = 0, enterCost = () => 0, freeOnce = null) {
   const best = new Map(), key = (i, j) => `${i},${j}`;
   const queue = [];
-  for (const c of cells) { best.set(`${key(c.i, c.j)}|${par0}`, 0); queue.push({ i: c.i, j: c.j, cost: 0, par: par0 ? 1 : 0 }); }   // par0 1: the next diagonal costs 2 (v0.0.183)
+  for (const c of cells) { best.set(`${key(c.i, c.j)}|${par0}`, 0); queue.push({ i: c.i, j: c.j, cost: 0, par: par0 ? 1 : 0, used: 0 }); }   // par0 1: the next diagonal costs 2 (v0.0.183)
   const seen = new Map();
   while (queue.length) {
     queue.sort((a, b) => a.cost - b.cost);
     const cur = queue.shift();
-    const k = `${key(cur.i, cur.j)}|${cur.par}`;
+    const k = `${key(cur.i, cur.j)}|${cur.par}${cur.used}`;
     if (seen.has(k) && seen.get(k) <= cur.cost) continue;
     seen.set(k, cur.cost);
     for (const [a, b] of DIRS) {
@@ -69,11 +70,11 @@ export function reachableCells(cells, n, blocked = () => false, par0 = 0, enterC
       const ni = cur.i + a, nj = cur.j + b;
       if (blocked({ i: cur.i, j: cur.j }, { i: ni, j: nj })) continue;
       // v0.0.224 (Lucas: the area ignored Darkness): entering a square can cost more (Difficult Terrain: +1) or be impossible (Infinity: an Evade).
-      const more = enterCost({ i: ni, j: nj }, { i: cur.i, j: cur.j }), tc = nc + (Number.isFinite(more) ? more : Infinity);
+      const free = !!freeOnce?.({ i: ni, j: nj }, { i: cur.i, j: cur.j }), used = free ? 1 : cur.used, more = enterCost({ i: ni, j: nj }, { i: cur.i, j: cur.j }) + (free ? cur.used : 0), tc = nc + (Number.isFinite(more) ? more : Infinity);
       if (tc > n) continue;
-      const nk = `${key(ni, nj)}|${diag ? 1 - cur.par : cur.par}`;
+      const nk = `${key(ni, nj)}|${diag ? 1 - cur.par : cur.par}${used}`;
       if (seen.has(nk) && seen.get(nk) <= tc) continue;
-      queue.push({ i: ni, j: nj, cost: tc, par: diag ? 1 - cur.par : cur.par });
+      queue.push({ i: ni, j: nj, cost: tc, par: diag ? 1 - cur.par : cur.par, used });
     }
   }
   const out = new Map();

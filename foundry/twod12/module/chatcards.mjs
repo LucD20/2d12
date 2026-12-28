@@ -525,7 +525,7 @@ export function saveCardHtml(m, view = FULL_VIEW) {
   }).join("")}</div>`;
   const rollBtn = i => `<button type="button" class="cc-btn small primary" data-twod12="saveRoll" data-idx="${i}">Roll</button>`;
   const saveDmg = cs.some(c => c.result && c.hasDamage && !c.damageDone);
-  const settled = cs.length > 0 && (ch ? cp.over : cs.every(c => c.result)) && ((m.dmg?.rows ?? []).length > 0 ? m.dmg.rows.every(x => x.applied) : !saveDmg);   // v0.0.785: a chain, once it has ended
+  const settled = cs.length > 0 && (ch ? cp.over : cs.every(c => c.result)) && ((m.dmg?.rows ?? []).length > 0 ? m.dmg.rows.every(x => x.applied) : !saveDmg && !m.dealing);   // v0.1.24: dealing: its damage is on the way (inline.mjs saveDamage), no button and not folded yet   // v0.0.785: a chain, once it has ended
   const ownedUnrolled = unrolled.filter(c => view.owns(c.uuid));
   const reBtn = !ch && view.author && !anyRolled && m.tline?.retarget !== false ? `<button type="button" class="cc-icon" data-twod12="retargetSave" aria-label="Target the selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>` : "";
   const d = m.dmg ? dmgParts(m.dmg, view, { riders: false, idp: "d" }) : null;

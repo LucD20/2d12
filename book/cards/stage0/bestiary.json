@@ -1934,7 +1934,7 @@
    "foundry": {
     "img": "icons/svg/pawprint.svg",
     "automation": "gold",
-    "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!); Prone when a Tier 3 lands; Hit and Run's Evade 1 is a button on the card.",
+    "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!); Prone when a Tier 3 lands; Hit and Run's Evade 1 starts by itself, hit or miss.",
     "version": {
      "after": "@Move[evade|distance:1]"
     }
@@ -2049,7 +2049,7 @@
    "foundry": {
     "img": "icons/svg/wing.svg",
     "automation": "gold",
-    "automationNote": "Bite's card has the Evade 1 button."
+    "automationNote": "Bite's Evade 1 starts by itself, hit or miss."
    }
   }
  ]

@@ -1684,6 +1684,7 @@ async function writeSaveCard(msg, st) {
     // v0.0.286: one row per creature (several targets: each rolls its own Save on the same card)
     m.creatures = st.rows.map(r => ({ uuid: r.uuid, name: r.name, result: r.result?.row ?? null, damageDone: !!(r.damageDone || st.damageDone), hasDamage: !!r.result && !!(r.result.ccComps ?? []).length }));
     delete m.target; delete m.result; delete m.damageDone; delete m.hasDamage;
+    m.dealing = !!st.dealing;   // written false, not deleted: an update merges a flag's object
     m.tline.names = st.rows.map(r => r.name);
     return msg.update({ content: CC.replaceCard(msg.content, old, m), "flags.twod12.saveCard": st, "flags.twod12.cc": m });
   }
@@ -1827,10 +1828,16 @@ export async function saveDamage(msg) {
   // creature (its only one took its own d8 roll above) is not shown
   { const used = [...new Set(gOf)].sort((x, y) => x - y), map = new Map(used.map((g, n) => [g, n])); if (used.length < groups.length) { const kept = used.map(g => groups[g]); groups.length = 0; groups.push(...kept); for (let j = 0; j < gOf.length; j++) gOf[j] = map.get(gOf[j]); } }
   const { postCcDamage } = await import("./ccdamage.mjs");
-  await postCcDamage({ actor, title: cfg.source || m?.name || "Save", groups, targets: ready.map(({ r }, i) => ({ uuid: r.uuid, name: r.name, tier: r.result.tier, g: gOf[i] })), nl: !!cfg.nonlethal, originUuid: cfg.actorUuid ?? "", traits: cfg.actionTraits ?? [], srcId: msg.id, into: msg, after: cfg.after ?? "", ap: cfg.ap ?? null, echo: cfg.echo ?? 0, safe: !!cfg.safe, save: true, rolls: dmgRolls, actLog: cfg.logId ?? "" });   // v0.0.881: credited to its Action in the Encounter Report
+  // v0.1.24: marked before the damage is posted: posting it waits for its Effects and Reactions, and the Damage button stood on the card meanwhile (a second click dealt it again)
+  const markDone = async on => { const live = globalThis.game?.messages?.get?.(msg.id) ?? msg, s2 = foundry.utils.deepClone(live.getFlag("twod12", "saveCard")) ?? st; for (const { i } of ready) if (s2.rows?.[i]) s2.rows[i].damageDone = on; s2.dealing = on; await writeSaveCard(live, s2); };
+  await markDone(true);
+  try {
+  await postCcDamage({ actor, title: cfg.source || m?.name || "Save", groups, targets: ready.map(({ r }, i) => ({ uuid: r.uuid, name: r.name, tier: r.result.tier, g: gOf[i] })), nl: !!cfg.nonlethal, originUuid: cfg.actorUuid ?? "", traits: cfg.actionTraits ?? [], srcId: msg.id, into: msg, after: cfg.after ?? "", ap: cfg.ap ?? null, echo: cfg.echo ?? 0, safe: !!cfg.safe, save: true, rolls: dmgRolls, actLog: cfg.logId ?? "" });
+  } catch (e) { await markDone(false); throw e; }   // v0.0.881: credited to its Action in the Encounter Report
   // v0.0.715 (B1): re-read the live message and saveCard flag after postCcDamage so concurrent Save rolls are never overwritten back to "Roll"
   const liveMsg = globalThis.game?.messages?.get?.(msg.id) ?? msg;
   const stNow = foundry.utils.deepClone(liveMsg.getFlag("twod12", "saveCard")) ?? st;
+  stNow.dealing = false;
   if (st.empDone) stNow.empDone = true;
   if (st.releaseDone) stNow.releaseDone = true;
   stNow.tierDmg = { ...(stNow.tierDmg ?? {}), ...rolledNow, ...(st.tierDmg?.emp ? { emp: st.tierDmg.emp } : {}) };   // v0.0.756: kept for the Tier's next creature

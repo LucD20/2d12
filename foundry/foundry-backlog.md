@@ -6,25 +6,26 @@ Current version: **v0.1.17**. Tests: `node tools/tests/run.mjs` (703 tests; test
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
-## FOUND BY THE TEST RESET (2026-12-28, on v0.1.23, `pack-test-reset`; nothing fixed yet, Lucas hasn't said)
+## FOUND BY THE TEST RESET (2026-12-28, on v0.1.23; the 14 bugs fixed in v0.1.24, `pack-test-reset`; not tried in Foundry)
 
-Each one in full (what, where, how to see it, how sure): `test-reset/bugs-<group>.md`. Seen by the headless tests, not in Foundry. The ids in brackets are red on purpose in t637's `KNOWN`.
+Each one in full (what, where, how to see it, how sure): `test-reset/bugs-<group>.md`. Seen by the headless tests, not in Foundry. The ids in brackets are the tests that were red.
 
-- [ ] **Heat Haze's 0 AP never ends and freezes the tab** (`split.mjs:34`, `actions.mjs:632` and `1351`; bugs-C 1). Its fix shows 3 checks that stand behind it: read the new reds of both [n869-heat-haze-cover, w949-ragde-looks]
-- [ ] **A Bane turned around on a Save counts as a Boon** (Vulnerable; `effects.mjs:188`, `355-384`; bugs-F 1) [dsn-effects-wait]
-- [ ] **The user of an Area is left out of its Saves when another creature is in it** (`actions.mjs:1024`; bugs-D 2) [fx10-own-fire, w949-ragde-looks]
-- [ ] **Tumble's chain never stops on a Tier 1** (`basic.mjs:11`; bugs-F 2; `checklist/_bug-tumble-stop.mjs`)
-- [ ] **A Save card's Damage button comes back and can deal the damage twice** (`inline.mjs:1830-1837`; bugs-F 3; `checklist/_bug-damage-twice.mjs`)
-- [ ] **A Trail burns extra squares on two of the four diagonals** (`trail.mjs:14-24`; bugs-C 2) [fx10-trail-light]
-- [ ] **The Evade starts before the Save against Dying Flare** (`evadeafter.mjs:10-15`; bugs-E 1) [last-gasp]
-- [ ] **Dying Flare and Kindling wait for two clicks** (`moment.mjs:1036`, `1103`, `actions.mjs:1250`; bugs-E 4)
-- [ ] **A Wolf's Bite that misses gives no Evade 1** (`ccdamage.mjs:397-400`; bugs-E 2) [ash-acolyte]
-- [ ] **Two Fire Lingerings both burn** (`effects.mjs:551`; bugs-E 3) [n899-not-one-step]
-- [ ] **On the PC sheet, Smite's 3 AP chip opens at 2 AP** (`actor-sheet-pc.hbs:6`, `pcsheet.mjs:335-352`; bugs-A 2) [n954-action-rows]
-- [ ] **Cuir Bouilli's drawn Evade area is larger than the ruler allows** (`moverules.mjs:49`; bugs-A 1) [w949-sylwen-looks]
-- [ ] **The HUD's "Dragging" row stays after the drag ends** (`held.mjs:135`, `hud.mjs:1384`; bugs-C 3) [n1001-drag]
-- [ ] **The staged test Effect of chain-begin and chain-gm uses a wrong key** (`checkstage.mjs:52`; bugs-F 4) [chain-begin]
+- [x] **(v0.1.24)** **Heat Haze's 0 AP never ends and freezes the tab** (`split.mjs:34`, `actions.mjs:632` and `1351`; bugs-C 1). The 3 checks behind it are green too [n869-heat-haze-cover, w949-ragde-looks]
+- [x] **(v0.1.24)** **A Bane turned around on a Save counts as a Boon** (Vulnerable; `effects.mjs:188`, `355-384`; bugs-F 1) [dsn-effects-wait]
+- [x] **(v0.1.24)** **The user of an Area is left out of its Saves when another creature is in it** (`actions.mjs:1024`; bugs-D 2) [fx10-own-fire, w949-ragde-looks]
+- [x] **(v0.1.24)** **Tumble's chain never stops on a Tier 1** (`basic.mjs:11`; bugs-F 2) [n1034-tumble-stop]
+- [x] **(v0.1.24)** **A Save card's Damage button comes back and can deal the damage twice** (`inline.mjs:1830-1837`; bugs-F 3) [n1035-damage-once]
+- [x] **(v0.1.24)** **A Trail burns extra squares on two of the four diagonals** (`trail.mjs:14-24`; bugs-C 2) [fx10-trail-light]
+- [x] **(v0.1.24)** **The Evade starts before the Save against Dying Flare** (`evadeafter.mjs:10-15`; bugs-E 1) [last-gasp]
+- [x] **(v0.1.24)** **Dying Flare and Kindling wait for two clicks** (`moment.mjs:1036`, `1103`, `actions.mjs:1250`; bugs-E 4) [n1033-alone]
+- [x] **(v0.1.24)** **A Wolf's Bite that misses gives no Evade 1** (`ccdamage.mjs:397-400`; bugs-E 2) [ash-acolyte]
+- [x] **(v0.1.24)** **Two Fire Lingerings both burn** (`effects.mjs:551`; bugs-E 3) [n899-not-one-step]
+- [x] **(v0.1.24)** **On the PC sheet, Smite's 3 AP chip opens at 2 AP** (`actor-sheet-pc.hbs:6`, `pcsheet.mjs:335-352`; bugs-A 2) [n954-action-rows]
+- [x] **(v0.1.24)** **Cuir Bouilli's drawn Evade area is larger than the ruler allows** (`moverules.mjs:49`; bugs-A 1) [w949-sylwen-looks]
+- [x] **(v0.1.24)** **The HUD's "Dragging" row stays after the drag ends** (`held.mjs:135`, `hud.mjs:1384`; bugs-C 3) [n1001-drag]
+- [x] **(v0.1.24)** **The staged test Effect of chain-begin and chain-gm uses a wrong key** (`checkstage.mjs:52`; bugs-F 4) [chain-begin]
 - [ ] **For Lucas to decide** (each may be on purpose; the questions are at the end of each bugs file): a refused drag and Cuir Bouilli's free square; the Fists from the sheet; Try it with no Action; 3 AP after getting up; no notice for a one-Version Action without AP; Move back's refund; Lay On Hands' Setup; whose cover it is; "Used this turn" after Heat Haze's 0 AP; the Woven seal's picture; Bite's Evade button; two Begins at once; a chain's crosshairs.
+- [ ] **The drag's route still counts every square of rubble free for Cuir Bouilli's Evade** (`pathfind.mjs findRoute`; the drawn area, the ruler and the refusal are right): through 2 or more squares of rubble it may keep the straight way where a way around costs less. Give it the area's `freeOnce` (`movearea.mjs`).
 
 ## THE RULEBOOK AUDIT (Lucas's answers, 2026-12-27; the card texts are in v0.1.18, the rules in v0.1.21)
 

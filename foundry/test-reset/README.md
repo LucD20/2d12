@@ -1,7 +1,7 @@
 # The test reset of 2026-12-28
 
 Lucas, 2026-12-27: clear the open tests so the list can start again; automate all that can be, a script for the rest, and a review between the stages.
-The 88 tests that stood open in `to-test.md` at v0.1.23 are all here; none was dropped and **none was marked as passed for him**. Nothing in the system's code changed.
+The 88 tests that stood open in `to-test.md` at v0.1.23 are all here; none was dropped and **none was marked as passed for him**. The reset itself changed nothing in the system's code; the bugs it found were fixed after it, on Lucas's word.
 
 Each sentence of each Expect became a claim with one answer: `code` (a headless check, with a change of the system's code that must turn it red), `script` (only a real Foundry shows it: the live runner reads it), `look` (his eye or ear), `player` (a second person's screen), `stale` (the text was wrong; corrected in `tested-by-code.md`).
 Also changed, and not counted as stale: four Setups that said "the same fight" now name it (n998, n956, n963, n977), and the `Rev:` lines are gone (no answer of his is kept for these).
@@ -18,10 +18,8 @@ Their texts are in `tested-by-code.md`. Lucas's own list (`to-test.md`) has two 
 
 **When his report comes back:** an id with every line PASS, and no SKIP or note that says something wasn't seen, is closed; write it in the review. FAIL: read the part (`live-tests/recipes-<group>.mjs`), decide between a bug of the system (backlog, and a new test) and a bug of the script. BROKE or SKIP: the script's, never his. The first run in a real Foundry will likely need one round of corrections of the scripts: they have only run on a stand-in.
 
-**At the merge:** `live-tests/macro.js` names this branch in its two addresses; point them at `main` before the branch goes.
-
-Files: `ledger-<group>.json` (every claim), `bugs-<group>.md` (what was found, not fixed), `../live-tests/` (the runner, the macro, the recipes).
-Outside the suite: `twod12/tools/tests/checklist/_bug-*.mjs` show three findings no Expect speaks of.
+Files: `ledger-<group>.json` (every claim), `bugs-<group>.md` (what was found), `../live-tests/` (the runner, the macro, the recipes).
+The 14 certain bugs were fixed in v0.1.24; three tests of them joined `tested-by-code.md` (n1033, n1034, n1035). `twod12/tools/tests/checklist/_bug-two-begins.mjs`, outside the suite, shows one that waits for Lucas.
 
 ## The 88
 
@@ -34,7 +32,7 @@ The numbers are the claims of each kind. "player" counts the sentences only a se
 | `n971-follow-through` | D | code | 6 | 0 | 0 | 0 | 0 |  |
 | `n976-quick-study` | D | code | 8 | 0 | 0 | 0 | 0 |  |
 | `n948-half-line` | D | code | 6 | 0 | 0 | 0 | 1 |  |
-| `fx10-own-fire` | D | code | 3 | 0 | 0 | 0 | 0 | red: an open bug |
+| `fx10-own-fire` | D | code | 3 | 0 | 0 | 0 | 0 | showed a bug, fixed in v0.1.24 |
 | `ash-templar` | E | code | 8 | 0 | 0 | 0 | 0 |  |
 | `chain-gm` | F | code | 2 | 0 | 0 | 0 | 0 |  |
 | `n1029-init-map` | B | macro alone | 17 | 6 | 1 | 0 | 0 | its look is asked in `n963-combat-window#1` |
@@ -46,11 +44,11 @@ The numbers are the claims of each kind. "player" counts the sentences only a se
 | `fx12-while-it-holds` | A | macro alone | 8 | 2 | 0 | 0 | 0 |  |
 | `fx13-item-text` | A | macro alone | 17 | 2 | 0 | 0 | 0 |  |
 | `n1031-fall-place` | B | macro alone | 15 | 4 | 0 | 0 | 2 |  |
-| `n1001-drag` | C | macro alone | 12 | 4 | 0 | 0 | 0 | red: an open bug |
+| `n1001-drag` | C | macro alone | 12 | 4 | 0 | 0 | 0 | showed a bug, fixed in v0.1.24 |
 | `n941-order-tabs` | B | macro alone | 9 | 6 | 0 | 0 | 0 |  |
 | `n945-overcast-tier` | D | macro alone | 8 | 1 | 0 | 0 | 0 |  |
 | `n946-gates` | D | macro alone | 9 | 1 | 0 | 0 | 0 |  |
-| `fx10-trail-light` | C | macro alone | 14 | 3 | 0 | 0 | 0 | red: an open bug |
+| `fx10-trail-light` | C | macro alone | 14 | 3 | 0 | 0 | 0 | showed a bug, fixed in v0.1.24 |
 | `n1014-fight-2-signs` | B | macro alone | 7 | 3 | 1 | 0 | 0 | its look is asked in `n998-next-compact#1` |
 | `n1020-down-window` | B | macro alone | 10 | 4 | 1 | 0 | 2 | its look is asked in `n998-next-compact#1` |
 | `n1021-how-demoralize` | D | macro alone | 6 | 1 | 0 | 0 | 0 |  |
@@ -66,14 +64,14 @@ The numbers are the claims of each kind. "player" counts the sentences only a se
 | `n979-npc-hands-magic` | A | macro alone | 14 | 3 | 0 | 0 | 0 |  |
 | `n928-faint-labels` | A | macro alone | 0 | 5 | 0 | 0 | 0 | contrast on a real screen: nothing for code to read |
 | `n984-orc-charge` | E | macro alone | 7 | 2 | 0 | 0 | 0 |  |
-| `n954-action-rows` | A | macro alone | 7 | 4 | 0 | 0 | 0 | red: an open bug |
+| `n954-action-rows` | A | macro alone | 7 | 4 | 0 | 0 | 0 | showed a bug, fixed in v0.1.24 |
 | `n1026-stoke-pick` | D | macro alone | 4 | 1 | 0 | 0 | 0 |  |
 | `n931-area-air` | C | macro alone | 5 | 3 | 0 | 0 | 1 |  |
 | `n938-stoke-resolves` | D | macro alone | 4 | 1 | 0 | 0 | 0 |  |
 | `n945-lingering` | D | macro alone | 7 | 1 | 0 | 0 | 0 |  |
 | `fx5-zone-light` | C | macro alone | 4 | 2 | 0 | 0 | 1 |  |
-| `last-gasp` | E | macro alone | 10 | 2 | 0 | 0 | 2 | red: an open bug |
-| `w949-sylwen-looks` | A | macro alone | 8 | 2 | 0 | 0 | 1 | red: an open bug |
+| `last-gasp` | E | macro alone | 10 | 2 | 0 | 0 | 2 | showed a bug, fixed in v0.1.24 |
+| `w949-sylwen-looks` | A | macro alone | 8 | 2 | 0 | 0 | 1 | showed a bug, fixed in v0.1.24 |
 | `n918-sent-button` | A | macro alone | 7 | 1 | 0 | 0 | 1 |  |
 | `n920-buttons-everywhere` | A | macro alone | 11 | 2 | 0 | 0 | 1 |  |
 | `n877-battering-charge` | C | macro alone | 8 | 2 | 0 | 0 | 0 |  |
@@ -81,19 +79,19 @@ The numbers are the claims of each kind. "player" counts the sentences only a se
 | `n898-hex` | D | macro alone | 7 | 3 | 0 | 0 | 1 |  |
 | `w949-tirza-looks` | D | macro alone | 6 | 1 | 0 | 0 | 2 |  |
 | `n864-squares` | C | macro alone | 7 | 1 | 0 | 0 | 0 |  |
-| `n869-heat-haze-cover` | C | macro alone | 8 | 2 | 0 | 0 | 0 | red: an open bug |
+| `n869-heat-haze-cover` | C | macro alone | 8 | 2 | 0 | 0 | 0 | showed a bug, fixed in v0.1.24 |
 | `merge-ot-zone` | C | macro alone | 6 | 2 | 0 | 0 | 0 |  |
 | `heat-shimmer-damage` | C | macro alone | 5 | 1 | 0 | 0 | 0 |  |
-| `ash-acolyte` | E | macro alone | 18 | 4 | 0 | 0 | 1 | red: an open bug |
+| `ash-acolyte` | E | macro alone | 18 | 4 | 0 | 0 | 1 | showed a bug, fixed in v0.1.24 |
 | `ash-priest` | E | macro alone | 11 | 1 | 0 | 0 | 0 |  |
 | `n890-priest` | E | macro alone | 16 | 3 | 0 | 0 | 0 |  |
 | `n892-templar` | E | macro alone | 15 | 3 | 0 | 0 | 0 |  |
-| `n899-not-one-step` | E | macro alone | 14 | 1 | 0 | 0 | 1 | red: an open bug |
+| `n899-not-one-step` | E | macro alone | 14 | 1 | 0 | 0 | 1 | showed a bug, fixed in v0.1.24 |
 | `n902-howl` | E | macro alone | 10 | 1 | 0 | 0 | 0 |  |
 | `n1032-swap-empty` | B | macro alone | 8 | 2 | 0 | 0 | 1 |  |
 | `w949-gm-looks` | E | macro alone | 8 | 2 | 0 | 0 | 1 |  |
 | `chain-save-crit` | F | macro alone | 9 | 2 | 0 | 0 | 1 |  |
-| `dsn-effects-wait` | F | macro alone | 9 | 2 | 0 | 0 | 1 | red: an open bug |
+| `dsn-effects-wait` | F | macro alone | 9 | 2 | 0 | 0 | 1 | showed a bug, fixed in v0.1.24 |
 | `n926-look-classic` | A | eye or ear | 4 | 1 | 1 | 0 | 0 | what a drawing depicts is for a person; the script can put the 12 pairs side by side in one window, so it is one answer, not 32 tabs opened |
 | `n998-next-compact` | B | eye or ear | 13 | 7 | 1 | 0 | 0 | an opinion of the painted look; the values (place, size, color) are the script's |
 | `n956-token-size` | B | eye or ear | 9 | 5 | 1 | 0 | 2 | how much of a painted figure fills a circle is seen, not measured |
@@ -108,12 +106,12 @@ The numbers are the claims of each kind. "player" counts the sentences only a se
 | `batch-b-motion-perf` | C | eye or ear | 4 | 2 | 2 | 0 | 0 | only an ear can tell; the notes asked of the browser are checked by code; a frame-time number can miss a flicker; frames taken during the pan show it |
 | `w949-thaugrim-looks` | D | second screen | 4 | 3 | 0 | 1 | 0 | 1 part(s) on a player's own screen |
 | `n939-sustained` | D | second screen | 7 | 0 | 0 | 1 | 1 | 1 part(s) on a player's own screen |
-| `w949-ragde-looks` | D | second screen | 7 | 1 | 0 | 1 | 0 | 1 part(s) on a player's own screen; red: an open bug |
+| `w949-ragde-looks` | D | second screen | 7 | 1 | 0 | 1 | 0 | 1 part(s) on a player's own screen; showed a bug, fixed in v0.1.24 |
 | `n916-typed-card` | A | second screen | 9 | 3 | 0 | 1 | 0 | 1 part(s) on a player's own screen |
 | `n1031-check-player` | F | second screen | 9 | 2 | 0 | 0 | 0 | 2 part(s) on a player's own screen |
 | `n1030-init-player` | F | second screen | 7 | 2 | 0 | 0 | 0 | 1 part(s) on a player's own screen |
 | `chain-save` | F | second screen | 20 | 2 | 0 | 0 | 3 | 1 part(s) on a player's own screen |
 | `chain-order` | F | second screen | 12 | 2 | 0 | 0 | 1 | 1 part(s) on a player's own screen |
-| `chain-begin` | F | second screen | 13 | 1 | 0 | 0 | 0 | 1 part(s) on a player's own screen; red: an open bug |
+| `chain-begin` | F | second screen | 13 | 1 | 0 | 0 | 0 | 1 part(s) on a player's own screen; showed a bug, fixed in v0.1.24 |
 | `n832-undo-shared` | F | second screen | 6 | 2 | 0 | 3 | 0 | 4 part(s) on a player's own screen |
 | `fx10-players` | F | second screen | 7 | 1 | 0 | 0 | 0 | 2 part(s) on a player's own screen |

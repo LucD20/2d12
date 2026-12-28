@@ -324,7 +324,7 @@ export default {
       } },
       { claim: "fx10-own-fire#1", fresh: true, text: "with an orc in it too, each of the two has a row on the card", async run(t) {
         await t.who("Orc").doc.update({ x: 1100, y: 800 }, { animate: false }); await t.sleep(300); await t.select("Kaela");
-        const msg = await cast(t, "Kaela", "Blood Bloom", { at: { x: 1000, y: 900 } }); t.note("known bug: the user of an Area is left out when another creature is in it (actions.mjs, the several-targets loop; bugs-D.md, 2)");
+        const msg = await cast(t, "Kaela", "Blood Bloom", { at: { x: 1000, y: 900 } });
         t.equal("the rows of the card", flag(msg, "saveCard").rows.map(r => r.name).sort(), ["Kaela", "Orc"]);
       } }
     ]
@@ -398,7 +398,7 @@ export default {
         t.check("it stays as long as the curse", held && n > 0 && n < 8, { turns: n, left: names(aco) }); t.equal("and is gone after it", seals(t, aco).length, 0);
       } },
       { claim: "n898-hex#4", fresh: true, text: "an Ash Acolyte Down by Kindling: the mouse over its burning square shows Hazardous Terrain [HT: Entering], beside the pointer and on the screen", async run(t) {
-        const aco = t.who(ACO), n0 = t.scene.regions.size; await t.health(aco, { vigor: aco.actor.system.pool - 1 }); await t.damage(aco, { vigor: 5, from: "Tirza" }); const w = await t.window(/Kindling/, { timeout: 5000, soft: true }); if (w) { t.note("known bug: Kindling opens its Use window instead of going off by itself (bugs-E.md, 4)"); await t.click(t.need(t.$("button.rd-go", w.element), "Kindling's Use")); }
+        const aco = t.who(ACO), n0 = t.scene.regions.size; await t.health(aco, { vigor: aco.actor.system.pool - 1 }); await t.damage(aco, { vigor: 5, from: "Tirza" }); const w = await t.window(/Kindling/, { timeout: 5000, soft: true }); if (w) { await t.click(t.need(t.$("button.rd-go", w.element), "Kindling's Use")); }
         await t.until(() => t.scene.regions.size > n0, { what: "the burning square", timeout: 5000 }); await t.sleep(400); await t.untarget(); const p = await t.mapMove(aco); await t.sleep(250);
         const tip = t.need(t.$(".twod12-zonetip"), "the area's tooltip"), m = t.toScreen(p), b = t.box(tip); t.check("it is shown, with its words", t.css(tip, "display") !== "none" && tight(tip).includes("HazardousTerrain[HT:Entering]"), say(tip));
         t.check("beside the pointer, on the screen", t.inView(tip) && b.left - m.x < 60 && m.x - b.right < 60 && b.top - m.y < 60 && m.y - b.bottom < 60, { tip: b, mouse: m }); await t.mapMove(4, 4); await t.sleep(250); t.equal("the mouse elsewhere: hidden", t.css(tip, "display"), "none");
@@ -477,7 +477,7 @@ export default {
       } },
       { claim: "w949-ragde-looks#2", fresh: true, text: "You too on and an orc in the area: he still gets his own Save", async run(t) {
         await t.who("Orc").doc.update({ x: 1000, y: 800 }, { animate: false }); await t.sleep(300); await ready(t, "Ragde"); const msg = await cast(t, "Ragde", "Heat Haze", { ap: 1, you: true });
-        t.note("known bug: the user of an Area is left out when another creature is in it (actions.mjs, the several-targets loop; bugs-D.md, 2)"); t.equal("whose Saves the card asks", flag(msg, "saveCard").rows.map(r => r.name).sort(), ["Orc", "Ragde"]);
+        t.equal("whose Saves the card asks", flag(msg, "saveCard").rows.map(r => r.name).sort(), ["Orc", "Ragde"]);
       } },
       { claim: "w949-ragde-looks#1", fresh: true, text: 'the 0 AP first puts the smoke on him, and the 1 AP after it has no "Used this encounter" warning', async run(t) {
         await zeroApWorks(t); await ready(t, "Ragde"); await open(t, "Ragde", "Heat Haze", { ap: 0 }); await go(t); await t.until(() => has(t.who("Ragde"), /^Heat Haze \(Smoke\)/), { what: "the smoke on Ragde", fail: true });

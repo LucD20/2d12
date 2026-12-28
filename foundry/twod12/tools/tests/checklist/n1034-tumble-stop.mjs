@@ -1,6 +1,5 @@
-// bugs-F.md, 2: Tumble's chain never stops. Its data (module/basic-data.mjs) says a Tier 1 stops it; module/basic.mjs toItem, which makes every
-// creature's Basic Actions (the compendiums' too), leaves chainStops out. Red until toItem carries it. Not a test of the list (its name begins with _).
-//   node foundry/twod12/tools/tests/checklist/_bug-tumble-stop.mjs
+// foundry/tested-by-code.md, n1034-tumble-stop (v0.1.24): Tumble's chain stops on a Tier 1. module/basic.mjs toItem left its chainStops out of every
+// creature's Basic Actions, so it never stopped (test-reset/bugs-F.md, 2).
 import { check, done } from "./_kit.mjs";
 import { tumbleChain, rollThere, openWindows, cardOn, pause } from "./_x-f-chain.mjs";
 const T = await tumbleChain();

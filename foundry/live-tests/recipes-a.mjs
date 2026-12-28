@@ -187,7 +187,7 @@ export default {
       } },
       { claim: "n954-action-rows#3", text: "a click on the 3 AP chip opens the window at 3 AP", async run(t) {
         await t.sheet("Aveline", { tab: "actions" }); await t.select("Aveline"); await t.target("Orc"); await t.click(t.$$("button.ps2-st", smiteRow(t))[1]); const w = await t.window("rolldlg", { timeout: 5000 });
-        t.note("known bug: on the sheet every AP chip opens the window at the first cost (bugs-A.md, 2)"); t.equal("the Version pressed", t.$$('[data-act="ver"][aria-pressed="true"]', w.element).map(b => b.dataset.ap), ["3"]); await t.closeWindow(w);
+        t.equal("the Version pressed", t.$$('[data-act="ver"][aria-pressed="true"]', w.element).map(b => b.dataset.ap), ["3"]); await t.closeWindow(w);
       } }
     ]
   },
@@ -519,7 +519,7 @@ export default {
         const has = (g, c, r) => g.geometry.containsPoint({ x: c * 100 + 50, y: r * 100 + 50 }), area = () => t.need([...canvas.interface.children].filter(g => g.twod12Tier === Z.FLOOR && g.visible !== false && typeof g.geometry?.containsPoint === "function" && !has(g, 28, 1) && has(g, syl.col - 1, syl.row)).at(-1), "the drawn movement area"), drawn = (c, r) => has(area(), c, r), cost = (c, r) => t.measure("Sylwen", { col: c, row: r }).cost;
         const odd = () => { const l = left(), out = []; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let n = 1; n <= 4; n++) { const c = syl.col + a * n, r = syl.row + b * n, price = cost(c, r); if (drawn(c, r) !== (price <= l)) out.push(`${a * n}, ${b * n}: ${drawn(c, r) ? "drawn" : "not drawn"}, the ruler says ${price} with ${l} left`); } return out; };
         t.equal("2 AP is half her Speed", left(), 3); t.equal("the ruler: 1 and 2 squares into the rubble, 2 on open ground", [cost(9, 9), cost(10, 9), cost(6, 9)], [1, 3, 2]);
-        t.note("known bug: before the free square is used, the drawn area takes every square of rubble as free (bugs-A.md, 1)"); const first = odd(); t.check("the area and the ruler agree, in the four directions", !first.length, first.join("; "));
+        const first = odd(); t.check("the area and the ruler agree, in the four directions", !first.length, first.join("; "));
         const one = await t.drag("Sylwen", [1, 0]); t.equal("dragged into the rubble: she is there, and the bar took 1", [one.col, left()], [9, 2]); await t.sleep(300); const second = odd(); t.check("the area drawn again agrees with the ruler and the bar", !second.length, second.join("; "));
         const two = await t.drag("Sylwen", [0, -1]); t.equal("one more on open ground", [two.col, two.row, left()], [9, 8, 1]); await t.sleep(300); t.equal("the ruler: back into the rubble costs 2", cost(10, 9), 2); const no = await t.drag("Sylwen", { col: 10, row: 9 }); t.check("with 1 left that drag is refused; she stays", !no.moved && no.col === 9 && no.row === 8 && left() === 1, `she is at ${no.col}, ${no.row}: ${bar()}`); t.check("and a notice says why", t.notices().some(x => /1 square left/.test(x)), t.notices().slice(-2).join(" / "));
       } },

@@ -1,5 +1,7 @@
 # Bugs found by group A's tests (v0.1.23)
 
+**The certain ones are fixed in v0.1.24** (2026-12-28). The rest of this file is as it was found, on v0.1.23; what is "For Lucas to decide" still waits.
+
 Nothing was changed in the system. Each certain bug keeps its red check until it is fixed.
 
 ## Certain

@@ -154,7 +154,7 @@ const recipes = {
         t.equal("the click puts him there", at(t, "Durgan"), to); t.check("the question is gone", !t.$(".twod12-pickbar")); t.check("he is still held", await t.shared.holds());
       } },
       { claim: "n1001-drag#4", after: "n1001-drag#4", text: "the open HUD shows that Drag is off", kind: "auto", async run(t) {
-        t.note("known bug: the Situational row \"Dragging\" stays after the drag ended by itself (bugs-C.md, 3)"); await t.sleep(1200);
+        await t.sleep(1200);
         const b = t.need(t.shared.btn(), "the Drag button in the Situational tab"); t.check("its button reads Drag again", words(b) === "Drag" && !/Dragging/.test(words(b.closest(".h3-si"))), words(b.closest(".h3-si")));
       } }
     ]
@@ -199,7 +199,7 @@ const recipes = {
         t.check("no light within a second", !fxOf(t, "Orc", "Afterglow") && o.doc.light.bright === 0 && o.doc.light.dim === 0 && t.now() - from < 1000, [o.doc.light.bright, o.doc.light.dim, Math.round(t.now() - from)]);
       } },
       { claim: "fx10-trail-light#1", text: "a Trail down and to the left holds only the squares she stood in", kind: "auto", async run(t) {
-        t.note("known bug: down-left and up-right, a Trail also burns the squares beside the diagonal (bugs-C.md, 2)");
+       
         await t.turnOf("Kaela"); await anew(t, "Kaela", "Cinder Stride"); await put(t, "Kaela", 18, 8); const r = await t.shared.run([-2, 2]); t.equal("she moved", at(t, "Kaela"), "16,10"); t.equal("its squares", squaresOf(r.zone), ["17,9", "18,8"]);
       } }
     ]

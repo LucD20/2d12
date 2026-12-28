@@ -1,5 +1,7 @@
 # Bugs found by the tests of group F
 
+**The certain ones are fixed in v0.1.24** (2026-12-28). The rest of this file is as it was found, on v0.1.23; what is "For Lucas to decide" still waits.
+
 1 to 4 are certain (3 as far as the stand-in shows). Below them, what may be on purpose: no test of the list is red for it.
 
 ## 1. A Bane turned around on a Save counts as a Boon
@@ -19,7 +21,7 @@
 - What: every creature's own Tumble says "The chain goes to the last target." and goes on after a Tier 1.
 - Where: foundry/twod12/module/basic.mjs:11 (`toItem` copies the Basic Action's fields one by one and leaves out `chainStops`);
   basic-data.mjs:26 has it (`action:tier` at most 1).
-- How to see it: `node foundry/twod12/tools/tests/checklist/_bug-tumble-stop.mjs` (2 FAIL; its name starts with "_", so the suite doesn't run it).
+- How to see it: `node foundry/twod12/tools/tests/checklist/n1034-tumble-stop.mjs` (2 FAIL; its name starts with "_", so the suite doesn't run it).
   In Foundry: Tobin's Tumble with two targets, the first roll a Tier 1.
 - How sure: very. No Expect of this group says it, so no claim of ledger-F.json carries it.
 
@@ -29,7 +31,7 @@
   damage's Effects and Reactions are over. A click on it in that time rolls and deals the damage again (6, then 12). A fast double click is safe.
 - Where: foundry/twod12/module/inline.mjs:1830-1837, `saveDamage`: the rows get `damageDone` only after `await postCcDamage(...)`, and ccdamage.mjs:149
   applies the damage and waits for its Effects inside that call.
-- How to see it: `node foundry/twod12/tools/tests/checklist/_bug-damage-twice.mjs` (2 FAIL). In Foundry: press Damage on a Save card, then the
+- How to see it: `node foundry/twod12/tools/tests/checklist/n1035-damage-once.mjs` (2 FAIL). In Foundry: press Damage on a Save card, then the
   same button again as soon as the damage shows.
 - How sure: sure that it happens. Here the button stays about 0.4 s; that an open Reaction window keeps it longer is read in the code, not seen.
   No Expect of this group says it.

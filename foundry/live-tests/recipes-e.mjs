@@ -258,7 +258,7 @@ export default {
       { claim: "ash-acolyte#4", fresh: true, text: "a Bite that misses gives the Evade 1 too (Hit and Run: after the wolf uses Bite)", async run(t) {
         await stage(t, [["Wolf", 8, 9, "Wolf"], [DNK, 9, 9, "Durnik"]]); await t.turnOf("Wolf");
         const miss = await act(t, "Wolf", "Bite", ["Durnik"], 1); await t.sleep(1500);
-        t.note("known bug: a Wolf's Bite that misses gives no Evade 1 (bugs-E.md, 2)");
+       
         t.check("a Bite that misses gives the Evade 1, by a button or by itself", moving(t.who("Wolf")) === 1 || chips(t, miss).some(c => c.cfg.kind === "evade"), { evade: moving(t.who("Wolf")), buttons: chips(t, miss).map(c => c.label) });
       } },
       { claim: "ash-acolyte#5", fresh: true, text: "Pounce's Advance takes the Wolf round a corner: it stops there, its squares paid by that Advance and no AP", async run(t) {
@@ -542,11 +542,11 @@ export default {
         const seen = () => log.map(e => e.x), card = await act(t, "Sylwen", "Darting Blade", ["Wisp"], 2), d = await rollDamage(t, card); await t.sleep(900); t.equal("rolled, not applied: neither Flare nor Evade", seen(), ["card Darting Blade"]);
         await apply(t, d, { wait: false }); const flare = () => t.messages().find(m => cc(m)?.name === "Dying Flare");
         const asked = await t.until(() => flare() || t.windowOf(/Use.*Dying Flare/), { what: "Dying Flare", timeout: 5000 });
-        if (!flare()) { t.note("known bug: Dying Flare opens its Use window and waits for clicks (bugs-E.md, 4)"); await t.sleep(1500); }
+        if (!flare()) { await t.sleep(1500); }
         t.check("it goes off by itself, with no window to press", asked && !t.windowOf(/Use.*Dying Flare/), seen()); t.check("no Evade before its card", !seen().includes("Evade"), log);
         if (!flare()) { await sayUse(t, "Dying Flare"); await around(t); }
         const f = await t.until(flare, { what: "Dying Flare's card", timeout: 6000 }), rows = flag(f, "saveCard")?.rows ?? []; t.equal("it asks Sylwen alone, an Instinct Save", [rows.map(r => r.name), cc(f).saveName], [["Sylwen"], "Instinct Save"]);
-        await t.sleep(3000); t.note("known bug: the Evade starts before the Save against Dying Flare is rolled (bugs-E.md, 1)"); t.check("3 seconds on, the Save not rolled: her Evade still waits", !moving(syl), log);
+        await t.sleep(3000); t.check("3 seconds on, the Save not rolled: her Evade still waits", !moving(syl), log);
         await save(t, f, "Sylwen", 2); await t.until(() => moving(syl), { what: "her Evade after the Save", timeout: 5000, fail: true }); t.equal("it is an Evade 2, once", [moving(syl), seen().filter(x => x === "Evade").length], [2, 1]); t.note(`in order: ${log.map(e => `${e.x} ${e.at}`).join("; ")}`);
       } },
       { claim: "last-gasp#2", fresh: true, text: "a Darting Blade that the wisp's Guard takes whole: the Evade starts, with no Reaction before it", async run(t) {
@@ -582,7 +582,7 @@ export default {
       { claim: "n899-not-one-step#4", fresh: true, timeout: 60000, text: "with Ash Catches already on him, the two Fire Lingerings don't both burn", async run(t) {
         await stage(t, POT); const h = t.who("Thaugrim"); await t.turnOf("Acolyte"); await save(t, await act(t, "Acolyte", "Anoint in Ash", ["Thaugrim"], 0), "Thaugrim", 1); await t.turnOf("Guard"); await strike(t, "Guard", "Pitch Pot", ["Thaugrim"], 2); await noReactions(t);
         t.need(fx(h, "Ash Catches"), `Ash Catches on Thaugrim (he has: ${fxNames(h).join(", ")})`); await fresh(t, "Guard"); await strike(t, "Guard", "Pitch Pot", ["Thaugrim"], 3); await noReactions(t); const l = await burns(t, "Thaugrim");
-        t.note("known bug: Ash Catches and Pitch Pot's Lingering both burn (bugs-E.md, 3)"); t.equal("one card burns him, the higher one", l.length, 1);
+        t.equal("one card burns him, the higher one", l.length, 1);
       } }
     ]
   }

@@ -633,7 +633,7 @@ export async function startTemplate(cfg, ctx = {}) {
     // shown to confirm and the targets are kept
     const who = cfg.at === "target" ? targetTokenOf(ctx) : user;
     if (!who) return ui.notifications.warn(cfg.at === "target" ? "Target a creature first." : "Select your token first.");
-    const fixed = cfg.at === "target" || n === 0;   // v0.0.864: a creature's own squares or another's: nothing to show first
+    const fixed = cfg.at === "target" || n === 0 || !!ctx?.byItself;   // v0.0.864: a creature's own squares or another's: nothing to show first; v0.1.24: nor an Action that goes off by itself (Dying Flare)
     if (!cfg.auto && !fixed) back0 = await stepAside();   // v0.0.251 (Lucas): the windows step aside while the area is shown, as when one is placed
     const base = tokenCells(who), all = emanationCells(base, n), baseKeys = new Set(base.map(key));
     const cells = n === 0 && cfg.one ? nearestCells(base, user ? tokenCells(user) : []) : cfg.ring ? all.filter(c => !baseKeys.has(key(c))) : all;

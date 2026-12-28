@@ -5,7 +5,7 @@
    "items": [
     {
      "id": "live-run",
-     "v": "v0.1.23",
+     "v": "v0.1.24",
      "title": "Every test that needs Foundry, by itself",
      "steps": [
       {
@@ -33,7 +33,7 @@
    "items": [
     {
      "id": "live-run-player",
-     "v": "v0.1.23",
+     "v": "v0.1.24",
      "title": "The live runner's parts for a second screen",
      "setup": "The same world and macro. Make a user with the role Player and log it in from another browser or a private window. Keep the GM's tab in front.",
      "steps": [

@@ -9,6 +9,23 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
+### n1035-damage-once · v0.1.24 · A Save card's damage is dealt once
+Setup: The test Save chain of chain-save, against **Aveline (level 1)** and **Durgan (level 1)**.
+Do: Roll the Saves, press Damage, and press it again while the damage is landing.
+Expect: The button is gone at the first press. The damage is rolled and dealt once.
+
+### n1034-tumble-stop · v0.1.24 · Tumble's chain stops on a Tier 1
+Setup: A fight with **Tobin (level 1)**, an **Orc Warrior** and a **Goblin Sneak**.
+Do: Use Tumble on both and get a Tier 1 against the orc.
+Expect: The card says that a Tier 1 stops the chain. It stops there, with no window against the goblin.
+
+### n1033-alone · v0.1.24 · A Last Gasp goes off by itself
+Setup: A fight with **Thaugrim (level 1)** beside a **Grave Wisp**, then beside an **Ash Acolyte**, each 1 hit from Down.
+Do: Take the wisp Down.
+Expect: Dying Flare's card posts with no window and no bar to press. It asks Thaugrim's Save.
+Do: Take the Acolyte Down.
+Expect: Kindling's card posts the same way, and the Acolyte's square burns.
+
 ### fx10-editor · v0.1.3 · The Effect editor says what doesn't work
 Setup: Make a world item, an Effect named Home Burn, and open its Details tab.
 Do: Add a rule: their Rolls deal 1d6 + @origin.powr more Fire damage.

@@ -74,5 +74,5 @@ await pot(3);
 const both = th.effects.map(e => e.name);
 cards = await burn();
 note(`on him: ${both.join(", ")}; his turn's end posts ${cards.length} burning card(s): ${cards.map(c => c.name).join(", ")}`);
-check("the two Fire Lingerings don't both run: one burns him at his turn's end", K.fx(th, "Ash Catches") !== undefined && both.some(x => x.startsWith("Lingering")) && cards.length === 1, { both, cards: cards.map(c => [c.name, c.groups[0].comps.map(x => x.formula)]) });
+check("the two Fire Lingerings don't both run: one burns him at his turn's end", both.filter(x => x === "Ash Catches" || x.startsWith("Lingering")).length === 1 && cards.length === 1, { both, cards: cards.map(c => [c.name, c.groups[0].comps.map(x => x.formula)]) });
 done();

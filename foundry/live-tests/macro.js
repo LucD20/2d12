@@ -1,7 +1,7 @@
 // 2d12: testes ao vivo. Cole isto em uma macro do tipo Script e rode como GM.
 // Ela busca o arquivo dos testes no GitHub, que é público (nenhuma senha aqui). Se o GitHub não abrir, pede o arquivo a você.
-const url = "https://raw.githubusercontent.com/LucD20/2d12/pack-test-reset/foundry/live-tests/dist/2d12-live-tests.js";
-const page = "https://github.com/LucD20/2d12/blob/pack-test-reset/foundry/live-tests/dist/2d12-live-tests.js";
+const url = "https://raw.githubusercontent.com/LucD20/2d12/main/foundry/live-tests/dist/2d12-live-tests.js";
+const page = "https://github.com/LucD20/2d12/blob/main/foundry/live-tests/dist/2d12-live-tests.js";
 const fetched = async () => {
   const answer = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(30000) });
   if (!answer.ok) throw new Error(`o GitHub respondeu ${answer.status}`);

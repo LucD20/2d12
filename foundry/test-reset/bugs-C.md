@@ -1,5 +1,7 @@
 # Bugs found by group C's tests
 
+**The certain ones are fixed in v0.1.24** (2026-12-28). The rest of this file is as it was found, on v0.1.23; what is "For Lucas to decide" still waits.
+
 Line numbers are of this branch's `foundry/twod12`. The numbered ones have a red check in the test named; those under
 "For Lucas to decide" have none (the test prints a NOTE with what it saw).
 

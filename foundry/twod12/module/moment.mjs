@@ -1032,7 +1032,7 @@ export function registerLateResults() {
 /** v0.0.887: a Feature that goes off by itself (isAutoFeature): used on its owner's client (the GM's for an NPC), with no question. */
 async function runAuto(r, ev) {
   const st = rowState(r, 0, ev), who = game.users.get(st.answerer)?.active ? st.answerer : (answererFor(r.actor)?.id ?? game.user.id);
-  const data = { actorUuid: st.actorUuid, itemId: st.itemId, targetUuid: st.targetUuid, targetName: st.targetName, sourceUuid: st.sourceUuid, notEngagedBy: "", heldTargets: st.heldTargets };
+  const data = { actorUuid: st.actorUuid, itemId: st.itemId, targetUuid: st.targetUuid, targetName: st.targetName, sourceUuid: st.sourceUuid, notEngagedBy: "", heldTargets: st.heldTargets, byItself: true };
   try { return who === game.user.id ? await runHere(data) : await runRemote(who, data); } catch (e) { console.warn("twod12 | a Feature that goes off by itself", e); return { ok: false }; }
 }
 function runRemote(userId, data) {
@@ -1100,7 +1100,7 @@ export async function runHere(data) {
   let ok = false;
   try {
     const { useAction } = await import("./actions.mjs");
-    ok = (await useAction(actor, item, { triggerUuid: data.sourceUuid || "", notEngagedBy: data.notEngagedBy || "", heldTargets: data.heldTargets ?? [], ...(rxUse ? { asReaction: true, free: ap0 === 0, ap: ap0 } : {}) })) === true;
+    ok = (await useAction(actor, item, { triggerUuid: data.sourceUuid || "", notEngagedBy: data.notEngagedBy || "", heldTargets: data.heldTargets ?? [], ...(data.byItself ? { skipDialog: true, byItself: true } : {}), ...(rxUse ? { asReaction: true, free: ap0 === 0, ap: ap0 } : {}) })) === true;
     if (ok) {
       const card = game.messages.contents.slice(-8).reverse().find(m => !before.has(m.id) && m.getFlag?.(F, "grantCard")?.actorUuid === actor.uuid);   // the card this use just posted
       const g = card?.getFlag(F, "grantCard")?.effects?.[0];

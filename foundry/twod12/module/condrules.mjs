@@ -146,6 +146,8 @@ export function shakeOffsOf(effects) {
 /** Pure (v0.0.521; the cleanup audit, B2-066; book, Chapter 8, Several Lingerings): two Lingerings are the same kind when their subtype is (none and
  *  none too): then the higher average stays; of different subtypes they run together. */
 export const sameLingeringKind = (a, b) => String(a?.sub ?? "").trim().toLowerCase() === String(b?.sub ?? "").trim().toLowerCase();
+/** Pure (v0.1.24): rules that are a Lingering and nothing else: such an Effect can end whole for a stronger one. */
+export const onlyLingering = rules => (rules ?? []).every(isBleedRule);
 /** Parse "mi/ap", "Bo/In", "body" into Attribute keys. */
 export function parseAttrs(s) {
   const map = { bo: "body", mi: "mind", ap: "appeal", in: "instinct", body: "body", mind: "mind", appeal: "appeal", instinct: "instinct" };

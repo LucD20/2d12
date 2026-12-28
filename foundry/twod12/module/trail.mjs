@@ -7,15 +7,16 @@
 const F = "twod12";
 const key = c => `${c.i},${c.j}`;
 
-/** Pure: the squares (the top-left square of the token, { i, j }) a token stands on along a path of top-left points (pixels), sampled every half
- *  square; consecutive repeats removed. cellOf: a point -> { i, j }; gs: the grid's size in pixels. */
+/** Pure: the squares (the top-left square of the token, { i, j }) a token stands on along a path of top-left points (pixels), one step a square, read
+ *  at that square's center (v0.1.24: read near its corner, two of the four diagonals took the squares beside them); consecutive repeats removed. cellOf: a point -> { i, j }; gs: the grid's size in pixels. */
 export function pathSteps(points, cellOf, gs = 100) {
   const out = [], pts = (points ?? []).filter(p => p && Number.isFinite(p.x) && Number.isFinite(p.y));
+  const at = (x, y) => cellOf({ x: x + gs / 2, y: y + gs / 2 });
   const push = c => { if (!out.length || key(out.at(-1)) !== key(c)) out.push({ i: c.i, j: c.j }); };
-  if (pts.length) push(cellOf({ x: pts[0].x + 2, y: pts[0].y + 2 }));
+  if (pts.length) push(at(pts[0].x, pts[0].y));
   for (let n = 1; n < pts.length; n++) {
-    const a = pts[n - 1], b = pts[n], steps = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / (gs / 2)));
-    for (let s = 1; s <= steps; s++) push(cellOf({ x: a.x + (b.x - a.x) * s / steps + 2, y: a.y + (b.y - a.y) * s / steps + 2 }));
+    const a = pts[n - 1], b = pts[n], steps = Math.max(1, Math.round(Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) / gs));
+    for (let s = 1; s <= steps; s++) push(at(a.x + (b.x - a.x) * s / steps, a.y + (b.y - a.y) * s / steps));
   }
   return out;
 }

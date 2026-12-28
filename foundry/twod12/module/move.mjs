@@ -1631,7 +1631,8 @@ export function moveRulesFor(tok, c, o) {
   const betweenTwo = (a, b) => a.i !== b.i && a.j !== b.j && whoAt({ i: a.i, j: b.j }) === "block" && whoAt({ i: b.i, j: a.j }) === "block";   // batch 4: two enemies corner to corner
   const cornerShut = (a, b) => ownCorners() && a.i !== b.i && a.j !== b.j && solidCorner(cornerOf(a, b));   // v0.0.983: the point between the two squares
   const blocked = (a, b) => wallBetween(pt(a), pt(b)) || cornerShut(a, b) || (!own.has(`${b.i},${b.j}`) && (cantCell(b) || (!passing && (whoAt(b) === "block" || betweenTwo(a, b)))));
-  return { cells, own, blocked, enterCost, whoAt, difficult, cantCell, cantLimits, evading, ignoring };
+  const freeOnce = m.firstFree ? (cell, from = null) => { try { return freeSquare(m, facts(cell, from)); } catch (e) { return false; } } : null;   // v0.1.24: Cuir Bouilli's free square, one a way
+  return { cells, own, blocked, enterCost, freeOnce, whoAt, difficult, cantCell, cantLimits, evading, ignoring };
 }
 
 /** v0.0.588 (playtest 14: "Diagonals are not counting for the whole turn except for the foundry ruler"): the turn's diagonal count, for an area drawn
@@ -1644,8 +1645,8 @@ export function showRange(c, squares, dest = null, par = 0, { minOne = false } =
     const tok = c.token?.object;
     if (!tok || !canvas.grid?.isSquare || squares <= 0) return;
     const hp = homePos(tok.document), o = canvas.grid.getOffset({ x: dest?.x ?? hp.x, y: dest?.y ?? hp.y });
-    const { cells, blocked, enterCost, whoAt, own, difficult, cantCell, cantLimits, evading, ignoring } = moveRulesFor(tok, c, o);
-    let area0 = reachableSpace(cells, squares, blocked, par, enterCost);   // v0.0.692: a Large creature's whole space
+    const { cells, blocked, enterCost, freeOnce, whoAt, own, difficult, cantCell, cantLimits, evading, ignoring } = moveRulesFor(tok, c, o);
+    let area0 = reachableSpace(cells, squares, blocked, par, enterCost, freeOnce);   // v0.0.692: a Large creature's whole space
     if (minOne && squares >= 1) { const have = new Set(area0.map(x => `${x.i},${x.j}`)); for (const x of oneStepSpaces(cells, blocked, enterCost)) if (!have.has(`${x.i},${x.j}`)) { have.add(`${x.i},${x.j}`); area0.push(x); } }   // v0.0.792
     // v0.0.532 (Lucas, playtest 11: "The Advance area isn't clear anymore, I think its because it isnt taking into account allies being difficult
     // terrain"): an ally's (or an Unconscious creature's) space is crossed at 1 more a step (v0.0.533; it said double) but never ended in: it is left out of the area where the

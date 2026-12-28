@@ -1,6 +1,5 @@
-// bugs-F.md, 3: a Save card's Damage button comes back while the damage's Effects are still under way, and a click on it deals the damage again.
-// Red until inline.mjs saveDamage marks the rows (damageDone) before the damage lands. Not a test of the list (its name begins with _).
-//   node foundry/twod12/tools/tests/checklist/_bug-damage-twice.mjs
+// foundry/tested-by-code.md, n1035-damage-once (v0.1.24): a Save card's Damage button is gone as soon as it is pressed. It stood on the card while the
+// damage's Effects were under way, and a second click dealt it again (inline.mjs saveDamage; test-reset/bugs-F.md, 3).
 import { check, done } from "./_kit.mjs";
 import { saveChain, rollThere, cardOn } from "./_x-f-chain.mjs";
 const T = await saveChain({ heroes: ["Aveline", "Durgan"] });

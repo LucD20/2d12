@@ -12,7 +12,7 @@ import { TWOD12 } from "./config.mjs";
 import { combatantOf } from "./combat.mjs";
 import { onceKey, onceBlocked, ignoredBy, ignoreHolds } from "./automation.mjs";
 import { bbCount, bbKey, bbAmount, BB_NAMES, saveTurned } from "./calc.mjs";
-import { bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
+import { bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, onlyLingering, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
 import { rowReaches, diceAvg, normRule, normEnds, normIfAppliedAgain, capValue, givenValue, grantedValue, chosenBlock, replaceWhole, endsSentence, sentence, plainText, whyNotWords, whenText, eotWord } from "./fxrules.mjs";
 import { diceText } from "./formula.mjs";
 import { toSlug, slugOf, termClass } from "./facts.mjs";   // v0.0.426: Lingering keeps the higher average
@@ -357,7 +357,7 @@ export function resolveModifiers(actor, ids, extra = []) {
   let favored = false, doomed = false;
   const favBy = [], doomBy = [];
   for (const id of ids ?? []) {
-    if (String(id).startsWith("syn:")) {
+    if (/^(?:syn:|turn\|)/.test(String(id))) {   // v0.1.24: a saver's rule turned around (saveTurnAround) has its Boons and Banes on the other side already
       const m = [...derivedMods(actor), ...extra].find(x => x.id === id);
       if (m) {
         sources.push({ name: m.name, boons: m.boons ?? 0, banes: m.banes ?? 0, bb: bbKey(m.bb) });
@@ -553,6 +553,8 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   if (aimUuid) olds = olds.filter(e => (e.getFlag(F, "aimUuid") ?? "") === aimUuid);
   const isBleed = hasBleed(s) || !!over?.bleed;
   const newBleed = isBleed ? bleedOf({ flags: { [F]: { rules, ends } } }) : null;
+  // v0.1.24 (book, Chapter 8, Several Lingerings): two Lingerings of one subtype are the same kind whatever gave them (Ash Catches, a card's Lingering)
+  if (newBleed && onlyLingering(rules)) olds = [...olds, ...actor.effects.filter(e => e.getFlag(F, "effectUuid") !== item.uuid && bleedOf(e) && onlyLingering(effectRules(e)))];
   if (newBleed && (again.stacking === "onePerSubtype" || isBleed)) olds = olds.filter(e => sameLingeringKind(bleedOf(e), newBleed));
   if (again.stacking === "stackSeparately") olds = [];
   // v0.1.5 (Lucas, the Effects review, 18): an Effect about its origin is one for each creature that gives it, each with its own time. A Condition with a
