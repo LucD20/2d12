@@ -28,7 +28,7 @@ check("against Sylwen", w?.inp.creatures.length === 1 && w.inp.creatures[0].name
 // ---- 2: Lingering, two turns, a swap in the second
 await K.give(syl, "Lingering", { origin: orc });
 const burns = () => K.messages.filter(m => K.dmgOf(m) && /^Lingering/.test(K.dmgOf(m).name)).map(m => K.dmgOf(m).rows[0].name.split(" ")[0]).join();
-const log = [], who = () => c.combatant.name.split(" ")[0], end = async () => { const w0 = who(), r = c.round, n = burns(); await K.endTurn(); const now = burns(); log.push(`${r}: ${w0}${now === n ? "" : ` burns ${now.slice(n.length).replace(/^,/, "")}`}`); };
+const log = [], who = () => c.combatant.name.split(" ")[0], end = async o => { const w0 = who(), r = c.round, n = burns(); await K.endTurn(o); const now = burns(); log.push(`${r}: ${w0}${now === n ? "" : ` burns ${now.slice(n.length).replace(/^,/, "")}`}`); };
 while (who() !== "Orc") await end();
 log.length = 0; const r0 = c.round;
 await end(); await end(); await end();   // the orc, Sylwen, Durgan
@@ -36,9 +36,20 @@ check("round 1: one Lingering card, at the end of Sylwen's own turn", log.join("
 log.length = 0; await end();
 const at = a => c.combatants.find(x => x.actor === a), C = await K.mod("combat"), before = burns();
 await at(syl).update({ "flags.twod12.acted": false });
+// Foundry's hook after a swap, and its prior state, are this test's guess at what Foundry sends
 const prior = { round: c.round, turn: c.turn, combatantId: at(syl).id, tokenId: at(syl).tokenId };
 await C.performSwap(c, at(syl).id, at(dur).id); Hooks.callAll("combatTurnChange", c, prior, {}); await pause(150);
-check("round 2: Sylwen swaps with Durgan as her turn begins: it is his turn, and she takes no Lingering for it", who() === "Durgan" && burns() === before, { who: who(), notes: K.notes.slice(-2) });
+check("round 2: Sylwen swaps with Durgan as her turn begins (hand-made hook): it is his turn, and she takes no Lingering for it", who() === "Durgan" && burns() === before, { who: who(), notes: K.notes.slice(-2) });
 await end(); await end();
-check("one Lingering card again, at the end of her turn, now after his", log.join("; ") === `${r0 + 1}: Orc; ${r0 + 1}: Durgan; ${r0 + 1}: Sylwen burns Sylwen` && c.round === r0 + 2, log);
+check("one Lingering card again, at the end of her turn, now after his (hand-made hook)", log.join("; ") === `${r0 + 1}: Orc; ${r0 + 1}: Durgan; ${r0 + 1}: Sylwen burns Sylwen` && c.round === r0 + 2, log);
+
+// ---- the case that v0.0.984 fixed (Lucas: "Lingering triggered at the start and end of turn"): the hook's prior state already names the creature whose turn begins
+log.length = 0; const r3 = c.round, order = c.turns.map(t => t.name.split(" ")[0]);
+for (const _ of order) await end({ late: true });
+check("with a prior state that already names the next creature (hand-made hook): still one card, at the end of her turn, none at its start", log.join("; ") === order.map(n => `${r3}: ${n}${n === "Sylwen" ? " burns Sylwen" : ""}`).join("; "), log);
+// and a turn left open beside hers: the one that ended is still the one the hook names
+while (who() !== "Sylwen") await end();
+await at(dur).update({ "flags.twod12.apTurn": `${c.round - 1}:${at(dur).id}`, "flags.twod12.apRegained": "", "flags.twod12.frozen": null });
+log.length = 0; const r4 = c.round; await end();
+check("with another creature's turn left open too (hand-made data), the turn that ends is hers: one card", log.join() === `${r4}: Sylwen burns Sylwen`, log);
 done();

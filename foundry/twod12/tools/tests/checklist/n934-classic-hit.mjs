@@ -54,9 +54,9 @@ const holds = s => s.pics.map((p, i) => (s.pics[i + 1]?.at ?? s.gone) - p.at);
 // ---- 1: Classic, a hit
 let d = await smite(2);
 const hit = await shoot(orc, () => K.applyAll(d)), n1 = hit.numbers[0], r1 = read(n1), lost = K.vigorLost(orc);
-check("the cut is 7 pictures, each held 60 ms, then gone", hit.strike?.pics.length === 7 && new Set(hit.strike.pics.map(p => p.tx)).size === 7 && holds(hit.strike).every(h => h === 60) && hit.strike.destroyed, hit.strike && holds(hit.strike));
+check("the cut is a few held pictures, then gone (v0.0.959's numbers: 7, 60 ms each)", hit.strike?.pics.length === 7 && new Set(hit.strike.pics.map(p => p.tx)).size === 7 && holds(hit.strike).every(h => h === 60) && hit.strike.destroyed, hit.strike && holds(hit.strike));
 check("it stands on the orc's center", hit.strike?.track.every(p => p.x === 550 && p.y === 550), hit.strike?.track[0]);
-check("the token jolts (5 px, then 3 back, then 1) and is back in its exact place", hit.jolts.join() === "5,-3,1" && hit.back, hit.jolts);
+check("the token jolts and is back in its exact place (v0.0.959's numbers: 5 px, then 3 back, then 1)", hit.jolts.join() === "5,-3,1" && hit.back, hit.jolts);
 check("the number is the Vigor lost, with a heart", r1.text === `−${lost}` && /damage\/v\.svg$/.test(r1.icon), { r1, lost, all: hit.numbers.map(read) });
 const parts = n1.pics.slice(-3).map(p => p.tx.canvas.did.filter(x => x[0] === "clearRect").length);
 check("at its end it breaks up in two steps (its last fifth), and never fades", n1.pics.length >= 3 && n1.pics.at(-3).tx !== n1.pics.at(-2).tx && n1.pics.at(-2).tx !== n1.pics.at(-1).tx && parts[0] === 0 && n1.gone - n1.pics.at(-2).at < 0.25 * (n1.gone - n1.born) && n1.track.every(p => p.a === 1), { parts, holds: holds(n1) });
@@ -69,7 +69,7 @@ const crit = await shoot(orc, () => K.applyAll(d)), n2 = crit.numbers[0], r2 = r
 /** The colors a number is painted with, its layers' too. */
 const NUMS = { gold: "#f0bc36", red: "#ff8a6e" }, inks = s => s.pics.length ? [...new Set(s.pics[0].tx.canvas.did.flatMap(x => (x[0] === "drawImage" && x[3]?.did ? x[3].did.map(y => y[1]) : [x[1]])))] : [];
 check("a Critical's number is gold (a plain hit's is red)", inks(n2).includes(NUMS.gold) && !inks(n2).includes(NUMS.red) && inks(n1).includes(NUMS.red) && !inks(n1).includes(NUMS.gold), { crit: inks(n2), hit: inks(n1) });
-check("and larger: 28 px letters, not 23", r2.size === 28 && r1.size === 23, { crit: r2.size, hit: r1.size });
+check("and larger (v0.0.959's numbers: 28 px letters, not 23)", r2.size === 28 && r1.size === 23, { crit: r2.size, hit: r1.size });
 check("its token returns to its exact place too", crit.jolts.length > 0 && crit.back, crit.jolts);
 
 // ---- 3: Classic, damage to Aveline's Resolve
@@ -81,7 +81,7 @@ check("damage to Resolve: the number has a brain", K.resolveLost(ave) > 0 && r3.
 // ---- 4: Classic, Hindered on the orc
 const fx = await shoot(orc, () => K.give(orc, "Hindered", { origin: ave })), name = fx.numbers.find(s => /Hindered/.test(read(s).text)), end = name?.track.at(-1), h = Math.round(23 * 1.25);
 check("Hindered's text ends clear above the orc: its lower edge over the token's top", !!name && end.y + h / 2 < orc.token.y && name.track[0].y > end.y, { from: name?.track[0].y, to: end?.y, top: orc.token.y });
-check("it stays 2.8 seconds, almost three times a number's", name?.gone - name?.born === 2800 && n1.gone - n1.born === 980, { fx: name?.gone - name?.born, number: n1.gone - n1.born });
+check("it stays almost three times as long as a number (v0.0.959's numbers: 2.8 seconds, 0.98)", name?.gone - name?.born === 2800 && n1.gone - n1.born === 980, { fx: name?.gone - name?.born, number: n1.gone - n1.born });
 needsEyes("Whether 2.8 seconds is time enough to read it.");
 
 // ---- 5: Modern
@@ -89,6 +89,6 @@ film.look = "modern";
 d = await smite(2); const plain = await shoot(orc, () => K.applyAll(d)), a = plain.texts[0];
 d = await smite(4); const gold = await shoot(orc, () => K.applyAll(d)), b = gold.texts[0];
 check("Modern: no painted pictures; a Critical's number is gold and a hit's isn't", !plain.numbers.length && !plain.strike && b?.style.fill === "#f0d48a" && a?.style.fill === "#f0a099", { hit: a?.style.fill, crit: b?.style.fill });
-check("Modern: the Critical's is larger: 28 px, not 23", b?.style.fontSize === 28 && a?.style.fontSize === 23, { hit: a?.style.fontSize, crit: b?.style.fontSize });
+check("Modern: the Critical's is larger (v0.0.959's numbers: 28 px, not 23)", b?.style.fontSize === 28 && a?.style.fontSize === 23, { hit: a?.style.fontSize, crit: b?.style.fontSize });
 check("Modern: the token jolts and returns to its exact place, both times", plain.jolts.length > 0 && gold.jolts.length > 0 && plain.back && gold.back, { plain: plain.jolts.length, gold: gold.jolts.length });
 done();

@@ -3,7 +3,7 @@
 // Expect: The Hidden marks are on the right creatures, and Goblin Shriek is offered only with Line of Effect.
 // Do: After a fight, press JSON in the Encounter Log.
 // Expect: It copies, with the map in it and no console error.
-import { npcKit, recorder, check, note, pause, until, done } from "./_x-e.mjs";
+import { npcKit, recorder, check, stale, pause, until, done } from "./_x-e.mjs";
 const K = await npcKit();
 const EL = await K.mod("enclog"), HM = await K.mod("hidemark");
 EL.registerEncounterLog(); HM.registerHideMarks();
@@ -16,21 +16,23 @@ Object.defineProperty(canvas.walls, "placeables", { configurable: true, value: [
 const film = { t: 0, sprites: [], texts: [] }, { Thing, Sprite, Text, Graphics } = recorder(film);
 globalThis.PIXI = { Sprite, Graphics, Container: Thing, Text }; foundry.canvas = { containers: { PreciseText: Text } }; canvas.interface = new Thing();
 
-const gob = K.actor("Goblin Sneak"), pal = K.actor("Goblin Sneak"), far = K.actor("Goblin Sneak"), ave = K.actor("Aveline (level 1)"), dur = K.actor("Durgan (level 1)");
-await K.start([gob, 6, 1], [ave, 3, 1], [dur, 6, 6], [pal, 3, 2], [far, 3, 6]);
+const gob = K.actor("Goblin Sneak"), pal = K.actor("Goblin Sneak"), far = K.actor("Goblin Sneak"), ave = K.actor("Aveline (level 1)"), dur = K.actor("Durgan (level 1)"), tob = K.actor("Tobin (level 1)");
+await K.start([gob, 6, 1], [ave, 3, 1], [dur, 6, 6], [pal, 3, 2], [far, 3, 6], [tob, 2, 7]);
 gob.token.name = "Goblin Sneak 1"; pal.token.name = "Goblin Sneak 2"; far.token.name = "Goblin Sneak 3";
 
-// ---- 1: Hide, with nobody targeted: the system finds from whom it can (the wall is between it and Aveline and goblin 2)
+// ---- 1: Hide, with nobody targeted: the system finds from whom it can (the wall is between it and Aveline and goblin 2: Unsensed; it hides three of the
+// goblin's four corners from Tobin, who still sees it: High Cover, so Hidden)
 await K.act(gob, "Hide", [], 2);
 const map = gob.getFlag("twod12", "hide") ?? {}, from = Object.keys(map).map(id => canvas.tokens.get(id)?.document.actor).sort((a, b) => a.token.x - b.token.x || a.token.y - b.token.y);
-check("the goblin Hides from the two the wall blocks (Aveline and goblin 2), not from Durgan nor goblin 3, who see it", from.length === 2 && from.includes(ave) && from.includes(pal) && Object.values(map).every(v => v === "unsensed"), { map, card: K.text(K.lastCard()) });
+const state = a => map[a.token.id] ?? "";
+check("the goblin is Unsensed to the two the wall blocks (Aveline and goblin 2) and Hidden to Tobin (High Cover), and nothing to Durgan and goblin 3, who see it", from.length === 3 && state(ave) === "unsensed" && state(pal) === "unsensed" && state(tob) === "hidden", { map, card: K.text(K.lastCard()) });
 /** The words drawn on the map when this token is selected, each with the creature it stands under. */
 const marks = a => {
   film.texts.length = 0; Hooks.callAll("controlToken", a.token.object, true);
-  return film.texts.map(t => { let o = t, x = t.width / 2, y = 0; while (o) { x += o.position.x; y += o.position.y; o = o.parent; } const who = [gob, ave, dur, pal, far].find(z => Math.abs(z.token.x + 50 - x) < 50 && y >= z.token.y + 90 && y < z.token.y + 150); return `${t.text} under ${who?.token.name ?? `${x},${y}`}`; }).sort();
+  return film.texts.map(t => { let o = t, x = t.width / 2, y = 0; while (o) { x += o.position.x; y += o.position.y; o = o.parent; } const who = [gob, ave, dur, pal, far, tob].find(z => Math.abs(z.token.x + 50 - x) < 50 && y >= z.token.y + 90 && y < z.token.y + 150); return `${t.text} under ${who?.token.name ?? `${x},${y}`}`; }).sort();
 };
 const drawn = marks(gob);
-check("selected, its marks are drawn under those two and under nobody else", drawn.join() === "Unsensed under Aveline (level 1),Unsensed under Goblin Sneak 2", drawn);
+check("selected, its marks are drawn under those three, each with its word, and under nobody else", drawn.join() === "Hidden under Tobin (level 1),Unsensed under Aveline (level 1),Unsensed under Goblin Sneak 2", drawn);
 check("another goblin selected draws no mark", !marks(far).length);
 
 // ---- Goblin Shriek: goblin 1 (behind the wall from Aveline) and goblin 3 (in the open) as she takes goblin 2 Down
@@ -56,5 +58,5 @@ check("after the fight, the log's window has JSON and its Copy button", opened &
 check("it copies one text, a whole JSON of the fight", text0.length === 1 && out?.log?.length > 0 && JSON.stringify(out.creatures).includes("Goblin Sneak") && K.notes.some(n => n.text === "Encounter JSON copied."), { copies: text0.length, keys: Object.keys(out ?? {}), notes: K.notes.slice(-2) });
 check("with the fight's map in it: 12 by 10 squares and the wall", out?.map?.cols === 12 && out.map.rows === 10 && out.map.grid.length === 12 && out.map.grid.every(r => r.length === 14) && out.map.walls.length === 1, out?.map && { cols: out.map.cols, rows: out.map.rows, walls: out.map.walls });
 check("and no error or warning on the console", !errors.length && !K.ash.warns.length, { errors, warns: K.ash.warns.map(w => w.slice(0, 200)) });
-note("JSON shows the text; the Copy button beside it copies (enclog.mjs, since v0.0.488).");
+stale("wrong from the start: JSON only shows the text; the Copy button beside it copies (enclog.mjs, since v0.0.488)");
 done();

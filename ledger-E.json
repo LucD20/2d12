@@ -35,6 +35,11 @@
         "n": 2,
         "claims": [
           {
+            "text": "The first to run of this test, and its real answer: one Lingering card a round with Foundry's own combat (the real updateCombat and combatTurnChange, in their order, at each End Turn and at a real swap).",
+            "by": "script",
+            "how": "Start a combat of three, give one Lingering, press End Turn through combat.nextTurn() for two rounds, swap in the second through the dock's button, and count the chat's Lingering damage cards with the combatant that was ending. Log each combatTurnChange's prior (combatantId, tokenId, turn) beside combat.combatant: the headless test only guesses it."
+          },
+          {
             "text": "One Lingering card a round, at the end of the creature's own turn.",
             "by": "code",
             "check": "round 1: one Lingering card, at the end of Sylwen's own turn",
@@ -45,9 +50,9 @@
             }
           },
           {
-            "text": "A swap as its turn begins gives no Lingering for the turn it gave away.",
+            "text": "A swap as its turn begins gives no Lingering for the turn it gave away. (The hook after the swap and its prior state are made by the test.)",
             "by": "code",
-            "check": "round 2: Sylwen swaps with Durgan as her turn begins: it is his turn, and she takes no Lingering for it",
+            "check": "round 2: Sylwen swaps with Durgan as her turn begins (hand-made hook)",
             "mutation": {
               "file": "module/turnend.mjs",
               "find": "if (c?.getFlag?.(F, \"frozen\")) c = null;",
@@ -55,9 +60,9 @@
             }
           },
           {
-            "text": "In the round of the swap there is still one card, at the end of its own turn, now later.",
+            "text": "In the round of the swap there is still one card, at the end of its own turn, now later. (The same hand-made hook.)",
             "by": "code",
-            "check": "one Lingering card again, at the end of her turn, now after his",
+            "check": "one Lingering card again, at the end of her turn, now after his (hand-made hook)",
             "mutation": {
               "file": "module/combat.mjs",
               "find": "{ _id: c.id, initiative: of,",
@@ -65,9 +70,24 @@
             }
           },
           {
-            "text": "The same with Foundry's own combat: the real updateCombat and combatTurnChange, in their order, at each End Turn and at a real swap.",
-            "by": "script",
-            "how": "Start a combat of three, give one Lingering, press End Turn through combat.nextTurn() for two rounds, swap in the second through the dock's button, and count the chat's Lingering damage cards with the combatant that was ending."
+            "text": "When the hook's prior state already names the creature whose turn begins (what v0.0.984 fixed), there is still one card, at the end of the creature's own turn. (That prior state is made by the test.)",
+            "by": "code",
+            "check": "with a prior state that already names the next creature (hand-made hook)",
+            "mutation": {
+              "file": "module/turnend.mjs",
+              "find": "if (open) c = combat.combatants.get(open) ?? null;",
+              "replace": "if (open) c = cur;"
+            }
+          },
+          {
+            "text": "With another creature's turn left open too, the turn that ends is still the one the hook names. (The open turn is written by the test.)",
+            "by": "code",
+            "check": "with another creature's turn left open too (hand-made data)",
+            "mutation": {
+              "file": "module/turnend.mjs",
+              "find": "let c = endedCombatant(combat, prior) ?? null;",
+              "replace": "let c = combat.combatant ?? null;"
+            }
           }
         ]
       }
@@ -89,9 +109,36 @@
             }
           },
           {
-            "text": "It acts in squads of 2: four of them roll Initiative twice, two at each place.",
+            "text": "Never more than 2: three put in one squad by the GM get the Initiative window's warning.",
             "by": "code",
-            "check": "Initiative for four of them: two rolls, two squads of 2, each at one place",
+            "check": "three in one squad: the Initiative window's warning says the rule is up to 2",
+            "mutation": {
+              "file": "module/roundrules.mjs",
+              "find": "export const MINION_SQUAD = 2;",
+              "replace": "export const MINION_SQUAD = 3;"
+            }
+          },
+          {
+            "text": "It acts in squads of 2: six of them roll Initiative three times. (Hand-made: the six are made one creature by the test.)",
+            "by": "code",
+            "check": "Initiative for six of them (hand-made data): three rolls, three squads of 2 on its card",
+            "mutation": [
+              {
+                "file": "module/roundrules.mjs",
+                "find": "export const MINION_SQUAD = 2;",
+                "replace": "export const MINION_SQUAD = 3;"
+              },
+              {
+                "file": "module/roundrules.mjs",
+                "find": "Math.max(Math.ceil(n / 2), ...valid, 0)",
+                "replace": "Math.max(Math.ceil(n / 3), ...valid, 0)"
+              }
+            ]
+          },
+          {
+            "text": "The two of a squad share one place of the order.",
+            "by": "code",
+            "check": "each squad of 2 at one place of the order",
             "mutation": {
               "file": "module/initwindow.mjs",
               "find": "for (const m of sqMembers.slice(1)) updates.push({ _id: m, initiative: r.total,",
@@ -101,7 +148,7 @@
           {
             "text": "The turn dock shows the 3 ticks and each squad of 2 as one place.",
             "by": "script",
-            "how": "With four Ash Acolytes rolled in a scratch combat, read the dock's DOM: the ticks drawn on each Acolyte's cell, and that each pair shares one place's frame."
+            "how": "With six Ash Acolytes dragged from the Actors tab and rolled in a scratch combat, read the dock's DOM: the ticks drawn on each Acolyte's cell, and that each pair shares one place's frame. Read their combatants first: six tokens of one actor share its actorId, and each has its own name (the headless test makes both by hand)."
           }
         ]
       },
@@ -154,18 +201,34 @@
         "n": 4,
         "claims": [
           {
-            "text": "The card has the Evade 1 button. (Red: no card of Bite has it, and a Bite that misses gives no Evade at all.)",
-            "by": "code",
-            "check": "Bite's card has an Evade 1 button",
-            "mutation": null,
-            "bug": true
+            "text": "The card has the Evade 1 button.",
+            "by": "stale",
+            "now": "wrong from the start: no card of Bite has the button; when its damage lands, the Evade 1 starts by itself (the note of the wolf's Hit and Run says the button too: for Lucas to decide, bugs-E.md)",
+            "evidence": "module/actions.mjs:2400-2402 applyAfterHtml (a button only for a Version with no Tiers, since v0.0.250) and module/ccdamage.mjs:397-400 runChainIn, both there before the test's text (v0.0.836)"
           },
           {
-            "text": "After a Bite that misses, the Wolf can still Evade 1. (Red, the same bug.)",
+            "text": "After a Bite that misses, the Wolf can still Evade 1. (Red: a Tier 1 gives neither a button nor an Evade.)",
             "by": "code",
             "check": "a Bite that misses gives the Evade 1 too, by a button or by itself (Hit and Run: after the wolf uses Bite)",
             "mutation": null,
             "bug": true
+          },
+          {
+            "text": "Until that damage is applied, no Evade starts.",
+            "by": "code",
+            "check": "its damage rolled and not applied: no Evade yet",
+            "mutation": [
+              {
+                "file": "module/actions.mjs",
+                "find": "const autoEvade = autoEffectEvadeTag(version);",
+                "replace": "const autoEvade = autoEffectEvadeTag(version) || (/@Move\\[(evade[^\\]]*)\\]/.exec(version?.after ?? \"\")?.[1] ?? \"\");"
+              },
+              {
+                "file": "module/actions.mjs",
+                "find": "startAfterLanding(cmsg, () => handleMove(",
+                "replace": "((m, go) => go())(cmsg, () => handleMove("
+              }
+            ]
           },
           {
             "text": "A Bite that lands gives the Evade 1 by itself, once its damage is applied.",
@@ -362,13 +425,23 @@
             }
           },
           {
-            "text": "The Aura reaches its allies within 2 squares, and nobody else.",
+            "text": "The Aura reaches its allies within 2 squares, and nobody else: not an enemy as near.",
             "by": "code",
-            "check": "the Aura covers the ally at 2 squares, not the one at 3, nor the enemy",
+            "check": "the Aura covers the ally at 2 squares, not the one at 3, nor the enemy at 2",
             "mutation": {
-              "file": "packs/_source/npcs/ash-priest.npc.json",
-              "find": "\"size\": 2",
-              "replace": "\"size\": 3"
+              "file": "module/aura.mjs",
+              "find": "(who === \"allies\" && ally)",
+              "replace": "who === \"allies\""
+            }
+          },
+          {
+            "text": "An enemy within 2 squares has no Boon on its Save.",
+            "by": "code",
+            "check": "the enemy at 2 squares has no Boon on its Save",
+            "mutation": {
+              "file": "module/aura.mjs",
+              "find": "(who === \"allies\" && ally)",
+              "replace": "who === \"allies\""
             }
           },
           {
@@ -1034,7 +1107,7 @@
           {
             "text": "The cut is a few held pictures: 7, 60 ms each, and then it is gone.",
             "by": "code",
-            "check": "the cut is 7 pictures, each held 60 ms, then gone",
+            "check": "the cut is a few held pictures, then gone (v0.0.959's numbers: 7, 60 ms each)",
             "mutation": {
               "file": "module/classicfx.mjs",
               "find": "hold: 60,",
@@ -1054,7 +1127,7 @@
           {
             "text": "The token jolts and is back in its exact place.",
             "by": "code",
-            "check": "the token jolts (5 px, then 3 back, then 1) and is back in its exact place",
+            "check": "the token jolts and is back in its exact place (v0.0.959's numbers: 5 px, then 3 back, then 1)",
             "mutation": {
               "file": "module/classicfx.mjs",
               "find": "jolt: [0, 0, 5, -3, 1, 0, 0]",
@@ -1110,7 +1183,7 @@
           {
             "text": "And larger.",
             "by": "code",
-            "check": "and larger: 28 px letters, not 23",
+            "check": "and larger (v0.0.959's numbers: 28 px letters, not 23)",
             "mutation": {
               "file": "module/floattext.mjs",
               "find": "gs * (t.crit ? 0.28 : 0.23)",
@@ -1165,7 +1238,7 @@
           {
             "text": "It stays 2.8 seconds.",
             "by": "code",
-            "check": "it stays 2.8 seconds, almost three times a number's",
+            "check": "it stays almost three times as long as a number (v0.0.959's numbers: 2.8 seconds, 0.98)",
             "mutation": {
               "file": "module/floattext.mjs",
               "find": "CLASSIC_FX = { dur: 2800, rise: 42 }",
@@ -1201,7 +1274,7 @@
           {
             "text": "And larger.",
             "by": "code",
-            "check": "Modern: the Critical's is larger: 28 px, not 23",
+            "check": "Modern: the Critical's is larger (v0.0.959's numbers: 28 px, not 23)",
             "mutation": {
               "file": "module/floattext.mjs",
               "find": "gs * (t.crit ? 0.28 : 0.23)",
@@ -1340,9 +1413,9 @@
         "n": 1,
         "claims": [
           {
-            "text": "The goblin is hidden from the right creatures: those that can't see it, and no other.",
+            "text": "The goblin is hidden from the right creatures: Unsensed to those that can't see it, Hidden to the one it has High Cover against, and nothing to the others.",
             "by": "code",
-            "check": "the goblin Hides from the two the wall blocks (Aveline and goblin 2), not from Durgan nor goblin 3, who see it",
+            "check": "the goblin is Unsensed to the two the wall blocks (Aveline and goblin 2) and Hidden to Tobin (High Cover)",
             "mutation": {
               "file": "module/hide.mjs",
               "find": "seesYou: await seesBySight(tok, me)",
@@ -1350,13 +1423,13 @@
             }
           },
           {
-            "text": "Selected, its marks are drawn under those creatures and under nobody else. (They read Unsensed here: a creature that can't see it. Hidden is for High Cover.)",
+            "text": "Selected, its marks are drawn under those creatures, each with its word (Unsensed, Hidden), and under nobody else.",
             "by": "code",
-            "check": "selected, its marks are drawn under those two and under nobody else",
+            "check": "selected, its marks are drawn under those three, each with its word, and under nobody else",
             "mutation": {
               "file": "module/hidemark.mjs",
-              "find": "const oc = ctr(obs); pl.position.set(oc.x, oc.y + rad(obs) + pl.height + 4);",
-              "replace": "const oc = ctr(hider); pl.position.set(oc.x, oc.y + rad(obs) + pl.height + 4);"
+              "find": "MK.plate([state === \"hidden\" ? \"Hidden\" : \"Unsensed\"]",
+              "replace": "MK.plate([\"Unsensed\"]"
             }
           },
           {
@@ -1390,7 +1463,13 @@
         "n": 2,
         "claims": [
           {
-            "text": "The log's window has JSON, with a Copy button beside its text (JSON alone only shows it: v0.0.488).",
+            "text": "Pressing JSON copies.",
+            "by": "stale",
+            "now": "wrong from the start: JSON only shows the text in the window; the Copy button beside it copies it",
+            "evidence": "module/enclog.mjs:1296 (data-fmt sets the format and draws again) and its Copy button, since v0.0.488; the test is of v0.0.949"
+          },
+          {
+            "text": "The log's window has JSON, with a Copy button beside its text.",
             "by": "code",
             "check": "after the fight, the log's window has JSON and its Copy button",
             "mutation": {
@@ -1474,13 +1553,13 @@
             }
           },
           {
-            "text": "The Evade hasn't started when that card posts.",
+            "text": "A quarter of a second after that card posts, the Evade hasn't started.",
             "by": "code",
-            "check": "when the card posts, her Evade hasn't started",
+            "check": "a quarter of a second after that card, her Evade hasn't started",
             "mutation": {
               "file": "module/evadeafter.mjs",
-              "find": "if (!cc?.hasDamage) return true;",
-              "replace": "if (cc?.hasDamage) return true;"
+              "find": "const WAIT_MS = 600;",
+              "replace": "const WAIT_MS = 0;"
             }
           },
           {
@@ -1533,8 +1612,8 @@
           {
             "text": "\"A Darting Blade that deals no damage\" is no Tier of the card today.",
             "by": "stale",
-            "now": "Darting Blade's Tier 1 deals [Mod], so a real use always has damage to apply and the Evade comes once it is applied; \"no damage\" is a hit that Guard or a Resistance takes whole.",
-            "evidence": "packs/_source/pcs/sylwen-level-1.pc.json (Darting Blade, versions[0].t1); module/evadeafter.mjs:12 (v0.0.880)"
+            "now": "wrong from the start: Darting Blade's Tier 1 deals [Mod], so a real use always has damage to apply and the Evade comes once it is applied; \"no damage\" is a hit that Guard or a Resistance takes whole.",
+            "evidence": "packs/_source/pcs/sylwen-level-1.pc.json (Darting Blade, versions[0].t1; book/cards/stage0/archer.json had the same Tier 1 at v0.0.775); module/evadeafter.mjs:12 (v0.0.880); the test is of v0.0.889"
           }
         ]
       },
@@ -1564,8 +1643,8 @@
           {
             "text": "It lists Last Gasp by itself.",
             "by": "stale",
-            "now": "A Tier 2 learns one group, which the player picks in the window; the card lists only the one picked.",
-            "evidence": "module/assess.mjs:8-9 and 140 (v0.0.977)"
+            "now": "wrong from the start: A Tier 2 learns one group, which the player picks in the window; the card lists only the one picked.",
+            "evidence": "module/assess.mjs:4-10: one group picked on a Tier 2 since v0.0.655, Last Gasp one of them since v0.0.775; the test is of v0.0.889"
           }
         ]
       }
@@ -1629,8 +1708,8 @@
           {
             "text": "The card reads as a Reaction that answers a movement already made.",
             "by": "stale",
-            "now": "Since v0.1.20 it is an Interrupt: \"An enemy within 2 squares of the guard would move\". It is still offered after the drag, for the last square within 2 that she left.",
-            "evidence": "packs/_source/npcs/pyre-guard.npc.json (Not One Step: reactionKind, triggerText; v0.1.20)"
+            "now": "older than the code: since v0.1.20 it is an Interrupt: \"An enemy within 2 squares of the guard would move\". It is still offered after the drag, for the last square within 2 that she left.",
+            "evidence": "packs/_source/npcs/pyre-guard.npc.json (Not One Step: reactionKind, triggerText; v0.1.20); book/cards/stage0/bestiary.json changed it from a Trigger to an Interrupt in v0.1.20, the test is of v0.0.899"
           }
         ]
       },

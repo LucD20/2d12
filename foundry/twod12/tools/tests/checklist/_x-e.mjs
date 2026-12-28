@@ -1,6 +1,9 @@
 // Shared by group E's tests (NPC cards and hit effects: ash-*, n890-*, n892-*, n899-*, n902-*, n934-*, n984-orc-charge, last-gasp, w949-gm-looks):
 // a fight where the system's own hooks run (turns, conditions, moments, areas, going Down) and an Action goes from its use to its landed damage.
 // Nothing here stands in for a rule: it registers the modules' hooks as twod12.mjs does at init, and calls the functions the buttons call.
+// What it plays for Foundry, by hand: the turn's end. K.endTurn moves combat.turn and fires combatTurnChange (updateCombat only when the round changes); the
+// system's own Combat.nextTurn (combat.mjs: the turn's log, the squad's order) doesn't run. Every "ends with his turn" and "at the end of its turn" of these
+// tests rests on that; Foundry's real order is the script's part (n984-orc-charge, n892-templar).
 import { magicKit } from "./_c-magic.mjs";
 export * from "./_kit.mjs";
 export { aim, use } from "./_kit-chain.mjs";
@@ -188,10 +191,11 @@ export async function npcKit() {
     /** The Reactions messages still open, and the click on one of their rows. */
     live: () => K.messages.map(m => m.getFlag?.(F, "rx")).filter(s => s && !s.done),
     rxClick: (st, k, i) => MO.rxClick(K.messages.find(m => m.getFlag?.(F, "rx")?.id === st.id), { dataset: { twod12: k, row: String(i) }, tagName: "DIV" }),
-    /** End Turn, with the hook Foundry calls for it. */
-    async endTurn() {
+    /** End Turn, with the hook Foundry calls for it. late: the hook's prior state already names the creature whose turn begins (the case v0.0.984 fixed). */
+    async endTurn({ late = false } = {}) {
       const c = game.combat, prior = { round: c.round, turn: c.turn, combatantId: c.combatant.id, tokenId: c.combatant.tokenId };
       c.turn += 1; if (c.turn >= c.turns.length) { c.turn = 0; c.round += 1; Hooks.callAll("updateCombat", c, { round: c.round, turn: c.turn }, {}, "gm"); }
+      if (late) Object.assign(prior, { round: c.round, turn: c.turn, combatantId: c.combatant.id, tokenId: c.combatant.tokenId });
       Hooks.callAll("combatTurnChange", c, prior, {}); await pause(120);
     },
     vigorLost: a => (a.system.damage?.bodyLethal ?? 0) + (a.system.damage?.bodyNonlethal ?? 0),

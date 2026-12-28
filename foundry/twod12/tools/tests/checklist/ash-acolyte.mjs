@@ -11,22 +11,29 @@
 // Expect: The Wolf moves on any path.
 // Do: When an Acolyte is Pushed into the ravine of The Sunken Road.
 // Expect: Nothing automatic: the ravine is the GM's, and a Minor enemy pushed in dies.
-import { npcKit, check, pause, until, done, chipsIn } from "./_x-e.mjs";
+import { npcKit, check, stale, pause, until, done, chipsIn } from "./_x-e.mjs";
 const K = await npcKit();
-const acos = [1, 2, 3, 4].map(n => K.actor("Ash Acolyte", { name: `Ash Acolyte ${n}` })), dur = K.actor("Durnik Hearthguard (level 1)"), wolf = K.actor("Wolf"), aco = acos[0];
-await K.start([dur, 9, 5], [acos[0], 6, 5], [acos[1], 6, 6], [acos[2], 6, 7], [acos[3], 6, 8], [wolf, 8, 9]);
+const acos = [1, 2, 3, 4, 5, 6].map(n => K.actor("Ash Acolyte", { name: `Ash Acolyte ${n}` })), dur = K.actor("Durnik Hearthguard (level 1)"), wolf = K.actor("Wolf"), aco = acos[0];
+await K.start([dur, 9, 5], [acos[0], 6, 5], [acos[1], 6, 6], [acos[2], 6, 7], [acos[3], 6, 8], [acos[4], 1, 6], [acos[5], 1, 7], [wolf, 8, 9]);
 const c = game.combat, at = a => c.combatants.find(x => x.actor === a);
 
 // ---- 1: ticks, squads
 check("an Ash Acolyte has 3 ticks", aco.system.isMinion && aco.system.ticksMax === 3 && aco.system.ticksLeft === 3, { max: aco.system.ticksMax, left: aco.system.ticksLeft });
-// four tokens of one creature, as they are dragged from the Actors tab: each Acolyte's combatant points at the same world actor
+// six tokens of one creature (six, not four: squads of 3 would split four in 2 and 2 as well), as they are dragged from the Actors tab: each Acolyte's
+// combatant is made to point at the same world actor (hand-made data)
 for (const a of acos) { at(a).actorId = acos[0].id; at(a).initiative = null; }
 for (const [i, a] of acos.entries()) { a.token.name = `Ash Acolyte ${i + 1}`; a.name = "Ash Acolyte"; }
 const IW = await K.mod("initwindow");
-K.dice = [3, 4, 9, 6]; await IW.rollCreatures(c, acos.map(a => at(a).id)); K.dice = [];
+// three put together by the GM in the Initiative window (the setting its Build Squad writes), as the window's own functions read them
+const IM = await K.mod("initmodel"), trio = acos.slice(0, 3); for (const a of trio) await at(a).update({ "flags.twod12.init": { sqId: "gm1" } });
+const warned = IM.squadsOf(IW.creaturesOf(c)).filter(s => s.length === 3).flatMap(IM.warnsOf);
+check("three in one squad: the Initiative window's warning says the rule is up to 2", warned.join() === "3 in this squad: the rule is up to 2", warned);
+for (const a of trio) await at(a).update({ "flags.twod12.init": null });
+K.dice = [3, 4, 9, 6, 2, 3]; await IW.rollCreatures(c, acos.map(a => at(a).id)); K.dice = [];
 const rolled = acos.map(a => at(a).initiative), by = new Map(); rolled.forEach((n, i) => by.set(n, [...(by.get(n) ?? []), i + 1]));
 const card = K.text(K.lastCard());
-check("Initiative for four of them: two rolls, two squads of 2, each at one place", by.size === 2 && [...by.values()].every(l => l.length === 2) && /Ash Acolyte \d \+ \d[\s\S]*Ash Acolyte \d \+ \d/.test(card), { rolled, card: card.slice(0, 300) });
+check("Initiative for six of them (hand-made data): three rolls, three squads of 2 on its card", new Set(rolled).size === 3 && (card.match(/Ash Acolyte \d \+ \d(?! \+)/g) ?? []).length === 3, { rolled, card: card.slice(0, 300) });
+check("each squad of 2 at one place of the order", by.size === 3 && [...by.values()].every(l => l.length === 2), rolled);
 
 // ---- 2: a lost tick
 await K.floating();
@@ -51,7 +58,8 @@ check("Ember Toss, applied: Durnik loses Resolve and no Vigor", K.resolveLost(du
 await wolf.token.update({ x: 800, y: 500 }, { twod12Move: "undo" }); K.ash.turnOf(wolf); await K.fresh(wolf);
 const evade = m => K.chips(m).filter(x => x.kind === "Move" && x.cfg.kind === "evade"), flags = () => Number(K.flag(wolf, "evadeMove")) || 0;
 const [two] = await K.act(wolf, "Bite", [dur], 2), d2 = await K.rollDamage(two);
-check("Bite's card has an Evade 1 button", evade(two).length === 1 && evade(two)[0].label === "Evade 1", K.chips(two).map(x => x.label));
+if (!evade(two).length) stale("wrong from the start: Bite's card has no Evade 1 button; when its damage lands, the Evade 1 starts by itself (actions.mjs applyAfterHtml: a button only for a Version with no Tiers)");
+check("its damage rolled and not applied: no Evade yet", !!d2 && flags() === 0, flags());
 K.applyAll(d2); await until(flags, 1000);
 check("a Bite that lands gives the Wolf its Evade 1, by itself, once the damage is applied", flags() === 1, flags());
 check("a Tier 2 doesn't make Durnik Prone", !dur.statuses.has("prone"));
