@@ -6,14 +6,14 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 |---|---|---|---|---|---|
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 30.4 | 332 |
 | 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 51.5 | 489 |
-| 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 68.7 | 672 |
+| 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 68.9 | 673 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 16.0 | 253 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 9.5 | 125 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 0.9 | 72 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 9.1 | 139 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 14.4 | 162 |
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 49.5 | 298 |
-| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 10.0 | 169 |
+| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 10.1 | 169 |
 | 11-folk.md | Folk | folk |  | 4.1 | 100 |
 | 12-paladin.md | Paladin | paladin |  | 1.7 | 62 |
 | 13-archer.md | Archer | archer |  | 2.3 | 68 |
@@ -152,27 +152,27 @@ Open (to be decided) boxes: 375: "No Zenith is written yet: Zeniths start at lev
 - 390: ## Flanking
 - 418: ## Line of Effect
 - 431: ## Cover
-- 451: ## Areas
-- 461:   ### Cover against an area
-- 465:   ### Emanation
-- 475:   ### Aura
-- 479:   ### Burst
-- 485:   ### Line
-- 510:   ### Trail
-- 517:   ### Cone
-- 537:   ### Over heads and under feet
-- 550:   ### Other areas
-- 557: ## Light
-- 569:   ### Bright
-- 573:   ### Dim
-- 577:   ### Darkness
-- 581: ## Senses
-- 619:   ### Hiding
-- 637:   ### Sight Senses
-- 644:   ### Other Senses
-- 663:   ### Rules Every Sense Follows
+- 452: ## Areas
+- 462:   ### Cover against an area
+- 466:   ### Emanation
+- 476:   ### Aura
+- 480:   ### Burst
+- 486:   ### Line
+- 511:   ### Trail
+- 518:   ### Cone
+- 538:   ### Over heads and under feet
+- 551:   ### Other areas
+- 558: ## Light
+- 570:   ### Bright
+- 574:   ### Dim
+- 578:   ### Darkness
+- 582: ## Senses
+- 620:   ### Hiding
+- 638:   ### Sight Senses
+- 645:   ### Other Senses
+- 664:   ### Rules Every Sense Follows
 
-Open (to be decided) boxes: 102: "Swimming, currents and holding your breath aren't written yet. Until t"; 107: "Flying isn't written yet: going up and down, ending a turn in the air,"; 112: "Burrowing isn't written yet: surfacing, submerging and underground For"; 117: "Teleporting isn't written yet: Line of Effect, Line of Sight and break"; 191: "Falling isn't written yet: what a creature moved over an edge does, an"; 428: "Targeting walls and objects, and hitting a creature behind a wall you "; 554: "Lines wider than 1 square are not written yet."
+Open (to be decided) boxes: 102: "Swimming, currents and holding your breath aren't written yet. Until t"; 107: "Flying isn't written yet: going up and down, ending a turn in the air,"; 112: "Burrowing isn't written yet: surfacing, submerging and underground For"; 117: "Teleporting isn't written yet: Line of Effect, Line of Sight and break"; 191: "Falling isn't written yet: what a creature moved over an edge does, an"; 428: "Targeting walls and objects, and hitting a creature behind a wall you "; 555: "Lines wider than 1 square are not written yet."
 
 ## 04-health.md: Chapter 4: Health
 

@@ -117,7 +117,7 @@ You pay after the casting and every Reaction to it are resolved, even if the spe
 
 ## Held Magic
 
-[Woven] and [Sustained] spells stay only while you **hold** them.
+[Woven] and [Sustained] spells stay only while you **hold** them. On a card, **while woven** and **while sustained** mean while you hold that spell.
 
 - **Woven.** You can hold one [Woven] spell at a time: casting another ends the first. It lasts as long as its card says, or until the encounter ends if it doesn't say.
 - **Sustained.** A [Sustained] spell lasts 1 round. On each of your turns after the one you cast it in, you can pay **1 AP**, once, to make it last 1 more round. You can pay at any point of the turn, or with the AP you regain at its end (see [[Action Points]]): if you still haven't paid then, the spell ends, whatever rounds it has left. Paying is not an Action. You can hold as many [Sustained] spells as you can pay for.

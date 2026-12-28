@@ -230,5 +230,5 @@ Only 2 holds back a part of the chapter (section 10). The rest can be written wi
 ## 15. Before writing the chapter
 
 - **The new class pages are in `main`** (2026-12-23). Chapter 10's "The First Spells" holds the seven spells of the Kineticist and the Witch, the class pages link to that heading (keep it), and a Kineticist casts only the active Gate's spells. Foundry follows in its own pack.
-- **The spell cards are placeholders. [84]** The chapter's rules don't lean on one. Two cards in use don't fit the rules as written: Cinder Stride isn't [Power] (section 1), and Mind Needle is [Innate] but stands among spells anyone can choose.
+- **The spell cards are placeholders. [84]** The chapter's rules don't lean on one.
 - **Not designed:** the list of outside spells and the small magic, Magic Talents (seeds: the record's 5l), bringing back the dead, Blood. The flavor waits in the record's 5p. [96]
