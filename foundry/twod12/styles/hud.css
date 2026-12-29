@@ -116,7 +116,9 @@
   width: 100%;
   height: 100%;
   display: grid;
-  grid-template-columns: minmax(216px, 260px) minmax(0, 1fr) minmax(200px, 298px) 70px;
+  /* v0.1.25 (w949-sylwen-looks): with minmax(216px, 260px) and minmax(200px, 298px) the side columns took their most first, so on a HUD 700 px wide the
+     Actions had 48 px and their Distance none. Under about 900 px the sides now give way, down to the same least; wider, nothing changes. */
+  grid-template-columns: clamp(216px, 29%, 260px) minmax(0, 1fr) clamp(200px, 33.2%, 298px) 70px;
   background: color-mix(in srgb, var(--ui-panel) 82%, transparent);
   backdrop-filter: blur(8px);
   color: var(--ui-ink);
@@ -127,7 +129,7 @@
   overflow: visible;
 }
 .twod12-hud:not(.with-hot) .h3-wrap {
-  grid-template-columns: minmax(216px, 260px) minmax(0, 1fr) minmax(200px, 298px);
+  grid-template-columns: clamp(216px, 29%, 260px) minmax(0, 1fr) clamp(200px, 33.2%, 298px);
 }
 .twod12-hud:not(.with-hot) .h3-hot {
   display: none;
@@ -922,10 +924,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* v0.0.969 (Lucas): against the target: in range, at long range (Banes), out of reach */
-.twod12-hud .h3-dist.d-in { color: var(--ui-ok-ink); }
-.twod12-hud .h3-dist.d-long { color: var(--ui-gold); }
-.twod12-hud .h3-dist.d-out { color: var(--ui-bane); }
+/* v0.0.969 (Lucas): against the target: in range, at long range (Banes), out of reach. v0.1.25 (n928): with a little of the page's ink in it, each
+   reads at 4.5 to 1 on a hovered line over a dark map too (in Light they were 3.8, 3.6 and 4.4) */
+.twod12-hud .h3-dist.d-in { color: color-mix(in srgb, var(--ui-ok-ink) 75%, var(--ui-ink)); }
+.twod12-hud .h3-dist.d-long { color: color-mix(in srgb, var(--ui-gold) 70%, var(--ui-ink)); }
+.twod12-hud .h3-dist.d-out { color: color-mix(in srgb, var(--ui-bane) 85%, var(--ui-ink)); }
 .twod12-hud .hb-gr .hb-ln > .h3-dist { display: none; }
 /* v0.0.885 (Lucas, Ash Cult playtest): the pools an Action damages, before its Distance, in the pools' colors */
 .twod12-hud .h3-pool { margin-right: 4px; font-weight: 700; }
