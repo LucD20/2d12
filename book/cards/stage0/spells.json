@@ -203,7 +203,7 @@
    "body": [
     {
      "label": "Special",
-     "text": "Prone's Bane doesn't apply to this Action. If the target is Prone, Immobilized, or occupies a square of Difficult Terrain, use the second damage line instead."
+     "text": "Prone's Bane doesn't apply to this Action. If the target is Prone, Immobilized, or occupies a square of physical Difficult Terrain on the ground, use the second damage line instead."
     },
     {
      "label": "Attack",
@@ -278,7 +278,7 @@
     },
     {
      "label": "Effect",
-     "text": "On a Tier 2 or 3, shards burst into a Cone 2 starting from the target's square, aimed away from you: each other creature in the Cone takes [V] 1d4! Co (no roll). If a wall or solid obstacle occupies the first square of the Cone, the shards rebound into the target for [V] 1d4! Co instead."
+     "text": "On a Tier 2 or 3, shards burst into a Cone 2 starting from the target's square (any square they occupy if Large or bigger), aimed away from you (your choice of straight or corner when angled): each other creature in the Cone takes [V] 1d4! Co (no roll). If a wall (Low or Full) or solid obstacle occupies the first square of the Cone, the shards rebound into the target for [V] 1d4! Co instead."
     }
    ],
    "overcast": {
@@ -313,20 +313,19 @@
    "body": [
     {
      "label": "Effect",
-     "text": "Mundane fires in the Area go out, and Hazardous Terrain that deals Fire damage from a spell or magical effect whose Fire rank is equal to or lower than this casting's Water rank has no effect in the Area's squares while this spell lasts. For 2 rounds, the Area is ankle-deep freezing water: any creature that falls Prone in the Area, or ends their turn Prone in the Area, takes [V] 1d6! Co (once per turn-cycle)."
+     "text": "Placed on solid ground (1 square high). Mundane fires in the Area go out, and Hazardous Terrain that deals Fire damage from a spell or magical effect whose Fire rank is equal to or lower than this casting's Water rank has no effect in the Area's squares while this spell lasts. For 2 rounds, the Area is ankle-deep freezing water: any creature that falls Prone in the Area, or ends their turn Prone in the Area, takes [V] 1d6! Co (once per turn-cycle)."
     }
    ],
    "overcast": {
     "school": [
      "carry",
      "echo",
-     "safe",
-     "heighten"
+     "safe"
     ],
     "stretches": [
      {
       "surge": 1,
-      "text": "when you cast this spell, each creature in the Area makes an Instinct Save against your Power DC: Tier 1, Prone; Tier 2, Pushed 1 from the Burst's center; Tier 3, No effect."
+      "text": "after the water forms, each creature in the Area makes an Instinct Save against your Power DC: Tier 1, Prone (and takes the water's damage); Tier 2, Pushed 1 from the Burst's center; Tier 3, No effect."
      }
     ]
    }
@@ -346,11 +345,11 @@
     "spell"
    ],
    "distance": "6 sq.",
-   "area": "Line 3",
+   "area": "Wall 3",
    "body": [
     {
      "label": "Effect",
-     "text": "For 2 rounds, a wall of ice rises in the Line [Wall: Low, 5 or 1 AP]."
+     "text": "For 2 rounds, a wall of ice rises in the Wall [Wall: Low, 5 or 1 AP]."
     }
    ],
    "overcast": {
@@ -361,7 +360,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "each shattered square becomes Difficult Terrain until the spell ends."
+      "text": "each square that is broken or cleared becomes Difficult Terrain until the spell ends."
      }
     ]
    }
@@ -390,11 +389,11 @@
     },
     {
      "label": "Tier 1",
-     "text": "For 2 rounds, while woven, if the target wears Mail, Scale or Plate, or is made of metal, they gain Weakness Blunt 2, Cold 2; otherwise they gain Weakness Cold 2."
+     "text": "For 2 rounds, while woven, if the target wears Mail, Scale or Plate, or has the Metal Tag, they gain Weakness Blunt 2, Cold 2; otherwise they gain Weakness Cold 2."
     },
     {
      "label": "Tier 2",
-     "text": "For 2 rounds, while woven, if the target wears Mail, Scale or Plate, or is made of metal, they gain Weakness Blunt 2; otherwise they gain Weakness Cold 1."
+     "text": "For 2 rounds, while woven, if the target wears Mail, Scale or Plate, or has the Metal Tag, they gain Weakness Blunt 2; otherwise they gain Weakness Cold 1."
     },
     {
      "label": "Tier 3",
@@ -431,7 +430,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "For 2 rounds, you place two linked sigils on unoccupied squares of solid ground within Distance and at most 5 squares apart. Once per movement, when a creature of Size Medium or smaller enters a sigil's square using their own movement (not Forced Movement or Reposition) with at least 1 square of movement left, they may spend 1 square of that movement to teleport to the other sigil's square if it is unoccupied. Casting this spell again ends your earlier sigils."
+     "text": "For 2 rounds, you place two linked sigils on unoccupied squares of solid ground within Distance and at most 5 squares apart. Once per movement, when a creature of Size Medium or smaller enters a sigil's square using their own movement, Evade included (not Forced Movement or Reposition), with at least 1 square of movement left, they may spend 1 square of that movement to teleport to the other sigil's square if it is unoccupied. Casting this spell again ends your earlier sigils."
     }
    ],
    "overcast": {
@@ -466,7 +465,7 @@
    "body": [
     {
      "label": "Special",
-     "text": "Ignores Low cover."
+     "text": "Ignores Low Cover."
     },
     {
      "label": "Attack",
@@ -517,13 +516,14 @@
     "power",
     "focus",
     "illusion",
-    "spell"
+    "spell",
+    "visual"
    ],
    "distance": "6 sq.",
    "body": [
     {
      "label": "Effect",
-     "text": "For 2 rounds, an illusion of you or an ally appears in an unoccupied square within Distance. It is not a creature: it takes no Actions, can't be moved, and doesn't Engage, block movement, or give Cover. For Flanking, it counts as an ally that threatens adjacent enemies it has Line of Effect to. The first time an enemy targets it with an Action or includes its square in an [Area] Action, the double vanishes in mist and that enemy is Pressed 1 (EoT). Casting this spell again ends your earlier double."
+     "text": "For 2 rounds, an illusion of you or an ally appears in an unoccupied square within Distance. It is not a creature: it takes no Actions, can't be moved, and doesn't Engage, block movement, or give Cover. For Flanking, it counts as an ally that threatens adjacent enemies it has Line of Effect to. Enemies can target it as if it were a creature (its Defenses equal your Power DC, and it automatically gets Tier 1 against Saves). The first time an enemy hits it (Tier 2 or 3) or includes its square in an [Area] Action, the double vanishes in mist and that enemy is Pressed 1 (EoT). Casting this spell again ends your earlier double."
     }
    ],
    "overcast": {
@@ -582,7 +582,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "you or an ally within Distance gains the Guard instead of only you."
+      "text": "you or an ally within Distance of you (chosen each time it triggers) gains the Guard instead of only you."
      }
     ]
    }

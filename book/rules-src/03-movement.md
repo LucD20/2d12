@@ -439,7 +439,7 @@ Blue tokens are allies and red-brown tokens are enemies. A badge is the Boon tha
 
 ## Line of Effect
 
-To target a creature with an Action, or to do anything to a creature with a card or a feature (see [[Targets of Effects]]), you need **Line of Effect** to them: a straight line from the center of your square to **any corner of the target's space** that nothing blocks. Walls and similar solid obstacles block a line. If all four corners are blocked, you have no Line of Effect and can't target the creature, even if you perceive it.
+To target a creature with an Action, place an effect on a square, or do anything to a creature with a card or a feature (see [[Targets of Effects]]), you need **Line of Effect** to them: a straight line from the center of your square to **any corner of the target's space** (or the square) that nothing blocks. Walls and similar solid obstacles block a line. If all four corners are blocked, you have no Line of Effect and can't target the creature or place the effect there, even if you perceive it.
 
 An area effect checks Line of Effect from its **[[Areas|Point of Origin]]** to each creature in the area (from the center of the space, when the Point of Origin is a creature's space).
 
@@ -479,7 +479,9 @@ Every area except a [[Trail]] spreads from a **Point of Origin**: for an Emanati
 
 **A dead creature isn't a target of an area,** and an area's effects don't affect them.
 
-**Replacing an area.** When you create an area of terrain with an Action and you already have an active area from that same Action, your earlier area ends, unless the Action says it is **Persistent**. The new area is a fresh one.
+**Replacing an area.** When you create an area of terrain or a placed effect with an Action and you already have an active one from that same Action, your earlier one ends, unless the Action says it is **Persistent** or has the [[Unbound]] trait (you can't use an [Unbound] Action again while your earlier one is active). The new area or effect is a fresh one.
+
+**Secondary areas.** When an Action without the Area trait creates an area as a secondary effect or through an Overcast, that area still follows the rules for [Area] Actions (such as Cover against an area and hitting Walls) for that area only.
 
 ### Cover against an area
 

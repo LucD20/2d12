@@ -69,6 +69,7 @@
 | [[Divine, Fear, Focus and Magical\|**Divine**]] | A trait with no rules of its own: other rules and features refer to it. |
 | [[Dominant Damage\|**Dominant Damage**]] | Whether you have more Vigor or Resolve damage. |
 | [[Favored and Doomed Rolls\|**Doomed**]] | A roll of 3d12, keeping the two lowest, with no Doubles; Boons and Banes still add to it. Only an effect makes a roll Doomed. |
+| [[Dismiss\|**Dismiss**]] | A Basic Action (At-will, 1 AP, [Subtle]): end one ongoing spell or [Magical] effect you created, with no sight or Line of Effect needed. Can't end an [Unbound] effect. |
 | [[Doubles\|**Doubles**]] | Both d12s match: the tier goes up. |
 | [[Going Down\|**Down**]] | Your total damage equals or goes above your Health Pool. |
 | [[Armor Categories and Drawbacks\|**Draining**]] | A Medium and Heavy armor drawback: your starting Surge is reduced by 1; in Heavy armor, your first spell on each of your turns also costs 1 more Surge. |
@@ -277,6 +278,7 @@
 | [[Frequency\|**Turn**]] | A Frequency: once per turn, on your turn and on each other creature's turn. |
 | [[Turns and Rounds\|**Turn-cycle**]] | From the start of a creature's turn to the start of their next turn. A Round Action is used once per turn-cycle. An effect that lasts 1 round is not a turn-cycle: it ends at the end of your next turn. |
 | [[Unassuming\|**Unassuming**]] | A weapon property: Checks to carry this weapon openly where weapons aren't welcome are Favored. |
+| [[Unbound\|**Unbound**]] | A trait: can't be ended with Dismiss, and you can't use the Action that created it again while your earlier Unbound effect is still active. |
 | [[Unconscious\|**Unconscious**]] | You can't take Actions, you are Prone, and you drop everything you hold; every creature is Unsensed to you. A sleeping creature is Unconscious. If you are Down, your place in the turn order moves to just before the turn you fell in. |
 | [[Unfailing\|**Unfailing**]] | A trait: when its roll gets a Tier 1, that use doesn't count toward the Action's Frequency, but you can't use it again this turn. You still spend its AP. |
 | [[Unsighted\|**Unsighted**]] | A trait: the Action needs no sight, so Blinded doesn't Doom its Rolls. |

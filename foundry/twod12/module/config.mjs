@@ -35,6 +35,7 @@ const actionTraits = sortObj({
   strike: "Strike",
   unsighted: "Unsighted",   // v0.0.815 (the book, Chapter 7): needs no sight, so Blinded doesn't Doom its Rolls
   visual: "Visual",   // v0.1.4 (the book, Chapter 7): works by being seen
+  unbound: "Unbound",
   unfailing: "Unfailing",   // v0.0.453 (playtest 6; the book, Chapter 7): a Tier 1 doesn't spend its Frequency
   weapon: "Weapon",
   // the book, 2026-12-01 (magic's playtest trial, Chapter 10; the Sorcerer); 2026-12-15: Path and School live on the bar (TWOD12.paths / TWOD12.schools), not in actionTraits
@@ -183,8 +184,9 @@ export const TWOD12 = {
     innate: "A spell you can use without its ranks; it still counts as a spell of its Path and School.",
     lastgasp: "A Reaction that answers your own fall (You go Down): it happens by itself as you go Down, even if you die or fall Unconscious, unless you can't use it then (Staggered (Reactions), its Frequency spent); it needn't perceive the creature that took you Down. Assess reveals it.",
     auditory: "Works by being heard. It can't target or affect a creature that can't hear you, such as one that is Deafened or Unconscious (Hearing: 10 squares, stopped by a thick wall). It still needs Line of Effect, unless the Action says otherwise.",
-    visual: "Works by being seen. It can't target or affect a creature that can't see you, such as one that is Blinded, or one you are Hidden or Unsensed to. It still needs Line of Effect, unless the Action says otherwise.",
+    visual: "Works by being seen. It can't target or affect a creature that can't see you (or the effect, if it is placed on the map), such as one that is Blinded, or one to whom you (or the effect) are Hidden or Unsensed. It still needs Line of Effect, unless the Action says otherwise.",
     unsighted: "Needs no sight: while you are Blinded, its Rolls aren't Doomed by Blinded (still Doomed against a creature Hidden to you). Saves need no trait.",
+    unbound: "Can't be ended with Dismiss, and you can't use the Action that created it again while your earlier Unbound effect is still active.",
     unfailing: "When its roll gets a Tier 1, that use doesn't count toward its Frequency: you can use it again, but not this turn. You still spend its AP, and its Tier 1 still happens.",
     focus: "Requires concentration. This is not a mechanic by itself, but some features affect your ability to concentrate.",
     weapon:
@@ -277,7 +279,7 @@ export const TWOD12 = {
     { key: "requires", label: "Requires", traits: ["firearm", "handle", "incanted", "melee", "projectile", "ranged", "weapon"] },   // v0.0.541: Weapon only needs a weapon
     { key: "kind", label: "Kind", traits: ["area", "chain", "move", "strike"] },
     { key: "damage", label: "Damage", traits: ["nonlethal"] },
-    { key: "keywords", label: "Keywords", traits: ["archer", "auditory", "divine", "fear", "focus", "illusion", "innate", "kineticist", "magical", "paladin", "scoundrel", "sorcerer", "spell", "sustained", "subtle", "subtleh", "subtlei", "unfailing", "unsighted", "visual", "witch", "woven", "lastgasp"] }   // v0.0.522: archer, paladin (the class traits)
+    { key: "keywords", label: "Keywords", traits: ["archer", "auditory", "divine", "fear", "focus", "illusion", "innate", "kineticist", "magical", "paladin", "scoundrel", "sorcerer", "spell", "sustained", "subtle", "subtleh", "subtlei", "unbound", "unfailing", "unsighted", "visual", "witch", "woven", "lastgasp"] }   // v0.0.522: archer, paladin (the class traits)
   ],
   // The Bestiary (book: bestiary.html; v0.0.163, refit by E3 in v0.0.181, re-fitted to pack R by R-bestiary in v0.0.240: book/ruler/bestiary-r.json): an NPC is a role plus a rating for each number.
   //   attr: the Medium Attribute; hb: the Health Base; defense: the Medium Defense; cv: the Combat Value at the party's Stage, one Stage below, two Stages below

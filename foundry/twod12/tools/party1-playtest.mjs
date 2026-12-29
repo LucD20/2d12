@@ -433,7 +433,7 @@ export const PARTY1_CARDS = [
     flavor: "You tear a shard of stone from the floor and hurl it at a foe.",
     frequency: "At-will",
     cost: "1 AP",
-    traits: ["kineticist", "power", "strike"],
+    traits: ["power", "ranged", "strike", "kineticist"],
     distance: "3 sq.",
     target: "One creature",
     body: [

@@ -34,9 +34,10 @@
    "frequency": "At-will",
    "cost": "1 AP",
    "traits": [
-    "kineticist",
     "power",
-    "strike"
+    "ranged",
+    "strike",
+    "kineticist"
    ],
    "distance": "3 sq.",
    "target": "One creature",

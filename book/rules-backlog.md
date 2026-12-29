@@ -9,7 +9,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 
 - [ ] **Environmental rules (to write):** terrain types (snow, ice, mud, etc.), temperature, winds, and other environmental hazards/conditions.
 - [x] **Wall rules (2026-12-28):** Chapter 3 `Walls` (`[Wall: Kind, Break]`, `Low` / `Full X` / `Passable`, Threshold + AP escape valve, Collision crash-through + diagram) and `Wall X` area shape (+ diagram); harmonized `Rime Barrier`, `Stone Slab`, and `Ice Pillar`.
-- [ ] **Dismiss Basic Action + non-dismissible trait (to write next):** general `Dismiss` Basic Action (1 AP, `[Subtle]`, ends an ongoing effect you created) + a cool-named non-dismissible trait (`book/research/dismiss.md`).
+- [x] **Dismiss Basic Action + Unbound trait (2026-12-28):** `Dismiss` (`1 AP`, `[Subtle]`, ends an ongoing spell or `[Magical]` effect you created, no sight/LoE needed) in Chapter 6 + `Unbound` trait in Chapter 7 (blocks `Dismiss` and recasting while active).
 - [ ] **Saved for higher Path ranks / later passes:** **Skating Sheet** (Water Alteration — slick ice where moving creatures can't turn), **Riptide** (Water Enchantment `[Woven]` — moving away costs double, moving away tows `Pulled 1`), and **Lodestone** (Earth Conjuration — magnetized monolith pulling metal-armored/metal creatures).
 
 ## THE RULEBOOK AUDIT (Lucas, 2026-12-27: his 136 answers; in the book since v0.1.18)

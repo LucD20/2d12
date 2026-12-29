@@ -109,6 +109,10 @@ On a **[Spell]** Action, **Subtle** removes both **[Handle]** and **[Incanted]**
 
 A [Sustained] spell lasts while you pay 1 AP for it on each of your turns (see [[Held Magic]]).
 
+### Unbound
+
+An **[Unbound]** effect can't be ended with [[Dismiss]], and you can't cast or use the Action that created it again while your earlier [Unbound] effect is still active. It lasts its full duration unless broken or ended by another effect.
+
 ### Unfailing
 
 When the roll of an Unfailing Action gets a Tier 1, that use doesn't count toward the Action's Frequency: you can use it again, but not this turn. You still spend its AP, and its Tier 1 still happens. An Encounter Action with Unfailing that gets a Tier 1 is still unspent this encounter.
@@ -119,7 +123,7 @@ An Unsighted Action doesn't need sight: while you are [[Blinded]], its Rolls are
 
 ### Visual
 
-A [Visual] Action works by being seen. It can't target or affect a creature that can't see you, such as one that is [[Blinded]], or one you are Hidden or Unsensed to (see [[Senses]]). It still needs [[Line of Effect]], unless the Action says otherwise.
+A [Visual] Action works by being seen. It can't target or affect a creature that can't see you (or the effect, if it is placed on the map), such as one that is [[Blinded]], or one to whom you (or the effect) are Hidden or Unsensed (see [[Senses]]). It still needs [[Line of Effect]], unless the Action says otherwise.
 
 ### Weapon
 
@@ -135,8 +139,8 @@ You can hold one [Woven] spell at a time (see [[Held Magic]]).
 
 ### Tags
 
-Creatures have **Tags** instead of traits: words that other rules refer to, such as **Profane**. A creature's Tags are listed in their stat block. Like traits with no rule of their own, a Tag does nothing by itself.
+Creatures have **Tags** instead of traits: words that other rules refer to, such as **Profane** or **Metal**. A creature's Tags are listed in their stat block. Like traits with no rule of their own, a Tag does nothing by itself.
 
 > [!tbd]
-> The list of Tags (Profane, Beast, Undead...) and what each one covers is not written yet.
+> The list of Tags (Profane, Metal, Beast, Undead...) and what each one covers is not written yet.
 

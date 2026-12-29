@@ -150,7 +150,7 @@ The three values are what happens on its Tier 1 / Tier 2 / Tier 3 result: here 1
 
 An Action with the **Save** trait doesn't roll: each target rolls the Save the card names (its roll line says, for example, **Save: Instinct**). The DC comes from the Action's other traits: **11 + your Arms Modifier** for an [Arms, Save] Action, **11 + your Power Modifier** for a [Power, Save] Action, **11 + your Signature Modifier** for a [Save, Signature] Action, and for a [Save] Action that rolls an Attribute (such as [Body, Save]), **11 + that Attribute** (with two Attribute traits, the one you choose). These are your **Power DC**, your **Arms DC**, your **Signature DC** and the DC of an Attribute (your **Body DC**): a rule or a card can name one ("an Appeal Save against your Power DC").
 
-The tiers are the target's result: **Tier 1 is the worst for them**. A line for two Tiers is written **Tier 1 or 2**.
+The tiers are the target's result: **Tier 1 is the worst for them**. A line for two Tiers is written **Tier 1 or 2**. When an Action without the Save trait calls for a Save as part of a secondary effect or an Overcast, that Save still follows the rules for [Save] Actions (such as Cover and Blinded) for that Save only.
 
 A [Save] Action has no Critical for you (a target's own Save can be one: see [[Saves]]). What would change your roll changes the target's Save instead, turned around:
 
