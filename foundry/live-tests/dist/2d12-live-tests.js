@@ -155,7 +155,7 @@ async function putBack(s, { settings = s?.settings, clock = true, sidebar = true
 function baseSettings(keys = []) {
   const out = {};
   for (const [id, r] of regs()) { const [ns, k] = splitKey(id); if (ns === SYS && (r?.config || keys.includes(k)) && !r.requiresReload && !HANDS_OFF.has(k) && r.default !== undefined) out[id] = plain(r.default); }
-  for (const [k, v] of [["rollAnim", false], ["testChecklist", false], ["momentum", regs().get(`${SYS}.momentum`)?.default ?? 0], ["hudFolded", false]]) if (regs().has(`${SYS}.${k}`)) out[`${SYS}.${k}`] = v;
+  for (const [k, v] of [["rollAnim", false], ["testChecklist", false], ["momentum", regs().get(`${SYS}.momentum`)?.default ?? 0], ["hudFolded", false], ["stackPos", {}]]) if (regs().has(`${SYS}.${k}`)) out[`${SYS}.${k}`] = v;
   if (regs().has("core.uiConfig")) { const c = readSetting("core.uiConfig") ?? {}; out["core.uiConfig"] = { ...c, colorScheme: { ...(c.colorScheme ?? {}), interface: "dark", applications: "dark" } }; }
   return out;
 }
@@ -306,7 +306,7 @@ function facesFor(tierOf, tier, need = 6) {
   return out.length ? out.sort((x, y) => Number(x[0] === x[1]) - Number(y[0] === y[1]))[Math.floor(out.filter(x => x[0] !== x[1]).length / 2)] ?? out[0] : null;
 }
 class Dice {
-  constructor() { this.off = null; this.want = null; this.log = []; }
+  constructor() { this.off = null; this.want = null; this.log = []; this.top = {}; }
   /** DiceTerm#randomFace is where Foundry's die picks its face: while a force is on, the queue answers there. The roll, its card and its animation are Foundry's own. */
   hold() {
     if (this.off) return;
@@ -315,14 +315,22 @@ class Dice {
     P.randomFace = function () { const f = me.pick(this.faces), r = f ?? real.call(this); me.log.push({ faces: this.faces, face: r, set: f !== null }); return r; };
     this.off = () => { P.randomFace = real; this.off = null; };
   }
-  pick(faces) { const w = this.want; if (!w) return null; const q = w[`d${faces}`] ?? null, v = q?.length ? q.shift() : w.each ?? null; return v === null ? null : Math.max(1, Math.min(Number(faces) || 1, v)); }
-  set(want) { this.want = want; if (want) this.hold(); else this.off?.(); }
+  /** each: every die shows it, or its highest; after two highest in a row a die of that size shows one less, or a die that explodes would never end. */
+  pick(faces) {
+    const w = this.want; if (!w) return null; const n = Number(faces) || 1, q = w[`d${faces}`] ?? null; if (q?.length) return Math.max(1, Math.min(n, q.shift()));
+    if ((w.each ?? null) === null) return null; const f = Math.max(1, Math.min(n, w.each)); if (f < n || n < 2) return f;
+    this.top[n] = (this.top[n] ?? 0) + 1; if (this.top[n] <= 2) return n; this.top[n] = 0; return n - 1;
+  }
+  set(want) { this.want = want; this.top = {}; if (want) this.hold(); else this.off?.(); }
 }
 
 /* ================================================================ t: what a recipe works with */
+/** Is this element in a window that Foundry is closing? Such a window stays on the page for the length of its animation, with buttons that do nothing: a test must not take it for the
+ *  one that comes after it (the first real run did: Rolls pressed on the window that had just been answered). */
+const folding = e => { const w = e.closest?.(".application"), app = w ? foundry.applications?.instances?.get?.(w.id) : null; return !!app && (app.element === w || !app.element ? (typeof app.state === "number" ? app.state < 0 : app.rendered === false) : true); };
 // One is made for each part (its checks and its time are its own); `ses` is the test's, shared by its parts: the creatures, the fight, t.shared.
 function helper(run, ses, part, leash, out) {
-  const began = performance.now(), sys = run.importer, undo = [], $ = (s, r = document) => (typeof s === "string" ? r.querySelector(s) : s?.element ?? s ?? null), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const began = performance.now(), sys = run.importer, undo = [], $$ = (s, r = document) => [...r.querySelectorAll(s)].filter(e => !folding(e)), $ = (s, r = document) => { if (typeof s !== "string") return s?.element ?? s ?? null; const e = r.querySelector(s); return e && folding(e) ? $$(s, r)[0] ?? null : e; };
   const t = {}, note = s => { if (out.notes.length < 12) out.notes.push(cut(s, 200)); };
   const need = (v, what) => { if (v === null || v === undefined || v === false || v === "") throw new Broke(`not found: ${what}`); return v; };
   const sleep = ms => leash.race(rest(ms));
@@ -509,7 +517,7 @@ function helper(run, ses, part, leash, out) {
    * Save (its DC and Modifier read from the window). An Action with no Tiers rolls nothing: its Use is pressed, and the report's notes say so.
    */
   async function roll({ tier = 0, ap: v, weapon: w, attr, press = true, wait = 6000 } = {}) {
-    const win = () => $(".application.rolldlg"), btn = q => $(q, win() ?? document); let set = false;
+    const win = () => windowOf("rolldlg")?.element ?? null, btn = q => $(q, win() ?? document); let set = false;
     await until(win, { what: "the roll window", timeout: 5000 });
     if (v !== undefined && btn(`[data-act=ver][data-ap="${v}"]`)) await click(btn(`[data-act=ver][data-ap="${v}"]`));
     const go = () => need(btn(w ? `[data-act=roll][data-weapon="${w}"]` : attr ? `[data-act=roll][data-attr="${attr}"]` : "[data-act=roll]"), "the window's Roll button");
@@ -527,6 +535,7 @@ function helper(run, ses, part, leash, out) {
     }
     if (!press) return null;
     const at = performance.now();
+    await until(() => { try { return go(); } catch (e) { return null; } }, { soft: true, timeout: 1500 });   // a Version or a Tier just pressed opens the window anew
     await click(go());
     // the roll's own card, not a line that comes before it (a Critical's "Escalation rises"); any other message only when no card follows it within a second
     const cards = () => messages(at).filter(m => !m.getFlag(SYS, "rx")), post = () => { const l = cards(), m = l.find(x => x.getFlag(SYS, "cc") || x.rolls?.length); return m ?? (l.length && performance.now() - (run.keeper.made.find(y => y.id === l[0].id)?.at ?? 0) > 1000 ? l[0] : null); };
@@ -558,7 +567,9 @@ function helper(run, ses, part, leash, out) {
   const inView = (x, slack = 1) => { const r = box(x); return r.width > 0 && r.height > 0 && r.left >= -slack && r.top >= -slack && r.right <= innerWidth + slack && r.bottom <= innerHeight + slack; };
   const inside = (x, y, slack = 1) => { const a = box(x), b = box(y); return a.left >= b.left - slack && a.top >= b.top - slack && a.right <= b.right + slack && a.bottom <= b.bottom + slack; };
   /** The elements under this one whose own text is wider than their box. */
-  const cutText = x => [need($(x), `the element ${x}`), ...$$("*", $(x))].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data?.trim()) && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1).map(e => cut(text(e), 60));
+  /** Do the letters themselves run out of the element? A decoration wider than it (Classic's gems behind a number) makes it scroll with no letter cut. */
+  const lettersCut = e => { const b = e.getBoundingClientRect(); for (const n of e.childNodes) { if (n.nodeType !== 3 || !n.data?.trim()) continue; const r = document.createRange?.(); if (typeof r?.getBoundingClientRect !== "function") return true; r.selectNodeContents(n); const l = r.getBoundingClientRect(); if (!(l.width > 0) || l.left < b.left - 1 || l.right > b.right + 1) return true; } return false; };
+  const cutText = x => [need($(x), `the element ${x}`), ...$$("*", $(x))].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data?.trim()) && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1 && lettersCut(e)).map(e => cut(text(e), 60));
   /**
    * The WCAG contrast of an element's text against what is behind it: each see-through background is laid over the next, down to the first solid one (`under`: the color
    * taken as being behind them all, e.g. "#fff" for a bright map). A gradient counts with each of its colors, and the ratio is the worst one's. picture: a background
@@ -667,14 +678,26 @@ function helper(run, ses, part, leash, out) {
   }
   /** The words on the token rulers' labels now (Foundry's templates/hud/waypoint-label.hbs). */
   const rulerLabels = () => $$(".waypoint-label").filter(e => e.getBoundingClientRect().width > 0).map(text);
-  /** What Foundry's ruler counts for a walk along these places: { distance, cost, spaces }, by the token's own rules (TokenDocument#measureMovementPath). */
-  const measure = (x, to) => { const h = who(x), path = (Array.isArray(to) && typeof to[0] !== "number" ? to : [to]).map(p => dest(h, p)), s = h.doc; return s.measureMovementPath([{ col: h.col, row: h.row }, ...path].map(p => ({ x: p.col * GRID, y: p.row * GRID, elevation: p.elevation ?? s.elevation, width: s.width, height: s.height, shape: s.shape, action: s.movementAction }))); };
+  /** The points of a walk along these places, as Foundry's ruler has them: with the terrain of each stretch (Token#createTerrainMovementPath) where Foundry answers it. */
+  const wayOf = (h, to) => { const s = h.doc, path = (Array.isArray(to) && typeof to[0] !== "number" ? to : [to]).map(p => dest(h, p)), pts = [{ col: h.col, row: h.row }, ...path].map(p => ({ x: p.col * GRID, y: p.row * GRID, elevation: p.elevation ?? s.elevation, width: s.width, height: s.height, shape: s.shape, action: s.movementAction, ...(s.depth === undefined ? {} : { depth: s.depth }), ...(s.level === undefined ? {} : { level: s.level }) })); let way = null; try { way = h.token.createTerrainMovementPath?.(pts); } catch (e) { way = null; } return way?.length > 1 ? way : pts; };
+  /** What Foundry's ruler counts for a walk along these places: { distance, cost, spaces }, as the ruler itself asks (Token#measureMovementPath, which prices each step by
+   *  the movement action's cost). The document's own method of that name is not it: with no cost function handed to it, its cost is the bare distance. */
+  const measure = (x, to) => { const h = who(x); need(typeof h.token?.measureMovementPath === "function", `${h.name}'s Token#measureMovementPath`); return h.token.measureMovementPath(wayOf(h, to)); };
+  /** When a ruler's number is wrong: everything that settles why, as short notes. What the token and its document measure, who priced it, the way Foundry planned, each step asked of the system. */
+  async function rulerWhy(x, to) {
+    const h = who(x), three = r => [r?.distance, r?.cost, r?.spaces].join("/"), safe = f => { try { return f(); } catch (e) { return `threw ${cut(asError(e).message, 60)}`; } }, R = await sys.load("rulertrace"), M = await sys.load("move"), on = safe(() => R.rulerTrace()).startsWith("[");
+    if (on) R.rulerTrace(); const mine = safe(() => three(measure(h, to))), steps = safe(() => JSON.parse(R.rulerTrace())); if (on) R.rulerTrace();
+    const how = safe(() => M.installDarknessCost()), plan = h.token._plannedMovement?.[game.user.id], bare = safe(() => three(h.doc.measureMovementPath(wayOf(h, to)))), at = p => `${Math.round((p.x / GRID) * 10) / 10},${Math.round((p.y / GRID) * 10) / 10}`;
+    note(`ruler: distance/cost/spaces ${mine} by the token, ${bare} by the document; label ${rulerLabels().map(l => `"${l}"`).join(" ") || "none"}; priced by ${how?.how ? [...new Set(Object.entries(how.how).map(([k, v]) => `${/^Token#/.test(k) ? "the Token" : "the action"} (${v})`))].join(", ") || "nobody" : how}, trusted ${M.rulerCountsDifficult}, ${Object.keys(how?.failed ?? {}).length} actions locked`);
+    note(`its way: ${safe(() => wayOf(h, to).map(p => `${at(p)}${p.terrain ? ` x${p.terrain.difficulty}` : ""}`).join(" > "))}; planned: ${plan ? `${(plan.foundPath ?? []).map(p => `${at(p)}${p.cost === undefined || p.cost === null ? "" : `=${p.cost}`}`).join(" > ")}, ${plan.history?.length ?? 0} walked before, ${plan.unreachableWaypoints?.length ?? 0} out of reach${plan.searching ? ", still searching" : ""}` : "nothing"}`);
+    note(`asked of the system, from > to [square of its space] price: ${Array.isArray(steps) ? steps.slice(0, 9).map(q => `${q.from?.j},${q.from?.i}>${q.to.j},${q.to.i}[${q.space ? `${q.space.j},${q.space.i}` : "?"}]${q.out}`).join(" ") || "nothing" : steps}`);
+  }
 
   const isa = (o, n) => { const C = globalThis.PIXI?.[n]; try { return !!C && o instanceof C; } catch (e) { return false; } };
   /** What is drawn under an object of the map (a token, canvas.interface): one line each { obj, kind, name, visible, alpha, box (on the screen), text, src, loaded, tint, z, depth }. */
   function drawn(root, { deep = 4 } = {}) {
     const out = [], kind = o => ["Text", "BitmapText", "Graphics", "Sprite"].find(k => isa(o, k)) ?? "Container";
-    const walk = (o, d) => { for (const c of o?.children ?? []) { const k = kind(c), tx = c.texture, src = tx?.baseTexture?.resource?.src ?? tx?.baseTexture?.resource?.url ?? c.src ?? ""; let b = null; try { const r = c.getBounds(); b = { left: r.x, top: r.y, width: r.width, height: r.height, right: r.x + r.width, bottom: r.y + r.height, x: r.x + r.width / 2, y: r.y + r.height / 2 }; } catch (e) { /* no bounds */ } out.push({ obj: c, kind: k, name: c.name ?? c.label ?? "", visible: c.visible !== false && c.worldVisible !== false && c.renderable !== false, alpha: c.worldAlpha ?? c.alpha ?? 1, box: b, text: k === "Text" || k === "BitmapText" ? String(c.text) : "", src: String(src), loaded: tx ? tx.valid !== false && (tx.width ?? 0) > 1 : null, tint: c.tint ?? null, z: c.zIndex ?? 0, depth: d }); if (d < deep) walk(c, d + 1); } };
+    const walk = (o, d) => { for (const c of o?.children ?? []) { const k = kind(c), tx = c.texture, src = tx?.baseTexture?.resource?.src ?? tx?.baseTexture?.resource?.svg ?? tx?.baseTexture?.resource?.url ?? c.src ?? ""; let b = null; try { const r = c.getBounds(); b = { left: r.x, top: r.y, width: r.width, height: r.height, right: r.x + r.width, bottom: r.y + r.height, x: r.x + r.width / 2, y: r.y + r.height / 2 }; } catch (e) { /* no bounds */ } out.push({ obj: c, kind: k, name: c.name ?? c.label ?? "", visible: c.visible !== false && c.worldVisible !== false && c.renderable !== false, alpha: c.worldAlpha ?? c.alpha ?? 1, box: b, text: k === "Text" || k === "BitmapText" ? String(c.text) : "", src: String(src), loaded: tx ? tx.valid !== false && (tx.width ?? 0) > 1 : null, tint: c.tint ?? null, z: c.zIndex ?? 0, depth: d }); if (d < deep) walk(c, d + 1); } };
     walk(root, 1); return out;
   }
   const tokenDraw = (x, o) => drawn(onMap(x), o);
@@ -706,7 +729,7 @@ function helper(run, ses, part, leash, out) {
     if (r.requiresReload) throw new Broke(`${full} needs a reload: ask Lucas in a look`);
     run.remember(full); if (!same(readSetting(full), plain(value))) { await game.settings.set(ns, k, value); await sleep(150); } return value;
   }
-  async function theme(name) { const c = readSetting("core.uiConfig") ?? {}; await setting("core.uiConfig", { ...c, colorScheme: { ...(c.colorScheme ?? {}), interface: name, applications: name } }); const T = await sys.load("theme"); await until(() => T.interfaceTheme() === name, { what: `the ${name} scheme` }); if (!(await until(() => [document.body, document.documentElement].some(e => e.classList.contains(`theme-${name}`)), { timeout: 800, soft: true }))) note(`Foundry put no class theme-${name} on the page`); await sleep(250); }
+  async function theme(name) { const c = readSetting("core.uiConfig") ?? {}; await setting("core.uiConfig", { ...c, colorScheme: { ...(c.colorScheme ?? {}), interface: name, applications: name } }); const T = await sys.load("theme"); await until(() => T.interfaceTheme() === name, { what: `the ${name} scheme` }); if (!(await until(() => [document.body, document.documentElement].some(e => e.classList.contains(`theme-${name}`)), { timeout: 800, soft: true }))) note(`Foundry put no class theme-${name} on the page`); await sleep(250); await leash.race(run.drawnMap()); }
   async function look(name) { await setting("look", name); await until(() => document.documentElement.classList.contains("look-classic") === (name === "classic"), { what: `the ${name} look` }); await sleep(250); }
   /**
    * What the next dice show. [7, 6]: the next two d12, then luck again. 4: every die shows 4 (or its highest). { d12: [...], d6: [...], each: n }: by die.
@@ -756,7 +779,7 @@ function helper(run, ses, part, leash, out) {
     who, spawn, give, put, weapon, armor, health, damage, hit, itemOf: (x, name, kind) => itemOf(actorOf(x), name, kind),
     combat, turnOf, endTurn, ap, setAP, select, release, target, untarget, hudEl, hudRow, use, roll, sheet,
     windowOf, window: win, closeWindow, $, $$, text: x => text($(x)), shownText: x => seenText($(x)), box, css, visible, at, covered, inView, inside, cutText, contrast, readable, rgba, luminance,
-    click, rightClick, hover, unhover, key, type, mapClick, mapMove, reveal, toScreen, middle, drag, move, measure, rulerLabels, tokenDraw, tokenBox, drawn, pixels,
+    click, rightClick, hover, unhover, key, type, mapClick, mapMove, reveal, toScreen, middle, drag, move, measure, rulerWhy, rulerLabels, tokenDraw, tokenBox, drawn, pixels,
     wall, light, darkness, region, clock, setting, theme, look, dice,
     messages, lastCard, cardEl, openChat, errors, warnings: () => run.ear.since(ses.mark, "warn"), notices: () => run.ear.since(ses.mark, "notice").map(e => e.text), record, hooks, sample, appears, ask, player, own, system: name => sys.load(name)
   };
@@ -935,7 +958,10 @@ class Runner {
     const theirs = d => { const id = String(d?.key ?? ""); if (!id || busy.get(id) > 0 || !(id in (me.snapshot?.settings ?? {})) || splitKey(id)[1] === "testResults") return; try { const now = readSetting(id); if (now === undefined || same(now, me.snapshot.settings[id])) return; me.snapshot.settings[id] = now; if (![SYS, "core"].includes(splitKey(id)[0])) me.base[id] = now; me.store.patch({ snapshot: me.snapshot }); me.kept.push(`${id}: changed in another window, now ${cut(show(now), 60)}`); } catch (e) { /* it can't be read */ } };
     for (const h of ["createSetting", "updateSetting"]) { const id = Hooks.on(h, theirs); off.push(() => Hooks.off(h, id)); }
     for (const k of ["advance", "set"]) { const was = T?.[k], had = Object.hasOwn(T ?? {}, k); if (typeof was !== "function") continue; const f = async function (...a) { ticking++; try { return await was.apply(this, a); } finally { ticking--; } }; try { T[k] = f; } catch (e) { ticking = 1; continue; } if (T[k] !== f) { ticking = 1; continue; } off.push(() => { if (T[k] === f) { if (had) T[k] = was; else delete T[k]; } }); }
-    const clock = (t, dt) => { if (!ticking && Number.isFinite(me.snapshot?.clock) && Number(dt)) { me.snapshot.clock += Number(dt); me.store.patch({ snapshot: me.snapshot }); me.kept.push(`the world's clock: moved by ${dt} s in another window`); } trail.clock = Number(t); save(); };
+    // a fight's rounds move the world's clock by themselves (Foundry's Combat): with one of the tests' on, or only just gone, it is the run that moved it
+    let fought = -1e9; for (const h of ["createCombat", "updateCombat", "deleteCombat"]) { const id = Hooks.on(h, c => { if (me.keeper.ours(c)) fought = performance.now(); }); off.push(() => Hooks.off(h, id)); }
+    const fighting = () => performance.now() - fought < 3000 || list(game.combats).some(c => me.keeper.ours(c));
+    const clock = (t, dt) => { if (!ticking && !fighting() && Number.isFinite(me.snapshot?.clock) && Number(dt)) { me.snapshot.clock += Number(dt); me.store.patch({ snapshot: me.snapshot }); me.kept.push(`the world's clock: moved by ${dt} s in another window`); } trail.clock = Number(t); save(); };
     for (const [h, f] of [["updateWorldTime", clock], ["updateUser", u => { if (u?.id === game.user.id) { trail.flags = ownFlags(); save(); } }]]) { const id = Hooks.on(h, f); off.push(() => Hooks.off(h, id)); }
     for (const [k, answer] of [["alert", undefined], ["confirm", false], ["prompt", null]]) { const was = window[k]; if (typeof was !== "function") continue; const f = (...a) => { if (me.keeper.asking) return was.apply(window, a); me.ear?.add("warn", `the page's own ${k}() was answered by the runner: ${show(a[0])}`, ""); return answer; }; window[k] = f; off.push(() => { if (window[k] === f) window[k] = was; }); }
     return () => { for (const f of off.splice(0)) f(); };
@@ -998,7 +1024,7 @@ class Runner {
         try { await this.job(j); stumbles = 0; }
         catch (e) {
           if (this.lock.lost()) break;
-          console.error("live tests |", j.test, e); for (const k of j.keys) this.results[k] ??= { status: "BROKE", detail: `between the tests: ${cut(asError(e).message, 300)}`, ms: 0, checks: 0 }; this.store.patch({ results: this.results, running: null });
+          console.error("live tests |", j.test, e); for (const k of j.keys) this.results[k] ??= { status: "BROKE", detail: `between the tests: ${cut(asError(e).message, 300)}${placeOf(asError(e))}`, ms: 0, checks: 0 }; this.store.patch({ results: this.results, running: null });
           if (++stumbles >= 5) { this.halt ||= `the runner stopped: five tests in a row could not be staged or cleaned up (${cut(asError(e).message, 200)})`; break; }
           try { await within(this.clear(), 60000, "cleaning up"); } catch (x) { this.leftBehind.push(`after ${j.test}: ${asError(x).message}`); }
         }
@@ -1047,11 +1073,14 @@ class Runner {
     }
     if (!this.lock.lost()) await within(this.clear(), 90000, "cleaning up");
   }
+  /** The map drawn whole. A change of Foundry's color scheme has it drawn again, and a layer that isn't there yet can't be used (the first real run: "Cannot set properties of null (setting 'visible')", 6 parts). */
+  async drawnMap() { for (let i = 0, still = 0; i < 400 && still < 3; i++) { still = canvas.ready && !canvas.loading && canvas.scene?.id === this.scene.id && canvas.tokens?.objects !== null && canvas.controls?.doors !== null ? still + 1 : 0; await rest(40); } }
   /** The place each test begins in: the base settings, the tests' scene on the canvas, the map at rest, nothing selected or open. */
-  async home() {
+  async home() { try { await this.settle(); } catch (e) { console.warn("live tests | the place a test begins in, once more:", e); await rest(1500); await this.drawnMap(); await this.settle(); } }
+  async settle() {
     if (canvas.scene?.id !== this.scene.id) { await this.scene.view(); await this.onCanvas(this.scene); }
     await this.closeAll();
-    await putBack({ ...this.snapshot, settings: { ...this.snapshot.settings, ...this.base } }, { sidebar: false });
+    await putBack({ ...this.snapshot, settings: { ...this.snapshot.settings, ...this.base } }, { sidebar: false }); await this.drawnMap();
     canvas.tokens?.activate?.(); canvas.pan({ x: (COLS * GRID) / 2, y: (ROWS * GRID) / 2, scale: 0.7 }); await rest(80);
   }
   async part(ses, p, { setup = false } = {}) {
@@ -1181,7 +1210,7 @@ function howLong(book, jobs, results = {}) {
   return { ms: Math.round(ms), worst };
 }
 const minutes = ms => (ms < 90000 ? "1 minuto" : `${Math.round(ms / 60000)} minutos`);
-const where = e => { const l = String(e.stack ?? "").split("\n").slice(1).map(x => x.trim()).find(x => !/runner/.test(x)); return l ? ` at ${cut(l.replace(/^at /, ""), 120)}` : ""; };
+const placeOf = e => where(e), where = e => { const l = String(e.stack ?? "").split("\n").slice(1).map(x => x.trim()).find(x => !/runner/.test(x)); return l ? ` at ${cut(l.replace(/^at /, ""), 120)}` : ""; };
 const stamp = ms => { const d = new Date(ms), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const browser = () => { const u = globalThis.navigator?.userAgent ?? ""; const m = /(Edg|OPR|Firefox|Chrome|Version)\/([\d.]+)/g, all = [...u.matchAll(m)], b = all.find(x => /Edg|OPR/.test(x[1])) ?? all[0]; return b ? `${{ Edg: "Edge", OPR: "Opera", Version: "Safari" }[b[1]] ?? b[1]} ${b[2].split(".")[0]}${/Electron/.test(u) ? " (Foundry's app)" : ""}` : "an unknown browser"; };
 
@@ -1280,6 +1309,12 @@ const SETS = [
 const AVE = "Aveline (level 1)", DUR = "Durgan (level 1)", TOB = "Tobin (level 1)", KAE = "Kaela (level 1)", SYL = "Sylwen (level 1)", ORC = "Orc Warrior", GOB = "Goblin Sneak", PRI = "Ash Priest";
 // what lies behind the HUD, whose panel is a little see-through: a map of middle gray (about what the tests' scene shows)
 const MAP = { under: "#808080" };
+/** f() with the map's color counted behind a window or the HUD: Foundry's page has a solid black ground under the map's canvas, and a measure that walks up the page stops at it. */
+function overMap(el, f) {
+  const up = []; for (let e = el.closest(".application, #twod12-hud")?.parentElement; e; e = e.parentElement) up.push([e, e.getAttribute("style")]);
+  for (const [e] of up) for (const [k, v] of [["transition", "none"], ["background-image", "none"], ["background-color", "transparent"]]) e.style.setProperty(k, v, "important");
+  try { return f(); } finally { for (const [e, was] of up) was === null ? e.removeAttribute("style") : e.setAttribute("style", was); }
+}
 // ms left to a change that goes to the server and comes back as a new drawing of the sheet (his world may be hosted far away)
 const SERVER = 450;
 const CHIP = "[data-twod12-inline]", COND = '[data-twod12-inline="Condition"]';
@@ -1354,7 +1389,9 @@ const isDark = async (t, label, who) => { const el = await t.sheet(who); await t
 /** Basic Attack's window from the HUD (the sheet's button offers no Fists: bugs-A.md, 4), with the orc targeted. */
 async function openAttack(t, who) { for (const w of rollWin()) await t.closeWindow(w); await t.select(who); await t.target("Orc"); return t.need((await t.use(who, "Basic Attack", { wait: 5000 })).window, "Basic Attack's roll window"); }
 const ways = t => t.$$('[data-act="use"]', rollWin().at(-1)?.element ?? document.createElement("i")), wayOn = t => ways(t).filter(b => b.getAttribute("aria-pressed") === "true").map(words).join();
-async function choose(t, n) { await t.click(t.need(named(ways(t), n), `the choice ${n} on the Weapon line`)); await t.until(() => wayOn(t) === n, { what: `${n} pressed`, fail: true }); await t.sleep(150); }
+async function choose(t, n) { await t.click(t.need(named(ways(t), n), `the choice ${n} on the Weapon line`)); await t.until(() => wayOn(t) === n, { what: `${n} pressed`, fail: true }); await oneWindow(t); await t.sleep(150); }
+/** A choice opens the roll window anew, and the one before it stays on the page while Foundry's closing animation runs: gone, before anything looks for "the" window (t.roll takes the first). */
+const oneWindow = t => t.until(() => document.querySelectorAll(".application.rolldlg").length === 1, { what: "the roll window before this one gone from the page" });
 /** n916's message, typed as the chat takes it. */
 async function typeCard(t) {
   const text = "Collapsing ceiling\nEach creature takes @Damage[2d6 Bl|to:targets], then is @Condition[pressed|value:1|to:targets].", since = t.now();
@@ -1410,11 +1447,11 @@ __x.default = {
         }
       } },
       { claim: "n926-look-classic#1", kind: "look", text: "each painted tab picture shows the same thing as Modern's symbol",
-        question: "Na janela \"Abas: Modern e Classic\", no meio da tela: em cada par, a pintura da direita mostra a mesma coisa que o s\u00edmbolo da esquerda?", async run(t) {
+        question: "Na janela \"Abas: Modern e Classic\", no meio da tela: em cada par, a pintura de baixo mostra a mesma coisa que o s\u00edmbolo de cima?", async run(t) {
           const S = await t.system("statsyms"), tabs = ["favorites", "actions", "spells", "effects", "items", "build", "skills", "mastery", "upkeep", "notes", "builder", "loot"], w = document.createElement("div");
           w.style.cssText = "all:initial;position:fixed;left:50%;top:80px;transform:translateX(-40%);z-index:9000;padding:14px 18px;border-radius:8px;background:#f3ead6;color:#2a2018;font:600 14px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.6)";
-          w.innerHTML = `<div style="font-size:16px;margin-bottom:10px">Abas: Modern e Classic</div><div style="display:grid;grid-template-columns:repeat(4,auto);gap:12px 22px">${tabs.map(k => `<div style="text-align:center"><span data-k="${k}" style="display:inline-block;width:56px;height:56px;margin-right:8px;color:#2a2018">${S.tabSym(k)}</span><img data-k="${k}" alt="" style="width:56px;height:56px" src="${foundry.utils.getRoute(`systems/twod12/icons/classic/tab/${k}.svg`)}"><div>${k}</div></div>`).join("")}</div>`;
-          document.body.append(w); t.onCleanup(() => w.remove()); for (const s of w.querySelectorAll("svg")) s.style.cssText = "width:56px;height:56px;visibility:visible";
+          w.innerHTML = `<div style="font-size:16px;margin-bottom:10px">Abas: Modern e Classic</div><div style="display:grid;grid-template-columns:repeat(4,auto);gap:12px 22px">${tabs.map(k => `<div style="text-align:center"><span data-k="${k}" style="display:block;width:56px;height:56px;margin:0 auto 6px;color:#2a2018">${S.tabSym(k)}</span><img data-k="${k}" alt="" style="display:block;width:56px;height:56px;margin:0 auto" src="${foundry.utils.getRoute(`systems/twod12/icons/classic/tab/${k}.svg`)}"><div>${k}</div></div>`).join("")}</div>`;
+          document.body.append(w); t.onCleanup(() => w.remove()); for (const s of w.querySelectorAll("svg")) s.style.cssText = "display:block;width:56px;height:56px;visibility:visible";
           await t.sleep(600); const gone = [...w.querySelectorAll("img")].filter(i => !(i.naturalWidth > 0)).map(i => i.dataset.k); t.check("the 12 pairs are drawn", w.querySelectorAll("svg").length === 12 && !gone.length, `not drawn: ${gone.join() || "a symbol"}`);
         } }
     ]
@@ -1477,11 +1514,11 @@ __x.default = {
       { claim: "n928-faint-labels#1", text: "Surge and the words on the Vigor and Resolve bars are easy to read, in Light and in Dark", async run(t) {
         await both(t, async s => {
           await t.select("Aveline"); const hud = await t.until(t.hudEl, { what: "the HUD" }), k = t.need(t.$(".h3-surge .k", hud), "the word Surge on the HUD's badge");
-          t.equal(`${s}: the badge says Surge`, words(k), "Surge"); t.readable(`${s}: Surge`, k, 4.5, MAP); t.readable(`${s}: Surge's number`, t.need(t.$(".h3-surge .v b", hud), "Surge's number"), 4.5, MAP);
+          t.equal(`${s}: the badge says Surge`, words(k), "Surge"); overMap(hud, () => { t.readable(`${s}: Surge`, k, 4.5, MAP); t.readable(`${s}: Surge's number`, t.need(t.$(".h3-surge .v b", hud), "Surge's number"), 4.5, MAP); });
           const bars = t.$$(".hb-bar", hud).filter(b => /^(Vigor|Resolve)/.test(words(b))); t.equal(`${s}: the two bars are there`, bars.map(b => words(t.$(".hb-blbl", b))), ["Vigor", "Resolve"]);
           for (const b of bars) {
             // the words are painted by a background cut to their shape: a light ink over the fill, the page's ink past it (hud.css, .hb-bw)
-            const name = words(t.$(".hb-blbl", b)), fill = t.need(t.$("i", b), "the bar's fill"), under = t.contrast(b, MAP).background, over = t.rgba(t.css(fill, "backgroundColor")), a = over[3] * Number(t.css(fill, "opacity") || 1), full = lay([over[0], over[1], over[2], a], t.rgba(under));
+            const name = words(t.$(".hb-blbl", b)), fill = t.need(t.$("i", b), "the bar's fill"), under = overMap(hud, () => t.contrast(b, MAP).background), over = t.rgba(t.css(fill, "backgroundColor")), a = over[3] * Number(t.css(fill, "opacity") || 1), full = lay([over[0], over[1], over[2], a], t.rgba(under));
             const on = wcag(t, t.rgba(colorAt(t, b, "var(--ui-btn-ink-light)")), full), past = wcag(t, t.rgba(colorAt(t, b, "var(--ui-ink)")), t.rgba(under));
             t.check(`${s}: ${name}'s words over its fill, 4.5 or more`, on >= 4.5, on); t.check(`${s}: ${name}'s words past its fill, 4.5 or more`, past >= 4.5, past); t.check(`${s}: ${name} is not cut`, words(b).match(/\d+\/\d+/) && !t.cutText(b).length, t.cutText(b));
           }
@@ -1490,15 +1527,18 @@ __x.default = {
       { claim: "n928-faint-labels#2", text: "on a hovered line the Distance and [V/R] are easy to read, in Light and in Dark", async run(t) {
         await both(t, async s => {
           const row = await t.hudRow("Aveline", "Smite"); await t.hover(row); await t.sleep(250); const dist = t.need(t.$(".h3-dist", row), "the Distance on Smite's line"), pool = t.need(t.$(".h3-pool", row), "[V/R] on Smite's line");
-          t.check(`${s}: the line is drawn as hovered`, getComputedStyle(t.need(t.$(".hb-sts", row), "the line's AP buttons")).visibility === "visible"); t.equal(`${s}: its words`, [words(pool), words(dist)], ["[V/R]", "[V/R]1 sq."]); t.readable(`${s}: the Distance`, dist, 4.5, MAP); t.readable(`${s}: [V/R]`, pool, 4.5, MAP); await t.unhover(row);
+          t.check(`${s}: the line is drawn as hovered`, getComputedStyle(t.need(t.$(".hb-sts", row), "the line's AP buttons")).visibility === "visible"); t.equal(`${s}: its words`, [words(pool), words(dist)], ["[V/R]", "[V/R]1 sq."]); 
+          const maps = [["a black map", { under: "#000" }], ["a gray map", MAP]]; for (const [m, o] of maps) overMap(row, () => { t.readable(`${s}, over ${m}: the Distance`, dist, 4.5, o); t.readable(`${s}, over ${m}: [V/R]`, pool, 4.5, o); }); await t.unhover(row);
+          // with the orc beside her targeted, the Distance takes the ink of "in range"
+          await t.target("Orc"); const aimed = () => t.$(`[data-item-id="${t.who("Aveline").item("Smite", "action").id}"] .h3-dist.d-in`, t.hudEl()), near = await t.until(aimed, { what: "the Distance in the ink of a target in range" }), line = near.closest(".hb-ln"); await t.hover(line); await t.sleep(250); for (const [m, o] of maps) overMap(line, () => t.readable(`${s}, over ${m}: the Distance to a target in range`, near, 4.5, o)); await t.unhover(line); await t.untarget();
         });
       } },
       { claim: "n928-faint-labels#3", text: "over a bright map the window's title and the sheet's Level line are easy to read", async run(t) {
         await both(t, async s => {
           const el = await t.sheet("Aveline"), title = t.need(t.$(".window-header .window-title", el), "the window's title"), level = t.need(t.$(".ps2-l1", el), "the sheet's Level line");
-          t.check(`${s}: the Level line`, /^Level 1 \u00b7 Stage 0/.test(words(level)), words(level)); t.readable(`${s}: the Level line`, t.need(t.$("span", level), "Level 1"), 4.5, { under: "#fff" });
+          t.check(`${s}: the Level line`, /^Level 1 \u00b7 Stage 0/.test(words(level)), words(level)); overMap(el, () => t.readable(`${s}: the Level line`, t.need(t.$("span", level), "Level 1"), 4.5, { under: "#fff" }));
           // pure white behind a see-through bar is the worst map there is: 3 to 1 is asked there (v0.0.928 took 3.9 for Light), and the number goes in the report
-          const c = t.contrast(title, { under: "#fff" }); t.note(`${s}: the title over pure white ${c.ratio} (${c.color} on ${c.background})`); t.readable(`${s}: the title over a pure white map`, title, 3, { under: "#fff" });
+          overMap(el, () => { const c = t.contrast(title, { under: "#fff" }); t.note(`${s}: the title over pure white ${c.ratio} (${c.color} on ${c.background})`); t.readable(`${s}: the title over a pure white map`, title, 3, { under: "#fff" }); });
         });
       } },
       { claim: "n928-faint-labels#3", text: "the title bar is still see-through, in Light and in Dark", async run(t) {
@@ -1562,12 +1602,12 @@ __x.default = {
         } else { t.note("this world has no Journal with a page Thrown: the window with the chapter is checked"); const w = await t.window("pickwin", { fail: true, timeout: 3000 }); t.check("the window names Thrown and Chapter 15", /Thrown is a rule of the book \(Chapter 15\)/.test(words(w.element)), words(w.element).slice(0, 200)); t.check("it is on the screen", t.inView(w.element), t.box(w.element)); await t.closeWindow(w); }
       } },
       { claim: "n986-weapon-look#4", text: "Durgan's two weapons: Thrown changes the Dirk's column and its Roll button alone; in Classic too, with nothing cut", async run(t) {
-        const S = t.shared;
+        const S = t.shared, dirk = t.who("Sylwen").actor.items.get(S.dirk); if (dirk.system.wielded) await dirk.update({ "system.wielded": false });   // else she flanks the orc with Durgan, in his hand's columns and not in a throw's
         for (const look of ["modern", "classic"]) {
           await t.look(look); await openAttack(t, "Durgan"); const el = () => rollWin().at(-1).element, cols = () => { const rows = t.$$(".rdd-r", el()).filter(r => !r.matches(".rdd-h")).map(r => [...r.children].filter(c => c.localName === "span").map(words)); return [0, 1].map(i => rows.map(r => r[i] ?? "").join(" | ")); }, rolls = () => t.$$('.rd-go[data-act="roll"]', el()).map(words);
           const c0 = cols(), r0 = rolls(), thr = () => t.$$(`[data-act="thr"][data-id="${S.off}"]`, el()).find(b => b.dataset.t === "throw"), msgs = t.messages().length; t.check(`${look}: two columns, two Roll buttons`, r0.length === 2 && c0.every(Boolean), [r0, c0]);
-          await t.click(t.need(thr(), "Thrown in the Dirk's column")); await t.until(() => thr()?.getAttribute("aria-pressed") === "true", { what: `${look}: Thrown pressed`, fail: true }); await t.sleep(150); const c1 = cols(), r1 = rolls();
-          t.check(`${look}: the Dirk's column changed, the sword's didn't`, c1[1] !== c0[1] && c1[0] === c0[0], [c0, c1]); t.check(`${look}: the Dirk's button says (thrown), the other stays`, /Dirk \(thrown\)/.test(r1[1]) && !/thrown/.test(r0[1]) && r1[0] === r0[0], [r0, r1]); t.equal(`${look}: nothing was rolled`, t.messages().length, msgs);
+          await t.click(t.need(thr(), "Thrown in the Dirk's column")); await t.until(() => thr()?.getAttribute("aria-pressed") === "true", { what: `${look}: Thrown pressed`, fail: true }); await oneWindow(t); await t.sleep(150); const c1 = cols(), r1 = rolls();
+          t.check(`${look}: the Dirk's column changed`, c1[1] !== c0[1], c1[1]); t.equal(`${look}: the sword's column didn't`, c1[0], c0[0]); t.check(`${look}: the Dirk's button says (thrown), the other stays`, /Dirk \(thrown\)/.test(r1[1]) && !/thrown/.test(r0[1]) && r1[0] === r0[0], [r0, r1]); t.equal(`${look}: nothing was rolled`, t.messages().length, msgs);
           const shown = [...t.$$(".rdd-h > span", el()), thr(), ...t.$$('.rd-go[data-act="roll"]', el())]; t.check(`${look}: columns, choice and buttons are inside the window`, shown.length >= 5 && shown.every(e => t.visible(e) && t.inside(e, el(), 2)), shown.filter(e => !(t.visible(e) && t.inside(e, el(), 2))).map(tag).join()); const cut = shown.flatMap(e => t.cutText(e)); t.check(`${look}: no words cut`, !cut.length, cut.join("; "));
           const other = t.$$(`[data-act="thr"][data-id="${S.off}"]`, el()).find(b => b.dataset.t !== "throw"), paint = e => ["backgroundColor", "backgroundImage", "borderTopColor", "color", "boxShadow"].map(k => t.css(e, k)).join(" / "); t.check(`${look}: the pressed choice looks different from the other`, other && paint(thr()) !== paint(other), paint(thr())); await t.closeWindow(rollWin().at(-1));
         }
@@ -1794,7 +1834,8 @@ __x.default = {
         // the area is one Graphics on the floor's tier of the map; asked of its own shapes, square by square
         const has = (g, c, r) => g.geometry.containsPoint({ x: c * 100 + 50, y: r * 100 + 50 }), area = () => t.need([...canvas.interface.children].filter(g => g.twod12Tier === Z.FLOOR && g.visible !== false && typeof g.geometry?.containsPoint === "function" && !has(g, 28, 1) && has(g, syl.col - 1, syl.row)).at(-1), "the drawn movement area"), drawn = (c, r) => has(area(), c, r), cost = (c, r) => t.measure("Sylwen", { col: c, row: r }).cost;
         const odd = () => { const l = left(), out = []; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let n = 1; n <= 4; n++) { const c = syl.col + a * n, r = syl.row + b * n, price = cost(c, r); if (drawn(c, r) !== (price <= l)) out.push(`${a * n}, ${b * n}: ${drawn(c, r) ? "drawn" : "not drawn"}, the ruler says ${price} with ${l} left`); } return out; };
-        t.equal("2 AP is half her Speed", left(), 3); t.equal("the ruler: 1 and 2 squares into the rubble, 2 on open ground", [cost(9, 9), cost(10, 9), cost(6, 9)], [1, 3, 2]);
+        t.equal("2 AP is half her Speed", left(), 3); if (!t.equal("the ruler: 1 and 2 squares into the rubble, 2 on open ground", [cost(9, 9), cost(10, 9), cost(6, 9)], [1, 3, 2])) await t.rulerWhy("Sylwen", { col: 10, row: 9 });
+        const cols = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [1, 2, 3, 4].filter(n => drawn(syl.col + a * n, syl.row + b * n)).join("")); t.equal("the area by itself, square by square: 2 squares into the rubble, 3 on open ground (right, left, down, up)", cols, ["12", "123", "123", "123"]);
         const first = odd(); t.check("the area and the ruler agree, in the four directions", !first.length, first.join("; "));
         const one = await t.drag("Sylwen", [1, 0]); t.equal("dragged into the rubble: she is there, and the bar took 1", [one.col, left()], [9, 2]); await t.sleep(300); const second = odd(); t.check("the area drawn again agrees with the ruler and the bar", !second.length, second.join("; "));
         const two = await t.drag("Sylwen", [0, -1]); t.equal("one more on open ground", [two.col, two.row, left()], [9, 8, 1]); await t.sleep(300); t.equal("the ruler: back into the rubble costs 2", cost(10, 9), 2); const no = await t.drag("Sylwen", { col: 10, row: 9 }); t.check("with 1 left that drag is refused; she stays", !no.moved && no.col === 9 && no.row === 8 && left() === 1, `she is at ${no.col}, ${no.row}: ${bar()}`); t.check("and a notice says why", t.notices().some(x => /1 square left/.test(x)), t.notices().slice(-2).join(" / "));
@@ -1805,7 +1846,7 @@ __x.default = {
         for (const width of [0, 900, 700]) {   // as it stands, then squeezed: a small screen with the sidebar open
           if (width) { hud.style.right = "auto"; hud.style.width = `${width}px`; H.renderHud(); await t.sleep(500); } const line = await t.hudRow("Sylwen", "Basic Attack"), name = t.need(t.$("b", line), "the line's name"), dist = t.need(t.$(".h3-dist", line), "its Distance"), at = width ? `the HUD ${width} px wide` : `the HUD as it stands (${Math.round(t.box(hud).width)} px)`;
           t.equal(`${at}: the words`, [words(name), words(dist)], ["Basic Attack", "[V]1 sq. \u00b7 thrown 4 / 8 / 12 \u00b7 6 / 12 / 18 sq."]); t.check(`${at}: the name is whole`, name.clientWidth > 0 && name.scrollWidth <= name.clientWidth + 1 && name.scrollHeight <= name.clientHeight + 2, `${name.scrollWidth} px in ${name.clientWidth}`); const cut = dist.scrollWidth > dist.clientWidth + 1;
-          t.check(`${at}: the Distance ${cut ? "is cut, and says so with an ellipsis" : "fits"}`, dist.clientWidth > 0 && (!cut || (t.css(dist, "textOverflow") === "ellipsis" && t.css(dist, "overflowX") !== "visible")), t.css(dist, "textOverflow")); t.check(`${at}: nothing runs out of the line`, t.box(dist).right <= t.box(line).right + 1 && line.scrollWidth <= line.clientWidth + 1, `${line.scrollWidth} px in ${line.clientWidth}`);
+          t.check(`${at}: the Distance ${cut ? "is cut, and says so with an ellipsis" : "fits"}`, dist.clientWidth > 0 && (!cut || (t.css(dist, "textOverflow") === "ellipsis" && t.css(dist, "overflowX") !== "visible")), `${dist.clientWidth} px for ${dist.scrollWidth}, on a line of ${line.clientWidth}`); t.check(`${at}: nothing runs out of the line`, t.box(dist).right <= t.box(line).right + 1 && line.scrollWidth <= line.clientWidth + 1, `${line.scrollWidth} px in ${line.clientWidth}`);
         }
       } }
     ]
@@ -1829,12 +1870,19 @@ const sidebar = async (t, tab) => { await strays(t); if (tab) ui.sidebar.changeT
 const hudBtn = (t, sel, what = sel) => t.until(() => t.$(`#twod12-hud ${sel}`), { what: `the HUD's ${what}`, timeout: 3000 });
 /** The right pane of the HUD on this tab ("init" Order, "tgt" Target, "sit" Situational), by a click on it. */
 const pane = async (t, k) => { await t.click(await hudBtn(t, `.h3-rt[data-rtab="${k}"]`, `tab ${k}`)); await t.until(() => t.$("#twod12-hud .h3-side")?.dataset.rtab === k, { what: `the pane ${k}` }); };
-/** Escape as Foundry's own keyboard manager takes it (KeyboardManager.emulateKeypress, V14's API); where there is none, the page's own event. */
-const escape = async t => {
-  document.activeElement?.blur?.(); const K = [game.keyboard?.constructor, foundry.helpers?.interaction?.KeyboardManager].find(k => typeof k?.emulateKeypress === "function");
-  if (!K) return t.key("Escape", { el: document.body });
-  K.emulateKeypress(false, "Escape", { force: true }); K.emulateKeypress(true, "Escape", { force: true }); await t.frames(1);
-};
+/** Escape as a key pressed on the page: the system's own listeners hear it first, then Foundry's. KeyboardManager.emulateKeypress makes no event of the page, so it never reached them (first live run, #5). */
+const escape = async t => { document.activeElement?.blur?.(); await t.key("Escape", { el: document.body }); };
+/** The texts whose own letters pass a box that clips them. t.cutText counts what is laid over an element too: Classic's gem, larger than its number, read as a cut "4". The bench measures no letters: t.cutText there. */
+function cutLetters(t, root) {
+  if (typeof document.createRange?.().getClientRects !== "function") return t.cutText(root); const out = [];
+  for (const e of [root, ...t.$$("*", root)]) for (const n of e.childNodes) {
+    if (n.nodeType !== 3 || !n.data.trim()) continue; const r = document.createRange(); r.selectNodeContents(n); const w = [...r.getClientRects()].filter(b => b.width > 0); if (!w.length) continue; const l = Math.min(...w.map(b => b.left)), m = Math.max(...w.map(b => b.right));
+    for (let p = e; p; p = p === root ? null : p.parentElement) if (t.css(p, "overflowX") !== "visible") { const b = t.box(p); if (l < b.left - 1 || m > b.right + 1) { out.push(t.text(e)); break; } }
+  }
+  return out;
+}
+/** What covers an element, short enough for the report. */
+const coverOf = (t, e) => { const c = t.covered(e); return c?.localName ? `${c.localName}${c.id ? `#${c.id}` : ""}${typeof c.className === "string" && c.className ? `.${c.className.trim().replace(/\s+/g, ".")}` : ""}` : c; };
 const plain = s => String(s ?? "").replace(/ \(level 1\)/g, "");
 const order = t => t.fight.turns.map(c => plain(c.name));
 /** Every turn that begins from now to the part's end, "<round> <name>" (combat.mjs startTurn writes the flag apTurn). */
@@ -2099,7 +2147,7 @@ __x.default = {
 
   "n990-order-glance": {
     async setup(t) {
-      await sidebar(t, null); await t.setting("turnOrder", "tab");
+      await sidebar(t, null); await t.setting("turnOrder", "tab"); await t.setting("stackPos", {});   // the Reactions window in its own place, not where Lucas once dragged it
       for (const [n, c, r, name] of [[AVE, 7, 9, "Aveline"], [DUR, 9, 9, "Durgan"], [SYL, 6, 11, "Sylwen"], [ORC, 10, 9, "Orc"], [OGRE, 14, 10, "Ogre"]]) await t.spawn(n, { col: c, row: r, name });
       await t.combat(null, { order: ["Aveline", "Orc", "Durgan", "Ogre", "Sylwen"] }); await dismiss(t); await t.select("Aveline"); await t.sleep(300);
     },
@@ -2127,7 +2175,7 @@ __x.default = {
       } },
       { claim: "n990-order-glance#1", text: "in Classic it can be read: contrast, no name cut, the acting creature first and marked, the pictures apart", async run(t) {
         await t.turnOf("Aveline"); await dismiss(t); await t.select("Aveline"); await t.look("classic"); await t.sleep(300); const G = await hudBtn(t, ".h3-glance", "glance at the order");
-        t.readable("the acting creature's name", t.$(".gl-name", G)); t.readable("the Round", t.$(".gl-round b", G)); t.readable("the next Round's number", t.$(".gl-rm b", G)); t.readable("the word Next", t.$(".gl-next", G)); t.equal("no text is cut", t.cutText(G), []);
+        t.readable("the acting creature's name", t.$(".gl-name", G)); t.readable("the Round", t.$(".gl-round b", G)); t.readable("the next Round's number", t.$(".gl-rm b", G)); t.readable("the word Next", t.$(".gl-next", G)); t.equal("no text is cut", cutLetters(t, G), []);
         const ps = t.$$(".gl-r2 > .gl-p, .gl-r2 > .gl-rm", G).map(e => t.box(e)); t.check("the pictures and the mark stand in a row, apart", ps.length === 5 && ps.every((p, i) => !i || p.left >= ps[i - 1].right - 1), ps.map(round));
         const act = t.box(t.$(".gl-r1 .gl-p", G)); t.check("the acting creature's stands above them", act.bottom <= ps[0].top + 2 && act.left <= ps[0].left + 40, { act: round(act), first: round(ps[0]) });
       } },
@@ -2269,7 +2317,7 @@ __x.default = {
 
   "n998-next-compact": {
     async setup(t) {
-      await sidebar(t, "combat"); await t.setting("turnOrder", "tab");
+      await sidebar(t, "combat"); await t.setting("turnOrder", "tab"); await t.setting("stackPos", {});
       for (const [n, c, r, name] of [[AVE, 9, 10], [DUR, 9, 9], [SYL, 10, 10], [ORC, 10, 9], [OGRE, 15, 11], [GOB, 17, 7, "Goblin 1"], [GOB, 18, 7, "Goblin 2"]]) await t.spawn(n, { col: c, row: r, ...(name ? { name } : {}) });
       await t.combat(null, { order: [AVE, ORC, DUR, OGRE, SYL, "Goblin 1", "Goblin 2"] }); await dismiss(t); await t.select(AVE); await t.sleep(300);
     },
@@ -2284,8 +2332,8 @@ __x.default = {
         }
         const only = q => t.$$(q).map(b => b.dataset.tc); t.equal("its row in the Order tab has Swap only", only("#twod12-hud .h3-p-init .it-row.act button"), ["swap"]); t.equal("and in the Combat tab", only("#combat .it-big button"), ["swap"]);
       } },
-      { claim: "n998-next-compact#2", text: "the order's edge meets the HUD's edge, with 7 creatures in the fight, in both looks", async run(t) {
-        await t.select(AVE); for (const look of LOOKS) { await t.look(look); await t.sleep(200); const g = t.box("#twod12-hud .h3-glance"), h = t.box("#twod12-hud .hud-main"); t.check(`${look}: both are on the screen`, g.width > 100 && h.width > 300, [round(g), round(h)]); t.near(`${look}: the right edges`, g.right, h.right); }
+      { claim: "n998-next-compact#2", text: "the order's right edge meets what stands at the right pane's edge, with 7 creatures in the fight, in both looks: the macro bar when it is in the HUD (it ends the HUD there), else the HUD's own edge", async run(t) {
+        await t.select(AVE); for (const look of LOOKS) { await t.look(look); await t.sleep(200); const g = t.box("#twod12-hud .h3-glance"), h = t.box("#twod12-hud .hud-main"); t.check(`${look}: both are on the screen`, g.width > 100 && h.width > 300, [round(g), round(h)]); const bar = t.$("#twod12-hud.with-hot .h3-hot"), m = bar && t.visible(bar) ? t.box(bar) : null; if (m) t.near(`${look}: the macro bar ends the HUD`, m.right, h.right, 2); t.near(`${look}: the order's right edge and ${m ? "the macro bar's left" : "the HUD's right"}`, g.right, m ? m.left : h.right); }
       } },
       { claim: "n998-next-compact#2", text: "the AP numbers have the blue of a lit AP pip, and a 0 the empty pip's color, in both looks", async run(t) {
         await t.turnOf(AVE); await dismiss(t); await t.setAP(ORC, 0); await t.setAP(DUR, 2); await t.setAP(AVE, 3); await t.select(AVE); await t.sleep(500); const of = n => t.need(t.$(`#twod12-hud .gl-p[data-id="${t.who(n).combatant.id}"] .gl-ap`), `${n}'s number`);
@@ -2324,7 +2372,7 @@ __x.default = {
         const st = t.need(t.$("#twod12-stack .st-moment")?.closest("#twod12-stack"), "the Reactions window, still open"), ttl = t.need(t.$(".st-ttl", st), "its title"), a = t.box(st), b = t.box(ttl), to = { x: b.x - 200, y: b.y - 150 }; t.need(a.left > 210 && a.top > 160, `room to drag it (it is at ${Math.round(a.left)}, ${Math.round(a.top)})`);
         const ev = (el, type, x, y) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, pointerId: 1, button: type === "pointermove" ? -1 : 0, buttons: type === "pointerup" ? 0 : 1, clientX: x, clientY: y }));
         ev(ttl, "pointerdown", b.x, b.y); for (let i = 1; i <= 3; i++) { ev(document.body, "pointermove", b.x - (200 * i) / 3, b.y - 50 * i); await t.frames(1); } const mid = t.box(st); ev(document.body, "pointerup", to.x, to.y); await t.sleep(300); ev(document.body, "pointermove", 5, 5); await t.frames(2); const end = t.box(st);
-        t.check("it went 200 left and 150 up", Math.abs(mid.left - a.left + 200) <= 3 && Math.abs(mid.top - a.top + 150) <= 3, { from: round(a), to: round(mid) }); t.check("and stays there", Math.abs(end.left - mid.left) <= 2 && Math.abs(end.top - mid.top) <= 2, round(end)); t.check("on the screen", t.inView(st), round(end));
+        t.check("it went 200 left and 150 up", Math.abs(mid.left - a.left + 200) <= 3 && Math.abs(mid.top - a.top + 150) <= 3, { from: round(a), to: round(mid) }); t.check("and stays there", Math.abs(end.left - mid.left) <= 2 && Math.abs(end.top - mid.top) <= 2, round(end)); t.check("on the screen", t.inView(st), round(end)); t.check("as tall as before: its box ends with its lines", a.height > 30 && Math.abs(end.height - a.height) <= 2, { before: a.height, after: end.height });
         const id = t.$(".st-moment", st).dataset.stId, lost = () => [DUR, SYL].map(n => t.who(n).actor.system.totalDamage), was = lost(); await t.click(t.need(t.$$(".st-head button", st).find(x => t.text(x) === "Cancel"), "Cancel in its title bar"));
         await soon(t, "Cancel works: that block is gone", () => !t.$(`#twod12-stack .st-moment[data-st-id="${id}"]:not(.ended)`), () => t.text("#twod12-stack"), 5000); await soon(t, "and the hit lands on both", () => lost().every((n, i) => n === was[i] + 12), lost, 5000);
       } },
@@ -2370,12 +2418,12 @@ __x.default = {
         await dismiss(t); await t.turnOf("Ogre"); await dismiss(t); await t.select("Ogre"); await t.target("Ragde", "Tirza"); await t.use("Ogre", "Great Sweep"); const w = await t.window("rolldlg"); t.equal("the roll window's targets", ["Ragde", "Tirza"].map(n => [...new Set(picSizes(t, n, w.element))]), [[1.95], [1.5]]); await t.closeWindow(w); await sidebar(t, null);
       } },
       { claim: "n956-token-size#3", text: "with the pictures at that size every name, AP and Initiative number is whole, in front and readable, in the strip and in the Order tab, in both looks", async run(t) {
-        await t.who("Ragde").doc.update({ "ring.subject.scale": 1.3 });
+        await t.who("Ragde").doc.update({ "ring.subject.scale": 1.3 }); const n = t.$$("#notifications > *").filter(e => t.visible(e)); if (n.length) { t.note(`Foundry's own notices were up, over the strip's place: ${n.map(t.text).join(" / ").slice(0, 90)}`); ui.notifications?.clear?.(); await t.sleep(400); }
         for (const look of LOOKS) {
           await t.look(look); await t.setting("turnOrder", "strip"); await t.select("Ragde"); await t.until(() => t.$("#twod12-carousel .tp"), { what: "the strip" }); await t.sleep(300);
-          for (const p of t.$$("#twod12-carousel .tp")) { const nm = t.need(t.$(".tp-name", p), "a name in the strip"), who = `${look}, the strip, ${t.text(nm)}`; for (const [w, e] of [["the name", nm], ["the Initiative", t.$(".tp-seal", p)], ["the AP", t.$(".hm-ap", p)]]) { t.need(e, `${w} of ${who}`); t.check(`${who}: ${w} is in its plate, whole, in front`, t.inside(e, p, 6) && !t.cutText(e).length && !t.covered(e), () => ({ box: round(t.box(e)), plate: round(t.box(p)), cut: t.cutText(e), over: t.covered(e) })); if (w !== "the AP") t.readable(`${who}: ${w}`, e); } }
+          for (const p of t.$$("#twod12-carousel .tp")) { const nm = t.need(t.$(".tp-name", p), "a name in the strip"), who = `${look}, the strip, ${t.text(nm)}`; for (const [w, e] of [["the name", nm], ["the Initiative", t.$(".tp-seal", p)], ["the AP", t.$(".hm-ap", p)]]) { t.need(e, `${w} of ${who}`); t.check(`${who}: ${w} is in its plate, whole, in front`, t.inside(e, p, 6) && !t.cutText(e).length && !t.covered(e), () => ({ over: coverOf(t, e), cut: t.cutText(e), inside: t.inside(e, p, 6), box: round(t.box(e)), plate: round(t.box(p)) })); if (w !== "the AP") t.readable(`${who}: ${w}`, e); } }
           await t.setting("turnOrder", "tab"); await pane(t, "init"); await t.sleep(300);
-          for (const p of t.$$("#twod12-hud .h3-p-init .it-row")) { p.scrollIntoView({ block: "nearest" }); await t.frames(1); const nm = t.$(".it-name", p), who = `${look}, the Order tab, ${t.text(nm)}`; for (const [w, e] of [["the name", nm], ["the Initiative", t.$(".tp-seal", p)]]) { t.need(e, `${w} of ${who}`); t.check(`${who}: ${w} is whole, in front`, !t.cutText(e).length && !t.covered(e), () => ({ cut: t.cutText(e), over: t.covered(e) })); t.readable(`${who}: ${w}`, e); } }
+          for (const p of t.$$("#twod12-hud .h3-p-init .it-row")) { p.scrollIntoView({ block: "nearest" }); await t.frames(1); const nm = t.$(".it-name", p), who = `${look}, the Order tab, ${t.text(nm)}`; for (const [w, e] of [["the name", nm], ["the Initiative", t.$(".tp-seal", p)]]) { t.need(e, `${w} of ${who}`); t.check(`${who}: ${w} is whole, in front`, !t.cutText(e).length && !t.covered(e), () => ({ over: coverOf(t, e), cut: t.cutText(e) })); t.readable(`${who}: ${w}`, e); } }
         }
       } },
       { claim: "n956-token-size#4", text: "Tirza's Lay a Hex on herself, then Crooked Step on the ogre, its Save failed: the ogre's token wears a seal, her picture loaded and filling its ring", timeout: 45000, async run(t) {
@@ -2422,8 +2470,10 @@ __x.default = {
         }
       } },
       { claim: "n941-order-tabs#5", text: "no token selected: a card for each PC, the Order pane at their right, all on the HUD", async run(t) {
+        // the party cards are the players' characters, and an empty world has no player: here the two count as owned (in this window only, nothing is written)
+        for (const h of ["Aveline", "Durgan"].map(n => t.who(n).world)) if (!h.hasPlayerOwner) { Object.defineProperty(h, "hasPlayerOwner", { value: true, configurable: true }); t.onCleanup(() => { delete h.hasPlayerOwner; }); }
         await dismiss(t); await t.untarget(); await t.release(); await t.sleep(500); const strip = await hudBtn(t, ".hb-strip", "party cards"), kids = [...strip.children], side = t.need(t.$(".h3-side", strip) ?? kids.find(e => t.$(".h3-p-init", e)), "the Order pane beside them"), cards = kids.filter(e => /Aveline|Durgan/.test(t.text(e)) && e !== side && !e.contains(side));
-        t.equal("a card for each of the two PCs", cards.map(e => (/Aveline/.test(t.text(e)) ? "Aveline" : "Durgan")), ["Aveline", "Durgan"]); t.equal("the Order pane has the four", t.$$(".it-row", side).length, 4);
+        t.equal("a card for each of the two PCs", cards.map(e => (/Aveline/.test(t.text(e)) ? "Aveline" : "Durgan")), ["Aveline", "Durgan"]); t.need(cards.length, "a card to measure"); t.equal("the Order pane has the four", t.$$(".it-row", side).length, 4);
         const last = t.box(cards.at(-1)), p = t.box(side); t.check("the pane is at their right", p.left >= last.right - 1 && Math.abs(p.top - last.top) < 40 && p.width > 100, { card: round(last), pane: round(p) }); t.check("all of it on the screen", t.inView(side) && t.inView(cards[0]), round(p));
       } },
       { claim: "n941-order-tabs#6", text: "Show the Action HUD off: the HUD goes and the strip shows at the top, in the middle", async run(t) {
@@ -2457,8 +2507,8 @@ __x.default = {
         await t.use("Durgan", "Demoralize"); const ask = await t.window("pickwin", { soft: true, timeout: 1500 }); if (ask) { await t.click(t.need(t.$(".pa-opt, [data-k]", ask.element), "a way to Demoralize")); const yes = t.$(".application.pickwin [data-confirm]"); if (yes) await t.click(yes); }
         const msg = await t.roll({ tier: 3 }); t.check("it is used on that orc", msg?.getFlag("twod12", "cc")?.rows?.some(r => /Orc A/.test(r.name)), msg?.getFlag("twod12", "cc")?.rows ?? "no card"); await t.sleep(500); await dismiss(t); await t.select("Durgan");
         await t.untarget(); t.check("not targeted: no sign", !sign()); A.token.setTarget(true, { releaseOthers: true }); await t.sleep(300); const g = t.need(await t.until(sign, { soft: true }), "the sign on the orc's token (twod12-demoralized)").obj;
-        const all = t.drawn(g, { deep: 2 }), pic = all.find(d => /terror\.svg/.test(d.src || d.obj.src || "")), sh = shapes(t, g), disc = sh.find(x => x.kind === "circle" && x.fill > 0.5), bar = sh.find(x => x.kind === "line" && x.width >= 1.5), on = placeOf(g.parent), half = (A.doc.width * 100) / 2, top = { x: A.center.x, y: A.doc.y };
-        t.check("round: a disc, with a picture of Demoralize in it", disc && pic && pic.obj.width < 2 * disc.r, { disc, picture: pic?.obj.width }); await soon(t, "its picture is loaded", () => loaded(t.drawn(g, { deep: 2 }).find(d => /terror\.svg/.test(d.src || d.obj.src || ""))));
+        const terror = () => t.drawn(g, { deep: 2 }).find(d => /terror\.svg/.test([d.src, d.obj.src, d.obj.texture?.baseTexture?.resource?.svg, ...(d.obj.texture?.textureCacheIds ?? [])].join(" "))), pic = terror(), sh = shapes(t, g), disc = sh.find(x => x.kind === "circle" && x.fill > 0.5), bar = sh.find(x => x.kind === "line" && x.width >= 1.5), on = placeOf(g.parent), half = (A.doc.width * 100) / 2, top = { x: A.center.x, y: A.doc.y };
+        t.check("round: a disc, with a picture of Demoralize in it", disc && pic && pic.obj.width < 2 * disc.r, { picture: pic?.obj.width ?? t.drawn(g, { deep: 2 }).map(d => `${d.kind} ${d.obj.texture?.textureCacheIds ?? ""}`), r: disc?.r }); await soon(t, "its picture is loaded", () => loaded(terror()));
         t.check("small: under half a square", disc && disc.r * 2 < 50 && disc.r > 8, disc?.r); t.check("struck through: a bar across its middle", bar && (bar.pts[0] - disc.x) * (bar.pts.at(-2) - disc.x) < 0 && Math.abs((bar.pts[1] + bar.pts.at(-1)) / 2 - disc.y) < 2, bar?.pts);
         t.check("at the top of the token, in its middle", disc && Math.abs(disc.x - on.x - half) < 3 && Math.abs(disc.y - on.y) < 20, { sign: [disc?.x, disc?.y], token: on });
         await t.reveal(top); const q = t.toScreen(top); t.check("it can be seen: visible, on the screen", g.visible !== false && !(g.worldAlpha < 0.99) && q.x > 0 && q.y > 0 && q.x < innerWidth && q.y < innerHeight, q);
@@ -2566,7 +2616,9 @@ __x.default = {
         for (const [w, host] of [["the window", c], ["the tab", t.$("#combat .twod12-ctw").parentElement]]) { const own = t.$(".twod12-ctw", host); t.equal(`${w}: nothing of Foundry's shows`, [...host.children].filter(e => e !== own && t.visible(e)).map(e => e.className), []); const a = t.box(own), b = t.box(host); t.check(`${w}: the list fills it`, b.height > 100 && Math.abs(a.left - b.left) <= 2 && Math.abs(a.right - b.right) <= 2 && Math.abs(a.top - b.top) <= 2 && a.bottom >= b.bottom - 2, { list: round(a), window: round(b) }); }
       } },
       { claim: "n963-combat-window#3", after: "n963-combat-window#2", text: "dragged by its corner it grows, and the list fills it", async run(t) {
-        const app = await popOut(t), el = app.element, c = t.$(".window-content", el), h = t.need(t.$(".window-resize-handle", el), "the window's corner to drag"), was = t.box(el), body = t.box(t.$(".ct-body", el)); t.need(was.width > 100, "the window's size"); app.setPosition({ left: 500, top: 70, width: 420, height: 400 }); await t.sleep(300); const a = t.box(el), k = t.box(h), body0 = t.box(t.$(".ct-body", el));
+        const app = await popOut(t), el = app.element, c = t.$(".window-content", el), h = app.window?.resize ?? t.$(".window-resize-handle", el), was = t.box(el), body = t.box(t.$(".ct-body", el));
+        if (!h) t.check("the window has a corner to drag", false, { window: app.options?.window?.resizable, tab: ui.combat.options?.window?.resizable, class: ui.combat.constructor.DEFAULT_OPTIONS?.window?.resizable, same: ui.combat.constructor === CONFIG.ui.combat, parts: [...el.children].map(e => e.className || e.localName) }); if (!h) return;   // resizable, as the window, the tab and its class have it: which of them Foundry reads
+        t.need(was.width > 100, "the window's size"); app.setPosition({ left: 500, top: 70, width: 420, height: 400 }); await t.sleep(300); const a = t.box(el), k = t.box(h), body0 = t.box(t.$(".ct-body", el));
         const ev = (x, type, dx, dy) => x.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, pointerId: 1, pointerType: "mouse", isPrimary: true, button: type === "pointermove" ? -1 : 0, buttons: type === "pointerup" ? 0 : 1, clientX: k.x + dx, clientY: k.y + dy, screenX: k.x + dx, screenY: k.y + dy }));
         ev(h, "pointerdown", 0, 0); for (let i = 1; i <= 4; i++) { ev(h, "pointermove", 45 * i, 60 * i); await t.sleep(40); } ev(h, "pointerup", 180, 240); await t.sleep(300); if (t.box(el).width < a.width + 50) { t.note("Foundry took no drag of the corner from the pointer events: resized by setPosition"); app.setPosition({ width: 600, height: 640 }); await t.sleep(300); }
         const b = t.box(el), l = t.box(t.$(".twod12-ctw", el)), i = t.box(c); t.check("it is larger both ways", b.width >= a.width + 150 && b.height >= a.height + 150, { before: round(a), after: round(b), first: round(was), body: round(body) }); t.check("the list fills it", Math.abs(l.width - i.width) <= 3 && l.bottom >= i.bottom - 3 && l.top <= i.top + 3, { list: round(l), window: round(i) }); t.check("its rows' part grew with it", t.box(t.$(".ct-body", el)).height >= body0.height + 100, [body0.height, t.box(t.$(".ct-body", el)).height]);
@@ -2716,12 +2768,15 @@ async function react(t, name) {
 }
 
 /* ---------------- the ruler */
-/** What Foundry's ruler counts, and the words on its label while the token is held over the place by the mouse. */
+/** The token's measure of a walk, checked; when it is another number the report says why (rulerWhy). */
+async function counts(t, who, way, want, label) { if (!t.equal(`${label}: the ruler counts ${want}`, t.measure(who, way).cost, want)) await t.rulerWhy(who, way); }
+/** What Foundry's ruler counts, and the words on its label while the token is held over the place by the mouse. A label that says another number is read once more after the same
+ *  drag made anew: an old label that stayed on the screen and a wrong price are told apart. */
 async function held(t, who, step, want, label) {
-  const cost = t.measure(who, step).cost, d = await t.drag(who, step, { drop: false }), said = d.labels();
-  t.equal(`${label}: the ruler counts ${want}`, cost, want);
-  if (d.fallback) t.note("Foundry took no drag from the pointer: its label on the map wasn't checked");
-  else t.check(`${label}: its label on the map says ${want}`, said.some(x => new RegExp(`(^|[^\\d.])${want}([^\\d.]|$)`).test(x)), said.length ? said.join(" | ") : "no label on the screen");
+  await counts(t, who, step, want, label); let d = await t.drag(who, step, { drop: false });
+  if (d.fallback) { t.note("Foundry took no drag from the pointer: its label on the map wasn't checked"); return d; }
+  const right = () => d.labels().some(x => new RegExp(`(^|[^\\d.])${want}([^\\d.]|$)`).test(x)), read = async () => (await t.until(right, { soft: true, timeout: 1500 })) ?? false, ok = await read(), said = d.labels();
+  if (!t.check(`${label}: its label on the map says ${want}`, ok, said.length ? said.join(" | ") : "no label on the screen")) { await t.rulerWhy(who, step); await d.cancel(); await t.sleep(400); d = await t.drag(who, step, { drop: false }); await read(); t.note(`${label}: the same drag again, its label: ${d.labels().join(" | ") || "none"}`); }
   return d;
 }
 
@@ -2954,12 +3009,13 @@ const recipes = {
     },
     parts: [
       { claim: "n969-wolf-back#1", text: "7 squares through two of Difficult Terrain, with 3 diagonals: Foundry's ruler reads 7, and the Wolf uses exactly its 7", kind: "auto", async run(t) {
-        t.equal("the ruler counts 7", t.measure("Wolf", t.shared.way).cost, 7); await walk(t, "Wolf", t.shared.way); t.equal("1 AP, and no square left", t.shared.state(), { at: "13,11", ap: 3, left: 0 });
+        await counts(t, "Wolf", t.shared.way, 7, "the way round"); await walk(t, "Wolf", t.shared.way); t.equal("1 AP, and no square left", t.shared.state(), { at: "13,11", ap: 3, left: 0 });
       } },
       { claim: "n969-wolf-back#2", after: "n969-wolf-back#1", text: "Move back shows in the chat only once the report is open; pressed, the same way again costs the same 7 with no second Advance", kind: "auto", timeout: 60000, async run(t) {
         const m = await react(t, "Rebuke"); await answer(t, { tier: 1, wait: 5000 });
         const rep = () => t.$$("details.rxr").find(d => d.querySelector(".rxr-back")) ?? null, d = await t.until(rep, { what: "the movement's report with Move back", timeout: 9000 }), b = () => t.need(rep()?.querySelector(".rxr-back"), "Move back");
-        t.need(m, "the Reaction's message"); t.check("closed, no button is seen", !d.open && !t.visible(b()), t.box(b())); await t.click(d.querySelector("summary")); await t.frames(3); t.check("open, its owner sees it", rep().open && t.visible(b()), t.box(b()));
+        t.need(m, "the Reaction's message"); const seen = () => t.visible(b()) && (b().checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) ?? !b().closest("details:not([open])")), said = () => ({ open: rep().open, box: t.box(b()), painted: b().checkVisibility?.() ?? "not told", there: String(t.at(t.box(b()).x, t.box(b()).y)?.className ?? "nothing").slice(0, 60) });   // Chrome keeps what a closed report holds laid out and unpainted (content-visibility), so its box alone says nothing
+        t.check("closed, no button is seen", !d.open && !seen(), said()); await t.click(d.querySelector("summary")); await t.frames(3); t.check("open, its owner sees it", rep().open && seen(), said());
         await t.click(b()); await t.until(() => at(t, "Wolf") === "9,8", { what: "the Wolf back where it began", timeout: 6000 }); await t.sleep(500); t.equal("its AP and squares as before", t.shared.state(), { at: "9,8", ap: 4, left: 0 });
         await walk(t, "Wolf", t.shared.way); t.equal("the same way: the same 7, one Advance", t.shared.state(), { at: "13,11", ap: 3, left: 0 });
       } },
@@ -3029,8 +3085,9 @@ const recipes = {
       { claim: "w949-paladin-looks#2", text: "a click on the \"=\" beside Undo opens the report, with a Guard line that can be read", kind: "auto", async run(t) {
         const r = await t.shared.report(); t.check("the report is closed at first", !r.panel().classList.contains("open") && !t.visible(r.panel()), t.box(r.panel())); t.check("the = is right before Undo", r.eq.nextElementSibling?.dataset.twod12 === "ccUndo", r.eq.nextElementSibling?.outerHTML?.slice(0, 120)); await t.click(r.eq); await t.sleep(250);
         t.check("a click opens it", r.panel().classList.contains("open") && t.visible(r.panel()), t.box(r.panel())); const l = [...r.panel().querySelectorAll(".cc-lgl")], g = t.need(l.find(x => /^Guard/.test(words(x))), "the Guard line"); t.equal("he took the 6 left", r.took, 6); t.check("Guard \u22124", /^Guard \u22124/.test(words(g)), words(g)); t.check("on the screen", t.visible(g) && t.inView(g), t.box(g)); t.readable("the Guard line", g);
+        for (const look of ["modern", "classic"]) for (const theme of ["dark", "light"]) { await t.look(look); await t.theme(theme); await t.sleep(200); const n = t.need(r.panel().querySelector(".cc-lgl.gd > b"), "the Guard line's number"), other = t.need(r.panel().querySelector(".cc-lgl:not(.gd) > b"), "another line's number"), [red, , blue] = (t.css(n, "color").match(/[\d.]+/g) ?? []).map(Number); t.check(`${look}, ${theme}: the number is blue, the others aren't`, blue > red + 20 && t.css(other, "color") !== t.css(n, "color"), [t.css(n, "color"), t.css(other, "color")]); t.readable(`${look}, ${theme}: the number`, n); }
       } },
-      { claim: "w949-paladin-looks#2", kind: "look", text: "the Guard line is easy to find in the damage's report", question: "No chat, no relat\u00f3rio que abriu no cart\u00e3o de dano do Durgan, \u00e9 f\u00e1cil achar a linha \"Guard\"?", async run(t) { const r = await t.shared.report(); await t.click(r.eq); await t.sleep(250); r.panel().scrollIntoView?.({ block: "center" }); t.check("the report is open", r.panel().classList.contains("open")); } }
+      { claim: "w949-paladin-looks#2", kind: "look", text: "the Guard line is easy to find in the damage's report", question: "No chat, no relat\u00f3rio que abriu no cart\u00e3o de dano do Durgan, a linha \"Guard\" tem agora o n\u00famero em azul. Ficou bom?", async run(t) { const r = await t.shared.report(); await t.click(r.eq); await t.sleep(250); r.panel().scrollIntoView?.({ block: "center" }); t.check("the report is open", r.panel().classList.contains("open")); } }
     ]
   },
 
@@ -3066,8 +3123,9 @@ const recipes = {
       const aimed = () => sorted([...game.user.targets].map(k => k.document.name)).join();
       /** A button of a chat card pressed: the Region it put on the map. No window may open, and the targets stay. */
       t.shared.chip = async (m, re, label) => {
-        const el = await t.until(() => t.cardEl(m), { what: "the card in the chat" }), b = t.need(chips(el).find(x => re.test(words(x))), `the card's button ${re}`), had = new Set(many(t.scene.regions).map(r => r.id)), open = foundry.applications.instances.size, before = aimed();
-        await t.click(b); const r = await t.until(() => many(t.scene.regions).find(x => !had.has(x.id)), { what: `${label} on the map` }); await t.sleep(200); t.equal(`${label}: no window opened`, foundry.applications.instances.size, open); t.check(`${label}: nothing to place`, !bar(t)); t.check(`${label}: the targets stay`, before && aimed() === before, [before, aimed()]); return r;
+        const el = await t.until(() => t.cardEl(m), { what: "the card in the chat" }), b = t.need(chips(el).find(x => re.test(words(x))), `the card's button ${re}`), had = new Set(many(t.scene.regions).map(r => r.id)), open = new Set(foundry.applications.instances.keys()), before = aimed();
+        await t.click(b); const r = await t.until(() => many(t.scene.regions).find(x => !had.has(x.id)), { what: `${label} on the map` }); await t.sleep(200); t.equal(`${label}: no window opened`, [...foundry.applications.instances].filter(([id]) => !open.has(id)).map(([id, a]) => `${id} (${a.title ?? ""})`), []);   // the new ones by name: the roll window of the Action may still be closing, so a count says nothing
+        t.check(`${label}: nothing to place`, !bar(t)); t.check(`${label}: the targets stay`, before && aimed() === before, [before, aimed()]); return r;
       };
       t.shared.hard = r => many(r.behaviors).some(b => b.type === "modifyMovementCost" && Number(b.system?.difficulties?.walk) === 2);
     },
@@ -3164,7 +3222,11 @@ const recipes = {
         t.check("about the same size at each zoom (0.9 and 1.2 of it at the ends: mapmark.mjs zoomScale)", seen.every(s => Math.abs(s.h - seen[1].h) <= seen[1].h * 0.25 && s.h >= 9), seen); t.check("over its token, whole on the screen", seen.every(s => s.whole && s.dx <= 120 && s.dy > 0 && s.dy <= s.half + 150), seen);
       } },
       { claim: "batch-b-motion-perf#1", kind: "look", text: "the Reaction chime sounds like a small bronze bell", question: "Ligue o som. A cada 3 segundos toca o aviso de Rea\u00e7\u00e3o: ele parece um sininho de bronze?", async run(t) { const H = await t.system("hud"); await t.shared.offer(); for (let i = 0; i < 2; i++) { await t.sleep(2200); H.chime(); } t.check("the Reaction is offered", !!t.shared.rx()); const again = setInterval(() => H.chime(), 3000); t.onCleanup(() => clearInterval(again)); } },
-      { claim: "batch-b-motion-perf#2", kind: "look", text: "nothing flickers while the map moves and zooms", question: "O mapa andou e deu zoom sozinho. A seta da Rea\u00e7\u00e3o e as cores de luz ficaram firmes, sem piscar? (Pode mover o mapa para ver de novo.)", timeout: 45000, async run(t) { const S = t.shared; await t.darkness(1); await t.light(10, 9, { bright: 3, dim: 6 }); await S.all(); await S.offer(); let k = 0; await t.sample(() => { k++; canvas.pan({ x: 1050 + 350 * Math.sin(k / 30), y: 950, scale: 0.8 }); }, 5000); await t.sample(() => { k++; canvas.pan({ x: 1050, y: 950, scale: 1.2 + 0.6 * Math.sin(k / 40) }); }, 5000); canvas.pan({ x: 1050, y: 1050, scale: 0.9 }); t.check("the Reaction is on the map", !!S.layer()?.children?.length); } }
+      { claim: "batch-b-motion-perf#2", kind: "look", text: "nothing flickers while the map moves and zooms", question: "O mapa andou e deu zoom sozinho. A seta da Rea\u00e7\u00e3o, os textos em cima dos tokens e as cores de luz ficaram firmes, sem piscar nem passar um por cima do outro? (Pode mover o mapa para ver de novo.)", timeout: 45000, async run(t) { const S = t.shared; await t.darkness(1); await t.light(10, 9, { bright: 3, dim: 6 }); await S.all(); await S.offer(); let k = 0; const over = new Set(), places = new Map(); let last = 0;
+        /** The words of the marks on the map, each with its box on the screen: is one over another, and does one change its place while the zoom's step is the same? */
+        const MK = await t.system("mapmark"), look = () => { if (k % 6) return; const step = MK.zoomScale(), still = step === last; last = step; if (!still) return;   // (a step's new drawing comes a frame later)
+          const l = marksNow(t).filter(o => typeof o.text === "string" && /[a-z]/i.test(o.text) && o.worldVisible !== false && (o.worldAlpha ?? 1) > 0.05).map(o => { const b = o.getBounds(), p = canvas.canvasCoordinatesFromClient({ x: b.x + b.width / 2, y: b.y + b.height / 2 }); return { w: o.text, b, p }; }); l.forEach((a, i) => l.slice(i + 1).forEach(c => { if (a.b.x + 2 < c.b.x + c.b.width && c.b.x + 2 < a.b.x + a.b.width && a.b.y + 2 < c.b.y + c.b.height && c.b.y + 2 < a.b.y + a.b.height) over.add(`${a.w} x ${c.w}`); })); for (const [i, a] of l.entries()) { const id = `${a.w} (${l.slice(0, i).filter(c => c.w === a.w).length + 1}) at size ${Math.round(step * 100) / 100}`; places.set(id, [...(places.get(id) ?? []), a.p]); } };
+        await t.sample(() => { k++; canvas.pan({ x: 1050 + 350 * Math.sin(k / 30), y: 950, scale: 0.8 }); look(); }, 5000); await t.sample(() => { k++; canvas.pan({ x: 1050, y: 950, scale: 1.2 + 0.6 * Math.sin(k / 40) }); look(); }, 5000); t.check("some words were read", places.size > 0); t.check("no words over other words", !over.size, [...over].slice(0, 4)); const moved = [...places].map(([id, l]) => ({ id, by: Math.round(Math.max(...["x", "y"].map(c => Math.max(...l.map(p => p[c])) - Math.min(...l.map(p => p[c]))))) })).filter(m => m.by > 8); t.check("each keeps its place while the zoom's step is the same", !moved.length, moved.slice(0, 3)); canvas.pan({ x: 1050, y: 1050, scale: 0.9 }); t.check("the Reaction is on the map", !!S.layer()?.children?.length); } }
     ]
   },
 
@@ -3177,10 +3239,10 @@ const recipes = {
     parts: [
       { claim: "fx5-zone-light#1", text: "a double-click on Burning Ground opens its Effect; a Difficult Terrain row added there is on the map at once", kind: "auto", timeout: 45000, async run(t) {
         await area(t, "Kaela", "Burning Ground", { ap: 2 }); await t.mapClick({ x: 12 * GS, y: 11 * GS }); const z = await t.until(() => zones(t)[0], { what: "Burning Ground on the map" }); await t.until(() => !bar(t), { what: "the area placed" }); const hard = () => z.getFlag(F, "zone").inside.filter(r => r.row === "difficultTerrain" && !r.when).length, was = [squaresOf(z), z.getFlag(F, "zone").originUuid, z.getFlag(F, "remaining")]; t.equal("no Difficult Terrain at first", hard(), 0);
-        await t.turnOf("Orc"); await put(t, "Orc", 10, 11); const price = () => t.measure("Orc", [[1, 0], [2, 0]]).cost, free = price(); canvas.regions.activate?.({ tool: "select" }); t.onCleanup(() => canvas.tokens.activate()); await t.sleep(300); await t.mapClick({ x: 11.5 * GS, y: 10.5 * GS }, { double: true }); const by = await t.until(() => t.windowOf(/Burning Ground/), { soft: true, timeout: 4000 });
+        await t.turnOf("Orc"); await put(t, "Orc", 10, 11); const two = [[1, 0], [2, 0]], price = () => t.measure("Orc", two).cost, free = price(); canvas.regions.activate?.({ tool: "select" }); t.onCleanup(() => canvas.tokens.activate()); await t.sleep(300); await t.mapClick({ x: 11.5 * GS, y: 10.5 * GS }, { double: true }); const by = await t.until(() => t.windowOf(/Burning Ground/), { soft: true, timeout: 4000 });
         t.check("the double-click opens the Effect, not Foundry's Region window", !!by && !t.windowOf(/Region/), by ? "" : "no window"); if (!by) await (await t.system("areafx")).openZoneEffect(z);
         const e = await t.shared.edit(/Burning Ground/); await e.press('[data-fr="addmenu"][data-ws="@rows:zone.inside"]'); await e.press('[data-fr="addrow"][data-v="difficultTerrain"]'); await t.until(hard, { what: "the new row on the area", soft: true });
-        t.equal("the area has the row", hard(), 1); t.equal("its squares, origin and rounds stay", [squaresOf(z), z.getFlag(F, "zone").originUuid, z.getFlag(F, "remaining")], was); t.equal("each of its squares costs the orc 1 more", [free, price()], [2, 4]);
+        t.equal("the area has the row", hard(), 1); t.equal("its squares, origin and rounds stay", [squaresOf(z), z.getFlag(F, "zone").originUuid, z.getFlag(F, "remaining")], was); if (!t.equal("each of its squares costs the orc 1 more", [free, price()], [2, 4])) await t.rulerWhy("Orc", two);
       } },
       { claim: "fx5-zone-light#2", text: "Smite's light (Afterglow) opened from the dock of the orc it hit, Bright 2 to 3: the token's light grows on the map", kind: "auto", timeout: 45000, async run(t) {
         const o = t.who("Orc"), src = () => many(canvas.effects?.lightSources).find(s => s.object === o.token) ?? null; await t.turnOf("Aveline"); await t.setAP("Aveline", 4); await put(t, "Orc", 17, 8); await t.darkness(1); await t.select("Aveline"); await t.target("Orc"); await t.use("Aveline", "Smite", { ap: 3, tier: 2 }); const fx = await t.until(() => fxOf(t, "Orc", "Afterglow"), { what: "Afterglow on the orc", timeout: 7000 });
@@ -3215,7 +3277,8 @@ const flag = (m, k) => m?.getFlag?.(F, k) ?? null, effectsOf = a => [...(a.effec
 const has = (c, re) => names(c).some(n => re.test(n)), fx = (c, id) => effectsOf(c.actor).find(e => e.statuses?.has?.(id)) ?? null, up = s => s[0].toUpperCase() + s.slice(1);
 /** An element's words as they are written (innerText would give what a style makes of them, such as capitals); tight: with no spaces at all, to compare across elements. */
 const say = el => String(el?.textContent ?? "").replace(/\s+/g, " ").trim(), tight = el => String(el?.textContent ?? el ?? "").replace(/\s+/g, "");
-const rolldlg = t => t.$(".application.rolldlg"), act = (t, q) => t.$(`[data-act=${q}`, rolldlg(t) ?? document.createElement("i"));
+/** The open roll window, the newest. One that was just answered stays on the page while Foundry folds it, its buttons dead: windowOf leaves it out (the first real run pressed such a window's Roll, and the Save's own window waited for ever). */
+const rolldlg = t => t.windowOf("rolldlg")?.element ?? null, act = (t, q) => t.$(`[data-act=${q}`, rolldlg(t) ?? document.createElement("i"));
 /** The button (or link) of these words under an element; a RegExp or the exact words. */
 const button = (t, words, root) => [...(root?.querySelectorAll("button, a") ?? [])].find(b => !b.disabled && (words instanceof RegExp ? words.test(say(b)) : say(b) === words)) ?? null;
 /** The roll window of this Action, opened by its button in the HUD. */
@@ -3226,7 +3289,7 @@ const unfold = async t => { for (let i = 0; i < 9; i++) { const b = t.$('button[
 const line = (t, name) => { const l = t.$$(".rd-line", rolldlg(t)).find(x => say(t.$(".rd-lname", x)) === name); return l ? { on: l.classList.contains("on") || l.classList.contains("fixed"), amount: say(t.$(".rd-amt", l)), text: say(l) } : null; };
 const shut = async t => { await t.closeWindow("rolldlg"); await t.until(() => !rolldlg(t), { what: "the roll window closed" }); };
 /** The window's own Roll (or Use), for an Action that asks something on the map next. */
-const go = async t => t.click(t.need(t.$("button.rd-go[data-act=roll]", rolldlg(t)), "the window's Use button"));
+const go = async t => t.click(t.need(t.$("button.rd-go[data-act=roll]", t.need(rolldlg(t), "the roll window")), "the window's Use button"));
 /** Presses a button of a card in the chat, once it is there: words, or a selector that begins with "[". */
 const press = async (t, msg, what, label = String(what)) => t.click(await t.until(() => { const c = t.cardEl(msg); return c && (typeof what === "string" && what[0] === "[" ? t.$$(what, c).find(b => !b.disabled) : button(t, what, c)); }, { what: `${label} on the card` }));
 const cardOf = (t, since, key) => t.messages(since).find(m => flag(m, key)) ?? null, rowOf = (msg, name) => (flag(msg, "saveCard")?.rows ?? []).find(r => r.name === name) ?? null;
@@ -3263,16 +3326,6 @@ async function mode(t, who, action, name) {
 async function situational(t, who) { await t.select(who); const b = await t.until(() => t.$('#twod12-hud [data-rtab="sit"][data-hud="rtab"]'), { what: "the HUD's Situational tab" }); if (b.getAttribute("aria-selected") !== "true") await t.click(b); await t.sleep(300); return t.need(t.hudEl(), "the HUD"); }
 /** Its AP full for one more use, targets set, itself selected. */
 const ready = async (t, who, ...targets) => { await t.setAP(who, 4); await t.select(who); await t.target(...targets); };
-
-/** t.readable for an element that may have a gradient behind its words (the Classic look's buttons): against the worst color of it, its last layer with each layer over it. */
-function legible(t, label, el, min = 4.5) {
-  const c = t.contrast(el), rgb = x => t.rgba(x), lum = x => t.luminance(x), ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }, lay = (top, under) => under.map((v, i) => (i === 3 ? 1 : top[i] * top[3] + v * (1 - top[3])));
-  let e = el; while (e && !(t.css(e, "backgroundImage") ?? "none").includes("gradient") && rgb(t.css(e, "backgroundColor"))[3] < 0.999) e = e.parentElement;
-  const image = e ? String(t.css(e, "backgroundImage") ?? "") : ""; if (!image.includes("gradient")) return t.check(`${label}: contrast ${min} or more`, c.ratio >= min, c);
-  const layers = [], base = rgb(c.background); let d = 0, now = ""; for (const x of image) { if (x === "(") d++; if (x === ")") d--; if (x === "," && !d) { layers.push(now); now = ""; } else now += x; } layers.push(now);
-  let back = [base]; for (const l of layers.reverse()) { const stops = (l.match(/(rgba?|color|oklab|oklch|hsla?)\([^()]*\)|#[\da-f]{3,8}/gi) ?? []).map(rgb); if (stops.length) back = back.flatMap(b => stops.map(s => lay(s, b))).slice(0, 400); }
-  const worst = Math.min(...back.map(b => ratio(rgb(c.color), b))); return t.check(`${label}: contrast ${min} or more`, worst >= min, { worst: Math.round(worst * 100) / 100, ink: c.color, gradient: image.slice(0, 160) });
-}
 
 /* ---------------- the map */
 const num = v => typeof v === "number" && Number.isFinite(v);
@@ -3390,7 +3443,8 @@ __x.default = {
     setup: t => two(t, THAUGRIM, ORC, { col: 10, name: "Orc" }),
     parts: [{ claim: "n971-follow-through#flow", text: "Trip with a Tier 2 gives Follow-Through by itself, the card says it, and the next Basic Attack counts its Boon", async run(t) {
       const msg = await attack(t, "Thaugrim", "Trip", 2), th = t.who("Thaugrim"); await t.until(() => has(th, /^Follow-Through/), { what: "Thaugrim has Follow-Through, with no button pressed", fail: true });
-      const row = await t.until(() => t.$(".cc-ftgt", t.cardEl(msg)), { what: "the orc's row on Trip's card" }); t.check("the card says Follow-Through beside the orc's name", say(t.$(".cc-tname", row)) === "Orc" && say(t.$(".cc-fapp", row)) === "Follow-Through", say(row));
+      const foot = () => t.$(".cc-ftgt", t.cardEl(msg)); await t.until(() => t.$(".cc-fapp", foot() ?? document.createElement("i")), { what: "the word on Trip's card", soft: true });   // the card is drawn again after the Effect came: two more writes
+      const row = t.need(foot(), "the orc's row on Trip's card"); t.check("the card says Follow-Through beside the orc's name", say(t.$(".cc-tname", row)) === "Orc" && say(t.$(".cc-fapp", row)) === "Follow-Through", say(row));
       await t.select("Thaugrim"); await t.target("Orc"); await open(t, "Thaugrim", "Basic Attack"); await unfold(t); const l = line(t, "Follow-Through (Boon)");
       t.check("the Basic Attack's window counts 1 Boon from it", l?.on && l.amount === "\u25b21", l ?? "no such line");
     } }]
@@ -3496,7 +3550,8 @@ __x.default = {
         await open(t, "Kaela", "Basic Attack"); await unfold(t); t.check("Basic Attack: no Bane from it", !line(t, "Deafened")?.on, line(t, "Deafened"));
       } },
       { claim: "n1004-deafened-look#1", kind: "look", text: "the ear and Blinded's eye told apart at the token's size", question: "Olhe os dois \u00edcones redondos em volta do token da Kaela no mapa: d\u00e1 para distinguir de relance a orelha cortada (Deafened) do olho cortado (Blinded)?", async run(t) {
-        await t.release(); await t.untarget(); await t.put("Kaela", "Deafened"); await t.put("Kaela", "Blinded"); const c = t.who("Kaela").center; canvas.pan({ x: c.x, y: c.y + 60, scale: 1 }); await t.sleep(900);
+        await t.turnOf(ORC); await t.release(); await t.untarget();   // the orc acts: Foundry's turn marker lies round it, not over her icons (Lucas, the first real run)
+        await t.put("Kaela", "Deafened"); await t.put("Kaela", "Blinded"); await t.release(); t.check("it isn't her turn", t.fight.combatant?.tokenId !== t.who("Kaela").id); const c = t.who("Kaela").center; canvas.pan({ x: c.x, y: c.y + 60, scale: 1 }); await t.sleep(900);
       } }
     ]
   },
@@ -3568,7 +3623,7 @@ __x.default = {
             t.check(`${at}: a Body and a Signature button`, main.every(Boolean), all.map(say));
             t.equal(`${at}: buttons cut or outside the window`, all.filter(b => !t.inside(b, t.$(".window-content", el)) || t.cutText(b).length).map(say), []);
             const r = all.map(b => t.box(b)); t.check(`${at}: none over another`, all.every((b, i) => all.every((c, j) => j <= i || r[i].right <= r[j].left + 1 || r[j].right <= r[i].left + 1 || r[i].bottom <= r[j].top + 1 || r[j].bottom <= r[i].top + 1)), r);
-            for (const b of main.filter(Boolean)) { legible(t, `${at}: ${say(b)}`, b); const px = parseFloat(t.css(b, "fontSize")); t.check(`${at}: letters of 12 px or more`, px >= 12, px); }
+            for (const b of main.filter(Boolean)) { t.readable(`${at}: ${say(b)}`, b); const px = parseFloat(t.css(b, "fontSize")); t.check(`${at}: letters of 12 px or more`, px >= 12, px); }
             await shut(t);
           }
         }
@@ -3754,16 +3809,16 @@ __x.default = {
   "n880-warn-mark": {
     setup: t => two(t, THAUGRIM, ORC, { col: 10, name: "Orc" }),
     parts: [
-      { claim: "n880-warn-mark#1", text: "Raven's Beak on an orc that isn't Prone: a \u26a0 right after the card's name, small, a dull red that can be read, in both looks and themes; the reason under the mouse", timeout: 45000, async run(t) {
+      { claim: "n880-warn-mark#1", text: "Raven's Beak on an orc that isn't Prone: a \u26a0 right after the card's name, small, a vivid red that can be read, in both looks and themes; the reason under the mouse", timeout: 45000, async run(t) {
         await t.select("Thaugrim"); await open(t, "Thaugrim", "Raven's Beak"); const why = t.$$(".rd-warn", rolldlg(t)).map(say).find(x => /isn't Prone \(its Requirement\)/.test(x)); t.check("the window warns first", !!why); const msg = t.need(await t.roll({ tier: 2 }), "Raven's Beak's card"), mark = () => t.need(t.$(".cc-warn", t.cardEl(msg)), "the \u26a0 on the card"), name = () => t.$(".cc-head .cc-name", t.cardEl(msg));
         t.check("right after the name, once", name()?.nextElementSibling === mark() && t.$$(".cc-warn", t.cardEl(msg)).length === 1); mark().scrollIntoView?.({ block: "center" }); await t.sleep(300);
-        for (const [look, theme] of [["modern", "dark"], ["modern", "light"], ["classic", "dark"], ["classic", "light"]]) { await t.look(look); await t.theme(theme); await t.sleep(300); const at = `${look} ${theme}`, [r, g, b] = t.rgba(t.css(mark(), "color")), hi = Math.max(r, g, b), lo = Math.min(r, g, b); t.check(`${at}: red, and dull`, hi === r && r - Math.max(g, b) > 40 && (hi - lo) / hi < 0.95, [r, g, b]); t.check(`${at}: no bigger than the name`, parseFloat(t.css(mark(), "fontSize")) <= parseFloat(t.css(name(), "fontSize")) && t.box(mark()).height > 5, [t.css(mark(), "fontSize"), t.css(name(), "fontSize")]); legible(t, `${at}: the \u26a0`, mark(), 3); }
+        for (const [look, theme] of [["modern", "dark"], ["modern", "light"], ["classic", "dark"], ["classic", "light"]]) { await t.look(look); await t.theme(theme); await t.sleep(300); const at = `${look} ${theme}`, [r, g, b] = t.rgba(t.css(mark(), "color")); t.check(`${at}: a vivid red`, r - Math.max(g, b) >= 140, [r, g, b]); t.check(`${at}: no bigger than the name`, parseFloat(t.css(mark(), "fontSize")) <= parseFloat(t.css(name(), "fontSize")) && t.box(mark()).height > 5, [t.css(mark(), "fontSize"), t.css(name(), "fontSize")]); t.readable(`${at}: the \u26a0`, mark(), 3); }
         await t.hover(mark()); await t.until(() => game.tooltip?.element === mark(), { timeout: 2500, soft: true }); t.equal("the mouse over it shows the reason", say(game.tooltip?.tooltip), why); await t.unhover();
       } },
       { claim: "n880-warn-mark#2", text: "against a Prone orc: no \u26a0, and no warning in the window", async run(t) {
         await t.put("Orc", "Prone"); await ready(t, "Thaugrim", "Orc"); await open(t, "Thaugrim", "Raven's Beak"); t.equal("the window's warnings about Prone", t.$$(".rd-warn", rolldlg(t)).map(say).filter(x => /Prone/.test(x)), []); const msg = t.need(await t.roll({ tier: 2 }), "its card"); t.check("the card is there", !!t.$(".cc-head .cc-name", await t.until(() => t.cardEl(msg), { what: "the card in the chat" }))); t.equal("the \u26a0s on it", t.$$(".cc-warn", t.cardEl(msg)).length, 0);
       } },
-      { claim: "n880-warn-mark#1", kind: "look", text: "the dull red \u26a0 is easy to see beside the card's name", question: "No \u00faltimo cart\u00e3o do chat (Raven's Beak), voc\u00ea nota o \u26a0 vermelho ao lado do nome sem precisar procurar?", async run(t) {
+      { claim: "n880-warn-mark#1", kind: "look", text: "the vivid red \u26a0 is easy to see beside the card's name", question: "No \u00faltimo cart\u00e3o do chat (Raven's Beak), voc\u00ea nota o \u26a0 vermelho ao lado do nome sem precisar procurar?", async run(t) {
         await t.select("Thaugrim"); await attack(t, "Thaugrim", "Raven's Beak", 2); await t.openChat(); await t.sleep(500);
       } }
     ]
@@ -3831,6 +3886,8 @@ async function apply(t, msg, { wait = true } = {}) {
   if (!landed(msg)) await press(t, msg, '[data-twod12="ccApplyAll"], [data-twod12="ccApply"]', "the Apply button");
   if (wait) await t.until(() => landed(msg), { what: "the damage applied", timeout: 8000 });
 }
+/** Who a card asks for a Save. The card comes first and its Saves are written on it a moment later: another write to the server. */
+async function savers(t, msg) { await t.until(() => flag(msg, "saveCard")?.rows, { what: "the Saves on the card", timeout: 6000, soft: true }); await t.sleep(100); return flag(msg, "saveCard")?.rows ?? []; }
 /** The Action, its damage rolled and applied by the card's buttons. */
 async function strike(t, who, name, targets, tier, o = {}) { const card = await act(t, who, name, targets, tier, o), d = await rollDamage(t, card); await apply(t, d, o); await t.sleep(300); return { card, dmg: d }; }
 /** The bar that shows whom an Emanation around its user takes: its main button. */
@@ -3859,7 +3916,7 @@ const rxRow = (t, name) => t.$$("#twod12-stack .st-row").find(r => t.text(r).inc
 async function noReactions(t) { for (let i = 0; i < 6; i++) { const b = t.$("#twod12-stack [data-st-act=cancel], #twod12-stack [data-st-act=skipAll]"); if (!b) return; await t.click(b); await t.sleep(250); } }
 /** A Save card's Roll button of this creature, its window's Roll, on dice that give this Tier (no Doubles). */
 async function save(t, msg, who, tier) {
-  const h = t.who(who), rows = () => flag(msg, "saveCard").rows, i = rows().findIndex(r => r.uuid === h.doc.uuid || r.uuid === h.actor.uuid || r.name === h.name), st = flag(msg, "saveCard");
+  await savers(t, msg); const h = t.who(who), rows = () => t.need(flag(msg, "saveCard"), "the Saves on the card").rows, i = rows().findIndex(r => r.uuid === h.doc.uuid || r.uuid === h.actor.uuid || r.name === h.name), st = flag(msg, "saveCard");
   t.need(i >= 0, `${h.name}'s row on the Save card`);
   const need = st.cfg.dc - (h.actor.system.attributes[st.cfg.attr] ?? 0);
   await t.dice(tier === 1 ? { d12: [1, 2, 3], d3: [1, 1, 1] } : tier === 3 ? { d12: [11, 10, 9], d3: [1, 1, 1] } : { d12: [Math.ceil((need + 3) / 2) + 1, need + 3 - Math.ceil((need + 3) / 2) - 1, 1], d3: [1, 1, 1] });
@@ -4006,13 +4063,13 @@ __x.default = {
         const c = await t.combat(null, { begin: false }), acos = t.creatures.filter(h => h.name.startsWith(ACO)), ids = acos.map(h => h.combatant.id);
         t.equal("the six tokens are one creature's", new Set(acos.map(h => h.combatant.actorId)).size, 1);
         await c.updateEmbeddedDocuments("Combatant", ids.map(_id => ({ _id, initiative: null }))); await t.sleep(200);
-        await t.dice([3, 4, 9, 6, 2, 5]); await (await t.system("initwindow")).rollCreatures(c, ids); await t.dice(null); await t.sleep(300);
+        await t.dice([3, 4, 9, 6, 2, 1]); await (await t.system("initwindow")).rollCreatures(c, ids); await t.dice(null); await t.sleep(300);
         // the question which one of a squad goes now is answered with the first
         let begun = false; const go = c.startCombat().then(() => { begun = true; }); go.catch(() => {});
         await t.until(async () => { const b = t.$(".squadpick button[data-id]:not([data-id=__cancel])"); if (b) await t.click(b); return begun; }, { what: "the fight begun", timeout: 10000 });
         await t.until(() => t.$$("#twod12-carousel .tp").length >= 7, { what: "the order on the screen" }); await t.sleep(400);
         const plates = t.$$("#twod12-carousel .tp").filter(p => ids.includes(p.dataset.combatantId)), pos = plates.map(p => ["sq-start", "sq-mid", "sq-end"].find(k => p.classList.contains(k)) ?? "alone"), init = plates.map(p => t.text(t.$(".tp-seal", p)));
-        t.equal("the order shows three pairs", pos, ["sq-start", "sq-end", "sq-start", "sq-end", "sq-start", "sq-end"]);
+        if (!t.equal("the order shows three pairs", pos, ["sq-start", "sq-end", "sq-start", "sq-end", "sq-start", "sq-end"])) t.note(`each one's squad, Initiative, actor's name: ${acos.map(h => `${String(h.combatant.getFlag("twod12", "init")?.squad ?? "none").slice(0, 4) || "leads"} ${h.combatant.initiative} ${h.actor.name}`).join("; ")}`);
         t.check("the two of a pair have one Initiative", [0, 2, 4].every(i => init[i] === init[i + 1]) && init.every(Boolean), init);
         const h = acos.find(x => x.combatant.id === c.combatant.id) ?? acos[0]; await t.select(h);
         const bar = await t.until(() => t.$$("#twod12-hud .hb-bval").map(t.text).find(x => /tick/.test(x)), { what: "the HUD's bar of ticks" });
@@ -4107,7 +4164,7 @@ __x.default = {
     parts: [
       { claim: "n890-priest#1", timeout: 60000, text: "Censer Smoke's Burst, placed with a click on the map: only Thaugrim and Tirza are asked a Body Save, DC 14, with no attack roll; no Region stays; a Tier 1 is Dazed 1 and Half-Blinded, a Tier 2 Half-Blinded", async run(t) {
         await t.turnOf("Priest"); const before = t.scene.regions.size, tha = t.who("Thaugrim"), tir = t.who("Tirza"), all = () => t.creatures.map(h => h.actor.system.totalDamage ?? 0), was = all();
-        const card = await area(t, "Priest", "Censer Smoke", { x: 800, y: 900 }), rows = flag(card, "saveCard")?.rows ?? [];
+        const card = await area(t, "Priest", "Censer Smoke", { x: 800, y: 900 }), rows = await savers(t, card);
         t.equal("who is asked for the Save", rows.map(r => r.name).sort(), ["Thaugrim", "Tirza"]);
         t.equal("which Save", [cc(card).saveName, cc(card).dc], ["Body Save", 14]); t.check("no attack roll", cc(card).kind === "save" && !(cc(card).rows ?? []).length);
         const ap = t.ap("Thaugrim"), one = await save(t, card, "Thaugrim", 1), two = await save(t, card, "Tirza", 2);
@@ -4121,6 +4178,9 @@ __x.default = {
         const line = await t.until(() => t.$$(".fr-m", el).find(e => /Only a creature/.test(t.text(e))), { what: "the Area's line of who it takes" });
         t.check("the words", /Only a creature that has no Fire Resistance or Immunity/.test(t.text(line)), t.text(line));
         line.scrollIntoView?.({ block: "center" }); await t.sleep(200); t.check("it is seen, inside the window", t.visible(line) && t.inside(line, el), { line: t.box(line), sheet: t.box(el) }); t.equal("no word of it is cut", t.cutText(line), []);
+        // the pictures of Foundry's own that the compendia ask for: the first real run found that one of them (Censer Smoke's cloud) isn't in Foundry
+        const pics = new Set(); for (const p of [...game.packs].filter(x => typeof x.getDocuments === "function" && ["Actor", "Item"].includes(x.documentName) && String(x.collection).startsWith("twod12."))) for (const d of await p.getDocuments()) for (const x of [d, ...(d.items ?? []), ...(d.effects ?? [])]) if (/^icons\//.test(x.img ?? "")) pics.add(x.img);
+        if (!pics.size) return t.note("no picture of the compendia was read"); const gone = (await Promise.all([...pics].map(src => new Promise(ok => { const i = new Image(); i.onload = () => ok(""); i.onerror = () => ok(src); i.src = foundry.utils.getRoute(src); })))).filter(Boolean); t.equal(`Foundry's own pictures that aren't there (of ${pics.size})`, gone, []);
       } },
       { claim: "n890-priest#5", fresh: true, timeout: 75000, text: "Durnik takes the Acolyte Down: Feed the Pyre is offered and Daunts him with no roll; his rolls take 1 Bane while he sees the priest, not with a wall between them, and on his next turn too", async run(t) {
         const dnk = t.who("Durnik"), aco = t.who("Acolyte"); await t.turnOf("Durnik"); await aco.actor.update({ "system.damage.bodyLethal": aco.actor.system.ticksMax - 1 });
@@ -4154,7 +4214,7 @@ __x.default = {
         t.check("a Tier 2's card has Pulled 2", chips(t, call).some(c => c.cfg.kind === "pulled" && /Pulled 2/.test(c.label)), chips(t, call).map(c => c.label));
         if (!t.$(".twod12-forcedbar")) await t.click(t.need(chips(t, call).find(c => c.cfg.kind === "pulled"), "the Pulled button").el);
         await t.until(() => t.$(".twod12-forcedbar"), { what: "the question where Sylwen goes" }); await t.mapClick(9, 9); await t.until(() => syl.col === 9, { what: "Sylwen Pulled 2 squares" }); await t.sleep(500);
-        await noReactions(t); await fresh(t, "Templar"); const burst = await area(t, "Templar", "Pyre Burst", null), rows = flag(burst, "saveCard")?.rows ?? [];
+        await noReactions(t); await fresh(t, "Templar"); const burst = await area(t, "Templar", "Pyre Burst", null), rows = await savers(t, burst);
         t.equal("Pyre Burst asks the three beside it (Sylwen is 2 squares away)", rows.map(x => x.name).sort(), ["Acolyte", "Durnik", "Thaugrim"]); t.equal("an Instinct Save", cc(burst).saveName, "Instinct Save");
         const s = await save(t, burst, "Thaugrim", 1); t.equal("his Roll button rolls his Save against the templar's DC", [s.tier, s.result.row.dc], [1, t.who("Templar").actor.system.saveDC.power]);
       } }
@@ -4334,7 +4394,7 @@ __x.default = {
         if (!flare()) { await t.sleep(1500); }
         t.check("it goes off by itself, with no window to press", asked && !t.windowOf(/Use.*Dying Flare/), seen()); t.check("no Evade before its card", !seen().includes("Evade"), log);
         if (!flare()) { await sayUse(t, "Dying Flare"); await around(t); }
-        const f = await t.until(flare, { what: "Dying Flare's card", timeout: 6000 }), rows = flag(f, "saveCard")?.rows ?? []; t.equal("it asks Sylwen alone, an Instinct Save", [rows.map(r => r.name), cc(f).saveName], [["Sylwen"], "Instinct Save"]);
+        const f = await t.until(flare, { what: "Dying Flare's card", timeout: 6000 }), rows = await savers(t, f); t.equal("it asks Sylwen alone, an Instinct Save", [rows.map(r => r.name), cc(f).saveName], [["Sylwen"], "Instinct Save"]);
         await t.sleep(3000); t.check("3 seconds on, the Save not rolled: her Evade still waits", !moving(syl), log);
         await save(t, f, "Sylwen", 2); await t.until(() => moving(syl), { what: "her Evade after the Save", timeout: 5000, fail: true }); t.equal("it is an Evade 2, once", [moving(syl), seen().filter(x => x === "Evade").length], [2, 1]); t.note(`in order: ${log.map(e => `${e.x} ${e.at}`).join("; ")}`);
       } },
@@ -4499,7 +4559,8 @@ function fileOf(files, b) {
   const some = x => { const d = x.getChannelData(0), out = []; for (let i = 1; i < 12; i++) out.push(d[Math.floor((d.length * i) / 12)]); return out.join(); };
   return b ? files.find(f => f.buffer && f.buffer.length === b.length && some(f.buffer) === some(b))?.name ?? "" : "";
 }
-/** The guitar on, its files loaded, and everything the page plays written down: [{ at, what: "file" | "cue" | "down", name }]. */
+/** The guitar on, its files loaded, and everything the page plays written down: [{ at, what: "file" (the guitar) | "cue" (the
+ *  system's own) | "other" (not the system's audio: Foundry's or a module's) | "down", name }]; others(): what "other" and the cues were, for the report. */
 async function listen(t, { sounds = "guitar", anim = true } = {}) {
   const files = await guitarFiles(t);
   if (anim && globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) t.skip("this computer asks for reduced motion, so the system shows no roll animation");
@@ -4507,10 +4568,12 @@ async function listen(t, { sounds = "guitar", anim = true } = {}) {
   if (game.settings.settings.has("core.globalInterfaceVolume") && !(Number(await t.setting("core.globalInterfaceVolume")) > 0)) { await t.setting("core.globalInterfaceVolume", 0.5); t.note("Foundry's Interface volume was at 0: at half while this part ran"); }
   const ctx = t.need((await t.system("rollaudio")).sharedAudioContext(), "the system's audio"); if (ctx.state !== "running") { try { ctx.resume?.()?.catch?.(() => {}); } catch (e) { /* asked below */ } await t.until(() => ctx.state === "running", { timeout: 1500, soft: true }); }
   if (ctx.state !== "running") t.skip(`the browser keeps the sound off (${ctx.state}): click anywhere on the page, then run this test again`);
-  const log = [], spy = (C, k, f) => { const P = globalThis[C]?.prototype; if (!P?.[k]) return; const own = Object.hasOwn(P, k), real = P[k]; P[k] = function (...a) { try { f(this, a); } catch (e) { /* only a diary */ } return real.apply(this, a); }; t.onCleanup(() => { if (own) P[k] = real; else delete P[k]; }); };
-  spy("AudioBufferSourceNode", "start", n => { const name = fileOf(files, n.buffer); log.push({ at: t.now(), what: name ? "file" : "cue", name }); });
-  spy("OscillatorNode", "start", () => log.push({ at: t.now(), what: "cue", name: "" })); spy("AudioParam", "setTargetAtTime", (n, a) => { if (a[0] === 0) log.push({ at: t.now(), what: "down", name: "" }); });
-  return { log, files, names: () => log.filter(x => x.what === "file").map(x => x.name), ringOf: n => files.find(f => f.name === n)?.ring ?? 0 };
+  const log = [], asked = [], play = game.audio?.play, own = Object.hasOwn(game.audio ?? {}, "play");   // Foundry's AudioHelper#play: the sounds it was asked for, by name
+  if (typeof play === "function") { try { game.audio.play = function (src, ...a) { asked.push(String(src?.src ?? src)); return play.call(this, src, ...a); }; } catch (e) { t.note("AudioHelper#play can't be listened to"); } t.onCleanup(() => { if (own) game.audio.play = play; else delete game.audio.play; }); }
+  const spy = (C, k, f) => { const P = globalThis[C]?.prototype; if (!P?.[k]) return; const own = Object.hasOwn(P, k), real = P[k]; P[k] = function (...a) { try { f(this, a); } catch (e) { /* only a diary */ } return real.apply(this, a); }; t.onCleanup(() => { if (own) P[k] = real; else delete P[k]; }); };
+  spy("AudioBufferSourceNode", "start", n => { const name = fileOf(files, n.buffer); log.push({ at: t.now(), what: n.context !== ctx ? "other" : name ? "file" : "cue", name, long: n.buffer?.duration }); });
+  spy("OscillatorNode", "start", n => log.push({ at: t.now(), what: n.context !== ctx ? "other" : "cue", name: "" })); spy("AudioParam", "setTargetAtTime", (n, a) => { if (a[0] === 0) log.push({ at: t.now(), what: "down", name: "" }); });
+  return { log, files, others: () => [...log.filter(x => x.what === "cue" || x.what === "other").map(x => `${x.what === "cue" ? "a cue of the system" : "not the system's"}${x.long ? `, ${x.long.toFixed(2)} s` : ""}`), ...asked.map(s => `Foundry was asked for ${s}`)], names: () => log.filter(x => x.what === "file").map(x => x.name), ringOf: n => files.find(f => f.name === n)?.ring ?? 0 };
 }
 /** One attack with the Basic Attack, with these d12s; nothing is clicked while the tally runs (a click skips it). Answers { fade, gone, msg }: the times its bar began to fade and left. */
 async function attack(t, by, on, faces, { tally = true } = {}) {
@@ -4552,7 +4615,10 @@ __x.default = {
         t.equal("the goblins have rolled: In sight reads the same", sight(), first);
       } },
       { claim: "n1030-init-player#2", after: "n1030-init-player#1", text: "Roll in that window: the result stands in the button's place, and the GM's row for Aveline shows it", async run(t) {
-        const w = t.shared.w, id = t.who("Aveline").combatant.id; await t.click(t.need(t.$('button[data-act="proll"]', w.element), "the Roll button"));
+        const w = t.shared.w, id = t.who("Aveline").combatant.id;
+        // in a world where no player owns a hero nobody is waited for, so the GM's window closed itself after his Roll: opened again, as the tracker's Roll does
+        if (!t.windowOf("twod12-initiative")) { (await t.system("initwindow")).InitWindow.show(t.fight); await t.window("twod12-initiative"); await t.until(() => t.$(`[data-unit][data-ids="${id}"]`, t.windowOf("twod12-initiative").element), { what: "Aveline's row in the GM's window" }); }
+        await t.click(t.need(t.$('button[data-act="proll"]', w.element), "the Roll button"));
         const n = await t.until(() => t.who("Aveline").combatant.initiative, { what: "Aveline's roll" }); await t.sleep(300);
         t.check("the button is gone", !t.$('button[data-act="proll"]', w.element)); t.equal("the result stands there", words(t.$(".ix-you .iw-res", w.element)), String(n));
         t.equal("the GM's row for her shows it", words(t.$(`[data-unit][data-ids="${id}"] .iw-res`, t.need(t.windowOf("twod12-initiative"), "the GM's window").element)), String(n));
@@ -4625,10 +4691,14 @@ __x.default = {
   "n832-undo-shared": {
     async setup(t) { await t.spawn(SYL, { col: 6, row: 9, name: "Sylwen" }); await t.spawn(KAE, { col: 6, row: 12, name: "Kaela" }); await t.spawn(ORC, { col: 20, row: 9, name: "Orc" }); await t.combat(null, { order: ["Sylwen", "Kaela", "Orc"] }); await t.turnOf("Sylwen"); },
     parts: [
-      { claim: "n832-undo-shared#1", text: "Ctrl+Z puts her back where the drag started, with its AP, squares and Foundry's own movement history; another token selected undoes nothing of hers", async run(t) {
+      { claim: "n832-undo-shared#1", text: "Ctrl+Z puts her back where the drag started, with its AP, squares and Foundry's own movement history; with another token selected the system takes no movement, and Foundry's own undo gives it back whole", async run(t) {
         endBar(t); const s = t.who("Sylwen"), was = step(s); await t.select(s); await t.drag(s, [3, 0]); await paid(t, s, 1); const gone = step(s);
         t.equal("she stands 3 squares on", gone.at, "9,9"); t.equal("it cost 1 AP", gone.ap, was.ap - 1); t.check("Foundry has the movement in its history", gone.history > was.history, [was.history, gone.history]);
-        await t.select("Kaela"); await ctrlZ(t); await t.sleep(600); t.equal("with Kaela selected nothing of hers is undone", [step(s).at, step(s).ap, step(s).undo], [gone.at, gone.ap, gone.undo]);
+        // Kaela hasn't moved: the system's shortcut takes nobody's movement and lets Foundry's own Ctrl+Z run (move.mjs undoMoveShortcut), which undoes this user's last change
+        // on the map, whoever is selected: this GM's drag of Sylwen. Then her AP and squares must come back with her, never her place alone
+        const M = await t.system("move"); t.equal("whose movement the shortcut takes with her selected", M.pickUndoTokenId(), s.id); await t.select("Kaela"); t.equal("with Kaela selected it takes nobody's", M.pickUndoTokenId(), "");
+        await ctrlZ(t); await t.sleep(900); const k = step(s), whole = x => [x.at, x.ap, x.left, x.undo].join(" "); t.check("then Foundry's own undo takes her drag back whole, or leaves it whole", [whole(was), whole(gone)].includes(whole(k)), { before: whole(was), dragged: whole(gone), now: whole(k) }); t.note(`Ctrl+Z with Kaela selected: Foundry's own undo ${whole(k) === whole(gone) ? "left Sylwen's drag" : "took Sylwen's drag back"}`);
+        if (step(s).undo === 0) { await t.select(s); await t.drag(s, [3, 0]); await paid(t, s, 1); }
         await t.select(s); await ctrlZ(t); await t.until(() => step(s).undo === 0, { what: "the drag off her undo list", fail: true }); await t.sleep(600); t.equal("her place, AP, squares, undo list and Foundry's history are as before the drag", step(s), was);
         const seen = t.need(s.token, "her token"); t.near("the token is drawn there again", seen.x, s.doc.x, 2);
       } },
@@ -4873,7 +4943,7 @@ __x.default = {
     parts: [
       { claim: "n935-guitar#1", timeout: 45000, text: "the 28 files load and decode; an attack plays a note for each number and a riff on the result, the heroes' set; the bar fades only after the riff's own length, and nothing turns the riff down; the damage has its riff", async run(t) {
         const e = await listen(t), bad = e.files.filter(f => f.error || !(f.buffer.duration > 0.05)); t.equal("the 28 files decode", [e.files.length, bad.map(f => `${f.name}: ${f.error ?? "empty"}`)], [28, []]); t.note(`ms to ring out: ${e.files.filter(f => f.buffer).map(f => `${f.name.replace("heroes/", "h/").replace("enemies/", "e/")} ${f.ring}`).join(", ")}`);
-        const a = await attack(t, "Aveline", "Orc", [7, 9]), anim = flag(a.msg, "rollAnim"), l = e.names(), riff = e.log.filter(x => /\/tier\d$/.test(x.name)), ring = e.ringOf(riff[0]?.name); t.equal("nothing but the heroes' guitar", [l.every(n => n.startsWith("heroes/")), e.log.filter(x => x.what === "cue").length], [true, 0]);
+        const a = await attack(t, "Aveline", "Orc", [7, 9]), anim = flag(a.msg, "rollAnim"), l = e.names(), riff = e.log.filter(x => /\/tier\d$/.test(x.name)), ring = e.ringOf(riff[0]?.name); t.check("every file played is the heroes'", l.length > 0 && l.every(n => n.startsWith("heroes/")), l); t.equal("nothing else sounds, Foundry's own dice sound neither", e.others(), []);
         t.equal("a note for each die, their sum and each modifier", l.filter(n => /\/step/.test(n)).length, t.need(anim, "the roll's animation on its card").dice.length + 1 + anim.mods.length); t.equal("one riff, its Tier's, last", [riff.length, l.at(-1)], [1, `heroes/tier${anim.tier}`]);
         t.check("the bar begins to fade only when the riff has rung out", a.fade - riff[0]?.at >= Math.max(1250, ring) - 40, `faded after ${Math.round(a.fade - riff[0]?.at)} ms, the riff rings ${ring} ms`); t.equal("nothing turns the riff down meanwhile", e.log.filter(x => x.what === "down" && x.at > riff[0]?.at + 5 && x.at < riff[0]?.at + ring).length, 0);
         const from = e.log.length, b = t.need([...t.cardEl(a.msg).querySelectorAll('[data-twod12="damage"], [data-twod12="ccDamage"], button')].find(x => x.matches('[data-twod12="damage"], [data-twod12="ccDamage"]') || words(x) === "Damage"), "the card's Damage button"); await t.click(b); await t.sleep(300); const w = t.windowOf("rolldlg") ?? t.windowOf("dmgwin"); if (w) await t.click(t.need([...w.element.querySelectorAll("button")].filter(x => /^(Roll|Damage)/.test(words(x))).at(-1), "the damage window's button"));
@@ -4884,10 +4954,10 @@ __x.default = {
       } },
       { claim: "n935-guitar#3", text: "the roll animation off: the result's riff alone, no notes and no bar; with Dice So Nice on, not before its dice stop", async run(t) {
         const e = await listen(t, { anim: false }), h = dsnLog(t), on = !!game.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()), bar = t.appears(".ra-anchor"); await attack(t, "Aveline", "Orc", [10, 11], { tally: false }); if (on) await t.until(() => e.names().length, { timeout: 8000, soft: true }); const l = e.names();
-        t.check("one riff, the result's", l.length === 1 && /^heroes\/(tier\d|crit)$/.test(l[0]), l); t.check("no bar", bar.at === null); if (!on) t.skip("Dice So Nice is off (Manage Modules, then its settings, Enable 3D dice): turn it on and run this test again"); const land = h.find(x => x.hook === "diceSoNiceRollComplete"); t.check("it plays after the 3D dice stop", land && e.log.find(x => x.what === "file")?.at >= land.at - 20, h.map(x => [x.hook, Math.round(x.at)]));
+        t.check("one riff, the result's", l.length === 1 && /^heroes\/(tier\d|crit)$/.test(l[0]), l); t.equal("nothing else sounds", e.others(), []); t.check("no bar", bar.at === null); if (!on) t.skip("Dice So Nice is off (Manage Modules, then its settings, Enable 3D dice): turn it on and run this test again"); const land = h.find(x => x.hook === "diceSoNiceRollComplete"); t.check("it plays after the 3D dice stop", land && e.log.find(x => x.what === "file")?.at >= land.at - 20, h.map(x => [x.hook, Math.round(x.at)]));
       } },
       { claim: "n935-guitar#4", timeout: 45000, text: "on this page: Hit and collision sounds off, not a sound; Steel and leather, the old cues and no guitar", async run(t) {
-        const e = await listen(t, { anim: false }); await t.setting("combatSfx", false); await attack(t, "Aveline", "Orc", [7, 9], { tally: false }); t.equal("with the sounds off nothing plays", e.log.filter(x => x.what !== "down").length, 0);
+        const e = await listen(t, { anim: false }); await t.setting("combatSfx", false); await attack(t, "Aveline", "Orc", [7, 9], { tally: false }); t.equal("with the sounds off nothing plays", [...e.names(), ...e.others()], []);
         await t.setting("combatSfx", true); await t.setting("rollSounds", "steel"); await t.setting("rollAnim", true); await t.setAP("Aveline", 4); await attack(t, "Aveline", "Orc", [7, 9]); t.equal("Steel and leather: no guitar", e.names(), []); t.check("its own cues play", e.log.some(x => x.what === "cue"), "nothing was played");
       } },
       { claim: "n935-guitar#1", kind: "look", timeout: 45000, text: "the riff doesn't sound cut", question: "Você ouviu notas de guitarra e um riff no fim: o riff tocou até sumir, sem ser cortado?", async run(t) { await listen(t); await t.ask("Ligue o som do computador e aperte OK: vem um ataque com som de guitarra."); await attack(t, "Aveline", "Orc", [7, 9]); await t.sleep(600); } },
@@ -4932,7 +5002,7 @@ function trailDrawn(t, r, from) {
 }
 return __x; })()
 ];
-export const built = "a58198b4d1";
+export const built = "e792f2bd09";
 export const recipes = Object.assign({}, ...SETS.map(s => s.default));
 export const runner = RUNNER;
 export const start = () => RUNNER.start({ recipes, built });
