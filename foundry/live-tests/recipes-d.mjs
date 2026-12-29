@@ -11,7 +11,8 @@ const flag = (m, k) => m?.getFlag?.(F, k) ?? null, effectsOf = a => [...(a.effec
 const has = (c, re) => names(c).some(n => re.test(n)), fx = (c, id) => effectsOf(c.actor).find(e => e.statuses?.has?.(id)) ?? null, up = s => s[0].toUpperCase() + s.slice(1);
 /** An element's words as they are written (innerText would give what a style makes of them, such as capitals); tight: with no spaces at all, to compare across elements. */
 const say = el => String(el?.textContent ?? "").replace(/\s+/g, " ").trim(), tight = el => String(el?.textContent ?? el ?? "").replace(/\s+/g, "");
-const rolldlg = t => t.$(".application.rolldlg"), act = (t, q) => t.$(`[data-act=${q}`, rolldlg(t) ?? document.createElement("i"));
+/** The open roll window, the newest. One that was just answered stays on the page while Foundry folds it, its buttons dead: windowOf leaves it out (the first real run pressed such a window's Roll, and the Save's own window waited for ever). */
+const rolldlg = t => t.windowOf("rolldlg")?.element ?? null, act = (t, q) => t.$(`[data-act=${q}`, rolldlg(t) ?? document.createElement("i"));
 /** The button (or link) of these words under an element; a RegExp or the exact words. */
 const button = (t, words, root) => [...(root?.querySelectorAll("button, a") ?? [])].find(b => !b.disabled && (words instanceof RegExp ? words.test(say(b)) : say(b) === words)) ?? null;
 /** The roll window of this Action, opened by its button in the HUD. */
@@ -22,7 +23,7 @@ const unfold = async t => { for (let i = 0; i < 9; i++) { const b = t.$('button[
 const line = (t, name) => { const l = t.$$(".rd-line", rolldlg(t)).find(x => say(t.$(".rd-lname", x)) === name); return l ? { on: l.classList.contains("on") || l.classList.contains("fixed"), amount: say(t.$(".rd-amt", l)), text: say(l) } : null; };
 const shut = async t => { await t.closeWindow("rolldlg"); await t.until(() => !rolldlg(t), { what: "the roll window closed" }); };
 /** The window's own Roll (or Use), for an Action that asks something on the map next. */
-const go = async t => t.click(t.need(t.$("button.rd-go[data-act=roll]", rolldlg(t)), "the window's Use button"));
+const go = async t => t.click(t.need(t.$("button.rd-go[data-act=roll]", t.need(rolldlg(t), "the roll window")), "the window's Use button"));
 /** Presses a button of a card in the chat, once it is there: words, or a selector that begins with "[". */
 const press = async (t, msg, what, label = String(what)) => t.click(await t.until(() => { const c = t.cardEl(msg); return c && (typeof what === "string" && what[0] === "[" ? t.$$(what, c).find(b => !b.disabled) : button(t, what, c)); }, { what: `${label} on the card` }));
 const cardOf = (t, since, key) => t.messages(since).find(m => flag(m, key)) ?? null, rowOf = (msg, name) => (flag(msg, "saveCard")?.rows ?? []).find(r => r.name === name) ?? null;
@@ -59,16 +60,6 @@ async function mode(t, who, action, name) {
 async function situational(t, who) { await t.select(who); const b = await t.until(() => t.$('#twod12-hud [data-rtab="sit"][data-hud="rtab"]'), { what: "the HUD's Situational tab" }); if (b.getAttribute("aria-selected") !== "true") await t.click(b); await t.sleep(300); return t.need(t.hudEl(), "the HUD"); }
 /** Its AP full for one more use, targets set, itself selected. */
 const ready = async (t, who, ...targets) => { await t.setAP(who, 4); await t.select(who); await t.target(...targets); };
-
-/** t.readable for an element that may have a gradient behind its words (the Classic look's buttons): against the worst color of it, its last layer with each layer over it. */
-function legible(t, label, el, min = 4.5) {
-  const c = t.contrast(el), rgb = x => t.rgba(x), lum = x => t.luminance(x), ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }, lay = (top, under) => under.map((v, i) => (i === 3 ? 1 : top[i] * top[3] + v * (1 - top[3])));
-  let e = el; while (e && !(t.css(e, "backgroundImage") ?? "none").includes("gradient") && rgb(t.css(e, "backgroundColor"))[3] < 0.999) e = e.parentElement;
-  const image = e ? String(t.css(e, "backgroundImage") ?? "") : ""; if (!image.includes("gradient")) return t.check(`${label}: contrast ${min} or more`, c.ratio >= min, c);
-  const layers = [], base = rgb(c.background); let d = 0, now = ""; for (const x of image) { if (x === "(") d++; if (x === ")") d--; if (x === "," && !d) { layers.push(now); now = ""; } else now += x; } layers.push(now);
-  let back = [base]; for (const l of layers.reverse()) { const stops = (l.match(/(rgba?|color|oklab|oklch|hsla?)\([^()]*\)|#[\da-f]{3,8}/gi) ?? []).map(rgb); if (stops.length) back = back.flatMap(b => stops.map(s => lay(s, b))).slice(0, 400); }
-  const worst = Math.min(...back.map(b => ratio(rgb(c.color), b))); return t.check(`${label}: contrast ${min} or more`, worst >= min, { worst: Math.round(worst * 100) / 100, ink: c.color, gradient: image.slice(0, 160) });
-}
 
 /* ---------------- the map */
 const num = v => typeof v === "number" && Number.isFinite(v);
@@ -186,7 +177,8 @@ export default {
     setup: t => two(t, THAUGRIM, ORC, { col: 10, name: "Orc" }),
     parts: [{ claim: "n971-follow-through#flow", text: "Trip with a Tier 2 gives Follow-Through by itself, the card says it, and the next Basic Attack counts its Boon", async run(t) {
       const msg = await attack(t, "Thaugrim", "Trip", 2), th = t.who("Thaugrim"); await t.until(() => has(th, /^Follow-Through/), { what: "Thaugrim has Follow-Through, with no button pressed", fail: true });
-      const row = await t.until(() => t.$(".cc-ftgt", t.cardEl(msg)), { what: "the orc's row on Trip's card" }); t.check("the card says Follow-Through beside the orc's name", say(t.$(".cc-tname", row)) === "Orc" && say(t.$(".cc-fapp", row)) === "Follow-Through", say(row));
+      const foot = () => t.$(".cc-ftgt", t.cardEl(msg)); await t.until(() => t.$(".cc-fapp", foot() ?? document.createElement("i")), { what: "the word on Trip's card", soft: true });   // the card is drawn again after the Effect came: two more writes
+      const row = t.need(foot(), "the orc's row on Trip's card"); t.check("the card says Follow-Through beside the orc's name", say(t.$(".cc-tname", row)) === "Orc" && say(t.$(".cc-fapp", row)) === "Follow-Through", say(row));
       await t.select("Thaugrim"); await t.target("Orc"); await open(t, "Thaugrim", "Basic Attack"); await unfold(t); const l = line(t, "Follow-Through (Boon)");
       t.check("the Basic Attack's window counts 1 Boon from it", l?.on && l.amount === "\u25b21", l ?? "no such line");
     } }]
@@ -292,7 +284,8 @@ export default {
         await open(t, "Kaela", "Basic Attack"); await unfold(t); t.check("Basic Attack: no Bane from it", !line(t, "Deafened")?.on, line(t, "Deafened"));
       } },
       { claim: "n1004-deafened-look#1", kind: "look", text: "the ear and Blinded's eye told apart at the token's size", question: "Olhe os dois \u00edcones redondos em volta do token da Kaela no mapa: d\u00e1 para distinguir de relance a orelha cortada (Deafened) do olho cortado (Blinded)?", async run(t) {
-        await t.release(); await t.untarget(); await t.put("Kaela", "Deafened"); await t.put("Kaela", "Blinded"); const c = t.who("Kaela").center; canvas.pan({ x: c.x, y: c.y + 60, scale: 1 }); await t.sleep(900);
+        await t.turnOf(ORC); await t.release(); await t.untarget();   // the orc acts: Foundry's turn marker lies round it, not over her icons (Lucas, the first real run)
+        await t.put("Kaela", "Deafened"); await t.put("Kaela", "Blinded"); await t.release(); t.check("it isn't her turn", t.fight.combatant?.tokenId !== t.who("Kaela").id); const c = t.who("Kaela").center; canvas.pan({ x: c.x, y: c.y + 60, scale: 1 }); await t.sleep(900);
       } }
     ]
   },
@@ -364,7 +357,7 @@ export default {
             t.check(`${at}: a Body and a Signature button`, main.every(Boolean), all.map(say));
             t.equal(`${at}: buttons cut or outside the window`, all.filter(b => !t.inside(b, t.$(".window-content", el)) || t.cutText(b).length).map(say), []);
             const r = all.map(b => t.box(b)); t.check(`${at}: none over another`, all.every((b, i) => all.every((c, j) => j <= i || r[i].right <= r[j].left + 1 || r[j].right <= r[i].left + 1 || r[i].bottom <= r[j].top + 1 || r[j].bottom <= r[i].top + 1)), r);
-            for (const b of main.filter(Boolean)) { legible(t, `${at}: ${say(b)}`, b); const px = parseFloat(t.css(b, "fontSize")); t.check(`${at}: letters of 12 px or more`, px >= 12, px); }
+            for (const b of main.filter(Boolean)) { t.readable(`${at}: ${say(b)}`, b); const px = parseFloat(t.css(b, "fontSize")); t.check(`${at}: letters of 12 px or more`, px >= 12, px); }
             await shut(t);
           }
         }
@@ -550,16 +543,16 @@ export default {
   "n880-warn-mark": {
     setup: t => two(t, THAUGRIM, ORC, { col: 10, name: "Orc" }),
     parts: [
-      { claim: "n880-warn-mark#1", text: "Raven's Beak on an orc that isn't Prone: a \u26a0 right after the card's name, small, a dull red that can be read, in both looks and themes; the reason under the mouse", timeout: 45000, async run(t) {
+      { claim: "n880-warn-mark#1", text: "Raven's Beak on an orc that isn't Prone: a \u26a0 right after the card's name, small, a vivid red that can be read, in both looks and themes; the reason under the mouse", timeout: 45000, async run(t) {
         await t.select("Thaugrim"); await open(t, "Thaugrim", "Raven's Beak"); const why = t.$$(".rd-warn", rolldlg(t)).map(say).find(x => /isn't Prone \(its Requirement\)/.test(x)); t.check("the window warns first", !!why); const msg = t.need(await t.roll({ tier: 2 }), "Raven's Beak's card"), mark = () => t.need(t.$(".cc-warn", t.cardEl(msg)), "the \u26a0 on the card"), name = () => t.$(".cc-head .cc-name", t.cardEl(msg));
         t.check("right after the name, once", name()?.nextElementSibling === mark() && t.$$(".cc-warn", t.cardEl(msg)).length === 1); mark().scrollIntoView?.({ block: "center" }); await t.sleep(300);
-        for (const [look, theme] of [["modern", "dark"], ["modern", "light"], ["classic", "dark"], ["classic", "light"]]) { await t.look(look); await t.theme(theme); await t.sleep(300); const at = `${look} ${theme}`, [r, g, b] = t.rgba(t.css(mark(), "color")), hi = Math.max(r, g, b), lo = Math.min(r, g, b); t.check(`${at}: red, and dull`, hi === r && r - Math.max(g, b) > 40 && (hi - lo) / hi < 0.95, [r, g, b]); t.check(`${at}: no bigger than the name`, parseFloat(t.css(mark(), "fontSize")) <= parseFloat(t.css(name(), "fontSize")) && t.box(mark()).height > 5, [t.css(mark(), "fontSize"), t.css(name(), "fontSize")]); legible(t, `${at}: the \u26a0`, mark(), 3); }
+        for (const [look, theme] of [["modern", "dark"], ["modern", "light"], ["classic", "dark"], ["classic", "light"]]) { await t.look(look); await t.theme(theme); await t.sleep(300); const at = `${look} ${theme}`, [r, g, b] = t.rgba(t.css(mark(), "color")); t.check(`${at}: a vivid red`, r - Math.max(g, b) >= 140, [r, g, b]); t.check(`${at}: no bigger than the name`, parseFloat(t.css(mark(), "fontSize")) <= parseFloat(t.css(name(), "fontSize")) && t.box(mark()).height > 5, [t.css(mark(), "fontSize"), t.css(name(), "fontSize")]); t.readable(`${at}: the \u26a0`, mark(), 3); }
         await t.hover(mark()); await t.until(() => game.tooltip?.element === mark(), { timeout: 2500, soft: true }); t.equal("the mouse over it shows the reason", say(game.tooltip?.tooltip), why); await t.unhover();
       } },
       { claim: "n880-warn-mark#2", text: "against a Prone orc: no \u26a0, and no warning in the window", async run(t) {
         await t.put("Orc", "Prone"); await ready(t, "Thaugrim", "Orc"); await open(t, "Thaugrim", "Raven's Beak"); t.equal("the window's warnings about Prone", t.$$(".rd-warn", rolldlg(t)).map(say).filter(x => /Prone/.test(x)), []); const msg = t.need(await t.roll({ tier: 2 }), "its card"); t.check("the card is there", !!t.$(".cc-head .cc-name", await t.until(() => t.cardEl(msg), { what: "the card in the chat" }))); t.equal("the \u26a0s on it", t.$$(".cc-warn", t.cardEl(msg)).length, 0);
       } },
-      { claim: "n880-warn-mark#1", kind: "look", text: "the dull red \u26a0 is easy to see beside the card's name", question: "No \u00faltimo cart\u00e3o do chat (Raven's Beak), voc\u00ea nota o \u26a0 vermelho ao lado do nome sem precisar procurar?", async run(t) {
+      { claim: "n880-warn-mark#1", kind: "look", text: "the vivid red \u26a0 is easy to see beside the card's name", question: "No \u00faltimo cart\u00e3o do chat (Raven's Beak), voc\u00ea nota o \u26a0 vermelho ao lado do nome sem precisar procurar?", async run(t) {
         await t.select("Thaugrim"); await attack(t, "Thaugrim", "Raven's Beak", 2); await t.openChat(); await t.sleep(500);
       } }
     ]

@@ -221,6 +221,8 @@ export const objects = (g = canvas.interface) => (g.destroyed || g.visible === f
 export const words = (g = canvas.interface, x = 0, y = 0) => (g.destroyed || g.visible === false ? [] : [...(g.kind === "Text" ? [{ text: String(g.text), x: x + g.x, y: y + g.y }] : []), ...g.children.flatMap(c => words(c, x + g.x, y + g.y))]);
 
 /* ---------------------------------------------------------------- a window: ApplicationV2's own order of calls (render, replace, first render, render) */
+/** Foundry folds a window as it closes: for that long it isn't rendered any more, but its element is still on the page, its buttons dead. CLOSING=400 node smoke.mjs ... does so here. */
+const FOLD = Number(globalThis.process?.env?.CLOSING) || 0;
 class App {
   static DEFAULT_OPTIONS = {};
   constructor(o = {}) { const all = []; for (let c = this.constructor; c && c !== Function.prototype; c = Object.getPrototypeOf(c)) if (Object.hasOwn(c, "DEFAULT_OPTIONS")) all.unshift(c.DEFAULT_OPTIONS); this.options = [...all, o].reduce((a, b) => foundry.utils.mergeObject(a, foundry.utils.deepClone({ ...b, actions: undefined }), { inplace: false }), {}); this.options.actions = Object.assign({}, ...all.map(x => x.actions ?? {}), o.actions ?? {});
@@ -238,7 +240,7 @@ class App {
     if (first) { document.body.append(this.element); foundry.applications.instances.set(this.id, this); this.rendered = true; await this._onFirstRender(ctx, o); }
     await this._onRender(ctx, o); return this;
   }
-  async close(o = {}) { if (!this.rendered) return this; await this._preClose(o); this.rendered = false; await this._onClose(o); this.element.remove(); foundry.applications.instances.delete(this.id); return this; }
+  async close(o = {}) { if (!this.rendered) return this; await this._preClose(o); this.rendered = false; await this._onClose(o); if (o?.animate !== false && FOLD) await pause(FOLD); this.element.remove(); foundry.applications.instances.delete(this.id); return this; }
   setPosition(p) { Object.assign(this.position, p); return this.position; } bringToFront() {} minimize() {} maximize() {}
   addEventListener() {}
 }

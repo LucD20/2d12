@@ -1232,7 +1232,7 @@ Expect: The Slash number is dark grey and easy to read.
 ### n880-warn-mark · v0.0.915 · A card used against its Requirement shows a red ⚠
 Setup: Look in dark and in light.
 Do: When **Thaugrim (level 1)** uses Raven's Beak (the Mattock) against an **Orc Warrior** that isn't Prone.
-Expect: The chat card has a small dull red ⚠ after its name, easy to see, with the reason on hover.
+Expect: The chat card has a small bright red ⚠ after its name, easy to see, with the reason on hover.
 Do: Use it against a Prone orc.
 Expect: No ⚠.
 
