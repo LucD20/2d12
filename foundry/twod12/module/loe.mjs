@@ -157,7 +157,7 @@ export function registerLoE() {
   Hooks.on("controlToken", () => { if (state?.follow) redraw(); });
   Hooks.on("targetToken", user => { if (user === game.user) redraw(); });
   Hooks.on("refreshToken", redraw);
-  Hooks.on("canvasPan", redraw);
+  MK.onZoomStep(redraw);   // v0.1.25: a pan moves the drawing with the map, and the plates' size goes in steps
   for (const h of ["createWall", "updateWall", "deleteWall", "updateToken"]) Hooks.on(h, redraw);
   Hooks.on("deleteToken", doc => { if (state?.tokenId === doc.id) { state = null; clear(); } else redraw(); });
   Hooks.on("canvasTearDown", () => { if (!state?.follow) state = null; clear(); });

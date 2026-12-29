@@ -32,5 +32,12 @@ const row = pageOf(msg.content).querySelector(".cc-trow"), eq = row?.querySelect
 const lines = (panel?.querySelectorAll(".cc-lgl") ?? []).map(x => K.text(x.innerHTML).replace(/\s+/g, " "));
 check('applied, the card has a "=" right before Undo, and a report that starts closed', eq?.getAttribute("aria-label") === "Damage breakdown" && eq.nextElementSibling?.dataset.twod12 === "ccUndo" && !!panel && !panel.classList.contains("open"), row?.outerHTML.slice(0, 500));
 check("the report has a Guard line of its own, between the damage and what he takes", lines.join(" | ") === "Slash 10 10 | Guard \u22124 | Takes 6" && was - durgan.system.vigorLeft === 6, [lines, was - durgan.system.vigorLeft]);
+// v0.1.25 (Lucas: "pintar o numero de azul, pra mostrar que \u00e9 guard"): that number alone is in the Guard blue, readable on the card, light and dark
+{
+  const { readFileSync } = await import("node:fs"), css = f => readFileSync(new URL(`../../../styles/${f}`, import.meta.url), "utf8"), tk = css("tokens.css"), all = k => [...tk.matchAll(new RegExp(`${k}: (#[0-9a-f]{6});`, "g"))].map(m => m[1]);
+  const lum = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0), ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  const blue = all("--ui-guard-ink"), base = all("--ui-panel"), r = blue.map((b, i) => Math.round(ratio(b, base[i]) * 10) / 10), marked = (panel?.querySelectorAll(".cc-lgl.gd") ?? []).map(x => K.text(x.innerHTML).replace(/\s+/g, " "));
+  check("the Guard line's number, and no other, is in the Guard blue: 4.5 to 1 or more on the card, dark and light", marked.join() === "Guard \u22124" && /\.cc-ledger \.cc-lgl\.gd > b \{ color: var\(--ui-guard-ink\); \}/.test(css("cards-chat.css")) && r.length === 2 && r.every(x => x >= 4.5), [marked, r]);
+}
 needsEyes("In Foundry: is the Guard line easy to find once the report opens.");
 done();

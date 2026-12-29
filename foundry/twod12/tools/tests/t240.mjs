@@ -5,7 +5,7 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 const ROOTURL = new URL("../../", import.meta.url).href, ROOT = fileURLToPath(ROOTURL);
 const src = n => fs.readFileSync(ROOT + n, "utf8");
-console.log("flanking labels keep their screen size:", src("module/flankoverlay.mjs").includes("box.scale.set(Math.max(0.35, Math.min(2.5, 1 / z)));") && src("module/flankoverlay.mjs").includes('Hooks.on("canvasPan", redraw);'));
+console.log("flanking labels keep their screen size:", src("module/flankoverlay.mjs").includes("box.scale.set(MK.zoomScale(0.35, 2.5));") && src("module/flankoverlay.mjs").includes("MK.onZoomStep(redraw);"));
 const zt = src("module/zonetip.mjs"), css = src("styles/system.css");
 console.log("the tooltip's sides colored, the words highlighted:", zt.includes('<span class="zt-who ${cls(g.who)}">') /* v0.0.467: in sections */ && zt.includes("highlightText(esc(t))") && css.includes(".twod12-zonetip .zt-who.enemies { color: #ff6a4d; }") && css.includes(".twod12-zonetip .zt-who.allies { color: #4cc3ff; }"));
 const inl = src("module/inline.mjs"), main = src("module/twod12.mjs");

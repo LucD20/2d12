@@ -665,8 +665,20 @@ export function helper(run, ses, part, leash, out) {
   }
   /** The words on the token rulers' labels now (Foundry's templates/hud/waypoint-label.hbs). */
   const rulerLabels = () => $$(".waypoint-label").filter(e => e.getBoundingClientRect().width > 0).map(text);
-  /** What Foundry's ruler counts for a walk along these places: { distance, cost, spaces }, by the token's own rules (TokenDocument#measureMovementPath). */
-  const measure = (x, to) => { const h = who(x), path = (Array.isArray(to) && typeof to[0] !== "number" ? to : [to]).map(p => dest(h, p)), s = h.doc; return s.measureMovementPath([{ col: h.col, row: h.row }, ...path].map(p => ({ x: p.col * GRID, y: p.row * GRID, elevation: p.elevation ?? s.elevation, width: s.width, height: s.height, shape: s.shape, action: s.movementAction }))); };
+  /** The points of a walk along these places, as Foundry's ruler has them: with the terrain of each stretch (Token#createTerrainMovementPath) where Foundry answers it. */
+  const wayOf = (h, to) => { const s = h.doc, path = (Array.isArray(to) && typeof to[0] !== "number" ? to : [to]).map(p => dest(h, p)), pts = [{ col: h.col, row: h.row }, ...path].map(p => ({ x: p.col * GRID, y: p.row * GRID, elevation: p.elevation ?? s.elevation, width: s.width, height: s.height, shape: s.shape, action: s.movementAction, ...(s.depth === undefined ? {} : { depth: s.depth }), ...(s.level === undefined ? {} : { level: s.level }) })); let way = null; try { way = h.token.createTerrainMovementPath?.(pts); } catch (e) { way = null; } return way?.length > 1 ? way : pts; };
+  /** What Foundry's ruler counts for a walk along these places: { distance, cost, spaces }, as the ruler itself asks (Token#measureMovementPath, which prices each step by
+   *  the movement action's cost). The document's own method of that name is not it: with no cost function handed to it, its cost is the bare distance. */
+  const measure = (x, to) => { const h = who(x); need(typeof h.token?.measureMovementPath === "function", `${h.name}'s Token#measureMovementPath`); return h.token.measureMovementPath(wayOf(h, to)); };
+  /** When a ruler's number is wrong: everything that settles why, as short notes. What the token and its document measure, who priced it, the way Foundry planned, each step asked of the system. */
+  async function rulerWhy(x, to) {
+    const h = who(x), three = r => [r?.distance, r?.cost, r?.spaces].join("/"), safe = f => { try { return f(); } catch (e) { return `threw ${cut(asError(e).message, 60)}`; } }, R = await sys.load("rulertrace"), M = await sys.load("move"), on = safe(() => R.rulerTrace()).startsWith("[");
+    if (on) R.rulerTrace(); const mine = safe(() => three(measure(h, to))), steps = safe(() => JSON.parse(R.rulerTrace())); if (on) R.rulerTrace();
+    const how = safe(() => M.installDarknessCost()), plan = h.token._plannedMovement?.[game.user.id], bare = safe(() => three(h.doc.measureMovementPath(wayOf(h, to)))), at = p => `${Math.round((p.x / GRID) * 10) / 10},${Math.round((p.y / GRID) * 10) / 10}`;
+    note(`ruler: distance/cost/spaces ${mine} by the token, ${bare} by the document; label ${rulerLabels().map(l => `"${l}"`).join(" ") || "none"}; priced by ${how?.how ? [...new Set(Object.entries(how.how).map(([k, v]) => `${/^Token#/.test(k) ? "the Token" : "the action"} (${v})`))].join(", ") || "nobody" : how}, trusted ${M.rulerCountsDifficult}, ${Object.keys(how?.failed ?? {}).length} actions locked`);
+    note(`its way: ${safe(() => wayOf(h, to).map(p => `${at(p)}${p.terrain ? ` x${p.terrain.difficulty}` : ""}`).join(" > "))}; planned: ${plan ? `${(plan.foundPath ?? []).map(p => `${at(p)}${p.cost === undefined || p.cost === null ? "" : `=${p.cost}`}`).join(" > ")}, ${plan.history?.length ?? 0} walked before, ${plan.unreachableWaypoints?.length ?? 0} out of reach${plan.searching ? ", still searching" : ""}` : "nothing"}`);
+    note(`asked of the system, from > to [square of its space] price: ${Array.isArray(steps) ? steps.slice(0, 9).map(q => `${q.from?.j},${q.from?.i}>${q.to.j},${q.to.i}[${q.space ? `${q.space.j},${q.space.i}` : "?"}]${q.out}`).join(" ") || "nothing" : steps}`);
+  }
 
   const isa = (o, n) => { const C = globalThis.PIXI?.[n]; try { return !!C && o instanceof C; } catch (e) { return false; } };
   /** What is drawn under an object of the map (a token, canvas.interface): one line each { obj, kind, name, visible, alpha, box (on the screen), text, src, loaded, tint, z, depth }. */
@@ -754,7 +766,7 @@ export function helper(run, ses, part, leash, out) {
     who, spawn, give, put, weapon, armor, health, damage, hit, itemOf: (x, name, kind) => itemOf(actorOf(x), name, kind),
     combat, turnOf, endTurn, ap, setAP, select, release, target, untarget, hudEl, hudRow, use, roll, sheet,
     windowOf, window: win, closeWindow, $, $$, text: x => text($(x)), shownText: x => seenText($(x)), box, css, visible, at, covered, inView, inside, cutText, contrast, readable, rgba, luminance,
-    click, rightClick, hover, unhover, key, type, mapClick, mapMove, reveal, toScreen, middle, drag, move, measure, rulerLabels, tokenDraw, tokenBox, drawn, pixels,
+    click, rightClick, hover, unhover, key, type, mapClick, mapMove, reveal, toScreen, middle, drag, move, measure, rulerWhy, rulerLabels, tokenDraw, tokenBox, drawn, pixels,
     wall, light, darkness, region, clock, setting, theme, look, dice,
     messages, lastCard, cardEl, openChat, errors, warnings: () => run.ear.since(ses.mark, "warn"), notices: () => run.ear.since(ses.mark, "notice").map(e => e.text), record, hooks, sample, appears, ask, player, own, system: name => sys.load(name)
   };

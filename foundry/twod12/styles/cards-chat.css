@@ -916,6 +916,8 @@
   border-top: 0;
   font-size: 11.5px;
 }
+/* v0.1.25 (Lucas: "pintar o numero de azul, pra mostrar que é guard"): what Guard took, in the Guard blue */
+.twod12-type .twod12.chat.cc .cc-card .cc-ledger .cc-lgl.gd > b { color: var(--ui-guard-ink); }
 .twod12-type .twod12.chat.cc .cc-card .cc-ledger .cc-lgl.cc-lgt {
   border-top: 1px solid var(--ui-hairline);
   margin-top: 2px;
