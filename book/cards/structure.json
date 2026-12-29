@@ -2059,6 +2059,39 @@
   "after": [],
   "passive": false
  },
+ "Death's Reprieve": {
+  "name": "Death's Reprieve",
+  "ranks": "Death 1 • Abjuration 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "A cold hand catches their spirit at the threshold and shoves it back into their chest.",
+  "distance": "10 sq.",
+  "area": null,
+  "target": "One ally",
+  "traits": [
+   "power",
+   "focus",
+   "spell"
+  ],
+  "cost": "2R · 1 Surge",
+  "body": [
+   {
+    "label": "Interrupt",
+    "text": "An Action's damage would put the target Down."
+   },
+   {
+    "label": "Effect",
+    "text": "Reduce that damage by 8 (minimum 0). If this keeps the target from going Down, they are Winded 1 (1 round)."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry. **+1 Surge:** reduce that damage by 12 instead of 8."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Deathmark": {
   "name": "Deathmark",
   "ranks": null,
@@ -3101,7 +3134,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "Placed on solid ground (1 square high). Mundane fires in the Area go out, and Hazardous Terrain that deals Fire damage from a spell or magical effect whose Fire rank is equal to or lower than this casting's Water rank has no effect in the Area's squares while this spell lasts. For 2 rounds, the Area is ankle-deep freezing water: any creature that falls Prone in the Area, or ends their turn Prone in the Area, takes [V] 1d6! Co (once per turn-cycle)."
+    "text": "Placed on solid ground (1 square high). Mundane fires in the Area go out, and Hazardous Terrain that deals Fire damage from a spell or magical effect you can Counter (Water vs. Fire) has no effect in the Area's squares while this spell lasts. For 2 rounds, the Area is ankle-deep freezing water: any creature that falls Prone in the Area, or ends their turn Prone in the Area, takes [V] 1d6! Co (once per turn-cycle)."
    },
    {
     "label": "Overcast",
@@ -5370,6 +5403,54 @@
     ]
    }
   ],
+  "after": [],
+  "passive": false
+ },
+ "Mirror Flicker": {
+  "name": "Mirror Flicker",
+  "ranks": "Veil 1 • Abjuration 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "For a heartbeat the mark stands a pace to the left, and the blade chases the ghost.",
+  "distance": "6 sq.",
+  "area": null,
+  "target": "One enemy",
+  "traits": [
+   "power",
+   "save",
+   "focus",
+   "illusion",
+   "spell",
+   "visual"
+  ],
+  "cost": "2R · 1 Surge",
+  "body": [
+   {
+    "label": "Interrupt",
+    "text": "The target uses a [Strike] Action against you or an ally."
+   },
+   {
+    "label": "Save",
+    "text": "Mind"
+   },
+   {
+    "label": "Tier 1",
+    "text": "The target must Evade 1 into an unoccupied square of your choice on solid ground (not Hazardous Terrain or a Deadly Hazard). If they can't, or if no target of the Strike remains within its Distance and Line of Effect, the Strike is disrupted."
+   },
+   {
+    "label": "Tier 2",
+    "text": "The Strike takes 1 Bane (Pressure)."
+   },
+   {
+    "label": "Tier 3",
+    "text": "No effect."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry. **+1 Surge:** on a Tier 2, the Strike takes 2 Banes (Pressure) instead of 1."
+   }
+  ],
+  "blocks": [],
   "after": [],
   "passive": false
  },
@@ -7850,6 +7931,51 @@
   "after": [],
   "passive": false
  },
+ "Spell Snag": {
+  "name": "Spell Snag",
+  "ranks": "Astral 1 • Abjuration 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You hook a strand of their casting and yank it off course.",
+  "distance": "8 sq.",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "power",
+   "focus",
+   "spell"
+  ],
+  "cost": "2R · 1 Surge",
+  "body": [
+   {
+    "label": "Interrupt",
+    "text": "The target would cast a spell you notice that you can Counter."
+   },
+   {
+    "label": "Attack",
+    "text": "Power vs. Action DC"
+   },
+   {
+    "label": "Tier 1",
+    "text": "The spell still happens, but its roll takes 1 Bane (Pressure), or its targets gain 1 Boon on their Saves against it. If the spell has no roll and no Save, the target is Riled 1 (1 round)."
+   },
+   {
+    "label": "Tier 2",
+    "text": "Cancel all Overcast stretches on the spell (their Surge is still spent). If it had no Overcast stretches, its roll takes 2 Banes (Pressure), or its targets gain 2 Boons on their Saves against it; if it has no roll and no Save, the target is Dazed 1."
+   },
+   {
+    "label": "Tier 3",
+    "text": "The spell is disrupted."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry. **+1 Surge:** gain 1 Boon on this roll."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Spotter": {
   "name": "Spotter",
   "ranks": null,
@@ -8045,6 +8171,39 @@
    {
     "label": "Effect",
     "text": "The next [Fire, Spell] Action you use this turn deals [V] 1d8! Fi more for each Fireblood stack you have, to one of its targets of your choice (chosen before any roll or Save), on every Tier that deals damage; an Action with no Tiers deals it to one creature its damage hits when you use it (if it hits no creature when used, the extra dice fizzle). Once that Action resolves, you lose all your stacks. If you use no [Fire, Spell] Action by the end of this turn, you lose 1 stack instead."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Stone Aegis": {
+  "name": "Stone Aegis",
+  "ranks": "Earth 1 • Abjuration 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "A slab of rough stone snaps up from the floor to catch the blow.",
+  "distance": "6 sq.",
+  "area": null,
+  "target": "You or one ally on solid ground",
+  "traits": [
+   "power",
+   "focus",
+   "spell"
+  ],
+  "cost": "1R · 1 Surge",
+  "body": [
+   {
+    "label": "Interrupt",
+    "text": "An enemy's [Strike] Action would damage the target."
+   },
+   {
+    "label": "Effect",
+    "text": "Reduce that Action's damage to the target by 5 (minimum 0), and the target gains +2 Steadiness against that Action."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry. **+1 Surge:** reduce that damage by 8 instead of 5."
    }
   ],
   "blocks": [],
